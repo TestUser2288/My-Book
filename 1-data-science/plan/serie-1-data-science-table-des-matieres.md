@@ -1,5 +1,5 @@
 # SÉRIE 1 : DATA SCIENCE
-## Table des matières des 6 volumes
+## Table des matières des 5 volumes
 
 ---
 
@@ -21,7 +21,6 @@ Les chapitres sont numérotés à l'intérieur de chaque volume. Un chapitre mar
 | III | Apprentissage automatique | Démarche, supervisé, non supervisé, variables, évaluation |
 | IV | Sujets avancés et modernes | Deep learning, NLP/LLM, big data, MLOps, ingénierie des données |
 | V | Risque et assurance | Risque de crédit, modélisation actuarielle, mesures de risque, réglementation |
-| VI | Travaux appliqués et portfolio | PFE, stages, projets, certifications |
 
 ---
 
@@ -308,45 +307,8 @@ Les chapitres sont numérotés à l'intérieur de chaque volume. Un chapitre mar
 
 ---
 
-# VOLUME VI : TRAVAUX APPLIQUÉS ET PORTFOLIO
-*Projets, stages et dossier professionnel*
-
-**Pages liminaires**
-- Introduction : comment présenter un travail réel
-- Modèle type de projet : contexte, problématique, données, méthode, outils, résultats, impact
-
-### Chapitre 1 : Projet de fin d'études (PFE)
-- 1.1 Contexte et problématique : tarification actuarielle en assurance santé
-- 1.2 Données et méthodologie
-- 1.3 Résultats, validation, limites
-- 1.4 Enseignements tirés
-
-### Chapitre 2 : Stage en ingénierie des données et automatisation (banque)
-- 2.1 Contexte et missions
-- 2.2 Outils et pipelines réalisés
-- 2.3 Résultats (temps gagné, volumes traités)
-
-### Chapitre 3 : Stage en réconciliation de données (télécoms)
-- 3.1 Contexte et missions
-- 3.2 Méthodes et outils
-- 3.3 Résultats (erreurs réduites, processus améliorés)
-
-### Chapitre 4 : Projets personnels, compétitions et publications
-- 4.1 Projets sélectionnés
-- 4.2 Compétitions et hackathons (Kaggle et autres)
-- 4.3 Publications et présentations
-
-### ➕ Sections complémentaires
-- ➕ Projets académiques par semestre et par cours
-- ➕ Certifications (Azure, AWS, Google, DataCamp, Coursera, examens actuariels)
-- ➕ Clubs étudiants, bénévolat, mentorat, assistanat d'enseignement
-- ➕ Contributions open source et portfolio GitHub
-- ➕ Résultats chiffrés de l'ensemble des projets
-
----
-
 # ANNEXES DE LA SÉRIE
-*Communes aux six volumes*
+*Communes aux cinq volumes*
 
 - Glossaire des termes et acronymes (statistique, finance, assurance)
 - Index des outils et technologies (outil, niveau, où utilisé)

@@ -1,5 +1,5 @@
 # SERIES 1: DATA SCIENCE
-## Table of Contents for the 6 Volumes
+## Table of Contents for the 5 Volumes
 
 ---
 
@@ -21,7 +21,6 @@ Chapters are numbered inside each volume. A chapter marked **➕ Plus chapter** 
 | III | Machine Learning | Workflow, supervised, unsupervised, features, evaluation |
 | IV | Advanced and Modern Topics | Deep learning, NLP/LLMs, big data, MLOps, data engineering |
 | V | Risk and Insurance | Credit risk, actuarial modeling, risk measures, regulation |
-| VI | Applied Work and Portfolio | Capstone, internships, projects, certifications |
 
 ---
 
@@ -308,45 +307,8 @@ Chapters are numbered inside each volume. A chapter marked **➕ Plus chapter** 
 
 ---
 
-# VOLUME VI: APPLIED WORK AND PORTFOLIO
-*Projects, Internships and Professional Record*
-
-**Front matter**
-- Introduction: how to present real work
-- Standard project template: context, problem, data, method, tools, results, impact
-
-### Chapter 1: Capstone Project (PFE)
-- 1.1 Context and problem: health insurance actuarial pricing
-- 1.2 Data and methodology
-- 1.3 Results, validation, limits
-- 1.4 Lessons learned
-
-### Chapter 2: Internship in Data Engineering and Automation (Bank)
-- 2.1 Context and missions
-- 2.2 Tools and pipelines built
-- 2.3 Results (time saved, volume processed)
-
-### Chapter 3: Internship in Data Reconciliation (Telecom)
-- 3.1 Context and missions
-- 3.2 Methods and tools
-- 3.3 Results (errors reduced, processes improved)
-
-### Chapter 4: Personal Projects, Competitions and Publications
-- 4.1 Selected projects
-- 4.2 Competitions and hackathons (Kaggle and others)
-- 4.3 Publications and talks
-
-### ➕ Plus sections
-- ➕ Academic projects by semester and course
-- ➕ Certifications (Azure, AWS, Google, DataCamp, Coursera, actuarial exams)
-- ➕ Student clubs, volunteering, mentoring, teaching assistance
-- ➕ Open-source contributions and GitHub portfolio
-- ➕ Quantified results across all projects
-
----
-
 # SERIES BACK MATTER
-*Shared by all six volumes*
+*Shared by all five volumes*
 
 - Glossary of terms and acronyms (statistics, finance, insurance)
 - Tools and technologies index (tool, level, where used)

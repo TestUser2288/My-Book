@@ -6090,6 +6090,6 @@ Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les id
 
 ## Et maintenant ?
 
-Vous savez maintenant **modéliser un entrepôt, automatiser un flux de données de façon fiable, construire une prévision honnête, analyser un portefeuille de risque et encadrer un assistant fondé sur un modèle de langage**. Le **volume VI**, dernier de la série, est consacré aux **travaux appliqués et au portfolio** : des projets complets, de la question au livrable, à présenter. Pour vous entraîner d'ici là, reprenez le projet avec une autre décision (les ruptures de stock, ou le suivi de l'assureur du chapitre 4) et refaites le pipeline avec son garde-fou.
+Vous savez maintenant **modéliser un entrepôt, automatiser un flux de données de façon fiable, construire une prévision honnête, analyser un portefeuille de risque et encadrer un assistant fondé sur un modèle de langage**. Ce volume clôt la série. Pour continuer à vous entraîner, reprenez le projet avec une autre décision (les ruptures de stock, ou le suivi de l'assureur du chapitre 4) et refaites le pipeline avec son garde-fou.
 
 > ✅ **À retenir, tout simplement.** Un système de reporting vaut ce que vaut sa **réaction à l'imprévu** : s'il se tait, s'il prévient et s'il se laisse relancer, vous pouvez partir en congé.

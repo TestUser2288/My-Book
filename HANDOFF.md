@@ -2,7 +2,7 @@
 
 *Pour le prochain agent (ou pour l'auteur). Mis à jour le 2026-10-08, fin de la session 12 (série 2, volume V ; session 11 : série 2, volume IV ; session 10 : série 2, volume III ; session 9 : série 2, volume II ; session 8 : série 2, volume I ; session 7 : volume V ; session 6 : volume IV ; session 5 : volume III ; session 4 : refonte éditoriale). Lisez tout ce fichier, puis `CONVENTIONS.md`, avant de toucher à quoi que ce soit.*
 
-**TL;DR — Série 1 : les volumes I à V sont écrits ; série 2 (Data Analyst) : les volumes I à V sont écrits (`2-data-analysis/volumes/volume-1-fondations`, `volume-2-preparation-donnees`, `volume-3-analyse`, `volume-4-visualisation-communication`, `volume-5-analytique-avancee`, voir §17 à §21). Tous sont **allégés, anonymisés** et chacun est publié en **deux ouvrages** : le **livre** et son **cahier d'exercices et d'applications**. `make check` = 0 erreur dans chaque volume ; `make pdf` construit les deux PDF. Prochain travail : relecture humaine, ou Volume VI de la série 2 (travaux appliqués et portfolio — attention : son plan cite des stages et lieux réels, à anonymiser selon `CONVENTIONS.md`) en suivant `CONVENTIONS.md` et `BRIEF-NOUVEAU-VOLUME.md`. Le volume IV exige un environnement plus lourd (PyTorch, modèles Hugging Face en cache, Spark…) : voir §7 et §15.**
+**TL;DR — Série 1 : les volumes I à V sont écrits ; série 2 (Data Analyst) : les volumes I à V sont écrits (`2-data-analysis/volumes/volume-1-fondations`, `volume-2-preparation-donnees`, `volume-3-analyse`, `volume-4-visualisation-communication`, `volume-5-analytique-avancee`, voir §17 à §21). Tous sont **allégés, anonymisés** et chacun est publié en **deux ouvrages** : le **livre** et son **cahier d'exercices et d'applications**. `make check` = 0 erreur dans chaque volume ; `make pdf` construit les deux PDF. **Les deux séries comptent désormais cinq volumes** (décision de l'auteur du 2026-11-23 : l'ancien volume VI, « travaux appliqués et portfolio », est supprimé des plans, de la feuille de route et du dépôt ; un éventuel sixième volume serait un sujet à définir). Les deux séries sont donc **complètes** ; prochain travail : relecture humaine, puis éventuelles évolutions décidées par l'auteur (voir §5), en suivant `CONVENTIONS.md` et `BRIEF-NOUVEAU-VOLUME.md`. Le volume IV exige un environnement plus lourd (PyTorch, modèles Hugging Face en cache, Spark…) : voir §7 et §15.**
 
 ```bash
 cd 1-data-science/volumes/volume-1-fondations      # ou volume-2-… / volume-3-… / volume-4-sujets-avances / volume-5-risque-assurance
@@ -43,8 +43,8 @@ make pdf         # assemble livre/*.md et construit livre/<volume>.pdf ET livre/
 │   └── volumes/
 │       ├── volume-1-fondations/
 │       ├── volume-2-modelisation-statistique/
-│       └── volume-3 … volume-6/    <- README placeholders, NON COMMENCÉS
-└── 2-data-analysis/                <- série 2 (Data Analyst) : volumes I à IV écrits (§17 à §20), volumes V à VI non commencés
+│       └── volume-3 … volume-5/    <- écrits (§8 et suivants)
+└── 2-data-analysis/                <- série 2 (Data Analyst) : volumes I à V écrits (§17 à §21) ; série à cinq volumes
 ```
 Un volume contient :
 ```
@@ -83,7 +83,7 @@ Nouveau volume : copier `build/` (avec `build/pdf/`), `Makefile`, `requirements.
 ## 5. Travail restant
 1. **Relecture** des deux livres et des deux cahiers (ton, répétitions, renvois, sauts de page, tableaux larges). Le volume II (370 p.) est long : décider si les chapitres facultatifs 7–9 deviennent un PDF à part.
 2. ~~Volume IV — Sujets avancés et modernes~~ : **fait** (voir §15).
-3. Série 1, volume VI (sauté volontairement pour l'instant), et série 2 volumes IV à VI ( IV : visualisation ; V : analytique avancée ; VI : travaux appliqués). Pour chacun : `BRIEF-NOUVEAU-VOLUME.md`, `tools/plan_sections.py`, puis écriture par chapitres en parallèle (une personne/agent par chapitre, fichiers d'un chapitre remplis ensemble).
+3. ~~Volumes VI des deux séries~~ : **supprimés** (les deux séries sont à cinq volumes). Si l'auteur définit un jour un nouveau volume : `BRIEF-NOUVEAU-VOLUME.md`, `tools/plan_sections.py`, puis écriture par chapitres en parallèle (une personne/agent par chapitre, fichiers d'un chapitre remplis ensemble).
 
 ## 6. Pipeline
 Écrire le Markdown dans `sections/NN-*.md` et `cahier/NN-*.md`. **Ne jamais taper à la main une sortie de programme** (sauf tableau de synthèse recopié depuis une sortie vérifiée, signalé comme tel par l'éditeur).
@@ -175,7 +175,7 @@ Le volume I renvoie au volume II pour la régression, les modèles mixtes, l'ACP
 - **Excel sans Excel** : Excel n'est pas installé ; **LibreOffice Calc 25.2** l'est (`apt install libreoffice-calc`, ajouté à `setup-env.sh`). `build/outils_xl.py` : `classeur` (écrit un .xlsx avec formules), `recalculer` (LibreOffice sans interface, recalcul forcé, profil français), `valeurs`, `maquette` (**maquette dessinée** d'un tableur, jamais présentée comme une capture), `en_fr` (formule anglaise → « Excel en français »). Les formules du livre sont écrites en français mais **chaque résultat est calculé** par LibreOffice et recoupé par pandas. Limites connues (écarts Excel/LibreOffice, `#NOMBRE!`/`#VALEUR!`, correspondance approchée, codes de format de `TEXTE`) : voir la fin du rapport du chapitre 2 et le texte. Non exécutés : TCD réels, Power Query (M), Power Pivot/DAX, VBA, Office Scripts, Google Sheets, Looker Studio, PostgreSQL/MySQL/SQL Server/Oracle (DuckDB et SQLite exécutés).
 - **Paquets ajoutés à la venv partagée** (avec le fichier de contraintes, pandas toujours 3.0.6) : `openpyxl`, `xlsxwriter`, `polars`.
 - **Gabarits de prose** archivés : `build/gabarits/ch01` et `ch05` (nombres cités depuis des blocs cachés) ; les `.md` sont déjà remplis.
-- **À savoir avant les volumes suivants** : le plan de la série 2 cite par endroits un cadre juridique et des institutions d'un pays précis (volume II, chapitre 5 : loi nationale sur les données personnelles, autorité de protection) et des stages/clients réels (volume VI) : **à rendre génériques** (CONVENTIONS.md §3). Les données des volumes suivants peuvent partir de `donnees_a1.py` (même boutique) pour garder un univers cohérent.
+- **À savoir avant les volumes suivants** : le plan de la série 2 cite par endroits un cadre juridique et des institutions d'un pays précis (volume II, chapitre 5 : loi nationale sur les données personnelles, autorité de protection) (les stages et clients réels du plan de l'ancien volume VI n'ont plus lieu d'être : ce volume est supprimé). Le reste est **à rendre générique** (CONVENTIONS.md §3). Les données des volumes suivants peuvent partir de `donnees_a1.py` (même boutique) pour garder un univers cohérent.
 - **Limites honnêtes** : aucune relecture humaine ; formules vérifiées avec LibreOffice et non avec Excel (menus, libellés et quelques comportements d'Excel à vérifier) ; aucun test sur un vrai serveur SQL autre que SQLite/DuckDB.
 
 ## 18. Série 2 (Data Analyst), volume II « Préparation des données »

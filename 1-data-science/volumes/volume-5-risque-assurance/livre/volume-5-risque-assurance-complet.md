@@ -5633,6 +5633,6 @@ Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les id
 
 ## Et maintenant ?
 
-Vous savez maintenant **chiffrer un risque de crédit, de sinistre, de marché ou de longévité, et défendre ce chiffre** : mesure, validation, scénarios, capital, réassurance. Le **volume VI** (travaux appliqués et portfolio) demande de présenter des travaux réels ; en attendant, le meilleur entraînement est de reprendre **un portefeuille que vous connaissez** et de dérouler la démarche du projet : audit, modèle, validation hors période, scénarios, rapport.
+Vous savez maintenant **chiffrer un risque de crédit, de sinistre, de marché ou de longévité, et défendre ce chiffre** : mesure, validation, scénarios, capital, réassurance. Ce volume clôt la série. Pour continuer à vous entraîner, le meilleur moyen est de reprendre **un portefeuille que vous connaissez** et de dérouler la démarche du projet : audit, modèle, validation hors période, scénarios, rapport.
 
 > ✅ **À retenir, tout simplement.** Un modèle de risque ne vaut pas par son ajustement, mais par la **qualité de la décision qu'il éclaire** : un prix, une provision, un capital. Chiffrez, validez, doutez des queues, et écrivez ce que le chiffre ne sait pas.

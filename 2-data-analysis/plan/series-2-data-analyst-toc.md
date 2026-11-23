@@ -1,5 +1,5 @@
 # SERIES 2: DATA ANALYST
-## Table of Contents for the 6 Volumes
+## Table of Contents for the 5 Volumes
 
 ---
 
@@ -21,7 +21,6 @@ Chapters are numbered inside each volume. A chapter marked **➕ Plus chapter** 
 | III | Analysis | EDA, testing, regression, segmentation, time series, KPIs |
 | IV | Visualization and Communication | Charts, dashboards, storytelling, presenting |
 | V | Advanced Analytics and Automation | Warehouses, ETL, automation, predictive intro, risk reporting |
-| VI | Applied Work and Portfolio | Reporting projects, case studies, certifications |
 
 ---
 
@@ -265,42 +264,8 @@ Chapters are numbered inside each volume. A chapter marked **➕ Plus chapter** 
 
 ---
 
-# VOLUME VI: APPLIED WORK AND PORTFOLIO
-*Projects, Internships and Case Studies*
-
-**Front matter**
-- Introduction: how to present real analytical work
-- Standard case study template: business question, data, method, insight, recommendation
-
-### Chapter 1: Reconciliation and Reporting Project (Telecom Internship)
-- 1.1 Context and missions
-- 1.2 Methods and tools
-- 1.3 Results
-
-### Chapter 2: Automation and Reporting Project (Bank Internship)
-- 2.1 Context and missions
-- 2.2 Automations and reports built
-- 2.3 Results
-
-### Chapter 3: Insurance Data Analysis from the Capstone (PFE)
-- 3.1 Context and data
-- 3.2 Analyses carried out
-- 3.3 Findings and recommendations
-
-### Chapter 4: Portfolio of Dashboards and Case Studies
-- 4.1 Selected dashboards
-- 4.2 Selected case studies
-
-### ➕ Plus sections
-- ➕ Before/after metrics: hours saved, errors reduced, reports automated
-- ➕ Dashboard gallery with screenshots and links (Power BI Service, Tableau Public)
-- ➕ Certifications (PL-300, Tableau, Google Data Analytics, SQL)
-- ➕ Skills matrix at the end (tool, level, years of use, project where used)
-
----
-
 # SERIES BACK MATTER
-*Shared by all six volumes*
+*Shared by all five volumes*
 
 - Glossary of terms and acronyms (statistics, finance, insurance)
 - Tools and technologies index (tool, level, where used)

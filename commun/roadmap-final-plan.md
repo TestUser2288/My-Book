@@ -42,12 +42,6 @@ Two separate books, each going from foundations to advanced topics. Rename or mo
 25. Risk measures: VaR, expected shortfall, stress testing
 26. Regulatory context (Basel, Solvency, Takaful principles)
 
-## Part VI: Applied Work
-27. Capstone project: health insurance actuarial pricing (PFE)
-28. Internship: data engineering and automation at the bank
-29. Internship: data reconciliation at the telecom company
-30. Personal projects, competitions, publications
-
 ---
 
 # Book 2: Data Analyst
@@ -85,12 +79,6 @@ Two separate books, each going from foundations to advanced topics. Rename or mo
 22. ETL and workflow automation (scheduled scripts, pipelines)
 23. Introductory predictive analytics (when to hand off to data science)
 24. Risk and insurance analytics: claims analysis, portfolio monitoring, reporting
-
-## Part VI: Applied Work
-25. Reconciliation and reporting project (telecom internship)
-26. Automation and reporting project (bank internship)
-27. Insurance data analysis from the PFE
-28. Portfolio of dashboards and case studies
 
 ---
 

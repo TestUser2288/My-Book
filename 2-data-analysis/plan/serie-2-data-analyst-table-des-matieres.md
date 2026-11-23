@@ -1,5 +1,5 @@
 # SÉRIE 2 : DATA ANALYST
-## Table des matières des 6 volumes
+## Table des matières des 5 volumes
 
 ---
 
@@ -21,7 +21,6 @@ Les chapitres sont numérotés à l'intérieur de chaque volume. Un chapitre mar
 | III | Analyse | EDA, tests, régression, segmentation, séries temporelles, KPI |
 | IV | Visualisation et communication | Graphiques, tableaux de bord, storytelling, présentation |
 | V | Analytique avancée et automatisation | Entrepôts de données, ETL, automatisation, introduction au prédictif, reporting de risque |
-| VI | Travaux appliqués et portfolio | Projets de reporting, études de cas, certifications |
 
 ---
 
@@ -265,42 +264,8 @@ Les chapitres sont numérotés à l'intérieur de chaque volume. Un chapitre mar
 
 ---
 
-# VOLUME VI : TRAVAUX APPLIQUÉS ET PORTFOLIO
-*Projets, stages et études de cas*
-
-**Pages liminaires**
-- Introduction : comment présenter un vrai travail d'analyse
-- Modèle type d'étude de cas : question métier, données, méthode, enseignement, recommandation
-
-### Chapitre 1 : Projet de réconciliation et de reporting (stage télécoms)
-- 1.1 Contexte et missions
-- 1.2 Méthodes et outils
-- 1.3 Résultats
-
-### Chapitre 2 : Projet d'automatisation et de reporting (stage bancaire)
-- 2.1 Contexte et missions
-- 2.2 Automatisations et rapports réalisés
-- 2.3 Résultats
-
-### Chapitre 3 : Analyse de données d'assurance issue du PFE
-- 3.1 Contexte et données
-- 3.2 Analyses menées
-- 3.3 Constats et recommandations
-
-### Chapitre 4 : Portfolio de tableaux de bord et d'études de cas
-- 4.1 Tableaux de bord sélectionnés
-- 4.2 Études de cas sélectionnées
-
-### ➕ Sections complémentaires
-- ➕ Indicateurs avant/après : heures gagnées, erreurs réduites, rapports automatisés
-- ➕ Galerie de tableaux de bord avec captures d'écran et liens (Power BI Service, Tableau Public)
-- ➕ Certifications (PL-300, Tableau, Google Data Analytics, SQL)
-- ➕ Matrice de compétences finale (outil, niveau, années d'utilisation, projet concerné)
-
----
-
 # ANNEXES DE LA SÉRIE
-*Communes aux six volumes*
+*Communes aux cinq volumes*
 
 - Glossaire des termes et acronymes (statistique, finance, assurance)
 - Index des outils et technologies (outil, niveau, où utilisé)

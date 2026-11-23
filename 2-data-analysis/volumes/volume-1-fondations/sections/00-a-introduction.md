@@ -4,9 +4,9 @@
 
 ## Bienvenue
 
-Cette série de six volumes vous apprend un métier : celui de **data analyst**, l'analyste de données. Son travail tient en une phrase : **aider quelqu'un à prendre une meilleure décision, en s'appuyant sur des données que l'on a su rendre fiables et que l'on sait expliquer**. Ce n'est ni un métier de calcul pur, ni un métier d'informatique pure. C'est un métier de **traduction** : on reçoit une question posée avec les mots de l'activité (« Le Site nous fait-il perdre des clients en boutique ? »), on la transforme en une question que les données peuvent éclairer, on fait les calculs, puis on traduit le résultat en une réponse que la personne peut utiliser (« Oui, un peu, mais pas pour la raison que vous croyez, et voici ce que je ferais »).
+Cette série de cinq volumes vous apprend un métier : celui de **data analyst**, l'analyste de données. Son travail tient en une phrase : **aider quelqu'un à prendre une meilleure décision, en s'appuyant sur des données que l'on a su rendre fiables et que l'on sait expliquer**. Ce n'est ni un métier de calcul pur, ni un métier d'informatique pure. C'est un métier de **traduction** : on reçoit une question posée avec les mots de l'activité (« Le Site nous fait-il perdre des clients en boutique ? »), on la transforme en une question que les données peuvent éclairer, on fait les calculs, puis on traduit le résultat en une réponse que la personne peut utiliser (« Oui, un peu, mais pas pour la raison que vous croyez, et voici ce que je ferais »).
 
-Au bout des six volumes, vous saurez **collecter et nettoyer** des données, les **explorer et les tester**, les **représenter** par des graphiques et des tableaux de bord, **automatiser** vos rapports et **présenter** votre travail. Ce premier volume pose les **fondations** : de la statistique pour lire les chiffres sans se tromper, trois outils que tout analyste rencontre (le **tableur**, le langage de requête **SQL**, et les langages de programmation **Python** et **R**), et les bases de la **collecte de données** et des enquêtes.
+Au bout des cinq volumes, vous saurez **collecter et nettoyer** des données, les **explorer et les tester**, les **représenter** par des graphiques et des tableaux de bord, **automatiser** vos rapports et **présenter** votre travail. Ce premier volume pose les **fondations** : de la statistique pour lire les chiffres sans se tromper, trois outils que tout analyste rencontre (le **tableur**, le langage de requête **SQL**, et les langages de programmation **Python** et **R**), et les bases de la **collecte de données** et des enquêtes.
 
 Cette série est **indépendante de la série 1** (« Data Science »), qui forme à la modélisation prédictive. Vous n'avez besoin d'avoir lu aucun autre livre : si une idée est utile, nous l'expliquons ici. Ici, les mêmes outils servent un autre métier, plus proche de l'activité, plus soucieux de **clarté** que de sophistication.
 
@@ -221,7 +221,7 @@ S'y ajoute le **respect des personnes** : les données de clients sont des donn�
 
 Chaque chapitre a **deux niveaux**. Le **parcours essentiel** regroupe les idées principales : il suffit à comprendre le sujet et à l'utiliser en pratique, et un lecteur qui veut la vue d'ensemble peut ne suivre que lui. Les sections marquées **➕ Pour aller plus loin** sont des approfondissements facultatifs : méthodes plus précises, outils connexes, sujets voisins. Le reste du livre ne les suppose jamais. Un chapitre entièrement facultatif est marqué **➕ Chapitre complémentaire**.
 
-### Les six volumes
+### Les cinq volumes
 
 | Volume | Titre | Ce que vous y apprenez |
 |---|---|---|
@@ -230,9 +230,8 @@ Chaque chapitre a **deux niveaux**. Le **parcours essentiel** regroupe les idée
 | **III** | Analyse | explorer les données, tests d'hypothèses et tests A/B, régression, segmentation, séries temporelles, indicateurs |
 | **IV** | Visualisation et communication | choisir et construire un graphique, tableaux de bord, raconter les données, présenter |
 | **V** | Analytique avancée et automatisation | entrepôts de données, flux de chargement, automatisation, introduction au prédictif, reporting de risque |
-| **VI** | Travaux appliqués et portfolio | projets de reporting, études de cas, comment présenter un travail réel |
 
-L'ordre suit la vie d'une analyse : on **apprend les outils** (I), on **prépare** les données (II), on les **analyse** (III), on **montre** le résultat (IV), on **industrialise** (V), puis on **met en pratique** (VI).
+L'ordre suit la vie d'une analyse : on **apprend les outils** (I), on **prépare** les données (II), on les **analyse** (III), on **montre** le résultat (IV), puis on **industrialise** (V).
 
 ### Le livre et son cahier
 

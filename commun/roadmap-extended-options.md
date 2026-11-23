@@ -86,16 +86,6 @@ Legend: **(DS)** Data Science book, **(DA)** Data Analyst book, **(Both)** worth
 - [ ] Anti-money-laundering and fraud analytics (Ch. 26)
 - [ ] ALM and portfolio theory basics (new chapter)
 
-## Part VI: Applied Work
-- [ ] Per project: context, problem, data, method, tools, results, impact (use a standard template)
-- [ ] Quantified results: accuracy gained, time saved, volume of data processed
-- [ ] Academic projects per semester (list by course)
-- [ ] Hackathons, Kaggle competitions, challenges
-- [ ] Certifications (Azure, AWS, Google, DataCamp, Coursera, Actuarial exams)
-- [ ] Publications, reports, theses, conference talks
-- [ ] Student clubs, volunteering, mentoring, teaching assistance
-- [ ] Open-source contributions and GitHub portfolio
-
 ---
 
 # Book 2: Data Analyst, Extra Candidates
@@ -160,13 +150,6 @@ Legend: **(DS)** Data Science book, **(DA)** Data Analyst book, **(Both)** worth
 - [ ] Claims analysis: frequency, severity, loss ratio, combined ratio (Ch. 24)
 - [ ] Portfolio monitoring, early warning indicators (Ch. 24)
 - [ ] Regulatory and management reporting for banks and insurers (Ch. 24)
-
-## Part VI: Applied Work
-- [ ] Case study template: business question, data, method, insight, recommendation
-- [ ] Before/after metrics: hours saved, errors reduced, reports automated
-- [ ] Dashboard gallery with screenshots and links (Power BI Service, Tableau Public)
-- [ ] Certifications (PL-300, Tableau, Google Data Analytics, SQL)
-- [ ] Skills matrix at the end (tool, level, years of use, project where used)
 
 ---
 
