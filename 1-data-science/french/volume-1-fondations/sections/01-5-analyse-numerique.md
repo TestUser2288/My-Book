@@ -22,7 +22,7 @@ False
 0.2999999999999999888977698
 ```
 
-Les nombres décimaux de Python (type `float`) suivent la norme IEEE 754 en **double précision** : 64 bits, soit environ **16 chiffres significatifs**. L'erreur relative maximale d'un arrondi est appelée **epsilon machine** ; elle vaut environ $2{,}2\times10^{-16}$.
+Les nombres décimaux de Python (type `float`) suivent la norme IEEE 754 en **double précision** : 64 bits, soit environ **16 chiffres significatifs**. L'écart entre 1 et le nombre représentable suivant, qui fixe l'échelle des erreurs d'arrondi, est appelé **epsilon machine** ; il vaut environ $2{,}2\times10^{-16}$.
 
 ```python hide
 import numpy as np
@@ -130,7 +130,7 @@ Certains problèmes sont intrinsèquement sensibles : un minuscule changement de
 
 $$\kappa(\mathbf{A}) = \frac{\sigma_{\max}}{\sigma_{\min}},$$
 
-le rapport entre sa plus grande et sa plus petite valeur singulière (section 1.1.4). Si $\kappa$ est grand, la matrice est « presque singulière » : c'est exactement le cas de la **multicollinéarité** vue au 1.1.
+le rapport entre sa plus grande et sa plus petite valeur singulière (section 1.1.4). Si $\kappa$ est grand, la matrice est « presque singulière » : c'est exactement le cas de la **multicolinéarité** vue au 1.1.
 
 Voici un système $\mathbf{A}\mathbf{x}=\mathbf{b}$ dont les deux équations sont presque identiques :
 
@@ -214,7 +214,7 @@ for k in range(6):
 étape 5 : x = 1.414213562373095   erreur = 0.00e+00
 ```
 
-Le nombre de chiffres justes **double** à chaque étape (on parle de convergence quadratique). C'est ainsi que votre calculatrice calcule vraiment les racines carrées.
+Le nombre de chiffres justes **double** à peu près à chaque étape (on parle de convergence quadratique). Des routines rapides de calcul de racines carrées reposent sur cette idée.
 
 **La dichotomie.** Plus lente mais beaucoup plus robuste : si $f$ est continue et change de signe entre $a$ et $b$, il existe un zéro entre les deux. On coupe l'intervalle en deux, on garde la moitié qui change de signe, et on recommence. L'erreur est divisée par 2 à chaque tour.
 
@@ -238,7 +238,7 @@ print(f"racine = {racine:.10f} en {n} étapes")
 racine = 1.4142135624 en 35 étapes
 ```
 
-Pour $\sqrt{2}$ sur l'intervalle $[0, 2]$ avec une tolérance de $10^{-10}$, il faut 35 étapes à la dichotomie, contre 5 à Newton, pour une précision comparable. Newton est rapide mais peut diverger si on part mal ; la dichotomie est lente mais ne rate jamais. Les bibliothèques (`scipy.optimize.brentq`) combinent les deux.
+Pour $\sqrt{2}$ sur l'intervalle $[0, 2]$ avec une tolérance de $10^{-10}$, il faut 35 étapes à la dichotomie, contre 5 à Newton. Newton est rapide mais peut diverger si on part mal ; la dichotomie est lente mais ne rate jamais. Les bibliothèques proposent des méthodes qui combinent la sûreté de la dichotomie et des pas plus rapides (`scipy.optimize.brentq`).
 
 > ✅ **À retenir (analyse numérique).**
 >

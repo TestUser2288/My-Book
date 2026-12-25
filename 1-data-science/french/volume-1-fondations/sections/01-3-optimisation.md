@@ -25,7 +25,7 @@ Formellement, $f$ est **convexe** si, pour deux points quelconques $\mathbf{x}$ 
 
 $$f\bigl(t\,\mathbf{x} + (1-t)\,\mathbf{y}\bigr) \;\le\; t\,f(\mathbf{x}) + (1-t)\,f(\mathbf{y}).$$
 
-Graphiquement : **la corde qui relie deux points de la courbe est toujours au-dessus de la courbe**. Pour une fonction d'une variable deux fois dérivable, c'est équivalent à $f''(x) \ge 0$ partout.
+Graphiquement : **la corde qui relie deux points de la courbe ne passe jamais sous la courbe**. Pour une fonction d'une variable deux fois dérivable, c'est équivalent à $f''(x) \ge 0$ partout.
 
 | Fonction | $f''$ | Convexe ? |
 |---|---|---|
@@ -138,7 +138,7 @@ Peut-on prévoir ce comportement ? Oui, et c'est instructif :
 >
 > Avec $\eta = 0{,}1$, le facteur vaut $0{,}8$ : on réduit l'erreur de 20 % à chaque pas ($x_1 - 3 = 0{,}8 \times (-3) = -2{,}4$, soit $x_1 = 0{,}6$ ✔). Le cas $\eta = 0{,}5$ donne un facteur 0 : convergence **en un seul pas** (c'est le pas idéal, égal à l'inverse de la courbure $f'' = 2$). Pour $\eta > 1$, le facteur dépasse 1 en valeur absolue : l'erreur **grandit** à chaque pas. $\blacksquare$
 
-Voici les cinq premiers pas, pour cinq valeurs de $\eta$ (départ $x_0 = 0$) :
+Voici les six premiers pas, pour cinq valeurs de $\eta$ (départ $x_0 = 0$) :
 
 | $\eta$ | $x_0$ | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ | $x_6$ |
 |---|---|---|---|---|---|---|---|
