@@ -1,4 +1,4 @@
-"""The shop's SQLite database (chapter 5): identical to the code printed in 5.1.3.
+"""The shop's SQLite database (chapter 5): section 5.1.3 prints an excerpt of this code.
 Usage: from shop_db import build_shop; con = build_shop()   (reads data/orders.csv)"""
 import sqlite3
 
