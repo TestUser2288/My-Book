@@ -118,7 +118,7 @@ Une demi-fraction de résolution IV ($2^{4-1}$ avec $I=ABCD$) est un excellent c
 
 ### 8.4.4 Plus fractionnaire encore : le plan $2^{5-2}$ et le piège de la confusion
 
-Pour cinq facteurs, un plan complet demande 32 essais. Un plan à **8 essais** seulement est possible : on part du plan complet $2^3$ en A, B, C et on **définit deux facteurs de plus** par $D=AB$ et $E=AC$. C'est un plan $2^{5-2}$ (un quart de fraction). Les relations de définition sont $I=ABD$ et $I=ACE$, et **leur produit** $ABD\cdot ACE=A^2BCDE=BCDE$ est aussi une relation :
+Pour cinq facteurs, un plan complet demande 32 essais. Un plan à **8 essais** seulement est possible : on part du plan complet $2^3$ en A, B, C et on **définit deux facteurs de plus** par $D=AB$ et $E=AC$. C'est un plan $2^{5-2}$ (une fraction d'un quart). Les relations de définition sont $I=ABD$ et $I=ACE$, et **leur produit** $ABD\cdot ACE=A^2BCDE=BCDE$ est aussi une relation :
 $$I=ABD=ACE=BCDE.$$
 Le plus court mot a 3 lettres : **résolution III**. Calculons toute la structure de confusion par programme : un effet est confondu avec son produit par chaque mot, et le produit de deux ensembles de lettres est la **différence symétrique** (les lettres communes s'annulent car $L^2=I$).
 
@@ -228,13 +228,13 @@ Après le repliement, l'effet de **D** est proche de zéro et celui de l'interac
 
 ### 8.4.5 Optimiser un réglage : les surfaces de réponse
 
-Jusqu'ici, nous cherchions *quels* facteurs comptent. Voici une autre question : **quel réglage donne la meilleure réponse ?** la gérante cuit ses céramiques au four et veut maximiser le **pourcentage de pièces sans défaut**. Deux réglages continus : la **température** (autour de 1 000 °C) et la **durée** (autour de 6 heures). La **méthodologie des surfaces de réponse** (*response surface methodology*) procède par étapes :
+Jusqu'ici, nous cherchions *quels* facteurs comptent. Voici une autre question : **quel réglage donne la meilleure réponse ?** La gérante cuit ses céramiques au four et veut maximiser le **pourcentage de pièces sans défaut**. Deux réglages continus : la **température** (autour de 1 000 °C) et la **durée** (autour de 6 heures). La **méthodologie des surfaces de réponse** (*response surface methodology*) procède par étapes :
 
 1. un plan factoriel à deux niveaux **avec points au centre** pour détecter si la réponse est une surface **plane** (modèle du premier ordre) ou **courbe** ;
 2. si la surface est plane, on suit le **chemin de plus forte pente** (la direction du gradient) jusqu'à ce que la réponse cesse de monter ;
 3. au voisinage de l'optimum, la surface est **courbe** : on ajuste un modèle du **second ordre** (quadratique) avec un plan adapté, le **plan composite centré**, puis on cherche son sommet.
 
-On travaille en **unités codées** : $x_1=(\text{température}-1000)/40$ et $x_2=\text{durée}-6$, de sorte que le centre est $(0,0)$ et le cube vaut $\pm1$. Voici le plan composite centré réalisé : 4 points **factoriels** $(\pm1,\pm1)$, 4 points **axiaux** $(\pm\sqrt2,0)$ et $(0,\pm\sqrt2)$, et **5 répétitions du point central**, soit 13 essais.
+On travaille en **unités codées** : $x_1=(\text{température}-1000)/40$ et $x_2=\text{durée}-6$, de sorte que le centre est $(0,0)$ et que les coins du carré sont en $\pm1$. Voici le plan composite centré réalisé : 4 points **factoriels** $(\pm1,\pm1)$, 4 points **axiaux** $(\pm\sqrt2,0)$ et $(0,\pm\sqrt2)$, et **5 répétitions du point central**, soit 13 essais.
 
 ```python hide
 cc = pd.read_csv("donnees/ch08-ccd-cuisson.csv")
@@ -329,7 +329,7 @@ print(f"\nR² = {q.rsquared:.3f} ; R² ajusté = {q.rsquared_adj:.3f} ; s = {np.
 R² = 0.980 ; R² ajusté = 0.966 ; s = 1.10 (7 ddl)
 ```
 
-Les termes quadratiques et le produit $x_1x_2$ sont significatifs ($p<0{,}01$) ; l'effet linéaire de $x_2$ ne l'est pas ($p=0{,}18$). Le modèle explique $R^2=98{,}0\ \%$ de la variabilité, avec un écart-type résiduel $s=1{,}10$ sur 7 degrés de liberté. On le **garde** quand même : par le principe de hiérarchie, on ne retire pas un terme d'ordre 1 si des termes d'ordre supérieur qui le contiennent ($x_2^2$, $x_1x_2$) sont dans le modèle (retirer $\beta_2$ reviendrait à imposer que le sommet soit au centre en $x_2$, ce qui dépend du choix d'origine du codage).
+Les termes quadratiques et le produit $x_1x_2$ sont significatifs ($p<0{,}01$) ; l'effet linéaire de $x_2$ ne l'est pas ($p=0{,}18$). Le modèle explique $R^2=98{,}0\ \%$ de la variabilité, avec un écart-type résiduel $s=1{,}10$ sur 7 degrés de liberté. On le **garde** quand même : par le principe de hiérarchie, on ne retire pas un terme d'ordre 1 si des termes d'ordre supérieur qui le contiennent ($x_2^2$, $x_1x_2$) sont dans le modèle (retirer $\beta_2$ reviendrait à imposer que, pour $x_1=0$, la meilleure durée soit exactement $x_2=0$, une contrainte qui dépend du choix d'origine du codage).
 
 **Le modèle est-il adapté ?** Avec les répétitions au centre, on peut séparer le résidu en **erreur pure** (variabilité entre répétitions) et **défaut d'ajustement** (écart systématique entre le modèle et les moyennes des points) :
 $$SS_{\text{résidu}}=SS_{\text{pur}}+SS_{\text{défaut}},\qquad F=\frac{SS_{\text{défaut}}/(\text{ddl}_{\text{res}}-\text{ddl}_{\text{pur}})}{SS_{\text{pur}}/\text{ddl}_{\text{pur}}}.$$
@@ -499,7 +499,7 @@ Sur le domaine carré, l'algorithme retrouve **exactement** la grille $3\times3$
 
 ### 8.4.9 Ce que cachaient les données
 
-- **Plan $2^{4-1}$** : les effets de la demi-fraction (A, B, AB, D) sont proches de ceux du plan complet de 8.3.6, ce qui était attendu car la vérité (effets de $8$, $12$, $-6$, $5$ ; le reste nul) respecte la parcimonie. Les confusions A+BCD, etc. n'ont gêné que parce que les interactions d'ordre 3 sont réellement nulles.
+- **Plan $2^{4-1}$** : les effets de la demi-fraction (A, B, AB, D) sont proches de ceux du plan complet de 8.3.6, ce qui était attendu car la vérité (effets de $8$, $12$, $-6$, $5$ ; le reste nul) respecte la parcimonie. Les confusions A+BCD, etc. n'ont pas gêné, mais seulement parce que les interactions d'ordre 3 sont réellement nulles.
 - **Plan $2^{5-2}$** : nous avions programmé $A=6$, $B=4$, $AB=8$ et $D=0$. La fraction à 8 essais a attribué **à tort** un effet d'environ 8 à D ; le repliement l'a corrigé. La confusion n'est pas un défaut de calcul, c'est une **conséquence logique** du choix des générateurs.
 - **Surface de réponse** : le vrai modèle était $y=84+3x_1+x_2-4x_1^2-6x_2^2+2{,}5x_1x_2$, dont le sommet exact est en $(x_1,x_2)=(0{,}429;\,0{,}173)$, soit environ **1 017 °C** et **6,17 h**, avec un taux maximal de 84,7 %. Le plan à 13 essais a estimé le sommet en $(0{,}441;\,0{,}144)$, soit 1 018 °C et 6,14 h, avec un taux de 84,5 % : à environ 1 °C et 0,03 h de la vérité (1 017 °C, 6,17 h, 84,7 %). Les trois fournées de confirmation (84,1 ; 84,2 ; 83,8) tombent dans l'intervalle de prédiction. Ce niveau de précision est celui d'une expérience **bien conçue et peu bruitée** ($\sigma=0{,}9$) ; avec un bruit plus fort ou moins de répétitions au centre, le sommet estimé aurait été moins précis.
 

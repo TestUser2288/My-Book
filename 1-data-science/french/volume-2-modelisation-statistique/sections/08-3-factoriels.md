@@ -257,7 +257,7 @@ erreur pure : s² = 20.80 (ddl = 8) ; statsmodels : 20.80
 écart-type d'un effet = 2 s / sqrt(N) = 2 x 4.56 / 4 = 2.280
 ```
 
-La colonne « effet » redonne les effets du calcul à la main (au facteur de moyenne près pour $I$). Les écarts-types des effets sont **tous identiques**, comme le prédit le théorème, et valent environ 2,3 commandes (l'erreur pure vaut $s^2=20{,}80$ avec 8 degrés de liberté, soit $s=4{,}56$, et $2s/\sqrt{16}=2{,}28$). Chaque effet a **1 degré de liberté** et la même statistique $t=\text{effet}/\text{ET}$, à $N-8=8$ degrés de liberté (erreur pure). Dans un plan factoriel, la décomposition de la variance de 8.2 devient limpide : la somme de carrés de l'effet $j$ vaut $N\widehat\beta_j^{\,2}=N\cdot(\text{effet}_j/2)^2$ (par exemple $SS_B=725{,}0$ et $SS_A=219{,}8$, contre $166{,}4$ pour l'erreur pure et $1\,396{,}9$ au total ; le tableau d'analyse de variance et cette formule donnent les mêmes valeurs).
+La colonne « effet » redonne les effets du calcul à la main. Les écarts-types des effets sont **tous identiques**, comme le prédit le théorème, et valent environ 2,3 commandes (l'erreur pure vaut $s^2=20{,}80$ avec 8 degrés de liberté, soit $s=4{,}56$, et $2s/\sqrt{16}=2{,}28$). Chaque effet a **1 degré de liberté** et la même statistique $t=\text{effet}/\text{ET}$, à $N-8=8$ degrés de liberté (erreur pure). Dans un plan factoriel, la décomposition de la variance de 8.2 devient limpide : la somme de carrés de l'effet $j$ vaut $N\widehat\beta_j^{\,2}=N\cdot(\text{effet}_j/2)^2$ (par exemple $SS_B=725{,}0$ et $SS_A=219{,}8$, contre $166{,}4$ pour l'erreur pure et $1\,396{,}9$ au total ; le tableau d'analyse de variance et cette formule donnent les mêmes valeurs).
 
 ```python hide
 aov = anova_lm(mod)
@@ -357,7 +357,7 @@ print(grille.to_string(index=False))
  1  1        69.2      [63.4 ; 74.9]
 ```
 
-Le meilleur réglage prédit est « emballage cadeau **et** promotion » (69,2 commandes), mais son gain sur « promotion seule » (67,1) n'est que de 2 commandes et les deux intervalles de confiance se chevauchent largement : compte tenu du coût d'un emballage cadeau, la décision n'est pas évidente. C'est précisément le genre de conclusion nuancée que seule la prise en compte de l'interaction permet. (Un détail instructif : l'écart-type résiduel passe de 4,56 dans le modèle complet à 5,29 dans le modèle réduit, parce que les effets retirés, C et BC, sont **réels** même s'ils sont non significatifs : ils rejoignent alors l'erreur. Simplifier un modèle n'est pas gratuit.)
+Le meilleur réglage prédit est « emballage cadeau **et** promotion » (69,2 commandes), mais son gain sur « promotion seule » (67,1) n'est que de 2 commandes et les deux intervalles de confiance se chevauchent largement : compte tenu du coût d'un emballage cadeau, la décision n'est pas évidente. C'est précisément le genre de conclusion nuancée que seule la prise en compte de l'interaction permet. (Un détail instructif : l'écart-type résiduel passe de 4,56 dans le modèle complet à 5,29 dans le modèle réduit, parce que deux des effets retirés, C et BC, sont **réels** même s'ils sont non significatifs : ils rejoignent alors l'erreur. Simplifier un modèle n'est pas gratuit.)
 
 ### 8.3.5 Ce que l'expérience ne détecte pas : la leçon de la puissance
 

@@ -243,7 +243,7 @@ F global de la régression = 3.097, p = 0.0363
 R² = 0.1744  et  SSB/SST = 0.1744
 ```
 
-La constante est la moyenne du groupe de référence (le premier par ordre alphabétique, « Classique »), et les autres coefficients sont les écarts à ce groupe. L'ANOVA n'est donc pas un outil à part : c'est un **cas particulier du modèle linéaire** dont les variables explicatives sont qualitatives. Cette vue unifiée sera précieuse pour les plans factoriels (8.3), où les « effets » seront exactement des coefficients.
+La constante est la moyenne du groupe de référence (le premier par ordre alphabétique, « Classique »), et les autres coefficients sont les écarts à ce groupe. L'ANOVA n'est donc pas un outil à part : c'est un **cas particulier du modèle linéaire** dont les variables explicatives sont qualitatives. Cette vue unifiée sera précieuse pour les plans factoriels (8.3), où les « effets » seront, à un facteur 2 près, des coefficients.
 
 ### 8.2.5 Vérifier les hypothèses
 
@@ -314,7 +314,7 @@ Avec $k=4$ niveaux, il y a $\binom42=6$ paires. Si l'on faisait six tests à 5 %
 - **Bonferroni** : rejeter si $p<\alpha/m$ ($m$ = nombre de comparaisons). Simple mais conservateur.
 - **Tukey HSD** (*Honestly Significant Difference*), conçu exactement pour comparer **toutes les paires de moyennes** : deux moyennes diffèrent si leur écart dépasse
 $$\text{HSD}=q_{1-\alpha;\,k,\,N-k}\sqrt{\frac{MS_W}{n}}\qquad(\text{groupes de même taille } n),$$
-où $q$ est le quantile de la **loi de l'étendue studentisée** (la loi du plus grand écart entre $k$ moyennes, divisé par son écart-type estimé). Plus on compare de groupes, plus ce seuil monte. La bibliothèque `statsmodels` fournit directement les six comparaisons, avec des intervalles de confiance simultanés :
+où $q$ est le quantile de la **loi de l'étendue studentisée** (la loi du plus grand écart entre $k$ moyennes, divisé par l'erreur-type estimée d'une moyenne). Plus on compare de groupes, plus ce seuil monte. La bibliothèque `statsmodels` fournit directement les six comparaisons, avec des intervalles de confiance simultanés :
 
 ```python hide
 from statsmodels.stats.multicomp import pairwise_tukeyhsd
@@ -797,7 +797,7 @@ Le tableau d'analyse de variance est identique et `TukeyHSD` redonne les mêmes 
 
 ### 8.2.12 Ce que cachaient les données
 
-Les données étant simulées, nous connaissons la vérité (script `build/donnees_ch08.py`). Pour la vitrine, les moyennes vraies étaient **200, 215, 240 et 205 \$** pour Classique, Par couleur, Par thème et Vedette, avec un bruit de 30 \$. Les écarts **observés** par rapport à « Classique » dans l'expérience à 48 jours (+28, +41 et +19 \$ pour Par couleur, Par thème et Vedette) en sont proches mais pas identiques à ceux qui étaient programmés (+15, +40 et +5) : l'erreur d'estimation d'un écart est ici d'environ 14 \$ (un écart-type), et le hasard a fait **sur-estimer** l'avantage de « Par couleur » et de « Vedette ». Avec 12 jours par groupe, on ne peut espérer que des ordres de grandeur. Dans l'expérience en blocs, les effets vrais étaient $0,\ 15,\ 40,\ 5$ \$ et les écarts estimés sont +17, +43 et +11 \$, avec une erreur d'estimation d'environ 7 \$, deux fois plus petite : c'est le gain de précision apporté par les blocs. Pour l'emballage, l'interaction était programmée : le coffret apporte $+10$ \$ au site mais $+22$ \$ sur Réseaux.
+Les données étant simulées, nous connaissons la vérité (script `build/donnees_ch08.py`). Pour la vitrine, les moyennes vraies étaient **200, 215, 240 et 205 \$** pour Classique, Par couleur, Par thème et Vedette, avec un bruit de 30 \$. Les écarts **observés** par rapport à « Classique » dans l'expérience à 48 jours (+28, +41 et +19 \$ pour Par couleur, Par thème et Vedette) en sont proches mais pas identiques à ceux qui étaient programmés (+15, +40 et +5) : l'erreur d'estimation d'un écart est ici d'environ 14 \$ (un écart-type), et le hasard a fait **surestimer** l'avantage de « Par couleur » et de « Vedette ». Avec 12 jours par groupe, on ne peut espérer que des ordres de grandeur. Dans l'expérience en blocs, les effets vrais étaient $0,\ 15,\ 40,\ 5$ \$ et les écarts estimés sont +17, +43 et +11 \$, avec une erreur d'estimation d'environ 7 \$, deux fois plus petite : c'est le gain de précision apporté par les blocs. Pour l'emballage, l'interaction était programmée : le coffret apporte $+10$ \$ au site mais $+22$ \$ sur Réseaux.
 
 > ✅ **À retenir.**
 > - L'ANOVA **décompose la variabilité** : $SS_T=SS_B+SS_W$, exactement ; le test $F=MS_B/MS_W\sim\mathcal F(k-1,N-k)$ sous $H_0$ compare variabilité entre et à l'intérieur des groupes.
