@@ -31,7 +31,7 @@ def build_shop(csv_path="data/orders.csv"):
     p_day = month_weights[days.month - 1]
     dates = np.sort(rng.choice(days, size=n, p=p_day / p_day.sum()))   # increasing id = chronological
 
-    # ---- customers: 80 registered (8 of whom never ordered) ---------------------
+    # ---- customers: 80 registered (14 without an order: 8 by design, 6 by chance) ---------------------
     first_names = ["Alex", "Sam", "Leah", "Noah", "Mia", "Hugo", "Zoe", "Eli", "Lou", "Jules",
                "Nina", "Theo", "Lina", "Adam", "Ines", "Wes", "Elsa", "Luke", "Anna", "Paul"]
     last_names = ["Martin", "Bennett", "Davis", "Moore", "Hughes", "Smith", "Miller", "Kelly",

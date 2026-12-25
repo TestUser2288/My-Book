@@ -34,7 +34,7 @@ Transformer ce message en travail demande une **méthode**. La nôtre tient en s
 | **2. Photographier** | « Que s'est-il passé, en gros ? » | SQL agrégé et fenêtres (5.2, 5.3), figures (4.5) |
 | **3. Comparer** | « Cette différence est-elle réelle ou due au hasard ? » | tests, intervalles, tests multiples (3.3 à 3.5) |
 | **4. Relier** | « Deux variables évoluent-elles ensemble ? » | corrélation, moindres carrés (1.3, 2.3, 3.1) |
-| **5. Segmenter** | « Qui sont les clients à surveiller ? » | CTE, `NTILE` (5.3) |
+| **5. Segmenter** | « Qui sont les clients à surveiller ? » | CTE (5.3), `NTILE` (cahier, application 5.6) |
 | **6. Rapporter** | « Que dire, et avec quelles limites ? » | pandas, reproductibilité (4.4, ch. 6) |
 
 > 💡 **Intuition.** Un bon analyste passe **plus de temps sur les étapes 1 et 6** que sur l'étape « sophistiquée ». Des données mal contrôlées ruinent n'importe quelle analyse ; une analyse juste mal expliquée ne change aucune décision.
@@ -182,7 +182,7 @@ print(mensuel.to_string(index=False))
    12         57 3324.9           45.6
 ```
 
-Et la répartition par canal et par catégorie de produit (une jointure à quatre tables : commandes → lignes → produits → catégories) :
+Et la répartition par canal et par catégorie de produit (une jointure à trois tables : lignes → produits → catégories) :
 
 ```python
 canaux = pd.read_sql_query("""
@@ -459,7 +459,7 @@ gain sur l'ensemble des livraisons              : +0.094 point
 
 ### P.6 Étape 5 : qui relancer en janvier ? (question 4)
 
-Cette question n'est pas un test : c'est de la **segmentation**. On veut une liste claire de clients à contacter, et une raison de les contacter. Nous la construisons en SQL avec des CTE et `NTILE` (5.3). Deux critères :
+Cette question n'est pas un test : c'est de la **segmentation**. On veut une liste claire de clients à contacter, et une raison de les contacter. Nous la construisons en SQL avec des CTE (5.3) et `NTILE` (cahier, application 5.6). Deux critères :
 
 - **La valeur** : le chiffre d'affaires cumulé du client en 2025 ;
 - **La récence** : le nombre de jours depuis sa dernière commande, à la date de référence du 31 décembre 2025.
@@ -705,7 +705,7 @@ Une étude honnête se termine par ses **limites** :
 15. Pourquoi tester l'appartenance d'un élément est-il bien plus rapide dans un `set` ou un `dict` que dans une `list` de grande taille ?
 16. Pourquoi `df["montant"].sum()` est-il préférable à une boucle `for` sur les lignes ?
 17. Que renvoie `df.groupby("canal")["montant"].mean()` : quel type, et quel index ?
-18. Citez deux manières de rendre un graphique en barres trompeur.
+18. Citez deux manières de rendre un graphique trompeur.
 19. Combien de comparaisons, au maximum, la recherche dichotomique effectue-t-elle sur une liste triée d'un million d'éléments ?
 20. À quoi sert un test unitaire, et pourquoi vaut-il mieux que « j'ai regardé, ça avait l'air bon » ?
 

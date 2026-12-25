@@ -31,7 +31,7 @@ def construire(chemin_csv="donnees/commandes.csv"):
     p_jour = poids_mois[jours.month - 1]
     dates = np.sort(rng.choice(jours, size=n, p=p_jour / p_jour.sum()))   # id croissant = chronologique
 
-    # ---- clients : 80 inscrits (dont 8 qui n'ont jamais commandé) ---------------------
+    # ---- clients : 80 inscrits (dont 14 sans commande : 8 par construction, 6 par hasard) ---------------------
     prenoms = ["Alex", "Sam", "Léa", "Noé", "Mia", "Hugo", "Zoé", "Eli", "Lou", "Jules",
                "Nina", "Théo", "Lina", "Adam", "Inès", "Yann", "Elsa", "Luc", "Anna", "Paul"]
     noms = ["Martin", "Bernard", "Dubois", "Moreau", "Laurent", "Simon", "Michel", "Lefebvre",
