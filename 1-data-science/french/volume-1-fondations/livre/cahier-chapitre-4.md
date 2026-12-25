@@ -18,20 +18,20 @@ df["id_client"] = rng.integers(1, 121, size=len(df))        # clients numéroté
 df = df.sort_values("date").reset_index(drop=True)
 df.insert(0, "id_commande", np.arange(1, len(df) + 1))
 df["semaine"] = df["date"].dt.to_period("W").dt.start_time  # le lundi de la semaine de chaque commande
-print(df.shape, "| CA total :", round(df["montant"].sum(), 1), "€")
+print(df.shape, "| CA total :", round(df["montant"].sum(), 1), "$")
 ```
 <!--sortie-->
 ```text
-(400, 8) | CA total : 24098.3 €
+(400, 8) | CA total : 24098.3 $
 ```
 
 ## Applications
 
 ### Application 4.1 — Le ticket de caisse complet (section 4.1.10)
 
-**Objectif.** Écrire un programme qui édite un ticket de caisse. Règles : prix du catalogue hors taxe ; **remise fidélité de 10 %** si le sous-total HT dépasse 100 € ; **TVA de 19 %** sur le montant après remise ; le ticket affiche chaque ligne, le sous-total, la remise, la TVA et le total TTC.
+**Objectif.** Écrire un programme qui édite un ticket de caisse. Règles : prix du catalogue hors taxe ; **remise fidélité de 10 %** si le sous-total HT dépasse 100 \$ ; **TVA de 19 %** sur le montant après remise ; le ticket affiche chaque ligne, le sous-total, la remise, la TVA et le total TTC.
 
-**Le calcul à la main d'abord**, pour le panier « 2 bols, 1 plateau, 3 bougies » (prix HT : bol 12,5 ; plateau 45 ; bougie 15,9) : sous-total $25+45+47{,}7=117{,}70$ € ; remise $11{,}77$ € ; net $105{,}93$ € ; TVA $20{,}13$ € ; total TTC $126{,}06$ €. Ce sont les valeurs que le programme devra retrouver.
+**Le calcul à la main d'abord**, pour le panier « 2 bols, 1 plateau, 3 bougies » (prix HT : bol 12,5 ; plateau 45 ; bougie 15,9) : sous-total $25+45+47{,}7=117{,}70$ \$ ; remise $11{,}77$ \$ ; net $105{,}93$ \$ ; TVA $20{,}13$ \$ ; total TTC $126{,}06$ \$. Ce sont les valeurs que le programme devra retrouver.
 
 **Étape 1 — les règles de calcul**, sous forme de petites fonctions :
 
@@ -114,7 +114,7 @@ c(HT = sous_total, remise = remise, TVA = 0.19 * net, TTC = 1.19 * net)
 117.7000  11.7700  20.1267 126.0567 
 ```
 
-**Lecture.** On retrouve 117,70 € de sous-total, 11,77 € de remise, 20,13 € de TVA et 126,06 € de total TTC (aux arrondis près) : le même ticket qu'en Python, en quatre lignes grâce à la vectorisation.
+**Lecture.** On retrouve 117,70 \$ de sous-total, 11,77 \$ de remise, 20,13 \$ de TVA et 126,06 \$ de total TTC (aux arrondis près) : le même ticket qu'en Python, en quatre lignes grâce à la vectorisation.
 
 ### Application 4.3 — Une file d'attente à l'atelier d'emballage (section 4.3.3)
 
@@ -157,7 +157,7 @@ attentes : [0, 3, 6, 2, 5] | moyenne : 3.2
 
 ### Application 4.4 — Le seuil de livraison gratuite (section 4.3.5)
 
-**Objectif.** La gérante veut offrir la livraison à partir d'un seuil tel qu'environ **30 %** des commandes y aient droit. Une liste triée et la recherche dichotomique répondent à « quelle part des commandes dépasse $s$ € ? ». Le module `bisect` contient la recherche dichotomique toute faite : `bisect_left(liste_triee, s)` donne le nombre de montants **strictement inférieurs** à $s$.
+**Objectif.** La gérante veut offrir la livraison à partir d'un seuil tel qu'environ **30 %** des commandes y aient droit. Une liste triée et la recherche dichotomique répondent à « quelle part des commandes dépasse $s$ \$ ? ». Le module `bisect` contient la recherche dichotomique toute faite : `bisect_left(liste_triee, s)` donne le nombre de montants **strictement inférieurs** à $s$.
 
 ```python
 import bisect
@@ -168,21 +168,21 @@ def part_au_dessus(seuil):
     return 1 - bisect.bisect_left(triee, seuil) / len(triee)
 
 for seuil in (50, 60, 70, 80, 90, 100):
-    print(f"seuil {seuil:3d} € : {part_au_dessus(seuil):6.1%} des commandes y ont droit")
-print("quantile 70 % (numpy) :", round(float(np.quantile(df["montant"], 0.70)), 1), "€")
+    print(f"seuil {seuil:3d} $ : {part_au_dessus(seuil):6.1%} des commandes y ont droit")
+print("quantile 70 % (numpy) :", round(float(np.quantile(df["montant"], 0.70)), 1), "$")
 ```
 <!--sortie-->
 ```text
-seuil  50 € :  51.2% des commandes y ont droit
-seuil  60 € :  41.0% des commandes y ont droit
-seuil  70 € :  29.2% des commandes y ont droit
-seuil  80 € :  21.8% des commandes y ont droit
-seuil  90 € :  17.2% des commandes y ont droit
-seuil 100 € :  13.0% des commandes y ont droit
-quantile 70 % (numpy) : 68.9 €
+seuil  50 $ :  51.2% des commandes y ont droit
+seuil  60 $ :  41.0% des commandes y ont droit
+seuil  70 $ :  29.2% des commandes y ont droit
+seuil  80 $ :  21.8% des commandes y ont droit
+seuil  90 $ :  17.2% des commandes y ont droit
+seuil 100 $ :  13.0% des commandes y ont droit
+quantile 70 % (numpy) : 68.9 $
 ```
 
-**Lecture.** Un seuil de **70 €** concerne 29,2 % des commandes, soit à peu près les 30 % visés ; le quantile à 70 % calculé par NumPy (68,9 €) pointe au même endroit, puisque par définition 30 % des commandes lui sont supérieures. Nous avons retrouvé par un algorithme de recherche ce que les quantiles du 3.1.3 donnaient directement : un bon moyen de comprendre ce que « quantile » veut dire, *la position dans la liste triée*.
+**Lecture.** Un seuil de **70 \$** concerne 29,2 % des commandes, soit à peu près les 30 % visés ; le quantile à 70 % calculé par NumPy (68,9 \$) pointe au même endroit, puisque par définition 30 % des commandes lui sont supérieures. Nous avons retrouvé par un algorithme de recherche ce que les quantiles du 3.1.3 donnaient directement : un bon moyen de comprendre ce que « quantile » veut dire, *la position dans la liste triée*.
 
 ### Application 4.5 — Le rapport hebdomadaire de la gérante (section 4.4.13)
 
@@ -235,13 +235,13 @@ def rapport_hebdo(df, debut):
     c = chiffres_semaine(df, debut)
     if c["n"] == 0:
         return f"Aucune commande la semaine du {c['debut']:%d/%m/%Y}."
-    ligne_ca = f"  chiffre d'affaires : {c['ca']:.2f} €"
+    ligne_ca = f"  chiffre d'affaires : {c['ca']:.2f} $"
     if c["ca_prec"] > 0:
         ligne_ca += f"  ({(c['ca'] / c['ca_prec'] - 1) * 100:+.1f} % vs semaine précédente)"
     return "\n".join([f"Semaine du {c['debut']:%d/%m/%Y}",
-                      f"  commandes : {c['n']}   |   panier moyen : {c['panier']:.2f} €", ligne_ca,
-                      "  par canal : " + ", ".join(f"{k} {v:.0f} €" for k, v in c["par_canal"].items()),
-                      "  meilleurs clients : " + ", ".join(f"n°{i} ({v:.0f} €)" for i, v in c["top"].items()),
+                      f"  commandes : {c['n']}   |   panier moyen : {c['panier']:.2f} $", ligne_ca,
+                      "  par canal : " + ", ".join(f"{k} {v:.0f} $" for k, v in c["par_canal"].items()),
+                      "  meilleurs clients : " + ", ".join(f"n°{i} ({v:.0f} $)" for i, v in c["top"].items()),
                       f"  satisfaction moyenne : {c['note']:.2f}/5" + ("   ⚠ à surveiller" if c["note"] < 3.5 else "")])
 
 print(rapport_hebdo(df, "2026-03-02"))
@@ -251,16 +251,16 @@ print(hebdo.loc["2026-03-02", ["commandes", "ca"]].tolist())     # contrôle cro
 <!--sortie-->
 ```text
 Semaine du 02/03/2026
-  commandes : 23   |   panier moyen : 72.96 €
-  chiffre d'affaires : 1678.00 €  (+59.4 % vs semaine précédente)
-  par canal : Site 707 €, Boutique 502 €, Réseaux 469 €
-  meilleurs clients : n°42 (189 €), n°7 (170 €), n°83 (160 €)
+  commandes : 23   |   panier moyen : 72.96 $
+  chiffre d'affaires : 1678.00 $  (+59.4 % vs semaine précédente)
+  par canal : Site 707 $, Boutique 502 $, Réseaux 469 $
+  meilleurs clients : n°42 (189 $), n°7 (170 $), n°83 (160 $)
   satisfaction moyenne : 3.78/5
 Aucune commande la semaine du 06/01/2025.
 [23.0, 1678.0]
 ```
 
-**Lecture.** Le contrôle croisé final confirme que le rapport et le tableau hebdomadaire disent la même chose (23 commandes et 1 678 € pour la semaine du 2 mars). Ce petit programme utilise presque tout le chapitre : filtrage, `groupby`, tri, dates, formatage. Il est surtout **réutilisable** : la semaine suivante, on change la date et on obtient le nouveau rapport sans rien refaire.
+**Lecture.** Le contrôle croisé final confirme que le rapport et le tableau hebdomadaire disent la même chose (23 commandes et 1 678 \$ pour la semaine du 2 mars). Ce petit programme utilise presque tout le chapitre : filtrage, `groupby`, tri, dates, formatage. Il est surtout **réutilisable** : la semaine suivante, on change la date et on obtient le nouveau rapport sans rien refaire.
 
 ### Application 4.6 — Le tableau de bord de la gérante (section 4.5.7)
 
@@ -298,14 +298,14 @@ def panneau_ca(ax, r):
     sens = "monte" if lisse.iloc[-1] > lisse.iloc[0] else "baisse"
     ax.plot(r["ca"].index, r["ca"].values, color=BLEU, alpha=0.35, marker="o", ms=3)
     ax.plot(lisse.index, lisse.values, color=BLEU, lw=2.5)
-    ax.set_title(f"Le chiffre d'affaires hebdomadaire {sens} : de {lisse.iloc[0]:.0f} à {lisse.iloc[-1]:.0f} € (moyenne mobile)")
-    ax.set_ylabel("€ par semaine")
+    ax.set_title(f"Le chiffre d'affaires hebdomadaire {sens} : de {lisse.iloc[0]:.0f} à {lisse.iloc[-1]:.0f} $ (moyenne mobile)")
+    ax.set_ylabel("$ par semaine")
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m"))
 
 def panneau_canaux(ax, par_canal):
     ax.barh(par_canal.index, par_canal.values, color=[COULEURS[c] for c in par_canal.index], alpha=0.85)
     ax.set_title(f"{par_canal.index[-1]} : {par_canal.iloc[-1] / par_canal.sum():.0%} du chiffre d'affaires".replace("%", " %"))
-    ax.set_xlabel("chiffre d'affaires (€)")
+    ax.set_xlabel("chiffre d'affaires ($)")
     ax.grid(axis="y", visible=False)
 
 def panneau_notes(ax, notes, part_satisfaits):
@@ -339,13 +339,13 @@ print(tableau_de_bord(df, "figures/ch04-tableau-de-bord.png"))
 
 ![Le tableau de bord produit par la fonction : trois panneaux, chacun avec un titre qui énonce sa conclusion.](figures/ch04-tableau-de-bord.png)
 
-**Lecture.** La tendance du chiffre d'affaires est à la hausse (1 080 → 1 434 € par semaine en moyenne mobile), le Site et la Boutique pèsent chacun plus d'un tiers des ventes, et trois clients sur quatre sont satisfaits (4 ou 5). Voilà le chemin complet : des données brutes aux tableaux (pandas) puis à des figures prêtes à insérer dans un rapport, dans un script que l'on peut relancer chaque semaine.
+**Lecture.** La tendance du chiffre d'affaires est à la hausse (1 080 → 1 434 \$ par semaine en moyenne mobile), le Site et la Boutique pèsent chacun plus d'un tiers des ventes, et trois clients sur quatre sont satisfaits (4 ou 5). Voilà le chemin complet : des données brutes aux tableaux (pandas) puis à des figures prêtes à insérer dans un rapport, dans un script que l'on peut relancer chaque semaine.
 
 ### Application 4.7 — Le module de la boutique et ses tests (section 4.6)
 
 **Objectif.** Construire un petit module orienté objet et sa suite de tests, comme dans un vrai projet. On écrit des fichiers depuis un terminal (`cat > fichier <<'FIN' … FIN`) et on lance `pytest`.
 
-Règles métier, vérifiées **à la main** avant de coder : TVA 19 % ; 2 savons à 20 € et 1 plateau à 30 € valent $70$ € HT, soit $70\times1{,}19=83{,}30$ € TTC ; avec 10 % de remise sur le hors-taxe : $63$ € HT, soit $74{,}97$ € TTC ; sur le site, la livraison coûte 7 €, **offerte** dès 100 € TTC ; le retrait en boutique est gratuit.
+Règles métier, vérifiées **à la main** avant de coder : TVA 19 % ; 2 savons à 20 \$ et 1 plateau à 30 \$ valent $70$ \$ HT, soit $70\times1{,}19=83{,}30$ \$ TTC ; avec 10 % de remise sur le hors-taxe : $63$ \$ HT, soit $74{,}97$ \$ TTC ; sur le site, la livraison coûte 7 \$, **offerte** dès 100 \$ TTC ; le retrait en boutique est gratuit.
 
 **Étape 1 — la remise** (le fichier `remises.py`, que le module importera) :
 
@@ -374,13 +374,13 @@ from dataclasses import dataclass, field
 from remises import prix_apres_remise
 
 TVA = 0.19
-SEUIL_LIVRAISON_OFFERTE = 100.0     # €, panier TTC
-FRAIS_LIVRAISON_SITE = 7.0          # €
+SEUIL_LIVRAISON_OFFERTE = 100.0     # $, panier TTC
+FRAIS_LIVRAISON_SITE = 7.0          # $
 
 
 @dataclass(frozen=True)             # frozen : on ne peut plus modifier un article créé
 class Article:
-    """Un article du catalogue : un nom et un prix hors taxe (€)."""
+    """Un article du catalogue : un nom et un prix hors taxe ($)."""
     nom: str
     prix_ht: float
 
@@ -419,7 +419,7 @@ class Panier:
         return sum(article.prix_ht * quantite for article, quantite in self.lignes)
 
     def total_ttc(self, remise: float = 0.0) -> float:
-        """Total TTC arrondi au centime, après une remise sur le hors-taxe."""
+        """Total TTC arrondi au cent, après une remise sur le hors-taxe."""
         return round(prix_apres_remise(self.total_ht(), remise) * (1 + TVA), 2)
 FIN
 ```
@@ -444,7 +444,7 @@ class Commande:
 
 
 class CommandeSite(Commande):
-    """Une commande sur le site : 7 € de livraison, offerts dès 100 € TTC."""
+    """Une commande sur le site : 7 $ de livraison, offerts dès 100 $ TTC."""
 
     def frais_livraison(self) -> float:
         if self.panier.total_ttc() >= SEUIL_LIVRAISON_OFFERTE:
@@ -469,7 +469,7 @@ from boutique import Article, Commande, CommandeSite, Panier
 
 @pytest.fixture
 def panier():
-    """Le panier de l'exemple : 2 savons à 20 € + 1 plateau à 30 €."""
+    """Le panier de l'exemple : 2 savons à 20 $ + 1 plateau à 30 $."""
     p = Panier()
     p.ajouter(Article("savon", 20.0), 2)
     p.ajouter(Article("plateau", 30.0))
@@ -531,7 +531,7 @@ def test_livraison_payante_sous_le_seuil(panier):
 
 
 def test_livraison_offerte_au_dessus_du_seuil(panier):
-    panier.ajouter(Article("coffret", 20.0))                  # 90 € HT -> 107,10 € TTC
+    panier.ajouter(Article("coffret", 20.0))                  # 90 $ HT -> 107,10 $ TTC
     assert CommandeSite(panier).total_a_payer() == pytest.approx(107.10)
 FIN
 python -m pytest -q --color=no --tb=short -p no:cacheprovider 2>&1 | sed -E 's/ in [0-9.]+s//'
@@ -667,7 +667,7 @@ Reprenez le programme de la caisse. (a) Que se passe-t-il pour le panier `[("bol
 
 ### Exercice 4.3 ⭐⭐ — un code promo (section 4.1.10)
 
-La gérante crée le code `BIENVENUE15` (15 % de remise sur le hors-taxe) et le code `RENTREE5` (5 %). Règle : la remise promo **ne se cumule pas** avec la remise fidélité (10 % au-delà de 100 €) ; on applique la **meilleure des deux**. Un code inconnu est ignoré avec un message. Calculez à la main le TTC du panier « 2 bols, 1 plateau, 3 bougies » avec `BIENVENUE15`, puis celui de « 2 tasses » avec le même code, et vérifiez par le code.
+La gérante crée le code `BIENVENUE15` (15 % de remise sur le hors-taxe) et le code `RENTREE5` (5 %). Règle : la remise promo **ne se cumule pas** avec la remise fidélité (10 % au-delà de 100 \$) ; on applique la **meilleure des deux**. Un code inconnu est ignoré avec un message. Calculez à la main le TTC du panier « 2 bols, 1 plateau, 3 bougies » avec `BIENVENUE15`, puis celui de « 2 tasses » avec le même code, et vérifiez par le code.
 
 ### Exercice 4.4 ⭐ — R (section 4.2)
 
@@ -675,7 +675,7 @@ Quelle part des commandes est « satisfaite » (note $\geq 4$) dans chaque canal
 
 ### Exercice 4.5 ⭐ — une pile (section 4.3.3)
 
-La notation polonaise inversée (NPI) écrit l'opérateur **après** ses opérandes : `3 4 +` signifie $3+4$. Elle se calcule avec une pile et n'a besoin d'aucune parenthèse. (a) Évaluez à la main `3 4 + 2 *`, puis `5 1 2 + 4 * + 3 -`. (b) Écrivez la fonction d'évaluation. (c) Le prix TTC d'un article à 80 € HT avec 10 % de remise s'écrit `80 1 0.1 - * 1.19 *` : calculez-le. (d) Que doit faire la fonction devant `3 +` ?
+La notation polonaise inversée (NPI) écrit l'opérateur **après** ses opérandes : `3 4 +` signifie $3+4$. Elle se calcule avec une pile et n'a besoin d'aucune parenthèse. (a) Évaluez à la main `3 4 + 2 *`, puis `5 1 2 + 4 * + 3 -`. (b) Écrivez la fonction d'évaluation. (c) Le prix TTC d'un article à 80 \$ HT avec 10 % de remise s'écrit `80 1 0.1 - * 1.19 *` : calculez-le. (d) Que doit faire la fonction devant `3 +` ?
 
 ### Exercice 4.6 ⭐⭐ — une file à deux emballeuses (section 4.3.3)
 
@@ -707,7 +707,7 @@ Tracez le montant moyen par canal en barres **triées par ordre décroissant**, 
 
 ### Exercice 4.13 ⭐⭐ — un test unitaire (section 4.6)
 
-Règle de livraison : retrait en boutique gratuit ; sur le Site ou Réseaux, 7 €, **offerts à partir de 100 € TTC** (100 compris) ; un canal inconnu est une erreur. (a) Dressez la liste des cas à tester, en pensant aux **bornes**. (b) Écrivez la fonction **avec le défaut classique** (`>` au lieu de `>=`) et les tests avec `pytest` ; constatez l'échec. (c) Corrigez et relancez.
+Règle de livraison : retrait en boutique gratuit ; sur le Site ou Réseaux, 7 \$, **offerts à partir de 100 \$ TTC** (100 compris) ; un canal inconnu est une erreur. (a) Dressez la liste des cas à tester, en pensant aux **bornes**. (b) Écrivez la fonction **avec le défaut classique** (`>` au lieu de `>=`) et les tests avec `pytest` ; constatez l'échec. (c) Corrigez et relancez.
 
 ### Exercice 4.14 ⭐⭐⭐ — coût d'un algorithme (section 4.8)
 
@@ -726,20 +726,20 @@ for canal, montant in commandes:
     ca[canal] = ca.get(canal, 0) + montant          # .get évite la KeyError au premier passage
 total = sum(ca.values())
 for canal, valeur in sorted(ca.items()):
-    print(f"{canal:<10} {valeur:>4} €   {valeur / total:6.1%}")
+    print(f"{canal:<10} {valeur:>4} $   {valeur / total:6.1%}")
 print("total :", total, "| somme des parts :", round(sum(v / total for v in ca.values()), 6))
 ```
 <!--sortie-->
 ```text
-Boutique    100 €    38.5%
-Réseaux      60 €    23.1%
-Site        100 €    38.5%
+Boutique    100 $    38.5%
+Réseaux      60 $    23.1%
+Site        100 $    38.5%
 total : 260 | somme des parts : 1.0
 ```
 
 ### Corrigé 4.2
 
-(a) Le programme cherche `CATALOGUE["vase"]`, qui n'existe pas : Python s'arrête avec `KeyError: 'vase'` (voir 4.1.8 du livre). (b) On rattrape l'erreur avec `try / except KeyError`, et on utilise la clé fautive que l'exception transporte. (c) On sépare les produits connus des inconnus **avant** de calculer. À la main : 2 bols $=25$ € HT, sous le seuil de remise ; TVA $25\times0{,}19=4{,}75$ ; TTC $=29{,}75$ €.
+(a) Le programme cherche `CATALOGUE["vase"]`, qui n'existe pas : Python s'arrête avec `KeyError: 'vase'` (voir 4.1.8 du livre). (b) On rattrape l'erreur avec `try / except KeyError`, et on utilise la clé fautive que l'exception transporte. (c) On sépare les produits connus des inconnus **avant** de calculer. À la main : 2 bols $=25$ \$ HT, sous le seuil de remise ; TVA $25\times0{,}19=4{,}75$ ; TTC $=29{,}75$ \$.
 
 ```python
 CATALOGUE = {"bol": 12.5, "tasse": 8.0, "plateau": 45.0, "bougie": 15.9}     # identique à 4.1.10
@@ -788,13 +788,13 @@ print("(c)", total_prudent(panier))
 (c) (29.75, ['vase'])
 ```
 
-On retrouve le TTC de 29,75 € calculé à la main, et `'vase'` est signalé comme ignoré. Le choix entre « refuser le panier » (b) et « ignorer et signaler » (c) est une **décision métier**, pas technique : ce qui compte, c'est de ne jamais avaler une erreur en silence.
+On retrouve le TTC de 29,75 \$ calculé à la main, et `'vase'` est signalé comme ignoré. Le choix entre « refuser le panier » (b) et « ignorer et signaler » (c) est une **décision métier**, pas technique : ce qui compte, c'est de ne jamais avaler une erreur en silence.
 
 > ⚠️ **Piège.** Un `except:` nu (sans type d'erreur) rattrape *tout*, y compris vos propres fautes de frappe : on ne rattrape que l'erreur **attendue** (`KeyError`, `ValueError`…).
 
 ### Corrigé 4.3
 
-Panier de 4.1.10 : sous-total HT $=117{,}70$. Remise fidélité : $10\,\%$ soit $11{,}77$ € ; remise promo : $15\,\%$ soit $17{,}655$ €. On garde la meilleure, la promo : net $=117{,}70\times0{,}85=100{,}045$ ; TTC $=100{,}045\times1{,}19=119{,}05355\approx119{,}05$ € (contre $126{,}06$ sans code). Panier de 2 tasses : HT $=16$, pas de remise fidélité (sous 100 €), promo 15 % : net $=13{,}60$, TTC $=13{,}60\times1{,}19=16{,}184\approx16{,}18$ €.
+Panier de 4.1.10 : sous-total HT $=117{,}70$. Remise fidélité : $10\,\%$ soit $11{,}77$ \$ ; remise promo : $15\,\%$ soit $17{,}655$ \$. On garde la meilleure, la promo : net $=117{,}70\times0{,}85=100{,}045$ ; TTC $=100{,}045\times1{,}19=119{,}05355\approx119{,}05$ \$ (contre $126{,}06$ sans code). Panier de 2 tasses : HT $=16$, pas de remise fidélité (sous 100 \$), promo 15 % : net $=13{,}60$, TTC $=13{,}60\times1{,}19=16{,}184\approx16{,}18$ \$.
 
 ```python
 CODES = {"BIENVENUE15": 0.15, "RENTREE5": 0.05}
@@ -877,7 +877,7 @@ Les trois méthodes donnent les mêmes proportions : 95,6 % de commandes satisfa
 
 ### Corrigé 4.5
 
-(a) `3 4 + 2 *` : on empile 3 puis 4 ; `+` dépile 4 et 3 et empile 7 ; on empile 2 ; `*` dépile 2 et 7 et empile 14. Résultat : $(3+4)\times2=14$. Pour `5 1 2 + 4 * + 3 -` : pile `[5]`, `[5,1]`, `[5,1,2]` ; `+` → `[5,3]` ; `4` → `[5,3,4]` ; `*` → `[5,12]` ; `+` → `[17]` ; `3` → `[17,3]` ; `-` → `[14]`. Soit $5+(1+2)\times4-3=14$. **Attention à l'ordre** : pour `-` et `/`, le **premier** dépilé est l'opérande de **droite**. (c) $80\times(1-0{,}1)\times1{,}19=85{,}68$ €.
+(a) `3 4 + 2 *` : on empile 3 puis 4 ; `+` dépile 4 et 3 et empile 7 ; on empile 2 ; `*` dépile 2 et 7 et empile 14. Résultat : $(3+4)\times2=14$. Pour `5 1 2 + 4 * + 3 -` : pile `[5]`, `[5,1]`, `[5,1,2]` ; `+` → `[5,3]` ; `4` → `[5,3,4]` ; `*` → `[5,12]` ; `+` → `[17]` ; `3` → `[17,3]` ; `-` → `[14]`. Soit $5+(1+2)\times4-3=14$. **Attention à l'ordre** : pour `-` et `/`, le **premier** dépilé est l'opérande de **droite**. (c) $80\times(1-0{,}1)\times1{,}19=85{,}68$ \$.
 
 ```python
 def evaluer_npi(expression):
@@ -1096,7 +1096,7 @@ par_mois = df.pivot_table(index="mois", columns="canal", values="montant", aggfu
 par_mois["total"] = par_mois.sum(axis=1)
 print()
 print(par_mois)
-print("mois le plus rentable :", par_mois["total"].idxmax(), "(", par_mois["total"].max(), "€ )")
+print("mois le plus rentable :", par_mois["total"].idxmax(), "(", par_mois["total"].max(), "$ )")
 
 noms = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 par_jour = df["date"].dt.dayofweek.value_counts().sort_index()
@@ -1114,13 +1114,13 @@ mois
 3        1948.0   2073.0  2037.0  6058.0
 4        1648.0    998.0  1752.0  4398.0
 5        1755.0   1473.0  1672.0  4900.0
-mois le plus rentable : 3 ( 6058.0 € )
+mois le plus rentable : 3 ( 6058.0 $ )
 
 {'lundi': 53, 'mardi': 63, 'mercredi': 65, 'jeudi': 53, 'vendredi': 51, 'samedi': 52, 'dimanche': 63}
 jour le plus chargé : mercredi
 ```
 
-Le tableau de la main est reproduit exactement par `pivot_table` (le `fill_value=0` remplace les cases vides par 0 au lieu de `NaN`). Sur les 400 commandes, **mars** est le mois le plus rentable (6 058 €). Attention toutefois à comparer des mois **inégalement couverts** : nos données vont du 5 janvier au 24 mai, donc janvier (27 jours) et mai (24 jours) sont incomplets, alors que mars l'est : un mois incomplet est un piège classique de lecture. Quant au jour de la semaine, les 140 jours de la période contiennent exactement 20 lundis, 20 mardis, etc. ; les dates ayant été tirées **au hasard et uniformément**, les écarts (de 51 commandes le vendredi à 65 le mercredi) ne sont que du hasard d'échantillonnage. Sur de vraies ventes, de telles différences guideraient les horaires d'ouverture ; ici, il ne faut surtout pas les « interpréter ».
+Le tableau de la main est reproduit exactement par `pivot_table` (le `fill_value=0` remplace les cases vides par 0 au lieu de `NaN`). Sur les 400 commandes, **mars** est le mois le plus rentable (6 058 \$). Attention toutefois à comparer des mois **inégalement couverts** : nos données vont du 5 janvier au 24 mai, donc janvier (27 jours) et mai (24 jours) sont incomplets, alors que mars l'est : un mois incomplet est un piège classique de lecture. Quant au jour de la semaine, les 140 jours de la période contiennent exactement 20 lundis, 20 mardis, etc. ; les dates ayant été tirées **au hasard et uniformément**, les écarts (de 51 commandes le vendredi à 65 le mercredi) ne sont que du hasard d'échantillonnage. Sur de vraies ventes, de telles différences guideraient les horaires d'ouverture ; ici, il ne faut surtout pas les « interpréter ».
 
 ### Corrigé 4.11
 
@@ -1186,7 +1186,7 @@ ax.bar_label(barres, fmt="%.1f")                                   # valeur écr
 ax.set_ylim(bottom=0)
 ax.set_title("La boutique a le panier moyen le plus élevé")
 ax.set_xlabel("canal de vente")
-ax.set_ylabel("montant moyen par commande (€)")
+ax.set_ylabel("montant moyen par commande ($)")
 
 chemin = os.path.join(tempfile.mkdtemp(), "panier-moyen.png")
 fig.savefig(chemin, dpi=150, bbox_inches="tight")
@@ -1205,16 +1205,16 @@ axe vertical démarre à : 0.0
 fichier enregistré : True
 ```
 
-Les moyennes par canal sont celles obtenues au 4.1.9 (Boutique devant le Site, puis Réseaux). **Défauts d'une version truquée :** (1) un axe tronqué (par exemple de 45 à 75 €) ferait paraître la barre de la Boutique plusieurs fois plus haute que celle de Réseaux alors que l'écart réel est de l'ordre de 50 % ; (2) un camembert en 3D déforme les aires par la perspective et force l'œil à comparer des angles, ce qu'il fait très mal ; pour trois catégories, des barres triées sont toujours plus lisibles.
+Les moyennes par canal sont celles obtenues au 4.1.9 (Boutique devant le Site, puis Réseaux). **Défauts d'une version truquée :** (1) un axe tronqué (par exemple de 45 à 75 \$) ferait paraître la barre de la Boutique plusieurs fois plus haute que celle de Réseaux alors que l'écart réel est de l'ordre de 50 % ; (2) un camembert en 3D déforme les aires par la perspective et force l'œil à comparer des angles, ce qu'il fait très mal ; pour trois catégories, des barres triées sont toujours plus lisibles.
 
 ### Corrigé 4.13
 
-(a) Cas à tester : boutique à n'importe quel montant (0) ; Site à 99,99 (7) ; Site **à 100,00 exactement** (0, la borne) ; Site à 150 (0) ; Réseaux à 50 (7) ; canal inconnu (erreur). Les **bornes** sont l'endroit où se cachent les bogues. (b) La version fautive utilise `>` : un panier à 100,00 € pile paierait 7 €.
+(a) Cas à tester : boutique à n'importe quel montant (0) ; Site à 99,99 (7) ; Site **à 100,00 exactement** (0, la borne) ; Site à 150 (0) ; Réseaux à 50 (7) ; canal inconnu (erreur). Les **bornes** sont l'endroit où se cachent les bogues. (b) La version fautive utilise `>` : un panier à 100,00 \$ pile paierait 7 \$.
 
 ```bash
 cat > livraison_frais.py <<'FIN'
 def frais_livraison(canal, total_ttc):
-    """Frais de livraison en € : 0 en boutique ; 7 € sinon, offerts dès 100 € TTC."""
+    """Frais de livraison en $ : 0 en boutique ; 7 $ sinon, offerts dès 100 $ TTC."""
     if canal == "Boutique":
         return 0.0
     if canal in ("Site", "Réseaux"):
@@ -1262,7 +1262,7 @@ FAILED test_livraison_frais.py::test_frais[Site-100.0-0.0] - AssertionError: ...
 1 failed, 5 passed
 ```
 
-Le test de la borne a trouvé le défaut : pour 100,00 €, la fonction renvoie 7 au lieu de 0 ; les cinq autres tests passent, preuve qu'un test « du milieu » n'aurait rien vu. (c) On corrige (`>=`) et on relance :
+Le test de la borne a trouvé le défaut : pour 100,00 \$, la fonction renvoie 7 au lieu de 0 ; les cinq autres tests passent, preuve qu'un test « du milieu » n'aurait rien vu. (c) On corrige (`>=`) et on relance :
 
 ```bash
 sed -i 's/total_ttc > 100 else/total_ttc >= 100 else/; s/ *# <-- défaut volontaire.*//' livraison_frais.py
@@ -1274,7 +1274,7 @@ python -m pytest -q --color=no --tb=short -p no:cacheprovider test_livraison_fra
 6 passed
 ```
 
-> 🛠️ **À retenir.** On teste les **bornes** (juste en dessous, pile, juste au-dessus) et les **cas d'erreur**. Ces tests, écrits une fois, protégeront la règle des 100 € de toute régression future.
+> 🛠️ **À retenir.** On teste les **bornes** (juste en dessous, pile, juste au-dessus) et les **cas d'erreur**. Ces tests, écrits une fois, protégeront la règle des 100 \$ de toute régression future.
 
 ### Corrigé 4.14
 

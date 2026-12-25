@@ -9,7 +9,7 @@ Les données sont des **nombres** (un montant, un nombre de commandes, un temps 
 Exemples dans la boutique :
 
 - $X$ = nombre de commandes reçues entre 14 h et 15 h (0, 1, 2, 3, …) ;
-- $Y$ = montant en euros du prochain panier (n'importe quel nombre positif) ;
+- $Y$ = montant en dollars du prochain panier (n'importe quel nombre positif) ;
 - $B$ = 1 si le prochain visiteur achète, 0 sinon.
 
 On distingue deux familles :

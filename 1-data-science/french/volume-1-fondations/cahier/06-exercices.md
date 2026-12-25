@@ -34,7 +34,7 @@ import pandas as pd
 
 df = pd.read_csv("commandes.csv")
 print("Nombre de commandes :", len(df))
-print("Montant moyen :", round(df["montant"].mean(), 2), "€")
+print("Montant moyen :", round(df["montant"].mean(), 2), "$")
 FIN
 python analyse.py
 git status
@@ -42,7 +42,7 @@ git status
 <!--sortie-->
 ```text
 Nombre de commandes : 400
-Montant moyen : 60.25 €
+Montant moyen : 60.25 $
 On branch main
 
 No commits yet
@@ -71,8 +71,8 @@ git log --oneline
 ```text
 A  analyse.py
 ?? commandes.csv
-1a81aa5 Ajout du fichier de données (400 commandes)
-07eefcb Premier script : montant moyen des commandes
+910dc4d Ajout du fichier de données (400 commandes)
+2fcbe1c Premier script : montant moyen des commandes
 ```
 
 `git status --short` affiche une lettre par fichier : `A` (ajouté à l'index) pour `analyse.py`, `??` (non suivi) pour `commandes.csv`. Après les deux commits, `git log --oneline` montre une ligne par version.
@@ -100,14 +100,14 @@ git cat-file -p 'HEAD^{tree}'
 ```
 <!--sortie-->
 ```text
-tree 25e41e984c9bfc34cd88069b6821dcf2a9176257
-parent 07eefcb2bdc2698f8f0e9eb534afa347c96a5088
+tree 55e8739f158e53b8a1f0e7c9bd4242b3acd02573
+parent 2fcbe1c295ed294639f24f6a947daa3e5156e895
 author La gérante <gerante@boutique.example> 1772442000 +0100
 committer La gérante <gerante@boutique.example> 1772442000 +0100
 
 Ajout du fichier de données (400 commandes)
 ---
-100644 blob e6c6d1eb7801facd05a2164e7d875a2e82b1f3e0	analyse.py
+100644 blob 80a6cea9825c8e63fce3019571e3a2ee3ff283be	analyse.py
 100644 blob 3872f3a74145a4a12a3c77704adfe45a309b6f7b	commandes.csv
 ```
 
@@ -128,13 +128,13 @@ git diff
 ```text
  M analyse.py
 diff --git a/analyse.py b/analyse.py
-index e6c6d1e..7d5d285 100644
+index 80a6cea..14ebe0f 100644
 --- a/analyse.py
 +++ b/analyse.py
 @@ -3,3 +3,6 @@ import pandas as pd
  df = pd.read_csv("commandes.csv")
  print("Nombre de commandes :", len(df))
- print("Montant moyen :", round(df["montant"].mean(), 2), "€")
+ print("Montant moyen :", round(df["montant"].mean(), 2), "$")
 +print()
 +print("Montant moyen par canal :")
 +print(df.groupby("canal")["montant"].mean().round(2))
@@ -152,7 +152,7 @@ git show --stat HEAD~1 | head -n 8
 <!--sortie-->
 ```text
 Nombre de commandes : 400
-Montant moyen : 60.25 €
+Montant moyen : 60.25 $
 
 Montant moyen par canal :
 canal
@@ -160,7 +160,7 @@ Boutique    74.81
 Réseaux     49.01
 Site        59.50
 Name: montant, dtype: float64
-commit 511c5a6e737e6dde7fee3937a80290aa5e92e0d7
+commit 8039f0b297f718c62fe93150211dd7423b2601d3
 Author: La gérante <gerante@boutique.example>
 Date:   Mon Mar 2 10:00:00 2026 +0100
 
@@ -169,10 +169,10 @@ Date:   Mon Mar 2 10:00:00 2026 +0100
  analyse.py | 3 +++
  1 file changed, 3 insertions(+)
 
-commit 1a81aa5eef7d5801ef4e929907514907fe0db2c8
+commit 910dc4d69ee51855469f815c523d19c6a06384b4
 Author: La gérante <gerante@boutique.example>
 Date:   Mon Mar 2 10:00:00 2026 +0100
-commit 1a81aa5eef7d5801ef4e929907514907fe0db2c8
+commit 910dc4d69ee51855469f815c523d19c6a06384b4
 Author: La gérante <gerante@boutique.example>
 Date:   Mon Mar 2 10:00:00 2026 +0100
 
@@ -195,11 +195,11 @@ python analyse.py | head -n 2
 ```
 <!--sortie-->
 ```text
-256 analyse.py
+254 analyse.py
 0 analyse.py
-256 analyse.py
+254 analyse.py
 Nombre de commandes : 400
-Montant moyen : 60.25 €
+Montant moyen : 60.25 $
 ```
 
 `wc -c` compte les octets. La ligne `> analyse.py` **vide** le fichier : 0 octet, et le script n'affiche plus rien. `git restore` ramène le fichier à l'état du dernier commit. Ce que Git n'a jamais photographié, il ne peut pas le retrouver : **commits petits et fréquents**.
@@ -215,14 +215,14 @@ python analyse.py | tail -n 1
 ```
 <!--sortie-->
 ```text
-[main fe75e16] Revert "Ligne de debug oubliée"
+[main df03da6] Revert "Ligne de debug oubliée"
  Date: Mon Mar 2 10:00:00 2026 +0100
  1 file changed, 1 deletion(-)
-fe75e16  Revert "Ligne de debug oubliée"
-c057bea  Ligne de debug oubliée
-511c5a6  Ajout du montant moyen par canal
-1a81aa5  Ajout du fichier de données (400 commandes)
-07eefcb  Premier script : montant moyen des commandes
+df03da6  Revert "Ligne de debug oubliée"
+a1d9557  Ligne de debug oubliée
+8039f0b  Ajout du montant moyen par canal
+910dc4d  Ajout du fichier de données (400 commandes)
+2fcbe1c  Premier script : montant moyen des commandes
 Name: montant, dtype: float64
 ```
 
@@ -237,13 +237,13 @@ git switch main
 ```
 <!--sortie-->
 ```text
-HEAD is now at 1a81aa5 Ajout du fichier de données (400 commandes)
+HEAD is now at 910dc4d Ajout du fichier de données (400 commandes)
 import pandas as pd
 
 df = pd.read_csv("commandes.csv")
 print("Nombre de commandes :", len(df))
-print("Montant moyen :", round(df["montant"].mean(), 2), "€")
-Previous HEAD position was 1a81aa5 Ajout du fichier de données (400 commandes)
+print("Montant moyen :", round(df["montant"].mean(), 2), "$")
+Previous HEAD position was 910dc4d Ajout du fichier de données (400 commandes)
 Switched to branch 'main'
 ```
 
@@ -324,19 +324,19 @@ L'étoile `*` marque la branche courante. Travaillons dessus : on ajoute un seui
 ```bash
 cat >> analyse.py <<'FIN'
 
-SEUIL = 80  # seuil de livraison gratuite (€)
+SEUIL = 80  # seuil de livraison gratuite ($)
 part = (df["montant"] >= SEUIL).mean()
-print(f"Part des commandes dès {SEUIL} € : {part:.1%}")
+print(f"Part des commandes dès {SEUIL} $ : {part:.1%}")
 FIN
 python analyse.py | tail -n 2
-git commit -q -am "Seuil de livraison gratuite à 80 €"
+git commit -q -am "Seuil de livraison gratuite à 80 $"
 git switch main
 tail -n 3 analyse.py
 ```
 <!--sortie-->
 ```text
 Name: montant, dtype: float64
-Part des commandes dès 80 € : 21.8%
+Part des commandes dès 80 $ : 21.8%
 Switched to branch 'main'
 print()
 print("Montant moyen par canal :")
@@ -354,23 +354,23 @@ git branch -d seuil-livraison
 ```
 <!--sortie-->
 ```text
-Updating 9687a07..247efd8
+Updating 1802380..3b880d9
 Fast-forward
  analyse.py | 4 ++++
  1 file changed, 4 insertions(+)
-* 247efd8 Seuil de livraison gratuite à 80 €
-* 9687a07 Ajout du .gitignore
-* fe75e16 Revert "Ligne de debug oubliée"
-* c057bea Ligne de debug oubliée
-Deleted branch seuil-livraison (was 247efd8).
+* 3b880d9 Seuil de livraison gratuite à 80 $
+* 1802380 Ajout du .gitignore
+* df03da6 Revert "Ligne de debug oubliée"
+* a1d9557 Ligne de debug oubliée
+Deleted branch seuil-livraison (was 3b880d9).
 ```
 
-**Les deux ont bougé : fusion automatique.** Sam teste un seuil plus bas (60 €) sur sa branche ; la gérante, en parallèle sur `main`, ajoute une moyenne de satisfaction.
+**Les deux ont bougé : fusion automatique.** Sam teste un seuil plus bas (60 \$) sur sa branche ; la gérante, en parallèle sur `main`, ajoute une moyenne de satisfaction.
 
 ```bash
 git switch -c seuil-sam
-sed -i 's/^SEUIL = 80.*/SEUIL = 60  # seuil proposé par Sam (€)/' analyse.py
-git commit -q -am "Seuil à 60 € (proposition de Sam)"
+sed -i 's/^SEUIL = 80.*/SEUIL = 60  # seuil proposé par Sam ($)/' analyse.py
+git commit -q -am "Seuil à 60 $ (proposition de Sam)"
 git switch main
 cat >> analyse.py <<'FIN'
 
@@ -383,10 +383,10 @@ git log --oneline --graph --all | head -n 4
 ```text
 Switched to a new branch 'seuil-sam'
 Switched to branch 'main'
-* 112a992 Ajout de la satisfaction moyenne
-| * b82cc85 Seuil à 60 € (proposition de Sam)
+* 610b4a8 Ajout de la satisfaction moyenne
+| * 99163dd Seuil à 60 $ (proposition de Sam)
 |/  
-* 247efd8 Seuil de livraison gratuite à 80 €
+* 3b880d9 Seuil de livraison gratuite à 80 $
 ```
 
 Le graphe a la forme d'un « Y » : les deux branches sont parties du même commit et ont chacune avancé. Fusionnons celle de Sam :
@@ -402,27 +402,27 @@ Auto-merging analyse.py
 Merge made by the 'ort' strategy.
  analyse.py | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
-*   752a0ca Merge branch 'seuil-sam'
+*   ce1cf6f Merge branch 'seuil-sam'
 |\  
-| * b82cc85 Seuil à 60 € (proposition de Sam)
-* | 112a992 Ajout de la satisfaction moyenne
+| * 99163dd Seuil à 60 $ (proposition de Sam)
+* | 610b4a8 Ajout de la satisfaction moyenne
 |/  
 Name: montant, dtype: float64
-Part des commandes dès 60 € : 41.0%
+Part des commandes dès 60 $ : 41.0%
 Satisfaction moyenne : 3.96
 ```
 
 Git a réussi **automatiquement** : les deux changements portaient sur des zones différentes du fichier. Il a créé un **commit de fusion** à deux parents. Python confirme que le script fonctionne et applique bien les deux modifications.
 
-**Un conflit.** Un conflit survient quand deux branches modifient **la même ligne** de façons différentes. La gérante veut un seuil de 70 €, Sam de 65 €.
+**Un conflit.** Un conflit survient quand deux branches modifient **la même ligne** de façons différentes. La gérante veut un seuil de 70 \$, Sam de 65 \$.
 
 ```bash
 git switch -c seuil-gerante
-sed -i 's/^SEUIL = .*/SEUIL = 70  # seuil retenu par la gérante (€)/' analyse.py
-git commit -q -am "Seuil à 70 €"
+sed -i 's/^SEUIL = .*/SEUIL = 70  # seuil retenu par la gérante ($)/' analyse.py
+git commit -q -am "Seuil à 70 $"
 git switch main
-sed -i 's/^SEUIL = .*/SEUIL = 65  # compromis de Sam (€)/' analyse.py
-git commit -q -am "Seuil à 65 €"
+sed -i 's/^SEUIL = .*/SEUIL = 65  # compromis de Sam ($)/' analyse.py
+git commit -q -am "Seuil à 65 $"
 git merge --no-edit seuil-gerante
 ```
 <!--sortie-->
@@ -444,15 +444,15 @@ grep -n -A6 '<<<<<<<' analyse.py
 ```text
 UU analyse.py
 10:<<<<<<< HEAD
-11-SEUIL = 65  # compromis de Sam (€)
+11-SEUIL = 65  # compromis de Sam ($)
 12-=======
-13-SEUIL = 70  # seuil retenu par la gérante (€)
+13-SEUIL = 70  # seuil retenu par la gérante ($)
 14->>>>>>> seuil-gerante
 15-part = (df["montant"] >= SEUIL).mean()
-16-print(f"Part des commandes dès {SEUIL} € : {part:.1%}")
+16-print(f"Part des commandes dès {SEUIL} $ : {part:.1%}")
 ```
 
-Git a écrit, autour de la ligne litigieuse, trois **marqueurs** : `<<<<<<< HEAD` (version de la branche où l'on se trouve : 65 €), `=======` (séparation) et `>>>>>>> seuil-gerante` (version qu'on fusionne : 70 €). Résoudre le conflit, c'est **éditer le fichier** pour ne garder que ce qu'on veut (ici, après discussion, 70 €), supprimer les marqueurs, déclarer le conflit réglé avec `git add`, et conclure par un commit.
+Git a écrit, autour de la ligne litigieuse, trois **marqueurs** : `<<<<<<< HEAD` (version de la branche où l'on se trouve : 65 \$), `=======` (séparation) et `>>>>>>> seuil-gerante` (version qu'on fusionne : 70 \$). Résoudre le conflit, c'est **éditer le fichier** pour ne garder que ce qu'on veut (ici, après discussion, 70 \$), supprimer les marqueurs, déclarer le conflit réglé avec `git add`, et conclure par un commit.
 
 ```bash
 sed -i '/^<<<<<<< /d; /^=======$/d; /^>>>>>>> /d; /^SEUIL = 65/d' analyse.py
@@ -465,20 +465,20 @@ git branch -d seuil-sam seuil-gerante
 ```
 <!--sortie-->
 ```text
-10:SEUIL = 70  # seuil retenu par la gérante (€)
+10:SEUIL = 70  # seuil retenu par la gérante ($)
 Name: montant, dtype: float64
-Part des commandes dès 70 € : 29.2%
+Part des commandes dès 70 $ : 29.2%
 Satisfaction moyenne : 3.96
-*   0f9316c Merge branch 'seuil-gerante'
+*   89a4923 Merge branch 'seuil-gerante'
 |\  
-| * ec2c633 Seuil à 70 €
-* | 56af79a Seuil à 65 €
+| * 5859e9a Seuil à 70 $
+* | 6ea25e6 Seuil à 65 $
 |/  
-*   752a0ca Merge branch 'seuil-sam'
+*   ce1cf6f Merge branch 'seuil-sam'
 |\  
-| * b82cc85 Seuil à 60 € (proposition de Sam)
-Deleted branch seuil-sam (was b82cc85).
-Deleted branch seuil-gerante (was ec2c633).
+| * 99163dd Seuil à 60 $ (proposition de Sam)
+Deleted branch seuil-sam (was 99163dd).
+Deleted branch seuil-gerante (was 5859e9a).
 ```
 
 (Le long `sed` enlève les trois lignes de marqueurs et la ligne de la version de Sam. Avec un éditeur comme VS Code, vous cliquez sur « Accepter la modification actuelle / entrante » ; le principe est identique.) Avant de valider, **toujours relancer le code**.
@@ -527,7 +527,7 @@ python analyse.py | tail -n 1
 ```text
 Sam : Ajout du nombre de commandes Réseaux
 La gérante : Merge branch 'seuil-gerante'
-La gérante : Seuil à 65 €
+La gérante : Seuil à 65 $
 Commandes Réseaux : 138
 ```
 
@@ -740,7 +740,7 @@ Pour obtenir un fichier HTML, remplacez `markdown` par `html` ; pour un PDF, `--
 
 **Objectif.** Reproduire le piège principal des notebooks (l'état caché), puis écrire deux petits outils : un détecteur de notebooks douteux et un nettoyeur de sorties avant commit. *À la suite de l'application 6.4 (le notebook `nb` est réutilisé). Sections du livre : 6.2.3, 6.2.4, 6.2.6.*
 
-**Simuler un noyau.** Un dictionnaire `memoire` joue la mémoire du noyau, `executer` joue le rôle de `Maj + Entrée`. Trois cellules calculent le prix d'une commande : trois articles à 50 €, TVA à 19 %.
+**Simuler un noyau.** Un dictionnaire `memoire` joue la mémoire du noyau, `executer` joue le rôle de `Maj + Entrée`. Trois cellules calculent le prix d'une commande : trois articles à 50 \$, TVA à 19 %.
 
 ```python
 memoire = {}
@@ -751,17 +751,17 @@ def executer(code):
 cellules = {
     "A": "prix_unitaire = 50",
     "B": "total = prix_unitaire * 3 * 1.19",
-    "C": "print('Total TTC :', round(total, 2), '€')",
+    "C": "print('Total TTC :', round(total, 2), '$')",
 }
 for nom in "ABC":                       # exécution normale : A, puis B, puis C
     executer(cellules[nom])
 ```
 <!--sortie-->
 ```text
-Total TTC : 178.5 €
+Total TTC : 178.5 $
 ```
 
-Le total attendu est $50\times3\times1{,}19=178{,}5$ €. Maintenant la gérante corrige le prix à 80 €, relance A, puis C… en **oubliant B** :
+Le total attendu est $50\times3\times1{,}19=178{,}5$ \$. Maintenant la gérante corrige le prix à 80 \$, relance A, puis C… en **oubliant B** :
 
 ```python
 cellules["A"] = "prix_unitaire = 80"
@@ -770,10 +770,10 @@ executer(cellules["C"])                 # on relance C, mais pas B !
 ```
 <!--sortie-->
 ```text
-Total TTC : 178.5 €
+Total TTC : 178.5 $
 ```
 
-Le total est **toujours 178,5 €** : la variable `total` en mémoire date de l'ancienne exécution de B. Voici ce que donne une exécution propre, sur un noyau neuf :
+Le total est **toujours 178,5 \$** : la variable `total` en mémoire date de l'ancienne exécution de B. Voici ce que donne une exécution propre, sur un noyau neuf :
 
 ```python
 memoire = {}
@@ -783,11 +783,11 @@ print("Vérification à la main :", 80 * 3 * 1.19)
 ```
 <!--sortie-->
 ```text
-Total TTC : 285.6 €
+Total TTC : 285.6 $
 Vérification à la main : 285.59999999999997
 ```
 
-Le vrai total est **285,6 €**. (La ligne de vérification affiche `285.59999999999997` : l'artefact de virgule flottante vu en 1.5.) **Second exemple : la cellule supprimée.** La gérante définit une remise dans une cellule, l'utilise plus bas, puis supprime la cellule de la remise « pour faire propre » : tout marche encore, jusqu'à ce qu'un collègue ouvre le notebook.
+Le vrai total est **285,6 \$**. (La ligne de vérification affiche `285.59999999999997` : l'artefact de virgule flottante vu en 1.5.) **Second exemple : la cellule supprimée.** La gérante définit une remise dans une cellule, l'utilise plus bas, puis supprime la cellule de la remise « pour faire propre » : tout marche encore, jusqu'à ce qu'un collègue ouvre le notebook.
 
 ```python
 memoire = {}
@@ -962,13 +962,13 @@ Site,217.1,7,4
 Le pipeline de la deuxième ligne : `tail -n +2` supprime l'en-tête, `cut -d, -f1` garde la colonne des canaux, `sort` regroupe, `uniq -c` compte, `sort -rn` classe. La troisième trie sur la 2ᵉ colonne (`-k2`), numériquement (`-n`), de la plus grande à la plus petite (`-r`) : la plus grosse commande atteint le maximum vu avec `describe()` au chapitre 3. Pour le montant moyen, il faut calculer, ce que fait `awk` : `$2` désigne la 2ᵉ colonne, `NR` le numéro de ligne.
 
 ```bash
-awk -F, 'NR > 1 { somme += $2; n++ } END { printf "montant moyen : %.2f € sur %d commandes\n", somme/n, n }' commandes.csv
+awk -F, 'NR > 1 { somme += $2; n++ } END { printf "montant moyen : %.2f $ sur %d commandes\n", somme/n, n }' commandes.csv
 awk -F, 'NR > 1 { somme[$1] += $2; n[$1]++ }
          END { for (canal in n) printf "%-10s %.2f\n", canal, somme[canal]/n[canal] }' commandes.csv | sort
 ```
 <!--sortie-->
 ```text
-montant moyen : 60.25 € sur 400 commandes
+montant moyen : 60.25 $ sur 400 commandes
 Boutique   74.81
 Réseaux    49.01
 Site       59.50
@@ -998,7 +998,7 @@ code de sortie : 2
 ls: cannot access 'donnees/inexistant.csv': No such file or directory
 ```
 
-**Pour aller plus loin.** Écrivez, avec seulement des outils du terminal, la liste des commandes de plus de 150 € livrées en plus de 5 jours (colonnes 2 et 3), puis comptez-les.
+**Pour aller plus loin.** Écrivez, avec seulement des outils du terminal, la liste des commandes de plus de 150 \$ livrées en plus de 5 jours (colonnes 2 et 3), puis comptez-les.
 
 ### Application 6.7 — Un outil en ligne de commande, avec ses codes de sortie
 
@@ -1365,13 +1365,13 @@ print('title: "Les ventes de la boutique"')
 print("lang: fr")
 print("---")
 print()
-print(f"Le fichier contient **{n} commandes**. Le montant moyen est de **{fr(m.mean())} €** "
-      f"(intervalle de confiance à 95 % : de {fr(m.mean() - marge)} à {fr(m.mean() + marge)} €), "
-      f"et la médiane de **{fr(m.median())} €**.")
+print(f"Le fichier contient **{n} commandes**. Le montant moyen est de **{fr(m.mean())} $** "
+      f"(intervalle de confiance à 95 % : de {fr(m.mean() - marge)} à {fr(m.mean() + marge)} $), "
+      f"et la médiane de **{fr(m.median())} $**.")
 print()
 print("L'intervalle est calculé par $\\bar{x} \\pm 1{,}96\\,\\frac{s}{\\sqrt{n}}$.")
 print()
-print("| Canal | Commandes | Montant moyen (€) |")
+print("| Canal | Commandes | Montant moyen ($) |")
 print("|:------|----------:|-------------------:|")
 for canal, ligne in par_canal.iterrows():
     print(f"| {canal} | {int(ligne['count'])} | {fr(ligne['mean'])} |")
@@ -1388,11 +1388,11 @@ title: "Les ventes de la boutique"
 lang: fr
 ---
 
-Le fichier contient **400 commandes**. Le montant moyen est de **60,25 €** (intervalle de confiance à 95 % : de 56,52 à 63,97 €), et la médiane de **51,00 €**.
+Le fichier contient **400 commandes**. Le montant moyen est de **60,25 $** (intervalle de confiance à 95 % : de 56,52 à 63,97 $), et la médiane de **51,00 $**.
 
 L'intervalle est calculé par $\bar{x} \pm 1{,}96\,\frac{s}{\sqrt{n}}$.
 
-| Canal | Commandes | Montant moyen (€) |
+| Canal | Commandes | Montant moyen ($) |
 |:------|----------:|-------------------:|
 | Boutique | 114 | 74,81 |
 | Réseaux | 138 | 49,01 |
@@ -1412,13 +1412,13 @@ head -c 5 rapports/rapport-ventes.pdf; echo
 <!--sortie-->
 ```text
 [WARNING] Could not convert TeX math \bar{x} \pm 1{,}96\,\frac{s}{\sqrt{n}}, rendering as TeX
-Le fichier contient 400 commandes. Le montant moyen est de 60,25 €
-(intervalle de confiance à 95 % : de 56,52 à 63,97 €), et la médiane de
-51,00 €.
+Le fichier contient 400 commandes. Le montant moyen est de 60,25 $
+(intervalle de confiance à 95 % : de 56,52 à 63,97 $), et la médiane de
+51,00 $.
 
 L’intervalle est calculé par $\bar{x} \pm 1{,}96\,\frac{s}{\sqrt{n}}$.
 
-  Canal        Commandes   Montant moyen (€)
+  Canal        Commandes   Montant moyen ($)
   ---------- ----------- -------------------
   Boutique           114               74,81
   Réseaux            138               49,01
@@ -1981,7 +1981,7 @@ df = pd.read_csv(sys.argv[1])
 print("# Rapport sur les ventes")
 print()
 print(f"- Commandes : {len(df)}")
-print(f"- Montant moyen : {df['montant'].mean():.2f} €")
+print(f"- Montant moyen : {df['montant'].mean():.2f} $")
 print(f"- Satisfaction moyenne : {df['satisfaction'].mean():.2f} / 5")
 FIN
 ```
@@ -2005,7 +2005,7 @@ python src/rapport.py donnees/commandes.csv > rapports/rapport.md
 # Rapport sur les ventes
 
 - Commandes : 400
-- Montant moyen : 60.25 €
+- Montant moyen : 60.25 $
 - Satisfaction moyenne : 3.96 / 5
 ```
 
@@ -2020,7 +2020,7 @@ git status --short
 ```
 <!--sortie-->
 ```text
-ee53fd3 Projet de rapport reproductible
+ed4af10 Projet de rapport reproductible
 ```
 
 Il ne reste rien d'« en attente » (`git status` est vide). Passons à la **preuve** : un collègue clone le dépôt dans un dossier tout neuf, vérifie l'intégrité des données, reconstruit le rapport (après avoir supprimé le rapport cloné, pour être sûr que `make` le refabrique), et compare :

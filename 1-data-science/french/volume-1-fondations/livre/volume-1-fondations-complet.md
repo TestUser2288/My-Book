@@ -109,7 +109,7 @@ Voici quelques-unes de ses questions, et le chapitre où nous y répondrons :
 | « Cette commande est-elle une fraude ? » | théorème de Bayes | 2 |
 | « Combien de commandes dois-je prévoir à 14 h ? » | loi de Poisson | 2 |
 | « Mon nouveau transporteur est-il vraiment plus rapide ? » | tests d'hypothèses | 3 |
-| « Combien vaut mon panier moyen, à ±2 euros près ? » | intervalle de confiance | 3 |
+| « Combien vaut mon panier moyen, à ±2 dollars près ? » | intervalle de confiance | 3 |
 | « Comment automatiser mes rapports de ventes ? » | Python, pandas | 4 |
 | « Quels sont mes dix meilleurs clients ? » | SQL | 5 |
 | « Comment retrouver la version de mon analyse d'il y a un mois ? » | Git | 6 |
@@ -177,12 +177,12 @@ Une **fraction** est une division : $\frac{3}{4}$ veut dire « 3 divisé par 4 �
 
 $$\frac{3}{4} + \frac{5}{6} = \frac{3 \times 3}{4 \times 3} + \frac{5 \times 2}{6 \times 2} = \frac{9}{12} + \frac{10}{12} = \frac{19}{12}.$$
 
-Un **pourcentage** est une fraction de dénominateur 100. « Prendre 25 % de 120 € » revient à calculer $120 \times \frac{25}{100} = 30$ €.
+Un **pourcentage** est une fraction de dénominateur 100. « Prendre 25 % de 120 \$ » revient à calculer $120 \times \frac{25}{100} = 30$ \$.
 
-> 🧪 **Exemple (la boutique).** Un article coûte 240 €. La gérante propose une remise de 15 %.
+> 🧪 **Exemple (la boutique).** Un article coûte 240 \$. La gérante propose une remise de 15 %.
 >
-> - Montant de la remise : $240 \times 0{,}15 = 36$ €.
-> - Nouveau prix : $240 - 36 = 204$ €, ou directement $240 \times 0{,}85 = 204$ €.
+> - Montant de la remise : $240 \times 0{,}15 = 36$ \$.
+> - Nouveau prix : $240 - 36 = 204$ \$, ou directement $240 \times 0{,}85 = 204$ \$.
 >
 > **Astuce** : « baisser de 15 % » revient à **multiplier par 0,85**. « Augmenter de 19 % » (la TVA) revient à multiplier par 1,19.
 
@@ -207,11 +207,11 @@ $$2x - 7 = 11 \;\Longrightarrow\; 2x = 18 \;\Longrightarrow\; x = 9.$$
 
 Une **fonction affine** s'écrit $y = ax + b$. Le nombre $a$ est la **pente** (de combien $y$ augmente quand $x$ augmente de 1), et $b$ est l'**ordonnée à l'origine** (la valeur de $y$ quand $x = 0$).
 
-> 🧪 **Exemple.** Les frais de livraison de la boutique valent 5 € de forfait plus 0,80 € par kilo. Si $x$ est le poids en kilos :
+> 🧪 **Exemple.** Les frais de livraison de la boutique valent 5 \$ de forfait plus 0,80 \$ par kilo. Si $x$ est le poids en kilos :
 >
 > $$\text{frais}(x) = 0{,}8\,x + 5.$$
 >
-> Pour un colis de 6 kg : $0{,}8 \times 6 + 5 = 9{,}8$ €. La pente (0,8) est le coût d'un kilo de plus ; l'ordonnée à l'origine (5) est le forfait.
+> Pour un colis de 6 kg : $0{,}8 \times 6 + 5 = 9{,}8$ \$. La pente (0,8) est le coût d'un kilo de plus ; l'ordonnée à l'origine (5) est le forfait.
 
 Cette idée, « une pente et une ordonnée à l'origine », reviendra souvent : c'est la base de la régression linéaire.
 
@@ -223,11 +223,11 @@ $$\sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n.$$
 
 Cela se lit : « somme, pour $i$ allant de 1 à $n$, des $x_i$ ». C'est exactement une boucle `for` qui additionne.
 
-> 🧪 **Exemple.** Les ventes de la boutique sur cinq jours (en euros) : $x_1 = 120,\; x_2 = 80,\; x_3 = 200,\; x_4 = 100,\; x_5 = 150$.
+> 🧪 **Exemple.** Les ventes de la boutique sur cinq jours (en dollars) : $x_1 = 120,\; x_2 = 80,\; x_3 = 200,\; x_4 = 100,\; x_5 = 150$.
 >
-> $$\sum_{i=1}^{5} x_i = 120 + 80 + 200 + 100 + 150 = 650 \text{ €.}$$
+> $$\sum_{i=1}^{5} x_i = 120 + 80 + 200 + 100 + 150 = 650 \text{ \$.}$$
 >
-> La **moyenne** est $\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i = \frac{650}{5} = 130$ €.
+> La **moyenne** est $\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i = \frac{650}{5} = 130$ \$.
 
 
 Deux propriétés utiles (elles se vérifient en écrivant les sommes) :
@@ -444,12 +444,12 @@ Remarquez la nuance. Selon le **cosinus**, Alix et Basile sont *identiques* (1) 
 | **Cosinus** | « Ont-ils les mêmes goûts ? » | seule la *proportion* compte (profils, textes, recommandations) |
 | **Distance** | « Sont-ils proches en valeur absolue ? » | la *quantité* compte (regroupement par niveau de dépense, par exemple) |
 
-> ⚠️ **Piège : les unités.** La distance additionne des carrés de différences, donc une variable exprimée en grands nombres écrase les autres. Soit trois clients décrits par (âge, panier moyen en €) : $P = (30,\; 100)$, $Q = (60,\; 102)$ et $R = (31,\; 160)$.
+> ⚠️ **Piège : les unités.** La distance additionne des carrés de différences, donc une variable exprimée en grands nombres écrase les autres. Soit trois clients décrits par (âge, panier moyen en \$) : $P = (30,\; 100)$, $Q = (60,\; 102)$ et $R = (31,\; 160)$.
 >
 > - $d(P, Q) = \sqrt{30^2 + 2^2} = \sqrt{904} \approx 30{,}1$
 > - $d(P, R) = \sqrt{1^2 + 60^2} = \sqrt{3601} \approx 60{,}0$
 >
-> Selon la distance, $P$ (30 ans) ressemble davantage à $Q$ (60 ans) qu'à $R$ (31 ans), simplement parce que 60 euros « pèsent » plus que 30 ans dans le calcul ! La cause : les deux variables n'ont pas la même échelle. Le remède est de **standardiser** les variables avant de les comparer, ce que nous ferons au chapitre 3.
+> Selon la distance, $P$ (30 ans) ressemble davantage à $Q$ (60 ans) qu'à $R$ (31 ans), simplement parce que 60 dollars « pèsent » plus que 30 ans dans le calcul ! La cause : les deux variables n'ont pas la même échelle. Le remède est de **standardiser** les variables avant de les comparer, ce que nous ferons au chapitre 3.
 
 > ✅ **À retenir (vecteurs).**
 >
@@ -473,11 +473,11 @@ La gérante a noté ses ventes des trois premiers mois pour trois produits (pote
 
 $$\mathbf{V} = \begin{pmatrix} 10 & 40 & 20 \\ 12 & 35 & 25 \\ 15 & 50 & 18 \end{pmatrix} \begin{array}{l} \leftarrow \text{janvier} \\ \leftarrow \text{février} \\ \leftarrow \text{mars} \end{array}$$
 
-Les prix unitaires sont $\mathbf{p} = (45,\; 12,\; 30)$ euros. Question : quel est le chiffre d'affaires de chaque mois ?
+Les prix unitaires sont $\mathbf{p} = (45,\; 12,\; 30)$ dollars. Question : quel est le chiffre d'affaires de chaque mois ?
 
 #### Le produit matrice-vecteur
 
-Pour janvier, c'est un produit scalaire : $10 \times 45 + 40 \times 12 + 20 \times 30 = 450 + 480 + 600 = 1\,530$ €. On fait de même pour février et mars. Calculer ces trois produits scalaires d'un coup, c'est ce qu'on appelle le **produit matrice-vecteur** $\mathbf{V}\mathbf{p}$ :
+Pour janvier, c'est un produit scalaire : $10 \times 45 + 40 \times 12 + 20 \times 30 = 450 + 480 + 600 = 1\,530$ \$. On fait de même pour février et mars. Calculer ces trois produits scalaires d'un coup, c'est ce qu'on appelle le **produit matrice-vecteur** $\mathbf{V}\mathbf{p}$ :
 
 $$\mathbf{V}\mathbf{p} = \begin{pmatrix} 10\cdot 45 + 40\cdot 12 + 20\cdot 30 \\ 12\cdot 45 + 35\cdot 12 + 25\cdot 30 \\ 15\cdot 45 + 50\cdot 12 + 18\cdot 30 \end{pmatrix} = \begin{pmatrix} 1530 \\ 1710 \\ 1815 \end{pmatrix}.$$
 
@@ -561,8 +561,8 @@ $$\mathbf{A}^{-1} = \frac{1}{ad - bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}.$$
 
 Voici l'utilité majeure de l'inverse. La gérante a perdu sa liste de prix, mais retrouve deux factures :
 
-- commande 1 : 2 poteries + 1 écharpe = 102 € ;
-- commande 2 : 1 poterie + 3 écharpes = 81 €.
+- commande 1 : 2 poteries + 1 écharpe = 102 \$ ;
+- commande 2 : 1 poterie + 3 écharpes = 81 \$.
 
 Notons $x_1$ le prix d'une poterie et $x_2$ celui d'une écharpe. Le système s'écrit $\mathbf{M}\mathbf{x} = \mathbf{b}$ avec
 
@@ -572,7 +572,7 @@ $$\mathbf{M} = \begin{pmatrix}2&1\\1&3\end{pmatrix}, \quad \mathbf{x} = \begin{p
 >
 > $$\mathbf{x} = \mathbf{M}^{-1}\mathbf{b} = \frac15\begin{pmatrix}3\cdot 102 - 81\\ -102 + 2\cdot 81\end{pmatrix} = \frac15\begin{pmatrix}225\\60\end{pmatrix} = \begin{pmatrix}45\\12\end{pmatrix}.$$
 >
-> Une poterie coûte **45 €**, une écharpe **12 €**. Vérifions : $2 \times 45 + 12 = 102$ ✔ et $45 + 3\times 12 = 81$ ✔.
+> Une poterie coûte **45 \$**, une écharpe **12 \$**. Vérifions : $2 \times 45 + 12 = 102$ ✔ et $45 + 3\times 12 = 81$ ✔.
 
 ```python
 M = np.array([[2, 1], [1, 3]])
@@ -588,7 +588,7 @@ Prix retrouvés : [45. 12.]
 
 #### Quand le système n'a pas de solution unique : déterminant et rang
 
-Imaginons que la commande 2 soit en réalité « 4 poteries + 2 écharpes = 204 € » : c'est exactement le **double** de la commande 1. Elle n'apporte **aucune information nouvelle**. Il y a alors une infinité de couples de prix qui conviennent. Le déterminant le détecte : $\det\begin{pmatrix}2&1\\4&2\end{pmatrix} = 2\times 2 - 1\times 4 = 0$. On dit que la matrice est **singulière** (non inversible).
+Imaginons que la commande 2 soit en réalité « 4 poteries + 2 écharpes = 204 \$ » : c'est exactement le **double** de la commande 1. Elle n'apporte **aucune information nouvelle**. Il y a alors une infinité de couples de prix qui conviennent. Le déterminant le détecte : $\det\begin{pmatrix}2&1\\4&2\end{pmatrix} = 2\times 2 - 1\times 4 = 0$. On dit que la matrice est **singulière** (non inversible).
 
 Une notion plus générale est le **rang** : le nombre de colonnes (ou de lignes) *linéairement indépendantes*, c'est-à-dire qui ne s'obtiennent pas comme combinaison des autres. Ici le rang vaut 1 au lieu de 2.
 
@@ -803,7 +803,7 @@ La SVD a donc **retrouvé toute seule** la structure « popularité × saison »
 
 ## 1.2 Analyse : mesurer le changement
 
-L'algèbre linéaire nous a appris à décrire des données. L'**analyse** nous apprend à décrire comment les choses **changent**. C'est ce qui permet de répondre à des questions comme : « si j'augmente mon prix d'un euro, mes recettes montent-elles ou descendent-elles, et de combien ? ». Elle repose sur deux notions : la **dérivée** (le changement instantané) et l'**intégrale** (le changement accumulé).
+L'algèbre linéaire nous a appris à décrire des données. L'**analyse** nous apprend à décrire comment les choses **changent**. C'est ce qui permet de répondre à des questions comme : « si j'augmente mon prix d'un dollar, mes recettes montent-elles ou descendent-elles, et de combien ? ». Elle repose sur deux notions : la **dérivée** (le changement instantané) et l'**intégrale** (le changement accumulé).
 
 ### 1.2.1 La dérivée : la vitesse à laquelle une fonction change
 
@@ -811,11 +811,11 @@ L'algèbre linéaire nous a appris à décrire des données. L'**analyse** nous 
 
 #### Une fonction pour commencer
 
-Une **fonction** associe à chaque valeur d'entrée $x$ une valeur de sortie $f(x)$. Voici celle que nous utiliserons dans cette section : le bénéfice hebdomadaire de la gérante pour une poterie, en fonction du nombre $q$ de pièces vendues. Plus elle en vend, plus elle doit baisser le prix, et il y a 300 € de frais fixes :
+Une **fonction** associe à chaque valeur d'entrée $x$ une valeur de sortie $f(x)$. Voici celle que nous utiliserons dans cette section : le bénéfice hebdomadaire de la gérante pour une poterie, en fonction du nombre $q$ de pièces vendues. Plus elle en vend, plus elle doit baisser le prix, et il y a 300 \$ de frais fixes :
 
 $$P(q) = -2q^2 + 80q - 300.$$
 
-Par exemple, $P(20) = -2\cdot 400 + 1600 - 300 = 500$ €.
+Par exemple, $P(20) = -2\cdot 400 + 1600 - 300 = 500$ \$.
 
 #### D'abord, une idée de limite
 
@@ -893,19 +893,19 @@ Reprenons $P(q) = -2q^2 + 80q - 300$. Observons-la d'abord, pour quelques valeur
 
 | $q$ | 10 | 15 | 20 | 25 | 30 |
 |---|---|---|---|---|---|
-| $P(q)$ (€) | 300 | 450 | 500 | 450 | 300 |
+| $P(q)$ (\$) | 300 | 450 | 500 | 450 | 300 |
 
 
 Le bénéfice monte, atteint un sommet, puis redescend : c'est une parabole « en cloche ». **Au sommet, la tangente est horizontale, donc la dérivée est nulle.** C'est la clé de l'optimisation. On dérive :
 
 $$P'(q) = -4q + 80.$$
 
-On résout $P'(q) = 0$ : $-4q + 80 = 0$, donc $q = 20$ pièces, pour un bénéfice $P(20) = 500$ €.
+On résout $P'(q) = 0$ : $-4q + 80 = 0$, donc $q = 20$ pièces, pour un bénéfice $P(20) = 500$ \$.
 
-La dérivée a aussi une lecture économique directe : c'est le **bénéfice marginal**, le gain approximatif que rapporte la pièce supplémentaire. En $q = 10$, $P'(10) = -40 + 80 = 40$ €. Comparons avec la vraie différence : $P(11) - P(10) = 338 - 300 = 38$ €.
+La dérivée a aussi une lecture économique directe : c'est le **bénéfice marginal**, le gain approximatif que rapporte la pièce supplémentaire. En $q = 10$, $P'(10) = -40 + 80 = 40$ \$. Comparons avec la vraie différence : $P(11) - P(10) = 338 - 300 = 38$ \$.
 
 
-La pente (40) est une bonne approximation du gain réel (38) : elle est exacte pour une variation infiniment petite, et approchée pour une variation d'une pièce. Une recherche numérique du maximum, sans utiliser la dérivée, retrouve bien $q = 20$ et un bénéfice de 500 €.
+La pente (40) est une bonne approximation du gain réel (38) : elle est exacte pour une variation infiniment petite, et approchée pour une variation d'une pièce. Une recherche numérique du maximum, sans utiliser la dérivée, retrouve bien $q = 20$ et un bénéfice de 500 \$.
 
 
 ![Bénéfice hebdomadaire en fonction du nombre de pièces vendues. En q = 10 la tangente monte avec une pente de 40 ; en q = 20 elle est horizontale : c'est le sommet.](figures/ch01-benefice-tangentes.png)
@@ -1255,14 +1255,14 @@ Pourquoi alors se servir de la descente de gradient ? Parce que **la plupart des
 
 Voici un petit problème de décision réaliste, qui combine tout le chapitre. L'application 1.9 du cahier le refait pas à pas avec du code. La gérante a testé huit prix pour un même bol en céramique, chacun pendant une semaine :
 
-| Prix $p$ (€) | 25 | 28 | 31 | 34 | 37 | 40 | 43 | 46 |
+| Prix $p$ (\$) | 25 | 28 | 31 | 34 | 37 | 40 | 43 | 46 |
 |-------------------|---|---|---|---|---|---|---|---|
 | Ventes $q$ (pièces) | 93 | 82 | 82 | 69 | 67 | 56 | 56 | 47 |
 
 **Étape 1 : modéliser la demande.** On suppose une relation linéaire $q = \alpha + \beta\,p$ et on cherche $\alpha$ et $\beta$ par descente de gradient. Ici les prix valent environ 35 et les ventes environ 70 : les variables n'ont pas la même échelle. Nous appliquons donc ce que nous venons d'apprendre : **standardiser le prix** avant de descendre.
 
 
-Treize itérations seulement. Le modèle trouvé est $q \approx 143{,}9 - 2{,}11\,p$ : **chaque euro de hausse fait perdre environ 2,1 ventes par semaine**. (Un ajustement direct par les équations normales redonne exactement les mêmes valeurs.)
+Treize itérations seulement. Le modèle trouvé est $q \approx 143{,}9 - 2{,}11\,p$ : **chaque dollar de hausse fait perdre environ 2,1 ventes par semaine**. (Un ajustement direct par les équations normales redonne exactement les mêmes valeurs.)
 
 **Étape 2 : exprimer les recettes.** Les recettes sont le prix multiplié par les quantités vendues :
 
@@ -1275,9 +1275,9 @@ $$p^\star = -\frac{\alpha}{2\beta}.$$
 Comme $\beta < 0$, on a $R'' = 2\beta < 0$ : c'est bien un maximum.
 
 
-![À gauche : les huit mesures et la droite de demande ajustée. À droite : les recettes prévues selon le prix, avec leur maximum vers 34 €.](figures/ch01-demande-recettes.png)
+![À gauche : les huit mesures et la droite de demande ajustée. À droite : les recettes prévues selon le prix, avec leur maximum vers 34 \$.](figures/ch01-demande-recettes.png)
 
-**Résultat.** Le prix qui maximise les recettes est d'environ **34 €**, avec 2 454 € de recettes hebdomadaires prévues. Au prix actuel de 40 €, elles seraient de 2 380 € : baisser le prix de 6 euros rapporterait un peu plus de **70 € par semaine**, soit environ 3 % de mieux.
+**Résultat.** Le prix qui maximise les recettes est d'environ **34 \$**, avec 2 454 \$ de recettes hebdomadaires prévues. Au prix actuel de 40 \$, elles seraient de 2 380 \$ : baisser le prix de 6 dollars rapporterait un peu plus de **70 \$ par semaine**, soit environ 3 % de mieux.
 
 > ⚠️ **Prudence.** Ce résultat est obtenu avec **huit** points et un modèle très simple. Il ne dit rien de l'incertitude (de combien $p^\star$ pourrait-il se tromper ?), ni du bénéfice (ici nous avons maximisé les *recettes*, sans tenir compte des coûts), ni de l'extrapolation hors de la plage de prix testée. Ces questions sont l'objet du chapitre 3 (statistique) et du volume II (régression). Retenez la démarche : **modéliser, écrire la fonction objectif, la dériver, l'annuler.**
 
@@ -1291,11 +1291,11 @@ Dans la vraie vie, on n'optimise presque jamais librement : on a un **budget**, 
 
 #### Un exemple concret
 
-La gérante dispose de 1 000 € de budget publicitaire à répartir entre deux canaux de publicité, le canal A ($x$ euros) et le canal B ($y$ euros). Elle estime les recettes générées par :
+La gérante dispose de 1 000 \$ de budget publicitaire à répartir entre deux canaux de publicité, le canal A ($x$ dollars) et le canal B ($y$ dollars). Elle estime les recettes générées par :
 
 $$R(x, y) = 80\sqrt{x} + 120\sqrt{y}.$$
 
-(La racine carrée traduit des **rendements décroissants** : les premiers euros investis rapportent plus que les derniers.) Elle veut maximiser $R$ sous la contrainte $x + y = 1000$.
+(La racine carrée traduit des **rendements décroissants** : les premiers dollars investis rapportent plus que les derniers.) Elle veut maximiser $R$ sous la contrainte $x + y = 1000$.
 
 **La méthode de Lagrange.** On introduit un nombre $\lambda$ (le *multiplicateur*) et on forme le **lagrangien** :
 
@@ -1309,19 +1309,19 @@ On annule toutes ses dérivées partielles :
 
 > 🧪 **Résolution à la main.** Les deux premières équations donnent $\dfrac{40}{\sqrt{x}} = \dfrac{60}{\sqrt{y}}$, donc $\sqrt{y} = 1{,}5\sqrt{x}$, soit $y = 2{,}25\,x$. En reportant dans la contrainte : $x + 2{,}25\,x = 1000$, donc
 >
-> $$x = \frac{1000}{3{,}25} \approx 307{,}7\ \text{€}, \qquad y = 2{,}25\,x \approx 692{,}3\ \text{€}.$$
+> $$x = \frac{1000}{3{,}25} \approx 307{,}7\ \text{\$}, \qquad y = 2{,}25\,x \approx 692{,}3\ \text{\$}.$$
 >
-> Recettes : $80\sqrt{307{,}7} + 120\sqrt{692{,}3} \approx 1\,403{,}3 + 3\,157{,}4 = 4\,560{,}7$ €.
+> Recettes : $80\sqrt{307{,}7} + 120\sqrt{692{,}3} \approx 1\,403{,}3 + 3\,157{,}4 = 4\,560{,}7$ \$.
 
 > 📐 **Pourquoi cette méthode marche.** Le long de la contrainte, on peut paramétrer $y = 1000 - x$ et regarder $R$ comme fonction d'une seule variable. Au maximum, sa dérivée s'annule, ce qui s'écrit $\nabla R \cdot \mathbf{t} = 0$ où $\mathbf{t}$ est la direction du sentier : $\nabla R$ est perpendiculaire au sentier. Or le gradient de $g(x,y) = x + y - 1000$ l'est aussi. Deux vecteurs perpendiculaires à la même direction (en dimension 2) sont parallèles : $\nabla R = \lambda\,\nabla g$. C'est exactement ce que disent les équations $\partial\mathcal{L}/\partial x = \partial\mathcal{L}/\partial y = 0$. $\blacksquare$
 
-Un solveur numérique, puis une recherche exhaustive le long de la contrainte, donnent le même résultat que la formule : $x = 307{,}7$, $y = 692{,}3$ et des recettes de $4\,560{,}70$ €.
+Un solveur numérique, puis une recherche exhaustive le long de la contrainte, donnent le même résultat que la formule : $x = 307{,}7$, $y = 692{,}3$ et des recettes de $4\,560{,}70$ \$.
 
 
-**Le multiplicateur $\lambda$ a une signification concrète.** Au point optimal, $\lambda = 40/\sqrt{x} \approx 40/17{,}54 \approx 2{,}28$. C'est le **prix de l'ombre** (*shadow price*) de la contrainte : **un euro de budget supplémentaire rapporterait environ 2,28 € de recettes en plus**, si l'on réoptimise la répartition. Vérification : porter le budget à 1 001 € fait gagner en réalité $2{,}2798$ € de recettes, contre $\lambda \approx 2{,}2804$.
+**Le multiplicateur $\lambda$ a une signification concrète.** Au point optimal, $\lambda = 40/\sqrt{x} \approx 40/17{,}54 \approx 2{,}28$. C'est le **prix de l'ombre** (*shadow price*) de la contrainte : **un dollar de budget supplémentaire rapporterait environ 2,28 \$ de recettes en plus**, si l'on réoptimise la répartition. Vérification : porter le budget à 1 001 \$ fait gagner en réalité $2{,}2798$ \$ de recettes, contre $\lambda \approx 2{,}2804$.
 
 
-C'est une information précieuse pour fixer un budget : 1 € de publicité en plus rapporte environ 2,28 € de recettes. Il n'est donc rentable d'augmenter le budget que si la marge brute de la gérante dépasse $1/2{,}28 \approx 44\,\%$ (sinon la dépense supplémentaire coûte plus qu'elle ne rapporte).
+C'est une information précieuse pour fixer un budget : 1 \$ de publicité en plus rapporte environ 2,28 \$ de recettes. Il n'est donc rentable d'augmenter le budget que si la marge brute de la gérante dépasse $1/2{,}28 \approx 44\,\%$ (sinon la dépense supplémentaire coûte plus qu'elle ne rapporte).
 
 > ✅ **À retenir (optimisation).**
 >
@@ -2024,7 +2024,7 @@ Les données sont des **nombres** (un montant, un nombre de commandes, un temps 
 Exemples dans la boutique :
 
 - $X$ = nombre de commandes reçues entre 14 h et 15 h (0, 1, 2, 3, …) ;
-- $Y$ = montant en euros du prochain panier (n'importe quel nombre positif) ;
+- $Y$ = montant en dollars du prochain panier (n'importe quel nombre positif) ;
 - $B$ = 1 si le prochain visiteur achète, 0 sinon.
 
 On distingue deux familles :
@@ -2215,7 +2215,7 @@ $$E[X]=\sum_k k\,P(X=k)\qquad\text{et}\qquad E[X]=\int_{-\infty}^{+\infty}x\,f(x
 
 **Exemple 2 : une décision.** La gérante hésite à lancer une nouvelle lampe. Elle envisage trois scénarios pour le bénéfice du premier trimestre :
 
-| Scénario | Probabilité | Bénéfice (€) |
+| Scénario | Probabilité | Bénéfice (\$) |
 |---|---:|---:|
 | Grand succès | 0,3 | +5 000 |
 | Succès moyen | 0,5 | +1 000 |
@@ -2223,7 +2223,7 @@ $$E[X]=\sum_k k\,P(X=k)\qquad\text{et}\qquad E[X]=\int_{-\infty}^{+\infty}x\,f(x
 
 $$E[X]=0{,}3\times5000+0{,}5\times1000+0{,}2\times(-3000)=1500+500-600=1400.$$
 
-Le lancement rapporte **en moyenne** 1 400 €. Une option alternative sûre rapporterait 1 200 €. Faut-il lancer ? L'espérance seule dit oui, mais elle ne dit rien du **risque** : il y a 20 % de chances de perdre de l'argent. C'est exactement le rôle de la variance, ci-dessous.
+Le lancement rapporte **en moyenne** 1 400 \$. Une option alternative sûre rapporterait 1 200 \$. Faut-il lancer ? L'espérance seule dit oui, mais elle ne dit rien du **risque** : il y a 20 % de chances de perdre de l'argent. C'est exactement le rôle de la variance, ci-dessous.
 
 #### Propriétés de l'espérance
 
@@ -2235,7 +2235,7 @@ Le lancement rapporte **en moyenne** 1 400 €. Une option alternative sûre rap
 >
 > La seconde se démontre de la même façon avec une somme double. Elle est **toujours vraie, même si $X$ et $Y$ sont dépendantes** : c'est ce qui la rend si puissante.
 
-**Exemple d'usage.** Si les ventes du jour ont une espérance de 120 articles à 25 € l'unité, les recettes $25X$ ont pour espérance $25\times120=3000$ € : on multiplie simplement.
+**Exemple d'usage.** Si les ventes du jour ont une espérance de 120 articles à 25 \$ l'unité, les recettes $25X$ ont pour espérance $25\times120=3000$ \$ : on multiplie simplement.
 
 **Application élégante : l'espérance d'une binomiale.** Une binomiale $X\sim\text{Bin}(n,p)$ est la somme de $n$ Bernoulli : $X=B_1+\dots+B_n$, avec $E[B_i]=1\cdot p+0\cdot(1-p)=p$. Par linéarité,
 
@@ -2256,11 +2256,11 @@ Sans aucun calcul avec $\binom nk$ ! Pour nos 20 visiteurs à 20 % : $E[X]=4$, c
 
 ### 2.3.2 La variance : mesurer l'étalement
 
-Deux commerçants ont chacun un bénéfice moyen de 1 000 € par mois. Chez l'un, c'est toujours entre 950 et 1 050. Chez l'autre, ça varie de −2 000 à +4 000. Même espérance, risques très différents. La **variance** mesure l'écart typique au centre :
+Deux commerçants ont chacun un bénéfice moyen de 1 000 \$ par mois. Chez l'un, c'est toujours entre 950 et 1 050. Chez l'autre, ça varie de −2 000 à +4 000. Même espérance, risques très différents. La **variance** mesure l'écart typique au centre :
 
 $$\operatorname{Var}(X)=E\bigl[(X-\mu)^2\bigr],\qquad \mu=E[X].$$
 
-On prend le **carré** de l'écart pour que les écarts positifs et négatifs ne se compensent pas. L'**écart-type** $\sigma=\sqrt{\operatorname{Var}(X)}$ ramène le résultat à l'unité d'origine (des euros, et non des euros²).
+On prend le **carré** de l'écart pour que les écarts positifs et négatifs ne se compensent pas. L'**écart-type** $\sigma=\sqrt{\operatorname{Var}(X)}$ ramène le résultat à l'unité d'origine (des dollars, et non des euros²).
 
 > 📐 **Formule de calcul (« moyenne des carrés moins carré de la moyenne »).**
 >
@@ -2274,9 +2274,9 @@ On prend le **carré** de l'écart pour que les écarts positifs et négatifs ne
 
 $$E[X^2]=0{,}3\times5000^2+0{,}5\times1000^2+0{,}2\times3000^2=7{,}5\cdot10^6+0{,}5\cdot10^6+1{,}8\cdot10^6=9{,}8\cdot10^6,$$
 
-$$\operatorname{Var}(X)=9{,}8\cdot10^6-1400^2=9{,}8\cdot10^6-1{,}96\cdot10^6=7{,}84\cdot10^6,\qquad\sigma=2800\ \text{€}.$$
+$$\operatorname{Var}(X)=9{,}8\cdot10^6-1400^2=9{,}8\cdot10^6-1{,}96\cdot10^6=7{,}84\cdot10^6,\qquad\sigma=2800\ \text{\$}.$$
 
-L'écart-type (2 800 €) est **deux fois plus grand** que l'espérance (1 400 €) : l'option est très risquée. Face à l'option sûre à 1 200 €, le gain moyen n'est supérieur que de 200 € alors que le risque est considérable. Beaucoup de gens (et de gérants) préféreraient l'option sûre. Il n'y a pas de « bonne » réponse mathématique : la variance **quantifie** le risque pour que la décision soit éclairée.
+L'écart-type (2 800 \$) est **deux fois plus grand** que l'espérance (1 400 \$) : l'option est très risquée. Face à l'option sûre à 1 200 \$, le gain moyen n'est supérieur que de 200 \$ alors que le risque est considérable. Beaucoup de gens (et de gérants) préféreraient l'option sûre. Il n'y a pas de « bonne » réponse mathématique : la variance **quantifie** le risque pour que la décision soit éclairée.
 
 #### Propriétés de la variance
 
@@ -2284,7 +2284,7 @@ L'écart-type (2 800 €) est **deux fois plus grand** que l'espérance (1 400 �
 >
 > *Preuve.* $E[aX+b]=a\mu+b$, donc $(aX+b)-E[aX+b]=a(X-\mu)$ et $\operatorname{Var}(aX+b)=E[a^2(X-\mu)^2]=a^2\operatorname{Var}(X)$. $\blacksquare$
 >
-> Conséquences : ajouter une constante ($+b$) ne change pas l'étalement ; multiplier par $a$ multiplie l'écart-type par $|a|$. Convertir des euros dans une autre monnaie multiplie l'écart-type par le taux de change, et c'est tout.
+> Conséquences : ajouter une constante ($+b$) ne change pas l'étalement ; multiplier par $a$ multiplie l'écart-type par $|a|$. Convertir des dollars dans une autre monnaie multiplie l'écart-type par le taux de change, et c'est tout.
 
 > 📐 **Somme de variables indépendantes.** Si $X$ et $Y$ sont **indépendantes**, $\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)$. (Nous démontrons le cas général au 2.3.3.)
 
@@ -2309,7 +2309,7 @@ La **loi de Poisson** a la propriété particulière que sa variance est égale 
 
 $$\operatorname{Cov}(X,Y)=E\bigl[(X-\mu_X)(Y-\mu_Y)\bigr]=E[XY]-E[X]E[Y].$$
 
-**Exemple à la main.** Quatre semaines : dépenses publicitaires $x=(10,20,30,40)$ € et ventes $y=(12,18,26,32)$.
+**Exemple à la main.** Quatre semaines : dépenses publicitaires $x=(10,20,30,40)$ \$ et ventes $y=(12,18,26,32)$.
 
 - Moyennes : $\bar x=25$, $\bar y=22$.
 - Écarts à la moyenne : $x-\bar x=(-15,-5,5,15)$ et $y-\bar y=(-10,-4,4,10)$.
@@ -2331,7 +2331,7 @@ np.cov    (÷ n-1): 113.33
 
 > ⚠️ **$n$ ou $n-1$ ?** `np.cov` divise par $n-1$ (estimateur sans biais, section 3.2) et donne 113,33 ; la formule de la **loi** divise par $n$. Pour de grands échantillons la différence disparaît ; ici avec $n=4$ elle est visible. On y reviendra.
 
-**Problème : la covariance dépend des unités.** Si on mesure les dépenses en centimes, la covariance est multipliée par 100 sans que la relation change ! On **normalise** en divisant par les écarts-types, ce qui donne la **corrélation** de Pearson :
+**Problème : la covariance dépend des unités.** Si on mesure les dépenses en cents, la covariance est multipliée par 100 sans que la relation change ! On **normalise** en divisant par les écarts-types, ce qui donne la **corrélation** de Pearson :
 
 $$\rho_{XY}=\frac{\operatorname{Cov}(X,Y)}{\sigma_X\,\sigma_Y}\in[-1,\ 1].$$
 
@@ -2464,7 +2464,7 @@ On observe trois choses : la moyenne reste à 1 (sans biais) ; l'écart-type sui
 
 ### 2.4.4 Trois usages du théorème central limite
 
-**Usage 1 : la probabilité sur une moyenne.** Les paniers de la boutique sont très asymétriques (beaucoup de petits achats, quelques gros) ; supposons-les exponentiels de moyenne 60 €, donc d'écart-type 60 €. La gérante regarde les 40 prochains paniers. Quelle est la probabilité que leur **moyenne dépasse 70 €** ?
+**Usage 1 : la probabilité sur une moyenne.** Les paniers de la boutique sont très asymétriques (beaucoup de petits achats, quelques gros) ; supposons-les exponentiels de moyenne 60 \$, donc d'écart-type 60 \$. La gérante regarde les 40 prochains paniers. Quelle est la probabilité que leur **moyenne dépasse 70 \$** ?
 
 Par le TCL, $\bar X_{40}\approx\mathcal N\bigl(60,\ 60^2/40\bigr)$, d'erreur-type $60/\sqrt{40}\approx9{,}49$. Le score $z$ est $(70-60)/9{,}49\approx1{,}05$, d'où $P\approx0{,}146$. Une simulation de 200 000 échantillons de 40 paniers donne 0,148 : l'approximation normale est très proche (elle sous-estime très légèrement la queue de droite, à cause de l'asymétrie de la loi d'origine). Observez ce que le TCL a fait : **sans connaître la loi des paniers**, seulement leur moyenne et leur écart-type, on a répondu à une question de probabilité.
 
@@ -2539,11 +2539,11 @@ $$E[X]=\int_\Omega X\,dP .$$
 
 Cette seule définition recouvre les cas discret ($\sum$) et continu ($\int f$) du 2.3.1, mais aussi les cas **mixtes** que ni l'un ni l'autre ne gère. Voici un exemple pratique.
 
-> 💡 **Un cas réel : les dépenses « à zéros ».** Un client visitant la boutique dépense **0 €** avec une probabilité de 70 % (il regarde sans acheter) ; sinon sa dépense suit une loi exponentielle de moyenne 80 €. Cette variable n'a **ni** fonction de masse (car elle prend un continuum de valeurs) **ni** densité (car elle a un « atome » en 0 : $P(X=0)=0{,}7>0$). C'est une loi **mixte**. Mais son espérance se calcule sans difficulté : on décompose selon le cas.
+> 💡 **Un cas réel : les dépenses « à zéros ».** Un client visitant la boutique dépense **0 \$** avec une probabilité de 70 % (il regarde sans acheter) ; sinon sa dépense suit une loi exponentielle de moyenne 80 \$. Cette variable n'a **ni** fonction de masse (car elle prend un continuum de valeurs) **ni** densité (car elle a un « atome » en 0 : $P(X=0)=0{,}7>0$). C'est une loi **mixte**. Mais son espérance se calcule sans difficulté : on décompose selon le cas.
 
-$$E[X]=0{,}7\times0+0{,}3\times80=24\ \text{€}.$$
+$$E[X]=0{,}7\times0+0{,}3\times80=24\ \text{\$}.$$
 
-Une simulation de 500 000 clients confirme ces chiffres : 70,0 % de dépenses nulles, une dépense moyenne de 24,03 € (théorie : 24), et une **médiane égale à 0** (70 % des clients ne dépensent rien).
+Une simulation de 500 000 clients confirme ces chiffres : 70,0 % de dépenses nulles, une dépense moyenne de 24,03 \$ (théorie : 24), et une **médiane égale à 0** (70 % des clients ne dépensent rien).
 
 Les données réelles de commerce sont très souvent de ce type (« zero-inflated »), et c'est la raison pour laquelle on ne peut pas toujours plaquer une loi normale ou exponentielle sans réfléchir.
 
@@ -2653,9 +2653,9 @@ On peut **vérifier à la main** que $\boldsymbol\pi=(0{,}5\ ;\ 0{,}25\ ;\ 0{,}2
 
 À long terme, exactement **50 %** des clients sont Actifs, **25 %** Occasionnels et **25 %** Inactifs. Les deux autres valeurs propres de $\mathbf{P}$ (0,673 et 0,327, de module < 1) pilotent la **vitesse** de convergence : plus elles sont petites, plus vite le système oublie son passé.
 
-**Une application économique : la valeur à long terme d'un client.** Supposons qu'un client Actif rapporte en moyenne 30 € par mois, un Occasionnel 10 €, un Inactif 0 €. À long terme, le revenu moyen mensuel par client est $\boldsymbol\pi\cdot\mathbf{v}$ :
+**Une application économique : la valeur à long terme d'un client.** Supposons qu'un client Actif rapporte en moyenne 30 \$ par mois, un Occasionnel 10 \$, un Inactif 0 \$. À long terme, le revenu moyen mensuel par client est $\boldsymbol\pi\cdot\mathbf{v}$ :
 
-Soit **17,5 € par client et par mois** : $\boldsymbol\pi\cdot\mathbf v=0{,}5\times30+0{,}25\times10+0{,}25\times0=15+2{,}5=17{,}5$. Cette quantité permet de **chiffrer** l'effet d'une campagne : si une relance fait passer la probabilité Inactif→Actif de 0,10 à 0,20, il suffit de modifier $\mathbf{P}$ et de recalculer $\boldsymbol\pi$. C'est un modèle simple, mais l'idée (états, transitions, régime permanent) est utilisée en analyse de la fidélité, en marketing, et à la base de l'algorithme PageRank (le web est une chaîne de Markov dont les états sont les pages).
+Soit **17,5 \$ par client et par mois** : $\boldsymbol\pi\cdot\mathbf v=0{,}5\times30+0{,}25\times10+0{,}25\times0=15+2{,}5=17{,}5$. Cette quantité permet de **chiffrer** l'effet d'une campagne : si une relance fait passer la probabilité Inactif→Actif de 0,10 à 0,20, il suffit de modifier $\mathbf{P}$ et de recalculer $\boldsymbol\pi$. C'est un modèle simple, mais l'idée (états, transitions, régime permanent) est utilisée en analyse de la fidélité, en marketing, et à la base de l'algorithme PageRank (le web est une chaîne de Markov dont les états sont les pages).
 
 > 📒 **Pour s'entraîner.** L'application 2.4 du cahier mesure l'effet de cette relance sur le revenu à long terme.
 
@@ -2741,7 +2741,7 @@ Chaque colonne d'un tableau est une **variable**. Son type décide des calculs e
 
 | Type | Exemple | Résumés adaptés |
 |---|---|---|
-| **Quantitative continue** | montant (€) | moyenne, médiane, écart-type, histogramme |
+| **Quantitative continue** | montant (\$) | moyenne, médiane, écart-type, histogramme |
 | **Quantitative discrète** | nombre d'articles, délai en jours | idem, ou fréquences de chaque valeur |
 | **Qualitative nominale** | canal (Réseaux / Site / Boutique) | effectifs, proportions, diagramme en barres |
 | **Qualitative ordinale** | satisfaction (1 à 5) | effectifs, médiane, quantiles (la moyenne est discutable) |
@@ -2755,7 +2755,7 @@ Tout le chapitre repose sur **un seul tableau de 400 commandes**. Il est **simul
 | Variable | Type | Contenu |
 |---|---|---|
 | `canal` | qualitative nominale | canal de vente : `Boutique`, `Site` ou `Réseaux` (réseaux sociaux), tirés avec les probabilités 25 %, 35 %, 40 % |
-| `montant` | quantitative continue | montant de la commande en € (loi log-normale, plus élevé en boutique) |
+| `montant` | quantitative continue | montant de la commande en \$ (loi log-normale, plus élevé en boutique) |
 | `livraison` | quantitative discrète | délai de livraison en jours (0 pour un retrait en boutique) |
 | `satisfaction` | qualitative ordinale | note de 1 à 5, qui baisse d'environ 0,18 point par jour de retard |
 
@@ -2781,27 +2781,27 @@ min       8.60       0.00          1.00
 max     255.70      13.00          5.00
 ```
 
-La méthode `describe()` donne d'un coup : effectif (`count`), moyenne (`mean`), écart-type (`std`), minimum, quartiles (25 %, 50 %, 75 %) et maximum. Aucune valeur manquante. Le montant moyen est d'environ 60 €, mais le **maximum dépasse 250 €** alors que la **médiane** (50 %) est d'environ 51 € : la distribution est probablement **asymétrique**. Regardons cela de plus près.
+La méthode `describe()` donne d'un coup : effectif (`count`), moyenne (`mean`), écart-type (`std`), minimum, quartiles (25 %, 50 %, 75 %) et maximum. Aucune valeur manquante. Le montant moyen est d'environ 60 \$, mais le **maximum dépasse 250 \$** alors que la **médiane** (50 %) est d'environ 51 \$ : la distribution est probablement **asymétrique**. Regardons cela de plus près.
 
 ### 3.1.3 Mesures de position : où est le centre ?
 
 **La moyenne** $\bar x=\frac1n\sum x_i$ est le centre de gravité. **La médiane** est la valeur qui partage l'échantillon en deux moitiés égales : 50 % des commandes sont en dessous. **Le mode** est la valeur la plus fréquente.
 
-Voici un petit exemple à la main pour sentir la différence. Cinq commandes : $20,\ 25,\ 30,\ 35,\ 400$ € (la dernière est un gros achat professionnel). La moyenne vaut $(20+25+30+35+400)/5=102$ € : aucune commande n'est proche de ce chiffre ! La médiane (la valeur du milieu après tri) vaut 30 €, bien plus représentative d'une commande « typique ».
+Voici un petit exemple à la main pour sentir la différence. Cinq commandes : $20,\ 25,\ 30,\ 35,\ 400$ \$ (la dernière est un gros achat professionnel). La moyenne vaut $(20+25+30+35+400)/5=102$ \$ : aucune commande n'est proche de ce chiffre ! La médiane (la valeur du milieu après tri) vaut 30 \$, bien plus représentative d'une commande « typique ».
 
 > 💡 **Règle de base.** La moyenne est sensible aux valeurs extrêmes ; la médiane est **robuste**. Quand la distribution est asymétrique, la moyenne est tirée vers la queue longue : **moyenne > médiane** pour une asymétrie à droite (cas des montants, revenus, durées).
 
 
-La moyenne (60 €) dépasse nettement la médiane (51 €) : quelques grosses commandes tirent la moyenne vers le haut. La **moyenne tronquée**, qui écarte les 10 % de valeurs les plus extrêmes de chaque côté, se situe entre les deux.
+La moyenne (60 \$) dépasse nettement la médiane (51 \$) : quelques grosses commandes tirent la moyenne vers le haut. La **moyenne tronquée**, qui écarte les 10 % de valeurs les plus extrêmes de chaque côté, se situe entre les deux.
 
 **Les quantiles** généralisent la médiane : le quantile à $q$ % est la valeur sous laquelle se trouvent $q$ % des observations. Les **quartiles** (25 %, 50 %, 75 %) découpent l'échantillon en quatre parts égales.
 
 
-Les quantiles à 5, 25, 50, 75 et 95 % valent respectivement 19,0 ; 34,2 ; 51,0 ; 75,8 et 128,6 €. On lit par exemple : « 95 % des commandes font moins de ~130 € », une information très utile pour dimensionner un seuil de livraison gratuite.
+Les quantiles à 5, 25, 50, 75 et 95 % valent respectivement 19,0 ; 34,2 ; 51,0 ; 75,8 et 128,6 \$. On lit par exemple : « 95 % des commandes font moins de ~130 \$ », une information très utile pour dimensionner un seuil de livraison gratuite.
 
 ### 3.1.4 Mesures de dispersion : de combien ça varie ?
 
-Deux boutiques dont le panier moyen est de 60 € peuvent être très différentes si l'une a des paniers tous compris entre 55 et 65 et l'autre entre 5 et 300.
+Deux boutiques dont le panier moyen est de 60 \$ peuvent être très différentes si l'une a des paniers tous compris entre 55 et 65 et l'autre entre 5 et 300.
 
 - **L'étendue** : max − min. Simple, mais entièrement dictée par deux valeurs extrêmes.
 - **La variance** $s^2=\dfrac1{n-1}\sum(x_i-\bar x)^2$ et l'**écart-type** $s=\sqrt{s^2}$.
@@ -2811,7 +2811,7 @@ Deux boutiques dont le panier moyen est de 60 € peuvent être très différent
 > ⚠️ **Pourquoi $n-1$ et pas $n$ ?** Pandas et NumPy ne donnent pas toujours la même chose : `pandas` divise par $n-1$ par défaut, `np.var` par $n$. Nous démontrons au 3.2 que $n-1$ est la bonne version pour **estimer** la variance de la population à partir d'un échantillon. Pour $n=400$ la différence est minime, mais pour $n=5$ elle est de 25 %.
 
 
-Sur nos montants : écart-type de 38,02 € (avec $n-1$) contre 37,97 € (avec $n$), étendue de 247,1 €, écart interquartile de 41,6 €. Un écart-type de 38 € pour une moyenne de 60 € donne un coefficient de variation de 0,63 (63 %), ce qui est **très dispersé** (typique des montants).
+Sur nos montants : écart-type de 38,02 \$ (avec $n-1$) contre 37,97 \$ (avec $n$), étendue de 247,1 \$, écart interquartile de 41,6 \$. Un écart-type de 38 \$ pour une moyenne de 60 \$ donne un coefficient de variation de 0,63 (63 %), ce qui est **très dispersé** (typique des montants).
 
 ### 3.1.5 La forme : histogrammes, asymétrie, boîtes à moustaches
 
@@ -2821,7 +2821,7 @@ Les nombres ne disent pas tout. **L'histogramme** découpe l'axe en classes et c
 
 On lit sur l'histogramme une **asymétrie à droite** : beaucoup de petites commandes, quelques très grosses. Sur le boxplot, la boutique a des commandes plus élevées que le site, lui-même plus élevé que le canal Réseaux. (Est-ce une vraie différence ou du hasard d'échantillonnage ? C'est la question du 3.4.)
 
-L'**asymétrie** (*skewness*) se mesure par un nombre : nulle pour une courbe symétrique, positive à droite. Pour nos montants, elle vaut **1,75** : nettement à droite. Le seuil haut des valeurs atypiques ($Q_3+1{,}5\times\text{IQR}$) est de 138,3 €, et 17 commandes le dépassent.
+L'**asymétrie** (*skewness*) se mesure par un nombre : nulle pour une courbe symétrique, positive à droite. Pour nos montants, elle vaut **1,75** : nettement à droite. Le seuil haut des valeurs atypiques ($Q_3+1{,}5\times\text{IQR}$) est de 138,3 \$, et 17 commandes le dépassent.
 
 
 > 💡 **Que faire d'une valeur atypique ?** Surtout **ne pas la supprimer automatiquement**. Se demander : est-ce une *erreur* (saisie : 2 500 au lieu de 25,00) ? Alors on corrige. Est-ce une valeur *légitime* mais rare (gros client professionnel) ? Alors on la garde et on utilise des résumés robustes. Les valeurs atypiques sont souvent l'information la plus intéressante : un fraudeur, une panne, une opportunité.
@@ -2847,9 +2847,9 @@ Réseaux     138  49.0    41.5  31.1
 Site        148  59.5    49.5  38.3
 ```
 
-Les trois canaux apportent respectivement 138, 148 et 114 commandes (Réseaux, Site, Boutique). Les paniers moyens sont d'environ 49, 60 et 75 € : la boutique domine en valeur par commande. Mais attention :
+Les trois canaux apportent respectivement 138, 148 et 114 commandes (Réseaux, Site, Boutique). Les paniers moyens sont d'environ 49, 60 et 75 \$ : la boutique domine en valeur par commande. Mais attention :
 
-> ⚠️ **Une différence observée n'est pas forcément une différence réelle.** Avec 114 à 148 commandes par canal, le hasard seul peut créer des écarts de quelques euros. Pour savoir si l'écart entre 49 et 75 € est « assez grand » pour être crédible, il faut un **test** (3.4) ou un **intervalle de confiance** (3.3). La statistique descriptive décrit ; elle ne *conclut* pas.
+> ⚠️ **Une différence observée n'est pas forcément une différence réelle.** Avec 114 à 148 commandes par canal, le hasard seul peut créer des écarts de quelques dollars. Pour savoir si l'écart entre 49 et 75 \$ est « assez grand » pour être crédible, il faut un **test** (3.4) ou un **intervalle de confiance** (3.3). La statistique descriptive décrit ; elle ne *conclut* pas.
 
 ### 3.1.7 Relier deux variables : corrélation, et pourquoi il faut toujours dessiner
 
@@ -2902,7 +2902,7 @@ Notons $\theta$ un paramètre inconnu (n'importe lequel) et $\hat\theta$ (« th�
 On peut le **voir** en jouant à Dieu : traitons nos 400 commandes comme *toute* la population (de moyenne connue) et tirons dedans des échantillons de 30 commandes, en recalculant la moyenne à chaque fois.
 
 
-Chaque échantillon de 30 commandes donne une moyenne différente (ci-dessus : 54,2 ; 59,5 ; 60,3), mais **en moyenne** ces moyennes tombent sur la vraie valeur (60,25), avec une dispersion de l'ordre de 7 €. Cette dispersion est l'**erreur-type** : elle mesure la précision de l'estimateur. L'erreur-type observée (6,59 €) est proche de la valeur théorique $\sigma/\sqrt n=6{,}93$ €. (Le petit écart vient du tirage **sans remise** dans une population finie.) Sur 10 000 échantillons, la moyenne des moyennes est 60,30 € : l'estimateur est bien centré.
+Chaque échantillon de 30 commandes donne une moyenne différente (ci-dessus : 54,2 ; 59,5 ; 60,3), mais **en moyenne** ces moyennes tombent sur la vraie valeur (60,25), avec une dispersion de l'ordre de 7 \$. Cette dispersion est l'**erreur-type** : elle mesure la précision de l'estimateur. L'erreur-type observée (6,59 \$) est proche de la valeur théorique $\sigma/\sqrt n=6{,}93$ \$. (Le petit écart vient du tirage **sans remise** dans une population finie.) Sur 10 000 échantillons, la moyenne des moyennes est 60,30 \$ : l'estimateur est bien centré.
 
 ### 3.2.2 Qu'est-ce qu'un bon estimateur ?
 
@@ -3046,7 +3046,7 @@ Avec 20 visiteurs ($\hat p=0{,}35$), l'erreur-type est $\sqrt{0{,}35\times0{,}65
 
 ## 3.3 Intervalles de confiance
 
-> 💡 **Intuition.** Dire « le panier moyen est de 60,25 € » est trompeur : cela suggère une précision que l'on n'a pas. Un meilleur énoncé est : « le panier moyen se situe, avec une confiance de 95 %, entre 56,5 et 64,0 € ». L'**intervalle de confiance** (IC) transforme une estimation ponctuelle en une **fourchette honnête**, dont la largeur reflète l'incertitude.
+> 💡 **Intuition.** Dire « le panier moyen est de 60,25 \$ » est trompeur : cela suggère une précision que l'on n'a pas. Un meilleur énoncé est : « le panier moyen se situe, avec une confiance de 95 %, entre 56,5 et 64,0 \$ ». L'**intervalle de confiance** (IC) transforme une estimation ponctuelle en une **fourchette honnête**, dont la largeur reflète l'incertitude.
 
 ### 3.3.1 Construire un intervalle pour une moyenne
 
@@ -3066,7 +3066,7 @@ Il a une structure à retenir absolument, qui se retrouvera partout :
 
 $$\text{estimation}\ \pm\ \text{(valeur critique)}\times\text{(erreur-type)}.$$
 
-**Exemple à la main.** Sur 400 commandes, $\bar x=60{,}25$ € et $s=38{,}02$. L'erreur-type est $38{,}02/\sqrt{400}=1{,}90$. L'IC à 95 % est $60{,}25\pm1{,}96\times1{,}90=60{,}25\pm3{,}73$, soit **[56,5 ; 64,0]** €.
+**Exemple à la main.** Sur 400 commandes, $\bar x=60{,}25$ \$ et $s=38{,}02$. L'erreur-type est $38{,}02/\sqrt{400}=1{,}90$. L'IC à 95 % est $60{,}25\pm1{,}96\times1{,}90=60{,}25\pm3{,}73$, soit **[56,5 ; 64,0]** \$.
 
 ### 3.3.2 Que veut dire « 95 % de confiance » ?
 
@@ -3078,14 +3078,14 @@ Voyons-le. Soixante échantillons de 40 commandes, un intervalle à 95 % pour ch
 
 ![60 intervalles de confiance à 95 % construits sur 60 échantillons différents de 40 commandes. Les intervalles en rouge n'atteignent pas la vraie moyenne : environ 1 sur 20 en moyenne (5 sur 60 ici, une fluctuation normale).](figures/ch03-couverture.png)
 
-Mesurons-le précisément : sur 20 000 échantillons de 40 commandes, **94,5 %** des intervalles contiennent la vraie moyenne, avec une largeur moyenne de 23,9 €.
+Mesurons-le précisément : sur 20 000 échantillons de 40 commandes, **94,5 %** des intervalles contiennent la vraie moyenne, avec une largeur moyenne de 23,9 \$.
 
 
 Cette couverture est proche de 95 % (un peu moins : la loi des montants est asymétrique et $n=40$ est modeste ; nous reviendrons sur ces limites). L'idée est donc validée.
 
 > ⚠️ **Deux erreurs d'interprétation à éviter.**
 > 1. « La vraie valeur a 95 % de chances d'être dans [56,5 ; 64,0] » : formulation courante, rigoureusement fausse dans l'approche fréquentiste (dans l'approche bayésienne, elle est correcte pour un *intervalle de crédibilité*).
-> 2. « 95 % des **commandes** sont dans cet intervalle » : confusion entre la précision de la **moyenne** et la dispersion des **données**. L'IC de la moyenne est étroit ([56,5 ; 64,0]), alors que 95 % des commandes sont entre 19 et 129 € (3.1.3).
+> 2. « 95 % des **commandes** sont dans cet intervalle » : confusion entre la précision de la **moyenne** et la dispersion des **données**. L'IC de la moyenne est étroit ([56,5 ; 64,0]), alors que 95 % des commandes sont entre 19 et 129 \$ (3.1.3).
 
 ### 3.3.3 Quand l'écart-type est inconnu : la loi de Student
 
@@ -3100,7 +3100,7 @@ C'est une cloche comme la normale, mais avec des **queues plus lourdes** (plus d
 
 Avec 2 degrés de liberté (3 observations), la valeur critique est 4,30 : l'intervalle est plus de deux fois plus large qu'avec 1,96. Dès 30 degrés de liberté, on est proche de 2,04 ; avec 400 observations, la différence avec 1,96 est imperceptible.
 
-L'intervalle devient $\bar x\pm t_{n-1,\,0{,}975}\dfrac{s}{\sqrt n}$. Pour nos 400 commandes : $\bar x=60{,}25$, erreur-type $=1{,}90$, $t_{399,\,0{,}975}=1{,}966$, d'où $60{,}25\pm1{,}966\times1{,}90$, soit **[56,51 ; 63,98]** €. Une ligne de `scipy` donne le même résultat :
+L'intervalle devient $\bar x\pm t_{n-1,\,0{,}975}\dfrac{s}{\sqrt n}$. Pour nos 400 commandes : $\bar x=60{,}25$, erreur-type $=1{,}90$, $t_{399,\,0{,}975}=1{,}966$, d'où $60{,}25\pm1{,}966\times1{,}90$, soit **[56,51 ; 63,98]** \$. Une ligne de `scipy` donne le même résultat :
 
 
 ```python
@@ -3116,9 +3116,9 @@ print(np.round(stats.t.interval(0.95, n - 1, loc=xbar, scale=s / np.sqrt(n)), 2)
 
 | Canal | $n$ | Moyenne | IC à 95 % |
 |---|---|---|---|
-| Réseaux | 138 | 49,0 € | [43,8 ; 54,2] |
-| Site | 148 | 59,5 € | [53,3 ; 65,7] |
-| Boutique | 114 | 74,8 € | [67,3 ; 82,4] |
+| Réseaux | 138 | 49,0 \$ | [43,8 ; 54,2] |
+| Site | 148 | 59,5 \$ | [53,3 ; 65,7] |
+| Boutique | 114 | 74,8 \$ | [67,3 ; 82,4] |
 
 
 Les intervalles du canal Réseaux ([43,8 ; 54,2]) et de la boutique ([67,3 ; 82,4]) **sont très éloignés** : c'est un indice sérieux que ces deux canaux diffèrent vraiment. L'intervalle du site ([53,3 ; 65,7]) chevauche légèrement celui de Réseaux mais pas celui de la boutique. Attention : « les intervalles se chevauchent » ne prouve **pas** que les moyennes sont égales, et même des intervalles qui se touchent peuvent cacher une différence significative. La bonne méthode est de construire un intervalle (ou un test) pour la **différence** elle-même, ce que nous ferons au 3.4.
@@ -3127,8 +3127,8 @@ Les intervalles du canal Réseaux ([43,8 ; 54,2]) et de la boutique ([67,3 ; 82,
 
 | Confiance | 80 % | 90 % | 95 % | 99 % |
 |---|---|---|---|---|
-| Intervalle (€) | [57,81 ; 62,69] | [57,11 ; 63,38] | [56,51 ; 63,98] | [55,33 ; 65,17] |
-| Largeur (€) | 4,88 | 6,27 | 7,47 | 9,84 |
+| Intervalle (\$) | [57,81 ; 62,69] | [57,11 ; 63,38] | [56,51 ; 63,98] | [55,33 ; 65,17] |
+| Largeur (\$) | 4,88 | 6,27 | 7,47 | 9,84 |
 
 
 ### 3.3.4 Intervalle pour une proportion
@@ -3165,17 +3165,17 @@ Et si l'on veut un intervalle pour la **médiane**, un quantile, un rapport, ou 
 2. L'intervalle à 95 % est formé des percentiles 2,5 % et 97,5 % des $B$ valeurs obtenues.
 
 
-Sur nos 400 commandes (10 000 rééchantillonnages), le bootstrap donne pour la moyenne l'intervalle [56,7 ; 64,0], pratiquement celui de la formule de Student ([56,5 ; 64,0]) : rassurant. Pour la **médiane**, qui n'a pas de formule simple, il fournit un intervalle (la médiane observée est 51,0 € ; IC à 95 % : [47,3 ; 55,1] €) que l'on n'aurait pas pu obtenir à la main.
+Sur nos 400 commandes (10 000 rééchantillonnages), le bootstrap donne pour la moyenne l'intervalle [56,7 ; 64,0], pratiquement celui de la formule de Student ([56,5 ; 64,0]) : rassurant. Pour la **médiane**, qui n'a pas de formule simple, il fournit un intervalle (la médiane observée est 51,0 \$ ; IC à 95 % : [47,3 ; 55,1] \$) que l'on n'aurait pas pu obtenir à la main.
 
 > 🧪 **Limites.** Le bootstrap suppose que l'échantillon est représentatif de la population ; il marche mal pour des statistiques « extrêmes » (le maximum), avec de très petits échantillons, ou en présence de très fortes dépendances entre observations. Il reste un outil de base du data scientist, car il généralise à **n'importe quelle** statistique sans calcul mathématique.
 
 ### 3.3.6 Dimensionner un échantillon
 
-On peut renverser le raisonnement : *quelle précision veut-on ?* Si la gérante veut estimer le panier moyen à ±2 € près, avec une confiance de 95 % et en supposant $s\approx38$ €, il faut $1{,}96\times38/\sqrt n\le2$, soit
+On peut renverser le raisonnement : *quelle précision veut-on ?* Si la gérante veut estimer le panier moyen à ±2 \$ près, avec une confiance de 95 % et en supposant $s\approx38$ \$, il faut $1{,}96\times38/\sqrt n\le2$, soit
 
 $$n\ge\Bigl(\frac{1{,}96\,s}{\varepsilon}\Bigr)^2=\Bigl(\frac{1{,}96\times38}2\Bigr)^2\approx1\,387\ \text{commandes}.$$
 
-Pour une marge de ±1 €, le même calcul donne 5 548 commandes.
+Pour une marge de ±1 \$, le même calcul donne 5 548 commandes.
 
 
 Diviser la marge par 2 demande **4 fois plus de données** (la loi en $1/\sqrt n$ du 2.4). C'est pourquoi gagner de la précision devient vite très coûteux.
@@ -3198,8 +3198,8 @@ Diviser la marge par 2 demande **4 fois plus de données** (la loi en $1/\sqrt n
 
 ### 3.4.1 Le vocabulaire et la méthode
 
-- **Hypothèse nulle $H_0$** : l'état de référence, « pas d'effet, pas de différence ». Par exemple : « le panier moyen vaut 55 € ».
-- **Hypothèse alternative $H_1$** : ce que l'on cherche à montrer. « Le panier moyen est différent de 55 € » (test **bilatéral**), ou « supérieur à 55 € » (test **unilatéral**).
+- **Hypothèse nulle $H_0$** : l'état de référence, « pas d'effet, pas de différence ». Par exemple : « le panier moyen vaut 55 \$ ».
+- **Hypothèse alternative $H_1$** : ce que l'on cherche à montrer. « Le panier moyen est différent de 55 \$ » (test **bilatéral**), ou « supérieur à 55 \$ » (test **unilatéral**).
 - **Statistique de test** $T$ : un nombre calculé sur l'échantillon qui mesure l'écart entre les données et ce que prédit $H_0$.
 - **Niveau de signification $\alpha$** (souvent 5 %) : le risque que l'on accepte de se tromper en rejetant $H_0$ alors qu'elle est vraie.
 - **p-valeur** : la probabilité, **si $H_0$ est vraie**, d'obtenir un résultat **au moins aussi extrême** que celui observé. Petite p-valeur = les données sont surprenantes sous $H_0$.
@@ -3223,7 +3223,7 @@ On **fixe** $\alpha$ à l'avance, et on cherche à garder $\beta$ petit (c'est l
 
 ### 3.4.2 Test de Student sur une moyenne
 
-> 💡 **Question de la gérante.** Son objectif de panier moyen était de 55 €. Les 400 commandes confirment-elles que le panier moyen **diffère** de 55 € ?
+> 💡 **Question de la gérante.** Son objectif de panier moyen était de 55 \$. Les 400 commandes confirment-elles que le panier moyen **diffère** de 55 \$ ?
 
 1. $H_0:\mu=55$ ; $H_1:\mu\neq55$.
 2. $\alpha=0{,}05$.
@@ -3236,7 +3236,7 @@ Sous $H_0$, $t$ suit une loi de Student à $n-1=399$ degrés de liberté. 4. La 
 
 Le calcul (`scipy.stats.ttest_1samp` le fait en une ligne) donne $t=2{,}76$ et $p=0{,}0061$, la valeur critique bilatérale à 5 % étant 1,966.
 
-5. **Conclusion.** $p=0{,}006<0{,}05$ : on rejette $H_0$. Le panier moyen est significativement supérieur à 55 € (il est en fait de 60,25 ; l'IC à 95 % du 3.3.3 était [56,5 ; 64,0], qui n'inclut pas 55 : **un test bilatéral à 5 % et un IC à 95 % disent la même chose**).
+5. **Conclusion.** $p=0{,}006<0{,}05$ : on rejette $H_0$. Le panier moyen est significativement supérieur à 55 \$ (il est en fait de 60,25 ; l'IC à 95 % du 3.3.3 était [56,5 ; 64,0], qui n'inclut pas 55 : **un test bilatéral à 5 % et un IC à 95 % disent la même chose**).
 
 ![Statistique de test sous H₀. Gauche : la valeur observée (2,76) tombe dans la zone de rejet (queues orange, 5 % au total). Droite : une valeur de 1,10 tomberait dans la zone de non-rejet.](figures/ch03-test-rejet.png)
 
@@ -3244,13 +3244,13 @@ Le calcul (`scipy.stats.ttest_1samp` le fait en une ligne) donne $t=2{,}76$ et $
 
 ### 3.4.3 Comparer deux groupes : le test de Welch
 
-> 💡 **Question de la gérante.** Les clients de la **boutique** dépensent-ils plus que ceux du canal **Réseaux** ? Les moyennes observées sont 74,8 et 49,0 €, soit un écart de 25,8 €. Cet écart est-il crédible ou dû au hasard ?
+> 💡 **Question de la gérante.** Les clients de la **boutique** dépensent-ils plus que ceux du canal **Réseaux** ? Les moyennes observées sont 74,8 et 49,0 \$, soit un écart de 25,8 \$. Cet écart est-il crédible ou dû au hasard ?
 
 On teste $H_0:\mu_B=\mu_I$ contre $H_1:\mu_B\neq\mu_I$. On compare la différence des moyennes à son erreur-type. Comme les deux échantillons sont indépendants, les variances **s'additionnent** (2.3.3) :
 
 $$t=\frac{\bar x_B-\bar x_I}{\sqrt{\dfrac{s_B^2}{n_B}+\dfrac{s_I^2}{n_I}}}.$$
 
-C'est le **test de Welch**, qui n'exige pas que les deux groupes aient la même variance (c'est la version à utiliser par défaut ; l'ancien test de Student à variances égales est moins sûr). Ici, la différence des moyennes est 25,8 € et son erreur-type 4,64 €, d'où $t=25{,}8/4{,}64\approx5{,}565$. En pratique, une seule instruction de `scipy` fait le calcul :
+C'est le **test de Welch**, qui n'exige pas que les deux groupes aient la même variance (c'est la version à utiliser par défaut ; l'ancien test de Student à variances égales est moins sûr). Ici, la différence des moyennes est 25,8 \$ et son erreur-type 4,64 \$, d'où $t=25{,}8/4{,}64\approx5{,}565$. En pratique, une seule instruction de `scipy` fait le calcul :
 
 
 ```python
@@ -3266,15 +3266,15 @@ print(round(res.statistic, 3), f"{res.pvalue:.1e}", round(res.df, 1))
 
 La statistique est $t\approx5{,}56$ et la p-valeur est de l'ordre de $10^{-7}$ : si les deux canaux avaient la même dépense moyenne, observer un écart aussi grand serait **quasi impossible**. On rejette $H_0$.
 
-**Un test ne dit pas « de combien ».** Une p-valeur minuscule dit que l'effet est *réel*, pas qu'il est *grand*. Il faut toujours accompagner un test d'un **intervalle de confiance de la différence** et d'une **taille d'effet**. Ici, l'IC à 95 % de la différence est $[16{,}7\,;\,34{,}9]$ € et le $d$ de Cohen (écart divisé par l'écart-type commun) vaut 0,72.
+**Un test ne dit pas « de combien ».** Une p-valeur minuscule dit que l'effet est *réel*, pas qu'il est *grand*. Il faut toujours accompagner un test d'un **intervalle de confiance de la différence** et d'une **taille d'effet**. Ici, l'IC à 95 % de la différence est $[16{,}7\,;\,34{,}9]$ \$ et le $d$ de Cohen (écart divisé par l'écart-type commun) vaut 0,72.
 
 
-Le client de la boutique dépense en moyenne entre 17 et 35 € de plus (IC à 95 %). Le **d de Cohen** (la différence en nombre d'écarts-types) vaut environ 0,7 : un effet « moyen à grand » selon les conventions usuelles (0,2 petit, 0,5 moyen, 0,8 grand).
+Le client de la boutique dépense en moyenne entre 17 et 35 \$ de plus (IC à 95 %). Le **d de Cohen** (la différence en nombre d'écarts-types) vaut environ 0,7 : un effet « moyen à grand » selon les conventions usuelles (0,2 petit, 0,5 moyen, 0,8 grand).
 
 > 🧪 **Et la distribution asymétrique ?** Le test de Student suppose des moyennes à peu près normales (ce que le TCL assure pour des groupes de plus d'une centaine d'observations) ; il reste correct ici. Pour de petits groupes très asymétriques, on teste plutôt $\log(\text{montant})$, ou on utilise un test non paramétrique (➕ 3.7). Sur l'échelle logarithmique, le test de Welch donne $t=6{,}46$ ($p\approx5\times10^{-10}$) : la conclusion tient.
 
 
-Même conclusion. Pour Site contre Réseaux, $p\approx0{,}011$ : l'écart (10,5 €) est aussi significatif au seuil de 5 %, mais bien moins fortement.
+Même conclusion. Pour Site contre Réseaux, $p\approx0{,}011$ : l'écart (10,5 \$) est aussi significatif au seuil de 5 %, mais bien moins fortement.
 
 **Le test apparié.** Quand les deux séries concernent **les mêmes individus** (avant/après), on ne compare pas deux groupes indépendants : on calcule la **différence pour chaque individu** et on teste que sa moyenne est nulle. Exemple : 8 colis dont on a mesuré le délai avant (5, 4, 6, 7, 5, 6, 8, 5 jours) et après (4, 4, 5, 6, 5, 5, 6, 4 jours) un changement de transporteur. Les différences sont 1, 0, 1, 1, 0, 1, 2, 1 (moyenne 0,875) et le test apparié donne $t=3{,}86$, $p=0{,}0062$.
 
@@ -3573,10 +3573,10 @@ Avec 1 000 personnes : ±3,1 points. Pour obtenir ±1 point, il en faut près de
 
 **L'estimateur stratifié** pondère les moyennes de strates par leur poids dans la population : $\bar x_{\text{strat}}=\sum_h W_h\bar x_h$ avec $W_h=N_h/N$.
 
-Montrons le gain par simulation. La base clients de la boutique compte 10 000 personnes réparties en trois canaux (4 000, 3 500 et 2 500 clients), dont les dépenses moyennes diffèrent nettement. La vraie dépense moyenne de cette population est 56,4 €. On tire 5 000 fois un échantillon de 200 clients, d'abord au hasard dans toute la base (EAS), puis en stratifiant par canal (80 clients de Réseaux, 70 du site, 50 de la boutique). Dans les deux cas, la moyenne des estimations est 56,39 € ; l'erreur-type vaut 2,46 € pour l'EAS et 2,36 € pour l'estimateur stratifié (soit 8,1 % de variance en moins).
+Montrons le gain par simulation. La base clients de la boutique compte 10 000 personnes réparties en trois canaux (4 000, 3 500 et 2 500 clients), dont les dépenses moyennes diffèrent nettement. La vraie dépense moyenne de cette population est 56,4 \$. On tire 5 000 fois un échantillon de 200 clients, d'abord au hasard dans toute la base (EAS), puis en stratifiant par canal (80 clients de Réseaux, 70 du site, 50 de la boutique). Dans les deux cas, la moyenne des estimations est 56,39 \$ ; l'erreur-type vaut 2,46 \$ pour l'EAS et 2,36 \$ pour l'estimateur stratifié (soit 8,1 % de variance en moins).
 
 
-Les deux estimateurs sont **sans biais** (leur moyenne tombe sur la vraie valeur), mais l'estimateur stratifié est **plus précis** : son erreur-type (2,36 €) est inférieure d'environ 4 % à celle de l'EAS (2,46 €), soit 8 % de variance en moins. Le gain est modeste ici car les différences entre canaux, bien que réelles, restent petites comparées à la dispersion *à l'intérieur* de chaque canal. Il serait bien plus grand si les strates étaient très différentes entre elles.
+Les deux estimateurs sont **sans biais** (leur moyenne tombe sur la vraie valeur), mais l'estimateur stratifié est **plus précis** : son erreur-type (2,36 \$) est inférieure d'environ 4 % à celle de l'EAS (2,46 \$), soit 8 % de variance en moins. Le gain est modeste ici car les différences entre canaux, bien que réelles, restent petites comparées à la dispersion *à l'intérieur* de chaque canal. Il serait bien plus grand si les strates étaient très différentes entre elles.
 
 > 📐 **Pourquoi ça marche : décomposition de la variance.** La variance totale se décompose en variance **entre** strates et variance **à l'intérieur** des strates : $\sigma^2=\sigma^2_{\text{entre}}+\sigma^2_{\text{intra}}$. Dans un EAS, le hasard de la composition de l'échantillon introduit l'incertitude liée à la variance *entre* strates. La stratification **fixe** cette composition, et seule la variance *intra* demeure : l'erreur-type diminue exactement de la part « entre ».
 
@@ -3626,7 +3626,7 @@ La moyenne naïve (environ 69 %) sous-estime la vraie valeur (73,7 %) ; la pond�
 > 💡 **Intuition.** Au lieu de travailler sur les valeurs, on les **range** du plus petit au plus grand et l'on travaille sur leurs **rangs** (1er, 2e, 3e…). Une valeur extrême de 1 000 000 n'a que le rang « dernier » : elle ne peut plus fausser le résultat. Les rangs perdent un peu d'information (l'ampleur des écarts), mais gagnent une **robustesse** considérable.
 
 
-Pour six commandes de 12, 15, 14, 10, 13 et 40 €, les rangs sont 2, 5, 4, 1, 3 et 6 : l'extrême (40) reçoit simplement le rang 6, le même qu'il aurait eu en valant 16.
+Pour six commandes de 12, 15, 14, 10, 13 et 40 \$, les rangs sont 2, 5, 4, 1, 3 et 6 : l'extrême (40) reçoit simplement le rang 6, le même qu'il aurait eu en valant 16.
 
 ### 3.7.2 Le test de Mann-Whitney (deux groupes indépendants)
 
@@ -3634,7 +3634,7 @@ C'est l'équivalent non paramétrique du test de Welch. On mélange les deux gro
 
 > 💡 **Interprétation très parlante.** La statistique $U/(n_1n_2)$ est la probabilité qu'une observation tirée au hasard dans le groupe A **dépasse** une observation tirée au hasard dans le groupe B. Valeur 0,5 : aucune différence ; proche de 1 : A domine B. (C'est aussi l'**AUC** du volume II.)
 
-**Un cas où le test de Student se trompe.** Deux petits groupes de 6 commandes : 12, 15, 14, 10, 13 et 40 € d'un côté, 9, 8, 11, 10, 7 et 12 € de l'autre (moyennes 17,3 et 9,5 €). Dans le premier, un client dépense une somme exceptionnelle. Le test de Welch donne $p=0{,}15$, celui de Mann-Whitney $p=0{,}02$.
+**Un cas où le test de Student se trompe.** Deux petits groupes de 6 commandes : 12, 15, 14, 10, 13 et 40 \$ d'un côté, 9, 8, 11, 10, 7 et 12 \$ de l'autre (moyennes 17,3 et 9,5 \$). Dans le premier, un client dépense une somme exceptionnelle. Le test de Welch donne $p=0{,}15$, celui de Mann-Whitney $p=0{,}02$.
 
 
 Presque **tous** les clients du premier groupe dépensent plus que ceux du second ; seul le cas de 40 gonfle la variance et noie l'effet dans le test de Student ($p\approx0{,}15$, non significatif). Le test de Mann-Whitney, lui, voit la domination systématique du groupe A ($p\approx0{,}02$, significatif). C'est le gain de puissance de la robustesse quand les données sont « sales ».
@@ -3672,7 +3672,7 @@ Sur nos 400 commandes, ces tests donnent : Wilcoxon sur les 8 colis du 3.4.3, $p
 > 💡 **Intuition.** $H_0$ dit : « le canal n'a aucun effet sur le montant ». Si c'est vrai, l'étiquette « boutique » ou « Réseaux » collée sur une commande est **arbitraire** : on aurait pu l'échanger avec n'importe quelle autre. Alors **mélangeons** les étiquettes au hasard, recalculons la différence de moyennes, et recommençons des milliers de fois. On obtient ainsi la **distribution de la différence quand $H_0$ est vraie**, sans aucune hypothèse de loi. La p-valeur est la fréquence des mélanges qui donnent une différence au moins aussi grande que celle observée.
 
 
-Sur nos données, avec 20 000 mélanges, aucun n'atteint la différence observée de 25,8 € : la différence maximale obtenue par hasard est bien plus petite. On majore donc la p-valeur par $1/20\,001\approx5\times10^{-5}$ (le « +1 » évite de déclarer p = 0). Faisons maintenant la même chose sur la petite expérience à 6 + 6 commandes, où l'on peut même énumérer toutes les permutations possibles : il y en a 924, et la p-valeur exacte est 0,0173.
+Sur nos données, avec 20 000 mélanges, aucun n'atteint la différence observée de 25,8 \$ : la différence maximale obtenue par hasard est bien plus petite. On majore donc la p-valeur par $1/20\,001\approx5\times10^{-5}$ (le « +1 » évite de déclarer p = 0). Faisons maintenant la même chose sur la petite expérience à 6 + 6 commandes, où l'on peut même énumérer toutes les permutations possibles : il y en a 924, et la p-valeur exacte est 0,0173.
 
 
 Il y a $\binom{12}{6}=924$ manières de répartir les 12 valeurs en deux groupes (clin d'œil au 1.6 !) ; la p-valeur est la proportion de ces 924 répartitions dont l'écart de moyennes est au moins aussi grand que celui observé. Le test est **exact** et n'a besoin d'aucune hypothèse. Il est très souple : on peut l'appliquer à **n'importe quelle statistique** (médiane, rapport, corrélation), comme le bootstrap.
@@ -3785,7 +3785,7 @@ Les quatre types de base :
 | Texte | `str` | `"bol"` | noms, étiquettes |
 | Booléen | `bool` | `True`, `False` | vrai ou faux |
 
-**Exemple à la main.** La gérante vend 3 bols à 12,5 € hors taxe. Le total HT est $3\times12{,}5=37{,}5$ €. Avec 19 % de TVA : $37{,}5\times1{,}19=44{,}625$ €, soit 44,63 € si l'on arrondit « comme à l'école » (la moitié vers le haut). Faisons-le faire à Python :
+**Exemple à la main.** La gérante vend 3 bols à 12,5 \$ hors taxe. Le total HT est $3\times12{,}5=37{,}5$ \$. Avec 19 % de TVA : $37{,}5\times1{,}19=44{,}625$ \$, soit 44,63 \$ si l'on arrondit « comme à l'école » (la moitié vers le haut). Faisons-le faire à Python :
 
 ```python
 quantite, prix_ht = 3, 12.5
@@ -3801,7 +3801,7 @@ arrondi   : 44.62
 <class 'int'> <class 'float'> <class 'str'> <class 'bool'>
 ```
 
-Le total correspond au calcul à la main, **sauf l'arrondi** : Python affiche `44.62` et non 44,63. La raison : 44,625 tombe pile à mi-chemin entre 44,62 et 44,63, et `round` arrondit ces cas vers le chiffre **pair** (« arrondi du banquier »), d'où 44,62. Dans d'autres cas, c'est l'approximation binaire des décimaux (1.5.1) qui fait pencher l'arrondi d'un côté ou de l'autre. Pour des centimes exacts, on utilise le module `decimal` ; pour un ticket de caisse, on peut aussi calculer en **millimes** (entiers). Gardez cet écart en tête : il illustre qu'un résultat de programme se **vérifie** toujours contre un calcul indépendant. Notez enfin que `type(...)` révèle le type d'une valeur : une commande que vous utiliserez souvent pour comprendre une erreur.
+Le total correspond au calcul à la main, **sauf l'arrondi** : Python affiche `44.62` et non 44,63. La raison : 44,625 tombe pile à mi-chemin entre 44,62 et 44,63, et `round` arrondit ces cas vers le chiffre **pair** (« arrondi du banquier »), d'où 44,62. Dans d'autres cas, c'est l'approximation binaire des décimaux (1.5.1) qui fait pencher l'arrondi d'un côté ou de l'autre. Pour des cents exacts, on utilise le module `decimal` ; pour un ticket de caisse, on peut aussi calculer en **millimes** (entiers). Gardez cet écart en tête : il illustre qu'un résultat de programme se **vérifie** toujours contre un calcul indépendant. Notez enfin que `type(...)` révèle le type d'une valeur : une commande que vous utiliserez souvent pour comprendre une erreur.
 
 Les opérateurs arithmétiques sont `+ - * /` et trois autres moins connus :
 
@@ -3839,13 +3839,13 @@ Pour **insérer des valeurs dans une phrase**, la méthode moderne est la **f-st
 
 ```python
 produit, quantite, prix = "bol", 3, 12.5
-print(f"{quantite} x {produit} à {prix} €")
-print(f"total : {quantite * prix:.2f} €  (TVA {0.19:.0%})")      # .2f : 2 décimales ; .0% : pourcentage
+print(f"{quantite} x {produit} à {prix} $")
+print(f"total : {quantite * prix:.2f} $  (TVA {0.19:.0%})")      # .2f : 2 décimales ; .0% : pourcentage
 ```
 <!--sortie-->
 ```text
-3 x bol à 12.5 €
-total : 37.50 €  (TVA 19%)
+3 x bol à 12.5 $
+total : 37.50 $  (TVA 19%)
 ```
 
 Les f-strings sont la base de tous les rapports et tickets de caisse que vous écrirez.
@@ -3888,15 +3888,15 @@ catalogue = {"bol": 12.5, "tasse": 8.0, "plateau": 45.0}
 catalogue["bougie"] = 15.9                           # ajout
 print(catalogue["tasse"], catalogue.get("lampe", "inconnu"))   # .get évite l'erreur
 for nom, prix in catalogue.items():
-    print(f"  {nom:<8} {prix:>6.2f} €")
+    print(f"  {nom:<8} {prix:>6.2f} $")
 ```
 <!--sortie-->
 ```text
 8.0 inconnu
-  bol       12.50 €
-  tasse      8.00 €
-  plateau   45.00 €
-  bougie    15.90 €
+  bol       12.50 $
+  tasse      8.00 $
+  plateau   45.00 $
+  bougie    15.90 $
 ```
 
 **Les ensembles** oublient l'ordre et éliminent les doublons : exactement ce qu'il faut pour compter des clients **distincts**.
@@ -3921,7 +3921,7 @@ Un programme doit pouvoir **choisir**. L'instruction `if` exécute un bloc seule
 
 Comparaisons : `==` (égal), `!=` (différent), `<`, `<=`, `>`, `>=`. Combinaisons : `and`, `or`, `not`.
 
-**Exemple à la main.** Règle de livraison de la boutique : *gratuite à partir de 100 €, sinon 7 € ; et pour un retrait en boutique, toujours 0.* Pour un panier de 80 € livré : 7 €. Pour 120 € livré : 0. Pour 80 € en retrait : 0.
+**Exemple à la main.** Règle de livraison de la boutique : *gratuite à partir de 100 \$, sinon 7 \$ ; et pour un retrait en boutique, toujours 0.* Pour un panier de 80 \$ livré : 7 \$. Pour 120 \$ livré : 0. Pour 80 \$ en retrait : 0.
 
 ```python
 def frais_livraison(total, retrait_boutique):
@@ -3950,18 +3950,18 @@ Une **boucle** répète un bloc. Deux formes :
 - `for élément in collection:` : une fois pour chaque élément (on sait combien).
 - `while condition:` : tant que la condition est vraie (on ne sait pas combien).
 
-**Exemple à la main.** La gérante place 1 000 € à 5 % par an, intérêts composés. Au bout d'un an : $1000\times1{,}05=1050$. Deux ans : $1050\times1{,}05=1102{,}5$. Combien d'années pour **doubler** ? C'est une question « jusqu'à ce que » : une boucle `while`.
+**Exemple à la main.** La gérante place 1 000 \$ à 5 % par an, intérêts composés. Au bout d'un an : $1000\times1{,}05=1050$. Deux ans : $1050\times1{,}05=1102{,}5$. Combien d'années pour **doubler** ? C'est une question « jusqu'à ce que » : une boucle `while`.
 
 ```python
 capital, annees = 1000.0, 0
 while capital < 2000:
     capital = capital * 1.05
     annees += 1                       # raccourci pour annees = annees + 1
-print("doublé en", annees, "ans :", round(capital, 2), "€")
+print("doublé en", annees, "ans :", round(capital, 2), "$")
 ```
 <!--sortie-->
 ```text
-doublé en 15 ans : 2078.93 €
+doublé en 15 ans : 2078.93 $
 ```
 
 Vérification mathématique : on cherche le plus petit $n$ tel que $1{,}05^n\ge2$, soit $n\ge\ln 2/\ln1{,}05\approx14{,}21$.
@@ -4014,7 +4014,7 @@ Mathématiquement, c'est la même idée que $f(x)=1{,}19\,x$ : on la définit un
 
 ```python
 def ttc(prix_ht, taux_tva=0.19):
-    """Renvoie le prix TTC arrondi au centime."""
+    """Renvoie le prix TTC arrondi au cent."""
     return round(prix_ht * (1 + taux_tva), 2)
 
 print(ttc(100))             # utilise la TVA par défaut : 19 %
@@ -4166,34 +4166,34 @@ par_canal = {}                           # un dictionnaire de listes
 for l in lignes:
     par_canal.setdefault(l["canal"], []).append(float(l["montant"]))
 for canal, valeurs in par_canal.items():
-    print(f"  {canal:<10} n = {len(valeurs):3d}   moyenne = {sum(valeurs) / len(valeurs):6.2f} €")
+    print(f"  {canal:<10} n = {len(valeurs):3d}   moyenne = {sum(valeurs) / len(valeurs):6.2f} $")
 ```
 <!--sortie-->
 ```text
 montant moyen : 60.25
-  Boutique   n = 114   moyenne =  74.81 €
-  Site       n = 148   moyenne =  59.50 €
-  Réseaux    n = 138   moyenne =  49.01 €
+  Boutique   n = 114   moyenne =  74.81 $
+  Site       n = 148   moyenne =  59.50 $
+  Réseaux    n = 138   moyenne =  49.01 $
 ```
 
-On retrouve le montant moyen de 60,25 € calculé au chapitre 3. Nous avons tout fait à la main, avec des boucles et des dictionnaires : c'est précisément le travail que pandas fera en **une ligne** à la section 4.4. Savoir le faire « à la main » vous permet de comprendre ce que pandas fait pour vous.
+On retrouve le montant moyen de 60,25 \$ calculé au chapitre 3. Nous avons tout fait à la main, avec des boucles et des dictionnaires : c'est précisément le travail que pandas fera en **une ligne** à la section 4.4. Savoir le faire « à la main » vous permet de comprendre ce que pandas fait pour vous.
 
 ### 4.1.10 Un petit programme complet : le ticket de caisse
 
 Rassemblons tout. La gérante veut un petit programme qui, pour un panier, **édite un ticket de caisse** avec les règles suivantes :
 
 - les prix du catalogue sont **hors taxe** ;
-- une **remise fidélité de 10 %** s'applique si le sous-total HT dépasse 100 € ;
+- une **remise fidélité de 10 %** s'applique si le sous-total HT dépasse 100 \$ ;
 - la **TVA de 19 %** s'applique sur le montant après remise ;
 - le ticket affiche chaque ligne, le sous-total, la remise, la TVA et le total TTC.
 
 **Calcul à la main** pour le panier « 2 bols, 1 plateau, 3 bougies » (prix HT : bol 12,5 ; plateau 45 ; bougie 15,9) :
 
 - bols : $2\times12{,}5=25{,}00$ ; plateau : $45{,}00$ ; bougies : $3\times15{,}9=47{,}70$ ;
-- sous-total HT : $25+45+47{,}7=117{,}70$ € ;
-- le sous-total dépasse 100 €, donc remise de $10\%$ : $11{,}77$ €, soit $105{,}93$ € après remise ;
-- TVA : $105{,}93\times0{,}19=20{,}1267\approx20{,}13$ € ;
-- total TTC : $105{,}93+20{,}13=126{,}06$ €.
+- sous-total HT : $25+45+47{,}7=117{,}70$ \$ ;
+- le sous-total dépasse 100 \$, donc remise de $10\%$ : $11{,}77$ \$, soit $105{,}93$ \$ après remise ;
+- TVA : $105{,}93\times0{,}19=20{,}1267\approx20{,}13$ \$ ;
+- total TTC : $105{,}93+20{,}13=126{,}06$ \$.
 
 Le programme se découpe en **petites fonctions** faciles à tester. Les deux premières suffisent à calculer les montants :
 
@@ -4222,7 +4222,7 @@ TVA 19 %               20.13
 TOTAL TTC             126.06
 ```
 
-Le ticket affiche 117,70 € de sous-total, 11,77 de remise, 20,13 de TVA et 126,06 € au total : **exactement** nos valeurs à la main. Testons aussi les cas limites avec `assert`, une instruction qui ne dit rien quand la condition est vraie et **arrête** le programme avec une erreur quand elle est fausse :
+Le ticket affiche 117,70 \$ de sous-total, 11,77 de remise, 20,13 de TVA et 126,06 \$ au total : **exactement** nos valeurs à la main. Testons aussi les cas limites avec `assert`, une instruction qui ne dit rien quand la condition est vraie et **arrête** le programme avec une erreur quand elle est fausse :
 
 ```python
 assert remise(100) == 0.0                          # pile au seuil : pas de remise (condition « > »)
@@ -4290,7 +4290,7 @@ Les trois différences à connaître tout de suite :
 
 En R, il n'existe pas de « nombre seul » : `12.5` est un **vecteur de longueur 1**. La fonction `c()` (*combine*) assemble un vecteur, et **toutes les opérations s'appliquent élément par élément**, sans boucle. Cette idée de **vectorisation** est le cœur de R (et, nous le verrons, de NumPy en 4.4).
 
-**Exemple à la main.** Quatre commandes de 44,8 ; 34,5 ; 88,2 et 30,1 €. Leur somme est $197{,}6$, leur moyenne $49{,}4$ €. Avec 19 % de TVA, chaque montant est multiplié par 1,19 : $44{,}8\to53{,}31$ (arrondi), etc.
+**Exemple à la main.** Quatre commandes de 44,8 ; 34,5 ; 88,2 et 30,1 \$. Leur somme est $197{,}6$, leur moyenne $49{,}4$ \$. Avec 19 % de TVA, chaque montant est multiplié par 1,19 : $44{,}8\to53{,}31$ (arrondi), etc.
 
 ```r
 montants <- c(44.8, 34.5, 88.2, 30.1)
@@ -4745,7 +4745,7 @@ print([factorielle(n) for n in range(7)])
 
 **Une application naturelle : parcourir un arbre.** Le catalogue de la boutique est un dictionnaire de dictionnaires : des catégories contenant des sous-catégories contenant des produits `(prix, stock)`. On veut la **valeur totale du stock**. La difficulté : on ne sait pas combien de niveaux il y a. La récursion le fait tout naturellement : *la valeur d'une catégorie est la somme des valeurs de ses éléments, la valeur d'un produit est prix × stock.*
 
-**À la main** : bol bleu $12{,}5\times10=125$ ; bol vert $12{,}5\times4=50$ ; tasse $8\times20=160$ ; bougie $15{,}9\times6=95{,}4$ ; plateau $45\times2=90$. Total : $520{,}4$ €. La fonction ci-dessous le retrouve sur ce catalogue.
+**À la main** : bol bleu $12{,}5\times10=125$ ; bol vert $12{,}5\times4=50$ ; tasse $8\times20=160$ ; bougie $15{,}9\times6=95{,}4$ ; plateau $45\times2=90$. Total : $520{,}4$ \$. La fonction ci-dessous le retrouve sur ce catalogue.
 
 
 ```python
@@ -4755,11 +4755,11 @@ def valeur_stock(noeud):
         return prix * stock
     return sum(valeur_stock(enfant) for enfant in noeud.values())   # une catégorie
 
-print(round(valeur_stock(catalogue), 2), "€")
+print(round(valeur_stock(catalogue), 2), "$")
 ```
 <!--sortie-->
 ```text
-520.4 €
+520.4 $
 ```
 
 **Le danger : la récursion naïve peut être catastrophique.** Les nombres de Fibonacci ($F_0=0$, $F_1=1$, $F_n=F_{n-1}+F_{n-2}$) se codent en deux lignes récursives, mais le programme refait **sans cesse les mêmes calculs** : pour calculer `fib(5)`, on calcule deux fois `fib(3)`, trois fois `fib(2)`, etc. En comptant les appels de la version naïve, on trouve 177 appels pour $n=10$, 21 891 pour $n=20$ et **242 785** pour $n=25$. Une seule ligne ajoutée, le décorateur `lru_cache`, qui retient chaque résultat déjà calculé, change tout :
@@ -4831,7 +4831,7 @@ Vérifions la borne théorique sur nos 400 montants triés, en cherchant **chacu
 
 Le pire cas observé respecte bien la borne (au plus 9 comparaisons pour 400 éléments, et 8 pour une valeur absente comme 1,0, contre 400 pour la recherche linéaire de cette même valeur). Pour **un million** d'éléments : $\lfloor\log_2 10^6\rfloor+1=20$ comparaisons seulement. C'est le pouvoir du logarithme : chaque doublement de la taille ne coûte qu'**une** comparaison de plus.
 
-**Une application : le seuil de livraison gratuite.** Une liste triée et la dichotomie répondent à « quelle part des commandes dépasse $s$ € ? » : le module `bisect` contient la recherche dichotomique toute faite. Avec nos montants, un seuil de **70 €** concerne 29,2 % des commandes, à peu près les 30 % qu'une gérante pourrait viser ; le quantile à 70 % (68,9 €) pointe au même endroit. Nous avons retrouvé par un algorithme de recherche ce que les quantiles du 3.1.3 donnaient directement : un bon moyen de comprendre ce que « quantile » veut dire, *la position dans la liste triée*. Le cahier détaille ce calcul (application 4.4).
+**Une application : le seuil de livraison gratuite.** Une liste triée et la dichotomie répondent à « quelle part des commandes dépasse $s$ \$ ? » : le module `bisect` contient la recherche dichotomique toute faite. Avec nos montants, un seuil de **70 \$** concerne 29,2 % des commandes, à peu près les 30 % qu'une gérante pourrait viser ; le quantile à 70 % (68,9 \$) pointe au même endroit. Nous avons retrouvé par un algorithme de recherche ce que les quantiles du 3.1.3 donnaient directement : un bon moyen de comprendre ce que « quantile » veut dire, *la position dans la liste triée*. Le cahier détaille ce calcul (application 4.4).
 
 ### 4.3.6 Trier
 
@@ -4998,7 +4998,7 @@ print(np.zeros(3), np.ones(3))        # que des 0, que des 1
 [0. 0. 0.] [1. 1. 1.]
 ```
 
-Un tableau a trois caractéristiques à toujours avoir en tête : sa **forme** (`shape`), son nombre de dimensions (`ndim`) et son type (`dtype`). Prenons les ventes hebdomadaires (en €) des trois canaux de la boutique sur quatre semaines : une **matrice** de 3 lignes (canaux) et 4 colonnes (semaines), exactement comme celles du chapitre 1.
+Un tableau a trois caractéristiques à toujours avoir en tête : sa **forme** (`shape`), son nombre de dimensions (`ndim`) et son type (`dtype`). Prenons les ventes hebdomadaires (en \$) des trois canaux de la boutique sur quatre semaines : une **matrice** de 3 lignes (canaux) et 4 colonnes (semaines), exactement comme celles du chapitre 1.
 
 | | Sem. 1 | Sem. 2 | Sem. 3 | Sem. 4 |
 |---|---|---|---|---|
@@ -5043,7 +5043,7 @@ print(A[0:2, 1:3])
 
 ```python
 masque = A > 100
-print(A[masque])                 # les ventes strictement supérieures à 100 €
+print(A[masque])                 # les ventes strictement supérieures à 100 $
 print("combien ?", masque.sum()) # True compte pour 1 : on compte donc les cases vraies
 ```
 <!--sortie-->
@@ -5151,7 +5151,7 @@ par semaine    : [270 300 300 315]
 par canal      : [500 380 305]
 ```
 
-Vérification à la main : Réseaux $120+150+90+140=500$, Site $90+100+120+70=380$, Boutique $60+50+90+105=305$, soit $1\,185$ € au total, ce qui est aussi la somme des totaux par semaine ($270+300+300+315$).
+Vérification à la main : Réseaux $120+150+90+140=500$, Site $90+100+120+70=380$, Boutique $60+50+90+105=305$, soit $1\,185$ \$ au total, ce qui est aussi la somme des totaux par semaine ($270+300+300+315$).
 
 Autres opérations fréquentes : `np.cumsum` (somme cumulée), `np.diff` (différences successives), `np.sort` et `np.argsort` (le tri, et l'ordre qui trierait).
 
@@ -5323,12 +5323,12 @@ print(petit.loc[1:3, ["canal", "montant"]])      # par étiquette : fin INCLUSE
 
 ```python
 gros_reseaux = df[(df["canal"] == "Réseaux") & (df["montant"] > 100)]
-print("commandes Réseaux de plus de 100 € :", len(gros_reseaux))
+print("commandes Réseaux de plus de 100 $ :", len(gros_reseaux))
 print(df.query("canal == 'Site' and livraison >= 7").shape[0])     # la même idée, écrite comme une phrase
 ```
 <!--sortie-->
 ```text
-commandes Réseaux de plus de 100 € : 11
+commandes Réseaux de plus de 100 $ : 11
 21
 ```
 
@@ -5364,7 +5364,7 @@ print(df[["canal", "montant", "gros_panier", "livraison_rapide"]].head(3))
 
 Pour le texte, le préfixe `.str` donne accès à toutes les méthodes de Python (`upper`, `lower`, `contains`, `replace`, `split`…) appliquées à **chaque élément** de la colonne : par exemple `df["canal"].str.upper()`.
 
-**Découper une variable continue en classes.** `pd.cut` fabrique des classes de bornes choisies, `pd.qcut` des classes d'effectifs égaux (par quantiles). Par exemple, quatre tranches de panier : « petit » (moins de 30 €), « moyen » (30 à 60), « grand » (60 à 100) et « très grand » (plus de 100) :
+**Découper une variable continue en classes.** `pd.cut` fabrique des classes de bornes choisies, `pd.qcut` des classes d'effectifs égaux (par quantiles). Par exemple, quatre tranches de panier : « petit » (moins de 30 \$), « moyen » (30 à 60), « grand » (60 à 100) et « très grand » (plus de 100) :
 
 ```python
 noms = ["petit", "moyen", "grand", "très grand"]
@@ -5787,7 +5787,7 @@ Il existe deux manières de s'en servir. L'interface « état » (`plt.plot(...)
 fig, ax = plt.subplots(figsize=(7, 3.6))              # une figure contenant un seul Axes
 ax.plot(hebdo.index, hebdo["ca"], marker="o", ms=4, color=BLEU)
 ax.set(title="Chiffre d'affaires hebdomadaire de la boutique",
-       xlabel="semaine (lundi)", ylabel="chiffre d'affaires (€)")
+       xlabel="semaine (lundi)", ylabel="chiffre d'affaires ($)")
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m"))   # dates au format jour/mois
 fig.savefig("figures/ch04-premier-graphique.png", dpi=150, bbox_inches="tight")
 plt.close(fig)                                         # libère la mémoire
@@ -5823,7 +5823,7 @@ df.plot.scatter(x="livraison", y="satisfaction", alpha=0.3)      # nuage de poin
 
 **Comment lire chaque panneau** (c'est aussi comme cela qu'on doit *légender* un graphique dans un rapport) :
 
-- **Histogramme** : la forme est asymétrique à droite, avec une longue queue de grosses commandes ; la médiane (trait orange, 51 €) est nettement sous la moyenne (60 €), tirée vers le haut par les grosses commandes (revoir 3.1.5).
+- **Histogramme** : la forme est asymétrique à droite, avec une longue queue de grosses commandes ; la médiane (trait orange, 51 \$) est nettement sous la moyenne (60 \$), tirée vers le haut par les grosses commandes (revoir 3.1.5).
 - **Barres** : on lit au premier coup d'œil l'ordre des canaux, et les valeurs sont écrites au bout des barres : plus besoin de deviner sur l'axe. Les barres sont **triées** : un classement doit être lisible.
 - **Courbe** : le trait pâle est le chiffre d'affaires de chaque semaine, très irrégulier ; le trait orange, plus lisse, montre la **tendance**.
 - **Nuage de points** : plus le délai augmente, plus les notes basses apparaissent ; la corrélation affichée (−0,53) est négative et d'intensité moyenne : un retard fait *tendanciellement* baisser la note, sans que ce soit une règle absolue (beaucoup de commandes tardives ont quand même 4).
@@ -5843,8 +5843,8 @@ import seaborn as sns
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 sns.histplot(data=df, x="montant", hue="canal", hue_order=ordre, palette=COULEURS, element="step", alpha=0.3, ax=axes[0])
 sns.boxplot(data=df, x="canal", y="montant", order=ordre, hue="canal", palette=COULEURS, ax=axes[1])
-axes[0].set(title="Histogrammes superposés selon le canal", xlabel="montant (€)", ylabel="nombre de commandes")
-axes[1].set(title="Boîtes à moustaches selon le canal", xlabel="", ylabel="montant (€)")
+axes[0].set(title="Histogrammes superposés selon le canal", xlabel="montant ($)", ylabel="nombre de commandes")
+axes[1].set(title="Boîtes à moustaches selon le canal", xlabel="", ylabel="montant ($)")
 fig.savefig("figures/ch04-seaborn-distributions.png", dpi=150, bbox_inches="tight")
 print(df.groupby("canal")["montant"].median().reindex(ordre).round(1).to_string())
 ```
@@ -5858,7 +5858,7 @@ Boutique    64.8
 
 ![Avec seaborn, une ligne suffit pour séparer les données par canal : histogrammes superposés et boîtes à moustaches.](figures/ch04-seaborn-distributions.png)
 
-Les médianes imprimées confirment la lecture : 64,8 € pour la boutique, 49,5 € pour le site, 41,5 € pour Réseaux. (Cette différence est-elle réelle ou due au hasard ? C'est la question d'un test statistique, 3.4.)
+Les médianes imprimées confirment la lecture : 64,8 \$ pour la boutique, 49,5 \$ pour le site, 41,5 \$ pour Réseaux. (Cette différence est-elle réelle ou due au hasard ? C'est la question d'un test statistique, 3.4.)
 
 Deuxième exemple : une **carte de chaleur** pour le croisement de deux variables qualitatives, le canal et la note de satisfaction. On calcule d'abord le tableau croisé (en proportions par canal), puis on le colore :
 
@@ -5905,7 +5905,7 @@ p <- ggplot(commandes, aes(x = montant, fill = canal)) +
   geom_histogram(bins = 30, colour = "white") +             # une géométrie : l'histogramme
   facet_wrap(~ canal, ncol = 1) +                           # un panneau par canal
   scale_fill_manual(values = c(Réseaux = "#2a78d6", Site = "#eb6834", Boutique = "#1baf7a")) +
-  labs(title = "Distribution des montants selon le canal", x = "montant (€)", y = "nombre de commandes") +
+  labs(title = "Distribution des montants selon le canal", x = "montant ($)", y = "nombre de commandes") +
   theme_minimal(base_size = 11) + theme(legend.position = "none")
 ggsave("figures/ch04-ggplot-montants.png", plot = p, width = 7, height = 5, dpi = 150)
 ```
@@ -5913,7 +5913,7 @@ ggsave("figures/ch04-ggplot-montants.png", plot = p, width = 7, height = 5, dpi 
 
 ![Le même type de graphique avec ggplot2 : un panneau par canal (facettes), même échelle horizontale.](figures/ch04-ggplot-montants.png)
 
-On retrouve les mêmes médianes qu'en Python (41,5 € pour Réseaux, 49,5 € pour le Site, 64,8 € pour la Boutique) (confirmant que les deux outils lisent bien les mêmes données). Le tableau suivant résume la différence de philosophie :
+On retrouve les mêmes médianes qu'en Python (41,5 \$ pour Réseaux, 49,5 \$ pour le Site, 64,8 \$ pour la Boutique) (confirmant que les deux outils lisent bien les mêmes données). Le tableau suivant résume la différence de philosophie :
 
 | | matplotlib / seaborn (Python) | ggplot2 (R) |
 |---|---|---|
@@ -5944,7 +5944,7 @@ Un graphique peut mentir sans qu'une seule donnée soit fausse. Voici les six pi
 | **Trop de couleurs** | 10 couleurs sans ordre : personne ne retient la légende | 3 à 5 couleurs, avec un sens (une couleur = un canal, partout dans le document) |
 | **Points superposés** | 400 observations qui se cachent les unes les autres (voir le jitter, 4.5.3) | transparence, bruitage, ou histogramme 2D |
 | **Titre vague** (« Graphique 3 ») | le lecteur doit deviner la conclusion | un titre qui **dit** le message : « La boutique a les clients les plus satisfaits » |
-| **Axes sans nom ni unité** | « 60 », mais de quoi ? | toujours nommer et donner l'unité (€, jours, %) |
+| **Axes sans nom ni unité** | « 60 », mais de quoi ? | toujours nommer et donner l'unité (\$, jours, %) |
 
 > ✅ **La liste de contrôle d'un bon graphique.** (1) Un message, un titre qui le dit. (2) Le bon type de graphique pour la question (tableau 4.5.1). (3) Des axes nommés avec leurs unités ; **zéro pour les barres**. (4) Des barres **triées** quand elles représentent un classement. (5) Peu de couleurs, avec un sens constant. (6) Lisible en noir et blanc et pour un daltonien : ne pas reposer sur l'opposition rouge/vert seule. (7) La source des données et la date, si l'on communique à d'autres.
 
@@ -5962,7 +5962,7 @@ Un graphique n'est utile que s'il sort de votre ordinateur. `fig.savefig(chemin)
 En pratique, `fig.savefig("exemple.pdf", dpi=150, bbox_inches="tight")` suffit : l'extension choisit le format (nous avons vérifié que PNG, SVG et PDF s'enregistrent bien).
 
 
-Mettons tout en commun dans une **fonction** qui produit, en une seule figure, le tableau de bord que la gérante joint à son rapport du lundi : la courbe lissée du chiffre d'affaires, la part de chaque canal, la répartition des notes. Chaque panneau a un **titre qui énonce sa conclusion, calculée à partir des données** (et non écrite à la main) : si les chiffres changent, le titre reste vrai. Tel que la gérante le lit, il dit que la tendance du chiffre d'affaires est à la hausse (de 1 080 à 1 434 € par semaine en moyenne mobile), que le Site et la Boutique pèsent chacun plus d'un tiers des ventes, et que trois clients sur quatre sont satisfaits (4 ou 5). Voilà le chemin complet : des **données brutes** (fichier CSV) aux **tableaux** (pandas, 4.4) puis aux **figures** prêtes à insérer dans un rapport, le tout dans un script que l'on peut relancer chaque semaine. C'est l'esprit de la **recherche reproductible** que nous retrouverons au chapitre 6. La fonction complète est construite pas à pas dans l'application 4.6 du cahier.
+Mettons tout en commun dans une **fonction** qui produit, en une seule figure, le tableau de bord que la gérante joint à son rapport du lundi : la courbe lissée du chiffre d'affaires, la part de chaque canal, la répartition des notes. Chaque panneau a un **titre qui énonce sa conclusion, calculée à partir des données** (et non écrite à la main) : si les chiffres changent, le titre reste vrai. Tel que la gérante le lit, il dit que la tendance du chiffre d'affaires est à la hausse (de 1 080 à 1 434 \$ par semaine en moyenne mobile), que le Site et la Boutique pèsent chacun plus d'un tiers des ventes, et que trois clients sur quatre sont satisfaits (4 ou 5). Voilà le chemin complet : des **données brutes** (fichier CSV) aux **tableaux** (pandas, 4.4) puis aux **figures** prêtes à insérer dans un rapport, le tout dans un script que l'on peut relancer chaque semaine. C'est l'esprit de la **recherche reproductible** que nous retrouverons au chapitre 6. La fonction complète est construite pas à pas dans l'application 4.6 du cahier.
 
 ![Le tableau de bord produit par la fonction : trois panneaux, chacun avec un titre qui énonce sa conclusion.](figures/ch04-tableau-de-bord.png)
 
@@ -6054,9 +6054,9 @@ Nous construirons le module de la boutique en 4.6.5, en deux temps : d'abord une
 Voici les règles métier, que nous vérifierons **à la main** avant de coder :
 
 - la TVA est de 19 % ;
-- un panier de 2 savons à 20 € et 1 plateau à 30 € vaut $2\times 20+30=70$ € hors taxe, soit $70\times1{,}19=83{,}30$ € TTC ;
-- avec une remise de 10 % sur le hors-taxe : $70\times0{,}90=63$ € HT, soit $63\times1{,}19=74{,}97$ € TTC ;
-- sur le site, la livraison coûte 7 €, **offerte** si le panier TTC atteint 100 € ; en boutique, le retrait est gratuit.
+- un panier de 2 savons à 20 \$ et 1 plateau à 30 \$ vaut $2\times 20+30=70$ \$ hors taxe, soit $70\times1{,}19=83{,}30$ \$ TTC ;
+- avec une remise de 10 % sur le hors-taxe : $70\times0{,}90=63$ \$ HT, soit $63\times1{,}19=74{,}97$ \$ TTC ;
+- sur le site, la livraison coûte 7 \$, **offerte** si le panier TTC atteint 100 \$ ; en boutique, le retrait est gratuit.
 
 ### 4.6.4 Code propre : lisible avant tout
 
@@ -6103,7 +6103,7 @@ Avec la version fautive, le deuxième panier *contient aussi le savon* du premie
 
 Le schéma universel d'un test s'appelle **Arrange – Act – Assert** : on **prépare** les données (*arrange*), on **exécute** la fonction (*act*), on **vérifie** le résultat (*assert*). Nous utilisons **pytest**, l'outil standard : il suffit d'écrire des fonctions dont le nom commence par `test_` et d'y mettre des `assert`.
 
-**Étape 1 : une fonction de remise, écrite trop vite.** Un test attend 60 € pour 80 € avec 25 % de remise :
+**Étape 1 : une fonction de remise, écrite trop vite.** Un test attend 60 \$ pour 80 \$ avec 25 % de remise :
 
 ```bash
 cat > remises.py <<'FIN'
@@ -6125,7 +6125,7 @@ E    +  where 79.75 = prix_apres_remise(80.0, 0.25)
 1 failed
 ```
 
-Le test a fait son travail : la fonction soustrait le *taux* (0,25 € !) au lieu d'appliquer le pourcentage. Le message affiche la ligne en cause, la valeur obtenue (79,75) et la valeur attendue (60). Notez qu'un second test, `prix_apres_remise(80.0, 0.0) == 80.0`, passerait : un code faux peut réussir un cas particulier, ce qui montre pourquoi **un seul test ne suffit pas**.
+Le test a fait son travail : la fonction soustrait le *taux* (0,25 \$ !) au lieu d'appliquer le pourcentage. Le message affiche la ligne en cause, la valeur obtenue (79,75) et la valeur attendue (60). Notez qu'un second test, `prix_apres_remise(80.0, 0.0) == 80.0`, passerait : un code faux peut réussir un cas particulier, ce qui montre pourquoi **un seul test ne suffit pas**.
 
 **Étape 2 : on corrige, on relance.**
 
@@ -6210,16 +6210,16 @@ python -m pytest -q --color=no -p no:cacheprovider 2>&1 | tail -1 | sed -E 's/ i
 11 passed
 ```
 
-Les onze tests (dix pour le module, un pour la remise) passent : chaque test vert est une promesse tenue. Ils vérifient les calculs faits à la main : $83{,}30$, $74{,}97$, $83{,}30+7=90{,}30$, et le panier de $90$ € HT qui vaut $90\times1{,}19=107{,}10$ € TTC, donc livraison offerte.
+Les onze tests (dix pour le module, un pour la remise) passent : chaque test vert est une promesse tenue. Ils vérifient les calculs faits à la main : $83{,}30$, $74{,}97$, $83{,}30+7=90{,}30$, et le panier de $90$ \$ HT qui vaut $90\times1{,}19=107{,}10$ \$ TTC, donc livraison offerte.
 
-> 🧪 **Que se passe-t-il si on casse le code ?** Modifions le seuil de livraison offerte à 1 000 € dans le module (une faute de frappe plausible : un zéro en trop), et relançons les tests : un seul passe au rouge (« 1 failed, 10 passed »), celui qui protège précisément cette règle ; en remettant la bonne valeur, on retrouve « 11 passed ».
+> 🧪 **Que se passe-t-il si on casse le code ?** Modifions le seuil de livraison offerte à 1 000 \$ dans le module (une faute de frappe plausible : un zéro en trop), et relançons les tests : un seul passe au rouge (« 1 failed, 10 passed »), celui qui protège précisément cette règle ; en remettant la bonne valeur, on retrouve « 11 passed ».
 
 
 Voilà la valeur d'une suite de tests : une modification « innocente » est détectée **immédiatement**, avec le nom du test et la règle violée.
 
 ### 4.6.6 Tester une fonction d'analyse
 
-Les tests ne servent pas qu'aux classes : une fonction d'analyse de données mérite les mêmes soins, surtout si elle sera réutilisée dans un rapport. Prenons le panier moyen par canal (le même calcul que celui du chapitre 3, `commandes.groupby("canal")["montant"].mean()`). On le teste sur un **petit tableau dont on connaît la réponse à la main** : deux commandes du Site à 10 et 30 € (moyenne $(10+30)/2=20$) et une commande de la Boutique à 50 € (moyenne 50). Si la fonction renvoie autre chose, un test devient rouge. Elle est alors **nommée, documentée et protégée**. Dans un vrai projet, on range le code dans un dossier `src/` et les tests dans un dossier `tests/` ; la commande `pytest` trouve alors tout seule les fichiers `test_*.py` (chapitre 6.1 pour les ranger sous Git). L'application 4.7 du cahier fait cet exercice complet.
+Les tests ne servent pas qu'aux classes : une fonction d'analyse de données mérite les mêmes soins, surtout si elle sera réutilisée dans un rapport. Prenons le panier moyen par canal (le même calcul que celui du chapitre 3, `commandes.groupby("canal")["montant"].mean()`). On le teste sur un **petit tableau dont on connaît la réponse à la main** : deux commandes du Site à 10 et 30 \$ (moyenne $(10+30)/2=20$) et une commande de la Boutique à 50 \$ (moyenne 50). Si la fonction renvoie autre chose, un test devient rouge. Elle est alors **nommée, documentée et protégée**. Dans un vrai projet, on range le code dans un dossier `src/` et les tests dans un dossier `tests/` ; la commande `pytest` trouve alors tout seule les fichiers `test_*.py` (chapitre 6.1 pour les ranger sous Git). L'application 4.7 du cahier fait cet exercice complet.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.7 (module de la boutique et ses tests) ; exercice 4.13 (un test unitaire qui vise la borne).
 
@@ -6283,7 +6283,7 @@ commandes |>
 3 Site       148    59.5       38.3
 ```
 
-Les deux langages donnent exactement les mêmes nombres : 114 commandes en boutique pour un montant moyen d'environ 75 €, comme au 3.1. (Le tri alphabétique des canaux est le même ; seule la présentation du tableau diffère.)
+Les deux langages donnent exactement les mêmes nombres : 114 commandes en boutique pour un montant moyen d'environ 75 \$, comme au 3.1. (Le tri alphabétique des canaux est le même ; seule la présentation du tableau diffère.)
 
 ### 4.7.2 SAS : le langage des grandes organisations
 
@@ -6811,7 +6811,7 @@ SELECT * FROM lignes_commande WHERE id_commande <= 4;
            4          14         1          14.53
 ```
 
-La commande n° 1 a un montant de 44,80 € dans la table `commandes` : une seule ligne ici, le produit n° 1, en un exemplaire à 44,80 €. La commande n° 3 a un montant de 88,20 € : trois lignes, trois produits différents, chacun en un exemplaire (17,84 + 64,42 + 5,94 = 88,20). La table `commandes` ne dit **pas** ce qu'il y a dans le panier ; c'est `lignes_commande` qui le dit. Ce découpage est le propre d'une bonne base de données.
+La commande n° 1 a un montant de 44,80 \$ dans la table `commandes` : une seule ligne ici, le produit n° 1, en un exemplaire à 44,80 \$. La commande n° 3 a un montant de 88,20 \$ : trois lignes, trois produits différents, chacun en un exemplaire (17,84 + 64,42 + 5,94 = 88,20). La table `commandes` ne dit **pas** ce qu'il y a dans le panier ; c'est `lignes_commande` qui le dit. Ce découpage est le propre d'une bonne base de données.
 
 > 🧪 **Pourquoi une clé primaire à deux colonnes ?** Dans `lignes_commande`, la clé primaire est le **couple** (`id_commande`, `id_produit`) : une même commande ne peut pas contenir deux fois le même produit sur deux lignes séparées ; si le client en prend trois, on écrit `quantite = 3`. C'est une **clé composite**.
 
@@ -6854,7 +6854,7 @@ Chaque donnée absurde est **refusée avec un message clair**, et les tables res
 
 > ⚠️ **Particularités de SQLite (à savoir).** (1) SQLite n'applique les clés étrangères que si on le demande par `PRAGMA foreign_keys = ON` (le script de construction l'active ; avec le fichier fourni, il faut l'exécuter à chaque connexion, car ce réglage n'est pas mémorisé dans le fichier). Les autres SGBD les appliquent toujours. (2) SQLite est « souple » avec les types : il accepterait du texte dans une colonne d'entiers. PostgreSQL, lui, est strict. (3) SQLite n'a **pas de type date** : on stocke les dates en texte au format **ISO 8601** (`'2025-06-01'`, année-mois-jour). Ce format a l'avantage que **l'ordre alphabétique est l'ordre chronologique**, ce qui permet de comparer et de trier correctement les dates comme des textes. N'utilisez jamais `'01/06/2025'` : le tri alphabétique donnerait n'importe quoi.
 
-> ⚠️ **Et l'argent ?** Nous stockons les montants en `REAL` (nombres à virgule flottante) par simplicité. En production, c'est une **mauvaise idée** : au chapitre 1 (analyse numérique, 1.5), nous avons vu que $0{,}1+0{,}2\neq0{,}3$ en binaire. Les bons choix sont un type décimal exact (`NUMERIC` / `DECIMAL`), ou bien des **entiers** exprimés dans la plus petite unité : en **centimes**, 44,80 € s'enregistre `4480`. Les comptables vous remercieront.
+> ⚠️ **Et l'argent ?** Nous stockons les montants en `REAL` (nombres à virgule flottante) par simplicité. En production, c'est une **mauvaise idée** : au chapitre 1 (analyse numérique, 1.5), nous avons vu que $0{,}1+0{,}2\neq0{,}3$ en binaire. Les bons choix sont un type décimal exact (`NUMERIC` / `DECIMAL`), ou bien des **entiers** exprimés dans la plus petite unité : en **cents**, 44,80 \$ s'enregistre `4480`. Les comptables vous remercieront.
 
 ### 5.1.5 SQL sur un fichier CSV : l'import en cinq lignes
 
@@ -6892,7 +6892,7 @@ On retrouve les effectifs par canal du chapitre 3 (114 commandes en boutique, 14
 
 ## 5.2 Requêtes SQL : sélection, jointures, agrégation
 
-> 💡 **Intuition.** SQL est un langage **déclaratif** : on ne dit pas *comment* trouver le résultat (« parcours la table, compare, recopie... »), on décrit *ce qu'on veut* (« les commandes de plus de 100 € passées par le canal Réseaux »), et la base choisit seule la meilleure méthode. C'est comme commander au restaurant : on dit « le plat du jour, sans oignons », pas la recette.
+> 💡 **Intuition.** SQL est un langage **déclaratif** : on ne dit pas *comment* trouver le résultat (« parcours la table, compare, recopie... »), on décrit *ce qu'on veut* (« les commandes de plus de 100 \$ passées par le canal Réseaux »), et la base choisit seule la meilleure méthode. C'est comme commander au restaurant : on dit « le plat du jour, sans oignons », pas la recette.
 
 ### 5.2.1 Anatomie d'une requête : `SELECT ... FROM ...`
 
@@ -6988,7 +6988,7 @@ WHERE nom LIKE '%parfum%';
          16 Bougie parfumée            20.0
 ```
 
-**Attention aux priorités.** `AND` passe **avant** `OR`, comme la multiplication passe avant l'addition. L'expression `A OR B AND C` se lit donc `A OR (B AND C)`, ce qui n'est pas du tout `(A OR B) AND C`. Mesurons l'écart sur un exemple. On veut compter « les commandes de plus de 100 € passées par le canal Réseaux ou par le site » :
+**Attention aux priorités.** `AND` passe **avant** `OR`, comme la multiplication passe avant l'addition. L'expression `A OR B AND C` se lit donc `A OR (B AND C)`, ce qui n'est pas du tout `(A OR B) AND C`. Mesurons l'écart sur un exemple. On veut compter « les commandes de plus de 100 \$ passées par le canal Réseaux ou par le site » :
 
 ```sql
 SELECT 'sans parenthèses' AS version, COUNT(*) AS nb
@@ -7006,7 +7006,7 @@ sans parenthèses 152
 avec parenthèses  25
 ```
 
-Sans parenthèses, la requête compte **toutes** les commandes du canal Réseaux (quel que soit le montant) *plus* les commandes du site de plus de 100 € : 152 lignes. Avec parenthèses, elle compte les grosses commandes (plus de 100 €) venues des réseaux sociaux *ou* du site : 25 lignes. Un écart de 1 à 6 dans le résultat, à cause de deux caractères.
+Sans parenthèses, la requête compte **toutes** les commandes du canal Réseaux (quel que soit le montant) *plus* les commandes du site de plus de 100 \$ : 152 lignes. Avec parenthèses, elle compte les grosses commandes (plus de 100 \$) venues des réseaux sociaux *ou* du site : 25 lignes. Un écart de 1 à 6 dans le résultat, à cause de deux caractères.
 
 > ⚠️ **Règle d'or.** Dès qu'on mélange `AND` et `OR`, **mettez des parenthèses**, même quand elles sont techniquement inutiles. Votre lecteur (et vous dans six mois) vous en sera reconnaissant.
 
@@ -7071,7 +7071,7 @@ FROM commandes;
           400                    66           24098.3         60.25          8.6        255.7
 ```
 
-Les 400 commandes totalisent environ 24 098 €, soit un panier moyen de **60,25 €** : c'est exactement la moyenne du chapitre 3. SQL et pandas calculent la même chose ; seule la syntaxe change. Autre information intéressante : sur les 80 clients inscrits, **66 seulement** ont passé au moins une commande.
+Les 400 commandes totalisent environ 24 098 \$, soit un panier moyen de **60,25 \$** : c'est exactement la moyenne du chapitre 3. SQL et pandas calculent la même chose ; seule la syntaxe change. Autre information intéressante : sur les 80 clients inscrits, **66 seulement** ont passé au moins une commande.
 
 > 💡 **Une table de correspondance pandas ↔ SQL** (que vous retrouverez en 4.4) : `df[df.canal == "Site"]` ↔ `WHERE canal = 'Site'` ; `df.groupby("canal")["montant"].mean()` ↔ `SELECT canal, AVG(montant) ... GROUP BY canal` ; `df.sort_values("montant")` ↔ `ORDER BY montant`.
 
@@ -7217,7 +7217,7 @@ ORDER BY chiffre_affaires DESC;
 Cosmétiques             196            3148.0
 ```
 
-Les trois premières catégories sont presque à égalité (les **bijoux** devancent de justesse le **textile** et la **poterie**, autour de 7 000 € chacun) ; les **cosmétiques** se vendent en grand nombre (196 unités, presque autant que les bijoux avec 200) mais à petits prix, donc leur total est bien plus faible. Ce genre d'écart entre « ce qui se vend le plus » et « ce qui rapporte le plus » est exactement le type d'information qu'on cherche.
+Les trois premières catégories sont presque à égalité (les **bijoux** devancent de justesse le **textile** et la **poterie**, autour de 7 000 \$ chacun) ; les **cosmétiques** se vendent en grand nombre (196 unités, presque autant que les bijoux avec 200) mais à petits prix, donc leur total est bien plus faible. Ce genre d'écart entre « ce qui se vend le plus » et « ce qui rapporte le plus » est exactement le type d'information qu'on cherche.
 
 Souvenez-vous aussi de la promesse faite en 5.1.3 : les lignes de commande devaient avoir été construites pour que chaque commande « retombe » sur son montant. Vérifions-le, avec une requête qui compte les commandes **incohérentes** (dont le montant diffère de la somme de leurs lignes) :
 
@@ -7323,7 +7323,7 @@ WHERE montant > (SELECT AVG(montant) FROM commandes);
 
 La sous-requête `(SELECT AVG(montant) FROM commandes)` vaut 60,25 ; la requête externe garde donc les commandes au-dessus de ce seuil. Il y en a **160 sur 400** : 40 %, bien moins que la moitié, signe d'une distribution asymétrique à droite (la moyenne dépasse la médiane, 3.1.3).
 
-**(b) Une liste de valeurs**, avec `IN` : « les clients qui ont passé au moins une commande de plus de 200 € ».
+**(b) Une liste de valeurs**, avec `IN` : « les clients qui ont passé au moins une commande de plus de 200 \$ ».
 
 ```sql
 SELECT cl.id_client, cl.prenom, cl.nom
@@ -7469,7 +7469,7 @@ ORDER BY mois;
 2025-12         57            3325.0
 ```
 
-`strftime('%Y-%m', ...)` extrait « année-mois » (`%Y` année, `%m` mois, `%d` jour, `%w` jour de la semaine, 0 = dimanche). On voit la saisonnalité : un creux en janvier-février, une belle période estivale, un petit creux en octobre, et le pic des fêtes en **décembre** (57 commandes, 3 325 €).
+`strftime('%Y-%m', ...)` extrait « année-mois » (`%Y` année, `%m` mois, `%d` jour, `%w` jour de la semaine, 0 = dimanche). On voit la saisonnalité : un creux en janvier-février, une belle période estivale, un petit creux en octobre, et le pic des fêtes en **décembre** (57 commandes, 3 325 \$).
 
 Autres opérations utiles : `date('2025-12-31', '-90 days')` (soustraire une durée), `julianday(d2) - julianday(d1)` (nombre de jours entre deux dates).
 
@@ -7553,7 +7553,7 @@ LIMIT 6;
            6     Site     39.8             59.50 -19.70
 ```
 
-Chaque commande est toujours là, et trois colonnes se sont ajoutées. Par exemple, la commande n° 1 (boutique, 44,80 €) est 30,01 € **en dessous** du panier moyen de la boutique (74,81 €), alors que la commande n° 3 (Réseaux, 88,20 €) est 39,19 € **au-dessus** de celui du canal Réseaux (49,01 €). Une commande de 88 € est « grosse » sur le canal Réseaux mais « moyenne » en boutique : l'écart à son propre canal est plus parlant que le montant brut.
+Chaque commande est toujours là, et trois colonnes se sont ajoutées. Par exemple, la commande n° 1 (boutique, 44,80 \$) est 30,01 \$ **en dessous** du panier moyen de la boutique (74,81 \$), alors que la commande n° 3 (Réseaux, 88,20 \$) est 39,19 \$ **au-dessus** de celui du canal Réseaux (49,01 \$). Une commande de 88 \$ est « grosse » sur le canal Réseaux mais « moyenne » en boutique : l'écart à son propre canal est plus parlant que le montant brut.
 
 La syntaxe est toujours : **`fonction(...) OVER ( PARTITION BY ... ORDER BY ... cadre )`**.
 
@@ -7662,7 +7662,7 @@ La clause **`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`** définit le cadre : « 
 
 ![À gauche : chiffre d'affaires mensuel de la boutique en 2025 (barres) et sa moyenne mobile sur trois mois (courbe orange). À droite : chiffre d'affaires cumulé depuis janvier. Les données sont celles de la requête précédente.](figures/ch05-ca-mensuel.png)
 
-Le graphique fait apparaître ce que les chiffres cachent : la moyenne mobile (courbe orange) gomme le creux d'octobre et la remontée de décembre, mais montre bien la **tendance** : une montée jusqu'à l'été, un repli à l'automne, puis un rebond de fin d'année. Le cumul atteint 24 099 € en décembre (à l'arrondi près : chaque mois a été arrondi au euro avant d'être additionné ; le vrai total est 24 098,30 €, comme le montre le graphique de droite).
+Le graphique fait apparaître ce que les chiffres cachent : la moyenne mobile (courbe orange) gomme le creux d'octobre et la remontée de décembre, mais montre bien la **tendance** : une montée jusqu'à l'été, un repli à l'automne, puis un rebond de fin d'année. Le cumul atteint 24 099 \$ en décembre (à l'arrondi près : chaque mois a été arrondi au dollar avant d'être additionné ; le vrai total est 24 098,30 \$, comme le montre le graphique de droite).
 
 > ⚠️ **Piège des ex æquo avec `ORDER BY`.** Quand on écrit `SUM(...) OVER (ORDER BY ...)` **sans** préciser de cadre, le cadre par défaut est `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, et `RANGE` regroupe toutes les lignes **ex æquo** sur la colonne de tri : elles reçoivent le **même** cumul. Illustration sur les six premières commandes, dont deux (n° 2 et n° 3) sont du même jour :
 
@@ -8182,7 +8182,7 @@ Dans une base de documents, une commande n'est pas répartie sur plusieurs table
             {"produit": "Savon à l'huile d'olive", "categorie": "Cosmétiques", "quantite": 1, "prix": 5.94}]}
 ```
 
-Ce document **contient tout ce qu'il faut** pour afficher la commande : pas de jointure à faire, une seule lecture suffit. C'est l'argument central des bases de documents : ce qu'on lit ensemble est rangé ensemble. On les interroge avec des filtres sur les champs, y compris dans les listes imbriquées. Voici « les commandes d'au moins 100 € qui contiennent un bijou », d'abord à la manière de MongoDB (les filtres se décrivent avec des documents) :
+Ce document **contient tout ce qu'il faut** pour afficher la commande : pas de jointure à faire, une seule lecture suffit. C'est l'argument central des bases de documents : ce qu'on lit ensemble est rangé ensemble. On les interroge avec des filtres sur les champs, y compris dans les listes imbriquées. Voici « les commandes d'au moins 100 \$ qui contiennent un bijou », d'abord à la manière de MongoDB (les filtres se décrivent avec des documents) :
 
 ```javascript
 // Non exécuté : nécessite un serveur MongoDB.
@@ -8238,7 +8238,7 @@ WHERE json_extract(doc, '$.montant') >= 100
 Pour un agrégat complet, MongoDB utilise un **pipeline** d'étapes qui s'enchaînent (le même esprit que les CTE du 5.3) :
 
 ```javascript
-// Non exécuté : chiffre d'affaires et nombre de commandes par canal, pour les commandes de 100 € et plus.
+// Non exécuté : chiffre d'affaires et nombre de commandes par canal, pour les commandes de 100 $ et plus.
 db.commandes.aggregate([
   { $match: { montant: { $gte: 100 } } },
   { $group: { _id: "$canal", ca: { $sum: "$montant" }, commandes: { $sum: 1 } } },
@@ -8428,7 +8428,7 @@ git init -q
 cat > analyse.py <<'FIN'
 import pandas as pd
 df = pd.read_csv("commandes.csv")
-print("Montant moyen :", round(df["montant"].mean(), 2), "€")
+print("Montant moyen :", round(df["montant"].mean(), 2), "$")
 FIN
 git status --short
 ```
@@ -8459,7 +8459,7 @@ git log --oneline
 ```
 <!--sortie-->
 ```text
-04c558e Premier script et données (400 commandes)
+bf99b1f Premier script et données (400 commandes)
 ```
 
 `git log --oneline` montre une ligne par version : l'empreinte courte, puis le message.
@@ -8498,7 +8498,7 @@ git cat-file -p HEAD
 ```
 <!--sortie-->
 ```text
-tree 14f9f852d095c04f65343c0f4fb89e500c3460ad
+tree 41d44fc558b8d87be155328caab6f83d08e496f2
 author La gérante <gerante@boutique.example> 1772442000 +0100
 committer La gérante <gerante@boutique.example> 1772442000 +0100
 
@@ -8521,16 +8521,16 @@ git log --oneline
 <!--sortie-->
 ```text
 diff --git a/analyse.py b/analyse.py
-index 4f821d9..51a90f6 100644
+index fedf4e6..34313f3 100644
 --- a/analyse.py
 +++ b/analyse.py
 @@ -1,3 +1,4 @@
  import pandas as pd
  df = pd.read_csv("commandes.csv")
- print("Montant moyen :", round(df["montant"].mean(), 2), "€")
+ print("Montant moyen :", round(df["montant"].mean(), 2), "$")
 +print(df.groupby("canal")["montant"].mean().round(2))
-5dca424 Ajout du montant moyen par canal
-04c558e Premier script et données (400 commandes)
+81238bd Ajout du montant moyen par canal
+bf99b1f Premier script et données (400 commandes)
 ```
 
 `git diff` montre les différences entre le dossier de travail et la dernière photo : les lignes précédées de `+` sont ajoutées, celles précédées de `-` seraient supprimées, et le bloc `@@ … @@` situe la modification dans le fichier. L'option `-a` de `git commit` ajoute d'office les fichiers **déjà suivis** qui ont changé.
@@ -8560,7 +8560,7 @@ git revert --no-edit HEAD
 <!--sortie-->
 ```text
 4 analyse.py
-[main 02d76fa] Revert "Ligne de debug oubliée"
+[main 2f0d916] Revert "Ligne de debug oubliée"
  Date: Mon Mar 2 10:00:00 2026 +0100
  1 file changed, 1 deletion(-)
 ```
@@ -8605,7 +8605,7 @@ La gérante se demande à partir de quel montant offrir la livraison. Elle ouvre
 ```bash
 git switch -c seuil-livraison
 printf 'SEUIL = 80\nprint("part >= SEUIL :", (df["montant"] >= SEUIL).mean())\n' >> analyse.py
-git commit -q -am "Seuil de livraison gratuite à 80 €"
+git commit -q -am "Seuil de livraison gratuite à 80 $"
 git switch main
 git merge seuil-livraison
 ```
@@ -8613,7 +8613,7 @@ git merge seuil-livraison
 ```text
 Switched to a new branch 'seuil-livraison'
 Switched to branch 'main'
-Updating 5798a46..a21fa8b
+Updating 1c6b160..84dfe86
 Fast-forward
  analyse.py | 2 ++
  1 file changed, 2 insertions(+)
@@ -8623,10 +8623,10 @@ Tant qu'on est sur `main`, avant la fusion, les lignes du seuil **n'existent pas
 
 #### Quand les deux ont bougé : fusion automatique, puis conflit
 
-Le cas intéressant arrive quand **deux personnes** modifient le dépôt en parallèle. Un collègue, Sam, teste sur sa branche un seuil de 60 € ; la gérante, sur `main`, ajoute une moyenne de satisfaction. Les deux historiques divergent, en « Y », puis se rejoignent dans un **commit de fusion** à deux parents :
+Le cas intéressant arrive quand **deux personnes** modifient le dépôt en parallèle. Un collègue, Sam, teste sur sa branche un seuil de 60 \$ ; la gérante, sur `main`, ajoute une moyenne de satisfaction. Les deux historiques divergent, en « Y », puis se rejoignent dans un **commit de fusion** à deux parents :
 
 ```text
-        branche de Sam : seuil à 60 €
+        branche de Sam : seuil à 60 $
        ●───────────────────────╮
       ╱                         ╲
  ●───●   (point de départ)       ●   commit de fusion
@@ -8647,7 +8647,7 @@ Merge made by the 'ort' strategy.
  1 file changed, 1 insertion(+), 1 deletion(-)
 ```
 
-Git a réussi **automatiquement** : les deux changements portaient sur des zones différentes du fichier. Un **conflit** survient quand les deux branches modifient **la même ligne** de façons différentes : Git ne sait pas laquelle choisir et vous demande de trancher. Ce n'est pas une catastrophe, c'est le fonctionnement normal du travail à plusieurs. Provoquons-en un : la gérante veut un seuil de 70 €, Sam de 65 €.
+Git a réussi **automatiquement** : les deux changements portaient sur des zones différentes du fichier. Un **conflit** survient quand les deux branches modifient **la même ligne** de façons différentes : Git ne sait pas laquelle choisir et vous demande de trancher. Ce n'est pas une catastrophe, c'est le fonctionnement normal du travail à plusieurs. Provoquons-en un : la gérante veut un seuil de 70 \$, Sam de 65 \$.
 
 
 ```bash
@@ -8666,7 +8666,7 @@ Automatic merge failed; fix conflicts and then commit the result.
 9->>>>>>> seuil-gerante
 ```
 
-Git s'arrête (`CONFLICT (content)`) et écrit dans le fichier, autour de la ligne litigieuse, trois **marqueurs** : `<<<<<<< HEAD` (début de la version de la branche où l'on se trouve), `=======` (séparation) et `>>>>>>> seuil-gerante` (fin de la version qu'on fusionne). Résoudre le conflit, c'est **éditer le fichier à la main** pour ne garder que ce qu'on veut (ici, après discussion, 70 €), supprimer les marqueurs, puis déclarer le conflit réglé avec `git add` et conclure par un commit. Avant de valider, **relancez toujours le code** : une fusion peut réussir sans conflit et pourtant produire un programme qui ne marche plus.
+Git s'arrête (`CONFLICT (content)`) et écrit dans le fichier, autour de la ligne litigieuse, trois **marqueurs** : `<<<<<<< HEAD` (début de la version de la branche où l'on se trouve), `=======` (séparation) et `>>>>>>> seuil-gerante` (fin de la version qu'on fusionne). Résoudre le conflit, c'est **éditer le fichier à la main** pour ne garder que ce qu'on veut (ici, après discussion, 70 \$), supprimer les marqueurs, puis déclarer le conflit réglé avec `git add` et conclure par un commit. Avant de valider, **relancez toujours le code** : une fusion peut réussir sans conflit et pourtant produire un programme qui ne marche plus.
 
 
 ```bash
@@ -8677,10 +8677,10 @@ git log --oneline --graph | head -n 5
 ```
 <!--sortie-->
 ```text
-*   9161812 Merge branch 'seuil-gerante'
+*   2c5ac29 Merge branch 'seuil-gerante'
 |\  
-| * 885efd7 Seuil à 70 €
-* | 3dcee2e Seuil à 65 €
+| * 5770fdd Seuil à 70 $
+* | 1110f93 Seuil à 65 $
 |/  
 ```
 
@@ -8850,24 +8850,24 @@ La cellule porte désormais son **numéro d'exécution** (1) et sa **sortie** (l
 
 Dans un script Python ordinaire, l'ordre d'exécution est celui du fichier, de haut en bas, toujours. Dans un notebook, **vous choisissez l'ordre** : vous pouvez relancer la cellule 5 trois fois, sauter la cellule 3, retourner modifier la cellule 1 sans relancer les suivantes, ou même supprimer une cellule dont la variable continue d'exister en mémoire. Le noyau, lui, se souvient de tout.
 
-Pour voir ce phénomène sans notebook, **simulons** un noyau avec Python pur : un dictionnaire `memoire` joue la mémoire du noyau, et `executer` joue le rôle de `Maj + Entrée`. Trois cellules calculent le prix d'une commande de trois articles à 50 €, TVA à 19 % comprise. Puis la gérante corrige le prix à 80 €, relance la cellule A et la cellule C… **en oubliant de relancer B**.
+Pour voir ce phénomène sans notebook, **simulons** un noyau avec Python pur : un dictionnaire `memoire` joue la mémoire du noyau, et `executer` joue le rôle de `Maj + Entrée`. Trois cellules calculent le prix d'une commande de trois articles à 50 \$, TVA à 19 % comprise. Puis la gérante corrige le prix à 80 \$, relance la cellule A et la cellule C… **en oubliant de relancer B**.
 
 ```python
 memoire = {}
 def executer(code): exec(code, memoire)          # joue « Maj + Entrée »
 
-A, B, C = "prix = 50", "total = prix * 3 * 1.19", "print('Total TTC :', round(total, 2), '€')"
+A, B, C = "prix = 50", "total = prix * 3 * 1.19", "print('Total TTC :', round(total, 2), '$')"
 for cellule in (A, B, C): executer(cellule)      # exécution normale : 50 × 3 × 1,19 = 178,5
 A = "prix = 80"
 executer(A); executer(C)                         # on corrige A, on relance C, mais pas B
 ```
 <!--sortie-->
 ```text
-Total TTC : 178.5 €
-Total TTC : 178.5 €
+Total TTC : 178.5 $
+Total TTC : 178.5 $
 ```
 
-Le total affiché est **toujours 178,5 €** alors que le prix est maintenant de 80 € : la variable `total` en mémoire date de l'ancienne exécution de B. Sur l'écran, la cellule A affiche 80, la cellule C un total faux, et rien ne signale l'incohérence. Pire : un collègue qui exécute le notebook de haut en bas obtient $80\times3\times1{,}19=285{,}6$ €, un résultat **différent** de celui de la gérante. Autre variante du même piège, la **cellule supprimée** : une variable définie dans une cellule effacée « pour faire propre » continue de vivre dans le noyau, jusqu'à ce que quelqu'un d'autre ouvre le notebook et obtienne une erreur `NameError` (voir l'application 6.5 du cahier).
+Le total affiché est **toujours 178,5 \$** alors que le prix est maintenant de 80 \$ : la variable `total` en mémoire date de l'ancienne exécution de B. Sur l'écran, la cellule A affiche 80, la cellule C un total faux, et rien ne signale l'incohérence. Pire : un collègue qui exécute le notebook de haut en bas obtient $80\times3\times1{,}19=285{,}6$ \$, un résultat **différent** de celui de la gérante. Autre variante du même piège, la **cellule supprimée** : une variable définie dans une cellule effacée « pour faire propre » continue de vivre dans le noyau, jusqu'à ce que quelqu'un d'autre ouvre le notebook et obtienne une erreur `NameError` (voir l'application 6.5 du cahier).
 
 Ces scénarios ont un point commun : **le résultat dépendait d'un état invisible**, la mémoire du noyau, qui n'est écrit nulle part dans le fichier. C'est la première cause de notebooks non reproductibles. L'antidote est simple :
 
@@ -9019,14 +9019,14 @@ tail -n +2 commandes.csv | cut -d, -f1 | sort | uniq -c | sort -rn
 La seconde ligne est un **pipeline** (« tuyau ») : `tail -n +2` supprime l'en-tête (« commence à la ligne 2 »), `cut -d, -f1` garde la première colonne, `sort` regroupe les canaux, `uniq -c` compte chaque groupe, et `sort -rn` classe du plus fréquent au plus rare. Le symbole `|` (« pipe ») envoie la sortie d'une commande à l'entrée de la suivante. Le site est le premier canal en nombre de commandes, devant les réseaux et la boutique. Pour calculer, par exemple un montant moyen, on utilise `awk` : il lit le fichier ligne par ligne, `$2` désigne la 2ᵉ colonne, `NR` le numéro de ligne.
 
 ```bash
-awk -F, 'NR > 1 { somme += $2; n++ } END { printf "montant moyen : %.2f € sur %d commandes\n", somme/n, n }' commandes.csv
+awk -F, 'NR > 1 { somme += $2; n++ } END { printf "montant moyen : %.2f $ sur %d commandes\n", somme/n, n }' commandes.csv
 ```
 <!--sortie-->
 ```text
-montant moyen : 60.25 € sur 400 commandes
+montant moyen : 60.25 $ sur 400 commandes
 ```
 
-L'option `-F,` fixe le séparateur. Pour chaque ligne sauf l'en-tête (`NR > 1`), on ajoute le montant à une somme et on compte ; à la fin (`END`) on affiche la moyenne : on retrouve bien les 60,25 € du chapitre 3.
+L'option `-F,` fixe le séparateur. Pour chaque ligne sauf l'en-tête (`NR > 1`), on ajoute le montant à une somme et on compte ; à la fin (`END`) on affiche la moyenne : on retrouve bien les 60,25 \$ du chapitre 3.
 
 > 🧭 **Quand utiliser quoi ?** Ces commandes brillent pour un **coup d'œil rapide**, pour traiter des fichiers trop gros pour la mémoire, ou pour assembler une chaîne de traitement dans un script. Dès que l'analyse devient subtile (jointures, valeurs manquantes, statistiques), on passe à pandas (4.4). Les deux approches sont complémentaires.
 
@@ -9344,7 +9344,7 @@ Avec la même graine 42, on obtient **exactement** le même nombre à chaque foi
 Reste à savoir **quelle graine choisir**. La réponse est contre-intuitive : *n'importe laquelle*, mais **sans la choisir en regardant le résultat**. Changer de graine jusqu'à obtenir le résultat qui nous arrange est une forme de triche appelée *p-hacking* (voir 3.5). La graine sert à **figer** une exécution, pas à l'améliorer. Pour vérifier qu'un résultat n'est pas un accident de graine, on l'observe pour **plusieurs graines** :
 
 
-Pour les graines 1 à 8, les moyennes d'échantillons de 10 commandes vont de 43,3 € à 73,3 €, alors que la vraie moyenne de la population est de 60,25 € : elles varient fortement d'une graine à l'autre (voir l'erreur-type, 3.2). La graine 42 n'a donc rien de spécial, et une conclusion qui ne tiendrait que pour elle serait suspecte. Deux règles pratiques : **(1)** créer **un seul** générateur `rng = np.random.default_rng(graine)` en début de programme, et le passer aux fonctions qui en ont besoin, plutôt que de multiplier les graines cachées ; **(2)** se souvenir que chaque bibliothèque a sa propre source d'aléa (`random` de Python, NumPy, et plus tard PyTorch ou scikit-learn avec leur paramètre `random_state`) : il faut fixer **chacune** de celles qu'on utilise.
+Pour les graines 1 à 8, les moyennes d'échantillons de 10 commandes vont de 43,3 \$ à 73,3 \$, alors que la vraie moyenne de la population est de 60,25 \$ : elles varient fortement d'une graine à l'autre (voir l'erreur-type, 3.2). La graine 42 n'a donc rien de spécial, et une conclusion qui ne tiendrait que pour elle serait suspecte. Deux règles pratiques : **(1)** créer **un seul** générateur `rng = np.random.default_rng(graine)` en début de programme, et le passer aux fonctions qui en ont besoin, plutôt que de multiplier les graines cachées ; **(2)** se souvenir que chaque bibliothèque a sa propre source d'aléa (`random` de Python, NumPy, et plus tard PyTorch ou scikit-learn avec leur paramètre `random_state`) : il faut fixer **chacune** de celles qu'on utilise.
 
 > ⚠️ **Une graine ne garantit pas l'identité entre versions.** Les mêmes graine et code peuvent donner des tirages différents si la **version** de NumPy change (les algorithmes évoluent). D'où la nécessité de noter aussi les versions, juste après.
 
@@ -9384,9 +9384,9 @@ df = pd.read_csv(sys.argv[1])
 m = df["montant"]
 print('---\ntitle: "Les ventes de la boutique"\nlang: fr\n---\n')
 print(f"Le fichier contient **{len(df)} commandes** ; le montant moyen est de "
-      f"**{m.mean():.2f} €**, la médiane de **{m.median():.2f} €**.")
+      f"**{m.mean():.2f} $**, la médiane de **{m.median():.2f} $**.")
 for canal, g in df.groupby("canal"):
-    print(f"- {canal} : {len(g)} commandes, panier moyen {g['montant'].mean():.2f} €")
+    print(f"- {canal} : {len(g)} commandes, panier moyen {g['montant'].mean():.2f} $")
 FIN
 python src/faire_rapport.py donnees/commandes.csv > rapports/rapport-ventes.md
 cat rapports/rapport-ventes.md
@@ -9398,10 +9398,10 @@ title: "Les ventes de la boutique"
 lang: fr
 ---
 
-Le fichier contient **400 commandes** ; le montant moyen est de **60.25 €**, la médiane de **51.00 €**.
-- Boutique : 114 commandes, panier moyen 74.81 €
-- Réseaux : 138 commandes, panier moyen 49.01 €
-- Site : 148 commandes, panier moyen 59.50 €
+Le fichier contient **400 commandes** ; le montant moyen est de **60.25 $**, la médiane de **51.00 $**.
+- Boutique : 114 commandes, panier moyen 74.81 $
+- Réseaux : 138 commandes, panier moyen 49.01 $
+- Site : 148 commandes, panier moyen 59.50 $
 ```
 
 Le programme n'écrit **aucun chiffre en dur** : le nombre de commandes, les moyennes et le détail par canal sont calculés. Si les données changent demain, il suffit de relancer. Le résultat est un fichier Markdown propre ; **Pandoc**, le « couteau suisse » de la conversion de documents, le transforme en page web, en PDF ou en document Word :
@@ -9468,7 +9468,7 @@ title: "Les ventes de la boutique"
 format: html
 ---
 
-Le montant moyen est de `{python} round(moyenne, 2)` €.
+Le montant moyen est de `{python} round(moyenne, 2)` $.
 
 ```{python}
 import pandas as pd

@@ -83,9 +83,9 @@ Nous construirons le module de la boutique en 4.6.5, en deux temps : d'abord une
 Voici les règles métier, que nous vérifierons **à la main** avant de coder :
 
 - la TVA est de 19 % ;
-- un panier de 2 savons à 20 € et 1 plateau à 30 € vaut $2\times 20+30=70$ € hors taxe, soit $70\times1{,}19=83{,}30$ € TTC ;
-- avec une remise de 10 % sur le hors-taxe : $70\times0{,}90=63$ € HT, soit $63\times1{,}19=74{,}97$ € TTC ;
-- sur le site, la livraison coûte 7 €, **offerte** si le panier TTC atteint 100 € ; en boutique, le retrait est gratuit.
+- un panier de 2 savons à 20 \$ et 1 plateau à 30 \$ vaut $2\times 20+30=70$ \$ hors taxe, soit $70\times1{,}19=83{,}30$ \$ TTC ;
+- avec une remise de 10 % sur le hors-taxe : $70\times0{,}90=63$ \$ HT, soit $63\times1{,}19=74{,}97$ \$ TTC ;
+- sur le site, la livraison coûte 7 \$, **offerte** si le panier TTC atteint 100 \$ ; en boutique, le retrait est gratuit.
 
 ### 4.6.4 Code propre : lisible avant tout
 
@@ -132,7 +132,7 @@ Avec la version fautive, le deuxième panier *contient aussi le savon* du premie
 
 Le schéma universel d'un test s'appelle **Arrange – Act – Assert** : on **prépare** les données (*arrange*), on **exécute** la fonction (*act*), on **vérifie** le résultat (*assert*). Nous utilisons **pytest**, l'outil standard : il suffit d'écrire des fonctions dont le nom commence par `test_` et d'y mettre des `assert`.
 
-**Étape 1 : une fonction de remise, écrite trop vite.** Un test attend 60 € pour 80 € avec 25 % de remise :
+**Étape 1 : une fonction de remise, écrite trop vite.** Un test attend 60 \$ pour 80 \$ avec 25 % de remise :
 
 ```bash
 cat > remises.py <<'FIN'
@@ -154,7 +154,7 @@ E    +  where 79.75 = prix_apres_remise(80.0, 0.25)
 1 failed
 ```
 
-Le test a fait son travail : la fonction soustrait le *taux* (0,25 € !) au lieu d'appliquer le pourcentage. Le message affiche la ligne en cause, la valeur obtenue (79,75) et la valeur attendue (60). Notez qu'un second test, `prix_apres_remise(80.0, 0.0) == 80.0`, passerait : un code faux peut réussir un cas particulier, ce qui montre pourquoi **un seul test ne suffit pas**.
+Le test a fait son travail : la fonction soustrait le *taux* (0,25 \$ !) au lieu d'appliquer le pourcentage. Le message affiche la ligne en cause, la valeur obtenue (79,75) et la valeur attendue (60). Notez qu'un second test, `prix_apres_remise(80.0, 0.0) == 80.0`, passerait : un code faux peut réussir un cas particulier, ce qui montre pourquoi **un seul test ne suffit pas**.
 
 **Étape 2 : on corrige, on relance.**
 
@@ -186,13 +186,13 @@ from dataclasses import dataclass, field
 from remises import prix_apres_remise
 
 TVA = 0.19
-SEUIL_LIVRAISON_OFFERTE = 100.0     # €, panier TTC
-FRAIS_LIVRAISON_SITE = 7.0          # €
+SEUIL_LIVRAISON_OFFERTE = 100.0     # $, panier TTC
+FRAIS_LIVRAISON_SITE = 7.0          # $
 
 
 @dataclass(frozen=True)             # frozen : on ne peut plus modifier un article créé
 class Article:
-    """Un article du catalogue : un nom et un prix hors taxe (€)."""
+    """Un article du catalogue : un nom et un prix hors taxe ($)."""
     nom: str
     prix_ht: float
 
@@ -218,7 +218,7 @@ class Panier:
         return sum(article.prix_ht * quantite for article, quantite in self.lignes)
 
     def total_ttc(self, remise: float = 0.0) -> float:
-        """Total TTC arrondi au centime, après une remise sur le hors-taxe."""
+        """Total TTC arrondi au cent, après une remise sur le hors-taxe."""
         return round(prix_apres_remise(self.total_ht(), remise) * (1 + TVA), 2)
 
 
@@ -236,7 +236,7 @@ class Commande:
 
 
 class CommandeSite(Commande):
-    """Une commande sur le site : 7 € de livraison, offerts dès 100 € TTC."""
+    """Une commande sur le site : 7 $ de livraison, offerts dès 100 $ TTC."""
 
     def frais_livraison(self) -> float:
         if self.panier.total_ttc() >= SEUIL_LIVRAISON_OFFERTE:
@@ -293,7 +293,7 @@ from boutique import Article, Commande, CommandeSite, Panier
 
 @pytest.fixture
 def panier():
-    """Le panier de l'exemple : 2 savons à 20 € + 1 plateau à 30 €."""
+    """Le panier de l'exemple : 2 savons à 20 $ + 1 plateau à 30 $."""
     p = Panier()
     p.ajouter(Article("savon", 20.0), 2)
     p.ajouter(Article("plateau", 30.0))
@@ -332,12 +332,12 @@ def test_retrait_boutique_gratuit(panier):
 
 
 def test_livraison_payante_sous_le_seuil(panier):
-    # 83,30 € < 100 € : 7 € de frais -> 90,30 €
+    # 83,30 $ < 100 $ : 7 $ de frais -> 90,30 $
     assert CommandeSite(panier).total_a_payer() == pytest.approx(90.30)
 
 
 def test_livraison_offerte_au_dessus_du_seuil(panier):
-    panier.ajouter(Article("coffret", 20.0))     # 90 € HT -> 107,10 € TTC
+    panier.ajouter(Article("coffret", 20.0))     # 90 $ HT -> 107,10 $ TTC
     assert CommandeSite(panier).total_a_payer() == pytest.approx(107.10)
 FIN
 
@@ -388,9 +388,9 @@ python -m pytest -q --color=no -p no:cacheprovider 2>&1 | tail -1 | sed -E 's/ i
 11 passed
 ```
 
-Les onze tests (dix pour le module, un pour la remise) passent : chaque test vert est une promesse tenue. Ils vérifient les calculs faits à la main : $83{,}30$, $74{,}97$, $83{,}30+7=90{,}30$, et le panier de $90$ € HT qui vaut $90\times1{,}19=107{,}10$ € TTC, donc livraison offerte.
+Les onze tests (dix pour le module, un pour la remise) passent : chaque test vert est une promesse tenue. Ils vérifient les calculs faits à la main : $83{,}30$, $74{,}97$, $83{,}30+7=90{,}30$, et le panier de $90$ \$ HT qui vaut $90\times1{,}19=107{,}10$ \$ TTC, donc livraison offerte.
 
-> 🧪 **Que se passe-t-il si on casse le code ?** Modifions le seuil de livraison offerte à 1 000 € dans le module (une faute de frappe plausible : un zéro en trop), et relançons les tests : un seul passe au rouge (« 1 failed, 10 passed »), celui qui protège précisément cette règle ; en remettant la bonne valeur, on retrouve « 11 passed ».
+> 🧪 **Que se passe-t-il si on casse le code ?** Modifions le seuil de livraison offerte à 1 000 \$ dans le module (une faute de frappe plausible : un zéro en trop), et relançons les tests : un seul passe au rouge (« 1 failed, 10 passed »), celui qui protège précisément cette règle ; en remettant la bonne valeur, on retrouve « 11 passed ».
 
 ```bash hide
 sed -i 's/SEUIL_LIVRAISON_OFFERTE = 100.0/SEUIL_LIVRAISON_OFFERTE = 1000.0/' boutique.py
@@ -409,7 +409,7 @@ Voilà la valeur d'une suite de tests : une modification « innocente » est dé
 
 ### 4.6.6 Tester une fonction d'analyse
 
-Les tests ne servent pas qu'aux classes : une fonction d'analyse de données mérite les mêmes soins, surtout si elle sera réutilisée dans un rapport. Prenons le panier moyen par canal (le même calcul que celui du chapitre 3, `commandes.groupby("canal")["montant"].mean()`). On le teste sur un **petit tableau dont on connaît la réponse à la main** : deux commandes du Site à 10 et 30 € (moyenne $(10+30)/2=20$) et une commande de la Boutique à 50 € (moyenne 50). Si la fonction renvoie autre chose, un test devient rouge. Elle est alors **nommée, documentée et protégée**. Dans un vrai projet, on range le code dans un dossier `src/` et les tests dans un dossier `tests/` ; la commande `pytest` trouve alors tout seule les fichiers `test_*.py` (chapitre 6.1 pour les ranger sous Git). L'application 4.7 du cahier fait cet exercice complet.
+Les tests ne servent pas qu'aux classes : une fonction d'analyse de données mérite les mêmes soins, surtout si elle sera réutilisée dans un rapport. Prenons le panier moyen par canal (le même calcul que celui du chapitre 3, `commandes.groupby("canal")["montant"].mean()`). On le teste sur un **petit tableau dont on connaît la réponse à la main** : deux commandes du Site à 10 et 30 \$ (moyenne $(10+30)/2=20$) et une commande de la Boutique à 50 \$ (moyenne 50). Si la fonction renvoie autre chose, un test devient rouge. Elle est alors **nommée, documentée et protégée**. Dans un vrai projet, on range le code dans un dossier `src/` et les tests dans un dossier `tests/` ; la commande `pytest` trouve alors tout seule les fichiers `test_*.py` (chapitre 6.1 pour les ranger sous Git). L'application 4.7 du cahier fait cet exercice complet.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.7 (module de la boutique et ses tests) ; exercice 4.13 (un test unitaire qui vise la borne).
 

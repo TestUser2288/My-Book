@@ -33,7 +33,7 @@ théorie sigma/sqrt(n)                       : 6.93
 3 échantillons au hasard : [54.2, 59.5, 60.3]
 ```
 
-Chaque échantillon de 30 commandes donne une moyenne différente (ci-dessus : 54,2 ; 59,5 ; 60,3), mais **en moyenne** ces moyennes tombent sur la vraie valeur (60,25), avec une dispersion de l'ordre de 7 €. Cette dispersion est l'**erreur-type** : elle mesure la précision de l'estimateur. L'erreur-type observée (6,59 €) est proche de la valeur théorique $\sigma/\sqrt n=6{,}93$ €. (Le petit écart vient du tirage **sans remise** dans une population finie.) Sur 10 000 échantillons, la moyenne des moyennes est 60,30 € : l'estimateur est bien centré.
+Chaque échantillon de 30 commandes donne une moyenne différente (ci-dessus : 54,2 ; 59,5 ; 60,3), mais **en moyenne** ces moyennes tombent sur la vraie valeur (60,25), avec une dispersion de l'ordre de 7 \$. Cette dispersion est l'**erreur-type** : elle mesure la précision de l'estimateur. L'erreur-type observée (6,59 \$) est proche de la valeur théorique $\sigma/\sqrt n=6{,}93$ \$. (Le petit écart vient du tirage **sans remise** dans une population finie.) Sur 10 000 échantillons, la moyenne des moyennes est 60,30 \$ : l'estimateur est bien centré.
 
 ### 3.2.2 Qu'est-ce qu'un bon estimateur ?
 

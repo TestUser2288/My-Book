@@ -11,7 +11,7 @@ def construire(chemin_csv="donnees/commandes.csv"):
     cmd = pd.read_csv(chemin_csv)                       # les 400 commandes du chapitre 3
     n = len(cmd)
 
-    # ---- catalogue : 4 catégories, 16 produits (prix en €) --------------------------
+    # ---- catalogue : 4 catégories, 16 produits (prix en $) --------------------------
     categories = ["Poterie", "Textile", "Bijoux", "Cosmétiques"]
     produits = [
         ("Plat décoratif", 1, 45), ("Bol en céramique", 1, 18),

@@ -73,7 +73,7 @@ Prenez dix minutes, un crayon, et répondez **sans calculatrice**. Les réponses
 6. Quelle est la dérivée de $x^2$ ?
 7. Calculez $2^3 \times 2^4$.
 8. Que vaut $\log_{10}(1000)$ ?
-9. Un article coûte 120 €. On applique 25 % de remise. Quel est le nouveau prix ?
+9. Un article coûte 120 \$. On applique 25 % de remise. Quel est le nouveau prix ?
 10. Dans une phrase : à quoi sert une « variable » en programmation ?
 
 ### Corrigé
@@ -86,7 +86,7 @@ Prenez dix minutes, un crayon, et répondez **sans calculatrice**. Les réponses
 6. $2x$.
 7. $2^{3+4} = 2^7 = 128$.
 8. $3$, car $10^3 = 1000$.
-9. $120 \times 0{,}75 = 90$ €.
+9. $120 \times 0{,}75 = 90$ \$.
 10. Une variable est un nom qui désigne une valeur gardée en mémoire (par exemple `prix = 45.0`), que l'on peut relire et modifier.
 
 ### Interpréter votre score
@@ -101,7 +101,7 @@ Cinq questions pour vérifier que les bases du « Rappel express » sont en plac
 
 ### Exercice 0.1 ⭐ — Une taxe (section R.1)
 
-Quel est le prix final d'un article à 80 € avec 19 % de TVA ?
+Quel est le prix final d'un article à 80 \$ avec 19 % de TVA ?
 
 ### Exercice 0.2 ⭐ — Une somme (section R.4)
 
@@ -121,7 +121,7 @@ Combien font $\sqrt{81} + 2^{-1}$ ?
 
 ### Corrigés du rappel express
 
-- **Corrigé 0.1.** $80 \times 1{,}19 = 95{,}2$ €.
+- **Corrigé 0.1.** $80 \times 1{,}19 = 95{,}2$ \$.
 - **Corrigé 0.2.** $1 + 4 + 9 + 16 = 30$.
 - **Corrigé 0.3.** $-3$ : la droite descend de 3 quand $x$ augmente de 1.
 - **Corrigé 0.4.** $\ln(e^2 \times e^3) = \ln(e^5) = 5$.
@@ -285,7 +285,7 @@ Avec cinq mille clients, ce serait exactement le même code.
 rng = np.random.default_rng(42)
 n = 200
 visites = rng.normal(6, 2, n)                        # visites par mois
-depense = 15 * visites + rng.normal(0, 12, n)        # dépense en euros, liée aux visites
+depense = 15 * visites + rng.normal(0, 12, n)        # dépense en dollars, liée aux visites
 ```
 
 **Étape 2 : standardiser** (moyenne 0, écart-type 1), pour que les deux variables aient la même échelle.
@@ -400,27 +400,27 @@ def benefice(q):
     return -2 * q**2 + 80 * q - 300
 
 for q in [10, 15, 20, 25, 30]:
-    print(f"q = {q:>2}   bénéfice = {benefice(q):>4} €")
+    print(f"q = {q:>2}   bénéfice = {benefice(q):>4} $")
 ```
 <!--sortie-->
 ```text
-q = 10   bénéfice =  300 €
-q = 15   bénéfice =  450 €
-q = 20   bénéfice =  500 €
-q = 25   bénéfice =  450 €
-q = 30   bénéfice =  300 €
+q = 10   bénéfice =  300 $
+q = 15   bénéfice =  450 $
+q = 20   bénéfice =  500 $
+q = 25   bénéfice =  450 $
+q = 30   bénéfice =  300 $
 ```
 
 **Étape 2 : la dérivée et le bénéfice marginal.** $P'(q) = -4q + 80$ s'annule en $q = 20$. Comparons la pente en $q = 10$ au gain réel de la pièce suivante.
 
 ```python
-print("gain réel de la 11e pièce : P(11) - P(10) =", benefice(11) - benefice(10), "€")
-print("pente en q = 10           : P'(10) = -4*10 + 80 =", -4 * 10 + 80, "€")
+print("gain réel de la 11e pièce : P(11) - P(10) =", benefice(11) - benefice(10), "$")
+print("pente en q = 10           : P'(10) = -4*10 + 80 =", -4 * 10 + 80, "$")
 ```
 <!--sortie-->
 ```text
-gain réel de la 11e pièce : P(11) - P(10) = 38 €
-pente en q = 10           : P'(10) = -4*10 + 80 = 40 €
+gain réel de la 11e pièce : P(11) - P(10) = 38 $
+pente en q = 10           : P'(10) = -4*10 + 80 = 40 $
 ```
 
 **Étape 3 : confirmer sans la dérivée**, par une recherche numérique du maximum (on minimise $-P$).
@@ -429,18 +429,18 @@ pente en q = 10           : P'(10) = -4*10 + 80 = 40 €
 from scipy.optimize import minimize_scalar
 
 res = minimize_scalar(lambda q: -benefice(q), bounds=(0, 40), method="bounded")
-print(f"optimum numérique : q = {res.x:.3f}, bénéfice = {-res.fun:.2f} €")
+print(f"optimum numérique : q = {res.x:.3f}, bénéfice = {-res.fun:.2f} $")
 ```
 <!--sortie-->
 ```text
-optimum numérique : q = 20.000, bénéfice = 500.00 €
+optimum numérique : q = 20.000, bénéfice = 500.00 $
 ```
 
 ![Bénéfice hebdomadaire en fonction du nombre de pièces vendues. En q = 10 la tangente monte avec une pente de 40 ; en q = 20 elle est horizontale : c'est le sommet.](figures/ch01-benefice-tangentes.png)
 
-**Lecture.** Le sommet est en $q = 20$ pour un bénéfice de 500 €. La pente en $q=10$ (40 €) approche le gain réel de la pièce suivante (38 €) : la dérivée est exacte pour une variation infiniment petite, approchée pour une pièce.
+**Lecture.** Le sommet est en $q = 20$ pour un bénéfice de 500 \$. La pente en $q=10$ (40 \$) approche le gain réel de la pièce suivante (38 \$) : la dérivée est exacte pour une variation infiniment petite, approchée pour une pièce.
 
-> **Pour aller plus loin.** Les frais fixes passent de 300 € à 500 €. Que devient le niveau optimal ? Et le bénéfice maximal ? (Expliquez pourquoi sans recalculer.)
+> **Pour aller plus loin.** Les frais fixes passent de 300 \$ à 500 \$. Que devient le niveau optimal ? Et le bénéfice maximal ? (Expliquez pourquoi sans recalculer.)
 
 ### Application 1.6 — Le gradient de l'erreur d'une droite
 
@@ -655,7 +655,7 @@ print("équations normales :", np.linalg.solve(X.T @ X, X.T @ y).round(4))
 
 **Contexte.** On a testé huit prix pour un bol en céramique, chacun pendant une semaine.
 
-| Prix $p$ (€) | 25 | 28 | 31 | 34 | 37 | 40 | 43 | 46 |
+| Prix $p$ (\$) | 25 | 28 | 31 | 34 | 37 | 40 | 43 | 46 |
 |-------------------|---|---|---|---|---|---|---|---|
 | Ventes $q$ (pièces) | 93 | 82 | 82 | 69 | 67 | 56 | 56 | 47 |
 
@@ -684,38 +684,38 @@ alpha = 143.944   beta = -2.111
 contrôle avec np.polyfit : [143.944  -2.111]
 ```
 
-Chaque euro de hausse fait perdre environ 2,1 ventes par semaine.
+Chaque dollar de hausse fait perdre environ 2,1 ventes par semaine.
 
 **Étape 2 : les recettes et leur maximum.** $R(p) = p\,(\alpha + \beta p)$, maximale en $p^\star = -\alpha/(2\beta)$ puisque $\beta < 0$.
 
 ```python
 p_opt = -alpha / (2 * beta)
 R = lambda p: p * (alpha + beta * p)
-print(f"prix optimal p* = {p_opt:.2f} €")
+print(f"prix optimal p* = {p_opt:.2f} $")
 for p in (p_opt, 40, 46):
-    print(f"recettes prévues à {p:5.2f} € : {R(p):7.1f} € par semaine")
+    print(f"recettes prévues à {p:5.2f} $ : {R(p):7.1f} $ par semaine")
 ```
 <!--sortie-->
 ```text
-prix optimal p* = 34.09 €
-recettes prévues à 34.09 € :  2453.7 € par semaine
-recettes prévues à 40.00 € :  2380.0 € par semaine
-recettes prévues à 46.00 € :  2154.3 € par semaine
+prix optimal p* = 34.09 $
+recettes prévues à 34.09 $ :  2453.7 $ par semaine
+recettes prévues à 40.00 $ :  2380.0 $ par semaine
+recettes prévues à 46.00 $ :  2154.3 $ par semaine
 ```
 
-![À gauche : les huit mesures et la droite de demande ajustée. À droite : les recettes prévues selon le prix, avec leur maximum vers 34 €.](figures/ch01-demande-recettes.png)
+![À gauche : les huit mesures et la droite de demande ajustée. À droite : les recettes prévues selon le prix, avec leur maximum vers 34 \$.](figures/ch01-demande-recettes.png)
 
-**Lecture.** Le prix qui maximise les recettes est d'environ 34 €, pour 2 454 € par semaine. Au prix actuel de 40 €, elles seraient de 2 380 € : baisser le prix de 6 € rapporterait un peu plus de 70 € par semaine, soit environ 3 %.
+**Lecture.** Le prix qui maximise les recettes est d'environ 34 \$, pour 2 454 \$ par semaine. Au prix actuel de 40 \$, elles seraient de 2 380 \$ : baisser le prix de 6 \$ rapporterait un peu plus de 70 \$ par semaine, soit environ 3 %.
 
 > ⚠️ **Prudence.** Huit points et un modèle très simple : aucune idée de l'incertitude de $p^\star$, aucune prise en compte des coûts (on maximise des *recettes*), aucune garantie hors de la plage de prix testée. Ces questions relèvent du chapitre 3 et du volume II.
 
-> **Pour aller plus loin.** Chaque bol coûte 15 € à produire. Maximisez le **bénéfice** $(p - 15)\,q(p)$ au lieu des recettes : le prix optimal est-il plus haut ou plus bas ? Pourquoi ?
+> **Pour aller plus loin.** Chaque bol coûte 15 \$ à produire. Maximisez le **bénéfice** $(p - 15)\,q(p)$ au lieu des recettes : le prix optimal est-il plus haut ou plus bas ? Pourquoi ?
 
 ### Application 1.10 — Répartir un budget publicitaire (multiplicateurs de Lagrange)
 
 *Section 1.3.5 du livre.*
 
-**Contexte.** On dispose de 1 000 € à répartir entre deux canaux de publicité, $x$ euros sur le canal A et $y$ euros sur le canal B, avec des recettes $R(x, y) = 80\sqrt{x} + 120\sqrt{y}$ sous la contrainte $x + y = 1000$.
+**Contexte.** On dispose de 1 000 \$ à répartir entre deux canaux de publicité, $x$ dollars sur le canal A et $y$ dollars sur le canal B, avec des recettes $R(x, y) = 80\sqrt{x} + 120\sqrt{y}$ sous la contrainte $x + y = 1000$.
 
 **Étape 1 : la solution par la formule de Lagrange**, établie à la main dans le livre : $x = 1000/3{,}25$ et $y = 2{,}25\,x$.
 
@@ -749,20 +749,20 @@ solveur SLSQP        : x = 307.7, y = 692.3, recettes = 4560.70
 recherche exhaustive : x = 307.7, y = 692.3, recettes = 4560.70
 ```
 
-**Étape 3 : le prix de l'ombre.** Le multiplicateur $\lambda = 40/\sqrt{x}$ doit valoir le gain obtenu avec 1 € de budget en plus.
+**Étape 3 : le prix de l'ombre.** Le multiplicateur $\lambda = 40/\sqrt{x}$ doit valoir le gain obtenu avec 1 \$ de budget en plus.
 
 ```python
 meilleur = lambda B: R2([B / 3.25, B - B / 3.25])       # répartition optimale pour un budget B
-print("gain réel avec 1 € de plus :", round(meilleur(1001) - meilleur(1000), 4))
+print("gain réel avec 1 $ de plus :", round(meilleur(1001) - meilleur(1000), 4))
 print("multiplicateur lambda       :", round(40 / np.sqrt(x_th), 4))
 ```
 <!--sortie-->
 ```text
-gain réel avec 1 € de plus : 2.2798
+gain réel avec 1 $ de plus : 2.2798
 multiplicateur lambda       : 2.2804
 ```
 
-**Lecture.** Chaque euro de budget supplémentaire rapporte environ 2,28 € de recettes ; il n'est donc rentable d'augmenter le budget que si la marge brute dépasse $1/2{,}28 \approx 44\ \%$.
+**Lecture.** Chaque dollar de budget supplémentaire rapporte environ 2,28 \$ de recettes ; il n'est donc rentable d'augmenter le budget que si la marge brute dépasse $1/2{,}28 \approx 44\ \%$.
 
 > **Pour aller plus loin.** Remplacez les coefficients (80, 120) par (80, 80). Quelle répartition obtenez-vous, et pourquoi est-elle plus simple à prévoir ?
 
@@ -1252,7 +1252,7 @@ n =  8150 : couverture = 1.0000
 
 ### Application 2.4 — Chaîne de Markov : la valeur à long terme d'un client
 
-**Contexte.** Chaque mois, un client est Actif (A), Occasionnel (O) ou Inactif (I). La gérante a estimé la matrice de transition $\mathbf{P}$ (lignes : état actuel ; colonnes : état du mois suivant) et la contribution mensuelle moyenne de chaque état : 30 €, 10 € et 0 €. Elle envisage une campagne de relance qui ferait passer la probabilité Inactif→Actif de 0,10 à 0,20.
+**Contexte.** Chaque mois, un client est Actif (A), Occasionnel (O) ou Inactif (I). La gérante a estimé la matrice de transition $\mathbf{P}$ (lignes : état actuel ; colonnes : état du mois suivant) et la contribution mensuelle moyenne de chaque état : 30 \$, 10 \$ et 0 \$. Elle envisage une campagne de relance qui ferait passer la probabilité Inactif→Actif de 0,10 à 0,20.
 
 ```python
 import numpy as np
@@ -1268,11 +1268,11 @@ def loi_stationnaire(P):
     return pi / pi.sum()
 
 pi = loi_stationnaire(P)
-print("loi stationnaire :", pi.round(3), "  revenu mensuel moyen :", round(pi @ valeur, 2), "€")
+print("loi stationnaire :", pi.round(3), "  revenu mensuel moyen :", round(pi @ valeur, 2), "$")
 ```
 <!--sortie-->
 ```text
-loi stationnaire : [0.5  0.25 0.25]   revenu mensuel moyen : 17.5 €
+loi stationnaire : [0.5  0.25 0.25]   revenu mensuel moyen : 17.5 $
 ```
 
 **Étape 2 : la relance.** On modifie la ligne « Inactif » (0,20 vers Actif, 0,20 vers Occasionnel, donc 0,60 de rester inactif) et on recalcule.
@@ -1281,13 +1281,13 @@ loi stationnaire : [0.5  0.25 0.25]   revenu mensuel moyen : 17.5 €
 P_relance = P.copy()
 P_relance[2] = [0.20, 0.20, 0.60]
 gain = loi_stationnaire(P_relance) @ valeur - pi @ valeur
-print("nouveau revenu :", round(loi_stationnaire(P_relance) @ valeur, 2), "€ ; gain :", round(gain, 2), "€ par client et par mois")
-print("avec 2 000 clients :", round(gain * 2000), "€ par mois")
+print("nouveau revenu :", round(loi_stationnaire(P_relance) @ valeur, 2), "$ ; gain :", round(gain, 2), "$ par client et par mois")
+print("avec 2 000 clients :", round(gain * 2000), "$ par mois")
 ```
 <!--sortie-->
 ```text
-nouveau revenu : 19.3 € ; gain : 1.8 € par client et par mois
-avec 2 000 clients : 3596 € par mois
+nouveau revenu : 19.3 $ ; gain : 1.8 $ par client et par mois
+avec 2 000 clients : 3596 $ par mois
 ```
 
 **Étape 3 : jusqu'où la relance vaut-elle la peine ?** On fait varier la probabilité Inactif→Actif de 0,10 à 0,40 (en retirant ce qu'on ajoute à « rester inactif »).
@@ -1295,19 +1295,19 @@ avec 2 000 clients : 3596 € par mois
 ```python
 for q in (0.10, 0.20, 0.30, 0.40):
     Pq = P.copy(); Pq[2] = [q, 0.20, 0.80 - q]
-    print(f"Inactif→Actif = {q:.2f} : revenu mensuel moyen = {loi_stationnaire(Pq) @ valeur:.2f} €")
+    print(f"Inactif→Actif = {q:.2f} : revenu mensuel moyen = {loi_stationnaire(Pq) @ valeur:.2f} $")
 ```
 <!--sortie-->
 ```text
-Inactif→Actif = 0.10 : revenu mensuel moyen = 17.50 €
-Inactif→Actif = 0.20 : revenu mensuel moyen = 19.30 €
-Inactif→Actif = 0.30 : revenu mensuel moyen = 20.43 €
-Inactif→Actif = 0.40 : revenu mensuel moyen = 21.20 €
+Inactif→Actif = 0.10 : revenu mensuel moyen = 17.50 $
+Inactif→Actif = 0.20 : revenu mensuel moyen = 19.30 $
+Inactif→Actif = 0.30 : revenu mensuel moyen = 20.43 $
+Inactif→Actif = 0.40 : revenu mensuel moyen = 21.20 $
 ```
 
-Les gains successifs diminuent : passer de 0,10 à 0,20 rapporte 1,80 € par client et par mois, de 0,20 à 0,30 seulement 1,13 €, de 0,30 à 0,40 0,77 €.
+Les gains successifs diminuent : passer de 0,10 à 0,20 rapporte 1,80 \$ par client et par mois, de 0,20 à 0,30 seulement 1,13 \$, de 0,30 à 0,40 0,77 \$.
 
-**Questions.** (1) Que représente chaque valeur propre de $\mathbf{P}$ en dehors de 1 ? (2) Si la campagne coûte 1,50 € par client et par mois, est-elle rentable pour $q=0{,}20$ ? Pour $q=0{,}15$ ? (3) Le modèle suppose que les probabilités de transition sont constantes. Citez deux raisons pour lesquelles c'est discutable.
+**Questions.** (1) Que représente chaque valeur propre de $\mathbf{P}$ en dehors de 1 ? (2) Si la campagne coûte 1,50 \$ par client et par mois, est-elle rentable pour $q=0{,}20$ ? Pour $q=0{,}15$ ? (3) Le modèle suppose que les probabilités de transition sont constantes. Citez deux raisons pour lesquelles c'est discutable.
 
 ### Application 2.5 — Diversification et matrice de covariance
 
@@ -1364,7 +1364,7 @@ Le total est d'autant plus stable que la corrélation est négative : l'écart-t
 
 ### Application 2.6 — Les dépenses « à zéros » : une loi mixte
 
-**Contexte.** Un visiteur dépense 0 € avec une probabilité de 70 % ; sinon sa dépense suit une loi exponentielle de moyenne 80 €. On calcule les résumés de cette loi mixte à la main, puis on les vérifie par simulation et on voit pourquoi un seul chiffre ne suffit pas.
+**Contexte.** Un visiteur dépense 0 \$ avec une probabilité de 70 % ; sinon sa dépense suit une loi exponentielle de moyenne 80 \$. On calcule les résumés de cette loi mixte à la main, puis on les vérifie par simulation et on voit pourquoi un seul chiffre ne suffit pas.
 
 **À la main.** $E[X]=0{,}3\times80=24$. Pour la variance : $E[X^2]=0{,}3\times E[Y^2]$ avec $Y\sim\text{Exp}$ de moyenne 80, donc $E[Y^2]=2\times80^2=12\,800$ et $E[X^2]=3\,840$ ; ainsi $\operatorname{Var}(X)=3\,840-24^2=3\,264$ et $\sigma\approx57{,}1$.
 
@@ -1412,13 +1412,13 @@ Le service client reçoit en moyenne 4 appels par heure (processus de Poisson). 
 Le poids des colis expédiés suit $\mathcal N(500\text{ g},\ 40^2)$. (a) Probabilité qu'un colis pèse moins de 450 g ? (b) Entre 460 et 540 g ? (c) Quel poids n'est dépassé que par 1 % des colis ?
 
 ### Exercice 2.7 ⭐⭐ — Espérance et variance (section 2.3)
-Un jeu de fidélité distribue : 0 € avec la probabilité 0,80 ; 10 € avec 0,15 ; 50 € avec 0,05. Calculez l'espérance, la variance et l'écart-type du gain. Si participer coûte 5 €, le jeu est-il favorable au client ? Et si le client joue 100 fois, quelle est l'espérance et l'écart-type de son gain total ?
+Un jeu de fidélité distribue : 0 \$ avec la probabilité 0,80 ; 10 \$ avec 0,15 ; 50 \$ avec 0,05. Calculez l'espérance, la variance et l'écart-type du gain. Si participer coûte 5 \$, le jeu est-il favorable au client ? Et si le client joue 100 fois, quelle est l'espérance et l'écart-type de son gain total ?
 
 ### Exercice 2.8 ⭐⭐ — Covariance (section 2.3)
 Cinq clients ont noté le délai de livraison ($x=1,2,3,4,5$ jours) et leur satisfaction ($y=2,4,5,4,5$ sur 5). Calculez à la main la covariance (divisée par $n$), la variance de chaque variable et la corrélation. Vérifiez avec NumPy.
 
 ### Exercice 2.9 ⭐⭐⭐ — Théorème central limite (section 2.4)
-Le panier d'un client a une moyenne de 45 € et un écart-type de 30 € (loi très asymétrique). On observe 100 clients. (a) Quelle est la loi approchée de la moyenne ? (b) Probabilité que la moyenne dépasse 50 € ? (c) Combien de clients faut-il observer pour que l'erreur-type de la moyenne soit inférieure à 1 € ? (d) Vérifiez (b) par simulation. Attention : une loi exponentielle de moyenne 45 a un écart-type de 45, pas 30 ; quelle loi asymétrique de moyenne 45 et d'écart-type 30 peut-on utiliser à la place ?
+Le panier d'un client a une moyenne de 45 \$ et un écart-type de 30 \$ (loi très asymétrique). On observe 100 clients. (a) Quelle est la loi approchée de la moyenne ? (b) Probabilité que la moyenne dépasse 50 \$ ? (c) Combien de clients faut-il observer pour que l'erreur-type de la moyenne soit inférieure à 1 \$ ? (d) Vérifiez (b) par simulation. Attention : une loi exponentielle de moyenne 45 a un écart-type de 45, pas 30 ; quelle loi asymétrique de moyenne 45 et d'écart-type 30 peut-on utiliser à la place ?
 
 ### Exercice 2.10 ⭐⭐⭐ — Chaîne de Markov (section 2.6)
 Chaque jour, une machine est **en marche** (M) ou **en panne** (P). Si elle est en marche, elle tombe en panne le lendemain avec probabilité 0,1. Si elle est en panne, elle est réparée le lendemain avec probabilité 0,4. (a) Écrivez la matrice de transition. (b) Si elle est en marche aujourd'hui, quelle est la probabilité qu'elle le soit après-demain ? (c) Quelle est la proportion de temps passée en panne à long terme ?
@@ -1507,7 +1507,7 @@ print("(c)", round(W.ppf(0.99), 1))
 ```
 
 ### Corrigé 2.7
-$E=0{,}15\times10+0{,}05\times50=1{,}5+2{,}5=4$ €. $E[X^2]=0{,}15\times100+0{,}05\times2500=15+125=140$, $\operatorname{Var}=140-16=124$, $\sigma\approx11{,}1$ €. À 5 € la partie, l'espérance du **gain net** est $4-5=-1$ € : défavorable en moyenne (c'est favorable à la boutique). Sur 100 parties (indépendantes) : espérance $100\times4=400$ €, variance $100\times124=12\,400$, écart-type $\sqrt{12400}\approx111$ €. Remarquez que l'écart-type relatif diminue : 111/400 = 28 % contre 11,1/4 = 278 % pour une seule partie.
+$E=0{,}15\times10+0{,}05\times50=1{,}5+2{,}5=4$ \$. $E[X^2]=0{,}15\times100+0{,}05\times2500=15+125=140$, $\operatorname{Var}=140-16=124$, $\sigma\approx11{,}1$ \$. À 5 \$ la partie, l'espérance du **gain net** est $4-5=-1$ \$ : défavorable en moyenne (c'est favorable à la boutique). Sur 100 parties (indépendantes) : espérance $100\times4=400$ \$, variance $100\times124=12\,400$, écart-type $\sqrt{12400}\approx111$ \$. Remarquez que l'écart-type relatif diminue : 111/400 = 28 % contre 11,1/4 = 278 % pour une seule partie.
 
 ```python
 gains = np.array([0, 10, 50]); probas = np.array([0.8, 0.15, 0.05])
@@ -1536,7 +1536,7 @@ rho = 0.7746
 ```
 
 ### Corrigé 2.9
-(a) Par le TCL, $\bar X_{100}\approx\mathcal N(45,\ 30^2/100)=\mathcal N(45,\ 3^2)$ : erreur-type 3 €. (b) $z=(50-45)/3\approx1{,}667$, $P(\bar X>50)\approx0{,}048$. (c) $\sigma/\sqrt n<1\iff n>900$. (d) Pour la simulation, une exponentielle de moyenne 45 a un écart-type de **45** (pas 30) : elle ne convient pas. On utilise une loi Gamma de moyenne 45 et d'écart-type 30 (forme $k=(45/30)^2=2{,}25$, échelle $\theta=30^2/45=20$). La simulation donne 5,1 % contre 4,8 % par le TCL : l'écart vient de l'asymétrie résiduelle à $n=100$.
+(a) Par le TCL, $\bar X_{100}\approx\mathcal N(45,\ 30^2/100)=\mathcal N(45,\ 3^2)$ : erreur-type 3 \$. (b) $z=(50-45)/3\approx1{,}667$, $P(\bar X>50)\approx0{,}048$. (c) $\sigma/\sqrt n<1\iff n>900$. (d) Pour la simulation, une exponentielle de moyenne 45 a un écart-type de **45** (pas 30) : elle ne convient pas. On utilise une loi Gamma de moyenne 45 et d'écart-type 30 (forme $k=(45/30)^2=2{,}25$, échelle $\theta=30^2/45=20$). La simulation donne 5,1 % contre 4,8 % par le TCL : l'écart vient de l'asymétrie résiduelle à $n=100$.
 
 ```python
 print("(b) TCL :", round(stats.norm(45, 3).sf(50), 4))
@@ -1622,13 +1622,13 @@ La moyenne dépasse la médiane : c'est le signe d'une asymétrie à droite, que
 q1, q3 = m.quantile([0.25, 0.75])
 seuil = q3 + 1.5 * (q3 - q1)
 print("asymétrie :", round(stats.skew(m), 2), "  asymétrie du logarithme :", round(stats.skew(np.log(m)), 2))
-print(f"valeurs atypiques (> {seuil:.1f} €) :", int((m > seuil).sum()))
+print(f"valeurs atypiques (> {seuil:.1f} $) :", int((m > seuil).sum()))
 print(df.loc[m > seuil, "canal"].value_counts().to_dict())
 ```
 <!--sortie-->
 ```text
 asymétrie : 1.75   asymétrie du logarithme : -0.07
-valeurs atypiques (> 138.3 €) : 17
+valeurs atypiques (> 138.3 $) : 17
 {'Boutique': 9, 'Site': 6, 'Réseaux': 2}
 ```
 
@@ -1756,11 +1756,11 @@ for _ in range(20_000):
     demi = t_crit * e.std(ddof=1) / np.sqrt(n_ech)
     couvre += abs(e.mean() - mu) <= demi
     largeurs.append(2 * demi)
-print("couverture :", round(couvre / 20_000, 4), "  largeur moyenne :", round(np.mean(largeurs), 2), "€")
+print("couverture :", round(couvre / 20_000, 4), "  largeur moyenne :", round(np.mean(largeurs), 2), "$")
 ```
 <!--sortie-->
 ```text
-couverture : 0.9451   largeur moyenne : 23.88 €
+couverture : 0.9451   largeur moyenne : 23.88 $
 ```
 
 **Étape 2 : le bootstrap.** Intervalle « percentile » pour la médiane et pour le 90e centile des montants.
@@ -2019,12 +2019,12 @@ diffs = np.empty(20_000)
 for k in range(20_000):
     melange = rng.permutation(valeurs)
     diffs[k] = np.median(melange[:n_b]) - np.median(melange[n_b:])
-print("différence de médianes observée :", round(obs, 2), "€")
+print("différence de médianes observée :", round(obs, 2), "$")
 print("p-valeur de permutation :", (np.sum(np.abs(diffs) >= abs(obs)) + 1) / (len(diffs) + 1))
 ```
 <!--sortie-->
 ```text
-différence de médianes observée : 23.35 €
+différence de médianes observée : 23.35 $
 p-valeur de permutation : 4.999750012499375e-05
 ```
 
@@ -2047,7 +2047,7 @@ Site      Shapiro (montant) p = 2.0e-13   Shapiro (log) p = 0.243
 
 ### Exercice 3.1 ⭐ — Résumer huit commandes (section 3.1 du livre)
 
-Huit commandes en € : $12,\,15,\,15,\,18,\,20,\,22,\,25,\,60$. Calculez la moyenne, la médiane, le mode, l'écart-type (avec $n-1$) et l'écart interquartile. Quelle mesure de position est la plus représentative, et pourquoi ?
+Huit commandes en \$ : $12,\,15,\,15,\,18,\,20,\,22,\,25,\,60$. Calculez la moyenne, la médiane, le mode, l'écart-type (avec $n-1$) et l'écart interquartile. Quelle mesure de position est la plus représentative, et pourquoi ?
 
 ### Exercice 3.2 ⭐ — La variance sans biais (section 3.2 du livre)
 
@@ -2059,7 +2059,7 @@ Le nombre de commandes par heure a été relevé 8 fois : $2,\,3,\,1,\,4,\,0,\,3
 
 ### Exercice 3.4 ⭐ — Intervalle de confiance d'une moyenne (section 3.3 du livre)
 
-Sur $n=36$ commandes : $\bar x=52$ €, $s=12$ €. Donnez un intervalle de confiance à 95 % de la moyenne, puis à 99 %. Quelle est la signification du « 95 % » ?
+Sur $n=36$ commandes : $\bar x=52$ \$, $s=12$ \$. Donnez un intervalle de confiance à 95 % de la moyenne, puis à 99 %. Quelle est la signification du « 95 % » ?
 
 ### Exercice 3.5 ⭐⭐ — Intervalle de confiance d'une proportion (section 3.3 du livre)
 
@@ -2091,13 +2091,13 @@ Une enquête de satisfaction recueille 625 réponses tirées au hasard dans la c
 
 ### Exercice 3.12 ⭐⭐ — Mann-Whitney à la main (section 3.7 du livre)
 
-Trois commandes du site : $12,\,15,\,14$ € ; trois commandes de la boutique : $9,\,8,\,11$ €. (a) Rangez les six valeurs et calculez la somme des rangs du premier groupe. (b) Quelle est la probabilité qu'une commande tirée au hasard dans le premier groupe dépasse une commande tirée dans le second ? (c) Parmi les $\binom{6}{3}=20$ répartitions possibles des six valeurs en deux groupes de trois, combien donnent un résultat au moins aussi extrême ? Quelle est la plus petite p-valeur bilatérale accessible avec des groupes de 3 ?
+Trois commandes du site : $12,\,15,\,14$ \$ ; trois commandes de la boutique : $9,\,8,\,11$ \$. (a) Rangez les six valeurs et calculez la somme des rangs du premier groupe. (b) Quelle est la probabilité qu'une commande tirée au hasard dans le premier groupe dépasse une commande tirée dans le second ? (c) Parmi les $\binom{6}{3}=20$ répartitions possibles des six valeurs en deux groupes de trois, combien donnent un résultat au moins aussi extrême ? Quelle est la plus petite p-valeur bilatérale accessible avec des groupes de 3 ?
 
 ## Corrigés
 
 ### Corrigé 3.1
 
-Moyenne : $187/8=23{,}375$. Triées : $12,15,15,18,20,22,25,60$ : la médiane est $(18+20)/2=19$. Mode : 15. Écart-type ($n-1$) : voir le code (≈ 15,4). Les quartiles (méthode de NumPy) donnent un IQR de 7,75. La **médiane** (19) est la plus représentative : la moyenne (23,4) est tirée vers le haut par la commande de 60 € (valeur extrême), qui est supérieure de plus du double au reste.
+Moyenne : $187/8=23{,}375$. Triées : $12,15,15,18,20,22,25,60$ : la médiane est $(18+20)/2=19$. Mode : 15. Écart-type ($n-1$) : voir le code (≈ 15,4). Les quartiles (méthode de NumPy) donnent un IQR de 7,75. La **médiane** (19) est la plus représentative : la moyenne (23,4) est tirée vers le haut par la commande de 60 \$ (valeur extrême), qui est supérieure de plus du double au reste.
 
 ```python
 import numpy as np
@@ -2332,20 +2332,20 @@ df["id_client"] = rng.integers(1, 121, size=len(df))        # clients numéroté
 df = df.sort_values("date").reset_index(drop=True)
 df.insert(0, "id_commande", np.arange(1, len(df) + 1))
 df["semaine"] = df["date"].dt.to_period("W").dt.start_time  # le lundi de la semaine de chaque commande
-print(df.shape, "| CA total :", round(df["montant"].sum(), 1), "€")
+print(df.shape, "| CA total :", round(df["montant"].sum(), 1), "$")
 ```
 <!--sortie-->
 ```text
-(400, 8) | CA total : 24098.3 €
+(400, 8) | CA total : 24098.3 $
 ```
 
 ## Applications
 
 ### Application 4.1 — Le ticket de caisse complet (section 4.1.10)
 
-**Objectif.** Écrire un programme qui édite un ticket de caisse. Règles : prix du catalogue hors taxe ; **remise fidélité de 10 %** si le sous-total HT dépasse 100 € ; **TVA de 19 %** sur le montant après remise ; le ticket affiche chaque ligne, le sous-total, la remise, la TVA et le total TTC.
+**Objectif.** Écrire un programme qui édite un ticket de caisse. Règles : prix du catalogue hors taxe ; **remise fidélité de 10 %** si le sous-total HT dépasse 100 \$ ; **TVA de 19 %** sur le montant après remise ; le ticket affiche chaque ligne, le sous-total, la remise, la TVA et le total TTC.
 
-**Le calcul à la main d'abord**, pour le panier « 2 bols, 1 plateau, 3 bougies » (prix HT : bol 12,5 ; plateau 45 ; bougie 15,9) : sous-total $25+45+47{,}7=117{,}70$ € ; remise $11{,}77$ € ; net $105{,}93$ € ; TVA $20{,}13$ € ; total TTC $126{,}06$ €. Ce sont les valeurs que le programme devra retrouver.
+**Le calcul à la main d'abord**, pour le panier « 2 bols, 1 plateau, 3 bougies » (prix HT : bol 12,5 ; plateau 45 ; bougie 15,9) : sous-total $25+45+47{,}7=117{,}70$ \$ ; remise $11{,}77$ \$ ; net $105{,}93$ \$ ; TVA $20{,}13$ \$ ; total TTC $126{,}06$ \$. Ce sont les valeurs que le programme devra retrouver.
 
 **Étape 1 — les règles de calcul**, sous forme de petites fonctions :
 
@@ -2428,7 +2428,7 @@ c(HT = sous_total, remise = remise, TVA = 0.19 * net, TTC = 1.19 * net)
 117.7000  11.7700  20.1267 126.0567 
 ```
 
-**Lecture.** On retrouve 117,70 € de sous-total, 11,77 € de remise, 20,13 € de TVA et 126,06 € de total TTC (aux arrondis près) : le même ticket qu'en Python, en quatre lignes grâce à la vectorisation.
+**Lecture.** On retrouve 117,70 \$ de sous-total, 11,77 \$ de remise, 20,13 \$ de TVA et 126,06 \$ de total TTC (aux arrondis près) : le même ticket qu'en Python, en quatre lignes grâce à la vectorisation.
 
 ### Application 4.3 — Une file d'attente à l'atelier d'emballage (section 4.3.3)
 
@@ -2471,7 +2471,7 @@ attentes : [0, 3, 6, 2, 5] | moyenne : 3.2
 
 ### Application 4.4 — Le seuil de livraison gratuite (section 4.3.5)
 
-**Objectif.** La gérante veut offrir la livraison à partir d'un seuil tel qu'environ **30 %** des commandes y aient droit. Une liste triée et la recherche dichotomique répondent à « quelle part des commandes dépasse $s$ € ? ». Le module `bisect` contient la recherche dichotomique toute faite : `bisect_left(liste_triee, s)` donne le nombre de montants **strictement inférieurs** à $s$.
+**Objectif.** La gérante veut offrir la livraison à partir d'un seuil tel qu'environ **30 %** des commandes y aient droit. Une liste triée et la recherche dichotomique répondent à « quelle part des commandes dépasse $s$ \$ ? ». Le module `bisect` contient la recherche dichotomique toute faite : `bisect_left(liste_triee, s)` donne le nombre de montants **strictement inférieurs** à $s$.
 
 ```python
 import bisect
@@ -2482,21 +2482,21 @@ def part_au_dessus(seuil):
     return 1 - bisect.bisect_left(triee, seuil) / len(triee)
 
 for seuil in (50, 60, 70, 80, 90, 100):
-    print(f"seuil {seuil:3d} € : {part_au_dessus(seuil):6.1%} des commandes y ont droit")
-print("quantile 70 % (numpy) :", round(float(np.quantile(df["montant"], 0.70)), 1), "€")
+    print(f"seuil {seuil:3d} $ : {part_au_dessus(seuil):6.1%} des commandes y ont droit")
+print("quantile 70 % (numpy) :", round(float(np.quantile(df["montant"], 0.70)), 1), "$")
 ```
 <!--sortie-->
 ```text
-seuil  50 € :  51.2% des commandes y ont droit
-seuil  60 € :  41.0% des commandes y ont droit
-seuil  70 € :  29.2% des commandes y ont droit
-seuil  80 € :  21.8% des commandes y ont droit
-seuil  90 € :  17.2% des commandes y ont droit
-seuil 100 € :  13.0% des commandes y ont droit
-quantile 70 % (numpy) : 68.9 €
+seuil  50 $ :  51.2% des commandes y ont droit
+seuil  60 $ :  41.0% des commandes y ont droit
+seuil  70 $ :  29.2% des commandes y ont droit
+seuil  80 $ :  21.8% des commandes y ont droit
+seuil  90 $ :  17.2% des commandes y ont droit
+seuil 100 $ :  13.0% des commandes y ont droit
+quantile 70 % (numpy) : 68.9 $
 ```
 
-**Lecture.** Un seuil de **70 €** concerne 29,2 % des commandes, soit à peu près les 30 % visés ; le quantile à 70 % calculé par NumPy (68,9 €) pointe au même endroit, puisque par définition 30 % des commandes lui sont supérieures. Nous avons retrouvé par un algorithme de recherche ce que les quantiles du 3.1.3 donnaient directement : un bon moyen de comprendre ce que « quantile » veut dire, *la position dans la liste triée*.
+**Lecture.** Un seuil de **70 \$** concerne 29,2 % des commandes, soit à peu près les 30 % visés ; le quantile à 70 % calculé par NumPy (68,9 \$) pointe au même endroit, puisque par définition 30 % des commandes lui sont supérieures. Nous avons retrouvé par un algorithme de recherche ce que les quantiles du 3.1.3 donnaient directement : un bon moyen de comprendre ce que « quantile » veut dire, *la position dans la liste triée*.
 
 ### Application 4.5 — Le rapport hebdomadaire de la gérante (section 4.4.13)
 
@@ -2549,13 +2549,13 @@ def rapport_hebdo(df, debut):
     c = chiffres_semaine(df, debut)
     if c["n"] == 0:
         return f"Aucune commande la semaine du {c['debut']:%d/%m/%Y}."
-    ligne_ca = f"  chiffre d'affaires : {c['ca']:.2f} €"
+    ligne_ca = f"  chiffre d'affaires : {c['ca']:.2f} $"
     if c["ca_prec"] > 0:
         ligne_ca += f"  ({(c['ca'] / c['ca_prec'] - 1) * 100:+.1f} % vs semaine précédente)"
     return "\n".join([f"Semaine du {c['debut']:%d/%m/%Y}",
-                      f"  commandes : {c['n']}   |   panier moyen : {c['panier']:.2f} €", ligne_ca,
-                      "  par canal : " + ", ".join(f"{k} {v:.0f} €" for k, v in c["par_canal"].items()),
-                      "  meilleurs clients : " + ", ".join(f"n°{i} ({v:.0f} €)" for i, v in c["top"].items()),
+                      f"  commandes : {c['n']}   |   panier moyen : {c['panier']:.2f} $", ligne_ca,
+                      "  par canal : " + ", ".join(f"{k} {v:.0f} $" for k, v in c["par_canal"].items()),
+                      "  meilleurs clients : " + ", ".join(f"n°{i} ({v:.0f} $)" for i, v in c["top"].items()),
                       f"  satisfaction moyenne : {c['note']:.2f}/5" + ("   ⚠ à surveiller" if c["note"] < 3.5 else "")])
 
 print(rapport_hebdo(df, "2026-03-02"))
@@ -2565,16 +2565,16 @@ print(hebdo.loc["2026-03-02", ["commandes", "ca"]].tolist())     # contrôle cro
 <!--sortie-->
 ```text
 Semaine du 02/03/2026
-  commandes : 23   |   panier moyen : 72.96 €
-  chiffre d'affaires : 1678.00 €  (+59.4 % vs semaine précédente)
-  par canal : Site 707 €, Boutique 502 €, Réseaux 469 €
-  meilleurs clients : n°42 (189 €), n°7 (170 €), n°83 (160 €)
+  commandes : 23   |   panier moyen : 72.96 $
+  chiffre d'affaires : 1678.00 $  (+59.4 % vs semaine précédente)
+  par canal : Site 707 $, Boutique 502 $, Réseaux 469 $
+  meilleurs clients : n°42 (189 $), n°7 (170 $), n°83 (160 $)
   satisfaction moyenne : 3.78/5
 Aucune commande la semaine du 06/01/2025.
 [23.0, 1678.0]
 ```
 
-**Lecture.** Le contrôle croisé final confirme que le rapport et le tableau hebdomadaire disent la même chose (23 commandes et 1 678 € pour la semaine du 2 mars). Ce petit programme utilise presque tout le chapitre : filtrage, `groupby`, tri, dates, formatage. Il est surtout **réutilisable** : la semaine suivante, on change la date et on obtient le nouveau rapport sans rien refaire.
+**Lecture.** Le contrôle croisé final confirme que le rapport et le tableau hebdomadaire disent la même chose (23 commandes et 1 678 \$ pour la semaine du 2 mars). Ce petit programme utilise presque tout le chapitre : filtrage, `groupby`, tri, dates, formatage. Il est surtout **réutilisable** : la semaine suivante, on change la date et on obtient le nouveau rapport sans rien refaire.
 
 ### Application 4.6 — Le tableau de bord de la gérante (section 4.5.7)
 
@@ -2612,14 +2612,14 @@ def panneau_ca(ax, r):
     sens = "monte" if lisse.iloc[-1] > lisse.iloc[0] else "baisse"
     ax.plot(r["ca"].index, r["ca"].values, color=BLEU, alpha=0.35, marker="o", ms=3)
     ax.plot(lisse.index, lisse.values, color=BLEU, lw=2.5)
-    ax.set_title(f"Le chiffre d'affaires hebdomadaire {sens} : de {lisse.iloc[0]:.0f} à {lisse.iloc[-1]:.0f} € (moyenne mobile)")
-    ax.set_ylabel("€ par semaine")
+    ax.set_title(f"Le chiffre d'affaires hebdomadaire {sens} : de {lisse.iloc[0]:.0f} à {lisse.iloc[-1]:.0f} $ (moyenne mobile)")
+    ax.set_ylabel("$ par semaine")
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m"))
 
 def panneau_canaux(ax, par_canal):
     ax.barh(par_canal.index, par_canal.values, color=[COULEURS[c] for c in par_canal.index], alpha=0.85)
     ax.set_title(f"{par_canal.index[-1]} : {par_canal.iloc[-1] / par_canal.sum():.0%} du chiffre d'affaires".replace("%", " %"))
-    ax.set_xlabel("chiffre d'affaires (€)")
+    ax.set_xlabel("chiffre d'affaires ($)")
     ax.grid(axis="y", visible=False)
 
 def panneau_notes(ax, notes, part_satisfaits):
@@ -2653,13 +2653,13 @@ print(tableau_de_bord(df, "figures/ch04-tableau-de-bord.png"))
 
 ![Le tableau de bord produit par la fonction : trois panneaux, chacun avec un titre qui énonce sa conclusion.](figures/ch04-tableau-de-bord.png)
 
-**Lecture.** La tendance du chiffre d'affaires est à la hausse (1 080 → 1 434 € par semaine en moyenne mobile), le Site et la Boutique pèsent chacun plus d'un tiers des ventes, et trois clients sur quatre sont satisfaits (4 ou 5). Voilà le chemin complet : des données brutes aux tableaux (pandas) puis à des figures prêtes à insérer dans un rapport, dans un script que l'on peut relancer chaque semaine.
+**Lecture.** La tendance du chiffre d'affaires est à la hausse (1 080 → 1 434 \$ par semaine en moyenne mobile), le Site et la Boutique pèsent chacun plus d'un tiers des ventes, et trois clients sur quatre sont satisfaits (4 ou 5). Voilà le chemin complet : des données brutes aux tableaux (pandas) puis à des figures prêtes à insérer dans un rapport, dans un script que l'on peut relancer chaque semaine.
 
 ### Application 4.7 — Le module de la boutique et ses tests (section 4.6)
 
 **Objectif.** Construire un petit module orienté objet et sa suite de tests, comme dans un vrai projet. On écrit des fichiers depuis un terminal (`cat > fichier <<'FIN' … FIN`) et on lance `pytest`.
 
-Règles métier, vérifiées **à la main** avant de coder : TVA 19 % ; 2 savons à 20 € et 1 plateau à 30 € valent $70$ € HT, soit $70\times1{,}19=83{,}30$ € TTC ; avec 10 % de remise sur le hors-taxe : $63$ € HT, soit $74{,}97$ € TTC ; sur le site, la livraison coûte 7 €, **offerte** dès 100 € TTC ; le retrait en boutique est gratuit.
+Règles métier, vérifiées **à la main** avant de coder : TVA 19 % ; 2 savons à 20 \$ et 1 plateau à 30 \$ valent $70$ \$ HT, soit $70\times1{,}19=83{,}30$ \$ TTC ; avec 10 % de remise sur le hors-taxe : $63$ \$ HT, soit $74{,}97$ \$ TTC ; sur le site, la livraison coûte 7 \$, **offerte** dès 100 \$ TTC ; le retrait en boutique est gratuit.
 
 **Étape 1 — la remise** (le fichier `remises.py`, que le module importera) :
 
@@ -2688,13 +2688,13 @@ from dataclasses import dataclass, field
 from remises import prix_apres_remise
 
 TVA = 0.19
-SEUIL_LIVRAISON_OFFERTE = 100.0     # €, panier TTC
-FRAIS_LIVRAISON_SITE = 7.0          # €
+SEUIL_LIVRAISON_OFFERTE = 100.0     # $, panier TTC
+FRAIS_LIVRAISON_SITE = 7.0          # $
 
 
 @dataclass(frozen=True)             # frozen : on ne peut plus modifier un article créé
 class Article:
-    """Un article du catalogue : un nom et un prix hors taxe (€)."""
+    """Un article du catalogue : un nom et un prix hors taxe ($)."""
     nom: str
     prix_ht: float
 
@@ -2733,7 +2733,7 @@ class Panier:
         return sum(article.prix_ht * quantite for article, quantite in self.lignes)
 
     def total_ttc(self, remise: float = 0.0) -> float:
-        """Total TTC arrondi au centime, après une remise sur le hors-taxe."""
+        """Total TTC arrondi au cent, après une remise sur le hors-taxe."""
         return round(prix_apres_remise(self.total_ht(), remise) * (1 + TVA), 2)
 FIN
 ```
@@ -2758,7 +2758,7 @@ class Commande:
 
 
 class CommandeSite(Commande):
-    """Une commande sur le site : 7 € de livraison, offerts dès 100 € TTC."""
+    """Une commande sur le site : 7 $ de livraison, offerts dès 100 $ TTC."""
 
     def frais_livraison(self) -> float:
         if self.panier.total_ttc() >= SEUIL_LIVRAISON_OFFERTE:
@@ -2783,7 +2783,7 @@ from boutique import Article, Commande, CommandeSite, Panier
 
 @pytest.fixture
 def panier():
-    """Le panier de l'exemple : 2 savons à 20 € + 1 plateau à 30 €."""
+    """Le panier de l'exemple : 2 savons à 20 $ + 1 plateau à 30 $."""
     p = Panier()
     p.ajouter(Article("savon", 20.0), 2)
     p.ajouter(Article("plateau", 30.0))
@@ -2845,7 +2845,7 @@ def test_livraison_payante_sous_le_seuil(panier):
 
 
 def test_livraison_offerte_au_dessus_du_seuil(panier):
-    panier.ajouter(Article("coffret", 20.0))                  # 90 € HT -> 107,10 € TTC
+    panier.ajouter(Article("coffret", 20.0))                  # 90 $ HT -> 107,10 $ TTC
     assert CommandeSite(panier).total_a_payer() == pytest.approx(107.10)
 FIN
 python -m pytest -q --color=no --tb=short -p no:cacheprovider 2>&1 | sed -E 's/ in [0-9.]+s//'
@@ -2981,7 +2981,7 @@ Reprenez le programme de la caisse. (a) Que se passe-t-il pour le panier `[("bol
 
 ### Exercice 4.3 ⭐⭐ — un code promo (section 4.1.10)
 
-La gérante crée le code `BIENVENUE15` (15 % de remise sur le hors-taxe) et le code `RENTREE5` (5 %). Règle : la remise promo **ne se cumule pas** avec la remise fidélité (10 % au-delà de 100 €) ; on applique la **meilleure des deux**. Un code inconnu est ignoré avec un message. Calculez à la main le TTC du panier « 2 bols, 1 plateau, 3 bougies » avec `BIENVENUE15`, puis celui de « 2 tasses » avec le même code, et vérifiez par le code.
+La gérante crée le code `BIENVENUE15` (15 % de remise sur le hors-taxe) et le code `RENTREE5` (5 %). Règle : la remise promo **ne se cumule pas** avec la remise fidélité (10 % au-delà de 100 \$) ; on applique la **meilleure des deux**. Un code inconnu est ignoré avec un message. Calculez à la main le TTC du panier « 2 bols, 1 plateau, 3 bougies » avec `BIENVENUE15`, puis celui de « 2 tasses » avec le même code, et vérifiez par le code.
 
 ### Exercice 4.4 ⭐ — R (section 4.2)
 
@@ -2989,7 +2989,7 @@ Quelle part des commandes est « satisfaite » (note $\geq 4$) dans chaque canal
 
 ### Exercice 4.5 ⭐ — une pile (section 4.3.3)
 
-La notation polonaise inversée (NPI) écrit l'opérateur **après** ses opérandes : `3 4 +` signifie $3+4$. Elle se calcule avec une pile et n'a besoin d'aucune parenthèse. (a) Évaluez à la main `3 4 + 2 *`, puis `5 1 2 + 4 * + 3 -`. (b) Écrivez la fonction d'évaluation. (c) Le prix TTC d'un article à 80 € HT avec 10 % de remise s'écrit `80 1 0.1 - * 1.19 *` : calculez-le. (d) Que doit faire la fonction devant `3 +` ?
+La notation polonaise inversée (NPI) écrit l'opérateur **après** ses opérandes : `3 4 +` signifie $3+4$. Elle se calcule avec une pile et n'a besoin d'aucune parenthèse. (a) Évaluez à la main `3 4 + 2 *`, puis `5 1 2 + 4 * + 3 -`. (b) Écrivez la fonction d'évaluation. (c) Le prix TTC d'un article à 80 \$ HT avec 10 % de remise s'écrit `80 1 0.1 - * 1.19 *` : calculez-le. (d) Que doit faire la fonction devant `3 +` ?
 
 ### Exercice 4.6 ⭐⭐ — une file à deux emballeuses (section 4.3.3)
 
@@ -3021,7 +3021,7 @@ Tracez le montant moyen par canal en barres **triées par ordre décroissant**, 
 
 ### Exercice 4.13 ⭐⭐ — un test unitaire (section 4.6)
 
-Règle de livraison : retrait en boutique gratuit ; sur le Site ou Réseaux, 7 €, **offerts à partir de 100 € TTC** (100 compris) ; un canal inconnu est une erreur. (a) Dressez la liste des cas à tester, en pensant aux **bornes**. (b) Écrivez la fonction **avec le défaut classique** (`>` au lieu de `>=`) et les tests avec `pytest` ; constatez l'échec. (c) Corrigez et relancez.
+Règle de livraison : retrait en boutique gratuit ; sur le Site ou Réseaux, 7 \$, **offerts à partir de 100 \$ TTC** (100 compris) ; un canal inconnu est une erreur. (a) Dressez la liste des cas à tester, en pensant aux **bornes**. (b) Écrivez la fonction **avec le défaut classique** (`>` au lieu de `>=`) et les tests avec `pytest` ; constatez l'échec. (c) Corrigez et relancez.
 
 ### Exercice 4.14 ⭐⭐⭐ — coût d'un algorithme (section 4.8)
 
@@ -3040,20 +3040,20 @@ for canal, montant in commandes:
     ca[canal] = ca.get(canal, 0) + montant          # .get évite la KeyError au premier passage
 total = sum(ca.values())
 for canal, valeur in sorted(ca.items()):
-    print(f"{canal:<10} {valeur:>4} €   {valeur / total:6.1%}")
+    print(f"{canal:<10} {valeur:>4} $   {valeur / total:6.1%}")
 print("total :", total, "| somme des parts :", round(sum(v / total for v in ca.values()), 6))
 ```
 <!--sortie-->
 ```text
-Boutique    100 €    38.5%
-Réseaux      60 €    23.1%
-Site        100 €    38.5%
+Boutique    100 $    38.5%
+Réseaux      60 $    23.1%
+Site        100 $    38.5%
 total : 260 | somme des parts : 1.0
 ```
 
 ### Corrigé 4.2
 
-(a) Le programme cherche `CATALOGUE["vase"]`, qui n'existe pas : Python s'arrête avec `KeyError: 'vase'` (voir 4.1.8 du livre). (b) On rattrape l'erreur avec `try / except KeyError`, et on utilise la clé fautive que l'exception transporte. (c) On sépare les produits connus des inconnus **avant** de calculer. À la main : 2 bols $=25$ € HT, sous le seuil de remise ; TVA $25\times0{,}19=4{,}75$ ; TTC $=29{,}75$ €.
+(a) Le programme cherche `CATALOGUE["vase"]`, qui n'existe pas : Python s'arrête avec `KeyError: 'vase'` (voir 4.1.8 du livre). (b) On rattrape l'erreur avec `try / except KeyError`, et on utilise la clé fautive que l'exception transporte. (c) On sépare les produits connus des inconnus **avant** de calculer. À la main : 2 bols $=25$ \$ HT, sous le seuil de remise ; TVA $25\times0{,}19=4{,}75$ ; TTC $=29{,}75$ \$.
 
 ```python
 CATALOGUE = {"bol": 12.5, "tasse": 8.0, "plateau": 45.0, "bougie": 15.9}     # identique à 4.1.10
@@ -3102,13 +3102,13 @@ print("(c)", total_prudent(panier))
 (c) (29.75, ['vase'])
 ```
 
-On retrouve le TTC de 29,75 € calculé à la main, et `'vase'` est signalé comme ignoré. Le choix entre « refuser le panier » (b) et « ignorer et signaler » (c) est une **décision métier**, pas technique : ce qui compte, c'est de ne jamais avaler une erreur en silence.
+On retrouve le TTC de 29,75 \$ calculé à la main, et `'vase'` est signalé comme ignoré. Le choix entre « refuser le panier » (b) et « ignorer et signaler » (c) est une **décision métier**, pas technique : ce qui compte, c'est de ne jamais avaler une erreur en silence.
 
 > ⚠️ **Piège.** Un `except:` nu (sans type d'erreur) rattrape *tout*, y compris vos propres fautes de frappe : on ne rattrape que l'erreur **attendue** (`KeyError`, `ValueError`…).
 
 ### Corrigé 4.3
 
-Panier de 4.1.10 : sous-total HT $=117{,}70$. Remise fidélité : $10\,\%$ soit $11{,}77$ € ; remise promo : $15\,\%$ soit $17{,}655$ €. On garde la meilleure, la promo : net $=117{,}70\times0{,}85=100{,}045$ ; TTC $=100{,}045\times1{,}19=119{,}05355\approx119{,}05$ € (contre $126{,}06$ sans code). Panier de 2 tasses : HT $=16$, pas de remise fidélité (sous 100 €), promo 15 % : net $=13{,}60$, TTC $=13{,}60\times1{,}19=16{,}184\approx16{,}18$ €.
+Panier de 4.1.10 : sous-total HT $=117{,}70$. Remise fidélité : $10\,\%$ soit $11{,}77$ \$ ; remise promo : $15\,\%$ soit $17{,}655$ \$. On garde la meilleure, la promo : net $=117{,}70\times0{,}85=100{,}045$ ; TTC $=100{,}045\times1{,}19=119{,}05355\approx119{,}05$ \$ (contre $126{,}06$ sans code). Panier de 2 tasses : HT $=16$, pas de remise fidélité (sous 100 \$), promo 15 % : net $=13{,}60$, TTC $=13{,}60\times1{,}19=16{,}184\approx16{,}18$ \$.
 
 ```python
 CODES = {"BIENVENUE15": 0.15, "RENTREE5": 0.05}
@@ -3191,7 +3191,7 @@ Les trois méthodes donnent les mêmes proportions : 95,6 % de commandes satisfa
 
 ### Corrigé 4.5
 
-(a) `3 4 + 2 *` : on empile 3 puis 4 ; `+` dépile 4 et 3 et empile 7 ; on empile 2 ; `*` dépile 2 et 7 et empile 14. Résultat : $(3+4)\times2=14$. Pour `5 1 2 + 4 * + 3 -` : pile `[5]`, `[5,1]`, `[5,1,2]` ; `+` → `[5,3]` ; `4` → `[5,3,4]` ; `*` → `[5,12]` ; `+` → `[17]` ; `3` → `[17,3]` ; `-` → `[14]`. Soit $5+(1+2)\times4-3=14$. **Attention à l'ordre** : pour `-` et `/`, le **premier** dépilé est l'opérande de **droite**. (c) $80\times(1-0{,}1)\times1{,}19=85{,}68$ €.
+(a) `3 4 + 2 *` : on empile 3 puis 4 ; `+` dépile 4 et 3 et empile 7 ; on empile 2 ; `*` dépile 2 et 7 et empile 14. Résultat : $(3+4)\times2=14$. Pour `5 1 2 + 4 * + 3 -` : pile `[5]`, `[5,1]`, `[5,1,2]` ; `+` → `[5,3]` ; `4` → `[5,3,4]` ; `*` → `[5,12]` ; `+` → `[17]` ; `3` → `[17,3]` ; `-` → `[14]`. Soit $5+(1+2)\times4-3=14$. **Attention à l'ordre** : pour `-` et `/`, le **premier** dépilé est l'opérande de **droite**. (c) $80\times(1-0{,}1)\times1{,}19=85{,}68$ \$.
 
 ```python
 def evaluer_npi(expression):
@@ -3410,7 +3410,7 @@ par_mois = df.pivot_table(index="mois", columns="canal", values="montant", aggfu
 par_mois["total"] = par_mois.sum(axis=1)
 print()
 print(par_mois)
-print("mois le plus rentable :", par_mois["total"].idxmax(), "(", par_mois["total"].max(), "€ )")
+print("mois le plus rentable :", par_mois["total"].idxmax(), "(", par_mois["total"].max(), "$ )")
 
 noms = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 par_jour = df["date"].dt.dayofweek.value_counts().sort_index()
@@ -3428,13 +3428,13 @@ mois
 3        1948.0   2073.0  2037.0  6058.0
 4        1648.0    998.0  1752.0  4398.0
 5        1755.0   1473.0  1672.0  4900.0
-mois le plus rentable : 3 ( 6058.0 € )
+mois le plus rentable : 3 ( 6058.0 $ )
 
 {'lundi': 53, 'mardi': 63, 'mercredi': 65, 'jeudi': 53, 'vendredi': 51, 'samedi': 52, 'dimanche': 63}
 jour le plus chargé : mercredi
 ```
 
-Le tableau de la main est reproduit exactement par `pivot_table` (le `fill_value=0` remplace les cases vides par 0 au lieu de `NaN`). Sur les 400 commandes, **mars** est le mois le plus rentable (6 058 €). Attention toutefois à comparer des mois **inégalement couverts** : nos données vont du 5 janvier au 24 mai, donc janvier (27 jours) et mai (24 jours) sont incomplets, alors que mars l'est : un mois incomplet est un piège classique de lecture. Quant au jour de la semaine, les 140 jours de la période contiennent exactement 20 lundis, 20 mardis, etc. ; les dates ayant été tirées **au hasard et uniformément**, les écarts (de 51 commandes le vendredi à 65 le mercredi) ne sont que du hasard d'échantillonnage. Sur de vraies ventes, de telles différences guideraient les horaires d'ouverture ; ici, il ne faut surtout pas les « interpréter ».
+Le tableau de la main est reproduit exactement par `pivot_table` (le `fill_value=0` remplace les cases vides par 0 au lieu de `NaN`). Sur les 400 commandes, **mars** est le mois le plus rentable (6 058 \$). Attention toutefois à comparer des mois **inégalement couverts** : nos données vont du 5 janvier au 24 mai, donc janvier (27 jours) et mai (24 jours) sont incomplets, alors que mars l'est : un mois incomplet est un piège classique de lecture. Quant au jour de la semaine, les 140 jours de la période contiennent exactement 20 lundis, 20 mardis, etc. ; les dates ayant été tirées **au hasard et uniformément**, les écarts (de 51 commandes le vendredi à 65 le mercredi) ne sont que du hasard d'échantillonnage. Sur de vraies ventes, de telles différences guideraient les horaires d'ouverture ; ici, il ne faut surtout pas les « interpréter ».
 
 ### Corrigé 4.11
 
@@ -3500,7 +3500,7 @@ ax.bar_label(barres, fmt="%.1f")                                   # valeur écr
 ax.set_ylim(bottom=0)
 ax.set_title("La boutique a le panier moyen le plus élevé")
 ax.set_xlabel("canal de vente")
-ax.set_ylabel("montant moyen par commande (€)")
+ax.set_ylabel("montant moyen par commande ($)")
 
 chemin = os.path.join(tempfile.mkdtemp(), "panier-moyen.png")
 fig.savefig(chemin, dpi=150, bbox_inches="tight")
@@ -3519,16 +3519,16 @@ axe vertical démarre à : 0.0
 fichier enregistré : True
 ```
 
-Les moyennes par canal sont celles obtenues au 4.1.9 (Boutique devant le Site, puis Réseaux). **Défauts d'une version truquée :** (1) un axe tronqué (par exemple de 45 à 75 €) ferait paraître la barre de la Boutique plusieurs fois plus haute que celle de Réseaux alors que l'écart réel est de l'ordre de 50 % ; (2) un camembert en 3D déforme les aires par la perspective et force l'œil à comparer des angles, ce qu'il fait très mal ; pour trois catégories, des barres triées sont toujours plus lisibles.
+Les moyennes par canal sont celles obtenues au 4.1.9 (Boutique devant le Site, puis Réseaux). **Défauts d'une version truquée :** (1) un axe tronqué (par exemple de 45 à 75 \$) ferait paraître la barre de la Boutique plusieurs fois plus haute que celle de Réseaux alors que l'écart réel est de l'ordre de 50 % ; (2) un camembert en 3D déforme les aires par la perspective et force l'œil à comparer des angles, ce qu'il fait très mal ; pour trois catégories, des barres triées sont toujours plus lisibles.
 
 ### Corrigé 4.13
 
-(a) Cas à tester : boutique à n'importe quel montant (0) ; Site à 99,99 (7) ; Site **à 100,00 exactement** (0, la borne) ; Site à 150 (0) ; Réseaux à 50 (7) ; canal inconnu (erreur). Les **bornes** sont l'endroit où se cachent les bogues. (b) La version fautive utilise `>` : un panier à 100,00 € pile paierait 7 €.
+(a) Cas à tester : boutique à n'importe quel montant (0) ; Site à 99,99 (7) ; Site **à 100,00 exactement** (0, la borne) ; Site à 150 (0) ; Réseaux à 50 (7) ; canal inconnu (erreur). Les **bornes** sont l'endroit où se cachent les bogues. (b) La version fautive utilise `>` : un panier à 100,00 \$ pile paierait 7 \$.
 
 ```bash
 cat > livraison_frais.py <<'FIN'
 def frais_livraison(canal, total_ttc):
-    """Frais de livraison en € : 0 en boutique ; 7 € sinon, offerts dès 100 € TTC."""
+    """Frais de livraison en $ : 0 en boutique ; 7 $ sinon, offerts dès 100 $ TTC."""
     if canal == "Boutique":
         return 0.0
     if canal in ("Site", "Réseaux"):
@@ -3576,7 +3576,7 @@ FAILED test_livraison_frais.py::test_frais[Site-100.0-0.0] - AssertionError: ...
 1 failed, 5 passed
 ```
 
-Le test de la borne a trouvé le défaut : pour 100,00 €, la fonction renvoie 7 au lieu de 0 ; les cinq autres tests passent, preuve qu'un test « du milieu » n'aurait rien vu. (c) On corrige (`>=`) et on relance :
+Le test de la borne a trouvé le défaut : pour 100,00 \$, la fonction renvoie 7 au lieu de 0 ; les cinq autres tests passent, preuve qu'un test « du milieu » n'aurait rien vu. (c) On corrige (`>=`) et on relance :
 
 ```bash
 sed -i 's/total_ttc > 100 else/total_ttc >= 100 else/; s/ *# <-- défaut volontaire.*//' livraison_frais.py
@@ -3588,7 +3588,7 @@ python -m pytest -q --color=no --tb=short -p no:cacheprovider test_livraison_fra
 6 passed
 ```
 
-> 🛠️ **À retenir.** On teste les **bornes** (juste en dessous, pile, juste au-dessus) et les **cas d'erreur**. Ces tests, écrits une fois, protégeront la règle des 100 € de toute régression future.
+> 🛠️ **À retenir.** On teste les **bornes** (juste en dessous, pile, juste au-dessus) et les **cas d'erreur**. Ces tests, écrits une fois, protégeront la règle des 100 \$ de toute régression future.
 
 ### Corrigé 4.14
 
@@ -3852,7 +3852,7 @@ LIMIT 10;
         51  Elsa Girard Ville D         12             552.0         46.00        2025-12-10
 ```
 
-**Lecture.** Le meilleur client par le chiffre d'affaires est Sam Fontaine (1 874 €, panier moyen de 81 €) ; le plus fidèle est Yann Lambert (28 commandes). Le dixième (Elsa Girard) a un chiffre d'affaires de 552 €, **plus de trois fois moins** que le premier : la clientèle est très inégale. Remarquez le `GROUP BY cl.id_client` et non `GROUP BY cl.nom` : regrouper par nom aurait fusionné les homonymes.
+**Lecture.** Le meilleur client par le chiffre d'affaires est Sam Fontaine (1 874 \$, panier moyen de 81 \$) ; le plus fidèle est Yann Lambert (28 commandes). Le dixième (Elsa Girard) a un chiffre d'affaires de 552 \$, **plus de trois fois moins** que le premier : la clientèle est très inégale. Remarquez le `GROUP BY cl.id_client` et non `GROUP BY cl.nom` : regrouper par nom aurait fusionné les homonymes.
 
 **À faire.** (1) Ajoutez la part de chaque client dans le chiffre d'affaires total (utilisez une sous-requête, 5.2.6). (2) Ajoutez le canal le plus utilisé par le client (indice : une fonction fenêtre ou une sous-requête corrélée).
 
@@ -3887,7 +3887,7 @@ ORDER BY mois;
 2025-12    928.0  960.0    1437.0 3325.0
 ```
 
-**Lecture.** Le site est en tête sept mois sur douze, la boutique cinq mois (février, mai, juin, novembre et décembre, où elle réalise 1 437 € sur 3 325 €), le canal Réseaux jamais ; son meilleur mois est décembre (928 €). Les trois colonnes se somment à la colonne `total` : c'est un contrôle de bon sens.
+**Lecture.** Le site est en tête sept mois sur douze, la boutique cinq mois (février, mai, juin, novembre et décembre, où elle réalise 1 437 \$ sur 3 325 \$), le canal Réseaux jamais ; son meilleur mois est décembre (928 \$). Les trois colonnes se somment à la colonne `total` : c'est un contrôle de bon sens.
 
 **À faire.** Ajoutez une colonne « part du canal Réseaux » en pourcentage du total du mois, puis repérez le mois où elle est la plus forte.
 
@@ -3962,7 +3962,7 @@ ORDER BY quartile;
         4       16         33.0        122.0          1270.0            1.8                       153.0
 ```
 
-**Lecture.** Le quartile 1 (les 17 plus gros clients) dépense **14 063 € sur 24 098**, soit **58 %** du chiffre d'affaires, et ces clients sont revenus il y a 20 jours en moyenne. Le quartile 4 (16 clients) ne pèse que 5 % et n'est pas revenu depuis 153 jours en moyenne. On retrouve la loi de **Pareto** (« 80-20 », ici plutôt « 25-58 ») : une minorité de clients fait une majorité du chiffre d'affaires. Cette information change la stratégie : chouchouter le quartile 1, relancer le quartile 3, ne pas s'acharner sur le quartile 4.
+**Lecture.** Le quartile 1 (les 17 plus gros clients) dépense **14 063 \$ sur 24 098**, soit **58 %** du chiffre d'affaires, et ces clients sont revenus il y a 20 jours en moyenne. Le quartile 4 (16 clients) ne pèse que 5 % et n'est pas revenu depuis 153 jours en moyenne. On retrouve la loi de **Pareto** (« 80-20 », ici plutôt « 25-58 ») : une minorité de clients fait une majorité du chiffre d'affaires. Cette information change la stratégie : chouchouter le quartile 1, relancer le quartile 3, ne pas s'acharner sur le quartile 4.
 
 **À faire.** Remplacez `NTILE(4)` par `NTILE(10)` : quelle part du chiffre d'affaires fait le meilleur décile ?
 
@@ -4136,7 +4136,7 @@ print(json.dumps(documents[2], ensure_ascii=False))
 {"_id": 3, "date": "2025-01-04", "canal": "Réseaux", "montant": 88.2, "client": {"id": 3, "nom": "Adam Michel", "ville": "Ville F"}, "lignes": [{"produit": "Bol en céramique", "categorie": "Poterie", "quantite": 1, "prix": 17.84}, {"produit": "Vase peint à la main", "categorie": "Poterie", "quantite": 1, "prix": 64.42}, {"produit": "Savon à l'huile d'olive", "categorie": "Cosmétiques", "quantite": 1, "prix": 5.94}]}
 ```
 
-**Interroger les documents.** Les commandes d'au moins 100 € qui contiennent un bijou, en Python sur les documents, puis en SQL sur les tables : les deux réponses doivent coïncider.
+**Interroger les documents.** Les commandes d'au moins 100 \$ qui contiennent un bijou, en Python sur les documents, puis en SQL sur les tables : les deux réponses doivent coïncider.
 
 ```python
 avec_bijou = [d["_id"] for d in documents
@@ -4207,7 +4207,7 @@ La gérante veut enregistrer les **avis** des clients sur les produits. Un avis 
 
 ### Exercice 5.2 ⭐ — Filtrer (section 5.2 du livre)
 
-Combien de commandes de **plus de 100 €** ont été passées **en boutique** en **décembre 2025** ? Affichez les trois plus grosses.
+Combien de commandes de **plus de 100 \$** ont été passées **en boutique** en **décembre 2025** ? Affichez les trois plus grosses.
 
 ### Exercice 5.3 ⭐ — Agréger et joindre (section 5.2 du livre)
 
@@ -4347,7 +4347,7 @@ Ville B               8         31            1735.0         55.95
 Ville E               8         27            1538.0         56.96
 ```
 
-Ville A est en tête pour le chiffre d'affaires (6 456 €) mais pas pour le panier : c'est **Ville H** qui a le meilleur panier moyen (69,53 €), avec un nombre de commandes beaucoup plus faible (49 contre 100). Le chiffre d'affaires est le produit *nombre de commandes × panier moyen* : un fort volume de petits paniers peut battre un faible volume de gros paniers.
+Ville A est en tête pour le chiffre d'affaires (6 456 \$) mais pas pour le panier : c'est **Ville H** qui a le meilleur panier moyen (69,53 \$), avec un nombre de commandes beaucoup plus faible (49 contre 100). Le chiffre d'affaires est le produit *nombre de commandes × panier moyen* : un fort volume de petits paniers peut battre un faible volume de gros paniers.
 
 ### Corrigé 5.4
 
@@ -4371,7 +4371,7 @@ Vase peint à la main      37            2411.0
      Écharpe en soie      37            2031.0
 ```
 
-Trois produits. Mais **faible volume ne veut pas dire faible intérêt** : le petit tapis, à 120 € l'unité, ne s'est vendu qu'à 13 exemplaires et rapporte pourtant 1 593 €, plus que bien des produits très vendus. Le vase peint et l'écharpe en soie (37 unités chacun) sont même parmi les produits au plus gros chiffre d'affaires du magasin. Arrêter de les vendre serait une erreur : le bon indicateur dépend de la question (rotation, chiffre d'affaires, marge). Aucun de nos produits n'est resté invendu.
+Trois produits. Mais **faible volume ne veut pas dire faible intérêt** : le petit tapis, à 120 \$ l'unité, ne s'est vendu qu'à 13 exemplaires et rapporte pourtant 1 593 \$, plus que bien des produits très vendus. Le vase peint et l'écharpe en soie (37 unités chacun) sont même parmi les produits au plus gros chiffre d'affaires du magasin. Arrêter de les vendre serait une erreur : le bon indicateur dépend de la question (rotation, chiffre d'affaires, marge). Aucun de nos produits n'est resté invendu.
 
 ### Corrigé 5.5
 
@@ -4576,7 +4576,7 @@ FROM premiere_et_derniere;
       58                       29             61.91              57.4
 ```
 
-Sur 66 clients actifs, 58 ont recommandé au moins une fois : un **taux de réachat de 87,9 %**, excellent. Parmi eux, la moitié exactement (29 sur 58) dépense davantage lors de la dernière commande que lors de la première, et les montants moyens sont proches (61,91 € contre 57,40 €) : **pas de tendance** à dépenser plus avec le temps dans ces données (là encore, un test de comparaison de moyennes au sens du chapitre 3 serait à faire avant de conclure à autre chose que du hasard).
+Sur 66 clients actifs, 58 ont recommandé au moins une fois : un **taux de réachat de 87,9 %**, excellent. Parmi eux, la moitié exactement (29 sur 58) dépense davantage lors de la dernière commande que lors de la première, et les montants moyens sont proches (61,91 \$ contre 57,40 \$) : **pas de tendance** à dépenser plus avec le temps dans ces données (là encore, un test de comparaison de moyennes au sens du chapitre 3 serait à faire avant de conclure à autre chose que du hasard).
 
 ### Corrigé 5.10
 
@@ -4612,7 +4612,7 @@ LIMIT 3;
       1 Yann Lambert        4          1117.0
 ```
 
-Le `LEFT JOIN` est indispensable : un membre qui n'a jamais commandé n'a pas de ligne dans `ca_client` ; avec un `JOIN` ordinaire, il disparaîtrait du décompte des membres. Les trois plus gros réseaux sont ceux de Lou Michel (n° 10, 5 membres), de Paul Martin (n° 7, 4 membres) et de Yann Lambert (n° 1, 4 membres ; il est classé après Paul car on départage les ex æquo par le chiffre d'affaires). L'ambassadeur le plus **rentable** est **Paul Martin** : ses quatre filleuls ont dépensé 2 048,70 €, contre 1 117,00 € pour ceux de Yann Lambert et 808,20 € seulement pour les cinq membres du plus grand réseau, celui de Lou Michel. Le réseau le plus **grand** n'est donc pas le plus **rentable** : il faut mesurer ce qu'on veut optimiser.
+Le `LEFT JOIN` est indispensable : un membre qui n'a jamais commandé n'a pas de ligne dans `ca_client` ; avec un `JOIN` ordinaire, il disparaîtrait du décompte des membres. Les trois plus gros réseaux sont ceux de Lou Michel (n° 10, 5 membres), de Paul Martin (n° 7, 4 membres) et de Yann Lambert (n° 1, 4 membres ; il est classé après Paul car on départage les ex æquo par le chiffre d'affaires). L'ambassadeur le plus **rentable** est **Paul Martin** : ses quatre filleuls ont dépensé 2 048,70 \$, contre 1 117,00 \$ pour ceux de Yann Lambert et 808,20 \$ seulement pour les cinq membres du plus grand réseau, celui de Lou Michel. Le réseau le plus **grand** n'est donc pas le plus **rentable** : il faut mesurer ce qu'on veut optimiser.
 
 ### Corrigé 5.11
 
@@ -4704,7 +4704,7 @@ import pandas as pd
 
 df = pd.read_csv("commandes.csv")
 print("Nombre de commandes :", len(df))
-print("Montant moyen :", round(df["montant"].mean(), 2), "€")
+print("Montant moyen :", round(df["montant"].mean(), 2), "$")
 FIN
 python analyse.py
 git status
@@ -4712,7 +4712,7 @@ git status
 <!--sortie-->
 ```text
 Nombre de commandes : 400
-Montant moyen : 60.25 €
+Montant moyen : 60.25 $
 On branch main
 
 No commits yet
@@ -4741,8 +4741,8 @@ git log --oneline
 ```text
 A  analyse.py
 ?? commandes.csv
-1a81aa5 Ajout du fichier de données (400 commandes)
-07eefcb Premier script : montant moyen des commandes
+910dc4d Ajout du fichier de données (400 commandes)
+2fcbe1c Premier script : montant moyen des commandes
 ```
 
 `git status --short` affiche une lettre par fichier : `A` (ajouté à l'index) pour `analyse.py`, `??` (non suivi) pour `commandes.csv`. Après les deux commits, `git log --oneline` montre une ligne par version.
@@ -4770,14 +4770,14 @@ git cat-file -p 'HEAD^{tree}'
 ```
 <!--sortie-->
 ```text
-tree 25e41e984c9bfc34cd88069b6821dcf2a9176257
-parent 07eefcb2bdc2698f8f0e9eb534afa347c96a5088
+tree 55e8739f158e53b8a1f0e7c9bd4242b3acd02573
+parent 2fcbe1c295ed294639f24f6a947daa3e5156e895
 author La gérante <gerante@boutique.example> 1772442000 +0100
 committer La gérante <gerante@boutique.example> 1772442000 +0100
 
 Ajout du fichier de données (400 commandes)
 ---
-100644 blob e6c6d1eb7801facd05a2164e7d875a2e82b1f3e0	analyse.py
+100644 blob 80a6cea9825c8e63fce3019571e3a2ee3ff283be	analyse.py
 100644 blob 3872f3a74145a4a12a3c77704adfe45a309b6f7b	commandes.csv
 ```
 
@@ -4798,13 +4798,13 @@ git diff
 ```text
  M analyse.py
 diff --git a/analyse.py b/analyse.py
-index e6c6d1e..7d5d285 100644
+index 80a6cea..14ebe0f 100644
 --- a/analyse.py
 +++ b/analyse.py
 @@ -3,3 +3,6 @@ import pandas as pd
  df = pd.read_csv("commandes.csv")
  print("Nombre de commandes :", len(df))
- print("Montant moyen :", round(df["montant"].mean(), 2), "€")
+ print("Montant moyen :", round(df["montant"].mean(), 2), "$")
 +print()
 +print("Montant moyen par canal :")
 +print(df.groupby("canal")["montant"].mean().round(2))
@@ -4822,7 +4822,7 @@ git show --stat HEAD~1 | head -n 8
 <!--sortie-->
 ```text
 Nombre de commandes : 400
-Montant moyen : 60.25 €
+Montant moyen : 60.25 $
 
 Montant moyen par canal :
 canal
@@ -4830,7 +4830,7 @@ Boutique    74.81
 Réseaux     49.01
 Site        59.50
 Name: montant, dtype: float64
-commit 511c5a6e737e6dde7fee3937a80290aa5e92e0d7
+commit 8039f0b297f718c62fe93150211dd7423b2601d3
 Author: La gérante <gerante@boutique.example>
 Date:   Mon Mar 2 10:00:00 2026 +0100
 
@@ -4839,10 +4839,10 @@ Date:   Mon Mar 2 10:00:00 2026 +0100
  analyse.py | 3 +++
  1 file changed, 3 insertions(+)
 
-commit 1a81aa5eef7d5801ef4e929907514907fe0db2c8
+commit 910dc4d69ee51855469f815c523d19c6a06384b4
 Author: La gérante <gerante@boutique.example>
 Date:   Mon Mar 2 10:00:00 2026 +0100
-commit 1a81aa5eef7d5801ef4e929907514907fe0db2c8
+commit 910dc4d69ee51855469f815c523d19c6a06384b4
 Author: La gérante <gerante@boutique.example>
 Date:   Mon Mar 2 10:00:00 2026 +0100
 
@@ -4865,11 +4865,11 @@ python analyse.py | head -n 2
 ```
 <!--sortie-->
 ```text
-256 analyse.py
+254 analyse.py
 0 analyse.py
-256 analyse.py
+254 analyse.py
 Nombre de commandes : 400
-Montant moyen : 60.25 €
+Montant moyen : 60.25 $
 ```
 
 `wc -c` compte les octets. La ligne `> analyse.py` **vide** le fichier : 0 octet, et le script n'affiche plus rien. `git restore` ramène le fichier à l'état du dernier commit. Ce que Git n'a jamais photographié, il ne peut pas le retrouver : **commits petits et fréquents**.
@@ -4885,14 +4885,14 @@ python analyse.py | tail -n 1
 ```
 <!--sortie-->
 ```text
-[main fe75e16] Revert "Ligne de debug oubliée"
+[main df03da6] Revert "Ligne de debug oubliée"
  Date: Mon Mar 2 10:00:00 2026 +0100
  1 file changed, 1 deletion(-)
-fe75e16  Revert "Ligne de debug oubliée"
-c057bea  Ligne de debug oubliée
-511c5a6  Ajout du montant moyen par canal
-1a81aa5  Ajout du fichier de données (400 commandes)
-07eefcb  Premier script : montant moyen des commandes
+df03da6  Revert "Ligne de debug oubliée"
+a1d9557  Ligne de debug oubliée
+8039f0b  Ajout du montant moyen par canal
+910dc4d  Ajout du fichier de données (400 commandes)
+2fcbe1c  Premier script : montant moyen des commandes
 Name: montant, dtype: float64
 ```
 
@@ -4907,13 +4907,13 @@ git switch main
 ```
 <!--sortie-->
 ```text
-HEAD is now at 1a81aa5 Ajout du fichier de données (400 commandes)
+HEAD is now at 910dc4d Ajout du fichier de données (400 commandes)
 import pandas as pd
 
 df = pd.read_csv("commandes.csv")
 print("Nombre de commandes :", len(df))
-print("Montant moyen :", round(df["montant"].mean(), 2), "€")
-Previous HEAD position was 1a81aa5 Ajout du fichier de données (400 commandes)
+print("Montant moyen :", round(df["montant"].mean(), 2), "$")
+Previous HEAD position was 910dc4d Ajout du fichier de données (400 commandes)
 Switched to branch 'main'
 ```
 
@@ -4994,19 +4994,19 @@ L'étoile `*` marque la branche courante. Travaillons dessus : on ajoute un seui
 ```bash
 cat >> analyse.py <<'FIN'
 
-SEUIL = 80  # seuil de livraison gratuite (€)
+SEUIL = 80  # seuil de livraison gratuite ($)
 part = (df["montant"] >= SEUIL).mean()
-print(f"Part des commandes dès {SEUIL} € : {part:.1%}")
+print(f"Part des commandes dès {SEUIL} $ : {part:.1%}")
 FIN
 python analyse.py | tail -n 2
-git commit -q -am "Seuil de livraison gratuite à 80 €"
+git commit -q -am "Seuil de livraison gratuite à 80 $"
 git switch main
 tail -n 3 analyse.py
 ```
 <!--sortie-->
 ```text
 Name: montant, dtype: float64
-Part des commandes dès 80 € : 21.8%
+Part des commandes dès 80 $ : 21.8%
 Switched to branch 'main'
 print()
 print("Montant moyen par canal :")
@@ -5024,23 +5024,23 @@ git branch -d seuil-livraison
 ```
 <!--sortie-->
 ```text
-Updating 9687a07..247efd8
+Updating 1802380..3b880d9
 Fast-forward
  analyse.py | 4 ++++
  1 file changed, 4 insertions(+)
-* 247efd8 Seuil de livraison gratuite à 80 €
-* 9687a07 Ajout du .gitignore
-* fe75e16 Revert "Ligne de debug oubliée"
-* c057bea Ligne de debug oubliée
-Deleted branch seuil-livraison (was 247efd8).
+* 3b880d9 Seuil de livraison gratuite à 80 $
+* 1802380 Ajout du .gitignore
+* df03da6 Revert "Ligne de debug oubliée"
+* a1d9557 Ligne de debug oubliée
+Deleted branch seuil-livraison (was 3b880d9).
 ```
 
-**Les deux ont bougé : fusion automatique.** Sam teste un seuil plus bas (60 €) sur sa branche ; la gérante, en parallèle sur `main`, ajoute une moyenne de satisfaction.
+**Les deux ont bougé : fusion automatique.** Sam teste un seuil plus bas (60 \$) sur sa branche ; la gérante, en parallèle sur `main`, ajoute une moyenne de satisfaction.
 
 ```bash
 git switch -c seuil-sam
-sed -i 's/^SEUIL = 80.*/SEUIL = 60  # seuil proposé par Sam (€)/' analyse.py
-git commit -q -am "Seuil à 60 € (proposition de Sam)"
+sed -i 's/^SEUIL = 80.*/SEUIL = 60  # seuil proposé par Sam ($)/' analyse.py
+git commit -q -am "Seuil à 60 $ (proposition de Sam)"
 git switch main
 cat >> analyse.py <<'FIN'
 
@@ -5053,10 +5053,10 @@ git log --oneline --graph --all | head -n 4
 ```text
 Switched to a new branch 'seuil-sam'
 Switched to branch 'main'
-* 112a992 Ajout de la satisfaction moyenne
-| * b82cc85 Seuil à 60 € (proposition de Sam)
+* 610b4a8 Ajout de la satisfaction moyenne
+| * 99163dd Seuil à 60 $ (proposition de Sam)
 |/  
-* 247efd8 Seuil de livraison gratuite à 80 €
+* 3b880d9 Seuil de livraison gratuite à 80 $
 ```
 
 Le graphe a la forme d'un « Y » : les deux branches sont parties du même commit et ont chacune avancé. Fusionnons celle de Sam :
@@ -5072,27 +5072,27 @@ Auto-merging analyse.py
 Merge made by the 'ort' strategy.
  analyse.py | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
-*   752a0ca Merge branch 'seuil-sam'
+*   ce1cf6f Merge branch 'seuil-sam'
 |\  
-| * b82cc85 Seuil à 60 € (proposition de Sam)
-* | 112a992 Ajout de la satisfaction moyenne
+| * 99163dd Seuil à 60 $ (proposition de Sam)
+* | 610b4a8 Ajout de la satisfaction moyenne
 |/  
 Name: montant, dtype: float64
-Part des commandes dès 60 € : 41.0%
+Part des commandes dès 60 $ : 41.0%
 Satisfaction moyenne : 3.96
 ```
 
 Git a réussi **automatiquement** : les deux changements portaient sur des zones différentes du fichier. Il a créé un **commit de fusion** à deux parents. Python confirme que le script fonctionne et applique bien les deux modifications.
 
-**Un conflit.** Un conflit survient quand deux branches modifient **la même ligne** de façons différentes. La gérante veut un seuil de 70 €, Sam de 65 €.
+**Un conflit.** Un conflit survient quand deux branches modifient **la même ligne** de façons différentes. La gérante veut un seuil de 70 \$, Sam de 65 \$.
 
 ```bash
 git switch -c seuil-gerante
-sed -i 's/^SEUIL = .*/SEUIL = 70  # seuil retenu par la gérante (€)/' analyse.py
-git commit -q -am "Seuil à 70 €"
+sed -i 's/^SEUIL = .*/SEUIL = 70  # seuil retenu par la gérante ($)/' analyse.py
+git commit -q -am "Seuil à 70 $"
 git switch main
-sed -i 's/^SEUIL = .*/SEUIL = 65  # compromis de Sam (€)/' analyse.py
-git commit -q -am "Seuil à 65 €"
+sed -i 's/^SEUIL = .*/SEUIL = 65  # compromis de Sam ($)/' analyse.py
+git commit -q -am "Seuil à 65 $"
 git merge --no-edit seuil-gerante
 ```
 <!--sortie-->
@@ -5114,15 +5114,15 @@ grep -n -A6 '<<<<<<<' analyse.py
 ```text
 UU analyse.py
 10:<<<<<<< HEAD
-11-SEUIL = 65  # compromis de Sam (€)
+11-SEUIL = 65  # compromis de Sam ($)
 12-=======
-13-SEUIL = 70  # seuil retenu par la gérante (€)
+13-SEUIL = 70  # seuil retenu par la gérante ($)
 14->>>>>>> seuil-gerante
 15-part = (df["montant"] >= SEUIL).mean()
-16-print(f"Part des commandes dès {SEUIL} € : {part:.1%}")
+16-print(f"Part des commandes dès {SEUIL} $ : {part:.1%}")
 ```
 
-Git a écrit, autour de la ligne litigieuse, trois **marqueurs** : `<<<<<<< HEAD` (version de la branche où l'on se trouve : 65 €), `=======` (séparation) et `>>>>>>> seuil-gerante` (version qu'on fusionne : 70 €). Résoudre le conflit, c'est **éditer le fichier** pour ne garder que ce qu'on veut (ici, après discussion, 70 €), supprimer les marqueurs, déclarer le conflit réglé avec `git add`, et conclure par un commit.
+Git a écrit, autour de la ligne litigieuse, trois **marqueurs** : `<<<<<<< HEAD` (version de la branche où l'on se trouve : 65 \$), `=======` (séparation) et `>>>>>>> seuil-gerante` (version qu'on fusionne : 70 \$). Résoudre le conflit, c'est **éditer le fichier** pour ne garder que ce qu'on veut (ici, après discussion, 70 \$), supprimer les marqueurs, déclarer le conflit réglé avec `git add`, et conclure par un commit.
 
 ```bash
 sed -i '/^<<<<<<< /d; /^=======$/d; /^>>>>>>> /d; /^SEUIL = 65/d' analyse.py
@@ -5135,20 +5135,20 @@ git branch -d seuil-sam seuil-gerante
 ```
 <!--sortie-->
 ```text
-10:SEUIL = 70  # seuil retenu par la gérante (€)
+10:SEUIL = 70  # seuil retenu par la gérante ($)
 Name: montant, dtype: float64
-Part des commandes dès 70 € : 29.2%
+Part des commandes dès 70 $ : 29.2%
 Satisfaction moyenne : 3.96
-*   0f9316c Merge branch 'seuil-gerante'
+*   89a4923 Merge branch 'seuil-gerante'
 |\  
-| * ec2c633 Seuil à 70 €
-* | 56af79a Seuil à 65 €
+| * 5859e9a Seuil à 70 $
+* | 6ea25e6 Seuil à 65 $
 |/  
-*   752a0ca Merge branch 'seuil-sam'
+*   ce1cf6f Merge branch 'seuil-sam'
 |\  
-| * b82cc85 Seuil à 60 € (proposition de Sam)
-Deleted branch seuil-sam (was b82cc85).
-Deleted branch seuil-gerante (was ec2c633).
+| * 99163dd Seuil à 60 $ (proposition de Sam)
+Deleted branch seuil-sam (was 99163dd).
+Deleted branch seuil-gerante (was 5859e9a).
 ```
 
 (Le long `sed` enlève les trois lignes de marqueurs et la ligne de la version de Sam. Avec un éditeur comme VS Code, vous cliquez sur « Accepter la modification actuelle / entrante » ; le principe est identique.) Avant de valider, **toujours relancer le code**.
@@ -5197,7 +5197,7 @@ python analyse.py | tail -n 1
 ```text
 Sam : Ajout du nombre de commandes Réseaux
 La gérante : Merge branch 'seuil-gerante'
-La gérante : Seuil à 65 €
+La gérante : Seuil à 65 $
 Commandes Réseaux : 138
 ```
 
@@ -5402,7 +5402,7 @@ Pour obtenir un fichier HTML, remplacez `markdown` par `html` ; pour un PDF, `--
 
 **Objectif.** Reproduire le piège principal des notebooks (l'état caché), puis écrire deux petits outils : un détecteur de notebooks douteux et un nettoyeur de sorties avant commit. *À la suite de l'application 6.4 (le notebook `nb` est réutilisé). Sections du livre : 6.2.3, 6.2.4, 6.2.6.*
 
-**Simuler un noyau.** Un dictionnaire `memoire` joue la mémoire du noyau, `executer` joue le rôle de `Maj + Entrée`. Trois cellules calculent le prix d'une commande : trois articles à 50 €, TVA à 19 %.
+**Simuler un noyau.** Un dictionnaire `memoire` joue la mémoire du noyau, `executer` joue le rôle de `Maj + Entrée`. Trois cellules calculent le prix d'une commande : trois articles à 50 \$, TVA à 19 %.
 
 ```python
 memoire = {}
@@ -5413,17 +5413,17 @@ def executer(code):
 cellules = {
     "A": "prix_unitaire = 50",
     "B": "total = prix_unitaire * 3 * 1.19",
-    "C": "print('Total TTC :', round(total, 2), '€')",
+    "C": "print('Total TTC :', round(total, 2), '$')",
 }
 for nom in "ABC":                       # exécution normale : A, puis B, puis C
     executer(cellules[nom])
 ```
 <!--sortie-->
 ```text
-Total TTC : 178.5 €
+Total TTC : 178.5 $
 ```
 
-Le total attendu est $50\times3\times1{,}19=178{,}5$ €. Maintenant la gérante corrige le prix à 80 €, relance A, puis C… en **oubliant B** :
+Le total attendu est $50\times3\times1{,}19=178{,}5$ \$. Maintenant la gérante corrige le prix à 80 \$, relance A, puis C… en **oubliant B** :
 
 ```python
 cellules["A"] = "prix_unitaire = 80"
@@ -5432,10 +5432,10 @@ executer(cellules["C"])                 # on relance C, mais pas B !
 ```
 <!--sortie-->
 ```text
-Total TTC : 178.5 €
+Total TTC : 178.5 $
 ```
 
-Le total est **toujours 178,5 €** : la variable `total` en mémoire date de l'ancienne exécution de B. Voici ce que donne une exécution propre, sur un noyau neuf :
+Le total est **toujours 178,5 \$** : la variable `total` en mémoire date de l'ancienne exécution de B. Voici ce que donne une exécution propre, sur un noyau neuf :
 
 ```python
 memoire = {}
@@ -5445,11 +5445,11 @@ print("Vérification à la main :", 80 * 3 * 1.19)
 ```
 <!--sortie-->
 ```text
-Total TTC : 285.6 €
+Total TTC : 285.6 $
 Vérification à la main : 285.59999999999997
 ```
 
-Le vrai total est **285,6 €**. (La ligne de vérification affiche `285.59999999999997` : l'artefact de virgule flottante vu en 1.5.) **Second exemple : la cellule supprimée.** La gérante définit une remise dans une cellule, l'utilise plus bas, puis supprime la cellule de la remise « pour faire propre » : tout marche encore, jusqu'à ce qu'un collègue ouvre le notebook.
+Le vrai total est **285,6 \$**. (La ligne de vérification affiche `285.59999999999997` : l'artefact de virgule flottante vu en 1.5.) **Second exemple : la cellule supprimée.** La gérante définit une remise dans une cellule, l'utilise plus bas, puis supprime la cellule de la remise « pour faire propre » : tout marche encore, jusqu'à ce qu'un collègue ouvre le notebook.
 
 ```python
 memoire = {}
@@ -5624,13 +5624,13 @@ Site,217.1,7,4
 Le pipeline de la deuxième ligne : `tail -n +2` supprime l'en-tête, `cut -d, -f1` garde la colonne des canaux, `sort` regroupe, `uniq -c` compte, `sort -rn` classe. La troisième trie sur la 2ᵉ colonne (`-k2`), numériquement (`-n`), de la plus grande à la plus petite (`-r`) : la plus grosse commande atteint le maximum vu avec `describe()` au chapitre 3. Pour le montant moyen, il faut calculer, ce que fait `awk` : `$2` désigne la 2ᵉ colonne, `NR` le numéro de ligne.
 
 ```bash
-awk -F, 'NR > 1 { somme += $2; n++ } END { printf "montant moyen : %.2f € sur %d commandes\n", somme/n, n }' commandes.csv
+awk -F, 'NR > 1 { somme += $2; n++ } END { printf "montant moyen : %.2f $ sur %d commandes\n", somme/n, n }' commandes.csv
 awk -F, 'NR > 1 { somme[$1] += $2; n[$1]++ }
          END { for (canal in n) printf "%-10s %.2f\n", canal, somme[canal]/n[canal] }' commandes.csv | sort
 ```
 <!--sortie-->
 ```text
-montant moyen : 60.25 € sur 400 commandes
+montant moyen : 60.25 $ sur 400 commandes
 Boutique   74.81
 Réseaux    49.01
 Site       59.50
@@ -5660,7 +5660,7 @@ code de sortie : 2
 ls: cannot access 'donnees/inexistant.csv': No such file or directory
 ```
 
-**Pour aller plus loin.** Écrivez, avec seulement des outils du terminal, la liste des commandes de plus de 150 € livrées en plus de 5 jours (colonnes 2 et 3), puis comptez-les.
+**Pour aller plus loin.** Écrivez, avec seulement des outils du terminal, la liste des commandes de plus de 150 \$ livrées en plus de 5 jours (colonnes 2 et 3), puis comptez-les.
 
 ### Application 6.7 — Un outil en ligne de commande, avec ses codes de sortie
 
@@ -6027,13 +6027,13 @@ print('title: "Les ventes de la boutique"')
 print("lang: fr")
 print("---")
 print()
-print(f"Le fichier contient **{n} commandes**. Le montant moyen est de **{fr(m.mean())} €** "
-      f"(intervalle de confiance à 95 % : de {fr(m.mean() - marge)} à {fr(m.mean() + marge)} €), "
-      f"et la médiane de **{fr(m.median())} €**.")
+print(f"Le fichier contient **{n} commandes**. Le montant moyen est de **{fr(m.mean())} $** "
+      f"(intervalle de confiance à 95 % : de {fr(m.mean() - marge)} à {fr(m.mean() + marge)} $), "
+      f"et la médiane de **{fr(m.median())} $**.")
 print()
 print("L'intervalle est calculé par $\\bar{x} \\pm 1{,}96\\,\\frac{s}{\\sqrt{n}}$.")
 print()
-print("| Canal | Commandes | Montant moyen (€) |")
+print("| Canal | Commandes | Montant moyen ($) |")
 print("|:------|----------:|-------------------:|")
 for canal, ligne in par_canal.iterrows():
     print(f"| {canal} | {int(ligne['count'])} | {fr(ligne['mean'])} |")
@@ -6050,11 +6050,11 @@ title: "Les ventes de la boutique"
 lang: fr
 ---
 
-Le fichier contient **400 commandes**. Le montant moyen est de **60,25 €** (intervalle de confiance à 95 % : de 56,52 à 63,97 €), et la médiane de **51,00 €**.
+Le fichier contient **400 commandes**. Le montant moyen est de **60,25 $** (intervalle de confiance à 95 % : de 56,52 à 63,97 $), et la médiane de **51,00 $**.
 
 L'intervalle est calculé par $\bar{x} \pm 1{,}96\,\frac{s}{\sqrt{n}}$.
 
-| Canal | Commandes | Montant moyen (€) |
+| Canal | Commandes | Montant moyen ($) |
 |:------|----------:|-------------------:|
 | Boutique | 114 | 74,81 |
 | Réseaux | 138 | 49,01 |
@@ -6074,13 +6074,13 @@ head -c 5 rapports/rapport-ventes.pdf; echo
 <!--sortie-->
 ```text
 [WARNING] Could not convert TeX math \bar{x} \pm 1{,}96\,\frac{s}{\sqrt{n}}, rendering as TeX
-Le fichier contient 400 commandes. Le montant moyen est de 60,25 €
-(intervalle de confiance à 95 % : de 56,52 à 63,97 €), et la médiane de
-51,00 €.
+Le fichier contient 400 commandes. Le montant moyen est de 60,25 $
+(intervalle de confiance à 95 % : de 56,52 à 63,97 $), et la médiane de
+51,00 $.
 
 L’intervalle est calculé par $\bar{x} \pm 1{,}96\,\frac{s}{\sqrt{n}}$.
 
-  Canal        Commandes   Montant moyen (€)
+  Canal        Commandes   Montant moyen ($)
   ---------- ----------- -------------------
   Boutique           114               74,81
   Réseaux            138               49,01
@@ -6643,7 +6643,7 @@ df = pd.read_csv(sys.argv[1])
 print("# Rapport sur les ventes")
 print()
 print(f"- Commandes : {len(df)}")
-print(f"- Montant moyen : {df['montant'].mean():.2f} €")
+print(f"- Montant moyen : {df['montant'].mean():.2f} $")
 print(f"- Satisfaction moyenne : {df['satisfaction'].mean():.2f} / 5")
 FIN
 ```
@@ -6667,7 +6667,7 @@ python src/rapport.py donnees/commandes.csv > rapports/rapport.md
 # Rapport sur les ventes
 
 - Commandes : 400
-- Montant moyen : 60.25 €
+- Montant moyen : 60.25 $
 - Satisfaction moyenne : 3.96 / 5
 ```
 
@@ -6682,7 +6682,7 @@ git status --short
 ```
 <!--sortie-->
 ```text
-ee53fd3 Projet de rapport reproductible
+ed4af10 Projet de rapport reproductible
 ```
 
 Il ne reste rien d'« en attente » (`git status` est vide). Passons à la **preuve** : un collègue clone le dépôt dans un dossier tout neuf, vérifie l'intégrité des données, reconstruit le rapport (après avoir supprimé le rapport cloné, pour être sûr que `make` le refabrique), et compare :
@@ -6947,7 +6947,7 @@ for canal in ["Boutique", "Site", "Réseaux"]:
     bas += ca[canal].to_numpy()
 ax1.set_xticks(range(1, 13))
 ax1.set_xticklabels(noms_mois, fontsize=8)
-ax1.set_ylabel("chiffre d'affaires (€)")
+ax1.set_ylabel("chiffre d'affaires ($)")
 ax1.set_title("Chiffre d'affaires mensuel, par canal")
 ax1.legend(frameon=False, ncol=3, loc="upper left", fontsize=8)
 ax1.grid(axis="x", visible=False)
@@ -6986,8 +6986,8 @@ figure enregistrée
 
 **Ce que montrent ces chiffres pour la question 1.** (Les nombres ci-dessous sont lus dans les sorties précédentes.)
 
-- Le chiffre d'affaires de l'année est de **24 098,30 €** pour 400 commandes (panier moyen **60,25 €**), que reconnaîtront les lecteurs du chapitre 3.
-- L'activité est **très saisonnière** : le creux est en janvier (996 €) et le pic en décembre (3 325 €), soit **un facteur 3,3** entre les deux. L'été est un plateau élevé (mai à août), suivi d'une chute en septembre-octobre, puis d'un rebond à l'approche des fêtes.
+- Le chiffre d'affaires de l'année est de **24 098,30 \$** pour 400 commandes (panier moyen **60,25 \$**), que reconnaîtront les lecteurs du chapitre 3.
+- L'activité est **très saisonnière** : le creux est en janvier (996 \$) et le pic en décembre (3 325 \$), soit **un facteur 3,3** entre les deux. L'été est un plateau élevé (mai à août), suivi d'une chute en septembre-octobre, puis d'un rebond à l'approche des fêtes.
 - **Aucun canal ne domine.** La boutique et le site pèsent chacun environ un tiers du chiffre d'affaires ; le canal Réseaux (réseaux sociaux), avec un nombre de commandes comparable (138, contre 148 pour le site et 114 en boutique), pèse moins (28 %) : ses paniers sont plus petits. C'est précisément le point de la question 2.
 
 Une remarque sur le graphique de droite : le dernier palier (9 jours et plus) a un intervalle de confiance **très large**, parce qu'il ne contient que quelques commandes. Un point isolé ne prouve rien ; c'est la **tendance d'ensemble** des cinq paliers qui est convaincante. Nous la chiffrons à l'étape 4.
@@ -7010,7 +7010,7 @@ for a, b in paires:
     res = stats.ttest_ind(x, y, equal_var=False)              # test de Welch
     ic = res.confidence_interval(0.95)                         # IC à 95 % de l'écart de moyennes
     s_commun = np.sqrt(((len(x) - 1) * x.var(ddof=1) + (len(y) - 1) * y.var(ddof=1)) / (len(x) + len(y) - 2))
-    lignes.append({"comparaison": f"{a} - {b}", "ecart_eur": x.mean() - y.mean(),
+    lignes.append({"comparaison": f"{a} - {b}", "ecart_usd": x.mean() - y.mean(),
                    "ic95_bas": ic.low, "ic95_haut": ic.high, "p_brute": res.pvalue,
                    "d_de_Cohen": (x.mean() - y.mean()) / s_commun})
 tab = pd.DataFrame(lignes)
@@ -7035,15 +7035,15 @@ with pd.option_context("display.float_format", "{:.4g}".format, "display.width",
 ```
 <!--sortie-->
 ```text
-       comparaison  ecart_eur  ic95_bas  ic95_haut   p_brute  d_de_Cohen    p_holm
+       comparaison  ecart_usd  ic95_bas  ic95_haut   p_brute  d_de_Cohen    p_holm
 Boutique - Réseaux       25.8     16.66      34.94 8.016e-08      0.7222 2.405e-07
    Boutique - Site      15.31     5.571      25.04  0.002188      0.3889  0.004377
     Site - Réseaux      10.49     2.393      18.59    0.0113      0.2996    0.0113
 ```
 
-> 📐 **Lire le tableau.** `ecart_eur` est la différence de paniers moyens ; `ic95_bas` et `ic95_haut` encadrent la différence **réelle** avec 95 % de confiance (au sens du 3.3 : la *méthode* encadre la vérité dans 95 % des cas). Le **d de Cohen** exprime l'écart en nombre d'écarts-types : environ 0,2 est « petit », 0,5 « moyen », 0,8 « grand ». Enfin `p_holm` est la p-valeur **après** correction des comparaisons multiples : c'est elle que l'on compare à 0,05.
+> 📐 **Lire le tableau.** `ecart_usd` est la différence de paniers moyens ; `ic95_bas` et `ic95_haut` encadrent la différence **réelle** avec 95 % de confiance (au sens du 3.3 : la *méthode* encadre la vérité dans 95 % des cas). Le **d de Cohen** exprime l'écart en nombre d'écarts-types : environ 0,2 est « petit », 0,5 « moyen », 0,8 « grand ». Enfin `p_holm` est la p-valeur **après** correction des comparaisons multiples : c'est elle que l'on compare à 0,05.
 
-Les trois écarts sont tous significatifs, même après correction. Mais les p-valeurs ne disent pas à quel point ces écarts comptent : le tableau montre qu'ils sont **de tailles très différentes**. L'écart entre la boutique et Réseaux est d'environ 26 € par commande (un d de Cohen de plus de 0,7 : une différence franchement visible), alors que l'écart Site–Réseaux est de l'ordre de 10 € (un d autour de 0,3, plutôt petit).
+Les trois écarts sont tous significatifs, même après correction. Mais les p-valeurs ne disent pas à quel point ces écarts comptent : le tableau montre qu'ils sont **de tailles très différentes**. L'écart entre la boutique et Réseaux est d'environ 26 \$ par commande (un d de Cohen de plus de 0,7 : une différence franchement visible), alors que l'écart Site–Réseaux est de l'ordre de 10 \$ (un d autour de 0,3, plutôt petit).
 
 Les montants sont **asymétriques** (3.1.3 : la moyenne est tirée par quelques gros paniers). Vérifions que la conclusion ne dépend pas de ce choix en comparant aussi les **médianes**, avec un **bootstrap** (3.3.5) :
 
@@ -7055,13 +7055,13 @@ diffs = np.empty(B)
 for k in range(B):
     diffs[k] = np.median(rng.choice(x, len(x))) - np.median(rng.choice(y, len(y)))
 bas, haut = np.percentile(diffs, [2.5, 97.5])
-print(f"médiane Boutique : {np.median(x):.2f} €   médiane Réseaux : {np.median(y):.2f} €")
-print(f"écart de médianes : {np.median(x) - np.median(y):.2f} €   IC95 bootstrap : [{bas:.1f} ; {haut:.1f}]")
+print(f"médiane Boutique : {np.median(x):.2f} $   médiane Réseaux : {np.median(y):.2f} $")
+print(f"écart de médianes : {np.median(x) - np.median(y):.2f} $   IC95 bootstrap : [{bas:.1f} ; {haut:.1f}]")
 ```
 <!--sortie-->
 ```text
-médiane Boutique : 64.85 €   médiane Réseaux : 41.50 €
-écart de médianes : 23.35 €   IC95 bootstrap : [14.6 ; 31.6]
+médiane Boutique : 64.85 $   médiane Réseaux : 41.50 $
+écart de médianes : 23.35 $   IC95 bootstrap : [14.6 ; 31.6]
 ```
 
 L'écart de médianes est du même ordre que l'écart de moyennes, et son intervalle exclut nettement zéro : la conclusion est **robuste**.
@@ -7275,14 +7275,14 @@ rapport1 = f"""RAPPORT 2025 : LA BOUTIQUE
 {"=" * 60}
 
 1. L'année en bref
-   - Chiffre d'affaires : {fr(ca_total)} € pour {int(total.loc[0, 'commandes'])} commandes
-     (panier moyen : {fr(total.loc[0, 'panier_moyen'])} €).
-   - Un rythme très saisonnier : creux en {mois_fr[int(mois_creux['mois']) - 1]} ({fr(mois_creux['ca'], 0)} €),
-     pic en {mois_fr[int(mois_pic['mois']) - 1]} ({fr(mois_pic['ca'], 0)} €).
+   - Chiffre d'affaires : {fr(ca_total)} $ pour {int(total.loc[0, 'commandes'])} commandes
+     (panier moyen : {fr(total.loc[0, 'panier_moyen'])} $).
+   - Un rythme très saisonnier : creux en {mois_fr[int(mois_creux['mois']) - 1]} ({fr(mois_creux['ca'], 0)} $),
+     pic en {mois_fr[int(mois_pic['mois']) - 1]} ({fr(mois_pic['ca'], 0)} $).
 
 2. Les clients des réseaux sociaux dépensent-ils moins ?
-   - Oui : un panier venu des réseaux sociaux est inférieur de {fr(t_bi['ecart_eur'], 1)} € à un panier en boutique
-     (intervalle de confiance à 95 % : de {fr(t_bi['ic95_bas'], 1)} à {fr(t_bi['ic95_haut'], 1)} €).
+   - Oui : un panier venu des réseaux sociaux est inférieur de {fr(t_bi['ecart_usd'], 1)} $ à un panier en boutique
+     (intervalle de confiance à 95 % : de {fr(t_bi['ic95_bas'], 1)} à {fr(t_bi['ic95_haut'], 1)} $).
    - Cet écart n'est pas dû au hasard (p corrigée < 0,001) et il est franc (d de Cohen = {fr(t_bi['d_de_Cohen'])}).
    - Attention : nous ne connaissons ni les marges, ni le temps passé. Un panier plus petit
      ne veut pas dire un canal moins rentable.
@@ -7314,14 +7314,14 @@ RAPPORT 2025 : LA BOUTIQUE
 ============================================================
 
 1. L'année en bref
-   - Chiffre d'affaires : 24 098,30 € pour 400 commandes
-     (panier moyen : 60,25 €).
-   - Un rythme très saisonnier : creux en janvier (996 €),
-     pic en décembre (3 325 €).
+   - Chiffre d'affaires : 24 098,30 $ pour 400 commandes
+     (panier moyen : 60,25 $).
+   - Un rythme très saisonnier : creux en janvier (996 $),
+     pic en décembre (3 325 $).
 
 2. Les clients des réseaux sociaux dépensent-ils moins ?
-   - Oui : un panier venu des réseaux sociaux est inférieur de 25,8 € à un panier en boutique
-     (intervalle de confiance à 95 % : de 16,7 à 34,9 €).
+   - Oui : un panier venu des réseaux sociaux est inférieur de 25,8 $ à un panier en boutique
+     (intervalle de confiance à 95 % : de 16,7 à 34,9 $).
    - Cet écart n'est pas dû au hasard (p corrigée < 0,001) et il est franc (d de Cohen = 0,72).
    - Attention : nous ne connaissons ni les marges, ni le temps passé. Un panier plus petit
      ne veut pas dire un canal moins rentable.
@@ -7399,7 +7399,7 @@ Une étude honnête se termine par ses **limites** :
 
 5. Une maladie touche 1 % de la population. Un test la détecte dans 90 % des cas, mais donne un faux positif chez 5 % des personnes saines. Vous êtes positif : quelle est la probabilité d'être malade ?
 6. Quelle différence entre la loi des grands nombres et le théorème central limite ?
-7. Les montants de commandes ont un écart-type de 38 €. Quel est l'écart-type de la **moyenne** de 400 commandes ?
+7. Les montants de commandes ont un écart-type de 38 \$. Quel est l'écart-type de la **moyenne** de 400 commandes ?
 8. Quelle loi pour (a) le nombre de commandes reçues en une heure ; (b) le fait qu'une commande soit retournée ou non ?
 
 ### Statistique (chapitre 3)
@@ -7409,7 +7409,7 @@ Une étude honnête se termine par ses **limites** :
 11. Qu'est-ce qu'une p-valeur ? Citez une mauvaise interprétation fréquente.
 12. On réalise 20 tests indépendants au seuil de 5 %, alors qu'**aucun** effet n'existe. Combien de faux positifs attend-on, et quelle est la probabilité d'en obtenir **au moins un** ?
 13. Quand préférer la médiane à la moyenne ?
-14. Un test donne $p = 10^{-9}$ pour une différence de 0,3 € entre deux paniers moyens. Doit-on s'en réjouir ?
+14. Un test donne $p = 10^{-9}$ pour une différence de 0,3 \$ entre deux paniers moyens. Doit-on s'en réjouir ?
 
 ### Programmation (chapitre 4)
 
@@ -7455,7 +7455,7 @@ p_positif = sensibilite * prevalence + faux_positifs * (1 - prevalence)
 print(f"Q5  P(malade | test positif) = {sensibilite * prevalence / p_positif:.4f}")
 
 # Q7 : écart-type d'une moyenne
-print(f"Q7  38 / sqrt(400) = {38 / math.sqrt(400):.2f} €")
+print(f"Q7  38 / sqrt(400) = {38 / math.sqrt(400):.2f} $")
 
 # Q12 : tests multiples
 print(f"Q12 faux positifs attendus : {20 * 0.05:.0f} ; P(au moins un) = {1 - 0.95 ** 20:.4f}")
@@ -7468,7 +7468,7 @@ print("Q19 comparaisons max pour 1 000 000 éléments :", math.ceil(math.log2(1_
 Q3  0.1 + 0.2 == 0.3 : False | avec tolérance : True
 Q4  C(8,3) = 56
 Q5  P(malade | test positif) = 0.1538
-Q7  38 / sqrt(400) = 1.90 €
+Q7  38 / sqrt(400) = 1.90 $
 Q12 faux positifs attendus : 1 ; P(au moins un) = 0.6415
 Q19 comparaisons max pour 1 000 000 éléments : 20
 ```
@@ -7487,7 +7487,7 @@ Q19 comparaisons max pour 1 000 000 éléments : 20
 
 **6.** La loi des grands nombres dit que la **moyenne d'échantillon converge** vers l'espérance quand $n$ grandit ; le théorème central limite décrit **comment elle fluctue** autour de celle-ci : approximativement selon une loi normale d'écart-type $\sigma/\sqrt n$, quelle que soit la loi d'origine. (2.4)
 
-**7.** $38/\sqrt{400}=38/20=1{,}9$ € : la moyenne est bien plus stable que chaque commande. C'est la raison pour laquelle on moyenne. (2.4)
+**7.** $38/\sqrt{400}=38/20=1{,}9$ \$ : la moyenne est bien plus stable que chaque commande. C'est la raison pour laquelle on moyenne. (2.4)
 
 **8.** (a) Une loi de **Poisson** (événements rares et indépendants dans un intervalle de temps) ; (b) une loi de **Bernoulli** (deux issues), ou binomiale si l'on compte le nombre de retours sur $n$ commandes. (2.2)
 
@@ -7501,7 +7501,7 @@ Q19 comparaisons max pour 1 000 000 éléments : 20
 
 **13.** Quand la distribution est **asymétrique** ou contient des **valeurs extrêmes** (montants, revenus, durées) : la médiane est robuste, la moyenne est tirée par la queue. (3.1.3)
 
-**14.** Pas vraiment : avec assez de données, même une différence minuscule devient « significative ». 0,3 € sur un panier de 60 € n'a **aucune importance pratique**. Il faut toujours regarder la **taille de l'effet** et l'intervalle de confiance, pas seulement la p-valeur. (3.5.3)
+**14.** Pas vraiment : avec assez de données, même une différence minuscule devient « significative ». 0,3 \$ sur un panier de 60 \$ n'a **aucune importance pratique**. Il faut toujours regarder la **taille de l'effet** et l'intervalle de confiance, pas seulement la p-valeur. (3.5.3)
 
 **15.** Un `set` ou un `dict` utilise une **table de hachage** : il calcule directement où se trouve l'élément (coût quasi constant). Une liste doit être **parcourue** élément par élément (coût proportionnel à sa taille). (4.3.2 et 4.8)
 

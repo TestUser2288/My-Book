@@ -21,7 +21,7 @@ valeurs : [12 15 14 10 13 40]
 rangs   : [2. 5. 4. 1. 3. 6.]
 ```
 
-Pour six commandes de 12, 15, 14, 10, 13 et 40 €, les rangs sont 2, 5, 4, 1, 3 et 6 : l'extrême (40) reçoit simplement le rang 6, le même qu'il aurait eu en valant 16.
+Pour six commandes de 12, 15, 14, 10, 13 et 40 \$, les rangs sont 2, 5, 4, 1, 3 et 6 : l'extrême (40) reçoit simplement le rang 6, le même qu'il aurait eu en valant 16.
 
 ### 3.7.2 Le test de Mann-Whitney (deux groupes indépendants)
 
@@ -29,7 +29,7 @@ C'est l'équivalent non paramétrique du test de Welch. On mélange les deux gro
 
 > 💡 **Interprétation très parlante.** La statistique $U/(n_1n_2)$ est la probabilité qu'une observation tirée au hasard dans le groupe A **dépasse** une observation tirée au hasard dans le groupe B. Valeur 0,5 : aucune différence ; proche de 1 : A domine B. (C'est aussi l'**AUC** du volume II.)
 
-**Un cas où le test de Student se trompe.** Deux petits groupes de 6 commandes : 12, 15, 14, 10, 13 et 40 € d'un côté, 9, 8, 11, 10, 7 et 12 € de l'autre (moyennes 17,3 et 9,5 €). Dans le premier, un client dépense une somme exceptionnelle. Le test de Welch donne $p=0{,}15$, celui de Mann-Whitney $p=0{,}02$.
+**Un cas où le test de Student se trompe.** Deux petits groupes de 6 commandes : 12, 15, 14, 10, 13 et 40 \$ d'un côté, 9, 8, 11, 10, 7 et 12 \$ de l'autre (moyennes 17,3 et 9,5 \$). Dans le premier, un client dépense une somme exceptionnelle. Le test de Welch donne $p=0{,}15$, celui de Mann-Whitney $p=0{,}02$.
 
 ```python hide
 ga = np.array([12, 15, 14, 10, 13, 40])
@@ -129,18 +129,18 @@ for k in range(n_perm):
     diffs[k] = melange[:n_b].mean() - melange[n_b:].mean()
 
 p_perm = (np.sum(np.abs(diffs) >= abs(diff_obs)) + 1) / (n_perm + 1)
-print("différence observée :", round(diff_obs, 2), "€")
-print("plus grande différence parmi les 20 000 mélanges :", round(np.abs(diffs).max(), 2), "€")
+print("différence observée :", round(diff_obs, 2), "$")
+print("plus grande différence parmi les 20 000 mélanges :", round(np.abs(diffs).max(), 2), "$")
 print("p-valeur de permutation :", p_perm)
 ```
 <!--sortie-->
 ```text
-différence observée : 25.8 €
-plus grande différence parmi les 20 000 mélanges : 20.58 €
+différence observée : 25.8 $
+plus grande différence parmi les 20 000 mélanges : 20.58 $
 p-valeur de permutation : 4.999750012499375e-05
 ```
 
-Sur nos données, avec 20 000 mélanges, aucun n'atteint la différence observée de 25,8 € : la différence maximale obtenue par hasard est bien plus petite. On majore donc la p-valeur par $1/20\,001\approx5\times10^{-5}$ (le « +1 » évite de déclarer p = 0). Faisons maintenant la même chose sur la petite expérience à 6 + 6 commandes, où l'on peut même énumérer toutes les permutations possibles : il y en a 924, et la p-valeur exacte est 0,0173.
+Sur nos données, avec 20 000 mélanges, aucun n'atteint la différence observée de 25,8 \$ : la différence maximale obtenue par hasard est bien plus petite. On majore donc la p-valeur par $1/20\,001\approx5\times10^{-5}$ (le « +1 » évite de déclarer p = 0). Faisons maintenant la même chose sur la petite expérience à 6 + 6 commandes, où l'on peut même énumérer toutes les permutations possibles : il y en a 924, et la p-valeur exacte est 0,0173.
 
 ```python hide
 from itertools import combinations

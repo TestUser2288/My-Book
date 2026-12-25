@@ -67,7 +67,7 @@ Les quatre types de base :
 | Texte | `str` | `"bol"` | noms, étiquettes |
 | Booléen | `bool` | `True`, `False` | vrai ou faux |
 
-**Exemple à la main.** La gérante vend 3 bols à 12,5 € hors taxe. Le total HT est $3\times12{,}5=37{,}5$ €. Avec 19 % de TVA : $37{,}5\times1{,}19=44{,}625$ €, soit 44,63 € si l'on arrondit « comme à l'école » (la moitié vers le haut). Faisons-le faire à Python :
+**Exemple à la main.** La gérante vend 3 bols à 12,5 \$ hors taxe. Le total HT est $3\times12{,}5=37{,}5$ \$. Avec 19 % de TVA : $37{,}5\times1{,}19=44{,}625$ \$, soit 44,63 \$ si l'on arrondit « comme à l'école » (la moitié vers le haut). Faisons-le faire à Python :
 
 ```python
 quantite, prix_ht = 3, 12.5
@@ -83,7 +83,7 @@ arrondi   : 44.62
 <class 'int'> <class 'float'> <class 'str'> <class 'bool'>
 ```
 
-Le total correspond au calcul à la main, **sauf l'arrondi** : Python affiche `44.62` et non 44,63. La raison : 44,625 tombe pile à mi-chemin entre 44,62 et 44,63, et `round` arrondit ces cas vers le chiffre **pair** (« arrondi du banquier »), d'où 44,62. Dans d'autres cas, c'est l'approximation binaire des décimaux (1.5.1) qui fait pencher l'arrondi d'un côté ou de l'autre. Pour des centimes exacts, on utilise le module `decimal` ; pour un ticket de caisse, on peut aussi calculer en **millimes** (entiers). Gardez cet écart en tête : il illustre qu'un résultat de programme se **vérifie** toujours contre un calcul indépendant. Notez enfin que `type(...)` révèle le type d'une valeur : une commande que vous utiliserez souvent pour comprendre une erreur.
+Le total correspond au calcul à la main, **sauf l'arrondi** : Python affiche `44.62` et non 44,63. La raison : 44,625 tombe pile à mi-chemin entre 44,62 et 44,63, et `round` arrondit ces cas vers le chiffre **pair** (« arrondi du banquier »), d'où 44,62. Dans d'autres cas, c'est l'approximation binaire des décimaux (1.5.1) qui fait pencher l'arrondi d'un côté ou de l'autre. Pour des cents exacts, on utilise le module `decimal` ; pour un ticket de caisse, on peut aussi calculer en **millimes** (entiers). Gardez cet écart en tête : il illustre qu'un résultat de programme se **vérifie** toujours contre un calcul indépendant. Notez enfin que `type(...)` révèle le type d'une valeur : une commande que vous utiliserez souvent pour comprendre une erreur.
 
 Les opérateurs arithmétiques sont `+ - * /` et trois autres moins connus :
 
@@ -121,13 +121,13 @@ Pour **insérer des valeurs dans une phrase**, la méthode moderne est la **f-st
 
 ```python
 produit, quantite, prix = "bol", 3, 12.5
-print(f"{quantite} x {produit} à {prix} €")
-print(f"total : {quantite * prix:.2f} €  (TVA {0.19:.0%})")      # .2f : 2 décimales ; .0% : pourcentage
+print(f"{quantite} x {produit} à {prix} $")
+print(f"total : {quantite * prix:.2f} $  (TVA {0.19:.0%})")      # .2f : 2 décimales ; .0% : pourcentage
 ```
 <!--sortie-->
 ```text
-3 x bol à 12.5 €
-total : 37.50 €  (TVA 19%)
+3 x bol à 12.5 $
+total : 37.50 $  (TVA 19%)
 ```
 
 Les f-strings sont la base de tous les rapports et tickets de caisse que vous écrirez.
@@ -170,15 +170,15 @@ catalogue = {"bol": 12.5, "tasse": 8.0, "plateau": 45.0}
 catalogue["bougie"] = 15.9                           # ajout
 print(catalogue["tasse"], catalogue.get("lampe", "inconnu"))   # .get évite l'erreur
 for nom, prix in catalogue.items():
-    print(f"  {nom:<8} {prix:>6.2f} €")
+    print(f"  {nom:<8} {prix:>6.2f} $")
 ```
 <!--sortie-->
 ```text
 8.0 inconnu
-  bol       12.50 €
-  tasse      8.00 €
-  plateau   45.00 €
-  bougie    15.90 €
+  bol       12.50 $
+  tasse      8.00 $
+  plateau   45.00 $
+  bougie    15.90 $
 ```
 
 **Les ensembles** oublient l'ordre et éliminent les doublons : exactement ce qu'il faut pour compter des clients **distincts**.
@@ -203,7 +203,7 @@ Un programme doit pouvoir **choisir**. L'instruction `if` exécute un bloc seule
 
 Comparaisons : `==` (égal), `!=` (différent), `<`, `<=`, `>`, `>=`. Combinaisons : `and`, `or`, `not`.
 
-**Exemple à la main.** Règle de livraison de la boutique : *gratuite à partir de 100 €, sinon 7 € ; et pour un retrait en boutique, toujours 0.* Pour un panier de 80 € livré : 7 €. Pour 120 € livré : 0. Pour 80 € en retrait : 0.
+**Exemple à la main.** Règle de livraison de la boutique : *gratuite à partir de 100 \$, sinon 7 \$ ; et pour un retrait en boutique, toujours 0.* Pour un panier de 80 \$ livré : 7 \$. Pour 120 \$ livré : 0. Pour 80 \$ en retrait : 0.
 
 ```python
 def frais_livraison(total, retrait_boutique):
@@ -232,18 +232,18 @@ Une **boucle** répète un bloc. Deux formes :
 - `for élément in collection:` : une fois pour chaque élément (on sait combien).
 - `while condition:` : tant que la condition est vraie (on ne sait pas combien).
 
-**Exemple à la main.** La gérante place 1 000 € à 5 % par an, intérêts composés. Au bout d'un an : $1000\times1{,}05=1050$. Deux ans : $1050\times1{,}05=1102{,}5$. Combien d'années pour **doubler** ? C'est une question « jusqu'à ce que » : une boucle `while`.
+**Exemple à la main.** La gérante place 1 000 \$ à 5 % par an, intérêts composés. Au bout d'un an : $1000\times1{,}05=1050$. Deux ans : $1050\times1{,}05=1102{,}5$. Combien d'années pour **doubler** ? C'est une question « jusqu'à ce que » : une boucle `while`.
 
 ```python
 capital, annees = 1000.0, 0
 while capital < 2000:
     capital = capital * 1.05
     annees += 1                       # raccourci pour annees = annees + 1
-print("doublé en", annees, "ans :", round(capital, 2), "€")
+print("doublé en", annees, "ans :", round(capital, 2), "$")
 ```
 <!--sortie-->
 ```text
-doublé en 15 ans : 2078.93 €
+doublé en 15 ans : 2078.93 $
 ```
 
 Vérification mathématique : on cherche le plus petit $n$ tel que $1{,}05^n\ge2$, soit $n\ge\ln 2/\ln1{,}05\approx14{,}21$.
@@ -296,7 +296,7 @@ Mathématiquement, c'est la même idée que $f(x)=1{,}19\,x$ : on la définit un
 
 ```python
 def ttc(prix_ht, taux_tva=0.19):
-    """Renvoie le prix TTC arrondi au centime."""
+    """Renvoie le prix TTC arrondi au cent."""
     return round(prix_ht * (1 + taux_tva), 2)
 
 print(ttc(100))             # utilise la TVA par défaut : 19 %
@@ -448,34 +448,34 @@ par_canal = {}                           # un dictionnaire de listes
 for l in lignes:
     par_canal.setdefault(l["canal"], []).append(float(l["montant"]))
 for canal, valeurs in par_canal.items():
-    print(f"  {canal:<10} n = {len(valeurs):3d}   moyenne = {sum(valeurs) / len(valeurs):6.2f} €")
+    print(f"  {canal:<10} n = {len(valeurs):3d}   moyenne = {sum(valeurs) / len(valeurs):6.2f} $")
 ```
 <!--sortie-->
 ```text
 montant moyen : 60.25
-  Boutique   n = 114   moyenne =  74.81 €
-  Site       n = 148   moyenne =  59.50 €
-  Réseaux    n = 138   moyenne =  49.01 €
+  Boutique   n = 114   moyenne =  74.81 $
+  Site       n = 148   moyenne =  59.50 $
+  Réseaux    n = 138   moyenne =  49.01 $
 ```
 
-On retrouve le montant moyen de 60,25 € calculé au chapitre 3. Nous avons tout fait à la main, avec des boucles et des dictionnaires : c'est précisément le travail que pandas fera en **une ligne** à la section 4.4. Savoir le faire « à la main » vous permet de comprendre ce que pandas fait pour vous.
+On retrouve le montant moyen de 60,25 \$ calculé au chapitre 3. Nous avons tout fait à la main, avec des boucles et des dictionnaires : c'est précisément le travail que pandas fera en **une ligne** à la section 4.4. Savoir le faire « à la main » vous permet de comprendre ce que pandas fait pour vous.
 
 ### 4.1.10 Un petit programme complet : le ticket de caisse
 
 Rassemblons tout. La gérante veut un petit programme qui, pour un panier, **édite un ticket de caisse** avec les règles suivantes :
 
 - les prix du catalogue sont **hors taxe** ;
-- une **remise fidélité de 10 %** s'applique si le sous-total HT dépasse 100 € ;
+- une **remise fidélité de 10 %** s'applique si le sous-total HT dépasse 100 \$ ;
 - la **TVA de 19 %** s'applique sur le montant après remise ;
 - le ticket affiche chaque ligne, le sous-total, la remise, la TVA et le total TTC.
 
 **Calcul à la main** pour le panier « 2 bols, 1 plateau, 3 bougies » (prix HT : bol 12,5 ; plateau 45 ; bougie 15,9) :
 
 - bols : $2\times12{,}5=25{,}00$ ; plateau : $45{,}00$ ; bougies : $3\times15{,}9=47{,}70$ ;
-- sous-total HT : $25+45+47{,}7=117{,}70$ € ;
-- le sous-total dépasse 100 €, donc remise de $10\%$ : $11{,}77$ €, soit $105{,}93$ € après remise ;
-- TVA : $105{,}93\times0{,}19=20{,}1267\approx20{,}13$ € ;
-- total TTC : $105{,}93+20{,}13=126{,}06$ €.
+- sous-total HT : $25+45+47{,}7=117{,}70$ \$ ;
+- le sous-total dépasse 100 \$, donc remise de $10\%$ : $11{,}77$ \$, soit $105{,}93$ \$ après remise ;
+- TVA : $105{,}93\times0{,}19=20{,}1267\approx20{,}13$ \$ ;
+- total TTC : $105{,}93+20{,}13=126{,}06$ \$.
 
 Le programme se découpe en **petites fonctions** faciles à tester. Les deux premières suffisent à calculer les montants :
 
@@ -504,7 +504,7 @@ TVA 19 %               20.13
 TOTAL TTC             126.06
 ```
 
-Le ticket affiche 117,70 € de sous-total, 11,77 de remise, 20,13 de TVA et 126,06 € au total : **exactement** nos valeurs à la main. Testons aussi les cas limites avec `assert`, une instruction qui ne dit rien quand la condition est vraie et **arrête** le programme avec une erreur quand elle est fausse :
+Le ticket affiche 117,70 \$ de sous-total, 11,77 de remise, 20,13 de TVA et 126,06 \$ au total : **exactement** nos valeurs à la main. Testons aussi les cas limites avec `assert`, une instruction qui ne dit rien quand la condition est vraie et **arrête** le programme avec une erreur quand elle est fausse :
 
 ```python
 assert remise(100) == 0.0                          # pile au seuil : pas de remise (condition « > »)
@@ -572,7 +572,7 @@ Les trois différences à connaître tout de suite :
 
 En R, il n'existe pas de « nombre seul » : `12.5` est un **vecteur de longueur 1**. La fonction `c()` (*combine*) assemble un vecteur, et **toutes les opérations s'appliquent élément par élément**, sans boucle. Cette idée de **vectorisation** est le cœur de R (et, nous le verrons, de NumPy en 4.4).
 
-**Exemple à la main.** Quatre commandes de 44,8 ; 34,5 ; 88,2 et 30,1 €. Leur somme est $197{,}6$, leur moyenne $49{,}4$ €. Avec 19 % de TVA, chaque montant est multiplié par 1,19 : $44{,}8\to53{,}31$ (arrondi), etc.
+**Exemple à la main.** Quatre commandes de 44,8 ; 34,5 ; 88,2 et 30,1 \$. Leur somme est $197{,}6$, leur moyenne $49{,}4$ \$. Avec 19 % de TVA, chaque montant est multiplié par 1,19 : $44{,}8\to53{,}31$ (arrondi), etc.
 
 ```r
 montants <- c(44.8, 34.5, 88.2, 30.1)
@@ -1027,7 +1027,7 @@ print([factorielle(n) for n in range(7)])
 
 **Une application naturelle : parcourir un arbre.** Le catalogue de la boutique est un dictionnaire de dictionnaires : des catégories contenant des sous-catégories contenant des produits `(prix, stock)`. On veut la **valeur totale du stock**. La difficulté : on ne sait pas combien de niveaux il y a. La récursion le fait tout naturellement : *la valeur d'une catégorie est la somme des valeurs de ses éléments, la valeur d'un produit est prix × stock.*
 
-**À la main** : bol bleu $12{,}5\times10=125$ ; bol vert $12{,}5\times4=50$ ; tasse $8\times20=160$ ; bougie $15{,}9\times6=95{,}4$ ; plateau $45\times2=90$. Total : $520{,}4$ €. La fonction ci-dessous le retrouve sur ce catalogue.
+**À la main** : bol bleu $12{,}5\times10=125$ ; bol vert $12{,}5\times4=50$ ; tasse $8\times20=160$ ; bougie $15{,}9\times6=95{,}4$ ; plateau $45\times2=90$. Total : $520{,}4$ \$. La fonction ci-dessous le retrouve sur ce catalogue.
 
 
 ```python
@@ -1037,11 +1037,11 @@ def valeur_stock(noeud):
         return prix * stock
     return sum(valeur_stock(enfant) for enfant in noeud.values())   # une catégorie
 
-print(round(valeur_stock(catalogue), 2), "€")
+print(round(valeur_stock(catalogue), 2), "$")
 ```
 <!--sortie-->
 ```text
-520.4 €
+520.4 $
 ```
 
 **Le danger : la récursion naïve peut être catastrophique.** Les nombres de Fibonacci ($F_0=0$, $F_1=1$, $F_n=F_{n-1}+F_{n-2}$) se codent en deux lignes récursives, mais le programme refait **sans cesse les mêmes calculs** : pour calculer `fib(5)`, on calcule deux fois `fib(3)`, trois fois `fib(2)`, etc. En comptant les appels de la version naïve, on trouve 177 appels pour $n=10$, 21 891 pour $n=20$ et **242 785** pour $n=25$. Une seule ligne ajoutée, le décorateur `lru_cache`, qui retient chaque résultat déjà calculé, change tout :
@@ -1113,7 +1113,7 @@ Vérifions la borne théorique sur nos 400 montants triés, en cherchant **chacu
 
 Le pire cas observé respecte bien la borne (au plus 9 comparaisons pour 400 éléments, et 8 pour une valeur absente comme 1,0, contre 400 pour la recherche linéaire de cette même valeur). Pour **un million** d'éléments : $\lfloor\log_2 10^6\rfloor+1=20$ comparaisons seulement. C'est le pouvoir du logarithme : chaque doublement de la taille ne coûte qu'**une** comparaison de plus.
 
-**Une application : le seuil de livraison gratuite.** Une liste triée et la dichotomie répondent à « quelle part des commandes dépasse $s$ € ? » : le module `bisect` contient la recherche dichotomique toute faite. Avec nos montants, un seuil de **70 €** concerne 29,2 % des commandes, à peu près les 30 % qu'une gérante pourrait viser ; le quantile à 70 % (68,9 €) pointe au même endroit. Nous avons retrouvé par un algorithme de recherche ce que les quantiles du 3.1.3 donnaient directement : un bon moyen de comprendre ce que « quantile » veut dire, *la position dans la liste triée*. Le cahier détaille ce calcul (application 4.4).
+**Une application : le seuil de livraison gratuite.** Une liste triée et la dichotomie répondent à « quelle part des commandes dépasse $s$ \$ ? » : le module `bisect` contient la recherche dichotomique toute faite. Avec nos montants, un seuil de **70 \$** concerne 29,2 % des commandes, à peu près les 30 % qu'une gérante pourrait viser ; le quantile à 70 % (68,9 \$) pointe au même endroit. Nous avons retrouvé par un algorithme de recherche ce que les quantiles du 3.1.3 donnaient directement : un bon moyen de comprendre ce que « quantile » veut dire, *la position dans la liste triée*. Le cahier détaille ce calcul (application 4.4).
 
 ### 4.3.6 Trier
 
@@ -1280,7 +1280,7 @@ print(np.zeros(3), np.ones(3))        # que des 0, que des 1
 [0. 0. 0.] [1. 1. 1.]
 ```
 
-Un tableau a trois caractéristiques à toujours avoir en tête : sa **forme** (`shape`), son nombre de dimensions (`ndim`) et son type (`dtype`). Prenons les ventes hebdomadaires (en €) des trois canaux de la boutique sur quatre semaines : une **matrice** de 3 lignes (canaux) et 4 colonnes (semaines), exactement comme celles du chapitre 1.
+Un tableau a trois caractéristiques à toujours avoir en tête : sa **forme** (`shape`), son nombre de dimensions (`ndim`) et son type (`dtype`). Prenons les ventes hebdomadaires (en \$) des trois canaux de la boutique sur quatre semaines : une **matrice** de 3 lignes (canaux) et 4 colonnes (semaines), exactement comme celles du chapitre 1.
 
 | | Sem. 1 | Sem. 2 | Sem. 3 | Sem. 4 |
 |---|---|---|---|---|
@@ -1325,7 +1325,7 @@ print(A[0:2, 1:3])
 
 ```python
 masque = A > 100
-print(A[masque])                 # les ventes strictement supérieures à 100 €
+print(A[masque])                 # les ventes strictement supérieures à 100 $
 print("combien ?", masque.sum()) # True compte pour 1 : on compte donc les cases vraies
 ```
 <!--sortie-->
@@ -1433,7 +1433,7 @@ par semaine    : [270 300 300 315]
 par canal      : [500 380 305]
 ```
 
-Vérification à la main : Réseaux $120+150+90+140=500$, Site $90+100+120+70=380$, Boutique $60+50+90+105=305$, soit $1\,185$ € au total, ce qui est aussi la somme des totaux par semaine ($270+300+300+315$).
+Vérification à la main : Réseaux $120+150+90+140=500$, Site $90+100+120+70=380$, Boutique $60+50+90+105=305$, soit $1\,185$ \$ au total, ce qui est aussi la somme des totaux par semaine ($270+300+300+315$).
 
 Autres opérations fréquentes : `np.cumsum` (somme cumulée), `np.diff` (différences successives), `np.sort` et `np.argsort` (le tri, et l'ordre qui trierait).
 
@@ -1605,12 +1605,12 @@ print(petit.loc[1:3, ["canal", "montant"]])      # par étiquette : fin INCLUSE
 
 ```python
 gros_reseaux = df[(df["canal"] == "Réseaux") & (df["montant"] > 100)]
-print("commandes Réseaux de plus de 100 € :", len(gros_reseaux))
+print("commandes Réseaux de plus de 100 $ :", len(gros_reseaux))
 print(df.query("canal == 'Site' and livraison >= 7").shape[0])     # la même idée, écrite comme une phrase
 ```
 <!--sortie-->
 ```text
-commandes Réseaux de plus de 100 € : 11
+commandes Réseaux de plus de 100 $ : 11
 21
 ```
 
@@ -1646,7 +1646,7 @@ print(df[["canal", "montant", "gros_panier", "livraison_rapide"]].head(3))
 
 Pour le texte, le préfixe `.str` donne accès à toutes les méthodes de Python (`upper`, `lower`, `contains`, `replace`, `split`…) appliquées à **chaque élément** de la colonne : par exemple `df["canal"].str.upper()`.
 
-**Découper une variable continue en classes.** `pd.cut` fabrique des classes de bornes choisies, `pd.qcut` des classes d'effectifs égaux (par quantiles). Par exemple, quatre tranches de panier : « petit » (moins de 30 €), « moyen » (30 à 60), « grand » (60 à 100) et « très grand » (plus de 100) :
+**Découper une variable continue en classes.** `pd.cut` fabrique des classes de bornes choisies, `pd.qcut` des classes d'effectifs égaux (par quantiles). Par exemple, quatre tranches de panier : « petit » (moins de 30 \$), « moyen » (30 à 60), « grand » (60 à 100) et « très grand » (plus de 100) :
 
 ```python
 noms = ["petit", "moyen", "grand", "très grand"]
@@ -2069,7 +2069,7 @@ Il existe deux manières de s'en servir. L'interface « état » (`plt.plot(...)
 fig, ax = plt.subplots(figsize=(7, 3.6))              # une figure contenant un seul Axes
 ax.plot(hebdo.index, hebdo["ca"], marker="o", ms=4, color=BLEU)
 ax.set(title="Chiffre d'affaires hebdomadaire de la boutique",
-       xlabel="semaine (lundi)", ylabel="chiffre d'affaires (€)")
+       xlabel="semaine (lundi)", ylabel="chiffre d'affaires ($)")
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m"))   # dates au format jour/mois
 fig.savefig("figures/ch04-premier-graphique.png", dpi=150, bbox_inches="tight")
 plt.close(fig)                                         # libère la mémoire
@@ -2105,7 +2105,7 @@ df.plot.scatter(x="livraison", y="satisfaction", alpha=0.3)      # nuage de poin
 
 **Comment lire chaque panneau** (c'est aussi comme cela qu'on doit *légender* un graphique dans un rapport) :
 
-- **Histogramme** : la forme est asymétrique à droite, avec une longue queue de grosses commandes ; la médiane (trait orange, 51 €) est nettement sous la moyenne (60 €), tirée vers le haut par les grosses commandes (revoir 3.1.5).
+- **Histogramme** : la forme est asymétrique à droite, avec une longue queue de grosses commandes ; la médiane (trait orange, 51 \$) est nettement sous la moyenne (60 \$), tirée vers le haut par les grosses commandes (revoir 3.1.5).
 - **Barres** : on lit au premier coup d'œil l'ordre des canaux, et les valeurs sont écrites au bout des barres : plus besoin de deviner sur l'axe. Les barres sont **triées** : un classement doit être lisible.
 - **Courbe** : le trait pâle est le chiffre d'affaires de chaque semaine, très irrégulier ; le trait orange, plus lisse, montre la **tendance**.
 - **Nuage de points** : plus le délai augmente, plus les notes basses apparaissent ; la corrélation affichée (−0,53) est négative et d'intensité moyenne : un retard fait *tendanciellement* baisser la note, sans que ce soit une règle absolue (beaucoup de commandes tardives ont quand même 4).
@@ -2125,8 +2125,8 @@ import seaborn as sns
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 sns.histplot(data=df, x="montant", hue="canal", hue_order=ordre, palette=COULEURS, element="step", alpha=0.3, ax=axes[0])
 sns.boxplot(data=df, x="canal", y="montant", order=ordre, hue="canal", palette=COULEURS, ax=axes[1])
-axes[0].set(title="Histogrammes superposés selon le canal", xlabel="montant (€)", ylabel="nombre de commandes")
-axes[1].set(title="Boîtes à moustaches selon le canal", xlabel="", ylabel="montant (€)")
+axes[0].set(title="Histogrammes superposés selon le canal", xlabel="montant ($)", ylabel="nombre de commandes")
+axes[1].set(title="Boîtes à moustaches selon le canal", xlabel="", ylabel="montant ($)")
 fig.savefig("figures/ch04-seaborn-distributions.png", dpi=150, bbox_inches="tight")
 print(df.groupby("canal")["montant"].median().reindex(ordre).round(1).to_string())
 ```
@@ -2140,7 +2140,7 @@ Boutique    64.8
 
 ![Avec seaborn, une ligne suffit pour séparer les données par canal : histogrammes superposés et boîtes à moustaches.](figures/ch04-seaborn-distributions.png)
 
-Les médianes imprimées confirment la lecture : 64,8 € pour la boutique, 49,5 € pour le site, 41,5 € pour Réseaux. (Cette différence est-elle réelle ou due au hasard ? C'est la question d'un test statistique, 3.4.)
+Les médianes imprimées confirment la lecture : 64,8 \$ pour la boutique, 49,5 \$ pour le site, 41,5 \$ pour Réseaux. (Cette différence est-elle réelle ou due au hasard ? C'est la question d'un test statistique, 3.4.)
 
 Deuxième exemple : une **carte de chaleur** pour le croisement de deux variables qualitatives, le canal et la note de satisfaction. On calcule d'abord le tableau croisé (en proportions par canal), puis on le colore :
 
@@ -2187,7 +2187,7 @@ p <- ggplot(commandes, aes(x = montant, fill = canal)) +
   geom_histogram(bins = 30, colour = "white") +             # une géométrie : l'histogramme
   facet_wrap(~ canal, ncol = 1) +                           # un panneau par canal
   scale_fill_manual(values = c(Réseaux = "#2a78d6", Site = "#eb6834", Boutique = "#1baf7a")) +
-  labs(title = "Distribution des montants selon le canal", x = "montant (€)", y = "nombre de commandes") +
+  labs(title = "Distribution des montants selon le canal", x = "montant ($)", y = "nombre de commandes") +
   theme_minimal(base_size = 11) + theme(legend.position = "none")
 ggsave("figures/ch04-ggplot-montants.png", plot = p, width = 7, height = 5, dpi = 150)
 ```
@@ -2195,7 +2195,7 @@ ggsave("figures/ch04-ggplot-montants.png", plot = p, width = 7, height = 5, dpi 
 
 ![Le même type de graphique avec ggplot2 : un panneau par canal (facettes), même échelle horizontale.](figures/ch04-ggplot-montants.png)
 
-On retrouve les mêmes médianes qu'en Python (41,5 € pour Réseaux, 49,5 € pour le Site, 64,8 € pour la Boutique) (confirmant que les deux outils lisent bien les mêmes données). Le tableau suivant résume la différence de philosophie :
+On retrouve les mêmes médianes qu'en Python (41,5 \$ pour Réseaux, 49,5 \$ pour le Site, 64,8 \$ pour la Boutique) (confirmant que les deux outils lisent bien les mêmes données). Le tableau suivant résume la différence de philosophie :
 
 | | matplotlib / seaborn (Python) | ggplot2 (R) |
 |---|---|---|
@@ -2226,7 +2226,7 @@ Un graphique peut mentir sans qu'une seule donnée soit fausse. Voici les six pi
 | **Trop de couleurs** | 10 couleurs sans ordre : personne ne retient la légende | 3 à 5 couleurs, avec un sens (une couleur = un canal, partout dans le document) |
 | **Points superposés** | 400 observations qui se cachent les unes les autres (voir le jitter, 4.5.3) | transparence, bruitage, ou histogramme 2D |
 | **Titre vague** (« Graphique 3 ») | le lecteur doit deviner la conclusion | un titre qui **dit** le message : « La boutique a les clients les plus satisfaits » |
-| **Axes sans nom ni unité** | « 60 », mais de quoi ? | toujours nommer et donner l'unité (€, jours, %) |
+| **Axes sans nom ni unité** | « 60 », mais de quoi ? | toujours nommer et donner l'unité (\$, jours, %) |
 
 > ✅ **La liste de contrôle d'un bon graphique.** (1) Un message, un titre qui le dit. (2) Le bon type de graphique pour la question (tableau 4.5.1). (3) Des axes nommés avec leurs unités ; **zéro pour les barres**. (4) Des barres **triées** quand elles représentent un classement. (5) Peu de couleurs, avec un sens constant. (6) Lisible en noir et blanc et pour un daltonien : ne pas reposer sur l'opposition rouge/vert seule. (7) La source des données et la date, si l'on communique à d'autres.
 
@@ -2244,7 +2244,7 @@ Un graphique n'est utile que s'il sort de votre ordinateur. `fig.savefig(chemin)
 En pratique, `fig.savefig("exemple.pdf", dpi=150, bbox_inches="tight")` suffit : l'extension choisit le format (nous avons vérifié que PNG, SVG et PDF s'enregistrent bien).
 
 
-Mettons tout en commun dans une **fonction** qui produit, en une seule figure, le tableau de bord que la gérante joint à son rapport du lundi : la courbe lissée du chiffre d'affaires, la part de chaque canal, la répartition des notes. Chaque panneau a un **titre qui énonce sa conclusion, calculée à partir des données** (et non écrite à la main) : si les chiffres changent, le titre reste vrai. Tel que la gérante le lit, il dit que la tendance du chiffre d'affaires est à la hausse (de 1 080 à 1 434 € par semaine en moyenne mobile), que le Site et la Boutique pèsent chacun plus d'un tiers des ventes, et que trois clients sur quatre sont satisfaits (4 ou 5). Voilà le chemin complet : des **données brutes** (fichier CSV) aux **tableaux** (pandas, 4.4) puis aux **figures** prêtes à insérer dans un rapport, le tout dans un script que l'on peut relancer chaque semaine. C'est l'esprit de la **recherche reproductible** que nous retrouverons au chapitre 6. La fonction complète est construite pas à pas dans l'application 4.6 du cahier.
+Mettons tout en commun dans une **fonction** qui produit, en une seule figure, le tableau de bord que la gérante joint à son rapport du lundi : la courbe lissée du chiffre d'affaires, la part de chaque canal, la répartition des notes. Chaque panneau a un **titre qui énonce sa conclusion, calculée à partir des données** (et non écrite à la main) : si les chiffres changent, le titre reste vrai. Tel que la gérante le lit, il dit que la tendance du chiffre d'affaires est à la hausse (de 1 080 à 1 434 \$ par semaine en moyenne mobile), que le Site et la Boutique pèsent chacun plus d'un tiers des ventes, et que trois clients sur quatre sont satisfaits (4 ou 5). Voilà le chemin complet : des **données brutes** (fichier CSV) aux **tableaux** (pandas, 4.4) puis aux **figures** prêtes à insérer dans un rapport, le tout dans un script que l'on peut relancer chaque semaine. C'est l'esprit de la **recherche reproductible** que nous retrouverons au chapitre 6. La fonction complète est construite pas à pas dans l'application 4.6 du cahier.
 
 ![Le tableau de bord produit par la fonction : trois panneaux, chacun avec un titre qui énonce sa conclusion.](figures/ch04-tableau-de-bord.png)
 
@@ -2336,9 +2336,9 @@ Nous construirons le module de la boutique en 4.6.5, en deux temps : d'abord une
 Voici les règles métier, que nous vérifierons **à la main** avant de coder :
 
 - la TVA est de 19 % ;
-- un panier de 2 savons à 20 € et 1 plateau à 30 € vaut $2\times 20+30=70$ € hors taxe, soit $70\times1{,}19=83{,}30$ € TTC ;
-- avec une remise de 10 % sur le hors-taxe : $70\times0{,}90=63$ € HT, soit $63\times1{,}19=74{,}97$ € TTC ;
-- sur le site, la livraison coûte 7 €, **offerte** si le panier TTC atteint 100 € ; en boutique, le retrait est gratuit.
+- un panier de 2 savons à 20 \$ et 1 plateau à 30 \$ vaut $2\times 20+30=70$ \$ hors taxe, soit $70\times1{,}19=83{,}30$ \$ TTC ;
+- avec une remise de 10 % sur le hors-taxe : $70\times0{,}90=63$ \$ HT, soit $63\times1{,}19=74{,}97$ \$ TTC ;
+- sur le site, la livraison coûte 7 \$, **offerte** si le panier TTC atteint 100 \$ ; en boutique, le retrait est gratuit.
 
 ### 4.6.4 Code propre : lisible avant tout
 
@@ -2385,7 +2385,7 @@ Avec la version fautive, le deuxième panier *contient aussi le savon* du premie
 
 Le schéma universel d'un test s'appelle **Arrange – Act – Assert** : on **prépare** les données (*arrange*), on **exécute** la fonction (*act*), on **vérifie** le résultat (*assert*). Nous utilisons **pytest**, l'outil standard : il suffit d'écrire des fonctions dont le nom commence par `test_` et d'y mettre des `assert`.
 
-**Étape 1 : une fonction de remise, écrite trop vite.** Un test attend 60 € pour 80 € avec 25 % de remise :
+**Étape 1 : une fonction de remise, écrite trop vite.** Un test attend 60 \$ pour 80 \$ avec 25 % de remise :
 
 ```bash
 cat > remises.py <<'FIN'
@@ -2407,7 +2407,7 @@ E    +  where 79.75 = prix_apres_remise(80.0, 0.25)
 1 failed
 ```
 
-Le test a fait son travail : la fonction soustrait le *taux* (0,25 € !) au lieu d'appliquer le pourcentage. Le message affiche la ligne en cause, la valeur obtenue (79,75) et la valeur attendue (60). Notez qu'un second test, `prix_apres_remise(80.0, 0.0) == 80.0`, passerait : un code faux peut réussir un cas particulier, ce qui montre pourquoi **un seul test ne suffit pas**.
+Le test a fait son travail : la fonction soustrait le *taux* (0,25 \$ !) au lieu d'appliquer le pourcentage. Le message affiche la ligne en cause, la valeur obtenue (79,75) et la valeur attendue (60). Notez qu'un second test, `prix_apres_remise(80.0, 0.0) == 80.0`, passerait : un code faux peut réussir un cas particulier, ce qui montre pourquoi **un seul test ne suffit pas**.
 
 **Étape 2 : on corrige, on relance.**
 
@@ -2492,16 +2492,16 @@ python -m pytest -q --color=no -p no:cacheprovider 2>&1 | tail -1 | sed -E 's/ i
 11 passed
 ```
 
-Les onze tests (dix pour le module, un pour la remise) passent : chaque test vert est une promesse tenue. Ils vérifient les calculs faits à la main : $83{,}30$, $74{,}97$, $83{,}30+7=90{,}30$, et le panier de $90$ € HT qui vaut $90\times1{,}19=107{,}10$ € TTC, donc livraison offerte.
+Les onze tests (dix pour le module, un pour la remise) passent : chaque test vert est une promesse tenue. Ils vérifient les calculs faits à la main : $83{,}30$, $74{,}97$, $83{,}30+7=90{,}30$, et le panier de $90$ \$ HT qui vaut $90\times1{,}19=107{,}10$ \$ TTC, donc livraison offerte.
 
-> 🧪 **Que se passe-t-il si on casse le code ?** Modifions le seuil de livraison offerte à 1 000 € dans le module (une faute de frappe plausible : un zéro en trop), et relançons les tests : un seul passe au rouge (« 1 failed, 10 passed »), celui qui protège précisément cette règle ; en remettant la bonne valeur, on retrouve « 11 passed ».
+> 🧪 **Que se passe-t-il si on casse le code ?** Modifions le seuil de livraison offerte à 1 000 \$ dans le module (une faute de frappe plausible : un zéro en trop), et relançons les tests : un seul passe au rouge (« 1 failed, 10 passed »), celui qui protège précisément cette règle ; en remettant la bonne valeur, on retrouve « 11 passed ».
 
 
 Voilà la valeur d'une suite de tests : une modification « innocente » est détectée **immédiatement**, avec le nom du test et la règle violée.
 
 ### 4.6.6 Tester une fonction d'analyse
 
-Les tests ne servent pas qu'aux classes : une fonction d'analyse de données mérite les mêmes soins, surtout si elle sera réutilisée dans un rapport. Prenons le panier moyen par canal (le même calcul que celui du chapitre 3, `commandes.groupby("canal")["montant"].mean()`). On le teste sur un **petit tableau dont on connaît la réponse à la main** : deux commandes du Site à 10 et 30 € (moyenne $(10+30)/2=20$) et une commande de la Boutique à 50 € (moyenne 50). Si la fonction renvoie autre chose, un test devient rouge. Elle est alors **nommée, documentée et protégée**. Dans un vrai projet, on range le code dans un dossier `src/` et les tests dans un dossier `tests/` ; la commande `pytest` trouve alors tout seule les fichiers `test_*.py` (chapitre 6.1 pour les ranger sous Git). L'application 4.7 du cahier fait cet exercice complet.
+Les tests ne servent pas qu'aux classes : une fonction d'analyse de données mérite les mêmes soins, surtout si elle sera réutilisée dans un rapport. Prenons le panier moyen par canal (le même calcul que celui du chapitre 3, `commandes.groupby("canal")["montant"].mean()`). On le teste sur un **petit tableau dont on connaît la réponse à la main** : deux commandes du Site à 10 et 30 \$ (moyenne $(10+30)/2=20$) et une commande de la Boutique à 50 \$ (moyenne 50). Si la fonction renvoie autre chose, un test devient rouge. Elle est alors **nommée, documentée et protégée**. Dans un vrai projet, on range le code dans un dossier `src/` et les tests dans un dossier `tests/` ; la commande `pytest` trouve alors tout seule les fichiers `test_*.py` (chapitre 6.1 pour les ranger sous Git). L'application 4.7 du cahier fait cet exercice complet.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.7 (module de la boutique et ses tests) ; exercice 4.13 (un test unitaire qui vise la borne).
 
@@ -2565,7 +2565,7 @@ commandes |>
 3 Site       148    59.5       38.3
 ```
 
-Les deux langages donnent exactement les mêmes nombres : 114 commandes en boutique pour un montant moyen d'environ 75 €, comme au 3.1. (Le tri alphabétique des canaux est le même ; seule la présentation du tableau diffère.)
+Les deux langages donnent exactement les mêmes nombres : 114 commandes en boutique pour un montant moyen d'environ 75 \$, comme au 3.1. (Le tri alphabétique des canaux est le même ; seule la présentation du tableau diffère.)
 
 ### 4.7.2 SAS : le langage des grandes organisations
 

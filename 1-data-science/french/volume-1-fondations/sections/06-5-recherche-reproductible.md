@@ -56,7 +56,7 @@ print([round(float(m), 1) for m in moyennes], round(min(moyennes), 1), round(max
 [54.1, 60.5, 45.2, 63.4, 71.8, 73.3, 59.5, 43.3] 43.3 73.3 60.25
 ```
 
-Pour les graines 1 à 8, les moyennes d'échantillons de 10 commandes vont de 43,3 € à 73,3 €, alors que la vraie moyenne de la population est de 60,25 € : elles varient fortement d'une graine à l'autre (voir l'erreur-type, 3.2). La graine 42 n'a donc rien de spécial, et une conclusion qui ne tiendrait que pour elle serait suspecte. Deux règles pratiques : **(1)** créer **un seul** générateur `rng = np.random.default_rng(graine)` en début de programme, et le passer aux fonctions qui en ont besoin, plutôt que de multiplier les graines cachées ; **(2)** se souvenir que chaque bibliothèque a sa propre source d'aléa (`random` de Python, NumPy, et plus tard PyTorch ou scikit-learn avec leur paramètre `random_state`) : il faut fixer **chacune** de celles qu'on utilise.
+Pour les graines 1 à 8, les moyennes d'échantillons de 10 commandes vont de 43,3 \$ à 73,3 \$, alors que la vraie moyenne de la population est de 60,25 \$ : elles varient fortement d'une graine à l'autre (voir l'erreur-type, 3.2). La graine 42 n'a donc rien de spécial, et une conclusion qui ne tiendrait que pour elle serait suspecte. Deux règles pratiques : **(1)** créer **un seul** générateur `rng = np.random.default_rng(graine)` en début de programme, et le passer aux fonctions qui en ont besoin, plutôt que de multiplier les graines cachées ; **(2)** se souvenir que chaque bibliothèque a sa propre source d'aléa (`random` de Python, NumPy, et plus tard PyTorch ou scikit-learn avec leur paramètre `random_state`) : il faut fixer **chacune** de celles qu'on utilise.
 
 > ⚠️ **Une graine ne garantit pas l'identité entre versions.** Les mêmes graine et code peuvent donner des tirages différents si la **version** de NumPy change (les algorithmes évoluent). D'où la nécessité de noter aussi les versions, juste après.
 
@@ -96,9 +96,9 @@ df = pd.read_csv(sys.argv[1])
 m = df["montant"]
 print('---\ntitle: "Les ventes de la boutique"\nlang: fr\n---\n')
 print(f"Le fichier contient **{len(df)} commandes** ; le montant moyen est de "
-      f"**{m.mean():.2f} €**, la médiane de **{m.median():.2f} €**.")
+      f"**{m.mean():.2f} $**, la médiane de **{m.median():.2f} $**.")
 for canal, g in df.groupby("canal"):
-    print(f"- {canal} : {len(g)} commandes, panier moyen {g['montant'].mean():.2f} €")
+    print(f"- {canal} : {len(g)} commandes, panier moyen {g['montant'].mean():.2f} $")
 FIN
 python src/faire_rapport.py donnees/commandes.csv > rapports/rapport-ventes.md
 cat rapports/rapport-ventes.md
@@ -110,10 +110,10 @@ title: "Les ventes de la boutique"
 lang: fr
 ---
 
-Le fichier contient **400 commandes** ; le montant moyen est de **60.25 €**, la médiane de **51.00 €**.
-- Boutique : 114 commandes, panier moyen 74.81 €
-- Réseaux : 138 commandes, panier moyen 49.01 €
-- Site : 148 commandes, panier moyen 59.50 €
+Le fichier contient **400 commandes** ; le montant moyen est de **60.25 $**, la médiane de **51.00 $**.
+- Boutique : 114 commandes, panier moyen 74.81 $
+- Réseaux : 138 commandes, panier moyen 49.01 $
+- Site : 148 commandes, panier moyen 59.50 $
 ```
 
 Le programme n'écrit **aucun chiffre en dur** : le nombre de commandes, les moyennes et le détail par canal sont calculés. Si les données changent demain, il suffit de relancer. Le résultat est un fichier Markdown propre ; **Pandoc**, le « couteau suisse » de la conversion de documents, le transforme en page web, en PDF ou en document Word :
@@ -184,7 +184,7 @@ title: "Les ventes de la boutique"
 format: html
 ---
 
-Le montant moyen est de `{python} round(moyenne, 2)` €.
+Le montant moyen est de `{python} round(moyenne, 2)` $.
 
 ```{python}
 import pandas as pd

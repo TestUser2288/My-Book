@@ -177,7 +177,7 @@ n =  8150 : couverture = 1.0000
 
 ### Application 2.4 — Chaîne de Markov : la valeur à long terme d'un client
 
-**Contexte.** Chaque mois, un client est Actif (A), Occasionnel (O) ou Inactif (I). La gérante a estimé la matrice de transition $\mathbf{P}$ (lignes : état actuel ; colonnes : état du mois suivant) et la contribution mensuelle moyenne de chaque état : 30 €, 10 € et 0 €. Elle envisage une campagne de relance qui ferait passer la probabilité Inactif→Actif de 0,10 à 0,20.
+**Contexte.** Chaque mois, un client est Actif (A), Occasionnel (O) ou Inactif (I). La gérante a estimé la matrice de transition $\mathbf{P}$ (lignes : état actuel ; colonnes : état du mois suivant) et la contribution mensuelle moyenne de chaque état : 30 \$, 10 \$ et 0 \$. Elle envisage une campagne de relance qui ferait passer la probabilité Inactif→Actif de 0,10 à 0,20.
 
 ```python
 import numpy as np
@@ -193,11 +193,11 @@ def loi_stationnaire(P):
     return pi / pi.sum()
 
 pi = loi_stationnaire(P)
-print("loi stationnaire :", pi.round(3), "  revenu mensuel moyen :", round(pi @ valeur, 2), "€")
+print("loi stationnaire :", pi.round(3), "  revenu mensuel moyen :", round(pi @ valeur, 2), "$")
 ```
 <!--sortie-->
 ```text
-loi stationnaire : [0.5  0.25 0.25]   revenu mensuel moyen : 17.5 €
+loi stationnaire : [0.5  0.25 0.25]   revenu mensuel moyen : 17.5 $
 ```
 
 **Étape 2 : la relance.** On modifie la ligne « Inactif » (0,20 vers Actif, 0,20 vers Occasionnel, donc 0,60 de rester inactif) et on recalcule.
@@ -206,13 +206,13 @@ loi stationnaire : [0.5  0.25 0.25]   revenu mensuel moyen : 17.5 €
 P_relance = P.copy()
 P_relance[2] = [0.20, 0.20, 0.60]
 gain = loi_stationnaire(P_relance) @ valeur - pi @ valeur
-print("nouveau revenu :", round(loi_stationnaire(P_relance) @ valeur, 2), "€ ; gain :", round(gain, 2), "€ par client et par mois")
-print("avec 2 000 clients :", round(gain * 2000), "€ par mois")
+print("nouveau revenu :", round(loi_stationnaire(P_relance) @ valeur, 2), "$ ; gain :", round(gain, 2), "$ par client et par mois")
+print("avec 2 000 clients :", round(gain * 2000), "$ par mois")
 ```
 <!--sortie-->
 ```text
-nouveau revenu : 19.3 € ; gain : 1.8 € par client et par mois
-avec 2 000 clients : 3596 € par mois
+nouveau revenu : 19.3 $ ; gain : 1.8 $ par client et par mois
+avec 2 000 clients : 3596 $ par mois
 ```
 
 **Étape 3 : jusqu'où la relance vaut-elle la peine ?** On fait varier la probabilité Inactif→Actif de 0,10 à 0,40 (en retirant ce qu'on ajoute à « rester inactif »).
@@ -220,19 +220,19 @@ avec 2 000 clients : 3596 € par mois
 ```python
 for q in (0.10, 0.20, 0.30, 0.40):
     Pq = P.copy(); Pq[2] = [q, 0.20, 0.80 - q]
-    print(f"Inactif→Actif = {q:.2f} : revenu mensuel moyen = {loi_stationnaire(Pq) @ valeur:.2f} €")
+    print(f"Inactif→Actif = {q:.2f} : revenu mensuel moyen = {loi_stationnaire(Pq) @ valeur:.2f} $")
 ```
 <!--sortie-->
 ```text
-Inactif→Actif = 0.10 : revenu mensuel moyen = 17.50 €
-Inactif→Actif = 0.20 : revenu mensuel moyen = 19.30 €
-Inactif→Actif = 0.30 : revenu mensuel moyen = 20.43 €
-Inactif→Actif = 0.40 : revenu mensuel moyen = 21.20 €
+Inactif→Actif = 0.10 : revenu mensuel moyen = 17.50 $
+Inactif→Actif = 0.20 : revenu mensuel moyen = 19.30 $
+Inactif→Actif = 0.30 : revenu mensuel moyen = 20.43 $
+Inactif→Actif = 0.40 : revenu mensuel moyen = 21.20 $
 ```
 
-Les gains successifs diminuent : passer de 0,10 à 0,20 rapporte 1,80 € par client et par mois, de 0,20 à 0,30 seulement 1,13 €, de 0,30 à 0,40 0,77 €.
+Les gains successifs diminuent : passer de 0,10 à 0,20 rapporte 1,80 \$ par client et par mois, de 0,20 à 0,30 seulement 1,13 \$, de 0,30 à 0,40 0,77 \$.
 
-**Questions.** (1) Que représente chaque valeur propre de $\mathbf{P}$ en dehors de 1 ? (2) Si la campagne coûte 1,50 € par client et par mois, est-elle rentable pour $q=0{,}20$ ? Pour $q=0{,}15$ ? (3) Le modèle suppose que les probabilités de transition sont constantes. Citez deux raisons pour lesquelles c'est discutable.
+**Questions.** (1) Que représente chaque valeur propre de $\mathbf{P}$ en dehors de 1 ? (2) Si la campagne coûte 1,50 \$ par client et par mois, est-elle rentable pour $q=0{,}20$ ? Pour $q=0{,}15$ ? (3) Le modèle suppose que les probabilités de transition sont constantes. Citez deux raisons pour lesquelles c'est discutable.
 
 ### Application 2.5 — Diversification et matrice de covariance
 
@@ -289,7 +289,7 @@ Le total est d'autant plus stable que la corrélation est négative : l'écart-t
 
 ### Application 2.6 — Les dépenses « à zéros » : une loi mixte
 
-**Contexte.** Un visiteur dépense 0 € avec une probabilité de 70 % ; sinon sa dépense suit une loi exponentielle de moyenne 80 €. On calcule les résumés de cette loi mixte à la main, puis on les vérifie par simulation et on voit pourquoi un seul chiffre ne suffit pas.
+**Contexte.** Un visiteur dépense 0 \$ avec une probabilité de 70 % ; sinon sa dépense suit une loi exponentielle de moyenne 80 \$. On calcule les résumés de cette loi mixte à la main, puis on les vérifie par simulation et on voit pourquoi un seul chiffre ne suffit pas.
 
 **À la main.** $E[X]=0{,}3\times80=24$. Pour la variance : $E[X^2]=0{,}3\times E[Y^2]$ avec $Y\sim\text{Exp}$ de moyenne 80, donc $E[Y^2]=2\times80^2=12\,800$ et $E[X^2]=3\,840$ ; ainsi $\operatorname{Var}(X)=3\,840-24^2=3\,264$ et $\sigma\approx57{,}1$.
 
@@ -337,13 +337,13 @@ Le service client reçoit en moyenne 4 appels par heure (processus de Poisson). 
 Le poids des colis expédiés suit $\mathcal N(500\text{ g},\ 40^2)$. (a) Probabilité qu'un colis pèse moins de 450 g ? (b) Entre 460 et 540 g ? (c) Quel poids n'est dépassé que par 1 % des colis ?
 
 ### Exercice 2.7 ⭐⭐ — Espérance et variance (section 2.3)
-Un jeu de fidélité distribue : 0 € avec la probabilité 0,80 ; 10 € avec 0,15 ; 50 € avec 0,05. Calculez l'espérance, la variance et l'écart-type du gain. Si participer coûte 5 €, le jeu est-il favorable au client ? Et si le client joue 100 fois, quelle est l'espérance et l'écart-type de son gain total ?
+Un jeu de fidélité distribue : 0 \$ avec la probabilité 0,80 ; 10 \$ avec 0,15 ; 50 \$ avec 0,05. Calculez l'espérance, la variance et l'écart-type du gain. Si participer coûte 5 \$, le jeu est-il favorable au client ? Et si le client joue 100 fois, quelle est l'espérance et l'écart-type de son gain total ?
 
 ### Exercice 2.8 ⭐⭐ — Covariance (section 2.3)
 Cinq clients ont noté le délai de livraison ($x=1,2,3,4,5$ jours) et leur satisfaction ($y=2,4,5,4,5$ sur 5). Calculez à la main la covariance (divisée par $n$), la variance de chaque variable et la corrélation. Vérifiez avec NumPy.
 
 ### Exercice 2.9 ⭐⭐⭐ — Théorème central limite (section 2.4)
-Le panier d'un client a une moyenne de 45 € et un écart-type de 30 € (loi très asymétrique). On observe 100 clients. (a) Quelle est la loi approchée de la moyenne ? (b) Probabilité que la moyenne dépasse 50 € ? (c) Combien de clients faut-il observer pour que l'erreur-type de la moyenne soit inférieure à 1 € ? (d) Vérifiez (b) par simulation. Attention : une loi exponentielle de moyenne 45 a un écart-type de 45, pas 30 ; quelle loi asymétrique de moyenne 45 et d'écart-type 30 peut-on utiliser à la place ?
+Le panier d'un client a une moyenne de 45 \$ et un écart-type de 30 \$ (loi très asymétrique). On observe 100 clients. (a) Quelle est la loi approchée de la moyenne ? (b) Probabilité que la moyenne dépasse 50 \$ ? (c) Combien de clients faut-il observer pour que l'erreur-type de la moyenne soit inférieure à 1 \$ ? (d) Vérifiez (b) par simulation. Attention : une loi exponentielle de moyenne 45 a un écart-type de 45, pas 30 ; quelle loi asymétrique de moyenne 45 et d'écart-type 30 peut-on utiliser à la place ?
 
 ### Exercice 2.10 ⭐⭐⭐ — Chaîne de Markov (section 2.6)
 Chaque jour, une machine est **en marche** (M) ou **en panne** (P). Si elle est en marche, elle tombe en panne le lendemain avec probabilité 0,1. Si elle est en panne, elle est réparée le lendemain avec probabilité 0,4. (a) Écrivez la matrice de transition. (b) Si elle est en marche aujourd'hui, quelle est la probabilité qu'elle le soit après-demain ? (c) Quelle est la proportion de temps passée en panne à long terme ?
@@ -432,7 +432,7 @@ print("(c)", round(W.ppf(0.99), 1))
 ```
 
 ### Corrigé 2.7
-$E=0{,}15\times10+0{,}05\times50=1{,}5+2{,}5=4$ €. $E[X^2]=0{,}15\times100+0{,}05\times2500=15+125=140$, $\operatorname{Var}=140-16=124$, $\sigma\approx11{,}1$ €. À 5 € la partie, l'espérance du **gain net** est $4-5=-1$ € : défavorable en moyenne (c'est favorable à la boutique). Sur 100 parties (indépendantes) : espérance $100\times4=400$ €, variance $100\times124=12\,400$, écart-type $\sqrt{12400}\approx111$ €. Remarquez que l'écart-type relatif diminue : 111/400 = 28 % contre 11,1/4 = 278 % pour une seule partie.
+$E=0{,}15\times10+0{,}05\times50=1{,}5+2{,}5=4$ \$. $E[X^2]=0{,}15\times100+0{,}05\times2500=15+125=140$, $\operatorname{Var}=140-16=124$, $\sigma\approx11{,}1$ \$. À 5 \$ la partie, l'espérance du **gain net** est $4-5=-1$ \$ : défavorable en moyenne (c'est favorable à la boutique). Sur 100 parties (indépendantes) : espérance $100\times4=400$ \$, variance $100\times124=12\,400$, écart-type $\sqrt{12400}\approx111$ \$. Remarquez que l'écart-type relatif diminue : 111/400 = 28 % contre 11,1/4 = 278 % pour une seule partie.
 
 ```python
 gains = np.array([0, 10, 50]); probas = np.array([0.8, 0.15, 0.05])
@@ -461,7 +461,7 @@ rho = 0.7746
 ```
 
 ### Corrigé 2.9
-(a) Par le TCL, $\bar X_{100}\approx\mathcal N(45,\ 30^2/100)=\mathcal N(45,\ 3^2)$ : erreur-type 3 €. (b) $z=(50-45)/3\approx1{,}667$, $P(\bar X>50)\approx0{,}048$. (c) $\sigma/\sqrt n<1\iff n>900$. (d) Pour la simulation, une exponentielle de moyenne 45 a un écart-type de **45** (pas 30) : elle ne convient pas. On utilise une loi Gamma de moyenne 45 et d'écart-type 30 (forme $k=(45/30)^2=2{,}25$, échelle $\theta=30^2/45=20$). La simulation donne 5,1 % contre 4,8 % par le TCL : l'écart vient de l'asymétrie résiduelle à $n=100$.
+(a) Par le TCL, $\bar X_{100}\approx\mathcal N(45,\ 30^2/100)=\mathcal N(45,\ 3^2)$ : erreur-type 3 \$. (b) $z=(50-45)/3\approx1{,}667$, $P(\bar X>50)\approx0{,}048$. (c) $\sigma/\sqrt n<1\iff n>900$. (d) Pour la simulation, une exponentielle de moyenne 45 a un écart-type de **45** (pas 30) : elle ne convient pas. On utilise une loi Gamma de moyenne 45 et d'écart-type 30 (forme $k=(45/30)^2=2{,}25$, échelle $\theta=30^2/45=20$). La simulation donne 5,1 % contre 4,8 % par le TCL : l'écart vient de l'asymétrie résiduelle à $n=100$.
 
 ```python
 print("(b) TCL :", round(stats.norm(45, 3).sf(50), 4))

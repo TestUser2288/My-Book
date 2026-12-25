@@ -4,8 +4,8 @@
 
 ### 3.4.1 Le vocabulaire et la méthode
 
-- **Hypothèse nulle $H_0$** : l'état de référence, « pas d'effet, pas de différence ». Par exemple : « le panier moyen vaut 55 € ».
-- **Hypothèse alternative $H_1$** : ce que l'on cherche à montrer. « Le panier moyen est différent de 55 € » (test **bilatéral**), ou « supérieur à 55 € » (test **unilatéral**).
+- **Hypothèse nulle $H_0$** : l'état de référence, « pas d'effet, pas de différence ». Par exemple : « le panier moyen vaut 55 \$ ».
+- **Hypothèse alternative $H_1$** : ce que l'on cherche à montrer. « Le panier moyen est différent de 55 \$ » (test **bilatéral**), ou « supérieur à 55 \$ » (test **unilatéral**).
 - **Statistique de test** $T$ : un nombre calculé sur l'échantillon qui mesure l'écart entre les données et ce que prédit $H_0$.
 - **Niveau de signification $\alpha$** (souvent 5 %) : le risque que l'on accepte de se tromper en rejetant $H_0$ alors qu'elle est vraie.
 - **p-valeur** : la probabilité, **si $H_0$ est vraie**, d'obtenir un résultat **au moins aussi extrême** que celui observé. Petite p-valeur = les données sont surprenantes sous $H_0$.
@@ -29,7 +29,7 @@ On **fixe** $\alpha$ à l'avance, et on cherche à garder $\beta$ petit (c'est l
 
 ### 3.4.2 Test de Student sur une moyenne
 
-> 💡 **Question de la gérante.** Son objectif de panier moyen était de 55 €. Les 400 commandes confirment-elles que le panier moyen **diffère** de 55 € ?
+> 💡 **Question de la gérante.** Son objectif de panier moyen était de 55 \$. Les 400 commandes confirment-elles que le panier moyen **diffère** de 55 \$ ?
 
 1. $H_0:\mu=55$ ; $H_1:\mu\neq55$.
 2. $\alpha=0{,}05$.
@@ -65,7 +65,7 @@ scipy     : t = 2.76   p = 0.0061
 
 Le calcul (`scipy.stats.ttest_1samp` le fait en une ligne) donne $t=2{,}76$ et $p=0{,}0061$, la valeur critique bilatérale à 5 % étant 1,966.
 
-5. **Conclusion.** $p=0{,}006<0{,}05$ : on rejette $H_0$. Le panier moyen est significativement supérieur à 55 € (il est en fait de 60,25 ; l'IC à 95 % du 3.3.3 était [56,5 ; 64,0], qui n'inclut pas 55 : **un test bilatéral à 5 % et un IC à 95 % disent la même chose**).
+5. **Conclusion.** $p=0{,}006<0{,}05$ : on rejette $H_0$. Le panier moyen est significativement supérieur à 55 \$ (il est en fait de 60,25 ; l'IC à 95 % du 3.3.3 était [56,5 ; 64,0], qui n'inclut pas 55 : **un test bilatéral à 5 % et un IC à 95 % disent la même chose**).
 
 ![Statistique de test sous H₀. Gauche : la valeur observée (2,76) tombe dans la zone de rejet (queues orange, 5 % au total). Droite : une valeur de 1,10 tomberait dans la zone de non-rejet.](figures/ch03-test-rejet.png)
 
@@ -73,13 +73,13 @@ Le calcul (`scipy.stats.ttest_1samp` le fait en une ligne) donne $t=2{,}76$ et $
 
 ### 3.4.3 Comparer deux groupes : le test de Welch
 
-> 💡 **Question de la gérante.** Les clients de la **boutique** dépensent-ils plus que ceux du canal **Réseaux** ? Les moyennes observées sont 74,8 et 49,0 €, soit un écart de 25,8 €. Cet écart est-il crédible ou dû au hasard ?
+> 💡 **Question de la gérante.** Les clients de la **boutique** dépensent-ils plus que ceux du canal **Réseaux** ? Les moyennes observées sont 74,8 et 49,0 \$, soit un écart de 25,8 \$. Cet écart est-il crédible ou dû au hasard ?
 
 On teste $H_0:\mu_B=\mu_I$ contre $H_1:\mu_B\neq\mu_I$. On compare la différence des moyennes à son erreur-type. Comme les deux échantillons sont indépendants, les variances **s'additionnent** (2.3.3) :
 
 $$t=\frac{\bar x_B-\bar x_I}{\sqrt{\dfrac{s_B^2}{n_B}+\dfrac{s_I^2}{n_I}}}.$$
 
-C'est le **test de Welch**, qui n'exige pas que les deux groupes aient la même variance (c'est la version à utiliser par défaut ; l'ancien test de Student à variances égales est moins sûr). Ici, la différence des moyennes est 25,8 € et son erreur-type 4,64 €, d'où $t=25{,}8/4{,}64\approx5{,}565$. En pratique, une seule instruction de `scipy` fait le calcul :
+C'est le **test de Welch**, qui n'exige pas que les deux groupes aient la même variance (c'est la version à utiliser par défaut ; l'ancien test de Student à variances égales est moins sûr). Ici, la différence des moyennes est 25,8 \$ et son erreur-type 4,64 \$, d'où $t=25{,}8/4{,}64\approx5{,}565$. En pratique, une seule instruction de `scipy` fait le calcul :
 
 ```python hide
 b = df.loc[df["canal"] == "Boutique", "montant"]
@@ -87,7 +87,7 @@ i = df.loc[df["canal"] == "Réseaux", "montant"]
 
 diff = b.mean() - i.mean()
 se_diff = np.sqrt(b.var(ddof=1) / len(b) + i.var(ddof=1) / len(i))
-print("différence des moyennes :", round(diff, 2), "€")
+print("différence des moyennes :", round(diff, 2), "$")
 print("erreur-type de la différence :", round(se_diff, 2))
 print("t à la main :", round(diff / se_diff, 3))
 
@@ -96,7 +96,7 @@ print("scipy (Welch) : t =", round(res.statistic, 3), "  p =", res.pvalue, "  dd
 ```
 <!--sortie-->
 ```text
-différence des moyennes : 25.8 €
+différence des moyennes : 25.8 $
 erreur-type de la différence : 4.64
 t à la main : 5.565
 scipy (Welch) : t = 5.565   p = 8.016365853327231e-08   ddl = 208.4
@@ -115,22 +115,22 @@ print(round(res.statistic, 3), f"{res.pvalue:.1e}", round(res.df, 1))
 
 La statistique est $t\approx5{,}56$ et la p-valeur est de l'ordre de $10^{-7}$ : si les deux canaux avaient la même dépense moyenne, observer un écart aussi grand serait **quasi impossible**. On rejette $H_0$.
 
-**Un test ne dit pas « de combien ».** Une p-valeur minuscule dit que l'effet est *réel*, pas qu'il est *grand*. Il faut toujours accompagner un test d'un **intervalle de confiance de la différence** et d'une **taille d'effet**. Ici, l'IC à 95 % de la différence est $[16{,}7\,;\,34{,}9]$ € et le $d$ de Cohen (écart divisé par l'écart-type commun) vaut 0,72.
+**Un test ne dit pas « de combien ».** Une p-valeur minuscule dit que l'effet est *réel*, pas qu'il est *grand*. Il faut toujours accompagner un test d'un **intervalle de confiance de la différence** et d'une **taille d'effet**. Ici, l'IC à 95 % de la différence est $[16{,}7\,;\,34{,}9]$ \$ et le $d$ de Cohen (écart divisé par l'écart-type commun) vaut 0,72.
 
 ```python hide
 t_c = stats.t.ppf(0.975, res.df)
-print(f"IC95 % de la différence : [{diff - t_c * se_diff:.1f} ; {diff + t_c * se_diff:.1f}] €")
+print(f"IC95 % de la différence : [{diff - t_c * se_diff:.1f} ; {diff + t_c * se_diff:.1f}] $")
 
 s_pooled = np.sqrt(((len(b) - 1) * b.var(ddof=1) + (len(i) - 1) * i.var(ddof=1)) / (len(b) + len(i) - 2))
 print("d de Cohen :", round(diff / s_pooled, 2))
 ```
 <!--sortie-->
 ```text
-IC95 % de la différence : [16.7 ; 34.9] €
+IC95 % de la différence : [16.7 ; 34.9] $
 d de Cohen : 0.72
 ```
 
-Le client de la boutique dépense en moyenne entre 17 et 35 € de plus (IC à 95 %). Le **d de Cohen** (la différence en nombre d'écarts-types) vaut environ 0,7 : un effet « moyen à grand » selon les conventions usuelles (0,2 petit, 0,5 moyen, 0,8 grand).
+Le client de la boutique dépense en moyenne entre 17 et 35 \$ de plus (IC à 95 %). Le **d de Cohen** (la différence en nombre d'écarts-types) vaut environ 0,7 : un effet « moyen à grand » selon les conventions usuelles (0,2 petit, 0,5 moyen, 0,8 grand).
 
 > 🧪 **Et la distribution asymétrique ?** Le test de Student suppose des moyennes à peu près normales (ce que le TCL assure pour des groupes de plus d'une centaine d'observations) ; il reste correct ici. Pour de petits groupes très asymétriques, on teste plutôt $\log(\text{montant})$, ou on utilise un test non paramétrique (➕ 3.7). Sur l'échelle logarithmique, le test de Welch donne $t=6{,}46$ ($p\approx5\times10^{-10}$) : la conclusion tient.
 
@@ -146,7 +146,7 @@ test sur log(montant) : t = 6.46   p = 5.400582683884821e-10
 Site contre Réseaux  : t = 2.55   p = 0.0113
 ```
 
-Même conclusion. Pour Site contre Réseaux, $p\approx0{,}011$ : l'écart (10,5 €) est aussi significatif au seuil de 5 %, mais bien moins fortement.
+Même conclusion. Pour Site contre Réseaux, $p\approx0{,}011$ : l'écart (10,5 \$) est aussi significatif au seuil de 5 %, mais bien moins fortement.
 
 **Le test apparié.** Quand les deux séries concernent **les mêmes individus** (avant/après), on ne compare pas deux groupes indépendants : on calcule la **différence pour chaque individu** et on teste que sa moyenne est nulle. Exemple : 8 colis dont on a mesuré le délai avant (5, 4, 6, 7, 5, 6, 8, 5 jours) et après (4, 4, 5, 6, 5, 5, 6, 4 jours) un changement de transporteur. Les différences sont 1, 0, 1, 1, 0, 1, 2, 1 (moyenne 0,875) et le test apparié donne $t=3{,}86$, $p=0{,}0062$.
 

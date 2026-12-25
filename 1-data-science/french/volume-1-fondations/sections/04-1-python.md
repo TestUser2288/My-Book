@@ -45,7 +45,7 @@ Les quatre types de base :
 | Texte | `str` | `"bol"` | noms, étiquettes |
 | Booléen | `bool` | `True`, `False` | vrai ou faux |
 
-**Exemple à la main.** La gérante vend 3 bols à 12,5 € hors taxe. Le total HT est $3\times12{,}5=37{,}5$ €. Avec 19 % de TVA : $37{,}5\times1{,}19=44{,}625$ €, soit 44,63 € si l'on arrondit « comme à l'école » (la moitié vers le haut). Faisons-le faire à Python :
+**Exemple à la main.** La gérante vend 3 bols à 12,5 \$ hors taxe. Le total HT est $3\times12{,}5=37{,}5$ \$. Avec 19 % de TVA : $37{,}5\times1{,}19=44{,}625$ \$, soit 44,63 \$ si l'on arrondit « comme à l'école » (la moitié vers le haut). Faisons-le faire à Python :
 
 ```python
 quantite, prix_ht = 3, 12.5
@@ -61,7 +61,7 @@ arrondi   : 44.62
 <class 'int'> <class 'float'> <class 'str'> <class 'bool'>
 ```
 
-Le total correspond au calcul à la main, **sauf l'arrondi** : Python affiche `44.62` et non 44,63. La raison : 44,625 tombe pile à mi-chemin entre 44,62 et 44,63, et `round` arrondit ces cas vers le chiffre **pair** (« arrondi du banquier »), d'où 44,62. Dans d'autres cas, c'est l'approximation binaire des décimaux (1.5.1) qui fait pencher l'arrondi d'un côté ou de l'autre. Pour des centimes exacts, on utilise le module `decimal` ; pour un ticket de caisse, on peut aussi calculer en **millimes** (entiers). Gardez cet écart en tête : il illustre qu'un résultat de programme se **vérifie** toujours contre un calcul indépendant. Notez enfin que `type(...)` révèle le type d'une valeur : une commande que vous utiliserez souvent pour comprendre une erreur.
+Le total correspond au calcul à la main, **sauf l'arrondi** : Python affiche `44.62` et non 44,63. La raison : 44,625 tombe pile à mi-chemin entre 44,62 et 44,63, et `round` arrondit ces cas vers le chiffre **pair** (« arrondi du banquier »), d'où 44,62. Dans d'autres cas, c'est l'approximation binaire des décimaux (1.5.1) qui fait pencher l'arrondi d'un côté ou de l'autre. Pour des cents exacts, on utilise le module `decimal` ; pour un ticket de caisse, on peut aussi calculer en **millimes** (entiers). Gardez cet écart en tête : il illustre qu'un résultat de programme se **vérifie** toujours contre un calcul indépendant. Notez enfin que `type(...)` révèle le type d'une valeur : une commande que vous utiliserez souvent pour comprendre une erreur.
 
 Les opérateurs arithmétiques sont `+ - * /` et trois autres moins connus :
 
@@ -99,13 +99,13 @@ Pour **insérer des valeurs dans une phrase**, la méthode moderne est la **f-st
 
 ```python
 produit, quantite, prix = "bol", 3, 12.5
-print(f"{quantite} x {produit} à {prix} €")
-print(f"total : {quantite * prix:.2f} €  (TVA {0.19:.0%})")      # .2f : 2 décimales ; .0% : pourcentage
+print(f"{quantite} x {produit} à {prix} $")
+print(f"total : {quantite * prix:.2f} $  (TVA {0.19:.0%})")      # .2f : 2 décimales ; .0% : pourcentage
 ```
 <!--sortie-->
 ```text
-3 x bol à 12.5 €
-total : 37.50 €  (TVA 19%)
+3 x bol à 12.5 $
+total : 37.50 $  (TVA 19%)
 ```
 
 Les f-strings sont la base de tous les rapports et tickets de caisse que vous écrirez.
@@ -148,15 +148,15 @@ catalogue = {"bol": 12.5, "tasse": 8.0, "plateau": 45.0}
 catalogue["bougie"] = 15.9                           # ajout
 print(catalogue["tasse"], catalogue.get("lampe", "inconnu"))   # .get évite l'erreur
 for nom, prix in catalogue.items():
-    print(f"  {nom:<8} {prix:>6.2f} €")
+    print(f"  {nom:<8} {prix:>6.2f} $")
 ```
 <!--sortie-->
 ```text
 8.0 inconnu
-  bol       12.50 €
-  tasse      8.00 €
-  plateau   45.00 €
-  bougie    15.90 €
+  bol       12.50 $
+  tasse      8.00 $
+  plateau   45.00 $
+  bougie    15.90 $
 ```
 
 **Les ensembles** oublient l'ordre et éliminent les doublons : exactement ce qu'il faut pour compter des clients **distincts**.
@@ -181,7 +181,7 @@ Un programme doit pouvoir **choisir**. L'instruction `if` exécute un bloc seule
 
 Comparaisons : `==` (égal), `!=` (différent), `<`, `<=`, `>`, `>=`. Combinaisons : `and`, `or`, `not`.
 
-**Exemple à la main.** Règle de livraison de la boutique : *gratuite à partir de 100 €, sinon 7 € ; et pour un retrait en boutique, toujours 0.* Pour un panier de 80 € livré : 7 €. Pour 120 € livré : 0. Pour 80 € en retrait : 0.
+**Exemple à la main.** Règle de livraison de la boutique : *gratuite à partir de 100 \$, sinon 7 \$ ; et pour un retrait en boutique, toujours 0.* Pour un panier de 80 \$ livré : 7 \$. Pour 120 \$ livré : 0. Pour 80 \$ en retrait : 0.
 
 ```python
 def frais_livraison(total, retrait_boutique):
@@ -210,18 +210,18 @@ Une **boucle** répète un bloc. Deux formes :
 - `for élément in collection:` : une fois pour chaque élément (on sait combien).
 - `while condition:` : tant que la condition est vraie (on ne sait pas combien).
 
-**Exemple à la main.** La gérante place 1 000 € à 5 % par an, intérêts composés. Au bout d'un an : $1000\times1{,}05=1050$. Deux ans : $1050\times1{,}05=1102{,}5$. Combien d'années pour **doubler** ? C'est une question « jusqu'à ce que » : une boucle `while`.
+**Exemple à la main.** La gérante place 1 000 \$ à 5 % par an, intérêts composés. Au bout d'un an : $1000\times1{,}05=1050$. Deux ans : $1050\times1{,}05=1102{,}5$. Combien d'années pour **doubler** ? C'est une question « jusqu'à ce que » : une boucle `while`.
 
 ```python
 capital, annees = 1000.0, 0
 while capital < 2000:
     capital = capital * 1.05
     annees += 1                       # raccourci pour annees = annees + 1
-print("doublé en", annees, "ans :", round(capital, 2), "€")
+print("doublé en", annees, "ans :", round(capital, 2), "$")
 ```
 <!--sortie-->
 ```text
-doublé en 15 ans : 2078.93 €
+doublé en 15 ans : 2078.93 $
 ```
 
 Vérification mathématique : on cherche le plus petit $n$ tel que $1{,}05^n\ge2$, soit $n\ge\ln 2/\ln1{,}05\approx14{,}21$.
@@ -282,7 +282,7 @@ Mathématiquement, c'est la même idée que $f(x)=1{,}19\,x$ : on la définit un
 
 ```python
 def ttc(prix_ht, taux_tva=0.19):
-    """Renvoie le prix TTC arrondi au centime."""
+    """Renvoie le prix TTC arrondi au cent."""
     return round(prix_ht * (1 + taux_tva), 2)
 
 print(ttc(100))             # utilise la TVA par défaut : 19 %
@@ -434,34 +434,34 @@ par_canal = {}                           # un dictionnaire de listes
 for l in lignes:
     par_canal.setdefault(l["canal"], []).append(float(l["montant"]))
 for canal, valeurs in par_canal.items():
-    print(f"  {canal:<10} n = {len(valeurs):3d}   moyenne = {sum(valeurs) / len(valeurs):6.2f} €")
+    print(f"  {canal:<10} n = {len(valeurs):3d}   moyenne = {sum(valeurs) / len(valeurs):6.2f} $")
 ```
 <!--sortie-->
 ```text
 montant moyen : 60.25
-  Boutique   n = 114   moyenne =  74.81 €
-  Site       n = 148   moyenne =  59.50 €
-  Réseaux    n = 138   moyenne =  49.01 €
+  Boutique   n = 114   moyenne =  74.81 $
+  Site       n = 148   moyenne =  59.50 $
+  Réseaux    n = 138   moyenne =  49.01 $
 ```
 
-On retrouve le montant moyen de 60,25 € calculé au chapitre 3. Nous avons tout fait à la main, avec des boucles et des dictionnaires : c'est précisément le travail que pandas fera en **une ligne** à la section 4.4. Savoir le faire « à la main » vous permet de comprendre ce que pandas fait pour vous.
+On retrouve le montant moyen de 60,25 \$ calculé au chapitre 3. Nous avons tout fait à la main, avec des boucles et des dictionnaires : c'est précisément le travail que pandas fera en **une ligne** à la section 4.4. Savoir le faire « à la main » vous permet de comprendre ce que pandas fait pour vous.
 
 ### 4.1.10 Un petit programme complet : le ticket de caisse
 
 Rassemblons tout. La gérante veut un petit programme qui, pour un panier, **édite un ticket de caisse** avec les règles suivantes :
 
 - les prix du catalogue sont **hors taxe** ;
-- une **remise fidélité de 10 %** s'applique si le sous-total HT dépasse 100 € ;
+- une **remise fidélité de 10 %** s'applique si le sous-total HT dépasse 100 \$ ;
 - la **TVA de 19 %** s'applique sur le montant après remise ;
 - le ticket affiche chaque ligne, le sous-total, la remise, la TVA et le total TTC.
 
 **Calcul à la main** pour le panier « 2 bols, 1 plateau, 3 bougies » (prix HT : bol 12,5 ; plateau 45 ; bougie 15,9) :
 
 - bols : $2\times12{,}5=25{,}00$ ; plateau : $45{,}00$ ; bougies : $3\times15{,}9=47{,}70$ ;
-- sous-total HT : $25+45+47{,}7=117{,}70$ € ;
-- le sous-total dépasse 100 €, donc remise de $10\%$ : $11{,}77$ €, soit $105{,}93$ € après remise ;
-- TVA : $105{,}93\times0{,}19=20{,}1267\approx20{,}13$ € ;
-- total TTC : $105{,}93+20{,}13=126{,}06$ €.
+- sous-total HT : $25+45+47{,}7=117{,}70$ \$ ;
+- le sous-total dépasse 100 \$, donc remise de $10\%$ : $11{,}77$ \$, soit $105{,}93$ \$ après remise ;
+- TVA : $105{,}93\times0{,}19=20{,}1267\approx20{,}13$ \$ ;
+- total TTC : $105{,}93+20{,}13=126{,}06$ \$.
 
 Le programme se découpe en **petites fonctions** faciles à tester. Les deux premières suffisent à calculer les montants :
 
@@ -509,7 +509,7 @@ TVA 19 %               20.13
 TOTAL TTC             126.06
 ```
 
-Le ticket affiche 117,70 € de sous-total, 11,77 de remise, 20,13 de TVA et 126,06 € au total : **exactement** nos valeurs à la main. Testons aussi les cas limites avec `assert`, une instruction qui ne dit rien quand la condition est vraie et **arrête** le programme avec une erreur quand elle est fausse :
+Le ticket affiche 117,70 \$ de sous-total, 11,77 de remise, 20,13 de TVA et 126,06 \$ au total : **exactement** nos valeurs à la main. Testons aussi les cas limites avec `assert`, une instruction qui ne dit rien quand la condition est vraie et **arrête** le programme avec une erreur quand elle est fausse :
 
 ```python
 assert remise(100) == 0.0                          # pile au seuil : pas de remise (condition « > »)

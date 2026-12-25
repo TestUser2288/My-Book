@@ -236,7 +236,7 @@ for canal in ["Boutique", "Site", "Réseaux"]:
     bas += ca[canal].to_numpy()
 ax1.set_xticks(range(1, 13))
 ax1.set_xticklabels(noms_mois, fontsize=8)
-ax1.set_ylabel("chiffre d'affaires (€)")
+ax1.set_ylabel("chiffre d'affaires ($)")
 ax1.set_title("Chiffre d'affaires mensuel, par canal")
 ax1.legend(frameon=False, ncol=3, loc="upper left", fontsize=8)
 ax1.grid(axis="x", visible=False)
@@ -275,8 +275,8 @@ figure enregistrée
 
 **Ce que montrent ces chiffres pour la question 1.** (Les nombres ci-dessous sont lus dans les sorties précédentes.)
 
-- Le chiffre d'affaires de l'année est de **24 098,30 €** pour 400 commandes (panier moyen **60,25 €**), que reconnaîtront les lecteurs du chapitre 3.
-- L'activité est **très saisonnière** : le creux est en janvier (996 €) et le pic en décembre (3 325 €), soit **un facteur 3,3** entre les deux. L'été est un plateau élevé (mai à août), suivi d'une chute en septembre-octobre, puis d'un rebond à l'approche des fêtes.
+- Le chiffre d'affaires de l'année est de **24 098,30 \$** pour 400 commandes (panier moyen **60,25 \$**), que reconnaîtront les lecteurs du chapitre 3.
+- L'activité est **très saisonnière** : le creux est en janvier (996 \$) et le pic en décembre (3 325 \$), soit **un facteur 3,3** entre les deux. L'été est un plateau élevé (mai à août), suivi d'une chute en septembre-octobre, puis d'un rebond à l'approche des fêtes.
 - **Aucun canal ne domine.** La boutique et le site pèsent chacun environ un tiers du chiffre d'affaires ; le canal Réseaux (réseaux sociaux), avec un nombre de commandes comparable (138, contre 148 pour le site et 114 en boutique), pèse moins (28 %) : ses paniers sont plus petits. C'est précisément le point de la question 2.
 
 Une remarque sur le graphique de droite : le dernier palier (9 jours et plus) a un intervalle de confiance **très large**, parce qu'il ne contient que quelques commandes. Un point isolé ne prouve rien ; c'est la **tendance d'ensemble** des cinq paliers qui est convaincante. Nous la chiffrons à l'étape 4.
@@ -299,7 +299,7 @@ for a, b in paires:
     res = stats.ttest_ind(x, y, equal_var=False)              # test de Welch
     ic = res.confidence_interval(0.95)                         # IC à 95 % de l'écart de moyennes
     s_commun = np.sqrt(((len(x) - 1) * x.var(ddof=1) + (len(y) - 1) * y.var(ddof=1)) / (len(x) + len(y) - 2))
-    lignes.append({"comparaison": f"{a} - {b}", "ecart_eur": x.mean() - y.mean(),
+    lignes.append({"comparaison": f"{a} - {b}", "ecart_usd": x.mean() - y.mean(),
                    "ic95_bas": ic.low, "ic95_haut": ic.high, "p_brute": res.pvalue,
                    "d_de_Cohen": (x.mean() - y.mean()) / s_commun})
 tab = pd.DataFrame(lignes)
@@ -324,15 +324,15 @@ with pd.option_context("display.float_format", "{:.4g}".format, "display.width",
 ```
 <!--sortie-->
 ```text
-       comparaison  ecart_eur  ic95_bas  ic95_haut   p_brute  d_de_Cohen    p_holm
+       comparaison  ecart_usd  ic95_bas  ic95_haut   p_brute  d_de_Cohen    p_holm
 Boutique - Réseaux       25.8     16.66      34.94 8.016e-08      0.7222 2.405e-07
    Boutique - Site      15.31     5.571      25.04  0.002188      0.3889  0.004377
     Site - Réseaux      10.49     2.393      18.59    0.0113      0.2996    0.0113
 ```
 
-> 📐 **Lire le tableau.** `ecart_eur` est la différence de paniers moyens ; `ic95_bas` et `ic95_haut` encadrent la différence **réelle** avec 95 % de confiance (au sens du 3.3 : la *méthode* encadre la vérité dans 95 % des cas). Le **d de Cohen** exprime l'écart en nombre d'écarts-types : environ 0,2 est « petit », 0,5 « moyen », 0,8 « grand ». Enfin `p_holm` est la p-valeur **après** correction des comparaisons multiples : c'est elle que l'on compare à 0,05.
+> 📐 **Lire le tableau.** `ecart_usd` est la différence de paniers moyens ; `ic95_bas` et `ic95_haut` encadrent la différence **réelle** avec 95 % de confiance (au sens du 3.3 : la *méthode* encadre la vérité dans 95 % des cas). Le **d de Cohen** exprime l'écart en nombre d'écarts-types : environ 0,2 est « petit », 0,5 « moyen », 0,8 « grand ». Enfin `p_holm` est la p-valeur **après** correction des comparaisons multiples : c'est elle que l'on compare à 0,05.
 
-Les trois écarts sont tous significatifs, même après correction. Mais les p-valeurs ne disent pas à quel point ces écarts comptent : le tableau montre qu'ils sont **de tailles très différentes**. L'écart entre la boutique et Réseaux est d'environ 26 € par commande (un d de Cohen de plus de 0,7 : une différence franchement visible), alors que l'écart Site–Réseaux est de l'ordre de 10 € (un d autour de 0,3, plutôt petit).
+Les trois écarts sont tous significatifs, même après correction. Mais les p-valeurs ne disent pas à quel point ces écarts comptent : le tableau montre qu'ils sont **de tailles très différentes**. L'écart entre la boutique et Réseaux est d'environ 26 \$ par commande (un d de Cohen de plus de 0,7 : une différence franchement visible), alors que l'écart Site–Réseaux est de l'ordre de 10 \$ (un d autour de 0,3, plutôt petit).
 
 Les montants sont **asymétriques** (3.1.3 : la moyenne est tirée par quelques gros paniers). Vérifions que la conclusion ne dépend pas de ce choix en comparant aussi les **médianes**, avec un **bootstrap** (3.3.5) :
 
@@ -344,13 +344,13 @@ diffs = np.empty(B)
 for k in range(B):
     diffs[k] = np.median(rng.choice(x, len(x))) - np.median(rng.choice(y, len(y)))
 bas, haut = np.percentile(diffs, [2.5, 97.5])
-print(f"médiane Boutique : {np.median(x):.2f} €   médiane Réseaux : {np.median(y):.2f} €")
-print(f"écart de médianes : {np.median(x) - np.median(y):.2f} €   IC95 bootstrap : [{bas:.1f} ; {haut:.1f}]")
+print(f"médiane Boutique : {np.median(x):.2f} $   médiane Réseaux : {np.median(y):.2f} $")
+print(f"écart de médianes : {np.median(x) - np.median(y):.2f} $   IC95 bootstrap : [{bas:.1f} ; {haut:.1f}]")
 ```
 <!--sortie-->
 ```text
-médiane Boutique : 64.85 €   médiane Réseaux : 41.50 €
-écart de médianes : 23.35 €   IC95 bootstrap : [14.6 ; 31.6]
+médiane Boutique : 64.85 $   médiane Réseaux : 41.50 $
+écart de médianes : 23.35 $   IC95 bootstrap : [14.6 ; 31.6]
 ```
 
 L'écart de médianes est du même ordre que l'écart de moyennes, et son intervalle exclut nettement zéro : la conclusion est **robuste**.
@@ -564,14 +564,14 @@ rapport1 = f"""RAPPORT 2025 : LA BOUTIQUE
 {"=" * 60}
 
 1. L'année en bref
-   - Chiffre d'affaires : {fr(ca_total)} € pour {int(total.loc[0, 'commandes'])} commandes
-     (panier moyen : {fr(total.loc[0, 'panier_moyen'])} €).
-   - Un rythme très saisonnier : creux en {mois_fr[int(mois_creux['mois']) - 1]} ({fr(mois_creux['ca'], 0)} €),
-     pic en {mois_fr[int(mois_pic['mois']) - 1]} ({fr(mois_pic['ca'], 0)} €).
+   - Chiffre d'affaires : {fr(ca_total)} $ pour {int(total.loc[0, 'commandes'])} commandes
+     (panier moyen : {fr(total.loc[0, 'panier_moyen'])} $).
+   - Un rythme très saisonnier : creux en {mois_fr[int(mois_creux['mois']) - 1]} ({fr(mois_creux['ca'], 0)} $),
+     pic en {mois_fr[int(mois_pic['mois']) - 1]} ({fr(mois_pic['ca'], 0)} $).
 
 2. Les clients des réseaux sociaux dépensent-ils moins ?
-   - Oui : un panier venu des réseaux sociaux est inférieur de {fr(t_bi['ecart_eur'], 1)} € à un panier en boutique
-     (intervalle de confiance à 95 % : de {fr(t_bi['ic95_bas'], 1)} à {fr(t_bi['ic95_haut'], 1)} €).
+   - Oui : un panier venu des réseaux sociaux est inférieur de {fr(t_bi['ecart_usd'], 1)} $ à un panier en boutique
+     (intervalle de confiance à 95 % : de {fr(t_bi['ic95_bas'], 1)} à {fr(t_bi['ic95_haut'], 1)} $).
    - Cet écart n'est pas dû au hasard (p corrigée < 0,001) et il est franc (d de Cohen = {fr(t_bi['d_de_Cohen'])}).
    - Attention : nous ne connaissons ni les marges, ni le temps passé. Un panier plus petit
      ne veut pas dire un canal moins rentable.
@@ -603,14 +603,14 @@ RAPPORT 2025 : LA BOUTIQUE
 ============================================================
 
 1. L'année en bref
-   - Chiffre d'affaires : 24 098,30 € pour 400 commandes
-     (panier moyen : 60,25 €).
-   - Un rythme très saisonnier : creux en janvier (996 €),
-     pic en décembre (3 325 €).
+   - Chiffre d'affaires : 24 098,30 $ pour 400 commandes
+     (panier moyen : 60,25 $).
+   - Un rythme très saisonnier : creux en janvier (996 $),
+     pic en décembre (3 325 $).
 
 2. Les clients des réseaux sociaux dépensent-ils moins ?
-   - Oui : un panier venu des réseaux sociaux est inférieur de 25,8 € à un panier en boutique
-     (intervalle de confiance à 95 % : de 16,7 à 34,9 €).
+   - Oui : un panier venu des réseaux sociaux est inférieur de 25,8 $ à un panier en boutique
+     (intervalle de confiance à 95 % : de 16,7 à 34,9 $).
    - Cet écart n'est pas dû au hasard (p corrigée < 0,001) et il est franc (d de Cohen = 0,72).
    - Attention : nous ne connaissons ni les marges, ni le temps passé. Un panier plus petit
      ne veut pas dire un canal moins rentable.
@@ -688,7 +688,7 @@ Une étude honnête se termine par ses **limites** :
 
 5. Une maladie touche 1 % de la population. Un test la détecte dans 90 % des cas, mais donne un faux positif chez 5 % des personnes saines. Vous êtes positif : quelle est la probabilité d'être malade ?
 6. Quelle différence entre la loi des grands nombres et le théorème central limite ?
-7. Les montants de commandes ont un écart-type de 38 €. Quel est l'écart-type de la **moyenne** de 400 commandes ?
+7. Les montants de commandes ont un écart-type de 38 \$. Quel est l'écart-type de la **moyenne** de 400 commandes ?
 8. Quelle loi pour (a) le nombre de commandes reçues en une heure ; (b) le fait qu'une commande soit retournée ou non ?
 
 ### Statistique (chapitre 3)
@@ -698,7 +698,7 @@ Une étude honnête se termine par ses **limites** :
 11. Qu'est-ce qu'une p-valeur ? Citez une mauvaise interprétation fréquente.
 12. On réalise 20 tests indépendants au seuil de 5 %, alors qu'**aucun** effet n'existe. Combien de faux positifs attend-on, et quelle est la probabilité d'en obtenir **au moins un** ?
 13. Quand préférer la médiane à la moyenne ?
-14. Un test donne $p = 10^{-9}$ pour une différence de 0,3 € entre deux paniers moyens. Doit-on s'en réjouir ?
+14. Un test donne $p = 10^{-9}$ pour une différence de 0,3 \$ entre deux paniers moyens. Doit-on s'en réjouir ?
 
 ### Programmation (chapitre 4)
 
@@ -744,7 +744,7 @@ p_positif = sensibilite * prevalence + faux_positifs * (1 - prevalence)
 print(f"Q5  P(malade | test positif) = {sensibilite * prevalence / p_positif:.4f}")
 
 # Q7 : écart-type d'une moyenne
-print(f"Q7  38 / sqrt(400) = {38 / math.sqrt(400):.2f} €")
+print(f"Q7  38 / sqrt(400) = {38 / math.sqrt(400):.2f} $")
 
 # Q12 : tests multiples
 print(f"Q12 faux positifs attendus : {20 * 0.05:.0f} ; P(au moins un) = {1 - 0.95 ** 20:.4f}")
@@ -757,7 +757,7 @@ print("Q19 comparaisons max pour 1 000 000 éléments :", math.ceil(math.log2(1_
 Q3  0.1 + 0.2 == 0.3 : False | avec tolérance : True
 Q4  C(8,3) = 56
 Q5  P(malade | test positif) = 0.1538
-Q7  38 / sqrt(400) = 1.90 €
+Q7  38 / sqrt(400) = 1.90 $
 Q12 faux positifs attendus : 1 ; P(au moins un) = 0.6415
 Q19 comparaisons max pour 1 000 000 éléments : 20
 ```
@@ -776,7 +776,7 @@ Q19 comparaisons max pour 1 000 000 éléments : 20
 
 **6.** La loi des grands nombres dit que la **moyenne d'échantillon converge** vers l'espérance quand $n$ grandit ; le théorème central limite décrit **comment elle fluctue** autour de celle-ci : approximativement selon une loi normale d'écart-type $\sigma/\sqrt n$, quelle que soit la loi d'origine. (2.4)
 
-**7.** $38/\sqrt{400}=38/20=1{,}9$ € : la moyenne est bien plus stable que chaque commande. C'est la raison pour laquelle on moyenne. (2.4)
+**7.** $38/\sqrt{400}=38/20=1{,}9$ \$ : la moyenne est bien plus stable que chaque commande. C'est la raison pour laquelle on moyenne. (2.4)
 
 **8.** (a) Une loi de **Poisson** (événements rares et indépendants dans un intervalle de temps) ; (b) une loi de **Bernoulli** (deux issues), ou binomiale si l'on compte le nombre de retours sur $n$ commandes. (2.2)
 
@@ -790,7 +790,7 @@ Q19 comparaisons max pour 1 000 000 éléments : 20
 
 **13.** Quand la distribution est **asymétrique** ou contient des **valeurs extrêmes** (montants, revenus, durées) : la médiane est robuste, la moyenne est tirée par la queue. (3.1.3)
 
-**14.** Pas vraiment : avec assez de données, même une différence minuscule devient « significative ». 0,3 € sur un panier de 60 € n'a **aucune importance pratique**. Il faut toujours regarder la **taille de l'effet** et l'intervalle de confiance, pas seulement la p-valeur. (3.5.3)
+**14.** Pas vraiment : avec assez de données, même une différence minuscule devient « significative ». 0,3 \$ sur un panier de 60 \$ n'a **aucune importance pratique**. Il faut toujours regarder la **taille de l'effet** et l'intervalle de confiance, pas seulement la p-valeur. (3.5.3)
 
 **15.** Un `set` ou un `dict` utilise une **table de hachage** : il calcule directement où se trouve l'élément (coût quasi constant). Une liste doit être **parcourue** élément par élément (coût proportionnel à sa taille). (4.3.2 et 4.8)
 

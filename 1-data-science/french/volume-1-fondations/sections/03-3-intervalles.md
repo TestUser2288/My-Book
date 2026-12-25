@@ -1,6 +1,6 @@
 ## 3.3 Intervalles de confiance
 
-> 💡 **Intuition.** Dire « le panier moyen est de 60,25 € » est trompeur : cela suggère une précision que l'on n'a pas. Un meilleur énoncé est : « le panier moyen se situe, avec une confiance de 95 %, entre 56,5 et 64,0 € ». L'**intervalle de confiance** (IC) transforme une estimation ponctuelle en une **fourchette honnête**, dont la largeur reflète l'incertitude.
+> 💡 **Intuition.** Dire « le panier moyen est de 60,25 \$ » est trompeur : cela suggère une précision que l'on n'a pas. Un meilleur énoncé est : « le panier moyen se situe, avec une confiance de 95 %, entre 56,5 et 64,0 \$ ». L'**intervalle de confiance** (IC) transforme une estimation ponctuelle en une **fourchette honnête**, dont la largeur reflète l'incertitude.
 
 ### 3.3.1 Construire un intervalle pour une moyenne
 
@@ -20,7 +20,7 @@ Il a une structure à retenir absolument, qui se retrouvera partout :
 
 $$\text{estimation}\ \pm\ \text{(valeur critique)}\times\text{(erreur-type)}.$$
 
-**Exemple à la main.** Sur 400 commandes, $\bar x=60{,}25$ € et $s=38{,}02$. L'erreur-type est $38{,}02/\sqrt{400}=1{,}90$. L'IC à 95 % est $60{,}25\pm1{,}96\times1{,}90=60{,}25\pm3{,}73$, soit **[56,5 ; 64,0]** €.
+**Exemple à la main.** Sur 400 commandes, $\bar x=60{,}25$ \$ et $s=38{,}02$. L'erreur-type est $38{,}02/\sqrt{400}=1{,}90$. L'IC à 95 % est $60{,}25\pm1{,}96\times1{,}90=60{,}25\pm3{,}73$, soit **[56,5 ; 64,0]** \$.
 
 ### 3.3.2 Que veut dire « 95 % de confiance » ?
 
@@ -32,7 +32,7 @@ Voyons-le. Soixante échantillons de 40 commandes, un intervalle à 95 % pour ch
 
 ![60 intervalles de confiance à 95 % construits sur 60 échantillons différents de 40 commandes. Les intervalles en rouge n'atteignent pas la vraie moyenne : environ 1 sur 20 en moyenne (5 sur 60 ici, une fluctuation normale).](figures/ch03-couverture.png)
 
-Mesurons-le précisément : sur 20 000 échantillons de 40 commandes, **94,5 %** des intervalles contiennent la vraie moyenne, avec une largeur moyenne de 23,9 €.
+Mesurons-le précisément : sur 20 000 échantillons de 40 commandes, **94,5 %** des intervalles contiennent la vraie moyenne, avec une largeur moyenne de 23,9 \$.
 
 ```python hide
 import numpy as np
@@ -54,19 +54,19 @@ for _ in range(essais):
     couvre += (lo <= mu <= hi)
     largeurs.append(hi - lo)
 print("part des intervalles contenant la vraie moyenne :", round(couvre / essais, 4))
-print("largeur moyenne :", round(np.mean(largeurs), 2), "€")
+print("largeur moyenne :", round(np.mean(largeurs), 2), "$")
 ```
 <!--sortie-->
 ```text
 part des intervalles contenant la vraie moyenne : 0.9451
-largeur moyenne : 23.88 €
+largeur moyenne : 23.88 $
 ```
 
 Cette couverture est proche de 95 % (un peu moins : la loi des montants est asymétrique et $n=40$ est modeste ; nous reviendrons sur ces limites). L'idée est donc validée.
 
 > ⚠️ **Deux erreurs d'interprétation à éviter.**
 > 1. « La vraie valeur a 95 % de chances d'être dans [56,5 ; 64,0] » : formulation courante, rigoureusement fausse dans l'approche fréquentiste (dans l'approche bayésienne, elle est correcte pour un *intervalle de crédibilité*).
-> 2. « 95 % des **commandes** sont dans cet intervalle » : confusion entre la précision de la **moyenne** et la dispersion des **données**. L'IC de la moyenne est étroit ([56,5 ; 64,0]), alors que 95 % des commandes sont entre 19 et 129 € (3.1.3).
+> 2. « 95 % des **commandes** sont dans cet intervalle » : confusion entre la précision de la **moyenne** et la dispersion des **données**. L'IC de la moyenne est étroit ([56,5 ; 64,0]), alors que 95 % des commandes sont entre 19 et 129 \$ (3.1.3).
 
 ### 3.3.3 Quand l'écart-type est inconnu : la loi de Student
 
@@ -96,7 +96,7 @@ loi normale                      : 1.96
 
 Avec 2 degrés de liberté (3 observations), la valeur critique est 4,30 : l'intervalle est plus de deux fois plus large qu'avec 1,96. Dès 30 degrés de liberté, on est proche de 2,04 ; avec 400 observations, la différence avec 1,96 est imperceptible.
 
-L'intervalle devient $\bar x\pm t_{n-1,\,0{,}975}\dfrac{s}{\sqrt n}$. Pour nos 400 commandes : $\bar x=60{,}25$, erreur-type $=1{,}90$, $t_{399,\,0{,}975}=1{,}966$, d'où $60{,}25\pm1{,}966\times1{,}90$, soit **[56,51 ; 63,98]** €. Une ligne de `scipy` donne le même résultat :
+L'intervalle devient $\bar x\pm t_{n-1,\,0{,}975}\dfrac{s}{\sqrt n}$. Pour nos 400 commandes : $\bar x=60{,}25$, erreur-type $=1{,}90$, $t_{399,\,0{,}975}=1{,}966$, d'où $60{,}25\pm1{,}966\times1{,}90$, soit **[56,51 ; 63,98]** \$. Une ligne de `scipy` donne le même résultat :
 
 ```python hide
 m = df["montant"]
@@ -128,9 +128,9 @@ print(np.round(stats.t.interval(0.95, n - 1, loc=xbar, scale=s / np.sqrt(n)), 2)
 
 | Canal | $n$ | Moyenne | IC à 95 % |
 |---|---|---|---|
-| Réseaux | 138 | 49,0 € | [43,8 ; 54,2] |
-| Site | 148 | 59,5 € | [53,3 ; 65,7] |
-| Boutique | 114 | 74,8 € | [67,3 ; 82,4] |
+| Réseaux | 138 | 49,0 \$ | [43,8 ; 54,2] |
+| Site | 148 | 59,5 \$ | [53,3 ; 65,7] |
+| Boutique | 114 | 74,8 \$ | [67,3 ; 82,4] |
 
 ```python hide
 def ic_moyenne(x, niveau=0.95):
@@ -156,8 +156,8 @@ Les intervalles du canal Réseaux ([43,8 ; 54,2]) et de la boutique ([67,3 ; 82,
 
 | Confiance | 80 % | 90 % | 95 % | 99 % |
 |---|---|---|---|---|
-| Intervalle (€) | [57,81 ; 62,69] | [57,11 ; 63,38] | [56,51 ; 63,98] | [55,33 ; 65,17] |
-| Largeur (€) | 4,88 | 6,27 | 7,47 | 9,84 |
+| Intervalle (\$) | [57,81 ; 62,69] | [57,11 ; 63,38] | [56,51 ; 63,98] | [55,33 ; 65,17] |
+| Largeur (\$) | 4,88 | 6,27 | 7,47 | 9,84 |
 
 ```python hide
 for niveau in (0.80, 0.90, 0.95, 0.99):
@@ -247,27 +247,27 @@ IC bootstrap 95 % de la moyenne : [56.7 64. ]
 (à comparer à l'IC de Student de la moyenne : [56.5 64. ] )
 ```
 
-Sur nos 400 commandes (10 000 rééchantillonnages), le bootstrap donne pour la moyenne l'intervalle [56,7 ; 64,0], pratiquement celui de la formule de Student ([56,5 ; 64,0]) : rassurant. Pour la **médiane**, qui n'a pas de formule simple, il fournit un intervalle (la médiane observée est 51,0 € ; IC à 95 % : [47,3 ; 55,1] €) que l'on n'aurait pas pu obtenir à la main.
+Sur nos 400 commandes (10 000 rééchantillonnages), le bootstrap donne pour la moyenne l'intervalle [56,7 ; 64,0], pratiquement celui de la formule de Student ([56,5 ; 64,0]) : rassurant. Pour la **médiane**, qui n'a pas de formule simple, il fournit un intervalle (la médiane observée est 51,0 \$ ; IC à 95 % : [47,3 ; 55,1] \$) que l'on n'aurait pas pu obtenir à la main.
 
 > 🧪 **Limites.** Le bootstrap suppose que l'échantillon est représentatif de la population ; il marche mal pour des statistiques « extrêmes » (le maximum), avec de très petits échantillons, ou en présence de très fortes dépendances entre observations. Il reste un outil de base du data scientist, car il généralise à **n'importe quelle** statistique sans calcul mathématique.
 
 ### 3.3.6 Dimensionner un échantillon
 
-On peut renverser le raisonnement : *quelle précision veut-on ?* Si la gérante veut estimer le panier moyen à ±2 € près, avec une confiance de 95 % et en supposant $s\approx38$ €, il faut $1{,}96\times38/\sqrt n\le2$, soit
+On peut renverser le raisonnement : *quelle précision veut-on ?* Si la gérante veut estimer le panier moyen à ±2 \$ près, avec une confiance de 95 % et en supposant $s\approx38$ \$, il faut $1{,}96\times38/\sqrt n\le2$, soit
 
 $$n\ge\Bigl(\frac{1{,}96\,s}{\varepsilon}\Bigr)^2=\Bigl(\frac{1{,}96\times38}2\Bigr)^2\approx1\,387\ \text{commandes}.$$
 
-Pour une marge de ±1 €, le même calcul donne 5 548 commandes.
+Pour une marge de ±1 \$, le même calcul donne 5 548 commandes.
 
 ```python hide
 s, eps = 38, 2
-print("n pour une marge de ±2 € :", int(np.ceil((1.96 * s / eps) ** 2)))
-print("n pour une marge de ±1 € :", int(np.ceil((1.96 * s / 1) ** 2)))
+print("n pour une marge de ±2 $ :", int(np.ceil((1.96 * s / eps) ** 2)))
+print("n pour une marge de ±1 $ :", int(np.ceil((1.96 * s / 1) ** 2)))
 ```
 <!--sortie-->
 ```text
-n pour une marge de ±2 € : 1387
-n pour une marge de ±1 € : 5548
+n pour une marge de ±2 $ : 1387
+n pour une marge de ±1 $ : 5548
 ```
 
 Diviser la marge par 2 demande **4 fois plus de données** (la loi en $1/\sqrt n$ du 2.4). C'est pourquoi gagner de la précision devient vite très coûteux.

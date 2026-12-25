@@ -57,7 +57,7 @@ Avec 1 000 personnes : ±3,1 points. Pour obtenir ±1 point, il en faut près de
 
 **L'estimateur stratifié** pondère les moyennes de strates par leur poids dans la population : $\bar x_{\text{strat}}=\sum_h W_h\bar x_h$ avec $W_h=N_h/N$.
 
-Montrons le gain par simulation. La base clients de la boutique compte 10 000 personnes réparties en trois canaux (4 000, 3 500 et 2 500 clients), dont les dépenses moyennes diffèrent nettement. La vraie dépense moyenne de cette population est 56,4 €. On tire 5 000 fois un échantillon de 200 clients, d'abord au hasard dans toute la base (EAS), puis en stratifiant par canal (80 clients de Réseaux, 70 du site, 50 de la boutique). Dans les deux cas, la moyenne des estimations est 56,39 € ; l'erreur-type vaut 2,46 € pour l'EAS et 2,36 € pour l'estimateur stratifié (soit 8,1 % de variance en moins).
+Montrons le gain par simulation. La base clients de la boutique compte 10 000 personnes réparties en trois canaux (4 000, 3 500 et 2 500 clients), dont les dépenses moyennes diffèrent nettement. La vraie dépense moyenne de cette population est 56,4 \$. On tire 5 000 fois un échantillon de 200 clients, d'abord au hasard dans toute la base (EAS), puis en stratifiant par canal (80 clients de Réseaux, 70 du site, 50 de la boutique). Dans les deux cas, la moyenne des estimations est 56,39 \$ ; l'erreur-type vaut 2,46 \$ pour l'EAS et 2,36 \$ pour l'estimateur stratifié (soit 8,1 % de variance en moins).
 
 ```python hide
 rng = np.random.default_rng(50)
@@ -67,7 +67,7 @@ canaux_pop = np.concatenate([[c] * n for c, n in tailles.items()])
 depenses_pop = np.concatenate([np.exp(rng.normal(base[c], 0.55, size=n)) for c, n in tailles.items()])
 N = len(depenses_pop)
 vraie_moyenne = depenses_pop.mean()
-print("taille de la population :", N, "   vraie dépense moyenne :", round(vraie_moyenne, 2), "€")
+print("taille de la population :", N, "   vraie dépense moyenne :", round(vraie_moyenne, 2), "$")
 
 n_ech, essais = 200, 5000
 est_eas, est_strat = [], []
@@ -89,13 +89,13 @@ print("gain de variance :", round(1 - np.var(est_strat) / np.var(est_eas), 3))
 ```
 <!--sortie-->
 ```text
-taille de la population : 10000    vraie dépense moyenne : 56.4 €
+taille de la population : 10000    vraie dépense moyenne : 56.4 $
 EAS         : moyenne = 56.39   erreur-type = 2.46
 Stratifié   : moyenne = 56.39   erreur-type = 2.36
 gain de variance : 0.081
 ```
 
-Les deux estimateurs sont **sans biais** (leur moyenne tombe sur la vraie valeur), mais l'estimateur stratifié est **plus précis** : son erreur-type (2,36 €) est inférieure d'environ 4 % à celle de l'EAS (2,46 €), soit 8 % de variance en moins. Le gain est modeste ici car les différences entre canaux, bien que réelles, restent petites comparées à la dispersion *à l'intérieur* de chaque canal. Il serait bien plus grand si les strates étaient très différentes entre elles.
+Les deux estimateurs sont **sans biais** (leur moyenne tombe sur la vraie valeur), mais l'estimateur stratifié est **plus précis** : son erreur-type (2,36 \$) est inférieure d'environ 4 % à celle de l'EAS (2,46 \$), soit 8 % de variance en moins. Le gain est modeste ici car les différences entre canaux, bien que réelles, restent petites comparées à la dispersion *à l'intérieur* de chaque canal. Il serait bien plus grand si les strates étaient très différentes entre elles.
 
 > 📐 **Pourquoi ça marche : décomposition de la variance.** La variance totale se décompose en variance **entre** strates et variance **à l'intérieur** des strates : $\sigma^2=\sigma^2_{\text{entre}}+\sigma^2_{\text{intra}}$. Dans un EAS, le hasard de la composition de l'échantillon introduit l'incertitude liée à la variance *entre* strates. La stratification **fixe** cette composition, et seule la variance *intra* demeure : l'erreur-type diminue exactement de la part « entre ».
 

@@ -164,12 +164,12 @@ Remarquez la nuance. Selon le **cosinus**, Alix et Basile sont *identiques* (1) 
 | **Cosinus** | « Ont-ils les mêmes goûts ? » | seule la *proportion* compte (profils, textes, recommandations) |
 | **Distance** | « Sont-ils proches en valeur absolue ? » | la *quantité* compte (regroupement par niveau de dépense, par exemple) |
 
-> ⚠️ **Piège : les unités.** La distance additionne des carrés de différences, donc une variable exprimée en grands nombres écrase les autres. Soit trois clients décrits par (âge, panier moyen en €) : $P = (30,\; 100)$, $Q = (60,\; 102)$ et $R = (31,\; 160)$.
+> ⚠️ **Piège : les unités.** La distance additionne des carrés de différences, donc une variable exprimée en grands nombres écrase les autres. Soit trois clients décrits par (âge, panier moyen en \$) : $P = (30,\; 100)$, $Q = (60,\; 102)$ et $R = (31,\; 160)$.
 >
 > - $d(P, Q) = \sqrt{30^2 + 2^2} = \sqrt{904} \approx 30{,}1$
 > - $d(P, R) = \sqrt{1^2 + 60^2} = \sqrt{3601} \approx 60{,}0$
 >
-> Selon la distance, $P$ (30 ans) ressemble davantage à $Q$ (60 ans) qu'à $R$ (31 ans), simplement parce que 60 euros « pèsent » plus que 30 ans dans le calcul ! La cause : les deux variables n'ont pas la même échelle. Le remède est de **standardiser** les variables avant de les comparer, ce que nous ferons au chapitre 3.
+> Selon la distance, $P$ (30 ans) ressemble davantage à $Q$ (60 ans) qu'à $R$ (31 ans), simplement parce que 60 dollars « pèsent » plus que 30 ans dans le calcul ! La cause : les deux variables n'ont pas la même échelle. Le remède est de **standardiser** les variables avant de les comparer, ce que nous ferons au chapitre 3.
 
 > ✅ **À retenir (vecteurs).**
 >
@@ -193,11 +193,11 @@ La gérante a noté ses ventes des trois premiers mois pour trois produits (pote
 
 $$\mathbf{V} = \begin{pmatrix} 10 & 40 & 20 \\ 12 & 35 & 25 \\ 15 & 50 & 18 \end{pmatrix} \begin{array}{l} \leftarrow \text{janvier} \\ \leftarrow \text{février} \\ \leftarrow \text{mars} \end{array}$$
 
-Les prix unitaires sont $\mathbf{p} = (45,\; 12,\; 30)$ euros. Question : quel est le chiffre d'affaires de chaque mois ?
+Les prix unitaires sont $\mathbf{p} = (45,\; 12,\; 30)$ dollars. Question : quel est le chiffre d'affaires de chaque mois ?
 
 #### Le produit matrice-vecteur
 
-Pour janvier, c'est un produit scalaire : $10 \times 45 + 40 \times 12 + 20 \times 30 = 450 + 480 + 600 = 1\,530$ €. On fait de même pour février et mars. Calculer ces trois produits scalaires d'un coup, c'est ce qu'on appelle le **produit matrice-vecteur** $\mathbf{V}\mathbf{p}$ :
+Pour janvier, c'est un produit scalaire : $10 \times 45 + 40 \times 12 + 20 \times 30 = 450 + 480 + 600 = 1\,530$ \$. On fait de même pour février et mars. Calculer ces trois produits scalaires d'un coup, c'est ce qu'on appelle le **produit matrice-vecteur** $\mathbf{V}\mathbf{p}$ :
 
 $$\mathbf{V}\mathbf{p} = \begin{pmatrix} 10\cdot 45 + 40\cdot 12 + 20\cdot 30 \\ 12\cdot 45 + 35\cdot 12 + 25\cdot 30 \\ 15\cdot 45 + 50\cdot 12 + 18\cdot 30 \end{pmatrix} = \begin{pmatrix} 1530 \\ 1710 \\ 1815 \end{pmatrix}.$$
 
@@ -281,8 +281,8 @@ $$\mathbf{A}^{-1} = \frac{1}{ad - bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}.$$
 
 Voici l'utilité majeure de l'inverse. La gérante a perdu sa liste de prix, mais retrouve deux factures :
 
-- commande 1 : 2 poteries + 1 écharpe = 102 € ;
-- commande 2 : 1 poterie + 3 écharpes = 81 €.
+- commande 1 : 2 poteries + 1 écharpe = 102 \$ ;
+- commande 2 : 1 poterie + 3 écharpes = 81 \$.
 
 Notons $x_1$ le prix d'une poterie et $x_2$ celui d'une écharpe. Le système s'écrit $\mathbf{M}\mathbf{x} = \mathbf{b}$ avec
 
@@ -292,7 +292,7 @@ $$\mathbf{M} = \begin{pmatrix}2&1\\1&3\end{pmatrix}, \quad \mathbf{x} = \begin{p
 >
 > $$\mathbf{x} = \mathbf{M}^{-1}\mathbf{b} = \frac15\begin{pmatrix}3\cdot 102 - 81\\ -102 + 2\cdot 81\end{pmatrix} = \frac15\begin{pmatrix}225\\60\end{pmatrix} = \begin{pmatrix}45\\12\end{pmatrix}.$$
 >
-> Une poterie coûte **45 €**, une écharpe **12 €**. Vérifions : $2 \times 45 + 12 = 102$ ✔ et $45 + 3\times 12 = 81$ ✔.
+> Une poterie coûte **45 \$**, une écharpe **12 \$**. Vérifions : $2 \times 45 + 12 = 102$ ✔ et $45 + 3\times 12 = 81$ ✔.
 
 ```python
 M = np.array([[2, 1], [1, 3]])
@@ -308,7 +308,7 @@ Prix retrouvés : [45. 12.]
 
 #### Quand le système n'a pas de solution unique : déterminant et rang
 
-Imaginons que la commande 2 soit en réalité « 4 poteries + 2 écharpes = 204 € » : c'est exactement le **double** de la commande 1. Elle n'apporte **aucune information nouvelle**. Il y a alors une infinité de couples de prix qui conviennent. Le déterminant le détecte : $\det\begin{pmatrix}2&1\\4&2\end{pmatrix} = 2\times 2 - 1\times 4 = 0$. On dit que la matrice est **singulière** (non inversible).
+Imaginons que la commande 2 soit en réalité « 4 poteries + 2 écharpes = 204 \$ » : c'est exactement le **double** de la commande 1. Elle n'apporte **aucune information nouvelle**. Il y a alors une infinité de couples de prix qui conviennent. Le déterminant le détecte : $\det\begin{pmatrix}2&1\\4&2\end{pmatrix} = 2\times 2 - 1\times 4 = 0$. On dit que la matrice est **singulière** (non inversible).
 
 Une notion plus générale est le **rang** : le nombre de colonnes (ou de lignes) *linéairement indépendantes*, c'est-à-dire qui ne s'obtiennent pas comme combinaison des autres. Ici le rang vaut 1 au lieu de 2.
 
@@ -523,7 +523,7 @@ La SVD a donc **retrouvé toute seule** la structure « popularité × saison »
 
 ## 1.2 Analyse : mesurer le changement
 
-L'algèbre linéaire nous a appris à décrire des données. L'**analyse** nous apprend à décrire comment les choses **changent**. C'est ce qui permet de répondre à des questions comme : « si j'augmente mon prix d'un euro, mes recettes montent-elles ou descendent-elles, et de combien ? ». Elle repose sur deux notions : la **dérivée** (le changement instantané) et l'**intégrale** (le changement accumulé).
+L'algèbre linéaire nous a appris à décrire des données. L'**analyse** nous apprend à décrire comment les choses **changent**. C'est ce qui permet de répondre à des questions comme : « si j'augmente mon prix d'un dollar, mes recettes montent-elles ou descendent-elles, et de combien ? ». Elle repose sur deux notions : la **dérivée** (le changement instantané) et l'**intégrale** (le changement accumulé).
 
 ### 1.2.1 La dérivée : la vitesse à laquelle une fonction change
 
@@ -531,11 +531,11 @@ L'algèbre linéaire nous a appris à décrire des données. L'**analyse** nous 
 
 #### Une fonction pour commencer
 
-Une **fonction** associe à chaque valeur d'entrée $x$ une valeur de sortie $f(x)$. Voici celle que nous utiliserons dans cette section : le bénéfice hebdomadaire de la gérante pour une poterie, en fonction du nombre $q$ de pièces vendues. Plus elle en vend, plus elle doit baisser le prix, et il y a 300 € de frais fixes :
+Une **fonction** associe à chaque valeur d'entrée $x$ une valeur de sortie $f(x)$. Voici celle que nous utiliserons dans cette section : le bénéfice hebdomadaire de la gérante pour une poterie, en fonction du nombre $q$ de pièces vendues. Plus elle en vend, plus elle doit baisser le prix, et il y a 300 \$ de frais fixes :
 
 $$P(q) = -2q^2 + 80q - 300.$$
 
-Par exemple, $P(20) = -2\cdot 400 + 1600 - 300 = 500$ €.
+Par exemple, $P(20) = -2\cdot 400 + 1600 - 300 = 500$ \$.
 
 #### D'abord, une idée de limite
 
@@ -613,19 +613,19 @@ Reprenons $P(q) = -2q^2 + 80q - 300$. Observons-la d'abord, pour quelques valeur
 
 | $q$ | 10 | 15 | 20 | 25 | 30 |
 |---|---|---|---|---|---|
-| $P(q)$ (€) | 300 | 450 | 500 | 450 | 300 |
+| $P(q)$ (\$) | 300 | 450 | 500 | 450 | 300 |
 
 
 Le bénéfice monte, atteint un sommet, puis redescend : c'est une parabole « en cloche ». **Au sommet, la tangente est horizontale, donc la dérivée est nulle.** C'est la clé de l'optimisation. On dérive :
 
 $$P'(q) = -4q + 80.$$
 
-On résout $P'(q) = 0$ : $-4q + 80 = 0$, donc $q = 20$ pièces, pour un bénéfice $P(20) = 500$ €.
+On résout $P'(q) = 0$ : $-4q + 80 = 0$, donc $q = 20$ pièces, pour un bénéfice $P(20) = 500$ \$.
 
-La dérivée a aussi une lecture économique directe : c'est le **bénéfice marginal**, le gain approximatif que rapporte la pièce supplémentaire. En $q = 10$, $P'(10) = -40 + 80 = 40$ €. Comparons avec la vraie différence : $P(11) - P(10) = 338 - 300 = 38$ €.
+La dérivée a aussi une lecture économique directe : c'est le **bénéfice marginal**, le gain approximatif que rapporte la pièce supplémentaire. En $q = 10$, $P'(10) = -40 + 80 = 40$ \$. Comparons avec la vraie différence : $P(11) - P(10) = 338 - 300 = 38$ \$.
 
 
-La pente (40) est une bonne approximation du gain réel (38) : elle est exacte pour une variation infiniment petite, et approchée pour une variation d'une pièce. Une recherche numérique du maximum, sans utiliser la dérivée, retrouve bien $q = 20$ et un bénéfice de 500 €.
+La pente (40) est une bonne approximation du gain réel (38) : elle est exacte pour une variation infiniment petite, et approchée pour une variation d'une pièce. Une recherche numérique du maximum, sans utiliser la dérivée, retrouve bien $q = 20$ et un bénéfice de 500 \$.
 
 
 ![Bénéfice hebdomadaire en fonction du nombre de pièces vendues. En q = 10 la tangente monte avec une pente de 40 ; en q = 20 elle est horizontale : c'est le sommet.](figures/ch01-benefice-tangentes.png)
@@ -975,14 +975,14 @@ Pourquoi alors se servir de la descente de gradient ? Parce que **la plupart des
 
 Voici un petit problème de décision réaliste, qui combine tout le chapitre. L'application 1.9 du cahier le refait pas à pas avec du code. La gérante a testé huit prix pour un même bol en céramique, chacun pendant une semaine :
 
-| Prix $p$ (€) | 25 | 28 | 31 | 34 | 37 | 40 | 43 | 46 |
+| Prix $p$ (\$) | 25 | 28 | 31 | 34 | 37 | 40 | 43 | 46 |
 |-------------------|---|---|---|---|---|---|---|---|
 | Ventes $q$ (pièces) | 93 | 82 | 82 | 69 | 67 | 56 | 56 | 47 |
 
 **Étape 1 : modéliser la demande.** On suppose une relation linéaire $q = \alpha + \beta\,p$ et on cherche $\alpha$ et $\beta$ par descente de gradient. Ici les prix valent environ 35 et les ventes environ 70 : les variables n'ont pas la même échelle. Nous appliquons donc ce que nous venons d'apprendre : **standardiser le prix** avant de descendre.
 
 
-Treize itérations seulement. Le modèle trouvé est $q \approx 143{,}9 - 2{,}11\,p$ : **chaque euro de hausse fait perdre environ 2,1 ventes par semaine**. (Un ajustement direct par les équations normales redonne exactement les mêmes valeurs.)
+Treize itérations seulement. Le modèle trouvé est $q \approx 143{,}9 - 2{,}11\,p$ : **chaque dollar de hausse fait perdre environ 2,1 ventes par semaine**. (Un ajustement direct par les équations normales redonne exactement les mêmes valeurs.)
 
 **Étape 2 : exprimer les recettes.** Les recettes sont le prix multiplié par les quantités vendues :
 
@@ -995,9 +995,9 @@ $$p^\star = -\frac{\alpha}{2\beta}.$$
 Comme $\beta < 0$, on a $R'' = 2\beta < 0$ : c'est bien un maximum.
 
 
-![À gauche : les huit mesures et la droite de demande ajustée. À droite : les recettes prévues selon le prix, avec leur maximum vers 34 €.](figures/ch01-demande-recettes.png)
+![À gauche : les huit mesures et la droite de demande ajustée. À droite : les recettes prévues selon le prix, avec leur maximum vers 34 \$.](figures/ch01-demande-recettes.png)
 
-**Résultat.** Le prix qui maximise les recettes est d'environ **34 €**, avec 2 454 € de recettes hebdomadaires prévues. Au prix actuel de 40 €, elles seraient de 2 380 € : baisser le prix de 6 euros rapporterait un peu plus de **70 € par semaine**, soit environ 3 % de mieux.
+**Résultat.** Le prix qui maximise les recettes est d'environ **34 \$**, avec 2 454 \$ de recettes hebdomadaires prévues. Au prix actuel de 40 \$, elles seraient de 2 380 \$ : baisser le prix de 6 dollars rapporterait un peu plus de **70 \$ par semaine**, soit environ 3 % de mieux.
 
 > ⚠️ **Prudence.** Ce résultat est obtenu avec **huit** points et un modèle très simple. Il ne dit rien de l'incertitude (de combien $p^\star$ pourrait-il se tromper ?), ni du bénéfice (ici nous avons maximisé les *recettes*, sans tenir compte des coûts), ni de l'extrapolation hors de la plage de prix testée. Ces questions sont l'objet du chapitre 3 (statistique) et du volume II (régression). Retenez la démarche : **modéliser, écrire la fonction objectif, la dériver, l'annuler.**
 
@@ -1011,11 +1011,11 @@ Dans la vraie vie, on n'optimise presque jamais librement : on a un **budget**, 
 
 #### Un exemple concret
 
-La gérante dispose de 1 000 € de budget publicitaire à répartir entre deux canaux de publicité, le canal A ($x$ euros) et le canal B ($y$ euros). Elle estime les recettes générées par :
+La gérante dispose de 1 000 \$ de budget publicitaire à répartir entre deux canaux de publicité, le canal A ($x$ dollars) et le canal B ($y$ dollars). Elle estime les recettes générées par :
 
 $$R(x, y) = 80\sqrt{x} + 120\sqrt{y}.$$
 
-(La racine carrée traduit des **rendements décroissants** : les premiers euros investis rapportent plus que les derniers.) Elle veut maximiser $R$ sous la contrainte $x + y = 1000$.
+(La racine carrée traduit des **rendements décroissants** : les premiers dollars investis rapportent plus que les derniers.) Elle veut maximiser $R$ sous la contrainte $x + y = 1000$.
 
 **La méthode de Lagrange.** On introduit un nombre $\lambda$ (le *multiplicateur*) et on forme le **lagrangien** :
 
@@ -1029,19 +1029,19 @@ On annule toutes ses dérivées partielles :
 
 > 🧪 **Résolution à la main.** Les deux premières équations donnent $\dfrac{40}{\sqrt{x}} = \dfrac{60}{\sqrt{y}}$, donc $\sqrt{y} = 1{,}5\sqrt{x}$, soit $y = 2{,}25\,x$. En reportant dans la contrainte : $x + 2{,}25\,x = 1000$, donc
 >
-> $$x = \frac{1000}{3{,}25} \approx 307{,}7\ \text{€}, \qquad y = 2{,}25\,x \approx 692{,}3\ \text{€}.$$
+> $$x = \frac{1000}{3{,}25} \approx 307{,}7\ \text{\$}, \qquad y = 2{,}25\,x \approx 692{,}3\ \text{\$}.$$
 >
-> Recettes : $80\sqrt{307{,}7} + 120\sqrt{692{,}3} \approx 1\,403{,}3 + 3\,157{,}4 = 4\,560{,}7$ €.
+> Recettes : $80\sqrt{307{,}7} + 120\sqrt{692{,}3} \approx 1\,403{,}3 + 3\,157{,}4 = 4\,560{,}7$ \$.
 
 > 📐 **Pourquoi cette méthode marche.** Le long de la contrainte, on peut paramétrer $y = 1000 - x$ et regarder $R$ comme fonction d'une seule variable. Au maximum, sa dérivée s'annule, ce qui s'écrit $\nabla R \cdot \mathbf{t} = 0$ où $\mathbf{t}$ est la direction du sentier : $\nabla R$ est perpendiculaire au sentier. Or le gradient de $g(x,y) = x + y - 1000$ l'est aussi. Deux vecteurs perpendiculaires à la même direction (en dimension 2) sont parallèles : $\nabla R = \lambda\,\nabla g$. C'est exactement ce que disent les équations $\partial\mathcal{L}/\partial x = \partial\mathcal{L}/\partial y = 0$. $\blacksquare$
 
-Un solveur numérique, puis une recherche exhaustive le long de la contrainte, donnent le même résultat que la formule : $x = 307{,}7$, $y = 692{,}3$ et des recettes de $4\,560{,}70$ €.
+Un solveur numérique, puis une recherche exhaustive le long de la contrainte, donnent le même résultat que la formule : $x = 307{,}7$, $y = 692{,}3$ et des recettes de $4\,560{,}70$ \$.
 
 
-**Le multiplicateur $\lambda$ a une signification concrète.** Au point optimal, $\lambda = 40/\sqrt{x} \approx 40/17{,}54 \approx 2{,}28$. C'est le **prix de l'ombre** (*shadow price*) de la contrainte : **un euro de budget supplémentaire rapporterait environ 2,28 € de recettes en plus**, si l'on réoptimise la répartition. Vérification : porter le budget à 1 001 € fait gagner en réalité $2{,}2798$ € de recettes, contre $\lambda \approx 2{,}2804$.
+**Le multiplicateur $\lambda$ a une signification concrète.** Au point optimal, $\lambda = 40/\sqrt{x} \approx 40/17{,}54 \approx 2{,}28$. C'est le **prix de l'ombre** (*shadow price*) de la contrainte : **un dollar de budget supplémentaire rapporterait environ 2,28 \$ de recettes en plus**, si l'on réoptimise la répartition. Vérification : porter le budget à 1 001 \$ fait gagner en réalité $2{,}2798$ \$ de recettes, contre $\lambda \approx 2{,}2804$.
 
 
-C'est une information précieuse pour fixer un budget : 1 € de publicité en plus rapporte environ 2,28 € de recettes. Il n'est donc rentable d'augmenter le budget que si la marge brute de la gérante dépasse $1/2{,}28 \approx 44\,\%$ (sinon la dépense supplémentaire coûte plus qu'elle ne rapporte).
+C'est une information précieuse pour fixer un budget : 1 \$ de publicité en plus rapporte environ 2,28 \$ de recettes. Il n'est donc rentable d'augmenter le budget que si la marge brute de la gérante dépasse $1/2{,}28 \approx 44\,\%$ (sinon la dépense supplémentaire coûte plus qu'elle ne rapporte).
 
 > ✅ **À retenir (optimisation).**
 >

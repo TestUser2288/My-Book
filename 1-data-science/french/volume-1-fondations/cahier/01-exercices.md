@@ -153,7 +153,7 @@ Avec cinq mille clients, ce serait exactement le même code.
 rng = np.random.default_rng(42)
 n = 200
 visites = rng.normal(6, 2, n)                        # visites par mois
-depense = 15 * visites + rng.normal(0, 12, n)        # dépense en euros, liée aux visites
+depense = 15 * visites + rng.normal(0, 12, n)        # dépense en dollars, liée aux visites
 ```
 
 **Étape 2 : standardiser** (moyenne 0, écart-type 1), pour que les deux variables aient la même échelle.
@@ -268,27 +268,27 @@ def benefice(q):
     return -2 * q**2 + 80 * q - 300
 
 for q in [10, 15, 20, 25, 30]:
-    print(f"q = {q:>2}   bénéfice = {benefice(q):>4} €")
+    print(f"q = {q:>2}   bénéfice = {benefice(q):>4} $")
 ```
 <!--sortie-->
 ```text
-q = 10   bénéfice =  300 €
-q = 15   bénéfice =  450 €
-q = 20   bénéfice =  500 €
-q = 25   bénéfice =  450 €
-q = 30   bénéfice =  300 €
+q = 10   bénéfice =  300 $
+q = 15   bénéfice =  450 $
+q = 20   bénéfice =  500 $
+q = 25   bénéfice =  450 $
+q = 30   bénéfice =  300 $
 ```
 
 **Étape 2 : la dérivée et le bénéfice marginal.** $P'(q) = -4q + 80$ s'annule en $q = 20$. Comparons la pente en $q = 10$ au gain réel de la pièce suivante.
 
 ```python
-print("gain réel de la 11e pièce : P(11) - P(10) =", benefice(11) - benefice(10), "€")
-print("pente en q = 10           : P'(10) = -4*10 + 80 =", -4 * 10 + 80, "€")
+print("gain réel de la 11e pièce : P(11) - P(10) =", benefice(11) - benefice(10), "$")
+print("pente en q = 10           : P'(10) = -4*10 + 80 =", -4 * 10 + 80, "$")
 ```
 <!--sortie-->
 ```text
-gain réel de la 11e pièce : P(11) - P(10) = 38 €
-pente en q = 10           : P'(10) = -4*10 + 80 = 40 €
+gain réel de la 11e pièce : P(11) - P(10) = 38 $
+pente en q = 10           : P'(10) = -4*10 + 80 = 40 $
 ```
 
 **Étape 3 : confirmer sans la dérivée**, par une recherche numérique du maximum (on minimise $-P$).
@@ -297,18 +297,18 @@ pente en q = 10           : P'(10) = -4*10 + 80 = 40 €
 from scipy.optimize import minimize_scalar
 
 res = minimize_scalar(lambda q: -benefice(q), bounds=(0, 40), method="bounded")
-print(f"optimum numérique : q = {res.x:.3f}, bénéfice = {-res.fun:.2f} €")
+print(f"optimum numérique : q = {res.x:.3f}, bénéfice = {-res.fun:.2f} $")
 ```
 <!--sortie-->
 ```text
-optimum numérique : q = 20.000, bénéfice = 500.00 €
+optimum numérique : q = 20.000, bénéfice = 500.00 $
 ```
 
 ![Bénéfice hebdomadaire en fonction du nombre de pièces vendues. En q = 10 la tangente monte avec une pente de 40 ; en q = 20 elle est horizontale : c'est le sommet.](figures/ch01-benefice-tangentes.png)
 
-**Lecture.** Le sommet est en $q = 20$ pour un bénéfice de 500 €. La pente en $q=10$ (40 €) approche le gain réel de la pièce suivante (38 €) : la dérivée est exacte pour une variation infiniment petite, approchée pour une pièce.
+**Lecture.** Le sommet est en $q = 20$ pour un bénéfice de 500 \$. La pente en $q=10$ (40 \$) approche le gain réel de la pièce suivante (38 \$) : la dérivée est exacte pour une variation infiniment petite, approchée pour une pièce.
 
-> **Pour aller plus loin.** Les frais fixes passent de 300 € à 500 €. Que devient le niveau optimal ? Et le bénéfice maximal ? (Expliquez pourquoi sans recalculer.)
+> **Pour aller plus loin.** Les frais fixes passent de 300 \$ à 500 \$. Que devient le niveau optimal ? Et le bénéfice maximal ? (Expliquez pourquoi sans recalculer.)
 
 ### Application 1.6 — Le gradient de l'erreur d'une droite
 
@@ -523,7 +523,7 @@ print("équations normales :", np.linalg.solve(X.T @ X, X.T @ y).round(4))
 
 **Contexte.** On a testé huit prix pour un bol en céramique, chacun pendant une semaine.
 
-| Prix $p$ (€) | 25 | 28 | 31 | 34 | 37 | 40 | 43 | 46 |
+| Prix $p$ (\$) | 25 | 28 | 31 | 34 | 37 | 40 | 43 | 46 |
 |-------------------|---|---|---|---|---|---|---|---|
 | Ventes $q$ (pièces) | 93 | 82 | 82 | 69 | 67 | 56 | 56 | 47 |
 
@@ -552,38 +552,38 @@ alpha = 143.944   beta = -2.111
 contrôle avec np.polyfit : [143.944  -2.111]
 ```
 
-Chaque euro de hausse fait perdre environ 2,1 ventes par semaine.
+Chaque dollar de hausse fait perdre environ 2,1 ventes par semaine.
 
 **Étape 2 : les recettes et leur maximum.** $R(p) = p\,(\alpha + \beta p)$, maximale en $p^\star = -\alpha/(2\beta)$ puisque $\beta < 0$.
 
 ```python
 p_opt = -alpha / (2 * beta)
 R = lambda p: p * (alpha + beta * p)
-print(f"prix optimal p* = {p_opt:.2f} €")
+print(f"prix optimal p* = {p_opt:.2f} $")
 for p in (p_opt, 40, 46):
-    print(f"recettes prévues à {p:5.2f} € : {R(p):7.1f} € par semaine")
+    print(f"recettes prévues à {p:5.2f} $ : {R(p):7.1f} $ par semaine")
 ```
 <!--sortie-->
 ```text
-prix optimal p* = 34.09 €
-recettes prévues à 34.09 € :  2453.7 € par semaine
-recettes prévues à 40.00 € :  2380.0 € par semaine
-recettes prévues à 46.00 € :  2154.3 € par semaine
+prix optimal p* = 34.09 $
+recettes prévues à 34.09 $ :  2453.7 $ par semaine
+recettes prévues à 40.00 $ :  2380.0 $ par semaine
+recettes prévues à 46.00 $ :  2154.3 $ par semaine
 ```
 
-![À gauche : les huit mesures et la droite de demande ajustée. À droite : les recettes prévues selon le prix, avec leur maximum vers 34 €.](figures/ch01-demande-recettes.png)
+![À gauche : les huit mesures et la droite de demande ajustée. À droite : les recettes prévues selon le prix, avec leur maximum vers 34 \$.](figures/ch01-demande-recettes.png)
 
-**Lecture.** Le prix qui maximise les recettes est d'environ 34 €, pour 2 454 € par semaine. Au prix actuel de 40 €, elles seraient de 2 380 € : baisser le prix de 6 € rapporterait un peu plus de 70 € par semaine, soit environ 3 %.
+**Lecture.** Le prix qui maximise les recettes est d'environ 34 \$, pour 2 454 \$ par semaine. Au prix actuel de 40 \$, elles seraient de 2 380 \$ : baisser le prix de 6 \$ rapporterait un peu plus de 70 \$ par semaine, soit environ 3 %.
 
 > ⚠️ **Prudence.** Huit points et un modèle très simple : aucune idée de l'incertitude de $p^\star$, aucune prise en compte des coûts (on maximise des *recettes*), aucune garantie hors de la plage de prix testée. Ces questions relèvent du chapitre 3 et du volume II.
 
-> **Pour aller plus loin.** Chaque bol coûte 15 € à produire. Maximisez le **bénéfice** $(p - 15)\,q(p)$ au lieu des recettes : le prix optimal est-il plus haut ou plus bas ? Pourquoi ?
+> **Pour aller plus loin.** Chaque bol coûte 15 \$ à produire. Maximisez le **bénéfice** $(p - 15)\,q(p)$ au lieu des recettes : le prix optimal est-il plus haut ou plus bas ? Pourquoi ?
 
 ### Application 1.10 — Répartir un budget publicitaire (multiplicateurs de Lagrange)
 
 *Section 1.3.5 du livre.*
 
-**Contexte.** On dispose de 1 000 € à répartir entre deux canaux de publicité, $x$ euros sur le canal A et $y$ euros sur le canal B, avec des recettes $R(x, y) = 80\sqrt{x} + 120\sqrt{y}$ sous la contrainte $x + y = 1000$.
+**Contexte.** On dispose de 1 000 \$ à répartir entre deux canaux de publicité, $x$ dollars sur le canal A et $y$ dollars sur le canal B, avec des recettes $R(x, y) = 80\sqrt{x} + 120\sqrt{y}$ sous la contrainte $x + y = 1000$.
 
 **Étape 1 : la solution par la formule de Lagrange**, établie à la main dans le livre : $x = 1000/3{,}25$ et $y = 2{,}25\,x$.
 
@@ -617,20 +617,20 @@ solveur SLSQP        : x = 307.7, y = 692.3, recettes = 4560.70
 recherche exhaustive : x = 307.7, y = 692.3, recettes = 4560.70
 ```
 
-**Étape 3 : le prix de l'ombre.** Le multiplicateur $\lambda = 40/\sqrt{x}$ doit valoir le gain obtenu avec 1 € de budget en plus.
+**Étape 3 : le prix de l'ombre.** Le multiplicateur $\lambda = 40/\sqrt{x}$ doit valoir le gain obtenu avec 1 \$ de budget en plus.
 
 ```python
 meilleur = lambda B: R2([B / 3.25, B - B / 3.25])       # répartition optimale pour un budget B
-print("gain réel avec 1 € de plus :", round(meilleur(1001) - meilleur(1000), 4))
+print("gain réel avec 1 $ de plus :", round(meilleur(1001) - meilleur(1000), 4))
 print("multiplicateur lambda       :", round(40 / np.sqrt(x_th), 4))
 ```
 <!--sortie-->
 ```text
-gain réel avec 1 € de plus : 2.2798
+gain réel avec 1 $ de plus : 2.2798
 multiplicateur lambda       : 2.2804
 ```
 
-**Lecture.** Chaque euro de budget supplémentaire rapporte environ 2,28 € de recettes ; il n'est donc rentable d'augmenter le budget que si la marge brute dépasse $1/2{,}28 \approx 44\ \%$.
+**Lecture.** Chaque dollar de budget supplémentaire rapporte environ 2,28 \$ de recettes ; il n'est donc rentable d'augmenter le budget que si la marge brute dépasse $1/2{,}28 \approx 44\ \%$.
 
 > **Pour aller plus loin.** Remplacez les coefficients (80, 120) par (80, 80). Quelle répartition obtenez-vous, et pourquoi est-elle plus simple à prévoir ?
 

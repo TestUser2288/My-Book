@@ -124,7 +124,7 @@ où $r$ est la corrélation entre les deux variables. C'est une matrice symétri
 rng = np.random.default_rng(42)
 n = 200
 visites = rng.normal(6, 2, n)                        # visites par mois
-depense = 15 * visites + rng.normal(0, 12, n)        # dépense en €, liée aux visites
+depense = 15 * visites + rng.normal(0, 12, n)        # dépense en $, liée aux visites
 
 def standardise(x):
     return (x - x.mean()) / x.std(ddof=1)

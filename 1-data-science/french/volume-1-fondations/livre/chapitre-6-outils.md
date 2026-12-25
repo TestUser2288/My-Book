@@ -116,7 +116,7 @@ git init -q
 cat > analyse.py <<'FIN'
 import pandas as pd
 df = pd.read_csv("commandes.csv")
-print("Montant moyen :", round(df["montant"].mean(), 2), "€")
+print("Montant moyen :", round(df["montant"].mean(), 2), "$")
 FIN
 git status --short
 ```
@@ -147,7 +147,7 @@ git log --oneline
 ```
 <!--sortie-->
 ```text
-04c558e Premier script et données (400 commandes)
+bf99b1f Premier script et données (400 commandes)
 ```
 
 `git log --oneline` montre une ligne par version : l'empreinte courte, puis le message.
@@ -186,7 +186,7 @@ git cat-file -p HEAD
 ```
 <!--sortie-->
 ```text
-tree 14f9f852d095c04f65343c0f4fb89e500c3460ad
+tree 41d44fc558b8d87be155328caab6f83d08e496f2
 author La gérante <gerante@boutique.example> 1772442000 +0100
 committer La gérante <gerante@boutique.example> 1772442000 +0100
 
@@ -209,16 +209,16 @@ git log --oneline
 <!--sortie-->
 ```text
 diff --git a/analyse.py b/analyse.py
-index 4f821d9..51a90f6 100644
+index fedf4e6..34313f3 100644
 --- a/analyse.py
 +++ b/analyse.py
 @@ -1,3 +1,4 @@
  import pandas as pd
  df = pd.read_csv("commandes.csv")
- print("Montant moyen :", round(df["montant"].mean(), 2), "€")
+ print("Montant moyen :", round(df["montant"].mean(), 2), "$")
 +print(df.groupby("canal")["montant"].mean().round(2))
-5dca424 Ajout du montant moyen par canal
-04c558e Premier script et données (400 commandes)
+81238bd Ajout du montant moyen par canal
+bf99b1f Premier script et données (400 commandes)
 ```
 
 `git diff` montre les différences entre le dossier de travail et la dernière photo : les lignes précédées de `+` sont ajoutées, celles précédées de `-` seraient supprimées, et le bloc `@@ … @@` situe la modification dans le fichier. L'option `-a` de `git commit` ajoute d'office les fichiers **déjà suivis** qui ont changé.
@@ -248,7 +248,7 @@ git revert --no-edit HEAD
 <!--sortie-->
 ```text
 4 analyse.py
-[main 02d76fa] Revert "Ligne de debug oubliée"
+[main 2f0d916] Revert "Ligne de debug oubliée"
  Date: Mon Mar 2 10:00:00 2026 +0100
  1 file changed, 1 deletion(-)
 ```
@@ -293,7 +293,7 @@ La gérante se demande à partir de quel montant offrir la livraison. Elle ouvre
 ```bash
 git switch -c seuil-livraison
 printf 'SEUIL = 80\nprint("part >= SEUIL :", (df["montant"] >= SEUIL).mean())\n' >> analyse.py
-git commit -q -am "Seuil de livraison gratuite à 80 €"
+git commit -q -am "Seuil de livraison gratuite à 80 $"
 git switch main
 git merge seuil-livraison
 ```
@@ -301,7 +301,7 @@ git merge seuil-livraison
 ```text
 Switched to a new branch 'seuil-livraison'
 Switched to branch 'main'
-Updating 5798a46..a21fa8b
+Updating 1c6b160..84dfe86
 Fast-forward
  analyse.py | 2 ++
  1 file changed, 2 insertions(+)
@@ -311,10 +311,10 @@ Tant qu'on est sur `main`, avant la fusion, les lignes du seuil **n'existent pas
 
 #### Quand les deux ont bougé : fusion automatique, puis conflit
 
-Le cas intéressant arrive quand **deux personnes** modifient le dépôt en parallèle. Un collègue, Sam, teste sur sa branche un seuil de 60 € ; la gérante, sur `main`, ajoute une moyenne de satisfaction. Les deux historiques divergent, en « Y », puis se rejoignent dans un **commit de fusion** à deux parents :
+Le cas intéressant arrive quand **deux personnes** modifient le dépôt en parallèle. Un collègue, Sam, teste sur sa branche un seuil de 60 \$ ; la gérante, sur `main`, ajoute une moyenne de satisfaction. Les deux historiques divergent, en « Y », puis se rejoignent dans un **commit de fusion** à deux parents :
 
 ```text
-        branche de Sam : seuil à 60 €
+        branche de Sam : seuil à 60 $
        ●───────────────────────╮
       ╱                         ╲
  ●───●   (point de départ)       ●   commit de fusion
@@ -335,7 +335,7 @@ Merge made by the 'ort' strategy.
  1 file changed, 1 insertion(+), 1 deletion(-)
 ```
 
-Git a réussi **automatiquement** : les deux changements portaient sur des zones différentes du fichier. Un **conflit** survient quand les deux branches modifient **la même ligne** de façons différentes : Git ne sait pas laquelle choisir et vous demande de trancher. Ce n'est pas une catastrophe, c'est le fonctionnement normal du travail à plusieurs. Provoquons-en un : la gérante veut un seuil de 70 €, Sam de 65 €.
+Git a réussi **automatiquement** : les deux changements portaient sur des zones différentes du fichier. Un **conflit** survient quand les deux branches modifient **la même ligne** de façons différentes : Git ne sait pas laquelle choisir et vous demande de trancher. Ce n'est pas une catastrophe, c'est le fonctionnement normal du travail à plusieurs. Provoquons-en un : la gérante veut un seuil de 70 \$, Sam de 65 \$.
 
 
 ```bash
@@ -354,7 +354,7 @@ Automatic merge failed; fix conflicts and then commit the result.
 9->>>>>>> seuil-gerante
 ```
 
-Git s'arrête (`CONFLICT (content)`) et écrit dans le fichier, autour de la ligne litigieuse, trois **marqueurs** : `<<<<<<< HEAD` (début de la version de la branche où l'on se trouve), `=======` (séparation) et `>>>>>>> seuil-gerante` (fin de la version qu'on fusionne). Résoudre le conflit, c'est **éditer le fichier à la main** pour ne garder que ce qu'on veut (ici, après discussion, 70 €), supprimer les marqueurs, puis déclarer le conflit réglé avec `git add` et conclure par un commit. Avant de valider, **relancez toujours le code** : une fusion peut réussir sans conflit et pourtant produire un programme qui ne marche plus.
+Git s'arrête (`CONFLICT (content)`) et écrit dans le fichier, autour de la ligne litigieuse, trois **marqueurs** : `<<<<<<< HEAD` (début de la version de la branche où l'on se trouve), `=======` (séparation) et `>>>>>>> seuil-gerante` (fin de la version qu'on fusionne). Résoudre le conflit, c'est **éditer le fichier à la main** pour ne garder que ce qu'on veut (ici, après discussion, 70 \$), supprimer les marqueurs, puis déclarer le conflit réglé avec `git add` et conclure par un commit. Avant de valider, **relancez toujours le code** : une fusion peut réussir sans conflit et pourtant produire un programme qui ne marche plus.
 
 
 ```bash
@@ -365,10 +365,10 @@ git log --oneline --graph | head -n 5
 ```
 <!--sortie-->
 ```text
-*   9161812 Merge branch 'seuil-gerante'
+*   2c5ac29 Merge branch 'seuil-gerante'
 |\  
-| * 885efd7 Seuil à 70 €
-* | 3dcee2e Seuil à 65 €
+| * 5770fdd Seuil à 70 $
+* | 1110f93 Seuil à 65 $
 |/  
 ```
 
@@ -538,24 +538,24 @@ La cellule porte désormais son **numéro d'exécution** (1) et sa **sortie** (l
 
 Dans un script Python ordinaire, l'ordre d'exécution est celui du fichier, de haut en bas, toujours. Dans un notebook, **vous choisissez l'ordre** : vous pouvez relancer la cellule 5 trois fois, sauter la cellule 3, retourner modifier la cellule 1 sans relancer les suivantes, ou même supprimer une cellule dont la variable continue d'exister en mémoire. Le noyau, lui, se souvient de tout.
 
-Pour voir ce phénomène sans notebook, **simulons** un noyau avec Python pur : un dictionnaire `memoire` joue la mémoire du noyau, et `executer` joue le rôle de `Maj + Entrée`. Trois cellules calculent le prix d'une commande de trois articles à 50 €, TVA à 19 % comprise. Puis la gérante corrige le prix à 80 €, relance la cellule A et la cellule C… **en oubliant de relancer B**.
+Pour voir ce phénomène sans notebook, **simulons** un noyau avec Python pur : un dictionnaire `memoire` joue la mémoire du noyau, et `executer` joue le rôle de `Maj + Entrée`. Trois cellules calculent le prix d'une commande de trois articles à 50 \$, TVA à 19 % comprise. Puis la gérante corrige le prix à 80 \$, relance la cellule A et la cellule C… **en oubliant de relancer B**.
 
 ```python
 memoire = {}
 def executer(code): exec(code, memoire)          # joue « Maj + Entrée »
 
-A, B, C = "prix = 50", "total = prix * 3 * 1.19", "print('Total TTC :', round(total, 2), '€')"
+A, B, C = "prix = 50", "total = prix * 3 * 1.19", "print('Total TTC :', round(total, 2), '$')"
 for cellule in (A, B, C): executer(cellule)      # exécution normale : 50 × 3 × 1,19 = 178,5
 A = "prix = 80"
 executer(A); executer(C)                         # on corrige A, on relance C, mais pas B
 ```
 <!--sortie-->
 ```text
-Total TTC : 178.5 €
-Total TTC : 178.5 €
+Total TTC : 178.5 $
+Total TTC : 178.5 $
 ```
 
-Le total affiché est **toujours 178,5 €** alors que le prix est maintenant de 80 € : la variable `total` en mémoire date de l'ancienne exécution de B. Sur l'écran, la cellule A affiche 80, la cellule C un total faux, et rien ne signale l'incohérence. Pire : un collègue qui exécute le notebook de haut en bas obtient $80\times3\times1{,}19=285{,}6$ €, un résultat **différent** de celui de la gérante. Autre variante du même piège, la **cellule supprimée** : une variable définie dans une cellule effacée « pour faire propre » continue de vivre dans le noyau, jusqu'à ce que quelqu'un d'autre ouvre le notebook et obtienne une erreur `NameError` (voir l'application 6.5 du cahier).
+Le total affiché est **toujours 178,5 \$** alors que le prix est maintenant de 80 \$ : la variable `total` en mémoire date de l'ancienne exécution de B. Sur l'écran, la cellule A affiche 80, la cellule C un total faux, et rien ne signale l'incohérence. Pire : un collègue qui exécute le notebook de haut en bas obtient $80\times3\times1{,}19=285{,}6$ \$, un résultat **différent** de celui de la gérante. Autre variante du même piège, la **cellule supprimée** : une variable définie dans une cellule effacée « pour faire propre » continue de vivre dans le noyau, jusqu'à ce que quelqu'un d'autre ouvre le notebook et obtienne une erreur `NameError` (voir l'application 6.5 du cahier).
 
 Ces scénarios ont un point commun : **le résultat dépendait d'un état invisible**, la mémoire du noyau, qui n'est écrit nulle part dans le fichier. C'est la première cause de notebooks non reproductibles. L'antidote est simple :
 
@@ -707,14 +707,14 @@ tail -n +2 commandes.csv | cut -d, -f1 | sort | uniq -c | sort -rn
 La seconde ligne est un **pipeline** (« tuyau ») : `tail -n +2` supprime l'en-tête (« commence à la ligne 2 »), `cut -d, -f1` garde la première colonne, `sort` regroupe les canaux, `uniq -c` compte chaque groupe, et `sort -rn` classe du plus fréquent au plus rare. Le symbole `|` (« pipe ») envoie la sortie d'une commande à l'entrée de la suivante. Le site est le premier canal en nombre de commandes, devant les réseaux et la boutique. Pour calculer, par exemple un montant moyen, on utilise `awk` : il lit le fichier ligne par ligne, `$2` désigne la 2ᵉ colonne, `NR` le numéro de ligne.
 
 ```bash
-awk -F, 'NR > 1 { somme += $2; n++ } END { printf "montant moyen : %.2f € sur %d commandes\n", somme/n, n }' commandes.csv
+awk -F, 'NR > 1 { somme += $2; n++ } END { printf "montant moyen : %.2f $ sur %d commandes\n", somme/n, n }' commandes.csv
 ```
 <!--sortie-->
 ```text
-montant moyen : 60.25 € sur 400 commandes
+montant moyen : 60.25 $ sur 400 commandes
 ```
 
-L'option `-F,` fixe le séparateur. Pour chaque ligne sauf l'en-tête (`NR > 1`), on ajoute le montant à une somme et on compte ; à la fin (`END`) on affiche la moyenne : on retrouve bien les 60,25 € du chapitre 3.
+L'option `-F,` fixe le séparateur. Pour chaque ligne sauf l'en-tête (`NR > 1`), on ajoute le montant à une somme et on compte ; à la fin (`END`) on affiche la moyenne : on retrouve bien les 60,25 \$ du chapitre 3.
 
 > 🧭 **Quand utiliser quoi ?** Ces commandes brillent pour un **coup d'œil rapide**, pour traiter des fichiers trop gros pour la mémoire, ou pour assembler une chaîne de traitement dans un script. Dès que l'analyse devient subtile (jointures, valeurs manquantes, statistiques), on passe à pandas (4.4). Les deux approches sont complémentaires.
 
@@ -1032,7 +1032,7 @@ Avec la même graine 42, on obtient **exactement** le même nombre à chaque foi
 Reste à savoir **quelle graine choisir**. La réponse est contre-intuitive : *n'importe laquelle*, mais **sans la choisir en regardant le résultat**. Changer de graine jusqu'à obtenir le résultat qui nous arrange est une forme de triche appelée *p-hacking* (voir 3.5). La graine sert à **figer** une exécution, pas à l'améliorer. Pour vérifier qu'un résultat n'est pas un accident de graine, on l'observe pour **plusieurs graines** :
 
 
-Pour les graines 1 à 8, les moyennes d'échantillons de 10 commandes vont de 43,3 € à 73,3 €, alors que la vraie moyenne de la population est de 60,25 € : elles varient fortement d'une graine à l'autre (voir l'erreur-type, 3.2). La graine 42 n'a donc rien de spécial, et une conclusion qui ne tiendrait que pour elle serait suspecte. Deux règles pratiques : **(1)** créer **un seul** générateur `rng = np.random.default_rng(graine)` en début de programme, et le passer aux fonctions qui en ont besoin, plutôt que de multiplier les graines cachées ; **(2)** se souvenir que chaque bibliothèque a sa propre source d'aléa (`random` de Python, NumPy, et plus tard PyTorch ou scikit-learn avec leur paramètre `random_state`) : il faut fixer **chacune** de celles qu'on utilise.
+Pour les graines 1 à 8, les moyennes d'échantillons de 10 commandes vont de 43,3 \$ à 73,3 \$, alors que la vraie moyenne de la population est de 60,25 \$ : elles varient fortement d'une graine à l'autre (voir l'erreur-type, 3.2). La graine 42 n'a donc rien de spécial, et une conclusion qui ne tiendrait que pour elle serait suspecte. Deux règles pratiques : **(1)** créer **un seul** générateur `rng = np.random.default_rng(graine)` en début de programme, et le passer aux fonctions qui en ont besoin, plutôt que de multiplier les graines cachées ; **(2)** se souvenir que chaque bibliothèque a sa propre source d'aléa (`random` de Python, NumPy, et plus tard PyTorch ou scikit-learn avec leur paramètre `random_state`) : il faut fixer **chacune** de celles qu'on utilise.
 
 > ⚠️ **Une graine ne garantit pas l'identité entre versions.** Les mêmes graine et code peuvent donner des tirages différents si la **version** de NumPy change (les algorithmes évoluent). D'où la nécessité de noter aussi les versions, juste après.
 
@@ -1072,9 +1072,9 @@ df = pd.read_csv(sys.argv[1])
 m = df["montant"]
 print('---\ntitle: "Les ventes de la boutique"\nlang: fr\n---\n')
 print(f"Le fichier contient **{len(df)} commandes** ; le montant moyen est de "
-      f"**{m.mean():.2f} €**, la médiane de **{m.median():.2f} €**.")
+      f"**{m.mean():.2f} $**, la médiane de **{m.median():.2f} $**.")
 for canal, g in df.groupby("canal"):
-    print(f"- {canal} : {len(g)} commandes, panier moyen {g['montant'].mean():.2f} €")
+    print(f"- {canal} : {len(g)} commandes, panier moyen {g['montant'].mean():.2f} $")
 FIN
 python src/faire_rapport.py donnees/commandes.csv > rapports/rapport-ventes.md
 cat rapports/rapport-ventes.md
@@ -1086,10 +1086,10 @@ title: "Les ventes de la boutique"
 lang: fr
 ---
 
-Le fichier contient **400 commandes** ; le montant moyen est de **60.25 €**, la médiane de **51.00 €**.
-- Boutique : 114 commandes, panier moyen 74.81 €
-- Réseaux : 138 commandes, panier moyen 49.01 €
-- Site : 148 commandes, panier moyen 59.50 €
+Le fichier contient **400 commandes** ; le montant moyen est de **60.25 $**, la médiane de **51.00 $**.
+- Boutique : 114 commandes, panier moyen 74.81 $
+- Réseaux : 138 commandes, panier moyen 49.01 $
+- Site : 148 commandes, panier moyen 59.50 $
 ```
 
 Le programme n'écrit **aucun chiffre en dur** : le nombre de commandes, les moyennes et le détail par canal sont calculés. Si les données changent demain, il suffit de relancer. Le résultat est un fichier Markdown propre ; **Pandoc**, le « couteau suisse » de la conversion de documents, le transforme en page web, en PDF ou en document Word :
@@ -1156,7 +1156,7 @@ title: "Les ventes de la boutique"
 format: html
 ---
 
-Le montant moyen est de `{python} round(moyenne, 2)` €.
+Le montant moyen est de `{python} round(moyenne, 2)` $.
 
 ```{python}
 import pandas as pd

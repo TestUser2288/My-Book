@@ -73,7 +73,7 @@ Prenez dix minutes, un crayon, et répondez **sans calculatrice**. Les réponses
 6. Quelle est la dérivée de $x^2$ ?
 7. Calculez $2^3 \times 2^4$.
 8. Que vaut $\log_{10}(1000)$ ?
-9. Un article coûte 120 €. On applique 25 % de remise. Quel est le nouveau prix ?
+9. Un article coûte 120 \$. On applique 25 % de remise. Quel est le nouveau prix ?
 10. Dans une phrase : à quoi sert une « variable » en programmation ?
 
 ### Corrigé
@@ -86,7 +86,7 @@ Prenez dix minutes, un crayon, et répondez **sans calculatrice**. Les réponses
 6. $2x$.
 7. $2^{3+4} = 2^7 = 128$.
 8. $3$, car $10^3 = 1000$.
-9. $120 \times 0{,}75 = 90$ €.
+9. $120 \times 0{,}75 = 90$ \$.
 10. Une variable est un nom qui désigne une valeur gardée en mémoire (par exemple `prix = 45.0`), que l'on peut relire et modifier.
 
 ### Interpréter votre score
@@ -101,7 +101,7 @@ Cinq questions pour vérifier que les bases du « Rappel express » sont en plac
 
 ### Exercice 0.1 ⭐ — Une taxe (section R.1)
 
-Quel est le prix final d'un article à 80 € avec 19 % de TVA ?
+Quel est le prix final d'un article à 80 \$ avec 19 % de TVA ?
 
 ### Exercice 0.2 ⭐ — Une somme (section R.4)
 
@@ -121,7 +121,7 @@ Combien font $\sqrt{81} + 2^{-1}$ ?
 
 ### Corrigés du rappel express
 
-- **Corrigé 0.1.** $80 \times 1{,}19 = 95{,}2$ €.
+- **Corrigé 0.1.** $80 \times 1{,}19 = 95{,}2$ \$.
 - **Corrigé 0.2.** $1 + 4 + 9 + 16 = 30$.
 - **Corrigé 0.3.** $-3$ : la droite descend de 3 quand $x$ augmente de 1.
 - **Corrigé 0.4.** $\ln(e^2 \times e^3) = \ln(e^5) = 5$.

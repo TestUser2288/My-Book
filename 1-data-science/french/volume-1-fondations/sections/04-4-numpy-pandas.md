@@ -91,7 +91,7 @@ print(np.zeros(3), np.ones(3))        # que des 0, que des 1
 [0. 0. 0.] [1. 1. 1.]
 ```
 
-Un tableau a trois caractéristiques à toujours avoir en tête : sa **forme** (`shape`), son nombre de dimensions (`ndim`) et son type (`dtype`). Prenons les ventes hebdomadaires (en €) des trois canaux de la boutique sur quatre semaines : une **matrice** de 3 lignes (canaux) et 4 colonnes (semaines), exactement comme celles du chapitre 1.
+Un tableau a trois caractéristiques à toujours avoir en tête : sa **forme** (`shape`), son nombre de dimensions (`ndim`) et son type (`dtype`). Prenons les ventes hebdomadaires (en \$) des trois canaux de la boutique sur quatre semaines : une **matrice** de 3 lignes (canaux) et 4 colonnes (semaines), exactement comme celles du chapitre 1.
 
 | | Sem. 1 | Sem. 2 | Sem. 3 | Sem. 4 |
 |---|---|---|---|---|
@@ -136,7 +136,7 @@ print(A[0:2, 1:3])
 
 ```python
 masque = A > 100
-print(A[masque])                 # les ventes strictement supérieures à 100 €
+print(A[masque])                 # les ventes strictement supérieures à 100 $
 print("combien ?", masque.sum()) # True compte pour 1 : on compte donc les cases vraies
 ```
 <!--sortie-->
@@ -254,7 +254,7 @@ par semaine    : [270 300 300 315]
 par canal      : [500 380 305]
 ```
 
-Vérification à la main : Réseaux $120+150+90+140=500$, Site $90+100+120+70=380$, Boutique $60+50+90+105=305$, soit $1\,185$ € au total, ce qui est aussi la somme des totaux par semaine ($270+300+300+315$).
+Vérification à la main : Réseaux $120+150+90+140=500$, Site $90+100+120+70=380$, Boutique $60+50+90+105=305$, soit $1\,185$ \$ au total, ce qui est aussi la somme des totaux par semaine ($270+300+300+315$).
 
 Autres opérations fréquentes : `np.cumsum` (somme cumulée), `np.diff` (différences successives), `np.sort` et `np.argsort` (le tri, et l'ordre qui trierait).
 
@@ -491,12 +491,12 @@ print(petit.loc[1:3, ["canal", "montant"]])      # par étiquette : fin INCLUSE
 
 ```python
 gros_reseaux = df[(df["canal"] == "Réseaux") & (df["montant"] > 100)]
-print("commandes Réseaux de plus de 100 € :", len(gros_reseaux))
+print("commandes Réseaux de plus de 100 $ :", len(gros_reseaux))
 print(df.query("canal == 'Site' and livraison >= 7").shape[0])     # la même idée, écrite comme une phrase
 ```
 <!--sortie-->
 ```text
-commandes Réseaux de plus de 100 € : 11
+commandes Réseaux de plus de 100 $ : 11
 21
 ```
 
@@ -532,7 +532,7 @@ print(df[["canal", "montant", "gros_panier", "livraison_rapide"]].head(3))
 
 Pour le texte, le préfixe `.str` donne accès à toutes les méthodes de Python (`upper`, `lower`, `contains`, `replace`, `split`…) appliquées à **chaque élément** de la colonne : par exemple `df["canal"].str.upper()`.
 
-**Découper une variable continue en classes.** `pd.cut` fabrique des classes de bornes choisies, `pd.qcut` des classes d'effectifs égaux (par quantiles). Par exemple, quatre tranches de panier : « petit » (moins de 30 €), « moyen » (30 à 60), « grand » (60 à 100) et « très grand » (plus de 100) :
+**Découper une variable continue en classes.** `pd.cut` fabrique des classes de bornes choisies, `pd.qcut` des classes d'effectifs égaux (par quantiles). Par exemple, quatre tranches de panier : « petit » (moins de 30 \$), « moyen » (30 à 60), « grand » (60 à 100) et « très grand » (plus de 100) :
 
 ```python
 noms = ["petit", "moyen", "grand", "très grand"]

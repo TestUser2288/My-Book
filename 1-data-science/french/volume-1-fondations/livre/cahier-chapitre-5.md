@@ -201,7 +201,7 @@ LIMIT 10;
         51  Elsa Girard Ville D         12             552.0         46.00        2025-12-10
 ```
 
-**Lecture.** Le meilleur client par le chiffre d'affaires est Sam Fontaine (1 874 €, panier moyen de 81 €) ; le plus fidèle est Yann Lambert (28 commandes). Le dixième (Elsa Girard) a un chiffre d'affaires de 552 €, **plus de trois fois moins** que le premier : la clientèle est très inégale. Remarquez le `GROUP BY cl.id_client` et non `GROUP BY cl.nom` : regrouper par nom aurait fusionné les homonymes.
+**Lecture.** Le meilleur client par le chiffre d'affaires est Sam Fontaine (1 874 \$, panier moyen de 81 \$) ; le plus fidèle est Yann Lambert (28 commandes). Le dixième (Elsa Girard) a un chiffre d'affaires de 552 \$, **plus de trois fois moins** que le premier : la clientèle est très inégale. Remarquez le `GROUP BY cl.id_client` et non `GROUP BY cl.nom` : regrouper par nom aurait fusionné les homonymes.
 
 **À faire.** (1) Ajoutez la part de chaque client dans le chiffre d'affaires total (utilisez une sous-requête, 5.2.6). (2) Ajoutez le canal le plus utilisé par le client (indice : une fonction fenêtre ou une sous-requête corrélée).
 
@@ -236,7 +236,7 @@ ORDER BY mois;
 2025-12    928.0  960.0    1437.0 3325.0
 ```
 
-**Lecture.** Le site est en tête sept mois sur douze, la boutique cinq mois (février, mai, juin, novembre et décembre, où elle réalise 1 437 € sur 3 325 €), le canal Réseaux jamais ; son meilleur mois est décembre (928 €). Les trois colonnes se somment à la colonne `total` : c'est un contrôle de bon sens.
+**Lecture.** Le site est en tête sept mois sur douze, la boutique cinq mois (février, mai, juin, novembre et décembre, où elle réalise 1 437 \$ sur 3 325 \$), le canal Réseaux jamais ; son meilleur mois est décembre (928 \$). Les trois colonnes se somment à la colonne `total` : c'est un contrôle de bon sens.
 
 **À faire.** Ajoutez une colonne « part du canal Réseaux » en pourcentage du total du mois, puis repérez le mois où elle est la plus forte.
 
@@ -311,7 +311,7 @@ ORDER BY quartile;
         4       16         33.0        122.0          1270.0            1.8                       153.0
 ```
 
-**Lecture.** Le quartile 1 (les 17 plus gros clients) dépense **14 063 € sur 24 098**, soit **58 %** du chiffre d'affaires, et ces clients sont revenus il y a 20 jours en moyenne. Le quartile 4 (16 clients) ne pèse que 5 % et n'est pas revenu depuis 153 jours en moyenne. On retrouve la loi de **Pareto** (« 80-20 », ici plutôt « 25-58 ») : une minorité de clients fait une majorité du chiffre d'affaires. Cette information change la stratégie : chouchouter le quartile 1, relancer le quartile 3, ne pas s'acharner sur le quartile 4.
+**Lecture.** Le quartile 1 (les 17 plus gros clients) dépense **14 063 \$ sur 24 098**, soit **58 %** du chiffre d'affaires, et ces clients sont revenus il y a 20 jours en moyenne. Le quartile 4 (16 clients) ne pèse que 5 % et n'est pas revenu depuis 153 jours en moyenne. On retrouve la loi de **Pareto** (« 80-20 », ici plutôt « 25-58 ») : une minorité de clients fait une majorité du chiffre d'affaires. Cette information change la stratégie : chouchouter le quartile 1, relancer le quartile 3, ne pas s'acharner sur le quartile 4.
 
 **À faire.** Remplacez `NTILE(4)` par `NTILE(10)` : quelle part du chiffre d'affaires fait le meilleur décile ?
 
@@ -485,7 +485,7 @@ print(json.dumps(documents[2], ensure_ascii=False))
 {"_id": 3, "date": "2025-01-04", "canal": "Réseaux", "montant": 88.2, "client": {"id": 3, "nom": "Adam Michel", "ville": "Ville F"}, "lignes": [{"produit": "Bol en céramique", "categorie": "Poterie", "quantite": 1, "prix": 17.84}, {"produit": "Vase peint à la main", "categorie": "Poterie", "quantite": 1, "prix": 64.42}, {"produit": "Savon à l'huile d'olive", "categorie": "Cosmétiques", "quantite": 1, "prix": 5.94}]}
 ```
 
-**Interroger les documents.** Les commandes d'au moins 100 € qui contiennent un bijou, en Python sur les documents, puis en SQL sur les tables : les deux réponses doivent coïncider.
+**Interroger les documents.** Les commandes d'au moins 100 \$ qui contiennent un bijou, en Python sur les documents, puis en SQL sur les tables : les deux réponses doivent coïncider.
 
 ```python
 avec_bijou = [d["_id"] for d in documents
@@ -556,7 +556,7 @@ La gérante veut enregistrer les **avis** des clients sur les produits. Un avis 
 
 ### Exercice 5.2 ⭐ — Filtrer (section 5.2 du livre)
 
-Combien de commandes de **plus de 100 €** ont été passées **en boutique** en **décembre 2025** ? Affichez les trois plus grosses.
+Combien de commandes de **plus de 100 \$** ont été passées **en boutique** en **décembre 2025** ? Affichez les trois plus grosses.
 
 ### Exercice 5.3 ⭐ — Agréger et joindre (section 5.2 du livre)
 
@@ -696,7 +696,7 @@ Ville B               8         31            1735.0         55.95
 Ville E               8         27            1538.0         56.96
 ```
 
-Ville A est en tête pour le chiffre d'affaires (6 456 €) mais pas pour le panier : c'est **Ville H** qui a le meilleur panier moyen (69,53 €), avec un nombre de commandes beaucoup plus faible (49 contre 100). Le chiffre d'affaires est le produit *nombre de commandes × panier moyen* : un fort volume de petits paniers peut battre un faible volume de gros paniers.
+Ville A est en tête pour le chiffre d'affaires (6 456 \$) mais pas pour le panier : c'est **Ville H** qui a le meilleur panier moyen (69,53 \$), avec un nombre de commandes beaucoup plus faible (49 contre 100). Le chiffre d'affaires est le produit *nombre de commandes × panier moyen* : un fort volume de petits paniers peut battre un faible volume de gros paniers.
 
 ### Corrigé 5.4
 
@@ -720,7 +720,7 @@ Vase peint à la main      37            2411.0
      Écharpe en soie      37            2031.0
 ```
 
-Trois produits. Mais **faible volume ne veut pas dire faible intérêt** : le petit tapis, à 120 € l'unité, ne s'est vendu qu'à 13 exemplaires et rapporte pourtant 1 593 €, plus que bien des produits très vendus. Le vase peint et l'écharpe en soie (37 unités chacun) sont même parmi les produits au plus gros chiffre d'affaires du magasin. Arrêter de les vendre serait une erreur : le bon indicateur dépend de la question (rotation, chiffre d'affaires, marge). Aucun de nos produits n'est resté invendu.
+Trois produits. Mais **faible volume ne veut pas dire faible intérêt** : le petit tapis, à 120 \$ l'unité, ne s'est vendu qu'à 13 exemplaires et rapporte pourtant 1 593 \$, plus que bien des produits très vendus. Le vase peint et l'écharpe en soie (37 unités chacun) sont même parmi les produits au plus gros chiffre d'affaires du magasin. Arrêter de les vendre serait une erreur : le bon indicateur dépend de la question (rotation, chiffre d'affaires, marge). Aucun de nos produits n'est resté invendu.
 
 ### Corrigé 5.5
 
@@ -925,7 +925,7 @@ FROM premiere_et_derniere;
       58                       29             61.91              57.4
 ```
 
-Sur 66 clients actifs, 58 ont recommandé au moins une fois : un **taux de réachat de 87,9 %**, excellent. Parmi eux, la moitié exactement (29 sur 58) dépense davantage lors de la dernière commande que lors de la première, et les montants moyens sont proches (61,91 € contre 57,40 €) : **pas de tendance** à dépenser plus avec le temps dans ces données (là encore, un test de comparaison de moyennes au sens du chapitre 3 serait à faire avant de conclure à autre chose que du hasard).
+Sur 66 clients actifs, 58 ont recommandé au moins une fois : un **taux de réachat de 87,9 %**, excellent. Parmi eux, la moitié exactement (29 sur 58) dépense davantage lors de la dernière commande que lors de la première, et les montants moyens sont proches (61,91 \$ contre 57,40 \$) : **pas de tendance** à dépenser plus avec le temps dans ces données (là encore, un test de comparaison de moyennes au sens du chapitre 3 serait à faire avant de conclure à autre chose que du hasard).
 
 ### Corrigé 5.10
 
@@ -961,7 +961,7 @@ LIMIT 3;
       1 Yann Lambert        4          1117.0
 ```
 
-Le `LEFT JOIN` est indispensable : un membre qui n'a jamais commandé n'a pas de ligne dans `ca_client` ; avec un `JOIN` ordinaire, il disparaîtrait du décompte des membres. Les trois plus gros réseaux sont ceux de Lou Michel (n° 10, 5 membres), de Paul Martin (n° 7, 4 membres) et de Yann Lambert (n° 1, 4 membres ; il est classé après Paul car on départage les ex æquo par le chiffre d'affaires). L'ambassadeur le plus **rentable** est **Paul Martin** : ses quatre filleuls ont dépensé 2 048,70 €, contre 1 117,00 € pour ceux de Yann Lambert et 808,20 € seulement pour les cinq membres du plus grand réseau, celui de Lou Michel. Le réseau le plus **grand** n'est donc pas le plus **rentable** : il faut mesurer ce qu'on veut optimiser.
+Le `LEFT JOIN` est indispensable : un membre qui n'a jamais commandé n'a pas de ligne dans `ca_client` ; avec un `JOIN` ordinaire, il disparaîtrait du décompte des membres. Les trois plus gros réseaux sont ceux de Lou Michel (n° 10, 5 membres), de Paul Martin (n° 7, 4 membres) et de Yann Lambert (n° 1, 4 membres ; il est classé après Paul car on départage les ex æquo par le chiffre d'affaires). L'ambassadeur le plus **rentable** est **Paul Martin** : ses quatre filleuls ont dépensé 2 048,70 \$, contre 1 117,00 \$ pour ceux de Yann Lambert et 808,20 \$ seulement pour les cinq membres du plus grand réseau, celui de Lou Michel. Le réseau le plus **grand** n'est donc pas le plus **rentable** : il faut mesurer ce qu'on veut optimiser.
 
 ### Corrigé 5.11
 

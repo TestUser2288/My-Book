@@ -109,7 +109,7 @@ Voici quelques-unes de ses questions, et le chapitre où nous y répondrons :
 | « Cette commande est-elle une fraude ? » | théorème de Bayes | 2 |
 | « Combien de commandes dois-je prévoir à 14 h ? » | loi de Poisson | 2 |
 | « Mon nouveau transporteur est-il vraiment plus rapide ? » | tests d'hypothèses | 3 |
-| « Combien vaut mon panier moyen, à ±2 euros près ? » | intervalle de confiance | 3 |
+| « Combien vaut mon panier moyen, à ±2 dollars près ? » | intervalle de confiance | 3 |
 | « Comment automatiser mes rapports de ventes ? » | Python, pandas | 4 |
 | « Quels sont mes dix meilleurs clients ? » | SQL | 5 |
 | « Comment retrouver la version de mon analyse d'il y a un mois ? » | Git | 6 |

@@ -1,6 +1,6 @@
 ## 1.2 Analyse : mesurer le changement
 
-L'algèbre linéaire nous a appris à décrire des données. L'**analyse** nous apprend à décrire comment les choses **changent**. C'est ce qui permet de répondre à des questions comme : « si j'augmente mon prix d'un euro, mes recettes montent-elles ou descendent-elles, et de combien ? ». Elle repose sur deux notions : la **dérivée** (le changement instantané) et l'**intégrale** (le changement accumulé).
+L'algèbre linéaire nous a appris à décrire des données. L'**analyse** nous apprend à décrire comment les choses **changent**. C'est ce qui permet de répondre à des questions comme : « si j'augmente mon prix d'un dollar, mes recettes montent-elles ou descendent-elles, et de combien ? ». Elle repose sur deux notions : la **dérivée** (le changement instantané) et l'**intégrale** (le changement accumulé).
 
 ### 1.2.1 La dérivée : la vitesse à laquelle une fonction change
 
@@ -8,11 +8,11 @@ L'algèbre linéaire nous a appris à décrire des données. L'**analyse** nous 
 
 #### Une fonction pour commencer
 
-Une **fonction** associe à chaque valeur d'entrée $x$ une valeur de sortie $f(x)$. Voici celle que nous utiliserons dans cette section : le bénéfice hebdomadaire de la gérante pour une poterie, en fonction du nombre $q$ de pièces vendues. Plus elle en vend, plus elle doit baisser le prix, et il y a 300 € de frais fixes :
+Une **fonction** associe à chaque valeur d'entrée $x$ une valeur de sortie $f(x)$. Voici celle que nous utiliserons dans cette section : le bénéfice hebdomadaire de la gérante pour une poterie, en fonction du nombre $q$ de pièces vendues. Plus elle en vend, plus elle doit baisser le prix, et il y a 300 \$ de frais fixes :
 
 $$P(q) = -2q^2 + 80q - 300.$$
 
-Par exemple, $P(20) = -2\cdot 400 + 1600 - 300 = 500$ €.
+Par exemple, $P(20) = -2\cdot 400 + 1600 - 300 = 500$ \$.
 
 #### D'abord, une idée de limite
 
@@ -144,7 +144,7 @@ Reprenons $P(q) = -2q^2 + 80q - 300$. Observons-la d'abord, pour quelques valeur
 
 | $q$ | 10 | 15 | 20 | 25 | 30 |
 |---|---|---|---|---|---|
-| $P(q)$ (€) | 300 | 450 | 500 | 450 | 300 |
+| $P(q)$ (\$) | 300 | 450 | 500 | 450 | 300 |
 
 
 ```python hide
@@ -152,46 +152,46 @@ def benefice(q):
     return -2 * q**2 + 80 * q - 300
 
 for q in [10, 15, 20, 25, 30]:
-    print(f"q = {q:>2}   bénéfice = {benefice(q):>4} €")
+    print(f"q = {q:>2}   bénéfice = {benefice(q):>4} $")
 ```
 <!--sortie-->
 ```text
-q = 10   bénéfice =  300 €
-q = 15   bénéfice =  450 €
-q = 20   bénéfice =  500 €
-q = 25   bénéfice =  450 €
-q = 30   bénéfice =  300 €
+q = 10   bénéfice =  300 $
+q = 15   bénéfice =  450 $
+q = 20   bénéfice =  500 $
+q = 25   bénéfice =  450 $
+q = 30   bénéfice =  300 $
 ```
 
 Le bénéfice monte, atteint un sommet, puis redescend : c'est une parabole « en cloche ». **Au sommet, la tangente est horizontale, donc la dérivée est nulle.** C'est la clé de l'optimisation. On dérive :
 
 $$P'(q) = -4q + 80.$$
 
-On résout $P'(q) = 0$ : $-4q + 80 = 0$, donc $q = 20$ pièces, pour un bénéfice $P(20) = 500$ €.
+On résout $P'(q) = 0$ : $-4q + 80 = 0$, donc $q = 20$ pièces, pour un bénéfice $P(20) = 500$ \$.
 
-La dérivée a aussi une lecture économique directe : c'est le **bénéfice marginal**, le gain approximatif que rapporte la pièce supplémentaire. En $q = 10$, $P'(10) = -40 + 80 = 40$ €. Comparons avec la vraie différence : $P(11) - P(10) = 338 - 300 = 38$ €.
+La dérivée a aussi une lecture économique directe : c'est le **bénéfice marginal**, le gain approximatif que rapporte la pièce supplémentaire. En $q = 10$, $P'(10) = -40 + 80 = 40$ \$. Comparons avec la vraie différence : $P(11) - P(10) = 338 - 300 = 38$ \$.
 
 ```python hide
-print("gain réel de la 11e pièce : P(11) - P(10) =", benefice(11) - benefice(10), "€")
-print("pente en q = 10           : P'(10) = -4*10 + 80 =", -4 * 10 + 80, "€")
+print("gain réel de la 11e pièce : P(11) - P(10) =", benefice(11) - benefice(10), "$")
+print("pente en q = 10           : P'(10) = -4*10 + 80 =", -4 * 10 + 80, "$")
 ```
 <!--sortie-->
 ```text
-gain réel de la 11e pièce : P(11) - P(10) = 38 €
-pente en q = 10           : P'(10) = -4*10 + 80 = 40 €
+gain réel de la 11e pièce : P(11) - P(10) = 38 $
+pente en q = 10           : P'(10) = -4*10 + 80 = 40 $
 ```
 
-La pente (40) est une bonne approximation du gain réel (38) : elle est exacte pour une variation infiniment petite, et approchée pour une variation d'une pièce. Une recherche numérique du maximum, sans utiliser la dérivée, retrouve bien $q = 20$ et un bénéfice de 500 €.
+La pente (40) est une bonne approximation du gain réel (38) : elle est exacte pour une variation infiniment petite, et approchée pour une variation d'une pièce. Une recherche numérique du maximum, sans utiliser la dérivée, retrouve bien $q = 20$ et un bénéfice de 500 \$.
 
 ```python hide
 from scipy.optimize import minimize_scalar
 
 res = minimize_scalar(lambda q: -benefice(q), bounds=(0, 40), method="bounded")
-print(f"optimum numérique : q = {res.x:.3f}, bénéfice = {-res.fun:.2f} €")
+print(f"optimum numérique : q = {res.x:.3f}, bénéfice = {-res.fun:.2f} $")
 ```
 <!--sortie-->
 ```text
-optimum numérique : q = 20.000, bénéfice = 500.00 €
+optimum numérique : q = 20.000, bénéfice = 500.00 $
 ```
 
 ![Bénéfice hebdomadaire en fonction du nombre de pièces vendues. En q = 10 la tangente monte avec une pente de 40 ; en q = 20 elle est horizontale : c'est le sommet.](figures/ch01-benefice-tangentes.png)

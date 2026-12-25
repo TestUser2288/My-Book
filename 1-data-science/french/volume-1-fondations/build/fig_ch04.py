@@ -71,7 +71,7 @@ def anatomie():
     ax = fig.add_axes([0.25, 0.2, 0.5, 0.58])
     ax.plot(semaines, insta, color=BLEU, marker="o", ms=4, label="Réseaux")
     ax.plot(semaines, site, color=VIOLET, marker="s", ms=4, label="Site")
-    ax.set_title("Ventes hebdomadaires (€)")
+    ax.set_title("Ventes hebdomadaires ($)")
     ax.set_xlabel("semaine")
     ax.set_ylabel("ventes")
     ax.legend(loc="upper left")

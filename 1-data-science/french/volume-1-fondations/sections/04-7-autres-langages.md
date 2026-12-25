@@ -48,7 +48,7 @@ commandes |>
 3 Site       148    59.5       38.3
 ```
 
-Les deux langages donnent exactement les mêmes nombres : 114 commandes en boutique pour un montant moyen d'environ 75 €, comme au 3.1. (Le tri alphabétique des canaux est le même ; seule la présentation du tableau diffère.)
+Les deux langages donnent exactement les mêmes nombres : 114 commandes en boutique pour un montant moyen d'environ 75 \$, comme au 3.1. (Le tri alphabétique des canaux est le même ; seule la présentation du tableau diffère.)
 
 ### 4.7.2 SAS : le langage des grandes organisations
 

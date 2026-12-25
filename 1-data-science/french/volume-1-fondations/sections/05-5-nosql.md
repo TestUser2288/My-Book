@@ -66,7 +66,7 @@ print(' "lignes": [' + ",\n            ".join(dump(l) for l in d["lignes"]) + "]
             {"produit": "Savon à l'huile d'olive", "categorie": "Cosmétiques", "quantite": 1, "prix": 5.94}]}
 ```
 
-Ce document **contient tout ce qu'il faut** pour afficher la commande : pas de jointure à faire, une seule lecture suffit. C'est l'argument central des bases de documents : ce qu'on lit ensemble est rangé ensemble. On les interroge avec des filtres sur les champs, y compris dans les listes imbriquées. Voici « les commandes d'au moins 100 € qui contiennent un bijou », d'abord à la manière de MongoDB (les filtres se décrivent avec des documents) :
+Ce document **contient tout ce qu'il faut** pour afficher la commande : pas de jointure à faire, une seule lecture suffit. C'est l'argument central des bases de documents : ce qu'on lit ensemble est rangé ensemble. On les interroge avec des filtres sur les champs, y compris dans les listes imbriquées. Voici « les commandes d'au moins 100 \$ qui contiennent un bijou », d'abord à la manière de MongoDB (les filtres se décrivent avec des documents) :
 
 ```javascript noexec
 // Non exécuté : nécessite un serveur MongoDB.
@@ -140,7 +140,7 @@ WHERE json_extract(doc, '$.montant') >= 100
 Pour un agrégat complet, MongoDB utilise un **pipeline** d'étapes qui s'enchaînent (le même esprit que les CTE du 5.3) :
 
 ```javascript noexec
-// Non exécuté : chiffre d'affaires et nombre de commandes par canal, pour les commandes de 100 € et plus.
+// Non exécuté : chiffre d'affaires et nombre de commandes par canal, pour les commandes de 100 $ et plus.
 db.commandes.aggregate([
   { $match: { montant: { $gte: 100 } } },
   { $group: { _id: "$canal", ca: { $sum: "$montant" }, commandes: { $sum: 1 } } },

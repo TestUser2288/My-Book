@@ -33,12 +33,12 @@ df["id_client"] = rng.integers(1, 121, size=len(df))
 df = df.sort_values("date").reset_index(drop=True)
 df["semaine"] = df["date"].dt.to_period("W").dt.start_time
 hebdo = df.groupby("semaine").agg(commandes=("montant", "count"), ca=("montant", "sum"))
-print(df.shape, "|", len(hebdo), "semaines | CA total :", round(df["montant"].sum(), 1), "€")
+print(df.shape, "|", len(hebdo), "semaines | CA total :", round(df["montant"].sum(), 1), "$")
 ordre = ["Réseaux", "Site", "Boutique"]
 ```
 <!--sortie-->
 ```text
-(400, 7) | 20 semaines | CA total : 24098.3 €
+(400, 7) | 20 semaines | CA total : 24098.3 $
 ```
 
 ### 4.5.1 Quel graphique pour quelle question ?
@@ -74,7 +74,7 @@ Il existe deux manières de s'en servir. L'interface « état » (`plt.plot(...)
 fig, ax = plt.subplots(figsize=(7, 3.6))              # une figure contenant un seul Axes
 ax.plot(hebdo.index, hebdo["ca"], marker="o", ms=4, color=BLEU)
 ax.set(title="Chiffre d'affaires hebdomadaire de la boutique",
-       xlabel="semaine (lundi)", ylabel="chiffre d'affaires (€)")
+       xlabel="semaine (lundi)", ylabel="chiffre d'affaires ($)")
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m"))   # dates au format jour/mois
 fig.savefig("figures/ch04-premier-graphique.png", dpi=150, bbox_inches="tight")
 plt.close(fig)                                         # libère la mémoire
@@ -114,15 +114,15 @@ ax = axes[0, 0]
 df["montant"].plot.hist(bins=30, ax=ax, color=BLEU, alpha=0.7, edgecolor="white")
 ax.axvline(df["montant"].median(), color=ORANGE, ls="--", lw=2)
 ax.text(df["montant"].median() + 5, ax.get_ylim()[1] * 0.9, "médiane", color=ORANGE)
-ax.set(title="Histogramme : la distribution des montants", xlabel="montant d'une commande (€)", ylabel="nombre de commandes")
+ax.set(title="Histogramme : la distribution des montants", xlabel="montant d'une commande ($)", ylabel="nombre de commandes")
 
 # 2. barres horizontales, triées (pandas)
 ax = axes[0, 1]
 ca_canal = df.groupby("canal")["montant"].sum().sort_values()
 ca_canal.plot.barh(ax=ax, color=[COULEURS[c] for c in ca_canal.index], alpha=0.8)
 for i, v in enumerate(ca_canal):
-    ax.text(v + 80, i, f"{v:,.0f} €".replace(",", " "), va="center")
-ax.set(title="Barres : le chiffre d'affaires par canal", xlabel="chiffre d'affaires (€)", ylabel="", xlim=(0, ca_canal.max() * 1.2))
+    ax.text(v + 80, i, f"{v:,.0f} $".replace(",", " "), va="center")
+ax.set(title="Barres : le chiffre d'affaires par canal", xlabel="chiffre d'affaires ($)", ylabel="", xlim=(0, ca_canal.max() * 1.2))
 ax.grid(axis="y", visible=False)
 
 # 3. courbe + moyenne mobile (pandas)
@@ -131,7 +131,7 @@ hebdo["ca"].plot(ax=ax, color=BLEU, alpha=0.45, marker="o", ms=3, label="une sem
 hebdo["ca"].rolling(4).mean().plot(ax=ax, color=ORANGE, lw=2.5, label="moyenne mobile sur 4 semaines")
 ax.set_ylim(top=2100)                                   # on laisse de la place en haut pour la légende
 ax.legend(loc="upper left")
-ax.set(title="Courbe : l'évolution dans le temps", xlabel="semaine", ylabel="chiffre d'affaires (€)")
+ax.set(title="Courbe : l'évolution dans le temps", xlabel="semaine", ylabel="chiffre d'affaires ($)")
 
 # 4. nuage de points avec jitter (matplotlib)
 ax = axes[1, 1]
@@ -158,7 +158,7 @@ part du CA du canal en tête : 37%
 
 **Comment lire chaque panneau** (c'est aussi comme cela qu'on doit *légender* un graphique dans un rapport) :
 
-- **Histogramme** : la forme est asymétrique à droite, avec une longue queue de grosses commandes ; la médiane (trait orange, 51 €) est nettement sous la moyenne (60 €), tirée vers le haut par les grosses commandes (revoir 3.1.5).
+- **Histogramme** : la forme est asymétrique à droite, avec une longue queue de grosses commandes ; la médiane (trait orange, 51 \$) est nettement sous la moyenne (60 \$), tirée vers le haut par les grosses commandes (revoir 3.1.5).
 - **Barres** : on lit au premier coup d'œil l'ordre des canaux, et les valeurs sont écrites au bout des barres : plus besoin de deviner sur l'axe. Les barres sont **triées** : un classement doit être lisible.
 - **Courbe** : le trait pâle est le chiffre d'affaires de chaque semaine, très irrégulier ; le trait orange, plus lisse, montre la **tendance**.
 - **Nuage de points** : plus le délai augmente, plus les notes basses apparaissent ; la corrélation affichée (−0,53) est négative et d'intensité moyenne : un retard fait *tendanciellement* baisser la note, sans que ce soit une règle absolue (beaucoup de commandes tardives ont quand même 4).
@@ -183,8 +183,8 @@ import seaborn as sns
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 sns.histplot(data=df, x="montant", hue="canal", hue_order=ordre, palette=COULEURS, element="step", alpha=0.3, ax=axes[0])
 sns.boxplot(data=df, x="canal", y="montant", order=ordre, hue="canal", palette=COULEURS, ax=axes[1])
-axes[0].set(title="Histogrammes superposés selon le canal", xlabel="montant (€)", ylabel="nombre de commandes")
-axes[1].set(title="Boîtes à moustaches selon le canal", xlabel="", ylabel="montant (€)")
+axes[0].set(title="Histogrammes superposés selon le canal", xlabel="montant ($)", ylabel="nombre de commandes")
+axes[1].set(title="Boîtes à moustaches selon le canal", xlabel="", ylabel="montant ($)")
 fig.savefig("figures/ch04-seaborn-distributions.png", dpi=150, bbox_inches="tight")
 print(df.groupby("canal")["montant"].median().reindex(ordre).round(1).to_string())
 ```
@@ -198,7 +198,7 @@ Boutique    64.8
 
 ![Avec seaborn, une ligne suffit pour séparer les données par canal : histogrammes superposés et boîtes à moustaches.](figures/ch04-seaborn-distributions.png)
 
-Les médianes imprimées confirment la lecture : 64,8 € pour la boutique, 49,5 € pour le site, 41,5 € pour Réseaux. (Cette différence est-elle réelle ou due au hasard ? C'est la question d'un test statistique, 3.4.)
+Les médianes imprimées confirment la lecture : 64,8 \$ pour la boutique, 49,5 \$ pour le site, 41,5 \$ pour Réseaux. (Cette différence est-elle réelle ou due au hasard ? C'est la question d'un test statistique, 3.4.)
 
 Deuxième exemple : une **carte de chaleur** pour le croisement de deux variables qualitatives, le canal et la note de satisfaction. On calcule d'abord le tableau croisé (en proportions par canal), puis on le colore :
 
@@ -245,7 +245,7 @@ p <- ggplot(commandes, aes(x = montant, fill = canal)) +
   geom_histogram(bins = 30, colour = "white") +             # une géométrie : l'histogramme
   facet_wrap(~ canal, ncol = 1) +                           # un panneau par canal
   scale_fill_manual(values = c(Réseaux = "#2a78d6", Site = "#eb6834", Boutique = "#1baf7a")) +
-  labs(title = "Distribution des montants selon le canal", x = "montant (€)", y = "nombre de commandes") +
+  labs(title = "Distribution des montants selon le canal", x = "montant ($)", y = "nombre de commandes") +
   theme_minimal(base_size = 11) + theme(legend.position = "none")
 ggsave("figures/ch04-ggplot-montants.png", plot = p, width = 7, height = 5, dpi = 150)
 ```
@@ -263,7 +263,7 @@ print(aggregate(montant ~ canal, data = commandes, FUN = function(x) round(media
 
 ![Le même type de graphique avec ggplot2 : un panneau par canal (facettes), même échelle horizontale.](figures/ch04-ggplot-montants.png)
 
-On retrouve les mêmes médianes qu'en Python (41,5 € pour Réseaux, 49,5 € pour le Site, 64,8 € pour la Boutique) (confirmant que les deux outils lisent bien les mêmes données). Le tableau suivant résume la différence de philosophie :
+On retrouve les mêmes médianes qu'en Python (41,5 \$ pour Réseaux, 49,5 \$ pour le Site, 64,8 \$ pour la Boutique) (confirmant que les deux outils lisent bien les mêmes données). Le tableau suivant résume la différence de philosophie :
 
 | | matplotlib / seaborn (Python) | ggplot2 (R) |
 |---|---|---|
@@ -307,7 +307,7 @@ barre du Site / barre de Réseaux si l'axe commence à 3,70 : 5.2 fois plus haut
 | **Trop de couleurs** | 10 couleurs sans ordre : personne ne retient la légende | 3 à 5 couleurs, avec un sens (une couleur = un canal, partout dans le document) |
 | **Points superposés** | 400 observations qui se cachent les unes les autres (voir le jitter, 4.5.3) | transparence, bruitage, ou histogramme 2D |
 | **Titre vague** (« Graphique 3 ») | le lecteur doit deviner la conclusion | un titre qui **dit** le message : « La boutique a les clients les plus satisfaits » |
-| **Axes sans nom ni unité** | « 60 », mais de quoi ? | toujours nommer et donner l'unité (€, jours, %) |
+| **Axes sans nom ni unité** | « 60 », mais de quoi ? | toujours nommer et donner l'unité (\$, jours, %) |
 
 > ✅ **La liste de contrôle d'un bon graphique.** (1) Un message, un titre qui le dit. (2) Le bon type de graphique pour la question (tableau 4.5.1). (3) Des axes nommés avec leurs unités ; **zéro pour les barres**. (4) Des barres **triées** quand elles représentent un classement. (5) Peu de couleurs, avec un sens constant. (6) Lisible en noir et blanc et pour un daltonien : ne pas reposer sur l'opposition rouge/vert seule. (7) La source des données et la date, si l'on communique à d'autres.
 
@@ -345,7 +345,7 @@ plt.close(fig)
 ```
 
 
-Mettons tout en commun dans une **fonction** qui produit, en une seule figure, le tableau de bord que la gérante joint à son rapport du lundi : la courbe lissée du chiffre d'affaires, la part de chaque canal, la répartition des notes. Chaque panneau a un **titre qui énonce sa conclusion, calculée à partir des données** (et non écrite à la main) : si les chiffres changent, le titre reste vrai. Tel que la gérante le lit, il dit que la tendance du chiffre d'affaires est à la hausse (de 1 080 à 1 434 € par semaine en moyenne mobile), que le Site et la Boutique pèsent chacun plus d'un tiers des ventes, et que trois clients sur quatre sont satisfaits (4 ou 5). Voilà le chemin complet : des **données brutes** (fichier CSV) aux **tableaux** (pandas, 4.4) puis aux **figures** prêtes à insérer dans un rapport, le tout dans un script que l'on peut relancer chaque semaine. C'est l'esprit de la **recherche reproductible** que nous retrouverons au chapitre 6. La fonction complète est construite pas à pas dans l'application 4.6 du cahier.
+Mettons tout en commun dans une **fonction** qui produit, en une seule figure, le tableau de bord que la gérante joint à son rapport du lundi : la courbe lissée du chiffre d'affaires, la part de chaque canal, la répartition des notes. Chaque panneau a un **titre qui énonce sa conclusion, calculée à partir des données** (et non écrite à la main) : si les chiffres changent, le titre reste vrai. Tel que la gérante le lit, il dit que la tendance du chiffre d'affaires est à la hausse (de 1 080 à 1 434 \$ par semaine en moyenne mobile), que le Site et la Boutique pèsent chacun plus d'un tiers des ventes, et que trois clients sur quatre sont satisfaits (4 ou 5). Voilà le chemin complet : des **données brutes** (fichier CSV) aux **tableaux** (pandas, 4.4) puis aux **figures** prêtes à insérer dans un rapport, le tout dans un script que l'on peut relancer chaque semaine. C'est l'esprit de la **recherche reproductible** que nous retrouverons au chapitre 6. La fonction complète est construite pas à pas dans l'application 4.6 du cahier.
 
 ![Le tableau de bord produit par la fonction : trois panneaux, chacun avec un titre qui énonce sa conclusion.](figures/ch04-tableau-de-bord.png)
 

@@ -47,13 +47,13 @@ La moyenne dépasse la médiane : c'est le signe d'une asymétrie à droite, que
 q1, q3 = m.quantile([0.25, 0.75])
 seuil = q3 + 1.5 * (q3 - q1)
 print("asymétrie :", round(stats.skew(m), 2), "  asymétrie du logarithme :", round(stats.skew(np.log(m)), 2))
-print(f"valeurs atypiques (> {seuil:.1f} €) :", int((m > seuil).sum()))
+print(f"valeurs atypiques (> {seuil:.1f} $) :", int((m > seuil).sum()))
 print(df.loc[m > seuil, "canal"].value_counts().to_dict())
 ```
 <!--sortie-->
 ```text
 asymétrie : 1.75   asymétrie du logarithme : -0.07
-valeurs atypiques (> 138.3 €) : 17
+valeurs atypiques (> 138.3 $) : 17
 {'Boutique': 9, 'Site': 6, 'Réseaux': 2}
 ```
 
@@ -181,11 +181,11 @@ for _ in range(20_000):
     demi = t_crit * e.std(ddof=1) / np.sqrt(n_ech)
     couvre += abs(e.mean() - mu) <= demi
     largeurs.append(2 * demi)
-print("couverture :", round(couvre / 20_000, 4), "  largeur moyenne :", round(np.mean(largeurs), 2), "€")
+print("couverture :", round(couvre / 20_000, 4), "  largeur moyenne :", round(np.mean(largeurs), 2), "$")
 ```
 <!--sortie-->
 ```text
-couverture : 0.9451   largeur moyenne : 23.88 €
+couverture : 0.9451   largeur moyenne : 23.88 $
 ```
 
 **Étape 2 : le bootstrap.** Intervalle « percentile » pour la médiane et pour le 90e centile des montants.
@@ -444,12 +444,12 @@ diffs = np.empty(20_000)
 for k in range(20_000):
     melange = rng.permutation(valeurs)
     diffs[k] = np.median(melange[:n_b]) - np.median(melange[n_b:])
-print("différence de médianes observée :", round(obs, 2), "€")
+print("différence de médianes observée :", round(obs, 2), "$")
 print("p-valeur de permutation :", (np.sum(np.abs(diffs) >= abs(obs)) + 1) / (len(diffs) + 1))
 ```
 <!--sortie-->
 ```text
-différence de médianes observée : 23.35 €
+différence de médianes observée : 23.35 $
 p-valeur de permutation : 4.999750012499375e-05
 ```
 
@@ -472,7 +472,7 @@ Site      Shapiro (montant) p = 2.0e-13   Shapiro (log) p = 0.243
 
 ### Exercice 3.1 ⭐ — Résumer huit commandes (section 3.1 du livre)
 
-Huit commandes en € : $12,\,15,\,15,\,18,\,20,\,22,\,25,\,60$. Calculez la moyenne, la médiane, le mode, l'écart-type (avec $n-1$) et l'écart interquartile. Quelle mesure de position est la plus représentative, et pourquoi ?
+Huit commandes en \$ : $12,\,15,\,15,\,18,\,20,\,22,\,25,\,60$. Calculez la moyenne, la médiane, le mode, l'écart-type (avec $n-1$) et l'écart interquartile. Quelle mesure de position est la plus représentative, et pourquoi ?
 
 ### Exercice 3.2 ⭐ — La variance sans biais (section 3.2 du livre)
 
@@ -484,7 +484,7 @@ Le nombre de commandes par heure a été relevé 8 fois : $2,\,3,\,1,\,4,\,0,\,3
 
 ### Exercice 3.4 ⭐ — Intervalle de confiance d'une moyenne (section 3.3 du livre)
 
-Sur $n=36$ commandes : $\bar x=52$ €, $s=12$ €. Donnez un intervalle de confiance à 95 % de la moyenne, puis à 99 %. Quelle est la signification du « 95 % » ?
+Sur $n=36$ commandes : $\bar x=52$ \$, $s=12$ \$. Donnez un intervalle de confiance à 95 % de la moyenne, puis à 99 %. Quelle est la signification du « 95 % » ?
 
 ### Exercice 3.5 ⭐⭐ — Intervalle de confiance d'une proportion (section 3.3 du livre)
 
@@ -516,13 +516,13 @@ Une enquête de satisfaction recueille 625 réponses tirées au hasard dans la c
 
 ### Exercice 3.12 ⭐⭐ — Mann-Whitney à la main (section 3.7 du livre)
 
-Trois commandes du site : $12,\,15,\,14$ € ; trois commandes de la boutique : $9,\,8,\,11$ €. (a) Rangez les six valeurs et calculez la somme des rangs du premier groupe. (b) Quelle est la probabilité qu'une commande tirée au hasard dans le premier groupe dépasse une commande tirée dans le second ? (c) Parmi les $\binom{6}{3}=20$ répartitions possibles des six valeurs en deux groupes de trois, combien donnent un résultat au moins aussi extrême ? Quelle est la plus petite p-valeur bilatérale accessible avec des groupes de 3 ?
+Trois commandes du site : $12,\,15,\,14$ \$ ; trois commandes de la boutique : $9,\,8,\,11$ \$. (a) Rangez les six valeurs et calculez la somme des rangs du premier groupe. (b) Quelle est la probabilité qu'une commande tirée au hasard dans le premier groupe dépasse une commande tirée dans le second ? (c) Parmi les $\binom{6}{3}=20$ répartitions possibles des six valeurs en deux groupes de trois, combien donnent un résultat au moins aussi extrême ? Quelle est la plus petite p-valeur bilatérale accessible avec des groupes de 3 ?
 
 ## Corrigés
 
 ### Corrigé 3.1
 
-Moyenne : $187/8=23{,}375$. Triées : $12,15,15,18,20,22,25,60$ : la médiane est $(18+20)/2=19$. Mode : 15. Écart-type ($n-1$) : voir le code (≈ 15,4). Les quartiles (méthode de NumPy) donnent un IQR de 7,75. La **médiane** (19) est la plus représentative : la moyenne (23,4) est tirée vers le haut par la commande de 60 € (valeur extrême), qui est supérieure de plus du double au reste.
+Moyenne : $187/8=23{,}375$. Triées : $12,15,15,18,20,22,25,60$ : la médiane est $(18+20)/2=19$. Mode : 15. Écart-type ($n-1$) : voir le code (≈ 15,4). Les quartiles (méthode de NumPy) donnent un IQR de 7,75. La **médiane** (19) est la plus représentative : la moyenne (23,4) est tirée vers le haut par la commande de 60 \$ (valeur extrême), qui est supérieure de plus du double au reste.
 
 ```python
 import numpy as np
