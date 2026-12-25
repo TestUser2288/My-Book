@@ -19,10 +19,10 @@
 - Moved paths: README links resolve and scripts contain no `/volumes/`.
 
 ## Tasks
-- [ ] 1. Baseline `make check` on French volume 1, recorded before any change.
-- [ ] 2. Move `1-data-science/volumes/*` to `1-data-science/french/`; fix README, HANDOFF, BRIEF, tools and `build/gabarits` paths; `make check` gives the baseline result; commit.
-- [ ] 3. French volume 1: euro to dollar in sections, cahier, build; `make fill`, `make check`; commit.
-- [ ] 4. `english/GLOSSARY.md` and `english/volume-1-foundations/` skeleton: build scripts, data, styles, figure scripts, PDF settings in English; commit.
-- [ ] 5. Chapter 1 in English (book and exercise book); run, compare numbers with French, build a PDF, look at the pages; commit. **Stop: author review.**
+- [x] 1. Baseline `make check` on French volume 1, recorded before any change.
+- [x] 2. Move `1-data-science/volumes/*` to `1-data-science/french/`; fix README, HANDOFF, BRIEF, tools and `build/gabarits` paths; `make check` gives the baseline result; commit.
+- [x] 3. French volume 1: euro to dollar in sections, cahier, build; `make fill`, `make check`; commit.
+- [x] 4. `english/GLOSSARY.md` and `english/volume-1-foundations/` skeleton: build scripts, data, styles, figure scripts, PDF settings in English; commit.
+- [x] 5. Chapter 1 in English (book and exercise book); run, compare numbers with French, build a PDF, look at the pages; commit. **Stop: author review.**
 - [ ] 6. Chapters 2 to 6, foreword, refresher, project and closing, one commit per chapter, same checks as task 5.
 - [ ] 7. Full PDFs, English-first README, HANDOFF update, final checks, push.
