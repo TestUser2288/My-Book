@@ -106,9 +106,9 @@ La puissance dépend de quatre choses liées entre elles :
 | **Dispersion** des données | diminue | augmente |
 | **Niveau** $\alpha$ | on l'assouplit (0,10 au lieu de 0,05) | augmente (au prix de plus de faux positifs) |
 
-**Retour sur notre test A/B du 3.4.5** (12 % contre 15 %, 1 000 visiteurs par version). Quelle était la puissance de cette expérience ? Sous $H_1$ avec $p_A=0{,}12$ et $p_B=0{,}15$, l'erreur-type de la différence est $\sqrt{\frac{0{,}12\times0{,}88}{1000}+\frac{0{,}15\times0{,}85}{1000}}=0{,}0154$, et la statistique de test est centrée sur $0{,}03/0{,}0154=1{,}95$. La puissance est donc la probabilité que cette statistique dépasse 1,96 :
+**Retour sur notre test A/B du 3.4.5** (12 % contre 15 %, 1 000 visiteurs par version). Quelle était la puissance de cette expérience ? Sous $H_1$ avec $p_A=0{,}12$ et $p_B=0{,}15$, l'erreur-type de la différence est $\sqrt{\frac{0{,}12\times0{,}88}{1000}+\frac{0{,}15\times0{,}85}{1000}}=0{,}01527$, et la statistique de test est centrée sur $0{,}03/0{,}01527\approx1{,}965$. La puissance est donc la probabilité que cette statistique dépasse 1,96 :
 
-$$\text{puissance}=P\bigl(Z>1{,}96-1{,}95\bigr)\approx0{,}50.$$
+$$\text{puissance}=P\bigl(Z>1{,}96-1{,}965\bigr)\approx0{,}50.$$
 
 Le calcul exact donne 0,502, et une simulation de 10 000 expériences identiques retrouve 0,495 : la formule est bonne.
 
@@ -161,7 +161,7 @@ détecter 12 % -> 13 % :  17166 visiteurs par version
 |---|---|---|---|---|
 | Visiteurs par version | 775 | 2 033 | 4 435 | 17 166 |
 
-Pour détecter 3 points avec 80 % de puissance, il faut **environ 2 000 visiteurs par version**, soit le double de ce que la gérante avait. Pour détecter 1 point, il en faut **près de 18 000**. La loi en $1/\text{effet}^2$ est impitoyable : diviser l'effet par 3 multiplie les besoins par 9.
+Pour détecter 3 points avec 80 % de puissance, il faut **environ 2 000 visiteurs par version**, soit le double de ce que la gérante avait. Pour détecter 1 point, il en faut **plus de 17 000**. La loi en $1/\text{effet}^2$ est impitoyable : diviser l'effet par 3 multiplie les besoins par 9.
 
 ![À gauche : puissance d'un test A/B en fonction du nombre de visiteurs, pour trois tailles d'effet. À droite : si l'on « jette un œil » aux résultats de plus en plus souvent et que l'on s'arrête dès que p < 0,05, le taux de faux positifs explose (sous H₀).](figures/ch03-puissance.png)
 
@@ -169,7 +169,7 @@ Pour détecter 3 points avec 80 % de puissance, il faut **environ 2 000 visiteur
 
 ### 3.5.5 Les tests multiples : le piège du « fouillis de comparaisons »
 
-> 💡 **Intuition.** Si vous lancez un dé 20 fois, vous obtiendrez presque sûrement un 6 quelque part. Si vous effectuez 20 tests à 5 %, il est presque sûr que l'un d'eux sera « significatif » par pur hasard.
+> 💡 **Intuition.** Si vous lancez un dé 20 fois, vous obtiendrez presque sûrement un 6 quelque part. Si vous effectuez 20 tests à 5 %, il y a près de deux chances sur trois que l'un d'eux au moins soit « significatif » par pur hasard.
 
 Raisonnons comme au 2.1.4 (« au moins un ») : si les 20 tests sont indépendants et que toutes les hypothèses nulles sont vraies, la probabilité d'avoir **au moins un faux positif** est
 

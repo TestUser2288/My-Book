@@ -37,7 +37,9 @@ On **fixe** $\alpha$ à l'avance, et on cherche à garder $\beta$ petit (c'est l
 
 $$t=\frac{\bar x-\mu_0}{s/\sqrt n}=\frac{60{,}25-55}{38{,}02/\sqrt{400}}=\frac{5{,}25}{1{,}90}\approx2{,}76.$$
 
-Sous $H_0$, $t$ suit une loi de Student à $n-1=399$ degrés de liberté. 4. La p-valeur est la probabilité qu'une telle loi donne une valeur **au moins aussi éloignée de 0** que 2,76, des deux côtés : $p=2\,P(T_{399}>2{,}76)$.
+Sous $H_0$, $t$ suit une loi de Student à $n-1=399$ degrés de liberté.
+
+4. La p-valeur est la probabilité qu'une telle loi donne une valeur **au moins aussi éloignée de 0** que 2,76, des deux côtés : $p=2\,P(T_{399}>2{,}76)$.
 
 ```python hide
 import numpy as np
@@ -75,9 +77,9 @@ Le calcul (`scipy.stats.ttest_1samp` le fait en une ligne) donne $t=2{,}76$ et $
 
 > 💡 **Question de la gérante.** Les clients de la **boutique** dépensent-ils plus que ceux du canal **Réseaux** ? Les moyennes observées sont 74,8 et 49,0 \$, soit un écart de 25,8 \$. Cet écart est-il crédible ou dû au hasard ?
 
-On teste $H_0:\mu_B=\mu_I$ contre $H_1:\mu_B\neq\mu_I$. On compare la différence des moyennes à son erreur-type. Comme les deux échantillons sont indépendants, les variances **s'additionnent** (2.3.3) :
+On teste $H_0:\mu_B=\mu_R$ contre $H_1:\mu_B\neq\mu_R$. On compare la différence des moyennes à son erreur-type. Comme les deux échantillons sont indépendants, les variances **s'additionnent** (2.3.3) :
 
-$$t=\frac{\bar x_B-\bar x_I}{\sqrt{\dfrac{s_B^2}{n_B}+\dfrac{s_I^2}{n_I}}}.$$
+$$t=\frac{\bar x_B-\bar x_R}{\sqrt{\dfrac{s_B^2}{n_B}+\dfrac{s_R^2}{n_R}}}.$$
 
 C'est le **test de Welch**, qui n'exige pas que les deux groupes aient la même variance (c'est la version à utiliser par défaut ; l'ancien test de Student à variances égales est moins sûr). Ici, la différence des moyennes est 25,8 \$ et son erreur-type 4,64 \$, d'où $t=25{,}8/4{,}64\approx5{,}565$. En pratique, une seule instruction de `scipy` fait le calcul :
 
@@ -198,7 +200,7 @@ z = 2.058   p-valeur (approx. normale) = 0.0396
 test exact binomial : p-valeur = 0.0436
 ```
 
-Les deux p-valeurs (0,040 et 0,044) sont **juste en dessous** de 0,05. On rejette $H_0$, mais de peu : c'est une preuve **modérée**, pas écrasante. Un intervalle de Wilson pour $p$, [18,1 % ; 23,1 %], inclut à peine 18 %. Lecture honnête : « il y a des indices d'amélioration, à confirmer avec davantage de données ».
+Les deux p-valeurs (0,040 et 0,044) sont **juste en dessous** de 0,05. On rejette $H_0$, mais de peu : c'est une preuve **modérée**, pas écrasante. Un intervalle de Wilson pour $p$, [18,1 % ; 23,1 %], exclut 18 % de justesse. Lecture honnête : « il y a des indices d'amélioration, à confirmer avec davantage de données ».
 
 ### 3.4.5 Le test A/B : comparer deux proportions
 

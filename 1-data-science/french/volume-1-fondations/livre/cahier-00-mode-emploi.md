@@ -33,7 +33,7 @@ Chaque exercice indique la **section du livre** qu'il met en pratique, pour que 
 
 ## Les données et l'environnement
 
-Les applications utilisent les jeux de données du dossier `donnees/` : un tableau de commandes de la boutique (`commandes.csv`, 400 lignes) et une petite base SQL (`boutique.db`). Tout est fictif et généré avec une graine fixe : vous retrouverez exactement les mêmes nombres que dans le cahier.
+À partir du chapitre 3, les applications utilisent les jeux de données du dossier `donnees/` : un tableau de commandes de la boutique (`commandes.csv`, 400 lignes) et une petite base SQL (`boutique.db`). Tout est fictif et généré avec une graine fixe : vous retrouverez exactement les mêmes nombres que dans le cahier.
 
 Pour exécuter le code, installez l'environnement décrit dans l'avant-propos du livre (non exécuté ici, car il installe des paquets sur *votre* machine) :
 

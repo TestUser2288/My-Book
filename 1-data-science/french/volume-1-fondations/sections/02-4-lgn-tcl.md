@@ -44,7 +44,7 @@ Au début, les courbes sont chaotiques (avec 3 visiteurs, la proportion vaut 0, 
 
 La preuve donne même une information **quantitative** : la borne décroît comme $1/n$. Appliquons-la. Combien de visiteurs faut-il observer pour que la proportion mesurée soit à **±2 points** de la vérité avec une probabilité d'au moins 95 % ? Ici $\sigma^2=p(1-p)=0{,}163$ et $\varepsilon=0{,}02$ ; on veut $\dfrac{0{,}163}{n\times0{,}0004}\le0{,}05$, soit
 
-$$n\ \ge\ \frac{0{,}163}{0{,}05\times0{,}0004}\approx8\,149.$$
+$$n\ \ge\ \frac{0{,}163}{0{,}05\times0{,}0004}=8\,150.$$
 
 Tchebychev garantit donc le résultat à partir d'environ **8 150 visiteurs**. C'est une borne **sûre mais très pessimiste** (elle marche pour *n'importe quelle* loi). Le théorème central limite, ci-dessous, donnera beaucoup mieux.
 

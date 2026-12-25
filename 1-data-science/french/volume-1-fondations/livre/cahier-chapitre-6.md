@@ -270,7 +270,7 @@ git status --short
 ?? .gitignore
 ```
 
-Après l'ajout du `.gitignore`, il ne reste que ce fichier lui-même, que l'on **veut** suivre (pour que toute l'équipe ignore les mêmes choses). `git check-ignore -v` explique pourquoi un fichier est ignoré, et la dernière commande pose une étiquette sur la version :
+Après l'ajout du `.gitignore`, il ne reste que ce fichier lui-même, que l'on **veut** suivre (pour que toute l'équipe ignore les mêmes choses). `git check-ignore -v` explique pourquoi un fichier est ignoré, et les dernières commandes posent une étiquette sur la version et l'affichent :
 
 ```bash
 git add .gitignore
@@ -293,7 +293,7 @@ Version remise à la banque (mars 2026)
 
 > ⚠️ **Un secret commité est un secret perdu.** Le retirer dans un commit suivant ne suffit pas : il reste lisible dans l'historique. Mettez `.gitignore` en place **avant** de créer le fichier secret.
 
-**Pour aller plus loin.** Écrivez un message de commit que vous comprendriez dans six mois pour chacun des commits de l'étape 4 ; puis essayez `git diff HEAD~1 HEAD` et `git diff --staged` après avoir modifié le script sans le commiter.
+**Pour aller plus loin.** Écrivez un message de commit que vous comprendriez dans six mois pour chacun des commits de cette application ; puis essayez `git diff HEAD~1 HEAD` et `git diff --staged` après avoir modifié le script sans le commiter.
 
 ### Application 6.2 — Branches, fusions et conflits
 
@@ -1238,7 +1238,7 @@ deactivate
 tabulate==0.10.0
 ```
 
-La liste obtenue est **identique**. **Deux versions d'une même bibliothèque.** Créons un second environnement, `.venv-ancien`, avec une version plus ancienne exigée par `==` ; les deux coexistent sans se gêner (on appelle ici directement le `pip` de chaque environnement, sans l'activer : c'est équivalent et très pratique dans un script).
+La liste obtenue est **identique**. **Deux versions d'une même bibliothèque.** Créons un autre environnement, `.venv-ancien`, avec une version plus ancienne exigée par `==` ; les deux coexistent sans se gêner (on appelle ici directement le `pip` de chaque environnement, sans l'activer : c'est équivalent et très pratique dans un script).
 
 ```bash
 python -m venv .venv-ancien

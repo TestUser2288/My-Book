@@ -121,7 +121,7 @@ Voici quelques-unes de ses questions, et le chapitre où nous y répondrons :
 Ce livre n'est pas un manuel de programmation, sauf dans les chapitres 4, 5 et 6, qui enseignent précisément Python, SQL, Git et la ligne de commande. La règle est donc simple :
 
 - **le code n'apparaît que lorsqu'il aide à comprendre** : quand on apprend à programmer, quand l'exemple *est* un morceau de code (une requête SQL, une commande Git), ou quand un phénomène numérique se montre mieux qu'il ne se décrit ;
-- **les blocs sont courts** (une quinzaine de lignes au plus) et chacun est suivi de sa sortie réelle ;
+- **les blocs sont courts** (rarement plus d'une quinzaine de lignes) et chacun est suivi de sa sortie réelle ;
 - **les calculs, les simulations et les graphiques qui illustrent un résultat** sont bien produits par du code, mais ce code n'encombre pas le texte : les chiffres cités sont reproductibles, et les versions complètes se trouvent dans le cahier et dans le dépôt du livre.
 
 Les exemples sont écrits en **Python** (langage principal), avec quelques exemples en **R** et en **SQL**. Les données aléatoires sont générées avec une **graine** (*seed*) fixée : en rejouant le code, vous obtiendrez les mêmes nombres que dans le livre, à de très légères variations près selon les versions des bibliothèques. Les jeux de données utilisés (un tableau de commandes, puis une petite base SQL) sont fournis dans le dossier `donnees/`.
@@ -238,7 +238,7 @@ $$\sum (x_i + y_i) = \sum x_i + \sum y_i, \qquad \sum c\,x_i = c \sum x_i \quad 
 
 Le **logarithme** répond à la question : « *à quelle puissance faut-il élever la base pour obtenir ce nombre ?* ». Ainsi $\log_{10}(1000) = 3$, car $10^3 = 1000$.
 
-En data science, on utilise surtout le **logarithme népérien** $\ln$ (base $e \approx 2{,}718$), et son opposé, la **fonction exponentielle** $e^x$. Ce qu'il faut savoir :
+En data science, on utilise surtout le **logarithme népérien** $\ln$ (base $e \approx 2{,}718$), et sa réciproque, la **fonction exponentielle** $e^x$. Ce qu'il faut savoir :
 
 $$\ln(ab) = \ln a + \ln b, \qquad \ln(a^n) = n \ln a, \qquad \ln(e^x) = x, \qquad e^{a+b} = e^a e^b.$$
 
@@ -1108,7 +1108,7 @@ Formellement, $f$ est **convexe** si, pour deux points quelconques $\mathbf{x}$ 
 
 $$f\bigl(t\,\mathbf{x} + (1-t)\,\mathbf{y}\bigr) \;\le\; t\,f(\mathbf{x}) + (1-t)\,f(\mathbf{y}).$$
 
-Graphiquement : **la corde qui relie deux points de la courbe est toujours au-dessus de la courbe**. Pour une fonction d'une variable deux fois dérivable, c'est équivalent à $f''(x) \ge 0$ partout.
+Graphiquement : **la corde qui relie deux points de la courbe ne passe jamais sous la courbe**. Pour une fonction d'une variable deux fois dérivable, c'est équivalent à $f''(x) \ge 0$ partout.
 
 | Fonction | $f''$ | Convexe ? |
 |---|---|---|
@@ -1192,7 +1192,7 @@ Peut-on prévoir ce comportement ? Oui, et c'est instructif :
 >
 > Avec $\eta = 0{,}1$, le facteur vaut $0{,}8$ : on réduit l'erreur de 20 % à chaque pas ($x_1 - 3 = 0{,}8 \times (-3) = -2{,}4$, soit $x_1 = 0{,}6$ ✔). Le cas $\eta = 0{,}5$ donne un facteur 0 : convergence **en un seul pas** (c'est le pas idéal, égal à l'inverse de la courbure $f'' = 2$). Pour $\eta > 1$, le facteur dépasse 1 en valeur absolue : l'erreur **grandit** à chaque pas. $\blacksquare$
 
-Voici les cinq premiers pas, pour cinq valeurs de $\eta$ (départ $x_0 = 0$) :
+Voici les six premiers pas, pour cinq valeurs de $\eta$ (départ $x_0 = 0$) :
 
 | $\eta$ | $x_0$ | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ | $x_6$ |
 |---|---|---|---|---|---|---|---|
@@ -1477,7 +1477,7 @@ False
 0.2999999999999999888977698
 ```
 
-Les nombres décimaux de Python (type `float`) suivent la norme IEEE 754 en **double précision** : 64 bits, soit environ **16 chiffres significatifs**. L'erreur relative maximale d'un arrondi est appelée **epsilon machine** ; elle vaut environ $2{,}2\times10^{-16}$.
+Les nombres décimaux de Python (type `float`) suivent la norme IEEE 754 en **double précision** : 64 bits, soit environ **16 chiffres significatifs**. L'écart entre 1 et le nombre représentable suivant, qui fixe l'échelle des erreurs d'arrondi, est appelé **epsilon machine** ; il vaut environ $2{,}2\times10^{-16}$.
 
 
 > ✅ **Règle d'or.** On ne compare **jamais** deux flottants avec `==`. On teste s'ils sont *proches* :
@@ -1565,7 +1565,7 @@ Certains problèmes sont intrinsèquement sensibles : un minuscule changement de
 
 $$\kappa(\mathbf{A}) = \frac{\sigma_{\max}}{\sigma_{\min}},$$
 
-le rapport entre sa plus grande et sa plus petite valeur singulière (section 1.1.4). Si $\kappa$ est grand, la matrice est « presque singulière » : c'est exactement le cas de la **multicollinéarité** vue au 1.1.
+le rapport entre sa plus grande et sa plus petite valeur singulière (section 1.1.4). Si $\kappa$ est grand, la matrice est « presque singulière » : c'est exactement le cas de la **multicolinéarité** vue au 1.1.
 
 Voici un système $\mathbf{A}\mathbf{x}=\mathbf{b}$ dont les deux équations sont presque identiques :
 
@@ -1621,12 +1621,12 @@ Pour calculer $\sqrt{2}$, on cherche le zéro de $f(x) = x^2 - 2$, avec $f'(x) =
 | 5 | 1,414213562373095 | 0 |
 
 
-Le nombre de chiffres justes **double** à chaque étape (on parle de convergence quadratique). C'est ainsi que votre calculatrice calcule vraiment les racines carrées.
+Le nombre de chiffres justes **double** à peu près à chaque étape (on parle de convergence quadratique). Des routines rapides de calcul de racines carrées reposent sur cette idée.
 
 **La dichotomie.** Plus lente mais beaucoup plus robuste : si $f$ est continue et change de signe entre $a$ et $b$, il existe un zéro entre les deux. On coupe l'intervalle en deux, on garde la moitié qui change de signe, et on recommence. L'erreur est divisée par 2 à chaque tour.
 
 
-Pour $\sqrt{2}$ sur l'intervalle $[0, 2]$ avec une tolérance de $10^{-10}$, il faut 35 étapes à la dichotomie, contre 5 à Newton, pour une précision comparable. Newton est rapide mais peut diverger si on part mal ; la dichotomie est lente mais ne rate jamais. Les bibliothèques (`scipy.optimize.brentq`) combinent les deux.
+Pour $\sqrt{2}$ sur l'intervalle $[0, 2]$ avec une tolérance de $10^{-10}$, il faut 35 étapes à la dichotomie, contre 5 à Newton. Newton est rapide mais peut diverger si on part mal ; la dichotomie est lente mais ne rate jamais. Les bibliothèques proposent des méthodes qui combinent la sûreté de la dichotomie et des pas plus rapides (`scipy.optimize.brentq`).
 
 > ✅ **À retenir (analyse numérique).**
 >
@@ -1719,7 +1719,7 @@ $$\mathbf{A} = \begin{pmatrix} 0&1&0&1&0\\ 1&0&1&0&1\\ 0&1&0&0&1\\ 1&0&0&0&0\\ 0
 Elle est **symétrique** : si le bol est lié au tapis, le tapis est lié au bol.
 
 
-> 📐 **Propriété remarquable : les puissances de $\mathbf{A}$ comptent les chemins.** L'élément $(\mathbf{A}^k)_{ij}$ est le **nombre de chemins de longueur $k$** entre $i$ et $j$.
+> 📐 **Propriété remarquable : les puissances de $\mathbf{A}$ comptent les chemins.** L'élément $(\mathbf{A}^k)_{ij}$ est le **nombre de chemins de longueur $k$** entre $i$ et $j$ (un chemin peut repasser par un même sommet).
 >
 > *Preuve pour $k=2$.* Par définition du produit matriciel, $(\mathbf{A}^2)_{ij}=\sum_{m} A_{im}A_{mj}$. Le terme $A_{im}A_{mj}$ vaut 1 exactement quand $i$—$m$ et $m$—$j$ sont deux arêtes, c'est-à-dire quand $m$ est un intermédiaire possible. La somme compte donc les intermédiaires, c'est-à-dire les chemins en deux pas. Le cas général se démontre par récurrence sur $k$ avec le même argument. $\blacksquare$
 
@@ -1944,7 +1944,7 @@ Réfléchissez avant de lire : beaucoup de gens répondent « environ 95 % ». C
 
 $$P(\text{fraude}\mid\text{alerte})=\frac{95}{590}\approx0{,}161.$$
 
-**Moins de 16 %.** Une alerte sur six seulement est une vraie fraude. La formule de Bayes donne exactement la même chose :
+**À peine plus de 16 %.** Une alerte sur six seulement est une vraie fraude. La formule de Bayes donne exactement la même chose :
 
 $$P(F\mid A)=\frac{P(A\mid F)\,P(F)}{P(A\mid F)\,P(F)+P(A\mid\bar{F})\,P(\bar{F})}=\frac{0{,}95\times0{,}01}{0{,}95\times0{,}01+0{,}05\times0{,}99}=\frac{0{,}0095}{0{,}0590}\approx0{,}161.$$
 
@@ -2042,7 +2042,7 @@ On distingue deux familles :
 
 $$F(x)=P(X\le x),$$
 
-la probabilité de rester **sous** le seuil $x$. Elle croît de 0 à 1. Elle sert à tout : $P(a<X\le b)=F(b)-F(a)$, et la **probabilité d'excéder** un seuil est $P(X>x)=1-F(x)$. Pour une variable continue, $F(x)=\int_{-\infty}^x f(t)\,dt$, et inversement $f=F'$ : c'est le théorème fondamental du 1.2.4.
+la probabilité de rester **sous** le seuil $x$. Elle croît de 0 à 1. Elle sert à tout : $P(a<X\le b)=F(b)-F(a)$, et la **probabilité d'excéder** un seuil est $P(X>x)=1-F(x)$. Pour une variable continue, $F(x)=\int_{-\infty}^x f(t)\,dt$, et inversement $f=F'$ : c'est le théorème fondamental du 1.2.3.
 
 Pour faire ces calculs sans effort, on utilise la bibliothèque **SciPy** (`scipy.stats`), qui fournit pour chaque loi les mêmes méthodes :
 
@@ -2106,7 +2106,7 @@ $$P(X=k)=e^{-\lambda}\frac{\lambda^k}{k!},\qquad k=0,1,2,\dots$$
 Si la gérante reçoit en moyenne **3 commandes par heure**, la probabilité de ne **recevoir aucune** commande pendant une heure est $e^{-3}\approx0{,}0498$, soit 5 % : environ une heure sur vingt est complètement vide. La probabilité d'en recevoir **exactement 3** est $e^{-3}\cdot3^3/3!\approx0{,}224$, et celle d'en recevoir **six ou plus** vaut environ 8,4 % : utile pour dimensionner le personnel d'emballage.
 
 > 📐 **D'où vient cette formule : Poisson comme limite de la binomiale.** Découpons l'heure en $n$ très petits intervalles (disons $n=3600$ secondes). Dans chacun, une commande arrive avec une probabilité minuscule $p=\lambda/n$ (pour que la moyenne $np$ reste égale à $\lambda$). Le nombre de commandes est alors binomial$(n,\lambda/n)$ et
-
+>
 > $$P(X=k)=\binom nk\Bigl(\frac\lambda n\Bigr)^k\Bigl(1-\frac\lambda n\Bigr)^{n-k}
 > =\frac{\lambda^k}{k!}\cdot\frac{n(n-1)\cdots(n-k+1)}{n^k}\cdot\Bigl(1-\frac\lambda n\Bigr)^{n}\Bigl(1-\frac\lambda n\Bigr)^{-k}.$$
 >
@@ -2137,7 +2137,7 @@ $X\sim\mathcal{U}(a,b)$ : toutes les valeurs de $[a,b]$ sont également probable
 
 #### Loi exponentielle : le temps d'attente
 
-$X\sim\text{Exp}(\lambda)$ avec densité $f(x)=\lambda e^{-\lambda x}$ pour $x\ge0$. C'est le **temps d'attente** entre deux événements d'un processus de Poisson (nous l'avions rencontrée en 1.2.4). Sa fonction de répartition est $F(x)=1-e^{-\lambda x}$, donc
+$X\sim\text{Exp}(\lambda)$ avec densité $f(x)=\lambda e^{-\lambda x}$ pour $x\ge0$. C'est le **temps d'attente** entre deux événements d'un processus de Poisson (nous l'avions rencontrée en 1.2.3). Sa fonction de répartition est $F(x)=1-e^{-\lambda x}$, donc
 
 $$P(X>x)=e^{-\lambda x}.$$
 
@@ -2260,7 +2260,7 @@ Deux commerçants ont chacun un bénéfice moyen de 1 000 \$ par mois. Chez l'un
 
 $$\operatorname{Var}(X)=E\bigl[(X-\mu)^2\bigr],\qquad \mu=E[X].$$
 
-On prend le **carré** de l'écart pour que les écarts positifs et négatifs ne se compensent pas. L'**écart-type** $\sigma=\sqrt{\operatorname{Var}(X)}$ ramène le résultat à l'unité d'origine (des dollars, et non des euros²).
+On prend le **carré** de l'écart pour que les écarts positifs et négatifs ne se compensent pas. L'**écart-type** $\sigma=\sqrt{\operatorname{Var}(X)}$ ramène le résultat à l'unité d'origine (des dollars, et non des dollars²).
 
 > 📐 **Formule de calcul (« moyenne des carrés moins carré de la moyenne »).**
 >
@@ -2299,7 +2299,7 @@ L'écart-type (2 800 \$) est **deux fois plus grand** que l'espérance (1 400 \$
 | Uniforme$(a,b)$ | $(b-a)^2/12$ |
 | Normale$(\mu,\sigma^2)$ | $\sigma^2$ |
 
-Une simulation de 200 000 tirages pour chacune de ces lois retrouve les valeurs de ces deux tableaux à moins de 1 % près (par exemple, 4,004 pour l'espérance d'une binomiale$(20\,;0{,}2)$ contre 4 en théorie, et 3,209 pour sa variance contre 3,2).
+Une simulation de 200 000 tirages pour quatre de ces lois (binomiale, Poisson, exponentielle et normale) retrouve les valeurs de ces deux tableaux à moins de 1 % près (par exemple, 4,004 pour l'espérance d'une binomiale$(20\,;0{,}2)$ contre 4 en théorie, et 3,209 pour sa variance contre 3,2).
 
 La **loi de Poisson** a la propriété particulière que sa variance est égale à son espérance. Si les commandes de la gérante varient *beaucoup plus* que leur moyenne (on parle de **sur-dispersion**), c'est un signe que le modèle de Poisson est trop simple.
 
@@ -2335,7 +2335,7 @@ np.cov    (÷ n-1): 113.33
 
 $$\rho_{XY}=\frac{\operatorname{Cov}(X,Y)}{\sigma_X\,\sigma_Y}\in[-1,\ 1].$$
 
-> 📐 **Pourquoi $\rho$ est toujours entre −1 et 1.** C'est exactement l'inégalité de Cauchy–Schwarz du chapitre 1 ! Rangez les écarts à la moyenne $(x_i-\bar x)$ dans un vecteur $\mathbf{u}$ et $(y_i-\bar y)$ dans $\mathbf{v}$. Alors $\operatorname{Cov}\propto\mathbf{u}\cdot\mathbf{v}$, $\sigma_X\propto\lVert\mathbf{u}\rVert$, $\sigma_Y\propto\lVert\mathbf{v}\rVert$ (avec le même facteur $1/n$), et
+> 📐 **Pourquoi $\rho$ est toujours entre −1 et 1.** C'est exactement l'inégalité de Cauchy–Schwarz du chapitre 1 ! Rangez les écarts à la moyenne $(x_i-\bar x)$ dans un vecteur $\mathbf{u}$ et $(y_i-\bar y)$ dans $\mathbf{v}$. Alors $\operatorname{Cov}\propto\mathbf{u}\cdot\mathbf{v}$, $\sigma_X\propto\lVert\mathbf{u}\rVert$, $\sigma_Y\propto\lVert\mathbf{v}\rVert$ (les facteurs en $1/n$ se simplifient dans le rapport), et
 >
 > $$\rho=\frac{\mathbf{u}\cdot\mathbf{v}}{\lVert\mathbf{u}\rVert\,\lVert\mathbf{v}\rVert}=\cos\theta\in[-1,1].$$
 >
@@ -2427,7 +2427,7 @@ Au début, les courbes sont chaotiques (avec 3 visiteurs, la proportion vaut 0, 
 
 La preuve donne même une information **quantitative** : la borne décroît comme $1/n$. Appliquons-la. Combien de visiteurs faut-il observer pour que la proportion mesurée soit à **±2 points** de la vérité avec une probabilité d'au moins 95 % ? Ici $\sigma^2=p(1-p)=0{,}163$ et $\varepsilon=0{,}02$ ; on veut $\dfrac{0{,}163}{n\times0{,}0004}\le0{,}05$, soit
 
-$$n\ \ge\ \frac{0{,}163}{0{,}05\times0{,}0004}\approx8\,149.$$
+$$n\ \ge\ \frac{0{,}163}{0{,}05\times0{,}0004}=8\,150.$$
 
 Tchebychev garantit donc le résultat à partir d'environ **8 150 visiteurs**. C'est une borne **sûre mais très pessimiste** (elle marche pour *n'importe quelle* loi). Le théorème central limite, ci-dessous, donnera beaucoup mieux.
 
@@ -2503,7 +2503,7 @@ Le TCL est un résultat **asymptotique** : « $\approx$ » devient exact quand $
 
 ### 2.5.1 Le problème : on ne peut pas mesurer tous les ensembles
 
-Pour un dé, tout est simple : $\Omega$ a six éléments et on peut attribuer une probabilité à **n'importe quelle** partie. Mais prenons une variable **uniforme sur $[0,1]$** : on voudrait que la probabilité d'un intervalle soit sa **longueur** ($P([a,b])=b-a$). Peut-on étendre cette idée à **tous** les sous-ensembles de $[0,1]$ en gardant des règles raisonnables (invariance par translation, additivité) ?
+Pour un dé, tout est simple : $\Omega$ a six éléments et on peut attribuer une probabilité à **n'importe quelle** partie. Mais prenons une variable **uniforme sur $[0,1]$** : on voudrait que la probabilité d'un intervalle soit sa **longueur** ($P([a,b])=b-a$). Peut-on étendre cette idée à **tous** les sous-ensembles de $[0,1]$ en gardant des règles raisonnables (invariance par translation, additivité dénombrable) ?
 
 **Non.** En 1905, Giuseppe Vitali a construit des ensembles « pathologiques » auxquels aucune longueur cohérente ne peut être attribuée (la construction utilise l'axiome du choix). Ce n'est pas une curiosité : cela oblige à **limiter** les événements auxquels on attribue une probabilité.
 
@@ -2636,9 +2636,7 @@ print(np.linalg.matrix_power(P, 2).round(3))
 
 On retrouve $0{,}69$ en haut à gauche : la probabilité d'être Actif dans 2 mois quand on l'est aujourd'hui.
 
-**Et dans 12 mois, ou 2 ans ?** On calcule des puissances plus élevées :
-
-Voici la ligne « Actif » de $\mathbf{P}^n$, c'est-à-dire la loi de l'état d'un client **Actif aujourd'hui**, après $n$ mois, puis celle d'un client **Inactif** aujourd'hui :
+**Et dans 12 mois, ou 2 ans ?** On calcule des puissances plus élevées. Voici la ligne « Actif » de $\mathbf{P}^n$, c'est-à-dire la loi de l'état d'un client **Actif aujourd'hui**, après $n$ mois, puis celle d'un client **Inactif** aujourd'hui :
 
 | $n$ (mois) | 1 | 3 | 6 | 12 | 24 |
 |---|---|---|---|---|---|
@@ -2653,9 +2651,7 @@ On peut **vérifier à la main** que $\boldsymbol\pi=(0{,}5\ ;\ 0{,}25\ ;\ 0{,}2
 
 À long terme, exactement **50 %** des clients sont Actifs, **25 %** Occasionnels et **25 %** Inactifs. Les deux autres valeurs propres de $\mathbf{P}$ (0,673 et 0,327, de module < 1) pilotent la **vitesse** de convergence : plus elles sont petites, plus vite le système oublie son passé.
 
-**Une application économique : la valeur à long terme d'un client.** Supposons qu'un client Actif rapporte en moyenne 30 \$ par mois, un Occasionnel 10 \$, un Inactif 0 \$. À long terme, le revenu moyen mensuel par client est $\boldsymbol\pi\cdot\mathbf{v}$ :
-
-Soit **17,5 \$ par client et par mois** : $\boldsymbol\pi\cdot\mathbf v=0{,}5\times30+0{,}25\times10+0{,}25\times0=15+2{,}5=17{,}5$. Cette quantité permet de **chiffrer** l'effet d'une campagne : si une relance fait passer la probabilité Inactif→Actif de 0,10 à 0,20, il suffit de modifier $\mathbf{P}$ et de recalculer $\boldsymbol\pi$. C'est un modèle simple, mais l'idée (états, transitions, régime permanent) est utilisée en analyse de la fidélité, en marketing, et à la base de l'algorithme PageRank (le web est une chaîne de Markov dont les états sont les pages).
+**Une application économique : la valeur à long terme d'un client.** Supposons qu'un client Actif rapporte en moyenne 30 \$ par mois, un Occasionnel 10 \$, un Inactif 0 \$. À long terme, le revenu moyen mensuel par client est $\boldsymbol\pi\cdot\mathbf v=0{,}5\times30+0{,}25\times10+0{,}25\times0=15+2{,}5=17{,}5$, soit **17,5 \$ par client et par mois**. Cette quantité permet de **chiffrer** l'effet d'une campagne : si une relance fait passer la probabilité Inactif→Actif de 0,10 à 0,20, il suffit de modifier $\mathbf{P}$ et de recalculer $\boldsymbol\pi$. C'est un modèle simple, mais l'idée (états, transitions, régime permanent) est utilisée en analyse de la fidélité, en marketing, et à la base de l'algorithme PageRank (le web est une chaîne de Markov dont les états sont les pages).
 
 > 📒 **Pour s'entraîner.** L'application 2.4 du cahier mesure l'effet de cette relance sur le revenu à long terme.
 
@@ -2757,7 +2753,7 @@ Tout le chapitre repose sur **un seul tableau de 400 commandes**. Il est **simul
 | `canal` | qualitative nominale | canal de vente : `Boutique`, `Site` ou `Réseaux` (réseaux sociaux), tirés avec les probabilités 25 %, 35 %, 40 % |
 | `montant` | quantitative continue | montant de la commande en \$ (loi log-normale, plus élevé en boutique) |
 | `livraison` | quantitative discrète | délai de livraison en jours (0 pour un retrait en boutique) |
-| `satisfaction` | qualitative ordinale | note de 1 à 5, qui baisse d'environ 0,18 point par jour de retard |
+| `satisfaction` | qualitative ordinale | note de 1 à 5, qui baisse d'environ 0,18 point par jour de délai |
 
 
 Les trois premiers gestes à faire sur n'importe quel tableau : regarder ses dimensions (400 lignes, 4 colonnes), vérifier les types et les valeurs manquantes (il n'y en a aucune), puis demander un résumé numérique.
@@ -2871,10 +2867,10 @@ La corrélation entre le délai de livraison et la satisfaction est d'environ �
 **La corrélation de Spearman** est la corrélation de Pearson calculée sur les **rangs** (1er, 2e, 3e…). Elle détecte toute relation **monotone** (pas seulement linéaire) et résiste aux valeurs extrêmes.
 
 
-> 🧪 **Le quartet d'Anscombe : pourquoi on dessine toujours.** En 1973, le statisticien Francis Anscombe a construit **quatre jeux de données** qui ont exactement les mêmes moyennes, variances, corrélation et droite de régression… mais des formes totalement différentes.
+> 🧪 **Le quartet d'Anscombe : pourquoi on dessine toujours.** En 1973, le statisticien Francis Anscombe a construit **quatre jeux de données** qui ont presque exactement les mêmes moyennes, variances, corrélation et droite de régression… mais des formes totalement différentes.
 
 
-Les quatre jeux ont la même moyenne en $x$ (9,00), la même moyenne en $y$ (7,50), la même corrélation (0,816) et la même droite de régression ($y=3+0{,}5\,x$). Voici pourtant les quatre jeux :
+Les quatre jeux ont la même moyenne en $x$ (9,00), la même moyenne en $y$ (7,50), la même corrélation à un millième près (0,816 ou 0,817) et la même droite de régression ($y=3+0{,}5\,x$). Voici pourtant les quatre jeux :
 
 ![Le quartet d'Anscombe : mêmes statistiques, formes radicalement différentes. I : relation linéaire ordinaire. II : relation courbe. III : une valeur atypique fausse la droite. IV : un seul point (à droite) crée toute la corrélation.](figures/ch03-anscombe.png)
 
@@ -2902,7 +2898,7 @@ Notons $\theta$ un paramètre inconnu (n'importe lequel) et $\hat\theta$ (« th�
 On peut le **voir** en jouant à Dieu : traitons nos 400 commandes comme *toute* la population (de moyenne connue) et tirons dedans des échantillons de 30 commandes, en recalculant la moyenne à chaque fois.
 
 
-Chaque échantillon de 30 commandes donne une moyenne différente (ci-dessus : 54,2 ; 59,5 ; 60,3), mais **en moyenne** ces moyennes tombent sur la vraie valeur (60,25), avec une dispersion de l'ordre de 7 \$. Cette dispersion est l'**erreur-type** : elle mesure la précision de l'estimateur. L'erreur-type observée (6,59 \$) est proche de la valeur théorique $\sigma/\sqrt n=6{,}93$ \$. (Le petit écart vient du tirage **sans remise** dans une population finie.) Sur 10 000 échantillons, la moyenne des moyennes est 60,30 \$ : l'estimateur est bien centré.
+Chaque échantillon de 30 commandes donne une moyenne différente (par exemple : 54,2 ; 59,5 ; 60,3), mais **en moyenne** ces moyennes tombent sur la vraie valeur (60,25), avec une dispersion de l'ordre de 7 \$. Cette dispersion est l'**erreur-type** : elle mesure la précision de l'estimateur. L'erreur-type observée (6,59 \$) est proche de la valeur théorique $\sigma/\sqrt n=6{,}93$ \$. (Le petit écart vient du tirage **sans remise** dans une population finie.) Sur 10 000 échantillons, la moyenne des moyennes est 60,30 \$ : l'estimateur est bien centré.
 
 ### 3.2.2 Qu'est-ce qu'un bon estimateur ?
 
@@ -2985,7 +2981,7 @@ C'est de l'optimisation (section 1.3) : on dérive et on annule.
 >
 > L'estimateur du maximum de vraisemblance est donc tout simplement la **proportion observée**, ce qui rassure : la méthode retrouve le bon sens.
 
-Pour $k=7$, $n=20$ : $\hat p=0{,}35$. La figure montre la vraisemblance et la log-vraisemblance en fonction de $p$ ; le maximum est atteint en $0{,}35$, et la log-vraisemblance est une courbe en cloche inversée, bien plus facile à optimiser.
+Pour $k=7$, $n=20$ : $\hat p=0{,}35$. La figure montre la vraisemblance et la log-vraisemblance en fonction de $p$ ; le maximum est atteint en $0{,}35$, et la log-vraisemblance est une courbe concave, en forme de dôme, bien plus facile à optimiser.
 
 ![Vraisemblance (à gauche) et log-vraisemblance (à droite) pour 7 achats sur 20 visiteurs. Le maximum est en p = 0,35.](figures/ch03-vraisemblance.png)
 
@@ -3006,7 +3002,7 @@ On retrouve pour l'exponentielle la même formule qu'avec les moments. Remarquez
 **Quand il n'y a pas de formule : l'optimisation numérique.** Pour la loi Gamma des montants, on ne peut pas résoudre à la main. On confie la log-vraisemblance à un optimiseur numérique, exactement comme au chapitre 1 (la descente de gradient en est l'ancêtre) : on lui fournit $-\ell(k,\theta)$ à minimiser, en partant de l'estimation par les moments. Résultat : $\hat k=3{,}001$ et $\hat\theta=20{,}07$, contre 2,511 et 23,99 par les moments. La log-vraisemblance atteinte est $-1\,938{,}9$, contre $-1\,942{,}2$ pour les paramètres des moments.
 
 
-Le maximum de vraisemblance trouve des paramètres de log-vraisemblance **plus élevée** que ceux des moments (c'est sa définition : il est le meilleur *pour les données observées*). Ici les deux approches donnent des valeurs du même ordre (la forme passe de 2,5 à 3,0). N'oubliez pas qu'une loi Gamma n'est qu'un **modèle** des montants parmi d'autres (on a vu au 3.1.5 qu'une loi log-normale convient aussi bien) : estimer les paramètres ne dit pas si le modèle est juste. Notez aussi que la bibliothèque sait faire tout cela d'un coup :
+Le maximum de vraisemblance trouve des paramètres de log-vraisemblance **plus élevée** que ceux des moments (c'est sa définition : il est le meilleur *pour les données observées*). Ici les deux approches donnent des valeurs du même ordre (la forme passe de 2,5 à 3,0). N'oubliez pas qu'une loi Gamma n'est qu'un **modèle** des montants parmi d'autres (on a vu au 3.1.5 qu'une loi log-normale convient bien aussi) : estimer les paramètres ne dit pas si le modèle est juste. Notez aussi que la bibliothèque sait faire tout cela d'un coup :
 
 ```python
 k, loc, theta = stats.gamma.fit(df["montant"], floc=0)    # floc=0 : borne inférieure fixée à 0
@@ -3085,7 +3081,7 @@ Cette couverture est proche de 95 % (un peu moins : la loi des montants est asym
 
 > ⚠️ **Deux erreurs d'interprétation à éviter.**
 > 1. « La vraie valeur a 95 % de chances d'être dans [56,5 ; 64,0] » : formulation courante, rigoureusement fausse dans l'approche fréquentiste (dans l'approche bayésienne, elle est correcte pour un *intervalle de crédibilité*).
-> 2. « 95 % des **commandes** sont dans cet intervalle » : confusion entre la précision de la **moyenne** et la dispersion des **données**. L'IC de la moyenne est étroit ([56,5 ; 64,0]), alors que 95 % des commandes sont entre 19 et 129 \$ (3.1.3).
+> 2. « 95 % des **commandes** sont dans cet intervalle » : confusion entre la précision de la **moyenne** et la dispersion des **données**. L'IC de la moyenne est étroit ([56,5 ; 64,0]), alors que 90 % des commandes sont entre 19 et 129 \$ (3.1.3).
 
 ### 3.3.3 Quand l'écart-type est inconnu : la loi de Student
 
@@ -3149,7 +3145,7 @@ Mais cet intervalle devient **mauvais** pour de petits échantillons ou des prop
 | 2 sur 15 | 0,133 | [0,000 ; 0,305] | [0,037 ; 0,379] |
 
 
-Pour 1 000 visiteurs, les deux méthodes coïncident. Pour 7/20, l'intervalle est très large : **[0,18 ; 0,57]** pour Wilson, c'est-à-dire que 20 visiteurs ne permettent quasiment rien de conclure. Pour 0/20, Wilson dit que le taux réel peut aller jusqu'à environ 16 % (la fameuse « règle de trois » : avec 0 événement sur $n$, la borne haute à 95 % est environ $3/n=15\,\%$).
+Pour 1 000 visiteurs, les deux méthodes coïncident. Pour 7/20, l'intervalle est très large : **[0,18 ; 0,57]** pour Wilson, c'est-à-dire que 20 visiteurs ne permettent de conclure quasiment rien. Pour 0/20, Wilson dit que le taux réel peut aller jusqu'à environ 16 % (la fameuse « règle de trois » : avec 0 événement sur $n$, la borne haute à 95 % est environ $3/n=15\,\%$).
 
 > ✅ **Conseil pratique.** Pour une proportion, utilisez **Wilson** (ou une méthode exacte) plutôt que Wald, sauf si $n$ est très grand et $p$ loin de 0 et 1.
 
@@ -3231,7 +3227,9 @@ On **fixe** $\alpha$ à l'avance, et on cherche à garder $\beta$ petit (c'est l
 
 $$t=\frac{\bar x-\mu_0}{s/\sqrt n}=\frac{60{,}25-55}{38{,}02/\sqrt{400}}=\frac{5{,}25}{1{,}90}\approx2{,}76.$$
 
-Sous $H_0$, $t$ suit une loi de Student à $n-1=399$ degrés de liberté. 4. La p-valeur est la probabilité qu'une telle loi donne une valeur **au moins aussi éloignée de 0** que 2,76, des deux côtés : $p=2\,P(T_{399}>2{,}76)$.
+Sous $H_0$, $t$ suit une loi de Student à $n-1=399$ degrés de liberté.
+
+4. La p-valeur est la probabilité qu'une telle loi donne une valeur **au moins aussi éloignée de 0** que 2,76, des deux côtés : $p=2\,P(T_{399}>2{,}76)$.
 
 
 Le calcul (`scipy.stats.ttest_1samp` le fait en une ligne) donne $t=2{,}76$ et $p=0{,}0061$, la valeur critique bilatérale à 5 % étant 1,966.
@@ -3246,9 +3244,9 @@ Le calcul (`scipy.stats.ttest_1samp` le fait en une ligne) donne $t=2{,}76$ et $
 
 > 💡 **Question de la gérante.** Les clients de la **boutique** dépensent-ils plus que ceux du canal **Réseaux** ? Les moyennes observées sont 74,8 et 49,0 \$, soit un écart de 25,8 \$. Cet écart est-il crédible ou dû au hasard ?
 
-On teste $H_0:\mu_B=\mu_I$ contre $H_1:\mu_B\neq\mu_I$. On compare la différence des moyennes à son erreur-type. Comme les deux échantillons sont indépendants, les variances **s'additionnent** (2.3.3) :
+On teste $H_0:\mu_B=\mu_R$ contre $H_1:\mu_B\neq\mu_R$. On compare la différence des moyennes à son erreur-type. Comme les deux échantillons sont indépendants, les variances **s'additionnent** (2.3.3) :
 
-$$t=\frac{\bar x_B-\bar x_I}{\sqrt{\dfrac{s_B^2}{n_B}+\dfrac{s_I^2}{n_I}}}.$$
+$$t=\frac{\bar x_B-\bar x_R}{\sqrt{\dfrac{s_B^2}{n_B}+\dfrac{s_R^2}{n_R}}}.$$
 
 C'est le **test de Welch**, qui n'exige pas que les deux groupes aient la même variance (c'est la version à utiliser par défaut ; l'ancien test de Student à variances égales est moins sûr). Ici, la différence des moyennes est 25,8 \$ et son erreur-type 4,64 \$, d'où $t=25{,}8/4{,}64\approx5{,}565$. En pratique, une seule instruction de `scipy` fait le calcul :
 
@@ -3293,7 +3291,7 @@ $$z=\frac{\hat p-p_0}{\sqrt{p_0(1-p_0)/n}}=\frac{0{,}205-0{,}18}{\sqrt{0{,}18\ti
 On compare à la loi normale (TCL). Il existe aussi un test **exact** basé sur la loi binomiale, sans approximation. Le calcul donne $z=2{,}058$ et $p=0{,}0396$ avec l'approximation normale, $p=0{,}0436$ avec le test exact.
 
 
-Les deux p-valeurs (0,040 et 0,044) sont **juste en dessous** de 0,05. On rejette $H_0$, mais de peu : c'est une preuve **modérée**, pas écrasante. Un intervalle de Wilson pour $p$, [18,1 % ; 23,1 %], inclut à peine 18 %. Lecture honnête : « il y a des indices d'amélioration, à confirmer avec davantage de données ».
+Les deux p-valeurs (0,040 et 0,044) sont **juste en dessous** de 0,05. On rejette $H_0$, mais de peu : c'est une preuve **modérée**, pas écrasante. Un intervalle de Wilson pour $p$, [18,1 % ; 23,1 %], exclut 18 % de justesse. Lecture honnête : « il y a des indices d'amélioration, à confirmer avec davantage de données ».
 
 ### 3.4.5 Le test A/B : comparer deux proportions
 
@@ -3443,9 +3441,9 @@ La puissance dépend de quatre choses liées entre elles :
 | **Dispersion** des données | diminue | augmente |
 | **Niveau** $\alpha$ | on l'assouplit (0,10 au lieu de 0,05) | augmente (au prix de plus de faux positifs) |
 
-**Retour sur notre test A/B du 3.4.5** (12 % contre 15 %, 1 000 visiteurs par version). Quelle était la puissance de cette expérience ? Sous $H_1$ avec $p_A=0{,}12$ et $p_B=0{,}15$, l'erreur-type de la différence est $\sqrt{\frac{0{,}12\times0{,}88}{1000}+\frac{0{,}15\times0{,}85}{1000}}=0{,}0154$, et la statistique de test est centrée sur $0{,}03/0{,}0154=1{,}95$. La puissance est donc la probabilité que cette statistique dépasse 1,96 :
+**Retour sur notre test A/B du 3.4.5** (12 % contre 15 %, 1 000 visiteurs par version). Quelle était la puissance de cette expérience ? Sous $H_1$ avec $p_A=0{,}12$ et $p_B=0{,}15$, l'erreur-type de la différence est $\sqrt{\frac{0{,}12\times0{,}88}{1000}+\frac{0{,}15\times0{,}85}{1000}}=0{,}01527$, et la statistique de test est centrée sur $0{,}03/0{,}01527\approx1{,}965$. La puissance est donc la probabilité que cette statistique dépasse 1,96 :
 
-$$\text{puissance}=P\bigl(Z>1{,}96-1{,}95\bigr)\approx0{,}50.$$
+$$\text{puissance}=P\bigl(Z>1{,}96-1{,}965\bigr)\approx0{,}50.$$
 
 Le calcul exact donne 0,502, et une simulation de 10 000 expériences identiques retrouve 0,495 : la formule est bonne.
 
@@ -3461,7 +3459,7 @@ $$n\ \text{par groupe}=\frac{(z_{1-\alpha/2}+z_{1-\beta})^2\,\bigl[p_1(1-p_1)+p_
 |---|---|---|---|---|
 | Visiteurs par version | 775 | 2 033 | 4 435 | 17 166 |
 
-Pour détecter 3 points avec 80 % de puissance, il faut **environ 2 000 visiteurs par version**, soit le double de ce que la gérante avait. Pour détecter 1 point, il en faut **près de 18 000**. La loi en $1/\text{effet}^2$ est impitoyable : diviser l'effet par 3 multiplie les besoins par 9.
+Pour détecter 3 points avec 80 % de puissance, il faut **environ 2 000 visiteurs par version**, soit le double de ce que la gérante avait. Pour détecter 1 point, il en faut **plus de 17 000**. La loi en $1/\text{effet}^2$ est impitoyable : diviser l'effet par 3 multiplie les besoins par 9.
 
 ![À gauche : puissance d'un test A/B en fonction du nombre de visiteurs, pour trois tailles d'effet. À droite : si l'on « jette un œil » aux résultats de plus en plus souvent et que l'on s'arrête dès que p < 0,05, le taux de faux positifs explose (sous H₀).](figures/ch03-puissance.png)
 
@@ -3469,7 +3467,7 @@ Pour détecter 3 points avec 80 % de puissance, il faut **environ 2 000 visiteur
 
 ### 3.5.5 Les tests multiples : le piège du « fouillis de comparaisons »
 
-> 💡 **Intuition.** Si vous lancez un dé 20 fois, vous obtiendrez presque sûrement un 6 quelque part. Si vous effectuez 20 tests à 5 %, il est presque sûr que l'un d'eux sera « significatif » par pur hasard.
+> 💡 **Intuition.** Si vous lancez un dé 20 fois, vous obtiendrez presque sûrement un 6 quelque part. Si vous effectuez 20 tests à 5 %, il y a près de deux chances sur trois que l'un d'eux au moins soit « significatif » par pur hasard.
 
 Raisonnons comme au 2.1.4 (« au moins un ») : si les 20 tests sont indépendants et que toutes les hypothèses nulles sont vraies, la probabilité d'avoir **au moins un faux positif** est
 
@@ -3536,7 +3534,7 @@ Lecture (pour cette graine) : sans correction, on « découvre » 12 effets, don
 
 ### 3.6.1 Le biais de sélection : le pire ennemi
 
-> 💡 **Une leçon historique.** En 1936, le magazine *Literary Digest* prédit la défaite de Roosevelt à l'élection américaine, d'après plus de **2 millions** de réponses reçues à son questionnaire. Roosevelt a été réélu largement. Au même moment, un jeune institut de sondage, avec un échantillon de quelques milliers de personnes seulement mais mieux choisi, avait prévu la victoire. Le magazine avait sollicité ses abonnés, des annuaires et des propriétaires de voitures : des personnes **plus aisées que la moyenne** des électeurs. Aucune quantité de données ne corrige un échantillon qui **ne représente pas** la population.
+> 💡 **Une leçon historique.** En 1936, le magazine *Literary Digest* prédit la défaite de Roosevelt à l'élection américaine, d'après plus de **2 millions** de réponses reçues à son questionnaire. Roosevelt a été réélu largement. Au même moment, un jeune institut de sondage, avec un échantillon d'environ 50 000 personnes seulement mais mieux choisi, avait prévu la victoire. Le magazine avait sollicité ses abonnés, des annuaires et des propriétaires de voitures : des personnes **plus aisées que la moyenne** des électeurs. Aucune quantité de données ne corrige un échantillon qui **ne représente pas** la population.
 
 C'est la leçon centrale de cette section : **la taille de l'échantillon réduit la variance, pas le biais.** Un million d'observations mal choisies donne un résultat précis… et faux.
 
@@ -3578,7 +3576,7 @@ Montrons le gain par simulation. La base clients de la boutique compte 10 000 pe
 
 Les deux estimateurs sont **sans biais** (leur moyenne tombe sur la vraie valeur), mais l'estimateur stratifié est **plus précis** : son erreur-type (2,36 \$) est inférieure d'environ 4 % à celle de l'EAS (2,46 \$), soit 8 % de variance en moins. Le gain est modeste ici car les différences entre canaux, bien que réelles, restent petites comparées à la dispersion *à l'intérieur* de chaque canal. Il serait bien plus grand si les strates étaient très différentes entre elles.
 
-> 📐 **Pourquoi ça marche : décomposition de la variance.** La variance totale se décompose en variance **entre** strates et variance **à l'intérieur** des strates : $\sigma^2=\sigma^2_{\text{entre}}+\sigma^2_{\text{intra}}$. Dans un EAS, le hasard de la composition de l'échantillon introduit l'incertitude liée à la variance *entre* strates. La stratification **fixe** cette composition, et seule la variance *intra* demeure : l'erreur-type diminue exactement de la part « entre ».
+> 📐 **Pourquoi ça marche : décomposition de la variance.** La variance totale se décompose en variance **entre** strates et variance **à l'intérieur** des strates : $\sigma^2=\sigma^2_{\text{entre}}+\sigma^2_{\text{intra}}$. Dans un EAS, le hasard de la composition de l'échantillon introduit l'incertitude liée à la variance *entre* strates. La stratification **fixe** cette composition, et seule la variance *intra* demeure : la variance de l'estimateur diminue exactement de la part « entre ».
 
 **L'allocation de Neyman.** On peut aller plus loin : au lieu d'allouer proportionnellement à la taille, on interroge **davantage** les strates **plus hétérogènes** (de grand écart-type) : $n_h\propto N_h\sigma_h$. Ici, la boutique est la plus dispersée (écart-type de ses dépenses plus élevé en valeur absolue) : on gagnerait à en sur-échantillonner un peu.
 
@@ -3598,7 +3596,7 @@ Les plans aléatoires (EAS, stratifié, grappes) permettent de **quantifier** l'
 
 On ne choisit pas toujours son échantillon. La gérante envoie un questionnaire de satisfaction à tous ses clients ; les **réponses sont inégalement réparties** : les clients de la boutique répondent très peu (ils ne laissent pas d'e-mail), ceux venus des réseaux sociaux beaucoup. Parmi les 300 réponses : 150 du canal Réseaux, 120 du site et 30 de la boutique, alors que la clientèle réelle est répartie en 40 % / 35 % / 25 %.
 
-Si l'on moyenne naïvement les 300 réponses, la boutique est **sous-représentée** (10 % au lieu de 25 %). Or les clients de la boutique sont aussi les plus satisfaits : on **sous-estime** donc la satisfaction globale. La solution est de **pondérer** chaque réponse par $w=\dfrac{\text{part dans la population}}{\text{part dans l'échantillon}}$ (une *post-stratification*). Les taux de satisfaits par canal sont ceux du 3.4.6 (63 %, 70 % et 96 %). Les poids valent $0{,}40/0{,}50=0{,}8$ pour Réseaux, $0{,}35/0{,}40\approx0{,}87$ pour le site et $0{,}25/0{,}10=2{,}5$ pour la boutique.
+Si l'on moyenne naïvement les 300 réponses, la boutique est **sous-représentée** (10 % au lieu de 25 %). Or les clients de la boutique sont aussi les plus satisfaits : on **sous-estime** donc la satisfaction globale. La solution est de **pondérer** chaque réponse par $w=\dfrac{\text{part dans la population}}{\text{part dans l'échantillon}}$ (une *post-stratification*). Les taux de satisfaits par canal sont ceux du 3.4.6 (63 %, 70 % et 96 %). Les poids valent $0{,}40/0{,}50=0{,}8$ pour Réseaux, $0{,}35/0{,}40=0{,}875$ pour le site et $0{,}25/0{,}10=2{,}5$ pour la boutique.
 
 - **Moyenne naïve** : $\dfrac{150\times0{,}63+120\times0{,}70+30\times0{,}96}{300}=\dfrac{207{,}3}{300}\approx0{,}691$.
 - **Moyenne pondérée** (chaque canal compte pour sa vraie part) : $0{,}40\times0{,}63+0{,}35\times0{,}70+0{,}25\times0{,}96=0{,}737$.
@@ -3681,7 +3679,7 @@ Il y a $\binom{12}{6}=924$ manières de répartir les 12 valeurs en deux groupes
 
 Comment savoir si l'hypothèse de normalité du test de Student est raisonnable ? Deux outils.
 
-**Le diagramme quantile-quantile (QQ-plot)** : on compare les quantiles des données à ceux d'une loi normale ; si les points suivent la droite, c'est normal. **Le test de Shapiro-Wilk** : $H_0$ = « les données sont normales ». Sur nos montants, il rejette nettement la normalité ($p=3\times10^{-18}$) ; sur leur logarithme, il ne rejette pas ($p=0{,}846$, et le test de Kolmogorov-Smirnov donne $p=0{,}879$).
+**Le diagramme quantile-quantile (QQ-plot)** : on compare les quantiles des données à ceux d'une loi normale ; si les points suivent la droite, c'est normal. **Le test de Shapiro-Wilk** : $H_0$ = « les données sont normales ». Sur nos montants, il rejette nettement la normalité ($p=3\times10^{-18}$) ; sur leur logarithme, il ne rejette pas ($p=0{,}846$, et le test de Kolmogorov-Smirnov donne $p=0{,}879$, valeur un peu optimiste car la moyenne et l'écart-type ont été estimés sur les mêmes données).
 
 
 Le montant brut est **clairement non normal** ($p\approx10^{-18}$), alors que son logarithme est tout à fait compatible avec la normalité (pas de rejet : $p\approx0{,}85$), ce qui confirme la structure **log-normale** vue au 3.1.5. Le **test de Kolmogorov-Smirnov** compare la fonction de répartition observée à celle d'une loi donnée (ou deux échantillons entre eux).
@@ -3735,7 +3733,7 @@ Jusqu'ici, nous avons utilisé du code comme un outil de vérification. Ce chapi
 
 > 💡 **Comment travailler avec ce chapitre.** *Tapez* le code vous-même plutôt que de le copier : c'est la seule façon d'apprendre à programmer. Modifiez-le, cassez-le, observez les messages d'erreur. Ils sont vos amis : un message d'erreur lu attentivement dit presque toujours où est le problème. Pour exécuter du code Python, vous pouvez utiliser un notebook Jupyter (section 6.2) ou simplement un terminal avec la commande `python`. Dans ce chapitre, le code est le sujet : il reste donc visible, mais **par petits morceaux**, toujours introduits et commentés. Les programmes complets et les études plus longues sont dans le cahier (chapitre 4).
 
-> 📦 **Le fichier de données.** Au chapitre 3, nous avons construit un tableau de 400 commandes. Il a été enregistré dans le fichier `donnees/commandes.csv`, fourni avec le livre (c'est la sortie de `df.to_csv("donnees/commandes.csv", index=False)` appliqué au tableau du 3.1.2). Nous l'utiliserons pour les sections 4.2, 4.4 et 4.5, ainsi qu'au chapitre 5 (SQL).
+> 📦 **Le fichier de données.** Au chapitre 3, nous avons construit un tableau de 400 commandes. Il a été enregistré dans le fichier `donnees/commandes.csv`, fourni avec le livre (c'est la sortie de `df.to_csv("donnees/commandes.csv", index=False)` appliqué au tableau du 3.1.2). Nous l'utiliserons dans tout ce chapitre, ainsi qu'au chapitre 5 (SQL).
 
 
 ## 4.1 Les fondamentaux de Python
@@ -3801,7 +3799,7 @@ arrondi   : 44.62
 <class 'int'> <class 'float'> <class 'str'> <class 'bool'>
 ```
 
-Le total correspond au calcul à la main, **sauf l'arrondi** : Python affiche `44.62` et non 44,63. La raison : 44,625 tombe pile à mi-chemin entre 44,62 et 44,63, et `round` arrondit ces cas vers le chiffre **pair** (« arrondi du banquier »), d'où 44,62. Dans d'autres cas, c'est l'approximation binaire des décimaux (1.5.1) qui fait pencher l'arrondi d'un côté ou de l'autre. Pour des cents exacts, on utilise le module `decimal` ; pour un ticket de caisse, on peut aussi calculer en **millimes** (entiers). Gardez cet écart en tête : il illustre qu'un résultat de programme se **vérifie** toujours contre un calcul indépendant. Notez enfin que `type(...)` révèle le type d'une valeur : une commande que vous utiliserez souvent pour comprendre une erreur.
+Le total correspond au calcul à la main, **sauf l'arrondi** : Python affiche `44.62` et non 44,63. La raison : 44,625 tombe pile à mi-chemin entre 44,62 et 44,63, et `round` arrondit ces cas vers le chiffre **pair** (« arrondi du banquier »), d'où 44,62. Dans d'autres cas, c'est l'approximation binaire des décimaux (1.5.1) qui fait pencher l'arrondi d'un côté ou de l'autre. Pour des cents exacts, on utilise le module `decimal` ; pour un ticket de caisse, on peut aussi calculer en **cents** (entiers). Gardez cet écart en tête : il illustre qu'un résultat de programme se **vérifie** toujours contre un calcul indépendant. Notez enfin que `type(...)` révèle le type d'une valeur : une commande que vous utiliserez souvent pour comprendre une erreur.
 
 Les opérateurs arithmétiques sont `+ - * /` et trois autres moins connus :
 
@@ -4282,7 +4280,7 @@ Les trois différences à connaître tout de suite :
 |---|---|---|
 | Affectation | `x = 12.5` | `x <- 12.5` |
 | Premier indice d'une liste | **0** | **1** |
-| Fin de ligne | indentation | accolades `{ }` |
+| Délimitation des blocs | indentation | accolades `{ }` |
 
 > ⚠️ **En R, on compte à partir de 1.** `x[1]` est le **premier** élément (en Python : `x[0]`). Et le découpage `x[2:4]` donne les éléments 2, 3 **et 4** : les deux bornes sont **incluses** (en Python, la borne de droite est exclue). C'est la source n°1 d'erreurs quand on passe d'un langage à l'autre.
 
@@ -4474,7 +4472,7 @@ attr(,"conf.level")
 
 On lit exactement $t=5{,}565$, 208,4 degrés de liberté et une p-valeur $p\approx8\times10^{-8}$ : les valeurs obtenues avec `scipy` au 3.4.3. Un seul appel de fonction fait ce que nous avions codé en plusieurs lignes à la main.
 
-> 💡 **R fait le test de Welch par défaut**, ce qui est bien la bonne pratique recommandée en 3.4.3 (en Python, il faut penser à écrire `equal_var=False`). Chaque langage a ses défauts : **lisez la documentation** (`?t.test` en R, `help()` en Python) pour savoir ce que fait réellement une fonction.
+> 💡 **R fait le test de Welch par défaut**, ce qui est bien la bonne pratique recommandée en 3.4.3 (en Python, il faut penser à écrire `equal_var=False`). Chaque langage a ses réglages par défaut : **lisez la documentation** (`?t.test` en R, `help()` en Python) pour savoir ce que fait réellement une fonction.
 
 **Corrélation et régression, un avant-goût.** Les mêmes outils donnent la corrélation entre délai de livraison et satisfaction, et une droite de régression, que le volume II étudiera en détail :
 
@@ -4491,7 +4489,7 @@ round(coef(modele), 3)
       4.581      -0.180 
 ```
 
-La corrélation vaut environ $-0{,}41$ : elle est **négative**, plus le délai est long, moins les clients sont satisfaits. La pente estimée, $-0{,}18$, est la perte de satisfaction **par jour de retard supplémentaire**. Elle coïncide avec le coefficient $-0{,}18$ qui a servi à fabriquer les données au 3.1.2 (et l'ordonnée à l'origine, 4,58, est proche du 4,6 utilisé) : un joli moyen de vérifier que la machine retrouve bien ce qu'on y a mis.
+La corrélation vaut environ $-0{,}41$ : elle est **négative**, plus le délai est long, moins les clients sont satisfaits. La pente estimée, $-0{,}18$, est la perte de satisfaction **par jour de délai supplémentaire**. Elle coïncide avec le coefficient $-0{,}18$ qui a servi à fabriquer les données au 3.1.2 (et l'ordonnée à l'origine, 4,58, est proche du 4,6 utilisé) : un joli moyen de vérifier que la machine retrouve bien ce qu'on y a mis.
 
 ### 4.2.6 Le tidyverse : manipuler les tableaux avec des « phrases »
 
@@ -4535,7 +4533,7 @@ The following objects are masked from ‘package:base’:
 3 Réseaux    138         49.0         3.72
 ```
 
-Lisez cette « phrase » à voix haute : *prends le tableau des commandes, puis groupe par canal, puis résume (effectif, panier moyen, écart-type, satisfaction), puis trie par panier moyen décroissant.* C'est presque du français, et c'est ce qui rend le tidyverse si agréable à lire. Une seconde phrase, avec filtre et colonne calculée :
+Lisez cette « phrase » à voix haute : *prends le tableau des commandes, puis groupe par canal, puis résume (effectif, panier moyen, satisfaction), puis trie par panier moyen décroissant.* C'est presque du français, et c'est ce qui rend le tidyverse si agréable à lire. Une seconde phrase, avec filtre et colonne calculée :
 
 ```r
 df |>
@@ -4934,7 +4932,7 @@ Les deux listes sont identiques, la version `heapq` coûtant moins cher quand $k
 >
 > La gérante a l'habitude d'Excel. Tout ce que nous allons faire ici, elle pourrait le faire à la main dans une feuille de calcul, mais pour 400 lignes ce serait pénible, et pour 400 000 lignes ce serait impossible. Surtout, **le code est rejouable** : on corrige une erreur, on relance, on retrouve toutes les analyses mises à jour.
 
-> 🧭 **Comment lire cette section.** Elle est longue parce que pandas est *l'*outil que vous utiliserez tous les jours. Les trois premières parties (4.4.1 à 4.4.4) concernent NumPy ; la suite concerne pandas. Chaque notion est introduite par un **petit exemple à la main**, puis appliquée aux 400 commandes de la boutique. Si vous êtes pressé(e), lisez au moins 4.4.5 à 4.4.9, puis la conclusion de 4.4.13.
+> 🧭 **Comment lire cette section.** Elle est longue parce que pandas est *l'*outil que vous utiliserez tous les jours. Les quatre premières parties (4.4.1 à 4.4.4) concernent NumPy ; la suite concerne pandas. Chaque notion est introduite par un **petit exemple à la main**, puis appliquée aux 400 commandes de la boutique. Si vous êtes pressé(e), lisez au moins 4.4.5 à 4.4.9, puis la conclusion de 4.4.13.
 
 ### 4.4.1 NumPy : pourquoi un tableau n'est pas une liste
 
@@ -5671,7 +5669,7 @@ float64 | Int64
 
 ### 4.4.12 Travailler avec des dates
 
-Avec une colonne de vrais **dates** (type `datetime64`), pandas offre un accès `.dt` aux composantes (année, mois, jour de la semaine…), de l'arithmétique et des regroupements par période.
+Avec une colonne de vraies **dates** (type `datetime64`), pandas offre un accès `.dt` aux composantes (année, mois, jour de la semaine…), de l'arithmétique et des regroupements par période.
 
 ```python
 df["jour_semaine"] = df["date"].dt.dayofweek          # 0 = lundi … 6 = dimanche
@@ -5926,14 +5924,14 @@ On retrouve les mêmes médianes qu'en Python (41,5 \$ pour Réseaux, 49,5 \$ po
 
 ### 4.5.6 Bien faire, mal faire : les pièges du graphique trompeur
 
-Un graphique peut mentir sans qu'une seule donnée soit fausse. Voici les six pièges les plus répandus. Le premier mérite une démonstration.
+Un graphique peut mentir sans qu'une seule donnée soit fausse. Voici les sept pièges les plus répandus. Le premier mérite une démonstration.
 
 **Piège n°1 : l'axe tronqué.** Comparons la satisfaction moyenne du canal Réseaux et du Site. Les deux graphiques ci-dessous montrent **exactement les mêmes deux nombres** : 3,72 pour Réseaux et 3,79 pour le Site, soit un écart réel de 2 %.
 
 
 ![Mêmes données, deux impressions opposées : à gauche l'axe commence à 3,70, à droite à 0.](figures/ch04-axe-tronque.png)
 
-À gauche, avec un axe qui commence à 3,70, la barre du Site paraît **plus de 5 fois plus haute** que celle de Réseaux (exactement 5,2 fois : $(3{,}79-3{,}70)/(3{,}72-3{,}70)$) ; à droite, sur un axe complet, les deux barres sont quasiment identiques, ce qui correspond bien à l'écart réel de 2 %. **Règle : pour un diagramme en barres, l'axe doit commencer à 0**, car c'est la *longueur* de la barre qui porte l'information. (Pour une courbe ou un nuage de points, c'est la position qui compte : on peut zoomer, à condition de le signaler.)
+À gauche, avec un axe qui commence à 3,70, la barre du Site paraît **plus de 5 fois plus haute** que celle de Réseaux (5,2 fois, avec les moyennes à quatre décimales : $(3{,}7905-3{,}70)/(3{,}7174-3{,}70)$) ; à droite, sur un axe complet, les deux barres sont quasiment identiques, ce qui correspond bien à l'écart réel de 2 %. **Règle : pour un diagramme en barres, l'axe doit commencer à 0**, car c'est la *longueur* de la barre qui porte l'information. (Pour une courbe ou un nuage de points, c'est la position qui compte : on peut zoomer, à condition de le signaler.)
 
 **Les autres pièges, et leurs remèdes :**
 
@@ -6352,7 +6350,7 @@ Voici de quoi passer d'un langage à l'autre. (Les cases SAS, MATLAB et Julia so
 | Moyenne | `np.mean(x)` | `mean(x)` | `mean(x)` | `mean(x)` | `proc means` |
 | Écart-type | `np.std(x, ddof=1)` | `sd(x)` | `std(x)` | `std(x)` | `proc means std` |
 | Lire un CSV | `pd.read_csv(f)` | `read.csv(f)` | `readtable(f)` | `CSV.read(f, DataFrame)` | `proc import` |
-| Résumé par groupe | `groupby().agg()` | `group_by()` puis `summarise()` | `groupsummary` | `proc means; class` |
+| Résumé par groupe | `groupby().agg()` | `group_by()` puis `summarise()` | `groupsummary` | `groupby` puis `combine` | `proc means; class` |
 | Blocs | indentation | `{ }` | `end` | `end` | `run;` |
 
 > ⚠️ **Le piège des indices : 0 ou 1 ?** Python (comme C, Java) compte à partir de **0** ; R, MATLAB et Julia à partir de **1**. De plus, les *tranches* ne se comportent pas pareil, et l'indice négatif signifie des choses opposées. Voyez la différence entre Python et R, tous les deux exécutés :
@@ -6472,7 +6470,7 @@ La théorie dit ce qui *devrait* se passer, la **mesure** vérifie ce qui se pas
 **Test 1 : la liste contre l'ensemble.** Chercher si un identifiant est présent parmi $n$ clients. Dans une liste (`x in liste`), Python lit les éléments un par un : $O(n)$. Dans un **ensemble** (`set`), qui range ses éléments à la manière d'un dictionnaire, la recherche est en $O(1)$ en moyenne. Nous cherchons un élément **absent** (pire cas pour la liste) et nous multiplions $n$ par 100 (code de mesure non reproduit) :
 
 
-Le test confirme que la liste a un temps proportionnel à $n$ (multiplier $n$ par 100 multiplie le temps par un nombre de l'ordre de 100), alors que l'ensemble est **insensible** à la taille (rapport proche de 1). Le gain n'est pas de 20 % : à $n=100\,000$, la figure (b) ci-dessous montre un écart de **plusieurs ordres de grandeur** entre les deux courbes.
+Le test confirme que la liste a un temps proportionnel à $n$ (multiplier $n$ par 100 multiplie le temps par un nombre de l'ordre de 100), alors que l'ensemble est **insensible** à la taille (rapport proche de 1). Le gain n'est pas de 20 % : à $n=100\,000$, la figure (b) ci-dessus montre un écart de **plusieurs ordres de grandeur** entre les deux courbes.
 
 > 💡 **Un réflexe à retenir.** Vous avez une liste de 100 000 clients à vérifier contre une liste de 50 000 clients « actifs ». Écrire `[c for c in clients if c in actifs]` avec `actifs` en **liste** fait jusqu'à $100\,000\times50\,000=5\cdot10^9$ comparaisons. Une seule ligne, `actifs = set(actifs)`, ramène cela à $\approx100\,000$ opérations. C'est probablement l'optimisation la plus rentable de toute la data science pratique.
 
@@ -6575,7 +6573,7 @@ Le rapport du profileur désigne immédiatement le coupable : `doublons_naif` (n
 
 ### 4.8.7 Un exemple : les paires de produits achetés ensemble
 
-Retour à la boutique. La gérante voudrait savoir quels produits sont **souvent achetés ensemble** pour proposer des offres groupées. Son catalogue contient 40 produits. Première idée : examiner **tous les paniers possibles** de 10 produits... Souvenez-vous du 1.6 : il y en a $\binom{40}{10}=847\,660\,528$. Même à un million de paniers examinés par seconde, cela fait plus de 14 minutes *pour une seule taille de panier*, et le nombre de sous-ensembles totaux est $2^{40}\approx 10^{12}$. Mais la gérante n'a pas besoin de tous les paniers **possibles** : seulement des paniers **réellement achetés**. Il suffit de compter, panier par panier, les paires qu'il contient : la complexité dépend alors de la taille des données, pas de la taille de l'univers des possibles. Ici, `paniers` est une liste de 20 000 paniers simulés (de 2 à 5 produits chacun), dont 15 % contiennent le couple de produits 7 et 12.
+Retour à la boutique. La gérante voudrait savoir quels produits sont **souvent achetés ensemble** pour proposer des offres groupées. Son catalogue contient 40 produits. Première idée : examiner **tous les paniers possibles** de 10 produits... Souvenez-vous du 1.6 : il y en a $\binom{40}{10}=847\,660\,528$. Même à un million de paniers examinés par seconde, cela fait plus de 14 minutes *pour une seule taille de panier*, et le nombre de sous-ensembles totaux est $2^{40}\approx 10^{12}$. Mais la gérante n'a pas besoin de tous les paniers **possibles** : seulement des paniers **réellement achetés**. Il suffit de compter, panier par panier, les paires qu'il contient : la complexité dépend alors de la taille des données, pas de la taille de l'univers des possibles. Ici, `paniers` est une liste de 20 000 paniers simulés (de 2 à 5 produits tirés au hasard pour chacun) ; dans 15 % d'entre eux, on a ajouté le couple de produits 7 et 12.
 
 
 ```python
@@ -6591,7 +6589,7 @@ print(compteur.most_common(3))
 ```
 
 
-En à peine plus de 120 000 opérations (au lieu de plusieurs centaines de millions), le couple $(7,12)$ ressort nettement : c'est l'association que nous avions planifiée dans la simulation, et les autres paires, simplement dues au hasard, ont des effectifs bien plus faibles. La méthode est **linéaire** en nombre de paniers (chaque panier de $k$ produits fournit $\binom k2$ paires, et $k\le 5$ ici). C'est exactement l'idée derrière les algorithmes de recommandation (« règles d'association ») : on compte ce qui s'est vraiment passé, on n'explore pas ce qui aurait pu se passer.
+En à peine plus de 120 000 opérations (au lieu de plusieurs centaines de millions), le couple $(7,12)$ ressort nettement : c'est l'association que nous avions planifiée dans la simulation, et les autres paires, simplement dues au hasard, ont des effectifs bien plus faibles. La méthode est **linéaire** en nombre de paniers (chaque panier de $k$ produits fournit $\binom k2$ paires, et $k\le 7$ ici). C'est exactement l'idée derrière les algorithmes de recommandation (« règles d'association ») : on compte ce qui s'est vraiment passé, on n'explore pas ce qui aurait pu se passer.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.8 (règles d'association : support, confiance, lift) ; exercice 4.14 (coût d'un algorithme).
 
@@ -6601,7 +6599,7 @@ En à peine plus de 120 000 opérations (au lieu de plusieurs centaines de milli
 > - De la plus lente à la plus rapide : $O(2^n)$ (impraticable dès $n\approx 50$), $O(n^2)$, $O(n\log n)$, $O(n)$, $O(\log n)$, $O(1)$.
 > - **Structure de données = complexité.** Chercher dans une liste est $O(n)$, dans un `set` ou un dictionnaire $O(1)$ ; une liste triée permet la recherche binaire en $O(\log n)$.
 > - **Test du doublement** : $n$ double, temps ×2 → linéaire ; ×4 → quadratique.
-> - **Vectorisez** : NumPy et pandas battent les boucles Python de plusieurs ordres de grandeur, à complexité égale.
+> - **Vectorisez** : NumPy et pandas sont des dizaines, voire des centaines de fois plus rapides que les boucles Python, à complexité égale.
 > - **Mémoïsation** (`@lru_cache`) : échanger de la mémoire contre du temps, en ne calculant jamais deux fois la même chose.
 > - **Mesurez, ne devinez pas** : profilez (`cProfile`), trouvez le goulot, changez d'algorithme, remesurez. Les durées varient d'une machine à l'autre ; les ordres de grandeur et les rapports, non.
 
@@ -6762,7 +6760,7 @@ Chaque ligne de `CREATE TABLE` est la traduction directe du schéma : `PRIMARY K
 | `commandes` | 400 | les 400 commandes du chapitre 3, avec une date et un client ajoutés |
 | `lignes_commande` | 693 | le détail de chaque commande, produit par produit |
 
-Les lignes de commande sont construites pour que la **somme** (quantité × prix) de chaque commande retombe **exactement** sur son montant. Le prix payé peut différer de quelques pour cent du prix du catalogue (promotions, variations de prix dans l'année) ; nous verrons au 5.4 pourquoi il est essentiel de **recopier** le prix dans la ligne de commande au lieu de le relire dans le catalogue.
+Les lignes de commande sont construites pour que la **somme** (quantité × prix) de chaque commande retombe **exactement** sur son montant. Le prix payé peut différer du prix du catalogue, le plus souvent de quelques pour cent (promotions, variations de prix dans l'année). C'est pourquoi il est essentiel de **recopier** le prix dans la ligne de commande au lieu de le relire dans le catalogue : sinon, un nouveau prix catalogue réécrirait les ventes passées.
 
 Un premier regard sur le contenu : combien de lignes par table, et un aperçu des clients. (`SELECT *` signifie « toutes les colonnes » et `LIMIT 5` « seulement 5 lignes » ; le mot-clé `UNION ALL` empile les résultats de plusieurs requêtes, nous y reviendrons.)
 
@@ -6887,7 +6885,7 @@ On retrouve les effectifs par canal du chapitre 3 (114 commandes en boutique, 14
 > - Les **contraintes** (`NOT NULL`, `CHECK`, `REFERENCES`...) font respecter les règles métier **automatiquement**.
 > - Une relation **plusieurs à plusieurs** passe par une **table d'association** (`lignes_commande`).
 > - Les requêtes SQL traduisent l'**algèbre relationnelle** : sélection, projection, produit cartésien, jointure (= produit filtré), union.
-> - Dates : format ISO 8601 en texte. Argent : décimaux exacts ou entiers (millimes), jamais de flottants en production.
+> - Dates : format ISO 8601 en texte. Argent : décimaux exacts ou entiers (cents), jamais de flottants en production.
 
 
 ## 5.2 Requêtes SQL : sélection, jointures, agrégation
@@ -6944,7 +6942,7 @@ ORDER BY colonnes                   -- trier
 LIMIT    n                          -- n lignes au maximum
 ```
 
-> ⚠️ **L'ordre d'écriture n'est pas l'ordre d'exécution.** Logiquement, la base procède ainsi : (1) `FROM` / `JOIN` (assembler les lignes), (2) `WHERE` (filtrer les lignes), (3) `GROUP BY` (regrouper), (4) `HAVING` (filtrer les groupes), (5) `SELECT` (calculer les colonnes demandées), (6) `ORDER BY` (trier), (7) `LIMIT` (couper). Conséquence classique : un alias défini dans le `SELECT` n'existe **pas encore** quand le `WHERE` s'exécute (certains SGBD tolèrent l'alias dans `ORDER BY` ou `GROUP BY`, pas dans `WHERE`). Si une requête refuse votre alias dans un `WHERE`, c'est pour cette raison.
+> ⚠️ **L'ordre d'écriture n'est pas l'ordre d'exécution.** Logiquement, la base procède ainsi : (1) `FROM` / `JOIN` (assembler les lignes), (2) `WHERE` (filtrer les lignes), (3) `GROUP BY` (regrouper), (4) `HAVING` (filtrer les groupes), (5) `SELECT` (calculer les colonnes demandées), (6) `ORDER BY` (trier), (7) `LIMIT` (couper). Conséquence classique : un alias défini dans le `SELECT` n'existe **pas encore** quand le `WHERE` s'exécute (certains SGBD tolèrent l'alias dans `ORDER BY` ou `GROUP BY`, pas dans `WHERE` ; SQLite fait exception et l'accepte même là, mais n'y comptez pas ailleurs). Si une requête refuse votre alias dans un `WHERE`, c'est pour cette raison.
 
 > 📐 **Lien avec l'algèbre relationnelle (5.1.2).** Une requête `SELECT a, b FROM T WHERE c` se lit : $\pi_{a,b}\bigl(\sigma_c(T)\bigr)$ : d'abord la **sélection** (les lignes), puis la **projection** (les colonnes). Le vocabulaire est trompeur : le `SELECT` de SQL correspond à la *projection* de l'algèbre, pas à sa *sélection* ! Le `WHERE` est la vraie sélection.
 
@@ -7096,7 +7094,7 @@ Boutique        114         74.81            8528.0          4.49         0.00
  Réseaux        138         49.01            6764.0          3.72         4.49
 ```
 
-En une requête de six lignes, nous avons la photographie de l'activité. Le **site** fait le plus de chiffre d'affaires parce qu'il a le plus de commandes ; la **boutique**, avec moins de commandes, a le panier moyen et la satisfaction les plus élevés (le délai de livraison y est nul : les clients repartent avec leur achat). Le canal **Réseaux** a les paniers les plus modestes.
+En une seule requête de neuf lignes, nous avons la photographie de l'activité. Le **site** fait le plus de chiffre d'affaires parce qu'il a le plus de commandes ; la **boutique**, avec moins de commandes, a le panier moyen et la satisfaction les plus élevés (le délai de livraison y est nul : les clients repartent avec leur achat). Le canal **Réseaux** a les paniers les plus modestes.
 
 > ⚠️ **La règle du `GROUP BY`.** Dans un `SELECT` avec `GROUP BY`, chaque colonne affichée doit être **soit dans le `GROUP BY`, soit à l'intérieur d'une fonction d'agrégation**. Demander `SELECT canal, montant ... GROUP BY canal` n'a pas de sens : quelle valeur de `montant` choisir parmi les 148 lignes du groupe « Site » ? (SQLite en choisit une, arbitrairement, sans protester ; PostgreSQL refuse avec une erreur : c'est plus prudent.)
 
@@ -7553,7 +7551,7 @@ LIMIT 6;
            6     Site     39.8             59.50 -19.70
 ```
 
-Chaque commande est toujours là, et trois colonnes se sont ajoutées. Par exemple, la commande n° 1 (boutique, 44,80 \$) est 30,01 \$ **en dessous** du panier moyen de la boutique (74,81 \$), alors que la commande n° 3 (Réseaux, 88,20 \$) est 39,19 \$ **au-dessus** de celui du canal Réseaux (49,01 \$). Une commande de 88 \$ est « grosse » sur le canal Réseaux mais « moyenne » en boutique : l'écart à son propre canal est plus parlant que le montant brut.
+Chaque commande est toujours là, et deux colonnes se sont ajoutées. Par exemple, la commande n° 1 (boutique, 44,80 \$) est 30,01 \$ **en dessous** du panier moyen de la boutique (74,81 \$), alors que la commande n° 3 (Réseaux, 88,20 \$) est 39,19 \$ **au-dessus** de celui du canal Réseaux (49,01 \$). Une commande de 88 \$ est « grosse » sur le canal Réseaux mais « moyenne » en boutique : l'écart à son propre canal est plus parlant que le montant brut.
 
 La syntaxe est toujours : **`fonction(...) OVER ( PARTITION BY ... ORDER BY ... cadre )`**.
 
@@ -8017,7 +8015,7 @@ Pour finir proprement, nos tables de travail sont supprimées en coulisses (pour
 
 ### 5.4.4 Aller plus loin, ou s'arrêter plus tôt ?
 
-**La forme normale de Boyce-Codd (BCNF)** renforce la 3FN : pour *toute* dépendance $X\to Y$ non triviale, $X$ doit être une clé. Dans la pratique, la 3FN suffit presque toujours, et un schéma en 3FN est souvent déjà en BCNF. Il existe des formes supérieures (4FN, 5FN) pour des cas plus rares.
+**La forme normale de Boyce-Codd (BCNF)** renforce la 3FN : pour *toute* dépendance $X\to Y$ non triviale, $X$ doit contenir une clé (on parle alors de *superclé*). Dans la pratique, la 3FN suffit presque toujours, et un schéma en 3FN est souvent déjà en BCNF. Il existe des formes supérieures (4FN, 5FN) pour des cas plus rares.
 
 **Mais attention : « plus normalisé » n'est pas toujours « mieux ».** Un schéma normalisé est idéal pour **enregistrer** des données (les systèmes *transactionnels*, dits **OLTP** : caisse, site de vente, réservations) : peu de redondance, mises à jour sûres. Pour **analyser** (les systèmes **OLAP** : entrepôts de données, tableaux de bord), l'analyste doit en revanche joindre cinq tables pour la moindre question, ce qui est lent et fastidieux. On **dénormalise** donc volontairement dans les entrepôts, par exemple avec un **schéma en étoile** : au centre, une grosse table de **faits** (les ventes : une ligne par article vendu, avec des montants et des clés), autour d'elle de petites tables de **dimensions** (client, produit, date) qui décrivent le contexte. Notre `lignes_commande` entourée de `commandes`, `produits`, `clients` ressemble déjà à une étoile.
 
@@ -8059,7 +8057,7 @@ Cosmétiques     Site            1170.0
     Textile     Site            2390.0
 ```
 
-Une requête qui exigeait quatre jointures tient maintenant en trois lignes, et la vue peut évoluer (changer de définition) sans que les analystes changent leurs requêtes.
+Une requête qui exigeait quatre jointures tient maintenant en quatre lignes, et la vue peut évoluer (changer de définition) sans que les analystes changent leurs requêtes.
 
 ### 5.4.5 Les index : retrouver une ligne sans tout lire
 
@@ -8084,7 +8082,7 @@ Filtre sur une colonne non indexée :
    SCAN commandes
 ```
 
-`SCAN` signifie « lire toute la table » ; `SEARCH ... USING INDEX` signifie « chercher via l'arbre ». La clé primaire est **toujours** indexée automatiquement ; c'est aussi pourquoi les clés étrangères mal indexées sont une cause classique de lenteur. Le filtre sur `montant` reste un `SCAN` : aucun index ne l'aide.
+`SCAN` signifie « lire toute la table » ; `SEARCH ... USING INDEX` signifie « chercher via l'arbre ». La clé primaire est **toujours** indexée automatiquement ; les clés étrangères, en général, ne le sont pas : c'est pourquoi les clés étrangères non indexées sont une cause classique de lenteur. Le filtre sur `montant` reste un `SCAN` : aucun index ne l'aide.
 
 Pour mesurer le gain « pour de vrai », nous construisons en coulisses une table de **500 000 lignes** (par une CTE récursive, 5.3.6) et chronométrons la même recherche avant et après un index (l'application 5.9 du cahier refait l'expérience pas à pas). Les durées exactes dépendent de votre machine ; nous n'affichons donc que le **facteur de gain**, arrondi à la puissance de dix inférieure, pour que le résultat reste le même d'une exécution à l'autre.
 
@@ -8470,7 +8468,7 @@ bf99b1f Premier script et données (400 commandes)
 
 ### 6.1.4 Ce qu'il y a vraiment dans un commit
 
-> 📐 **Rigueur : le modèle d'objets de Git.** Un *commit* n'est pas une liste de différences : c'est une **photographie complète** du dossier, accompagnée de métadonnées et d'un **pointeur vers le commit précédent** (son *parent*). Chaque objet est stocké sous un nom qui est l'**empreinte de son contenu** (une fonction de hachage SHA-1, qui transforme n'importe quel contenu en un nombre de 40 chiffres hexadécimaux). Il y a trois sortes d'objets :
+> 📐 **Rigueur : le modèle d'objets de Git.** Un *commit* n'est pas une liste de différences : c'est une **photographie complète** du dossier, accompagnée de métadonnées et d'un **pointeur vers le commit précédent** (son *parent*). Chaque objet est stocké sous un nom qui est l'**empreinte de son contenu** (une fonction de hachage SHA-1, qui transforme n'importe quel contenu en un nombre de 40 chiffres hexadécimaux). Il y a trois sortes principales d'objets :
 >
 > - un **blob** : le contenu d'un fichier, sans son nom ;
 > - un **arbre** (*tree*) : la liste des fichiers d'un dossier, avec pour chacun le nom et l'empreinte de son blob ;
@@ -9125,7 +9123,7 @@ pip freeze > requirements.txt
 
 ### 6.3.7 Variables d'environnement et `PATH`
 
-Le terminal garde en mémoire des **variables** (texte nommé), que l'on affiche avec `$` : c'est ainsi que nous avons utilisé `$?` et `$HOME`. On en crée avec `NOM=valeur` (sans espaces autour du `=`) ; `export` les rend visibles aux programmes lancés ensuite.
+Le terminal garde en mémoire des **variables** (texte nommé), que l'on affiche avec `$` : c'est ainsi que nous avons utilisé `$?` et `$DONNEES`. On en crée avec `NOM=valeur` (sans espaces autour du `=`) ; `export` les rend visibles aux programmes lancés ensuite.
 
 ```bash
 export TAUX_TVA=0.19
@@ -9210,7 +9208,7 @@ Sous Linux et macOS, le programme **cron** exécute des commandes à heure fixe.
 
 ```bash
 # minute heure jour mois jour-semaine   commande
-0 7 * * *  cd ~/etude-ventes && bash scripts/rapport.sh donnees/commandes.csv
+0 7 * * *  cd ~/atelier/etude-ventes && bash scripts/rapport.sh donnees/commandes.csv
 ```
 
 (*Non exécuté : la table cron appartient à l'utilisateur de la machine, et le résultat ne se verrait qu'à 7 h.*) Le `*` signifie « toutes les valeurs ». Sous Windows, l'équivalent est le *Planificateur de tâches*. Dans le cloud, on utilise des services d'orchestration plus riches (comme Airflow), que vous rencontrerez dans les volumes suivants de la série.
@@ -9384,7 +9382,7 @@ df = pd.read_csv(sys.argv[1])
 m = df["montant"]
 print('---\ntitle: "Les ventes de la boutique"\nlang: fr\n---\n')
 print(f"Le fichier contient **{len(df)} commandes** ; le montant moyen est de "
-      f"**{m.mean():.2f} $**, la médiane de **{m.median():.2f} $**.")
+      f"**{m.mean():.2f} $**, la médiane de **{m.median():.2f} $**.\n")
 for canal, g in df.groupby("canal"):
     print(f"- {canal} : {len(g)} commandes, panier moyen {g['montant'].mean():.2f} $")
 FIN
@@ -9399,6 +9397,7 @@ lang: fr
 ---
 
 Le fichier contient **400 commandes** ; le montant moyen est de **60.25 $**, la médiane de **51.00 $**.
+
 - Boutique : 114 commandes, panier moyen 74.81 $
 - Réseaux : 138 commandes, panier moyen 49.01 $
 - Site : 148 commandes, panier moyen 59.50 $
@@ -9452,7 +9451,7 @@ pandoc --standalone rapports/rapport-ventes.md -o rapports/rapport-ventes.html
 
 **`make` affiche chaque commande qu'il lance** : le premier appel refait les **deux** étapes, le deuxième répond qu'il n'y a **rien à faire**, et, quand on « touche » le fichier de données, les **deux** étapes sont de nouveau déclenchées.
 
-> 💡 **Le grand intérêt.** Il suffit de modifier le texte du rapport, et seule la conversion se refait. Dans un grand projet, c'est un gain de temps considérable, et, surtout, **la documentation de la chaîne de traitement** est le `Makefile` lui-même : un lecteur voit d'un coup d'œil de quoi dépend quoi. Le `README` du projet peut alors se résumer à : « Pour tout reproduire : `make` ».
+> 💡 **Le grand intérêt.** Seul ce qui dépend d'une modification est refait. Si le rapport Markdown est déjà à jour, `make` ne relance que la conversion manquante ; si rien n'a changé, il ne fait rien. Dans un grand projet, c'est un gain de temps considérable, et, surtout, **la documentation de la chaîne de traitement** est le `Makefile` lui-même : un lecteur voit d'un coup d'œil de quoi dépend quoi. Le `README` du projet peut alors se résumer à : « Pour tout reproduire : `make` ».
 
 ### 6.5.6 Les outils « tout-en-un » : R Markdown et Quarto
 
@@ -9468,13 +9467,13 @@ title: "Les ventes de la boutique"
 format: html
 ---
 
-Le montant moyen est de `{python} round(moyenne, 2)` $.
-
 ```{python}
 import pandas as pd
 df = pd.read_csv("donnees/commandes.csv")
 moyenne = df["montant"].mean()
 ```
+
+Le montant moyen est de `{python} round(moyenne, 2)` $.
 ~~~
 
 ```bash
@@ -9560,8 +9559,8 @@ Ce dernier chapitre court **fixe l'essentiel** de chaque chapitre en quelques li
 
 | Chapitre | Ce que vous devez emporter |
 |--|----------|
-| **1. Mathématiques** | Un vecteur est une liste de nombres *et* une flèche ; une matrice **transforme** l'espace. Les valeurs propres disent de combien une direction est étirée, la SVD en donne la meilleure approximation. La dérivée mesure un taux de variation, le **gradient** pointe vers la plus forte montée : on **descend** dans l'opposé pour optimiser. Les ordinateurs calculent avec des approximations (`0,1 + 0,2 ≠ 0,3`) : on compare avec une tolérance. |
-| **2. Probabilités** | Une probabilité mesure l'incertitude ; la **formule de Bayes** met à jour une croyance quand on observe un fait (et une alerte rare est souvent une fausse alerte). Les **lois** (Bernoulli, binomiale, Poisson, normale…) sont des modèles ; l'espérance et la variance les résument. La **loi des grands nombres** dit que la moyenne converge ; le **théorème central limite** dit comment elle fluctue (en $\sigma/\sqrt n$). |
+| **1. Mathématiques** | Un vecteur est une liste de nombres *et* une flèche ; une matrice **transforme** l'espace. Les valeurs propres disent de combien une direction est étirée, la SVD donne la meilleure approximation simplifiée d'un tableau. La dérivée mesure un taux de variation, le **gradient** pointe vers la plus forte montée : on **descend** dans l'opposé pour optimiser. Les ordinateurs calculent avec des approximations (`0,1 + 0,2 ≠ 0,3`) : on compare avec une tolérance. |
+| **2. Probabilités** | Une probabilité mesure l'incertitude ; la **formule de Bayes** met à jour une croyance quand on observe un fait (et une alerte sur un événement rare est souvent une fausse alerte). Les **lois** (Bernoulli, binomiale, Poisson, normale…) sont des modèles ; l'espérance et la variance les résument. La **loi des grands nombres** dit que la moyenne converge ; le **théorème central limite** dit comment elle fluctue (en $\sigma/\sqrt n$). |
 | **3. Statistique** | **Dessiner avant de calculer.** Un estimateur se juge à son biais et à sa variance. Un **intervalle de confiance** quantifie l'incertitude ; une **p-valeur** n'est *pas* la probabilité que l'hypothèse soit vraie ; « significatif » n'est pas « important ». Tester plusieurs fois impose de **corriger** (Bonferroni, Holm, Benjamini-Hochberg). Le bootstrap et les tests de permutation fonctionnent sans hypothèse de loi. |
 | **4. Programmation** | Python pour tout faire, R pour comparer. Une **bonne structure de données** (dictionnaire, ensemble) vaut mieux qu'un calcul plus rapide. **Vectorisez** avec NumPy et pandas au lieu de boucler. Un graphique répond à **une question** et ne ment pas (axes honnêtes). Un test automatique est un filet de sécurité. |
 | **5. SQL** | Une base **relationnelle** sépare l'information en tables reliées par des clés. `WHERE` filtre les lignes, `HAVING` filtre les groupes. `LEFT JOIN` garde les lignes sans correspondance, `NULL` se teste avec `IS NULL`. Les **fonctions fenêtres** calculent sans écraser les lignes ; les **CTE** donnent un nom à chaque étape. Normaliser évite la redondance et les incohérences. |

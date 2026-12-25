@@ -31,7 +31,7 @@ Tout le chapitre repose sur **un seul tableau de 400 commandes**. Il est **simul
 | `canal` | qualitative nominale | canal de vente : `Boutique`, `Site` ou `Réseaux` (réseaux sociaux), tirés avec les probabilités 25 %, 35 %, 40 % |
 | `montant` | quantitative continue | montant de la commande en \$ (loi log-normale, plus élevé en boutique) |
 | `livraison` | quantitative discrète | délai de livraison en jours (0 pour un retrait en boutique) |
-| `satisfaction` | qualitative ordinale | note de 1 à 5, qui baisse d'environ 0,18 point par jour de retard |
+| `satisfaction` | qualitative ordinale | note de 1 à 5, qui baisse d'environ 0,18 point par jour de délai |
 
 ```python hide
 import numpy as np
@@ -244,7 +244,7 @@ print("Spearman (livraison, satisfaction) :", round(rho_s, 2))
 Spearman (livraison, satisfaction) : -0.51
 ```
 
-> 🧪 **Le quartet d'Anscombe : pourquoi on dessine toujours.** En 1973, le statisticien Francis Anscombe a construit **quatre jeux de données** qui ont exactement les mêmes moyennes, variances, corrélation et droite de régression… mais des formes totalement différentes.
+> 🧪 **Le quartet d'Anscombe : pourquoi on dessine toujours.** En 1973, le statisticien Francis Anscombe a construit **quatre jeux de données** qui ont presque exactement les mêmes moyennes, variances, corrélation et droite de régression… mais des formes totalement différentes.
 
 ```python hide
 x = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5]
@@ -267,7 +267,7 @@ jeu III: moy x = 9.00  moy y = 7.50  corr = 0.816  droite : y = 0.50 x + 3.00
 jeu IV : moy x = 9.00  moy y = 7.50  corr = 0.817  droite : y = 0.50 x + 3.00
 ```
 
-Les quatre jeux ont la même moyenne en $x$ (9,00), la même moyenne en $y$ (7,50), la même corrélation (0,816) et la même droite de régression ($y=3+0{,}5\,x$). Voici pourtant les quatre jeux :
+Les quatre jeux ont la même moyenne en $x$ (9,00), la même moyenne en $y$ (7,50), la même corrélation à un millième près (0,816 ou 0,817) et la même droite de régression ($y=3+0{,}5\,x$). Voici pourtant les quatre jeux :
 
 ![Le quartet d'Anscombe : mêmes statistiques, formes radicalement différentes. I : relation linéaire ordinaire. II : relation courbe. III : une valeur atypique fausse la droite. IV : un seul point (à droite) crée toute la corrélation.](figures/ch03-anscombe.png)
 

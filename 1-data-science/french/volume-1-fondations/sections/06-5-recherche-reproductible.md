@@ -96,7 +96,7 @@ df = pd.read_csv(sys.argv[1])
 m = df["montant"]
 print('---\ntitle: "Les ventes de la boutique"\nlang: fr\n---\n')
 print(f"Le fichier contient **{len(df)} commandes** ; le montant moyen est de "
-      f"**{m.mean():.2f} $**, la médiane de **{m.median():.2f} $**.")
+      f"**{m.mean():.2f} $**, la médiane de **{m.median():.2f} $**.\n")
 for canal, g in df.groupby("canal"):
     print(f"- {canal} : {len(g)} commandes, panier moyen {g['montant'].mean():.2f} $")
 FIN
@@ -111,6 +111,7 @@ lang: fr
 ---
 
 Le fichier contient **400 commandes** ; le montant moyen est de **60.25 $**, la médiane de **51.00 $**.
+
 - Boutique : 114 commandes, panier moyen 74.81 $
 - Réseaux : 138 commandes, panier moyen 49.01 $
 - Site : 148 commandes, panier moyen 59.50 $
@@ -168,7 +169,7 @@ pandoc --standalone rapports/rapport-ventes.md -o rapports/rapport-ventes.html
 
 **`make` affiche chaque commande qu'il lance** : le premier appel refait les **deux** étapes, le deuxième répond qu'il n'y a **rien à faire**, et, quand on « touche » le fichier de données, les **deux** étapes sont de nouveau déclenchées.
 
-> 💡 **Le grand intérêt.** Il suffit de modifier le texte du rapport, et seule la conversion se refait. Dans un grand projet, c'est un gain de temps considérable, et, surtout, **la documentation de la chaîne de traitement** est le `Makefile` lui-même : un lecteur voit d'un coup d'œil de quoi dépend quoi. Le `README` du projet peut alors se résumer à : « Pour tout reproduire : `make` ».
+> 💡 **Le grand intérêt.** Seul ce qui dépend d'une modification est refait. Si le rapport Markdown est déjà à jour, `make` ne relance que la conversion manquante ; si rien n'a changé, il ne fait rien. Dans un grand projet, c'est un gain de temps considérable, et, surtout, **la documentation de la chaîne de traitement** est le `Makefile` lui-même : un lecteur voit d'un coup d'œil de quoi dépend quoi. Le `README` du projet peut alors se résumer à : « Pour tout reproduire : `make` ».
 
 ### 6.5.6 Les outils « tout-en-un » : R Markdown et Quarto
 
@@ -184,13 +185,13 @@ title: "Les ventes de la boutique"
 format: html
 ---
 
-Le montant moyen est de `{python} round(moyenne, 2)` $.
-
 ```{python}
 import pandas as pd
 df = pd.read_csv("donnees/commandes.csv")
 moyenne = df["montant"].mean()
 ```
+
+Le montant moyen est de `{python} round(moyenne, 2)` $.
 ~~~
 
 ```bash noexec

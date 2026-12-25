@@ -1,4 +1,4 @@
-"""Base SQLite de la boutique (chapitre 5) : identique au code imprimé en 5.1.3.
+"""Base SQLite de la boutique (chapitre 5) : la section 5.1.3 en imprime un extrait.
 Usage : from base_sql import construire ; con = construire()   (lit donnees/commandes.csv)"""
 import sqlite3
 

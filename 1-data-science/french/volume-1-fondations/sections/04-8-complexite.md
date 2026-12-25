@@ -156,7 +156,7 @@ liste    : n x100 -> le temps est multiplié par un ordre de 100 (entre 30 et 30
 ensemble : n x100 -> le temps reste du même ordre (rapport < 5) : True
 ```
 
-Le test confirme que la liste a un temps proportionnel à $n$ (multiplier $n$ par 100 multiplie le temps par un nombre de l'ordre de 100), alors que l'ensemble est **insensible** à la taille (rapport proche de 1). Le gain n'est pas de 20 % : à $n=100\,000$, la figure (b) ci-dessous montre un écart de **plusieurs ordres de grandeur** entre les deux courbes.
+Le test confirme que la liste a un temps proportionnel à $n$ (multiplier $n$ par 100 multiplie le temps par un nombre de l'ordre de 100), alors que l'ensemble est **insensible** à la taille (rapport proche de 1). Le gain n'est pas de 20 % : à $n=100\,000$, la figure (b) ci-dessus montre un écart de **plusieurs ordres de grandeur** entre les deux courbes.
 
 > 💡 **Un réflexe à retenir.** Vous avez une liste de 100 000 clients à vérifier contre une liste de 50 000 clients « actifs ». Écrire `[c for c in clients if c in actifs]` avec `actifs` en **liste** fait jusqu'à $100\,000\times50\,000=5\cdot10^9$ comparaisons. Une seule ligne, `actifs = set(actifs)`, ramène cela à $\approx100\,000$ opérations. C'est probablement l'optimisation la plus rentable de toute la data science pratique.
 
@@ -193,13 +193,13 @@ for nom, f, tailles in [("naïf (paires)", doublons_naif, [1_000, 2_000, 4_000])
     t = [temps(lambda ids=ids: f(ids), 1) for ids in jeux]
     r1, r2 = t[1] / t[0], t[2] / t[1]
     attendu = (2.5, 6) if "paires" in nom else (1.3, 3.5)          # quadratique : proche de 4 ; linéaire : proche de 2
-    print(f"{nom} : n x2 -> temps x2 en ordre de grandeur attendu {attendu} :", attendu[0] < r1 < attendu[1] and attendu[0] < r2 < attendu[1])
+    print(f"{nom} : n x2 -> rapport des temps dans l'intervalle attendu {attendu} :", attendu[0] < r1 < attendu[1] and attendu[0] < r2 < attendu[1])
 ```
 <!--sortie-->
 ```text
 même résultat sur un petit exemple : [4, 8] [4, 8]
-naïf (paires) : n x2 -> temps x2 en ordre de grandeur attendu (2.5, 6) : True
-ensemble      : n x2 -> temps x2 en ordre de grandeur attendu (1.3, 3.5) : True
+naïf (paires) : n x2 -> rapport des temps dans l'intervalle attendu (2.5, 6) : True
+ensemble      : n x2 -> rapport des temps dans l'intervalle attendu (1.3, 3.5) : True
 ```
 
 La version par paires est **quadratique** : doubler $n$ multiplie le temps par un nombre proche de 4. La version à un passage est **linéaire** : doubler $n$ multiplie le temps par un nombre proche de 2 (un peu plus, parfois, à cause de la mémoire cache de l'ordinateur). Les mesures sont bruitées : relancez le bloc plusieurs fois et vous verrez ces rapports fluctuer légèrement, mais pas changer d'ordre de grandeur.
@@ -386,7 +386,7 @@ Le rapport du profileur désigne immédiatement le coupable : `doublons_naif` (n
 
 ### 4.8.7 Un exemple : les paires de produits achetés ensemble
 
-Retour à la boutique. La gérante voudrait savoir quels produits sont **souvent achetés ensemble** pour proposer des offres groupées. Son catalogue contient 40 produits. Première idée : examiner **tous les paniers possibles** de 10 produits... Souvenez-vous du 1.6 : il y en a $\binom{40}{10}=847\,660\,528$. Même à un million de paniers examinés par seconde, cela fait plus de 14 minutes *pour une seule taille de panier*, et le nombre de sous-ensembles totaux est $2^{40}\approx 10^{12}$. Mais la gérante n'a pas besoin de tous les paniers **possibles** : seulement des paniers **réellement achetés**. Il suffit de compter, panier par panier, les paires qu'il contient : la complexité dépend alors de la taille des données, pas de la taille de l'univers des possibles. Ici, `paniers` est une liste de 20 000 paniers simulés (de 2 à 5 produits chacun), dont 15 % contiennent le couple de produits 7 et 12.
+Retour à la boutique. La gérante voudrait savoir quels produits sont **souvent achetés ensemble** pour proposer des offres groupées. Son catalogue contient 40 produits. Première idée : examiner **tous les paniers possibles** de 10 produits... Souvenez-vous du 1.6 : il y en a $\binom{40}{10}=847\,660\,528$. Même à un million de paniers examinés par seconde, cela fait plus de 14 minutes *pour une seule taille de panier*, et le nombre de sous-ensembles totaux est $2^{40}\approx 10^{12}$. Mais la gérante n'a pas besoin de tous les paniers **possibles** : seulement des paniers **réellement achetés**. Il suffit de compter, panier par panier, les paires qu'il contient : la complexité dépend alors de la taille des données, pas de la taille de l'univers des possibles. Ici, `paniers` est une liste de 20 000 paniers simulés (de 2 à 5 produits tirés au hasard pour chacun) ; dans 15 % d'entre eux, on a ajouté le couple de produits 7 et 12.
 
 ```python hide
 from collections import Counter
@@ -441,7 +441,7 @@ les 3 paires les plus fréquentes :
    produits (5, 12) : 392 paniers (2.0 %)
 ```
 
-En à peine plus de 120 000 opérations (au lieu de plusieurs centaines de millions), le couple $(7,12)$ ressort nettement : c'est l'association que nous avions planifiée dans la simulation, et les autres paires, simplement dues au hasard, ont des effectifs bien plus faibles. La méthode est **linéaire** en nombre de paniers (chaque panier de $k$ produits fournit $\binom k2$ paires, et $k\le 5$ ici). C'est exactement l'idée derrière les algorithmes de recommandation (« règles d'association ») : on compte ce qui s'est vraiment passé, on n'explore pas ce qui aurait pu se passer.
+En à peine plus de 120 000 opérations (au lieu de plusieurs centaines de millions), le couple $(7,12)$ ressort nettement : c'est l'association que nous avions planifiée dans la simulation, et les autres paires, simplement dues au hasard, ont des effectifs bien plus faibles. La méthode est **linéaire** en nombre de paniers (chaque panier de $k$ produits fournit $\binom k2$ paires, et $k\le 7$ ici). C'est exactement l'idée derrière les algorithmes de recommandation (« règles d'association ») : on compte ce qui s'est vraiment passé, on n'explore pas ce qui aurait pu se passer.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.8 (règles d'association : support, confiance, lift) ; exercice 4.14 (coût d'un algorithme).
 
@@ -451,6 +451,6 @@ En à peine plus de 120 000 opérations (au lieu de plusieurs centaines de milli
 > - De la plus lente à la plus rapide : $O(2^n)$ (impraticable dès $n\approx 50$), $O(n^2)$, $O(n\log n)$, $O(n)$, $O(\log n)$, $O(1)$.
 > - **Structure de données = complexité.** Chercher dans une liste est $O(n)$, dans un `set` ou un dictionnaire $O(1)$ ; une liste triée permet la recherche binaire en $O(\log n)$.
 > - **Test du doublement** : $n$ double, temps ×2 → linéaire ; ×4 → quadratique.
-> - **Vectorisez** : NumPy et pandas battent les boucles Python de plusieurs ordres de grandeur, à complexité égale.
+> - **Vectorisez** : NumPy et pandas sont des dizaines, voire des centaines de fois plus rapides que les boucles Python, à complexité égale.
 > - **Mémoïsation** (`@lru_cache`) : échanger de la mémoire contre du temps, en ne calculant jamais deux fois la même chose.
 > - **Mesurez, ne devinez pas** : profilez (`cProfile`), trouvez le goulot, changez d'algorithme, remesurez. Les durées varient d'une machine à l'autre ; les ordres de grandeur et les rapports, non.

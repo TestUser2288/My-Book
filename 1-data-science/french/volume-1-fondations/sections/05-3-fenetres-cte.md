@@ -25,7 +25,7 @@ LIMIT 6;
            6     Site     39.8             59.50 -19.70
 ```
 
-Chaque commande est toujours là, et trois colonnes se sont ajoutées. Par exemple, la commande n° 1 (boutique, 44,80 \$) est 30,01 \$ **en dessous** du panier moyen de la boutique (74,81 \$), alors que la commande n° 3 (Réseaux, 88,20 \$) est 39,19 \$ **au-dessus** de celui du canal Réseaux (49,01 \$). Une commande de 88 \$ est « grosse » sur le canal Réseaux mais « moyenne » en boutique : l'écart à son propre canal est plus parlant que le montant brut.
+Chaque commande est toujours là, et deux colonnes se sont ajoutées. Par exemple, la commande n° 1 (boutique, 44,80 \$) est 30,01 \$ **en dessous** du panier moyen de la boutique (74,81 \$), alors que la commande n° 3 (Réseaux, 88,20 \$) est 39,19 \$ **au-dessus** de celui du canal Réseaux (49,01 \$). Une commande de 88 \$ est « grosse » sur le canal Réseaux mais « moyenne » en boutique : l'écart à son propre canal est plus parlant que le montant brut.
 
 La syntaxe est toujours : **`fonction(...) OVER ( PARTITION BY ... ORDER BY ... cadre )`**.
 

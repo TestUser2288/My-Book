@@ -828,7 +828,7 @@ Formellement, $f$ est **convexe** si, pour deux points quelconques $\mathbf{x}$ 
 
 $$f\bigl(t\,\mathbf{x} + (1-t)\,\mathbf{y}\bigr) \;\le\; t\,f(\mathbf{x}) + (1-t)\,f(\mathbf{y}).$$
 
-Graphiquement : **la corde qui relie deux points de la courbe est toujours au-dessus de la courbe**. Pour une fonction d'une variable deux fois dérivable, c'est équivalent à $f''(x) \ge 0$ partout.
+Graphiquement : **la corde qui relie deux points de la courbe ne passe jamais sous la courbe**. Pour une fonction d'une variable deux fois dérivable, c'est équivalent à $f''(x) \ge 0$ partout.
 
 | Fonction | $f''$ | Convexe ? |
 |---|---|---|
@@ -912,7 +912,7 @@ Peut-on prévoir ce comportement ? Oui, et c'est instructif :
 >
 > Avec $\eta = 0{,}1$, le facteur vaut $0{,}8$ : on réduit l'erreur de 20 % à chaque pas ($x_1 - 3 = 0{,}8 \times (-3) = -2{,}4$, soit $x_1 = 0{,}6$ ✔). Le cas $\eta = 0{,}5$ donne un facteur 0 : convergence **en un seul pas** (c'est le pas idéal, égal à l'inverse de la courbure $f'' = 2$). Pour $\eta > 1$, le facteur dépasse 1 en valeur absolue : l'erreur **grandit** à chaque pas. $\blacksquare$
 
-Voici les cinq premiers pas, pour cinq valeurs de $\eta$ (départ $x_0 = 0$) :
+Voici les six premiers pas, pour cinq valeurs de $\eta$ (départ $x_0 = 0$) :
 
 | $\eta$ | $x_0$ | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ | $x_6$ |
 |---|---|---|---|---|---|---|---|
@@ -1197,7 +1197,7 @@ False
 0.2999999999999999888977698
 ```
 
-Les nombres décimaux de Python (type `float`) suivent la norme IEEE 754 en **double précision** : 64 bits, soit environ **16 chiffres significatifs**. L'erreur relative maximale d'un arrondi est appelée **epsilon machine** ; elle vaut environ $2{,}2\times10^{-16}$.
+Les nombres décimaux de Python (type `float`) suivent la norme IEEE 754 en **double précision** : 64 bits, soit environ **16 chiffres significatifs**. L'écart entre 1 et le nombre représentable suivant, qui fixe l'échelle des erreurs d'arrondi, est appelé **epsilon machine** ; il vaut environ $2{,}2\times10^{-16}$.
 
 
 > ✅ **Règle d'or.** On ne compare **jamais** deux flottants avec `==`. On teste s'ils sont *proches* :
@@ -1285,7 +1285,7 @@ Certains problèmes sont intrinsèquement sensibles : un minuscule changement de
 
 $$\kappa(\mathbf{A}) = \frac{\sigma_{\max}}{\sigma_{\min}},$$
 
-le rapport entre sa plus grande et sa plus petite valeur singulière (section 1.1.4). Si $\kappa$ est grand, la matrice est « presque singulière » : c'est exactement le cas de la **multicollinéarité** vue au 1.1.
+le rapport entre sa plus grande et sa plus petite valeur singulière (section 1.1.4). Si $\kappa$ est grand, la matrice est « presque singulière » : c'est exactement le cas de la **multicolinéarité** vue au 1.1.
 
 Voici un système $\mathbf{A}\mathbf{x}=\mathbf{b}$ dont les deux équations sont presque identiques :
 
@@ -1341,12 +1341,12 @@ Pour calculer $\sqrt{2}$, on cherche le zéro de $f(x) = x^2 - 2$, avec $f'(x) =
 | 5 | 1,414213562373095 | 0 |
 
 
-Le nombre de chiffres justes **double** à chaque étape (on parle de convergence quadratique). C'est ainsi que votre calculatrice calcule vraiment les racines carrées.
+Le nombre de chiffres justes **double** à peu près à chaque étape (on parle de convergence quadratique). Des routines rapides de calcul de racines carrées reposent sur cette idée.
 
 **La dichotomie.** Plus lente mais beaucoup plus robuste : si $f$ est continue et change de signe entre $a$ et $b$, il existe un zéro entre les deux. On coupe l'intervalle en deux, on garde la moitié qui change de signe, et on recommence. L'erreur est divisée par 2 à chaque tour.
 
 
-Pour $\sqrt{2}$ sur l'intervalle $[0, 2]$ avec une tolérance de $10^{-10}$, il faut 35 étapes à la dichotomie, contre 5 à Newton, pour une précision comparable. Newton est rapide mais peut diverger si on part mal ; la dichotomie est lente mais ne rate jamais. Les bibliothèques (`scipy.optimize.brentq`) combinent les deux.
+Pour $\sqrt{2}$ sur l'intervalle $[0, 2]$ avec une tolérance de $10^{-10}$, il faut 35 étapes à la dichotomie, contre 5 à Newton. Newton est rapide mais peut diverger si on part mal ; la dichotomie est lente mais ne rate jamais. Les bibliothèques proposent des méthodes qui combinent la sûreté de la dichotomie et des pas plus rapides (`scipy.optimize.brentq`).
 
 > ✅ **À retenir (analyse numérique).**
 >
@@ -1439,7 +1439,7 @@ $$\mathbf{A} = \begin{pmatrix} 0&1&0&1&0\\ 1&0&1&0&1\\ 0&1&0&0&1\\ 1&0&0&0&0\\ 0
 Elle est **symétrique** : si le bol est lié au tapis, le tapis est lié au bol.
 
 
-> 📐 **Propriété remarquable : les puissances de $\mathbf{A}$ comptent les chemins.** L'élément $(\mathbf{A}^k)_{ij}$ est le **nombre de chemins de longueur $k$** entre $i$ et $j$.
+> 📐 **Propriété remarquable : les puissances de $\mathbf{A}$ comptent les chemins.** L'élément $(\mathbf{A}^k)_{ij}$ est le **nombre de chemins de longueur $k$** entre $i$ et $j$ (un chemin peut repasser par un même sommet).
 >
 > *Preuve pour $k=2$.* Par définition du produit matriciel, $(\mathbf{A}^2)_{ij}=\sum_{m} A_{im}A_{mj}$. Le terme $A_{im}A_{mj}$ vaut 1 exactement quand $i$—$m$ et $m$—$j$ sont deux arêtes, c'est-à-dire quand $m$ est un intermédiaire possible. La somme compte donc les intermédiaires, c'est-à-dire les chemins en deux pas. Le cas général se démontre par récurrence sur $k$ avec le même argument. $\blacksquare$
 

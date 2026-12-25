@@ -494,7 +494,7 @@ Un questionnaire envoyé à 60 clients donne 18 « très satisfaits ». Calculez
 
 Le transporteur promet un délai moyen de 3 jours. Sur 25 colis, on mesure en moyenne 3,6 jours avec un écart-type de 1,5 jour. (a) Testez $H_0:\mu=3$ contre $H_1:\mu\neq3$ à 5 %. (b) Que change un test unilatéral $H_1:\mu>3$ ? (c) Peut-on dire que le transporteur respecte sa promesse ?
 
-### Exercice 3.7 ⭐⭐ — Un test A/B (section 3.4 et 3.5 du livre)
+### Exercice 3.7 ⭐⭐ — Un test A/B (sections 3.4 et 3.5 du livre)
 
 Version A : 45 achats sur 500 visiteurs. Version B : 66 achats sur 500 visiteurs. (a) B est-elle meilleure, à 5 % ? (b) Donnez un IC de la différence. (c) Quelle était la puissance de ce test si le vrai écart est celui observé ?
 
@@ -522,7 +522,7 @@ Trois commandes du site : $12,\,15,\,14$ \$ ; trois commandes de la boutique : $
 
 ### Corrigé 3.1
 
-Moyenne : $187/8=23{,}375$. Triées : $12,15,15,18,20,22,25,60$ : la médiane est $(18+20)/2=19$. Mode : 15. Écart-type ($n-1$) : voir le code (≈ 15,4). Les quartiles (méthode de NumPy) donnent un IQR de 7,75. La **médiane** (19) est la plus représentative : la moyenne (23,4) est tirée vers le haut par la commande de 60 \$ (valeur extrême), qui est supérieure de plus du double au reste.
+Moyenne : $187/8=23{,}375$. Triées : $12,15,15,18,20,22,25,60$ : la médiane est $(18+20)/2=19$. Mode : 15. Écart-type ($n-1$) : voir le code (≈ 15,4). Les quartiles (méthode de NumPy) donnent un IQR de 7,75. La **médiane** (19) est la plus représentative : la moyenne (23,4) est tirée vers le haut par la commande de 60 \$ (valeur extrême), plus de deux fois plus élevée que toutes les autres.
 
 ```python
 import numpy as np
@@ -623,7 +623,7 @@ IC95 % : [ 2.98 ; 4.22 ]
 
 ### Corrigé 3.7
 
-(a) $\hat p_A=0{,}09$, $\hat p_B=0{,}132$, $\hat p=\frac{111}{1000}=0{,}111$. $z=\dfrac{0{,}042}{\sqrt{0{,}111\times0{,}889\times(2/500)}}=\dfrac{0{,}042}{0{,}01987}\approx2{,}11$, $p\approx0{,}035$ : significatif à 5 %. (b) Erreur-type non regroupée $\approx0{,}0194$, donc IC $=0{,}042\pm0{,}039=[0{,}003\,;\,0{,}081]$ : l'écart est positif, mais très imprécis (de 0,3 à 8 points !). (c) La puissance, si le vrai écart est celui observé, est d'environ 56 % : l'expérience était sous-dimensionnée (voir le code).
+(a) $\hat p_A=0{,}09$, $\hat p_B=0{,}132$, $\hat p=\frac{111}{1000}=0{,}111$. $z=\dfrac{0{,}042}{\sqrt{0{,}111\times0{,}889\times(2/500)}}=\dfrac{0{,}042}{0{,}01987}\approx2{,}11$, $p\approx0{,}035$ : significatif à 5 %. (b) Erreur-type non regroupée $\approx0{,}0198$, donc IC $=0{,}042\pm0{,}039=[0{,}003\,;\,0{,}081]$ : l'écart est positif, mais très imprécis (de 0,3 à 8 points !). (c) La puissance, si le vrai écart est celui observé, est d'environ 56 % : l'expérience était sous-dimensionnée (voir le code).
 
 ```python
 kA, kB, n = 45, 66, 500
@@ -721,7 +721,7 @@ n pour ±2 points   : 2401
 
 ### Corrigé 3.12
 
-(a) Valeurs triées : $8,9,11,12,14,15$ ; rangs $1$ à $6$. Le premier groupe ($12,15,14$) occupe les rangs $4,6,5$ : somme $=15$. (b) Chaque commande du premier groupe dépasse chaque commande du second : $U=9$ sur $3\times3=9$ paires, donc probabilité $=1$. (c) Une seule répartition donne le premier groupe tout en haut, et une autre le met tout en bas : **2** répartitions sur 20 sont aussi extrêmes (dans les deux sens), d'où une p-valeur exacte bilatérale de $2/20=0{,}10$. Avec des groupes de 3, la plus petite p-valeur possible est donc 0,10 : **aucun test ne peut rejeter à 5 %**, même avec une séparation parfaite. Les petits échantillons manquent structurellement de puissance.
+(a) Valeurs triées : $8,9,11,12,14,15$ ; rangs $1$ à $6$. Le premier groupe ($12,15,14$) occupe les rangs $4,6,5$ : somme $=15$. (b) Chaque commande du premier groupe dépasse chaque commande du second : $U=9$ sur $3\times3=9$ paires, donc probabilité $=1$. (c) Une seule répartition donne le premier groupe tout en haut, et une autre le met tout en bas : **2** répartitions sur 20 sont aussi extrêmes (dans les deux sens), d'où une p-valeur exacte bilatérale de $2/20=0{,}10$. Avec des groupes de 3, la plus petite p-valeur possible est donc 0,10 : **aucun test de ce type ne peut rejeter à 5 %**, même avec une séparation parfaite. Les petits échantillons manquent structurellement de puissance.
 
 ```python
 A, B = np.array([12, 15, 14]), np.array([9, 8, 11])

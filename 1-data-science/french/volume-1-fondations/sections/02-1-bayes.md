@@ -150,7 +150,7 @@ Réfléchissez avant de lire : beaucoup de gens répondent « environ 95 % ». C
 
 $$P(\text{fraude}\mid\text{alerte})=\frac{95}{590}\approx0{,}161.$$
 
-**Moins de 16 %.** Une alerte sur six seulement est une vraie fraude. La formule de Bayes donne exactement la même chose :
+**À peine plus de 16 %.** Une alerte sur six seulement est une vraie fraude. La formule de Bayes donne exactement la même chose :
 
 $$P(F\mid A)=\frac{P(A\mid F)\,P(F)}{P(A\mid F)\,P(F)+P(A\mid\bar{F})\,P(\bar{F})}=\frac{0{,}95\times0{,}01}{0{,}95\times0{,}01+0{,}05\times0{,}99}=\frac{0{,}0095}{0{,}0590}\approx0{,}161.$$
 

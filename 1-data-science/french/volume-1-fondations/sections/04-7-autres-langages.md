@@ -117,7 +117,7 @@ Voici de quoi passer d'un langage à l'autre. (Les cases SAS, MATLAB et Julia so
 | Moyenne | `np.mean(x)` | `mean(x)` | `mean(x)` | `mean(x)` | `proc means` |
 | Écart-type | `np.std(x, ddof=1)` | `sd(x)` | `std(x)` | `std(x)` | `proc means std` |
 | Lire un CSV | `pd.read_csv(f)` | `read.csv(f)` | `readtable(f)` | `CSV.read(f, DataFrame)` | `proc import` |
-| Résumé par groupe | `groupby().agg()` | `group_by()` puis `summarise()` | `groupsummary` | `proc means; class` |
+| Résumé par groupe | `groupby().agg()` | `group_by()` puis `summarise()` | `groupsummary` | `groupby` puis `combine` | `proc means; class` |
 | Blocs | indentation | `{ }` | `end` | `end` | `run;` |
 
 > ⚠️ **Le piège des indices : 0 ou 1 ?** Python (comme C, Java) compte à partir de **0** ; R, MATLAB et Julia à partir de **1**. De plus, les *tranches* ne se comportent pas pareil, et l'indice négatif signifie des choses opposées. Voyez la différence entre Python et R, tous les deux exécutés :

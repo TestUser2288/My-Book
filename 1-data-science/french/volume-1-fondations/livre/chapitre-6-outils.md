@@ -158,7 +158,7 @@ bf99b1f Premier script et données (400 commandes)
 
 ### 6.1.4 Ce qu'il y a vraiment dans un commit
 
-> 📐 **Rigueur : le modèle d'objets de Git.** Un *commit* n'est pas une liste de différences : c'est une **photographie complète** du dossier, accompagnée de métadonnées et d'un **pointeur vers le commit précédent** (son *parent*). Chaque objet est stocké sous un nom qui est l'**empreinte de son contenu** (une fonction de hachage SHA-1, qui transforme n'importe quel contenu en un nombre de 40 chiffres hexadécimaux). Il y a trois sortes d'objets :
+> 📐 **Rigueur : le modèle d'objets de Git.** Un *commit* n'est pas une liste de différences : c'est une **photographie complète** du dossier, accompagnée de métadonnées et d'un **pointeur vers le commit précédent** (son *parent*). Chaque objet est stocké sous un nom qui est l'**empreinte de son contenu** (une fonction de hachage SHA-1, qui transforme n'importe quel contenu en un nombre de 40 chiffres hexadécimaux). Il y a trois sortes principales d'objets :
 >
 > - un **blob** : le contenu d'un fichier, sans son nom ;
 > - un **arbre** (*tree*) : la liste des fichiers d'un dossier, avec pour chacun le nom et l'empreinte de son blob ;
@@ -813,7 +813,7 @@ pip freeze > requirements.txt
 
 ### 6.3.7 Variables d'environnement et `PATH`
 
-Le terminal garde en mémoire des **variables** (texte nommé), que l'on affiche avec `$` : c'est ainsi que nous avons utilisé `$?` et `$HOME`. On en crée avec `NOM=valeur` (sans espaces autour du `=`) ; `export` les rend visibles aux programmes lancés ensuite.
+Le terminal garde en mémoire des **variables** (texte nommé), que l'on affiche avec `$` : c'est ainsi que nous avons utilisé `$?` et `$DONNEES`. On en crée avec `NOM=valeur` (sans espaces autour du `=`) ; `export` les rend visibles aux programmes lancés ensuite.
 
 ```bash
 export TAUX_TVA=0.19
@@ -898,7 +898,7 @@ Sous Linux et macOS, le programme **cron** exécute des commandes à heure fixe.
 
 ```bash
 # minute heure jour mois jour-semaine   commande
-0 7 * * *  cd ~/etude-ventes && bash scripts/rapport.sh donnees/commandes.csv
+0 7 * * *  cd ~/atelier/etude-ventes && bash scripts/rapport.sh donnees/commandes.csv
 ```
 
 (*Non exécuté : la table cron appartient à l'utilisateur de la machine, et le résultat ne se verrait qu'à 7 h.*) Le `*` signifie « toutes les valeurs ». Sous Windows, l'équivalent est le *Planificateur de tâches*. Dans le cloud, on utilise des services d'orchestration plus riches (comme Airflow), que vous rencontrerez dans les volumes suivants de la série.
@@ -1072,7 +1072,7 @@ df = pd.read_csv(sys.argv[1])
 m = df["montant"]
 print('---\ntitle: "Les ventes de la boutique"\nlang: fr\n---\n')
 print(f"Le fichier contient **{len(df)} commandes** ; le montant moyen est de "
-      f"**{m.mean():.2f} $**, la médiane de **{m.median():.2f} $**.")
+      f"**{m.mean():.2f} $**, la médiane de **{m.median():.2f} $**.\n")
 for canal, g in df.groupby("canal"):
     print(f"- {canal} : {len(g)} commandes, panier moyen {g['montant'].mean():.2f} $")
 FIN
@@ -1087,6 +1087,7 @@ lang: fr
 ---
 
 Le fichier contient **400 commandes** ; le montant moyen est de **60.25 $**, la médiane de **51.00 $**.
+
 - Boutique : 114 commandes, panier moyen 74.81 $
 - Réseaux : 138 commandes, panier moyen 49.01 $
 - Site : 148 commandes, panier moyen 59.50 $
@@ -1140,7 +1141,7 @@ pandoc --standalone rapports/rapport-ventes.md -o rapports/rapport-ventes.html
 
 **`make` affiche chaque commande qu'il lance** : le premier appel refait les **deux** étapes, le deuxième répond qu'il n'y a **rien à faire**, et, quand on « touche » le fichier de données, les **deux** étapes sont de nouveau déclenchées.
 
-> 💡 **Le grand intérêt.** Il suffit de modifier le texte du rapport, et seule la conversion se refait. Dans un grand projet, c'est un gain de temps considérable, et, surtout, **la documentation de la chaîne de traitement** est le `Makefile` lui-même : un lecteur voit d'un coup d'œil de quoi dépend quoi. Le `README` du projet peut alors se résumer à : « Pour tout reproduire : `make` ».
+> 💡 **Le grand intérêt.** Seul ce qui dépend d'une modification est refait. Si le rapport Markdown est déjà à jour, `make` ne relance que la conversion manquante ; si rien n'a changé, il ne fait rien. Dans un grand projet, c'est un gain de temps considérable, et, surtout, **la documentation de la chaîne de traitement** est le `Makefile` lui-même : un lecteur voit d'un coup d'œil de quoi dépend quoi. Le `README` du projet peut alors se résumer à : « Pour tout reproduire : `make` ».
 
 ### 6.5.6 Les outils « tout-en-un » : R Markdown et Quarto
 
@@ -1156,13 +1157,13 @@ title: "Les ventes de la boutique"
 format: html
 ---
 
-Le montant moyen est de `{python} round(moyenne, 2)` $.
-
 ```{python}
 import pandas as pd
 df = pd.read_csv("donnees/commandes.csv")
 moyenne = df["montant"].mean()
 ```
+
+Le montant moyen est de `{python} round(moyenne, 2)` $.
 ~~~
 
 ```bash

@@ -179,6 +179,8 @@ n =  8150 : couverture = 1.0000
 
 **Contexte.** Chaque mois, un client est Actif (A), Occasionnel (O) ou Inactif (I). La gérante a estimé la matrice de transition $\mathbf{P}$ (lignes : état actuel ; colonnes : état du mois suivant) et la contribution mensuelle moyenne de chaque état : 30 \$, 10 \$ et 0 \$. Elle envisage une campagne de relance qui ferait passer la probabilité Inactif→Actif de 0,10 à 0,20.
 
+**Étape 1 : la situation actuelle.** On calcule la loi stationnaire et le revenu mensuel moyen qu'elle donne.
+
 ```python
 import numpy as np
 P = np.array([[0.80, 0.15, 0.05],
@@ -461,7 +463,7 @@ rho = 0.7746
 ```
 
 ### Corrigé 2.9
-(a) Par le TCL, $\bar X_{100}\approx\mathcal N(45,\ 30^2/100)=\mathcal N(45,\ 3^2)$ : erreur-type 3 \$. (b) $z=(50-45)/3\approx1{,}667$, $P(\bar X>50)\approx0{,}048$. (c) $\sigma/\sqrt n<1\iff n>900$. (d) Pour la simulation, une exponentielle de moyenne 45 a un écart-type de **45** (pas 30) : elle ne convient pas. On utilise une loi Gamma de moyenne 45 et d'écart-type 30 (forme $k=(45/30)^2=2{,}25$, échelle $\theta=30^2/45=20$). La simulation donne 5,1 % contre 4,8 % par le TCL : l'écart vient de l'asymétrie résiduelle à $n=100$.
+(a) Par le TCL, $\bar X_{100}\approx\mathcal N(45,\ 30^2/100)=\mathcal N(45,\ 3^2)$ : erreur-type 3 \$. (b) $z=(50-45)/3\approx1{,}667$, $P(\bar X>50)\approx0{,}048$. (c) $\sigma/\sqrt n<1\iff n>900$, donc au moins 901 clients. (d) Pour la simulation, une exponentielle de moyenne 45 a un écart-type de **45** (pas 30) : elle ne convient pas. On utilise une loi Gamma de moyenne 45 et d'écart-type 30 (forme $k=(45/30)^2=2{,}25$, échelle $\theta=30^2/45=20$). La simulation donne 5,1 % contre 4,8 % par le TCL : l'écart vient de l'asymétrie résiduelle à $n=100$.
 
 ```python
 print("(b) TCL :", round(stats.norm(45, 3).sf(50), 4))
@@ -469,14 +471,14 @@ rng = np.random.default_rng(9)
 echantillons = rng.gamma(shape=2.25, scale=20, size=(100_000, 100))
 print("moyenne, écart-type du panier simulé :", echantillons.mean().round(2), echantillons.std().round(2))
 print("(b) simulée :", round((echantillons.mean(axis=1) > 50).mean(), 4))
-print("(c) n minimal :", (30 / 1) ** 2)
+print("(c) n doit dépasser :", (30 / 1) ** 2)
 ```
 <!--sortie-->
 ```text
 (b) TCL : 0.0478
 moyenne, écart-type du panier simulé : 45.01 30.0
 (b) simulée : 0.0512
-(c) n minimal : 900.0
+(c) n doit dépasser : 900.0
 ```
 
 ### Corrigé 2.10

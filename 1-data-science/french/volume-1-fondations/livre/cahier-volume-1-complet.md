@@ -33,7 +33,7 @@ Chaque exercice indique la **section du livre** qu'il met en pratique, pour que 
 
 ## Les données et l'environnement
 
-Les applications utilisent les jeux de données du dossier `donnees/` : un tableau de commandes de la boutique (`commandes.csv`, 400 lignes) et une petite base SQL (`boutique.db`). Tout est fictif et généré avec une graine fixe : vous retrouverez exactement les mêmes nombres que dans le cahier.
+À partir du chapitre 3, les applications utilisent les jeux de données du dossier `donnees/` : un tableau de commandes de la boutique (`commandes.csv`, 400 lignes) et une petite base SQL (`boutique.db`). Tout est fictif et généré avec une graine fixe : vous retrouverez exactement les mêmes nombres que dans le cahier.
 
 Pour exécuter le code, installez l'environnement décrit dans l'avant-propos du livre (non exécuté ici, car il installe des paquets sur *votre* machine) :
 
@@ -1254,6 +1254,8 @@ n =  8150 : couverture = 1.0000
 
 **Contexte.** Chaque mois, un client est Actif (A), Occasionnel (O) ou Inactif (I). La gérante a estimé la matrice de transition $\mathbf{P}$ (lignes : état actuel ; colonnes : état du mois suivant) et la contribution mensuelle moyenne de chaque état : 30 \$, 10 \$ et 0 \$. Elle envisage une campagne de relance qui ferait passer la probabilité Inactif→Actif de 0,10 à 0,20.
 
+**Étape 1 : la situation actuelle.** On calcule la loi stationnaire et le revenu mensuel moyen qu'elle donne.
+
 ```python
 import numpy as np
 P = np.array([[0.80, 0.15, 0.05],
@@ -1536,7 +1538,7 @@ rho = 0.7746
 ```
 
 ### Corrigé 2.9
-(a) Par le TCL, $\bar X_{100}\approx\mathcal N(45,\ 30^2/100)=\mathcal N(45,\ 3^2)$ : erreur-type 3 \$. (b) $z=(50-45)/3\approx1{,}667$, $P(\bar X>50)\approx0{,}048$. (c) $\sigma/\sqrt n<1\iff n>900$. (d) Pour la simulation, une exponentielle de moyenne 45 a un écart-type de **45** (pas 30) : elle ne convient pas. On utilise une loi Gamma de moyenne 45 et d'écart-type 30 (forme $k=(45/30)^2=2{,}25$, échelle $\theta=30^2/45=20$). La simulation donne 5,1 % contre 4,8 % par le TCL : l'écart vient de l'asymétrie résiduelle à $n=100$.
+(a) Par le TCL, $\bar X_{100}\approx\mathcal N(45,\ 30^2/100)=\mathcal N(45,\ 3^2)$ : erreur-type 3 \$. (b) $z=(50-45)/3\approx1{,}667$, $P(\bar X>50)\approx0{,}048$. (c) $\sigma/\sqrt n<1\iff n>900$, donc au moins 901 clients. (d) Pour la simulation, une exponentielle de moyenne 45 a un écart-type de **45** (pas 30) : elle ne convient pas. On utilise une loi Gamma de moyenne 45 et d'écart-type 30 (forme $k=(45/30)^2=2{,}25$, échelle $\theta=30^2/45=20$). La simulation donne 5,1 % contre 4,8 % par le TCL : l'écart vient de l'asymétrie résiduelle à $n=100$.
 
 ```python
 print("(b) TCL :", round(stats.norm(45, 3).sf(50), 4))
@@ -1544,14 +1546,14 @@ rng = np.random.default_rng(9)
 echantillons = rng.gamma(shape=2.25, scale=20, size=(100_000, 100))
 print("moyenne, écart-type du panier simulé :", echantillons.mean().round(2), echantillons.std().round(2))
 print("(b) simulée :", round((echantillons.mean(axis=1) > 50).mean(), 4))
-print("(c) n minimal :", (30 / 1) ** 2)
+print("(c) n doit dépasser :", (30 / 1) ** 2)
 ```
 <!--sortie-->
 ```text
 (b) TCL : 0.0478
 moyenne, écart-type du panier simulé : 45.01 30.0
 (b) simulée : 0.0512
-(c) n minimal : 900.0
+(c) n doit dépasser : 900.0
 ```
 
 ### Corrigé 2.10
@@ -2069,7 +2071,7 @@ Un questionnaire envoyé à 60 clients donne 18 « très satisfaits ». Calculez
 
 Le transporteur promet un délai moyen de 3 jours. Sur 25 colis, on mesure en moyenne 3,6 jours avec un écart-type de 1,5 jour. (a) Testez $H_0:\mu=3$ contre $H_1:\mu\neq3$ à 5 %. (b) Que change un test unilatéral $H_1:\mu>3$ ? (c) Peut-on dire que le transporteur respecte sa promesse ?
 
-### Exercice 3.7 ⭐⭐ — Un test A/B (section 3.4 et 3.5 du livre)
+### Exercice 3.7 ⭐⭐ — Un test A/B (sections 3.4 et 3.5 du livre)
 
 Version A : 45 achats sur 500 visiteurs. Version B : 66 achats sur 500 visiteurs. (a) B est-elle meilleure, à 5 % ? (b) Donnez un IC de la différence. (c) Quelle était la puissance de ce test si le vrai écart est celui observé ?
 
@@ -2097,7 +2099,7 @@ Trois commandes du site : $12,\,15,\,14$ \$ ; trois commandes de la boutique : $
 
 ### Corrigé 3.1
 
-Moyenne : $187/8=23{,}375$. Triées : $12,15,15,18,20,22,25,60$ : la médiane est $(18+20)/2=19$. Mode : 15. Écart-type ($n-1$) : voir le code (≈ 15,4). Les quartiles (méthode de NumPy) donnent un IQR de 7,75. La **médiane** (19) est la plus représentative : la moyenne (23,4) est tirée vers le haut par la commande de 60 \$ (valeur extrême), qui est supérieure de plus du double au reste.
+Moyenne : $187/8=23{,}375$. Triées : $12,15,15,18,20,22,25,60$ : la médiane est $(18+20)/2=19$. Mode : 15. Écart-type ($n-1$) : voir le code (≈ 15,4). Les quartiles (méthode de NumPy) donnent un IQR de 7,75. La **médiane** (19) est la plus représentative : la moyenne (23,4) est tirée vers le haut par la commande de 60 \$ (valeur extrême), plus de deux fois plus élevée que toutes les autres.
 
 ```python
 import numpy as np
@@ -2198,7 +2200,7 @@ IC95 % : [ 2.98 ; 4.22 ]
 
 ### Corrigé 3.7
 
-(a) $\hat p_A=0{,}09$, $\hat p_B=0{,}132$, $\hat p=\frac{111}{1000}=0{,}111$. $z=\dfrac{0{,}042}{\sqrt{0{,}111\times0{,}889\times(2/500)}}=\dfrac{0{,}042}{0{,}01987}\approx2{,}11$, $p\approx0{,}035$ : significatif à 5 %. (b) Erreur-type non regroupée $\approx0{,}0194$, donc IC $=0{,}042\pm0{,}039=[0{,}003\,;\,0{,}081]$ : l'écart est positif, mais très imprécis (de 0,3 à 8 points !). (c) La puissance, si le vrai écart est celui observé, est d'environ 56 % : l'expérience était sous-dimensionnée (voir le code).
+(a) $\hat p_A=0{,}09$, $\hat p_B=0{,}132$, $\hat p=\frac{111}{1000}=0{,}111$. $z=\dfrac{0{,}042}{\sqrt{0{,}111\times0{,}889\times(2/500)}}=\dfrac{0{,}042}{0{,}01987}\approx2{,}11$, $p\approx0{,}035$ : significatif à 5 %. (b) Erreur-type non regroupée $\approx0{,}0198$, donc IC $=0{,}042\pm0{,}039=[0{,}003\,;\,0{,}081]$ : l'écart est positif, mais très imprécis (de 0,3 à 8 points !). (c) La puissance, si le vrai écart est celui observé, est d'environ 56 % : l'expérience était sous-dimensionnée (voir le code).
 
 ```python
 kA, kB, n = 45, 66, 500
@@ -2296,7 +2298,7 @@ n pour ±2 points   : 2401
 
 ### Corrigé 3.12
 
-(a) Valeurs triées : $8,9,11,12,14,15$ ; rangs $1$ à $6$. Le premier groupe ($12,15,14$) occupe les rangs $4,6,5$ : somme $=15$. (b) Chaque commande du premier groupe dépasse chaque commande du second : $U=9$ sur $3\times3=9$ paires, donc probabilité $=1$. (c) Une seule répartition donne le premier groupe tout en haut, et une autre le met tout en bas : **2** répartitions sur 20 sont aussi extrêmes (dans les deux sens), d'où une p-valeur exacte bilatérale de $2/20=0{,}10$. Avec des groupes de 3, la plus petite p-valeur possible est donc 0,10 : **aucun test ne peut rejeter à 5 %**, même avec une séparation parfaite. Les petits échantillons manquent structurellement de puissance.
+(a) Valeurs triées : $8,9,11,12,14,15$ ; rangs $1$ à $6$. Le premier groupe ($12,15,14$) occupe les rangs $4,6,5$ : somme $=15$. (b) Chaque commande du premier groupe dépasse chaque commande du second : $U=9$ sur $3\times3=9$ paires, donc probabilité $=1$. (c) Une seule répartition donne le premier groupe tout en haut, et une autre le met tout en bas : **2** répartitions sur 20 sont aussi extrêmes (dans les deux sens), d'où une p-valeur exacte bilatérale de $2/20=0{,}10$. Avec des groupes de 3, la plus petite p-valeur possible est donc 0,10 : **aucun test de ce type ne peut rejeter à 5 %**, même avec une séparation parfaite. Les petits échantillons manquent structurellement de puissance.
 
 ```python
 A, B = np.array([12, 15, 14]), np.array([9, 8, 11])
@@ -3434,7 +3436,7 @@ mois le plus rentable : 3 ( 6058.0 $ )
 jour le plus chargé : mercredi
 ```
 
-Le tableau de la main est reproduit exactement par `pivot_table` (le `fill_value=0` remplace les cases vides par 0 au lieu de `NaN`). Sur les 400 commandes, **mars** est le mois le plus rentable (6 058 \$). Attention toutefois à comparer des mois **inégalement couverts** : nos données vont du 5 janvier au 24 mai, donc janvier (27 jours) et mai (24 jours) sont incomplets, alors que mars l'est : un mois incomplet est un piège classique de lecture. Quant au jour de la semaine, les 140 jours de la période contiennent exactement 20 lundis, 20 mardis, etc. ; les dates ayant été tirées **au hasard et uniformément**, les écarts (de 51 commandes le vendredi à 65 le mercredi) ne sont que du hasard d'échantillonnage. Sur de vraies ventes, de telles différences guideraient les horaires d'ouverture ; ici, il ne faut surtout pas les « interpréter ».
+Le tableau de la main est reproduit exactement par `pivot_table` (le `fill_value=0` remplace les cases vides par 0 au lieu de `NaN`). Sur les 400 commandes, **mars** est le mois le plus rentable (6 058 \$). Attention toutefois à comparer des mois **inégalement couverts** : nos données vont du 5 janvier au 24 mai, donc janvier (27 jours) et mai (24 jours) sont incomplets, alors que mars est complet : un mois incomplet est un piège classique de lecture. Quant au jour de la semaine, les 140 jours de la période contiennent exactement 20 lundis, 20 mardis, etc. ; les dates ayant été tirées **au hasard et uniformément**, les écarts (de 51 commandes le vendredi à 65 le mercredi) ne sont que du hasard d'échantillonnage. Sur de vraies ventes, de telles différences guideraient les horaires d'ouverture ; ici, il ne faut surtout pas les « interpréter ».
 
 ### Corrigé 4.11
 
@@ -3763,7 +3765,7 @@ SELECT
 
 **Objectif.** Partir d'un fichier CSV brut, comme on en reçoit en pratique, et en faire une table **conçue**, avec clé primaire et contraintes.
 
-**Étape 1 : l'import rapide.** `pandas` charge le CSV dans SQLite d'un trait ; SQLite devine les types, mais ne pose aucune règle.
+**Étape 1 : l'import rapide.** `pandas` charge le CSV dans SQLite d'un trait ; les types sont devinés, mais aucune règle n'est posée.
 
 ```python
 brut = sqlite3.connect(":memory:")
@@ -3887,7 +3889,7 @@ ORDER BY mois;
 2025-12    928.0  960.0    1437.0 3325.0
 ```
 
-**Lecture.** Le site est en tête sept mois sur douze, la boutique cinq mois (février, mai, juin, novembre et décembre, où elle réalise 1 437 \$ sur 3 325 \$), le canal Réseaux jamais ; son meilleur mois est décembre (928 \$). Les trois colonnes se somment à la colonne `total` : c'est un contrôle de bon sens.
+**Lecture.** Le site est en tête sept mois sur douze, la boutique cinq mois (février, mai, juin, novembre et décembre, où elle réalise 1 437 \$ sur 3 325 \$), le canal Réseaux jamais ; son meilleur mois est décembre (928 \$). Les trois colonnes se somment à la colonne `total` (à un dollar près, à cause des arrondis) : c'est un contrôle de bon sens.
 
 **À faire.** Ajoutez une colonne « part du canal Réseaux » en pourcentage du total du mois, puis repérez le mois où elle est la plus forte.
 
@@ -3927,7 +3929,7 @@ ORDER BY jours_sans_achat DESC;
 
 ### Application 5.6 — Segmenter la clientèle par quartiles de dépenses
 
-**Contexte.** Les marketeurs aiment les segmentations de type **RFM** : **R**écence (depuis combien de temps le client n'a-t-il pas acheté ?), **F**réquence (combien de fois a-t-il acheté ?), **M**ontant (combien a-t-il dépensé ?). Deux étapes : une première CTE calcule les trois indicateurs par client ; la seconde utilise `NTILE(4)`, qui découpe les clients, triés par montant décroissant, en **4 groupes d'effectifs égaux** (quartiles).
+**Contexte.** Les marketeurs aiment les segmentations de type **RFM** : **R**écence (depuis combien de temps le client n'a-t-il pas acheté ?), **F**réquence (combien de fois a-t-il acheté ?), **M**ontant (combien a-t-il dépensé ?). Deux étapes : une première CTE calcule les trois indicateurs par client ; la seconde utilise `NTILE(4)`, qui découpe les clients, triés par montant décroissant, en **4 groupes d'effectifs égaux**, à une unité près (quartiles).
 
 ```sql
 WITH rfm AS (
@@ -4233,7 +4235,7 @@ Quel est le **jour de la semaine** le plus chargé (en nombre de commandes et en
 
 Pour **chaque catégorie**, quel est le produit au **plus gros chiffre d'affaires** ?
 
-### Exercice 5.9 ⭐⭐⭐ — Cte et fenêtres (section 5.3 du livre)
+### Exercice 5.9 ⭐⭐⭐ — CTE et fenêtres (section 5.3 du livre)
 
 (a) Quelle proportion des clients actifs a commandé **au moins deux fois** (taux de réachat) ? (b) Pour ces clients, comparez le montant de leur **première** commande à celui de leur **dernière** : combien dépensent plus à la fin qu'au début ?
 
@@ -4287,7 +4289,7 @@ produit inexistant       -> refusé : FOREIGN KEY constraint failed
 avis enregistrés : 1
 ```
 
-L'avis valide est enregistré, les trois autres sont refusés chacun par une contrainte différente (`CHECK`, `UNIQUE`, clé étrangère). Le commentaire est facultatif : c'est la seule colonne sans `NOT NULL`.
+L'avis valide est enregistré, les trois autres sont refusés chacun par une contrainte différente (`CHECK`, `UNIQUE`, clé étrangère). Le commentaire est facultatif : c'est la seule colonne qui peut rester vide.
 
 ### Corrigé 5.2
 
@@ -4944,7 +4946,7 @@ git status --short
 ?? .gitignore
 ```
 
-Après l'ajout du `.gitignore`, il ne reste que ce fichier lui-même, que l'on **veut** suivre (pour que toute l'équipe ignore les mêmes choses). `git check-ignore -v` explique pourquoi un fichier est ignoré, et la dernière commande pose une étiquette sur la version :
+Après l'ajout du `.gitignore`, il ne reste que ce fichier lui-même, que l'on **veut** suivre (pour que toute l'équipe ignore les mêmes choses). `git check-ignore -v` explique pourquoi un fichier est ignoré, et les dernières commandes posent une étiquette sur la version et l'affichent :
 
 ```bash
 git add .gitignore
@@ -4967,7 +4969,7 @@ Version remise à la banque (mars 2026)
 
 > ⚠️ **Un secret commité est un secret perdu.** Le retirer dans un commit suivant ne suffit pas : il reste lisible dans l'historique. Mettez `.gitignore` en place **avant** de créer le fichier secret.
 
-**Pour aller plus loin.** Écrivez un message de commit que vous comprendriez dans six mois pour chacun des commits de l'étape 4 ; puis essayez `git diff HEAD~1 HEAD` et `git diff --staged` après avoir modifié le script sans le commiter.
+**Pour aller plus loin.** Écrivez un message de commit que vous comprendriez dans six mois pour chacun des commits de cette application ; puis essayez `git diff HEAD~1 HEAD` et `git diff --staged` après avoir modifié le script sans le commiter.
 
 ### Application 6.2 — Branches, fusions et conflits
 
@@ -5912,7 +5914,7 @@ deactivate
 tabulate==0.10.0
 ```
 
-La liste obtenue est **identique**. **Deux versions d'une même bibliothèque.** Créons un second environnement, `.venv-ancien`, avec une version plus ancienne exigée par `==` ; les deux coexistent sans se gêner (on appelle ici directement le `pip` de chaque environnement, sans l'activer : c'est équivalent et très pratique dans un script).
+La liste obtenue est **identique**. **Deux versions d'une même bibliothèque.** Créons un autre environnement, `.venv-ancien`, avec une version plus ancienne exigée par `==` ; les deux coexistent sans se gêner (on appelle ici directement le `pip` de chaque environnement, sans l'activer : c'est équivalent et très pratique dans un script).
 
 ```bash
 python -m venv .venv-ancien
@@ -6745,7 +6747,7 @@ Transformer ce message en travail demande une **méthode**. La nôtre tient en s
 | **2. Photographier** | « Que s'est-il passé, en gros ? » | SQL agrégé et fenêtres (5.2, 5.3), figures (4.5) |
 | **3. Comparer** | « Cette différence est-elle réelle ou due au hasard ? » | tests, intervalles, tests multiples (3.3 à 3.5) |
 | **4. Relier** | « Deux variables évoluent-elles ensemble ? » | corrélation, moindres carrés (1.3, 2.3, 3.1) |
-| **5. Segmenter** | « Qui sont les clients à surveiller ? » | CTE, `NTILE` (5.3) |
+| **5. Segmenter** | « Qui sont les clients à surveiller ? » | CTE (5.3), `NTILE` (cahier, application 5.6) |
 | **6. Rapporter** | « Que dire, et avec quelles limites ? » | pandas, reproductibilité (4.4, ch. 6) |
 
 > 💡 **Intuition.** Un bon analyste passe **plus de temps sur les étapes 1 et 6** que sur l'étape « sophistiquée ». Des données mal contrôlées ruinent n'importe quelle analyse ; une analyse juste mal expliquée ne change aucune décision.
@@ -6893,7 +6895,7 @@ print(mensuel.to_string(index=False))
    12         57 3324.9           45.6
 ```
 
-Et la répartition par canal et par catégorie de produit (une jointure à quatre tables : commandes → lignes → produits → catégories) :
+Et la répartition par canal et par catégorie de produit (une jointure à trois tables : lignes → produits → catégories) :
 
 ```python
 canaux = pd.read_sql_query("""
@@ -7170,7 +7172,7 @@ gain sur l'ensemble des livraisons              : +0.094 point
 
 ### P.6 Étape 5 : qui relancer en janvier ? (question 4)
 
-Cette question n'est pas un test : c'est de la **segmentation**. On veut une liste claire de clients à contacter, et une raison de les contacter. Nous la construisons en SQL avec des CTE et `NTILE` (5.3). Deux critères :
+Cette question n'est pas un test : c'est de la **segmentation**. On veut une liste claire de clients à contacter, et une raison de les contacter. Nous la construisons en SQL avec des CTE (5.3) et `NTILE` (cahier, application 5.6). Deux critères :
 
 - **La valeur** : le chiffre d'affaires cumulé du client en 2025 ;
 - **La récence** : le nombre de jours depuis sa dernière commande, à la date de référence du 31 décembre 2025.
@@ -7416,7 +7418,7 @@ Une étude honnête se termine par ses **limites** :
 15. Pourquoi tester l'appartenance d'un élément est-il bien plus rapide dans un `set` ou un `dict` que dans une `list` de grande taille ?
 16. Pourquoi `df["montant"].sum()` est-il préférable à une boucle `for` sur les lignes ?
 17. Que renvoie `df.groupby("canal")["montant"].mean()` : quel type, et quel index ?
-18. Citez deux manières de rendre un graphique en barres trompeur.
+18. Citez deux manières de rendre un graphique trompeur.
 19. Combien de comparaisons, au maximum, la recherche dichotomique effectue-t-elle sur une liste triée d'un million d'éléments ?
 20. À quoi sert un test unitaire, et pourquoi vaut-il mieux que « j'ai regardé, ça avait l'air bon » ?
 

@@ -112,7 +112,7 @@ SELECT
 
 **Objectif.** Partir d'un fichier CSV brut, comme on en reçoit en pratique, et en faire une table **conçue**, avec clé primaire et contraintes.
 
-**Étape 1 : l'import rapide.** `pandas` charge le CSV dans SQLite d'un trait ; SQLite devine les types, mais ne pose aucune règle.
+**Étape 1 : l'import rapide.** `pandas` charge le CSV dans SQLite d'un trait ; les types sont devinés, mais aucune règle n'est posée.
 
 ```python
 brut = sqlite3.connect(":memory:")
@@ -236,7 +236,7 @@ ORDER BY mois;
 2025-12    928.0  960.0    1437.0 3325.0
 ```
 
-**Lecture.** Le site est en tête sept mois sur douze, la boutique cinq mois (février, mai, juin, novembre et décembre, où elle réalise 1 437 \$ sur 3 325 \$), le canal Réseaux jamais ; son meilleur mois est décembre (928 \$). Les trois colonnes se somment à la colonne `total` : c'est un contrôle de bon sens.
+**Lecture.** Le site est en tête sept mois sur douze, la boutique cinq mois (février, mai, juin, novembre et décembre, où elle réalise 1 437 \$ sur 3 325 \$), le canal Réseaux jamais ; son meilleur mois est décembre (928 \$). Les trois colonnes se somment à la colonne `total` (à un dollar près, à cause des arrondis) : c'est un contrôle de bon sens.
 
 **À faire.** Ajoutez une colonne « part du canal Réseaux » en pourcentage du total du mois, puis repérez le mois où elle est la plus forte.
 
@@ -276,7 +276,7 @@ ORDER BY jours_sans_achat DESC;
 
 ### Application 5.6 — Segmenter la clientèle par quartiles de dépenses
 
-**Contexte.** Les marketeurs aiment les segmentations de type **RFM** : **R**écence (depuis combien de temps le client n'a-t-il pas acheté ?), **F**réquence (combien de fois a-t-il acheté ?), **M**ontant (combien a-t-il dépensé ?). Deux étapes : une première CTE calcule les trois indicateurs par client ; la seconde utilise `NTILE(4)`, qui découpe les clients, triés par montant décroissant, en **4 groupes d'effectifs égaux** (quartiles).
+**Contexte.** Les marketeurs aiment les segmentations de type **RFM** : **R**écence (depuis combien de temps le client n'a-t-il pas acheté ?), **F**réquence (combien de fois a-t-il acheté ?), **M**ontant (combien a-t-il dépensé ?). Deux étapes : une première CTE calcule les trois indicateurs par client ; la seconde utilise `NTILE(4)`, qui découpe les clients, triés par montant décroissant, en **4 groupes d'effectifs égaux**, à une unité près (quartiles).
 
 ```sql
 WITH rfm AS (
@@ -582,7 +582,7 @@ Quel est le **jour de la semaine** le plus chargé (en nombre de commandes et en
 
 Pour **chaque catégorie**, quel est le produit au **plus gros chiffre d'affaires** ?
 
-### Exercice 5.9 ⭐⭐⭐ — Cte et fenêtres (section 5.3 du livre)
+### Exercice 5.9 ⭐⭐⭐ — CTE et fenêtres (section 5.3 du livre)
 
 (a) Quelle proportion des clients actifs a commandé **au moins deux fois** (taux de réachat) ? (b) Pour ces clients, comparez le montant de leur **première** commande à celui de leur **dernière** : combien dépensent plus à la fin qu'au début ?
 
@@ -636,7 +636,7 @@ produit inexistant       -> refusé : FOREIGN KEY constraint failed
 avis enregistrés : 1
 ```
 
-L'avis valide est enregistré, les trois autres sont refusés chacun par une contrainte différente (`CHECK`, `UNIQUE`, clé étrangère). Le commentaire est facultatif : c'est la seule colonne sans `NOT NULL`.
+L'avis valide est enregistré, les trois autres sont refusés chacun par une contrainte différente (`CHECK`, `UNIQUE`, clé étrangère). Le commentaire est facultatif : c'est la seule colonne qui peut rester vide.
 
 ### Corrigé 5.2
 

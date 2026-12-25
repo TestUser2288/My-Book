@@ -276,7 +276,7 @@ On retrouve les mêmes médianes qu'en Python (41,5 \$ pour Réseaux, 49,5 \$ po
 
 ### 4.5.6 Bien faire, mal faire : les pièges du graphique trompeur
 
-Un graphique peut mentir sans qu'une seule donnée soit fausse. Voici les six pièges les plus répandus. Le premier mérite une démonstration.
+Un graphique peut mentir sans qu'une seule donnée soit fausse. Voici les sept pièges les plus répandus. Le premier mérite une démonstration.
 
 **Piège n°1 : l'axe tronqué.** Comparons la satisfaction moyenne du canal Réseaux et du Site. Les deux graphiques ci-dessous montrent **exactement les mêmes deux nombres** : 3,72 pour Réseaux et 3,79 pour le Site, soit un écart réel de 2 %.
 
@@ -296,7 +296,7 @@ barre du Site / barre de Réseaux si l'axe commence à 3,70 : 5.2 fois plus haut
 
 ![Mêmes données, deux impressions opposées : à gauche l'axe commence à 3,70, à droite à 0.](figures/ch04-axe-tronque.png)
 
-À gauche, avec un axe qui commence à 3,70, la barre du Site paraît **plus de 5 fois plus haute** que celle de Réseaux (exactement 5,2 fois : $(3{,}79-3{,}70)/(3{,}72-3{,}70)$) ; à droite, sur un axe complet, les deux barres sont quasiment identiques, ce qui correspond bien à l'écart réel de 2 %. **Règle : pour un diagramme en barres, l'axe doit commencer à 0**, car c'est la *longueur* de la barre qui porte l'information. (Pour une courbe ou un nuage de points, c'est la position qui compte : on peut zoomer, à condition de le signaler.)
+À gauche, avec un axe qui commence à 3,70, la barre du Site paraît **plus de 5 fois plus haute** que celle de Réseaux (5,2 fois, avec les moyennes à quatre décimales : $(3{,}7905-3{,}70)/(3{,}7174-3{,}70)$) ; à droite, sur un axe complet, les deux barres sont quasiment identiques, ce qui correspond bien à l'écart réel de 2 %. **Règle : pour un diagramme en barres, l'axe doit commencer à 0**, car c'est la *longueur* de la barre qui porte l'information. (Pour une courbe ou un nuage de points, c'est la position qui compte : on peut zoomer, à condition de le signaler.)
 
 **Les autres pièges, et leurs remèdes :**
 

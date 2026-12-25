@@ -123,7 +123,7 @@ Chaque ligne de `CREATE TABLE` est la traduction directe du schéma : `PRIMARY K
 | `commandes` | 400 | les 400 commandes du chapitre 3, avec une date et un client ajoutés |
 | `lignes_commande` | 693 | le détail de chaque commande, produit par produit |
 
-Les lignes de commande sont construites pour que la **somme** (quantité × prix) de chaque commande retombe **exactement** sur son montant. Le prix payé peut différer de quelques pour cent du prix du catalogue (promotions, variations de prix dans l'année) ; nous verrons au 5.4 pourquoi il est essentiel de **recopier** le prix dans la ligne de commande au lieu de le relire dans le catalogue.
+Les lignes de commande sont construites pour que la **somme** (quantité × prix) de chaque commande retombe **exactement** sur son montant. Le prix payé peut différer du prix du catalogue, le plus souvent de quelques pour cent (promotions, variations de prix dans l'année). C'est pourquoi il est essentiel de **recopier** le prix dans la ligne de commande au lieu de le relire dans le catalogue : sinon, un nouveau prix catalogue réécrirait les ventes passées.
 
 Un premier regard sur le contenu : combien de lignes par table, et un aperçu des clients. (`SELECT *` signifie « toutes les colonnes » et `LIMIT 5` « seulement 5 lignes » ; le mot-clé `UNION ALL` empile les résultats de plusieurs requêtes, nous y reviendrons.)
 
@@ -248,4 +248,4 @@ On retrouve les effectifs par canal du chapitre 3 (114 commandes en boutique, 14
 > - Les **contraintes** (`NOT NULL`, `CHECK`, `REFERENCES`...) font respecter les règles métier **automatiquement**.
 > - Une relation **plusieurs à plusieurs** passe par une **table d'association** (`lignes_commande`).
 > - Les requêtes SQL traduisent l'**algèbre relationnelle** : sélection, projection, produit cartésien, jointure (= produit filtré), union.
-> - Dates : format ISO 8601 en texte. Argent : décimaux exacts ou entiers (millimes), jamais de flottants en production.
+> - Dates : format ISO 8601 en texte. Argent : décimaux exacts ou entiers (cents), jamais de flottants en production.

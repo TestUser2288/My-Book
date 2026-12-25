@@ -50,7 +50,7 @@ Sous Linux et macOS, le programme **cron** exécute des commandes à heure fixe.
 
 ```bash noexec
 # minute heure jour mois jour-semaine   commande
-0 7 * * *  cd ~/etude-ventes && bash scripts/rapport.sh donnees/commandes.csv
+0 7 * * *  cd ~/atelier/etude-ventes && bash scripts/rapport.sh donnees/commandes.csv
 ```
 
 (*Non exécuté : la table cron appartient à l'utilisateur de la machine, et le résultat ne se verrait qu'à 7 h.*) Le `*` signifie « toutes les valeurs ». Sous Windows, l'équivalent est le *Planificateur de tâches*. Dans le cloud, on utilise des services d'orchestration plus riches (comme Airflow), que vous rencontrerez dans les volumes suivants de la série.
