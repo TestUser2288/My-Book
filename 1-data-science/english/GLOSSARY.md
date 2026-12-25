@@ -113,6 +113,66 @@ Binding for every translated volume, so that terms and names never drift. Englis
 ## Chapter titles
 1 Mathematics for Data Science. 2 Probability. 3 Statistics. 4 Programming. 5 Databases and SQL. 6 Working Tools.
 
+## Volume II: datasets (`build/shop_data2.py`; the data files already exist in `data/`)
+| French | English |
+|---|---|
+| `clients.csv`: id_client, age, ville, canal_acquisition, date_inscription, offre_bienvenue, nb_commandes_an, panier_moyen, depense_annuelle, rachat_12m, duree_mois, churn | `customers.csv`: customer_id, age, city, acquisition_channel, signup_date, welcome_offer, orders_per_year, average_order, annual_spend, repurchase_12m, tenure_months, churn |
+| `enquete_satisfaction.csv` | `satisfaction_survey.csv` |
+| `ventes_mensuelles.csv`: mois, ca, nb_commandes, promo, covid | `monthly_sales.csv`: month, revenue, orders, promo, covid |
+| ville "Autre" | "Another city" (sorts before "City A", like the French) |
+| `ch01-relais.csv`: relais (R01...), urbain, delai, note | `ch01-pickup-points.csv`: pickup_point (P01...), urban, delivery_days, rating |
+| `ch02-sessions.csv`: duree_min, achat | duration_min, purchase |
+| `ch05-risques-concurrents.csv`: duree, cause, offre, reseaux | `ch05-competing-risks.csv`: duration, cause, offer, social |
+| `ch07-observationnel.csv`, `-verite.csv` | `ch07-observational.csv` (customer_id, age, channel, engagement, offer, spend), `ch07-observational-truth.csv` |
+| `ch07-panel-villes.csv` | `ch07-city-panel.csv`: city, month, t, treated_group, campaign, orders |
+| `ch07-iv.csv`: rappel, suit_compte, depense | reminder, follows_account, spend |
+| `ch08-vitrines.csv`, `-blocs.csv`: agencement Classique, Par couleur, Par thème, Vedette | `ch08-displays.csv`, `ch08-displays-blocks.csv`: layout Classic, Color, Theme, Top product (same alphabetical order) |
+| `ch08-emballage-canal.csv`: emballage Kraft, Tissu, Coffret; panier | `ch08-packaging-channel.csv`: packaging Kraft, Textile, Gift box; order_value |
+| `ch08-factoriel-2p3.csv`, `-2p4.csv`: ordre, commandes, replicat | `ch08-factorial-2p3.csv`, `-2p4.csv`: run_order, orders, replicate |
+| `ch08-ccd-cuisson.csv`: ordre, duree_h, reussite | `ch08-ccd-firing.csv`: run_order, duration_h, success (firing of the pottery) |
+| `ch09-livraisons.csv`: delai_jours, pli / `ch09-zones.csv`: lig, col, ventes_hab, ventes_bruit | `ch09-deliveries.csv`: delivery_days, fold / `ch09-zones.csv`: row, col, sales_per_capita, sales_noise |
+
+### Scripts
+| French | English |
+|---|---|
+| `donnees2.py`, `donnees_ch01.py`, `donnees_ch02.py`, `donnees_ch08.py`, `donnees_ch09.py` | `shop_data2.py`, `data_ch01.py`, `data_ch02.py`, `data_ch08.py`, `data_ch09.py` |
+| `outils_ch05.py`, `sim_ch07.py` | `tools_ch05.py`, `sim_ch07.py` |
+
+### Terms
+| French | English |
+|---|---|
+| panier (moyen), log_panier | (average) order value, `log_order` |
+| rachat, offre de bienvenue, durée (de la relation) | repurchase, welcome offer, tenure |
+| point relais | pickup point |
+| score produit, score service | product score, service score |
+| moindres carrés, résidu, levier, distance de Cook | least squares, residual, leverage, Cook's distance |
+| erreur-type robuste, bande de prédiction | robust standard error, prediction band |
+| validation croisée, régularisation, rétrécissement | cross-validation, regularization, shrinkage |
+| effets mixtes, mise en commun partielle | mixed effects, partial pooling |
+| lien, vraisemblance, déviance, surdispersion | link, likelihood, deviance, overdispersion |
+| rapport de cotes, cote | odds ratio, odds |
+| éboulis, rotation, charge, contribution | scree plot, rotation, loading, contribution |
+| classification (non supervisée), classification hiérarchique | clustering, hierarchical clustering |
+| analyse factorielle / AC / ACM / analyse discriminante | factor analysis / CA / MCA / discriminant analysis |
+| bruit blanc, marche aléatoire, saisonnalité, lissage | white noise, random walk, seasonality, smoothing |
+| prévision, origine glissante | forecast, rolling origin |
+| espace d'états, vraisemblance | state space, likelihood |
+| censure, ensemble à risque, risque instantané, risques concurrents | censoring, risk set, hazard, competing risks |
+| rapport de risques, incidence cumulée | hazard ratio, cumulative incidence |
+| loi a priori / a posteriori, vraisemblance marginale | prior / posterior, marginal likelihood |
+| intervalle de crédibilité, chaînes, rodage | credible interval, chains, burn-in |
+| niveau de retour, dépassement de seuil | return level, peaks over threshold |
+| score de propension, appariement, chevauchement, facteur de confusion | propensity score, matching, overlap, confounder |
+| différences de différences, variable instrumentale | difference-in-differences, instrumental variable |
+| plan d'expériences, plan factoriel (fractionnaire), bloc, essai | design of experiments, (fractional) factorial design, block, run |
+| surface de réponse, plan composite centré | response surface, central composite design |
+| voisinage, contiguïté reine / tour | neighborhood, queen / rook contiguity |
+| variogramme, pépite, palier, portée, krigeage | variogram, nugget, sill, range, kriging |
+| processus ponctuel, semis de points | point process, point pattern |
+
+### Chapter titles of Volume II
+Introduction. 1 Linear Regression. 2 Generalized Linear Models. 3 Multivariate Analysis. 4 Time Series. 5 Survival Analysis. 6 Bayesian Statistics and Simulation. 7 Causal Inference. 8 Design of Experiments. 9 Spatial Statistics. Key Points.
+
 ## Writing rules
 - American English, addressed to "you". Decimal point, comma for thousands.
 - A dollar amount in prose is written `\$45`, because a bare `$` opens a formula.
