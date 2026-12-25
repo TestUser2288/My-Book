@@ -476,17 +476,17 @@ ly = np.log(acheteurs["panier_moyen"])
 mu_n, tau_n = normal_normal(4.0, 0.5, 0.35, ly.mean(), len(ly))
 print(f"{len(ly)} acheteurs de la boutique : moyenne du log-panier = {ly.mean():.4f}")
 print(f"a posteriori de mu : N({mu_n:.4f}, {tau_n:.4f}²) | IC95 [{mu_n - 1.96 * tau_n:.4f} ; {mu_n + 1.96 * tau_n:.4f}]")
-print(f"soit un panier « typique » (médiane) de {np.exp(mu_n):.1f} €, IC95 [{np.exp(mu_n - 1.96 * tau_n):.1f} ; {np.exp(mu_n + 1.96 * tau_n):.1f}] €")
+print(f"soit un panier « typique » (médiane) de {np.exp(mu_n):.1f} $, IC95 [{np.exp(mu_n - 1.96 * tau_n):.1f} ; {np.exp(mu_n + 1.96 * tau_n):.1f}] $")
 ```
 <!--sortie-->
 ```text
 exemple à la main : mu_n = 4.364, tau_n = 0.149   (poids des données : 0.911)
 449 acheteurs de la boutique : moyenne du log-panier = 4.2183
 a posteriori de mu : N(4.2181, 0.0165²) | IC95 [4.1857 ; 4.2504]
-soit un panier « typique » (médiane) de 67.9 €, IC95 [65.7 ; 70.1] €
+soit un panier « typique » (médiane) de 67.9 $, IC95 [65.7 ; 70.1] $
 ```
 
-Le panier « typique » (médiane, puisque $\mu$ est le logarithme) d'un acheteur du canal Boutique est d'environ 67,9 €, intervalle à 95 % [65,7 ; 70,1] €. Les données étant simulées, nous connaissons la vérité : le générateur a programmé un log-panier moyen de $4{,}00+0{,}22=4{,}22$ pour la boutique, soit $e^{4{,}22}\approx68{,}0$ €. L'intervalle de crédibilité contient bien cette valeur.
+Le panier « typique » (médiane, puisque $\mu$ est le logarithme) d'un acheteur du canal Boutique est d'environ 67,9 \$, intervalle à 95 % [65,7 ; 70,1] \$. Les données étant simulées, nous connaissons la vérité : le générateur a programmé un log-panier moyen de $4{,}00+0{,}22=4{,}22$ pour la boutique, soit $e^{4{,}22}\approx68{,}0$ \$. L'intervalle de crédibilité contient bien cette valeur.
 
 ### 6.1.9 La loi prédictive : prédire du nouveau
 

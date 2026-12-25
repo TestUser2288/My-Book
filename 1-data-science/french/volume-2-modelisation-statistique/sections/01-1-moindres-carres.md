@@ -4,9 +4,9 @@
 
 ### 1.1.1 Un exemple minuscule, entièrement à la main
 
-La gérante a noté, pour quatre commandes, le **nombre d'articles** et le **montant total** en € :
+La gérante a noté, pour quatre commandes, le **nombre d'articles** et le **montant total** en \$ :
 
-| Commande | Articles $x$ | Montant $y$ (€) |
+| Commande | Articles $x$ | Montant $y$ (\$) |
 |---|---|---|
 | A | 1 | 22 |
 | B | 2 | 41 |
@@ -30,7 +30,7 @@ Le déterminant de $\mathbf X^\top\mathbf X$ vaut $4\times30-10\times10=20$, don
 $$(\mathbf X^\top\mathbf X)^{-1}=\frac1{20}\begin{pmatrix}30&-10\\-10&4\end{pmatrix},\qquad
 \hat{\boldsymbol\beta}=\frac1{20}\begin{pmatrix}30\cdot208-10\cdot618\\-10\cdot208+4\cdot618\end{pmatrix}=\frac1{20}\begin{pmatrix}60\\392\end{pmatrix}=\begin{pmatrix}3\\19{,}6\end{pmatrix}.$$
 
-La meilleure droite est donc $\hat y=3+19{,}6\,x$ : un coût fixe de 3 € et 19,60 € par article. Les valeurs ajustées sont $22{,}6;\ 42{,}2;\ 61{,}8;\ 81{,}4$, et les **résidus** (écarts entre le réel et l'ajusté) valent $-0{,}6;\ -1{,}2;\ +4{,}2;\ -2{,}4$. Leur somme est nulle, et la somme de leurs carrés vaut $0{,}36+1{,}44+17{,}64+5{,}76=25{,}2$. Un calcul sur ordinateur confirme ces valeurs.
+La meilleure droite est donc $\hat y=3+19{,}6\,x$ : un coût fixe de 3 \$ et 19,60 \$ par article. Les valeurs ajustées sont $22{,}6;\ 42{,}2;\ 61{,}8;\ 81{,}4$, et les **résidus** (écarts entre le réel et l'ajusté) valent $-0{,}6;\ -1{,}2;\ +4{,}2;\ -2{,}4$. Leur somme est nulle, et la somme de leurs carrés vaut $0{,}36+1{,}44+17{,}64+5{,}76=25{,}2$. Un calcul sur ordinateur confirme ces valeurs.
 
 ```python hide
 import numpy as np
@@ -91,7 +91,7 @@ for xi, yi, nom in zip(x, y, "ABCD"):
 ax.text(2.45, 30, "droite des moindres carrés\nŷ = 3 + 19,6 x", color=BLEU)
 ax.text(3.08, 60, "résidu", color=ORANGE)
 ax.set_xlabel("nombre d'articles")
-ax.set_ylabel("montant de la commande (€)")
+ax.set_ylabel("montant de la commande ($)")
 ax.set_xlim(0.5, 4.6)
 ax.set_ylim(10, 95)
 plt.savefig("figures/ch01-droite-4-points.png", dpi=200, bbox_inches="tight")
@@ -325,7 +325,7 @@ R² = corr(x, y)² (simple): 0.9871
 
 ### 1.1.7 Première étude : le panier des clients de la boutique
 
-Passons aux données de la boutique (simulées, rappelons-le) : 2 000 clients. La gérante s'intéresse au **panier moyen** (en €) des clients qui ont commandé au moins une fois dans l'année.
+Passons aux données de la boutique (simulées, rappelons-le) : 2 000 clients. La gérante s'intéresse au **panier moyen** (en \$) des clients qui ont commandé au moins une fois dans l'année.
 
 ```python hide
 import pandas as pd
@@ -380,7 +380,7 @@ Il reste 1 740 clients actifs. Le panier est nettement **asymétrique** (queue v
 ```python hide
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.5, 3.6))
 ax1.hist(df["panier_moyen"], bins=40, color=BLEU, alpha=0.85)
-ax1.set_xlabel("panier moyen (€)"); ax1.set_ylabel("nombre de clients"); ax1.set_title("Panier : asymétrique")
+ax1.set_xlabel("panier moyen ($)"); ax1.set_ylabel("nombre de clients"); ax1.set_title("Panier : asymétrique")
 ax2.hist(df["log_panier"], bins=40, color=AQUA, alpha=0.85)
 ax2.set_xlabel("log du panier moyen"); ax2.set_title("Log du panier : presque symétrique")
 plt.tight_layout()
@@ -414,7 +414,7 @@ R² = 0.0549 | écart-type résiduel s = 0.3941
 
 Avec `statsmodels`, le modèle s'écrit en une ligne : la formule `log_panier ~ a` se lit « log-panier expliqué par `a` », et la constante est ajoutée automatiquement. Le tableau de résultats donne, pour chaque coefficient, l'estimation, son erreur standard, une statistique $t$, une p-valeur et un intervalle de confiance à 95 % : nous en comprendrons chaque colonne au 1.2. Retenons pour l'instant l'**interprétation** :
 
-- La **constante** vaut environ 4,03 : un client de 36 ans a un log-panier de 4,03, soit un panier typique de $e^{4{,}03}\approx56$ €.
+- La **constante** vaut environ 4,03 : un client de 36 ans a un log-panier de 4,03, soit un panier typique de $e^{4{,}03}\approx56$ \$.
 - Le coefficient de **`a`** vaut environ 0,009 : chaque année d'âge supplémentaire est associée à une hausse de **0,9 %** du panier ($\log$ y augmente de 0,009, donc $y$ est multiplié par $e^{0{,}009}\approx1{,}009$).
 - Le $R^2$ est faible (environ 5,5 %) : l'âge à lui seul explique peu de choses, ce qui n'a rien de surprenant.
 
@@ -473,7 +473,7 @@ Début de la matrice X (les 6 premières lignes) :
 
 Voici comment lire chaque coefficient (le tableau complet donne en plus erreurs standard et intervalles ; le $R^2$ est de 16,6 %) :
 
-- **Constante** (≈ 4,22) : le log-panier d'un client de **36 ans acquis en boutique** (modalité de référence, âge à 0 après centrage), soit $e^{4{,}22}\approx68$ €.
+- **Constante** (≈ 4,22) : le log-panier d'un client de **36 ans acquis en boutique** (modalité de référence, âge à 0 après centrage), soit $e^{4{,}22}\approx68$ \$.
 - **`C(canal)[T.Site]`** (≈ −0,16) : à âge égal, un client acquis par le site a un log-panier inférieur de 0,16 à celui d'un client de la boutique. En pourcentage : $e^{-0{,}157}\approx0{,}855$, soit un panier **environ 14,5 % plus petit**.
 - **`C(canal)[T.Réseaux]`** (≈ −0,34) : $e^{-0{,}34}\approx0{,}71$ : à âge égal, un panier **29 % plus petit** qu'en boutique.
 - **`a`** (≈ 0,009) : à canal égal, +0,9 % de panier par année d'âge.
@@ -551,7 +551,7 @@ C(canal)[T.Réseaux]    coefficient = -0.337 | approximation 100*beta = -33.7 % 
 a                      coefficient = +0.009 | approximation 100*beta = +0.9 % | exact 100*(exp(beta)-1) = +0.9 %
 ```
 
-**Prédire en échelle d'origine : le piège de la rétro-transformation.** Le modèle prédit un **log**-panier. Pour revenir en euros, on pense à prendre l'exponentielle : $\hat y=e^{\hat\mu}$. Mais $e^{\hat\mu}$ est la prédiction de la **médiane** du panier, pas de sa **moyenne**, à cause de l'asymétrie de la loi log-normale.
+**Prédire en échelle d'origine : le piège de la rétro-transformation.** Le modèle prédit un **log**-panier. Pour revenir en dollars, on pense à prendre l'exponentielle : $\hat y=e^{\hat\mu}$. Mais $e^{\hat\mu}$ est la prédiction de la **médiane** du panier, pas de sa **moyenne**, à cause de l'asymétrie de la loi log-normale.
 
 > 📐 **Rétro-transformation.** Si $\log y\sim\mathcal N(\mu,\sigma^2)$, alors $\mathbb E[y]=e^{\mu+\sigma^2/2}$ (c'est la fonction génératrice des moments de la loi normale : $\mathbb E[e^{Z}]=e^{\mu+\sigma^2/2}$ pour $Z\sim\mathcal N(\mu,\sigma^2)$), alors que la médiane est $e^\mu$. Pour prédire la **moyenne** d'un panier, il faut donc multiplier $e^{\hat\mu}$ par un facteur correctif $e^{s^2/2}$ (ou, sans supposer la normalité, par le facteur « de Duan » $\frac1n\sum_ie^{\hat\varepsilon_i}$).
 
@@ -560,20 +560,20 @@ cible = df[(df["canal"] == "Boutique") & (df["age"].between(33, 39))]           
 mu_hat = m2.predict(pd.DataFrame({"a": [0], "canal": pd.Categorical(["Boutique"], categories=["Boutique", "Site", "Réseaux"])})).iloc[0]
 s2 = m2.scale
 duan = np.exp(m2.resid).mean()
-print("panier moyen observé (clients boutique, 33-39 ans) :", round(cible["panier_moyen"].mean(), 2), "€   (n =", len(cible), ")")
-print("exp(mu chapeau)                  [médiane prédite] :", round(np.exp(mu_hat), 2), "€")
-print("exp(mu chapeau + s²/2)           [moyenne, normale]:", round(np.exp(mu_hat + s2 / 2), 2), "€")
-print("exp(mu chapeau) x facteur de Duan[moyenne, libre]  :", round(np.exp(mu_hat) * duan, 2), "€")
+print("panier moyen observé (clients boutique, 33-39 ans) :", round(cible["panier_moyen"].mean(), 2), "$   (n =", len(cible), ")")
+print("exp(mu chapeau)                  [médiane prédite] :", round(np.exp(mu_hat), 2), "$")
+print("exp(mu chapeau + s²/2)           [moyenne, normale]:", round(np.exp(mu_hat + s2 / 2), 2), "$")
+print("exp(mu chapeau) x facteur de Duan[moyenne, libre]  :", round(np.exp(mu_hat) * duan, 2), "$")
 ```
 <!--sortie-->
 ```text
-panier moyen observé (clients boutique, 33-39 ans) : 74.33 €   (n = 110 )
-exp(mu chapeau)                  [médiane prédite] : 68.08 €
-exp(mu chapeau + s²/2)           [moyenne, normale]: 72.91 €
-exp(mu chapeau) x facteur de Duan[moyenne, libre]  : 72.96 €
+panier moyen observé (clients boutique, 33-39 ans) : 74.33 $   (n = 110 )
+exp(mu chapeau)                  [médiane prédite] : 68.08 $
+exp(mu chapeau + s²/2)           [moyenne, normale]: 72.91 $
+exp(mu chapeau) x facteur de Duan[moyenne, libre]  : 72.96 $
 ```
 
-La moyenne observée est nettement plus proche des prédictions **corrigées** que de $e^{\hat\mu}$ : ignorer la correction conduit à sous-estimer systématiquement le panier moyen (ici de plusieurs euros), ce qui, multiplié par des milliers de clients, devient un manque à gagner dans un budget prévisionnel.
+La moyenne observée est nettement plus proche des prédictions **corrigées** que de $e^{\hat\mu}$ : ignorer la correction conduit à sous-estimer systématiquement le panier moyen (ici de plusieurs dollars), ce qui, multiplié par des milliers de clients, devient un manque à gagner dans un budget prévisionnel.
 
 ### 1.1.9 Interactions : quand un effet dépend d'un autre
 
@@ -608,4 +608,4 @@ L'écriture `a * C(canal)` signifie `a + C(canal) + a:C(canal)`. Les deux lignes
 > - Sous H1-H4 : $\hat{\boldsymbol\beta}$ est sans biais, de variance $\sigma^2(\mathbf X^\top\mathbf X)^{-1}$, et **le meilleur estimateur linéaire sans biais** (Gauss-Markov). On estime $\sigma^2$ par $\text{SCR}/(n-p)$.
 > - $R^2=1-\text{SCR}/\text{SCT}$ mesure la part de variance expliquée ; il ne peut qu'augmenter avec le nombre de variables (préférer $R^2$ ajusté pour comparer).
 > - Une variable qualitative entre par des **indicatrices** (une modalité de référence) ; un coefficient se lit « toutes choses égales par ailleurs » (Frisch-Waugh-Lovell).
-> - Avec $\log y$, un coefficient $\beta$ correspond à un effet multiplicatif $e^\beta$ ; pour prédire la **moyenne** en euros, corrigez la rétro-transformation.
+> - Avec $\log y$, un coefficient $\beta$ correspond à un effet multiplicatif $e^\beta$ ; pour prédire la **moyenne** en dollars, corrigez la rétro-transformation.

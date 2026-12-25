@@ -25,7 +25,7 @@ C'est le **problème fondamental de l'inférence causale** (Holland, 1986) : pou
 - **ATT** (*on the treated*) : $\ \mathbb E[Y(1)-Y(0)\mid T=1]$, l'effet moyen sur ceux qui ont **effectivement** reçu l'offre ;
 - **ATU** (*on the untreated*) : $\ \mathbb E[Y(1)-Y(0)\mid T=0]$, l'effet moyen sur ceux qui ne l'ont pas reçue.
 
-> 📐 **Une hypothèse cachée : la SUTVA.** Écrire $Y_i(1)$ et $Y_i(0)$ suppose deux choses : (1) il n'y a **qu'une seule version** du traitement (un bon d'achat de 10 €, pas « un bon de 5 € ou de 20 € selon les cas ») ; (2) le résultat du client $i$ ne dépend **pas** du traitement des autres (pas de contagion : si votre voisine reçoit l'offre et vous en parle, la formulation se complique). Dans tout ce chapitre, nous supposerons que ces deux conditions sont raisonnablement satisfaites, et nous reviendrons sur la deuxième à propos des campagnes par ville (7.3).
+> 📐 **Une hypothèse cachée : la SUTVA.** Écrire $Y_i(1)$ et $Y_i(0)$ suppose deux choses : (1) il n'y a **qu'une seule version** du traitement (un bon d'achat de 10 \$, pas « un bon de 5 \$ ou de 20 \$ selon les cas ») ; (2) le résultat du client $i$ ne dépend **pas** du traitement des autres (pas de contagion : si votre voisine reçoit l'offre et vous en parle, la formulation se complique). Dans tout ce chapitre, nous supposerons que ces deux conditions sont raisonnablement satisfaites, et nous reviendrons sur la deuxième à propos des campagnes par ville (7.3).
 
 Pour **voir** le problème, jouons à Dieu. Voici huit clients dont nous connaissons, exceptionnellement, les **deux** dépenses potentielles. (Ce tableau est inventé de toutes pièces, et calculable à la main.)
 
@@ -62,8 +62,8 @@ import pandas as pd
 
 clients = pd.DataFrame({
     "client": list("ABCDEFGH"),
-    "y0": [100, 150, 180, 130, 50, 80, 60, 90],      # dépense SANS offre (€)
-    "y1": [120, 165, 190, 145, 60, 85, 75, 100],     # dépense AVEC offre (€)
+    "y0": [100, 150, 180, 130, 50, 80, 60, 90],      # dépense SANS offre ($)
+    "y1": [120, 165, 190, 145, 60, 85, 75, 100],     # dépense AVEC offre ($)
     "offre": [1, 1, 1, 1, 0, 0, 0, 0],               # ce que la gérante a décidé
 })
 clients["effet"] = clients["y1"] - clients["y0"]
@@ -100,7 +100,7 @@ client  offre   y0    y1
      H      0 90.0   NaN
 ```
 
-Calculons à la main ce que Dieu sait. Les effets individuels sont $+20,+15,+10,+15$ pour les quatre clients qui ont reçu l'offre (**ATT** $=60/4=15$ €), et $+10,+5,+15,+10$ pour les quatre autres (**ATU** $=40/4=10$ €). Sur les huit, l'**ATE** vaut $100/8=12{,}5$ €. Voyons maintenant ce que fait la gérante : elle compare les dépenses moyennes **observées**. Avec offre : $(120+165+190+145)/4=155$ € ; sans offre : $(50+80+60+90)/4=70$ €. Sa différence naïve vaut donc $155-70=85$ €.
+Calculons à la main ce que Dieu sait. Les effets individuels sont $+20,+15,+10,+15$ pour les quatre clients qui ont reçu l'offre (**ATT** $=60/4=15$ \$), et $+10,+5,+15,+10$ pour les quatre autres (**ATU** $=40/4=10$ \$). Sur les huit, l'**ATE** vaut $100/8=12{,}5$ \$. Voyons maintenant ce que fait la gérante : elle compare les dépenses moyennes **observées**. Avec offre : $(120+165+190+145)/4=155$ \$ ; sans offre : $(50+80+60+90)/4=70$ \$. Sa différence naïve vaut donc $155-70=85$ \$.
 
 ```python hide
 ate = clients["effet"].mean()
@@ -122,7 +122,7 @@ Dépense moyenne observée avec offre : 155.0   sans offre : 70.0
 Différence naïve (ce que calcule la gérante) : 85.0
 ```
 
-La comparaison naïve donne **85 €**, alors que l'effet réel de l'offre n'est que de 15 € pour ceux qui l'ont reçue ! D'où vient l'écart ? Il se démontre en deux lignes.
+La comparaison naïve donne **85 \$**, alors que l'effet réel de l'offre n'est que de 15 \$ pour ceux qui l'ont reçue ! D'où vient l'écart ? Il se démontre en deux lignes.
 
 > 📐 **La décomposition du biais de sélection.** Écrivons $\mu_1=\mathbb E[Y\mid T=1]$ et $\mu_0=\mathbb E[Y\mid T=0]$ les moyennes observées. Chez les traités, on observe $Y(1)$ ; chez les non-traités, $Y(0)$. Donc
 >
@@ -134,7 +134,7 @@ La comparaison naïve donne **85 €**, alors que l'effet réel de l'offre n'est
 >
 > Le **biais de sélection** mesure à quel point les traités et les non-traités auraient été **différents même sans le traitement**.
 
-Dans notre petit exemple, les clients choisis par la gérante auraient dépensé en moyenne $(100+150+180+130)/4=140$ € *sans* offre, contre $(50+80+60+90)/4=70$ € pour les autres : biais de sélection $=70$ €. Et $15+70=85$ : la décomposition retombe sur la différence naïve.
+Dans notre petit exemple, les clients choisis par la gérante auraient dépensé en moyenne $(100+150+180+130)/4=140$ \$ *sans* offre, contre $(50+80+60+90)/4=70$ \$ pour les autres : biais de sélection $=70$ \$. Et $15+70=85$ : la décomposition retombe sur la différence naïve.
 
 ```python hide
 y0_traites = clients.loc[clients["offre"] == 1, "y0"].mean()
@@ -181,7 +181,7 @@ moyenne des 70 différences naïves : 12.5   | ATE réel : 12.5
 plus petite / plus grande : -60.0 / 85.0
 ```
 
-La moyenne vaut exactement l'ATE : **en moyenne sur les tirages possibles**, l'estimateur est juste. Mais une expérience particulière n'est qu'un tirage parmi les 70, et celui-ci peut tomber très loin de la vérité (les 70 tirages donnent des estimations de −60 à +85 € : avec seulement huit clients, on peut même obtenir le mauvais signe) : c'est pourquoi on accompagne toujours l'estimation d'un intervalle de confiance, comme au volume I (section 3.3).
+La moyenne vaut exactement l'ATE : **en moyenne sur les tirages possibles**, l'estimateur est juste. Mais une expérience particulière n'est qu'un tirage parmi les 70, et celui-ci peut tomber très loin de la vérité (les 70 tirages donnent des estimations de −60 à +85 \$ : avec seulement huit clients, on peut même obtenir le mauvais signe) : c'est pourquoi on accompagne toujours l'estimation d'un intervalle de confiance, comme au volume I (section 3.3).
 
 Passons à l'échelle d'une vraie clientèle. Le fichier `ch07-observationnel.csv` contient 4 000 clients dont la gérante a **ciblé** l'offre, et `ch07-observationnel-verite.csv` leurs deux dépenses potentielles (information que, dans la vraie vie, personne n'a). Rejouons l'histoire de deux façons : avec le ciblage réel de la gérante, et avec des attributions tirées au sort (2 000 tirages, avec la même proportion de clients traités).
 
@@ -192,10 +192,10 @@ d = obs.merge(verite, on="id_client")
 ate_vrai = (d["y1"] - d["y0"]).mean()
 att_vrai = (d["y1"] - d["y0"])[d["offre"] == 1].mean()
 print(f"{len(d)} clients ; {d['offre'].mean():.1%} ont reçu l'offre")
-print(f"ATE vrai = {ate_vrai:.2f} €   ATT vrai = {att_vrai:.2f} €")
+print(f"ATE vrai = {ate_vrai:.2f} $   ATT vrai = {att_vrai:.2f} $")
 
 naif = d.loc[d["offre"] == 1, "depense"].mean() - d.loc[d["offre"] == 0, "depense"].mean()
-print(f"Différence naïve avec le ciblage de la gérante : {naif:.2f} €")
+print(f"Différence naïve avec le ciblage de la gérante : {naif:.2f} $")
 
 rng = np.random.default_rng(1)
 diffs_alea = []
@@ -210,12 +210,12 @@ print(f"  95 % des tirages entre {np.percentile(diffs_alea, 2.5):.1f} et {np.per
 <!--sortie-->
 ```text
 4000 clients ; 46.2% ont reçu l'offre
-ATE vrai = 15.53 €   ATT vrai = 16.64 €
-Différence naïve avec le ciblage de la gérante : 50.50 €
+ATE vrai = 15.53 $   ATT vrai = 16.64 $
+Différence naïve avec le ciblage de la gérante : 50.50 $
 Avec attribution aléatoire : moyenne 15.46, écart-type 2.26
   95 % des tirages entre 11.1 et 19.9
 ```
-Sur ces 4 000 clients, 46,2 % ont reçu l'offre. Les effets vrais sont **ATE = 15,53 €** et ATT = 16,64 €. Avec le ciblage de la gérante, la différence naïve vaut **50,50 €**, plus de trois fois l'ATE. Avec les 2 000 attributions tirées au sort, la différence moyenne est de 15,46 €.
+Sur ces 4 000 clients, 46,2 % ont reçu l'offre. Les effets vrais sont **ATE = 15,53 \$** et ATT = 16,64 \$. Avec le ciblage de la gérante, la différence naïve vaut **50,50 \$**, plus de trois fois l'ATE. Avec les 2 000 attributions tirées au sort, la différence moyenne est de 15,46 \$.
 
 
 
@@ -237,7 +237,7 @@ ymax = ax.get_ylim()[1]
 ax.text(ate_vrai + 1, ymax * 0.92, f"vérité (ATE) = {ate_vrai:.1f}", color=AQUA, fontsize=9)
 ax.text(naif - 1.5, ymax * 0.92, f"ciblage de la gérante\n= {naif:.1f}", color=ORANGE, fontsize=9, ha="right")
 ax.text(diffs_alea.mean() + 3, ymax * 0.55, "attributions\ntirées au sort", color=BLEU, fontsize=9)
-ax.set_xlabel("différence des dépenses moyennes (€)")
+ax.set_xlabel("différence des dépenses moyennes ($)")
 ax.set_ylabel("nombre de tirages")
 ax.set_xlim(0, 60)
 ax.grid(axis="x", visible=False)
@@ -251,7 +251,7 @@ print("figure enregistrée")
 figure enregistrée
 ```
 
-Les 2 000 attributions aléatoires se répartissent **autour de la vérité** (en bleu), avec un écart-type d'environ 2,3 € (95 % des tirages tombent entre 11,1 et 19,9). Le ciblage de la gérante, lui, donne un résultat très éloigné, **bien en dehors** de cette distribution : ce n'est pas un hasard d'échantillonnage, c'est un **biais** systématique.
+Les 2 000 attributions aléatoires se répartissent **autour de la vérité** (en bleu), avec un écart-type d'environ 2,3 \$ (95 % des tirages tombent entre 11,1 et 19,9). Le ciblage de la gérante, lui, donne un résultat très éloigné, **bien en dehors** de cette distribution : ce n'est pas un hasard d'échantillonnage, c'est un **biais** systématique.
 
 > ✅ **À retenir (7.1.2 et 7.1.3).** Un effet causal compare **deux mondes**, dont un seul est observé. Une différence entre groupes = effet causal + biais de sélection. La **randomisation** annule le biais de sélection *par construction*, sans modèle.
 
@@ -359,19 +359,19 @@ print("coefficient (log-cote) :", round(logit.params["offre_bienvenue"], 3), "| 
 coefficient (log-cote) : 0.49 | rapport de cotes : 1.63
 ```
 
-Le coefficient vaut 0,49 (rapport de cotes 1,63) et l'effet marginal moyen 0,122, avec le même intervalle que ci-dessus : les deux approches coïncident (c'est normal : avec une seule variable binaire explicative, le modèle logistique est « saturé » et reproduit exactement les deux proportions ; l'option `dummy=True` demande la vraie différence de probabilités entre $T=1$ et $T=0$, et non une dérivée). Pour la dépense annuelle, variable continue et asymétrique, on compare les moyennes avec le test de Welch du volume I (section 3.4.3). Résultat : 243,5 € de dépense moyenne avec offre contre 250,5 € sans, soit un effet de −7,0 € (intervalle de confiance à 95 % : de −33,1 à +19,0 € ; p = 0,60).
+Le coefficient vaut 0,49 (rapport de cotes 1,63) et l'effet marginal moyen 0,122, avec le même intervalle que ci-dessus : les deux approches coïncident (c'est normal : avec une seule variable binaire explicative, le modèle logistique est « saturé » et reproduit exactement les deux proportions ; l'option `dummy=True` demande la vraie différence de probabilités entre $T=1$ et $T=0$, et non une dérivée). Pour la dépense annuelle, variable continue et asymétrique, on compare les moyennes avec le test de Welch du volume I (section 3.4.3). Résultat : 243,5 \$ de dépense moyenne avec offre contre 250,5 \$ sans, soit un effet de −7,0 \$ (intervalle de confiance à 95 % : de −33,1 à +19,0 \$ ; p = 0,60).
 
 ```python hide
 d1, d0 = traite["depense_annuelle"], temoin["depense_annuelle"]
 res = stats.ttest_ind(d1, d0, equal_var=False)
 ic = res.confidence_interval(0.95)
-print(f"dépense moyenne avec offre : {d1.mean():.1f} €   sans offre : {d0.mean():.1f} €")
-print(f"effet moyen : {d1.mean() - d0.mean():+.1f} €  (IC 95 % : {ic.low:.1f} ; {ic.high:.1f})   p = {res.pvalue:.2f}")
+print(f"dépense moyenne avec offre : {d1.mean():.1f} $   sans offre : {d0.mean():.1f} $")
+print(f"effet moyen : {d1.mean() - d0.mean():+.1f} $  (IC 95 % : {ic.low:.1f} ; {ic.high:.1f})   p = {res.pvalue:.2f}")
 ```
 <!--sortie-->
 ```text
-dépense moyenne avec offre : 243.5 €   sans offre : 250.5 €
-effet moyen : -7.0 €  (IC 95 % : -33.1 ; 19.0)   p = 0.60
+dépense moyenne avec offre : 243.5 $   sans offre : 250.5 $
+effet moyen : -7.0 $  (IC 95 % : -33.1 ; 19.0)   p = 0.60
 ```
 
 On peut aussi **ajuster** l'estimation sur des covariables. Dans une expérience randomisée, ce n'est pas pour corriger un biais (il n'y en a pas) mais pour gagner en **précision** : les covariables qui expliquent la dépense réduisent le bruit résiduel. Ici le gain est négligeable : l'effet passe de 0,122 à 0,121 et l'erreur-type de 0,0222 à 0,0221 (l'âge, le canal et la ville expliquent très peu le rachat).
@@ -412,7 +412,7 @@ effet vrai sur la dépense annuelle : 0 (par construction du simulateur)
 
 L'estimation expérimentale (0,122) est très proche de la vérité (0,124), et l'intervalle de confiance la contient. Notez aussi ce que l'expérience **ne** dit **pas** : elle donne l'effet *moyen* ; elle ne dit pas pour qui l'offre marche le mieux, ni *pourquoi* elle marche. Et si l'on fouille dix sous-groupes à la recherche d'un effet, on retombe dans le piège des tests multiples.
 
-> ⚠️ **Absence de preuve n'est pas preuve d'absence.** L'intervalle de confiance de l'effet sur la dépense va de −33 à +19 € environ, pour une dépense moyenne d'environ 247 € : il exclut un effet massif, mais pas un effet de quelques dizaines de euros (une dizaine de pour cent de la dépense), dans un sens ou dans l'autre. Ce que l'on peut dire honnêtement : « cette expérience n'a pas détecté d'effet sur la dépense annuelle ». Ici, nous savons que l'effet est réellement nul ; dans la vraie vie, on ne le saurait pas. Ce qui compte pour la décision, c'est la **largeur** de l'intervalle.
+> ⚠️ **Absence de preuve n'est pas preuve d'absence.** L'intervalle de confiance de l'effet sur la dépense va de −33 à +19 \$ environ, pour une dépense moyenne d'environ 247 \$ : il exclut un effet massif, mais pas un effet de quelques dizaines de dollars (une dizaine de pour cent de la dépense), dans un sens ou dans l'autre. Ce que l'on peut dire honnêtement : « cette expérience n'a pas détecté d'effet sur la dépense annuelle ». Ici, nous savons que l'effet est réellement nul ; dans la vraie vie, on ne le saurait pas. Ce qui compte pour la décision, c'est la **largeur** de l'intervalle.
 
 > ✅ **À retenir (7.1.4).** Une expérience randomisée s'analyse simplement : tableau d'équilibre, différence de moyennes, intervalle de confiance. L'ajustement sur covariables, facultatif, améliore la précision. Tout le reste de ce chapitre sert à *approcher* ce résultat quand le tirage au sort n'a pas été possible.
 
@@ -543,7 +543,7 @@ Le signe change : sans ajustement, le modèle logistique conclut que l'offre est
 
 ### 7.1.7 La chaîne : ne pas ajuster sur un médiateur
 
-Autre cas : l'offre agit **à travers** un médiateur. Simulons une expérience où l'offre est **randomisée**, et où elle agit de deux façons : par l'utilisation du code promotionnel (effet de 30 € quand le code est utilisé), et par un petit effet direct de « bonne image » (8 €). Les clients les plus motivés (variable `motivation`, qui influence aussi la dépense) utilisent plus souvent le code.
+Autre cas : l'offre agit **à travers** un médiateur. Simulons une expérience où l'offre est **randomisée**, et où elle agit de deux façons : par l'utilisation du code promotionnel (effet de 30 \$ quand le code est utilisé), et par un petit effet direct de « bonne image » (8 \$). Les clients les plus motivés (variable `motivation`, qui influence aussi la dépense) utilisent plus souvent le code.
 
 ```python hide
 rng = np.random.default_rng(71)
@@ -559,7 +559,7 @@ depense = 100 + 8 * offre + 30 * code + 20 * motivation + bruit
 # Effet total (par résultats potentiels, avec le même bruit) :
 y1 = 100 + 8 + 30 * code_si_offre + 20 * motivation + bruit
 y0 = 100 + 20 * motivation + bruit
-print(f"effet total vrai : {(y1 - y0).mean():.2f} €   (= 8 + 30 x {code_si_offre.mean():.2f}, où {code_si_offre.mean():.0%} des clients utilisent le code s'ils reçoivent l'offre)")
+print(f"effet total vrai : {(y1 - y0).mean():.2f} $   (= 8 + 30 x {code_si_offre.mean():.2f}, où {code_si_offre.mean():.0%} des clients utilisent le code s'ils reçoivent l'offre)")
 
 df_m = pd.DataFrame({"depense": depense, "offre": offre, "code": code})
 total = smf.ols("depense ~ offre", df_m).fit()
@@ -571,18 +571,18 @@ print(f"en ajustant sur le médiateur  : effet de l'offre = {sur_ajuste.params['
 m_traites_sans_code = motivation[(offre == 1) & (code == 0)].mean()
 m_temoins = motivation[offre == 0].mean()
 print(f"motivation moyenne, offre reçue mais code non utilisé : {m_traites_sans_code:+.2f}   | pas d'offre : {m_temoins:+.2f}")
-print(f"écart de dépense dû à cette seule différence de motivation : {20 * (m_traites_sans_code - m_temoins):+.1f} €")
+print(f"écart de dépense dû à cette seule différence de motivation : {20 * (m_traites_sans_code - m_temoins):+.1f} $")
 ```
 <!--sortie-->
 ```text
-effet total vrai : 25.47 €   (= 8 + 30 x 0.58, où 58% des clients utilisent le code s'ils reçoivent l'offre)
+effet total vrai : 25.47 $   (= 8 + 30 x 0.58, où 58% des clients utilisent le code s'ils reçoivent l'offre)
 sans ajuster sur le médiateur : effet de l'offre = 25.62  (erreur-type 0.22)
 en ajustant sur le médiateur  : effet de l'offre = -0.80  (erreur-type 0.26)
 motivation moyenne, offre reçue mais code non utilisé : -0.45   | pas d'offre : -0.00
-écart de dépense dû à cette seule différence de motivation : -9.0 €
+écart de dépense dû à cette seule différence de motivation : -9.0 $
 ```
 
-Sans ajustement, la régression retrouve l'**effet total** (25,6 € estimés pour 25,5 vrais) (le chiffre que la gérante cherche : « que rapporte l'envoi d'une offre ? »). En ajoutant le médiateur, on obtient −0,8 € : un chiffre qui n'est **ni l'effet total** (on a retiré la voie par le code), **ni l'effet direct** de 8 € que l'on pourrait croire avoir isolé. Pourquoi ? En comparant, parmi les clients sans code, ceux qui ont reçu l'offre à ceux qui ne l'ont pas reçue, on compare des clients **peu motivés** (ceux qui n'ont pas utilisé le code malgré l'offre) à des clients **de motivation moyenne** (tous ceux qui n'ont pas reçu d'offre) : la dernière sortie montre cet écart de motivation, qui à lui seul fait baisser la dépense d'environ 9 € et masque presque exactement les 8 € de l'effet direct. Nous avons ouvert, sans le vouloir, un chemin biaisé. Retenez la règle d'or : **n'ajustez jamais sur une variable qui est affectée par le traitement** (variable « post-traitement »), sauf si l'on cherche explicitement un effet direct *et* que l'on sait justifier l'absence de confusion entre médiateur et résultat.
+Sans ajustement, la régression retrouve l'**effet total** (25,6 \$ estimés pour 25,5 vrais) (le chiffre que la gérante cherche : « que rapporte l'envoi d'une offre ? »). En ajoutant le médiateur, on obtient −0,8 \$ : un chiffre qui n'est **ni l'effet total** (on a retiré la voie par le code), **ni l'effet direct** de 8 \$ que l'on pourrait croire avoir isolé. Pourquoi ? En comparant, parmi les clients sans code, ceux qui ont reçu l'offre à ceux qui ne l'ont pas reçue, on compare des clients **peu motivés** (ceux qui n'ont pas utilisé le code malgré l'offre) à des clients **de motivation moyenne** (tous ceux qui n'ont pas reçu d'offre) : la dernière sortie montre cet écart de motivation, qui à lui seul fait baisser la dépense d'environ 9 \$ et masque presque exactement les 8 \$ de l'effet direct. Nous avons ouvert, sans le vouloir, un chemin biaisé. Retenez la règle d'or : **n'ajustez jamais sur une variable qui est affectée par le traitement** (variable « post-traitement »), sauf si l'on cherche explicitement un effet direct *et* que l'on sait justifier l'absence de confusion entre médiateur et résultat.
 
 ### 7.1.8 La collision : ne pas conditionner sur un effet commun
 
@@ -663,11 +663,11 @@ Appliquons cela au cas d'étude de la suite : l'offre de bienvenue **ciblée** p
 
 ```python
 modele = smf.ols("depense ~ offre + age + C(canal) + engagement", d).fit()
-print(f"effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : {modele.params['offre']:.1f} €")
+print(f"effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : {modele.params['offre']:.1f} $")
 ```
 <!--sortie-->
 ```text
-effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : 14.8 €
+effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : 14.8 $
 ```
 ```python hide
 fig, ax = plt.subplots(figsize=(8, 3.6))
@@ -689,7 +689,7 @@ figure enregistrée
 
 ![Le graphe supposé de l'étude observationnelle : l'âge, le canal et l'engagement sont des causes communes de l'offre et de la dépense.](figures/ch07-dag-etude.png)
 
-Les chemins porte dérobée de *Offre* vers *Dépense* passent tous par l'âge, le canal ou l'engagement (par exemple *Offre ← Engagement → Dépense*). L'ensemble $S=\{\text{âge},\text{canal},\text{engagement}\}$ les bloque tous, et ne contient aucun descendant de l'offre : il satisfait le critère. Un ensemble incomplet, comme $\{\text{âge},\text{canal}\}$, laisse ouvert le chemin par l'engagement. Mettons-le à l'épreuve en ajustant par régression de façon **progressive**, et en comparant avec la vérité (15,5 €, calculée plus haut avec les résultats potentiels).
+Les chemins porte dérobée de *Offre* vers *Dépense* passent tous par l'âge, le canal ou l'engagement (par exemple *Offre ← Engagement → Dépense*). L'ensemble $S=\{\text{âge},\text{canal},\text{engagement}\}$ les bloque tous, et ne contient aucun descendant de l'offre : il satisfait le critère. Un ensemble incomplet, comme $\{\text{âge},\text{canal}\}$, laisse ouvert le chemin par l'engagement. Mettons-le à l'épreuve en ajustant par régression de façon **progressive**, et en comparant avec la vérité (15,5 \$, calculée plus haut avec les résultats potentiels).
 
 ```python hide-code
 modeles = [
@@ -718,7 +718,7 @@ print(f"\nvérité : ATE = {ate_vrai:.1f}   ATT = {att_vrai:.1f}")
 vérité : ATE = 15.5   ATT = 16.6
 ```
 
-Voilà la leçon en une table : tant que l'**engagement** manque, l'estimation reste entre 46 et 51 €, **plus de trois fois** la vérité (15,5 €), et ajouter l'âge et le canal, variables pourtant « sensées », n'y change presque rien. Dès que l'engagement est inclus, l'estimation tombe près de la vérité et son intervalle de confiance (de 11,0 à 18,7) contient la vérité (15,5). Le **bon ensemble** n'est pas « le plus grand possible » mais celui qui bloque les chemins de confusion.
+Voilà la leçon en une table : tant que l'**engagement** manque, l'estimation reste entre 46 et 51 \$, **plus de trois fois** la vérité (15,5 \$), et ajouter l'âge et le canal, variables pourtant « sensées », n'y change presque rien. Dès que l'engagement est inclus, l'estimation tombe près de la vérité et son intervalle de confiance (de 11,0 à 18,7) contient la vérité (15,5). Le **bon ensemble** n'est pas « le plus grand possible » mais celui qui bloque les chemins de confusion.
 
 > ⚠️ **Deux pièges de cet exemple.** (1) Le critère suppose que l'on a **mesuré** tous les facteurs de confusion. Ici, l'engagement est observé ; s'il ne l'était pas, aucun ajustement ne pourrait corriger le biais (c'est le sujet de 7.4). (2) Dans une régression linéaire, le coefficient de l'offre est une moyenne **pondérée** des effets individuels : lorsque l'effet varie d'un client à l'autre (ici, il est plus fort sur Réseaux), elle ne coïncide pas exactement avec l'ATE. C'est une raison, parmi d'autres, d'utiliser les méthodes de la section 7.2 qui visent explicitement l'ATE ou l'ATT.
 

@@ -37,13 +37,13 @@ X_2026 = pd.DataFrame({"promo": [0.0] * 11 + [1.0], "covid": [0.0] * 12},
 final = SARIMAX(y, exog=X, order=(1, 0, 0), seasonal_order=(0, 1, 1, 12), trend="ct").fit(disp=False, maxiter=300)
 pf = final.get_forecast(12, exog=X_2026)
 ic = np.asarray(pf.conf_int(alpha=0.05))                 # intervalle à 95 %, en logarithme
-resume = pd.DataFrame({"prévision (€)": np.exp(pf.predicted_mean.values), "IC95 bas": np.exp(ic[:, 0]), "IC95 haut": np.exp(ic[:, 1])},
+resume = pd.DataFrame({"prévision ($)": np.exp(pf.predicted_mean.values), "IC95 bas": np.exp(ic[:, 0]), "IC95 haut": np.exp(ic[:, 1])},
                       index=X_2026.index.strftime("%Y-%m")).round(0).astype(int)
 print(resume.to_string())
 ```
 <!--sortie-->
 ```text
-         prévision (€)  IC95 bas  IC95 haut
+         prévision ($)  IC95 bas  IC95 haut
 2026-01           1414      1214       1648
 2026-02           1694      1434       2001
 2026-03           2130      1799       2522
@@ -58,7 +58,7 @@ print(resume.to_string())
 2026-12           4195      3541       4970
 ```
 
-On revient à l'échelle des euros par l'exponentielle (section 4.3.2 du livre : on obtient la **médiane**, et les bornes se transforment sans difficulté). Le creux de janvier, le plateau d'été et le pic de décembre ressortent clairement.
+On revient à l'échelle des dollars par l'exponentielle (section 4.3.2 du livre : on obtient la **médiane**, et les bornes se transforment sans difficulté). Le creux de janvier, le plateau d'été et le pic de décembre ressortent clairement.
 
 **Étape 2 : le total de l'année, par simulation.** Les erreurs des douze mois sont **corrélées** : on ne peut pas simplement additionner les bornes mensuelles. On tire donc 2 000 trajectoires futures plausibles du modèle (en tirant nous-mêmes l'état initial et les chocs, pour que le résultat soit reproductible) et l'on additionne les 12 mois de chacune.
 
@@ -78,14 +78,14 @@ totaux = np.exp(np.array([une_trajectoire(k) for k in range(2000)]).T).sum(axis=
 total_2025 = v["ca"]["2025-01":"2025-12"].sum()
 p10, p50, p90 = np.percentile(totaux, [10, 50, 90])
 p025, p975 = np.percentile(totaux, [2.5, 97.5])
-print(f"total 2025 observé : {total_2025:,.0f} €")
-print(f"total 2026 prévu   : médiane {p50:,.0f} € | intervalle à 80 % [{p10:,.0f} ; {p90:,.0f}] | à 95 % [{p025:,.0f} ; {p975:,.0f}]")
+print(f"total 2025 observé : {total_2025:,.0f} $")
+print(f"total 2026 prévu   : médiane {p50:,.0f} $ | intervalle à 80 % [{p10:,.0f} ; {p90:,.0f}] | à 95 % [{p025:,.0f} ; {p975:,.0f}]")
 print(f"croissance prévue sur 2025 : {100 * (p50 / total_2025 - 1):+.1f} %")
 ```
 <!--sortie-->
 ```text
-total 2025 observé : 27,630 €
-total 2026 prévu   : médiane 29,169 € | intervalle à 80 % [27,823 ; 30,597] | à 95 % [27,073 ; 31,397]
+total 2025 observé : 27,630 $
+total 2026 prévu   : médiane 29,169 $ | intervalle à 80 % [27,823 ; 30,597] | à 95 % [27,073 ; 31,397]
 croissance prévue sur 2025 : +5.6 %
 ```
 
@@ -98,12 +98,12 @@ X_sans = X_2026.copy()
 X_sans.loc["2026-12-01", "promo"] = 0.0
 sans = final.get_forecast(12, exog=X_sans).predicted_mean
 avec = pf.predicted_mean
-print(f"décembre 2026 : {np.exp(avec.iloc[-1]):,.0f} € avec promotion, {np.exp(sans.iloc[-1]):,.0f} € sans")
+print(f"décembre 2026 : {np.exp(avec.iloc[-1]):,.0f} $ avec promotion, {np.exp(sans.iloc[-1]):,.0f} $ sans")
 print(f"rapport sans / avec : {np.exp(sans.iloc[-1] - avec.iloc[-1]):.3f}")
 ```
 <!--sortie-->
 ```text
-décembre 2026 : 4,195 € avec promotion, 3,896 € sans
+décembre 2026 : 4,195 $ avec promotion, 3,896 $ sans
 rapport sans / avec : 0.929
 ```
 
@@ -359,7 +359,7 @@ RMSE de la combinaison A+B : 0.0662
 
 ### Exercice 4.1 ⭐ — Autocorrélation à la main (section 4.1.4 du livre)
 
-Six chiffres d'affaires hebdomadaires (en centaines de €) : $8,\,6,\,9,\,5,\,7,\,4$. Calculez à la main les autocorrélations $r_1$ et $r_2$. Quel signe attendiez-vous pour $r_1$ en regardant la série, et pourquoi ?
+Six chiffres d'affaires hebdomadaires (en centaines de \$) : $8,\,6,\,9,\,5,\,7,\,4$. Calculez à la main les autocorrélations $r_1$ et $r_2$. Quel signe attendiez-vous pour $r_1$ en regardant la série, et pourquoi ?
 
 ### Exercice 4.2 ⭐ — Stationnaire ou non ? (section 4.1.3 du livre)
 
@@ -373,13 +373,13 @@ Pour chaque processus ($\varepsilon_t$ est un bruit blanc), dites s'il est stati
 
 Sur $n=50$ résidus, on trouve $r_1=0{,}30$ et $r_2=0{,}20$. Calculez $Q(2)$ et sa p-valeur (indice : pour 2 degrés de liberté, $P(\chi^2_2>x)=e^{-x/2}$). Que concluez-vous ?
 
-### Exercice 4.6 ⭐⭐ — Du logarithme aux euros (section 4.3.2 du livre)
+### Exercice 4.6 ⭐⭐ — Du logarithme aux dollars (section 4.3.2 du livre)
 
-Un modèle prévoit $\log(\text{ca})=7{,}60$ pour décembre, avec une erreur type de prévision de $0{,}08$. Donnez la prévision **médiane** en euros, la prévision de la **moyenne**, et l'intervalle de prévision à 95 %.
+Un modèle prévoit $\log(\text{ca})=7{,}60$ pour décembre, avec une erreur type de prévision de $0{,}08$. Donnez la prévision **médiane** en dollars, la prévision de la **moyenne**, et l'intervalle de prévision à 95 %.
 
 ### Exercice 4.7 ⭐⭐ — MASE et MAPE (section 4.3.4 du livre)
 
-Sur l'apprentissage, le naïf saisonnier a une MAE de 150 €. Le modèle A a une MAE de 120 € sur le test et le modèle B de 160 €. (a) Calculez les MASE. (b) Pourquoi le MAPE est-il dangereux quand une valeur réelle est nulle ? (c) Pourquoi favorise-t-il les prévisions trop basses ?
+Sur l'apprentissage, le naïf saisonnier a une MAE de 150 \$. Le modèle A a une MAE de 120 \$ sur le test et le modèle B de 160 \$. (a) Calculez les MASE. (b) Pourquoi le MAPE est-il dangereux quand une valeur réelle est nulle ? (c) Pourquoi favorise-t-il les prévisions trop basses ?
 
 ### Exercice 4.8 ⭐⭐ — Identifier un modèle (section 4.2.1 et 4.2.4 du livre)
 
@@ -550,7 +550,7 @@ Q(2) = 6.942 | p-valeur = 0.0311 | via scipy : 0.0311
 
 ### Corrigé 4.6
 
-La **médiane** est $e^{7{,}60}\approx1\,998$ €. La **moyenne** vaut $e^{7{,}60+0{,}08^2/2}=e^{7{,}6032}\approx2\,005$ € (un facteur $e^{0{,}0032}\approx1{,}003$ : négligeable). L'intervalle à 95 % : $\exp(7{,}60\pm1{,}96\times0{,}08)=\exp(7{,}60\pm0{,}1568)=[1\,708\,;\,2\,337]$ € : environ $\pm16\,\%$ autour de la médiane, de façon **asymétrique** en euros (l'intervalle est un peu plus étendu vers le haut : $+339$ € contre $-290$ €).
+La **médiane** est $e^{7{,}60}\approx1\,998$ \$. La **moyenne** vaut $e^{7{,}60+0{,}08^2/2}=e^{7{,}6032}\approx2\,005$ \$ (un facteur $e^{0{,}0032}\approx1{,}003$ : négligeable). L'intervalle à 95 % : $\exp(7{,}60\pm1{,}96\times0{,}08)=\exp(7{,}60\pm0{,}1568)=[1\,708\,;\,2\,337]$ \$ : environ $\pm16\,\%$ autour de la médiane, de façon **asymétrique** en dollars (l'intervalle est un peu plus étendu vers le haut : $+339$ \$ contre $-290$ \$).
 
 ```python
 m, s = 7.60, 0.08

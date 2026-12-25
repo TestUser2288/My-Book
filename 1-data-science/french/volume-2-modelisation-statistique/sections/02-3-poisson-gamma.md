@@ -250,13 +250,13 @@ La loi de Poisson ajustée (courbe orange) a la mauvaise forme : elle prévoit u
 
 ### 2.3.4 Modéliser des montants : la loi Gamma
 
-Les dépenses sont **positives**, **asymétriques**, et la dispersion croît avec le niveau : un client qui dépense 1 000 € varie en € bien plus qu'un client qui dépense 50 €. Une propriété remarquable de la loi **Gamma** est que son **coefficient de variation** $\sqrt{\mathrm{Var}}/\mu$ est **constant** : avec $\mathrm{Var}(Y)=\phi\mu^2$, il vaut $\sqrt\phi$, quel que soit $\mu$. C'est exactement ce que l'on observe souvent avec des montants (une incertitude *proportionnelle* au niveau). Le modèle de **régression Gamma avec lien log** pose
+Les dépenses sont **positives**, **asymétriques**, et la dispersion croît avec le niveau : un client qui dépense 1 000 \$ varie en \$ bien plus qu'un client qui dépense 50 \$. Une propriété remarquable de la loi **Gamma** est que son **coefficient de variation** $\sqrt{\mathrm{Var}}/\mu$ est **constant** : avec $\mathrm{Var}(Y)=\phi\mu^2$, il vaut $\sqrt\phi$, quel que soit $\mu$. C'est exactement ce que l'on observe souvent avec des montants (une incertitude *proportionnelle* au niveau). Le modèle de **régression Gamma avec lien log** pose
 $$Y_i\sim\text{Gamma}(\text{moyenne }\mu_i,\ \mathrm{Var}=\phi\mu_i^2),\qquad \log\mu_i=x_i^\top\beta.$$
 Un coefficient $\beta_j$ multiplie encore la moyenne par $e^{\beta_j}$. On ne peut pas inclure les clients à zéro (la loi Gamma est strictement positive) : nous nous limitons donc aux **acheteurs**, et les effets seront à lire « *parmi les clients qui ont acheté* ». La section 2.6 montrera comment traiter les zéros.
 
 ```python hide
 acheteurs = clients[clients["depense_annuelle"] > 0].copy()
-print("acheteurs :", len(acheteurs), "sur", len(clients), "| dépense moyenne =", round(acheteurs["depense_annuelle"].mean(), 1), "€ | médiane =", round(acheteurs["depense_annuelle"].median(), 1), "€")
+print("acheteurs :", len(acheteurs), "sur", len(clients), "| dépense moyenne =", round(acheteurs["depense_annuelle"].mean(), 1), "$ | médiane =", round(acheteurs["depense_annuelle"].median(), 1), "$")
 
 formule_d = "depense_annuelle ~ age + canal + offre_bienvenue"
 gamma = smf.glm(formule_d, acheteurs, family=sm.families.Gamma(sm.families.links.Log())).fit(scale="X2")
@@ -268,7 +268,7 @@ print("dispersion phi estimée =", round(phi, 3), "| coefficient de variation im
 ```
 <!--sortie-->
 ```text
-acheteurs : 1740 sur 2000 | dépense moyenne = 283.9 € | médiane = 193.4 €
+acheteurs : 1740 sur 2000 | dépense moyenne = 283.9 $ | médiane = 193.4 $
 
 ====================================================================================
                        coef    std err          z      P>|z|      [0.025      0.975]
@@ -283,7 +283,7 @@ offre_bienvenue     -0.0098      0.048     -0.203      0.839      -0.104       0
 dispersion phi estimée = 1.009 | coefficient de variation implicite = 1.004
 ```
 
-Parmi les 1 740 acheteurs (87 % des clients), la dépense moyenne est de 283,9 €, la médiane de 193,4 €. Les effets se lisent en pourcentage de la dépense moyenne, **parmi les acheteurs** :
+Parmi les 1 740 acheteurs (87 % des clients), la dépense moyenne est de 283,9 \$, la médiane de 193,4 \$. Les effets se lisent en pourcentage de la dépense moyenne, **parmi les acheteurs** :
 
 - **Réseaux** : $e^{-0{,}499}=0{,}61$ : les acheteurs acquis par les réseaux sociaux dépensent environ **39 % de moins** que ceux de la boutique ($p<0{,}001$).
 - **Site** : $e^{-0{,}152}=0{,}86$ : environ 14 % de moins que la boutique ($p=0{,}015$).
@@ -321,10 +321,10 @@ Notre IRLS et `statsmodels` donnent les mêmes coefficients, les mêmes erreurs-
 
 **Pourquoi ne pas simplement prendre le logarithme ?** Une autre approche, très répandue, consiste à régresser $\log Y$ sur $x$ par moindres carrés, puis à lire $e^{\beta_j}$. Les deux méthodes ne répondent **pas** à la même question :
 
-- La régression de $\log Y$ modélise **$E[\log Y\mid x]$**. Revenir à l'échelle des € par $e^{\hat\beta^\top x}$ donne l'estimation de la **médiane** (ou de la moyenne géométrique), **pas de la moyenne** : par l'inégalité de Jensen, $E[\log Y]\le\log E[Y]$, donc on sous-estime systématiquement la moyenne. Pour une loi lognormale de paramètre $\sigma^2$, le facteur manquant est $e^{\sigma^2/2}$.
+- La régression de $\log Y$ modélise **$E[\log Y\mid x]$**. Revenir à l'échelle des \$ par $e^{\hat\beta^\top x}$ donne l'estimation de la **médiane** (ou de la moyenne géométrique), **pas de la moyenne** : par l'inégalité de Jensen, $E[\log Y]\le\log E[Y]$, donc on sous-estime systématiquement la moyenne. Pour une loi lognormale de paramètre $\sigma^2$, le facteur manquant est $e^{\sigma^2/2}$.
 - La régression Gamma modélise **$\log E[Y\mid x]$** : la moyenne, directement, sans correction.
 
-Les deux coïncident presque pour les rapports de moyennes si la dispersion est constante, mais pas pour les **prédictions en €** (et donc pas pour un chiffre d'affaires total).
+Les deux coïncident presque pour les rapports de moyennes si la dispersion est constante, mais pas pour les **prédictions en \$** (et donc pas pour un chiffre d'affaires total).
 
 ```python hide
 ols_log = smf.ols("np.log(depense_annuelle) ~ age + canal + offre_bienvenue", acheteurs).fit()
@@ -333,10 +333,10 @@ print()
 y_d = acheteurs["depense_annuelle"]
 naif_log = np.exp(ols_log.fittedvalues)
 lissage = naif_log * np.mean(np.exp(ols_log.resid))                  # correction de Duan (« smearing »)
-print("dépense moyenne observée                                  :", round(float(y_d.mean()), 1), "€")
-print("moyenne des prédictions Gamma (lien log)                  :", round(float(gamma.fittedvalues.mean()), 1), "€")
-print("moyenne des prédictions exp(OLS sur log y), sans correction :", round(float(naif_log.mean()), 1), "€")
-print("idem avec la correction de Duan                           :", round(float(lissage.mean()), 1), "€")
+print("dépense moyenne observée                                  :", round(float(y_d.mean()), 1), "$")
+print("moyenne des prédictions Gamma (lien log)                  :", round(float(gamma.fittedvalues.mean()), 1), "$")
+print("moyenne des prédictions exp(OLS sur log y), sans correction :", round(float(naif_log.mean()), 1), "$")
+print("idem avec la correction de Duan                           :", round(float(lissage.mean()), 1), "$")
 print()
 par_canal = pd.DataFrame({"observée": y_d.groupby(acheteurs["canal"], observed=True).mean(),
                           "Gamma": gamma.fittedvalues.groupby(acheteurs["canal"], observed=True).mean(),
@@ -352,10 +352,10 @@ canal[T.Site]                -0.1518                -0.1381
 age                           0.0075                 0.0075
 offre_bienvenue              -0.0098                -0.0238
 
-dépense moyenne observée                                  : 283.9 €
-moyenne des prédictions Gamma (lien log)                  : 284.0 €
-moyenne des prédictions exp(OLS sur log y), sans correction : 189.9 €
-idem avec la correction de Duan                           : 283.1 €
+dépense moyenne observée                                  : 283.9 $
+moyenne des prédictions Gamma (lien log)                  : 284.0 $
+moyenne des prédictions exp(OLS sur log y), sans correction : 189.9 $
+idem avec la correction de Duan                           : 283.1 $
 
           observée  Gamma  exp(OLS log)
 canal                                  
@@ -364,7 +364,7 @@ Réseaux      216.8  217.0         148.2
 Site         307.2  306.1         204.1
 ```
 
-Les effets sont du même ordre pour les deux méthodes (Réseaux : $-0{,}499$ pour Gamma, $-0{,}461$ pour la régression sur $\log y$ ; âge : $0{,}0075$ dans les deux cas), mais les **prédictions en €** n'ont rien à voir. La moyenne des prédictions de la loi Gamma (284,0 €) coïncide avec la dépense moyenne observée (283,9 €), et suit de près la moyenne observée de chaque canal (356,6 contre 355,0 pour la boutique, 217,0 contre 216,8 pour Réseaux). En revanche $e^{\text{ajusté}}$ de la régression sur $\log y$ prédit en moyenne **189,9 €**, soit un tiers de moins : c'est la médiane conditionnelle, pas la moyenne. L'écart est visible dans l'ordonnée à l'origine (5,609 contre 5,198, soit un facteur $e^{0{,}41}\approx1{,}5$) ; il peut être corrigé par le facteur de lissage de Duan (le résultat remonte à 283,1 €), mais la régression Gamma n'a pas besoin de correction.
+Les effets sont du même ordre pour les deux méthodes (Réseaux : $-0{,}499$ pour Gamma, $-0{,}461$ pour la régression sur $\log y$ ; âge : $0{,}0075$ dans les deux cas), mais les **prédictions en \$** n'ont rien à voir. La moyenne des prédictions de la loi Gamma (284,0 \$) coïncide avec la dépense moyenne observée (283,9 \$), et suit de près la moyenne observée de chaque canal (356,6 contre 355,0 pour la boutique, 217,0 contre 216,8 pour Réseaux). En revanche $e^{\text{ajusté}}$ de la régression sur $\log y$ prédit en moyenne **189,9 \$**, soit un tiers de moins : c'est la médiane conditionnelle, pas la moyenne. L'écart est visible dans l'ordonnée à l'origine (5,609 contre 5,198, soit un facteur $e^{0{,}41}\approx1{,}5$) ; il peut être corrigé par le facteur de lissage de Duan (le résultat remonte à 283,1 \$), mais la régression Gamma n'a pas besoin de correction.
 
 > 💡 **Quand préférer quoi ?** Si l'on s'intéresse à la **moyenne** (chiffre d'affaires prévu, coût moyen), préférez Gamma avec lien log : elle modélise directement ce que l'on cherche. Si l'on s'intéresse à la **valeur typique** et que le logarithme est approximativement normal, la régression sur $\log y$ est correcte, simple et rapide. Dans tous les cas, **ne retransformez jamais** $e^{\hat y_{\log}}$ en la présentant comme « la dépense moyenne prévue ».
 

@@ -737,11 +737,11 @@ figure enregistrée
 
 ### Application 2.5 — Montants : régression Gamma contre régression sur le logarithme
 
-*Section du livre : 2.3.4.* **Objectif** : ajuster une régression Gamma à lien log sur les acheteurs, la reproduire avec IRLS, puis comparer ses prédictions en € à celles d'une régression sur $\log y$ (la médiane, pas la moyenne).
+*Section du livre : 2.3.4.* **Objectif** : ajuster une régression Gamma à lien log sur les acheteurs, la reproduire avec IRLS, puis comparer ses prédictions en \$ à celles d'une régression sur $\log y$ (la médiane, pas la moyenne).
 
 ```python
 acheteurs = clients[clients["depense_annuelle"] > 0].copy()
-print("acheteurs :", len(acheteurs), "sur", len(clients), "| dépense moyenne =", round(acheteurs["depense_annuelle"].mean(), 1), "€ | médiane =", round(acheteurs["depense_annuelle"].median(), 1), "€")
+print("acheteurs :", len(acheteurs), "sur", len(clients), "| dépense moyenne =", round(acheteurs["depense_annuelle"].mean(), 1), "$ | médiane =", round(acheteurs["depense_annuelle"].median(), 1), "$")
 
 formule_d = "depense_annuelle ~ age + canal + offre_bienvenue"
 gamma = smf.glm(formule_d, acheteurs, family=sm.families.Gamma(sm.families.links.Log())).fit(scale="X2")
@@ -753,7 +753,7 @@ print("dispersion phi estimée =", round(phi, 3), "| coefficient de variation im
 ```
 <!--sortie-->
 ```text
-acheteurs : 1740 sur 2000 | dépense moyenne = 283.9 € | médiane = 193.4 €
+acheteurs : 1740 sur 2000 | dépense moyenne = 283.9 $ | médiane = 193.4 $
 
 ====================================================================================
                        coef    std err          z      P>|z|      [0.025      0.975]
@@ -793,7 +793,7 @@ offre_bienvenue    -0.00980          -0.00980  0.04819         0.04819
 phi (main) = 1.0088 | phi (statsmodels) = 1.0088 | itérations : 11
 ```
 
-**Gamma contre OLS sur $\log y$** : les rapports de moyennes sont voisins, mais pas les prédictions en €. Testez aussi la correction de Duan.
+**Gamma contre OLS sur $\log y$** : les rapports de moyennes sont voisins, mais pas les prédictions en \$. Testez aussi la correction de Duan.
 
 ```python
 ols_log = smf.ols("np.log(depense_annuelle) ~ age + canal + offre_bienvenue", acheteurs).fit()
@@ -802,10 +802,10 @@ print()
 y_d = acheteurs["depense_annuelle"]
 naif_log = np.exp(ols_log.fittedvalues)
 lissage = naif_log * np.mean(np.exp(ols_log.resid))                  # correction de Duan (« smearing »)
-print("dépense moyenne observée                                  :", round(float(y_d.mean()), 1), "€")
-print("moyenne des prédictions Gamma (lien log)                  :", round(float(gamma.fittedvalues.mean()), 1), "€")
-print("moyenne des prédictions exp(OLS sur log y), sans correction :", round(float(naif_log.mean()), 1), "€")
-print("idem avec la correction de Duan                           :", round(float(lissage.mean()), 1), "€")
+print("dépense moyenne observée                                  :", round(float(y_d.mean()), 1), "$")
+print("moyenne des prédictions Gamma (lien log)                  :", round(float(gamma.fittedvalues.mean()), 1), "$")
+print("moyenne des prédictions exp(OLS sur log y), sans correction :", round(float(naif_log.mean()), 1), "$")
+print("idem avec la correction de Duan                           :", round(float(lissage.mean()), 1), "$")
 print()
 par_canal = pd.DataFrame({"observée": y_d.groupby(acheteurs["canal"], observed=True).mean(),
                           "Gamma": gamma.fittedvalues.groupby(acheteurs["canal"], observed=True).mean(),
@@ -821,10 +821,10 @@ canal[T.Site]                -0.1518                -0.1381
 age                           0.0075                 0.0075
 offre_bienvenue              -0.0098                -0.0238
 
-dépense moyenne observée                                  : 283.9 €
-moyenne des prédictions Gamma (lien log)                  : 284.0 €
-moyenne des prédictions exp(OLS sur log y), sans correction : 189.9 €
-idem avec la correction de Duan                           : 283.1 €
+dépense moyenne observée                                  : 283.9 $
+moyenne des prédictions Gamma (lien log)                  : 284.0 $
+moyenne des prédictions exp(OLS sur log y), sans correction : 189.9 $
+idem avec la correction de Duan                           : 283.1 $
 
           observée  Gamma  exp(OLS log)
 canal                                  
@@ -1928,7 +1928,7 @@ z non corrigé = 2.50 (p = 0.0124) | z corrigé = 1.86 (p = 0.0624)
 
 ### Corrigé 2.8
 
-(a) $e^{5{,}0}=148{,}4$ € : c'est la **médiane** prévue (si les résidus de $\log y$ sont symétriques), pas la moyenne. (b) Pour $\log Y\sim\mathcal N(5;\,0{,}9^2)$, $E[Y]=e^{5+\sigma^2/2}=e^{5+0{,}405}=148{,}4\times1{,}499=222{,}5$ € : la moyenne est **50 % plus grande** que $e^{5}$. Ne pas retransformer sans correction revient à sous-estimer systématiquement la dépense moyenne (2.3.4).
+(a) $e^{5{,}0}=148{,}4$ \$ : c'est la **médiane** prévue (si les résidus de $\log y$ sont symétriques), pas la moyenne. (b) Pour $\log Y\sim\mathcal N(5;\,0{,}9^2)$, $E[Y]=e^{5+\sigma^2/2}=e^{5+0{,}405}=148{,}4\times1{,}499=222{,}5$ \$ : la moyenne est **50 % plus grande** que $e^{5}$. Ne pas retransformer sans correction revient à sous-estimer systématiquement la dépense moyenne (2.3.4).
 
 ```python
 rng = np.random.default_rng(8)

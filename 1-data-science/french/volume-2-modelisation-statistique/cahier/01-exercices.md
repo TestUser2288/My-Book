@@ -85,7 +85,7 @@ retour à l'échelle d'origine    : constante = 3.0 | pente = 19.6
 
 ### Application 1.2 — Le panier selon l'âge et le canal, pas à pas (sections 1.1.7 à 1.1.9)
 
-**Objectif.** Refaire l'étude de la section 1.1.7 : décrire le panier, ajuster `m1`, `m2` et `m3`, lire les coefficients (y compris en pourcentage), retrouver « toutes choses égales par ailleurs » avec le théorème de Frisch-Waugh-Lovell, et prédire un panier moyen en euros.
+**Objectif.** Refaire l'étude de la section 1.1.7 : décrire le panier, ajuster `m1`, `m2` et `m3`, lire les coefficients (y compris en pourcentage), retrouver « toutes choses égales par ailleurs » avec le théorème de Frisch-Waugh-Lovell, et prédire un panier moyen en dollars.
 
 **Étape 1 — regarder le panier.** Une variable de montants est presque toujours asymétrique ; le log la symétrise.
 
@@ -185,24 +185,24 @@ n = 1740 | p = 4
 nombre de conditionnement de X'X : 1501.8
 ```
 
-**Étape 6 — prédire une moyenne en euros.** Le modèle prédit un log-panier ; $e^{\hat\mu}$ est la prédiction de la **médiane**. Pour la **moyenne**, il faut le facteur $e^{s^2/2}$ (loi normale) ou le facteur de Duan $\frac1n\sum e^{\hat\varepsilon_i}$.
+**Étape 6 — prédire une moyenne en dollars.** Le modèle prédit un log-panier ; $e^{\hat\mu}$ est la prédiction de la **médiane**. Pour la **moyenne**, il faut le facteur $e^{s^2/2}$ (loi normale) ou le facteur de Duan $\frac1n\sum e^{\hat\varepsilon_i}$.
 
 ```python
 cible = df[(df["canal"] == "Boutique") & (df["age"].between(33, 39))]            # clients de la boutique, 33-39 ans
 mu_hat = m2.predict(pd.DataFrame({"a": [0], "canal": pd.Categorical(["Boutique"], categories=["Boutique", "Site", "Réseaux"])})).iloc[0]
 s2 = m2.scale
 duan = np.exp(m2.resid).mean()
-print("panier moyen observé (clients boutique, 33-39 ans) :", round(cible["panier_moyen"].mean(), 2), "€   (n =", len(cible), ")")
-print("exp(mu chapeau)                  [médiane prédite] :", round(np.exp(mu_hat), 2), "€")
-print("exp(mu chapeau + s²/2)           [moyenne, normale]:", round(np.exp(mu_hat + s2 / 2), 2), "€")
-print("exp(mu chapeau) x facteur de Duan[moyenne, libre]  :", round(np.exp(mu_hat) * duan, 2), "€")
+print("panier moyen observé (clients boutique, 33-39 ans) :", round(cible["panier_moyen"].mean(), 2), "$   (n =", len(cible), ")")
+print("exp(mu chapeau)                  [médiane prédite] :", round(np.exp(mu_hat), 2), "$")
+print("exp(mu chapeau + s²/2)           [moyenne, normale]:", round(np.exp(mu_hat + s2 / 2), 2), "$")
+print("exp(mu chapeau) x facteur de Duan[moyenne, libre]  :", round(np.exp(mu_hat) * duan, 2), "$")
 ```
 <!--sortie-->
 ```text
-panier moyen observé (clients boutique, 33-39 ans) : 74.33 €   (n = 110 )
-exp(mu chapeau)                  [médiane prédite] : 68.08 €
-exp(mu chapeau + s²/2)           [moyenne, normale]: 72.91 €
-exp(mu chapeau) x facteur de Duan[moyenne, libre]  : 72.96 €
+panier moyen observé (clients boutique, 33-39 ans) : 74.33 $   (n = 110 )
+exp(mu chapeau)                  [médiane prédite] : 68.08 $
+exp(mu chapeau + s²/2)           [moyenne, normale]: 72.91 $
+exp(mu chapeau) x facteur de Duan[moyenne, libre]  : 72.96 $
 ```
 
 **Étape 7 — l'interaction âge × canal.** Les deux lignes `a:C(canal)[…]` mesurent la différence de pente de l'âge par rapport à la boutique ; elles sont indiscernables de zéro.
@@ -440,14 +440,14 @@ a                        0.0075       0.0108              0.0075               0
 
 ### Application 1.5 — Le diagnostic complet de `m2` (section 1.3)
 
-**Objectif.** Passer le modèle sur le panier en euros, puis celui sur son logarithme, à la visite médicale : graphiques de résidus, tests de Breusch-Pagan et de normalité, autocorrélation sur les ventes mensuelles, levier et distance de Cook, colinéarité, erreurs standard robustes.
+**Objectif.** Passer le modèle sur le panier en dollars, puis celui sur son logarithme, à la visite médicale : graphiques de résidus, tests de Breusch-Pagan et de normalité, autocorrélation sur les ventes mensuelles, levier et distance de Cook, colinéarité, erreurs standard robustes.
 
 **Étape 1 — les deux modèles et les trois graphiques.** Les graphiques sont ceux du livre (résidus contre valeurs ajustées, Q-Q, échelle-position).
 
 ```python
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-m_niv = smf.ols("panier_moyen ~ a + C(canal)", data=df).fit()       # panier en € : modèle « niveau »
+m_niv = smf.ols("panier_moyen ~ a + C(canal)", data=df).fit()       # panier en $ : modèle « niveau »
 ventes = pd.read_csv("donnees/ventes_mensuelles.csv", parse_dates=["mois"])
 ventes["t"] = np.arange(len(ventes))                                # numéro du mois : 0, 1, ..., 119
 ```
@@ -472,7 +472,7 @@ def diagnostics(modele, axes, titre):
     ax3.set_xlabel("valeurs ajustées"); ax3.set_ylabel("racine de |résidu standardisé|"); ax3.set_title(titre + " : échelle-position", fontsize=10)
 
 fig, axes = plt.subplots(2, 3, figsize=(12.5, 7.2))
-diagnostics(m_niv, axes[0], "panier en €")
+diagnostics(m_niv, axes[0], "panier en $")
 diagnostics(m2, axes[1], "log du panier")
 plt.tight_layout()
 plt.savefig("figures/ch01-diagnostics-niveau-log.png", dpi=200, bbox_inches="tight")
@@ -483,7 +483,7 @@ print("figure enregistrée")
 figure enregistrée
 ```
 
-![Diagnostics comparés. Ligne du haut : modèle sur le panier en € ; ligne du bas : modèle sur le log du panier.](figures/ch01-diagnostics-niveau-log.png)
+![Diagnostics comparés. Ligne du haut : modèle sur le panier en \$ ; ligne du bas : modèle sur le log du panier.](figures/ch01-diagnostics-niveau-log.png)
 
 **Étape 2 — Breusch-Pagan, à la main puis avec `statsmodels`.** On régresse les carrés des résidus sur $\mathbf X$ : $\text{LM}=n\,R^2_{\text{aux}}\sim\chi^2_{p-1}$.
 
@@ -495,28 +495,28 @@ def breusch_pagan_main(modele):
     LM = len(e2) * aux.rsquared
     return LM, stats.chi2.sf(LM, Xm.shape[1] - 1)
 
-for nom, m in [("panier en €", m_niv), ("log du panier", m2)]:
+for nom, m in [("panier en $", m_niv), ("log du panier", m2)]:
     LM, p = breusch_pagan_main(m)
     LM_sm, p_sm = sm.stats.diagnostic.het_breuschpagan(m.resid, m.model.exog)[:2]
     print(f"{nom:14s} LM (main) = {LM:6.2f}  p = {p:.2e} | statsmodels : LM = {LM_sm:6.2f}  p = {p_sm:.2e}")
 ```
 <!--sortie-->
 ```text
-panier en €    LM (main) =  35.90  p = 7.86e-08 | statsmodels : LM =  35.90  p = 7.86e-08
+panier en $    LM (main) =  35.90  p = 7.86e-08 | statsmodels : LM =  35.90  p = 7.86e-08
 log du panier  LM (main) =   1.92  p = 5.90e-01 | statsmodels : LM =   1.92  p = 5.90e-01
 ```
 
 **Étape 3 — la normalité.** Asymétrie, aplatissement et tests de Shapiro et de Jarque-Bera.
 
 ```python
-for nom, m in [("panier en €", m_niv), ("log du panier", m2)]:
+for nom, m in [("panier en $", m_niv), ("log du panier", m2)]:
     r = m.resid
     jb, pjb, sk, ku = sm.stats.jarque_bera(r)
     print(f"{nom:14s} asymétrie = {sk:5.2f} | aplatissement (excès) = {ku-3:5.2f} | Shapiro p = {stats.shapiro(r).pvalue:.2e} | Jarque-Bera p = {pjb:.2e}")
 ```
 <!--sortie-->
 ```text
-panier en €    asymétrie =  1.40 | aplatissement (excès) =  3.84 | Shapiro p = 1.25e-29 | Jarque-Bera p = 0.00e+00
+panier en $    asymétrie =  1.40 | aplatissement (excès) =  3.84 | Shapiro p = 1.25e-29 | Jarque-Bera p = 0.00e+00
 log du panier  asymétrie =  0.11 | aplatissement (excès) = -0.06 | Shapiro p = 2.34e-01 | Jarque-Bera p = 1.63e-01
 ```
 
@@ -1516,7 +1516,7 @@ tab_se = pd.DataFrame({"MCO données propres": m_propre.bse, "MCO contaminé": m
 print("Coefficients :"); print(tab.round(4).to_string())
 print("\nErreurs standard :"); print(tab_se.round(4).to_string())
 print(f"\nécart-type résiduel : MCO propre = {np.sqrt(m_propre.scale):.3f} | MCO contaminé = {np.sqrt(m_mco_c.scale):.3f} | échelle robuste de Huber = {rlm_c.scale:.3f}")
-print(f"panier médian prédit pour un client Boutique de 36 ans : propre = {np.exp(m_propre.params['Intercept']):.1f} € | MCO contaminé = {np.exp(m_mco_c.params['Intercept']):.1f} € | Huber contaminé = {np.exp(rlm_c.params['Intercept']):.1f} €")
+print(f"panier médian prédit pour un client Boutique de 36 ans : propre = {np.exp(m_propre.params['Intercept']):.1f} $ | MCO contaminé = {np.exp(m_mco_c.params['Intercept']):.1f} $ | Huber contaminé = {np.exp(rlm_c.params['Intercept']):.1f} $")
 poids = rlm_c.weights
 print(f"poids de Huber moyen : clients corrompus = {poids[contamine].mean():.2f} | clients intacts = {poids[~contamine].mean():.2f}")
 ```
@@ -1537,7 +1537,7 @@ C(canal)[T.Réseaux]               0.0225         0.0403           0.0258
 a                                 0.0008         0.0015           0.0010
 
 écart-type résiduel : MCO propre = 0.370 | MCO contaminé = 0.665 | échelle robuste de Huber = 0.402
-panier médian prédit pour un client Boutique de 36 ans : propre = 68.1 € | MCO contaminé = 80.6 € | Huber contaminé = 71.0 €
+panier médian prédit pour un client Boutique de 36 ans : propre = 68.1 $ | MCO contaminé = 80.6 $ | Huber contaminé = 71.0 $
 poids de Huber moyen : clients corrompus = 0.24 | clients intacts = 0.97
 ```
 ```python hide
@@ -1594,7 +1594,7 @@ levier maximal : 0.126 (levier moyen = 0.0023)
 
 ### Application 1.11 — La régression quantile (section 1.6.5)
 
-**Objectif.** Décrire l'effet du canal Réseaux sur toute la distribution du panier, en euros puis en logarithme.
+**Objectif.** Décrire l'effet du canal Réseaux sur toute la distribution du panier, en dollars puis en logarithme.
 
 ```python
 taus = [0.1, 0.25, 0.5, 0.75, 0.9]
@@ -1607,16 +1607,16 @@ for tau in taus:
 rn = pd.DataFrame(res_niveau, columns=["tau", "coef", "bas", "haut"]).set_index("tau")
 rl = pd.DataFrame(res_log, columns=["tau", "coef", "bas", "haut"]).set_index("tau")
 mco_n = smf.ols("panier_moyen ~ a + C(canal)", data=df).fit()
-print("Effet de Réseaux (par rapport à la Boutique) sur le panier en €, par quantile :")
+print("Effet de Réseaux (par rapport à la Boutique) sur le panier en $, par quantile :")
 print(rn.round(2).to_string())
-print(f"(MCO, effet sur la moyenne : {mco_n.params['C(canal)[T.Réseaux]']:.2f} €)")
+print(f"(MCO, effet sur la moyenne : {mco_n.params['C(canal)[T.Réseaux]']:.2f} $)")
 print("\nEffet de Réseaux sur le log du panier, par quantile :")
 print(rl.round(3).to_string())
 print(f"(MCO, effet sur la moyenne du log : {m_propre.params['C(canal)[T.Réseaux]']:.3f})")
 ```
 <!--sortie-->
 ```text
-Effet de Réseaux (par rapport à la Boutique) sur le panier en €, par quantile :
+Effet de Réseaux (par rapport à la Boutique) sur le panier en $, par quantile :
        coef    bas   haut
 tau                      
 0.10 -13.50 -16.18 -10.82
@@ -1624,7 +1624,7 @@ tau
 0.50 -18.27 -21.44 -15.09
 0.75 -24.22 -28.42 -20.02
 0.90 -33.87 -40.70 -27.04
-(MCO, effet sur la moyenne : -20.81 €)
+(MCO, effet sur la moyenne : -20.81 $)
 
 Effet de Réseaux sur le log du panier, par quantile :
        coef    bas   haut
@@ -1638,7 +1638,7 @@ tau
 ```
 ```python hide
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.0))
-for ax, r, ref, titre, yl in [(ax1, rn, mco_n.params["C(canal)[T.Réseaux]"], "Panier en €", "effet de Réseaux (€)"),
+for ax, r, ref, titre, yl in [(ax1, rn, mco_n.params["C(canal)[T.Réseaux]"], "Panier en $", "effet de Réseaux ($)"),
                               (ax2, rl, m_propre.params["C(canal)[T.Réseaux]"], "Log du panier", "effet de Réseaux (log)")]:
     ax.fill_between(r.index, r["bas"], r["haut"], color=BLEU, alpha=0.2)
     ax.plot(r.index, r["coef"], "o-", color=BLEU, lw=2, label="régression quantile")
@@ -1654,7 +1654,7 @@ print("figure enregistrée")
 figure enregistrée
 ```
 
-![Effet du canal Réseaux selon le quantile du panier, en euros (à gauche) et en log (à droite).](figures/ch01-regression-quantile.png)
+![Effet du canal Réseaux selon le quantile du panier, en dollars (à gauche) et en log (à droite).](figures/ch01-regression-quantile.png)
 
 ### Application 1.12 — Points relais : un modèle mixte de bout en bout (section 1.7)
 
@@ -1962,7 +1962,7 @@ sur 60 répétitions, ajustements qui dégénèrent (variance estimée = 0) : op
 
 ### Exercice 1.1 ⭐ — Moindres carrés à la main (section 1.1)
 
-Trois commandes ont $x$ articles et un montant $y$ en € : $(1,\,2),\ (2,\,3),\ (4,\,7)$. (a) Écrivez $\mathbf X$ et $\mathbf y$, calculez $\mathbf X^\top\mathbf X$ et $\mathbf X^\top\mathbf y$, puis $\hat{\boldsymbol\beta}=(\hat\beta_0,\hat\beta_1)$. (b) Calculez les valeurs ajustées et les résidus, et vérifiez que $\mathbf X^\top\hat{\boldsymbol\varepsilon}=\mathbf 0$. (c) Calculez le $R^2$. (d) Quel montant prévoit-on pour 3 articles ?
+Trois commandes ont $x$ articles et un montant $y$ en \$ : $(1,\,2),\ (2,\,3),\ (4,\,7)$. (a) Écrivez $\mathbf X$ et $\mathbf y$, calculez $\mathbf X^\top\mathbf X$ et $\mathbf X^\top\mathbf y$, puis $\hat{\boldsymbol\beta}=(\hat\beta_0,\hat\beta_1)$. (b) Calculez les valeurs ajustées et les résidus, et vérifiez que $\mathbf X^\top\hat{\boldsymbol\varepsilon}=\mathbf 0$. (c) Calculez le $R^2$. (d) Quel montant prévoit-on pour 3 articles ?
 
 ### Exercice 1.2 ⭐ — Lire un modèle en log (section 1.1)
 
@@ -1992,7 +1992,7 @@ Reprenez les trois points de l'exercice 1. (a) Calculez les leviers $h_{ii}$. (b
 
 (a) Une variable explicative $x_j$ est expliquée à 99,5 % par les autres ($R_j^2=0{,}995$) : donnez son VIF et le facteur par lequel son erreur standard est multipliée. (b) Avec deux variables explicatives de corrélation 0,9, que vaut leur VIF ? (c) **Code.** Les huit questions de l'enquête de satisfaction (`q1` à `q8`) sont-elles gravement colinéaires entre elles ? Calculez leurs VIF.
 
-### Exercice 1.9 ⭐⭐ — Prédire une moyenne en euros (section 1.1)
+### Exercice 1.9 ⭐⭐ — Prédire une moyenne en dollars (section 1.1)
 
 Avec le modèle `log_panier ~ a + C(canal)` : (a) donnez, pour un client **Réseaux de 25 ans**, le panier médian prédit ; (b) calculez une prédiction du panier **moyen** avec la correction de Duan ; (c) comparez à la moyenne observée des clients Réseaux âgés de 23 à 27 ans. Laquelle des deux prédictions est la plus proche, et pourquoi ?
 
@@ -2017,7 +2017,7 @@ Simulez $n=100$ points $y=2+1{,}5x+\varepsilon$ ($x$ uniforme sur $[0,10]$, $\va
 
 ### Corrigé 1.1
 
-(a) $\mathbf X=\begin{pmatrix}1&1\\1&2\\1&4\end{pmatrix}$, $\mathbf y=(2,3,7)^\top$. $\mathbf X^\top\mathbf X=\begin{pmatrix}3&7\\7&21\end{pmatrix}$ (déterminant $63-49=14$), $\mathbf X^\top\mathbf y=(12,\ 2+6+28)^\top=(12,\,36)^\top$. Donc $\hat{\boldsymbol\beta}=\frac1{14}\begin{pmatrix}21&-7\\-7&3\end{pmatrix}\begin{pmatrix}12\\36\end{pmatrix}=\frac1{14}\begin{pmatrix}252-252\\-84+108\end{pmatrix}=\begin{pmatrix}0\\12/7\end{pmatrix}$ : la droite passe **exactement par l'origine** : $\hat y=\frac{12}7x\approx1{,}714\,x$. (b) Ajustées : $\frac{12}7,\ \frac{24}7,\ \frac{48}7$ ; résidus : $\frac27,\ -\frac37,\ \frac17$ (soit $0{,}286;\ -0{,}429;\ 0{,}143$). Somme : $0$ ✓. $\sum x_i\hat\varepsilon_i=\frac27-\frac67+\frac47=0$ ✓. (c) $\text{SCR}=\frac{4+9+1}{49}=\frac27$ ; $\bar y=4$, $\text{SCT}=4+1+9=14$ ; $R^2=1-\frac{2/7}{14}=\frac{48}{49}\approx0{,}980$. (d) $\hat y(3)=\frac{36}7\approx5{,}14$ €.
+(a) $\mathbf X=\begin{pmatrix}1&1\\1&2\\1&4\end{pmatrix}$, $\mathbf y=(2,3,7)^\top$. $\mathbf X^\top\mathbf X=\begin{pmatrix}3&7\\7&21\end{pmatrix}$ (déterminant $63-49=14$), $\mathbf X^\top\mathbf y=(12,\ 2+6+28)^\top=(12,\,36)^\top$. Donc $\hat{\boldsymbol\beta}=\frac1{14}\begin{pmatrix}21&-7\\-7&3\end{pmatrix}\begin{pmatrix}12\\36\end{pmatrix}=\frac1{14}\begin{pmatrix}252-252\\-84+108\end{pmatrix}=\begin{pmatrix}0\\12/7\end{pmatrix}$ : la droite passe **exactement par l'origine** : $\hat y=\frac{12}7x\approx1{,}714\,x$. (b) Ajustées : $\frac{12}7,\ \frac{24}7,\ \frac{48}7$ ; résidus : $\frac27,\ -\frac37,\ \frac17$ (soit $0{,}286;\ -0{,}429;\ 0{,}143$). Somme : $0$ ✓. $\sum x_i\hat\varepsilon_i=\frac27-\frac67+\frac47=0$ ✓. (c) $\text{SCR}=\frac{4+9+1}{49}=\frac27$ ; $\bar y=4$, $\text{SCT}=4+1+9=14$ ; $R^2=1-\frac{2/7}{14}=\frac{48}{49}\approx0{,}980$. (d) $\hat y(3)=\frac{36}7\approx5{,}14$ \$.
 
 ```python
 import numpy as np
@@ -2045,20 +2045,20 @@ SCR = 0.2857 | R² = 0.9796 | prévision en x = 3 : 5.1429
 
 ### Corrigé 1.2
 
-(a) Site : $e^{-0{,}1571}-1=-14{,}5\,\%$ ; Réseaux : $e^{-0{,}3368}-1=-28{,}6\,\%$ (et non −15,7 % et −33,7 % : l'approximation $100\beta$ est mauvaise pour de grands coefficients, 1.1.8). (b) $e^{10\times0{,}0092}-1=+9{,}6\,\%$. (c) Pour 46 ans, $a=10$ : $\hat\mu=4{,}2206-0{,}1571+10\times0{,}0092=4{,}1555$, donc $e^{4{,}1555}\approx63{,}8$ €. (d) Parce que $e^{\hat\mu}$ est la prédiction de la **médiane** de $y$ : pour la moyenne il faudrait la correction $e^{s^2/2}$ ou celle de Duan (1.1.8, et exercice 1.9).
+(a) Site : $e^{-0{,}1571}-1=-14{,}5\,\%$ ; Réseaux : $e^{-0{,}3368}-1=-28{,}6\,\%$ (et non −15,7 % et −33,7 % : l'approximation $100\beta$ est mauvaise pour de grands coefficients, 1.1.8). (b) $e^{10\times0{,}0092}-1=+9{,}6\,\%$. (c) Pour 46 ans, $a=10$ : $\hat\mu=4{,}2206-0{,}1571+10\times0{,}0092=4{,}1555$, donc $e^{4{,}1555}\approx63{,}8$ \$. (d) Parce que $e^{\hat\mu}$ est la prédiction de la **médiane** de $y$ : pour la moyenne il faudrait la correction $e^{s^2/2}$ ou celle de Duan (1.1.8, et exercice 1.9).
 
 ```python
 for nom, b in [("Site", -0.1571), ("Réseaux", -0.3368)]:
     print(f"{nom:10s}: {100 * (np.exp(b) - 1):+.1f} %")
 print(f"10 ans d'âge : {100 * (np.exp(10 * 0.0092) - 1):+.1f} %")
-print(f"panier médian prédit, 46 ans, Site : {np.exp(4.2206 - 0.1571 + 10 * 0.0092):.1f} €")
+print(f"panier médian prédit, 46 ans, Site : {np.exp(4.2206 - 0.1571 + 10 * 0.0092):.1f} $")
 ```
 <!--sortie-->
 ```text
 Site      : -14.5 %
 Réseaux   : -28.6 %
 10 ans d'âge : +9.6 %
-panier médian prédit, 46 ans, Site : 63.8 €
+panier médian prédit, 46 ans, Site : 63.8 $
 ```
 
 ### Corrigé 1.3
@@ -2199,22 +2199,22 @@ profil = pd.DataFrame({"a": [25 - 36], "canal": pd.Categorical(["Réseaux"], cat
 mu = float(m.predict(profil).iloc[0])
 duan = float(np.exp(m.resid).mean())
 obs = df[(df["canal"] == "Réseaux") & (df["age"].between(23, 27))]["panier_moyen"]
-print(f"(a) panier médian prédit      : {np.exp(mu):.2f} €")
-print(f"(b) panier moyen prédit (Duan) : {np.exp(mu) * duan:.2f} €   [facteur de Duan = {duan:.4f} ; facteur exp(s²/2) = {np.exp(m.scale / 2):.4f}]")
-print(f"(c) moyenne observée (Réseaux, 23-27 ans, n = {len(obs)}) : {obs.mean():.2f} € (erreur standard de cette moyenne : {obs.std() / np.sqrt(len(obs)):.2f}) | médiane observée : {obs.median():.2f} €")
+print(f"(a) panier médian prédit      : {np.exp(mu):.2f} $")
+print(f"(b) panier moyen prédit (Duan) : {np.exp(mu) * duan:.2f} $   [facteur de Duan = {duan:.4f} ; facteur exp(s²/2) = {np.exp(m.scale / 2):.4f}]")
+print(f"(c) moyenne observée (Réseaux, 23-27 ans, n = {len(obs)}) : {obs.mean():.2f} $ (erreur standard de cette moyenne : {obs.std() / np.sqrt(len(obs)):.2f}) | médiane observée : {obs.median():.2f} $")
 # Test décisif : sur TOUS les clients, quelle prédiction reproduit la moyenne observée ?
 mediane_pred = np.exp(m.fittedvalues)
 print(f"tous les clients (n = {len(df)}) : moyenne observée = {df['panier_moyen'].mean():.2f} | moyenne de exp(mu) = {mediane_pred.mean():.2f} | moyenne de exp(mu) x Duan = {(mediane_pred * duan).mean():.2f}")
 ```
 <!--sortie-->
 ```text
-(a) panier médian prédit      : 43.95 €
-(b) panier moyen prédit (Duan) : 47.10 €   [facteur de Duan = 1.0718 ; facteur exp(s²/2) = 1.0710]
-(c) moyenne observée (Réseaux, 23-27 ans, n = 86) : 44.49 € (erreur standard de cette moyenne : 1.40) | médiane observée : 42.69 €
+(a) panier médian prédit      : 43.95 $
+(b) panier moyen prédit (Duan) : 47.10 $   [facteur de Duan = 1.0718 ; facteur exp(s²/2) = 1.0710]
+(c) moyenne observée (Réseaux, 23-27 ans, n = 86) : 44.49 $ (erreur standard de cette moyenne : 1.40) | médiane observée : 42.69 $
 tous les clients (n = 1740) : moyenne observée = 61.23 | moyenne de exp(mu) = 57.12 | moyenne de exp(mu) x Duan = 61.22
 ```
 
-Sur ce petit groupe (86 clients), **la moyenne observée (44,49) tombe plus près de la prédiction médiane (43,95) que de la prédiction corrigée (47,10)** : ce n'est pas une contradiction de la théorie, mais du bruit d'échantillonnage. L'erreur standard de cette moyenne observée est de 1,40 € (écart-type des paniers d'environ 13 €, divisé par $\sqrt{86}$) : la prédiction corrigée (47,10) est à 1,9 erreur standard de la moyenne observée, la prédiction médiane à 0,4 : sur un groupe aussi petit, ces deux écarts sont tous deux plausibles par hasard. Pour **départager** vraiment, il faut un grand échantillon : sur les 1 740 clients, la moyenne observée est de 61,23 € ; la moyenne des prédictions $e^{\hat\mu}$ (la médiane de chacun) n'en donne que 57,12 €, soit un défaut de 7 %, alors que les prédictions corrigées $e^{\hat\mu}\times$Duan redonnent 61,22 €. C'est la confirmation de la théorie du 1.1.8 : la rétro-transformation **naïve vise la médiane, pas la moyenne**, et sous-estime systématiquement le panier moyen ; la correction de Duan la rétablit. (En attendant, retenez qu'une comparaison sur 86 observations ne départage pas des écarts de 7 %.)
+Sur ce petit groupe (86 clients), **la moyenne observée (44,49) tombe plus près de la prédiction médiane (43,95) que de la prédiction corrigée (47,10)** : ce n'est pas une contradiction de la théorie, mais du bruit d'échantillonnage. L'erreur standard de cette moyenne observée est de 1,40 \$ (écart-type des paniers d'environ 13 \$, divisé par $\sqrt{86}$) : la prédiction corrigée (47,10) est à 1,9 erreur standard de la moyenne observée, la prédiction médiane à 0,4 : sur un groupe aussi petit, ces deux écarts sont tous deux plausibles par hasard. Pour **départager** vraiment, il faut un grand échantillon : sur les 1 740 clients, la moyenne observée est de 61,23 \$ ; la moyenne des prédictions $e^{\hat\mu}$ (la médiane de chacun) n'en donne que 57,12 \$, soit un défaut de 7 %, alors que les prédictions corrigées $e^{\hat\mu}\times$Duan redonnent 61,22 \$. C'est la confirmation de la théorie du 1.1.8 : la rétro-transformation **naïve vise la médiane, pas la moyenne**, et sous-estime systématiquement le panier moyen ; la correction de Duan la rétablit. (En attendant, retenez qu'une comparaison sur 86 observations ne départage pas des écarts de 7 %.)
 
 ### Corrigé 1.10
 

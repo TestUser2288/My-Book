@@ -10,7 +10,7 @@ Un groupe, c'est un ensemble de points **proches**. Il faut donc définir « pro
 
 $$d(\mathbf x,\mathbf y)=\sqrt{\sum_{j=1}^p(x_j-y_j)^2}.$$
 
-Comme en ACP (section 3.1.5), **les unités comptent** : si le panier est en € et le nombre de commandes en unités, la distance sera dominée par le panier. On **standardise** donc presque toujours les variables avant de classer. Autre limite : la distance euclidienne n'a de sens que pour des variables **numériques**. Pour des variables mixtes (numériques et qualitatives), on utilise des distances adaptées (par exemple celle de Gower) ; pour des variables qualitatives pures, on peut passer par l'analyse des correspondances multiples (section 3.4).
+Comme en ACP (section 3.1.5), **les unités comptent** : si le panier est en \$ et le nombre de commandes en unités, la distance sera dominée par le panier. On **standardise** donc presque toujours les variables avant de classer. Autre limite : la distance euclidienne n'a de sens que pour des variables **numériques**. Pour des variables mixtes (numériques et qualitatives), on utilise des distances adaptées (par exemple celle de Gower) ; pour des variables qualitatives pures, on peut passer par l'analyse des correspondances multiples (section 3.4).
 
 ### 3.3.2 Les k-means
 
@@ -25,7 +25,7 @@ Trouver la partition qui minimise $W$ est un problème difficile (il y a un nomb
 
 On répète jusqu'à ce que plus aucun point ne change de groupe.
 
-**Un exemple à la main.** Six clientes décrites par une seule variable (leur panier moyen, en dizaines de €) : $1,\ 2,\ 4,\ 9,\ 11,\ 12$. On veut $k=2$ groupes et on choisit, au hasard, les centres initiaux $\mu_1=1$ et $\mu_2=4$.
+**Un exemple à la main.** Six clientes décrites par une seule variable (leur panier moyen, en dizaines de \$) : $1,\ 2,\ 4,\ 9,\ 11,\ 12$. On veut $k=2$ groupes et on choisit, au hasard, les centres initiaux $\mu_1=1$ et $\mu_2=4$.
 
 - *Affectation 1.* Les points $1$ et $2$ sont plus proches de $\mu_1=1$ ; le point $4$ est son propre centre ; $9$, $11$ et $12$ sont plus proches de $4$ que de $1$. Groupes : $\{1,2\}$ et $\{4,9,11,12\}$.
 - *Mise à jour 1.* Les nouvelles moyennes sont $\mu_1=1{,}5$ et $\mu_2=(4+9+11+12)/4=9$.
@@ -372,8 +372,8 @@ segment
 
 Quatre profils lisibles se dégagent, pour peu qu'on les nomme avec prudence :
 
-- **Segment 3** (40 % des clientes) : les plus **jeunes** (29 ans en moyenne) au **plus petit panier** (47 €) ;
-- **Segment 0** (30 %) : les plus **âgées** (45 ans) au **plus gros panier** (76 €) ;
+- **Segment 3** (40 % des clientes) : les plus **jeunes** (29 ans en moyenne) au **plus petit panier** (47 \$) ;
+- **Segment 0** (30 %) : les plus **âgées** (45 ans) au **plus gros panier** (76 \$) ;
 - **Segment 2** (14 %) : les **habituées**, avec 11 commandes par an en moyenne, contre 3 à 4 pour les autres ;
 - **Segment 1** (16 %) : les **anciennes**, dont la relation dure en moyenne 53 mois, contre 17 à 21 pour les autres.
 

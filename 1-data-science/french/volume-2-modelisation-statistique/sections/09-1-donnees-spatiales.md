@@ -207,9 +207,9 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.6))
 # Gauche : carte « choroplèthe » des ventes par habitant, grille 12 x 12 (une case = 5 km x 5 km)
 grille = zones["ventes_hab"].to_numpy().reshape(12, 12)
 im = ax1.imshow(grille, origin="lower", extent=(0, 60, 0, 60), cmap="Blues")
-ax1.set_title("Ventes par habitant (€) par zone")
+ax1.set_title("Ventes par habitant ($) par zone")
 ax1.set_xlabel("x (km)"); ax1.set_ylabel("y (km)")
-fig.colorbar(im, ax=ax1, shrink=0.8, label="€ par habitant")
+fig.colorbar(im, ax=ax1, shrink=0.8, label="$ par habitant")
 
 # Droite : délai de livraison en 200 adresses
 sc = ax2.scatter(liv["x"], liv["y"], c=liv["delai_jours"], cmap="Oranges", s=46, edgecolor="#555555", linewidth=0.3)

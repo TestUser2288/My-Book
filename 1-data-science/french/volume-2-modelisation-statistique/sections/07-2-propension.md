@@ -145,16 +145,16 @@ def apparier(df, calibre=0.2):
 att_appar, n_appar, idx_t, idx_c = apparier(d)
 print(f"{n_appar} traités appariés sur {int(d['offre'].sum())}")
 print(f"témoins distincts utilisés : {len(np.unique(idx_c))} (un même témoin sert en moyenne {len(idx_c) / len(np.unique(idx_c)):.1f} fois)")
-print(f"effet estimé par appariement (ATT) : {att_appar:.2f} €   | ATT vrai : {att_vrai:.2f}")
+print(f"effet estimé par appariement (ATT) : {att_appar:.2f} $   | ATT vrai : {att_vrai:.2f}")
 ```
 <!--sortie-->
 ```text
 1843 traités appariés sur 1850
 témoins distincts utilisés : 814 (un même témoin sert en moyenne 2.3 fois)
-effet estimé par appariement (ATT) : 14.41 €   | ATT vrai : 16.64
+effet estimé par appariement (ATT) : 14.41 $   | ATT vrai : 16.64
 ```
 
-Presque tous les traités (1 843 sur 1 850) ont trouvé un voisin acceptable, et l'estimation (14,4 €) est du bon ordre de grandeur face à l'ATT vrai (16,6 €), sans être exacte : combien faut-il s'en méfier ? C'est la question de l'incertitude.
+Presque tous les traités (1 843 sur 1 850) ont trouvé un voisin acceptable, et l'estimation (14,4 \$) est du bon ordre de grandeur face à l'ATT vrai (16,6 \$), sans être exacte : combien faut-il s'en méfier ? C'est la question de l'incertitude.
 
 Pour l'incertitude, la formule de la variance n'est pas simple (la procédure inclut l'estimation du score *et* l'appariement). On utilise donc le **bootstrap** (volume I, section 3.3.5) en **refaisant toute la procédure** sur chaque échantillon rééchantillonné : c'est la bonne façon de tenir compte de toutes les sources d'aléa.
 
@@ -177,7 +177,7 @@ print(f"erreur-type bootstrap : {boot.std():.2f}   IC 95 % (percentiles) : [{np.
 erreur-type bootstrap : 3.66   IC 95 % (percentiles) : [6.6 ; 20.2]
 ```
 
-L'intervalle de confiance, de 6,6 à 20,2 €, contient la vérité (16,6) mais il est **large** : l'erreur-type de 3,7 € est près de deux fois celle de la régression. C'est une caractéristique de l'appariement au plus proche voisin, qui ne compare chaque traité qu'à *un seul* témoin et gaspille donc de l'information.
+L'intervalle de confiance, de 6,6 à 20,2 \$, contient la vérité (16,6) mais il est **large** : l'erreur-type de 3,7 \$ est près de deux fois celle de la régression. C'est une caractéristique de l'appariement au plus proche voisin, qui ne compare chaque traité qu'à *un seul* témoin et gaspille donc de l'information.
 
 Vérifions surtout que l'appariement a bien **rendu les groupes comparables**. On mesure la SMD de chaque covariable **avant** et **après** appariement (les témoins sont comptés autant de fois qu'ils sont utilisés).
 
@@ -220,14 +220,14 @@ Avant l'appariement, l'engagement présente une SMD de 0,92 (un écart considér
 
 L'appariement jette des données (les traités sans voisin, les témoins jamais utilisés). Une autre façon de rendre les groupes comparables est de les **repondérer** : on donne plus de poids aux clients **peu probables** dans leur groupe (un client avec offre qui avait peu de chances de la recevoir « représente » beaucoup de clients semblables qui, eux, ne l'ont pas reçue). Ce procédé, la **pondération par l'inverse de la probabilité de traitement** (IPW), s'illustre à la main.
 
-Imaginons deux types de clients, 10 de chaque. Les clients de type A (jeunes, très engagés) reçoivent l'offre avec probabilité $0{,}8$ (8 sur 10) ; ceux de type B, avec probabilité $0{,}2$ (2 sur 10). L'effet réel de l'offre est de $+30$ € dans les deux types. Les dépenses moyennes observées sont :
+Imaginons deux types de clients, 10 de chaque. Les clients de type A (jeunes, très engagés) reçoivent l'offre avec probabilité $0{,}8$ (8 sur 10) ; ceux de type B, avec probabilité $0{,}2$ (2 sur 10). L'effet réel de l'offre est de $+30$ \$ dans les deux types. Les dépenses moyennes observées sont :
 
 | | Type A ($e=0{,}8$) | Type B ($e=0{,}2$) |
 |---|---|---|
-| avec offre | 200 € (8 clients) | 120 € (2 clients) |
-| sans offre | 170 € (2 clients) | 90 € (8 clients) |
+| avec offre | 200 \$ (8 clients) | 120 \$ (2 clients) |
+| sans offre | 170 \$ (2 clients) | 90 \$ (8 clients) |
 
-La comparaison brute donne $(8\times200+2\times120)/10-(2\times170+8\times90)/10=184-106=78$ € : à nouveau très loin des 30 réels, parce que les traités sont surtout de type A. Pondérons chaque client par $1/e$ pour les traités et $1/(1-e)$ pour les témoins :
+La comparaison brute donne $(8\times200+2\times120)/10-(2\times170+8\times90)/10=184-106=78$ \$ : à nouveau très loin des 30 réels, parce que les traités sont surtout de type A. Pondérons chaque client par $1/e$ pour les traités et $1/(1-e)$ pour les témoins :
 
 - traités de type A : poids $1/0{,}8=1{,}25$ ; traités de type B : poids $1/0{,}2=5$ ;
 - témoins de type A : poids $1/(1-0{,}8)=5$ ; témoins de type B : poids $1/(1-0{,}2)=1{,}25$.
@@ -239,13 +239,13 @@ w = np.where(d["offre"] == 1, 1 / d["ps"], 1 / (1 - d["ps"]))      # poids IPW d
 traites, temoins = d["offre"] == 1, d["offre"] == 0
 ate_ipw = (np.average(d.loc[traites, "depense"], weights=w[traites])
            - np.average(d.loc[temoins, "depense"], weights=w[temoins]))
-print(f"ATE estimé par IPW (version normalisée) : {ate_ipw:.2f} €")
+print(f"ATE estimé par IPW (version normalisée) : {ate_ipw:.2f} $")
 ```
 <!--sortie-->
 ```text
-ATE estimé par IPW (version normalisée) : 14.36 €
+ATE estimé par IPW (version normalisée) : 14.36 $
 ```
-On obtient 13,4 € avec l'estimateur de Horvitz-Thompson et 14,4 € avec la version normalisée pour l'ATE (vérité : 15,5 €), et 11,8 € pour l'ATT (vérité : 16,6 €).
+On obtient 13,4 \$ avec l'estimateur de Horvitz-Thompson et 14,4 \$ avec la version normalisée pour l'ATE (vérité : 15,5 \$), et 11,8 \$ pour l'ATT (vérité : 16,6 \$).
 
 
 ```python hide
@@ -276,7 +276,7 @@ type  offre  n  depense   e  poids  effectif_pondere
 différence brute : 78.0   |   après pondération : 160.0 - 130.0 = 30.0
 ```
 
-Les moyennes pondérées valent : pour les traités, $(8\times1{,}25\times200+2\times5\times120)/20=160$ € ; pour les témoins, $(2\times5\times170+8\times1{,}25\times90)/20=130$ €. La différence $160-130=30$ € retrouve **exactement** l'effet réel. Voici la justification générale.
+Les moyennes pondérées valent : pour les traités, $(8\times1{,}25\times200+2\times5\times120)/20=160$ \$ ; pour les témoins, $(2\times5\times170+8\times1{,}25\times90)/20=130$ \$. La différence $160-130=30$ \$ retrouve **exactement** l'effet réel. Voici la justification générale.
 
 > 📐 **Pourquoi l'IPW est sans biais.** Si l'ignorabilité tient avec $X$, alors
 > $$\mathbb E\!\left[\frac{T\,Y}{e(X)}\right]=\mathbb E\!\left[\frac{T\,Y(1)}{e(X)}\right]=\mathbb E\!\left[\mathbb E\!\left[\frac{T}{e(X)}\,\Big|\,X,Y(1)\right]Y(1)\right]=\mathbb E\big[Y(1)\big],$$
@@ -332,7 +332,7 @@ ATE par IPW avec poids tronqués à [1.06 ; 7.4] : 17.52
 
 Les poids sont inégaux (de 1 à près de 30, avec une médiane voisine de 1,6), mais pas dramatiquement : l'effectif effectif est d'environ 1 260 pour les 1 850 traités et 1 510 pour les 2 150 témoins, soit une perte d'information de l'ordre d'un quart à un tiers. Le bon chevauchement évite le pire ; si quelques poids dépassaient 50 ou 100, on tronquerait ou on restreindrait la population, au prix d'un léger biais pour gagner beaucoup de stabilité.
 
-Notez que **la troncature a fait passer l'estimation de 14,4 à 17,5 €** : l'IPW est sensible à quelques poids élevés. C'est son talon d'Achille : un estimateur sans biais, mais **plus variable** que la régression. Mesurons cette variabilité avec le bootstrap, en réestimant le score à chaque rééchantillonnage.
+Notez que **la troncature a fait passer l'estimation de 14,4 à 17,5 \$** : l'IPW est sensible à quelques poids élevés. C'est son talon d'Achille : un estimateur sans biais, mais **plus variable** que la régression. Mesurons cette variabilité avec le bootstrap, en réestimant le score à chaque rééchantillonnage.
 
 ```python hide
 def ipw_ate_att(df):
@@ -356,7 +356,7 @@ IPW ATE : erreur-type bootstrap 2.50   IC 95 % : [9.6 ; 19.1]   (vérité 15.5)
 IPW ATT : erreur-type bootstrap 3.37   IC 95 % : [4.7 ; 17.8]   (vérité 16.6)
 ```
 
-Les deux intervalles contiennent la vérité. Mais regardez les erreurs-types : 2,5 € pour l'ATE et 3,4 € pour l'ATT, plus que les 2,0 € de la régression de 7.1.9. L'écart de 4,8 € entre l'ATT estimé par IPW (11,8) et l'ATT vrai (16,6) représente environ 1,4 erreur-type : rien d'anormal, mais une bonne illustration de la précision limitée de la méthode. L'ATT est plus incertain que l'ATE ici, car il ne repose que sur les 1 850 traités et sur des témoins très inégalement pondérés.
+Les deux intervalles contiennent la vérité. Mais regardez les erreurs-types : 2,5 \$ pour l'ATE et 3,4 \$ pour l'ATT, plus que les 2,0 \$ de la régression de 7.1.9. L'écart de 4,8 \$ entre l'ATT estimé par IPW (11,8) et l'ATT vrai (16,6) représente environ 1,4 erreur-type : rien d'anormal, mais une bonne illustration de la précision limitée de la méthode. L'ATT est plus incertain que l'ATE ici, car il ne repose que sur les 1 850 traités et sur des témoins très inégalement pondérés.
 
 Le même diagnostic d'équilibre que pour l'appariement s'applique, et se représente par un **graphique de Love** : une ligne par covariable, la SMD avant (rond gris) et après pondération (rond bleu).
 
@@ -383,7 +383,7 @@ print("figure enregistrée")
 ```text
 figure enregistrée
 ```
-On trouve **14,9 €** (erreur-type bootstrap 2,4 € ; intervalle de confiance à 95 % de 10,1 à 19,7 €), pour une vérité de 15,5 €.
+On trouve **14,9 \$** (erreur-type bootstrap 2,4 \$ ; intervalle de confiance à 95 % de 10,1 à 19,7 \$), pour une vérité de 15,5 \$.
 
 
 
@@ -541,7 +541,7 @@ ATE vrai : 15.5
 écart-type de l'engagement lui-même : 15.5
 ```
 
-À mesure que l'engagement est de moins en moins bien mesuré, l'estimation, pourtant « doublement robuste », **dérive** vers la différence naïve. Les méthodes sophistiquées ne remplacent pas l'information manquante : un facteur de confusion mal mesuré laisse une **confusion résiduelle**. Les écarts-types de bruit (15, 30, 60) sont à comparer à l'écart-type de l'engagement lui-même (15,5, dernière ligne de la sortie) : avec un bruit de 15, la mesure contient autant de bruit que de signal, et l'estimation, pourtant « doublement robuste », est déjà à 32,5 €, au milieu du chemin entre la vérité (15,5) et la différence naïve (50,5).
+À mesure que l'engagement est de moins en moins bien mesuré, l'estimation, pourtant « doublement robuste », **dérive** vers la différence naïve. Les méthodes sophistiquées ne remplacent pas l'information manquante : un facteur de confusion mal mesuré laisse une **confusion résiduelle**. Les écarts-types de bruit (15, 30, 60) sont à comparer à l'écart-type de l'engagement lui-même (15,5, dernière ligne de la sortie) : avec un bruit de 15, la mesure contient autant de bruit que de signal, et l'estimation, pourtant « doublement robuste », est déjà à 32,5 \$, au milieu du chemin entre la vérité (15,5) et la différence naïve (50,5).
 
 Reste la question honnête : dans la vraie vie, comment sait-on que l'on a mesuré tous les facteurs de confusion importants ? **On ne le sait pas.** On peut seulement (1) s'appuyer sur la connaissance du processus d'attribution (« comment la gérante a-t-elle décidé ? »), (2) faire des **analyses de sensibilité** (quelle intensité devrait avoir un facteur de confusion caché pour annuler le résultat ?), (3) chercher des situations qui contournent le problème : c'est le rôle des deux sections suivantes.
 

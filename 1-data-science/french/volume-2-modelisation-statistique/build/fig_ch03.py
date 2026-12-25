@@ -73,7 +73,7 @@ def acp_2d():
     ax.annotate("axe 2 : 10 %", (m[0] + 1.9 * V[0, 1], m[1] + 1.9 * V[1, 1]), xytext=(6, 4),
                 textcoords="offset points", color=VIOLET, fontsize=9)
     ax.set_xlabel("nombre de commandes dans l'année")
-    ax.set_ylabel("panier moyen (dizaines de €)")
+    ax.set_ylabel("panier moyen (dizaines de $)")
     ax.set_xlim(2.8, 9.2); ax.set_ylim(1.8, 8.6); ax.set_aspect("equal")
     ax.set_title("Cinq clientes et leurs axes principaux")
     style.save(fig, "ch03-acp-2d.png")

@@ -22,7 +22,7 @@ Début janvier 2026, la gérante vous écrit :
 >
 > *3. Un client, ça me rapporte combien par an ? Ça dépend de l'âge, du canal ?*
 >
-> *4. Et combien de temps un client reste-t-il ? Au fond, je voudrais savoir ce que vaut un client, et si l'offre de bienvenue (elle me coûte environ 10 € par client) vaut la peine. Merci ! »*
+> *4. Et combien de temps un client reste-t-il ? Au fond, je voudrais savoir ce que vaut un client, et si l'offre de bienvenue (elle me coûte environ 10 \$ par client) vaut la peine. Merci ! »*
 
 La méthode suit six étapes. Chacune s'appuie sur un chapitre du volume.
 
@@ -95,11 +95,11 @@ fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
 ax[0].plot(ventes.index, ventes["ca"], color="#2a78d6", lw=1.6)
 ax[0].axvspan(pd.Timestamp("2020-03-01"), pd.Timestamp("2020-06-30"), color="#e34948", alpha=0.15)
 ax[0].text(pd.Timestamp("2020-03-15"), ventes["ca"].max() * 0.93, "2020", color="#e34948", fontsize=9)
-ax[0].set_title("Chiffre d'affaires mensuel (€)")
-ax[0].set_ylabel("€")
+ax[0].set_title("Chiffre d'affaires mensuel ($)")
+ax[0].set_ylabel("$")
 ax[1].plot(ventes.index, y, color="#2a78d6", lw=1.6)
 ax[1].set_title("Même série en logarithme")
-ax[1].set_ylabel("log(€)")
+ax[1].set_ylabel("log($)")
 plt.tight_layout()
 plt.savefig("figures/ch10-serie-ventes.png", dpi=200, bbox_inches="tight")
 print("figure enregistrée")
@@ -204,7 +204,7 @@ print(prevision.to_string())
 print()
 total_2025 = ventes.loc["2025", "ca"].sum()
 total_2026 = prevision["prévision"].sum()
-print(f"total 2025 : {total_2025:,.0f} €   total 2026 prévu : {total_2026:,.0f} €   ({100 * (total_2026 / total_2025 - 1):+.1f} %)")
+print(f"total 2025 : {total_2025:,.0f} $   total 2026 prévu : {total_2026:,.0f} $   ({100 * (total_2026 / total_2025 - 1):+.1f} %)")
 ```
 <!--sortie-->
 ```text
@@ -222,7 +222,7 @@ print(f"total 2025 : {total_2025:,.0f} €   total 2026 prévu : {total_2026:,.0
 2026-11     2681.0  1714.0   4194.0
 2026-12     4599.0  2883.0   7335.0
 
-total 2025 : 27,630 €   total 2026 prévu : 32,029 €   (+15.9 %)
+total 2025 : 27,630 $   total 2026 prévu : 32,029 $   (+15.9 %)
 ```
 
 Les bornes à 95 % s'écartent à mesure que l'on s'éloigne dans le futur : l'incertitude s'accumule. Voici la prévision en image :
@@ -233,7 +233,7 @@ recent = ventes.loc["2023":]
 ax.plot(recent.index, recent["ca"], color="#2a78d6", lw=1.8, label="observé")
 ax.plot(futur, np.exp(pred.predicted_mean), color="#eb6834", lw=1.8, label="prévision 2026")
 ax.fill_between(futur, np.exp(ic.iloc[:, 0]), np.exp(ic.iloc[:, 1]), color="#eb6834", alpha=0.18, label="intervalle à 95 %")
-ax.set_ylabel("chiffre d'affaires (€)")
+ax.set_ylabel("chiffre d'affaires ($)")
 ax.set_title("Prévision du chiffre d'affaires mensuel de 2026")
 ax.legend(frameon=False, loc="upper left")
 plt.tight_layout()
@@ -249,7 +249,7 @@ figure enregistrée
 
 > ⚠️ **Ce que l'intervalle ne couvre pas.** L'intervalle à 95 % suppose que le **mécanisme reste le même** en 2026. Il ne couvre ni une nouvelle crise, ni une concurrence nouvelle, ni un changement de stratégie. De plus, la prévision est faite sur le logarithme puis ramenée à l'échelle d'origine : c'est une prévision de la **médiane** du mois, un peu inférieure à sa moyenne (volume I, section 2.3 : l'espérance d'une exponentielle dépasse l'exponentielle de l'espérance). Pour la trésorerie, on regardera donc plutôt la borne basse que la valeur centrale.
 
-> 🧪 **Deux prévisions pour la même année : laquelle croire ?** Au chapitre 4 (section 4.3.7), le modèle retenu combine une différence saisonnière et une tendance déterministe ; il prévoit **29 169 €** pour 2026 (+5,6 %), avec un intervalle à 95 % de 27 073 à 31 397 €. Le modèle retenu ici (différences ordinaire et saisonnière, sans tendance) prévoit **32 029 €** (+15,9 %), **au-dessus** de la borne haute de cet intervalle. Les deux modèles décrivent la même série et sont défendables, mais leurs hypothèses sur la tendance diffèrent. L'écart rappelle qu'en plus de l'incertitude statistique que chaque intervalle mesure, il existe une **incertitude de modèle** qu'aucun intervalle ne mesure. Dans la pratique, on la traite en comparant plusieurs modèles, en regardant leurs écarts sur un rétro-test (ce que fait cette étape), et en présentant une **fourchette** plutôt qu'un chiffre unique.
+> 🧪 **Deux prévisions pour la même année : laquelle croire ?** Au chapitre 4 (section 4.3.7), le modèle retenu combine une différence saisonnière et une tendance déterministe ; il prévoit **29 169 \$** pour 2026 (+5,6 %), avec un intervalle à 95 % de 27 073 à 31 397 \$. Le modèle retenu ici (différences ordinaire et saisonnière, sans tendance) prévoit **32 029 \$** (+15,9 %), **au-dessus** de la borne haute de cet intervalle. Les deux modèles décrivent la même série et sont défendables, mais leurs hypothèses sur la tendance diffèrent. L'écart rappelle qu'en plus de l'incertitude statistique que chaque intervalle mesure, il existe une **incertitude de modèle** qu'aucun intervalle ne mesure. Dans la pratique, on la traite en comparant plusieurs modèles, en regardant leurs écarts sur un rétro-test (ce que fait cette étape), et en présentant une **fourchette** plutôt qu'un chiffre unique.
 
 ### P.4 Étape 3 : l'offre de bienvenue fait-elle revenir les clients ? (question 2)
 
@@ -345,9 +345,9 @@ partie2 = smf.glm("depense_annuelle " + formule, clients[clients["achete"] == 1]
                   family=sm.families.Gamma(sm.families.links.Log())).fit()
 
 deux_parties = partie1.predict(clients) * partie2.predict(clients)
-print(f"dépense annuelle moyenne observée       : {clients['depense_annuelle'].mean():.1f} €")
-print(f"prévue par le modèle de Tweedie         : {tweedie.predict(clients).mean():.1f} €")
-print(f"prévue par le modèle en deux parties    : {deux_parties.mean():.1f} €")
+print(f"dépense annuelle moyenne observée       : {clients['depense_annuelle'].mean():.1f} $")
+print(f"prévue par le modèle de Tweedie         : {tweedie.predict(clients).mean():.1f} $")
+print(f"prévue par le modèle en deux parties    : {deux_parties.mean():.1f} $")
 print(f"corrélation entre les deux prévisions   : {np.corrcoef(tweedie.predict(clients), deux_parties)[0, 1]:.3f}")
 print()
 coefs = pd.DataFrame({"Tweedie": tweedie.params, "Gamma (acheteurs)": partie2.params}).round(3)
@@ -359,9 +359,9 @@ print(f"effet de l'offre sur la probabilité d'au moins une commande : coef logi
 ```
 <!--sortie-->
 ```text
-dépense annuelle moyenne observée       : 247.0 €
-prévue par le modèle de Tweedie         : 247.0 €
-prévue par le modèle en deux parties    : 247.0 €
+dépense annuelle moyenne observée       : 247.0 $
+prévue par le modèle de Tweedie         : 247.0 $
+prévue par le modèle en deux parties    : 247.0 $
 corrélation entre les deux prévisions   : 1.000
 
                                  Tweedie  Gamma (acheteurs)  effet Tweedie (%)
@@ -379,16 +379,16 @@ Les deux approches donnent des prévisions pratiquement identiques. Les coeffici
 ```python
 profils = pd.DataFrame({"age": [25, 25, 40, 40], "canal_acquisition": ["Réseaux", "Boutique", "Réseaux", "Boutique"],
                         "offre_bienvenue": [0, 0, 0, 0]})
-profils["valeur_annuelle_DT"] = tweedie.predict(profils).round(1)
+profils["valeur_annuelle_$"] = tweedie.predict(profils).round(1)
 print(profils.to_string(index=False))
 ```
 <!--sortie-->
 ```text
- age canal_acquisition  offre_bienvenue  valeur_annuelle_DT
-  25           Réseaux                0               167.5
-  25          Boutique                0               291.8
-  40           Réseaux                0               189.2
-  40          Boutique                0               329.8
+ age canal_acquisition  offre_bienvenue  valeur_annuelle_$
+  25           Réseaux                0              167.5
+  25          Boutique                0              291.8
+  40           Réseaux                0              189.2
+  40          Boutique                0              329.8
 ```
 
 ### P.6 Étape 5 : combien de temps un client reste-t-il ? (question 4)
@@ -461,7 +461,7 @@ Un **rapport de risques** inférieur à 1 signifie que la variable *réduit* le 
 
 ### P.7 Étape 6 : que vaut un client, et l'offre est-elle rentable ?
 
-Assemblons les pièces. La **valeur d'un client** sur un horizon donné est la somme de ce qu'il dépensera tant qu'il reste, **actualisée** (un euro dans cinq ans vaut moins qu'un euro aujourd'hui). Si $A$ est la **marge** annuelle (la part de la dépense qui reste après le coût des produits : c'est elle qui paie l'offre, pas le chiffre d'affaires) et $S(t)$ la probabilité de rester au moins $t$ ans, alors, avec un taux d'actualisation $\delta$ :
+Assemblons les pièces. La **valeur d'un client** sur un horizon donné est la somme de ce qu'il dépensera tant qu'il reste, **actualisée** (un dollar dans cinq ans vaut moins qu'un dollar aujourd'hui). Si $A$ est la **marge** annuelle (la part de la dépense qui reste après le coût des produits : c'est elle qui paie l'offre, pas le chiffre d'affaires) et $S(t)$ la probabilité de rester au moins $t$ ans, alors, avec un taux d'actualisation $\delta$ :
 
 $$\text{valeur}=A\int_0^{\tau}S(t)\,e^{-\delta t}\,dt$$
 
@@ -484,16 +484,16 @@ for nom, g in clients.groupby("offre_bienvenue"):
     t, s = kaplan_meier(g["duree_mois"], g["churn"])
     d = duree_actualisee(t, s)
     resultats[nom] = d
-    print(f"offre = {nom} : durée de vie actualisée sur 5 ans = {d:.2f} années ;  valeur du client = {marge_annuelle * d:.0f} €")
+    print(f"offre = {nom} : durée de vie actualisée sur 5 ans = {d:.2f} années ;  valeur du client = {marge_annuelle * d:.0f} $")
 gain = marge_annuelle * (resultats[1] - resultats[0])
-print(f"\ngain brut de l'offre : {gain:.0f} € par client ; coût : {cout_offre:.0f} € ; gain net : {gain - cout_offre:.0f} € par client")
+print(f"\ngain brut de l'offre : {gain:.0f} $ par client ; coût : {cout_offre:.0f} $ ; gain net : {gain - cout_offre:.0f} $ par client")
 ```
 <!--sortie-->
 ```text
-offre = 0 : durée de vie actualisée sur 5 ans = 2.23 années ;  valeur du client = 220 €
-offre = 1 : durée de vie actualisée sur 5 ans = 2.65 années ;  valeur du client = 262 €
+offre = 0 : durée de vie actualisée sur 5 ans = 2.23 années ;  valeur du client = 220 $
+offre = 1 : durée de vie actualisée sur 5 ans = 2.65 années ;  valeur du client = 262 $
 
-gain brut de l'offre : 42 € par client ; coût : 10 € ; gain net : 32 € par client
+gain brut de l'offre : 42 $ par client ; coût : 10 $ ; gain net : 32 $ par client
 ```
 
 Le gain net est-il vraiment positif, ou le hasard de l'échantillon pourrait-il l'expliquer ? Le **bootstrap** donne une réponse : on rééchantillonne les clients, on recalcule tout, et on regarde la dispersion du gain net.
@@ -509,12 +509,12 @@ def gain_net(df):
 rng = np.random.default_rng(99)
 sim = np.array([gain_net(clients.sample(len(clients), replace=True, random_state=int(s))) for s in rng.integers(0, 2**31 - 1, 200)])
 gain_bas, gain_haut = np.percentile(sim, [2.5, 97.5])
-print(f"gain net par client : {gain_net(clients):.0f} €   IC95 bootstrap (200 rééchantillons) : [{gain_bas:.0f} ; {gain_haut:.0f}] €")
+print(f"gain net par client : {gain_net(clients):.0f} $   IC95 bootstrap (200 rééchantillons) : [{gain_bas:.0f} ; {gain_haut:.0f}] $")
 print(f"part des rééchantillons où l'offre est rentable : {np.mean(sim > 0):.2f}")
 ```
 <!--sortie-->
 ```text
-gain net par client : 32 €   IC95 bootstrap (200 rééchantillons) : [18 ; 44] €
+gain net par client : 32 $   IC95 bootstrap (200 rééchantillons) : [18 ; 44] $
 part des rééchantillons où l'offre est rentable : 1.00
 ```
 
@@ -531,8 +531,8 @@ rapport = f"""PLAN 2026 : LA BOUTIQUE
 {"=" * 60}
 
 1. Ventes 2026
-   - Chiffre d'affaires prévu : {fr(total_2026)} € (2025 : {fr(t_unique)} €, soit {100 * (total_2026 / t_unique - 1):+.1f} %).
-   - Mois le plus fort : décembre ({fr(prevision['prévision'].iloc[-1])} €) ; le plus faible : {prevision['prévision'].idxmin()[-2:]}/2026.
+   - Chiffre d'affaires prévu : {fr(total_2026)} $ (2025 : {fr(t_unique)} $, soit {100 * (total_2026 / t_unique - 1):+.1f} %).
+   - Mois le plus fort : décembre ({fr(prevision['prévision'].iloc[-1])} $) ; le plus faible : {prevision['prévision'].idxmin()[-2:]}/2026.
    - Précision attendue : erreur moyenne d'environ {mape(ventes['ca'][test], np.exp(ajustes[meilleur].get_forecast(24, exog=X[test]).predicted_mean)):.0f} % mois par mois lors du rétro-test.
 
 2. L'offre de bienvenue
@@ -541,10 +541,10 @@ rapport = f"""PLAN 2026 : LA BOUTIQUE
    - Elle ne change pas la dépense annuelle d'un client.
 
 3. Valeur d'un client (horizon 5 ans, actualisé à 8 %)
-   - Dépense annuelle moyenne : {fr(depense_annuelle)} € (marge supposée de 40 %) ; clients du canal Boutique : plus rentables que ceux du canal Réseaux.
-   - Gain net de l'offre : {fr(gain_net(clients))} € par client (intervalle à 95 % : de {fr(gain_bas)} à {fr(gain_haut)} €).
+   - Dépense annuelle moyenne : {fr(depense_annuelle)} $ (marge supposée de 40 %) ; clients du canal Boutique : plus rentables que ceux du canal Réseaux.
+   - Gain net de l'offre : {fr(gain_net(clients))} $ par client (intervalle à 95 % : de {fr(gain_bas)} à {fr(gain_haut)} $).
 
-Hypothèses et limites : dépense annuelle supposée constante tant que le client reste ; marge brute de 40 % ; coût de l'offre de 10 € ;
+Hypothèses et limites : dépense annuelle supposée constante tant que le client reste ; marge brute de 40 % ; coût de l'offre de 10 $ ;
 pas de nouvel arrêt d'activité en 2026 ; données d'une seule boutique.
 """
 print(rapport)
@@ -555,8 +555,8 @@ PLAN 2026 : LA BOUTIQUE
 ============================================================
 
 1. Ventes 2026
-   - Chiffre d'affaires prévu : 32 029 € (2025 : 27 630 €, soit +15.9 %).
-   - Mois le plus fort : décembre (4 599 €) ; le plus faible : 01/2026.
+   - Chiffre d'affaires prévu : 32 029 $ (2025 : 27 630 $, soit +15.9 %).
+   - Mois le plus fort : décembre (4 599 $) ; le plus faible : 01/2026.
    - Précision attendue : erreur moyenne d'environ 7 % mois par mois lors du rétro-test.
 
 2. L'offre de bienvenue
@@ -565,10 +565,10 @@ PLAN 2026 : LA BOUTIQUE
    - Elle ne change pas la dépense annuelle d'un client.
 
 3. Valeur d'un client (horizon 5 ans, actualisé à 8 %)
-   - Dépense annuelle moyenne : 247 € (marge supposée de 40 %) ; clients du canal Boutique : plus rentables que ceux du canal Réseaux.
-   - Gain net de l'offre : 32 € par client (intervalle à 95 % : de 18 à 44 €).
+   - Dépense annuelle moyenne : 247 $ (marge supposée de 40 %) ; clients du canal Boutique : plus rentables que ceux du canal Réseaux.
+   - Gain net de l'offre : 32 $ par client (intervalle à 95 % : de 18 à 44 $).
 
-Hypothèses et limites : dépense annuelle supposée constante tant que le client reste ; marge brute de 40 % ; coût de l'offre de 10 € ;
+Hypothèses et limites : dépense annuelle supposée constante tant que le client reste ; marge brute de 40 % ; coût de l'offre de 10 $ ;
 pas de nouvel arrêt d'activité en 2026 ; données d'une seule boutique.
 ```
 
@@ -642,7 +642,7 @@ Les rapports de risques se lisent comme en P.6 : l'aide financière (`fin`) est 
 ### P.10 Limites, et la suite
 
 - **Une boutique, un jeu simulé.** La vraie vie a des variables oubliées, des erreurs de saisie, et des phénomènes que nous n'avons pas programmés.
-- **Des hypothèses fortes dans la valeur client** : dépense constante dans le temps, taux de marge (40 %) et taux d'actualisation (8 %) fixés, coût de l'offre (10 €) connu. La rentabilité de l'offre dépend de ces choix : une étude sérieuse ferait varier ces hypothèses (analyse de sensibilité).
+- **Des hypothèses fortes dans la valeur client** : dépense constante dans le temps, taux de marge (40 %) et taux d'actualisation (8 %) fixés, coût de l'offre (10 \$) connu. La rentabilité de l'offre dépend de ces choix : une étude sérieuse ferait varier ces hypothèses (analyse de sensibilité).
 - **La prévision est conditionnelle.** Elle suppose que le futur ressemble au passé, y compris pour les variables exogènes que nous avons dû fixer (`promo`, `covid`).
 - **Prédire n'est pas expliquer.** L'AUC modeste de P.4 le rappelle : un modèle peut estimer correctement un effet moyen sans bien prédire chaque cas.
 
@@ -710,7 +710,7 @@ Les rapports de risques se lisent comme en P.6 : l'aide financière (`fin`) est 
 
 37. Faut-il ajuster sur une cause commune ? Sur un effet commun (collision) ? Pourquoi ?
 38. Pourquoi la randomisation permet-elle une lecture causale de l'écart de moyennes ?
-39. Une variable instrumentale (un rappel envoyé au hasard) augmente la dépense moyenne de $3$ € et la probabilité d'ouvrir le courriel de $0{,}6$. Quel est l'estimateur de Wald ?
+39. Une variable instrumentale (un rappel envoyé au hasard) augmente la dépense moyenne de $3$ \$ et la probabilité d'ouvrir le courriel de $0{,}6$. Quel est l'estimateur de Wald ?
 40. Trois groupes de 10 observations : $SC_{\text{inter}}=24$ et $SC_{\text{intra}}=60$. Quelle est la statistique $F$ de l'ANOVA ?
 41. Combien d'essais faut-il pour un plan factoriel complet à trois facteurs à deux niveaux, et que calcule-t-on pour l'effet principal d'un facteur ?
 42. Un indice de Moran de $+0{,}4$ avec $n=50$ : que cela indique-t-il, et quelle est son espérance sous l'indépendance spatiale ?
@@ -795,7 +795,7 @@ print(f"Q31 posteriori Beta({a}, {b}), moyenne = {a / (a + b):.3f}, IC crédible
 print(f"Q33 n = (0,5 / 0,001)^2 = {(0.5 / 0.001) ** 2:,.0f}")
 
 # Q39 : Wald
-print(f"Q39 3 / 0,6 = {3 / 0.6:.1f} €")
+print(f"Q39 3 / 0,6 = {3 / 0.6:.1f} $")
 
 # Q40 : F de l'ANOVA
 k, n = 3, 30
@@ -809,7 +809,7 @@ print(f"Q42 E[I] = -1/(n-1) = {-1 / 49:.4f}")
 ```text
 Q31 posteriori Beta(13, 9), moyenne = 0.591, IC crédible 95 % = [0.384 ; 0.782]
 Q33 n = (0,5 / 0,001)^2 = 250,000
-Q39 3 / 0,6 = 5.0 €
+Q39 3 / 0,6 = 5.0 $
 Q40 F = 5.40, p = 0.0106
 Q42 E[I] = -1/(n-1) = -0.0204
 ```
@@ -818,7 +818,7 @@ Q42 E[I] = -1/(n-1) = -0.0204
 
 **1.** Les **équations normales** $\mathbf X^\top\mathbf X\,\boldsymbol\beta=\mathbf X^\top\mathbf y$ expriment que le résidu est **orthogonal** à toutes les colonnes de $\mathbf X$. Géométriquement, $\mathbf X\hat{\boldsymbol\beta}$ est la **projection orthogonale** de $\mathbf y$ sur le sous-espace engendré par les colonnes de $\mathbf X$. (1.1)
 
-**2.** $e^{0{,}22}-1\approx 24{,}6\ \%$ : en boutique, le panier est environ **un quart plus élevé**, toutes choses égales par ailleurs. Dans un modèle en logarithme, un coefficient $\beta$ se lit comme un effet **multiplicatif** $e^\beta$, et non comme une différence en euros. (1.1)
+**2.** $e^{0{,}22}-1\approx 24{,}6\ \%$ : en boutique, le panier est environ **un quart plus élevé**, toutes choses égales par ailleurs. Dans un modèle en logarithme, un coefficient $\beta$ se lit comme un effet **multiplicatif** $e^\beta$, et non comme une différence en dollars. (1.1)
 
 **3.** L'intervalle sur la **réponse moyenne** encadre la valeur moyenne de $y$ pour des valeurs données de $x$ ; l'intervalle de **prédiction** encadre une **nouvelle observation** individuelle. Le second est plus large : il ajoute la variance du bruit individuel $\sigma^2$ à l'incertitude sur la moyenne. (1.2)
 
@@ -842,7 +842,7 @@ Q42 E[I] = -1/(n-1) = -0.0204
 
 **13.** $2{,}4/4=60\ \%$ (la somme des valeurs propres d'une matrice de corrélation vaut le nombre de variables). (3.1)
 
-**14.** Quand les variables ont des **unités ou des échelles différentes** (euros, âges, notes) : sans standardisation, la variable de plus grande variance domine l'ACP. Avec des variables de même nature et de même échelle, on peut travailler sur la matrice de covariance. (3.1)
+**14.** Quand les variables ont des **unités ou des échelles différentes** (dollars, âges, notes) : sans standardisation, la variable de plus grande variance domine l'ACP. Avec des variables de même nature et de même échelle, on peut travailler sur la matrice de covariance. (3.1)
 
 **15.** L'ACP **résume** : elle cherche les combinaisons de variables de variance maximale, sans modèle. L'analyse factorielle **modélise** : elle suppose que les corrélations viennent de facteurs cachés, avec une part de bruit propre à chaque variable ($\Sigma=\Lambda\Lambda^\top+\Psi$). (3.2)
 
@@ -892,7 +892,7 @@ Q42 E[I] = -1/(n-1) = -0.0204
 
 **38.** Parce que, l'affectation étant faite au hasard, les groupes sont **comparables en moyenne sur tout**, y compris sur ce qu'on n'observe pas. L'écart de moyennes mesure alors uniquement l'effet du traitement : le **biais de sélection** est nul en espérance. (7.1)
 
-**39.** $3/0{,}6=5$ € : l'effet du rappel sur la dépense (forme réduite) divisé par son effet sur l'ouverture du courriel (première étape). C'est l'effet moyen **pour les « complaisants »**, c'est-à-dire ceux dont le comportement change à cause du rappel. (7.4)
+**39.** $3/0{,}6=5$ \$ : l'effet du rappel sur la dépense (forme réduite) divisé par son effet sur l'ouverture du courriel (première étape). C'est l'effet moyen **pour les « complaisants »**, c'est-à-dire ceux dont le comportement change à cause du rappel. (7.4)
 
 **40.** $F=\dfrac{24/2}{60/27}=5{,}40$, avec 2 et 27 degrés de liberté ; la p-valeur est donnée par le code. (8.2)
 

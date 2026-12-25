@@ -52,7 +52,7 @@ y = np.log(v["ca"])
 train, test = y[:"2023-12"], y["2024-01":]     # 96 mois pour apprendre, 24 mis de côté
 ```
 
-Chaque ligne du fichier `ventes_mensuelles.csv` est un mois : par exemple, le chiffre d'affaires (`ca`) de janvier 2016 est de 620 €. Les colonnes `promo` et `covid` sont des variables **explicatives** que nous utiliserons en 4.2.
+Chaque ligne du fichier `ventes_mensuelles.csv` est un mois : par exemple, le chiffre d'affaires (`ca`) de janvier 2016 est de 620 \$. Les colonnes `promo` et `covid` sont des variables **explicatives** que nous utiliserons en 4.2.
 
 Pour mesurer à quel point l'ordre compte, nous avons calculé la **corrélation entre un mois et le suivant** (nous la définirons proprement en 4.1.4) sur la série, puis sur 1 000 mélanges aléatoires de la même série.
 
@@ -81,7 +81,7 @@ La série réelle a une corrélation de l'ordre de 0,48 entre un mois et le suiv
 
 ### 4.1.2 Première lecture : tendance, saison, bruit, et pourquoi on prend le logarithme
 
-Voici la série d'apprentissage, d'abord en euros, puis en logarithme :
+Voici la série d'apprentissage, d'abord en dollars, puis en logarithme :
 
 ```python hide
 BLEU, ORANGE, AQUA, VIOLET, ROUGE = "#2a78d6", "#eb6834", "#1baf7a", "#4a3aa7", "#e34948"
@@ -92,7 +92,7 @@ plt.rcParams.update({"figure.dpi": 100, "savefig.dpi": 200, "axes.spines.top": F
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 3.8))
 ca_train = v["ca"][:"2023-12"]
 ax1.plot(ca_train.index, ca_train, color=BLEU, lw=1.6)
-ax1.set_title("Chiffre d'affaires mensuel (€)")
+ax1.set_title("Chiffre d'affaires mensuel ($)")
 ax2.plot(train.index, train, color=BLEU, lw=1.6)
 ax2.set_title("Logarithme du chiffre d'affaires")
 for ax in (ax1, ax2):
@@ -108,16 +108,16 @@ print("figure enregistrée")
 figure enregistrée
 ```
 
-![Chiffre d'affaires mensuel de la boutique de 2016 à 2023 : en euros (à gauche) l'amplitude des oscillations saisonnières grandit avec le niveau ; en logarithme (à droite), elle reste à peu près constante. La bande orange marque mars-juin 2020.](figures/ch04-serie.png)
+![Chiffre d'affaires mensuel de la boutique de 2016 à 2023 : en dollars (à gauche) l'amplitude des oscillations saisonnières grandit avec le niveau ; en logarithme (à droite), elle reste à peu près constante. La bande orange marque mars-juin 2020.](figures/ch04-serie.png)
 
 On lit quatre choses :
 
-1. Une **tendance** : la série monte globalement, d'un peu plus de 1 000 € par mois en 2016 à près de 2 000 € en 2023.
+1. Une **tendance** : la série monte globalement, d'un peu plus de 1 000 \$ par mois en 2016 à près de 2 000 \$ en 2023.
 2. Une **saisonnalité** : chaque année se ressemble (creux en janvier, plateau haut l'été, pic en décembre).
 3. Un **accident** : le trou de mars à juin 2020.
 4. Du **bruit** : des écarts irréguliers autour de la tendance et de la saison.
 
-Observez aussi le panneau de gauche : plus la série monte, plus les oscillations saisonnières s'**élargissent** (l'écart entre le mois le plus haut et le mois le plus bas de l'année est d'environ 1 160 € en 2017 et d'environ 1 970 € en 2023). C'est un schéma **multiplicatif** : la saison *multiplie* le niveau au lieu de s'y *ajouter*. Le panneau de droite montre le remède : en **logarithme**, un produit devient une somme ($\log(T\times S\times R)=\log T+\log S+\log R$), et les oscillations ont une amplitude à peu près constante. Les chiffres le confirment (amplitude de l'année, en euros bruts puis en logarithme) :
+Observez aussi le panneau de gauche : plus la série monte, plus les oscillations saisonnières s'**élargissent** (l'écart entre le mois le plus haut et le mois le plus bas de l'année est d'environ 1 160 \$ en 2017 et d'environ 1 970 \$ en 2023). C'est un schéma **multiplicatif** : la saison *multiplie* le niveau au lieu de s'y *ajouter*. Le panneau de droite montre le remède : en **logarithme**, un produit devient une somme ($\log(T\times S\times R)=\log T+\log S+\log R$), et les oscillations ont une amplitude à peu près constante. Les chiffres le confirment (amplitude de l'année, en dollars bruts puis en logarithme) :
 
 ```python hide
 g = pd.DataFrame({"annee": ca_train.index.year, "brut": ca_train.values, "log": train.values})
@@ -140,7 +140,7 @@ annee
 2023        1906.96           1968.6           1.00
 ```
 
-L'amplitude brute passe d'environ 1 160 € (2017) à environ 1 970 € (2023), en suivant la croissance du niveau moyen ; l'amplitude en logarithme, elle, reste comprise entre 0,9 et 1,2 pour toutes les années. À partir de maintenant, **nous modélisons le logarithme du chiffre d'affaires**.
+L'amplitude brute passe d'environ 1 160 \$ (2017) à environ 1 970 \$ (2023), en suivant la croissance du niveau moyen ; l'amplitude en logarithme, elle, reste comprise entre 0,9 et 1,2 pour toutes les années. À partir de maintenant, **nous modélisons le logarithme du chiffre d'affaires**.
 
 > 💡 **Lire une variation en logarithme.** Si $\log y$ augmente de $0{,}05$, alors $y$ est multiplié par $e^{0{,}05}\approx1{,}051$ : une hausse d'environ 5 %. Pour de petites variations, *différence de logarithmes ≈ variation relative*. C'est pourquoi les coefficients des modèles en log se lisent comme des pourcentages.
 

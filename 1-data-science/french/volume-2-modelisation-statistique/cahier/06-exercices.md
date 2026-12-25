@@ -248,7 +248,7 @@ print(pd.DataFrame([{"vrai θ": th, **{k: round(v, 3) for k, v in couverture(th)
 
 ### Application 6.2 — Faut-il envoyer l'offre à tout le monde ? (section 6.2)
 
-**Objectif.** Propager toute l'incertitude (deux taux de rachat, une marge) jusqu'à une décision, par Monte-Carlo. Hypothèses (inventées, à remplacer par les vraies valeurs) : marge de 30 % du panier, coût de l'offre de 1,50 € par client, un client qui rachète génère un panier tiré parmi les paniers observés.
+**Objectif.** Propager toute l'incertitude (deux taux de rachat, une marge) jusqu'à une décision, par Monte-Carlo. Hypothèses (inventées, à remplacer par les vraies valeurs) : marge de 30 % du panier, coût de l'offre de 1,50 \$ par client, un client qui rachète génère un panier tiré parmi les paniers observés.
 
 **Étape 1 — les ingrédients.**
 
@@ -258,11 +258,11 @@ post0 = stats.beta(1 + resume.loc[0, "sum"], 1 + resume.loc[0, "size"] - resume.
 post1 = stats.beta(1 + resume.loc[1, "sum"], 1 + resume.loc[1, "size"] - resume.loc[1, "sum"])
 paniers = clients.loc[clients["panier_moyen"] > 0, "panier_moyen"].to_numpy()
 marge, cout = 0.30, 1.50
-print(f"panier moyen des acheteurs : {paniers.mean():.2f} € ; marge moyenne par rachat : {marge * paniers.mean():.2f} €")
+print(f"panier moyen des acheteurs : {paniers.mean():.2f} $ ; marge moyenne par rachat : {marge * paniers.mean():.2f} $")
 ```
 <!--sortie-->
 ```text
-panier moyen des acheteurs : 61.23 € ; marge moyenne par rachat : 18.37 €
+panier moyen des acheteurs : 61.23 $ ; marge moyenne par rachat : 18.37 $
 ```
 
 **Étape 2 — des scénarios.** Dans chacun des 100 000 scénarios, on tire les deux taux et une marge moyenne (bootstrap), puis on calcule $G=(\theta_1-\theta_0)\,m-c$.
@@ -275,21 +275,21 @@ theta0 = post0.rvs(S, random_state=rng)
 m_boot = marge * np.array([rng.choice(paniers, len(paniers)).mean() for _ in range(S // 20)])
 m = rng.choice(m_boot, S)
 G = (theta1 - theta0) * m - cout                           # gain net par client, S scénarios
-print(f"gain net moyen par client : {G.mean():+.3f} €")
-print(f"intervalle à 90 %         : [{np.percentile(G, 5):+.3f} ; {np.percentile(G, 95):+.3f}] €")
+print(f"gain net moyen par client : {G.mean():+.3f} $")
+print(f"intervalle à 90 %         : [{np.percentile(G, 5):+.3f} ; {np.percentile(G, 95):+.3f}] $")
 print(f"P(l'offre est rentable)   : {(G > 0).mean():.3f}")
-print(f"pour 5 000 nouveaux clients : gain attendu {5000 * G.mean():+.0f} € ; "
-      f"dans 95 % des scénarios le gain dépasse {5000 * np.percentile(G, 5):+.0f} €")
+print(f"pour 5 000 nouveaux clients : gain attendu {5000 * G.mean():+.0f} $ ; "
+      f"dans 95 % des scénarios le gain dépasse {5000 * np.percentile(G, 5):+.0f} $")
 ```
 <!--sortie-->
 ```text
-gain net moyen par client : +0.731 €
-intervalle à 90 %         : [+0.062 ; +1.400] €
+gain net moyen par client : +0.731 $
+intervalle à 90 %         : [+0.062 ; +1.400] $
 P(l'offre est rentable)   : 0.964
-pour 5 000 nouveaux clients : gain attendu +3656 € ; dans 95 % des scénarios le gain dépasse +312 €
+pour 5 000 nouveaux clients : gain attendu +3656 $ ; dans 95 % des scénarios le gain dépasse +312 $
 ```
 
-*Lecture.* L'offre est très probablement rentable (96 %), mais le gain par client reste modeste (0,73 €) et l'intervalle à 90 % s'approche de zéro. **À faire :** refaites le calcul avec un coût de 2 € et une marge de 25 % ; que devient la probabilité de rentabilité ?
+*Lecture.* L'offre est très probablement rentable (96 %), mais le gain par client reste modeste (0,73 \$) et l'intervalle à 90 % s'approche de zéro. **À faire :** refaites le calcul avec un coût de 2 \$ et une marge de 25 % ; que devient la probabilité de rentabilité ?
 
 **Étape 3 — les méthodes de simulation.** Trois variantes d'un même calcul, pour comparer leur précision.
 
@@ -795,7 +795,7 @@ Une chaîne autorégressive $x_t=\varphi\,x_{t-1}+\sqrt{1-\varphi^2}\,\varepsilo
 
 ### Exercice 6.11 ⭐⭐ — Vérification prédictive (section 6.4)
 
-Modélisez les paniers des acheteurs du canal Boutique (a) par une loi normale sur le panier en €, (b) par une loi normale sur le **logarithme** du panier. Avec la statistique-test « asymétrie » (skewness) et le plus petit panier, quel modèle passe la vérification prédictive a posteriori ?
+Modélisez les paniers des acheteurs du canal Boutique (a) par une loi normale sur le panier en \$, (b) par une loi normale sur le **logarithme** du panier. Avec la statistique-test « asymétrie » (skewness) et le plus petit panier, quel modèle passe la vérification prédictive a posteriori ?
 
 ### Exercice 6.12 ⭐⭐ — Facteur de Bayes (section 6.4)
 
@@ -1044,18 +1044,18 @@ def ppc_normal(y_, graine, S=2000):
     To, Tr = T(y_[None, :])[0], T(yrep)
     return To, Tr, (Tr >= To).mean(axis=0)
 
-for nom, donnees in (("normale sur le panier (€)", pan), ("normale sur le log du panier", np.log(pan))):
+for nom, donnees in (("normale sur le panier ($)", pan), ("normale sur le log du panier", np.log(pan))):
     To, Tr, pb = ppc_normal(donnees, 697)
     print(f"{nom:30s} asymétrie : obs. {To[0]:6.3f}, rép. {Tr[:, 0].mean():6.3f} (p {pb[0]:.3f}) | "
           f"minimum : obs. {To[1]:7.3f}, rép. {Tr[:, 1].mean():7.3f} (p {pb[1]:.3f})")
 ```
 <!--sortie-->
 ```text
-normale sur le panier (€)      asymétrie : obs.  1.037, rép.  0.003 (p 0.000) | minimum : obs.  25.530, rép. -11.756 (p 0.000)
+normale sur le panier ($)      asymétrie : obs.  1.037, rép.  0.003 (p 0.000) | minimum : obs.  25.530, rép. -11.756 (p 0.000)
 normale sur le log du panier   asymétrie : obs.  0.046, rép.  0.003 (p 0.360) | minimum : obs.   3.240, rép.   3.094 (p 0.144)
 ```
 
-Le modèle sur le panier brut échoue : les données ont une asymétrie de 1,04 (queue à droite) que le modèle symétrique ne reproduit jamais (asymétrie répliquée : 0,00 ; $p_B=0$), et il prédit des **paniers négatifs** (le minimum répliqué vaut en moyenne −11,8 €, ce qui est absurde), alors que le plus petit panier observé est de 25,5 €. Le modèle sur le logarithme (c'est-à-dire une loi log-normale pour le panier) passe les deux vérifications ($p_B=0{,}36$ pour l'asymétrie et $0{,}14$ pour le minimum). C'est la raison pour laquelle on modélise les montants positifs sur une échelle logarithmique.
+Le modèle sur le panier brut échoue : les données ont une asymétrie de 1,04 (queue à droite) que le modèle symétrique ne reproduit jamais (asymétrie répliquée : 0,00 ; $p_B=0$), et il prédit des **paniers négatifs** (le minimum répliqué vaut en moyenne −11,8 \$, ce qui est absurde), alors que le plus petit panier observé est de 25,5 \$. Le modèle sur le logarithme (c'est-à-dire une loi log-normale pour le panier) passe les deux vérifications ($p_B=0{,}36$ pour l'asymétrie et $0{,}14$ pour le minimum). C'est la raison pour laquelle on modélise les montants positifs sur une échelle logarithmique.
 
 ### Corrigé 6.12
 

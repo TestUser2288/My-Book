@@ -209,7 +209,7 @@ Deux questions très différentes se cachent derrière « prédire » :
 > $$\text{IC de la moyenne :}\ \ \hat y_0\pm t_{n-p,\,0{,}975}\;s\sqrt{h_0},\qquad\text{intervalle de prédiction :}\ \ \hat y_0\pm t_{n-p,\,0{,}975}\;s\sqrt{1+h_0}.$$
 > Dans le second cas, l'erreur de prévision est $y_0-\hat y_0=\varepsilon_0-\mathbf x_0^\top(\hat{\boldsymbol\beta}-\boldsymbol\beta)$ : somme de deux termes **indépendants** ($\varepsilon_0$ est un nouveau bruit, indépendant de l'échantillon), d'où la variance $\sigma^2(1+h_0)$.
 
-**À la main, sur les quatre commandes du 1.1.1.** Quel montant prévoir pour une commande de **5 articles** ? On a $\hat y_0=3+19{,}6\times5=101$ €, $s^2=\text{SCR}/(n-p)=25{,}2/2=12{,}6$, et $\mathbf x_0=(1,5)^\top$ donne $h_0=\frac1{20}(30-2\cdot10\cdot5+4\cdot25)=\frac{30}{20}=1{,}5$ (calcul avec $(\mathbf X^\top\mathbf X)^{-1}=\frac1{20}\begin{pmatrix}30&-10\\-10&4\end{pmatrix}$). Avec $n-p=2$ degrés de liberté, $t_{2,\,0{,}975}\approx4{,}303$ : IC de la moyenne $101\pm4{,}303\sqrt{12{,}6\times1{,}5}\approx101\pm18{,}7$ ; intervalle de prédiction $101\pm4{,}303\sqrt{12{,}6\times2{,}5}\approx101\pm24{,}2$. Le logiciel donne les mêmes bornes : de 82,3 à 119,7 pour la moyenne, de 76,9 à 125,2 pour une observation.
+**À la main, sur les quatre commandes du 1.1.1.** Quel montant prévoir pour une commande de **5 articles** ? On a $\hat y_0=3+19{,}6\times5=101$ \$, $s^2=\text{SCR}/(n-p)=25{,}2/2=12{,}6$, et $\mathbf x_0=(1,5)^\top$ donne $h_0=\frac1{20}(30-2\cdot10\cdot5+4\cdot25)=\frac{30}{20}=1{,}5$ (calcul avec $(\mathbf X^\top\mathbf X)^{-1}=\frac1{20}\begin{pmatrix}30&-10\\-10&4\end{pmatrix}$). Avec $n-p=2$ degrés de liberté, $t_{2,\,0{,}975}\approx4{,}303$ : IC de la moyenne $101\pm4{,}303\sqrt{12{,}6\times1{,}5}\approx101\pm18{,}7$ ; intervalle de prédiction $101\pm4{,}303\sqrt{12{,}6\times2{,}5}\approx101\pm24{,}2$. Le logiciel donne les mêmes bornes : de 82,3 à 119,7 pour la moyenne, de 76,9 à 125,2 pour une observation.
 
 ```python hide
 x4 = np.array([1, 2, 3, 4]); y4 = np.array([22, 41, 66, 79])
@@ -264,7 +264,7 @@ part des 687 clients Réseaux situés dans l'intervalle de prédiction à 95 % :
 
 Deux observations. La bande de **confiance** est étroite et se resserre autour de l'âge moyen (là où $h_0$ est minimal), tout en s'évasant aux âges extrêmes. La bande de **prédiction** est quasi parallèle à la droite et très large : elle est dominée par le terme « $1$ » (le bruit individuel), que **rien** ne peut réduire, même avec un échantillon infini. Retenons : *on peut connaître très précisément le panier moyen d'un groupe, et pourtant prévoir très mal le panier d'un individu*.
 
-En euros, il suffit d'appliquer l'exponentielle aux bornes (la transformation est croissante). Voici, pour un client Réseaux de 25 ans, l'appel de `statsmodels` qui fournit tout :
+En dollars, il suffit d'appliquer l'exponentielle aux bornes (la transformation est croissante). Voici, pour un client Réseaux de 25 ans, l'appel de `statsmodels` qui fournit tout :
 
 ```python
 profil = pd.DataFrame({"a": [25 - 36], "canal": pd.Categorical(["Réseaux"], categories=["Boutique", "Site", "Réseaux"])})
@@ -285,17 +285,17 @@ obs_ci_upper   4.510
 ```python hide
 r = pred.iloc[0]
 print(f"log-panier prédit : {r['mean']:.3f}")
-print(f"panier médian prédit : {np.exp(r['mean']):.1f} € | IC95 % de la médiane : [{np.exp(r['mean_ci_lower']):.1f} ; {np.exp(r['mean_ci_upper']):.1f}] €")
-print(f"un nouveau client Réseaux de 25 ans : panier entre {np.exp(r['obs_ci_lower']):.1f} et {np.exp(r['obs_ci_upper']):.1f} € avec 95 % de confiance")
+print(f"panier médian prédit : {np.exp(r['mean']):.1f} $ | IC95 % de la médiane : [{np.exp(r['mean_ci_lower']):.1f} ; {np.exp(r['mean_ci_upper']):.1f}] $")
+print(f"un nouveau client Réseaux de 25 ans : panier entre {np.exp(r['obs_ci_lower']):.1f} et {np.exp(r['obs_ci_upper']):.1f} $ avec 95 % de confiance")
 ```
 <!--sortie-->
 ```text
 log-panier prédit : 3.783
-panier médian prédit : 43.9 € | IC95 % de la médiane : [42.5 ; 45.4] €
-un nouveau client Réseaux de 25 ans : panier entre 21.2 et 91.0 € avec 95 % de confiance
+panier médian prédit : 43.9 $ | IC95 % de la médiane : [42.5 ; 45.4] $
+un nouveau client Réseaux de 25 ans : panier entre 21.2 et 91.0 $ avec 95 % de confiance
 ```
 
-Le log-panier prédit vaut 3,783, soit un panier **médian** de 43,9 € (intervalle de confiance à 95 % : de 42,5 à 45,4 €) ; un nouveau client Réseaux de 25 ans aura, avec 95 % de confiance, un panier entre 21,2 et 91,0 €. Remarquez le vocabulaire : l'exponentielle des bornes de l'IC de $\mathbb E[\log y]$ donne un intervalle pour la **médiane** de $y$ (et non pour sa moyenne, cf. 1.1.8). L'intervalle de prédiction, lui, se transforme sans difficulté, car il concerne une observation.
+Le log-panier prédit vaut 3,783, soit un panier **médian** de 43,9 \$ (intervalle de confiance à 95 % : de 42,5 à 45,4 \$) ; un nouveau client Réseaux de 25 ans aura, avec 95 % de confiance, un panier entre 21,2 et 91,0 \$. Remarquez le vocabulaire : l'exponentielle des bornes de l'IC de $\mathbb E[\log y]$ donne un intervalle pour la **médiane** de $y$ (et non pour sa moyenne, cf. 1.1.8). L'intervalle de prédiction, lui, se transforme sans difficulté, car il concerne une observation.
 
 ### 1.2.5 Vérifier la théorie par simulation : la couverture des intervalles
 

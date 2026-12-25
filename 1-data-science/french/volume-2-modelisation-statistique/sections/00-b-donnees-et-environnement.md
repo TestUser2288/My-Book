@@ -50,8 +50,8 @@ Voici les variables de `clients.csv`, avec leur type statistique, car c'est lui 
 | `date_inscription` | date | entre janvier 2019 et juin 2025 |
 | `offre_bienvenue` | binaire (0/1) | 1 si le client a reçu une offre de bienvenue ; **attribuée au hasard** |
 | `nb_commandes_an` | comptage (0, 1, 2…) | nombre de commandes sur l'année |
-| `panier_moyen` | quantitative positive | montant moyen d'une commande en € (0 si aucune commande) |
-| `depense_annuelle` | quantitative ≥ 0 | dépense totale de l'année en € : beaucoup de zéros, très asymétrique |
+| `panier_moyen` | quantitative positive | montant moyen d'une commande en \$ (0 si aucune commande) |
+| `depense_annuelle` | quantitative ≥ 0 | dépense totale de l'année en \$ : beaucoup de zéros, très asymétrique |
 | `rachat_12m` | binaire (0/1) | le client a-t-il racheté dans les douze mois ? |
 | `duree_mois` | quantitative positive | durée de la relation, en mois, **jusqu'au départ ou jusqu'à la fin de l'observation** |
 | `churn` | binaire (0/1) | 1 : le départ a été observé ; 0 : le client est encore là au 31/12/2025, donc sa durée est **censurée** |
@@ -94,7 +94,7 @@ Boutique    504
 Quelques constats guideront les choix de modèles :
 
 - **13 % des clients n'ont passé aucune commande** : la dépense annuelle contient donc beaucoup de zéros exacts ;
-- la dépense annuelle est très asymétrique : sa moyenne (247 €) dépasse nettement sa médiane (156,5 €), comme les montants du volume I ;
+- la dépense annuelle est très asymétrique : sa moyenne (247 \$) dépasse nettement sa médiane (156,5 \$), comme les montants du volume I ;
 - **un peu plus de la moitié des durées de relation (1 023 sur 2 000) sont censurées** : ces clients sont encore là, leur durée finale est inconnue ; 977 départs ont été observés ;
 - environ un client sur deux (50,9 %) a racheté dans les douze mois ;
 - 816 clients sont arrivés par les réseaux sociaux, 680 par le site et 504 par le magasin.
@@ -154,7 +154,7 @@ Les moyennes des huit notes sont toutes voisines de 3,5 (entre 3,51 et 3,64). Ma
 
 ### Les ventes mensuelles
 
-`ventes_mensuelles.csv` donne, pour chacun des 120 mois de janvier 2016 à décembre 2025, le chiffre d'affaires (`ca`, en €), le nombre de commandes, un indicateur de promotion (`promo`) et un indicateur d'arrêt d'activité (`covid`, mars à juin 2020).
+`ventes_mensuelles.csv` donne, pour chacun des 120 mois de janvier 2016 à décembre 2025, le chiffre d'affaires (`ca`, en \$), le nombre de commandes, un indicateur de promotion (`promo`) et un indicateur d'arrêt d'activité (`covid`, mars à juin 2020).
 
 ```python hide
 print(ventes.head(3).to_string(index=False))
@@ -188,9 +188,9 @@ mois
 2025    27630
 ```
 
-Le chiffre d'affaires annuel passe de 12 658 € en 2016 à 27 630 € en 2025 : une croissance régulière, interrompue en 2020 (15 680 € cette année-là, contre 16 828 € en 2019). Nous décomposerons cette série (tendance, saisonnalité, bruit) au chapitre 4.
+Le chiffre d'affaires annuel passe de 12 658 \$ en 2016 à 27 630 \$ en 2025 : une croissance régulière, interrompue en 2020 (15 680 \$ cette année-là, contre 16 828 \$ en 2019). Nous décomposerons cette série (tendance, saisonnalité, bruit) au chapitre 4.
 
-> 📦 **Les chiffres du volume I et ceux-ci ne sont pas les mêmes, et c'est normal.** Au volume I, nous avions un échantillon de 400 commandes de l'année 2025. Ici, `ventes_mensuelles.csv` donne le chiffre d'affaires sur dix ans : l'année 2025 y est du même ordre de grandeur que les 24 098 € observés au volume I, mais les deux jeux sont indépendants. Ne cherchez pas à les rapprocher ligne à ligne.
+> 📦 **Les chiffres du volume I et ceux-ci ne sont pas les mêmes, et c'est normal.** Au volume I, nous avions un échantillon de 400 commandes de l'année 2025. Ici, `ventes_mensuelles.csv` donne le chiffre d'affaires sur dix ans : l'année 2025 y est du même ordre de grandeur que les 24 098 \$ observés au volume I, mais les deux jeux sont indépendants. Ne cherchez pas à les rapprocher ligne à ligne.
 
 ## L'environnement de travail
 

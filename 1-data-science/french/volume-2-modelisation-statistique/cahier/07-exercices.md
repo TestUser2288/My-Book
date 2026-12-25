@@ -30,8 +30,8 @@ import pandas as pd
 
 clients = pd.DataFrame({
     "client": list("ABCDEFGH"),
-    "y0": [100, 150, 180, 130, 50, 80, 60, 90],      # dépense SANS offre (€)
-    "y1": [120, 165, 190, 145, 60, 85, 75, 100],     # dépense AVEC offre (€)
+    "y0": [100, 150, 180, 130, 50, 80, 60, 90],      # dépense SANS offre ($)
+    "y1": [120, 165, 190, 145, 60, 85, 75, 100],     # dépense AVEC offre ($)
     "offre": [1, 1, 1, 1, 0, 0, 0, 0],               # ce que la gérante a décidé
 })
 clients["effet"] = clients["y1"] - clients["y0"]
@@ -106,7 +106,7 @@ Biais de sélection : 70.0
 ATT + biais = 85.0 = différence naïve 85.0
 ```
 
-*Lecture.* L'ATT vaut 15, l'ATU 10, l'ATE 12,5 ; la différence naïve vaut 85 parce que les clients choisis auraient dépensé 70 € de plus que les autres **même sans offre** : 15 + 70 = 85.
+*Lecture.* L'ATT vaut 15, l'ATU 10, l'ATE 12,5 ; la différence naïve vaut 85 parce que les clients choisis auraient dépensé 70 \$ de plus que les autres **même sans offre** : 15 + 70 = 85.
 
 **Pour aller plus loin.** Modifiez la colonne `offre` (par exemple en donnant l'offre aux clients A, C, E, G) : quel est le nouveau biais de sélection ?
 
@@ -144,10 +144,10 @@ d = obs.merge(verite, on="id_client")
 ate_vrai = (d["y1"] - d["y0"]).mean()
 att_vrai = (d["y1"] - d["y0"])[d["offre"] == 1].mean()
 print(f"{len(d)} clients ; {d['offre'].mean():.1%} ont reçu l'offre")
-print(f"ATE vrai = {ate_vrai:.2f} €   ATT vrai = {att_vrai:.2f} €")
+print(f"ATE vrai = {ate_vrai:.2f} $   ATT vrai = {att_vrai:.2f} $")
 
 naif = d.loc[d["offre"] == 1, "depense"].mean() - d.loc[d["offre"] == 0, "depense"].mean()
-print(f"Différence naïve avec le ciblage de la gérante : {naif:.2f} €")
+print(f"Différence naïve avec le ciblage de la gérante : {naif:.2f} $")
 
 rng = np.random.default_rng(1)
 diffs_alea = []
@@ -162,13 +162,13 @@ print(f"  95 % des tirages entre {np.percentile(diffs_alea, 2.5):.1f} et {np.per
 <!--sortie-->
 ```text
 4000 clients ; 46.2% ont reçu l'offre
-ATE vrai = 15.53 €   ATT vrai = 16.64 €
-Différence naïve avec le ciblage de la gérante : 50.50 €
+ATE vrai = 15.53 $   ATT vrai = 16.64 $
+Différence naïve avec le ciblage de la gérante : 50.50 $
 Avec attribution aléatoire : moyenne 15.46, écart-type 2.26
   95 % des tirages entre 11.1 et 19.9
 ```
 
-*Lecture.* Avec le ciblage de la gérante, la différence naïve est de 50,5 € alors que l'ATE vrai vaut 15,5 € ; avec des attributions tirées au sort, elle se répartit autour de 15,5 (écart-type 2,3). Le tableau `d` ainsi construit sert aux applications 7.5 à 7.7.
+*Lecture.* Avec le ciblage de la gérante, la différence naïve est de 50,5 \$ alors que l'ATE vrai vaut 15,5 \$ ; avec des attributions tirées au sort, elle se répartit autour de 15,5 (écart-type 2,3). Le tableau `d` ainsi construit sert aux applications 7.5 à 7.7.
 
 ### Application 7.3 — Analyser l'expérience de l'offre de bienvenue (section 7.1.4)
 
@@ -265,13 +265,13 @@ effet marginal moyen : 0.122  (IC 95 % : 0.078 ; 0.165)
 d1, d0 = traite["depense_annuelle"], temoin["depense_annuelle"]
 res = stats.ttest_ind(d1, d0, equal_var=False)
 ic = res.confidence_interval(0.95)
-print(f"dépense moyenne avec offre : {d1.mean():.1f} €   sans offre : {d0.mean():.1f} €")
-print(f"effet moyen : {d1.mean() - d0.mean():+.1f} €  (IC 95 % : {ic.low:.1f} ; {ic.high:.1f})   p = {res.pvalue:.2f}")
+print(f"dépense moyenne avec offre : {d1.mean():.1f} $   sans offre : {d0.mean():.1f} $")
+print(f"effet moyen : {d1.mean() - d0.mean():+.1f} $  (IC 95 % : {ic.low:.1f} ; {ic.high:.1f})   p = {res.pvalue:.2f}")
 ```
 <!--sortie-->
 ```text
-dépense moyenne avec offre : 243.5 €   sans offre : 250.5 €
-effet moyen : -7.0 €  (IC 95 % : -33.1 ; 19.0)   p = 0.60
+dépense moyenne avec offre : 243.5 $   sans offre : 250.5 $
+effet moyen : -7.0 $  (IC 95 % : -33.1 ; 19.0)   p = 0.60
 ```
 
 ```python
@@ -308,7 +308,7 @@ effet moyen vrai sur la probabilité de rachat : 0.1239
 effet vrai sur la dépense annuelle : 0 (par construction du simulateur)
 ```
 
-*Lecture.* L'estimation expérimentale (0,122) est très proche de la vérité (0,124) ; l'effet sur la dépense (−7,0 €, intervalle de −33,1 à +19,0) est compatible avec zéro, et l'on sait ici qu'il est nul.
+*Lecture.* L'estimation expérimentale (0,122) est très proche de la vérité (0,124) ; l'effet sur la dépense (−7,0 \$, intervalle de −33,1 à +19,0) est compatible avec zéro, et l'on sait ici qu'il est nul.
 
 **Pour aller plus loin.** Estimez l'effet de l'offre sur le rachat dans chaque canal (c'est l'exercice 7.2) et demandez-vous ce que vaut la comparaison entre canaux.
 
@@ -360,7 +360,7 @@ coefficient de l'offre SANS ajustement sur le canal : -0.99
 coefficient de l'offre AVEC ajustement sur le canal : +0.56
 ```
 
-**Étape 2 — la chaîne : ne pas ajuster sur un médiateur.** L'offre est randomisée ; elle agit par un code promotionnel (30 €) et directement (8 €).
+**Étape 2 — la chaîne : ne pas ajuster sur un médiateur.** L'offre est randomisée ; elle agit par un code promotionnel (30 \$) et directement (8 \$).
 
 ```python
 rng = np.random.default_rng(71)
@@ -375,7 +375,7 @@ depense = 100 + 8 * offre + 30 * code + 20 * motivation + bruit
 
 y1 = 100 + 8 + 30 * code_si_offre + 20 * motivation + bruit
 y0 = 100 + 20 * motivation + bruit
-print(f"effet total vrai : {(y1 - y0).mean():.2f} €   (= 8 + 30 x {code_si_offre.mean():.2f}, où {code_si_offre.mean():.0%} des clients utilisent le code s'ils reçoivent l'offre)")
+print(f"effet total vrai : {(y1 - y0).mean():.2f} $   (= 8 + 30 x {code_si_offre.mean():.2f}, où {code_si_offre.mean():.0%} des clients utilisent le code s'ils reçoivent l'offre)")
 
 df_m = pd.DataFrame({"depense": depense, "offre": offre, "code": code})
 total = smf.ols("depense ~ offre", df_m).fit()
@@ -387,15 +387,15 @@ print(f"en ajustant sur le médiateur  : effet de l'offre = {sur_ajuste.params['
 m_traites_sans_code = motivation[(offre == 1) & (code == 0)].mean()
 m_temoins = motivation[offre == 0].mean()
 print(f"motivation moyenne, offre reçue mais code non utilisé : {m_traites_sans_code:+.2f}   | pas d'offre : {m_temoins:+.2f}")
-print(f"écart de dépense dû à cette seule différence de motivation : {20 * (m_traites_sans_code - m_temoins):+.1f} €")
+print(f"écart de dépense dû à cette seule différence de motivation : {20 * (m_traites_sans_code - m_temoins):+.1f} $")
 ```
 <!--sortie-->
 ```text
-effet total vrai : 25.47 €   (= 8 + 30 x 0.58, où 58% des clients utilisent le code s'ils reçoivent l'offre)
+effet total vrai : 25.47 $   (= 8 + 30 x 0.58, où 58% des clients utilisent le code s'ils reçoivent l'offre)
 sans ajuster sur le médiateur : effet de l'offre = 25.62  (erreur-type 0.22)
 en ajustant sur le médiateur  : effet de l'offre = -0.80  (erreur-type 0.26)
 motivation moyenne, offre reçue mais code non utilisé : -0.45   | pas d'offre : -0.00
-écart de dépense dû à cette seule différence de motivation : -9.0 €
+écart de dépense dû à cette seule différence de motivation : -9.0 $
 ```
 
 **Étape 3 — la collision : ne pas conditionner sur un effet commun.** Qualité et attrait sont indépendants, mais seuls les prototypes réussis sont gardés au catalogue.
@@ -426,7 +426,7 @@ corrélation qualité-attrait, produits retenus     : -0.479
 pente de la qualité sur l'attrait, tous : +0.012 | catalogue seulement : -0.494
 ```
 
-*Lecture.* Sans ajustement sur le canal, le coefficient de l'offre est −0,99 ; avec le canal, +0,56. En ajustant sur le médiateur, l'estimation tombe à −0,8 € alors que l'effet total est de 25,5 € et l'effet direct de 8 €. Sur les seuls produits retenus, la corrélation qualité-attrait passe de +0,01 à −0,48.
+*Lecture.* Sans ajustement sur le canal, le coefficient de l'offre est −0,99 ; avec le canal, +0,56. En ajustant sur le médiateur, l'estimation tombe à −0,8 \$ alors que l'effet total est de 25,5 \$ et l'effet direct de 8 \$. Sur les seuls produits retenus, la corrélation qualité-attrait passe de +0,01 à −0,48.
 
 ### Application 7.5 — L'échelle d'ajustement sur l'étude observationnelle (section 7.1.9)
 
@@ -459,7 +459,7 @@ print(f"\nvérité : ATE = {ate_vrai:.1f}   ATT = {att_vrai:.1f}")
 vérité : ATE = 15.5   ATT = 16.6
 ```
 
-*Lecture.* Tant que l'engagement manque, l'estimation reste entre 46 et 51 € (vérité : ATE = 15,5 €) ; avec les trois variables, elle tombe à 14,8 € avec un intervalle de 11,0 à 18,7.
+*Lecture.* Tant que l'engagement manque, l'estimation reste entre 46 et 51 \$ (vérité : ATE = 15,5 \$) ; avec les trois variables, elle tombe à 14,8 \$ avec un intervalle de 11,0 à 18,7.
 
 ### Application 7.6 — Le score de propension : estimation, chevauchement, appariement (sections 7.2.1 à 7.2.3)
 
@@ -539,13 +539,13 @@ def apparier(df, calibre=0.2):
 att_appar, n_appar, idx_t, idx_c = apparier(d)
 print(f"{n_appar} traités appariés sur {int(d['offre'].sum())}")
 print(f"témoins distincts utilisés : {len(np.unique(idx_c))} (un même témoin sert en moyenne {len(idx_c) / len(np.unique(idx_c)):.1f} fois)")
-print(f"effet estimé par appariement (ATT) : {att_appar:.2f} €   | ATT vrai : {att_vrai:.2f}")
+print(f"effet estimé par appariement (ATT) : {att_appar:.2f} $   | ATT vrai : {att_vrai:.2f}")
 ```
 <!--sortie-->
 ```text
 1843 traités appariés sur 1850
 témoins distincts utilisés : 814 (un même témoin sert en moyenne 2.3 fois)
-effet estimé par appariement (ATT) : 14.41 €   | ATT vrai : 16.64
+effet estimé par appariement (ATT) : 14.41 $   | ATT vrai : 16.64
 ```
 
 **Étape 4 — l'incertitude par bootstrap** : on refait *toute* la procédure (estimation du score comprise) sur chaque échantillon rééchantillonné.
@@ -604,7 +604,7 @@ canal = Site         -0.204                  0.041
 canal = Boutique     -0.118                 -0.028
 ```
 
-*Lecture.* 1 843 traités sur 1 850 sont appariés ; l'ATT estimé est de 14,4 € (vrai : 16,6 €) avec un intervalle bootstrap de 6,6 à 20,2 € ; après appariement, toutes les SMD sont inférieures à 0,05.
+*Lecture.* 1 843 traités sur 1 850 sont appariés ; l'ATT estimé est de 14,4 \$ (vrai : 16,6 \$) avec un intervalle bootstrap de 6,6 à 20,2 \$ ; après appariement, toutes les SMD sont inférieures à 0,05.
 
 ### Application 7.7 — Pondération, estimateur doublement robuste et confusion mal mesurée (sections 7.2.4 à 7.2.6)
 
@@ -831,7 +831,7 @@ ATE vrai : 15.5
 écart-type de l'engagement lui-même : 15.5
 ```
 
-*Lecture.* Les estimations de l'ATE se situent entre 14,4 et 14,9 € (vérité : 15,5), contre 50,5 € pour la différence naïve. Quand le modèle de résultat et le score sont tous deux faux, l'AIPW échoue aussi ; et quand l'engagement est mesuré avec un bruit de 15 (autant que son propre écart-type), l'estimation « doublement robuste » est déjà à 32,5 €.
+*Lecture.* Les estimations de l'ATE se situent entre 14,4 et 14,9 \$ (vérité : 15,5), contre 50,5 \$ pour la différence naïve. Quand le modèle de résultat et le score sont tous deux faux, l'AIPW échoue aussi ; et quand l'engagement est mesuré avec un bruit de 15 (autant que son propre écart-type), l'estimation « doublement robuste » est déjà à 32,5 \$.
 
 ### Application 7.8 — La différence de différences sur le panel de villes (section 7.3)
 
@@ -1052,11 +1052,11 @@ suit          3114  109.8
 ```python
 ols = smf.ols("depense ~ suit_compte + age", d).fit(cov_type="HC1")
 b_ols, se_ols = ols.params["suit_compte"], ols.bse["suit_compte"]
-print(f"MCO : effet de suivre le compte = {b_ols:.1f} €  (erreur-type {se_ols:.1f}, IC 95 % : [{b_ols - 1.96 * se_ols:.1f} ; {b_ols + 1.96 * se_ols:.1f}])")
+print(f"MCO : effet de suivre le compte = {b_ols:.1f} $  (erreur-type {se_ols:.1f}, IC 95 % : [{b_ols - 1.96 * se_ols:.1f} ; {b_ols + 1.96 * se_ols:.1f}])")
 ```
 <!--sortie-->
 ```text
-MCO : effet de suivre le compte = 41.9 €  (erreur-type 1.4, IC 95 % : [39.1 ; 44.7])
+MCO : effet de suivre le compte = 41.9 $  (erreur-type 1.4, IC 95 % : [39.1 ; 44.7])
 ```
 
 **Étape 2 — l'instrument : indépendance (équilibre) et pertinence (première étape, statistique F).**
@@ -1094,8 +1094,8 @@ print(moy)
 pi_hat = moy.loc["avec rappel", "suit_compte"] - moy.loc["sans rappel", "suit_compte"]
 rho_hat = moy.loc["avec rappel", "depense"] - moy.loc["sans rappel", "depense"]
 print(f"\npremière étape  pi  = {pi_hat:.3f}")
-print(f"forme réduite   rho = {rho_hat:.2f} €")
-print(f"estimateur de Wald  rho / pi = {rho_hat / pi_hat:.1f} €")
+print(f"forme réduite   rho = {rho_hat:.2f} $")
+print(f"estimateur de Wald  rho / pi = {rho_hat / pi_hat:.1f} $")
 ```
 <!--sortie-->
 ```text
@@ -1104,8 +1104,8 @@ sans rappel        0.441   90.020
 avec rappel        0.813   98.825
 
 première étape  pi  = 0.372
-forme réduite   rho = 8.81 €
-estimateur de Wald  rho / pi = 23.7 €
+forme réduite   rho = 8.81 $
+estimateur de Wald  rho / pi = 23.7 $
 ```
 
 **Étape 4 — les moindres carrés en deux étapes**, écrits trois fois (deux régressions, formule matricielle, estimateur IV), puis les bonnes erreurs-types et la vérification avec `statsmodels`.
@@ -1147,7 +1147,7 @@ sigma2_naif = np.sum((y - X_chapeau @ beta) ** 2) / (n - k)          # résidus 
 var = np.linalg.inv(X_chapeau.T @ X_chapeau)
 se_correct = np.sqrt(sigma2_correct * var[1, 1])
 se_naif = np.sqrt(sigma2_naif * var[1, 1])
-print(f"effet du suivi (2SLS) : {beta[1]:.2f} €")
+print(f"effet du suivi (2SLS) : {beta[1]:.2f} $")
 print(f"erreur-type correcte : {se_correct:.2f}   | erreur-type « naïve » de la seconde régression : {se_naif:.2f}")
 
 # Vérification avec l'implémentation de statsmodels
@@ -1157,7 +1157,7 @@ print(f"IC 95 % : [{beta[1] - 1.96 * se_correct:.1f} ; {beta[1] + 1.96 * se_corr
 ```
 <!--sortie-->
 ```text
-effet du suivi (2SLS) : 23.84 €
+effet du suivi (2SLS) : 23.84 $
 erreur-type correcte : 3.80   | erreur-type « naïve » de la seconde régression : 4.03
 statsmodels IV2SLS : coefficient = 23.84  erreur-type = 3.80
 IC 95 % : [16.4 ; 31.3]
@@ -1179,17 +1179,17 @@ Y = 80 + tau * T + 30 * u + rng.normal(0, 40, n)
 
 complaisants = (d0 == 0) & (d1 == 1)
 print(f"toujours-abonnés : {(d0 == 1).mean():.1%} | jamais-abonnés : {(d1 == 0).mean():.1%} | complaisants : {complaisants.mean():.1%}")
-print(f"effet moyen sur tous les clients (ATE)        : {tau.mean():.2f} €")
-print(f"effet moyen sur les complaisants (LATE vrai)  : {tau[complaisants].mean():.2f} €")
-print(f"estimateur de Wald                            : {(Y[z == 1].mean() - Y[z == 0].mean()) / (T[z == 1].mean() - T[z == 0].mean()):.2f} €")
+print(f"effet moyen sur tous les clients (ATE)        : {tau.mean():.2f} $")
+print(f"effet moyen sur les complaisants (LATE vrai)  : {tau[complaisants].mean():.2f} $")
+print(f"estimateur de Wald                            : {(Y[z == 1].mean() - Y[z == 0].mean()) / (T[z == 1].mean() - T[z == 0].mean()):.2f} $")
 print(f"passion moyenne : complaisants {u[complaisants].mean():+.2f}, toujours-abonnés {u[d0 == 1].mean():+.2f}, jamais-abonnés {u[d1 == 0].mean():+.2f}")
 ```
 <!--sortie-->
 ```text
 toujours-abonnés : 43.4% | jamais-abonnés : 18.1% | complaisants : 38.4%
-effet moyen sur tous les clients (ATE)        : 24.99 €
-effet moyen sur les complaisants (LATE vrai)  : 21.64 €
-estimateur de Wald                            : 21.75 €
+effet moyen sur tous les clients (ATE)        : 24.99 $
+effet moyen sur les complaisants (LATE vrai)  : 21.64 $
+estimateur de Wald                            : 21.75 $
 passion moyenne : complaisants -0.17, toujours-abonnés +0.40, jamais-abonnés -0.60
 ```
 
@@ -1203,13 +1203,13 @@ Zw = np.column_stack([np.ones(len(dw)), dw["rappel"], dw["age"]]).astype(float)
 rw = IV2SLS(dw["depense"].to_numpy(), Xw, Zw).fit()
 print(f"part d'abonnés sans rappel : {dw.loc[dw.rappel == 0, 'suit_compte'].mean():.3f}   avec rappel : {dw.loc[dw.rappel == 1, 'suit_compte'].mean():.3f}")
 print(f"statistique F de l'instrument : {et1.tvalues['rappel'] ** 2:.1f}")
-print(f"IV : effet = {rw.params[1]:.1f} €   erreur-type = {rw.bse[1]:.1f}   IC 95 % : [{rw.params[1] - 1.96 * rw.bse[1]:.0f} ; {rw.params[1] + 1.96 * rw.bse[1]:.0f}]")
+print(f"IV : effet = {rw.params[1]:.1f} $   erreur-type = {rw.bse[1]:.1f}   IC 95 % : [{rw.params[1] - 1.96 * rw.bse[1]:.0f} ; {rw.params[1] + 1.96 * rw.bse[1]:.0f}]")
 ```
 <!--sortie-->
 ```text
 part d'abonnés sans rappel : 0.441   avec rappel : 0.484
 statistique F de l'instrument : 9.2
-IV : effet = 14.9 €   erreur-type = 33.8   IC 95 % : [-51 ; 81]
+IV : effet = 14.9 $   erreur-type = 33.8   IC 95 % : [-51 ; 81]
 ```
 
 ```python
@@ -1247,16 +1247,16 @@ dv["depense"] = dv["depense"] + 15 * dv["rappel"]                # effet direct 
 Xv = np.column_stack([np.ones(len(dv)), dv["suit_compte"], dv["age"]]).astype(float)
 Zv = np.column_stack([np.ones(len(dv)), dv["rappel"], dv["age"]]).astype(float)
 rv = IV2SLS(dv["depense"].to_numpy(), Xv, Zv).fit()
-print(f"IV avec exclusion violée : effet = {rv.params[1]:.1f} €  (erreur-type {rv.bse[1]:.1f}, IC 95 % : [{rv.params[1] - 1.96 * rv.bse[1]:.0f} ; {rv.params[1] + 1.96 * rv.bse[1]:.0f}])   | vérité : 25")
-print(f"biais théorique : effet direct / première étape = 15 / {pi_hat:.3f} = {15 / pi_hat:.1f} €")
+print(f"IV avec exclusion violée : effet = {rv.params[1]:.1f} $  (erreur-type {rv.bse[1]:.1f}, IC 95 % : [{rv.params[1] - 1.96 * rv.bse[1]:.0f} ; {rv.params[1] + 1.96 * rv.bse[1]:.0f}])   | vérité : 25")
+print(f"biais théorique : effet direct / première étape = 15 / {pi_hat:.3f} = {15 / pi_hat:.1f} $")
 ```
 <!--sortie-->
 ```text
-IV avec exclusion violée : effet = 64.2 €  (erreur-type 3.8, IC 95 % : [57 ; 72])   | vérité : 25
-biais théorique : effet direct / première étape = 15 / 0.372 = 40.3 €
+IV avec exclusion violée : effet = 64.2 $  (erreur-type 3.8, IC 95 % : [57 ; 72])   | vérité : 25
+biais théorique : effet direct / première étape = 15 / 0.372 = 40.3 $
 ```
 
-*Lecture.* La régression ordinaire donne 41,9 € (biaisée par la passion) ; Wald et 2SLS donnent 23,7 et 23,8 € (vérité : 25 €) avec une erreur-type de 3,8 € contre 1,4 €. Avec un instrument faible (F = 9,2), l'intervalle va de −51 à +81 € ; si le rappel contenait un bon de réduction (exclusion violée), l'estimation passe à 64,2 € pour une vérité de 25 €.
+*Lecture.* La régression ordinaire donne 41,9 \$ (biaisée par la passion) ; Wald et 2SLS donnent 23,7 et 23,8 \$ (vérité : 25 \$) avec une erreur-type de 3,8 \$ contre 1,4 \$. Avec un instrument faible (F = 9,2), l'intervalle va de −51 à +81 \$ ; si le rappel contenait un bon de réduction (exclusion violée), l'estimation passe à 64,2 \$ pour une vérité de 25 \$.
 
 **Pour aller plus loin.** Faites varier `force` dans `iv(force=...)` et tracez la largeur de l'intervalle en fonction de la statistique F.
 
@@ -1277,7 +1277,7 @@ print(clients.shape, panel.shape)
 
 ### Exercice 7.1 ⭐ — résultats potentiels (section 7.1.2 du livre)
 
-Six clients ont les dépenses potentielles suivantes (en €) : A ($Y(0)=60$, $Y(1)=75$), B (40, 50), C (100, 105), D (80, 100), E (30, 40), F (90, 95). Les trois premiers ont reçu l'offre, les trois derniers non. (a) Calculez à la main l'ATE, l'ATT et l'ATU. (b) Quelle est la différence naïve des moyennes observées ? (c) Décomposez-la en ATT plus biais de sélection.
+Six clients ont les dépenses potentielles suivantes (en \$) : A ($Y(0)=60$, $Y(1)=75$), B (40, 50), C (100, 105), D (80, 100), E (30, 40), F (90, 95). Les trois premiers ont reçu l'offre, les trois derniers non. (a) Calculez à la main l'ATE, l'ATT et l'ATU. (b) Quelle est la différence naïve des moyennes observées ? (c) Décomposez-la en ATT plus biais de sélection.
 
 ### Exercice 7.2 ⭐ — sous-groupes (section 7.1.4 du livre)
 
@@ -1301,7 +1301,7 @@ Reprenez l'étude observationnelle de 7.2 (`ch07-observationnel.csv`). (a) Restr
 
 ### Exercice 7.7 ⭐⭐ — DiD à la main (section 7.3.1 du livre)
 
-Chiffre d'affaires moyen par ville (en milliers de €) : villes traitées 120 avant, 150 après ; villes témoins 80 avant, 92 après. (a) Calculez la DiD en niveau. (b) Calculez-la en logarithme et interprétez en pourcentage. (c) Laquelle des deux hypothèses de tendances parallèles est la plus plausible si le chiffre d'affaires évolue en pourcentage ?
+Chiffre d'affaires moyen par ville (en milliers de \$) : villes traitées 120 avant, 150 après ; villes témoins 80 avant, 92 après. (a) Calculez la DiD en niveau. (b) Calculez-la en logarithme et interprétez en pourcentage. (c) Laquelle des deux hypothèses de tendances parallèles est la plus plausible si le chiffre d'affaires évolue en pourcentage ?
 
 ### Exercice 7.8 ⭐⭐ — inférence avec peu de groupes (section 7.3.3 du livre)
 
@@ -1309,7 +1309,7 @@ Dans le panel, ne gardez que les 12 villes témoins, et attribuez **au hasard** 
 
 ### Exercice 7.9 ⭐⭐ — instrument à la main (section 7.4.3 du livre)
 
-Dans une étude, on observe : avec l'instrument ($Z=1$), 60 % des clients suivent le compte et la dépense moyenne est de 52 € ; sans ($Z=0$), 30 % le suivent et la dépense moyenne est de 46 €. (a) Calculez l'estimateur de Wald. (b) Quelle proportion de complaisants peut-on au mieux estimer ? (c) Si l'instrument avait en réalité un effet direct de 1,5 € sur la dépense, de combien l'estimation serait-elle faussée ?
+Dans une étude, on observe : avec l'instrument ($Z=1$), 60 % des clients suivent le compte et la dépense moyenne est de 52 \$ ; sans ($Z=0$), 30 % le suivent et la dépense moyenne est de 46 \$. (a) Calculez l'estimateur de Wald. (b) Quelle proportion de complaisants peut-on au mieux estimer ? (c) Si l'instrument avait en réalité un effet direct de 1,5 \$ sur la dépense, de combien l'estimation serait-elle faussée ?
 
 ### Exercice 7.10 ⭐⭐⭐ — démonstration (section 7.4.3 du livre)
 
@@ -1483,7 +1483,7 @@ IPW, scores dans [0,1 ; 0,9] : 14.73   (ATE vrai de ce sous-échantillon : 15.59
 
 ### Corrigé 7.7
 
-(a) En niveau : $(150-120)-(92-80)=30-12=18$ milliers de €. (b) En logarithme : $\ln(150/120)-\ln(92/80)=\ln1{,}25-\ln1{,}15=0{,}2231-0{,}1398=0{,}0833$ (le code donne 0,0834, sans l'arrondi intermédiaire), soit un effet relatif d'environ $+8{,}7\,\%$ ($e^{0{,}0833}-1$). Les villes traitées auraient crû de $25\,\%$ ; les témoins de $15\,\%$ ; sans campagne, les traitées auraient crû de $15\,\%$ aussi, soit $138$, ce qui donne un effet de $150-138=12$ milliers, et non 18. (c) Si le chiffre d'affaires évolue en **pourcentage**, les tendances parallèles sont plausibles **en logarithme** : l'effet de 18 milliers en niveau surestime l'effet réel (il suppose que la ville traitée, plus grosse, aurait crû de $12$ milliers comme la petite, alors qu'une croissance de $15\,\%$ sur 120 fait $18$ : la hausse « naturelle » des grandes villes est plus grande en niveau).
+(a) En niveau : $(150-120)-(92-80)=30-12=18$ milliers de \$. (b) En logarithme : $\ln(150/120)-\ln(92/80)=\ln1{,}25-\ln1{,}15=0{,}2231-0{,}1398=0{,}0833$ (le code donne 0,0834, sans l'arrondi intermédiaire), soit un effet relatif d'environ $+8{,}7\,\%$ ($e^{0{,}0833}-1$). Les villes traitées auraient crû de $25\,\%$ ; les témoins de $15\,\%$ ; sans campagne, les traitées auraient crû de $15\,\%$ aussi, soit $138$, ce qui donne un effet de $150-138=12$ milliers, et non 18. (c) Si le chiffre d'affaires évolue en **pourcentage**, les tendances parallèles sont plausibles **en logarithme** : l'effet de 18 milliers en niveau surestime l'effet réel (il suppose que la ville traitée, plus grosse, aurait crû de $12$ milliers comme la petite, alors qu'une croissance de $15\,\%$ sur 120 fait $18$ : la hausse « naturelle » des grandes villes est plus grande en niveau).
 
 ```python
 a_b, a_a, t_b, t_a = 80, 92, 120, 150
@@ -1524,7 +1524,7 @@ seuil de Student (11 ddl)    : 4.7% de « découvertes »
 
 ### Corrigé 7.9
 
-(a) $\hat\beta=\dfrac{52-46}{0{,}60-0{,}30}=\dfrac{6}{0{,}3}=20$ €. (b) La part de **complaisants** est $\pi=0{,}60-0{,}30=30\,\%$ (sous la monotonie) : l'effet de 20 € est l'effet **pour ces 30 %** de clients. (c) Un effet direct $\gamma_Z=1{,}5$ ajouterait $1{,}5$ à la forme réduite ($6\to7{,}5$) sans changer la première étape : l'estimation deviendrait $7{,}5/0{,}3=25$, soit un biais de $\gamma_Z/\pi=1{,}5/0{,}3=5$ €.
+(a) $\hat\beta=\dfrac{52-46}{0{,}60-0{,}30}=\dfrac{6}{0{,}3}=20$ \$. (b) La part de **complaisants** est $\pi=0{,}60-0{,}30=30\,\%$ (sous la monotonie) : l'effet de 20 \$ est l'effet **pour ces 30 %** de clients. (c) Un effet direct $\gamma_Z=1{,}5$ ajouterait $1{,}5$ à la forme réduite ($6\to7{,}5$) sans changer la première étape : l'estimation deviendrait $7{,}5/0{,}3=25$, soit un biais de $\gamma_Z/\pi=1{,}5/0{,}3=5$ \$.
 
 ```python
 pi, rho = 0.60 - 0.30, 52 - 46

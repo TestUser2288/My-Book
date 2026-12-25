@@ -524,7 +524,7 @@ age                    -0.013              -0.013                 -0.013
 
 ### Exercice 3.1 ⭐ — ACP à la main (section 3.1 du livre)
 
-Cinq clientes ont passé $4,\,5,\,6,\,7,\,8$ commandes dans l'année, pour un panier moyen respectif de $4,\,3,\,6,\,7,\,5$ dizaines de €. (a) Centrez les données et calculez la matrice de covariance. (b) Trouvez ses valeurs propres et ses vecteurs propres unitaires. (c) Quelle part de la variance la première composante explique-t-elle ? (d) Calculez les scores des cinq clientes sur cette composante. (e) Vérifiez par le code.
+Cinq clientes ont passé $4,\,5,\,6,\,7,\,8$ commandes dans l'année, pour un panier moyen respectif de $4,\,3,\,6,\,7,\,5$ dizaines de \$. (a) Centrez les données et calculez la matrice de covariance. (b) Trouvez ses valeurs propres et ses vecteurs propres unitaires. (c) Quelle part de la variance la première composante explique-t-elle ? (d) Calculez les scores des cinq clientes sur cette composante. (e) Vérifiez par le code.
 
 ### Exercice 3.2 ⭐ — Lire un éboulis (section 3.1 du livre)
 
@@ -532,7 +532,7 @@ Une ACP normée sur 5 variables a donné les valeurs propres $2{,}6;\ 1{,}1;\ 0{
 
 ### Exercice 3.3 ⭐ — Les unités (section 3.1 du livre)
 
-Dans la table `clients.csv`, on exprime la dépense annuelle en **centimes** de euro au lieu de euros. (a) Que devient la part de variance de la première composante d'une ACP **non standardisée** ? (b) Et d'une ACP **standardisée** ? Justifiez, puis vérifiez par le code.
+Dans la table `clients.csv`, on exprime la dépense annuelle en **cents** de dollar au lieu de dollars. (a) Que devient la part de variance de la première composante d'une ACP **non standardisée** ? (b) Et d'une ACP **standardisée** ? Justifiez, puis vérifiez par le code.
 
 ### Exercice 3.4 ⭐⭐ — Propriétés des scores (section 3.1 du livre)
 
@@ -556,7 +556,7 @@ Une échelle de trois questions standardisées a une corrélation moyenne de $0{
 
 ### Exercice 3.9 ⭐⭐ — K-means : le piège du minimum local (section 3.3 du livre)
 
-Six paniers (en dizaines de €) : $2,\ 3,\ 4,\ 10,\ 12,\ 20$. On cherche $k=2$ groupes. (a) Déroulez l'algorithme de Lloyd à partir des centres $(2;\,20)$ et calculez la variance intra-groupe finale $W$. (b) Recommencez à partir des centres $(2;\,10)$. (c) Comparez les deux solutions : que conclure sur l'algorithme ?
+Six paniers (en dizaines de \$) : $2,\ 3,\ 4,\ 10,\ 12,\ 20$. On cherche $k=2$ groupes. (a) Déroulez l'algorithme de Lloyd à partir des centres $(2;\,20)$ et calculez la variance intra-groupe finale $W$. (b) Recommencez à partir des centres $(2;\,10)$. (c) Comparez les deux solutions : que conclure sur l'algorithme ?
 
 ### Exercice 3.10 ⭐⭐ — Silhouette (section 3.3 du livre)
 
@@ -572,7 +572,7 @@ La gérante veut des segments de clientes selon deux critères seulement : le no
 
 ### Exercice 3.13 ⭐⭐ — Analyse discriminante (section 3.5 du livre)
 
-Les clientes à petit panier ont un panier moyen de 40 €, celles à gros panier de 55 €, avec un écart-type de 10 € dans chaque groupe, et les gros paniers représentent 20 % des commandes. (a) À partir de quel panier la règle de Bayes (LDA à une variable) classe-t-elle une commande dans « gros panier » ? (b) Quelle est la probabilité a posteriori d'être un gros panier pour une commande de 55 € ? (c) Commentez : une commande de 55 €, égale à la moyenne du groupe « gros panier », est-elle classée dans ce groupe ?
+Les clientes à petit panier ont un panier moyen de 40 \$, celles à gros panier de 55 \$, avec un écart-type de 10 \$ dans chaque groupe, et les gros paniers représentent 20 % des commandes. (a) À partir de quel panier la règle de Bayes (LDA à une variable) classe-t-elle une commande dans « gros panier » ? (b) Quelle est la probabilité a posteriori d'être un gros panier pour une commande de 55 \$ ? (c) Commentez : une commande de 55 \$, égale à la moyenne du groupe « gros panier », est-elle classée dans ce groupe ?
 
 ### Exercice 3.14 ⭐⭐⭐ — Analyse des correspondances (section 3.4 du livre)
 
@@ -637,31 +637,31 @@ Kaiser (> 1): 2 | composantes pour 80 % : 3
 
 ### Corrigé 3.3
 
-(a) Multiplier une variable par 100 multiplie sa variance par $10\,000$ : la dépense, qui dominait déjà, **écrase** tout le reste. La première composante, qui expliquait déjà $98{,}8\ \%$ de la variance en euros, en explique alors pratiquement $100\ \%$ (le code arrondit à $1{,}0$) et pointe sur la dépense. (b) Avec la standardisation, chaque variable est divisée par son écart-type : **changer d'unité ne change rien** (la variable standardisée est la même). Les parts de variance sont identiques à celles du 3.1.5.
+(a) Multiplier une variable par 100 multiplie sa variance par $10\,000$ : la dépense, qui dominait déjà, **écrase** tout le reste. La première composante, qui expliquait déjà $98{,}8\ \%$ de la variance en dollars, en explique alors pratiquement $100\ \%$ (le code arrondit à $1{,}0$) et pointe sur la dépense. (b) Avec la standardisation, chaque variable est divisée par son écart-type : **changer d'unité ne change rien** (la variable standardisée est la même). Les parts de variance sont identiques à celles du 3.1.5.
 
 ```python
 import pandas as pd
 c = pd.read_csv("donnees/clients.csv")
 cols = ["age", "nb_commandes_an", "panier_moyen", "depense_annuelle", "duree_mois"]
 X0 = c[cols].copy()
-X1 = X0.copy(); X1["depense_annuelle"] = X1["depense_annuelle"] * 100        # en centimes
+X1 = X0.copy(); X1["depense_annuelle"] = X1["depense_annuelle"] * 100        # en cents
 
 def parts(M, standardiser):
     M = (M - M.mean()) / M.std() if standardiser else M - M.mean()
     w = np.sort(np.linalg.eigvalsh(np.cov(M.to_numpy(), rowvar=False)))[::-1]
     return w / w.sum()
 
-print("non standardisé, euros   :", parts(X0, False)[0].round(5))
-print("non standardisé, centimes :", parts(X1, False)[0].round(5))
-print("standardisé, euros       :", parts(X0, True).round(3))
-print("standardisé, centimes     :", parts(X1, True).round(3))
+print("non standardisé, dollars   :", parts(X0, False)[0].round(5))
+print("non standardisé, cents :", parts(X1, False)[0].round(5))
+print("standardisé, dollars       :", parts(X0, True).round(3))
+print("standardisé, cents     :", parts(X1, True).round(3))
 ```
 <!--sortie-->
 ```text
-non standardisé, euros   : 0.98789
-non standardisé, centimes : 1.0
-standardisé, euros       : [0.442 0.214 0.194 0.125 0.025]
-standardisé, centimes     : [0.442 0.214 0.194 0.125 0.025]
+non standardisé, dollars   : 0.98789
+non standardisé, cents : 1.0
+standardisé, dollars       : [0.442 0.214 0.194 0.125 0.025]
+standardisé, cents     : [0.442 0.214 0.194 0.125 0.025]
 ```
 
 ### Corrigé 3.4
@@ -896,23 +896,23 @@ stabilité (k = 3) : ARI moyen = 0.920, minimum = 0.824
 
 ### Corrigé 3.13
 
-(a) Seuil $=\dfrac{40+55}{2}+\dfrac{10^2}{55-40}\ln\dfrac{0{,}8}{0{,}2}=47{,}5+6{,}667\times1{,}386\approx56{,}74$ €. (b) $\mathbb P(\text{gros}\mid55)=\dfrac{0{,}2\,f_{55}(55)}{0{,}8\,f_{40}(55)+0{,}2\,f_{55}(55)}$ : calculé par le code, environ $0{,}435$. (c) **Non** : malgré un panier égal à la moyenne du groupe « gros panier », la commande est classée « petit panier » ($0{,}435<0{,}5$). Les gros paniers étant quatre fois plus rares, il faut une commande plus élevée ($\geq56{,}74$) pour faire basculer la décision : c'est l'effet de la probabilité a priori (3.5.1).
+(a) Seuil $=\dfrac{40+55}{2}+\dfrac{10^2}{55-40}\ln\dfrac{0{,}8}{0{,}2}=47{,}5+6{,}667\times1{,}386\approx56{,}74$ \$. (b) $\mathbb P(\text{gros}\mid55)=\dfrac{0{,}2\,f_{55}(55)}{0{,}8\,f_{40}(55)+0{,}2\,f_{55}(55)}$ : calculé par le code, environ $0{,}435$. (c) **Non** : malgré un panier égal à la moyenne du groupe « gros panier », la commande est classée « petit panier » ($0{,}435<0{,}5$). Les gros paniers étant quatre fois plus rares, il faut une commande plus élevée ($\geq56{,}74$) pour faire basculer la décision : c'est l'effet de la probabilité a priori (3.5.1).
 
 ```python
 from scipy.stats import norm
 mu0, mu1, sig, pi0 = 40, 55, 10, 0.8
 seuil = (mu0 + mu1) / 2 + sig**2 / (mu1 - mu0) * np.log(pi0 / (1 - pi0))
-print("seuil de décision :", round(seuil, 2), "€")
+print("seuil de décision :", round(seuil, 2), "$")
 for x in (50, 55, 60):
     a = pi0 * norm.pdf(x, mu0, sig); b = (1 - pi0) * norm.pdf(x, mu1, sig)
-    print(f"panier de {x} € : P(gros panier | x) = {b / (a + b):.3f}")
+    print(f"panier de {x} $ : P(gros panier | x) = {b / (a + b):.3f}")
 ```
 <!--sortie-->
 ```text
-seuil de décision : 56.74 €
-panier de 50 € : P(gros panier | x) = 0.267
-panier de 55 € : P(gros panier | x) = 0.435
-panier de 60 € : P(gros panier | x) = 0.620
+seuil de décision : 56.74 $
+panier de 50 $ : P(gros panier | x) = 0.267
+panier de 55 $ : P(gros panier | x) = 0.435
+panier de 60 $ : P(gros panier | x) = 0.620
 ```
 
 ### Corrigé 3.14

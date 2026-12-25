@@ -40,7 +40,7 @@ nb_commandes_an  : moyenne 3.88 | variance 13.27 | part de zéros 0.13
 depense_annuelle : moyenne 247.0 | médiane 156.5 | écart-type 297.2 | part de zéros 0.13
 ```
 
-Trois variables, trois natures. `rachat_12m` ne prend que les valeurs 0 et 1 (51 % de clients ont racheté). `nb_commandes_an` est un comptage : en moyenne 3,88 commandes, mais avec une variance de 13,27, soit **3,4 fois la moyenne** (nous y reviendrons), et 13 % de clients à zéro. `depense_annuelle` est un montant : moyenne de 247 € mais médiane de 156,5 € et écart-type de 297 € (supérieur à la moyenne) : la signature d'une forte asymétrie à droite, avec elle aussi 13 % de zéros (ce sont les mêmes clients : pas de commande, pas de dépense).
+Trois variables, trois natures. `rachat_12m` ne prend que les valeurs 0 et 1 (51 % de clients ont racheté). `nb_commandes_an` est un comptage : en moyenne 3,88 commandes, mais avec une variance de 13,27, soit **3,4 fois la moyenne** (nous y reviendrons), et 13 % de clients à zéro. `depense_annuelle` est un montant : moyenne de 247 \$ mais médiane de 156,5 \$ et écart-type de 297 \$ (supérieur à la moyenne) : la signature d'une forte asymétrie à droite, avec elle aussi 13 % de zéros (ce sont les mêmes clients : pas de commande, pas de dépense).
 
 **Premier problème : les probabilités sortent de $[0,1]$.** Pour expliquer `rachat_12m` (0 ou 1) par une droite, on ajuste ce qu'on appelle un **modèle de probabilité linéaire** : $P(Y=1)=\beta_0+\beta_1x_1+\dots$, estimé par moindres carrés ordinaires. Utilisons les clients qui ont répondu à l'enquête de satisfaction (section 2.2) : on dispose pour eux de deux notes moyennes, `note_produits` (questions 1 à 4) et `note_service` (questions 5 à 8). On ajuste le même modèle de deux façons : par moindres carrés (le **modèle de probabilité linéaire**) et par un GLM de loi de Bernoulli et de lien logit.
 
@@ -127,7 +127,7 @@ Site                  4.20     14.32      680                3.41
 
 La variance des comptages est **3,3 à 3,4 fois leur moyenne dans chacun des trois canaux**. Or une loi de Poisson impose variance $=$ moyenne. La comparaison des fréquences observées à celles d'une loi de Poisson de même moyenne le montre sans ambiguïté : une loi de Poisson de moyenne 3,88 prévoirait 2,1 % de clients à zéro commande, alors qu'on en observe 13,0 % ; elle prévoirait 0,2 % de clients à 11 commandes ou plus, alors qu'on en observe 6,0 %. La distribution observée est plus **aplatie** que Poisson, avec trop de valeurs à *chaque* extrémité : c'est la **surdispersion**. Nous la traiterons à la section 2.3.
 
-**Troisième problème : des montants positifs, asymétriques, avec des zéros.** Une dépense annuelle ne peut pas être négative, sa dispersion augmente avec le niveau (les gros clients varient en € bien plus que les petits) et il y a un paquet de clients à zéro. Une loi normale n'est pas du tout adaptée. Résumons tout cela en une figure.
+**Troisième problème : des montants positifs, asymétriques, avec des zéros.** Une dépense annuelle ne peut pas être négative, sa dispersion augmente avec le niveau (les gros clients varient en \$ bien plus que les petits) et il y a un paquet de clients à zéro. Une loi normale n'est pas du tout adaptée. Résumons tout cela en une figure.
 
 ```python hide
 fig, axes = plt.subplots(1, 3, figsize=(13, 3.9))
@@ -158,7 +158,7 @@ ax.set_title("(b) un comptage : trop dispersé pour Poisson"); ax.legend(frameon
 # (c) dépense annuelle
 ax = axes[2]
 ax.hist(d, bins=np.arange(0, 1300, 40), color=AQUA)
-ax.set_xlabel("dépense annuelle (€)"); ax.set_ylabel("nombre de clients")
+ax.set_xlabel("dépense annuelle ($)"); ax.set_ylabel("nombre de clients")
 ax.set_title("(c) un montant : positif, asymétrique, zéros")
 plt.tight_layout()
 plt.savefig("figures/ch02-pourquoi-glm.png", dpi=200, bbox_inches="tight")

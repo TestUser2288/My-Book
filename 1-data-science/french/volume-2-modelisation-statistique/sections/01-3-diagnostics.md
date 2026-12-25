@@ -2,7 +2,7 @@
 
 > 💡 **Intuition.** Un logiciel produit un tableau de coefficients quoi qu'on lui donne, même si le modèle est absurde. Les p-valeurs et les intervalles du 1.2 ne valent **que si les hypothèses H1 à H5 sont à peu près vraies**. Faire des diagnostics, c'est la visite médicale du modèle : on regarde ce qui reste *après* l'ajustement (les résidus), parce que les erreurs d'un modèle bien spécifié ne doivent contenir **aucune structure**. Si l'on voit une courbe, un entonnoir ou un point isolé dans les résidus, c'est que le modèle a raté quelque chose.
 
-Nous reprenons les données des sections précédentes (modèles `m2` sur le log du panier et `m_niv` sur le panier en euros) et nous chargeons en plus les **ventes mensuelles** de la boutique (120 mois), qui nous serviront de deuxième terrain d'observation.
+Nous reprenons les données des sections précédentes (modèles `m2` sur le log du panier et `m_niv` sur le panier en dollars) et nous chargeons en plus les **ventes mensuelles** de la boutique (120 mois), qui nous serviront de deuxième terrain d'observation.
 
 ```python hide
 import numpy as np
@@ -27,7 +27,7 @@ df["canal"] = pd.Categorical(df["canal_acquisition"], categories=["Boutique", "S
 df["a"] = df["age"] - 36
 df["log_panier"] = np.log(df["panier_moyen"])
 
-m_niv = smf.ols("panier_moyen ~ a + C(canal)", data=df).fit()      # panier en € : modèle « niveau »
+m_niv = smf.ols("panier_moyen ~ a + C(canal)", data=df).fit()      # panier en $ : modèle « niveau »
 m2 = smf.ols("log_panier ~ a + C(canal)", data=df).fit()           # log du panier : le modèle de 1.1 et 1.2
 
 ventes = pd.read_csv("donnees/ventes_mensuelles.csv", parse_dates=["mois"])
@@ -88,7 +88,7 @@ Trois graphiques suffisent à repérer l'essentiel :
 2. **Diagramme quantile-quantile (Q-Q) des résidus standardisés** : les points doivent suivre la diagonale si les erreurs sont normales (H5). Une queue relevée indique une asymétrie ou des valeurs extrêmes.
 3. **Échelle-position** ($\sqrt{|r_i|}$ contre valeurs ajustées) : une tendance croissante confirme une variance non constante.
 
-Mettons en concurrence **deux modèles pour le même phénomène** : le panier en euros (`m_niv`) et son logarithme (`m2`). Le premier est celui que l'on écrirait « naturellement » ; le second celui que nous avons choisi en 1.1.7 parce que le panier est asymétrique. Les diagnostics vont nous dire si ce choix était justifié.
+Mettons en concurrence **deux modèles pour le même phénomène** : le panier en dollars (`m_niv`) et son logarithme (`m2`). Le premier est celui que l'on écrirait « naturellement » ; le second celui que nous avons choisi en 1.1.7 parce que le panier est asymétrique. Les diagnostics vont nous dire si ce choix était justifié.
 
 ```python hide
 def diagnostics(modele, axes, titre):
@@ -111,7 +111,7 @@ def diagnostics(modele, axes, titre):
     ax3.set_xlabel("valeurs ajustées"); ax3.set_ylabel("racine de |résidu standardisé|"); ax3.set_title(titre + " : échelle-position", fontsize=10)
 
 fig, axes = plt.subplots(2, 3, figsize=(12.5, 7.2))
-diagnostics(m_niv, axes[0], "panier en €")
+diagnostics(m_niv, axes[0], "panier en $")
 diagnostics(m2, axes[1], "log du panier")
 plt.tight_layout()
 plt.savefig("figures/ch01-diagnostics-niveau-log.png", dpi=200, bbox_inches="tight")
@@ -122,9 +122,9 @@ print("figure enregistrée")
 figure enregistrée
 ```
 
-![Diagnostics comparés. Ligne du haut : modèle sur le panier en € (résidus asymétriques, dispersion croissante, queue lourde à droite). Ligne du bas : modèle sur le log du panier (nuage homogène, points alignés sur la diagonale). La courbe orange est un lissage local.](figures/ch01-diagnostics-niveau-log.png)
+![Diagnostics comparés. Ligne du haut : modèle sur le panier en \$ (résidus asymétriques, dispersion croissante, queue lourde à droite). Ligne du bas : modèle sur le log du panier (nuage homogène, points alignés sur la diagonale). La courbe orange est un lissage local.](figures/ch01-diagnostics-niveau-log.png)
 
-La différence est nette. Pour le panier en euros (ligne du haut), les résidus sont très **asymétriques** : une nuée de points très hauts (jusqu'à 7 écarts-types), mais aucun point aussi bas, et le diagramme Q-Q montre une **queue droite très relevée** et une queue gauche trop courte. La dispersion augmente aussi avec la valeur ajustée : le lissage de l'échelle-position monte de 0,6 à 0,85 environ (l'entonnoir est modeste à l'œil, mais le test de Breusch-Pagan, ci-dessous, ne s'y trompe pas). Pour le log du panier (ligne du bas), le nuage est homogène, le lissage orange reste plat, et les points suivent la diagonale. La transformation logarithmique n'était donc pas un détail esthétique : elle rend le modèle **valide**.
+La différence est nette. Pour le panier en dollars (ligne du haut), les résidus sont très **asymétriques** : une nuée de points très hauts (jusqu'à 7 écarts-types), mais aucun point aussi bas, et le diagramme Q-Q montre une **queue droite très relevée** et une queue gauche trop courte. La dispersion augmente aussi avec la valeur ajustée : le lissage de l'échelle-position monte de 0,6 à 0,85 environ (l'entonnoir est modeste à l'œil, mais le test de Breusch-Pagan, ci-dessous, ne s'y trompe pas). Pour le log du panier (ligne du bas), le nuage est homogène, le lissage orange reste plat, et les points suivent la diagonale. La transformation logarithmique n'était donc pas un détail esthétique : elle rend le modèle **valide**.
 
 > 💡 **Pourquoi le log résout le problème.** Quand les effets sont **multiplicatifs** ($y=\mu\cdot\eta$ avec $\eta$ un facteur aléatoire autour de 1), l'écart-type de $y$ est proportionnel à sa moyenne $\mu$ : les gros paniers fluctuent plus que les petits, exactement l'entonnoir observé. En passant au logarithme, $\log y=\log\mu+\log\eta$ : le bruit devient **additif** et de variance constante.
 
@@ -142,30 +142,30 @@ def breusch_pagan_main(modele):
     LM = len(e2) * aux.rsquared
     return LM, stats.chi2.sf(LM, Xm.shape[1] - 1)
 
-for nom, m in [("panier en €", m_niv), ("log du panier", m2)]:
+for nom, m in [("panier en $", m_niv), ("log du panier", m2)]:
     LM, p = breusch_pagan_main(m)
     LM_sm, p_sm = sm.stats.diagnostic.het_breuschpagan(m.resid, m.model.exog)[:2]
     print(f"{nom:14s} LM (main) = {LM:6.2f}  p = {p:.2e} | statsmodels : LM = {LM_sm:6.2f}  p = {p_sm:.2e}")
 ```
 <!--sortie-->
 ```text
-panier en €    LM (main) =  35.90  p = 7.86e-08 | statsmodels : LM =  35.90  p = 7.86e-08
+panier en $    LM (main) =  35.90  p = 7.86e-08 | statsmodels : LM =  35.90  p = 7.86e-08
 log du panier  LM (main) =   1.92  p = 5.90e-01 | statsmodels : LM =   1.92  p = 5.90e-01
 ```
 
-Pour le modèle en euros, `LM` vaut 35,9 (p-valeur de $8\times10^{-8}$) : l'homoscédasticité est nettement rejetée ; pour le modèle en logarithme, `LM` vaut 1,92 (p-valeur de 0,59) : on ne la rejette pas. Le calcul à la main coïncide avec celui de `statsmodels`.
+Pour le modèle en dollars, `LM` vaut 35,9 (p-valeur de $8\times10^{-8}$) : l'homoscédasticité est nettement rejetée ; pour le modèle en logarithme, `LM` vaut 1,92 (p-valeur de 0,59) : on ne la rejette pas. Le calcul à la main coïncide avec celui de `statsmodels`.
 
-**Normalité des erreurs.** Le test de Shapiro-Wilk et celui de Jarque-Bera (fondé sur l'asymétrie et l'aplatissement, volume I, section 3.7.5) comparent les résidus à une loi normale. Avec un grand $n$, ils détectent des écarts minuscules sans importance pratique : le diagramme Q-Q reste l'outil principal. Ici, l'asymétrie des résidus vaut 1,40 en euros (excès d'aplatissement de 3,84) contre 0,11 (−0,06) en logarithme ; les deux tests rejettent très nettement la normalité pour le modèle en euros (p-valeurs inférieures à $10^{-28}$) et ne la rejettent pas pour le modèle en logarithme (0,23 et 0,16).
+**Normalité des erreurs.** Le test de Shapiro-Wilk et celui de Jarque-Bera (fondé sur l'asymétrie et l'aplatissement, volume I, section 3.7.5) comparent les résidus à une loi normale. Avec un grand $n$, ils détectent des écarts minuscules sans importance pratique : le diagramme Q-Q reste l'outil principal. Ici, l'asymétrie des résidus vaut 1,40 en dollars (excès d'aplatissement de 3,84) contre 0,11 (−0,06) en logarithme ; les deux tests rejettent très nettement la normalité pour le modèle en dollars (p-valeurs inférieures à $10^{-28}$) et ne la rejettent pas pour le modèle en logarithme (0,23 et 0,16).
 
 ```python hide
-for nom, m in [("panier en €", m_niv), ("log du panier", m2)]:
+for nom, m in [("panier en $", m_niv), ("log du panier", m2)]:
     r = m.resid
     jb, pjb, sk, ku = sm.stats.jarque_bera(r)
     print(f"{nom:14s} asymétrie = {sk:5.2f} | aplatissement (excès) = {ku-3:5.2f} | Shapiro p = {stats.shapiro(r).pvalue:.2e} | Jarque-Bera p = {pjb:.2e}")
 ```
 <!--sortie-->
 ```text
-panier en €    asymétrie =  1.40 | aplatissement (excès) =  3.84 | Shapiro p = 1.25e-29 | Jarque-Bera p = 0.00e+00
+panier en $    asymétrie =  1.40 | aplatissement (excès) =  3.84 | Shapiro p = 1.25e-29 | Jarque-Bera p = 0.00e+00
 log du panier  asymétrie =  0.11 | aplatissement (excès) = -0.06 | Shapiro p = 2.34e-01 | Jarque-Bera p = 1.63e-01
 ```
 
@@ -322,7 +322,7 @@ Aucun client n'a un levier ou une distance de Cook préoccupants : le plus grand
 - Le seuil « $D_i>4/n$ » est une **règle de dépistage**, pas un test : avec $n$ grand elle signale toujours quelques points (ici environ 5 % des clients), simplement parce que certains points sont toujours un peu plus éloignés que d'autres. Ce qui compte est qu'**aucun** ne soit isolé du lot. Regardez les valeurs, pas seulement le seuil.
 - Le test des résidus studentisés externes, ajusté pour le nombre de tests (correction de **Bonferroni**, volume I, section 3.5.5), est un vrai test de « valeur aberrante » : la plus grande valeur absolue (environ 3,73) a une p-valeur brute de 0,0002, mais parmi 1 740 observations on s'attend à de telles valeurs : une fois la correction de Bonferroni appliquée, la p-valeur ajustée est de 0,35, rien de significatif.
 
-> 💡 **Que faire d'une observation influente ?** Ne la supprimez **pas** automatiquement. (1) Vérifiez qu'il ne s'agit pas d'une **erreur de saisie** (un panier de 5 000 € au lieu de 50). (2) Si elle est authentique, regardez comment les conclusions changent **avec et sans** elle, et rapportez les deux. (3) Si elle représente un phénomène réel mais rare, envisagez une méthode **robuste** (section 1.6). Retirer un point « parce qu'il gêne » est l'une des formes les plus courantes de falsification involontaire.
+> 💡 **Que faire d'une observation influente ?** Ne la supprimez **pas** automatiquement. (1) Vérifiez qu'il ne s'agit pas d'une **erreur de saisie** (un panier de 5 000 \$ au lieu de 50). (2) Si elle est authentique, regardez comment les conclusions changent **avec et sans** elle, et rapportez les deux. (3) Si elle représente un phénomène réel mais rare, envisagez une méthode **robuste** (section 1.6). Retirer un point « parce qu'il gêne » est l'une des formes les plus courantes de falsification involontaire.
 
 ### 1.3.5 La multicolinéarité : quand deux variables disent la même chose
 

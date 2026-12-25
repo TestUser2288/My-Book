@@ -8,14 +8,14 @@ Tables
 clients.csv (2000 lignes, un client par ligne)
     id_client, age, ville, canal_acquisition (Réseaux/Site/Boutique), date_inscription,
     offre_bienvenue (0/1, ATTRIBUÉE AU HASARD : expérience randomisée),
-    nb_commandes_an (entier, surdispersé), panier_moyen (€, 0 si aucune commande),
-    depense_annuelle (€, 0 pour les clients sans commande : asymétrique, avec beaucoup de zéros),
+    nb_commandes_an (entier, surdispersé), panier_moyen ($, 0 si aucune commande),
+    depense_annuelle ($, 0 pour les clients sans commande : asymétrique, avec beaucoup de zéros),
     rachat_12m (0/1), duree_mois (durée observée de la relation), churn (1 = départ observé, 0 = censuré).
 enquete_satisfaction.csv (≈1200 répondants : 60 % des clients, tirés au hasard)
     id_client, q1..q8 (notes 1 à 5), dont q1-q4 mesurent la qualité des produits
     et q5-q8 la qualité du service/livraison (deux facteurs latents corrélés).
 ventes_mensuelles.csv (120 mois, janvier 2016 à décembre 2025)
-    mois (AAAA-MM-01), ca (€), nb_commandes, promo (0/1), covid (0/1 : mars-juin 2020).
+    mois (AAAA-MM-01), ca ($), nb_commandes, promo (0/1), covid (0/1 : mars-juin 2020).
     Tendance + saisonnalité annuelle (pic en décembre) + bruit autocorrélé + choc de 2020.
 
 Vérité terrain (utile pour contrôler les modèles : ne PAS la révéler avant la fin de chaque étude)

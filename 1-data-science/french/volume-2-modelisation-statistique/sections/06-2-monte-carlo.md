@@ -204,12 +204,12 @@ En 6.1.4, nous avons montré que l'offre de bienvenue augmente la probabilité d
 
 Posons les hypothèses de l'étude (inventées pour l'exercice, à remplacer par les vraies valeurs de la boutique) :
 - la marge de la gérante est de **30 %** du panier ;
-- l'offre coûte **1,50 € par client** (la remise, quel que soit le client) ;
+- l'offre coûte **1,50 \$ par client** (la remise, quel que soit le client) ;
 - un client qui rachète génère un panier tiré au hasard parmi les paniers des acheteurs observés (la distribution empirique, qui est notre meilleure image de la loi des paniers).
 
 Le gain net **par client** de la politique « envoyer l'offre » vaut donc
 $$G=(\theta_1-\theta_0)\times m-c,\qquad m=0{,}30\times\text{panier moyen d'un acheteur},\quad c=1{,}50.$$
-Les inconnues sont $\theta_1,\theta_0$ (nous avons leurs lois a posteriori, 6.1.4) et $m$ (nous le « simulons » par rééchantillonnage des paniers observés, c'est un bootstrap). Monte-Carlo permet de propager **toute** l'incertitude jusqu'au résultat, ce qu'aucune formule simple ne ferait. Concrètement, on fabrique 100 000 « scénarios » : dans chacun, on tire $\theta_1$ et $\theta_0$ dans leurs lois a posteriori, une marge moyenne $m$ par rééchantillonnage des paniers, et on calcule $G$. La distribution des $G$ est la réponse. Avec une marge moyenne de 18,37 € par rachat (panier moyen des acheteurs : 61,23 €) :
+Les inconnues sont $\theta_1,\theta_0$ (nous avons leurs lois a posteriori, 6.1.4) et $m$ (nous le « simulons » par rééchantillonnage des paniers observés, c'est un bootstrap). Monte-Carlo permet de propager **toute** l'incertitude jusqu'au résultat, ce qu'aucune formule simple ne ferait. Concrètement, on fabrique 100 000 « scénarios » : dans chacun, on tire $\theta_1$ et $\theta_0$ dans leurs lois a posteriori, une marge moyenne $m$ par rééchantillonnage des paniers, et on calcule $G$. La distribution des $G$ est la réponse. Avec une marge moyenne de 18,37 \$ par rachat (panier moyen des acheteurs : 61,23 \$) :
 
 ```python hide
 clients = pd.read_csv("donnees/clients.csv")
@@ -230,23 +230,23 @@ m_boot = marge * np.array([rng.choice(paniers, len(paniers)).mean() for _ in ran
 m = rng.choice(m_boot, S)                                  # on en tire S valeurs
 G = (theta1 - theta0) * m - cout                           # gain net par client, S scénarios
 
-print(f"marge moyenne par rachat : {marge * paniers.mean():.2f} € (panier moyen des acheteurs : {paniers.mean():.2f} €)")
-print(f"gain net moyen par client : {G.mean():+.3f} €")
-print(f"intervalle à 90 %         : [{np.percentile(G, 5):+.3f} ; {np.percentile(G, 95):+.3f}] €")
+print(f"marge moyenne par rachat : {marge * paniers.mean():.2f} $ (panier moyen des acheteurs : {paniers.mean():.2f} $)")
+print(f"gain net moyen par client : {G.mean():+.3f} $")
+print(f"intervalle à 90 %         : [{np.percentile(G, 5):+.3f} ; {np.percentile(G, 95):+.3f}] $")
 print(f"P(l'offre est rentable)   : {(G > 0).mean():.3f}")
-print(f"pour 5 000 nouveaux clients : gain attendu {5000 * G.mean():+.0f} € ; "
-      f"dans 95 % des scénarios le gain dépasse {5000 * np.percentile(G, 5):+.0f} €")
+print(f"pour 5 000 nouveaux clients : gain attendu {5000 * G.mean():+.0f} $ ; "
+      f"dans 95 % des scénarios le gain dépasse {5000 * np.percentile(G, 5):+.0f} $")
 ```
 <!--sortie-->
 ```text
-marge moyenne par rachat : 18.37 € (panier moyen des acheteurs : 61.23 €)
-gain net moyen par client : +0.731 €
-intervalle à 90 %         : [+0.062 ; +1.400] €
+marge moyenne par rachat : 18.37 $ (panier moyen des acheteurs : 61.23 $)
+gain net moyen par client : +0.731 $
+intervalle à 90 %         : [+0.062 ; +1.400] $
 P(l'offre est rentable)   : 0.964
-pour 5 000 nouveaux clients : gain attendu +3656 € ; dans 95 % des scénarios le gain dépasse +312 €
+pour 5 000 nouveaux clients : gain attendu +3656 $ ; dans 95 % des scénarios le gain dépasse +312 $
 ```
 
-Le calcul donne un gain net moyen de $+0{,}731$ € par client (intervalle à 90 % : [+0,062 ; +1,400] €), une probabilité de 0,964 que l'offre soit rentable, et, pour 5 000 nouveaux clients, un gain attendu de +3 656 € (dépassant +312 € dans 95 % des scénarios). C'est le genre de réponse qu'attend vraiment une décisionnaire : pas « l'effet est significatif » mais « *l'offre est très probablement rentable (environ 96 % de chances), le gain attendu est de 0,73 € par client, soit 3 700 € pour 5 000 clients, et dans 95 % des scénarios on gagne au moins 300 €* ». Remarquez que le gain par client reste **modeste** et que l'intervalle à 90 % ([+0,06 ; +1,40] €) s'approche de zéro : l'offre n'est pas une mine d'or, et un coût de 2 € (au lieu de 1,50) la rendrait douteuse. Les chiffres de coût et de marge étant inventés, la bonne pratique est de refaire le calcul pour plusieurs valeurs. Observez aussi que **toutes** les sources d'incertitude (les deux taux, la marge) sont propagées d'un seul mouvement, simplement en les simulant ensemble.
+Le calcul donne un gain net moyen de $+0{,}731$ \$ par client (intervalle à 90 % : [+0,062 ; +1,400] \$), une probabilité de 0,964 que l'offre soit rentable, et, pour 5 000 nouveaux clients, un gain attendu de +3 656 \$ (dépassant +312 \$ dans 95 % des scénarios). C'est le genre de réponse qu'attend vraiment une décisionnaire : pas « l'effet est significatif » mais « *l'offre est très probablement rentable (environ 96 % de chances), le gain attendu est de 0,73 \$ par client, soit 3 700 \$ pour 5 000 clients, et dans 95 % des scénarios on gagne au moins 300 \$* ». Remarquez que le gain par client reste **modeste** et que l'intervalle à 90 % ([+0,06 ; +1,40] \$) s'approche de zéro : l'offre n'est pas une mine d'or, et un coût de 2 \$ (au lieu de 1,50) la rendrait douteuse. Les chiffres de coût et de marge étant inventés, la bonne pratique est de refaire le calcul pour plusieurs valeurs. Observez aussi que **toutes** les sources d'incertitude (les deux taux, la marge) sont propagées d'un seul mouvement, simplement en les simulant ensemble.
 
 > 🧪 **Point de rigueur.** Le calcul suppose que l'effet de l'offre sur le rachat se traduit, pour chaque client qui rachète en plus, par un panier « moyen ». Dans les données simulées, l'offre agit sur la *probabilité* de rachat (c'est vrai par construction) ; une vraie étude vérifierait aussi si les clients « incités » dépensent autant que les autres. Un modèle ne répond qu'à la question qu'on lui a posée.
 
@@ -469,7 +469,7 @@ Les quatre méthodes sont (à peu près) **sans biais** (la colonne `biais` est 
 
 Le bootstrap du volume I (section 3.3.5) *est* une méthode de Monte-Carlo : au lieu de simuler à partir d'une loi théorique, on simule à partir de la **loi empirique** (on rééchantillonne les données avec remise). Il existe une version « bayésienne » : plutôt que de tirer des entiers (nombre de fois que chaque observation apparaît), on tire des **poids continus** $w\sim\mathrm{Dirichlet}(1,\dots,1)$ et on calcule la statistique pondérée. Les deux donnent des résultats très proches ; le bootstrap bayésien a l'avantage d'une interprétation directe : c'est la loi *a posteriori* d'un modèle sans forme paramétrique, avec un a priori très diffus.
 
-Exemple : la **médiane** du panier des acheteurs acquis par le canal Boutique (une statistique sans formule d'erreur simple). Sur 449 acheteurs, la médiane observée est 67,92 € ; le bootstrap classique donne un intervalle à 95 % de [64,62 ; 70,61] (écart-type 1,56), le bootstrap bayésien [64,66 ; 70,61] (écart-type 1,55), pratiquement le même.
+Exemple : la **médiane** du panier des acheteurs acquis par le canal Boutique (une statistique sans formule d'erreur simple). Sur 449 acheteurs, la médiane observée est 67,92 \$ ; le bootstrap classique donne un intervalle à 95 % de [64,62 ; 70,61] (écart-type 1,56), le bootstrap bayésien [64,66 ; 70,61] (écart-type 1,55), pratiquement le même.
 
 ```python hide
 boutique = clients[(clients["canal_acquisition"] == "Boutique") & (clients["panier_moyen"] > 0)]["panier_moyen"].to_numpy()
@@ -486,13 +486,13 @@ def mediane_ponderee(x, w):
 
 med_bayes = np.array([mediane_ponderee(boutique, rng.dirichlet(np.ones(n_b))) for _ in range(B)])
 
-print(f"{n_b} acheteurs de la boutique ; médiane observée : {np.median(boutique):.2f} €")
+print(f"{n_b} acheteurs de la boutique ; médiane observée : {np.median(boutique):.2f} $")
 print(f"bootstrap classique : IC95 [{np.percentile(med_boot, 2.5):.2f} ; {np.percentile(med_boot, 97.5):.2f}]  (écart-type {med_boot.std():.2f})")
 print(f"bootstrap bayésien  : IC95 [{np.percentile(med_bayes, 2.5):.2f} ; {np.percentile(med_bayes, 97.5):.2f}]  (écart-type {med_bayes.std():.2f})")
 ```
 <!--sortie-->
 ```text
-449 acheteurs de la boutique ; médiane observée : 67.92 €
+449 acheteurs de la boutique ; médiane observée : 67.92 $
 bootstrap classique : IC95 [64.62 ; 70.61]  (écart-type 1.56)
 bootstrap bayésien  : IC95 [64.66 ; 70.61]  (écart-type 1.55)
 ```

@@ -610,7 +610,7 @@ canal_acquisition_Réseaux            0.6346                 0.6351
 canal_acquisition_Site               0.3242                 0.3258
 ```
 
-**Étape 4 : la valeur vie client.** Marge de 6 € par mois et par client actif, taux d'actualisation de 1 % par mois, horizon de 240 mois (hypothèses). La survie du modèle de Weibull est moyennée sur chaque groupe.
+**Étape 4 : la valeur vie client.** Marge de 6 \$ par mois et par client actif, taux d'actualisation de 1 % par mois, horizon de 240 mois (hypothèses). La survie du modèle de Weibull est moyennée sur chaque groupe.
 
 ```python
 m_mensuelle, taux, mois = 6.0, 0.01, np.arange(0, 240)
@@ -623,13 +623,13 @@ def S_groupe(masque):
 groupes = {"tous": np.ones(len(c), bool), "sans offre": (c["offre_bienvenue"] == 0).to_numpy(), "avec offre": (c["offre_bienvenue"] == 1).to_numpy()}
 for nom, masque in groupes.items():
     S_g = S_groupe(masque)
-    print(f"{nom:<12} survie à 36 mois = {S_g[36]:.3f} | CLV = {m_mensuelle * np.sum(S_g / (1 + taux) ** mois):.1f} €")
+    print(f"{nom:<12} survie à 36 mois = {S_g[36]:.3f} | CLV = {m_mensuelle * np.sum(S_g / (1 + taux) ** mois):.1f} $")
 ```
 <!--sortie-->
 ```text
-tous         survie à 36 mois = 0.453 | CLV = 186.1 €
-sans offre   survie à 36 mois = 0.384 | CLV = 165.8 €
-avec offre   survie à 36 mois = 0.521 | CLV = 205.8 €
+tous         survie à 36 mois = 0.453 | CLV = 186.1 $
+sans offre   survie à 36 mois = 0.384 | CLV = 165.8 $
+avec offre   survie à 36 mois = 0.521 | CLV = 205.8 $
 ```
 
 **Étape 5 : l'offre est-elle rentable ?** Gain net $=m\sum_t(S_1-S_0)(1+r)^{-t}-\text{coût}$, selon la marge et le taux d'actualisation.
@@ -637,13 +637,13 @@ avec offre   survie à 36 mois = 0.521 | CLV = 205.8 €
 ```python
 S0, S1 = S_groupe(groupes["sans offre"]), S_groupe(groupes["avec offre"])
 cout_offre = 10.0
-res = pd.DataFrame({f"marge {m} €": [m * np.sum((S1 - S0) * (1 + r) ** (-mois)) - cout_offre for r in (0.005, 0.01, 0.02)] for m in (3, 6, 9)},
+res = pd.DataFrame({f"marge {m} $": [m * np.sum((S1 - S0) * (1 + r) ** (-mois)) - cout_offre for r in (0.005, 0.01, 0.02)] for m in (3, 6, 9)},
                    index=[f"taux {100 * r:.1f} %/mois" for r in (0.005, 0.01, 0.02)])
 print(res.round(1).to_string())
 ```
 <!--sortie-->
 ```text
-                 marge 3 €  marge 6 €  marge 9 €
+                 marge 3 $  marge 6 $  marge 9 $
 taux 0.5 %/mois       16.5       42.9       69.4
 taux 1.0 %/mois       10.0       30.0       50.0
 taux 2.0 %/mois        2.4       14.7       27.1
@@ -823,7 +823,7 @@ Pour l'ensemble des 2 000 clients (sans covariables), estimez la forme $k$ de la
 
 ### Exercice 5.11 ⭐⭐⭐ — Décider : le seuil de rentabilité (section 5.4 du livre)
 
-Reprenez les survies moyennes avec et sans offre du 5.4.5. L'offre de bienvenue coûte maintenant 25 € par client. À partir de quelle **marge mensuelle** par client actif est-elle rentable, pour un taux d'actualisation de 1 % par mois ? Et pour 2 % ?
+Reprenez les survies moyennes avec et sans offre du 5.4.5. L'offre de bienvenue coûte maintenant 25 \$ par client. À partir de quelle **marge mensuelle** par client actif est-elle rentable, pour un taux d'actualisation de 1 % par mois ? Et pour 2 % ?
 
 ### Exercice 5.12 ⭐⭐⭐ — Risques concurrents à la main (section 5.5 du livre)
 
@@ -950,7 +950,7 @@ Le groupe A a 3 départs pour 2,77 attendus : $\chi^2\approx0{,}03$, $p\approx0{
 
 ### Corrigé 5.6
 
-$\mathrm{RMST}_A(24)=6\times1+6\times0{,}8+6\times0{,}5+6\times0{,}3=6+4{,}8+3+1{,}8=15{,}6$ mois ; $\mathrm{RMST}_B(24)=9\times1+6\times0{,}9+6\times0{,}7+3\times0{,}6=9+5{,}4+4{,}2+1{,}8=20{,}4$ mois. La différence est de **4,8 mois** : en moyenne, sur les 24 premiers mois, un client de la campagne B reste 4,8 mois de plus dans la clientèle qu'un client de la campagne A. Contrairement au rapport de risques, cette quantité s'interprète sans hypothèse de proportionnalité et se lit directement en unités de temps (ou, multipliée par la marge mensuelle, en euros).
+$\mathrm{RMST}_A(24)=6\times1+6\times0{,}8+6\times0{,}5+6\times0{,}3=6+4{,}8+3+1{,}8=15{,}6$ mois ; $\mathrm{RMST}_B(24)=9\times1+6\times0{,}9+6\times0{,}7+3\times0{,}6=9+5{,}4+4{,}2+1{,}8=20{,}4$ mois. La différence est de **4,8 mois** : en moyenne, sur les 24 premiers mois, un client de la campagne B reste 4,8 mois de plus dans la clientèle qu'un client de la campagne A. Contrairement au rapport de risques, cette quantité s'interprète sans hypothèse de proportionnalité et se lit directement en unités de temps (ou, multipliée par la marge mensuelle, en dollars).
 
 ```python
 tjA, SA = np.array([6, 12, 18.]), np.array([0.8, 0.5, 0.3])
@@ -1066,15 +1066,15 @@ cout = 25.0
 for r in (0.01, 0.02):
     v = (1 + r) ** (-mois)
     delta = np.sum((S1 - S0) * v)
-    print(f"taux {100 * r:.0f} %/mois : gain en mois de présence actualisés = {delta:.3f} -> marge de rentabilité m* = {cout / delta:.2f} €/mois")
+    print(f"taux {100 * r:.0f} %/mois : gain en mois de présence actualisés = {delta:.3f} -> marge de rentabilité m* = {cout / delta:.2f} $/mois")
 ```
 <!--sortie-->
 ```text
-taux 1 %/mois : gain en mois de présence actualisés = 6.663 -> marge de rentabilité m* = 3.75 €/mois
-taux 2 %/mois : gain en mois de présence actualisés = 4.124 -> marge de rentabilité m* = 6.06 €/mois
+taux 1 %/mois : gain en mois de présence actualisés = 6.663 -> marge de rentabilité m* = 3.75 $/mois
+taux 2 %/mois : gain en mois de présence actualisés = 4.124 -> marge de rentabilité m* = 6.06 $/mois
 ```
 
-Avec une actualisation de 1 % par mois, l'offre devient rentable dès que la marge mensuelle par client actif dépasse environ **3,75 €** ; avec 2 %, il faut environ **6 €**. L'offre est donc beaucoup moins coûteuse à justifier si la marge est élevée : c'est la lecture pratique du tableau de sensibilité du 5.4.5.
+Avec une actualisation de 1 % par mois, l'offre devient rentable dès que la marge mensuelle par client actif dépasse environ **3,75 \$** ; avec 2 %, il faut environ **6 \$**. L'offre est donc beaucoup moins coûteuse à justifier si la marge est élevée : c'est la lecture pratique du tableau de sensibilité du 5.4.5.
 
 ### Corrigé 5.12
 
