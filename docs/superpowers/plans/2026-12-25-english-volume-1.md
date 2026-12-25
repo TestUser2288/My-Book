@@ -24,5 +24,5 @@
 - [x] 3. French volume 1: euro to dollar in sections, cahier, build; `make fill`, `make check`; commit.
 - [x] 4. `english/GLOSSARY.md` and `english/volume-1-foundations/` skeleton: build scripts, data, styles, figure scripts, PDF settings in English; commit.
 - [x] 5. Chapter 1 in English (book and exercise book); run, compare numbers with French, build a PDF, look at the pages; commit. **Stop: author review.**
-- [ ] 6. Chapters 2 to 6, foreword, refresher, project and closing, one commit per chapter, same checks as task 5.
-- [ ] 7. Full PDFs, English-first README, HANDOFF update, final checks, push.
+- [x] 6. Chapters 2 to 6, foreword, refresher, project and closing, one commit per chapter, same checks as task 5.
+- [x] 7. Full PDFs, English-first README, HANDOFF update, final checks, push.
