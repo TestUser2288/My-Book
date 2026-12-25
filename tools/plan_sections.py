@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Imprime le plan (titres numérotés) d'un volume, pour que les rédacteurs citent des sections qui EXISTENT.
 
-Usage : python3 tools/plan_sections.py 1-data-science/volumes/volume-2-modelisation-statistique > plan-volume-II.txt
+Usage : python3 tools/plan_sections.py 1-data-science/french/volume-2-modelisation-statistique > plan-volume-II.txt
 """
 import glob, re, sys
 

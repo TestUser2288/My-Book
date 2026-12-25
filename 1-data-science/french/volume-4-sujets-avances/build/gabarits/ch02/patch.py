@@ -3,7 +3,7 @@
 Usage : patch.py fichier.md [...]   (les valeurs viennent des blocs <!--sortie--> de TOUS les fichiers chapitre 02 du livre et du cahier)
 Formats : p0 p1 p2 (fraction -> « 94,2 % »), f0 f1 f2 f3 f4 (décimales avec virgule), i (entier, espace fin pour les milliers), s (texte brut)."""
 import glob, re, sys
-R = "/var/www/book/1-data-science/volumes/volume-4-sujets-avances/"
+R = "/var/www/book/1-data-science/french/volume-4-sujets-avances/"
 vals = {}
 for f in sorted(glob.glob(R + "sections/02-*.md")) + sorted(glob.glob(R + "cahier/02-*.md")):
     for m in re.finditer(r"^NUM (\S+) (.*)$", open(f, encoding="utf-8").read(), re.M):

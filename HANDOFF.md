@@ -5,7 +5,7 @@
 **TL;DR — Série 1 : les volumes I à V sont écrits ; série 2 (Data Analyst) : les volumes I à V sont écrits (`2-data-analysis/volumes/volume-1-fondations`, `volume-2-preparation-donnees`, `volume-3-analyse`, `volume-4-visualisation-communication`, `volume-5-analytique-avancee`, voir §17 à §21). Tous sont **allégés, anonymisés** et chacun est publié en **deux ouvrages** : le **livre** et son **cahier d'exercices et d'applications**. `make check` = 0 erreur dans chaque volume ; `make pdf` construit les deux PDF. **Les deux séries comptent désormais cinq volumes** (décision de l'auteur du 2026-11-23 : l'ancien volume VI, « travaux appliqués et portfolio », est supprimé des plans, de la feuille de route et du dépôt ; un éventuel sixième volume serait un sujet à définir). Les deux séries sont donc **complètes** ; prochain travail : relecture humaine, puis éventuelles évolutions décidées par l'auteur (voir §5), en suivant `CONVENTIONS.md` et `BRIEF-NOUVEAU-VOLUME.md`. Le volume IV exige un environnement plus lourd (PyTorch, modèles Hugging Face en cache, Spark…) : voir §7 et §15.**
 
 ```bash
-cd 1-data-science/volumes/volume-1-fondations      # ou volume-2-… / volume-3-… / volume-4-sujets-avances / volume-5-risque-assurance
+cd 1-data-science/french/volume-1-fondations      # ou volume-2-… / volume-3-… / volume-4-sujets-avances / volume-5-risque-assurance
 make check       # réexécute tout (livre ET cahier) SANS écrire ; doit donner 0 erreur et « inchangé »
 make pdf         # assemble livre/*.md et construit livre/<volume>.pdf ET livre/cahier-<volume>.pdf
 ```
@@ -40,7 +40,8 @@ make pdf         # assemble livre/*.md et construit livre/<volume>.pdf ET livre/
 ├── commun/                         <- feuilles de route des deux séries — NE PAS ÉDITER sans demande
 ├── 1-data-science/
 │   ├── plan/                       <- tables des matières de la série 1 (EN + FR) — NE PAS ÉDITER sans demande
-│   └── volumes/
+│   ├── english/                    <- VERSION PRINCIPALE (en cours : volume 1) ; GLOSSARY.md fait foi
+│   └── french/                     <- version française
 │       ├── volume-1-fondations/
 │       ├── volume-2-modelisation-statistique/
 │       └── volume-3 … volume-5/    <- écrits (§8 et suivants)

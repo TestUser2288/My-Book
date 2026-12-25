@@ -2,7 +2,7 @@
 """Gabarits -> fichiers du chapitre. Les nombres cités dans la prose sont lus dans les sorties « NUM cle valeur » des blocs exécutés.
 Usage : build.py [rendre|lire|tout]   (tout : lire, rendre, remplir, relire ; répète jusqu'à stabilité)"""
 import json, os, re, subprocess, sys, glob
-TMP = os.path.dirname(os.path.abspath(__file__)); RACINE = "/var/www/book/1-data-science/volumes/volume-4-sujets-avances"
+TMP = os.path.dirname(os.path.abspath(__file__)); RACINE = "/var/www/book/1-data-science/french/volume-4-sujets-avances"
 NUMS = os.path.join(TMP, "nums.json")
 def lire():
     d = json.load(open(NUMS)) if os.path.exists(NUMS) else {}
