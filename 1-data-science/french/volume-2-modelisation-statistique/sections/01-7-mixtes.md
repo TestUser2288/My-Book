@@ -163,7 +163,7 @@ variance entre relais tau² = 1.711 (écart-type 1.31) | variance résiduelle si
 ICC = 0.282 : environ 28 % de la variance des notes (après effet du délai et du type de relais) est due au relais
 ```
 
-La dernière ligne de la sortie (cachée) donne l'ICC : 0,282. Plus du quart (28 %) de la variance résiduelle des notes est **entre relais** : deux commandes du même relais sont corrélées (corrélation ≈ 0,28). Avec 16 commandes par relais en moyenne, l'**effet de plan** est considérable : $1+(m-1)\rho\approx1+15\times0{,}28\approx5{,}2$ : pour une variable qui ne varie qu'entre relais, les 484 commandes **valent environ 484/5 ≈ 93 observations indépendantes**. Remarquez le résultat sur `urbain` : sa erreur standard est de 0,534 avec le modèle mixte, contre 0,224 pour la régression ordinaire du 1.7.2, soit **2,4 fois plus**. L'intervalle de confiance ordinaire (de 0,04 à 0,92) **exclut** zéro et laisse croire à un effet « significatif » ; l'intervalle mixte (de −0,67 à 1,42) **ne l'exclut pas**. C'est l'effet de plan en action : les 484 commandes n'apportent, sur le type de relais, que l'information de 30 relais.
+La ligne `Group Var` donne $\hat\tau^2=1{,}711$ ; avec une variance résiduelle $\hat\sigma^2=4{,}350$, l'ICC vaut $1{,}711/(1{,}711+4{,}350)\approx0{,}282$. Plus du quart (28 %) de la variance résiduelle des notes est **entre relais** : deux commandes du même relais sont corrélées (corrélation ≈ 0,28). Avec 16 commandes par relais en moyenne, l'**effet de plan** est considérable : $1+(m-1)\rho\approx1+15\times0{,}28\approx5{,}2$ : pour une variable qui ne varie qu'entre relais, les 484 commandes **valent environ 484/5,2 ≈ 93 observations indépendantes**. Remarquez le résultat sur `urbain` : sa erreur standard est de 0,534 avec le modèle mixte, contre 0,224 pour la régression ordinaire du 1.7.2, soit **2,4 fois plus**. L'intervalle de confiance ordinaire (de 0,04 à 0,92) **exclut** zéro et laisse croire à un effet « significatif » ; l'intervalle mixte (de −0,67 à 1,42) **ne l'exclut pas**. C'est l'effet de plan en action : les 484 commandes n'apportent, sur le type de relais, que l'information de 30 relais.
 
 **Comment estime-t-on ce modèle ? La méthode REML.** La variance de $\hat{\boldsymbol\beta}$ dépend de $\mathbf V=\operatorname{diag}(\mathbf V_j)$, qui dépend de $\tau^2$ et $\sigma^2$, inconnus. Étant donné $\mathbf V$, l'estimateur des effets fixes est celui des **moindres carrés généralisés** (qui pondère selon la fiabilité de chaque observation)
 
@@ -181,7 +181,7 @@ Le grand intérêt du modèle mixte est ce qu'il fait des **niveaux des groupes*
 >
 > Le facteur $B_j$ est la **fiabilité** de la moyenne du groupe. Pour un **grand** groupe ($n_j\to\infty$), $B_j\to1$ : on fait confiance à sa moyenne. Pour un **petit** groupe, $B_j$ est petit : sa moyenne est bruitée, on la **rapproche de la moyenne générale** (0). C'est un compromis entre « ce relais est unique » ($B_j=1$, pas de mise en commun) et « tous les relais sont pareils » ($B_j=0$, mise en commun totale).
 
-La formule reproduit exactement les prédictions de `statsmodels`. Comparons maintenant les deux estimations à la **vérité**, que nous connaissons ici (les vrais $u_{0j}$) : l'erreur quadratique moyenne vaut 0,900 sans mise en commun et 0,765 avec mise en commun partielle ; pour les dix relais de 8 commandes ou moins, 1,273 contre 1,031.
+La formule reproduit exactement les prédictions de `statsmodels`. Comparons maintenant les deux estimations à la **vérité**, que nous connaissons ici (les vrais $u_{0j}$) : la racine de l'erreur quadratique moyenne (RMSE) vaut 0,900 sans mise en commun et 0,765 avec mise en commun partielle ; pour les dix relais de 8 commandes ou moins, 1,273 contre 1,031.
 
 ```python hide
 beta_ri = m_ri.fe_params
@@ -195,7 +195,7 @@ print("formule du BLUP = statsmodels :", np.allclose(groupes["u_formule"], group
 print(groupes.sort_values("n_j").iloc[[0, 1, 2, 14, 27, 28, 29]].round(3).to_string())
 erreur_sans = np.sqrt(np.mean((groupes["r_bar"] - groupes["u_vrai"])**2))
 erreur_part = np.sqrt(np.mean((groupes["u_statsmodels"] - groupes["u_vrai"])**2))
-print(f"\nerreur quadratique moyenne par rapport aux vrais niveaux u0 :  sans mise en commun = {erreur_sans:.3f} | mise en commun partielle = {erreur_part:.3f}")
+print(f"\nRMSE par rapport aux vrais niveaux u0 :  sans mise en commun = {erreur_sans:.3f} | mise en commun partielle = {erreur_part:.3f}")
 petits = groupes["n_j"] <= 8
 print(f"  pour les {petits.sum()} petits relais (8 commandes ou moins) :   sans = {np.sqrt(np.mean((groupes.loc[petits, 'r_bar'] - groupes.loc[petits, 'u_vrai'])**2)):.3f} | partielle = {np.sqrt(np.mean((groupes.loc[petits, 'u_statsmodels'] - groupes.loc[petits, 'u_vrai'])**2)):.3f}")
 ```
@@ -212,7 +212,7 @@ R12    -0.644   31  0.924     -0.595         -0.595  -0.548
 R16     1.386   56  0.957      1.326          1.326   1.867
 R29     1.257   58  0.958      1.204          1.204   0.725
 
-erreur quadratique moyenne par rapport aux vrais niveaux u0 :  sans mise en commun = 0.900 | mise en commun partielle = 0.765
+RMSE par rapport aux vrais niveaux u0 :  sans mise en commun = 0.900 | mise en commun partielle = 0.765
   pour les 10 petits relais (8 commandes ou moins) :   sans = 1.273 | partielle = 1.031
 ```
 
@@ -396,7 +396,7 @@ sur 60 répétitions, ajustements qui dégénèrent (variance estimée = 0) : op
 
 La régression ordinaire, qui ignore le groupage, déclare un effet « significatif » dans **plus de la moitié** des simulations alors qu'il n'y a **aucun effet** : plus de dix fois le taux nominal de 5 %. C'est la conséquence directe de l'effet de plan : des **faux positifs en rafale**. Le modèle mixte, lui, se tient près du niveau nominal (un peu au-dessus de 5 %, ce qui est attendu : l'approximation de Wald est légèrement optimiste avec seulement 30 groupes) ; sa statistique $z$ a un écart-type voisin de 1, et sa variance entre relais est estimée sans biais notable. Voilà pourquoi, dès que les données sont groupées, **les erreurs standard ordinaires ne sont pas fiables pour les variables de niveau groupe**.
 
-La dernière ligne de la sortie confirme l'avertissement du 1.7.5 : avec l'optimiseur `lbfgs`, la plupart des ajustements de ce modèle pourtant simple dégénèrent (43 sur 60 : la variance entre relais est estimée à 0, ce qui fausse tout), alors que l'optimiseur par défaut ne dégénère jamais (0 sur 60). Un résultat qui paraît plausible peut être faux : c'est pourquoi nous avons systématiquement comparé aux valeurs de `lme4`.
+La même simulation confirme l'avertissement du 1.7.5 : avec l'optimiseur `lbfgs`, la plupart des ajustements de ce modèle pourtant simple dégénèrent (43 sur 60 : la variance entre relais est estimée à 0, ce qui fausse tout), alors que l'optimiseur par défaut ne dégénère jamais (0 sur 60). Un résultat qui paraît plausible peut être faux : c'est pourquoi nous avons comparé nos résultats à ceux de `lme4`.
 
 > ⚠️ **Précautions.**
 > - **Peu de groupes** (moins de 5 à 10) : les variances entre groupes sont très mal estimées, et les approximations de Wald des effets fixes sont trop optimistes. Dans ce cas, envisagez de traiter le groupe comme un effet **fixe** (une indicatrice par groupe) ou une approche bayésienne.
@@ -407,7 +407,7 @@ La dernière ligne de la sortie confirme l'avertissement du 1.7.5 : avec l'optim
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.12, exercice 1.12.
 
 > ✅ **À retenir (1.7).**
-> - Des observations **groupées** (clients d'une même ville, commandes d'un même relais) ne sont pas indépendantes ; l'ignorer rend les **erreurs standard trop petites**, surtout pour les variables de niveau groupe.
+> - Des observations **groupées** (clients d'une même ville, commandes d'un même relais) ne sont pas toujours indépendantes ; l'ignorer rend les **erreurs standard trop petites**, surtout pour les variables de niveau groupe.
 > - Le **modèle mixte** ajoute des **effets aléatoires** : $y_{ij}=\mathbf x_{ij}^\top\boldsymbol\beta+u_j+\varepsilon_{ij}$, $u_j\sim\mathcal N(0,\tau^2)$. L'**ICC** $=\tau^2/(\tau^2+\sigma^2)$ mesure la part de variance due aux groupes (elle était nulle pour les villes, notable pour les relais).
 > - Les effets aléatoires sont prédits par **rétrécissement** : $\hat u_j=\frac{\tau^2}{\tau^2+\sigma^2/n_j}\bar r_j$. Les petits groupes sont davantage ramenés vers la moyenne : c'est la **mise en commun partielle**, qui bat à la fois « tous pareils » et « tous différents ».
 > - On peut ajouter des **pentes aléatoires**. Les paramètres se comparent par un test du rapport de vraisemblance (**attention** à la loi limite au bord de l'espace des paramètres) ; l'estimation se fait par **REML**.

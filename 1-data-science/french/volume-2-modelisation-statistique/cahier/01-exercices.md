@@ -1,6 +1,6 @@
 # Chapitre 1 : Régression linéaire — exercices et applications
 
-> 🧭 Ce chapitre du cahier accompagne le chapitre 1 du livre. Les **applications** reprennent, pas à pas et avec le code, les études que le livre résume ; les **exercices** (⭐ application directe, ⭐⭐ raisonnement, ⭐⭐⭐ synthèse) sont corrigés à la fin du chapitre. Les données (`donnees/clients.csv`, `donnees/enquete_satisfaction.csv`, `donnees/ventes_mensuelles.csv`, `donnees/ch01-relais.csv`) sont simulées avec des graines fixes. Prérequis : le chapitre 1 du livre, et le chapitre 1 de ce cahier exécuté dans l'ordre (les blocs de code partagent les mêmes variables).
+> 🧭 Ce chapitre du cahier accompagne le chapitre 1 du livre. Les **applications** reprennent, pas à pas et avec le code, les études que le livre résume ; les **exercices** (⭐ application directe, ⭐⭐ raisonnement, ⭐⭐⭐ synthèse) sont corrigés à la fin du chapitre. Les données (`donnees/clients.csv`, `donnees/enquete_satisfaction.csv`, `donnees/ventes_mensuelles.csv`, `donnees/ch01-relais.csv`) sont simulées avec des graines fixes. Prérequis : le chapitre 1 du livre. Exécutez les blocs de code dans l'ordre : ils partagent les mêmes variables.
 
 ## Préparation
 
@@ -552,7 +552,7 @@ figure enregistrée
 
 ![Résidus de log(ca) ~ t : vagues saisonnières (à gauche) et autocorrélation avec des pics aux décalages 12, 24 et 36 (à droite).](figures/ch01-residus-ventes.png)
 
-**Étape 5 — levier et influence : un petit exemple, puis les clients.** Six points dont un très à droite : c'est son levier et sa distance de Cook qui le trahissent, pas son résidu.
+**Étape 5 — levier et influence : un petit exemple, puis les clients.** Six points dont un très à droite : c'est son levier et sa distance de Cook qui le trahissent, pas son résidu brut.
 
 ```python
 xs = np.array([1, 2, 3, 4, 5, 12.0])
@@ -971,7 +971,7 @@ print(comp.round(4).to_string())
 print()
 print("Variables retenues dans M3 : âge, canal, score produit. Écartées par les critères : ville, offre, score service, âge², interactions.")
 print("Dans M7 (le modèle « tout »), p-valeurs des variables sans effet réel :")
-print(fits["M7"].pvalues[["C(ville)[T.Ville A]", "C(ville)[T.Ville B]", "C(ville)[T.Ville C]", "C(ville)[T.Ville D]", "C(ville)[T.Ville E]", "offre_bienvenue", "a2", "score_service"]].round(3).to_string())
+print(fits["M7"].pvalues[["C(ville)[T.Ville A]", "C(ville)[T.Ville B]", "C(ville)[T.Ville C]", "C(ville)[T.Ville D]", "C(ville)[T.Ville E]", "offre_bienvenue", "a2", "a:C(canal)[T.Site]", "a:C(canal)[T.Réseaux]", "score_service"]].round(3).to_string())
 ```
 <!--sortie-->
 ```text
@@ -984,14 +984,16 @@ score_produit                 0.1557    0.1255     0.1859     NaN               
 
 Variables retenues dans M3 : âge, canal, score produit. Écartées par les critères : ville, offre, score service, âge², interactions.
 Dans M7 (le modèle « tout »), p-valeurs des variables sans effet réel :
-C(ville)[T.Ville A]    0.901
-C(ville)[T.Ville B]    0.934
-C(ville)[T.Ville C]    0.526
-C(ville)[T.Ville D]    0.808
-C(ville)[T.Ville E]    0.883
-offre_bienvenue        0.788
-a2                     0.300
-score_service          0.051
+C(ville)[T.Ville A]      0.901
+C(ville)[T.Ville B]      0.934
+C(ville)[T.Ville C]      0.526
+C(ville)[T.Ville D]      0.808
+C(ville)[T.Ville E]      0.883
+offre_bienvenue          0.788
+a2                       0.300
+a:C(canal)[T.Site]       0.826
+a:C(canal)[T.Réseaux]    0.972
+score_service            0.051
 ```
 ```python
 lam = np.array([0.80, 0.70, 0.75, 0.60])
@@ -1094,7 +1096,7 @@ procédure honnête (choix sur la moitié A, test sur la moitié B) : 5.6% de si
 
 **Objectif.** Vérifier par simulation que Ridge peut battre les moindres carrés en erreur quadratique moyenne, puis écrire les formules de Ridge et du Lasso et les comparer à `scikit-learn`.
 
-**Étape 1 — l'EQM de Ridge.** Deux variables corrélées à 0,98, $n=30$, vrais coefficients $(1,1)$ et $\sigma=1$ : biais², variance et EQM pour plusieurs $\lambda$.
+**Étape 1 — l'EQM de Ridge.** Deux variables corrélées à 0,98, $n=30$, deux vrais coefficients égaux (environ 0,55 chacun) et $\sigma=1$ : biais², variance et EQM pour plusieurs $\lambda$.
 
 ```python
 from sklearn.linear_model import Ridge, RidgeCV, Lasso, LassoCV, ElasticNetCV, lasso_path, LinearRegression
@@ -1778,7 +1780,7 @@ print("formule du BLUP = statsmodels :", np.allclose(groupes["u_formule"], group
 print(groupes.sort_values("n_j").iloc[[0, 1, 2, 14, 27, 28, 29]].round(3).to_string())
 erreur_sans = np.sqrt(np.mean((groupes["r_bar"] - groupes["u_vrai"])**2))
 erreur_part = np.sqrt(np.mean((groupes["u_statsmodels"] - groupes["u_vrai"])**2))
-print(f"\nerreur quadratique moyenne par rapport aux vrais niveaux u0 :  sans mise en commun = {erreur_sans:.3f} | mise en commun partielle = {erreur_part:.3f}")
+print(f"\nRMSE par rapport aux vrais niveaux u0 :  sans mise en commun = {erreur_sans:.3f} | mise en commun partielle = {erreur_part:.3f}")
 petits = groupes["n_j"] <= 8
 print(f"  pour les {petits.sum()} petits relais (8 commandes ou moins) :   sans = {np.sqrt(np.mean((groupes.loc[petits, 'r_bar'] - groupes.loc[petits, 'u_vrai'])**2)):.3f} | partielle = {np.sqrt(np.mean((groupes.loc[petits, 'u_statsmodels'] - groupes.loc[petits, 'u_vrai'])**2)):.3f}")
 ```
@@ -1795,7 +1797,7 @@ R12    -0.644   31  0.924     -0.595         -0.595  -0.548
 R16     1.386   56  0.957      1.326          1.326   1.867
 R29     1.257   58  0.958      1.204          1.204   0.725
 
-erreur quadratique moyenne par rapport aux vrais niveaux u0 :  sans mise en commun = 0.900 | mise en commun partielle = 0.765
+RMSE par rapport aux vrais niveaux u0 :  sans mise en commun = 0.900 | mise en commun partielle = 0.765
   pour les 10 petits relais (8 commandes ou moins) :   sans = 1.273 | partielle = 1.031
 ```
 ```python hide
@@ -1986,7 +1988,7 @@ Quatre clients ont pour âge centré $x=(1,\,2,\,3,\,10)$. (a) Calculez le levie
 
 ### Exercice 1.7 ⭐⭐ — PRESS (section 1.4)
 
-Reprenez les trois points de l'exercice 1. (a) Calculez les leviers $h_{ii}$. (b) Calculez les erreurs de prédiction « sans le point » $\hat\varepsilon_i/(1-h_{ii})$ et la somme PRESS. (c) Vérifiez l'une d'elles en réajustant la droite sur les deux autres points. (d) Comparez PRESS à la somme des carrés résiduelle : que constatez-vous ?
+Reprenez les trois points de l'exercice 1.1. (a) Calculez les leviers $h_{ii}$. (b) Calculez les erreurs de prédiction « sans le point » $\hat\varepsilon_i/(1-h_{ii})$ et la somme PRESS. (c) Vérifiez l'une d'elles en réajustant la droite sur les deux autres points. (d) Comparez PRESS à la somme des carrés résiduelle : que constatez-vous ?
 
 ### Exercice 1.8 ⭐⭐ — Multicolinéarité (section 1.3)
 
@@ -2080,7 +2082,7 @@ r² = 0.98705 | R² du modèle = 0.98705
 
 ### Corrigé 1.4
 
-(a) $t=-0{,}3368/0{,}0225=-14{,}97$ ; $|t|\gg1{,}961$ : on rejette $H_0$ (p-valeur de l'ordre de $10^{-48}$). (b) $-0{,}3368\pm1{,}961\times0{,}0225=[-0{,}381\,;\,-0{,}293]$ ; en pourcentage : $e^{-0{,}381}-1=-31{,}7\,\%$ et $e^{-0{,}293}-1=-25{,}4\,\%$ : un effet de **−25 % à −32 %**. (c) $t=0{,}0092/0{,}00085\approx10{,}8$.
+(a) $t=-0{,}3368/0{,}0225=-14{,}97$ ; $|t|\gg1{,}961$ : on rejette $H_0$ (p-valeur de l'ordre de $10^{-47}$). (b) $-0{,}3368\pm1{,}961\times0{,}0225=[-0{,}381\,;\,-0{,}293]$ ; en pourcentage : $e^{-0{,}381}-1=-31{,}7\,\%$ et $e^{-0{,}293}-1=-25{,}4\,\%$ : un effet de **−25 % à −32 %**. (c) $t=0{,}0092/0{,}00085\approx10{,}8$.
 
 ```python
 b, se, crit = -0.3368, 0.0225, stats.t.ppf(0.975, 1736)
@@ -2117,7 +2119,7 @@ valeur critique F(2, 1736) à 5 % : 3.001
 
 ### Corrigé 1.6
 
-(a) $\bar x=4$, $\sum(x_k-\bar x)^2=9+4+1+36=50$. $h_{11}=\frac14+\frac9{50}=0{,}43$ ; $h_{22}=\frac14+\frac4{50}=0{,}33$ ; $h_{33}=\frac14+\frac1{50}=0{,}27$ ; $h_{44}=\frac14+\frac{36}{50}=0{,}97$. Somme : $2{,}00=p$ ✓. (b) Le client d'âge 10, éloigné des autres : levier de 0,97 (presque 1). (c) $\partial\hat y_4/\partial y_4=h_{44}=0{,}97$ : la droite est presque **forcée** de passer par ce point ; $\hat y_4$ augmente de 0,97.
+(a) $\bar x=4$, $\sum(x_k-\bar x)^2=9+4+1+36=50$. $h_{11}=\frac14+\frac9{50}=0{,}43$ ; $h_{22}=\frac14+\frac4{50}=0{,}33$ ; $h_{33}=\frac14+\frac1{50}=0{,}27$ ; $h_{44}=\frac14+\frac{36}{50}=0{,}97$. Somme : $2{,}00=p$ ✓. (b) Le client en $x=10$, éloigné des autres : levier de 0,97 (presque 1). (c) $\partial\hat y_4/\partial y_4=h_{44}=0{,}97$ : la droite est presque **forcée** de passer par ce point ; $\hat y_4$ augmente de 0,97.
 
 ```python
 x6 = np.array([1.0, 2, 3, 10]); X6 = np.column_stack([np.ones(4), x6])
@@ -2244,7 +2246,7 @@ print(f"(d) R² = {mv.rsquared:.3f} (contre 0,493 pour la tendance seule) | éca
 
 ### Corrigé 1.11
 
-(a) Avec $\mathbf X^\top\mathbf X=\mathbf I$, la formule de Ridge $(\mathbf X^\top\mathbf X+\lambda\mathbf I)^{-1}\mathbf X^\top\mathbf y$ devient $\frac1{1+\lambda}\mathbf X^\top\mathbf y=\frac1{1+\lambda}\hat{\boldsymbol\beta}^{\text{MCO}}$. (b) Pour $\beta=2,\sigma=1$ : $\text{EQM}(0)=1$ ; $\text{EQM}(0{,}25)=\dfrac{0{,}0625\times4+1}{1{,}5625}=\dfrac{1{,}25}{1{,}5625}=0{,}8$ ; $\text{EQM}(1)=\dfrac{4+1}{4}=1{,}25$. (c) La dérivée s'annule en $\lambda^\star=\sigma^2/\beta^2=0{,}25$ ; à ce point l'EQM vaut 0,8 (une baisse de 20 % par rapport aux moindres carrés), et elle redevient supérieure à 1 pour $\lambda>0{,}5$ ($\lambda=1$ donne 1,25).
+(a) Avec $\mathbf X^\top\mathbf X=\mathbf I$, la formule de Ridge $(\mathbf X^\top\mathbf X+\lambda\mathbf I)^{-1}\mathbf X^\top\mathbf y$ devient $\frac1{1+\lambda}\mathbf X^\top\mathbf y=\frac1{1+\lambda}\hat{\boldsymbol\beta}^{\text{MCO}}$. (b) Pour $\beta=2,\sigma=1$ : $\text{EQM}(0)=1$ ; $\text{EQM}(0{,}25)=\dfrac{0{,}0625\times4+1}{1{,}5625}=\dfrac{1{,}25}{1{,}5625}=0{,}8$ ; $\text{EQM}(1)=\dfrac{4+1}{4}=1{,}25$. (c) La dérivée s'annule en $\lambda^\star=\sigma^2/\beta^2=0{,}25$ ; à ce point l'EQM vaut 0,8 (une baisse de 20 % par rapport aux moindres carrés), et elle redevient supérieure à 1 pour $\lambda>2/3$ ($\lambda=1$ donne 1,25).
 
 ```python
 beta_v, sigma_v = 2.0, 1.0

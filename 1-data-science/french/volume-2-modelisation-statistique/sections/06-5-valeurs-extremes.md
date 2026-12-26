@@ -13,7 +13,7 @@ Un exemple simple pour fixer les idées. La gérante suit la **durée de livrais
 | Type de queue | La probabilité de dépasser $x$ décroît comme… | Exemples | Indice $\xi$ |
 |---|---|---|---|
 | **Légère, bornée** | s'annule au-delà d'un maximum fini | temps de trajet maximal physique | $\xi<0$ (Weibull) |
-| **Exponentielle** | $e^{-x}$ : très vite | lois normale, exponentielle, gamma | $\xi=0$ (Gumbel) |
+| **Exponentielle** | $e^{-x}$ : très vite (ou plus vite encore) | lois normale, exponentielle, gamma | $\xi=0$ (Gumbel) |
 | **Lourde** | $x^{-1/\xi}$ : lentement, comme une puissance | retards logistiques, pertes d'assurance, crues, montants | $\xi>0$ (Fréchet) |
 
 Pour une queue lourde, des valeurs **énormes** surviennent bien plus souvent que ce que la loi normale ne laisse imaginer. L'indice $\xi$ (« indice de queue » ou *shape*) est le paramètre-clé de la théorie.
@@ -168,7 +168,7 @@ vérité : GEV(mu = 13.547, sigma = 4.637, xi = 0.25)
 100 ans   104.2        145.8         [89 ; 289]                 48.2
 ```
 
-Le tableau livre le message central. À 1 an, les deux ajustements donnent la même valeur (31,5 jours, pour une vérité de 29,1) : on est **dans** le domaine des données. Mais à 10 ans puis à 100 ans, **la loi normale s'effondre** : elle prédit 41 puis 48 jours, quand la vérité est de 56 puis 104 jours. Elle se trompe de plus de moitié à 100 ans, et dans le sens **rassurant**. La GEV, elle, se trompe plutôt par excès : 68 jours à 10 ans (vérité 56) et 146 à 100 ans (vérité 104), parce que son $\hat\xi=0{,}32$ est un peu supérieur au vrai $0{,}25$ (une petite erreur sur $\xi$ est amplifiée par l'extrapolation). Mais **son intervalle de confiance contient la vérité** ([51 ; 101] à 10 ans, [89 ; 289] à 100 ans), et il est **très large** à 100 ans : c'est honnête, car on extrapole dix fois au-delà de la durée des données. Retenons : la loi normale ne produit pas seulement des erreurs, elle produit des erreurs **rassurantes** et **sans avertissement** (elle n'a pas d'intervalle qui s'élargisse).
+Le tableau livre le message central. À 1 an, les deux ajustements donnent la même valeur (31,5 jours, pour une vérité de 29,1) : on est **dans** le domaine des données. Mais à 10 ans puis à 100 ans, **la loi normale s'effondre** : elle prédit 41 puis 48 jours, quand la vérité est de 56 puis 104 jours. Elle se trompe de plus de moitié à 100 ans, et dans le sens **rassurant**. La GEV, elle, se trompe plutôt par excès : 68,5 jours à 10 ans (vérité 56) et 146 à 100 ans (vérité 104), parce que son $\hat\xi=0{,}32$ est un peu supérieur au vrai $0{,}25$ (une petite erreur sur $\xi$ est amplifiée par l'extrapolation). Mais **son intervalle de confiance contient la vérité** ([51 ; 101] à 10 ans, [89 ; 289] à 100 ans), et il est **très large** à 100 ans : c'est honnête, car on extrapole dix fois au-delà de la durée des données. Retenons : la loi normale ne produit pas seulement des erreurs, elle produit des erreurs **rassurantes** et **sans avertissement** (un intervalle calculé avec ce modèle resterait étroit, très loin de la vérité).
 
 ```python hide
 import matplotlib
@@ -215,7 +215,7 @@ plt.savefig("figures/ch06-extremes-retour.png", dpi=200, bbox_inches="tight")
 plt.close()
 ```
 
-![À gauche : niveaux de retour estimés à partir des 120 maxima mensuels de retards de livraison (simulés). La loi normale ajustée (orange) sous-estime fortement les niveaux de retour, alors que la GEV (bleue) reste du bon ordre de grandeur, avec une légère tendance à surestimer, et à intervalle de confiance qui contient la vérité (tirets noirs). À droite : l'excès moyen des retards au-dessus d'un seuil, en fonction du seuil ; une relation à peu près linéaire indique une queue de type GPD.](figures/ch06-extremes-retour.png)
+![À gauche : niveaux de retour estimés à partir des 120 maxima mensuels de retards de livraison (simulés). La loi normale ajustée (orange) sous-estime fortement les niveaux de retour des longues périodes, alors que la GEV (bleue) reste du bon ordre de grandeur, avec une légère tendance à surestimer, et à intervalle de confiance qui contient la vérité (tirets noirs). À droite : l'excès moyen des retards au-dessus d'un seuil, en fonction du seuil ; une relation à peu près linéaire indique une queue de type GPD.](figures/ch06-extremes-retour.png)
 
 ### 6.5.5 Seconde approche : les excès au-dessus d'un seuil (POT)
 
@@ -317,7 +317,7 @@ xi : IC95 bootstrap [0.148 ; 0.330]  (GEV par blocs : [0.213 ; 0.459])
 100 ans   104.2      105.9         [71 ; 159]
 ```
 
-La méthode POT donne des estimations très proches de la vérité (58 jours à 10 ans pour une vérité de 56 ; 106 à 100 ans pour 104) et des intervalles d'incertitude **plus étroits** que ceux des maxima par blocs (à 100 ans : [71 ; 159] contre [89 ; 289]), parce qu'elle utilise 549 valeurs au lieu de 120. L'intervalle de $\xi$ est aussi plus étroit ([0,15 ; 0,33] contre [0,21 ; 0,46]). Une remarque sur les deux colonnes « vérité » : elles diffèrent à peine (56,3 contre 56,4 à 10 ans), car elles mesurent deux choses voisines : l'une, le *maximum mensuel* dépassé une fois tous les 120 mois ; l'autre, le *colis individuel* dépassé une fois tous les 11 000 colis environ. Pour un grand nombre de colis, ces deux notions sont presque identiques.
+La méthode POT donne des estimations très proches de la vérité (58 jours à 10 ans pour une vérité de 56 ; 106 à 100 ans pour 104) et des intervalles d'incertitude **plus étroits** que ceux des maxima par blocs (à 100 ans : [71 ; 159] contre [89 ; 289]), parce qu'elle utilise 549 valeurs au lieu de 120. L'intervalle de $\xi$ est aussi plus étroit ([0,15 ; 0,33] contre [0,21 ; 0,46]). Une remarque sur les deux colonnes « vérité » : elles diffèrent à peine (56,3 contre 56,4 à 10 ans), car elles mesurent deux choses voisines : l'une, le *maximum mensuel* dépassé une fois tous les 120 mois ; l'autre, le *colis individuel* dépassé une fois tous les 11 000 colis environ. Pour une longue période de retour, ces deux notions sont presque identiques.
 
 > ⚠️ **Les pièges de l'extrapolation.**
 > 1. **Le seuil** : toujours examiner la sensibilité à son choix. Une conclusion qui change radicalement avec le seuil n'est pas fiable.

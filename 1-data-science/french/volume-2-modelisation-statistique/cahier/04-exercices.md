@@ -60,7 +60,7 @@ print(resume.to_string())
 
 On revient à l'échelle des dollars par l'exponentielle (section 4.3.2 du livre : on obtient la **médiane**, et les bornes se transforment sans difficulté). Le creux de janvier, le plateau d'été et le pic de décembre ressortent clairement.
 
-**Étape 2 : le total de l'année, par simulation.** Les erreurs des douze mois sont **corrélées** : on ne peut pas simplement additionner les bornes mensuelles. On tire donc 2 000 trajectoires futures plausibles du modèle (en tirant nous-mêmes l'état initial et les chocs, pour que le résultat soit reproductible) et l'on additionne les 12 mois de chacune.
+**Étape 2 : le total de l'année, par simulation.** Les erreurs des douze mois sont **corrélées**, mais pas parfaitement : on ne peut ni additionner les bornes mensuelles, ni traiter les mois comme indépendants. On tire donc 2 000 trajectoires futures plausibles du modèle (en tirant nous-mêmes l'état initial et les chocs, pour que le résultat soit reproductible) et l'on additionne les 12 mois de chacune.
 
 ```python
 a_fin = final.predicted_state[:, -1]                      # loi de l'état caché juste après la dernière observation
@@ -365,9 +365,13 @@ Six chiffres d'affaires hebdomadaires (en centaines de \$) : $8,\,6,\,9,\,5,\,7,
 
 Pour chaque processus ($\varepsilon_t$ est un bruit blanc), dites s'il est stationnaire, et si non, quel remède appliquer : (a) $Y_t=5+\varepsilon_t$ ; (b) $Y_t=Y_{t-1}+\varepsilon_t$ ; (c) $Y_t=0{,}9\,Y_{t-1}+\varepsilon_t$ ; (d) $Y_t=2t+\varepsilon_t$ ; (e) $Y_t=1{,}1\,Y_{t-1}+\varepsilon_t$.
 
-**Exercice 3 ⭐ (prévoir avec un AR(1)).** Un processus suit $Y_t-10=0{,}8\,(Y_{t-1}-10)+\varepsilon_t$ avec $\sigma=2$. (a) Quelle est sa variance, et les autocorrélations $\rho(1),\rho(2),\rho(3)$ ? (b) On observe $Y_T=14$ : donnez les prévisions à 1, 2 et 3 pas, avec les demi-largeurs des intervalles à 95 %.
+### Exercice 4.3 ⭐ — Prévoir avec un AR(1) (sections 4.2.2 et 4.3.1 du livre)
 
-**Exercice 4 ⭐⭐ (MA(1) et inversibilité).** (a) Calculez $\rho(1)$ pour $\theta=0{,}8$, puis pour $\theta=1{,}25$. Que remarquez-vous ? (b) Montrez qu'un MA(1) ne peut jamais avoir $|\rho(1)|>0{,}5$. Si vous observez $r_1=0{,}6$ sur une longue série, que concluez-vous ?
+Un processus suit $Y_t-10=0{,}8\,(Y_{t-1}-10)+\varepsilon_t$ avec $\sigma=2$. (a) Quelle est sa variance, et les autocorrélations $\rho(1),\rho(2),\rho(3)$ ? (b) On observe $Y_T=14$ : donnez les prévisions à 1, 2 et 3 pas, avec les demi-largeurs des intervalles à 95 %.
+
+### Exercice 4.4 ⭐⭐ — MA(1) et inversibilité (section 4.2.2 du livre)
+
+(a) Calculez $\rho(1)$ pour $\theta=0{,}8$, puis pour $\theta=1{,}25$. Que remarquez-vous ? (b) Montrez qu'un MA(1) ne peut jamais avoir $|\rho(1)|>0{,}5$. Si vous observez $r_1=0{,}6$ sur une longue série, que concluez-vous ?
 
 ### Exercice 4.5 ⭐⭐ — Ljung-Box à la main (section 4.1.5 du livre)
 
@@ -381,9 +385,9 @@ Un modèle prévoit $\log(\text{ca})=7{,}60$ pour décembre, avec une erreur typ
 
 Sur l'apprentissage, le naïf saisonnier a une MAE de 150 \$. Le modèle A a une MAE de 120 \$ sur le test et le modèle B de 160 \$. (a) Calculez les MASE. (b) Pourquoi le MAPE est-il dangereux quand une valeur réelle est nulle ? (c) Pourquoi favorise-t-il les prévisions trop basses ?
 
-### Exercice 4.8 ⭐⭐ — Identifier un modèle (section 4.2.1 et 4.2.4 du livre)
+### Exercice 4.8 ⭐⭐ — Identifier un modèle (sections 4.2.1 et 4.2.4 du livre)
 
-Trois séries de 300 points, $X$, $Y$ et $Z$, ont été simulées avec des modèles ARMA différents. Voici leurs autocorrélations et autocorrélations partielles. **Identifiez** pour chacune le modèle le plus probable (type et ordre), puis vérifiez avec les critères d'information.
+Trois séries de 300 points, $X$, $Y$ et $Z$, ont été simulées avec des modèles ARMA différents. Voici leurs autocorrélations et autocorrélations partielles. **Identifiez** pour chacune le modèle le plus probable (type et ordre), puis vérifiez avec les critères d'information. (Pour jouer le jeu, ne lisez pas la ligne `mystere = ...` du code : elle contient la réponse.)
 
 ```python
 import warnings
@@ -440,7 +444,7 @@ Appliquez la démarche de 4.3 à la série `nb_commandes` (nombre de commandes p
 
 ### Corrigé 4.1
 
-Moyenne $=39/6=6{,}5$ ; écarts : $1{,}5;\,-0{,}5;\,2{,}5;\,-1{,}5;\,0{,}5;\,-2{,}5$ ; somme des carrés : $2{,}25+0{,}25+6{,}25+2{,}25+0{,}25+6{,}25=17{,}5$. **Décalage 1** : produits $(-0{,}5)(1{,}5)=-0{,}75$ ; $(2{,}5)(-0{,}5)=-1{,}25$ ; $(-1{,}5)(2{,}5)=-3{,}75$ ; $(0{,}5)(-1{,}5)=-0{,}75$ ; $(-2{,}5)(0{,}5)=-1{,}25$ ; somme $-7{,}75$, donc $r_1=-7{,}75/17{,}5\approx-0{,}443$. **Décalage 2** : $(2{,}5)(1{,}5)=3{,}75$ ; $(-1{,}5)(-0{,}5)=0{,}75$ ; $(0{,}5)(2{,}5)=1{,}25$ ; $(-2{,}5)(-1{,}5)=3{,}75$ ; somme $9{,}5$, donc $r_2\approx0{,}543$. On attendait un $r_1$ **négatif** : la série fait du « zigzag » (haut, bas, haut, bas) autour de sa moyenne, et un zigzag correspond à une corrélation négative entre deux mois consécutifs et positive à deux mois d'écart. Avec seulement six points, ces valeurs sont très incertaines (bande de $\pm0{,}8$).
+Moyenne $=39/6=6{,}5$ ; écarts : $1{,}5;\,-0{,}5;\,2{,}5;\,-1{,}5;\,0{,}5;\,-2{,}5$ ; somme des carrés : $2{,}25+0{,}25+6{,}25+2{,}25+0{,}25+6{,}25=17{,}5$. **Décalage 1** : produits $(-0{,}5)(1{,}5)=-0{,}75$ ; $(2{,}5)(-0{,}5)=-1{,}25$ ; $(-1{,}5)(2{,}5)=-3{,}75$ ; $(0{,}5)(-1{,}5)=-0{,}75$ ; $(-2{,}5)(0{,}5)=-1{,}25$ ; somme $-7{,}75$, donc $r_1=-7{,}75/17{,}5\approx-0{,}443$. **Décalage 2** : $(2{,}5)(1{,}5)=3{,}75$ ; $(-1{,}5)(-0{,}5)=0{,}75$ ; $(0{,}5)(2{,}5)=1{,}25$ ; $(-2{,}5)(-1{,}5)=3{,}75$ ; somme $9{,}5$, donc $r_2\approx0{,}543$. On attendait un $r_1$ **négatif** : la série fait du « zigzag » (haut, bas, haut, bas) autour de sa moyenne, et un zigzag correspond à une corrélation négative entre deux semaines consécutives et positive à deux semaines d'écart. Avec seulement six points, ces valeurs sont très incertaines (bande de $\pm0{,}8$).
 
 ```python
 import warnings
@@ -589,7 +593,7 @@ MASE A = 0.8 | MASE B = 1.067
 
 - **$X$** : ACF qui décroît lentement (0,73 ; 0,58 ; 0,43 ; 0,28…), PACF avec **un seul** pic net, au décalage 1 (0,74), puis des valeurs dans la bande : un **AR(1)**, de coefficient voisin de 0,74.
 - **$Z$** : ACF qui décroît, PACF de 0,69 puis 0,19 (au-dessus de la bande), puis dans la bande : un **AR(2)** est plausible (un AR(1) est possible : le deuxième pic est faible).
-- **$Y$** : PACF qui décroît avec alternance de signes ($0{,}60$ ; $-0{,}28$ ; $-0{,}27$ ; puis dans la bande) : une signature de **MA** ; mais l'ACF ($0{,}60$ ; $0{,}17$ ; puis $-0{,}19$, $-0{,}25$, $-0{,}23$ au-delà de la bande) ne s'arrête **pas** proprement après le décalage 2. Cette série est **ambiguë** à l'œil : un MA(2), mais peut-être un MA plus long ou un ARMA.
+- **$Y$** : PACF qui décroît avec alternance de signes ($0{,}60$ ; $-0{,}28$ ; $-0{,}27$ ; puis des valeurs au bord de la bande) : une signature de **MA** ; mais l'ACF ($0{,}60$ ; $0{,}17$ ; puis $-0{,}19$, $-0{,}25$, $-0{,}23$ au-delà de la bande) ne s'arrête **pas** proprement après le décalage 2. Cette série est **ambiguë** à l'œil : un MA(2), mais peut-être un MA plus long ou un ARMA.
 
 Voilà la réalité de l'identification : avec 300 points, les autocorrélations estimées fluctuent d'environ $\pm0{,}11$, et les signatures théoriques de la figure de 4.2.1 se brouillent. D'où le rôle des critères d'information, qui comparent les modèles candidats **entre eux** :
 
@@ -653,7 +657,7 @@ phi = 0.9 : rho_W(1) simulé = -0.052   | théorie -(1-phi)/2 = -0.050
 (a) **Date 1.** $P_{1|0}=12$, $F_1=12+9=21$, $K_1=12/21=0{,}5714$, $v_1=56-50=6$, $a_{1|1}=50+0{,}5714\times6=53{,}43$, $P_{1|1}=12\times\dfrac{9}{21}=5{,}143$. **Date 2.** $P_{2|1}=5{,}143+3=8{,}143$, $F_2=17{,}143$, $K_2=8{,}143/17{,}143=0{,}475$, $v_2=52-53{,}43=-1{,}43$, $a_{2|2}=53{,}43+0{,}475\times(-1{,}43)=52{,}75$, $P_{2|2}=8{,}143\times\dfrac{9}{17{,}143}=4{,}275$. (b) En régime permanent, la variance prédite $p$ vérifie $p=\dfrac{p\sigma_\varepsilon^2}{p+\sigma_\varepsilon^2}+\sigma_\eta^2$, soit $p^2=\sigma_\eta^2\,p+\sigma_\eta^2\sigma_\varepsilon^2$, donc $p=\dfrac{3+\sqrt{9+4\times27}}2=\dfrac{3+\sqrt{117}}2\approx6{,}908$ et $K_\infty=\dfrac{p}{p+9}\approx0{,}434$. (c) Le lissage exponentiel simple de paramètre $\alpha=K_\infty\approx0{,}43$.
 
 ```python
-r = kalman_niveau_local(np.array([56.0, 52.0]), s2_eps=9.0, s2_eta=3.0, a0=50.0, P0=12.0)     # fonction définie en 4.5.3
+r = kalman_niveau_local(np.array([56.0, 52.0]), s2_eps=9.0, s2_eta=3.0, a0=50.0, P0=12.0)     # fonction de l'application 4.2
 print(pd.DataFrame({k: r[k] for k in ["P_pred", "F", "K", "v", "a_filtre", "P_filtre"]}, index=[1, 2]).round(4).to_string())
 p_inf = (3 + np.sqrt(9 + 4 * 27)) / 2
 print("régime permanent : p =", round(p_inf, 4), "| K_inf =", round(p_inf / (p_inf + 9), 4))

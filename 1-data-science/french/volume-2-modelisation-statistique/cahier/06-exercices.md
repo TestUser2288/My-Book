@@ -291,7 +291,7 @@ pour 5 000 nouveaux clients : gain attendu +3656 $ ; dans 95 % des scénarios le
 
 *Lecture.* L'offre est très probablement rentable (96 %), mais le gain par client reste modeste (0,73 \$) et l'intervalle à 90 % s'approche de zéro. **À faire :** refaites le calcul avec un coût de 2 \$ et une marge de 25 % ; que devient la probabilité de rentabilité ?
 
-**Étape 3 — les méthodes de simulation.** Trois variantes d'un même calcul, pour comparer leur précision.
+**Étape 3 — les méthodes de simulation.** Deux variantes d'un même calcul, la probabilité $P(Z>4)$ d'une loi normale standard, pour comparer leur précision.
 
 ```python
 rng = np.random.default_rng(628)
@@ -751,7 +751,7 @@ observé            0.00533  ( 53.3 fois l'indépendance ; une fois tous les    
 
 ## Exercices
 
-> 🧭 Cherchez d'abord à la main (ou sur papier), vérifiez ensuite par le code, et seulement après lisez le corrigé. ⭐ = application directe, ⭐⭐ = raisonnement, ⭐⭐⭐ = synthèse. Les exercices 6.8 à 6.10 réutilisent les fonctions de la préparation (`metropolis_1d`, `ess`, `split_rhat`).
+> 🧭 Cherchez d'abord à la main (ou sur papier), vérifiez ensuite par le code, et seulement après lisez le corrigé. ⭐ = application directe, ⭐⭐ = raisonnement, ⭐⭐⭐ = synthèse. Les exercices 6.9 et 6.10 réutilisent les fonctions de la préparation (`metropolis_1d`, `ess`, `split_rhat`).
 
 ### Exercice 6.1 ⭐ — Bêta-binomial (section 6.1)
 
@@ -907,7 +907,7 @@ E[max] estimée : 0.6682  ± 0.0015 (IC95) | exacte : 0.6667
 P(U1 + U2 > 1,5) estimée : 0.1265 ± 0.0021 | exacte : 0.1250
 ```
 
-L'intervalle de confiance de Monte-Carlo contient la valeur exacte dans chaque cas (dans 95 % des répétitions de l'expérience, en moyenne).
+Pour (c), l'intervalle de confiance de Monte-Carlo contient la valeur exacte. Pour (b), il la manque de très peu : sa borne inférieure est 0,66670, la valeur exacte 0,66667. Rien d'anormal : un intervalle à 95 % manque la vérité dans environ 5 % des répétitions de l'expérience.
 
 ### Corrigé 6.6
 
@@ -1025,7 +1025,7 @@ R-chapeau avec les 1 500 points : 1.142 | sans les 300 premiers : 1.063
 ESS théorique par chaîne (phi = 0,99) : 6 sur 1 200 points
 ```
 
-L'ESS calculée est proche de la théorie. Pour $\varphi=0{,}99$, la chaîne est si lente que l'ESS d'une chaîne de 1 200 points est de l'ordre de 6 seulement : le $\widehat R$ **détecte le problème** (valeur nettement supérieure à 1,01, quoi qu'on fasse), parce que chaque chaîne n'a pas eu le temps de quitter son voisinage de départ. C'est exactement la situation où il faut **allonger** ou **reparamétriser**.
+L'ESS calculée est proche de la théorie. Pour $\varphi=0{,}99$, la chaîne est si lente que l'ESS d'une chaîne de 1 200 points est de l'ordre de 6 seulement : le $\widehat R$ **détecte le problème** (valeur nettement supérieure à 1,01, quoi qu'on fasse), parce qu'aucune chaîne n'a eu le temps d'explorer toute la loi. C'est exactement la situation où il faut **allonger** ou **reparamétriser**.
 
 ### Corrigé 6.11
 
