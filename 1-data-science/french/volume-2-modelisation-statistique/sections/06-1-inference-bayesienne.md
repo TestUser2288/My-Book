@@ -105,7 +105,7 @@ Les statisticiens disent que la loi Bêta est **conjuguée** à la loi binomiale
 
 $$\boxed{a_{\text{post}}=a+\underbrace{y}_{\text{succès}},\qquad b_{\text{post}}=b+\underbrace{n-y}_{\text{échecs}}.}$$
 
-On peut donc voir $a$ et $b$ comme des **pseudo-observations** : $\mathrm{Beta}(a,b)$ est l'a priori qu'aurait quelqu'un qui aurait déjà vu $a-1$ succès et $b-1$ échecs. Notre exemple : $\mathrm{Beta}(1,1)$ puis $y=7,\ n=10$, donc $\theta\mid y\sim\mathrm{Beta}(8,4)$, de moyenne $8/12\approx0{,}667$.
+On peut donc voir $a$ et $b$ comme des **pseudo-observations** : $\mathrm{Beta}(a,b)$ est l'a priori qu'aurait quelqu'un qui, parti d'un a priori plat, aurait déjà vu $a-1$ succès et $b-1$ échecs. Notre exemple : $\mathrm{Beta}(1,1)$ puis $y=7,\ n=10$, donc $\theta\mid y\sim\mathrm{Beta}(8,4)$, de moyenne $8/12\approx0{,}667$.
 
 > 📐 **L'espérance a posteriori est une moyenne pondérée.** La moyenne a posteriori vaut
 > $$\mathbb E[\theta\mid y]=\frac{a+y}{a+b+n}=\underbrace{\frac{a+b}{a+b+n}}_{w}\cdot\underbrace{\frac{a}{a+b}}_{\text{moyenne a priori}}+\underbrace{\frac{n}{a+b+n}}_{1-w}\cdot\underbrace{\frac{y}{n}}_{\hat\theta_{\text{EMV}}}.$$
@@ -301,7 +301,7 @@ C'est la grande critique adressée à la méthode : « *l'a priori est subjectif
 
 **Quatre a priori pour une probabilité de rachat $\theta$.**
 
-| A priori | Paramètres | Ce qu'il dit | Pseudo-observations |
+| A priori | Paramètres | Ce qu'il dit | Poids $a+b$ |
 |---|---|---|---|
 | Uniforme | $\mathrm{Beta}(1,1)$ | « je n'ai aucune idée » | 2 |
 | Jeffreys | $\mathrm{Beta}(\tfrac12,\tfrac12)$ | invariant par reparamétrisation (plus de poids aux bords) | 1 |
@@ -358,11 +358,11 @@ fréquence observée sur les 10 premiers : 0.3 | sur les 100 : 0.55 | sur les 10
 
 Lisons ce tableau par bloc :
 
-- **$n=10$** : les a priori comptent *beaucoup*. Les quatre résultats diffèrent nettement, et l'a priori « faux » (qui croit à 10 %) tire fortement la moyenne vers le bas.
+- **$n=10$** : les a priori comptent *beaucoup*. Les moyennes a posteriori vont de 0,167 à 0,460, et l'a priori « faux » (qui croit à 10 %) tire fortement la moyenne vers le bas.
 - **$n=100$** : les écarts se réduisent, mais l'a priori faux pèse encore.
 - **$n=1\,015$** : les quatre moyennes a posteriori sont **quasiment égales** (à moins d'un point de pourcentage près : 0,560 à 0,569), même celle de l'a priori faux. L'a priori a été « oublié ».
 
-> 🧪 **C'est un théorème, pas seulement une observation.** Quand $n\to\infty$, tant que l'a priori n'attribue pas une probabilité nulle à la vraie valeur de $\theta$, la loi a posteriori se concentre autour de la vraie valeur, et sa forme devient celle d'une loi normale (théorème de Bernstein-von Mises). Autrement dit : **avec assez de données, des personnes aux a priori différents finissent par être d'accord**. C'est l'argument le plus fort en faveur de la méthode. L'argument le plus fort contre : avec *peu* de données, la conclusion dépend de l'a priori, et il faut alors **le dire**.
+> 🧪 **C'est un théorème, pas seulement une observation.** Quand $n\to\infty$, tant que l'a priori n'attribue pas une probabilité nulle au voisinage de la vraie valeur de $\theta$, la loi a posteriori se concentre autour de la vraie valeur, et sa forme devient celle d'une loi normale (théorème de Bernstein-von Mises). Autrement dit : **avec assez de données, des personnes aux a priori différents finissent par être d'accord**. C'est l'argument le plus fort en faveur de la méthode. L'argument le plus fort contre : avec *peu* de données, la conclusion dépend de l'a priori, et il faut alors **le dire**.
 
 > ⚠️ **Trois règles d'hygiène.**
 > 1. **Toujours dire quel a priori a été utilisé**, et le justifier en une phrase.
@@ -413,7 +413,7 @@ print(pd.DataFrame(lignes).to_string(index=False))
    0.50 0.958   0.958        0.958
 ```
 
-Pour $\theta$ proche de 0 (5 % ou 10 %), l'intervalle de Wald est très en dessous de 95 % : il ne couvre la vraie valeur que dans 78 % à 81 % des cas (c'est le défaut connu qu'on avait signalé au volume I). L'intervalle de crédibilité à a priori uniforme, lui, reste dans une fourchette de 93 % à 97 %, ce qui n'a rien d'évident : *il a été construit sans aucun souci de couverture*. Remarquez aussi que sa couverture est **identique** à celle de l'intervalle de Wilson, dans les quatre lignes : ce n'est pas un hasard, les deux intervalles ne diffèrent que de 0,002 au plus pour $n=30$ et décident de la même façon pour chaque valeur possible du nombre de succès. L'approche bayésienne et le meilleur intervalle fréquentiste se rejoignent. C'est un résultat général : sous des hypothèses douces, les intervalles de crédibilité des modèles réguliers ont une bonne couverture fréquentiste quand $n$ est assez grand.
+Pour $\theta$ proche de 0 (5 % ou 10 %), l'intervalle de Wald est très en dessous de 95 % : il ne couvre la vraie valeur que dans 78 % à 81 % des cas (c'est le défaut connu qu'on avait signalé au volume I). L'intervalle de crédibilité à a priori uniforme, lui, reste dans une fourchette de 93 % à 97 %, ce qui n'a rien d'évident : *il a été construit sans aucun souci de couverture*. Remarquez aussi que sa couverture est **identique** à celle de l'intervalle de Wilson, dans les quatre lignes : ce n'est pas un hasard, pour $n=30$, les bornes des deux intervalles ne diffèrent que d'environ 0,002 au plus et, pour ces quatre valeurs de $\theta$, ils décident de la même façon pour chaque valeur possible du nombre de succès. L'approche bayésienne et le meilleur intervalle fréquentiste se rejoignent. C'est un résultat général : sous des hypothèses douces, les intervalles de crédibilité des modèles réguliers ont une bonne couverture fréquentiste quand $n$ est assez grand.
 
 ### 6.1.8 Autres couples conjugués : Poisson-Gamma et Normal-Normal
 
@@ -446,7 +446,7 @@ a posteriori Gamma(2087, taux 504.5) : moyenne 4.137, IC95 [3.961 ; 4.316]
 variance observée / moyenne observée = 3.32   (vaudrait 1 pour une vraie loi de Poisson)
 ```
 
-L'intervalle est étroit : on est « sûr » de $\lambda$ à 0,18 près environ. Mais regardons la dispersion : pour une vraie loi de Poisson, variance et moyenne sont égales (volume I, section 2.2) ; ici le rapport variance/moyenne vaut 3,32, soit **plus de trois fois** la valeur attendue. Les clients sont *hétérogènes* (certains commandent beaucoup, d'autres peu), et le modèle de Poisson, qui suppose le même $\lambda$ pour tous, est **faux**. L'intervalle est donc trop étroit, **et le calcul bayésien ne nous l'a pas dit**. Il ne le dit jamais tout seul : un a posteriori est toujours *conditionnel à la validité du modèle*. Nous verrons en 6.4.2 comment vérifier un modèle et en réparer un (c'est aussi le sujet de la section 2.6 pour les modèles surdispersés).
+L'intervalle est étroit : on est « sûr » de $\lambda$ à 0,18 près environ. Mais regardons la dispersion : pour une vraie loi de Poisson, variance et moyenne sont égales (volume I, section 2.2) ; ici le rapport variance/moyenne vaut 3,32, soit **plus de trois fois** la valeur attendue. Les clients sont *hétérogènes* (certains commandent beaucoup, d'autres peu), et le modèle de Poisson, qui suppose le même $\lambda$ pour tous, est **faux**. L'intervalle est donc trop étroit, **et le calcul bayésien ne nous l'a pas dit**. Il ne le dit jamais tout seul : un a posteriori est toujours *conditionnel à la validité du modèle*. Nous verrons en 6.4.2 comment vérifier un modèle et en réparer un (c'est aussi le sujet de la section 2.3.3 sur la surdispersion).
 
 > ⚠️ **Le piège le plus fréquent de la modélisation bayésienne.** Un a posteriori très étroit ne prouve **pas** qu'on est sûr de soi : il prouve qu'on est sûr *si le modèle est juste*. Un modèle faux produit des intervalles étroits et faux, avec la même élégance.
 
@@ -458,12 +458,12 @@ On additionne des **précisions** (l'inverse des variances) et on fait une moyen
 > $$-\tfrac12\left[\mu^2\left(\tfrac1{\tau_0^2}+\tfrac n{\sigma^2}\right)-2\mu\left(\tfrac{\mu_0}{\tau_0^2}+\tfrac{n\bar y}{\sigma^2}\right)\right]+\text{cte}.$$
 > Un polynôme du second degré en $\mu$ dans l'exponentielle est une densité normale ; en « complétant le carré », on lit sa précision $\frac1{\tau_n^2}$ (le coefficient de $\mu^2$) et sa moyenne $\mu_n$ (le rapport entre le coefficient de $\mu$ et celui de $\mu^2$). $\square$
 
-*Exemple à la main.* On s'intéresse à $\mu$ = logarithme du panier moyen d'un client. Supposons $\sigma=0{,}35$ connu (hypothèse de confort, qu'on lèvera en 6.3), un a priori $\mathcal N(4{,}0;\ 0{,}5^2)$, et $n=5$ clients de moyenne $\bar y=4{,}4$. Les précisions valent $1/0{,}5^2=4$ pour l'a priori et $5/0{,}35^2=40{,}82$ pour les données. Précision totale : $44{,}82$, donc $\tau_n=1/\sqrt{44{,}82}=0{,}149$. Moyenne : $\mu_n=\dfrac{4\times4{,}0+40{,}82\times4{,}4}{44{,}82}=\dfrac{16+179{,}6}{44{,}82}=4{,}364$. Les données (91 % du poids) l'emportent largement.
+*Exemple à la main.* On s'intéresse à $\mu$ = moyenne du logarithme du panier moyen d'un client. Supposons $\sigma=0{,}35$ connu (hypothèse de confort, qu'on lèvera en 6.3), un a priori $\mathcal N(4{,}0;\ 0{,}5^2)$, et $n=5$ clients de moyenne $\bar y=4{,}4$. Les précisions valent $1/0{,}5^2=4$ pour l'a priori et $5/0{,}35^2=40{,}82$ pour les données. Précision totale : $44{,}82$, donc $\tau_n=1/\sqrt{44{,}82}=0{,}149$. Moyenne : $\mu_n=\dfrac{4\times4{,}0+40{,}82\times4{,}4}{44{,}82}=\dfrac{16+179{,}6}{44{,}82}=4{,}364$. Les données (91 % du poids) l'emportent largement.
 
 Sur les 449 acheteurs du canal Boutique, la moyenne du log-panier est 4,2183 ; avec les mêmes hypothèses, l'a posteriori de $\mu$ est $\mathcal N(4{,}2181;\ 0{,}0165^2)$, d'intervalle à 95 % [4,1857 ; 4,2504].
 
 ```python hide
-# Vérification du calcul à la main, puis application aux 504 clients de la boutique
+# Vérification du calcul à la main, puis application aux 449 acheteurs de la boutique
 def normal_normal(mu0, tau0, sigma, ybar, n):
     prec = 1 / tau0**2 + n / sigma**2
     return (mu0 / tau0**2 + n * ybar / sigma**2) / prec, 1 / np.sqrt(prec)

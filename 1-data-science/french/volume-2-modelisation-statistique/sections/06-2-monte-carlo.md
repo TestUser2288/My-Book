@@ -126,7 +126,7 @@ print(f"\npente de log(écart-type) en fonction de log(n) : {pente:.3f}   (théo
 pente de log(écart-type) en fonction de log(n) : -0.508   (théorie : -0.5)
 ```
 
-La pente de $\log(\text{écart-type})$ en fonction de $\log n$ vaut $-0{,}508$, presque exactement $-1/2$ : doubler le nombre de chiffres décimaux coûte un facteur $10^4$ en simulations.
+La pente de $\log(\text{écart-type})$ en fonction de $\log n$ vaut $-0{,}508$, presque exactement $-1/2$ : gagner deux décimales coûte un facteur $10^4$ en simulations.
 
 ```python hide
 import matplotlib
@@ -286,7 +286,7 @@ L'inversion est parfaite quand on connaît $F^{-1}$ (exponentielle, Weibull, Cau
 1. tirer $X\sim g$ et $U\sim\mathcal U(0,1)$ indépendants ;
 2. **accepter** $X$ si $U\le \dfrac{f(X)}{M\,g(X)}$, sinon recommencer.
 
-> 📐 **Théorème.** Les valeurs acceptées ont pour densité $f$, et la probabilité d'acceptation est $1/M$.
+> 📐 **Théorème.** Les valeurs acceptées ont pour densité $f$, et la probabilité d'acceptation est $1/M$ (pour $f$ normalisée).
 >
 > *Démonstration.* La probabilité d'accepter un tirage $X\in dx$ est $g(x)\,dx\cdot\dfrac{f(x)}{Mg(x)}=\dfrac{f(x)}{M}dx$. Sommée sur $x$, elle vaut $\int\dfrac{f}{M}=\dfrac1M$ : c'est la probabilité d'acceptation. La densité de $X$ **sachant qu'il est accepté** est donc $\dfrac{f(x)/M}{1/M}=f(x)$. $\square$
 
@@ -322,7 +322,7 @@ Quand on cherche la probabilité d'un événement **rare**, simuler naïvement e
 
 L'idée de l'échantillonnage préférentiel : **tirer là où l'événement se produit**, puis **corriger** le biais par des poids. Pour estimer $\mathbb E_f[g(X)]=\int g(x)f(x)dx$, on tire $X_i\sim h$ (une autre densité, qui charge davantage la zone d'intérêt) et on écrit
 $$\int g(x)f(x)dx=\int g(x)\frac{f(x)}{h(x)}h(x)dx=\mathbb E_h\!\left[g(X)\,w(X)\right],\qquad w=\frac fh .$$
-L'estimateur $\hat\theta=\frac1n\sum g(X_i)w(X_i)$ est donc **sans biais** (même démonstration : un changement de variable dans l'intégrale), pourvu que $h>0$ partout où $gf\ne0$. Pour $P(Z>4)$, on choisit $h=\mathcal N(4,1)$ : la moitié des tirages dépasse 4.
+L'estimateur $\hat\theta=\frac1n\sum g(X_i)w(X_i)$ est donc **sans biais** (la ligne ci-dessus en est la démonstration : on multiplie et on divise par $h$ dans l'intégrale), pourvu que $h>0$ partout où $gf\ne0$. Pour $P(Z>4)$, on choisit $h=\mathcal N(4,1)$ : la moitié des tirages dépasse 4.
 
 ```python hide
 def naif(n, rng):
@@ -463,7 +463,7 @@ variable de contrôle 0.746816 -0.000008    0.000942         49.671695
 stratifié            0.746838  0.000013    0.000645        105.946234
 ```
 
-Les quatre méthodes sont (à peu près) **sans biais** (la colonne `biais` est de l'ordre de l'erreur de simulation : l'écart-type d'une moyenne de 500 répétitions est d'environ 0,0003), mais leurs écarts-types diffèrent : la colonne `gain de variance` dit combien de fois moins de tirages on aurait pu faire pour la même précision. Les antithétiques gagnent un facteur 26 (écart-type divisé par 5), la variable de contrôle un facteur 50, et la stratification un facteur 106 (écart-type divisé par 10). Elles sont ici très efficaces parce que la fonction est lisse et monotone. Dans des problèmes réels à haute dimension, le gain est plus modeste, mais jamais négligeable : **un peu de réflexion avant de simuler vaut souvent mieux qu'un facteur 100 de calcul**.
+Les quatre méthodes sont (à peu près) **sans biais** (la colonne `biais` est de l'ordre de l'erreur de simulation : pour la méthode naïve, l'écart-type d'une moyenne de 500 répétitions est d'environ 0,0003), mais leurs écarts-types diffèrent : la colonne `gain de variance` dit combien de fois moins de tirages on aurait pu faire pour la même précision. Les antithétiques gagnent un facteur 26 (écart-type divisé par 5), la variable de contrôle un facteur 50, et la stratification un facteur 106 (écart-type divisé par 10). Elles sont ici très efficaces parce que la fonction est lisse et monotone. Dans des problèmes réels à haute dimension, le gain est plus modeste, et il peut disparaître si la technique ne convient pas à la fonction. La leçon demeure : **un peu de réflexion avant de simuler vaut souvent mieux qu'un facteur 100 de calcul**.
 
 ### 6.2.7 Le bootstrap et le bootstrap bayésien : deux Monte-Carlo que vous connaissez déjà
 

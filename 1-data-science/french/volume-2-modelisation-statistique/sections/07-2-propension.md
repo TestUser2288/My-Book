@@ -1,6 +1,6 @@
 ## 7.2 Scores de propension : comparer ce qui est comparable
 
-> 💡 **Intuition.** la gérante n'a pas tiré au sort ; elle a **choisi** à qui envoyer l'offre. Mais en observant comment elle a choisi (engagement, âge, canal), on peut reconstituer, pour chaque client, la **probabilité** qu'il ait reçu l'offre : son *score de propension*. Deux clients qui avaient la **même** probabilité de recevoir l'offre, dont l'un l'a reçue et l'autre non, sont presque comme deux clients tirés au sort : la différence entre eux, c'est la chance. Le score de propension résume en **un seul nombre** tout ce qui a guidé le choix.
+> 💡 **Intuition.** La gérante n'a pas tiré au sort ; elle a **choisi** à qui envoyer l'offre. Mais en observant comment elle a choisi (engagement, âge, canal), on peut reconstituer, pour chaque client, la **probabilité** qu'il ait reçu l'offre : son *score de propension*. Deux clients qui avaient la **même** probabilité de recevoir l'offre, dont l'un l'a reçue et l'autre non, sont presque comme deux clients tirés au sort : la différence entre eux, c'est la chance. Le score de propension résume en **un seul nombre** tout ce qui a guidé le choix.
 
 Nous poursuivons l'étude de la section 7.1.9 : le fichier `ch07-observationnel.csv`, 4 000 clients, et le critère de la porte dérobée, satisfait par l'ensemble $S=\{\text{âge},\text{canal},\text{engagement}\}$. L'ajustement par régression y a donné une estimation proche de la vérité. Pourquoi aller plus loin ? Pour trois raisons : la régression suppose une **forme** particulière pour le lien entre covariables et résultat ; elle ne dit rien sur le **chevauchement** entre traités et non-traités (peut-on réellement comparer ces clients ?) ; et elle ne permet pas de cibler explicitement l'ATE ou l'ATT.
 
@@ -156,7 +156,7 @@ effet estimé par appariement (ATT) : 14.41 $   | ATT vrai : 16.64
 
 Presque tous les traités (1 843 sur 1 850) ont trouvé un voisin acceptable, et l'estimation (14,4 \$) est du bon ordre de grandeur face à l'ATT vrai (16,6 \$), sans être exacte : combien faut-il s'en méfier ? C'est la question de l'incertitude.
 
-Pour l'incertitude, la formule de la variance n'est pas simple (la procédure inclut l'estimation du score *et* l'appariement). On utilise donc le **bootstrap** (volume I, section 3.3.5) en **refaisant toute la procédure** sur chaque échantillon rééchantillonné : c'est la bonne façon de tenir compte de toutes les sources d'aléa.
+Pour l'incertitude, la formule de la variance n'est pas simple (la procédure inclut l'estimation du score *et* l'appariement). Une solution courante est le **bootstrap** (volume I, section 3.3.5), en **refaisant toute la procédure** sur chaque échantillon rééchantillonné, pour tenir compte de toutes les sources d'aléa. En toute rigueur, pour l'appariement au plus proche voisin, le bootstrap n'est qu'une approximation : Abadie et Imbens (2008) ont montré qu'il peut se tromper, même sur de grands échantillons, et ont proposé une formule de variance dédiée. Lisez l'intervalle ci-dessous comme un ordre de grandeur.
 
 ```python hide
 def ps_et_appariement(df):
@@ -332,7 +332,7 @@ ATE par IPW avec poids tronqués à [1.06 ; 7.4] : 17.52
 
 Les poids sont inégaux (de 1 à près de 30, avec une médiane voisine de 1,6), mais pas dramatiquement : l'effectif effectif est d'environ 1 260 pour les 1 850 traités et 1 510 pour les 2 150 témoins, soit une perte d'information de l'ordre d'un quart à un tiers. Le bon chevauchement évite le pire ; si quelques poids dépassaient 50 ou 100, on tronquerait ou on restreindrait la population, au prix d'un léger biais pour gagner beaucoup de stabilité.
 
-Notez que **la troncature a fait passer l'estimation de 14,4 à 17,5 \$** : l'IPW est sensible à quelques poids élevés. C'est son talon d'Achille : un estimateur sans biais, mais **plus variable** que la régression. Mesurons cette variabilité avec le bootstrap, en réestimant le score à chaque rééchantillonnage.
+Notez que **la troncature a fait passer l'estimation de 14,4 à 17,5 \$** : l'IPW est sensible à quelques poids élevés. C'est son talon d'Achille : un estimateur presque sans biais, mais **plus variable** que la régression. Mesurons cette variabilité avec le bootstrap, en réestimant le score à chaque rééchantillonnage.
 
 ```python hide
 def ipw_ate_att(df):
@@ -383,9 +383,6 @@ print("figure enregistrée")
 ```text
 figure enregistrée
 ```
-On trouve **14,9 \$** (erreur-type bootstrap 2,4 \$ ; intervalle de confiance à 95 % de 10,1 à 19,7 \$), pour une vérité de 15,5 \$.
-
-
 
 ![Graphique de Love : la différence moyenne standardisée de chaque covariable avant et après pondération par l'inverse du score ; la bande grise marque l'intervalle de ±0,1.](figures/ch07-love.png)
 
@@ -401,7 +398,7 @@ où $\hat\mu_t(x)$ est l'espérance estimée du résultat sous le traitement $t$
 
 > 📐 **Pourquoi « doublement » ?** Si $\hat\mu_t=\mu_t$ (modèle de résultat correct), les résidus $Y-\mu_t(X)$ sont de moyenne nulle à $X$ et $T$ fixés, donc le terme de correction s'annule en espérance quel que soit $e$, et il reste $\mathbb E[\mu_1-\mu_0]=\text{ATE}$. Si au contraire $\hat e=e$ (score correct), le terme de correction compense exactement l'erreur d'un mauvais modèle de résultat : $\mathbb E\big[\tfrac{T}{e}(Y-\hat\mu_1)\big]=\mathbb E[Y(1)-\hat\mu_1(X)]$, ce qui annule le biais de $\hat\mu_1$. Dans les deux cas, on retrouve $\mathbb E[Y(1)]-\mathbb E[Y(0)]$.
 
-Mettons cette promesse à l'épreuve avec une **expérience** : on estime l'ATE de quatre façons, en rendant volontairement mauvais l'un des deux modèles. Un « mauvais » modèle de résultat est ici un modèle qui ignore les covariables (une constante par groupe) ; un « mauvais » modèle d'attribution est un score constant (il ignore le ciblage).
+Mettons cette promesse à l'épreuve avec une **expérience** : on estime l'ATE dans quatre configurations, en rendant volontairement mauvais l'un des deux modèles, l'autre, ou les deux. Un « mauvais » modèle de résultat est ici un modèle qui ignore les covariables (une constante par groupe) ; un « mauvais » modèle d'attribution est un score constant (il ignore le ciblage).
 
 ```python hide-code
 X = np.column_stack([np.ones(len(d)), d["age"], (d["canal"] == "Réseaux"), (d["canal"] == "Site"), d["engagement"]]).astype(float)
@@ -471,6 +468,8 @@ print(f"ATE vrai : {ate_vrai:.2f}")
 ATE doublement robuste : 14.89   erreur-type bootstrap : 2.44   IC 95 % : [10.1 ; 19.7]
 ATE vrai : 15.53
 ```
+
+On trouve **14,9 \$** (erreur-type bootstrap 2,4 \$ ; intervalle de confiance à 95 % de 10,1 à 19,7 \$), pour une vérité de 15,5 \$.
 
 Récapitulons toutes les estimations de l'**ATE** et de l'**ATT** de la section, face à la vérité :
 

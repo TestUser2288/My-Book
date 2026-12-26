@@ -337,7 +337,7 @@ soit environ 1 client de plus qui rachète pour 8.2 offres envoyées
 
 
 
-Même question avec un modèle logistique (chapitre 2, section 2.2). Attention : le coefficient de la régression est un **rapport de cotes** (échelle logarithmique), pas une différence de probabilités. Pour retrouver une différence de probabilités, on calcule l'**effet marginal moyen** :
+Même question avec un modèle logistique (chapitre 2, section 2.2). Attention : le coefficient de la régression est le **logarithme d'un rapport de cotes**, pas une différence de probabilités. Pour retrouver une différence de probabilités, on calcule l'**effet marginal moyen** :
 
 ```python
 import statsmodels.formula.api as smf
@@ -672,7 +672,7 @@ effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement
 ```python hide
 fig, ax = plt.subplots(figsize=(8, 3.6))
 fig.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.01)
-pos = {"Âge": (0, 1.0), "Canal": (0, -0.5), "Engagement": (1.5, 0.25),
+pos = {"Âge": (0, 1.0), "Canal": (0, -0.5), "Engagement": (0.75, 0.25),
        "Offre": (3, 1.0), "Dépense": (3, -0.5)}
 aretes = [("Âge", "Engagement"), ("Canal", "Engagement"), ("Âge", "Offre"), ("Canal", "Offre"),
           ("Engagement", "Offre"), ("Âge", "Dépense"), ("Canal", "Dépense"), ("Engagement", "Dépense"),
@@ -718,7 +718,7 @@ print(f"\nvérité : ATE = {ate_vrai:.1f}   ATT = {att_vrai:.1f}")
 vérité : ATE = 15.5   ATT = 16.6
 ```
 
-Voilà la leçon en une table : tant que l'**engagement** manque, l'estimation reste entre 46 et 51 \$, **plus de trois fois** la vérité (15,5 \$), et ajouter l'âge et le canal, variables pourtant « sensées », n'y change presque rien. Dès que l'engagement est inclus, l'estimation tombe près de la vérité et son intervalle de confiance (de 11,0 à 18,7) contient la vérité (15,5). Le **bon ensemble** n'est pas « le plus grand possible » mais celui qui bloque les chemins de confusion.
+Voilà la leçon en une table : tant que l'**engagement** manque, l'estimation reste entre 46 et 51 \$, **environ trois fois** la vérité (15,5 \$), et ajouter l'âge et le canal, variables pourtant « sensées », n'y change presque rien. Dès que l'engagement est inclus, l'estimation tombe près de la vérité et son intervalle de confiance (de 11,0 à 18,7) contient la vérité (15,5). Le **bon ensemble** n'est pas « le plus grand possible » mais celui qui bloque les chemins de confusion.
 
 > ⚠️ **Deux pièges de cet exemple.** (1) Le critère suppose que l'on a **mesuré** tous les facteurs de confusion. Ici, l'engagement est observé ; s'il ne l'était pas, aucun ajustement ne pourrait corriger le biais (c'est le sujet de 7.4). (2) Dans une régression linéaire, le coefficient de l'offre est une moyenne **pondérée** des effets individuels : lorsque l'effet varie d'un client à l'autre (ici, il est plus fort sur Réseaux), elle ne coïncide pas exactement avec l'ATE. C'est une raison, parmi d'autres, d'utiliser les méthodes de la section 7.2 qui visent explicitement l'ATE ou l'ATT.
 

@@ -96,7 +96,7 @@ Quand la proposition est **symétrique** ($q(\theta'\mid\theta)=q(\theta\mid\the
 >
 > *Démonstration.* Pour $\theta\neq\theta'$, la densité de transition est $K(\theta,\theta')=q(\theta'\mid\theta)\,\alpha(\theta,\theta')$. Alors
 > $$\pi(\theta)K(\theta,\theta')=\pi(\theta)\,q(\theta'\mid\theta)\,\min\!\left(1,\frac{\pi(\theta')q(\theta\mid\theta')}{\pi(\theta)q(\theta'\mid\theta)}\right)=\min\bigl(\pi(\theta)q(\theta'\mid\theta),\ \pi(\theta')q(\theta\mid\theta')\bigr).$$
-> L'expression de droite est **symétrique** en $(\theta,\theta')$ : elle est égale à $\pi(\theta')K(\theta',\theta)$. C'est le bilan détaillé. Il reste à vérifier la stationnarité : pour tout ensemble $A$, $\int\pi(\theta)K(\theta,A)\,d\theta=\int_A\left[\int\pi(\theta)K(\theta,\theta')d\theta\right]d\theta'+(\text{mass du rejet})$. Grâce au bilan détaillé, le crochet vaut $\pi(\theta')\int K(\theta',\theta)d\theta=\pi(\theta')\bigl(1-r(\theta')\bigr)$, où $r(\theta')$ est la probabilité de rejet en $\theta'$ ; la part de la chaîne qui reste sur place (probabilité $r(\theta)$ en chaque $\theta$) apporte exactement $\int_A\pi(\theta')r(\theta')d\theta'$. La somme redonne $\int_A\pi$. $\square$
+> L'expression de droite est **symétrique** en $(\theta,\theta')$ : elle est égale à $\pi(\theta')K(\theta',\theta)$. C'est le bilan détaillé. Il reste à vérifier la stationnarité : pour tout ensemble $A$, $\int\pi(\theta)K(\theta,A)\,d\theta=\int_A\left[\int\pi(\theta)K(\theta,\theta')d\theta\right]d\theta'+(\text{masse du rejet})$. Grâce au bilan détaillé, le crochet vaut $\pi(\theta')\int K(\theta',\theta)d\theta=\pi(\theta')\bigl(1-r(\theta')\bigr)$, où $r(\theta')$ est la probabilité de rejet en $\theta'$ ; la part de la chaîne qui reste sur place (probabilité $r(\theta)$ en chaque $\theta$) apporte exactement $\int_A\pi(\theta')r(\theta')d\theta'$. La somme redonne $\int_A\pi$. $\square$
 >
 > Pour que la chaîne **converge** effectivement vers $\pi$ depuis n'importe quel point de départ, il faut en plus qu'elle soit irréductible (elle peut atteindre toute région de probabilité positive) et apériodique ; c'est le cas dès que la proposition gaussienne de la marche aléatoire est utilisée sur un espace continu (théorème admis, voir les références en fin de volume).
 
@@ -153,7 +153,7 @@ Le seul réglage de la marche aléatoire est le **pas** (l'écart-type de la pro
 - **pas trop grand** : presque toutes les propositions tombent dans des zones de faible densité et sont rejetées ; la chaîne reste bloquée sur place ;
 - **pas intermédiaire** : un bon compromis.
 
-Pour *mesurer* la qualité de l'exploration, on utilise la **taille d'échantillon effective** (ESS), que nous reverrons en 6.4 : $n$ points **corrélés** d'une chaîne valent seulement $\mathrm{ESS}=\dfrac{n}{1+2\sum_{k\ge1}\rho_k}$ points indépendants, où $\rho_k$ est l'autocorrélation de la chaîne au décalage $k$ (volume II, chapitre 4, pour la notion d'autocorrélation). (la somme s'arrête à la première autocorrélation négative). Sur 20 000 pas de la loi $\mathrm{Beta}(8,4)$, on obtient :
+Pour *mesurer* la qualité de l'exploration, on utilise la **taille d'échantillon effective** (ESS), que nous reverrons en 6.4 : $n$ points **corrélés** d'une chaîne valent seulement $\mathrm{ESS}=\dfrac{n}{1+2\sum_{k\ge1}\rho_k}$ points indépendants, où $\rho_k$ est l'autocorrélation de la chaîne au décalage $k$ (voir le chapitre 4 pour la notion d'autocorrélation ; en pratique, on arrête la somme à la première autocorrélation négative). Sur 20 000 pas de la loi $\mathrm{Beta}(8,4)$, on obtient :
 
 | pas | taux d'acceptation | ESS | ESS / $n$ | autocorr. au décalage 1 | moyenne |
 |---:|---:|---:|---:|---:|---:|
@@ -204,7 +204,7 @@ print(pd.DataFrame(lignes).to_string(index=False))
 10.00               0.017  217    0.011            0.978   0.6751
 ```
 
-On lit : avec un pas de 0,01, le taux d'acceptation est proche de 1 mais l'ESS est minuscule (la chaîne ne bouge presque pas) ; avec un pas de 10, le taux d'acceptation s'effondre (1,7 % des propositions seulement tombent dans une zone de densité raisonnable) et l'ESS est de 217, dix-sept fois plus faible qu'à l'optimum ; l'optimum est autour d'un pas de 0,2 à 0,5 (ESS d'environ 3 600 à 3 700, soit 19 % de $n$), avec un taux d'acceptation de 30 à 60 %. Noter que **le taux d'acceptation seul ne suffit pas à juger un réglage** : il vaut 97 % avec le pas de 0,01 (mauvais) et 59 % avec le pas de 0,2 (bon). L'ESS est le vrai juge. Voici les traces correspondantes (pour les pas 0,01, 0,2 et 10).
+On lit : avec un pas de 0,01, le taux d'acceptation est proche de 1 mais l'ESS est minuscule (la chaîne ne bouge presque pas) ; avec un pas de 10, le taux d'acceptation s'effondre (1,7 % des propositions seulement sont acceptées, les autres tombant presque toujours là où la densité est négligeable) et l'ESS est de 217, dix-sept fois plus faible qu'à l'optimum ; l'optimum est autour d'un pas de 0,2 à 0,5 (ESS d'environ 3 600 à 3 700, soit 19 à 20 % de $n$), avec un taux d'acceptation de 30 à 60 %. Noter que **le taux d'acceptation seul ne suffit pas à juger un réglage** : il vaut 97 % avec le pas de 0,01 (mauvais) et 59 % avec le pas de 0,2 (bon). L'ESS est le vrai juge. Voici les traces correspondantes (pour les pas 0,01, 0,2 et 10).
 
 ```python hide
 import matplotlib
@@ -234,7 +234,7 @@ plt.close()
 
 > 💡 **Lire une trace.** Une bonne trace ressemble à une **« chenille velue »** : un nuage de points qui oscille de façon irrégulière autour d'une valeur centrale, sans tendance. Une trace **rampante** (trop petit) ressemble à une courbe lisse qui dérive lentement ; une trace **à paliers** (trop grand) a de longs segments plats (la chaîne reste bloquée sur ses refus). Nous verrons en 6.4 comment objectiver cette impression.
 
-> 📐 **Règles pratiques.** En dimension 1, un taux d'acceptation d'environ 44 % est optimal ; en dimension élevée, des résultats théoriques (Roberts, Gelman et Gilks, 1997) donnent un taux optimal d'environ **23 %**, obtenu avec une proposition gaussienne de covariance $\dfrac{2{,}38^2}{d}\,\hat\Sigma$, où $d$ est la dimension et $\hat\Sigma$ une estimation de la covariance de la loi cible. Nous utiliserons cette règle pour la régression logistique.
+> 📐 **Règles pratiques.** En dimension 1, un taux d'acceptation d'environ 44 % est optimal pour une cible proche d'une loi normale ; en dimension élevée, des résultats théoriques (Roberts, Gelman et Gilks, 1997) donnent un taux optimal d'environ **23 %**, obtenu avec une proposition gaussienne de covariance $\dfrac{2{,}38^2}{d}\,\hat\Sigma$, où $d$ est la dimension et $\hat\Sigma$ une estimation de la covariance de la loi cible. Nous utiliserons cette règle pour la régression logistique.
 
 ### 6.3.5 Un exemple complet : la régression logistique bayésienne du rachat
 
@@ -279,7 +279,7 @@ print("\nlog-posterior en l'EMV :", round(log_post(emv.params), 2))
 log-posterior en l'EMV : -1355.46
 ```
 
-Le **log-posterior** tient en quelques lignes : c'est toute la modélisation. (Le tableau `X` contient une colonne de constantes, l'offre, l'âge standardisé et les indicatrices des canaux Réseaux et Site ; il y a 2 000 clients, dont 50,9 % ont racheté.) Pour situer le résultat, le point de repère est l'estimation du maximum de vraisemblance, fournie par `statsmodels`. Il reste à fabriquer la chaîne. Nous prenons une marche aléatoire à **proposition gaussienne multivariée** de covariance $\frac{2{,}38^2}{d}\hat\Sigma$, où $\hat\Sigma$ est la covariance estimée des coefficients par le maximum de vraisemblance (l'inverse de la hessienne, que statsmodels fournit) : c'est un bon « premier dessin » de la forme de l'a posteriori. Pour pouvoir diagnostiquer la convergence en 6.4, nous lançons **quatre chaînes** de points de départ dispersés.
+Le **log-posterior** tient en quelques lignes : c'est toute la modélisation. (Le tableau `X` contient une colonne de constantes, l'offre, l'âge standardisé et les indicatrices des canaux Réseaux et Site ; il y a 2 000 clients, dont 50,9 % ont racheté.) Pour situer le résultat, le point de repère est l'estimation du maximum de vraisemblance, fournie par `statsmodels`. Il reste à fabriquer la chaîne. Nous prenons une marche aléatoire à **proposition gaussienne multivariée** de covariance $\frac{2{,}38^2}{d}\hat\Sigma$, où $\hat\Sigma$ est la covariance estimée des coefficients par le maximum de vraisemblance (l'inverse de l'opposé de la hessienne de la log-vraisemblance, que statsmodels fournit) : c'est un bon « premier dessin » de la forme de l'a posteriori. Pour pouvoir diagnostiquer la convergence en 6.4, nous lançons **quatre chaînes** de points de départ dispersés.
 
 ```python hide
 def metropolis_multi(logp, x0, n, cov_prop, rng):
@@ -385,7 +385,7 @@ ax.plot(resume["moyenne a posteriori"], y_pos + 0.12, "o", color=BLEU, ms=6)
 ic = emv.conf_int()
 ax.hlines(y_pos - 0.12, ic[:, 0], ic[:, 1], color=ORANGE, lw=2.4)
 ax.plot(emv.params, y_pos - 0.12, "s", color=ORANGE, ms=5)
-ax.axvline(0, color="#898781", lw=0.8)
+ax.axvline(0, ymax=0.8, color="#898781", lw=0.8)
 ax.set_yticks(y_pos)
 ax.set_yticklabels(noms)
 ax.set_xlabel("coefficient (échelle du logit)")
@@ -522,11 +522,11 @@ corrélation a posteriori entre mu et sigma : -0.001
 ESS de mu : 10000, ESS de sigma : 9629  (sur 10000 tirages)
 ```
 
-Ces résultats concordent avec le calcul classique de Student (intervalle de $\mu$ : [4,1834 ; 4,2532]). Les ESS (10 000 pour $\mu$ et 9 629 pour $\sigma$, sur 10 000 tirages) sont très proches du nombre de tirages : ici $\mu$ et $\sigma$ sont presque indépendants a posteriori (corrélation proche de 0), donc Gibbs est quasi parfait. Et on peut enfin comparer à la vérité : le générateur combine un bruit de 0,35 et l'effet du facteur latent $F_1$ (écart-type 0,12), soit un écart-type total de $\sqrt{0{,}35^2+0{,}12^2}\approx0{,}370$, et un log-panier moyen de 4,22 pour la Boutique. L'a posteriori contient les deux.
+Ces résultats concordent avec le calcul classique de Student (intervalle de $\mu$ : [4,1834 ; 4,2532]). Les ESS (10 000 pour $\mu$ et 9 629 pour $\sigma$, sur 10 000 tirages) sont très proches du nombre de tirages : ici $\mu$ et $\sigma$ sont presque indépendants a posteriori (corrélation proche de 0), donc Gibbs est quasi parfait. Et on peut enfin comparer à la vérité : le générateur combine un bruit de 0,35, l'effet du facteur latent $F_1$ (écart-type 0,12) et celui de l'âge ($0{,}008\times10{,}5\approx0{,}084$), soit un écart-type total de $\sqrt{0{,}35^2+0{,}12^2+0{,}084^2}\approx0{,}379$, et un log-panier moyen de 4,22 pour la Boutique. L'a posteriori contient les deux.
 
 ### 6.3.7 En pratique : PyMC, Stan et l'HMC (non exécuté)
 
-Dans les projets réels, on n'écrit pas ses échantillonneurs à la main. Les bibliothèques **PyMC** (Python) et **Stan** (langage dédié, accessible depuis Python, R, etc.) permettent de décrire le modèle et se chargent de l'inférence. Elles utilisent une méthode bien plus puissante que la marche aléatoire : le **Monte-Carlo hamiltonien** (HMC), et sa variante adaptative NUTS. L'idée : au lieu de proposer un pas au hasard, on **simule le mouvement d'une bille** qui roule sur la surface $-\log\pi(\theta)$ en utilisant le **gradient** de $\log\pi$ (volume I, section 1.2) ; elle se déplace loin, dans la bonne direction, et les propositions sont presque toujours acceptées. En grande dimension, l'écart d'efficacité avec la marche aléatoire est considérable.
+Dans les projets réels, on n'écrit pas ses échantillonneurs à la main. Les bibliothèques **PyMC** (Python) et **Stan** (langage dédié, accessible depuis Python, R, etc.) permettent de décrire le modèle et se chargent de l'inférence. Elles utilisent une méthode bien plus puissante que la marche aléatoire : le **Monte-Carlo hamiltonien** (HMC), et sa variante adaptative NUTS. L'idée : au lieu de proposer un pas au hasard, on **simule le mouvement d'une bille** qui roule sur la surface $-\log\pi(\theta)$ en utilisant le **gradient** de $\log\pi$ (volume I, section 1.2) ; elle se déplace loin, dans la bonne direction, et les propositions sont acceptées la plupart du temps. En grande dimension, l'écart d'efficacité avec la marche aléatoire est considérable.
 
 > ⚠️ **Non exécuté.** PyMC et Stan **ne sont pas installés** dans l'environnement qui a servi à écrire ce livre. Les deux blocs de code ci-dessous sont donc **montrés sans avoir été exécutés** ; leur résultat attendu est celui de la section 6.3.5 (même modèle, mêmes a priori), mais nous n'avons pas pu le vérifier ici.
 

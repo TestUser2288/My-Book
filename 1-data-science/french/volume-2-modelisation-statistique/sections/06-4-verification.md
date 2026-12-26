@@ -50,7 +50,7 @@ Ce qu'on cherche (et ce que l'on voit ici) : (i) **les quatre chaînes, parties 
 > $$W=\frac1m\sum_j s_j^2\quad(\text{variance intra}),\qquad B=\frac{n}{m-1}\sum_j(\bar\theta_j-\bar\theta)^2\quad(\text{variance inter}),$$
 > puis la meilleure estimation de la variance de la loi cible, $\widehat{\mathrm{var}}^+=\dfrac{n-1}{n}W+\dfrac Bn$, qui **surestime** cette variance tant que les chaînes n'ont pas convergé. On pose
 > $$\widehat R=\sqrt{\frac{\widehat{\mathrm{var}}^+}{W}}\ \ge\ 1\ \text{(approximativement)}.$$
-> Si les chaînes sont bien mélangées, $B\approx W$ et $\widehat R\approx1$ ; si elles sont chacune bloquées dans un coin différent, $B\gg W$ et $\widehat R\gg1$. On utilise aujourd'hui la version **« découpée »** (*split*-$\widehat R$) : on coupe chaque chaîne en deux moitiés avant de calculer, ce qui permet de détecter aussi une chaîne qui dérive lentement (ses deux moitiés ne se ressemblent pas). La recommandation actuelle est $\widehat R<1{,}01$ (l'ancien seuil de 1,1 est jugé trop laxiste).
+> Si les chaînes sont bien mélangées, $B/n$ est négligeable devant $W$ et $\widehat R\approx1$ ; si elles sont chacune bloquées dans un coin différent, $B/n$ n'est plus négligeable devant $W$ et $\widehat R$ dépasse nettement 1. On utilise aujourd'hui la version **« découpée »** (*split*-$\widehat R$) : on coupe chaque chaîne en deux moitiés avant de calculer, ce qui permet de détecter aussi une chaîne qui dérive lentement (ses deux moitiés ne se ressemblent pas). La recommandation actuelle est $\widehat R<1{,}01$ (l'ancien seuil de 1,1 est jugé trop laxiste).
 
 ```python hide
 def split_rhat(ch):
@@ -94,7 +94,7 @@ Le tableau suivant donne le $\widehat R$ de chaque coefficient, avec et sans la 
 | Réseaux | 1,0022 | 1,0037 | 1 158 |
 | Site | 1,0043 | 1,0024 | 1 205 |
 
-Deux enseignements. D'abord, **écarter la chauffe améliore le diagnostic** : en gardant les 1 000 premières itérations, le $\widehat R$ de l'âge est de 1,016 (au-dessus du seuil de 1,01) ; une fois la chauffe retirée, les cinq $\widehat R$ sont inférieurs à 1,004 : les quatre chaînes disent la même chose. (L'effet est modeste ici parce que la loi est presque gaussienne et que la chaîne s'y installe vite ; dans un modèle plus difficile, la chauffe peut faire la différence entre $\widehat R=1{,}5$ et $\widehat R=1{,}00$.) Ensuite, les **ESS** sont de l'ordre de 1 100 à 1 300 : pour estimer une moyenne ou un intervalle de crédibilité à 95 %, la règle usuelle est de viser au moins 400 à 1 000 ; nous sommes dans la fourchette. (Pour des quantiles extrêmes, il en faut davantage.)
+Deux enseignements. D'abord, **écarter la chauffe améliore le diagnostic** : en gardant les 1 000 premières itérations, le $\widehat R$ de l'âge est de 1,016 (au-dessus du seuil de 1,01) ; une fois la chauffe retirée, les cinq $\widehat R$ sont inférieurs à 1,004 : les quatre chaînes disent la même chose. (L'effet est modeste ici parce que la loi est presque gaussienne et que la chaîne s'y installe vite ; dans un modèle plus difficile, la chauffe peut faire la différence entre $\widehat R=1{,}5$ et $\widehat R=1{,}00$.) Ensuite, les **ESS** sont de l'ordre de 1 100 à 1 300 : pour estimer une moyenne ou un intervalle de crédibilité à 95 %, la règle usuelle est de viser au moins 400 à 1 000 ; nous sommes au-dessus. (Pour des quantiles extrêmes, il en faut davantage.)
 
 > ⚠️ **Ce que l'ESS que nous calculons simplifie.** Nous additionnons les ESS de chaque chaîne. Les logiciels (Stan, ArviZ) utilisent une version qui combine les autocorrélations de toutes les chaînes et des transformations par rangs : elle est plus fiable pour les lois à queues lourdes. Pour nos besoins, l'ordre de grandeur est le même.
 
@@ -136,7 +136,7 @@ Avec le petit pas, chaque chaîne reste **piégée dans sa bosse** : une chaîne
 
 Même si la chaîne est parfaite, le modèle peut être faux. Le test de bon sens est le suivant : **si le modèle était vrai, les données qu'il simulerait ressembleraient-elles aux données réelles ?** C'est la **vérification prédictive a posteriori** (*posterior predictive check*).
 
-> **Procédure.** (1) Tirer un jeu de paramètres $\theta^{(s)}$ dans la loi a posteriori. (2) Simuler un **jeu de données répliqué** $y^{\mathrm{rep},(s)}$ avec ce $\theta^{(s)}$, de la même taille que les données observées. (3) Calculer une **statistique-test** $T$ (une caractéristique qui nous inquiète : variance, maximum, proportion de zéros…) sur chaque jeu répliqué. (4) Comparer $T(y)$ observé à la distribution des $T(y^{\mathrm{rep}})$. Le **p-value bayésien** $p_B=P\bigl(T(y^{\mathrm{rep}})\ge T(y)\mid y\bigr)$ est la fraction de répliques au-dessus de l'observé : une valeur proche de 0 ou de 1 signale un désaccord.
+> **Procédure.** (1) Tirer un jeu de paramètres $\theta^{(s)}$ dans la loi a posteriori. (2) Simuler un **jeu de données répliqué** $y^{\mathrm{rep},(s)}$ avec ce $\theta^{(s)}$, de la même taille que les données observées. (3) Calculer une **statistique-test** $T$ (une caractéristique qui nous inquiète : variance, maximum, proportion de zéros…) sur chaque jeu répliqué. (4) Comparer $T(y)$ observé à la distribution des $T(y^{\mathrm{rep}})$. La **p-valeur bayésienne** $p_B=P\bigl(T(y^{\mathrm{rep}})\ge T(y)\mid y\bigr)$ est la fraction de répliques supérieures ou égales à l'observé : une valeur proche de 0 ou de 1 signale un désaccord.
 
 *Remarque :* il ne s'agit pas d'un test au sens du volume I : le $p_B$ n'est pas uniforme sous le modèle vrai (il est conservateur, car les données servent deux fois : à ajuster le modèle et à le tester). On l'utilise comme **indicateur de désaccord**, pas comme un seuil de décision.
 
@@ -183,7 +183,7 @@ variance / moyenne     3.324                1.000              0.879            
 
 Le verdict est sans appel. La variance observée est **3,3 fois la moyenne**, alors que les jeux répliqués par le modèle de Poisson ont un rapport proche de 1. Le modèle ne simule **ni autant de zéros** (11 % observés, environ 1,6 % répliqués), **ni de valeurs aussi grandes** (maximum observé de 21, contre 11,5 en moyenne dans les répliques, avec un intervalle à 95 % de [10 ; 14]). Les trois $p_B$ valent 0 : aucune réplique sur 2 000 n'atteint les données. **Le modèle de Poisson est rejeté**, et la raison est celle qu'on soupçonnait : les clients sont hétérogènes.
 
-**Réparation : la loi binomiale négative.** On suppose que le paramètre de Poisson **varie d'un client à l'autre** selon une loi gamma ; en intégrant cette variation (la marginalisation d'un mélange gamma-Poisson, que nous retrouverons au chapitre 2, section 2.6), le nombre de commandes suit une loi **binomiale négative** de moyenne $\mu$ et de paramètre de dispersion $k$ : $\mathrm{Var}=\mu+\mu^2/k$. Quand $k\to\infty$, on retrouve Poisson ; plus $k$ est petit, plus la surdispersion est forte. Il n'y a plus de conjugaison, donc… on utilise notre MCMC. Paramétrons $\theta=(\log\mu,\log k)$ pour travailler sur des réels, avec des a priori $\log\mu\sim\mathcal N(1,2^2)$ et $\log k\sim\mathcal N(0,2^2)$, larges.
+**Réparation : la loi binomiale négative.** On suppose que le paramètre de Poisson **varie d'un client à l'autre** selon une loi gamma ; en intégrant cette variation (la marginalisation d'un mélange gamma-Poisson, déjà rencontrée au chapitre 2, section 2.3.3), le nombre de commandes suit une loi **binomiale négative** de moyenne $\mu$ et de paramètre de dispersion $k$ : $\mathrm{Var}=\mu+\mu^2/k$. Quand $k\to\infty$, on retrouve Poisson ; plus $k$ est petit, plus la surdispersion est forte. Il n'y a plus de conjugaison, donc… on utilise notre MCMC. Paramétrons $\theta=(\log\mu,\log k)$ pour travailler sur des réels, avec des a priori $\log\mu\sim\mathcal N(1,2^2)$ et $\log k\sim\mathcal N(0,2^2)$, larges.
 
 ```python hide
 def log_post_nb(theta):
@@ -255,7 +255,7 @@ for ligne, (T_rep, titre, couleur) in enumerate([(T_pois, "Poisson", ORANGE), (T
             ax.set_ylabel(titre, color=couleur, fontsize=11)
         ax.grid(False)
 for ligne in range(2):
-    axes[ligne, 0].text(0.97, 0.95, "trait rouge :\nobservé", transform=axes[ligne, 0].transAxes, ha="right", va="top", color=ROUGE, fontsize=9)
+    axes[ligne, 0].text(0.92, 0.95, "trait rouge :\nobservé", transform=axes[ligne, 0].transAxes, ha="right", va="top", color=ROUGE, fontsize=9)
 plt.tight_layout()
 plt.savefig("figures/ch06-ppc-poisson-binneg.png", dpi=200, bbox_inches="tight")
 plt.close()
@@ -341,7 +341,7 @@ plt.close()
 
 *Exemple à la main.* Une pièce (ou une offre) donne $y$ succès sur $n$ essais. $H_0$ : $\theta=0{,}5$ exactement. $H_1$ : $\theta$ est inconnu avec un a priori uniforme sur $[0,1]$. Alors $p(y\mid H_0)=\binom ny0{,}5^n$ et
 $$p(y\mid H_1)=\binom ny\int_0^1\theta^y(1-\theta)^{n-y}d\theta=\binom ny B(y+1,n-y+1)=\frac1{n+1}.$$
-(Résultat remarquable : avec un a priori uniforme, **chaque** valeur de $y$ entre 0 et $n$ est également probable a priori.) Pour $n=10,\ y=7$ : $p(y\mid H_0)=120/1024=0{,}1172$ et $p(y\mid H_1)=1/11=0{,}0909$. Donc $\mathrm{BF}_{10}=0{,}0909/0{,}1172=0{,}776$ : les données sont **un peu plus probables sous $H_0$** que sous $H_1$. Sept succès sur dix ne suffisent pas à abandonner la pièce équilibrée ! Le p-value fréquentiste bilatéral est 0,34 : le même message. Appliqué à trois cas (a priori uniforme sous $H_1$, probabilités 50/50 a priori) :
+(Résultat remarquable : avec un a priori uniforme, **chaque** valeur de $y$ entre 0 et $n$ est également probable a priori.) Pour $n=10,\ y=7$ : $p(y\mid H_0)=120/1024=0{,}1172$ et $p(y\mid H_1)=1/11=0{,}0909$. Donc $\mathrm{BF}_{10}=0{,}0909/0{,}1172=0{,}776$ : les données sont **un peu plus probables sous $H_0$** que sous $H_1$. Sept succès sur dix ne suffisent pas à abandonner la pièce équilibrée ! La p-valeur fréquentiste bilatérale est 0,34 : le même message. Appliqué à trois cas (a priori uniforme sous $H_1$, probabilités 50/50 a priori) :
 
 | cas | fréquence | p-valeur (bilatérale) | $\mathrm{BF}_{10}$ | $P(H_1\mid\text{données})$ |
 |---|---:|---:|---:|---:|

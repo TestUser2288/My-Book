@@ -245,7 +245,7 @@ def choix_k():
     for nom, Z, kmax in [("sim", Zs, 7), ("clients", Zc, 8)]:
         W, S = [], []
         for k in range(1, kmax + 1):
-            r = kmeans(Z, k, np.random.default_rng(0), n_init=5)
+            r = kmeans(Z, k, np.random.default_rng(0), n_init=10 if nom == "sim" else 5)  # comme dans les tableaux du 3.3
             W.append(r["W"])
             S.append(silhouette_score(Z, r["groupes"]) if k > 1 else np.nan)
         res[nom] = (np.array(W), np.array(S))
