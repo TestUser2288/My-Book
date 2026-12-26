@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 import statsmodels.formula.api as smf
+from statsmodels.formula.api import ols
 from statsmodels.stats.anova import anova_lm
 ```
 
@@ -18,7 +19,7 @@ from statsmodels.stats.anova import anova_lm
 
 *Section 8.1 du livre.* Trois résultats du livre sont des simulations : l'affectation naïve contre l'affectation aléatoire, la pseudo-réplication, et la comparaison d'un plan « un facteur à la fois » (OFAT) avec un plan factoriel. Refaites-les, puis changez les paramètres (écart-type du bruit, nombre de jours) pour voir comment les conclusions bougent.
 
-**Étape 1 : affectation naïve contre affectation aléatoire.** Deux vitrines A et B sont *équivalentes* ; le week-end vend 60 € de plus. La version naïve met A du lundi au jeudi et B du vendredi au dimanche ; la version aléatoire tire 14 jours pour A et 14 pour B.
+**Étape 1 : affectation naïve contre affectation aléatoire.** Deux vitrines A et B sont *équivalentes* ; le week-end vend 60 \$ de plus. La version naïve met A du lundi au jeudi et B du vendredi au dimanche ; la version aléatoire tire 14 jours pour A et 14 pour B.
 
 ```python
 import numpy as np
@@ -27,7 +28,7 @@ from scipy import stats
 rng = np.random.default_rng(81)
 jours = np.arange(28)                      # 4 semaines ; le jour 0 est un lundi
 jour_semaine = jours % 7                   # 0 = lundi ... 6 = dimanche
-effet_jour = np.where(jour_semaine >= 4, 60, 0)    # vendredi, samedi, dimanche : +60 €
+effet_jour = np.where(jour_semaine >= 4, 60, 0)    # vendredi, samedi, dimanche : +60 $
 
 naif_A = jour_semaine <= 3                 # A : lundi-jeudi (16 jours) ; B : vendredi-dimanche (12 jours)
 ecarts = {"naïve": [], "aléatoire": []}
@@ -42,16 +43,16 @@ for _ in range(n_sim):
 
 for nom in ecarts:
     e = np.array(ecarts[nom])
-    print(f"affectation {nom:9s}: écart moyen B - A = {e.mean():6.1f} € ; écart-type = {e.std():5.1f} ; "
+    print(f"affectation {nom:9s}: écart moyen B - A = {e.mean():6.1f} $ ; écart-type = {e.std():5.1f} ; "
           f"'effet significatif' dans {100 * rejets[nom] / n_sim:5.1f} % des expériences")
 ```
 <!--sortie-->
 ```text
-affectation naïve    : écart moyen B - A =   60.3 € ; écart-type =   9.4 ; 'effet significatif' dans 100.0 % des expériences
-affectation aléatoire: écart moyen B - A =   -0.1 € ; écart-type =  14.8 ; 'effet significatif' dans   5.2 % des expériences
+affectation naïve    : écart moyen B - A =   60.3 $ ; écart-type =   9.4 ; 'effet significatif' dans 100.0 % des expériences
+affectation aléatoire: écart moyen B - A =   -0.1 $ ; écart-type =  14.8 ; 'effet significatif' dans   5.2 % des expériences
 ```
 
-On attend un écart moyen B − A d'environ 60 € avec l'affectation naïve (et un « effet significatif » presque à chaque expérience), et d'environ 0 avec le tirage au sort (un test qui se trompe dans 5 % des cas, comme son niveau l'annonce). Vérifiez ces ordres de grandeur sur votre sortie.
+On attend un écart moyen B − A d'environ 60 \$ avec l'affectation naïve (et un « effet significatif » presque à chaque expérience), et d'environ 0 avec le tirage au sort (un test qui se trompe dans 5 % des cas, comme son niveau l'annonce). Vérifiez ces ordres de grandeur sur votre sortie.
 
 **Étape 2 : la pseudo-réplication.** Deux vitrines sans aucune différence, 5 jours chacune, 40 clients par jour, avec un aléa propre à chaque jour. On compare le test « 200 clients contre 200 clients » (faux : les clients d'un même jour ne sont pas indépendants) au test « 5 jours contre 5 jours » (juste).
 
@@ -77,7 +78,7 @@ Test sur 200 clients contre 200 clients : 'effet' trouvé dans 56.9 % des cas
 Test sur 5 jours contre 5 jours         : 'effet' trouvé dans 5.1 % des cas
 ```
 
-Le premier test voit un effet qui n'existe pas dans plus de la moitié des cas ; le second respecte son niveau de 5 %. *Pour aller plus loin :* passez à 20 jours par vitrine : que devient la puissance du test juste si l'on ajoute un vrai effet de 20 € ?
+Le premier test voit un effet qui n'existe pas dans plus de la moitié des cas ; le second respecte son niveau de 5 %. *Pour aller plus loin :* passez à 20 jours par vitrine : que devient la puissance du test juste si l'on ajoute un vrai effet de 20 \$ ?
 
 **Étape 3 : un facteur à la fois contre plan factoriel.** Le tableau des quatre moyennes sans bruit, puis la comparaison, à nombre d'essais égal, de la variance de l'estimation de l'effet du cadeau.
 
@@ -315,15 +316,15 @@ from statsmodels.stats.multicomp import pairwise_tukeyhsd
 n_par = N // k
 q = stats.studentized_range.ppf(0.95, k, N - k)
 hsd = q * np.sqrt(MSW / n_par)
-print(f"q(0.95 ; k={k}, ddl={N - k}) = {q:.3f}  ->  HSD = {q:.3f} x sqrt({MSW:.0f}/{n_par}) = {hsd:.1f} €")
+print(f"q(0.95 ; k={k}, ddl={N - k}) = {q:.3f}  ->  HSD = {q:.3f} x sqrt({MSW:.0f}/{n_par}) = {hsd:.1f} $")
 lsd = stats.t.ppf(0.975, N - k) * np.sqrt(2 * MSW / n_par)
-print(f"(seuil d'un test de Student non corrigé, pour une seule paire : {lsd:.1f} €)\n")
+print(f"(seuil d'un test de Student non corrigé, pour une seule paire : {lsd:.1f} $)\n")
 
 moy = g.mean()
 paires = [(a, b) for i, a in enumerate(moy.index) for b in moy.index[i + 1:]]
 for a, b in paires:
     ecart = moy[b] - moy[a]
-    print(f"{b:12s} - {a:12s} : écart = {ecart:6.1f} €   {'> HSD : significatif' if abs(ecart) > hsd else '<= HSD'}")
+    print(f"{b:12s} - {a:12s} : écart = {ecart:6.1f} $   {'> HSD : significatif' if abs(ecart) > hsd else '<= HSD'}")
 
 tukey = pairwise_tukeyhsd(df["ventes"], df["agencement"], alpha=0.05)
 tab = pd.DataFrame(tukey._results_table.data[1:], columns=tukey._results_table.data[0])
@@ -332,15 +333,15 @@ print(tab.round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-q(0.95 ; k=4, ddl=44) = 3.776  ->  HSD = 3.776 x sqrt(1140/12) = 36.8 €
-(seuil d'un test de Student non corrigé, pour une seule paire : 27.8 €)
+q(0.95 ; k=4, ddl=44) = 3.776  ->  HSD = 3.776 x sqrt(1140/12) = 36.8 $
+(seuil d'un test de Student non corrigé, pour une seule paire : 27.8 $)
 
-Par couleur  - Classique    : écart =   28.4 €   <= HSD
-Par thème    - Classique    : écart =   40.7 €   > HSD : significatif
-Vedette      - Classique    : écart =   19.2 €   <= HSD
-Par thème    - Par couleur  : écart =   12.4 €   <= HSD
-Vedette      - Par couleur  : écart =   -9.2 €   <= HSD
-Vedette      - Par thème    : écart =  -21.5 €   <= HSD
+Par couleur  - Classique    : écart =   28.4 $   <= HSD
+Par thème    - Classique    : écart =   40.7 $   > HSD : significatif
+Vedette      - Classique    : écart =   19.2 $   <= HSD
+Par thème    - Par couleur  : écart =   12.4 $   <= HSD
+Vedette      - Par couleur  : écart =   -9.2 $   <= HSD
+Vedette      - Par thème    : écart =  -21.5 $   <= HSD
 
      group1      group2  meandiff  p-adj   lower  upper  reject
   Classique Par couleur    28.358  0.183  -8.448 65.165   False
@@ -376,12 +377,12 @@ estim = (poids * moy).sum()
 se = np.sqrt(MSW * (poids ** 2 / g.size()).sum())
 t_c = estim / se
 ic = (estim - stats.t.ppf(0.975, N - k) * se, estim + stats.t.ppf(0.975, N - k) * se)
-print(f"contraste thème - moyenne des autres = {estim:.1f} €  (écart-type {se:.1f})")
+print(f"contraste thème - moyenne des autres = {estim:.1f} $  (écart-type {se:.1f})")
 print(f"t = {t_c:.2f}, p = {2 * stats.t.sf(abs(t_c), N - k):.4f}, IC95 = [{ic[0]:.1f} ; {ic[1]:.1f}]")
 ```
 <!--sortie-->
 ```text
-contraste thème - moyenne des autres = 24.9 €  (écart-type 11.3)
+contraste thème - moyenne des autres = 24.9 $  (écart-type 11.3)
 t = 2.21, p = 0.0324, IC95 = [2.2 ; 47.6]
 ```
 
@@ -396,7 +397,7 @@ print(f"eta² = {eta2:.3f}   omega² = {omega2:.3f}   f de Cohen = {f_cohen:.3f}
 eta² = 0.174   omega² = 0.116   f de Cohen = 0.460
 ```
 
-*Pour aller plus loin :* quel est le plus petit nombre de jours par agencement pour lequel Tukey détecterait l'écart « Par thème − Classique » observé (40,7 €) ?
+*Pour aller plus loin :* quel est le plus petit nombre de jours par agencement pour lequel Tukey détecterait l'écart « Par thème − Classique » observé (40,7 \$) ?
 
 ### Application 8.4 — Les blocs : combien de bruit retire-t-on ?
 
@@ -475,13 +476,13 @@ print(f"efficacité relative du plan en blocs = {ER:.1f}")
 # comparaison des agencements à l'intérieur des blocs (Tukey avec le carré moyen de l'erreur du modèle à blocs)
 moyennes = bl.groupby("agencement")["ventes"].mean()
 hsd_bloc = stats.studentized_range.ppf(0.95, kk, (b - 1) * (kk - 1)) * np.sqrt(MSE_bloc / b)
-print(f"HSD (blocs) = {hsd_bloc:.1f} €")
+print(f"HSD (blocs) = {hsd_bloc:.1f} $")
 print((moyennes - moyennes["Classique"]).round(1).to_string())
 ```
 <!--sortie-->
 ```text
 efficacité relative du plan en blocs = 9.0
-HSD (blocs) = 18.4 €
+HSD (blocs) = 18.4 $
 agencement
 Classique       0.0
 Par couleur    17.1
@@ -489,7 +490,7 @@ Par thème      42.9
 Vedette        11.3
 ```
 
-On doit trouver un carré moyen d'erreur divisé par dix (1 715 puis 174), un $F$ de 1,5 puis 15,2, une efficacité relative d'environ 9 et un seuil de Tukey de 18 € (contre 37 € sans blocs).
+On doit trouver un carré moyen d'erreur divisé par dix (1 715 puis 174), un $F$ de 1,5 puis 15,2, une efficacité relative d'environ 9 et un seuil de Tukey de 18 \$ (contre 37 \$ sans blocs).
 
 ### Application 8.5 — Deux facteurs et leur interaction
 
@@ -546,19 +547,19 @@ for canal in ["Site", "Réseaux"]:
     a = anova_lm(ols("panier ~ C(emballage)", sous).fit())
     m = sous.groupby("emballage")["panier"].mean()
     print(f"{canal:10s}: F emballage = {a.loc['C(emballage)', 'F']:.1f}, p = {a.loc['C(emballage)', 'PR(>F)']:.4f} ; "
-          f"gain Coffret - Kraft = {m['Coffret'] - m['Kraft']:.1f} €")
+          f"gain Coffret - Kraft = {m['Coffret'] - m['Kraft']:.1f} $")
 ```
 <!--sortie-->
 ```text
-Site      : F emballage = 7.1, p = 0.0032 ; gain Coffret - Kraft = 12.3 €
-Réseaux   : F emballage = 42.1, p = 0.0000 ; gain Coffret - Kraft = 26.3 €
+Site      : F emballage = 7.1, p = 0.0032 ; gain Coffret - Kraft = 12.3 $
+Réseaux   : F emballage = 42.1, p = 0.0000 ; gain Coffret - Kraft = 26.3 $
 ```
 
 Interprétez : pourquoi l'effet principal du canal est-il presque nul alors que le canal modifie nettement l'effet du Coffret ?
 
 ### Application 8.6 — Dimensionner une expérience : la puissance d'une ANOVA
 
-*Section 8.2.10.* Moyennes vraies prévues : 200, 215, 240 et 205 €, écart-type 30 €, 12 jours par agencement.
+*Section 8.2.10.* Moyennes vraies prévues : 200, 215, 240 et 205 \$, écart-type 30 \$, 12 jours par agencement.
 
 **Étape 1 : la puissance par la loi de Fisher non centrale**, par `statsmodels`, et par simulation.
 
@@ -871,7 +872,7 @@ print(tab.round(3).to_string(index=False))
              6              48             40.0          1.010                  0.971
 ```
 
-### Application 8.8 — Un plan $2^4$ sans répétition : Lenth et le diagramme demi-normal
+### Application 8.8 — Un plan $2^4$ sans répétition : la méthode de Lenth
 
 *Section 8.3.6.* Quatre facteurs (on ajoute D, un message personnalisé), seize essais, aucune répétition : quinze effets, zéro degré de liberté pour l'erreur.
 
@@ -934,7 +935,7 @@ Quatre effets actifs doivent ressortir : B, A, AB et D.
 
 ### Application 8.9 — Plans fractionnaires : alias, résolution, repliement
 
-*Section 8.4.1 à 8.4.4.*
+*Sections 8.4.1 à 8.4.4.*
 
 **Étape 1 : combien d'effets, de quel ordre ?**
 
@@ -1095,7 +1096,7 @@ L'effet de D tombe près de zéro et l'interaction A:B réapparaît à environ 8
 
 ### Application 8.10 — Surface de réponse : trouver le meilleur réglage du four
 
-*Section 8.4.5 à 8.4.7.* Température (autour de 1 000 °C) et durée (autour de 6 h) ; réponse : pourcentage de pièces sans défaut. Plan composite centré à 13 essais : 4 points factoriels, 4 axiaux, 5 répétitions du centre.
+*Sections 8.4.5 à 8.4.7.* Température (autour de 1 000 °C) et durée (autour de 6 h) ; réponse : pourcentage de pièces sans défaut. Plan composite centré à 13 essais : 4 points factoriels, 4 axiaux, 5 répétitions du centre.
 
 **Étape 1 : y a-t-il de la courbure ?**
 
@@ -1307,7 +1308,7 @@ Sur le carré, l'algorithme retrouve la grille $3\times3$ classique (même déte
 
 ### Exercice 8.1 ⭐ — Concevoir une expérience (section 8.1 du livre)
 
-La gérante veut comparer deux présentations de la page d'accueil de son site, A et B. Elle propose : « affichage A la semaine prochaine, affichage B la semaine suivante, et je compare les commandes ». (a) Quelle est l'unité expérimentale ? (b) Citez deux raisons pour lesquelles la comparaison sera biaisée. (c) Proposez un plan qui applique les trois principes de Fisher (randomisation, répétition, blocage).
+La gérante veut comparer deux présentations de la page d'accueil de son site, A et B. Elle propose : « affichage A la semaine prochaine, affichage B la semaine suivante, et je compare les commandes ». (a) Quelle est l'unité expérimentale ? (b) Citez deux raisons pour lesquelles la comparaison ne sera pas fiable. (c) Proposez un plan qui applique les trois principes de Fisher (randomisation, répétition, blocage).
 
 ### Exercice 8.2 ⭐ — ANOVA à la main (section 8.2 du livre)
 
@@ -1325,7 +1326,7 @@ Toujours avec les données de l'exercice 2, calculez le seuil HSD de Tukey (util
 
 ### Exercice 8.5 ⭐⭐ — Blocs (section 8.2 du livre)
 
-Quatre traitements sont testés dans trois blocs (trois semaines) ; ventes en dizaines de € :
+Quatre traitements sont testés dans trois blocs (trois semaines) ; ventes en dizaines de \$ :
 
 | | traitement 1 | traitement 2 | traitement 3 | traitement 4 |
 |---|---|---|---|---|
@@ -1471,12 +1472,12 @@ $\text{effet}(A)=\frac{(30+15)-(20+25)}{2}=0$ ; $\text{effet}(B)=\frac{(25+15)-(
 m = {("-", "-"): 20, ("+", "-"): 30, ("-", "+"): 25, ("+", "+"): 15}
 eff_A = ((m[("+", "-")] + m[("+", "+")]) - (m[("-", "-")] + m[("-", "+")])) / 2
 eff_B = ((m[("-", "+")] + m[("+", "+")]) - (m[("-", "-")] + m[("+", "-")])) / 2
-Aeff_B = ((m[("+", "+")] - m[("-", "+")]) - (m[("+", "-")] - m[("-", "-")])) / 2
+eff_AB = ((m[("+", "+")] - m[("-", "+")]) - (m[("+", "-")] - m[("-", "-")])) / 2
 print("A =", eff_A, "; B =", eff_B, "; AB =", eff_AB, "; meilleur réglage :", max(m, key=m.get))
 ```
 <!--sortie-->
 ```text
-A = 0.0 ; B = -5.0 ; AB = -3.5 ; meilleur réglage : ('+', '-')
+A = 0.0 ; B = -5.0 ; AB = -10.0 ; meilleur réglage : ('+', '-')
 ```
 
 ### Corrigé 8.7

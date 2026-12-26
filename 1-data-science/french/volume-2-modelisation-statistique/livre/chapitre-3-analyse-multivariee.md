@@ -44,9 +44,9 @@ L'ACP est la méthode qui transforme cette intuition visuelle en calcul : elle t
 
 ### 3.1.2 Un exemple à la main : cinq clientes, deux variables
 
-Avant les huit dimensions, restons dans le plan, où l'on peut tout dessiner. Cinq clientes, deux variables : le **nombre de commandes** dans l'année et le **panier moyen**, exprimé ici en **dizaines de €** pour garder des nombres simples (nous verrons en 3.1.5 pourquoi ce choix d'unité n'est pas innocent).
+Avant les huit dimensions, restons dans le plan, où l'on peut tout dessiner. Cinq clientes, deux variables : le **nombre de commandes** dans l'année et le **panier moyen**, exprimé ici en **dizaines de \$** pour garder des nombres simples (nous verrons en 3.1.5 pourquoi ce choix d'unité n'est pas innocent).
 
-| Cliente | Commandes ($x$) | Panier en dizaines de € ($y$) |
+| Cliente | Commandes ($x$) | Panier en dizaines de \$ ($y$) |
 |---|---|---|
 | A | 4 | 4 |
 | B | 5 | 3 |
@@ -74,7 +74,7 @@ $(2{,}5-\lambda)^2-4=0$, donc $2{,}5-\lambda=\pm2$, soit $\lambda_1=4{,}5$ et $\
 
 Un logiciel retrouve ces nombres : valeurs propres $4{,}5$ et $0{,}5$, variances des scores $4{,}5$ et $0{,}5$, scores de la cliente A égaux à $-2{,}12$ et $\pm0{,}71$. Le signe d'un vecteur propre est arbitraire (si $\mathbf v$ convient, $-\mathbf v$ aussi) : un logiciel peut renvoyer $(-0{,}707;\,-0{,}707)$ au lieu de $(0{,}707;\,0{,}707)$, ou le signe opposé pour le second axe, c'est le même axe. Remarquez aussi que la **variance de chaque score** est égale à la valeur propre correspondante, et que les deux scores sont **non corrélés**. Ce n'est pas un hasard, nous le démontrons plus bas.
 
-![Les cinq clientes dans le plan commandes x panier (en dizaines de €), les deux axes principaux (en trait plein, le premier ; en pointillés, le second) et les projections sur le premier axe.](figures/ch03-acp-2d.png)
+![Les cinq clientes dans le plan commandes x panier (en dizaines de \$), les deux axes principaux (en trait plein, le premier ; en pointillés, le second) et les projections sur le premier axe.](figures/ch03-acp-2d.png)
 
 > 🧪 **Ce que la figure montre.** Projeter les cinq points sur le premier axe (la droite de plus grande dispersion) conserve 90 % de la variance : on résume le nuage par **un seul nombre par cliente** en ne perdant que 10 %. Les segments gris sont ce qu'on jette. Projeter sur le second axe, au contraire, écraserait presque tout.
 
@@ -122,10 +122,10 @@ print(pca.explained_variance_ratio_.round(3))
 
 ### 3.1.5 Faut-il standardiser ? Le piège des unités
 
-L'ACP maximise la variance. Or la variance dépend des **unités** : exprimer un panier en centimes de euro plutôt qu'en euros multiplie sa variance par dix mille, et l'ACP ne verrait plus que lui. Voyons-le sur la table des clientes, avec cinq variables d'échelles très différentes : l'âge, le nombre de commandes, le panier moyen, la dépense annuelle et la durée de la relation.
+L'ACP maximise la variance. Or la variance dépend des **unités** : exprimer un panier en cents de dollar plutôt qu'en dollars multiplie sa variance par dix mille, et l'ACP ne verrait plus que lui. Voyons-le sur la table des clientes, avec cinq variables d'échelles très différentes : l'âge, le nombre de commandes, le panier moyen, la dépense annuelle et la durée de la relation.
 
 
-La dépense annuelle (en €, jusqu'à plus de 2 000) a une variance plusieurs milliers de fois supérieure à celle du nombre de commandes (88 322 contre 13,3). Sans précaution, l'ACP va simplement redécouvrir… la dépense.
+La dépense annuelle (en \$, jusqu'à plus de 2 000) a une variance plusieurs milliers de fois supérieure à celle du nombre de commandes (88 322 contre 13,3). Sans précaution, l'ACP va simplement redécouvrir… la dépense.
 
 
 Voici la première direction de l'ACP dans les deux cas :
@@ -141,7 +141,7 @@ Voici la première direction de l'ACP dans les deux cas :
 
 Sans standardisation, la première composante absorbe près de 99 % de la variance et pointe presque entièrement sur `depense_annuelle` (saturation de 1,0, contre 0,06 pour le panier) : c'est un artefact de l'unité, pas une découverte. Après standardisation (centrer **et réduire** chaque variable à un écart-type de 1), chaque variable pèse autant au départ, et la première composante n'absorbe plus que 44 % de la variance et mélange nombre de commandes, panier et dépense (0,58, 0,49 et 0,64), tandis que l'âge et la durée de la relation y pèsent très peu : c'est l'**activité d'achat**, une information qui a un vrai sens.
 
-> ⚠️ **La règle pratique.** Standardisez dès que vos variables ont des **unités ou des échelles différentes**. Faire l'ACP sur les données standardisées revient à diagonaliser la **matrice de corrélation** (c'est la convention de la plupart des logiciels : on dit « ACP normée »). Ne pas standardiser n'a de sens que si toutes les variables sont dans la même unité et que les différences d'échelle sont **informatives** (par exemple, des notes toutes sur 5).
+> ⚠️ **La règle pratique.** Standardisez dès que vos variables ont des **unités ou des échelles différentes**. Faire l'ACP sur les données standardisées revient à diagonaliser la **matrice de corrélation** (on dit « ACP normée » ; beaucoup de logiciels la proposent, mais `scikit-learn` vous laisse le soin de standardiser). Ne pas standardiser n'a de sens que si toutes les variables sont dans la même unité et que les différences d'échelle sont **informatives** (par exemple, des notes toutes sur 5).
 
 > 🧪 **Un détail à retenir.** Pour une ACP normée de $p$ variables, la variance totale est $p$ (chaque variable standardisée a une variance de 1). La **règle de Kaiser** dit alors : une composante est « intéressante » si sa valeur propre dépasse 1, c'est-à-dire si elle explique plus de variance qu'**une seule variable d'origine**. Nous verrons au 3.1.6 pourquoi cette règle est pratique mais grossière.
 
@@ -189,14 +189,14 @@ Les colonnes de $V$ sont les **directions** des composantes. Pour interpréter, 
 
 ```text
      CP1   CP2  cos² (qualité sur CP1-CP2)
-q1  0.56  0.58                        0.65
-q2  0.52  0.54                        0.56
-q3  0.57  0.51                        0.58
+q1  0.56  0.58                        0.66
+q2  0.52  0.54                        0.57
+q3  0.57  0.51                        0.59
 q4  0.48  0.47                        0.45
 q5  0.68 -0.45                        0.66
-q6  0.64 -0.39                        0.56
+q6  0.64 -0.39                        0.57
 q7  0.64 -0.48                        0.64
-q8  0.61 -0.44                        0.57
+q8  0.61 -0.44                        0.56
 ```
 
 La première composante a des corrélations **de même signe pour les huit questions** : c'est une dimension de **satisfaction générale** (les répondantes qui notent bien une chose notent bien le reste). La deuxième **oppose** les questions sur les produits (`q1` à `q4`) à celles sur le service (`q5` à `q8`) : c'est la dimension « produit plutôt que service, ou l'inverse ». Le signe global d'un axe est arbitraire (nous avons adopté la convention « la plus grande saturation est positive », ce qui rend CP1 positive pour toutes les questions), mais les **contrastes** entre variables, eux, ont un sens. Le `cos²` indique quelle fraction de la variance de la question est restituée par le plan des deux premières composantes.
@@ -218,7 +218,7 @@ $$\sum_{i,l}\bigl(Z_{il}-\hat Z_{il}\bigr)^2=(n-1)\sum_{j>k}\lambda_j.$$
 Un contrôle numérique sur le questionnaire confirme cette égalité pour chaque $k$ de 1 à 8 : pour $k=2$, l'erreur de reconstruction vaut $4\,007{,}48$ des deux côtés ; pour $k=7$, $524{,}38$ ; pour $k=8$, zéro.
 
 
-L'erreur de reconstruction décroît à mesure qu'on garde de composantes, jusqu'à devenir nulle pour $k=8$ (on garde tout). Elle est **exactement** égale à ce qu'annonce le théorème : la valeur propre d'une composante mesure donc très concrètement **ce que l'on perd** en l'abandonnant.
+L'erreur de reconstruction décroît à mesure qu'on garde davantage de composantes, jusqu'à devenir nulle pour $k=8$ (on garde tout). Elle est **exactement** égale à ce qu'annonce le théorème : la valeur propre d'une composante mesure donc très concrètement **ce que l'on perd** en l'abandonnant.
 
 Les deux premiers scores sont précisément les « un ou deux chiffres par cliente » que voulait la gérante. Reste à voir s'ils disent quelque chose du comportement d'achat : c'est l'objet de l'application 3.1 du cahier.
 
@@ -242,7 +242,7 @@ Les deux premiers scores sont précisément les « un ou deux chiffres par clien
 > - **Standardisez** quand les unités diffèrent : sinon l'ACP ne retrouve que la variable de plus grande variance.
 > - Pour choisir le nombre de composantes : éboulis, règle de Kaiser, mieux, **analyse parallèle**.
 > - On interprète les **corrélations variable-composante** ; les scores sont les coordonnées des individus ; le **biplot** réunit les deux.
-> - Garder $k$ composantes est la **meilleure approximation de rang $k$** ; l'erreur vaut la somme des valeurs propres jetées.
+> - Garder $k$ composantes est la **meilleure approximation de rang $k$** ; l'erreur vaut $(n-1)$ fois la somme des valeurs propres jetées.
 > - L'ACP **résume**, elle ne **postule pas de causes** : c'est le rôle de l'analyse factorielle.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.1, exercices 3.1 à 3.5.
@@ -313,7 +313,7 @@ Deux grandes familles de méthodes.
 2. remplacer la diagonale de $R$ par ces communalités, extraire les $k$ premières valeurs propres/vecteurs propres : $\Lambda=V_k\sqrt{D_k}$ ;
 3. recalculer les communalités $h_i^2=\sum_j\ell_{ij}^2$ ; recommencer jusqu'à stabilisation.
 
-C'est **l'ACP appliquée à une matrice dont la diagonale a été corrigée** pour ne garder que la variance commune. L'algorithme tient en une quinzaine de lignes de NumPy (non reproduites ici) ; sur le questionnaire, avec $k=2$ facteurs, il converge en quelques itérations.
+C'est **l'ACP appliquée à une matrice dont la diagonale a été corrigée** pour ne garder que la variance commune. L'algorithme tient en une quinzaine de lignes de NumPy (non reproduites ici) ; sur le questionnaire, avec $k=2$ facteurs, il converge en une quarantaine d'itérations.
 
 
 **2. Le maximum de vraisemblance.** On suppose $\mathbf x\sim\mathcal N(0,\Sigma)$ avec $\Sigma=\Lambda\Lambda^\top+\Psi$ et on maximise la vraisemblance (volume I, section 3.2.5) par rapport à $\Lambda$ et $\Psi$. Pas de formule fermée : on utilise un algorithme itératif. Avantage décisif : on dispose d'un **test d'ajustement** (section 3.2.4). Nous utilisons l'implémentation de `scikit-learn` et nous comparons les deux méthodes, question par question :
@@ -331,7 +331,7 @@ q8            0.408                     0.405
 écart maximal entre les deux corrélations reproduites : 0.005
 ```
 
-Les deux méthodes donnent des communalités presque identiques (au troisième chiffre près pour la plupart des questions), et reproduisent la matrice de corrélation à moins de 0,01 près. Les communalités sont modestes : entre 0,28 et 0,57. Chaque question est un thermomètre bruité de son facteur, ce qui est typique d'un questionnaire où l'on n'a posé que quatre questions par dimension. La question `q4` est la plus « bruyante » (0,28) : 72 % de sa variance lui est propre.
+Les deux méthodes donnent des communalités presque identiques (les écarts ne dépassent pas $0{,}006$), et les matrices de corrélation qu'elles reproduisent diffèrent de moins de 0,01. Les communalités sont modestes : entre 0,28 et 0,57. Chaque question est un thermomètre bruité de son facteur, ce qui est typique d'un questionnaire où l'on n'a posé que quatre questions par dimension. La question `q4` est la plus « bruyante » (0,28) : 72 % de sa variance lui est propre.
 
 ### 3.2.4 Combien de facteurs ?
 
@@ -342,7 +342,7 @@ Même question qu'en ACP, avec plus de rigueur disponible, puisque l'on a un mod
 
 $$\chi^2=\Bigl(n-1-\tfrac{2p+5}{6}-\tfrac{2k}{3}\Bigr)\,\Bigl[\ln|\hat\Sigma|-\ln|R|+\operatorname{tr}(\hat\Sigma^{-1}R)-p\Bigr],\qquad \hat\Sigma=\hat\Lambda\hat\Lambda^\top+\hat\Psi,$$
 
-et elle suit approximativement une loi du $\chi^2$ à $\mathrm{ddl}=\frac{(p-k)^2-(p+k)}{2}$ degrés de liberté. Une p-valeur **petite** signale que $k$ facteurs sont **insuffisants**.
+et elle suit approximativement, sous $H_0$, une loi du $\chi^2$ à $\mathrm{ddl}=\frac{(p-k)^2-(p+k)}{2}$ degrés de liberté. Une p-valeur **petite** signale que $k$ facteurs sont **insuffisants**.
 
 - **Les critères d'information.** On compare $\chi^2-\mathrm{ddl}\times\ln n$ (de type BIC) : le modèle qui le minimise offre le meilleur compromis entre ajustement et complexité.
 
@@ -380,9 +380,9 @@ q7  0.63 -0.37
 q8  0.56 -0.30
 ```
 
-Les saturations brutes se ressemblent beaucoup à celles de l'ACP : un premier axe « général » (toutes les questions du même côté) et un second axe qui **oppose** produits et service. Ce n'est pas un hasard : l'algorithme choisit la solution où le premier facteur capte le maximum de variance commune, ce qui produit un facteur général. Mais, comme nous l'avons montré en 3.2.2, **toute rotation de ces axes explique les données aussi bien**. On peut donc faire tourner les axes jusqu'à ce que chaque question soit proche d'**un seul** facteur : c'est ce qu'on appelle la **structure simple** (Thurstone).
+Les saturations brutes ressemblent beaucoup à celles de l'ACP : un premier axe « général » (toutes les questions du même côté) et un second axe qui **oppose** produits et service. Ce n'est pas un hasard : l'algorithme choisit la solution où le premier facteur capte le maximum de variance commune, ce qui produit un facteur général. Mais, comme nous l'avons montré en 3.2.2, **toute rotation de ces axes explique les données aussi bien**. On peut donc faire tourner les axes jusqu'à ce que chaque question soit proche d'**un seul** facteur : c'est ce qu'on appelle la **structure simple** (Thurstone).
 
-La **rotation varimax** (Kaiser, 1958) cherche la rotation orthogonale qui **maximise la variance des carrés des saturations** dans chaque colonne. Intuition : la variance des carrés est grande quand certaines saturations sont proches de 1 et les autres proches de 0, c'est-à-dire quand les saturations sont « tranchées ». Un algorithme itératif (celui de Kaiser, qui s'écrit en dix lignes grâce à la SVD) trouve cette rotation. Après varimax, les saturations deviennent presque un tableau de $0$ et de $1$ :
+La **rotation varimax** (Kaiser, 1958) cherche la rotation orthogonale qui **maximise la variance des carrés des saturations** dans chaque colonne. Intuition : la variance des carrés est grande quand certaines saturations sont proches de 1 et les autres proches de 0, c'est-à-dire quand les saturations sont « tranchées ». Un algorithme itératif (celui de Kaiser, qui s'écrit en dix lignes grâce à la SVD) trouve cette rotation. Après varimax, les saturations se partagent nettement entre valeurs fortes et valeurs presque nulles :
 
 
 ```text
@@ -421,7 +421,7 @@ La bibliothèque donne la même solution que le tableau ci-dessus, à l'ordre et
 
 ![Les huit questions dans le plan des deux facteurs : avant rotation (à gauche) et après rotation varimax (à droite). La rotation fait tourner les axes sans modifier la position relative des points ; après rotation, chaque question est proche d'un seul axe.](figures/ch03-af-rotation.png)
 
-La figure montre ce que fait la rotation : **les points ne bougent pas** (leurs positions relatives sont identiques), ce sont les **axes** qui tournent. À gauche, les deux groupes de questions sont écartés des axes, ce qui rend leur lecture confuse ; à droite, chaque groupe se range le long d'un axe. Après rotation, les saturations se lisent presque comme un tableau de 0 et de 1 : $F_1$ pour un groupe de questions, $F_2$ pour l'autre.
+La figure montre ce que fait la rotation : **les points ne bougent pas** (leurs positions relatives sont identiques), ce sont les **axes** qui tournent. À gauche, les deux groupes de questions sont écartés des axes, ce qui rend leur lecture confuse ; à droite, chaque groupe se range le long d'un axe. Après rotation, les saturations se lisent facilement : $F_1$ pour un groupe de questions, $F_2$ pour l'autre.
 
 > 💡 **Rotation orthogonale ou oblique ?** Varimax impose des facteurs **non corrélés** (la rotation est orthogonale). Or, dans la réalité, il est courant que « le goût pour les produits » et « l'appréciation du service » soient un peu corrélés : une cliente globalement contente aura tendance à bien noter les deux. Les rotations **obliques** (promax, oblimin) autorisent des facteurs corrélés et produisent souvent une structure plus nette, au prix d'une interprétation un peu plus délicate (deux tableaux : les saturations « de structure » et « de configuration »). Nous reviendrons sur ce point à la section 3.2.7.
 
@@ -454,7 +454,7 @@ q8                                  0.56                          0.41
 moyenne                             0.59                          0.45
 ```
 
-Sur les huit questions, la part de variance restituée vaut en moyenne $0{,}59$ pour l'ACP à deux composantes et $0{,}45$ pour l'analyse factorielle à deux facteurs : l'ACP attribue toujours aux composantes **plus** de variance que l'analyse factorielle n'en attribue aux facteurs : l'ACP considère que toute la variance d'une question est « à expliquer », alors que l'analyse factorielle admet qu'une partie est du bruit propre à la question (l'unicité). Quand les variables sont très corrélées, l'écart est petit ; quand elles le sont peu, comme ici (les corrélations intra-groupe sont autour de 0,4), il est notable.
+Sur les huit questions, la part de variance restituée vaut en moyenne $0{,}59$ pour l'ACP à deux composantes et $0{,}45$ pour l'analyse factorielle à deux facteurs. L'ACP attribue aux composantes **plus** de variance que l'analyse factorielle n'en attribue aux facteurs : l'ACP considère que toute la variance d'une question est « à expliquer », alors que l'analyse factorielle admet qu'une partie est du bruit propre à la question (l'unicité). Quand les variables sont très corrélées, l'écart est petit ; quand elles le sont peu, comme ici (les corrélations intra-groupe sont autour de 0,4 à 0,5), il est notable.
 
 ### 3.2.7 La révélation : qu'avait-on programmé ?
 
@@ -486,7 +486,7 @@ Il vaut 0 si les questions ne sont pas corrélées et tend vers 1 si elles le so
 
 Les deux échelles sont **cohérentes** ($\alpha=0{,}74$ et $0{,}78$, au-dessus du repère de 0,7). Leur corrélation, de $0{,}19$, est plus faible que la corrélation **vraie** de $0{,}30$ entre les facteurs : c'est l'effet classique d'**atténuation par l'erreur de mesure** (chaque score contient du bruit propre aux questions, qui dilue la corrélation entre les facteurs sous-jacents). Remarquez que l'alpha des huit questions réunies reste honorable ($0{,}73$), mais qu'il serait trompeur de conclure à « une seule dimension » : un alpha élevé est compatible avec **plusieurs** dimensions corrélées. C'est l'analyse factorielle, pas l'alpha, qui répond à la question « combien de dimensions ? ».
 
-Reste la question de fond : ces deux scores sont-ils liés au comportement des clientes ? On les joint au fichier des clientes (l'application 3.2 du cahier détaille la démarche) et l'on regarde, parmi les clientes ayant commandé, leurs corrélations avec quelques comportements d'achat :
+Reste la question de fond : ces deux scores sont-ils liés au comportement des clientes ? On les joint au fichier des clientes (l'application 3.2 du cahier détaille la démarche) et l'on regarde, parmi les clientes ayant commandé, leurs corrélations avec quelques variables :
 
 | | panier moyen | durée de la relation | nombre de commandes | âge |
 |---|---:|---:|---:|---:|
@@ -498,7 +498,7 @@ Les deux échelles ne sont **pas redondantes**, elles sont associées à des com
 
 > 🧪 **Révélation.** C'est exactement ce qui avait été programmé : le facteur « produits » influence le panier (et le nombre de commandes), le facteur « service » influence la durée de la relation (et le rachat). Notez que l'analyse factorielle ne **savait rien** de ces liens : elle a simplement séparé deux dimensions, et c'est en les confrontant ensuite à des comportements que leur sens apparaît.
 
-> ⚠️ **Ce que l'on peut dire, et ne pas dire.** Ces corrélations sont **modestes** (entre 0,1 et 0,25) et elles ne prouvent aucune causalité : une cliente satisfaite rachète peut-être pour des raisons qui jouent aussi sur ses réponses. Mais la gérante dispose désormais de deux indicateurs fiables, chacun résumant quatre questions, à suivre dans le temps, et d'une hypothèse de travail claire : le **produit** fait le panier, le **service** fait la fidélité. Pour vérifier la part de chacun une fois les autres facteurs contrôlés, il faudra un modèle de régression (chapitres 1 et 2) ou, pour la durée de la relation, un modèle de survie (chapitre 5).
+> ⚠️ **Ce que l'on peut dire, et ne pas dire.** Ces corrélations sont **modestes** (0,24 au plus) et elles ne prouvent aucune causalité : une cliente satisfaite rachète peut-être pour des raisons qui jouent aussi sur ses réponses. Mais la gérante dispose désormais de deux indicateurs fiables, chacun résumant quatre questions, à suivre dans le temps, et d'une hypothèse de travail claire : le **produit** fait le panier, le **service** fait la fidélité. Pour vérifier la part de chacun une fois les autres facteurs contrôlés, il faudra un modèle de régression (chapitres 1 et 2) ou, pour la durée de la relation, un modèle de survie (chapitre 5).
 
 > ✅ **À retenir**
 > - Le modèle factoriel écrit $\Sigma=\Lambda\Lambda^\top+\Psi$ : les covariances viennent de **facteurs communs**, le reste est de l'**unicité**. La **communalité** d'une variable est la part de sa variance expliquée par les facteurs.
@@ -512,7 +512,7 @@ Les deux échelles ne sont **pas redondantes**, elles sont associées à des com
 
 ## 3.3 Classification non supervisée
 
-> 💡 **Intuition.** La gérante a devant elle un millier de clientes et voudrait savoir « qui ressemble à qui ». On ne lui a donné aucune étiquette (« cliente fidèle », « cliente de passage ») : on veut que ce soient **les données elles-mêmes** qui proposent des groupes. C'est la **classification non supervisée** (*clustering*) : regrouper les individus de façon que ceux d'un même groupe se ressemblent plus entre eux qu'avec ceux des autres groupes. Deux familles de méthodes, simples et complémentaires : les **k-means** (on fixe le nombre de groupes et on optimise) et la **classification hiérarchique** (on construit un arbre de fusions successives).
+> 💡 **Intuition.** La gérante a devant elle près de deux mille clientes et voudrait savoir « qui ressemble à qui ». On ne lui a donné aucune étiquette (« cliente fidèle », « cliente de passage ») : on veut que ce soient **les données elles-mêmes** qui proposent des groupes. C'est la **classification non supervisée** (*clustering*) : regrouper les individus de façon que ceux d'un même groupe se ressemblent plus entre eux qu'avec ceux des autres groupes. Deux familles de méthodes, simples et complémentaires : les **k-means** (on fixe le nombre de groupes et on optimise) et la **classification hiérarchique** (on construit un arbre de fusions successives).
 
 > ⚠️ **Avertissement de départ.** Un algorithme de classification **rend toujours des groupes**, même quand il n'y en a aucun. Donnez-lui un nuage uniforme, il le découpera en morceaux avec le même aplomb. Tout ce que nous apprendrons dans cette section — choisir le nombre de groupes, mesurer leur qualité, tester leur stabilité — sert à répondre à la vraie question : *ces groupes existent-ils, ou est-ce moi qui les ai tracés ?*
 
@@ -522,7 +522,7 @@ Un groupe, c'est un ensemble de points **proches**. Il faut donc définir « pro
 
 $$d(\mathbf x,\mathbf y)=\sqrt{\sum_{j=1}^p(x_j-y_j)^2}.$$
 
-Comme en ACP (section 3.1.5), **les unités comptent** : si le panier est en € et le nombre de commandes en unités, la distance sera dominée par le panier. On **standardise** donc presque toujours les variables avant de classer. Autre limite : la distance euclidienne n'a de sens que pour des variables **numériques**. Pour des variables mixtes (numériques et qualitatives), on utilise des distances adaptées (par exemple celle de Gower) ; pour des variables qualitatives pures, on peut passer par l'analyse des correspondances multiples (section 3.4).
+Comme en ACP (section 3.1.5), **les unités comptent** : si le panier est en \$ et le nombre de commandes en unités, la distance sera dominée par le panier. On **standardise** donc presque toujours les variables avant de classer. Autre limite : la distance euclidienne n'a de sens que pour des variables **numériques**. Pour des variables mixtes (numériques et qualitatives), on utilise des distances adaptées (par exemple celle de Gower) ; pour des variables qualitatives pures, on peut passer par l'analyse des correspondances multiples (section 3.4).
 
 ### 3.3.2 Les k-means
 
@@ -537,7 +537,7 @@ Trouver la partition qui minimise $W$ est un problème difficile (il y a un nomb
 
 On répète jusqu'à ce que plus aucun point ne change de groupe.
 
-**Un exemple à la main.** Six clientes décrites par une seule variable (leur panier moyen, en dizaines de €) : $1,\ 2,\ 4,\ 9,\ 11,\ 12$. On veut $k=2$ groupes et on choisit, au hasard, les centres initiaux $\mu_1=1$ et $\mu_2=4$.
+**Un exemple à la main.** Six clientes décrites par une seule variable (leur panier moyen, en dizaines de \$) : $1,\ 2,\ 4,\ 9,\ 11,\ 12$. On veut $k=2$ groupes et on choisit, au hasard, les centres initiaux $\mu_1=1$ et $\mu_2=4$.
 
 - *Affectation 1.* Les points $1$ et $2$ sont plus proches de $\mu_1=1$ ; le point $4$ est son propre centre ; $9$, $11$ et $12$ sont plus proches de $4$ que de $1$. Groupes : $\{1,2\}$ et $\{4,9,11,12\}$.
 - *Mise à jour 1.* Les nouvelles moyennes sont $\mu_1=1{,}5$ et $\mu_2=(4+9+11+12)/4=9$.
@@ -592,7 +592,7 @@ Notre propre implémentation (celle du cahier) trouve **exactement** la même in
 
 ### 3.3.3 Combien de groupes ?
 
-Il faut choisir $k$ **avant** de lancer l'algorithme, et la variance intra-groupe $W$ **ne peut pas servir de critère** : elle décroît toujours quand $k$ augmente (avec $k=n$, chaque point est son propre groupe et $W=0$). Deux outils.
+Il faut choisir $k$ **avant** de lancer l'algorithme, et la variance intra-groupe $W$ **ne peut pas servir de critère** : sa plus petite valeur possible décroît toujours quand $k$ augmente (avec $k=n$, chaque point est son propre groupe et $W=0$). Deux outils.
 
 **1. Le coude.** On trace $W(k)$ pour $k=1,2,3,\dots$ et on cherche le point où la décroissance ralentit nettement : ajouter un groupe supplémentaire n'apporte plus grand-chose.
 
@@ -660,7 +660,7 @@ Les hauteurs de fusion confirment le calcul à la main : $1,\,2,\,3,\,5$ pour le
 Appliquons-le aux 600 clientes simulées (critère de Ward, variables standardisées), et comparons la partition à trois groupes ainsi obtenue à celle des k-means. (Pour le dessin, nous ne représenterons que 40 clientes : un dendrogramme de 600 feuilles serait illisible.)
 
 
-Les **deux dernières fusions** ont lieu à des hauteurs de $29{,}1$ et $34{,}3$, contre $9{,}3$ et $6{,}1$ pour les deux précédentes : l'arbre fait un **grand saut** avant de passer de trois groupes à deux, puis à un. C'est le signe qu'il y a trois groupes. La coupe à trois groupes redonne les trois profils (ARI de $0{,}96$ contre les vrais profils) et coïncide presque avec les k-means ($0{,}97$) : sur des groupes aussi bien séparés, les deux méthodes s'accordent. La corrélation cophénétique de $0{,}82$ indique que l'arbre est une bonne représentation des distances.
+Les **deux dernières fusions** ont lieu à des hauteurs de $29{,}1$ et $34{,}3$, contre $6{,}1$ et $9{,}3$ pour les deux précédentes : l'arbre fait un **grand saut** avant de passer de trois groupes à deux, puis à un. C'est le signe qu'il y a trois groupes. La coupe à trois groupes redonne les trois profils (ARI de $0{,}96$ contre les vrais profils) et coïncide presque avec les k-means ($0{,}97$) : sur des groupes aussi bien séparés, les deux méthodes s'accordent. La corrélation cophénétique de $0{,}82$ indique que l'arbre est une bonne représentation des distances.
 
 > 📐 **La corrélation cophénétique.** La *distance cophénétique* de deux points est la hauteur à laquelle ils sont fusionnés dans l'arbre. La corrélation entre ces distances et les vraies distances mesure **dans quelle mesure l'arbre est fidèle** aux données : proche de 1, l'arbre résume bien les distances ; faible, il les déforme.
 
@@ -686,7 +686,7 @@ k
 8  2658.348               0.201
 ```
 
-Sur les clientes réelles, la variance intra-groupe décroît **régulièrement** de $6\,956$ à $2\,658$, sans coude (la courbe orange de la figure est presque une droite), et la silhouette moyenne **ne dépasse jamais $0{,}25$** (maximum $0{,}246$ pour $k=5$, valeurs voisines pour tous les autres $k$). D'après les repères ci-dessus, on ne peut pas dire qu'il existe une structure en groupes.
+Sur les clientes réelles, la variance intra-groupe décroît **progressivement** de $6\,956$ à $2\,658$, sans coude net (la courbe orange de la figure descend sans cassure franche), et la silhouette moyenne **ne dépasse jamais $0{,}25$** (maximum $0{,}246$ pour $k=5$, valeurs voisines pour tous les autres $k$). D'après les repères ci-dessus, on ne peut pas dire qu'il existe une structure en groupes.
 
 Comparez avec le tableau des clientes simulées (3.3.3) : sur des données qui contiennent de vrais groupes, la silhouette atteint un maximum **franc** ($0{,}68$) au bon $k$ ; ici, rien de tel. Les données ne se laissent pas découper naturellement.
 
@@ -703,8 +703,8 @@ segment
 
 Quatre profils lisibles se dégagent, pour peu qu'on les nomme avec prudence :
 
-- **Segment 3** (40 % des clientes) : les plus **jeunes** (29 ans en moyenne) au **plus petit panier** (47 €) ;
-- **Segment 0** (30 %) : les plus **âgées** (45 ans) au **plus gros panier** (76 €) ;
+- **Segment 3** (40 % des clientes) : les plus **jeunes** (29 ans en moyenne) au **plus petit panier** (47 \$) ;
+- **Segment 0** (30 %) : les plus **âgées** (45 ans) au **plus gros panier** (76 \$) ;
 - **Segment 2** (14 %) : les **habituées**, avec 11 commandes par an en moyenne, contre 3 à 4 pour les autres ;
 - **Segment 1** (16 %) : les **anciennes**, dont la relation dure en moyenne 53 mois, contre 17 à 21 pour les autres.
 
@@ -809,9 +809,9 @@ Les marges valent $\mathbf r=(0{,}5;0{,}5)$ et $\mathbf c=(0{,}5;0{,}5)$ ; $P=\b
 
 $$S=\frac{P-0{,}25}{\sqrt{0{,}25}}=\frac{1}{0{,}5}\begin{pmatrix}0{,}125&-0{,}125\\-0{,}125&0{,}125\end{pmatrix}=\begin{pmatrix}0{,}25&-0{,}25\\-0{,}25&0{,}25\end{pmatrix}.$$
 
-Cette matrice est de rang 1 : $S=0{,}5\times\begin{pmatrix}1/\sqrt2\\-1/\sqrt2\end{pmatrix}\begin{pmatrix}1/\sqrt2&-1/\sqrt2\end{pmatrix}$, donc $\sigma_1=0{,}5$ et $\sigma_1^2=0{,}25$. Vérification avec le khi-deux : les effectifs attendus valent $20$ partout, d'où $\chi^2=4\times\frac{(\pm10)^2}{20}=20$ et $\chi^2/n=20/80=0{,}25$. ✓ Les coordonnées des lignes sont $\pm\frac{1}{\sqrt{0{,}5}}\cdot\frac{1}{\sqrt2}\cdot0{,}5=\pm0{,}5$ : Réseaux à $-0{,}5$ d'un côté, Boutique à $+0{,}5$ de l'autre. Un tableau $2\times2$ n'a qu'**un seul axe**, sur lequel les deux modalités s'opposent. Plus généralement, un tableau $I\times J$ a au plus $\min(I,J)-1$ axes non triviaux.
+Cette matrice est de rang 1 : $S=0{,}5\times\begin{pmatrix}1/\sqrt2\\-1/\sqrt2\end{pmatrix}\begin{pmatrix}1/\sqrt2&-1/\sqrt2\end{pmatrix}$, donc $\sigma_1=0{,}5$ et $\sigma_1^2=0{,}25$. Vérification avec le khi-deux : les effectifs attendus valent $20$ partout, d'où $\chi^2=4\times\frac{(\pm10)^2}{20}=20$ et $\chi^2/n=20/80=0{,}25$. ✓ Les coordonnées des lignes sont $\pm\frac{1}{\sqrt{0{,}5}}\cdot\frac{1}{\sqrt2}\cdot0{,}5=\pm0{,}5$ : Réseaux à $+0{,}5$ d'un côté, Boutique à $-0{,}5$ de l'autre (le signe global est arbitraire, comme en ACP). Un tableau $2\times2$ n'a qu'**un seul axe**, sur lequel les deux modalités s'opposent. Plus généralement, un tableau $I\times J$ a au plus $\min(I,J)-1$ axes non triviaux.
 
-Une implémentation de ces formules (une quinzaine de lignes de NumPy, qui sont l'objet de l'application 3.4 du cahier) donne, sur l'exemple $2\times2$, une inertie de $0{,}25$ sur le seul axe et des coordonnées de $\pm0{,}5$, comme à la main. Sur notre tableau canal $\times$ panier, les inerties des trois axes valent $0{,}1031$, $0{,}0007$ et presque $0$ ; leur somme, $0{,}1038$, est bien égale à $\chi^2/n$, et le premier axe en porte $99{,}3\ \%$.
+Une implémentation de ces formules (une quinzaine de lignes de NumPy, qui sont l'objet de l'application 3.4 du cahier) donne, sur l'exemple $2\times2$, une inertie de $0{,}25$ sur le seul axe et des coordonnées de $\pm0{,}5$, comme à la main. Sur notre tableau canal $\times$ panier, les inerties des trois axes valent $0{,}1031$, $0{,}0007$ et $0$ (ce dernier axe est trivial) ; leur somme, $0{,}1038$, est bien égale à $\chi^2/n$, et le premier axe en porte $99{,}3\ \%$.
 
 
 ### 3.4.3 Lire la carte
@@ -866,19 +866,19 @@ offre_bienvenue      0.0   28.0    2.0
 rachat_12m           5.0   37.0    0.0
 ```
 
-![Analyse des correspondances multiples : plan des deux premiers axes. Les modalités des quatre variables d'intérêt sont étiquetées (couleur par variable) ; les six modalités de ville sont les points gris.](figures/ch03-acm-carte.png)
+![Analyse des correspondances multiples : plan des deux premiers axes. Les modalités des cinq variables d'intérêt sont étiquetées (couleur par variable) ; les six modalités de ville sont les points gris.](figures/ch03-acm-carte.png)
 
 Avec la correction de Benzécri, le premier axe porte à lui seul près de $78\ \%$ de l'« inertie utile » et le deuxième $15\ \%$ : l'essentiel de la structure est dans le plan de la carte. Le tableau des contributions et la carte se lisent ensemble :
 
 1. **L'axe 1** est construit par la **tranche de panier** ($47\ \%$) et le **canal** ($36\ \%$) : il oppose Boutique et très grands paniers (à droite) à Réseaux et très petits paniers (à gauche), l'association déjà vue en 3.4.3. L'âge y contribue un peu ($11\ \%$) : les moins de 30 ans sont du côté des petits paniers.
 2. **L'axe 2** est construit par le **rachat** ($37\ \%$), l'**offre de bienvenue** ($28\ \%$) et, dans une moindre mesure, l'**âge** ($17\ \%$) : `offre=1` est proche de `rachat=1`, loin de `offre=0` et `rachat=0`, et les moins de 30 ans sont du même côté que les rachats.
-3. **Les villes** contribuent à peine aux deux premiers axes ($1\ \%$ et $11\ \%$) : leurs points gris sont dispersés (ce sont de petits groupes, dont les coordonnées sont instables) mais ne s'associent à rien de particulier.
+3. **Les villes** contribuent peu aux deux premiers axes ($1\ \%$ et $11\ \%$) : leurs points gris sont dispersés (ce sont de petits groupes, dont les coordonnées sont instables) mais ne s'associent à rien de particulier.
 
 > 🧪 **Révélation.** Tout cela correspond à la simulation : le canal détermine le panier ; l'offre de bienvenue augmente la probabilité de rachat ; l'âge agit à la fois sur le panier (les plus âgées dépensent un peu plus) et sur le rachat (les plus jeunes rachètent davantage) ; la ville n'a aucun effet. L'ACM n'a reçu aucune variable « à expliquer » : elle a simplement dessiné les associations qui existent dans le tableau.
 
 > 💡 **À quoi sert l'ACM ?** L'ACM est la porte d'entrée classique pour explorer **un questionnaire avec des modalités qualitatives** (profils de clientes, réponses à choix multiples). Elle est aussi utilisée pour construire des **typologies** : on calcule les coordonnées des individus sur les premiers axes, puis on les classe par k-means ou classification hiérarchique (section 3.3). Mais prudence : l'ACM décrit **les associations observées**, elle n'établit pas de causalité.
 
-> ⚠️ **Autres pièges.** (1) Les **modalités rares** (quelques individus) ont des coordonnées extrêmes et peuvent dominer un axe : regroupez-les ou mettez-les en éléments supplémentaires. (2) L'AC est **descriptive** : testez d'abord l'association (khi-deux), puis décrivez-la. (3) Dans l'ACM, **chaque variable pèse son nombre de modalités** : une variable à 15 modalités dominera une variable à 2.
+> ⚠️ **Autres pièges.** (1) Les **modalités rares** (quelques individus) ont des coordonnées extrêmes et peuvent dominer un axe : regroupez-les ou mettez-les en éléments supplémentaires. (2) L'AC est **descriptive** : testez d'abord l'association (khi-deux), puis décrivez-la. (3) Dans l'ACM, **une variable pèse d'autant plus qu'elle a de modalités** (son inertie vaut $(J_q-1)/Q$) : une variable à 15 modalités dominera une variable à 2.
 
 > ✅ **À retenir**
 > - L'AC transforme un **tableau de contingence** en cartes : les modalités fréquemment associées sont **proches**.
@@ -978,7 +978,7 @@ AUC de la régression logistique (test) : 0.705
 
 Les trois colonnes sont presque identiques. Quand les données sont vraiment gaussiennes avec une covariance commune, la LDA est légèrement **plus efficace** (elle exploite l'hypothèse de forme) ; quand elles ne le sont pas, la régression logistique est plus **robuste** (elle ne fait pas d'hypothèse sur la loi des $\mathbf x$). En pratique, avec des variables qui ne sont pas gaussiennes (une variable 0/1 comme l'offre de bienvenue, par exemple), on préfère la **régression logistique** (section 2.2).
 
-> 🧪 **Révélation.** Dans la simulation, la log-cote de rachat dépend, par unité de facteur latent, de $+0{,}45$ pour le facteur « produits », $+0{,}35$ pour le facteur « service », et de $-0{,}015$ par année d'âge (plus l'effet de l'offre de bienvenue, que nous n'avons pas inclus ici). Les coefficients des **scores** ne sont pas directement comparables à ceux des **facteurs** : un facteur latent a un écart-type de 1, un score est une moyenne de notes de 1 à 5 dont l'écart-type est bien plus petit, de sorte qu'une unité de score correspond à beaucoup plus d'unités de facteur. Ce que l'on peut comparer, c'est le **signe** et l'**ordre** : le score « produits » pèse plus que le score « service », comme les facteurs, et l'âge a un effet négatif d'environ $-0{,}013$ par an, très proche des $-0{,}015$ programmés (l'âge, lui, est mesuré sans erreur).
+> 🧪 **Révélation.** Dans la simulation, la log-cote de rachat dépend, par unité de facteur latent, de $+0{,}45$ pour le facteur « produits », $+0{,}35$ pour le facteur « service », et de $-0{,}015$ par année d'âge (plus les effets de l'offre de bienvenue et du canal Boutique, que nous n'avons pas inclus ici). Les coefficients des **scores** ne sont pas directement comparables à ceux des **facteurs** : un facteur latent a un écart-type de 1, un score est une moyenne de notes de 1 à 5 dont l'écart-type est plus petit (environ 0,7), de sorte qu'une unité de score correspond à plus d'une unité de facteur. Ce que l'on peut comparer, c'est le **signe** et l'**ordre** : le score « produits » pèse plus que le score « service », comme les facteurs, et l'âge a un effet négatif d'environ $-0{,}013$ par an, très proche des $-0{,}015$ programmés (l'âge, lui, est mesuré sans erreur).
 
 ### 3.5.4 Fisher : la projection qui sépare le mieux les groupes
 
@@ -997,13 +997,13 @@ Avec trois groupes et deux variables, il y a deux axes discriminants (au plus $K
 
 ### 3.5.5 Les pièges de l'analyse discriminante
 
-> ⚠️ **1. L'hypothèse gaussienne.** Les variables d'un même groupe doivent être à peu près normales. Elle est violée par des variables binaires, des comptages, des variables très asymétriques (montants) : transformez-les (par exemple en logarithme, volume I, section 3.1.3) ou utilisez la régression logistique (section 2.2).
+> ⚠️ **1. L'hypothèse gaussienne.** Les variables d'un même groupe doivent être à peu près normales. Elle est violée par des variables binaires, des comptages, des variables très asymétriques (montants) : transformez-les (par exemple en logarithme, volume I, section 3.1.5) ou utilisez la régression logistique (section 2.2).
 >
 > **2. La covariance commune.** À vérifier (comparez les covariances de chaque groupe) : si elle est fausse et que l'on a beaucoup de données, préférez la QDA ; sinon, la LDA est plus stable.
 >
 > **3. Les probabilités a priori.** Elles déplacent la frontière (voir l'exemple à la main). Par défaut, on prend les proportions de l'échantillon d'apprentissage : cela suppose que les futurs individus auront les mêmes proportions. Si l'on classe des clientes dont la composition diffère de celle de l'échantillon, il faut les modifier.
 >
-> **4. Beaucoup de variables, peu d'individus.** $\hat\Sigma$ devient instable, puis non inversible quand $p\geq n$. On régularise (méthodes du volume III) ou on réduit d'abord la dimension par ACP.
+> **4. Beaucoup de variables, peu d'individus.** $\hat\Sigma$ devient instable, puis non inversible quand $p>n-K$. On régularise (méthodes du volume III) ou on réduit d'abord la dimension par ACP.
 >
 > **5. L'évaluation sur les données d'apprentissage est trompeuse.** Une règle ajustée sur un échantillon classe presque toujours mieux cet échantillon que de nouvelles données : on évalue sur un échantillon de test ou par validation croisée (volume III).
 

@@ -19,7 +19,7 @@ Ce chapitre apprend à lire, à modéliser et à prévoir une série temporelle,
 
 > 💡 **Comment travailler avec ce chapitre.** Le fil conducteur est un **concours de prévision** : plusieurs modèles prévoient les 24 derniers mois de la série, que nous aurons mis de côté **dès le début**, avant même d'avoir regardé les données. Vous verrez que le modèle qui paraît le meilleur sur le papier n'est pas toujours celui qui gagne, et pourquoi. Le livre ne montre du code que lorsqu'il aide à comprendre (quelques appels `statsmodels`) ; les simulations et les figures sont produites par du code caché, mais chaque nombre cité est reproductible, et les applications complètes sont dans le cahier, où vous pourrez taper le code vous-même, changer les paramètres et regarder ce qui casse.
 
-> 📦 **Les données.** Le fichier `donnees/ventes_mensuelles.csv` contient 120 mois : `mois`, `ca` (chiffre d'affaires en €), `nb_commandes`, `promo` (1 si une promotion a eu lieu dans le mois) et `covid` (1 de mars à juin 2020, quatre mois de fermeture partielle). Comme au chapitre précédent, ces données sont **simulées** avec des graines fixes : nous connaissons donc la vérité, et nous la révélerons à la fin de la section 4.3, pour voir si les méthodes l'ont retrouvée. Les sections 4.4 et 4.5 utilisent aussi des séries simulées à part, annoncées chaque fois.
+> 📦 **Les données.** Le fichier `donnees/ventes_mensuelles.csv` contient 120 mois : `mois`, `ca` (chiffre d'affaires en \$), `nb_commandes`, `promo` (1 si une promotion a eu lieu dans le mois) et `covid` (1 de mars à juin 2020, quatre mois de fermeture partielle). Comme au chapitre précédent, ces données sont **simulées** avec des graines fixes : nous connaissons donc la vérité, et nous la révélerons à la fin de la section 4.3, pour voir si les méthodes l'ont retrouvée. Les sections 4.4 et 4.5 utilisent aussi des séries simulées à part, annoncées chaque fois.
 
 > 🧭 **Prérequis.** Le volume I (section 2.4 sur la loi des grands nombres, section 3.3 sur les intervalles de confiance, section 3.5 sur les p-valeurs, section 1.1 sur les valeurs propres) et le chapitre 1 de ce volume (la régression linéaire et ses diagnostics, section 1.3). Les modèles ARIMA sont, au fond, des régressions où les variables explicatives sont le passé de la série elle-même.
 
@@ -42,7 +42,7 @@ y = np.log(v["ca"])
 train, test = y[:"2023-12"], y["2024-01":]     # 96 mois pour apprendre, 24 mis de côté
 ```
 
-Chaque ligne du fichier `ventes_mensuelles.csv` est un mois : par exemple, le chiffre d'affaires (`ca`) de janvier 2016 est de 620 €. Les colonnes `promo` et `covid` sont des variables **explicatives** que nous utiliserons en 4.2.
+Chaque ligne du fichier `ventes_mensuelles.csv` est un mois : par exemple, le chiffre d'affaires (`ca`) de janvier 2016 est de 620 \$. Les colonnes `promo` et `covid` sont des variables **explicatives** que nous utiliserons en 4.2.
 
 Pour mesurer à quel point l'ordre compte, nous avons calculé la **corrélation entre un mois et le suivant** (nous la définirons proprement en 4.1.4) sur la série, puis sur 1 000 mélanges aléatoires de la même série.
 
@@ -51,22 +51,22 @@ La série réelle a une corrélation de l'ordre de 0,48 entre un mois et le suiv
 
 ### 4.1.2 Première lecture : tendance, saison, bruit, et pourquoi on prend le logarithme
 
-Voici la série d'apprentissage, d'abord en euros, puis en logarithme :
+Voici la série d'apprentissage, d'abord en dollars, puis en logarithme :
 
 
-![Chiffre d'affaires mensuel de la boutique de 2016 à 2023 : en euros (à gauche) l'amplitude des oscillations saisonnières grandit avec le niveau ; en logarithme (à droite), elle reste à peu près constante. La bande orange marque mars-juin 2020.](figures/ch04-serie.png)
+![Chiffre d'affaires mensuel de la boutique de 2016 à 2023 : en dollars (à gauche) l'amplitude des oscillations saisonnières grandit avec le niveau ; en logarithme (à droite), elle reste à peu près constante. La bande orange marque mars-juin 2020.](figures/ch04-serie.png)
 
 On lit quatre choses :
 
-1. Une **tendance** : la série monte globalement, d'un peu plus de 1 000 € par mois en 2016 à près de 2 000 € en 2023.
+1. Une **tendance** : la série monte globalement, d'un peu plus de 1 000 \$ par mois en 2016 à près de 2 000 \$ en 2023.
 2. Une **saisonnalité** : chaque année se ressemble (creux en janvier, plateau haut l'été, pic en décembre).
 3. Un **accident** : le trou de mars à juin 2020.
 4. Du **bruit** : des écarts irréguliers autour de la tendance et de la saison.
 
-Observez aussi le panneau de gauche : plus la série monte, plus les oscillations saisonnières s'**élargissent** (l'écart entre le mois le plus haut et le mois le plus bas de l'année est d'environ 1 160 € en 2017 et d'environ 1 970 € en 2023). C'est un schéma **multiplicatif** : la saison *multiplie* le niveau au lieu de s'y *ajouter*. Le panneau de droite montre le remède : en **logarithme**, un produit devient une somme ($\log(T\times S\times R)=\log T+\log S+\log R$), et les oscillations ont une amplitude à peu près constante. Les chiffres le confirment (amplitude de l'année, en euros bruts puis en logarithme) :
+Observez aussi le panneau de gauche : plus la série monte, plus les oscillations saisonnières s'**élargissent** (l'écart entre le mois le plus haut et le mois le plus bas de l'année est d'environ 1 160 \$ en 2017 et d'environ 1 970 \$ en 2023). C'est un schéma **multiplicatif** : la saison *multiplie* le niveau au lieu de s'y *ajouter*. Le panneau de droite montre le remède : en **logarithme**, un produit devient une somme ($\log(T\times S\times R)=\log T+\log S+\log R$), et les oscillations ont une amplitude à peu près constante. Les chiffres le confirment (amplitude de l'année, en dollars bruts puis en logarithme) :
 
 
-L'amplitude brute passe d'environ 1 160 € (2017) à environ 1 970 € (2023), en suivant la croissance du niveau moyen ; l'amplitude en logarithme, elle, reste comprise entre 0,9 et 1,2 pour toutes les années. À partir de maintenant, **nous modélisons le logarithme du chiffre d'affaires**.
+L'amplitude brute passe d'environ 1 160 \$ (2017) à environ 1 970 \$ (2023), en suivant la croissance du niveau moyen ; l'amplitude en logarithme, elle, reste comprise entre 0,9 et 1,2 pour toutes les années. À partir de maintenant, **nous modélisons le logarithme du chiffre d'affaires**.
 
 > 💡 **Lire une variation en logarithme.** Si $\log y$ augmente de $0{,}05$, alors $y$ est multiplié par $e^{0{,}05}\approx1{,}051$ : une hausse d'environ 5 %. Pour de petites variations, *différence de logarithmes ≈ variation relative*. C'est pourquoi les coefficients des modèles en log se lisent comme des pourcentages.
 
@@ -88,7 +88,7 @@ Quatre exemples simulés montrent à quoi cela ressemble. Chacun a 200 points, e
 
 - Le **bruit blanc** (des chocs indépendants) et l'**AR(1)** (nous l'étudierons en 4.2) gardent des moyennes et des variances comparables d'une moitié à l'autre : ils sont stationnaires.
 - La **série avec tendance** a une variance stable mais une moyenne qui change (environ 2,5 puis 7,5) : elle viole la condition 1.
-- La **marche aléatoire** a une moyenne et une variance très différentes d'une moitié à l'autre : elle viole les conditions 1 et 2.
+- La **marche aléatoire** a une moyenne et une variance très différentes d'une moitié à l'autre. Son espérance est pourtant constante (0 à toute date) : c'est sa variance qui grandit avec le temps. Elle viole la condition 2.
 
 La marche aléatoire est l'exemple fondamental de non-stationnarité. Montrons rigoureusement que sa variance explose :
 
@@ -179,7 +179,7 @@ Reprenons la distinction de 4.1.3. Pour une **marche aléatoire**, on **différe
 - $\nabla\log y_t=\log y_t-\log y_{t-1}\approx$ **taux de croissance mensuel** ;
 - $\nabla_{12}\log y_t\approx$ **taux de croissance sur un an**, c'est-à-dire le « +x % par rapport au même mois l'an dernier » des bilans d'entreprise.
 
-Comment décider si une série a besoin d'être différenciée ? On utilise des **tests de racine unitaire**. Le plus célèbre est le **test de Dickey-Fuller**. Son idée : dans le modèle $Y_t=\rho Y_{t-1}+\varepsilon_t$, la série est une marche aléatoire si $\rho=1$ (racine unitaire) et stationnaire si $|\rho|<1$. En retranchant $Y_{t-1}$ des deux côtés, on obtient la régression
+Comment décider si une série a besoin d'être différenciée ? On utilise des **tests de racine unitaire**. Le plus célèbre est le **test de Dickey-Fuller**. Son idée : dans le modèle $Y_t=\rho Y_{t-1}+\varepsilon_t$, la série est une marche aléatoire si $\rho=1$ (racine unitaire) et stationnaire si $|\rho|<1$. En retranchant $Y_{t-1}$ des deux côtés, et en ajoutant une constante $\alpha$ (la moyenne de la série n'est pas forcément nulle), on obtient la régression
 
 $$\nabla Y_t=\alpha+\gamma\,Y_{t-1}+e_t,\qquad \gamma=\rho-1,$$
 
@@ -281,7 +281,7 @@ Dans toute la suite, $\varepsilon_t$ désigne un **bruit blanc** (4.1.5), les «
 - **MA(1)** : $\;Y_t=\varepsilon_t+\theta\,\varepsilon_{t-1}$. La valeur du jour est la surprise du jour plus une fraction $\theta$ de la surprise d'hier. Un choc a donc un effet qui dure **exactement un pas**, puis disparaît.
 - **MA($q$)** : $\;Y_t=\varepsilon_t+\theta_1\varepsilon_{t-1}+\dots+\theta_q\varepsilon_{t-q}$.
 
-> 💡 **Deux mémoires différentes.** Dans un AR, un choc se **propage indéfiniment** en s'estompant (hier m'influence, qui a influencé avant-hier, etc.). Dans un MA($q$), un choc a un effet **limité** à $q$ pas. Pensez à un AR comme à une cloche qui résonne, et à un MA comme à un coup de tampon qui laisse une trace de durée fixe.
+> 💡 **Deux mémoires différentes.** Dans un AR, un choc se **propage indéfiniment** en s'estompant (avant-hier a influencé hier, qui influence aujourd'hui, etc.). Dans un MA($q$), un choc a un effet **limité** à $q$ pas. Pensez à un AR comme à une cloche qui résonne, et à un MA comme à un coup de tampon qui laisse une trace de durée fixe.
 
 Comment reconnaître l'un ou l'autre sur des données ? Grâce à leurs **signatures** dans l'autocorrélation (ACF) et l'autocorrélation partielle (PACF) de 4.1.4 :
 
@@ -353,7 +353,7 @@ Le biais est petit (environ $-0{,}03$ pour $n=100$), mais réel : avec peu de do
 
 Sur la série de 500 points, les estimations sont proches des vraies valeurs (0,6 et 0,4), à l'intérieur de leurs marges d'erreur. Sur 200 séries de 200 points, la moyenne est proche de la vérité, mais la **dispersion** est importante (de l'ordre de 0,08 pour chaque paramètre) : estimer les deux paramètres d'un ARMA est nettement plus incertain qu'estimer un AR seul, parce que $\varphi$ et $\theta$ jouent des rôles voisins.
 
-> ⚠️ **Un piège classique : la redondance.** Un ARMA(1,1) avec $\varphi=\theta'$ (où le MA est « l'opposé » de l'AR) se simplifie : $(1-\varphi B)Y_t=(1-\varphi B)\varepsilon_t$ donne $Y_t=\varepsilon_t$. Quand les deux racines sont presque égales, les paramètres ne sont plus identifiables. Si votre modèle estime $\varphi\approx0{,}9$ et $\theta\approx-0{,}9$, il est probablement trop gros : **simplifiez**.
+> ⚠️ **Un piège classique : la redondance.** Un ARMA(1,1) avec $\theta=-\varphi$ (le MA est « l'opposé » de l'AR) se simplifie : $(1-\varphi B)Y_t=(1-\varphi B)\varepsilon_t$ donne $Y_t=\varepsilon_t$. Quand les deux racines sont presque égales, les paramètres ne sont plus identifiables. Si votre modèle estime $\varphi\approx0{,}9$ et $\theta\approx-0{,}9$, il est probablement trop gros : **simplifiez**.
 
 ### 4.2.4 La méthode de Box-Jenkins appliquée aux ventes de la boutique
 
@@ -455,7 +455,7 @@ Les trois modèles s'accordent sur les effets de la promotion (coefficient d'env
 
 ### 4.2.8 Le même travail en R : `auto.arima`
 
-Les statisticiens utilisent aussi R, où le paquet `forecast` propose `auto.arima`, qui automatise la grille de 4.2.4 (et choisit même les différences par des tests de racine unitaire). Voici ce que donne la fonction sur la même série d'apprentissage, avec les mêmes variables explicatives :
+Les statisticiens utilisent aussi R, où le paquet `forecast` propose `auto.arima`, qui automatise la grille de 4.2.4 (et choisit même les différences : par un test de racine unitaire pour $d$, par une mesure de la force de la saison pour $D$). Voici ce que donne la fonction sur la même série d'apprentissage, avec les mêmes variables explicatives :
 
 ```r
 suppressPackageStartupMessages(library(forecast))
@@ -480,13 +480,13 @@ sigma^2 = 0.005107:  log likelihood = 96.73
 AIC=-181.47   AICc=-180.38   BIC=-166.88
 ```
 
-R a retenu un **ARIMA$(0,0,1)(0,1,1)_{12}$ avec une dérive** (une tendance linéaire, `drift`) : pas de différence première, une différence saisonnière, un MA(1) de coefficient d'environ 0,49 et un MA saisonnier d'environ $-0{,}88$. Les effets estimés sont voisins des nôtres (promo : $0{,}098$ ; COVID : $-0{,}54$). Ce choix automatique, fondé sur des tests de racine unitaire pour $d$ et $D$, **va dans le même sens que nos soupçons** : la tendance se modélise bien par une dérive déterministe, sans différence première. Il diffère de la grille de 4.2.4, où nous avions *imposé* $d=1$ ; `auto.arima` utilise de plus l'AICc (une version de l'AIC corrigée pour les petits échantillons). Ce n'est pas une contradiction, mais un rappel : **la sélection automatique n'est pas une vérité**, seulement un point de départ à confronter au diagnostic et à la prévision.
+R a retenu un **ARIMA$(0,0,1)(0,1,1)_{12}$ avec une dérive** (une tendance linéaire, `drift`) : pas de différence première, une différence saisonnière, un MA(1) de coefficient d'environ 0,49 et un MA saisonnier d'environ $-0{,}88$. Les effets estimés sont voisins des nôtres (promo : $0{,}098$ ; COVID : $-0{,}54$). Ce choix automatique, où $d$ est fixé par un test de racine unitaire, **va dans le même sens que nos soupçons** : la tendance se modélise bien par une dérive déterministe, sans différence première. Il diffère de la grille de 4.2.4, où nous avions *imposé* $d=1$ ; `auto.arima` utilise de plus l'AICc (une version de l'AIC corrigée pour les petits échantillons). Ce n'est pas une contradiction, mais un rappel : **la sélection automatique n'est pas une vérité**, seulement un point de départ à confronter au diagnostic et à la prévision.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : exercices 4.3, 4.4 et 4.8.
 
 > ✅ **À retenir.**
 > - **AR** : la valeur d'aujourd'hui est un écho de ses propres valeurs passées ; **MA** : elle garde la trace des chocs récents. Signatures : un AR($p$) a une PACF qui s'arrête à $p$, un MA($q$) une ACF qui s'arrête à $q$.
-> - **AR(1) stationnaire $\iff|\varphi|<1$**, avec $\gamma(0)=\sigma^2/(1-\varphi^2)$ et $\rho(k)=\varphi^k$. **MA inversible $\iff|\theta|<1$** ; deux valeurs $\theta$ et $1/\theta$ ont la même ACF. Pour un AR($p$) ou MA($q$), les racines du polynôme doivent être hors du cercle unité.
+> - **AR(1) stationnaire $\iff|\varphi|<1$**, avec $\gamma(0)=\sigma^2/(1-\varphi^2)$ et $\rho(k)=\varphi^k$. **MA(1) inversible $\iff|\theta|<1$** ; deux valeurs $\theta$ et $1/\theta$ ont la même ACF. Pour un AR($p$) ou MA($q$), les racines du polynôme doivent être hors du cercle unité.
 > - **SARIMA$(p,d,q)(P,D,Q)_s$** : $\varphi(B)\Phi(B^s)(1-B)^d(1-B^s)^DY_t=\theta(B)\Theta(B^s)\varepsilon_t$. L'estimation se fait par maximum de vraisemblance ; l'estimateur d'un AR(1) est biaisé vers zéro d'environ $(1+3\varphi)/n$.
 > - **Box-Jenkins** : stationnariser, identifier avec ACF/PACF, estimer plusieurs candidats, comparer par AIC/BIC (**à même $d$ et $D$ seulement**), diagnostiquer les résidus (Ljung-Box avec degrés de liberté réduits du nombre de paramètres AR et MA).
 > - Une **régression à erreurs ARIMA** (`SARIMAX` avec variables explicatives) combine les effets de variables connues et la mémoire des erreurs ; les coefficients en log se lisent en pourcentages.
@@ -496,7 +496,7 @@ R a retenu un **ARIMA$(0,0,1)(0,1,1)_{12}$ avec une dérive** (une tendance lin�
 
 ## 4.3 Prévision et évaluation des prévisions
 
-> 💡 **Intuition.** Prévoir, ce n'est pas deviner un nombre : c'est annoncer **un nombre et son incertitude**. « Les ventes de décembre seront de 3 300 €, avec 95 % de chances de tomber entre 2 800 et 3 900 » est une prévision utile ; « 3 300 » tout court n'en est pas une. Et un modèle ne se juge pas à la beauté de son ajustement passé, mais à la qualité des prévisions qu'il fait sur des données qu'il **n'a pas vues**.
+> 💡 **Intuition.** Prévoir, ce n'est pas deviner un nombre : c'est annoncer **un nombre et son incertitude**. « Les ventes de décembre seront de 3 300 \$, avec 95 % de chances de tomber entre 2 800 et 3 900 » est une prévision utile ; « 3 300 » tout court n'en est pas une. Et un modèle ne se juge pas à la beauté de son ajustement passé, mais à la qualité des prévisions qu'il fait sur des données qu'il **n'a pas vues**.
 
 Dans cette section, nous faisons trois choses : comprendre comment un modèle ARIMA prévoit et d'où viennent ses intervalles (4.3.1 et 4.3.2) ; mettre en place une **évaluation honnête** (4.3.3 à 4.3.6) ; puis prévoir 2026 pour la gérante (4.3.7) et **lever le voile** sur la fabrication des données (4.3.8).
 
@@ -511,7 +511,7 @@ La meilleure prévision ponctuelle de $Y_{T+h}$ à partir de ce qu'on sait à la
 > 💡 **Exemple à la main** (`statsmodels`, appliqué à ces valeurs, retrouve exactement ces nombres). Avec $\varphi=0{,}6$, $\mu=0$, $\sigma=1$ et $Y_T=2$ : $\hat y_{T+1}=0{,}6\times2=1{,}2$ ; $\hat y_{T+2}=0{,}6\times1{,}2=0{,}72$ ; $\hat y_{T+3}=0{,}432$. Les demi-largeurs des intervalles à 95 % sont $1{,}96\sqrt{1}=1{,}96$ ; $1{,}96\sqrt{1+0{,}36}\approx2{,}286$ ; $1{,}96\sqrt{1+0{,}36+0{,}1296}\approx2{,}392$, et tendent vers $1{,}96/\sqrt{1-0{,}36}=2{,}45$. L'avenir lointain n'est pas plus prévisible que « la valeur moyenne, avec la dispersion habituelle ».
 
 
-Pour un MA(1), la prévision à un pas utilise le dernier choc, et **au-delà d'un pas la prévision est la moyenne** (le choc n'a plus d'effet). Et pour une série **différenciée** ($d=1$), la prévision n'est pas stationnaire : c'est la dernière valeur (plus une éventuelle dérive), et l'incertitude ne se stabilise **jamais**. Voici la demi-largeur d'un intervalle à 95 % pour une marche aléatoire ($\sigma=1$) et pour l'AR(1) précédent, selon l'horizon :
+Pour un MA(1), la prévision à un pas utilise le dernier choc, et **au-delà d'un pas la prévision est la moyenne** (le choc n'a plus d'effet). Et pour une série **différenciée** ($d=1$), la prévision ne revient pas vers une moyenne : pour une marche aléatoire, c'est la dernière valeur (plus une éventuelle dérive), et l'incertitude ne se stabilise **jamais**. Voici la demi-largeur d'un intervalle à 95 % pour une marche aléatoire ($\sigma=1$) et pour l'AR(1) précédent, selon l'horizon :
 
 ```text
  horizon   marche aléatoire   AR(1), phi = 0,6
@@ -523,9 +523,9 @@ Pour un MA(1), la prévision à un pas utilise le dernier choc, et **au-delà d'
 
 > ⚠️ **Conséquence pratique.** Un modèle avec une différence (première ou saisonnière) a des intervalles de prévision qui **s'élargissent sans limite** quand l'horizon grandit ; un modèle stationnaire autour d'une tendance et d'une saison **déterministes** a des intervalles qui se stabilisent. Parmi nos trois modèles de 4.2, A (deux différences) et B (une différence saisonnière) sont du premier type, et C (aucune différence) du second. Choisir entre les deux, c'est choisir ce que l'on croit de l'avenir lointain : des chocs qui laissent une trace **permanente** ou qui s'effacent.
 
-### 4.3.2 Prévoir en logarithme, annoncer en euros
+### 4.3.2 Prévoir en logarithme, annoncer en dollars
 
-Nos modèles prévoient $\log(\text{ca})$. Pour annoncer des euros, on revient par l'exponentielle. Deux précautions :
+Nos modèles prévoient $\log(\text{ca})$. Pour annoncer des dollars, on revient par l'exponentielle. Deux précautions :
 
 - **Les intervalles** se transforment sans difficulté : si $[L,U]$ est un intervalle à 95 % pour $\log y$, alors $[e^L,e^U]$ en est un pour $y$ (l'exponentielle est croissante).
 - **La prévision ponctuelle** $e^{\hat y}$ est la **médiane** de la loi de $Y$, pas sa moyenne : si $\log Y\sim\mathcal N(m,s^2)$, alors $\mathbb E[Y]=e^{m+s^2/2}$. Pour des erreurs de l'ordre de 0,07 en log, le facteur $e^{s^2/2}$ vaut environ 1,0025 : négligeable ici. Il ne le serait pas pour une série plus volatile.
@@ -579,13 +579,13 @@ Pour mesurer l'erreur, quatre indicateurs usuels, avec $e_t=y_t-\hat y_t$ l'erre
 |---|---|---|
 | **MAE** | $\frac1n\sum\lvert e_t\rvert$ | dans l'unité de la série ; robuste |
 | **RMSE** | $\sqrt{\frac1n\sum e_t^2}$ | pénalise fortement les grosses erreurs |
-| **MAPE** | $\frac{100}{n}\sum\lvert e_t\rvert/\lvert y_t\rvert$ | en %, mais **indéfini** si $y_t=0$ et asymétrique (une surestimation coûte plus qu'une sous-estimation de même taille) |
+| **MAPE** | $\frac{100}{n}\sum\lvert e_t\rvert/\lvert y_t\rvert$ | en %, mais **indéfini** si $y_t=0$ et asymétrique (pour une série positive, une sous-estimation coûte au plus 100 %, une surestimation n'a pas de limite) |
 | **MASE** | MAE / (MAE *dans l'échantillon* du naïf saisonnier) | **sans unité** : $<1$ signifie « mieux que le naïf saisonnier » ; utilisable pour comparer des séries |
 
 > 💡 **Exemple à la main.** Valeurs réelles $100,120,90,110$ ; prévisions $110,115,100,105$. Erreurs : $-10,\,5,\,-10,\,5$. MAE $=(10+5+10+5)/4=7{,}5$. RMSE $=\sqrt{(100+25+100+25)/4}=\sqrt{62{,}5}\approx7{,}91$. MAPE $=\frac{100}{4}\left(\frac{10}{100}+\frac5{120}+\frac{10}{90}+\frac5{110}\right)\approx7{,}46\,\%$. Si le naïf saisonnier avait une MAE de $5$ sur l'apprentissage, la MASE vaudrait $7{,}5/5=1{,}5$ : **pire** que la référence.
 
 
-Appliquons-les à nos cinq prévisions des 24 mois de test, **en euros** (on revient de l'échelle logarithmique par l'exponentielle). Le tableau est trié par RMSE ; la première ligne rappelle la croissance annuelle moyenne observée en apprentissage, utilisée par le naïf avec dérive :
+Appliquons-les à nos cinq prévisions des 24 mois de test, **en dollars** (on revient de l'échelle logarithmique par l'exponentielle). Le tableau est trié par RMSE ; la première ligne rappelle la croissance annuelle moyenne observée en apprentissage, utilisée par le naïf avec dérive :
 
 ```text
 croissance annuelle moyenne en apprentissage : 0.086 soit 9.0 % par an
@@ -600,10 +600,10 @@ naïf saisonnier                309.604  386.582  13.487  1.452        0.141    
 Lisons ce tableau (`biais (log)` est la moyenne de $y-\hat y$ en logarithme, donc un biais **positif** signifie que le modèle **sous-estime**).
 
 - Le **naïf saisonnier simple** est le plus mauvais, avec une MASE de 1,45 (pire que lui-même sur l'apprentissage) et un biais de $+0{,}14$ : il répète l'année passée sans tenir compte de la croissance, et donc sous-estime d'environ 14 %.
-- Le **naïf saisonnier avec dérive**, une règle élémentaire, est déjà très honorable : MASE de 0,74, MAPE de 6,7 %. Il **bat deux de nos trois modèles ARIMA** (A et C) sur cette fenêtre, en euros comme en MAPE. Voilà pourquoi on ne néglige jamais les références simples.
+- Le **naïf saisonnier avec dérive**, une règle élémentaire, est déjà très honorable : MASE de 0,74, MAPE de 6,7 %. Il **bat deux de nos trois modèles** (A et C) sur cette fenêtre, en dollars comme en MAPE. Voilà pourquoi on ne néglige jamais les références simples.
 - Le modèle **B** est le seul à faire nettement mieux que la référence (MASE de 0,64, MAPE de 6,1 %). Les modèles **A** et **C** ont un biais négatif d'environ $-0{,}07$ : ils **surestiment** de 7 % en moyenne. Nous verrons en 4.3.8 pourquoi.
 
-> ⚠️ **Prévoir en euros ou en logarithme ?** Nous avons optimisé les modèles en log (erreurs relatives), mais nous les jugeons en euros (ce qui intéresse la gérante) : une erreur de 300 € en décembre et de 300 € en février n'ont pas le même poids en log, mais le même en euros. Quand l'objectif métier est en unités de la série, évaluez dans ces unités.
+> ⚠️ **Prévoir en dollars ou en logarithme ?** Nous avons optimisé les modèles en log (erreurs relatives), mais nous les jugeons en dollars (ce qui intéresse la gérante) : une erreur de 300 \$ en décembre et de 300 \$ en février n'ont pas le même poids en log, mais le même en dollars. Quand l'objectif métier est en unités de la série, évaluez dans ces unités.
 
 ### 4.3.5 Vingt-quatre mois suffisent-ils pour conclure ?
 
@@ -647,7 +647,7 @@ naïf saisonnier + dérive            0.0839  0.0753  0.0801  0.1052 -0.0175
 naïf saisonnier                     0.1081  0.1213  0.1100  0.1264  0.0707
 ```
 
-![Erreur de prévision (RMSE en logarithme) selon l'horizon, pour six méthodes évaluées à 13 origines glissantes. Le naïf saisonnier est nettement derrière ; les modèles ARIMA et leur combinaison sont proches les uns des autres.](figures/ch04-origine-glissante.png)
+![Erreur de prévision (RMSE en logarithme) selon l'horizon, pour six méthodes évaluées à 13 origines glissantes. Le naïf saisonnier est nettement derrière à la plupart des horizons ; les modèles ARIMA et leur combinaison sont proches les uns des autres.](figures/ch04-origine-glissante.png)
 
 Trois enseignements, que les chiffres du tableau confirment :
 
@@ -659,14 +659,14 @@ Trois enseignements, que les chiffres du tableau confirment :
 
 La gérante prépare son budget. Nous prévoyons maintenant 2026 avec le modèle retenu (B), ajusté sur les **120** mois, en supposant une promotion en décembre 2026 (prévue par la gérante), pas de COVID. Outre la prévision mois par mois, on lui donne une **prévision de l'année entière** avec son incertitude, obtenue par **simulation** : on tire 2 000 trajectoires futures plausibles du modèle (en respectant la corrélation entre mois) et on additionne les 12 mois de chacune.
 
-Le chiffre d'affaires de 2025 était de 27 630 €. Pour 2026, le modèle prévoit une médiane de **29 169 €** (soit +5,6 %), avec un intervalle à 80 % de 27 823 à 30 597 € et un intervalle à 95 % de 27 073 à 31 397 €. Mois par mois, la prévision va de 1 414 € en janvier à 4 195 € en décembre (intervalle à 95 % de 3 541 à 4 970 €), comme le montre la figure.
+Le chiffre d'affaires de 2025 était de 27 630 \$. Pour 2026, le modèle prévoit une médiane de **29 169 \$** (soit +5,6 %), avec un intervalle à 80 % de 27 823 à 30 597 \$ et un intervalle à 95 % de 27 073 à 31 397 \$. Mois par mois, la prévision va de 1 414 \$ en janvier à 4 195 \$ en décembre (intervalle à 95 % de 3 541 à 4 970 \$), comme le montre la figure.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.1 (construire cette prévision pas à pas).
 
 
 ![Chiffre d'affaires mensuel depuis 2023 et prévision pour 2026 (courbe orange) avec son intervalle de prévision à 95 %.](figures/ch04-prevision-2026.png)
 
-La gérante peut retenir trois messages : (1) **le profil de l'année** : le creux de janvier, le plateau d'été, le pic de décembre ; (2) une **fourchette** de chiffre d'affaires annuel plutôt qu'un point (la fourchette à 80 % est un bon outil de budget) ; (3) une croissance attendue de l'ordre de **+5 %** sur 2025, avec une incertitude que la fourchette rend visible. Cette croissance est inférieure à la tendance de long terme de la série (environ 9 % par an, voir 4.3.4) parce que le modèle B repart du **niveau récent**, resté sous la tendance : nous verrons en 4.3.8 que ce choix est un pari sur la persistance de ces écarts.
+La gérante peut retenir trois messages : (1) **le profil de l'année** : le creux de janvier, le plateau d'été, le pic de décembre ; (2) une **fourchette** de chiffre d'affaires annuel plutôt qu'un point (la fourchette à 80 % est un bon outil de budget) ; (3) une croissance attendue de **5 à 6 %** sur 2025, avec une incertitude que la fourchette rend visible. Cette croissance est inférieure à la tendance de long terme de la série (environ 9 % par an, voir 4.3.4) parce que le modèle B repart du **niveau récent**, resté sous la tendance : nous verrons en 4.3.8 que ce choix est un pari sur la persistance de ces écarts.
 
 > ⚠️ **Ce que cette prévision suppose.** Que la structure observée de 2016 à 2025 **se prolonge** (même croissance, même saisonnalité), que la promotion de décembre ait lieu, et qu'aucun choc du type COVID n'arrive (un tel choc est par nature imprévisible : les intervalles de prévision ne le contiennent pas). Une prévision n'est pas une promesse : c'est le résultat d'un modèle et d'hypothèses, qu'il faut toujours énoncer à côté du chiffre.
 
@@ -674,9 +674,11 @@ La gérante peut retenir trois messages : (1) **le profil de l'année** : le cre
 
 Les ventes de la boutique sont **simulées**. Il est temps de lever le voile. Voici la recette complète (le script `build/donnees2.py` la reproduit exactement) :
 
-$$\log y_t=\log 1000+0{,}0075\,t+\log s_{\text{mois}(t)}+\eta_t+0{,}10\,\text{promo}_t-0{,}55\,\text{covid}_t,\qquad \eta_t=0{,}5\,\eta_{t-1}+\varepsilon_t,\ \ \varepsilon_t\sim\mathcal N(0,0{,}07^2),$$
+$$\log y_t=\log 1000+0{,}0075\,t+\log s_{\text{mois}(t)}+\eta_t+0{,}10\,\text{promo}_t-0{,}55\,\text{covid}_t,$$
 
-soit une tendance exponentielle (+0,75 % par mois), une saisonnalité **déterministe** (un facteur multiplicatif $s$ par mois, de 0,62 en janvier à 1,55 en décembre), un bruit **AR(1)** (coefficient 0,5, chocs de 0,07), un effet de promotion (+10 % en log) et un choc COVID (−0,55 en log, mars à juin 2020).
+$$\eta_t=0{,}5\,\eta_{t-1}+\varepsilon_t,\ \ \varepsilon_t\sim\mathcal N(0,0{,}07^2),$$
+
+soit une tendance exponentielle (+0,75 % par mois), une saisonnalité **déterministe** (un facteur multiplicatif $s$ par mois, de 0,62 en janvier à 1,55 en décembre), un bruit **AR(1)** (coefficient 0,5, chocs de 0,07), un effet de promotion (+0,10 en log) et un choc COVID (−0,55 en log, mars à juin 2020).
 
 
 Comparons ce que les modèles ont **estimé** à ce qui a été **programmé** (paramètres, puis profil saisonnier) :
@@ -702,7 +704,7 @@ Les modèles ont **retrouvé** la recette : la pente de la tendance (0,0077 esti
 **Pourtant, C n'a pas gagné le concours de 4.3.4.** Pourquoi un modèle correctement spécifié perd-il ? La réponse tient au bruit. Le **bruit programmé** valait, en moyenne, $-0{,}014$ pendant l'apprentissage et $-0{,}0695$ sur les 24 mois de test (écart-type $0{,}066$) ; le biais moyen des prévisions du modèle C sur le test est de $-0{,}0696$.
 
 
-Le bruit programmé sur les 24 mois de test est **négativement décalé** en moyenne : $-0{,}0695$ en log, soit environ 7 % de ventes en dessous de la tendance et de la saison (contre $-0{,}014$ pendant l'apprentissage). Le modèle C, qui ne croit qu'à la tendance et à la saison, prévoit « la tendance » : son erreur moyenne ($y-\hat y$ vaut $-0{,}0696$ en moyenne, contre $-0{,}0695$ pour le bruit) est **exactement ce bruit**. Le « biais » de C n'est pas un défaut du modèle : c'est la trajectoire du hasard. Même un « modèle parfait » qui connaîtrait tous les paramètres aurait une RMSE de 0,095 sur ces 24 mois, **plus** que le modèle B (0,074, en log). C'est la malchance de cet échantillon de test : la série est restée sous sa tendance pendant deux ans, et le modèle B, qui **s'ajuste au niveau récent** grâce à sa différence saisonnière, a bénéficié de cette persistance. (Dans cette situation, il a *parié* sur la persistance des écarts, et il a gagné. Ce pari est bon quand les écarts sont persistants et mauvais quand ils sont transitoires.)
+Le bruit programmé sur les 24 mois de test est **négativement décalé** en moyenne : $-0{,}0695$ en log, soit environ 7 % de ventes en dessous de la tendance et de la saison (contre $-0{,}014$ pendant l'apprentissage). Le modèle C, qui ne croit qu'à la tendance et à la saison, prévoit « la tendance » : son erreur moyenne ($y-\hat y$ vaut $-0{,}0696$ en moyenne, contre $-0{,}0695$ pour le bruit) est **presque exactement ce bruit**. Le « biais » de C n'est pas un défaut du modèle : c'est la trajectoire du hasard. Même un « modèle parfait » qui connaîtrait exactement la tendance, la saison et les effets aurait une RMSE de 0,095 sur ces 24 mois, **plus** que le modèle B (0,074, en log). C'est la malchance de cet échantillon de test : la série est restée sous sa tendance pendant deux ans, et le modèle B, qui **s'ajuste au niveau récent** grâce à sa différence saisonnière, a bénéficié de cette persistance. (Dans cette situation, il a *parié* sur la persistance des écarts, et il a gagné. Ce pari est bon quand les écarts sont persistants et mauvais quand ils sont transitoires.)
 
 Un test sur **une** trajectoire ne distingue pas « bon modèle » et « modèle chanceux ». La seule façon de le savoir est de **rejouer le hasard** : nous avons tiré 30 historiques complets avec la même recette (graines différentes), ajusté B et C sur les 96 premiers mois de chacun, prévu les 24 suivants et comparé les erreurs. RMSE moyenne en logarithme : $0{,}129$ pour le naïf avec dérive, $0{,}111$ pour B et $0{,}088$ pour C ; C bat B dans 25 historiques sur 30, et le naïf avec dérive dans 30 sur 30.
 
@@ -716,7 +718,7 @@ Sur 30 historiques, c'est le **modèle de structure exacte (C)** qui a en moyenn
 > - En logarithme, $e^{\hat y}$ est la **médiane** ; les intervalles se transforment par l'exponentielle.
 > - **Découpage temporel obligatoire** : jamais de mélange au hasard. Un modèle flexible peut avoir une excellente évaluation « au hasard » et extrapoler n'importe comment.
 > - Toujours comparer à des **références simples** (naïf saisonnier, avec dérive). Mesures : MAE, RMSE, MAPE (attention aux zéros), **MASE** (sans unité, $<1$ = bat le naïf).
-> - Un seul découpage de 24 mois est **bruité** : l'erreur d'un modèle parfait est plafonnée par le bruit de la série ; on utilise un bootstrap par blocs, et surtout la **validation à origine glissante**. Les **combinaisons** de prévisions sont robustes.
+> - Un seul découpage de 24 mois est **bruité**, et même un modèle parfait ne descend pas, en moyenne, sous le bruit de la série ; on utilise un bootstrap par blocs, et surtout la **validation à origine glissante**. Les **combinaisons** de prévisions sont robustes.
 > - Les modèles ne s'évaluent pas par l'AIC entre familles différentes, mais par la **prévision hors échantillon**, répétée.
 > - Une prévision se publie avec ses **hypothèses** (promotions connues, pas de choc type COVID).
 
@@ -772,7 +774,7 @@ Lecture des coefficients : l'écart de chiffre d'affaires d'un mois influence ce
 Passons à un autre piège, plus dangereux. Deux séries qui montent toutes les deux **semblent** liées, même si elles n'ont rien à voir. Prenons deux marches aléatoires **indépendantes** (4.1.3), régressons l'une sur l'autre, et regardons ce que dit la régression du chapitre 1. Nous avons répété l'expérience 1 000 fois (figure ci-dessous) :
 
 
-![À gauche, deux marches aléatoires indépendantes qui semblent évoluer ensemble. À droite, les statistiques t de la pente de 1 000 régressions de ce type : elles sont bien plus dispersées que la loi de Student, et une majorité franchit les seuils de ±1,96.](figures/ch04-regression-fallacieuse.png)
+![À gauche, deux marches aléatoires indépendantes : chacune dérive longuement, comme si elle avait une tendance. À droite, les statistiques t de la pente de 1 000 régressions de ce type : elles sont bien plus dispersées que la loi de Student, et une majorité franchit les seuils de ±1,96.](figures/ch04-regression-fallacieuse.png)
 
 Résultat : près de **quatre régressions sur cinq** (76,9 %) déclarent « significatif » un lien qui n'existe pas (au lieu de 5 %), avec un $R^2$ moyen de 0,244 et une statistique de Durbin-Watson moyenne de 0,17, très basse (les résidus sont très autocorrélés). C'est la **régression fallacieuse** (Granger et Newbold, 1974) : quand les séries ne sont pas stationnaires, les p-valeurs de la régression sont **fausses** (les hypothèses du chapitre 1 ne tiennent plus). Règle de prudence : si le $R^2$ est supérieur à la statistique de Durbin-Watson, méfiez-vous.
 
@@ -802,7 +804,7 @@ Pour la série cointégrée, le test rejette « pas de cointégration » (p-vale
 > Le coefficient $\alpha$ est la **vitesse de rappel** : une fraction $|\alpha|=1-\varphi$ de l'écart à l'équilibre se résorbe à chaque période. Ici, on s'attend à $\alpha=-0{,}4$ et $\gamma=1{,}5$.
 
 
-Les estimations sont proches de la théorie ($\hat\alpha\approx-0{,}42$ pour $-0{,}4$ ; $\hat\gamma\approx1{,}52$ pour $1{,}5$) : environ 40 % de l'écart entre le prix de vente et son équilibre se résorbent chaque période, et une hausse immédiate du coût se répercute presque un pour un (à 1,5) sur le prix.
+Les estimations sont proches de la théorie ($\hat\alpha\approx-0{,}42$ pour $-0{,}4$ ; $\hat\gamma\approx1{,}52$ pour $1{,}5$) : environ 40 % de l'écart entre le prix de vente et son équilibre se résorbent chaque période, et une hausse du coût se répercute immédiatement et en totalité sur le prix (une unité de coût en plus, environ 1,5 unité de prix en plus).
 
 ### 4.4.3 Quand la variabilité change : le modèle GARCH
 
@@ -917,7 +919,7 @@ Le gain converge vers sa valeur théorique, et le lissage exponentiel avec $\alp
 L'intérêt des modèles d'espace d'états est de **mettre bout à bout** des composantes comprises : un niveau, une pente, une saison, des variables explicatives. C'est ce qu'on appelle un **modèle structurel**. Pour nos ventes (en logarithme, 96 mois d'apprentissage), prenons un niveau, une pente, une saison de période 12 et les variables `promo` et `covid`. Pour commencer, laissons la pente évoluer aléatoirement (le « *local linear trend* » classique) :
 
 
-L'estimation donne une **variance de la pente égale à zéro** (`sigma2.trend` $=0{,}0000$ ; les autres variances valent $0{,}0014$ pour le bruit irrégulier et $0{,}0028$ pour le niveau) : les données disent que la pente est **constante**. Le modèle se simplifie alors en un niveau qui dérive à vitesse constante plus un bruit de niveau (en langage statsmodels : `level="rwdrift"`, une marche aléatoire avec dérive). Gardons ce modèle, plus simple, avec une saison **déterministe** (profil fixe) :
+L'estimation donne une **variance de la pente égale à zéro** (`sigma2.trend` $=0{,}0000$ ; les autres variances valent $0{,}0014$ pour le bruit irrégulier et $0{,}0028$ pour le niveau) : les données disent que la pente est **constante**. Le niveau dérive alors à vitesse constante, avec des chocs aléatoires. Gardons un modèle encore plus simple, une marche aléatoire avec dérive (en langage statsmodels, `level="rwdrift"`) : il supprime aussi le bruit irrégulier, si bien que tout l'aléa passe dans le niveau. La saison reste **déterministe** (profil fixe) :
 
 ```python
 mod_ss = UnobservedComponents(train, exog=Xtr, level="rwdrift", seasonal=12, stochastic_seasonal=False)
@@ -932,12 +934,12 @@ beta.covid     -0.5263
 ```
 
 
-Les variances et les effets estimés sont ci-dessus ; sur les 24 mois de test, le modèle structurel a une erreur (RMSE en logarithme) de $0{,}082$ et un biais de $-0{,}036$ : cette erreur se situe entre celle du modèle B (0,074) et celle des modèles A et C (environ 0,10). Il estime que l'effet de la promotion vaut environ $+0{,}11$ et celui du COVID environ $-0{,}53$, des valeurs voisines de celles de 4.2. Voyons les composantes que l'on peut **lire** dans ce modèle : le niveau lissé (la « vraie » tendance, débarrassée de la saison et du bruit) et le profil saisonnier.
+La variance et les effets estimés sont ci-dessus ; sur les 24 mois de test, le modèle structurel a une erreur (RMSE en logarithme) de $0{,}082$ et un biais de $-0{,}036$ : cette erreur se situe entre celle du modèle B (0,074) et celle des modèles A et C (environ 0,10). Il estime que l'effet de la promotion vaut environ $+0{,}11$ et celui du COVID environ $-0{,}53$, des valeurs voisines de celles de 4.2. Voyons les composantes que l'on peut **lire** dans ce modèle : le niveau (la série privée de la saison, des promotions et du COVID) et le profil saisonnier.
 
 
-![À gauche : le logarithme du chiffre d'affaires (gris) et le niveau lissé par le filtre de Kalman (violet) qui en retire la saison et le bruit. À droite : le profil saisonnier estimé, avec le pic de décembre et le creux de janvier.](figures/ch04-structurel.png)
+![À gauche : le logarithme du chiffre d'affaires (gris) et le niveau estimé par le filtre de Kalman (violet), sans la saison, ni les promotions, ni le COVID. À droite : le profil saisonnier estimé, avec le pic de décembre et le creux de janvier.](figures/ch04-structurel.png)
 
-Le profil saisonnier estimé donne $+59\ \%$ en décembre et $-38\ \%$ en janvier par rapport au niveau.
+Le profil saisonnier estimé donne $+59\ \%$ en décembre et $-38\ \%$ en janvier par rapport au niveau. Remarquez que le niveau bouge encore d'un mois à l'autre : sans terme irrégulier, ce modèle met tout le bruit dans le niveau au lieu de le retirer.
 
 ### 4.5.6 Combler un trou : les données manquantes
 
@@ -999,7 +1001,7 @@ futur = futur.merge(df[["ds", "promo", "covid"]], on="ds")
 prevision = m.predict(futur)                                # colonnes yhat, yhat_lower, yhat_upper, trend, yearly...
 ```
 
-> ⚠️ **Ce bloc n'est pas exécuté.** La bibliothèque Prophet n'est pas installée dans l'environnement qui a produit ce livre (elle nécessite le compilateur Stan) : le code ci-dessus est donné **à titre d'illustration**, d'après la documentation ; les noms d'arguments peuvent différer selon la version, et vous devrez le vérifier chez vous. Les résultats chiffrés de cette section ne viennent **pas** de Prophet, mais du modèle équivalent écrit à la main ci-dessous.
+> ⚠️ **Ce bloc n'est pas exécuté.** La bibliothèque Prophet n'est pas installée dans l'environnement qui a produit ce livre (elle s'appuie sur le moteur Stan) : le code ci-dessus est donné **à titre d'illustration**, d'après la documentation ; les noms d'arguments peuvent différer selon la version, et vous devrez le vérifier chez vous. Les résultats chiffrés de cette section ne viennent **pas** de Prophet, mais du modèle équivalent écrit à la main ci-dessous.
 
 ### 4.6.2 Le même modèle, écrit à la main
 
@@ -1014,7 +1016,7 @@ C'est une régression linéaire pénalisée : les moindres carrés avec un terme
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.3 (écrire ce modèle pas à pas).
 
 
-Lecture de la grille. Avec **peu d'harmoniques** ($K=1$ à $3$), la saison est trop lisse : une seule ondulation sinusoïdale ne peut pas reproduire le **pic étroit de décembre** et le creux de janvier, et l'erreur de validation est grande (de 0,18 à 0,39). Il en faut davantage : l'erreur chute pour $K=4$ puis atteint son minimum pour $K=6$. Or $K=6$ harmoniques sur des données mensuelles équivaut à **un effet libre pour chaque mois** (12 paramètres au total), comme les 11 indicatrices de 4.2.7 : c'est la limite du système. Sur des données quotidiennes, 10 harmoniques suffisent à décrire un profil annuel détaillé ; avec seulement 12 points par an, il ne reste rien à *lisser*.
+Lecture de la grille. Avec **peu d'harmoniques** ($K=1$ à $3$), la saison est trop lisse : quelques ondulations sinusoïdales ne peuvent pas reproduire le **pic étroit de décembre** et le creux de janvier, et l'erreur de validation est grande (de 0,18 à 0,39). Il en faut davantage : l'erreur chute pour $K=4$ puis atteint son minimum pour $K=6$. Or $K=6$ harmoniques sur des données mensuelles équivaut à **un effet libre pour chaque mois** (12 paramètres au total, avec la constante), comme les 11 indicatrices de 4.2.7 : c'est la limite du système. Sur des données quotidiennes, 10 harmoniques suffisent à décrire un profil annuel détaillé ; avec seulement 12 points par an, il ne reste rien à *lisser*.
 
 Refaisons l'ajustement sur les 96 mois et prévoyons les 24 mois de test : l'erreur (RMSE en logarithme) est de $0{,}0801$, avec un biais de $+0{,}017$, pour $0{,}0679$ d'erreur d'ajustement sur l'apprentissage.
 
@@ -1029,16 +1031,16 @@ Un nouveau venu doit passer **le même concours** que les autres, sans faveur. N
 
 ```text
 validation à origine glissante (13 origines, 12 horizons), RMSE en logarithme :
-                                                RMSE global   h = 1  h = 12   biais
-modèle                                                                             
-type Prophet (Fourier + tendance par morceaux)       0.0665  0.0777  0.0673  0.0125
-B : (1,0,0)(0,1,1) + tendance                        0.0670  0.0712  0.0889  0.0037
-combinaison A+B+C                                    0.0687  0.0708  0.0808 -0.0295
-A : SARIMAX(1,1,1)(0,1,1)                            0.0763  0.0737  0.0890 -0.0416
-C : régression + AR(1)                               0.0807  0.0742  0.0903 -0.0506
-naïf saisonnier + dérive                             0.0839  0.0753  0.1052 -0.0175
-modèle structurel (niveau local + saison)            0.0996  0.0786  0.1022 -0.0066
-naïf saisonnier                                      0.1081  0.1213  0.1264  0.0707
+                                                 RMSE global   h = 1  h = 12   biais
+modèle                                                                              
+type Prophet (Fourier + tendance par morceaux)        0.0665  0.0777  0.0673  0.0125
+B : (1,0,0)(0,1,1) + tendance                         0.0670  0.0712  0.0889  0.0037
+combinaison A+B+C                                     0.0687  0.0708  0.0808 -0.0295
+A : SARIMAX(1,1,1)(0,1,1)                             0.0763  0.0737  0.0890 -0.0416
+C : régression + AR(1)                                0.0807  0.0742  0.0903 -0.0506
+naïf saisonnier + dérive                              0.0839  0.0753  0.1052 -0.0175
+modèle structurel (niveau avec dérive + saison)       0.0996  0.0786  0.1022 -0.0066
+naïf saisonnier                                       0.1081  0.1213  0.1264  0.0707
 ```
 
 ![Concours final à origine glissante : RMSE (en logarithme) de huit méthodes, avec en pointillé l'écart-type du bruit de la série estimé en 4.3.5. Les trois meilleures, dont le modèle de type Prophet, sont voisines et au niveau de ce bruit.](figures/ch04-concours.png)
@@ -1047,14 +1049,14 @@ Lecture honnête du tableau :
 
 1. Le modèle de type Prophet, tel que nous l'avons écrit, arrive **en tête** du classement (RMSE de 0,0665), de très peu devant le modèle B (0,0670) : un écart bien inférieur à ce que 13 origines permettent de distinguer (4.3.5). Il est **dans le peloton de tête**, pas au-dessus.
 2. Il y est parce que, pour des données mensuelles à saison nette, il se ramène à **« tendance linéaire par morceaux + effets de mois libres + régresseurs »**, une structure très proche de la vérité (le modèle C de 4.2.7 en est le cousin direct, sans changement de pente).
-3. Le **modèle structurel**, très bon pour reconstituer des trous (4.5.6), fait ici **moins bien que la référence simple avec dérive** (0,0996 contre 0,0839) : son niveau en marche aléatoire « suit le bruit » et l'ancre sur des écarts qui s'effacent. Un bon outil pour une tâche (interpoler) n'est pas forcément le meilleur pour une autre (prévoir).
+3. Le **modèle structurel**, très bon pour reconstituer des trous (4.5.6), fait ici **moins bien que la référence simple avec dérive** (0,0996 contre 0,0839) : son niveau en marche aléatoire « suit le bruit » et ancre les prévisions sur des écarts qui s'effacent. Un bon outil pour une tâche (interpoler) n'est pas forcément le meilleur pour une autre (prévoir).
 4. Les meilleurs modèles ont une erreur de 0,067 : entre l'écart-type des chocs mensuels (0,060, le minimum pour une prévision à un mois) et celui de l'écart à la tendance (0,0715, valeur à long terme). Ils font **à peu près ce que le bruit permet** : **plus de sophistication n'achète pas de précision** quand on est déjà proche de ce que les données permettent.
 
 > ⚠️ **Mise en garde sur ce classement.** Il porte sur **une** série, **une** période de test, des réglages choisis par nous. Nous avons vu en 4.3.8 que le classement d'un jeu de test de deux ans peut s'inverser avec un autre tirage du hasard. Ne généralisez pas : un benchmark honnête (nombreuses séries, nombreuses origines, mêmes données pour tous) est un travail à part entière.
 
 ### 4.6.4 Les autres bibliothèques, et comment choisir
 
-Voici un tour d'horizon, **sans exécution** ici (aucune de ces bibliothèques n'est installée dans l'environnement du livre) ; vérifiez la documentation de la version que vous utilisez.
+Voici un tour d'horizon, **sans exécution** ici (à part `statsmodels` et le paquet R `forecast`, ces bibliothèques ne sont pas installées dans l'environnement du livre) ; vérifiez la documentation de la version que vous utilisez.
 
 | Bibliothèque | Idée | Quand l'utiliser |
 |---|---|---|
@@ -1087,7 +1089,7 @@ Vous savez maintenant :
 - définir la **stationnarité**, mesurer la mémoire par l'**autocorrélation** et l'**autocorrélation partielle**, tester le bruit blanc (**Ljung-Box**) et la racine unitaire (**ADF**, **KPSS**) en connaissant leurs limites (peu de puissance, loi de Dickey-Fuller non normale) ;
 - distinguer **tendance déterministe** et **tendance stochastique**, et éviter la **sur-différenciation** ;
 - construire des modèles **AR, MA, ARMA, ARIMA, SARIMA** et **SARIMAX**, connaître leurs conditions de stationnarité et d'inversibilité, suivre la méthode de **Box-Jenkins** (identification, estimation, diagnostic, prévision) et lire un diagnostic de résidus ;
-- **prévoir** avec ses intervalles, passer du logarithme aux euros, et **évaluer honnêtement** : découpage temporel, références simples, MAE, RMSE, MAPE, **MASE**, bootstrap par blocs, **validation à origine glissante**, combinaison de prévisions ;
+- **prévoir** avec ses intervalles, passer du logarithme aux dollars, et **évaluer honnêtement** : découpage temporel, références simples, MAE, RMSE, MAPE, **MASE**, bootstrap par blocs, **validation à origine glissante**, combinaison de prévisions ;
 - comprendre qu'un seul jeu de test est **bruité** : le meilleur modèle en espérance ne gagne pas toujours (4.3.8) ;
 - (en option) modéliser **plusieurs séries** (VAR, causalité de Granger, **cointégration**, régression fallacieuse), la **volatilité** (GARCH), les **modèles d'espace d'états** et le **filtre de Kalman** (lissage exponentiel, données manquantes), et situer **Prophet** et les bibliothèques modernes.
 

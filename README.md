@@ -13,7 +13,7 @@ Each volume comes as **two books**: the **book** (explanations, proofs, examples
 | Volume | English | French |
 |---|---|---|
 | **I. Foundations** | [book](1-data-science/english/volume-1-foundations/book/volume-1-foundations.pdf) (256 p.) · [workbook](1-data-science/english/volume-1-foundations/book/workbook-volume-1.pdf) (150 p.) | [livre](1-data-science/french/volume-1-fondations/livre/volume-1-fondations.pdf) (263 p.) · [cahier](1-data-science/french/volume-1-fondations/livre/cahier-volume-1.pdf) (150 p.) |
-| **II. Statistical modeling** | in preparation | [livre](1-data-science/french/volume-2-modelisation-statistique/livre/volume-2-modelisation-statistique.pdf) (372 p.) · [cahier](1-data-science/french/volume-2-modelisation-statistique/livre/cahier-volume-2.pdf) (277 p.) |
+| **II. Statistical modeling** | [book](1-data-science/english/volume-2-statistical-modeling/book/volume-2-statistical-modeling.pdf) (365 p.) · [workbook](1-data-science/english/volume-2-statistical-modeling/book/workbook-volume-2.pdf) (276 p.) | [livre](1-data-science/french/volume-2-modelisation-statistique/livre/volume-2-modelisation-statistique.pdf) (374 p.) · [cahier](1-data-science/french/volume-2-modelisation-statistique/livre/cahier-volume-2.pdf) (278 p.) |
 | **III. Machine learning** | in preparation | [livre](1-data-science/french/volume-3-apprentissage-automatique/livre/volume-3-apprentissage-automatique.pdf) (281 p.) · [cahier](1-data-science/french/volume-3-apprentissage-automatique/livre/cahier-volume-3.pdf) (185 p.) |
 | **IV. Advanced and modern topics** | in preparation | [livre](1-data-science/french/volume-4-sujets-avances/livre/volume-4-sujets-avances.pdf) (219 p.) · [cahier](1-data-science/french/volume-4-sujets-avances/livre/cahier-volume-4.pdf) (145 p.) |
 | **V. Risk and insurance** | in preparation | [livre](1-data-science/french/volume-5-risque-assurance/livre/volume-5-risque-assurance.pdf) (224 p.) · [cahier](1-data-science/french/volume-5-risque-assurance/livre/cahier-volume-5.pdf) (135 p.) |
@@ -28,7 +28,7 @@ Each volume comes as **two books**: the **book** (explanations, proofs, examples
 | **IV. Visualization and communication** | in preparation | [livre](2-data-analysis/volumes/volume-4-visualisation-communication/livre/volume-4-visualisation-communication.pdf) (168 p.) · [cahier](2-data-analysis/volumes/volume-4-visualisation-communication/livre/cahier-volume-4.pdf) (103 p.) |
 | **V. Advanced analytics and automation** | in preparation | [livre](2-data-analysis/volumes/volume-5-analytique-avancee/livre/volume-5-analytique-avancee.pdf) (188 p.) · [cahier](2-data-analysis/volumes/volume-5-analytique-avancee/livre/cahier-volume-5.pdf) (96 p.) |
 
-The shop, its owner and its customers are fictional, and its datasets are **simulated** with fixed seeds. Money is in dollars in every translated volume and in French volume I; the other French volumes will switch when they are translated.
+The shop, its owner and its customers are fictional, and its datasets are **simulated** with fixed seeds. Money is in dollars in every translated volume and in its French version; the other French volumes will switch when they are translated.
 
 ## Layout
 

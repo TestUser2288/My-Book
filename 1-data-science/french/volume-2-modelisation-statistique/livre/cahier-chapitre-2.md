@@ -375,7 +375,7 @@ print(pd.DataFrame({"coef": m_riche.params, "OR": np.exp(m_riche.params), "IC95 
                     "p": m_riche.pvalues}).round(3).to_string())
 print()
 print("répondants :", int(m_riche.nobs), "| AIC modèle de base :", round(m_base.aic, 1), "| AIC modèle avec notes :", round(m_riche.aic, 1))
-print("écart-types des notes :", repondants[["note_produits", "note_service"]].std().round(2).to_dict())
+print("écarts-types des notes :", repondants[["note_produits", "note_service"]].std().round(2).to_dict())
 print("OR de l'offre, sur ces mêmes répondants : sans les notes =", round(float(np.exp(m_base.params["offre_bienvenue"])), 3), "| avec les notes =", round(float(np.exp(m_riche.params["offre_bienvenue"])), 3))
 ```
 <!--sortie-->
@@ -390,7 +390,7 @@ note_produits     0.764  2.148     1.781      2.589  0.000
 note_service      0.420  1.522     1.285      1.803  0.000
 
 répondants : 1212 | AIC modèle de base : 1652.3 | AIC modèle avec notes : 1545.2
-écart-types des notes : {'note_produits': 0.69, 'note_service': 0.73}
+écarts-types des notes : {'note_produits': 0.69, 'note_service': 0.73}
 OR de l'offre, sur ces mêmes répondants : sans les notes = 1.749 | avec les notes = 1.834
 ```
 
@@ -697,11 +697,11 @@ print("écart absolu moyen aux fréquences observées : Poisson =", round(float(
 
 ### Application 2.5 — Montants : régression Gamma contre régression sur le logarithme
 
-*Section du livre : 2.3.4.* **Objectif** : ajuster une régression Gamma à lien log sur les acheteurs, la reproduire avec IRLS, puis comparer ses prédictions en € à celles d'une régression sur $\log y$ (la médiane, pas la moyenne).
+*Section du livre : 2.3.4.* **Objectif** : ajuster une régression Gamma à lien log sur les acheteurs, la reproduire avec IRLS, puis comparer ses prédictions en \$ à celles d'une régression sur $\log y$ (la médiane, pas la moyenne).
 
 ```python
 acheteurs = clients[clients["depense_annuelle"] > 0].copy()
-print("acheteurs :", len(acheteurs), "sur", len(clients), "| dépense moyenne =", round(acheteurs["depense_annuelle"].mean(), 1), "€ | médiane =", round(acheteurs["depense_annuelle"].median(), 1), "€")
+print("acheteurs :", len(acheteurs), "sur", len(clients), "| dépense moyenne =", round(acheteurs["depense_annuelle"].mean(), 1), "$ | médiane =", round(acheteurs["depense_annuelle"].median(), 1), "$")
 
 formule_d = "depense_annuelle ~ age + canal + offre_bienvenue"
 gamma = smf.glm(formule_d, acheteurs, family=sm.families.Gamma(sm.families.links.Log())).fit(scale="X2")
@@ -713,7 +713,7 @@ print("dispersion phi estimée =", round(phi, 3), "| coefficient de variation im
 ```
 <!--sortie-->
 ```text
-acheteurs : 1740 sur 2000 | dépense moyenne = 283.9 € | médiane = 193.4 €
+acheteurs : 1740 sur 2000 | dépense moyenne = 283.9 $ | médiane = 193.4 $
 
 ====================================================================================
                        coef    std err          z      P>|z|      [0.025      0.975]
@@ -753,7 +753,7 @@ offre_bienvenue    -0.00980          -0.00980  0.04819         0.04819
 phi (main) = 1.0088 | phi (statsmodels) = 1.0088 | itérations : 11
 ```
 
-**Gamma contre OLS sur $\log y$** : les rapports de moyennes sont voisins, mais pas les prédictions en €. Testez aussi la correction de Duan.
+**Gamma contre OLS sur $\log y$** : les rapports de moyennes sont voisins, mais pas les prédictions en \$. Testez aussi la correction de Duan.
 
 ```python
 ols_log = smf.ols("np.log(depense_annuelle) ~ age + canal + offre_bienvenue", acheteurs).fit()
@@ -762,10 +762,10 @@ print()
 y_d = acheteurs["depense_annuelle"]
 naif_log = np.exp(ols_log.fittedvalues)
 lissage = naif_log * np.mean(np.exp(ols_log.resid))                  # correction de Duan (« smearing »)
-print("dépense moyenne observée                                  :", round(float(y_d.mean()), 1), "€")
-print("moyenne des prédictions Gamma (lien log)                  :", round(float(gamma.fittedvalues.mean()), 1), "€")
-print("moyenne des prédictions exp(OLS sur log y), sans correction :", round(float(naif_log.mean()), 1), "€")
-print("idem avec la correction de Duan                           :", round(float(lissage.mean()), 1), "€")
+print("dépense moyenne observée                                  :", round(float(y_d.mean()), 1), "$")
+print("moyenne des prédictions Gamma (lien log)                  :", round(float(gamma.fittedvalues.mean()), 1), "$")
+print("moyenne des prédictions exp(OLS sur log y), sans correction :", round(float(naif_log.mean()), 1), "$")
+print("idem avec la correction de Duan                           :", round(float(lissage.mean()), 1), "$")
 print()
 par_canal = pd.DataFrame({"observée": y_d.groupby(acheteurs["canal"], observed=True).mean(),
                           "Gamma": gamma.fittedvalues.groupby(acheteurs["canal"], observed=True).mean(),
@@ -781,10 +781,10 @@ canal[T.Site]                -0.1518                -0.1381
 age                           0.0075                 0.0075
 offre_bienvenue              -0.0098                -0.0238
 
-dépense moyenne observée                                  : 283.9 €
-moyenne des prédictions Gamma (lien log)                  : 284.0 €
-moyenne des prédictions exp(OLS sur log y), sans correction : 189.9 €
-idem avec la correction de Duan                           : 283.1 €
+dépense moyenne observée                                  : 283.9 $
+moyenne des prédictions Gamma (lien log)                  : 284.0 $
+moyenne des prédictions exp(OLS sur log y), sans correction : 189.9 $
+idem avec la correction de Duan                           : 283.1 $
 
           observée  Gamma  exp(OLS log)
 canal                                  
@@ -1771,7 +1771,7 @@ rapports sans décalage (B/A, C/A)         : [0.4, 1.333]
 
 ### Corrigé 2.7
 
-(a) $\hat\phi=X^2/(n-p)=540/(305-5)=1{,}8$. (b) L'erreur-type corrigée est $0{,}12\times\sqrt{1{,}8}=0{,}161$, et $z=0{,}30/0{,}161=1{,}86$ au lieu de $2{,}5$. La p-valeur passe de $0{,}012$ à $0{,}063$ : l'effet est **significatif** à 5 % avec la loi de Poisson, mais **ne l'est plus** après correction. C'est exactement le danger de la surdispersion non corrigée.
+(a) $\hat\phi=X^2/(n-p)=540/(305-5)=1{,}8$. (b) L'erreur-type corrigée est $0{,}12\times\sqrt{1{,}8}=0{,}161$, et $z=0{,}30/0{,}161=1{,}86$ au lieu de $2{,}5$. La p-valeur passe de $0{,}012$ à $0{,}062$ : l'effet est **significatif** à 5 % avec la loi de Poisson, mais **ne l'est plus** après correction. C'est exactement le danger de la surdispersion non corrigée.
 
 ```python
 phi = 540 / (305 - 5)
@@ -1788,7 +1788,7 @@ z non corrigé = 2.50 (p = 0.0124) | z corrigé = 1.86 (p = 0.0624)
 
 ### Corrigé 2.8
 
-(a) $e^{5{,}0}=148{,}4$ € : c'est la **médiane** prévue (si les résidus de $\log y$ sont symétriques), pas la moyenne. (b) Pour $\log Y\sim\mathcal N(5;\,0{,}9^2)$, $E[Y]=e^{5+\sigma^2/2}=e^{5+0{,}405}=148{,}4\times1{,}499=222{,}5$ € : la moyenne est **50 % plus grande** que $e^{5}$. Ne pas retransformer sans correction revient à sous-estimer systématiquement la dépense moyenne (2.3.4).
+(a) $e^{5{,}0}=148{,}4$ \$ : c'est la **médiane** prévue (si les résidus de $\log y$ sont symétriques), pas la moyenne. (b) Pour $\log Y\sim\mathcal N(5;\,0{,}9^2)$, $E[Y]=e^{5+\sigma^2/2}=e^{5+0{,}405}=148{,}4\times1{,}499=222{,}5$ \$ : la moyenne est **50 % plus grande** que $e^{5}$. Ne pas retransformer sans correction revient à sous-estimer systématiquement la dépense moyenne (2.3.4).
 
 ```python
 rng = np.random.default_rng(8)
@@ -1845,7 +1845,7 @@ C(ville)[T.Ville D]  1.062     0.774      1.457
 C(ville)[T.Ville E]  1.023     0.773      1.354
 ```
 
-La ville n'améliore pas le modèle : $\Delta D=1{,}13$ pour 5 degrés de liberté ($p=0{,}95$, un résultat parfaitement banal si la ville n'a aucun effet). L'AIC **se dégrade** (de 2 720,8 à 2 729,7) et le BIC encore davantage (de 2 748,8 à 2 785,7) : les cinq paramètres de plus ne rapportent presque rien en vraisemblance. Les rapports de cotes de toutes les villes par rapport à la ville de référence (Autre) sont compris entre 0,90 et 1,06, avec des intervalles de confiance qui contiennent tous 1. **Conclusion : la ville n'a pas d'effet détectable sur le rachat**, et l'on garde le modèle sans elle. (Nous verrons plus bas que, dans la simulation, la ville n'a effectivement aucun rôle.)
+La ville n'améliore pas le modèle : $\Delta D=1{,}13$ pour 5 degrés de liberté ($p=0{,}95$, un résultat parfaitement banal si la ville n'a aucun effet). L'AIC **se dégrade** (de 2 720,8 à 2 729,7) et le BIC encore davantage (de 2 748,8 à 2 785,7) : les cinq paramètres de plus ne rapportent presque rien en vraisemblance. Les rapports de cotes de toutes les villes par rapport à la ville de référence (Autre) sont compris entre 0,90 et 1,06, avec des intervalles de confiance qui contiennent tous 1. **Conclusion : la ville n'a pas d'effet détectable sur le rachat**, et l'on garde le modèle sans elle. (Dans la simulation, la ville n'a effectivement aucun rôle : elle est tirée au hasard, indépendamment de tout le reste.)
 
 ### Corrigé 2.11
 
@@ -1876,7 +1876,7 @@ seuil 0,50            : sensibilité = 0.663 | spécificité = 0.620 | J = 0.283
 part de rachat dans l'échantillon : 0.505
 ```
 
-Le seuil de Youden est de **0,57** : sensibilité 0,526, spécificité 0,772, $J=0{,}298$. Au seuil de 0,5, $J=0{,}283$. Le gain est minuscule : la surface de $J$ est très plate autour de son maximum. Gardez deux idées en tête. (1) Un seuil « optimal » choisi sur les données qui ont servi à l'ajuster est un peu optimiste (2.2.8). (2) L'indice de Youden donne le même poids aux deux types d'erreur ; dans la pratique, le bon seuil dépend de leurs **coûts** (ici : relancer inutilement un client coûte peu, laisser partir un client précieux coûte cher).
+Le seuil de Youden est de **0,57** : sensibilité 0,526, spécificité 0,772, $J=0{,}298$. Au seuil de 0,5, $J=0{,}283$. Le gain est minuscule : la courbe de $J$ est très plate autour de son maximum. Gardez deux idées en tête. (1) Un seuil « optimal » choisi sur les données qui ont servi à l'ajuster est un peu optimiste (2.2.8). (2) L'indice de Youden donne le même poids aux deux types d'erreur ; dans la pratique, le bon seuil dépend de leurs **coûts** (ici : relancer inutilement un client coûte peu, laisser partir un client précieux coûte cher).
 
 ### Corrigé 2.12
 

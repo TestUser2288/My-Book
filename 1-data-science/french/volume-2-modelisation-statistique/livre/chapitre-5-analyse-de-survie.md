@@ -2,7 +2,7 @@
 
 > « La question n'est pas seulement *si* l'événement arrivera, mais *quand*, et ce que l'on peut dire des personnes qu'on n'a pas encore vues partir. »
 
-La gérante a une inquiétude que tous les commerçants connaissent : **combien de temps un client reste-t-il fidèle ?** Elle sait que 49 % de ses 2 000 clients ont cessé d'acheter à la fin de 2025. Mais les autres ? Certains sont arrivés en 2019 et sont toujours là ; d'autres se sont inscrits il y a trois mois et n'ont tout simplement pas eu le temps de partir. Peut-on dire qu'ils « ne partiront jamais » ? Bien sûr que non : on ne sait pas encore. C'est un problème très particulier : **une partie de l'information est incomplète, et pourtant elle n'est pas sans valeur**, puisque savoir qu'un client est resté au moins 40 mois est un renseignement précieux.
+La gérante a une inquiétude que tous les commerçants connaissent : **combien de temps un client reste-t-il fidèle ?** Elle sait que 49 % de ses 2 000 clients ont cessé d'acheter à la fin de 2025. Mais les autres ? Certains sont arrivés en 2019 et sont toujours là ; d'autres se sont inscrits il y a six mois et n'ont tout simplement pas eu le temps de partir. Peut-on dire qu'ils « ne partiront jamais » ? Bien sûr que non : on ne sait pas encore. C'est un problème très particulier : **une partie de l'information est incomplète, et pourtant elle n'est pas sans valeur**, puisque savoir qu'un client est resté au moins 40 mois est un renseignement précieux.
 
 L'**analyse de survie** (on dit aussi *analyse des durées*) est la branche de la statistique qui traite ce problème. Son nom vient de la médecine (durée de survie d'un patient), mais ses applications dépassent largement l'hôpital : durée de vie d'un client, d'un abonnement, d'une machine, délai avant un remboursement anticipé de crédit, durée d'un chômage, temps avant le premier sinistre d'une assurance…
 
@@ -19,7 +19,7 @@ L'**analyse de survie** (on dit aussi *analyse des durées*) est la branche de l
 
 ## Les données de ce chapitre
 
-Nous utilisons le fichier `donnees/clients.csv`, déjà présenté en début de volume : 2 000 clients de la boutique inscrits entre janvier 2019 et juin 2025, observés jusqu'au **31 décembre 2025**. Quatre colonnes comptent ici :
+Nous utilisons le fichier `donnees/clients.csv`, déjà présenté en début de volume : 2 000 clients de la boutique inscrits entre janvier 2019 et juin 2025, observés jusqu'au **31 décembre 2025**. Cinq colonnes comptent ici :
 
 | Colonne | Signification |
 |---|---|
@@ -256,7 +256,7 @@ Les trois sources donnent la même courbe et les mêmes erreurs standard (identi
 | 48 | 186 | 0,308 | 0,0150 | [0,280 ; 0,338] |
 | 60 | 96 | 0,248 | 0,0156 | [0,219 ; 0,280] |
 
-Lecture : **82,5 %** des clients sont encore là à 12 mois, **63,4 %** à 24 mois, **45,3 %** à 36 mois, et **24,8 %** à 60 mois. La colonne des clients à risque est instructive : à 60 mois, il ne reste que 96 clients sous observation, contre 1 378 à 12 mois. Ce sont les *clients récents*, sortis de l'ensemble à risque par censure, qui font fondre l'effectif.
+Lecture : **82,5 %** des clients sont encore là à 12 mois, **63,4 %** à 24 mois, **45,3 %** à 36 mois, et **24,8 %** à 60 mois. La colonne des clients à risque est instructive : à 60 mois, il ne reste que 96 clients sous observation, contre 1 378 à 12 mois. L'effectif fond pour deux raisons, à parts presque égales : les départs (628 entre ces deux dates) et la **censure** des clients plus récents (654).
 
 Voyons maintenant la courbe. Nous y superposons le modèle **exponentiel** de la section 5.1.5 (risque constant, $\hat\lambda=0{,}0209$ par mois) pour juger de sa pertinence :
 
@@ -368,7 +368,7 @@ Les trois calculs donnent $\chi^2\approx35{,}5$ ($p\approx3\times10^{-9}$) : dan
 Pour le canal d'acquisition (trois groupes, $\chi^2_2$) puis les comparaisons deux à deux, avec la correction de **Holm** du volume I (section 3.5.5).
 
 
-Les trois canaux diffèrent ($\chi^2_2=55{,}0$). Deux à deux, toutes les comparaisons restent significatives après correction de Holm : la plus nette oppose Boutique et Réseaux (p de l'ordre de $10^{-12}$), la plus faible Boutique et Site (p $\approx9\times10^{-4}$). Les clients arrivés par la boutique restent le plus longtemps, ceux d'Réseaux partent le plus vite : 212 départs observés en Boutique contre 296 attendus sous l'hypothèse « aucune différence », mais 443 contre 342 pour Réseaux.
+Les trois canaux diffèrent ($\chi^2_2=55{,}0$). Deux à deux, toutes les comparaisons restent significatives après correction de Holm : la plus nette oppose Boutique et Réseaux (p de l'ordre de $10^{-12}$), la plus faible Boutique et Site (p $\approx9\times10^{-4}$). Les clients arrivés par la boutique restent le plus longtemps, ceux des Réseaux partent le plus vite : 212 départs observés en Boutique contre 296 attendus sous l'hypothèse « aucune différence », mais 443 contre 342 pour Réseaux.
 
 **Autres pondérations.** Le log-rank donne le **même poids** à tous les instants ; il est le plus puissant quand les risques des groupes sont **proportionnels** (section 5.3). D'autres tests pondèrent davantage le début (Gehan-Breslow, Tarone-Ware, Fleming-Harrington) ; ils sont plus sensibles aux différences précoces et moins aux différences tardives.
 
@@ -434,7 +434,7 @@ Le terme $h_0(t)$ s'est **simplifié** : ce rapport ne dépend pas de $t$. C'est
 - $\mathrm{HR}>1$ : elle l'**augmente** ;
 - $\mathrm{HR}=1$ ($\beta_j=0$) : aucun effet.
 
-**Exemple chiffré.** Si $\mathrm{HR}=0{,}67$ pour l'offre de bienvenue, cela signifie : *à n'importe quel âge de la relation, parmi deux clients identiques encore là, celui qui a eu l'offre a un risque instantané de partir égal à 67 % de celui qui ne l'a pas eu*, soit un risque réduit d'un tiers.
+**Exemple chiffré.** Si $\mathrm{HR}=0{,}67$ pour l'offre de bienvenue, cela signifie : *à n'importe quel âge de la relation, parmi deux clients identiques encore là, celui qui a eu l'offre a un risque instantané de partir égal à 67 % de celui du client qui ne l'a pas eue*, soit un risque réduit d'un tiers.
 
 > ⚠️ **Un rapport de risques n'est pas un rapport de probabilités.** « Le risque est réduit d'un tiers » ne veut pas dire « un tiers de départs en moins sur 3 ans » : le risque instantané et la proportion cumulée de départs sont deux choses différentes. C'est la **courbe de survie** (section 5.3.7) qui traduit le HR en pourcentages de clients conservés.
 
@@ -468,7 +468,7 @@ Trois enseignements.
 2. La statistique de score en $\beta=0$ vaut exactement $1{,}87$ : c'est **le chi-deux du test du log-rank** de la section 5.2.5.
 3. Ce n'est pas un hasard.
 
-> 📐 **Le test du log-rank est le test de score du modèle de Cox.** En $\beta=0$, $e^{\beta x_k}=1$ pour tous : la moyenne pondérée $\bar x_{R_i}(0)$ est la **proportion de clients du groupe 1** dans l'ensemble à risque ($n_{1j}/n_j$), et le score vaut $\sum_j(d_{1j}-d_jn_{1j}/n_j)=O_1-E_1$. L'information est la variance de la loi hypergéométrique. Autrement dit, tester $H_0:\beta=0$ par le score revient à calculer le log-rank. Le test du log-rank est donc exactement ce que « donne » le modèle de Cox lorsqu'on n'a que la variable de groupe.
+> 📐 **Le test du log-rank est le test de score du modèle de Cox.** En $\beta=0$, $e^{\beta x_k}=1$ pour tous : la moyenne pondérée $\bar x_{R_i}(0)$ est la **proportion de clients du groupe 1** dans l'ensemble à risque ($n_{1j}/n_j$), et le score vaut $\sum_j(d_{1j}-d_jn_{1j}/n_j)=O_1-E_1$. L'information est, en l'absence d'ex aequo, la variance de la loi hypergéométrique. Autrement dit, tester $H_0:\beta=0$ par le score revient à calculer le log-rank. Le test du log-rank est donc exactement ce que « donne » le modèle de Cox lorsqu'on n'a que la variable de groupe.
 
 
 ![Log-vraisemblance partielle de Cox pour les huit clients, en fonction du coefficient β de l'offre : le maximum se trouve à β ≈ −1,46 et la courbe est très plate autour, signe d'une grande incertitude.](figures/ch05-cox-vraisemblance.png)
@@ -513,7 +513,7 @@ Lisons le tableau.
 - **Canal** : par rapport à la boutique (référence), un client arrivé par **Réseaux** a un risque environ **1,9 fois plus élevé** et un client arrivé par le **site**, environ **1,4 fois**. C'est cohérent avec les courbes de la section 5.2.
 
 
-> 💡 **Les trois tests classiques.** Pour un modèle de maximum de vraisemblance, on peut tester $H_0:\beta=0$ de trois façons : par le **rapport de vraisemblance** (comparer $\ell_p(\hat\beta)$ à $\ell_p(0)$), par le test de **Wald** ($\hat\beta^\top I\hat\beta$, valeur de $z^2$ pour un seul coefficient), ou par le test de **score** (évaluer le score en $\beta=0$ : c'est le log-rank). Ils sont équivalents asymptotiquement et donnent ici des conclusions identiques ; Ici : rapport de vraisemblance $112{,}0$, Wald $110{,}3$, score $111{,}8$, tous à 4 degrés de liberté ($p<10^{-22}$). R affiche les trois.
+> 💡 **Les trois tests classiques.** Pour un modèle de maximum de vraisemblance, on peut tester $H_0:\beta=0$ de trois façons : par le **rapport de vraisemblance** (comparer $\ell_p(\hat\beta)$ à $\ell_p(0)$), par le test de **Wald** ($\hat\beta^\top I\hat\beta$, valeur de $z^2$ pour un seul coefficient), ou par le test de **score** (évaluer le score en $\beta=0$ : c'est le log-rank). Ils sont équivalents asymptotiquement et donnent ici des conclusions identiques : rapport de vraisemblance $112{,}0$, Wald $110{,}3$, score $111{,}8$, tous à 4 degrés de liberté ($p<10^{-22}$). R affiche les trois.
 
 ### 5.3.4 Les ex aequo : Breslow, Efron et les autres
 
@@ -582,7 +582,7 @@ Jusqu'ici, chaque variable était fixée à l'inscription. Mais certaines évolu
 
 Dans la vraisemblance partielle, à chaque instant de départ, un client est à risque **avec la valeur de sa covariable à cet instant-là**. La date de début de l'épisode joue le rôle d'une **entrée tardive** (comme en 5.2.6).
 
-> ⚠️ **Le biais d'immortalité.** Voici l'erreur la plus fréquente, et la plus trompeuse. La gérante veut savoir si la **carte de fidélité** (remise aux clients encore là au mois 12) réduit les départs. Elle crée une colonne « a la carte » = 1 pour tous ceux qui l'ont **un jour** reçue, et ajuste un modèle de Cox. Problème : pour avoir la carte, il fallait **être encore client au mois 12**. Les porteurs de carte ont donc, par construction, **survécu 12 mois** : ils sont « immortels » pendant cette période. La variable prédit le futur depuis le passé.
+> ⚠️ **Le biais d'immortalité.** Voici l'erreur la plus fréquente, et la plus trompeuse. La gérante veut savoir si la **carte de fidélité** (remise aux clients encore là au mois 12) réduit les départs. Elle crée une colonne « a la carte » = 1 pour tous ceux qui l'ont **un jour** reçue, et ajuste un modèle de Cox. Problème : pour avoir la carte, il fallait **être encore client au mois 12**. Les porteurs de carte ont donc, par construction, **survécu 12 mois** : ils sont « immortels » pendant cette période. La variable contient une information venue du futur.
 
 Simulons une situation où la carte n'a **strictement aucun effet** (le risque de tout le monde est constant, 3 % par mois) et comparons deux analyses.
 
@@ -628,7 +628,7 @@ Les deux bibliothèques donnent les mêmes résultats. L'**aide financière** (`
 > - Le modèle de Cox : $h(t\mid x)=h_0(t)e^{x^\top\beta}$. Le risque de base $h_0$ est **libre** ; chaque coefficient est un **rapport de risques** $\mathrm{HR}=e^{\beta}$, constant dans le temps.
 > - La **vraisemblance partielle** $\prod_i e^{x_i^\top\beta}/\sum_{k\in R_i}e^{x_k^\top\beta}$ ne contient pas $h_0$. Son score est $\sum_i(x_i-\bar x_{R_i})$ (les résidus de Schoenfeld) ; **le test du log-rank est le test de score** du modèle à une variable de groupe.
 > - Pour les **ex aequo**, préférez **Efron** à Breslow, surtout quand les durées sont arrondies.
-> - L'hypothèse de **proportionnalité** se vérifie par le graphique log-log et par le test de score de Grambsch-Therneau (par défaut avec le rang du temps) ; en cas de violation : stratifier, introduire un effet variable dans le temps, ou changer de résumé.
+> - L'hypothèse de **proportionnalité** se vérifie par le graphique log-log et par le test de score de Grambsch-Therneau (ici avec le rang de la durée) ; en cas de violation : stratifier, introduire un effet variable dans le temps, ou changer de résumé.
 > - Une variable connue seulement **après** un certain temps de survie doit être traitée comme **dépendant du temps** (format à épisodes), sinon on tombe dans le **biais d'immortalité**.
 > - Le **risque de base** s'estime a posteriori par Breslow ; on en déduit $S(t\mid x)=\exp[-H_0(t)e^{x^\top\beta}]$ pour tout profil.
 > - L'**indice de concordance** mesure la capacité à ordonner les clients ; un effet très significatif peut aller avec un C-index modeste.
@@ -762,12 +762,12 @@ La gérante veut savoir **ce que rapporte un client en moyenne sur toute sa vie*
 
 La **durée de vie moyenne** d'un client de profil $x$ dans un modèle de Weibull est $E[T\mid x]=\lambda(x)\,\Gamma(1+1/k)$ (section 5.1.3). La **valeur vie client** actualisée (en anglais *customer lifetime value*, CLV) combine cette survie avec un revenu :
 $$\mathrm{CLV}(x)=m\sum_{t=0}^{T_{\max}}\frac{S(t\mid x)}{(1+r)^{t}}$$
-où $m$ est la **marge mensuelle** par client encore actif, $r$ le taux d'actualisation mensuel (un euro dans un an vaut moins qu'un euro aujourd'hui), et $S(t\mid x)$ la probabilité d'être encore client au mois $t$.
+où $m$ est la **marge mensuelle** par client encore actif, $r$ le taux d'actualisation mensuel (un dollar dans un an vaut moins qu'un dollar aujourd'hui), et $S(t\mid x)$ la probabilité d'être encore client au mois $t$.
 
-> 🧭 **Des hypothèses, pas des données.** Nous n'avons dans nos fichiers **ni marge ni coût**. Les trois chiffres ci-dessous sont des hypothèses que la gérante devrait remplacer par les siens : une marge de **6 € par mois** et par client actif, un taux d'actualisation de **1 % par mois** (environ 13 % par an) et un horizon de 20 ans (240 mois). Le but est de montrer la **mécanique** du calcul, pas de chiffrer vraiment la boutique.
+> 🧭 **Des hypothèses, pas des données.** Nous n'avons dans nos fichiers **ni marge ni coût**. Les trois chiffres ci-dessous sont des hypothèses que la gérante devrait remplacer par les siens : une marge de **6 \$ par mois** et par client actif, un taux d'actualisation de **1 % par mois** (environ 13 % par an) et un horizon de 20 ans (240 mois). Le but est de montrer la **mécanique** du calcul, pas de chiffrer vraiment la boutique.
 
 
-| Groupe | Clients | Durée moyenne (mois) | Survie à 36 mois | CLV (€) | Part de la CLV après 84 mois |
+| Groupe | Clients | Durée moyenne (mois) | Survie à 36 mois | CLV (\$) | Part de la CLV après 84 mois |
 |---|---:|---:|---:|---:|---:|
 | tous les clients | 2 000 | 41,3 | 0,453 | 186,1 | 3,7 % |
 | sans offre | 985 | 35,2 | 0,384 | 165,8 | 2,2 % |
@@ -779,19 +779,19 @@ où $m$ est la **marge mensuelle** par client encore actif, $r$ le taux d'actual
 
 Quelques vérifications de bon sens. La survie moyenne à 36 mois du modèle (0,453) retrouve **exactement** la valeur de Kaplan-Meier de la section 5.2 (0,453), ce qui confirme que le modèle colle aux données observées. La durée moyenne d'un client est de **41 mois**, tandis que la durée moyenne *restreinte* à 60 mois de Kaplan-Meier valait 34 mois : l'écart (7 mois) est la part de la vie *au-delà de 60 mois*, que Kaplan-Meier ne peut pas chiffrer et que le modèle extrapole. Et la durée moyenne **exponentielle** de la section 5.1.5 (48 mois) était trop optimiste.
 
-**L'offre de bienvenue en valait-elle la peine ?** Elle augmente la CLV de 166 à 206 € par client, soit un gain de **40 €** d'actualisé. Si l'offre coûte, par hypothèse, 10 € par client, le gain net est de 30 € par client. Comme l'offre est randomisée, cette différence est une estimation de **l'effet causal** de l'offre sur la valeur. Voyons si le résultat dépend des hypothèses.
+**L'offre de bienvenue en valait-elle la peine ?** Elle augmente la CLV de 166 à 206 \$ par client, soit un gain actualisé de **40 \$**. Si l'offre coûte, par hypothèse, 10 \$ par client, le gain net est de 30 \$ par client. Comme l'offre est randomisée, cette différence est une estimation de **l'effet causal** de l'offre sur la valeur. Voyons si le résultat dépend des hypothèses.
 
 
-Gain net par client (CLV avec offre $-$ CLV sans offre $-$ coût de 10 €), selon les hypothèses :
+Gain net par client (CLV avec offre $-$ CLV sans offre $-$ coût de 10 \$), selon les hypothèses :
 
-| Taux d'actualisation | marge 3 €/mois | marge 6 €/mois | marge 9 €/mois |
+| Taux d'actualisation | marge 3 \$/mois | marge 6 \$/mois | marge 9 \$/mois |
 |---|---:|---:|---:|
 | 0,5 % par mois | 16,5 | 42,9 | 69,4 |
 | 1,0 % par mois | 10,0 | 30,0 | 50,0 |
 | 2,0 % par mois | 2,4 | 14,7 | 27,1 |
 
 
-Le gain net reste **positif dans les neuf cas testés**, mais son ordre de grandeur varie d'un facteur 30 : de 69 € par client (marge de 9 €, actualisation faible) à seulement 2,4 € (marge de 3 €, actualisation de 2 % par mois), c'est-à-dire presque rien. La conclusion « l'offre est rentable » est donc **robuste** ; la conclusion « elle rapporte 30 € par client » ne l'est pas. Voilà exactement le genre d'information utile : on peut dire à la gérante que l'offre ne perd pas d'argent dans ce domaine d'hypothèses, et lui demander sa vraie marge pour chiffrer le gain.
+Le gain net reste **positif dans les neuf cas testés**, mais son ordre de grandeur varie d'un facteur 30 : de 69 \$ par client (marge de 9 \$, actualisation faible) à seulement 2,4 \$ (marge de 3 \$, actualisation de 2 % par mois), c'est-à-dire presque rien. La conclusion « l'offre est rentable » est donc **robuste** ; la conclusion « elle rapporte 30 \$ par client » ne l'est pas. Voilà exactement le genre d'information utile : on peut dire à la gérante que l'offre ne perd pas d'argent dans ce domaine d'hypothèses, et lui demander sa vraie marge pour chiffrer le gain.
 
 > ⚠️ **Les limites de l'extrapolation.** La CLV dépend de la survie *au-delà* des données, donc de la forme de loi supposée. La dernière colonne du premier tableau chiffre cette dépendance : la part de la valeur située **après 84 mois** n'est que d'environ 4 % pour l'ensemble des clients (6 % pour la boutique), parce que l'**actualisation** écrase les mois lointains et que beaucoup de clients sont déjà partis. La CLV est donc peu sensible à l'extrapolation. Ce n'est pas le cas de la **durée moyenne**, qui n'est pas actualisée : c'est elle qui réclame de l'extrapolation (7 mois de plus que la RMST à 60 mois). Deux lois qui s'ajustent presque aussi bien sur 84 mois peuvent extrapoler très différemment : la figure du 5.4.4 le montre, avec une Weibull qui passe sous Kaplan-Meier à partir de 55 mois et des lois log-logistique et log-normale qui restent au-dessus. Le bon réflexe : refaire le calcul avec une autre loi (log-logistique) et comparer ; et ne jamais interpréter une CLV comme une certitude.
 
@@ -802,7 +802,7 @@ Nos modèles ne connaissent ni la qualité du service reçu, ni la satisfaction 
 
 Sur les 1 212 répondants, ajouter la note de service fait passer la log-vraisemblance de $-2\,785{,}8$ à $-2\,750{,}2$ (rapport de vraisemblance : $\chi^2=71{,}2$ à 1 degré de liberté, $p=3\times10^{-17}$) ; son coefficient vaut 0,262 (erreur standard 0,031) par écart-type de la note.
 
-Un client dont la note de service est **un écart-type au-dessus de la moyenne** reste en moyenne environ **30 % plus longtemps** (facteur 1,30) : le service compte, et le test du rapport de vraisemblance le confirme. C'est un exemple concret de ce qu'apportent les **variables explicatives pertinentes** (et du travail de construction d'indicateurs de la section 3.2 de ce volume, l'analyse factorielle, pour condenser huit notes en un score de service).
+Un client dont la note de service est **un écart-type au-dessus de la moyenne** reste en moyenne environ **30 % plus longtemps** (facteur 1,30) : le service compte, et le test du rapport de vraisemblance le confirme. C'est un exemple concret de ce qu'apportent les **variables explicatives pertinentes** (et du travail de construction d'indicateurs de la section 3.2 de ce volume, l'analyse factorielle, pour condenser huit notes en deux scores, dont celui du service).
 
 ### 5.4.7 Révéler la vérité
 
@@ -856,7 +856,7 @@ On observe un seul de ces événements, **le premier**. Notons $T_1$ et $T_2$ le
 Les objets du 5.1 se généralisent :
 
 - le **risque propre à la cause $k$** (*cause-specific hazard*) :
-$$h_k(t)=\lim_{\Delta t\to0}\frac{P(t\le T<t+\Delta t,\ \text{cause}=k\mid T\ge t)}{\Delta t}\quad\text{: le taux de sortie par la cause }k\text{ parmi ceux encore là} ;$$
+$$h_k(t)=\lim_{\Delta t\to0}\frac{P(t\le T<t+\Delta t,\ \text{cause}=k\mid T\ge t)}{\Delta t}\quad\text{(taux de sortie par la cause }k\text{)} ;$$
 - le risque total $h(t)=h_1(t)+h_2(t)$ : les risques **s'additionnent**, et la survie (« rester client, quelle que soit la cause de départ ») est donc
 $$S(t)=\exp\!\Big[-\int_0^t\big(h_1(u)+h_2(u)\big)du\Big]=\exp\big[-H_1(t)-H_2(t)\big] ;$$
 - la **fonction d'incidence cumulée** (CIF) de la cause $k$ : la **probabilité** d'être sorti *par la cause $k$* avant $t$,
@@ -891,7 +891,7 @@ où $n_j$ est l'ensemble à risque en $t_j$, $d_{kj}$ le nombre de sorties par l
 (Les censures des mois 5, 8 et 12 réduisent $n_j$ sans produire de ligne.) À la fin, $0{,}156+0{,}472+0{,}372=1$ : la propriété $S+F_1+F_2=1$ est respectée. Comparons avec « 1 − KM » obtenu en traitant les fermetures comme des censures.
 
 
-Le « 1 − KM » donne 0,58 pour la probabilité de départ volontaire à 9 mois, alors que la vraie incidence cumulée est de 0,47. Il est **trop grand** : il fait comme si les trois clients dont le compte a été fermé (aux mois 3, 6, 10) étaient restés exposés au départ volontaire.
+Le « 1 − KM » donne 0,58 pour la probabilité de départ volontaire à 9 mois, alors que la vraie incidence cumulée est de 0,47. Il est **trop grand** : il fait comme si les clients dont le compte a déjà été fermé (aux mois 3 et 6) étaient restés exposés au départ volontaire.
 
 > ⚠️ **Les risques concurrents ne s'additionnent pas comme les 1 − KM.** Avec la méthode erronée, la somme des deux « probabilités » de sortie peut dépasser 1, ce qui est absurde. Avec les incidences cumulées, la somme $F_1+F_2$ est toujours $1-S\le1$.
 
@@ -948,7 +948,7 @@ On peut régresser sur chaque cause de deux façons, qui répondent à **deux qu
 Lisons ces deux familles de résultats ensemble.
 
 - **Cause 1 (départ volontaire).** L'offre réduit le risque propre à la cause 1 : $\widehat{\mathrm{HR}}\approx0{,}58$ (IC95 : 0,54 à 0,63), ce qui retrouve l'effet programmé ($e^{-0{,}40\times1{,}3}\approx0{,}59$ ; voir la conversion AFT ↔ risques proportionnels au 5.4.2). Le modèle de Fine et Gray donne un rapport de sous-distribution du même ordre (environ 0,60) : la réduction du risque se traduit en réduction de l'incidence.
-- **Cause 2 (fermeture forcée).** Les clients d'**Réseaux** ont un risque propre multiplié par **2,3** environ (IC95 : 2,07 à 2,60 ; la valeur programmée est $e^{0{,}8}\approx2{,}2$). Et l'**offre** n'a **aucun effet sur le risque** de fermeture : HR $=1{,}03$ (IC95 : 0,93 à 1,15). Mais, dans le modèle de Fine et Gray, l'offre **augmente significativement l'incidence** de la cause 2 : rapport de sous-distribution d'environ **1,22** (IC95 : 1,09 à 1,36). C'est exactement l'effet de compétition que montrait la figure : l'offre ne change pas le risque de fermeture, mais, en retenant plus longtemps les clients, elle les expose plus longtemps à ce risque.
+- **Cause 2 (fermeture forcée).** Les clients de **Réseaux** ont un risque propre multiplié par **2,3** environ (IC95 : 2,07 à 2,60 ; la valeur programmée est $e^{0{,}8}\approx2{,}2$). Et l'**offre** n'a **aucun effet sur le risque** de fermeture : HR $=1{,}03$ (IC95 : 0,93 à 1,15). Mais, dans le modèle de Fine et Gray, l'offre **augmente significativement l'incidence** de la cause 2 : rapport de sous-distribution d'environ **1,22** (IC95 : 1,09 à 1,36). C'est exactement l'effet de compétition que montrait la figure : l'offre ne change pas le risque de fermeture, mais, en retenant plus longtemps les clients, elle les expose plus longtemps à ce risque.
 - **Réseaux et la cause 1 : le piège.** Dans le modèle par cause, Réseaux n'a **aucun effet** sur le départ volontaire : HR $=0{,}97$ (IC95 : 0,90 à 1,05), et c'est la vérité. Mais dans le modèle de Fine et Gray, son rapport de sous-distribution est de **0,79** (IC95 : 0,73 à 0,86), **significativement inférieur à 1** : les clients de Réseaux ont une *incidence cumulée de départ volontaire plus faible*. Ce n'est pas qu'ils soient plus fidèles : ils sont **plus souvent éliminés avant** par la fermeture forcée, qui les empêche de partir volontairement. Le coefficient de Fine et Gray mélange l'effet direct sur la cause et l'effet de la compétition.
 
 > 💡 **Quelle question posez-vous ?**

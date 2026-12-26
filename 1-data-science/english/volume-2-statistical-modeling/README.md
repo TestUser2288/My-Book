@@ -1,6 +1,6 @@
 # Volume II: Statistical Modeling
 
-*From linear regression to Bayesian methods.* English edition, the main version of the series: a book (PAGES pages) and an exercises and applications workbook (PAGES pages). The French version is in `../../french/volume-2-modelisation-statistique`.
+*From linear regression to Bayesian methods.* English edition, the main version of the series: a book (365 pages) and an exercises and applications workbook (276 pages). The French version is in `../../french/volume-2-modelisation-statistique`.
 
 - `sections/`: source of the book. `workbook/`: source of the exercises and applications.
 - `book/`: generated files (assembled Markdown and PDFs). Do not edit by hand.

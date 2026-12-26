@@ -1021,7 +1021,7 @@ avec tendance linéaire propre au groupe traité : effet = 0.185  (erreur-type 0
 
 **Objectif.** Estimer l'effet de « suivre le compte de la boutique » sur la dépense malgré un facteur de confusion non observé (la passion), avec un rappel envoyé au hasard comme instrument : première étape, estimateur de Wald, moindres carrés en deux étapes, effet pour les complaisants, instrument faible et exclusion violée.
 
-**Étape 1 — les données et la comparaison naïve** (`ch07-iv.csv`, simulateur `iv` de `build/sim_ch07.py`).
+**Étape 1 — les données et la comparaison naïve** (fichier `ch07-iv.csv`, produit par la fonction `iv` de `build/sim_ch07.py`).
 
 ```python
 from statsmodels.sandbox.regression.gmm import IV2SLS

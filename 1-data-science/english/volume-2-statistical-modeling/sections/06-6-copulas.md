@@ -11,7 +11,7 @@ Recall (volume I, section 3.1.7) that Pearson's correlation coefficient measures
 - **Kendall's tau** $\tau$: the probability that two observations are "concordant" (one of them is larger on both variables) minus the probability that they are "discordant";
 - **Spearman's rho**: the Pearson correlation of the **ranks**.
 
-*Worked by hand.* Four customers, with (order value, number of orders) = $(10,1),(20,3),(30,2),(40,4)$. There are $\binom42=6$ pairs. Concordant pairs (both variables move in the same direction): $\{1,2\},\{1,3\},\{1,4\},\{2,4\},\{3,4\}$, so 5. Discordant pair: $\{2,3\}$ (the order value goes up from 20 to 30 but the orders go from 3 to 2), so 1. Hence $\tau=(5-1)/6=0.667$. Spearman's rho for these four customers is 0.8. And if you replace the order values by their logarithm and the numbers of orders by their square (two increasing transformations), tau stays exactly $0.667$, while the Pearson correlation goes from 0.8 to 0.7592.
+*Worked by hand.* Four customers, given as pairs (order value, number of orders): $(10,1)$, $(20,3)$, $(30,2)$ and $(40,4)$. There are $\binom42=6$ pairs. Concordant pairs (both variables move in the same direction): $\{1,2\},\{1,3\},\{1,4\},\{2,4\},\{3,4\}$, so 5. Discordant pair: $\{2,3\}$ (the order value goes up from 20 to 30 but the orders go from 3 to 2), so 1. Hence $\tau=(5-1)/6=0.667$. Spearman's rho for these four customers is 0.8. And if you replace the order values by their logarithm and the numbers of orders by their square (two increasing transformations), tau stays exactly $0.667$, while the Pearson correlation goes from 0.8 to 0.7592.
 
 ```python hide
 import numpy as np
@@ -74,7 +74,9 @@ It satisfies $\tau=\dfrac{\theta}{\theta+2}$ (stated without proof): $\theta\to0
 > is a pair that follows the Clayton copula.
 >
 > *Proof.* Set $\psi(t)=(1+t)^{-1/\theta}$. This is the Laplace transform of the $\mathrm{Gamma}(1/\theta,1)$ distribution: $\mathbb E[e^{-tV}]=\psi(t)$. Its inverse is $\psi^{-1}(u)=u^{-\theta}-1$. We have $U_i=\psi(E_i/V)$ and $\psi$ is decreasing, so $U_i\le u\iff E_i\ge V\,\psi^{-1}(u)$, and therefore, **given $V$**, $P(U_i\le u\mid V)=\exp(-V\psi^{-1}(u))$. Since the $E_i$ are independent given $V$,
-> $$P(U_1\le u_1,U_2\le u_2)=\mathbb E\Bigl[e^{-V\psi^{-1}(u_1)}\,e^{-V\psi^{-1}(u_2)}\Bigr]=\psi\bigl(\psi^{-1}(u_1)+\psi^{-1}(u_2)\bigr)=\bigl(u_1^{-\theta}+u_2^{-\theta}-1\bigr)^{-1/\theta}.\ \square$$
+> $$P(U_1\le u_1,U_2\le u_2)=\mathbb E\Bigl[e^{-V\psi^{-1}(u_1)}\,e^{-V\psi^{-1}(u_2)}\Bigr]=\psi\bigl(\psi^{-1}(u_1)+\psi^{-1}(u_2)\bigr)$$
+>
+> $$=\bigl(u_1^{-\theta}+u_2^{-\theta}-1\bigr)^{-1/\theta}.\ \square$$
 > (The factor $V$ is a "common factor": when $V$ is small, both $U_i$ are small **together**. This is exactly the idea of an event that hits both carriers at once.)
 
 To get dependence in the **upper** tail (both variables are large together), we **flip** the copula: if $(U,V)$ follows Clayton, then $(1-U,\,1-V)$ follows the **flipped Clayton copula** (or "survival" Clayton copula), with upper tail dependence $\lambda_U=2^{-1/\theta}$.

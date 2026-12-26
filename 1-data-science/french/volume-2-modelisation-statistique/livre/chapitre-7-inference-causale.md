@@ -25,7 +25,7 @@ Ce sont des questions **causales** : elles portent sur ce qui se passerait si l'
 > 📦 **Les données de ce chapitre.**
 >
 > - `donnees/clients.csv` (2 000 clients, présenté dans l'introduction du volume) : on y trouve la variable `offre_bienvenue`, **attribuée au hasard**. C'est une vraie expérience randomisée (section 7.1.4).
-> - `donnees/ch07-observationnel.csv` (4 000 clients) : une version **non randomisée** de la même histoire, où la gérante a choisi à qui envoyer l'offre (section 7.1.9 et 7.2). Le fichier `ch07-observationnel-verite.csv` contient les « résultats potentiels » que personne ne peut observer en pratique ; nous ne l'ouvrirons que pour vérifier.
+> - `donnees/ch07-observationnel.csv` (4 000 clients) : une version **non randomisée** de la même histoire, où la gérante a choisi à qui envoyer l'offre (sections 7.1.3, 7.1.9 et 7.2). Le fichier `ch07-observationnel-verite.csv` contient les « résultats potentiels » que personne ne peut observer en pratique ; nous ne l'ouvrirons que pour vérifier.
 > - `donnees/ch07-panel-villes.csv` : 20 villes suivies pendant 24 mois autour d'une campagne publicitaire (section 7.3).
 > - `donnees/ch07-iv.csv` (5 000 clients) : une étude du lien entre le suivi du compte de la boutique sur les réseaux sociaux et la dépense (section 7.4).
 >
@@ -61,7 +61,7 @@ C'est le **problème fondamental de l'inférence causale** (Holland, 1986) : pou
 - **ATT** (*on the treated*) : $\ \mathbb E[Y(1)-Y(0)\mid T=1]$, l'effet moyen sur ceux qui ont **effectivement** reçu l'offre ;
 - **ATU** (*on the untreated*) : $\ \mathbb E[Y(1)-Y(0)\mid T=0]$, l'effet moyen sur ceux qui ne l'ont pas reçue.
 
-> 📐 **Une hypothèse cachée : la SUTVA.** Écrire $Y_i(1)$ et $Y_i(0)$ suppose deux choses : (1) il n'y a **qu'une seule version** du traitement (un bon d'achat de 10 €, pas « un bon de 5 € ou de 20 € selon les cas ») ; (2) le résultat du client $i$ ne dépend **pas** du traitement des autres (pas de contagion : si votre voisine reçoit l'offre et vous en parle, la formulation se complique). Dans tout ce chapitre, nous supposerons que ces deux conditions sont raisonnablement satisfaites, et nous reviendrons sur la deuxième à propos des campagnes par ville (7.3).
+> 📐 **Une hypothèse cachée : la SUTVA.** Écrire $Y_i(1)$ et $Y_i(0)$ suppose deux choses : (1) il n'y a **qu'une seule version** du traitement (un bon d'achat de 10 \$, pas « un bon de 5 \$ ou de 20 \$ selon les cas ») ; (2) le résultat du client $i$ ne dépend **pas** du traitement des autres (pas de contagion : si votre voisine reçoit l'offre et vous en parle, la formulation se complique). Dans tout ce chapitre, nous supposerons que ces deux conditions sont raisonnablement satisfaites, et nous reviendrons sur la deuxième à propos des campagnes par ville (7.3).
 
 Pour **voir** le problème, jouons à Dieu. Voici huit clients dont nous connaissons, exceptionnellement, les **deux** dépenses potentielles. (Ce tableau est inventé de toutes pièces, et calculable à la main.)
 
@@ -92,10 +92,10 @@ Pour **voir** le problème, jouons à Dieu. Voici huit clients dont nous connais
 | H | non | 90 | ? |
 
 
-Calculons à la main ce que Dieu sait. Les effets individuels sont $+20,+15,+10,+15$ pour les quatre clients qui ont reçu l'offre (**ATT** $=60/4=15$ €), et $+10,+5,+15,+10$ pour les quatre autres (**ATU** $=40/4=10$ €). Sur les huit, l'**ATE** vaut $100/8=12{,}5$ €. Voyons maintenant ce que fait la gérante : elle compare les dépenses moyennes **observées**. Avec offre : $(120+165+190+145)/4=155$ € ; sans offre : $(50+80+60+90)/4=70$ €. Sa différence naïve vaut donc $155-70=85$ €.
+Calculons à la main ce que Dieu sait. Les effets individuels sont $+20,+15,+10,+15$ pour les quatre clients qui ont reçu l'offre (**ATT** $=60/4=15$ \$), et $+10,+5,+15,+10$ pour les quatre autres (**ATU** $=40/4=10$ \$). Sur les huit, l'**ATE** vaut $100/8=12{,}5$ \$. Voyons maintenant ce que fait la gérante : elle compare les dépenses moyennes **observées**. Avec offre : $(120+165+190+145)/4=155$ \$ ; sans offre : $(50+80+60+90)/4=70$ \$. Sa différence naïve vaut donc $155-70=85$ \$.
 
 
-La comparaison naïve donne **85 €**, alors que l'effet réel de l'offre n'est que de 15 € pour ceux qui l'ont reçue ! D'où vient l'écart ? Il se démontre en deux lignes.
+La comparaison naïve donne **85 \$**, alors que l'effet réel de l'offre n'est que de 15 \$ pour ceux qui l'ont reçue ! D'où vient l'écart ? Il se démontre en deux lignes.
 
 > 📐 **La décomposition du biais de sélection.** Écrivons $\mu_1=\mathbb E[Y\mid T=1]$ et $\mu_0=\mathbb E[Y\mid T=0]$ les moyennes observées. Chez les traités, on observe $Y(1)$ ; chez les non-traités, $Y(0)$. Donc
 >
@@ -107,7 +107,7 @@ La comparaison naïve donne **85 €**, alors que l'effet réel de l'offre n'est
 >
 > Le **biais de sélection** mesure à quel point les traités et les non-traités auraient été **différents même sans le traitement**.
 
-Dans notre petit exemple, les clients choisis par la gérante auraient dépensé en moyenne $(100+150+180+130)/4=140$ € *sans* offre, contre $(50+80+60+90)/4=70$ € pour les autres : biais de sélection $=70$ €. Et $15+70=85$ : la décomposition retombe sur la différence naïve.
+Dans notre petit exemple, les clients choisis par la gérante auraient dépensé en moyenne $(100+150+180+130)/4=140$ \$ *sans* offre, contre $(50+80+60+90)/4=70$ \$ pour les autres : biais de sélection $=70$ \$. Et $15+70=85$ : la décomposition retombe sur la différence naïve.
 
 
 > ⚠️ **Retenir cette équation.** Elle explique tous les résultats trompeurs de ce chapitre : une différence entre groupes est la somme d'un effet **causal** et d'un **biais de sélection**. Tout l'art est de faire disparaître le second terme, ou de l'estimer.
@@ -123,17 +123,17 @@ La différence des moyennes, bête et simple, est alors un estimateur **sans bia
 Sur nos huit clients, on peut **vérifier** cette affirmation exhaustivement. Il y a $\binom{8}{4}=70$ façons de choisir les quatre clients qui reçoivent l'offre ; si la gérante tire au sort l'une d'elles avec la même probabilité, la moyenne des 70 différences naïves possibles doit retomber sur l'ATE.
 
 
-La moyenne vaut exactement l'ATE : **en moyenne sur les tirages possibles**, l'estimateur est juste. Mais une expérience particulière n'est qu'un tirage parmi les 70, et celui-ci peut tomber très loin de la vérité (les 70 tirages donnent des estimations de −60 à +85 € : avec seulement huit clients, on peut même obtenir le mauvais signe) : c'est pourquoi on accompagne toujours l'estimation d'un intervalle de confiance, comme au volume I (section 3.3).
+La moyenne vaut exactement l'ATE : **en moyenne sur les tirages possibles**, l'estimateur est juste. Mais une expérience particulière n'est qu'un tirage parmi les 70, et celui-ci peut tomber très loin de la vérité (les 70 tirages donnent des estimations de −60 à +85 \$ : avec seulement huit clients, on peut même obtenir le mauvais signe) : c'est pourquoi on accompagne toujours l'estimation d'un intervalle de confiance, comme au volume I (section 3.3).
 
 Passons à l'échelle d'une vraie clientèle. Le fichier `ch07-observationnel.csv` contient 4 000 clients dont la gérante a **ciblé** l'offre, et `ch07-observationnel-verite.csv` leurs deux dépenses potentielles (information que, dans la vraie vie, personne n'a). Rejouons l'histoire de deux façons : avec le ciblage réel de la gérante, et avec des attributions tirées au sort (2 000 tirages, avec la même proportion de clients traités).
 
-Sur ces 4 000 clients, 46,2 % ont reçu l'offre. Les effets vrais sont **ATE = 15,53 €** et ATT = 16,64 €. Avec le ciblage de la gérante, la différence naïve vaut **50,50 €**, plus de trois fois l'ATE. Avec les 2 000 attributions tirées au sort, la différence moyenne est de 15,46 €.
+Sur ces 4 000 clients, 46,2 % ont reçu l'offre. Les effets vrais sont **ATE = 15,53 \$** et ATT = 16,64 \$. Avec le ciblage de la gérante, la différence naïve vaut **50,50 \$**, plus de trois fois l'ATE. Avec les 2 000 attributions tirées au sort, la différence moyenne est de 15,46 \$.
 
 
 ![Distribution de la différence naïve quand l'attribution est tirée au sort (2 000 tirages), comparée à la valeur obtenue avec le ciblage de la gérante et à la vérité.](figures/ch07-randomisation.png)
 
 
-Les 2 000 attributions aléatoires se répartissent **autour de la vérité** (en bleu), avec un écart-type d'environ 2,3 € (95 % des tirages tombent entre 11,1 et 19,9). Le ciblage de la gérante, lui, donne un résultat très éloigné, **bien en dehors** de cette distribution : ce n'est pas un hasard d'échantillonnage, c'est un **biais** systématique.
+Les 2 000 attributions aléatoires se répartissent **autour de la vérité** (en bleu), avec un écart-type d'environ 2,3 \$ (95 % des tirages tombent entre 11,1 et 19,9). Le ciblage de la gérante, lui, donne un résultat très éloigné, **bien en dehors** de cette distribution : ce n'est pas un hasard d'échantillonnage, c'est un **biais** systématique.
 
 > ✅ **À retenir (7.1.2 et 7.1.3).** Un effet causal compare **deux mondes**, dont un seul est observé. Une différence entre groupes = effet causal + biais de sélection. La **randomisation** annule le biais de sélection *par construction*, sans modèle.
 
@@ -155,7 +155,7 @@ Le tirage a donné 1 015 clients avec offre et 985 sans. Toutes les SMD sont bie
 **Résultat.** 56,9 % des clients avec offre rachètent dans l'année, contre 44,8 % sans : l'effet moyen est de **+12,2 points** (intervalle de confiance à 95 % : de 7,8 à 16,5 points), soit +27 % en relatif, ou encore environ un rachat de plus pour 8 offres envoyées.
 
 
-Même question avec un modèle logistique (chapitre 2, section 2.2). Attention : le coefficient de la régression est un **rapport de cotes** (échelle logarithmique), pas une différence de probabilités. Pour retrouver une différence de probabilités, on calcule l'**effet marginal moyen** :
+Même question avec un modèle logistique (chapitre 2, section 2.2). Attention : le coefficient de la régression est le **logarithme d'un rapport de cotes**, pas une différence de probabilités. Pour retrouver une différence de probabilités, on calcule l'**effet marginal moyen** :
 
 ```python
 import statsmodels.formula.api as smf
@@ -170,7 +170,7 @@ print(marg[["dy/dx", "Conf. Int. Low", "Cont. Int. Hi."]].round(3).to_string())
 offre_bienvenue  0.122           0.078           0.165
 ```
 
-Le coefficient vaut 0,49 (rapport de cotes 1,63) et l'effet marginal moyen 0,122, avec le même intervalle que ci-dessus : les deux approches coïncident (c'est normal : avec une seule variable binaire explicative, le modèle logistique est « saturé » et reproduit exactement les deux proportions ; l'option `dummy=True` demande la vraie différence de probabilités entre $T=1$ et $T=0$, et non une dérivée). Pour la dépense annuelle, variable continue et asymétrique, on compare les moyennes avec le test de Welch du volume I (section 3.4.3). Résultat : 243,5 € de dépense moyenne avec offre contre 250,5 € sans, soit un effet de −7,0 € (intervalle de confiance à 95 % : de −33,1 à +19,0 € ; p = 0,60).
+Le coefficient vaut 0,49 (rapport de cotes 1,63) et l'effet marginal moyen 0,122, avec le même intervalle que ci-dessus : les deux approches coïncident (c'est normal : avec une seule variable binaire explicative, le modèle logistique est « saturé » et reproduit exactement les deux proportions ; l'option `dummy=True` demande la vraie différence de probabilités entre $T=1$ et $T=0$, et non une dérivée). Pour la dépense annuelle, variable continue et asymétrique, on compare les moyennes avec le test de Welch du volume I (section 3.4.3). Résultat : 243,5 \$ de dépense moyenne avec offre contre 250,5 \$ sans, soit un effet de −7,0 \$ (intervalle de confiance à 95 % : de −33,1 à +19,0 \$ ; p = 0,60).
 
 
 On peut aussi **ajuster** l'estimation sur des covariables. Dans une expérience randomisée, ce n'est pas pour corriger un biais (il n'y en a pas) mais pour gagner en **précision** : les covariables qui expliquent la dépense réduisent le bruit résiduel. Ici le gain est négligeable : l'effet passe de 0,122 à 0,121 et l'erreur-type de 0,0222 à 0,0221 (l'âge, le canal et la ville expliquent très peu le rachat).
@@ -181,7 +181,7 @@ On peut aussi **ajuster** l'estimation sur des covariables. Dans une expérience
 
 L'estimation expérimentale (0,122) est très proche de la vérité (0,124), et l'intervalle de confiance la contient. Notez aussi ce que l'expérience **ne** dit **pas** : elle donne l'effet *moyen* ; elle ne dit pas pour qui l'offre marche le mieux, ni *pourquoi* elle marche. Et si l'on fouille dix sous-groupes à la recherche d'un effet, on retombe dans le piège des tests multiples.
 
-> ⚠️ **Absence de preuve n'est pas preuve d'absence.** L'intervalle de confiance de l'effet sur la dépense va de −33 à +19 € environ, pour une dépense moyenne d'environ 247 € : il exclut un effet massif, mais pas un effet de quelques dizaines de euros (une dizaine de pour cent de la dépense), dans un sens ou dans l'autre. Ce que l'on peut dire honnêtement : « cette expérience n'a pas détecté d'effet sur la dépense annuelle ». Ici, nous savons que l'effet est réellement nul ; dans la vraie vie, on ne le saurait pas. Ce qui compte pour la décision, c'est la **largeur** de l'intervalle.
+> ⚠️ **Absence de preuve n'est pas preuve d'absence.** L'intervalle de confiance de l'effet sur la dépense va de −33 à +19 \$ environ, pour une dépense moyenne d'environ 247 \$ : il exclut un effet massif, mais pas un effet de quelques dizaines de dollars (une dizaine de pour cent de la dépense), dans un sens ou dans l'autre. Ce que l'on peut dire honnêtement : « cette expérience n'a pas détecté d'effet sur la dépense annuelle ». Ici, nous savons que l'effet est réellement nul ; dans la vraie vie, on ne le saurait pas. Ce qui compte pour la décision, c'est la **largeur** de l'intervalle.
 
 > ✅ **À retenir (7.1.4).** Une expérience randomisée s'analyse simplement : tableau d'équilibre, différence de moyennes, intervalle de confiance. L'ajustement sur covariables, facultatif, améliore la précision. Tout le reste de ce chapitre sert à *approcher* ce résultat quand le tirage au sort n'a pas été possible.
 
@@ -224,10 +224,10 @@ Le signe change : sans ajustement, le modèle logistique conclut que l'offre est
 
 ### 7.1.7 La chaîne : ne pas ajuster sur un médiateur
 
-Autre cas : l'offre agit **à travers** un médiateur. Simulons une expérience où l'offre est **randomisée**, et où elle agit de deux façons : par l'utilisation du code promotionnel (effet de 30 € quand le code est utilisé), et par un petit effet direct de « bonne image » (8 €). Les clients les plus motivés (variable `motivation`, qui influence aussi la dépense) utilisent plus souvent le code.
+Autre cas : l'offre agit **à travers** un médiateur. Simulons une expérience où l'offre est **randomisée**, et où elle agit de deux façons : par l'utilisation du code promotionnel (effet de 30 \$ quand le code est utilisé), et par un petit effet direct de « bonne image » (8 \$). Les clients les plus motivés (variable `motivation`, qui influence aussi la dépense) utilisent plus souvent le code.
 
 
-Sans ajustement, la régression retrouve l'**effet total** (25,6 € estimés pour 25,5 vrais) (le chiffre que la gérante cherche : « que rapporte l'envoi d'une offre ? »). En ajoutant le médiateur, on obtient −0,8 € : un chiffre qui n'est **ni l'effet total** (on a retiré la voie par le code), **ni l'effet direct** de 8 € que l'on pourrait croire avoir isolé. Pourquoi ? En comparant, parmi les clients sans code, ceux qui ont reçu l'offre à ceux qui ne l'ont pas reçue, on compare des clients **peu motivés** (ceux qui n'ont pas utilisé le code malgré l'offre) à des clients **de motivation moyenne** (tous ceux qui n'ont pas reçu d'offre) : la dernière sortie montre cet écart de motivation, qui à lui seul fait baisser la dépense d'environ 9 € et masque presque exactement les 8 € de l'effet direct. Nous avons ouvert, sans le vouloir, un chemin biaisé. Retenez la règle d'or : **n'ajustez jamais sur une variable qui est affectée par le traitement** (variable « post-traitement »), sauf si l'on cherche explicitement un effet direct *et* que l'on sait justifier l'absence de confusion entre médiateur et résultat.
+Sans ajustement, la régression retrouve l'**effet total** (25,6 \$ estimés pour 25,5 vrais) (le chiffre que la gérante cherche : « que rapporte l'envoi d'une offre ? »). En ajoutant le médiateur, on obtient −0,8 \$ : un chiffre qui n'est **ni l'effet total** (on a retiré la voie par le code), **ni l'effet direct** de 8 \$ que l'on pourrait croire avoir isolé. Pourquoi ? En comparant, parmi les clients sans code, ceux qui ont reçu l'offre à ceux qui ne l'ont pas reçue, on compare des clients **peu motivés** (ceux qui n'ont pas utilisé le code malgré l'offre) à des clients **de motivation moyenne** (tous ceux qui n'ont pas reçu d'offre) : la dernière sortie montre cet écart de motivation, qui à lui seul fait baisser la dépense d'environ 9 \$ et masque presque exactement les 8 \$ de l'effet direct. Nous avons ouvert, sans le vouloir, un chemin biaisé. Retenez la règle d'or : **n'ajustez jamais sur une variable qui est affectée par le traitement** (variable « post-traitement »), sauf si l'on cherche explicitement un effet direct *et* que l'on sait justifier l'absence de confusion entre médiateur et résultat.
 
 ### 7.1.8 La collision : ne pas conditionner sur un effet commun
 
@@ -252,7 +252,9 @@ Un ensemble de variables $S$ **satisfait le critère de la porte dérobée** pou
 
 > 📐 **Ce que garantit le critère.** Si $S$ satisfait le critère, alors, **à valeur de $S$ fixée**, le traitement est comme tiré au sort : $Y(t)\perp T\mid S$ (c'est l'hypothèse d'**ignorabilité conditionnelle**). Alors $\mathbb E[Y(t)\mid S=s]=\mathbb E[Y\mid T=t,S=s]$, et en moyennant sur la population on obtient la **formule d'ajustement** :
 >
-> $$\mathbb E[Y(t)]=\sum_s \mathbb E[Y\mid T=t,\,S=s]\;\mathbb P(S=s),\qquad \text{ATE}=\sum_s\big(\mathbb E[Y\mid T=1,S=s]-\mathbb E[Y\mid T=0,S=s]\big)\mathbb P(S=s).$$
+> $$\mathbb E[Y(t)]=\sum_s \mathbb E[Y\mid T=t,\,S=s]\;\mathbb P(S=s),$$
+>
+> $$\text{ATE}=\sum_s\big(\mathbb E[Y\mid T=1,S=s]-\mathbb E[Y\mid T=0,S=s]\big)\mathbb P(S=s).$$
 >
 > C'est exactement la standardisation que nous avons faite à la main pour le paradoxe de Simpson (avec $S$ = le canal). Si $S$ contient des variables continues, le même principe s'écrit avec des intégrales, et on le met en œuvre par régression, appariement ou pondération.
 
@@ -261,16 +263,16 @@ Appliquons cela au cas d'étude de la suite : l'offre de bienvenue **ciblée** p
 
 ```python
 modele = smf.ols("depense ~ offre + age + C(canal) + engagement", d).fit()
-print(f"effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : {modele.params['offre']:.1f} €")
+print(f"effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : {modele.params['offre']:.1f} $")
 ```
 <!--sortie-->
 ```text
-effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : 14.8 €
+effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : 14.8 $
 ```
 
 ![Le graphe supposé de l'étude observationnelle : l'âge, le canal et l'engagement sont des causes communes de l'offre et de la dépense.](figures/ch07-dag-etude.png)
 
-Les chemins porte dérobée de *Offre* vers *Dépense* passent tous par l'âge, le canal ou l'engagement (par exemple *Offre ← Engagement → Dépense*). L'ensemble $S=\{\text{âge},\text{canal},\text{engagement}\}$ les bloque tous, et ne contient aucun descendant de l'offre : il satisfait le critère. Un ensemble incomplet, comme $\{\text{âge},\text{canal}\}$, laisse ouvert le chemin par l'engagement. Mettons-le à l'épreuve en ajustant par régression de façon **progressive**, et en comparant avec la vérité (15,5 €, calculée plus haut avec les résultats potentiels).
+Les chemins porte dérobée de *Offre* vers *Dépense* passent tous par l'âge, le canal ou l'engagement (par exemple *Offre ← Engagement → Dépense*). L'ensemble $S=\{\text{âge},\text{canal},\text{engagement}\}$ les bloque tous, et ne contient aucun descendant de l'offre : il satisfait le critère. Un ensemble incomplet, comme $\{\text{âge},\text{canal}\}$, laisse ouvert le chemin par l'engagement. Mettons-le à l'épreuve en ajustant par régression de façon **progressive**, et en comparant avec la vérité (15,5 \$, calculée plus haut avec les résultats potentiels).
 
 ```text
      ensemble d'ajustement  effet estimé  IC95 bas  IC95 haut
@@ -282,7 +284,7 @@ Les chemins porte dérobée de *Offre* vers *Dépense* passent tous par l'âge, 
 vérité : ATE = 15.5   ATT = 16.6
 ```
 
-Voilà la leçon en une table : tant que l'**engagement** manque, l'estimation reste entre 46 et 51 €, **plus de trois fois** la vérité (15,5 €), et ajouter l'âge et le canal, variables pourtant « sensées », n'y change presque rien. Dès que l'engagement est inclus, l'estimation tombe près de la vérité et son intervalle de confiance (de 11,0 à 18,7) contient la vérité (15,5). Le **bon ensemble** n'est pas « le plus grand possible » mais celui qui bloque les chemins de confusion.
+Voilà la leçon en une table : tant que l'**engagement** manque, l'estimation reste entre 46 et 51 \$, **environ trois fois** la vérité (15,5 \$), et ajouter l'âge et le canal, variables pourtant « sensées », n'y change presque rien. Dès que l'engagement est inclus, l'estimation tombe près de la vérité et son intervalle de confiance (de 11,0 à 18,7) contient la vérité (15,5). Le **bon ensemble** n'est pas « le plus grand possible » mais celui qui bloque les chemins de confusion.
 
 > ⚠️ **Deux pièges de cet exemple.** (1) Le critère suppose que l'on a **mesuré** tous les facteurs de confusion. Ici, l'engagement est observé ; s'il ne l'était pas, aucun ajustement ne pourrait corriger le biais (c'est le sujet de 7.4). (2) Dans une régression linéaire, le coefficient de l'offre est une moyenne **pondérée** des effets individuels : lorsque l'effet varie d'un client à l'autre (ici, il est plus fort sur Réseaux), elle ne coïncide pas exactement avec l'ATE. C'est une raison, parmi d'autres, d'utiliser les méthodes de la section 7.2 qui visent explicitement l'ATE ou l'ATT.
 
@@ -293,7 +295,7 @@ Voilà la leçon en une table : tant que l'**engagement** manque, l'estimation r
 
 ## 7.2 Scores de propension : comparer ce qui est comparable
 
-> 💡 **Intuition.** la gérante n'a pas tiré au sort ; elle a **choisi** à qui envoyer l'offre. Mais en observant comment elle a choisi (engagement, âge, canal), on peut reconstituer, pour chaque client, la **probabilité** qu'il ait reçu l'offre : son *score de propension*. Deux clients qui avaient la **même** probabilité de recevoir l'offre, dont l'un l'a reçue et l'autre non, sont presque comme deux clients tirés au sort : la différence entre eux, c'est la chance. Le score de propension résume en **un seul nombre** tout ce qui a guidé le choix.
+> 💡 **Intuition.** La gérante n'a pas tiré au sort ; elle a **choisi** à qui envoyer l'offre. Mais en observant comment elle a choisi (engagement, âge, canal), on peut reconstituer, pour chaque client, la **probabilité** qu'il ait reçu l'offre : son *score de propension*. Deux clients qui avaient la **même** probabilité de recevoir l'offre, dont l'un l'a reçue et l'autre non, sont presque comme deux clients tirés au sort : la différence entre eux, c'est la chance. Le score de propension résume en **un seul nombre** tout ce qui a guidé le choix.
 
 Nous poursuivons l'étude de la section 7.1.9 : le fichier `ch07-observationnel.csv`, 4 000 clients, et le critère de la porte dérobée, satisfait par l'ensemble $S=\{\text{âge},\text{canal},\text{engagement}\}$. L'ajustement par régression y a donné une estimation proche de la vérité. Pourquoi aller plus loin ? Pour trois raisons : la régression suppose une **forme** particulière pour le lien entre covariables et résultat ; elle ne dit rien sur le **chevauchement** entre traités et non-traités (peut-on réellement comparer ces clients ?) ; et elle ne permet pas de cibler explicitement l'ATE ou l'ATT.
 
@@ -346,12 +348,12 @@ La première méthode est la plus intuitive : pour chaque client **avec** offre,
 Voici la procédure. On travaille sur le *logit* du score (qui s'étale mieux que le score). Pour chaque client avec offre, on cherche le client sans offre dont le logit est le plus proche, **avec remise** (un même témoin peut servir plusieurs fois). On impose un **calibre** : on refuse les appariements trop lointains (écart de logit supérieur à 0,2 écart-type), faute de quoi on compare des clients qui ne se ressemblent pas. L'effet estimé est la moyenne des différences de dépense entre chaque traité apparié et son témoin.
 
 
-Presque tous les traités (1 843 sur 1 850) ont trouvé un voisin acceptable, et l'estimation (14,4 €) est du bon ordre de grandeur face à l'ATT vrai (16,6 €), sans être exacte : combien faut-il s'en méfier ? C'est la question de l'incertitude.
+Presque tous les traités (1 843 sur 1 850) ont trouvé un voisin acceptable, et l'estimation (14,4 \$) est du bon ordre de grandeur face à l'ATT vrai (16,6 \$), sans être exacte : combien faut-il s'en méfier ? C'est la question de l'incertitude.
 
-Pour l'incertitude, la formule de la variance n'est pas simple (la procédure inclut l'estimation du score *et* l'appariement). On utilise donc le **bootstrap** (volume I, section 3.3.5) en **refaisant toute la procédure** sur chaque échantillon rééchantillonné : c'est la bonne façon de tenir compte de toutes les sources d'aléa.
+Pour l'incertitude, la formule de la variance n'est pas simple (la procédure inclut l'estimation du score *et* l'appariement). Une solution courante est le **bootstrap** (volume I, section 3.3.5), en **refaisant toute la procédure** sur chaque échantillon rééchantillonné, pour tenir compte de toutes les sources d'aléa. En toute rigueur, pour l'appariement au plus proche voisin, le bootstrap n'est qu'une approximation : Abadie et Imbens (2008) ont montré qu'il peut se tromper, même sur de grands échantillons, et ont proposé une formule de variance dédiée. Lisez l'intervalle ci-dessous comme un ordre de grandeur.
 
 
-L'intervalle de confiance, de 6,6 à 20,2 €, contient la vérité (16,6) mais il est **large** : l'erreur-type de 3,7 € est près de deux fois celle de la régression. C'est une caractéristique de l'appariement au plus proche voisin, qui ne compare chaque traité qu'à *un seul* témoin et gaspille donc de l'information.
+L'intervalle de confiance, de 6,6 à 20,2 \$, contient la vérité (16,6) mais il est **large** : l'erreur-type de 3,7 \$ est près de deux fois celle de la régression. C'est une caractéristique de l'appariement au plus proche voisin, qui ne compare chaque traité qu'à *un seul* témoin et gaspille donc de l'information.
 
 Vérifions surtout que l'appariement a bien **rendu les groupes comparables**. On mesure la SMD de chaque covariable **avant** et **après** appariement (les témoins sont comptés autant de fois qu'ils sont utilisés).
 
@@ -362,14 +364,14 @@ Avant l'appariement, l'engagement présente une SMD de 0,92 (un écart considér
 
 L'appariement jette des données (les traités sans voisin, les témoins jamais utilisés). Une autre façon de rendre les groupes comparables est de les **repondérer** : on donne plus de poids aux clients **peu probables** dans leur groupe (un client avec offre qui avait peu de chances de la recevoir « représente » beaucoup de clients semblables qui, eux, ne l'ont pas reçue). Ce procédé, la **pondération par l'inverse de la probabilité de traitement** (IPW), s'illustre à la main.
 
-Imaginons deux types de clients, 10 de chaque. Les clients de type A (jeunes, très engagés) reçoivent l'offre avec probabilité $0{,}8$ (8 sur 10) ; ceux de type B, avec probabilité $0{,}2$ (2 sur 10). L'effet réel de l'offre est de $+30$ € dans les deux types. Les dépenses moyennes observées sont :
+Imaginons deux types de clients, 10 de chaque. Les clients de type A (jeunes, très engagés) reçoivent l'offre avec probabilité $0{,}8$ (8 sur 10) ; ceux de type B, avec probabilité $0{,}2$ (2 sur 10). L'effet réel de l'offre est de $+30$ \$ dans les deux types. Les dépenses moyennes observées sont :
 
 | | Type A ($e=0{,}8$) | Type B ($e=0{,}2$) |
 |---|---|---|
-| avec offre | 200 € (8 clients) | 120 € (2 clients) |
-| sans offre | 170 € (2 clients) | 90 € (8 clients) |
+| avec offre | 200 \$ (8 clients) | 120 \$ (2 clients) |
+| sans offre | 170 \$ (2 clients) | 90 \$ (8 clients) |
 
-La comparaison brute donne $(8\times200+2\times120)/10-(2\times170+8\times90)/10=184-106=78$ € : à nouveau très loin des 30 réels, parce que les traités sont surtout de type A. Pondérons chaque client par $1/e$ pour les traités et $1/(1-e)$ pour les témoins :
+La comparaison brute donne $(8\times200+2\times120)/10-(2\times170+8\times90)/10=184-106=78$ \$ : à nouveau très loin des 30 réels, parce que les traités sont surtout de type A. Pondérons chaque client par $1/e$ pour les traités et $1/(1-e)$ pour les témoins :
 
 - traités de type A : poids $1/0{,}8=1{,}25$ ; traités de type B : poids $1/0{,}2=5$ ;
 - témoins de type A : poids $1/(1-0{,}8)=5$ ; témoins de type B : poids $1/(1-0{,}2)=1{,}25$.
@@ -381,16 +383,16 @@ w = np.where(d["offre"] == 1, 1 / d["ps"], 1 / (1 - d["ps"]))      # poids IPW d
 traites, temoins = d["offre"] == 1, d["offre"] == 0
 ate_ipw = (np.average(d.loc[traites, "depense"], weights=w[traites])
            - np.average(d.loc[temoins, "depense"], weights=w[temoins]))
-print(f"ATE estimé par IPW (version normalisée) : {ate_ipw:.2f} €")
+print(f"ATE estimé par IPW (version normalisée) : {ate_ipw:.2f} $")
 ```
 <!--sortie-->
 ```text
-ATE estimé par IPW (version normalisée) : 14.36 €
+ATE estimé par IPW (version normalisée) : 14.36 $
 ```
-On obtient 13,4 € avec l'estimateur de Horvitz-Thompson et 14,4 € avec la version normalisée pour l'ATE (vérité : 15,5 €), et 11,8 € pour l'ATT (vérité : 16,6 €).
+On obtient 13,4 \$ avec l'estimateur de Horvitz-Thompson et 14,4 \$ avec la version normalisée pour l'ATE (vérité : 15,5 \$), et 11,8 \$ pour l'ATT (vérité : 16,6 \$).
 
 
-Les moyennes pondérées valent : pour les traités, $(8\times1{,}25\times200+2\times5\times120)/20=160$ € ; pour les témoins, $(2\times5\times170+8\times1{,}25\times90)/20=130$ €. La différence $160-130=30$ € retrouve **exactement** l'effet réel. Voici la justification générale.
+Les moyennes pondérées valent : pour les traités, $(8\times1{,}25\times200+2\times5\times120)/20=160$ \$ ; pour les témoins, $(2\times5\times170+8\times1{,}25\times90)/20=130$ \$. La différence $160-130=30$ \$ retrouve **exactement** l'effet réel. Voici la justification générale.
 
 > 📐 **Pourquoi l'IPW est sans biais.** Si l'ignorabilité tient avec $X$, alors
 > $$\mathbb E\!\left[\frac{T\,Y}{e(X)}\right]=\mathbb E\!\left[\frac{T\,Y(1)}{e(X)}\right]=\mathbb E\!\left[\mathbb E\!\left[\frac{T}{e(X)}\,\Big|\,X,Y(1)\right]Y(1)\right]=\mathbb E\big[Y(1)\big],$$
@@ -404,14 +406,12 @@ Premier diagnostic des poids : **l'effectif effectif**, $n_{\text{eff}}=(\sum w_
 
 Les poids sont inégaux (de 1 à près de 30, avec une médiane voisine de 1,6), mais pas dramatiquement : l'effectif effectif est d'environ 1 260 pour les 1 850 traités et 1 510 pour les 2 150 témoins, soit une perte d'information de l'ordre d'un quart à un tiers. Le bon chevauchement évite le pire ; si quelques poids dépassaient 50 ou 100, on tronquerait ou on restreindrait la population, au prix d'un léger biais pour gagner beaucoup de stabilité.
 
-Notez que **la troncature a fait passer l'estimation de 14,4 à 17,5 €** : l'IPW est sensible à quelques poids élevés. C'est son talon d'Achille : un estimateur sans biais, mais **plus variable** que la régression. Mesurons cette variabilité avec le bootstrap, en réestimant le score à chaque rééchantillonnage.
+Notez que **la troncature a fait passer l'estimation de 14,4 à 17,5 \$** : l'IPW est sensible à quelques poids élevés. C'est son talon d'Achille : un estimateur presque sans biais, mais **plus variable** que la régression. Mesurons cette variabilité avec le bootstrap, en réestimant le score à chaque rééchantillonnage.
 
 
-Les deux intervalles contiennent la vérité. Mais regardez les erreurs-types : 2,5 € pour l'ATE et 3,4 € pour l'ATT, plus que les 2,0 € de la régression de 7.1.9. L'écart de 4,8 € entre l'ATT estimé par IPW (11,8) et l'ATT vrai (16,6) représente environ 1,4 erreur-type : rien d'anormal, mais une bonne illustration de la précision limitée de la méthode. L'ATT est plus incertain que l'ATE ici, car il ne repose que sur les 1 850 traités et sur des témoins très inégalement pondérés.
+Les deux intervalles contiennent la vérité. Mais regardez les erreurs-types : 2,5 \$ pour l'ATE et 3,4 \$ pour l'ATT, plus que les 2,0 \$ de la régression de 7.1.9. L'écart de 4,8 \$ entre l'ATT estimé par IPW (11,8) et l'ATT vrai (16,6) représente environ 1,4 erreur-type : rien d'anormal, mais une bonne illustration de la précision limitée de la méthode. L'ATT est plus incertain que l'ATE ici, car il ne repose que sur les 1 850 traités et sur des témoins très inégalement pondérés.
 
 Le même diagnostic d'équilibre que pour l'appariement s'applique, et se représente par un **graphique de Love** : une ligne par covariable, la SMD avant (rond gris) et après pondération (rond bleu).
-
-On trouve **14,9 €** (erreur-type bootstrap 2,4 € ; intervalle de confiance à 95 % de 10,1 à 19,7 €), pour une vérité de 15,5 €.
 
 
 ![Graphique de Love : la différence moyenne standardisée de chaque covariable avant et après pondération par l'inverse du score ; la bande grise marque l'intervalle de ±0,1.](figures/ch07-love.png)
@@ -428,7 +428,7 @@ où $\hat\mu_t(x)$ est l'espérance estimée du résultat sous le traitement $t$
 
 > 📐 **Pourquoi « doublement » ?** Si $\hat\mu_t=\mu_t$ (modèle de résultat correct), les résidus $Y-\mu_t(X)$ sont de moyenne nulle à $X$ et $T$ fixés, donc le terme de correction s'annule en espérance quel que soit $e$, et il reste $\mathbb E[\mu_1-\mu_0]=\text{ATE}$. Si au contraire $\hat e=e$ (score correct), le terme de correction compense exactement l'erreur d'un mauvais modèle de résultat : $\mathbb E\big[\tfrac{T}{e}(Y-\hat\mu_1)\big]=\mathbb E[Y(1)-\hat\mu_1(X)]$, ce qui annule le biais de $\hat\mu_1$. Dans les deux cas, on retrouve $\mathbb E[Y(1)]-\mathbb E[Y(0)]$.
 
-Mettons cette promesse à l'épreuve avec une **expérience** : on estime l'ATE de quatre façons, en rendant volontairement mauvais l'un des deux modèles. Un « mauvais » modèle de résultat est ici un modèle qui ignore les covariables (une constante par groupe) ; un « mauvais » modèle d'attribution est un score constant (il ignore le ciblage).
+Mettons cette promesse à l'épreuve avec une **expérience** : on estime l'ATE dans quatre configurations, en rendant volontairement mauvais l'un des deux modèles, l'autre, ou les deux. Un « mauvais » modèle de résultat est ici un modèle qui ignore les covariables (une constante par groupe) ; un « mauvais » modèle d'attribution est un score constant (il ignore le ciblage).
 
 ```text
 modèle de résultat modèle d'attribution  régression  IPW  doublement robuste
@@ -442,6 +442,8 @@ ATE vrai : 15.5   (différence naïve : 50.5)
 
 Lisons la table. Quand le modèle de résultat est faux, la **régression** échoue (elle donne la différence naïve) ; quand le modèle d'attribution est faux, l'**IPW** échoue ; mais l'estimateur **doublement robuste** reste proche de la vérité dès que **l'un des deux** est correct, et n'échoue que lorsque **les deux** sont faux. C'est une assurance, pas une garantie. Calculons l'estimation « principale » avec l'incertitude correspondante par bootstrap :
 
+
+On trouve **14,9 \$** (erreur-type bootstrap 2,4 \$ ; intervalle de confiance à 95 % de 10,1 à 19,7 \$), pour une vérité de 15,5 \$.
 
 Récapitulons toutes les estimations de l'**ATE** et de l'**ATT** de la section, face à la vérité :
 
@@ -475,7 +477,7 @@ ATE vrai : 15.5
 écart-type de l'engagement lui-même : 15.5
 ```
 
-À mesure que l'engagement est de moins en moins bien mesuré, l'estimation, pourtant « doublement robuste », **dérive** vers la différence naïve. Les méthodes sophistiquées ne remplacent pas l'information manquante : un facteur de confusion mal mesuré laisse une **confusion résiduelle**. Les écarts-types de bruit (15, 30, 60) sont à comparer à l'écart-type de l'engagement lui-même (15,5, dernière ligne de la sortie) : avec un bruit de 15, la mesure contient autant de bruit que de signal, et l'estimation, pourtant « doublement robuste », est déjà à 32,5 €, au milieu du chemin entre la vérité (15,5) et la différence naïve (50,5).
+À mesure que l'engagement est de moins en moins bien mesuré, l'estimation, pourtant « doublement robuste », **dérive** vers la différence naïve. Les méthodes sophistiquées ne remplacent pas l'information manquante : un facteur de confusion mal mesuré laisse une **confusion résiduelle**. Les écarts-types de bruit (15, 30, 60) sont à comparer à l'écart-type de l'engagement lui-même (15,5, dernière ligne de la sortie) : avec un bruit de 15, la mesure contient autant de bruit que de signal, et l'estimation, pourtant « doublement robuste », est déjà à 32,5 \$, au milieu du chemin entre la vérité (15,5) et la différence naïve (50,5).
 
 Reste la question honnête : dans la vraie vie, comment sait-on que l'on a mesuré tous les facteurs de confusion importants ? **On ne le sait pas.** On peut seulement (1) s'appuyer sur la connaissance du processus d'attribution (« comment la gérante a-t-elle décidé ? »), (2) faire des **analyses de sensibilité** (quelle intensité devrait avoir un facteur de confusion caché pour annuler le résultat ?), (3) chercher des situations qui contournent le problème : c'est le rôle des deux sections suivantes.
 
@@ -494,7 +496,7 @@ Dans la section précédente, nous avions besoin d'observer tous les facteurs de
 
 ### 7.3.1 Les données, et le calcul à la main
 
-Le fichier `ch07-panel-villes.csv` suit 20 villes pendant 24 mois (janvier 2024 à décembre 2025). Huit d'entre elles (les grandes villes) ont reçu la campagne à partir de juillet 2025 (`t = 18`). Cela fait 480 observations, dont 8 villes traitées. Les données sont simulées (`build/sim_ch07.py`, fonction `panel_villes`) : chaque ville a son niveau propre (les grandes villes commandent nettement plus que les autres), une saisonnalité commune à toutes (creux en janvier, pic en décembre), une croissance de 0,4 % par mois, et la campagne multiplie les commandes des villes traitées par $e^{0{,}15}\approx1{,}16$ ; le nombre de commandes est un comptage de Poisson.
+Le fichier `ch07-panel-villes.csv` suit 20 villes pendant 24 mois (janvier 2024 à décembre 2025). Huit d'entre elles (les grandes villes) ont reçu la campagne à partir de juillet 2025 (`t = 18`). Cela fait 480 observations. Les données sont simulées (`build/sim_ch07.py`, fonction `panel_villes`) : chaque ville a son niveau propre (les grandes villes commandent nettement plus que les autres), une saisonnalité commune à toutes (creux en janvier, pic en décembre), une croissance de 0,4 % par mois, et la campagne multiplie les commandes des villes traitées par $e^{0{,}15}\approx1{,}16$ ; le nombre de commandes est un comptage de Poisson.
 
 
 Avant tout calcul, on regarde les moyennes de commandes par ville et par mois, dans chaque groupe, avant (`t < 18`) et après (`t ≥ 18`) le lancement :
@@ -516,7 +518,7 @@ Les villes témoins jouent le rôle de **mesure de ce qui se serait passé** dan
 
 > 📐 **Pourquoi ça marche : l'hypothèse des tendances parallèles.** Notons $Y_{it}(0)$ le résultat de la ville $i$ au mois $t$ **sans** campagne. L'effet moyen de la campagne sur les villes traitées (l'ATT) est $\mathbb E[Y_{it}(1)-Y_{it}(0)\mid T_i=1]$ après le lancement. Le terme $\mathbb E[Y_{it}(0)\mid T_i=1]$ après le lancement est inobservable (ce qui se serait passé sans campagne). La DiD l'approche en supposant que, **sans campagne**, la variation moyenne des villes traitées aurait été **la même** que celle des villes témoins :
 > $$\underbrace{\mathbb E[Y_{\text{après}}(0)-Y_{\text{avant}}(0)\mid T=1]}_{\text{inobservable}}=\underbrace{\mathbb E[Y_{\text{après}}(0)-Y_{\text{avant}}(0)\mid T=0]}_{\text{observable}}.$$
-> C'est l'hypothèse des **tendances parallèles**. Sous cette hypothèse, et si la campagne n'a pas d'effet **avant** son lancement (pas d'anticipation), $\widehat{\text{DiD}}$ estime l'ATT. Remarquez ce que l'on **n'** a **pas** besoin de supposer : que les villes traitées et témoins aient le même niveau (elles ne l'ont pas), ni que l'on observe tout ce qui les distingue.
+> C'est l'hypothèse des **tendances parallèles**. Sous cette hypothèse, et si la campagne n'a pas d'effet **avant** son lancement (pas d'anticipation), $\widehat{\text{DiD}}$ estime l'ATT. Remarquez ce que l'on n'a **pas** besoin de supposer : que les villes traitées et témoins aient le même niveau (elles ne l'ont pas), ni que l'on observe tout ce qui les distingue.
 
 ### 7.3.2 À quelle échelle les tendances sont-elles parallèles ?
 
@@ -543,7 +545,7 @@ Le calcul des moyennes ne fournit pas d'erreur-type et ne permet pas d'ajouter d
 
 $$\log Y_{it}=\alpha_i+\gamma_t+\tau\,D_{it}+\varepsilon_{it},\qquad D_{it}=\mathbb 1\{i\text{ traitée et }t\ge 18\}.$$
 
-Le coefficient $\tau$ est l'effet relatif de la campagne. Deux précisions importantes sur l'inférence : les erreurs d'une même ville sont **corrélées dans le temps** (une ville qui commande plus que prévu en janvier a tendance à le faire en février), donc on calcule des erreurs-types **groupées par ville** (*cluster-robust*) ; sans cela, on sous-estime fortement l'incertitude.
+Le coefficient $\tau$ est l'effet de la campagne en logarithme, soit un effet relatif de $e^\tau-1$. Une précision importante sur l'inférence : les erreurs d'une même ville sont souvent **corrélées dans le temps** (une ville qui commande plus que prévu en janvier a tendance à le faire en février), donc on calcule des erreurs-types **groupées par ville** (*cluster-robust*) ; sans cela, on risque de sous-estimer fortement l'incertitude.
 
 On estime ce modèle par une seule ligne de régression (ici sur le logarithme des commandes) :
 
@@ -579,7 +581,7 @@ Que se passe-t-il quand l'hypothèse est **fausse** ? Ajoutons un défaut : les 
 
 ![Études d'événement comparées : à gauche les tendances sont parallèles (coefficients proches de zéro avant le lancement) ; à droite, les villes traitées croissaient plus vite, et les coefficients montent déjà avant le lancement.](figures/ch07-did-violation.png)
 
-Le résultat est trompeur : l'estimation de l'effet (0,315) est à peu près le **double** de la vérité (0,15), avec une erreur-type (0,031) identique à celle du cas sans défaut : l'intervalle de confiance **exclut la vérité**, et rien dans ce seul chiffre ne l'indique. Mais l'étude d'événement le **révèle** : dans le graphique de droite, les coefficients ont une **pente ascendante** dès avant le lancement (ils passent d'environ −0,1 en début de période à environ +0,1 juste avant), et 2 des 17 intervalles d'avant le lancement excluent déjà zéro. C'est pourquoi on la regarde toujours.
+Le résultat est trompeur : l'estimation de l'effet (0,315) est à peu près le **double** de la vérité (0,15), avec une erreur-type (0,031) presque identique à celle du cas sans défaut : l'intervalle de confiance **exclut la vérité**, et rien dans ce seul chiffre ne l'indique. Mais l'étude d'événement le **révèle** : dans le graphique de droite, les coefficients ont une **pente ascendante** dès avant le lancement (en moyenne environ −0,12 sur les six premiers mois, +0,02 sur les six derniers), et 2 des 17 intervalles d'avant le lancement excluent déjà zéro. C'est pourquoi on la regarde toujours.
 
 Un second diagnostic complète l'étude d'événement : le **test placebo**. On refait l'analyse **sur la seule période d'avant** en prétendant que la campagne a commencé plus tôt (disons au mois 9). Comme il ne s'est rien passé, l'effet « placebo » devrait être proche de zéro.
 
@@ -614,10 +616,10 @@ La tendance de groupe ramène l'estimation de 0,315 à 0,185, c'est-à-dire dans
 
 La gérante remarque que les clients qui **suivent** le compte de la boutique sur les réseaux sociaux dépensent plus. Faut-il investir pour augmenter le nombre d'abonnés ? Tout dépend du sens de la causalité : est-ce que **suivre** fait dépenser (par les publications, les promotions, le sentiment d'appartenance) ? Ou est-ce que les clients **passionnés** à la fois suivent le compte et dépensent beaucoup, sans que l'un cause l'autre ?
 
-Le fichier `ch07-iv.csv` contient 5 000 clients : leur âge, la dépense annuelle, le fait de suivre le compte (`suit_compte`, choix libre), et une variable particulière, `rappel` : un e-mail invitant à suivre le compte a été envoyé à **la moitié des clients tirée au hasard**. Les données sont simulées (`build/sim_ch07.py`, fonction `iv`) ; la vérité (l'effet réel de suivre le compte) ne sera révélée qu'à la fin de la section. Dans ces données, 62,3 % des clients suivent le compte et 48,8 % ont reçu le rappel ; ceux qui suivent le compte dépensent en moyenne 109,8 €, les autres 68,7 €.
+Le fichier `ch07-iv.csv` contient 5 000 clients : leur âge, la dépense annuelle, le fait de suivre le compte (`suit_compte`, choix libre), et une variable particulière, `rappel` : un e-mail invitant à suivre le compte a été envoyé à **la moitié des clients tirée au hasard**. Les données sont simulées (`build/sim_ch07.py`, fonction `iv`) ; la vérité (l'effet réel de suivre le compte) ne sera révélée qu'à la fin de la section. Dans ces données, 62,3 % des clients suivent le compte et 48,8 % ont reçu le rappel ; ceux qui suivent le compte dépensent en moyenne 109,8 \$, les autres 68,7 \$.
 
 
-La comparaison naïve est à l'œuvre : ceux qui suivent le compte dépensent bien plus. Un modèle de régression qui ajuste sur l'âge (la seule covariable observée) n'y change presque rien : il estime l'effet de suivre le compte à 41,9 € (erreur-type 1,4 € ; intervalle de confiance à 95 % de 39,1 à 44,7 €).
+La comparaison naïve est à l'œuvre : ceux qui suivent le compte dépensent bien plus. Un modèle de régression qui ajuste sur l'âge (la seule covariable observée) n'y change presque rien : il estime l'effet de suivre le compte à 41,9 \$ (erreur-type 1,4 \$ ; intervalle de confiance à 95 % de 39,1 à 44,7 \$).
 
 
 Rien dans ce modèle n'avertit que le chiffre est faux : l'erreur-type est petite, l'intervalle étroit. Mais il suppose que les clients qui suivent le compte et ceux qui ne le suivent pas **ne diffèrent que par l'âge**, ce que l'on a de bonnes raisons de contester. Un facteur non mesuré, la passion, pousse à la fois à suivre et à dépenser : c'est la fourche de 7.1.5, avec une cause commune que **personne ne peut ajuster**.
@@ -653,13 +655,15 @@ Si le rappel n'agit sur la dépense **que** par le suivi du compte, alors $\rho$
 $$\hat\beta_{\text{Wald}}=\frac{\mathbb E[Y\mid Z=1]-\mathbb E[Y\mid Z=0]}{\mathbb E[T\mid Z=1]-\mathbb E[T\mid Z=0]}=\frac{\rho}{\pi}.$$
 
 > 📐 **Une démonstration en trois lignes.** Écrivons le modèle structurel $Y=a+\beta T+\gamma U+\varepsilon$, où $U$ est le facteur caché. L'indépendance et l'exclusion donnent $\operatorname{Cov}(Z,U)=0$ et $\operatorname{Cov}(Z,\varepsilon)=0$. Donc
-> $$\operatorname{Cov}(Z,Y)=\beta\operatorname{Cov}(Z,T)+\gamma\underbrace{\operatorname{Cov}(Z,U)}_{=0}+\underbrace{\operatorname{Cov}(Z,\varepsilon)}_{=0}=\beta\operatorname{Cov}(Z,T),\qquad\text{soit}\qquad \beta=\frac{\operatorname{Cov}(Z,Y)}{\operatorname{Cov}(Z,T)}.$$
-> Quand $Z$ est binaire, cette covariance se simplifie en la différence des moyennes selon $Z$, d'où le rapport $\rho/\pi$. Le facteur caché **disparaît** du calcul : c'est tout l'intérêt de l'instrument. (Il faut en revanche que $\operatorname{Cov}(Z,T)\ne0$, d'où la condition de pertinence.)
+> $$\operatorname{Cov}(Z,Y)=\beta\operatorname{Cov}(Z,T)+\gamma\underbrace{\operatorname{Cov}(Z,U)}_{=0}+\underbrace{\operatorname{Cov}(Z,\varepsilon)}_{=0}=\beta\operatorname{Cov}(Z,T),$$
+>
+> $$\text{soit}\qquad \beta=\frac{\operatorname{Cov}(Z,Y)}{\operatorname{Cov}(Z,T)}.$$
+> Quand $Z$ est binaire, ce rapport de covariances se simplifie en le rapport des différences de moyennes selon $Z$, c'est-à-dire $\rho/\pi$. Le facteur caché **disparaît** du calcul : c'est tout l'intérêt de l'instrument. (Il faut en revanche que $\operatorname{Cov}(Z,T)\ne0$, d'où la condition de pertinence.)
 
 Les deux différences se lisent directement dans les moyennes :
 
 
-À la main : avec le rappel, 81 % des clients suivent le compte contre 44 % sans, soit $\pi\approx0{,}37$ ; la dépense moyenne augmente de $\rho\approx8{,}8$ €. Le rapport donne un effet de suivre le compte d'environ $8{,}8/0{,}372\approx23{,}7$ €, **très inférieur** aux 41,9 € du modèle naïf : une grande partie de l'écart de dépense entre abonnés et non-abonnés venait de la passion, pas du suivi lui-même.
+À la main : avec le rappel, 81 % des clients suivent le compte contre 44 % sans, soit $\pi\approx0{,}37$ ; la dépense moyenne augmente de $\rho\approx8{,}8$ \$. Le rapport donne un effet de suivre le compte d'environ $8{,}8/0{,}372\approx23{,}7$ \$, **très inférieur** aux 41,9 \$ du modèle naïf : une grande partie de l'écart de dépense entre abonnés et non-abonnés venait de la passion, pas du suivi lui-même.
 
 ### 7.4.4 Les moindres carrés en deux étapes (2SLS)
 
@@ -671,7 +675,7 @@ L'estimateur de Wald se généralise à plusieurs covariables et plusieurs instr
 Comme $\hat T$ ne contient que la variation de $T$ **causée par l'instrument** (donc indépendante de $U$), le coefficient de $\hat T$ est l'effet recherché. On peut l'écrire **à la main**, avec la formule matricielle $\hat\beta=(X^\top P_ZX)^{-1}X^\top P_Zy$ où $P_Z=Z(Z^\top Z)^{-1}Z^\top$ est le projecteur sur les instruments.
 
 
-Les trois écritures (deux régressions successives, formule matricielle, estimateur $(Z^\top X)^{-1}Z^\top y$) coïncident exactement : l'effet du suivi vaut 23,84 €, très proche de l'estimateur de Wald (23,7 €). **Attention** aux erreurs-types : si l'on lit simplement la sortie d'une régression de $Y$ sur $\hat T$, on obtient des erreurs-types **fausses**, parce que les résidus qu'elle calcule utilisent $\hat T$ au lieu du vrai traitement $T$. La bonne variance utilise les résidus $y-X\hat\beta$ calculés avec les **vrais** régresseurs :
+Les trois écritures (deux régressions successives, formule matricielle, estimateur $(Z^\top X)^{-1}Z^\top y$) coïncident exactement : l'effet du suivi vaut 23,84 \$, très proche de l'estimateur de Wald (23,7 \$). **Attention** aux erreurs-types : si l'on lit simplement la sortie d'une régression de $Y$ sur $\hat T$, on obtient des erreurs-types **fausses**, parce que les résidus qu'elle calcule utilisent $\hat T$ au lieu du vrai traitement $T$. La bonne variance utilise les résidus $y-X\hat\beta$ calculés avec les **vrais** régresseurs :
 
 $$\widehat{\operatorname{Var}}(\hat\beta)=\hat\sigma^2\,(X^\top P_ZX)^{-1},\qquad \hat\sigma^2=\frac{\|y-X\hat\beta\|^2}{n-k}.$$
 
@@ -682,15 +686,15 @@ La bibliothèque `statsmodels` fait tout cela en une ligne, avec les bonnes erre
 from statsmodels.sandbox.regression.gmm import IV2SLS
 
 res = IV2SLS(y, X, Z).fit()      # y : dépense ; X : constante, suivi, âge ; Z : constante, rappel, âge
-print(f"effet du suivi = {res.params[1]:.2f} €   erreur-type = {res.bse[1]:.2f}")
+print(f"effet du suivi = {res.params[1]:.2f} $   erreur-type = {res.bse[1]:.2f}")
 ```
 <!--sortie-->
 ```text
-effet du suivi = 23.84 €   erreur-type = 3.80
+effet du suivi = 23.84 $   erreur-type = 3.80
 ```
 
 
-Elle redonne exactement notre calcul à la main (intervalle de confiance à 95 % : de 16,4 à 31,3 €). L'erreur-type « naïve » de la seconde régression (4,03) est ici un peu plus grande que la correcte ; dans d'autres situations elle peut être trop petite : elle n'a **aucune garantie**, il ne faut jamais la lire. Le prix de la robustesse à la confusion cachée se paie en **précision** : l'erreur-type de l'estimateur par variable instrumentale (3,8 €) est presque trois fois celle des moindres carrés ordinaires (1,4 €), parce qu'on n'utilise qu'une partie de la variation de $T$ (celle que le rappel déclenche).
+Elle redonne exactement notre calcul à la main (intervalle de confiance à 95 % : de 16,4 à 31,3 \$). L'erreur-type « naïve » de la seconde régression (4,03) est ici un peu plus grande que la correcte ; dans d'autres situations elle peut être trop petite : elle n'a **aucune garantie**, il ne faut jamais la lire. Le prix de la robustesse à la confusion cachée se paie en **précision** : l'erreur-type de l'estimateur par variable instrumentale (3,8 \$) est presque trois fois celle des moindres carrés ordinaires (1,4 \$), parce qu'on n'utilise qu'une partie de la variation de $T$ (celle que le rappel déclenche).
 
 > ✅ **À retenir (7.4.1 à 7.4.4).** Une variable instrumentale permet d'estimer un effet causal malgré un facteur de confusion **non observé**, à trois conditions : pertinence (vérifiable), indépendance (garantie si l'instrument est randomisé) et exclusion (invérifiable). Avec un seul instrument, l'estimateur est le **rapport de Wald** $\rho/\pi$ ; en général, c'est le 2SLS, avec des erreurs-types calculées sur les vrais régresseurs. La précision est plus faible que celle des MCO.
 
@@ -705,7 +709,7 @@ Un point subtil, mais essentiel pour interpréter le résultat. Un instrument ne
 (Nous supposons qu'il n'existe pas de « contrariants » qui feraient l'inverse du rappel : c'est l'hypothèse de **monotonie**.) Les toujours-abonnés et les jamais-abonnés ne réagissent pas au rappel : ils ne contribuent donc **pas** à la différence $\rho$. Seuls les complaisants y contribuent. L'estimateur de Wald estime par conséquent l'effet moyen **parmi les complaisants** (le *LATE*, pour *local average treatment effect*), et pas l'effet moyen sur tous les clients.
 
 
-Le rappel convainc 38 % des clients (les complaisants) ; 43 % suivaient déjà le compte et 18 % ne le suivront jamais. L'estimateur de Wald (21,75 €) tombe sur le **LATE** (21,64 €) et **non** sur l'ATE (24,99 €) : les deux diffèrent dès que l'effet varie d'un client à l'autre. Ici, les passionnés profitent davantage du suivi, mais ce sont aussi eux qui suivent le compte **sans** qu'on le leur demande (passion moyenne de +0,40 chez les toujours-abonnés), donc l'instrument n'apprend rien sur eux ; les complaisants (−0,17) sont des clients de passion intermédiaire, un peu en dessous de la moyenne, d'où un effet moyen un peu plus faible.
+Le rappel convainc 38 % des clients (les complaisants) ; 43 % suivaient déjà le compte et 18 % ne le suivront jamais. L'estimateur de Wald (21,75 \$) tombe sur le **LATE** (21,64 \$) et **non** sur l'ATE (24,99 \$) : les deux diffèrent dès que l'effet varie d'une façon liée au fait d'être complaisant. Ici, les passionnés profitent davantage du suivi, mais ce sont aussi eux qui suivent le compte **sans** qu'on le leur demande (passion moyenne de +0,40 chez les toujours-abonnés), donc l'instrument n'apprend rien sur eux ; les complaisants (−0,17) sont des clients de passion intermédiaire, un peu en dessous de la moyenne, d'où un effet moyen un peu plus faible.
 
 > ⚠️ **Conséquence pratique.** Le LATE est l'effet pour les clients **sur lesquels le levier agit**. Si la gérante veut savoir ce que rapporterait une campagne d'invitation **comme celle du rappel**, c'est exactement la bonne quantité. Si elle veut l'effet de suivre le compte pour *tous* ses clients, ce n'est pas garanti. Un instrument différent aurait d'autres complaisants, donc un autre LATE.
 
@@ -714,23 +718,23 @@ Le rappel convainc 38 % des clients (les complaisants) ; 43 % suivaient déjà l
 Que se passe-t-il quand l'instrument ne pousse presque personne à changer de comportement ? Le dénominateur de Wald, $\pi$, devient très petit, et le rapport $\rho/\pi$ explose à la moindre fluctuation. Dans notre fichier, le rappel faisait passer la part d'abonnés de 44 % à 81 %. Refaisons l'analyse avec un rappel **beaucoup moins efficace** (le simulateur a un paramètre qui règle la force de l'instrument) sur 5 000 clients :
 
 
-L'estimation ponctuelle (14,9 €) reste de l'ordre de grandeur de la vérité, mais l'intervalle de confiance est devenu **énorme** : de −51 à +81 €, il est compatible avec un effet fortement négatif comme avec un effet très élevé. Comme les données sont simulées, on peut aller plus loin : **répéter** l'expérience 500 fois avec de nouvelles données, et regarder la distribution de l'estimateur pour trois forces d'instrument. On compte aussi la fréquence à laquelle l'intervalle de confiance à 95 % **contient** vraiment la vérité (25 €).
+L'estimation ponctuelle (14,9 \$) reste de l'ordre de grandeur de la vérité, mais l'intervalle de confiance est devenu **énorme** : de −51 à +81 \$, il est compatible avec un effet fortement négatif comme avec un effet très élevé. Comme les données sont simulées, on peut aller plus loin : **répéter** l'expérience 500 fois avec de nouvelles données, et regarder la distribution de l'estimateur pour trois forces d'instrument. On compte aussi la fréquence à laquelle l'intervalle de confiance à 95 % **contient** vraiment la vérité (25 \$).
 
 
-![Distribution de l'estimateur IV sur 500 répétitions, pour un instrument fort, moyen et faible. La ligne verte marque la vraie valeur (25 €). Plus l'instrument est faible, plus la distribution est étalée et plus elle comporte de valeurs aberrantes.](figures/ch07-iv-faible.png)
+![Distribution de l'estimateur IV sur 500 répétitions, pour un instrument fort, moyen et faible. La ligne verte marque la vraie valeur (25 \$). Plus l'instrument est faible, plus la distribution est étalée et plus elle comporte de valeurs aberrantes.](figures/ch07-iv-faible.png)
 
-**Lecture.** Avec l'instrument **fort** (F médian de 937), les estimations se concentrent autour de la vérité : médiane de 25,1 €, et 90 % des estimations entre 19,3 et 31,1. Avec l'instrument **moyen** (F médian de 14,7, au-dessus du seuil habituel de 10), la médiane reste bonne (25,5 €) mais la dispersion est déjà considérable : 90 % des estimations tombent entre −24,7 et +67,5 €, soit une fourchette de plus de 90 €, et plus d'une fois sur vingt l'estimation a le **mauvais signe**. Avec l'instrument **faible** (F médian de 3,0), c'est pire : 90 % des estimations sont entre −185 et +159 €. Les histogrammes (tronqués) montrent les **queues lourdes** typiques de ce rapport dont le dénominateur peut être proche de zéro.
+**Lecture.** Avec l'instrument **fort** (F médian de 937), les estimations se concentrent autour de la vérité : médiane de 25,1 \$, et 90 % des estimations entre 19,3 et 31,1. Avec l'instrument **moyen** (F médian de 14,7, au-dessus du seuil habituel de 10), la médiane reste bonne (25,5 \$) mais la dispersion est déjà considérable : 90 % des estimations tombent entre −24,7 et +67,5 \$, soit une fourchette de plus de 90 \$, et plus d'une fois sur vingt l'estimation a le **mauvais signe**. Avec l'instrument **faible** (F médian de 3,0), c'est pire : 90 % des estimations sont entre −185 et +159 \$. Les histogrammes (tronqués) montrent les **queues lourdes** typiques de ce rapport dont le dénominateur peut être proche de zéro.
 
-Le résultat sur la couverture est plus nuancé qu'on ne le dit parfois : les intervalles de confiance à 95 % contiennent bien la vérité (97 %, 98 % et 99 % des cas). Ils sont donc **valides**, mais parce qu'ils sont devenus **immenses** : un intervalle de −185 à +159 € contient la vérité... et presque tout le reste. L'instrument faible ne produit pas ici des conclusions fausses mais confiantes ; il produit des conclusions **inutilisables**. (Des distorsions plus sournoises existent dans la littérature, notamment avec plusieurs instruments faibles ou une forte confusion ; notre simulation, à un seul instrument, ne les fait pas apparaître, et il ne faut pas en conclure que la faiblesse est sans danger.)
+Le résultat sur la couverture est plus nuancé qu'on ne le dit parfois : les intervalles de confiance à 95 % contiennent bien la vérité (97 %, 98 % et 99 % des cas). Ils sont donc **valides**, mais parce qu'ils sont devenus **immenses** : avec l'instrument faible, un intervalle souvent large de plus de 200 \$ contient la vérité... et beaucoup d'autres valeurs. L'instrument faible ne produit pas ici des conclusions fausses mais confiantes ; il produit des conclusions **inutilisables**. (Des distorsions plus sournoises existent dans la littérature, notamment avec plusieurs instruments faibles ou une forte confusion ; notre simulation, à un seul instrument, ne les fait pas apparaître, et il ne faut pas en conclure que la faiblesse est sans danger.)
 
 > ⚠️ **La règle du « F > 10 ».** Une règle empirique courante dit qu'un instrument est « assez fort » quand la statistique $F$ de la première étape dépasse 10. C'est une règle **approximative**, plutôt optimiste (de nombreux auteurs recommandent des seuils plus élevés quand on veut des intervalles de confiance fiables), et elle ne remplace pas le jugement : regardez l'ordre de grandeur du $F$ et la largeur des intervalles. Quand l'instrument est faible, des méthodes d'inférence robustes existent (test d'Anderson-Rubin) ; nous ne les détaillons pas ici.
 
 ### 7.4.7 Quand l'exclusion est fausse
 
-La dernière condition, l'exclusion, est la plus fragile : elle ne se teste pas. Voyons ce que coûte sa violation. Supposons que le rappel ne se contente pas d'inviter à suivre le compte, mais contienne aussi un **bon de réduction** qui fait dépenser **directement** 15 € de plus, qu'on suive le compte ou non. Cette flèche de $Z$ vers $Y$ ne passe pas par $T$.
+La dernière condition, l'exclusion, est la plus fragile : elle ne se teste pas. Voyons ce que coûte sa violation. Supposons que le rappel ne se contente pas d'inviter à suivre le compte, mais contienne aussi un **bon de réduction** qui fait dépenser **directement** 15 \$ de plus, qu'on suive le compte ou non. Cette flèche de $Z$ vers $Y$ ne passe pas par $T$.
 
 
-Le résultat (64,2 € au lieu de 25) est faux de **près de 40 euros**, soit presque exactement le biais théorique de 40,3 €, avec une erreur-type aussi petite qu'avant (3,8) : l'instrument violé fournit une estimation précise, mais de la mauvaise quantité. Le biais vaut $\gamma_Z/\pi$, où $\gamma_Z$ est l'effet direct du rappel et $\pi$ la force de la première étape : même une petite violation de l'exclusion est **amplifiée** par un instrument faible (division par un $\pi$ petit). Rien dans les données ne signale le problème (avec un seul instrument, l'hypothèse n'est pas testable). Avec **plusieurs** instruments, on peut tester leur cohérence mutuelle (test de suridentification, de Sargan ou de Hansen), mais ce test ne détecte pas les cas où *tous* les instruments sont invalides de la même manière.
+Le résultat (64,2 \$ au lieu de 25) est faux de **près de 40 dollars**, soit presque exactement le biais théorique de 40,3 \$, avec une erreur-type aussi petite qu'avant (3,8) : l'instrument violé fournit une estimation précise, mais de la mauvaise quantité. Le biais vaut $\gamma_Z/\pi$, où $\gamma_Z$ est l'effet direct du rappel et $\pi$ la force de la première étape : même une petite violation de l'exclusion est **amplifiée** par un instrument faible (division par un $\pi$ petit). Rien dans les données ne signale le problème (avec un seul instrument, l'hypothèse n'est pas testable). Avec **plusieurs** instruments, on peut tester leur cohérence mutuelle (test de suridentification, de Sargan ou de Hansen), mais ce test ne détecte pas les cas où *tous* les instruments sont invalides de la même manière.
 
 > ⚠️ **Où trouve-t-on de bons instruments ?** C'est la vraie difficulté. Les cas les plus convaincants sont les **tirages au sort** (comme le rappel ici, ou une loterie administrative) et les **expériences naturelles** (une règle administrative, une distance, un événement météorologique). Les instruments « de bureau », choisis parce qu'ils sont corrélés au traitement et qu'on a un bon argument pour l'exclusion, sont fréquemment contestés. Face à tout instrument, la question à se poser est : « existe-t-il un chemin, même improbable, par lequel il affecterait directement le résultat ? »
 
@@ -745,7 +749,7 @@ Nous avons vu quatre façons de passer de l'association à la causalité. Chacun
 | Données avant/après avec des témoins | **Différences de différences** | tendances parallèles (à la bonne échelle) | tendances divergentes, chocs simultanés, lancements échelonnés | 7.3 |
 | Un levier extérieur pousse le traitement | **Variable instrumentale** | exclusion + indépendance de l'instrument | effet direct de l'instrument, instrument faible | 7.4 |
 
-On mentionnera aussi, sans les développer ici, la **régression sur discontinuité** (un seuil arbitraire décide du traitement, par exemple une réduction à partir de 100 € d'achat) et les **contrôles synthétiques** (un témoin construit sur mesure pour une seule unité traitée) : ce sont des cousins de la DiD et de l'IV, avec leurs propres hypothèses.
+On mentionnera aussi, sans les développer ici, la **régression sur discontinuité** (un seuil arbitraire décide du traitement, par exemple une réduction à partir de 100 \$ d'achat) et les **contrôles synthétiques** (un témoin construit sur mesure pour une seule unité traitée) : ce sont des cousins de la DiD et de l'IV, avec leurs propres hypothèses.
 
 **Les limites, dites franchement.**
 
@@ -755,7 +759,7 @@ On mentionnera aussi, sans les développer ici, la **régression sur discontinui
 - **La convergence de plusieurs approches rassure.** Si une expérience, une DiD et une analyse par score de propension, qui reposent sur des hypothèses *différentes*, donnent le même ordre de grandeur, la conclusion est beaucoup plus solide. C'est la **triangulation**.
 - **Le vocabulaire compte.** Écrire « l'offre *augmente* la dépense » sans préciser l'hypothèse revient à affirmer plus que ce que l'analyse justifie. Préférez « *sous l'hypothèse que…*, l'effet estimé est de… ». La recommandation honnête à un décideur est : « voici l'effet estimé, voici l'hypothèse sur laquelle il repose, et voici ce qui la rendrait fausse ».
 
-**La vérité, révélée.** Dans la simulation, l'effet réel de suivre le compte est de **25 €**. L'estimation par MCO donnait 42 € (la passion, non observée, gonflait la comparaison). L'estimateur de Wald et le 2SLS donnent 23,8 € avec l'instrument fort (23,7 pour Wald, 23,8 pour le 2SLS avec l'âge), très proche de la vérité malgré le facteur de confusion caché, mais avec une erreur-type de 3,8 € contre 1,4 pour les MCO : la protection contre le biais se paie en précision. Si l'on se limite aux clients « complaisants », la vraie cible serait légèrement différente (21,6 € dans notre mini-simulation avec effets variables) : l'instrument répond à une question un peu plus étroite.
+**La vérité, révélée.** Dans la simulation, l'effet réel de suivre le compte est de **25 \$**. L'estimation par MCO donnait 42 \$ (la passion, non observée, gonflait la comparaison). L'estimateur de Wald et le 2SLS donnent 23,8 \$ avec l'instrument fort (23,7 pour Wald, 23,8 pour le 2SLS avec l'âge), très proche de la vérité malgré le facteur de confusion caché, mais avec une erreur-type de 3,8 \$ contre 1,4 pour les MCO : la protection contre le biais se paie en précision. Si l'on se limite aux clients « complaisants », la vraie cible serait légèrement différente (21,6 \$ dans notre mini-simulation avec effets variables) : l'instrument répond à une question un peu plus étroite.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 7 : application 7.9, exercices 7.9, 7.10 et 7.12.
 

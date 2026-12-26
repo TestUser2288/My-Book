@@ -74,7 +74,7 @@ Un point sur Terre se repère par sa **latitude** $\varphi$ (de −90° au pôle
 | **Longitude** (°E) | 3,20 | 4,60 | 3,60 | 4,90 | 3,40 | 5,30 | 6,40 | 6,70 | 6,60 | 3,70 |
 
 
-**Piège n° 1 : un degré n'est pas une distance fixe.** Un degré de latitude vaut toujours à peu près 111 km (la Terre est presque une sphère de rayon $R\approx 6371$ km, et $1^\circ=\pi/180$ radian, donc $R\pi/180\approx 111{,}2$ km). Mais les méridiens se **rapprochent** quand on monte vers le pôle : un degré de longitude vaut $111{,}2\times\cos\varphi$ km. À la latitude de nos villes (environ 47°), $\cos 47^\circ\approx0{,}68$ : un degré de longitude ne vaut que **76 km**.
+**Piège n° 1 : un degré n'est pas une distance fixe.** Un degré de latitude vaut toujours à peu près 111 km (la Terre est presque une sphère de rayon $R\approx 6371$ km, et $1^\circ=\pi/180$ radian, donc $R\pi/180\approx 111{,}2$ km). Mais les méridiens se **rapprochent** quand on monte vers le pôle : un degré de longitude vaut $111{,}2\times\cos\varphi$ km. À la latitude des Villes A et B (environ 47°), $\cos 47^\circ\approx0{,}68$ : un degré de longitude ne vaut que **76 km**.
 
 Faisons un calcul à la main pour la Ville A $(47{,}30\,;\,3{,}20)$ et la Ville B $(46{,}90\,;\,4{,}60)$, en prenant leur latitude moyenne $47{,}1^\circ$ (avec $\cos 47{,}1^\circ\approx0{,}681$) :
 
@@ -131,7 +131,7 @@ paire  haversine_km  degres_bruts_km  erreur_%  equirect_km  erreur_eq_%
   C-H         242.7            347.5      43.2        244.0          0.6
 ```
 
-Le raccourci « degrés bruts » **surestime** toujours (puisque $\cos\varphi<1$) : l'erreur va de 1 % à 46 % selon la direction du trajet. Elle est la plus forte pour A–G (46 %), un trajet presque exactement est-ouest, et la plus faible pour A–J (0,7 %), qui est surtout nord-sud. La projection équirectangulaire, elle, reste à moins de 2,5 % d'erreur sur toutes ces paires, ce qui est excellent pour une région de cette taille. C'est pour cela que, dans la pratique, on **projette** les coordonnées dans un système plan local, mesuré en mètres ou en kilomètres (le système UTM, par exemple, découpe la Terre en fuseaux de 6° de longitude), puis on travaille avec des distances euclidiennes ordinaires. Pour la suite de ce chapitre, nos zones font 100 km de côté : nous utiliserons directement des coordonnées planes **en kilomètres**.
+Le raccourci « degrés bruts » **surestime** toujours (puisque $\cos\varphi<1$) : l'erreur va de 1 % à 46 % selon la direction du trajet. Elle est la plus forte pour A–G (46 %), un trajet presque exactement est-ouest, et la plus faible pour A–J (0,7 %), qui est surtout nord-sud. La projection équirectangulaire, elle, reste à moins de 2,5 % d'erreur sur toutes ces paires, ce qui est excellent pour une région de cette taille. C'est pour cela que, dans la pratique, on **projette** les coordonnées dans un système plan local, mesuré en mètres ou en kilomètres (le système UTM, par exemple, découpe la Terre en fuseaux de 6° de longitude), puis on travaille avec des distances euclidiennes ordinaires. Pour la suite de ce chapitre, nos domaines d'étude font au plus 100 km de côté : nous utiliserons directement des coordonnées planes **en kilomètres**.
 
 > ⚠️ **À vol d'oiseau n'est pas « en camion ».** Les distances calculées ici sont des distances **à vol d'oiseau**. Entre deux villes, la distance **routière** est plus longue (parfois 30 % de plus), et le temps de trajet dépend de la route. Pour des questions de logistique, la bonne « distance » entre deux points est souvent un temps de parcours, qui n'est pas forcément symétrique ni euclidienne. Les outils de ce chapitre fonctionnent avec n'importe quelle distance… à condition que ses propriétés conviennent (nous y reviendrons aux sections 9.2 et 9.3).
 
@@ -156,7 +156,7 @@ Le même principe vaut pour les zones : pour afficher une valeur par zone (donn�
 
 La carte de gauche ne ressemble pas à du « sel et poivre » : on y voit nettement une plage de faibles ventes au sud-est et des plages de fortes ventes au centre et au nord. La carte de droite est bien plus difficile à lire : des points de teintes voisines se côtoient, mais d'autres se mêlent, et l'œil hésite entre structure et hasard. C'est exactement pour cela qu'il faut **chiffrer** l'impression plutôt que de s'y fier. Mais avant, une mise en garde sur le dessin lui-même.
 
-> ⚠️ **Les cartes mentent facilement.** Trois pièges classiques : (1) **la palette**, car une rampe séquentielle (clair → foncé) convient à une quantité ordonnée, et un arc-en-ciel invente des frontières qui n'existent pas ; (2) **les classes**, car découper une valeur continue en cinq paliers « égaux » ou en quantiles change complètement l'image ; (3) **la surface** : une grande zone peu peuplée attire l'œil autant qu'une petite zone très peuplée. Nous reviendrons sur ce dernier point dans le cahier (le *problème de l'unité spatiale modifiable*, exercice 9.7).
+> ⚠️ **Les cartes mentent facilement.** Trois pièges classiques : (1) **la palette**, car une rampe séquentielle (clair → foncé) convient à une quantité ordonnée, et un arc-en-ciel invente des frontières qui n'existent pas ; (2) **les classes**, car découper une valeur continue en cinq paliers « égaux » ou en quantiles change complètement l'image ; (3) **la surface** : une grande zone peu peuplée attire l'œil autant qu'une petite zone très peuplée. Nous reviendrons sur l'effet du découpage en zones dans le cahier (le *problème de l'unité spatiale modifiable*, exercice 9.7).
 
 > ✅ **À retenir.**
 > - L'espace casse l'**indépendance** : des observations proches se ressemblent, les erreurs-types usuelles sont trop optimistes.
@@ -211,7 +211,7 @@ La somme sur les frontières vaut 40, donc $\sum_{ij}w_{ij}z_iz_j=2\times40=80$ 
 
 $$I=\frac{9}{24}\times\frac{80}{60}=0{,}5 .$$
 
-Dans l'autre sens, rangeons en **damier** : des 1 et des 9 qui alternent, de sorte que chaque zone n'ait que des voisines très différentes. Ici $\bar y=41/9$, les zones à 1 ont $z=-32/9$, celles à 9 ont $z=+40/9$, chaque frontière relie un 1 à un 9 (produit $-1280/81$), il y a 12 frontières donc $\sum_{ij}w_{ij}z_iz_j=-2\times12\times1280/81$, et $\sum z^2=11520/81$. Tous calculs faits, $I=\frac{9}{24}\times\frac{-30720}{11520}=-1$ : l'autocorrélation négative maximale. Vérifions les deux calculs, puis la version standardisée par ligne.
+Dans l'autre sens, rangeons en **damier** : des 1 et des 9 qui alternent, de sorte que chaque zone n'ait que des voisines très différentes. Ici $\bar y=41/9$, les zones à 1 ont $z=-32/9$, celles à 9 ont $z=+40/9$, chaque frontière relie un 1 à un 9 (produit $-1280/81$), il y a 12 frontières donc $\sum_{ij}w_{ij}z_iz_j=-2\times12\times1280/81$, et $\sum z^2=11520/81$. Tous calculs faits, $I=\frac{9}{24}\times\frac{-30720}{11520}=-1$ : une autocorrélation négative presque maximale. Vérifions les deux calculs, puis la version standardisée par ligne.
 
 ```python
 def moran(y, W):
@@ -249,10 +249,10 @@ $$\operatorname{Var}(I)=\frac{n^2S_1-nS_2+3S_0^2}{(n^2-1)S_0^2}-\mathbb E[I]^2,$
 avec $S_1=\frac12\sum_{ij}(w_{ij}+w_{ji})^2$ et $S_2=\sum_i\big(\sum_j w_{ij}+\sum_j w_{ji}\big)^2$. On forme alors $z_I=(I-\mathbb E[I])/\sqrt{\operatorname{Var}(I)}$ et on le compare à une loi normale centrée réduite.
 2. **Permutations.** Plus simple et sans hypothèse de loi : on **mélange** les valeurs sur les zones $B$ fois, on recalcule $I$ à chaque fois, et on regarde où tombe la valeur observée parmi ces $B$ valeurs. C'est le *test de permutation* du volume I (section 3.7.4), appliqué à l'espace. La p-valeur unilatérale pour une autocorrélation positive est $\dfrac{1+\#\{I^*\ge I_{\text{obs}}\}}{B+1}$.
 
-Appliquons-les à nos 144 zones, avec la contiguïté « reine » (8 voisins). Les ventes ont été fabriquées par un **modèle autorégressif spatial** (SAR) : on part de bruits indépendants $e_i$ et on les propage dans l'espace par $z=(I-\rho W)^{-1}e$, de sorte que chaque zone est un reflet de ses voisines, avec une force $\rho=0{,}9$ (le générateur est dans `build/donnees_ch09.py`, et reconstruit pas à pas dans le cahier, application 9.2).
+Appliquons-les à nos 144 zones, avec la contiguïté « reine » (8 voisins). Les ventes ont été fabriquées par un **modèle autorégressif spatial** (SAR) : on part de bruits indépendants $e_i$ et on les propage dans l'espace par $z=(I-\rho W)^{-1}e$ (ici, $I$ est la matrice identité), de sorte que chaque zone est un reflet de ses voisines, avec une force $\rho=0{,}9$ (le générateur est dans `build/donnees_ch09.py`, et reconstruit pas à pas dans le cahier, application 9.2).
 
 
-Nous disposons de deux variables : `ventes_hab` (structurée dans l'espace) et `ventes_bruit` (du bruit indépendant, **sans** structure spatiale ; sa moyenne et son écart-type sont proches de ceux de l'autre variable, sans être identiques). Cette deuxième variable est notre *témoin* : un bon indice doit y voir du hasard.
+Nous disposons de deux variables : `ventes_hab` (structurée dans l'espace) et `ventes_bruit` (du bruit indépendant, **sans** structure spatiale ; sa moyenne et son écart-type sont du même ordre que ceux de l'autre variable, sans être identiques). Cette deuxième variable est notre *témoin* : un bon indice doit y voir du hasard.
 
 ```text
     variable       I      E[I]  ecart_type       z  p_normale  p_permutation  sd_perm
@@ -260,7 +260,7 @@ Nous disposons de deux variables : `ventes_hab` (structurée dans l'espace) et `
 ventes_bruit -0.0214 -0.006993     0.04429 -0.3253     0.6275         0.6132  0.04445
 ```
 
-La variable structurée a un indice de Moran nettement positif et une p-valeur proche de la plus petite que l'on puisse obtenir avec $B=9999$ permutations (jamais 0 : le $+1$ au numérateur représente la valeur observée elle-même). Le témoin, lui, est proche de $-1/(n-1)$ et sa p-valeur est élevée. Remarquons aussi que l'écart-type obtenu par permutations est voisin de celui de la formule normale : deux voies, une même conclusion.
+La variable structurée a un indice de Moran nettement positif et une p-valeur égale à la plus petite que l'on puisse obtenir avec $B=9999$ permutations (jamais 0 : le $+1$ au numérateur représente la valeur observée elle-même). Le témoin, lui, est proche de $-1/(n-1)$ et sa p-valeur est élevée. Remarquons aussi que l'écart-type obtenu par permutations est voisin de celui de la formule normale : deux voies, une même conclusion.
 
 > ⚠️ **L'indice ne vaut pas $\rho$.** Nous avons fabriqué les données avec $\rho=0{,}9$, mais $I\ne0{,}9$. Le paramètre $\rho$ d'un modèle SAR et l'indice de Moran mesurent la dépendance **sur des échelles différentes** : $\rho$ gouverne la façon dont un choc se propage de proche en proche, alors que $I$ résume la ressemblance moyenne entre voisines **directes**. Une forte propagation ($\rho$ proche de 1) produit de grandes plages, mais la ressemblance entre deux voisines immédiates reste partielle. Ne comparez jamais $I$ à une probabilité ou à un coefficient du modèle.
 
@@ -271,7 +271,7 @@ On voit mieux ce que mesure $I$ avec le **diagramme de Moran** (le nuage de la m
 
 La pente du diagramme est **égale** à l'indice de Moran, comme annoncé. L'histogramme de droite montre la loi de $I$ quand les valeurs sont distribuées au hasard : centrée sur un nombre proche de zéro, avec un étalement de l'ordre de 0,05. La valeur observée est loin à droite de cette loi : le hasard ne produit pas un tel alignement.
 
-**La sensibilité au choix de $W$.** Le résultat dépend-il de notre définition du voisinage ? Recalculons $I$ avec cinq définitions, construites à partir des **distances** entre les centres des zones, ce qui est la façon de faire pour des points dans l'espace quelconques.
+**La sensibilité au choix de $W$.** Le résultat dépend-il de notre définition du voisinage ? Recalculons $I$ avec cinq définitions, construites à partir des **distances** entre les centres des zones, ce qui est la façon de faire pour des points quelconques de l'espace.
 
 ```text
                 definition  voisins_moyens     I  I_temoin  p_permutation
@@ -308,7 +308,7 @@ Un seul nombre pour toute la carte ne dit pas **où** se trouvent les îlots. Le
 
 $$I_i=\frac{z_i}{m_2}\sum_j w_{ij}\,z_j,\qquad m_2=\frac1n\sum_k z_k^2 .$$
 
-Avec une matrice standardisée par ligne, la somme des $I_i$ vaut exactement $n\,I$. Chaque $I_i$ est positif quand la zone $i$ et ses voisines sont du même côté de la moyenne. Le signe de $z_i$ et celui de la moyenne voisine $Wz_i$ donnent les **quatre quadrants** du diagramme de Moran :
+Avec une matrice standardisée par ligne, la somme des $I_i$ vaut exactement $n\,I$. Chaque $I_i$ est positif quand la zone $i$ et ses voisines sont du même côté de la moyenne. Le signe de $z_i$ et celui de la moyenne voisine $(Wz)_i$ donnent les **quatre quadrants** du diagramme de Moran :
 
 - **HH** : zone haute entourée de zones hautes (un **îlot de fortes valeurs**) ;
 - **LL** : zone basse entourée de zones basses (un îlot de faibles valeurs) ;
@@ -322,14 +322,14 @@ Pour savoir si un $I_i$ est significatif, on utilise une **permutation condition
 ventes_bruit     -0.0214   -0.0214            5                   0   0   0   0   0
 ```
 
-La première colonne vérifie la propriété annoncée : la moyenne des $I_i$ est bien l'indice de Moran global. Sur le témoin, 5 zones sur 144 (3 %, soit à peu près les 5 % attendus du hasard) sortent avec la p-valeur brute : c'est le prix des tests multiples. La correction de Benjamini-Hochberg les écarte **toutes** (0 zone significative). Sur la variable structurée, 49 zones sont significatives avant correction et 35 après : 11 îlots de fortes valeurs (HH), 22 de faibles valeurs (LL) et 2 valeurs atypiques (LH). Regardons la carte des zones significatives.
+La première colonne vérifie la propriété annoncée : la moyenne des $I_i$ est bien l'indice de Moran global. Sur le témoin, 5 zones sur 144 (3 %, soit à peu près les 5 % attendus du hasard) sortent avec la p-valeur brute : c'est le prix des tests multiples. La correction de Benjamini-Hochberg les écarte **toutes** (0 zone significative). Sur la variable structurée, 49 zones sont significatives avant correction et 35 après : 11 zones dans des îlots de fortes valeurs (HH), 22 dans des îlots de faibles valeurs (LL) et 2 valeurs atypiques (LH). Regardons la carte des zones significatives.
 
 
-![Carte des indicateurs locaux de Moran significatifs (Benjamini-Hochberg à 5 %). À gauche, les ventes par habitant : des îlots de fortes (rouge) et de faibles (bleu) valeurs. À droite, le témoin sans structure spatiale : presque rien n'est significatif.](figures/ch09-lisa.png)
+![Carte des indicateurs locaux de Moran significatifs (Benjamini-Hochberg à 5 %). À gauche, les ventes par habitant : des îlots de fortes (rouge) et de faibles (bleu) valeurs. À droite, le témoin sans structure spatiale : aucune zone n'est significative.](figures/ch09-lisa.png)
 
-La carte de gauche **localise** les îlots : l'indice global disait *qu'il y en a*, les indices locaux disent *où*. À droite, le témoin est quasiment vide.
+La carte de gauche **localise** les îlots : l'indice global disait *qu'il y en a*, les indices locaux disent *où*. À droite, la carte du témoin est vide.
 
-> ⚠️ **Deux précautions.** (1) Les indices locaux ne sont **pas indépendants** (zones voisines partagent des voisines), donc le taux de faux positifs effectif est mal maîtrisé même avec la correction de Benjamini-Hochberg : on considère les zones signalées comme des **pistes à examiner**, pas comme des découvertes. (2) Les zones **en bordure** de la carte ont moins de voisines : leurs indices sont plus bruités (nous le mesurons dans le cahier, exercice 9.8).
+> ⚠️ **Deux précautions.** (1) Les indices locaux ne sont **pas indépendants** (des zones voisines partagent des voisines), donc le taux de faux positifs effectif est mal maîtrisé même avec la correction de Benjamini-Hochberg : on considère les zones signalées comme des **pistes à examiner**, pas comme des découvertes. (2) Les zones **en bordure** de la carte ont moins de voisines : leurs indices sont plus bruités (nous le mesurons dans le cahier, exercice 9.8).
 
 ### 9.2.5 Pourquoi cela compte : la régression qui voit des relations qui n'existent pas
 
@@ -396,9 +396,9 @@ la moitié de l'écart quadratique moyen entre deux mesures séparées par $h$. 
 
 Avec $n$ points, l'estimateur classique de la semi-variance à la distance $h$ est
 
-$$\hat\gamma(h)=\frac{1}{2N(h)}\sum_{(i,j)\in N(h)}(z_i-z_j)^2,$$
+$$\hat\gamma(h)=\frac{1}{2\,|N(h)|}\sum_{(i,j)\in N(h)}(z_i-z_j)^2,$$
 
-où $N(h)$ est l'ensemble des paires dont la distance est « à peu près » $h$ (on découpe les distances en **classes** de largeur fixe) et $N(h)$ leur nombre. Nous l'avons programmé (cahier, application 9.4) et validé d'abord sur les quatre points ci-dessus : voici sa sortie, avec le nombre de paires de chaque classe.
+où $N(h)$ est l'ensemble des paires dont la distance est « à peu près » $h$ (on découpe les distances en **classes** de largeur fixe) et $|N(h)|$ leur nombre. Nous l'avons programmé (cahier, application 9.4) et validé d'abord sur les quatre points ci-dessus : voici sa sortie, avec le nombre de paires de chaque classe.
 
 ```text
   h  gamma  paires
@@ -432,7 +432,7 @@ Le tableau montre un variogramme qui **monte puis se stabilise** : le comporteme
 
 ### 9.3.3 Modèles de variogramme et ajustement
 
-Une courbe en escalier de 10 points ne peut pas servir directement : il faut une **fonction** $\gamma(h)$ pour toute distance $h$, et pas n'importe laquelle : elle doit garantir qu'une variance calculée avec elle n'est jamais négative (on dit que $-\gamma$ doit être *conditionnellement définie positive*). On ne choisit donc pas une courbe au hasard : on utilise une famille de modèles **valides**. Trois sont standard, avec $c_0$ la pépite, $c$ le palier partiel (palier total $c_0+c$) et $a$ le paramètre de portée :
+Une série de 10 points ne peut pas servir directement : il faut une **fonction** $\gamma(h)$ pour toute distance $h$, et pas n'importe laquelle : elle doit garantir qu'une variance calculée avec elle n'est jamais négative (on dit que $-\gamma$ doit être *conditionnellement définie positive*). On ne choisit donc pas une courbe au hasard : on utilise une famille de modèles **valides**. Trois sont standard, avec $c_0$ la pépite, $c$ le palier partiel (palier total $c_0+c$) et $a$ le paramètre de portée :
 
 | Modèle | $\gamma(h)$ pour $h>0$ | Portée pratique | Allure près de l'origine |
 |---|---|---|---|
@@ -440,9 +440,9 @@ Une courbe en escalier de 10 points ne peut pas servir directement : il faut une
 | **Exponentiel** | $c_0+c\,(1-e^{-h/a})$ | $3a$ (95 % du palier) | linéaire |
 | **Gaussien** | $c_0+c\,(1-e^{-(h/a)^2})$ | $\sqrt3\,a$ | **parabolique** (très lisse) |
 
-La **portée pratique** est la distance où le variogramme atteint 95 % de son palier. Elle vaut $a$ pour le modèle sphérique, $3a$ pour l'exponentiel (qui n'atteint jamais exactement son palier) et $\sqrt 3\,a$ pour le gaussien. Le comportement près de l'origine traduit la régularité du phénomène : un variogramme linéaire correspond à un champ continu mais rugueux, un variogramme parabolique à un champ très lisse.
+La **portée pratique** est la distance où le variogramme atteint 95 % de son palier. Par convention, elle vaut $a$ pour le modèle sphérique (qui atteint alors exactement son palier), $3a$ pour l'exponentiel (qui n'atteint jamais exactement son palier) et $\sqrt 3\,a$ pour le gaussien. Le comportement près de l'origine traduit la régularité du phénomène : un variogramme linéaire correspond à un champ continu mais rugueux, un variogramme parabolique à un champ très lisse.
 
-Pour ajuster un modèle, on cherche $(c_0,c,a)$ qui rapprochent le modèle des points empiriques par **moindres carrés pondérés**. Les classes contenant beaucoup de paires sont plus fiables et celles où $\gamma$ est petit ont une variance plus faible, d'où les poids (de Cressie) $N(h)/\gamma_{\text{modèle}}(h)^2$ : on minimise $\sum_k N_k\big(\hat\gamma_k/\gamma_k(\theta)-1\big)^2$.
+Pour ajuster un modèle, on cherche $(c_0,c,a)$ qui rapprochent le modèle des points empiriques par **moindres carrés pondérés**. Les classes contenant beaucoup de paires sont plus fiables et celles où $\gamma$ est petit ont une variance plus faible, d'où les poids (de Cressie) $|N(h)|/\gamma_{\text{modèle}}(h)^2$. En notant $N_k$ le nombre de paires de la classe $k$, on minimise $\sum_k N_k\big(\hat\gamma_k/\gamma_k(\theta)-1\big)^2$.
 
 ```text
      modele  pepite  palier_partiel  palier_total  param_a  portee_pratique_km  critere
@@ -454,7 +454,7 @@ exponentiel   0.038           1.277         1.315    8.136              24.407  
 Les trois modèles proposent un **palier total** voisin (entre 1,28 et 1,32), mais des décompositions différentes entre pépite et portée : le modèle exponentiel trouve presque une pépite nulle et une portée pratique d'environ 24 km, le gaussien une pépite de 0,39 et une portée de 18 km. Leurs **critères** d'ajustement sont très proches (47,2 pour l'exponentiel, 48,1 et 48,4 pour les deux autres) : l'exponentiel est légèrement meilleur, mais **les données ne permettent pas de trancher** entre les formes. Regardons-les sur la figure.
 
 
-![Variogramme empirique (points, taille proportionnelle au nombre de paires) et trois modèles ajustés. La ligne pointillée est la variance empirique des données, voisine du palier.](figures/ch09-variogramme.png)
+![Variogramme empirique (points, dont la taille croît avec le nombre de paires) et trois modèles ajustés. La ligne pointillée est la variance empirique des données, voisine du palier.](figures/ch09-variogramme.png)
 
 > 🧪 **La vérité terrain.** Les données sont simulées : nous connaissons la bonne réponse. C'est un champ de covariance exponentielle $C(h)=1{,}0\,e^{-h/12}$, soit un palier partiel $c=1{,}0$ et un paramètre $a=12$ (portée pratique 36 km), observé avec une **pépite** de $0{,}4$ (palier total $1{,}4$). Comparons avec la ligne « exponentiel » du tableau : le **palier total** est bien retrouvé (1,32 contre 1,4), mais la **pépite** est très sous-estimée (0,04 contre 0,4) et la **portée pratique** aussi (24 km contre 36 km). Ce qui est facile à estimer, c'est la variance totale ; ce qui est difficile, c'est sa répartition entre bruit de mesure et dépendance spatiale. La suite montre que ce n'est pas une particularité de notre tirage.
 
@@ -469,7 +469,7 @@ portee_pratique    36.0    28.92      15.88      52.00
 palier_total        1.4     1.38       1.05       1.63
 ```
 
-> ⚠️ **Ce qu'il faut retenir de cette expérience.** Sur 30 tirages, le palier total est estimé avec une assez bonne précision (médiane 1,38 pour une vérité de 1,4), mais la pépite varie de 0,10 à 0,54 (entre le 10e et le 90e percentile) et la portée pratique de 16 à 52 km, pour des vérités de 0,4 et 36 km. La **médiane** de la portée pratique (29 km) est elle-même inférieure à la vérité : l'ajustement a tendance à la sous-estimer. Notre tirage (pépite 0,04, portée 24 km) est dans la queue basse de la distribution, sans être aberrant. Même avec 200 points, les paramètres du variogramme sont donc **peu précis** : la pépite et la portée sont particulièrement difficiles à identifier, parce que l'une et l'autre se jouent dans les toutes premières classes de distance, qui contiennent peu de paires. Ce n'est pas un défaut du programme, c'est la nature du problème. Deux conséquences pratiques : (1) ne jamais donner un variogramme ajusté comme un fait certain, (2) comme nous le verrons, le **krigeage** est heureusement assez peu sensible aux petites erreurs de variogramme.
+> ⚠️ **Ce qu'il faut retenir de cette expérience.** Sur 30 tirages, le palier total est estimé avec une assez bonne précision (médiane 1,38 pour une vérité de 1,4), mais la pépite varie de 0,10 à 0,54 (entre le 10e et le 90e percentile) et la portée pratique de 16 à 52 km, pour des vérités de 0,4 et 36 km. La **médiane** de la portée pratique (29 km) est elle-même inférieure à la vérité : l'ajustement a tendance à la sous-estimer. La pépite de notre tirage (0,04) est dans la queue basse de la distribution ; sa portée (24 km), un peu sous la médiane, est tout à fait ordinaire. Même avec 200 points, les paramètres du variogramme sont donc **peu précis** : la pépite et la portée sont particulièrement difficiles à identifier, parce que l'une et l'autre se jouent dans les toutes premières classes de distance, qui contiennent peu de paires. Ce n'est pas un défaut du programme, c'est la nature du problème. Deux conséquences pratiques : (1) ne jamais donner un variogramme ajusté comme un fait certain, (2) comme nous le verrons, le **krigeage** est heureusement assez peu sensible aux petites erreurs de variogramme.
 
 ### 9.3.4 Le krigeage : la meilleure moyenne pondérée
 
@@ -489,9 +489,9 @@ La contrainte $\sum\lambda_i=1$ garantit que le prédicteur est **sans biais** q
 >
 > (Pour la variance : $\Gamma\lambda=\gamma_0-m\mathbf 1$ donne $\lambda^\top\Gamma\lambda=\lambda^\top\gamma_0-m$, donc $\sigma_K^2=2\lambda^\top\gamma_0-(\lambda^\top\gamma_0-m)=\lambda^\top\gamma_0+m$.)
 
-Trois choses à remarquer dans ce système. (1) Les poids dépendent **des distances entre les points de mesure** (la matrice $\Gamma$, qui sait que deux points voisins sont redondants) *et* de la distance de chaque point à la cible ($\gamma_0$) : on n'est pas une simple pondération par l'inverse de la distance. (2) La variance de krigeage $\sigma_K^2$ ne dépend **que de la géométrie et du variogramme**, pas des valeurs mesurées. (3) Le système est linéaire de taille $(n+1)$ : un seul appel à `numpy.linalg.solve`.
+Trois choses à remarquer dans ce système. (1) Les poids dépendent **des distances entre les points de mesure** (la matrice $\Gamma$, qui sait que deux points voisins sont redondants) *et* de la distance de chaque point à la cible ($\gamma_0$) : c'est plus qu'une simple pondération par l'inverse de la distance. (2) La variance de krigeage $\sigma_K^2$ ne dépend **que de la géométrie et du variogramme**, pas des valeurs mesurées. (3) Le système est linéaire de taille $(n+1)$ : un seul appel à `numpy.linalg.solve`.
 
-**Un exemple à la main.** Prenons le cas le plus simple : une dimension, un variogramme **linéaire** $\gamma(h)=h$, deux points de mesure à $x=0$ (valeur 10) et $x=3$ (valeur 16), et une cible à $x=1$. Alors $\Gamma=\begin{pmatrix}0&3\\3&0\end{pmatrix}$ et $\gamma_0=(1,2)^\top$. Le système s'écrit $3\lambda_2+m=1$, $3\lambda_1+m=2$, $\lambda_1+\lambda_2=1$. En soustrayant les deux premières équations, $3(\lambda_1-\lambda_2)=1$, donc $\lambda_1=\tfrac23$, $\lambda_2=\tfrac13$ et $m=0$. La prédiction vaut $\tfrac23\times10+\tfrac13\times16=12$ et la variance $\lambda^\top\gamma_0+m=\tfrac23+\tfrac23+0=\tfrac43$. Ce résultat porte un enseignement : **dans ce cas particulier, le krigeage est l'interpolation linéaire** (de 10 à 16 en trois km, soit 12 à 1 km). Vérifions-le en quelques lignes : le système bordé se construit par blocs et se résout d'un seul appel.
+**Un exemple à la main.** Prenons le cas le plus simple : une dimension, un variogramme **linéaire** $\gamma(h)=h$, deux points de mesure à $x=0$ (valeur 10) et $x=3$ (valeur 16), et une cible à $x=1$. Alors $\Gamma=\begin{pmatrix}0&3\\3&0\end{pmatrix}$ et $\gamma_0=(1,2)^\top$. Le système s'écrit $3\lambda_2+m=1$, $3\lambda_1+m=2$, $\lambda_1+\lambda_2=1$. En soustrayant la première équation de la deuxième, $3(\lambda_1-\lambda_2)=1$, donc $\lambda_1=\tfrac23$, $\lambda_2=\tfrac13$ et $m=0$. La prédiction vaut $\tfrac23\times10+\tfrac13\times16=12$ et la variance $\lambda^\top\gamma_0+m=\tfrac23+\tfrac23+0=\tfrac43$. Ce résultat porte un enseignement : **dans ce cas particulier, le krigeage est l'interpolation linéaire** (de 10 à 16 en trois km, soit 12 à 1 km). Vérifions-le en quelques lignes : le système bordé se construit par blocs et se résout d'un seul appel.
 
 
 ```python
@@ -528,7 +528,7 @@ Les poids les plus forts reviennent aux livraisons **les plus proches** de la ci
 
 ### 9.3.5 Une carte de prédiction et une carte d'incertitude
 
-Prédisons maintenant en chacun des 625 points d'une grille régulière (le jeu `verite` contient aussi le **vrai** champ en ces points, grâce à la simulation) et comparons à trois alternatives : la **moyenne globale**, la méthode de l'**inverse de la distance au carré** (IDW, une moyenne pondérée sans variogramme) et le krigeage.
+Prédisons maintenant en chacun des 625 points d'une grille régulière (le jeu `verite` contient aussi le **vrai** champ en ces points, grâce à la simulation) et comparons trois méthodes : la **moyenne globale**, la méthode de l'**inverse de la distance au carré** (IDW, une moyenne pondérée sans variogramme) et le krigeage.
 
 ```text
 RMSE par rapport au VRAI champ sur les 625 points de la grille :
@@ -601,9 +601,9 @@ tendance estimée par régression :  [ 4.325e+00  4.200e-02 -3.000e-03] (constan
 **Si le phénomène dépend de la direction** (*anisotropie*) : un délai peut varier plus vite le long d'un axe routier que perpendiculairement. On le détecte en calculant des variogrammes **directionnels** (en ne gardant que les paires orientées dans une direction, à une tolérance d'angle près). S'ils diffèrent, un variogramme unique est inadapté.
 
 
-![À gauche : variogramme des délais sans tendance (vert), avec une tendance linéaire ajoutée (rouge, qui ne se stabilise pas), et après retrait de la tendance par régression (bleu). À droite : variogrammes directionnels est-ouest et nord-sud, comparés au variogramme toutes directions confondues.](figures/ch09-limites-variogramme.png)
+![À gauche : variogramme des délais sans tendance (vert, presque caché sous le bleu), avec une tendance linéaire ajoutée (rouge, qui ne se stabilise pas), et après retrait de la tendance par régression (bleu). À droite : variogrammes directionnels est-ouest et nord-sud, comparés au variogramme toutes directions confondues.](figures/ch09-limites-variogramme.png)
 
-À gauche, la tendance non retirée fait monter le variogramme bien au-delà du palier (de 0,84 à 3,29 entre 8 et 67 km), alors que le retrait de la tendance par régression redonne une courbe presque identique à celle sans tendance. La régression retrouve d'ailleurs la tendance ajoutée : une pente de 0,042 jour par km vers l'est pour 0,04 en vérité, et une pente nulle (−0,003) vers le nord. À droite, les deux directions **ne sont pas superposées** : la courbe nord-sud est au-dessus de la courbe est-ouest à toutes les distances. Faut-il y voir de l'**anisotropie** ? Avec des données réelles, on ne peut pas le savoir d'emblée : des variogrammes directionnels sont calculés sur des secteurs d'angle étroits, donc sur **moins de paires**, et sont bruités. La bonne démarche est de **calibrer** ce que le hasard seul produit. Résumons l'écart par un rapport moyen $\gamma_{\text{N-S}}/\gamma_{\text{E-O}}$ sur les classes de distance, puis calculons le même rapport sur 60 jeux simulés **isotropes** (le même processus, 60 autres graines).
+À gauche, la tendance non retirée fait monter le variogramme bien au-delà du palier (de 0,84 à 3,29 entre 8 et 67 km), alors que le retrait de la tendance par régression redonne une courbe presque identique à celle sans tendance. La régression retrouve d'ailleurs la tendance ajoutée : une pente de 0,042 jour par km vers l'est pour 0,04 en vérité, et une pente presque nulle (−0,003) vers le nord. À droite, les deux directions **ne sont pas superposées** : la courbe nord-sud est au-dessus de la courbe est-ouest à toutes les distances. Faut-il y voir de l'**anisotropie** ? Avec des données réelles, on ne peut pas le savoir d'emblée : des variogrammes directionnels sont calculés sur des secteurs d'angle étroits, donc sur **moins de paires**, et sont bruités. La bonne démarche est de **calibrer** ce que le hasard seul produit. Résumons l'écart par un rapport moyen $\gamma_{\text{N-S}}/\gamma_{\text{E-O}}$ sur les classes de distance, puis calculons le même rapport sur 60 jeux simulés **isotropes** (le même processus, 60 autres graines).
 
 ```text
 rapport N-S / E-O observé : 1.243
@@ -643,7 +643,7 @@ Pour reconnaître un écart au hasard, il faut d'abord définir le hasard. Un se
 
 La propriété 3 est la plus utile en pratique : fabriquer un semis aléatoire sur une fenêtre, c'est tirer $n$ points uniformes. Le CSR est notre **hypothèse nulle** : aucune attraction, aucune répulsion entre points, et la même densité partout. Les deux écarts typiques sont l'**agrégat** (points groupés en paquets) et la **régularité** (points qui se repoussent, avec une distance minimale entre eux).
 
-Fabriquons trois semis de la même fenêtre de $10\times10$ km (100 km²) autour de la boutique, de 75 à 100 adresses de clients chacun (le nombre de points de l'agrégé est lui-même aléatoire) :
+Fabriquons trois semis dans la même fenêtre de $10\times10$ km (100 km²) autour de la boutique, de 75 à 100 adresses de clients chacun (le nombre de points de l'agrégé est lui-même aléatoire) :
 
 - un semis **aléatoire** (CSR) de 100 points uniformes ;
 - un semis **agrégé**, par un processus de **Thomas** : des « centres » (des quartiers, des abonnés d'un même influenceur) tombent au hasard, puis chaque centre engendre un nombre de clients de loi de Poisson, répartis autour de lui selon une loi normale ;
@@ -702,7 +702,7 @@ comptages par case du semis agrégé (4 x 4) :
 
 Le test distingue bien les trois cas : le semis **agrégé** a une statistique très élevée (VMR bien supérieur à 1, p-valeur d'agrégation minuscule), le semis **régulier** une statistique très faible (VMR très inférieur à 1, p-valeur de régularité minuscule) et le semis **aléatoire** une valeur banale.
 
-> ⚠️ **Les limites du test des quadrats.** (1) Le résultat dépend de la **taille des cases** : un agrégat de 1 km de diamètre passe inaperçu avec des cases de 5 km. Le test est un test **à une échelle**. (2) Il ne retient que les comptages et jette l'information de **position** à l'intérieur de chaque case. (3) La loi du $\chi^2$ n'est qu'une approximation quand les comptages sont petits. Les méthodes à base de **distances**, qui suivent, n'ont pas ces défauts.
+> ⚠️ **Les limites du test des quadrats.** (1) Le résultat dépend de la **taille des cases** : un agrégat de 1 km de diamètre peut passer inaperçu avec des cases de 5 km. Le test est un test **à une échelle**. (2) Il ne retient que les comptages et jette l'information de **position** à l'intérieur de chaque case. (3) La loi du $\chi^2$ n'est qu'une approximation quand les comptages sont petits. Les méthodes à base de **distances**, qui suivent, n'ont pas ces défauts.
 
 ### 9.4.3 Le plus proche voisin : l'indice de Clark-Evans
 
@@ -725,7 +725,7 @@ formule naïve (plan infini)         0.5000            0.0261
 formule de Donnelly                 0.5222            0.0291
 ```
 
-La formule naïve sous-estime la moyenne (0,500 contre 0,523 simulé : près de 5 % d'écart) et l'écart-type ; celle de Donnelly colle à la simulation. Appliquons l'indice de Clark-Evans aux trois semis avec les deux versions, et ajoutons une troisième voie, qui évite toute formule : une **p-valeur de Monte-Carlo**. On simule $B=999$ semis CSR de même taille dans la **même fenêtre** et l'on regarde où tombe notre $\bar d$ : l'effet de bord est automatiquement pris en compte, puisque les semis simulés le subissent aussi.
+La formule naïve sous-estime la moyenne (0,500 contre 0,522 simulé : un peu plus de 4 % d'écart) et l'écart-type ; celle de Donnelly colle à la simulation. Appliquons l'indice de Clark-Evans aux trois semis avec les deux versions, et ajoutons une troisième voie, qui évite toute formule : une **p-valeur de Monte-Carlo**. On simule $B=999$ semis CSR de même taille dans la **même fenêtre** et l'on regarde où tombe notre $\bar d$ : l'effet de bord est automatiquement pris en compte, puisque les semis simulés le subissent aussi.
 
 ```text
                         n  d_moyen  R (naïf)  R (Donnelly)  z (Donnelly)  p (Donnelly)  p (Monte-Carlo)
@@ -736,7 +736,7 @@ régulier (inhibition) 100    0.829     1.658         1.587         10.53     6.
 
 Les trois voies s'accordent pour le semis agrégé (R très inférieur à 1) et pour le semis régulier (R supérieur à 1). Pour le semis aléatoire, le R naïf vaut un peu plus de 1 et pourrait faire croire à une légère régularité : c'est le biais de bord. Avec la correction de Donnelly, il est ramené près de 1.
 
-**La fonction $G$ entière.** L'indice de Clark-Evans résume toutes les distances par leur moyenne. On peut regarder la **fonction de répartition empirique** de $d_i$, $\hat G(r)=\frac1n\#\{i:d_i\le r\}$, et la comparer à la courbe théorique $1-e^{-\lambda\pi r^2}$, avec une **enveloppe de Monte-Carlo** : un bandeau qui contient 95 % des courbes obtenues sur des semis CSR simulés. Si notre courbe sort du bandeau, le hasard complet est mis en défaut. Une courbe $\hat G$ qui **monte plus vite** que le hasard indique des voisins plus proches que prévu (agrégat) ; une courbe qui monte **plus lentement** indique de la répulsion.
+**La fonction $G$ entière.** L'indice de Clark-Evans résume toutes les distances par leur moyenne. On peut regarder la **fonction de répartition empirique** de $d_i$, $\hat G(r)=\frac1n\#\{i:d_i\le r\}$, et la comparer à la courbe théorique $1-e^{-\lambda\pi r^2}$, avec une **enveloppe de Monte-Carlo** : un bandeau qui, à chaque $r$, contient 95 % des courbes obtenues sur des semis CSR simulés. Si notre courbe sort du bandeau, le hasard complet est mis en défaut. Une courbe $\hat G$ qui **monte plus vite** que le hasard indique des voisins plus proches que prévu (agrégat) ; une courbe qui monte **plus lentement** indique de la répulsion.
 
 ```text
                 semis  part des r hors enveloppe
@@ -761,11 +761,11 @@ $$K_{\text{CSR}}(r)=\pi r^2.$$
 
 Pour un agrégat, un point typique a **plus** de voisins que prévu à toutes les petites distances : $K(r)>\pi r^2$. Pour un semis régulier, il en a **moins** : $K(r)<\pi r^2$. On préfère tracer la version « stabilisée » $\;L(r)-r=\sqrt{K(r)/\pi}-r$, qui vaut 0 sous le CSR et dont la variance est à peu près constante en $r$. L'estimateur naïf est $\hat K(r)=\dfrac{A}{n(n-1)}\sum_{i\ne j}\mathbf 1\{d_{ij}\le r\}$.
 
-> 💡 **Un exemple à la main.** Quatre adresses dans la fenêtre unité ($A=1$) : $(0{,}1;0{,}1)$, $(0{,}2;0{,}1)$, $(0{,}8;0{,}8)$, $(0{,}85;0{,}9)$. Les deux premières sont à $0{,}1$ l'une de l'autre, les deux dernières à $\sqrt{0{,}05^2+0{,}1^2}\approx0{,}112$, les autres paires à plus de $1$. Pour $r=0{,}2$, il y a 2 paires proches, donc 4 couples ordonnés $(i,j)$ avec $i\ne j$ : $\hat K(0{,}2)=\frac{1}{4\times3}\times4=0{,}333$, alors que $\pi r^2=0{,}126$ : le semis est nettement agrégé à cette échelle.
+> 💡 **Un exemple à la main.** Quatre adresses dans la fenêtre unité ($A=1$) : $(0{,}1;0{,}1)$, $(0{,}2;0{,}1)$, $(0{,}8;0{,}8)$, $(0{,}85;0{,}9)$. Les deux premières sont à $0{,}1$ l'une de l'autre, les deux dernières à $\sqrt{0{,}05^2+0{,}1^2}\approx0{,}112$, les autres paires à plus de $0{,}9$. Pour $r=0{,}2$, il y a 2 paires proches, donc 4 couples ordonnés $(i,j)$ avec $i\ne j$ : $\hat K(0{,}2)=\frac{1}{4\times3}\times4=0{,}333$, alors que $\pi r^2=0{,}126$ : le semis est nettement agrégé à cette échelle.
 
 > ⚠️ **L'effet de bord, encore.** Un point proche du bord a une partie de son disque hors de la fenêtre : on y voit mécaniquement moins de voisins, et l'estimateur naïf **sous-estime** $K$ aux grandes distances. La correction la plus simple est la **méthode du bord** (*reduced-sample*) : pour une distance $r$, on ne compte que les points situés à plus de $r$ du bord (leurs disques sont entiers dans la fenêtre), soit $n_r$ points :
 > $$\hat K(r)=\frac{A}{(n-1)\,n_r}\sum_{i:\,b_i\ge r}\#\{j\ne i:\ d_{ij}\le r\},$$
-> où $b_i$ est la distance de $i$ au bord. Elle est sans biais, au prix d'une perte de données quand $r$ grandit : on limite donc $r$ au quart du côté de la fenêtre environ.
+> où $b_i$ est la distance de $i$ au bord. Elle est presque sans biais, au prix d'une perte de données quand $r$ grandit : on limite donc $r$ au quart du côté de la fenêtre environ.
 
 ```text
 K(0,2) de l'exemple à la main : 0.3333 | pi r^2 = 0.1257
@@ -783,7 +783,7 @@ régulier (inhibition)        0.7            0.1023                   0.002    -
 
 ![Fonction L(r) − r de Ripley pour les trois semis, avec l'enveloppe de Monte-Carlo (bandeau gris) obtenue sur 499 semis aléatoires de même taille. Au-dessus de 0 : agrégat ; en dessous : régularité.](figures/ch09-ripley.png)
 
-La lecture est la suivante. Le semis **aléatoire** reste dans le bandeau à toutes les distances et sa p-valeur globale est banale. Le semis **agrégé** est très au-dessus du bandeau sur toute la plage, avec une forme caractéristique : l'écart se creuse jusqu'à un **maximum vers 1 km**, une échelle de quelques fois l'étalement $\sigma=0{,}4$ km des paquets, puis décroît quand le disque de rayon $r$ commence à englober plusieurs paquets, dont les voisins ne sont plus « en excès ». Le semis **régulier** est sous le bandeau aux petites distances, avec un **minimum exactement à la distance d'inhibition** (0,7 km). Ce n'est pas un hasard : tant que $r<0{,}7$ km, aucune paire de points n'est à moins de $r$, donc $\hat K(r)=0$ et $L(r)-r=-r$ (la droite descendante de la figure) ; au-delà de 0,7 km, les voisins apparaissent et la courbe remonte vers le bandeau.
+La lecture est la suivante. Le semis **aléatoire** reste dans le bandeau à toutes les distances et sa p-valeur globale est banale. Le semis **agrégé** est très au-dessus du bandeau sur toute la plage, avec une forme caractéristique : l'écart se creuse jusqu'à un **maximum vers 1 km**, une échelle de quelques fois l'étalement $\sigma=0{,}4$ km des paquets, puis décroît quand le disque de rayon $r$ déborde du paquet, vers des endroits moins peuplés où les voisins ne sont plus « en excès ». Le semis **régulier** est sous le bandeau aux petites distances, avec un **minimum exactement à la distance d'inhibition** (0,7 km). Ce n'est pas un hasard : tant que $r<0{,}7$ km, aucune paire de points n'est à moins de $r$, donc $\hat K(r)=0$ et $L(r)-r=-r$ (la droite descendante de la figure) ; au-delà de 0,7 km, les voisins apparaissent et la courbe remonte vers le bandeau.
 
 > ⚠️ **Enveloppe point par point ≠ test global.** Un bandeau à 95 % *en chaque $r$* est dépassé quelque part avec une probabilité bien supérieure à 5 % si l'on regarde de nombreuses distances (c'est le même problème que les tests multiples). Pour **conclure**, utilisez la p-valeur **globale** de la statistique $T$ ; le bandeau sert à **voir** à quelles échelles l'écart se produit.
 

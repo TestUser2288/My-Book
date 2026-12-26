@@ -2,7 +2,7 @@
 
 > 💡 **Intuition.** Faced with ten possible variables, which ones should you keep? Keeping them all seems prudent, but every useless variable adds **noise** to the estimation (the standard errors grow) and can lead to worse predictions than a simpler model would give. Conversely, leaving out a useful variable can introduce a **bias**. Choosing a model means finding the right compromise between **too simple** (it misses real effects) and **too complex** (it fits the chance features of the sample: this is *overfitting*). There are objective tools for this: information criteria (AIC, BIC), cross-validation, nested tests.
 
-To have more variables to choose from, we add the **satisfaction survey ratings** (`data/satisfaction_survey.csv`) to the previous data: 60% of the customers answered it (at random), with eight questions rated from 1 to 5. Questions q1 to q4 are about the **products**, q5 to q8 about **service and delivery**; we turn them into two average scores.
+To have more variables to choose from, we add to the previous data the **satisfaction survey ratings**, from the file `data/satisfaction_survey.csv`: 60% of the customers answered it (at random), with eight questions rated from 1 to 5. Questions q1 to q4 are about the **products**, q5 to q8 about **service and delivery**; we turn them into two average scores.
 
 ```python hide
 import numpy as np

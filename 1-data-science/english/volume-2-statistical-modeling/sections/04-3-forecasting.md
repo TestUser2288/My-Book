@@ -455,7 +455,9 @@ The owner can take away three messages: (1) **the profile of the year**: the Jan
 
 The shop's sales are **simulated**. It is time to lift the veil. Here is the full recipe (the script `build/shop_data2.py` reproduces it exactly):
 
-$$\log y_t=\log 1000+0.0075\,t+\log s_{\text{month}(t)}+\eta_t+0.10\,\text{promo}_t-0.55\,\text{covid}_t,\qquad \eta_t=0.5\,\eta_{t-1}+\varepsilon_t,\ \ \varepsilon_t\sim\mathcal N(0,0.07^2),$$
+$$\log y_t=\log 1000+0.0075\,t+\log s_{\text{month}(t)}+\eta_t+0.10\,\text{promo}_t-0.55\,\text{covid}_t,$$
+
+$$\eta_t=0.5\,\eta_{t-1}+\varepsilon_t,\ \ \varepsilon_t\sim\mathcal N(0,0.07^2),$$
 
 that is, an exponential trend (+0.75% per month), a **deterministic** seasonality (a multiplicative factor $s$ per month, from 0.62 in January to 1.55 in December), an **AR(1)** noise (coefficient 0.5, shocks of 0.07), a promotion effect (+0.10 on the log scale) and a COVID shock (−0.55 on the log scale, March to June 2020).
 

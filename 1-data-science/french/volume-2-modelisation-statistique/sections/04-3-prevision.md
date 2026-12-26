@@ -455,7 +455,9 @@ La gérante peut retenir trois messages : (1) **le profil de l'année** : le cre
 
 Les ventes de la boutique sont **simulées**. Il est temps de lever le voile. Voici la recette complète (le script `build/donnees2.py` la reproduit exactement) :
 
-$$\log y_t=\log 1000+0{,}0075\,t+\log s_{\text{mois}(t)}+\eta_t+0{,}10\,\text{promo}_t-0{,}55\,\text{covid}_t,\qquad \eta_t=0{,}5\,\eta_{t-1}+\varepsilon_t,\ \ \varepsilon_t\sim\mathcal N(0,0{,}07^2),$$
+$$\log y_t=\log 1000+0{,}0075\,t+\log s_{\text{mois}(t)}+\eta_t+0{,}10\,\text{promo}_t-0{,}55\,\text{covid}_t,$$
+
+$$\eta_t=0{,}5\,\eta_{t-1}+\varepsilon_t,\ \ \varepsilon_t\sim\mathcal N(0,0{,}07^2),$$
 
 soit une tendance exponentielle (+0,75 % par mois), une saisonnalité **déterministe** (un facteur multiplicatif $s$ par mois, de 0,62 en janvier à 1,55 en décembre), un bruit **AR(1)** (coefficient 0,5, chocs de 0,07), un effet de promotion (+0,10 en log) et un choc COVID (−0,55 en log, mars à juin 2020).
 

@@ -2066,7 +2066,11 @@ simulated variance / mean = 2.001 (expected 2) | simulated P(0) = 0.2641 | formu
 
 ### Solution 2.14
 
-(a) The density of the Gamma distribution with mean $\mu$ and shape $\nu$ is $f(y)=\dfrac{1}{\Gamma(\nu)}\Big(\dfrac\nu\mu\Big)^\nu y^{\nu-1}e^{-\nu y/\mu}$, so $\log f=\nu\big(-\tfrac y\mu-\log\mu\big)+(\nu-1)\log y+\nu\log\nu-\log\Gamma(\nu)$. With $\theta=-1/\mu$, $\phi=1/\nu$ and $b(\theta)=-\log(-\theta)=\log\mu$, we get $\dfrac{y\theta-b(\theta)}{\phi}=\nu\big(-\tfrac y\mu-\log\mu\big)$: the rest does not depend on $\theta$, it is $c(y,\phi)$. Then $b'(\theta)=-1/\theta=\mu$ and $b''(\theta)=1/\theta^2=\mu^2$, hence $\mathrm{Var}(Y)=\phi\,b''(\theta)=\mu^2/\nu$: the coefficient of variation $1/\sqrt\nu$ is constant. (b) $P(Y=0)=\exp\big(-\mu^{2-p}/(\phi(2-p))\big)$ with $\mu^{0.7}=100^{0.7}=25.12$, so $\lambda=25.12/(15\times0.7)=2.392$ and $P(Y=0)=e^{-2.392}=0.091$. Then $\alpha=\frac{2-p}{p-1}=\frac{0.7}{0.3}=2.333$ and $\theta=\phi(p-1)\mu^{p-1}=15\times0.3\times100^{0.3}=4.5\times3.981=17.91$; as a check, $\lambda\alpha\theta=2.392\times2.333\times17.91\approx100$.
+(a) The density of the Gamma distribution with mean $\mu$ and shape $\nu$ is
+
+$$f(y)=\frac{1}{\Gamma(\nu)}\Big(\frac\nu\mu\Big)^\nu y^{\nu-1}e^{-\nu y/\mu},$$
+
+so $\log f=\nu\big(-\tfrac y\mu-\log\mu\big)+(\nu-1)\log y+\nu\log\nu-\log\Gamma(\nu)$. With $\theta=-1/\mu$, $\phi=1/\nu$ and $b(\theta)=-\log(-\theta)=\log\mu$, we get $\dfrac{y\theta-b(\theta)}{\phi}=\nu\big(-\tfrac y\mu-\log\mu\big)$: the rest does not depend on $\theta$, it is $c(y,\phi)$. Then $b'(\theta)=-1/\theta=\mu$ and $b''(\theta)=1/\theta^2=\mu^2$, hence $\mathrm{Var}(Y)=\phi\,b''(\theta)=\mu^2/\nu$: the coefficient of variation $1/\sqrt\nu$ is constant. (b) $P(Y=0)=\exp\big(-\mu^{2-p}/(\phi(2-p))\big)$ with $\mu^{0.7}=100^{0.7}=25.12$, so $\lambda=25.12/(15\times0.7)=2.392$ and $P(Y=0)=e^{-2.392}=0.091$. Then $\alpha=\frac{2-p}{p-1}=\frac{0.7}{0.3}=2.333$ and $\theta=\phi(p-1)\mu^{p-1}=15\times0.3\times100^{0.3}=4.5\times3.981=17.91$; as a check, $\lambda\alpha\theta=2.392\times2.333\times17.91\approx100$.
 
 ```python
 mu_t, phi_t, p_t = 100.0, 15.0, 1.3

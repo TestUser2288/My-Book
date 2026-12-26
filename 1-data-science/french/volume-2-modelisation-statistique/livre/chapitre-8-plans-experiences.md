@@ -34,20 +34,20 @@ La gérante veut savoir quel agencement de vitrine fait vendre le plus. Les mots
 | **Niveau** | une valeur possible d'un facteur | « Classique », « Par couleur », « Par thème », « Vedette » |
 | **Traitement** | une combinaison de niveaux (un seul facteur : un niveau) | « vitrine Par thème » |
 | **Unité expérimentale** | l'objet auquel on applique un traitement, **indépendamment** des autres | **une journée** d'ouverture |
-| **Réponse** | ce que l'on mesure | les ventes du jour (€) |
-| **Essai** (*run*) | une unité + un traitement + une mesure | « mardi 3, vitrine Vedette : 213 € » |
+| **Réponse** | ce que l'on mesure | les ventes du jour (\$) |
+| **Essai** (*run*) | une unité + un traitement + une mesure | « mardi 3, vitrine Vedette : 213 \$ » |
 | **Plan** | la liste des essais, avec leur ordre | 12 jours par agencement, ordre tiré au hasard |
 
-Le point le plus subtil est l'**unité expérimentale** : c'est la plus petite entité à laquelle on peut affecter un traitement **sans que le traitement d'une unité ne dépende de celui d'une autre**. Ici, on ne peut pas changer la vitrine client par client : tous les clients d'une même journée voient la même vitrine. L'unité est donc la journée, pas le client. Nous verrons en 8.1.4 ce que coûte cette confusion.
+Le point le plus subtil est l'**unité expérimentale** : c'est la plus petite entité à laquelle on peut affecter un traitement **sans que le traitement d'une unité ne dépende de celui d'une autre**. Ici, on ne peut pas changer la vitrine client par client : tous les clients d'une même journée voient la même vitrine. L'unité est donc la journée, pas le client. Nous verrons en 8.1.3 ce que coûte cette confusion.
 
-> 💡 **Expérience ou observation ?** Dans une étude **observationnelle** (les clients des volumes précédents), on constate ce qui s'est passé : les clients « Réseaux » et « Boutique » diffèrent sans que personne ne l'ait décidé, et les différences observées peuvent venir d'autre chose que du canal. Dans une **expérience**, c'est l'expérimentateur qui **affecte** les traitements. C'est cette affectation, et surtout sa manière d'être faite, qui permet de parler de **cause** (chapitre 7 pour le cas observationnel).
+> 💡 **Expérience ou observation ?** Dans une étude **observationnelle** (les clients des chapitres précédents), on constate ce qui s'est passé : les clients « Réseaux » et « Boutique » diffèrent sans que personne ne l'ait décidé, et les différences observées peuvent venir d'autre chose que du canal. Dans une **expérience**, c'est l'expérimentateur qui **affecte** les traitements. C'est cette affectation, et surtout sa manière d'être faite, qui permet de parler de **cause** (chapitre 7 pour le cas observationnel).
 
 ### 8.1.2 Première règle : randomiser
 
-Supposons que la gérante teste deux vitrines, A et B, sans effet réel : les deux sont aussi efficaces. Elle installe A du **lundi au jeudi** et B du **vendredi au dimanche**, pendant quatre semaines. Or le week-end, la boutique vend plus (disons 60 € de plus par jour en moyenne, quel que soit l'agencement). Elle va conclure que B est meilleure : le **jour de la semaine** est un **facteur de confusion** : il influence la réponse *et* est lié à l'affectation des traitements (le chapitre 7 en donne la théorie). Voyons l'ampleur du dégât par simulation, en comparant cette affectation à une affectation **tirée au hasard** (14 jours pour A, 14 pour B), sur 2 000 expériences simulées (le programme est dans le cahier, application 8.1).
+Supposons que la gérante teste deux vitrines, A et B, sans effet réel : les deux sont aussi efficaces. Elle installe A du **lundi au jeudi** et B du **vendredi au dimanche**, pendant quatre semaines. Or le week-end, la boutique vend plus (disons 60 \$ de plus par jour en moyenne, quel que soit l'agencement). Elle va conclure que B est meilleure : le **jour de la semaine** est un **facteur de confusion** : il influence la réponse *et* est lié à l'affectation des traitements (le chapitre 7 en donne la théorie). Voyons l'ampleur du dégât par simulation, en comparant cette affectation à une affectation **tirée au hasard** (14 jours pour A, 14 pour B), sur 2 000 expériences simulées (le programme est dans le cahier, application 8.1).
 
 
-Résultat : avec l'affectation naïve, la différence B − A est **systématiquement** d'environ 60 € (le biais) et le test « détecte » un effet qui n'existe pas dans **100 %** des 2 000 expériences simulées. Avec l'affectation aléatoire, la différence est **centrée sur zéro** (−0,1 € en moyenne) et le test se trompe dans 5,2 % des cas, **exactement ce que promet son niveau** $\alpha=5\,\%$.
+Résultat : avec l'affectation naïve, la différence B − A est **systématiquement** d'environ 60 \$ (le biais) et le test « détecte » un effet qui n'existe pas dans **100 %** des 2 000 expériences simulées. Avec l'affectation aléatoire, la différence est **centrée sur zéro** (−0,1 \$ en moyenne) et le test se trompe dans 5,2 % des cas, **exactement ce que promet son niveau** $\alpha=5\,\%$.
 
 > 📐 **Pourquoi ça marche.** Quand on tire les étiquettes au hasard, le week-end a la **même chance** d'avoir reçu A ou B. Les jours « forts » se répartissent donc équitablement entre les deux traitements *en espérance* : le facteur de confusion, même **inconnu** ou **non mesuré**, cesse d'être confondu avec le traitement. C'est le seul procédé qui protège aussi contre les causes que l'on n'a pas pensé à noter. De plus, c'est le tirage au sort lui-même qui **justifie** les p-valeurs : c'est exactement la logique du test de permutation (volume I, section 3.7.4), où les étiquettes sont mélangées au hasard pour fabriquer la loi de la statistique sous l'hypothèse « aucun effet ».
 
@@ -211,7 +211,7 @@ C(agencement)[T.Vedette]         19.19
 ```
 
 
-La constante est la moyenne du groupe de référence (le premier par ordre alphabétique, « Classique »), et les autres coefficients sont les écarts à ce groupe. L'ANOVA n'est donc pas un outil à part : c'est un **cas particulier du modèle linéaire** dont les variables explicatives sont qualitatives. Cette vue unifiée sera précieuse pour les plans factoriels (8.3), où les « effets » seront exactement des coefficients.
+La constante est la moyenne du groupe de référence (le premier par ordre alphabétique, « Classique »), et les autres coefficients sont les écarts à ce groupe. L'ANOVA n'est donc pas un outil à part : c'est un **cas particulier du modèle linéaire** dont les variables explicatives sont qualitatives. Cette vue unifiée sera précieuse pour les plans factoriels (8.3), où les « effets » seront, à un facteur 2 près, des coefficients.
 
 ### 8.2.5 Vérifier les hypothèses
 
@@ -236,7 +236,7 @@ Avec $k=4$ niveaux, il y a $\binom42=6$ paires. Si l'on faisait six tests à 5 %
 - **Bonferroni** : rejeter si $p<\alpha/m$ ($m$ = nombre de comparaisons). Simple mais conservateur.
 - **Tukey HSD** (*Honestly Significant Difference*), conçu exactement pour comparer **toutes les paires de moyennes** : deux moyennes diffèrent si leur écart dépasse
 $$\text{HSD}=q_{1-\alpha;\,k,\,N-k}\sqrt{\frac{MS_W}{n}}\qquad(\text{groupes de même taille } n),$$
-où $q$ est le quantile de la **loi de l'étendue studentisée** (la loi du plus grand écart entre $k$ moyennes, divisé par son écart-type estimé). Plus on compare de groupes, plus ce seuil monte. La bibliothèque `statsmodels` fournit directement les six comparaisons, avec des intervalles de confiance simultanés :
+où $q$ est le quantile de la **loi de l'étendue studentisée** (la loi du plus grand écart entre $k$ moyennes, divisé par l'erreur-type estimée d'une moyenne). Plus on compare de groupes, plus ce seuil monte. La bibliothèque `statsmodels` fournit directement les six comparaisons, avec des intervalles de confiance simultanés :
 
 
 ```text
@@ -249,13 +249,13 @@ Par couleur     Vedette    -9.167  0.910 -45.973 27.640   False
   Par thème     Vedette   -21.533  0.410 -58.340 15.273   False
 ```
 
-Le calcul à la main (seuil $\text{HSD}=3{,}776\times\sqrt{1140/12}=36{,}8$ €) et la bibliothèque donnent les mêmes décisions. On voit aussi le prix de la prudence : avec 6 comparaisons, il faut un écart d'environ 37 € pour conclure, alors qu'un test non corrigé se contenterait d'environ 28 € (deux écarts, 28,4 et 40,7, l'auraient franchi). Après correction, un seul écart franchit la barre : le plus grand, « Par thème » contre « Classique » (écart de 40,7 €, $p$ ajustée $=0{,}025$, intervalle de confiance simultané de 3,9 à 77,5 € : l'effet est détecté, mais **très imprécis**). Avec la correction de Bonferroni (ici sur des tests de Student séparés), on arrive à la même conclusion : seul « Par thème » contre « Classique » reste significatif ($p$ brute $0{,}0055$, multipliée par 6 : $0{,}033$).
+Le calcul à la main (seuil $\text{HSD}=3{,}776\times\sqrt{1140/12}=36{,}8$ \$) et la bibliothèque donnent les mêmes décisions. On voit aussi le prix de la prudence : avec 6 comparaisons, il faut un écart d'environ 37 \$ pour conclure, alors qu'un test non corrigé se contenterait d'environ 28 \$ (deux écarts, 28,4 et 40,7, l'auraient franchi). Après correction, un seul écart franchit la barre : le plus grand, « Par thème » contre « Classique » (écart de 40,7 \$, $p$ ajustée $=0{,}025$, intervalle de confiance simultané de 3,9 à 77,5 \$ : l'effet est détecté, mais **très imprécis**). Avec la correction de Bonferroni (ici sur des tests de Student séparés), on arrive à la même conclusion : seul « Par thème » contre « Classique » reste significatif ($p$ brute $0{,}0055$, multipliée par 6 : $0{,}033$).
 
 
 > 💡 **Un contraste planifié, pour une question précise.** Si, **avant** l'expérience, la gérante s'était demandé « l'agencement *Par thème* fait-il mieux que la moyenne des trois autres ? », elle pouvait tester **un seul** contraste $c=\bar y_{\text{thème}}-\tfrac13(\bar y_{\text{classique}}+\bar y_{\text{couleur}}+\bar y_{\text{vedette}})$, avec un seul test. Un contraste est une combinaison linéaire des moyennes dont les poids somment à 0 ; son écart-type estimé est $\sqrt{MS_W\sum_i c_i^2/n_i}$, et sa statistique suit une loi de Student à $N-k$ degrés de liberté. Poser la question **avant** évite d'avoir à corriger des dizaines de comparaisons possibles.
 
 
-Le thème l'emporte d'environ 25 € sur la moyenne des trois autres ($p=0{,}032$, intervalle de 2 à 48 €). Une **seule** question posée à l'avance, donc **un seul** test, sans correction : la conclusion est plus nette que celle des six comparaisons deux à deux, mais elle n'est honnête que parce que la question a été choisie **avant** de voir les données.
+Le thème l'emporte d'environ 25 \$ sur la moyenne des trois autres ($p=0{,}032$, intervalle de 2 à 48 \$). Une **seule** question posée à l'avance, donc **un seul** test, sans correction : la conclusion est plus nette que celle des six comparaisons deux à deux, mais elle n'est honnête que parce que la question a été choisie **avant** de voir les données.
 
 
 ![Intervalles de confiance simultanés de Tukey pour les six écarts de moyennes ; seul l'écart Par thème - Classique est entièrement à droite de zéro.](figures/ch08-tukey.png)
@@ -294,7 +294,7 @@ avec les blocs                            173.640             15.228  0.000
 C'est la même mesure, les mêmes 32 ventes, et pourtant la conclusion change du tout au tout. Sans les blocs, l'effet de l'agencement est noyé dans la variabilité entre semaines (qui se retrouve dans le résidu) : le test ne détecte rien ($F=1{,}54$, $p=0{,}225$). Avec les blocs, la variabilité entre semaines est **isolée** dans sa propre ligne : le carré moyen de l'erreur s'effondre (d'environ 1 715 à 174), et l'effet de l'agencement devient très significatif ($F=15{,}2$). Le numérateur, lui, n'a pas bougé (même $SS_{\text{trait}}$) : **seul le bruit a diminué**. On quantifie le gain par l'**efficacité relative** du plan en blocs : le facteur par lequel il aurait fallu multiplier le nombre de répétitions d'un plan sans blocs pour avoir la même précision.
 
 
-Ici l'efficacité relative est d'environ **9** : un plan sans blocs aurait demandé à peu près neuf fois plus de journées par agencement (de l'ordre de 70 semaines au lieu de 8) pour atteindre la même précision. Et le seuil de Tukey n'est plus que de 18 € (contre 37 € dans l'expérience sans blocs) : avec les mêmes quatre agencements, on distingue maintenant des écarts deux fois plus petits. « Par thème » dépasse « Classique » de 43 €, « Par couleur » de 17 €, juste sous le seuil, et « Vedette » de 11 €.
+Ici l'efficacité relative est d'environ **9** : un plan sans blocs aurait demandé à peu près neuf fois plus de journées par agencement (environ $9\times8=72$ au lieu de 8, soit de l'ordre de 70 semaines à raison de 4 jours de test par semaine) pour atteindre la même précision. Et le seuil de Tukey n'est plus que de 18 \$ (contre 37 \$ dans l'expérience sans blocs) : avec les mêmes quatre agencements, on distingue maintenant des écarts deux fois plus petits. « Par thème » dépasse « Classique » de 43 \$, « Par couleur » de 17 \$, juste sous le seuil, et « Vedette » de 11 \$.
 
 > ⚠️ **Deux précautions.**
 > 1. Les blocs se **choisissent avant** l'expérience, parce qu'ils sont *connus* comme source de variabilité. On bloque sur ce qui varie beaucoup (la semaine), pas sur n'importe quoi : chaque bloc coûte des degrés de liberté à l'erreur.
@@ -302,7 +302,7 @@ Ici l'efficacité relative est d'environ **9** : un plan sans blocs aurait deman
 
 ### 8.2.9 Deux facteurs et leur interaction
 
-La gérante s'intéresse maintenant à l'**emballage** (Kraft, Tissu, Coffret) et au **canal** de la commande (Site, Réseaux). Pour chacune des 6 combinaisons, elle observe 10 commandes (60 au total) et relève le **panier** en €. On obtient un plan **factoriel $3\times2$ avec répétitions**.
+La gérante s'intéresse maintenant à l'**emballage** (Kraft, Tissu, Coffret) et au **canal** de la commande (Site, Réseaux). Pour chacune des 6 combinaisons, elle observe 10 commandes (60 au total) et relève le **panier** en \$. On obtient un plan **factoriel $3\times2$ avec répétitions**.
 
 Le modèle à deux facteurs avec interaction s'écrit
 
@@ -319,7 +319,7 @@ Coffret             69.8  60.3           65.0
 moyenne colonne     53.8  52.9           53.3
 ```
 
-Lisez les moyennes des cases : sur le **Site**, passer du Kraft au Coffret fait gagner environ 12 € ; sur le canal **Réseaux**, le gain est **deux fois plus grand** (environ 26 €). L'effet de l'emballage dépend du canal : c'est une interaction. Représentons-la, avant de la tester.
+Lisez les moyennes des cases : sur le **Site**, passer du Kraft au Coffret fait gagner environ 12 \$ ; sur le canal **Réseaux**, le gain est **deux fois plus grand** (environ 26 \$). L'effet de l'emballage dépend du canal : c'est une interaction. Représentons-la, avant de la tester.
 
 
 ![Graphique d'interaction : panier moyen selon l'emballage, une courbe par canal. Les deux courbes montent avec le niveau d'emballage mais celle du canal Réseaux monte plus fort, donc elles ne sont pas parallèles.](figures/ch08-interaction.png)
@@ -337,7 +337,7 @@ Residual               54.0  2885.656    53.438     NaN     NaN
 ```
 
 
-On lit le tableau **de bas en haut** : on teste d'abord l'**interaction**. Si elle est significative, l'interprétation des effets principaux devient **trompeuse**, car un effet principal est une moyenne sur l'autre facteur, qui peut cacher des effets de signes ou d'ampleurs différents. Ici, l'interaction est significative ; l'effet de l'emballage est très fort. En revanche, l'effet principal du **canal** est quasiment nul : ce n'est pas que le canal n'a aucune importance (il joue sur l'effet du coffret), c'est que, **en moyenne sur les emballages**, les deux canaux se compensent. C'est le piège classique. Quand il y a interaction, on étudie les **effets simples** : l'effet d'un facteur **à chaque niveau** de l'autre. Ici, l'emballage joue sur les deux canaux, mais très différemment : gain Coffret − Kraft de 12,3 € sur le Site ($F=7{,}1$, $p=0{,}003$) et de 26,3 € sur Réseaux ($F=42{,}1$, $p<0{,}0001$).
+On lit le tableau **de bas en haut** : on teste d'abord l'**interaction**. Si elle est significative, l'interprétation des effets principaux devient **trompeuse**, car un effet principal est une moyenne sur l'autre facteur, qui peut cacher des effets de signes ou d'ampleurs différents. Ici, l'interaction est significative ; l'effet de l'emballage est très fort. En revanche, l'effet principal du **canal** est quasiment nul : ce n'est pas que le canal n'a aucune importance (il joue sur l'effet du coffret), c'est que, **en moyenne sur les emballages**, les deux canaux se compensent. C'est le piège classique. Quand il y a interaction, on étudie les **effets simples** : l'effet d'un facteur **à chaque niveau** de l'autre. Ici, l'emballage joue sur les deux canaux, mais très différemment : gain Coffret − Kraft de 12,3 \$ sur le Site ($F=7{,}1$, $p=0{,}003$) et de 26,3 \$ sur Réseaux ($F=42{,}1$, $p<0{,}0001$).
 
 
 > ⚠️ **Plans déséquilibrés.** Ici, chaque case contient 10 observations (plan **équilibré**) : les sommes de carrés sont uniques et les facteurs « orthogonaux ». Quand les effectifs diffèrent selon les cases, la décomposition dépend de l'ordre des facteurs (sommes de carrés de type I, II ou III). Préférez alors l'interprétation par les **coefficients du modèle** et des tests ciblés plutôt que la lecture mécanique du tableau d'ANOVA. C'est une raison de plus de **planifier des plans équilibrés**.
@@ -350,7 +350,7 @@ $$\lambda=\frac{\sum_i n_i\tau_i^2}{\sigma^2}=N f^2,$$
 
 où $f=\sqrt{\sum_i\tau_i^2/k}\,/\,\sigma$ est l'effet de Cohen (8.2.7). La puissance est $\mathbb P\left(F>F_{1-\alpha}\right)$ sous cette loi.
 
-Reprenons l'expérience de la vitrine **telle qu'elle a été planifiée** : moyennes vraies 200, 215, 240 et 205 €, écart-type $\sigma=30$ €, 12 jours par agencement.
+Reprenons l'expérience de la vitrine **telle qu'elle a été planifiée** : moyennes vraies 200, 215, 240 et 205 \$, écart-type $\sigma=30$ \$, 12 jours par agencement.
 
 
 La puissance **prévue** était d'environ **83 %** : la formule (loi de Fisher non centrale), `statsmodels` et la simulation (5 000 expériences rejouées) s'accordent à quelques millièmes près. Avec l'effet que la gérante espérait, l'expérience de 12 jours par agencement était donc **bien dimensionnée**. Le $p=0{,}036$ observé, proche du seuil, n'a rien de contradictoire : le $F$ observé (3,10) est simplement inférieur à celui qu'on attend en moyenne avec l'effet espéré (environ $1+\lambda/(k-1)\approx5{,}2$, avec $\lambda=Nf^2\approx12{,}7$) : une fluctuation d'échantillonnage ordinaire, qui arrive environ une fois sur cinq. Et si l'effet réel n'était que **moitié moindre** que celui espéré ?
@@ -367,7 +367,7 @@ Avec un effet moitié moindre, la puissance de la même expérience tombe à **2
 
 ### 8.2.11 La même chose en R
 
-Les statisticiens utilisent souvent R pour l'ANOVA. Voici le même calcul, sur le même fichier, avec `aov` et `TukeyHSD`. C'est une bonne habitude de refaire une analyse dans un second logiciel : deux programmes écrits indépendamment qui donnent les mêmes nombres sont une vérification bien plus solide que n'importe quelle relecture. Comparez avec 8.2.3 et 8.2.6 : on doit retrouver $F=3{,}097$ avec $p=0{,}0363$ sur 3 et 44 degrés de liberté, et, pour Tukey, un écart « Par thème − Classique » de 40,7 € avec une $p$ ajustée de 0,025 (les autres comparaisons restant non significatives).
+Les statisticiens utilisent souvent R pour l'ANOVA. Voici le même calcul, sur le même fichier, avec `aov` et `TukeyHSD`. C'est une bonne habitude de refaire une analyse dans un second logiciel : deux programmes écrits indépendamment qui donnent les mêmes nombres sont une vérification bien plus solide que n'importe quelle relecture. Comparez avec 8.2.3 et 8.2.6 : on doit retrouver $F=3{,}097$ avec $p=0{,}0363$ sur 3 et 44 degrés de liberté, et, pour Tukey, un écart « Par thème − Classique » de 40,7 \$ avec une $p$ ajustée de 0,025 (les autres comparaisons restant non significatives).
 
 ```r
 d <- read.csv("donnees/ch08-vitrines.csv", fileEncoding = "UTF-8")
@@ -389,7 +389,7 @@ Le tableau d'analyse de variance est identique et `TukeyHSD` redonne les mêmes 
 
 ### 8.2.12 Ce que cachaient les données
 
-Les données étant simulées, nous connaissons la vérité (script `build/donnees_ch08.py`). Pour la vitrine, les moyennes vraies étaient **200, 215, 240 et 205 €** pour Classique, Par couleur, Par thème et Vedette, avec un bruit de 30 €. Les écarts **observés** par rapport à « Classique » dans l'expérience à 48 jours (+28, +41 et +19 € pour Par couleur, Par thème et Vedette) en sont proches mais pas identiques à ceux qui étaient programmés (+15, +40 et +5) : l'erreur d'estimation d'un écart est ici d'environ 14 € (un écart-type), et le hasard a fait **sur-estimer** l'avantage de « Par couleur » et de « Vedette ». Avec 12 jours par groupe, on ne peut espérer que des ordres de grandeur. Dans l'expérience en blocs, les effets vrais étaient $0,\ 15,\ 40,\ 5$ € et les écarts estimés sont +17, +43 et +11 €, avec une erreur d'estimation d'environ 7 €, deux fois plus petite : c'est le gain de précision apporté par les blocs. Pour l'emballage, l'interaction était programmée : le coffret apporte $+10$ € au site mais $+22$ € sur Réseaux.
+Les données étant simulées, nous connaissons la vérité (script `build/donnees_ch08.py`). Pour la vitrine, les moyennes vraies étaient **200, 215, 240 et 205 \$** pour Classique, Par couleur, Par thème et Vedette, avec un bruit de 30 \$. Les écarts **observés** par rapport à « Classique » dans l'expérience à 48 jours (+28, +41 et +19 \$ pour Par couleur, Par thème et Vedette) en sont proches mais pas identiques à ceux qui étaient programmés (+15, +40 et +5) : l'erreur d'estimation d'un écart est ici d'environ 14 \$ (un écart-type), et le hasard a fait **surestimer** l'avantage de « Par couleur » et de « Vedette ». Avec 12 jours par groupe, on ne peut espérer que des ordres de grandeur. Dans l'expérience en blocs, les effets vrais étaient $0,\ 15,\ 40,\ 5$ \$ et les écarts estimés sont +17, +43 et +11 \$, avec une erreur d'estimation d'environ 7 \$, deux fois plus petite : c'est le gain de précision apporté par les blocs. Pour l'emballage, l'interaction était programmée : le coffret apporte $+10$ \$ au site mais $+22$ \$ sur Réseaux.
 
 > ✅ **À retenir.**
 > - L'ANOVA **décompose la variabilité** : $SS_T=SS_B+SS_W$, exactement ; le test $F=MS_B/MS_W\sim\mathcal F(k-1,N-k)$ sous $H_0$ compare variabilité entre et à l'intérieur des groupes.
@@ -526,7 +526,7 @@ A:B:C   3.438        2.28  0.170
 ```
 
 
-La colonne « effet » redonne les effets du calcul à la main (au facteur de moyenne près pour $I$). Les écarts-types des effets sont **tous identiques**, comme le prédit le théorème, et valent environ 2,3 commandes (l'erreur pure vaut $s^2=20{,}80$ avec 8 degrés de liberté, soit $s=4{,}56$, et $2s/\sqrt{16}=2{,}28$). Chaque effet a **1 degré de liberté** et la même statistique $t=\text{effet}/\text{ET}$, à $N-8=8$ degrés de liberté (erreur pure). Dans un plan factoriel, la décomposition de la variance de 8.2 devient limpide : la somme de carrés de l'effet $j$ vaut $N\widehat\beta_j^{\,2}=N\cdot(\text{effet}_j/2)^2$ (par exemple $SS_B=725{,}0$ et $SS_A=219{,}8$, contre $166{,}4$ pour l'erreur pure et $1\,396{,}9$ au total ; le tableau d'analyse de variance et cette formule donnent les mêmes valeurs).
+La colonne « effet » redonne les effets du calcul à la main. Les écarts-types des effets sont **tous identiques**, comme le prédit le théorème, et valent environ 2,3 commandes (l'erreur pure vaut $s^2=20{,}80$ avec 8 degrés de liberté, soit $s=4{,}56$, et $2s/\sqrt{16}=2{,}28$). Chaque effet a **1 degré de liberté** et la même statistique $t=\text{effet}/\text{ET}$, à $N-8=8$ degrés de liberté (erreur pure). Dans un plan factoriel, la décomposition de la variance de 8.2 devient limpide : la somme de carrés de l'effet $j$ vaut $N\widehat\beta_j^{\,2}=N\cdot(\text{effet}_j/2)^2$ (par exemple $SS_B=725{,}0$ et $SS_A=219{,}8$, contre $166{,}4$ pour l'erreur pure et $1\,396{,}9$ au total ; le tableau d'analyse de variance et cette formule donnent les mêmes valeurs).
 
 
 ### 8.3.4 Lire l'expérience : quels effets comptent ?
@@ -551,7 +551,7 @@ On retrouve la même histoire qu'en 8.1.5 : l'emballage cadeau aide **surtout qu
  1  1        69.2      [63.4 ; 74.9]
 ```
 
-Le meilleur réglage prédit est « emballage cadeau **et** promotion » (69,2 commandes), mais son gain sur « promotion seule » (67,1) n'est que de 2 commandes et les deux intervalles de confiance se chevauchent largement : compte tenu du coût d'un emballage cadeau, la décision n'est pas évidente. C'est précisément le genre de conclusion nuancée que seule la prise en compte de l'interaction permet. (Un détail instructif : l'écart-type résiduel passe de 4,56 dans le modèle complet à 5,29 dans le modèle réduit, parce que les effets retirés, C et BC, sont **réels** même s'ils sont non significatifs : ils rejoignent alors l'erreur. Simplifier un modèle n'est pas gratuit.)
+Le meilleur réglage prédit est « emballage cadeau **et** promotion » (69,2 commandes), mais son gain sur « promotion seule » (67,1) n'est que de 2 commandes et les deux intervalles de confiance se chevauchent largement : compte tenu du coût d'un emballage cadeau, la décision n'est pas évidente. C'est précisément le genre de conclusion nuancée que seule la prise en compte de l'interaction permet. (Un détail instructif : l'écart-type résiduel passe de 4,56 dans le modèle complet à 5,29 dans le modèle réduit, parce que deux des effets retirés, C et BC, sont **réels** même s'ils sont non significatifs : ils rejoignent alors l'erreur. Simplifier un modèle n'est pas gratuit.)
 
 ### 8.3.5 Ce que l'expérience ne détecte pas : la leçon de la puissance
 
@@ -671,7 +671,7 @@ Une demi-fraction de résolution IV ($2^{4-1}$ avec $I=ABCD$) est un excellent c
 
 ### 8.4.4 Plus fractionnaire encore : le plan $2^{5-2}$ et le piège de la confusion
 
-Pour cinq facteurs, un plan complet demande 32 essais. Un plan à **8 essais** seulement est possible : on part du plan complet $2^3$ en A, B, C et on **définit deux facteurs de plus** par $D=AB$ et $E=AC$. C'est un plan $2^{5-2}$ (un quart de fraction). Les relations de définition sont $I=ABD$ et $I=ACE$, et **leur produit** $ABD\cdot ACE=A^2BCDE=BCDE$ est aussi une relation :
+Pour cinq facteurs, un plan complet demande 32 essais. Un plan à **8 essais** seulement est possible : on part du plan complet $2^3$ en A, B, C et on **définit deux facteurs de plus** par $D=AB$ et $E=AC$. C'est un plan $2^{5-2}$ (une fraction d'un quart). Les relations de définition sont $I=ABD$ et $I=ACE$, et **leur produit** $ABD\cdot ACE=A^2BCDE=BCDE$ est aussi une relation :
 $$I=ABD=ACE=BCDE.$$
 Le plus court mot a 3 lettres : **résolution III**. Calculons toute la structure de confusion par programme : un effet est confondu avec son produit par chaque mot, et le produit de deux ensembles de lettres est la **différence symétrique** (les lettres communes s'annulent car $L^2=I$).
 
@@ -712,13 +712,13 @@ Après le repliement, l'effet de **D** est proche de zéro et celui de l'interac
 
 ### 8.4.5 Optimiser un réglage : les surfaces de réponse
 
-Jusqu'ici, nous cherchions *quels* facteurs comptent. Voici une autre question : **quel réglage donne la meilleure réponse ?** la gérante cuit ses céramiques au four et veut maximiser le **pourcentage de pièces sans défaut**. Deux réglages continus : la **température** (autour de 1 000 °C) et la **durée** (autour de 6 heures). La **méthodologie des surfaces de réponse** (*response surface methodology*) procède par étapes :
+Jusqu'ici, nous cherchions *quels* facteurs comptent. Voici une autre question : **quel réglage donne la meilleure réponse ?** La gérante cuit ses céramiques au four et veut maximiser le **pourcentage de pièces sans défaut**. Deux réglages continus : la **température** (autour de 1 000 °C) et la **durée** (autour de 6 heures). La **méthodologie des surfaces de réponse** (*response surface methodology*) procède par étapes :
 
 1. un plan factoriel à deux niveaux **avec points au centre** pour détecter si la réponse est une surface **plane** (modèle du premier ordre) ou **courbe** ;
 2. si la surface est plane, on suit le **chemin de plus forte pente** (la direction du gradient) jusqu'à ce que la réponse cesse de monter ;
 3. au voisinage de l'optimum, la surface est **courbe** : on ajuste un modèle du **second ordre** (quadratique) avec un plan adapté, le **plan composite centré**, puis on cherche son sommet.
 
-On travaille en **unités codées** : $x_1=(\text{température}-1000)/40$ et $x_2=\text{durée}-6$, de sorte que le centre est $(0,0)$ et le cube vaut $\pm1$. Voici le plan composite centré réalisé : 4 points **factoriels** $(\pm1,\pm1)$, 4 points **axiaux** $(\pm\sqrt2,0)$ et $(0,\pm\sqrt2)$, et **5 répétitions du point central**, soit 13 essais.
+On travaille en **unités codées** : $x_1=(\text{température}-1000)/40$ et $x_2=\text{durée}-6$, de sorte que le centre est $(0,0)$ et que les coins du carré sont en $\pm1$. Voici le plan composite centré réalisé : 4 points **factoriels** $(\pm1,\pm1)$, 4 points **axiaux** $(\pm\sqrt2,0)$ et $(0,\pm\sqrt2)$, et **5 répétitions du point central**, soit 13 essais.
 
 
 > 💡 **Pourquoi ces points ?** Un plan à deux niveaux ne peut pas estimer les termes **quadratiques** $x_1^2$ et $x_2^2$ : $(\pm1)^2=1$ pour tous les points, la colonne est constante. Les **points axiaux** ($\pm\sqrt2$) et **centraux** (0) donnent trois niveaux de chaque facteur, ce qui permet de les estimer. Les **répétitions au centre** servent à estimer l'**erreur pure**, donc à tester la qualité de l'ajustement. Le choix $\alpha=\sqrt2=\sqrt[4]{n_{\text{fact}}}$ rend le plan **rotatable** : la précision de la prédiction ne dépend que de la distance au centre, pas de la direction.
@@ -726,7 +726,7 @@ On travaille en **unités codées** : $x_1=(\text{température}-1000)/40$ et $x_
 **Étape 1 : y a-t-il de la courbure ?** Avec les seuls points factoriels et centraux, on compare la moyenne des points factoriels à celle du centre : si la surface était plane, elles seraient égales en moyenne. L'écart-type est estimé par les 5 répétitions du centre.
 
 
-Le centre est **nettement au-dessus** de la moyenne des coins (83,8 % de pièces sans défaut au centre contre 74,1 % aux coins ; avec l'erreur pure estimée sur les 5 répétitions, $s=1{,}15$, la statistique vaut $t=-12{,}5$ et $p=0{,}0002$) : la réponse a un **sommet** à l'intérieur du carré, et un modèle plan serait faux. Inutile de suivre un chemin de plus forte pente : nous sommes déjà près de l'optimum, et il faut un modèle courbe.
+Le centre est **nettement au-dessus** de la moyenne des coins (83,8 % de pièces sans défaut au centre contre 74,1 % aux coins ; avec l'erreur pure estimée sur les 5 répétitions, $s=1{,}15$, la statistique vaut $t=-12{,}5$ et $p=0{,}0002$) : la réponse est **courbe**, et un modèle plan serait faux. Ce test ne prouve que la courbure ; c'est l'analyse de 8.4.7 qui confirmera qu'il y a bien un **sommet** à l'intérieur du domaine. Inutile de suivre un chemin de plus forte pente : nous sommes sans doute déjà près de l'optimum, et il faut un modèle courbe.
 
 ### 8.4.6 Ajuster le modèle quadratique
 
@@ -752,7 +752,7 @@ dtype: float64
 ```
 
 
-Les termes quadratiques et le produit $x_1x_2$ sont significatifs ($p<0{,}01$) ; l'effet linéaire de $x_2$ ne l'est pas ($p=0{,}18$). Le modèle explique $R^2=98{,}0\ \%$ de la variabilité, avec un écart-type résiduel $s=1{,}10$ sur 7 degrés de liberté. On le **garde** quand même : par le principe de hiérarchie, on ne retire pas un terme d'ordre 1 si des termes d'ordre supérieur qui le contiennent ($x_2^2$, $x_1x_2$) sont dans le modèle (retirer $\beta_2$ reviendrait à imposer que le sommet soit au centre en $x_2$, ce qui dépend du choix d'origine du codage).
+Les termes quadratiques et le produit $x_1x_2$ sont significatifs ($p<0{,}01$) ; l'effet linéaire de $x_2$ ne l'est pas ($p=0{,}18$). Le modèle explique $R^2=98{,}0\ \%$ de la variabilité, avec un écart-type résiduel $s=1{,}10$ sur 7 degrés de liberté. On le **garde** quand même : par le principe de hiérarchie, on ne retire pas un terme d'ordre 1 si des termes d'ordre supérieur qui le contiennent ($x_2^2$, $x_1x_2$) sont dans le modèle (retirer $\beta_2$ reviendrait à imposer que, pour $x_1=0$, la meilleure durée soit exactement $x_2=0$, une contrainte qui dépend du choix d'origine du codage).
 
 **Le modèle est-il adapté ?** Avec les répétitions au centre, on peut séparer le résidu en **erreur pure** (variabilité entre répétitions) et **défaut d'ajustement** (écart systématique entre le modèle et les moyennes des points) :
 $$SS_{\text{résidu}}=SS_{\text{pur}}+SS_{\text{défaut}},\qquad F=\frac{SS_{\text{défaut}}/(\text{ddl}_{\text{res}}-\text{ddl}_{\text{pur}})}{SS_{\text{pur}}/\text{ddl}_{\text{pur}}}.$$
@@ -796,7 +796,7 @@ Sur le domaine carré, l'algorithme retrouve **exactement** la grille $3\times3$
 
 ### 8.4.9 Ce que cachaient les données
 
-- **Plan $2^{4-1}$** : les effets de la demi-fraction (A, B, AB, D) sont proches de ceux du plan complet de 8.3.6, ce qui était attendu car la vérité (effets de $8$, $12$, $-6$, $5$ ; le reste nul) respecte la parcimonie. Les confusions A+BCD, etc. n'ont gêné que parce que les interactions d'ordre 3 sont réellement nulles.
+- **Plan $2^{4-1}$** : les effets de la demi-fraction (A, B, AB, D) sont proches de ceux du plan complet de 8.3.6, ce qui était attendu car la vérité (effets de $8$, $12$, $-6$, $5$ ; le reste nul) respecte la parcimonie. Les confusions A+BCD, etc. n'ont pas gêné, mais seulement parce que les interactions d'ordre 3 sont réellement nulles.
 - **Plan $2^{5-2}$** : nous avions programmé $A=6$, $B=4$, $AB=8$ et $D=0$. La fraction à 8 essais a attribué **à tort** un effet d'environ 8 à D ; le repliement l'a corrigé. La confusion n'est pas un défaut de calcul, c'est une **conséquence logique** du choix des générateurs.
 - **Surface de réponse** : le vrai modèle était $y=84+3x_1+x_2-4x_1^2-6x_2^2+2{,}5x_1x_2$, dont le sommet exact est en $(x_1,x_2)=(0{,}429;\,0{,}173)$, soit environ **1 017 °C** et **6,17 h**, avec un taux maximal de 84,7 %. Le plan à 13 essais a estimé le sommet en $(0{,}441;\,0{,}144)$, soit 1 018 °C et 6,14 h, avec un taux de 84,5 % : à environ 1 °C et 0,03 h de la vérité (1 017 °C, 6,17 h, 84,7 %). Les trois fournées de confirmation (84,1 ; 84,2 ; 83,8) tombent dans l'intervalle de prédiction. Ce niveau de précision est celui d'une expérience **bien conçue et peu bruitée** ($\sigma=0{,}9$) ; avec un bruit plus fort ou moins de répétitions au centre, le sommet estimé aurait été moins précis.
 

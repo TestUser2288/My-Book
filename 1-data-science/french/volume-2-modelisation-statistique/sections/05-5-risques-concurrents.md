@@ -16,7 +16,7 @@ On observe un seul de ces événements, **le premier**. Notons $T_1$ et $T_2$ le
 Les objets du 5.1 se généralisent :
 
 - le **risque propre à la cause $k$** (*cause-specific hazard*) :
-$$h_k(t)=\lim_{\Delta t\to0}\frac{P(t\le T<t+\Delta t,\ \text{cause}=k\mid T\ge t)}{\Delta t}\quad\text{: le taux de sortie par la cause }k\text{ parmi ceux encore là} ;$$
+$$h_k(t)=\lim_{\Delta t\to0}\frac{P(t\le T<t+\Delta t,\ \text{cause}=k\mid T\ge t)}{\Delta t}\quad\text{(taux de sortie par la cause }k\text{)} ;$$
 - le risque total $h(t)=h_1(t)+h_2(t)$ : les risques **s'additionnent**, et la survie (« rester client, quelle que soit la cause de départ ») est donc
 $$S(t)=\exp\!\Big[-\int_0^t\big(h_1(u)+h_2(u)\big)du\Big]=\exp\big[-H_1(t)-H_2(t)\big] ;$$
 - la **fonction d'incidence cumulée** (CIF) de la cause $k$ : la **probabilité** d'être sorti *par la cause $k$* avant $t$,

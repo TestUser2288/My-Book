@@ -42,20 +42,24 @@ Aux lecteurs qui ont lu le volume I, ou qui ont un bagage équivalent : algèbre
 Le volume contient six chapitres principaux, qui forment trois blocs, et trois chapitres complémentaires facultatifs. Chaque chapitre a son pendant dans le **cahier d'exercices et d'applications** du volume (voir plus bas).
 
 ```text
- BLOC A : relier des variables                  BLOC B : structures des données        BLOC C : incertitude
- ─────────────────────────────                  ──────────────────────────────         ────────────────────
- Chapitre 1 : Régression linéaire               Chapitre 3 : Analyse multivariée       Chapitre 6 : Statistique
-      │  (réponse continue)                           (beaucoup de variables,                  bayésienne et simulation
-      ▼                                                sans réponse à prédire)
- Chapitre 2 : Modèles linéaires généralisés
-      (réponse binaire, comptage, positive)         Chapitre 4 : Séries temporelles
-                                                        (observations ordonnées dans le temps)
-                                                    Chapitre 5 : Analyse de survie
-                                                        (durées, avec censure)
+ BLOC A                              BLOC B                              BLOC C
+ relier des variables                structures des données              incertitude
+ ────────────────────────────────    ────────────────────────────────    ──────────────────────
+ Chapitre 1 : Régression linéaire    Chapitre 3 : Analyse multivariée    Chapitre 6 : Statistique
+    (réponse continue)                  (beaucoup de variables,             bayésienne et
+       │                                sans réponse à prédire)             simulation
+       ▼
+ Chapitre 2 : Modèles linéaires      Chapitre 4 : Séries temporelles
+    généralisés (réponse binaire,       (observations ordonnées
+    comptage, positive)                 dans le temps)
+                                     Chapitre 5 : Analyse de survie
+                                        (durées, avec censure)
 
- ➕ Chapitre 7 : Inférence causale   ➕ Chapitre 8 : Plans d'expériences   ➕ Chapitre 9 : Statistique spatiale
+ ➕ Facultatifs : Chapitre 7 : Inférence causale
+                 Chapitre 8 : Plans d'expériences
+                 Chapitre 9 : Statistique spatiale
 
-                        Cahier : projet du volume (une étude de modélisation complète) et auto-évaluation
+ Cahier : projet du volume (une étude de modélisation complète) et auto-évaluation
 ```
 
 | Chapitre | Question centrale | Vous saurez… |
@@ -157,20 +161,20 @@ Voici les variables de `clients.csv`, avec leur type statistique, car c'est lui 
 | `date_inscription` | date | entre janvier 2019 et juin 2025 |
 | `offre_bienvenue` | binaire (0/1) | 1 si le client a reçu une offre de bienvenue ; **attribuée au hasard** |
 | `nb_commandes_an` | comptage (0, 1, 2…) | nombre de commandes sur l'année |
-| `panier_moyen` | quantitative positive | montant moyen d'une commande en € (0 si aucune commande) |
-| `depense_annuelle` | quantitative ≥ 0 | dépense totale de l'année en € : beaucoup de zéros, très asymétrique |
+| `panier_moyen` | quantitative ≥ 0 | montant moyen d'une commande en \$ (0 si aucune commande) |
+| `depense_annuelle` | quantitative ≥ 0 | dépense totale de l'année en \$ : beaucoup de zéros, très asymétrique |
 | `rachat_12m` | binaire (0/1) | le client a-t-il racheté dans les douze mois ? |
 | `duree_mois` | quantitative positive | durée de la relation, en mois, **jusqu'au départ ou jusqu'à la fin de l'observation** |
-| `churn` | binaire (0/1) | 1 : le départ a été observé ; 0 : le client est encore là au 31/12/2025, donc sa durée est **censurée** |
+| `churn` | binaire (0/1) | 1 : le départ a été observé ; 0 : aucun départ observé (le client est encore là au 31/12/2025, ou on l'a perdu de vue avant), donc sa durée est **censurée** |
 
-Cette dernière paire de colonnes, `duree_mois` et `churn`, mérite un instant. Un client inscrit en 2024 et toujours actif fin 2025 a une durée de relation d'*au moins* dix-huit mois, mais nous ne connaissons pas sa durée finale. Ignorer ces clients, ou les traiter comme s'ils étaient partis, fausserait toute analyse : c'est le sujet du chapitre 5.
+Cette dernière paire de colonnes, `duree_mois` et `churn`, mérite un instant. Un client inscrit fin juin 2024 et toujours actif fin 2025 a une durée de relation d'*au moins* dix-huit mois, mais nous ne connaissons pas sa durée finale. Ignorer ces clients, ou les traiter comme s'ils étaient partis, fausserait toute analyse : c'est le sujet du chapitre 5.
 
 
 Quelques constats guideront les choix de modèles :
 
 - **13 % des clients n'ont passé aucune commande** : la dépense annuelle contient donc beaucoup de zéros exacts ;
-- la dépense annuelle est très asymétrique : sa moyenne (247 €) dépasse nettement sa médiane (156,5 €), comme les montants du volume I ;
-- **un peu plus de la moitié des durées de relation (1 023 sur 2 000) sont censurées** : ces clients sont encore là, leur durée finale est inconnue ; 977 départs ont été observés ;
+- la dépense annuelle est très asymétrique : sa moyenne (247 \$) dépasse nettement sa médiane (156,5 \$), comme les montants du volume I ;
+- **un peu plus de la moitié des durées de relation (1 023 sur 2 000) sont censurées** : ces clients sont encore là, ou ont été perdus de vue avant la fin (section 5.1), et leur durée finale est inconnue ; 977 départs ont été observés ;
 - environ un client sur deux (50,9 %) a racheté dans les douze mois ;
 - 816 clients sont arrivés par les réseaux sociaux, 680 par le site et 504 par le magasin.
 
@@ -193,12 +197,12 @@ Les moyennes des huit notes sont toutes voisines de 3,5 (entre 3,51 et 3,64). Ma
 
 ### Les ventes mensuelles
 
-`ventes_mensuelles.csv` donne, pour chacun des 120 mois de janvier 2016 à décembre 2025, le chiffre d'affaires (`ca`, en €), le nombre de commandes, un indicateur de promotion (`promo`) et un indicateur d'arrêt d'activité (`covid`, mars à juin 2020).
+`ventes_mensuelles.csv` donne, pour chacun des 120 mois de janvier 2016 à décembre 2025, le chiffre d'affaires (`ca`, en \$), le nombre de commandes, un indicateur de promotion (`promo`) et un indicateur d'arrêt d'activité (`covid`, mars à juin 2020).
 
 
-Le chiffre d'affaires annuel passe de 12 658 € en 2016 à 27 630 € en 2025 : une croissance régulière, interrompue en 2020 (15 680 € cette année-là, contre 16 828 € en 2019). Nous décomposerons cette série (tendance, saisonnalité, bruit) au chapitre 4.
+Le chiffre d'affaires annuel passe de 12 658 \$ en 2016 à 27 630 \$ en 2025 : une croissance soutenue, interrompue en 2020 (15 680 \$ cette année-là, contre 16 828 \$ en 2019) et marquée par une pause en 2023. Nous décomposerons cette série (tendance, saisonnalité, bruit) au chapitre 4.
 
-> 📦 **Les chiffres du volume I et ceux-ci ne sont pas les mêmes, et c'est normal.** Au volume I, nous avions un échantillon de 400 commandes de l'année 2025. Ici, `ventes_mensuelles.csv` donne le chiffre d'affaires sur dix ans : l'année 2025 y est du même ordre de grandeur que les 24 098 € observés au volume I, mais les deux jeux sont indépendants. Ne cherchez pas à les rapprocher ligne à ligne.
+> 📦 **Les chiffres du volume I et ceux-ci ne sont pas les mêmes, et c'est normal.** Au volume I, nous avions un échantillon de 400 commandes de l'année 2025. Ici, `ventes_mensuelles.csv` donne le chiffre d'affaires sur dix ans : l'année 2025 y est du même ordre de grandeur que les 24 098 \$ observés au volume I, mais les deux jeux sont indépendants. Ne cherchez pas à les rapprocher ligne à ligne.
 
 ## L'environnement de travail
 
@@ -214,12 +218,12 @@ Rôle de chaque nouvelle bibliothèque :
 
 | Bibliothèque | Pour quoi faire | Chapitres |
 |---|---|---|
-| `statsmodels` | régression, GLM, séries temporelles, survie, tests : la bibliothèque statistique de référence en Python | 1 à 5 |
-| `scikit-learn` | réduction de dimension, classification, régularisation, validation croisée | 1, 3 |
+| `statsmodels` | régression, GLM, séries temporelles, survie, tests : la bibliothèque statistique de référence en Python | 1, 2, 4 à 8 |
+| `scikit-learn` | réduction de dimension, classification, régularisation, validation croisée | 1, 2, 3, 7 |
 | `lifelines` | analyse de survie (certaines fonctions seulement dans ce livre) | 5 |
 | `arch` | modèles GARCH | 4 |
 
-Pour les lecteurs de R, les paquets `MASS`, `lme4`, `mgcv`, `survival` et `forecast` sont utilisés pour **comparer** certains résultats avec ceux de Python : c'est une excellente façon de vérifier qu'on a bien compris le modèle, puisque deux logiciels indépendants doivent donner les mêmes nombres.
+Pour les lecteurs de R, les paquets `lme4`, `mgcv`, `survival`, `cmprsk` et `forecast` sont utilisés pour **comparer** certains résultats avec ceux de Python : c'est une excellente façon de vérifier qu'on a bien compris le modèle, puisque deux logiciels indépendants doivent donner les mêmes nombres.
 
 Les sorties de ce livre ont été produites avec les versions suivantes :
 
@@ -246,7 +250,7 @@ scikit-learn: 1.9.1
 
 Au volume I, vous avez appris à **décrire** des données (chapitre 3 : moyennes, corrélations) et à **comparer** des groupes (tests de Student, de Welch). Mais la gérante pose rarement des questions aussi simples. Elle demande plutôt :
 
-- « **Combien** dépense un client de plus de 50 ans acquis par Réseaux, *par rapport à* un client de 30 ans acquis en boutique ? »
+- « **Combien** dépense un client de 50 ans acquis par Réseaux, *par rapport à* un client de 30 ans acquis en boutique ? »
 - « Quand je dis que les clients Réseaux dépensent moins, est-ce vraiment le **canal**, ou est-ce parce qu'ils sont plus jeunes ? »
 - « Si je ne connais que l'âge et le canal d'un nouveau client, **quel panier** puis-je prévoir ? Avec quelle marge d'erreur ? »
 
@@ -263,11 +267,11 @@ Pour répondre, il faut un outil qui relie **une quantité à expliquer** à **p
 
 > 💡 **Le fil conducteur : le panier des clients de la boutique.** Nous travaillons sur **2 000 clients** de la boutique, observés sur une année (âge, canal d'acquisition, ville, dépenses, etc.) et, pour certains, leur réponse à un petit questionnaire de satisfaction. Ces données sont **simulées** (graine fixe) : ainsi, nous connaissons la vérité, et nous pourrons à la fin de l'étude **vérifier** que la méthode la retrouve. C'est un luxe que la vie réelle n'offre jamais, et il rend très instructif l'examen de ce que la régression fait bien… ou moins bien.
 
-> 📦 **Les fichiers de données.** Ce chapitre lit `donnees/clients.csv` (un client par ligne) et, à partir de 1.4, `donnees/enquete_satisfaction.csv` (réponses à huit questions de satisfaction). Au 1.7, un petit jeu supplémentaire (`donnees/ch01-relais.csv`, 30 points relais) est simulé avec une graine fixe : le fichier est fourni.
+> 📦 **Les fichiers de données.** Ce chapitre lit `donnees/clients.csv` (un client par ligne), au 1.3 `donnees/ventes_mensuelles.csv` (120 mois de ventes) et, à partir de 1.4, `donnees/enquete_satisfaction.csv` (réponses à huit questions de satisfaction). Au 1.7, un petit jeu supplémentaire (`donnees/ch01-relais.csv`, 30 points relais) est simulé avec une graine fixe : le fichier est fourni.
 
 > 💡 **Outils, et place du code.** Nous utilisons `statsmodels` (le module de référence pour les modèles statistiques en Python : tableaux de résultats, tests, diagnostics), `numpy` (pour recalculer à la main), `scikit-learn` (pour la régularisation) et `matplotlib`. Quelques calculs en R (`lm`, `lme4`) ont servi à vérifier que l'on obtient exactement les mêmes nombres dans l'autre grand langage de la statistique (section 4.2 du volume I). Dans ce livre, le code n'apparaît que lorsqu'il montre **comment utiliser un outil** : les vérifications numériques, les simulations et les figures sont produites par du code caché (mais exécuté, donc reproductible : il est dans les sources du dépôt) et leurs résultats sont cités dans le texte. Les applications complètes, pas à pas, sont dans le **cahier** du volume.
 
-> 🧭 **Notations.** Nous écrivons les vecteurs en gras minuscule ($\mathbf y$, $\boldsymbol\beta$), les matrices en gras majuscule ($\mathbf X$), $n$ pour le nombre d'observations et $p$ pour le nombre de **colonnes** de $\mathbf X$ (constante comprise). Si l'algèbre linéaire vous semble lointaine, relisez les sections 1.1.2 (matrices) et 1.1.3 (valeurs propres) du volume I ; pour la minimisation d'une fonction, le chapitre 1.3 du même volume.
+> 🧭 **Notations.** Nous écrivons les vecteurs en gras minuscule ($\mathbf y$, $\boldsymbol\beta$), les matrices en gras majuscule ($\mathbf X$), $n$ pour le nombre d'observations et $p$ pour le nombre de **colonnes** de $\mathbf X$ (constante comprise). Si l'algèbre linéaire vous semble lointaine, relisez les sections 1.1.2 (matrices) et 1.1.3 (valeurs propres) du volume I ; pour la minimisation d'une fonction, la section 1.3 du même volume.
 
 
 ## 1.1 Le modèle linéaire et les moindres carrés
@@ -276,9 +280,9 @@ Pour répondre, il faut un outil qui relie **une quantité à expliquer** à **p
 
 ### 1.1.1 Un exemple minuscule, entièrement à la main
 
-La gérante a noté, pour quatre commandes, le **nombre d'articles** et le **montant total** en € :
+La gérante a noté, pour quatre commandes, le **nombre d'articles** et le **montant total** en \$ :
 
-| Commande | Articles $x$ | Montant $y$ (€) |
+| Commande | Articles $x$ | Montant $y$ (\$) |
 |---|---|---|
 | A | 1 | 22 |
 | B | 2 | 41 |
@@ -302,7 +306,7 @@ Le déterminant de $\mathbf X^\top\mathbf X$ vaut $4\times30-10\times10=20$, don
 $$(\mathbf X^\top\mathbf X)^{-1}=\frac1{20}\begin{pmatrix}30&-10\\-10&4\end{pmatrix},\qquad
 \hat{\boldsymbol\beta}=\frac1{20}\begin{pmatrix}30\cdot208-10\cdot618\\-10\cdot208+4\cdot618\end{pmatrix}=\frac1{20}\begin{pmatrix}60\\392\end{pmatrix}=\begin{pmatrix}3\\19{,}6\end{pmatrix}.$$
 
-La meilleure droite est donc $\hat y=3+19{,}6\,x$ : un coût fixe de 3 € et 19,60 € par article. Les valeurs ajustées sont $22{,}6;\ 42{,}2;\ 61{,}8;\ 81{,}4$, et les **résidus** (écarts entre le réel et l'ajusté) valent $-0{,}6;\ -1{,}2;\ +4{,}2;\ -2{,}4$. Leur somme est nulle, et la somme de leurs carrés vaut $0{,}36+1{,}44+17{,}64+5{,}76=25{,}2$. Un calcul sur ordinateur confirme ces valeurs.
+La meilleure droite est donc $\hat y=3+19{,}6\,x$ : un coût fixe de 3 \$ et 19,60 \$ par article. Les valeurs ajustées sont $22{,}6;\ 42{,}2;\ 61{,}8;\ 81{,}4$, et les **résidus** (écarts entre le réel et l'ajusté) valent $-0{,}6;\ -1{,}2;\ +4{,}2;\ -2{,}4$. Leur somme est nulle, et la somme de leurs carrés vaut $0{,}36+1{,}44+17{,}64+5{,}76=25{,}2$. Un calcul sur ordinateur confirme ces valeurs.
 
 
 En pratique, un logiciel ne calcule pas l'inverse de $\mathbf X^\top\mathbf X$ : il **résout** le système $\mathbf X^\top\mathbf X\,\boldsymbol\beta=\mathbf X^\top\mathbf y$, ce qui est plus rapide et surtout **plus précis** (c'est la leçon de la section 1.5.4 du volume I sur le conditionnement). Voyons le résultat en image.
@@ -310,7 +314,7 @@ En pratique, un logiciel ne calcule pas l'inverse de $\mathbf X^\top\mathbf X$ :
 
 ![Quatre commandes, la droite des moindres carrés et les résidus (segments verticaux). La droite est celle qui minimise la somme des carrés de ces segments.](figures/ch01-droite-4-points.png)
 
-> 🧪 **Deux propriétés à remarquer.** (1) La somme des résidus est nulle (aux erreurs d'arrondi près). (2) Le produit $\mathbf X^\top\mathbf e$ est nul : les résidus sont *orthogonaux* à chaque colonne de $\mathbf X$. Nous les démontrons en 1.1.3 et 1.1.4, et elles joueront un rôle central.
+> 🧪 **Deux propriétés à remarquer.** (1) La somme des résidus est nulle (aux erreurs d'arrondi près). (2) Le produit $\mathbf X^\top\mathbf e$ est nul, où $\mathbf e$ est le vecteur des résidus : les résidus sont *orthogonaux* à chaque colonne de $\mathbf X$. Nous les démontrons en 1.1.3, et elles joueront un rôle central.
 
 
 ### 1.1.2 Le modèle linéaire : ce que l'on suppose
@@ -323,7 +327,7 @@ Ici $\mathbf X$ est la **matrice de plan d'expérience** (en anglais *design mat
 
 Pour que les formules qui suivent aient un sens statistique, on fait des **hypothèses**. Nous les numérotons, car nous y reviendrons tout le chapitre :
 
-| | Hypothèse | Ce qu'elle dit | Ce dont elle sert |
+| | Hypothèse | Ce qu'elle dit | À quoi elle sert |
 |---|---|---|---|
 | **H1** | **Linéarité** | $\mathbb E[y_i\mid x_i]$ est une combinaison linéaire des **paramètres** $\beta_j$ | l'espérance de $\mathbf y$ est $\mathbf X\boldsymbol\beta$ |
 | **H2** | **Rang plein** | les colonnes de $\mathbf X$ sont linéairement indépendantes ($\operatorname{rang}\mathbf X=p$, donc $n\ge p$) | $\mathbf X^\top\mathbf X$ est inversible : $\hat{\boldsymbol\beta}$ existe et est unique |
@@ -347,7 +351,7 @@ $$S(\boldsymbol\beta)=\|\mathbf y-\mathbf X\boldsymbol\beta\|^2=(\mathbf y-\math
 > $$\nabla S(\boldsymbol\beta)=-2\,\mathbf X^\top\mathbf y+2\,\mathbf X^\top\mathbf X\,\boldsymbol\beta .$$
 > En un minimum, le gradient s'annule, d'où les **équations normales** :
 > $$\boxed{\;\mathbf X^\top\mathbf X\,\hat{\boldsymbol\beta}=\mathbf X^\top\mathbf y\;}$$
-> **C'est bien un minimum, et il est unique.** La matrice hessienne de $S$ est $2\mathbf X^\top\mathbf X$. Pour tout vecteur $\mathbf v\neq\mathbf 0$, $\mathbf v^\top\mathbf X^\top\mathbf X\mathbf v=\|\mathbf X\mathbf v\|^2\ge0$, et cette quantité est **strictement positive** si $\mathbf X\mathbf v\neq\mathbf 0$, ce qui est garanti par H2 (colonnes indépendantes). Donc le hessien est définie positive : $S$ est **strictement convexe** (volume I, section 1.3.2), elle possède un unique point critique, et c'est son minimum global. Sous H2, $\mathbf X^\top\mathbf X$ est inversible et $\hat{\boldsymbol\beta}=(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top\mathbf y$. $\square$
+> **C'est bien un minimum, et il est unique.** La matrice hessienne de $S$ est $2\mathbf X^\top\mathbf X$. Pour tout vecteur $\mathbf v\neq\mathbf 0$, $\mathbf v^\top\mathbf X^\top\mathbf X\mathbf v=\|\mathbf X\mathbf v\|^2\ge0$, et cette quantité est **strictement positive** si $\mathbf X\mathbf v\neq\mathbf 0$, ce qui est garanti par H2 (colonnes indépendantes). Donc la hessienne est définie positive : $S$ est **strictement convexe** (volume I, section 1.3.2), elle possède un unique point critique, et c'est son minimum global. Sous H2, $\mathbf X^\top\mathbf X$ est inversible et $\hat{\boldsymbol\beta}=(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top\mathbf y$. $\square$
 
 Deux conséquences immédiates. La $j$-ième équation normale s'écrit $\mathbf x_j^\top(\mathbf y-\mathbf X\hat{\boldsymbol\beta})=0$, soit
 
@@ -434,7 +438,7 @@ On peut montrer que $R^2$ est le **carré de la corrélation** entre $\mathbf y$
 
 ### 1.1.7 Première étude : le panier des clients de la boutique
 
-Passons aux données de la boutique (simulées, rappelons-le) : 2 000 clients. La gérante s'intéresse au **panier moyen** (en €) des clients qui ont commandé au moins une fois dans l'année.
+Passons aux données de la boutique (simulées, rappelons-le) : 2 000 clients. La gérante s'intéresse au **panier moyen** (en \$) des clients qui ont commandé au moins une fois dans l'année.
 
 
 Sur les 2 000 clients, 260 (13 %) n'ont passé aucune commande. Leur panier moyen est égal à 0 par convention : ce 0 ne signifie pas « panier nul » mais « pas de panier ». Nous les **écartons** de cette étude (c'est une décision de périmètre, comme celle du projet du volume I) ; la section 2.6 du chapitre suivant apprendra à traiter ensemble les clients actifs et les autres.
@@ -450,7 +454,7 @@ Il reste 1 740 clients actifs. Le panier est nettement **asymétrique** (queue v
 
 Avec `statsmodels`, le modèle s'écrit en une ligne : la formule `log_panier ~ a` se lit « log-panier expliqué par `a` », et la constante est ajoutée automatiquement. Le tableau de résultats donne, pour chaque coefficient, l'estimation, son erreur standard, une statistique $t$, une p-valeur et un intervalle de confiance à 95 % : nous en comprendrons chaque colonne au 1.2. Retenons pour l'instant l'**interprétation** :
 
-- La **constante** vaut environ 4,03 : un client de 36 ans a un log-panier de 4,03, soit un panier typique de $e^{4{,}03}\approx56$ €.
+- La **constante** vaut environ 4,03 : un client de 36 ans a un log-panier de 4,03, soit un panier typique de $e^{4{,}03}\approx56$ \$.
 - Le coefficient de **`a`** vaut environ 0,009 : chaque année d'âge supplémentaire est associée à une hausse de **0,9 %** du panier ($\log$ y augmente de 0,009, donc $y$ est multiplié par $e^{0{,}009}\approx1{,}009$).
 - Le $R^2$ est faible (environ 5,5 %) : l'âge à lui seul explique peu de choses, ce qui n'a rien de surprenant.
 
@@ -484,12 +488,12 @@ dtype: float64
 
 Voici comment lire chaque coefficient (le tableau complet donne en plus erreurs standard et intervalles ; le $R^2$ est de 16,6 %) :
 
-- **Constante** (≈ 4,22) : le log-panier d'un client de **36 ans acquis en boutique** (modalité de référence, âge à 0 après centrage), soit $e^{4{,}22}\approx68$ €.
+- **Constante** (≈ 4,22) : le log-panier d'un client de **36 ans acquis en boutique** (modalité de référence, âge à 0 après centrage), soit $e^{4{,}22}\approx68$ \$.
 - **`C(canal)[T.Site]`** (≈ −0,16) : à âge égal, un client acquis par le site a un log-panier inférieur de 0,16 à celui d'un client de la boutique. En pourcentage : $e^{-0{,}157}\approx0{,}855$, soit un panier **environ 14,5 % plus petit**.
 - **`C(canal)[T.Réseaux]`** (≈ −0,34) : $e^{-0{,}34}\approx0{,}71$ : à âge égal, un panier **29 % plus petit** qu'en boutique.
 - **`a`** (≈ 0,009) : à canal égal, +0,9 % de panier par année d'âge.
 
-Et le $R^2$ a presque triplé par rapport au modèle précédent (de 5,5 % à 16,6 %). C'est la réponse à la première question de la gérante : *à âge égal*, un client Réseaux dépense environ 29 % de moins qu'un client de la boutique.
+Et le $R^2$ a triplé par rapport au modèle précédent (de 5,5 % à 16,6 %). C'est la réponse à la deuxième question de la gérante : *à âge égal*, un client Réseaux dépense encore environ 29 % de moins qu'un client de la boutique ; ce n'est donc pas qu'une affaire d'âge.
 
 > 🧪 **Un détail d'interprétation fréquemment raté.** Les coefficients se lisent **à l'intérieur du modèle**. Le coefficient de l'âge ne dit pas « l'effet de l'âge sur le panier » dans l'absolu, mais « l'effet de l'âge **quand on compare des clients de même canal** ». C'est le sens de l'expression **« toutes choses égales par ailleurs »**. Ici, le coefficient de l'âge change à peine entre `m1` et `m2` car l'âge et le canal sont presque indépendants dans nos données ; s'ils étaient liés (par exemple si Réseaux attirait surtout les jeunes), le coefficient de l'âge dans `m1` mélangerait l'effet de l'âge et l'effet du canal, et il changerait nettement. Ce mélange, c'est la **confusion**.
 
@@ -520,12 +524,12 @@ Le choix d'une transformation modifie l'**interprétation** des coefficients. Vo
 > ⚠️ **« ≈ 100 β % » n'est vrai que pour les petits coefficients.** Pour $\beta=-0{,}34$ (Réseaux), l'approximation donne −34 %, alors que la variation exacte est $100(e^{-0{,}34}-1)\approx-28{,}8$ %. Au-delà de $|\beta|\approx0{,}1$, utilisez toujours $e^\beta-1$.
 
 
-**Prédire en échelle d'origine : le piège de la rétro-transformation.** Le modèle prédit un **log**-panier. Pour revenir en euros, on pense à prendre l'exponentielle : $\hat y=e^{\hat\mu}$. Mais $e^{\hat\mu}$ est la prédiction de la **médiane** du panier, pas de sa **moyenne**, à cause de l'asymétrie de la loi log-normale.
+**Prédire en échelle d'origine : le piège de la rétro-transformation.** Le modèle prédit un **log**-panier. Pour revenir en dollars, on pense à prendre l'exponentielle : $\hat y=e^{\hat\mu}$. Mais $e^{\hat\mu}$ est la prédiction de la **médiane** du panier, pas de sa **moyenne**, à cause de l'asymétrie de la loi log-normale.
 
 > 📐 **Rétro-transformation.** Si $\log y\sim\mathcal N(\mu,\sigma^2)$, alors $\mathbb E[y]=e^{\mu+\sigma^2/2}$ (c'est la fonction génératrice des moments de la loi normale : $\mathbb E[e^{Z}]=e^{\mu+\sigma^2/2}$ pour $Z\sim\mathcal N(\mu,\sigma^2)$), alors que la médiane est $e^\mu$. Pour prédire la **moyenne** d'un panier, il faut donc multiplier $e^{\hat\mu}$ par un facteur correctif $e^{s^2/2}$ (ou, sans supposer la normalité, par le facteur « de Duan » $\frac1n\sum_ie^{\hat\varepsilon_i}$).
 
 
-La moyenne observée est nettement plus proche des prédictions **corrigées** que de $e^{\hat\mu}$ : ignorer la correction conduit à sous-estimer systématiquement le panier moyen (ici de plusieurs euros), ce qui, multiplié par des milliers de clients, devient un manque à gagner dans un budget prévisionnel.
+Prenons les clients de la boutique d'environ 36 ans. La moyenne observée (74,33 \$) est nettement plus proche des prédictions **corrigées** (72,91 \$ et 72,96 \$) que de $e^{\hat\mu}$ (68,08 \$) : ignorer la correction conduit à sous-estimer systématiquement le panier moyen (ici de plusieurs dollars), ce qui, multiplié par des milliers de clients, devient un manque à gagner dans un budget prévisionnel.
 
 ### 1.1.9 Interactions : quand un effet dépend d'un autre
 
@@ -544,7 +548,7 @@ a:C(canal)[T.Réseaux]     0.0005      0.002      0.235      0.814      -0.004  
 =========================================================================================
 ```
 
-L'écriture `a * C(canal)` signifie `a + C(canal) + a:C(canal)`. Les deux lignes `a:C(canal)[T.…]` mesurent la **différence de pente** de l'âge entre le canal considéré et la boutique. Si ces coefficients sont proches de zéro (et statistiquement indiscernables de zéro, ce que nous formaliserons par un test $F$ au 1.2.4), le modèle sans interaction suffit. Nous verrons au 1.4 comment choisir objectivement entre `m2` et `m3`.
+L'écriture `a * C(canal)` signifie `a + C(canal) + a:C(canal)`. Les deux lignes `a:C(canal)[T.…]` mesurent la **différence de pente** de l'âge entre le canal considéré et la boutique. Si ces coefficients sont proches de zéro (et statistiquement indiscernables de zéro, ce que nous formaliserons par un test $F$ au 1.2.3), le modèle sans interaction suffit. Nous verrons au 1.4 comment choisir objectivement entre `m2` et `m3`.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.1 et 1.2, exercices 1.1 à 1.3 et 1.9.
 
@@ -555,7 +559,7 @@ L'écriture `a * C(canal)` signifie `a + C(canal) + a:C(canal)`. Les deux lignes
 > - Sous H1-H4 : $\hat{\boldsymbol\beta}$ est sans biais, de variance $\sigma^2(\mathbf X^\top\mathbf X)^{-1}$, et **le meilleur estimateur linéaire sans biais** (Gauss-Markov). On estime $\sigma^2$ par $\text{SCR}/(n-p)$.
 > - $R^2=1-\text{SCR}/\text{SCT}$ mesure la part de variance expliquée ; il ne peut qu'augmenter avec le nombre de variables (préférer $R^2$ ajusté pour comparer).
 > - Une variable qualitative entre par des **indicatrices** (une modalité de référence) ; un coefficient se lit « toutes choses égales par ailleurs » (Frisch-Waugh-Lovell).
-> - Avec $\log y$, un coefficient $\beta$ correspond à un effet multiplicatif $e^\beta$ ; pour prédire la **moyenne** en euros, corrigez la rétro-transformation.
+> - Avec $\log y$, un coefficient $\beta$ correspond à un effet multiplicatif $e^\beta$ ; pour prédire la **moyenne** en dollars, corrigez la rétro-transformation.
 
 
 ## 1.2 Inférence sur les coefficients
@@ -601,7 +605,7 @@ Chaque colonne a ainsi une origine claire : l'erreur standard vient de $s\sqrt{c
 
 Le **test de Student** d'un coefficient teste $H_0:\beta_j=0$ contre $H_1:\beta_j\neq0$ : « une fois les autres variables prises en compte, cette variable apporte-t-elle une information ? ». La statistique est $t_j=\hat\beta_j/\operatorname{se}(\hat\beta_j)$, et on rejette $H_0$ au niveau 5 % si $|t_j|>t_{n-p,\,0{,}975}\approx1{,}96$.
 
-Dans le tableau précédent, les trois coefficients du canal et de l'âge ont des $|t|$ très supérieurs à 1,96 (la plus petite valeur, pour l'âge, est de l'ordre de 11) : les p-valeurs sont minuscules : elles s'affichent `0.000` dans le tableau de `statsmodels` (ce qui signifie « inférieur à 0,0005 », et non « exactement nul »), et `0.0` dans notre tableau arrondi à quatre décimales.
+Dans le tableau précédent, les trois coefficients du canal et de l'âge ont des $|t|$ très supérieurs à 1,96 (la plus petite valeur, pour le Site, est de l'ordre de 7), donc les p-valeurs sont minuscules : elles s'affichent `0.000` dans le tableau de `statsmodels` (ce qui signifie « inférieur à 0,0005 », et non « exactement nul »), et `0.0` dans notre tableau arrondi à quatre décimales.
 
 > ⚠️ **Rappels du volume I, appliqués ici.** (1) Une p-valeur n'est **pas** la probabilité que $H_0$ soit vraie (3.5.2). (2) « Significatif » n'est pas « important » (3.5.3) : avec 1 740 clients, même un très petit effet serait détecté. Il faut donc toujours lire **l'estimation et son intervalle**, pas seulement le test. (3) Si l'on teste beaucoup de coefficients, il faut se méfier des faux positifs (3.5.5) : nous y reviendrons au 1.4.
 
@@ -648,7 +652,7 @@ Deux questions très différentes se cachent derrière « prédire » :
 > $$\text{IC de la moyenne :}\ \ \hat y_0\pm t_{n-p,\,0{,}975}\;s\sqrt{h_0},\qquad\text{intervalle de prédiction :}\ \ \hat y_0\pm t_{n-p,\,0{,}975}\;s\sqrt{1+h_0}.$$
 > Dans le second cas, l'erreur de prévision est $y_0-\hat y_0=\varepsilon_0-\mathbf x_0^\top(\hat{\boldsymbol\beta}-\boldsymbol\beta)$ : somme de deux termes **indépendants** ($\varepsilon_0$ est un nouveau bruit, indépendant de l'échantillon), d'où la variance $\sigma^2(1+h_0)$.
 
-**À la main, sur les quatre commandes du 1.1.1.** Quel montant prévoir pour une commande de **5 articles** ? On a $\hat y_0=3+19{,}6\times5=101$ €, $s^2=\text{SCR}/(n-p)=25{,}2/2=12{,}6$, et $\mathbf x_0=(1,5)^\top$ donne $h_0=\frac1{20}(30-2\cdot10\cdot5+4\cdot25)=\frac{30}{20}=1{,}5$ (calcul avec $(\mathbf X^\top\mathbf X)^{-1}=\frac1{20}\begin{pmatrix}30&-10\\-10&4\end{pmatrix}$). Avec $n-p=2$ degrés de liberté, $t_{2,\,0{,}975}\approx4{,}303$ : IC de la moyenne $101\pm4{,}303\sqrt{12{,}6\times1{,}5}\approx101\pm18{,}7$ ; intervalle de prédiction $101\pm4{,}303\sqrt{12{,}6\times2{,}5}\approx101\pm24{,}2$. Le logiciel donne les mêmes bornes : de 82,3 à 119,7 pour la moyenne, de 76,9 à 125,2 pour une observation.
+**À la main, sur les quatre commandes du 1.1.1.** Quel montant prévoir pour une commande de **5 articles** ? On a $\hat y_0=3+19{,}6\times5=101$ \$, $s^2=\text{SCR}/(n-p)=25{,}2/2=12{,}6$, et $\mathbf x_0=(1,5)^\top$ donne $h_0=\frac1{20}(30-2\cdot10\cdot5+4\cdot25)=\frac{30}{20}=1{,}5$ (calcul avec $(\mathbf X^\top\mathbf X)^{-1}=\frac1{20}\begin{pmatrix}30&-10\\-10&4\end{pmatrix}$). Avec $n-p=2$ degrés de liberté, $t_{2,\,0{,}975}\approx4{,}303$ : IC de la moyenne $101\pm4{,}303\sqrt{12{,}6\times1{,}5}\approx101\pm18{,}7$ ; intervalle de prédiction $101\pm4{,}303\sqrt{12{,}6\times2{,}5}\approx101\pm24{,}1$. Le logiciel donne les mêmes bornes : de 82,3 à 119,7 pour la moyenne, de 76,9 à 125,1 pour une observation.
 
 
 Ces intervalles sont énormes parce que $n=4$ et que $x_0=5$ est **hors de la plage** des données ($1$ à $4$) : $h_0=1{,}5$ est grand. C'est une propriété générale : $h_0$ **croît quand $\mathbf x_0$ s'éloigne du centre des données**, si bien que l'incertitude explose en **extrapolation**.
@@ -660,7 +664,7 @@ Ces intervalles sont énormes parce que $n=4$ et que $x_0=5$ est **hors de la pl
 
 Deux observations. La bande de **confiance** est étroite et se resserre autour de l'âge moyen (là où $h_0$ est minimal), tout en s'évasant aux âges extrêmes. La bande de **prédiction** est quasi parallèle à la droite et très large : elle est dominée par le terme « $1$ » (le bruit individuel), que **rien** ne peut réduire, même avec un échantillon infini. Retenons : *on peut connaître très précisément le panier moyen d'un groupe, et pourtant prévoir très mal le panier d'un individu*.
 
-En euros, il suffit d'appliquer l'exponentielle aux bornes (la transformation est croissante). Voici, pour un client Réseaux de 25 ans, l'appel de `statsmodels` qui fournit tout :
+En dollars, il suffit d'appliquer l'exponentielle aux bornes (la transformation est croissante). Voici, pour un client Réseaux de 25 ans, l'appel de `statsmodels` qui fournit tout :
 
 ```python
 profil = pd.DataFrame({"a": [25 - 36], "canal": pd.Categorical(["Réseaux"], categories=["Boutique", "Site", "Réseaux"])})
@@ -679,11 +683,11 @@ obs_ci_upper   4.510
 ```
 
 
-Le log-panier prédit vaut 3,783, soit un panier **médian** de 43,9 € (intervalle de confiance à 95 % : de 42,5 à 45,4 €) ; un nouveau client Réseaux de 25 ans aura, avec 95 % de confiance, un panier entre 21,2 et 91,0 €. Remarquez le vocabulaire : l'exponentielle des bornes de l'IC de $\mathbb E[\log y]$ donne un intervalle pour la **médiane** de $y$ (et non pour sa moyenne, cf. 1.1.8). L'intervalle de prédiction, lui, se transforme sans difficulté, car il concerne une observation.
+Le log-panier prédit vaut 3,783, soit un panier **médian** de 43,9 \$ (intervalle de confiance à 95 % : de 42,5 à 45,4 \$) ; un nouveau client Réseaux de 25 ans aura, avec 95 % de confiance, un panier entre 21,2 et 91,0 \$. Remarquez le vocabulaire : l'exponentielle des bornes de l'IC de $\mathbb E[\log y]$ donne un intervalle pour la **médiane** de $y$ (et non pour sa moyenne, cf. 1.1.8). L'intervalle de prédiction, lui, se transforme sans difficulté, car il concerne une observation.
 
 ### 1.2.5 Vérifier la théorie par simulation : la couverture des intervalles
 
-Tout ceci repose sur H1-H5. Que vaut vraiment « 95 % de confiance » ? Vérifions-le comme on vérifie un théorème : en **répétant l'expérience** un grand nombre de fois quand on connaît la vérité. Utilisons le plan d'expérience réel $\mathbf X$ de `m2` (mêmes 1 740 clients), des coefficients vrais $\boldsymbol\beta^\star$ choisis par nous, un bruit normal d'écart-type 0,37, et générons 4 000 jeux de données. Pour chacun, nous construisons l'intervalle à 95 % du coefficient de Réseaux et vérifions s'il contient la vraie valeur.
+Tout ceci repose sur H1-H5. Que vaut vraiment « 95 % de confiance » ? Vérifions-le comme on vérifie un théorème : en **répétant l'expérience** un grand nombre de fois quand on connaît la vérité. Utilisons le plan d'expérience réel $\mathbf X$ de `m2` (mêmes 1 740 clients), des coefficients vrais $\boldsymbol\beta^\star$ choisis par nous, un bruit normal d'écart-type 0,37, et générons 4 000 jeux de données. Pour chacun, nous construisons l'intervalle à 95 % de chaque coefficient et vérifions s'il contient la vraie valeur.
 
 
 Les intervalles à 95 % couvrent la vraie valeur dans environ 95 % des jeux de données (94,4 %, 95,1 %, 94,8 % et 95,0 % pour les quatre coefficients), et la statistique $t$ centrée sur la vérité se comporte comme une loi de Student (moyenne nulle, écart-type voisin de 1). Quand l'hypothèse nulle est vraie, le test $t$ à 5 % se trompe dans environ 5 % des cas : c'est exactement ce que promet la théorie. **Mais** n'oublions pas que cette simulation **respecte** H1 à H5 par construction. Dans la vraie vie, la couverture dépend de la qualité du modèle : c'est tout l'objet de la section 1.3.
@@ -720,7 +724,7 @@ Un client Réseaux de 50 ans dépense donc, en moyenne géométrique, environ **
 
 > 💡 **Intuition.** Un logiciel produit un tableau de coefficients quoi qu'on lui donne, même si le modèle est absurde. Les p-valeurs et les intervalles du 1.2 ne valent **que si les hypothèses H1 à H5 sont à peu près vraies**. Faire des diagnostics, c'est la visite médicale du modèle : on regarde ce qui reste *après* l'ajustement (les résidus), parce que les erreurs d'un modèle bien spécifié ne doivent contenir **aucune structure**. Si l'on voit une courbe, un entonnoir ou un point isolé dans les résidus, c'est que le modèle a raté quelque chose.
 
-Nous reprenons les données des sections précédentes (modèles `m2` sur le log du panier et `m_niv` sur le panier en euros) et nous chargeons en plus les **ventes mensuelles** de la boutique (120 mois), qui nous serviront de deuxième terrain d'observation.
+Nous reprenons les données des sections précédentes (modèles `m2` sur le log du panier et `m_niv` sur le panier en dollars) et nous chargeons en plus les **ventes mensuelles** de la boutique (120 mois), qui nous serviront de deuxième terrain d'observation.
 
 
 ### 1.3.1 Les résidus : brut, standardisé, studentisé
@@ -739,10 +743,10 @@ Un point à fort levier « attire » la droite vers lui : son résidu est mécan
 | **standardisé** (*studentisé en interne*) | $r_i=\dfrac{\hat\varepsilon_i}{s\sqrt{1-h_{ii}}}$ | variance ≈ 1 pour tous : comparable |
 | **studentisé externe** | $t_i=\dfrac{\hat\varepsilon_i}{s_{(i)}\sqrt{1-h_{ii}}}$ | $s_{(i)}$ = écart-type estimé **sans** l'observation $i$ ; suit exactement une loi $t_{n-p-1}$ si le modèle est correct : sert à **tester** si $i$ est aberrante |
 
-Sur les quatre commandes du 1.1.1 (leviers 0,7 ; 0,3 ; 0,3 ; 0,7, résidus bruts −0,6 ; −1,2 ; +4,2 ; −2,4, écart-type résiduel $s=\sqrt{12{,}6}\approx3{,}55$), la formule donne les résidus standardisés hmtBc0{,}309$ ; hmtBc0{,}404$ ; {,}414$ ; hmtBc1{,}234$ ; `statsmodels` retrouve exactement les mêmes valeurs. On voit que le dernier point (levier 0,7) a un résidu brut de −2,4 qui, une fois standardisé, pèse presque autant que celui du point C.
+Sur les quatre commandes du 1.1.1 (leviers 0,7 ; 0,3 ; 0,3 ; 0,7, résidus bruts −0,6 ; −1,2 ; +4,2 ; −2,4, écart-type résiduel $s=\sqrt{12{,}6}\approx3{,}55$), la formule donne les résidus standardisés $-0{,}309$ ; $-0{,}404$ ; $+1{,}414$ ; $-1{,}234$ ; `statsmodels` retrouve exactement les mêmes valeurs. On voit que le dernier point (levier 0,7) a un résidu brut de −2,4 qui, une fois standardisé, pèse presque autant que celui du point C.
 
 
-Pour le résidu studentisé externe, on n'a pas besoin de refaire $n$ régressions : $s_{(i)}^2=\big(\text{SCR}-\hat\varepsilon_i^2/(1-h_{ii})\big)/(n-p-1)$ (résultat classique, que `statsmodels` utilise aussi). Nous le vérifierons en 1.3.4 sur un exemple plus fourni. Sur ces *quatre* points, il est d'ailleurs dégénéré pour la commande C : les trois autres points $(1,22),(2,41),(4,79)$ sont **exactement alignés** (pente 19), donc $s_{(C)}=0$ et la statistique serait infinie. C'est une bonne illustration de ce qu'un test d'aberrance demande plus de points que cela.
+Pour le résidu studentisé externe, on n'a pas besoin de refaire $n$ régressions : $s_{(i)}^2=\big(\text{SCR}-\hat\varepsilon_i^2/(1-h_{ii})\big)/(n-p-1)$ (résultat classique, que `statsmodels` utilise aussi). Nous le vérifierons en 1.3.4 sur un exemple plus fourni. Sur ces *quatre* points, il est d'ailleurs dégénéré pour la commande C : les trois autres points $(1,22),(2,41),(4,79)$ sont **exactement alignés** (pente 19), donc $s_{(C)}=0$ et la statistique serait infinie. C'est une bonne illustration du fait qu'un test d'aberrance demande plus de points que cela.
 
 ### 1.3.2 Les graphiques de résidus : voir avant de tester
 
@@ -752,12 +756,12 @@ Trois graphiques suffisent à repérer l'essentiel :
 2. **Diagramme quantile-quantile (Q-Q) des résidus standardisés** : les points doivent suivre la diagonale si les erreurs sont normales (H5). Une queue relevée indique une asymétrie ou des valeurs extrêmes.
 3. **Échelle-position** ($\sqrt{|r_i|}$ contre valeurs ajustées) : une tendance croissante confirme une variance non constante.
 
-Mettons en concurrence **deux modèles pour le même phénomène** : le panier en euros (`m_niv`) et son logarithme (`m2`). Le premier est celui que l'on écrirait « naturellement » ; le second celui que nous avons choisi en 1.1.7 parce que le panier est asymétrique. Les diagnostics vont nous dire si ce choix était justifié.
+Mettons en concurrence **deux modèles pour le même phénomène** : le panier en dollars (`m_niv`) et son logarithme (`m2`). Le premier est celui que l'on écrirait « naturellement » ; le second celui que nous avons choisi en 1.1.7 parce que le panier est asymétrique. Les diagnostics vont nous dire si ce choix était justifié.
 
 
-![Diagnostics comparés. Ligne du haut : modèle sur le panier en € (résidus asymétriques, dispersion croissante, queue lourde à droite). Ligne du bas : modèle sur le log du panier (nuage homogène, points alignés sur la diagonale). La courbe orange est un lissage local.](figures/ch01-diagnostics-niveau-log.png)
+![Diagnostics comparés. Ligne du haut : modèle sur le panier en \$ (résidus asymétriques, dispersion croissante, queue lourde à droite). Ligne du bas : modèle sur le log du panier (nuage homogène, points alignés sur la diagonale). La courbe orange est un lissage local ; dans les diagrammes Q-Q, la droite orange est la diagonale.](figures/ch01-diagnostics-niveau-log.png)
 
-La différence est nette. Pour le panier en euros (ligne du haut), les résidus sont très **asymétriques** : une nuée de points très hauts (jusqu'à 7 écarts-types), mais aucun point aussi bas, et le diagramme Q-Q montre une **queue droite très relevée** et une queue gauche trop courte. La dispersion augmente aussi avec la valeur ajustée : le lissage de l'échelle-position monte de 0,6 à 0,85 environ (l'entonnoir est modeste à l'œil, mais le test de Breusch-Pagan, ci-dessous, ne s'y trompe pas). Pour le log du panier (ligne du bas), le nuage est homogène, le lissage orange reste plat, et les points suivent la diagonale. La transformation logarithmique n'était donc pas un détail esthétique : elle rend le modèle **valide**.
+La différence est nette. Pour le panier en dollars (ligne du haut), les résidus sont très **asymétriques** : une nuée de points très hauts (jusqu'à 7 écarts-types), mais aucun point aussi bas, et le diagramme Q-Q montre une **queue droite très relevée** et une queue gauche trop courte. La dispersion augmente aussi avec la valeur ajustée : le lissage de l'échelle-position monte de 0,6 à 0,85 environ (l'entonnoir est modeste à l'œil, mais le test de Breusch-Pagan, ci-dessous, ne s'y trompe pas). Pour le log du panier (ligne du bas), le nuage est homogène, le lissage orange reste plat, et les points suivent la diagonale. La transformation logarithmique n'était donc pas un détail esthétique : elle rend le modèle **valide**.
 
 > 💡 **Pourquoi le log résout le problème.** Quand les effets sont **multiplicatifs** ($y=\mu\cdot\eta$ avec $\eta$ un facteur aléatoire autour de 1), l'écart-type de $y$ est proportionnel à sa moyenne $\mu$ : les gros paniers fluctuent plus que les petits, exactement l'entonnoir observé. En passant au logarithme, $\log y=\log\mu+\log\eta$ : le bruit devient **additif** et de variance constante.
 
@@ -765,12 +769,12 @@ La différence est nette. Pour le panier en euros (ligne du haut), les résidus 
 
 Des tests formalisent ce que l'œil voit.
 
-**Variance non constante : le test de Breusch-Pagan.** Idée : si la variance dépend des variables explicatives, alors les carrés des résidus $\hat\varepsilon_i^2$ (estimations grossières de la variance) doivent être **prévisibles** à partir de $\mathbf X$. On régresse donc $\hat\varepsilon_i^2$ sur les mêmes variables ; si cette régression a un $R^2$ non négligeable, on rejette l'homoscédasticité. La statistique est $\text{LM}=n\,R^2_{\text{aux}}\sim\chi^2_{p-1}$ sous $H_0$ (variance constante). Calculons-la à la main pour les deux modèles et comparons à `statsmodels` :
+**Variance non constante : le test de Breusch-Pagan.** Idée : si la variance dépend des variables explicatives, alors les carrés des résidus $\hat\varepsilon_i^2$ (estimations grossières de la variance) doivent être **prévisibles** à partir de $\mathbf X$. On régresse donc $\hat\varepsilon_i^2$ sur les mêmes variables ; si cette régression a un $R^2$ non négligeable, on rejette l'homoscédasticité. La statistique est $\text{LM}=n\,R^2_{\text{aux}}\sim\chi^2_{p-1}$ sous $H_0$ (variance constante), pour $n$ grand. Calculons-la à la main pour les deux modèles et comparons à `statsmodels` :
 
 
-Pour le modèle en euros, `LM` vaut 35,9 (p-valeur de $8\times10^{-8}$) : l'homoscédasticité est nettement rejetée ; pour le modèle en logarithme, `LM` vaut 1,92 (p-valeur de 0,59) : on ne la rejette pas. Le calcul à la main coïncide avec celui de `statsmodels`.
+Pour le modèle en dollars, `LM` vaut 35,9 (p-valeur de $8\times10^{-8}$) : l'homoscédasticité est nettement rejetée ; pour le modèle en logarithme, `LM` vaut 1,92 (p-valeur de 0,59) : on ne la rejette pas. Le calcul à la main coïncide avec celui de `statsmodels`.
 
-**Normalité des erreurs.** Le test de Shapiro-Wilk et celui de Jarque-Bera (fondé sur l'asymétrie et l'aplatissement, volume I, section 3.7.5) comparent les résidus à une loi normale. Avec un grand $n$, ils détectent des écarts minuscules sans importance pratique : le diagramme Q-Q reste l'outil principal. Ici, l'asymétrie des résidus vaut 1,40 en euros (excès d'aplatissement de 3,84) contre 0,11 (−0,06) en logarithme ; les deux tests rejettent très nettement la normalité pour le modèle en euros (p-valeurs inférieures à $10^{-28}$) et ne la rejettent pas pour le modèle en logarithme (0,23 et 0,16).
+**Normalité des erreurs.** Le test de Shapiro-Wilk et celui de Jarque-Bera (fondé sur l'asymétrie et l'aplatissement, volume I, section 3.7.5) comparent les résidus à une loi normale. Avec un grand $n$, ils détectent des écarts minuscules sans importance pratique : le diagramme Q-Q reste l'outil principal. Ici, l'asymétrie des résidus vaut 1,40 en dollars (excès d'aplatissement de 3,84) contre 0,11 (−0,06) en logarithme ; les deux tests rejettent très nettement la normalité pour le modèle en dollars (p-valeurs inférieures à $10^{-28}$) et ne la rejettent pas pour le modèle en logarithme (0,23 et 0,16).
 
 
 **Autocorrélation des erreurs (H4 : erreurs non corrélées).** Quand les observations sont ordonnées dans le temps, les erreurs successives peuvent se ressembler. Le test de **Durbin-Watson** mesure cela : $\text{DW}=\dfrac{\sum_{i\ge2}(\hat\varepsilon_i-\hat\varepsilon_{i-1})^2}{\sum_i\hat\varepsilon_i^2}\approx2(1-\hat\rho)$, où $\hat\rho$ est l'autocorrélation d'ordre 1 des résidus. Une valeur proche de 2 indique l'absence d'autocorrélation ; **inférieure à 2**, une autocorrélation positive. Les clients n'ont pas d'ordre naturel, donc ce test n'a pas de sens pour eux : utilisons plutôt les ventes mensuelles, avec le modèle d'une **tendance simple** $\text{ventes}_t=\beta_0+\beta_1 t+\varepsilon_t$, en niveau puis en logarithme.
@@ -778,7 +782,7 @@ Pour le modèle en euros, `LM` vaut 35,9 (p-valeur de $8\times10^{-8}$) : l'homo
 
 ![À gauche : les résidus du modèle de tendance sur le log des ventes forment des vagues saisonnières (ils ne sont pas du bruit pur). À droite : leur autocorrélation, avec des pics très nets aux décalages 12, 24 et 36 mois.](figures/ch01-residus-ventes.png)
 
-Le $R^2$ du modèle en log est un peu meilleur, et c'est le seul des deux dont la variance est constante (Breusch-Pagan : $p=0{,}889$, contre $0{,}004$ en niveau). La valeur de Durbin-Watson, identique pour les deux modèles à deux décimales près (ce n'est pas une erreur de copie : la même structure temporelle persiste dans les deux jeux de résidus), est nettement inférieure à 2 : les erreurs sont **positivement autocorrélées** ($\hat\rho\approx0{,}22$ d'un mois sur le suivant). Mais la figure raconte une histoire bien plus riche que ce seul nombre. Le test de Durbin-Watson ne regarde que le **décalage d'un mois** ; or le graphique d'autocorrélation (à droite) montre trois pics très nets aux décalages **12, 24 et 36 mois** (autour de 0,6), et des creux négatifs vers 10 et 22 mois. La cause est identifiable : la **saisonnalité annuelle** (le pic de décembre revient chaque année), absente du modèle de tendance, se retrouve intégralement dans les résidus. Un seul test peut donc passer à côté d'une structure massive : *regardez toujours l'autocorrélation complète*.
+Les deux $R^2$ sont voisins (et ne se comparent pas directement, car la réponse n'est pas la même : le chiffre d'affaires dans un cas, son logarithme dans l'autre), mais seul le modèle en log a une variance constante (Breusch-Pagan : $p=0{,}889$, contre $0{,}004$ en niveau). La valeur de Durbin-Watson, identique pour les deux modèles à deux décimales près (ce n'est pas une erreur de copie : la même structure temporelle persiste dans les deux jeux de résidus), est nettement inférieure à 2 : les erreurs sont **positivement autocorrélées** ($\hat\rho\approx0{,}22$ d'un mois sur le suivant). Mais la figure raconte une histoire bien plus riche que ce seul nombre. Le test de Durbin-Watson ne regarde que le **décalage d'un mois** ; or le graphique d'autocorrélation (à droite) montre trois pics très nets aux décalages **12, 24 et 36 mois** (autour de 0,6), et des creux négatifs vers 10 et 22 mois. La cause est identifiable : la **saisonnalité annuelle** (le pic de décembre revient chaque année), absente du modèle de tendance, se retrouve intégralement dans les résidus. Un seul test peut donc passer à côté d'une structure massive : *regardez toujours l'autocorrélation complète*.
 
 Quand H4 (erreurs non corrélées) est violée, les estimations restent sans biais, mais **les erreurs standard sont fausses** (en général trop optimistes) : les p-valeurs du 1.2 ne sont plus fiables. La remédiation n'est pas un bricolage de régression ordinaire, mais les **modèles de séries temporelles** du chapitre 4 (section 4.1 : autocorrélation et décomposition saisonnière ; section 4.2 : ARIMA saisonniers).
 
@@ -790,7 +794,7 @@ Certaines observations pèsent beaucoup plus que d'autres dans l'ajustement. Il 
 
 - Un **point aberrant** (*outlier*) a un résidu **grand** : il est mal expliqué par le modèle.
 - Un point à **fort levier** (*leverage*) a des valeurs de $\mathbf x$ **inhabituelles** (loin du centre des données) : il *peut* tirer la droite vers lui.
-- Un point **influent** change **beaucoup** les résultats quand on le retire. Il est typiquement à la fois aberrant *et* à fort levier.
+- Un point **influent** change **beaucoup** les résultats quand on le retire. Il a typiquement un fort levier *et* s'écarte de la tendance des autres.
 
 > 📐 **Le levier.** $h_{ii}=\mathbf x_i^\top(\mathbf X^\top\mathbf X)^{-1}\mathbf x_i$ est le $i$-ième élément diagonal de $\mathbf H$. Comme $\hat y_i=\sum_jh_{ij}y_j$, on a $\partial\hat y_i/\partial y_i=h_{ii}$ : c'est **le poids de $y_i$ dans sa propre prédiction**. Propriétés : $\tfrac1n\le h_{ii}\le1$ (avec constante) et $\sum_ih_{ii}=\operatorname{tr}\mathbf H=p$, donc le levier moyen vaut $p/n$. Règle empirique : un levier supérieur à $2p/n$ est « élevé ».
 >
@@ -805,7 +809,7 @@ Sur ces six points, la pente vaut 1,03 avec les six points et 1,99 sans le sixi�
 
 ![Un point à fort levier (rouge, x = 12) tire la droite orange vers lui. Sans ce point, la droite bleue suit le reste du nuage, et prévoit environ 24 en x = 12.](figures/ch01-levier.png)
 
-Remarquez la leçon, qui surprend toujours : **le point influent a un résidu petit**. Comme la droite est tirée vers lui, son résidu brut est modeste (voyez la ligne des résidus), alors qu'il est très loin de ce que la tendance des cinq autres points prévoyait. C'est son **levier** (proche de 0,9, très au-dessus de la moyenne $p/n\approx0{,}33$) et sa **distance de Cook** qui le trahissent. Un diagnostic fondé sur les seuls résidus l'aurait laissé passer. Et la formule de Cook, retrouvée ici par réajustement sans chaque point, confirme le raccourci.
+Remarquez la leçon, qui surprend toujours : **le point influent a un résidu brut petit**. Comme la droite est tirée vers lui, son résidu brut est modeste (−1,07, plus petit en valeur absolue que ceux de deux des autres points), alors qu'il est très loin de ce que la tendance des cinq autres points prévoyait. C'est son **levier** (proche de 0,9, très au-dessus de la moyenne $p/n\approx0{,}33$) et sa **distance de Cook** qui le trahissent. Un diagnostic fondé sur les seuls résidus bruts l'aurait laissé passer. Et la formule de Cook, retrouvée ici par réajustement sans chaque point, confirme le raccourci.
 
 **Sur les clients de la boutique.** Appliquons ces outils au modèle `m2`. Avec 1 740 clients, un seul client ne pèse presque rien :
 
@@ -825,7 +829,7 @@ Aucun client n'a un levier ou une distance de Cook préoccupants : le plus grand
 - Le seuil « $D_i>4/n$ » est une **règle de dépistage**, pas un test : avec $n$ grand elle signale toujours quelques points (ici environ 5 % des clients), simplement parce que certains points sont toujours un peu plus éloignés que d'autres. Ce qui compte est qu'**aucun** ne soit isolé du lot. Regardez les valeurs, pas seulement le seuil.
 - Le test des résidus studentisés externes, ajusté pour le nombre de tests (correction de **Bonferroni**, volume I, section 3.5.5), est un vrai test de « valeur aberrante » : la plus grande valeur absolue (environ 3,73) a une p-valeur brute de 0,0002, mais parmi 1 740 observations on s'attend à de telles valeurs : une fois la correction de Bonferroni appliquée, la p-valeur ajustée est de 0,35, rien de significatif.
 
-> 💡 **Que faire d'une observation influente ?** Ne la supprimez **pas** automatiquement. (1) Vérifiez qu'il ne s'agit pas d'une **erreur de saisie** (un panier de 5 000 € au lieu de 50). (2) Si elle est authentique, regardez comment les conclusions changent **avec et sans** elle, et rapportez les deux. (3) Si elle représente un phénomène réel mais rare, envisagez une méthode **robuste** (section 1.6). Retirer un point « parce qu'il gêne » est l'une des formes les plus courantes de falsification involontaire.
+> 💡 **Que faire d'une observation influente ?** Ne la supprimez **pas** automatiquement. (1) Vérifiez qu'il ne s'agit pas d'une **erreur de saisie** (un panier de 5 000 \$ au lieu de 50). (2) Si elle est authentique, regardez comment les conclusions changent **avec et sans** elle, et rapportez les deux. (3) Si elle représente un phénomène réel mais rare, envisagez une méthode **robuste** (section 1.6). Retirer un point « parce qu'il gêne » est l'une des formes les plus courantes de falsification involontaire.
 
 ### 1.3.5 La multicolinéarité : quand deux variables disent la même chose
 
@@ -864,7 +868,7 @@ Pour `m_niv`, nous avons vu que le défaut est net. Trois remèdes :
 Comparons, pour `m_niv`, les erreurs standard classiques, robustes (HC3), et celles d'un bootstrap des couples (qui ne fait aucune hypothèse sur la variance) :
 
 
-Les erreurs standard robustes sont plus proches du bootstrap que les erreurs classiques pour la constante, le coefficient du Site et celui de Réseaux : la formule classique **sous-estimait** l'incertitude de ces coefficients (de 12 % environ pour la constante et le Site : pour le Site, 1,52 par la formule classique, 1,69 en robuste et 1,66 par bootstrap). Pour le coefficient de l'âge, tout concorde. L'écart n'est pas énorme, mais il va dans le sens qu'annonce la théorie. Dans les modèles où l'hétéroscédasticité est plus forte, il peut être considérable.
+Les erreurs standard robustes sont plus proches du bootstrap que les erreurs classiques pour la constante, le coefficient du Site et celui de Réseaux : la formule classique **sous-estimait** l'incertitude de ces coefficients (de 10 à 12 % pour la constante et le Site : pour le Site, 1,52 par la formule classique, 1,69 en robuste et 1,66 par bootstrap). Pour le coefficient de l'âge, tout concorde. L'écart n'est pas énorme, mais il va dans le sens que confirme le bootstrap. Dans les modèles où l'hétéroscédasticité est plus forte, il peut être considérable.
 
 ### 1.3.7 Courbure et variables manquantes : lire les graphiques de résidus partiels
 
@@ -881,7 +885,7 @@ Le lissage orange épouse la droite bleue : la linéarité en l'âge est accepta
 
 > ✅ **À retenir (1.3).**
 > - Les résidus d'un bon modèle ne contiennent **aucune structure**. Regardez : résidus contre ajustées (courbure, entonnoir), Q-Q (normalité), échelle-position (variance).
-> - $\operatorname{Var}(\hat\varepsilon_i)=\sigma^2(1-h_{ii})$ : on **standardise** (ou studentise) les résidus avant de les comparer. Un point à fort levier a un résidu brut **petit** : ne vous fiez pas aux seuls résidus.
+> - $\operatorname{Var}(\hat\varepsilon_i)=\sigma^2(1-h_{ii})$ : on **standardise** (ou studentise) les résidus avant de les comparer. Un point à fort levier a tendance à avoir un résidu brut **petit** : ne vous fiez pas aux seuls résidus.
 > - **Levier** $h_{ii}$ (valeurs inhabituelles de $\mathbf x$), **résidu** (écart à la prédiction) et **influence** (changement des résultats si on retire le point, **distance de Cook**) sont trois notions distinctes. Ne supprimez jamais un point sans enquêter.
 > - **VIF** $=1/(1-R_j^2)$ mesure l'inflation de variance due à la colinéarité ; **centrer** avant de créer des puissances.
 > - Si la variance n'est pas constante : transformer (log), changer de famille (GLM), ou corriger les erreurs standard (**sandwich**, HC3). Si les erreurs sont **autocorrélées** (séries temporelles) : chapitre 4.
@@ -890,7 +894,7 @@ Le lissage orange épouse la droite bleue : la linéarité en l'âge est accepta
 
 ## 1.4 Sélection de variables et comparaison de modèles
 
-> 💡 **Intuition.** Face à dix variables possibles, laquelle garder ? Tout garder semble prudent, mais chaque variable inutile ajoute du **bruit** à l'estimation (les erreurs standard grossissent) et peut conduire à des prédictions pires que celles d'un modèle plus simple. À l'inverse, oublier une variable utile introduit un **biais**. Choisir un modèle, c'est trouver le bon compromis entre **trop simple** (qui rate des effets réels) et **trop complexe** (qui s'ajuste au hasard de l'échantillon, c'est le *surajustement*). Il existe pour cela des outils objectifs : des critères d'information (AIC, BIC), la validation croisée, des tests emboîtés.
+> 💡 **Intuition.** Face à dix variables possibles, lesquelles garder ? Tout garder semble prudent, mais chaque variable inutile ajoute du **bruit** à l'estimation (les erreurs standard grossissent) et peut conduire à des prédictions pires que celles d'un modèle plus simple. À l'inverse, oublier une variable utile peut introduire un **biais**. Choisir un modèle, c'est trouver le bon compromis entre **trop simple** (qui rate des effets réels) et **trop complexe** (qui s'ajuste au hasard de l'échantillon, c'est le *surajustement*). Il existe pour cela des outils objectifs : des critères d'information (AIC, BIC), la validation croisée, des tests emboîtés.
 
 Pour avoir plus de variables à départager, nous ajoutons aux données précédentes les **notes de l'enquête de satisfaction** (`donnees/enquete_satisfaction.csv`) : 60 % des clients y ont répondu (au hasard), avec huit questions notées de 1 à 5. Les questions q1 à q4 portent sur les **produits**, q5 à q8 sur le **service et la livraison** ; nous en tirons deux scores moyens.
 
@@ -982,7 +986,7 @@ Lisons ce tableau avec méthode.
 
 - Le **$R^2$ et le RMSE d'apprentissage** s'améliorent (ou restent égaux) à chaque ajout de variables : ils recommandent toujours le modèle le plus gros (M7). Pas un critère de sélection.
 - Les **critères corrigés** (AIC, BIC, $R^2$ ajusté, validation croisée) arrêtent leur progression bien avant. Retenez l'ordre de grandeur : l'ajout du **score produit** (M2 → M3) est un gain énorme, l'ajout du **score service** (M3 → M4) est marginal, et tout ce qui vient après (ville, offre, âge², interactions) n'apporte **rien** (voire détériore).
-- Le **BIC**, plus sévère, désigne le modèle **M3**. Les autres critères (AIC, $R^2$ ajusté, PRESS, validation croisée) désignent **M4**, qui ajoute le score service, mais **de justesse** : l'AIC de M4 est inférieur de 1,6 point à celui de M3 (différence inférieure à 2 : négligeable, selon la règle du 1.4.2), et le RMSE de validation croisée passe de 0,3478 à 0,3474. M3 et M4 prédisent donc pratiquement aussi bien ; à prédiction égale, on **préfère le plus simple** (principe de parcimonie), ce que fait le BIC. Les trois mesures hors échantillon (PRESS, CV10) sont très proches l'une de l'autre, ce qui rassure sur la fiabilité du classement.
+- Le **BIC**, plus sévère, désigne le modèle **M3**. Les autres critères (AIC, $R^2$ ajusté, PRESS, validation croisée) désignent **M4**, qui ajoute le score service, mais **de justesse** : l'AIC de M4 est inférieur de 1,6 point à celui de M3 (différence inférieure à 2 : négligeable, selon la règle du 1.4.2), et le RMSE de validation croisée passe de 0,3478 à 0,3474. M3 et M4 prédisent donc pratiquement aussi bien ; à prédiction égale, on **préfère le plus simple** (principe de parcimonie), ce que fait le BIC. Les deux mesures hors échantillon (PRESS et CV10) sont très proches l'une de l'autre, ce qui rassure sur la fiabilité du classement.
 
 **Les tests emboîtés** (1.2.3) répondent à des questions précises sur des modèles qui se contiennent :
 
@@ -1020,16 +1024,16 @@ score_produit                 0.1557    0.1255     0.1859     NaN               
 ```
 
 
-Les effets du **canal** et de l'**âge** sont retrouvés : les intervalles à 95 % contiennent les vraies valeurs (−0,17 pour le Site, −0,34 pour Réseaux, +0,008 par année d'âge). La méthode a bien écarté les variables **sans effet réel** (ville, offre, courbure, interactions : dans le modèle « tout » M7, leurs p-valeurs vont de 0,30 à 0,93). L'intercept ne se compare pas directement, car dans M3 il correspond à un score produit de 0 (une valeur impossible sur une échelle de 1 à 5) : un bon exemple de la nécessité de **centrer** les variables pour interpréter la constante.
+Les effets du **canal** et de l'**âge** sont retrouvés : les intervalles à 95 % contiennent les vraies valeurs (−0,17 pour le Site, −0,34 pour Réseaux, +0,008 par année d'âge). La méthode a bien écarté les variables **sans effet réel** (ville, offre, courbure, interactions : dans le modèle « tout » M7, leurs p-valeurs vont de 0,30 à 0,97). L'intercept ne se compare pas directement, car dans M3 il correspond à un score produit de 0 (une valeur impossible sur une échelle de 1 à 5) : un bon exemple de la nécessité de **centrer** les variables pour interpréter la constante.
 
-Reste le cas du **score service** : il n'a aucun effet direct dans le vrai modèle du panier, et pourtant l'AIC et la validation croisée le **gardent**, de justesse, avec une $t$-statistique voisine de 1,9. C'est la **conséquence mécanique** de la corrélation entre les facteurs « produit » et « service » dans la population (corrélation de 0,3 entre $F_1$ et $F_2$) : le score de service est un peu informatif sur $F_1$, donc sur le panier. Et c'est un rappel qu'**une association n'est pas un effet**.
+Reste le cas du **score service** : il n'a aucun effet direct dans le vrai modèle du panier, et pourtant l'AIC et la validation croisée le **gardent**, de justesse, avec une $t$-statistique voisine de 1,9. Une explication plausible est la corrélation entre les facteurs « produit » et « service » dans la population (corrélation de 0,3 entre $F_1$ et $F_2$) : comme le score produit mesure $F_1$ imparfaitement, le score de service apporte un peu d'information supplémentaire sur $F_1$, donc sur le panier. C'est aussi un rappel qu'**une association n'est pas un effet**.
 
-**Un dernier point, sur le score produit.** Le vrai effet est de **0,12 par écart-type de $F_1$**. Or le coefficient estimé (0,15 environ) est un effet **par point de note**, ce qui est autre chose : la note moyenne est un reflet **imparfait** de $F_1$ (chaque question est bruitée). Un calcul direct à partir de la façon dont les notes ont été simulées (générateur `build/donnees2.py` : $q_j\approx3{,}6+0{,}95\,(\lambda_jF_1+\sqrt{1-\lambda_j^2}\,\eta_j)$, avec des poids $\lambda_j=0{,}8;\,0{,}7;\,0{,}75;\,0{,}6$) permet de prédire le coefficient attendu **par point de note** :
+**Un dernier point, sur le score produit.** Le vrai effet est de **0,12 par écart-type de $F_1$**. Or le coefficient estimé (0,16 environ) est un effet **par point de note**, ce qui est autre chose : la note moyenne est un reflet **imparfait** de $F_1$ (chaque question est bruitée). Un calcul direct à partir de la façon dont les notes ont été simulées (générateur `build/donnees2.py` : $q_j\approx3{,}6+0{,}95\,(\lambda_jF_1+\sqrt{1-\lambda_j^2}\,\eta_j)$, avec des poids $\lambda_j=0{,}8;\,0{,}7;\,0{,}75;\,0{,}6$) permet de prédire le coefficient attendu **par point de note** :
 
 
-La valeur attendue tombe **à l'intérieur** de l'intervalle de confiance. La **fiabilité** (la part de la variance de la note qui provient du vrai facteur, environ 0,8) est une notion générale : quand une variable explicative est mesurée avec du bruit, son coefficient est **atténué** par rapport à l'effet de la grandeur « vraie » (*erreur de mesure*) ; ici, la conversion d'échelle (par point de note plutôt que par écart-type de $F_1$) cache cet effet, mais il est bien là.
+La valeur attendue (0,143) tombe **à l'intérieur** de l'intervalle de confiance (0,125 à 0,186). La **fiabilité** (la part de la variance de la note qui provient du vrai facteur, environ 0,8) est une notion générale : quand une variable explicative est mesurée avec du bruit, son coefficient est **atténué** par rapport à l'effet de la grandeur « vraie » (*erreur de mesure*) ; ici, la conversion d'échelle (par point de note plutôt que par écart-type de $F_1$) cache cet effet, mais il est bien là.
 
-> 🧪 **Une dernière subtilité (hors programme, mais honnête).** Nous n'observons le panier que pour les clients **actifs** (ayant commandé), et l'activité dépend elle-même de $F_1$ dans la simulation (le goût pour les produits augmente le nombre de commandes). En ne gardant que les clients actifs, nous opérons une **sélection** qui peut biaiser légèrement la relation entre les notes et le panier. Le biais est ici faible et invisible dans les intervalles ; mais en pratique, restreindre un échantillon sur une variable liée à la réponse est une source classique de biais, que la section 2.6 (modèles à zéros excédentaires) permettra de traiter proprement.
+> 🧪 **Une dernière subtilité (hors programme, mais honnête).** Nous n'observons le panier que pour les clients **actifs** (ayant commandé), et l'activité dépend elle-même de $F_1$ dans la simulation (le goût pour les produits augmente le nombre de commandes). En ne gardant que les clients actifs, nous opérons une **sélection** qui peut biaiser légèrement la relation entre les notes et le panier. Le biais est ici faible et invisible dans les intervalles ; mais en pratique, restreindre un échantillon sur une variable liée à la réponse est une source classique de biais, et la section 2.6 (modèles à zéros excédentaires) montrera comment modéliser ensemble clients actifs et inactifs.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.6 et 1.7, exercice 1.7.
 
@@ -1061,7 +1065,7 @@ Le **paramètre de régularisation** $\lambda$ règle la sévérité de la laiss
 > $$(\mathbf X^\top\mathbf X+\lambda\mathbf I)\,\hat{\boldsymbol\beta}_{\text{ridge}}=\mathbf X^\top\mathbf y\quad\Longrightarrow\quad\hat{\boldsymbol\beta}_{\text{ridge}}=(\mathbf X^\top\mathbf X+\lambda\mathbf I)^{-1}\mathbf X^\top\mathbf y .$$
 > Pour $\lambda>0$, $\mathbf X^\top\mathbf X+\lambda\mathbf I$ est **toujours inversible** (ses valeurs propres sont $\ge\lambda>0$), même si $\mathbf X$ n'est pas de rang plein ou si $p>n$ : la régularisation résout aussi le problème de la colinéarité parfaite.
 
-Deux règles pratiques, essentielles : (1) **la constante n'est pas pénalisée** (on centre simplement $\mathbf y$ et les colonnes de $\mathbf X$) ; (2) **il faut standardiser les variables** (moyenne 0, écart-type 1) : sinon la pénalité frappe plus les variables exprimées dans de petites unités (un âge en années contre un revenu en milliers d'euros) et le résultat dépend des unités choisies.
+Deux règles pratiques, essentielles : (1) **la constante n'est pas pénalisée** (on centre simplement $\mathbf y$ et les colonnes de $\mathbf X$) ; (2) **il faut standardiser les variables** (moyenne 0, écart-type 1) : sinon le résultat dépend des unités choisies : une variable exprimée dans une grande unité prend de petites valeurs, a donc besoin d'un grand coefficient et se trouve plus pénalisée (un revenu en milliers de dollars est bien plus rétréci que le même revenu en dollars).
 
 **Voir ce que fait la pénalité : la SVD.** Écrivons la décomposition en valeurs singulières de $\mathbf X$ centrée : $\mathbf X=\mathbf U\mathbf D\mathbf V^\top$ (volume I, section 1.1.4), où les $d_j$ sont les valeurs singulières. Alors
 
@@ -1077,7 +1081,7 @@ Les moindres carrés correspondent à $\lambda=0$ : tous les facteurs valent 1. 
 > $$\text{EQM}(\lambda)=\frac{\lambda^2\beta_j^2+\sigma^2}{(1+\lambda)^2}.$$
 > Sa dérivée en $\lambda=0$ vaut $-2\sigma^2<0$ : **l'EQM décroît dès qu'on s'écarte de $\lambda=0$**, quel que soit $\beta_j$. Le minimum est atteint en $\lambda^\star=\sigma^2/\beta_j^2$ : la bonne régularisation est d'autant plus forte que le bruit est grand et le signal faible. Le gain n'est pas un accident : *il existe toujours un $\lambda>0$ pour lequel Ridge bat les moindres carrés en EQM*.
 
-**Voyons-le par simulation.** Deux variables explicatives très corrélées (corrélation 0,98), $n=30$, des vrais coefficients $(1,\,1)$ et $\sigma=1$. On répète 4 000 fois l'expérience et on mesure l'EQM des estimateurs pour plusieurs $\lambda$ (le code est dans le cahier, application 1.8) :
+**Voyons-le par simulation.** Deux variables explicatives très corrélées (corrélation 0,98), $n=30$, deux vrais coefficients égaux, d'environ 0,55 chacun, et $\sigma=1$. On répète 4 000 fois l'expérience et on mesure l'EQM des estimateurs pour plusieurs $\lambda$ (le code est dans le cahier, application 1.8) :
 
 ```text
 corrélation entre les deux variables : 0.984
@@ -1163,14 +1167,14 @@ Lisons ce tableau, qui contient presque toute la leçon :
 Les coefficients retenus par le Lasso, comparés à ceux des moindres carrés, racontent la même histoire.
 
 
-Le Lasso retient **les quatre vraies variables** (âge, Site, Réseaux, score produit), avec des coefficients de 0,05 à 0,13 en valeur absolue, et laisse passer 7 variables de bruit dont les coefficients sont **au plus 0,025**, c'est-à-dire plus de deux fois plus petits que le plus petit coefficient d'une vraie variable : l'ordre de grandeur permet de les distinguer. Avec les moindres carrés, au contraire, les variables de bruit atteignent 0,073, un coefficient du même ordre que celui du score produit (0,106) : on ne peut plus faire la différence. Remarquez aussi que les coefficients MCO des vraies variables sont **gonflés** par rapport à ceux du Lasso (l'âge : 0,165 contre 0,050) : c'est le **biais de sélection** vu au 1.4.5, qui joue ici à l'envers, puisque la régularisation le contrôle.
+Le Lasso retient **les quatre vraies variables** (âge, Site, Réseaux, score produit), avec des coefficients de 0,05 à 0,13 en valeur absolue, et laisse passer 7 variables de bruit dont les coefficients sont **au plus 0,025**, c'est-à-dire plus de deux fois plus petits que le plus petit coefficient d'une vraie variable : l'ordre de grandeur permet de les distinguer. Avec les moindres carrés, au contraire, les variables de bruit atteignent 0,073, un coefficient du même ordre que celui du score produit (0,106) : on ne peut plus faire la différence. Remarquez aussi combien les coefficients MCO des vraies variables sont éloignés de ceux du Lasso (l'âge : 0,165 contre 0,050). Deux choses s'ajoutent ici : les coefficients MCO sont très **instables** (l'âge est corrélé à son carré, à son cube et aux interactions), et ceux du Lasso sont volontairement **ramenés vers 0**.
 
 **Les chemins de régularisation.** Pour voir la régularisation à l'œuvre, on trace comment chaque coefficient évolue quand la pénalité varie, de très forte (tous les coefficients à 0) à très faible (on retrouve les moindres carrés).
 
 
 ![Chemins de régularisation (à gauche : Ridge ; à droite : Lasso). Les coefficients des quatre vraies variables sont en couleur, ceux des 31 autres variables en gris. Plus on va vers la droite (pénalité faible), plus les coefficients grossissent. Le Lasso met à zéro les coefficients un par un ; Ridge les rétrécit tous ensemble sans jamais les annuler. La ligne pointillée marque la pénalité choisie par validation croisée.](figures/ch01-chemins-regularisation.png)
 
-Sur la gauche de chaque graphique, la pénalité est énorme et tous les coefficients valent 0 ; en allant vers la droite, la pénalité se relâche et les coefficients se déploient. Avec le Lasso, les variables **entrent une par une** dans le modèle, à peu près dans l'ordre de leur pouvoir prédictif : le score produit, l'âge et Réseaux apparaissent en premier ; le Site, dont l'effet est pourtant réel, n'apparaît qu'à peu près en même temps que les premières variables de bruit (il est partiellement redondant avec Réseaux, comme on l'a vu avec Ridge) ; les variables de bruit entrent avec de petits coefficients. À la valeur choisie par validation croisée (pointillés), on est dans la zone où le signal est capté et où la plus grande partie du bruit est encore écartée. Avec Ridge, tous les coefficients se rétrécissent **ensemble** : le bruit n'est pas éliminé, seulement atténué.
+Sur la gauche de chaque graphique, la pénalité est énorme et tous les coefficients valent 0 (Lasso) ou presque (Ridge) ; en allant vers la droite, la pénalité se relâche et les coefficients se déploient. Avec le Lasso, les variables **entrent une par une** dans le modèle, à peu près dans l'ordre de leur pouvoir prédictif : le score produit, l'âge et Réseaux apparaissent en premier ; le Site, dont l'effet est pourtant réel, n'apparaît qu'à peu près en même temps que les premières variables de bruit (il est partiellement redondant avec Réseaux, comme on l'a vu avec Ridge) ; les variables de bruit entrent avec de petits coefficients. À la valeur choisie par validation croisée (pointillés), on est dans la zone où le signal est capté et où la plus grande partie du bruit est encore écartée. Avec Ridge, tous les coefficients se rétrécissent **ensemble** : le bruit n'est pas éliminé, seulement atténué.
 
 ### 1.5.5 Précautions
 
@@ -1193,14 +1197,14 @@ Sur la gauche de chaque graphique, la pénalité est énorme et tous les coeffic
 
 > 🧭 **Section optionnelle.** Elle prolonge la discussion des observations aberrantes et influentes de 1.3.4 et s'appuie sur l'idée, vue au volume I (section 3.1.3), que la médiane est plus robuste que la moyenne.
 
-> 💡 **Intuition.** Les moindres carrés élèvent chaque écart **au carré** : un client dont le panier est dix fois trop grand (une virgule mal placée dans un export) pèse **cent fois** plus qu'un client ordinaire. Quelques erreurs de saisie peuvent suffire à fausser tout le modèle. La régression **robuste** limite l'influence des points extrêmes : elle cherche la droite qui colle à **la majorité** des données, sans se laisser tirer par quelques cas isolés. Elle fait pour la régression ce que la médiane fait pour la moyenne.
+> 💡 **Intuition.** Les moindres carrés élèvent chaque écart **au carré** : un client dont l'écart est dix fois plus grand que d'habitude (une virgule mal placée dans un export) pèse **cent fois** plus qu'un client ordinaire. Quelques erreurs de saisie peuvent suffire à fausser tout le modèle. La régression **robuste** limite l'influence des points extrêmes : elle cherche la droite qui colle à **la majorité** des données, sans se laisser tirer par quelques cas isolés. Elle fait pour la régression ce que la médiane fait pour la moyenne.
 
 Nous reprenons les données propres des sections précédentes : 1 740 clients actifs et le modèle `m_propre` (`log_panier ~ a + C(canal)`, de coefficients 4,221 ; −0,157 ; −0,337 et 0,0092).
 
 
 ### 1.6.1 La fragilité des moindres carrés
 
-Reprenons l'exemple du volume I (3.1.3) : cinq commandes de 20, 25, 30, 35 et 400 €. La **moyenne** (102 €) est entraînée par la dernière valeur ; la **médiane** (30 €) ne bouge pas. On dit que la médiane a un **point de rupture** de 50 % (il faut corrompre la moitié des données pour la faire dériver à l'infini) alors que celui de la moyenne est de **0 %** (une seule valeur suffit). Les moindres carrés, qui généralisent la moyenne, héritent de cette fragilité.
+Reprenons l'exemple du volume I (3.1.3) : cinq commandes de 20, 25, 30, 35 et 400 \$. La **moyenne** (102 \$) est entraînée par la dernière valeur ; la **médiane** (30 \$) ne bouge pas. On dit que la médiane a un **point de rupture** de 50 % (il faut corrompre la moitié des données pour la faire dériver à l'infini) alors que celui de la moyenne est de **0 %** (une seule valeur suffit). Les moindres carrés, qui généralisent la moyenne, héritent de cette fragilité.
 
 > 📐 **Pourquoi ? La fonction d'influence.** Un estimateur $\hat\theta$ minimise $\sum_i\rho(e_i)$. Son équation d'estimation est $\sum_i\psi(e_i)\,\mathbf x_i=\mathbf 0$ où $\psi=\rho'$ (comme les équations normales du 1.1.3, qui correspondent à $\rho(e)=e^2/2$ et $\psi(e)=e$). La fonction $\psi$ mesure **l'influence** d'un résidu sur l'estimation. Pour les moindres carrés, $\psi(e)=e$ n'est **pas bornée** : plus un point est extrême, plus il tire. Un estimateur robuste choisit un $\rho$ dont la dérivée $\psi$ est **bornée** : au-delà d'un seuil, un résidu de plus en plus grand n'a pas plus d'influence.
 
@@ -1226,7 +1230,7 @@ Sur des données **propres**, Huber et les moindres carrés donnent presque les 
 
 ### 1.6.3 Une contamination : les erreurs de saisie
 
-Corrompons maintenant les données, comme le ferait un export mal formaté. Dans **6 %** des clients tirés au hasard, la virgule du panier est mal placée : le panier est **multiplié par 10** (54 € devient 540 €). Nous gardons la version propre (`df`) et fabriquons une copie contaminée (`dfc`).
+Corrompons maintenant les données, comme le ferait un export mal formaté. Dans **6 %** des clients tirés au hasard, la virgule du panier est mal placée : le panier est **multiplié par 10** (54 \$ devient 540 \$). Nous gardons la version propre (`df`) et fabriquons une copie contaminée (`dfc`).
 
 
 Avec `statsmodels`, le modèle de Huber s'ajuste en une ligne (`rlm`, pour *robust linear model*) ; comparons ses coefficients à ceux des moindres carrés sur les mêmes données contaminées :
@@ -1244,7 +1248,7 @@ C(canal)[T.Réseaux]      -0.337         -0.392           -0.353
 a                         0.009          0.009            0.009
 ```
 
-Les conséquences pour les moindres carrés sont de deux types. (1) Un **biais** : la constante est tirée vers le haut (de 4,22 à 4,39, soit +18 % sur le panier médian prédit : 80,6 € au lieu de 68,1 € ; en moyenne on attendrait $0{,}06\times\ln10\approx0{,}14$, le reste vient de la répartition aléatoire des erreurs entre les canaux), les effets du Site et de Réseaux sont gonflés, et les erreurs standard grossissent ; (2) surtout, l'**écart-type résiduel** passe de 0,37 à 0,665 : les moindres carrés *attribuent à tort un bruit énorme* à tout le modèle, donc des intervalles de confiance beaucoup trop larges, des prévisions moins précises, et des effets réels (le canal, l'âge) qui deviennent plus difficiles à détecter. Huber, lui, **donne un poids faible aux clients corrompus** (0,24 en moyenne, contre 0,97 aux clients intacts) : sa constante (4,26) et son effet pour Réseaux (−0,353) restent proches de ceux des données propres (4,22 et −0,337), alors que ceux des moindres carrés dérivent (4,39 et −0,392) ; son échelle (0,40) est proche de l'écart-type propre (0,37) alors que celui des moindres carrés double (0,665). Ses erreurs standard (0,020 pour la constante) sont proches de celles des données propres (0,017) et loin de celles des moindres carrés contaminés (0,031).
+Les conséquences pour les moindres carrés sont de deux types. (1) Un **biais** : la constante est tirée vers le haut (de 4,22 à 4,39, soit +18 % sur le panier médian prédit : 80,6 \$ au lieu de 68,1 \$ ; en moyenne on attendrait $0{,}06\times\ln10\approx0{,}14$, le reste vient de la répartition aléatoire des erreurs entre les canaux), les effets du Site et de Réseaux sont gonflés, et les erreurs standard grossissent ; (2) surtout, l'**écart-type résiduel** passe de 0,37 à 0,665 : les moindres carrés *attribuent à tort un bruit énorme* à tout le modèle, donc des intervalles de confiance beaucoup trop larges, des prévisions moins précises, et des effets réels (le canal, l'âge) qui deviennent plus difficiles à détecter. Huber, lui, **donne un poids faible aux clients corrompus** (0,24 en moyenne, contre 0,97 aux clients intacts) : sa constante (4,26) et son effet pour Réseaux (−0,353) restent proches de ceux des données propres (4,22 et −0,337), alors que ceux des moindres carrés dérivent (4,39 et −0,392) ; son échelle (0,40) est proche de l'écart-type propre (0,37) alors que celui des moindres carrés double presque (0,665). Ses erreurs standard (0,020 pour la constante) sont proches de celles des données propres (0,017) et loin de celles des moindres carrés contaminés (0,031).
 
 Visualisons-le sur un modèle simple (le log-panier selon l'âge seul, pour pouvoir tracer les droites).
 
@@ -1266,12 +1270,12 @@ Les deux méthodes sont mises en échec : le coefficient de l'âge est **écras�
 
 Une approche voisine consiste à modéliser non plus la **moyenne** conditionnelle mais la **médiane** conditionnelle, en minimisant la **somme des valeurs absolues** des résidus (perte $\rho(e)=|e|$, dont l'influence $\psi=\operatorname{signe}(e)$ est bornée) : c'est la **régression médiane** (LAD, *least absolute deviations*), robuste aux aberrations verticales. Elle se généralise à un **quantile** quelconque $\tau\in(0,1)$ avec la perte asymétrique $\rho_\tau(e)=e\,(\tau-\mathbb 1_{e<0})$ : on modélise alors le $\tau$-ième quantile de la réponse, ce qui décrit **toute la distribution** et non son seul centre.
 
-Voyons-le sur les paniers (code dans le cahier, application 1.11). Dans le modèle en **euros**, que dit le canal Réseaux sur les paniers faibles, moyens et élevés ? Et dans le modèle en **log** ?
+Voyons-le sur les paniers (code dans le cahier, application 1.11). Dans le modèle en **dollars**, que dit le canal Réseaux sur les paniers faibles, moyens et élevés ? Et dans le modèle en **log** ?
 
 
-![Effet du canal Réseaux selon le quantile du panier. À gauche (en euros) : l'effet est faible pour les petits paniers et de plus en plus négatif pour les grands. À droite (en log) : l'effet est à peu près constant, autour de −0,34, avec une bande de confiance qui contient la valeur des moindres carrés. Les bandes bleues sont les intervalles de confiance à 95 %.](figures/ch01-regression-quantile.png)
+![Effet du canal Réseaux selon le quantile du panier. À gauche (en dollars) : l'effet est faible pour les petits paniers et de plus en plus négatif pour les grands. À droite (en log) : l'effet est à peu près constant, autour de −0,34, avec une bande de confiance qui contient la valeur des moindres carrés. Les bandes bleues sont les intervalles de confiance à 95 %.](figures/ch01-regression-quantile.png)
 
-Lisons la figure. En **euros** (à gauche), l'effet de Réseaux n'est pas le même sur les petits et les grands paniers : le déficit est de 13,5 € pour les petits paniers (quantile 10 %) et de 33,9 € pour les gros (quantile 90 %), à comparer aux 20,8 € de l'effet moyen des moindres carrés. La moyenne (moindres carrés) ne voit qu'un effet moyen. En **log** (à droite), l'effet varie peu le long de la distribution (de −0,31 à −0,37, des intervalles de confiance qui se chevauchent largement et contiennent la valeur des moindres carrés, −0,337) : on peut le considérer comme **constant**. Les deux lectures sont **cohérentes** : un effet **multiplicatif** constant ($-29$ % du panier, quel que soit son niveau) se traduit en euros par un effet **proportionnel** au niveau (un gros panier perd plus d'euros qu'un petit). C'est exactement ce que le modèle simulé a programmé, et c'est une raison de plus de préférer le log : l'effet s'y résume par un **seul nombre**.
+Lisons la figure. En **dollars** (à gauche), l'effet de Réseaux n'est pas le même sur les petits et les grands paniers : le déficit est de 13,5 \$ pour les petits paniers (quantile 10 %) et de 33,9 \$ pour les gros (quantile 90 %), à comparer aux 20,8 \$ de l'effet moyen des moindres carrés. La moyenne (moindres carrés) ne voit qu'un effet moyen. En **log** (à droite), l'effet varie peu le long de la distribution (de −0,31 à −0,37, des intervalles de confiance qui se chevauchent largement et contiennent la valeur des moindres carrés, −0,337) : on peut le considérer comme **constant**. Les deux lectures sont **cohérentes** : un effet **multiplicatif** constant ($-29$ % du panier, quel que soit son niveau) se traduit en dollars par un effet **proportionnel** au niveau (un gros panier perd plus de dollars qu'un petit). C'est exactement ce que le modèle simulé a programmé, et c'est une raison de plus de préférer le log : l'effet s'y résume par un **seul nombre**.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.10 et 1.11, exercice 1.13.
 
@@ -1348,7 +1352,7 @@ Group Var   1.711    0.280
 ```
 
 
-La dernière ligne de la sortie (cachée) donne l'ICC : 0,282. Plus du quart (28 %) de la variance résiduelle des notes est **entre relais** : deux commandes du même relais sont corrélées (corrélation ≈ 0,28). Avec 16 commandes par relais en moyenne, l'**effet de plan** est considérable : $1+(m-1)\rho\approx1+15\times0{,}28\approx5{,}2$ : pour une variable qui ne varie qu'entre relais, les 484 commandes **valent environ 484/5 ≈ 93 observations indépendantes**. Remarquez le résultat sur `urbain` : sa erreur standard est de 0,534 avec le modèle mixte, contre 0,224 pour la régression ordinaire du 1.7.2, soit **2,4 fois plus**. L'intervalle de confiance ordinaire (de 0,04 à 0,92) **exclut** zéro et laisse croire à un effet « significatif » ; l'intervalle mixte (de −0,67 à 1,42) **ne l'exclut pas**. C'est l'effet de plan en action : les 484 commandes n'apportent, sur le type de relais, que l'information de 30 relais.
+La ligne `Group Var` donne $\hat\tau^2=1{,}711$ ; avec une variance résiduelle $\hat\sigma^2=4{,}350$, l'ICC vaut $1{,}711/(1{,}711+4{,}350)\approx0{,}282$. Plus du quart (28 %) de la variance résiduelle des notes est **entre relais** : deux commandes du même relais sont corrélées (corrélation ≈ 0,28). Avec 16 commandes par relais en moyenne, l'**effet de plan** est considérable : $1+(m-1)\rho\approx1+15\times0{,}28\approx5{,}2$ : pour une variable qui ne varie qu'entre relais, les 484 commandes **valent environ 484/5,2 ≈ 93 observations indépendantes**. Remarquez le résultat sur `urbain` : sa erreur standard est de 0,534 avec le modèle mixte, contre 0,224 pour la régression ordinaire du 1.7.2, soit **2,4 fois plus**. L'intervalle de confiance ordinaire (de 0,04 à 0,92) **exclut** zéro et laisse croire à un effet « significatif » ; l'intervalle mixte (de −0,67 à 1,42) **ne l'exclut pas**. C'est l'effet de plan en action : les 484 commandes n'apportent, sur le type de relais, que l'information de 30 relais.
 
 **Comment estime-t-on ce modèle ? La méthode REML.** La variance de $\hat{\boldsymbol\beta}$ dépend de $\mathbf V=\operatorname{diag}(\mathbf V_j)$, qui dépend de $\tau^2$ et $\sigma^2$, inconnus. Étant donné $\mathbf V$, l'estimateur des effets fixes est celui des **moindres carrés généralisés** (qui pondère selon la fiabilité de chaque observation)
 
@@ -1366,7 +1370,7 @@ Le grand intérêt du modèle mixte est ce qu'il fait des **niveaux des groupes*
 >
 > Le facteur $B_j$ est la **fiabilité** de la moyenne du groupe. Pour un **grand** groupe ($n_j\to\infty$), $B_j\to1$ : on fait confiance à sa moyenne. Pour un **petit** groupe, $B_j$ est petit : sa moyenne est bruitée, on la **rapproche de la moyenne générale** (0). C'est un compromis entre « ce relais est unique » ($B_j=1$, pas de mise en commun) et « tous les relais sont pareils » ($B_j=0$, mise en commun totale).
 
-La formule reproduit exactement les prédictions de `statsmodels`. Comparons maintenant les deux estimations à la **vérité**, que nous connaissons ici (les vrais $u_{0j}$) : l'erreur quadratique moyenne vaut 0,900 sans mise en commun et 0,765 avec mise en commun partielle ; pour les dix relais de 8 commandes ou moins, 1,273 contre 1,031.
+La formule reproduit exactement les prédictions de `statsmodels`. Comparons maintenant les deux estimations à la **vérité**, que nous connaissons ici (les vrais $u_{0j}$) : la racine de l'erreur quadratique moyenne (RMSE) vaut 0,900 sans mise en commun et 0,765 avec mise en commun partielle ; pour les dix relais de 8 commandes ou moins, 1,273 contre 1,031.
 
 
 L'erreur par rapport aux **vrais** niveaux est donc plus faible avec la mise en commun partielle, et le gain est **le plus net pour les petits relais**, dont l'estimation individuelle était la plus bruitée. Voyons le mécanisme sur un graphique : pour chaque relais (classés par taille), on relie son estimation « sans mise en commun » à son estimation rétrécie.
@@ -1407,7 +1411,7 @@ Terminons par la démonstration promise : l'effet d'ignorer la structure de grou
 
 La régression ordinaire, qui ignore le groupage, déclare un effet « significatif » dans **plus de la moitié** des simulations alors qu'il n'y a **aucun effet** : plus de dix fois le taux nominal de 5 %. C'est la conséquence directe de l'effet de plan : des **faux positifs en rafale**. Le modèle mixte, lui, se tient près du niveau nominal (un peu au-dessus de 5 %, ce qui est attendu : l'approximation de Wald est légèrement optimiste avec seulement 30 groupes) ; sa statistique $z$ a un écart-type voisin de 1, et sa variance entre relais est estimée sans biais notable. Voilà pourquoi, dès que les données sont groupées, **les erreurs standard ordinaires ne sont pas fiables pour les variables de niveau groupe**.
 
-La dernière ligne de la sortie confirme l'avertissement du 1.7.5 : avec l'optimiseur `lbfgs`, la plupart des ajustements de ce modèle pourtant simple dégénèrent (43 sur 60 : la variance entre relais est estimée à 0, ce qui fausse tout), alors que l'optimiseur par défaut ne dégénère jamais (0 sur 60). Un résultat qui paraît plausible peut être faux : c'est pourquoi nous avons systématiquement comparé aux valeurs de `lme4`.
+La même simulation confirme l'avertissement du 1.7.5 : avec l'optimiseur `lbfgs`, la plupart des ajustements de ce modèle pourtant simple dégénèrent (43 sur 60 : la variance entre relais est estimée à 0, ce qui fausse tout), alors que l'optimiseur par défaut ne dégénère jamais (0 sur 60). Un résultat qui paraît plausible peut être faux : c'est pourquoi nous avons comparé nos résultats à ceux de `lme4`.
 
 > ⚠️ **Précautions.**
 > - **Peu de groupes** (moins de 5 à 10) : les variances entre groupes sont très mal estimées, et les approximations de Wald des effets fixes sont trop optimistes. Dans ce cas, envisagez de traiter le groupe comme un effet **fixe** (une indicatrice par groupe) ou une approche bayésienne.
@@ -1418,7 +1422,7 @@ La dernière ligne de la sortie confirme l'avertissement du 1.7.5 : avec l'optim
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.12, exercice 1.12.
 
 > ✅ **À retenir (1.7).**
-> - Des observations **groupées** (clients d'une même ville, commandes d'un même relais) ne sont pas indépendantes ; l'ignorer rend les **erreurs standard trop petites**, surtout pour les variables de niveau groupe.
+> - Des observations **groupées** (clients d'une même ville, commandes d'un même relais) ne sont pas toujours indépendantes ; l'ignorer rend les **erreurs standard trop petites**, surtout pour les variables de niveau groupe.
 > - Le **modèle mixte** ajoute des **effets aléatoires** : $y_{ij}=\mathbf x_{ij}^\top\boldsymbol\beta+u_j+\varepsilon_{ij}$, $u_j\sim\mathcal N(0,\tau^2)$. L'**ICC** $=\tau^2/(\tau^2+\sigma^2)$ mesure la part de variance due aux groupes (elle était nulle pour les villes, notable pour les relais).
 > - Les effets aléatoires sont prédits par **rétrécissement** : $\hat u_j=\frac{\tau^2}{\tau^2+\sigma^2/n_j}\bar r_j$. Les petits groupes sont davantage ramenés vers la moyenne : c'est la **mise en commun partielle**, qui bat à la fois « tous pareils » et « tous différents ».
 > - On peut ajouter des **pentes aléatoires**. Les paramètres se comparent par un test du rapport de vraisemblance (**attention** à la loi limite au bord de l'espace des paramètres) ; l'estimation se fait par **REML**.
@@ -1485,7 +1489,7 @@ Les **modèles linéaires généralisés** (*generalized linear models*, GLM) co
 Regardons d'abord nos trois variables à expliquer, sans rien modéliser.
 
 
-Trois variables, trois natures. `rachat_12m` ne prend que les valeurs 0 et 1 (51 % de clients ont racheté). `nb_commandes_an` est un comptage : en moyenne 3,88 commandes, mais avec une variance de 13,27, soit **3,4 fois la moyenne** (nous y reviendrons), et 13 % de clients à zéro. `depense_annuelle` est un montant : moyenne de 247 € mais médiane de 156,5 € et écart-type de 297 € (supérieur à la moyenne) : la signature d'une forte asymétrie à droite, avec elle aussi 13 % de zéros (ce sont les mêmes clients : pas de commande, pas de dépense).
+Trois variables, trois natures. `rachat_12m` ne prend que les valeurs 0 et 1 (51 % de clients ont racheté). `nb_commandes_an` est un comptage : en moyenne 3,88 commandes, mais avec une variance de 13,27, soit **3,4 fois la moyenne** (nous y reviendrons), et 13 % de clients à zéro. `depense_annuelle` est un montant : moyenne de 247 \$ mais médiane de 156,5 \$ et écart-type de 297 \$ (supérieur à la moyenne) : la signature d'une forte asymétrie à droite, avec elle aussi 13 % de zéros (ce sont les mêmes clients : pas de commande, pas de dépense).
 
 **Premier problème : les probabilités sortent de $[0,1]$.** Pour expliquer `rachat_12m` (0 ou 1) par une droite, on ajuste ce qu'on appelle un **modèle de probabilité linéaire** : $P(Y=1)=\beta_0+\beta_1x_1+\dots$, estimé par moindres carrés ordinaires. Utilisons les clients qui ont répondu à l'enquête de satisfaction (section 2.2) : on dispose pour eux de deux notes moyennes, `note_produits` (questions 1 à 4) et `note_service` (questions 5 à 8). On ajuste le même modèle de deux façons : par moindres carrés (le **modèle de probabilité linéaire**) et par un GLM de loi de Bernoulli et de lien logit.
 
@@ -1504,7 +1508,7 @@ Soyons précis sur ce que montrent ces deux ajustements. Sur nos 1 212 répondan
 
 La variance des comptages est **3,3 à 3,4 fois leur moyenne dans chacun des trois canaux**. Or une loi de Poisson impose variance $=$ moyenne. La comparaison des fréquences observées à celles d'une loi de Poisson de même moyenne le montre sans ambiguïté : une loi de Poisson de moyenne 3,88 prévoirait 2,1 % de clients à zéro commande, alors qu'on en observe 13,0 % ; elle prévoirait 0,2 % de clients à 11 commandes ou plus, alors qu'on en observe 6,0 %. La distribution observée est plus **aplatie** que Poisson, avec trop de valeurs à *chaque* extrémité : c'est la **surdispersion**. Nous la traiterons à la section 2.3.
 
-**Troisième problème : des montants positifs, asymétriques, avec des zéros.** Une dépense annuelle ne peut pas être négative, sa dispersion augmente avec le niveau (les gros clients varient en € bien plus que les petits) et il y a un paquet de clients à zéro. Une loi normale n'est pas du tout adaptée. Résumons tout cela en une figure.
+**Troisième problème : des montants positifs, asymétriques, avec des zéros.** Une dépense annuelle ne peut pas être négative, sa dispersion augmente avec le niveau (les gros clients varient en \$ bien plus que les petits) et il y a un paquet de clients à zéro. Une loi normale n'est pas du tout adaptée. Résumons tout cela en une figure.
 
 
 ![Trois variables, trois problèmes pour la droite des moindres carrés. (a) Probabilité de racheter prédite par la droite (en abscisse) et par la logistique (en ordonnée) pour chacun des 1 212 répondants : les zones rouges sont les valeurs impossibles pour une probabilité ; les deux points orange sont des profils extrêmes, pour lesquels la droite sort de [0 ; 1] alors que la logistique reste raisonnable. (b) Nombre de commandes : la loi de Poisson de même moyenne est trop étroite. (c) Dépense annuelle : asymétrie à droite et pic en zéro.](figures/ch02-pourquoi-glm.png)
@@ -1523,7 +1527,7 @@ $$g(\mu_i)=\eta_i\qquad\Longleftrightarrow\qquad \mu_i=g^{-1}(\eta_i).$$
 
 La régression linéaire du chapitre 1 est le cas où la loi est **normale** et le lien est l'**identité** ($g(\mu)=\mu$).
 
-> 💡 **Où est passé l'erreur $\varepsilon$ ?** On écrit souvent la régression linéaire $Y=x^\top\beta+\varepsilon$. Dans un GLM, on ne peut plus « ajouter une erreur » : on ne peut pas ajouter un bruit symétrique à un 0/1. On décrit plutôt la **loi conditionnelle** de $Y$ sachant $x$ (sa moyenne, via le lien, et sa forme, via la famille). C'est un changement de point de vue qui sera très utile au chapitre 6.
+> 💡 **Où est passée l'erreur $\varepsilon$ ?** On écrit souvent la régression linéaire $Y=x^\top\beta+\varepsilon$. Dans un GLM, on ne peut plus « ajouter une erreur » : on ne peut pas ajouter un bruit symétrique à un 0/1. On décrit plutôt la **loi conditionnelle** de $Y$ sachant $x$ (sa moyenne, via le lien, et sa forme, via la famille). C'est un changement de point de vue qui sera très utile au chapitre 6.
 
 ### 2.1.3 La famille exponentielle
 
@@ -1608,7 +1612,7 @@ Un programme qui poursuit ces itérations (cahier, application 2.1) le confirme 
 **L'algorithme en général.** Pour une matrice $X$, un vecteur $y$ et une « famille » (le lien, la dérivée du lien inverse, la fonction de variance), IRLS tient en cinq temps : (1) initialiser $\mu$ près de $y$ et poser $\eta=g(\mu)$ ; (2) calculer les poids $W_i$ et la réponse de travail $z_i$ ; (3) résoudre la régression pondérée de $z$ sur $X$, ce qui donne le nouveau $\beta$ ; (4) recalculer $\eta=X\beta$ et $\mu=g^{-1}(\eta)$ ; (5) recommencer jusqu'à ce que $\eta$ ne bouge plus. Nous l'avons programmé (cahier, application 2.1) et nous nous en servons en coulisses aux sections 2.2 et 2.3.
 
 
-Dans les deux cas, IRLS retrouve la solution connue à l'avance, en 5 et 6 itérations. Pour Poisson sans variable, la solution doit être $\hat\beta=\log\bar y$ (on vérifie : $\log 3{,}88\approx1{,}3566$), ce qui confirme que notre fonction fait bien ce qu'on attend d'un logiciel.
+Dans les deux cas, IRLS retrouve la solution connue à l'avance, en 5 et 6 itérations. Pour Poisson sans variable, la solution doit être $\hat\beta=\log\bar y$ (on vérifie : $\log 3{,}883\approx1{,}3566$), ce qui confirme que notre fonction fait bien ce qu'on attend d'un logiciel.
 
 > 💡 **Ce que fait vraiment `statsmodels`.** La fonction `sm.GLM(...).fit()` utilise exactement cet algorithme (IRLS par défaut). Les seules différences sont des détails d'ingénierie : valeurs initiales, critère d'arrêt, calcul numérique plus soigné. À la section 2.2.5, nous comparerons notre fonction à la sienne sur un vrai modèle.
 
@@ -1637,7 +1641,7 @@ Lorsque $\phi$ est inconnu (Gamma, normale), on l'estime ; lorsque $\phi=1$ est 
 
 ## 2.2 Régression logistique
 
-> 💡 **Intuition.** La gérante envoie un bon de bienvenue à la moitié de ses nouveaux clients, tirés au sort. Douze mois plus tard, elle observe pour chaque client un seul bit d'information : a-t-il **racheté** (1) ou non (0) ? Elle veut savoir de combien l'offre augmente les chances de rachat, et comment les autres caractéristiques (âge, canal d'acquisition, satisfaction) y contribuent. La régression logistique modélise la **probabilité** de racheter, mais pas directement : elle modélise une transformation de cette probabilité, la **cote**, qui vit sur toute la droite réelle et qui se prête à un modèle linéaire.
+> 💡 **Intuition.** La gérante envoie un bon de bienvenue à la moitié de ses nouveaux clients, tirés au sort. Douze mois plus tard, elle observe pour chaque client un seul bit d'information : a-t-il **racheté** (1) ou non (0) ? Elle veut savoir de combien l'offre augmente les chances de rachat, et comment les autres caractéristiques (âge, canal d'acquisition, satisfaction) y contribuent. La régression logistique modélise la **probabilité** de racheter, mais pas directement : elle modélise une transformation de cette probabilité, le logarithme de la **cote**, qui vit sur toute la droite réelle et qui se prête à un modèle linéaire.
 
 ### 2.2.1 De la probabilité à la cote
 
@@ -1682,7 +1686,7 @@ OR = 1.649
     0.98    0.988          0.777
 ```
 
-Un même effet de $+0{,}5$ sur le logit (un OR de 1,649) produit un gain de **12,2 points** quand la probabilité de départ est de 50 %, mais seulement 5,5 points à 10 %, 3,7 points à 90 % et 1,3 point à 2 %. L'effet en points de pourcentage est donc **maximal au milieu** et s'écrase vers 0 et 1 (pour un petit effet, il vaut environ $\beta\,p(1-p)$ : ici $0{,}5\times0{,}25=12{,}5$ à $p=0{,}5$, très proche de 12,2). Conclusion pratique : **un coefficient logistique est constant sur l'échelle du logit, pas sur celle de la probabilité** ; pour parler en points de pourcentage, il faut préciser *pour quel client*.
+Un même effet de $+0{,}5$ sur le logit (un OR de 1,649) produit un gain de **12,2 points** quand la probabilité de départ est de 50 %, mais seulement 5,5 points à 10 %, 3,7 points à 90 % et 1,3 point à 2 %. L'effet en points de pourcentage est donc **maximal au milieu** et s'écrase vers 0 et 1 (pour un petit effet, il vaut environ $\beta\,p(1-p)$ : ici $0{,}5\times0{,}25=0{,}125$, soit 12,5 points, à $p=0{,}5$, très proche de 12,2). Conclusion pratique : **un coefficient logistique est constant sur l'échelle du logit, pas sur celle de la probabilité** ; pour parler en points de pourcentage, il faut préciser *pour quel client*.
 
 ### 2.2.3 Un premier modèle : l'offre de bienvenue seule
 
@@ -1725,7 +1729,7 @@ Lecture ligne à ligne (les coefficients sont des log-cotes) :
 - `age` : $-0{,}0155$ par année ($z=-3{,}56$) : les clients plus âgés rachètent un peu moins.
 - `Intercept` : $0{,}5885$ est le logit d'un client de la boutique, sans offre, **d'âge 0** : une extrapolation sans signification (on gagnerait à *centrer* l'âge, par exemple en soustrayant 36).
 
-Trois nombres résument l'ajustement global : la log-vraisemblance $-1\,355{,}42$, la déviance $2\,710{,}83$ et l'AIC $2\,720{,}83$. Remarquez que, pour des données binaires, la déviance est exactement $-2\ell=2\times1\,355{,}42$ (la vraisemblance du modèle saturé vaut 0), et que l'AIC est $-2\ell+2k=2\,710{,}83+2\times5=2\,720{,}83$ avec $k=5$ paramètres. Nous reviendrons sur la déviance à la section 2.4.
+Trois nombres résument l'ajustement global : la log-vraisemblance $-1\,355{,}42$, la déviance $2\,710{,}83$ et l'AIC $2\,720{,}83$. Remarquez que, pour des données binaires, la déviance est exactement $-2\ell=2\times1\,355{,}42$ (la log-vraisemblance du modèle saturé vaut 0), et que l'AIC est $-2\ell+2k=2\,710{,}83+2\times5=2\,720{,}83$ avec $k=5$ paramètres. Nous reviendrons sur la déviance à la section 2.4.
 
 Les coefficients sont des **log-cotes**, peu parlants. On les convertit en rapports de cotes, avec leur intervalle de confiance à 95 % (on prend l'exponentielle des bornes de l'intervalle du coefficient).
 
@@ -1832,7 +1836,7 @@ L'AUC en test (0,719) est *supérieure* à celle d'apprentissage (0,684) : ce n'
 
 ## 2.3 Régression de Poisson et Gamma
 
-> 💡 **Intuition.** la gérante voudrait comprendre **combien** de commandes passe un client dans l'année, et **combien** il dépense. Dans les deux cas, la moyenne est strictement positive et les effets sont plutôt **multiplicatifs** : un client plus actif commande 20 % de plus, quel que soit son niveau de départ. C'est exactement le travail du **lien logarithme**. Pour les comptages, on le combine avec la loi de **Poisson** (ou une variante plus souple) ; pour les montants positifs, avec la loi **Gamma**.
+> 💡 **Intuition.** La gérante voudrait comprendre **combien** de commandes passe un client dans l'année, et **combien** il dépense. Dans les deux cas, la moyenne est strictement positive et les effets sont plutôt **multiplicatifs** : un client plus actif commande 20 % de plus, quel que soit son niveau de départ. C'est exactement le travail du **lien logarithme**. Pour les comptages, on le combine avec la loi de **Poisson** (ou une variante plus souple) ; pour les montants positifs, avec la loi **Gamma**.
 
 ### 2.3.1 Compter : le modèle de Poisson
 
@@ -1875,7 +1879,7 @@ $$\log\mu_i=\log t_i+x_i^\top\beta.$$
 Le terme $\log t_i$ est un **décalage** (*offset*) : une variable dont le coefficient est imposé égal à 1. Voyons ce qu'il se passe si on l'oublie. Nous simulons (graine 23) 1 500 nouveaux clients observés 3, 6, 9 ou 12 mois ; une partie des clients (38 %) est abonnée à la newsletter, mais les clients anciens (longue observation) sont **plus souvent abonnés**. Le **vrai** effet de la newsletter est de multiplier le taux de commandes par 1,2.
 
 
-Les clients abonnés à la newsletter (38 % de l'échantillon) sont observés en moyenne **9,05 mois**, contre **6,44 mois** pour les autres. Le modèle sans décalage compare donc des clients observés pendant des durées très différentes et attribue à la newsletter l'effet de la durée : il annonce un RR de **1,69** alors que le vrai est de 1,2. Avec le décalage $\log(\text{mois})$, on retrouve **1,202**, avec un intervalle de confiance (1,136 à 1,272) qui contient la vérité ; c'est aussi le rapport des deux taux du tableau, $0{,}4744/0{,}3947=1{,}202$ commande par client-mois. Enfin, si l'on laisse le modèle estimer librement le coefficient de $\log(\text{mois})$, il trouve **1,017** : très proche de 1, ce qui justifie l'imposition du décalage. Ici la durée d'observation est une **variable de confusion** : elle influence à la fois le traitement (les anciens sont plus souvent abonnés) et le résultat (ils ont eu plus de temps pour commander).
+Les clients abonnés à la newsletter (38 % de l'échantillon) sont observés en moyenne **9,05 mois**, contre **6,44 mois** pour les autres. Le modèle sans décalage compare donc des clients observés pendant des durées très différentes et attribue à la newsletter l'effet de la durée : il annonce un RR de **1,69** alors que le vrai est de 1,2. Avec le décalage $\log(\text{mois})$, on retrouve **1,202**, avec un intervalle de confiance (1,136 à 1,272) qui contient la vérité ; c'est aussi le rapport des deux taux du tableau (en commandes par client-mois), $0{,}4744/0{,}3947=1{,}202$. Enfin, si l'on laisse le modèle estimer librement le coefficient de $\log(\text{mois})$, il trouve **1,017** : très proche de 1, ce qui justifie l'imposition du décalage. Ici la durée d'observation est une **variable de confusion** : elle influence à la fois le traitement (les anciens sont plus souvent abonnés) et le résultat (ils ont eu plus de temps pour commander).
 
 > 💡 **L'offset, c'est un taux.** Les trois modèles se rejoignent dans l'idée : la bonne quantité à comparer est le nombre de commandes **par client-mois**. Avec un décalage, le modèle de Poisson compare exactement des taux. (Pour un modèle à une seule variable binaire, le RR du décalage est le rapport des taux observés dans le tableau ci-dessus.)
 
@@ -1918,16 +1922,16 @@ La loi de Poisson ajustée (courbe orange) a la mauvaise forme : elle prévoit u
 
 ### 2.3.4 Modéliser des montants : la loi Gamma
 
-Les dépenses sont **positives**, **asymétriques**, et la dispersion croît avec le niveau : un client qui dépense 1 000 € varie en € bien plus qu'un client qui dépense 50 €. Une propriété remarquable de la loi **Gamma** est que son **coefficient de variation** $\sqrt{\mathrm{Var}}/\mu$ est **constant** : avec $\mathrm{Var}(Y)=\phi\mu^2$, il vaut $\sqrt\phi$, quel que soit $\mu$. C'est exactement ce que l'on observe souvent avec des montants (une incertitude *proportionnelle* au niveau). Le modèle de **régression Gamma avec lien log** pose
+Les dépenses sont **positives**, **asymétriques**, et la dispersion croît avec le niveau : un client qui dépense 1 000 \$ varie en \$ bien plus qu'un client qui dépense 50 \$. Une propriété remarquable de la loi **Gamma** est que son **coefficient de variation** $\sqrt{\mathrm{Var}}/\mu$ est **constant** : avec $\mathrm{Var}(Y)=\phi\mu^2$, il vaut $\sqrt\phi$, quel que soit $\mu$. C'est exactement ce que l'on observe souvent avec des montants (une incertitude *proportionnelle* au niveau). Le modèle de **régression Gamma avec lien log** pose
 $$Y_i\sim\text{Gamma}(\text{moyenne }\mu_i,\ \mathrm{Var}=\phi\mu_i^2),\qquad \log\mu_i=x_i^\top\beta.$$
 Un coefficient $\beta_j$ multiplie encore la moyenne par $e^{\beta_j}$. On ne peut pas inclure les clients à zéro (la loi Gamma est strictement positive) : nous nous limitons donc aux **acheteurs**, et les effets seront à lire « *parmi les clients qui ont acheté* ». La section 2.6 montrera comment traiter les zéros.
 
 
-Parmi les 1 740 acheteurs (87 % des clients), la dépense moyenne est de 283,9 €, la médiane de 193,4 €. Les effets se lisent en pourcentage de la dépense moyenne, **parmi les acheteurs** :
+Parmi les 1 740 acheteurs (87 % des clients), la dépense moyenne est de 283,9 \$, la médiane de 193,4 \$. Les effets se lisent en pourcentage de la dépense moyenne, **parmi les acheteurs** :
 
 - **Réseaux** : $e^{-0{,}499}=0{,}61$ : les acheteurs acquis par les réseaux sociaux dépensent environ **39 % de moins** que ceux de la boutique ($p<0{,}001$).
 - **Site** : $e^{-0{,}152}=0{,}86$ : environ 14 % de moins que la boutique ($p=0{,}015$).
-- **Âge** : $+0{,}0075$ par an, soit $+0{,}75\,\%$ par an et $e^{0{,}075}\approx+7{,}8\,\%$ pour dix ans ($p=0{,}001$) : les clients plus âgés dépensent un peu plus.
+- **Âge** : $+0{,}0075$ par an, soit $+0{,}75\,\%$ par an et $e^{0{,}075}\approx1{,}078$, soit $+7{,}8\,\%$, pour dix ans ($p=0{,}001$) : les clients plus âgés dépensent un peu plus.
 - **Offre** : aucun effet détectable ($p=0{,}84$).
 
 La dispersion estimée vaut $\hat\phi=1{,}009$, donc un **coefficient de variation d'environ 1** : l'écart-type de la dépense est à peu près égal à sa moyenne (comme pour une loi exponentielle, cas particulier de la Gamma de forme 1). C'est une forte dispersion, qui s'explique ici par le fait qu'une dépense annuelle cumule un nombre de commandes (très variable) et un panier moyen (variable lui aussi).
@@ -1939,13 +1943,13 @@ Notre IRLS et `statsmodels` donnent les mêmes coefficients, les mêmes erreurs-
 
 **Pourquoi ne pas simplement prendre le logarithme ?** Une autre approche, très répandue, consiste à régresser $\log Y$ sur $x$ par moindres carrés, puis à lire $e^{\beta_j}$. Les deux méthodes ne répondent **pas** à la même question :
 
-- La régression de $\log Y$ modélise **$E[\log Y\mid x]$**. Revenir à l'échelle des € par $e^{\hat\beta^\top x}$ donne l'estimation de la **médiane** (ou de la moyenne géométrique), **pas de la moyenne** : par l'inégalité de Jensen, $E[\log Y]\le\log E[Y]$, donc on sous-estime systématiquement la moyenne. Pour une loi lognormale de paramètre $\sigma^2$, le facteur manquant est $e^{\sigma^2/2}$.
+- La régression de $\log Y$ modélise **$E[\log Y\mid x]$**. Revenir à l'échelle des \$ par $e^{\hat\beta^\top x}$ donne l'estimation de la **médiane** (ou de la moyenne géométrique), **pas de la moyenne** : par l'inégalité de Jensen, $E[\log Y]\le\log E[Y]$, donc on sous-estime systématiquement la moyenne. Pour une loi lognormale de paramètre $\sigma^2$, le facteur manquant est $e^{\sigma^2/2}$.
 - La régression Gamma modélise **$\log E[Y\mid x]$** : la moyenne, directement, sans correction.
 
-Les deux coïncident presque pour les rapports de moyennes si la dispersion est constante, mais pas pour les **prédictions en €** (et donc pas pour un chiffre d'affaires total).
+Les deux coïncident presque pour les rapports de moyennes si la dispersion est constante, mais pas pour les **prédictions en \$** (et donc pas pour un chiffre d'affaires total).
 
 
-Les effets sont du même ordre pour les deux méthodes (Réseaux : $-0{,}499$ pour Gamma, $-0{,}461$ pour la régression sur $\log y$ ; âge : $0{,}0075$ dans les deux cas), mais les **prédictions en €** n'ont rien à voir. La moyenne des prédictions de la loi Gamma (284,0 €) coïncide avec la dépense moyenne observée (283,9 €), et suit de près la moyenne observée de chaque canal (356,6 contre 355,0 pour la boutique, 217,0 contre 216,8 pour Réseaux). En revanche $e^{\text{ajusté}}$ de la régression sur $\log y$ prédit en moyenne **189,9 €**, soit un tiers de moins : c'est la médiane conditionnelle, pas la moyenne. L'écart est visible dans l'ordonnée à l'origine (5,609 contre 5,198, soit un facteur $e^{0{,}41}\approx1{,}5$) ; il peut être corrigé par le facteur de lissage de Duan (le résultat remonte à 283,1 €), mais la régression Gamma n'a pas besoin de correction.
+Les effets sont du même ordre pour les deux méthodes (Réseaux : $-0{,}499$ pour Gamma, $-0{,}461$ pour la régression sur $\log y$ ; âge : $0{,}0075$ dans les deux cas), mais les **prédictions en \$** n'ont rien à voir. La moyenne des prédictions de la loi Gamma (284,0 \$) coïncide avec la dépense moyenne observée (283,9 \$), et suit de près la moyenne observée de chaque canal (356,6 contre 355,0 pour la boutique, 217,0 contre 216,8 pour Réseaux). En revanche $e^{\text{ajusté}}$ de la régression sur $\log y$ prédit en moyenne **189,9 \$**, soit un tiers de moins : c'est la médiane conditionnelle, pas la moyenne. L'écart est visible dans l'ordonnée à l'origine (5,609 contre 5,198, soit un facteur $e^{0{,}41}\approx1{,}5$) ; il peut être corrigé par le facteur de lissage de Duan (le résultat remonte à 283,1 \$), mais la régression Gamma n'a pas besoin de correction.
 
 > 💡 **Quand préférer quoi ?** Si l'on s'intéresse à la **moyenne** (chiffre d'affaires prévu, coût moyen), préférez Gamma avec lien log : elle modélise directement ce que l'on cherche. Si l'on s'intéresse à la **valeur typique** et que le logarithme est approximativement normal, la régression sur $\log y$ est correcte, simple et rapide. Dans tous les cas, **ne retransformez jamais** $e^{\hat y_{\log}}$ en la présentant comme « la dépense moyenne prévue ».
 
@@ -1979,8 +1983,8 @@ Les effets sont du même ordre pour les deux méthodes (Réseaux : $-0{,}499$ po
 ### 2.4.1 La déviance
 
 Pour chaque observation, on peut imaginer un modèle « parfait » qui prédit exactement $y_i$ : c'est le **modèle saturé** (un paramètre par observation). Sa log-vraisemblance $\ell_{\text{sat}}$ est la plus grande possible. La **déviance** d'un modèle ajusté mesure son retard sur ce modèle saturé :
-$$D=2\big[\ell_{\text{sat}}-\ell(\hat\beta)\big]=\sum_{i=1}^n d(y_i,\hat\mu_i),$$
-où $d(y,\mu)$ est la **déviance unitaire** de l'observation (dépend de la famille). C'est un $\chi^2$ pour des données groupées assez grandes. La déviance joue pour un GLM le rôle de la **somme des carrés des résidus** : pour la loi normale, $d(y,\mu)=(y-\mu)^2$ et $D=\mathrm{RSS}/\sigma^2$.
+$$D=2\phi\big[\ell_{\text{sat}}-\ell(\hat\beta)\big]=\sum_{i=1}^n d(y_i,\hat\mu_i),$$
+où $d(y,\mu)$ est la **déviance unitaire** de l'observation (elle dépend de la famille), et où $\phi=1$ pour Bernoulli et Poisson. Pour des données groupées à effectifs assez grands, elle suit approximativement un $\chi^2$. La déviance joue pour un GLM le rôle de la **somme des carrés des résidus** : pour la loi normale, $d(y,\mu)=(y-\mu)^2$ et $D=\mathrm{RSS}$.
 
 | Famille | Déviance unitaire $d(y,\mu)$ |
 |---|---|
@@ -2012,9 +2016,9 @@ Dans l'exemple à quatre clients, notre calcul (4,5829) et celui de `statsmodels
 
 ### 2.4.2 Comparer des modèles emboîtés : le test du rapport de vraisemblance
 
-Deux modèles sont **emboîtés** si le plus petit s'obtient en fixant certains coefficients du plus grand à zéro. Si le petit modèle est correct, la différence de déviance suit, pour de grands échantillons, un $\chi^2$ dont le nombre de degrés de liberté est le nombre de coefficients retirés :
+Deux modèles sont **emboîtés** si le plus petit s'obtient en fixant certains coefficients du plus grand à zéro. Si le petit modèle est correct, et si $\phi=1$ (Bernoulli, Poisson), la différence de déviance suit, pour de grands échantillons, un $\chi^2$ dont le nombre de degrés de liberté est le nombre de coefficients retirés :
 $$D_{\text{réduit}}-D_{\text{complet}}=2\big[\ell_{\text{complet}}-\ell_{\text{réduit}}\big]\ \approx\ \chi^2_q.$$
-Pour retirer une variable à $q$ niveaux (le canal en a trois : $q=2$), cette différence permet de tester **globalement** son utilité, ce que les tests de Wald coefficient par coefficient ne font pas.
+Pour retirer une variable à $q+1$ niveaux (le canal en a trois : $q=2$), cette différence permet de tester **globalement** son utilité, ce que les tests de Wald coefficient par coefficient ne font pas.
 
 
 Pour une variable, le test tient en trois lignes : on ajuste le modèle sans elle et l'on regarde de combien la déviance augmente. Pour l'offre :
@@ -2047,13 +2051,13 @@ $$F=\frac{(D_{\text{réduit}}-D_{\text{complet}})/q}{\hat\phi_{\text{complet}}}\
 Appliquons-le à la régression Gamma de 2.3 : le canal (2 ddl) et l'offre (1 ddl) ont-ils un effet sur la dépense des acheteurs ?
 
 
-Le canal a un effet très net sur la dépense des acheteurs ($F=37{,}09$ sur $(2;1\,735)$ degrés de liberté, $p\approx10^{-16}$) ; l'offre, aucun ($F=0{,}04$, $p=0{,}84$). Pour un seul degré de liberté, $F$ est le carré de la statistique $t$ de Wald et les deux tests donnent la même p-valeur : on retrouve ici exactement la p-valeur 0,839 du tableau de la section 2.3.4.
+Le canal a un effet très net sur la dépense des acheteurs ($F=37{,}09$ sur $(2;1\,735)$ degrés de liberté, $p\approx10^{-16}$) ; l'offre, aucun ($F=0{,}04$, $p=0{,}84$). Pour un seul degré de liberté, $F$ est très proche du carré de la statistique de Wald (l'égalité n'est exacte qu'en régression linéaire) et les deux tests donnent presque la même p-valeur : on retrouve ici la p-valeur 0,839 du tableau de la section 2.3.4.
 
 ### 2.4.3 Les résidus d'un GLM
 
 Dans la régression linéaire, le résidu est $y_i-\hat y_i$, et son graphique contre la valeur ajustée doit ressembler à un nuage sans structure. Dans un GLM, la variance varie avec la moyenne, donc les résidus bruts $y_i-\hat\mu_i$ ne sont pas comparables entre eux. On les **standardise** :
 
-- **Résidu de Pearson** : $r_i^P=\dfrac{y_i-\hat\mu_i}{\sqrt{\phi\,V(\hat\mu_i)}}$ (on divise par l'écart-type attendu). La somme de leurs carrés est la statistique de Pearson $X^2$.
+- **Résidu de Pearson** : $r_i^P=\dfrac{y_i-\hat\mu_i}{\sqrt{V(\hat\mu_i)}}$ (on divise par l'écart-type attendu, au facteur $\sqrt\phi$ près). La somme de leurs carrés est la statistique de Pearson $X^2$.
 - **Résidu de déviance** : $r_i^D=\mathrm{signe}(y_i-\hat\mu_i)\sqrt{d(y_i,\hat\mu_i)}$. La somme de leurs carrés est la déviance $D$. Leur loi est souvent plus proche de la normale que celle des résidus de Pearson.
 
 
@@ -2061,7 +2065,7 @@ Les deux sommes de carrés reproduisent exactement $X^2=6\,774{,}2$ et $D=6\,293
 
 **Le problème des données discrètes.** Pour un 0/1 ou un comptage, les résidus de Pearson et de déviance prennent des valeurs **discrètes** : même avec le bon modèle, leur graphique ne ressemble pas à un nuage normal. On utilise alors les **résidus quantiles aléatoires** de Dunn et Smyth (1996), qui ont une propriété remarquable : si le modèle est correct, ils suivent **exactement** une loi normale standard, quelle que soit la famille.
 
-> 📐 **Construction.** Soit $F_i$ la fonction de répartition prédite par le modèle pour l'observation $i$ (Poisson de moyenne $\hat\mu_i$, etc.). Si $Y_i$ est continue et que le modèle est correct, $U_i=F_i(Y_i)$ suit une loi uniforme sur $[0,1]$ (c'est la **transformée intégrale de probabilité**), et $\Phi^{-1}(U_i)$ suit une loi normale standard ($\Phi$ : fonction de répartition normale). Si $Y_i$ est discrète, $F_i(Y_i)$ n'est pas uniforme (il prend un nombre fini de valeurs) ; on **randomise** : on tire $U_i$ uniformément dans l'intervalle $\big[F_i(y_i-1),\,F_i(y_i)\big]$ (la marche de la fonction de répartition au point $y_i$), puis on pose $r_i=\Phi^{-1}(U_i)$. Si le modèle est correct, $U_i$ est uniforme et $r_i\sim\mathcal N(0,1)$.
+> 📐 **Construction.** Soit $F_i$ la fonction de répartition prédite par le modèle pour l'observation $i$ (Poisson de moyenne $\hat\mu_i$, etc.). Si $Y_i$ est continue et que le modèle est correct, $U_i=F_i(Y_i)$ suit une loi uniforme sur $[0,1]$ (c'est la **transformée intégrale de probabilité**), et $\Phi^{-1}(U_i)$ suit une loi normale standard ($\Phi$ : fonction de répartition normale). Si $Y_i$ est discrète, $F_i(Y_i)$ n'est pas uniforme (il ne prend que des valeurs isolées) ; on **randomise** : on tire $U_i$ uniformément dans l'intervalle $\big[F_i(y_i-1),\,F_i(y_i)\big]$ (la marche de la fonction de répartition au point $y_i$), puis on pose $r_i=\Phi^{-1}(U_i)$. Si le modèle est correct, $U_i$ est uniforme et $r_i\sim\mathcal N(0,1)$.
 
 Appliquons-les à nos quatre modèles : la logistique, la régression de Poisson, la binomiale négative, la régression Gamma. Si le modèle est bon, le graphique « quantiles théoriques contre quantiles observés » (QQ-plot) suit la diagonale.
 
@@ -2092,7 +2096,7 @@ sessions, linéaire sur le logit    : HL = 243.18 sur 8 ddl, p = 0.0000 | AIC = 
 sessions, avec terme quadratique   : HL =  54.33 sur 8 ddl, p = 0.0000 | AIC = 1787.7
 ```
 
-Pour le modèle de rachat, $HL=6{,}15$ sur 8 degrés de liberté ($p=0{,}63$) : rien n'indique une mauvaise calibration, ce qui confirme la lecture de la courbe de calibration de 2.2.8. Pour les sessions de navigation, au contraire, le modèle linéaire sur le logit est rejeté de façon écrasante ($HL=243$, AIC $=1\,960{,}3$). Ajouter un terme quadratique améliore beaucoup les choses (HL tombe à 54,3 et l'AIC à 1 787,7, soit **172 points** de moins), mais le test rejette encore : le modèle quadratique n'est **pas suffisant** non plus. Un test qui rejette dit « quelque chose ne va pas », pas « quoi » : regardons le graphique.
+Pour le modèle de rachat, $HL=6{,}15$ sur 8 degrés de liberté ($p=0{,}63$) : rien n'indique une mauvaise calibration, ce qui confirme la lecture de la courbe de calibration de 2.2.8. Pour les sessions de navigation, au contraire, le modèle linéaire sur le logit est rejeté de façon écrasante ($HL=243$, AIC $=1\,960{,}3$). Ajouter un terme quadratique améliore beaucoup les choses (HL tombe à 54,3 et l'AIC à 1 787,7, soit **173 points** de moins), mais le test rejette encore : le modèle quadratique n'est **pas suffisant** non plus. Un test qui rejette dit « quelque chose ne va pas », pas « quoi » : regardons le graphique.
 
 **Le graphique de résidus par classes.** Pour **voir** ce que le test détecte, on regroupe les sessions par tranches de durée et l'on compare, pour chaque tranche, la fréquence d'achat observée à celle prédite par le modèle linéaire.
 
@@ -2138,7 +2142,7 @@ Le levier moyen vaut exactement $p/n=5/2\,000=0{,}0025$ (c'est toujours le cas),
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.6, exercices 2.5, 2.9 et 2.10.
 
 > ✅ **À retenir**
-> - La **déviance** $D=2(\ell_{\text{sat}}-\ell)$ est l'équivalent GLM de la somme des carrés des résidus. Le **rapport de vraisemblance** (différence de déviances entre modèles emboîtés) est le test de référence ; avec une dispersion estimée, on utilise un test $F$.
+> - La **déviance** $D=2\phi(\ell_{\text{sat}}-\ell)$ est l'équivalent GLM de la somme des carrés des résidus. Le **rapport de vraisemblance** (différence de déviances entre modèles emboîtés) est le test de référence ; avec une dispersion estimée, on utilise un test $F$.
 > - Les **résidus de Pearson et de déviance** servent aux comptages ; pour des données discrètes, préférez les **résidus quantiles aléatoires** : normaux si le modèle est bon.
 > - Pour des 0/1 individuels, la déviance **n'est pas** un test d'ajustement ; utilisez la calibration et le test de Hosmer-Lemeshow.
 > - **AIC / BIC** comparent des modèles quelconques (plus petit = mieux), mais ne disent rien de la qualité absolue.
@@ -2267,7 +2271,7 @@ Le terme lisse `s(age)` utilise 1,58 degré de liberté effectif : une courbe pr
 > ✅ **À retenir**
 > - Un GAM remplace $\beta_jx_j$ par une fonction lisse $f_j(x_j)$ : $g(\mu)=\beta_0+\sum_jf_j(x_j)$. On garde l'additivité (lecture variable par variable) et la famille/le lien des GLM.
 > - Une courbe lisse s'écrit sur une **base de fonctions** (B-splines) : c'est une régression sur des variables construites.
-> - La **pénalité de courbure** $\lambda\gamma^\top S\gamma$ règle la souplesse (de la droite, $\lambda\to\infty$, à l'interpolation, $\lambda=0$). La complexité réelle se lit dans les **degrés de liberté effectifs**.
+> - La **pénalité de courbure** $\lambda\gamma^\top S\gamma$ règle la souplesse (de la droite, $\lambda\to\infty$, à la courbe sans contrainte, $\lambda=0$). La complexité réelle se lit dans les **degrés de liberté effectifs**.
 > - Les GAM détectent les formes qu'une droite ou une parabole manquent, et permettent de **tester la linéarité** d'un effet.
 > - Soyez prudent : sur-ajustement, extrapolation, interprétation à une constante près.
 
@@ -2276,7 +2280,7 @@ Le terme lisse `s(age)` utilise 1,58 degré de liberté effectif : une courbe pr
 
 > 🧭 **Section optionnelle.** Elle traite un cas très fréquent en assurance, en vente et en santé : des variables **positives avec un paquet de zéros** (aucune commande, aucun sinistre, aucune dépense). Elle s'appuie sur les sections 2.3 et 2.4.
 
-> 💡 **Intuition.** Parmi nos 2 000 clients, 13 % n'ont passé aucune commande dans l'année, donc dépensé 0 €. Ces zéros posent deux questions de nature différente. *Pour un comptage* (nombre de commandes) : ces zéros sont-ils **trop nombreux** pour la loi choisie ? Y a-t-il des clients « structurellement » inactifs, qui ne commanderont jamais, mélangés à des clients actifs qui, eux, peuvent aussi tomber par hasard sur zéro ? *Pour un montant* (dépense annuelle) : comment modéliser une variable qui est **zéro avec une probabilité positive**, et **continue et positive** sinon ? La loi Gamma ne peut pas prendre la valeur 0 ; la loi normale est absurde. Deux familles de réponses existent : **séparer** le problème en deux (modèles à deux parties) ou le traiter d'un coup avec une loi adaptée (**Tweedie**).
+> 💡 **Intuition.** Parmi nos 2 000 clients, 13 % n'ont passé aucune commande dans l'année, donc dépensé 0 \$. Ces zéros posent deux questions de nature différente. *Pour un comptage* (nombre de commandes) : ces zéros sont-ils **trop nombreux** pour la loi choisie ? Y a-t-il des clients « structurellement » inactifs, qui ne commanderont jamais, mélangés à des clients actifs qui, eux, peuvent aussi tomber par hasard sur zéro ? *Pour un montant* (dépense annuelle) : comment modéliser une variable qui est **zéro avec une probabilité positive**, et **continue et positive** sinon ? La loi Gamma ne peut pas prendre la valeur 0 ; la loi normale est absurde. Deux familles de réponses existent : **séparer** le problème en deux (modèles à deux parties) ou le traiter d'un coup avec une loi adaptée (**Tweedie**).
 
 ### 2.6.1 Les modèles à zéros en excès : ZIP et modèle de barrière
 
@@ -2318,7 +2322,7 @@ Lisons le tableau. Le ZIP améliore beaucoup l'AIC de Poisson (11 082,3 contre 1
 Voyons un cas où l'inflation est **réelle**. Nous simulons (graine 27) 1 500 comptes dont **25 % sont dormants** (toujours zéro commande) ; les autres commandent selon une loi de Poisson dont la moyenne augmente avec un score d'engagement $x$.
 
 
-Ici, avec 31,6 % de zéros observés (dont 23,0 % de vrais dormants, car le tirage a donné 23 % de dormants et non exactement 25 %), les trois modèles se classent dans l'ordre inverse du précédent : Poisson (AIC 5 786,0), binomiale négative (5 505,3) et **ZIP, nettement meilleur** (5 292,1). Le ZIP retrouve la proportion de dormants ($\hat\pi=0{,}233$ pour 0,230 réellement simulés) et les coefficients du comptage ($0{,}871$ et $0{,}418$ pour $0{,}9$ et $0{,}4$). La binomiale négative, elle, donne une constante de 0,606 : elle n'estime pas le taux des clients actifs, mais la moyenne sur **tous** les comptes, dormants compris, soit environ $\log(0{,}77)+0{,}9\approx0{,}64$, et son $\hat\alpha=0{,}448$ n'a aucune réalité (il n'y a pas d'hétérogénéité de taux : il y a des dormants). Moralité : le bon modèle dépend du **mécanisme** qui a produit les zéros, pas du seul nombre de zéros.
+Ici, avec 31,6 % de zéros observés (dont 23,0 % de vrais dormants, car le tirage a donné 23 % de dormants et non exactement 25 %), le classement change : Poisson reste dernier (AIC 5 786,0), mais la binomiale négative (5 505,3) est cette fois battue par le **ZIP, nettement meilleur** (5 292,1). Le ZIP retrouve la proportion de dormants ($\hat\pi=0{,}233$ pour 0,230 réellement simulés) et les coefficients du comptage ($0{,}871$ et $0{,}418$ pour $0{,}9$ et $0{,}4$). La binomiale négative, elle, donne une constante de 0,606 : elle n'estime pas le taux des clients actifs, mais la moyenne sur **tous** les comptes, dormants compris, soit environ $\log(0{,}77)+0{,}9\approx0{,}64$, et son $\hat\alpha=0{,}448$ n'a aucune réalité (il n'y a pas d'hétérogénéité de taux : il y a des dormants). Moralité : le bon modèle dépend du **mécanisme** qui a produit les zéros, pas du seul nombre de zéros.
 
 ### 2.6.3 Un montant avec des zéros : la loi de Tweedie
 
@@ -2343,11 +2347,11 @@ Pour $\mu=50$ : $\lambda=0{,}707$ commande en moyenne, $\alpha=1$ (les montants 
 
 La log-vraisemblance est maximale pour $p=1{,}45$ ($-12\,299{,}8$) et chute de 4,7 unités à $p=1{,}4$ et de 6,2 à $p=1{,}5$, puis nettement plus loin (de 192 unités à $p=1{,}2$ et de 380 à $p=1{,}8$) : la puissance est bien déterminée. `tw()` l'estime à $\hat p=1{,}447$, avec $\hat\phi=19{,}78$ : la variance de la dépense est environ $19{,}8\,\mu^{1{,}447}$, entre celle de Poisson ($p=1$) et celle de Gamma ($p=2$). Les coefficients se lisent comme des effets multiplicatifs sur la **dépense moyenne de tous les clients** (zéros compris) : Réseaux, $e^{-0{,}555}=0{,}57$ (43 % de dépense en moins que la boutique, contre $-39\,\%$ parmi les seuls acheteurs en 2.3.4 : l'effet est plus fort car il inclut aussi une moindre probabilité d'acheter) ; Site, $e^{-0{,}151}=0{,}86$ ; âge, $+0{,}8\,\%$ par année ; offre, aucun effet détectable ($p=0{,}74$).
 
-Le contrôle de la dernière ligne est instructif : le modèle de Tweedie prédit **15,3 % de zéros**, alors qu'on en observe **13,0 %**. L'écart est modeste, mais il est dû à la nature approximative du modèle (pitfall 4 plus bas) : le vrai nombre de commandes est surdispersé, pas simplement de Poisson.
+Le contrôle de la dernière ligne est instructif : le modèle de Tweedie prédit **15,3 % de zéros**, alors qu'on en observe **13,0 %**. L'écart est modeste, mais il est dû à la nature approximative du modèle (piège 4 plus bas) : le vrai nombre de commandes est surdispersé, pas simplement de Poisson.
 
 ### 2.6.4 Une alternative : le modèle à deux parties
 
-Au lieu d'une seule loi, on peut décomposer $E[Y\mid x]=P(Y>0\mid x)\times E[Y\mid Y>0,x]$ et modéliser chaque facteur à part : une régression **logistique** pour savoir si le client achète, puis une régression **Gamma** (lien log) pour le montant des acheteurs. C'est le modèle de barrière appliqué à une variable continue. Comparons-le à Tweedie sur ce qui importe : la dépense moyenne prédite, par canal et par classe de risque.
+Au lieu d'une seule loi, on peut décomposer $E[Y\mid x]=P(Y>0\mid x)\times E[Y\mid Y>0,x]$ et modéliser chaque facteur à part : une régression **logistique** pour savoir si le client achète, puis une régression **Gamma** (lien log) pour le montant des acheteurs. C'est le modèle de barrière appliqué à une variable continue. Comparons-le à Tweedie sur ce qui importe : la dépense moyenne prédite, par canal et par dixième de dépense prédite.
 
 
 Le modèle de Tweedie se programme avec `statsmodels`, à la puissance $p=1{,}45$ fixée ; ses coefficients sont ceux d'une régression à lien log sur la dépense moyenne de tous les clients :
@@ -2367,7 +2371,7 @@ offre_bienvenue    -0.0142
 dtype: float64
 ```
 
-Les coefficients de `statsmodels` à $p=1{,}45$ (5,4729 ; $-0{,}5553$ ; $-0{,}151$ ; 0,0081 ; $-0{,}0142$) coïncident avec ceux de `mgcv` à trois ou quatre décimales : deux logiciels, un même modèle. Quant à la **comparaison** : les moyennes prédites par canal sont presque identiques pour les deux approches, et très proches de l'observé (boutique : 316,7 pour Tweedie, 317,2 pour deux parties, 316,3 observé ; Réseaux 182,8, 183,0 et 182,5 ; site 272,3, 271,7 et 272,9), et les deux reproduisent exactement la moyenne globale (247,0 €). Par dixième de dépense prédite, l'écart absolu moyen à l'observé est de 16,3 € (Tweedie) et 16,5 € (deux parties) : indiscernables. Les écarts dixième par dixième (par exemple 205 observé contre 244 prédits dans le cinquième dixième) sont de l'ordre de l'erreur d'échantillonnage d'une moyenne sur 200 clients (environ $297/\sqrt{200}\approx21$ €). **La seule différence nette** est la part de zéros prédite : le modèle à deux parties retrouve exactement les 13,0 % (c'est garanti par construction : la logistique avec constante reproduit la proportion observée), alors que Tweedie en prédit 15,3 %. Le choix se fait donc sur des critères autres que l'ajustement de la moyenne : Tweedie est plus parcimonieux (un seul modèle) ; le modèle à deux parties permet de séparer ce qui joue sur la décision d'acheter de ce qui joue sur le montant.
+Les coefficients de `statsmodels` à $p=1{,}45$ (5,4729 ; $-0{,}5553$ ; $-0{,}151$ ; 0,0081 ; $-0{,}0142$) coïncident avec ceux de `mgcv` à trois ou quatre décimales : deux logiciels, un même modèle. Quant à la **comparaison** : les moyennes prédites par canal sont presque identiques pour les deux approches, et très proches de l'observé (boutique : 316,7 pour Tweedie, 317,2 pour deux parties, 316,3 observé ; Réseaux 182,8, 183,0 et 182,5 ; site 272,3, 271,7 et 272,9), et les deux reproduisent exactement la moyenne globale (247,0 \$). Par dixième de dépense prédite, l'écart absolu moyen à l'observé est de 16,3 \$ (Tweedie) et 16,5 \$ (deux parties) : indiscernables. Les écarts dixième par dixième (par exemple 205 observé contre 244 prédits dans le cinquième dixième) sont de l'ordre de l'erreur d'échantillonnage d'une moyenne sur 200 clients (environ $297/\sqrt{200}\approx21$ \$). **La seule différence nette** est la part de zéros prédite : le modèle à deux parties retrouve exactement les 13,0 % (c'est garanti par construction : la logistique avec constante reproduit la proportion observée), alors que Tweedie en prédit 15,3 %. Le choix se fait donc sur des critères autres que l'ajustement de la moyenne : Tweedie est plus parcimonieux (un seul modèle) ; le modèle à deux parties permet de séparer ce qui joue sur la décision d'acheter de ce qui joue sur le montant.
 
 ### 2.6.5 Comment choisir ?
 
@@ -2436,7 +2440,7 @@ Pour juger les écarts sur le nombre de commandes, comparons aussi, par canal, l
 
 Voici le bilan, sans fard.
 
-**Ce qui est retrouvé.** Dans le modèle de **rachat**, toutes les estimations sont à moins de 1,5 erreur-type de la vérité. Le coefficient de l'offre (0,493 pour 0,55) est un peu **atténué** : les facteurs latents de goût pour les produits et de sensibilité au service, qui influencent réellement le rachat, ne sont pas dans ce modèle, et omettre une variable qui explique le résultat atténue, dans un modèle logistique, les coefficients des autres variables (c'est la non-collapsibilité vue en 2.2.7 ; un calcul approché donne un facteur voisin de 0,93, soit environ 0,51, compatible avec 0,493). L'offre n'a, comme programmé, **aucun effet** sur le nombre de commandes ($-0{,}016$, $z=-0{,}38$) ni sur la dépense ($-0{,}014$, $z=-0{,}28$), et la ville n'a aucun rôle (cahier, exercice 2.10). Le paramètre de surdispersion $\hat\alpha=0{,}584$ (intervalle de 0,528 à 0,639) **exclut** la valeur 0,5 programmée pour l'hétérogénéité de la loi Gamma, mais ce n'est pas une erreur du modèle : l'hétérogénéité totale comprend aussi celle que créent les deux facteurs latents omis, et le calcul de la dernière ligne donne $(1+0{,}5)\times\exp(0{,}0716)-1=0{,}611$, **à l'intérieur** de l'intervalle estimé.
+**Ce qui est retrouvé.** Dans le modèle de **rachat**, toutes les estimations sont à moins de 1,5 erreur-type de la vérité. Le coefficient de l'offre (0,493 pour 0,55) est un peu **atténué** : les facteurs latents de goût pour les produits et de sensibilité au service, qui influencent réellement le rachat, ne sont pas dans ce modèle, et omettre une variable qui explique le résultat atténue, dans un modèle logistique, les coefficients des autres variables (c'est la non-collapsibilité vue en 2.2.7 ; un calcul approché donne un facteur voisin de 0,93, soit environ 0,51, compatible avec 0,493). L'offre n'a, comme programmé, **aucun effet** sur le nombre de commandes ($-0{,}016$, $z=-0{,}38$) ni sur la dépense ($-0{,}014$, $z=-0{,}28$), et la ville n'a aucun rôle (cahier, exercice 2.10). Le programme ne contient pas non plus d'interaction entre l'offre et le canal : celle que l'AIC retenait en 2.4.5 ($p=0{,}012$) était un faux positif, et nous avions raison de nous en méfier. Le paramètre de surdispersion $\hat\alpha=0{,}584$ (intervalle de 0,528 à 0,639) **exclut** la valeur 0,5 programmée pour l'hétérogénéité de la loi Gamma, mais ce n'est pas une erreur du modèle : l'hétérogénéité totale comprend aussi celle que créent les deux facteurs latents omis, et le calcul de la dernière ligne donne $(1+0{,}5)\times\exp(0{,}0716)-1=0{,}611$, **à l'intérieur** de l'intervalle estimé.
 
 **Ce qui s'écarte, et pourquoi.** Quatre des douze écarts dépassent environ deux erreurs-types : l'effet du canal Réseaux sur le nombre de commandes ($-0{,}176$ pour $-0{,}05$, $z=-2{,}4$) et sur la dépense ($-0{,}555$ pour $-0{,}39$, $z=-2{,}6$), et l'effet de l'âge sur la dépense ($z=2{,}1$) et sur les commandes ($z=1{,}9$). Ces écarts ne sont **pas indépendants** : le second tableau ci-dessus (commandes attendues et observées par canal) montre que, dans cet échantillon, les clients de la **boutique** ont passé en moyenne 4,14 commandes alors que la vérité en prévoit 3,82 (1,9 erreur-type de plus), tandis que ceux du canal Réseaux en ont passé un peu moins que prévu (3,46 pour 3,62, $-1{,}3$ erreur-type). C'est une fluctuation d'échantillonnage (assez rare, mais pas invraisemblable) qui se propage aux effets sur les commandes **et** sur la dépense, puisque la dépense est le produit du nombre de commandes par le panier. Les erreurs-types du modèle de Tweedie reposent de plus sur une forme de variance seulement approximative (2.6.3), ce qui peut les rendre un peu optimistes (nous ne l'avons pas vérifié ici). Retenez la leçon : **un estimateur peut s'écarter de plus de deux erreurs-types de la vérité sans qu'il y ait de défaut dans le modèle**, parce que l'échantillon est une réalisation parmi d'autres ; avec douze comparaisons corrélées, ce n'est pas un signal d'alarme.
 
@@ -2489,9 +2493,9 @@ L'ACP est la méthode qui transforme cette intuition visuelle en calcul : elle t
 
 ### 3.1.2 Un exemple à la main : cinq clientes, deux variables
 
-Avant les huit dimensions, restons dans le plan, où l'on peut tout dessiner. Cinq clientes, deux variables : le **nombre de commandes** dans l'année et le **panier moyen**, exprimé ici en **dizaines de €** pour garder des nombres simples (nous verrons en 3.1.5 pourquoi ce choix d'unité n'est pas innocent).
+Avant les huit dimensions, restons dans le plan, où l'on peut tout dessiner. Cinq clientes, deux variables : le **nombre de commandes** dans l'année et le **panier moyen**, exprimé ici en **dizaines de \$** pour garder des nombres simples (nous verrons en 3.1.5 pourquoi ce choix d'unité n'est pas innocent).
 
-| Cliente | Commandes ($x$) | Panier en dizaines de € ($y$) |
+| Cliente | Commandes ($x$) | Panier en dizaines de \$ ($y$) |
 |---|---|---|
 | A | 4 | 4 |
 | B | 5 | 3 |
@@ -2519,7 +2523,7 @@ $(2{,}5-\lambda)^2-4=0$, donc $2{,}5-\lambda=\pm2$, soit $\lambda_1=4{,}5$ et $\
 
 Un logiciel retrouve ces nombres : valeurs propres $4{,}5$ et $0{,}5$, variances des scores $4{,}5$ et $0{,}5$, scores de la cliente A égaux à $-2{,}12$ et $\pm0{,}71$. Le signe d'un vecteur propre est arbitraire (si $\mathbf v$ convient, $-\mathbf v$ aussi) : un logiciel peut renvoyer $(-0{,}707;\,-0{,}707)$ au lieu de $(0{,}707;\,0{,}707)$, ou le signe opposé pour le second axe, c'est le même axe. Remarquez aussi que la **variance de chaque score** est égale à la valeur propre correspondante, et que les deux scores sont **non corrélés**. Ce n'est pas un hasard, nous le démontrons plus bas.
 
-![Les cinq clientes dans le plan commandes x panier (en dizaines de €), les deux axes principaux (en trait plein, le premier ; en pointillés, le second) et les projections sur le premier axe.](figures/ch03-acp-2d.png)
+![Les cinq clientes dans le plan commandes x panier (en dizaines de \$), les deux axes principaux (en trait plein, le premier ; en pointillés, le second) et les projections sur le premier axe.](figures/ch03-acp-2d.png)
 
 > 🧪 **Ce que la figure montre.** Projeter les cinq points sur le premier axe (la droite de plus grande dispersion) conserve 90 % de la variance : on résume le nuage par **un seul nombre par cliente** en ne perdant que 10 %. Les segments gris sont ce qu'on jette. Projeter sur le second axe, au contraire, écraserait presque tout.
 
@@ -2567,10 +2571,10 @@ print(pca.explained_variance_ratio_.round(3))
 
 ### 3.1.5 Faut-il standardiser ? Le piège des unités
 
-L'ACP maximise la variance. Or la variance dépend des **unités** : exprimer un panier en centimes de euro plutôt qu'en euros multiplie sa variance par dix mille, et l'ACP ne verrait plus que lui. Voyons-le sur la table des clientes, avec cinq variables d'échelles très différentes : l'âge, le nombre de commandes, le panier moyen, la dépense annuelle et la durée de la relation.
+L'ACP maximise la variance. Or la variance dépend des **unités** : exprimer un panier en cents de dollar plutôt qu'en dollars multiplie sa variance par dix mille, et l'ACP ne verrait plus que lui. Voyons-le sur la table des clientes, avec cinq variables d'échelles très différentes : l'âge, le nombre de commandes, le panier moyen, la dépense annuelle et la durée de la relation.
 
 
-La dépense annuelle (en €, jusqu'à plus de 2 000) a une variance plusieurs milliers de fois supérieure à celle du nombre de commandes (88 322 contre 13,3). Sans précaution, l'ACP va simplement redécouvrir… la dépense.
+La dépense annuelle (en \$, jusqu'à plus de 2 000) a une variance plusieurs milliers de fois supérieure à celle du nombre de commandes (88 322 contre 13,3). Sans précaution, l'ACP va simplement redécouvrir… la dépense.
 
 
 Voici la première direction de l'ACP dans les deux cas :
@@ -2586,7 +2590,7 @@ Voici la première direction de l'ACP dans les deux cas :
 
 Sans standardisation, la première composante absorbe près de 99 % de la variance et pointe presque entièrement sur `depense_annuelle` (saturation de 1,0, contre 0,06 pour le panier) : c'est un artefact de l'unité, pas une découverte. Après standardisation (centrer **et réduire** chaque variable à un écart-type de 1), chaque variable pèse autant au départ, et la première composante n'absorbe plus que 44 % de la variance et mélange nombre de commandes, panier et dépense (0,58, 0,49 et 0,64), tandis que l'âge et la durée de la relation y pèsent très peu : c'est l'**activité d'achat**, une information qui a un vrai sens.
 
-> ⚠️ **La règle pratique.** Standardisez dès que vos variables ont des **unités ou des échelles différentes**. Faire l'ACP sur les données standardisées revient à diagonaliser la **matrice de corrélation** (c'est la convention de la plupart des logiciels : on dit « ACP normée »). Ne pas standardiser n'a de sens que si toutes les variables sont dans la même unité et que les différences d'échelle sont **informatives** (par exemple, des notes toutes sur 5).
+> ⚠️ **La règle pratique.** Standardisez dès que vos variables ont des **unités ou des échelles différentes**. Faire l'ACP sur les données standardisées revient à diagonaliser la **matrice de corrélation** (on dit « ACP normée » ; beaucoup de logiciels la proposent, mais `scikit-learn` vous laisse le soin de standardiser). Ne pas standardiser n'a de sens que si toutes les variables sont dans la même unité et que les différences d'échelle sont **informatives** (par exemple, des notes toutes sur 5).
 
 > 🧪 **Un détail à retenir.** Pour une ACP normée de $p$ variables, la variance totale est $p$ (chaque variable standardisée a une variance de 1). La **règle de Kaiser** dit alors : une composante est « intéressante » si sa valeur propre dépasse 1, c'est-à-dire si elle explique plus de variance qu'**une seule variable d'origine**. Nous verrons au 3.1.6 pourquoi cette règle est pratique mais grossière.
 
@@ -2634,14 +2638,14 @@ Les colonnes de $V$ sont les **directions** des composantes. Pour interpréter, 
 
 ```text
      CP1   CP2  cos² (qualité sur CP1-CP2)
-q1  0.56  0.58                        0.65
-q2  0.52  0.54                        0.56
-q3  0.57  0.51                        0.58
+q1  0.56  0.58                        0.66
+q2  0.52  0.54                        0.57
+q3  0.57  0.51                        0.59
 q4  0.48  0.47                        0.45
 q5  0.68 -0.45                        0.66
-q6  0.64 -0.39                        0.56
+q6  0.64 -0.39                        0.57
 q7  0.64 -0.48                        0.64
-q8  0.61 -0.44                        0.57
+q8  0.61 -0.44                        0.56
 ```
 
 La première composante a des corrélations **de même signe pour les huit questions** : c'est une dimension de **satisfaction générale** (les répondantes qui notent bien une chose notent bien le reste). La deuxième **oppose** les questions sur les produits (`q1` à `q4`) à celles sur le service (`q5` à `q8`) : c'est la dimension « produit plutôt que service, ou l'inverse ». Le signe global d'un axe est arbitraire (nous avons adopté la convention « la plus grande saturation est positive », ce qui rend CP1 positive pour toutes les questions), mais les **contrastes** entre variables, eux, ont un sens. Le `cos²` indique quelle fraction de la variance de la question est restituée par le plan des deux premières composantes.
@@ -2663,7 +2667,7 @@ $$\sum_{i,l}\bigl(Z_{il}-\hat Z_{il}\bigr)^2=(n-1)\sum_{j>k}\lambda_j.$$
 Un contrôle numérique sur le questionnaire confirme cette égalité pour chaque $k$ de 1 à 8 : pour $k=2$, l'erreur de reconstruction vaut $4\,007{,}48$ des deux côtés ; pour $k=7$, $524{,}38$ ; pour $k=8$, zéro.
 
 
-L'erreur de reconstruction décroît à mesure qu'on garde de composantes, jusqu'à devenir nulle pour $k=8$ (on garde tout). Elle est **exactement** égale à ce qu'annonce le théorème : la valeur propre d'une composante mesure donc très concrètement **ce que l'on perd** en l'abandonnant.
+L'erreur de reconstruction décroît à mesure qu'on garde davantage de composantes, jusqu'à devenir nulle pour $k=8$ (on garde tout). Elle est **exactement** égale à ce qu'annonce le théorème : la valeur propre d'une composante mesure donc très concrètement **ce que l'on perd** en l'abandonnant.
 
 Les deux premiers scores sont précisément les « un ou deux chiffres par cliente » que voulait la gérante. Reste à voir s'ils disent quelque chose du comportement d'achat : c'est l'objet de l'application 3.1 du cahier.
 
@@ -2687,7 +2691,7 @@ Les deux premiers scores sont précisément les « un ou deux chiffres par clien
 > - **Standardisez** quand les unités diffèrent : sinon l'ACP ne retrouve que la variable de plus grande variance.
 > - Pour choisir le nombre de composantes : éboulis, règle de Kaiser, mieux, **analyse parallèle**.
 > - On interprète les **corrélations variable-composante** ; les scores sont les coordonnées des individus ; le **biplot** réunit les deux.
-> - Garder $k$ composantes est la **meilleure approximation de rang $k$** ; l'erreur vaut la somme des valeurs propres jetées.
+> - Garder $k$ composantes est la **meilleure approximation de rang $k$** ; l'erreur vaut $(n-1)$ fois la somme des valeurs propres jetées.
 > - L'ACP **résume**, elle ne **postule pas de causes** : c'est le rôle de l'analyse factorielle.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.1, exercices 3.1 à 3.5.
@@ -2758,7 +2762,7 @@ Deux grandes familles de méthodes.
 2. remplacer la diagonale de $R$ par ces communalités, extraire les $k$ premières valeurs propres/vecteurs propres : $\Lambda=V_k\sqrt{D_k}$ ;
 3. recalculer les communalités $h_i^2=\sum_j\ell_{ij}^2$ ; recommencer jusqu'à stabilisation.
 
-C'est **l'ACP appliquée à une matrice dont la diagonale a été corrigée** pour ne garder que la variance commune. L'algorithme tient en une quinzaine de lignes de NumPy (non reproduites ici) ; sur le questionnaire, avec $k=2$ facteurs, il converge en quelques itérations.
+C'est **l'ACP appliquée à une matrice dont la diagonale a été corrigée** pour ne garder que la variance commune. L'algorithme tient en une quinzaine de lignes de NumPy (non reproduites ici) ; sur le questionnaire, avec $k=2$ facteurs, il converge en une quarantaine d'itérations.
 
 
 **2. Le maximum de vraisemblance.** On suppose $\mathbf x\sim\mathcal N(0,\Sigma)$ avec $\Sigma=\Lambda\Lambda^\top+\Psi$ et on maximise la vraisemblance (volume I, section 3.2.5) par rapport à $\Lambda$ et $\Psi$. Pas de formule fermée : on utilise un algorithme itératif. Avantage décisif : on dispose d'un **test d'ajustement** (section 3.2.4). Nous utilisons l'implémentation de `scikit-learn` et nous comparons les deux méthodes, question par question :
@@ -2776,7 +2780,7 @@ q8            0.408                     0.405
 écart maximal entre les deux corrélations reproduites : 0.005
 ```
 
-Les deux méthodes donnent des communalités presque identiques (au troisième chiffre près pour la plupart des questions), et reproduisent la matrice de corrélation à moins de 0,01 près. Les communalités sont modestes : entre 0,28 et 0,57. Chaque question est un thermomètre bruité de son facteur, ce qui est typique d'un questionnaire où l'on n'a posé que quatre questions par dimension. La question `q4` est la plus « bruyante » (0,28) : 72 % de sa variance lui est propre.
+Les deux méthodes donnent des communalités presque identiques (les écarts ne dépassent pas $0{,}006$), et les matrices de corrélation qu'elles reproduisent diffèrent de moins de 0,01. Les communalités sont modestes : entre 0,28 et 0,57. Chaque question est un thermomètre bruité de son facteur, ce qui est typique d'un questionnaire où l'on n'a posé que quatre questions par dimension. La question `q4` est la plus « bruyante » (0,28) : 72 % de sa variance lui est propre.
 
 ### 3.2.4 Combien de facteurs ?
 
@@ -2787,7 +2791,7 @@ Même question qu'en ACP, avec plus de rigueur disponible, puisque l'on a un mod
 
 $$\chi^2=\Bigl(n-1-\tfrac{2p+5}{6}-\tfrac{2k}{3}\Bigr)\,\Bigl[\ln|\hat\Sigma|-\ln|R|+\operatorname{tr}(\hat\Sigma^{-1}R)-p\Bigr],\qquad \hat\Sigma=\hat\Lambda\hat\Lambda^\top+\hat\Psi,$$
 
-et elle suit approximativement une loi du $\chi^2$ à $\mathrm{ddl}=\frac{(p-k)^2-(p+k)}{2}$ degrés de liberté. Une p-valeur **petite** signale que $k$ facteurs sont **insuffisants**.
+et elle suit approximativement, sous $H_0$, une loi du $\chi^2$ à $\mathrm{ddl}=\frac{(p-k)^2-(p+k)}{2}$ degrés de liberté. Une p-valeur **petite** signale que $k$ facteurs sont **insuffisants**.
 
 - **Les critères d'information.** On compare $\chi^2-\mathrm{ddl}\times\ln n$ (de type BIC) : le modèle qui le minimise offre le meilleur compromis entre ajustement et complexité.
 
@@ -2825,9 +2829,9 @@ q7  0.63 -0.37
 q8  0.56 -0.30
 ```
 
-Les saturations brutes se ressemblent beaucoup à celles de l'ACP : un premier axe « général » (toutes les questions du même côté) et un second axe qui **oppose** produits et service. Ce n'est pas un hasard : l'algorithme choisit la solution où le premier facteur capte le maximum de variance commune, ce qui produit un facteur général. Mais, comme nous l'avons montré en 3.2.2, **toute rotation de ces axes explique les données aussi bien**. On peut donc faire tourner les axes jusqu'à ce que chaque question soit proche d'**un seul** facteur : c'est ce qu'on appelle la **structure simple** (Thurstone).
+Les saturations brutes ressemblent beaucoup à celles de l'ACP : un premier axe « général » (toutes les questions du même côté) et un second axe qui **oppose** produits et service. Ce n'est pas un hasard : l'algorithme choisit la solution où le premier facteur capte le maximum de variance commune, ce qui produit un facteur général. Mais, comme nous l'avons montré en 3.2.2, **toute rotation de ces axes explique les données aussi bien**. On peut donc faire tourner les axes jusqu'à ce que chaque question soit proche d'**un seul** facteur : c'est ce qu'on appelle la **structure simple** (Thurstone).
 
-La **rotation varimax** (Kaiser, 1958) cherche la rotation orthogonale qui **maximise la variance des carrés des saturations** dans chaque colonne. Intuition : la variance des carrés est grande quand certaines saturations sont proches de 1 et les autres proches de 0, c'est-à-dire quand les saturations sont « tranchées ». Un algorithme itératif (celui de Kaiser, qui s'écrit en dix lignes grâce à la SVD) trouve cette rotation. Après varimax, les saturations deviennent presque un tableau de $0$ et de $1$ :
+La **rotation varimax** (Kaiser, 1958) cherche la rotation orthogonale qui **maximise la variance des carrés des saturations** dans chaque colonne. Intuition : la variance des carrés est grande quand certaines saturations sont proches de 1 et les autres proches de 0, c'est-à-dire quand les saturations sont « tranchées ». Un algorithme itératif (celui de Kaiser, qui s'écrit en dix lignes grâce à la SVD) trouve cette rotation. Après varimax, les saturations se partagent nettement entre valeurs fortes et valeurs presque nulles :
 
 
 ```text
@@ -2866,7 +2870,7 @@ La bibliothèque donne la même solution que le tableau ci-dessus, à l'ordre et
 
 ![Les huit questions dans le plan des deux facteurs : avant rotation (à gauche) et après rotation varimax (à droite). La rotation fait tourner les axes sans modifier la position relative des points ; après rotation, chaque question est proche d'un seul axe.](figures/ch03-af-rotation.png)
 
-La figure montre ce que fait la rotation : **les points ne bougent pas** (leurs positions relatives sont identiques), ce sont les **axes** qui tournent. À gauche, les deux groupes de questions sont écartés des axes, ce qui rend leur lecture confuse ; à droite, chaque groupe se range le long d'un axe. Après rotation, les saturations se lisent presque comme un tableau de 0 et de 1 : $F_1$ pour un groupe de questions, $F_2$ pour l'autre.
+La figure montre ce que fait la rotation : **les points ne bougent pas** (leurs positions relatives sont identiques), ce sont les **axes** qui tournent. À gauche, les deux groupes de questions sont écartés des axes, ce qui rend leur lecture confuse ; à droite, chaque groupe se range le long d'un axe. Après rotation, les saturations se lisent facilement : $F_1$ pour un groupe de questions, $F_2$ pour l'autre.
 
 > 💡 **Rotation orthogonale ou oblique ?** Varimax impose des facteurs **non corrélés** (la rotation est orthogonale). Or, dans la réalité, il est courant que « le goût pour les produits » et « l'appréciation du service » soient un peu corrélés : une cliente globalement contente aura tendance à bien noter les deux. Les rotations **obliques** (promax, oblimin) autorisent des facteurs corrélés et produisent souvent une structure plus nette, au prix d'une interprétation un peu plus délicate (deux tableaux : les saturations « de structure » et « de configuration »). Nous reviendrons sur ce point à la section 3.2.7.
 
@@ -2899,7 +2903,7 @@ q8                                  0.56                          0.41
 moyenne                             0.59                          0.45
 ```
 
-Sur les huit questions, la part de variance restituée vaut en moyenne $0{,}59$ pour l'ACP à deux composantes et $0{,}45$ pour l'analyse factorielle à deux facteurs : l'ACP attribue toujours aux composantes **plus** de variance que l'analyse factorielle n'en attribue aux facteurs : l'ACP considère que toute la variance d'une question est « à expliquer », alors que l'analyse factorielle admet qu'une partie est du bruit propre à la question (l'unicité). Quand les variables sont très corrélées, l'écart est petit ; quand elles le sont peu, comme ici (les corrélations intra-groupe sont autour de 0,4), il est notable.
+Sur les huit questions, la part de variance restituée vaut en moyenne $0{,}59$ pour l'ACP à deux composantes et $0{,}45$ pour l'analyse factorielle à deux facteurs. L'ACP attribue aux composantes **plus** de variance que l'analyse factorielle n'en attribue aux facteurs : l'ACP considère que toute la variance d'une question est « à expliquer », alors que l'analyse factorielle admet qu'une partie est du bruit propre à la question (l'unicité). Quand les variables sont très corrélées, l'écart est petit ; quand elles le sont peu, comme ici (les corrélations intra-groupe sont autour de 0,4 à 0,5), il est notable.
 
 ### 3.2.7 La révélation : qu'avait-on programmé ?
 
@@ -2931,7 +2935,7 @@ Il vaut 0 si les questions ne sont pas corrélées et tend vers 1 si elles le so
 
 Les deux échelles sont **cohérentes** ($\alpha=0{,}74$ et $0{,}78$, au-dessus du repère de 0,7). Leur corrélation, de $0{,}19$, est plus faible que la corrélation **vraie** de $0{,}30$ entre les facteurs : c'est l'effet classique d'**atténuation par l'erreur de mesure** (chaque score contient du bruit propre aux questions, qui dilue la corrélation entre les facteurs sous-jacents). Remarquez que l'alpha des huit questions réunies reste honorable ($0{,}73$), mais qu'il serait trompeur de conclure à « une seule dimension » : un alpha élevé est compatible avec **plusieurs** dimensions corrélées. C'est l'analyse factorielle, pas l'alpha, qui répond à la question « combien de dimensions ? ».
 
-Reste la question de fond : ces deux scores sont-ils liés au comportement des clientes ? On les joint au fichier des clientes (l'application 3.2 du cahier détaille la démarche) et l'on regarde, parmi les clientes ayant commandé, leurs corrélations avec quelques comportements d'achat :
+Reste la question de fond : ces deux scores sont-ils liés au comportement des clientes ? On les joint au fichier des clientes (l'application 3.2 du cahier détaille la démarche) et l'on regarde, parmi les clientes ayant commandé, leurs corrélations avec quelques variables :
 
 | | panier moyen | durée de la relation | nombre de commandes | âge |
 |---|---:|---:|---:|---:|
@@ -2943,7 +2947,7 @@ Les deux échelles ne sont **pas redondantes**, elles sont associées à des com
 
 > 🧪 **Révélation.** C'est exactement ce qui avait été programmé : le facteur « produits » influence le panier (et le nombre de commandes), le facteur « service » influence la durée de la relation (et le rachat). Notez que l'analyse factorielle ne **savait rien** de ces liens : elle a simplement séparé deux dimensions, et c'est en les confrontant ensuite à des comportements que leur sens apparaît.
 
-> ⚠️ **Ce que l'on peut dire, et ne pas dire.** Ces corrélations sont **modestes** (entre 0,1 et 0,25) et elles ne prouvent aucune causalité : une cliente satisfaite rachète peut-être pour des raisons qui jouent aussi sur ses réponses. Mais la gérante dispose désormais de deux indicateurs fiables, chacun résumant quatre questions, à suivre dans le temps, et d'une hypothèse de travail claire : le **produit** fait le panier, le **service** fait la fidélité. Pour vérifier la part de chacun une fois les autres facteurs contrôlés, il faudra un modèle de régression (chapitres 1 et 2) ou, pour la durée de la relation, un modèle de survie (chapitre 5).
+> ⚠️ **Ce que l'on peut dire, et ne pas dire.** Ces corrélations sont **modestes** (0,24 au plus) et elles ne prouvent aucune causalité : une cliente satisfaite rachète peut-être pour des raisons qui jouent aussi sur ses réponses. Mais la gérante dispose désormais de deux indicateurs fiables, chacun résumant quatre questions, à suivre dans le temps, et d'une hypothèse de travail claire : le **produit** fait le panier, le **service** fait la fidélité. Pour vérifier la part de chacun une fois les autres facteurs contrôlés, il faudra un modèle de régression (chapitres 1 et 2) ou, pour la durée de la relation, un modèle de survie (chapitre 5).
 
 > ✅ **À retenir**
 > - Le modèle factoriel écrit $\Sigma=\Lambda\Lambda^\top+\Psi$ : les covariances viennent de **facteurs communs**, le reste est de l'**unicité**. La **communalité** d'une variable est la part de sa variance expliquée par les facteurs.
@@ -2957,7 +2961,7 @@ Les deux échelles ne sont **pas redondantes**, elles sont associées à des com
 
 ## 3.3 Classification non supervisée
 
-> 💡 **Intuition.** La gérante a devant elle un millier de clientes et voudrait savoir « qui ressemble à qui ». On ne lui a donné aucune étiquette (« cliente fidèle », « cliente de passage ») : on veut que ce soient **les données elles-mêmes** qui proposent des groupes. C'est la **classification non supervisée** (*clustering*) : regrouper les individus de façon que ceux d'un même groupe se ressemblent plus entre eux qu'avec ceux des autres groupes. Deux familles de méthodes, simples et complémentaires : les **k-means** (on fixe le nombre de groupes et on optimise) et la **classification hiérarchique** (on construit un arbre de fusions successives).
+> 💡 **Intuition.** La gérante a devant elle près de deux mille clientes et voudrait savoir « qui ressemble à qui ». On ne lui a donné aucune étiquette (« cliente fidèle », « cliente de passage ») : on veut que ce soient **les données elles-mêmes** qui proposent des groupes. C'est la **classification non supervisée** (*clustering*) : regrouper les individus de façon que ceux d'un même groupe se ressemblent plus entre eux qu'avec ceux des autres groupes. Deux familles de méthodes, simples et complémentaires : les **k-means** (on fixe le nombre de groupes et on optimise) et la **classification hiérarchique** (on construit un arbre de fusions successives).
 
 > ⚠️ **Avertissement de départ.** Un algorithme de classification **rend toujours des groupes**, même quand il n'y en a aucun. Donnez-lui un nuage uniforme, il le découpera en morceaux avec le même aplomb. Tout ce que nous apprendrons dans cette section — choisir le nombre de groupes, mesurer leur qualité, tester leur stabilité — sert à répondre à la vraie question : *ces groupes existent-ils, ou est-ce moi qui les ai tracés ?*
 
@@ -2967,7 +2971,7 @@ Un groupe, c'est un ensemble de points **proches**. Il faut donc définir « pro
 
 $$d(\mathbf x,\mathbf y)=\sqrt{\sum_{j=1}^p(x_j-y_j)^2}.$$
 
-Comme en ACP (section 3.1.5), **les unités comptent** : si le panier est en € et le nombre de commandes en unités, la distance sera dominée par le panier. On **standardise** donc presque toujours les variables avant de classer. Autre limite : la distance euclidienne n'a de sens que pour des variables **numériques**. Pour des variables mixtes (numériques et qualitatives), on utilise des distances adaptées (par exemple celle de Gower) ; pour des variables qualitatives pures, on peut passer par l'analyse des correspondances multiples (section 3.4).
+Comme en ACP (section 3.1.5), **les unités comptent** : si le panier est en \$ et le nombre de commandes en unités, la distance sera dominée par le panier. On **standardise** donc presque toujours les variables avant de classer. Autre limite : la distance euclidienne n'a de sens que pour des variables **numériques**. Pour des variables mixtes (numériques et qualitatives), on utilise des distances adaptées (par exemple celle de Gower) ; pour des variables qualitatives pures, on peut passer par l'analyse des correspondances multiples (section 3.4).
 
 ### 3.3.2 Les k-means
 
@@ -2982,7 +2986,7 @@ Trouver la partition qui minimise $W$ est un problème difficile (il y a un nomb
 
 On répète jusqu'à ce que plus aucun point ne change de groupe.
 
-**Un exemple à la main.** Six clientes décrites par une seule variable (leur panier moyen, en dizaines de €) : $1,\ 2,\ 4,\ 9,\ 11,\ 12$. On veut $k=2$ groupes et on choisit, au hasard, les centres initiaux $\mu_1=1$ et $\mu_2=4$.
+**Un exemple à la main.** Six clientes décrites par une seule variable (leur panier moyen, en dizaines de \$) : $1,\ 2,\ 4,\ 9,\ 11,\ 12$. On veut $k=2$ groupes et on choisit, au hasard, les centres initiaux $\mu_1=1$ et $\mu_2=4$.
 
 - *Affectation 1.* Les points $1$ et $2$ sont plus proches de $\mu_1=1$ ; le point $4$ est son propre centre ; $9$, $11$ et $12$ sont plus proches de $4$ que de $1$. Groupes : $\{1,2\}$ et $\{4,9,11,12\}$.
 - *Mise à jour 1.* Les nouvelles moyennes sont $\mu_1=1{,}5$ et $\mu_2=(4+9+11+12)/4=9$.
@@ -3037,7 +3041,7 @@ Notre propre implémentation (celle du cahier) trouve **exactement** la même in
 
 ### 3.3.3 Combien de groupes ?
 
-Il faut choisir $k$ **avant** de lancer l'algorithme, et la variance intra-groupe $W$ **ne peut pas servir de critère** : elle décroît toujours quand $k$ augmente (avec $k=n$, chaque point est son propre groupe et $W=0$). Deux outils.
+Il faut choisir $k$ **avant** de lancer l'algorithme, et la variance intra-groupe $W$ **ne peut pas servir de critère** : sa plus petite valeur possible décroît toujours quand $k$ augmente (avec $k=n$, chaque point est son propre groupe et $W=0$). Deux outils.
 
 **1. Le coude.** On trace $W(k)$ pour $k=1,2,3,\dots$ et on cherche le point où la décroissance ralentit nettement : ajouter un groupe supplémentaire n'apporte plus grand-chose.
 
@@ -3105,7 +3109,7 @@ Les hauteurs de fusion confirment le calcul à la main : $1,\,2,\,3,\,5$ pour le
 Appliquons-le aux 600 clientes simulées (critère de Ward, variables standardisées), et comparons la partition à trois groupes ainsi obtenue à celle des k-means. (Pour le dessin, nous ne représenterons que 40 clientes : un dendrogramme de 600 feuilles serait illisible.)
 
 
-Les **deux dernières fusions** ont lieu à des hauteurs de $29{,}1$ et $34{,}3$, contre $9{,}3$ et $6{,}1$ pour les deux précédentes : l'arbre fait un **grand saut** avant de passer de trois groupes à deux, puis à un. C'est le signe qu'il y a trois groupes. La coupe à trois groupes redonne les trois profils (ARI de $0{,}96$ contre les vrais profils) et coïncide presque avec les k-means ($0{,}97$) : sur des groupes aussi bien séparés, les deux méthodes s'accordent. La corrélation cophénétique de $0{,}82$ indique que l'arbre est une bonne représentation des distances.
+Les **deux dernières fusions** ont lieu à des hauteurs de $29{,}1$ et $34{,}3$, contre $6{,}1$ et $9{,}3$ pour les deux précédentes : l'arbre fait un **grand saut** avant de passer de trois groupes à deux, puis à un. C'est le signe qu'il y a trois groupes. La coupe à trois groupes redonne les trois profils (ARI de $0{,}96$ contre les vrais profils) et coïncide presque avec les k-means ($0{,}97$) : sur des groupes aussi bien séparés, les deux méthodes s'accordent. La corrélation cophénétique de $0{,}82$ indique que l'arbre est une bonne représentation des distances.
 
 > 📐 **La corrélation cophénétique.** La *distance cophénétique* de deux points est la hauteur à laquelle ils sont fusionnés dans l'arbre. La corrélation entre ces distances et les vraies distances mesure **dans quelle mesure l'arbre est fidèle** aux données : proche de 1, l'arbre résume bien les distances ; faible, il les déforme.
 
@@ -3131,7 +3135,7 @@ k
 8  2658.348               0.201
 ```
 
-Sur les clientes réelles, la variance intra-groupe décroît **régulièrement** de $6\,956$ à $2\,658$, sans coude (la courbe orange de la figure est presque une droite), et la silhouette moyenne **ne dépasse jamais $0{,}25$** (maximum $0{,}246$ pour $k=5$, valeurs voisines pour tous les autres $k$). D'après les repères ci-dessus, on ne peut pas dire qu'il existe une structure en groupes.
+Sur les clientes réelles, la variance intra-groupe décroît **progressivement** de $6\,956$ à $2\,658$, sans coude net (la courbe orange de la figure descend sans cassure franche), et la silhouette moyenne **ne dépasse jamais $0{,}25$** (maximum $0{,}246$ pour $k=5$, valeurs voisines pour tous les autres $k$). D'après les repères ci-dessus, on ne peut pas dire qu'il existe une structure en groupes.
 
 Comparez avec le tableau des clientes simulées (3.3.3) : sur des données qui contiennent de vrais groupes, la silhouette atteint un maximum **franc** ($0{,}68$) au bon $k$ ; ici, rien de tel. Les données ne se laissent pas découper naturellement.
 
@@ -3148,8 +3152,8 @@ segment
 
 Quatre profils lisibles se dégagent, pour peu qu'on les nomme avec prudence :
 
-- **Segment 3** (40 % des clientes) : les plus **jeunes** (29 ans en moyenne) au **plus petit panier** (47 €) ;
-- **Segment 0** (30 %) : les plus **âgées** (45 ans) au **plus gros panier** (76 €) ;
+- **Segment 3** (40 % des clientes) : les plus **jeunes** (29 ans en moyenne) au **plus petit panier** (47 \$) ;
+- **Segment 0** (30 %) : les plus **âgées** (45 ans) au **plus gros panier** (76 \$) ;
 - **Segment 2** (14 %) : les **habituées**, avec 11 commandes par an en moyenne, contre 3 à 4 pour les autres ;
 - **Segment 1** (16 %) : les **anciennes**, dont la relation dure en moyenne 53 mois, contre 17 à 21 pour les autres.
 
@@ -3254,9 +3258,9 @@ Les marges valent $\mathbf r=(0{,}5;0{,}5)$ et $\mathbf c=(0{,}5;0{,}5)$ ; $P=\b
 
 $$S=\frac{P-0{,}25}{\sqrt{0{,}25}}=\frac{1}{0{,}5}\begin{pmatrix}0{,}125&-0{,}125\\-0{,}125&0{,}125\end{pmatrix}=\begin{pmatrix}0{,}25&-0{,}25\\-0{,}25&0{,}25\end{pmatrix}.$$
 
-Cette matrice est de rang 1 : $S=0{,}5\times\begin{pmatrix}1/\sqrt2\\-1/\sqrt2\end{pmatrix}\begin{pmatrix}1/\sqrt2&-1/\sqrt2\end{pmatrix}$, donc $\sigma_1=0{,}5$ et $\sigma_1^2=0{,}25$. Vérification avec le khi-deux : les effectifs attendus valent $20$ partout, d'où $\chi^2=4\times\frac{(\pm10)^2}{20}=20$ et $\chi^2/n=20/80=0{,}25$. ✓ Les coordonnées des lignes sont $\pm\frac{1}{\sqrt{0{,}5}}\cdot\frac{1}{\sqrt2}\cdot0{,}5=\pm0{,}5$ : Réseaux à $-0{,}5$ d'un côté, Boutique à $+0{,}5$ de l'autre. Un tableau $2\times2$ n'a qu'**un seul axe**, sur lequel les deux modalités s'opposent. Plus généralement, un tableau $I\times J$ a au plus $\min(I,J)-1$ axes non triviaux.
+Cette matrice est de rang 1 : $S=0{,}5\times\begin{pmatrix}1/\sqrt2\\-1/\sqrt2\end{pmatrix}\begin{pmatrix}1/\sqrt2&-1/\sqrt2\end{pmatrix}$, donc $\sigma_1=0{,}5$ et $\sigma_1^2=0{,}25$. Vérification avec le khi-deux : les effectifs attendus valent $20$ partout, d'où $\chi^2=4\times\frac{(\pm10)^2}{20}=20$ et $\chi^2/n=20/80=0{,}25$. ✓ Les coordonnées des lignes sont $\pm\frac{1}{\sqrt{0{,}5}}\cdot\frac{1}{\sqrt2}\cdot0{,}5=\pm0{,}5$ : Réseaux à $+0{,}5$ d'un côté, Boutique à $-0{,}5$ de l'autre (le signe global est arbitraire, comme en ACP). Un tableau $2\times2$ n'a qu'**un seul axe**, sur lequel les deux modalités s'opposent. Plus généralement, un tableau $I\times J$ a au plus $\min(I,J)-1$ axes non triviaux.
 
-Une implémentation de ces formules (une quinzaine de lignes de NumPy, qui sont l'objet de l'application 3.4 du cahier) donne, sur l'exemple $2\times2$, une inertie de $0{,}25$ sur le seul axe et des coordonnées de $\pm0{,}5$, comme à la main. Sur notre tableau canal $\times$ panier, les inerties des trois axes valent $0{,}1031$, $0{,}0007$ et presque $0$ ; leur somme, $0{,}1038$, est bien égale à $\chi^2/n$, et le premier axe en porte $99{,}3\ \%$.
+Une implémentation de ces formules (une quinzaine de lignes de NumPy, qui sont l'objet de l'application 3.4 du cahier) donne, sur l'exemple $2\times2$, une inertie de $0{,}25$ sur le seul axe et des coordonnées de $\pm0{,}5$, comme à la main. Sur notre tableau canal $\times$ panier, les inerties des trois axes valent $0{,}1031$, $0{,}0007$ et $0$ (ce dernier axe est trivial) ; leur somme, $0{,}1038$, est bien égale à $\chi^2/n$, et le premier axe en porte $99{,}3\ \%$.
 
 
 ### 3.4.3 Lire la carte
@@ -3311,19 +3315,19 @@ offre_bienvenue      0.0   28.0    2.0
 rachat_12m           5.0   37.0    0.0
 ```
 
-![Analyse des correspondances multiples : plan des deux premiers axes. Les modalités des quatre variables d'intérêt sont étiquetées (couleur par variable) ; les six modalités de ville sont les points gris.](figures/ch03-acm-carte.png)
+![Analyse des correspondances multiples : plan des deux premiers axes. Les modalités des cinq variables d'intérêt sont étiquetées (couleur par variable) ; les six modalités de ville sont les points gris.](figures/ch03-acm-carte.png)
 
 Avec la correction de Benzécri, le premier axe porte à lui seul près de $78\ \%$ de l'« inertie utile » et le deuxième $15\ \%$ : l'essentiel de la structure est dans le plan de la carte. Le tableau des contributions et la carte se lisent ensemble :
 
 1. **L'axe 1** est construit par la **tranche de panier** ($47\ \%$) et le **canal** ($36\ \%$) : il oppose Boutique et très grands paniers (à droite) à Réseaux et très petits paniers (à gauche), l'association déjà vue en 3.4.3. L'âge y contribue un peu ($11\ \%$) : les moins de 30 ans sont du côté des petits paniers.
 2. **L'axe 2** est construit par le **rachat** ($37\ \%$), l'**offre de bienvenue** ($28\ \%$) et, dans une moindre mesure, l'**âge** ($17\ \%$) : `offre=1` est proche de `rachat=1`, loin de `offre=0` et `rachat=0`, et les moins de 30 ans sont du même côté que les rachats.
-3. **Les villes** contribuent à peine aux deux premiers axes ($1\ \%$ et $11\ \%$) : leurs points gris sont dispersés (ce sont de petits groupes, dont les coordonnées sont instables) mais ne s'associent à rien de particulier.
+3. **Les villes** contribuent peu aux deux premiers axes ($1\ \%$ et $11\ \%$) : leurs points gris sont dispersés (ce sont de petits groupes, dont les coordonnées sont instables) mais ne s'associent à rien de particulier.
 
 > 🧪 **Révélation.** Tout cela correspond à la simulation : le canal détermine le panier ; l'offre de bienvenue augmente la probabilité de rachat ; l'âge agit à la fois sur le panier (les plus âgées dépensent un peu plus) et sur le rachat (les plus jeunes rachètent davantage) ; la ville n'a aucun effet. L'ACM n'a reçu aucune variable « à expliquer » : elle a simplement dessiné les associations qui existent dans le tableau.
 
 > 💡 **À quoi sert l'ACM ?** L'ACM est la porte d'entrée classique pour explorer **un questionnaire avec des modalités qualitatives** (profils de clientes, réponses à choix multiples). Elle est aussi utilisée pour construire des **typologies** : on calcule les coordonnées des individus sur les premiers axes, puis on les classe par k-means ou classification hiérarchique (section 3.3). Mais prudence : l'ACM décrit **les associations observées**, elle n'établit pas de causalité.
 
-> ⚠️ **Autres pièges.** (1) Les **modalités rares** (quelques individus) ont des coordonnées extrêmes et peuvent dominer un axe : regroupez-les ou mettez-les en éléments supplémentaires. (2) L'AC est **descriptive** : testez d'abord l'association (khi-deux), puis décrivez-la. (3) Dans l'ACM, **chaque variable pèse son nombre de modalités** : une variable à 15 modalités dominera une variable à 2.
+> ⚠️ **Autres pièges.** (1) Les **modalités rares** (quelques individus) ont des coordonnées extrêmes et peuvent dominer un axe : regroupez-les ou mettez-les en éléments supplémentaires. (2) L'AC est **descriptive** : testez d'abord l'association (khi-deux), puis décrivez-la. (3) Dans l'ACM, **une variable pèse d'autant plus qu'elle a de modalités** (son inertie vaut $(J_q-1)/Q$) : une variable à 15 modalités dominera une variable à 2.
 
 > ✅ **À retenir**
 > - L'AC transforme un **tableau de contingence** en cartes : les modalités fréquemment associées sont **proches**.
@@ -3423,7 +3427,7 @@ AUC de la régression logistique (test) : 0.705
 
 Les trois colonnes sont presque identiques. Quand les données sont vraiment gaussiennes avec une covariance commune, la LDA est légèrement **plus efficace** (elle exploite l'hypothèse de forme) ; quand elles ne le sont pas, la régression logistique est plus **robuste** (elle ne fait pas d'hypothèse sur la loi des $\mathbf x$). En pratique, avec des variables qui ne sont pas gaussiennes (une variable 0/1 comme l'offre de bienvenue, par exemple), on préfère la **régression logistique** (section 2.2).
 
-> 🧪 **Révélation.** Dans la simulation, la log-cote de rachat dépend, par unité de facteur latent, de $+0{,}45$ pour le facteur « produits », $+0{,}35$ pour le facteur « service », et de $-0{,}015$ par année d'âge (plus l'effet de l'offre de bienvenue, que nous n'avons pas inclus ici). Les coefficients des **scores** ne sont pas directement comparables à ceux des **facteurs** : un facteur latent a un écart-type de 1, un score est une moyenne de notes de 1 à 5 dont l'écart-type est bien plus petit, de sorte qu'une unité de score correspond à beaucoup plus d'unités de facteur. Ce que l'on peut comparer, c'est le **signe** et l'**ordre** : le score « produits » pèse plus que le score « service », comme les facteurs, et l'âge a un effet négatif d'environ $-0{,}013$ par an, très proche des $-0{,}015$ programmés (l'âge, lui, est mesuré sans erreur).
+> 🧪 **Révélation.** Dans la simulation, la log-cote de rachat dépend, par unité de facteur latent, de $+0{,}45$ pour le facteur « produits », $+0{,}35$ pour le facteur « service », et de $-0{,}015$ par année d'âge (plus les effets de l'offre de bienvenue et du canal Boutique, que nous n'avons pas inclus ici). Les coefficients des **scores** ne sont pas directement comparables à ceux des **facteurs** : un facteur latent a un écart-type de 1, un score est une moyenne de notes de 1 à 5 dont l'écart-type est plus petit (environ 0,7), de sorte qu'une unité de score correspond à plus d'une unité de facteur. Ce que l'on peut comparer, c'est le **signe** et l'**ordre** : le score « produits » pèse plus que le score « service », comme les facteurs, et l'âge a un effet négatif d'environ $-0{,}013$ par an, très proche des $-0{,}015$ programmés (l'âge, lui, est mesuré sans erreur).
 
 ### 3.5.4 Fisher : la projection qui sépare le mieux les groupes
 
@@ -3442,13 +3446,13 @@ Avec trois groupes et deux variables, il y a deux axes discriminants (au plus $K
 
 ### 3.5.5 Les pièges de l'analyse discriminante
 
-> ⚠️ **1. L'hypothèse gaussienne.** Les variables d'un même groupe doivent être à peu près normales. Elle est violée par des variables binaires, des comptages, des variables très asymétriques (montants) : transformez-les (par exemple en logarithme, volume I, section 3.1.3) ou utilisez la régression logistique (section 2.2).
+> ⚠️ **1. L'hypothèse gaussienne.** Les variables d'un même groupe doivent être à peu près normales. Elle est violée par des variables binaires, des comptages, des variables très asymétriques (montants) : transformez-les (par exemple en logarithme, volume I, section 3.1.5) ou utilisez la régression logistique (section 2.2).
 >
 > **2. La covariance commune.** À vérifier (comparez les covariances de chaque groupe) : si elle est fausse et que l'on a beaucoup de données, préférez la QDA ; sinon, la LDA est plus stable.
 >
 > **3. Les probabilités a priori.** Elles déplacent la frontière (voir l'exemple à la main). Par défaut, on prend les proportions de l'échantillon d'apprentissage : cela suppose que les futurs individus auront les mêmes proportions. Si l'on classe des clientes dont la composition diffère de celle de l'échantillon, il faut les modifier.
 >
-> **4. Beaucoup de variables, peu d'individus.** $\hat\Sigma$ devient instable, puis non inversible quand $p\geq n$. On régularise (méthodes du volume III) ou on réduit d'abord la dimension par ACP.
+> **4. Beaucoup de variables, peu d'individus.** $\hat\Sigma$ devient instable, puis non inversible quand $p>n-K$. On régularise (méthodes du volume III) ou on réduit d'abord la dimension par ACP.
 >
 > **5. L'évaluation sur les données d'apprentissage est trompeuse.** Une règle ajustée sur un échantillon classe presque toujours mieux cet échantillon que de nouvelles données : on évalue sur un échantillon de test ou par validation croisée (volume III).
 
@@ -3502,7 +3506,7 @@ Ce chapitre apprend à lire, à modéliser et à prévoir une série temporelle,
 
 > 💡 **Comment travailler avec ce chapitre.** Le fil conducteur est un **concours de prévision** : plusieurs modèles prévoient les 24 derniers mois de la série, que nous aurons mis de côté **dès le début**, avant même d'avoir regardé les données. Vous verrez que le modèle qui paraît le meilleur sur le papier n'est pas toujours celui qui gagne, et pourquoi. Le livre ne montre du code que lorsqu'il aide à comprendre (quelques appels `statsmodels`) ; les simulations et les figures sont produites par du code caché, mais chaque nombre cité est reproductible, et les applications complètes sont dans le cahier, où vous pourrez taper le code vous-même, changer les paramètres et regarder ce qui casse.
 
-> 📦 **Les données.** Le fichier `donnees/ventes_mensuelles.csv` contient 120 mois : `mois`, `ca` (chiffre d'affaires en €), `nb_commandes`, `promo` (1 si une promotion a eu lieu dans le mois) et `covid` (1 de mars à juin 2020, quatre mois de fermeture partielle). Comme au chapitre précédent, ces données sont **simulées** avec des graines fixes : nous connaissons donc la vérité, et nous la révélerons à la fin de la section 4.3, pour voir si les méthodes l'ont retrouvée. Les sections 4.4 et 4.5 utilisent aussi des séries simulées à part, annoncées chaque fois.
+> 📦 **Les données.** Le fichier `donnees/ventes_mensuelles.csv` contient 120 mois : `mois`, `ca` (chiffre d'affaires en \$), `nb_commandes`, `promo` (1 si une promotion a eu lieu dans le mois) et `covid` (1 de mars à juin 2020, quatre mois de fermeture partielle). Comme au chapitre précédent, ces données sont **simulées** avec des graines fixes : nous connaissons donc la vérité, et nous la révélerons à la fin de la section 4.3, pour voir si les méthodes l'ont retrouvée. Les sections 4.4 et 4.5 utilisent aussi des séries simulées à part, annoncées chaque fois.
 
 > 🧭 **Prérequis.** Le volume I (section 2.4 sur la loi des grands nombres, section 3.3 sur les intervalles de confiance, section 3.5 sur les p-valeurs, section 1.1 sur les valeurs propres) et le chapitre 1 de ce volume (la régression linéaire et ses diagnostics, section 1.3). Les modèles ARIMA sont, au fond, des régressions où les variables explicatives sont le passé de la série elle-même.
 
@@ -3525,7 +3529,7 @@ y = np.log(v["ca"])
 train, test = y[:"2023-12"], y["2024-01":]     # 96 mois pour apprendre, 24 mis de côté
 ```
 
-Chaque ligne du fichier `ventes_mensuelles.csv` est un mois : par exemple, le chiffre d'affaires (`ca`) de janvier 2016 est de 620 €. Les colonnes `promo` et `covid` sont des variables **explicatives** que nous utiliserons en 4.2.
+Chaque ligne du fichier `ventes_mensuelles.csv` est un mois : par exemple, le chiffre d'affaires (`ca`) de janvier 2016 est de 620 \$. Les colonnes `promo` et `covid` sont des variables **explicatives** que nous utiliserons en 4.2.
 
 Pour mesurer à quel point l'ordre compte, nous avons calculé la **corrélation entre un mois et le suivant** (nous la définirons proprement en 4.1.4) sur la série, puis sur 1 000 mélanges aléatoires de la même série.
 
@@ -3534,22 +3538,22 @@ La série réelle a une corrélation de l'ordre de 0,48 entre un mois et le suiv
 
 ### 4.1.2 Première lecture : tendance, saison, bruit, et pourquoi on prend le logarithme
 
-Voici la série d'apprentissage, d'abord en euros, puis en logarithme :
+Voici la série d'apprentissage, d'abord en dollars, puis en logarithme :
 
 
-![Chiffre d'affaires mensuel de la boutique de 2016 à 2023 : en euros (à gauche) l'amplitude des oscillations saisonnières grandit avec le niveau ; en logarithme (à droite), elle reste à peu près constante. La bande orange marque mars-juin 2020.](figures/ch04-serie.png)
+![Chiffre d'affaires mensuel de la boutique de 2016 à 2023 : en dollars (à gauche) l'amplitude des oscillations saisonnières grandit avec le niveau ; en logarithme (à droite), elle reste à peu près constante. La bande orange marque mars-juin 2020.](figures/ch04-serie.png)
 
 On lit quatre choses :
 
-1. Une **tendance** : la série monte globalement, d'un peu plus de 1 000 € par mois en 2016 à près de 2 000 € en 2023.
+1. Une **tendance** : la série monte globalement, d'un peu plus de 1 000 \$ par mois en 2016 à près de 2 000 \$ en 2023.
 2. Une **saisonnalité** : chaque année se ressemble (creux en janvier, plateau haut l'été, pic en décembre).
 3. Un **accident** : le trou de mars à juin 2020.
 4. Du **bruit** : des écarts irréguliers autour de la tendance et de la saison.
 
-Observez aussi le panneau de gauche : plus la série monte, plus les oscillations saisonnières s'**élargissent** (l'écart entre le mois le plus haut et le mois le plus bas de l'année est d'environ 1 160 € en 2017 et d'environ 1 970 € en 2023). C'est un schéma **multiplicatif** : la saison *multiplie* le niveau au lieu de s'y *ajouter*. Le panneau de droite montre le remède : en **logarithme**, un produit devient une somme ($\log(T\times S\times R)=\log T+\log S+\log R$), et les oscillations ont une amplitude à peu près constante. Les chiffres le confirment (amplitude de l'année, en euros bruts puis en logarithme) :
+Observez aussi le panneau de gauche : plus la série monte, plus les oscillations saisonnières s'**élargissent** (l'écart entre le mois le plus haut et le mois le plus bas de l'année est d'environ 1 160 \$ en 2017 et d'environ 1 970 \$ en 2023). C'est un schéma **multiplicatif** : la saison *multiplie* le niveau au lieu de s'y *ajouter*. Le panneau de droite montre le remède : en **logarithme**, un produit devient une somme ($\log(T\times S\times R)=\log T+\log S+\log R$), et les oscillations ont une amplitude à peu près constante. Les chiffres le confirment (amplitude de l'année, en dollars bruts puis en logarithme) :
 
 
-L'amplitude brute passe d'environ 1 160 € (2017) à environ 1 970 € (2023), en suivant la croissance du niveau moyen ; l'amplitude en logarithme, elle, reste comprise entre 0,9 et 1,2 pour toutes les années. À partir de maintenant, **nous modélisons le logarithme du chiffre d'affaires**.
+L'amplitude brute passe d'environ 1 160 \$ (2017) à environ 1 970 \$ (2023), en suivant la croissance du niveau moyen ; l'amplitude en logarithme, elle, reste comprise entre 0,9 et 1,2 pour toutes les années. À partir de maintenant, **nous modélisons le logarithme du chiffre d'affaires**.
 
 > 💡 **Lire une variation en logarithme.** Si $\log y$ augmente de $0{,}05$, alors $y$ est multiplié par $e^{0{,}05}\approx1{,}051$ : une hausse d'environ 5 %. Pour de petites variations, *différence de logarithmes ≈ variation relative*. C'est pourquoi les coefficients des modèles en log se lisent comme des pourcentages.
 
@@ -3571,7 +3575,7 @@ Quatre exemples simulés montrent à quoi cela ressemble. Chacun a 200 points, e
 
 - Le **bruit blanc** (des chocs indépendants) et l'**AR(1)** (nous l'étudierons en 4.2) gardent des moyennes et des variances comparables d'une moitié à l'autre : ils sont stationnaires.
 - La **série avec tendance** a une variance stable mais une moyenne qui change (environ 2,5 puis 7,5) : elle viole la condition 1.
-- La **marche aléatoire** a une moyenne et une variance très différentes d'une moitié à l'autre : elle viole les conditions 1 et 2.
+- La **marche aléatoire** a une moyenne et une variance très différentes d'une moitié à l'autre. Son espérance est pourtant constante (0 à toute date) : c'est sa variance qui grandit avec le temps. Elle viole la condition 2.
 
 La marche aléatoire est l'exemple fondamental de non-stationnarité. Montrons rigoureusement que sa variance explose :
 
@@ -3662,7 +3666,7 @@ Reprenons la distinction de 4.1.3. Pour une **marche aléatoire**, on **différe
 - $\nabla\log y_t=\log y_t-\log y_{t-1}\approx$ **taux de croissance mensuel** ;
 - $\nabla_{12}\log y_t\approx$ **taux de croissance sur un an**, c'est-à-dire le « +x % par rapport au même mois l'an dernier » des bilans d'entreprise.
 
-Comment décider si une série a besoin d'être différenciée ? On utilise des **tests de racine unitaire**. Le plus célèbre est le **test de Dickey-Fuller**. Son idée : dans le modèle $Y_t=\rho Y_{t-1}+\varepsilon_t$, la série est une marche aléatoire si $\rho=1$ (racine unitaire) et stationnaire si $|\rho|<1$. En retranchant $Y_{t-1}$ des deux côtés, on obtient la régression
+Comment décider si une série a besoin d'être différenciée ? On utilise des **tests de racine unitaire**. Le plus célèbre est le **test de Dickey-Fuller**. Son idée : dans le modèle $Y_t=\rho Y_{t-1}+\varepsilon_t$, la série est une marche aléatoire si $\rho=1$ (racine unitaire) et stationnaire si $|\rho|<1$. En retranchant $Y_{t-1}$ des deux côtés, et en ajoutant une constante $\alpha$ (la moyenne de la série n'est pas forcément nulle), on obtient la régression
 
 $$\nabla Y_t=\alpha+\gamma\,Y_{t-1}+e_t,\qquad \gamma=\rho-1,$$
 
@@ -3764,7 +3768,7 @@ Dans toute la suite, $\varepsilon_t$ désigne un **bruit blanc** (4.1.5), les «
 - **MA(1)** : $\;Y_t=\varepsilon_t+\theta\,\varepsilon_{t-1}$. La valeur du jour est la surprise du jour plus une fraction $\theta$ de la surprise d'hier. Un choc a donc un effet qui dure **exactement un pas**, puis disparaît.
 - **MA($q$)** : $\;Y_t=\varepsilon_t+\theta_1\varepsilon_{t-1}+\dots+\theta_q\varepsilon_{t-q}$.
 
-> 💡 **Deux mémoires différentes.** Dans un AR, un choc se **propage indéfiniment** en s'estompant (hier m'influence, qui a influencé avant-hier, etc.). Dans un MA($q$), un choc a un effet **limité** à $q$ pas. Pensez à un AR comme à une cloche qui résonne, et à un MA comme à un coup de tampon qui laisse une trace de durée fixe.
+> 💡 **Deux mémoires différentes.** Dans un AR, un choc se **propage indéfiniment** en s'estompant (avant-hier a influencé hier, qui influence aujourd'hui, etc.). Dans un MA($q$), un choc a un effet **limité** à $q$ pas. Pensez à un AR comme à une cloche qui résonne, et à un MA comme à un coup de tampon qui laisse une trace de durée fixe.
 
 Comment reconnaître l'un ou l'autre sur des données ? Grâce à leurs **signatures** dans l'autocorrélation (ACF) et l'autocorrélation partielle (PACF) de 4.1.4 :
 
@@ -3836,7 +3840,7 @@ Le biais est petit (environ $-0{,}03$ pour $n=100$), mais réel : avec peu de do
 
 Sur la série de 500 points, les estimations sont proches des vraies valeurs (0,6 et 0,4), à l'intérieur de leurs marges d'erreur. Sur 200 séries de 200 points, la moyenne est proche de la vérité, mais la **dispersion** est importante (de l'ordre de 0,08 pour chaque paramètre) : estimer les deux paramètres d'un ARMA est nettement plus incertain qu'estimer un AR seul, parce que $\varphi$ et $\theta$ jouent des rôles voisins.
 
-> ⚠️ **Un piège classique : la redondance.** Un ARMA(1,1) avec $\varphi=\theta'$ (où le MA est « l'opposé » de l'AR) se simplifie : $(1-\varphi B)Y_t=(1-\varphi B)\varepsilon_t$ donne $Y_t=\varepsilon_t$. Quand les deux racines sont presque égales, les paramètres ne sont plus identifiables. Si votre modèle estime $\varphi\approx0{,}9$ et $\theta\approx-0{,}9$, il est probablement trop gros : **simplifiez**.
+> ⚠️ **Un piège classique : la redondance.** Un ARMA(1,1) avec $\theta=-\varphi$ (le MA est « l'opposé » de l'AR) se simplifie : $(1-\varphi B)Y_t=(1-\varphi B)\varepsilon_t$ donne $Y_t=\varepsilon_t$. Quand les deux racines sont presque égales, les paramètres ne sont plus identifiables. Si votre modèle estime $\varphi\approx0{,}9$ et $\theta\approx-0{,}9$, il est probablement trop gros : **simplifiez**.
 
 ### 4.2.4 La méthode de Box-Jenkins appliquée aux ventes de la boutique
 
@@ -3938,7 +3942,7 @@ Les trois modèles s'accordent sur les effets de la promotion (coefficient d'env
 
 ### 4.2.8 Le même travail en R : `auto.arima`
 
-Les statisticiens utilisent aussi R, où le paquet `forecast` propose `auto.arima`, qui automatise la grille de 4.2.4 (et choisit même les différences par des tests de racine unitaire). Voici ce que donne la fonction sur la même série d'apprentissage, avec les mêmes variables explicatives :
+Les statisticiens utilisent aussi R, où le paquet `forecast` propose `auto.arima`, qui automatise la grille de 4.2.4 (et choisit même les différences : par un test de racine unitaire pour $d$, par une mesure de la force de la saison pour $D$). Voici ce que donne la fonction sur la même série d'apprentissage, avec les mêmes variables explicatives :
 
 ```r
 suppressPackageStartupMessages(library(forecast))
@@ -3963,13 +3967,13 @@ sigma^2 = 0.005107:  log likelihood = 96.73
 AIC=-181.47   AICc=-180.38   BIC=-166.88
 ```
 
-R a retenu un **ARIMA$(0,0,1)(0,1,1)_{12}$ avec une dérive** (une tendance linéaire, `drift`) : pas de différence première, une différence saisonnière, un MA(1) de coefficient d'environ 0,49 et un MA saisonnier d'environ $-0{,}88$. Les effets estimés sont voisins des nôtres (promo : $0{,}098$ ; COVID : $-0{,}54$). Ce choix automatique, fondé sur des tests de racine unitaire pour $d$ et $D$, **va dans le même sens que nos soupçons** : la tendance se modélise bien par une dérive déterministe, sans différence première. Il diffère de la grille de 4.2.4, où nous avions *imposé* $d=1$ ; `auto.arima` utilise de plus l'AICc (une version de l'AIC corrigée pour les petits échantillons). Ce n'est pas une contradiction, mais un rappel : **la sélection automatique n'est pas une vérité**, seulement un point de départ à confronter au diagnostic et à la prévision.
+R a retenu un **ARIMA$(0,0,1)(0,1,1)_{12}$ avec une dérive** (une tendance linéaire, `drift`) : pas de différence première, une différence saisonnière, un MA(1) de coefficient d'environ 0,49 et un MA saisonnier d'environ $-0{,}88$. Les effets estimés sont voisins des nôtres (promo : $0{,}098$ ; COVID : $-0{,}54$). Ce choix automatique, où $d$ est fixé par un test de racine unitaire, **va dans le même sens que nos soupçons** : la tendance se modélise bien par une dérive déterministe, sans différence première. Il diffère de la grille de 4.2.4, où nous avions *imposé* $d=1$ ; `auto.arima` utilise de plus l'AICc (une version de l'AIC corrigée pour les petits échantillons). Ce n'est pas une contradiction, mais un rappel : **la sélection automatique n'est pas une vérité**, seulement un point de départ à confronter au diagnostic et à la prévision.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : exercices 4.3, 4.4 et 4.8.
 
 > ✅ **À retenir.**
 > - **AR** : la valeur d'aujourd'hui est un écho de ses propres valeurs passées ; **MA** : elle garde la trace des chocs récents. Signatures : un AR($p$) a une PACF qui s'arrête à $p$, un MA($q$) une ACF qui s'arrête à $q$.
-> - **AR(1) stationnaire $\iff|\varphi|<1$**, avec $\gamma(0)=\sigma^2/(1-\varphi^2)$ et $\rho(k)=\varphi^k$. **MA inversible $\iff|\theta|<1$** ; deux valeurs $\theta$ et $1/\theta$ ont la même ACF. Pour un AR($p$) ou MA($q$), les racines du polynôme doivent être hors du cercle unité.
+> - **AR(1) stationnaire $\iff|\varphi|<1$**, avec $\gamma(0)=\sigma^2/(1-\varphi^2)$ et $\rho(k)=\varphi^k$. **MA(1) inversible $\iff|\theta|<1$** ; deux valeurs $\theta$ et $1/\theta$ ont la même ACF. Pour un AR($p$) ou MA($q$), les racines du polynôme doivent être hors du cercle unité.
 > - **SARIMA$(p,d,q)(P,D,Q)_s$** : $\varphi(B)\Phi(B^s)(1-B)^d(1-B^s)^DY_t=\theta(B)\Theta(B^s)\varepsilon_t$. L'estimation se fait par maximum de vraisemblance ; l'estimateur d'un AR(1) est biaisé vers zéro d'environ $(1+3\varphi)/n$.
 > - **Box-Jenkins** : stationnariser, identifier avec ACF/PACF, estimer plusieurs candidats, comparer par AIC/BIC (**à même $d$ et $D$ seulement**), diagnostiquer les résidus (Ljung-Box avec degrés de liberté réduits du nombre de paramètres AR et MA).
 > - Une **régression à erreurs ARIMA** (`SARIMAX` avec variables explicatives) combine les effets de variables connues et la mémoire des erreurs ; les coefficients en log se lisent en pourcentages.
@@ -3979,7 +3983,7 @@ R a retenu un **ARIMA$(0,0,1)(0,1,1)_{12}$ avec une dérive** (une tendance lin�
 
 ## 4.3 Prévision et évaluation des prévisions
 
-> 💡 **Intuition.** Prévoir, ce n'est pas deviner un nombre : c'est annoncer **un nombre et son incertitude**. « Les ventes de décembre seront de 3 300 €, avec 95 % de chances de tomber entre 2 800 et 3 900 » est une prévision utile ; « 3 300 » tout court n'en est pas une. Et un modèle ne se juge pas à la beauté de son ajustement passé, mais à la qualité des prévisions qu'il fait sur des données qu'il **n'a pas vues**.
+> 💡 **Intuition.** Prévoir, ce n'est pas deviner un nombre : c'est annoncer **un nombre et son incertitude**. « Les ventes de décembre seront de 3 300 \$, avec 95 % de chances de tomber entre 2 800 et 3 900 » est une prévision utile ; « 3 300 » tout court n'en est pas une. Et un modèle ne se juge pas à la beauté de son ajustement passé, mais à la qualité des prévisions qu'il fait sur des données qu'il **n'a pas vues**.
 
 Dans cette section, nous faisons trois choses : comprendre comment un modèle ARIMA prévoit et d'où viennent ses intervalles (4.3.1 et 4.3.2) ; mettre en place une **évaluation honnête** (4.3.3 à 4.3.6) ; puis prévoir 2026 pour la gérante (4.3.7) et **lever le voile** sur la fabrication des données (4.3.8).
 
@@ -3994,7 +3998,7 @@ La meilleure prévision ponctuelle de $Y_{T+h}$ à partir de ce qu'on sait à la
 > 💡 **Exemple à la main** (`statsmodels`, appliqué à ces valeurs, retrouve exactement ces nombres). Avec $\varphi=0{,}6$, $\mu=0$, $\sigma=1$ et $Y_T=2$ : $\hat y_{T+1}=0{,}6\times2=1{,}2$ ; $\hat y_{T+2}=0{,}6\times1{,}2=0{,}72$ ; $\hat y_{T+3}=0{,}432$. Les demi-largeurs des intervalles à 95 % sont $1{,}96\sqrt{1}=1{,}96$ ; $1{,}96\sqrt{1+0{,}36}\approx2{,}286$ ; $1{,}96\sqrt{1+0{,}36+0{,}1296}\approx2{,}392$, et tendent vers $1{,}96/\sqrt{1-0{,}36}=2{,}45$. L'avenir lointain n'est pas plus prévisible que « la valeur moyenne, avec la dispersion habituelle ».
 
 
-Pour un MA(1), la prévision à un pas utilise le dernier choc, et **au-delà d'un pas la prévision est la moyenne** (le choc n'a plus d'effet). Et pour une série **différenciée** ($d=1$), la prévision n'est pas stationnaire : c'est la dernière valeur (plus une éventuelle dérive), et l'incertitude ne se stabilise **jamais**. Voici la demi-largeur d'un intervalle à 95 % pour une marche aléatoire ($\sigma=1$) et pour l'AR(1) précédent, selon l'horizon :
+Pour un MA(1), la prévision à un pas utilise le dernier choc, et **au-delà d'un pas la prévision est la moyenne** (le choc n'a plus d'effet). Et pour une série **différenciée** ($d=1$), la prévision ne revient pas vers une moyenne : pour une marche aléatoire, c'est la dernière valeur (plus une éventuelle dérive), et l'incertitude ne se stabilise **jamais**. Voici la demi-largeur d'un intervalle à 95 % pour une marche aléatoire ($\sigma=1$) et pour l'AR(1) précédent, selon l'horizon :
 
 ```text
  horizon   marche aléatoire   AR(1), phi = 0,6
@@ -4006,9 +4010,9 @@ Pour un MA(1), la prévision à un pas utilise le dernier choc, et **au-delà d'
 
 > ⚠️ **Conséquence pratique.** Un modèle avec une différence (première ou saisonnière) a des intervalles de prévision qui **s'élargissent sans limite** quand l'horizon grandit ; un modèle stationnaire autour d'une tendance et d'une saison **déterministes** a des intervalles qui se stabilisent. Parmi nos trois modèles de 4.2, A (deux différences) et B (une différence saisonnière) sont du premier type, et C (aucune différence) du second. Choisir entre les deux, c'est choisir ce que l'on croit de l'avenir lointain : des chocs qui laissent une trace **permanente** ou qui s'effacent.
 
-### 4.3.2 Prévoir en logarithme, annoncer en euros
+### 4.3.2 Prévoir en logarithme, annoncer en dollars
 
-Nos modèles prévoient $\log(\text{ca})$. Pour annoncer des euros, on revient par l'exponentielle. Deux précautions :
+Nos modèles prévoient $\log(\text{ca})$. Pour annoncer des dollars, on revient par l'exponentielle. Deux précautions :
 
 - **Les intervalles** se transforment sans difficulté : si $[L,U]$ est un intervalle à 95 % pour $\log y$, alors $[e^L,e^U]$ en est un pour $y$ (l'exponentielle est croissante).
 - **La prévision ponctuelle** $e^{\hat y}$ est la **médiane** de la loi de $Y$, pas sa moyenne : si $\log Y\sim\mathcal N(m,s^2)$, alors $\mathbb E[Y]=e^{m+s^2/2}$. Pour des erreurs de l'ordre de 0,07 en log, le facteur $e^{s^2/2}$ vaut environ 1,0025 : négligeable ici. Il ne le serait pas pour une série plus volatile.
@@ -4062,13 +4066,13 @@ Pour mesurer l'erreur, quatre indicateurs usuels, avec $e_t=y_t-\hat y_t$ l'erre
 |---|---|---|
 | **MAE** | $\frac1n\sum\lvert e_t\rvert$ | dans l'unité de la série ; robuste |
 | **RMSE** | $\sqrt{\frac1n\sum e_t^2}$ | pénalise fortement les grosses erreurs |
-| **MAPE** | $\frac{100}{n}\sum\lvert e_t\rvert/\lvert y_t\rvert$ | en %, mais **indéfini** si $y_t=0$ et asymétrique (une surestimation coûte plus qu'une sous-estimation de même taille) |
+| **MAPE** | $\frac{100}{n}\sum\lvert e_t\rvert/\lvert y_t\rvert$ | en %, mais **indéfini** si $y_t=0$ et asymétrique (pour une série positive, une sous-estimation coûte au plus 100 %, une surestimation n'a pas de limite) |
 | **MASE** | MAE / (MAE *dans l'échantillon* du naïf saisonnier) | **sans unité** : $<1$ signifie « mieux que le naïf saisonnier » ; utilisable pour comparer des séries |
 
 > 💡 **Exemple à la main.** Valeurs réelles $100,120,90,110$ ; prévisions $110,115,100,105$. Erreurs : $-10,\,5,\,-10,\,5$. MAE $=(10+5+10+5)/4=7{,}5$. RMSE $=\sqrt{(100+25+100+25)/4}=\sqrt{62{,}5}\approx7{,}91$. MAPE $=\frac{100}{4}\left(\frac{10}{100}+\frac5{120}+\frac{10}{90}+\frac5{110}\right)\approx7{,}46\,\%$. Si le naïf saisonnier avait une MAE de $5$ sur l'apprentissage, la MASE vaudrait $7{,}5/5=1{,}5$ : **pire** que la référence.
 
 
-Appliquons-les à nos cinq prévisions des 24 mois de test, **en euros** (on revient de l'échelle logarithmique par l'exponentielle). Le tableau est trié par RMSE ; la première ligne rappelle la croissance annuelle moyenne observée en apprentissage, utilisée par le naïf avec dérive :
+Appliquons-les à nos cinq prévisions des 24 mois de test, **en dollars** (on revient de l'échelle logarithmique par l'exponentielle). Le tableau est trié par RMSE ; la première ligne rappelle la croissance annuelle moyenne observée en apprentissage, utilisée par le naïf avec dérive :
 
 ```text
 croissance annuelle moyenne en apprentissage : 0.086 soit 9.0 % par an
@@ -4083,10 +4087,10 @@ naïf saisonnier                309.604  386.582  13.487  1.452        0.141    
 Lisons ce tableau (`biais (log)` est la moyenne de $y-\hat y$ en logarithme, donc un biais **positif** signifie que le modèle **sous-estime**).
 
 - Le **naïf saisonnier simple** est le plus mauvais, avec une MASE de 1,45 (pire que lui-même sur l'apprentissage) et un biais de $+0{,}14$ : il répète l'année passée sans tenir compte de la croissance, et donc sous-estime d'environ 14 %.
-- Le **naïf saisonnier avec dérive**, une règle élémentaire, est déjà très honorable : MASE de 0,74, MAPE de 6,7 %. Il **bat deux de nos trois modèles ARIMA** (A et C) sur cette fenêtre, en euros comme en MAPE. Voilà pourquoi on ne néglige jamais les références simples.
+- Le **naïf saisonnier avec dérive**, une règle élémentaire, est déjà très honorable : MASE de 0,74, MAPE de 6,7 %. Il **bat deux de nos trois modèles** (A et C) sur cette fenêtre, en dollars comme en MAPE. Voilà pourquoi on ne néglige jamais les références simples.
 - Le modèle **B** est le seul à faire nettement mieux que la référence (MASE de 0,64, MAPE de 6,1 %). Les modèles **A** et **C** ont un biais négatif d'environ $-0{,}07$ : ils **surestiment** de 7 % en moyenne. Nous verrons en 4.3.8 pourquoi.
 
-> ⚠️ **Prévoir en euros ou en logarithme ?** Nous avons optimisé les modèles en log (erreurs relatives), mais nous les jugeons en euros (ce qui intéresse la gérante) : une erreur de 300 € en décembre et de 300 € en février n'ont pas le même poids en log, mais le même en euros. Quand l'objectif métier est en unités de la série, évaluez dans ces unités.
+> ⚠️ **Prévoir en dollars ou en logarithme ?** Nous avons optimisé les modèles en log (erreurs relatives), mais nous les jugeons en dollars (ce qui intéresse la gérante) : une erreur de 300 \$ en décembre et de 300 \$ en février n'ont pas le même poids en log, mais le même en dollars. Quand l'objectif métier est en unités de la série, évaluez dans ces unités.
 
 ### 4.3.5 Vingt-quatre mois suffisent-ils pour conclure ?
 
@@ -4130,7 +4134,7 @@ naïf saisonnier + dérive            0.0839  0.0753  0.0801  0.1052 -0.0175
 naïf saisonnier                     0.1081  0.1213  0.1100  0.1264  0.0707
 ```
 
-![Erreur de prévision (RMSE en logarithme) selon l'horizon, pour six méthodes évaluées à 13 origines glissantes. Le naïf saisonnier est nettement derrière ; les modèles ARIMA et leur combinaison sont proches les uns des autres.](figures/ch04-origine-glissante.png)
+![Erreur de prévision (RMSE en logarithme) selon l'horizon, pour six méthodes évaluées à 13 origines glissantes. Le naïf saisonnier est nettement derrière à la plupart des horizons ; les modèles ARIMA et leur combinaison sont proches les uns des autres.](figures/ch04-origine-glissante.png)
 
 Trois enseignements, que les chiffres du tableau confirment :
 
@@ -4142,14 +4146,14 @@ Trois enseignements, que les chiffres du tableau confirment :
 
 La gérante prépare son budget. Nous prévoyons maintenant 2026 avec le modèle retenu (B), ajusté sur les **120** mois, en supposant une promotion en décembre 2026 (prévue par la gérante), pas de COVID. Outre la prévision mois par mois, on lui donne une **prévision de l'année entière** avec son incertitude, obtenue par **simulation** : on tire 2 000 trajectoires futures plausibles du modèle (en respectant la corrélation entre mois) et on additionne les 12 mois de chacune.
 
-Le chiffre d'affaires de 2025 était de 27 630 €. Pour 2026, le modèle prévoit une médiane de **29 169 €** (soit +5,6 %), avec un intervalle à 80 % de 27 823 à 30 597 € et un intervalle à 95 % de 27 073 à 31 397 €. Mois par mois, la prévision va de 1 414 € en janvier à 4 195 € en décembre (intervalle à 95 % de 3 541 à 4 970 €), comme le montre la figure.
+Le chiffre d'affaires de 2025 était de 27 630 \$. Pour 2026, le modèle prévoit une médiane de **29 169 \$** (soit +5,6 %), avec un intervalle à 80 % de 27 823 à 30 597 \$ et un intervalle à 95 % de 27 073 à 31 397 \$. Mois par mois, la prévision va de 1 414 \$ en janvier à 4 195 \$ en décembre (intervalle à 95 % de 3 541 à 4 970 \$), comme le montre la figure.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.1 (construire cette prévision pas à pas).
 
 
 ![Chiffre d'affaires mensuel depuis 2023 et prévision pour 2026 (courbe orange) avec son intervalle de prévision à 95 %.](figures/ch04-prevision-2026.png)
 
-La gérante peut retenir trois messages : (1) **le profil de l'année** : le creux de janvier, le plateau d'été, le pic de décembre ; (2) une **fourchette** de chiffre d'affaires annuel plutôt qu'un point (la fourchette à 80 % est un bon outil de budget) ; (3) une croissance attendue de l'ordre de **+5 %** sur 2025, avec une incertitude que la fourchette rend visible. Cette croissance est inférieure à la tendance de long terme de la série (environ 9 % par an, voir 4.3.4) parce que le modèle B repart du **niveau récent**, resté sous la tendance : nous verrons en 4.3.8 que ce choix est un pari sur la persistance de ces écarts.
+La gérante peut retenir trois messages : (1) **le profil de l'année** : le creux de janvier, le plateau d'été, le pic de décembre ; (2) une **fourchette** de chiffre d'affaires annuel plutôt qu'un point (la fourchette à 80 % est un bon outil de budget) ; (3) une croissance attendue de **5 à 6 %** sur 2025, avec une incertitude que la fourchette rend visible. Cette croissance est inférieure à la tendance de long terme de la série (environ 9 % par an, voir 4.3.4) parce que le modèle B repart du **niveau récent**, resté sous la tendance : nous verrons en 4.3.8 que ce choix est un pari sur la persistance de ces écarts.
 
 > ⚠️ **Ce que cette prévision suppose.** Que la structure observée de 2016 à 2025 **se prolonge** (même croissance, même saisonnalité), que la promotion de décembre ait lieu, et qu'aucun choc du type COVID n'arrive (un tel choc est par nature imprévisible : les intervalles de prévision ne le contiennent pas). Une prévision n'est pas une promesse : c'est le résultat d'un modèle et d'hypothèses, qu'il faut toujours énoncer à côté du chiffre.
 
@@ -4157,9 +4161,11 @@ La gérante peut retenir trois messages : (1) **le profil de l'année** : le cre
 
 Les ventes de la boutique sont **simulées**. Il est temps de lever le voile. Voici la recette complète (le script `build/donnees2.py` la reproduit exactement) :
 
-$$\log y_t=\log 1000+0{,}0075\,t+\log s_{\text{mois}(t)}+\eta_t+0{,}10\,\text{promo}_t-0{,}55\,\text{covid}_t,\qquad \eta_t=0{,}5\,\eta_{t-1}+\varepsilon_t,\ \ \varepsilon_t\sim\mathcal N(0,0{,}07^2),$$
+$$\log y_t=\log 1000+0{,}0075\,t+\log s_{\text{mois}(t)}+\eta_t+0{,}10\,\text{promo}_t-0{,}55\,\text{covid}_t,$$
 
-soit une tendance exponentielle (+0,75 % par mois), une saisonnalité **déterministe** (un facteur multiplicatif $s$ par mois, de 0,62 en janvier à 1,55 en décembre), un bruit **AR(1)** (coefficient 0,5, chocs de 0,07), un effet de promotion (+10 % en log) et un choc COVID (−0,55 en log, mars à juin 2020).
+$$\eta_t=0{,}5\,\eta_{t-1}+\varepsilon_t,\ \ \varepsilon_t\sim\mathcal N(0,0{,}07^2),$$
+
+soit une tendance exponentielle (+0,75 % par mois), une saisonnalité **déterministe** (un facteur multiplicatif $s$ par mois, de 0,62 en janvier à 1,55 en décembre), un bruit **AR(1)** (coefficient 0,5, chocs de 0,07), un effet de promotion (+0,10 en log) et un choc COVID (−0,55 en log, mars à juin 2020).
 
 
 Comparons ce que les modèles ont **estimé** à ce qui a été **programmé** (paramètres, puis profil saisonnier) :
@@ -4185,7 +4191,7 @@ Les modèles ont **retrouvé** la recette : la pente de la tendance (0,0077 esti
 **Pourtant, C n'a pas gagné le concours de 4.3.4.** Pourquoi un modèle correctement spécifié perd-il ? La réponse tient au bruit. Le **bruit programmé** valait, en moyenne, $-0{,}014$ pendant l'apprentissage et $-0{,}0695$ sur les 24 mois de test (écart-type $0{,}066$) ; le biais moyen des prévisions du modèle C sur le test est de $-0{,}0696$.
 
 
-Le bruit programmé sur les 24 mois de test est **négativement décalé** en moyenne : $-0{,}0695$ en log, soit environ 7 % de ventes en dessous de la tendance et de la saison (contre $-0{,}014$ pendant l'apprentissage). Le modèle C, qui ne croit qu'à la tendance et à la saison, prévoit « la tendance » : son erreur moyenne ($y-\hat y$ vaut $-0{,}0696$ en moyenne, contre $-0{,}0695$ pour le bruit) est **exactement ce bruit**. Le « biais » de C n'est pas un défaut du modèle : c'est la trajectoire du hasard. Même un « modèle parfait » qui connaîtrait tous les paramètres aurait une RMSE de 0,095 sur ces 24 mois, **plus** que le modèle B (0,074, en log). C'est la malchance de cet échantillon de test : la série est restée sous sa tendance pendant deux ans, et le modèle B, qui **s'ajuste au niveau récent** grâce à sa différence saisonnière, a bénéficié de cette persistance. (Dans cette situation, il a *parié* sur la persistance des écarts, et il a gagné. Ce pari est bon quand les écarts sont persistants et mauvais quand ils sont transitoires.)
+Le bruit programmé sur les 24 mois de test est **négativement décalé** en moyenne : $-0{,}0695$ en log, soit environ 7 % de ventes en dessous de la tendance et de la saison (contre $-0{,}014$ pendant l'apprentissage). Le modèle C, qui ne croit qu'à la tendance et à la saison, prévoit « la tendance » : son erreur moyenne ($y-\hat y$ vaut $-0{,}0696$ en moyenne, contre $-0{,}0695$ pour le bruit) est **presque exactement ce bruit**. Le « biais » de C n'est pas un défaut du modèle : c'est la trajectoire du hasard. Même un « modèle parfait » qui connaîtrait exactement la tendance, la saison et les effets aurait une RMSE de 0,095 sur ces 24 mois, **plus** que le modèle B (0,074, en log). C'est la malchance de cet échantillon de test : la série est restée sous sa tendance pendant deux ans, et le modèle B, qui **s'ajuste au niveau récent** grâce à sa différence saisonnière, a bénéficié de cette persistance. (Dans cette situation, il a *parié* sur la persistance des écarts, et il a gagné. Ce pari est bon quand les écarts sont persistants et mauvais quand ils sont transitoires.)
 
 Un test sur **une** trajectoire ne distingue pas « bon modèle » et « modèle chanceux ». La seule façon de le savoir est de **rejouer le hasard** : nous avons tiré 30 historiques complets avec la même recette (graines différentes), ajusté B et C sur les 96 premiers mois de chacun, prévu les 24 suivants et comparé les erreurs. RMSE moyenne en logarithme : $0{,}129$ pour le naïf avec dérive, $0{,}111$ pour B et $0{,}088$ pour C ; C bat B dans 25 historiques sur 30, et le naïf avec dérive dans 30 sur 30.
 
@@ -4199,7 +4205,7 @@ Sur 30 historiques, c'est le **modèle de structure exacte (C)** qui a en moyenn
 > - En logarithme, $e^{\hat y}$ est la **médiane** ; les intervalles se transforment par l'exponentielle.
 > - **Découpage temporel obligatoire** : jamais de mélange au hasard. Un modèle flexible peut avoir une excellente évaluation « au hasard » et extrapoler n'importe comment.
 > - Toujours comparer à des **références simples** (naïf saisonnier, avec dérive). Mesures : MAE, RMSE, MAPE (attention aux zéros), **MASE** (sans unité, $<1$ = bat le naïf).
-> - Un seul découpage de 24 mois est **bruité** : l'erreur d'un modèle parfait est plafonnée par le bruit de la série ; on utilise un bootstrap par blocs, et surtout la **validation à origine glissante**. Les **combinaisons** de prévisions sont robustes.
+> - Un seul découpage de 24 mois est **bruité**, et même un modèle parfait ne descend pas, en moyenne, sous le bruit de la série ; on utilise un bootstrap par blocs, et surtout la **validation à origine glissante**. Les **combinaisons** de prévisions sont robustes.
 > - Les modèles ne s'évaluent pas par l'AIC entre familles différentes, mais par la **prévision hors échantillon**, répétée.
 > - Une prévision se publie avec ses **hypothèses** (promotions connues, pas de choc type COVID).
 
@@ -4255,7 +4261,7 @@ Lecture des coefficients : l'écart de chiffre d'affaires d'un mois influence ce
 Passons à un autre piège, plus dangereux. Deux séries qui montent toutes les deux **semblent** liées, même si elles n'ont rien à voir. Prenons deux marches aléatoires **indépendantes** (4.1.3), régressons l'une sur l'autre, et regardons ce que dit la régression du chapitre 1. Nous avons répété l'expérience 1 000 fois (figure ci-dessous) :
 
 
-![À gauche, deux marches aléatoires indépendantes qui semblent évoluer ensemble. À droite, les statistiques t de la pente de 1 000 régressions de ce type : elles sont bien plus dispersées que la loi de Student, et une majorité franchit les seuils de ±1,96.](figures/ch04-regression-fallacieuse.png)
+![À gauche, deux marches aléatoires indépendantes : chacune dérive longuement, comme si elle avait une tendance. À droite, les statistiques t de la pente de 1 000 régressions de ce type : elles sont bien plus dispersées que la loi de Student, et une majorité franchit les seuils de ±1,96.](figures/ch04-regression-fallacieuse.png)
 
 Résultat : près de **quatre régressions sur cinq** (76,9 %) déclarent « significatif » un lien qui n'existe pas (au lieu de 5 %), avec un $R^2$ moyen de 0,244 et une statistique de Durbin-Watson moyenne de 0,17, très basse (les résidus sont très autocorrélés). C'est la **régression fallacieuse** (Granger et Newbold, 1974) : quand les séries ne sont pas stationnaires, les p-valeurs de la régression sont **fausses** (les hypothèses du chapitre 1 ne tiennent plus). Règle de prudence : si le $R^2$ est supérieur à la statistique de Durbin-Watson, méfiez-vous.
 
@@ -4285,7 +4291,7 @@ Pour la série cointégrée, le test rejette « pas de cointégration » (p-vale
 > Le coefficient $\alpha$ est la **vitesse de rappel** : une fraction $|\alpha|=1-\varphi$ de l'écart à l'équilibre se résorbe à chaque période. Ici, on s'attend à $\alpha=-0{,}4$ et $\gamma=1{,}5$.
 
 
-Les estimations sont proches de la théorie ($\hat\alpha\approx-0{,}42$ pour $-0{,}4$ ; $\hat\gamma\approx1{,}52$ pour $1{,}5$) : environ 40 % de l'écart entre le prix de vente et son équilibre se résorbent chaque période, et une hausse immédiate du coût se répercute presque un pour un (à 1,5) sur le prix.
+Les estimations sont proches de la théorie ($\hat\alpha\approx-0{,}42$ pour $-0{,}4$ ; $\hat\gamma\approx1{,}52$ pour $1{,}5$) : environ 40 % de l'écart entre le prix de vente et son équilibre se résorbent chaque période, et une hausse du coût se répercute immédiatement et en totalité sur le prix (une unité de coût en plus, environ 1,5 unité de prix en plus).
 
 ### 4.4.3 Quand la variabilité change : le modèle GARCH
 
@@ -4400,7 +4406,7 @@ Le gain converge vers sa valeur théorique, et le lissage exponentiel avec $\alp
 L'intérêt des modèles d'espace d'états est de **mettre bout à bout** des composantes comprises : un niveau, une pente, une saison, des variables explicatives. C'est ce qu'on appelle un **modèle structurel**. Pour nos ventes (en logarithme, 96 mois d'apprentissage), prenons un niveau, une pente, une saison de période 12 et les variables `promo` et `covid`. Pour commencer, laissons la pente évoluer aléatoirement (le « *local linear trend* » classique) :
 
 
-L'estimation donne une **variance de la pente égale à zéro** (`sigma2.trend` $=0{,}0000$ ; les autres variances valent $0{,}0014$ pour le bruit irrégulier et $0{,}0028$ pour le niveau) : les données disent que la pente est **constante**. Le modèle se simplifie alors en un niveau qui dérive à vitesse constante plus un bruit de niveau (en langage statsmodels : `level="rwdrift"`, une marche aléatoire avec dérive). Gardons ce modèle, plus simple, avec une saison **déterministe** (profil fixe) :
+L'estimation donne une **variance de la pente égale à zéro** (`sigma2.trend` $=0{,}0000$ ; les autres variances valent $0{,}0014$ pour le bruit irrégulier et $0{,}0028$ pour le niveau) : les données disent que la pente est **constante**. Le niveau dérive alors à vitesse constante, avec des chocs aléatoires. Gardons un modèle encore plus simple, une marche aléatoire avec dérive (en langage statsmodels, `level="rwdrift"`) : il supprime aussi le bruit irrégulier, si bien que tout l'aléa passe dans le niveau. La saison reste **déterministe** (profil fixe) :
 
 ```python
 mod_ss = UnobservedComponents(train, exog=Xtr, level="rwdrift", seasonal=12, stochastic_seasonal=False)
@@ -4415,12 +4421,12 @@ beta.covid     -0.5263
 ```
 
 
-Les variances et les effets estimés sont ci-dessus ; sur les 24 mois de test, le modèle structurel a une erreur (RMSE en logarithme) de $0{,}082$ et un biais de $-0{,}036$ : cette erreur se situe entre celle du modèle B (0,074) et celle des modèles A et C (environ 0,10). Il estime que l'effet de la promotion vaut environ $+0{,}11$ et celui du COVID environ $-0{,}53$, des valeurs voisines de celles de 4.2. Voyons les composantes que l'on peut **lire** dans ce modèle : le niveau lissé (la « vraie » tendance, débarrassée de la saison et du bruit) et le profil saisonnier.
+La variance et les effets estimés sont ci-dessus ; sur les 24 mois de test, le modèle structurel a une erreur (RMSE en logarithme) de $0{,}082$ et un biais de $-0{,}036$ : cette erreur se situe entre celle du modèle B (0,074) et celle des modèles A et C (environ 0,10). Il estime que l'effet de la promotion vaut environ $+0{,}11$ et celui du COVID environ $-0{,}53$, des valeurs voisines de celles de 4.2. Voyons les composantes que l'on peut **lire** dans ce modèle : le niveau (la série privée de la saison, des promotions et du COVID) et le profil saisonnier.
 
 
-![À gauche : le logarithme du chiffre d'affaires (gris) et le niveau lissé par le filtre de Kalman (violet) qui en retire la saison et le bruit. À droite : le profil saisonnier estimé, avec le pic de décembre et le creux de janvier.](figures/ch04-structurel.png)
+![À gauche : le logarithme du chiffre d'affaires (gris) et le niveau estimé par le filtre de Kalman (violet), sans la saison, ni les promotions, ni le COVID. À droite : le profil saisonnier estimé, avec le pic de décembre et le creux de janvier.](figures/ch04-structurel.png)
 
-Le profil saisonnier estimé donne $+59\ \%$ en décembre et $-38\ \%$ en janvier par rapport au niveau.
+Le profil saisonnier estimé donne $+59\ \%$ en décembre et $-38\ \%$ en janvier par rapport au niveau. Remarquez que le niveau bouge encore d'un mois à l'autre : sans terme irrégulier, ce modèle met tout le bruit dans le niveau au lieu de le retirer.
 
 ### 4.5.6 Combler un trou : les données manquantes
 
@@ -4482,7 +4488,7 @@ futur = futur.merge(df[["ds", "promo", "covid"]], on="ds")
 prevision = m.predict(futur)                                # colonnes yhat, yhat_lower, yhat_upper, trend, yearly...
 ```
 
-> ⚠️ **Ce bloc n'est pas exécuté.** La bibliothèque Prophet n'est pas installée dans l'environnement qui a produit ce livre (elle nécessite le compilateur Stan) : le code ci-dessus est donné **à titre d'illustration**, d'après la documentation ; les noms d'arguments peuvent différer selon la version, et vous devrez le vérifier chez vous. Les résultats chiffrés de cette section ne viennent **pas** de Prophet, mais du modèle équivalent écrit à la main ci-dessous.
+> ⚠️ **Ce bloc n'est pas exécuté.** La bibliothèque Prophet n'est pas installée dans l'environnement qui a produit ce livre (elle s'appuie sur le moteur Stan) : le code ci-dessus est donné **à titre d'illustration**, d'après la documentation ; les noms d'arguments peuvent différer selon la version, et vous devrez le vérifier chez vous. Les résultats chiffrés de cette section ne viennent **pas** de Prophet, mais du modèle équivalent écrit à la main ci-dessous.
 
 ### 4.6.2 Le même modèle, écrit à la main
 
@@ -4497,7 +4503,7 @@ C'est une régression linéaire pénalisée : les moindres carrés avec un terme
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.3 (écrire ce modèle pas à pas).
 
 
-Lecture de la grille. Avec **peu d'harmoniques** ($K=1$ à $3$), la saison est trop lisse : une seule ondulation sinusoïdale ne peut pas reproduire le **pic étroit de décembre** et le creux de janvier, et l'erreur de validation est grande (de 0,18 à 0,39). Il en faut davantage : l'erreur chute pour $K=4$ puis atteint son minimum pour $K=6$. Or $K=6$ harmoniques sur des données mensuelles équivaut à **un effet libre pour chaque mois** (12 paramètres au total), comme les 11 indicatrices de 4.2.7 : c'est la limite du système. Sur des données quotidiennes, 10 harmoniques suffisent à décrire un profil annuel détaillé ; avec seulement 12 points par an, il ne reste rien à *lisser*.
+Lecture de la grille. Avec **peu d'harmoniques** ($K=1$ à $3$), la saison est trop lisse : quelques ondulations sinusoïdales ne peuvent pas reproduire le **pic étroit de décembre** et le creux de janvier, et l'erreur de validation est grande (de 0,18 à 0,39). Il en faut davantage : l'erreur chute pour $K=4$ puis atteint son minimum pour $K=6$. Or $K=6$ harmoniques sur des données mensuelles équivaut à **un effet libre pour chaque mois** (12 paramètres au total, avec la constante), comme les 11 indicatrices de 4.2.7 : c'est la limite du système. Sur des données quotidiennes, 10 harmoniques suffisent à décrire un profil annuel détaillé ; avec seulement 12 points par an, il ne reste rien à *lisser*.
 
 Refaisons l'ajustement sur les 96 mois et prévoyons les 24 mois de test : l'erreur (RMSE en logarithme) est de $0{,}0801$, avec un biais de $+0{,}017$, pour $0{,}0679$ d'erreur d'ajustement sur l'apprentissage.
 
@@ -4512,16 +4518,16 @@ Un nouveau venu doit passer **le même concours** que les autres, sans faveur. N
 
 ```text
 validation à origine glissante (13 origines, 12 horizons), RMSE en logarithme :
-                                                RMSE global   h = 1  h = 12   biais
-modèle                                                                             
-type Prophet (Fourier + tendance par morceaux)       0.0665  0.0777  0.0673  0.0125
-B : (1,0,0)(0,1,1) + tendance                        0.0670  0.0712  0.0889  0.0037
-combinaison A+B+C                                    0.0687  0.0708  0.0808 -0.0295
-A : SARIMAX(1,1,1)(0,1,1)                            0.0763  0.0737  0.0890 -0.0416
-C : régression + AR(1)                               0.0807  0.0742  0.0903 -0.0506
-naïf saisonnier + dérive                             0.0839  0.0753  0.1052 -0.0175
-modèle structurel (niveau local + saison)            0.0996  0.0786  0.1022 -0.0066
-naïf saisonnier                                      0.1081  0.1213  0.1264  0.0707
+                                                 RMSE global   h = 1  h = 12   biais
+modèle                                                                              
+type Prophet (Fourier + tendance par morceaux)        0.0665  0.0777  0.0673  0.0125
+B : (1,0,0)(0,1,1) + tendance                         0.0670  0.0712  0.0889  0.0037
+combinaison A+B+C                                     0.0687  0.0708  0.0808 -0.0295
+A : SARIMAX(1,1,1)(0,1,1)                             0.0763  0.0737  0.0890 -0.0416
+C : régression + AR(1)                                0.0807  0.0742  0.0903 -0.0506
+naïf saisonnier + dérive                              0.0839  0.0753  0.1052 -0.0175
+modèle structurel (niveau avec dérive + saison)       0.0996  0.0786  0.1022 -0.0066
+naïf saisonnier                                       0.1081  0.1213  0.1264  0.0707
 ```
 
 ![Concours final à origine glissante : RMSE (en logarithme) de huit méthodes, avec en pointillé l'écart-type du bruit de la série estimé en 4.3.5. Les trois meilleures, dont le modèle de type Prophet, sont voisines et au niveau de ce bruit.](figures/ch04-concours.png)
@@ -4530,14 +4536,14 @@ Lecture honnête du tableau :
 
 1. Le modèle de type Prophet, tel que nous l'avons écrit, arrive **en tête** du classement (RMSE de 0,0665), de très peu devant le modèle B (0,0670) : un écart bien inférieur à ce que 13 origines permettent de distinguer (4.3.5). Il est **dans le peloton de tête**, pas au-dessus.
 2. Il y est parce que, pour des données mensuelles à saison nette, il se ramène à **« tendance linéaire par morceaux + effets de mois libres + régresseurs »**, une structure très proche de la vérité (le modèle C de 4.2.7 en est le cousin direct, sans changement de pente).
-3. Le **modèle structurel**, très bon pour reconstituer des trous (4.5.6), fait ici **moins bien que la référence simple avec dérive** (0,0996 contre 0,0839) : son niveau en marche aléatoire « suit le bruit » et l'ancre sur des écarts qui s'effacent. Un bon outil pour une tâche (interpoler) n'est pas forcément le meilleur pour une autre (prévoir).
+3. Le **modèle structurel**, très bon pour reconstituer des trous (4.5.6), fait ici **moins bien que la référence simple avec dérive** (0,0996 contre 0,0839) : son niveau en marche aléatoire « suit le bruit » et ancre les prévisions sur des écarts qui s'effacent. Un bon outil pour une tâche (interpoler) n'est pas forcément le meilleur pour une autre (prévoir).
 4. Les meilleurs modèles ont une erreur de 0,067 : entre l'écart-type des chocs mensuels (0,060, le minimum pour une prévision à un mois) et celui de l'écart à la tendance (0,0715, valeur à long terme). Ils font **à peu près ce que le bruit permet** : **plus de sophistication n'achète pas de précision** quand on est déjà proche de ce que les données permettent.
 
 > ⚠️ **Mise en garde sur ce classement.** Il porte sur **une** série, **une** période de test, des réglages choisis par nous. Nous avons vu en 4.3.8 que le classement d'un jeu de test de deux ans peut s'inverser avec un autre tirage du hasard. Ne généralisez pas : un benchmark honnête (nombreuses séries, nombreuses origines, mêmes données pour tous) est un travail à part entière.
 
 ### 4.6.4 Les autres bibliothèques, et comment choisir
 
-Voici un tour d'horizon, **sans exécution** ici (aucune de ces bibliothèques n'est installée dans l'environnement du livre) ; vérifiez la documentation de la version que vous utilisez.
+Voici un tour d'horizon, **sans exécution** ici (à part `statsmodels` et le paquet R `forecast`, ces bibliothèques ne sont pas installées dans l'environnement du livre) ; vérifiez la documentation de la version que vous utilisez.
 
 | Bibliothèque | Idée | Quand l'utiliser |
 |---|---|---|
@@ -4570,7 +4576,7 @@ Vous savez maintenant :
 - définir la **stationnarité**, mesurer la mémoire par l'**autocorrélation** et l'**autocorrélation partielle**, tester le bruit blanc (**Ljung-Box**) et la racine unitaire (**ADF**, **KPSS**) en connaissant leurs limites (peu de puissance, loi de Dickey-Fuller non normale) ;
 - distinguer **tendance déterministe** et **tendance stochastique**, et éviter la **sur-différenciation** ;
 - construire des modèles **AR, MA, ARMA, ARIMA, SARIMA** et **SARIMAX**, connaître leurs conditions de stationnarité et d'inversibilité, suivre la méthode de **Box-Jenkins** (identification, estimation, diagnostic, prévision) et lire un diagnostic de résidus ;
-- **prévoir** avec ses intervalles, passer du logarithme aux euros, et **évaluer honnêtement** : découpage temporel, références simples, MAE, RMSE, MAPE, **MASE**, bootstrap par blocs, **validation à origine glissante**, combinaison de prévisions ;
+- **prévoir** avec ses intervalles, passer du logarithme aux dollars, et **évaluer honnêtement** : découpage temporel, références simples, MAE, RMSE, MAPE, **MASE**, bootstrap par blocs, **validation à origine glissante**, combinaison de prévisions ;
 - comprendre qu'un seul jeu de test est **bruité** : le meilleur modèle en espérance ne gagne pas toujours (4.3.8) ;
 - (en option) modéliser **plusieurs séries** (VAR, causalité de Granger, **cointégration**, régression fallacieuse), la **volatilité** (GARCH), les **modèles d'espace d'états** et le **filtre de Kalman** (lissage exponentiel, données manquantes), et situer **Prophet** et les bibliothèques modernes.
 
@@ -4585,7 +4591,7 @@ Le chapitre 5 change d'univers : il ne s'agit plus d'une série qui évolue **da
 
 > « La question n'est pas seulement *si* l'événement arrivera, mais *quand*, et ce que l'on peut dire des personnes qu'on n'a pas encore vues partir. »
 
-La gérante a une inquiétude que tous les commerçants connaissent : **combien de temps un client reste-t-il fidèle ?** Elle sait que 49 % de ses 2 000 clients ont cessé d'acheter à la fin de 2025. Mais les autres ? Certains sont arrivés en 2019 et sont toujours là ; d'autres se sont inscrits il y a trois mois et n'ont tout simplement pas eu le temps de partir. Peut-on dire qu'ils « ne partiront jamais » ? Bien sûr que non : on ne sait pas encore. C'est un problème très particulier : **une partie de l'information est incomplète, et pourtant elle n'est pas sans valeur**, puisque savoir qu'un client est resté au moins 40 mois est un renseignement précieux.
+La gérante a une inquiétude que tous les commerçants connaissent : **combien de temps un client reste-t-il fidèle ?** Elle sait que 49 % de ses 2 000 clients ont cessé d'acheter à la fin de 2025. Mais les autres ? Certains sont arrivés en 2019 et sont toujours là ; d'autres se sont inscrits il y a six mois et n'ont tout simplement pas eu le temps de partir. Peut-on dire qu'ils « ne partiront jamais » ? Bien sûr que non : on ne sait pas encore. C'est un problème très particulier : **une partie de l'information est incomplète, et pourtant elle n'est pas sans valeur**, puisque savoir qu'un client est resté au moins 40 mois est un renseignement précieux.
 
 L'**analyse de survie** (on dit aussi *analyse des durées*) est la branche de la statistique qui traite ce problème. Son nom vient de la médecine (durée de survie d'un patient), mais ses applications dépassent largement l'hôpital : durée de vie d'un client, d'un abonnement, d'une machine, délai avant un remboursement anticipé de crédit, durée d'un chômage, temps avant le premier sinistre d'une assurance…
 
@@ -4602,7 +4608,7 @@ L'**analyse de survie** (on dit aussi *analyse des durées*) est la branche de l
 
 ## Les données de ce chapitre
 
-Nous utilisons le fichier `donnees/clients.csv`, déjà présenté en début de volume : 2 000 clients de la boutique inscrits entre janvier 2019 et juin 2025, observés jusqu'au **31 décembre 2025**. Quatre colonnes comptent ici :
+Nous utilisons le fichier `donnees/clients.csv`, déjà présenté en début de volume : 2 000 clients de la boutique inscrits entre janvier 2019 et juin 2025, observés jusqu'au **31 décembre 2025**. Cinq colonnes comptent ici :
 
 | Colonne | Signification |
 |---|---|
@@ -4839,7 +4845,7 @@ Les trois sources donnent la même courbe et les mêmes erreurs standard (identi
 | 48 | 186 | 0,308 | 0,0150 | [0,280 ; 0,338] |
 | 60 | 96 | 0,248 | 0,0156 | [0,219 ; 0,280] |
 
-Lecture : **82,5 %** des clients sont encore là à 12 mois, **63,4 %** à 24 mois, **45,3 %** à 36 mois, et **24,8 %** à 60 mois. La colonne des clients à risque est instructive : à 60 mois, il ne reste que 96 clients sous observation, contre 1 378 à 12 mois. Ce sont les *clients récents*, sortis de l'ensemble à risque par censure, qui font fondre l'effectif.
+Lecture : **82,5 %** des clients sont encore là à 12 mois, **63,4 %** à 24 mois, **45,3 %** à 36 mois, et **24,8 %** à 60 mois. La colonne des clients à risque est instructive : à 60 mois, il ne reste que 96 clients sous observation, contre 1 378 à 12 mois. L'effectif fond pour deux raisons, à parts presque égales : les départs (628 entre ces deux dates) et la **censure** des clients plus récents (654).
 
 Voyons maintenant la courbe. Nous y superposons le modèle **exponentiel** de la section 5.1.5 (risque constant, $\hat\lambda=0{,}0209$ par mois) pour juger de sa pertinence :
 
@@ -4951,7 +4957,7 @@ Les trois calculs donnent $\chi^2\approx35{,}5$ ($p\approx3\times10^{-9}$) : dan
 Pour le canal d'acquisition (trois groupes, $\chi^2_2$) puis les comparaisons deux à deux, avec la correction de **Holm** du volume I (section 3.5.5).
 
 
-Les trois canaux diffèrent ($\chi^2_2=55{,}0$). Deux à deux, toutes les comparaisons restent significatives après correction de Holm : la plus nette oppose Boutique et Réseaux (p de l'ordre de $10^{-12}$), la plus faible Boutique et Site (p $\approx9\times10^{-4}$). Les clients arrivés par la boutique restent le plus longtemps, ceux d'Réseaux partent le plus vite : 212 départs observés en Boutique contre 296 attendus sous l'hypothèse « aucune différence », mais 443 contre 342 pour Réseaux.
+Les trois canaux diffèrent ($\chi^2_2=55{,}0$). Deux à deux, toutes les comparaisons restent significatives après correction de Holm : la plus nette oppose Boutique et Réseaux (p de l'ordre de $10^{-12}$), la plus faible Boutique et Site (p $\approx9\times10^{-4}$). Les clients arrivés par la boutique restent le plus longtemps, ceux des Réseaux partent le plus vite : 212 départs observés en Boutique contre 296 attendus sous l'hypothèse « aucune différence », mais 443 contre 342 pour Réseaux.
 
 **Autres pondérations.** Le log-rank donne le **même poids** à tous les instants ; il est le plus puissant quand les risques des groupes sont **proportionnels** (section 5.3). D'autres tests pondèrent davantage le début (Gehan-Breslow, Tarone-Ware, Fleming-Harrington) ; ils sont plus sensibles aux différences précoces et moins aux différences tardives.
 
@@ -5017,7 +5023,7 @@ Le terme $h_0(t)$ s'est **simplifié** : ce rapport ne dépend pas de $t$. C'est
 - $\mathrm{HR}>1$ : elle l'**augmente** ;
 - $\mathrm{HR}=1$ ($\beta_j=0$) : aucun effet.
 
-**Exemple chiffré.** Si $\mathrm{HR}=0{,}67$ pour l'offre de bienvenue, cela signifie : *à n'importe quel âge de la relation, parmi deux clients identiques encore là, celui qui a eu l'offre a un risque instantané de partir égal à 67 % de celui qui ne l'a pas eu*, soit un risque réduit d'un tiers.
+**Exemple chiffré.** Si $\mathrm{HR}=0{,}67$ pour l'offre de bienvenue, cela signifie : *à n'importe quel âge de la relation, parmi deux clients identiques encore là, celui qui a eu l'offre a un risque instantané de partir égal à 67 % de celui du client qui ne l'a pas eue*, soit un risque réduit d'un tiers.
 
 > ⚠️ **Un rapport de risques n'est pas un rapport de probabilités.** « Le risque est réduit d'un tiers » ne veut pas dire « un tiers de départs en moins sur 3 ans » : le risque instantané et la proportion cumulée de départs sont deux choses différentes. C'est la **courbe de survie** (section 5.3.7) qui traduit le HR en pourcentages de clients conservés.
 
@@ -5051,7 +5057,7 @@ Trois enseignements.
 2. La statistique de score en $\beta=0$ vaut exactement $1{,}87$ : c'est **le chi-deux du test du log-rank** de la section 5.2.5.
 3. Ce n'est pas un hasard.
 
-> 📐 **Le test du log-rank est le test de score du modèle de Cox.** En $\beta=0$, $e^{\beta x_k}=1$ pour tous : la moyenne pondérée $\bar x_{R_i}(0)$ est la **proportion de clients du groupe 1** dans l'ensemble à risque ($n_{1j}/n_j$), et le score vaut $\sum_j(d_{1j}-d_jn_{1j}/n_j)=O_1-E_1$. L'information est la variance de la loi hypergéométrique. Autrement dit, tester $H_0:\beta=0$ par le score revient à calculer le log-rank. Le test du log-rank est donc exactement ce que « donne » le modèle de Cox lorsqu'on n'a que la variable de groupe.
+> 📐 **Le test du log-rank est le test de score du modèle de Cox.** En $\beta=0$, $e^{\beta x_k}=1$ pour tous : la moyenne pondérée $\bar x_{R_i}(0)$ est la **proportion de clients du groupe 1** dans l'ensemble à risque ($n_{1j}/n_j$), et le score vaut $\sum_j(d_{1j}-d_jn_{1j}/n_j)=O_1-E_1$. L'information est, en l'absence d'ex aequo, la variance de la loi hypergéométrique. Autrement dit, tester $H_0:\beta=0$ par le score revient à calculer le log-rank. Le test du log-rank est donc exactement ce que « donne » le modèle de Cox lorsqu'on n'a que la variable de groupe.
 
 
 ![Log-vraisemblance partielle de Cox pour les huit clients, en fonction du coefficient β de l'offre : le maximum se trouve à β ≈ −1,46 et la courbe est très plate autour, signe d'une grande incertitude.](figures/ch05-cox-vraisemblance.png)
@@ -5096,7 +5102,7 @@ Lisons le tableau.
 - **Canal** : par rapport à la boutique (référence), un client arrivé par **Réseaux** a un risque environ **1,9 fois plus élevé** et un client arrivé par le **site**, environ **1,4 fois**. C'est cohérent avec les courbes de la section 5.2.
 
 
-> 💡 **Les trois tests classiques.** Pour un modèle de maximum de vraisemblance, on peut tester $H_0:\beta=0$ de trois façons : par le **rapport de vraisemblance** (comparer $\ell_p(\hat\beta)$ à $\ell_p(0)$), par le test de **Wald** ($\hat\beta^\top I\hat\beta$, valeur de $z^2$ pour un seul coefficient), ou par le test de **score** (évaluer le score en $\beta=0$ : c'est le log-rank). Ils sont équivalents asymptotiquement et donnent ici des conclusions identiques ; Ici : rapport de vraisemblance $112{,}0$, Wald $110{,}3$, score $111{,}8$, tous à 4 degrés de liberté ($p<10^{-22}$). R affiche les trois.
+> 💡 **Les trois tests classiques.** Pour un modèle de maximum de vraisemblance, on peut tester $H_0:\beta=0$ de trois façons : par le **rapport de vraisemblance** (comparer $\ell_p(\hat\beta)$ à $\ell_p(0)$), par le test de **Wald** ($\hat\beta^\top I\hat\beta$, valeur de $z^2$ pour un seul coefficient), ou par le test de **score** (évaluer le score en $\beta=0$ : c'est le log-rank). Ils sont équivalents asymptotiquement et donnent ici des conclusions identiques : rapport de vraisemblance $112{,}0$, Wald $110{,}3$, score $111{,}8$, tous à 4 degrés de liberté ($p<10^{-22}$). R affiche les trois.
 
 ### 5.3.4 Les ex aequo : Breslow, Efron et les autres
 
@@ -5165,7 +5171,7 @@ Jusqu'ici, chaque variable était fixée à l'inscription. Mais certaines évolu
 
 Dans la vraisemblance partielle, à chaque instant de départ, un client est à risque **avec la valeur de sa covariable à cet instant-là**. La date de début de l'épisode joue le rôle d'une **entrée tardive** (comme en 5.2.6).
 
-> ⚠️ **Le biais d'immortalité.** Voici l'erreur la plus fréquente, et la plus trompeuse. La gérante veut savoir si la **carte de fidélité** (remise aux clients encore là au mois 12) réduit les départs. Elle crée une colonne « a la carte » = 1 pour tous ceux qui l'ont **un jour** reçue, et ajuste un modèle de Cox. Problème : pour avoir la carte, il fallait **être encore client au mois 12**. Les porteurs de carte ont donc, par construction, **survécu 12 mois** : ils sont « immortels » pendant cette période. La variable prédit le futur depuis le passé.
+> ⚠️ **Le biais d'immortalité.** Voici l'erreur la plus fréquente, et la plus trompeuse. La gérante veut savoir si la **carte de fidélité** (remise aux clients encore là au mois 12) réduit les départs. Elle crée une colonne « a la carte » = 1 pour tous ceux qui l'ont **un jour** reçue, et ajuste un modèle de Cox. Problème : pour avoir la carte, il fallait **être encore client au mois 12**. Les porteurs de carte ont donc, par construction, **survécu 12 mois** : ils sont « immortels » pendant cette période. La variable contient une information venue du futur.
 
 Simulons une situation où la carte n'a **strictement aucun effet** (le risque de tout le monde est constant, 3 % par mois) et comparons deux analyses.
 
@@ -5211,7 +5217,7 @@ Les deux bibliothèques donnent les mêmes résultats. L'**aide financière** (`
 > - Le modèle de Cox : $h(t\mid x)=h_0(t)e^{x^\top\beta}$. Le risque de base $h_0$ est **libre** ; chaque coefficient est un **rapport de risques** $\mathrm{HR}=e^{\beta}$, constant dans le temps.
 > - La **vraisemblance partielle** $\prod_i e^{x_i^\top\beta}/\sum_{k\in R_i}e^{x_k^\top\beta}$ ne contient pas $h_0$. Son score est $\sum_i(x_i-\bar x_{R_i})$ (les résidus de Schoenfeld) ; **le test du log-rank est le test de score** du modèle à une variable de groupe.
 > - Pour les **ex aequo**, préférez **Efron** à Breslow, surtout quand les durées sont arrondies.
-> - L'hypothèse de **proportionnalité** se vérifie par le graphique log-log et par le test de score de Grambsch-Therneau (par défaut avec le rang du temps) ; en cas de violation : stratifier, introduire un effet variable dans le temps, ou changer de résumé.
+> - L'hypothèse de **proportionnalité** se vérifie par le graphique log-log et par le test de score de Grambsch-Therneau (ici avec le rang de la durée) ; en cas de violation : stratifier, introduire un effet variable dans le temps, ou changer de résumé.
 > - Une variable connue seulement **après** un certain temps de survie doit être traitée comme **dépendant du temps** (format à épisodes), sinon on tombe dans le **biais d'immortalité**.
 > - Le **risque de base** s'estime a posteriori par Breslow ; on en déduit $S(t\mid x)=\exp[-H_0(t)e^{x^\top\beta}]$ pour tout profil.
 > - L'**indice de concordance** mesure la capacité à ordonner les clients ; un effet très significatif peut aller avec un C-index modeste.
@@ -5345,12 +5351,12 @@ La gérante veut savoir **ce que rapporte un client en moyenne sur toute sa vie*
 
 La **durée de vie moyenne** d'un client de profil $x$ dans un modèle de Weibull est $E[T\mid x]=\lambda(x)\,\Gamma(1+1/k)$ (section 5.1.3). La **valeur vie client** actualisée (en anglais *customer lifetime value*, CLV) combine cette survie avec un revenu :
 $$\mathrm{CLV}(x)=m\sum_{t=0}^{T_{\max}}\frac{S(t\mid x)}{(1+r)^{t}}$$
-où $m$ est la **marge mensuelle** par client encore actif, $r$ le taux d'actualisation mensuel (un euro dans un an vaut moins qu'un euro aujourd'hui), et $S(t\mid x)$ la probabilité d'être encore client au mois $t$.
+où $m$ est la **marge mensuelle** par client encore actif, $r$ le taux d'actualisation mensuel (un dollar dans un an vaut moins qu'un dollar aujourd'hui), et $S(t\mid x)$ la probabilité d'être encore client au mois $t$.
 
-> 🧭 **Des hypothèses, pas des données.** Nous n'avons dans nos fichiers **ni marge ni coût**. Les trois chiffres ci-dessous sont des hypothèses que la gérante devrait remplacer par les siens : une marge de **6 € par mois** et par client actif, un taux d'actualisation de **1 % par mois** (environ 13 % par an) et un horizon de 20 ans (240 mois). Le but est de montrer la **mécanique** du calcul, pas de chiffrer vraiment la boutique.
+> 🧭 **Des hypothèses, pas des données.** Nous n'avons dans nos fichiers **ni marge ni coût**. Les trois chiffres ci-dessous sont des hypothèses que la gérante devrait remplacer par les siens : une marge de **6 \$ par mois** et par client actif, un taux d'actualisation de **1 % par mois** (environ 13 % par an) et un horizon de 20 ans (240 mois). Le but est de montrer la **mécanique** du calcul, pas de chiffrer vraiment la boutique.
 
 
-| Groupe | Clients | Durée moyenne (mois) | Survie à 36 mois | CLV (€) | Part de la CLV après 84 mois |
+| Groupe | Clients | Durée moyenne (mois) | Survie à 36 mois | CLV (\$) | Part de la CLV après 84 mois |
 |---|---:|---:|---:|---:|---:|
 | tous les clients | 2 000 | 41,3 | 0,453 | 186,1 | 3,7 % |
 | sans offre | 985 | 35,2 | 0,384 | 165,8 | 2,2 % |
@@ -5362,19 +5368,19 @@ où $m$ est la **marge mensuelle** par client encore actif, $r$ le taux d'actual
 
 Quelques vérifications de bon sens. La survie moyenne à 36 mois du modèle (0,453) retrouve **exactement** la valeur de Kaplan-Meier de la section 5.2 (0,453), ce qui confirme que le modèle colle aux données observées. La durée moyenne d'un client est de **41 mois**, tandis que la durée moyenne *restreinte* à 60 mois de Kaplan-Meier valait 34 mois : l'écart (7 mois) est la part de la vie *au-delà de 60 mois*, que Kaplan-Meier ne peut pas chiffrer et que le modèle extrapole. Et la durée moyenne **exponentielle** de la section 5.1.5 (48 mois) était trop optimiste.
 
-**L'offre de bienvenue en valait-elle la peine ?** Elle augmente la CLV de 166 à 206 € par client, soit un gain de **40 €** d'actualisé. Si l'offre coûte, par hypothèse, 10 € par client, le gain net est de 30 € par client. Comme l'offre est randomisée, cette différence est une estimation de **l'effet causal** de l'offre sur la valeur. Voyons si le résultat dépend des hypothèses.
+**L'offre de bienvenue en valait-elle la peine ?** Elle augmente la CLV de 166 à 206 \$ par client, soit un gain actualisé de **40 \$**. Si l'offre coûte, par hypothèse, 10 \$ par client, le gain net est de 30 \$ par client. Comme l'offre est randomisée, cette différence est une estimation de **l'effet causal** de l'offre sur la valeur. Voyons si le résultat dépend des hypothèses.
 
 
-Gain net par client (CLV avec offre $-$ CLV sans offre $-$ coût de 10 €), selon les hypothèses :
+Gain net par client (CLV avec offre $-$ CLV sans offre $-$ coût de 10 \$), selon les hypothèses :
 
-| Taux d'actualisation | marge 3 €/mois | marge 6 €/mois | marge 9 €/mois |
+| Taux d'actualisation | marge 3 \$/mois | marge 6 \$/mois | marge 9 \$/mois |
 |---|---:|---:|---:|
 | 0,5 % par mois | 16,5 | 42,9 | 69,4 |
 | 1,0 % par mois | 10,0 | 30,0 | 50,0 |
 | 2,0 % par mois | 2,4 | 14,7 | 27,1 |
 
 
-Le gain net reste **positif dans les neuf cas testés**, mais son ordre de grandeur varie d'un facteur 30 : de 69 € par client (marge de 9 €, actualisation faible) à seulement 2,4 € (marge de 3 €, actualisation de 2 % par mois), c'est-à-dire presque rien. La conclusion « l'offre est rentable » est donc **robuste** ; la conclusion « elle rapporte 30 € par client » ne l'est pas. Voilà exactement le genre d'information utile : on peut dire à la gérante que l'offre ne perd pas d'argent dans ce domaine d'hypothèses, et lui demander sa vraie marge pour chiffrer le gain.
+Le gain net reste **positif dans les neuf cas testés**, mais son ordre de grandeur varie d'un facteur 30 : de 69 \$ par client (marge de 9 \$, actualisation faible) à seulement 2,4 \$ (marge de 3 \$, actualisation de 2 % par mois), c'est-à-dire presque rien. La conclusion « l'offre est rentable » est donc **robuste** ; la conclusion « elle rapporte 30 \$ par client » ne l'est pas. Voilà exactement le genre d'information utile : on peut dire à la gérante que l'offre ne perd pas d'argent dans ce domaine d'hypothèses, et lui demander sa vraie marge pour chiffrer le gain.
 
 > ⚠️ **Les limites de l'extrapolation.** La CLV dépend de la survie *au-delà* des données, donc de la forme de loi supposée. La dernière colonne du premier tableau chiffre cette dépendance : la part de la valeur située **après 84 mois** n'est que d'environ 4 % pour l'ensemble des clients (6 % pour la boutique), parce que l'**actualisation** écrase les mois lointains et que beaucoup de clients sont déjà partis. La CLV est donc peu sensible à l'extrapolation. Ce n'est pas le cas de la **durée moyenne**, qui n'est pas actualisée : c'est elle qui réclame de l'extrapolation (7 mois de plus que la RMST à 60 mois). Deux lois qui s'ajustent presque aussi bien sur 84 mois peuvent extrapoler très différemment : la figure du 5.4.4 le montre, avec une Weibull qui passe sous Kaplan-Meier à partir de 55 mois et des lois log-logistique et log-normale qui restent au-dessus. Le bon réflexe : refaire le calcul avec une autre loi (log-logistique) et comparer ; et ne jamais interpréter une CLV comme une certitude.
 
@@ -5385,7 +5391,7 @@ Nos modèles ne connaissent ni la qualité du service reçu, ni la satisfaction 
 
 Sur les 1 212 répondants, ajouter la note de service fait passer la log-vraisemblance de $-2\,785{,}8$ à $-2\,750{,}2$ (rapport de vraisemblance : $\chi^2=71{,}2$ à 1 degré de liberté, $p=3\times10^{-17}$) ; son coefficient vaut 0,262 (erreur standard 0,031) par écart-type de la note.
 
-Un client dont la note de service est **un écart-type au-dessus de la moyenne** reste en moyenne environ **30 % plus longtemps** (facteur 1,30) : le service compte, et le test du rapport de vraisemblance le confirme. C'est un exemple concret de ce qu'apportent les **variables explicatives pertinentes** (et du travail de construction d'indicateurs de la section 3.2 de ce volume, l'analyse factorielle, pour condenser huit notes en un score de service).
+Un client dont la note de service est **un écart-type au-dessus de la moyenne** reste en moyenne environ **30 % plus longtemps** (facteur 1,30) : le service compte, et le test du rapport de vraisemblance le confirme. C'est un exemple concret de ce qu'apportent les **variables explicatives pertinentes** (et du travail de construction d'indicateurs de la section 3.2 de ce volume, l'analyse factorielle, pour condenser huit notes en deux scores, dont celui du service).
 
 ### 5.4.7 Révéler la vérité
 
@@ -5439,7 +5445,7 @@ On observe un seul de ces événements, **le premier**. Notons $T_1$ et $T_2$ le
 Les objets du 5.1 se généralisent :
 
 - le **risque propre à la cause $k$** (*cause-specific hazard*) :
-$$h_k(t)=\lim_{\Delta t\to0}\frac{P(t\le T<t+\Delta t,\ \text{cause}=k\mid T\ge t)}{\Delta t}\quad\text{: le taux de sortie par la cause }k\text{ parmi ceux encore là} ;$$
+$$h_k(t)=\lim_{\Delta t\to0}\frac{P(t\le T<t+\Delta t,\ \text{cause}=k\mid T\ge t)}{\Delta t}\quad\text{(taux de sortie par la cause }k\text{)} ;$$
 - le risque total $h(t)=h_1(t)+h_2(t)$ : les risques **s'additionnent**, et la survie (« rester client, quelle que soit la cause de départ ») est donc
 $$S(t)=\exp\!\Big[-\int_0^t\big(h_1(u)+h_2(u)\big)du\Big]=\exp\big[-H_1(t)-H_2(t)\big] ;$$
 - la **fonction d'incidence cumulée** (CIF) de la cause $k$ : la **probabilité** d'être sorti *par la cause $k$* avant $t$,
@@ -5474,7 +5480,7 @@ où $n_j$ est l'ensemble à risque en $t_j$, $d_{kj}$ le nombre de sorties par l
 (Les censures des mois 5, 8 et 12 réduisent $n_j$ sans produire de ligne.) À la fin, $0{,}156+0{,}472+0{,}372=1$ : la propriété $S+F_1+F_2=1$ est respectée. Comparons avec « 1 − KM » obtenu en traitant les fermetures comme des censures.
 
 
-Le « 1 − KM » donne 0,58 pour la probabilité de départ volontaire à 9 mois, alors que la vraie incidence cumulée est de 0,47. Il est **trop grand** : il fait comme si les trois clients dont le compte a été fermé (aux mois 3, 6, 10) étaient restés exposés au départ volontaire.
+Le « 1 − KM » donne 0,58 pour la probabilité de départ volontaire à 9 mois, alors que la vraie incidence cumulée est de 0,47. Il est **trop grand** : il fait comme si les clients dont le compte a déjà été fermé (aux mois 3 et 6) étaient restés exposés au départ volontaire.
 
 > ⚠️ **Les risques concurrents ne s'additionnent pas comme les 1 − KM.** Avec la méthode erronée, la somme des deux « probabilités » de sortie peut dépasser 1, ce qui est absurde. Avec les incidences cumulées, la somme $F_1+F_2$ est toujours $1-S\le1$.
 
@@ -5531,7 +5537,7 @@ On peut régresser sur chaque cause de deux façons, qui répondent à **deux qu
 Lisons ces deux familles de résultats ensemble.
 
 - **Cause 1 (départ volontaire).** L'offre réduit le risque propre à la cause 1 : $\widehat{\mathrm{HR}}\approx0{,}58$ (IC95 : 0,54 à 0,63), ce qui retrouve l'effet programmé ($e^{-0{,}40\times1{,}3}\approx0{,}59$ ; voir la conversion AFT ↔ risques proportionnels au 5.4.2). Le modèle de Fine et Gray donne un rapport de sous-distribution du même ordre (environ 0,60) : la réduction du risque se traduit en réduction de l'incidence.
-- **Cause 2 (fermeture forcée).** Les clients d'**Réseaux** ont un risque propre multiplié par **2,3** environ (IC95 : 2,07 à 2,60 ; la valeur programmée est $e^{0{,}8}\approx2{,}2$). Et l'**offre** n'a **aucun effet sur le risque** de fermeture : HR $=1{,}03$ (IC95 : 0,93 à 1,15). Mais, dans le modèle de Fine et Gray, l'offre **augmente significativement l'incidence** de la cause 2 : rapport de sous-distribution d'environ **1,22** (IC95 : 1,09 à 1,36). C'est exactement l'effet de compétition que montrait la figure : l'offre ne change pas le risque de fermeture, mais, en retenant plus longtemps les clients, elle les expose plus longtemps à ce risque.
+- **Cause 2 (fermeture forcée).** Les clients de **Réseaux** ont un risque propre multiplié par **2,3** environ (IC95 : 2,07 à 2,60 ; la valeur programmée est $e^{0{,}8}\approx2{,}2$). Et l'**offre** n'a **aucun effet sur le risque** de fermeture : HR $=1{,}03$ (IC95 : 0,93 à 1,15). Mais, dans le modèle de Fine et Gray, l'offre **augmente significativement l'incidence** de la cause 2 : rapport de sous-distribution d'environ **1,22** (IC95 : 1,09 à 1,36). C'est exactement l'effet de compétition que montrait la figure : l'offre ne change pas le risque de fermeture, mais, en retenant plus longtemps les clients, elle les expose plus longtemps à ce risque.
 - **Réseaux et la cause 1 : le piège.** Dans le modèle par cause, Réseaux n'a **aucun effet** sur le départ volontaire : HR $=0{,}97$ (IC95 : 0,90 à 1,05), et c'est la vérité. Mais dans le modèle de Fine et Gray, son rapport de sous-distribution est de **0,79** (IC95 : 0,73 à 0,86), **significativement inférieur à 1** : les clients de Réseaux ont une *incidence cumulée de départ volontaire plus faible*. Ce n'est pas qu'ils soient plus fidèles : ils sont **plus souvent éliminés avant** par la fermeture forcée, qui les empêche de partir volontairement. Le coefficient de Fine et Gray mélange l'effet direct sur la cause et l'effet de la compétition.
 
 > 💡 **Quelle question posez-vous ?**
@@ -5593,7 +5599,7 @@ La statistique **bayésienne** répond directement à cette question, en appliqu
 - **6.4 Vérification des modèles bayésiens** : savoir si la chaîne a convergé, si le modèle est plausible, comment comparer deux modèles.
 - ➕ **Pour aller plus loin** : la théorie des **valeurs extrêmes** (6.5) et les **copules** (6.6), qui modélisent les événements rares et la dépendance.
 
-> 🧭 **Comment lire ce chapitre.** Les sections 6.1 et 6.2 sont indépendantes l'une de l'autre et se lisent bien d'un trait. La section 6.3 suppose 6.1 (pour le sens de la loi *a posteriori*) et 6.2 (pour le sens d'« échantillon simulé »). La section 6.4 suppose 6.3. Les sections ➕ 6.5 et 6.6 demandent seulement le chapitre 2 du volume I (et, pour la simulation par inversion, la section 6.2.4) ; elles peuvent être lues à part.
+> 🧭 **Comment lire ce chapitre.** Les sections 6.1 et 6.2 sont presque indépendantes l'une de l'autre (seule la section 6.2.3 reprend le résultat de 6.1.4) et se lisent bien d'un trait. La section 6.3 suppose 6.1 (pour le sens de la loi *a posteriori*) et 6.2 (pour le sens d'« échantillon simulé »). La section 6.4 suppose 6.3. Les sections ➕ 6.5 et 6.6 demandent seulement le chapitre 2 du volume I (et, pour la simulation par inversion, la section 6.2.4) ; elles peuvent être lues à part.
 
 > 📦 **Les données utilisées.** Principalement `donnees/clients.csv` (2 000 clients de la boutique, simulés ; voir l'introduction du volume). Nous nous intéressons surtout à `rachat_12m` (le client a-t-il recommandé dans les 12 mois ?), à `offre_bienvenue` (une offre attribuée **au hasard** à la moitié des clients), à `canal_acquisition` et à `nb_commandes_an`. Comme les données sont **simulées**, nous connaîtrons à la fin la vraie valeur de plusieurs paramètres : ce sera l'occasion de vérifier que la méthode les retrouve.
 
@@ -5673,7 +5679,7 @@ Les statisticiens disent que la loi Bêta est **conjuguée** à la loi binomiale
 
 $$\boxed{a_{\text{post}}=a+\underbrace{y}_{\text{succès}},\qquad b_{\text{post}}=b+\underbrace{n-y}_{\text{échecs}}.}$$
 
-On peut donc voir $a$ et $b$ comme des **pseudo-observations** : $\mathrm{Beta}(a,b)$ est l'a priori qu'aurait quelqu'un qui aurait déjà vu $a-1$ succès et $b-1$ échecs. Notre exemple : $\mathrm{Beta}(1,1)$ puis $y=7,\ n=10$, donc $\theta\mid y\sim\mathrm{Beta}(8,4)$, de moyenne $8/12\approx0{,}667$.
+On peut donc voir $a$ et $b$ comme des **pseudo-observations** : $\mathrm{Beta}(a,b)$ est l'a priori qu'aurait quelqu'un qui, parti d'un a priori plat, aurait déjà vu $a-1$ succès et $b-1$ échecs. Notre exemple : $\mathrm{Beta}(1,1)$ puis $y=7,\ n=10$, donc $\theta\mid y\sim\mathrm{Beta}(8,4)$, de moyenne $8/12\approx0{,}667$.
 
 > 📐 **L'espérance a posteriori est une moyenne pondérée.** La moyenne a posteriori vaut
 > $$\mathbb E[\theta\mid y]=\frac{a+y}{a+b+n}=\underbrace{\frac{a+b}{a+b+n}}_{w}\cdot\underbrace{\frac{a}{a+b}}_{\text{moyenne a priori}}+\underbrace{\frac{n}{a+b+n}}_{1-w}\cdot\underbrace{\frac{y}{n}}_{\hat\theta_{\text{EMV}}}.$$
@@ -5760,7 +5766,7 @@ C'est la grande critique adressée à la méthode : « *l'a priori est subjectif
 
 **Quatre a priori pour une probabilité de rachat $\theta$.**
 
-| A priori | Paramètres | Ce qu'il dit | Pseudo-observations |
+| A priori | Paramètres | Ce qu'il dit | Poids $a+b$ |
 |---|---|---|---|
 | Uniforme | $\mathrm{Beta}(1,1)$ | « je n'ai aucune idée » | 2 |
 | Jeffreys | $\mathrm{Beta}(\tfrac12,\tfrac12)$ | invariant par reparamétrisation (plus de poids aux bords) | 1 |
@@ -5780,11 +5786,11 @@ Les fréquences observées sont respectivement 0,30, 0,55 et 0,569.
 
 Lisons ce tableau par bloc :
 
-- **$n=10$** : les a priori comptent *beaucoup*. Les quatre résultats diffèrent nettement, et l'a priori « faux » (qui croit à 10 %) tire fortement la moyenne vers le bas.
+- **$n=10$** : les a priori comptent *beaucoup*. Les moyennes a posteriori vont de 0,167 à 0,460, et l'a priori « faux » (qui croit à 10 %) tire fortement la moyenne vers le bas.
 - **$n=100$** : les écarts se réduisent, mais l'a priori faux pèse encore.
 - **$n=1\,015$** : les quatre moyennes a posteriori sont **quasiment égales** (à moins d'un point de pourcentage près : 0,560 à 0,569), même celle de l'a priori faux. L'a priori a été « oublié ».
 
-> 🧪 **C'est un théorème, pas seulement une observation.** Quand $n\to\infty$, tant que l'a priori n'attribue pas une probabilité nulle à la vraie valeur de $\theta$, la loi a posteriori se concentre autour de la vraie valeur, et sa forme devient celle d'une loi normale (théorème de Bernstein-von Mises). Autrement dit : **avec assez de données, des personnes aux a priori différents finissent par être d'accord**. C'est l'argument le plus fort en faveur de la méthode. L'argument le plus fort contre : avec *peu* de données, la conclusion dépend de l'a priori, et il faut alors **le dire**.
+> 🧪 **C'est un théorème, pas seulement une observation.** Quand $n\to\infty$, tant que l'a priori n'attribue pas une probabilité nulle au voisinage de la vraie valeur de $\theta$, la loi a posteriori se concentre autour de la vraie valeur, et sa forme devient celle d'une loi normale (théorème de Bernstein-von Mises). Autrement dit : **avec assez de données, des personnes aux a priori différents finissent par être d'accord**. C'est l'argument le plus fort en faveur de la méthode. L'argument le plus fort contre : avec *peu* de données, la conclusion dépend de l'a priori, et il faut alors **le dire**.
 
 > ⚠️ **Trois règles d'hygiène.**
 > 1. **Toujours dire quel a priori a été utilisé**, et le justifier en une phrase.
@@ -5805,7 +5811,7 @@ Un intervalle de crédibilité à 95 % est-il « bon » au sens fréquentiste ? 
 | 0,50 | 0,958 | 0,958 | 0,958 |
 
 
-Pour $\theta$ proche de 0 (5 % ou 10 %), l'intervalle de Wald est très en dessous de 95 % : il ne couvre la vraie valeur que dans 78 % à 81 % des cas (c'est le défaut connu qu'on avait signalé au volume I). L'intervalle de crédibilité à a priori uniforme, lui, reste dans une fourchette de 93 % à 97 %, ce qui n'a rien d'évident : *il a été construit sans aucun souci de couverture*. Remarquez aussi que sa couverture est **identique** à celle de l'intervalle de Wilson, dans les quatre lignes : ce n'est pas un hasard, les deux intervalles ne diffèrent que de 0,002 au plus pour $n=30$ et décident de la même façon pour chaque valeur possible du nombre de succès. L'approche bayésienne et le meilleur intervalle fréquentiste se rejoignent. C'est un résultat général : sous des hypothèses douces, les intervalles de crédibilité des modèles réguliers ont une bonne couverture fréquentiste quand $n$ est assez grand.
+Pour $\theta$ proche de 0 (5 % ou 10 %), l'intervalle de Wald est très en dessous de 95 % : il ne couvre la vraie valeur que dans 78 % à 81 % des cas (c'est le défaut connu qu'on avait signalé au volume I). L'intervalle de crédibilité à a priori uniforme, lui, reste dans une fourchette de 93 % à 97 %, ce qui n'a rien d'évident : *il a été construit sans aucun souci de couverture*. Remarquez aussi que sa couverture est **identique** à celle de l'intervalle de Wilson, dans les quatre lignes : ce n'est pas un hasard, pour $n=30$, les bornes des deux intervalles ne diffèrent que d'environ 0,002 au plus et, pour ces quatre valeurs de $\theta$, ils décident de la même façon pour chaque valeur possible du nombre de succès. L'approche bayésienne et le meilleur intervalle fréquentiste se rejoignent. C'est un résultat général : sous des hypothèses douces, les intervalles de crédibilité des modèles réguliers ont une bonne couverture fréquentiste quand $n$ est assez grand.
 
 ### 6.1.8 Autres couples conjugués : Poisson-Gamma et Normal-Normal
 
@@ -5822,7 +5828,7 @@ L'idée de conjugaison dépasse le cas bêta-binomial. Voici deux autres couples
 Appliquons cela aux **clients acquis par le canal Boutique** : nombre de commandes par an (`nb_commandes_an`), modélisé par $\mathrm{Poisson}(\lambda)$ avec le même $\lambda$ pour tous. Ils sont 504, pour 2 085 commandes au total (moyenne 4,137). Avec l'a priori $\mathrm{Gamma}(2;\,0{,}5)$ (moyenne 4, très vague), l'a posteriori est $\mathrm{Gamma}(2\,087;\ 504{,}5)$, de moyenne 4,137 et d'intervalle de crédibilité à 95 % [3,961 ; 4,316].
 
 
-L'intervalle est étroit : on est « sûr » de $\lambda$ à 0,18 près environ. Mais regardons la dispersion : pour une vraie loi de Poisson, variance et moyenne sont égales (volume I, section 2.2) ; ici le rapport variance/moyenne vaut 3,32, soit **plus de trois fois** la valeur attendue. Les clients sont *hétérogènes* (certains commandent beaucoup, d'autres peu), et le modèle de Poisson, qui suppose le même $\lambda$ pour tous, est **faux**. L'intervalle est donc trop étroit, **et le calcul bayésien ne nous l'a pas dit**. Il ne le dit jamais tout seul : un a posteriori est toujours *conditionnel à la validité du modèle*. Nous verrons en 6.4.2 comment vérifier un modèle et en réparer un (c'est aussi le sujet de la section 2.6 pour les modèles surdispersés).
+L'intervalle est étroit : on est « sûr » de $\lambda$ à 0,18 près environ. Mais regardons la dispersion : pour une vraie loi de Poisson, variance et moyenne sont égales (volume I, section 2.2) ; ici le rapport variance/moyenne vaut 3,32, soit **plus de trois fois** la valeur attendue. Les clients sont *hétérogènes* (certains commandent beaucoup, d'autres peu), et le modèle de Poisson, qui suppose le même $\lambda$ pour tous, est **faux**. L'intervalle est donc trop étroit, **et le calcul bayésien ne nous l'a pas dit**. Il ne le dit jamais tout seul : un a posteriori est toujours *conditionnel à la validité du modèle*. Nous verrons en 6.4.2 comment vérifier un modèle et en réparer un (c'est aussi le sujet de la section 2.3.3 sur la surdispersion).
 
 > ⚠️ **Le piège le plus fréquent de la modélisation bayésienne.** Un a posteriori très étroit ne prouve **pas** qu'on est sûr de soi : il prouve qu'on est sûr *si le modèle est juste*. Un modèle faux produit des intervalles étroits et faux, avec la même élégance.
 
@@ -5834,12 +5840,12 @@ On additionne des **précisions** (l'inverse des variances) et on fait une moyen
 > $$-\tfrac12\left[\mu^2\left(\tfrac1{\tau_0^2}+\tfrac n{\sigma^2}\right)-2\mu\left(\tfrac{\mu_0}{\tau_0^2}+\tfrac{n\bar y}{\sigma^2}\right)\right]+\text{cte}.$$
 > Un polynôme du second degré en $\mu$ dans l'exponentielle est une densité normale ; en « complétant le carré », on lit sa précision $\frac1{\tau_n^2}$ (le coefficient de $\mu^2$) et sa moyenne $\mu_n$ (le rapport entre le coefficient de $\mu$ et celui de $\mu^2$). $\square$
 
-*Exemple à la main.* On s'intéresse à $\mu$ = logarithme du panier moyen d'un client. Supposons $\sigma=0{,}35$ connu (hypothèse de confort, qu'on lèvera en 6.3), un a priori $\mathcal N(4{,}0;\ 0{,}5^2)$, et $n=5$ clients de moyenne $\bar y=4{,}4$. Les précisions valent $1/0{,}5^2=4$ pour l'a priori et $5/0{,}35^2=40{,}82$ pour les données. Précision totale : $44{,}82$, donc $\tau_n=1/\sqrt{44{,}82}=0{,}149$. Moyenne : $\mu_n=\dfrac{4\times4{,}0+40{,}82\times4{,}4}{44{,}82}=\dfrac{16+179{,}6}{44{,}82}=4{,}364$. Les données (91 % du poids) l'emportent largement.
+*Exemple à la main.* On s'intéresse à $\mu$ = moyenne du logarithme du panier moyen d'un client. Supposons $\sigma=0{,}35$ connu (hypothèse de confort, qu'on lèvera en 6.3), un a priori $\mathcal N(4{,}0;\ 0{,}5^2)$, et $n=5$ clients de moyenne $\bar y=4{,}4$. Les précisions valent $1/0{,}5^2=4$ pour l'a priori et $5/0{,}35^2=40{,}82$ pour les données. Précision totale : $44{,}82$, donc $\tau_n=1/\sqrt{44{,}82}=0{,}149$. Moyenne : $\mu_n=\dfrac{4\times4{,}0+40{,}82\times4{,}4}{44{,}82}=\dfrac{16+179{,}6}{44{,}82}=4{,}364$. Les données (91 % du poids) l'emportent largement.
 
 Sur les 449 acheteurs du canal Boutique, la moyenne du log-panier est 4,2183 ; avec les mêmes hypothèses, l'a posteriori de $\mu$ est $\mathcal N(4{,}2181;\ 0{,}0165^2)$, d'intervalle à 95 % [4,1857 ; 4,2504].
 
 
-Le panier « typique » (médiane, puisque $\mu$ est le logarithme) d'un acheteur du canal Boutique est d'environ 67,9 €, intervalle à 95 % [65,7 ; 70,1] €. Les données étant simulées, nous connaissons la vérité : le générateur a programmé un log-panier moyen de $4{,}00+0{,}22=4{,}22$ pour la boutique, soit $e^{4{,}22}\approx68{,}0$ €. L'intervalle de crédibilité contient bien cette valeur.
+Le panier « typique » (médiane, puisque $\mu$ est le logarithme) d'un acheteur du canal Boutique est d'environ 67,9 \$, intervalle à 95 % [65,7 ; 70,1] \$. Les données étant simulées, nous connaissons la vérité : le générateur a programmé un log-panier moyen de $4{,}00+0{,}22=4{,}22$ pour la boutique, soit $e^{4{,}22}\approx68{,}0$ \$. L'intervalle de crédibilité contient bien cette valeur.
 
 ### 6.1.9 La loi prédictive : prédire du nouveau
 
@@ -5944,7 +5950,7 @@ Le théorème central limite (volume I, section 2.4) dit en plus que, pour $n$ g
 | 100 000 | 0,00503 | 0,00519 |
 
 
-La pente de $\log(\text{écart-type})$ en fonction de $\log n$ vaut $-0{,}508$, presque exactement $-1/2$ : doubler le nombre de chiffres décimaux coûte un facteur $10^4$ en simulations.
+La pente de $\log(\text{écart-type})$ en fonction de $\log n$ vaut $-0{,}508$, presque exactement $-1/2$ : gagner deux décimales coûte un facteur $10^4$ en simulations.
 
 
 ![À gauche : 1 000 fléchettes dans le carré, bleues si elles tombent dans le quart de disque, orange sinon. À droite : l'écart-type de l'estimateur de π en fonction du nombre de simulations, en échelles logarithmiques ; il suit la droite de pente −1/2.](figures/ch06-monte-carlo-pi.png)
@@ -5960,15 +5966,15 @@ En 6.1.4, nous avons montré que l'offre de bienvenue augmente la probabilité d
 
 Posons les hypothèses de l'étude (inventées pour l'exercice, à remplacer par les vraies valeurs de la boutique) :
 - la marge de la gérante est de **30 %** du panier ;
-- l'offre coûte **1,50 € par client** (la remise, quel que soit le client) ;
+- l'offre coûte **1,50 \$ par client** (la remise, quel que soit le client) ;
 - un client qui rachète génère un panier tiré au hasard parmi les paniers des acheteurs observés (la distribution empirique, qui est notre meilleure image de la loi des paniers).
 
 Le gain net **par client** de la politique « envoyer l'offre » vaut donc
 $$G=(\theta_1-\theta_0)\times m-c,\qquad m=0{,}30\times\text{panier moyen d'un acheteur},\quad c=1{,}50.$$
-Les inconnues sont $\theta_1,\theta_0$ (nous avons leurs lois a posteriori, 6.1.4) et $m$ (nous le « simulons » par rééchantillonnage des paniers observés, c'est un bootstrap). Monte-Carlo permet de propager **toute** l'incertitude jusqu'au résultat, ce qu'aucune formule simple ne ferait. Concrètement, on fabrique 100 000 « scénarios » : dans chacun, on tire $\theta_1$ et $\theta_0$ dans leurs lois a posteriori, une marge moyenne $m$ par rééchantillonnage des paniers, et on calcule $G$. La distribution des $G$ est la réponse. Avec une marge moyenne de 18,37 € par rachat (panier moyen des acheteurs : 61,23 €) :
+Les inconnues sont $\theta_1,\theta_0$ (nous avons leurs lois a posteriori, 6.1.4) et $m$ (nous le « simulons » par rééchantillonnage des paniers observés, c'est un bootstrap). Monte-Carlo permet de propager **toute** l'incertitude jusqu'au résultat, ce qu'aucune formule simple ne ferait. Concrètement, on fabrique 100 000 « scénarios » : dans chacun, on tire $\theta_1$ et $\theta_0$ dans leurs lois a posteriori, une marge moyenne $m$ par rééchantillonnage des paniers, et on calcule $G$. La distribution des $G$ est la réponse. Avec une marge moyenne de 18,37 \$ par rachat (panier moyen des acheteurs : 61,23 \$) :
 
 
-Le calcul donne un gain net moyen de $+0{,}731$ € par client (intervalle à 90 % : [+0,062 ; +1,400] €), une probabilité de 0,964 que l'offre soit rentable, et, pour 5 000 nouveaux clients, un gain attendu de +3 656 € (dépassant +312 € dans 95 % des scénarios). C'est le genre de réponse qu'attend vraiment une décisionnaire : pas « l'effet est significatif » mais « *l'offre est très probablement rentable (environ 96 % de chances), le gain attendu est de 0,73 € par client, soit 3 700 € pour 5 000 clients, et dans 95 % des scénarios on gagne au moins 300 €* ». Remarquez que le gain par client reste **modeste** et que l'intervalle à 90 % ([+0,06 ; +1,40] €) s'approche de zéro : l'offre n'est pas une mine d'or, et un coût de 2 € (au lieu de 1,50) la rendrait douteuse. Les chiffres de coût et de marge étant inventés, la bonne pratique est de refaire le calcul pour plusieurs valeurs. Observez aussi que **toutes** les sources d'incertitude (les deux taux, la marge) sont propagées d'un seul mouvement, simplement en les simulant ensemble.
+Le calcul donne un gain net moyen de $+0{,}731$ \$ par client (intervalle à 90 % : [+0,062 ; +1,400] \$), une probabilité de 0,964 que l'offre soit rentable, et, pour 5 000 nouveaux clients, un gain attendu de +3 656 \$ (dépassant +312 \$ dans 95 % des scénarios). C'est le genre de réponse qu'attend vraiment une décisionnaire : pas « l'effet est significatif » mais « *l'offre est très probablement rentable (environ 96 % de chances), le gain attendu est de 0,73 \$ par client, soit 3 700 \$ pour 5 000 clients, et dans 95 % des scénarios on gagne au moins 300 \$* ». Remarquez que le gain par client reste **modeste** et que l'intervalle à 90 % ([+0,06 ; +1,40] \$) s'approche de zéro : l'offre n'est pas une mine d'or, et un coût de 2 \$ (au lieu de 1,50) la rendrait douteuse. Les chiffres de coût et de marge étant inventés, la bonne pratique est de refaire le calcul pour plusieurs valeurs. Observez aussi que **toutes** les sources d'incertitude (les deux taux, la marge) sont propagées d'un seul mouvement, simplement en les simulant ensemble.
 
 > 🧪 **Point de rigueur.** Le calcul suppose que l'effet de l'offre sur le rachat se traduit, pour chaque client qui rachète en plus, par un panier « moyen ». Dans les données simulées, l'offre agit sur la *probabilité* de rachat (c'est vrai par construction) ; une vraie étude vérifierait aussi si les clients « incités » dépensent autant que les autres. Un modèle ne répond qu'à la question qu'on lui a posée.
 
@@ -5992,7 +5998,7 @@ L'inversion est parfaite quand on connaît $F^{-1}$ (exponentielle, Weibull, Cau
 1. tirer $X\sim g$ et $U\sim\mathcal U(0,1)$ indépendants ;
 2. **accepter** $X$ si $U\le \dfrac{f(X)}{M\,g(X)}$, sinon recommencer.
 
-> 📐 **Théorème.** Les valeurs acceptées ont pour densité $f$, et la probabilité d'acceptation est $1/M$.
+> 📐 **Théorème.** Les valeurs acceptées ont pour densité $f$, et la probabilité d'acceptation est $1/M$ (pour $f$ normalisée).
 >
 > *Démonstration.* La probabilité d'accepter un tirage $X\in dx$ est $g(x)\,dx\cdot\dfrac{f(x)}{Mg(x)}=\dfrac{f(x)}{M}dx$. Sommée sur $x$, elle vaut $\int\dfrac{f}{M}=\dfrac1M$ : c'est la probabilité d'acceptation. La densité de $X$ **sachant qu'il est accepté** est donc $\dfrac{f(x)/M}{1/M}=f(x)$. $\square$
 
@@ -6007,7 +6013,7 @@ Quand on cherche la probabilité d'un événement **rare**, simuler naïvement e
 
 L'idée de l'échantillonnage préférentiel : **tirer là où l'événement se produit**, puis **corriger** le biais par des poids. Pour estimer $\mathbb E_f[g(X)]=\int g(x)f(x)dx$, on tire $X_i\sim h$ (une autre densité, qui charge davantage la zone d'intérêt) et on écrit
 $$\int g(x)f(x)dx=\int g(x)\frac{f(x)}{h(x)}h(x)dx=\mathbb E_h\!\left[g(X)\,w(X)\right],\qquad w=\frac fh .$$
-L'estimateur $\hat\theta=\frac1n\sum g(X_i)w(X_i)$ est donc **sans biais** (même démonstration : un changement de variable dans l'intégrale), pourvu que $h>0$ partout où $gf\ne0$. Pour $P(Z>4)$, on choisit $h=\mathcal N(4,1)$ : la moitié des tirages dépasse 4.
+L'estimateur $\hat\theta=\frac1n\sum g(X_i)w(X_i)$ est donc **sans biais** (la ligne ci-dessus en est la démonstration : on multiplie et on divise par $h$ dans l'intégrale), pourvu que $h>0$ partout où $gf\ne0$. Pour $P(Z>4)$, on choisit $h=\mathcal N(4,1)$ : la moitié des tirages dépasse 4.
 
 
 L'écart-type de l'estimateur naïf (5,8 $\times10^{-5}$) est plus grand que la quantité à estimer elle-même ($3{,}2\times10^{-5}$), et 69 % des estimations naïves valent exactement 0. Celui de l'échantillonnage préférentiel (6,8 $\times10^{-7}$) est 86 fois plus petit, ce qui équivaut à $86^2\approx7\,400$ fois plus de tirages pour la même précision. Quand on connaît la forme de la zone d'intérêt, c'est un gain colossal.
@@ -6053,13 +6059,13 @@ On compare les quatre méthodes à budget égal ($n=1\,000$ évaluations de $f$)
 | stratifié | 0,746838 | 0,000013 | 0,000645 | 105,9 |
 
 
-Les quatre méthodes sont (à peu près) **sans biais** (la colonne `biais` est de l'ordre de l'erreur de simulation : l'écart-type d'une moyenne de 500 répétitions est d'environ 0,0003), mais leurs écarts-types diffèrent : la colonne `gain de variance` dit combien de fois moins de tirages on aurait pu faire pour la même précision. Les antithétiques gagnent un facteur 26 (écart-type divisé par 5), la variable de contrôle un facteur 50, et la stratification un facteur 106 (écart-type divisé par 10). Elles sont ici très efficaces parce que la fonction est lisse et monotone. Dans des problèmes réels à haute dimension, le gain est plus modeste, mais jamais négligeable : **un peu de réflexion avant de simuler vaut souvent mieux qu'un facteur 100 de calcul**.
+Les quatre méthodes sont (à peu près) **sans biais** (la colonne `biais` est de l'ordre de l'erreur de simulation : pour la méthode naïve, l'écart-type d'une moyenne de 500 répétitions est d'environ 0,0003), mais leurs écarts-types diffèrent : la colonne `gain de variance` dit combien de fois moins de tirages on aurait pu faire pour la même précision. Les antithétiques gagnent un facteur 26 (écart-type divisé par 5), la variable de contrôle un facteur 50, et la stratification un facteur 106 (écart-type divisé par 10). Elles sont ici très efficaces parce que la fonction est lisse et monotone. Dans des problèmes réels à haute dimension, le gain est plus modeste, et il peut disparaître si la technique ne convient pas à la fonction. La leçon demeure : **un peu de réflexion avant de simuler vaut souvent mieux qu'un facteur 100 de calcul**.
 
 ### 6.2.7 Le bootstrap et le bootstrap bayésien : deux Monte-Carlo que vous connaissez déjà
 
 Le bootstrap du volume I (section 3.3.5) *est* une méthode de Monte-Carlo : au lieu de simuler à partir d'une loi théorique, on simule à partir de la **loi empirique** (on rééchantillonne les données avec remise). Il existe une version « bayésienne » : plutôt que de tirer des entiers (nombre de fois que chaque observation apparaît), on tire des **poids continus** $w\sim\mathrm{Dirichlet}(1,\dots,1)$ et on calcule la statistique pondérée. Les deux donnent des résultats très proches ; le bootstrap bayésien a l'avantage d'une interprétation directe : c'est la loi *a posteriori* d'un modèle sans forme paramétrique, avec un a priori très diffus.
 
-Exemple : la **médiane** du panier des acheteurs acquis par le canal Boutique (une statistique sans formule d'erreur simple). Sur 449 acheteurs, la médiane observée est 67,92 € ; le bootstrap classique donne un intervalle à 95 % de [64,62 ; 70,61] (écart-type 1,56), le bootstrap bayésien [64,66 ; 70,61] (écart-type 1,55), pratiquement le même.
+Exemple : la **médiane** du panier des acheteurs acquis par le canal Boutique (une statistique sans formule d'erreur simple). Sur 449 acheteurs, la médiane observée est 67,92 \$ ; le bootstrap classique donne un intervalle à 95 % de [64,62 ; 70,61] (écart-type 1,56), le bootstrap bayésien [64,66 ; 70,61] (écart-type 1,55), pratiquement le même.
 
 
 > ✅ **À retenir (6.2).**
@@ -6126,7 +6132,7 @@ Quand la proposition est **symétrique** ($q(\theta'\mid\theta)=q(\theta\mid\the
 >
 > *Démonstration.* Pour $\theta\neq\theta'$, la densité de transition est $K(\theta,\theta')=q(\theta'\mid\theta)\,\alpha(\theta,\theta')$. Alors
 > $$\pi(\theta)K(\theta,\theta')=\pi(\theta)\,q(\theta'\mid\theta)\,\min\!\left(1,\frac{\pi(\theta')q(\theta\mid\theta')}{\pi(\theta)q(\theta'\mid\theta)}\right)=\min\bigl(\pi(\theta)q(\theta'\mid\theta),\ \pi(\theta')q(\theta\mid\theta')\bigr).$$
-> L'expression de droite est **symétrique** en $(\theta,\theta')$ : elle est égale à $\pi(\theta')K(\theta',\theta)$. C'est le bilan détaillé. Il reste à vérifier la stationnarité : pour tout ensemble $A$, $\int\pi(\theta)K(\theta,A)\,d\theta=\int_A\left[\int\pi(\theta)K(\theta,\theta')d\theta\right]d\theta'+(\text{mass du rejet})$. Grâce au bilan détaillé, le crochet vaut $\pi(\theta')\int K(\theta',\theta)d\theta=\pi(\theta')\bigl(1-r(\theta')\bigr)$, où $r(\theta')$ est la probabilité de rejet en $\theta'$ ; la part de la chaîne qui reste sur place (probabilité $r(\theta)$ en chaque $\theta$) apporte exactement $\int_A\pi(\theta')r(\theta')d\theta'$. La somme redonne $\int_A\pi$. $\square$
+> L'expression de droite est **symétrique** en $(\theta,\theta')$ : elle est égale à $\pi(\theta')K(\theta',\theta)$. C'est le bilan détaillé. Il reste à vérifier la stationnarité : pour tout ensemble $A$, $\int\pi(\theta)K(\theta,A)\,d\theta=\int_A\left[\int\pi(\theta)K(\theta,\theta')d\theta\right]d\theta'+(\text{masse du rejet})$. Grâce au bilan détaillé, le crochet vaut $\pi(\theta')\int K(\theta',\theta)d\theta=\pi(\theta')\bigl(1-r(\theta')\bigr)$, où $r(\theta')$ est la probabilité de rejet en $\theta'$ ; la part de la chaîne qui reste sur place (probabilité $r(\theta)$ en chaque $\theta$) apporte exactement $\int_A\pi(\theta')r(\theta')d\theta'$. La somme redonne $\int_A\pi$. $\square$
 >
 > Pour que la chaîne **converge** effectivement vers $\pi$ depuis n'importe quel point de départ, il faut en plus qu'elle soit irréductible (elle peut atteindre toute région de probabilité positive) et apériodique ; c'est le cas dès que la proposition gaussienne de la marche aléatoire est utilisée sur un espace continu (théorème admis, voir les références en fin de volume).
 
@@ -6163,7 +6169,7 @@ Le seul réglage de la marche aléatoire est le **pas** (l'écart-type de la pro
 - **pas trop grand** : presque toutes les propositions tombent dans des zones de faible densité et sont rejetées ; la chaîne reste bloquée sur place ;
 - **pas intermédiaire** : un bon compromis.
 
-Pour *mesurer* la qualité de l'exploration, on utilise la **taille d'échantillon effective** (ESS), que nous reverrons en 6.4 : $n$ points **corrélés** d'une chaîne valent seulement $\mathrm{ESS}=\dfrac{n}{1+2\sum_{k\ge1}\rho_k}$ points indépendants, où $\rho_k$ est l'autocorrélation de la chaîne au décalage $k$ (volume II, chapitre 4, pour la notion d'autocorrélation). (la somme s'arrête à la première autocorrélation négative). Sur 20 000 pas de la loi $\mathrm{Beta}(8,4)$, on obtient :
+Pour *mesurer* la qualité de l'exploration, on utilise la **taille d'échantillon effective** (ESS), que nous reverrons en 6.4 : $n$ points **corrélés** d'une chaîne valent seulement $\mathrm{ESS}=\dfrac{n}{1+2\sum_{k\ge1}\rho_k}$ points indépendants, où $\rho_k$ est l'autocorrélation de la chaîne au décalage $k$ (voir le chapitre 4 pour la notion d'autocorrélation ; en pratique, on arrête la somme à la première autocorrélation négative). Sur 20 000 pas de la loi $\mathrm{Beta}(8,4)$, on obtient :
 
 | pas | taux d'acceptation | ESS | ESS / $n$ | autocorr. au décalage 1 | moyenne |
 |---:|---:|---:|---:|---:|---:|
@@ -6175,14 +6181,14 @@ Pour *mesurer* la qualité de l'exploration, on utilise la **taille d'échantill
 | 10,00 | 0,017 | 217 | 0,011 | 0,978 | 0,6751 |
 
 
-On lit : avec un pas de 0,01, le taux d'acceptation est proche de 1 mais l'ESS est minuscule (la chaîne ne bouge presque pas) ; avec un pas de 10, le taux d'acceptation s'effondre (1,7 % des propositions seulement tombent dans une zone de densité raisonnable) et l'ESS est de 217, dix-sept fois plus faible qu'à l'optimum ; l'optimum est autour d'un pas de 0,2 à 0,5 (ESS d'environ 3 600 à 3 700, soit 19 % de $n$), avec un taux d'acceptation de 30 à 60 %. Noter que **le taux d'acceptation seul ne suffit pas à juger un réglage** : il vaut 97 % avec le pas de 0,01 (mauvais) et 59 % avec le pas de 0,2 (bon). L'ESS est le vrai juge. Voici les traces correspondantes (pour les pas 0,01, 0,2 et 10).
+On lit : avec un pas de 0,01, le taux d'acceptation est proche de 1 mais l'ESS est minuscule (la chaîne ne bouge presque pas) ; avec un pas de 10, le taux d'acceptation s'effondre (1,7 % des propositions seulement sont acceptées, les autres tombant presque toujours là où la densité est négligeable) et l'ESS est de 217, dix-sept fois plus faible qu'à l'optimum ; l'optimum est autour d'un pas de 0,2 à 0,5 (ESS d'environ 3 600 à 3 700, soit 19 à 20 % de $n$), avec un taux d'acceptation de 30 à 60 %. Noter que **le taux d'acceptation seul ne suffit pas à juger un réglage** : il vaut 97 % avec le pas de 0,01 (mauvais) et 59 % avec le pas de 0,2 (bon). L'ESS est le vrai juge. Voici les traces correspondantes (pour les pas 0,01, 0,2 et 10).
 
 
 ![Trois traces de la marche aléatoire de Metropolis pour la loi Beta(8, 4), avec trois pas différents. Pas trop petit : la chaîne rampe lentement. Bon pas : la chaîne explore toute la zone de forte densité. Pas trop grand : la chaîne reste longtemps bloquée sur des paliers.](figures/ch06-mh-pas.png)
 
 > 💡 **Lire une trace.** Une bonne trace ressemble à une **« chenille velue »** : un nuage de points qui oscille de façon irrégulière autour d'une valeur centrale, sans tendance. Une trace **rampante** (trop petit) ressemble à une courbe lisse qui dérive lentement ; une trace **à paliers** (trop grand) a de longs segments plats (la chaîne reste bloquée sur ses refus). Nous verrons en 6.4 comment objectiver cette impression.
 
-> 📐 **Règles pratiques.** En dimension 1, un taux d'acceptation d'environ 44 % est optimal ; en dimension élevée, des résultats théoriques (Roberts, Gelman et Gilks, 1997) donnent un taux optimal d'environ **23 %**, obtenu avec une proposition gaussienne de covariance $\dfrac{2{,}38^2}{d}\,\hat\Sigma$, où $d$ est la dimension et $\hat\Sigma$ une estimation de la covariance de la loi cible. Nous utiliserons cette règle pour la régression logistique.
+> 📐 **Règles pratiques.** En dimension 1, un taux d'acceptation d'environ 44 % est optimal pour une cible proche d'une loi normale ; en dimension élevée, des résultats théoriques (Roberts, Gelman et Gilks, 1997) donnent un taux optimal d'environ **23 %**, obtenu avec une proposition gaussienne de covariance $\dfrac{2{,}38^2}{d}\,\hat\Sigma$, où $d$ est la dimension et $\hat\Sigma$ une estimation de la covariance de la loi cible. Nous utiliserons cette règle pour la régression logistique.
 
 ### 6.3.5 Un exemple complet : la régression logistique bayésienne du rachat
 
@@ -6200,7 +6206,7 @@ def log_post(beta):
 ```
 
 
-Le **log-posterior** tient en quelques lignes : c'est toute la modélisation. (Le tableau `X` contient une colonne de constantes, l'offre, l'âge standardisé et les indicatrices des canaux Réseaux et Site ; il y a 2 000 clients, dont 50,9 % ont racheté.) Pour situer le résultat, le point de repère est l'estimation du maximum de vraisemblance, fournie par `statsmodels`. Il reste à fabriquer la chaîne. Nous prenons une marche aléatoire à **proposition gaussienne multivariée** de covariance $\frac{2{,}38^2}{d}\hat\Sigma$, où $\hat\Sigma$ est la covariance estimée des coefficients par le maximum de vraisemblance (l'inverse de la hessienne, que statsmodels fournit) : c'est un bon « premier dessin » de la forme de l'a posteriori. Pour pouvoir diagnostiquer la convergence en 6.4, nous lançons **quatre chaînes** de points de départ dispersés.
+Le **log-posterior** tient en quelques lignes : c'est toute la modélisation. (Le tableau `X` contient une colonne de constantes, l'offre, l'âge standardisé et les indicatrices des canaux Réseaux et Site ; il y a 2 000 clients, dont 50,9 % ont racheté.) Pour situer le résultat, le point de repère est l'estimation du maximum de vraisemblance, fournie par `statsmodels`. Il reste à fabriquer la chaîne. Nous prenons une marche aléatoire à **proposition gaussienne multivariée** de covariance $\frac{2{,}38^2}{d}\hat\Sigma$, où $\hat\Sigma$ est la covariance estimée des coefficients par le maximum de vraisemblance (l'inverse de l'opposé de la hessienne de la log-vraisemblance, que statsmodels fournit) : c'est un bon « premier dessin » de la forme de l'a posteriori. Pour pouvoir diagnostiquer la convergence en 6.4, nous lançons **quatre chaînes** de points de départ dispersés.
 
 
 Les taux d'acceptation des quatre chaînes (0,284 ; 0,297 ; 0,293 ; 0,274) sont proches de la valeur théorique. Les 1 000 premières itérations de chaque chaîne (la « chauffe ») sont écartées, ce qui laisse $4\times5\,000=20\,000$ tirages. Voici le résumé a posteriori, à côté du maximum de vraisemblance :
@@ -6273,11 +6279,11 @@ Les corrélations estimées retrouvent les $\rho$ et les écarts-types valent 1,
 Il n'y a **pas de formule fermée** pour la loi jointe de $(\mu,\sigma)$ avec ces a priori indépendants ; Gibbs nous en donne des tirages (on alterne le tirage de $\mu$ et celui de $\tau$ avec les deux formules ci-dessus, 11 000 fois, en partant volontairement d'un très mauvais point de départ $\mu=0$, $\tau=1$, et en écartant les 1 000 premiers points). Pour les 449 acheteurs (log-panier moyen 4,2183, écart-type empirique 0,3758), on obtient pour $\mu$ une moyenne a posteriori de 4,2182 (intervalle à 95 % [4,1838 ; 4,2529]) et pour $\sigma$ une moyenne de 0,3766 ([0,3525 ; 0,4023]).
 
 
-Ces résultats concordent avec le calcul classique de Student (intervalle de $\mu$ : [4,1834 ; 4,2532]). Les ESS (10 000 pour $\mu$ et 9 629 pour $\sigma$, sur 10 000 tirages) sont très proches du nombre de tirages : ici $\mu$ et $\sigma$ sont presque indépendants a posteriori (corrélation proche de 0), donc Gibbs est quasi parfait. Et on peut enfin comparer à la vérité : le générateur combine un bruit de 0,35 et l'effet du facteur latent $F_1$ (écart-type 0,12), soit un écart-type total de $\sqrt{0{,}35^2+0{,}12^2}\approx0{,}370$, et un log-panier moyen de 4,22 pour la Boutique. L'a posteriori contient les deux.
+Ces résultats concordent avec le calcul classique de Student (intervalle de $\mu$ : [4,1834 ; 4,2532]). Les ESS (10 000 pour $\mu$ et 9 629 pour $\sigma$, sur 10 000 tirages) sont très proches du nombre de tirages : ici $\mu$ et $\sigma$ sont presque indépendants a posteriori (corrélation proche de 0), donc Gibbs est quasi parfait. Et on peut enfin comparer à la vérité : le générateur combine un bruit de 0,35, l'effet du facteur latent $F_1$ (écart-type 0,12) et celui de l'âge ($0{,}008\times10{,}5\approx0{,}084$), soit un écart-type total de $\sqrt{0{,}35^2+0{,}12^2+0{,}084^2}\approx0{,}379$, et un log-panier moyen de 4,22 pour la Boutique. L'a posteriori contient les deux.
 
 ### 6.3.7 En pratique : PyMC, Stan et l'HMC (non exécuté)
 
-Dans les projets réels, on n'écrit pas ses échantillonneurs à la main. Les bibliothèques **PyMC** (Python) et **Stan** (langage dédié, accessible depuis Python, R, etc.) permettent de décrire le modèle et se chargent de l'inférence. Elles utilisent une méthode bien plus puissante que la marche aléatoire : le **Monte-Carlo hamiltonien** (HMC), et sa variante adaptative NUTS. L'idée : au lieu de proposer un pas au hasard, on **simule le mouvement d'une bille** qui roule sur la surface $-\log\pi(\theta)$ en utilisant le **gradient** de $\log\pi$ (volume I, section 1.2) ; elle se déplace loin, dans la bonne direction, et les propositions sont presque toujours acceptées. En grande dimension, l'écart d'efficacité avec la marche aléatoire est considérable.
+Dans les projets réels, on n'écrit pas ses échantillonneurs à la main. Les bibliothèques **PyMC** (Python) et **Stan** (langage dédié, accessible depuis Python, R, etc.) permettent de décrire le modèle et se chargent de l'inférence. Elles utilisent une méthode bien plus puissante que la marche aléatoire : le **Monte-Carlo hamiltonien** (HMC), et sa variante adaptative NUTS. L'idée : au lieu de proposer un pas au hasard, on **simule le mouvement d'une bille** qui roule sur la surface $-\log\pi(\theta)$ en utilisant le **gradient** de $\log\pi$ (volume I, section 1.2) ; elle se déplace loin, dans la bonne direction, et les propositions sont acceptées la plupart du temps. En grande dimension, l'écart d'efficacité avec la marche aléatoire est considérable.
 
 > ⚠️ **Non exécuté.** PyMC et Stan **ne sont pas installés** dans l'environnement qui a servi à écrire ce livre. Les deux blocs de code ci-dessous sont donc **montrés sans avoir été exécutés** ; leur résultat attendu est celui de la section 6.3.5 (même modèle, mêmes a priori), mais nous n'avons pas pu le vérifier ici.
 
@@ -6333,7 +6339,7 @@ Ce qu'on cherche (et ce que l'on voit ici) : (i) **les quatre chaînes, parties 
 > $$W=\frac1m\sum_j s_j^2\quad(\text{variance intra}),\qquad B=\frac{n}{m-1}\sum_j(\bar\theta_j-\bar\theta)^2\quad(\text{variance inter}),$$
 > puis la meilleure estimation de la variance de la loi cible, $\widehat{\mathrm{var}}^+=\dfrac{n-1}{n}W+\dfrac Bn$, qui **surestime** cette variance tant que les chaînes n'ont pas convergé. On pose
 > $$\widehat R=\sqrt{\frac{\widehat{\mathrm{var}}^+}{W}}\ \ge\ 1\ \text{(approximativement)}.$$
-> Si les chaînes sont bien mélangées, $B\approx W$ et $\widehat R\approx1$ ; si elles sont chacune bloquées dans un coin différent, $B\gg W$ et $\widehat R\gg1$. On utilise aujourd'hui la version **« découpée »** (*split*-$\widehat R$) : on coupe chaque chaîne en deux moitiés avant de calculer, ce qui permet de détecter aussi une chaîne qui dérive lentement (ses deux moitiés ne se ressemblent pas). La recommandation actuelle est $\widehat R<1{,}01$ (l'ancien seuil de 1,1 est jugé trop laxiste).
+> Si les chaînes sont bien mélangées, $B/n$ est négligeable devant $W$ et $\widehat R\approx1$ ; si elles sont chacune bloquées dans un coin différent, $B/n$ n'est plus négligeable devant $W$ et $\widehat R$ dépasse nettement 1. On utilise aujourd'hui la version **« découpée »** (*split*-$\widehat R$) : on coupe chaque chaîne en deux moitiés avant de calculer, ce qui permet de détecter aussi une chaîne qui dérive lentement (ses deux moitiés ne se ressemblent pas). La recommandation actuelle est $\widehat R<1{,}01$ (l'ancien seuil de 1,1 est jugé trop laxiste).
 
 
 Le tableau suivant donne le $\widehat R$ de chaque coefficient, avec et sans la chauffe, et l'ESS totale :
@@ -6346,7 +6352,7 @@ Le tableau suivant donne le $\widehat R$ de chaque coefficient, avec et sans la 
 | Réseaux | 1,0022 | 1,0037 | 1 158 |
 | Site | 1,0043 | 1,0024 | 1 205 |
 
-Deux enseignements. D'abord, **écarter la chauffe améliore le diagnostic** : en gardant les 1 000 premières itérations, le $\widehat R$ de l'âge est de 1,016 (au-dessus du seuil de 1,01) ; une fois la chauffe retirée, les cinq $\widehat R$ sont inférieurs à 1,004 : les quatre chaînes disent la même chose. (L'effet est modeste ici parce que la loi est presque gaussienne et que la chaîne s'y installe vite ; dans un modèle plus difficile, la chauffe peut faire la différence entre $\widehat R=1{,}5$ et $\widehat R=1{,}00$.) Ensuite, les **ESS** sont de l'ordre de 1 100 à 1 300 : pour estimer une moyenne ou un intervalle de crédibilité à 95 %, la règle usuelle est de viser au moins 400 à 1 000 ; nous sommes dans la fourchette. (Pour des quantiles extrêmes, il en faut davantage.)
+Deux enseignements. D'abord, **écarter la chauffe améliore le diagnostic** : en gardant les 1 000 premières itérations, le $\widehat R$ de l'âge est de 1,016 (au-dessus du seuil de 1,01) ; une fois la chauffe retirée, les cinq $\widehat R$ sont inférieurs à 1,004 : les quatre chaînes disent la même chose. (L'effet est modeste ici parce que la loi est presque gaussienne et que la chaîne s'y installe vite ; dans un modèle plus difficile, la chauffe peut faire la différence entre $\widehat R=1{,}5$ et $\widehat R=1{,}00$.) Ensuite, les **ESS** sont de l'ordre de 1 100 à 1 300 : pour estimer une moyenne ou un intervalle de crédibilité à 95 %, la règle usuelle est de viser au moins 400 à 1 000 ; nous sommes au-dessus. (Pour des quantiles extrêmes, il en faut davantage.)
 
 > ⚠️ **Ce que l'ESS que nous calculons simplifie.** Nous additionnons les ESS de chaque chaîne. Les logiciels (Stan, ArviZ) utilisent une version qui combine les autocorrélations de toutes les chaînes et des transformations par rangs : elle est plus fiable pour les lois à queues lourdes. Pour nos besoins, l'ordre de grandeur est le même.
 
@@ -6366,7 +6372,7 @@ Avec le petit pas, chaque chaîne reste **piégée dans sa bosse** : une chaîne
 
 Même si la chaîne est parfaite, le modèle peut être faux. Le test de bon sens est le suivant : **si le modèle était vrai, les données qu'il simulerait ressembleraient-elles aux données réelles ?** C'est la **vérification prédictive a posteriori** (*posterior predictive check*).
 
-> **Procédure.** (1) Tirer un jeu de paramètres $\theta^{(s)}$ dans la loi a posteriori. (2) Simuler un **jeu de données répliqué** $y^{\mathrm{rep},(s)}$ avec ce $\theta^{(s)}$, de la même taille que les données observées. (3) Calculer une **statistique-test** $T$ (une caractéristique qui nous inquiète : variance, maximum, proportion de zéros…) sur chaque jeu répliqué. (4) Comparer $T(y)$ observé à la distribution des $T(y^{\mathrm{rep}})$. Le **p-value bayésien** $p_B=P\bigl(T(y^{\mathrm{rep}})\ge T(y)\mid y\bigr)$ est la fraction de répliques au-dessus de l'observé : une valeur proche de 0 ou de 1 signale un désaccord.
+> **Procédure.** (1) Tirer un jeu de paramètres $\theta^{(s)}$ dans la loi a posteriori. (2) Simuler un **jeu de données répliqué** $y^{\mathrm{rep},(s)}$ avec ce $\theta^{(s)}$, de la même taille que les données observées. (3) Calculer une **statistique-test** $T$ (une caractéristique qui nous inquiète : variance, maximum, proportion de zéros…) sur chaque jeu répliqué. (4) Comparer $T(y)$ observé à la distribution des $T(y^{\mathrm{rep}})$. La **p-valeur bayésienne** $p_B=P\bigl(T(y^{\mathrm{rep}})\ge T(y)\mid y\bigr)$ est la fraction de répliques supérieures ou égales à l'observé : une valeur proche de 0 ou de 1 signale un désaccord.
 
 *Remarque :* il ne s'agit pas d'un test au sens du volume I : le $p_B$ n'est pas uniforme sous le modèle vrai (il est conservateur, car les données servent deux fois : à ajuster le modèle et à le tester). On l'utilise comme **indicateur de désaccord**, pas comme un seuil de décision.
 
@@ -6381,7 +6387,7 @@ Même si la chaîne est parfaite, le modèle peut être faux. Le test de bon sen
 
 Le verdict est sans appel. La variance observée est **3,3 fois la moyenne**, alors que les jeux répliqués par le modèle de Poisson ont un rapport proche de 1. Le modèle ne simule **ni autant de zéros** (11 % observés, environ 1,6 % répliqués), **ni de valeurs aussi grandes** (maximum observé de 21, contre 11,5 en moyenne dans les répliques, avec un intervalle à 95 % de [10 ; 14]). Les trois $p_B$ valent 0 : aucune réplique sur 2 000 n'atteint les données. **Le modèle de Poisson est rejeté**, et la raison est celle qu'on soupçonnait : les clients sont hétérogènes.
 
-**Réparation : la loi binomiale négative.** On suppose que le paramètre de Poisson **varie d'un client à l'autre** selon une loi gamma ; en intégrant cette variation (la marginalisation d'un mélange gamma-Poisson, que nous retrouverons au chapitre 2, section 2.6), le nombre de commandes suit une loi **binomiale négative** de moyenne $\mu$ et de paramètre de dispersion $k$ : $\mathrm{Var}=\mu+\mu^2/k$. Quand $k\to\infty$, on retrouve Poisson ; plus $k$ est petit, plus la surdispersion est forte. Il n'y a plus de conjugaison, donc… on utilise notre MCMC. Paramétrons $\theta=(\log\mu,\log k)$ pour travailler sur des réels, avec des a priori $\log\mu\sim\mathcal N(1,2^2)$ et $\log k\sim\mathcal N(0,2^2)$, larges.
+**Réparation : la loi binomiale négative.** On suppose que le paramètre de Poisson **varie d'un client à l'autre** selon une loi gamma ; en intégrant cette variation (la marginalisation d'un mélange gamma-Poisson, déjà rencontrée au chapitre 2, section 2.3.3), le nombre de commandes suit une loi **binomiale négative** de moyenne $\mu$ et de paramètre de dispersion $k$ : $\mathrm{Var}=\mu+\mu^2/k$. Quand $k\to\infty$, on retrouve Poisson ; plus $k$ est petit, plus la surdispersion est forte. Il n'y a plus de conjugaison, donc… on utilise notre MCMC. Paramétrons $\theta=(\log\mu,\log k)$ pour travailler sur des réels, avec des a priori $\log\mu\sim\mathcal N(1,2^2)$ et $\log k\sim\mathcal N(0,2^2)$, larges.
 
 
 Les chaînes sont saines (taux d'acceptation de 0,35 à 0,37 ; $\widehat R$ de 1,0029 pour $\log\mu$ et 1,0019 pour $\log k$ ; ESS de 1 951 et 2 241). L'a posteriori de la moyenne est de 4,134 (intervalle à 95 % [3,817 ; 4,457]) ; la dispersion $k$ a pour médiane 1,817 (intervalle [1,513 ; 2,199]), loin de l'infini de Poisson. Notez surtout que **l'intervalle de crédibilité de la moyenne est plus large que celui du modèle de Poisson** (largeur 0,639 contre 0,355) : le modèle de Poisson **sous-estimait l'incertitude** en la faisant porter par une moyenne unique, alors que les clients varient. C'est l'effet typique d'un modèle trop simple : intervalles trop étroits. Les données étant simulées, la vérité est connue : le générateur utilise justement une dispersion $k=2$ (avec, en plus, d'autres sources d'hétérogénéité : le goût pour les produits et l'âge) : le $k$ estimé est cohérent. Revérifions le modèle réparé avec les mêmes statistiques :
@@ -6426,7 +6432,7 @@ Lecture : avec $s=0{,}5$, l'a priori est **trop serré** : il n'autorise pratiqu
 
 *Exemple à la main.* Une pièce (ou une offre) donne $y$ succès sur $n$ essais. $H_0$ : $\theta=0{,}5$ exactement. $H_1$ : $\theta$ est inconnu avec un a priori uniforme sur $[0,1]$. Alors $p(y\mid H_0)=\binom ny0{,}5^n$ et
 $$p(y\mid H_1)=\binom ny\int_0^1\theta^y(1-\theta)^{n-y}d\theta=\binom ny B(y+1,n-y+1)=\frac1{n+1}.$$
-(Résultat remarquable : avec un a priori uniforme, **chaque** valeur de $y$ entre 0 et $n$ est également probable a priori.) Pour $n=10,\ y=7$ : $p(y\mid H_0)=120/1024=0{,}1172$ et $p(y\mid H_1)=1/11=0{,}0909$. Donc $\mathrm{BF}_{10}=0{,}0909/0{,}1172=0{,}776$ : les données sont **un peu plus probables sous $H_0$** que sous $H_1$. Sept succès sur dix ne suffisent pas à abandonner la pièce équilibrée ! Le p-value fréquentiste bilatéral est 0,34 : le même message. Appliqué à trois cas (a priori uniforme sous $H_1$, probabilités 50/50 a priori) :
+(Résultat remarquable : avec un a priori uniforme, **chaque** valeur de $y$ entre 0 et $n$ est également probable a priori.) Pour $n=10,\ y=7$ : $p(y\mid H_0)=120/1024=0{,}1172$ et $p(y\mid H_1)=1/11=0{,}0909$. Donc $\mathrm{BF}_{10}=0{,}0909/0{,}1172=0{,}776$ : les données sont **un peu plus probables sous $H_0$** que sous $H_1$. Sept succès sur dix ne suffisent pas à abandonner la pièce équilibrée ! La p-valeur fréquentiste bilatérale est 0,34 : le même message. Appliqué à trois cas (a priori uniforme sous $H_1$, probabilités 50/50 a priori) :
 
 | cas | fréquence | p-valeur (bilatérale) | $\mathrm{BF}_{10}$ | $P(H_1\mid\text{données})$ |
 |---|---:|---:|---:|---:|
@@ -6440,7 +6446,9 @@ Trois cas, trois leçons. (1) *Peu de données* : le facteur de Bayes de 0,78 et
 > ⚠️ **Prudence.** Le facteur de Bayes est très sensible au choix de l'a priori sur les paramètres. Il est difficile à calculer pour des modèles complexes (une intégrale en grande dimension). Beaucoup de praticiens bayésiens lui préfèrent des outils prédictifs comme le WAIC ci-dessous.
 
 **Le WAIC : juger un modèle par ses prédictions.** L'idée : un bon modèle est celui qui **prédit bien des données nouvelles**. Le critère **WAIC** (*widely applicable information criterion*) estime la qualité prédictive hors échantillon à partir des seuls tirages a posteriori :
-$$\mathrm{lppd}=\sum_{i=1}^n\log\!\Big(\frac1S\sum_{s=1}^S p(y_i\mid\theta^{(s)})\Big),\qquad p_{\mathrm{WAIC}}=\sum_{i=1}^n\mathrm{Var}_s\big[\log p(y_i\mid\theta^{(s)})\big],\qquad \mathrm{WAIC}=-2\,(\mathrm{lppd}-p_{\mathrm{WAIC}}).$$
+$$\mathrm{lppd}=\sum_{i=1}^n\log\!\Big(\frac1S\sum_{s=1}^S p(y_i\mid\theta^{(s)})\Big),\qquad p_{\mathrm{WAIC}}=\sum_{i=1}^n\mathrm{Var}_s\big[\log p(y_i\mid\theta^{(s)})\big],$$
+
+$$\mathrm{WAIC}=-2\,(\mathrm{lppd}-p_{\mathrm{WAIC}}).$$
 Le premier terme mesure l'ajustement aux données (plus il est grand, mieux le modèle colle) ; $p_{\mathrm{WAIC}}$ est le **nombre effectif de paramètres**, une pénalité qui punit la complexité (c'est l'analogue bayésien de la pénalité de l'AIC, section 1.4). **Plus le WAIC est petit, meilleur est le modèle.** Comparons quatre modèles du rachat, du plus simple au plus complet, en les estimant tous par notre MCMC (le critère est calculé à partir des tirages a posteriori, sans aucun ajustement supplémentaire) :
 
 | modèle | paramètres | $p_{\mathrm{WAIC}}$ | WAIC | AIC (maximum de vraisemblance) |
@@ -6504,7 +6512,7 @@ Un exemple simple pour fixer les idées. La gérante suit la **durée de livrais
 | Type de queue | La probabilité de dépasser $x$ décroît comme… | Exemples | Indice $\xi$ |
 |---|---|---|---|
 | **Légère, bornée** | s'annule au-delà d'un maximum fini | temps de trajet maximal physique | $\xi<0$ (Weibull) |
-| **Exponentielle** | $e^{-x}$ : très vite | lois normale, exponentielle, gamma | $\xi=0$ (Gumbel) |
+| **Exponentielle** | $e^{-x}$ : très vite (ou plus vite encore) | lois normale, exponentielle, gamma | $\xi=0$ (Gumbel) |
 | **Lourde** | $x^{-1/\xi}$ : lentement, comme une puissance | retards logistiques, pertes d'assurance, crues, montants | $\xi>0$ (Fréchet) |
 
 Pour une queue lourde, des valeurs **énormes** surviennent bien plus souvent que ce que la loi normale ne laisse imaginer. L'indice $\xi$ (« indice de queue » ou *shape*) est le paramètre-clé de la théorie.
@@ -6562,10 +6570,10 @@ Pour montrer le danger de la loi normale, nous comparons trois estimations : (i)
 | 100 ans | 104,2 | 145,8 | [89 ; 289] | 48,2 |
 
 
-Le tableau livre le message central. À 1 an, les deux ajustements donnent la même valeur (31,5 jours, pour une vérité de 29,1) : on est **dans** le domaine des données. Mais à 10 ans puis à 100 ans, **la loi normale s'effondre** : elle prédit 41 puis 48 jours, quand la vérité est de 56 puis 104 jours. Elle se trompe de plus de moitié à 100 ans, et dans le sens **rassurant**. La GEV, elle, se trompe plutôt par excès : 68 jours à 10 ans (vérité 56) et 146 à 100 ans (vérité 104), parce que son $\hat\xi=0{,}32$ est un peu supérieur au vrai $0{,}25$ (une petite erreur sur $\xi$ est amplifiée par l'extrapolation). Mais **son intervalle de confiance contient la vérité** ([51 ; 101] à 10 ans, [89 ; 289] à 100 ans), et il est **très large** à 100 ans : c'est honnête, car on extrapole dix fois au-delà de la durée des données. Retenons : la loi normale ne produit pas seulement des erreurs, elle produit des erreurs **rassurantes** et **sans avertissement** (elle n'a pas d'intervalle qui s'élargisse).
+Le tableau livre le message central. À 1 an, les deux ajustements donnent la même valeur (31,5 jours, pour une vérité de 29,1) : on est **dans** le domaine des données. Mais à 10 ans puis à 100 ans, **la loi normale s'effondre** : elle prédit 41 puis 48 jours, quand la vérité est de 56 puis 104 jours. Elle se trompe de plus de moitié à 100 ans, et dans le sens **rassurant**. La GEV, elle, se trompe plutôt par excès : 68,5 jours à 10 ans (vérité 56) et 146 à 100 ans (vérité 104), parce que son $\hat\xi=0{,}32$ est un peu supérieur au vrai $0{,}25$ (une petite erreur sur $\xi$ est amplifiée par l'extrapolation). Mais **son intervalle de confiance contient la vérité** ([51 ; 101] à 10 ans, [89 ; 289] à 100 ans), et il est **très large** à 100 ans : c'est honnête, car on extrapole dix fois au-delà de la durée des données. Retenons : la loi normale ne produit pas seulement des erreurs, elle produit des erreurs **rassurantes** et **sans avertissement** (un intervalle calculé avec ce modèle resterait étroit, très loin de la vérité).
 
 
-![À gauche : niveaux de retour estimés à partir des 120 maxima mensuels de retards de livraison (simulés). La loi normale ajustée (orange) sous-estime fortement les niveaux de retour, alors que la GEV (bleue) reste du bon ordre de grandeur, avec une légère tendance à surestimer, et à intervalle de confiance qui contient la vérité (tirets noirs). À droite : l'excès moyen des retards au-dessus d'un seuil, en fonction du seuil ; une relation à peu près linéaire indique une queue de type GPD.](figures/ch06-extremes-retour.png)
+![À gauche : niveaux de retour estimés à partir des 120 maxima mensuels de retards de livraison (simulés). La loi normale ajustée (orange) sous-estime fortement les niveaux de retour des longues périodes, alors que la GEV (bleue) reste du bon ordre de grandeur, avec une légère tendance à surestimer, et à intervalle de confiance qui contient la vérité (tirets noirs). À droite : l'excès moyen des retards au-dessus d'un seuil, en fonction du seuil ; une relation à peu près linéaire indique une queue de type GPD.](figures/ch06-extremes-retour.png)
 
 ### 6.5.5 Seconde approche : les excès au-dessus d'un seuil (POT)
 
@@ -6603,7 +6611,7 @@ Une période de retour de 10 ans correspond à $m=$ nombre de colis en 10 ans (e
 | 100 ans | 104,2 | 105,9 | [71 ; 159] |
 
 
-La méthode POT donne des estimations très proches de la vérité (58 jours à 10 ans pour une vérité de 56 ; 106 à 100 ans pour 104) et des intervalles d'incertitude **plus étroits** que ceux des maxima par blocs (à 100 ans : [71 ; 159] contre [89 ; 289]), parce qu'elle utilise 549 valeurs au lieu de 120. L'intervalle de $\xi$ est aussi plus étroit ([0,15 ; 0,33] contre [0,21 ; 0,46]). Une remarque sur les deux colonnes « vérité » : elles diffèrent à peine (56,3 contre 56,4 à 10 ans), car elles mesurent deux choses voisines : l'une, le *maximum mensuel* dépassé une fois tous les 120 mois ; l'autre, le *colis individuel* dépassé une fois tous les 11 000 colis environ. Pour un grand nombre de colis, ces deux notions sont presque identiques.
+La méthode POT donne des estimations très proches de la vérité (58 jours à 10 ans pour une vérité de 56 ; 106 à 100 ans pour 104) et des intervalles d'incertitude **plus étroits** que ceux des maxima par blocs (à 100 ans : [71 ; 159] contre [89 ; 289]), parce qu'elle utilise 549 valeurs au lieu de 120. L'intervalle de $\xi$ est aussi plus étroit ([0,15 ; 0,33] contre [0,21 ; 0,46]). Une remarque sur les deux colonnes « vérité » : elles diffèrent à peine (56,3 contre 56,4 à 10 ans), car elles mesurent deux choses voisines : l'une, le *maximum mensuel* dépassé une fois tous les 120 mois ; l'autre, le *colis individuel* dépassé une fois tous les 11 000 colis environ. Pour une longue période de retour, ces deux notions sont presque identiques.
 
 > ⚠️ **Les pièges de l'extrapolation.**
 > 1. **Le seuil** : toujours examiner la sensibilité à son choix. Une conclusion qui change radicalement avec le seuil n'est pas fiable.
@@ -6637,7 +6645,7 @@ Rappelons (volume I, section 3.1.7) que le coefficient de corrélation de Pearso
 - le **tau de Kendall** $\tau$ : la probabilité que deux observations soient « concordantes » (l'une est plus grande dans les deux variables) moins la probabilité qu'elles soient « discordantes » ;
 - le **rho de Spearman** : la corrélation de Pearson des **rangs**.
 
-*Exemple à la main.* Quatre clients, avec (panier, nombre de commandes) = $(10,1),(20,3),(30,2),(40,4)$. Il y a $\binom42=6$ paires. Paires concordantes (les deux variables vont dans le même sens) : $\{1,2\},\{1,3\},\{1,4\},\{2,4\},\{3,4\}$ : 5. Paire discordante : $\{2,3\}$ (le panier monte de 20 à 30 mais les commandes passent de 3 à 2) : 1. Donc $\tau=(5-1)/6=0{,}667$. Le rho de Spearman de ces quatre clients vaut 0,8. Et si l'on remplace les paniers par leur logarithme et les nombres de commandes par leur carré (deux transformations croissantes), le tau reste exactement $0{,}667$, alors que la corrélation de Pearson passe de 0,8 à 0,7592.
+*Exemple à la main.* Quatre clients, donnés par des couples (panier, nombre de commandes) : $(10,1)$, $(20,3)$, $(30,2)$ et $(40,4)$. Il y a $\binom42=6$ paires. Paires concordantes (les deux variables vont dans le même sens) : $\{1,2\},\{1,3\},\{1,4\},\{2,4\},\{3,4\}$ : 5. Paire discordante : $\{2,3\}$ (le panier monte de 20 à 30 mais les commandes passent de 3 à 2) : 1. Donc $\tau=(5-1)/6=0{,}667$. Le rho de Spearman de ces quatre clients vaut 0,8. Et si l'on remplace les paniers par leur logarithme et les nombres de commandes par leur carré (deux transformations croissantes), le tau reste exactement $0{,}667$, alors que la corrélation de Pearson passe de 0,8 à 0,7592.
 
 
 Le tau de Kendall est inchangé par toute transformation croissante des variables ; la corrélation de Pearson, elle, change. **Ce qui ne bouge pas quand on transforme les marginales, c'est précisément la structure de dépendance.** La copule est l'objet mathématique qui la capture.
@@ -6658,7 +6666,7 @@ Passer de $X$ à $U=F(X)$ efface la marginale (toute variable continue devient u
 
 Le théorème sépare l'énoncé « loi jointe » en deux : **(1) les marginales** (le comportement de chaque variable seule) et **(2) la copule** (la dépendance). On peut modéliser l'une et l'autre **séparément**, puis les assembler. C'est ce qui rend l'outil si commode : on choisit une marginale réaliste pour chaque variable (par exemple, une loi de Pareto généralisée pour des retards, comme en 6.5) et une copule pour les relier.
 
-**Trois copules extrêmes (bornes de Fréchet).** *Indépendance* : $C(u,v)=uv$. *Dépendance parfaite positive* (comonotonie : $V=U$) : $C(u,v)=\min(u,v)$. *Dépendance parfaite négative* ($V=1-U$) : $C(u,v)=\max(u+v-1,\,0)$. Toute copule est coincée entre les deux dernières : $\max(u+v-1,0)\le C(u,v)\le\min(u,v)$.
+**Trois copules de référence (et les bornes de Fréchet).** *Indépendance* : $C(u,v)=uv$. *Dépendance parfaite positive* (comonotonie : $V=U$) : $C(u,v)=\min(u,v)$. *Dépendance parfaite négative* ($V=1-U$) : $C(u,v)=\max(u+v-1,\,0)$. Toute copule est coincée entre les deux dernières : $\max(u+v-1,0)\le C(u,v)\le\min(u,v)$.
 
 ### 6.6.3 La copule gaussienne
 
@@ -6667,7 +6675,7 @@ $$C_\rho(u,v)=\Phi_2\bigl(\Phi^{-1}(u),\Phi^{-1}(v);\,\rho\bigr).$$
 Pour simuler un couple $(X,Y)$ de marginales $F$ et $G$ et de dépendance gaussienne : tirer $(Z_1,Z_2)$, poser $U_i=\Phi(Z_i)$, puis $X=F^{-1}(U_1)$ et $Y=G^{-1}(U_2)$ (**inversion**, 6.2.4). Le tau de Kendall d'une copule gaussienne vaut
 $$\tau=\frac2\pi\arcsin\rho\qquad\Longleftrightarrow\qquad\rho=\sin\!\left(\frac{\pi\tau}2\right)\quad(\text{formule admise}).$$
 
-La copule gaussienne est simple et très utilisée, mais elle a un défaut majeur : elle n'a **aucune dépendance de queue**. Quand $\rho<1$, la probabilité que les deux variables soient *simultanément* extrêmes devient négligeable plus vite que ne le ferait une vraie dépendance. En deux mots : un modèle gaussien suppose que « quand ça va très mal, ça va très mal *séparément* ».
+La copule gaussienne est simple et très utilisée, mais elle a un défaut majeur : elle n'a **aucune dépendance de queue**. Quand $\rho<1$, la probabilité que l'une des variables soit extrême *sachant que l'autre l'est* tend vers 0 à mesure que l'on s'enfonce dans la queue. En deux mots : un modèle gaussien suppose que « quand ça va très mal, ça va très mal *séparément* ».
 
 ### 6.6.4 La copule de Clayton : la dépendance dans les queues
 
@@ -6680,7 +6688,9 @@ Elle vérifie $\tau=\dfrac{\theta}{\theta+2}$ (formule admise) : $\theta\to0$ do
 > est un couple de loi de Clayton.
 >
 > *Démonstration.* Posons $\psi(t)=(1+t)^{-1/\theta}$. C'est la transformée de Laplace de la loi $\mathrm{Gamma}(1/\theta,1)$ : $\mathbb E[e^{-tV}]=\psi(t)$. Son inverse est $\psi^{-1}(u)=u^{-\theta}-1$. On a $U_i=\psi(E_i/V)$ et $\psi$ est décroissante, donc $U_i\le u\iff E_i\ge V\,\psi^{-1}(u)$, d'où, **sachant $V$**, $P(U_i\le u\mid V)=\exp(-V\psi^{-1}(u))$. Les $E_i$ étant indépendantes sachant $V$,
-> $$P(U_1\le u_1,U_2\le u_2)=\mathbb E\Bigl[e^{-V\psi^{-1}(u_1)}\,e^{-V\psi^{-1}(u_2)}\Bigr]=\psi\bigl(\psi^{-1}(u_1)+\psi^{-1}(u_2)\bigr)=\bigl(u_1^{-\theta}+u_2^{-\theta}-1\bigr)^{-1/\theta}.\ \square$$
+> $$P(U_1\le u_1,U_2\le u_2)=\mathbb E\Bigl[e^{-V\psi^{-1}(u_1)}\,e^{-V\psi^{-1}(u_2)}\Bigr]=\psi\bigl(\psi^{-1}(u_1)+\psi^{-1}(u_2)\bigr)$$
+>
+> $$=\bigl(u_1^{-\theta}+u_2^{-\theta}-1\bigr)^{-1/\theta}.\ \square$$
 > (Le facteur $V$ est un « facteur commun » : quand $V$ est petit, les deux $U_i$ sont petits **ensemble**. C'est exactement l'idée d'un événement qui touche les deux transporteurs à la fois.)
 
 Pour obtenir une dépendance dans la queue **supérieure** (les deux variables sont grandes ensemble), on **retourne** la copule : si $(U,V)$ suit Clayton, alors $(1-U,\,1-V)$ suit la **copule de Clayton retournée** (ou « de survie »), de dépendance de queue supérieure $\lambda_U=2^{-1/\theta}$.
@@ -6733,11 +6743,11 @@ La vraisemblance fait appel à la **densité de copule** $c(u,v)=\partial^2C/\pa
 | Clayton ($\theta=2$) | 0,564 | 0,774 | 2,58 | 2,34 | 203,4 | **251,5** |
 
 
-Dans chaque cas, la famille qui a engendré les données obtient la **plus grande log-vraisemblance** (137,0 contre 85,6 pour les données gaussiennes ; 251,5 contre 203,4 pour les données de Clayton) : la procédure sait distinguer. Pour les données de Clayton, les deux estimations de $\theta$ (2,58 par inversion du tau, 2,34 par maximum de vraisemblance) sont voisines du vrai $\theta=2$, à l'erreur d'échantillonnage près (cet échantillon de 500 points a un tau empirique de 0,56 au lieu de 0,50). Notez qu'en cas de mauvaise famille (Clayton ajustée sur données gaussiennes) les deux méthodes d'estimation de $\theta$ divergent (1,65 contre 1,08) : c'est un signal de mauvaise spécification. (Avec 500 points, la différence de log-vraisemblance est nette ; avec 50, elle ne le serait pas.)
+Dans chaque cas, la famille qui a engendré les données obtient la **plus grande log-vraisemblance**, calculée ici aux paramètres obtenus par inversion du tau (137,0 contre 85,6 pour les données gaussiennes ; 251,5 contre 203,4 pour les données de Clayton) : la procédure sait distinguer. Pour les données de Clayton, les deux estimations de $\theta$ (2,58 par inversion du tau, 2,34 par maximum de vraisemblance) sont voisines du vrai $\theta=2$, à l'erreur d'échantillonnage près (cet échantillon de 500 points a un tau empirique de 0,56 au lieu de 0,50). Notez qu'en cas de mauvaise famille (Clayton ajustée sur données gaussiennes) les deux méthodes d'estimation de $\theta$ divergent (1,65 contre 1,08) : c'est un signal de mauvaise spécification. (Avec 500 points, la différence de log-vraisemblance est nette ; avec 50, elle ne le serait pas.)
 
 ### 6.6.7 Deux études de cas
 
-**Un cas réel (simulé) de dépendance faible.** Dans le fichier `clients.csv`, le panier moyen et le nombre de commandes par an des acheteurs sont-ils liés ? Les clients qui achètent souvent sont-ils aussi ceux qui dépensent plus par commande ? Le nombre de commandes est un entier : de nombreuses égalités rendent les rangs ambigus (la copule n'est pas unique pour des marginales discrètes). Nous **départageons les égalités au hasard**, par une petite astuce standard. Sur les 1 740 acheteurs, le tau de Kendall vaut 0,079 et le rho de Spearman 0,118 ; la log-vraisemblance est 12,8 pour la gaussienne et 3,4 pour Clayton. La part de clients dans le décile supérieur des **deux** variables à la fois est de 0,0121 observée, contre 0,0100 sous indépendance et 0,0142 sous la copule gaussienne ajustée.
+**Un cas de dépendance faible.** Dans le fichier `clients.csv`, le panier moyen et le nombre de commandes par an des acheteurs sont-ils liés ? Les clients qui achètent souvent sont-ils aussi ceux qui dépensent plus par commande ? Le nombre de commandes est un entier : de nombreuses égalités rendent les rangs ambigus (la copule n'est pas unique pour des marginales discrètes). Nous **départageons les égalités au hasard**, par une petite astuce standard. Sur les 1 740 acheteurs, le tau de Kendall vaut 0,079 et le rho de Spearman 0,118 ; la log-vraisemblance est 12,8 pour la gaussienne et 3,4 pour Clayton. La part de clients dans le décile supérieur des **deux** variables à la fois est de 0,0121 observée, contre 0,0100 sous indépendance et 0,0142 sous la copule gaussienne ajustée.
 
 
 La dépendance est **réelle mais faible** (tau de Kendall de 0,079) : la copule gaussienne prédit 1,42 % de clients dans le décile supérieur des deux variables à la fois, contre 1,00 % sous indépendance ; la fréquence observée (1,21 %, soit 21 clients sur 1 740) se situe entre les deux, et un si petit effectif ne permet pas de trancher. Rien d'alarmant et rien d'exploitable : il est tout aussi important de savoir quand une dépendance est **négligeable**. (Dans le générateur de données, le goût pour les produits, facteur latent, influence légèrement les deux variables.)
@@ -6756,9 +6766,9 @@ La comparaison des log-vraisemblances désigne sans ambiguïté la **Clayton ret
 | observé sur les 1 500 jours | 0,00533 | 53,3 | 188 |
 
 
-C'est la leçon centrale de cette section. À marginales identiques et à dépendance **globale** identique (même tau), la copule gaussienne ajustée prévoit des doubles retards extrêmes **3,3 fois moins fréquents** que la vérité : un jour sur 518 contre un jour sur 159. Pour la gérante, c'est la différence entre « un tel jour tous les 17 mois » et « un tel jour tous les 5 mois ». Et par rapport à l'indépendance (un jour sur 10 000), les deux modèles de dépendance annoncent un risque 19 à 63 fois plus grand : ignorer la dépendance serait bien pire encore. La Clayton retournée ajustée (un jour sur 163) est quasiment sur la vérité (un jour sur 159). Ce calcul est essentiellement un calcul de **queue conjointe**, et il dépend presque entièrement du **choix de la copule**, pas des marginales. (L'observation directe sur 1 500 jours ne contient que 8 jours de ce type, soit une fréquence de 0,53 % : le modèle de Clayton en prévoyait 9,2, la copule gaussienne 2,9. Huit événements, c'est peu pour trancher à eux seuls, ce qui illustre pourquoi on **modélise** la dépendance plutôt que de compter les événements rares.)
+C'est la leçon centrale de cette section. À marginales identiques et à dépendance **globale** identique (même tau), la copule gaussienne ajustée prévoit des doubles retards extrêmes **3,3 fois moins fréquents** que la vérité : un jour sur 518 contre un jour sur 159. Pour la gérante, c'est la différence entre « un tel jour tous les 17 mois » et « un tel jour tous les 5 mois ». Et par rapport à l'indépendance (un jour sur 10 000), les deux modèles de dépendance annoncent un risque 19 à 62 fois plus grand : ignorer la dépendance serait bien pire encore. La Clayton retournée ajustée (un jour sur 163) est quasiment sur la vérité (un jour sur 159). Ce calcul est essentiellement un calcul de **queue conjointe**, et il dépend uniquement de la **copule**, pas des marginales (chaque seuil est un centile de sa propre marginale). (L'observation directe sur 1 500 jours ne contient que 8 jours de ce type, soit une fréquence de 0,53 % : le modèle de Clayton en prévoyait 9,2, la copule gaussienne 2,9. Huit événements suffisent à faire douter de la copule gaussienne, mais c'est trop peu pour estimer la probabilité avec précision, ce qui illustre pourquoi on **modélise** la dépendance plutôt que de seulement compter les événements rares.)
 
-> ⚠️ **Limites.** (1) **La dépendance de queue est très difficile à estimer** : elle repose sur les quelques points extrêmes. Choisir une famille par la vraisemblance globale (qui est dominée par le centre des données) n'est pas une garantie sur les queues. (2) Les copules à un paramètre ont une forme de dépendance rigide ; pour **plus de deux variables**, on utilise des « vines » (lianes de copules à deux variables), et des modèles plus riches. (3) La dépendance peut **changer avec le temps** (les périodes de crise ont leur propre structure) : le modèle estimé sur une période calme est silencieux sur la crise. (4) Les copules décrivent une **association**, pas une causalité (volume III).
+> ⚠️ **Limites.** (1) **La dépendance de queue est très difficile à estimer** : elle repose sur les quelques points extrêmes. Choisir une famille par la vraisemblance globale (qui est dominée par le centre des données) n'est pas une garantie sur les queues. (2) Les copules à un paramètre ont une forme de dépendance rigide ; pour **plus de deux variables**, on utilise des « vines » (lianes de copules à deux variables), et des modèles plus riches. (3) La dépendance peut **changer avec le temps** (les périodes de crise ont leur propre structure) : le modèle estimé sur une période calme est silencieux sur la crise. (4) Les copules décrivent une **association**, pas une causalité (chapitre 7).
 
 > ✅ **À retenir (6.6).**
 > - La corrélation de Pearson ne capture que la dépendance linéaire ; le **tau de Kendall** et le **rho de Spearman** sont des mesures de **rang**, invariantes par transformation croissante.
@@ -6819,7 +6829,7 @@ Ce sont des questions **causales** : elles portent sur ce qui se passerait si l'
 > 📦 **Les données de ce chapitre.**
 >
 > - `donnees/clients.csv` (2 000 clients, présenté dans l'introduction du volume) : on y trouve la variable `offre_bienvenue`, **attribuée au hasard**. C'est une vraie expérience randomisée (section 7.1.4).
-> - `donnees/ch07-observationnel.csv` (4 000 clients) : une version **non randomisée** de la même histoire, où la gérante a choisi à qui envoyer l'offre (section 7.1.9 et 7.2). Le fichier `ch07-observationnel-verite.csv` contient les « résultats potentiels » que personne ne peut observer en pratique ; nous ne l'ouvrirons que pour vérifier.
+> - `donnees/ch07-observationnel.csv` (4 000 clients) : une version **non randomisée** de la même histoire, où la gérante a choisi à qui envoyer l'offre (sections 7.1.3, 7.1.9 et 7.2). Le fichier `ch07-observationnel-verite.csv` contient les « résultats potentiels » que personne ne peut observer en pratique ; nous ne l'ouvrirons que pour vérifier.
 > - `donnees/ch07-panel-villes.csv` : 20 villes suivies pendant 24 mois autour d'une campagne publicitaire (section 7.3).
 > - `donnees/ch07-iv.csv` (5 000 clients) : une étude du lien entre le suivi du compte de la boutique sur les réseaux sociaux et la dépense (section 7.4).
 >
@@ -6855,7 +6865,7 @@ C'est le **problème fondamental de l'inférence causale** (Holland, 1986) : pou
 - **ATT** (*on the treated*) : $\ \mathbb E[Y(1)-Y(0)\mid T=1]$, l'effet moyen sur ceux qui ont **effectivement** reçu l'offre ;
 - **ATU** (*on the untreated*) : $\ \mathbb E[Y(1)-Y(0)\mid T=0]$, l'effet moyen sur ceux qui ne l'ont pas reçue.
 
-> 📐 **Une hypothèse cachée : la SUTVA.** Écrire $Y_i(1)$ et $Y_i(0)$ suppose deux choses : (1) il n'y a **qu'une seule version** du traitement (un bon d'achat de 10 €, pas « un bon de 5 € ou de 20 € selon les cas ») ; (2) le résultat du client $i$ ne dépend **pas** du traitement des autres (pas de contagion : si votre voisine reçoit l'offre et vous en parle, la formulation se complique). Dans tout ce chapitre, nous supposerons que ces deux conditions sont raisonnablement satisfaites, et nous reviendrons sur la deuxième à propos des campagnes par ville (7.3).
+> 📐 **Une hypothèse cachée : la SUTVA.** Écrire $Y_i(1)$ et $Y_i(0)$ suppose deux choses : (1) il n'y a **qu'une seule version** du traitement (un bon d'achat de 10 \$, pas « un bon de 5 \$ ou de 20 \$ selon les cas ») ; (2) le résultat du client $i$ ne dépend **pas** du traitement des autres (pas de contagion : si votre voisine reçoit l'offre et vous en parle, la formulation se complique). Dans tout ce chapitre, nous supposerons que ces deux conditions sont raisonnablement satisfaites, et nous reviendrons sur la deuxième à propos des campagnes par ville (7.3).
 
 Pour **voir** le problème, jouons à Dieu. Voici huit clients dont nous connaissons, exceptionnellement, les **deux** dépenses potentielles. (Ce tableau est inventé de toutes pièces, et calculable à la main.)
 
@@ -6886,10 +6896,10 @@ Pour **voir** le problème, jouons à Dieu. Voici huit clients dont nous connais
 | H | non | 90 | ? |
 
 
-Calculons à la main ce que Dieu sait. Les effets individuels sont $+20,+15,+10,+15$ pour les quatre clients qui ont reçu l'offre (**ATT** $=60/4=15$ €), et $+10,+5,+15,+10$ pour les quatre autres (**ATU** $=40/4=10$ €). Sur les huit, l'**ATE** vaut $100/8=12{,}5$ €. Voyons maintenant ce que fait la gérante : elle compare les dépenses moyennes **observées**. Avec offre : $(120+165+190+145)/4=155$ € ; sans offre : $(50+80+60+90)/4=70$ €. Sa différence naïve vaut donc $155-70=85$ €.
+Calculons à la main ce que Dieu sait. Les effets individuels sont $+20,+15,+10,+15$ pour les quatre clients qui ont reçu l'offre (**ATT** $=60/4=15$ \$), et $+10,+5,+15,+10$ pour les quatre autres (**ATU** $=40/4=10$ \$). Sur les huit, l'**ATE** vaut $100/8=12{,}5$ \$. Voyons maintenant ce que fait la gérante : elle compare les dépenses moyennes **observées**. Avec offre : $(120+165+190+145)/4=155$ \$ ; sans offre : $(50+80+60+90)/4=70$ \$. Sa différence naïve vaut donc $155-70=85$ \$.
 
 
-La comparaison naïve donne **85 €**, alors que l'effet réel de l'offre n'est que de 15 € pour ceux qui l'ont reçue ! D'où vient l'écart ? Il se démontre en deux lignes.
+La comparaison naïve donne **85 \$**, alors que l'effet réel de l'offre n'est que de 15 \$ pour ceux qui l'ont reçue ! D'où vient l'écart ? Il se démontre en deux lignes.
 
 > 📐 **La décomposition du biais de sélection.** Écrivons $\mu_1=\mathbb E[Y\mid T=1]$ et $\mu_0=\mathbb E[Y\mid T=0]$ les moyennes observées. Chez les traités, on observe $Y(1)$ ; chez les non-traités, $Y(0)$. Donc
 >
@@ -6901,7 +6911,7 @@ La comparaison naïve donne **85 €**, alors que l'effet réel de l'offre n'est
 >
 > Le **biais de sélection** mesure à quel point les traités et les non-traités auraient été **différents même sans le traitement**.
 
-Dans notre petit exemple, les clients choisis par la gérante auraient dépensé en moyenne $(100+150+180+130)/4=140$ € *sans* offre, contre $(50+80+60+90)/4=70$ € pour les autres : biais de sélection $=70$ €. Et $15+70=85$ : la décomposition retombe sur la différence naïve.
+Dans notre petit exemple, les clients choisis par la gérante auraient dépensé en moyenne $(100+150+180+130)/4=140$ \$ *sans* offre, contre $(50+80+60+90)/4=70$ \$ pour les autres : biais de sélection $=70$ \$. Et $15+70=85$ : la décomposition retombe sur la différence naïve.
 
 
 > ⚠️ **Retenir cette équation.** Elle explique tous les résultats trompeurs de ce chapitre : une différence entre groupes est la somme d'un effet **causal** et d'un **biais de sélection**. Tout l'art est de faire disparaître le second terme, ou de l'estimer.
@@ -6917,17 +6927,17 @@ La différence des moyennes, bête et simple, est alors un estimateur **sans bia
 Sur nos huit clients, on peut **vérifier** cette affirmation exhaustivement. Il y a $\binom{8}{4}=70$ façons de choisir les quatre clients qui reçoivent l'offre ; si la gérante tire au sort l'une d'elles avec la même probabilité, la moyenne des 70 différences naïves possibles doit retomber sur l'ATE.
 
 
-La moyenne vaut exactement l'ATE : **en moyenne sur les tirages possibles**, l'estimateur est juste. Mais une expérience particulière n'est qu'un tirage parmi les 70, et celui-ci peut tomber très loin de la vérité (les 70 tirages donnent des estimations de −60 à +85 € : avec seulement huit clients, on peut même obtenir le mauvais signe) : c'est pourquoi on accompagne toujours l'estimation d'un intervalle de confiance, comme au volume I (section 3.3).
+La moyenne vaut exactement l'ATE : **en moyenne sur les tirages possibles**, l'estimateur est juste. Mais une expérience particulière n'est qu'un tirage parmi les 70, et celui-ci peut tomber très loin de la vérité (les 70 tirages donnent des estimations de −60 à +85 \$ : avec seulement huit clients, on peut même obtenir le mauvais signe) : c'est pourquoi on accompagne toujours l'estimation d'un intervalle de confiance, comme au volume I (section 3.3).
 
 Passons à l'échelle d'une vraie clientèle. Le fichier `ch07-observationnel.csv` contient 4 000 clients dont la gérante a **ciblé** l'offre, et `ch07-observationnel-verite.csv` leurs deux dépenses potentielles (information que, dans la vraie vie, personne n'a). Rejouons l'histoire de deux façons : avec le ciblage réel de la gérante, et avec des attributions tirées au sort (2 000 tirages, avec la même proportion de clients traités).
 
-Sur ces 4 000 clients, 46,2 % ont reçu l'offre. Les effets vrais sont **ATE = 15,53 €** et ATT = 16,64 €. Avec le ciblage de la gérante, la différence naïve vaut **50,50 €**, plus de trois fois l'ATE. Avec les 2 000 attributions tirées au sort, la différence moyenne est de 15,46 €.
+Sur ces 4 000 clients, 46,2 % ont reçu l'offre. Les effets vrais sont **ATE = 15,53 \$** et ATT = 16,64 \$. Avec le ciblage de la gérante, la différence naïve vaut **50,50 \$**, plus de trois fois l'ATE. Avec les 2 000 attributions tirées au sort, la différence moyenne est de 15,46 \$.
 
 
 ![Distribution de la différence naïve quand l'attribution est tirée au sort (2 000 tirages), comparée à la valeur obtenue avec le ciblage de la gérante et à la vérité.](figures/ch07-randomisation.png)
 
 
-Les 2 000 attributions aléatoires se répartissent **autour de la vérité** (en bleu), avec un écart-type d'environ 2,3 € (95 % des tirages tombent entre 11,1 et 19,9). Le ciblage de la gérante, lui, donne un résultat très éloigné, **bien en dehors** de cette distribution : ce n'est pas un hasard d'échantillonnage, c'est un **biais** systématique.
+Les 2 000 attributions aléatoires se répartissent **autour de la vérité** (en bleu), avec un écart-type d'environ 2,3 \$ (95 % des tirages tombent entre 11,1 et 19,9). Le ciblage de la gérante, lui, donne un résultat très éloigné, **bien en dehors** de cette distribution : ce n'est pas un hasard d'échantillonnage, c'est un **biais** systématique.
 
 > ✅ **À retenir (7.1.2 et 7.1.3).** Un effet causal compare **deux mondes**, dont un seul est observé. Une différence entre groupes = effet causal + biais de sélection. La **randomisation** annule le biais de sélection *par construction*, sans modèle.
 
@@ -6949,7 +6959,7 @@ Le tirage a donné 1 015 clients avec offre et 985 sans. Toutes les SMD sont bie
 **Résultat.** 56,9 % des clients avec offre rachètent dans l'année, contre 44,8 % sans : l'effet moyen est de **+12,2 points** (intervalle de confiance à 95 % : de 7,8 à 16,5 points), soit +27 % en relatif, ou encore environ un rachat de plus pour 8 offres envoyées.
 
 
-Même question avec un modèle logistique (chapitre 2, section 2.2). Attention : le coefficient de la régression est un **rapport de cotes** (échelle logarithmique), pas une différence de probabilités. Pour retrouver une différence de probabilités, on calcule l'**effet marginal moyen** :
+Même question avec un modèle logistique (chapitre 2, section 2.2). Attention : le coefficient de la régression est le **logarithme d'un rapport de cotes**, pas une différence de probabilités. Pour retrouver une différence de probabilités, on calcule l'**effet marginal moyen** :
 
 ```python
 import statsmodels.formula.api as smf
@@ -6964,7 +6974,7 @@ print(marg[["dy/dx", "Conf. Int. Low", "Cont. Int. Hi."]].round(3).to_string())
 offre_bienvenue  0.122           0.078           0.165
 ```
 
-Le coefficient vaut 0,49 (rapport de cotes 1,63) et l'effet marginal moyen 0,122, avec le même intervalle que ci-dessus : les deux approches coïncident (c'est normal : avec une seule variable binaire explicative, le modèle logistique est « saturé » et reproduit exactement les deux proportions ; l'option `dummy=True` demande la vraie différence de probabilités entre $T=1$ et $T=0$, et non une dérivée). Pour la dépense annuelle, variable continue et asymétrique, on compare les moyennes avec le test de Welch du volume I (section 3.4.3). Résultat : 243,5 € de dépense moyenne avec offre contre 250,5 € sans, soit un effet de −7,0 € (intervalle de confiance à 95 % : de −33,1 à +19,0 € ; p = 0,60).
+Le coefficient vaut 0,49 (rapport de cotes 1,63) et l'effet marginal moyen 0,122, avec le même intervalle que ci-dessus : les deux approches coïncident (c'est normal : avec une seule variable binaire explicative, le modèle logistique est « saturé » et reproduit exactement les deux proportions ; l'option `dummy=True` demande la vraie différence de probabilités entre $T=1$ et $T=0$, et non une dérivée). Pour la dépense annuelle, variable continue et asymétrique, on compare les moyennes avec le test de Welch du volume I (section 3.4.3). Résultat : 243,5 \$ de dépense moyenne avec offre contre 250,5 \$ sans, soit un effet de −7,0 \$ (intervalle de confiance à 95 % : de −33,1 à +19,0 \$ ; p = 0,60).
 
 
 On peut aussi **ajuster** l'estimation sur des covariables. Dans une expérience randomisée, ce n'est pas pour corriger un biais (il n'y en a pas) mais pour gagner en **précision** : les covariables qui expliquent la dépense réduisent le bruit résiduel. Ici le gain est négligeable : l'effet passe de 0,122 à 0,121 et l'erreur-type de 0,0222 à 0,0221 (l'âge, le canal et la ville expliquent très peu le rachat).
@@ -6975,7 +6985,7 @@ On peut aussi **ajuster** l'estimation sur des covariables. Dans une expérience
 
 L'estimation expérimentale (0,122) est très proche de la vérité (0,124), et l'intervalle de confiance la contient. Notez aussi ce que l'expérience **ne** dit **pas** : elle donne l'effet *moyen* ; elle ne dit pas pour qui l'offre marche le mieux, ni *pourquoi* elle marche. Et si l'on fouille dix sous-groupes à la recherche d'un effet, on retombe dans le piège des tests multiples.
 
-> ⚠️ **Absence de preuve n'est pas preuve d'absence.** L'intervalle de confiance de l'effet sur la dépense va de −33 à +19 € environ, pour une dépense moyenne d'environ 247 € : il exclut un effet massif, mais pas un effet de quelques dizaines de euros (une dizaine de pour cent de la dépense), dans un sens ou dans l'autre. Ce que l'on peut dire honnêtement : « cette expérience n'a pas détecté d'effet sur la dépense annuelle ». Ici, nous savons que l'effet est réellement nul ; dans la vraie vie, on ne le saurait pas. Ce qui compte pour la décision, c'est la **largeur** de l'intervalle.
+> ⚠️ **Absence de preuve n'est pas preuve d'absence.** L'intervalle de confiance de l'effet sur la dépense va de −33 à +19 \$ environ, pour une dépense moyenne d'environ 247 \$ : il exclut un effet massif, mais pas un effet de quelques dizaines de dollars (une dizaine de pour cent de la dépense), dans un sens ou dans l'autre. Ce que l'on peut dire honnêtement : « cette expérience n'a pas détecté d'effet sur la dépense annuelle ». Ici, nous savons que l'effet est réellement nul ; dans la vraie vie, on ne le saurait pas. Ce qui compte pour la décision, c'est la **largeur** de l'intervalle.
 
 > ✅ **À retenir (7.1.4).** Une expérience randomisée s'analyse simplement : tableau d'équilibre, différence de moyennes, intervalle de confiance. L'ajustement sur covariables, facultatif, améliore la précision. Tout le reste de ce chapitre sert à *approcher* ce résultat quand le tirage au sort n'a pas été possible.
 
@@ -7018,10 +7028,10 @@ Le signe change : sans ajustement, le modèle logistique conclut que l'offre est
 
 ### 7.1.7 La chaîne : ne pas ajuster sur un médiateur
 
-Autre cas : l'offre agit **à travers** un médiateur. Simulons une expérience où l'offre est **randomisée**, et où elle agit de deux façons : par l'utilisation du code promotionnel (effet de 30 € quand le code est utilisé), et par un petit effet direct de « bonne image » (8 €). Les clients les plus motivés (variable `motivation`, qui influence aussi la dépense) utilisent plus souvent le code.
+Autre cas : l'offre agit **à travers** un médiateur. Simulons une expérience où l'offre est **randomisée**, et où elle agit de deux façons : par l'utilisation du code promotionnel (effet de 30 \$ quand le code est utilisé), et par un petit effet direct de « bonne image » (8 \$). Les clients les plus motivés (variable `motivation`, qui influence aussi la dépense) utilisent plus souvent le code.
 
 
-Sans ajustement, la régression retrouve l'**effet total** (25,6 € estimés pour 25,5 vrais) (le chiffre que la gérante cherche : « que rapporte l'envoi d'une offre ? »). En ajoutant le médiateur, on obtient −0,8 € : un chiffre qui n'est **ni l'effet total** (on a retiré la voie par le code), **ni l'effet direct** de 8 € que l'on pourrait croire avoir isolé. Pourquoi ? En comparant, parmi les clients sans code, ceux qui ont reçu l'offre à ceux qui ne l'ont pas reçue, on compare des clients **peu motivés** (ceux qui n'ont pas utilisé le code malgré l'offre) à des clients **de motivation moyenne** (tous ceux qui n'ont pas reçu d'offre) : la dernière sortie montre cet écart de motivation, qui à lui seul fait baisser la dépense d'environ 9 € et masque presque exactement les 8 € de l'effet direct. Nous avons ouvert, sans le vouloir, un chemin biaisé. Retenez la règle d'or : **n'ajustez jamais sur une variable qui est affectée par le traitement** (variable « post-traitement »), sauf si l'on cherche explicitement un effet direct *et* que l'on sait justifier l'absence de confusion entre médiateur et résultat.
+Sans ajustement, la régression retrouve l'**effet total** (25,6 \$ estimés pour 25,5 vrais) (le chiffre que la gérante cherche : « que rapporte l'envoi d'une offre ? »). En ajoutant le médiateur, on obtient −0,8 \$ : un chiffre qui n'est **ni l'effet total** (on a retiré la voie par le code), **ni l'effet direct** de 8 \$ que l'on pourrait croire avoir isolé. Pourquoi ? En comparant, parmi les clients sans code, ceux qui ont reçu l'offre à ceux qui ne l'ont pas reçue, on compare des clients **peu motivés** (ceux qui n'ont pas utilisé le code malgré l'offre) à des clients **de motivation moyenne** (tous ceux qui n'ont pas reçu d'offre) : la dernière sortie montre cet écart de motivation, qui à lui seul fait baisser la dépense d'environ 9 \$ et masque presque exactement les 8 \$ de l'effet direct. Nous avons ouvert, sans le vouloir, un chemin biaisé. Retenez la règle d'or : **n'ajustez jamais sur une variable qui est affectée par le traitement** (variable « post-traitement »), sauf si l'on cherche explicitement un effet direct *et* que l'on sait justifier l'absence de confusion entre médiateur et résultat.
 
 ### 7.1.8 La collision : ne pas conditionner sur un effet commun
 
@@ -7046,7 +7056,9 @@ Un ensemble de variables $S$ **satisfait le critère de la porte dérobée** pou
 
 > 📐 **Ce que garantit le critère.** Si $S$ satisfait le critère, alors, **à valeur de $S$ fixée**, le traitement est comme tiré au sort : $Y(t)\perp T\mid S$ (c'est l'hypothèse d'**ignorabilité conditionnelle**). Alors $\mathbb E[Y(t)\mid S=s]=\mathbb E[Y\mid T=t,S=s]$, et en moyennant sur la population on obtient la **formule d'ajustement** :
 >
-> $$\mathbb E[Y(t)]=\sum_s \mathbb E[Y\mid T=t,\,S=s]\;\mathbb P(S=s),\qquad \text{ATE}=\sum_s\big(\mathbb E[Y\mid T=1,S=s]-\mathbb E[Y\mid T=0,S=s]\big)\mathbb P(S=s).$$
+> $$\mathbb E[Y(t)]=\sum_s \mathbb E[Y\mid T=t,\,S=s]\;\mathbb P(S=s),$$
+>
+> $$\text{ATE}=\sum_s\big(\mathbb E[Y\mid T=1,S=s]-\mathbb E[Y\mid T=0,S=s]\big)\mathbb P(S=s).$$
 >
 > C'est exactement la standardisation que nous avons faite à la main pour le paradoxe de Simpson (avec $S$ = le canal). Si $S$ contient des variables continues, le même principe s'écrit avec des intégrales, et on le met en œuvre par régression, appariement ou pondération.
 
@@ -7055,16 +7067,16 @@ Appliquons cela au cas d'étude de la suite : l'offre de bienvenue **ciblée** p
 
 ```python
 modele = smf.ols("depense ~ offre + age + C(canal) + engagement", d).fit()
-print(f"effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : {modele.params['offre']:.1f} €")
+print(f"effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : {modele.params['offre']:.1f} $")
 ```
 <!--sortie-->
 ```text
-effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : 14.8 €
+effet estimé de l'offre, après ajustement sur l'âge, le canal et l'engagement : 14.8 $
 ```
 
 ![Le graphe supposé de l'étude observationnelle : l'âge, le canal et l'engagement sont des causes communes de l'offre et de la dépense.](figures/ch07-dag-etude.png)
 
-Les chemins porte dérobée de *Offre* vers *Dépense* passent tous par l'âge, le canal ou l'engagement (par exemple *Offre ← Engagement → Dépense*). L'ensemble $S=\{\text{âge},\text{canal},\text{engagement}\}$ les bloque tous, et ne contient aucun descendant de l'offre : il satisfait le critère. Un ensemble incomplet, comme $\{\text{âge},\text{canal}\}$, laisse ouvert le chemin par l'engagement. Mettons-le à l'épreuve en ajustant par régression de façon **progressive**, et en comparant avec la vérité (15,5 €, calculée plus haut avec les résultats potentiels).
+Les chemins porte dérobée de *Offre* vers *Dépense* passent tous par l'âge, le canal ou l'engagement (par exemple *Offre ← Engagement → Dépense*). L'ensemble $S=\{\text{âge},\text{canal},\text{engagement}\}$ les bloque tous, et ne contient aucun descendant de l'offre : il satisfait le critère. Un ensemble incomplet, comme $\{\text{âge},\text{canal}\}$, laisse ouvert le chemin par l'engagement. Mettons-le à l'épreuve en ajustant par régression de façon **progressive**, et en comparant avec la vérité (15,5 \$, calculée plus haut avec les résultats potentiels).
 
 ```text
      ensemble d'ajustement  effet estimé  IC95 bas  IC95 haut
@@ -7076,7 +7088,7 @@ Les chemins porte dérobée de *Offre* vers *Dépense* passent tous par l'âge, 
 vérité : ATE = 15.5   ATT = 16.6
 ```
 
-Voilà la leçon en une table : tant que l'**engagement** manque, l'estimation reste entre 46 et 51 €, **plus de trois fois** la vérité (15,5 €), et ajouter l'âge et le canal, variables pourtant « sensées », n'y change presque rien. Dès que l'engagement est inclus, l'estimation tombe près de la vérité et son intervalle de confiance (de 11,0 à 18,7) contient la vérité (15,5). Le **bon ensemble** n'est pas « le plus grand possible » mais celui qui bloque les chemins de confusion.
+Voilà la leçon en une table : tant que l'**engagement** manque, l'estimation reste entre 46 et 51 \$, **environ trois fois** la vérité (15,5 \$), et ajouter l'âge et le canal, variables pourtant « sensées », n'y change presque rien. Dès que l'engagement est inclus, l'estimation tombe près de la vérité et son intervalle de confiance (de 11,0 à 18,7) contient la vérité (15,5). Le **bon ensemble** n'est pas « le plus grand possible » mais celui qui bloque les chemins de confusion.
 
 > ⚠️ **Deux pièges de cet exemple.** (1) Le critère suppose que l'on a **mesuré** tous les facteurs de confusion. Ici, l'engagement est observé ; s'il ne l'était pas, aucun ajustement ne pourrait corriger le biais (c'est le sujet de 7.4). (2) Dans une régression linéaire, le coefficient de l'offre est une moyenne **pondérée** des effets individuels : lorsque l'effet varie d'un client à l'autre (ici, il est plus fort sur Réseaux), elle ne coïncide pas exactement avec l'ATE. C'est une raison, parmi d'autres, d'utiliser les méthodes de la section 7.2 qui visent explicitement l'ATE ou l'ATT.
 
@@ -7087,7 +7099,7 @@ Voilà la leçon en une table : tant que l'**engagement** manque, l'estimation r
 
 ## 7.2 Scores de propension : comparer ce qui est comparable
 
-> 💡 **Intuition.** la gérante n'a pas tiré au sort ; elle a **choisi** à qui envoyer l'offre. Mais en observant comment elle a choisi (engagement, âge, canal), on peut reconstituer, pour chaque client, la **probabilité** qu'il ait reçu l'offre : son *score de propension*. Deux clients qui avaient la **même** probabilité de recevoir l'offre, dont l'un l'a reçue et l'autre non, sont presque comme deux clients tirés au sort : la différence entre eux, c'est la chance. Le score de propension résume en **un seul nombre** tout ce qui a guidé le choix.
+> 💡 **Intuition.** La gérante n'a pas tiré au sort ; elle a **choisi** à qui envoyer l'offre. Mais en observant comment elle a choisi (engagement, âge, canal), on peut reconstituer, pour chaque client, la **probabilité** qu'il ait reçu l'offre : son *score de propension*. Deux clients qui avaient la **même** probabilité de recevoir l'offre, dont l'un l'a reçue et l'autre non, sont presque comme deux clients tirés au sort : la différence entre eux, c'est la chance. Le score de propension résume en **un seul nombre** tout ce qui a guidé le choix.
 
 Nous poursuivons l'étude de la section 7.1.9 : le fichier `ch07-observationnel.csv`, 4 000 clients, et le critère de la porte dérobée, satisfait par l'ensemble $S=\{\text{âge},\text{canal},\text{engagement}\}$. L'ajustement par régression y a donné une estimation proche de la vérité. Pourquoi aller plus loin ? Pour trois raisons : la régression suppose une **forme** particulière pour le lien entre covariables et résultat ; elle ne dit rien sur le **chevauchement** entre traités et non-traités (peut-on réellement comparer ces clients ?) ; et elle ne permet pas de cibler explicitement l'ATE ou l'ATT.
 
@@ -7140,12 +7152,12 @@ La première méthode est la plus intuitive : pour chaque client **avec** offre,
 Voici la procédure. On travaille sur le *logit* du score (qui s'étale mieux que le score). Pour chaque client avec offre, on cherche le client sans offre dont le logit est le plus proche, **avec remise** (un même témoin peut servir plusieurs fois). On impose un **calibre** : on refuse les appariements trop lointains (écart de logit supérieur à 0,2 écart-type), faute de quoi on compare des clients qui ne se ressemblent pas. L'effet estimé est la moyenne des différences de dépense entre chaque traité apparié et son témoin.
 
 
-Presque tous les traités (1 843 sur 1 850) ont trouvé un voisin acceptable, et l'estimation (14,4 €) est du bon ordre de grandeur face à l'ATT vrai (16,6 €), sans être exacte : combien faut-il s'en méfier ? C'est la question de l'incertitude.
+Presque tous les traités (1 843 sur 1 850) ont trouvé un voisin acceptable, et l'estimation (14,4 \$) est du bon ordre de grandeur face à l'ATT vrai (16,6 \$), sans être exacte : combien faut-il s'en méfier ? C'est la question de l'incertitude.
 
-Pour l'incertitude, la formule de la variance n'est pas simple (la procédure inclut l'estimation du score *et* l'appariement). On utilise donc le **bootstrap** (volume I, section 3.3.5) en **refaisant toute la procédure** sur chaque échantillon rééchantillonné : c'est la bonne façon de tenir compte de toutes les sources d'aléa.
+Pour l'incertitude, la formule de la variance n'est pas simple (la procédure inclut l'estimation du score *et* l'appariement). Une solution courante est le **bootstrap** (volume I, section 3.3.5), en **refaisant toute la procédure** sur chaque échantillon rééchantillonné, pour tenir compte de toutes les sources d'aléa. En toute rigueur, pour l'appariement au plus proche voisin, le bootstrap n'est qu'une approximation : Abadie et Imbens (2008) ont montré qu'il peut se tromper, même sur de grands échantillons, et ont proposé une formule de variance dédiée. Lisez l'intervalle ci-dessous comme un ordre de grandeur.
 
 
-L'intervalle de confiance, de 6,6 à 20,2 €, contient la vérité (16,6) mais il est **large** : l'erreur-type de 3,7 € est près de deux fois celle de la régression. C'est une caractéristique de l'appariement au plus proche voisin, qui ne compare chaque traité qu'à *un seul* témoin et gaspille donc de l'information.
+L'intervalle de confiance, de 6,6 à 20,2 \$, contient la vérité (16,6) mais il est **large** : l'erreur-type de 3,7 \$ est près de deux fois celle de la régression. C'est une caractéristique de l'appariement au plus proche voisin, qui ne compare chaque traité qu'à *un seul* témoin et gaspille donc de l'information.
 
 Vérifions surtout que l'appariement a bien **rendu les groupes comparables**. On mesure la SMD de chaque covariable **avant** et **après** appariement (les témoins sont comptés autant de fois qu'ils sont utilisés).
 
@@ -7156,14 +7168,14 @@ Avant l'appariement, l'engagement présente une SMD de 0,92 (un écart considér
 
 L'appariement jette des données (les traités sans voisin, les témoins jamais utilisés). Une autre façon de rendre les groupes comparables est de les **repondérer** : on donne plus de poids aux clients **peu probables** dans leur groupe (un client avec offre qui avait peu de chances de la recevoir « représente » beaucoup de clients semblables qui, eux, ne l'ont pas reçue). Ce procédé, la **pondération par l'inverse de la probabilité de traitement** (IPW), s'illustre à la main.
 
-Imaginons deux types de clients, 10 de chaque. Les clients de type A (jeunes, très engagés) reçoivent l'offre avec probabilité $0{,}8$ (8 sur 10) ; ceux de type B, avec probabilité $0{,}2$ (2 sur 10). L'effet réel de l'offre est de $+30$ € dans les deux types. Les dépenses moyennes observées sont :
+Imaginons deux types de clients, 10 de chaque. Les clients de type A (jeunes, très engagés) reçoivent l'offre avec probabilité $0{,}8$ (8 sur 10) ; ceux de type B, avec probabilité $0{,}2$ (2 sur 10). L'effet réel de l'offre est de $+30$ \$ dans les deux types. Les dépenses moyennes observées sont :
 
 | | Type A ($e=0{,}8$) | Type B ($e=0{,}2$) |
 |---|---|---|
-| avec offre | 200 € (8 clients) | 120 € (2 clients) |
-| sans offre | 170 € (2 clients) | 90 € (8 clients) |
+| avec offre | 200 \$ (8 clients) | 120 \$ (2 clients) |
+| sans offre | 170 \$ (2 clients) | 90 \$ (8 clients) |
 
-La comparaison brute donne $(8\times200+2\times120)/10-(2\times170+8\times90)/10=184-106=78$ € : à nouveau très loin des 30 réels, parce que les traités sont surtout de type A. Pondérons chaque client par $1/e$ pour les traités et $1/(1-e)$ pour les témoins :
+La comparaison brute donne $(8\times200+2\times120)/10-(2\times170+8\times90)/10=184-106=78$ \$ : à nouveau très loin des 30 réels, parce que les traités sont surtout de type A. Pondérons chaque client par $1/e$ pour les traités et $1/(1-e)$ pour les témoins :
 
 - traités de type A : poids $1/0{,}8=1{,}25$ ; traités de type B : poids $1/0{,}2=5$ ;
 - témoins de type A : poids $1/(1-0{,}8)=5$ ; témoins de type B : poids $1/(1-0{,}2)=1{,}25$.
@@ -7175,16 +7187,16 @@ w = np.where(d["offre"] == 1, 1 / d["ps"], 1 / (1 - d["ps"]))      # poids IPW d
 traites, temoins = d["offre"] == 1, d["offre"] == 0
 ate_ipw = (np.average(d.loc[traites, "depense"], weights=w[traites])
            - np.average(d.loc[temoins, "depense"], weights=w[temoins]))
-print(f"ATE estimé par IPW (version normalisée) : {ate_ipw:.2f} €")
+print(f"ATE estimé par IPW (version normalisée) : {ate_ipw:.2f} $")
 ```
 <!--sortie-->
 ```text
-ATE estimé par IPW (version normalisée) : 14.36 €
+ATE estimé par IPW (version normalisée) : 14.36 $
 ```
-On obtient 13,4 € avec l'estimateur de Horvitz-Thompson et 14,4 € avec la version normalisée pour l'ATE (vérité : 15,5 €), et 11,8 € pour l'ATT (vérité : 16,6 €).
+On obtient 13,4 \$ avec l'estimateur de Horvitz-Thompson et 14,4 \$ avec la version normalisée pour l'ATE (vérité : 15,5 \$), et 11,8 \$ pour l'ATT (vérité : 16,6 \$).
 
 
-Les moyennes pondérées valent : pour les traités, $(8\times1{,}25\times200+2\times5\times120)/20=160$ € ; pour les témoins, $(2\times5\times170+8\times1{,}25\times90)/20=130$ €. La différence $160-130=30$ € retrouve **exactement** l'effet réel. Voici la justification générale.
+Les moyennes pondérées valent : pour les traités, $(8\times1{,}25\times200+2\times5\times120)/20=160$ \$ ; pour les témoins, $(2\times5\times170+8\times1{,}25\times90)/20=130$ \$. La différence $160-130=30$ \$ retrouve **exactement** l'effet réel. Voici la justification générale.
 
 > 📐 **Pourquoi l'IPW est sans biais.** Si l'ignorabilité tient avec $X$, alors
 > $$\mathbb E\!\left[\frac{T\,Y}{e(X)}\right]=\mathbb E\!\left[\frac{T\,Y(1)}{e(X)}\right]=\mathbb E\!\left[\mathbb E\!\left[\frac{T}{e(X)}\,\Big|\,X,Y(1)\right]Y(1)\right]=\mathbb E\big[Y(1)\big],$$
@@ -7198,14 +7210,12 @@ Premier diagnostic des poids : **l'effectif effectif**, $n_{\text{eff}}=(\sum w_
 
 Les poids sont inégaux (de 1 à près de 30, avec une médiane voisine de 1,6), mais pas dramatiquement : l'effectif effectif est d'environ 1 260 pour les 1 850 traités et 1 510 pour les 2 150 témoins, soit une perte d'information de l'ordre d'un quart à un tiers. Le bon chevauchement évite le pire ; si quelques poids dépassaient 50 ou 100, on tronquerait ou on restreindrait la population, au prix d'un léger biais pour gagner beaucoup de stabilité.
 
-Notez que **la troncature a fait passer l'estimation de 14,4 à 17,5 €** : l'IPW est sensible à quelques poids élevés. C'est son talon d'Achille : un estimateur sans biais, mais **plus variable** que la régression. Mesurons cette variabilité avec le bootstrap, en réestimant le score à chaque rééchantillonnage.
+Notez que **la troncature a fait passer l'estimation de 14,4 à 17,5 \$** : l'IPW est sensible à quelques poids élevés. C'est son talon d'Achille : un estimateur presque sans biais, mais **plus variable** que la régression. Mesurons cette variabilité avec le bootstrap, en réestimant le score à chaque rééchantillonnage.
 
 
-Les deux intervalles contiennent la vérité. Mais regardez les erreurs-types : 2,5 € pour l'ATE et 3,4 € pour l'ATT, plus que les 2,0 € de la régression de 7.1.9. L'écart de 4,8 € entre l'ATT estimé par IPW (11,8) et l'ATT vrai (16,6) représente environ 1,4 erreur-type : rien d'anormal, mais une bonne illustration de la précision limitée de la méthode. L'ATT est plus incertain que l'ATE ici, car il ne repose que sur les 1 850 traités et sur des témoins très inégalement pondérés.
+Les deux intervalles contiennent la vérité. Mais regardez les erreurs-types : 2,5 \$ pour l'ATE et 3,4 \$ pour l'ATT, plus que les 2,0 \$ de la régression de 7.1.9. L'écart de 4,8 \$ entre l'ATT estimé par IPW (11,8) et l'ATT vrai (16,6) représente environ 1,4 erreur-type : rien d'anormal, mais une bonne illustration de la précision limitée de la méthode. L'ATT est plus incertain que l'ATE ici, car il ne repose que sur les 1 850 traités et sur des témoins très inégalement pondérés.
 
 Le même diagnostic d'équilibre que pour l'appariement s'applique, et se représente par un **graphique de Love** : une ligne par covariable, la SMD avant (rond gris) et après pondération (rond bleu).
-
-On trouve **14,9 €** (erreur-type bootstrap 2,4 € ; intervalle de confiance à 95 % de 10,1 à 19,7 €), pour une vérité de 15,5 €.
 
 
 ![Graphique de Love : la différence moyenne standardisée de chaque covariable avant et après pondération par l'inverse du score ; la bande grise marque l'intervalle de ±0,1.](figures/ch07-love.png)
@@ -7222,7 +7232,7 @@ où $\hat\mu_t(x)$ est l'espérance estimée du résultat sous le traitement $t$
 
 > 📐 **Pourquoi « doublement » ?** Si $\hat\mu_t=\mu_t$ (modèle de résultat correct), les résidus $Y-\mu_t(X)$ sont de moyenne nulle à $X$ et $T$ fixés, donc le terme de correction s'annule en espérance quel que soit $e$, et il reste $\mathbb E[\mu_1-\mu_0]=\text{ATE}$. Si au contraire $\hat e=e$ (score correct), le terme de correction compense exactement l'erreur d'un mauvais modèle de résultat : $\mathbb E\big[\tfrac{T}{e}(Y-\hat\mu_1)\big]=\mathbb E[Y(1)-\hat\mu_1(X)]$, ce qui annule le biais de $\hat\mu_1$. Dans les deux cas, on retrouve $\mathbb E[Y(1)]-\mathbb E[Y(0)]$.
 
-Mettons cette promesse à l'épreuve avec une **expérience** : on estime l'ATE de quatre façons, en rendant volontairement mauvais l'un des deux modèles. Un « mauvais » modèle de résultat est ici un modèle qui ignore les covariables (une constante par groupe) ; un « mauvais » modèle d'attribution est un score constant (il ignore le ciblage).
+Mettons cette promesse à l'épreuve avec une **expérience** : on estime l'ATE dans quatre configurations, en rendant volontairement mauvais l'un des deux modèles, l'autre, ou les deux. Un « mauvais » modèle de résultat est ici un modèle qui ignore les covariables (une constante par groupe) ; un « mauvais » modèle d'attribution est un score constant (il ignore le ciblage).
 
 ```text
 modèle de résultat modèle d'attribution  régression  IPW  doublement robuste
@@ -7236,6 +7246,8 @@ ATE vrai : 15.5   (différence naïve : 50.5)
 
 Lisons la table. Quand le modèle de résultat est faux, la **régression** échoue (elle donne la différence naïve) ; quand le modèle d'attribution est faux, l'**IPW** échoue ; mais l'estimateur **doublement robuste** reste proche de la vérité dès que **l'un des deux** est correct, et n'échoue que lorsque **les deux** sont faux. C'est une assurance, pas une garantie. Calculons l'estimation « principale » avec l'incertitude correspondante par bootstrap :
 
+
+On trouve **14,9 \$** (erreur-type bootstrap 2,4 \$ ; intervalle de confiance à 95 % de 10,1 à 19,7 \$), pour une vérité de 15,5 \$.
 
 Récapitulons toutes les estimations de l'**ATE** et de l'**ATT** de la section, face à la vérité :
 
@@ -7269,7 +7281,7 @@ ATE vrai : 15.5
 écart-type de l'engagement lui-même : 15.5
 ```
 
-À mesure que l'engagement est de moins en moins bien mesuré, l'estimation, pourtant « doublement robuste », **dérive** vers la différence naïve. Les méthodes sophistiquées ne remplacent pas l'information manquante : un facteur de confusion mal mesuré laisse une **confusion résiduelle**. Les écarts-types de bruit (15, 30, 60) sont à comparer à l'écart-type de l'engagement lui-même (15,5, dernière ligne de la sortie) : avec un bruit de 15, la mesure contient autant de bruit que de signal, et l'estimation, pourtant « doublement robuste », est déjà à 32,5 €, au milieu du chemin entre la vérité (15,5) et la différence naïve (50,5).
+À mesure que l'engagement est de moins en moins bien mesuré, l'estimation, pourtant « doublement robuste », **dérive** vers la différence naïve. Les méthodes sophistiquées ne remplacent pas l'information manquante : un facteur de confusion mal mesuré laisse une **confusion résiduelle**. Les écarts-types de bruit (15, 30, 60) sont à comparer à l'écart-type de l'engagement lui-même (15,5, dernière ligne de la sortie) : avec un bruit de 15, la mesure contient autant de bruit que de signal, et l'estimation, pourtant « doublement robuste », est déjà à 32,5 \$, au milieu du chemin entre la vérité (15,5) et la différence naïve (50,5).
 
 Reste la question honnête : dans la vraie vie, comment sait-on que l'on a mesuré tous les facteurs de confusion importants ? **On ne le sait pas.** On peut seulement (1) s'appuyer sur la connaissance du processus d'attribution (« comment la gérante a-t-elle décidé ? »), (2) faire des **analyses de sensibilité** (quelle intensité devrait avoir un facteur de confusion caché pour annuler le résultat ?), (3) chercher des situations qui contournent le problème : c'est le rôle des deux sections suivantes.
 
@@ -7288,7 +7300,7 @@ Dans la section précédente, nous avions besoin d'observer tous les facteurs de
 
 ### 7.3.1 Les données, et le calcul à la main
 
-Le fichier `ch07-panel-villes.csv` suit 20 villes pendant 24 mois (janvier 2024 à décembre 2025). Huit d'entre elles (les grandes villes) ont reçu la campagne à partir de juillet 2025 (`t = 18`). Cela fait 480 observations, dont 8 villes traitées. Les données sont simulées (`build/sim_ch07.py`, fonction `panel_villes`) : chaque ville a son niveau propre (les grandes villes commandent nettement plus que les autres), une saisonnalité commune à toutes (creux en janvier, pic en décembre), une croissance de 0,4 % par mois, et la campagne multiplie les commandes des villes traitées par $e^{0{,}15}\approx1{,}16$ ; le nombre de commandes est un comptage de Poisson.
+Le fichier `ch07-panel-villes.csv` suit 20 villes pendant 24 mois (janvier 2024 à décembre 2025). Huit d'entre elles (les grandes villes) ont reçu la campagne à partir de juillet 2025 (`t = 18`). Cela fait 480 observations. Les données sont simulées (`build/sim_ch07.py`, fonction `panel_villes`) : chaque ville a son niveau propre (les grandes villes commandent nettement plus que les autres), une saisonnalité commune à toutes (creux en janvier, pic en décembre), une croissance de 0,4 % par mois, et la campagne multiplie les commandes des villes traitées par $e^{0{,}15}\approx1{,}16$ ; le nombre de commandes est un comptage de Poisson.
 
 
 Avant tout calcul, on regarde les moyennes de commandes par ville et par mois, dans chaque groupe, avant (`t < 18`) et après (`t ≥ 18`) le lancement :
@@ -7310,7 +7322,7 @@ Les villes témoins jouent le rôle de **mesure de ce qui se serait passé** dan
 
 > 📐 **Pourquoi ça marche : l'hypothèse des tendances parallèles.** Notons $Y_{it}(0)$ le résultat de la ville $i$ au mois $t$ **sans** campagne. L'effet moyen de la campagne sur les villes traitées (l'ATT) est $\mathbb E[Y_{it}(1)-Y_{it}(0)\mid T_i=1]$ après le lancement. Le terme $\mathbb E[Y_{it}(0)\mid T_i=1]$ après le lancement est inobservable (ce qui se serait passé sans campagne). La DiD l'approche en supposant que, **sans campagne**, la variation moyenne des villes traitées aurait été **la même** que celle des villes témoins :
 > $$\underbrace{\mathbb E[Y_{\text{après}}(0)-Y_{\text{avant}}(0)\mid T=1]}_{\text{inobservable}}=\underbrace{\mathbb E[Y_{\text{après}}(0)-Y_{\text{avant}}(0)\mid T=0]}_{\text{observable}}.$$
-> C'est l'hypothèse des **tendances parallèles**. Sous cette hypothèse, et si la campagne n'a pas d'effet **avant** son lancement (pas d'anticipation), $\widehat{\text{DiD}}$ estime l'ATT. Remarquez ce que l'on **n'** a **pas** besoin de supposer : que les villes traitées et témoins aient le même niveau (elles ne l'ont pas), ni que l'on observe tout ce qui les distingue.
+> C'est l'hypothèse des **tendances parallèles**. Sous cette hypothèse, et si la campagne n'a pas d'effet **avant** son lancement (pas d'anticipation), $\widehat{\text{DiD}}$ estime l'ATT. Remarquez ce que l'on n'a **pas** besoin de supposer : que les villes traitées et témoins aient le même niveau (elles ne l'ont pas), ni que l'on observe tout ce qui les distingue.
 
 ### 7.3.2 À quelle échelle les tendances sont-elles parallèles ?
 
@@ -7337,7 +7349,7 @@ Le calcul des moyennes ne fournit pas d'erreur-type et ne permet pas d'ajouter d
 
 $$\log Y_{it}=\alpha_i+\gamma_t+\tau\,D_{it}+\varepsilon_{it},\qquad D_{it}=\mathbb 1\{i\text{ traitée et }t\ge 18\}.$$
 
-Le coefficient $\tau$ est l'effet relatif de la campagne. Deux précisions importantes sur l'inférence : les erreurs d'une même ville sont **corrélées dans le temps** (une ville qui commande plus que prévu en janvier a tendance à le faire en février), donc on calcule des erreurs-types **groupées par ville** (*cluster-robust*) ; sans cela, on sous-estime fortement l'incertitude.
+Le coefficient $\tau$ est l'effet de la campagne en logarithme, soit un effet relatif de $e^\tau-1$. Une précision importante sur l'inférence : les erreurs d'une même ville sont souvent **corrélées dans le temps** (une ville qui commande plus que prévu en janvier a tendance à le faire en février), donc on calcule des erreurs-types **groupées par ville** (*cluster-robust*) ; sans cela, on risque de sous-estimer fortement l'incertitude.
 
 On estime ce modèle par une seule ligne de régression (ici sur le logarithme des commandes) :
 
@@ -7373,7 +7385,7 @@ Que se passe-t-il quand l'hypothèse est **fausse** ? Ajoutons un défaut : les 
 
 ![Études d'événement comparées : à gauche les tendances sont parallèles (coefficients proches de zéro avant le lancement) ; à droite, les villes traitées croissaient plus vite, et les coefficients montent déjà avant le lancement.](figures/ch07-did-violation.png)
 
-Le résultat est trompeur : l'estimation de l'effet (0,315) est à peu près le **double** de la vérité (0,15), avec une erreur-type (0,031) identique à celle du cas sans défaut : l'intervalle de confiance **exclut la vérité**, et rien dans ce seul chiffre ne l'indique. Mais l'étude d'événement le **révèle** : dans le graphique de droite, les coefficients ont une **pente ascendante** dès avant le lancement (ils passent d'environ −0,1 en début de période à environ +0,1 juste avant), et 2 des 17 intervalles d'avant le lancement excluent déjà zéro. C'est pourquoi on la regarde toujours.
+Le résultat est trompeur : l'estimation de l'effet (0,315) est à peu près le **double** de la vérité (0,15), avec une erreur-type (0,031) presque identique à celle du cas sans défaut : l'intervalle de confiance **exclut la vérité**, et rien dans ce seul chiffre ne l'indique. Mais l'étude d'événement le **révèle** : dans le graphique de droite, les coefficients ont une **pente ascendante** dès avant le lancement (en moyenne environ −0,12 sur les six premiers mois, +0,02 sur les six derniers), et 2 des 17 intervalles d'avant le lancement excluent déjà zéro. C'est pourquoi on la regarde toujours.
 
 Un second diagnostic complète l'étude d'événement : le **test placebo**. On refait l'analyse **sur la seule période d'avant** en prétendant que la campagne a commencé plus tôt (disons au mois 9). Comme il ne s'est rien passé, l'effet « placebo » devrait être proche de zéro.
 
@@ -7408,10 +7420,10 @@ La tendance de groupe ramène l'estimation de 0,315 à 0,185, c'est-à-dire dans
 
 La gérante remarque que les clients qui **suivent** le compte de la boutique sur les réseaux sociaux dépensent plus. Faut-il investir pour augmenter le nombre d'abonnés ? Tout dépend du sens de la causalité : est-ce que **suivre** fait dépenser (par les publications, les promotions, le sentiment d'appartenance) ? Ou est-ce que les clients **passionnés** à la fois suivent le compte et dépensent beaucoup, sans que l'un cause l'autre ?
 
-Le fichier `ch07-iv.csv` contient 5 000 clients : leur âge, la dépense annuelle, le fait de suivre le compte (`suit_compte`, choix libre), et une variable particulière, `rappel` : un e-mail invitant à suivre le compte a été envoyé à **la moitié des clients tirée au hasard**. Les données sont simulées (`build/sim_ch07.py`, fonction `iv`) ; la vérité (l'effet réel de suivre le compte) ne sera révélée qu'à la fin de la section. Dans ces données, 62,3 % des clients suivent le compte et 48,8 % ont reçu le rappel ; ceux qui suivent le compte dépensent en moyenne 109,8 €, les autres 68,7 €.
+Le fichier `ch07-iv.csv` contient 5 000 clients : leur âge, la dépense annuelle, le fait de suivre le compte (`suit_compte`, choix libre), et une variable particulière, `rappel` : un e-mail invitant à suivre le compte a été envoyé à **la moitié des clients tirée au hasard**. Les données sont simulées (`build/sim_ch07.py`, fonction `iv`) ; la vérité (l'effet réel de suivre le compte) ne sera révélée qu'à la fin de la section. Dans ces données, 62,3 % des clients suivent le compte et 48,8 % ont reçu le rappel ; ceux qui suivent le compte dépensent en moyenne 109,8 \$, les autres 68,7 \$.
 
 
-La comparaison naïve est à l'œuvre : ceux qui suivent le compte dépensent bien plus. Un modèle de régression qui ajuste sur l'âge (la seule covariable observée) n'y change presque rien : il estime l'effet de suivre le compte à 41,9 € (erreur-type 1,4 € ; intervalle de confiance à 95 % de 39,1 à 44,7 €).
+La comparaison naïve est à l'œuvre : ceux qui suivent le compte dépensent bien plus. Un modèle de régression qui ajuste sur l'âge (la seule covariable observée) n'y change presque rien : il estime l'effet de suivre le compte à 41,9 \$ (erreur-type 1,4 \$ ; intervalle de confiance à 95 % de 39,1 à 44,7 \$).
 
 
 Rien dans ce modèle n'avertit que le chiffre est faux : l'erreur-type est petite, l'intervalle étroit. Mais il suppose que les clients qui suivent le compte et ceux qui ne le suivent pas **ne diffèrent que par l'âge**, ce que l'on a de bonnes raisons de contester. Un facteur non mesuré, la passion, pousse à la fois à suivre et à dépenser : c'est la fourche de 7.1.5, avec une cause commune que **personne ne peut ajuster**.
@@ -7447,13 +7459,15 @@ Si le rappel n'agit sur la dépense **que** par le suivi du compte, alors $\rho$
 $$\hat\beta_{\text{Wald}}=\frac{\mathbb E[Y\mid Z=1]-\mathbb E[Y\mid Z=0]}{\mathbb E[T\mid Z=1]-\mathbb E[T\mid Z=0]}=\frac{\rho}{\pi}.$$
 
 > 📐 **Une démonstration en trois lignes.** Écrivons le modèle structurel $Y=a+\beta T+\gamma U+\varepsilon$, où $U$ est le facteur caché. L'indépendance et l'exclusion donnent $\operatorname{Cov}(Z,U)=0$ et $\operatorname{Cov}(Z,\varepsilon)=0$. Donc
-> $$\operatorname{Cov}(Z,Y)=\beta\operatorname{Cov}(Z,T)+\gamma\underbrace{\operatorname{Cov}(Z,U)}_{=0}+\underbrace{\operatorname{Cov}(Z,\varepsilon)}_{=0}=\beta\operatorname{Cov}(Z,T),\qquad\text{soit}\qquad \beta=\frac{\operatorname{Cov}(Z,Y)}{\operatorname{Cov}(Z,T)}.$$
-> Quand $Z$ est binaire, cette covariance se simplifie en la différence des moyennes selon $Z$, d'où le rapport $\rho/\pi$. Le facteur caché **disparaît** du calcul : c'est tout l'intérêt de l'instrument. (Il faut en revanche que $\operatorname{Cov}(Z,T)\ne0$, d'où la condition de pertinence.)
+> $$\operatorname{Cov}(Z,Y)=\beta\operatorname{Cov}(Z,T)+\gamma\underbrace{\operatorname{Cov}(Z,U)}_{=0}+\underbrace{\operatorname{Cov}(Z,\varepsilon)}_{=0}=\beta\operatorname{Cov}(Z,T),$$
+>
+> $$\text{soit}\qquad \beta=\frac{\operatorname{Cov}(Z,Y)}{\operatorname{Cov}(Z,T)}.$$
+> Quand $Z$ est binaire, ce rapport de covariances se simplifie en le rapport des différences de moyennes selon $Z$, c'est-à-dire $\rho/\pi$. Le facteur caché **disparaît** du calcul : c'est tout l'intérêt de l'instrument. (Il faut en revanche que $\operatorname{Cov}(Z,T)\ne0$, d'où la condition de pertinence.)
 
 Les deux différences se lisent directement dans les moyennes :
 
 
-À la main : avec le rappel, 81 % des clients suivent le compte contre 44 % sans, soit $\pi\approx0{,}37$ ; la dépense moyenne augmente de $\rho\approx8{,}8$ €. Le rapport donne un effet de suivre le compte d'environ $8{,}8/0{,}372\approx23{,}7$ €, **très inférieur** aux 41,9 € du modèle naïf : une grande partie de l'écart de dépense entre abonnés et non-abonnés venait de la passion, pas du suivi lui-même.
+À la main : avec le rappel, 81 % des clients suivent le compte contre 44 % sans, soit $\pi\approx0{,}37$ ; la dépense moyenne augmente de $\rho\approx8{,}8$ \$. Le rapport donne un effet de suivre le compte d'environ $8{,}8/0{,}372\approx23{,}7$ \$, **très inférieur** aux 41,9 \$ du modèle naïf : une grande partie de l'écart de dépense entre abonnés et non-abonnés venait de la passion, pas du suivi lui-même.
 
 ### 7.4.4 Les moindres carrés en deux étapes (2SLS)
 
@@ -7465,7 +7479,7 @@ L'estimateur de Wald se généralise à plusieurs covariables et plusieurs instr
 Comme $\hat T$ ne contient que la variation de $T$ **causée par l'instrument** (donc indépendante de $U$), le coefficient de $\hat T$ est l'effet recherché. On peut l'écrire **à la main**, avec la formule matricielle $\hat\beta=(X^\top P_ZX)^{-1}X^\top P_Zy$ où $P_Z=Z(Z^\top Z)^{-1}Z^\top$ est le projecteur sur les instruments.
 
 
-Les trois écritures (deux régressions successives, formule matricielle, estimateur $(Z^\top X)^{-1}Z^\top y$) coïncident exactement : l'effet du suivi vaut 23,84 €, très proche de l'estimateur de Wald (23,7 €). **Attention** aux erreurs-types : si l'on lit simplement la sortie d'une régression de $Y$ sur $\hat T$, on obtient des erreurs-types **fausses**, parce que les résidus qu'elle calcule utilisent $\hat T$ au lieu du vrai traitement $T$. La bonne variance utilise les résidus $y-X\hat\beta$ calculés avec les **vrais** régresseurs :
+Les trois écritures (deux régressions successives, formule matricielle, estimateur $(Z^\top X)^{-1}Z^\top y$) coïncident exactement : l'effet du suivi vaut 23,84 \$, très proche de l'estimateur de Wald (23,7 \$). **Attention** aux erreurs-types : si l'on lit simplement la sortie d'une régression de $Y$ sur $\hat T$, on obtient des erreurs-types **fausses**, parce que les résidus qu'elle calcule utilisent $\hat T$ au lieu du vrai traitement $T$. La bonne variance utilise les résidus $y-X\hat\beta$ calculés avec les **vrais** régresseurs :
 
 $$\widehat{\operatorname{Var}}(\hat\beta)=\hat\sigma^2\,(X^\top P_ZX)^{-1},\qquad \hat\sigma^2=\frac{\|y-X\hat\beta\|^2}{n-k}.$$
 
@@ -7476,15 +7490,15 @@ La bibliothèque `statsmodels` fait tout cela en une ligne, avec les bonnes erre
 from statsmodels.sandbox.regression.gmm import IV2SLS
 
 res = IV2SLS(y, X, Z).fit()      # y : dépense ; X : constante, suivi, âge ; Z : constante, rappel, âge
-print(f"effet du suivi = {res.params[1]:.2f} €   erreur-type = {res.bse[1]:.2f}")
+print(f"effet du suivi = {res.params[1]:.2f} $   erreur-type = {res.bse[1]:.2f}")
 ```
 <!--sortie-->
 ```text
-effet du suivi = 23.84 €   erreur-type = 3.80
+effet du suivi = 23.84 $   erreur-type = 3.80
 ```
 
 
-Elle redonne exactement notre calcul à la main (intervalle de confiance à 95 % : de 16,4 à 31,3 €). L'erreur-type « naïve » de la seconde régression (4,03) est ici un peu plus grande que la correcte ; dans d'autres situations elle peut être trop petite : elle n'a **aucune garantie**, il ne faut jamais la lire. Le prix de la robustesse à la confusion cachée se paie en **précision** : l'erreur-type de l'estimateur par variable instrumentale (3,8 €) est presque trois fois celle des moindres carrés ordinaires (1,4 €), parce qu'on n'utilise qu'une partie de la variation de $T$ (celle que le rappel déclenche).
+Elle redonne exactement notre calcul à la main (intervalle de confiance à 95 % : de 16,4 à 31,3 \$). L'erreur-type « naïve » de la seconde régression (4,03) est ici un peu plus grande que la correcte ; dans d'autres situations elle peut être trop petite : elle n'a **aucune garantie**, il ne faut jamais la lire. Le prix de la robustesse à la confusion cachée se paie en **précision** : l'erreur-type de l'estimateur par variable instrumentale (3,8 \$) est presque trois fois celle des moindres carrés ordinaires (1,4 \$), parce qu'on n'utilise qu'une partie de la variation de $T$ (celle que le rappel déclenche).
 
 > ✅ **À retenir (7.4.1 à 7.4.4).** Une variable instrumentale permet d'estimer un effet causal malgré un facteur de confusion **non observé**, à trois conditions : pertinence (vérifiable), indépendance (garantie si l'instrument est randomisé) et exclusion (invérifiable). Avec un seul instrument, l'estimateur est le **rapport de Wald** $\rho/\pi$ ; en général, c'est le 2SLS, avec des erreurs-types calculées sur les vrais régresseurs. La précision est plus faible que celle des MCO.
 
@@ -7499,7 +7513,7 @@ Un point subtil, mais essentiel pour interpréter le résultat. Un instrument ne
 (Nous supposons qu'il n'existe pas de « contrariants » qui feraient l'inverse du rappel : c'est l'hypothèse de **monotonie**.) Les toujours-abonnés et les jamais-abonnés ne réagissent pas au rappel : ils ne contribuent donc **pas** à la différence $\rho$. Seuls les complaisants y contribuent. L'estimateur de Wald estime par conséquent l'effet moyen **parmi les complaisants** (le *LATE*, pour *local average treatment effect*), et pas l'effet moyen sur tous les clients.
 
 
-Le rappel convainc 38 % des clients (les complaisants) ; 43 % suivaient déjà le compte et 18 % ne le suivront jamais. L'estimateur de Wald (21,75 €) tombe sur le **LATE** (21,64 €) et **non** sur l'ATE (24,99 €) : les deux diffèrent dès que l'effet varie d'un client à l'autre. Ici, les passionnés profitent davantage du suivi, mais ce sont aussi eux qui suivent le compte **sans** qu'on le leur demande (passion moyenne de +0,40 chez les toujours-abonnés), donc l'instrument n'apprend rien sur eux ; les complaisants (−0,17) sont des clients de passion intermédiaire, un peu en dessous de la moyenne, d'où un effet moyen un peu plus faible.
+Le rappel convainc 38 % des clients (les complaisants) ; 43 % suivaient déjà le compte et 18 % ne le suivront jamais. L'estimateur de Wald (21,75 \$) tombe sur le **LATE** (21,64 \$) et **non** sur l'ATE (24,99 \$) : les deux diffèrent dès que l'effet varie d'une façon liée au fait d'être complaisant. Ici, les passionnés profitent davantage du suivi, mais ce sont aussi eux qui suivent le compte **sans** qu'on le leur demande (passion moyenne de +0,40 chez les toujours-abonnés), donc l'instrument n'apprend rien sur eux ; les complaisants (−0,17) sont des clients de passion intermédiaire, un peu en dessous de la moyenne, d'où un effet moyen un peu plus faible.
 
 > ⚠️ **Conséquence pratique.** Le LATE est l'effet pour les clients **sur lesquels le levier agit**. Si la gérante veut savoir ce que rapporterait une campagne d'invitation **comme celle du rappel**, c'est exactement la bonne quantité. Si elle veut l'effet de suivre le compte pour *tous* ses clients, ce n'est pas garanti. Un instrument différent aurait d'autres complaisants, donc un autre LATE.
 
@@ -7508,23 +7522,23 @@ Le rappel convainc 38 % des clients (les complaisants) ; 43 % suivaient déjà l
 Que se passe-t-il quand l'instrument ne pousse presque personne à changer de comportement ? Le dénominateur de Wald, $\pi$, devient très petit, et le rapport $\rho/\pi$ explose à la moindre fluctuation. Dans notre fichier, le rappel faisait passer la part d'abonnés de 44 % à 81 %. Refaisons l'analyse avec un rappel **beaucoup moins efficace** (le simulateur a un paramètre qui règle la force de l'instrument) sur 5 000 clients :
 
 
-L'estimation ponctuelle (14,9 €) reste de l'ordre de grandeur de la vérité, mais l'intervalle de confiance est devenu **énorme** : de −51 à +81 €, il est compatible avec un effet fortement négatif comme avec un effet très élevé. Comme les données sont simulées, on peut aller plus loin : **répéter** l'expérience 500 fois avec de nouvelles données, et regarder la distribution de l'estimateur pour trois forces d'instrument. On compte aussi la fréquence à laquelle l'intervalle de confiance à 95 % **contient** vraiment la vérité (25 €).
+L'estimation ponctuelle (14,9 \$) reste de l'ordre de grandeur de la vérité, mais l'intervalle de confiance est devenu **énorme** : de −51 à +81 \$, il est compatible avec un effet fortement négatif comme avec un effet très élevé. Comme les données sont simulées, on peut aller plus loin : **répéter** l'expérience 500 fois avec de nouvelles données, et regarder la distribution de l'estimateur pour trois forces d'instrument. On compte aussi la fréquence à laquelle l'intervalle de confiance à 95 % **contient** vraiment la vérité (25 \$).
 
 
-![Distribution de l'estimateur IV sur 500 répétitions, pour un instrument fort, moyen et faible. La ligne verte marque la vraie valeur (25 €). Plus l'instrument est faible, plus la distribution est étalée et plus elle comporte de valeurs aberrantes.](figures/ch07-iv-faible.png)
+![Distribution de l'estimateur IV sur 500 répétitions, pour un instrument fort, moyen et faible. La ligne verte marque la vraie valeur (25 \$). Plus l'instrument est faible, plus la distribution est étalée et plus elle comporte de valeurs aberrantes.](figures/ch07-iv-faible.png)
 
-**Lecture.** Avec l'instrument **fort** (F médian de 937), les estimations se concentrent autour de la vérité : médiane de 25,1 €, et 90 % des estimations entre 19,3 et 31,1. Avec l'instrument **moyen** (F médian de 14,7, au-dessus du seuil habituel de 10), la médiane reste bonne (25,5 €) mais la dispersion est déjà considérable : 90 % des estimations tombent entre −24,7 et +67,5 €, soit une fourchette de plus de 90 €, et plus d'une fois sur vingt l'estimation a le **mauvais signe**. Avec l'instrument **faible** (F médian de 3,0), c'est pire : 90 % des estimations sont entre −185 et +159 €. Les histogrammes (tronqués) montrent les **queues lourdes** typiques de ce rapport dont le dénominateur peut être proche de zéro.
+**Lecture.** Avec l'instrument **fort** (F médian de 937), les estimations se concentrent autour de la vérité : médiane de 25,1 \$, et 90 % des estimations entre 19,3 et 31,1. Avec l'instrument **moyen** (F médian de 14,7, au-dessus du seuil habituel de 10), la médiane reste bonne (25,5 \$) mais la dispersion est déjà considérable : 90 % des estimations tombent entre −24,7 et +67,5 \$, soit une fourchette de plus de 90 \$, et plus d'une fois sur vingt l'estimation a le **mauvais signe**. Avec l'instrument **faible** (F médian de 3,0), c'est pire : 90 % des estimations sont entre −185 et +159 \$. Les histogrammes (tronqués) montrent les **queues lourdes** typiques de ce rapport dont le dénominateur peut être proche de zéro.
 
-Le résultat sur la couverture est plus nuancé qu'on ne le dit parfois : les intervalles de confiance à 95 % contiennent bien la vérité (97 %, 98 % et 99 % des cas). Ils sont donc **valides**, mais parce qu'ils sont devenus **immenses** : un intervalle de −185 à +159 € contient la vérité... et presque tout le reste. L'instrument faible ne produit pas ici des conclusions fausses mais confiantes ; il produit des conclusions **inutilisables**. (Des distorsions plus sournoises existent dans la littérature, notamment avec plusieurs instruments faibles ou une forte confusion ; notre simulation, à un seul instrument, ne les fait pas apparaître, et il ne faut pas en conclure que la faiblesse est sans danger.)
+Le résultat sur la couverture est plus nuancé qu'on ne le dit parfois : les intervalles de confiance à 95 % contiennent bien la vérité (97 %, 98 % et 99 % des cas). Ils sont donc **valides**, mais parce qu'ils sont devenus **immenses** : avec l'instrument faible, un intervalle souvent large de plus de 200 \$ contient la vérité... et beaucoup d'autres valeurs. L'instrument faible ne produit pas ici des conclusions fausses mais confiantes ; il produit des conclusions **inutilisables**. (Des distorsions plus sournoises existent dans la littérature, notamment avec plusieurs instruments faibles ou une forte confusion ; notre simulation, à un seul instrument, ne les fait pas apparaître, et il ne faut pas en conclure que la faiblesse est sans danger.)
 
 > ⚠️ **La règle du « F > 10 ».** Une règle empirique courante dit qu'un instrument est « assez fort » quand la statistique $F$ de la première étape dépasse 10. C'est une règle **approximative**, plutôt optimiste (de nombreux auteurs recommandent des seuils plus élevés quand on veut des intervalles de confiance fiables), et elle ne remplace pas le jugement : regardez l'ordre de grandeur du $F$ et la largeur des intervalles. Quand l'instrument est faible, des méthodes d'inférence robustes existent (test d'Anderson-Rubin) ; nous ne les détaillons pas ici.
 
 ### 7.4.7 Quand l'exclusion est fausse
 
-La dernière condition, l'exclusion, est la plus fragile : elle ne se teste pas. Voyons ce que coûte sa violation. Supposons que le rappel ne se contente pas d'inviter à suivre le compte, mais contienne aussi un **bon de réduction** qui fait dépenser **directement** 15 € de plus, qu'on suive le compte ou non. Cette flèche de $Z$ vers $Y$ ne passe pas par $T$.
+La dernière condition, l'exclusion, est la plus fragile : elle ne se teste pas. Voyons ce que coûte sa violation. Supposons que le rappel ne se contente pas d'inviter à suivre le compte, mais contienne aussi un **bon de réduction** qui fait dépenser **directement** 15 \$ de plus, qu'on suive le compte ou non. Cette flèche de $Z$ vers $Y$ ne passe pas par $T$.
 
 
-Le résultat (64,2 € au lieu de 25) est faux de **près de 40 euros**, soit presque exactement le biais théorique de 40,3 €, avec une erreur-type aussi petite qu'avant (3,8) : l'instrument violé fournit une estimation précise, mais de la mauvaise quantité. Le biais vaut $\gamma_Z/\pi$, où $\gamma_Z$ est l'effet direct du rappel et $\pi$ la force de la première étape : même une petite violation de l'exclusion est **amplifiée** par un instrument faible (division par un $\pi$ petit). Rien dans les données ne signale le problème (avec un seul instrument, l'hypothèse n'est pas testable). Avec **plusieurs** instruments, on peut tester leur cohérence mutuelle (test de suridentification, de Sargan ou de Hansen), mais ce test ne détecte pas les cas où *tous* les instruments sont invalides de la même manière.
+Le résultat (64,2 \$ au lieu de 25) est faux de **près de 40 dollars**, soit presque exactement le biais théorique de 40,3 \$, avec une erreur-type aussi petite qu'avant (3,8) : l'instrument violé fournit une estimation précise, mais de la mauvaise quantité. Le biais vaut $\gamma_Z/\pi$, où $\gamma_Z$ est l'effet direct du rappel et $\pi$ la force de la première étape : même une petite violation de l'exclusion est **amplifiée** par un instrument faible (division par un $\pi$ petit). Rien dans les données ne signale le problème (avec un seul instrument, l'hypothèse n'est pas testable). Avec **plusieurs** instruments, on peut tester leur cohérence mutuelle (test de suridentification, de Sargan ou de Hansen), mais ce test ne détecte pas les cas où *tous* les instruments sont invalides de la même manière.
 
 > ⚠️ **Où trouve-t-on de bons instruments ?** C'est la vraie difficulté. Les cas les plus convaincants sont les **tirages au sort** (comme le rappel ici, ou une loterie administrative) et les **expériences naturelles** (une règle administrative, une distance, un événement météorologique). Les instruments « de bureau », choisis parce qu'ils sont corrélés au traitement et qu'on a un bon argument pour l'exclusion, sont fréquemment contestés. Face à tout instrument, la question à se poser est : « existe-t-il un chemin, même improbable, par lequel il affecterait directement le résultat ? »
 
@@ -7539,7 +7553,7 @@ Nous avons vu quatre façons de passer de l'association à la causalité. Chacun
 | Données avant/après avec des témoins | **Différences de différences** | tendances parallèles (à la bonne échelle) | tendances divergentes, chocs simultanés, lancements échelonnés | 7.3 |
 | Un levier extérieur pousse le traitement | **Variable instrumentale** | exclusion + indépendance de l'instrument | effet direct de l'instrument, instrument faible | 7.4 |
 
-On mentionnera aussi, sans les développer ici, la **régression sur discontinuité** (un seuil arbitraire décide du traitement, par exemple une réduction à partir de 100 € d'achat) et les **contrôles synthétiques** (un témoin construit sur mesure pour une seule unité traitée) : ce sont des cousins de la DiD et de l'IV, avec leurs propres hypothèses.
+On mentionnera aussi, sans les développer ici, la **régression sur discontinuité** (un seuil arbitraire décide du traitement, par exemple une réduction à partir de 100 \$ d'achat) et les **contrôles synthétiques** (un témoin construit sur mesure pour une seule unité traitée) : ce sont des cousins de la DiD et de l'IV, avec leurs propres hypothèses.
 
 **Les limites, dites franchement.**
 
@@ -7549,7 +7563,7 @@ On mentionnera aussi, sans les développer ici, la **régression sur discontinui
 - **La convergence de plusieurs approches rassure.** Si une expérience, une DiD et une analyse par score de propension, qui reposent sur des hypothèses *différentes*, donnent le même ordre de grandeur, la conclusion est beaucoup plus solide. C'est la **triangulation**.
 - **Le vocabulaire compte.** Écrire « l'offre *augmente* la dépense » sans préciser l'hypothèse revient à affirmer plus que ce que l'analyse justifie. Préférez « *sous l'hypothèse que…*, l'effet estimé est de… ». La recommandation honnête à un décideur est : « voici l'effet estimé, voici l'hypothèse sur laquelle il repose, et voici ce qui la rendrait fausse ».
 
-**La vérité, révélée.** Dans la simulation, l'effet réel de suivre le compte est de **25 €**. L'estimation par MCO donnait 42 € (la passion, non observée, gonflait la comparaison). L'estimateur de Wald et le 2SLS donnent 23,8 € avec l'instrument fort (23,7 pour Wald, 23,8 pour le 2SLS avec l'âge), très proche de la vérité malgré le facteur de confusion caché, mais avec une erreur-type de 3,8 € contre 1,4 pour les MCO : la protection contre le biais se paie en précision. Si l'on se limite aux clients « complaisants », la vraie cible serait légèrement différente (21,6 € dans notre mini-simulation avec effets variables) : l'instrument répond à une question un peu plus étroite.
+**La vérité, révélée.** Dans la simulation, l'effet réel de suivre le compte est de **25 \$**. L'estimation par MCO donnait 42 \$ (la passion, non observée, gonflait la comparaison). L'estimateur de Wald et le 2SLS donnent 23,8 \$ avec l'instrument fort (23,7 pour Wald, 23,8 pour le 2SLS avec l'âge), très proche de la vérité malgré le facteur de confusion caché, mais avec une erreur-type de 3,8 \$ contre 1,4 pour les MCO : la protection contre le biais se paie en précision. Si l'on se limite aux clients « complaisants », la vraie cible serait légèrement différente (21,6 \$ dans notre mini-simulation avec effets variables) : l'instrument répond à une question un peu plus étroite.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 7 : application 7.9, exercices 7.9, 7.10 et 7.12.
 
@@ -7612,20 +7626,20 @@ La gérante veut savoir quel agencement de vitrine fait vendre le plus. Les mots
 | **Niveau** | une valeur possible d'un facteur | « Classique », « Par couleur », « Par thème », « Vedette » |
 | **Traitement** | une combinaison de niveaux (un seul facteur : un niveau) | « vitrine Par thème » |
 | **Unité expérimentale** | l'objet auquel on applique un traitement, **indépendamment** des autres | **une journée** d'ouverture |
-| **Réponse** | ce que l'on mesure | les ventes du jour (€) |
-| **Essai** (*run*) | une unité + un traitement + une mesure | « mardi 3, vitrine Vedette : 213 € » |
+| **Réponse** | ce que l'on mesure | les ventes du jour (\$) |
+| **Essai** (*run*) | une unité + un traitement + une mesure | « mardi 3, vitrine Vedette : 213 \$ » |
 | **Plan** | la liste des essais, avec leur ordre | 12 jours par agencement, ordre tiré au hasard |
 
-Le point le plus subtil est l'**unité expérimentale** : c'est la plus petite entité à laquelle on peut affecter un traitement **sans que le traitement d'une unité ne dépende de celui d'une autre**. Ici, on ne peut pas changer la vitrine client par client : tous les clients d'une même journée voient la même vitrine. L'unité est donc la journée, pas le client. Nous verrons en 8.1.4 ce que coûte cette confusion.
+Le point le plus subtil est l'**unité expérimentale** : c'est la plus petite entité à laquelle on peut affecter un traitement **sans que le traitement d'une unité ne dépende de celui d'une autre**. Ici, on ne peut pas changer la vitrine client par client : tous les clients d'une même journée voient la même vitrine. L'unité est donc la journée, pas le client. Nous verrons en 8.1.3 ce que coûte cette confusion.
 
-> 💡 **Expérience ou observation ?** Dans une étude **observationnelle** (les clients des volumes précédents), on constate ce qui s'est passé : les clients « Réseaux » et « Boutique » diffèrent sans que personne ne l'ait décidé, et les différences observées peuvent venir d'autre chose que du canal. Dans une **expérience**, c'est l'expérimentateur qui **affecte** les traitements. C'est cette affectation, et surtout sa manière d'être faite, qui permet de parler de **cause** (chapitre 7 pour le cas observationnel).
+> 💡 **Expérience ou observation ?** Dans une étude **observationnelle** (les clients des chapitres précédents), on constate ce qui s'est passé : les clients « Réseaux » et « Boutique » diffèrent sans que personne ne l'ait décidé, et les différences observées peuvent venir d'autre chose que du canal. Dans une **expérience**, c'est l'expérimentateur qui **affecte** les traitements. C'est cette affectation, et surtout sa manière d'être faite, qui permet de parler de **cause** (chapitre 7 pour le cas observationnel).
 
 ### 8.1.2 Première règle : randomiser
 
-Supposons que la gérante teste deux vitrines, A et B, sans effet réel : les deux sont aussi efficaces. Elle installe A du **lundi au jeudi** et B du **vendredi au dimanche**, pendant quatre semaines. Or le week-end, la boutique vend plus (disons 60 € de plus par jour en moyenne, quel que soit l'agencement). Elle va conclure que B est meilleure : le **jour de la semaine** est un **facteur de confusion** : il influence la réponse *et* est lié à l'affectation des traitements (le chapitre 7 en donne la théorie). Voyons l'ampleur du dégât par simulation, en comparant cette affectation à une affectation **tirée au hasard** (14 jours pour A, 14 pour B), sur 2 000 expériences simulées (le programme est dans le cahier, application 8.1).
+Supposons que la gérante teste deux vitrines, A et B, sans effet réel : les deux sont aussi efficaces. Elle installe A du **lundi au jeudi** et B du **vendredi au dimanche**, pendant quatre semaines. Or le week-end, la boutique vend plus (disons 60 \$ de plus par jour en moyenne, quel que soit l'agencement). Elle va conclure que B est meilleure : le **jour de la semaine** est un **facteur de confusion** : il influence la réponse *et* est lié à l'affectation des traitements (le chapitre 7 en donne la théorie). Voyons l'ampleur du dégât par simulation, en comparant cette affectation à une affectation **tirée au hasard** (14 jours pour A, 14 pour B), sur 2 000 expériences simulées (le programme est dans le cahier, application 8.1).
 
 
-Résultat : avec l'affectation naïve, la différence B − A est **systématiquement** d'environ 60 € (le biais) et le test « détecte » un effet qui n'existe pas dans **100 %** des 2 000 expériences simulées. Avec l'affectation aléatoire, la différence est **centrée sur zéro** (−0,1 € en moyenne) et le test se trompe dans 5,2 % des cas, **exactement ce que promet son niveau** $\alpha=5\,\%$.
+Résultat : avec l'affectation naïve, la différence B − A est **systématiquement** d'environ 60 \$ (le biais) et le test « détecte » un effet qui n'existe pas dans **100 %** des 2 000 expériences simulées. Avec l'affectation aléatoire, la différence est **centrée sur zéro** (−0,1 \$ en moyenne) et le test se trompe dans 5,2 % des cas, **exactement ce que promet son niveau** $\alpha=5\,\%$.
 
 > 📐 **Pourquoi ça marche.** Quand on tire les étiquettes au hasard, le week-end a la **même chance** d'avoir reçu A ou B. Les jours « forts » se répartissent donc équitablement entre les deux traitements *en espérance* : le facteur de confusion, même **inconnu** ou **non mesuré**, cesse d'être confondu avec le traitement. C'est le seul procédé qui protège aussi contre les causes que l'on n'a pas pensé à noter. De plus, c'est le tirage au sort lui-même qui **justifie** les p-valeurs : c'est exactement la logique du test de permutation (volume I, section 3.7.4), où les étiquettes sont mélangées au hasard pour fabriquer la loi de la statistique sous l'hypothèse « aucun effet ».
 
@@ -7789,7 +7803,7 @@ C(agencement)[T.Vedette]         19.19
 ```
 
 
-La constante est la moyenne du groupe de référence (le premier par ordre alphabétique, « Classique »), et les autres coefficients sont les écarts à ce groupe. L'ANOVA n'est donc pas un outil à part : c'est un **cas particulier du modèle linéaire** dont les variables explicatives sont qualitatives. Cette vue unifiée sera précieuse pour les plans factoriels (8.3), où les « effets » seront exactement des coefficients.
+La constante est la moyenne du groupe de référence (le premier par ordre alphabétique, « Classique »), et les autres coefficients sont les écarts à ce groupe. L'ANOVA n'est donc pas un outil à part : c'est un **cas particulier du modèle linéaire** dont les variables explicatives sont qualitatives. Cette vue unifiée sera précieuse pour les plans factoriels (8.3), où les « effets » seront, à un facteur 2 près, des coefficients.
 
 ### 8.2.5 Vérifier les hypothèses
 
@@ -7814,7 +7828,7 @@ Avec $k=4$ niveaux, il y a $\binom42=6$ paires. Si l'on faisait six tests à 5 %
 - **Bonferroni** : rejeter si $p<\alpha/m$ ($m$ = nombre de comparaisons). Simple mais conservateur.
 - **Tukey HSD** (*Honestly Significant Difference*), conçu exactement pour comparer **toutes les paires de moyennes** : deux moyennes diffèrent si leur écart dépasse
 $$\text{HSD}=q_{1-\alpha;\,k,\,N-k}\sqrt{\frac{MS_W}{n}}\qquad(\text{groupes de même taille } n),$$
-où $q$ est le quantile de la **loi de l'étendue studentisée** (la loi du plus grand écart entre $k$ moyennes, divisé par son écart-type estimé). Plus on compare de groupes, plus ce seuil monte. La bibliothèque `statsmodels` fournit directement les six comparaisons, avec des intervalles de confiance simultanés :
+où $q$ est le quantile de la **loi de l'étendue studentisée** (la loi du plus grand écart entre $k$ moyennes, divisé par l'erreur-type estimée d'une moyenne). Plus on compare de groupes, plus ce seuil monte. La bibliothèque `statsmodels` fournit directement les six comparaisons, avec des intervalles de confiance simultanés :
 
 
 ```text
@@ -7827,13 +7841,13 @@ Par couleur     Vedette    -9.167  0.910 -45.973 27.640   False
   Par thème     Vedette   -21.533  0.410 -58.340 15.273   False
 ```
 
-Le calcul à la main (seuil $\text{HSD}=3{,}776\times\sqrt{1140/12}=36{,}8$ €) et la bibliothèque donnent les mêmes décisions. On voit aussi le prix de la prudence : avec 6 comparaisons, il faut un écart d'environ 37 € pour conclure, alors qu'un test non corrigé se contenterait d'environ 28 € (deux écarts, 28,4 et 40,7, l'auraient franchi). Après correction, un seul écart franchit la barre : le plus grand, « Par thème » contre « Classique » (écart de 40,7 €, $p$ ajustée $=0{,}025$, intervalle de confiance simultané de 3,9 à 77,5 € : l'effet est détecté, mais **très imprécis**). Avec la correction de Bonferroni (ici sur des tests de Student séparés), on arrive à la même conclusion : seul « Par thème » contre « Classique » reste significatif ($p$ brute $0{,}0055$, multipliée par 6 : $0{,}033$).
+Le calcul à la main (seuil $\text{HSD}=3{,}776\times\sqrt{1140/12}=36{,}8$ \$) et la bibliothèque donnent les mêmes décisions. On voit aussi le prix de la prudence : avec 6 comparaisons, il faut un écart d'environ 37 \$ pour conclure, alors qu'un test non corrigé se contenterait d'environ 28 \$ (deux écarts, 28,4 et 40,7, l'auraient franchi). Après correction, un seul écart franchit la barre : le plus grand, « Par thème » contre « Classique » (écart de 40,7 \$, $p$ ajustée $=0{,}025$, intervalle de confiance simultané de 3,9 à 77,5 \$ : l'effet est détecté, mais **très imprécis**). Avec la correction de Bonferroni (ici sur des tests de Student séparés), on arrive à la même conclusion : seul « Par thème » contre « Classique » reste significatif ($p$ brute $0{,}0055$, multipliée par 6 : $0{,}033$).
 
 
 > 💡 **Un contraste planifié, pour une question précise.** Si, **avant** l'expérience, la gérante s'était demandé « l'agencement *Par thème* fait-il mieux que la moyenne des trois autres ? », elle pouvait tester **un seul** contraste $c=\bar y_{\text{thème}}-\tfrac13(\bar y_{\text{classique}}+\bar y_{\text{couleur}}+\bar y_{\text{vedette}})$, avec un seul test. Un contraste est une combinaison linéaire des moyennes dont les poids somment à 0 ; son écart-type estimé est $\sqrt{MS_W\sum_i c_i^2/n_i}$, et sa statistique suit une loi de Student à $N-k$ degrés de liberté. Poser la question **avant** évite d'avoir à corriger des dizaines de comparaisons possibles.
 
 
-Le thème l'emporte d'environ 25 € sur la moyenne des trois autres ($p=0{,}032$, intervalle de 2 à 48 €). Une **seule** question posée à l'avance, donc **un seul** test, sans correction : la conclusion est plus nette que celle des six comparaisons deux à deux, mais elle n'est honnête que parce que la question a été choisie **avant** de voir les données.
+Le thème l'emporte d'environ 25 \$ sur la moyenne des trois autres ($p=0{,}032$, intervalle de 2 à 48 \$). Une **seule** question posée à l'avance, donc **un seul** test, sans correction : la conclusion est plus nette que celle des six comparaisons deux à deux, mais elle n'est honnête que parce que la question a été choisie **avant** de voir les données.
 
 
 ![Intervalles de confiance simultanés de Tukey pour les six écarts de moyennes ; seul l'écart Par thème - Classique est entièrement à droite de zéro.](figures/ch08-tukey.png)
@@ -7872,7 +7886,7 @@ avec les blocs                            173.640             15.228  0.000
 C'est la même mesure, les mêmes 32 ventes, et pourtant la conclusion change du tout au tout. Sans les blocs, l'effet de l'agencement est noyé dans la variabilité entre semaines (qui se retrouve dans le résidu) : le test ne détecte rien ($F=1{,}54$, $p=0{,}225$). Avec les blocs, la variabilité entre semaines est **isolée** dans sa propre ligne : le carré moyen de l'erreur s'effondre (d'environ 1 715 à 174), et l'effet de l'agencement devient très significatif ($F=15{,}2$). Le numérateur, lui, n'a pas bougé (même $SS_{\text{trait}}$) : **seul le bruit a diminué**. On quantifie le gain par l'**efficacité relative** du plan en blocs : le facteur par lequel il aurait fallu multiplier le nombre de répétitions d'un plan sans blocs pour avoir la même précision.
 
 
-Ici l'efficacité relative est d'environ **9** : un plan sans blocs aurait demandé à peu près neuf fois plus de journées par agencement (de l'ordre de 70 semaines au lieu de 8) pour atteindre la même précision. Et le seuil de Tukey n'est plus que de 18 € (contre 37 € dans l'expérience sans blocs) : avec les mêmes quatre agencements, on distingue maintenant des écarts deux fois plus petits. « Par thème » dépasse « Classique » de 43 €, « Par couleur » de 17 €, juste sous le seuil, et « Vedette » de 11 €.
+Ici l'efficacité relative est d'environ **9** : un plan sans blocs aurait demandé à peu près neuf fois plus de journées par agencement (environ $9\times8=72$ au lieu de 8, soit de l'ordre de 70 semaines à raison de 4 jours de test par semaine) pour atteindre la même précision. Et le seuil de Tukey n'est plus que de 18 \$ (contre 37 \$ dans l'expérience sans blocs) : avec les mêmes quatre agencements, on distingue maintenant des écarts deux fois plus petits. « Par thème » dépasse « Classique » de 43 \$, « Par couleur » de 17 \$, juste sous le seuil, et « Vedette » de 11 \$.
 
 > ⚠️ **Deux précautions.**
 > 1. Les blocs se **choisissent avant** l'expérience, parce qu'ils sont *connus* comme source de variabilité. On bloque sur ce qui varie beaucoup (la semaine), pas sur n'importe quoi : chaque bloc coûte des degrés de liberté à l'erreur.
@@ -7880,7 +7894,7 @@ Ici l'efficacité relative est d'environ **9** : un plan sans blocs aurait deman
 
 ### 8.2.9 Deux facteurs et leur interaction
 
-La gérante s'intéresse maintenant à l'**emballage** (Kraft, Tissu, Coffret) et au **canal** de la commande (Site, Réseaux). Pour chacune des 6 combinaisons, elle observe 10 commandes (60 au total) et relève le **panier** en €. On obtient un plan **factoriel $3\times2$ avec répétitions**.
+La gérante s'intéresse maintenant à l'**emballage** (Kraft, Tissu, Coffret) et au **canal** de la commande (Site, Réseaux). Pour chacune des 6 combinaisons, elle observe 10 commandes (60 au total) et relève le **panier** en \$. On obtient un plan **factoriel $3\times2$ avec répétitions**.
 
 Le modèle à deux facteurs avec interaction s'écrit
 
@@ -7897,7 +7911,7 @@ Coffret             69.8  60.3           65.0
 moyenne colonne     53.8  52.9           53.3
 ```
 
-Lisez les moyennes des cases : sur le **Site**, passer du Kraft au Coffret fait gagner environ 12 € ; sur le canal **Réseaux**, le gain est **deux fois plus grand** (environ 26 €). L'effet de l'emballage dépend du canal : c'est une interaction. Représentons-la, avant de la tester.
+Lisez les moyennes des cases : sur le **Site**, passer du Kraft au Coffret fait gagner environ 12 \$ ; sur le canal **Réseaux**, le gain est **deux fois plus grand** (environ 26 \$). L'effet de l'emballage dépend du canal : c'est une interaction. Représentons-la, avant de la tester.
 
 
 ![Graphique d'interaction : panier moyen selon l'emballage, une courbe par canal. Les deux courbes montent avec le niveau d'emballage mais celle du canal Réseaux monte plus fort, donc elles ne sont pas parallèles.](figures/ch08-interaction.png)
@@ -7915,7 +7929,7 @@ Residual               54.0  2885.656    53.438     NaN     NaN
 ```
 
 
-On lit le tableau **de bas en haut** : on teste d'abord l'**interaction**. Si elle est significative, l'interprétation des effets principaux devient **trompeuse**, car un effet principal est une moyenne sur l'autre facteur, qui peut cacher des effets de signes ou d'ampleurs différents. Ici, l'interaction est significative ; l'effet de l'emballage est très fort. En revanche, l'effet principal du **canal** est quasiment nul : ce n'est pas que le canal n'a aucune importance (il joue sur l'effet du coffret), c'est que, **en moyenne sur les emballages**, les deux canaux se compensent. C'est le piège classique. Quand il y a interaction, on étudie les **effets simples** : l'effet d'un facteur **à chaque niveau** de l'autre. Ici, l'emballage joue sur les deux canaux, mais très différemment : gain Coffret − Kraft de 12,3 € sur le Site ($F=7{,}1$, $p=0{,}003$) et de 26,3 € sur Réseaux ($F=42{,}1$, $p<0{,}0001$).
+On lit le tableau **de bas en haut** : on teste d'abord l'**interaction**. Si elle est significative, l'interprétation des effets principaux devient **trompeuse**, car un effet principal est une moyenne sur l'autre facteur, qui peut cacher des effets de signes ou d'ampleurs différents. Ici, l'interaction est significative ; l'effet de l'emballage est très fort. En revanche, l'effet principal du **canal** est quasiment nul : ce n'est pas que le canal n'a aucune importance (il joue sur l'effet du coffret), c'est que, **en moyenne sur les emballages**, les deux canaux se compensent. C'est le piège classique. Quand il y a interaction, on étudie les **effets simples** : l'effet d'un facteur **à chaque niveau** de l'autre. Ici, l'emballage joue sur les deux canaux, mais très différemment : gain Coffret − Kraft de 12,3 \$ sur le Site ($F=7{,}1$, $p=0{,}003$) et de 26,3 \$ sur Réseaux ($F=42{,}1$, $p<0{,}0001$).
 
 
 > ⚠️ **Plans déséquilibrés.** Ici, chaque case contient 10 observations (plan **équilibré**) : les sommes de carrés sont uniques et les facteurs « orthogonaux ». Quand les effectifs diffèrent selon les cases, la décomposition dépend de l'ordre des facteurs (sommes de carrés de type I, II ou III). Préférez alors l'interprétation par les **coefficients du modèle** et des tests ciblés plutôt que la lecture mécanique du tableau d'ANOVA. C'est une raison de plus de **planifier des plans équilibrés**.
@@ -7928,7 +7942,7 @@ $$\lambda=\frac{\sum_i n_i\tau_i^2}{\sigma^2}=N f^2,$$
 
 où $f=\sqrt{\sum_i\tau_i^2/k}\,/\,\sigma$ est l'effet de Cohen (8.2.7). La puissance est $\mathbb P\left(F>F_{1-\alpha}\right)$ sous cette loi.
 
-Reprenons l'expérience de la vitrine **telle qu'elle a été planifiée** : moyennes vraies 200, 215, 240 et 205 €, écart-type $\sigma=30$ €, 12 jours par agencement.
+Reprenons l'expérience de la vitrine **telle qu'elle a été planifiée** : moyennes vraies 200, 215, 240 et 205 \$, écart-type $\sigma=30$ \$, 12 jours par agencement.
 
 
 La puissance **prévue** était d'environ **83 %** : la formule (loi de Fisher non centrale), `statsmodels` et la simulation (5 000 expériences rejouées) s'accordent à quelques millièmes près. Avec l'effet que la gérante espérait, l'expérience de 12 jours par agencement était donc **bien dimensionnée**. Le $p=0{,}036$ observé, proche du seuil, n'a rien de contradictoire : le $F$ observé (3,10) est simplement inférieur à celui qu'on attend en moyenne avec l'effet espéré (environ $1+\lambda/(k-1)\approx5{,}2$, avec $\lambda=Nf^2\approx12{,}7$) : une fluctuation d'échantillonnage ordinaire, qui arrive environ une fois sur cinq. Et si l'effet réel n'était que **moitié moindre** que celui espéré ?
@@ -7945,7 +7959,7 @@ Avec un effet moitié moindre, la puissance de la même expérience tombe à **2
 
 ### 8.2.11 La même chose en R
 
-Les statisticiens utilisent souvent R pour l'ANOVA. Voici le même calcul, sur le même fichier, avec `aov` et `TukeyHSD`. C'est une bonne habitude de refaire une analyse dans un second logiciel : deux programmes écrits indépendamment qui donnent les mêmes nombres sont une vérification bien plus solide que n'importe quelle relecture. Comparez avec 8.2.3 et 8.2.6 : on doit retrouver $F=3{,}097$ avec $p=0{,}0363$ sur 3 et 44 degrés de liberté, et, pour Tukey, un écart « Par thème − Classique » de 40,7 € avec une $p$ ajustée de 0,025 (les autres comparaisons restant non significatives).
+Les statisticiens utilisent souvent R pour l'ANOVA. Voici le même calcul, sur le même fichier, avec `aov` et `TukeyHSD`. C'est une bonne habitude de refaire une analyse dans un second logiciel : deux programmes écrits indépendamment qui donnent les mêmes nombres sont une vérification bien plus solide que n'importe quelle relecture. Comparez avec 8.2.3 et 8.2.6 : on doit retrouver $F=3{,}097$ avec $p=0{,}0363$ sur 3 et 44 degrés de liberté, et, pour Tukey, un écart « Par thème − Classique » de 40,7 \$ avec une $p$ ajustée de 0,025 (les autres comparaisons restant non significatives).
 
 ```r
 d <- read.csv("donnees/ch08-vitrines.csv", fileEncoding = "UTF-8")
@@ -7967,7 +7981,7 @@ Le tableau d'analyse de variance est identique et `TukeyHSD` redonne les mêmes 
 
 ### 8.2.12 Ce que cachaient les données
 
-Les données étant simulées, nous connaissons la vérité (script `build/donnees_ch08.py`). Pour la vitrine, les moyennes vraies étaient **200, 215, 240 et 205 €** pour Classique, Par couleur, Par thème et Vedette, avec un bruit de 30 €. Les écarts **observés** par rapport à « Classique » dans l'expérience à 48 jours (+28, +41 et +19 € pour Par couleur, Par thème et Vedette) en sont proches mais pas identiques à ceux qui étaient programmés (+15, +40 et +5) : l'erreur d'estimation d'un écart est ici d'environ 14 € (un écart-type), et le hasard a fait **sur-estimer** l'avantage de « Par couleur » et de « Vedette ». Avec 12 jours par groupe, on ne peut espérer que des ordres de grandeur. Dans l'expérience en blocs, les effets vrais étaient $0,\ 15,\ 40,\ 5$ € et les écarts estimés sont +17, +43 et +11 €, avec une erreur d'estimation d'environ 7 €, deux fois plus petite : c'est le gain de précision apporté par les blocs. Pour l'emballage, l'interaction était programmée : le coffret apporte $+10$ € au site mais $+22$ € sur Réseaux.
+Les données étant simulées, nous connaissons la vérité (script `build/donnees_ch08.py`). Pour la vitrine, les moyennes vraies étaient **200, 215, 240 et 205 \$** pour Classique, Par couleur, Par thème et Vedette, avec un bruit de 30 \$. Les écarts **observés** par rapport à « Classique » dans l'expérience à 48 jours (+28, +41 et +19 \$ pour Par couleur, Par thème et Vedette) en sont proches mais pas identiques à ceux qui étaient programmés (+15, +40 et +5) : l'erreur d'estimation d'un écart est ici d'environ 14 \$ (un écart-type), et le hasard a fait **surestimer** l'avantage de « Par couleur » et de « Vedette ». Avec 12 jours par groupe, on ne peut espérer que des ordres de grandeur. Dans l'expérience en blocs, les effets vrais étaient $0,\ 15,\ 40,\ 5$ \$ et les écarts estimés sont +17, +43 et +11 \$, avec une erreur d'estimation d'environ 7 \$, deux fois plus petite : c'est le gain de précision apporté par les blocs. Pour l'emballage, l'interaction était programmée : le coffret apporte $+10$ \$ au site mais $+22$ \$ sur Réseaux.
 
 > ✅ **À retenir.**
 > - L'ANOVA **décompose la variabilité** : $SS_T=SS_B+SS_W$, exactement ; le test $F=MS_B/MS_W\sim\mathcal F(k-1,N-k)$ sous $H_0$ compare variabilité entre et à l'intérieur des groupes.
@@ -8104,7 +8118,7 @@ A:B:C   3.438        2.28  0.170
 ```
 
 
-La colonne « effet » redonne les effets du calcul à la main (au facteur de moyenne près pour $I$). Les écarts-types des effets sont **tous identiques**, comme le prédit le théorème, et valent environ 2,3 commandes (l'erreur pure vaut $s^2=20{,}80$ avec 8 degrés de liberté, soit $s=4{,}56$, et $2s/\sqrt{16}=2{,}28$). Chaque effet a **1 degré de liberté** et la même statistique $t=\text{effet}/\text{ET}$, à $N-8=8$ degrés de liberté (erreur pure). Dans un plan factoriel, la décomposition de la variance de 8.2 devient limpide : la somme de carrés de l'effet $j$ vaut $N\widehat\beta_j^{\,2}=N\cdot(\text{effet}_j/2)^2$ (par exemple $SS_B=725{,}0$ et $SS_A=219{,}8$, contre $166{,}4$ pour l'erreur pure et $1\,396{,}9$ au total ; le tableau d'analyse de variance et cette formule donnent les mêmes valeurs).
+La colonne « effet » redonne les effets du calcul à la main. Les écarts-types des effets sont **tous identiques**, comme le prédit le théorème, et valent environ 2,3 commandes (l'erreur pure vaut $s^2=20{,}80$ avec 8 degrés de liberté, soit $s=4{,}56$, et $2s/\sqrt{16}=2{,}28$). Chaque effet a **1 degré de liberté** et la même statistique $t=\text{effet}/\text{ET}$, à $N-8=8$ degrés de liberté (erreur pure). Dans un plan factoriel, la décomposition de la variance de 8.2 devient limpide : la somme de carrés de l'effet $j$ vaut $N\widehat\beta_j^{\,2}=N\cdot(\text{effet}_j/2)^2$ (par exemple $SS_B=725{,}0$ et $SS_A=219{,}8$, contre $166{,}4$ pour l'erreur pure et $1\,396{,}9$ au total ; le tableau d'analyse de variance et cette formule donnent les mêmes valeurs).
 
 
 ### 8.3.4 Lire l'expérience : quels effets comptent ?
@@ -8129,7 +8143,7 @@ On retrouve la même histoire qu'en 8.1.5 : l'emballage cadeau aide **surtout qu
  1  1        69.2      [63.4 ; 74.9]
 ```
 
-Le meilleur réglage prédit est « emballage cadeau **et** promotion » (69,2 commandes), mais son gain sur « promotion seule » (67,1) n'est que de 2 commandes et les deux intervalles de confiance se chevauchent largement : compte tenu du coût d'un emballage cadeau, la décision n'est pas évidente. C'est précisément le genre de conclusion nuancée que seule la prise en compte de l'interaction permet. (Un détail instructif : l'écart-type résiduel passe de 4,56 dans le modèle complet à 5,29 dans le modèle réduit, parce que les effets retirés, C et BC, sont **réels** même s'ils sont non significatifs : ils rejoignent alors l'erreur. Simplifier un modèle n'est pas gratuit.)
+Le meilleur réglage prédit est « emballage cadeau **et** promotion » (69,2 commandes), mais son gain sur « promotion seule » (67,1) n'est que de 2 commandes et les deux intervalles de confiance se chevauchent largement : compte tenu du coût d'un emballage cadeau, la décision n'est pas évidente. C'est précisément le genre de conclusion nuancée que seule la prise en compte de l'interaction permet. (Un détail instructif : l'écart-type résiduel passe de 4,56 dans le modèle complet à 5,29 dans le modèle réduit, parce que deux des effets retirés, C et BC, sont **réels** même s'ils sont non significatifs : ils rejoignent alors l'erreur. Simplifier un modèle n'est pas gratuit.)
 
 ### 8.3.5 Ce que l'expérience ne détecte pas : la leçon de la puissance
 
@@ -8249,7 +8263,7 @@ Une demi-fraction de résolution IV ($2^{4-1}$ avec $I=ABCD$) est un excellent c
 
 ### 8.4.4 Plus fractionnaire encore : le plan $2^{5-2}$ et le piège de la confusion
 
-Pour cinq facteurs, un plan complet demande 32 essais. Un plan à **8 essais** seulement est possible : on part du plan complet $2^3$ en A, B, C et on **définit deux facteurs de plus** par $D=AB$ et $E=AC$. C'est un plan $2^{5-2}$ (un quart de fraction). Les relations de définition sont $I=ABD$ et $I=ACE$, et **leur produit** $ABD\cdot ACE=A^2BCDE=BCDE$ est aussi une relation :
+Pour cinq facteurs, un plan complet demande 32 essais. Un plan à **8 essais** seulement est possible : on part du plan complet $2^3$ en A, B, C et on **définit deux facteurs de plus** par $D=AB$ et $E=AC$. C'est un plan $2^{5-2}$ (une fraction d'un quart). Les relations de définition sont $I=ABD$ et $I=ACE$, et **leur produit** $ABD\cdot ACE=A^2BCDE=BCDE$ est aussi une relation :
 $$I=ABD=ACE=BCDE.$$
 Le plus court mot a 3 lettres : **résolution III**. Calculons toute la structure de confusion par programme : un effet est confondu avec son produit par chaque mot, et le produit de deux ensembles de lettres est la **différence symétrique** (les lettres communes s'annulent car $L^2=I$).
 
@@ -8290,13 +8304,13 @@ Après le repliement, l'effet de **D** est proche de zéro et celui de l'interac
 
 ### 8.4.5 Optimiser un réglage : les surfaces de réponse
 
-Jusqu'ici, nous cherchions *quels* facteurs comptent. Voici une autre question : **quel réglage donne la meilleure réponse ?** la gérante cuit ses céramiques au four et veut maximiser le **pourcentage de pièces sans défaut**. Deux réglages continus : la **température** (autour de 1 000 °C) et la **durée** (autour de 6 heures). La **méthodologie des surfaces de réponse** (*response surface methodology*) procède par étapes :
+Jusqu'ici, nous cherchions *quels* facteurs comptent. Voici une autre question : **quel réglage donne la meilleure réponse ?** La gérante cuit ses céramiques au four et veut maximiser le **pourcentage de pièces sans défaut**. Deux réglages continus : la **température** (autour de 1 000 °C) et la **durée** (autour de 6 heures). La **méthodologie des surfaces de réponse** (*response surface methodology*) procède par étapes :
 
 1. un plan factoriel à deux niveaux **avec points au centre** pour détecter si la réponse est une surface **plane** (modèle du premier ordre) ou **courbe** ;
 2. si la surface est plane, on suit le **chemin de plus forte pente** (la direction du gradient) jusqu'à ce que la réponse cesse de monter ;
 3. au voisinage de l'optimum, la surface est **courbe** : on ajuste un modèle du **second ordre** (quadratique) avec un plan adapté, le **plan composite centré**, puis on cherche son sommet.
 
-On travaille en **unités codées** : $x_1=(\text{température}-1000)/40$ et $x_2=\text{durée}-6$, de sorte que le centre est $(0,0)$ et le cube vaut $\pm1$. Voici le plan composite centré réalisé : 4 points **factoriels** $(\pm1,\pm1)$, 4 points **axiaux** $(\pm\sqrt2,0)$ et $(0,\pm\sqrt2)$, et **5 répétitions du point central**, soit 13 essais.
+On travaille en **unités codées** : $x_1=(\text{température}-1000)/40$ et $x_2=\text{durée}-6$, de sorte que le centre est $(0,0)$ et que les coins du carré sont en $\pm1$. Voici le plan composite centré réalisé : 4 points **factoriels** $(\pm1,\pm1)$, 4 points **axiaux** $(\pm\sqrt2,0)$ et $(0,\pm\sqrt2)$, et **5 répétitions du point central**, soit 13 essais.
 
 
 > 💡 **Pourquoi ces points ?** Un plan à deux niveaux ne peut pas estimer les termes **quadratiques** $x_1^2$ et $x_2^2$ : $(\pm1)^2=1$ pour tous les points, la colonne est constante. Les **points axiaux** ($\pm\sqrt2$) et **centraux** (0) donnent trois niveaux de chaque facteur, ce qui permet de les estimer. Les **répétitions au centre** servent à estimer l'**erreur pure**, donc à tester la qualité de l'ajustement. Le choix $\alpha=\sqrt2=\sqrt[4]{n_{\text{fact}}}$ rend le plan **rotatable** : la précision de la prédiction ne dépend que de la distance au centre, pas de la direction.
@@ -8304,7 +8318,7 @@ On travaille en **unités codées** : $x_1=(\text{température}-1000)/40$ et $x_
 **Étape 1 : y a-t-il de la courbure ?** Avec les seuls points factoriels et centraux, on compare la moyenne des points factoriels à celle du centre : si la surface était plane, elles seraient égales en moyenne. L'écart-type est estimé par les 5 répétitions du centre.
 
 
-Le centre est **nettement au-dessus** de la moyenne des coins (83,8 % de pièces sans défaut au centre contre 74,1 % aux coins ; avec l'erreur pure estimée sur les 5 répétitions, $s=1{,}15$, la statistique vaut $t=-12{,}5$ et $p=0{,}0002$) : la réponse a un **sommet** à l'intérieur du carré, et un modèle plan serait faux. Inutile de suivre un chemin de plus forte pente : nous sommes déjà près de l'optimum, et il faut un modèle courbe.
+Le centre est **nettement au-dessus** de la moyenne des coins (83,8 % de pièces sans défaut au centre contre 74,1 % aux coins ; avec l'erreur pure estimée sur les 5 répétitions, $s=1{,}15$, la statistique vaut $t=-12{,}5$ et $p=0{,}0002$) : la réponse est **courbe**, et un modèle plan serait faux. Ce test ne prouve que la courbure ; c'est l'analyse de 8.4.7 qui confirmera qu'il y a bien un **sommet** à l'intérieur du domaine. Inutile de suivre un chemin de plus forte pente : nous sommes sans doute déjà près de l'optimum, et il faut un modèle courbe.
 
 ### 8.4.6 Ajuster le modèle quadratique
 
@@ -8330,7 +8344,7 @@ dtype: float64
 ```
 
 
-Les termes quadratiques et le produit $x_1x_2$ sont significatifs ($p<0{,}01$) ; l'effet linéaire de $x_2$ ne l'est pas ($p=0{,}18$). Le modèle explique $R^2=98{,}0\ \%$ de la variabilité, avec un écart-type résiduel $s=1{,}10$ sur 7 degrés de liberté. On le **garde** quand même : par le principe de hiérarchie, on ne retire pas un terme d'ordre 1 si des termes d'ordre supérieur qui le contiennent ($x_2^2$, $x_1x_2$) sont dans le modèle (retirer $\beta_2$ reviendrait à imposer que le sommet soit au centre en $x_2$, ce qui dépend du choix d'origine du codage).
+Les termes quadratiques et le produit $x_1x_2$ sont significatifs ($p<0{,}01$) ; l'effet linéaire de $x_2$ ne l'est pas ($p=0{,}18$). Le modèle explique $R^2=98{,}0\ \%$ de la variabilité, avec un écart-type résiduel $s=1{,}10$ sur 7 degrés de liberté. On le **garde** quand même : par le principe de hiérarchie, on ne retire pas un terme d'ordre 1 si des termes d'ordre supérieur qui le contiennent ($x_2^2$, $x_1x_2$) sont dans le modèle (retirer $\beta_2$ reviendrait à imposer que, pour $x_1=0$, la meilleure durée soit exactement $x_2=0$, une contrainte qui dépend du choix d'origine du codage).
 
 **Le modèle est-il adapté ?** Avec les répétitions au centre, on peut séparer le résidu en **erreur pure** (variabilité entre répétitions) et **défaut d'ajustement** (écart systématique entre le modèle et les moyennes des points) :
 $$SS_{\text{résidu}}=SS_{\text{pur}}+SS_{\text{défaut}},\qquad F=\frac{SS_{\text{défaut}}/(\text{ddl}_{\text{res}}-\text{ddl}_{\text{pur}})}{SS_{\text{pur}}/\text{ddl}_{\text{pur}}}.$$
@@ -8374,7 +8388,7 @@ Sur le domaine carré, l'algorithme retrouve **exactement** la grille $3\times3$
 
 ### 8.4.9 Ce que cachaient les données
 
-- **Plan $2^{4-1}$** : les effets de la demi-fraction (A, B, AB, D) sont proches de ceux du plan complet de 8.3.6, ce qui était attendu car la vérité (effets de $8$, $12$, $-6$, $5$ ; le reste nul) respecte la parcimonie. Les confusions A+BCD, etc. n'ont gêné que parce que les interactions d'ordre 3 sont réellement nulles.
+- **Plan $2^{4-1}$** : les effets de la demi-fraction (A, B, AB, D) sont proches de ceux du plan complet de 8.3.6, ce qui était attendu car la vérité (effets de $8$, $12$, $-6$, $5$ ; le reste nul) respecte la parcimonie. Les confusions A+BCD, etc. n'ont pas gêné, mais seulement parce que les interactions d'ordre 3 sont réellement nulles.
 - **Plan $2^{5-2}$** : nous avions programmé $A=6$, $B=4$, $AB=8$ et $D=0$. La fraction à 8 essais a attribué **à tort** un effet d'environ 8 à D ; le repliement l'a corrigé. La confusion n'est pas un défaut de calcul, c'est une **conséquence logique** du choix des générateurs.
 - **Surface de réponse** : le vrai modèle était $y=84+3x_1+x_2-4x_1^2-6x_2^2+2{,}5x_1x_2$, dont le sommet exact est en $(x_1,x_2)=(0{,}429;\,0{,}173)$, soit environ **1 017 °C** et **6,17 h**, avec un taux maximal de 84,7 %. Le plan à 13 essais a estimé le sommet en $(0{,}441;\,0{,}144)$, soit 1 018 °C et 6,14 h, avec un taux de 84,5 % : à environ 1 °C et 0,03 h de la vérité (1 017 °C, 6,17 h, 84,7 %). Les trois fournées de confirmation (84,1 ; 84,2 ; 83,8) tombent dans l'intervalle de prédiction. Ce niveau de précision est celui d'une expérience **bien conçue et peu bruitée** ($\sigma=0{,}9$) ; avec un bruit plus fort ou moins de répétitions au centre, le sommet estimé aurait été moins précis.
 
@@ -8486,7 +8500,7 @@ Un point sur Terre se repère par sa **latitude** $\varphi$ (de −90° au pôle
 | **Longitude** (°E) | 3,20 | 4,60 | 3,60 | 4,90 | 3,40 | 5,30 | 6,40 | 6,70 | 6,60 | 3,70 |
 
 
-**Piège n° 1 : un degré n'est pas une distance fixe.** Un degré de latitude vaut toujours à peu près 111 km (la Terre est presque une sphère de rayon $R\approx 6371$ km, et $1^\circ=\pi/180$ radian, donc $R\pi/180\approx 111{,}2$ km). Mais les méridiens se **rapprochent** quand on monte vers le pôle : un degré de longitude vaut $111{,}2\times\cos\varphi$ km. À la latitude de nos villes (environ 47°), $\cos 47^\circ\approx0{,}68$ : un degré de longitude ne vaut que **76 km**.
+**Piège n° 1 : un degré n'est pas une distance fixe.** Un degré de latitude vaut toujours à peu près 111 km (la Terre est presque une sphère de rayon $R\approx 6371$ km, et $1^\circ=\pi/180$ radian, donc $R\pi/180\approx 111{,}2$ km). Mais les méridiens se **rapprochent** quand on monte vers le pôle : un degré de longitude vaut $111{,}2\times\cos\varphi$ km. À la latitude des Villes A et B (environ 47°), $\cos 47^\circ\approx0{,}68$ : un degré de longitude ne vaut que **76 km**.
 
 Faisons un calcul à la main pour la Ville A $(47{,}30\,;\,3{,}20)$ et la Ville B $(46{,}90\,;\,4{,}60)$, en prenant leur latitude moyenne $47{,}1^\circ$ (avec $\cos 47{,}1^\circ\approx0{,}681$) :
 
@@ -8543,7 +8557,7 @@ paire  haversine_km  degres_bruts_km  erreur_%  equirect_km  erreur_eq_%
   C-H         242.7            347.5      43.2        244.0          0.6
 ```
 
-Le raccourci « degrés bruts » **surestime** toujours (puisque $\cos\varphi<1$) : l'erreur va de 1 % à 46 % selon la direction du trajet. Elle est la plus forte pour A–G (46 %), un trajet presque exactement est-ouest, et la plus faible pour A–J (0,7 %), qui est surtout nord-sud. La projection équirectangulaire, elle, reste à moins de 2,5 % d'erreur sur toutes ces paires, ce qui est excellent pour une région de cette taille. C'est pour cela que, dans la pratique, on **projette** les coordonnées dans un système plan local, mesuré en mètres ou en kilomètres (le système UTM, par exemple, découpe la Terre en fuseaux de 6° de longitude), puis on travaille avec des distances euclidiennes ordinaires. Pour la suite de ce chapitre, nos zones font 100 km de côté : nous utiliserons directement des coordonnées planes **en kilomètres**.
+Le raccourci « degrés bruts » **surestime** toujours (puisque $\cos\varphi<1$) : l'erreur va de 1 % à 46 % selon la direction du trajet. Elle est la plus forte pour A–G (46 %), un trajet presque exactement est-ouest, et la plus faible pour A–J (0,7 %), qui est surtout nord-sud. La projection équirectangulaire, elle, reste à moins de 2,5 % d'erreur sur toutes ces paires, ce qui est excellent pour une région de cette taille. C'est pour cela que, dans la pratique, on **projette** les coordonnées dans un système plan local, mesuré en mètres ou en kilomètres (le système UTM, par exemple, découpe la Terre en fuseaux de 6° de longitude), puis on travaille avec des distances euclidiennes ordinaires. Pour la suite de ce chapitre, nos domaines d'étude font au plus 100 km de côté : nous utiliserons directement des coordonnées planes **en kilomètres**.
 
 > ⚠️ **À vol d'oiseau n'est pas « en camion ».** Les distances calculées ici sont des distances **à vol d'oiseau**. Entre deux villes, la distance **routière** est plus longue (parfois 30 % de plus), et le temps de trajet dépend de la route. Pour des questions de logistique, la bonne « distance » entre deux points est souvent un temps de parcours, qui n'est pas forcément symétrique ni euclidienne. Les outils de ce chapitre fonctionnent avec n'importe quelle distance… à condition que ses propriétés conviennent (nous y reviendrons aux sections 9.2 et 9.3).
 
@@ -8568,7 +8582,7 @@ Le même principe vaut pour les zones : pour afficher une valeur par zone (donn�
 
 La carte de gauche ne ressemble pas à du « sel et poivre » : on y voit nettement une plage de faibles ventes au sud-est et des plages de fortes ventes au centre et au nord. La carte de droite est bien plus difficile à lire : des points de teintes voisines se côtoient, mais d'autres se mêlent, et l'œil hésite entre structure et hasard. C'est exactement pour cela qu'il faut **chiffrer** l'impression plutôt que de s'y fier. Mais avant, une mise en garde sur le dessin lui-même.
 
-> ⚠️ **Les cartes mentent facilement.** Trois pièges classiques : (1) **la palette**, car une rampe séquentielle (clair → foncé) convient à une quantité ordonnée, et un arc-en-ciel invente des frontières qui n'existent pas ; (2) **les classes**, car découper une valeur continue en cinq paliers « égaux » ou en quantiles change complètement l'image ; (3) **la surface** : une grande zone peu peuplée attire l'œil autant qu'une petite zone très peuplée. Nous reviendrons sur ce dernier point dans le cahier (le *problème de l'unité spatiale modifiable*, exercice 9.7).
+> ⚠️ **Les cartes mentent facilement.** Trois pièges classiques : (1) **la palette**, car une rampe séquentielle (clair → foncé) convient à une quantité ordonnée, et un arc-en-ciel invente des frontières qui n'existent pas ; (2) **les classes**, car découper une valeur continue en cinq paliers « égaux » ou en quantiles change complètement l'image ; (3) **la surface** : une grande zone peu peuplée attire l'œil autant qu'une petite zone très peuplée. Nous reviendrons sur l'effet du découpage en zones dans le cahier (le *problème de l'unité spatiale modifiable*, exercice 9.7).
 
 > ✅ **À retenir.**
 > - L'espace casse l'**indépendance** : des observations proches se ressemblent, les erreurs-types usuelles sont trop optimistes.
@@ -8623,7 +8637,7 @@ La somme sur les frontières vaut 40, donc $\sum_{ij}w_{ij}z_iz_j=2\times40=80$ 
 
 $$I=\frac{9}{24}\times\frac{80}{60}=0{,}5 .$$
 
-Dans l'autre sens, rangeons en **damier** : des 1 et des 9 qui alternent, de sorte que chaque zone n'ait que des voisines très différentes. Ici $\bar y=41/9$, les zones à 1 ont $z=-32/9$, celles à 9 ont $z=+40/9$, chaque frontière relie un 1 à un 9 (produit $-1280/81$), il y a 12 frontières donc $\sum_{ij}w_{ij}z_iz_j=-2\times12\times1280/81$, et $\sum z^2=11520/81$. Tous calculs faits, $I=\frac{9}{24}\times\frac{-30720}{11520}=-1$ : l'autocorrélation négative maximale. Vérifions les deux calculs, puis la version standardisée par ligne.
+Dans l'autre sens, rangeons en **damier** : des 1 et des 9 qui alternent, de sorte que chaque zone n'ait que des voisines très différentes. Ici $\bar y=41/9$, les zones à 1 ont $z=-32/9$, celles à 9 ont $z=+40/9$, chaque frontière relie un 1 à un 9 (produit $-1280/81$), il y a 12 frontières donc $\sum_{ij}w_{ij}z_iz_j=-2\times12\times1280/81$, et $\sum z^2=11520/81$. Tous calculs faits, $I=\frac{9}{24}\times\frac{-30720}{11520}=-1$ : une autocorrélation négative presque maximale. Vérifions les deux calculs, puis la version standardisée par ligne.
 
 ```python
 def moran(y, W):
@@ -8661,10 +8675,10 @@ $$\operatorname{Var}(I)=\frac{n^2S_1-nS_2+3S_0^2}{(n^2-1)S_0^2}-\mathbb E[I]^2,$
 avec $S_1=\frac12\sum_{ij}(w_{ij}+w_{ji})^2$ et $S_2=\sum_i\big(\sum_j w_{ij}+\sum_j w_{ji}\big)^2$. On forme alors $z_I=(I-\mathbb E[I])/\sqrt{\operatorname{Var}(I)}$ et on le compare à une loi normale centrée réduite.
 2. **Permutations.** Plus simple et sans hypothèse de loi : on **mélange** les valeurs sur les zones $B$ fois, on recalcule $I$ à chaque fois, et on regarde où tombe la valeur observée parmi ces $B$ valeurs. C'est le *test de permutation* du volume I (section 3.7.4), appliqué à l'espace. La p-valeur unilatérale pour une autocorrélation positive est $\dfrac{1+\#\{I^*\ge I_{\text{obs}}\}}{B+1}$.
 
-Appliquons-les à nos 144 zones, avec la contiguïté « reine » (8 voisins). Les ventes ont été fabriquées par un **modèle autorégressif spatial** (SAR) : on part de bruits indépendants $e_i$ et on les propage dans l'espace par $z=(I-\rho W)^{-1}e$, de sorte que chaque zone est un reflet de ses voisines, avec une force $\rho=0{,}9$ (le générateur est dans `build/donnees_ch09.py`, et reconstruit pas à pas dans le cahier, application 9.2).
+Appliquons-les à nos 144 zones, avec la contiguïté « reine » (8 voisins). Les ventes ont été fabriquées par un **modèle autorégressif spatial** (SAR) : on part de bruits indépendants $e_i$ et on les propage dans l'espace par $z=(I-\rho W)^{-1}e$ (ici, $I$ est la matrice identité), de sorte que chaque zone est un reflet de ses voisines, avec une force $\rho=0{,}9$ (le générateur est dans `build/donnees_ch09.py`, et reconstruit pas à pas dans le cahier, application 9.2).
 
 
-Nous disposons de deux variables : `ventes_hab` (structurée dans l'espace) et `ventes_bruit` (du bruit indépendant, **sans** structure spatiale ; sa moyenne et son écart-type sont proches de ceux de l'autre variable, sans être identiques). Cette deuxième variable est notre *témoin* : un bon indice doit y voir du hasard.
+Nous disposons de deux variables : `ventes_hab` (structurée dans l'espace) et `ventes_bruit` (du bruit indépendant, **sans** structure spatiale ; sa moyenne et son écart-type sont du même ordre que ceux de l'autre variable, sans être identiques). Cette deuxième variable est notre *témoin* : un bon indice doit y voir du hasard.
 
 ```text
     variable       I      E[I]  ecart_type       z  p_normale  p_permutation  sd_perm
@@ -8672,7 +8686,7 @@ Nous disposons de deux variables : `ventes_hab` (structurée dans l'espace) et `
 ventes_bruit -0.0214 -0.006993     0.04429 -0.3253     0.6275         0.6132  0.04445
 ```
 
-La variable structurée a un indice de Moran nettement positif et une p-valeur proche de la plus petite que l'on puisse obtenir avec $B=9999$ permutations (jamais 0 : le $+1$ au numérateur représente la valeur observée elle-même). Le témoin, lui, est proche de $-1/(n-1)$ et sa p-valeur est élevée. Remarquons aussi que l'écart-type obtenu par permutations est voisin de celui de la formule normale : deux voies, une même conclusion.
+La variable structurée a un indice de Moran nettement positif et une p-valeur égale à la plus petite que l'on puisse obtenir avec $B=9999$ permutations (jamais 0 : le $+1$ au numérateur représente la valeur observée elle-même). Le témoin, lui, est proche de $-1/(n-1)$ et sa p-valeur est élevée. Remarquons aussi que l'écart-type obtenu par permutations est voisin de celui de la formule normale : deux voies, une même conclusion.
 
 > ⚠️ **L'indice ne vaut pas $\rho$.** Nous avons fabriqué les données avec $\rho=0{,}9$, mais $I\ne0{,}9$. Le paramètre $\rho$ d'un modèle SAR et l'indice de Moran mesurent la dépendance **sur des échelles différentes** : $\rho$ gouverne la façon dont un choc se propage de proche en proche, alors que $I$ résume la ressemblance moyenne entre voisines **directes**. Une forte propagation ($\rho$ proche de 1) produit de grandes plages, mais la ressemblance entre deux voisines immédiates reste partielle. Ne comparez jamais $I$ à une probabilité ou à un coefficient du modèle.
 
@@ -8683,7 +8697,7 @@ On voit mieux ce que mesure $I$ avec le **diagramme de Moran** (le nuage de la m
 
 La pente du diagramme est **égale** à l'indice de Moran, comme annoncé. L'histogramme de droite montre la loi de $I$ quand les valeurs sont distribuées au hasard : centrée sur un nombre proche de zéro, avec un étalement de l'ordre de 0,05. La valeur observée est loin à droite de cette loi : le hasard ne produit pas un tel alignement.
 
-**La sensibilité au choix de $W$.** Le résultat dépend-il de notre définition du voisinage ? Recalculons $I$ avec cinq définitions, construites à partir des **distances** entre les centres des zones, ce qui est la façon de faire pour des points dans l'espace quelconques.
+**La sensibilité au choix de $W$.** Le résultat dépend-il de notre définition du voisinage ? Recalculons $I$ avec cinq définitions, construites à partir des **distances** entre les centres des zones, ce qui est la façon de faire pour des points quelconques de l'espace.
 
 ```text
                 definition  voisins_moyens     I  I_temoin  p_permutation
@@ -8720,7 +8734,7 @@ Un seul nombre pour toute la carte ne dit pas **où** se trouvent les îlots. Le
 
 $$I_i=\frac{z_i}{m_2}\sum_j w_{ij}\,z_j,\qquad m_2=\frac1n\sum_k z_k^2 .$$
 
-Avec une matrice standardisée par ligne, la somme des $I_i$ vaut exactement $n\,I$. Chaque $I_i$ est positif quand la zone $i$ et ses voisines sont du même côté de la moyenne. Le signe de $z_i$ et celui de la moyenne voisine $Wz_i$ donnent les **quatre quadrants** du diagramme de Moran :
+Avec une matrice standardisée par ligne, la somme des $I_i$ vaut exactement $n\,I$. Chaque $I_i$ est positif quand la zone $i$ et ses voisines sont du même côté de la moyenne. Le signe de $z_i$ et celui de la moyenne voisine $(Wz)_i$ donnent les **quatre quadrants** du diagramme de Moran :
 
 - **HH** : zone haute entourée de zones hautes (un **îlot de fortes valeurs**) ;
 - **LL** : zone basse entourée de zones basses (un îlot de faibles valeurs) ;
@@ -8734,14 +8748,14 @@ Pour savoir si un $I_i$ est significatif, on utilise une **permutation condition
 ventes_bruit     -0.0214   -0.0214            5                   0   0   0   0   0
 ```
 
-La première colonne vérifie la propriété annoncée : la moyenne des $I_i$ est bien l'indice de Moran global. Sur le témoin, 5 zones sur 144 (3 %, soit à peu près les 5 % attendus du hasard) sortent avec la p-valeur brute : c'est le prix des tests multiples. La correction de Benjamini-Hochberg les écarte **toutes** (0 zone significative). Sur la variable structurée, 49 zones sont significatives avant correction et 35 après : 11 îlots de fortes valeurs (HH), 22 de faibles valeurs (LL) et 2 valeurs atypiques (LH). Regardons la carte des zones significatives.
+La première colonne vérifie la propriété annoncée : la moyenne des $I_i$ est bien l'indice de Moran global. Sur le témoin, 5 zones sur 144 (3 %, soit à peu près les 5 % attendus du hasard) sortent avec la p-valeur brute : c'est le prix des tests multiples. La correction de Benjamini-Hochberg les écarte **toutes** (0 zone significative). Sur la variable structurée, 49 zones sont significatives avant correction et 35 après : 11 zones dans des îlots de fortes valeurs (HH), 22 dans des îlots de faibles valeurs (LL) et 2 valeurs atypiques (LH). Regardons la carte des zones significatives.
 
 
-![Carte des indicateurs locaux de Moran significatifs (Benjamini-Hochberg à 5 %). À gauche, les ventes par habitant : des îlots de fortes (rouge) et de faibles (bleu) valeurs. À droite, le témoin sans structure spatiale : presque rien n'est significatif.](figures/ch09-lisa.png)
+![Carte des indicateurs locaux de Moran significatifs (Benjamini-Hochberg à 5 %). À gauche, les ventes par habitant : des îlots de fortes (rouge) et de faibles (bleu) valeurs. À droite, le témoin sans structure spatiale : aucune zone n'est significative.](figures/ch09-lisa.png)
 
-La carte de gauche **localise** les îlots : l'indice global disait *qu'il y en a*, les indices locaux disent *où*. À droite, le témoin est quasiment vide.
+La carte de gauche **localise** les îlots : l'indice global disait *qu'il y en a*, les indices locaux disent *où*. À droite, la carte du témoin est vide.
 
-> ⚠️ **Deux précautions.** (1) Les indices locaux ne sont **pas indépendants** (zones voisines partagent des voisines), donc le taux de faux positifs effectif est mal maîtrisé même avec la correction de Benjamini-Hochberg : on considère les zones signalées comme des **pistes à examiner**, pas comme des découvertes. (2) Les zones **en bordure** de la carte ont moins de voisines : leurs indices sont plus bruités (nous le mesurons dans le cahier, exercice 9.8).
+> ⚠️ **Deux précautions.** (1) Les indices locaux ne sont **pas indépendants** (des zones voisines partagent des voisines), donc le taux de faux positifs effectif est mal maîtrisé même avec la correction de Benjamini-Hochberg : on considère les zones signalées comme des **pistes à examiner**, pas comme des découvertes. (2) Les zones **en bordure** de la carte ont moins de voisines : leurs indices sont plus bruités (nous le mesurons dans le cahier, exercice 9.8).
 
 ### 9.2.5 Pourquoi cela compte : la régression qui voit des relations qui n'existent pas
 
@@ -8808,9 +8822,9 @@ la moitié de l'écart quadratique moyen entre deux mesures séparées par $h$. 
 
 Avec $n$ points, l'estimateur classique de la semi-variance à la distance $h$ est
 
-$$\hat\gamma(h)=\frac{1}{2N(h)}\sum_{(i,j)\in N(h)}(z_i-z_j)^2,$$
+$$\hat\gamma(h)=\frac{1}{2\,|N(h)|}\sum_{(i,j)\in N(h)}(z_i-z_j)^2,$$
 
-où $N(h)$ est l'ensemble des paires dont la distance est « à peu près » $h$ (on découpe les distances en **classes** de largeur fixe) et $N(h)$ leur nombre. Nous l'avons programmé (cahier, application 9.4) et validé d'abord sur les quatre points ci-dessus : voici sa sortie, avec le nombre de paires de chaque classe.
+où $N(h)$ est l'ensemble des paires dont la distance est « à peu près » $h$ (on découpe les distances en **classes** de largeur fixe) et $|N(h)|$ leur nombre. Nous l'avons programmé (cahier, application 9.4) et validé d'abord sur les quatre points ci-dessus : voici sa sortie, avec le nombre de paires de chaque classe.
 
 ```text
   h  gamma  paires
@@ -8844,7 +8858,7 @@ Le tableau montre un variogramme qui **monte puis se stabilise** : le comporteme
 
 ### 9.3.3 Modèles de variogramme et ajustement
 
-Une courbe en escalier de 10 points ne peut pas servir directement : il faut une **fonction** $\gamma(h)$ pour toute distance $h$, et pas n'importe laquelle : elle doit garantir qu'une variance calculée avec elle n'est jamais négative (on dit que $-\gamma$ doit être *conditionnellement définie positive*). On ne choisit donc pas une courbe au hasard : on utilise une famille de modèles **valides**. Trois sont standard, avec $c_0$ la pépite, $c$ le palier partiel (palier total $c_0+c$) et $a$ le paramètre de portée :
+Une série de 10 points ne peut pas servir directement : il faut une **fonction** $\gamma(h)$ pour toute distance $h$, et pas n'importe laquelle : elle doit garantir qu'une variance calculée avec elle n'est jamais négative (on dit que $-\gamma$ doit être *conditionnellement définie positive*). On ne choisit donc pas une courbe au hasard : on utilise une famille de modèles **valides**. Trois sont standard, avec $c_0$ la pépite, $c$ le palier partiel (palier total $c_0+c$) et $a$ le paramètre de portée :
 
 | Modèle | $\gamma(h)$ pour $h>0$ | Portée pratique | Allure près de l'origine |
 |---|---|---|---|
@@ -8852,9 +8866,9 @@ Une courbe en escalier de 10 points ne peut pas servir directement : il faut une
 | **Exponentiel** | $c_0+c\,(1-e^{-h/a})$ | $3a$ (95 % du palier) | linéaire |
 | **Gaussien** | $c_0+c\,(1-e^{-(h/a)^2})$ | $\sqrt3\,a$ | **parabolique** (très lisse) |
 
-La **portée pratique** est la distance où le variogramme atteint 95 % de son palier. Elle vaut $a$ pour le modèle sphérique, $3a$ pour l'exponentiel (qui n'atteint jamais exactement son palier) et $\sqrt 3\,a$ pour le gaussien. Le comportement près de l'origine traduit la régularité du phénomène : un variogramme linéaire correspond à un champ continu mais rugueux, un variogramme parabolique à un champ très lisse.
+La **portée pratique** est la distance où le variogramme atteint 95 % de son palier. Par convention, elle vaut $a$ pour le modèle sphérique (qui atteint alors exactement son palier), $3a$ pour l'exponentiel (qui n'atteint jamais exactement son palier) et $\sqrt 3\,a$ pour le gaussien. Le comportement près de l'origine traduit la régularité du phénomène : un variogramme linéaire correspond à un champ continu mais rugueux, un variogramme parabolique à un champ très lisse.
 
-Pour ajuster un modèle, on cherche $(c_0,c,a)$ qui rapprochent le modèle des points empiriques par **moindres carrés pondérés**. Les classes contenant beaucoup de paires sont plus fiables et celles où $\gamma$ est petit ont une variance plus faible, d'où les poids (de Cressie) $N(h)/\gamma_{\text{modèle}}(h)^2$ : on minimise $\sum_k N_k\big(\hat\gamma_k/\gamma_k(\theta)-1\big)^2$.
+Pour ajuster un modèle, on cherche $(c_0,c,a)$ qui rapprochent le modèle des points empiriques par **moindres carrés pondérés**. Les classes contenant beaucoup de paires sont plus fiables et celles où $\gamma$ est petit ont une variance plus faible, d'où les poids (de Cressie) $|N(h)|/\gamma_{\text{modèle}}(h)^2$. En notant $N_k$ le nombre de paires de la classe $k$, on minimise $\sum_k N_k\big(\hat\gamma_k/\gamma_k(\theta)-1\big)^2$.
 
 ```text
      modele  pepite  palier_partiel  palier_total  param_a  portee_pratique_km  critere
@@ -8866,7 +8880,7 @@ exponentiel   0.038           1.277         1.315    8.136              24.407  
 Les trois modèles proposent un **palier total** voisin (entre 1,28 et 1,32), mais des décompositions différentes entre pépite et portée : le modèle exponentiel trouve presque une pépite nulle et une portée pratique d'environ 24 km, le gaussien une pépite de 0,39 et une portée de 18 km. Leurs **critères** d'ajustement sont très proches (47,2 pour l'exponentiel, 48,1 et 48,4 pour les deux autres) : l'exponentiel est légèrement meilleur, mais **les données ne permettent pas de trancher** entre les formes. Regardons-les sur la figure.
 
 
-![Variogramme empirique (points, taille proportionnelle au nombre de paires) et trois modèles ajustés. La ligne pointillée est la variance empirique des données, voisine du palier.](figures/ch09-variogramme.png)
+![Variogramme empirique (points, dont la taille croît avec le nombre de paires) et trois modèles ajustés. La ligne pointillée est la variance empirique des données, voisine du palier.](figures/ch09-variogramme.png)
 
 > 🧪 **La vérité terrain.** Les données sont simulées : nous connaissons la bonne réponse. C'est un champ de covariance exponentielle $C(h)=1{,}0\,e^{-h/12}$, soit un palier partiel $c=1{,}0$ et un paramètre $a=12$ (portée pratique 36 km), observé avec une **pépite** de $0{,}4$ (palier total $1{,}4$). Comparons avec la ligne « exponentiel » du tableau : le **palier total** est bien retrouvé (1,32 contre 1,4), mais la **pépite** est très sous-estimée (0,04 contre 0,4) et la **portée pratique** aussi (24 km contre 36 km). Ce qui est facile à estimer, c'est la variance totale ; ce qui est difficile, c'est sa répartition entre bruit de mesure et dépendance spatiale. La suite montre que ce n'est pas une particularité de notre tirage.
 
@@ -8881,7 +8895,7 @@ portee_pratique    36.0    28.92      15.88      52.00
 palier_total        1.4     1.38       1.05       1.63
 ```
 
-> ⚠️ **Ce qu'il faut retenir de cette expérience.** Sur 30 tirages, le palier total est estimé avec une assez bonne précision (médiane 1,38 pour une vérité de 1,4), mais la pépite varie de 0,10 à 0,54 (entre le 10e et le 90e percentile) et la portée pratique de 16 à 52 km, pour des vérités de 0,4 et 36 km. La **médiane** de la portée pratique (29 km) est elle-même inférieure à la vérité : l'ajustement a tendance à la sous-estimer. Notre tirage (pépite 0,04, portée 24 km) est dans la queue basse de la distribution, sans être aberrant. Même avec 200 points, les paramètres du variogramme sont donc **peu précis** : la pépite et la portée sont particulièrement difficiles à identifier, parce que l'une et l'autre se jouent dans les toutes premières classes de distance, qui contiennent peu de paires. Ce n'est pas un défaut du programme, c'est la nature du problème. Deux conséquences pratiques : (1) ne jamais donner un variogramme ajusté comme un fait certain, (2) comme nous le verrons, le **krigeage** est heureusement assez peu sensible aux petites erreurs de variogramme.
+> ⚠️ **Ce qu'il faut retenir de cette expérience.** Sur 30 tirages, le palier total est estimé avec une assez bonne précision (médiane 1,38 pour une vérité de 1,4), mais la pépite varie de 0,10 à 0,54 (entre le 10e et le 90e percentile) et la portée pratique de 16 à 52 km, pour des vérités de 0,4 et 36 km. La **médiane** de la portée pratique (29 km) est elle-même inférieure à la vérité : l'ajustement a tendance à la sous-estimer. La pépite de notre tirage (0,04) est dans la queue basse de la distribution ; sa portée (24 km), un peu sous la médiane, est tout à fait ordinaire. Même avec 200 points, les paramètres du variogramme sont donc **peu précis** : la pépite et la portée sont particulièrement difficiles à identifier, parce que l'une et l'autre se jouent dans les toutes premières classes de distance, qui contiennent peu de paires. Ce n'est pas un défaut du programme, c'est la nature du problème. Deux conséquences pratiques : (1) ne jamais donner un variogramme ajusté comme un fait certain, (2) comme nous le verrons, le **krigeage** est heureusement assez peu sensible aux petites erreurs de variogramme.
 
 ### 9.3.4 Le krigeage : la meilleure moyenne pondérée
 
@@ -8901,9 +8915,9 @@ La contrainte $\sum\lambda_i=1$ garantit que le prédicteur est **sans biais** q
 >
 > (Pour la variance : $\Gamma\lambda=\gamma_0-m\mathbf 1$ donne $\lambda^\top\Gamma\lambda=\lambda^\top\gamma_0-m$, donc $\sigma_K^2=2\lambda^\top\gamma_0-(\lambda^\top\gamma_0-m)=\lambda^\top\gamma_0+m$.)
 
-Trois choses à remarquer dans ce système. (1) Les poids dépendent **des distances entre les points de mesure** (la matrice $\Gamma$, qui sait que deux points voisins sont redondants) *et* de la distance de chaque point à la cible ($\gamma_0$) : on n'est pas une simple pondération par l'inverse de la distance. (2) La variance de krigeage $\sigma_K^2$ ne dépend **que de la géométrie et du variogramme**, pas des valeurs mesurées. (3) Le système est linéaire de taille $(n+1)$ : un seul appel à `numpy.linalg.solve`.
+Trois choses à remarquer dans ce système. (1) Les poids dépendent **des distances entre les points de mesure** (la matrice $\Gamma$, qui sait que deux points voisins sont redondants) *et* de la distance de chaque point à la cible ($\gamma_0$) : c'est plus qu'une simple pondération par l'inverse de la distance. (2) La variance de krigeage $\sigma_K^2$ ne dépend **que de la géométrie et du variogramme**, pas des valeurs mesurées. (3) Le système est linéaire de taille $(n+1)$ : un seul appel à `numpy.linalg.solve`.
 
-**Un exemple à la main.** Prenons le cas le plus simple : une dimension, un variogramme **linéaire** $\gamma(h)=h$, deux points de mesure à $x=0$ (valeur 10) et $x=3$ (valeur 16), et une cible à $x=1$. Alors $\Gamma=\begin{pmatrix}0&3\\3&0\end{pmatrix}$ et $\gamma_0=(1,2)^\top$. Le système s'écrit $3\lambda_2+m=1$, $3\lambda_1+m=2$, $\lambda_1+\lambda_2=1$. En soustrayant les deux premières équations, $3(\lambda_1-\lambda_2)=1$, donc $\lambda_1=\tfrac23$, $\lambda_2=\tfrac13$ et $m=0$. La prédiction vaut $\tfrac23\times10+\tfrac13\times16=12$ et la variance $\lambda^\top\gamma_0+m=\tfrac23+\tfrac23+0=\tfrac43$. Ce résultat porte un enseignement : **dans ce cas particulier, le krigeage est l'interpolation linéaire** (de 10 à 16 en trois km, soit 12 à 1 km). Vérifions-le en quelques lignes : le système bordé se construit par blocs et se résout d'un seul appel.
+**Un exemple à la main.** Prenons le cas le plus simple : une dimension, un variogramme **linéaire** $\gamma(h)=h$, deux points de mesure à $x=0$ (valeur 10) et $x=3$ (valeur 16), et une cible à $x=1$. Alors $\Gamma=\begin{pmatrix}0&3\\3&0\end{pmatrix}$ et $\gamma_0=(1,2)^\top$. Le système s'écrit $3\lambda_2+m=1$, $3\lambda_1+m=2$, $\lambda_1+\lambda_2=1$. En soustrayant la première équation de la deuxième, $3(\lambda_1-\lambda_2)=1$, donc $\lambda_1=\tfrac23$, $\lambda_2=\tfrac13$ et $m=0$. La prédiction vaut $\tfrac23\times10+\tfrac13\times16=12$ et la variance $\lambda^\top\gamma_0+m=\tfrac23+\tfrac23+0=\tfrac43$. Ce résultat porte un enseignement : **dans ce cas particulier, le krigeage est l'interpolation linéaire** (de 10 à 16 en trois km, soit 12 à 1 km). Vérifions-le en quelques lignes : le système bordé se construit par blocs et se résout d'un seul appel.
 
 
 ```python
@@ -8940,7 +8954,7 @@ Les poids les plus forts reviennent aux livraisons **les plus proches** de la ci
 
 ### 9.3.5 Une carte de prédiction et une carte d'incertitude
 
-Prédisons maintenant en chacun des 625 points d'une grille régulière (le jeu `verite` contient aussi le **vrai** champ en ces points, grâce à la simulation) et comparons à trois alternatives : la **moyenne globale**, la méthode de l'**inverse de la distance au carré** (IDW, une moyenne pondérée sans variogramme) et le krigeage.
+Prédisons maintenant en chacun des 625 points d'une grille régulière (le jeu `verite` contient aussi le **vrai** champ en ces points, grâce à la simulation) et comparons trois méthodes : la **moyenne globale**, la méthode de l'**inverse de la distance au carré** (IDW, une moyenne pondérée sans variogramme) et le krigeage.
 
 ```text
 RMSE par rapport au VRAI champ sur les 625 points de la grille :
@@ -9013,9 +9027,9 @@ tendance estimée par régression :  [ 4.325e+00  4.200e-02 -3.000e-03] (constan
 **Si le phénomène dépend de la direction** (*anisotropie*) : un délai peut varier plus vite le long d'un axe routier que perpendiculairement. On le détecte en calculant des variogrammes **directionnels** (en ne gardant que les paires orientées dans une direction, à une tolérance d'angle près). S'ils diffèrent, un variogramme unique est inadapté.
 
 
-![À gauche : variogramme des délais sans tendance (vert), avec une tendance linéaire ajoutée (rouge, qui ne se stabilise pas), et après retrait de la tendance par régression (bleu). À droite : variogrammes directionnels est-ouest et nord-sud, comparés au variogramme toutes directions confondues.](figures/ch09-limites-variogramme.png)
+![À gauche : variogramme des délais sans tendance (vert, presque caché sous le bleu), avec une tendance linéaire ajoutée (rouge, qui ne se stabilise pas), et après retrait de la tendance par régression (bleu). À droite : variogrammes directionnels est-ouest et nord-sud, comparés au variogramme toutes directions confondues.](figures/ch09-limites-variogramme.png)
 
-À gauche, la tendance non retirée fait monter le variogramme bien au-delà du palier (de 0,84 à 3,29 entre 8 et 67 km), alors que le retrait de la tendance par régression redonne une courbe presque identique à celle sans tendance. La régression retrouve d'ailleurs la tendance ajoutée : une pente de 0,042 jour par km vers l'est pour 0,04 en vérité, et une pente nulle (−0,003) vers le nord. À droite, les deux directions **ne sont pas superposées** : la courbe nord-sud est au-dessus de la courbe est-ouest à toutes les distances. Faut-il y voir de l'**anisotropie** ? Avec des données réelles, on ne peut pas le savoir d'emblée : des variogrammes directionnels sont calculés sur des secteurs d'angle étroits, donc sur **moins de paires**, et sont bruités. La bonne démarche est de **calibrer** ce que le hasard seul produit. Résumons l'écart par un rapport moyen $\gamma_{\text{N-S}}/\gamma_{\text{E-O}}$ sur les classes de distance, puis calculons le même rapport sur 60 jeux simulés **isotropes** (le même processus, 60 autres graines).
+À gauche, la tendance non retirée fait monter le variogramme bien au-delà du palier (de 0,84 à 3,29 entre 8 et 67 km), alors que le retrait de la tendance par régression redonne une courbe presque identique à celle sans tendance. La régression retrouve d'ailleurs la tendance ajoutée : une pente de 0,042 jour par km vers l'est pour 0,04 en vérité, et une pente presque nulle (−0,003) vers le nord. À droite, les deux directions **ne sont pas superposées** : la courbe nord-sud est au-dessus de la courbe est-ouest à toutes les distances. Faut-il y voir de l'**anisotropie** ? Avec des données réelles, on ne peut pas le savoir d'emblée : des variogrammes directionnels sont calculés sur des secteurs d'angle étroits, donc sur **moins de paires**, et sont bruités. La bonne démarche est de **calibrer** ce que le hasard seul produit. Résumons l'écart par un rapport moyen $\gamma_{\text{N-S}}/\gamma_{\text{E-O}}$ sur les classes de distance, puis calculons le même rapport sur 60 jeux simulés **isotropes** (le même processus, 60 autres graines).
 
 ```text
 rapport N-S / E-O observé : 1.243
@@ -9055,7 +9069,7 @@ Pour reconnaître un écart au hasard, il faut d'abord définir le hasard. Un se
 
 La propriété 3 est la plus utile en pratique : fabriquer un semis aléatoire sur une fenêtre, c'est tirer $n$ points uniformes. Le CSR est notre **hypothèse nulle** : aucune attraction, aucune répulsion entre points, et la même densité partout. Les deux écarts typiques sont l'**agrégat** (points groupés en paquets) et la **régularité** (points qui se repoussent, avec une distance minimale entre eux).
 
-Fabriquons trois semis de la même fenêtre de $10\times10$ km (100 km²) autour de la boutique, de 75 à 100 adresses de clients chacun (le nombre de points de l'agrégé est lui-même aléatoire) :
+Fabriquons trois semis dans la même fenêtre de $10\times10$ km (100 km²) autour de la boutique, de 75 à 100 adresses de clients chacun (le nombre de points de l'agrégé est lui-même aléatoire) :
 
 - un semis **aléatoire** (CSR) de 100 points uniformes ;
 - un semis **agrégé**, par un processus de **Thomas** : des « centres » (des quartiers, des abonnés d'un même influenceur) tombent au hasard, puis chaque centre engendre un nombre de clients de loi de Poisson, répartis autour de lui selon une loi normale ;
@@ -9114,7 +9128,7 @@ comptages par case du semis agrégé (4 x 4) :
 
 Le test distingue bien les trois cas : le semis **agrégé** a une statistique très élevée (VMR bien supérieur à 1, p-valeur d'agrégation minuscule), le semis **régulier** une statistique très faible (VMR très inférieur à 1, p-valeur de régularité minuscule) et le semis **aléatoire** une valeur banale.
 
-> ⚠️ **Les limites du test des quadrats.** (1) Le résultat dépend de la **taille des cases** : un agrégat de 1 km de diamètre passe inaperçu avec des cases de 5 km. Le test est un test **à une échelle**. (2) Il ne retient que les comptages et jette l'information de **position** à l'intérieur de chaque case. (3) La loi du $\chi^2$ n'est qu'une approximation quand les comptages sont petits. Les méthodes à base de **distances**, qui suivent, n'ont pas ces défauts.
+> ⚠️ **Les limites du test des quadrats.** (1) Le résultat dépend de la **taille des cases** : un agrégat de 1 km de diamètre peut passer inaperçu avec des cases de 5 km. Le test est un test **à une échelle**. (2) Il ne retient que les comptages et jette l'information de **position** à l'intérieur de chaque case. (3) La loi du $\chi^2$ n'est qu'une approximation quand les comptages sont petits. Les méthodes à base de **distances**, qui suivent, n'ont pas ces défauts.
 
 ### 9.4.3 Le plus proche voisin : l'indice de Clark-Evans
 
@@ -9137,7 +9151,7 @@ formule naïve (plan infini)         0.5000            0.0261
 formule de Donnelly                 0.5222            0.0291
 ```
 
-La formule naïve sous-estime la moyenne (0,500 contre 0,523 simulé : près de 5 % d'écart) et l'écart-type ; celle de Donnelly colle à la simulation. Appliquons l'indice de Clark-Evans aux trois semis avec les deux versions, et ajoutons une troisième voie, qui évite toute formule : une **p-valeur de Monte-Carlo**. On simule $B=999$ semis CSR de même taille dans la **même fenêtre** et l'on regarde où tombe notre $\bar d$ : l'effet de bord est automatiquement pris en compte, puisque les semis simulés le subissent aussi.
+La formule naïve sous-estime la moyenne (0,500 contre 0,522 simulé : un peu plus de 4 % d'écart) et l'écart-type ; celle de Donnelly colle à la simulation. Appliquons l'indice de Clark-Evans aux trois semis avec les deux versions, et ajoutons une troisième voie, qui évite toute formule : une **p-valeur de Monte-Carlo**. On simule $B=999$ semis CSR de même taille dans la **même fenêtre** et l'on regarde où tombe notre $\bar d$ : l'effet de bord est automatiquement pris en compte, puisque les semis simulés le subissent aussi.
 
 ```text
                         n  d_moyen  R (naïf)  R (Donnelly)  z (Donnelly)  p (Donnelly)  p (Monte-Carlo)
@@ -9148,7 +9162,7 @@ régulier (inhibition) 100    0.829     1.658         1.587         10.53     6.
 
 Les trois voies s'accordent pour le semis agrégé (R très inférieur à 1) et pour le semis régulier (R supérieur à 1). Pour le semis aléatoire, le R naïf vaut un peu plus de 1 et pourrait faire croire à une légère régularité : c'est le biais de bord. Avec la correction de Donnelly, il est ramené près de 1.
 
-**La fonction $G$ entière.** L'indice de Clark-Evans résume toutes les distances par leur moyenne. On peut regarder la **fonction de répartition empirique** de $d_i$, $\hat G(r)=\frac1n\#\{i:d_i\le r\}$, et la comparer à la courbe théorique $1-e^{-\lambda\pi r^2}$, avec une **enveloppe de Monte-Carlo** : un bandeau qui contient 95 % des courbes obtenues sur des semis CSR simulés. Si notre courbe sort du bandeau, le hasard complet est mis en défaut. Une courbe $\hat G$ qui **monte plus vite** que le hasard indique des voisins plus proches que prévu (agrégat) ; une courbe qui monte **plus lentement** indique de la répulsion.
+**La fonction $G$ entière.** L'indice de Clark-Evans résume toutes les distances par leur moyenne. On peut regarder la **fonction de répartition empirique** de $d_i$, $\hat G(r)=\frac1n\#\{i:d_i\le r\}$, et la comparer à la courbe théorique $1-e^{-\lambda\pi r^2}$, avec une **enveloppe de Monte-Carlo** : un bandeau qui, à chaque $r$, contient 95 % des courbes obtenues sur des semis CSR simulés. Si notre courbe sort du bandeau, le hasard complet est mis en défaut. Une courbe $\hat G$ qui **monte plus vite** que le hasard indique des voisins plus proches que prévu (agrégat) ; une courbe qui monte **plus lentement** indique de la répulsion.
 
 ```text
                 semis  part des r hors enveloppe
@@ -9173,11 +9187,11 @@ $$K_{\text{CSR}}(r)=\pi r^2.$$
 
 Pour un agrégat, un point typique a **plus** de voisins que prévu à toutes les petites distances : $K(r)>\pi r^2$. Pour un semis régulier, il en a **moins** : $K(r)<\pi r^2$. On préfère tracer la version « stabilisée » $\;L(r)-r=\sqrt{K(r)/\pi}-r$, qui vaut 0 sous le CSR et dont la variance est à peu près constante en $r$. L'estimateur naïf est $\hat K(r)=\dfrac{A}{n(n-1)}\sum_{i\ne j}\mathbf 1\{d_{ij}\le r\}$.
 
-> 💡 **Un exemple à la main.** Quatre adresses dans la fenêtre unité ($A=1$) : $(0{,}1;0{,}1)$, $(0{,}2;0{,}1)$, $(0{,}8;0{,}8)$, $(0{,}85;0{,}9)$. Les deux premières sont à $0{,}1$ l'une de l'autre, les deux dernières à $\sqrt{0{,}05^2+0{,}1^2}\approx0{,}112$, les autres paires à plus de $1$. Pour $r=0{,}2$, il y a 2 paires proches, donc 4 couples ordonnés $(i,j)$ avec $i\ne j$ : $\hat K(0{,}2)=\frac{1}{4\times3}\times4=0{,}333$, alors que $\pi r^2=0{,}126$ : le semis est nettement agrégé à cette échelle.
+> 💡 **Un exemple à la main.** Quatre adresses dans la fenêtre unité ($A=1$) : $(0{,}1;0{,}1)$, $(0{,}2;0{,}1)$, $(0{,}8;0{,}8)$, $(0{,}85;0{,}9)$. Les deux premières sont à $0{,}1$ l'une de l'autre, les deux dernières à $\sqrt{0{,}05^2+0{,}1^2}\approx0{,}112$, les autres paires à plus de $0{,}9$. Pour $r=0{,}2$, il y a 2 paires proches, donc 4 couples ordonnés $(i,j)$ avec $i\ne j$ : $\hat K(0{,}2)=\frac{1}{4\times3}\times4=0{,}333$, alors que $\pi r^2=0{,}126$ : le semis est nettement agrégé à cette échelle.
 
 > ⚠️ **L'effet de bord, encore.** Un point proche du bord a une partie de son disque hors de la fenêtre : on y voit mécaniquement moins de voisins, et l'estimateur naïf **sous-estime** $K$ aux grandes distances. La correction la plus simple est la **méthode du bord** (*reduced-sample*) : pour une distance $r$, on ne compte que les points situés à plus de $r$ du bord (leurs disques sont entiers dans la fenêtre), soit $n_r$ points :
 > $$\hat K(r)=\frac{A}{(n-1)\,n_r}\sum_{i:\,b_i\ge r}\#\{j\ne i:\ d_{ij}\le r\},$$
-> où $b_i$ est la distance de $i$ au bord. Elle est sans biais, au prix d'une perte de données quand $r$ grandit : on limite donc $r$ au quart du côté de la fenêtre environ.
+> où $b_i$ est la distance de $i$ au bord. Elle est presque sans biais, au prix d'une perte de données quand $r$ grandit : on limite donc $r$ au quart du côté de la fenêtre environ.
 
 ```text
 K(0,2) de l'exemple à la main : 0.3333 | pi r^2 = 0.1257
@@ -9195,7 +9209,7 @@ régulier (inhibition)        0.7            0.1023                   0.002    -
 
 ![Fonction L(r) − r de Ripley pour les trois semis, avec l'enveloppe de Monte-Carlo (bandeau gris) obtenue sur 499 semis aléatoires de même taille. Au-dessus de 0 : agrégat ; en dessous : régularité.](figures/ch09-ripley.png)
 
-La lecture est la suivante. Le semis **aléatoire** reste dans le bandeau à toutes les distances et sa p-valeur globale est banale. Le semis **agrégé** est très au-dessus du bandeau sur toute la plage, avec une forme caractéristique : l'écart se creuse jusqu'à un **maximum vers 1 km**, une échelle de quelques fois l'étalement $\sigma=0{,}4$ km des paquets, puis décroît quand le disque de rayon $r$ commence à englober plusieurs paquets, dont les voisins ne sont plus « en excès ». Le semis **régulier** est sous le bandeau aux petites distances, avec un **minimum exactement à la distance d'inhibition** (0,7 km). Ce n'est pas un hasard : tant que $r<0{,}7$ km, aucune paire de points n'est à moins de $r$, donc $\hat K(r)=0$ et $L(r)-r=-r$ (la droite descendante de la figure) ; au-delà de 0,7 km, les voisins apparaissent et la courbe remonte vers le bandeau.
+La lecture est la suivante. Le semis **aléatoire** reste dans le bandeau à toutes les distances et sa p-valeur globale est banale. Le semis **agrégé** est très au-dessus du bandeau sur toute la plage, avec une forme caractéristique : l'écart se creuse jusqu'à un **maximum vers 1 km**, une échelle de quelques fois l'étalement $\sigma=0{,}4$ km des paquets, puis décroît quand le disque de rayon $r$ déborde du paquet, vers des endroits moins peuplés où les voisins ne sont plus « en excès ». Le semis **régulier** est sous le bandeau aux petites distances, avec un **minimum exactement à la distance d'inhibition** (0,7 km). Ce n'est pas un hasard : tant que $r<0{,}7$ km, aucune paire de points n'est à moins de $r$, donc $\hat K(r)=0$ et $L(r)-r=-r$ (la droite descendante de la figure) ; au-delà de 0,7 km, les voisins apparaissent et la courbe remonte vers le bandeau.
 
 > ⚠️ **Enveloppe point par point ≠ test global.** Un bandeau à 95 % *en chaque $r$* est dépassé quelque part avec une probabilité bien supérieure à 5 % si l'on regarde de nombreuses distances (c'est le même problème que les tests multiples). Pour **conclure**, utilisez la p-valeur **globale** de la statistique $T$ ; le bandeau sert à **voir** à quelles échelles l'écart se produit.
 
@@ -9269,7 +9283,7 @@ Ce dernier chapitre fixe **l'essentiel** de chaque chapitre du volume, pour pouv
 |---|---|
 | **1. Régression linéaire** | $\hat{\boldsymbol\beta}=(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top\mathbf y$ est une **projection orthogonale** ; Gauss-Markov dit pourquoi c'est le meilleur estimateur linéaire sans biais. Un coefficient se lit « toutes choses égales par ailleurs ». On **vérifie** (résidus, levier, Cook, VIF) avant de **croire** les tests. Choisir un modèle : AIC, BIC, validation croisée, jamais le seul $R^2$. Régulariser (Ridge, Lasso), résister aux aberrations (Huber), tenir compte des groupes (effets mixtes). |
 | **2. GLM** | Une **loi** de la famille exponentielle, un **prédicteur linéaire**, un **lien** : trois choix, un cadre. Estimation par **maximum de vraisemblance** (IRLS). Logistique pour 0/1 (rapport de cotes ≠ risque relatif), Poisson et binomiale négative pour les comptages, Gamma pour les montants, Tweedie pour les montants avec zéros. On vérifie : déviance, résidus, calibration. |
-| **3. Analyse multivariée** | L'**ACP** diagonalise la matrice de covariance : elle *résume*. L'**analyse factorielle** *modélise* des facteurs cachés. **K-means** et classification hiérarchique regroupent sans étiquettes, mais **rendent toujours un résultat, même sur du bruit** : on vérifie par silhouette, stabilité, analyse parallèle. |
+| **3. Analyse multivariée** | L'**ACP** diagonalise la matrice de covariance : elle *résume*. L'**analyse factorielle** *modélise* des facteurs cachés. **K-means** et classification hiérarchique regroupent sans étiquettes, mais **rendent toujours un résultat, même sur du bruit** : on vérifie les axes par l'analyse parallèle, les groupes par la silhouette et la stabilité. |
 | **4. Séries temporelles** | L'ordre des observations compte. **Stationnarité** et **autocorrélation** sont le langage de base ; ARIMA et SARIMA modélisent la mémoire du passé et la saisonnalité. On évalue en **prévoyant des données non vues** (rétro-test), contre un repère naïf. |
 | **5. Survie** | La **censure** rend biaisées les moyennes naïves. $S(t)=e^{-H(t)}$ relie survie, risque et risque cumulé. **Kaplan-Meier** estime la survie sans loi ; **Cox** mesure l'effet de variables sur le risque (hypothèse : risques proportionnels) ; les modèles paramétriques extrapolent. |
 | **6. Bayésien et simulation** | **A posteriori ∝ vraisemblance × a priori.** Monte-Carlo remplace l'intégrale par une moyenne (erreur en $1/\sqrt n$) ; **MCMC** simule les lois qu'on ne sait pas calculer. Un échantillonneur se **diagnostique** ($\hat R$, ESS, traces) ; un modèle se **vérifie** (prédictive a posteriori). |

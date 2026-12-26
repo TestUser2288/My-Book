@@ -1,10 +1,10 @@
 # Chapitre 3 : Analyse multivariée — exercices et applications
 
-> 🧭 Ce chapitre du cahier accompagne le chapitre 3 du livre (ACP, analyse factorielle, classification, et les sections optionnelles sur les correspondances et l'analyse discriminante). Les **applications** reprennent avec le code complet les études que le livre résume ; les **exercices** (14, de ⭐ à ⭐⭐⭐) sont corrigés à la fin. Données utilisées : `enquete_satisfaction.csv` et `clients.csv` du dossier `donnees/`, entièrement simulées. Chaque application et chaque corrigé recharge ses données : on peut les traiter dans n'importe quel ordre.
+> 🧭 Ce chapitre du cahier accompagne le chapitre 3 du livre (ACP, analyse factorielle, classification, et les sections optionnelles sur les correspondances et l'analyse discriminante). Les **applications** reprennent avec le code complet les études que le livre résume ; les **exercices** (14, de ⭐ à ⭐⭐⭐) sont corrigés à la fin. Données utilisées : `enquete_satisfaction.csv` et `clients.csv` du dossier `donnees/`, entièrement simulées. Chaque application recharge ses données. La première fois, exécutez le code dans l'ordre : les importations ne sont faites qu'une fois, et les corrigés 3.4, 3.10 et 3.12 réutilisent des variables des corrigés 3.3 et 3.9.
 
 ## Applications
 
-> 🧭 Les applications reprennent, pas à pas et avec le code complet, les études que le livre ne fait que résumer. Chacune est autonome : elle recharge ses données. Les fonctions écrites dans une application peuvent être réutilisées plus loin dans le cahier.
+> 🧭 Les applications reprennent, pas à pas et avec le code complet, les études que le livre ne fait que résumer. Les fonctions écrites dans une application peuvent être réutilisées plus loin dans le cahier.
 
 ### Application 3.1 — Un indice de satisfaction pour chaque répondante
 
@@ -132,7 +132,7 @@ rachat_12m
 1                     3.80           3.68
 ```
 
-**Lecture.** Les deux échelles sont cohérentes (alpha de 0,74 et 0,78, au-dessus du repère de 0,7). Leur corrélation (0,19) est plus faible que celle des facteurs sous-jacents (0,30) : c'est l'**atténuation par l'erreur de mesure**. Le score « produits » est le mieux corrélé au panier moyen, le score « service » à la durée de la relation ; les clientes qui rachètent sont plus satisfaites sur les deux plans. Ces corrélations sont modestes (entre 0,1 et 0,25) et ne prouvent aucune causalité.
+**Lecture.** Les deux échelles sont cohérentes (alpha de 0,74 et 0,78, au-dessus du repère de 0,7). Leur corrélation (0,19) est plus faible que celle des facteurs sous-jacents (0,30) : c'est l'**atténuation par l'erreur de mesure**. Le score « produits » est le mieux corrélé au panier moyen, le score « service » à la durée de la relation ; les clientes qui rachètent sont plus satisfaites sur les deux plans. Ces corrélations sont modestes (0,24 au plus) et ne prouvent aucune causalité.
 
 **Pour aller plus loin.** L'alpha augmente avec le nombre de questions : calculez l'alpha de l'échelle « produits » en retirant successivement chaque question. Laquelle est la moins utile ?
 
@@ -398,7 +398,7 @@ parts brutes des deux premiers axes : [10.1  8.4] %
 parts corrigées (Benzécri)          : [77.7 15.1] %
 ```
 
-**Lecture.** Le lien canal–panier est massivement significatif ($\chi^2/n\approx0{,}10$) et tient presque entièrement sur le premier axe : Réseaux d'un côté avec les petits paniers, la boutique de l'autre avec les gros. Le lien canal–ville est nul (p = 0,62), mais la carte lui attribue pourtant « 74 % » sur l'axe 1 : un pourcentage d'inertie ne prouve jamais rien, l'inertie totale et le test d'abord. En ACM, l'inertie totale vaut toujours $(J-Q)/Q$ ($2{,}33$ ici) et les pourcentages bruts sont faibles par construction ; la correction de Benzécri donne une image plus réaliste.
+**Lecture.** Le lien canal–panier est massivement significatif ($\chi^2/n\approx0{,}10$) et tient presque entièrement sur le premier axe : Réseaux d'un côté avec les petits paniers, la boutique de l'autre avec les gros. Aucun lien canal–ville n'est détecté (p = 0,62), mais la carte lui attribue pourtant « 74 % » sur l'axe 1 : un pourcentage d'inertie ne prouve jamais rien, l'inertie totale et le test d'abord. En ACM, l'inertie totale vaut toujours $(J-Q)/Q$ ($2{,}33$ ici) et les pourcentages bruts sont faibles par construction ; la correction de Benzécri donne une image plus réaliste.
 
 **Pour aller plus loin.** Calculez les contributions de chaque variable aux axes de l'ACM (celle de la modalité $j$ à l'axe $k$ vaut $c_j G_{jk}^2/\sigma_k^2$) : quelle variable construit l'axe 2 ?
 
@@ -524,7 +524,7 @@ age                    -0.013              -0.013                 -0.013
 
 ### Exercice 3.1 ⭐ — ACP à la main (section 3.1 du livre)
 
-Cinq clientes ont passé $4,\,5,\,6,\,7,\,8$ commandes dans l'année, pour un panier moyen respectif de $4,\,3,\,6,\,7,\,5$ dizaines de €. (a) Centrez les données et calculez la matrice de covariance. (b) Trouvez ses valeurs propres et ses vecteurs propres unitaires. (c) Quelle part de la variance la première composante explique-t-elle ? (d) Calculez les scores des cinq clientes sur cette composante. (e) Vérifiez par le code.
+Cinq clientes ont passé $4,\,5,\,6,\,7,\,8$ commandes dans l'année, pour un panier moyen respectif de $4,\,3,\,6,\,7,\,5$ dizaines de \$. (a) Centrez les données et calculez la matrice de covariance. (b) Trouvez ses valeurs propres et ses vecteurs propres unitaires. (c) Quelle part de la variance la première composante explique-t-elle ? (d) Calculez les scores des cinq clientes sur cette composante. (e) Vérifiez par le code.
 
 ### Exercice 3.2 ⭐ — Lire un éboulis (section 3.1 du livre)
 
@@ -532,7 +532,7 @@ Une ACP normée sur 5 variables a donné les valeurs propres $2{,}6;\ 1{,}1;\ 0{
 
 ### Exercice 3.3 ⭐ — Les unités (section 3.1 du livre)
 
-Dans la table `clients.csv`, on exprime la dépense annuelle en **centimes** de euro au lieu de euros. (a) Que devient la part de variance de la première composante d'une ACP **non standardisée** ? (b) Et d'une ACP **standardisée** ? Justifiez, puis vérifiez par le code.
+Dans la table `clients.csv`, on exprime la dépense annuelle en **cents** de dollar au lieu de dollars. (a) Que devient la part de variance de la première composante d'une ACP **non standardisée** ? (b) Et d'une ACP **standardisée** ? Justifiez, puis vérifiez par le code.
 
 ### Exercice 3.4 ⭐⭐ — Propriétés des scores (section 3.1 du livre)
 
@@ -556,7 +556,7 @@ Une échelle de trois questions standardisées a une corrélation moyenne de $0{
 
 ### Exercice 3.9 ⭐⭐ — K-means : le piège du minimum local (section 3.3 du livre)
 
-Six paniers (en dizaines de €) : $2,\ 3,\ 4,\ 10,\ 12,\ 20$. On cherche $k=2$ groupes. (a) Déroulez l'algorithme de Lloyd à partir des centres $(2;\,20)$ et calculez la variance intra-groupe finale $W$. (b) Recommencez à partir des centres $(2;\,10)$. (c) Comparez les deux solutions : que conclure sur l'algorithme ?
+Six paniers (en dizaines de \$) : $2,\ 3,\ 4,\ 10,\ 12,\ 20$. On cherche $k=2$ groupes. (a) Déroulez l'algorithme de Lloyd à partir des centres $(2;\,20)$ et calculez la variance intra-groupe finale $W$. (b) Recommencez à partir des centres $(2;\,10)$. (c) Comparez les deux solutions : que conclure sur l'algorithme ?
 
 ### Exercice 3.10 ⭐⭐ — Silhouette (section 3.3 du livre)
 
@@ -568,11 +568,11 @@ Quatre clientes $A,B,C,D$ ont les distances deux à deux suivantes : $AB=2$, $AC
 
 ### Exercice 3.12 ⭐⭐⭐ — Une segmentation, ou pas ? (section 3.3 du livre)
 
-La gérante veut des segments de clientes selon deux critères seulement : le nombre de commandes par an et le panier moyen (clientes ayant commandé, variables standardisées). (a) Calculez la silhouette moyenne des k-means pour $k=2,\dots,6$. (b) Évaluez la stabilité (indice de Rand ajusté entre deux ré-estimations sur des échantillons bootstrap) du découpage en $k=3$. (c) Que conseillez-vous à la gérante ? Rédigez deux phrases pour elle, sans jargon.
+La gérante veut des segments de clientes selon deux critères seulement : le nombre de commandes par an et le panier moyen (clientes ayant commandé, variables standardisées). (a) Calculez la silhouette moyenne des k-means pour $k=2,\dots,6$. (b) Évaluez la stabilité (indice de Rand ajusté entre la partition de référence et celles ré-estimées sur des échantillons bootstrap) du découpage en $k=3$. (c) Que conseillez-vous à la gérante ? Rédigez quelques phrases pour elle, sans jargon.
 
 ### Exercice 3.13 ⭐⭐ — Analyse discriminante (section 3.5 du livre)
 
-Les clientes à petit panier ont un panier moyen de 40 €, celles à gros panier de 55 €, avec un écart-type de 10 € dans chaque groupe, et les gros paniers représentent 20 % des commandes. (a) À partir de quel panier la règle de Bayes (LDA à une variable) classe-t-elle une commande dans « gros panier » ? (b) Quelle est la probabilité a posteriori d'être un gros panier pour une commande de 55 € ? (c) Commentez : une commande de 55 €, égale à la moyenne du groupe « gros panier », est-elle classée dans ce groupe ?
+Les « petits paniers » valent en moyenne 40 \$ et les « gros paniers » 55 \$, avec un écart-type de 10 \$ dans chaque groupe, et les gros paniers représentent 20 % des commandes. (a) À partir de quel panier la règle de Bayes (LDA à une variable) classe-t-elle une commande dans « gros panier » ? (b) Quelle est la probabilité a posteriori d'être un gros panier pour une commande de 55 \$ ? (c) Commentez : une commande de 55 \$, égale à la moyenne du groupe « gros panier », est-elle classée dans ce groupe ?
 
 ### Exercice 3.14 ⭐⭐⭐ — Analyse des correspondances (section 3.4 du livre)
 
@@ -637,31 +637,31 @@ Kaiser (> 1): 2 | composantes pour 80 % : 3
 
 ### Corrigé 3.3
 
-(a) Multiplier une variable par 100 multiplie sa variance par $10\,000$ : la dépense, qui dominait déjà, **écrase** tout le reste. La première composante, qui expliquait déjà $98{,}8\ \%$ de la variance en euros, en explique alors pratiquement $100\ \%$ (le code arrondit à $1{,}0$) et pointe sur la dépense. (b) Avec la standardisation, chaque variable est divisée par son écart-type : **changer d'unité ne change rien** (la variable standardisée est la même). Les parts de variance sont identiques à celles du 3.1.5.
+(a) Multiplier une variable par 100 multiplie sa variance par $10\,000$ : la dépense, qui dominait déjà, **écrase** tout le reste. La première composante, qui expliquait déjà $98{,}8\ \%$ de la variance en dollars, en explique alors pratiquement $100\ \%$ (le code arrondit à $1{,}0$) et pointe sur la dépense. (b) Avec la standardisation, chaque variable est divisée par son écart-type : **changer d'unité ne change rien** (la variable standardisée est la même). Les parts de variance sont identiques à celles du 3.1.5.
 
 ```python
 import pandas as pd
 c = pd.read_csv("donnees/clients.csv")
 cols = ["age", "nb_commandes_an", "panier_moyen", "depense_annuelle", "duree_mois"]
 X0 = c[cols].copy()
-X1 = X0.copy(); X1["depense_annuelle"] = X1["depense_annuelle"] * 100        # en centimes
+X1 = X0.copy(); X1["depense_annuelle"] = X1["depense_annuelle"] * 100        # en cents
 
 def parts(M, standardiser):
     M = (M - M.mean()) / M.std() if standardiser else M - M.mean()
     w = np.sort(np.linalg.eigvalsh(np.cov(M.to_numpy(), rowvar=False)))[::-1]
     return w / w.sum()
 
-print("non standardisé, euros   :", parts(X0, False)[0].round(5))
-print("non standardisé, centimes :", parts(X1, False)[0].round(5))
-print("standardisé, euros       :", parts(X0, True).round(3))
-print("standardisé, centimes     :", parts(X1, True).round(3))
+print("non standardisé, dollars   :", parts(X0, False)[0].round(5))
+print("non standardisé, cents     :", parts(X1, False)[0].round(5))
+print("standardisé, dollars       :", parts(X0, True).round(3))
+print("standardisé, cents         :", parts(X1, True).round(3))
 ```
 <!--sortie-->
 ```text
-non standardisé, euros   : 0.98789
-non standardisé, centimes : 1.0
-standardisé, euros       : [0.442 0.214 0.194 0.125 0.025]
-standardisé, centimes     : [0.442 0.214 0.194 0.125 0.025]
+non standardisé, dollars   : 0.98789
+non standardisé, cents     : 1.0
+standardisé, dollars       : [0.442 0.214 0.194 0.125 0.025]
+standardisé, cents         : [0.442 0.214 0.194 0.125 0.025]
 ```
 
 ### Corrigé 3.4
@@ -696,7 +696,7 @@ cor(variable, composante) = v * sqrt(lambda) ? True
 
 ### Corrigé 3.5
 
-(a) On lit les parts cumulées : $0{,}748$ avec quatre composantes, $0{,}818$ avec cinq : il en faut **cinq**. C'est beaucoup pour huit questions, et c'est instructif : la règle des 80 % est ici bien moins sévère que Kaiser et l'analyse parallèle, qui retiennent deux composantes ; le questionnaire contient deux dimensions nettes, mais chaque question a aussi une grande part de variance qui lui est propre (3.2). (b) La reconstruction avec $k$ composantes a pour erreur $(n-1)\sum_{j>k}\lambda_j$ ; la RMSE par case vaut $\sqrt{\text{erreur}/(np)}$. Avec $0$ composante, on reconstruit chaque case par $0$ (la moyenne des variables standardisées) et l'erreur est la variance totale $(n-1)p$ ; la RMSE vaut alors à peu près $1$ (l'écart-type des variables standardisées). (c) Vérification par le code : avec deux composantes, la RMSE tombe de $1{,}000$ à $0{,}643$, et l'erreur totale ($4\,007{,}5$) coïncide exactement avec la formule.
+(a) On lit les parts cumulées : $0{,}748$ avec quatre composantes, $0{,}818$ avec cinq : il en faut **cinq**. C'est beaucoup pour huit questions, et c'est instructif : la règle des 80 % garde ici bien plus de composantes que Kaiser et l'analyse parallèle, qui en retiennent deux ; le questionnaire contient deux dimensions nettes, mais chaque question a aussi une grande part de variance qui lui est propre (3.2). (b) La reconstruction avec $k$ composantes a pour erreur $(n-1)\sum_{j>k}\lambda_j$ ; la RMSE par case vaut $\sqrt{\text{erreur}/(np)}$. Avec $0$ composante, on reconstruit chaque case par $0$ (la moyenne des variables standardisées) et l'erreur est la variance totale $(n-1)p$ ; la RMSE vaut alors à peu près $1$ (l'écart-type des variables standardisées). (c) Vérification par le code : avec deux composantes, la RMSE tombe de $1{,}000$ à $0{,}643$, et l'erreur totale ($4\,007{,}5$) coïncide exactement avec la formule.
 
 ```python
 q = pd.read_csv("donnees/enquete_satisfaction.csv")
@@ -739,7 +739,7 @@ r23 = 0.15 : l1^2 = 1.28 -> impossible (cas de Heywood)
 
 ### Corrigé 3.7
 
-(a) Communalités : $0{,}49+0{,}09=0{,}58$ ; $0{,}36+0{,}16=0{,}52$ ; $0{,}04+0{,}64=0{,}68$ ; $0{,}09+0{,}49=0{,}58$. (b) Voir le code : $\Lambda^*$ est différente de $\Lambda$ mais communalités et $\Lambda\Lambda^\top$ sont identiques, puisque $\Lambda^*\Lambda^{*\top}=\Lambda TT^\top\Lambda^\top=\Lambda\Lambda^\top$. (c) Comme l'ajustement est strictement le même pour tous les angles, les données **ne peuvent pas choisir** entre « la saturation de la question 1 sur le facteur 1 vaut $0{,}7$ » et « elle vaut $0{,}66$ » : seule la convention de rotation (varimax, etc.) fixe une valeur.
+(a) Communalités : $0{,}49+0{,}09=0{,}58$ ; $0{,}36+0{,}16=0{,}52$ ; $0{,}04+0{,}64=0{,}68$ ; $0{,}09+0{,}49=0{,}58$. (b) Voir le code : $\Lambda^*$ est différente de $\Lambda$ mais communalités et $\Lambda\Lambda^\top$ sont identiques, puisque $\Lambda^*\Lambda^{*\top}=\Lambda TT^\top\Lambda^\top=\Lambda\Lambda^\top$. (c) Comme l'ajustement est strictement le même pour tous les angles, les données **ne peuvent pas choisir** entre « la saturation de la question 1 sur le facteur 1 vaut $0{,}7$ » et « elle vaut $0{,}76$ » : seule la convention de rotation (varimax, etc.) fixe une valeur.
 
 ```python
 Lam = np.array([[0.7, 0.3], [0.6, 0.4], [0.2, 0.8], [0.3, 0.7]])
@@ -838,7 +838,7 @@ average   : fusions (indices) = [[0, 1], [2, 4], [3, 5]], hauteurs = [2.0, 4.0, 
 
 ### Corrigé 3.12
 
-(a) et (b) par le code, ainsi qu'un point de comparaison indispensable : la silhouette qu'obtiendrait un nuage **sans aucun groupe**, mais de même taille et d'asymétrie comparable (variables log-normales, comme le sont le nombre de commandes et le panier). (c) Voir la discussion sous le code.
+(a) et (b) par le code, ainsi qu'un point de comparaison indispensable : la silhouette qu'obtiendrait un nuage **sans aucun groupe**, mais de même taille et lui aussi très asymétrique (variables log-normales, étirées vers la droite comme le nombre de commandes et le panier). (c) Voir la discussion sous le code.
 
 ```python
 from sklearn.cluster import KMeans
@@ -896,23 +896,23 @@ stabilité (k = 3) : ARI moyen = 0.920, minimum = 0.824
 
 ### Corrigé 3.13
 
-(a) Seuil $=\dfrac{40+55}{2}+\dfrac{10^2}{55-40}\ln\dfrac{0{,}8}{0{,}2}=47{,}5+6{,}667\times1{,}386\approx56{,}74$ €. (b) $\mathbb P(\text{gros}\mid55)=\dfrac{0{,}2\,f_{55}(55)}{0{,}8\,f_{40}(55)+0{,}2\,f_{55}(55)}$ : calculé par le code, environ $0{,}435$. (c) **Non** : malgré un panier égal à la moyenne du groupe « gros panier », la commande est classée « petit panier » ($0{,}435<0{,}5$). Les gros paniers étant quatre fois plus rares, il faut une commande plus élevée ($\geq56{,}74$) pour faire basculer la décision : c'est l'effet de la probabilité a priori (3.5.1).
+(a) Seuil $=\dfrac{40+55}{2}+\dfrac{10^2}{55-40}\ln\dfrac{0{,}8}{0{,}2}=47{,}5+6{,}667\times1{,}386\approx56{,}74$ \$. (b) $\mathbb P(\text{gros}\mid55)=\dfrac{0{,}2\,f_{55}(55)}{0{,}8\,f_{40}(55)+0{,}2\,f_{55}(55)}$ : calculé par le code, environ $0{,}435$. (c) **Non** : malgré un panier égal à la moyenne du groupe « gros panier », la commande est classée « petit panier » ($0{,}435<0{,}5$). Les gros paniers étant quatre fois plus rares, il faut une commande plus élevée ($\geq56{,}74$) pour faire basculer la décision : c'est l'effet de la probabilité a priori (3.5.1).
 
 ```python
 from scipy.stats import norm
 mu0, mu1, sig, pi0 = 40, 55, 10, 0.8
 seuil = (mu0 + mu1) / 2 + sig**2 / (mu1 - mu0) * np.log(pi0 / (1 - pi0))
-print("seuil de décision :", round(seuil, 2), "€")
+print("seuil de décision :", round(seuil, 2), "$")
 for x in (50, 55, 60):
     a = pi0 * norm.pdf(x, mu0, sig); b = (1 - pi0) * norm.pdf(x, mu1, sig)
-    print(f"panier de {x} € : P(gros panier | x) = {b / (a + b):.3f}")
+    print(f"panier de {x} $ : P(gros panier | x) = {b / (a + b):.3f}")
 ```
 <!--sortie-->
 ```text
-seuil de décision : 56.74 €
-panier de 50 € : P(gros panier | x) = 0.267
-panier de 55 € : P(gros panier | x) = 0.435
-panier de 60 € : P(gros panier | x) = 0.620
+seuil de décision : 56.74 $
+panier de 50 $ : P(gros panier | x) = 0.267
+panier de 55 $ : P(gros panier | x) = 0.435
+panier de 60 $ : P(gros panier | x) = 0.620
 ```
 
 ### Corrigé 3.14

@@ -380,7 +380,9 @@ Three cases, three lessons. (1) *Few data*: the Bayes factor of 0.78 and the p-v
 > ⚠️ **Caution.** The Bayes factor is very sensitive to the choice of the prior on the parameters. It is hard to compute for complex models (an integral in high dimension). Many Bayesian practitioners prefer predictive tools such as the WAIC below.
 
 **The WAIC: judging a model by its predictions.** The idea: a good model is one that **predicts new data well**. The **WAIC** (*widely applicable information criterion*) estimates out-of-sample predictive quality from the posterior draws alone:
-$$\mathrm{lppd}=\sum_{i=1}^n\log\!\Big(\frac1S\sum_{s=1}^S p(y_i\mid\theta^{(s)})\Big),\qquad p_{\mathrm{WAIC}}=\sum_{i=1}^n\mathrm{Var}_s\big[\log p(y_i\mid\theta^{(s)})\big],\qquad \mathrm{WAIC}=-2\,(\mathrm{lppd}-p_{\mathrm{WAIC}}).$$
+$$\mathrm{lppd}=\sum_{i=1}^n\log\!\Big(\frac1S\sum_{s=1}^S p(y_i\mid\theta^{(s)})\Big),\qquad p_{\mathrm{WAIC}}=\sum_{i=1}^n\mathrm{Var}_s\big[\log p(y_i\mid\theta^{(s)})\big],$$
+
+$$\mathrm{WAIC}=-2\,(\mathrm{lppd}-p_{\mathrm{WAIC}}).$$
 The first term measures the fit to the data (the larger it is, the better the model fits); $p_{\mathrm{WAIC}}$ is the **effective number of parameters**, a penalty that punishes complexity (it is the Bayesian analogue of the AIC penalty, section 1.4). **The smaller the WAIC, the better the model.** Let us compare four models of repurchase, from the simplest to the most complete, all estimated with our MCMC (the criterion is computed from the posterior draws, with no additional fitting):
 
 | model | parameters | $p_{\mathrm{WAIC}}$ | WAIC | AIC (maximum likelihood) |

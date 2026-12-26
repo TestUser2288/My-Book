@@ -11,7 +11,7 @@ Rappelons (volume I, section 3.1.7) que le coefficient de corrélation de Pearso
 - le **tau de Kendall** $\tau$ : la probabilité que deux observations soient « concordantes » (l'une est plus grande dans les deux variables) moins la probabilité qu'elles soient « discordantes » ;
 - le **rho de Spearman** : la corrélation de Pearson des **rangs**.
 
-*Exemple à la main.* Quatre clients, avec (panier, nombre de commandes) = $(10,1),(20,3),(30,2),(40,4)$. Il y a $\binom42=6$ paires. Paires concordantes (les deux variables vont dans le même sens) : $\{1,2\},\{1,3\},\{1,4\},\{2,4\},\{3,4\}$ : 5. Paire discordante : $\{2,3\}$ (le panier monte de 20 à 30 mais les commandes passent de 3 à 2) : 1. Donc $\tau=(5-1)/6=0{,}667$. Le rho de Spearman de ces quatre clients vaut 0,8. Et si l'on remplace les paniers par leur logarithme et les nombres de commandes par leur carré (deux transformations croissantes), le tau reste exactement $0{,}667$, alors que la corrélation de Pearson passe de 0,8 à 0,7592.
+*Exemple à la main.* Quatre clients, donnés par des couples (panier, nombre de commandes) : $(10,1)$, $(20,3)$, $(30,2)$ et $(40,4)$. Il y a $\binom42=6$ paires. Paires concordantes (les deux variables vont dans le même sens) : $\{1,2\},\{1,3\},\{1,4\},\{2,4\},\{3,4\}$ : 5. Paire discordante : $\{2,3\}$ (le panier monte de 20 à 30 mais les commandes passent de 3 à 2) : 1. Donc $\tau=(5-1)/6=0{,}667$. Le rho de Spearman de ces quatre clients vaut 0,8. Et si l'on remplace les paniers par leur logarithme et les nombres de commandes par leur carré (deux transformations croissantes), le tau reste exactement $0{,}667$, alors que la corrélation de Pearson passe de 0,8 à 0,7592.
 
 ```python hide
 import numpy as np
@@ -74,7 +74,9 @@ Elle vérifie $\tau=\dfrac{\theta}{\theta+2}$ (formule admise) : $\theta\to0$ do
 > est un couple de loi de Clayton.
 >
 > *Démonstration.* Posons $\psi(t)=(1+t)^{-1/\theta}$. C'est la transformée de Laplace de la loi $\mathrm{Gamma}(1/\theta,1)$ : $\mathbb E[e^{-tV}]=\psi(t)$. Son inverse est $\psi^{-1}(u)=u^{-\theta}-1$. On a $U_i=\psi(E_i/V)$ et $\psi$ est décroissante, donc $U_i\le u\iff E_i\ge V\,\psi^{-1}(u)$, d'où, **sachant $V$**, $P(U_i\le u\mid V)=\exp(-V\psi^{-1}(u))$. Les $E_i$ étant indépendantes sachant $V$,
-> $$P(U_1\le u_1,U_2\le u_2)=\mathbb E\Bigl[e^{-V\psi^{-1}(u_1)}\,e^{-V\psi^{-1}(u_2)}\Bigr]=\psi\bigl(\psi^{-1}(u_1)+\psi^{-1}(u_2)\bigr)=\bigl(u_1^{-\theta}+u_2^{-\theta}-1\bigr)^{-1/\theta}.\ \square$$
+> $$P(U_1\le u_1,U_2\le u_2)=\mathbb E\Bigl[e^{-V\psi^{-1}(u_1)}\,e^{-V\psi^{-1}(u_2)}\Bigr]=\psi\bigl(\psi^{-1}(u_1)+\psi^{-1}(u_2)\bigr)$$
+>
+> $$=\bigl(u_1^{-\theta}+u_2^{-\theta}-1\bigr)^{-1/\theta}.\ \square$$
 > (Le facteur $V$ est un « facteur commun » : quand $V$ est petit, les deux $U_i$ sont petits **ensemble**. C'est exactement l'idée d'un événement qui touche les deux transporteurs à la fois.)
 
 Pour obtenir une dépendance dans la queue **supérieure** (les deux variables sont grandes ensemble), on **retourne** la copule : si $(U,V)$ suit Clayton, alors $(1-U,\,1-V)$ suit la **copule de Clayton retournée** (ou « de survie »), de dépendance de queue supérieure $\lambda_U=2^{-1/\theta}$.

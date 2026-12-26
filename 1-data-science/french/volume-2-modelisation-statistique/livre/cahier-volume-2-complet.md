@@ -44,7 +44,7 @@ Les données sont celles du livre, dans le dossier `donnees/` :
 
 Certains chapitres ajoutent leurs propres jeux (par exemple `ch07-*.csv`) : ils sont fournis, et le script qui les produit se trouve dans `build/`. Toutes les données sont **simulées**, avec des graines fixes : vos résultats seront identiques à ceux du livre.
 
-Chaque chapitre du cahier est **autonome** : il commence par recharger ses données et refaire ses imports, de sorte qu'on peut le faire sans avoir exécuté rien d'autre. Les installations nécessaires sont décrites à la fin du livre, section « L'environnement de travail ».
+Chaque chapitre du cahier est **autonome** : il commence par recharger ses données et refaire ses imports, de sorte qu'on peut le faire sans avoir exécuté rien d'autre. Les installations nécessaires sont décrites au début du livre, section « L'environnement de travail ».
 
 ## Lancer le code
 
@@ -88,7 +88,7 @@ Vous devez lire `(2000, 12)`, puis une version de `statsmodels`. Si le chargemen
 
 # Chapitre 1 : Régression linéaire — exercices et applications
 
-> 🧭 Ce chapitre du cahier accompagne le chapitre 1 du livre. Les **applications** reprennent, pas à pas et avec le code, les études que le livre résume ; les **exercices** (⭐ application directe, ⭐⭐ raisonnement, ⭐⭐⭐ synthèse) sont corrigés à la fin du chapitre. Les données (`donnees/clients.csv`, `donnees/enquete_satisfaction.csv`, `donnees/ventes_mensuelles.csv`, `donnees/ch01-relais.csv`) sont simulées avec des graines fixes. Prérequis : le chapitre 1 du livre, et le chapitre 1 de ce cahier exécuté dans l'ordre (les blocs de code partagent les mêmes variables).
+> 🧭 Ce chapitre du cahier accompagne le chapitre 1 du livre. Les **applications** reprennent, pas à pas et avec le code, les études que le livre résume ; les **exercices** (⭐ application directe, ⭐⭐ raisonnement, ⭐⭐⭐ synthèse) sont corrigés à la fin du chapitre. Les données (`donnees/clients.csv`, `donnees/enquete_satisfaction.csv`, `donnees/ventes_mensuelles.csv`, `donnees/ch01-relais.csv`) sont simulées avec des graines fixes. Prérequis : le chapitre 1 du livre. Exécutez les blocs de code dans l'ordre : ils partagent les mêmes variables.
 
 ## Préparation
 
@@ -162,7 +162,7 @@ retour à l'échelle d'origine    : constante = 3.0 | pente = 19.6
 
 ### Application 1.2 — Le panier selon l'âge et le canal, pas à pas (sections 1.1.7 à 1.1.9)
 
-**Objectif.** Refaire l'étude de la section 1.1.7 : décrire le panier, ajuster `m1`, `m2` et `m3`, lire les coefficients (y compris en pourcentage), retrouver « toutes choses égales par ailleurs » avec le théorème de Frisch-Waugh-Lovell, et prédire un panier moyen en euros.
+**Objectif.** Refaire l'étude de la section 1.1.7 : décrire le panier, ajuster `m1`, `m2` et `m3`, lire les coefficients (y compris en pourcentage), retrouver « toutes choses égales par ailleurs » avec le théorème de Frisch-Waugh-Lovell, et prédire un panier moyen en dollars.
 
 **Étape 1 — regarder le panier.** Une variable de montants est presque toujours asymétrique ; le log la symétrise.
 
@@ -262,24 +262,24 @@ n = 1740 | p = 4
 nombre de conditionnement de X'X : 1501.8
 ```
 
-**Étape 6 — prédire une moyenne en euros.** Le modèle prédit un log-panier ; $e^{\hat\mu}$ est la prédiction de la **médiane**. Pour la **moyenne**, il faut le facteur $e^{s^2/2}$ (loi normale) ou le facteur de Duan $\frac1n\sum e^{\hat\varepsilon_i}$.
+**Étape 6 — prédire une moyenne en dollars.** Le modèle prédit un log-panier ; $e^{\hat\mu}$ est la prédiction de la **médiane**. Pour la **moyenne**, il faut le facteur $e^{s^2/2}$ (loi normale) ou le facteur de Duan $\frac1n\sum e^{\hat\varepsilon_i}$.
 
 ```python
 cible = df[(df["canal"] == "Boutique") & (df["age"].between(33, 39))]            # clients de la boutique, 33-39 ans
 mu_hat = m2.predict(pd.DataFrame({"a": [0], "canal": pd.Categorical(["Boutique"], categories=["Boutique", "Site", "Réseaux"])})).iloc[0]
 s2 = m2.scale
 duan = np.exp(m2.resid).mean()
-print("panier moyen observé (clients boutique, 33-39 ans) :", round(cible["panier_moyen"].mean(), 2), "€   (n =", len(cible), ")")
-print("exp(mu chapeau)                  [médiane prédite] :", round(np.exp(mu_hat), 2), "€")
-print("exp(mu chapeau + s²/2)           [moyenne, normale]:", round(np.exp(mu_hat + s2 / 2), 2), "€")
-print("exp(mu chapeau) x facteur de Duan[moyenne, libre]  :", round(np.exp(mu_hat) * duan, 2), "€")
+print("panier moyen observé (clients boutique, 33-39 ans) :", round(cible["panier_moyen"].mean(), 2), "$   (n =", len(cible), ")")
+print("exp(mu chapeau)                  [médiane prédite] :", round(np.exp(mu_hat), 2), "$")
+print("exp(mu chapeau + s²/2)           [moyenne, normale]:", round(np.exp(mu_hat + s2 / 2), 2), "$")
+print("exp(mu chapeau) x facteur de Duan[moyenne, libre]  :", round(np.exp(mu_hat) * duan, 2), "$")
 ```
 <!--sortie-->
 ```text
-panier moyen observé (clients boutique, 33-39 ans) : 74.33 €   (n = 110 )
-exp(mu chapeau)                  [médiane prédite] : 68.08 €
-exp(mu chapeau + s²/2)           [moyenne, normale]: 72.91 €
-exp(mu chapeau) x facteur de Duan[moyenne, libre]  : 72.96 €
+panier moyen observé (clients boutique, 33-39 ans) : 74.33 $   (n = 110 )
+exp(mu chapeau)                  [médiane prédite] : 68.08 $
+exp(mu chapeau + s²/2)           [moyenne, normale]: 72.91 $
+exp(mu chapeau) x facteur de Duan[moyenne, libre]  : 72.96 $
 ```
 
 **Étape 7 — l'interaction âge × canal.** Les deux lignes `a:C(canal)[…]` mesurent la différence de pente de l'âge par rapport à la boutique ; elles sont indiscernables de zéro.
@@ -492,19 +492,19 @@ a                        0.0075       0.0108              0.0075               0
 
 ### Application 1.5 — Le diagnostic complet de `m2` (section 1.3)
 
-**Objectif.** Passer le modèle sur le panier en euros, puis celui sur son logarithme, à la visite médicale : graphiques de résidus, tests de Breusch-Pagan et de normalité, autocorrélation sur les ventes mensuelles, levier et distance de Cook, colinéarité, erreurs standard robustes.
+**Objectif.** Passer le modèle sur le panier en dollars, puis celui sur son logarithme, à la visite médicale : graphiques de résidus, tests de Breusch-Pagan et de normalité, autocorrélation sur les ventes mensuelles, levier et distance de Cook, colinéarité, erreurs standard robustes.
 
 **Étape 1 — les deux modèles et les trois graphiques.** Les graphiques sont ceux du livre (résidus contre valeurs ajustées, Q-Q, échelle-position).
 
 ```python
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-m_niv = smf.ols("panier_moyen ~ a + C(canal)", data=df).fit()       # panier en € : modèle « niveau »
+m_niv = smf.ols("panier_moyen ~ a + C(canal)", data=df).fit()       # panier en $ : modèle « niveau »
 ventes = pd.read_csv("donnees/ventes_mensuelles.csv", parse_dates=["mois"])
 ventes["t"] = np.arange(len(ventes))                                # numéro du mois : 0, 1, ..., 119
 ```
 
-![Diagnostics comparés. Ligne du haut : modèle sur le panier en € ; ligne du bas : modèle sur le log du panier.](figures/ch01-diagnostics-niveau-log.png)
+![Diagnostics comparés. Ligne du haut : modèle sur le panier en \$ ; ligne du bas : modèle sur le log du panier.](figures/ch01-diagnostics-niveau-log.png)
 
 **Étape 2 — Breusch-Pagan, à la main puis avec `statsmodels`.** On régresse les carrés des résidus sur $\mathbf X$ : $\text{LM}=n\,R^2_{\text{aux}}\sim\chi^2_{p-1}$.
 
@@ -516,28 +516,28 @@ def breusch_pagan_main(modele):
     LM = len(e2) * aux.rsquared
     return LM, stats.chi2.sf(LM, Xm.shape[1] - 1)
 
-for nom, m in [("panier en €", m_niv), ("log du panier", m2)]:
+for nom, m in [("panier en $", m_niv), ("log du panier", m2)]:
     LM, p = breusch_pagan_main(m)
     LM_sm, p_sm = sm.stats.diagnostic.het_breuschpagan(m.resid, m.model.exog)[:2]
     print(f"{nom:14s} LM (main) = {LM:6.2f}  p = {p:.2e} | statsmodels : LM = {LM_sm:6.2f}  p = {p_sm:.2e}")
 ```
 <!--sortie-->
 ```text
-panier en €    LM (main) =  35.90  p = 7.86e-08 | statsmodels : LM =  35.90  p = 7.86e-08
+panier en $    LM (main) =  35.90  p = 7.86e-08 | statsmodels : LM =  35.90  p = 7.86e-08
 log du panier  LM (main) =   1.92  p = 5.90e-01 | statsmodels : LM =   1.92  p = 5.90e-01
 ```
 
 **Étape 3 — la normalité.** Asymétrie, aplatissement et tests de Shapiro et de Jarque-Bera.
 
 ```python
-for nom, m in [("panier en €", m_niv), ("log du panier", m2)]:
+for nom, m in [("panier en $", m_niv), ("log du panier", m2)]:
     r = m.resid
     jb, pjb, sk, ku = sm.stats.jarque_bera(r)
     print(f"{nom:14s} asymétrie = {sk:5.2f} | aplatissement (excès) = {ku-3:5.2f} | Shapiro p = {stats.shapiro(r).pvalue:.2e} | Jarque-Bera p = {pjb:.2e}")
 ```
 <!--sortie-->
 ```text
-panier en €    asymétrie =  1.40 | aplatissement (excès) =  3.84 | Shapiro p = 1.25e-29 | Jarque-Bera p = 0.00e+00
+panier en $    asymétrie =  1.40 | aplatissement (excès) =  3.84 | Shapiro p = 1.25e-29 | Jarque-Bera p = 0.00e+00
 log du panier  asymétrie =  0.11 | aplatissement (excès) = -0.06 | Shapiro p = 2.34e-01 | Jarque-Bera p = 1.63e-01
 ```
 
@@ -558,7 +558,7 @@ log(ca) ~ t  R² = 0.493 | Durbin-Watson = 1.56 (rho ≈ 0.22) | Breusch-Pagan p
 
 ![Résidus de log(ca) ~ t : vagues saisonnières (à gauche) et autocorrélation avec des pics aux décalages 12, 24 et 36 (à droite).](figures/ch01-residus-ventes.png)
 
-**Étape 5 — levier et influence : un petit exemple, puis les clients.** Six points dont un très à droite : c'est son levier et sa distance de Cook qui le trahissent, pas son résidu.
+**Étape 5 — levier et influence : un petit exemple, puis les clients.** Six points dont un très à droite : c'est son levier et sa distance de Cook qui le trahissent, pas son résidu brut.
 
 ```python
 xs = np.array([1, 2, 3, 4, 5, 12.0])
@@ -924,7 +924,7 @@ print(comp.round(4).to_string())
 print()
 print("Variables retenues dans M3 : âge, canal, score produit. Écartées par les critères : ville, offre, score service, âge², interactions.")
 print("Dans M7 (le modèle « tout »), p-valeurs des variables sans effet réel :")
-print(fits["M7"].pvalues[["C(ville)[T.Ville A]", "C(ville)[T.Ville B]", "C(ville)[T.Ville C]", "C(ville)[T.Ville D]", "C(ville)[T.Ville E]", "offre_bienvenue", "a2", "score_service"]].round(3).to_string())
+print(fits["M7"].pvalues[["C(ville)[T.Ville A]", "C(ville)[T.Ville B]", "C(ville)[T.Ville C]", "C(ville)[T.Ville D]", "C(ville)[T.Ville E]", "offre_bienvenue", "a2", "a:C(canal)[T.Site]", "a:C(canal)[T.Réseaux]", "score_service"]].round(3).to_string())
 ```
 <!--sortie-->
 ```text
@@ -937,14 +937,16 @@ score_produit                 0.1557    0.1255     0.1859     NaN               
 
 Variables retenues dans M3 : âge, canal, score produit. Écartées par les critères : ville, offre, score service, âge², interactions.
 Dans M7 (le modèle « tout »), p-valeurs des variables sans effet réel :
-C(ville)[T.Ville A]    0.901
-C(ville)[T.Ville B]    0.934
-C(ville)[T.Ville C]    0.526
-C(ville)[T.Ville D]    0.808
-C(ville)[T.Ville E]    0.883
-offre_bienvenue        0.788
-a2                     0.300
-score_service          0.051
+C(ville)[T.Ville A]      0.901
+C(ville)[T.Ville B]      0.934
+C(ville)[T.Ville C]      0.526
+C(ville)[T.Ville D]      0.808
+C(ville)[T.Ville E]      0.883
+offre_bienvenue          0.788
+a2                       0.300
+a:C(canal)[T.Site]       0.826
+a:C(canal)[T.Réseaux]    0.972
+score_service            0.051
 ```
 ```python
 lam = np.array([0.80, 0.70, 0.75, 0.60])
@@ -1047,7 +1049,7 @@ procédure honnête (choix sur la moitié A, test sur la moitié B) : 5.6% de si
 
 **Objectif.** Vérifier par simulation que Ridge peut battre les moindres carrés en erreur quadratique moyenne, puis écrire les formules de Ridge et du Lasso et les comparer à `scikit-learn`.
 
-**Étape 1 — l'EQM de Ridge.** Deux variables corrélées à 0,98, $n=30$, vrais coefficients $(1,1)$ et $\sigma=1$ : biais², variance et EQM pour plusieurs $\lambda$.
+**Étape 1 — l'EQM de Ridge.** Deux variables corrélées à 0,98, $n=30$, deux vrais coefficients égaux (environ 0,55 chacun) et $\sigma=1$ : biais², variance et EQM pour plusieurs $\lambda$.
 
 ```python
 from sklearn.linear_model import Ridge, RidgeCV, Lasso, LassoCV, ElasticNetCV, lasso_path, LinearRegression
@@ -1361,7 +1363,7 @@ tab_se = pd.DataFrame({"MCO données propres": m_propre.bse, "MCO contaminé": m
 print("Coefficients :"); print(tab.round(4).to_string())
 print("\nErreurs standard :"); print(tab_se.round(4).to_string())
 print(f"\nécart-type résiduel : MCO propre = {np.sqrt(m_propre.scale):.3f} | MCO contaminé = {np.sqrt(m_mco_c.scale):.3f} | échelle robuste de Huber = {rlm_c.scale:.3f}")
-print(f"panier médian prédit pour un client Boutique de 36 ans : propre = {np.exp(m_propre.params['Intercept']):.1f} € | MCO contaminé = {np.exp(m_mco_c.params['Intercept']):.1f} € | Huber contaminé = {np.exp(rlm_c.params['Intercept']):.1f} €")
+print(f"panier médian prédit pour un client Boutique de 36 ans : propre = {np.exp(m_propre.params['Intercept']):.1f} $ | MCO contaminé = {np.exp(m_mco_c.params['Intercept']):.1f} $ | Huber contaminé = {np.exp(rlm_c.params['Intercept']):.1f} $")
 poids = rlm_c.weights
 print(f"poids de Huber moyen : clients corrompus = {poids[contamine].mean():.2f} | clients intacts = {poids[~contamine].mean():.2f}")
 ```
@@ -1382,7 +1384,7 @@ C(canal)[T.Réseaux]               0.0225         0.0403           0.0258
 a                                 0.0008         0.0015           0.0010
 
 écart-type résiduel : MCO propre = 0.370 | MCO contaminé = 0.665 | échelle robuste de Huber = 0.402
-panier médian prédit pour un client Boutique de 36 ans : propre = 68.1 € | MCO contaminé = 80.6 € | Huber contaminé = 71.0 €
+panier médian prédit pour un client Boutique de 36 ans : propre = 68.1 $ | MCO contaminé = 80.6 $ | Huber contaminé = 71.0 $
 poids de Huber moyen : clients corrompus = 0.24 | clients intacts = 0.97
 ```
 
@@ -1417,7 +1419,7 @@ levier maximal : 0.126 (levier moyen = 0.0023)
 
 ### Application 1.11 — La régression quantile (section 1.6.5)
 
-**Objectif.** Décrire l'effet du canal Réseaux sur toute la distribution du panier, en euros puis en logarithme.
+**Objectif.** Décrire l'effet du canal Réseaux sur toute la distribution du panier, en dollars puis en logarithme.
 
 ```python
 taus = [0.1, 0.25, 0.5, 0.75, 0.9]
@@ -1430,16 +1432,16 @@ for tau in taus:
 rn = pd.DataFrame(res_niveau, columns=["tau", "coef", "bas", "haut"]).set_index("tau")
 rl = pd.DataFrame(res_log, columns=["tau", "coef", "bas", "haut"]).set_index("tau")
 mco_n = smf.ols("panier_moyen ~ a + C(canal)", data=df).fit()
-print("Effet de Réseaux (par rapport à la Boutique) sur le panier en €, par quantile :")
+print("Effet de Réseaux (par rapport à la Boutique) sur le panier en $, par quantile :")
 print(rn.round(2).to_string())
-print(f"(MCO, effet sur la moyenne : {mco_n.params['C(canal)[T.Réseaux]']:.2f} €)")
+print(f"(MCO, effet sur la moyenne : {mco_n.params['C(canal)[T.Réseaux]']:.2f} $)")
 print("\nEffet de Réseaux sur le log du panier, par quantile :")
 print(rl.round(3).to_string())
 print(f"(MCO, effet sur la moyenne du log : {m_propre.params['C(canal)[T.Réseaux]']:.3f})")
 ```
 <!--sortie-->
 ```text
-Effet de Réseaux (par rapport à la Boutique) sur le panier en €, par quantile :
+Effet de Réseaux (par rapport à la Boutique) sur le panier en $, par quantile :
        coef    bas   haut
 tau                      
 0.10 -13.50 -16.18 -10.82
@@ -1447,7 +1449,7 @@ tau
 0.50 -18.27 -21.44 -15.09
 0.75 -24.22 -28.42 -20.02
 0.90 -33.87 -40.70 -27.04
-(MCO, effet sur la moyenne : -20.81 €)
+(MCO, effet sur la moyenne : -20.81 $)
 
 Effet de Réseaux sur le log du panier, par quantile :
        coef    bas   haut
@@ -1460,7 +1462,7 @@ tau
 (MCO, effet sur la moyenne du log : -0.337)
 ```
 
-![Effet du canal Réseaux selon le quantile du panier, en euros (à gauche) et en log (à droite).](figures/ch01-regression-quantile.png)
+![Effet du canal Réseaux selon le quantile du panier, en dollars (à gauche) et en log (à droite).](figures/ch01-regression-quantile.png)
 
 ### Application 1.12 — Points relais : un modèle mixte de bout en bout (section 1.7)
 
@@ -1584,7 +1586,7 @@ print("formule du BLUP = statsmodels :", np.allclose(groupes["u_formule"], group
 print(groupes.sort_values("n_j").iloc[[0, 1, 2, 14, 27, 28, 29]].round(3).to_string())
 erreur_sans = np.sqrt(np.mean((groupes["r_bar"] - groupes["u_vrai"])**2))
 erreur_part = np.sqrt(np.mean((groupes["u_statsmodels"] - groupes["u_vrai"])**2))
-print(f"\nerreur quadratique moyenne par rapport aux vrais niveaux u0 :  sans mise en commun = {erreur_sans:.3f} | mise en commun partielle = {erreur_part:.3f}")
+print(f"\nRMSE par rapport aux vrais niveaux u0 :  sans mise en commun = {erreur_sans:.3f} | mise en commun partielle = {erreur_part:.3f}")
 petits = groupes["n_j"] <= 8
 print(f"  pour les {petits.sum()} petits relais (8 commandes ou moins) :   sans = {np.sqrt(np.mean((groupes.loc[petits, 'r_bar'] - groupes.loc[petits, 'u_vrai'])**2)):.3f} | partielle = {np.sqrt(np.mean((groupes.loc[petits, 'u_statsmodels'] - groupes.loc[petits, 'u_vrai'])**2)):.3f}")
 ```
@@ -1601,7 +1603,7 @@ R12    -0.644   31  0.924     -0.595         -0.595  -0.548
 R16     1.386   56  0.957      1.326          1.326   1.867
 R29     1.257   58  0.958      1.204          1.204   0.725
 
-erreur quadratique moyenne par rapport aux vrais niveaux u0 :  sans mise en commun = 0.900 | mise en commun partielle = 0.765
+RMSE par rapport aux vrais niveaux u0 :  sans mise en commun = 0.900 | mise en commun partielle = 0.765
   pour les 10 petits relais (8 commandes ou moins) :   sans = 1.273 | partielle = 1.031
 ```
 
@@ -1725,7 +1727,7 @@ sur 60 répétitions, ajustements qui dégénèrent (variance estimée = 0) : op
 
 ### Exercice 1.1 ⭐ — Moindres carrés à la main (section 1.1)
 
-Trois commandes ont $x$ articles et un montant $y$ en € : $(1,\,2),\ (2,\,3),\ (4,\,7)$. (a) Écrivez $\mathbf X$ et $\mathbf y$, calculez $\mathbf X^\top\mathbf X$ et $\mathbf X^\top\mathbf y$, puis $\hat{\boldsymbol\beta}=(\hat\beta_0,\hat\beta_1)$. (b) Calculez les valeurs ajustées et les résidus, et vérifiez que $\mathbf X^\top\hat{\boldsymbol\varepsilon}=\mathbf 0$. (c) Calculez le $R^2$. (d) Quel montant prévoit-on pour 3 articles ?
+Trois commandes ont $x$ articles et un montant $y$ en \$ : $(1,\,2),\ (2,\,3),\ (4,\,7)$. (a) Écrivez $\mathbf X$ et $\mathbf y$, calculez $\mathbf X^\top\mathbf X$ et $\mathbf X^\top\mathbf y$, puis $\hat{\boldsymbol\beta}=(\hat\beta_0,\hat\beta_1)$. (b) Calculez les valeurs ajustées et les résidus, et vérifiez que $\mathbf X^\top\hat{\boldsymbol\varepsilon}=\mathbf 0$. (c) Calculez le $R^2$. (d) Quel montant prévoit-on pour 3 articles ?
 
 ### Exercice 1.2 ⭐ — Lire un modèle en log (section 1.1)
 
@@ -1749,13 +1751,13 @@ Quatre clients ont pour âge centré $x=(1,\,2,\,3,\,10)$. (a) Calculez le levie
 
 ### Exercice 1.7 ⭐⭐ — PRESS (section 1.4)
 
-Reprenez les trois points de l'exercice 1. (a) Calculez les leviers $h_{ii}$. (b) Calculez les erreurs de prédiction « sans le point » $\hat\varepsilon_i/(1-h_{ii})$ et la somme PRESS. (c) Vérifiez l'une d'elles en réajustant la droite sur les deux autres points. (d) Comparez PRESS à la somme des carrés résiduelle : que constatez-vous ?
+Reprenez les trois points de l'exercice 1.1. (a) Calculez les leviers $h_{ii}$. (b) Calculez les erreurs de prédiction « sans le point » $\hat\varepsilon_i/(1-h_{ii})$ et la somme PRESS. (c) Vérifiez l'une d'elles en réajustant la droite sur les deux autres points. (d) Comparez PRESS à la somme des carrés résiduelle : que constatez-vous ?
 
 ### Exercice 1.8 ⭐⭐ — Multicolinéarité (section 1.3)
 
 (a) Une variable explicative $x_j$ est expliquée à 99,5 % par les autres ($R_j^2=0{,}995$) : donnez son VIF et le facteur par lequel son erreur standard est multipliée. (b) Avec deux variables explicatives de corrélation 0,9, que vaut leur VIF ? (c) **Code.** Les huit questions de l'enquête de satisfaction (`q1` à `q8`) sont-elles gravement colinéaires entre elles ? Calculez leurs VIF.
 
-### Exercice 1.9 ⭐⭐ — Prédire une moyenne en euros (section 1.1)
+### Exercice 1.9 ⭐⭐ — Prédire une moyenne en dollars (section 1.1)
 
 Avec le modèle `log_panier ~ a + C(canal)` : (a) donnez, pour un client **Réseaux de 25 ans**, le panier médian prédit ; (b) calculez une prédiction du panier **moyen** avec la correction de Duan ; (c) comparez à la moyenne observée des clients Réseaux âgés de 23 à 27 ans. Laquelle des deux prédictions est la plus proche, et pourquoi ?
 
@@ -1780,7 +1782,7 @@ Simulez $n=100$ points $y=2+1{,}5x+\varepsilon$ ($x$ uniforme sur $[0,10]$, $\va
 
 ### Corrigé 1.1
 
-(a) $\mathbf X=\begin{pmatrix}1&1\\1&2\\1&4\end{pmatrix}$, $\mathbf y=(2,3,7)^\top$. $\mathbf X^\top\mathbf X=\begin{pmatrix}3&7\\7&21\end{pmatrix}$ (déterminant $63-49=14$), $\mathbf X^\top\mathbf y=(12,\ 2+6+28)^\top=(12,\,36)^\top$. Donc $\hat{\boldsymbol\beta}=\frac1{14}\begin{pmatrix}21&-7\\-7&3\end{pmatrix}\begin{pmatrix}12\\36\end{pmatrix}=\frac1{14}\begin{pmatrix}252-252\\-84+108\end{pmatrix}=\begin{pmatrix}0\\12/7\end{pmatrix}$ : la droite passe **exactement par l'origine** : $\hat y=\frac{12}7x\approx1{,}714\,x$. (b) Ajustées : $\frac{12}7,\ \frac{24}7,\ \frac{48}7$ ; résidus : $\frac27,\ -\frac37,\ \frac17$ (soit $0{,}286;\ -0{,}429;\ 0{,}143$). Somme : $0$ ✓. $\sum x_i\hat\varepsilon_i=\frac27-\frac67+\frac47=0$ ✓. (c) $\text{SCR}=\frac{4+9+1}{49}=\frac27$ ; $\bar y=4$, $\text{SCT}=4+1+9=14$ ; $R^2=1-\frac{2/7}{14}=\frac{48}{49}\approx0{,}980$. (d) $\hat y(3)=\frac{36}7\approx5{,}14$ €.
+(a) $\mathbf X=\begin{pmatrix}1&1\\1&2\\1&4\end{pmatrix}$, $\mathbf y=(2,3,7)^\top$. $\mathbf X^\top\mathbf X=\begin{pmatrix}3&7\\7&21\end{pmatrix}$ (déterminant $63-49=14$), $\mathbf X^\top\mathbf y=(12,\ 2+6+28)^\top=(12,\,36)^\top$. Donc $\hat{\boldsymbol\beta}=\frac1{14}\begin{pmatrix}21&-7\\-7&3\end{pmatrix}\begin{pmatrix}12\\36\end{pmatrix}=\frac1{14}\begin{pmatrix}252-252\\-84+108\end{pmatrix}=\begin{pmatrix}0\\12/7\end{pmatrix}$ : la droite passe **exactement par l'origine** : $\hat y=\frac{12}7x\approx1{,}714\,x$. (b) Ajustées : $\frac{12}7,\ \frac{24}7,\ \frac{48}7$ ; résidus : $\frac27,\ -\frac37,\ \frac17$ (soit $0{,}286;\ -0{,}429;\ 0{,}143$). Somme : $0$ ✓. $\sum x_i\hat\varepsilon_i=\frac27-\frac67+\frac47=0$ ✓. (c) $\text{SCR}=\frac{4+9+1}{49}=\frac27$ ; $\bar y=4$, $\text{SCT}=4+1+9=14$ ; $R^2=1-\frac{2/7}{14}=\frac{48}{49}\approx0{,}980$. (d) $\hat y(3)=\frac{36}7\approx5{,}14$ \$.
 
 ```python
 import numpy as np
@@ -1808,20 +1810,20 @@ SCR = 0.2857 | R² = 0.9796 | prévision en x = 3 : 5.1429
 
 ### Corrigé 1.2
 
-(a) Site : $e^{-0{,}1571}-1=-14{,}5\,\%$ ; Réseaux : $e^{-0{,}3368}-1=-28{,}6\,\%$ (et non −15,7 % et −33,7 % : l'approximation $100\beta$ est mauvaise pour de grands coefficients, 1.1.8). (b) $e^{10\times0{,}0092}-1=+9{,}6\,\%$. (c) Pour 46 ans, $a=10$ : $\hat\mu=4{,}2206-0{,}1571+10\times0{,}0092=4{,}1555$, donc $e^{4{,}1555}\approx63{,}8$ €. (d) Parce que $e^{\hat\mu}$ est la prédiction de la **médiane** de $y$ : pour la moyenne il faudrait la correction $e^{s^2/2}$ ou celle de Duan (1.1.8, et exercice 1.9).
+(a) Site : $e^{-0{,}1571}-1=-14{,}5\,\%$ ; Réseaux : $e^{-0{,}3368}-1=-28{,}6\,\%$ (et non −15,7 % et −33,7 % : l'approximation $100\beta$ est mauvaise pour de grands coefficients, 1.1.8). (b) $e^{10\times0{,}0092}-1=+9{,}6\,\%$. (c) Pour 46 ans, $a=10$ : $\hat\mu=4{,}2206-0{,}1571+10\times0{,}0092=4{,}1555$, donc $e^{4{,}1555}\approx63{,}8$ \$. (d) Parce que $e^{\hat\mu}$ est la prédiction de la **médiane** de $y$ : pour la moyenne il faudrait la correction $e^{s^2/2}$ ou celle de Duan (1.1.8, et exercice 1.9).
 
 ```python
 for nom, b in [("Site", -0.1571), ("Réseaux", -0.3368)]:
     print(f"{nom:10s}: {100 * (np.exp(b) - 1):+.1f} %")
 print(f"10 ans d'âge : {100 * (np.exp(10 * 0.0092) - 1):+.1f} %")
-print(f"panier médian prédit, 46 ans, Site : {np.exp(4.2206 - 0.1571 + 10 * 0.0092):.1f} €")
+print(f"panier médian prédit, 46 ans, Site : {np.exp(4.2206 - 0.1571 + 10 * 0.0092):.1f} $")
 ```
 <!--sortie-->
 ```text
 Site      : -14.5 %
 Réseaux   : -28.6 %
 10 ans d'âge : +9.6 %
-panier médian prédit, 46 ans, Site : 63.8 €
+panier médian prédit, 46 ans, Site : 63.8 $
 ```
 
 ### Corrigé 1.3
@@ -1843,7 +1845,7 @@ r² = 0.98705 | R² du modèle = 0.98705
 
 ### Corrigé 1.4
 
-(a) $t=-0{,}3368/0{,}0225=-14{,}97$ ; $|t|\gg1{,}961$ : on rejette $H_0$ (p-valeur de l'ordre de $10^{-48}$). (b) $-0{,}3368\pm1{,}961\times0{,}0225=[-0{,}381\,;\,-0{,}293]$ ; en pourcentage : $e^{-0{,}381}-1=-31{,}7\,\%$ et $e^{-0{,}293}-1=-25{,}4\,\%$ : un effet de **−25 % à −32 %**. (c) $t=0{,}0092/0{,}00085\approx10{,}8$.
+(a) $t=-0{,}3368/0{,}0225=-14{,}97$ ; $|t|\gg1{,}961$ : on rejette $H_0$ (p-valeur de l'ordre de $10^{-47}$). (b) $-0{,}3368\pm1{,}961\times0{,}0225=[-0{,}381\,;\,-0{,}293]$ ; en pourcentage : $e^{-0{,}381}-1=-31{,}7\,\%$ et $e^{-0{,}293}-1=-25{,}4\,\%$ : un effet de **−25 % à −32 %**. (c) $t=0{,}0092/0{,}00085\approx10{,}8$.
 
 ```python
 b, se, crit = -0.3368, 0.0225, stats.t.ppf(0.975, 1736)
@@ -1880,7 +1882,7 @@ valeur critique F(2, 1736) à 5 % : 3.001
 
 ### Corrigé 1.6
 
-(a) $\bar x=4$, $\sum(x_k-\bar x)^2=9+4+1+36=50$. $h_{11}=\frac14+\frac9{50}=0{,}43$ ; $h_{22}=\frac14+\frac4{50}=0{,}33$ ; $h_{33}=\frac14+\frac1{50}=0{,}27$ ; $h_{44}=\frac14+\frac{36}{50}=0{,}97$. Somme : $2{,}00=p$ ✓. (b) Le client d'âge 10, éloigné des autres : levier de 0,97 (presque 1). (c) $\partial\hat y_4/\partial y_4=h_{44}=0{,}97$ : la droite est presque **forcée** de passer par ce point ; $\hat y_4$ augmente de 0,97.
+(a) $\bar x=4$, $\sum(x_k-\bar x)^2=9+4+1+36=50$. $h_{11}=\frac14+\frac9{50}=0{,}43$ ; $h_{22}=\frac14+\frac4{50}=0{,}33$ ; $h_{33}=\frac14+\frac1{50}=0{,}27$ ; $h_{44}=\frac14+\frac{36}{50}=0{,}97$. Somme : $2{,}00=p$ ✓. (b) Le client en $x=10$, éloigné des autres : levier de 0,97 (presque 1). (c) $\partial\hat y_4/\partial y_4=h_{44}=0{,}97$ : la droite est presque **forcée** de passer par ce point ; $\hat y_4$ augmente de 0,97.
 
 ```python
 x6 = np.array([1.0, 2, 3, 10]); X6 = np.column_stack([np.ones(4), x6])
@@ -1962,22 +1964,22 @@ profil = pd.DataFrame({"a": [25 - 36], "canal": pd.Categorical(["Réseaux"], cat
 mu = float(m.predict(profil).iloc[0])
 duan = float(np.exp(m.resid).mean())
 obs = df[(df["canal"] == "Réseaux") & (df["age"].between(23, 27))]["panier_moyen"]
-print(f"(a) panier médian prédit      : {np.exp(mu):.2f} €")
-print(f"(b) panier moyen prédit (Duan) : {np.exp(mu) * duan:.2f} €   [facteur de Duan = {duan:.4f} ; facteur exp(s²/2) = {np.exp(m.scale / 2):.4f}]")
-print(f"(c) moyenne observée (Réseaux, 23-27 ans, n = {len(obs)}) : {obs.mean():.2f} € (erreur standard de cette moyenne : {obs.std() / np.sqrt(len(obs)):.2f}) | médiane observée : {obs.median():.2f} €")
+print(f"(a) panier médian prédit      : {np.exp(mu):.2f} $")
+print(f"(b) panier moyen prédit (Duan) : {np.exp(mu) * duan:.2f} $   [facteur de Duan = {duan:.4f} ; facteur exp(s²/2) = {np.exp(m.scale / 2):.4f}]")
+print(f"(c) moyenne observée (Réseaux, 23-27 ans, n = {len(obs)}) : {obs.mean():.2f} $ (erreur standard de cette moyenne : {obs.std() / np.sqrt(len(obs)):.2f}) | médiane observée : {obs.median():.2f} $")
 # Test décisif : sur TOUS les clients, quelle prédiction reproduit la moyenne observée ?
 mediane_pred = np.exp(m.fittedvalues)
 print(f"tous les clients (n = {len(df)}) : moyenne observée = {df['panier_moyen'].mean():.2f} | moyenne de exp(mu) = {mediane_pred.mean():.2f} | moyenne de exp(mu) x Duan = {(mediane_pred * duan).mean():.2f}")
 ```
 <!--sortie-->
 ```text
-(a) panier médian prédit      : 43.95 €
-(b) panier moyen prédit (Duan) : 47.10 €   [facteur de Duan = 1.0718 ; facteur exp(s²/2) = 1.0710]
-(c) moyenne observée (Réseaux, 23-27 ans, n = 86) : 44.49 € (erreur standard de cette moyenne : 1.40) | médiane observée : 42.69 €
+(a) panier médian prédit      : 43.95 $
+(b) panier moyen prédit (Duan) : 47.10 $   [facteur de Duan = 1.0718 ; facteur exp(s²/2) = 1.0710]
+(c) moyenne observée (Réseaux, 23-27 ans, n = 86) : 44.49 $ (erreur standard de cette moyenne : 1.40) | médiane observée : 42.69 $
 tous les clients (n = 1740) : moyenne observée = 61.23 | moyenne de exp(mu) = 57.12 | moyenne de exp(mu) x Duan = 61.22
 ```
 
-Sur ce petit groupe (86 clients), **la moyenne observée (44,49) tombe plus près de la prédiction médiane (43,95) que de la prédiction corrigée (47,10)** : ce n'est pas une contradiction de la théorie, mais du bruit d'échantillonnage. L'erreur standard de cette moyenne observée est de 1,40 € (écart-type des paniers d'environ 13 €, divisé par $\sqrt{86}$) : la prédiction corrigée (47,10) est à 1,9 erreur standard de la moyenne observée, la prédiction médiane à 0,4 : sur un groupe aussi petit, ces deux écarts sont tous deux plausibles par hasard. Pour **départager** vraiment, il faut un grand échantillon : sur les 1 740 clients, la moyenne observée est de 61,23 € ; la moyenne des prédictions $e^{\hat\mu}$ (la médiane de chacun) n'en donne que 57,12 €, soit un défaut de 7 %, alors que les prédictions corrigées $e^{\hat\mu}\times$Duan redonnent 61,22 €. C'est la confirmation de la théorie du 1.1.8 : la rétro-transformation **naïve vise la médiane, pas la moyenne**, et sous-estime systématiquement le panier moyen ; la correction de Duan la rétablit. (En attendant, retenez qu'une comparaison sur 86 observations ne départage pas des écarts de 7 %.)
+Sur ce petit groupe (86 clients), **la moyenne observée (44,49) tombe plus près de la prédiction médiane (43,95) que de la prédiction corrigée (47,10)** : ce n'est pas une contradiction de la théorie, mais du bruit d'échantillonnage. L'erreur standard de cette moyenne observée est de 1,40 \$ (écart-type des paniers d'environ 13 \$, divisé par $\sqrt{86}$) : la prédiction corrigée (47,10) est à 1,9 erreur standard de la moyenne observée, la prédiction médiane à 0,4 : sur un groupe aussi petit, ces deux écarts sont tous deux plausibles par hasard. Pour **départager** vraiment, il faut un grand échantillon : sur les 1 740 clients, la moyenne observée est de 61,23 \$ ; la moyenne des prédictions $e^{\hat\mu}$ (la médiane de chacun) n'en donne que 57,12 \$, soit un défaut de 7 %, alors que les prédictions corrigées $e^{\hat\mu}\times$Duan redonnent 61,22 \$. C'est la confirmation de la théorie du 1.1.8 : la rétro-transformation **naïve vise la médiane, pas la moyenne**, et sous-estime systématiquement le panier moyen ; la correction de Duan la rétablit. (En attendant, retenez qu'une comparaison sur 86 observations ne départage pas des écarts de 7 %.)
 
 ### Corrigé 1.10
 
@@ -2007,7 +2009,7 @@ print(f"(d) R² = {mv.rsquared:.3f} (contre 0,493 pour la tendance seule) | éca
 
 ### Corrigé 1.11
 
-(a) Avec $\mathbf X^\top\mathbf X=\mathbf I$, la formule de Ridge $(\mathbf X^\top\mathbf X+\lambda\mathbf I)^{-1}\mathbf X^\top\mathbf y$ devient $\frac1{1+\lambda}\mathbf X^\top\mathbf y=\frac1{1+\lambda}\hat{\boldsymbol\beta}^{\text{MCO}}$. (b) Pour $\beta=2,\sigma=1$ : $\text{EQM}(0)=1$ ; $\text{EQM}(0{,}25)=\dfrac{0{,}0625\times4+1}{1{,}5625}=\dfrac{1{,}25}{1{,}5625}=0{,}8$ ; $\text{EQM}(1)=\dfrac{4+1}{4}=1{,}25$. (c) La dérivée s'annule en $\lambda^\star=\sigma^2/\beta^2=0{,}25$ ; à ce point l'EQM vaut 0,8 (une baisse de 20 % par rapport aux moindres carrés), et elle redevient supérieure à 1 pour $\lambda>0{,}5$ ($\lambda=1$ donne 1,25).
+(a) Avec $\mathbf X^\top\mathbf X=\mathbf I$, la formule de Ridge $(\mathbf X^\top\mathbf X+\lambda\mathbf I)^{-1}\mathbf X^\top\mathbf y$ devient $\frac1{1+\lambda}\mathbf X^\top\mathbf y=\frac1{1+\lambda}\hat{\boldsymbol\beta}^{\text{MCO}}$. (b) Pour $\beta=2,\sigma=1$ : $\text{EQM}(0)=1$ ; $\text{EQM}(0{,}25)=\dfrac{0{,}0625\times4+1}{1{,}5625}=\dfrac{1{,}25}{1{,}5625}=0{,}8$ ; $\text{EQM}(1)=\dfrac{4+1}{4}=1{,}25$. (c) La dérivée s'annule en $\lambda^\star=\sigma^2/\beta^2=0{,}25$ ; à ce point l'EQM vaut 0,8 (une baisse de 20 % par rapport aux moindres carrés), et elle redevient supérieure à 1 pour $\lambda>2/3$ ($\lambda=1$ donne 1,25).
 
 ```python
 beta_v, sigma_v = 2.0, 1.0
@@ -2465,7 +2467,7 @@ print(pd.DataFrame({"coef": m_riche.params, "OR": np.exp(m_riche.params), "IC95 
                     "p": m_riche.pvalues}).round(3).to_string())
 print()
 print("répondants :", int(m_riche.nobs), "| AIC modèle de base :", round(m_base.aic, 1), "| AIC modèle avec notes :", round(m_riche.aic, 1))
-print("écart-types des notes :", repondants[["note_produits", "note_service"]].std().round(2).to_dict())
+print("écarts-types des notes :", repondants[["note_produits", "note_service"]].std().round(2).to_dict())
 print("OR de l'offre, sur ces mêmes répondants : sans les notes =", round(float(np.exp(m_base.params["offre_bienvenue"])), 3), "| avec les notes =", round(float(np.exp(m_riche.params["offre_bienvenue"])), 3))
 ```
 <!--sortie-->
@@ -2480,7 +2482,7 @@ note_produits     0.764  2.148     1.781      2.589  0.000
 note_service      0.420  1.522     1.285      1.803  0.000
 
 répondants : 1212 | AIC modèle de base : 1652.3 | AIC modèle avec notes : 1545.2
-écart-types des notes : {'note_produits': 0.69, 'note_service': 0.73}
+écarts-types des notes : {'note_produits': 0.69, 'note_service': 0.73}
 OR de l'offre, sur ces mêmes répondants : sans les notes = 1.749 | avec les notes = 1.834
 ```
 
@@ -2787,11 +2789,11 @@ print("écart absolu moyen aux fréquences observées : Poisson =", round(float(
 
 ### Application 2.5 — Montants : régression Gamma contre régression sur le logarithme
 
-*Section du livre : 2.3.4.* **Objectif** : ajuster une régression Gamma à lien log sur les acheteurs, la reproduire avec IRLS, puis comparer ses prédictions en € à celles d'une régression sur $\log y$ (la médiane, pas la moyenne).
+*Section du livre : 2.3.4.* **Objectif** : ajuster une régression Gamma à lien log sur les acheteurs, la reproduire avec IRLS, puis comparer ses prédictions en \$ à celles d'une régression sur $\log y$ (la médiane, pas la moyenne).
 
 ```python
 acheteurs = clients[clients["depense_annuelle"] > 0].copy()
-print("acheteurs :", len(acheteurs), "sur", len(clients), "| dépense moyenne =", round(acheteurs["depense_annuelle"].mean(), 1), "€ | médiane =", round(acheteurs["depense_annuelle"].median(), 1), "€")
+print("acheteurs :", len(acheteurs), "sur", len(clients), "| dépense moyenne =", round(acheteurs["depense_annuelle"].mean(), 1), "$ | médiane =", round(acheteurs["depense_annuelle"].median(), 1), "$")
 
 formule_d = "depense_annuelle ~ age + canal + offre_bienvenue"
 gamma = smf.glm(formule_d, acheteurs, family=sm.families.Gamma(sm.families.links.Log())).fit(scale="X2")
@@ -2803,7 +2805,7 @@ print("dispersion phi estimée =", round(phi, 3), "| coefficient de variation im
 ```
 <!--sortie-->
 ```text
-acheteurs : 1740 sur 2000 | dépense moyenne = 283.9 € | médiane = 193.4 €
+acheteurs : 1740 sur 2000 | dépense moyenne = 283.9 $ | médiane = 193.4 $
 
 ====================================================================================
                        coef    std err          z      P>|z|      [0.025      0.975]
@@ -2843,7 +2845,7 @@ offre_bienvenue    -0.00980          -0.00980  0.04819         0.04819
 phi (main) = 1.0088 | phi (statsmodels) = 1.0088 | itérations : 11
 ```
 
-**Gamma contre OLS sur $\log y$** : les rapports de moyennes sont voisins, mais pas les prédictions en €. Testez aussi la correction de Duan.
+**Gamma contre OLS sur $\log y$** : les rapports de moyennes sont voisins, mais pas les prédictions en \$. Testez aussi la correction de Duan.
 
 ```python
 ols_log = smf.ols("np.log(depense_annuelle) ~ age + canal + offre_bienvenue", acheteurs).fit()
@@ -2852,10 +2854,10 @@ print()
 y_d = acheteurs["depense_annuelle"]
 naif_log = np.exp(ols_log.fittedvalues)
 lissage = naif_log * np.mean(np.exp(ols_log.resid))                  # correction de Duan (« smearing »)
-print("dépense moyenne observée                                  :", round(float(y_d.mean()), 1), "€")
-print("moyenne des prédictions Gamma (lien log)                  :", round(float(gamma.fittedvalues.mean()), 1), "€")
-print("moyenne des prédictions exp(OLS sur log y), sans correction :", round(float(naif_log.mean()), 1), "€")
-print("idem avec la correction de Duan                           :", round(float(lissage.mean()), 1), "€")
+print("dépense moyenne observée                                  :", round(float(y_d.mean()), 1), "$")
+print("moyenne des prédictions Gamma (lien log)                  :", round(float(gamma.fittedvalues.mean()), 1), "$")
+print("moyenne des prédictions exp(OLS sur log y), sans correction :", round(float(naif_log.mean()), 1), "$")
+print("idem avec la correction de Duan                           :", round(float(lissage.mean()), 1), "$")
 print()
 par_canal = pd.DataFrame({"observée": y_d.groupby(acheteurs["canal"], observed=True).mean(),
                           "Gamma": gamma.fittedvalues.groupby(acheteurs["canal"], observed=True).mean(),
@@ -2871,10 +2873,10 @@ canal[T.Site]                -0.1518                -0.1381
 age                           0.0075                 0.0075
 offre_bienvenue              -0.0098                -0.0238
 
-dépense moyenne observée                                  : 283.9 €
-moyenne des prédictions Gamma (lien log)                  : 284.0 €
-moyenne des prédictions exp(OLS sur log y), sans correction : 189.9 €
-idem avec la correction de Duan                           : 283.1 €
+dépense moyenne observée                                  : 283.9 $
+moyenne des prédictions Gamma (lien log)                  : 284.0 $
+moyenne des prédictions exp(OLS sur log y), sans correction : 189.9 $
+idem avec la correction de Duan                           : 283.1 $
 
           observée  Gamma  exp(OLS log)
 canal                                  
@@ -3861,7 +3863,7 @@ rapports sans décalage (B/A, C/A)         : [0.4, 1.333]
 
 ### Corrigé 2.7
 
-(a) $\hat\phi=X^2/(n-p)=540/(305-5)=1{,}8$. (b) L'erreur-type corrigée est $0{,}12\times\sqrt{1{,}8}=0{,}161$, et $z=0{,}30/0{,}161=1{,}86$ au lieu de $2{,}5$. La p-valeur passe de $0{,}012$ à $0{,}063$ : l'effet est **significatif** à 5 % avec la loi de Poisson, mais **ne l'est plus** après correction. C'est exactement le danger de la surdispersion non corrigée.
+(a) $\hat\phi=X^2/(n-p)=540/(305-5)=1{,}8$. (b) L'erreur-type corrigée est $0{,}12\times\sqrt{1{,}8}=0{,}161$, et $z=0{,}30/0{,}161=1{,}86$ au lieu de $2{,}5$. La p-valeur passe de $0{,}012$ à $0{,}062$ : l'effet est **significatif** à 5 % avec la loi de Poisson, mais **ne l'est plus** après correction. C'est exactement le danger de la surdispersion non corrigée.
 
 ```python
 phi = 540 / (305 - 5)
@@ -3878,7 +3880,7 @@ z non corrigé = 2.50 (p = 0.0124) | z corrigé = 1.86 (p = 0.0624)
 
 ### Corrigé 2.8
 
-(a) $e^{5{,}0}=148{,}4$ € : c'est la **médiane** prévue (si les résidus de $\log y$ sont symétriques), pas la moyenne. (b) Pour $\log Y\sim\mathcal N(5;\,0{,}9^2)$, $E[Y]=e^{5+\sigma^2/2}=e^{5+0{,}405}=148{,}4\times1{,}499=222{,}5$ € : la moyenne est **50 % plus grande** que $e^{5}$. Ne pas retransformer sans correction revient à sous-estimer systématiquement la dépense moyenne (2.3.4).
+(a) $e^{5{,}0}=148{,}4$ \$ : c'est la **médiane** prévue (si les résidus de $\log y$ sont symétriques), pas la moyenne. (b) Pour $\log Y\sim\mathcal N(5;\,0{,}9^2)$, $E[Y]=e^{5+\sigma^2/2}=e^{5+0{,}405}=148{,}4\times1{,}499=222{,}5$ \$ : la moyenne est **50 % plus grande** que $e^{5}$. Ne pas retransformer sans correction revient à sous-estimer systématiquement la dépense moyenne (2.3.4).
 
 ```python
 rng = np.random.default_rng(8)
@@ -3935,7 +3937,7 @@ C(ville)[T.Ville D]  1.062     0.774      1.457
 C(ville)[T.Ville E]  1.023     0.773      1.354
 ```
 
-La ville n'améliore pas le modèle : $\Delta D=1{,}13$ pour 5 degrés de liberté ($p=0{,}95$, un résultat parfaitement banal si la ville n'a aucun effet). L'AIC **se dégrade** (de 2 720,8 à 2 729,7) et le BIC encore davantage (de 2 748,8 à 2 785,7) : les cinq paramètres de plus ne rapportent presque rien en vraisemblance. Les rapports de cotes de toutes les villes par rapport à la ville de référence (Autre) sont compris entre 0,90 et 1,06, avec des intervalles de confiance qui contiennent tous 1. **Conclusion : la ville n'a pas d'effet détectable sur le rachat**, et l'on garde le modèle sans elle. (Nous verrons plus bas que, dans la simulation, la ville n'a effectivement aucun rôle.)
+La ville n'améliore pas le modèle : $\Delta D=1{,}13$ pour 5 degrés de liberté ($p=0{,}95$, un résultat parfaitement banal si la ville n'a aucun effet). L'AIC **se dégrade** (de 2 720,8 à 2 729,7) et le BIC encore davantage (de 2 748,8 à 2 785,7) : les cinq paramètres de plus ne rapportent presque rien en vraisemblance. Les rapports de cotes de toutes les villes par rapport à la ville de référence (Autre) sont compris entre 0,90 et 1,06, avec des intervalles de confiance qui contiennent tous 1. **Conclusion : la ville n'a pas d'effet détectable sur le rachat**, et l'on garde le modèle sans elle. (Dans la simulation, la ville n'a effectivement aucun rôle : elle est tirée au hasard, indépendamment de tout le reste.)
 
 ### Corrigé 2.11
 
@@ -3966,7 +3968,7 @@ seuil 0,50            : sensibilité = 0.663 | spécificité = 0.620 | J = 0.283
 part de rachat dans l'échantillon : 0.505
 ```
 
-Le seuil de Youden est de **0,57** : sensibilité 0,526, spécificité 0,772, $J=0{,}298$. Au seuil de 0,5, $J=0{,}283$. Le gain est minuscule : la surface de $J$ est très plate autour de son maximum. Gardez deux idées en tête. (1) Un seuil « optimal » choisi sur les données qui ont servi à l'ajuster est un peu optimiste (2.2.8). (2) L'indice de Youden donne le même poids aux deux types d'erreur ; dans la pratique, le bon seuil dépend de leurs **coûts** (ici : relancer inutilement un client coûte peu, laisser partir un client précieux coûte cher).
+Le seuil de Youden est de **0,57** : sensibilité 0,526, spécificité 0,772, $J=0{,}298$. Au seuil de 0,5, $J=0{,}283$. Le gain est minuscule : la courbe de $J$ est très plate autour de son maximum. Gardez deux idées en tête. (1) Un seuil « optimal » choisi sur les données qui ont servi à l'ajuster est un peu optimiste (2.2.8). (2) L'indice de Youden donne le même poids aux deux types d'erreur ; dans la pratique, le bon seuil dépend de leurs **coûts** (ici : relancer inutilement un client coûte peu, laisser partir un client précieux coûte cher).
 
 ### Corrigé 2.12
 
@@ -4042,11 +4044,11 @@ La simulation confirme le calcul : $P(Y=0)=0{,}0918$ simulée pour $0{,}0914$ th
 
 # Chapitre 3 : Analyse multivariée — exercices et applications
 
-> 🧭 Ce chapitre du cahier accompagne le chapitre 3 du livre (ACP, analyse factorielle, classification, et les sections optionnelles sur les correspondances et l'analyse discriminante). Les **applications** reprennent avec le code complet les études que le livre résume ; les **exercices** (14, de ⭐ à ⭐⭐⭐) sont corrigés à la fin. Données utilisées : `enquete_satisfaction.csv` et `clients.csv` du dossier `donnees/`, entièrement simulées. Chaque application et chaque corrigé recharge ses données : on peut les traiter dans n'importe quel ordre.
+> 🧭 Ce chapitre du cahier accompagne le chapitre 3 du livre (ACP, analyse factorielle, classification, et les sections optionnelles sur les correspondances et l'analyse discriminante). Les **applications** reprennent avec le code complet les études que le livre résume ; les **exercices** (14, de ⭐ à ⭐⭐⭐) sont corrigés à la fin. Données utilisées : `enquete_satisfaction.csv` et `clients.csv` du dossier `donnees/`, entièrement simulées. Chaque application recharge ses données. La première fois, exécutez le code dans l'ordre : les importations ne sont faites qu'une fois, et les corrigés 3.4, 3.10 et 3.12 réutilisent des variables des corrigés 3.3 et 3.9.
 
 ## Applications
 
-> 🧭 Les applications reprennent, pas à pas et avec le code complet, les études que le livre ne fait que résumer. Chacune est autonome : elle recharge ses données. Les fonctions écrites dans une application peuvent être réutilisées plus loin dans le cahier.
+> 🧭 Les applications reprennent, pas à pas et avec le code complet, les études que le livre ne fait que résumer. Les fonctions écrites dans une application peuvent être réutilisées plus loin dans le cahier.
 
 ### Application 3.1 — Un indice de satisfaction pour chaque répondante
 
@@ -4174,7 +4176,7 @@ rachat_12m
 1                     3.80           3.68
 ```
 
-**Lecture.** Les deux échelles sont cohérentes (alpha de 0,74 et 0,78, au-dessus du repère de 0,7). Leur corrélation (0,19) est plus faible que celle des facteurs sous-jacents (0,30) : c'est l'**atténuation par l'erreur de mesure**. Le score « produits » est le mieux corrélé au panier moyen, le score « service » à la durée de la relation ; les clientes qui rachètent sont plus satisfaites sur les deux plans. Ces corrélations sont modestes (entre 0,1 et 0,25) et ne prouvent aucune causalité.
+**Lecture.** Les deux échelles sont cohérentes (alpha de 0,74 et 0,78, au-dessus du repère de 0,7). Leur corrélation (0,19) est plus faible que celle des facteurs sous-jacents (0,30) : c'est l'**atténuation par l'erreur de mesure**. Le score « produits » est le mieux corrélé au panier moyen, le score « service » à la durée de la relation ; les clientes qui rachètent sont plus satisfaites sur les deux plans. Ces corrélations sont modestes (0,24 au plus) et ne prouvent aucune causalité.
 
 **Pour aller plus loin.** L'alpha augmente avec le nombre de questions : calculez l'alpha de l'échelle « produits » en retirant successivement chaque question. Laquelle est la moins utile ?
 
@@ -4440,7 +4442,7 @@ parts brutes des deux premiers axes : [10.1  8.4] %
 parts corrigées (Benzécri)          : [77.7 15.1] %
 ```
 
-**Lecture.** Le lien canal–panier est massivement significatif ($\chi^2/n\approx0{,}10$) et tient presque entièrement sur le premier axe : Réseaux d'un côté avec les petits paniers, la boutique de l'autre avec les gros. Le lien canal–ville est nul (p = 0,62), mais la carte lui attribue pourtant « 74 % » sur l'axe 1 : un pourcentage d'inertie ne prouve jamais rien, l'inertie totale et le test d'abord. En ACM, l'inertie totale vaut toujours $(J-Q)/Q$ ($2{,}33$ ici) et les pourcentages bruts sont faibles par construction ; la correction de Benzécri donne une image plus réaliste.
+**Lecture.** Le lien canal–panier est massivement significatif ($\chi^2/n\approx0{,}10$) et tient presque entièrement sur le premier axe : Réseaux d'un côté avec les petits paniers, la boutique de l'autre avec les gros. Aucun lien canal–ville n'est détecté (p = 0,62), mais la carte lui attribue pourtant « 74 % » sur l'axe 1 : un pourcentage d'inertie ne prouve jamais rien, l'inertie totale et le test d'abord. En ACM, l'inertie totale vaut toujours $(J-Q)/Q$ ($2{,}33$ ici) et les pourcentages bruts sont faibles par construction ; la correction de Benzécri donne une image plus réaliste.
 
 **Pour aller plus loin.** Calculez les contributions de chaque variable aux axes de l'ACM (celle de la modalité $j$ à l'axe $k$ vaut $c_j G_{jk}^2/\sigma_k^2$) : quelle variable construit l'axe 2 ?
 
@@ -4566,7 +4568,7 @@ age                    -0.013              -0.013                 -0.013
 
 ### Exercice 3.1 ⭐ — ACP à la main (section 3.1 du livre)
 
-Cinq clientes ont passé $4,\,5,\,6,\,7,\,8$ commandes dans l'année, pour un panier moyen respectif de $4,\,3,\,6,\,7,\,5$ dizaines de €. (a) Centrez les données et calculez la matrice de covariance. (b) Trouvez ses valeurs propres et ses vecteurs propres unitaires. (c) Quelle part de la variance la première composante explique-t-elle ? (d) Calculez les scores des cinq clientes sur cette composante. (e) Vérifiez par le code.
+Cinq clientes ont passé $4,\,5,\,6,\,7,\,8$ commandes dans l'année, pour un panier moyen respectif de $4,\,3,\,6,\,7,\,5$ dizaines de \$. (a) Centrez les données et calculez la matrice de covariance. (b) Trouvez ses valeurs propres et ses vecteurs propres unitaires. (c) Quelle part de la variance la première composante explique-t-elle ? (d) Calculez les scores des cinq clientes sur cette composante. (e) Vérifiez par le code.
 
 ### Exercice 3.2 ⭐ — Lire un éboulis (section 3.1 du livre)
 
@@ -4574,7 +4576,7 @@ Une ACP normée sur 5 variables a donné les valeurs propres $2{,}6;\ 1{,}1;\ 0{
 
 ### Exercice 3.3 ⭐ — Les unités (section 3.1 du livre)
 
-Dans la table `clients.csv`, on exprime la dépense annuelle en **centimes** de euro au lieu de euros. (a) Que devient la part de variance de la première composante d'une ACP **non standardisée** ? (b) Et d'une ACP **standardisée** ? Justifiez, puis vérifiez par le code.
+Dans la table `clients.csv`, on exprime la dépense annuelle en **cents** de dollar au lieu de dollars. (a) Que devient la part de variance de la première composante d'une ACP **non standardisée** ? (b) Et d'une ACP **standardisée** ? Justifiez, puis vérifiez par le code.
 
 ### Exercice 3.4 ⭐⭐ — Propriétés des scores (section 3.1 du livre)
 
@@ -4598,7 +4600,7 @@ Une échelle de trois questions standardisées a une corrélation moyenne de $0{
 
 ### Exercice 3.9 ⭐⭐ — K-means : le piège du minimum local (section 3.3 du livre)
 
-Six paniers (en dizaines de €) : $2,\ 3,\ 4,\ 10,\ 12,\ 20$. On cherche $k=2$ groupes. (a) Déroulez l'algorithme de Lloyd à partir des centres $(2;\,20)$ et calculez la variance intra-groupe finale $W$. (b) Recommencez à partir des centres $(2;\,10)$. (c) Comparez les deux solutions : que conclure sur l'algorithme ?
+Six paniers (en dizaines de \$) : $2,\ 3,\ 4,\ 10,\ 12,\ 20$. On cherche $k=2$ groupes. (a) Déroulez l'algorithme de Lloyd à partir des centres $(2;\,20)$ et calculez la variance intra-groupe finale $W$. (b) Recommencez à partir des centres $(2;\,10)$. (c) Comparez les deux solutions : que conclure sur l'algorithme ?
 
 ### Exercice 3.10 ⭐⭐ — Silhouette (section 3.3 du livre)
 
@@ -4610,11 +4612,11 @@ Quatre clientes $A,B,C,D$ ont les distances deux à deux suivantes : $AB=2$, $AC
 
 ### Exercice 3.12 ⭐⭐⭐ — Une segmentation, ou pas ? (section 3.3 du livre)
 
-La gérante veut des segments de clientes selon deux critères seulement : le nombre de commandes par an et le panier moyen (clientes ayant commandé, variables standardisées). (a) Calculez la silhouette moyenne des k-means pour $k=2,\dots,6$. (b) Évaluez la stabilité (indice de Rand ajusté entre deux ré-estimations sur des échantillons bootstrap) du découpage en $k=3$. (c) Que conseillez-vous à la gérante ? Rédigez deux phrases pour elle, sans jargon.
+La gérante veut des segments de clientes selon deux critères seulement : le nombre de commandes par an et le panier moyen (clientes ayant commandé, variables standardisées). (a) Calculez la silhouette moyenne des k-means pour $k=2,\dots,6$. (b) Évaluez la stabilité (indice de Rand ajusté entre la partition de référence et celles ré-estimées sur des échantillons bootstrap) du découpage en $k=3$. (c) Que conseillez-vous à la gérante ? Rédigez quelques phrases pour elle, sans jargon.
 
 ### Exercice 3.13 ⭐⭐ — Analyse discriminante (section 3.5 du livre)
 
-Les clientes à petit panier ont un panier moyen de 40 €, celles à gros panier de 55 €, avec un écart-type de 10 € dans chaque groupe, et les gros paniers représentent 20 % des commandes. (a) À partir de quel panier la règle de Bayes (LDA à une variable) classe-t-elle une commande dans « gros panier » ? (b) Quelle est la probabilité a posteriori d'être un gros panier pour une commande de 55 € ? (c) Commentez : une commande de 55 €, égale à la moyenne du groupe « gros panier », est-elle classée dans ce groupe ?
+Les « petits paniers » valent en moyenne 40 \$ et les « gros paniers » 55 \$, avec un écart-type de 10 \$ dans chaque groupe, et les gros paniers représentent 20 % des commandes. (a) À partir de quel panier la règle de Bayes (LDA à une variable) classe-t-elle une commande dans « gros panier » ? (b) Quelle est la probabilité a posteriori d'être un gros panier pour une commande de 55 \$ ? (c) Commentez : une commande de 55 \$, égale à la moyenne du groupe « gros panier », est-elle classée dans ce groupe ?
 
 ### Exercice 3.14 ⭐⭐⭐ — Analyse des correspondances (section 3.4 du livre)
 
@@ -4679,31 +4681,31 @@ Kaiser (> 1): 2 | composantes pour 80 % : 3
 
 ### Corrigé 3.3
 
-(a) Multiplier une variable par 100 multiplie sa variance par $10\,000$ : la dépense, qui dominait déjà, **écrase** tout le reste. La première composante, qui expliquait déjà $98{,}8\ \%$ de la variance en euros, en explique alors pratiquement $100\ \%$ (le code arrondit à $1{,}0$) et pointe sur la dépense. (b) Avec la standardisation, chaque variable est divisée par son écart-type : **changer d'unité ne change rien** (la variable standardisée est la même). Les parts de variance sont identiques à celles du 3.1.5.
+(a) Multiplier une variable par 100 multiplie sa variance par $10\,000$ : la dépense, qui dominait déjà, **écrase** tout le reste. La première composante, qui expliquait déjà $98{,}8\ \%$ de la variance en dollars, en explique alors pratiquement $100\ \%$ (le code arrondit à $1{,}0$) et pointe sur la dépense. (b) Avec la standardisation, chaque variable est divisée par son écart-type : **changer d'unité ne change rien** (la variable standardisée est la même). Les parts de variance sont identiques à celles du 3.1.5.
 
 ```python
 import pandas as pd
 c = pd.read_csv("donnees/clients.csv")
 cols = ["age", "nb_commandes_an", "panier_moyen", "depense_annuelle", "duree_mois"]
 X0 = c[cols].copy()
-X1 = X0.copy(); X1["depense_annuelle"] = X1["depense_annuelle"] * 100        # en centimes
+X1 = X0.copy(); X1["depense_annuelle"] = X1["depense_annuelle"] * 100        # en cents
 
 def parts(M, standardiser):
     M = (M - M.mean()) / M.std() if standardiser else M - M.mean()
     w = np.sort(np.linalg.eigvalsh(np.cov(M.to_numpy(), rowvar=False)))[::-1]
     return w / w.sum()
 
-print("non standardisé, euros   :", parts(X0, False)[0].round(5))
-print("non standardisé, centimes :", parts(X1, False)[0].round(5))
-print("standardisé, euros       :", parts(X0, True).round(3))
-print("standardisé, centimes     :", parts(X1, True).round(3))
+print("non standardisé, dollars   :", parts(X0, False)[0].round(5))
+print("non standardisé, cents     :", parts(X1, False)[0].round(5))
+print("standardisé, dollars       :", parts(X0, True).round(3))
+print("standardisé, cents         :", parts(X1, True).round(3))
 ```
 <!--sortie-->
 ```text
-non standardisé, euros   : 0.98789
-non standardisé, centimes : 1.0
-standardisé, euros       : [0.442 0.214 0.194 0.125 0.025]
-standardisé, centimes     : [0.442 0.214 0.194 0.125 0.025]
+non standardisé, dollars   : 0.98789
+non standardisé, cents     : 1.0
+standardisé, dollars       : [0.442 0.214 0.194 0.125 0.025]
+standardisé, cents         : [0.442 0.214 0.194 0.125 0.025]
 ```
 
 ### Corrigé 3.4
@@ -4738,7 +4740,7 @@ cor(variable, composante) = v * sqrt(lambda) ? True
 
 ### Corrigé 3.5
 
-(a) On lit les parts cumulées : $0{,}748$ avec quatre composantes, $0{,}818$ avec cinq : il en faut **cinq**. C'est beaucoup pour huit questions, et c'est instructif : la règle des 80 % est ici bien moins sévère que Kaiser et l'analyse parallèle, qui retiennent deux composantes ; le questionnaire contient deux dimensions nettes, mais chaque question a aussi une grande part de variance qui lui est propre (3.2). (b) La reconstruction avec $k$ composantes a pour erreur $(n-1)\sum_{j>k}\lambda_j$ ; la RMSE par case vaut $\sqrt{\text{erreur}/(np)}$. Avec $0$ composante, on reconstruit chaque case par $0$ (la moyenne des variables standardisées) et l'erreur est la variance totale $(n-1)p$ ; la RMSE vaut alors à peu près $1$ (l'écart-type des variables standardisées). (c) Vérification par le code : avec deux composantes, la RMSE tombe de $1{,}000$ à $0{,}643$, et l'erreur totale ($4\,007{,}5$) coïncide exactement avec la formule.
+(a) On lit les parts cumulées : $0{,}748$ avec quatre composantes, $0{,}818$ avec cinq : il en faut **cinq**. C'est beaucoup pour huit questions, et c'est instructif : la règle des 80 % garde ici bien plus de composantes que Kaiser et l'analyse parallèle, qui en retiennent deux ; le questionnaire contient deux dimensions nettes, mais chaque question a aussi une grande part de variance qui lui est propre (3.2). (b) La reconstruction avec $k$ composantes a pour erreur $(n-1)\sum_{j>k}\lambda_j$ ; la RMSE par case vaut $\sqrt{\text{erreur}/(np)}$. Avec $0$ composante, on reconstruit chaque case par $0$ (la moyenne des variables standardisées) et l'erreur est la variance totale $(n-1)p$ ; la RMSE vaut alors à peu près $1$ (l'écart-type des variables standardisées). (c) Vérification par le code : avec deux composantes, la RMSE tombe de $1{,}000$ à $0{,}643$, et l'erreur totale ($4\,007{,}5$) coïncide exactement avec la formule.
 
 ```python
 q = pd.read_csv("donnees/enquete_satisfaction.csv")
@@ -4781,7 +4783,7 @@ r23 = 0.15 : l1^2 = 1.28 -> impossible (cas de Heywood)
 
 ### Corrigé 3.7
 
-(a) Communalités : $0{,}49+0{,}09=0{,}58$ ; $0{,}36+0{,}16=0{,}52$ ; $0{,}04+0{,}64=0{,}68$ ; $0{,}09+0{,}49=0{,}58$. (b) Voir le code : $\Lambda^*$ est différente de $\Lambda$ mais communalités et $\Lambda\Lambda^\top$ sont identiques, puisque $\Lambda^*\Lambda^{*\top}=\Lambda TT^\top\Lambda^\top=\Lambda\Lambda^\top$. (c) Comme l'ajustement est strictement le même pour tous les angles, les données **ne peuvent pas choisir** entre « la saturation de la question 1 sur le facteur 1 vaut $0{,}7$ » et « elle vaut $0{,}66$ » : seule la convention de rotation (varimax, etc.) fixe une valeur.
+(a) Communalités : $0{,}49+0{,}09=0{,}58$ ; $0{,}36+0{,}16=0{,}52$ ; $0{,}04+0{,}64=0{,}68$ ; $0{,}09+0{,}49=0{,}58$. (b) Voir le code : $\Lambda^*$ est différente de $\Lambda$ mais communalités et $\Lambda\Lambda^\top$ sont identiques, puisque $\Lambda^*\Lambda^{*\top}=\Lambda TT^\top\Lambda^\top=\Lambda\Lambda^\top$. (c) Comme l'ajustement est strictement le même pour tous les angles, les données **ne peuvent pas choisir** entre « la saturation de la question 1 sur le facteur 1 vaut $0{,}7$ » et « elle vaut $0{,}76$ » : seule la convention de rotation (varimax, etc.) fixe une valeur.
 
 ```python
 Lam = np.array([[0.7, 0.3], [0.6, 0.4], [0.2, 0.8], [0.3, 0.7]])
@@ -4880,7 +4882,7 @@ average   : fusions (indices) = [[0, 1], [2, 4], [3, 5]], hauteurs = [2.0, 4.0, 
 
 ### Corrigé 3.12
 
-(a) et (b) par le code, ainsi qu'un point de comparaison indispensable : la silhouette qu'obtiendrait un nuage **sans aucun groupe**, mais de même taille et d'asymétrie comparable (variables log-normales, comme le sont le nombre de commandes et le panier). (c) Voir la discussion sous le code.
+(a) et (b) par le code, ainsi qu'un point de comparaison indispensable : la silhouette qu'obtiendrait un nuage **sans aucun groupe**, mais de même taille et lui aussi très asymétrique (variables log-normales, étirées vers la droite comme le nombre de commandes et le panier). (c) Voir la discussion sous le code.
 
 ```python
 from sklearn.cluster import KMeans
@@ -4938,23 +4940,23 @@ stabilité (k = 3) : ARI moyen = 0.920, minimum = 0.824
 
 ### Corrigé 3.13
 
-(a) Seuil $=\dfrac{40+55}{2}+\dfrac{10^2}{55-40}\ln\dfrac{0{,}8}{0{,}2}=47{,}5+6{,}667\times1{,}386\approx56{,}74$ €. (b) $\mathbb P(\text{gros}\mid55)=\dfrac{0{,}2\,f_{55}(55)}{0{,}8\,f_{40}(55)+0{,}2\,f_{55}(55)}$ : calculé par le code, environ $0{,}435$. (c) **Non** : malgré un panier égal à la moyenne du groupe « gros panier », la commande est classée « petit panier » ($0{,}435<0{,}5$). Les gros paniers étant quatre fois plus rares, il faut une commande plus élevée ($\geq56{,}74$) pour faire basculer la décision : c'est l'effet de la probabilité a priori (3.5.1).
+(a) Seuil $=\dfrac{40+55}{2}+\dfrac{10^2}{55-40}\ln\dfrac{0{,}8}{0{,}2}=47{,}5+6{,}667\times1{,}386\approx56{,}74$ \$. (b) $\mathbb P(\text{gros}\mid55)=\dfrac{0{,}2\,f_{55}(55)}{0{,}8\,f_{40}(55)+0{,}2\,f_{55}(55)}$ : calculé par le code, environ $0{,}435$. (c) **Non** : malgré un panier égal à la moyenne du groupe « gros panier », la commande est classée « petit panier » ($0{,}435<0{,}5$). Les gros paniers étant quatre fois plus rares, il faut une commande plus élevée ($\geq56{,}74$) pour faire basculer la décision : c'est l'effet de la probabilité a priori (3.5.1).
 
 ```python
 from scipy.stats import norm
 mu0, mu1, sig, pi0 = 40, 55, 10, 0.8
 seuil = (mu0 + mu1) / 2 + sig**2 / (mu1 - mu0) * np.log(pi0 / (1 - pi0))
-print("seuil de décision :", round(seuil, 2), "€")
+print("seuil de décision :", round(seuil, 2), "$")
 for x in (50, 55, 60):
     a = pi0 * norm.pdf(x, mu0, sig); b = (1 - pi0) * norm.pdf(x, mu1, sig)
-    print(f"panier de {x} € : P(gros panier | x) = {b / (a + b):.3f}")
+    print(f"panier de {x} $ : P(gros panier | x) = {b / (a + b):.3f}")
 ```
 <!--sortie-->
 ```text
-seuil de décision : 56.74 €
-panier de 50 € : P(gros panier | x) = 0.267
-panier de 55 € : P(gros panier | x) = 0.435
-panier de 60 € : P(gros panier | x) = 0.620
+seuil de décision : 56.74 $
+panier de 50 $ : P(gros panier | x) = 0.267
+panier de 55 $ : P(gros panier | x) = 0.435
+panier de 60 $ : P(gros panier | x) = 0.620
 ```
 
 ### Corrigé 3.14
@@ -5025,13 +5027,13 @@ X_2026 = pd.DataFrame({"promo": [0.0] * 11 + [1.0], "covid": [0.0] * 12},
 final = SARIMAX(y, exog=X, order=(1, 0, 0), seasonal_order=(0, 1, 1, 12), trend="ct").fit(disp=False, maxiter=300)
 pf = final.get_forecast(12, exog=X_2026)
 ic = np.asarray(pf.conf_int(alpha=0.05))                 # intervalle à 95 %, en logarithme
-resume = pd.DataFrame({"prévision (€)": np.exp(pf.predicted_mean.values), "IC95 bas": np.exp(ic[:, 0]), "IC95 haut": np.exp(ic[:, 1])},
+resume = pd.DataFrame({"prévision ($)": np.exp(pf.predicted_mean.values), "IC95 bas": np.exp(ic[:, 0]), "IC95 haut": np.exp(ic[:, 1])},
                       index=X_2026.index.strftime("%Y-%m")).round(0).astype(int)
 print(resume.to_string())
 ```
 <!--sortie-->
 ```text
-         prévision (€)  IC95 bas  IC95 haut
+         prévision ($)  IC95 bas  IC95 haut
 2026-01           1414      1214       1648
 2026-02           1694      1434       2001
 2026-03           2130      1799       2522
@@ -5046,9 +5048,9 @@ print(resume.to_string())
 2026-12           4195      3541       4970
 ```
 
-On revient à l'échelle des euros par l'exponentielle (section 4.3.2 du livre : on obtient la **médiane**, et les bornes se transforment sans difficulté). Le creux de janvier, le plateau d'été et le pic de décembre ressortent clairement.
+On revient à l'échelle des dollars par l'exponentielle (section 4.3.2 du livre : on obtient la **médiane**, et les bornes se transforment sans difficulté). Le creux de janvier, le plateau d'été et le pic de décembre ressortent clairement.
 
-**Étape 2 : le total de l'année, par simulation.** Les erreurs des douze mois sont **corrélées** : on ne peut pas simplement additionner les bornes mensuelles. On tire donc 2 000 trajectoires futures plausibles du modèle (en tirant nous-mêmes l'état initial et les chocs, pour que le résultat soit reproductible) et l'on additionne les 12 mois de chacune.
+**Étape 2 : le total de l'année, par simulation.** Les erreurs des douze mois sont **corrélées**, mais pas parfaitement : on ne peut ni additionner les bornes mensuelles, ni traiter les mois comme indépendants. On tire donc 2 000 trajectoires futures plausibles du modèle (en tirant nous-mêmes l'état initial et les chocs, pour que le résultat soit reproductible) et l'on additionne les 12 mois de chacune.
 
 ```python
 a_fin = final.predicted_state[:, -1]                      # loi de l'état caché juste après la dernière observation
@@ -5066,14 +5068,14 @@ totaux = np.exp(np.array([une_trajectoire(k) for k in range(2000)]).T).sum(axis=
 total_2025 = v["ca"]["2025-01":"2025-12"].sum()
 p10, p50, p90 = np.percentile(totaux, [10, 50, 90])
 p025, p975 = np.percentile(totaux, [2.5, 97.5])
-print(f"total 2025 observé : {total_2025:,.0f} €")
-print(f"total 2026 prévu   : médiane {p50:,.0f} € | intervalle à 80 % [{p10:,.0f} ; {p90:,.0f}] | à 95 % [{p025:,.0f} ; {p975:,.0f}]")
+print(f"total 2025 observé : {total_2025:,.0f} $")
+print(f"total 2026 prévu   : médiane {p50:,.0f} $ | intervalle à 80 % [{p10:,.0f} ; {p90:,.0f}] | à 95 % [{p025:,.0f} ; {p975:,.0f}]")
 print(f"croissance prévue sur 2025 : {100 * (p50 / total_2025 - 1):+.1f} %")
 ```
 <!--sortie-->
 ```text
-total 2025 observé : 27,630 €
-total 2026 prévu   : médiane 29,169 € | intervalle à 80 % [27,823 ; 30,597] | à 95 % [27,073 ; 31,397]
+total 2025 observé : 27,630 $
+total 2026 prévu   : médiane 29,169 $ | intervalle à 80 % [27,823 ; 30,597] | à 95 % [27,073 ; 31,397]
 croissance prévue sur 2025 : +5.6 %
 ```
 
@@ -5086,12 +5088,12 @@ X_sans = X_2026.copy()
 X_sans.loc["2026-12-01", "promo"] = 0.0
 sans = final.get_forecast(12, exog=X_sans).predicted_mean
 avec = pf.predicted_mean
-print(f"décembre 2026 : {np.exp(avec.iloc[-1]):,.0f} € avec promotion, {np.exp(sans.iloc[-1]):,.0f} € sans")
+print(f"décembre 2026 : {np.exp(avec.iloc[-1]):,.0f} $ avec promotion, {np.exp(sans.iloc[-1]):,.0f} $ sans")
 print(f"rapport sans / avec : {np.exp(sans.iloc[-1] - avec.iloc[-1]):.3f}")
 ```
 <!--sortie-->
 ```text
-décembre 2026 : 4,195 € avec promotion, 3,896 € sans
+décembre 2026 : 4,195 $ avec promotion, 3,896 $ sans
 rapport sans / avec : 0.929
 ```
 
@@ -5347,31 +5349,35 @@ RMSE de la combinaison A+B : 0.0662
 
 ### Exercice 4.1 ⭐ — Autocorrélation à la main (section 4.1.4 du livre)
 
-Six chiffres d'affaires hebdomadaires (en centaines de €) : $8,\,6,\,9,\,5,\,7,\,4$. Calculez à la main les autocorrélations $r_1$ et $r_2$. Quel signe attendiez-vous pour $r_1$ en regardant la série, et pourquoi ?
+Six chiffres d'affaires hebdomadaires (en centaines de \$) : $8,\,6,\,9,\,5,\,7,\,4$. Calculez à la main les autocorrélations $r_1$ et $r_2$. Quel signe attendiez-vous pour $r_1$ en regardant la série, et pourquoi ?
 
 ### Exercice 4.2 ⭐ — Stationnaire ou non ? (section 4.1.3 du livre)
 
 Pour chaque processus ($\varepsilon_t$ est un bruit blanc), dites s'il est stationnaire, et si non, quel remède appliquer : (a) $Y_t=5+\varepsilon_t$ ; (b) $Y_t=Y_{t-1}+\varepsilon_t$ ; (c) $Y_t=0{,}9\,Y_{t-1}+\varepsilon_t$ ; (d) $Y_t=2t+\varepsilon_t$ ; (e) $Y_t=1{,}1\,Y_{t-1}+\varepsilon_t$.
 
-**Exercice 3 ⭐ (prévoir avec un AR(1)).** Un processus suit $Y_t-10=0{,}8\,(Y_{t-1}-10)+\varepsilon_t$ avec $\sigma=2$. (a) Quelle est sa variance, et les autocorrélations $\rho(1),\rho(2),\rho(3)$ ? (b) On observe $Y_T=14$ : donnez les prévisions à 1, 2 et 3 pas, avec les demi-largeurs des intervalles à 95 %.
+### Exercice 4.3 ⭐ — Prévoir avec un AR(1) (sections 4.2.2 et 4.3.1 du livre)
 
-**Exercice 4 ⭐⭐ (MA(1) et inversibilité).** (a) Calculez $\rho(1)$ pour $\theta=0{,}8$, puis pour $\theta=1{,}25$. Que remarquez-vous ? (b) Montrez qu'un MA(1) ne peut jamais avoir $|\rho(1)|>0{,}5$. Si vous observez $r_1=0{,}6$ sur une longue série, que concluez-vous ?
+Un processus suit $Y_t-10=0{,}8\,(Y_{t-1}-10)+\varepsilon_t$ avec $\sigma=2$. (a) Quelle est sa variance, et les autocorrélations $\rho(1),\rho(2),\rho(3)$ ? (b) On observe $Y_T=14$ : donnez les prévisions à 1, 2 et 3 pas, avec les demi-largeurs des intervalles à 95 %.
+
+### Exercice 4.4 ⭐⭐ — MA(1) et inversibilité (section 4.2.2 du livre)
+
+(a) Calculez $\rho(1)$ pour $\theta=0{,}8$, puis pour $\theta=1{,}25$. Que remarquez-vous ? (b) Montrez qu'un MA(1) ne peut jamais avoir $|\rho(1)|>0{,}5$. Si vous observez $r_1=0{,}6$ sur une longue série, que concluez-vous ?
 
 ### Exercice 4.5 ⭐⭐ — Ljung-Box à la main (section 4.1.5 du livre)
 
 Sur $n=50$ résidus, on trouve $r_1=0{,}30$ et $r_2=0{,}20$. Calculez $Q(2)$ et sa p-valeur (indice : pour 2 degrés de liberté, $P(\chi^2_2>x)=e^{-x/2}$). Que concluez-vous ?
 
-### Exercice 4.6 ⭐⭐ — Du logarithme aux euros (section 4.3.2 du livre)
+### Exercice 4.6 ⭐⭐ — Du logarithme aux dollars (section 4.3.2 du livre)
 
-Un modèle prévoit $\log(\text{ca})=7{,}60$ pour décembre, avec une erreur type de prévision de $0{,}08$. Donnez la prévision **médiane** en euros, la prévision de la **moyenne**, et l'intervalle de prévision à 95 %.
+Un modèle prévoit $\log(\text{ca})=7{,}60$ pour décembre, avec une erreur type de prévision de $0{,}08$. Donnez la prévision **médiane** en dollars, la prévision de la **moyenne**, et l'intervalle de prévision à 95 %.
 
 ### Exercice 4.7 ⭐⭐ — MASE et MAPE (section 4.3.4 du livre)
 
-Sur l'apprentissage, le naïf saisonnier a une MAE de 150 €. Le modèle A a une MAE de 120 € sur le test et le modèle B de 160 €. (a) Calculez les MASE. (b) Pourquoi le MAPE est-il dangereux quand une valeur réelle est nulle ? (c) Pourquoi favorise-t-il les prévisions trop basses ?
+Sur l'apprentissage, le naïf saisonnier a une MAE de 150 \$. Le modèle A a une MAE de 120 \$ sur le test et le modèle B de 160 \$. (a) Calculez les MASE. (b) Pourquoi le MAPE est-il dangereux quand une valeur réelle est nulle ? (c) Pourquoi favorise-t-il les prévisions trop basses ?
 
-### Exercice 4.8 ⭐⭐ — Identifier un modèle (section 4.2.1 et 4.2.4 du livre)
+### Exercice 4.8 ⭐⭐ — Identifier un modèle (sections 4.2.1 et 4.2.4 du livre)
 
-Trois séries de 300 points, $X$, $Y$ et $Z$, ont été simulées avec des modèles ARMA différents. Voici leurs autocorrélations et autocorrélations partielles. **Identifiez** pour chacune le modèle le plus probable (type et ordre), puis vérifiez avec les critères d'information.
+Trois séries de 300 points, $X$, $Y$ et $Z$, ont été simulées avec des modèles ARMA différents. Voici leurs autocorrélations et autocorrélations partielles. **Identifiez** pour chacune le modèle le plus probable (type et ordre), puis vérifiez avec les critères d'information. (Pour jouer le jeu, ne lisez pas la ligne `mystere = ...` du code : elle contient la réponse.)
 
 ```python
 import warnings
@@ -5428,7 +5434,7 @@ Appliquez la démarche de 4.3 à la série `nb_commandes` (nombre de commandes p
 
 ### Corrigé 4.1
 
-Moyenne $=39/6=6{,}5$ ; écarts : $1{,}5;\,-0{,}5;\,2{,}5;\,-1{,}5;\,0{,}5;\,-2{,}5$ ; somme des carrés : $2{,}25+0{,}25+6{,}25+2{,}25+0{,}25+6{,}25=17{,}5$. **Décalage 1** : produits $(-0{,}5)(1{,}5)=-0{,}75$ ; $(2{,}5)(-0{,}5)=-1{,}25$ ; $(-1{,}5)(2{,}5)=-3{,}75$ ; $(0{,}5)(-1{,}5)=-0{,}75$ ; $(-2{,}5)(0{,}5)=-1{,}25$ ; somme $-7{,}75$, donc $r_1=-7{,}75/17{,}5\approx-0{,}443$. **Décalage 2** : $(2{,}5)(1{,}5)=3{,}75$ ; $(-1{,}5)(-0{,}5)=0{,}75$ ; $(0{,}5)(2{,}5)=1{,}25$ ; $(-2{,}5)(-1{,}5)=3{,}75$ ; somme $9{,}5$, donc $r_2\approx0{,}543$. On attendait un $r_1$ **négatif** : la série fait du « zigzag » (haut, bas, haut, bas) autour de sa moyenne, et un zigzag correspond à une corrélation négative entre deux mois consécutifs et positive à deux mois d'écart. Avec seulement six points, ces valeurs sont très incertaines (bande de $\pm0{,}8$).
+Moyenne $=39/6=6{,}5$ ; écarts : $1{,}5;\,-0{,}5;\,2{,}5;\,-1{,}5;\,0{,}5;\,-2{,}5$ ; somme des carrés : $2{,}25+0{,}25+6{,}25+2{,}25+0{,}25+6{,}25=17{,}5$. **Décalage 1** : produits $(-0{,}5)(1{,}5)=-0{,}75$ ; $(2{,}5)(-0{,}5)=-1{,}25$ ; $(-1{,}5)(2{,}5)=-3{,}75$ ; $(0{,}5)(-1{,}5)=-0{,}75$ ; $(-2{,}5)(0{,}5)=-1{,}25$ ; somme $-7{,}75$, donc $r_1=-7{,}75/17{,}5\approx-0{,}443$. **Décalage 2** : $(2{,}5)(1{,}5)=3{,}75$ ; $(-1{,}5)(-0{,}5)=0{,}75$ ; $(0{,}5)(2{,}5)=1{,}25$ ; $(-2{,}5)(-1{,}5)=3{,}75$ ; somme $9{,}5$, donc $r_2\approx0{,}543$. On attendait un $r_1$ **négatif** : la série fait du « zigzag » (haut, bas, haut, bas) autour de sa moyenne, et un zigzag correspond à une corrélation négative entre deux semaines consécutives et positive à deux semaines d'écart. Avec seulement six points, ces valeurs sont très incertaines (bande de $\pm0{,}8$).
 
 ```python
 import warnings
@@ -5538,7 +5544,7 @@ Q(2) = 6.942 | p-valeur = 0.0311 | via scipy : 0.0311
 
 ### Corrigé 4.6
 
-La **médiane** est $e^{7{,}60}\approx1\,998$ €. La **moyenne** vaut $e^{7{,}60+0{,}08^2/2}=e^{7{,}6032}\approx2\,005$ € (un facteur $e^{0{,}0032}\approx1{,}003$ : négligeable). L'intervalle à 95 % : $\exp(7{,}60\pm1{,}96\times0{,}08)=\exp(7{,}60\pm0{,}1568)=[1\,708\,;\,2\,337]$ € : environ $\pm16\,\%$ autour de la médiane, de façon **asymétrique** en euros (l'intervalle est un peu plus étendu vers le haut : $+339$ € contre $-290$ €).
+La **médiane** est $e^{7{,}60}\approx1\,998$ \$. La **moyenne** vaut $e^{7{,}60+0{,}08^2/2}=e^{7{,}6032}\approx2\,005$ \$ (un facteur $e^{0{,}0032}\approx1{,}003$ : négligeable). L'intervalle à 95 % : $\exp(7{,}60\pm1{,}96\times0{,}08)=\exp(7{,}60\pm0{,}1568)=[1\,708\,;\,2\,337]$ \$ : environ $\pm16\,\%$ autour de la médiane, de façon **asymétrique** en dollars (l'intervalle est un peu plus étendu vers le haut : $+339$ \$ contre $-290$ \$).
 
 ```python
 m, s = 7.60, 0.08
@@ -5577,7 +5583,7 @@ MASE A = 0.8 | MASE B = 1.067
 
 - **$X$** : ACF qui décroît lentement (0,73 ; 0,58 ; 0,43 ; 0,28…), PACF avec **un seul** pic net, au décalage 1 (0,74), puis des valeurs dans la bande : un **AR(1)**, de coefficient voisin de 0,74.
 - **$Z$** : ACF qui décroît, PACF de 0,69 puis 0,19 (au-dessus de la bande), puis dans la bande : un **AR(2)** est plausible (un AR(1) est possible : le deuxième pic est faible).
-- **$Y$** : PACF qui décroît avec alternance de signes ($0{,}60$ ; $-0{,}28$ ; $-0{,}27$ ; puis dans la bande) : une signature de **MA** ; mais l'ACF ($0{,}60$ ; $0{,}17$ ; puis $-0{,}19$, $-0{,}25$, $-0{,}23$ au-delà de la bande) ne s'arrête **pas** proprement après le décalage 2. Cette série est **ambiguë** à l'œil : un MA(2), mais peut-être un MA plus long ou un ARMA.
+- **$Y$** : PACF qui décroît avec alternance de signes ($0{,}60$ ; $-0{,}28$ ; $-0{,}27$ ; puis des valeurs au bord de la bande) : une signature de **MA** ; mais l'ACF ($0{,}60$ ; $0{,}17$ ; puis $-0{,}19$, $-0{,}25$, $-0{,}23$ au-delà de la bande) ne s'arrête **pas** proprement après le décalage 2. Cette série est **ambiguë** à l'œil : un MA(2), mais peut-être un MA plus long ou un ARMA.
 
 Voilà la réalité de l'identification : avec 300 points, les autocorrélations estimées fluctuent d'environ $\pm0{,}11$, et les signatures théoriques de la figure de 4.2.1 se brouillent. D'où le rôle des critères d'information, qui comparent les modèles candidats **entre eux** :
 
@@ -5641,7 +5647,7 @@ phi = 0.9 : rho_W(1) simulé = -0.052   | théorie -(1-phi)/2 = -0.050
 (a) **Date 1.** $P_{1|0}=12$, $F_1=12+9=21$, $K_1=12/21=0{,}5714$, $v_1=56-50=6$, $a_{1|1}=50+0{,}5714\times6=53{,}43$, $P_{1|1}=12\times\dfrac{9}{21}=5{,}143$. **Date 2.** $P_{2|1}=5{,}143+3=8{,}143$, $F_2=17{,}143$, $K_2=8{,}143/17{,}143=0{,}475$, $v_2=52-53{,}43=-1{,}43$, $a_{2|2}=53{,}43+0{,}475\times(-1{,}43)=52{,}75$, $P_{2|2}=8{,}143\times\dfrac{9}{17{,}143}=4{,}275$. (b) En régime permanent, la variance prédite $p$ vérifie $p=\dfrac{p\sigma_\varepsilon^2}{p+\sigma_\varepsilon^2}+\sigma_\eta^2$, soit $p^2=\sigma_\eta^2\,p+\sigma_\eta^2\sigma_\varepsilon^2$, donc $p=\dfrac{3+\sqrt{9+4\times27}}2=\dfrac{3+\sqrt{117}}2\approx6{,}908$ et $K_\infty=\dfrac{p}{p+9}\approx0{,}434$. (c) Le lissage exponentiel simple de paramètre $\alpha=K_\infty\approx0{,}43$.
 
 ```python
-r = kalman_niveau_local(np.array([56.0, 52.0]), s2_eps=9.0, s2_eta=3.0, a0=50.0, P0=12.0)     # fonction définie en 4.5.3
+r = kalman_niveau_local(np.array([56.0, 52.0]), s2_eps=9.0, s2_eta=3.0, a0=50.0, P0=12.0)     # fonction de l'application 4.2
 print(pd.DataFrame({k: r[k] for k in ["P_pred", "F", "K", "v", "a_filtre", "P_filtre"]}, index=[1, 2]).round(4).to_string())
 p_inf = (3 + np.sqrt(9 + 4 * 27)) / 2
 print("régime permanent : p =", round(p_inf, 4), "| K_inf =", round(p_inf / (p_inf + 9), 4))
@@ -5839,7 +5845,7 @@ print(f"durée moyenne 1/λ̂ = {1 / lam:.1f} mois | médiane ln2/λ̂ = {np.log
 durée moyenne 1/λ̂ = 47.9 mois | médiane ln2/λ̂ = 33.2 mois | moyenne naïve : 23.4 mois
 ```
 
-*Lecture.* L'estimation exponentielle donne environ 48 mois de durée moyenne, plus du double de la moyenne naïve. Mais elle suppose un risque constant : l'application 5.2 montrera que Kaplan-Meier ne le confirme pas.
+*Lecture.* L'estimation exponentielle donne environ 48 mois de durée moyenne, plus du double de la moyenne naïve. Mais elle suppose un risque constant : le livre (5.2.2) montre que Kaplan-Meier ne le confirme pas, et le test de l'application 5.5 le rejettera nettement.
 
 ### Application 5.2 — Kaplan-Meier écrit à la main
 
@@ -6218,7 +6224,7 @@ print(f"HR (B contre A) = {np.exp(fit_c['beta'][0]):.2f} | test de proportionnal
 HR (B contre A) = 0.73 | test de proportionnalité : chi2 = 216.3, p = 5.7e-49
 ```
 
-**Étape 5 : le biais d'immortalité.** La carte de fidélité (aucun effet réel) est remise au mois 12 aux clients encore là. Traitée comme variable fixe, elle semble protectrice ; traitée comme variable dépendant du temps, elle est neutre.
+**Étape 5 : le biais d'immortalité.** La carte de fidélité (aucun effet réel) est remise au mois 12 à la moitié des clients encore là. Traitée comme variable fixe, elle semble protectrice ; traitée comme variable dépendant du temps, elle est neutre.
 
 ```python
 rng = np.random.default_rng(53)
@@ -6352,7 +6358,7 @@ canal_acquisition_Réseaux            0.6346                 0.6351
 canal_acquisition_Site               0.3242                 0.3258
 ```
 
-**Étape 4 : la valeur vie client.** Marge de 6 € par mois et par client actif, taux d'actualisation de 1 % par mois, horizon de 240 mois (hypothèses). La survie du modèle de Weibull est moyennée sur chaque groupe.
+**Étape 4 : la valeur vie client.** Marge de 6 \$ par mois et par client actif, taux d'actualisation de 1 % par mois, horizon de 240 mois (hypothèses). La survie du modèle de Weibull est moyennée sur chaque groupe.
 
 ```python
 m_mensuelle, taux, mois = 6.0, 0.01, np.arange(0, 240)
@@ -6365,13 +6371,13 @@ def S_groupe(masque):
 groupes = {"tous": np.ones(len(c), bool), "sans offre": (c["offre_bienvenue"] == 0).to_numpy(), "avec offre": (c["offre_bienvenue"] == 1).to_numpy()}
 for nom, masque in groupes.items():
     S_g = S_groupe(masque)
-    print(f"{nom:<12} survie à 36 mois = {S_g[36]:.3f} | CLV = {m_mensuelle * np.sum(S_g / (1 + taux) ** mois):.1f} €")
+    print(f"{nom:<12} survie à 36 mois = {S_g[36]:.3f} | CLV = {m_mensuelle * np.sum(S_g / (1 + taux) ** mois):.1f} $")
 ```
 <!--sortie-->
 ```text
-tous         survie à 36 mois = 0.453 | CLV = 186.1 €
-sans offre   survie à 36 mois = 0.384 | CLV = 165.8 €
-avec offre   survie à 36 mois = 0.521 | CLV = 205.8 €
+tous         survie à 36 mois = 0.453 | CLV = 186.1 $
+sans offre   survie à 36 mois = 0.384 | CLV = 165.8 $
+avec offre   survie à 36 mois = 0.521 | CLV = 205.8 $
 ```
 
 **Étape 5 : l'offre est-elle rentable ?** Gain net $=m\sum_t(S_1-S_0)(1+r)^{-t}-\text{coût}$, selon la marge et le taux d'actualisation.
@@ -6379,13 +6385,13 @@ avec offre   survie à 36 mois = 0.521 | CLV = 205.8 €
 ```python
 S0, S1 = S_groupe(groupes["sans offre"]), S_groupe(groupes["avec offre"])
 cout_offre = 10.0
-res = pd.DataFrame({f"marge {m} €": [m * np.sum((S1 - S0) * (1 + r) ** (-mois)) - cout_offre for r in (0.005, 0.01, 0.02)] for m in (3, 6, 9)},
+res = pd.DataFrame({f"marge {m} $": [m * np.sum((S1 - S0) * (1 + r) ** (-mois)) - cout_offre for r in (0.005, 0.01, 0.02)] for m in (3, 6, 9)},
                    index=[f"taux {100 * r:.1f} %/mois" for r in (0.005, 0.01, 0.02)])
 print(res.round(1).to_string())
 ```
 <!--sortie-->
 ```text
-                 marge 3 €  marge 6 €  marge 9 €
+                 marge 3 $  marge 6 $  marge 9 $
 taux 0.5 %/mois       16.5       42.9       69.4
 taux 1.0 %/mois       10.0       30.0       50.0
 taux 2.0 %/mois        2.4       14.7       27.1
@@ -6565,7 +6571,7 @@ Pour l'ensemble des 2 000 clients (sans covariables), estimez la forme $k$ de la
 
 ### Exercice 5.11 ⭐⭐⭐ — Décider : le seuil de rentabilité (section 5.4 du livre)
 
-Reprenez les survies moyennes avec et sans offre du 5.4.5. L'offre de bienvenue coûte maintenant 25 € par client. À partir de quelle **marge mensuelle** par client actif est-elle rentable, pour un taux d'actualisation de 1 % par mois ? Et pour 2 % ?
+Reprenez les survies moyennes avec et sans offre du 5.4.5. L'offre de bienvenue coûte maintenant 25 \$ par client. À partir de quelle **marge mensuelle** par client actif est-elle rentable, pour un taux d'actualisation de 1 % par mois ? Et pour 2 % ?
 
 ### Exercice 5.12 ⭐⭐⭐ — Risques concurrents à la main (section 5.5 du livre)
 
@@ -6692,7 +6698,7 @@ Le groupe A a 3 départs pour 2,77 attendus : $\chi^2\approx0{,}03$, $p\approx0{
 
 ### Corrigé 5.6
 
-$\mathrm{RMST}_A(24)=6\times1+6\times0{,}8+6\times0{,}5+6\times0{,}3=6+4{,}8+3+1{,}8=15{,}6$ mois ; $\mathrm{RMST}_B(24)=9\times1+6\times0{,}9+6\times0{,}7+3\times0{,}6=9+5{,}4+4{,}2+1{,}8=20{,}4$ mois. La différence est de **4,8 mois** : en moyenne, sur les 24 premiers mois, un client de la campagne B reste 4,8 mois de plus dans la clientèle qu'un client de la campagne A. Contrairement au rapport de risques, cette quantité s'interprète sans hypothèse de proportionnalité et se lit directement en unités de temps (ou, multipliée par la marge mensuelle, en euros).
+$\mathrm{RMST}_A(24)=6\times1+6\times0{,}8+6\times0{,}5+6\times0{,}3=6+4{,}8+3+1{,}8=15{,}6$ mois ; $\mathrm{RMST}_B(24)=9\times1+6\times0{,}9+6\times0{,}7+3\times0{,}6=9+5{,}4+4{,}2+1{,}8=20{,}4$ mois. La différence est de **4,8 mois** : en moyenne, sur les 24 premiers mois, un client de la campagne B reste 4,8 mois de plus dans la clientèle qu'un client de la campagne A. Contrairement au rapport de risques, cette quantité s'interprète sans hypothèse de proportionnalité et se lit directement en unités de temps (ou, multipliée par la marge mensuelle, en dollars).
 
 ```python
 tjA, SA = np.array([6, 12, 18.]), np.array([0.8, 0.5, 0.3])
@@ -6773,7 +6779,7 @@ print(f"forme par le graphique de Weibull : k = {pente:.3f} (r = {r:.3f}) | form
 forme par le graphique de Weibull : k = 1.296 (r = 1.000) | forme par maximum de vraisemblance : k = 1.281
 ```
 
-Les deux méthodes donnent une forme voisine de 1,3 (1,30 et 1,28) et légèrement inférieure à la vraie valeur 1,35. La raison est celle du 5.4.7 : en **ignorant les covariables** (offre, canal, âge, facteur de service non observé), le risque de la population est un mélange de risques individuels, dont la croissance apparente est plus lente. L'ajout des covariables mesurées dans le modèle du 5.4.3 faisait passer la forme à 1,32, et l'ajout du facteur non observé (modèle « oracle » du 5.4.7) à 1,40 : la vraie valeur (1,35) n'est approchée, à l'erreur d'échantillonnage près, que si l'on tient compte de *toutes* les covariables, y compris celles qu'on ne mesure pas. Les deux méthodes d'estimation (graphique, maximum de vraisemblance) s'accordent entre elles ; c'est le *modèle* qui est incomplet, pas la méthode.
+Les deux méthodes donnent une forme voisine de 1,3 (1,30 et 1,28) et légèrement inférieure à la vraie valeur 1,35. La raison est celle du 5.4.7 : en **ignorant les covariables** (offre, canal, âge, facteur de service non observé), le risque de la population est un mélange de risques individuels, dont la croissance apparente est plus lente. L'ajout des covariables mesurées dans le modèle du 5.4.3 faisait passer la forme à 1,32, et l'ajout du facteur non observé (modèle « oracle » du 5.4.7) à 1,40 : ce biais vers le bas ne disparaît, à l'erreur d'échantillonnage près, que si l'on tient compte de *toutes* les covariables, y compris celles qu'on ne mesure pas. Les deux méthodes d'estimation (graphique, maximum de vraisemblance) s'accordent entre elles ; c'est le *modèle* qui est incomplet, pas la méthode.
 
 ### Corrigé 5.10
 
@@ -6808,15 +6814,15 @@ cout = 25.0
 for r in (0.01, 0.02):
     v = (1 + r) ** (-mois)
     delta = np.sum((S1 - S0) * v)
-    print(f"taux {100 * r:.0f} %/mois : gain en mois de présence actualisés = {delta:.3f} -> marge de rentabilité m* = {cout / delta:.2f} €/mois")
+    print(f"taux {100 * r:.0f} %/mois : gain en mois de présence actualisés = {delta:.3f} -> marge de rentabilité m* = {cout / delta:.2f} $/mois")
 ```
 <!--sortie-->
 ```text
-taux 1 %/mois : gain en mois de présence actualisés = 6.663 -> marge de rentabilité m* = 3.75 €/mois
-taux 2 %/mois : gain en mois de présence actualisés = 4.124 -> marge de rentabilité m* = 6.06 €/mois
+taux 1 %/mois : gain en mois de présence actualisés = 6.663 -> marge de rentabilité m* = 3.75 $/mois
+taux 2 %/mois : gain en mois de présence actualisés = 4.124 -> marge de rentabilité m* = 6.06 $/mois
 ```
 
-Avec une actualisation de 1 % par mois, l'offre devient rentable dès que la marge mensuelle par client actif dépasse environ **3,75 €** ; avec 2 %, il faut environ **6 €**. L'offre est donc beaucoup moins coûteuse à justifier si la marge est élevée : c'est la lecture pratique du tableau de sensibilité du 5.4.5.
+Avec une actualisation de 1 % par mois, l'offre devient rentable dès que la marge mensuelle par client actif dépasse environ **3,75 \$** ; avec 2 %, il faut environ **6 \$**. L'offre est donc beaucoup plus facile à justifier si la marge est élevée : c'est la lecture pratique du tableau de sensibilité du 5.4.5.
 
 ### Corrigé 5.12
 
@@ -6841,7 +6847,7 @@ print("1 - KM (cause 2 traitée comme censure), aux instants de la cause 1 :", (
 1 - KM (cause 2 traitée comme censure), aux instants de la cause 1 : [0.125  0.2708 0.5139] | F1 correcte au dernier instant de cause 1 : 0.4062
 ```
 
-La somme $\hat S+\hat F_1+\hat F_2$ vaut 1 à chaque instant. À 6 mois, la probabilité de départ volontaire est $\hat F_1(6)=0{,}406$ ; en traitant la cause 2 comme une censure, on obtiendrait « $1-\mathrm{KM}$ » $=0{,}514$, soit 11 points de trop : la compétition des fermetures forcées (aux mois 2, 5 et 9) est ignorée.
+La somme $\hat S+\hat F_1+\hat F_2$ vaut 1 à chaque instant. À 6 mois, la probabilité de départ volontaire est $\hat F_1(6)=0{,}406$ ; en traitant la cause 2 comme une censure, on obtiendrait « $1-\mathrm{KM}$ » $=0{,}514$, soit 11 points de trop : la compétition des fermetures forcées déjà survenues (aux mois 2 et 5) est ignorée.
 
 ### Corrigé 5.13
 
@@ -7128,7 +7134,7 @@ print(pd.DataFrame([{"vrai θ": th, **{k: round(v, 3) for k, v in couverture(th)
 
 ### Application 6.2 — Faut-il envoyer l'offre à tout le monde ? (section 6.2)
 
-**Objectif.** Propager toute l'incertitude (deux taux de rachat, une marge) jusqu'à une décision, par Monte-Carlo. Hypothèses (inventées, à remplacer par les vraies valeurs) : marge de 30 % du panier, coût de l'offre de 1,50 € par client, un client qui rachète génère un panier tiré parmi les paniers observés.
+**Objectif.** Propager toute l'incertitude (deux taux de rachat, une marge) jusqu'à une décision, par Monte-Carlo. Hypothèses (inventées, à remplacer par les vraies valeurs) : marge de 30 % du panier, coût de l'offre de 1,50 \$ par client, un client qui rachète génère un panier tiré parmi les paniers observés.
 
 **Étape 1 — les ingrédients.**
 
@@ -7138,11 +7144,11 @@ post0 = stats.beta(1 + resume.loc[0, "sum"], 1 + resume.loc[0, "size"] - resume.
 post1 = stats.beta(1 + resume.loc[1, "sum"], 1 + resume.loc[1, "size"] - resume.loc[1, "sum"])
 paniers = clients.loc[clients["panier_moyen"] > 0, "panier_moyen"].to_numpy()
 marge, cout = 0.30, 1.50
-print(f"panier moyen des acheteurs : {paniers.mean():.2f} € ; marge moyenne par rachat : {marge * paniers.mean():.2f} €")
+print(f"panier moyen des acheteurs : {paniers.mean():.2f} $ ; marge moyenne par rachat : {marge * paniers.mean():.2f} $")
 ```
 <!--sortie-->
 ```text
-panier moyen des acheteurs : 61.23 € ; marge moyenne par rachat : 18.37 €
+panier moyen des acheteurs : 61.23 $ ; marge moyenne par rachat : 18.37 $
 ```
 
 **Étape 2 — des scénarios.** Dans chacun des 100 000 scénarios, on tire les deux taux et une marge moyenne (bootstrap), puis on calcule $G=(\theta_1-\theta_0)\,m-c$.
@@ -7155,23 +7161,23 @@ theta0 = post0.rvs(S, random_state=rng)
 m_boot = marge * np.array([rng.choice(paniers, len(paniers)).mean() for _ in range(S // 20)])
 m = rng.choice(m_boot, S)
 G = (theta1 - theta0) * m - cout                           # gain net par client, S scénarios
-print(f"gain net moyen par client : {G.mean():+.3f} €")
-print(f"intervalle à 90 %         : [{np.percentile(G, 5):+.3f} ; {np.percentile(G, 95):+.3f}] €")
+print(f"gain net moyen par client : {G.mean():+.3f} $")
+print(f"intervalle à 90 %         : [{np.percentile(G, 5):+.3f} ; {np.percentile(G, 95):+.3f}] $")
 print(f"P(l'offre est rentable)   : {(G > 0).mean():.3f}")
-print(f"pour 5 000 nouveaux clients : gain attendu {5000 * G.mean():+.0f} € ; "
-      f"dans 95 % des scénarios le gain dépasse {5000 * np.percentile(G, 5):+.0f} €")
+print(f"pour 5 000 nouveaux clients : gain attendu {5000 * G.mean():+.0f} $ ; "
+      f"dans 95 % des scénarios le gain dépasse {5000 * np.percentile(G, 5):+.0f} $")
 ```
 <!--sortie-->
 ```text
-gain net moyen par client : +0.731 €
-intervalle à 90 %         : [+0.062 ; +1.400] €
+gain net moyen par client : +0.731 $
+intervalle à 90 %         : [+0.062 ; +1.400] $
 P(l'offre est rentable)   : 0.964
-pour 5 000 nouveaux clients : gain attendu +3656 € ; dans 95 % des scénarios le gain dépasse +312 €
+pour 5 000 nouveaux clients : gain attendu +3656 $ ; dans 95 % des scénarios le gain dépasse +312 $
 ```
 
-*Lecture.* L'offre est très probablement rentable (96 %), mais le gain par client reste modeste (0,73 €) et l'intervalle à 90 % s'approche de zéro. **À faire :** refaites le calcul avec un coût de 2 € et une marge de 25 % ; que devient la probabilité de rentabilité ?
+*Lecture.* L'offre est très probablement rentable (96 %), mais le gain par client reste modeste (0,73 \$) et l'intervalle à 90 % s'approche de zéro. **À faire :** refaites le calcul avec un coût de 2 \$ et une marge de 25 % ; que devient la probabilité de rentabilité ?
 
-**Étape 3 — les méthodes de simulation.** Trois variantes d'un même calcul, pour comparer leur précision.
+**Étape 3 — les méthodes de simulation.** Deux variantes d'un même calcul, la probabilité $P(Z>4)$ d'une loi normale standard, pour comparer leur précision.
 
 ```python
 rng = np.random.default_rng(628)
@@ -7631,7 +7637,7 @@ observé            0.00533  ( 53.3 fois l'indépendance ; une fois tous les    
 
 ## Exercices
 
-> 🧭 Cherchez d'abord à la main (ou sur papier), vérifiez ensuite par le code, et seulement après lisez le corrigé. ⭐ = application directe, ⭐⭐ = raisonnement, ⭐⭐⭐ = synthèse. Les exercices 6.8 à 6.10 réutilisent les fonctions de la préparation (`metropolis_1d`, `ess`, `split_rhat`).
+> 🧭 Cherchez d'abord à la main (ou sur papier), vérifiez ensuite par le code, et seulement après lisez le corrigé. ⭐ = application directe, ⭐⭐ = raisonnement, ⭐⭐⭐ = synthèse. Les exercices 6.9 et 6.10 réutilisent les fonctions de la préparation (`metropolis_1d`, `ess`, `split_rhat`).
 
 ### Exercice 6.1 ⭐ — Bêta-binomial (section 6.1)
 
@@ -7675,7 +7681,7 @@ Une chaîne autorégressive $x_t=\varphi\,x_{t-1}+\sqrt{1-\varphi^2}\,\varepsilo
 
 ### Exercice 6.11 ⭐⭐ — Vérification prédictive (section 6.4)
 
-Modélisez les paniers des acheteurs du canal Boutique (a) par une loi normale sur le panier en €, (b) par une loi normale sur le **logarithme** du panier. Avec la statistique-test « asymétrie » (skewness) et le plus petit panier, quel modèle passe la vérification prédictive a posteriori ?
+Modélisez les paniers des acheteurs du canal Boutique (a) par une loi normale sur le panier en \$, (b) par une loi normale sur le **logarithme** du panier. Avec la statistique-test « asymétrie » (skewness) et le plus petit panier, quel modèle passe la vérification prédictive a posteriori ?
 
 ### Exercice 6.12 ⭐⭐ — Facteur de Bayes (section 6.4)
 
@@ -7787,7 +7793,7 @@ E[max] estimée : 0.6682  ± 0.0015 (IC95) | exacte : 0.6667
 P(U1 + U2 > 1,5) estimée : 0.1265 ± 0.0021 | exacte : 0.1250
 ```
 
-L'intervalle de confiance de Monte-Carlo contient la valeur exacte dans chaque cas (dans 95 % des répétitions de l'expérience, en moyenne).
+Pour (c), l'intervalle de confiance de Monte-Carlo contient la valeur exacte. Pour (b), il la manque de très peu : sa borne inférieure est 0,66670, la valeur exacte 0,66667. Rien d'anormal : un intervalle à 95 % manque la vérité dans environ 5 % des répétitions de l'expérience.
 
 ### Corrigé 6.6
 
@@ -7905,7 +7911,7 @@ R-chapeau avec les 1 500 points : 1.142 | sans les 300 premiers : 1.063
 ESS théorique par chaîne (phi = 0,99) : 6 sur 1 200 points
 ```
 
-L'ESS calculée est proche de la théorie. Pour $\varphi=0{,}99$, la chaîne est si lente que l'ESS d'une chaîne de 1 200 points est de l'ordre de 6 seulement : le $\widehat R$ **détecte le problème** (valeur nettement supérieure à 1,01, quoi qu'on fasse), parce que chaque chaîne n'a pas eu le temps de quitter son voisinage de départ. C'est exactement la situation où il faut **allonger** ou **reparamétriser**.
+L'ESS calculée est proche de la théorie. Pour $\varphi=0{,}99$, la chaîne est si lente que l'ESS d'une chaîne de 1 200 points est de l'ordre de 6 seulement : le $\widehat R$ **détecte le problème** (valeur nettement supérieure à 1,01, quoi qu'on fasse), parce qu'aucune chaîne n'a eu le temps d'explorer toute la loi. C'est exactement la situation où il faut **allonger** ou **reparamétriser**.
 
 ### Corrigé 6.11
 
@@ -7924,18 +7930,18 @@ def ppc_normal(y_, graine, S=2000):
     To, Tr = T(y_[None, :])[0], T(yrep)
     return To, Tr, (Tr >= To).mean(axis=0)
 
-for nom, donnees in (("normale sur le panier (€)", pan), ("normale sur le log du panier", np.log(pan))):
+for nom, donnees in (("normale sur le panier ($)", pan), ("normale sur le log du panier", np.log(pan))):
     To, Tr, pb = ppc_normal(donnees, 697)
     print(f"{nom:30s} asymétrie : obs. {To[0]:6.3f}, rép. {Tr[:, 0].mean():6.3f} (p {pb[0]:.3f}) | "
           f"minimum : obs. {To[1]:7.3f}, rép. {Tr[:, 1].mean():7.3f} (p {pb[1]:.3f})")
 ```
 <!--sortie-->
 ```text
-normale sur le panier (€)      asymétrie : obs.  1.037, rép.  0.003 (p 0.000) | minimum : obs.  25.530, rép. -11.756 (p 0.000)
+normale sur le panier ($)      asymétrie : obs.  1.037, rép.  0.003 (p 0.000) | minimum : obs.  25.530, rép. -11.756 (p 0.000)
 normale sur le log du panier   asymétrie : obs.  0.046, rép.  0.003 (p 0.360) | minimum : obs.   3.240, rép.   3.094 (p 0.144)
 ```
 
-Le modèle sur le panier brut échoue : les données ont une asymétrie de 1,04 (queue à droite) que le modèle symétrique ne reproduit jamais (asymétrie répliquée : 0,00 ; $p_B=0$), et il prédit des **paniers négatifs** (le minimum répliqué vaut en moyenne −11,8 €, ce qui est absurde), alors que le plus petit panier observé est de 25,5 €. Le modèle sur le logarithme (c'est-à-dire une loi log-normale pour le panier) passe les deux vérifications ($p_B=0{,}36$ pour l'asymétrie et $0{,}14$ pour le minimum). C'est la raison pour laquelle on modélise les montants positifs sur une échelle logarithmique.
+Le modèle sur le panier brut échoue : les données ont une asymétrie de 1,04 (queue à droite) que le modèle symétrique ne reproduit jamais (asymétrie répliquée : 0,00 ; $p_B=0$), et il prédit des **paniers négatifs** (le minimum répliqué vaut en moyenne −11,8 \$, ce qui est absurde), alors que le plus petit panier observé est de 25,5 \$. Le modèle sur le logarithme (c'est-à-dire une loi log-normale pour le panier) passe les deux vérifications ($p_B=0{,}36$ pour l'asymétrie et $0{,}14$ pour le minimum). C'est la raison pour laquelle on modélise les montants positifs sur une échelle logarithmique.
 
 ### Corrigé 6.12
 
@@ -8026,7 +8032,7 @@ from scipy.special import expit
 
 **Objectif.** Voir le « problème fondamental » sur un petit tableau où l'on connaît, exceptionnellement, les deux dépenses potentielles de chaque client, puis calculer l'ATE, l'ATT, l'ATU et la décomposition de la différence naïve.
 
-**Étape 1 — le tableau et les trois effets moyens.**
+**Étape 1 — le tableau et les effets individuels.**
 
 ```python
 import itertools
@@ -8035,8 +8041,8 @@ import pandas as pd
 
 clients = pd.DataFrame({
     "client": list("ABCDEFGH"),
-    "y0": [100, 150, 180, 130, 50, 80, 60, 90],      # dépense SANS offre (€)
-    "y1": [120, 165, 190, 145, 60, 85, 75, 100],     # dépense AVEC offre (€)
+    "y0": [100, 150, 180, 130, 50, 80, 60, 90],      # dépense SANS offre ($)
+    "y1": [120, 165, 190, 145, 60, 85, 75, 100],     # dépense AVEC offre ($)
     "offre": [1, 1, 1, 1, 0, 0, 0, 0],               # ce que la gérante a décidé
 })
 clients["effet"] = clients["y1"] - clients["y0"]
@@ -8111,7 +8117,7 @@ Biais de sélection : 70.0
 ATT + biais = 85.0 = différence naïve 85.0
 ```
 
-*Lecture.* L'ATT vaut 15, l'ATU 10, l'ATE 12,5 ; la différence naïve vaut 85 parce que les clients choisis auraient dépensé 70 € de plus que les autres **même sans offre** : 15 + 70 = 85.
+*Lecture.* L'ATT vaut 15, l'ATU 10, l'ATE 12,5 ; la différence naïve vaut 85 parce que les clients choisis auraient dépensé 70 \$ de plus que les autres **même sans offre** : 15 + 70 = 85.
 
 **Pour aller plus loin.** Modifiez la colonne `offre` (par exemple en donnant l'offre aux clients A, C, E, G) : quel est le nouveau biais de sélection ?
 
@@ -8149,10 +8155,10 @@ d = obs.merge(verite, on="id_client")
 ate_vrai = (d["y1"] - d["y0"]).mean()
 att_vrai = (d["y1"] - d["y0"])[d["offre"] == 1].mean()
 print(f"{len(d)} clients ; {d['offre'].mean():.1%} ont reçu l'offre")
-print(f"ATE vrai = {ate_vrai:.2f} €   ATT vrai = {att_vrai:.2f} €")
+print(f"ATE vrai = {ate_vrai:.2f} $   ATT vrai = {att_vrai:.2f} $")
 
 naif = d.loc[d["offre"] == 1, "depense"].mean() - d.loc[d["offre"] == 0, "depense"].mean()
-print(f"Différence naïve avec le ciblage de la gérante : {naif:.2f} €")
+print(f"Différence naïve avec le ciblage de la gérante : {naif:.2f} $")
 
 rng = np.random.default_rng(1)
 diffs_alea = []
@@ -8167,13 +8173,13 @@ print(f"  95 % des tirages entre {np.percentile(diffs_alea, 2.5):.1f} et {np.per
 <!--sortie-->
 ```text
 4000 clients ; 46.2% ont reçu l'offre
-ATE vrai = 15.53 €   ATT vrai = 16.64 €
-Différence naïve avec le ciblage de la gérante : 50.50 €
+ATE vrai = 15.53 $   ATT vrai = 16.64 $
+Différence naïve avec le ciblage de la gérante : 50.50 $
 Avec attribution aléatoire : moyenne 15.46, écart-type 2.26
   95 % des tirages entre 11.1 et 19.9
 ```
 
-*Lecture.* Avec le ciblage de la gérante, la différence naïve est de 50,5 € alors que l'ATE vrai vaut 15,5 € ; avec des attributions tirées au sort, elle se répartit autour de 15,5 (écart-type 2,3). Le tableau `d` ainsi construit sert aux applications 7.5 à 7.7.
+*Lecture.* Avec le ciblage de la gérante, la différence naïve est de 50,5 \$ alors que l'ATE vrai vaut 15,5 \$ ; avec des attributions tirées au sort, elle se répartit autour de 15,5 (écart-type 2,3). Le tableau `d` ainsi construit sert aux applications 7.5 à 7.7.
 
 ### Application 7.3 — Analyser l'expérience de l'offre de bienvenue (section 7.1.4)
 
@@ -8270,13 +8276,13 @@ effet marginal moyen : 0.122  (IC 95 % : 0.078 ; 0.165)
 d1, d0 = traite["depense_annuelle"], temoin["depense_annuelle"]
 res = stats.ttest_ind(d1, d0, equal_var=False)
 ic = res.confidence_interval(0.95)
-print(f"dépense moyenne avec offre : {d1.mean():.1f} €   sans offre : {d0.mean():.1f} €")
-print(f"effet moyen : {d1.mean() - d0.mean():+.1f} €  (IC 95 % : {ic.low:.1f} ; {ic.high:.1f})   p = {res.pvalue:.2f}")
+print(f"dépense moyenne avec offre : {d1.mean():.1f} $   sans offre : {d0.mean():.1f} $")
+print(f"effet moyen : {d1.mean() - d0.mean():+.1f} $  (IC 95 % : {ic.low:.1f} ; {ic.high:.1f})   p = {res.pvalue:.2f}")
 ```
 <!--sortie-->
 ```text
-dépense moyenne avec offre : 243.5 €   sans offre : 250.5 €
-effet moyen : -7.0 €  (IC 95 % : -33.1 ; 19.0)   p = 0.60
+dépense moyenne avec offre : 243.5 $   sans offre : 250.5 $
+effet moyen : -7.0 $  (IC 95 % : -33.1 ; 19.0)   p = 0.60
 ```
 
 ```python
@@ -8313,7 +8319,7 @@ effet moyen vrai sur la probabilité de rachat : 0.1239
 effet vrai sur la dépense annuelle : 0 (par construction du simulateur)
 ```
 
-*Lecture.* L'estimation expérimentale (0,122) est très proche de la vérité (0,124) ; l'effet sur la dépense (−7,0 €, intervalle de −33,1 à +19,0) est compatible avec zéro, et l'on sait ici qu'il est nul.
+*Lecture.* L'estimation expérimentale (0,122) est très proche de la vérité (0,124) ; l'effet sur la dépense (−7,0 \$, intervalle de −33,1 à +19,0) est compatible avec zéro, et l'on sait ici qu'il est nul.
 
 **Pour aller plus loin.** Estimez l'effet de l'offre sur le rachat dans chaque canal (c'est l'exercice 7.2) et demandez-vous ce que vaut la comparaison entre canaux.
 
@@ -8365,7 +8371,7 @@ coefficient de l'offre SANS ajustement sur le canal : -0.99
 coefficient de l'offre AVEC ajustement sur le canal : +0.56
 ```
 
-**Étape 2 — la chaîne : ne pas ajuster sur un médiateur.** L'offre est randomisée ; elle agit par un code promotionnel (30 €) et directement (8 €).
+**Étape 2 — la chaîne : ne pas ajuster sur un médiateur.** L'offre est randomisée ; elle agit par un code promotionnel (30 \$) et directement (8 \$).
 
 ```python
 rng = np.random.default_rng(71)
@@ -8380,7 +8386,7 @@ depense = 100 + 8 * offre + 30 * code + 20 * motivation + bruit
 
 y1 = 100 + 8 + 30 * code_si_offre + 20 * motivation + bruit
 y0 = 100 + 20 * motivation + bruit
-print(f"effet total vrai : {(y1 - y0).mean():.2f} €   (= 8 + 30 x {code_si_offre.mean():.2f}, où {code_si_offre.mean():.0%} des clients utilisent le code s'ils reçoivent l'offre)")
+print(f"effet total vrai : {(y1 - y0).mean():.2f} $   (= 8 + 30 x {code_si_offre.mean():.2f}, où {code_si_offre.mean():.0%} des clients utilisent le code s'ils reçoivent l'offre)")
 
 df_m = pd.DataFrame({"depense": depense, "offre": offre, "code": code})
 total = smf.ols("depense ~ offre", df_m).fit()
@@ -8392,15 +8398,15 @@ print(f"en ajustant sur le médiateur  : effet de l'offre = {sur_ajuste.params['
 m_traites_sans_code = motivation[(offre == 1) & (code == 0)].mean()
 m_temoins = motivation[offre == 0].mean()
 print(f"motivation moyenne, offre reçue mais code non utilisé : {m_traites_sans_code:+.2f}   | pas d'offre : {m_temoins:+.2f}")
-print(f"écart de dépense dû à cette seule différence de motivation : {20 * (m_traites_sans_code - m_temoins):+.1f} €")
+print(f"écart de dépense dû à cette seule différence de motivation : {20 * (m_traites_sans_code - m_temoins):+.1f} $")
 ```
 <!--sortie-->
 ```text
-effet total vrai : 25.47 €   (= 8 + 30 x 0.58, où 58% des clients utilisent le code s'ils reçoivent l'offre)
+effet total vrai : 25.47 $   (= 8 + 30 x 0.58, où 58% des clients utilisent le code s'ils reçoivent l'offre)
 sans ajuster sur le médiateur : effet de l'offre = 25.62  (erreur-type 0.22)
 en ajustant sur le médiateur  : effet de l'offre = -0.80  (erreur-type 0.26)
 motivation moyenne, offre reçue mais code non utilisé : -0.45   | pas d'offre : -0.00
-écart de dépense dû à cette seule différence de motivation : -9.0 €
+écart de dépense dû à cette seule différence de motivation : -9.0 $
 ```
 
 **Étape 3 — la collision : ne pas conditionner sur un effet commun.** Qualité et attrait sont indépendants, mais seuls les prototypes réussis sont gardés au catalogue.
@@ -8431,7 +8437,7 @@ corrélation qualité-attrait, produits retenus     : -0.479
 pente de la qualité sur l'attrait, tous : +0.012 | catalogue seulement : -0.494
 ```
 
-*Lecture.* Sans ajustement sur le canal, le coefficient de l'offre est −0,99 ; avec le canal, +0,56. En ajustant sur le médiateur, l'estimation tombe à −0,8 € alors que l'effet total est de 25,5 € et l'effet direct de 8 €. Sur les seuls produits retenus, la corrélation qualité-attrait passe de +0,01 à −0,48.
+*Lecture.* Sans ajustement sur le canal, le coefficient de l'offre est −0,99 ; avec le canal, +0,56. En ajustant sur le médiateur, l'estimation tombe à −0,8 \$ alors que l'effet total est de 25,5 \$ et l'effet direct de 8 \$. Sur les seuls produits retenus, la corrélation qualité-attrait passe de +0,01 à −0,48.
 
 ### Application 7.5 — L'échelle d'ajustement sur l'étude observationnelle (section 7.1.9)
 
@@ -8464,7 +8470,7 @@ print(f"\nvérité : ATE = {ate_vrai:.1f}   ATT = {att_vrai:.1f}")
 vérité : ATE = 15.5   ATT = 16.6
 ```
 
-*Lecture.* Tant que l'engagement manque, l'estimation reste entre 46 et 51 € (vérité : ATE = 15,5 €) ; avec les trois variables, elle tombe à 14,8 € avec un intervalle de 11,0 à 18,7.
+*Lecture.* Tant que l'engagement manque, l'estimation reste entre 46 et 51 \$ (vérité : ATE = 15,5 \$) ; avec les trois variables, elle tombe à 14,8 \$ avec un intervalle de 11,0 à 18,7.
 
 ### Application 7.6 — Le score de propension : estimation, chevauchement, appariement (sections 7.2.1 à 7.2.3)
 
@@ -8544,16 +8550,16 @@ def apparier(df, calibre=0.2):
 att_appar, n_appar, idx_t, idx_c = apparier(d)
 print(f"{n_appar} traités appariés sur {int(d['offre'].sum())}")
 print(f"témoins distincts utilisés : {len(np.unique(idx_c))} (un même témoin sert en moyenne {len(idx_c) / len(np.unique(idx_c)):.1f} fois)")
-print(f"effet estimé par appariement (ATT) : {att_appar:.2f} €   | ATT vrai : {att_vrai:.2f}")
+print(f"effet estimé par appariement (ATT) : {att_appar:.2f} $   | ATT vrai : {att_vrai:.2f}")
 ```
 <!--sortie-->
 ```text
 1843 traités appariés sur 1850
 témoins distincts utilisés : 814 (un même témoin sert en moyenne 2.3 fois)
-effet estimé par appariement (ATT) : 14.41 €   | ATT vrai : 16.64
+effet estimé par appariement (ATT) : 14.41 $   | ATT vrai : 16.64
 ```
 
-**Étape 4 — l'incertitude par bootstrap** : on refait *toute* la procédure (estimation du score comprise) sur chaque échantillon rééchantillonné.
+**Étape 4 — l'incertitude par bootstrap** : on refait *toute* la procédure (estimation du score comprise) sur chaque échantillon rééchantillonné. Pour l'appariement au plus proche voisin, le bootstrap n'est qu'une approximation (Abadie et Imbens, 2008 ; voir la section 7.2.3 du livre) : lisez l'intervalle comme un ordre de grandeur.
 
 ```python
 def ps_et_appariement(df):
@@ -8609,11 +8615,11 @@ canal = Site         -0.204                  0.041
 canal = Boutique     -0.118                 -0.028
 ```
 
-*Lecture.* 1 843 traités sur 1 850 sont appariés ; l'ATT estimé est de 14,4 € (vrai : 16,6 €) avec un intervalle bootstrap de 6,6 à 20,2 € ; après appariement, toutes les SMD sont inférieures à 0,05.
+*Lecture.* 1 843 traités sur 1 850 sont appariés ; l'ATT estimé est de 14,4 \$ (vrai : 16,6 \$) avec un intervalle bootstrap de 6,6 à 20,2 \$ ; après appariement, toutes les SMD sont inférieures à 0,05 en valeur absolue.
 
 ### Application 7.7 — Pondération, estimateur doublement robuste et confusion mal mesurée (sections 7.2.4 à 7.2.6)
 
-**Objectif.** Estimer l'ATE et l'ATT par pondération par l'inverse du score (IPW), vérifier les poids, construire l'estimateur doublement robuste, le mettre à l'épreuve en rendant l'un des deux modèles faux, et mesurer l'effet d'un facteur de confusion mal mesuré. On réutilise les objets des applications 7.2 et 7.6.
+**Objectif.** Estimer l'ATE et l'ATT par pondération par l'inverse du score (IPW), vérifier les poids, construire l'estimateur doublement robuste, le mettre à l'épreuve en rendant faux l'un des deux modèles, ou les deux, et mesurer l'effet d'un facteur de confusion mal mesuré. On réutilise les objets des applications 7.2 et 7.6.
 
 **Étape 1 — IPW : ATE (Horvitz-Thompson et version normalisée) et ATT.**
 
@@ -8701,7 +8707,7 @@ canal = Site         -0.204         -0.001
 canal = Boutique     -0.118          0.004
 ```
 
-**Étape 4 — l'estimateur doublement robuste, mis à l'épreuve.** On rend volontairement faux l'un des deux modèles (résultat sans covariables, ou score constant).
+**Étape 4 — l'estimateur doublement robuste, mis à l'épreuve.** On rend volontairement faux l'un des deux modèles, ou les deux (résultat sans covariables, score constant).
 
 ```python
 X = np.column_stack([np.ones(len(d)), d["age"], (d["canal"] == "Réseaux"), (d["canal"] == "Site"), d["engagement"]]).astype(float)
@@ -8836,7 +8842,7 @@ ATE vrai : 15.5
 écart-type de l'engagement lui-même : 15.5
 ```
 
-*Lecture.* Les estimations de l'ATE se situent entre 14,4 et 14,9 € (vérité : 15,5), contre 50,5 € pour la différence naïve. Quand le modèle de résultat et le score sont tous deux faux, l'AIPW échoue aussi ; et quand l'engagement est mesuré avec un bruit de 15 (autant que son propre écart-type), l'estimation « doublement robuste » est déjà à 32,5 €.
+*Lecture.* Les estimations de l'ATE se situent entre 14,4 et 14,9 \$ (vérité : 15,5), contre 50,5 \$ pour la différence naïve. Quand le modèle de résultat et le score sont tous deux faux, l'AIPW échoue aussi ; et quand l'engagement est mesuré avec un bruit de 15 (autant que son propre écart-type), l'estimation « doublement robuste » est déjà à 32,5 \$.
 
 ### Application 7.8 — La différence de différences sur le panel de villes (section 7.3)
 
@@ -9020,13 +9026,13 @@ avec tendance linéaire propre au groupe traité : effet = 0.185  (erreur-type 0
 (le même modèle sur les données initiales, où il n'était pas nécessaire : effet = 0.181, erreur-type 0.062)
 ```
 
-*Lecture.* La DiD en logarithme vaut 0,138 (+14,8 % ; vérité : 0,15 soit +16,2 %). Avec des tendances non parallèles, l'estimation passe à 0,315, le double de la vérité, alors que son erreur-type reste de 0,031 : c'est l'étude d'événement (2 mois « avant » sur 17 déjà significatifs) et le placebo (rapport +2,3) qui donnent l'alerte.
+*Lecture.* La DiD en logarithme vaut 0,138 (+14,8 % ; vérité : 0,15 soit +16,2 %). Avec des tendances non parallèles, l'estimation passe à 0,315, environ le double de la vérité, alors que son erreur-type reste de 0,031 : c'est l'étude d'événement (2 mois « avant » sur 17 déjà significatifs) et le placebo (rapport +2,3) qui donnent l'alerte.
 
 ### Application 7.9 — La variable instrumentale : Wald, 2SLS, complaisants, instrument faible (section 7.4)
 
 **Objectif.** Estimer l'effet de « suivre le compte de la boutique » sur la dépense malgré un facteur de confusion non observé (la passion), avec un rappel envoyé au hasard comme instrument : première étape, estimateur de Wald, moindres carrés en deux étapes, effet pour les complaisants, instrument faible et exclusion violée.
 
-**Étape 1 — les données et la comparaison naïve** (`ch07-iv.csv`, simulateur `iv` de `build/sim_ch07.py`).
+**Étape 1 — les données et la comparaison naïve** (fichier `ch07-iv.csv`, produit par la fonction `iv` de `build/sim_ch07.py`).
 
 ```python
 from statsmodels.sandbox.regression.gmm import IV2SLS
@@ -9057,11 +9063,11 @@ suit          3114  109.8
 ```python
 ols = smf.ols("depense ~ suit_compte + age", d).fit(cov_type="HC1")
 b_ols, se_ols = ols.params["suit_compte"], ols.bse["suit_compte"]
-print(f"MCO : effet de suivre le compte = {b_ols:.1f} €  (erreur-type {se_ols:.1f}, IC 95 % : [{b_ols - 1.96 * se_ols:.1f} ; {b_ols + 1.96 * se_ols:.1f}])")
+print(f"MCO : effet de suivre le compte = {b_ols:.1f} $  (erreur-type {se_ols:.1f}, IC 95 % : [{b_ols - 1.96 * se_ols:.1f} ; {b_ols + 1.96 * se_ols:.1f}])")
 ```
 <!--sortie-->
 ```text
-MCO : effet de suivre le compte = 41.9 €  (erreur-type 1.4, IC 95 % : [39.1 ; 44.7])
+MCO : effet de suivre le compte = 41.9 $  (erreur-type 1.4, IC 95 % : [39.1 ; 44.7])
 ```
 
 **Étape 2 — l'instrument : indépendance (équilibre) et pertinence (première étape, statistique F).**
@@ -9099,8 +9105,8 @@ print(moy)
 pi_hat = moy.loc["avec rappel", "suit_compte"] - moy.loc["sans rappel", "suit_compte"]
 rho_hat = moy.loc["avec rappel", "depense"] - moy.loc["sans rappel", "depense"]
 print(f"\npremière étape  pi  = {pi_hat:.3f}")
-print(f"forme réduite   rho = {rho_hat:.2f} €")
-print(f"estimateur de Wald  rho / pi = {rho_hat / pi_hat:.1f} €")
+print(f"forme réduite   rho = {rho_hat:.2f} $")
+print(f"estimateur de Wald  rho / pi = {rho_hat / pi_hat:.1f} $")
 ```
 <!--sortie-->
 ```text
@@ -9109,8 +9115,8 @@ sans rappel        0.441   90.020
 avec rappel        0.813   98.825
 
 première étape  pi  = 0.372
-forme réduite   rho = 8.81 €
-estimateur de Wald  rho / pi = 23.7 €
+forme réduite   rho = 8.81 $
+estimateur de Wald  rho / pi = 23.7 $
 ```
 
 **Étape 4 — les moindres carrés en deux étapes**, écrits trois fois (deux régressions, formule matricielle, estimateur IV), puis les bonnes erreurs-types et la vérification avec `statsmodels`.
@@ -9152,7 +9158,7 @@ sigma2_naif = np.sum((y - X_chapeau @ beta) ** 2) / (n - k)          # résidus 
 var = np.linalg.inv(X_chapeau.T @ X_chapeau)
 se_correct = np.sqrt(sigma2_correct * var[1, 1])
 se_naif = np.sqrt(sigma2_naif * var[1, 1])
-print(f"effet du suivi (2SLS) : {beta[1]:.2f} €")
+print(f"effet du suivi (2SLS) : {beta[1]:.2f} $")
 print(f"erreur-type correcte : {se_correct:.2f}   | erreur-type « naïve » de la seconde régression : {se_naif:.2f}")
 
 # Vérification avec l'implémentation de statsmodels
@@ -9162,7 +9168,7 @@ print(f"IC 95 % : [{beta[1] - 1.96 * se_correct:.1f} ; {beta[1] + 1.96 * se_corr
 ```
 <!--sortie-->
 ```text
-effet du suivi (2SLS) : 23.84 €
+effet du suivi (2SLS) : 23.84 $
 erreur-type correcte : 3.80   | erreur-type « naïve » de la seconde régression : 4.03
 statsmodels IV2SLS : coefficient = 23.84  erreur-type = 3.80
 IC 95 % : [16.4 ; 31.3]
@@ -9184,17 +9190,17 @@ Y = 80 + tau * T + 30 * u + rng.normal(0, 40, n)
 
 complaisants = (d0 == 0) & (d1 == 1)
 print(f"toujours-abonnés : {(d0 == 1).mean():.1%} | jamais-abonnés : {(d1 == 0).mean():.1%} | complaisants : {complaisants.mean():.1%}")
-print(f"effet moyen sur tous les clients (ATE)        : {tau.mean():.2f} €")
-print(f"effet moyen sur les complaisants (LATE vrai)  : {tau[complaisants].mean():.2f} €")
-print(f"estimateur de Wald                            : {(Y[z == 1].mean() - Y[z == 0].mean()) / (T[z == 1].mean() - T[z == 0].mean()):.2f} €")
+print(f"effet moyen sur tous les clients (ATE)        : {tau.mean():.2f} $")
+print(f"effet moyen sur les complaisants (LATE vrai)  : {tau[complaisants].mean():.2f} $")
+print(f"estimateur de Wald                            : {(Y[z == 1].mean() - Y[z == 0].mean()) / (T[z == 1].mean() - T[z == 0].mean()):.2f} $")
 print(f"passion moyenne : complaisants {u[complaisants].mean():+.2f}, toujours-abonnés {u[d0 == 1].mean():+.2f}, jamais-abonnés {u[d1 == 0].mean():+.2f}")
 ```
 <!--sortie-->
 ```text
 toujours-abonnés : 43.4% | jamais-abonnés : 18.1% | complaisants : 38.4%
-effet moyen sur tous les clients (ATE)        : 24.99 €
-effet moyen sur les complaisants (LATE vrai)  : 21.64 €
-estimateur de Wald                            : 21.75 €
+effet moyen sur tous les clients (ATE)        : 24.99 $
+effet moyen sur les complaisants (LATE vrai)  : 21.64 $
+estimateur de Wald                            : 21.75 $
 passion moyenne : complaisants -0.17, toujours-abonnés +0.40, jamais-abonnés -0.60
 ```
 
@@ -9208,13 +9214,13 @@ Zw = np.column_stack([np.ones(len(dw)), dw["rappel"], dw["age"]]).astype(float)
 rw = IV2SLS(dw["depense"].to_numpy(), Xw, Zw).fit()
 print(f"part d'abonnés sans rappel : {dw.loc[dw.rappel == 0, 'suit_compte'].mean():.3f}   avec rappel : {dw.loc[dw.rappel == 1, 'suit_compte'].mean():.3f}")
 print(f"statistique F de l'instrument : {et1.tvalues['rappel'] ** 2:.1f}")
-print(f"IV : effet = {rw.params[1]:.1f} €   erreur-type = {rw.bse[1]:.1f}   IC 95 % : [{rw.params[1] - 1.96 * rw.bse[1]:.0f} ; {rw.params[1] + 1.96 * rw.bse[1]:.0f}]")
+print(f"IV : effet = {rw.params[1]:.1f} $   erreur-type = {rw.bse[1]:.1f}   IC 95 % : [{rw.params[1] - 1.96 * rw.bse[1]:.0f} ; {rw.params[1] + 1.96 * rw.bse[1]:.0f}]")
 ```
 <!--sortie-->
 ```text
 part d'abonnés sans rappel : 0.441   avec rappel : 0.484
 statistique F de l'instrument : 9.2
-IV : effet = 14.9 €   erreur-type = 33.8   IC 95 % : [-51 ; 81]
+IV : effet = 14.9 $   erreur-type = 33.8   IC 95 % : [-51 ; 81]
 ```
 
 ```python
@@ -9252,16 +9258,16 @@ dv["depense"] = dv["depense"] + 15 * dv["rappel"]                # effet direct 
 Xv = np.column_stack([np.ones(len(dv)), dv["suit_compte"], dv["age"]]).astype(float)
 Zv = np.column_stack([np.ones(len(dv)), dv["rappel"], dv["age"]]).astype(float)
 rv = IV2SLS(dv["depense"].to_numpy(), Xv, Zv).fit()
-print(f"IV avec exclusion violée : effet = {rv.params[1]:.1f} €  (erreur-type {rv.bse[1]:.1f}, IC 95 % : [{rv.params[1] - 1.96 * rv.bse[1]:.0f} ; {rv.params[1] + 1.96 * rv.bse[1]:.0f}])   | vérité : 25")
-print(f"biais théorique : effet direct / première étape = 15 / {pi_hat:.3f} = {15 / pi_hat:.1f} €")
+print(f"IV avec exclusion violée : effet = {rv.params[1]:.1f} $  (erreur-type {rv.bse[1]:.1f}, IC 95 % : [{rv.params[1] - 1.96 * rv.bse[1]:.0f} ; {rv.params[1] + 1.96 * rv.bse[1]:.0f}])   | vérité : 25")
+print(f"biais théorique : effet direct / première étape = 15 / {pi_hat:.3f} = {15 / pi_hat:.1f} $")
 ```
 <!--sortie-->
 ```text
-IV avec exclusion violée : effet = 64.2 €  (erreur-type 3.8, IC 95 % : [57 ; 72])   | vérité : 25
-biais théorique : effet direct / première étape = 15 / 0.372 = 40.3 €
+IV avec exclusion violée : effet = 64.2 $  (erreur-type 3.8, IC 95 % : [57 ; 72])   | vérité : 25
+biais théorique : effet direct / première étape = 15 / 0.372 = 40.3 $
 ```
 
-*Lecture.* La régression ordinaire donne 41,9 € (biaisée par la passion) ; Wald et 2SLS donnent 23,7 et 23,8 € (vérité : 25 €) avec une erreur-type de 3,8 € contre 1,4 €. Avec un instrument faible (F = 9,2), l'intervalle va de −51 à +81 € ; si le rappel contenait un bon de réduction (exclusion violée), l'estimation passe à 64,2 € pour une vérité de 25 €.
+*Lecture.* La régression ordinaire donne 41,9 \$ (biaisée par la passion) ; Wald et 2SLS donnent 23,7 et 23,8 \$ (vérité : 25 \$) avec une erreur-type de 3,8 \$ contre 1,4 \$. Avec un instrument faible (F = 9,2), l'intervalle va de −51 à +81 \$ ; si le rappel contenait un bon de réduction (exclusion violée), l'estimation passerait à 64,2 \$ pour une vérité de 25 \$.
 
 **Pour aller plus loin.** Faites varier `force` dans `iv(force=...)` et tracez la largeur de l'intervalle en fonction de la statistique F.
 
@@ -9282,7 +9288,7 @@ print(clients.shape, panel.shape)
 
 ### Exercice 7.1 ⭐ — résultats potentiels (section 7.1.2 du livre)
 
-Six clients ont les dépenses potentielles suivantes (en €) : A ($Y(0)=60$, $Y(1)=75$), B (40, 50), C (100, 105), D (80, 100), E (30, 40), F (90, 95). Les trois premiers ont reçu l'offre, les trois derniers non. (a) Calculez à la main l'ATE, l'ATT et l'ATU. (b) Quelle est la différence naïve des moyennes observées ? (c) Décomposez-la en ATT plus biais de sélection.
+Six clients ont les dépenses potentielles suivantes (en \$) : A ($Y(0)=60$, $Y(1)=75$), B (40, 50), C (100, 105), D (80, 100), E (30, 40), F (90, 95). Les trois premiers ont reçu l'offre, les trois derniers non. (a) Calculez à la main l'ATE, l'ATT et l'ATU. (b) Quelle est la différence naïve des moyennes observées ? (c) Décomposez-la en ATT plus biais de sélection.
 
 ### Exercice 7.2 ⭐ — sous-groupes (section 7.1.4 du livre)
 
@@ -9306,7 +9312,7 @@ Reprenez l'étude observationnelle de 7.2 (`ch07-observationnel.csv`). (a) Restr
 
 ### Exercice 7.7 ⭐⭐ — DiD à la main (section 7.3.1 du livre)
 
-Chiffre d'affaires moyen par ville (en milliers de €) : villes traitées 120 avant, 150 après ; villes témoins 80 avant, 92 après. (a) Calculez la DiD en niveau. (b) Calculez-la en logarithme et interprétez en pourcentage. (c) Laquelle des deux hypothèses de tendances parallèles est la plus plausible si le chiffre d'affaires évolue en pourcentage ?
+Chiffre d'affaires moyen par ville (en milliers de \$) : villes traitées 120 avant, 150 après ; villes témoins 80 avant, 92 après. (a) Calculez la DiD en niveau. (b) Calculez-la en logarithme et interprétez en pourcentage. (c) Laquelle des deux hypothèses de tendances parallèles est la plus plausible si le chiffre d'affaires évolue en pourcentage ?
 
 ### Exercice 7.8 ⭐⭐ — inférence avec peu de groupes (section 7.3.3 du livre)
 
@@ -9314,7 +9320,7 @@ Dans le panel, ne gardez que les 12 villes témoins, et attribuez **au hasard** 
 
 ### Exercice 7.9 ⭐⭐ — instrument à la main (section 7.4.3 du livre)
 
-Dans une étude, on observe : avec l'instrument ($Z=1$), 60 % des clients suivent le compte et la dépense moyenne est de 52 € ; sans ($Z=0$), 30 % le suivent et la dépense moyenne est de 46 €. (a) Calculez l'estimateur de Wald. (b) Quelle proportion de complaisants peut-on au mieux estimer ? (c) Si l'instrument avait en réalité un effet direct de 1,5 € sur la dépense, de combien l'estimation serait-elle faussée ?
+Dans une étude, on observe : avec l'instrument ($Z=1$), 60 % des clients suivent le compte et la dépense moyenne est de 52 \$ ; sans ($Z=0$), 30 % le suivent et la dépense moyenne est de 46 \$. (a) Calculez l'estimateur de Wald. (b) Quelle proportion de complaisants peut-on estimer, et sous quelle hypothèse ? (c) Si l'instrument avait en réalité un effet direct de 1,5 \$ sur la dépense, de combien l'estimation serait-elle faussée ?
 
 ### Exercice 7.10 ⭐⭐⭐ — démonstration (section 7.4.3 du livre)
 
@@ -9488,7 +9494,7 @@ IPW, scores dans [0,1 ; 0,9] : 14.73   (ATE vrai de ce sous-échantillon : 15.59
 
 ### Corrigé 7.7
 
-(a) En niveau : $(150-120)-(92-80)=30-12=18$ milliers de €. (b) En logarithme : $\ln(150/120)-\ln(92/80)=\ln1{,}25-\ln1{,}15=0{,}2231-0{,}1398=0{,}0833$ (le code donne 0,0834, sans l'arrondi intermédiaire), soit un effet relatif d'environ $+8{,}7\,\%$ ($e^{0{,}0833}-1$). Les villes traitées auraient crû de $25\,\%$ ; les témoins de $15\,\%$ ; sans campagne, les traitées auraient crû de $15\,\%$ aussi, soit $138$, ce qui donne un effet de $150-138=12$ milliers, et non 18. (c) Si le chiffre d'affaires évolue en **pourcentage**, les tendances parallèles sont plausibles **en logarithme** : l'effet de 18 milliers en niveau surestime l'effet réel (il suppose que la ville traitée, plus grosse, aurait crû de $12$ milliers comme la petite, alors qu'une croissance de $15\,\%$ sur 120 fait $18$ : la hausse « naturelle » des grandes villes est plus grande en niveau).
+(a) En niveau : $(150-120)-(92-80)=30-12=18$ milliers de \$. (b) En logarithme : $\ln(150/120)-\ln(92/80)=\ln1{,}25-\ln1{,}15=0{,}2231-0{,}1398=0{,}0833$ (le code donne 0,0834, sans l'arrondi intermédiaire), soit un effet relatif d'environ $+8{,}7\,\%$ ($e^{0{,}0833}-1$). Les villes traitées ont crû de $25\,\%$, les témoins de $15\,\%$ ; sans campagne, les traitées auraient crû de $15\,\%$ aussi, soit $138$, ce qui donne un effet de $150-138=12$ milliers, et non 18. (c) Si le chiffre d'affaires évolue en **pourcentage**, les tendances parallèles sont plausibles **en logarithme** : l'effet de 18 milliers en niveau surestime l'effet réel (il suppose que la ville traitée, plus grosse, aurait crû de $12$ milliers comme la petite, alors qu'une croissance de $15\,\%$ sur 120 fait $18$ : la hausse « naturelle » des grandes villes est plus grande en niveau).
 
 ```python
 a_b, a_a, t_b, t_a = 80, 92, 120, 150
@@ -9529,15 +9535,15 @@ seuil de Student (11 ddl)    : 4.7% de « découvertes »
 
 ### Corrigé 7.9
 
-(a) $\hat\beta=\dfrac{52-46}{0{,}60-0{,}30}=\dfrac{6}{0{,}3}=20$ €. (b) La part de **complaisants** est $\pi=0{,}60-0{,}30=30\,\%$ (sous la monotonie) : l'effet de 20 € est l'effet **pour ces 30 %** de clients. (c) Un effet direct $\gamma_Z=1{,}5$ ajouterait $1{,}5$ à la forme réduite ($6\to7{,}5$) sans changer la première étape : l'estimation deviendrait $7{,}5/0{,}3=25$, soit un biais de $\gamma_Z/\pi=1{,}5/0{,}3=5$ €.
+(a) $\hat\beta=\dfrac{52-46}{0{,}60-0{,}30}=\dfrac{6}{0{,}3}=20$ \$. (b) La part de **complaisants** est $\pi=0{,}60-0{,}30=30\,\%$ (sous la monotonie) : l'effet de 20 \$ est l'effet **pour ces 30 %** de clients. (c) La forme réduite observée (6) contiendrait un effet direct $\gamma_Z=1{,}5$ qui ne passe pas par le suivi du compte : seuls $6-1{,}5=4{,}5$ viendraient du suivi. L'effet réel serait $4{,}5/0{,}3=15$ \$, et l'estimation de 20 \$ serait trop élevée de $\gamma_Z/\pi=1{,}5/0{,}3=5$ \$.
 
 ```python
 pi, rho = 0.60 - 0.30, 52 - 46
-print(f"Wald = {rho / pi:.1f} | avec effet direct de 1,5 : {(rho + 1.5) / pi:.1f} | biais = {1.5 / pi:.1f}")
+print(f"Wald = {rho / pi:.1f} | effet réel si l'effet direct vaut 1,5 : {(rho - 1.5) / pi:.1f} | biais = {1.5 / pi:.1f}")
 ```
 <!--sortie-->
 ```text
-Wald = 20.0 | avec effet direct de 1,5 : 25.0 | biais = 5.0
+Wald = 20.0 | effet réel si l'effet direct vaut 1,5 : 15.0 | biais = 5.0
 ```
 
 
@@ -9610,6 +9616,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 import statsmodels.formula.api as smf
+from statsmodels.formula.api import ols
 from statsmodels.stats.anova import anova_lm
 ```
 
@@ -9619,7 +9626,7 @@ from statsmodels.stats.anova import anova_lm
 
 *Section 8.1 du livre.* Trois résultats du livre sont des simulations : l'affectation naïve contre l'affectation aléatoire, la pseudo-réplication, et la comparaison d'un plan « un facteur à la fois » (OFAT) avec un plan factoriel. Refaites-les, puis changez les paramètres (écart-type du bruit, nombre de jours) pour voir comment les conclusions bougent.
 
-**Étape 1 : affectation naïve contre affectation aléatoire.** Deux vitrines A et B sont *équivalentes* ; le week-end vend 60 € de plus. La version naïve met A du lundi au jeudi et B du vendredi au dimanche ; la version aléatoire tire 14 jours pour A et 14 pour B.
+**Étape 1 : affectation naïve contre affectation aléatoire.** Deux vitrines A et B sont *équivalentes* ; le week-end vend 60 \$ de plus. La version naïve met A du lundi au jeudi et B du vendredi au dimanche ; la version aléatoire tire 14 jours pour A et 14 pour B.
 
 ```python
 import numpy as np
@@ -9628,7 +9635,7 @@ from scipy import stats
 rng = np.random.default_rng(81)
 jours = np.arange(28)                      # 4 semaines ; le jour 0 est un lundi
 jour_semaine = jours % 7                   # 0 = lundi ... 6 = dimanche
-effet_jour = np.where(jour_semaine >= 4, 60, 0)    # vendredi, samedi, dimanche : +60 €
+effet_jour = np.where(jour_semaine >= 4, 60, 0)    # vendredi, samedi, dimanche : +60 $
 
 naif_A = jour_semaine <= 3                 # A : lundi-jeudi (16 jours) ; B : vendredi-dimanche (12 jours)
 ecarts = {"naïve": [], "aléatoire": []}
@@ -9643,16 +9650,16 @@ for _ in range(n_sim):
 
 for nom in ecarts:
     e = np.array(ecarts[nom])
-    print(f"affectation {nom:9s}: écart moyen B - A = {e.mean():6.1f} € ; écart-type = {e.std():5.1f} ; "
+    print(f"affectation {nom:9s}: écart moyen B - A = {e.mean():6.1f} $ ; écart-type = {e.std():5.1f} ; "
           f"'effet significatif' dans {100 * rejets[nom] / n_sim:5.1f} % des expériences")
 ```
 <!--sortie-->
 ```text
-affectation naïve    : écart moyen B - A =   60.3 € ; écart-type =   9.4 ; 'effet significatif' dans 100.0 % des expériences
-affectation aléatoire: écart moyen B - A =   -0.1 € ; écart-type =  14.8 ; 'effet significatif' dans   5.2 % des expériences
+affectation naïve    : écart moyen B - A =   60.3 $ ; écart-type =   9.4 ; 'effet significatif' dans 100.0 % des expériences
+affectation aléatoire: écart moyen B - A =   -0.1 $ ; écart-type =  14.8 ; 'effet significatif' dans   5.2 % des expériences
 ```
 
-On attend un écart moyen B − A d'environ 60 € avec l'affectation naïve (et un « effet significatif » presque à chaque expérience), et d'environ 0 avec le tirage au sort (un test qui se trompe dans 5 % des cas, comme son niveau l'annonce). Vérifiez ces ordres de grandeur sur votre sortie.
+On attend un écart moyen B − A d'environ 60 \$ avec l'affectation naïve (et un « effet significatif » presque à chaque expérience), et d'environ 0 avec le tirage au sort (un test qui se trompe dans 5 % des cas, comme son niveau l'annonce). Vérifiez ces ordres de grandeur sur votre sortie.
 
 **Étape 2 : la pseudo-réplication.** Deux vitrines sans aucune différence, 5 jours chacune, 40 clients par jour, avec un aléa propre à chaque jour. On compare le test « 200 clients contre 200 clients » (faux : les clients d'un même jour ne sont pas indépendants) au test « 5 jours contre 5 jours » (juste).
 
@@ -9678,7 +9685,7 @@ Test sur 200 clients contre 200 clients : 'effet' trouvé dans 56.9 % des cas
 Test sur 5 jours contre 5 jours         : 'effet' trouvé dans 5.1 % des cas
 ```
 
-Le premier test voit un effet qui n'existe pas dans plus de la moitié des cas ; le second respecte son niveau de 5 %. *Pour aller plus loin :* passez à 20 jours par vitrine : que devient la puissance du test juste si l'on ajoute un vrai effet de 20 € ?
+Le premier test voit un effet qui n'existe pas dans plus de la moitié des cas ; le second respecte son niveau de 5 %. *Pour aller plus loin :* passez à 20 jours par vitrine : que devient la puissance du test juste si l'on ajoute un vrai effet de 20 \$ ?
 
 **Étape 3 : un facteur à la fois contre plan factoriel.** Le tableau des quatre moyennes sans bruit, puis la comparaison, à nombre d'essais égal, de la variance de l'estimation de l'effet du cadeau.
 
@@ -9916,15 +9923,15 @@ from statsmodels.stats.multicomp import pairwise_tukeyhsd
 n_par = N // k
 q = stats.studentized_range.ppf(0.95, k, N - k)
 hsd = q * np.sqrt(MSW / n_par)
-print(f"q(0.95 ; k={k}, ddl={N - k}) = {q:.3f}  ->  HSD = {q:.3f} x sqrt({MSW:.0f}/{n_par}) = {hsd:.1f} €")
+print(f"q(0.95 ; k={k}, ddl={N - k}) = {q:.3f}  ->  HSD = {q:.3f} x sqrt({MSW:.0f}/{n_par}) = {hsd:.1f} $")
 lsd = stats.t.ppf(0.975, N - k) * np.sqrt(2 * MSW / n_par)
-print(f"(seuil d'un test de Student non corrigé, pour une seule paire : {lsd:.1f} €)\n")
+print(f"(seuil d'un test de Student non corrigé, pour une seule paire : {lsd:.1f} $)\n")
 
 moy = g.mean()
 paires = [(a, b) for i, a in enumerate(moy.index) for b in moy.index[i + 1:]]
 for a, b in paires:
     ecart = moy[b] - moy[a]
-    print(f"{b:12s} - {a:12s} : écart = {ecart:6.1f} €   {'> HSD : significatif' if abs(ecart) > hsd else '<= HSD'}")
+    print(f"{b:12s} - {a:12s} : écart = {ecart:6.1f} $   {'> HSD : significatif' if abs(ecart) > hsd else '<= HSD'}")
 
 tukey = pairwise_tukeyhsd(df["ventes"], df["agencement"], alpha=0.05)
 tab = pd.DataFrame(tukey._results_table.data[1:], columns=tukey._results_table.data[0])
@@ -9933,15 +9940,15 @@ print(tab.round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-q(0.95 ; k=4, ddl=44) = 3.776  ->  HSD = 3.776 x sqrt(1140/12) = 36.8 €
-(seuil d'un test de Student non corrigé, pour une seule paire : 27.8 €)
+q(0.95 ; k=4, ddl=44) = 3.776  ->  HSD = 3.776 x sqrt(1140/12) = 36.8 $
+(seuil d'un test de Student non corrigé, pour une seule paire : 27.8 $)
 
-Par couleur  - Classique    : écart =   28.4 €   <= HSD
-Par thème    - Classique    : écart =   40.7 €   > HSD : significatif
-Vedette      - Classique    : écart =   19.2 €   <= HSD
-Par thème    - Par couleur  : écart =   12.4 €   <= HSD
-Vedette      - Par couleur  : écart =   -9.2 €   <= HSD
-Vedette      - Par thème    : écart =  -21.5 €   <= HSD
+Par couleur  - Classique    : écart =   28.4 $   <= HSD
+Par thème    - Classique    : écart =   40.7 $   > HSD : significatif
+Vedette      - Classique    : écart =   19.2 $   <= HSD
+Par thème    - Par couleur  : écart =   12.4 $   <= HSD
+Vedette      - Par couleur  : écart =   -9.2 $   <= HSD
+Vedette      - Par thème    : écart =  -21.5 $   <= HSD
 
      group1      group2  meandiff  p-adj   lower  upper  reject
   Classique Par couleur    28.358  0.183  -8.448 65.165   False
@@ -9977,12 +9984,12 @@ estim = (poids * moy).sum()
 se = np.sqrt(MSW * (poids ** 2 / g.size()).sum())
 t_c = estim / se
 ic = (estim - stats.t.ppf(0.975, N - k) * se, estim + stats.t.ppf(0.975, N - k) * se)
-print(f"contraste thème - moyenne des autres = {estim:.1f} €  (écart-type {se:.1f})")
+print(f"contraste thème - moyenne des autres = {estim:.1f} $  (écart-type {se:.1f})")
 print(f"t = {t_c:.2f}, p = {2 * stats.t.sf(abs(t_c), N - k):.4f}, IC95 = [{ic[0]:.1f} ; {ic[1]:.1f}]")
 ```
 <!--sortie-->
 ```text
-contraste thème - moyenne des autres = 24.9 €  (écart-type 11.3)
+contraste thème - moyenne des autres = 24.9 $  (écart-type 11.3)
 t = 2.21, p = 0.0324, IC95 = [2.2 ; 47.6]
 ```
 
@@ -9997,7 +10004,7 @@ print(f"eta² = {eta2:.3f}   omega² = {omega2:.3f}   f de Cohen = {f_cohen:.3f}
 eta² = 0.174   omega² = 0.116   f de Cohen = 0.460
 ```
 
-*Pour aller plus loin :* quel est le plus petit nombre de jours par agencement pour lequel Tukey détecterait l'écart « Par thème − Classique » observé (40,7 €) ?
+*Pour aller plus loin :* quel est le plus petit nombre de jours par agencement pour lequel Tukey détecterait l'écart « Par thème − Classique » observé (40,7 \$) ?
 
 ### Application 8.4 — Les blocs : combien de bruit retire-t-on ?
 
@@ -10076,13 +10083,13 @@ print(f"efficacité relative du plan en blocs = {ER:.1f}")
 # comparaison des agencements à l'intérieur des blocs (Tukey avec le carré moyen de l'erreur du modèle à blocs)
 moyennes = bl.groupby("agencement")["ventes"].mean()
 hsd_bloc = stats.studentized_range.ppf(0.95, kk, (b - 1) * (kk - 1)) * np.sqrt(MSE_bloc / b)
-print(f"HSD (blocs) = {hsd_bloc:.1f} €")
+print(f"HSD (blocs) = {hsd_bloc:.1f} $")
 print((moyennes - moyennes["Classique"]).round(1).to_string())
 ```
 <!--sortie-->
 ```text
 efficacité relative du plan en blocs = 9.0
-HSD (blocs) = 18.4 €
+HSD (blocs) = 18.4 $
 agencement
 Classique       0.0
 Par couleur    17.1
@@ -10090,7 +10097,7 @@ Par thème      42.9
 Vedette        11.3
 ```
 
-On doit trouver un carré moyen d'erreur divisé par dix (1 715 puis 174), un $F$ de 1,5 puis 15,2, une efficacité relative d'environ 9 et un seuil de Tukey de 18 € (contre 37 € sans blocs).
+On doit trouver un carré moyen d'erreur divisé par dix (1 715 puis 174), un $F$ de 1,5 puis 15,2, une efficacité relative d'environ 9 et un seuil de Tukey de 18 \$ (contre 37 \$ sans blocs).
 
 ### Application 8.5 — Deux facteurs et leur interaction
 
@@ -10147,19 +10154,19 @@ for canal in ["Site", "Réseaux"]:
     a = anova_lm(ols("panier ~ C(emballage)", sous).fit())
     m = sous.groupby("emballage")["panier"].mean()
     print(f"{canal:10s}: F emballage = {a.loc['C(emballage)', 'F']:.1f}, p = {a.loc['C(emballage)', 'PR(>F)']:.4f} ; "
-          f"gain Coffret - Kraft = {m['Coffret'] - m['Kraft']:.1f} €")
+          f"gain Coffret - Kraft = {m['Coffret'] - m['Kraft']:.1f} $")
 ```
 <!--sortie-->
 ```text
-Site      : F emballage = 7.1, p = 0.0032 ; gain Coffret - Kraft = 12.3 €
-Réseaux   : F emballage = 42.1, p = 0.0000 ; gain Coffret - Kraft = 26.3 €
+Site      : F emballage = 7.1, p = 0.0032 ; gain Coffret - Kraft = 12.3 $
+Réseaux   : F emballage = 42.1, p = 0.0000 ; gain Coffret - Kraft = 26.3 $
 ```
 
 Interprétez : pourquoi l'effet principal du canal est-il presque nul alors que le canal modifie nettement l'effet du Coffret ?
 
 ### Application 8.6 — Dimensionner une expérience : la puissance d'une ANOVA
 
-*Section 8.2.10.* Moyennes vraies prévues : 200, 215, 240 et 205 €, écart-type 30 €, 12 jours par agencement.
+*Section 8.2.10.* Moyennes vraies prévues : 200, 215, 240 et 205 \$, écart-type 30 \$, 12 jours par agencement.
 
 **Étape 1 : la puissance par la loi de Fisher non centrale**, par `statsmodels`, et par simulation.
 
@@ -10472,7 +10479,7 @@ print(tab.round(3).to_string(index=False))
              6              48             40.0          1.010                  0.971
 ```
 
-### Application 8.8 — Un plan $2^4$ sans répétition : Lenth et le diagramme demi-normal
+### Application 8.8 — Un plan $2^4$ sans répétition : la méthode de Lenth
 
 *Section 8.3.6.* Quatre facteurs (on ajoute D, un message personnalisé), seize essais, aucune répétition : quinze effets, zéro degré de liberté pour l'erreur.
 
@@ -10535,7 +10542,7 @@ Quatre effets actifs doivent ressortir : B, A, AB et D.
 
 ### Application 8.9 — Plans fractionnaires : alias, résolution, repliement
 
-*Section 8.4.1 à 8.4.4.*
+*Sections 8.4.1 à 8.4.4.*
 
 **Étape 1 : combien d'effets, de quel ordre ?**
 
@@ -10696,7 +10703,7 @@ L'effet de D tombe près de zéro et l'interaction A:B réapparaît à environ 8
 
 ### Application 8.10 — Surface de réponse : trouver le meilleur réglage du four
 
-*Section 8.4.5 à 8.4.7.* Température (autour de 1 000 °C) et durée (autour de 6 h) ; réponse : pourcentage de pièces sans défaut. Plan composite centré à 13 essais : 4 points factoriels, 4 axiaux, 5 répétitions du centre.
+*Sections 8.4.5 à 8.4.7.* Température (autour de 1 000 °C) et durée (autour de 6 h) ; réponse : pourcentage de pièces sans défaut. Plan composite centré à 13 essais : 4 points factoriels, 4 axiaux, 5 répétitions du centre.
 
 **Étape 1 : y a-t-il de la courbure ?**
 
@@ -10908,7 +10915,7 @@ Sur le carré, l'algorithme retrouve la grille $3\times3$ classique (même déte
 
 ### Exercice 8.1 ⭐ — Concevoir une expérience (section 8.1 du livre)
 
-La gérante veut comparer deux présentations de la page d'accueil de son site, A et B. Elle propose : « affichage A la semaine prochaine, affichage B la semaine suivante, et je compare les commandes ». (a) Quelle est l'unité expérimentale ? (b) Citez deux raisons pour lesquelles la comparaison sera biaisée. (c) Proposez un plan qui applique les trois principes de Fisher (randomisation, répétition, blocage).
+La gérante veut comparer deux présentations de la page d'accueil de son site, A et B. Elle propose : « affichage A la semaine prochaine, affichage B la semaine suivante, et je compare les commandes ». (a) Quelle est l'unité expérimentale ? (b) Citez deux raisons pour lesquelles la comparaison ne sera pas fiable. (c) Proposez un plan qui applique les trois principes de Fisher (randomisation, répétition, blocage).
 
 ### Exercice 8.2 ⭐ — ANOVA à la main (section 8.2 du livre)
 
@@ -10926,7 +10933,7 @@ Toujours avec les données de l'exercice 2, calculez le seuil HSD de Tukey (util
 
 ### Exercice 8.5 ⭐⭐ — Blocs (section 8.2 du livre)
 
-Quatre traitements sont testés dans trois blocs (trois semaines) ; ventes en dizaines de € :
+Quatre traitements sont testés dans trois blocs (trois semaines) ; ventes en dizaines de \$ :
 
 | | traitement 1 | traitement 2 | traitement 3 | traitement 4 |
 |---|---|---|---|---|
@@ -11072,12 +11079,12 @@ $\text{effet}(A)=\frac{(30+15)-(20+25)}{2}=0$ ; $\text{effet}(B)=\frac{(25+15)-(
 m = {("-", "-"): 20, ("+", "-"): 30, ("-", "+"): 25, ("+", "+"): 15}
 eff_A = ((m[("+", "-")] + m[("+", "+")]) - (m[("-", "-")] + m[("-", "+")])) / 2
 eff_B = ((m[("-", "+")] + m[("+", "+")]) - (m[("-", "-")] + m[("+", "-")])) / 2
-Aeff_B = ((m[("+", "+")] - m[("-", "+")]) - (m[("+", "-")] - m[("-", "-")])) / 2
+eff_AB = ((m[("+", "+")] - m[("-", "+")]) - (m[("+", "-")] - m[("-", "-")])) / 2
 print("A =", eff_A, "; B =", eff_B, "; AB =", eff_AB, "; meilleur réglage :", max(m, key=m.get))
 ```
 <!--sortie-->
 ```text
-A = 0.0 ; B = -5.0 ; AB = -3.5 ; meilleur réglage : ('+', '-')
+A = 0.0 ; B = -5.0 ; AB = -10.0 ; meilleur réglage : ('+', '-')
 ```
 
 ### Corrigé 8.7
@@ -11231,7 +11238,7 @@ effets actifs (|c| > ME) : [12.  8.]
 
 # Chapitre 9 : ➕ Statistique spatiale — exercices et applications
 
-> 🧭 Ce chapitre du cahier accompagne le chapitre 9 du livre. Il contient le **code complet** que le livre exécute « en coulisses » (sept applications guidées, qui reconstruisent pas à pas les distances, les indices de Moran et de Geary, le variogramme, le krigeage et les processus ponctuels) puis **douze exercices corrigés**. Aucune bibliothèque de cartographie : NumPy, SciPy, matplotlib (et `mgcv` en R pour un point de comparaison). Les données sont **simulées** et le décor est une **région fictive** (villes, zones et coordonnées inventées) ; les fichiers sont dans `donnees/` (`ch09-zones.csv`, `ch09-livraisons.csv`, `clients.csv`) et leurs générateurs dans `build/donnees_ch09.py`.
+> 🧭 Ce chapitre du cahier accompagne le chapitre 9 du livre. Il contient le **code complet** que le livre exécute « en coulisses » (sept applications guidées, qui reconstruisent pas à pas les distances, les indices de Moran et de Geary, le variogramme, le krigeage et les processus ponctuels) puis **douze exercices corrigés**. Aucune bibliothèque de cartographie : NumPy, SciPy, matplotlib (et `mgcv` en R pour un point de comparaison). Les données sont **simulées** et le décor est une **région fictive** (villes, zones et coordonnées inventées) ; les fichiers sont dans `donnees/` : `ch09-zones.csv` et `ch09-livraisons.csv`, produits par `build/donnees_ch09.py`, et le fichier `clients.csv` du volume.
 >
 > Le fichier est exécuté **d'un seul tenant, de haut en bas** : les fonctions définies dans une application servent dans les suivantes et dans les corrigés. Si vous travaillez dans un notebook, exécutez les cellules dans l'ordre.
 
@@ -11398,9 +11405,9 @@ max        7.53
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.6))
 grille = zones["ventes_hab"].to_numpy().reshape(12, 12)                   # une case = 5 km x 5 km
 im = ax1.imshow(grille, origin="lower", extent=(0, 60, 0, 60), cmap="Blues")
-ax1.set_title("Ventes par habitant (€) par zone")
+ax1.set_title("Ventes par habitant ($) par zone")
 ax1.set_xlabel("x (km)"); ax1.set_ylabel("y (km)")
-fig.colorbar(im, ax=ax1, shrink=0.8, label="€ par habitant")
+fig.colorbar(im, ax=ax1, shrink=0.8, label="$ par habitant")
 
 sc = ax2.scatter(liv["x"], liv["y"], c=liv["delai_jours"], cmap="Oranges", s=46, edgecolor="#555555", linewidth=0.3)
 ax2.set_title("Délai de livraison (jours) à 200 adresses")
@@ -11411,11 +11418,11 @@ plt.tight_layout()
 plt.savefig("figures/ch09-donnees-chapitre.png", dpi=200, bbox_inches="tight")
 ```
 
-**Pour aller plus loin.** Remplacez la distance à vol d'oiseau par une matrice de temps de trajet inventée (non symétrique) et recalculez la carte : quelles propriétés des distances sont indispensables aux outils du chapitre ?
+**Pour aller plus loin.** Remplacez la distance à vol d'oiseau par une matrice de temps de trajet inventée (non symétrique) et refaites les calculs : quelles propriétés des distances sont indispensables aux outils du chapitre ?
 
 ### Application 9.2 — Les ventes par zone : Moran, Geary et indices locaux (section 9.2)
 
-**Objectif.** Construire les matrices de voisinage, programmer l'indice de Moran (hand-check sur une grille $3\times3$), le tester par approximation normale et par permutations, mesurer sa sensibilité au choix de $W$, puis l'indice de Geary et les indices locaux (LISA) corrigés par Benjamini-Hochberg.
+**Objectif.** Construire les matrices de voisinage, programmer l'indice de Moran (vérifié à la main sur une grille $3\times3$), le tester par approximation normale et par permutations, mesurer sa sensibilité au choix de $W$, puis l'indice de Geary et les indices locaux (LISA) corrigés par Benjamini-Hochberg.
 
 **Étape 1 : la grille $3\times3$ et la standardisation par ligne.** Les coins ont 2 voisines, les bords 3, le centre 4 : $S_0=24$.
 
@@ -11569,7 +11576,7 @@ def moran_normal(y, W):
     return I, E, np.sqrt(var), (I - E) / np.sqrt(var)
 ```
 
-*Les fonctions de test, puis leur application aux deux variables :*
+*Le test par permutations, puis l'application des deux tests aux deux variables :*
 
 ```python
 def moran_permutations(y, W, B=9999, seed=1):
@@ -11807,7 +11814,7 @@ print("figure enregistrée")
 figure enregistrée
 ```
 
-**Pour aller plus loin.** Recommencez avec $\rho=0{,}5$ puis $\rho=0{,}95$ : comment évoluent $I$, le nombre de zones significatives et l'écart entre $z$ normal et p-valeur par permutations ?
+**Pour aller plus loin.** Recommencez avec $\rho=0{,}5$ puis $\rho=0{,}95$ : comment évoluent $I$, le nombre de zones significatives et l'écart entre la p-valeur normale et la p-valeur par permutations ?
 
 ### Application 9.3 — Quand l'espace trompe la régression (section 9.2.5)
 
@@ -12022,7 +12029,7 @@ def gamma_gau(h, c0, c, a):
     return np.where(h > 0, c0 + c * (1 - np.exp(-(h / a) ** 2)), 0.0)
 ```
 
-*Les moyens d'ajuster :*
+*La fonction d'ajustement :*
 
 ```python
 MODELES = {"sphérique": gamma_sph, "exponentiel": gamma_exp, "gaussien": gamma_gau}
@@ -12072,7 +12079,7 @@ ax.scatter(emp["h"], emp["gamma"], s=np.sqrt(emp["paires"]) * 3, color="#444444"
 for (nom, f), couleur in zip(MODELES.items(), [AQUA, ORANGE, VIOLET]):
     ax.plot(hh, f(hh, *ajustements[nom]), color=couleur, lw=2, label=nom)
 ax.axhline(z.var(ddof=1), color="#999999", lw=0.8, ls="--")
-ax.annotate("variance empirique des données", (50, z.var(ddof=1)), xytext=(-4, 4), textcoords="offset points", ha="right", fontsize=8, color="#666666")
+ax.annotate("variance empirique des données", (0.5, z.var(ddof=1)), xytext=(4, 4), textcoords="offset points", ha="left", fontsize=8, color="#666666")
 ax.set_xlabel("distance h (km)"); ax.set_ylabel("semi-variance  γ(h)  (jours²)")
 ax.set_title("Variogramme empirique des délais de livraison et trois modèles ajustés")
 ax.set_xlim(0, 52); ax.set_ylim(0, None)
@@ -12239,7 +12246,7 @@ corrélation entre l'écart-type de krigeage et la distance au point le plus pro
 écart-type moyen à moins de 8 km d'un bord : 0.779 | à l'intérieur : 0.770
 ```
 
-**Étape 11 : validation croisée honnête** (variogramme réajusté à chaque pli) : RMSE 1,097 ; 0,994 ; 0,969 ; variance des résidus standardisés 1,71 ; couverture 89,5 % au lieu de 95 %.
+**Étape 11 : validation croisée honnête** (variogramme réajusté à chaque pli) : RMSE 1,097 pour la moyenne, 0,994 pour l'IDW, 0,969 pour le krigeage ; variance des résidus standardisés 1,71 ; couverture 89,5 % au lieu de 95 %.
 
 ```python
 plis = liv["pli"].to_numpy()
@@ -12256,7 +12263,7 @@ for k in range(5):
     pred_cv["moyenne"][te] = z[tr].mean()
 ```
 
-*Les trois méthodes, pli par pli :*
+*Le tableau des erreurs et le contrôle des barres d'erreur :*
 
 ```python
 tab = pd.DataFrame({nom: {"RMSE (jours)": rmse(p, z), "biais moyen": float(np.mean(p - z))} for nom, p in pred_cv.items()}).T
@@ -12404,7 +12411,7 @@ COTE = 10.0                                  # fenêtre carrée de 10 km de côt
 AIRE = COTE ** 2                             # 100 km²
 ```
 
-*Les trois générateurs :*
+*Les générateurs aléatoire et agrégé :*
 
 ```python
 def distances(P, Q=None):
@@ -12425,7 +12432,7 @@ def semis_thomas(kappa, mu, sigma, rng):
     return pts[((pts >= 0) & (pts <= COTE)).all(axis=1)]         # on ne garde que ce qui tombe dans la fenêtre
 ```
 
-*Le tirage et la figure :*
+*Le générateur régulier, puis le tirage des trois semis :*
 
 ```python
 def semis_inhibition(n, rmin, rng):
@@ -12453,7 +12460,7 @@ agrégé (Thomas)          n =  75 points  (intensité estimée 0.75 par km²)
 régulier (inhibition)    n = 100 points  (intensité estimée 1.00 par km²)
 ```
 
-*(suite de la figure)*
+*La figure :*
 
 ```python
 BLEU, ORANGE, AQUA, VIOLET, ROUGE = "#2a78d6", "#eb6834", "#1baf7a", "#4a3aa7", "#e34948"
@@ -12516,7 +12523,7 @@ comptages par case du semis agrégé (4 x 4) :
  [ 0  0  0 14]]
 ```
 
-**Étape 3 : l'effet de bord sur le plus proche voisin.** La formule naïve sous-estime la moyenne (0,500 contre 0,523 simulé) ; celle de Donnelly colle à la simulation.
+**Étape 3 : l'effet de bord sur le plus proche voisin.** La formule naïve sous-estime la moyenne (0,500 contre 0,522 simulé) ; celle de Donnelly colle à la simulation.
 
 ```python
 def plus_proches(pts):
@@ -12710,7 +12717,7 @@ régulier (inhibition)        0.7            0.1023                   0.002    -
 
 ```python
 def semis_inhomogene(n, rng, etalement=2.5):
-    """100 points indépendants, mais avec une densité qui décroît du centre vers les bords."""
+    """n points indépendants, mais avec une densité qui décroît du centre vers les bords."""
     pts = []
     while len(pts) < n:
         p = rng.uniform(0, COTE, size=2)
@@ -12738,7 +12745,7 @@ comptages par case (4 x 4) :
  [ 1  8  5  1]]
 ```
 
-*Le test et le dessin :*
+*La figure :*
 
 ```python
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.2))
@@ -12768,12 +12775,13 @@ figure enregistrée
 
 ### Exercice 9.1 ⭐ — quel type de données ? (section 9.1.2 du livre)
 
-Pour chaque situation, dites s'il s'agit de données **géostatistiques**, **surfaciques** ou d'un **semis de points**, et nommez l'outil de ce chapitre qui répond à la question. (a) la gérante relève la **température** à l'intérieur de 40 entrepôts de stockage répartis dans la région et veut estimer la température dans un entrepôt qu'elle n'a pas visité. (b) Elle dispose du **taux de retour de colis** de chacun des 24 départements de la région et se demande si les départements voisins ont des taux semblables. (c) Elle a les **adresses** de tous ses clients d'un même quartier et se demande si elles se regroupent. (d) Un transporteur mesure le **délai de livraison** à 300 adresses et veut cartographier le délai moyen attendu sur toute la zone.
+Pour chaque situation, dites s'il s'agit de données **géostatistiques**, **surfaciques** ou d'un **semis de points**, et nommez l'outil de ce chapitre qui répond à la question. (a) La gérante relève la **température extérieure** devant 40 entrepôts de stockage répartis dans la région et veut l'estimer devant un entrepôt où aucun relevé n'a été fait. (b) Elle dispose du **taux de retour de colis** de chacun des 24 départements de la région et se demande si les départements voisins ont des taux semblables. (c) Elle a les **adresses** de tous ses clients d'un même quartier et se demande si elles se regroupent. (d) Un transporteur mesure le **délai de livraison** à 300 adresses et veut cartographier le délai moyen attendu sur toute la zone.
 
 
 ### Exercice 9.2 ⭐ — haversine à la main (section 9.1.3 du livre)
 
 Calculez à la main la distance entre la Ville C $(46{,}40^\circ\text{N};\,3{,}60^\circ\text{E})$ et la Ville D $(45{,}80^\circ\text{N};\,4{,}90^\circ\text{E})$ de la région fictive, en utilisant la latitude moyenne pour le facteur $\cos\varphi$. Comparez au résultat de la formule de haversine.
+
 ### Exercice 9.3 ⭐⭐ — Moran sur quatre zones (section 9.2.2 du livre)
 
 Quatre zones alignées A–B–C–D (chacune voisine de la précédente et de la suivante) ont pour valeurs $1,\,2,\,3,\,4$. (a) Calculez à la main l'indice de Moran avec les poids binaires, puis avec les poids standardisés par ligne. (b) Quelle est son espérance sous l'hypothèse nulle ? (c) Il n'y a que $4!=24$ façons de ranger ces valeurs sur les zones : calculez la distribution **exacte** de $I$ et la p-valeur de l'alignement observé.
@@ -12827,7 +12835,7 @@ Pour un processus de Thomas de densité de centres $\kappa$ et d'étalement $\si
 
 ### Corrigé 9.1
 
-(a) **Géostatistique** : la température existe en tout point de la région et on la mesure en 40 lieux ; on veut prédire ailleurs : variogramme et **krigeage**. (b) **Surfacique** : une valeur par zone, la question est la ressemblance entre zones voisines : matrice de poids et **indice de Moran** (avec 24 zones seulement, on teste par permutations et on indique la définition du voisinage). (c) **Semis de points** : ce sont les positions qui sont le phénomène ; on les compare au hasard complet avec les quadrats, le plus proche voisin et la fonction **$K$ de Ripley**, en pensant à la densité de population qui peut varier (9.4.5). (d) **Géostatistique** : un délai défini en tout point mesuré en 300 adresses ; **variogramme et krigeage** donnent la carte du délai attendu et une carte d'incertitude.
+(a) **Géostatistique** : la température extérieure existe en tout point de la région et on la mesure en 40 lieux ; on veut prédire ailleurs : variogramme et **krigeage**. (b) **Surfacique** : une valeur par zone, la question est la ressemblance entre zones voisines : matrice de poids et **indice de Moran** (avec 24 zones seulement, on teste par permutations et on indique la définition du voisinage). (c) **Semis de points** : ce sont les positions qui sont le phénomène ; on les compare au hasard complet avec les quadrats, le plus proche voisin et la fonction **$K$ de Ripley**, en pensant à la densité de population qui peut varier (9.4.5). (d) **Géostatistique** : un délai défini en tout point mesuré en 300 adresses ; **variogramme et krigeage** donnent la carte du délai attendu et une carte d'incertitude.
 
 ### Corrigé 9.2
 
@@ -12895,7 +12903,7 @@ La courbe est **croissante** (2,75 ; 3,17 ; 7,25 ; 8) et ne montre aucun palier 
 
 ### Corrigé 9.6
 
-(a) $\Gamma=\begin{pmatrix}0&2\\2&0\end{pmatrix}$ (car $\gamma(4)=2$) et $\gamma_0=(\gamma(1),\gamma(3))^\top=(0{,}5;\,1{,}5)^\top$. Les équations sont $2\lambda_2+m=0{,}5$, $2\lambda_1+m=1{,}5$ et $\lambda_1+\lambda_2=1$. En soustrayant, $2(\lambda_1-\lambda_2)=1$, donc $\lambda_1=0{,}75$, $\lambda_2=0{,}25$ et $m=0$. Prédiction : $0{,}75\times20+0{,}25\times30=22{,}5$, variance $\lambda^\top\gamma_0+m=0{,}75\times0{,}5+0{,}25\times1{,}5=0{,}75$. C'est l'interpolation linéaire (de 20 à 30 sur 4 km, soit 22,5 à 1 km). (b) **Non** : la variance de krigeage $\lambda^\top\gamma_0+m$ ne dépend que de la **géométrie** (les distances) et du variogramme, jamais des valeurs mesurées. Les poids sont identiques, donc la prédiction vaudrait $0{,}75\times0+0{,}25\times100=25$ et la variance resterait $0{,}75$. Le krigeage dit à quel point le *plan d'échantillonnage* est informatif, pas si les données observées sont « surprenantes ».
+(a) $\Gamma=\begin{pmatrix}0&2\\2&0\end{pmatrix}$ (car $\gamma(4)=2$) et $\gamma_0=(\gamma(1),\gamma(3))^\top=(0{,}5;\,1{,}5)^\top$. Les équations sont $2\lambda_2+m=0{,}5$, $2\lambda_1+m=1{,}5$ et $\lambda_1+\lambda_2=1$. En soustrayant la première de la deuxième, $2(\lambda_1-\lambda_2)=1$, donc $\lambda_1=0{,}75$, $\lambda_2=0{,}25$ et $m=0$. Prédiction : $0{,}75\times20+0{,}25\times30=22{,}5$, variance $\lambda^\top\gamma_0+m=0{,}75\times0{,}5+0{,}25\times1{,}5=0{,}75$. C'est l'interpolation linéaire (de 20 à 30 sur 4 km, soit 22,5 à 1 km). (b) **Non** : la variance de krigeage $\lambda^\top\gamma_0+m$ ne dépend que de la **géométrie** (les distances) et du variogramme, jamais des valeurs mesurées. Les poids sont identiques, donc la prédiction vaudrait $0{,}75\times0+0{,}25\times100=25$ et la variance resterait $0{,}75$. Le krigeage dit à quel point le *plan d'échantillonnage* est informatif, pas si les données observées sont « surprenantes ».
 
 ```python
 for valeurs in ([20.0, 30.0], [0.0, 100.0]):
@@ -12944,7 +12952,7 @@ with pd.option_context("display.float_format", "{:.3f}".format, "display.width",
 6 x 6      4            0.869              8.431           NaN    NaN
 ```
 
-La **corrélation augmente** avec l'agrégation (de 0,60 sur les 144 zones à 0,87 sur les 4 blocs de $6\times6$), l'**écart-type** des ventes diminue (de 13,5 à 8,4 : les moyennes de blocs lissent les fluctuations) et l'**indice de Moran** chute : de 0,62 à 0,57 (blocs de $2\times2$), à 0,29 ($3\times3$, soit 16 zones) puis à $-0{,}05$ ($4\times4$, soit 9 zones), à comparer à $-0{,}125$ sous le hasard pour 9 zones : à cette échelle, l'autocorrélation a pratiquement disparu (et avec 9 zones, un test aurait de toute façon très peu de puissance). Les mêmes personnes, les mêmes ventes, trois « résultats » différents selon le découpage : c'est le **problème de l'unité spatiale modifiable** (MAUP). Une corrélation calculée sur des zones n'est vraie que pour **ce découpage** : on ne peut pas la transposer à l'échelle des individus (sophisme écologique), ni à un autre découpage, sans précaution.
+La **corrélation augmente** avec l'agrégation (de 0,60 sur les 144 zones à 0,87 sur les 4 blocs de $6\times6$), l'**écart-type** des ventes diminue (de 13,5 à 8,4 : les moyennes de blocs lissent les fluctuations) et l'**indice de Moran** chute : de 0,62 à 0,57 (blocs de $2\times2$), à 0,29 ($3\times3$, soit 16 zones) puis à $-0{,}05$ ($4\times4$, soit 9 zones), à comparer à $-0{,}125$ sous le hasard pour 9 zones : à cette échelle, l'autocorrélation a pratiquement disparu (et avec 9 zones, un test aurait de toute façon très peu de puissance). Les mêmes personnes, les mêmes ventes, et un « résultat » différent pour chaque découpage : c'est le **problème de l'unité spatiale modifiable** (MAUP). Une corrélation calculée sur des zones n'est vraie que pour **ce découpage** : on ne peut pas la transposer à l'échelle des individus (sophisme écologique), ni à un autre découpage, sans précaution.
 
 ### Corrigé 9.8
 
@@ -13016,7 +13024,7 @@ nombre moyen de cases vides sur 5000 semis CSR : 0.0226 | part des semis avec au
 cases vides dans le semis agrégé : 7 sur 16
 ```
 
-(b) La simulation confirme le calcul (environ 0,025 case vide en moyenne). Le semis agrégé de 9.4 a **7 cases vides sur 16** : un événement quasi impossible sous le hasard, qui est un autre visage de l'agrégation. (Attention : ce semis compte 75 points et non 100, ce qui rend les cases vides un peu plus plausibles, sans changer la conclusion.)
+(b) La simulation confirme le calcul (0,023 case vide en moyenne, contre 0,025 par le calcul). Le semis agrégé de 9.4 a **7 cases vides sur 16** : un événement quasi impossible sous le hasard, qui est un autre visage de l'agrégation. (Attention : ce semis compte 75 points et non 100, ce qui rend les cases vides un peu plus plausibles, sans changer la conclusion.)
 
 ### Corrigé 9.11
 
@@ -13048,11 +13056,11 @@ print(pd.DataFrame({"h": h_moy, "gamma_moyen": g_moy, "erreur_type_moyenne": g_s
 47.503        1.405                0.037       1.381    1.719
 ```
 
-La moyenne sur 60 jeux colle au variogramme vrai à toutes les distances, à moins de 2,5 % près, et les écarts restent de l'ordre de l'erreur-type de la moyenne (colonne suivante) : rien ne montre de biais. Mais regardons la colonne des erreurs-types : elle **augmente avec la distance**. C'est la signature d'une corrélation forte entre classes de distance voisines et de grandes fluctuations d'un jeu à l'autre aux distances élevées : une moyenne de 60 jeux est précise, mais **un seul jeu** de données réelles est un tirage unique, d'où la dispersion observée en 9.3.3 sur les paramètres ajustés.
+La moyenne sur 60 jeux colle au variogramme vrai à toutes les distances, à moins de 2,5 % près, et les écarts restent de l'ordre de l'erreur-type de la moyenne (colonne `erreur_type_moyenne`) : rien ne montre de biais. Mais regardons la colonne des erreurs-types : elle **augmente avec la distance**. C'est la signature d'une corrélation forte entre classes de distance voisines et de grandes fluctuations d'un jeu à l'autre aux distances élevées : une moyenne de 60 jeux est précise, mais **un seul jeu** de données réelles est un tirage unique, d'où la dispersion observée en 9.3.3 sur les paramètres ajustés.
 
 ### Corrigé 9.12
 
-(a) Par définition, $K(r)=\int_0^r 2\pi s\,g(s)\,ds$ (le nombre moyen d'autres points à moins de $r$, divisé par $\lambda$, est l'intégrale de la fonction de corrélation de paires sur le disque). Donc $K(r)=\pi r^2+\dfrac{2\pi}{4\pi\kappa\sigma^2}\int_0^r s\,e^{-s^2/(4\sigma^2)}\,ds$. Or $\int_0^r s\,e^{-s^2/(4\sigma^2)}ds=2\sigma^2\big(1-e^{-r^2/(4\sigma^2)}\big)$, d'où $K(r)=\pi r^2+\dfrac{1}{2\kappa\sigma^2}\cdot2\sigma^2\big(1-e^{-r^2/(4\sigma^2)}\big)=\pi r^2+\dfrac1\kappa\big(1-e^{-r^2/(4\sigma^2)}\big)$. Remarquons que $K$ ne dépend ni de $\mu$ ni de l'intensité totale : l'excès par rapport au hasard est $\frac1\kappa(1-e^{-r^2/4\sigma^2})$, et il tend vers $1/\kappa$ (le nombre moyen de centres par km² est $\kappa$, donc $1/\kappa$ est l'aire d'« un agrégat »). (b) Simulons.
+(a) Par définition, $K(r)=\int_0^r 2\pi s\,g(s)\,ds$ (le nombre moyen d'autres points à moins de $r$, divisé par $\lambda$, est l'intégrale de la fonction de corrélation de paires sur le disque). Donc $K(r)=\pi r^2+\dfrac{2\pi}{4\pi\kappa\sigma^2}\int_0^r s\,e^{-s^2/(4\sigma^2)}\,ds$. Or $\int_0^r s\,e^{-s^2/(4\sigma^2)}ds=2\sigma^2\big(1-e^{-r^2/(4\sigma^2)}\big)$, d'où $K(r)=\pi r^2+\dfrac{1}{2\kappa\sigma^2}\cdot2\sigma^2\big(1-e^{-r^2/(4\sigma^2)}\big)=\pi r^2+\dfrac1\kappa\big(1-e^{-r^2/(4\sigma^2)}\big)$. Remarquons que $K$ ne dépend ni de $\mu$ ni de l'intensité totale : l'excès par rapport au hasard est $\frac1\kappa(1-e^{-r^2/4\sigma^2})$, et il tend vers $1/\kappa$ (le nombre moyen de centres par km² est $\kappa$, donc $1/\kappa$ est l'aire moyenne par centre). (b) Simulons.
 
 ```python
 def K_thomas_theorique(r, kappa, sigma):
@@ -13124,7 +13132,7 @@ Début janvier 2026, la gérante vous écrit :
 >
 > *3. Un client, ça me rapporte combien par an ? Ça dépend de l'âge, du canal ?*
 >
-> *4. Et combien de temps un client reste-t-il ? Au fond, je voudrais savoir ce que vaut un client, et si l'offre de bienvenue (elle me coûte environ 10 € par client) vaut la peine. Merci ! »*
+> *4. Et combien de temps un client reste-t-il ? Au fond, je voudrais savoir ce que vaut un client, et si l'offre de bienvenue (elle me coûte environ 10 \$ par client) vaut la peine. Merci ! »*
 
 La méthode suit six étapes. Chacune s'appuie sur un chapitre du volume.
 
@@ -13197,11 +13205,11 @@ fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
 ax[0].plot(ventes.index, ventes["ca"], color="#2a78d6", lw=1.6)
 ax[0].axvspan(pd.Timestamp("2020-03-01"), pd.Timestamp("2020-06-30"), color="#e34948", alpha=0.15)
 ax[0].text(pd.Timestamp("2020-03-15"), ventes["ca"].max() * 0.93, "2020", color="#e34948", fontsize=9)
-ax[0].set_title("Chiffre d'affaires mensuel (€)")
-ax[0].set_ylabel("€")
+ax[0].set_title("Chiffre d'affaires mensuel ($)")
+ax[0].set_ylabel("$")
 ax[1].plot(ventes.index, y, color="#2a78d6", lw=1.6)
 ax[1].set_title("Même série en logarithme")
-ax[1].set_ylabel("log(€)")
+ax[1].set_ylabel("log($)")
 plt.tight_layout()
 plt.savefig("figures/ch10-serie-ventes.png", dpi=200, bbox_inches="tight")
 print("figure enregistrée")
@@ -13213,9 +13221,9 @@ figure enregistrée
 
 ![À gauche : chiffre d'affaires mensuel de la boutique de 2016 à 2025 (la bande rouge marque l'arrêt du printemps 2020). À droite : la même série en logarithme, où la saisonnalité est de même amplitude à tous les niveaux.](figures/ch10-serie-ventes.png)
 
-Pour juger un modèle de prévision, il faut un **repère** : une méthode si simple que ne pas la battre serait inquiétant. Le plus utile ici est la **prévision naïve saisonnière** : « chaque mois ressemblera au même mois de l'an passé ».
+Pour juger un modèle de prévision, il faut un **repère** : une méthode si simple que ne pas la battre serait inquiétant. Le plus utile ici est la **prévision naïve saisonnière** : « chaque mois ressemblera au même mois de la dernière année connue ». Sa variante **avec dérive** y ajoute la croissance annuelle moyenne observée jusque-là.
 
-On s'entraîne sur 2016-2023 et on teste sur 2024-2025 : le modèle ne voit jamais les mois qu'il doit prévoir (chapitre 4, section 4.3). La mesure d'erreur est le **MAPE**, l'erreur absolue moyenne en pourcentage.
+On s'entraîne sur 2016-2023 et on teste sur 2024-2025 : ni le modèle ni les repères ne voient les mois qu'ils doivent prévoir (chapitre 4, section 4.3). La mesure d'erreur est le **MAPE**, l'erreur absolue moyenne en pourcentage.
 
 ```python
 X = ventes[["promo", "covid"]].astype(float)
@@ -13224,12 +13232,17 @@ train, test = slice(None, "2023-12-01"), slice("2024-01-01", None)
 def mape(reel, prevu):
     return float(np.mean(np.abs(reel - prevu) / reel) * 100)
 
-naif_saisonnier = ventes["ca"].shift(12)[test]
-print(f"MAPE du naïf saisonnier sur 2024-2025 : {mape(ventes['ca'][test], naif_saisonnier):.2f} %")
+derniere_annee = ventes["ca"]["2023"].to_numpy()              # la dernière année connue
+croissance = (y[train] - y[train].shift(12)).mean()            # croissance annuelle moyenne, en logarithme
+naif_saisonnier = np.tile(derniere_annee, 2)
+naif_derive = np.concatenate([derniere_annee * np.exp(croissance), derniere_annee * np.exp(2 * croissance)])
+print(f"MAPE du naïf saisonnier sur 2024-2025             : {mape(ventes['ca'][test], naif_saisonnier):.2f} %")
+print(f"MAPE du naïf saisonnier avec dérive sur 2024-2025 : {mape(ventes['ca'][test], naif_derive):.2f} %")
 ```
 <!--sortie-->
 ```text
-MAPE du naïf saisonnier sur 2024-2025 : 9.52 %
+MAPE du naïf saisonnier sur 2024-2025             : 13.49 %
+MAPE du naïf saisonnier avec dérive sur 2024-2025 : 6.70 %
 ```
 
 #### P.3.2 Ajuster et comparer des modèles SARIMA
@@ -13261,9 +13274,9 @@ SARIMA(1,0,0)(0,1,1)12 + constante -185.0           8.36
 SARIMA(2,0,0)(0,1,1)12 + constante -184.0           8.29
 ```
 
-> ⚠️ **L'AIC n'est comparable qu'entre modèles de même ordre de différenciation.** Les deux modèles « avec constante » n'ont pas été différenciés (d = 0) : leur AIC est calculé sur la série elle-même, alors que celui des deux premiers l'est sur la série différenciée. Comparer ces AIC n'a pas de sens, même si le tableau les met côte à côte. C'est le **MAPE sur la période de test**, mesuré sur des données que le modèle n'a pas vues, qui arbitre ici (chapitre 4, section 4.3).
+> ⚠️ **L'AIC n'est comparable qu'entre modèles de même ordre de différenciation.** Les deux modèles « avec constante » n'ont reçu que la différence saisonnière (d = 0), alors que les deux premiers ont reçu en plus une différence ordinaire (d = 1) : leurs AIC portent sur des séries différentes. Comparer les AIC d'un groupe à l'autre n'a pas de sens, même si le tableau les met côte à côte. C'est le **MAPE sur la période de test**, mesuré sur des données que le modèle n'a pas vues, qui arbitre ici (chapitre 4, section 4.3).
 
-On retient le meilleur modèle sur le test (son MAPE, 6,93 %, bat nettement le repère naïf saisonnier, 9,52 %), puis on regarde si ses résidus ressemblent à du bruit blanc : si ce n'est pas le cas, le modèle a laissé du signal derrière lui.
+On retient le meilleur modèle sur le test. Son MAPE, 6,93 %, bat nettement le naïf saisonnier (13,49 %), mais il fait seulement jeu égal avec le naïf avec dérive (6,70 %) : sur cette fenêtre, l'essentiel du gain vient de la croissance (chapitre 4, section 4.3). Le modèle apporte en plus l'effet des promotions et des intervalles de prévision. On regarde ensuite si ses résidus ressemblent à du bruit blanc : si ce n'est pas le cas, le modèle a laissé du signal derrière lui.
 
 ```python
 meilleur = comparaison.sort_values("MAPE test (%)").iloc[0]["modèle"]
@@ -13271,15 +13284,15 @@ res = ajustes[meilleur]
 print("modèle retenu :", meilleur)
 from statsmodels.stats.diagnostic import acorr_ljungbox
 residus = res.resid[13:]            # on écarte les premiers résidus, dominés par l'initialisation
-lb = acorr_ljungbox(residus, lags=[12, 24], return_df=True)
+lb = acorr_ljungbox(residus, lags=[12, 24], model_df=2, return_df=True)    # 2 paramètres AR/MA estimés
 print(lb.round(3).to_string())
 ```
 <!--sortie-->
 ```text
 modèle retenu : SARIMA(1,1,0)(0,1,1)12
     lb_stat  lb_pvalue
-12   13.760      0.316
-24   25.206      0.395
+12   13.760      0.184
+24   25.206      0.287
 ```
 
 Les p-valeurs de Ljung-Box (chapitre 4, section 4.1) sont élevées : on ne détecte pas d'autocorrélation résiduelle. Le modèle a capté la structure.
@@ -13306,7 +13319,7 @@ print(prevision.to_string())
 print()
 total_2025 = ventes.loc["2025", "ca"].sum()
 total_2026 = prevision["prévision"].sum()
-print(f"total 2025 : {total_2025:,.0f} €   total 2026 prévu : {total_2026:,.0f} €   ({100 * (total_2026 / total_2025 - 1):+.1f} %)")
+print(f"total 2025 : {total_2025:,.0f} $   total 2026 prévu : {total_2026:,.0f} $   ({100 * (total_2026 / total_2025 - 1):+.1f} %)")
 ```
 <!--sortie-->
 ```text
@@ -13324,7 +13337,7 @@ print(f"total 2025 : {total_2025:,.0f} €   total 2026 prévu : {total_2026:,.0
 2026-11     2681.0  1714.0   4194.0
 2026-12     4599.0  2883.0   7335.0
 
-total 2025 : 27,630 €   total 2026 prévu : 32,029 €   (+15.9 %)
+total 2025 : 27,630 $   total 2026 prévu : 32,029 $   (+15.9 %)
 ```
 
 Les bornes à 95 % s'écartent à mesure que l'on s'éloigne dans le futur : l'incertitude s'accumule. Voici la prévision en image :
@@ -13335,7 +13348,7 @@ recent = ventes.loc["2023":]
 ax.plot(recent.index, recent["ca"], color="#2a78d6", lw=1.8, label="observé")
 ax.plot(futur, np.exp(pred.predicted_mean), color="#eb6834", lw=1.8, label="prévision 2026")
 ax.fill_between(futur, np.exp(ic.iloc[:, 0]), np.exp(ic.iloc[:, 1]), color="#eb6834", alpha=0.18, label="intervalle à 95 %")
-ax.set_ylabel("chiffre d'affaires (€)")
+ax.set_ylabel("chiffre d'affaires ($)")
 ax.set_title("Prévision du chiffre d'affaires mensuel de 2026")
 ax.legend(frameon=False, loc="upper left")
 plt.tight_layout()
@@ -13349,9 +13362,9 @@ figure enregistrée
 
 ![Chiffre d'affaires observé depuis 2023 et prévision mois par mois pour 2026, avec intervalle de prévision à 95 %.](figures/ch10-prevision-2026.png)
 
-> ⚠️ **Ce que l'intervalle ne couvre pas.** L'intervalle à 95 % suppose que le **mécanisme reste le même** en 2026. Il ne couvre ni une nouvelle crise, ni une concurrence nouvelle, ni un changement de stratégie. De plus, la prévision est faite sur le logarithme puis ramenée à l'échelle d'origine : c'est une prévision de la **médiane** du mois, un peu inférieure à sa moyenne (volume I, section 2.3 : l'espérance d'une exponentielle dépasse l'exponentielle de l'espérance). Pour la trésorerie, on regardera donc plutôt la borne basse que la valeur centrale.
+> ⚠️ **Ce que l'intervalle ne couvre pas.** L'intervalle à 95 % suppose que le **mécanisme reste le même** en 2026. Il ne couvre ni une nouvelle crise, ni une concurrence nouvelle, ni un changement de stratégie. De plus, la prévision est faite sur le logarithme puis ramenée à l'échelle d'origine : c'est une prévision de la **médiane** du mois, un peu inférieure à sa moyenne (chapitre 4, section 4.3 : l'espérance d'une exponentielle dépasse l'exponentielle de l'espérance). Pour la trésorerie, on regardera donc plutôt la borne basse que la valeur centrale.
 
-> 🧪 **Deux prévisions pour la même année : laquelle croire ?** Au chapitre 4 (section 4.3.7), le modèle retenu combine une différence saisonnière et une tendance déterministe ; il prévoit **29 169 €** pour 2026 (+5,6 %), avec un intervalle à 95 % de 27 073 à 31 397 €. Le modèle retenu ici (différences ordinaire et saisonnière, sans tendance) prévoit **32 029 €** (+15,9 %), **au-dessus** de la borne haute de cet intervalle. Les deux modèles décrivent la même série et sont défendables, mais leurs hypothèses sur la tendance diffèrent. L'écart rappelle qu'en plus de l'incertitude statistique que chaque intervalle mesure, il existe une **incertitude de modèle** qu'aucun intervalle ne mesure. Dans la pratique, on la traite en comparant plusieurs modèles, en regardant leurs écarts sur un rétro-test (ce que fait cette étape), et en présentant une **fourchette** plutôt qu'un chiffre unique.
+> 🧪 **Deux prévisions pour la même année : laquelle croire ?** Au chapitre 4 (section 4.3.7), le modèle retenu combine une différence saisonnière et une tendance déterministe ; il prévoit **29 169 \$** pour 2026 (+5,6 %), avec un intervalle à 95 % de 27 073 à 31 397 \$. Le modèle retenu ici (différences ordinaire et saisonnière, sans tendance) prévoit **32 029 \$** (+15,9 %), **au-dessus** de la borne haute de cet intervalle. Les deux modèles décrivent la même série et sont défendables, mais leurs hypothèses sur la tendance diffèrent. L'écart rappelle qu'en plus de l'incertitude statistique que chaque intervalle mesure, il existe une **incertitude de modèle** qu'aucun intervalle ne mesure. Dans la pratique, on la traite en comparant plusieurs modèles, en regardant leurs écarts sur un rétro-test (ce que fait cette étape), et en présentant une **fourchette** plutôt qu'un chiffre unique.
 
 ### P.4 Étape 3 : l'offre de bienvenue fait-elle revenir les clients ? (question 2)
 
@@ -13434,7 +13447,7 @@ groupe
 La dépense annuelle est positive, asymétrique, avec **13 % de zéros** (les clients sans commande) : ni la normale, ni le modèle Gamma seul (qui exige des valeurs strictement positives) ne conviennent. Deux solutions du chapitre 2 :
 
 1. le modèle de **Tweedie** (section 2.6), qui gère les zéros et la partie positive d'un seul tenant ;
-2. un modèle **en deux parties** (section 2.3 et 2.6) : une logistique pour « le client passe-t-il au moins une commande ? », puis un Gamma sur la dépense des acheteurs.
+2. un modèle **en deux parties** (sections 2.3 et 2.6) : une logistique pour « le client passe-t-il au moins une commande ? », puis un Gamma sur la dépense des acheteurs.
 
 ```python
 clients["achete"] = (clients["nb_commandes_an"] > 0).astype(int)
@@ -13447,9 +13460,9 @@ partie2 = smf.glm("depense_annuelle " + formule, clients[clients["achete"] == 1]
                   family=sm.families.Gamma(sm.families.links.Log())).fit()
 
 deux_parties = partie1.predict(clients) * partie2.predict(clients)
-print(f"dépense annuelle moyenne observée       : {clients['depense_annuelle'].mean():.1f} €")
-print(f"prévue par le modèle de Tweedie         : {tweedie.predict(clients).mean():.1f} €")
-print(f"prévue par le modèle en deux parties    : {deux_parties.mean():.1f} €")
+print(f"dépense annuelle moyenne observée       : {clients['depense_annuelle'].mean():.1f} $")
+print(f"prévue par le modèle de Tweedie         : {tweedie.predict(clients).mean():.1f} $")
+print(f"prévue par le modèle en deux parties    : {deux_parties.mean():.1f} $")
 print(f"corrélation entre les deux prévisions   : {np.corrcoef(tweedie.predict(clients), deux_parties)[0, 1]:.3f}")
 print()
 coefs = pd.DataFrame({"Tweedie": tweedie.params, "Gamma (acheteurs)": partie2.params}).round(3)
@@ -13461,9 +13474,9 @@ print(f"effet de l'offre sur la probabilité d'au moins une commande : coef logi
 ```
 <!--sortie-->
 ```text
-dépense annuelle moyenne observée       : 247.0 €
-prévue par le modèle de Tweedie         : 247.0 €
-prévue par le modèle en deux parties    : 247.0 €
+dépense annuelle moyenne observée       : 247.0 $
+prévue par le modèle de Tweedie         : 247.0 $
+prévue par le modèle en deux parties    : 247.0 $
 corrélation entre les deux prévisions   : 1.000
 
                                  Tweedie  Gamma (acheteurs)  effet Tweedie (%)
@@ -13481,21 +13494,21 @@ Les deux approches donnent des prévisions pratiquement identiques. Les coeffici
 ```python
 profils = pd.DataFrame({"age": [25, 25, 40, 40], "canal_acquisition": ["Réseaux", "Boutique", "Réseaux", "Boutique"],
                         "offre_bienvenue": [0, 0, 0, 0]})
-profils["valeur_annuelle_DT"] = tweedie.predict(profils).round(1)
+profils["valeur_annuelle_$"] = tweedie.predict(profils).round(1)
 print(profils.to_string(index=False))
 ```
 <!--sortie-->
 ```text
- age canal_acquisition  offre_bienvenue  valeur_annuelle_DT
-  25           Réseaux                0               167.5
-  25          Boutique                0               291.8
-  40           Réseaux                0               189.2
-  40          Boutique                0               329.8
+ age canal_acquisition  offre_bienvenue  valeur_annuelle_$
+  25           Réseaux                0              167.5
+  25          Boutique                0              291.8
+  40           Réseaux                0              189.2
+  40          Boutique                0              329.8
 ```
 
 ### P.6 Étape 5 : combien de temps un client reste-t-il ? (question 4)
 
-Ici, la durée est **censurée** : 1 023 clients sur 2 000 sont encore là en décembre 2025. Les ignorer, ou les traiter comme des départs, biaiserait tout (chapitre 5, section 5.1). On commence par l'**estimateur de Kaplan-Meier** de la fonction de survie, écrit à la main (section 5.2) : à chaque date de départ, on multiplie la survie par la proportion de clients qui ont survécu parmi ceux qui étaient encore là.
+Ici, la durée est **censurée** : pour 1 023 clients sur 2 000, aucun départ n'a été observé (ils sont encore là en décembre 2025, ou perdus de vue avant). Les ignorer, ou les traiter comme des départs, biaiserait tout (chapitre 5, section 5.1). On commence par l'**estimateur de Kaplan-Meier** de la fonction de survie, écrit à la main (section 5.2) : à chaque date de départ, on multiplie la survie par la proportion de clients qui ont survécu parmi ceux qui étaient encore là.
 
 ```python
 def kaplan_meier(durees, evenements):
@@ -13563,7 +13576,7 @@ Un **rapport de risques** inférieur à 1 signifie que la variable *réduit* le 
 
 ### P.7 Étape 6 : que vaut un client, et l'offre est-elle rentable ?
 
-Assemblons les pièces. La **valeur d'un client** sur un horizon donné est la somme de ce qu'il dépensera tant qu'il reste, **actualisée** (un euro dans cinq ans vaut moins qu'un euro aujourd'hui). Si $A$ est la **marge** annuelle (la part de la dépense qui reste après le coût des produits : c'est elle qui paie l'offre, pas le chiffre d'affaires) et $S(t)$ la probabilité de rester au moins $t$ ans, alors, avec un taux d'actualisation $\delta$ :
+Assemblons les pièces. La **valeur d'un client** sur un horizon donné est la somme de ce qu'il dépensera tant qu'il reste, **actualisée** (un dollar dans cinq ans vaut moins qu'un dollar aujourd'hui). Si $A$ est la **marge** annuelle (la part de la dépense qui reste après le coût des produits : c'est elle qui paie l'offre, pas le chiffre d'affaires) et $S(t)$ la probabilité de rester au moins $t$ ans, alors, avec un taux d'actualisation $\delta$ :
 
 $$\text{valeur}=A\int_0^{\tau}S(t)\,e^{-\delta t}\,dt$$
 
@@ -13571,7 +13584,7 @@ L'intégrale est la **durée de vie moyenne restreinte actualisée** : le nombre
 
 ```python
 def duree_actualisee(instants, courbe, horizon_mois=60, taux=0.08):
-    """Intègre S(t) e^(-taux t) sur [0, horizon] (t en années), par la méthode des rectangles sur une grille fine."""
+    """Intègre S(t) e^(-taux t) sur [0, horizon] (t en années), par la méthode des trapèzes sur une grille fine."""
     grille = np.linspace(0, horizon_mois, 6001)
     S = np.array([survie_en(t, instants, courbe) for t in grille])
     f = S * np.exp(-taux * grille / 12)
@@ -13586,19 +13599,19 @@ for nom, g in clients.groupby("offre_bienvenue"):
     t, s = kaplan_meier(g["duree_mois"], g["churn"])
     d = duree_actualisee(t, s)
     resultats[nom] = d
-    print(f"offre = {nom} : durée de vie actualisée sur 5 ans = {d:.2f} années ;  valeur du client = {marge_annuelle * d:.0f} €")
+    print(f"offre = {nom} : durée de vie actualisée sur 5 ans = {d:.2f} années ;  valeur du client = {marge_annuelle * d:.0f} $")
 gain = marge_annuelle * (resultats[1] - resultats[0])
-print(f"\ngain brut de l'offre : {gain:.0f} € par client ; coût : {cout_offre:.0f} € ; gain net : {gain - cout_offre:.0f} € par client")
+print(f"\ngain brut de l'offre : {gain:.0f} $ par client ; coût : {cout_offre:.0f} $ ; gain net : {gain - cout_offre:.0f} $ par client")
 ```
 <!--sortie-->
 ```text
-offre = 0 : durée de vie actualisée sur 5 ans = 2.23 années ;  valeur du client = 220 €
-offre = 1 : durée de vie actualisée sur 5 ans = 2.65 années ;  valeur du client = 262 €
+offre = 0 : durée de vie actualisée sur 5 ans = 2.23 années ;  valeur du client = 220 $
+offre = 1 : durée de vie actualisée sur 5 ans = 2.65 années ;  valeur du client = 262 $
 
-gain brut de l'offre : 42 € par client ; coût : 10 € ; gain net : 32 € par client
+gain brut de l'offre : 42 $ par client ; coût : 10 $ ; gain net : 32 $ par client
 ```
 
-Le gain net est-il vraiment positif, ou le hasard de l'échantillon pourrait-il l'expliquer ? Le **bootstrap** donne une réponse : on rééchantillonne les clients, on recalcule tout, et on regarde la dispersion du gain net.
+Le gain net est-il vraiment positif, ou le hasard de l'échantillon pourrait-il l'expliquer ? Le **bootstrap** donne une réponse : on rééchantillonne les clients, on recalcule les courbes de survie et le gain (la marge annuelle, elle, reste fixée), et on regarde la dispersion du gain net.
 
 ```python
 def gain_net(df):
@@ -13611,12 +13624,12 @@ def gain_net(df):
 rng = np.random.default_rng(99)
 sim = np.array([gain_net(clients.sample(len(clients), replace=True, random_state=int(s))) for s in rng.integers(0, 2**31 - 1, 200)])
 gain_bas, gain_haut = np.percentile(sim, [2.5, 97.5])
-print(f"gain net par client : {gain_net(clients):.0f} €   IC95 bootstrap (200 rééchantillons) : [{gain_bas:.0f} ; {gain_haut:.0f}] €")
+print(f"gain net par client : {gain_net(clients):.0f} $   IC95 bootstrap (200 rééchantillons) : [{gain_bas:.0f} ; {gain_haut:.0f}] $")
 print(f"part des rééchantillons où l'offre est rentable : {np.mean(sim > 0):.2f}")
 ```
 <!--sortie-->
 ```text
-gain net par client : 32 €   IC95 bootstrap (200 rééchantillons) : [18 ; 44] €
+gain net par client : 32 $   IC95 bootstrap (200 rééchantillons) : [18 ; 44] $
 part des rééchantillons où l'offre est rentable : 1.00
 ```
 
@@ -13633,8 +13646,8 @@ rapport = f"""PLAN 2026 : LA BOUTIQUE
 {"=" * 60}
 
 1. Ventes 2026
-   - Chiffre d'affaires prévu : {fr(total_2026)} € (2025 : {fr(t_unique)} €, soit {100 * (total_2026 / t_unique - 1):+.1f} %).
-   - Mois le plus fort : décembre ({fr(prevision['prévision'].iloc[-1])} €) ; le plus faible : {prevision['prévision'].idxmin()[-2:]}/2026.
+   - Chiffre d'affaires prévu : {fr(total_2026)} $ (2025 : {fr(t_unique)} $, soit +{fr(100 * (total_2026 / t_unique - 1), 1)} %).
+   - Mois le plus fort : décembre ({fr(prevision['prévision'].iloc[-1])} $) ; le plus faible : {prevision['prévision'].idxmin()[-2:]}/2026.
    - Précision attendue : erreur moyenne d'environ {mape(ventes['ca'][test], np.exp(ajustes[meilleur].get_forecast(24, exog=X[test]).predicted_mean)):.0f} % mois par mois lors du rétro-test.
 
 2. L'offre de bienvenue
@@ -13643,10 +13656,10 @@ rapport = f"""PLAN 2026 : LA BOUTIQUE
    - Elle ne change pas la dépense annuelle d'un client.
 
 3. Valeur d'un client (horizon 5 ans, actualisé à 8 %)
-   - Dépense annuelle moyenne : {fr(depense_annuelle)} € (marge supposée de 40 %) ; clients du canal Boutique : plus rentables que ceux du canal Réseaux.
-   - Gain net de l'offre : {fr(gain_net(clients))} € par client (intervalle à 95 % : de {fr(gain_bas)} à {fr(gain_haut)} €).
+   - Dépense annuelle moyenne : {fr(depense_annuelle)} $ (marge supposée de 40 %) ; clients du canal Boutique : plus rentables que ceux du canal Réseaux.
+   - Gain net de l'offre : {fr(gain_net(clients))} $ par client (intervalle à 95 % : de {fr(gain_bas)} à {fr(gain_haut)} $).
 
-Hypothèses et limites : dépense annuelle supposée constante tant que le client reste ; marge brute de 40 % ; coût de l'offre de 10 € ;
+Hypothèses et limites : dépense annuelle supposée constante tant que le client reste ; marge brute de 40 % ; coût de l'offre de 10 $ ;
 pas de nouvel arrêt d'activité en 2026 ; données d'une seule boutique.
 """
 print(rapport)
@@ -13657,8 +13670,8 @@ PLAN 2026 : LA BOUTIQUE
 ============================================================
 
 1. Ventes 2026
-   - Chiffre d'affaires prévu : 32 029 € (2025 : 27 630 €, soit +15.9 %).
-   - Mois le plus fort : décembre (4 599 €) ; le plus faible : 01/2026.
+   - Chiffre d'affaires prévu : 32 029 $ (2025 : 27 630 $, soit +15,9 %).
+   - Mois le plus fort : décembre (4 599 $) ; le plus faible : 01/2026.
    - Précision attendue : erreur moyenne d'environ 7 % mois par mois lors du rétro-test.
 
 2. L'offre de bienvenue
@@ -13667,10 +13680,10 @@ PLAN 2026 : LA BOUTIQUE
    - Elle ne change pas la dépense annuelle d'un client.
 
 3. Valeur d'un client (horizon 5 ans, actualisé à 8 %)
-   - Dépense annuelle moyenne : 247 € (marge supposée de 40 %) ; clients du canal Boutique : plus rentables que ceux du canal Réseaux.
-   - Gain net de l'offre : 32 € par client (intervalle à 95 % : de 18 à 44 €).
+   - Dépense annuelle moyenne : 247 $ (marge supposée de 40 %) ; clients du canal Boutique : plus rentables que ceux du canal Réseaux.
+   - Gain net de l'offre : 32 $ par client (intervalle à 95 % : de 18 à 44 $).
 
-Hypothèses et limites : dépense annuelle supposée constante tant que le client reste ; marge brute de 40 % ; coût de l'offre de 10 € ;
+Hypothèses et limites : dépense annuelle supposée constante tant que le client reste ; marge brute de 40 % ; coût de l'offre de 10 $ ;
 pas de nouvel arrêt d'activité en 2026 ; données d'une seule boutique.
 ```
 
@@ -13688,7 +13701,7 @@ Les données étant simulées, nous pouvons maintenant comparer ce que nos modè
 | Forme de Weibull de la durée de relation | 1,35 | non estimée ici (chapitre 5, section 5.4) |
 | Tendance de la série (log, par mois) | +0,0075 | cohérente avec la croissance de 2016 à 2025 |
 
-> 💡 **Pourquoi les estimations ne sont-elles pas exactement les valeurs programmées ?** Deux raisons, qui valent bien au-delà de ce projet. D'abord le **hasard d'échantillonnage** : les intervalles de confiance de P.4 contiennent les valeurs programmées (par exemple, celui de l'effet d'Réseaux contient −0,30), ce qui est exactement ce que la théorie promet. Ensuite, la **variabilité non observée** : le générateur fait dépendre le rachat de deux « goûts » latents (produits et service, ceux que révèlera l'analyse factorielle du chapitre 3) que notre modèle ne contient pas. Omettre des variables qui influencent la réponse **atténue** les coefficients d'une régression logistique, même si ces variables n'ont aucun lien avec l'offre : l'effet estimé de l'offre (+0,49) est un peu inférieur au +0,55 programmé. Ce phénomène, la *non-collapsibilité* du rapport de cotes (chapitre 2, section 2.2), n'existe pas en régression linéaire. Dans la vie réelle, on n'a jamais la valeur programmée pour comparer : il faut connaître le piège.
+> 💡 **Pourquoi les estimations ne sont-elles pas exactement les valeurs programmées ?** Deux raisons, qui valent bien au-delà de ce projet. D'abord le **hasard d'échantillonnage** : les intervalles de confiance de P.4 contiennent les valeurs programmées (par exemple, celui de l'effet de Réseaux contient −0,30), ce qui est exactement ce que la théorie promet. Ensuite, la **variabilité non observée** : le générateur fait dépendre le rachat de deux « goûts » latents (produits et service, ceux que révèle l'analyse factorielle du chapitre 3) que notre modèle ne contient pas. Omettre des variables qui influencent la réponse **atténue** les coefficients d'une régression logistique, même si ces variables n'ont aucun lien avec l'offre : l'effet estimé de l'offre (+0,49) est un peu inférieur au +0,55 programmé. Ce phénomène, la *non-collapsibilité* du rapport de cotes (chapitre 2, section 2.2), n'existe pas en régression linéaire. Dans la vie réelle, on n'a jamais la valeur programmée pour comparer : il faut connaître le piège.
 
 ### P.9 Un détour par de vraies données
 
@@ -13702,13 +13715,13 @@ f = np.exp(m.get_forecast(len(yc["2000-01":])).predicted_mean)
 reel = co2["2000-01":]
 print(f"CO2 : {len(co2)} mois ({co2.index[0]:%Y-%m} à {co2.index[-1]:%Y-%m}), prévision hors échantillon de {len(reel)} mois")
 print(f"erreur moyenne en pourcentage : {mape(reel.values, f.values):.2f} %")
-print(f"naïf saisonnier : {mape(reel.values[12:], co2.shift(12)['2000-01':].values[12:]):.2f} %")
+print(f"naïf saisonnier : {mape(reel.values, np.tile(co2['1999'].values, 2)):.2f} %")
 ```
 <!--sortie-->
 ```text
 CO2 : 526 mois (1958-03 à 2001-12), prévision hors échantillon de 24 mois
 erreur moyenne en pourcentage : 0.13 %
-naïf saisonnier : 0.40 %
+naïf saisonnier : 0.51 %
 ```
 
 Même méthode, même code qu'en P.3 : un SARIMA saisonnier (1,1,1)(0,1,1)₁₂ sur la série en logarithme, entraîné sur les données jusqu'en 1999 et évalué sur la suite.
@@ -13744,7 +13757,7 @@ Les rapports de risques se lisent comme en P.6 : l'aide financière (`fin`) est 
 ### P.10 Limites, et la suite
 
 - **Une boutique, un jeu simulé.** La vraie vie a des variables oubliées, des erreurs de saisie, et des phénomènes que nous n'avons pas programmés.
-- **Des hypothèses fortes dans la valeur client** : dépense constante dans le temps, taux de marge (40 %) et taux d'actualisation (8 %) fixés, coût de l'offre (10 €) connu. La rentabilité de l'offre dépend de ces choix : une étude sérieuse ferait varier ces hypothèses (analyse de sensibilité).
+- **Des hypothèses fortes dans la valeur client** : dépense constante dans le temps, taux de marge (40 %) et taux d'actualisation (8 %) fixés, coût de l'offre (10 \$) connu. La rentabilité de l'offre dépend de ces choix : une étude sérieuse ferait varier ces hypothèses (analyse de sensibilité).
 - **La prévision est conditionnelle.** Elle suppose que le futur ressemble au passé, y compris pour les variables exogènes que nous avons dû fixer (`promo`, `covid`).
 - **Prédire n'est pas expliquer.** L'AUC modeste de P.4 le rappelle : un modèle peut estimer correctement un effet moyen sans bien prédire chaque cas.
 
@@ -13812,7 +13825,7 @@ Les rapports de risques se lisent comme en P.6 : l'aide financière (`fin`) est 
 
 37. Faut-il ajuster sur une cause commune ? Sur un effet commun (collision) ? Pourquoi ?
 38. Pourquoi la randomisation permet-elle une lecture causale de l'écart de moyennes ?
-39. Une variable instrumentale (un rappel envoyé au hasard) augmente la dépense moyenne de $3$ € et la probabilité d'ouvrir le courriel de $0{,}6$. Quel est l'estimateur de Wald ?
+39. Une variable instrumentale (un rappel envoyé au hasard) augmente la dépense moyenne de $3$ \$ et la probabilité d'ouvrir le courriel de $0{,}6$. Quel est l'estimateur de Wald ?
 40. Trois groupes de 10 observations : $SC_{\text{inter}}=24$ et $SC_{\text{intra}}=60$. Quelle est la statistique $F$ de l'ANOVA ?
 41. Combien d'essais faut-il pour un plan factoriel complet à trois facteurs à deux niveaux, et que calcule-t-on pour l'effet principal d'un facteur ?
 42. Un indice de Moran de $+0{,}4$ avec $n=50$ : que cela indique-t-il, et quelle est son espérance sous l'indépendance spatiale ?
@@ -13897,7 +13910,7 @@ print(f"Q31 posteriori Beta({a}, {b}), moyenne = {a / (a + b):.3f}, IC crédible
 print(f"Q33 n = (0,5 / 0,001)^2 = {(0.5 / 0.001) ** 2:,.0f}")
 
 # Q39 : Wald
-print(f"Q39 3 / 0,6 = {3 / 0.6:.1f} €")
+print(f"Q39 3 / 0,6 = {3 / 0.6:.1f} $")
 
 # Q40 : F de l'ANOVA
 k, n = 3, 30
@@ -13911,7 +13924,7 @@ print(f"Q42 E[I] = -1/(n-1) = {-1 / 49:.4f}")
 ```text
 Q31 posteriori Beta(13, 9), moyenne = 0.591, IC crédible 95 % = [0.384 ; 0.782]
 Q33 n = (0,5 / 0,001)^2 = 250,000
-Q39 3 / 0,6 = 5.0 €
+Q39 3 / 0,6 = 5.0 $
 Q40 F = 5.40, p = 0.0106
 Q42 E[I] = -1/(n-1) = -0.0204
 ```
@@ -13920,13 +13933,13 @@ Q42 E[I] = -1/(n-1) = -0.0204
 
 **1.** Les **équations normales** $\mathbf X^\top\mathbf X\,\boldsymbol\beta=\mathbf X^\top\mathbf y$ expriment que le résidu est **orthogonal** à toutes les colonnes de $\mathbf X$. Géométriquement, $\mathbf X\hat{\boldsymbol\beta}$ est la **projection orthogonale** de $\mathbf y$ sur le sous-espace engendré par les colonnes de $\mathbf X$. (1.1)
 
-**2.** $e^{0{,}22}-1\approx 24{,}6\ \%$ : en boutique, le panier est environ **un quart plus élevé**, toutes choses égales par ailleurs. Dans un modèle en logarithme, un coefficient $\beta$ se lit comme un effet **multiplicatif** $e^\beta$, et non comme une différence en euros. (1.1)
+**2.** $e^{0{,}22}-1\approx 24{,}6\ \%$ : en boutique, le panier est environ **un quart plus élevé**, toutes choses égales par ailleurs. Dans un modèle en logarithme, un coefficient $\beta$ se lit comme un effet **multiplicatif** $e^\beta$, et non comme une différence en dollars. (1.1)
 
 **3.** L'intervalle sur la **réponse moyenne** encadre la valeur moyenne de $y$ pour des valeurs données de $x$ ; l'intervalle de **prédiction** encadre une **nouvelle observation** individuelle. Le second est plus large : il ajoute la variance du bruit individuel $\sigma^2$ à l'incertitude sur la moyenne. (1.2)
 
 **4.** $\text{VIF}=1/(1-r^2)\approx10{,}26$ : la variance du coefficient est multipliée par plus de dix à cause de la colinéarité. On interprète mal chaque coefficient séparément, même si les prédictions restent correctes. (1.3)
 
-**5.** Le $R^2$ **ne peut qu'augmenter** quand on ajoute des variables, même du bruit pur : il récompense le sur-ajustement. On choisit avec l'AIC, le BIC, le $R^2$ ajusté, ou, mieux, une **validation croisée** sur des données non utilisées pour l'ajustement. (1.4)
+**5.** Le $R^2$ **ne diminue jamais** quand on ajoute des variables, même du bruit pur : il récompense le sur-ajustement. On choisit avec l'AIC, le BIC, le $R^2$ ajusté, ou, mieux, une **validation croisée** sur des données non utilisées pour l'ajustement. (1.4)
 
 **6.** Le **Lasso** (pénalité $\ell_1$), parce que la géométrie de la contrainte $\sum|\beta_j|\le t$ a des **coins** sur les axes : la solution tombe souvent dessus. Ridge (pénalité $\ell_2$, contrainte sphérique) rétrécit tous les coefficients sans jamais les annuler exactement. (1.5)
 
@@ -13938,13 +13951,13 @@ Q42 E[I] = -1/(n-1) = -0.0204
 
 **10.** Les montants sont **strictement positifs** et leur variabilité **croît avec le niveau** (écart-type proportionnel à la moyenne), ce que fait la loi Gamma ($\operatorname{Var}=\phi\mu^2$). Le lien logarithmique garantit des moyennes positives et donne des effets **multiplicatifs**. (2.3)
 
-**11.** La **déviance** est $2(\ell_{\text{saturé}}-\ell_{\text{modèle}})$ : l'écart de vraisemblance au modèle parfait. Pour deux modèles **emboîtés**, la différence de déviances suit approximativement une loi du $\chi^2$ dont les degrés de liberté valent le nombre de paramètres en plus (test du rapport de vraisemblance). (2.4)
+**11.** La **déviance** est $2\phi(\ell_{\text{saturé}}-\ell_{\text{modèle}})$ : l'écart de log-vraisemblance au modèle parfait ($\phi=1$ pour Bernoulli et Poisson). Pour deux modèles **emboîtés**, et si $\phi=1$, la différence de déviances suit approximativement une loi du $\chi^2$ dont les degrés de liberté valent le nombre de paramètres en plus (test du rapport de vraisemblance). (2.4)
 
 **12.** Un modèle de **Tweedie** (avec $1<p<2$), qui mêle masse en zéro et partie positive continue ; ou un **modèle en deux parties** (logistique pour « dépense nulle ou non », puis Gamma sur les dépenses positives). (2.6)
 
 **13.** $2{,}4/4=60\ \%$ (la somme des valeurs propres d'une matrice de corrélation vaut le nombre de variables). (3.1)
 
-**14.** Quand les variables ont des **unités ou des échelles différentes** (euros, âges, notes) : sans standardisation, la variable de plus grande variance domine l'ACP. Avec des variables de même nature et de même échelle, on peut travailler sur la matrice de covariance. (3.1)
+**14.** Quand les variables ont des **unités ou des échelles différentes** (dollars, âges, notes) : sans standardisation, la variable de plus grande variance domine l'ACP. Avec des variables de même nature et de même échelle, on peut travailler sur la matrice de covariance. (3.1)
 
 **15.** L'ACP **résume** : elle cherche les combinaisons de variables de variance maximale, sans modèle. L'analyse factorielle **modélise** : elle suppose que les corrélations viennent de facteurs cachés, avec une part de bruit propre à chaque variable ($\Sigma=\Lambda\Lambda^\top+\Psi$). (3.2)
 
@@ -13994,7 +14007,7 @@ Q42 E[I] = -1/(n-1) = -0.0204
 
 **38.** Parce que, l'affectation étant faite au hasard, les groupes sont **comparables en moyenne sur tout**, y compris sur ce qu'on n'observe pas. L'écart de moyennes mesure alors uniquement l'effet du traitement : le **biais de sélection** est nul en espérance. (7.1)
 
-**39.** $3/0{,}6=5$ € : l'effet du rappel sur la dépense (forme réduite) divisé par son effet sur l'ouverture du courriel (première étape). C'est l'effet moyen **pour les « complaisants »**, c'est-à-dire ceux dont le comportement change à cause du rappel. (7.4)
+**39.** $3/0{,}6=5$ \$ : l'effet du rappel sur la dépense (forme réduite) divisé par son effet sur l'ouverture du courriel (première étape). C'est l'effet moyen **pour les « complaisants »**, c'est-à-dire ceux dont le comportement change à cause du rappel. (7.4)
 
 **40.** $F=\dfrac{24/2}{60/27}=5{,}40$, avec 2 et 27 degrés de liberté ; la p-valeur est donnée par le code. (8.2)
 
@@ -14015,7 +14028,7 @@ Pour chaque ligne : **je sais l'expliquer** / **je sais le faire** / **à revoir
 | Choisir un modèle sans tricher | 1.4 |
 | Régulariser, résister aux aberrations, modéliser des groupes | 1.5, 1.6, 1.7 |
 | Choisir loi et lien d'un GLM, estimer et vérifier | 2.1 à 2.4 |
-| Modéliser des zéros en excès, assouplir un effet | 2.5, 2.6 |
+| Assouplir un effet, modéliser des zéros en excès | 2.5, 2.6 |
 | Réduire la dimension (ACP, analyse factorielle) | 3.1, 3.2 |
 | Classer sans étiquettes et vérifier qu'il y a des groupes | 3.3 |
 | Diagnostiquer la stationnarité, lire une ACF | 4.1 |
