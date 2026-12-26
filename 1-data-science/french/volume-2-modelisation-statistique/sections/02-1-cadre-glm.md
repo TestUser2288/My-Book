@@ -185,7 +185,7 @@ $$g(\mu_i)=\eta_i\qquad\Longleftrightarrow\qquad \mu_i=g^{-1}(\eta_i).$$
 
 La régression linéaire du chapitre 1 est le cas où la loi est **normale** et le lien est l'**identité** ($g(\mu)=\mu$).
 
-> 💡 **Où est passé l'erreur $\varepsilon$ ?** On écrit souvent la régression linéaire $Y=x^\top\beta+\varepsilon$. Dans un GLM, on ne peut plus « ajouter une erreur » : on ne peut pas ajouter un bruit symétrique à un 0/1. On décrit plutôt la **loi conditionnelle** de $Y$ sachant $x$ (sa moyenne, via le lien, et sa forme, via la famille). C'est un changement de point de vue qui sera très utile au chapitre 6.
+> 💡 **Où est passée l'erreur $\varepsilon$ ?** On écrit souvent la régression linéaire $Y=x^\top\beta+\varepsilon$. Dans un GLM, on ne peut plus « ajouter une erreur » : on ne peut pas ajouter un bruit symétrique à un 0/1. On décrit plutôt la **loi conditionnelle** de $Y$ sachant $x$ (sa moyenne, via le lien, et sa forme, via la famille). C'est un changement de point de vue qui sera très utile au chapitre 6.
 
 ### 2.1.3 La famille exponentielle
 
@@ -365,7 +365,7 @@ logistique, 4 clients : beta = [1.098612] en 5 itérations
 Poisson, 2000 clients : beta = [1.356608] | log(moyenne) = 1.356608 | itérations : 6
 ```
 
-Dans les deux cas, IRLS retrouve la solution connue à l'avance, en 5 et 6 itérations. Pour Poisson sans variable, la solution doit être $\hat\beta=\log\bar y$ (on vérifie : $\log 3{,}88\approx1{,}3566$), ce qui confirme que notre fonction fait bien ce qu'on attend d'un logiciel.
+Dans les deux cas, IRLS retrouve la solution connue à l'avance, en 5 et 6 itérations. Pour Poisson sans variable, la solution doit être $\hat\beta=\log\bar y$ (on vérifie : $\log 3{,}883\approx1{,}3566$), ce qui confirme que notre fonction fait bien ce qu'on attend d'un logiciel.
 
 > 💡 **Ce que fait vraiment `statsmodels`.** La fonction `sm.GLM(...).fit()` utilise exactement cet algorithme (IRLS par défaut). Les seules différences sont des détails d'ingénierie : valeurs initiales, critère d'arrêt, calcul numérique plus soigné. À la section 2.2.5, nous comparerons notre fonction à la sienne sur un vrai modèle.
 

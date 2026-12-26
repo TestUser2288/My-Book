@@ -5,8 +5,8 @@
 ### 2.4.1 La déviance
 
 Pour chaque observation, on peut imaginer un modèle « parfait » qui prédit exactement $y_i$ : c'est le **modèle saturé** (un paramètre par observation). Sa log-vraisemblance $\ell_{\text{sat}}$ est la plus grande possible. La **déviance** d'un modèle ajusté mesure son retard sur ce modèle saturé :
-$$D=2\big[\ell_{\text{sat}}-\ell(\hat\beta)\big]=\sum_{i=1}^n d(y_i,\hat\mu_i),$$
-où $d(y,\mu)$ est la **déviance unitaire** de l'observation (dépend de la famille). C'est un $\chi^2$ pour des données groupées assez grandes. La déviance joue pour un GLM le rôle de la **somme des carrés des résidus** : pour la loi normale, $d(y,\mu)=(y-\mu)^2$ et $D=\mathrm{RSS}/\sigma^2$.
+$$D=2\phi\big[\ell_{\text{sat}}-\ell(\hat\beta)\big]=\sum_{i=1}^n d(y_i,\hat\mu_i),$$
+où $d(y,\mu)$ est la **déviance unitaire** de l'observation (elle dépend de la famille), et où $\phi=1$ pour Bernoulli et Poisson. Pour des données groupées à effectifs assez grands, elle suit approximativement un $\chi^2$. La déviance joue pour un GLM le rôle de la **somme des carrés des résidus** : pour la loi normale, $d(y,\mu)=(y-\mu)^2$ et $D=\mathrm{RSS}$.
 
 | Famille | Déviance unitaire $d(y,\mu)$ |
 |---|---|
@@ -87,9 +87,9 @@ Dans l'exemple à quatre clients, notre calcul (4,5829) et celui de `statsmodels
 
 ### 2.4.2 Comparer des modèles emboîtés : le test du rapport de vraisemblance
 
-Deux modèles sont **emboîtés** si le plus petit s'obtient en fixant certains coefficients du plus grand à zéro. Si le petit modèle est correct, la différence de déviance suit, pour de grands échantillons, un $\chi^2$ dont le nombre de degrés de liberté est le nombre de coefficients retirés :
+Deux modèles sont **emboîtés** si le plus petit s'obtient en fixant certains coefficients du plus grand à zéro. Si le petit modèle est correct, et si $\phi=1$ (Bernoulli, Poisson), la différence de déviance suit, pour de grands échantillons, un $\chi^2$ dont le nombre de degrés de liberté est le nombre de coefficients retirés :
 $$D_{\text{réduit}}-D_{\text{complet}}=2\big[\ell_{\text{complet}}-\ell_{\text{réduit}}\big]\ \approx\ \chi^2_q.$$
-Pour retirer une variable à $q$ niveaux (le canal en a trois : $q=2$), cette différence permet de tester **globalement** son utilité, ce que les tests de Wald coefficient par coefficient ne font pas.
+Pour retirer une variable à $q+1$ niveaux (le canal en a trois : $q=2$), cette différence permet de tester **globalement** son utilité, ce que les tests de Wald coefficient par coefficient ne font pas.
 
 
 Pour une variable, le test tient en trois lignes : on ajuste le modèle sans elle et l'on regarde de combien la déviance augmente. Pour l'offre :
@@ -159,13 +159,13 @@ canal (2 ddl)           : F =   37.09 sur (2, 1735) ddl | p = 1.69e-16
 offre_bienvenue (1 ddl) : F =    0.04 sur (1, 1735) ddl | p = 8.39e-01
 ```
 
-Le canal a un effet très net sur la dépense des acheteurs ($F=37{,}09$ sur $(2;1\,735)$ degrés de liberté, $p\approx10^{-16}$) ; l'offre, aucun ($F=0{,}04$, $p=0{,}84$). Pour un seul degré de liberté, $F$ est le carré de la statistique $t$ de Wald et les deux tests donnent la même p-valeur : on retrouve ici exactement la p-valeur 0,839 du tableau de la section 2.3.4.
+Le canal a un effet très net sur la dépense des acheteurs ($F=37{,}09$ sur $(2;1\,735)$ degrés de liberté, $p\approx10^{-16}$) ; l'offre, aucun ($F=0{,}04$, $p=0{,}84$). Pour un seul degré de liberté, $F$ est très proche du carré de la statistique de Wald (l'égalité n'est exacte qu'en régression linéaire) et les deux tests donnent presque la même p-valeur : on retrouve ici la p-valeur 0,839 du tableau de la section 2.3.4.
 
 ### 2.4.3 Les résidus d'un GLM
 
 Dans la régression linéaire, le résidu est $y_i-\hat y_i$, et son graphique contre la valeur ajustée doit ressembler à un nuage sans structure. Dans un GLM, la variance varie avec la moyenne, donc les résidus bruts $y_i-\hat\mu_i$ ne sont pas comparables entre eux. On les **standardise** :
 
-- **Résidu de Pearson** : $r_i^P=\dfrac{y_i-\hat\mu_i}{\sqrt{\phi\,V(\hat\mu_i)}}$ (on divise par l'écart-type attendu). La somme de leurs carrés est la statistique de Pearson $X^2$.
+- **Résidu de Pearson** : $r_i^P=\dfrac{y_i-\hat\mu_i}{\sqrt{V(\hat\mu_i)}}$ (on divise par l'écart-type attendu, au facteur $\sqrt\phi$ près). La somme de leurs carrés est la statistique de Pearson $X^2$.
 - **Résidu de déviance** : $r_i^D=\mathrm{signe}(y_i-\hat\mu_i)\sqrt{d(y_i,\hat\mu_i)}$. La somme de leurs carrés est la déviance $D$. Leur loi est souvent plus proche de la normale que celle des résidus de Pearson.
 
 ```python hide
@@ -188,7 +188,7 @@ Les deux sommes de carrés reproduisent exactement $X^2=6\,774{,}2$ et $D=6\,293
 
 **Le problème des données discrètes.** Pour un 0/1 ou un comptage, les résidus de Pearson et de déviance prennent des valeurs **discrètes** : même avec le bon modèle, leur graphique ne ressemble pas à un nuage normal. On utilise alors les **résidus quantiles aléatoires** de Dunn et Smyth (1996), qui ont une propriété remarquable : si le modèle est correct, ils suivent **exactement** une loi normale standard, quelle que soit la famille.
 
-> 📐 **Construction.** Soit $F_i$ la fonction de répartition prédite par le modèle pour l'observation $i$ (Poisson de moyenne $\hat\mu_i$, etc.). Si $Y_i$ est continue et que le modèle est correct, $U_i=F_i(Y_i)$ suit une loi uniforme sur $[0,1]$ (c'est la **transformée intégrale de probabilité**), et $\Phi^{-1}(U_i)$ suit une loi normale standard ($\Phi$ : fonction de répartition normale). Si $Y_i$ est discrète, $F_i(Y_i)$ n'est pas uniforme (il prend un nombre fini de valeurs) ; on **randomise** : on tire $U_i$ uniformément dans l'intervalle $\big[F_i(y_i-1),\,F_i(y_i)\big]$ (la marche de la fonction de répartition au point $y_i$), puis on pose $r_i=\Phi^{-1}(U_i)$. Si le modèle est correct, $U_i$ est uniforme et $r_i\sim\mathcal N(0,1)$.
+> 📐 **Construction.** Soit $F_i$ la fonction de répartition prédite par le modèle pour l'observation $i$ (Poisson de moyenne $\hat\mu_i$, etc.). Si $Y_i$ est continue et que le modèle est correct, $U_i=F_i(Y_i)$ suit une loi uniforme sur $[0,1]$ (c'est la **transformée intégrale de probabilité**), et $\Phi^{-1}(U_i)$ suit une loi normale standard ($\Phi$ : fonction de répartition normale). Si $Y_i$ est discrète, $F_i(Y_i)$ n'est pas uniforme (il ne prend que des valeurs isolées) ; on **randomise** : on tire $U_i$ uniformément dans l'intervalle $\big[F_i(y_i-1),\,F_i(y_i)\big]$ (la marche de la fonction de répartition au point $y_i$), puis on pose $r_i=\Phi^{-1}(U_i)$. Si le modèle est correct, $U_i$ est uniforme et $r_i\sim\mathcal N(0,1)$.
 
 Appliquons-les à nos quatre modèles : la logistique, la régression de Poisson, la binomiale négative, la régression Gamma. Si le modèle est bon, le graphique « quantiles théoriques contre quantiles observés » (QQ-plot) suit la diagonale.
 
@@ -310,7 +310,7 @@ sessions, linéaire sur le logit    : HL = 243.18 sur 8 ddl, p = 0.0000 | AIC = 
 sessions, avec terme quadratique   : HL =  54.33 sur 8 ddl, p = 0.0000 | AIC = 1787.7
 ```
 
-Pour le modèle de rachat, $HL=6{,}15$ sur 8 degrés de liberté ($p=0{,}63$) : rien n'indique une mauvaise calibration, ce qui confirme la lecture de la courbe de calibration de 2.2.8. Pour les sessions de navigation, au contraire, le modèle linéaire sur le logit est rejeté de façon écrasante ($HL=243$, AIC $=1\,960{,}3$). Ajouter un terme quadratique améliore beaucoup les choses (HL tombe à 54,3 et l'AIC à 1 787,7, soit **172 points** de moins), mais le test rejette encore : le modèle quadratique n'est **pas suffisant** non plus. Un test qui rejette dit « quelque chose ne va pas », pas « quoi » : regardons le graphique.
+Pour le modèle de rachat, $HL=6{,}15$ sur 8 degrés de liberté ($p=0{,}63$) : rien n'indique une mauvaise calibration, ce qui confirme la lecture de la courbe de calibration de 2.2.8. Pour les sessions de navigation, au contraire, le modèle linéaire sur le logit est rejeté de façon écrasante ($HL=243$, AIC $=1\,960{,}3$). Ajouter un terme quadratique améliore beaucoup les choses (HL tombe à 54,3 et l'AIC à 1 787,7, soit **173 points** de moins), mais le test rejette encore : le modèle quadratique n'est **pas suffisant** non plus. Un test qui rejette dit « quelque chose ne va pas », pas « quoi » : regardons le graphique.
 
 **Le graphique de résidus par classes.** Pour **voir** ce que le test détecte, on regroupe les sessions par tranches de durée et l'on compare, pour chaque tranche, la fréquence d'achat observée à celle prédite par le modèle linéaire.
 
@@ -428,7 +428,7 @@ Le levier moyen vaut exactement $p/n=5/2\,000=0{,}0025$ (c'est toujours le cas),
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.6, exercices 2.5, 2.9 et 2.10.
 
 > ✅ **À retenir**
-> - La **déviance** $D=2(\ell_{\text{sat}}-\ell)$ est l'équivalent GLM de la somme des carrés des résidus. Le **rapport de vraisemblance** (différence de déviances entre modèles emboîtés) est le test de référence ; avec une dispersion estimée, on utilise un test $F$.
+> - La **déviance** $D=2\phi(\ell_{\text{sat}}-\ell)$ est l'équivalent GLM de la somme des carrés des résidus. Le **rapport de vraisemblance** (différence de déviances entre modèles emboîtés) est le test de référence ; avec une dispersion estimée, on utilise un test $F$.
 > - Les **résidus de Pearson et de déviance** servent aux comptages ; pour des données discrètes, préférez les **résidus quantiles aléatoires** : normaux si le modèle est bon.
 > - Pour des 0/1 individuels, la déviance **n'est pas** un test d'ajustement ; utilisez la calibration et le test de Hosmer-Lemeshow.
 > - **AIC / BIC** comparent des modèles quelconques (plus petit = mieux), mais ne disent rien de la qualité absolue.

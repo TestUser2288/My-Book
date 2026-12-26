@@ -123,7 +123,7 @@ ZIP : coefficients du comptage (const, x) = [0.871 0.418] (vrais : 0.9, 0.4)
 binomiale négative : coefficients (const, x) = [0.606 0.407] | alpha = 0.448
 ```
 
-Ici, avec 31,6 % de zéros observés (dont 23,0 % de vrais dormants, car le tirage a donné 23 % de dormants et non exactement 25 %), les trois modèles se classent dans l'ordre inverse du précédent : Poisson (AIC 5 786,0), binomiale négative (5 505,3) et **ZIP, nettement meilleur** (5 292,1). Le ZIP retrouve la proportion de dormants ($\hat\pi=0{,}233$ pour 0,230 réellement simulés) et les coefficients du comptage ($0{,}871$ et $0{,}418$ pour $0{,}9$ et $0{,}4$). La binomiale négative, elle, donne une constante de 0,606 : elle n'estime pas le taux des clients actifs, mais la moyenne sur **tous** les comptes, dormants compris, soit environ $\log(0{,}77)+0{,}9\approx0{,}64$, et son $\hat\alpha=0{,}448$ n'a aucune réalité (il n'y a pas d'hétérogénéité de taux : il y a des dormants). Moralité : le bon modèle dépend du **mécanisme** qui a produit les zéros, pas du seul nombre de zéros.
+Ici, avec 31,6 % de zéros observés (dont 23,0 % de vrais dormants, car le tirage a donné 23 % de dormants et non exactement 25 %), le classement change : Poisson reste dernier (AIC 5 786,0), mais la binomiale négative (5 505,3) est cette fois battue par le **ZIP, nettement meilleur** (5 292,1). Le ZIP retrouve la proportion de dormants ($\hat\pi=0{,}233$ pour 0,230 réellement simulés) et les coefficients du comptage ($0{,}871$ et $0{,}418$ pour $0{,}9$ et $0{,}4$). La binomiale négative, elle, donne une constante de 0,606 : elle n'estime pas le taux des clients actifs, mais la moyenne sur **tous** les comptes, dormants compris, soit environ $\log(0{,}77)+0{,}9\approx0{,}64$, et son $\hat\alpha=0{,}448$ n'a aucune réalité (il n'y a pas d'hétérogénéité de taux : il y a des dormants). Moralité : le bon modèle dépend du **mécanisme** qui a produit les zéros, pas du seul nombre de zéros.
 
 ### 2.6.3 Un montant avec des zéros : la loi de Tweedie
 
@@ -214,11 +214,11 @@ part de zéros prédite par le modèle de Tweedie : 0.153 | observée : 0.13
 
 La log-vraisemblance est maximale pour $p=1{,}45$ ($-12\,299{,}8$) et chute de 4,7 unités à $p=1{,}4$ et de 6,2 à $p=1{,}5$, puis nettement plus loin (de 192 unités à $p=1{,}2$ et de 380 à $p=1{,}8$) : la puissance est bien déterminée. `tw()` l'estime à $\hat p=1{,}447$, avec $\hat\phi=19{,}78$ : la variance de la dépense est environ $19{,}8\,\mu^{1{,}447}$, entre celle de Poisson ($p=1$) et celle de Gamma ($p=2$). Les coefficients se lisent comme des effets multiplicatifs sur la **dépense moyenne de tous les clients** (zéros compris) : Réseaux, $e^{-0{,}555}=0{,}57$ (43 % de dépense en moins que la boutique, contre $-39\,\%$ parmi les seuls acheteurs en 2.3.4 : l'effet est plus fort car il inclut aussi une moindre probabilité d'acheter) ; Site, $e^{-0{,}151}=0{,}86$ ; âge, $+0{,}8\,\%$ par année ; offre, aucun effet détectable ($p=0{,}74$).
 
-Le contrôle de la dernière ligne est instructif : le modèle de Tweedie prédit **15,3 % de zéros**, alors qu'on en observe **13,0 %**. L'écart est modeste, mais il est dû à la nature approximative du modèle (pitfall 4 plus bas) : le vrai nombre de commandes est surdispersé, pas simplement de Poisson.
+Le contrôle de la dernière ligne est instructif : le modèle de Tweedie prédit **15,3 % de zéros**, alors qu'on en observe **13,0 %**. L'écart est modeste, mais il est dû à la nature approximative du modèle (piège 4 plus bas) : le vrai nombre de commandes est surdispersé, pas simplement de Poisson.
 
 ### 2.6.4 Une alternative : le modèle à deux parties
 
-Au lieu d'une seule loi, on peut décomposer $E[Y\mid x]=P(Y>0\mid x)\times E[Y\mid Y>0,x]$ et modéliser chaque facteur à part : une régression **logistique** pour savoir si le client achète, puis une régression **Gamma** (lien log) pour le montant des acheteurs. C'est le modèle de barrière appliqué à une variable continue. Comparons-le à Tweedie sur ce qui importe : la dépense moyenne prédite, par canal et par classe de risque.
+Au lieu d'une seule loi, on peut décomposer $E[Y\mid x]=P(Y>0\mid x)\times E[Y\mid Y>0,x]$ et modéliser chaque facteur à part : une régression **logistique** pour savoir si le client achète, puis une régression **Gamma** (lien log) pour le montant des acheteurs. C'est le modèle de barrière appliqué à une variable continue. Comparons-le à Tweedie sur ce qui importe : la dépense moyenne prédite, par canal et par dixième de dépense prédite.
 
 ```python hide
 f_rhs = "age + canal + offre_bienvenue"

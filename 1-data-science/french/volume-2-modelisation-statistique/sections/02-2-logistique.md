@@ -1,6 +1,6 @@
 ## 2.2 Régression logistique
 
-> 💡 **Intuition.** La gérante envoie un bon de bienvenue à la moitié de ses nouveaux clients, tirés au sort. Douze mois plus tard, elle observe pour chaque client un seul bit d'information : a-t-il **racheté** (1) ou non (0) ? Elle veut savoir de combien l'offre augmente les chances de rachat, et comment les autres caractéristiques (âge, canal d'acquisition, satisfaction) y contribuent. La régression logistique modélise la **probabilité** de racheter, mais pas directement : elle modélise une transformation de cette probabilité, la **cote**, qui vit sur toute la droite réelle et qui se prête à un modèle linéaire.
+> 💡 **Intuition.** La gérante envoie un bon de bienvenue à la moitié de ses nouveaux clients, tirés au sort. Douze mois plus tard, elle observe pour chaque client un seul bit d'information : a-t-il **racheté** (1) ou non (0) ? Elle veut savoir de combien l'offre augmente les chances de rachat, et comment les autres caractéristiques (âge, canal d'acquisition, satisfaction) y contribuent. La régression logistique modélise la **probabilité** de racheter, mais pas directement : elle modélise une transformation de cette probabilité, le logarithme de la **cote**, qui vit sur toute la droite réelle et qui se prête à un modèle linéaire.
 
 ### 2.2.1 De la probabilité à la cote
 
@@ -73,7 +73,7 @@ OR = 1.649
     0.98    0.988          0.777
 ```
 
-Un même effet de $+0{,}5$ sur le logit (un OR de 1,649) produit un gain de **12,2 points** quand la probabilité de départ est de 50 %, mais seulement 5,5 points à 10 %, 3,7 points à 90 % et 1,3 point à 2 %. L'effet en points de pourcentage est donc **maximal au milieu** et s'écrase vers 0 et 1 (pour un petit effet, il vaut environ $\beta\,p(1-p)$ : ici $0{,}5\times0{,}25=12{,}5$ à $p=0{,}5$, très proche de 12,2). Conclusion pratique : **un coefficient logistique est constant sur l'échelle du logit, pas sur celle de la probabilité** ; pour parler en points de pourcentage, il faut préciser *pour quel client*.
+Un même effet de $+0{,}5$ sur le logit (un OR de 1,649) produit un gain de **12,2 points** quand la probabilité de départ est de 50 %, mais seulement 5,5 points à 10 %, 3,7 points à 90 % et 1,3 point à 2 %. L'effet en points de pourcentage est donc **maximal au milieu** et s'écrase vers 0 et 1 (pour un petit effet, il vaut environ $\beta\,p(1-p)$ : ici $0{,}5\times0{,}25=0{,}125$, soit 12,5 points, à $p=0{,}5$, très proche de 12,2). Conclusion pratique : **un coefficient logistique est constant sur l'échelle du logit, pas sur celle de la probabilité** ; pour parler en points de pourcentage, il faut préciser *pour quel client*.
 
 ### 2.2.3 Un premier modèle : l'offre de bienvenue seule
 
@@ -156,7 +156,7 @@ Lecture ligne à ligne (les coefficients sont des log-cotes) :
 - `age` : $-0{,}0155$ par année ($z=-3{,}56$) : les clients plus âgés rachètent un peu moins.
 - `Intercept` : $0{,}5885$ est le logit d'un client de la boutique, sans offre, **d'âge 0** : une extrapolation sans signification (on gagnerait à *centrer* l'âge, par exemple en soustrayant 36).
 
-Trois nombres résument l'ajustement global : la log-vraisemblance $-1\,355{,}42$, la déviance $2\,710{,}83$ et l'AIC $2\,720{,}83$. Remarquez que, pour des données binaires, la déviance est exactement $-2\ell=2\times1\,355{,}42$ (la vraisemblance du modèle saturé vaut 0), et que l'AIC est $-2\ell+2k=2\,710{,}83+2\times5=2\,720{,}83$ avec $k=5$ paramètres. Nous reviendrons sur la déviance à la section 2.4.
+Trois nombres résument l'ajustement global : la log-vraisemblance $-1\,355{,}42$, la déviance $2\,710{,}83$ et l'AIC $2\,720{,}83$. Remarquez que, pour des données binaires, la déviance est exactement $-2\ell=2\times1\,355{,}42$ (la log-vraisemblance du modèle saturé vaut 0), et que l'AIC est $-2\ell+2k=2\,710{,}83+2\times5=2\,720{,}83$ avec $k=5$ paramètres. Nous reviendrons sur la déviance à la section 2.4.
 
 Les coefficients sont des **log-cotes**, peu parlants. On les convertit en rapports de cotes, avec leur intervalle de confiance à 95 % (on prend l'exponentielle des bornes de l'intervalle du coefficient).
 

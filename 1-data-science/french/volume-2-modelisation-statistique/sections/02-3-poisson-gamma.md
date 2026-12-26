@@ -1,6 +1,6 @@
 ## 2.3 Régression de Poisson et Gamma
 
-> 💡 **Intuition.** la gérante voudrait comprendre **combien** de commandes passe un client dans l'année, et **combien** il dépense. Dans les deux cas, la moyenne est strictement positive et les effets sont plutôt **multiplicatifs** : un client plus actif commande 20 % de plus, quel que soit son niveau de départ. C'est exactement le travail du **lien logarithme**. Pour les comptages, on le combine avec la loi de **Poisson** (ou une variante plus souple) ; pour les montants positifs, avec la loi **Gamma**.
+> 💡 **Intuition.** La gérante voudrait comprendre **combien** de commandes passe un client dans l'année, et **combien** il dépense. Dans les deux cas, la moyenne est strictement positive et les effets sont plutôt **multiplicatifs** : un client plus actif commande 20 % de plus, quel que soit son niveau de départ. C'est exactement le travail du **lien logarithme**. Pour les comptages, on le combine avec la loi de **Poisson** (ou une variante plus souple) ; pour les montants positifs, avec la loi **Gamma**.
 
 ### 2.3.1 Compter : le modèle de Poisson
 
@@ -110,7 +110,7 @@ RR avec décalage log(mois)               : 1.202   IC95 [ 1.136, 1.272 ]
 RR avec log(mois) comme variable libre   : 1.196 | coefficient de log(mois) : 1.017 (attendu : 1)
 ```
 
-Les clients abonnés à la newsletter (38 % de l'échantillon) sont observés en moyenne **9,05 mois**, contre **6,44 mois** pour les autres. Le modèle sans décalage compare donc des clients observés pendant des durées très différentes et attribue à la newsletter l'effet de la durée : il annonce un RR de **1,69** alors que le vrai est de 1,2. Avec le décalage $\log(\text{mois})$, on retrouve **1,202**, avec un intervalle de confiance (1,136 à 1,272) qui contient la vérité ; c'est aussi le rapport des deux taux du tableau, $0{,}4744/0{,}3947=1{,}202$ commande par client-mois. Enfin, si l'on laisse le modèle estimer librement le coefficient de $\log(\text{mois})$, il trouve **1,017** : très proche de 1, ce qui justifie l'imposition du décalage. Ici la durée d'observation est une **variable de confusion** : elle influence à la fois le traitement (les anciens sont plus souvent abonnés) et le résultat (ils ont eu plus de temps pour commander).
+Les clients abonnés à la newsletter (38 % de l'échantillon) sont observés en moyenne **9,05 mois**, contre **6,44 mois** pour les autres. Le modèle sans décalage compare donc des clients observés pendant des durées très différentes et attribue à la newsletter l'effet de la durée : il annonce un RR de **1,69** alors que le vrai est de 1,2. Avec le décalage $\log(\text{mois})$, on retrouve **1,202**, avec un intervalle de confiance (1,136 à 1,272) qui contient la vérité ; c'est aussi le rapport des deux taux du tableau (en commandes par client-mois), $0{,}4744/0{,}3947=1{,}202$. Enfin, si l'on laisse le modèle estimer librement le coefficient de $\log(\text{mois})$, il trouve **1,017** : très proche de 1, ce qui justifie l'imposition du décalage. Ici la durée d'observation est une **variable de confusion** : elle influence à la fois le traitement (les anciens sont plus souvent abonnés) et le résultat (ils ont eu plus de temps pour commander).
 
 > 💡 **L'offset, c'est un taux.** Les trois modèles se rejoignent dans l'idée : la bonne quantité à comparer est le nombre de commandes **par client-mois**. Avec un décalage, le modèle de Poisson compare exactement des taux. (Pour un modèle à une seule variable binaire, le RR du décalage est le rapport des taux observés dans le tableau ci-dessus.)
 
@@ -287,7 +287,7 @@ Parmi les 1 740 acheteurs (87 % des clients), la dépense moyenne est de 283,9 \
 
 - **Réseaux** : $e^{-0{,}499}=0{,}61$ : les acheteurs acquis par les réseaux sociaux dépensent environ **39 % de moins** que ceux de la boutique ($p<0{,}001$).
 - **Site** : $e^{-0{,}152}=0{,}86$ : environ 14 % de moins que la boutique ($p=0{,}015$).
-- **Âge** : $+0{,}0075$ par an, soit $+0{,}75\,\%$ par an et $e^{0{,}075}\approx+7{,}8\,\%$ pour dix ans ($p=0{,}001$) : les clients plus âgés dépensent un peu plus.
+- **Âge** : $+0{,}0075$ par an, soit $+0{,}75\,\%$ par an et $e^{0{,}075}\approx1{,}078$, soit $+7{,}8\,\%$, pour dix ans ($p=0{,}001$) : les clients plus âgés dépensent un peu plus.
 - **Offre** : aucun effet détectable ($p=0{,}84$).
 
 La dispersion estimée vaut $\hat\phi=1{,}009$, donc un **coefficient de variation d'environ 1** : l'écart-type de la dépense est à peu près égal à sa moyenne (comme pour une loi exponentielle, cas particulier de la Gamma de forme 1). C'est une forte dispersion, qui s'explique ici par le fait qu'une dépense annuelle cumule un nombre de commandes (très variable) et un panier moyen (variable lui aussi).
