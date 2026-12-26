@@ -172,7 +172,7 @@ beta.promo          0.11356
 beta.covid         -0.54473
 ```
 
-L'estimation donne une **variance de la pente égale à zéro** (`sigma2.trend` $=0{,}0000$ ; les autres variances valent $0{,}0014$ pour le bruit irrégulier et $0{,}0028$ pour le niveau) : les données disent que la pente est **constante**. Le modèle se simplifie alors en un niveau qui dérive à vitesse constante plus un bruit de niveau (en langage statsmodels : `level="rwdrift"`, une marche aléatoire avec dérive). Gardons ce modèle, plus simple, avec une saison **déterministe** (profil fixe) :
+L'estimation donne une **variance de la pente égale à zéro** (`sigma2.trend` $=0{,}0000$ ; les autres variances valent $0{,}0014$ pour le bruit irrégulier et $0{,}0028$ pour le niveau) : les données disent que la pente est **constante**. Le niveau dérive alors à vitesse constante, avec des chocs aléatoires. Gardons un modèle encore plus simple, une marche aléatoire avec dérive (en langage statsmodels, `level="rwdrift"`) : il supprime aussi le bruit irrégulier, si bien que tout l'aléa passe dans le niveau. La saison reste **déterministe** (profil fixe) :
 
 ```python
 mod_ss = UnobservedComponents(train, exog=Xtr, level="rwdrift", seasonal=12, stochastic_seasonal=False)
@@ -197,7 +197,7 @@ print("\nRMSE (log) sur les 24 mois de test :", round(np.sqrt(np.mean((test - pr
 RMSE (log) sur les 24 mois de test : 0.0819 | biais (y - prévision) : -0.0364
 ```
 
-Les variances et les effets estimés sont ci-dessus ; sur les 24 mois de test, le modèle structurel a une erreur (RMSE en logarithme) de $0{,}082$ et un biais de $-0{,}036$ : cette erreur se situe entre celle du modèle B (0,074) et celle des modèles A et C (environ 0,10). Il estime que l'effet de la promotion vaut environ $+0{,}11$ et celui du COVID environ $-0{,}53$, des valeurs voisines de celles de 4.2. Voyons les composantes que l'on peut **lire** dans ce modèle : le niveau lissé (la « vraie » tendance, débarrassée de la saison et du bruit) et le profil saisonnier.
+La variance et les effets estimés sont ci-dessus ; sur les 24 mois de test, le modèle structurel a une erreur (RMSE en logarithme) de $0{,}082$ et un biais de $-0{,}036$ : cette erreur se situe entre celle du modèle B (0,074) et celle des modèles A et C (environ 0,10). Il estime que l'effet de la promotion vaut environ $+0{,}11$ et celui du COVID environ $-0{,}53$, des valeurs voisines de celles de 4.2. Voyons les composantes que l'on peut **lire** dans ce modèle : le niveau (la série privée de la saison, des promotions et du COVID) et le profil saisonnier.
 
 ```python hide
 noms = mod_ss.state_names                                                         # noms des composantes de l'état caché
@@ -206,8 +206,8 @@ saison_lisse = pd.Series(fit_ss.smoothed_state[noms.index("seasonal")], index=tr
 print("composantes de l'état :", noms[:4], "...")
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 3.6), gridspec_kw={"width_ratios": [1.5, 1]})
 ax1.plot(train.index, train, color="#c3c2b7", lw=1.2, label="log(ca) observé")
-ax1.plot(niveau_lisse.index, niveau_lisse, color=VIOLET, lw=2.2, label="niveau lissé (filtre de Kalman)")
-ax1.set_title("Le niveau réel, débarrassé de la saison et du bruit", fontsize=10)
+ax1.plot(niveau_lisse.index, niveau_lisse, color=VIOLET, lw=2.2, label="niveau estimé (filtre de Kalman)")
+ax1.set_title("Le niveau, sans la saison, ni les promotions, ni le COVID", fontsize=10)
 ax1.legend(fontsize=8, loc="upper left")
 profil = saison_lisse["2023-01":"2023-12"]
 ax2.bar(range(1, 13), 100 * (np.exp(profil.values) - 1), color=AQUA)
@@ -228,9 +228,9 @@ composantes de l'état : ['level', 'trend', 'seasonal', 'seasonal.L1'] ...
 écart de décembre au niveau : 59 % ; de janvier : -38 %
 ```
 
-![À gauche : le logarithme du chiffre d'affaires (gris) et le niveau lissé par le filtre de Kalman (violet) qui en retire la saison et le bruit. À droite : le profil saisonnier estimé, avec le pic de décembre et le creux de janvier.](figures/ch04-structurel.png)
+![À gauche : le logarithme du chiffre d'affaires (gris) et le niveau estimé par le filtre de Kalman (violet), sans la saison, ni les promotions, ni le COVID. À droite : le profil saisonnier estimé, avec le pic de décembre et le creux de janvier.](figures/ch04-structurel.png)
 
-Le profil saisonnier estimé donne $+59\ \%$ en décembre et $-38\ \%$ en janvier par rapport au niveau.
+Le profil saisonnier estimé donne $+59\ \%$ en décembre et $-38\ \%$ en janvier par rapport au niveau. Remarquez que le niveau bouge encore d'un mois à l'autre : sans terme irrégulier, ce modèle met tout le bruit dans le niveau au lieu de le retirer.
 
 ### 4.5.6 Combler un trou : les données manquantes
 

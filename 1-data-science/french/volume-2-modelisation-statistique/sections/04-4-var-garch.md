@@ -178,7 +178,7 @@ part des pentes « significatives » à 5 % : 0.769  (on attendrait 0,05)
 R2 moyen : 0.244 | statistique de Durbin-Watson moyenne : 0.172  (2 = pas d'autocorrélation)
 ```
 
-![À gauche, deux marches aléatoires indépendantes qui semblent évoluer ensemble. À droite, les statistiques t de la pente de 1 000 régressions de ce type : elles sont bien plus dispersées que la loi de Student, et une majorité franchit les seuils de ±1,96.](figures/ch04-regression-fallacieuse.png)
+![À gauche, deux marches aléatoires indépendantes : chacune dérive longuement, comme si elle avait une tendance. À droite, les statistiques t de la pente de 1 000 régressions de ce type : elles sont bien plus dispersées que la loi de Student, et une majorité franchit les seuils de ±1,96.](figures/ch04-regression-fallacieuse.png)
 
 Résultat : près de **quatre régressions sur cinq** (76,9 %) déclarent « significatif » un lien qui n'existe pas (au lieu de 5 %), avec un $R^2$ moyen de 0,244 et une statistique de Durbin-Watson moyenne de 0,17, très basse (les résidus sont très autocorrélés). C'est la **régression fallacieuse** (Granger et Newbold, 1974) : quand les séries ne sont pas stationnaires, les p-valeurs de la régression sont **fausses** (les hypothèses du chapitre 1 ne tiennent plus). Règle de prudence : si le $R^2$ est supérieur à la statistique de Durbin-Watson, méfiez-vous.
 
@@ -244,7 +244,7 @@ alpha (rappel)              -0.417        0.068     -0.4
 gamma (effet immédiat)       1.524        0.040      1.5
 ```
 
-Les estimations sont proches de la théorie ($\hat\alpha\approx-0{,}42$ pour $-0{,}4$ ; $\hat\gamma\approx1{,}52$ pour $1{,}5$) : environ 40 % de l'écart entre le prix de vente et son équilibre se résorbent chaque période, et une hausse immédiate du coût se répercute presque un pour un (à 1,5) sur le prix.
+Les estimations sont proches de la théorie ($\hat\alpha\approx-0{,}42$ pour $-0{,}4$ ; $\hat\gamma\approx1{,}52$ pour $1{,}5$) : environ 40 % de l'écart entre le prix de vente et son équilibre se résorbent chaque période, et une hausse du coût se répercute immédiatement et en totalité sur le prix (une unité de coût en plus, environ 1,5 unité de prix en plus).
 
 ### 4.4.3 Quand la variabilité change : le modèle GARCH
 

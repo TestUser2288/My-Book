@@ -27,7 +27,7 @@ futur = futur.merge(df[["ds", "promo", "covid"]], on="ds")
 prevision = m.predict(futur)                                # colonnes yhat, yhat_lower, yhat_upper, trend, yearly...
 ```
 
-> ⚠️ **Ce bloc n'est pas exécuté.** La bibliothèque Prophet n'est pas installée dans l'environnement qui a produit ce livre (elle nécessite le compilateur Stan) : le code ci-dessus est donné **à titre d'illustration**, d'après la documentation ; les noms d'arguments peuvent différer selon la version, et vous devrez le vérifier chez vous. Les résultats chiffrés de cette section ne viennent **pas** de Prophet, mais du modèle équivalent écrit à la main ci-dessous.
+> ⚠️ **Ce bloc n'est pas exécuté.** La bibliothèque Prophet n'est pas installée dans l'environnement qui a produit ce livre (elle s'appuie sur le moteur Stan) : le code ci-dessus est donné **à titre d'illustration**, d'après la documentation ; les noms d'arguments peuvent différer selon la version, et vous devrez le vérifier chez vous. Les résultats chiffrés de cette section ne viennent **pas** de Prophet, mais du modèle équivalent écrit à la main ci-dessous.
 
 ### 4.6.2 Le même modèle, écrit à la main
 
@@ -112,7 +112,7 @@ K
 réglage retenu : K = 6 harmoniques, lambda = 0.1  (RMSE de validation : 0.090)
 ```
 
-Lecture de la grille. Avec **peu d'harmoniques** ($K=1$ à $3$), la saison est trop lisse : une seule ondulation sinusoïdale ne peut pas reproduire le **pic étroit de décembre** et le creux de janvier, et l'erreur de validation est grande (de 0,18 à 0,39). Il en faut davantage : l'erreur chute pour $K=4$ puis atteint son minimum pour $K=6$. Or $K=6$ harmoniques sur des données mensuelles équivaut à **un effet libre pour chaque mois** (12 paramètres au total), comme les 11 indicatrices de 4.2.7 : c'est la limite du système. Sur des données quotidiennes, 10 harmoniques suffisent à décrire un profil annuel détaillé ; avec seulement 12 points par an, il ne reste rien à *lisser*.
+Lecture de la grille. Avec **peu d'harmoniques** ($K=1$ à $3$), la saison est trop lisse : quelques ondulations sinusoïdales ne peuvent pas reproduire le **pic étroit de décembre** et le creux de janvier, et l'erreur de validation est grande (de 0,18 à 0,39). Il en faut davantage : l'erreur chute pour $K=4$ puis atteint son minimum pour $K=6$. Or $K=6$ harmoniques sur des données mensuelles équivaut à **un effet libre pour chaque mois** (12 paramètres au total, avec la constante), comme les 11 indicatrices de 4.2.7 : c'est la limite du système. Sur des données quotidiennes, 10 harmoniques suffisent à décrire un profil annuel détaillé ; avec seulement 12 points par an, il ne reste rien à *lisser*.
 
 Refaisons l'ajustement sur les 96 mois et prévoyons les 24 mois de test : l'erreur (RMSE en logarithme) est de $0{,}0801$, avec un biais de $+0{,}017$, pour $0{,}0679$ d'erreur d'ajustement sur l'apprentissage.
 
@@ -159,7 +159,7 @@ def prev_structurel(i):
     return m.forecast(H, exog=X.iloc[i:i + H]).values
 
 P["type Prophet (Fourier + tendance par morceaux)"] = np.array([prev_fourier(i) for i in origines])
-P["modèle structurel (niveau local + saison)"] = np.array([prev_structurel(i) for i in origines])
+P["modèle structurel (niveau avec dérive + saison)"] = np.array([prev_structurel(i) for i in origines])
 
 lignes = []
 for nom, f in P.items():
@@ -187,16 +187,16 @@ plt.savefig("figures/ch04-concours.png", bbox_inches="tight")
 <!--sortie-->
 ```text
 validation à origine glissante (13 origines, 12 horizons), RMSE en logarithme :
-                                                RMSE global   h = 1  h = 12   biais
-modèle                                                                             
-type Prophet (Fourier + tendance par morceaux)       0.0665  0.0777  0.0673  0.0125
-B : (1,0,0)(0,1,1) + tendance                        0.0670  0.0712  0.0889  0.0037
-combinaison A+B+C                                    0.0687  0.0708  0.0808 -0.0295
-A : SARIMAX(1,1,1)(0,1,1)                            0.0763  0.0737  0.0890 -0.0416
-C : régression + AR(1)                               0.0807  0.0742  0.0903 -0.0506
-naïf saisonnier + dérive                             0.0839  0.0753  0.1052 -0.0175
-modèle structurel (niveau local + saison)            0.0996  0.0786  0.1022 -0.0066
-naïf saisonnier                                      0.1081  0.1213  0.1264  0.0707
+                                                 RMSE global   h = 1  h = 12   biais
+modèle                                                                              
+type Prophet (Fourier + tendance par morceaux)        0.0665  0.0777  0.0673  0.0125
+B : (1,0,0)(0,1,1) + tendance                         0.0670  0.0712  0.0889  0.0037
+combinaison A+B+C                                     0.0687  0.0708  0.0808 -0.0295
+A : SARIMAX(1,1,1)(0,1,1)                             0.0763  0.0737  0.0890 -0.0416
+C : régression + AR(1)                                0.0807  0.0742  0.0903 -0.0506
+naïf saisonnier + dérive                              0.0839  0.0753  0.1052 -0.0175
+modèle structurel (niveau avec dérive + saison)       0.0996  0.0786  0.1022 -0.0066
+naïf saisonnier                                       0.1081  0.1213  0.1264  0.0707
 ```
 
 ![Concours final à origine glissante : RMSE (en logarithme) de huit méthodes, avec en pointillé l'écart-type du bruit de la série estimé en 4.3.5. Les trois meilleures, dont le modèle de type Prophet, sont voisines et au niveau de ce bruit.](figures/ch04-concours.png)
@@ -205,14 +205,14 @@ Lecture honnête du tableau :
 
 1. Le modèle de type Prophet, tel que nous l'avons écrit, arrive **en tête** du classement (RMSE de 0,0665), de très peu devant le modèle B (0,0670) : un écart bien inférieur à ce que 13 origines permettent de distinguer (4.3.5). Il est **dans le peloton de tête**, pas au-dessus.
 2. Il y est parce que, pour des données mensuelles à saison nette, il se ramène à **« tendance linéaire par morceaux + effets de mois libres + régresseurs »**, une structure très proche de la vérité (le modèle C de 4.2.7 en est le cousin direct, sans changement de pente).
-3. Le **modèle structurel**, très bon pour reconstituer des trous (4.5.6), fait ici **moins bien que la référence simple avec dérive** (0,0996 contre 0,0839) : son niveau en marche aléatoire « suit le bruit » et l'ancre sur des écarts qui s'effacent. Un bon outil pour une tâche (interpoler) n'est pas forcément le meilleur pour une autre (prévoir).
+3. Le **modèle structurel**, très bon pour reconstituer des trous (4.5.6), fait ici **moins bien que la référence simple avec dérive** (0,0996 contre 0,0839) : son niveau en marche aléatoire « suit le bruit » et ancre les prévisions sur des écarts qui s'effacent. Un bon outil pour une tâche (interpoler) n'est pas forcément le meilleur pour une autre (prévoir).
 4. Les meilleurs modèles ont une erreur de 0,067 : entre l'écart-type des chocs mensuels (0,060, le minimum pour une prévision à un mois) et celui de l'écart à la tendance (0,0715, valeur à long terme). Ils font **à peu près ce que le bruit permet** : **plus de sophistication n'achète pas de précision** quand on est déjà proche de ce que les données permettent.
 
 > ⚠️ **Mise en garde sur ce classement.** Il porte sur **une** série, **une** période de test, des réglages choisis par nous. Nous avons vu en 4.3.8 que le classement d'un jeu de test de deux ans peut s'inverser avec un autre tirage du hasard. Ne généralisez pas : un benchmark honnête (nombreuses séries, nombreuses origines, mêmes données pour tous) est un travail à part entière.
 
 ### 4.6.4 Les autres bibliothèques, et comment choisir
 
-Voici un tour d'horizon, **sans exécution** ici (aucune de ces bibliothèques n'est installée dans l'environnement du livre) ; vérifiez la documentation de la version que vous utilisez.
+Voici un tour d'horizon, **sans exécution** ici (à part `statsmodels` et le paquet R `forecast`, ces bibliothèques ne sont pas installées dans l'environnement du livre) ; vérifiez la documentation de la version que vous utilisez.
 
 | Bibliothèque | Idée | Quand l'utiliser |
 |---|---|---|

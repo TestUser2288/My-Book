@@ -13,7 +13,7 @@ Dans toute la suite, $\varepsilon_t$ désigne un **bruit blanc** (4.1.5), les «
 - **MA(1)** : $\;Y_t=\varepsilon_t+\theta\,\varepsilon_{t-1}$. La valeur du jour est la surprise du jour plus une fraction $\theta$ de la surprise d'hier. Un choc a donc un effet qui dure **exactement un pas**, puis disparaît.
 - **MA($q$)** : $\;Y_t=\varepsilon_t+\theta_1\varepsilon_{t-1}+\dots+\theta_q\varepsilon_{t-q}$.
 
-> 💡 **Deux mémoires différentes.** Dans un AR, un choc se **propage indéfiniment** en s'estompant (hier m'influence, qui a influencé avant-hier, etc.). Dans un MA($q$), un choc a un effet **limité** à $q$ pas. Pensez à un AR comme à une cloche qui résonne, et à un MA comme à un coup de tampon qui laisse une trace de durée fixe.
+> 💡 **Deux mémoires différentes.** Dans un AR, un choc se **propage indéfiniment** en s'estompant (avant-hier a influencé hier, qui influence aujourd'hui, etc.). Dans un MA($q$), un choc a un effet **limité** à $q$ pas. Pensez à un AR comme à une cloche qui résonne, et à un MA comme à un coup de tampon qui laisse une trace de durée fixe.
 
 Comment reconnaître l'un ou l'autre sur des données ? Grâce à leurs **signatures** dans l'autocorrélation (ACF) et l'autocorrélation partielle (PACF) de 4.1.4 :
 
@@ -211,7 +211,7 @@ sigma2       0.951        0.062
 
 Sur la série de 500 points, les estimations sont proches des vraies valeurs (0,6 et 0,4), à l'intérieur de leurs marges d'erreur. Sur 200 séries de 200 points, la moyenne est proche de la vérité, mais la **dispersion** est importante (de l'ordre de 0,08 pour chaque paramètre) : estimer les deux paramètres d'un ARMA est nettement plus incertain qu'estimer un AR seul, parce que $\varphi$ et $\theta$ jouent des rôles voisins.
 
-> ⚠️ **Un piège classique : la redondance.** Un ARMA(1,1) avec $\varphi=\theta'$ (où le MA est « l'opposé » de l'AR) se simplifie : $(1-\varphi B)Y_t=(1-\varphi B)\varepsilon_t$ donne $Y_t=\varepsilon_t$. Quand les deux racines sont presque égales, les paramètres ne sont plus identifiables. Si votre modèle estime $\varphi\approx0{,}9$ et $\theta\approx-0{,}9$, il est probablement trop gros : **simplifiez**.
+> ⚠️ **Un piège classique : la redondance.** Un ARMA(1,1) avec $\theta=-\varphi$ (le MA est « l'opposé » de l'AR) se simplifie : $(1-\varphi B)Y_t=(1-\varphi B)\varepsilon_t$ donne $Y_t=\varepsilon_t$. Quand les deux racines sont presque égales, les paramètres ne sont plus identifiables. Si votre modèle estime $\varphi\approx0{,}9$ et $\theta\approx-0{,}9$, il est probablement trop gros : **simplifiez**.
 
 ### 4.2.4 La méthode de Box-Jenkins appliquée aux ventes de la boutique
 
@@ -440,7 +440,7 @@ Les trois modèles s'accordent sur les effets de la promotion (coefficient d'env
 
 ### 4.2.8 Le même travail en R : `auto.arima`
 
-Les statisticiens utilisent aussi R, où le paquet `forecast` propose `auto.arima`, qui automatise la grille de 4.2.4 (et choisit même les différences par des tests de racine unitaire). Voici ce que donne la fonction sur la même série d'apprentissage, avec les mêmes variables explicatives :
+Les statisticiens utilisent aussi R, où le paquet `forecast` propose `auto.arima`, qui automatise la grille de 4.2.4 (et choisit même les différences : par un test de racine unitaire pour $d$, par une mesure de la force de la saison pour $D$). Voici ce que donne la fonction sur la même série d'apprentissage, avec les mêmes variables explicatives :
 
 ```r
 suppressPackageStartupMessages(library(forecast))
@@ -465,13 +465,13 @@ sigma^2 = 0.005107:  log likelihood = 96.73
 AIC=-181.47   AICc=-180.38   BIC=-166.88
 ```
 
-R a retenu un **ARIMA$(0,0,1)(0,1,1)_{12}$ avec une dérive** (une tendance linéaire, `drift`) : pas de différence première, une différence saisonnière, un MA(1) de coefficient d'environ 0,49 et un MA saisonnier d'environ $-0{,}88$. Les effets estimés sont voisins des nôtres (promo : $0{,}098$ ; COVID : $-0{,}54$). Ce choix automatique, fondé sur des tests de racine unitaire pour $d$ et $D$, **va dans le même sens que nos soupçons** : la tendance se modélise bien par une dérive déterministe, sans différence première. Il diffère de la grille de 4.2.4, où nous avions *imposé* $d=1$ ; `auto.arima` utilise de plus l'AICc (une version de l'AIC corrigée pour les petits échantillons). Ce n'est pas une contradiction, mais un rappel : **la sélection automatique n'est pas une vérité**, seulement un point de départ à confronter au diagnostic et à la prévision.
+R a retenu un **ARIMA$(0,0,1)(0,1,1)_{12}$ avec une dérive** (une tendance linéaire, `drift`) : pas de différence première, une différence saisonnière, un MA(1) de coefficient d'environ 0,49 et un MA saisonnier d'environ $-0{,}88$. Les effets estimés sont voisins des nôtres (promo : $0{,}098$ ; COVID : $-0{,}54$). Ce choix automatique, où $d$ est fixé par un test de racine unitaire, **va dans le même sens que nos soupçons** : la tendance se modélise bien par une dérive déterministe, sans différence première. Il diffère de la grille de 4.2.4, où nous avions *imposé* $d=1$ ; `auto.arima` utilise de plus l'AICc (une version de l'AIC corrigée pour les petits échantillons). Ce n'est pas une contradiction, mais un rappel : **la sélection automatique n'est pas une vérité**, seulement un point de départ à confronter au diagnostic et à la prévision.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : exercices 4.3, 4.4 et 4.8.
 
 > ✅ **À retenir.**
 > - **AR** : la valeur d'aujourd'hui est un écho de ses propres valeurs passées ; **MA** : elle garde la trace des chocs récents. Signatures : un AR($p$) a une PACF qui s'arrête à $p$, un MA($q$) une ACF qui s'arrête à $q$.
-> - **AR(1) stationnaire $\iff|\varphi|<1$**, avec $\gamma(0)=\sigma^2/(1-\varphi^2)$ et $\rho(k)=\varphi^k$. **MA inversible $\iff|\theta|<1$** ; deux valeurs $\theta$ et $1/\theta$ ont la même ACF. Pour un AR($p$) ou MA($q$), les racines du polynôme doivent être hors du cercle unité.
+> - **AR(1) stationnaire $\iff|\varphi|<1$**, avec $\gamma(0)=\sigma^2/(1-\varphi^2)$ et $\rho(k)=\varphi^k$. **MA(1) inversible $\iff|\theta|<1$** ; deux valeurs $\theta$ et $1/\theta$ ont la même ACF. Pour un AR($p$) ou MA($q$), les racines du polynôme doivent être hors du cercle unité.
 > - **SARIMA$(p,d,q)(P,D,Q)_s$** : $\varphi(B)\Phi(B^s)(1-B)^d(1-B^s)^DY_t=\theta(B)\Theta(B^s)\varepsilon_t$. L'estimation se fait par maximum de vraisemblance ; l'estimateur d'un AR(1) est biaisé vers zéro d'environ $(1+3\varphi)/n$.
 > - **Box-Jenkins** : stationnariser, identifier avec ACF/PACF, estimer plusieurs candidats, comparer par AIC/BIC (**à même $d$ et $D$ seulement**), diagnostiquer les résidus (Ljung-Box avec degrés de liberté réduits du nombre de paramètres AR et MA).
 > - Une **régression à erreurs ARIMA** (`SARIMAX` avec variables explicatives) combine les effets de variables connues et la mémoire des erreurs ; les coefficients en log se lisent en pourcentages.

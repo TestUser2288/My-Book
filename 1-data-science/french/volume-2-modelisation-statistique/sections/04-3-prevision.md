@@ -47,7 +47,7 @@ demi-largeurs (formule)     : [1.96  2.286 2.392]
 limite 1,96 / racine(1 - phi^2) : 2.45
 ```
 
-Pour un MA(1), la prévision à un pas utilise le dernier choc, et **au-delà d'un pas la prévision est la moyenne** (le choc n'a plus d'effet). Et pour une série **différenciée** ($d=1$), la prévision n'est pas stationnaire : c'est la dernière valeur (plus une éventuelle dérive), et l'incertitude ne se stabilise **jamais**. Voici la demi-largeur d'un intervalle à 95 % pour une marche aléatoire ($\sigma=1$) et pour l'AR(1) précédent, selon l'horizon :
+Pour un MA(1), la prévision à un pas utilise le dernier choc, et **au-delà d'un pas la prévision est la moyenne** (le choc n'a plus d'effet). Et pour une série **différenciée** ($d=1$), la prévision ne revient pas vers une moyenne : pour une marche aléatoire, c'est la dernière valeur (plus une éventuelle dérive), et l'incertitude ne se stabilise **jamais**. Voici la demi-largeur d'un intervalle à 95 % pour une marche aléatoire ($\sigma=1$) et pour l'AR(1) précédent, selon l'horizon :
 
 ```python hide-code
 print(" horizon   marche aléatoire   AR(1), phi = 0,6")
@@ -174,7 +174,7 @@ Pour mesurer l'erreur, quatre indicateurs usuels, avec $e_t=y_t-\hat y_t$ l'erre
 |---|---|---|
 | **MAE** | $\frac1n\sum\lvert e_t\rvert$ | dans l'unité de la série ; robuste |
 | **RMSE** | $\sqrt{\frac1n\sum e_t^2}$ | pénalise fortement les grosses erreurs |
-| **MAPE** | $\frac{100}{n}\sum\lvert e_t\rvert/\lvert y_t\rvert$ | en %, mais **indéfini** si $y_t=0$ et asymétrique (une surestimation coûte plus qu'une sous-estimation de même taille) |
+| **MAPE** | $\frac{100}{n}\sum\lvert e_t\rvert/\lvert y_t\rvert$ | en %, mais **indéfini** si $y_t=0$ et asymétrique (pour une série positive, une sous-estimation coûte au plus 100 %, une surestimation n'a pas de limite) |
 | **MASE** | MAE / (MAE *dans l'échantillon* du naïf saisonnier) | **sans unité** : $<1$ signifie « mieux que le naïf saisonnier » ; utilisable pour comparer des séries |
 
 > 💡 **Exemple à la main.** Valeurs réelles $100,120,90,110$ ; prévisions $110,115,100,105$. Erreurs : $-10,\,5,\,-10,\,5$. MAE $=(10+5+10+5)/4=7{,}5$. RMSE $=\sqrt{(100+25+100+25)/4}=\sqrt{62{,}5}\approx7{,}91$. MAPE $=\frac{100}{4}\left(\frac{10}{100}+\frac5{120}+\frac{10}{90}+\frac5{110}\right)\approx7{,}46\,\%$. Si le naïf saisonnier avait une MAE de $5$ sur l'apprentissage, la MASE vaudrait $7{,}5/5=1{,}5$ : **pire** que la référence.
@@ -231,7 +231,7 @@ naïf saisonnier                309.604  386.582  13.487  1.452        0.141    
 Lisons ce tableau (`biais (log)` est la moyenne de $y-\hat y$ en logarithme, donc un biais **positif** signifie que le modèle **sous-estime**).
 
 - Le **naïf saisonnier simple** est le plus mauvais, avec une MASE de 1,45 (pire que lui-même sur l'apprentissage) et un biais de $+0{,}14$ : il répète l'année passée sans tenir compte de la croissance, et donc sous-estime d'environ 14 %.
-- Le **naïf saisonnier avec dérive**, une règle élémentaire, est déjà très honorable : MASE de 0,74, MAPE de 6,7 %. Il **bat deux de nos trois modèles ARIMA** (A et C) sur cette fenêtre, en dollars comme en MAPE. Voilà pourquoi on ne néglige jamais les références simples.
+- Le **naïf saisonnier avec dérive**, une règle élémentaire, est déjà très honorable : MASE de 0,74, MAPE de 6,7 %. Il **bat deux de nos trois modèles** (A et C) sur cette fenêtre, en dollars comme en MAPE. Voilà pourquoi on ne néglige jamais les références simples.
 - Le modèle **B** est le seul à faire nettement mieux que la référence (MASE de 0,64, MAPE de 6,1 %). Les modèles **A** et **C** ont un biais négatif d'environ $-0{,}07$ : ils **surestiment** de 7 % en moyenne. Nous verrons en 4.3.8 pourquoi.
 
 > ⚠️ **Prévoir en dollars ou en logarithme ?** Nous avons optimisé les modèles en log (erreurs relatives), mais nous les jugeons en dollars (ce qui intéresse la gérante) : une erreur de 300 \$ en décembre et de 300 \$ en février n'ont pas le même poids en log, mais le même en dollars. Quand l'objectif métier est en unités de la série, évaluez dans ces unités.
@@ -366,7 +366,7 @@ naïf saisonnier + dérive            0.0839  0.0753  0.0801  0.1052 -0.0175
 naïf saisonnier                     0.1081  0.1213  0.1100  0.1264  0.0707
 ```
 
-![Erreur de prévision (RMSE en logarithme) selon l'horizon, pour six méthodes évaluées à 13 origines glissantes. Le naïf saisonnier est nettement derrière ; les modèles ARIMA et leur combinaison sont proches les uns des autres.](figures/ch04-origine-glissante.png)
+![Erreur de prévision (RMSE en logarithme) selon l'horizon, pour six méthodes évaluées à 13 origines glissantes. Le naïf saisonnier est nettement derrière à la plupart des horizons ; les modèles ARIMA et leur combinaison sont proches les uns des autres.](figures/ch04-origine-glissante.png)
 
 Trois enseignements, que les chiffres du tableau confirment :
 
@@ -447,7 +447,7 @@ croissance prévue sur 2025 : +5.6 %
 
 ![Chiffre d'affaires mensuel depuis 2023 et prévision pour 2026 (courbe orange) avec son intervalle de prévision à 95 %.](figures/ch04-prevision-2026.png)
 
-La gérante peut retenir trois messages : (1) **le profil de l'année** : le creux de janvier, le plateau d'été, le pic de décembre ; (2) une **fourchette** de chiffre d'affaires annuel plutôt qu'un point (la fourchette à 80 % est un bon outil de budget) ; (3) une croissance attendue de l'ordre de **+5 %** sur 2025, avec une incertitude que la fourchette rend visible. Cette croissance est inférieure à la tendance de long terme de la série (environ 9 % par an, voir 4.3.4) parce que le modèle B repart du **niveau récent**, resté sous la tendance : nous verrons en 4.3.8 que ce choix est un pari sur la persistance de ces écarts.
+La gérante peut retenir trois messages : (1) **le profil de l'année** : le creux de janvier, le plateau d'été, le pic de décembre ; (2) une **fourchette** de chiffre d'affaires annuel plutôt qu'un point (la fourchette à 80 % est un bon outil de budget) ; (3) une croissance attendue de **5 à 6 %** sur 2025, avec une incertitude que la fourchette rend visible. Cette croissance est inférieure à la tendance de long terme de la série (environ 9 % par an, voir 4.3.4) parce que le modèle B repart du **niveau récent**, resté sous la tendance : nous verrons en 4.3.8 que ce choix est un pari sur la persistance de ces écarts.
 
 > ⚠️ **Ce que cette prévision suppose.** Que la structure observée de 2016 à 2025 **se prolonge** (même croissance, même saisonnalité), que la promotion de décembre ait lieu, et qu'aucun choc du type COVID n'arrive (un tel choc est par nature imprévisible : les intervalles de prévision ne le contiennent pas). Une prévision n'est pas une promesse : c'est le résultat d'un modèle et d'hypothèses, qu'il faut toujours énoncer à côté du chiffre.
 
@@ -457,7 +457,7 @@ Les ventes de la boutique sont **simulées**. Il est temps de lever le voile. Vo
 
 $$\log y_t=\log 1000+0{,}0075\,t+\log s_{\text{mois}(t)}+\eta_t+0{,}10\,\text{promo}_t-0{,}55\,\text{covid}_t,\qquad \eta_t=0{,}5\,\eta_{t-1}+\varepsilon_t,\ \ \varepsilon_t\sim\mathcal N(0,0{,}07^2),$$
 
-soit une tendance exponentielle (+0,75 % par mois), une saisonnalité **déterministe** (un facteur multiplicatif $s$ par mois, de 0,62 en janvier à 1,55 en décembre), un bruit **AR(1)** (coefficient 0,5, chocs de 0,07), un effet de promotion (+10 % en log) et un choc COVID (−0,55 en log, mars à juin 2020).
+soit une tendance exponentielle (+0,75 % par mois), une saisonnalité **déterministe** (un facteur multiplicatif $s$ par mois, de 0,62 en janvier à 1,55 en décembre), un bruit **AR(1)** (coefficient 0,5, chocs de 0,07), un effet de promotion (+0,10 en log) et un choc COVID (−0,55 en log, mars à juin 2020).
 
 ```python hide
 def simuler_ventes(graine):
@@ -536,7 +536,7 @@ bruit AR(1) programmé, moyenne : apprentissage = -0.014 | test = -0.0695
 biais moyen des prévisions du modèle C sur le test : -0.0696
 ```
 
-Le bruit programmé sur les 24 mois de test est **négativement décalé** en moyenne : $-0{,}0695$ en log, soit environ 7 % de ventes en dessous de la tendance et de la saison (contre $-0{,}014$ pendant l'apprentissage). Le modèle C, qui ne croit qu'à la tendance et à la saison, prévoit « la tendance » : son erreur moyenne ($y-\hat y$ vaut $-0{,}0696$ en moyenne, contre $-0{,}0695$ pour le bruit) est **exactement ce bruit**. Le « biais » de C n'est pas un défaut du modèle : c'est la trajectoire du hasard. Même un « modèle parfait » qui connaîtrait tous les paramètres aurait une RMSE de 0,095 sur ces 24 mois, **plus** que le modèle B (0,074, en log). C'est la malchance de cet échantillon de test : la série est restée sous sa tendance pendant deux ans, et le modèle B, qui **s'ajuste au niveau récent** grâce à sa différence saisonnière, a bénéficié de cette persistance. (Dans cette situation, il a *parié* sur la persistance des écarts, et il a gagné. Ce pari est bon quand les écarts sont persistants et mauvais quand ils sont transitoires.)
+Le bruit programmé sur les 24 mois de test est **négativement décalé** en moyenne : $-0{,}0695$ en log, soit environ 7 % de ventes en dessous de la tendance et de la saison (contre $-0{,}014$ pendant l'apprentissage). Le modèle C, qui ne croit qu'à la tendance et à la saison, prévoit « la tendance » : son erreur moyenne ($y-\hat y$ vaut $-0{,}0696$ en moyenne, contre $-0{,}0695$ pour le bruit) est **presque exactement ce bruit**. Le « biais » de C n'est pas un défaut du modèle : c'est la trajectoire du hasard. Même un « modèle parfait » qui connaîtrait exactement la tendance, la saison et les effets aurait une RMSE de 0,095 sur ces 24 mois, **plus** que le modèle B (0,074, en log). C'est la malchance de cet échantillon de test : la série est restée sous sa tendance pendant deux ans, et le modèle B, qui **s'ajuste au niveau récent** grâce à sa différence saisonnière, a bénéficié de cette persistance. (Dans cette situation, il a *parié* sur la persistance des écarts, et il a gagné. Ce pari est bon quand les écarts sont persistants et mauvais quand ils sont transitoires.)
 
 Un test sur **une** trajectoire ne distingue pas « bon modèle » et « modèle chanceux ». La seule façon de le savoir est de **rejouer le hasard** : nous avons tiré 30 historiques complets avec la même recette (graines différentes), ajusté B et C sur les 96 premiers mois de chacun, prévu les 24 suivants et comparé les erreurs. RMSE moyenne en logarithme : $0{,}129$ pour le naïf avec dérive, $0{,}111$ pour B et $0{,}088$ pour C ; C bat B dans 25 historiques sur 30, et le naïf avec dérive dans 30 sur 30.
 
@@ -582,6 +582,6 @@ Sur 30 historiques, c'est le **modèle de structure exacte (C)** qui a en moyenn
 > - En logarithme, $e^{\hat y}$ est la **médiane** ; les intervalles se transforment par l'exponentielle.
 > - **Découpage temporel obligatoire** : jamais de mélange au hasard. Un modèle flexible peut avoir une excellente évaluation « au hasard » et extrapoler n'importe comment.
 > - Toujours comparer à des **références simples** (naïf saisonnier, avec dérive). Mesures : MAE, RMSE, MAPE (attention aux zéros), **MASE** (sans unité, $<1$ = bat le naïf).
-> - Un seul découpage de 24 mois est **bruité** : l'erreur d'un modèle parfait est plafonnée par le bruit de la série ; on utilise un bootstrap par blocs, et surtout la **validation à origine glissante**. Les **combinaisons** de prévisions sont robustes.
+> - Un seul découpage de 24 mois est **bruité**, et même un modèle parfait ne descend pas, en moyenne, sous le bruit de la série ; on utilise un bootstrap par blocs, et surtout la **validation à origine glissante**. Les **combinaisons** de prévisions sont robustes.
 > - Les modèles ne s'évaluent pas par l'AIC entre familles différentes, mais par la **prévision hors échantillon**, répétée.
 > - Une prévision se publie avec ses **hypothèses** (promotions connues, pas de choc type COVID).

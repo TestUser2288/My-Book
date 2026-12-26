@@ -195,7 +195,7 @@ tendance + bruit                2.46               7.45                 3.03    
 
 - Le **bruit blanc** (des chocs indépendants) et l'**AR(1)** (nous l'étudierons en 4.2) gardent des moyennes et des variances comparables d'une moitié à l'autre : ils sont stationnaires.
 - La **série avec tendance** a une variance stable mais une moyenne qui change (environ 2,5 puis 7,5) : elle viole la condition 1.
-- La **marche aléatoire** a une moyenne et une variance très différentes d'une moitié à l'autre : elle viole les conditions 1 et 2.
+- La **marche aléatoire** a une moyenne et une variance très différentes d'une moitié à l'autre. Son espérance est pourtant constante (0 à toute date) : c'est sa variance qui grandit avec le temps. Elle viole la condition 2.
 
 La marche aléatoire est l'exemple fondamental de non-stationnarité. Montrons rigoureusement que sa variance explose :
 
@@ -385,7 +385,7 @@ Reprenons la distinction de 4.1.3. Pour une **marche aléatoire**, on **différe
 - $\nabla\log y_t=\log y_t-\log y_{t-1}\approx$ **taux de croissance mensuel** ;
 - $\nabla_{12}\log y_t\approx$ **taux de croissance sur un an**, c'est-à-dire le « +x % par rapport au même mois l'an dernier » des bilans d'entreprise.
 
-Comment décider si une série a besoin d'être différenciée ? On utilise des **tests de racine unitaire**. Le plus célèbre est le **test de Dickey-Fuller**. Son idée : dans le modèle $Y_t=\rho Y_{t-1}+\varepsilon_t$, la série est une marche aléatoire si $\rho=1$ (racine unitaire) et stationnaire si $|\rho|<1$. En retranchant $Y_{t-1}$ des deux côtés, on obtient la régression
+Comment décider si une série a besoin d'être différenciée ? On utilise des **tests de racine unitaire**. Le plus célèbre est le **test de Dickey-Fuller**. Son idée : dans le modèle $Y_t=\rho Y_{t-1}+\varepsilon_t$, la série est une marche aléatoire si $\rho=1$ (racine unitaire) et stationnaire si $|\rho|<1$. En retranchant $Y_{t-1}$ des deux côtés, et en ajoutant une constante $\alpha$ (la moyenne de la série n'est pas forcément nulle), on obtient la régression
 
 $$\nabla Y_t=\alpha+\gamma\,Y_{t-1}+e_t,\qquad \gamma=\rho-1,$$
 
