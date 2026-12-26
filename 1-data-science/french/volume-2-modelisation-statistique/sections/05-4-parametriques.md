@@ -384,7 +384,7 @@ tous les clients     2000                41.339             0.453  186.096      
 
 Quelques vérifications de bon sens. La survie moyenne à 36 mois du modèle (0,453) retrouve **exactement** la valeur de Kaplan-Meier de la section 5.2 (0,453), ce qui confirme que le modèle colle aux données observées. La durée moyenne d'un client est de **41 mois**, tandis que la durée moyenne *restreinte* à 60 mois de Kaplan-Meier valait 34 mois : l'écart (7 mois) est la part de la vie *au-delà de 60 mois*, que Kaplan-Meier ne peut pas chiffrer et que le modèle extrapole. Et la durée moyenne **exponentielle** de la section 5.1.5 (48 mois) était trop optimiste.
 
-**L'offre de bienvenue en valait-elle la peine ?** Elle augmente la CLV de 166 à 206 \$ par client, soit un gain de **40 \$** d'actualisé. Si l'offre coûte, par hypothèse, 10 \$ par client, le gain net est de 30 \$ par client. Comme l'offre est randomisée, cette différence est une estimation de **l'effet causal** de l'offre sur la valeur. Voyons si le résultat dépend des hypothèses.
+**L'offre de bienvenue en valait-elle la peine ?** Elle augmente la CLV de 166 à 206 \$ par client, soit un gain actualisé de **40 \$**. Si l'offre coûte, par hypothèse, 10 \$ par client, le gain net est de 30 \$ par client. Comme l'offre est randomisée, cette différence est une estimation de **l'effet causal** de l'offre sur la valeur. Voyons si le résultat dépend des hypothèses.
 
 ```python hide
 S0, S1 = S_groupe(groupes["sans offre"]), S_groupe(groupes["avec offre"])
@@ -456,7 +456,7 @@ rapport de vraisemblance : chi2 = 71.2 (1 ddl), p = 3.2e-17
 
 Sur les 1 212 répondants, ajouter la note de service fait passer la log-vraisemblance de $-2\,785{,}8$ à $-2\,750{,}2$ (rapport de vraisemblance : $\chi^2=71{,}2$ à 1 degré de liberté, $p=3\times10^{-17}$) ; son coefficient vaut 0,262 (erreur standard 0,031) par écart-type de la note.
 
-Un client dont la note de service est **un écart-type au-dessus de la moyenne** reste en moyenne environ **30 % plus longtemps** (facteur 1,30) : le service compte, et le test du rapport de vraisemblance le confirme. C'est un exemple concret de ce qu'apportent les **variables explicatives pertinentes** (et du travail de construction d'indicateurs de la section 3.2 de ce volume, l'analyse factorielle, pour condenser huit notes en un score de service).
+Un client dont la note de service est **un écart-type au-dessus de la moyenne** reste en moyenne environ **30 % plus longtemps** (facteur 1,30) : le service compte, et le test du rapport de vraisemblance le confirme. C'est un exemple concret de ce qu'apportent les **variables explicatives pertinentes** (et du travail de construction d'indicateurs de la section 3.2 de ce volume, l'analyse factorielle, pour condenser huit notes en deux scores, dont celui du service).
 
 ### 5.4.7 Révéler la vérité
 

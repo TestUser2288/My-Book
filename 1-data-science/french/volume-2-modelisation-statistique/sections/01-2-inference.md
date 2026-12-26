@@ -93,7 +93,7 @@ Chaque colonne a ainsi une origine claire : l'erreur standard vient de $s\sqrt{c
 
 Le **test de Student** d'un coefficient teste $H_0:\beta_j=0$ contre $H_1:\beta_j\neq0$ : « une fois les autres variables prises en compte, cette variable apporte-t-elle une information ? ». La statistique est $t_j=\hat\beta_j/\operatorname{se}(\hat\beta_j)$, et on rejette $H_0$ au niveau 5 % si $|t_j|>t_{n-p,\,0{,}975}\approx1{,}96$.
 
-Dans le tableau précédent, les trois coefficients du canal et de l'âge ont des $|t|$ très supérieurs à 1,96 (la plus petite valeur, pour l'âge, est de l'ordre de 11) : les p-valeurs sont minuscules : elles s'affichent `0.000` dans le tableau de `statsmodels` (ce qui signifie « inférieur à 0,0005 », et non « exactement nul »), et `0.0` dans notre tableau arrondi à quatre décimales.
+Dans le tableau précédent, les trois coefficients du canal et de l'âge ont des $|t|$ très supérieurs à 1,96 (la plus petite valeur, pour le Site, est de l'ordre de 7), donc les p-valeurs sont minuscules : elles s'affichent `0.000` dans le tableau de `statsmodels` (ce qui signifie « inférieur à 0,0005 », et non « exactement nul »), et `0.0` dans notre tableau arrondi à quatre décimales.
 
 > ⚠️ **Rappels du volume I, appliqués ici.** (1) Une p-valeur n'est **pas** la probabilité que $H_0$ soit vraie (3.5.2). (2) « Significatif » n'est pas « important » (3.5.3) : avec 1 740 clients, même un très petit effet serait détecté. Il faut donc toujours lire **l'estimation et son intervalle**, pas seulement le test. (3) Si l'on teste beaucoup de coefficients, il faut se méfier des faux positifs (3.5.5) : nous y reviendrons au 1.4.
 
@@ -209,7 +209,7 @@ Deux questions très différentes se cachent derrière « prédire » :
 > $$\text{IC de la moyenne :}\ \ \hat y_0\pm t_{n-p,\,0{,}975}\;s\sqrt{h_0},\qquad\text{intervalle de prédiction :}\ \ \hat y_0\pm t_{n-p,\,0{,}975}\;s\sqrt{1+h_0}.$$
 > Dans le second cas, l'erreur de prévision est $y_0-\hat y_0=\varepsilon_0-\mathbf x_0^\top(\hat{\boldsymbol\beta}-\boldsymbol\beta)$ : somme de deux termes **indépendants** ($\varepsilon_0$ est un nouveau bruit, indépendant de l'échantillon), d'où la variance $\sigma^2(1+h_0)$.
 
-**À la main, sur les quatre commandes du 1.1.1.** Quel montant prévoir pour une commande de **5 articles** ? On a $\hat y_0=3+19{,}6\times5=101$ \$, $s^2=\text{SCR}/(n-p)=25{,}2/2=12{,}6$, et $\mathbf x_0=(1,5)^\top$ donne $h_0=\frac1{20}(30-2\cdot10\cdot5+4\cdot25)=\frac{30}{20}=1{,}5$ (calcul avec $(\mathbf X^\top\mathbf X)^{-1}=\frac1{20}\begin{pmatrix}30&-10\\-10&4\end{pmatrix}$). Avec $n-p=2$ degrés de liberté, $t_{2,\,0{,}975}\approx4{,}303$ : IC de la moyenne $101\pm4{,}303\sqrt{12{,}6\times1{,}5}\approx101\pm18{,}7$ ; intervalle de prédiction $101\pm4{,}303\sqrt{12{,}6\times2{,}5}\approx101\pm24{,}2$. Le logiciel donne les mêmes bornes : de 82,3 à 119,7 pour la moyenne, de 76,9 à 125,2 pour une observation.
+**À la main, sur les quatre commandes du 1.1.1.** Quel montant prévoir pour une commande de **5 articles** ? On a $\hat y_0=3+19{,}6\times5=101$ \$, $s^2=\text{SCR}/(n-p)=25{,}2/2=12{,}6$, et $\mathbf x_0=(1,5)^\top$ donne $h_0=\frac1{20}(30-2\cdot10\cdot5+4\cdot25)=\frac{30}{20}=1{,}5$ (calcul avec $(\mathbf X^\top\mathbf X)^{-1}=\frac1{20}\begin{pmatrix}30&-10\\-10&4\end{pmatrix}$). Avec $n-p=2$ degrés de liberté, $t_{2,\,0{,}975}\approx4{,}303$ : IC de la moyenne $101\pm4{,}303\sqrt{12{,}6\times1{,}5}\approx101\pm18{,}7$ ; intervalle de prédiction $101\pm4{,}303\sqrt{12{,}6\times2{,}5}\approx101\pm24{,}1$. Le logiciel donne les mêmes bornes : de 82,3 à 119,7 pour la moyenne, de 76,9 à 125,1 pour une observation.
 
 ```python hide
 x4 = np.array([1, 2, 3, 4]); y4 = np.array([22, 41, 66, 79])
@@ -299,7 +299,7 @@ Le log-panier prédit vaut 3,783, soit un panier **médian** de 43,9 \$ (interva
 
 ### 1.2.5 Vérifier la théorie par simulation : la couverture des intervalles
 
-Tout ceci repose sur H1-H5. Que vaut vraiment « 95 % de confiance » ? Vérifions-le comme on vérifie un théorème : en **répétant l'expérience** un grand nombre de fois quand on connaît la vérité. Utilisons le plan d'expérience réel $\mathbf X$ de `m2` (mêmes 1 740 clients), des coefficients vrais $\boldsymbol\beta^\star$ choisis par nous, un bruit normal d'écart-type 0,37, et générons 4 000 jeux de données. Pour chacun, nous construisons l'intervalle à 95 % du coefficient de Réseaux et vérifions s'il contient la vraie valeur.
+Tout ceci repose sur H1-H5. Que vaut vraiment « 95 % de confiance » ? Vérifions-le comme on vérifie un théorème : en **répétant l'expérience** un grand nombre de fois quand on connaît la vérité. Utilisons le plan d'expérience réel $\mathbf X$ de `m2` (mêmes 1 740 clients), des coefficients vrais $\boldsymbol\beta^\star$ choisis par nous, un bruit normal d'écart-type 0,37, et générons 4 000 jeux de données. Pour chacun, nous construisons l'intervalle à 95 % de chaque coefficient et vérifions s'il contient la vraie valeur.
 
 ```python hide
 rng = np.random.default_rng(12)

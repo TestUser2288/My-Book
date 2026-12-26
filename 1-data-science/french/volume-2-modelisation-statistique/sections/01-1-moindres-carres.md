@@ -104,7 +104,7 @@ figure enregistrée
 
 ![Quatre commandes, la droite des moindres carrés et les résidus (segments verticaux). La droite est celle qui minimise la somme des carrés de ces segments.](figures/ch01-droite-4-points.png)
 
-> 🧪 **Deux propriétés à remarquer.** (1) La somme des résidus est nulle (aux erreurs d'arrondi près). (2) Le produit $\mathbf X^\top\mathbf e$ est nul : les résidus sont *orthogonaux* à chaque colonne de $\mathbf X$. Nous les démontrons en 1.1.3 et 1.1.4, et elles joueront un rôle central.
+> 🧪 **Deux propriétés à remarquer.** (1) La somme des résidus est nulle (aux erreurs d'arrondi près). (2) Le produit $\mathbf X^\top\mathbf e$ est nul, où $\mathbf e$ est le vecteur des résidus : les résidus sont *orthogonaux* à chaque colonne de $\mathbf X$. Nous les démontrons en 1.1.3, et elles joueront un rôle central.
 
 ```python hide
 print("X' e =", (X.T @ residus).round(10))
@@ -124,7 +124,7 @@ Ici $\mathbf X$ est la **matrice de plan d'expérience** (en anglais *design mat
 
 Pour que les formules qui suivent aient un sens statistique, on fait des **hypothèses**. Nous les numérotons, car nous y reviendrons tout le chapitre :
 
-| | Hypothèse | Ce qu'elle dit | Ce dont elle sert |
+| | Hypothèse | Ce qu'elle dit | À quoi elle sert |
 |---|---|---|---|
 | **H1** | **Linéarité** | $\mathbb E[y_i\mid x_i]$ est une combinaison linéaire des **paramètres** $\beta_j$ | l'espérance de $\mathbf y$ est $\mathbf X\boldsymbol\beta$ |
 | **H2** | **Rang plein** | les colonnes de $\mathbf X$ sont linéairement indépendantes ($\operatorname{rang}\mathbf X=p$, donc $n\ge p$) | $\mathbf X^\top\mathbf X$ est inversible : $\hat{\boldsymbol\beta}$ existe et est unique |
@@ -148,7 +148,7 @@ $$S(\boldsymbol\beta)=\|\mathbf y-\mathbf X\boldsymbol\beta\|^2=(\mathbf y-\math
 > $$\nabla S(\boldsymbol\beta)=-2\,\mathbf X^\top\mathbf y+2\,\mathbf X^\top\mathbf X\,\boldsymbol\beta .$$
 > En un minimum, le gradient s'annule, d'où les **équations normales** :
 > $$\boxed{\;\mathbf X^\top\mathbf X\,\hat{\boldsymbol\beta}=\mathbf X^\top\mathbf y\;}$$
-> **C'est bien un minimum, et il est unique.** La matrice hessienne de $S$ est $2\mathbf X^\top\mathbf X$. Pour tout vecteur $\mathbf v\neq\mathbf 0$, $\mathbf v^\top\mathbf X^\top\mathbf X\mathbf v=\|\mathbf X\mathbf v\|^2\ge0$, et cette quantité est **strictement positive** si $\mathbf X\mathbf v\neq\mathbf 0$, ce qui est garanti par H2 (colonnes indépendantes). Donc le hessien est définie positive : $S$ est **strictement convexe** (volume I, section 1.3.2), elle possède un unique point critique, et c'est son minimum global. Sous H2, $\mathbf X^\top\mathbf X$ est inversible et $\hat{\boldsymbol\beta}=(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top\mathbf y$. $\square$
+> **C'est bien un minimum, et il est unique.** La matrice hessienne de $S$ est $2\mathbf X^\top\mathbf X$. Pour tout vecteur $\mathbf v\neq\mathbf 0$, $\mathbf v^\top\mathbf X^\top\mathbf X\mathbf v=\|\mathbf X\mathbf v\|^2\ge0$, et cette quantité est **strictement positive** si $\mathbf X\mathbf v\neq\mathbf 0$, ce qui est garanti par H2 (colonnes indépendantes). Donc la hessienne est définie positive : $S$ est **strictement convexe** (volume I, section 1.3.2), elle possède un unique point critique, et c'est son minimum global. Sous H2, $\mathbf X^\top\mathbf X$ est inversible et $\hat{\boldsymbol\beta}=(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top\mathbf y$. $\square$
 
 Deux conséquences immédiates. La $j$-ième équation normale s'écrit $\mathbf x_j^\top(\mathbf y-\mathbf X\hat{\boldsymbol\beta})=0$, soit
 
@@ -478,7 +478,7 @@ Voici comment lire chaque coefficient (le tableau complet donne en plus erreurs 
 - **`C(canal)[T.Réseaux]`** (≈ −0,34) : $e^{-0{,}34}\approx0{,}71$ : à âge égal, un panier **29 % plus petit** qu'en boutique.
 - **`a`** (≈ 0,009) : à canal égal, +0,9 % de panier par année d'âge.
 
-Et le $R^2$ a presque triplé par rapport au modèle précédent (de 5,5 % à 16,6 %). C'est la réponse à la première question de la gérante : *à âge égal*, un client Réseaux dépense environ 29 % de moins qu'un client de la boutique.
+Et le $R^2$ a triplé par rapport au modèle précédent (de 5,5 % à 16,6 %). C'est la réponse à la deuxième question de la gérante : *à âge égal*, un client Réseaux dépense encore environ 29 % de moins qu'un client de la boutique ; ce n'est donc pas qu'une affaire d'âge.
 
 > 🧪 **Un détail d'interprétation fréquemment raté.** Les coefficients se lisent **à l'intérieur du modèle**. Le coefficient de l'âge ne dit pas « l'effet de l'âge sur le panier » dans l'absolu, mais « l'effet de l'âge **quand on compare des clients de même canal** ». C'est le sens de l'expression **« toutes choses égales par ailleurs »**. Ici, le coefficient de l'âge change à peine entre `m1` et `m2` car l'âge et le canal sont presque indépendants dans nos données ; s'ils étaient liés (par exemple si Réseaux attirait surtout les jeunes), le coefficient de l'âge dans `m1` mélangerait l'effet de l'âge et l'effet du canal, et il changerait nettement. Ce mélange, c'est la **confusion**.
 
@@ -573,7 +573,7 @@ exp(mu chapeau + s²/2)           [moyenne, normale]: 72.91 $
 exp(mu chapeau) x facteur de Duan[moyenne, libre]  : 72.96 $
 ```
 
-La moyenne observée est nettement plus proche des prédictions **corrigées** que de $e^{\hat\mu}$ : ignorer la correction conduit à sous-estimer systématiquement le panier moyen (ici de plusieurs dollars), ce qui, multiplié par des milliers de clients, devient un manque à gagner dans un budget prévisionnel.
+Prenons les clients de la boutique d'environ 36 ans. La moyenne observée (74,33 \$) est nettement plus proche des prédictions **corrigées** (72,91 \$ et 72,96 \$) que de $e^{\hat\mu}$ (68,08 \$) : ignorer la correction conduit à sous-estimer systématiquement le panier moyen (ici de plusieurs dollars), ce qui, multiplié par des milliers de clients, devient un manque à gagner dans un budget prévisionnel.
 
 ### 1.1.9 Interactions : quand un effet dépend d'un autre
 
@@ -597,7 +597,7 @@ a:C(canal)[T.Réseaux]     0.0005      0.002      0.235      0.814      -0.004  
 =========================================================================================
 ```
 
-L'écriture `a * C(canal)` signifie `a + C(canal) + a:C(canal)`. Les deux lignes `a:C(canal)[T.…]` mesurent la **différence de pente** de l'âge entre le canal considéré et la boutique. Si ces coefficients sont proches de zéro (et statistiquement indiscernables de zéro, ce que nous formaliserons par un test $F$ au 1.2.4), le modèle sans interaction suffit. Nous verrons au 1.4 comment choisir objectivement entre `m2` et `m3`.
+L'écriture `a * C(canal)` signifie `a + C(canal) + a:C(canal)`. Les deux lignes `a:C(canal)[T.…]` mesurent la **différence de pente** de l'âge entre le canal considéré et la boutique. Si ces coefficients sont proches de zéro (et statistiquement indiscernables de zéro, ce que nous formaliserons par un test $F$ au 1.2.3), le modèle sans interaction suffit. Nous verrons au 1.4 comment choisir objectivement entre `m2` et `m3`.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.1 et 1.2, exercices 1.1 à 1.3 et 1.9.
 

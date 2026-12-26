@@ -55,7 +55,7 @@ Un point à fort levier « attire » la droite vers lui : son résidu est mécan
 | **standardisé** (*studentisé en interne*) | $r_i=\dfrac{\hat\varepsilon_i}{s\sqrt{1-h_{ii}}}$ | variance ≈ 1 pour tous : comparable |
 | **studentisé externe** | $t_i=\dfrac{\hat\varepsilon_i}{s_{(i)}\sqrt{1-h_{ii}}}$ | $s_{(i)}$ = écart-type estimé **sans** l'observation $i$ ; suit exactement une loi $t_{n-p-1}$ si le modèle est correct : sert à **tester** si $i$ est aberrante |
 
-Sur les quatre commandes du 1.1.1 (leviers 0,7 ; 0,3 ; 0,3 ; 0,7, résidus bruts −0,6 ; −1,2 ; +4,2 ; −2,4, écart-type résiduel $s=\sqrt{12{,}6}\approx3{,}55$), la formule donne les résidus standardisés hmtBc0{,}309$ ; hmtBc0{,}404$ ; {,}414$ ; hmtBc1{,}234$ ; `statsmodels` retrouve exactement les mêmes valeurs. On voit que le dernier point (levier 0,7) a un résidu brut de −2,4 qui, une fois standardisé, pèse presque autant que celui du point C.
+Sur les quatre commandes du 1.1.1 (leviers 0,7 ; 0,3 ; 0,3 ; 0,7, résidus bruts −0,6 ; −1,2 ; +4,2 ; −2,4, écart-type résiduel $s=\sqrt{12{,}6}\approx3{,}55$), la formule donne les résidus standardisés $-0{,}309$ ; $-0{,}404$ ; $+1{,}414$ ; $-1{,}234$ ; `statsmodels` retrouve exactement les mêmes valeurs. On voit que le dernier point (levier 0,7) a un résidu brut de −2,4 qui, une fois standardisé, pèse presque autant que celui du point C.
 
 ```python hide
 x4 = np.array([1, 2, 3, 4]); y4 = np.array([22, 41, 66, 79])
@@ -78,7 +78,7 @@ résidus bruts            : [-0.6 -1.2  4.2 -2.4]
 standardisés (main)      : [-0.309 -0.404  1.414 -1.234] | statsmodels : [-0.309 -0.404  1.414 -1.234]
 ```
 
-Pour le résidu studentisé externe, on n'a pas besoin de refaire $n$ régressions : $s_{(i)}^2=\big(\text{SCR}-\hat\varepsilon_i^2/(1-h_{ii})\big)/(n-p-1)$ (résultat classique, que `statsmodels` utilise aussi). Nous le vérifierons en 1.3.4 sur un exemple plus fourni. Sur ces *quatre* points, il est d'ailleurs dégénéré pour la commande C : les trois autres points $(1,22),(2,41),(4,79)$ sont **exactement alignés** (pente 19), donc $s_{(C)}=0$ et la statistique serait infinie. C'est une bonne illustration de ce qu'un test d'aberrance demande plus de points que cela.
+Pour le résidu studentisé externe, on n'a pas besoin de refaire $n$ régressions : $s_{(i)}^2=\big(\text{SCR}-\hat\varepsilon_i^2/(1-h_{ii})\big)/(n-p-1)$ (résultat classique, que `statsmodels` utilise aussi). Nous le vérifierons en 1.3.4 sur un exemple plus fourni. Sur ces *quatre* points, il est d'ailleurs dégénéré pour la commande C : les trois autres points $(1,22),(2,41),(4,79)$ sont **exactement alignés** (pente 19), donc $s_{(C)}=0$ et la statistique serait infinie. C'est une bonne illustration du fait qu'un test d'aberrance demande plus de points que cela.
 
 ### 1.3.2 Les graphiques de résidus : voir avant de tester
 
@@ -122,7 +122,7 @@ print("figure enregistrée")
 figure enregistrée
 ```
 
-![Diagnostics comparés. Ligne du haut : modèle sur le panier en \$ (résidus asymétriques, dispersion croissante, queue lourde à droite). Ligne du bas : modèle sur le log du panier (nuage homogène, points alignés sur la diagonale). La courbe orange est un lissage local.](figures/ch01-diagnostics-niveau-log.png)
+![Diagnostics comparés. Ligne du haut : modèle sur le panier en \$ (résidus asymétriques, dispersion croissante, queue lourde à droite). Ligne du bas : modèle sur le log du panier (nuage homogène, points alignés sur la diagonale). La courbe orange est un lissage local ; dans les diagrammes Q-Q, la droite orange est la diagonale.](figures/ch01-diagnostics-niveau-log.png)
 
 La différence est nette. Pour le panier en dollars (ligne du haut), les résidus sont très **asymétriques** : une nuée de points très hauts (jusqu'à 7 écarts-types), mais aucun point aussi bas, et le diagramme Q-Q montre une **queue droite très relevée** et une queue gauche trop courte. La dispersion augmente aussi avec la valeur ajustée : le lissage de l'échelle-position monte de 0,6 à 0,85 environ (l'entonnoir est modeste à l'œil, mais le test de Breusch-Pagan, ci-dessous, ne s'y trompe pas). Pour le log du panier (ligne du bas), le nuage est homogène, le lissage orange reste plat, et les points suivent la diagonale. La transformation logarithmique n'était donc pas un détail esthétique : elle rend le modèle **valide**.
 
@@ -132,7 +132,7 @@ La différence est nette. Pour le panier en dollars (ligne du haut), les résidu
 
 Des tests formalisent ce que l'œil voit.
 
-**Variance non constante : le test de Breusch-Pagan.** Idée : si la variance dépend des variables explicatives, alors les carrés des résidus $\hat\varepsilon_i^2$ (estimations grossières de la variance) doivent être **prévisibles** à partir de $\mathbf X$. On régresse donc $\hat\varepsilon_i^2$ sur les mêmes variables ; si cette régression a un $R^2$ non négligeable, on rejette l'homoscédasticité. La statistique est $\text{LM}=n\,R^2_{\text{aux}}\sim\chi^2_{p-1}$ sous $H_0$ (variance constante). Calculons-la à la main pour les deux modèles et comparons à `statsmodels` :
+**Variance non constante : le test de Breusch-Pagan.** Idée : si la variance dépend des variables explicatives, alors les carrés des résidus $\hat\varepsilon_i^2$ (estimations grossières de la variance) doivent être **prévisibles** à partir de $\mathbf X$. On régresse donc $\hat\varepsilon_i^2$ sur les mêmes variables ; si cette régression a un $R^2$ non négligeable, on rejette l'homoscédasticité. La statistique est $\text{LM}=n\,R^2_{\text{aux}}\sim\chi^2_{p-1}$ sous $H_0$ (variance constante), pour $n$ grand. Calculons-la à la main pour les deux modèles et comparons à `statsmodels` :
 
 ```python hide
 def breusch_pagan_main(modele):
@@ -197,7 +197,7 @@ figure enregistrée
 
 ![À gauche : les résidus du modèle de tendance sur le log des ventes forment des vagues saisonnières (ils ne sont pas du bruit pur). À droite : leur autocorrélation, avec des pics très nets aux décalages 12, 24 et 36 mois.](figures/ch01-residus-ventes.png)
 
-Le $R^2$ du modèle en log est un peu meilleur, et c'est le seul des deux dont la variance est constante (Breusch-Pagan : $p=0{,}889$, contre $0{,}004$ en niveau). La valeur de Durbin-Watson, identique pour les deux modèles à deux décimales près (ce n'est pas une erreur de copie : la même structure temporelle persiste dans les deux jeux de résidus), est nettement inférieure à 2 : les erreurs sont **positivement autocorrélées** ($\hat\rho\approx0{,}22$ d'un mois sur le suivant). Mais la figure raconte une histoire bien plus riche que ce seul nombre. Le test de Durbin-Watson ne regarde que le **décalage d'un mois** ; or le graphique d'autocorrélation (à droite) montre trois pics très nets aux décalages **12, 24 et 36 mois** (autour de 0,6), et des creux négatifs vers 10 et 22 mois. La cause est identifiable : la **saisonnalité annuelle** (le pic de décembre revient chaque année), absente du modèle de tendance, se retrouve intégralement dans les résidus. Un seul test peut donc passer à côté d'une structure massive : *regardez toujours l'autocorrélation complète*.
+Les deux $R^2$ sont voisins (et ne se comparent pas directement, car la réponse n'est pas la même : le chiffre d'affaires dans un cas, son logarithme dans l'autre), mais seul le modèle en log a une variance constante (Breusch-Pagan : $p=0{,}889$, contre $0{,}004$ en niveau). La valeur de Durbin-Watson, identique pour les deux modèles à deux décimales près (ce n'est pas une erreur de copie : la même structure temporelle persiste dans les deux jeux de résidus), est nettement inférieure à 2 : les erreurs sont **positivement autocorrélées** ($\hat\rho\approx0{,}22$ d'un mois sur le suivant). Mais la figure raconte une histoire bien plus riche que ce seul nombre. Le test de Durbin-Watson ne regarde que le **décalage d'un mois** ; or le graphique d'autocorrélation (à droite) montre trois pics très nets aux décalages **12, 24 et 36 mois** (autour de 0,6), et des creux négatifs vers 10 et 22 mois. La cause est identifiable : la **saisonnalité annuelle** (le pic de décembre revient chaque année), absente du modèle de tendance, se retrouve intégralement dans les résidus. Un seul test peut donc passer à côté d'une structure massive : *regardez toujours l'autocorrélation complète*.
 
 Quand H4 (erreurs non corrélées) est violée, les estimations restent sans biais, mais **les erreurs standard sont fausses** (en général trop optimistes) : les p-valeurs du 1.2 ne sont plus fiables. La remédiation n'est pas un bricolage de régression ordinaire, mais les **modèles de séries temporelles** du chapitre 4 (section 4.1 : autocorrélation et décomposition saisonnière ; section 4.2 : ARIMA saisonniers).
 
@@ -209,7 +209,7 @@ Certaines observations pèsent beaucoup plus que d'autres dans l'ajustement. Il 
 
 - Un **point aberrant** (*outlier*) a un résidu **grand** : il est mal expliqué par le modèle.
 - Un point à **fort levier** (*leverage*) a des valeurs de $\mathbf x$ **inhabituelles** (loin du centre des données) : il *peut* tirer la droite vers lui.
-- Un point **influent** change **beaucoup** les résultats quand on le retire. Il est typiquement à la fois aberrant *et* à fort levier.
+- Un point **influent** change **beaucoup** les résultats quand on le retire. Il a typiquement un fort levier *et* s'écarte de la tendance des autres.
 
 > 📐 **Le levier.** $h_{ii}=\mathbf x_i^\top(\mathbf X^\top\mathbf X)^{-1}\mathbf x_i$ est le $i$-ième élément diagonal de $\mathbf H$. Comme $\hat y_i=\sum_jh_{ij}y_j$, on a $\partial\hat y_i/\partial y_i=h_{ii}$ : c'est **le poids de $y_i$ dans sa propre prédiction**. Propriétés : $\tfrac1n\le h_{ii}\le1$ (avec constante) et $\sum_ih_{ii}=\operatorname{tr}\mathbf H=p$, donc le levier moyen vaut $p/n$. Règle empirique : un levier supérieur à $2p/n$ est « élevé ».
 >
@@ -276,7 +276,7 @@ Sur ces six points, la pente vaut 1,03 avec les six points et 1,99 sans le sixi�
 
 ![Un point à fort levier (rouge, x = 12) tire la droite orange vers lui. Sans ce point, la droite bleue suit le reste du nuage, et prévoit environ 24 en x = 12.](figures/ch01-levier.png)
 
-Remarquez la leçon, qui surprend toujours : **le point influent a un résidu petit**. Comme la droite est tirée vers lui, son résidu brut est modeste (voyez la ligne des résidus), alors qu'il est très loin de ce que la tendance des cinq autres points prévoyait. C'est son **levier** (proche de 0,9, très au-dessus de la moyenne $p/n\approx0{,}33$) et sa **distance de Cook** qui le trahissent. Un diagnostic fondé sur les seuls résidus l'aurait laissé passer. Et la formule de Cook, retrouvée ici par réajustement sans chaque point, confirme le raccourci.
+Remarquez la leçon, qui surprend toujours : **le point influent a un résidu brut petit**. Comme la droite est tirée vers lui, son résidu brut est modeste (−1,07, plus petit en valeur absolue que ceux de deux des autres points), alors qu'il est très loin de ce que la tendance des cinq autres points prévoyait. C'est son **levier** (proche de 0,9, très au-dessus de la moyenne $p/n\approx0{,}33$) et sa **distance de Cook** qui le trahissent. Un diagnostic fondé sur les seuls résidus bruts l'aurait laissé passer. Et la formule de Cook, retrouvée ici par réajustement sans chaque point, confirme le raccourci.
 
 **Sur les clients de la boutique.** Appliquons ces outils au modèle `m2`. Avec 1 740 clients, un seul client ne pèse presque rien :
 
@@ -417,7 +417,7 @@ C(canal)[T.Réseaux]         1.478             1.511         1.522
 a                           0.055             0.055         0.055
 ```
 
-Les erreurs standard robustes sont plus proches du bootstrap que les erreurs classiques pour la constante, le coefficient du Site et celui de Réseaux : la formule classique **sous-estimait** l'incertitude de ces coefficients (de 12 % environ pour la constante et le Site : pour le Site, 1,52 par la formule classique, 1,69 en robuste et 1,66 par bootstrap). Pour le coefficient de l'âge, tout concorde. L'écart n'est pas énorme, mais il va dans le sens qu'annonce la théorie. Dans les modèles où l'hétéroscédasticité est plus forte, il peut être considérable.
+Les erreurs standard robustes sont plus proches du bootstrap que les erreurs classiques pour la constante, le coefficient du Site et celui de Réseaux : la formule classique **sous-estimait** l'incertitude de ces coefficients (de 10 à 12 % pour la constante et le Site : pour le Site, 1,52 par la formule classique, 1,69 en robuste et 1,66 par bootstrap). Pour le coefficient de l'âge, tout concorde. L'écart n'est pas énorme, mais il va dans le sens que confirme le bootstrap. Dans les modèles où l'hétéroscédasticité est plus forte, il peut être considérable.
 
 ### 1.3.7 Courbure et variables manquantes : lire les graphiques de résidus partiels
 
@@ -451,7 +451,7 @@ Le lissage orange épouse la droite bleue : la linéarité en l'âge est accepta
 
 > ✅ **À retenir (1.3).**
 > - Les résidus d'un bon modèle ne contiennent **aucune structure**. Regardez : résidus contre ajustées (courbure, entonnoir), Q-Q (normalité), échelle-position (variance).
-> - $\operatorname{Var}(\hat\varepsilon_i)=\sigma^2(1-h_{ii})$ : on **standardise** (ou studentise) les résidus avant de les comparer. Un point à fort levier a un résidu brut **petit** : ne vous fiez pas aux seuls résidus.
+> - $\operatorname{Var}(\hat\varepsilon_i)=\sigma^2(1-h_{ii})$ : on **standardise** (ou studentise) les résidus avant de les comparer. Un point à fort levier a tendance à avoir un résidu brut **petit** : ne vous fiez pas aux seuls résidus.
 > - **Levier** $h_{ii}$ (valeurs inhabituelles de $\mathbf x$), **résidu** (écart à la prédiction) et **influence** (changement des résultats si on retire le point, **distance de Cook**) sont trois notions distinctes. Ne supprimez jamais un point sans enquêter.
 > - **VIF** $=1/(1-R_j^2)$ mesure l'inflation de variance due à la colinéarité ; **centrer** avant de créer des puissances.
 > - Si la variance n'est pas constante : transformer (log), changer de famille (GLM), ou corriger les erreurs standard (**sandwich**, HC3). Si les erreurs sont **autocorrélées** (séries temporelles) : chapitre 4.

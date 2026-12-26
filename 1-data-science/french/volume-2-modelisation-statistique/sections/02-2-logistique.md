@@ -314,7 +314,7 @@ print(pd.DataFrame({"coef": m_riche.params, "OR": np.exp(m_riche.params), "IC95 
                     "p": m_riche.pvalues}).round(3).to_string())
 print()
 print("répondants :", int(m_riche.nobs), "| AIC modèle de base :", round(m_base.aic, 1), "| AIC modèle avec notes :", round(m_riche.aic, 1))
-print("écart-types des notes :", repondants[["note_produits", "note_service"]].std().round(2).to_dict())
+print("écarts-types des notes :", repondants[["note_produits", "note_service"]].std().round(2).to_dict())
 print("OR de l'offre, sur ces mêmes répondants : sans les notes =", round(float(np.exp(m_base.params["offre_bienvenue"])), 3), "| avec les notes =", round(float(np.exp(m_riche.params["offre_bienvenue"])), 3))
 ```
 <!--sortie-->
@@ -329,7 +329,7 @@ note_produits     0.764  2.148     1.781      2.589  0.000
 note_service      0.420  1.522     1.285      1.803  0.000
 
 répondants : 1212 | AIC modèle de base : 1652.3 | AIC modèle avec notes : 1545.2
-écart-types des notes : {'note_produits': 0.69, 'note_service': 0.73}
+écarts-types des notes : {'note_produits': 0.69, 'note_service': 0.73}
 OR de l'offre, sur ces mêmes répondants : sans les notes = 1.749 | avec les notes = 1.834
 ```
 

@@ -1,6 +1,6 @@
 ## 3.3 Classification non supervisée
 
-> 💡 **Intuition.** La gérante a devant elle un millier de clientes et voudrait savoir « qui ressemble à qui ». On ne lui a donné aucune étiquette (« cliente fidèle », « cliente de passage ») : on veut que ce soient **les données elles-mêmes** qui proposent des groupes. C'est la **classification non supervisée** (*clustering*) : regrouper les individus de façon que ceux d'un même groupe se ressemblent plus entre eux qu'avec ceux des autres groupes. Deux familles de méthodes, simples et complémentaires : les **k-means** (on fixe le nombre de groupes et on optimise) et la **classification hiérarchique** (on construit un arbre de fusions successives).
+> 💡 **Intuition.** La gérante a devant elle près de deux mille clientes et voudrait savoir « qui ressemble à qui ». On ne lui a donné aucune étiquette (« cliente fidèle », « cliente de passage ») : on veut que ce soient **les données elles-mêmes** qui proposent des groupes. C'est la **classification non supervisée** (*clustering*) : regrouper les individus de façon que ceux d'un même groupe se ressemblent plus entre eux qu'avec ceux des autres groupes. Deux familles de méthodes, simples et complémentaires : les **k-means** (on fixe le nombre de groupes et on optimise) et la **classification hiérarchique** (on construit un arbre de fusions successives).
 
 > ⚠️ **Avertissement de départ.** Un algorithme de classification **rend toujours des groupes**, même quand il n'y en a aucun. Donnez-lui un nuage uniforme, il le découpera en morceaux avec le même aplomb. Tout ce que nous apprendrons dans cette section — choisir le nombre de groupes, mesurer leur qualité, tester leur stabilité — sert à répondre à la vraie question : *ces groupes existent-ils, ou est-ce moi qui les ai tracés ?*
 
@@ -164,7 +164,7 @@ Notre propre implémentation (celle du cahier) trouve **exactement** la même in
 
 ### 3.3.3 Combien de groupes ?
 
-Il faut choisir $k$ **avant** de lancer l'algorithme, et la variance intra-groupe $W$ **ne peut pas servir de critère** : elle décroît toujours quand $k$ augmente (avec $k=n$, chaque point est son propre groupe et $W=0$). Deux outils.
+Il faut choisir $k$ **avant** de lancer l'algorithme, et la variance intra-groupe $W$ **ne peut pas servir de critère** : sa plus petite valeur possible décroît toujours quand $k$ augmente (avec $k=n$, chaque point est son propre groupe et $W=0$). Deux outils.
 
 **1. Le coude.** On trace $W(k)$ pour $k=1,2,3,\dots$ et on cherche le point où la décroissance ralentit nettement : ajouter un groupe supplémentaire n'apporte plus grand-chose.
 
@@ -304,7 +304,7 @@ ARI k-means vs hiérarchique              : 0.965
 corrélation cophénétique (fidélité de l'arbre aux distances) : 0.82
 ```
 
-Les **deux dernières fusions** ont lieu à des hauteurs de $29{,}1$ et $34{,}3$, contre $9{,}3$ et $6{,}1$ pour les deux précédentes : l'arbre fait un **grand saut** avant de passer de trois groupes à deux, puis à un. C'est le signe qu'il y a trois groupes. La coupe à trois groupes redonne les trois profils (ARI de $0{,}96$ contre les vrais profils) et coïncide presque avec les k-means ($0{,}97$) : sur des groupes aussi bien séparés, les deux méthodes s'accordent. La corrélation cophénétique de $0{,}82$ indique que l'arbre est une bonne représentation des distances.
+Les **deux dernières fusions** ont lieu à des hauteurs de $29{,}1$ et $34{,}3$, contre $6{,}1$ et $9{,}3$ pour les deux précédentes : l'arbre fait un **grand saut** avant de passer de trois groupes à deux, puis à un. C'est le signe qu'il y a trois groupes. La coupe à trois groupes redonne les trois profils (ARI de $0{,}96$ contre les vrais profils) et coïncide presque avec les k-means ($0{,}97$) : sur des groupes aussi bien séparés, les deux méthodes s'accordent. La corrélation cophénétique de $0{,}82$ indique que l'arbre est une bonne représentation des distances.
 
 > 📐 **La corrélation cophénétique.** La *distance cophénétique* de deux points est la hauteur à laquelle ils sont fusionnés dans l'arbre. La corrélation entre ces distances et les vraies distances mesure **dans quelle mesure l'arbre est fidèle** aux données : proche de 1, l'arbre résume bien les distances ; faible, il les déforme.
 
@@ -346,7 +346,7 @@ k
 8  2658.348               0.201
 ```
 
-Sur les clientes réelles, la variance intra-groupe décroît **régulièrement** de $6\,956$ à $2\,658$, sans coude (la courbe orange de la figure est presque une droite), et la silhouette moyenne **ne dépasse jamais $0{,}25$** (maximum $0{,}246$ pour $k=5$, valeurs voisines pour tous les autres $k$). D'après les repères ci-dessus, on ne peut pas dire qu'il existe une structure en groupes.
+Sur les clientes réelles, la variance intra-groupe décroît **progressivement** de $6\,956$ à $2\,658$, sans coude net (la courbe orange de la figure descend sans cassure franche), et la silhouette moyenne **ne dépasse jamais $0{,}25$** (maximum $0{,}246$ pour $k=5$, valeurs voisines pour tous les autres $k$). D'après les repères ci-dessus, on ne peut pas dire qu'il existe une structure en groupes.
 
 Comparez avec le tableau des clientes simulées (3.3.3) : sur des données qui contiennent de vrais groupes, la silhouette atteint un maximum **franc** ($0{,}68$) au bon $k$ ; ici, rien de tel. Les données ne se laissent pas découper naturellement.
 

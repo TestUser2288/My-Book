@@ -12,7 +12,7 @@ Pour reconnaître un écart au hasard, il faut d'abord définir le hasard. Un se
 
 La propriété 3 est la plus utile en pratique : fabriquer un semis aléatoire sur une fenêtre, c'est tirer $n$ points uniformes. Le CSR est notre **hypothèse nulle** : aucune attraction, aucune répulsion entre points, et la même densité partout. Les deux écarts typiques sont l'**agrégat** (points groupés en paquets) et la **régularité** (points qui se repoussent, avec une distance minimale entre eux).
 
-Fabriquons trois semis de la même fenêtre de $10\times10$ km (100 km²) autour de la boutique, de 75 à 100 adresses de clients chacun (le nombre de points de l'agrégé est lui-même aléatoire) :
+Fabriquons trois semis dans la même fenêtre de $10\times10$ km (100 km²) autour de la boutique, de 75 à 100 adresses de clients chacun (le nombre de points de l'agrégé est lui-même aléatoire) :
 
 - un semis **aléatoire** (CSR) de 100 points uniformes ;
 - un semis **agrégé**, par un processus de **Thomas** : des « centres » (des quartiers, des abonnés d'un même influenceur) tombent au hasard, puis chaque centre engendre un nombre de clients de loi de Poisson, répartis autour de lui selon une loi normale ;
@@ -145,7 +145,7 @@ comptages par case du semis agrégé (4 x 4) :
 
 Le test distingue bien les trois cas : le semis **agrégé** a une statistique très élevée (VMR bien supérieur à 1, p-valeur d'agrégation minuscule), le semis **régulier** une statistique très faible (VMR très inférieur à 1, p-valeur de régularité minuscule) et le semis **aléatoire** une valeur banale.
 
-> ⚠️ **Les limites du test des quadrats.** (1) Le résultat dépend de la **taille des cases** : un agrégat de 1 km de diamètre passe inaperçu avec des cases de 5 km. Le test est un test **à une échelle**. (2) Il ne retient que les comptages et jette l'information de **position** à l'intérieur de chaque case. (3) La loi du $\chi^2$ n'est qu'une approximation quand les comptages sont petits. Les méthodes à base de **distances**, qui suivent, n'ont pas ces défauts.
+> ⚠️ **Les limites du test des quadrats.** (1) Le résultat dépend de la **taille des cases** : un agrégat de 1 km de diamètre peut passer inaperçu avec des cases de 5 km. Le test est un test **à une échelle**. (2) Il ne retient que les comptages et jette l'information de **position** à l'intérieur de chaque case. (3) La loi du $\chi^2$ n'est qu'une approximation quand les comptages sont petits. Les méthodes à base de **distances**, qui suivent, n'ont pas ces défauts.
 
 ### 9.4.3 Le plus proche voisin : l'indice de Clark-Evans
 
@@ -188,7 +188,7 @@ formule naïve (plan infini)         0.5000            0.0261
 formule de Donnelly                 0.5222            0.0291
 ```
 
-La formule naïve sous-estime la moyenne (0,500 contre 0,523 simulé : près de 5 % d'écart) et l'écart-type ; celle de Donnelly colle à la simulation. Appliquons l'indice de Clark-Evans aux trois semis avec les deux versions, et ajoutons une troisième voie, qui évite toute formule : une **p-valeur de Monte-Carlo**. On simule $B=999$ semis CSR de même taille dans la **même fenêtre** et l'on regarde où tombe notre $\bar d$ : l'effet de bord est automatiquement pris en compte, puisque les semis simulés le subissent aussi.
+La formule naïve sous-estime la moyenne (0,500 contre 0,522 simulé : un peu plus de 4 % d'écart) et l'écart-type ; celle de Donnelly colle à la simulation. Appliquons l'indice de Clark-Evans aux trois semis avec les deux versions, et ajoutons une troisième voie, qui évite toute formule : une **p-valeur de Monte-Carlo**. On simule $B=999$ semis CSR de même taille dans la **même fenêtre** et l'on regarde où tombe notre $\bar d$ : l'effet de bord est automatiquement pris en compte, puisque les semis simulés le subissent aussi.
 
 ```python hide-code
 def clark_evans(pts, B=999, seed=7):
@@ -218,7 +218,7 @@ régulier (inhibition) 100    0.829     1.658         1.587         10.53     6.
 
 Les trois voies s'accordent pour le semis agrégé (R très inférieur à 1) et pour le semis régulier (R supérieur à 1). Pour le semis aléatoire, le R naïf vaut un peu plus de 1 et pourrait faire croire à une légère régularité : c'est le biais de bord. Avec la correction de Donnelly, il est ramené près de 1.
 
-**La fonction $G$ entière.** L'indice de Clark-Evans résume toutes les distances par leur moyenne. On peut regarder la **fonction de répartition empirique** de $d_i$, $\hat G(r)=\frac1n\#\{i:d_i\le r\}$, et la comparer à la courbe théorique $1-e^{-\lambda\pi r^2}$, avec une **enveloppe de Monte-Carlo** : un bandeau qui contient 95 % des courbes obtenues sur des semis CSR simulés. Si notre courbe sort du bandeau, le hasard complet est mis en défaut. Une courbe $\hat G$ qui **monte plus vite** que le hasard indique des voisins plus proches que prévu (agrégat) ; une courbe qui monte **plus lentement** indique de la répulsion.
+**La fonction $G$ entière.** L'indice de Clark-Evans résume toutes les distances par leur moyenne. On peut regarder la **fonction de répartition empirique** de $d_i$, $\hat G(r)=\frac1n\#\{i:d_i\le r\}$, et la comparer à la courbe théorique $1-e^{-\lambda\pi r^2}$, avec une **enveloppe de Monte-Carlo** : un bandeau qui, à chaque $r$, contient 95 % des courbes obtenues sur des semis CSR simulés. Si notre courbe sort du bandeau, le hasard complet est mis en défaut. Une courbe $\hat G$ qui **monte plus vite** que le hasard indique des voisins plus proches que prévu (agrégat) ; une courbe qui monte **plus lentement** indique de la répulsion.
 
 ```python hide-code
 def G_emp(pts, rs):
@@ -270,11 +270,11 @@ $$K_{\text{CSR}}(r)=\pi r^2.$$
 
 Pour un agrégat, un point typique a **plus** de voisins que prévu à toutes les petites distances : $K(r)>\pi r^2$. Pour un semis régulier, il en a **moins** : $K(r)<\pi r^2$. On préfère tracer la version « stabilisée » $\;L(r)-r=\sqrt{K(r)/\pi}-r$, qui vaut 0 sous le CSR et dont la variance est à peu près constante en $r$. L'estimateur naïf est $\hat K(r)=\dfrac{A}{n(n-1)}\sum_{i\ne j}\mathbf 1\{d_{ij}\le r\}$.
 
-> 💡 **Un exemple à la main.** Quatre adresses dans la fenêtre unité ($A=1$) : $(0{,}1;0{,}1)$, $(0{,}2;0{,}1)$, $(0{,}8;0{,}8)$, $(0{,}85;0{,}9)$. Les deux premières sont à $0{,}1$ l'une de l'autre, les deux dernières à $\sqrt{0{,}05^2+0{,}1^2}\approx0{,}112$, les autres paires à plus de $1$. Pour $r=0{,}2$, il y a 2 paires proches, donc 4 couples ordonnés $(i,j)$ avec $i\ne j$ : $\hat K(0{,}2)=\frac{1}{4\times3}\times4=0{,}333$, alors que $\pi r^2=0{,}126$ : le semis est nettement agrégé à cette échelle.
+> 💡 **Un exemple à la main.** Quatre adresses dans la fenêtre unité ($A=1$) : $(0{,}1;0{,}1)$, $(0{,}2;0{,}1)$, $(0{,}8;0{,}8)$, $(0{,}85;0{,}9)$. Les deux premières sont à $0{,}1$ l'une de l'autre, les deux dernières à $\sqrt{0{,}05^2+0{,}1^2}\approx0{,}112$, les autres paires à plus de $0{,}9$. Pour $r=0{,}2$, il y a 2 paires proches, donc 4 couples ordonnés $(i,j)$ avec $i\ne j$ : $\hat K(0{,}2)=\frac{1}{4\times3}\times4=0{,}333$, alors que $\pi r^2=0{,}126$ : le semis est nettement agrégé à cette échelle.
 
 > ⚠️ **L'effet de bord, encore.** Un point proche du bord a une partie de son disque hors de la fenêtre : on y voit mécaniquement moins de voisins, et l'estimateur naïf **sous-estime** $K$ aux grandes distances. La correction la plus simple est la **méthode du bord** (*reduced-sample*) : pour une distance $r$, on ne compte que les points situés à plus de $r$ du bord (leurs disques sont entiers dans la fenêtre), soit $n_r$ points :
 > $$\hat K(r)=\frac{A}{(n-1)\,n_r}\sum_{i:\,b_i\ge r}\#\{j\ne i:\ d_{ij}\le r\},$$
-> où $b_i$ est la distance de $i$ au bord. Elle est sans biais, au prix d'une perte de données quand $r$ grandit : on limite donc $r$ au quart du côté de la fenêtre environ.
+> où $b_i$ est la distance de $i$ au bord. Elle est presque sans biais, au prix d'une perte de données quand $r$ grandit : on limite donc $r$ au quart du côté de la fenêtre environ.
 
 ```python hide-code
 def ripley_K(pts, rs, bord=True):
@@ -353,7 +353,7 @@ régulier (inhibition)        0.7            0.1023                   0.002    -
 
 ![Fonction L(r) − r de Ripley pour les trois semis, avec l'enveloppe de Monte-Carlo (bandeau gris) obtenue sur 499 semis aléatoires de même taille. Au-dessus de 0 : agrégat ; en dessous : régularité.](figures/ch09-ripley.png)
 
-La lecture est la suivante. Le semis **aléatoire** reste dans le bandeau à toutes les distances et sa p-valeur globale est banale. Le semis **agrégé** est très au-dessus du bandeau sur toute la plage, avec une forme caractéristique : l'écart se creuse jusqu'à un **maximum vers 1 km**, une échelle de quelques fois l'étalement $\sigma=0{,}4$ km des paquets, puis décroît quand le disque de rayon $r$ commence à englober plusieurs paquets, dont les voisins ne sont plus « en excès ». Le semis **régulier** est sous le bandeau aux petites distances, avec un **minimum exactement à la distance d'inhibition** (0,7 km). Ce n'est pas un hasard : tant que $r<0{,}7$ km, aucune paire de points n'est à moins de $r$, donc $\hat K(r)=0$ et $L(r)-r=-r$ (la droite descendante de la figure) ; au-delà de 0,7 km, les voisins apparaissent et la courbe remonte vers le bandeau.
+La lecture est la suivante. Le semis **aléatoire** reste dans le bandeau à toutes les distances et sa p-valeur globale est banale. Le semis **agrégé** est très au-dessus du bandeau sur toute la plage, avec une forme caractéristique : l'écart se creuse jusqu'à un **maximum vers 1 km**, une échelle de quelques fois l'étalement $\sigma=0{,}4$ km des paquets, puis décroît quand le disque de rayon $r$ déborde du paquet, vers des endroits moins peuplés où les voisins ne sont plus « en excès ». Le semis **régulier** est sous le bandeau aux petites distances, avec un **minimum exactement à la distance d'inhibition** (0,7 km). Ce n'est pas un hasard : tant que $r<0{,}7$ km, aucune paire de points n'est à moins de $r$, donc $\hat K(r)=0$ et $L(r)-r=-r$ (la droite descendante de la figure) ; au-delà de 0,7 km, les voisins apparaissent et la courbe remonte vers le bandeau.
 
 > ⚠️ **Enveloppe point par point ≠ test global.** Un bandeau à 95 % *en chaque $r$* est dépassé quelque part avec une probabilité bien supérieure à 5 % si l'on regarde de nombreuses distances (c'est le même problème que les tests multiples). Pour **conclure**, utilisez la p-valeur **globale** de la statistique $T$ ; le bandeau sert à **voir** à quelles échelles l'écart se produit.
 
@@ -363,7 +363,7 @@ Tout ce qui précède suppose que l'**intensité est homogène**. C'est le pièg
 
 ```python hide-code
 def semis_inhomogene(n, rng, etalement=2.5):
-    """100 points indépendants, mais avec une densité qui décroît du centre vers les bords."""
+    """n points indépendants, mais avec une densité qui décroît du centre vers les bords."""
     pts = []
     while len(pts) < n:
         p = rng.uniform(0, COTE, size=2)

@@ -1,6 +1,6 @@
 ## 1.4 Sélection de variables et comparaison de modèles
 
-> 💡 **Intuition.** Face à dix variables possibles, laquelle garder ? Tout garder semble prudent, mais chaque variable inutile ajoute du **bruit** à l'estimation (les erreurs standard grossissent) et peut conduire à des prédictions pires que celles d'un modèle plus simple. À l'inverse, oublier une variable utile introduit un **biais**. Choisir un modèle, c'est trouver le bon compromis entre **trop simple** (qui rate des effets réels) et **trop complexe** (qui s'ajuste au hasard de l'échantillon, c'est le *surajustement*). Il existe pour cela des outils objectifs : des critères d'information (AIC, BIC), la validation croisée, des tests emboîtés.
+> 💡 **Intuition.** Face à dix variables possibles, lesquelles garder ? Tout garder semble prudent, mais chaque variable inutile ajoute du **bruit** à l'estimation (les erreurs standard grossissent) et peut conduire à des prédictions pires que celles d'un modèle plus simple. À l'inverse, oublier une variable utile peut introduire un **biais**. Choisir un modèle, c'est trouver le bon compromis entre **trop simple** (qui rate des effets réels) et **trop complexe** (qui s'ajuste au hasard de l'échantillon, c'est le *surajustement*). Il existe pour cela des outils objectifs : des critères d'information (AIC, BIC), la validation croisée, des tests emboîtés.
 
 Pour avoir plus de variables à départager, nous ajoutons aux données précédentes les **notes de l'enquête de satisfaction** (`donnees/enquete_satisfaction.csv`) : 60 % des clients y ont répondu (au hasard), avec huit questions notées de 1 à 5. Les questions q1 à q4 portent sur les **produits**, q5 à q8 sur le **service et la livraison** ; nous en tirons deux scores moyens.
 
@@ -279,7 +279,7 @@ Lisons ce tableau avec méthode.
 
 - Le **$R^2$ et le RMSE d'apprentissage** s'améliorent (ou restent égaux) à chaque ajout de variables : ils recommandent toujours le modèle le plus gros (M7). Pas un critère de sélection.
 - Les **critères corrigés** (AIC, BIC, $R^2$ ajusté, validation croisée) arrêtent leur progression bien avant. Retenez l'ordre de grandeur : l'ajout du **score produit** (M2 → M3) est un gain énorme, l'ajout du **score service** (M3 → M4) est marginal, et tout ce qui vient après (ville, offre, âge², interactions) n'apporte **rien** (voire détériore).
-- Le **BIC**, plus sévère, désigne le modèle **M3**. Les autres critères (AIC, $R^2$ ajusté, PRESS, validation croisée) désignent **M4**, qui ajoute le score service, mais **de justesse** : l'AIC de M4 est inférieur de 1,6 point à celui de M3 (différence inférieure à 2 : négligeable, selon la règle du 1.4.2), et le RMSE de validation croisée passe de 0,3478 à 0,3474. M3 et M4 prédisent donc pratiquement aussi bien ; à prédiction égale, on **préfère le plus simple** (principe de parcimonie), ce que fait le BIC. Les trois mesures hors échantillon (PRESS, CV10) sont très proches l'une de l'autre, ce qui rassure sur la fiabilité du classement.
+- Le **BIC**, plus sévère, désigne le modèle **M3**. Les autres critères (AIC, $R^2$ ajusté, PRESS, validation croisée) désignent **M4**, qui ajoute le score service, mais **de justesse** : l'AIC de M4 est inférieur de 1,6 point à celui de M3 (différence inférieure à 2 : négligeable, selon la règle du 1.4.2), et le RMSE de validation croisée passe de 0,3478 à 0,3474. M3 et M4 prédisent donc pratiquement aussi bien ; à prédiction égale, on **préfère le plus simple** (principe de parcimonie), ce que fait le BIC. Les deux mesures hors échantillon (PRESS et CV10) sont très proches l'une de l'autre, ce qui rassure sur la fiabilité du classement.
 
 **Les tests emboîtés** (1.2.3) répondent à des questions précises sur des modèles qui se contiennent :
 
@@ -424,26 +424,28 @@ score_produit                 0.1557    0.1255     0.1859     NaN               
 
 ```python hide
 print("Dans M7 (le modèle « tout »), p-valeurs des variables sans effet réel :")
-print(fits["M7"].pvalues[["C(ville)[T.Ville A]", "C(ville)[T.Ville B]", "C(ville)[T.Ville C]", "C(ville)[T.Ville D]", "C(ville)[T.Ville E]", "offre_bienvenue", "a2", "score_service"]].round(3).to_string())
+print(fits["M7"].pvalues[["C(ville)[T.Ville A]", "C(ville)[T.Ville B]", "C(ville)[T.Ville C]", "C(ville)[T.Ville D]", "C(ville)[T.Ville E]", "offre_bienvenue", "a2", "a:C(canal)[T.Site]", "a:C(canal)[T.Réseaux]", "score_service"]].round(3).to_string())
 ```
 <!--sortie-->
 ```text
 Dans M7 (le modèle « tout »), p-valeurs des variables sans effet réel :
-C(ville)[T.Ville A]    0.901
-C(ville)[T.Ville B]    0.934
-C(ville)[T.Ville C]    0.526
-C(ville)[T.Ville D]    0.808
-C(ville)[T.Ville E]    0.883
-offre_bienvenue        0.788
-a2                     0.300
-score_service          0.051
+C(ville)[T.Ville A]      0.901
+C(ville)[T.Ville B]      0.934
+C(ville)[T.Ville C]      0.526
+C(ville)[T.Ville D]      0.808
+C(ville)[T.Ville E]      0.883
+offre_bienvenue          0.788
+a2                       0.300
+a:C(canal)[T.Site]       0.826
+a:C(canal)[T.Réseaux]    0.972
+score_service            0.051
 ```
 
-Les effets du **canal** et de l'**âge** sont retrouvés : les intervalles à 95 % contiennent les vraies valeurs (−0,17 pour le Site, −0,34 pour Réseaux, +0,008 par année d'âge). La méthode a bien écarté les variables **sans effet réel** (ville, offre, courbure, interactions : dans le modèle « tout » M7, leurs p-valeurs vont de 0,30 à 0,93). L'intercept ne se compare pas directement, car dans M3 il correspond à un score produit de 0 (une valeur impossible sur une échelle de 1 à 5) : un bon exemple de la nécessité de **centrer** les variables pour interpréter la constante.
+Les effets du **canal** et de l'**âge** sont retrouvés : les intervalles à 95 % contiennent les vraies valeurs (−0,17 pour le Site, −0,34 pour Réseaux, +0,008 par année d'âge). La méthode a bien écarté les variables **sans effet réel** (ville, offre, courbure, interactions : dans le modèle « tout » M7, leurs p-valeurs vont de 0,30 à 0,97). L'intercept ne se compare pas directement, car dans M3 il correspond à un score produit de 0 (une valeur impossible sur une échelle de 1 à 5) : un bon exemple de la nécessité de **centrer** les variables pour interpréter la constante.
 
-Reste le cas du **score service** : il n'a aucun effet direct dans le vrai modèle du panier, et pourtant l'AIC et la validation croisée le **gardent**, de justesse, avec une $t$-statistique voisine de 1,9. C'est la **conséquence mécanique** de la corrélation entre les facteurs « produit » et « service » dans la population (corrélation de 0,3 entre $F_1$ et $F_2$) : le score de service est un peu informatif sur $F_1$, donc sur le panier. Et c'est un rappel qu'**une association n'est pas un effet**.
+Reste le cas du **score service** : il n'a aucun effet direct dans le vrai modèle du panier, et pourtant l'AIC et la validation croisée le **gardent**, de justesse, avec une $t$-statistique voisine de 1,9. Une explication plausible est la corrélation entre les facteurs « produit » et « service » dans la population (corrélation de 0,3 entre $F_1$ et $F_2$) : comme le score produit mesure $F_1$ imparfaitement, le score de service apporte un peu d'information supplémentaire sur $F_1$, donc sur le panier. C'est aussi un rappel qu'**une association n'est pas un effet**.
 
-**Un dernier point, sur le score produit.** Le vrai effet est de **0,12 par écart-type de $F_1$**. Or le coefficient estimé (0,15 environ) est un effet **par point de note**, ce qui est autre chose : la note moyenne est un reflet **imparfait** de $F_1$ (chaque question est bruitée). Un calcul direct à partir de la façon dont les notes ont été simulées (générateur `build/donnees2.py` : $q_j\approx3{,}6+0{,}95\,(\lambda_jF_1+\sqrt{1-\lambda_j^2}\,\eta_j)$, avec des poids $\lambda_j=0{,}8;\,0{,}7;\,0{,}75;\,0{,}6$) permet de prédire le coefficient attendu **par point de note** :
+**Un dernier point, sur le score produit.** Le vrai effet est de **0,12 par écart-type de $F_1$**. Or le coefficient estimé (0,16 environ) est un effet **par point de note**, ce qui est autre chose : la note moyenne est un reflet **imparfait** de $F_1$ (chaque question est bruitée). Un calcul direct à partir de la façon dont les notes ont été simulées (générateur `build/donnees2.py` : $q_j\approx3{,}6+0{,}95\,(\lambda_jF_1+\sqrt{1-\lambda_j^2}\,\eta_j)$, avec des poids $\lambda_j=0{,}8;\,0{,}7;\,0{,}75;\,0{,}6$) permet de prédire le coefficient attendu **par point de note** :
 
 ```python hide
 lam = np.array([0.80, 0.70, 0.75, 0.60])
@@ -462,9 +464,9 @@ fiabilité du score produit : 0.81
 effet attendu par point de note : 0,12 x 1.192 = 0.143   | estimé dans M3 : 0.156  (IC95 % : [0.125 ; 0.186])
 ```
 
-La valeur attendue tombe **à l'intérieur** de l'intervalle de confiance. La **fiabilité** (la part de la variance de la note qui provient du vrai facteur, environ 0,8) est une notion générale : quand une variable explicative est mesurée avec du bruit, son coefficient est **atténué** par rapport à l'effet de la grandeur « vraie » (*erreur de mesure*) ; ici, la conversion d'échelle (par point de note plutôt que par écart-type de $F_1$) cache cet effet, mais il est bien là.
+La valeur attendue (0,143) tombe **à l'intérieur** de l'intervalle de confiance (0,125 à 0,186). La **fiabilité** (la part de la variance de la note qui provient du vrai facteur, environ 0,8) est une notion générale : quand une variable explicative est mesurée avec du bruit, son coefficient est **atténué** par rapport à l'effet de la grandeur « vraie » (*erreur de mesure*) ; ici, la conversion d'échelle (par point de note plutôt que par écart-type de $F_1$) cache cet effet, mais il est bien là.
 
-> 🧪 **Une dernière subtilité (hors programme, mais honnête).** Nous n'observons le panier que pour les clients **actifs** (ayant commandé), et l'activité dépend elle-même de $F_1$ dans la simulation (le goût pour les produits augmente le nombre de commandes). En ne gardant que les clients actifs, nous opérons une **sélection** qui peut biaiser légèrement la relation entre les notes et le panier. Le biais est ici faible et invisible dans les intervalles ; mais en pratique, restreindre un échantillon sur une variable liée à la réponse est une source classique de biais, que la section 2.6 (modèles à zéros excédentaires) permettra de traiter proprement.
+> 🧪 **Une dernière subtilité (hors programme, mais honnête).** Nous n'observons le panier que pour les clients **actifs** (ayant commandé), et l'activité dépend elle-même de $F_1$ dans la simulation (le goût pour les produits augmente le nombre de commandes). En ne gardant que les clients actifs, nous opérons une **sélection** qui peut biaiser légèrement la relation entre les notes et le panier. Le biais est ici faible et invisible dans les intervalles ; mais en pratique, restreindre un échantillon sur une variable liée à la réponse est une source classique de biais, et la section 2.6 (modèles à zéros excédentaires) montrera comment modéliser ensemble clients actifs et inactifs.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.6 et 1.7, exercice 1.7.
 

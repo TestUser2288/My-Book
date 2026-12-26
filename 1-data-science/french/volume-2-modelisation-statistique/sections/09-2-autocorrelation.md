@@ -95,7 +95,7 @@ La somme sur les frontières vaut 40, donc $\sum_{ij}w_{ij}z_iz_j=2\times40=80$ 
 
 $$I=\frac{9}{24}\times\frac{80}{60}=0{,}5 .$$
 
-Dans l'autre sens, rangeons en **damier** : des 1 et des 9 qui alternent, de sorte que chaque zone n'ait que des voisines très différentes. Ici $\bar y=41/9$, les zones à 1 ont $z=-32/9$, celles à 9 ont $z=+40/9$, chaque frontière relie un 1 à un 9 (produit $-1280/81$), il y a 12 frontières donc $\sum_{ij}w_{ij}z_iz_j=-2\times12\times1280/81$, et $\sum z^2=11520/81$. Tous calculs faits, $I=\frac{9}{24}\times\frac{-30720}{11520}=-1$ : l'autocorrélation négative maximale. Vérifions les deux calculs, puis la version standardisée par ligne.
+Dans l'autre sens, rangeons en **damier** : des 1 et des 9 qui alternent, de sorte que chaque zone n'ait que des voisines très différentes. Ici $\bar y=41/9$, les zones à 1 ont $z=-32/9$, celles à 9 ont $z=+40/9$, chaque frontière relie un 1 à un 9 (produit $-1280/81$), il y a 12 frontières donc $\sum_{ij}w_{ij}z_iz_j=-2\times12\times1280/81$, et $\sum z^2=11520/81$. Tous calculs faits, $I=\frac{9}{24}\times\frac{-30720}{11520}=-1$ : une autocorrélation négative presque maximale. Vérifions les deux calculs, puis la version standardisée par ligne.
 
 ```python
 def moran(y, W):
@@ -133,7 +133,7 @@ $$\operatorname{Var}(I)=\frac{n^2S_1-nS_2+3S_0^2}{(n^2-1)S_0^2}-\mathbb E[I]^2,$
 avec $S_1=\frac12\sum_{ij}(w_{ij}+w_{ji})^2$ et $S_2=\sum_i\big(\sum_j w_{ij}+\sum_j w_{ji}\big)^2$. On forme alors $z_I=(I-\mathbb E[I])/\sqrt{\operatorname{Var}(I)}$ et on le compare à une loi normale centrée réduite.
 2. **Permutations.** Plus simple et sans hypothèse de loi : on **mélange** les valeurs sur les zones $B$ fois, on recalcule $I$ à chaque fois, et on regarde où tombe la valeur observée parmi ces $B$ valeurs. C'est le *test de permutation* du volume I (section 3.7.4), appliqué à l'espace. La p-valeur unilatérale pour une autocorrélation positive est $\dfrac{1+\#\{I^*\ge I_{\text{obs}}\}}{B+1}$.
 
-Appliquons-les à nos 144 zones, avec la contiguïté « reine » (8 voisins). Les ventes ont été fabriquées par un **modèle autorégressif spatial** (SAR) : on part de bruits indépendants $e_i$ et on les propage dans l'espace par $z=(I-\rho W)^{-1}e$, de sorte que chaque zone est un reflet de ses voisines, avec une force $\rho=0{,}9$ (le générateur est dans `build/donnees_ch09.py`, et reconstruit pas à pas dans le cahier, application 9.2).
+Appliquons-les à nos 144 zones, avec la contiguïté « reine » (8 voisins). Les ventes ont été fabriquées par un **modèle autorégressif spatial** (SAR) : on part de bruits indépendants $e_i$ et on les propage dans l'espace par $z=(I-\rho W)^{-1}e$ (ici, $I$ est la matrice identité), de sorte que chaque zone est un reflet de ses voisines, avec une force $\rho=0{,}9$ (le générateur est dans `build/donnees_ch09.py`, et reconstruit pas à pas dans le cahier, application 9.2).
 
 ```python hide
 def contiguite_reine(n_lig, n_col):
@@ -179,7 +179,7 @@ min         19.29         29.97
 max         81.49         71.64
 ```
 
-Nous disposons de deux variables : `ventes_hab` (structurée dans l'espace) et `ventes_bruit` (du bruit indépendant, **sans** structure spatiale ; sa moyenne et son écart-type sont proches de ceux de l'autre variable, sans être identiques). Cette deuxième variable est notre *témoin* : un bon indice doit y voir du hasard.
+Nous disposons de deux variables : `ventes_hab` (structurée dans l'espace) et `ventes_bruit` (du bruit indépendant, **sans** structure spatiale ; sa moyenne et son écart-type sont du même ordre que ceux de l'autre variable, sans être identiques). Cette deuxième variable est notre *témoin* : un bon indice doit y voir du hasard.
 
 ```python hide-code
 W = std_lignes(contiguite_reine(12, 12))
@@ -227,7 +227,7 @@ with pd.option_context("display.float_format", "{:.4g}".format, "display.width",
 ventes_bruit -0.0214 -0.006993     0.04429 -0.3253     0.6275         0.6132  0.04445
 ```
 
-La variable structurée a un indice de Moran nettement positif et une p-valeur proche de la plus petite que l'on puisse obtenir avec $B=9999$ permutations (jamais 0 : le $+1$ au numérateur représente la valeur observée elle-même). Le témoin, lui, est proche de $-1/(n-1)$ et sa p-valeur est élevée. Remarquons aussi que l'écart-type obtenu par permutations est voisin de celui de la formule normale : deux voies, une même conclusion.
+La variable structurée a un indice de Moran nettement positif et une p-valeur égale à la plus petite que l'on puisse obtenir avec $B=9999$ permutations (jamais 0 : le $+1$ au numérateur représente la valeur observée elle-même). Le témoin, lui, est proche de $-1/(n-1)$ et sa p-valeur est élevée. Remarquons aussi que l'écart-type obtenu par permutations est voisin de celui de la formule normale : deux voies, une même conclusion.
 
 > ⚠️ **L'indice ne vaut pas $\rho$.** Nous avons fabriqué les données avec $\rho=0{,}9$, mais $I\ne0{,}9$. Le paramètre $\rho$ d'un modèle SAR et l'indice de Moran mesurent la dépendance **sur des échelles différentes** : $\rho$ gouverne la façon dont un choc se propage de proche en proche, alors que $I$ résume la ressemblance moyenne entre voisines **directes**. Une forte propagation ($\rho$ proche de 1) produit de grandes plages, mais la ressemblance entre deux voisines immédiates reste partielle. Ne comparez jamais $I$ à une probabilité ou à un coefficient du modèle.
 
@@ -268,7 +268,7 @@ pente du diagramme : 0.6207 | I : 0.6207 | identiques : True
 
 La pente du diagramme est **égale** à l'indice de Moran, comme annoncé. L'histogramme de droite montre la loi de $I$ quand les valeurs sont distribuées au hasard : centrée sur un nombre proche de zéro, avec un étalement de l'ordre de 0,05. La valeur observée est loin à droite de cette loi : le hasard ne produit pas un tel alignement.
 
-**La sensibilité au choix de $W$.** Le résultat dépend-il de notre définition du voisinage ? Recalculons $I$ avec cinq définitions, construites à partir des **distances** entre les centres des zones, ce qui est la façon de faire pour des points dans l'espace quelconques.
+**La sensibilité au choix de $W$.** Le résultat dépend-il de notre définition du voisinage ? Recalculons $I$ avec cinq définitions, construites à partir des **distances** entre les centres des zones, ce qui est la façon de faire pour des points quelconques de l'espace.
 
 ```python hide-code
 xy = zones[["x", "y"]].to_numpy()
@@ -360,7 +360,7 @@ Un seul nombre pour toute la carte ne dit pas **où** se trouvent les îlots. Le
 
 $$I_i=\frac{z_i}{m_2}\sum_j w_{ij}\,z_j,\qquad m_2=\frac1n\sum_k z_k^2 .$$
 
-Avec une matrice standardisée par ligne, la somme des $I_i$ vaut exactement $n\,I$. Chaque $I_i$ est positif quand la zone $i$ et ses voisines sont du même côté de la moyenne. Le signe de $z_i$ et celui de la moyenne voisine $Wz_i$ donnent les **quatre quadrants** du diagramme de Moran :
+Avec une matrice standardisée par ligne, la somme des $I_i$ vaut exactement $n\,I$. Chaque $I_i$ est positif quand la zone $i$ et ses voisines sont du même côté de la moyenne. Le signe de $z_i$ et celui de la moyenne voisine $(Wz)_i$ donnent les **quatre quadrants** du diagramme de Moran :
 
 - **HH** : zone haute entourée de zones hautes (un **îlot de fortes valeurs**) ;
 - **LL** : zone basse entourée de zones basses (un îlot de faibles valeurs) ;
@@ -424,7 +424,7 @@ with pd.option_context("display.float_format", "{:.4f}".format, "display.width",
 ventes_bruit     -0.0214   -0.0214            5                   0   0   0   0   0
 ```
 
-La première colonne vérifie la propriété annoncée : la moyenne des $I_i$ est bien l'indice de Moran global. Sur le témoin, 5 zones sur 144 (3 %, soit à peu près les 5 % attendus du hasard) sortent avec la p-valeur brute : c'est le prix des tests multiples. La correction de Benjamini-Hochberg les écarte **toutes** (0 zone significative). Sur la variable structurée, 49 zones sont significatives avant correction et 35 après : 11 îlots de fortes valeurs (HH), 22 de faibles valeurs (LL) et 2 valeurs atypiques (LH). Regardons la carte des zones significatives.
+La première colonne vérifie la propriété annoncée : la moyenne des $I_i$ est bien l'indice de Moran global. Sur le témoin, 5 zones sur 144 (3 %, soit à peu près les 5 % attendus du hasard) sortent avec la p-valeur brute : c'est le prix des tests multiples. La correction de Benjamini-Hochberg les écarte **toutes** (0 zone significative). Sur la variable structurée, 49 zones sont significatives avant correction et 35 après : 11 zones dans des îlots de fortes valeurs (HH), 22 dans des îlots de faibles valeurs (LL) et 2 valeurs atypiques (LH). Regardons la carte des zones significatives.
 
 ```python hide
 couleurs = {"HH": ROUGE, "LL": BLEU, "HL": ORANGE, "LH": AQUA, "ns": "#e8e6df"}
@@ -451,11 +451,11 @@ print("figure enregistrée")
 figure enregistrée
 ```
 
-![Carte des indicateurs locaux de Moran significatifs (Benjamini-Hochberg à 5 %). À gauche, les ventes par habitant : des îlots de fortes (rouge) et de faibles (bleu) valeurs. À droite, le témoin sans structure spatiale : presque rien n'est significatif.](figures/ch09-lisa.png)
+![Carte des indicateurs locaux de Moran significatifs (Benjamini-Hochberg à 5 %). À gauche, les ventes par habitant : des îlots de fortes (rouge) et de faibles (bleu) valeurs. À droite, le témoin sans structure spatiale : aucune zone n'est significative.](figures/ch09-lisa.png)
 
-La carte de gauche **localise** les îlots : l'indice global disait *qu'il y en a*, les indices locaux disent *où*. À droite, le témoin est quasiment vide.
+La carte de gauche **localise** les îlots : l'indice global disait *qu'il y en a*, les indices locaux disent *où*. À droite, la carte du témoin est vide.
 
-> ⚠️ **Deux précautions.** (1) Les indices locaux ne sont **pas indépendants** (zones voisines partagent des voisines), donc le taux de faux positifs effectif est mal maîtrisé même avec la correction de Benjamini-Hochberg : on considère les zones signalées comme des **pistes à examiner**, pas comme des découvertes. (2) Les zones **en bordure** de la carte ont moins de voisines : leurs indices sont plus bruités (nous le mesurons dans le cahier, exercice 9.8).
+> ⚠️ **Deux précautions.** (1) Les indices locaux ne sont **pas indépendants** (des zones voisines partagent des voisines), donc le taux de faux positifs effectif est mal maîtrisé même avec la correction de Benjamini-Hochberg : on considère les zones signalées comme des **pistes à examiner**, pas comme des découvertes. (2) Les zones **en bordure** de la carte ont moins de voisines : leurs indices sont plus bruités (nous le mesurons dans le cahier, exercice 9.8).
 
 ### 9.2.5 Pourquoi cela compte : la régression qui voit des relations qui n'existent pas
 

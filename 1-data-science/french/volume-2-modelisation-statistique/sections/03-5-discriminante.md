@@ -211,7 +211,7 @@ AUC de la régression logistique (test) : 0.705
 
 Les trois colonnes sont presque identiques. Quand les données sont vraiment gaussiennes avec une covariance commune, la LDA est légèrement **plus efficace** (elle exploite l'hypothèse de forme) ; quand elles ne le sont pas, la régression logistique est plus **robuste** (elle ne fait pas d'hypothèse sur la loi des $\mathbf x$). En pratique, avec des variables qui ne sont pas gaussiennes (une variable 0/1 comme l'offre de bienvenue, par exemple), on préfère la **régression logistique** (section 2.2).
 
-> 🧪 **Révélation.** Dans la simulation, la log-cote de rachat dépend, par unité de facteur latent, de $+0{,}45$ pour le facteur « produits », $+0{,}35$ pour le facteur « service », et de $-0{,}015$ par année d'âge (plus l'effet de l'offre de bienvenue, que nous n'avons pas inclus ici). Les coefficients des **scores** ne sont pas directement comparables à ceux des **facteurs** : un facteur latent a un écart-type de 1, un score est une moyenne de notes de 1 à 5 dont l'écart-type est bien plus petit, de sorte qu'une unité de score correspond à beaucoup plus d'unités de facteur. Ce que l'on peut comparer, c'est le **signe** et l'**ordre** : le score « produits » pèse plus que le score « service », comme les facteurs, et l'âge a un effet négatif d'environ $-0{,}013$ par an, très proche des $-0{,}015$ programmés (l'âge, lui, est mesuré sans erreur).
+> 🧪 **Révélation.** Dans la simulation, la log-cote de rachat dépend, par unité de facteur latent, de $+0{,}45$ pour le facteur « produits », $+0{,}35$ pour le facteur « service », et de $-0{,}015$ par année d'âge (plus les effets de l'offre de bienvenue et du canal Boutique, que nous n'avons pas inclus ici). Les coefficients des **scores** ne sont pas directement comparables à ceux des **facteurs** : un facteur latent a un écart-type de 1, un score est une moyenne de notes de 1 à 5 dont l'écart-type est plus petit (environ 0,7), de sorte qu'une unité de score correspond à plus d'une unité de facteur. Ce que l'on peut comparer, c'est le **signe** et l'**ordre** : le score « produits » pèse plus que le score « service », comme les facteurs, et l'âge a un effet négatif d'environ $-0{,}013$ par an, très proche des $-0{,}015$ programmés (l'âge, lui, est mesuré sans erreur).
 
 ### 3.5.4 Fisher : la projection qui sépare le mieux les groupes
 
@@ -256,13 +256,13 @@ Avec trois groupes et deux variables, il y a deux axes discriminants (au plus $K
 
 ### 3.5.5 Les pièges de l'analyse discriminante
 
-> ⚠️ **1. L'hypothèse gaussienne.** Les variables d'un même groupe doivent être à peu près normales. Elle est violée par des variables binaires, des comptages, des variables très asymétriques (montants) : transformez-les (par exemple en logarithme, volume I, section 3.1.3) ou utilisez la régression logistique (section 2.2).
+> ⚠️ **1. L'hypothèse gaussienne.** Les variables d'un même groupe doivent être à peu près normales. Elle est violée par des variables binaires, des comptages, des variables très asymétriques (montants) : transformez-les (par exemple en logarithme, volume I, section 3.1.5) ou utilisez la régression logistique (section 2.2).
 >
 > **2. La covariance commune.** À vérifier (comparez les covariances de chaque groupe) : si elle est fausse et que l'on a beaucoup de données, préférez la QDA ; sinon, la LDA est plus stable.
 >
 > **3. Les probabilités a priori.** Elles déplacent la frontière (voir l'exemple à la main). Par défaut, on prend les proportions de l'échantillon d'apprentissage : cela suppose que les futurs individus auront les mêmes proportions. Si l'on classe des clientes dont la composition diffère de celle de l'échantillon, il faut les modifier.
 >
-> **4. Beaucoup de variables, peu d'individus.** $\hat\Sigma$ devient instable, puis non inversible quand $p\geq n$. On régularise (méthodes du volume III) ou on réduit d'abord la dimension par ACP.
+> **4. Beaucoup de variables, peu d'individus.** $\hat\Sigma$ devient instable, puis non inversible quand $p>n-K$. On régularise (méthodes du volume III) ou on réduit d'abord la dimension par ACP.
 >
 > **5. L'évaluation sur les données d'apprentissage est trompeuse.** Une règle ajustée sur un échantillon classe presque toujours mieux cet échantillon que de nouvelles données : on évalue sur un échantillon de test ou par validation croisée (volume III).
 

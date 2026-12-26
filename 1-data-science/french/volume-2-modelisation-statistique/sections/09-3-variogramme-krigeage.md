@@ -30,9 +30,9 @@ la moitié de l'écart quadratique moyen entre deux mesures séparées par $h$. 
 
 Avec $n$ points, l'estimateur classique de la semi-variance à la distance $h$ est
 
-$$\hat\gamma(h)=\frac{1}{2N(h)}\sum_{(i,j)\in N(h)}(z_i-z_j)^2,$$
+$$\hat\gamma(h)=\frac{1}{2\,|N(h)|}\sum_{(i,j)\in N(h)}(z_i-z_j)^2,$$
 
-où $N(h)$ est l'ensemble des paires dont la distance est « à peu près » $h$ (on découpe les distances en **classes** de largeur fixe) et $N(h)$ leur nombre. Nous l'avons programmé (cahier, application 9.4) et validé d'abord sur les quatre points ci-dessus : voici sa sortie, avec le nombre de paires de chaque classe.
+où $N(h)$ est l'ensemble des paires dont la distance est « à peu près » $h$ (on découpe les distances en **classes** de largeur fixe) et $|N(h)|$ leur nombre. Nous l'avons programmé (cahier, application 9.4) et validé d'abord sur les quatre points ci-dessus : voici sa sortie, avec le nombre de paires de chaque classe.
 
 ```python hide-code
 import numpy as np
@@ -137,7 +137,7 @@ Le tableau montre un variogramme qui **monte puis se stabilise** : le comporteme
 
 ### 9.3.3 Modèles de variogramme et ajustement
 
-Une courbe en escalier de 10 points ne peut pas servir directement : il faut une **fonction** $\gamma(h)$ pour toute distance $h$, et pas n'importe laquelle : elle doit garantir qu'une variance calculée avec elle n'est jamais négative (on dit que $-\gamma$ doit être *conditionnellement définie positive*). On ne choisit donc pas une courbe au hasard : on utilise une famille de modèles **valides**. Trois sont standard, avec $c_0$ la pépite, $c$ le palier partiel (palier total $c_0+c$) et $a$ le paramètre de portée :
+Une série de 10 points ne peut pas servir directement : il faut une **fonction** $\gamma(h)$ pour toute distance $h$, et pas n'importe laquelle : elle doit garantir qu'une variance calculée avec elle n'est jamais négative (on dit que $-\gamma$ doit être *conditionnellement définie positive*). On ne choisit donc pas une courbe au hasard : on utilise une famille de modèles **valides**. Trois sont standard, avec $c_0$ la pépite, $c$ le palier partiel (palier total $c_0+c$) et $a$ le paramètre de portée :
 
 | Modèle | $\gamma(h)$ pour $h>0$ | Portée pratique | Allure près de l'origine |
 |---|---|---|---|
@@ -145,9 +145,9 @@ Une courbe en escalier de 10 points ne peut pas servir directement : il faut une
 | **Exponentiel** | $c_0+c\,(1-e^{-h/a})$ | $3a$ (95 % du palier) | linéaire |
 | **Gaussien** | $c_0+c\,(1-e^{-(h/a)^2})$ | $\sqrt3\,a$ | **parabolique** (très lisse) |
 
-La **portée pratique** est la distance où le variogramme atteint 95 % de son palier. Elle vaut $a$ pour le modèle sphérique, $3a$ pour l'exponentiel (qui n'atteint jamais exactement son palier) et $\sqrt 3\,a$ pour le gaussien. Le comportement près de l'origine traduit la régularité du phénomène : un variogramme linéaire correspond à un champ continu mais rugueux, un variogramme parabolique à un champ très lisse.
+La **portée pratique** est la distance où le variogramme atteint 95 % de son palier. Par convention, elle vaut $a$ pour le modèle sphérique (qui atteint alors exactement son palier), $3a$ pour l'exponentiel (qui n'atteint jamais exactement son palier) et $\sqrt 3\,a$ pour le gaussien. Le comportement près de l'origine traduit la régularité du phénomène : un variogramme linéaire correspond à un champ continu mais rugueux, un variogramme parabolique à un champ très lisse.
 
-Pour ajuster un modèle, on cherche $(c_0,c,a)$ qui rapprochent le modèle des points empiriques par **moindres carrés pondérés**. Les classes contenant beaucoup de paires sont plus fiables et celles où $\gamma$ est petit ont une variance plus faible, d'où les poids (de Cressie) $N(h)/\gamma_{\text{modèle}}(h)^2$ : on minimise $\sum_k N_k\big(\hat\gamma_k/\gamma_k(\theta)-1\big)^2$.
+Pour ajuster un modèle, on cherche $(c_0,c,a)$ qui rapprochent le modèle des points empiriques par **moindres carrés pondérés**. Les classes contenant beaucoup de paires sont plus fiables et celles où $\gamma$ est petit ont une variance plus faible, d'où les poids (de Cressie) $|N(h)|/\gamma_{\text{modèle}}(h)^2$. En notant $N_k$ le nombre de paires de la classe $k$, on minimise $\sum_k N_k\big(\hat\gamma_k/\gamma_k(\theta)-1\big)^2$.
 
 ```python hide-code
 def gamma_sph(h, c0, c, a):
@@ -206,7 +206,7 @@ ax.scatter(emp["h"], emp["gamma"], s=np.sqrt(emp["paires"]) * 3, color="#444444"
 for (nom, f), couleur in zip(MODELES.items(), [AQUA, ORANGE, VIOLET]):
     ax.plot(hh, f(hh, *ajustements[nom]), color=couleur, lw=2, label=nom)
 ax.axhline(z.var(ddof=1), color="#999999", lw=0.8, ls="--")
-ax.annotate("variance empirique des données", (50, z.var(ddof=1)), xytext=(-4, 4), textcoords="offset points", ha="right", fontsize=8, color="#666666")
+ax.annotate("variance empirique des données", (0.5, z.var(ddof=1)), xytext=(4, 4), textcoords="offset points", ha="left", fontsize=8, color="#666666")
 ax.set_xlabel("distance h (km)"); ax.set_ylabel("semi-variance  γ(h)  (jours²)")
 ax.set_title("Variogramme empirique des délais de livraison et trois modèles ajustés")
 ax.set_xlim(0, 52); ax.set_ylim(0, None)
@@ -220,7 +220,7 @@ print("figure enregistrée")
 figure enregistrée
 ```
 
-![Variogramme empirique (points, taille proportionnelle au nombre de paires) et trois modèles ajustés. La ligne pointillée est la variance empirique des données, voisine du palier.](figures/ch09-variogramme.png)
+![Variogramme empirique (points, dont la taille croît avec le nombre de paires) et trois modèles ajustés. La ligne pointillée est la variance empirique des données, voisine du palier.](figures/ch09-variogramme.png)
 
 > 🧪 **La vérité terrain.** Les données sont simulées : nous connaissons la bonne réponse. C'est un champ de covariance exponentielle $C(h)=1{,}0\,e^{-h/12}$, soit un palier partiel $c=1{,}0$ et un paramètre $a=12$ (portée pratique 36 km), observé avec une **pépite** de $0{,}4$ (palier total $1{,}4$). Comparons avec la ligne « exponentiel » du tableau : le **palier total** est bien retrouvé (1,32 contre 1,4), mais la **pépite** est très sous-estimée (0,04 contre 0,4) et la **portée pratique** aussi (24 km contre 36 km). Ce qui est facile à estimer, c'est la variance totale ; ce qui est difficile, c'est sa répartition entre bruit de mesure et dépendance spatiale. La suite montre que ce n'est pas une particularité de notre tirage.
 
@@ -248,7 +248,7 @@ portee_pratique    36.0    28.92      15.88      52.00
 palier_total        1.4     1.38       1.05       1.63
 ```
 
-> ⚠️ **Ce qu'il faut retenir de cette expérience.** Sur 30 tirages, le palier total est estimé avec une assez bonne précision (médiane 1,38 pour une vérité de 1,4), mais la pépite varie de 0,10 à 0,54 (entre le 10e et le 90e percentile) et la portée pratique de 16 à 52 km, pour des vérités de 0,4 et 36 km. La **médiane** de la portée pratique (29 km) est elle-même inférieure à la vérité : l'ajustement a tendance à la sous-estimer. Notre tirage (pépite 0,04, portée 24 km) est dans la queue basse de la distribution, sans être aberrant. Même avec 200 points, les paramètres du variogramme sont donc **peu précis** : la pépite et la portée sont particulièrement difficiles à identifier, parce que l'une et l'autre se jouent dans les toutes premières classes de distance, qui contiennent peu de paires. Ce n'est pas un défaut du programme, c'est la nature du problème. Deux conséquences pratiques : (1) ne jamais donner un variogramme ajusté comme un fait certain, (2) comme nous le verrons, le **krigeage** est heureusement assez peu sensible aux petites erreurs de variogramme.
+> ⚠️ **Ce qu'il faut retenir de cette expérience.** Sur 30 tirages, le palier total est estimé avec une assez bonne précision (médiane 1,38 pour une vérité de 1,4), mais la pépite varie de 0,10 à 0,54 (entre le 10e et le 90e percentile) et la portée pratique de 16 à 52 km, pour des vérités de 0,4 et 36 km. La **médiane** de la portée pratique (29 km) est elle-même inférieure à la vérité : l'ajustement a tendance à la sous-estimer. La pépite de notre tirage (0,04) est dans la queue basse de la distribution ; sa portée (24 km), un peu sous la médiane, est tout à fait ordinaire. Même avec 200 points, les paramètres du variogramme sont donc **peu précis** : la pépite et la portée sont particulièrement difficiles à identifier, parce que l'une et l'autre se jouent dans les toutes premières classes de distance, qui contiennent peu de paires. Ce n'est pas un défaut du programme, c'est la nature du problème. Deux conséquences pratiques : (1) ne jamais donner un variogramme ajusté comme un fait certain, (2) comme nous le verrons, le **krigeage** est heureusement assez peu sensible aux petites erreurs de variogramme.
 
 ### 9.3.4 Le krigeage : la meilleure moyenne pondérée
 
@@ -268,9 +268,9 @@ La contrainte $\sum\lambda_i=1$ garantit que le prédicteur est **sans biais** q
 >
 > (Pour la variance : $\Gamma\lambda=\gamma_0-m\mathbf 1$ donne $\lambda^\top\Gamma\lambda=\lambda^\top\gamma_0-m$, donc $\sigma_K^2=2\lambda^\top\gamma_0-(\lambda^\top\gamma_0-m)=\lambda^\top\gamma_0+m$.)
 
-Trois choses à remarquer dans ce système. (1) Les poids dépendent **des distances entre les points de mesure** (la matrice $\Gamma$, qui sait que deux points voisins sont redondants) *et* de la distance de chaque point à la cible ($\gamma_0$) : on n'est pas une simple pondération par l'inverse de la distance. (2) La variance de krigeage $\sigma_K^2$ ne dépend **que de la géométrie et du variogramme**, pas des valeurs mesurées. (3) Le système est linéaire de taille $(n+1)$ : un seul appel à `numpy.linalg.solve`.
+Trois choses à remarquer dans ce système. (1) Les poids dépendent **des distances entre les points de mesure** (la matrice $\Gamma$, qui sait que deux points voisins sont redondants) *et* de la distance de chaque point à la cible ($\gamma_0$) : c'est plus qu'une simple pondération par l'inverse de la distance. (2) La variance de krigeage $\sigma_K^2$ ne dépend **que de la géométrie et du variogramme**, pas des valeurs mesurées. (3) Le système est linéaire de taille $(n+1)$ : un seul appel à `numpy.linalg.solve`.
 
-**Un exemple à la main.** Prenons le cas le plus simple : une dimension, un variogramme **linéaire** $\gamma(h)=h$, deux points de mesure à $x=0$ (valeur 10) et $x=3$ (valeur 16), et une cible à $x=1$. Alors $\Gamma=\begin{pmatrix}0&3\\3&0\end{pmatrix}$ et $\gamma_0=(1,2)^\top$. Le système s'écrit $3\lambda_2+m=1$, $3\lambda_1+m=2$, $\lambda_1+\lambda_2=1$. En soustrayant les deux premières équations, $3(\lambda_1-\lambda_2)=1$, donc $\lambda_1=\tfrac23$, $\lambda_2=\tfrac13$ et $m=0$. La prédiction vaut $\tfrac23\times10+\tfrac13\times16=12$ et la variance $\lambda^\top\gamma_0+m=\tfrac23+\tfrac23+0=\tfrac43$. Ce résultat porte un enseignement : **dans ce cas particulier, le krigeage est l'interpolation linéaire** (de 10 à 16 en trois km, soit 12 à 1 km). Vérifions-le en quelques lignes : le système bordé se construit par blocs et se résout d'un seul appel.
+**Un exemple à la main.** Prenons le cas le plus simple : une dimension, un variogramme **linéaire** $\gamma(h)=h$, deux points de mesure à $x=0$ (valeur 10) et $x=3$ (valeur 16), et une cible à $x=1$. Alors $\Gamma=\begin{pmatrix}0&3\\3&0\end{pmatrix}$ et $\gamma_0=(1,2)^\top$. Le système s'écrit $3\lambda_2+m=1$, $3\lambda_1+m=2$, $\lambda_1+\lambda_2=1$. En soustrayant la première équation de la deuxième, $3(\lambda_1-\lambda_2)=1$, donc $\lambda_1=\tfrac23$, $\lambda_2=\tfrac13$ et $m=0$. La prédiction vaut $\tfrac23\times10+\tfrac13\times16=12$ et la variance $\lambda^\top\gamma_0+m=\tfrac23+\tfrac23+0=\tfrac43$. Ce résultat porte un enseignement : **dans ce cas particulier, le krigeage est l'interpolation linéaire** (de 10 à 16 en trois km, soit 12 à 1 km). Vérifions-le en quelques lignes : le système bordé se construit par blocs et se résout d'un seul appel.
 
 ```python hide
 def krigeage_ordinaire(coords, z, cibles, modele, params):
@@ -345,7 +345,7 @@ Les poids les plus forts reviennent aux livraisons **les plus proches** de la ci
 
 ### 9.3.5 Une carte de prédiction et une carte d'incertitude
 
-Prédisons maintenant en chacun des 625 points d'une grille régulière (le jeu `verite` contient aussi le **vrai** champ en ces points, grâce à la simulation) et comparons à trois alternatives : la **moyenne globale**, la méthode de l'**inverse de la distance au carré** (IDW, une moyenne pondérée sans variogramme) et le krigeage.
+Prédisons maintenant en chacun des 625 points d'une grille régulière (le jeu `verite` contient aussi le **vrai** champ en ces points, grâce à la simulation) et comparons trois méthodes : la **moyenne globale**, la méthode de l'**inverse de la distance au carré** (IDW, une moyenne pondérée sans variogramme) et le krigeage.
 
 ```python hide-code
 grille = verite[["x", "y"]].to_numpy()
@@ -548,9 +548,9 @@ print("figure enregistrée")
 figure enregistrée
 ```
 
-![À gauche : variogramme des délais sans tendance (vert), avec une tendance linéaire ajoutée (rouge, qui ne se stabilise pas), et après retrait de la tendance par régression (bleu). À droite : variogrammes directionnels est-ouest et nord-sud, comparés au variogramme toutes directions confondues.](figures/ch09-limites-variogramme.png)
+![À gauche : variogramme des délais sans tendance (vert, presque caché sous le bleu), avec une tendance linéaire ajoutée (rouge, qui ne se stabilise pas), et après retrait de la tendance par régression (bleu). À droite : variogrammes directionnels est-ouest et nord-sud, comparés au variogramme toutes directions confondues.](figures/ch09-limites-variogramme.png)
 
-À gauche, la tendance non retirée fait monter le variogramme bien au-delà du palier (de 0,84 à 3,29 entre 8 et 67 km), alors que le retrait de la tendance par régression redonne une courbe presque identique à celle sans tendance. La régression retrouve d'ailleurs la tendance ajoutée : une pente de 0,042 jour par km vers l'est pour 0,04 en vérité, et une pente nulle (−0,003) vers le nord. À droite, les deux directions **ne sont pas superposées** : la courbe nord-sud est au-dessus de la courbe est-ouest à toutes les distances. Faut-il y voir de l'**anisotropie** ? Avec des données réelles, on ne peut pas le savoir d'emblée : des variogrammes directionnels sont calculés sur des secteurs d'angle étroits, donc sur **moins de paires**, et sont bruités. La bonne démarche est de **calibrer** ce que le hasard seul produit. Résumons l'écart par un rapport moyen $\gamma_{\text{N-S}}/\gamma_{\text{E-O}}$ sur les classes de distance, puis calculons le même rapport sur 60 jeux simulés **isotropes** (le même processus, 60 autres graines).
+À gauche, la tendance non retirée fait monter le variogramme bien au-delà du palier (de 0,84 à 3,29 entre 8 et 67 km), alors que le retrait de la tendance par régression redonne une courbe presque identique à celle sans tendance. La régression retrouve d'ailleurs la tendance ajoutée : une pente de 0,042 jour par km vers l'est pour 0,04 en vérité, et une pente presque nulle (−0,003) vers le nord. À droite, les deux directions **ne sont pas superposées** : la courbe nord-sud est au-dessus de la courbe est-ouest à toutes les distances. Faut-il y voir de l'**anisotropie** ? Avec des données réelles, on ne peut pas le savoir d'emblée : des variogrammes directionnels sont calculés sur des secteurs d'angle étroits, donc sur **moins de paires**, et sont bruités. La bonne démarche est de **calibrer** ce que le hasard seul produit. Résumons l'écart par un rapport moyen $\gamma_{\text{N-S}}/\gamma_{\text{E-O}}$ sur les classes de distance, puis calculons le même rapport sur 60 jeux simulés **isotropes** (le même processus, 60 autres graines).
 
 ```python hide-code
 def rapport_ns_eo(c, zz):

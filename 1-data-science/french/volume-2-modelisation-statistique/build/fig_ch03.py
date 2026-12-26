@@ -68,7 +68,7 @@ def acp_2d():
     for lab, (x, y) in zip("ABCDE", X):
         ax.annotate(lab, (x, y), textcoords="offset points", xytext=(-9, 5), color=ENCRE2, fontsize=10)
     ax.scatter(*m, marker="+", color=style.ENCRE, s=90, zorder=5)
-    ax.annotate("axe 1 : 90 % de la variance", (m[0] - 2.2 * V[0, 0], m[1] - 2.2 * V[1, 0]), xytext=(14, -22),
+    ax.annotate("axe 1 : 90 % de la variance", (m[0] - 2.2 * V[0, 0], m[1] - 2.2 * V[1, 0]), xytext=(6, -44),
                 textcoords="offset points", color=BLEU, fontsize=9)
     ax.annotate("axe 2 : 10 %", (m[0] + 1.9 * V[0, 1], m[1] + 1.9 * V[1, 1]), xytext=(6, 4),
                 textcoords="offset points", color=VIOLET, fontsize=9)
@@ -311,8 +311,8 @@ def segments_clients():
     for j, coul in enumerate([BLEU, ORANGE, AQUA, VIOLET]):
         ax.scatter(*T[r["groupes"] == j].T, s=7, color=coul, alpha=0.55, edgecolor="none")
         cx, cy = T[r["groupes"] == j].mean(axis=0)
-        ax.text(cx, cy, str(j + 1), color="white", fontsize=11, fontweight="bold", ha="center", va="center",
-                bbox=dict(boxstyle="circle,pad=0.3", fc=coul, ec="white"))
+        ax.text(cx, cy, str(j), color="white", fontsize=11, fontweight="bold", ha="center", va="center",
+                bbox=dict(boxstyle="circle,pad=0.3", fc=coul, ec="white"))     # mêmes numéros de segment que dans le texte
     ax.set_xlabel("composante principale 1"); ax.set_ylabel("composante principale 2")
     ax.set_title("Quatre segments tracés dans un nuage continu")
     style.save(fig, "ch03-segments-clients.png")
@@ -351,7 +351,8 @@ def ca_carte():
         # étiquettes : on alterne au-dessus / au-dessous en suivant l'ordre des abscisses
         for rang, (nom, x, y, coul, marque) in enumerate(sorted(pts, key=lambda t: t[1])):
             dy = 11 if rang % 2 == 0 else -17
-            decal = {"Boutique": (0, 12), "Autre": (-6, 12), "Ville B": (-34, 0), "Ville C": (22, 9), "Site": (20, -15)} if cn == "ville" else {}
+            decal = ({"Boutique": (0, 12), "Autre": (-24, -4), "Ville B": (4, 12), "Ville C": (22, 9), "Site": (20, -15)} if cn == "ville"
+                     else {"T2 petit": (-24, 11), "Site": (12, 12), "T3 grand": (10, -18)})
             ax.annotate(nom, (x, y), xytext=decal.get(nom, (0, dy)), textcoords="offset points", ha="center", color=coul,
                         fontsize=9, fontweight="bold" if marque == "o" else "normal", bbox=boite, zorder=4)
         ax.axhline(0, color=style.AXE, lw=0.8); ax.axvline(0, color=style.AXE, lw=0.8)
@@ -380,7 +381,7 @@ def acm_carte():
     couleurs = {"canal_acquisition": BLEU, "tranche_panier": VIOLET, "offre_bienvenue": ORANGE, "rachat_12m": AQUA,
                 "tranche_age": ROUGE, "ville": MUET}
     fig, ax = plt.subplots(figsize=(8.6, 5.8))
-    deplace = {"offre=0": (-48, 8), "offre=1": (-48, -14), "rachat=0": (6, 6), "rachat=1": (6, -14), "Site": (8, -16), "âge 30-39": (-78, 6)}
+    deplace = {"offre=0": (-48, 8), "offre=1": (-48, -14), "rachat=0": (6, 6), "rachat=1": (6, -14), "Site": (8, -16), "âge 30-39": (-78, 6), "Boutique": (6, -16)}
     for m, (x, y), fam in zip(D.columns, G, famille):
         coul = couleurs[fam]
         if fam == "ville":
@@ -419,7 +420,7 @@ def lda_frontieres():
         ax.set_xlabel("commandes par an (standardisé)")
         ax.grid(False)
     axes[0].set_ylabel("panier moyen (standardisé)")
-    for k, (x, y, nom) in enumerate([(-1.0, -1.44, "occasionnelles"), (1.7, -1.35, "fidèles"), (-0.2, 3.5, "cadeaux")]):
+    for k, (x, y, nom) in enumerate([(-1.0, -1.44, "occasionnelles"), (1.7, -1.35, "fidèles"), (-0.75, 3.5, "cadeaux")]):
         axes[1].text(x, y, nom, color=couleurs[k], fontsize=9, fontweight="bold", ha="center")
     plt.tight_layout()
     style.save(fig, "ch03-lda-frontieres.png")

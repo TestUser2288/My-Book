@@ -375,7 +375,7 @@ print(pd.DataFrame({"coef": m_riche.params, "OR": np.exp(m_riche.params), "IC95 
                     "p": m_riche.pvalues}).round(3).to_string())
 print()
 print("répondants :", int(m_riche.nobs), "| AIC modèle de base :", round(m_base.aic, 1), "| AIC modèle avec notes :", round(m_riche.aic, 1))
-print("écart-types des notes :", repondants[["note_produits", "note_service"]].std().round(2).to_dict())
+print("écarts-types des notes :", repondants[["note_produits", "note_service"]].std().round(2).to_dict())
 print("OR de l'offre, sur ces mêmes répondants : sans les notes =", round(float(np.exp(m_base.params["offre_bienvenue"])), 3), "| avec les notes =", round(float(np.exp(m_riche.params["offre_bienvenue"])), 3))
 ```
 <!--sortie-->
@@ -390,7 +390,7 @@ note_produits     0.764  2.148     1.781      2.589  0.000
 note_service      0.420  1.522     1.285      1.803  0.000
 
 répondants : 1212 | AIC modèle de base : 1652.3 | AIC modèle avec notes : 1545.2
-écart-types des notes : {'note_produits': 0.69, 'note_service': 0.73}
+écarts-types des notes : {'note_produits': 0.69, 'note_service': 0.73}
 OR de l'offre, sur ces mêmes répondants : sans les notes = 1.749 | avec les notes = 1.834
 ```
 
@@ -1911,7 +1911,7 @@ rapports sans décalage (B/A, C/A)         : [0.4, 1.333]
 
 ### Corrigé 2.7
 
-(a) $\hat\phi=X^2/(n-p)=540/(305-5)=1{,}8$. (b) L'erreur-type corrigée est $0{,}12\times\sqrt{1{,}8}=0{,}161$, et $z=0{,}30/0{,}161=1{,}86$ au lieu de $2{,}5$. La p-valeur passe de $0{,}012$ à $0{,}063$ : l'effet est **significatif** à 5 % avec la loi de Poisson, mais **ne l'est plus** après correction. C'est exactement le danger de la surdispersion non corrigée.
+(a) $\hat\phi=X^2/(n-p)=540/(305-5)=1{,}8$. (b) L'erreur-type corrigée est $0{,}12\times\sqrt{1{,}8}=0{,}161$, et $z=0{,}30/0{,}161=1{,}86$ au lieu de $2{,}5$. La p-valeur passe de $0{,}012$ à $0{,}062$ : l'effet est **significatif** à 5 % avec la loi de Poisson, mais **ne l'est plus** après correction. C'est exactement le danger de la surdispersion non corrigée.
 
 ```python
 phi = 540 / (305 - 5)
@@ -1985,7 +1985,7 @@ C(ville)[T.Ville D]  1.062     0.774      1.457
 C(ville)[T.Ville E]  1.023     0.773      1.354
 ```
 
-La ville n'améliore pas le modèle : $\Delta D=1{,}13$ pour 5 degrés de liberté ($p=0{,}95$, un résultat parfaitement banal si la ville n'a aucun effet). L'AIC **se dégrade** (de 2 720,8 à 2 729,7) et le BIC encore davantage (de 2 748,8 à 2 785,7) : les cinq paramètres de plus ne rapportent presque rien en vraisemblance. Les rapports de cotes de toutes les villes par rapport à la ville de référence (Autre) sont compris entre 0,90 et 1,06, avec des intervalles de confiance qui contiennent tous 1. **Conclusion : la ville n'a pas d'effet détectable sur le rachat**, et l'on garde le modèle sans elle. (Nous verrons plus bas que, dans la simulation, la ville n'a effectivement aucun rôle.)
+La ville n'améliore pas le modèle : $\Delta D=1{,}13$ pour 5 degrés de liberté ($p=0{,}95$, un résultat parfaitement banal si la ville n'a aucun effet). L'AIC **se dégrade** (de 2 720,8 à 2 729,7) et le BIC encore davantage (de 2 748,8 à 2 785,7) : les cinq paramètres de plus ne rapportent presque rien en vraisemblance. Les rapports de cotes de toutes les villes par rapport à la ville de référence (Autre) sont compris entre 0,90 et 1,06, avec des intervalles de confiance qui contiennent tous 1. **Conclusion : la ville n'a pas d'effet détectable sur le rachat**, et l'on garde le modèle sans elle. (Dans la simulation, la ville n'a effectivement aucun rôle : elle est tirée au hasard, indépendamment de tout le reste.)
 
 ### Corrigé 2.11
 
@@ -2016,7 +2016,7 @@ seuil 0,50            : sensibilité = 0.663 | spécificité = 0.620 | J = 0.283
 part de rachat dans l'échantillon : 0.505
 ```
 
-Le seuil de Youden est de **0,57** : sensibilité 0,526, spécificité 0,772, $J=0{,}298$. Au seuil de 0,5, $J=0{,}283$. Le gain est minuscule : la surface de $J$ est très plate autour de son maximum. Gardez deux idées en tête. (1) Un seuil « optimal » choisi sur les données qui ont servi à l'ajuster est un peu optimiste (2.2.8). (2) L'indice de Youden donne le même poids aux deux types d'erreur ; dans la pratique, le bon seuil dépend de leurs **coûts** (ici : relancer inutilement un client coûte peu, laisser partir un client précieux coûte cher).
+Le seuil de Youden est de **0,57** : sensibilité 0,526, spécificité 0,772, $J=0{,}298$. Au seuil de 0,5, $J=0{,}283$. Le gain est minuscule : la courbe de $J$ est très plate autour de son maximum. Gardez deux idées en tête. (1) Un seuil « optimal » choisi sur les données qui ont servi à l'ajuster est un peu optimiste (2.2.8). (2) L'indice de Youden donne le même poids aux deux types d'erreur ; dans la pratique, le bon seuil dépend de leurs **coûts** (ici : relancer inutilement un client coûte peu, laisser partir un client précieux coûte cher).
 
 ### Corrigé 2.12
 
