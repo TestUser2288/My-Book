@@ -21,7 +21,7 @@ from scipy.special import expit
 
 **Objectif.** Voir le « problème fondamental » sur un petit tableau où l'on connaît, exceptionnellement, les deux dépenses potentielles de chaque client, puis calculer l'ATE, l'ATT, l'ATU et la décomposition de la différence naïve.
 
-**Étape 1 — le tableau et les trois effets moyens.**
+**Étape 1 — le tableau et les effets individuels.**
 
 ```python
 import itertools
@@ -548,7 +548,7 @@ témoins distincts utilisés : 814 (un même témoin sert en moyenne 2.3 fois)
 effet estimé par appariement (ATT) : 14.41 $   | ATT vrai : 16.64
 ```
 
-**Étape 4 — l'incertitude par bootstrap** : on refait *toute* la procédure (estimation du score comprise) sur chaque échantillon rééchantillonné.
+**Étape 4 — l'incertitude par bootstrap** : on refait *toute* la procédure (estimation du score comprise) sur chaque échantillon rééchantillonné. Pour l'appariement au plus proche voisin, le bootstrap n'est qu'une approximation (Abadie et Imbens, 2008 ; voir la section 7.2.3 du livre) : lisez l'intervalle comme un ordre de grandeur.
 
 ```python
 def ps_et_appariement(df):
@@ -604,11 +604,11 @@ canal = Site         -0.204                  0.041
 canal = Boutique     -0.118                 -0.028
 ```
 
-*Lecture.* 1 843 traités sur 1 850 sont appariés ; l'ATT estimé est de 14,4 \$ (vrai : 16,6 \$) avec un intervalle bootstrap de 6,6 à 20,2 \$ ; après appariement, toutes les SMD sont inférieures à 0,05.
+*Lecture.* 1 843 traités sur 1 850 sont appariés ; l'ATT estimé est de 14,4 \$ (vrai : 16,6 \$) avec un intervalle bootstrap de 6,6 à 20,2 \$ ; après appariement, toutes les SMD sont inférieures à 0,05 en valeur absolue.
 
 ### Application 7.7 — Pondération, estimateur doublement robuste et confusion mal mesurée (sections 7.2.4 à 7.2.6)
 
-**Objectif.** Estimer l'ATE et l'ATT par pondération par l'inverse du score (IPW), vérifier les poids, construire l'estimateur doublement robuste, le mettre à l'épreuve en rendant l'un des deux modèles faux, et mesurer l'effet d'un facteur de confusion mal mesuré. On réutilise les objets des applications 7.2 et 7.6.
+**Objectif.** Estimer l'ATE et l'ATT par pondération par l'inverse du score (IPW), vérifier les poids, construire l'estimateur doublement robuste, le mettre à l'épreuve en rendant faux l'un des deux modèles, ou les deux, et mesurer l'effet d'un facteur de confusion mal mesuré. On réutilise les objets des applications 7.2 et 7.6.
 
 **Étape 1 — IPW : ATE (Horvitz-Thompson et version normalisée) et ATT.**
 
@@ -696,7 +696,7 @@ canal = Site         -0.204         -0.001
 canal = Boutique     -0.118          0.004
 ```
 
-**Étape 4 — l'estimateur doublement robuste, mis à l'épreuve.** On rend volontairement faux l'un des deux modèles (résultat sans covariables, ou score constant).
+**Étape 4 — l'estimateur doublement robuste, mis à l'épreuve.** On rend volontairement faux l'un des deux modèles, ou les deux (résultat sans covariables, score constant).
 
 ```python
 X = np.column_stack([np.ones(len(d)), d["age"], (d["canal"] == "Réseaux"), (d["canal"] == "Site"), d["engagement"]]).astype(float)
@@ -1015,7 +1015,7 @@ avec tendance linéaire propre au groupe traité : effet = 0.185  (erreur-type 0
 (le même modèle sur les données initiales, où il n'était pas nécessaire : effet = 0.181, erreur-type 0.062)
 ```
 
-*Lecture.* La DiD en logarithme vaut 0,138 (+14,8 % ; vérité : 0,15 soit +16,2 %). Avec des tendances non parallèles, l'estimation passe à 0,315, le double de la vérité, alors que son erreur-type reste de 0,031 : c'est l'étude d'événement (2 mois « avant » sur 17 déjà significatifs) et le placebo (rapport +2,3) qui donnent l'alerte.
+*Lecture.* La DiD en logarithme vaut 0,138 (+14,8 % ; vérité : 0,15 soit +16,2 %). Avec des tendances non parallèles, l'estimation passe à 0,315, environ le double de la vérité, alors que son erreur-type reste de 0,031 : c'est l'étude d'événement (2 mois « avant » sur 17 déjà significatifs) et le placebo (rapport +2,3) qui donnent l'alerte.
 
 ### Application 7.9 — La variable instrumentale : Wald, 2SLS, complaisants, instrument faible (section 7.4)
 
@@ -1256,7 +1256,7 @@ IV avec exclusion violée : effet = 64.2 $  (erreur-type 3.8, IC 95 % : [57 ; 72
 biais théorique : effet direct / première étape = 15 / 0.372 = 40.3 $
 ```
 
-*Lecture.* La régression ordinaire donne 41,9 \$ (biaisée par la passion) ; Wald et 2SLS donnent 23,7 et 23,8 \$ (vérité : 25 \$) avec une erreur-type de 3,8 \$ contre 1,4 \$. Avec un instrument faible (F = 9,2), l'intervalle va de −51 à +81 \$ ; si le rappel contenait un bon de réduction (exclusion violée), l'estimation passe à 64,2 \$ pour une vérité de 25 \$.
+*Lecture.* La régression ordinaire donne 41,9 \$ (biaisée par la passion) ; Wald et 2SLS donnent 23,7 et 23,8 \$ (vérité : 25 \$) avec une erreur-type de 3,8 \$ contre 1,4 \$. Avec un instrument faible (F = 9,2), l'intervalle va de −51 à +81 \$ ; si le rappel contenait un bon de réduction (exclusion violée), l'estimation passerait à 64,2 \$ pour une vérité de 25 \$.
 
 **Pour aller plus loin.** Faites varier `force` dans `iv(force=...)` et tracez la largeur de l'intervalle en fonction de la statistique F.
 
@@ -1309,7 +1309,7 @@ Dans le panel, ne gardez que les 12 villes témoins, et attribuez **au hasard** 
 
 ### Exercice 7.9 ⭐⭐ — instrument à la main (section 7.4.3 du livre)
 
-Dans une étude, on observe : avec l'instrument ($Z=1$), 60 % des clients suivent le compte et la dépense moyenne est de 52 \$ ; sans ($Z=0$), 30 % le suivent et la dépense moyenne est de 46 \$. (a) Calculez l'estimateur de Wald. (b) Quelle proportion de complaisants peut-on au mieux estimer ? (c) Si l'instrument avait en réalité un effet direct de 1,5 \$ sur la dépense, de combien l'estimation serait-elle faussée ?
+Dans une étude, on observe : avec l'instrument ($Z=1$), 60 % des clients suivent le compte et la dépense moyenne est de 52 \$ ; sans ($Z=0$), 30 % le suivent et la dépense moyenne est de 46 \$. (a) Calculez l'estimateur de Wald. (b) Quelle proportion de complaisants peut-on estimer, et sous quelle hypothèse ? (c) Si l'instrument avait en réalité un effet direct de 1,5 \$ sur la dépense, de combien l'estimation serait-elle faussée ?
 
 ### Exercice 7.10 ⭐⭐⭐ — démonstration (section 7.4.3 du livre)
 
@@ -1483,7 +1483,7 @@ IPW, scores dans [0,1 ; 0,9] : 14.73   (ATE vrai de ce sous-échantillon : 15.59
 
 ### Corrigé 7.7
 
-(a) En niveau : $(150-120)-(92-80)=30-12=18$ milliers de \$. (b) En logarithme : $\ln(150/120)-\ln(92/80)=\ln1{,}25-\ln1{,}15=0{,}2231-0{,}1398=0{,}0833$ (le code donne 0,0834, sans l'arrondi intermédiaire), soit un effet relatif d'environ $+8{,}7\,\%$ ($e^{0{,}0833}-1$). Les villes traitées auraient crû de $25\,\%$ ; les témoins de $15\,\%$ ; sans campagne, les traitées auraient crû de $15\,\%$ aussi, soit $138$, ce qui donne un effet de $150-138=12$ milliers, et non 18. (c) Si le chiffre d'affaires évolue en **pourcentage**, les tendances parallèles sont plausibles **en logarithme** : l'effet de 18 milliers en niveau surestime l'effet réel (il suppose que la ville traitée, plus grosse, aurait crû de $12$ milliers comme la petite, alors qu'une croissance de $15\,\%$ sur 120 fait $18$ : la hausse « naturelle » des grandes villes est plus grande en niveau).
+(a) En niveau : $(150-120)-(92-80)=30-12=18$ milliers de \$. (b) En logarithme : $\ln(150/120)-\ln(92/80)=\ln1{,}25-\ln1{,}15=0{,}2231-0{,}1398=0{,}0833$ (le code donne 0,0834, sans l'arrondi intermédiaire), soit un effet relatif d'environ $+8{,}7\,\%$ ($e^{0{,}0833}-1$). Les villes traitées ont crû de $25\,\%$, les témoins de $15\,\%$ ; sans campagne, les traitées auraient crû de $15\,\%$ aussi, soit $138$, ce qui donne un effet de $150-138=12$ milliers, et non 18. (c) Si le chiffre d'affaires évolue en **pourcentage**, les tendances parallèles sont plausibles **en logarithme** : l'effet de 18 milliers en niveau surestime l'effet réel (il suppose que la ville traitée, plus grosse, aurait crû de $12$ milliers comme la petite, alors qu'une croissance de $15\,\%$ sur 120 fait $18$ : la hausse « naturelle » des grandes villes est plus grande en niveau).
 
 ```python
 a_b, a_a, t_b, t_a = 80, 92, 120, 150
@@ -1524,15 +1524,15 @@ seuil de Student (11 ddl)    : 4.7% de « découvertes »
 
 ### Corrigé 7.9
 
-(a) $\hat\beta=\dfrac{52-46}{0{,}60-0{,}30}=\dfrac{6}{0{,}3}=20$ \$. (b) La part de **complaisants** est $\pi=0{,}60-0{,}30=30\,\%$ (sous la monotonie) : l'effet de 20 \$ est l'effet **pour ces 30 %** de clients. (c) Un effet direct $\gamma_Z=1{,}5$ ajouterait $1{,}5$ à la forme réduite ($6\to7{,}5$) sans changer la première étape : l'estimation deviendrait $7{,}5/0{,}3=25$, soit un biais de $\gamma_Z/\pi=1{,}5/0{,}3=5$ \$.
+(a) $\hat\beta=\dfrac{52-46}{0{,}60-0{,}30}=\dfrac{6}{0{,}3}=20$ \$. (b) La part de **complaisants** est $\pi=0{,}60-0{,}30=30\,\%$ (sous la monotonie) : l'effet de 20 \$ est l'effet **pour ces 30 %** de clients. (c) La forme réduite observée (6) contiendrait un effet direct $\gamma_Z=1{,}5$ qui ne passe pas par le suivi du compte : seuls $6-1{,}5=4{,}5$ viendraient du suivi. L'effet réel serait $4{,}5/0{,}3=15$ \$, et l'estimation de 20 \$ serait trop élevée de $\gamma_Z/\pi=1{,}5/0{,}3=5$ \$.
 
 ```python
 pi, rho = 0.60 - 0.30, 52 - 46
-print(f"Wald = {rho / pi:.1f} | avec effet direct de 1,5 : {(rho + 1.5) / pi:.1f} | biais = {1.5 / pi:.1f}")
+print(f"Wald = {rho / pi:.1f} | effet réel si l'effet direct vaut 1,5 : {(rho - 1.5) / pi:.1f} | biais = {1.5 / pi:.1f}")
 ```
 <!--sortie-->
 ```text
-Wald = 20.0 | avec effet direct de 1,5 : 25.0 | biais = 5.0
+Wald = 20.0 | effet réel si l'effet direct vaut 1,5 : 15.0 | biais = 5.0
 ```
 
 
