@@ -1,6 +1,6 @@
 # Chapitre 9 : ➕ Statistique spatiale — exercices et applications
 
-> 🧭 Ce chapitre du cahier accompagne le chapitre 9 du livre. Il contient le **code complet** que le livre exécute « en coulisses » (sept applications guidées, qui reconstruisent pas à pas les distances, les indices de Moran et de Geary, le variogramme, le krigeage et les processus ponctuels) puis **douze exercices corrigés**. Aucune bibliothèque de cartographie : NumPy, SciPy, matplotlib (et `mgcv` en R pour un point de comparaison). Les données sont **simulées** et le décor est une **région fictive** (villes, zones et coordonnées inventées) ; les fichiers sont dans `donnees/` (`ch09-zones.csv`, `ch09-livraisons.csv`, `clients.csv`) et leurs générateurs dans `build/donnees_ch09.py`.
+> 🧭 Ce chapitre du cahier accompagne le chapitre 9 du livre. Il contient le **code complet** que le livre exécute « en coulisses » (sept applications guidées, qui reconstruisent pas à pas les distances, les indices de Moran et de Geary, le variogramme, le krigeage et les processus ponctuels) puis **douze exercices corrigés**. Aucune bibliothèque de cartographie : NumPy, SciPy, matplotlib (et `mgcv` en R pour un point de comparaison). Les données sont **simulées** et le décor est une **région fictive** (villes, zones et coordonnées inventées) ; les fichiers sont dans `donnees/` : `ch09-zones.csv` et `ch09-livraisons.csv`, produits par `build/donnees_ch09.py`, et le fichier `clients.csv` du volume.
 >
 > Le fichier est exécuté **d'un seul tenant, de haut en bas** : les fonctions définies dans une application servent dans les suivantes et dans les corrigés. Si vous travaillez dans un notebook, exécutez les cellules dans l'ordre.
 
@@ -180,11 +180,11 @@ plt.tight_layout()
 plt.savefig("figures/ch09-donnees-chapitre.png", dpi=200, bbox_inches="tight")
 ```
 
-**Pour aller plus loin.** Remplacez la distance à vol d'oiseau par une matrice de temps de trajet inventée (non symétrique) et recalculez la carte : quelles propriétés des distances sont indispensables aux outils du chapitre ?
+**Pour aller plus loin.** Remplacez la distance à vol d'oiseau par une matrice de temps de trajet inventée (non symétrique) et refaites les calculs : quelles propriétés des distances sont indispensables aux outils du chapitre ?
 
 ### Application 9.2 — Les ventes par zone : Moran, Geary et indices locaux (section 9.2)
 
-**Objectif.** Construire les matrices de voisinage, programmer l'indice de Moran (hand-check sur une grille $3\times3$), le tester par approximation normale et par permutations, mesurer sa sensibilité au choix de $W$, puis l'indice de Geary et les indices locaux (LISA) corrigés par Benjamini-Hochberg.
+**Objectif.** Construire les matrices de voisinage, programmer l'indice de Moran (vérifié à la main sur une grille $3\times3$), le tester par approximation normale et par permutations, mesurer sa sensibilité au choix de $W$, puis l'indice de Geary et les indices locaux (LISA) corrigés par Benjamini-Hochberg.
 
 **Étape 1 : la grille $3\times3$ et la standardisation par ligne.** Les coins ont 2 voisines, les bords 3, le centre 4 : $S_0=24$.
 
@@ -338,7 +338,7 @@ def moran_normal(y, W):
     return I, E, np.sqrt(var), (I - E) / np.sqrt(var)
 ```
 
-*Les fonctions de test, puis leur application aux deux variables :*
+*Le test par permutations, puis l'application des deux tests aux deux variables :*
 
 ```python
 def moran_permutations(y, W, B=9999, seed=1):
@@ -576,7 +576,7 @@ print("figure enregistrée")
 figure enregistrée
 ```
 
-**Pour aller plus loin.** Recommencez avec $\rho=0{,}5$ puis $\rho=0{,}95$ : comment évoluent $I$, le nombre de zones significatives et l'écart entre $z$ normal et p-valeur par permutations ?
+**Pour aller plus loin.** Recommencez avec $\rho=0{,}5$ puis $\rho=0{,}95$ : comment évoluent $I$, le nombre de zones significatives et l'écart entre la p-valeur normale et la p-valeur par permutations ?
 
 ### Application 9.3 — Quand l'espace trompe la régression (section 9.2.5)
 
@@ -791,7 +791,7 @@ def gamma_gau(h, c0, c, a):
     return np.where(h > 0, c0 + c * (1 - np.exp(-(h / a) ** 2)), 0.0)
 ```
 
-*Les moyens d'ajuster :*
+*La fonction d'ajustement :*
 
 ```python
 MODELES = {"sphérique": gamma_sph, "exponentiel": gamma_exp, "gaussien": gamma_gau}
@@ -841,7 +841,7 @@ ax.scatter(emp["h"], emp["gamma"], s=np.sqrt(emp["paires"]) * 3, color="#444444"
 for (nom, f), couleur in zip(MODELES.items(), [AQUA, ORANGE, VIOLET]):
     ax.plot(hh, f(hh, *ajustements[nom]), color=couleur, lw=2, label=nom)
 ax.axhline(z.var(ddof=1), color="#999999", lw=0.8, ls="--")
-ax.annotate("variance empirique des données", (50, z.var(ddof=1)), xytext=(-4, 4), textcoords="offset points", ha="right", fontsize=8, color="#666666")
+ax.annotate("variance empirique des données", (0.5, z.var(ddof=1)), xytext=(4, 4), textcoords="offset points", ha="left", fontsize=8, color="#666666")
 ax.set_xlabel("distance h (km)"); ax.set_ylabel("semi-variance  γ(h)  (jours²)")
 ax.set_title("Variogramme empirique des délais de livraison et trois modèles ajustés")
 ax.set_xlim(0, 52); ax.set_ylim(0, None)
@@ -1008,7 +1008,7 @@ corrélation entre l'écart-type de krigeage et la distance au point le plus pro
 écart-type moyen à moins de 8 km d'un bord : 0.779 | à l'intérieur : 0.770
 ```
 
-**Étape 11 : validation croisée honnête** (variogramme réajusté à chaque pli) : RMSE 1,097 ; 0,994 ; 0,969 ; variance des résidus standardisés 1,71 ; couverture 89,5 % au lieu de 95 %.
+**Étape 11 : validation croisée honnête** (variogramme réajusté à chaque pli) : RMSE 1,097 pour la moyenne, 0,994 pour l'IDW, 0,969 pour le krigeage ; variance des résidus standardisés 1,71 ; couverture 89,5 % au lieu de 95 %.
 
 ```python
 plis = liv["pli"].to_numpy()
@@ -1025,7 +1025,7 @@ for k in range(5):
     pred_cv["moyenne"][te] = z[tr].mean()
 ```
 
-*Les trois méthodes, pli par pli :*
+*Le tableau des erreurs et le contrôle des barres d'erreur :*
 
 ```python
 tab = pd.DataFrame({nom: {"RMSE (jours)": rmse(p, z), "biais moyen": float(np.mean(p - z))} for nom, p in pred_cv.items()}).T
@@ -1173,7 +1173,7 @@ COTE = 10.0                                  # fenêtre carrée de 10 km de côt
 AIRE = COTE ** 2                             # 100 km²
 ```
 
-*Les trois générateurs :*
+*Les générateurs aléatoire et agrégé :*
 
 ```python
 def distances(P, Q=None):
@@ -1194,7 +1194,7 @@ def semis_thomas(kappa, mu, sigma, rng):
     return pts[((pts >= 0) & (pts <= COTE)).all(axis=1)]         # on ne garde que ce qui tombe dans la fenêtre
 ```
 
-*Le tirage et la figure :*
+*Le générateur régulier, puis le tirage des trois semis :*
 
 ```python
 def semis_inhibition(n, rmin, rng):
@@ -1222,7 +1222,7 @@ agrégé (Thomas)          n =  75 points  (intensité estimée 0.75 par km²)
 régulier (inhibition)    n = 100 points  (intensité estimée 1.00 par km²)
 ```
 
-*(suite de la figure)*
+*La figure :*
 
 ```python
 BLEU, ORANGE, AQUA, VIOLET, ROUGE = "#2a78d6", "#eb6834", "#1baf7a", "#4a3aa7", "#e34948"
@@ -1285,7 +1285,7 @@ comptages par case du semis agrégé (4 x 4) :
  [ 0  0  0 14]]
 ```
 
-**Étape 3 : l'effet de bord sur le plus proche voisin.** La formule naïve sous-estime la moyenne (0,500 contre 0,523 simulé) ; celle de Donnelly colle à la simulation.
+**Étape 3 : l'effet de bord sur le plus proche voisin.** La formule naïve sous-estime la moyenne (0,500 contre 0,522 simulé) ; celle de Donnelly colle à la simulation.
 
 ```python
 def plus_proches(pts):
@@ -1479,7 +1479,7 @@ régulier (inhibition)        0.7            0.1023                   0.002    -
 
 ```python
 def semis_inhomogene(n, rng, etalement=2.5):
-    """100 points indépendants, mais avec une densité qui décroît du centre vers les bords."""
+    """n points indépendants, mais avec une densité qui décroît du centre vers les bords."""
     pts = []
     while len(pts) < n:
         p = rng.uniform(0, COTE, size=2)
@@ -1507,7 +1507,7 @@ comptages par case (4 x 4) :
  [ 1  8  5  1]]
 ```
 
-*Le test et le dessin :*
+*La figure :*
 
 ```python
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.2))
@@ -1537,12 +1537,13 @@ figure enregistrée
 
 ### Exercice 9.1 ⭐ — quel type de données ? (section 9.1.2 du livre)
 
-Pour chaque situation, dites s'il s'agit de données **géostatistiques**, **surfaciques** ou d'un **semis de points**, et nommez l'outil de ce chapitre qui répond à la question. (a) la gérante relève la **température** à l'intérieur de 40 entrepôts de stockage répartis dans la région et veut estimer la température dans un entrepôt qu'elle n'a pas visité. (b) Elle dispose du **taux de retour de colis** de chacun des 24 départements de la région et se demande si les départements voisins ont des taux semblables. (c) Elle a les **adresses** de tous ses clients d'un même quartier et se demande si elles se regroupent. (d) Un transporteur mesure le **délai de livraison** à 300 adresses et veut cartographier le délai moyen attendu sur toute la zone.
+Pour chaque situation, dites s'il s'agit de données **géostatistiques**, **surfaciques** ou d'un **semis de points**, et nommez l'outil de ce chapitre qui répond à la question. (a) La gérante relève la **température extérieure** devant 40 entrepôts de stockage répartis dans la région et veut l'estimer devant un entrepôt où aucun relevé n'a été fait. (b) Elle dispose du **taux de retour de colis** de chacun des 24 départements de la région et se demande si les départements voisins ont des taux semblables. (c) Elle a les **adresses** de tous ses clients d'un même quartier et se demande si elles se regroupent. (d) Un transporteur mesure le **délai de livraison** à 300 adresses et veut cartographier le délai moyen attendu sur toute la zone.
 
 
 ### Exercice 9.2 ⭐ — haversine à la main (section 9.1.3 du livre)
 
 Calculez à la main la distance entre la Ville C $(46{,}40^\circ\text{N};\,3{,}60^\circ\text{E})$ et la Ville D $(45{,}80^\circ\text{N};\,4{,}90^\circ\text{E})$ de la région fictive, en utilisant la latitude moyenne pour le facteur $\cos\varphi$. Comparez au résultat de la formule de haversine.
+
 ### Exercice 9.3 ⭐⭐ — Moran sur quatre zones (section 9.2.2 du livre)
 
 Quatre zones alignées A–B–C–D (chacune voisine de la précédente et de la suivante) ont pour valeurs $1,\,2,\,3,\,4$. (a) Calculez à la main l'indice de Moran avec les poids binaires, puis avec les poids standardisés par ligne. (b) Quelle est son espérance sous l'hypothèse nulle ? (c) Il n'y a que $4!=24$ façons de ranger ces valeurs sur les zones : calculez la distribution **exacte** de $I$ et la p-valeur de l'alignement observé.
@@ -1596,7 +1597,7 @@ Pour un processus de Thomas de densité de centres $\kappa$ et d'étalement $\si
 
 ### Corrigé 9.1
 
-(a) **Géostatistique** : la température existe en tout point de la région et on la mesure en 40 lieux ; on veut prédire ailleurs : variogramme et **krigeage**. (b) **Surfacique** : une valeur par zone, la question est la ressemblance entre zones voisines : matrice de poids et **indice de Moran** (avec 24 zones seulement, on teste par permutations et on indique la définition du voisinage). (c) **Semis de points** : ce sont les positions qui sont le phénomène ; on les compare au hasard complet avec les quadrats, le plus proche voisin et la fonction **$K$ de Ripley**, en pensant à la densité de population qui peut varier (9.4.5). (d) **Géostatistique** : un délai défini en tout point mesuré en 300 adresses ; **variogramme et krigeage** donnent la carte du délai attendu et une carte d'incertitude.
+(a) **Géostatistique** : la température extérieure existe en tout point de la région et on la mesure en 40 lieux ; on veut prédire ailleurs : variogramme et **krigeage**. (b) **Surfacique** : une valeur par zone, la question est la ressemblance entre zones voisines : matrice de poids et **indice de Moran** (avec 24 zones seulement, on teste par permutations et on indique la définition du voisinage). (c) **Semis de points** : ce sont les positions qui sont le phénomène ; on les compare au hasard complet avec les quadrats, le plus proche voisin et la fonction **$K$ de Ripley**, en pensant à la densité de population qui peut varier (9.4.5). (d) **Géostatistique** : un délai défini en tout point mesuré en 300 adresses ; **variogramme et krigeage** donnent la carte du délai attendu et une carte d'incertitude.
 
 ### Corrigé 9.2
 
@@ -1664,7 +1665,7 @@ La courbe est **croissante** (2,75 ; 3,17 ; 7,25 ; 8) et ne montre aucun palier 
 
 ### Corrigé 9.6
 
-(a) $\Gamma=\begin{pmatrix}0&2\\2&0\end{pmatrix}$ (car $\gamma(4)=2$) et $\gamma_0=(\gamma(1),\gamma(3))^\top=(0{,}5;\,1{,}5)^\top$. Les équations sont $2\lambda_2+m=0{,}5$, $2\lambda_1+m=1{,}5$ et $\lambda_1+\lambda_2=1$. En soustrayant, $2(\lambda_1-\lambda_2)=1$, donc $\lambda_1=0{,}75$, $\lambda_2=0{,}25$ et $m=0$. Prédiction : $0{,}75\times20+0{,}25\times30=22{,}5$, variance $\lambda^\top\gamma_0+m=0{,}75\times0{,}5+0{,}25\times1{,}5=0{,}75$. C'est l'interpolation linéaire (de 20 à 30 sur 4 km, soit 22,5 à 1 km). (b) **Non** : la variance de krigeage $\lambda^\top\gamma_0+m$ ne dépend que de la **géométrie** (les distances) et du variogramme, jamais des valeurs mesurées. Les poids sont identiques, donc la prédiction vaudrait $0{,}75\times0+0{,}25\times100=25$ et la variance resterait $0{,}75$. Le krigeage dit à quel point le *plan d'échantillonnage* est informatif, pas si les données observées sont « surprenantes ».
+(a) $\Gamma=\begin{pmatrix}0&2\\2&0\end{pmatrix}$ (car $\gamma(4)=2$) et $\gamma_0=(\gamma(1),\gamma(3))^\top=(0{,}5;\,1{,}5)^\top$. Les équations sont $2\lambda_2+m=0{,}5$, $2\lambda_1+m=1{,}5$ et $\lambda_1+\lambda_2=1$. En soustrayant la première de la deuxième, $2(\lambda_1-\lambda_2)=1$, donc $\lambda_1=0{,}75$, $\lambda_2=0{,}25$ et $m=0$. Prédiction : $0{,}75\times20+0{,}25\times30=22{,}5$, variance $\lambda^\top\gamma_0+m=0{,}75\times0{,}5+0{,}25\times1{,}5=0{,}75$. C'est l'interpolation linéaire (de 20 à 30 sur 4 km, soit 22,5 à 1 km). (b) **Non** : la variance de krigeage $\lambda^\top\gamma_0+m$ ne dépend que de la **géométrie** (les distances) et du variogramme, jamais des valeurs mesurées. Les poids sont identiques, donc la prédiction vaudrait $0{,}75\times0+0{,}25\times100=25$ et la variance resterait $0{,}75$. Le krigeage dit à quel point le *plan d'échantillonnage* est informatif, pas si les données observées sont « surprenantes ».
 
 ```python
 for valeurs in ([20.0, 30.0], [0.0, 100.0]):
@@ -1713,7 +1714,7 @@ with pd.option_context("display.float_format", "{:.3f}".format, "display.width",
 6 x 6      4            0.869              8.431           NaN    NaN
 ```
 
-La **corrélation augmente** avec l'agrégation (de 0,60 sur les 144 zones à 0,87 sur les 4 blocs de $6\times6$), l'**écart-type** des ventes diminue (de 13,5 à 8,4 : les moyennes de blocs lissent les fluctuations) et l'**indice de Moran** chute : de 0,62 à 0,57 (blocs de $2\times2$), à 0,29 ($3\times3$, soit 16 zones) puis à $-0{,}05$ ($4\times4$, soit 9 zones), à comparer à $-0{,}125$ sous le hasard pour 9 zones : à cette échelle, l'autocorrélation a pratiquement disparu (et avec 9 zones, un test aurait de toute façon très peu de puissance). Les mêmes personnes, les mêmes ventes, trois « résultats » différents selon le découpage : c'est le **problème de l'unité spatiale modifiable** (MAUP). Une corrélation calculée sur des zones n'est vraie que pour **ce découpage** : on ne peut pas la transposer à l'échelle des individus (sophisme écologique), ni à un autre découpage, sans précaution.
+La **corrélation augmente** avec l'agrégation (de 0,60 sur les 144 zones à 0,87 sur les 4 blocs de $6\times6$), l'**écart-type** des ventes diminue (de 13,5 à 8,4 : les moyennes de blocs lissent les fluctuations) et l'**indice de Moran** chute : de 0,62 à 0,57 (blocs de $2\times2$), à 0,29 ($3\times3$, soit 16 zones) puis à $-0{,}05$ ($4\times4$, soit 9 zones), à comparer à $-0{,}125$ sous le hasard pour 9 zones : à cette échelle, l'autocorrélation a pratiquement disparu (et avec 9 zones, un test aurait de toute façon très peu de puissance). Les mêmes personnes, les mêmes ventes, et un « résultat » différent pour chaque découpage : c'est le **problème de l'unité spatiale modifiable** (MAUP). Une corrélation calculée sur des zones n'est vraie que pour **ce découpage** : on ne peut pas la transposer à l'échelle des individus (sophisme écologique), ni à un autre découpage, sans précaution.
 
 ### Corrigé 9.8
 
@@ -1785,7 +1786,7 @@ nombre moyen de cases vides sur 5000 semis CSR : 0.0226 | part des semis avec au
 cases vides dans le semis agrégé : 7 sur 16
 ```
 
-(b) La simulation confirme le calcul (environ 0,025 case vide en moyenne). Le semis agrégé de 9.4 a **7 cases vides sur 16** : un événement quasi impossible sous le hasard, qui est un autre visage de l'agrégation. (Attention : ce semis compte 75 points et non 100, ce qui rend les cases vides un peu plus plausibles, sans changer la conclusion.)
+(b) La simulation confirme le calcul (0,023 case vide en moyenne, contre 0,025 par le calcul). Le semis agrégé de 9.4 a **7 cases vides sur 16** : un événement quasi impossible sous le hasard, qui est un autre visage de l'agrégation. (Attention : ce semis compte 75 points et non 100, ce qui rend les cases vides un peu plus plausibles, sans changer la conclusion.)
 
 ### Corrigé 9.11
 
@@ -1817,11 +1818,11 @@ print(pd.DataFrame({"h": h_moy, "gamma_moyen": g_moy, "erreur_type_moyenne": g_s
 47.503        1.405                0.037       1.381    1.719
 ```
 
-La moyenne sur 60 jeux colle au variogramme vrai à toutes les distances, à moins de 2,5 % près, et les écarts restent de l'ordre de l'erreur-type de la moyenne (colonne suivante) : rien ne montre de biais. Mais regardons la colonne des erreurs-types : elle **augmente avec la distance**. C'est la signature d'une corrélation forte entre classes de distance voisines et de grandes fluctuations d'un jeu à l'autre aux distances élevées : une moyenne de 60 jeux est précise, mais **un seul jeu** de données réelles est un tirage unique, d'où la dispersion observée en 9.3.3 sur les paramètres ajustés.
+La moyenne sur 60 jeux colle au variogramme vrai à toutes les distances, à moins de 2,5 % près, et les écarts restent de l'ordre de l'erreur-type de la moyenne (colonne `erreur_type_moyenne`) : rien ne montre de biais. Mais regardons la colonne des erreurs-types : elle **augmente avec la distance**. C'est la signature d'une corrélation forte entre classes de distance voisines et de grandes fluctuations d'un jeu à l'autre aux distances élevées : une moyenne de 60 jeux est précise, mais **un seul jeu** de données réelles est un tirage unique, d'où la dispersion observée en 9.3.3 sur les paramètres ajustés.
 
 ### Corrigé 9.12
 
-(a) Par définition, $K(r)=\int_0^r 2\pi s\,g(s)\,ds$ (le nombre moyen d'autres points à moins de $r$, divisé par $\lambda$, est l'intégrale de la fonction de corrélation de paires sur le disque). Donc $K(r)=\pi r^2+\dfrac{2\pi}{4\pi\kappa\sigma^2}\int_0^r s\,e^{-s^2/(4\sigma^2)}\,ds$. Or $\int_0^r s\,e^{-s^2/(4\sigma^2)}ds=2\sigma^2\big(1-e^{-r^2/(4\sigma^2)}\big)$, d'où $K(r)=\pi r^2+\dfrac{1}{2\kappa\sigma^2}\cdot2\sigma^2\big(1-e^{-r^2/(4\sigma^2)}\big)=\pi r^2+\dfrac1\kappa\big(1-e^{-r^2/(4\sigma^2)}\big)$. Remarquons que $K$ ne dépend ni de $\mu$ ni de l'intensité totale : l'excès par rapport au hasard est $\frac1\kappa(1-e^{-r^2/4\sigma^2})$, et il tend vers $1/\kappa$ (le nombre moyen de centres par km² est $\kappa$, donc $1/\kappa$ est l'aire d'« un agrégat »). (b) Simulons.
+(a) Par définition, $K(r)=\int_0^r 2\pi s\,g(s)\,ds$ (le nombre moyen d'autres points à moins de $r$, divisé par $\lambda$, est l'intégrale de la fonction de corrélation de paires sur le disque). Donc $K(r)=\pi r^2+\dfrac{2\pi}{4\pi\kappa\sigma^2}\int_0^r s\,e^{-s^2/(4\sigma^2)}\,ds$. Or $\int_0^r s\,e^{-s^2/(4\sigma^2)}ds=2\sigma^2\big(1-e^{-r^2/(4\sigma^2)}\big)$, d'où $K(r)=\pi r^2+\dfrac{1}{2\kappa\sigma^2}\cdot2\sigma^2\big(1-e^{-r^2/(4\sigma^2)}\big)=\pi r^2+\dfrac1\kappa\big(1-e^{-r^2/(4\sigma^2)}\big)$. Remarquons que $K$ ne dépend ni de $\mu$ ni de l'intensité totale : l'excès par rapport au hasard est $\frac1\kappa(1-e^{-r^2/4\sigma^2})$, et il tend vers $1/\kappa$ (le nombre moyen de centres par km² est $\kappa$, donc $1/\kappa$ est l'aire moyenne par centre). (b) Simulons.
 
 ```python
 def K_thomas_theorique(r, kappa, sigma):
