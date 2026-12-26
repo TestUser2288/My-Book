@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 import statsmodels.formula.api as smf
+from statsmodels.formula.api import ols
 from statsmodels.stats.anova import anova_lm
 ```
 
@@ -871,7 +872,7 @@ print(tab.round(3).to_string(index=False))
              6              48             40.0          1.010                  0.971
 ```
 
-### Application 8.8 — Un plan $2^4$ sans répétition : Lenth et le diagramme demi-normal
+### Application 8.8 — Un plan $2^4$ sans répétition : la méthode de Lenth
 
 *Section 8.3.6.* Quatre facteurs (on ajoute D, un message personnalisé), seize essais, aucune répétition : quinze effets, zéro degré de liberté pour l'erreur.
 
@@ -934,7 +935,7 @@ Quatre effets actifs doivent ressortir : B, A, AB et D.
 
 ### Application 8.9 — Plans fractionnaires : alias, résolution, repliement
 
-*Section 8.4.1 à 8.4.4.*
+*Sections 8.4.1 à 8.4.4.*
 
 **Étape 1 : combien d'effets, de quel ordre ?**
 
@@ -1095,7 +1096,7 @@ L'effet de D tombe près de zéro et l'interaction A:B réapparaît à environ 8
 
 ### Application 8.10 — Surface de réponse : trouver le meilleur réglage du four
 
-*Section 8.4.5 à 8.4.7.* Température (autour de 1 000 °C) et durée (autour de 6 h) ; réponse : pourcentage de pièces sans défaut. Plan composite centré à 13 essais : 4 points factoriels, 4 axiaux, 5 répétitions du centre.
+*Sections 8.4.5 à 8.4.7.* Température (autour de 1 000 °C) et durée (autour de 6 h) ; réponse : pourcentage de pièces sans défaut. Plan composite centré à 13 essais : 4 points factoriels, 4 axiaux, 5 répétitions du centre.
 
 **Étape 1 : y a-t-il de la courbure ?**
 
@@ -1307,7 +1308,7 @@ Sur le carré, l'algorithme retrouve la grille $3\times3$ classique (même déte
 
 ### Exercice 8.1 ⭐ — Concevoir une expérience (section 8.1 du livre)
 
-La gérante veut comparer deux présentations de la page d'accueil de son site, A et B. Elle propose : « affichage A la semaine prochaine, affichage B la semaine suivante, et je compare les commandes ». (a) Quelle est l'unité expérimentale ? (b) Citez deux raisons pour lesquelles la comparaison sera biaisée. (c) Proposez un plan qui applique les trois principes de Fisher (randomisation, répétition, blocage).
+La gérante veut comparer deux présentations de la page d'accueil de son site, A et B. Elle propose : « affichage A la semaine prochaine, affichage B la semaine suivante, et je compare les commandes ». (a) Quelle est l'unité expérimentale ? (b) Citez deux raisons pour lesquelles la comparaison ne sera pas fiable. (c) Proposez un plan qui applique les trois principes de Fisher (randomisation, répétition, blocage).
 
 ### Exercice 8.2 ⭐ — ANOVA à la main (section 8.2 du livre)
 
@@ -1471,12 +1472,12 @@ $\text{effet}(A)=\frac{(30+15)-(20+25)}{2}=0$ ; $\text{effet}(B)=\frac{(25+15)-(
 m = {("-", "-"): 20, ("+", "-"): 30, ("-", "+"): 25, ("+", "+"): 15}
 eff_A = ((m[("+", "-")] + m[("+", "+")]) - (m[("-", "-")] + m[("-", "+")])) / 2
 eff_B = ((m[("-", "+")] + m[("+", "+")]) - (m[("-", "-")] + m[("+", "-")])) / 2
-Aeff_B = ((m[("+", "+")] - m[("-", "+")]) - (m[("+", "-")] - m[("-", "-")])) / 2
+eff_AB = ((m[("+", "+")] - m[("-", "+")]) - (m[("+", "-")] - m[("-", "-")])) / 2
 print("A =", eff_A, "; B =", eff_B, "; AB =", eff_AB, "; meilleur réglage :", max(m, key=m.get))
 ```
 <!--sortie-->
 ```text
-A = 0.0 ; B = -5.0 ; AB = -3.5 ; meilleur réglage : ('+', '-')
+A = 0.0 ; B = -5.0 ; AB = -10.0 ; meilleur réglage : ('+', '-')
 ```
 
 ### Corrigé 8.7

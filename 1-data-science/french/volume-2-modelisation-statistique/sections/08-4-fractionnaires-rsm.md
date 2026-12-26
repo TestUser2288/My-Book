@@ -284,7 +284,7 @@ erreur pure : s = 1.15 (4 ddl) ; t = -12.53 ; p = 0.0002
 pentes du premier ordre (points factoriels) : b1 = 2.27, b2 = 0.72
 ```
 
-Le centre est **nettement au-dessus** de la moyenne des coins (83,8 % de pièces sans défaut au centre contre 74,1 % aux coins ; avec l'erreur pure estimée sur les 5 répétitions, $s=1{,}15$, la statistique vaut $t=-12{,}5$ et $p=0{,}0002$) : la réponse a un **sommet** à l'intérieur du carré, et un modèle plan serait faux. Inutile de suivre un chemin de plus forte pente : nous sommes déjà près de l'optimum, et il faut un modèle courbe.
+Le centre est **nettement au-dessus** de la moyenne des coins (83,8 % de pièces sans défaut au centre contre 74,1 % aux coins ; avec l'erreur pure estimée sur les 5 répétitions, $s=1{,}15$, la statistique vaut $t=-12{,}5$ et $p=0{,}0002$) : la réponse est **courbe**, et un modèle plan serait faux. Ce test ne prouve que la courbure ; c'est l'analyse de 8.4.7 qui confirmera qu'il y a bien un **sommet** à l'intérieur du domaine. Inutile de suivre un chemin de plus forte pente : nous sommes sans doute déjà près de l'optimum, et il faut un modèle courbe.
 
 ### 8.4.6 Ajuster le modèle quadratique
 

@@ -286,7 +286,7 @@ pure error: s = 1.15 (4 df); t = -12.53; p = 0.0002
 first-order slopes (factorial points): b1 = 2.27, b2 = 0.72
 ```
 
-The center is **clearly above** the mean of the corners (83.8% of defect-free pieces at the center against 74.1% at the corners; with the pure error estimated from the 5 replicates, $s=1.15$, the statistic is $t=-12.5$ and $p=0.0002$): the response has a **peak** inside the square, and a flat model would be wrong. There is no need to follow a path of steepest ascent: we are already near the optimum, and we need a curved model.
+The center is **clearly above** the mean of the corners (83.8% of defect-free pieces at the center against 74.1% at the corners; with the pure error estimated from the 5 replicates, $s=1.15$, the statistic is $t=-12.5$ and $p=0.0002$): the response is **curved**, and a flat model would be wrong. This test proves curvature only; the analysis in 8.4.7 will confirm that there really is a **peak** inside the region. There is no need to follow a path of steepest ascent: we are probably already near the optimum, and we need a curved model.
 
 ### 8.4.6 Fitting the quadratic model
 

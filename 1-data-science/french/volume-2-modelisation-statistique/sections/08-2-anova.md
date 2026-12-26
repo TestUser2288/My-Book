@@ -554,7 +554,7 @@ Par thème      42.9
 Vedette        11.3
 ```
 
-Ici l'efficacité relative est d'environ **9** : un plan sans blocs aurait demandé à peu près neuf fois plus de journées par agencement (de l'ordre de 70 semaines au lieu de 8) pour atteindre la même précision. Et le seuil de Tukey n'est plus que de 18 \$ (contre 37 \$ dans l'expérience sans blocs) : avec les mêmes quatre agencements, on distingue maintenant des écarts deux fois plus petits. « Par thème » dépasse « Classique » de 43 \$, « Par couleur » de 17 \$, juste sous le seuil, et « Vedette » de 11 \$.
+Ici l'efficacité relative est d'environ **9** : un plan sans blocs aurait demandé à peu près neuf fois plus de journées par agencement (environ $9\times8=72$ au lieu de 8, soit de l'ordre de 70 semaines à raison de 4 jours de test par semaine) pour atteindre la même précision. Et le seuil de Tukey n'est plus que de 18 \$ (contre 37 \$ dans l'expérience sans blocs) : avec les mêmes quatre agencements, on distingue maintenant des écarts deux fois plus petits. « Par thème » dépasse « Classique » de 43 \$, « Par couleur » de 17 \$, juste sous le seuil, et « Vedette » de 11 \$.
 
 > ⚠️ **Deux précautions.**
 > 1. Les blocs se **choisissent avant** l'expérience, parce qu'ils sont *connus* comme source de variabilité. On bloque sur ce qui varie beaucoup (la semaine), pas sur n'importe quoi : chaque bloc coûte des degrés de liberté à l'erreur.

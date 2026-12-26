@@ -556,7 +556,7 @@ Theme          42.9
 Top product    11.3
 ```
 
-Here the relative efficiency is about **9**: a design without blocks would have needed roughly nine times as many days per layout (on the order of 70 weeks instead of 8) to reach the same precision. And Tukey's threshold is now only \$18 (against \$37 in the experiment without blocks): with the same four layouts, we can now distinguish gaps half as large. "Theme" beats "Classic" by \$43, "Color" by \$17, just under the threshold, and "Top product" by \$11.
+Here the relative efficiency is about **9**: a design without blocks would have needed roughly nine times as many days per layout (about $9\times8=72$ instead of 8, or on the order of 70 weeks at 4 test days per week) to reach the same precision. And Tukey's threshold is now only \$18 (against \$37 in the experiment without blocks): with the same four layouts, we can now distinguish gaps half as large. "Theme" beats "Classic" by \$43, "Color" by \$17, just under the threshold, and "Top product" by \$11.
 
 > ⚠️ **Two precautions.**
 > 1. Blocks are **chosen before** the experiment, because they are *known* to be a source of variability. We block on something that varies a lot (the week), not on just anything: every block costs the error some degrees of freedom.
