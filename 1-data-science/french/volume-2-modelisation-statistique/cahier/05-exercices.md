@@ -97,7 +97,7 @@ print(f"durée moyenne 1/λ̂ = {1 / lam:.1f} mois | médiane ln2/λ̂ = {np.log
 durée moyenne 1/λ̂ = 47.9 mois | médiane ln2/λ̂ = 33.2 mois | moyenne naïve : 23.4 mois
 ```
 
-*Lecture.* L'estimation exponentielle donne environ 48 mois de durée moyenne, plus du double de la moyenne naïve. Mais elle suppose un risque constant : l'application 5.2 montrera que Kaplan-Meier ne le confirme pas.
+*Lecture.* L'estimation exponentielle donne environ 48 mois de durée moyenne, plus du double de la moyenne naïve. Mais elle suppose un risque constant : le livre (5.2.2) montre que Kaplan-Meier ne le confirme pas, et le test de l'application 5.5 le rejettera nettement.
 
 ### Application 5.2 — Kaplan-Meier écrit à la main
 
@@ -476,7 +476,7 @@ print(f"HR (B contre A) = {np.exp(fit_c['beta'][0]):.2f} | test de proportionnal
 HR (B contre A) = 0.73 | test de proportionnalité : chi2 = 216.3, p = 5.7e-49
 ```
 
-**Étape 5 : le biais d'immortalité.** La carte de fidélité (aucun effet réel) est remise au mois 12 aux clients encore là. Traitée comme variable fixe, elle semble protectrice ; traitée comme variable dépendant du temps, elle est neutre.
+**Étape 5 : le biais d'immortalité.** La carte de fidélité (aucun effet réel) est remise au mois 12 à la moitié des clients encore là. Traitée comme variable fixe, elle semble protectrice ; traitée comme variable dépendant du temps, elle est neutre.
 
 ```python
 rng = np.random.default_rng(53)
@@ -1031,7 +1031,7 @@ print(f"forme par le graphique de Weibull : k = {pente:.3f} (r = {r:.3f}) | form
 forme par le graphique de Weibull : k = 1.296 (r = 1.000) | forme par maximum de vraisemblance : k = 1.281
 ```
 
-Les deux méthodes donnent une forme voisine de 1,3 (1,30 et 1,28) et légèrement inférieure à la vraie valeur 1,35. La raison est celle du 5.4.7 : en **ignorant les covariables** (offre, canal, âge, facteur de service non observé), le risque de la population est un mélange de risques individuels, dont la croissance apparente est plus lente. L'ajout des covariables mesurées dans le modèle du 5.4.3 faisait passer la forme à 1,32, et l'ajout du facteur non observé (modèle « oracle » du 5.4.7) à 1,40 : la vraie valeur (1,35) n'est approchée, à l'erreur d'échantillonnage près, que si l'on tient compte de *toutes* les covariables, y compris celles qu'on ne mesure pas. Les deux méthodes d'estimation (graphique, maximum de vraisemblance) s'accordent entre elles ; c'est le *modèle* qui est incomplet, pas la méthode.
+Les deux méthodes donnent une forme voisine de 1,3 (1,30 et 1,28) et légèrement inférieure à la vraie valeur 1,35. La raison est celle du 5.4.7 : en **ignorant les covariables** (offre, canal, âge, facteur de service non observé), le risque de la population est un mélange de risques individuels, dont la croissance apparente est plus lente. L'ajout des covariables mesurées dans le modèle du 5.4.3 faisait passer la forme à 1,32, et l'ajout du facteur non observé (modèle « oracle » du 5.4.7) à 1,40 : ce biais vers le bas ne disparaît, à l'erreur d'échantillonnage près, que si l'on tient compte de *toutes* les covariables, y compris celles qu'on ne mesure pas. Les deux méthodes d'estimation (graphique, maximum de vraisemblance) s'accordent entre elles ; c'est le *modèle* qui est incomplet, pas la méthode.
 
 ### Corrigé 5.10
 
@@ -1074,7 +1074,7 @@ taux 1 %/mois : gain en mois de présence actualisés = 6.663 -> marge de rentab
 taux 2 %/mois : gain en mois de présence actualisés = 4.124 -> marge de rentabilité m* = 6.06 $/mois
 ```
 
-Avec une actualisation de 1 % par mois, l'offre devient rentable dès que la marge mensuelle par client actif dépasse environ **3,75 \$** ; avec 2 %, il faut environ **6 \$**. L'offre est donc beaucoup moins coûteuse à justifier si la marge est élevée : c'est la lecture pratique du tableau de sensibilité du 5.4.5.
+Avec une actualisation de 1 % par mois, l'offre devient rentable dès que la marge mensuelle par client actif dépasse environ **3,75 \$** ; avec 2 %, il faut environ **6 \$**. L'offre est donc beaucoup plus facile à justifier si la marge est élevée : c'est la lecture pratique du tableau de sensibilité du 5.4.5.
 
 ### Corrigé 5.12
 
@@ -1099,7 +1099,7 @@ print("1 - KM (cause 2 traitée comme censure), aux instants de la cause 1 :", (
 1 - KM (cause 2 traitée comme censure), aux instants de la cause 1 : [0.125  0.2708 0.5139] | F1 correcte au dernier instant de cause 1 : 0.4062
 ```
 
-La somme $\hat S+\hat F_1+\hat F_2$ vaut 1 à chaque instant. À 6 mois, la probabilité de départ volontaire est $\hat F_1(6)=0{,}406$ ; en traitant la cause 2 comme une censure, on obtiendrait « $1-\mathrm{KM}$ » $=0{,}514$, soit 11 points de trop : la compétition des fermetures forcées (aux mois 2, 5 et 9) est ignorée.
+La somme $\hat S+\hat F_1+\hat F_2$ vaut 1 à chaque instant. À 6 mois, la probabilité de départ volontaire est $\hat F_1(6)=0{,}406$ ; en traitant la cause 2 comme une censure, on obtiendrait « $1-\mathrm{KM}$ » $=0{,}514$, soit 11 points de trop : la compétition des fermetures forcées déjà survenues (aux mois 2 et 5) est ignorée.
 
 ### Corrigé 5.13
 
