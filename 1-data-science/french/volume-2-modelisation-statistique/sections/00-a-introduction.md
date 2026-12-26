@@ -42,20 +42,24 @@ Aux lecteurs qui ont lu le volume I, ou qui ont un bagage équivalent : algèbre
 Le volume contient six chapitres principaux, qui forment trois blocs, et trois chapitres complémentaires facultatifs. Chaque chapitre a son pendant dans le **cahier d'exercices et d'applications** du volume (voir plus bas).
 
 ```text
- BLOC A : relier des variables                  BLOC B : structures des données        BLOC C : incertitude
- ─────────────────────────────                  ──────────────────────────────         ────────────────────
- Chapitre 1 : Régression linéaire               Chapitre 3 : Analyse multivariée       Chapitre 6 : Statistique
-      │  (réponse continue)                           (beaucoup de variables,                  bayésienne et simulation
-      ▼                                                sans réponse à prédire)
- Chapitre 2 : Modèles linéaires généralisés
-      (réponse binaire, comptage, positive)         Chapitre 4 : Séries temporelles
-                                                        (observations ordonnées dans le temps)
-                                                    Chapitre 5 : Analyse de survie
-                                                        (durées, avec censure)
+ BLOC A                              BLOC B                              BLOC C
+ relier des variables                structures des données              incertitude
+ ────────────────────────────────    ────────────────────────────────    ──────────────────────
+ Chapitre 1 : Régression linéaire    Chapitre 3 : Analyse multivariée    Chapitre 6 : Statistique
+    (réponse continue)                  (beaucoup de variables,             bayésienne et
+       │                                sans réponse à prédire)             simulation
+       ▼
+ Chapitre 2 : Modèles linéaires      Chapitre 4 : Séries temporelles
+    généralisés (réponse binaire,       (observations ordonnées
+    comptage, positive)                 dans le temps)
+                                     Chapitre 5 : Analyse de survie
+                                        (durées, avec censure)
 
- ➕ Chapitre 7 : Inférence causale   ➕ Chapitre 8 : Plans d'expériences   ➕ Chapitre 9 : Statistique spatiale
+ ➕ Facultatifs : Chapitre 7 : Inférence causale
+                 Chapitre 8 : Plans d'expériences
+                 Chapitre 9 : Statistique spatiale
 
-                        Cahier : projet du volume (une étude de modélisation complète) et auto-évaluation
+ Cahier : projet du volume (une étude de modélisation complète) et auto-évaluation
 ```
 
 | Chapitre | Question centrale | Vous saurez… |

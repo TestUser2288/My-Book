@@ -111,9 +111,9 @@ figure enregistrée
 
 ![À gauche : chiffre d'affaires mensuel de la boutique de 2016 à 2025 (la bande rouge marque l'arrêt du printemps 2020). À droite : la même série en logarithme, où la saisonnalité est de même amplitude à tous les niveaux.](figures/ch10-serie-ventes.png)
 
-Pour juger un modèle de prévision, il faut un **repère** : une méthode si simple que ne pas la battre serait inquiétant. Le plus utile ici est la **prévision naïve saisonnière** : « chaque mois ressemblera au même mois de l'an passé ».
+Pour juger un modèle de prévision, il faut un **repère** : une méthode si simple que ne pas la battre serait inquiétant. Le plus utile ici est la **prévision naïve saisonnière** : « chaque mois ressemblera au même mois de la dernière année connue ». Sa variante **avec dérive** y ajoute la croissance annuelle moyenne observée jusque-là.
 
-On s'entraîne sur 2016-2023 et on teste sur 2024-2025 : le modèle ne voit jamais les mois qu'il doit prévoir (chapitre 4, section 4.3). La mesure d'erreur est le **MAPE**, l'erreur absolue moyenne en pourcentage.
+On s'entraîne sur 2016-2023 et on teste sur 2024-2025 : ni le modèle ni les repères ne voient les mois qu'ils doivent prévoir (chapitre 4, section 4.3). La mesure d'erreur est le **MAPE**, l'erreur absolue moyenne en pourcentage.
 
 ```python
 X = ventes[["promo", "covid"]].astype(float)
@@ -122,12 +122,17 @@ train, test = slice(None, "2023-12-01"), slice("2024-01-01", None)
 def mape(reel, prevu):
     return float(np.mean(np.abs(reel - prevu) / reel) * 100)
 
-naif_saisonnier = ventes["ca"].shift(12)[test]
-print(f"MAPE du naïf saisonnier sur 2024-2025 : {mape(ventes['ca'][test], naif_saisonnier):.2f} %")
+derniere_annee = ventes["ca"]["2023"].to_numpy()              # la dernière année connue
+croissance = (y[train] - y[train].shift(12)).mean()            # croissance annuelle moyenne, en logarithme
+naif_saisonnier = np.tile(derniere_annee, 2)
+naif_derive = np.concatenate([derniere_annee * np.exp(croissance), derniere_annee * np.exp(2 * croissance)])
+print(f"MAPE du naïf saisonnier sur 2024-2025             : {mape(ventes['ca'][test], naif_saisonnier):.2f} %")
+print(f"MAPE du naïf saisonnier avec dérive sur 2024-2025 : {mape(ventes['ca'][test], naif_derive):.2f} %")
 ```
 <!--sortie-->
 ```text
-MAPE du naïf saisonnier sur 2024-2025 : 9.52 %
+MAPE du naïf saisonnier sur 2024-2025             : 13.49 %
+MAPE du naïf saisonnier avec dérive sur 2024-2025 : 6.70 %
 ```
 
 #### P.3.2 Ajuster et comparer des modèles SARIMA
@@ -159,9 +164,9 @@ SARIMA(1,0,0)(0,1,1)12 + constante -185.0           8.36
 SARIMA(2,0,0)(0,1,1)12 + constante -184.0           8.29
 ```
 
-> ⚠️ **L'AIC n'est comparable qu'entre modèles de même ordre de différenciation.** Les deux modèles « avec constante » n'ont pas été différenciés (d = 0) : leur AIC est calculé sur la série elle-même, alors que celui des deux premiers l'est sur la série différenciée. Comparer ces AIC n'a pas de sens, même si le tableau les met côte à côte. C'est le **MAPE sur la période de test**, mesuré sur des données que le modèle n'a pas vues, qui arbitre ici (chapitre 4, section 4.3).
+> ⚠️ **L'AIC n'est comparable qu'entre modèles de même ordre de différenciation.** Les deux modèles « avec constante » n'ont reçu que la différence saisonnière (d = 0), alors que les deux premiers ont reçu en plus une différence ordinaire (d = 1) : leurs AIC portent sur des séries différentes. Comparer les AIC d'un groupe à l'autre n'a pas de sens, même si le tableau les met côte à côte. C'est le **MAPE sur la période de test**, mesuré sur des données que le modèle n'a pas vues, qui arbitre ici (chapitre 4, section 4.3).
 
-On retient le meilleur modèle sur le test (son MAPE, 6,93 %, bat nettement le repère naïf saisonnier, 9,52 %), puis on regarde si ses résidus ressemblent à du bruit blanc : si ce n'est pas le cas, le modèle a laissé du signal derrière lui.
+On retient le meilleur modèle sur le test. Son MAPE, 6,93 %, bat nettement le naïf saisonnier (13,49 %), mais il fait seulement jeu égal avec le naïf avec dérive (6,70 %) : sur cette fenêtre, l'essentiel du gain vient de la croissance (chapitre 4, section 4.3). Le modèle apporte en plus l'effet des promotions et des intervalles de prévision. On regarde ensuite si ses résidus ressemblent à du bruit blanc : si ce n'est pas le cas, le modèle a laissé du signal derrière lui.
 
 ```python
 meilleur = comparaison.sort_values("MAPE test (%)").iloc[0]["modèle"]
@@ -169,15 +174,15 @@ res = ajustes[meilleur]
 print("modèle retenu :", meilleur)
 from statsmodels.stats.diagnostic import acorr_ljungbox
 residus = res.resid[13:]            # on écarte les premiers résidus, dominés par l'initialisation
-lb = acorr_ljungbox(residus, lags=[12, 24], return_df=True)
+lb = acorr_ljungbox(residus, lags=[12, 24], model_df=2, return_df=True)    # 2 paramètres AR/MA estimés
 print(lb.round(3).to_string())
 ```
 <!--sortie-->
 ```text
 modèle retenu : SARIMA(1,1,0)(0,1,1)12
     lb_stat  lb_pvalue
-12   13.760      0.316
-24   25.206      0.395
+12   13.760      0.184
+24   25.206      0.287
 ```
 
 Les p-valeurs de Ljung-Box (chapitre 4, section 4.1) sont élevées : on ne détecte pas d'autocorrélation résiduelle. Le modèle a capté la structure.
@@ -247,7 +252,7 @@ figure enregistrée
 
 ![Chiffre d'affaires observé depuis 2023 et prévision mois par mois pour 2026, avec intervalle de prévision à 95 %.](figures/ch10-prevision-2026.png)
 
-> ⚠️ **Ce que l'intervalle ne couvre pas.** L'intervalle à 95 % suppose que le **mécanisme reste le même** en 2026. Il ne couvre ni une nouvelle crise, ni une concurrence nouvelle, ni un changement de stratégie. De plus, la prévision est faite sur le logarithme puis ramenée à l'échelle d'origine : c'est une prévision de la **médiane** du mois, un peu inférieure à sa moyenne (volume I, section 2.3 : l'espérance d'une exponentielle dépasse l'exponentielle de l'espérance). Pour la trésorerie, on regardera donc plutôt la borne basse que la valeur centrale.
+> ⚠️ **Ce que l'intervalle ne couvre pas.** L'intervalle à 95 % suppose que le **mécanisme reste le même** en 2026. Il ne couvre ni une nouvelle crise, ni une concurrence nouvelle, ni un changement de stratégie. De plus, la prévision est faite sur le logarithme puis ramenée à l'échelle d'origine : c'est une prévision de la **médiane** du mois, un peu inférieure à sa moyenne (chapitre 4, section 4.3 : l'espérance d'une exponentielle dépasse l'exponentielle de l'espérance). Pour la trésorerie, on regardera donc plutôt la borne basse que la valeur centrale.
 
 > 🧪 **Deux prévisions pour la même année : laquelle croire ?** Au chapitre 4 (section 4.3.7), le modèle retenu combine une différence saisonnière et une tendance déterministe ; il prévoit **29 169 \$** pour 2026 (+5,6 %), avec un intervalle à 95 % de 27 073 à 31 397 \$. Le modèle retenu ici (différences ordinaire et saisonnière, sans tendance) prévoit **32 029 \$** (+15,9 %), **au-dessus** de la borne haute de cet intervalle. Les deux modèles décrivent la même série et sont défendables, mais leurs hypothèses sur la tendance diffèrent. L'écart rappelle qu'en plus de l'incertitude statistique que chaque intervalle mesure, il existe une **incertitude de modèle** qu'aucun intervalle ne mesure. Dans la pratique, on la traite en comparant plusieurs modèles, en regardant leurs écarts sur un rétro-test (ce que fait cette étape), et en présentant une **fourchette** plutôt qu'un chiffre unique.
 
@@ -332,7 +337,7 @@ groupe
 La dépense annuelle est positive, asymétrique, avec **13 % de zéros** (les clients sans commande) : ni la normale, ni le modèle Gamma seul (qui exige des valeurs strictement positives) ne conviennent. Deux solutions du chapitre 2 :
 
 1. le modèle de **Tweedie** (section 2.6), qui gère les zéros et la partie positive d'un seul tenant ;
-2. un modèle **en deux parties** (section 2.3 et 2.6) : une logistique pour « le client passe-t-il au moins une commande ? », puis un Gamma sur la dépense des acheteurs.
+2. un modèle **en deux parties** (sections 2.3 et 2.6) : une logistique pour « le client passe-t-il au moins une commande ? », puis un Gamma sur la dépense des acheteurs.
 
 ```python
 clients["achete"] = (clients["nb_commandes_an"] > 0).astype(int)
@@ -393,7 +398,7 @@ print(profils.to_string(index=False))
 
 ### P.6 Étape 5 : combien de temps un client reste-t-il ? (question 4)
 
-Ici, la durée est **censurée** : 1 023 clients sur 2 000 sont encore là en décembre 2025. Les ignorer, ou les traiter comme des départs, biaiserait tout (chapitre 5, section 5.1). On commence par l'**estimateur de Kaplan-Meier** de la fonction de survie, écrit à la main (section 5.2) : à chaque date de départ, on multiplie la survie par la proportion de clients qui ont survécu parmi ceux qui étaient encore là.
+Ici, la durée est **censurée** : pour 1 023 clients sur 2 000, aucun départ n'a été observé (ils sont encore là en décembre 2025, ou perdus de vue avant). Les ignorer, ou les traiter comme des départs, biaiserait tout (chapitre 5, section 5.1). On commence par l'**estimateur de Kaplan-Meier** de la fonction de survie, écrit à la main (section 5.2) : à chaque date de départ, on multiplie la survie par la proportion de clients qui ont survécu parmi ceux qui étaient encore là.
 
 ```python
 def kaplan_meier(durees, evenements):
@@ -469,7 +474,7 @@ L'intégrale est la **durée de vie moyenne restreinte actualisée** : le nombre
 
 ```python
 def duree_actualisee(instants, courbe, horizon_mois=60, taux=0.08):
-    """Intègre S(t) e^(-taux t) sur [0, horizon] (t en années), par la méthode des rectangles sur une grille fine."""
+    """Intègre S(t) e^(-taux t) sur [0, horizon] (t en années), par la méthode des trapèzes sur une grille fine."""
     grille = np.linspace(0, horizon_mois, 6001)
     S = np.array([survie_en(t, instants, courbe) for t in grille])
     f = S * np.exp(-taux * grille / 12)
@@ -496,7 +501,7 @@ offre = 1 : durée de vie actualisée sur 5 ans = 2.65 années ;  valeur du clie
 gain brut de l'offre : 42 $ par client ; coût : 10 $ ; gain net : 32 $ par client
 ```
 
-Le gain net est-il vraiment positif, ou le hasard de l'échantillon pourrait-il l'expliquer ? Le **bootstrap** donne une réponse : on rééchantillonne les clients, on recalcule tout, et on regarde la dispersion du gain net.
+Le gain net est-il vraiment positif, ou le hasard de l'échantillon pourrait-il l'expliquer ? Le **bootstrap** donne une réponse : on rééchantillonne les clients, on recalcule les courbes de survie et le gain (la marge annuelle, elle, reste fixée), et on regarde la dispersion du gain net.
 
 ```python
 def gain_net(df):
@@ -531,7 +536,7 @@ rapport = f"""PLAN 2026 : LA BOUTIQUE
 {"=" * 60}
 
 1. Ventes 2026
-   - Chiffre d'affaires prévu : {fr(total_2026)} $ (2025 : {fr(t_unique)} $, soit {100 * (total_2026 / t_unique - 1):+.1f} %).
+   - Chiffre d'affaires prévu : {fr(total_2026)} $ (2025 : {fr(t_unique)} $, soit +{fr(100 * (total_2026 / t_unique - 1), 1)} %).
    - Mois le plus fort : décembre ({fr(prevision['prévision'].iloc[-1])} $) ; le plus faible : {prevision['prévision'].idxmin()[-2:]}/2026.
    - Précision attendue : erreur moyenne d'environ {mape(ventes['ca'][test], np.exp(ajustes[meilleur].get_forecast(24, exog=X[test]).predicted_mean)):.0f} % mois par mois lors du rétro-test.
 
@@ -555,7 +560,7 @@ PLAN 2026 : LA BOUTIQUE
 ============================================================
 
 1. Ventes 2026
-   - Chiffre d'affaires prévu : 32 029 $ (2025 : 27 630 $, soit +15.9 %).
+   - Chiffre d'affaires prévu : 32 029 $ (2025 : 27 630 $, soit +15,9 %).
    - Mois le plus fort : décembre (4 599 $) ; le plus faible : 01/2026.
    - Précision attendue : erreur moyenne d'environ 7 % mois par mois lors du rétro-test.
 
@@ -586,7 +591,7 @@ Les données étant simulées, nous pouvons maintenant comparer ce que nos modè
 | Forme de Weibull de la durée de relation | 1,35 | non estimée ici (chapitre 5, section 5.4) |
 | Tendance de la série (log, par mois) | +0,0075 | cohérente avec la croissance de 2016 à 2025 |
 
-> 💡 **Pourquoi les estimations ne sont-elles pas exactement les valeurs programmées ?** Deux raisons, qui valent bien au-delà de ce projet. D'abord le **hasard d'échantillonnage** : les intervalles de confiance de P.4 contiennent les valeurs programmées (par exemple, celui de l'effet d'Réseaux contient −0,30), ce qui est exactement ce que la théorie promet. Ensuite, la **variabilité non observée** : le générateur fait dépendre le rachat de deux « goûts » latents (produits et service, ceux que révèlera l'analyse factorielle du chapitre 3) que notre modèle ne contient pas. Omettre des variables qui influencent la réponse **atténue** les coefficients d'une régression logistique, même si ces variables n'ont aucun lien avec l'offre : l'effet estimé de l'offre (+0,49) est un peu inférieur au +0,55 programmé. Ce phénomène, la *non-collapsibilité* du rapport de cotes (chapitre 2, section 2.2), n'existe pas en régression linéaire. Dans la vie réelle, on n'a jamais la valeur programmée pour comparer : il faut connaître le piège.
+> 💡 **Pourquoi les estimations ne sont-elles pas exactement les valeurs programmées ?** Deux raisons, qui valent bien au-delà de ce projet. D'abord le **hasard d'échantillonnage** : les intervalles de confiance de P.4 contiennent les valeurs programmées (par exemple, celui de l'effet de Réseaux contient −0,30), ce qui est exactement ce que la théorie promet. Ensuite, la **variabilité non observée** : le générateur fait dépendre le rachat de deux « goûts » latents (produits et service, ceux que révèle l'analyse factorielle du chapitre 3) que notre modèle ne contient pas. Omettre des variables qui influencent la réponse **atténue** les coefficients d'une régression logistique, même si ces variables n'ont aucun lien avec l'offre : l'effet estimé de l'offre (+0,49) est un peu inférieur au +0,55 programmé. Ce phénomène, la *non-collapsibilité* du rapport de cotes (chapitre 2, section 2.2), n'existe pas en régression linéaire. Dans la vie réelle, on n'a jamais la valeur programmée pour comparer : il faut connaître le piège.
 
 ### P.9 Un détour par de vraies données
 
@@ -600,13 +605,13 @@ f = np.exp(m.get_forecast(len(yc["2000-01":])).predicted_mean)
 reel = co2["2000-01":]
 print(f"CO2 : {len(co2)} mois ({co2.index[0]:%Y-%m} à {co2.index[-1]:%Y-%m}), prévision hors échantillon de {len(reel)} mois")
 print(f"erreur moyenne en pourcentage : {mape(reel.values, f.values):.2f} %")
-print(f"naïf saisonnier : {mape(reel.values[12:], co2.shift(12)['2000-01':].values[12:]):.2f} %")
+print(f"naïf saisonnier : {mape(reel.values, np.tile(co2['1999'].values, 2)):.2f} %")
 ```
 <!--sortie-->
 ```text
 CO2 : 526 mois (1958-03 à 2001-12), prévision hors échantillon de 24 mois
 erreur moyenne en pourcentage : 0.13 %
-naïf saisonnier : 0.40 %
+naïf saisonnier : 0.51 %
 ```
 
 Même méthode, même code qu'en P.3 : un SARIMA saisonnier (1,1,1)(0,1,1)₁₂ sur la série en logarithme, entraîné sur les données jusqu'en 1999 et évalué sur la suite.
@@ -824,7 +829,7 @@ Q42 E[I] = -1/(n-1) = -0.0204
 
 **4.** $\text{VIF}=1/(1-r^2)\approx10{,}26$ : la variance du coefficient est multipliée par plus de dix à cause de la colinéarité. On interprète mal chaque coefficient séparément, même si les prédictions restent correctes. (1.3)
 
-**5.** Le $R^2$ **ne peut qu'augmenter** quand on ajoute des variables, même du bruit pur : il récompense le sur-ajustement. On choisit avec l'AIC, le BIC, le $R^2$ ajusté, ou, mieux, une **validation croisée** sur des données non utilisées pour l'ajustement. (1.4)
+**5.** Le $R^2$ **ne diminue jamais** quand on ajoute des variables, même du bruit pur : il récompense le sur-ajustement. On choisit avec l'AIC, le BIC, le $R^2$ ajusté, ou, mieux, une **validation croisée** sur des données non utilisées pour l'ajustement. (1.4)
 
 **6.** Le **Lasso** (pénalité $\ell_1$), parce que la géométrie de la contrainte $\sum|\beta_j|\le t$ a des **coins** sur les axes : la solution tombe souvent dessus. Ridge (pénalité $\ell_2$, contrainte sphérique) rétrécit tous les coefficients sans jamais les annuler exactement. (1.5)
 
@@ -836,7 +841,7 @@ Q42 E[I] = -1/(n-1) = -0.0204
 
 **10.** Les montants sont **strictement positifs** et leur variabilité **croît avec le niveau** (écart-type proportionnel à la moyenne), ce que fait la loi Gamma ($\operatorname{Var}=\phi\mu^2$). Le lien logarithmique garantit des moyennes positives et donne des effets **multiplicatifs**. (2.3)
 
-**11.** La **déviance** est $2(\ell_{\text{saturé}}-\ell_{\text{modèle}})$ : l'écart de vraisemblance au modèle parfait. Pour deux modèles **emboîtés**, la différence de déviances suit approximativement une loi du $\chi^2$ dont les degrés de liberté valent le nombre de paramètres en plus (test du rapport de vraisemblance). (2.4)
+**11.** La **déviance** est $2\phi(\ell_{\text{saturé}}-\ell_{\text{modèle}})$ : l'écart de log-vraisemblance au modèle parfait ($\phi=1$ pour Bernoulli et Poisson). Pour deux modèles **emboîtés**, et si $\phi=1$, la différence de déviances suit approximativement une loi du $\chi^2$ dont les degrés de liberté valent le nombre de paramètres en plus (test du rapport de vraisemblance). (2.4)
 
 **12.** Un modèle de **Tweedie** (avec $1<p<2$), qui mêle masse en zéro et partie positive continue ; ou un **modèle en deux parties** (logistique pour « dépense nulle ou non », puis Gamma sur les dépenses positives). (2.6)
 
@@ -913,7 +918,7 @@ Pour chaque ligne : **je sais l'expliquer** / **je sais le faire** / **à revoir
 | Choisir un modèle sans tricher | 1.4 |
 | Régulariser, résister aux aberrations, modéliser des groupes | 1.5, 1.6, 1.7 |
 | Choisir loi et lien d'un GLM, estimer et vérifier | 2.1 à 2.4 |
-| Modéliser des zéros en excès, assouplir un effet | 2.5, 2.6 |
+| Assouplir un effet, modéliser des zéros en excès | 2.5, 2.6 |
 | Réduire la dimension (ACP, analyse factorielle) | 3.1, 3.2 |
 | Classer sans étiquettes et vérifier qu'il y a des groupes | 3.3 |
 | Diagnostiquer la stationnarité, lire une ACF | 4.1 |

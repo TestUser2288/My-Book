@@ -44,7 +44,7 @@ Les données sont celles du livre, dans le dossier `donnees/` :
 
 Certains chapitres ajoutent leurs propres jeux (par exemple `ch07-*.csv`) : ils sont fournis, et le script qui les produit se trouve dans `build/`. Toutes les données sont **simulées**, avec des graines fixes : vos résultats seront identiques à ceux du livre.
 
-Chaque chapitre du cahier est **autonome** : il commence par recharger ses données et refaire ses imports, de sorte qu'on peut le faire sans avoir exécuté rien d'autre. Les installations nécessaires sont décrites à la fin du livre, section « L'environnement de travail ».
+Chaque chapitre du cahier est **autonome** : il commence par recharger ses données et refaire ses imports, de sorte qu'on peut le faire sans avoir exécuté rien d'autre. Les installations nécessaires sont décrites au début du livre, section « L'environnement de travail ».
 
 ## Lancer le code
 
