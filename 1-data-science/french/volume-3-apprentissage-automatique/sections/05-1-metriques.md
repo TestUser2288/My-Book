@@ -8,7 +8,7 @@ Trois objets se confondent souvent, et chacun a ses mesures.
 
 - Le **score** (ou la probabilité) que le modèle attribue à chaque client. On le juge avec des mesures indépendantes de tout seuil : l'**AUC**, la **précision moyenne**, la **log-loss**, le **score de Brier**.
 - La **décision** obtenue en comparant le score à un **seuil** : « contacter si le risque dépasse $t$ ». On la juge avec des mesures qui dépendent du seuil : exactitude, précision, rappel, $F_1$…
-- La **valeur** de cette décision, en euros : ce que rapporte la campagne, une fois déduits ses coûts. C'est la seule mesure qui compte pour la gérante, et celle qui permet de choisir le seuil.
+- La **valeur** de cette décision, en dollars : ce que rapporte la campagne, une fois déduits ses coûts. C'est la seule mesure qui compte pour la gérante, et celle qui permet de choisir le seuil.
 
 > 💡 **Intuition.** Un thermomètre (le score) n'est pas un diagnostic (la décision), et un diagnostic n'est pas un traitement réussi (la valeur). Un bon thermomètre est nécessaire ; il n'est jamais suffisant.
 
@@ -66,7 +66,7 @@ Le $F_1$ pondère précision et rappel également. Si manquer un départ coûte 
 
 Enfin, le **coefficient de corrélation de Matthews** (MCC) résume les quatre cases d'un seul nombre entre $-1$ et $1$ : $\text{MCC}=\dfrac{VP\cdot VN-FP\cdot FN}{\sqrt{(VP+FP)(VP+FN)(VN+FP)(VN+FN)}}$, soit $\dfrac{69\,216-2\,016}{\sqrt{120\cdot140\cdot860\cdot880}}\approx0{,}596$. C'est la corrélation entre prédiction et réalité ; elle reste informative même quand les classes sont très déséquilibrées.
 
-> ⚠️ **Le piège de l'exactitude.** Ici, un modèle qui répondrait « personne ne part » aurait une exactitude de $860/1000=86\ \%$. Notre modèle à 90,8 % ne fait donc que quatre points de mieux, alors qu'il a détecté 60 % des départs. Quand une classe est rare, l'exactitude récompense surtout la prudence. Comparez-la toujours à celle du modèle « toujours la classe majoritaire ».
+> ⚠️ **Le piège de l'exactitude.** Ici, un modèle qui répondrait « personne ne part » aurait une exactitude de $860/1000=86\ \%$. Notre modèle à 90,8 % ne fait donc que cinq points de mieux environ, alors qu'il a détecté 60 % des départs. Quand une classe est rare, l'exactitude récompense surtout la prudence. Comparez-la toujours à celle du modèle « toujours la classe majoritaire ».
 
 Voyons maintenant ces mesures sur le **vrai** jeu de test (2 400 clients dont 337 partants), avec le boosting et le seuil habituel de 0,5.
 
@@ -134,7 +134,7 @@ couleur = {"logistique": "#2a78d6", "forêt": "#1baf7a", "boosting": "#eb6834"}
 fig, ax = plt.subplots(1, 2, figsize=(10.5, 4.3))
 for k, pk in P.items():
     f, t, _ = M.roc_curve(yt, pk); ax[0].plot(f, t, color=couleur[k], lw=1.8)
-    r_, p_, _ = M.precision_recall_curve(yt, pk); ax[1].plot(r_, p_, color=couleur[k], lw=1.8)
+    p_, r_, _ = M.precision_recall_curve(yt, pk); ax[1].plot(r_, p_, color=couleur[k], lw=1.8)
     ax[0].text(0.5, {"logistique": 0.16, "forêt": 0.24, "boosting": 0.32}[k], f"{k} (AUC {M.roc_auc_score(yt, pk):.3f})", color=couleur[k], fontsize=9)
     ax[1].text(0.17, {"logistique": 0.20, "forêt": 0.27, "boosting": 0.34}[k], f"{k} (AP {M.average_precision_score(yt, pk):.3f})", color=couleur[k], fontsize=9)
 ax[0].plot([0, 1], [0, 1], color="#898781", lw=1, ls="--"); ax[0].text(0.74, 0.62, "hasard", color="#898781", fontsize=9)
@@ -194,7 +194,7 @@ Les mesures précédentes ne regardent que l'**ordre** des scores. Si l'on veut 
 
 $$\text{log-loss}=-\frac1n\sum_i\bigl[y_i\ln\hat p_i+(1-y_i)\ln(1-\hat p_i)\bigr],\qquad \text{Brier}=\frac1n\sum_i(\hat p_i-y_i)^2.$$
 
-La log-loss est la **vraisemblance négative** : c'est ce que minimise la régression logistique (volume II, section 2.2). Elle punit très fort un modèle qui annonce « 1 % » pour un événement qui arrive. Le Brier est l'erreur quadratique moyenne des probabilités : plus doux, mais plus robuste.
+La log-loss est la **log-vraisemblance négative** : c'est ce que minimise la régression logistique (volume II, section 2.2). Elle punit très fort un modèle qui annonce « 1 % » pour un événement qui arrive. Le Brier est l'erreur quadratique moyenne des probabilités : plus doux, mais plus robuste.
 
 Ces deux mesures sont des **règles de score propres** : en espérance, elles sont minimisées en annonçant la **vraie** probabilité. Pour le Brier, c'est immédiat. Si la vraie probabilité d'un départ, pour un type de client, est $q$, et que l'on annonce $p$, alors $E[(p-Y)^2]=(p-q)^2+q(1-q)$ : le premier terme s'annule exactement pour $p=q$, et le second est la part d'incertitude irréductible. Impossible de « tricher » en exagérant ou en minimisant.
 
@@ -202,7 +202,7 @@ Il faut un point de repère. Le modèle constant, qui annonce 14 % à tout le mo
 
 ### 5.1.7 Choisir le seuil par les coûts
 
-Voici enfin la manière de choisir un seuil qui ait un sens. La gérante veut proposer une offre de rétention aux clients à risque. Chaque contact coûte 5 €. Un client contacté qui allait partir est « sauvé » avec une probabilité de 40 %, et un client sauvé vaut 60 € de marge future. Pour un client dont la probabilité de départ est $p$, le **gain net attendu** d'un contact est
+Voici enfin la manière de choisir un seuil qui ait un sens. La gérante veut proposer une offre de rétention aux clients à risque. Chaque contact coûte 5 \$. Un client contacté qui allait partir est « sauvé » avec une probabilité de 40 %, et un client sauvé vaut 60 \$ de marge future. Pour un client dont la probabilité de départ est $p$, le **gain net attendu** d'un contact est
 
 $$g(p)=p\times0{,}4\times60-5=24\,p-5.$$
 
@@ -211,7 +211,7 @@ $$g(p)=p\times0{,}4\times60-5=24\,p-5.$$
 Cette formule suppose que $p$ est une **vraie** probabilité : il faut donc un modèle calibré (section 5.2). Vérifions-la sur le jeu de test, en comptant pour chaque seuil le gain net réalisé :
 
 ```python hide
-# --- choisir un seuil à partir des coûts : contact = 5 €, sauvetage d'un partant = 40 % de chances, valeur 60 € -> gain attendu d'un contact : 24 p - 5
+# --- choisir un seuil à partir des coûts : contact = 5 $, sauvetage d'un partant = 40 % de chances, valeur 60 $ -> gain attendu d'un contact : 24 p - 5
 cout_contact, p_succes, valeur = 5.0, 0.4, 60.0
 def gain_net(t, score=p):
     contacte = score >= t
@@ -222,37 +222,37 @@ gains = np.array([gain_net(t) for t in grille])
 t_best = grille[gains.argmax()]
 print("seuil théorique c/(s V) =", round(t_theo, 4), "| seuil optimal sur la grille =", t_best, "| gain max =", round(gains.max(), 1))
 for t in [0.1, 0.2, 0.208, 0.3, 0.5]:
-    print(f"seuil {t:.3f} : contacts {int((p >= t).sum()):4d}  gain net {gain_net(t):8.1f} €")
-print("contacter tout le monde :", round(gain_net(0.0), 1), "€ | ne contacter personne : 0 €")
+    print(f"seuil {t:.3f} : contacts {int((p >= t).sum()):4d}  gain net {gain_net(t):8.1f} $")
+print("contacter tout le monde :", round(gain_net(0.0), 1), "$ | ne contacter personne : 0 $")
 fig, ax = plt.subplots(figsize=(7.5, 4))
 ax.plot(grille, gains, color="#2a78d6", lw=2); ax.axvline(t_theo, color="#eb6834", ls="--", lw=1.3); ax.axhline(0, color="#898781", lw=0.8)
 ax.text(t_theo + 0.01, gains.min() * 0.15, f"seuil théorique {t_theo:.3f}", color="#eb6834", fontsize=9)
-ax.plot([t_best], [gains.max()], "o", color="#eb6834"); ax.set_xlabel("seuil sur la probabilité de départ"); ax.set_ylabel("gain net de la campagne (€)")
+ax.plot([t_best], [gains.max()], "o", color="#eb6834"); ax.set_xlabel("seuil sur la probabilité de départ"); ax.set_ylabel("gain net de la campagne ($)")
 ax.set_title("Le seuil se choisit sur les coûts, pas sur 0,5"); plt.tight_layout(); plt.savefig("figures/ch05-seuil-cout.png", dpi=200, bbox_inches="tight"); plt.close()
 ```
 <!--sortie-->
 ```text
 seuil théorique c/(s V) = 0.2083 | seuil optimal sur la grille = 0.18 | gain max = 3473.0
-seuil 0.100 : contacts  692  gain net   3164.0 €
-seuil 0.200 : contacts  460  gain net   3412.0 €
-seuil 0.208 : contacts  446  gain net   3386.0 €
-seuil 0.300 : contacts  350  gain net   3314.0 €
-seuil 0.500 : contacts  230  gain net   2762.0 €
-contacter tout le monde : -3912.0 € | ne contacter personne : 0 €
+seuil 0.100 : contacts  692  gain net   3164.0 $
+seuil 0.200 : contacts  460  gain net   3412.0 $
+seuil 0.208 : contacts  446  gain net   3386.0 $
+seuil 0.300 : contacts  350  gain net   3314.0 $
+seuil 0.500 : contacts  230  gain net   2762.0 $
+contacter tout le monde : -3912.0 $ | ne contacter personne : 0 $
 ```
 
 | Seuil | Clients contactés | Gain net |
 |---:|---:|---:|
-| 0,10 | 692 | 3 164 € |
-| 0,20 | 460 | 3 412 € |
-| 0,208 (théorique) | 446 | 3 386 € |
-| 0,30 | 350 | 3 314 € |
-| 0,50 (habituel) | 230 | 2 762 € |
-| contacter tout le monde | 2 400 | −3 912 € |
+| 0,10 | 692 | 3 164 \$ |
+| 0,20 | 460 | 3 412 \$ |
+| 0,208 (théorique) | 446 | 3 386 \$ |
+| 0,30 | 350 | 3 314 \$ |
+| 0,50 (habituel) | 230 | 2 762 \$ |
+| contacter tout le monde | 2 400 | −3 912 \$ |
 
 ![Gain net de la campagne selon le seuil. Le maximum observé est atteint vers 0,18 ; la courbe est plate entre 0,15 et 0,30.](figures/ch05-seuil-cout.png)
 
-Le message est triple. D'abord, **le seuil de 0,5 laisse environ 700 € sur la table** (2 762 € contre 3 473 € au meilleur seuil de la grille, 0,18). Ensuite, le seuil théorique (0,208) donne 3 386 €, soit 87 € de moins que le maximum observé : la courbe est plate autour de l'optimum, et l'optimum exact sur un jeu de 2 400 clients est bruité. Enfin, **contacter tout le monde perd de l'argent** : c'est ce que fait, en pratique, une campagne sans modèle.
+Le message est triple. D'abord, **le seuil de 0,5 laisse environ 700 \$ sur la table** (2 762 \$ contre 3 473 \$ au meilleur seuil de la grille, 0,18). Ensuite, le seuil théorique (0,208) donne 3 386 \$, soit 87 \$ de moins que le maximum observé : la courbe est plate autour de l'optimum, et l'optimum exact sur un jeu de 2 400 clients est bruité. Enfin, **contacter tout le monde perd de l'argent** : c'est ce que fait, en pratique, une campagne sans modèle.
 
 > ⚠️ **Le gain mesuré sur le jeu de test sert à illustrer, pas à choisir.** Pour choisir le seuil dans un vrai projet, on utilise le jeu de **calibration** (ou la validation croisée), puis on mesure une dernière fois sur le jeu de test.
 
@@ -299,7 +299,7 @@ print("matrice (lignes = vrai segment) :\n", M.confusion_matrix(ys_, ps))
 print("exactitude", round(M.accuracy_score(ys_, ps), 4), "| F1 macro", round(M.f1_score(ys_, ps, average="macro"), 4), "| F1 micro", round(M.f1_score(ys_, ps, average="micro"), 4),
       "| F1 pondéré", round(M.f1_score(ys_, ps, average="weighted"), 4))
 print("rappel par classe", np.round(M.recall_score(ys_, ps, average=None), 3), "| effectifs", np.bincount(ys_))
-# --- régression : dépense à 6 mois (34 % de zéros)
+# --- régression : dépense à 6 mois (36 % de zéros dans le jeu de test)
 yr = c["depense_6m"]
 gr = __import__("sklearn.ensemble", fromlist=["HistGradientBoostingRegressor"]).HistGradientBoostingRegressor(max_iter=150, random_state=0).fit(Xtr, yr.loc[Xtr.index])
 yt_r = yr.loc[Xte.index].to_numpy(); pr = np.clip(gr.predict(Xte), 0, None)
@@ -374,17 +374,17 @@ L'exactitude est de 0,9375, le $F_1$ micro lui est égal (0,9375), le $F_1$ pond
 
 ### 5.1.10 Régression : choisir sa perte
 
-Pour une cible numérique, les métriques mesurent l'écart entre la valeur prédite $\hat y_i$ et la valeur réelle $y_i$. Prenons la **dépense des six mois suivants** (en euros). Elle est difficile à prédire : 36 % des clients du jeu de test ne dépensent rien, et le reste a une distribution très étalée (moyenne 83,2 €, écart-type 125,7 €).
+Pour une cible numérique, les métriques mesurent l'écart entre la valeur prédite $\hat y_i$ et la valeur réelle $y_i$. Prenons la **dépense des six mois suivants** (en dollars). Elle est difficile à prédire : 36 % des clients du jeu de test ne dépensent rien, et le reste a une distribution très étalée (sur tout le jeu de test : moyenne 83,2 \$, écart-type 125,7 \$).
 
 | Mesure | Formule | Remarque |
 |---|---|---|
-| **MAE** (erreur absolue moyenne) | $\frac1n\sum\lvert y_i-\hat y_i\rvert$ | en euros ; robuste aux valeurs extrêmes ; cible la **médiane** |
-| **RMSE** (racine de l'erreur quadratique) | $\sqrt{\frac1n\sum(y_i-\hat y_i)^2}$ | en euros ; punit les gros écarts ; cible la **moyenne** |
+| **MAE** (erreur absolue moyenne) | $\frac1n\sum\lvert y_i-\hat y_i\rvert$ | en dollars ; robuste aux valeurs extrêmes ; cible la **médiane** |
+| **RMSE** (racine de l'erreur quadratique) | $\sqrt{\frac1n\sum(y_i-\hat y_i)^2}$ | en dollars ; punit les gros écarts ; cible la **moyenne** |
 | **$R^2$** | $1-\frac{\sum(y_i-\hat y_i)^2}{\sum(y_i-\bar y)^2}$ | part de variance expliquée par rapport à la moyenne |
 | **MAPE** | $\frac1n\sum\frac{\lvert y_i-\hat y_i\rvert}{\lvert y_i\rvert}$ | erreur relative ; **indéfinie si $y_i=0$**, asymétrique |
 | **Perte pinball** | $\max\bigl(\tau(y-q),\,(\tau-1)(y-q)\bigr)$ | juge un **quantile** $q$ de niveau $\tau$ |
 
-Un gradient boosting entraîné pour minimiser l'erreur quadratique obtient sur le jeu de test **MAE = 59,2 €, RMSE = 98,6 € et $R^2=0{,}385$**. Pour savoir si c'est bien, il faut des références : prédire la moyenne d'entraînement à tout le monde donne MAE = 83,5 € et RMSE = 125,7 € ; prédire la médiane (41,9 €) donne MAE = 75,1 €. Le modèle réduit donc l'erreur absolue de 29 % par rapport à la moyenne. On vérifie la cohérence du $R^2$ : $1-(98{,}6/125{,}7)^2\approx0{,}385$.
+Un gradient boosting entraîné pour minimiser l'erreur quadratique obtient sur le jeu de test **MAE = 59,2 \$, RMSE = 98,6 \$ et $R^2=0{,}385$**. Pour savoir si c'est bien, il faut des références : prédire la moyenne d'entraînement à tout le monde donne MAE = 83,5 \$ et RMSE = 125,7 \$ ; prédire la médiane (41,9 \$) donne MAE = 75,1 \$. Le modèle réduit donc l'erreur absolue de 29 % par rapport à la moyenne. On vérifie la cohérence du $R^2$ : $1-(98{,}6/125{,}7)^2\approx0{,}385$.
 
 > 💡 **MAE et RMSE ne mesurent pas la même chose.** Le RMSE est toujours supérieur ou égal au MAE, et l'écart entre les deux dit si les erreurs sont régulières ou concentrées. Ici, les 1 % de plus grosses erreurs représentent **35 %** de l'erreur quadratique mais seulement **10 %** de l'erreur absolue. Si quelques gros clients mal prédits sont l'enjeu, le RMSE est le bon juge ; si l'on veut juger le client « typique », c'est le MAE.
 

@@ -19,7 +19,7 @@ C'est le problème de la **recommandation**. Il est plus ouvert qu'il n'y paraî
 
 ## Les données et le protocole
 
-Nous utilisons deux fichiers de la boutique (simulés, comme tous ceux du volume) : `donnees/interactions.csv` (qui a acheté quoi, et combien de fois) et `donnees/produits_ml.csv` (catégorie, prix et caractère « nouveau » de chaque produit).
+Nous utilisons deux fichiers de la boutique (simulés, comme tous ceux du volume sauf les données de cartes de crédit) : `donnees/interactions.csv` (qui a acheté quoi, et combien de fois) et `donnees/produits_ml.csv` (catégorie, prix et caractère « nouveau » de chaque produit).
 
 
 Le tableau contient **3 000 clients** et **150 produits** ; les clients ont passé en tout **27 687** achats distincts (une paire client-produit compte une fois, quel que soit le nombre d'exemplaires achetés). Sur les 450 000 cases possibles du tableau, seules **6,2 %** sont remplies : c'est ce que l'on appelle une matrice **creuse**.
@@ -49,7 +49,7 @@ On appelle **utilisateurs** les clients à qui l'on recommande, et **articles** 
 - **Prédire une note** : « quelle note ce client donnerait-il à ce produit ? ». C'est un problème de régression sur une grandeur observée de temps en temps.
 - **Classer** : « quels sont les dix produits à afficher en premier pour ce client ? ». Ce qui compte n'est pas la valeur précise d'un score, mais l'**ordre** : un produit placé en dixième position et un autre en première ne rapportent pas la même chose.
 
-La seconde tâche est celle de la gérante. Une note de 3,9 plutôt que 4,1 n'a aucune importance si les deux produits sont bien classés l'un par rapport à l'autre, alors qu'une liste qui oublie le produit que le client aurait acheté est un échec. Le chapitre est donc organisé autour du **classement** ; la prédiction de notes n'apparaît qu'au cahier.
+La seconde tâche est celle de la gérante. Une note de 3,9 plutôt que 4,1 n'a aucune importance si les deux produits sont bien classés l'un par rapport à l'autre, alors qu'une liste qui oublie le produit que le client aurait acheté est un échec. Le chapitre est donc organisé autour du **classement** ; la prédiction de notes n'apparaît que dans quelques petits exemples, et au cahier sur les données de la boutique.
 
 Le but commercial n'est jamais un score : c'est une conversion plus élevée, un panier plus grand, ou la **découverte** de produits que le client n'aurait pas trouvés seul. Nous verrons en 7.4 que ces objectifs ne se mesurent pas tous avec la même métrique.
 
@@ -115,7 +115,7 @@ $$\cos(\text{P3},\text{P5})=\frac{2}{\sqrt{3\times2}}=\frac{2}{\sqrt6}\approx0{,
 À l'inverse, P5 et P6 n'ont aucun acheteur commun : $n_{56}=0$ et la similarité vaut 0.
 
 
-> 💡 **Cosinus, Jaccard, corrélation.** On rencontre aussi l'indice de **Jaccard** $n_{ij}/(n_i+n_j-n_{ij})$, qui compte la part d'acheteurs communs parmi tous les acheteurs, et la **corrélation** de Pearson, qui centre les vecteurs. Pour des données binaires et creuses, le cosinus est le choix courant : il ignore les zéros communs (deux produits qu'aucun des deux clients n'a achetés ne se « ressemblent » pas), ce que la corrélation ne fait pas.
+> 💡 **Cosinus, Jaccard, corrélation.** On rencontre aussi l'indice de **Jaccard** $n_{ij}/(n_i+n_j-n_{ij})$, qui compte la part d'acheteurs communs parmi tous les acheteurs, et la **corrélation** de Pearson, qui centre les vecteurs. Pour des données binaires et creuses, le cosinus est le choix courant : il ignore les zéros communs (qu'un client n'ait acheté ni l'un ni l'autre de deux produits ne les rend pas « ressemblants »), ce que la corrélation ne fait pas.
 
 ### 7.1.5 La référence : la popularité
 
@@ -142,7 +142,7 @@ Le **filtrage par contenu** recommande à un client des produits qui **ressemble
 
 La construction se fait en trois temps. On décrit chaque produit par un vecteur de caractéristiques ; on résume chaque client par un **profil**, la moyenne des vecteurs de ses produits ; on classe les produits par ressemblance (cosinus) avec ce profil.
 
-**À la main, avec une mise en garde.** Décrivons trois produits par un vecteur $(\text{catégorie A},\ \text{catégorie B},\ \text{prix})$, le prix étant exprimé en dizaines d'euros : P1 $=(1,0,2)$, P2 $=(1,0,3)$ et deux candidats, P3 $=(0,1,2{,}5)$ et P4 $=(1,0,2{,}5)$. Un client a acheté P1 et P2 ; son profil est la moyenne, $(1,0,2{,}5)$. Le candidat P4 (même catégorie, même prix moyen) a un cosinus de 1, ce qui est rassurant. Mais le candidat P3, d'une **autre catégorie**, obtient
+**À la main, avec une mise en garde.** Décrivons quatre produits par un vecteur (catégorie A, catégorie B, prix), le prix étant exprimé en dizaines de dollars : P1 $=(1,0,2)$, P2 $=(1,0,3)$ et deux candidats, P3 $=(0,1,2{,}5)$ et P4 $=(1,0,2{,}5)$. Un client a acheté P1 et P2 ; son profil est la moyenne, $(1,0,2{,}5)$. Le candidat P4 (même catégorie, même prix moyen) a un cosinus de 1, ce qui est rassurant. Mais le candidat P3, d'une **autre catégorie**, obtient
 $$\cos=\frac{0\times1+1\times0+2{,}5\times2{,}5}{\sqrt{1+6{,}25}\ \sqrt{1+6{,}25}}=\frac{6{,}25}{7{,}25}\approx0{,}862.$$
 Le résultat est presque aussi élevé que pour le bon candidat : le prix, qui n'est pas à la même échelle que les indicatrices de catégorie, **domine le calcul**.
 
@@ -204,7 +204,7 @@ Remarquez le rôle de $u_3$ : ses goûts sont opposés à ceux de $u_1$ (similar
 
 L'approche symétrique raisonne sur les **colonnes**. Notons $I_u$ l'ensemble des produits achetés par $u$. Le score d'un produit candidat $j$ est la somme de ses ressemblances avec les produits de $I_u$ :
 $$\hat s_{uj}=\sum_{i\in I_u}\operatorname{sim}(i,j).$$
-On peut ne retenir, pour chaque produit $j$, que ses $k$ produits les plus proches (ses **voisins**) ; les autres similarités sont mises à zéro. Matriciellement, en notant $S$ la matrice des similarités entre produits (diagonale nulle), tout le calcul est un produit de matrices : $\hat S=R\,S$.
+On peut ne retenir, pour chaque produit $i$ de $I_u$, que ses $k$ produits les plus proches (ses **voisins**) ; les autres similarités sont mises à zéro. Matriciellement, en notant $S$ la matrice des similarités entre produits (diagonale nulle), tout le calcul est un produit de matrices : $\hat S=R\,S$.
 
 **À la main.** Reprenons le petit tableau de 7.1.3 (5 clients, 6 produits) et calculons les similarités nécessaires avec $\cos(i,j)=n_{ij}/\sqrt{n_in_j}$. Les nombres d'acheteurs sont $(4,3,3,4,2,1)$. Le client U1, qui a acheté P1, P2 et P4, a trois produits candidats :
 
@@ -246,15 +246,15 @@ Il reste deux réglages : le **nombre de voisins** $k$ (trop petit, on gaspille 
 
 La figure et la grille donnent plusieurs enseignements.
 
-- **La popularité est battue, mais de peu.** Elle obtient un NDCG@10 de 0,143 (rappel@10 de 24,1 %). Les voisins de produits, bien réglés, atteignent 0,158 (rappel de 25,8 %) et les voisins de clients 0,165 (rappel de 27,2 %).
-- **Un voisinage trop étroit fait perdre.** Avec 5 produits voisins seulement, les voisins de produits tombent à 0,141 : **en dessous de la popularité**. Avec 10 voisins de clients, on tombe à 0,099. Le meilleur réglage garde tous les produits (149 voisins) ou 300 clients voisins : avec un catalogue de 150 produits, restreindre le voisinage jette presque toute l'information.
+- **La popularité est battue, mais de peu.** Elle obtient un NDCG@10 de 0,143 (rappel@10 de 24,1 %). Les voisins de produits, bien réglés, atteignent 0,158 (rappel de 25,8 %) et les voisins de clients 0,165 (rappel de 27,1 %).
+- **Un voisinage trop étroit fait perdre.** Avec 5 produits voisins seulement, les voisins de produits tombent à 0,141 : **en dessous de la popularité**. Avec 10 voisins de clients, on tombe à 0,099. Le meilleur réglage garde tous les produits (149 voisins) ou 300 clients voisins : avec un catalogue de 150 produits, restreindre le voisinage jette de l'information.
 - **Le rétrécissement aide quand le voisinage est étroit, pas quand il est large.** Avec $k=5$ voisins de produits, passer de $\lambda=0$ à $\lambda=10$ fait passer le NDCG de 0,141 à 0,148 ; avec tous les voisins, il n'apporte plus rien (0,158 dans les deux cas). Les paires de produits ont en effet **peu de co-achats** sur l'entraînement (médiane de 3, et 84,5 % des paires en ont moins de 10) : chaque similarité est bruitée, mais le bruit se moyenne quand on additionne les similarités avec tous les produits du client.
 - **Au-delà de 300 voisins de clients, on dilue** : le NDCG redescend à 0,157 pour 1 000 voisins.
 - **L'écart entre les deux méthodes est petit** (0,006 de NDCG) : le jeu de validation compte 2 365 clients, ce qui ne permet pas de conclure laquelle est meilleure. Nous attendrons l'intervalle de confiance de 7.4.2.
 
 > ⚠️ **Choisir un hyperparamètre sur la validation, puis le juger sur le test.** Les chiffres ci-dessus sont ceux de la **validation**, utilisée pour choisir $k$ et $\lambda$ : ils sont légèrement optimistes (on a gardé le meilleur de plusieurs essais). La comparaison honnête de toutes les méthodes se fera en 7.4.2, sur le jeu de test, avec des modèles réentraînés sur l'entraînement **et** la validation.
 
-**Le coût de calcul.** Les voisins de produits demandent la matrice des similarités entre produits : pour $m$ produits, $m(m-1)/2$ paires, soit 11 175 ici, un calcul instantané. Les voisins de clients demandent les similarités entre clients : pour $n$ clients, $n(n-1)/2$ paires, soit environ 4,5 millions ici (3 000 clients). Pour un site de plusieurs millions de clients, cette matrice ne tient plus en mémoire : on passe à des méthodes de **voisins approchés** ou, plus souvent, à la factorisation de la section 7.3. Le nombre d'opérations pour une matrice creuse dépend de la somme des carrés des tailles d'historique, $\sum_u d_u^2$ pour les voisins de produits, où $d_u$ est le nombre d'achats du client $u$ : un client très actif pèse plus lourd que tous les autres.
+**Le coût de calcul.** Les voisins de produits demandent la matrice des similarités entre produits : pour $m$ produits, $m(m-1)/2$ paires, soit 11 175 ici, un calcul instantané. Les voisins de clients demandent les similarités entre clients : pour $n$ clients, $n(n-1)/2$ paires, soit environ 4,5 millions ici (3 000 clients). Pour un site de plusieurs millions de clients, cette matrice ne tient plus en mémoire : on passe à des méthodes de **voisins approchés** ou, plus souvent, à la factorisation de la section 7.3. Le nombre d'opérations pour une matrice creuse dépend de la somme des carrés des tailles d'historique, $\sum_u d_u^2$ pour les voisins de produits, où $d_u$ est le nombre d'achats du client $u$ : un client très actif pèse bien plus lourd qu'un client ordinaire.
 
 **Les limites.** Les méthodes de voisinage sont simples, interprétables et difficiles à battre, mais elles ne **généralisent** pas : deux produits ne sont liés que s'ils ont des clients communs, de sorte qu'un produit peu acheté, ou un client sans historique, restent sans recommandation. Elles suivent aussi la popularité (les produits très achetés ont des voisins nombreux) : nous mesurerons ce biais en 7.4.4. La factorisation matricielle répond à une partie de ces limites en résumant chaque client et chaque produit par quelques facteurs latents.
 
@@ -302,7 +302,7 @@ C'est la descente de gradient du volume I (section 1.3.3), appliquée à un exem
 
 **Les moindres carrés alternés (ALS).** On **fixe** $Q$ : l'objectif devient, pour chaque client $u$, une régression de Ridge de ses notes sur les vecteurs des produits qu'il a notés. Notons $Q_u$ la matrice dont les lignes sont les $q_i$ des produits notés par $u$, et $r_u$ le vecteur de ses notes ; l'annulation du gradient donne la solution **explicite**
 $$p_u=\bigl(Q_u^\top Q_u+\lambda I\bigr)^{-1}Q_u^\top r_u.$$
-Puis on fixe $P$ et on résout de même pour chaque produit. On **alterne** jusqu'à stabilisation. Chaque étape ne peut que faire baisser l'objectif, donc la suite converge, vers un minimum local (qui dépend de l'initialisation).
+Puis on fixe $P$ et on résout de même pour chaque produit. On **alterne** jusqu'à stabilisation. Chaque étape ne peut que faire baisser l'objectif, donc sa valeur converge ; le point atteint est en pratique un minimum local (qui dépend de l'initialisation).
 
 > 📐 **Pourquoi la formule.** Pour un client donné, l'objectif en $p_u$ est $\|r_u-Q_up_u\|^2+\lambda\|p_u\|^2$ : exactement une régression de Ridge, dont les équations normales sont $(Q_u^\top Q_u+\lambda I)p_u=Q_u^\top r_u$ (volume II, section 1.5.1). Les $n$ problèmes (un par client) sont **indépendants** : on peut les résoudre en parallèle, ce qui fait la force de l'ALS pour les grands catalogues.
 
@@ -330,7 +330,7 @@ On trouve de même $q_2\approx0{,}715$, $q_3\approx1{,}724$ (une seule note, cel
 **L'objectif baisse.** Après l'étape 1, la somme des erreurs au carré sur les notes connues, plus la pénalité, vaut **59,17** ; après l'étape 2, **47,93**. Une seconde passe sur les clients donne $p\approx(2{,}01;\ 1{,}49;\ 1{,}48;\ 2{,}37)$ et un objectif de **46,91**. Après une centaine d'alternances, il se stabilise à **45,66**.
 
 
-Un seul facteur ne suffit pas à représenter ce tableau (deux groupes de clients aux goûts opposés : les clients 1 et 2 notent P1 haut et P4 bas, les clients 3 et 4 l'inverse) ; que se passe-t-il avec deux facteurs et presque pas de régularisation ($\lambda=0{,}1$) ? L'erreur sur les notes connues tombe à **0,06**, contre 1,42 avec un seul facteur : le modèle a **recopié** les onze notes. Mais l'une de ses prédictions pour les cases vides est absurde : il prédit **5,87** pour le client 3 et le produit P3, une note supérieure au maximum possible de 5. C'est le surapprentissage en miniature : onze observations pour seize paramètres. Régulariser (et valider !) n'est pas facultatif.
+Un seul facteur ne suffit pas à représenter ce tableau (deux groupes de clients aux goûts opposés : les clients 1 et 2 notent P4 bas, les clients 3 et 4 le notent haut) ; que se passe-t-il avec deux facteurs et presque pas de régularisation ($\lambda=0{,}1$) ? L'erreur sur les notes connues tombe à **0,06**, contre 1,42 avec un seul facteur : le modèle a **recopié** les onze notes. Mais l'une de ses prédictions pour les cases vides est absurde : il prédit **5,87** pour le client 3 et le produit P3, une note supérieure au maximum possible de 5. C'est le surapprentissage en miniature : onze observations pour seize paramètres. Régulariser (et valider !) n'est pas facultatif.
 
 ### 7.3.5 Retours implicites : donner aux cases vides un poids faible
 
@@ -364,13 +364,13 @@ La différence avec l'ALS pondéré est instructive : la SVD traite **toutes les
 Il reste à régler le nombre de facteurs $k$, la régularisation $\lambda$ et la confiance $\alpha$ (fixée ici à 8). Comme pour les voisins, le choix se fait sur le jeu de **validation**.
 
 
-![NDCG@10 sur le jeu de validation selon le nombre de facteurs, pour l'ALS implicite avec trois niveaux de régularisation et pour la SVD tronquée. La ligne en tirets est la popularité.](figures/ch07-reglage-factorisation.png)
+![NDCG@10 sur le jeu de validation selon le nombre de facteurs, pour l'ALS implicite avec quatre niveaux de régularisation et pour la SVD tronquée. La ligne en tirets est la popularité.](figures/ch07-reglage-factorisation.png)
 
 Le tableau et la figure se lisent en quatre points.
 
 - **Le meilleur réglage est $k=6$ facteurs et $\lambda=100$** : NDCG@10 de **0,168** (rappel@10 de 27,6 %), contre 0,165 pour les meilleurs voisins de clients, 0,158 pour les voisins de produits et 0,143 pour la popularité. Le gain sur la popularité est réel, mais modeste : 2,5 points de NDCG.
-- **Plus de facteurs demandent plus de régularisation.** Avec $\lambda=20$, le NDCG atteint 0,155 pour $k=4$, puis baisse jusqu'à 0,125 pour $k=12$ : c'est le surapprentissage. Avec $\lambda=100$, il reste stable à 0,168 de $k=6$ à $k=12$ : la pénalité maintient en pratique la complexité effective du modèle, quel que soit $k$.
-- **Une régularisation trop forte écrase tout.** Avec $\lambda=150$, le NDCG vaut 0,143 pour **toutes** les valeurs de $k$ : exactement celui de la popularité. Les facteurs de personnalisation sont réduits à zéro et il ne reste que la direction « produit populaire ». Le meilleur réglage se situe donc **près d'un précipice**, ce qui rappelle qu'on doit explorer une grille assez large pour voir l'autre côté de l'optimum (l'échelle de $\lambda$ dépend aussi de $\alpha$ et de la taille des données).
+- **Plus de facteurs demandent plus de régularisation.** Avec $\lambda=20$, le NDCG atteint 0,154 pour $k=4$, puis baisse jusqu'à 0,125 pour $k=12$ : c'est le surapprentissage. Avec $\lambda=100$, il reste stable à 0,168 de $k=6$ à $k=12$ : la pénalité maintient en pratique la complexité effective du modèle, quel que soit $k$.
+- **Une régularisation trop forte écrase tout.** Avec $\lambda=150$, le NDCG vaut 0,142 ou 0,143 pour **toutes** les valeurs de $k$ : celui de la popularité. Les facteurs de personnalisation sont réduits presque à zéro et il ne reste que la direction « produit populaire ». Le meilleur réglage se situe donc **près d'un précipice**, ce qui rappelle qu'on doit explorer une grille assez large pour voir l'autre côté de l'optimum (l'échelle de $\lambda$ dépend aussi de $\alpha$ et de la taille des données).
 - **La SVD tronquée ne fait pas mieux que la popularité.** Son meilleur NDCG (0,143, avec $k=4$) est celui de la popularité, puis il baisse jusqu'à 0,090 pour $k=20$ : sans pondération ni régularisation, elle apprend surtout le bruit.
 
 Que valent les facteurs eux-mêmes ? Projetons les vecteurs des produits appris par le meilleur modèle sur leurs deux directions principales (l'ACP du volume II, section 3.1).
@@ -458,7 +458,7 @@ clients : ALS meilleur 0.391 | égalité 0.446 dont les deux à zéro 0.362 | AL
 
 On y lit quatre choses.
 
-- **Toutes les méthodes personnalisées battent le hasard et la popularité, sauf la SVD tronquée** (NDCG 0,179 contre 0,174 pour la popularité : écart non significatif, voir plus bas).
+- **Toutes les méthodes collaboratives battent le hasard et la popularité, sauf la SVD tronquée**, qui ne bat que le hasard (NDCG 0,179 contre 0,174 pour la popularité : écart non significatif, voir plus bas).
 - **L'ALS implicite est la meilleure** : NDCG@10 de **0,216** (intervalle de confiance [0,206 ; 0,225]) et rappel@10 de **29,5 %**. En moyenne, 0,84 des dix produits recommandés correspond à un achat caché (précision@10 de 0,084), et près de trois achats cachés sur dix sont retrouvés. Les voisins de clients (0,209) et les voisins de produits (0,199) suivent ; la popularité atteint 0,174 (rappel de 24,4 %). Le gain de la meilleure méthode sur la référence est donc de **4 points de NDCG** et de **5 points de rappel** : réel, mais ce n'est pas une révolution.
 - **Le contenu seul est loin derrière** (0,075), bien au-dessus du hasard (0,044) mais en dessous de la popularité.
 - **Les niveaux du test ne se comparent pas à ceux de la validation** (0,216 contre 0,168 pour l'ALS) : le test cache davantage d'achats par client (6 523 au total contre 3 987), ce qui facilite la tâche, et les modèles sont réentraînés avec 23 % d'achats de plus. Seules les comparaisons entre méthodes **sur un même jeu** ont un sens.
@@ -518,8 +518,8 @@ Voisins de produits    0.199       0.480             6.016                      
 
 Les chiffres appellent quelques remarques.
 
-- **La popularité est la moins variée** : seuls **24 produits sur 150** (16 %) apparaissent dans les listes, **83 %** des emplacements sont occupés par les dix produits les plus vendus, et la nouveauté est la plus basse (5,7 bits).
-- **Parmi les méthodes personnalisées, la couverture est de 48 %** pour les voisins de produits, 43 % pour les voisins de clients, 38 % pour la SVD et **34 % pour l'ALS**. Celle qui a la meilleure précision est donc la moins variée de ce groupe : 52 % de ses emplacements sont occupés par les dix produits les plus populaires, contre 43 % pour les voisins de produits.
+- **La popularité est celle qui couvre le moins le catalogue** : seuls **24 produits sur 150** (16 %) apparaissent dans les listes, **83 %** des emplacements sont occupés par les dix produits les plus vendus, et la nouveauté est la plus basse (5,7 bits).
+- **Parmi les méthodes collaboratives, la couverture est de 48 %** pour les voisins de produits, 43 % pour les voisins de clients, 38 % pour la SVD et **34 % pour l'ALS**. Celle qui a la meilleure précision est donc celle qui couvre le moins le catalogue dans ce groupe : 52 % de ses emplacements sont occupés par les dix produits les plus populaires, contre 43 % pour les voisins de produits.
 - **Le contenu couvre tout le catalogue** (100 %) avec la nouveauté la plus élevée (7,7 bits, comparable au hasard), mais sa **diversité** est de 0,12 : ses listes sont presque entièrement de **la même catégorie**, le client est enfermé dans ce qu'il a déjà acheté. C'est la « bulle de filtre ».
 - **Le hasard a une couverture parfaite et ne sert à rien** (NDCG de 0,044) : un indicateur de variété ne dit rien de la qualité s'il est lu seul.
 
@@ -570,7 +570,7 @@ Pratiquement, deux ou trois achats suffisent pour que la personnalisation décol
 
 Il reste la limite la plus profonde. Les achats que nous utilisons pour apprendre ne sont pas tombés du ciel : ils ont été **influencés par ce que le site affichait**. Un produit en vitrine est acheté plus souvent *parce qu'il est en vitrine*. Un modèle entraîné sur ces achats apprend, en partie, ce que le modèle précédent montrait. C'est une **boucle de rétroaction**.
 
-Simulons-la. 1 500 clients, 60 produits dont l'attrait réel est connu (nous le programmons). À chaque tour, la vitrine montre 5 produits à chaque client ; il en achète un avec une probabilité qui dépend de son **goût réel** ; la vitrine du tour suivant est recalculée à partir des achats observés. Quatre politiques de vitrine :
+Simulons-la. 1 500 clients, 60 produits dont l'attrait réel est connu (nous le programmons). À chaque tour, la vitrine montre 5 produits à chaque client ; il achète chacun d'eux avec une probabilité qui dépend de son **goût réel** ; la vitrine du tour suivant est recalculée à partir des achats observés. Quatre politiques de vitrine :
 
 1. **les produits les plus vendus** (le classement par popularité de 7.1.5) ;
 2. les produits les plus vendus, avec **20 % d'exploration** (un emplacement sur cinq est tiré au hasard) ;
@@ -590,10 +590,10 @@ taux d'achat seul                                        0.80                   
 
 Le tableau et les courbes montrent un résultat net.
 
-- **Avec le classement par ventes seules, la boucle se referme** : 96 % des achats se concentrent sur cinq produits, seuls 47 produits sur 60 sont achetés au moins une fois, et **la vitrine ne contient en moyenne que 0,5 des cinq meilleurs produits réels**. Les ventes mesurent ce qu'on a montré, pas ce que les clients aiment.
+- **Avec le classement par ventes seules, la boucle se referme** : 96 % des achats se concentrent sur cinq produits, seuls 47 produits sur 60 sont achetés au moins une fois au dernier tour, et **la vitrine ne contient en moyenne que 0,5 des cinq meilleurs produits réels**. Les ventes mesurent ce qu'on a montré, pas ce que les clients aiment.
 - **Ajouter 20 % d'exploration ne suffit pas** : on achète alors presque tous les produits (59,6 sur 60), la corrélation avec l'attrait réel passe de 0,78 à 0,82, mais la vitrine ne contient toujours que 0,5 des cinq meilleurs. Le problème n'est pas seulement de montrer plus de produits, c'est de **lire correctement** les ventes.
 - **Le classement par taux d'achat** (achats par exposition) corrige cette lecture : la corrélation monte à 0,94 avec exploration et 0,99 sans, et la vitrine contient **4,6 à 4,9 des cinq meilleurs produits**.
-- **Sans exploration explicite, la méthode découvre quand même**, mais lentement : le lissage donne à un produit jamais montré un taux optimiste, de sorte que les produits peu convaincants quittent la vitrine. La courbe bleue montre une dizaine de tours pendant lesquels la vitrine ne contient presque aucun bon produit, avant qu'elle ne bascule ; pendant ce temps, seuls 46 produits sur 60 sont achetés.
+- **Sans exploration explicite, la méthode découvre quand même**, mais lentement : le lissage donne à un produit jamais montré un taux optimiste, de sorte que les produits peu convaincants quittent la vitrine. La courbe bleue montre une dizaine de tours pendant lesquels la vitrine ne contient presque aucun bon produit, avant qu'elle ne bascule ; et au dernier tour, seuls 46 produits sur 60 sont achetés.
 
 > ⚠️ **Ce que cela implique en pratique.**
 > - Un modèle de recommandation évalué **hors ligne** (comme ici) mesure sa capacité à prédire des achats *influencés par le système précédent*. Seul un **test en conditions réelles** (A/B test, volume II, chapitre 7) mesure l'effet *causal* des recommandations sur les achats.

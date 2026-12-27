@@ -12,7 +12,7 @@ Chaque volume est publié en **deux ouvrages** : le **livre** (explications, dé
 |---|---|---|---|
 | 1 · Data Science | **I. Fondations** (maths, probabilités, statistique, programmation, SQL, outils) | **écrit** · 263 p. | **écrit** · 150 p. |
 | 1 · Data Science | **II. Modélisation statistique** (régression, GLM, multivarié, séries temporelles, survie, bayésien ; ➕ causal, plans d'expériences, spatial) | **écrit** · 372 p. | **écrit** · 277 p. |
-| 1 · Data Science | **III. Apprentissage automatique** (démarche et validation, modèles supervisés, non supervisé, variables et déséquilibre, évaluation et interprétabilité ; ➕ anomalies, recommandation, semi-supervisé, renforcement) | **écrit** · 281 p. | **écrit** · 185 p. |
+| 1 · Data Science | **III. Apprentissage automatique** (démarche et validation, modèles supervisés, non supervisé, variables et déséquilibre, évaluation et interprétabilité ; ➕ anomalies, recommandation, semi-supervisé, renforcement) | **écrit** · 282 p. | **écrit** · 186 p. |
 | 1 · Data Science | **IV. Sujets avancés et modernes** (deep learning, NLP et modèles de langage, big data, MLOps, ingénierie des données ; ➕ cloud, applications de démonstration) | **écrit** · 219 p. | **écrit** · 145 p. |
 | 1 · Data Science | **V. Risque et assurance** (scoring et PD/LGD/EAD, actuariat, VaR et stress tests, Bâle, Solvabilité, Takaful ; ➕ vie, réassurance, actif-passif) | **écrit** · 224 p. | **écrit** · 135 p. |
 | 2 · Data Analyst | **I. Fondations** (statistique, Excel, SQL, Python et R, collecte de données) | **écrit** · 210 p. | **écrit** · 105 p. |

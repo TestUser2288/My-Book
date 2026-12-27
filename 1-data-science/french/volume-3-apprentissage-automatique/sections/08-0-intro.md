@@ -6,7 +6,7 @@
 
 Tout au long du volume, nous avons supposé que chaque ligne du tableau venait avec sa **réponse** : ce client a-t-il résilié ou non, cette image représente-t-elle un 3 ou un 8, cette commande est-elle une fraude. Dans la vie réelle, cette réponse a souvent un **prix** :
 
-- pour savoir si un client a résilié, il faut **attendre** trois mois, ou l'appeler (quelques euros par appel) ;
+- pour savoir si un client a résilié, il faut **attendre** trois mois, ou l'appeler (quelques dollars par appel) ;
 - pour savoir si une image montre tel chiffre ou tel défaut sur un produit, il faut qu'un **humain** la regarde ;
 - pour savoir si une commande est frauduleuse, il faut une **enquête**.
 

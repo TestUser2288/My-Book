@@ -8,20 +8,20 @@ Une **anomalie** est une observation qui s'écarte tellement de ce qui est habit
 
 | Type | Ce qui est étrange | Exemple dans la boutique |
 |---|---|---|
-| **Anomalie ponctuelle** | l'observation, prise seule | une commande de 2 400 € alors que le panier habituel est de 60 € |
-| **Anomalie contextuelle** | l'observation *dans son contexte* | une commande de 80 € à trois heures du matin, passée depuis un compte créé la veille ; la même commande à midi, depuis un compte ancien, est banale |
-| **Anomalie collective** | un groupe d'observations, banales une à une | quinze commandes de 20 €, en dix minutes, sur le même compte |
+| **Anomalie ponctuelle** | l'observation, prise seule | une commande de 2 400 \$ alors que le panier habituel est de 60 \$ |
+| **Anomalie contextuelle** | l'observation *dans son contexte* | une commande de 80 \$ à trois heures du matin, passée depuis un compte créé la veille ; la même commande à midi, depuis un compte ancien, est banale |
+| **Anomalie collective** | un groupe d'observations, banales une à une | quinze commandes de 20 \$, en dix minutes, sur le même compte |
 
 Dans nos données, chaque ligne est une commande, mais plusieurs colonnes résument son contexte (l'ancienneté du compte, le nombre de commandes des dernières 24 heures) : c'est ainsi que l'on transforme une anomalie contextuelle ou collective en une anomalie *ponctuelle dans un espace de bonnes variables*. Choisir ces variables est, ici comme ailleurs, la moitié du travail (chapitre 4).
 
-> ⚠️ **Anomalie n'est pas fraude.** Une anomalie est un fait **statistique** (« c'est rare ») ; une fraude est un fait **métier** (« c'est malhonnête »). Un client fidèle qui offre un cadeau de 900 € est une anomalie qui n'est pas une fraude (fausse alerte) ; un fraudeur prudent qui commande 40 € depuis un vieux compte piraté est une fraude qui n'est pas une anomalie (fraude manquée). Un détecteur d'anomalies ne produit jamais que des **pistes** : c'est la vérification qui tranche.
+> ⚠️ **Anomalie n'est pas fraude.** Une anomalie est un fait **statistique** (« c'est rare ») ; une fraude est un fait **métier** (« c'est malhonnête »). Un client fidèle qui offre un cadeau de 900 \$ est une anomalie qui n'est pas une fraude (fausse alerte) ; un fraudeur prudent qui commande 40 \$ depuis un vieux compte piraté est une fraude qui n'est pas une anomalie (fraude manquée). Un détecteur d'anomalies ne produit jamais que des **pistes** : c'est la vérification qui tranche.
 
 La figure ci-dessous montre pourquoi le problème est difficile. Les deux types de fraude se distinguent des commandes normales sur plusieurs variables, mais **les distributions se chevauchent largement** : aucune variable ne suffit.
 
 ```python hide
 fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.6))
 groupes = [(0, "commandes normales", MUET), (1, "fraude de type 1 (compte neuf)", ORANGE), (2, "fraude de type 2 (prise de contrôle)", VIOLET)]
-panneaux = [("log_montant", "montant de la commande", [10, 30, 100, 300, 1000], np.log, "€"),
+panneaux = [("log_montant", "montant de la commande", [10, 30, 100, 300, 1000], np.log, "$"),
             ("log_distance", "distance facturation - livraison", [1, 10, 100, 1000], np.log1p, "km"),
             ("log_age_compte", "ancienneté du compte", [1, 10, 100, 1000], np.log1p, "jours")]
 for ax, (col, titre, ticks, f, unite) in zip(axes, panneaux):
@@ -128,7 +128,7 @@ Un détecteur produit un **score** (plus il est élevé, plus la commande est su
 
 Précision et rappel varient en sens inverse quand on déplace le seuil : abaisser le seuil augmente le rappel (on trouve plus de fraudes) mais diminue la précision (on déclenche plus de fausses alertes). La **courbe précision-rappel** (courbe PR) trace cette tension pour tous les seuils, et son aire est la **précision moyenne** (*average precision*, AP). La courbe **ROC**, vue au chapitre 5 (section 5.1), trace le rappel en fonction du taux de fausses alertes, et son aire est l'AUC.
 
-> ⚠️ **Sur des données déséquilibrées, l'AUC est trop optimiste.** Le taux de fausses alertes se calcule par rapport aux 59 000 commandes normales : même 1 000 fausses alertes ne représentent qu'environ 2 % de ce total, et la courbe ROC reste collée au coin supérieur gauche. La précision, elle, est calculée par rapport aux **alertes** : 1 000 fausses alertes écrasent les quelques centaines de vraies. La courbe PR est donc beaucoup plus sévère, donc plus informative. Un détecteur **aléatoire** a une AUC de 0,5 mais une AP égale à la prévalence (ici 0,008) : l'AP se lit en comparaison de ce plancher.
+> ⚠️ **Sur des données déséquilibrées, l'AUC est trop optimiste.** Le taux de fausses alertes se calcule par rapport aux quelque 59 500 commandes normales : même 1 000 fausses alertes ne représentent qu'environ 2 % de ce total, et la courbe ROC reste collée au coin supérieur gauche. La précision, elle, est calculée par rapport aux **alertes** : 1 000 fausses alertes écrasent les quelques centaines de vraies. La courbe PR est donc beaucoup plus sévère, donc plus informative. Un détecteur **aléatoire** a une AUC de 0,5 mais une AP égale à la prévalence (ici 0,008) : l'AP se lit en comparaison de ce plancher.
 
 ```python hide
 fpr, tpr, _ = roc_curve(y_test, scores_gbm)
@@ -138,7 +138,7 @@ fp_budget = budget * (1 - r["precision"]) / (len(y_test) - y_test.sum())
 fig, ax = plt.subplots(1, 2, figsize=(10.5, 4.1))
 ax[0].plot(fpr, tpr, color=BLEU, lw=2); ax[0].plot([0, 1], [0, 1], color=MUET, ls="--", lw=1)
 ax[0].scatter([fp_budget], [r["rappel"]], color=ORANGE, zorder=3, s=36)
-ax[0].annotate("budget de 180 alertes", (fp_budget, r["rappel"]), xytext=(0.2, 0.55), color=ORANGE, arrowprops=dict(arrowstyle="-", color=ORANGE))
+ax[0].annotate("budget de 180 alertes", (fp_budget, r["rappel"]), xytext=(0.09, 0.52), color=ORANGE, arrowprops=dict(arrowstyle="-", color=ORANGE))
 ax[0].set_xlabel("taux de fausses alertes"); ax[0].set_ylabel("rappel (fraudes retrouvées)")
 ax[0].set_title(f"Courbe ROC : AUC = {r['AUC']:.3f}")
 ax[1].plot(rap, prec, color=BLEU, lw=2); ax[1].axhline(y_test.mean(), color=MUET, ls="--", lw=1)
@@ -170,14 +170,14 @@ Trois mesures sont utilisées dans tout le chapitre, avec un détecteur évalué
 Le budget d'alertes est une contrainte de la gérante, pas une loi de la nature. Le bon nombre d'alertes dépend des **coûts**. Posons des hypothèses simples :
 
 - une fraude non détectée **coûte le montant de la commande** (remboursement et marchandise perdue) ;
-- une alerte **coûte 4 €** de vérification (que la commande soit frauduleuse ou non, on doit la regarder) ;
+- une alerte **coûte 4 \$** de vérification (que la commande soit frauduleuse ou non, on doit la regarder) ;
 - une fraude détectée est bloquée : elle ne coûte rien de plus que sa vérification.
 
 Si l'on déclenche les $n$ alertes les plus suspectes, le coût total est la somme des montants des fraudes qui passent entre les mailles, plus $4\,n$. On peut tracer ce coût en fonction de $n$ :
 
 ```python hide
 def courbe_cout(score, revue=4.0):
-    """Coût total (€) en fonction du nombre d'alertes n = 1, 2, 3... : fraudes manquées + coût de vérification."""
+    """Coût total ($) en fonction du nombre d'alertes n = 1, 2, 3... : fraudes manquées + coût de vérification."""
     ordre = np.argsort(-score)
     manque = (y_test * montant_test).sum() - np.cumsum(y_test[ordre] * montant_test[ordre])
     return manque + revue * np.arange(1, len(ordre) + 1)
@@ -188,10 +188,10 @@ n_opt = int(c.argmin() + 1)
 fig, ax = plt.subplots(figsize=(8, 3.9))
 n = np.arange(1, 1501)
 ax.plot(n, c[:1500], color=BLEU, lw=2)
-ax.axhline(cout_sans_alerte, color=MUET, ls="--", lw=1); ax.text(900, cout_sans_alerte - 700, f"aucune alerte : {cout_sans_alerte:,.0f} €".replace(",", " "), color=MUET, fontsize=8.5)
-ax.scatter([n_opt], [c[n_opt - 1]], color=ORANGE, zorder=3); ax.annotate(f"minimum : {n_opt} alertes\n{c[n_opt - 1]:,.0f} €".replace(",", " "), (n_opt, c[n_opt - 1]), xytext=(n_opt + 150, c[n_opt - 1] + 2800), color=ORANGE, arrowprops=dict(arrowstyle="-", color=ORANGE))
-ax.scatter([budget], [c[budget - 1]], color=VIOLET, zorder=3); ax.annotate(f"budget de 180 alertes\n{c[budget - 1]:,.0f} €".replace(",", " "), (budget, c[budget - 1]), xytext=(budget - 10, c[budget - 1] + 3800), color=VIOLET, arrowprops=dict(arrowstyle="-", color=VIOLET))
-ax.set_xlabel("nombre d'alertes examinées (les plus suspectes d'abord)"); ax.set_ylabel("coût total sur le jeu de test (€)")
+ax.axhline(cout_sans_alerte, color=MUET, ls="--", lw=1); ax.text(900, cout_sans_alerte - 700, f"aucune alerte : {cout_sans_alerte:,.0f} $".replace(",", " "), color=MUET, fontsize=8.5)
+ax.scatter([n_opt], [c[n_opt - 1]], color=ORANGE, zorder=3); ax.annotate(f"minimum : {n_opt} alertes\n{c[n_opt - 1]:,.0f} $".replace(",", " "), (n_opt, c[n_opt - 1]), xytext=(n_opt + 150, c[n_opt - 1] + 2800), color=ORANGE, arrowprops=dict(arrowstyle="-", color=ORANGE))
+ax.scatter([budget], [c[budget - 1]], color=VIOLET, zorder=3); ax.annotate(f"budget de 180 alertes\n{c[budget - 1]:,.0f} $".replace(",", " "), (budget, c[budget - 1]), xytext=(budget - 10, c[budget - 1] + 3800), color=VIOLET, arrowprops=dict(arrowstyle="-", color=VIOLET))
+ax.set_xlabel("nombre d'alertes examinées (les plus suspectes d'abord)"); ax.set_ylabel("coût total sur le jeu de test ($)")
 ax.set_ylim(0, cout_sans_alerte * 1.12)
 plt.tight_layout(); plt.savefig("figures/ch06-cout.png", dpi=200, bbox_inches="tight"); plt.close()
 print("coût sans alerte :", round(cout_sans_alerte), "| minimum :", round(c[n_opt - 1]), "à", n_opt, "alertes | au budget :", round(c[budget - 1]))
@@ -205,7 +205,7 @@ réduction au minimum : 69 % ; au budget : 64 %
 
 ![Coût total (fraudes manquées plus vérifications) en fonction du nombre d'alertes examinées, avec le détecteur supervisé. Sans aucune alerte, la boutique perd tout le montant des fraudes. Le coût passe par un minimum, puis remonte quand les vérifications coûtent plus que les fraudes qu'elles retrouvent.](figures/ch06-cout.png)
 
-Sans aucune alerte, les fraudes du jeu de test coûtent **14 404 €**. Avec les 180 alertes du budget, le coût tombe à **5 230 €** ; il est minimal pour **461 alertes** (environ 2,6 % des commandes) à **4 453 €**, soit **69 % de moins** que sans détecteur. Au-delà, chaque alerte supplémentaire coûte plus (4 €) que ce qu'elle rapporte (les fraudes restantes sont de moins en moins probables dans les alertes en queue de liste).
+Sans aucune alerte, les fraudes du jeu de test coûtent **14 404 \$**. Avec les 180 alertes du budget, le coût tombe à **5 230 \$** ; il est minimal pour **461 alertes** (environ 2,6 % des commandes) à **4 453 \$**, soit **69 % de moins** que sans détecteur. Au-delà, chaque alerte supplémentaire coûte plus (4 \$) que ce qu'elle rapporte (les fraudes restantes sont de moins en moins probables dans les alertes en queue de liste).
 
 Deux remarques sur cette courbe. Elle dépend entièrement des **hypothèses** (le coût d'une vérification, le coût d'une fraude manquée) : la gérante les connaît mieux que le modélisateur, et il faut les lui demander. Et elle dit où s'arrêter : un seuil se choisit sur le **coût**, pas sur une mesure statistique abstraite (le chapitre 5, section 5.1, revient sur le choix d'un seuil pour un classifieur).
 

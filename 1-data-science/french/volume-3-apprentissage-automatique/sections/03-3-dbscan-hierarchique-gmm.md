@@ -63,7 +63,7 @@ print(pd.DataFrame({"valeur": x1.ravel(), "type": type_pt, "groupe": db.labels_}
 
 Le tableau de la bibliothèque confirme le raisonnement : deux groupes (étiquettes $0$ et $1$), six cœurs, un point de bordure et deux points de bruit (étiquette $-1$).
 
-**Choisir $\varepsilon$ et $m$.** L'effectif minimal $m$ se prend en général égal à $2p$ ($p$ étant la dimension), ou plus quand les données sont bruitées. Le rayon $\varepsilon$ se lit sur le **graphique des $k$-distances** : pour chaque point, on calcule la distance à son $m$-ième plus proche voisin, on trie ces distances, et on cherche le « coude » de la courbe, au-delà duquel les distances grimpent brusquement (les points isolés). Sur les deux lunes, avec $m=5$, la distance au 5e voisin est de $0{,}057$ pour la moitié des points et de $0{,}128$ pour $99\ \%$ d'entre eux.
+**Choisir $\varepsilon$ et $m$.** L'effectif minimal $m$ se prend en général égal à $2p$ ($p$ étant la dimension), ou plus quand les données sont bruitées. Le rayon $\varepsilon$ se lit sur le **graphique des $k$-distances** : pour chaque point, on calcule la distance à son $m$-ième plus proche voisin (le point lui-même comptant pour le premier, comme dans le voisinage), on trie ces distances, et on cherche le « coude » de la courbe, au-delà duquel les distances grimpent brusquement (les points isolés). Sur les deux lunes, avec $m=5$, la distance au 5e voisin est d'au plus $0{,}057$ pour la moitié des points et d'au plus $0{,}128$ pour $99\ \%$ d'entre eux.
 
 ```python hide
 from sklearn.datasets import make_moons
@@ -136,7 +136,7 @@ print(tab_eps.to_string(index=False))
 
 La sensibilité à $\varepsilon$ est nette. Trop petit ($0{,}05$), il **fragmente** les lunes en 35 groupes minuscules et déclare 266 points « bruit » (ARI $0{,}021$). Dans l'intervalle $0{,}1$ à $0{,}2$, il retrouve les deux lunes (ARI $0{,}987$ à $1{,}0$). Trop grand ($0{,}3$), les deux lunes **fusionnent** en un seul groupe (ARI nul). C'est la limite principale de DBSCAN : un seul rayon pour toute la population, donc une **densité unique**. Quand les groupes ont des densités très différentes, aucun $\varepsilon$ ne convient.
 
-> ⚠️ **DBSCAN ne marche pas partout.** Sur les clients de la boutique, il échoue : les distributions sont asymétriques et le nuage forme un **continuum** de densités variables. Avec $m=14$ ($=2p$), $\varepsilon=0{,}8$ donne 3 groupes mais **16,5 %** de bruit et un ARI de $0{,}214$ avec la vérité (contre $0{,}487$ pour k-means) ; $\varepsilon=0{,}5$ déclare 86 % de bruit ; $\varepsilon=1{,}2$ fusionne tout. La méthode excelle sur des formes géométriques bien séparées, pas sur des profils de comportement à frontières floues.
+> ⚠️ **DBSCAN ne marche pas partout.** Sur les clients de la boutique, il échoue : les distributions sont asymétriques et le nuage forme un **continuum** de densités variables. Avec $m=14$ ($=2p$), $\varepsilon=0{,}8$ donne 3 groupes mais **16,5 %** de bruit et un ARI de $0{,}214$ avec la vérité (contre $0{,}487$ pour k-means) ; $\varepsilon=0{,}5$ déclare 86 % de bruit ; $\varepsilon=1{,}2$ fusionne presque tout. La méthode excelle sur des formes géométriques bien séparées, pas sur des profils de comportement à frontières floues.
 
 ```python hide
 nn14 = NearestNeighbors(n_neighbors=14).fit(Z)
@@ -191,7 +191,7 @@ hiérarchique, lien complet 0.426
 hiérarchique, lien de Ward 0.557
 ```
 
-Le lien simple atteint un ARI de $1{,}0$ ; le lien moyen et celui de Ward, $0{,}557$ ; le lien complet, $0{,}426$ ; k-means, $0{,}252$. **Aucun lien n'est « le bon »** : chacun encode une idée de la forme d'un groupe. Une limite pratique commune : la classification hiérarchique doit stocker les distances entre toutes les paires, soit un coût en mémoire de l'ordre de $n^2$ : acceptable pour quelques milliers de points, impossible pour nos 12 000 clients.
+Le lien simple atteint un ARI de $1{,}0$ ; le lien moyen et celui de Ward, $0{,}557$ ; le lien complet, $0{,}426$ ; k-means, $0{,}252$. **Aucun lien n'est « le bon »** : chacun encode une idée de la forme d'un groupe. Une limite pratique commune : la classification hiérarchique doit en général stocker les distances entre toutes les paires, soit un coût en mémoire de l'ordre de $n^2$ : indolore pour quelques milliers de points, déjà lourd pour nos 12 000 clients (72 millions de distances), impossible pour quelques centaines de milliers.
 
 ### 3.3.3 Les mélanges gaussiens : des appartenances « floues »
 
@@ -221,7 +221,7 @@ $$N_k=\sum_i\gamma_{ik},\qquad \boldsymbol\mu_k=\frac1{N_k}\sum_i\gamma_{ik}\,\m
 - $x=1$ : $(4-1)/2=1{,}5$, donc $\gamma_1\approx0{,}818$.
 - $x=4$ : $(1-16)/2=-7{,}5$, donc $\gamma_1\approx0{,}0006$ ; $x=6$ : $\gamma_1\approx0$.
 
-Étape M : $\mu_1=\dfrac{0\times0{,}989+1\times0{,}818+4\times0{,}0006}{0{,}989+0{,}818+0{,}0006}\approx0{,}454$ et, avec $\gamma_2=1-\gamma_1$, $\mu_2=\dfrac{1\times0{,}182+4\times0{,}9994+6\times1}{0{,}011+0{,}182+0{,}9994+1}\approx4{,}642$. Les deux centres se sont rapprochés de leurs vraies valeurs ; deux ou trois tours suffisent.
+Étape M : $\mu_1=\dfrac{0\times0{,}989+1\times0{,}818+4\times0{,}0006}{0{,}989+0{,}818+0{,}0006}\approx0{,}454$ et, avec $\gamma_2=1-\gamma_1$, $\mu_2=\dfrac{1\times0{,}182+4\times0{,}9994+6\times1}{0{,}011+0{,}182+0{,}9994+1}\approx4{,}642$. Les deux centres se sont rapprochés de leurs valeurs finales ; deux ou trois tours suffisent.
 
 ```python hide
 from scipy.stats import norm

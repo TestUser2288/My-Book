@@ -4,7 +4,7 @@
 
 Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les idées qui les relient. Le **projet du volume** (un pipeline complet sur un jeu de données réel) et une **auto-évaluation** de quarante questions se trouvent dans le cahier.
 
-> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : onze étapes, du cadrage à l'équité, puis quarante questions avec corrigés.
+> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : onze étapes, du cadrage au rapport, puis quarante questions avec corrigés.
 
 ## Les points clés, chapitre par chapitre
 
@@ -28,7 +28,7 @@ Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les id
 > 2. **Le jeu de test est sacré.** Chaque fois qu'il influence une décision, il devient un jeu de validation.
 > 3. **La fuite d'information est l'erreur la plus fréquente et la plus coûteuse.** Elle se détecte par la question : « *quand cette valeur est-elle connue ?* »
 > 4. **On bat d'abord une référence simple.** Un modèle plus riche doit justifier son surcroît de complexité par un gain *mesuré, avec son incertitude*.
-> 5. **La métrique doit correspondre à la décision.** L'AUC, l'exactitude et le seuil de 0,5 répondent à trois questions différentes ; la bonne est souvent en euros.
+> 5. **La métrique doit correspondre à la décision.** L'AUC, l'exactitude et le seuil de 0,5 répondent à trois questions différentes ; la bonne est souvent en dollars.
 > 6. **Interprétabilité et équité font partie de l'évaluation.** Un modèle que l'on ne sait pas expliquer, ou qui traite mal certains groupes, n'est pas terminé.
 
 ## Et maintenant ?

@@ -151,6 +151,7 @@ Binding for every translated volume, so that terms and names never drift. Englis
 | effets mixtes, mise en commun partielle | mixed effects, partial pooling |
 | lien, vraisemblance, déviance, surdispersion | link, likelihood, deviance, overdispersion |
 | rapport de cotes, cote | odds ratio, odds |
+| SCR, SCT, SCE | RSS, TSS, ESS |
 | éboulis, rotation, charge, contribution | scree plot, rotation, loading, contribution |
 | classification (non supervisée), classification hiérarchique | clustering, hierarchical clustering |
 | analyse factorielle / AC / ACM / analyse discriminante | factor analysis / CA / MCA / discriminant analysis |
@@ -172,6 +173,86 @@ Binding for every translated volume, so that terms and names never drift. Englis
 
 ### Chapter titles of Volume II
 Introduction. 1 Linear Regression. 2 Generalized Linear Models. 3 Multivariate Analysis. 4 Time Series. 5 Survival Analysis. 6 Bayesian Statistics and Simulation. 7 Causal Inference. 8 Design of Experiments. 9 Spatial Statistics. Key Points.
+
+## Volume III: datasets (`build/shop_data3.py`, `build/download_credit.py`; the data files already exist in `data/`)
+| French | English |
+|---|---|
+| `clients_ml.csv`: id_client, age, ville, canal_acquisition, appareil | `customers_ml.csv`: customer_id, age, city, acquisition_channel, device |
+| anciennete_mois, nb_commandes_12m, panier_moyen, montant_12m, recence_jours | tenure_months, orders_12m, average_order, spend_12m, recency_days |
+| nb_retours_12m, satisfaction_moy, nb_tickets_support_12m, programme_fidelite | returns_12m, average_satisfaction, support_tickets_12m, loyalty_program |
+| nb_promos_recues_12m, part_achats_promo, taux_ouverture_email | promos_received_12m, promo_share, email_open_rate |
+| delai_livraison_moy, categorie_preferee, revenu_zone | average_delivery_days, preferred_category, area_income |
+| churn_90j, depense_6m, segment_vrai, commandes_apres_cible | churn_90d, spend_6m, true_segment, orders_after_target |
+| appareil: mobile, ordinateur, tablette | device: mobile, pc, tablet (this spelling keeps the French alphabetical order; "computer" in prose) |
+| segments: occasionnels, fidèles, chasseurs de promotions, grands paniers | occasional customers, loyal customers, bargain hunters, big spenders |
+| `transactions.csv`: id_commande, montant, heure, jour_semaine, canal, appareil_connu | same file name: order_id, amount, hour, weekday, channel, known_device |
+| distance_facturation_livraison_km, nb_commandes_24h, age_compte_jours, ip_pays_different | billing_shipping_distance_km, orders_24h, account_age_days, foreign_ip |
+| mode_paiement: carte, portefeuille, virement | payment_method: card, e-wallet, transfer (same alphabetical order) |
+| delai_depuis_derniere_cmd_h, nb_articles, fraude, type_fraude (compte neuf, prise de contrôle) | hours_since_last_order, items, fraud, fraud_type (new account, account takeover) |
+| `interactions.csv`: id_client, id_produit, nb_achats, note | same file name: customer_id, product_id, purchases, rating |
+| `produits_ml.csv`: id_produit, categorie, prix, nouveaute | `products_ml.csv`: product_id, category, price, is_new |
+| `credit_defaut.csv` (columns already in English) | `credit_default.csv` (amounts are in NT dollars) |
+
+### Scripts
+| French | English |
+|---|---|
+| `donnees3.py`: clients_ml, transactions, interactions, generer | `shop_data3.py`: customers_ml, transactions, interactions, generate |
+| `telecharger_credit.py` | `download_credit.py` |
+| `outils_ch07.py`: charger, decouper, evaluer, resume, ic_bootstrap | `tools_ch07.py`: load, split, evaluate, summary, bootstrap_ci |
+| cosinus_colonnes, scores_popularite, scores_aleatoire, scores_voisins_articles, scores_voisins_clients | cosine_columns, popularity_scores, random_scores, item_neighbor_scores, user_neighbor_scores |
+| scores_contenu, als_implicite, scores_als, scores_svd, vecteur_client | content_scores, implicit_als, als_scores, svd_scores, customer_vector |
+| monde_en_derive(n_bouge), boucle_retroaction(epsilon, taux, n_tours, vitrine) | drifting_world(n_moving), feedback_loop(epsilon, rate, n_rounds, display) |
+| evaluer columns: precision, rappel, ap, ndcg, succes, recommandes | precision, recall, ap, ndcg, hit, recommended |
+| boucle_retroaction columns: tour, part_top5, produits_achetes, correlation_vrai, bons_en_vitrine | round, top5_share, products_bought, true_correlation, best_displayed |
+| `outils_ch08.py`: charger_digits, charger_churn, tirer_etiquettes(stratifie, min_positifs), proba_complete | `tools_ch08.py`: load_digits_split, load_churn, draw_labels(stratified, min_positives), full_proba |
+| score_incertitude, score_marge, score_entropie, score_comite, densite, init_medoides | uncertainty_score, margin_score, entropy_score, committee_score, density, init_medoids |
+| boucle_active(strategie, lot, budget, graine, metrique, nb_comite, renvoyer_etiq) | active_loop(strategy, batch, budget, seed, metric, n_committee, return_labeled) |
+| strategies: aleatoire, incertitude, marge, entropie, densite, comite | random, uncertainty, margin, entropy, density, committee |
+| courbe_semi(graines, seuil): supervise, auto, propagation | semi_curve(seeds, threshold): supervised, self_training, spreading |
+
+### Terms
+| French | English |
+|---|---|
+| apprentissage automatique, la démarche | machine learning, the (machine learning) workflow |
+| (non) supervisé, étiquette, cible | (un)supervised, label, target |
+| variable (d'entrée), ingénierie des variables | feature, feature engineering |
+| jeu d'entraînement / de validation / de test | training / validation / test set |
+| départ, partant, clients qui partent (churn) | churn, churner, customers who leave |
+| fuite d'information | data leakage |
+| validation croisée à k plis, pli, hors pli (oof) | k-fold cross-validation, fold, out-of-fold (oof) |
+| surapprentissage, sous-apprentissage | overfitting, underfitting |
+| compromis biais-variance, courbe d'apprentissage | bias-variance tradeoff, learning curve |
+| modèle de référence | baseline (model) |
+| hyperparamètre, arrêt précoce, recherche par grille / aléatoire | hyperparameter, early stopping, grid / random search |
+| arbre de décision, élagage, impureté, feuille, nœud | decision tree, pruning, impurity, leaf, node |
+| forêt aléatoire, hors sac | random forest, out-of-bag |
+| k plus proches voisins, Bayes naïf | k-nearest neighbors, naive Bayes |
+| regroupement, groupe, indice de silhouette, coude | clustering, cluster, silhouette score, elbow |
+| réduction de dimension, malédiction de la dimension | dimensionality reduction, curse of dimensionality |
+| mélange gaussien | Gaussian mixture |
+| encodage one-hot / ordinal / par la cible, mise à l'échelle, standardisation | one-hot / ordinal / target encoding, scaling, standardization |
+| données manquantes, imputation, indicatrice | missing data, imputation, dummy (indicator) variable |
+| classes déséquilibrées, pondération, sur-/sous-échantillonnage | imbalanced classes, weighting, over-/undersampling |
+| filtre, enveloppe, méthode intégrée | filter, wrapper, embedded method |
+| matrice de confusion, exactitude, précision, rappel, spécificité | confusion matrix, accuracy, precision, recall, specificity |
+| score de Brier, diagramme de fiabilité, calibration isotonique | Brier score, reliability diagram, isotonic calibration |
+| importance par permutation, dépendance partielle (PDP), ICE | permutation importance, partial dependence (PDP), ICE |
+| équité, parité démographique, égalité des chances, impact disproportionné | fairness, demographic parity, equal opportunity, disparate impact |
+| prédiction conforme, couverture | conformal prediction, coverage |
+| anomalie, forêt d'isolement, facteur local d'anomalie, autoencodeur, goulot | anomaly, isolation forest, local outlier factor, autoencoder, bottleneck |
+| alerte, fausse alerte, budget d'alertes | alert, false alarm, alert budget |
+| système de recommandation, filtrage collaboratif, factorisation matricielle | recommender system, collaborative filtering, matrix factorization |
+| démarrage à froid, longue traîne, boucle de rétroaction, retours implicites | cold start, long tail, feedback loop, implicit feedback |
+| semi-supervisé, auto-apprentissage, propagation d'étiquettes | semi-supervised, self-training, label propagation / label spreading |
+| apprentissage actif, stratégie d'acquisition, étiqueter | active learning, acquisition strategy, to label |
+| apprentissage par renforcement, politique, récompense, état, fonction de valeur | reinforcement learning, policy, reward, state, value function |
+| facteur d'actualisation, équation de Bellman, programmation dynamique | discount factor, Bellman equation, dynamic programming |
+| bandit manchot, regret, bannière | multi-armed bandit, regret, banner |
+| problème de stock, frais fixes, rupture | inventory problem, fixed fee, stockout |
+| couloir d'entrepôt | warehouse corridor |
+
+### Chapter titles of Volume III
+Introduction: Statistics or Machine Learning?. 1 The Machine Learning Workflow. 2 Supervised Learning. 3 Unsupervised Learning and Dimensionality Reduction. 4 Feature Engineering and Imbalanced Data. 5 Evaluation, Calibration, and Interpretability. 6 Anomaly and Fraud Detection. 7 Recommender Systems. 8 Semi-Supervised and Active Learning. 9 Foundations of Reinforcement Learning. Key Points.
 
 ## Writing rules
 - American English, addressed to "you". Decimal point, comma for thousands.

@@ -9,7 +9,7 @@ On appelle **utilisateurs** les clients à qui l'on recommande, et **articles** 
 - **Prédire une note** : « quelle note ce client donnerait-il à ce produit ? ». C'est un problème de régression sur une grandeur observée de temps en temps.
 - **Classer** : « quels sont les dix produits à afficher en premier pour ce client ? ». Ce qui compte n'est pas la valeur précise d'un score, mais l'**ordre** : un produit placé en dixième position et un autre en première ne rapportent pas la même chose.
 
-La seconde tâche est celle de la gérante. Une note de 3,9 plutôt que 4,1 n'a aucune importance si les deux produits sont bien classés l'un par rapport à l'autre, alors qu'une liste qui oublie le produit que le client aurait acheté est un échec. Le chapitre est donc organisé autour du **classement** ; la prédiction de notes n'apparaît qu'au cahier.
+La seconde tâche est celle de la gérante. Une note de 3,9 plutôt que 4,1 n'a aucune importance si les deux produits sont bien classés l'un par rapport à l'autre, alors qu'une liste qui oublie le produit que le client aurait acheté est un échec. Le chapitre est donc organisé autour du **classement** ; la prédiction de notes n'apparaît que dans quelques petits exemples, et au cahier sur les données de la boutique.
 
 Le but commercial n'est jamais un score : c'est une conversion plus élevée, un panier plus grand, ou la **découverte** de produits que le client n'aurait pas trouvés seul. Nous verrons en 7.4 que ces objectifs ne se mesurent pas tous avec la même métrique.
 
@@ -113,7 +113,7 @@ print("cos(P3,P5) =", round(cos_bin(M, 2, 4), 4), "| cos(P5,P6) =", round(cos_bi
 cos(P3,P5) = 0.8165 | cos(P5,P6) = 0.0 | cos(P1,P4) = 0.75 | cos(P1,P2) = 0.5774
 ```
 
-> 💡 **Cosinus, Jaccard, corrélation.** On rencontre aussi l'indice de **Jaccard** $n_{ij}/(n_i+n_j-n_{ij})$, qui compte la part d'acheteurs communs parmi tous les acheteurs, et la **corrélation** de Pearson, qui centre les vecteurs. Pour des données binaires et creuses, le cosinus est le choix courant : il ignore les zéros communs (deux produits qu'aucun des deux clients n'a achetés ne se « ressemblent » pas), ce que la corrélation ne fait pas.
+> 💡 **Cosinus, Jaccard, corrélation.** On rencontre aussi l'indice de **Jaccard** $n_{ij}/(n_i+n_j-n_{ij})$, qui compte la part d'acheteurs communs parmi tous les acheteurs, et la **corrélation** de Pearson, qui centre les vecteurs. Pour des données binaires et creuses, le cosinus est le choix courant : il ignore les zéros communs (qu'un client n'ait acheté ni l'un ni l'autre de deux produits ne les rend pas « ressemblants »), ce que la corrélation ne fait pas.
 
 ### 7.1.5 La référence : la popularité
 
@@ -149,7 +149,7 @@ Le **filtrage par contenu** recommande à un client des produits qui **ressemble
 
 La construction se fait en trois temps. On décrit chaque produit par un vecteur de caractéristiques ; on résume chaque client par un **profil**, la moyenne des vecteurs de ses produits ; on classe les produits par ressemblance (cosinus) avec ce profil.
 
-**À la main, avec une mise en garde.** Décrivons trois produits par un vecteur $(\text{catégorie A},\ \text{catégorie B},\ \text{prix})$, le prix étant exprimé en dizaines d'euros : P1 $=(1,0,2)$, P2 $=(1,0,3)$ et deux candidats, P3 $=(0,1,2{,}5)$ et P4 $=(1,0,2{,}5)$. Un client a acheté P1 et P2 ; son profil est la moyenne, $(1,0,2{,}5)$. Le candidat P4 (même catégorie, même prix moyen) a un cosinus de 1, ce qui est rassurant. Mais le candidat P3, d'une **autre catégorie**, obtient
+**À la main, avec une mise en garde.** Décrivons quatre produits par un vecteur (catégorie A, catégorie B, prix), le prix étant exprimé en dizaines de dollars : P1 $=(1,0,2)$, P2 $=(1,0,3)$ et deux candidats, P3 $=(0,1,2{,}5)$ et P4 $=(1,0,2{,}5)$. Un client a acheté P1 et P2 ; son profil est la moyenne, $(1,0,2{,}5)$. Le candidat P4 (même catégorie, même prix moyen) a un cosinus de 1, ce qui est rassurant. Mais le candidat P3, d'une **autre catégorie**, obtient
 $$\cos=\frac{0\times1+1\times0+2{,}5\times2{,}5}{\sqrt{1+6{,}25}\ \sqrt{1+6{,}25}}=\frac{6{,}25}{7{,}25}\approx0{,}862.$$
 Le résultat est presque aussi élevé que pour le bon candidat : le prix, qui n'est pas à la même échelle que les indicatrices de catégorie, **domine le calcul**.
 

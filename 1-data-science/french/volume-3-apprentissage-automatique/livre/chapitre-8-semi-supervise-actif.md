@@ -6,7 +6,7 @@
 
 Tout au long du volume, nous avons supposé que chaque ligne du tableau venait avec sa **réponse** : ce client a-t-il résilié ou non, cette image représente-t-elle un 3 ou un 8, cette commande est-elle une fraude. Dans la vie réelle, cette réponse a souvent un **prix** :
 
-- pour savoir si un client a résilié, il faut **attendre** trois mois, ou l'appeler (quelques euros par appel) ;
+- pour savoir si un client a résilié, il faut **attendre** trois mois, ou l'appeler (quelques dollars par appel) ;
 - pour savoir si une image montre tel chiffre ou tel défaut sur un produit, il faut qu'un **humain** la regarde ;
 - pour savoir si une commande est frauduleuse, il faut une **enquête**.
 
@@ -85,18 +85,18 @@ Entraîné sur ces deux points, un classifieur « centre le plus proche » place
 
 $$-2{,}1,\quad -1{,}8,\quad -1{,}2,\qquad +1{,}3,\quad +1{,}7,\quad +2{,}0.$$
 
-Ils forment **visiblement deux paquets**, un à gauche et un à droite d'un creux vide autour de $0$. La frontière à $-0{,}4$ passe au bord du paquet de gauche : elle est suspecte. Corrigeons-la en une étape :
+Ils forment **visiblement deux paquets**, un à gauche et un à droite d'un creux vide autour de $0$. La frontière à $-0{,}4$ passe plus près du paquet de gauche que de celui de droite : elle est suspecte. Corrigeons-la en une étape :
 
 1. **Étiqueter provisoirement** chaque point non étiqueté selon la frontière actuelle ($-0{,}4$) : les trois de gauche sont classés A, les trois de droite B.
 2. **Recalculer les centres** avec tous les points : $\bar x_A=\dfrac{-1{,}4-2{,}1-1{,}8-1{,}2}{4}=-1{,}625$ et $\bar x_B=\dfrac{0{,}6+1{,}3+1{,}7+2{,}0}{4}=1{,}4$.
 3. **Recalculer la frontière** : $\dfrac{-1{,}625+1{,}4}{2}=-0{,}1125$.
 
-Si les deux classes sont des cloches symétriques de même largeur, la vraie frontière est en $0$. La frontière est passée de $-0{,}4$ à $-0{,}11$ : **elle s'est rapprochée du creux**, grâce aux six points sans étiquette.
+Si les deux classes sont des cloches de même largeur, placées symétriquement de part et d'autre de $0$, la vraie frontière est en $0$. La frontière est passée de $-0{,}4$ à $-0{,}11$ : **elle s'est rapprochée du milieu du creux**, grâce aux six points sans étiquette.
 
 
 > 📐 **Le principe derrière l'exemple : la vraisemblance mixte.** Supposons un modèle génératif $p(x,y\mid\theta)=p(y)\,p(x\mid y,\theta)$ (par exemple, deux lois normales). Pour un point étiqueté, la contribution à la log-vraisemblance est $\log p(x_i,y_i\mid\theta)$. Pour un point **non** étiqueté, on ne voit pas $y_j$ ; on **somme** sur toutes ses valeurs possibles :
 > $$\ell(\theta)=\sum_{i\in\mathcal L}\log p(x_i,y_i\mid\theta)\;+\;\sum_{j\in\mathcal U}\log\sum_{c}p(y_j=c)\,p(x_j\mid y_j=c,\theta).$$
-> Le second terme est exactement celui d'un **mélange de lois** (nous retrouverons les mélanges gaussiens en section 3.3 du présent volume). On le maximise par l'algorithme **EM** : l'étape **E** calcule, pour chaque point sans étiquette, la probabilité $r_{jc}=P(y_j=c\mid x_j,\theta)$ (« à quel point ce point appartient-il à la classe $c$ ? ») ; l'étape **M** réestime $\theta$ en comptant chaque point à hauteur de ces probabilités, les points étiquetés comptant pour 1 dans leur classe. L'exemple ci-dessus est une version **dure** d'EM : les probabilités $r_{jc}$ y valent 0 ou 1.
+> Le second terme est exactement celui d'un **mélange de lois** (nous avons rencontré les mélanges gaussiens en section 3.3 du présent volume). On le maximise par l'algorithme **EM** : l'étape **E** calcule, pour chaque point sans étiquette, la probabilité $r_{jc}=P(y_j=c\mid x_j,\theta)$ (« à quel point ce point appartient-il à la classe $c$ ? ») ; l'étape **M** réestime $\theta$ en comptant chaque point à hauteur de ces probabilités, les points étiquetés comptant pour 1 dans leur classe. L'exemple ci-dessus est une version **dure** d'EM : les probabilités $r_{jc}$ y valent 0 ou 1.
 >
 > **Ce qu'il faut en retenir** : les points sans étiquette n'agissent que par le terme $\log p(x_j\mid\theta)$, c'est-à-dire par ce qu'ils disent de **la loi des $x$**. Ils ne peuvent aider **que si** cette loi contient de l'information sur la frontière entre classes.
 
@@ -114,9 +114,9 @@ La théorie et la pratique du semi-supervisé reposent sur quelques **hypothèse
 Voyons-les au travail sur deux jeux de 300 points en deux dimensions. En haut, deux « lunes » entrelacées : les groupes sont nets, la frontière naturelle passe dans le creux. En bas, deux nuages qui **se chevauchent** : il n'y a pas de creux, la structure de $p(x)$ ne dit rien de plus que ce que disent les étiquettes. Dans les deux cas, on ne donne que **trois étiquettes par classe**.
 
 
-![En haut, deux lunes entrelacées : avec trois étiquettes par classe, un modèle supervisé trace une frontière droite ; la propagation, qui s'appuie sur la forme des groupes, suit le creux entre les lunes. En bas, deux nuages qui se chevauchent : il n'y a pas de creux à exploiter, la propagation n'apporte rien. Les points colorés sont les six points étiquetés, les points gris sont les autres. Chaque ligne montre un tirage représentatif (dont le gain est le plus proche du gain moyen sur 20 tirages).](figures/ch08-hypotheses-lunes.png)
+![En haut, deux lunes entrelacées : avec trois étiquettes par classe, un modèle supervisé trace une frontière droite ; la propagation, qui s'appuie sur la forme des groupes, suit le creux entre les lunes sur presque toute sa longueur. En bas, deux nuages qui se chevauchent : il n'y a pas de creux à exploiter, la propagation n'apporte rien. Les points colorés sont les six points étiquetés, les points gris sont les autres. Chaque ligne montre un tirage représentatif (dont le gain est le plus proche du gain moyen sur 20 tirages).](figures/ch08-hypotheses-lunes.png)
 
-Sur 20 tirages différents des six étiquettes, la précision moyenne sur les lunes passe de **0,82** (supervisé) à **0,90** (propagation) : un gain net, qui vient de ce que la méthode a *vu* la forme des deux croissants. Sur les nuages qui se chevauchent, elle **ne bouge pas** (0,59 pour le supervisé, 0,57 pour la propagation, des différences très inférieures à l'écart-type d'un tirage à l'autre).
+Sur 20 tirages différents des six étiquettes, l'exactitude moyenne sur les lunes passe de **0,82** (supervisé) à **0,90** (propagation) : un gain net, qui vient de ce que la méthode a *vu* la forme des deux croissants. Sur les nuages qui se chevauchent, elle **ne bouge pas** (0,59 pour le supervisé, 0,57 pour la propagation, des différences très inférieures à l'écart-type d'un tirage à l'autre).
 
 > ⚠️ **Le même algorithme, deux résultats opposés.** Rien, dans la méthode, ne l'a prévenue de ce qui allait se passer. C'est la **structure des données** qui décide. Avant de recourir au semi-supervisé, posez-vous toujours la question : *est-il plausible que la forme de $p(x)$ renseigne sur la frontière entre classes ?*
 
@@ -135,7 +135,7 @@ Il n'existe pas de « repas gratuit » : les données sans étiquette ne sont pa
 Un exemple chiffré du troisième cas, sur nos chiffres manuscrits. On tire 50 étiquettes, mais de façon **déséquilibrée** : le chiffre 0 reçoit six fois plus de chances d'être tiré que chacun des autres. En moyenne, 39 % des étiquettes sont alors des « 0 », contre 10 % attendus.
 
 
-Avec ces étiquettes mal réparties, le modèle supervisé atteint **0,70** de précision ; la propagation (qui s'appuie sur le graphe de voisinage) reste robuste, à **0,89** ; mais l'**auto-apprentissage** *descend* à **0,65**, en dessous du supervisé : il prend ses propres préjugés pour des certitudes. Nous comprendrons le mécanisme en 8.2.2.
+Avec ces étiquettes mal réparties, le modèle supervisé atteint **0,70** d'exactitude ; la propagation (qui s'appuie sur le graphe de voisinage) reste robuste, à **0,89** ; mais l'**auto-apprentissage** *descend* à **0,65**, en dessous du supervisé : il prend ses propres préjugés pour des certitudes. Nous comprendrons le mécanisme en 8.2.2.
 
 > 💡 **Règle pratique.** Si vous hésitez, commencez par la méthode **non supervisée** de votre choix (chapitre 3) : regardez si les groupes existent et s'ils ressemblent à vos classes sur le petit échantillon étiqueté. Si oui, le semi-supervisé a de bonnes chances d'aider ; sinon, passez directement à l'apprentissage actif (section 8.3), qui ne fait pas ce pari.
 
@@ -153,13 +153,13 @@ La bonne façon de mesurer l'intérêt d'une méthode de ce chapitre est de trac
 Voici la courbe du modèle **supervisé seul** (une régression logistique) sur les chiffres. C'est la référence à battre.
 
 
-![Précision d'une régression logistique sur le jeu de test des chiffres manuscrits, selon le nombre d'images étiquetées (moyenne et écart-type sur 10 tirages ; échelle logarithmique en abscisse). La courbe monte très vite avec les premières étiquettes puis s'aplatit vers la valeur obtenue avec toutes les étiquettes.](figures/ch08-courbe-supervisee.png)
+![Exactitude d'une régression logistique sur le jeu de test des chiffres manuscrits, selon le nombre d'images étiquetées (moyenne et écart-type sur 10 tirages ; échelle logarithmique en abscisse). La courbe monte très vite avec les premières étiquettes puis s'aplatit vers la valeur obtenue avec toutes les étiquettes.](figures/ch08-courbe-supervisee.png)
 
 Trois lectures de cette courbe :
 
-- **Elle est très raide au début.** Avec 10 étiquettes, la précision est de **0,43** ; avec 50, de **0,78** ; avec 100, de **0,87**. C'est dans ce régime que les méthodes de ce chapitre ont le plus à offrir.
+- **Elle est très raide au début.** Avec 10 étiquettes, l'exactitude est de **0,43** ; avec 50, de **0,78** ; avec 100, de **0,87**. C'est dans ce régime que les méthodes de ce chapitre ont le plus à offrir.
 - **Elle s'aplatit ensuite.** Avec 200 étiquettes, **0,93** ; avec les 1 347, **0,97**. Passé un certain budget, les étiquettes supplémentaires rapportent peu : l'apprentissage actif (8.3) cherche à *atteindre plus vite* ce plateau.
-- **L'écart entre tirages est énorme à petit budget** : **± 0,08** à 10 étiquettes, contre ± 0,01 à 100. Sur nos dix tirages de 10 étiquettes, la précision va de **0,33** à **0,57** : un tirage isolé pourrait nous faire croire à n'importe quelle valeur dans cet intervalle. C'est pourquoi on **répète** les tirages.
+- **L'écart entre tirages est énorme à petit budget** : **± 0,08** à 10 étiquettes, contre ± 0,01 à 100. Sur nos dix tirages de 10 étiquettes, l'exactitude va de **0,33** à **0,57** : un tirage isolé pourrait nous faire croire à n'importe quelle valeur dans cet intervalle. C'est pourquoi on **répète** les tirages.
 
 > ✅ **À retenir.**
 > - Le semi-supervisé utilise les points **sans étiquette** pour apprendre la forme de $p(x)$ ; l'actif choisit **quels points faire étiqueter**.
@@ -203,7 +203,7 @@ auto-apprentissage : 0.831 | supervisé seul : 0.831
 Sur ce tirage de 50 étiquettes, l'auto-apprentissage fait **exactement aussi bien** que le modèle supervisé seul (0,831 des deux côtés) : il n'a rien apporté. Un seul tirage ne prouve rien, dans un sens comme dans l'autre. Mesurons sur 10 tirages, en faisant varier le seuil. Pour chaque seuil, nous indiquons aussi **combien** de pseudo-étiquettes ont été ajoutées et **quelle part était juste** (on la connaît, car nous avons caché les vraies étiquettes sans les perdre).
 
 
-| Seuil $\tau$ | Précision sur le test | Pseudo-étiquettes ajoutées (moyenne) | Part des pseudo-étiquettes qui sont justes |
+| Seuil $\tau$ | Exactitude sur le test | Pseudo-étiquettes ajoutées (moyenne) | Part des pseudo-étiquettes qui sont justes |
 |---:|---:|---:|---:|
 | 0,60 | 0,759 | 1 216 | 0,783 |
 | 0,80 | 0,593 | 888 | 0,734 |
@@ -216,20 +216,20 @@ Le modèle supervisé seul, avec les mêmes 50 étiquettes, atteint **0,782**. A
 - à $\tau=0{,}99$ et $\tau=0{,}95$, le modèle n'est jamais assez sûr de lui : presque aucune pseudo-étiquette n'est ajoutée, et le résultat est celui du supervisé seul (**0,78**) ;
 - à $\tau=0{,}6$ ou $0{,}8$, le modèle ajoute **plusieurs centaines** de pseudo-étiquettes dont **environ un cinquième à un quart sont fausses** (0,78 et 0,73 justes) : il apprend sur ses propres erreurs.
 
-Le seuil intermédiaire de 0,90 est le plus dangereux de façon trompeuse : 91 % des 176 pseudo-étiquettes sont justes, mais celles qui sont fausses sont **faussement confiantes**, et la précision finale baisse tout de même à 0,71.
+Le seuil intermédiaire de 0,90 est le plus dangereux de façon trompeuse : 91 % des 176 pseudo-étiquettes sont justes, mais celles qui sont fausses sont **faussement confiantes**, et l'exactitude finale baisse tout de même à 0,71.
 
 ### 8.2.2 Pourquoi l'auto-apprentissage peut s'auto-tromper
 
 Ce qui précède n'est pas un accident de réglage : c'est le **biais de confirmation** de la méthode. Trois mécanismes s'additionnent.
 
-1. **Une confiance qui n'est pas une probabilité.** Un modèle logistique entraîné sur 50 images en 64 dimensions est typiquement **trop sûr de lui** : il annonce 0,95 là où il se trompe un cas sur cinq. Un seuil de 0,9 sur une probabilité mal calibrée (section 5.2) n'est pas un seuil de 90 % de réussite.
+1. **Une confiance qui n'est pas une probabilité.** Entraîné sur 50 images, notre modèle logistique est d'abord plutôt prudent : sur le jeu de test, il annonce 52 % de confiance en moyenne et il a raison dans 78 % des cas. Mais une fois réentraîné sur des centaines de ses propres prédictions, il devient **trop sûr de lui** : avec $\tau=0{,}8$, sur les images où le modèle final annonce plus de 0,9 (0,97 en moyenne), il se trompe une fois sur quatre. Un seuil de 0,9 sur une probabilité mal calibrée (section 5.2) n'est pas un seuil de 90 % de réussite.
 2. **L'erreur devient une donnée.** Une fausse pseudo-étiquette entre dans le jeu d'entraînement avec le même poids qu'une vraie. Le tour suivant, le modèle s'y adapte, et il devient *plus* sûr de lui sur des points voisins : l'erreur se **renforce** au lieu de se corriger.
 3. **La classe déjà majoritaire s'étend.** Reprenons le jeu d'étiquettes déséquilibré de 8.1.4 (39 % de « 0 » parmi les étiquettes, contre 10 % dans la population). Regardons de quelles classes sont les pseudo-étiquettes ajoutées.
 
 
-En moyenne, **88 %** des pseudo-étiquettes ajoutées sont des « 0 » (et 85 % de ces points sont réellement des 0 : le modèle ne se trompe pas beaucoup sur eux), alors que les « 0 » ne forment que 10 % des images. Les points que le modèle juge sûrs sont, de très loin, ceux de la classe qu'il a le plus vue : il l'ajoute massivement à son jeu d'entraînement, le déséquilibre initial **s'aggrave** (c'est l'explication la plus plausible, que nous n'avons pas isolée par une expérience dédiée), et la précision tombe à 0,65 (section 8.1.4).
+En moyenne, **88 %** des pseudo-étiquettes ajoutées sont des « 0 » (et 85 % de ces points sont réellement des 0 : le modèle ne se trompe pas beaucoup sur eux), alors que les « 0 » ne forment que 10 % des images. Les points que le modèle juge sûrs sont, de très loin, ceux de la classe qu'il a le plus vue : il l'ajoute massivement à son jeu d'entraînement, le déséquilibre initial **s'aggrave** (c'est l'explication la plus plausible, que nous n'avons pas isolée par une expérience dédiée), et l'exactitude tombe à 0,65 (section 8.1.4).
 
-> ⚠️ **Quand l'auto-apprentissage peut fonctionner.** Il a ses bons cas : quand le modèle initial est déjà **bon** (de l'ordre de 90 % de précision) et que les groupes sont bien séparés, ajouter ses cas faciles élargit un peu la base sans la polluer. Mais c'est exactement le cas où l'on a le *moins* besoin du semi-supervisé. Avec très peu d'étiquettes et un modèle médiocre, il est le plus dangereux.
+> ⚠️ **Quand l'auto-apprentissage peut fonctionner.** Il a ses bons cas : quand le modèle initial est déjà **bon** (de l'ordre de 90 % d'exactitude) et que les groupes sont bien séparés, ajouter ses cas faciles élargit un peu la base sans la polluer. Mais c'est exactement le cas où l'on a le *moins* besoin du semi-supervisé. Avec très peu d'étiquettes et un modèle médiocre, il est le plus dangereux.
 
 Quelques garde-fous usuels : un seuil **élevé** ; une probabilité **calibrée** (section 5.2) ; ajouter des pseudo-étiquettes **par classe** en proportion de leur fréquence attendue plutôt que par seuil global ; ne jamais s'évaluer sur les pseudo-étiquettes ; et surtout **comparer au supervisé seul sur les mêmes étiquettes**.
 
@@ -255,7 +255,7 @@ $$S=D^{-1/2}\,W\,D^{-1/2},\qquad S_{ij}=\frac{W_{ij}}{\sqrt{d_i\,d_j}}.$$
 
 **La diffusion.** Notons $Y$ la matrice des étiquettes ($n\times c$) : la ligne $i$ vaut le vecteur indicateur de la classe si $i$ est étiqueté, et zéro sinon. On part de $F^{(0)}=Y$ et on répète
 $$F^{(t+1)}=\alpha\,S\,F^{(t)}+(1-\alpha)\,Y,\qquad \alpha\in]0,1[.$$
-À chaque tour, chaque nœud reçoit une moyenne pondérée des scores de ses voisins (le terme $\alpha SF$), tout en gardant une part $(1-\alpha)$ de son étiquette d'origine (ce qui empêche les étiquettes connues de se diluer). À la fin, chaque nœud reçoit la classe de **plus grand score** : $\hat y_i=\arg\max_c F_{ic}$. C'est l'algorithme de **propagation** (ou d'*étalement*, *label spreading*) de Zhou et coll.
+À chaque tour, chaque nœud reçoit une somme pondérée des scores de ses voisins (le terme $\alpha SF$), tout en gardant une part $(1-\alpha)$ de son étiquette d'origine (ce qui empêche les étiquettes connues de se diluer). À la fin, chaque nœud reçoit la classe de **plus grand score** : $\hat y_i=\arg\max_c F_{ic}$. C'est l'algorithme de **propagation** (ou d'*étalement*, *label spreading*) de Zhou et coll.
 
 > 📐 **Pourquoi cela converge, et vers quoi.** Le point clé est que les valeurs propres de $S$ sont dans $[-1,1]$. En effet, $S=D^{-1/2}WD^{-1/2}$ est **semblable** à $P=D^{-1}W$ (puisque $S=D^{1/2}PD^{-1/2}$), et $P$ est une matrice **stochastique** (ses lignes sont positives et somment à 1), dont les valeurs propres sont de module au plus 1. Le rayon spectral de $\alpha S$ est donc au plus $\alpha<1$. En dépliant la récurrence :
 > $$F^{(t)}=(\alpha S)^tY+(1-\alpha)\sum_{s=0}^{t-1}(\alpha S)^sY\ \xrightarrow[t\to\infty]{}\ F^*=(1-\alpha)\,(I-\alpha S)^{-1}\,Y,$$
@@ -285,7 +285,7 @@ Le score A est passé du nœud 1 à ses deux voisins, **atténué** par la dista
 | Score B | 0,008 | 0,008 | 0,030 | 0,159 | 0,177 | 0,577 |
 | **Classe** | A | A | A | B | B | B |
 
-![Propagation d'étiquettes sur six nœuds : deux triangles reliés par une arête. Seuls les nœuds 1 (classe A) et 6 (classe B) sont étiquetés. Les scores finaux (A et B) sont indiqués sous chaque nœud ; l'intensité de la couleur suit le score le plus élevé.](figures/ch08-propagation-graphe.png)
+![Propagation d'étiquettes sur six nœuds : deux triangles reliés par une arête. Seuls les nœuds 1 (classe A) et 6 (classe B) sont étiquetés. Les scores finaux (A et B) sont indiqués à côté de chaque nœud ; l'intensité de la couleur suit le score le plus élevé.](figures/ch08-propagation-graphe.png)
 
 La classe attribuée à chaque nœud correspond à la **forme du graphe** : les trois nœuds du triangle de gauche reçoivent A, ceux de droite reçoivent B. Remarquez que le nœud 3, voisin direct du nœud 4 et donc exposé aux deux classes, penche malgré tout (0,159 contre 0,030) du côté de son triangle : l'étiquette s'est propagée **à l'intérieur** des groupes bien plus qu'**entre** eux, parce qu'il y a beaucoup de liens dans chaque triangle et un seul au milieu. C'est exactement l'hypothèse des groupes de 8.1.3.
 
@@ -304,10 +304,10 @@ print("propagation :", round(prop.score(Xt, yt), 3), "| auto-apprentissage :", r
 propagation : 0.949 | auto-apprentissage : 0.831 | supervisé seul : 0.831
 ```
 
-Sur ce même tirage de 50 étiquettes, la propagation atteint **0,95** de précision, contre 0,83 pour le supervisé seul et pour l'auto-apprentissage. Un seul tirage ne prouve rien : voici la courbe d'apprentissage complète, avec les **mêmes étiquettes** pour les trois méthodes, 10 tirages par budget.
+Sur ce même tirage de 50 étiquettes, la propagation atteint **0,95** d'exactitude, contre 0,83 pour le supervisé seul et pour l'auto-apprentissage. Un seul tirage ne prouve rien : voici la courbe d'apprentissage complète, avec les **mêmes étiquettes** pour les trois méthodes, 10 tirages par budget.
 
 
-![Précision sur le jeu de test des chiffres manuscrits selon le nombre d'étiquettes, pour le modèle supervisé seul, l'auto-apprentissage et la propagation d'étiquettes (moyenne et écart-type sur 10 tirages, mêmes étiquettes pour les trois méthodes). La propagation domine nettement à petit budget ; l'auto-apprentissage ne fait pas mieux que le supervisé.](figures/ch08-courbes-semi.png)
+![Exactitude sur le jeu de test des chiffres manuscrits selon le nombre d'étiquettes, pour le modèle supervisé seul, l'auto-apprentissage et la propagation d'étiquettes (moyenne et écart-type sur 10 tirages, mêmes étiquettes pour les trois méthodes). La propagation domine nettement à petit budget ; l'auto-apprentissage ne fait pas mieux que le supervisé.](figures/ch08-courbes-semi.png)
 
 | Étiquettes | 10 | 20 | 50 | 100 | 200 |
 |---|---:|---:|---:|---:|---:|
@@ -315,17 +315,17 @@ Sur ce même tirage de 50 étiquettes, la propagation atteint **0,95** de préci
 | Auto-apprentissage ($\tau=0{,}9$) | 0,429 | 0,577 | 0,706 | 0,840 | 0,923 |
 | **Propagation** | **0,540** | **0,779** | **0,913** | **0,940** | **0,966** |
 
-Trois constats :
+Quatre constats :
 
-- Avec **20 étiquettes**, la propagation gagne **20 points** de précision sur le modèle supervisé (0,78 contre 0,58) ; avec 50, **13 points**. C'est considérable, et le gain est **plus grand là où la courbe supervisée est la plus raide** (8.1.5).
+- Avec **20 étiquettes**, la propagation gagne **20 points** d'exactitude sur le modèle supervisé (0,78 contre 0,58) ; avec 50, **13 points**. C'est considérable, et le gain est **plus grand là où la courbe supervisée est la plus raide** (8.1.5).
 - Le gain **diminue avec le budget** : à 200 étiquettes, 4 points. Quand on a beaucoup d'étiquettes, la structure du graphe n'apprend plus grand-chose de neuf.
 - La propagation fait mieux que le supervisé dans **les 10 tirages, à chacun des cinq budgets**.
 - L'auto-apprentissage ne fait **jamais mieux** que le supervisé : il est à égalité aux petits budgets (le modèle n'est presque jamais sûr de lui) puis moins bon.
 
-**Transductif ou inductif ?** Avec 50 étiquettes, la précision de la propagation sur les points sans étiquette *du réservoir* (c'est l'usage **transductif**) et sur le jeu de test (l'usage **inductif**, via `predict`) sont très voisines : respectivement 0,90 et 0,91 en moyenne. Pour un modèle destiné à prédire de nouveaux clients demain, il faut prévoir **de re-propager** (ou de remplacer la propagation par un classifieur entraîné sur ses étiquettes) : le graphe n'existe que sur les points qu'il contient.
+**Transductif ou inductif ?** Avec 50 étiquettes, l'exactitude de la propagation sur les points sans étiquette *du réservoir* (c'est l'usage **transductif**) et sur le jeu de test (l'usage **inductif**, via `predict`) sont très voisines : respectivement 0,90 et 0,91 en moyenne. Pour un modèle destiné à prédire de nouveaux clients demain, il faut prévoir **de re-propager** (ou de remplacer la propagation par un classifieur entraîné sur ses étiquettes) : le graphe n'existe que sur les points qu'il contient.
 
 
-**Les réglages comptent, surtout le nombre de voisins.** Avec 20 étiquettes, voici la précision selon $k$ (nombre de voisins) et $\alpha$ :
+**Les réglages comptent, surtout le nombre de voisins.** Avec 20 étiquettes, voici l'exactitude selon $k$ (nombre de voisins) et $\alpha$ :
 
 ```text
            α = 0,2  α = 0,9
@@ -338,9 +338,9 @@ voisins k
 ```
 
 
-- **$k=3$ est catastrophique** (0,29). Le graphe de scikit-learn est **orienté** : chaque image ne regarde que ses $k$ voisins, et une étiquette ne peut atteindre une image que si celle-ci compte un point déjà atteint parmi ses $k$ plus proches voisins. Avec $k=3$ et 20 étiquettes, **86 %** des images non étiquetées ne reçoivent **aucun score** (13 % avec $k=7$, 0,5 % avec $k=15$) : la méthode ne sait plus que dire. (Un graphe **symétrisé**, où l'on relie deux images dès que l'une est voisine de l'autre, ne souffre pas de ce défaut : voir l'application 8.3 du cahier.)
-- **De $k=7$ à $k=30$**, le résultat est stable et bon (entre 0,75 et 0,79). C'est la zone où le graphe est connexe sans mélanger les classes.
-- **À $k=60$**, les voisins deviennent trop lointains : des liens traversent les frontières entre chiffres et la précision recule (0,74 pour $\alpha=0{,}2$, 0,69 pour $\alpha=0{,}9$).
+- **$k=3$ est catastrophique** (0,29). Le graphe de scikit-learn est **orienté** : chaque image ne regarde que ses $k$ voisins (et elle se compte elle-même parmi eux : $k=3$ ne laisse que deux vrais voisins), et une étiquette ne peut atteindre une image que si l'un de ces voisins a déjà été atteint. Avec $k=3$ et 20 étiquettes, **86 %** des images non étiquetées ne reçoivent **aucun score** (13 % avec $k=7$, 0,5 % avec $k=15$) : la méthode ne sait plus que dire. (Un graphe **symétrisé**, où l'on relie deux images dès que l'une est voisine de l'autre, ne souffre pas de ce défaut : voir l'application 8.3 du cahier.)
+- **De $k=7$ à $k=30$**, le résultat est stable et bon (entre 0,75 et 0,79). C'est la zone où les étiquettes atteignent presque toutes les images sans mélanger les classes.
+- **À $k=60$**, les voisins deviennent trop lointains : des liens traversent les frontières entre chiffres et l'exactitude recule (0,74 pour $\alpha=0{,}2$, 0,69 pour $\alpha=0{,}9$).
 - Le paramètre $\alpha$ compte peu tant que $k$ est raisonnable.
 
 > ⚠️ **Le coût.** Un graphe à noyau gaussien sur $n$ points est une matrice $n\times n$ dense : pour $n=100\,000$, c'est $10^{10}$ nombres, hors de portée. Le noyau **à $k$ plus proches voisins** (utilisé ici) est **creux** et passe à l'échelle. Quant au choix de $k$, on ne peut pas le régler par validation sur 20 étiquettes : on le choisit par principe (graphe connexe, $k$ de l'ordre de 7 à 15) et on le contrôle avec le diagnostic de la section suivante.
@@ -366,7 +366,7 @@ Le verdict est net : l'auto-apprentissage **ne change rien**, et la propagation 
 | **Chiffres** (7 voisins) | **96,9 %** | 10,0 % |
 | **Clients** (7 voisins) | 80,5 % | 75,9 % |
 
-Sur les chiffres, **97 %** des 7 plus proches voisins d'une image portent le même chiffre : le graphe est presque parfaitement « propre ». Sur les clients, **80,5 %** seulement, à peine plus que les **75,9 %** qu'on obtiendrait en choisissant des voisins au hasard (puisque 86 % des clients ne résilient pas). Parmi les clients qui résilient, 27 % seulement de leurs voisins résilient aussi (pour un taux de base de 14 %) : le lien existe, mais il est faible. La distance entre deux clients, calculée sur 49 variables (dont 34 colonnes indicatrices de villes, de canaux, d'appareils et de catégories) de natures très différentes, **ne reflète pas ce qui fait résilier** : un seuil sur la récence, une interaction entre tickets de support et retours, c'est-à-dire des seuils et des interactions que les arbres du chapitre 2 savent capturer, mais pas une distance Le graphe relie des clients qui se ressemblent *en apparence*, pas des clients qui se ressemblent *par leur risque*.
+Sur les chiffres, **97 %** des 7 plus proches voisins d'une image portent le même chiffre : le graphe est presque parfaitement « propre ». Sur les clients, **80,5 %** seulement, à peine plus que les **75,9 %** qu'on obtiendrait en choisissant des voisins au hasard (puisque 86 % des clients ne résilient pas). Parmi les clients qui résilient, 27 % seulement de leurs voisins résilient aussi (pour un taux de base de 14 %) : le lien existe, mais il est faible. La distance entre deux clients, calculée sur 49 variables (dont 34 colonnes indicatrices de villes, de canaux, d'appareils et de catégories) de natures très différentes, **ne reflète pas ce qui fait résilier** : un seuil sur la récence, une interaction entre tickets de support et retours, c'est-à-dire des seuils et des interactions que les arbres du chapitre 2 savent capturer, mais pas une distance. Le graphe relie des clients qui se ressemblent *en apparence*, pas des clients qui se ressemblent *par leur risque*.
 
 > 💡 **Un test à faire avant de propager.** Même avec peu d'étiquettes, on peut estimer ce taux d'**homophilie** : parmi les points *étiquetés* qui sont voisins l'un de l'autre, quelle part partage la même étiquette ? Comparez-le à la part attendue au hasard. S'il est proche, ne comptez pas sur la propagation. Une autre piste est d'apprendre **d'abord** une représentation adaptée (par exemple un modèle supervisé sur les étiquettes disponibles, puis un graphe construit sur ses sorties), mais cela sort du cadre de ce chapitre.
 
@@ -374,7 +374,7 @@ Sur les chiffres, **97 %** des 7 plus proches voisins d'une image portent le mê
 > - L'**auto-apprentissage** ajoute les pseudo-étiquettes dont le modèle est sûr. Avec peu d'étiquettes et un modèle médiocre, il se confirme dans ses erreurs et **ne bat pas** le supervisé seul (chiffres, 50 étiquettes : jamais mieux que 0,78).
 > - Les erreurs **se renforcent** (biais de confirmation) ; une classe déjà majoritaire s'étend. Garde-fous : seuil élevé, probabilités calibrées, comparaison systématique au supervisé sur les mêmes étiquettes.
 > - Le **co-apprentissage** demande deux vues suffisantes et indépendantes : condition rarement réunie.
-> - La **propagation d'étiquettes** diffuse les étiquettes sur un graphe de similarité ; elle se calcule en fermé, $F^*=(1-\alpha)(I-\alpha S)^{-1}Y$, et minimise lissage + fidélité. Sur les chiffres, **+20 points** à 20 étiquettes ; le réglage de $k$ est critique ($k=3$ morcelle le graphe).
+> - La **propagation d'étiquettes** diffuse les étiquettes sur un graphe de similarité ; elle se calcule en fermé, $F^*=(1-\alpha)(I-\alpha S)^{-1}Y$, et minimise lissage + fidélité. Sur les chiffres, **+20 points** à 20 étiquettes ; le réglage de $k$ est critique (avec $k=3$, la plupart des images ne sont jamais atteintes).
 > - Elle suppose que **les voisins se ressemblent par la classe** : sur les clients (80,5 % de voisins de même étiquette contre 75,9 % au hasard), elle échoue. **Mesurez l'homophilie avant de propager.**
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 8 : applications 8.2 à 8.5, exercices 8.4 à 8.6.
@@ -438,7 +438,7 @@ Pour deux classes, les trois critères sont **équivalents** : ils classent les 
 - l'**entropie** met b en premier (probabilités très étalées), puis c, puis a : elle juge le candidat a *moins* incertain que c, parce que la troisième classe est quasi exclue.
 
 
-Lequel choisir ? La **marge** vise précisément la **frontière de décision** : un point dont deux classes sont à égalité est exactement un point qui déplacerait la frontière si on connaissait sa vraie classe. Quand il y a beaucoup de classes (10 chiffres), l'entropie peut au contraire être élevée pour un point que le modèle sait assigner à deux ou trois candidats parmi dix : une partie de l'étiquette « achetée » est gaspillée sur des classes sans rapport. Nous le vérifierons en 8.3.5.
+Lequel choisir ? La **marge** vise précisément la **frontière de décision** : un point dont deux classes sont à égalité est exactement un point qui déplacerait la frontière si on connaissait sa vraie classe. Quand il y a beaucoup de classes (10 chiffres), l'entropie peut au contraire être élevée simplement parce que de petites probabilités sont dispersées sur beaucoup de classes peu plausibles, même si le modèle hésite à peine sur la meilleure : une partie de l'étiquette « achetée » est gaspillée sur des classes sans rapport. Nous comparerons les critères en 8.3.5.
 
 ### 8.3.3 Le comité de modèles
 
@@ -470,12 +470,12 @@ Ici, la similarité est le cosinus de l'angle entre deux vecteurs, et $\beta=1$.
 
 ### 8.3.5 Comparer les stratégies
 
-Comparons six stratégies sur les **chiffres manuscrits**, avec le protocole de 8.1.5 : le même jeu initial de 10 images tirées au hasard pour toutes les stratégies, 10 tirages différents, lots de 10 images, jusqu'à 150 étiquettes, précision mesurée sur le jeu de test de 450 images. Le modèle est la régression logistique.
+Comparons six stratégies sur les **chiffres manuscrits**, avec le protocole de 8.1.5 : le même jeu initial de 10 images tirées au hasard pour toutes les stratégies, 10 tirages différents, lots de 10 images, jusqu'à 150 étiquettes, exactitude mesurée sur le jeu de test de 450 images. Le modèle est la régression logistique.
 
 
-![Précision sur le jeu de test des chiffres manuscrits selon le nombre d'étiquettes demandées, pour six stratégies de choix (moyenne sur 10 tirages ; bandes : écart-type pour le tirage au hasard et pour la marge). La marge domine nettement ; l'entropie et l'entropie pondérée par la densité font moins bien que le tirage au hasard.](figures/ch08-actif-chiffres.png)
+![Exactitude sur le jeu de test des chiffres manuscrits selon le nombre d'étiquettes demandées, pour six stratégies de choix (moyenne sur 10 tirages ; bandes : écart-type pour le tirage au hasard et pour la marge). La marge domine nettement ; l'entropie et l'entropie pondérée par la densité font moins bien que le tirage au hasard.](figures/ch08-actif-chiffres.png)
 
-| Stratégie | 30 étiquettes | 60 | 100 | 150 | Premier budget où la précision moyenne atteint 0,90 |
+| Stratégie | 30 étiquettes | 60 | 100 | 150 | Premier budget où l'exactitude moyenne atteint 0,90 |
 |---|---:|---:|---:|---:|---:|
 | Aléatoire | 0,673 | 0,815 | 0,890 | 0,919 | 130 |
 | Incertitude | 0,607 | 0,808 | 0,901 | 0,938 | 100 |
@@ -486,9 +486,9 @@ Comparons six stratégies sur les **chiffres manuscrits**, avec le protocole de 
 
 Que lit-on ?
 
-- **La marge est la grande gagnante.** À 60 étiquettes, elle dépasse le tirage au hasard de **7 points** (0,886 contre 0,815), et elle le dépasse dans **les 10 tirages**. Elle atteint 0,90 de précision avec **80 étiquettes**, contre **130** pour le tirage au hasard : **38 % d'étiquettes en moins**. Elle est aussi plus **régulière** : l'écart-type d'un tirage à l'autre à 60 étiquettes est de 0,014, contre 0,048 pour le tirage au hasard.
-- **Plusieurs stratégies sont pires que le hasard au début.** Avec 30 étiquettes, la confiance minimale (0,607), l'entropie (0,576) et l'entropie pondérée par la densité (0,527) sont **en dessous** du tirage aléatoire (0,673). La confiance minimale passe devant le hasard aux points de contrôle de 100 et 150 étiquettes (0,901 contre 0,890, puis 0,938 contre 0,919) ; l'entropie ne le dépasse jamais dans cette fenêtre (0,917 contre 0,919 à 150).
-- **Le comité se place entre les deux** : un peu meilleur que le hasard à 60 étiquettes (0,833 contre 0,815), mais loin de la marge, au prix de cinq entraînements par tour.
+- **La marge est la grande gagnante.** À 60 étiquettes, elle dépasse le tirage au hasard de **7 points** (0,886 contre 0,815), et elle le dépasse dans **les 10 tirages**. Elle atteint 0,90 d'exactitude avec **80 étiquettes**, contre **130** pour le tirage au hasard : **38 % d'étiquettes en moins**. Elle est aussi plus **régulière** : l'écart-type d'un tirage à l'autre à 60 étiquettes est de 0,014, contre 0,048 pour le tirage au hasard.
+- **Plusieurs stratégies sont pires que le hasard au début.** Avec 30 étiquettes, la confiance minimale (0,607), l'entropie (0,576) et l'entropie pondérée par la densité (0,527) sont **en dessous** du tirage aléatoire (0,673), et le comité aussi, de peu (0,655). La confiance minimale passe devant le hasard aux points de contrôle de 100 et 150 étiquettes (0,901 contre 0,890, puis 0,938 contre 0,919) ; l'entropie ne le dépasse jamais dans cette fenêtre (0,917 contre 0,919 à 150).
+- **Le comité se place ensuite entre les deux** : un peu meilleur que le hasard à 60 étiquettes (0,833 contre 0,815), mais loin de la marge, au prix de cinq entraînements par tour.
 - **La densité n'aide pas ici.** L'entropie pondérée par la densité est la **moins bonne** de toutes. Les chiffres manuscrits n'ont presque pas de valeurs aberrantes : le garde-fou coûte plus qu'il ne rapporte. Sur des données bruitées, le verdict pourrait s'inverser.
 
 > ⚠️ **Pourquoi un critère raisonnable peut-il perdre contre le hasard ?** Au début, le modèle n'a vu que quelques images de quelques chiffres. Ses « incertitudes » sont celles d'un modèle ignorant : l'entropie sur dix classes, par exemple, est élevée pour *presque* toute image qui n'est pas proche d'un exemple connu, c'est-à-dire pour beaucoup d'images très différentes, sans que cela dise lesquelles seraient les plus instructives. C'est une explication plausible, que ces expériences ne démontrent pas ; ce qui est établi, c'est le classement, mesuré sur les mêmes tirages. Retenez surtout qu'**il faut mesurer** : aucune stratégie n'est sûre de battre le hasard.
@@ -502,7 +502,7 @@ Passons aux **clients de la boutique**, où l'on cherche à prédire la résilia
 
 Deux enseignements.
 
-**1. L'apprentissage actif aide, modestement.** À 400 étiquettes, l'AUC est de **0,845** pour la confiance minimale et **0,843** pour le comité, contre **0,827** au hasard. Pour atteindre 0,80 d'AUC, il faut **200** étiquettes au hasard mais **140** avec l'une ou l'autre stratégie active (30 % de moins). La densité, ici encore, n'aide pas (180 étiquettes).
+**1. L'apprentissage actif aide, modestement.** À 400 étiquettes, l'AUC est de **0,845** pour la confiance minimale et **0,843** pour le comité, contre **0,827** au hasard. Pour atteindre 0,80 d'AUC, il faut **200** étiquettes au hasard mais **140** avec l'une ou l'autre stratégie active (30 % de moins). La densité, ici encore, n'aide guère (180 étiquettes, et seulement 0,821 à 400).
 
 **2. Mais le jeu étiqueté n'est plus représentatif, et ses probabilités non plus.** Le graphique de droite le montre : parmi les 400 clients étiquetés par la stratégie d'incertitude, **38 %** résilient, alors que le taux réel est de **14 %**. Normal : en demandant les clients « frontière », on est tombé sur beaucoup de cas intermédiaires. Le tirage au hasard, lui, reste fidèle (14,5 %). Conséquence concrète sur les **probabilités prédites** : la probabilité moyenne de résiliation prédite sur le jeu de test est de **0,078** pour le modèle actif, alors que la vérité est **0,14** : le modèle **sous-estime** le risque de 44 %. Celui entraîné au hasard donne 0,142. L'ordre des clients (l'AUC) est meilleur ; les **niveaux** de probabilité, eux, sont faux.
 
@@ -517,9 +517,9 @@ Essayons la règle 3 : on fait étiqueter **300 clients de plus, au hasard**, et
 
 Reste la question du **premier lot**. Un modèle sans données ne sait pas ce qu'il ignore. Deux phénomènes se combinent.
 
-**Il manque des classes.** Sur les chiffres, 10 images tirées au hasard ne couvrent en moyenne que **6,5 chiffres sur 10** ; le modèle ne peut tout simplement pas prédire les classes qu'il n'a jamais vues, et sa précision initiale n'est que de **0,37**. Sur les clients, la probabilité qu'un tirage de 10 clients ne contienne **aucun résiliateur** est de $0{,}86^{10}\approx0{,}22$ : l'entraînement échouerait une fois sur cinq.
+**Il manque des classes.** Sur les chiffres, 10 images tirées au hasard ne couvrent en moyenne que **6,5 chiffres sur 10** ; le modèle ne peut tout simplement pas prédire les classes qu'il n'a jamais vues, et son exactitude initiale n'est que de **0,37**. Sur les clients, la probabilité qu'un tirage de 10 clients ne contienne **aucun résiliateur** est de $0{,}86^{10}\approx0{,}22$ : l'entraînement échouerait une fois sur cinq.
 
-**Une parade simple : des médoïdes.** On regroupe d'abord les données non étiquetées avec les k-means (volume II, section 3.3), puis on fait étiqueter, pour chaque groupe, l'image **la plus proche de son centre** (le *médoïde*). Avec 10 groupes sur les chiffres, les 10 médoïdes couvrent en moyenne **9,2 chiffres** et donnent une précision de départ de **0,71**, contre 0,37 pour 10 étiquettes au hasard.
+**Une parade simple : des médoïdes.** On regroupe d'abord les données non étiquetées avec les k-means (volume II, section 3.3), puis on fait étiqueter, pour chaque groupe, l'image **la plus proche de son centre** (le *médoïde*). Avec 10 groupes sur les chiffres, les 10 médoïdes couvrent en moyenne **9,2 chiffres** et donnent une exactitude de départ de **0,71**, contre 0,37 pour 10 étiquettes au hasard.
 
 
 Mais la suite est plus nuancée. Si l'on poursuit ensuite avec la stratégie de la marge, l'avantage des médoïdes **fond vite** :
@@ -533,38 +533,38 @@ Mais la suite est plus nuancée. Si l'on poursuit ensuite avec la stratégie de 
 
 ### 8.3.8 Combien ça rapporte ?
 
-L'apprentissage actif n'est pas gratuit : il faut un système capable de **réentraîner** et de **servir** des questions à des annotateurs qui attendent, et chaque tour est un aller-retour. Pour savoir s'il en vaut la peine, on raisonne en **euros**.
+L'apprentissage actif n'est pas gratuit : il faut un système capable de **réentraîner** et de **servir** des questions à des annotateurs qui attendent, et chaque tour est un aller-retour. Pour savoir s'il en vaut la peine, on raisonne en **dollars**.
 
-**Hypothèses de calcul** (inventées pour l'illustration, à remplacer par vos coûts réels) : faire étiqueter une image de chiffre coûte **0,40 €** ; faire étiqueter un client (par un appel) coûte **4 €**.
+**Hypothèses de calcul** (inventées pour l'illustration, à remplacer par vos coûts réels) : faire étiqueter une image de chiffre coûte **0,40 \$** ; faire étiqueter un client (par un appel) coûte **4 \$**.
 
 
 | | Étiquettes pour atteindre le but | Coût d'étiquetage |
 |---|---:|---:|
-| **Chiffres**, précision $\ge0{,}90$ : tirage au hasard | 130 | 52 € |
-| **Chiffres**, précision $\ge0{,}90$ : marge | 80 | 32 € |
-| **Clients**, AUC $\ge0{,}80$ : tirage au hasard | 200 | 800 € |
-| **Clients**, AUC $\ge0{,}80$ : incertitude | 140 | 560 € |
+| **Chiffres**, exactitude $\ge0{,}90$ : tirage au hasard | 130 | 52 \$ |
+| **Chiffres**, exactitude $\ge0{,}90$ : marge | 80 | 32 \$ |
+| **Clients**, AUC $\ge0{,}80$ : tirage au hasard | 200 | 800 \$ |
+| **Clients**, AUC $\ge0{,}80$ : incertitude | 140 | 560 \$ |
 
-Les économies : **20 €** (38 %) sur les chiffres, **240 €** (30 %) sur les clients. Mais regardons le piège de 8.3.6 : si l'on a besoin de **probabilités calibrées**, le modèle actif exige 300 étiquettes aléatoires supplémentaires, soit **1 200 €**, bien plus que les 240 € économisés. Le modèle tiré au hasard, lui, est déjà calibré (0,142 de probabilité moyenne). La conclusion dépend donc de l'**usage** :
+Les économies : **20 \$** (38 %) sur les chiffres, **240 \$** (30 %) sur les clients. Mais regardons le piège de 8.3.6 : si l'on a besoin de **probabilités calibrées**, le modèle actif exige 300 étiquettes aléatoires supplémentaires, soit **1 200 \$**, bien plus que les 240 \$ économisés. Le modèle tiré au hasard, lui, est déjà juste en moyenne (0,142 de probabilité moyenne). La conclusion dépend donc de l'**usage** :
 
 - si l'on veut seulement **classer** les clients (appeler les 10 % les plus à risque), l'AUC suffit, et l'apprentissage actif **fait économiser** ;
-- si l'on veut **chiffrer** le risque (calculer une perte attendue en euros), le coût de recalibrage peut **annuler** le gain.
+- si l'on veut **chiffrer** le risque (calculer une perte attendue en dollars), le coût de recalibrage peut **annuler** le gain.
 
-**Quand s'arrêter ?** Le gain de précision par étiquette décroît : plus on avance, moins une étiquette supplémentaire rapporte. Sur les chiffres, voici le gain par tranche de 10 étiquettes :
+**Quand s'arrêter ?** Le gain d'exactitude par étiquette décroît : plus on avance, moins une étiquette supplémentaire rapporte. Sur les chiffres, voici le gain par tranche de 10 étiquettes :
 
 | Tranche | 60 → 70 | 100 → 110 | 140 → 150 |
 |---|---:|---:|---:|
 | Tirage au hasard | + 2,6 points | + 0,7 point | + 0,5 point |
 | Marge | + 1,2 point | + 0,6 point | + 0,2 point |
 
-(Le gain de la marge est plus faible en valeur absolue parce qu'elle part déjà plus haut.) Une règle simple : **continuer tant que le gain attendu vaut plus que le coût**. Supposons qu'un point de précision supplémentaire vaille **5 €** (hypothèse) : dix étiquettes coûtent 4 €, il faut donc un gain d'**au moins 0,8 point** pour 10 étiquettes. Avec la marge, à 60 étiquettes le gain (1,2 point, soit 5,9 €) dépasse le coût (4 €) : on continue ; à 100 étiquettes (0,6 point, soit 2,8 €), non : on s'arrête, autour de **80 à 100 étiquettes**.
+(Le gain de la marge est plus faible en valeur absolue parce qu'elle part déjà plus haut.) Une règle simple : **continuer tant que le gain attendu vaut plus que le coût**. Supposons qu'un point d'exactitude supplémentaire vaille **5 \$** (hypothèse) : dix étiquettes coûtent 4 \$, il faut donc un gain d'**au moins 0,8 point** pour 10 étiquettes. Avec la marge, à 60 étiquettes le gain (1,2 point, soit 5,9 \$) dépasse le coût (4 \$) : on continue ; à 100 étiquettes (0,6 point, soit 2,8 \$), non : on s'arrête, autour de **80 à 100 étiquettes**.
 
 > ✅ **À retenir.**
 > - L'**apprentissage actif** fait étiqueter les points les plus utiles : boucle *entraîner, scorer, demander, recommencer*. Il vise le même niveau avec **moins d'étiquettes**.
 > - **Critères** : confiance minimale, **marge** (hésitation entre deux classes), entropie, **comité** (désaccord de modèles), pondération par la **densité** (éviter les points aberrants). Les critères diffèrent dès trois classes ; sur les chiffres, la **marge** gagne nettement (80 étiquettes pour 0,90 au lieu de 130), l'entropie et la densité font **moins bien que le hasard**.
 > - Le jeu étiqueté n'est pas un échantillon représentatif : jeu de test **aléatoire**, pas d'estimation de taux sur le jeu étiqueté, **recalibrage** sur un petit échantillon aléatoire (probabilité moyenne 0,078 avant, 0,141 après).
 > - **Démarrage à froid** : 10 étiquettes aléatoires couvrent 6,5 classes sur 10 ; des **médoïdes** (9,2 classes) aident surtout à très petit budget.
-> - Raisonner en **euros** : l'économie d'étiquettes peut être annulée par le coût de recalibrage ; s'arrêter quand le gain attendu ne couvre plus le coût.
+> - Raisonner en **dollars** : l'économie d'étiquettes peut être annulée par le coût de recalibrage ; s'arrêter quand le gain attendu ne couvre plus le coût.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 8 : applications 8.6 à 8.8, exercices 8.7 à 8.12.
 

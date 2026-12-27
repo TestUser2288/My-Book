@@ -107,7 +107,7 @@ NUM ratio_bag 12.947278063216942
 
 ### 2.3.3 La forêt aléatoire : décorréler les arbres
 
-Le bagging a un défaut : si une variable est très prédictive (la récence, ici), **tous** les arbres l'utilisent en première coupe, donc se ressemblent : $\rho$ reste élevé. Les **forêts aléatoires** (*random forests*, Breiman, 2001) ajoutent une idée simple : à **chaque coupe**, l'arbre ne considère qu'un **sous-ensemble tiré au hasard** de $m$ variables parmi $p$ (par défaut $m=\sqrt p$ en classification). Une variable dominante n'est plus disponible à toutes les coupes ; les arbres sont forcés d'explorer d'autres pistes, donc de se **décorréler**. Chaque arbre individuel est un peu moins bon (il a moins de choix), mais la moyenne l'est davantage, parce que $\rho$ a baissé.
+Le bagging a un défaut : si une variable est très prédictive (la récence, ici), **tous** les arbres l'utilisent en première coupe, donc se ressemblent : $\rho$ reste élevé. Les **forêts aléatoires** (*random forests*, Breiman, 2001) ajoutent une idée simple : à **chaque coupe**, l'arbre ne considère qu'un **sous-ensemble tiré au hasard** de $m$ variables parmi $p$ (par défaut $m=\sqrt p$ en classification). Une variable dominante n'est plus disponible à toutes les coupes ; les arbres sont forcés d'explorer d'autres pistes, donc de se **décorréler**. Chaque arbre individuel est un peu moins bon (il a moins de choix), mais la moyenne est meilleure, parce que $\rho$ a baissé.
 
 ```python hide
 P_rf = experience("sqrt")

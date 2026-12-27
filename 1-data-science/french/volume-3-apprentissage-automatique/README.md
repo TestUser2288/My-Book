@@ -1,6 +1,6 @@
 # Série 1, Volume III : Apprentissage automatique
 
-*De la démarche aux modèles interprétables.* **Écrit** : livre (281 p.) et cahier d'exercices et d'applications (185 p.). Voir `/HANDOFF.md` (section 14) et `/CONVENTIONS.md`.
+*De la démarche aux modèles interprétables.* **Écrit** : livre (282 p.) et cahier d'exercices et d'applications (186 p.). Voir `/HANDOFF.md` (section 14) et `/CONVENTIONS.md`.
 
 | Chapitre | Contenu |
 |---|---|

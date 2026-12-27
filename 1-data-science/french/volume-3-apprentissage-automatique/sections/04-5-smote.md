@@ -66,7 +66,7 @@ fraude 1 : [72.4  2. ] | fraude 2 : [77.4  1. ]
 point synthétique pour lambda = 0,4 : [74.4  1.6]
 ```
 
-La première fraude est une commande de 72,4 € sur un compte vieux de 2 jours ; son plus proche voisin parmi les fraudes, une commande de 77,4 € sur un compte de 1 jour (les deux sont des fraudes du même type, le « compte neuf »). Pour $\lambda=0{,}4$, le point synthétique est $x_1+0{,}4\,(x_2-x_1)$, soit une commande d'environ 74,4 € sur un compte de 1,6 jour : un « cousin » plausible des deux fraudes, situé à 40 % du chemin de la première vers la seconde.
+La première fraude est une commande de 72,4 \$ sur un compte vieux de 2 jours ; son plus proche voisin parmi les fraudes, une commande de 77,4 \$ sur un compte de 1 jour (les deux sont des fraudes du même type, le « compte neuf »). Pour $\lambda=0{,}4$, le point synthétique est $x_1+0{,}4\,(x_2-x_1)$, soit une commande d'environ 74,4 \$ sur un compte de 1,6 jour : un « cousin » plausible des deux fraudes, situé à 40 % du chemin de la première vers la seconde.
 
 ```python hide
 sel = np.r_[np.where(ya.values == 1)[0], np.random.default_rng(0).choice(np.where(ya.values == 0)[0], 1500, replace=False)]

@@ -55,7 +55,7 @@ Trois objets se confondent souvent, et chacun a ses mesures.
 
 - Le **score** (ou la probabilité) que le modèle attribue à chaque client. On le juge avec des mesures indépendantes de tout seuil : l'**AUC**, la **précision moyenne**, la **log-loss**, le **score de Brier**.
 - La **décision** obtenue en comparant le score à un **seuil** : « contacter si le risque dépasse $t$ ». On la juge avec des mesures qui dépendent du seuil : exactitude, précision, rappel, $F_1$…
-- La **valeur** de cette décision, en euros : ce que rapporte la campagne, une fois déduits ses coûts. C'est la seule mesure qui compte pour la gérante, et celle qui permet de choisir le seuil.
+- La **valeur** de cette décision, en dollars : ce que rapporte la campagne, une fois déduits ses coûts. C'est la seule mesure qui compte pour la gérante, et celle qui permet de choisir le seuil.
 
 > 💡 **Intuition.** Un thermomètre (le score) n'est pas un diagnostic (la décision), et un diagnostic n'est pas un traitement réussi (la valeur). Un bon thermomètre est nécessaire ; il n'est jamais suffisant.
 
@@ -83,7 +83,7 @@ Le $F_1$ pondère précision et rappel également. Si manquer un départ coûte 
 
 Enfin, le **coefficient de corrélation de Matthews** (MCC) résume les quatre cases d'un seul nombre entre $-1$ et $1$ : $\text{MCC}=\dfrac{VP\cdot VN-FP\cdot FN}{\sqrt{(VP+FP)(VP+FN)(VN+FP)(VN+FN)}}$, soit $\dfrac{69\,216-2\,016}{\sqrt{120\cdot140\cdot860\cdot880}}\approx0{,}596$. C'est la corrélation entre prédiction et réalité ; elle reste informative même quand les classes sont très déséquilibrées.
 
-> ⚠️ **Le piège de l'exactitude.** Ici, un modèle qui répondrait « personne ne part » aurait une exactitude de $860/1000=86\ \%$. Notre modèle à 90,8 % ne fait donc que quatre points de mieux, alors qu'il a détecté 60 % des départs. Quand une classe est rare, l'exactitude récompense surtout la prudence. Comparez-la toujours à celle du modèle « toujours la classe majoritaire ».
+> ⚠️ **Le piège de l'exactitude.** Ici, un modèle qui répondrait « personne ne part » aurait une exactitude de $860/1000=86\ \%$. Notre modèle à 90,8 % ne fait donc que cinq points de mieux environ, alors qu'il a détecté 60 % des départs. Quand une classe est rare, l'exactitude récompense surtout la prudence. Comparez-la toujours à celle du modèle « toujours la classe majoritaire ».
 
 Voyons maintenant ces mesures sur le **vrai** jeu de test (2 400 clients dont 337 partants), avec le boosting et le seuil habituel de 0,5.
 
@@ -169,7 +169,7 @@ Les mesures précédentes ne regardent que l'**ordre** des scores. Si l'on veut 
 
 $$\text{log-loss}=-\frac1n\sum_i\bigl[y_i\ln\hat p_i+(1-y_i)\ln(1-\hat p_i)\bigr],\qquad \text{Brier}=\frac1n\sum_i(\hat p_i-y_i)^2.$$
 
-La log-loss est la **vraisemblance négative** : c'est ce que minimise la régression logistique (volume II, section 2.2). Elle punit très fort un modèle qui annonce « 1 % » pour un événement qui arrive. Le Brier est l'erreur quadratique moyenne des probabilités : plus doux, mais plus robuste.
+La log-loss est la **log-vraisemblance négative** : c'est ce que minimise la régression logistique (volume II, section 2.2). Elle punit très fort un modèle qui annonce « 1 % » pour un événement qui arrive. Le Brier est l'erreur quadratique moyenne des probabilités : plus doux, mais plus robuste.
 
 Ces deux mesures sont des **règles de score propres** : en espérance, elles sont minimisées en annonçant la **vraie** probabilité. Pour le Brier, c'est immédiat. Si la vraie probabilité d'un départ, pour un type de client, est $q$, et que l'on annonce $p$, alors $E[(p-Y)^2]=(p-q)^2+q(1-q)$ : le premier terme s'annule exactement pour $p=q$, et le second est la part d'incertitude irréductible. Impossible de « tricher » en exagérant ou en minimisant.
 
@@ -177,7 +177,7 @@ Il faut un point de repère. Le modèle constant, qui annonce 14 % à tout le mo
 
 ### 5.1.7 Choisir le seuil par les coûts
 
-Voici enfin la manière de choisir un seuil qui ait un sens. La gérante veut proposer une offre de rétention aux clients à risque. Chaque contact coûte 5 €. Un client contacté qui allait partir est « sauvé » avec une probabilité de 40 %, et un client sauvé vaut 60 € de marge future. Pour un client dont la probabilité de départ est $p$, le **gain net attendu** d'un contact est
+Voici enfin la manière de choisir un seuil qui ait un sens. La gérante veut proposer une offre de rétention aux clients à risque. Chaque contact coûte 5 \$. Un client contacté qui allait partir est « sauvé » avec une probabilité de 40 %, et un client sauvé vaut 60 \$ de marge future. Pour un client dont la probabilité de départ est $p$, le **gain net attendu** d'un contact est
 
 $$g(p)=p\times0{,}4\times60-5=24\,p-5.$$
 
@@ -188,16 +188,16 @@ Cette formule suppose que $p$ est une **vraie** probabilité : il faut donc un m
 
 | Seuil | Clients contactés | Gain net |
 |---:|---:|---:|
-| 0,10 | 692 | 3 164 € |
-| 0,20 | 460 | 3 412 € |
-| 0,208 (théorique) | 446 | 3 386 € |
-| 0,30 | 350 | 3 314 € |
-| 0,50 (habituel) | 230 | 2 762 € |
-| contacter tout le monde | 2 400 | −3 912 € |
+| 0,10 | 692 | 3 164 \$ |
+| 0,20 | 460 | 3 412 \$ |
+| 0,208 (théorique) | 446 | 3 386 \$ |
+| 0,30 | 350 | 3 314 \$ |
+| 0,50 (habituel) | 230 | 2 762 \$ |
+| contacter tout le monde | 2 400 | −3 912 \$ |
 
 ![Gain net de la campagne selon le seuil. Le maximum observé est atteint vers 0,18 ; la courbe est plate entre 0,15 et 0,30.](figures/ch05-seuil-cout.png)
 
-Le message est triple. D'abord, **le seuil de 0,5 laisse environ 700 € sur la table** (2 762 € contre 3 473 € au meilleur seuil de la grille, 0,18). Ensuite, le seuil théorique (0,208) donne 3 386 €, soit 87 € de moins que le maximum observé : la courbe est plate autour de l'optimum, et l'optimum exact sur un jeu de 2 400 clients est bruité. Enfin, **contacter tout le monde perd de l'argent** : c'est ce que fait, en pratique, une campagne sans modèle.
+Le message est triple. D'abord, **le seuil de 0,5 laisse environ 700 \$ sur la table** (2 762 \$ contre 3 473 \$ au meilleur seuil de la grille, 0,18). Ensuite, le seuil théorique (0,208) donne 3 386 \$, soit 87 \$ de moins que le maximum observé : la courbe est plate autour de l'optimum, et l'optimum exact sur un jeu de 2 400 clients est bruité. Enfin, **contacter tout le monde perd de l'argent** : c'est ce que fait, en pratique, une campagne sans modèle.
 
 > ⚠️ **Le gain mesuré sur le jeu de test sert à illustrer, pas à choisir.** Pour choisir le seuil dans un vrai projet, on utilise le jeu de **calibration** (ou la validation croisée), puis on mesure une dernière fois sur le jeu de test.
 
@@ -246,17 +246,17 @@ L'exactitude est de 0,9375, le $F_1$ micro lui est égal (0,9375), le $F_1$ pond
 
 ### 5.1.10 Régression : choisir sa perte
 
-Pour une cible numérique, les métriques mesurent l'écart entre la valeur prédite $\hat y_i$ et la valeur réelle $y_i$. Prenons la **dépense des six mois suivants** (en euros). Elle est difficile à prédire : 36 % des clients du jeu de test ne dépensent rien, et le reste a une distribution très étalée (moyenne 83,2 €, écart-type 125,7 €).
+Pour une cible numérique, les métriques mesurent l'écart entre la valeur prédite $\hat y_i$ et la valeur réelle $y_i$. Prenons la **dépense des six mois suivants** (en dollars). Elle est difficile à prédire : 36 % des clients du jeu de test ne dépensent rien, et le reste a une distribution très étalée (sur tout le jeu de test : moyenne 83,2 \$, écart-type 125,7 \$).
 
 | Mesure | Formule | Remarque |
 |---|---|---|
-| **MAE** (erreur absolue moyenne) | $\frac1n\sum\lvert y_i-\hat y_i\rvert$ | en euros ; robuste aux valeurs extrêmes ; cible la **médiane** |
-| **RMSE** (racine de l'erreur quadratique) | $\sqrt{\frac1n\sum(y_i-\hat y_i)^2}$ | en euros ; punit les gros écarts ; cible la **moyenne** |
+| **MAE** (erreur absolue moyenne) | $\frac1n\sum\lvert y_i-\hat y_i\rvert$ | en dollars ; robuste aux valeurs extrêmes ; cible la **médiane** |
+| **RMSE** (racine de l'erreur quadratique) | $\sqrt{\frac1n\sum(y_i-\hat y_i)^2}$ | en dollars ; punit les gros écarts ; cible la **moyenne** |
 | **$R^2$** | $1-\frac{\sum(y_i-\hat y_i)^2}{\sum(y_i-\bar y)^2}$ | part de variance expliquée par rapport à la moyenne |
 | **MAPE** | $\frac1n\sum\frac{\lvert y_i-\hat y_i\rvert}{\lvert y_i\rvert}$ | erreur relative ; **indéfinie si $y_i=0$**, asymétrique |
 | **Perte pinball** | $\max\bigl(\tau(y-q),\,(\tau-1)(y-q)\bigr)$ | juge un **quantile** $q$ de niveau $\tau$ |
 
-Un gradient boosting entraîné pour minimiser l'erreur quadratique obtient sur le jeu de test **MAE = 59,2 €, RMSE = 98,6 € et $R^2=0{,}385$**. Pour savoir si c'est bien, il faut des références : prédire la moyenne d'entraînement à tout le monde donne MAE = 83,5 € et RMSE = 125,7 € ; prédire la médiane (41,9 €) donne MAE = 75,1 €. Le modèle réduit donc l'erreur absolue de 29 % par rapport à la moyenne. On vérifie la cohérence du $R^2$ : $1-(98{,}6/125{,}7)^2\approx0{,}385$.
+Un gradient boosting entraîné pour minimiser l'erreur quadratique obtient sur le jeu de test **MAE = 59,2 \$, RMSE = 98,6 \$ et $R^2=0{,}385$**. Pour savoir si c'est bien, il faut des références : prédire la moyenne d'entraînement à tout le monde donne MAE = 83,5 \$ et RMSE = 125,7 \$ ; prédire la médiane (41,9 \$) donne MAE = 75,1 \$. Le modèle réduit donc l'erreur absolue de 29 % par rapport à la moyenne. On vérifie la cohérence du $R^2$ : $1-(98{,}6/125{,}7)^2\approx0{,}385$.
 
 > 💡 **MAE et RMSE ne mesurent pas la même chose.** Le RMSE est toujours supérieur ou égal au MAE, et l'écart entre les deux dit si les erreurs sont régulières ou concentrées. Ici, les 1 % de plus grosses erreurs représentent **35 %** de l'erreur quadratique mais seulement **10 %** de l'erreur absolue. Si quelques gros clients mal prédits sont l'enjeu, le RMSE est le bon juge ; si l'on veut juger le client « typique », c'est le MAE.
 
@@ -356,7 +356,7 @@ Voici, pour les trois modèles abîmés, l'effet des deux méthodes, ajustées s
 | | Platt | 0,0842 | 0,2911 | 0,042 |
 | | isotonique | 0,0821 | 0,2734 | 0,012 |
 | Logistique pondérée | brut | 0,1542 | 0,4588 | 0,209 |
-| | Platt | 0,0881 | 0,2906 | 0,015 |
+| | Platt | 0,0881 | 0,2906 | 0,014 |
 | | isotonique | 0,0887 | 0,3129 | 0,019 |
 
 ![Diagrammes de fiabilité avant (rouge) et après recalibration par Platt (bleu) ou régression isotonique (vert), sur le jeu de test.](figures/ch05-recalibrage.png)
@@ -386,7 +386,7 @@ print("Brier :", round(M.brier_score_loss(yte, p_cal), 4), "| ECE :", round(ece(
 Brier : 0.0782 | ECE : 0.0089 | AUC : 0.8888
 ```
 
-Sur la forêt, la calibration croisée donne un Brier de 0,0782 et une ECE de 0,009, contre 0,0808 et 0,031 avant. L'AUC est quasiment inchangée (0,8888 contre 0,8881) : la recalibration est une fonction croissante des scores, donc elle conserve l'ordre, sauf les égalités que peut créer une fonction en escalier.
+Sur la forêt, la calibration croisée donne un Brier de 0,0782 et une ECE de 0,009, contre 0,0808 et 0,031 avant. L'AUC est quasiment inchangée (0,8888 contre 0,8881) : chaque recalibration est une fonction croissante des scores, donc elle conserve l'ordre, sauf les égalités que peut créer une fonction en escalier (et l'on fait ici, en plus, la moyenne de trois modèles, ajustés chacun sur deux plis).
 
 > ⚠️ **Recalibrez après tout changement.** Une calibration dépend de la population : si les clients de demain diffèrent de ceux d'hier (nouvelle campagne, nouveau canal), les probabilités dérivent. Un tableau de bord de production doit contenir un diagramme de fiabilité calculé sur les données récentes.
 
@@ -477,7 +477,7 @@ Les courbes ICE disent qu'**il y a quelque chose de plus**. Elles ne sont pas pa
 Autrement dit, LIME minimise $\sum_k w_k\,\bigl(\hat f(z_k)-g(z_k)\bigr)^2$ sur des points $z_k$ voisins de $x_0$, avec $g$ linéaire (et parcimonieuse).
 
 
-Prenons un client du jeu de test dont la probabilité de départ est de 0,548 (il est finalement resté). Avec la graine 0, LIME répond que ce risque s'explique par : récence supérieure à 148 jours (+0,147), âge inférieur à 28 ans (+0,133), part d'achats en promotion supérieure à 0,34 (+0,051), montant annuel inférieur à 40 € (+0,048), absence de programme de fidélité (+0,035). C'est une explication lisible, en phrases.
+Prenons un client du jeu de test dont la probabilité de départ est de 0,548 (il est finalement resté). Avec la graine 0, LIME répond que ce risque s'explique par : récence supérieure à 148 jours (+0,147), âge inférieur à 28 ans (+0,133), part d'achats en promotion supérieure à 0,34 (+0,051), montant annuel inférieur à 40 \$ (+0,048), absence de programme de fidélité (+0,035). C'est une explication lisible, en phrases.
 
 Mais relançons LIME avec d'autres graines, sur **le même client et le même modèle**. Les poids changent (avec la graine 1, l'âge passe de +0,133 à +0,115) et les variables retenues parmi les cinq premières ne sont pas toujours les mêmes : le recouvrement moyen (indice de Jaccard) entre les ensembles de cinq variables de deux graines est de 0,80, et il descend à 0,67 pour certaines paires. **Une explication qui varie avec la graine aléatoire n'est pas une explication stable.** LIME est utile pour *se faire une idée* d'un cas, pas pour le *justifier* devant un tiers sans vérification.
 
@@ -505,7 +505,7 @@ On aimerait une méthode qui répartisse la prédiction entre les variables de f
 | T, S, R | $0{,}66-0{,}22=0{,}44$ | $0{,}22-0{,}15=0{,}07$ | $0{,}01$ |
 | **Moyenne** | $\mathbf{1{,}81/6\approx0{,}302}$ | $\mathbf{1{,}15/6\approx0{,}192}$ | $\mathbf{0{,}16/6\approx0{,}027}$ |
 
-La récence est responsable de 0,302 du risque, la satisfaction de 0,192 et les tickets de 0,027. Leur somme est $0{,}302+0{,}192+0{,}027=0{,}52=v(R,S,T)-v(\varnothing)$ : **le gain est exactement réparti, sans reste.**
+La récence est responsable de 0,302 du risque, la satisfaction de 0,192 et les tickets de 0,027. Leur somme est $(1{,}81+1{,}15+0{,}16)/6=0{,}52=v(R,S,T)-v(\varnothing)$ : **le gain est exactement réparti, sans reste.**
 
 > 📐 **Définition générale.** Pour un jeu à $p$ joueurs, la valeur de Shapley du joueur $j$ est
 > $$\varphi_j=\sum_{S\subseteq N\setminus\{j\}}\frac{|S|!\,(p-|S|-1)!}{p!}\Bigl[v(S\cup\{j\})-v(S)\Bigr],$$
@@ -556,13 +556,13 @@ L'écart le plus net concerne `taux_ouverture_email` (8ᵉ en SHAP, 47ᵉ en per
 
 ![Dépendance de la valeur SHAP de la récence à la récence elle-même, colorée par la satisfaction.](figures/ch05-shap-dependance.png)
 
-**Comment lire le résumé.** Chaque ligne est une variable, chaque point un client ; la position horizontale est l'effet du client sur la log-cote du départ (à droite : le risque augmente) et la couleur est la valeur de la variable pour ce client (rouge : élevée). On y retrouve ce qui a été programmé. La **récence** : les points rouges (longue absence) sont à droite, jusqu'à $+1{,}9$ ; les points bleus (achat récent) à gauche. La **satisfaction** : les clients peu satisfaits (points bleus) poussent le risque de $+0{,}3$ à $+1{,}5$, les clients satisfaits le diminuent légèrement. Le **montant annuel** : un montant élevé protège (jusqu'à $-1{,}1$), un montant nul ou faible expose. Le **programme de fidélité** : les membres (rouge) sont du côté protecteur. Enfin l'**âge** montre l'effet **en U** : les clients les plus jeunes (points bleus) ont des contributions fortement positives, qui atteignent $+2{,}2$, la zone centrale est négative, et quelques clients plus âgés (points rouges, à droite) retrouvent des contributions positives. Une courbe moyenne, ou une seule importance, n'aurait pas montré cette forme.
+**Comment lire le résumé.** Chaque ligne est une variable, chaque point un client ; la position horizontale est l'effet du client sur la log-cote du départ (à droite : le risque augmente) et la couleur est la valeur de la variable pour ce client (rouge : élevée). On y retrouve ce qui a été programmé. La **récence** : les points rouges (longue absence) sont à droite, jusqu'à $+1{,}9$ ; les points bleus (achat récent) à gauche. La **satisfaction** : les clients peu satisfaits (points bleus) poussent le risque de $+0{,}3$ à $+1{,}5$, les clients satisfaits le diminuent légèrement. Le **montant annuel** : un montant élevé protège (jusqu'à $-1{,}1$), un montant nul ou faible expose. Le **programme de fidélité** : les membres (rouge) sont du côté protecteur. Enfin l'**âge** montre l'effet **en U** : les clients les plus jeunes (points bleus) ont des contributions fortement positives, qui atteignent $+2{,}1$, la zone centrale est négative, et quelques clients plus âgés (points rouges, à droite) retrouvent des contributions positives. Une courbe moyenne, ou une seule importance, n'aurait pas montré cette forme.
 
-**Comment lire la dépendance.** Pour la récence, la contribution passe d'environ $-1$ (achat très récent) à $0$ vers 100 jours, puis grimpe nettement après 150 jours. Au-delà de 150 jours, les points se séparent verticalement selon leur couleur : les clients **peu satisfaits** (bleus) atteignent $+1{,}3$ à $+1{,}9$, les clients **satisfaits** (rouges ou violets) restent entre $+0{,}8$ et $+1{,}2$. C'est l'interaction repérée en 5.3.3, cette fois mesurée sur chaque client. L'empilement vertical à 365 jours correspond aux clients qui n'ont passé aucune commande dans l'année.
+**Comment lire la dépendance.** Pour la récence, la contribution passe d'environ $-1$ (achat très récent) à $0$ vers 100 jours, puis grimpe nettement après 150 jours. Au-delà de 150 jours, les points se séparent verticalement selon leur couleur : les clients **peu satisfaits** (bleus) atteignent $+1{,}3$ à $+1{,}9$, les clients **satisfaits** (rouges ou violets) restent entre $+0{,}5$ et $+1{,}3$. C'est l'interaction repérée en 5.3.3, cette fois mesurée sur chaque client. L'empilement vertical à 365 jours correspond aux clients qui n'ont passé aucune commande dans l'année.
 
-**Lecture locale.** Prenons, parmi les 500, le client le plus à risque. Sa sortie brute est de $2{,}398$ en log-cote (probabilité $0{,}917$), contre $-2{,}993$ pour la valeur de base (probabilité $0{,}048$). La différence, $5{,}39$, est répartie entre les variables : **récence** (365 jours, c'est-à-dire aucune commande depuis un an) $+1{,}78$, **satisfaction** (2,4) $+1{,}21$, **âge** (24 ans) $+0{,}77$, **montant annuel** (0 €) $+0{,}76$, **nombre de commandes** (0) $+0{,}28$, **ancienneté** (38 mois) $+0{,}22$, et d'autres plus petites. Chaque contribution est lisible par un non-spécialiste : « ce client est signalé parce qu'il n'a rien acheté depuis un an, qu'il est peu satisfait et qu'il est jeune ».
+**Lecture locale.** Prenons, parmi les 500, le client le plus à risque. Sa sortie brute est de $2{,}398$ en log-cote (probabilité $0{,}917$), contre $-2{,}993$ pour la valeur de base (probabilité $0{,}048$). La différence, $5{,}39$, est répartie entre les variables : **récence** (365 jours, c'est-à-dire aucune commande depuis un an) $+1{,}78$, **satisfaction** (2,4) $+1{,}21$, **âge** (24 ans) $+0{,}77$, **montant annuel** (0 \$) $+0{,}76$, **nombre de commandes** (0) $+0{,}28$, **ancienneté** (38 mois) $+0{,}22$, et d'autres plus petites. Chaque contribution est lisible par un non-spécialiste : « ce client est signalé parce qu'il n'a rien acheté depuis un an, qu'il est peu satisfait et qu'il est jeune ».
 
-![Décomposition de la prédiction du client le plus à risque parmi les 500 : de la valeur de base aux 8 plus grandes contributions.](figures/ch05-shap-cas.png)
+![Décomposition de la prédiction du client le plus à risque parmi les 500 : de la valeur de base aux 7 plus grandes contributions, puis à la somme des autres.](figures/ch05-shap-cas.png)
 
 ### 5.3.7 Les pièges de l'interprétation
 
@@ -572,7 +572,7 @@ L'écart le plus net concerne `taux_ouverture_email` (8ᵉ en SHAP, 47ᵉ en per
 
 **Une explication peut être fausse sans que le modèle le soit.** Les explications dépendent d'hypothèses (la distribution de fond utilisée pour « supprimer » les variables, le nombre de perturbations de LIME…). Deux outils peuvent donner deux récits différents pour la même prédiction ; il faut le savoir.
 
-**Mais l'interprétabilité sert aussi à débusquer les erreurs.** Rappelez-vous le piège du chapitre 1 : la colonne `commandes_apres_cible`, qui contient les commandes des trois mois *suivants*, donc l'avenir. Entraînons le même modèle en la laissant parmi les variables. L'AUC sur le jeu de test monte de 0,902 à **0,933**, ce qui est tentant. Mais SHAP trahit immédiatement le modèle : la première variable est `commandes_apres_cible` (importance moyenne 1,394), bien devant l'âge (0,531) et le montant annuel (0,452). Un modèle de prévision dont la variable la plus importante est une information du futur est un modèle qui triche. **Regardez toujours les variables que votre modèle juge les plus importantes : si l'une est suspecte, vous avez probablement une fuite d'information.**
+**Mais l'interprétabilité sert aussi à débusquer les erreurs.** Rappelez-vous le piège du chapitre 1 : la colonne `commandes_apres_cible`, qui contient les commandes des trois mois *suivants*, donc l'avenir. Entraînons le même type de modèle en la laissant parmi les variables. L'AUC sur le jeu de test monte de 0,902 à **0,933**, ce qui est tentant. Mais SHAP trahit immédiatement le modèle : la première variable est `commandes_apres_cible` (importance moyenne 1,394), bien devant l'âge (0,531) et le montant annuel (0,452). Un modèle de prévision dont la variable la plus importante est une information du futur est un modèle qui triche. **Regardez toujours les variables que votre modèle juge les plus importantes : si l'une est suspecte, vous avez probablement une fuite d'information.**
 
 > ✅ **À retenir.**
 > - Distinguez l'explication **globale** et **locale**, et ce que l'on explique : le **modèle**, pas le monde.
@@ -649,7 +649,7 @@ Une partie de l'écart de taux d'alerte entre hommes et femmes s'explique simple
 
 La réaction la plus courante est : « *retirons le sexe des variables, le modèle ne pourra plus discriminer* ». C'est l'**équité par ignorance** (*fairness through unawareness*). Essayons.
 
-L'AUC passe de 0,777 à 0,774 : le sexe apporte presque rien au pouvoir prédictif. Les écarts entre groupes diminuent un peu, sans disparaître : l'écart de taux d'alerte selon le sexe passe de 0,039 à **0,030**, celui de fausses alertes de 0,030 à 0,019, mais l'écart de **précision** *augmente*, de 0,011 à 0,025. Et surtout, l'information sexe **n'a pas disparu des autres variables** : un modèle entraîné à retrouver le sexe à partir des variables restantes (le niveau d'études, la situation matrimoniale, le montant du crédit, les habitudes de paiement…) atteint une AUC de **0,644**, nettement supérieure à 0,5. Les variables qui restent sont des **proxys** (substituts) du sexe.
+L'AUC passe de 0,777 à 0,774 : le sexe n'apporte presque rien au pouvoir prédictif. Les écarts entre groupes diminuent un peu, sans disparaître : l'écart de taux d'alerte selon le sexe passe de 0,039 à **0,030**, celui de fausses alertes de 0,030 à 0,019, mais l'écart de **précision** *augmente*, de 0,011 à 0,025. Et surtout, l'information sexe **n'a pas disparu des autres variables** : un modèle entraîné à retrouver le sexe à partir des variables restantes (le niveau d'études, la situation matrimoniale, le montant du crédit, les habitudes de paiement…) atteint une AUC de **0,644**, nettement supérieure à 0,5. Les variables qui restent sont des **proxys** (substituts) du sexe.
 
 > ⚠️ **Retirer une variable sensible n'efface ni le biais ni l'information.** Cela empêche seulement de la mesurer : sans la colonne « sexe », on ne peut plus auditer les écarts entre groupes. Il faut en général **garder** l'attribut pour l'audit, même si le modèle ne l'utilise pas pour décider.
 
@@ -708,7 +708,7 @@ Les chiffres ci-dessus ne répondent pas aux questions qui comptent le plus.
 
 > 🧭 **Section optionnelle.** Elle prolonge 5.2 (calibration) et 5.1.10 (prédire un quantile).
 
-Un modèle de classification annonce « 62 % de risque de départ ». Un modèle de régression annonce « 83 € de dépense ». Dans les deux cas, **le modèle ne dit pas à quel point il peut se tromper**. La calibration (5.2) répare les probabilités, mais seulement approximativement, et sous l'hypothèse que la recalibration est bonne. La **prédiction conforme** (*conformal prediction*) propose autre chose : transformer *n'importe quel* modèle déjà ajusté en un modèle qui annonce non pas une valeur, mais un **ensemble** (en classification) ou un **intervalle** (en régression), avec une **garantie** de couverture valable à distance finie, sans hypothèse sur la loi des données.
+Un modèle de classification annonce « 62 % de risque de départ ». Un modèle de régression annonce « 83 \$ de dépense ». Dans les deux cas, **le modèle ne dit pas à quel point il peut se tromper**. La calibration (5.2) répare les probabilités, mais seulement approximativement, et sous l'hypothèse que la recalibration est bonne. La **prédiction conforme** (*conformal prediction*) propose autre chose : transformer *n'importe quel* modèle déjà ajusté en un modèle qui annonce non pas une valeur, mais un **ensemble** (en classification) ou un **intervalle** (en régression), avec une **garantie** de couverture valable à distance finie, sans hypothèse sur la loi des données.
 
 ### 5.5.1 L'objectif : une garantie de couverture
 
@@ -750,7 +750,8 @@ C'est le 2 161ᵉ plus petit des 2 400 scores ($k=\lceil2401\times0{,}9\rceil=2\
 La garantie est étonnamment simple à démontrer. Elle ne suppose **ni** que le modèle est bon, **ni** que les probabilités sont calibrées, **ni** une loi particulière : seulement que les données de calibration et le nouveau client sont **échangeables** (par exemple, tirés indépendamment de la même population).
 
 > 📐 **Théorème (couverture du « split conformal »).** Soient $(X_i,Y_i)$, $i=1,\dots,n+1$, échangeables, et $s_i=s(X_i,Y_i)$ les scores calculés avec un modèle fixé indépendamment d'eux. Soit $\hat q$ le $k$-ième plus petit des $n$ scores de calibration, $k=\lceil(n+1)(1-\alpha)\rceil$ (par convention $\hat q=+\infty$ si $k>n$). Alors
-> $$1-\alpha\ \le\ P\bigl(s_{n+1}\le\hat q\bigr)\ \le\ 1-\alpha+\frac1{n+1}\quad\text{(borne supérieure : si les scores sont presque sûrement distincts).}$$
+> $$1-\alpha\ \le\ P\bigl(s_{n+1}\le\hat q\bigr)\ \le\ 1-\alpha+\frac1{n+1},$$
+> où la borne supérieure suppose les scores presque sûrement distincts.
 >
 > *Démonstration.* L'événement $\{s_{n+1}\le\hat q\}$ signifie que $s_{n+1}$ est au plus égal au $k$-ième plus petit des $n$ scores de calibration, c'est-à-dire que le **rang** de $s_{n+1}$ parmi les $n+1$ scores est au plus $k$. Par échangeabilité, les $n+1$ scores jouent des rôles symétriques : si les scores sont tous distincts, le rang de $s_{n+1}$ est **uniforme** sur $\{1,\dots,n+1\}$. La probabilité vaut donc $\dfrac{k}{n+1}=\dfrac{\lceil(n+1)(1-\alpha)\rceil}{n+1}\in\Bigl[1-\alpha,\ 1-\alpha+\dfrac1{n+1}\Bigr)$. S'il y a des égalités, le rang n'est plus uniforme mais $P(\text{rang}\le k)\ge\dfrac{k}{n+1}$, et la borne inférieure subsiste. $\blacksquare$
 
@@ -763,7 +764,7 @@ Remarquez ce que la démonstration n'utilise pas : le modèle, la calibration, l
 
 Ici $n=300$ et $k=\lceil301\times0{,}9\rceil=271$ : la théorie donne une loi Bêta(271 ; 30), de moyenne $0{,}9003$ et d'écart-type $0{,}0172$. La simulation donne une moyenne de **0,9003** et un écart-type de **0,0177**, avec des couvertures allant de 0,841 à 0,945. La moyenne coïncide avec la théorie (0,9003, dans l'intervalle garanti $[0{,}9\,;\,0{,}9033]$) et l'écart-type est proche de 0,0172. La théorie décrit fidèlement l'expérience.
 
-> 💡 **Combien de clients de calibration ?** Avec $n=300$, la couverture réelle d'un jeu de calibration donné peut tomber à 85 % ou monter à 94 % (± deux écarts-types : ±3,5 points). Avec $n=2\,400$, l'écart-type est de l'ordre de $0{,}006$. La garantie est valide pour tout $n$, mais plus $n$ est grand, plus la couverture *réelle* se rapproche de la couverture *annoncée*.
+> 💡 **Combien de clients de calibration ?** Avec $n=300$, la couverture réelle d'un jeu de calibration donné peut tomber à 87 % ou monter à 93 % (± deux écarts-types : ±3,5 points). Avec $n=2\,400$, l'écart-type est de l'ordre de $0{,}006$. La garantie est valide pour tout $n$, mais plus $n$ est grand, plus la couverture *réelle* se rapproche de la couverture *annoncée*.
 
 ### 5.5.4 Garantie marginale, pas conditionnelle
 
@@ -777,7 +778,7 @@ Voici la nuance qui se perd le plus souvent. Calculons la couverture **séparém
 
 La couverture globale est de 90 %, mais elle est de **49,6 % seulement pour les clients qui partent**, ceux qui nous intéressent. Comment est-ce possible ? La garantie est *marginale* : elle moyenne sur tous les clients. Or 86 % des clients restent, et le modèle les couvre à 97 % ; cela suffit à atteindre 90 % en moyenne, même en laissant à découvert un partant sur deux. C'est l'analogue, en prédiction d'ensembles, du piège de l'exactitude de 5.1.2.
 
-**Le remède : la prédiction conforme de Mondrian (conditionnelle à la classe).** On calcule un quantile **par classe** (en n'utilisant que les clients de calibration de cette classe). La garantie devient valable *dans chaque classe* :
+**Le remède : la prédiction conforme de Mondrian (conditionnelle à la classe).** On calcule un quantile **par classe** (en n'utilisant que les clients de calibration de cette classe). La garantie devient valable *dans chaque classe*. Le tableau la compare à la méthode globale utilisée jusqu'ici, appelée LAC (*least ambiguous set-valued classifier*) :
 
 | | LAC (global) | Mondrian |
 |---|---:|---:|
@@ -794,17 +795,17 @@ Il existe d'autres scores de non-conformité. Le score **APS** (*adaptive predic
 Le même principe s'applique à une cible numérique, ici la dépense à six mois. Le score est l'**erreur absolue** $s(x,y)=\lvert y-\hat f(x)\rvert$, et l'intervalle est $[\hat f(x)-\hat q,\ \hat f(x)+\hat q]$ (borné par zéro, une dépense ne pouvant être négative).
 
 
-Avec $\alpha=0{,}10$, la demi-largeur est de $\hat q=142{,}4$ €. La couverture sur le jeu de test vaut **0,910**, conforme à la garantie. Mais le défaut est immédiat : **la largeur est la même pour tous les clients**, qu'ils soient de petits ou de gros dépensiers. Séparons les clients en trois tiers selon la dépense prévue :
+Avec $\alpha=0{,}10$, la demi-largeur est de $\hat q=142{,}4$ \$. La couverture sur le jeu de test vaut **0,910**, conforme à la garantie. Mais le défaut est immédiat : **la largeur est la même pour tous les clients**, qu'ils soient de petits ou de gros dépensiers. Séparons les clients en trois tiers selon la dépense prévue :
 
 | Tiers de la dépense prévue | Couverture (intervalle de largeur constante) | Couverture (CQR) | Largeur moyenne CQR |
 |---|---:|---:|---:|
-| Prévision basse | 0,994 | 0,922 | 74 € |
-| Prévision moyenne | 0,975 | 0,916 | 138 € |
-| Prévision haute | **0,760** | 0,892 | 344 € |
+| Prévision basse | 0,994 | 0,922 | 74 \$ |
+| Prévision moyenne | 0,975 | 0,916 | 138 \$ |
+| Prévision haute | **0,760** | 0,892 | 344 \$ |
 
 Les intervalles de largeur constante sont **trop larges** pour les petits clients (couverture de 99 %, soit un gaspillage de précision) et **trop étroits** pour les gros (76 %, bien en dessous de l'objectif). On préfère des intervalles qui s'adaptent. La **régression quantile conformalisée** (CQR) en offre un moyen : on entraîne d'abord deux modèles de régression quantile (aux niveaux 5 % et 95 %, avec la perte pinball de 5.1.10), qui fournissent un intervalle $[\hat\ell(x),\hat u(x)]$ de largeur variable. Mais, on l'a vu en 5.1.10, un quantile estimé n'a aucune garantie. On corrige donc par conformalisation : le score est $s(x,y)=\max\bigl(\hat\ell(x)-y,\ y-\hat u(x)\bigr)$ (négatif quand $y$ est dans l'intervalle), et l'intervalle final est $[\hat\ell(x)-\hat q,\ \hat u(x)+\hat q]$.
 
-Ici, la correction est **exactement nulle** ($\hat q=0$) : les deux modèles quantiles couvraient déjà 90 % des clients de calibration. (Avec 36 % de clients à dépense nulle, le modèle du quantile à 5 % prédit exactement 0 pour beaucoup d'entre eux, et leur score de non-conformité est exactement 0.) La couverture est de **0,910**, la largeur moyenne de **185 €** (contre 210 € pour l'intervalle constant : des intervalles *plus courts* à couverture égale), et les couvertures par tiers sont beaucoup plus homogènes (0,92 ; 0,92 ; 0,89). La largeur s'adapte : 74 € pour les clients peu dépensiers, 344 € pour les gros.
+Ici, la correction est **exactement nulle** ($\hat q=0$) : les deux modèles quantiles couvraient déjà 90 % des clients de calibration. (Avec 36 % de clients à dépense nulle, le modèle du quantile à 5 % prédit exactement 0 pour tous les clients de calibration, et le score de non-conformité de ceux qui ne dépensent rien est donc exactement 0.) La couverture est de **0,910**, la largeur moyenne de **185 \$** (contre 210 \$ pour l'intervalle constant : des intervalles *plus courts* à couverture égale), et les couvertures par tiers sont beaucoup plus homogènes (0,92 ; 0,92 ; 0,89). La largeur s'adapte : 74 \$ pour les clients peu dépensiers, 344 \$ pour les gros.
 
 ![Intervalles à 90 % pour un client sur 24 trié par dépense prévue : largeur constante (à gauche) et CQR (à droite). Les points orange sont les dépenses réelles.](figures/ch05-conforme-regression.png)
 
@@ -831,12 +832,12 @@ Vous savez maintenant :
 
 - **choisir la bonne mesure** : exactitude comparée au modèle « classe majoritaire », précision, rappel, $F_\beta$ et MCC pour une décision à seuil ; **AUC** (probabilité qu'un positif soit mieux classé qu'un négatif) et **précision moyenne** pour juger un score, la seconde étant la seule à voir la prévalence ; **log-loss** et **Brier** pour juger des probabilités ; MAE, RMSE, $R^2$ et perte pinball en régression, en évitant le MAPE quand la cible contient des zéros ;
 - **transformer un score en décision** par les coûts, avec le seuil $t^\star=c/(sV)$, et lire le **gain** et le **lift** quand on raisonne en budget ;
-- **vérifier la calibration** d'un modèle par un diagramme de fiabilité, comprendre pourquoi les forêts sont sous-confiantes, le boosting surajusté sur-confiant et les poids de classes décalent la prévalence, et **réparer** par la méthode de Platt, la régression isotonique ou la correction exacte d'un décalage de prévalence, sur un jeu séparé ;
+- **vérifier la calibration** d'un modèle par un diagramme de fiabilité, comprendre pourquoi les forêts sont sous-confiantes, le boosting surajusté sur-confiant et les poids de classes décalent la prévalence, et **réparer** par la méthode de Platt, la régression isotonique (toutes deux sur un jeu séparé) ou la correction exacte d'un décalage de prévalence ;
 - **expliquer un modèle** : importance par permutation (et son piège avec les variables corrélées), PDP et ICE, LIME (et son instabilité), **valeurs de Shapley** et SHAP, avec la propriété d'efficacité qui décompose exactement chaque prédiction ; et utiliser l'interprétabilité pour **débusquer une fuite d'information** ;
 - (en option) **auditer l'équité** d'un modèle par groupe, comprendre qu'on ne peut pas égaliser à la fois rappel, précision et fausses alertes quand les taux de base diffèrent, et ne pas confondre retirer une variable sensible et supprimer le biais ;
 - (en option) **quantifier l'incertitude** par la prédiction conforme : une garantie de couverture valable à distance finie pour n'importe quel modèle, mais marginale, et non conditionnelle.
 
-Un fil conducteur traverse le chapitre : **une métrique, un seuil ou une explication ne valent que par la question à laquelle on les rattache**. L'AUC qui satisfait le data scientist, l'exactitude qui rassure le client et le seuil de 0,5 que l'on a toujours utilisé répondent à trois questions différentes ; aucune n'est « la » question de la gérante, qui est en euros.
+Un fil conducteur traverse le chapitre : **une métrique, un seuil ou une explication ne valent que par la question à laquelle on les rattache**. L'AUC qui satisfait le data scientist, l'exactitude qui rassure le client et le seuil de 0,5 que l'on a toujours utilisé répondent à trois questions différentes ; aucune n'est « la » question de la gérante, qui est en dollars.
 
 Les chapitres complémentaires qui suivent appliquent ces outils à des problèmes particuliers : la détection d'anomalies et de fraude (chapitre 6, où la classe positive est extrêmement rare, donc où la courbe précision-rappel est reine), les systèmes de recommandation (chapitre 7), l'apprentissage semi-supervisé et actif (chapitre 8) et l'apprentissage par renforcement (chapitre 9).
 

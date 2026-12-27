@@ -100,7 +100,7 @@ Deux notions voisines sont à distinguer, parce qu'on les confond tout le temps 
 | Question du métier | Perte typique pour l'apprentissage | Métrique de décision |
 |---|---|---|
 | Quels clients appeler ? | perte logarithmique | précision sur les 100 meilleurs scores |
-| Combien de ventes le mois prochain ? | erreur quadratique | erreur moyenne en € (MAE) |
+| Combien de ventes le mois prochain ? | erreur quadratique | erreur moyenne en \$ (MAE) |
 | Cette transaction est-elle frauduleuse ? | perte logarithmique pondérée | coût total des fraudes manquées et des fausses alertes |
 
 Le chapitre 5 détaille les métriques. Retenons ici un **piège élémentaire** : l'exactitude (*accuracy*) trompe quand les classes sont déséquilibrées. Dans notre tableau, 14,0 % des clients partent ; un « modèle » qui répond toujours « il reste » obtient donc **86,0 % d'exactitude** sans rien avoir appris. Un score de 88 % n'a de sens que comparé à ce repère (section 1.4).
@@ -275,7 +275,7 @@ print(cv_ville.mean().round(4))
 
 L'AUC « par ville » (0,858) est à peine inférieure à celle de la validation stratifiée (0,860) : dans nos données, l'effet de la ville est modeste. Dans un jeu où le même **client** apparaît sur plusieurs lignes (plusieurs commandes), la différence serait énorme, car le modèle reconnaîtrait le client plutôt que de généraliser.
 
-**Temporelle.** C'est la variante où l'erreur est la plus courante, et la plus coûteuse. Prenons une série mensuelle simulée sur 11 ans (tendance, saisonnalité, bruit corrélé) et un modèle qui prédit chaque mois à partir des valeurs de 1, 2, 3 et 12 mois plus tôt. Trois estimations de l'erreur (RMSE) :
+**Temporelle.** C'est la variante où l'erreur est la plus courante, et la plus coûteuse. Prenons une série mensuelle simulée sur 12 ans (tendance, saisonnalité, bruit corrélé) et un modèle qui prédit chaque mois à partir des valeurs de 1, 2, 3 et 12 mois plus tôt. Trois estimations de l'erreur (RMSE) :
 
 
 ![Deux façons de découper une série temporelle : plis aléatoires (à gauche, le modèle voit des mois situés après ceux qu'il doit prédire) et plis temporels (à droite, l'entraînement précède toujours la validation).](figures/ch01-schemas-cv.png)
@@ -329,7 +329,7 @@ En apprentissage, la « cible » est la vraie relation $f(x)$ entre les variable
 
 ### 1.3.2 Un exemple à la main : estimer une moyenne
 
-Le plus petit exemple possible n'a pas de variables d'entrée. On veut estimer une grandeur inconnue $\mu=2$ (un panier moyen, en dizaines d'euros) à partir de $n=4$ observations de variance $\sigma^2=4$. L'estimateur habituel est la moyenne $\bar y$ : il est **sans biais** (en moyenne il vaut $\mu$) et sa variance est $\sigma^2/n=4/4=1$. Son erreur quadratique moyenne vaut donc $\mathrm{EQM}=\text{biais}^2+\text{variance}=0+1=1$.
+Le plus petit exemple possible n'a pas de variables d'entrée. On veut estimer une grandeur inconnue $\mu=2$ (un panier moyen, en dizaines de dollars) à partir de $n=4$ observations de variance $\sigma^2=4$. L'estimateur habituel est la moyenne $\bar y$ : il est **sans biais** (en moyenne il vaut $\mu$) et sa variance est $\sigma^2/n=4/4=1$. Son erreur quadratique moyenne vaut donc $\mathrm{EQM}=\text{biais}^2+\text{variance}=0+1=1$.
 
 Essayons maintenant un estimateur **volontairement biaisé** : $0{,}8\,\bar y$, qui « tire » la moyenne vers zéro.
 
@@ -389,7 +389,7 @@ Reproduisons cela sur les données de la boutique, avec un arbre de décision do
 
 ![AUC d'un arbre de décision sur les données d'entraînement (bleu) et en validation croisée (orange) selon sa profondeur : sous-apprentissage à gauche, surapprentissage à droite.](figures/ch01-complexite.png)
 
-C'est la signature classique : l'AUC d'entraînement ne fait que **monter** avec la complexité (elle atteint 1,00 : l'arbre profond a mémorisé tous les clients) ; l'AUC en validation monte, atteint un maximum à la profondeur **4** (0,864), puis **s'effondre** (0,68 à la profondeur 20). Un arbre de profondeur 20 est « parfait » sur ce qu'il a vu et à peine meilleur que le hasard sur ce qu'il n'a pas vu. Le choix de la complexité se lit **sur la courbe de validation**, jamais sur celle d'entraînement.
+C'est la signature classique : l'AUC d'entraînement ne fait que **monter** avec la complexité (elle atteint 1,00 : l'arbre profond a mémorisé tous les clients) ; l'AUC en validation monte, atteint un maximum à la profondeur **4** (0,864), puis **s'effondre** (0,68 à la profondeur 20). Un arbre de profondeur 20 est « parfait » sur ce qu'il a vu et, sur ce qu'il n'a pas vu, moins bon qu'un arbre à une seule question (0,71). Le choix de la complexité se lit **sur la courbe de validation**, jamais sur celle d'entraînement.
 
 ### 1.3.6 Les courbes d'apprentissage : diagnostiquer son modèle
 
@@ -473,26 +473,26 @@ gradient boosting      0.888              0.617       0.270       0.892
 
 Trois lectures :
 
-1. Le modèle naïf obtient une exactitude de **0,860** et une AUC de **0,500** : il n'a rien appris et pourtant « se trompe » seulement dans 14 % des cas. Sa perte logarithmique (0,406) est celle d'une pièce biaisée à 14 % : $-[0{,}14\ln0{,}14+0{,}86\ln0{,}86]\approx0{,}406$, ce que l'on peut vérifier à la main.
+1. Le modèle naïf obtient une exactitude de **0,860** et une AUC de **0,500** : il n'a rien appris et pourtant « se trompe » seulement dans 14 % des cas. Sa perte logarithmique (0,406) est celle d'une pièce biaisée à 14,04 % : $-[0{,}1404\ln0{,}1404+0{,}8596\ln0{,}8596]\approx0{,}406$, ce que l'on peut vérifier à la main.
 2. La **règle métier** (la récence seule) donne déjà une AUC de 0,74 : elle capte une partie réelle du signal. C'est le niveau « un analyste avec un tableur ».
 3. La régression logistique grimpe à 0,860, le gradient boosting à 0,888. L'exactitude, elle, n'évolue presque pas (0,860 → 0,883 → 0,892) : on voit à nouveau pourquoi **elle est un mauvais juge** sur un problème déséquilibré.
 
-> 💡 **Le bon réflexe.** Présentez toujours un résultat sous la forme « *X, contre Y pour la référence* ». Un gain de 0,03 d'AUC sur une régression logistique peut valoir des milliers d'euros ou rien du tout selon le métier : c'est à la gérante, pas à l'algorithme, de le dire. Mais sans la référence, la question ne peut même pas être posée.
+> 💡 **Le bon réflexe.** Présentez toujours un résultat sous la forme « *X, contre Y pour la référence* ». Un gain de 0,03 d'AUC sur une régression logistique peut valoir des milliers de dollars ou rien du tout selon le métier : c'est à la gérante, pas à l'algorithme, de le dire. Mais sans la référence, la question ne peut même pas être posée.
 
 ### 1.4.2 Comparer deux modèles : l'écart est-il réel ?
 
-Le gradient boosting bat la régression logistique de 0,03 d'AUC. Mais nous avons vu (section 1.2.4) qu'une validation croisée est bruitée : cet écart est-il **réel**, ou aurait-il pu apparaître par hasard ? Quatre outils, qui répondent à des questions un peu différentes.
+Le gradient boosting bat la régression logistique de 0,03 d'AUC. Mais nous avons vu (section 1.2.4) qu'une validation croisée est bruitée : cet écart est-il **réel**, ou aurait-il pu apparaître par hasard ? Trois outils, qui répondent à des questions un peu différentes.
 
 **Principe commun : la comparaison appariée.** On évalue les **deux modèles sur les mêmes découpages** et on étudie la **différence** des scores, découpage par découpage. Cela élimine la variabilité commune (un découpage « facile » est facile pour les deux) et ne garde que ce qui sépare réellement les modèles.
 
-**(1) Le test $t$ corrigé (Nadeau et Bengio, 2003).** On répète $J=15$ découpages aléatoires 75 % / 25 % du jeu d'entraînement ($n_1=6\,750$ clients pour entraîner, $n_2=2\,250$ pour valider) et on note l'écart d'AUC $d_j$ à chaque découpage. Le test $t$ habituel traite les $J$ écarts comme **indépendants** : $t=\bar d\big/\sqrt{s_d^2/J}$. C'est faux, parce que les jeux d'entraînement des différents découpages se recouvrent beaucoup : les écarts sont corrélés, la variance de leur moyenne est **sous-estimée**, et les tests concluent trop souvent à une différence. Nadeau et Bengio corrigent la variance en la multipliant par un facteur lié au rapport des tailles :
+**(1) Le test $t$ corrigé (Nadeau et Bengio, 2003).** On répète $J=15$ découpages aléatoires 75 % / 25 % du jeu d'entraînement ($n_1=6\,750$ clients pour entraîner, $n_2=2\,250$ pour valider) et on note l'écart d'AUC $d_j$ à chaque découpage. Le test $t$ habituel traite les $J$ écarts comme **indépendants** : $t=\bar d\big/\sqrt{s_d^2/J}$. C'est faux, parce que les jeux d'entraînement des différents découpages se recouvrent beaucoup : les écarts sont corrélés, la variance de leur moyenne est **sous-estimée**, et les tests concluent trop souvent à une différence. Nadeau et Bengio corrigent la variance en l'augmentant d'un terme lié au rapport des tailles :
 $$t=\frac{\bar d}{\sqrt{\left(\dfrac1J+\dfrac{n_2}{n_1}\right)s_d^2}},\qquad\text{à comparer à une loi de Student à }J-1\text{ degrés de liberté.}$$
 Ici $\frac1J+\frac{n_2}{n_1}=\frac1{15}+\frac{2\,250}{6\,750}=0{,}067+0{,}333=0{,}4$ : la correction multiplie la variance par 6 environ par rapport à la formule naïve ($0{,}4$ au lieu de $1/15=0{,}067$).
 
 
 Sur nos données : écart moyen d'AUC $\bar d=0{,}030$, écart-type des écarts $s_d=0{,}0065$. Le test naïf donne $t=17{,}7$ (absurdement significatif). Le test corrigé donne **$t=7{,}2$**, encore très significatif, avec un **intervalle de confiance à 95 % de 0,021 à 0,038** pour l'écart d'AUC. Conclusion honnête : le boosting est meilleur que la régression logistique, de **deux à quatre points d'AUC** sur ces données ; ce n'est pas un hasard.
 
-**(2) Le test de McNemar.** Il compare deux **classifieurs** (des décisions, pas des scores) sur le **même** jeu de données. On ne regarde que les clients où les deux modèles **divergent** : $b$ clients où le modèle A est juste et B faux, $c$ clients où A est faux et B juste. Sous l'hypothèse « les deux modèles ont la même précision », ces désaccords se répartissent à pile ou face, et
+**(2) Le test de McNemar.** Il compare deux **classifieurs** (des décisions, pas des scores) sur le **même** jeu de données. On ne regarde que les clients où les deux modèles **divergent** : $b$ clients où le modèle A est juste et B faux, $c$ clients où A est faux et B juste. Sous l'hypothèse « les deux modèles ont la même exactitude », ces désaccords se répartissent à pile ou face, et
 $$\chi^2=\frac{(|b-c|-1)^2}{b+c}\quad\text{suit approximativement une loi du }\chi^2\text{ à 1 degré de liberté.}$$
 Sur un jeu de validation de 2 700 clients, avec la règle « contacter le client si le risque estimé dépasse 25 % » :
 
@@ -555,7 +555,7 @@ Résumons la rigueur du chapitre en une liste, à parcourir avant de présenter 
 | **Limites** | ce que le modèle ne sait pas faire ? | données simulées ; 420 départs dans le test |
 
 > ✅ **À retenir.**
-> - Un score se juge contre une **référence** : naïve, règle métier, modèle simple. L'exactitude d'un modèle naïf (0,860) rend ses 0,89 d'AUC éclairants.
+> - Un score se juge contre une **référence** : naïve, règle métier, modèle simple. L'exactitude d'un modèle naïf (0,860) remet à sa place celle du boosting (0,892).
 > - Comparer deux modèles, c'est comparer **des différences appariées** et leur associer un **intervalle** : test $t$ **corrigé** (le $t$ naïf est trop optimiste : 17,7 au lieu de 7,2), McNemar pour des décisions, bootstrap du jeu d'évaluation pour des scores.
 > - Un modèle aléatoire varie avec sa **graine** (écart-type 0,0025 d'AUC ici) : fixez-la, mais rapportez aussi la variabilité.
 > - Le **jeu de test** s'ouvre **une fois**, avec son intervalle ; l'AUC d'un jeu de 3 000 clients est connue à ±0,016 près.
@@ -615,7 +615,7 @@ Sur ces données, la grille trouve un réglage à **0,8975** d'AUC (vitesse 0,03
 
 La grille et le hasard **n'apprennent rien** de leurs essais : le vingtième tirage ignore que les dix-neuf premiers étaient mauvais dans telle région. L'**optimisation bayésienne** utilise l'historique pour décider où essayer ensuite : on construit un **modèle de substitution** du score de validation en fonction des hyperparamètres (un processus gaussien, ou, dans Optuna, des estimateurs de densité), et on essaie ensuite le point qui semble **le plus prometteur**, en équilibrant *exploitation* (près des bons points connus) et *exploration* (là où l'on ne sait rien).
 
-Le plus répandu dans les bibliothèques actuelles est le **TPE** (*Tree-structured Parzen Estimator*). Son idée tient en trois phrases : on sépare les essais déjà faits en deux groupes, les **bons** (les 25 % meilleurs scores) et les **autres** ; on estime la densité $\ell(x)$ des réglages parmi les bons et la densité $g(x)$ parmi les autres ; on essaie ensuite le réglage $x$ qui **maximise le rapport $\ell(x)/g(x)$**, c'est-à-dire un réglage « typique des bons essais et rare parmi les mauvais ».
+Le plus répandu dans les bibliothèques actuelles est le **TPE** (*Tree-structured Parzen Estimator*). Son idée tient en trois phrases : on sépare les essais déjà faits en deux groupes, les **bons** (par défaut dans Optuna, les 10 % meilleurs scores) et les **autres** ; on estime la densité $\ell(x)$ des réglages parmi les bons et la densité $g(x)$ parmi les autres ; on essaie ensuite le réglage $x$ qui **maximise le rapport $\ell(x)/g(x)$**, c'est-à-dire un réglage « typique des bons essais et rare parmi les mauvais ».
 
 ```python
 import optuna

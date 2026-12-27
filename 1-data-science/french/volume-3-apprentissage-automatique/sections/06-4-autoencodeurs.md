@@ -34,7 +34,7 @@ Si l'encodeur et le décodeur sont **linéaires**, trouver les meilleures matric
 - Le point $x=(2,2)$ est **sur** cette direction : sa reconstruction est exacte, **erreur 0**.
 - Le point $x=(2,-2)$ est **perpendiculaire** à elle : la projection est nulle, la reconstruction est l'origine, et l'erreur au carré vaut $\lVert x\rVert^2=8$. Sa coordonnée sur la seconde direction est $y_2=(2+2)/\sqrt2=2{,}83$, d'où $y_2^2=8$.
 
-C'est le même verdict que celui de Mahalanobis (section 6.2.2, où les deux points avaient pour distances 4,21 et 80), et le lien est exact : $d_M^2=\sum_j y_j^2/\lambda_j$, soit pour le second point $8/0{,}1=80$. L'erreur de reconstruction de l'ACP, elle, ne garde que les composantes **écartées**, **sans les diviser par leur variance** ($8$ au lieu de $80$). La distance de Mahalanobis les pondère par l'inverse de leur variance : elle est plus sensible aux petites directions.
+C'est le même verdict que celui de Mahalanobis (section 6.2.2, où les deux points avaient pour distances au carré 4,21 et 80), et le lien est exact : $d_M^2=\sum_j y_j^2/\lambda_j$, soit pour le second point $8/0{,}1=80$. L'erreur de reconstruction de l'ACP, elle, ne garde que les composantes **écartées**, **sans les diviser par leur variance** ($8$ au lieu de $80$). La distance de Mahalanobis les pondère par l'inverse de leur variance : elle est plus sensible aux petites directions.
 
 Appliquons cela à nos transactions, en reconstruisant avec $k=1$ à $9$ composantes. Le nombre de composantes joue le rôle de la taille du goulot ; nous le **choisissons sur le jeu de validation**, et nous regardons ensuite ce que donne le jeu de test :
 
@@ -125,11 +125,11 @@ architecture choisie sur la validation : (6, 3, 6)
 Ce que montre la figure de droite est instructif et **ne se résume pas en une règle simple** :
 
 - **Les graines comptent.** Pour l'architecture (6, 3, 6), la précision moyenne des quatre réseaux va de **0,24 à 0,49** : le même modèle, entraîné quatre fois, donne des détecteurs de qualité très différente. Un autoencodeur isolé est une loterie.
-- **Le comité stabilise.** Moyenner les quatre scores donne mieux que **chacun** des quatre réseaux isolés : **0,53 sur le jeu de test** pour (6, 3, 6).
+- **Le comité stabilise.** Pour les cinq architectures, moyenner les quatre scores donne mieux que les quatre réseaux en moyenne ; pour (6, 3, 6), c'est même mieux que **chacun** des quatre réseaux : **0,53 sur le jeu de test**.
 - **La capacité n'est pas monotone.** L'architecture (6, 3, 6) (comité à 0,53) fait mieux que (5,) et (16, 8, 16) (comités à 0,14 et 0,15), mais plus grand n'est pas mieux (le réseau (64, 32, 64) donne 0,37), et plus petit non plus ((2,) donne 0,32). Nous n'avons **pas d'explication simple** de ce non-monotonisme. Une hypothèse naturelle, un entraînement trop court (100 itérations), est **infirmée** : en autorisant 400 itérations aux deux architectures les moins bonnes, la précision moyenne ne change pas (cahier, application 6.5). Les réseaux convergent vers des solutions différentes selon leur initialisation et leur taille, et un réseau n'est pas bon ou mauvais *par principe*.
 - **Le jeu de validation désigne la bonne architecture.** Celle qu'il choisit, (6, 3, 6), est celle qui est la meilleure sur le test : on peut donc rapporter son résultat comme une estimation honnête (aucune information du test n'a servi à choisir).
 
-Ce dernier point demande tout de même une réserve : **un jeu de validation étiqueté** (ici 246 fraudes) est nécessaire pour choisir. Un détecteur non supervisé n'a pas besoin d'étiquettes pour *fonctionner*, mais il en a besoin pour *être réglé*. Quelques centaines d'exemples confirmés suffisent, et la gérante en dispose après quelques semaines.
+Ce dernier point demande tout de même une réserve : **un jeu de validation étiqueté** (ici 246 fraudes) est nécessaire pour choisir. Un détecteur non supervisé n'a pas besoin d'étiquettes pour *fonctionner*, mais il en a besoin pour *être réglé*. Quelques centaines d'exemples confirmés suffisent, et la gérante en dispose après quelques mois.
 
 > ⚠️ **Les pièges de l'autoencodeur.**
 > - *Un goulot trop large* : le réseau recopie tout, y compris les anomalies (erreur faible partout).
@@ -196,7 +196,7 @@ ax[0].axvline(y_test.mean(), color=MUET, ls=":", lw=1); ax[0].set_yticks(range(l
 ax[0].set_xlabel("précision moyenne (AP)"); ax[0].set_title("Qualité globale (bleu : supervisé ; vert : combinaison)", fontsize=10)
 ax[1].scatter([R[n]["rappel1"] for n in ordre_ap], range(len(ordre_ap)), color=ORANGE, s=42, label="type 1 (compte neuf)")
 ax[1].scatter([R[n]["rappel2"] for n in ordre_ap], range(len(ordre_ap)), color=VIOLET, s=42, marker="s", label="type 2 (prise de contrôle)")
-ax[1].set_xlim(0, 1); ax[1].set_xlabel("part des fraudes de ce type parmi les 180 alertes"); ax[1].set_title("Qui trouve quoi ?", fontsize=10); ax[1].legend(frameon=False, fontsize=8, loc="lower right")
+ax[1].set_xlim(0, 1); ax[1].set_xlabel("part des fraudes de ce type parmi les 180 alertes"); ax[1].set_title("Qui trouve quoi ?", fontsize=10); ax[1].legend(frameon=False, fontsize=8, loc="upper left")
 for a in ax: a.grid(axis="y", visible=False)
 plt.tight_layout(); plt.savefig("figures/ch06-comparaison.png", dpi=200, bbox_inches="tight"); plt.close()
 meilleur_non_sup = max([n for n in liste if not n.startswith("Gradient") and not n.startswith("Moyenne")], key=lambda n: R[n]["AP"])

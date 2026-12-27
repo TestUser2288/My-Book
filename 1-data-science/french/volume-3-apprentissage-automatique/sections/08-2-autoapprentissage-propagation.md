@@ -51,22 +51,22 @@ for seuil in (0.6, 0.8, 0.9, 0.95, 0.99):
         prec.append((st.transduction_[pseudo] == yp[pseudo]).mean() if pseudo.sum() else np.nan)
     lignes.append((seuil, np.mean(acc), np.mean(nb), np.nanmean(prec) if not np.all(np.isnan(prec)) else np.nan))
 sup50 = courbe[2].mean()                     # supervisé seul à 50 étiquettes (8.1.5)
-tab = pd.DataFrame(lignes, columns=["seuil", "précision test", "pseudo-étiquettes ajoutées", "part juste"]).round(3)
+tab = pd.DataFrame(lignes, columns=["seuil", "exactitude test", "pseudo-étiquettes ajoutées", "part juste"]).round(3)
 print(tab.to_string(index=False))
 print("supervisé seul, 50 étiquettes :", round(sup50, 3))
 ```
 <!--sortie-->
 ```text
- seuil  précision test  pseudo-étiquettes ajoutées  part juste
-  0.60           0.759                      1216.5       0.783
-  0.80           0.593                       888.4       0.734
-  0.90           0.706                       175.6       0.912
-  0.95           0.781                         2.4       1.000
-  0.99           0.782                         0.0         NaN
+ seuil  exactitude test  pseudo-étiquettes ajoutées  part juste
+  0.60            0.759                      1216.5       0.783
+  0.80            0.593                       888.4       0.734
+  0.90            0.706                       175.6       0.912
+  0.95            0.781                         2.4       1.000
+  0.99            0.782                         0.0         NaN
 supervisé seul, 50 étiquettes : 0.782
 ```
 
-| Seuil $\tau$ | Précision sur le test | Pseudo-étiquettes ajoutées (moyenne) | Part des pseudo-étiquettes qui sont justes |
+| Seuil $\tau$ | Exactitude sur le test | Pseudo-étiquettes ajoutées (moyenne) | Part des pseudo-étiquettes qui sont justes |
 |---:|---:|---:|---:|
 | 0,60 | 0,759 | 1 216 | 0,783 |
 | 0,80 | 0,593 | 888 | 0,734 |
@@ -79,13 +79,13 @@ Le modèle supervisé seul, avec les mêmes 50 étiquettes, atteint **0,782**. A
 - à $\tau=0{,}99$ et $\tau=0{,}95$, le modèle n'est jamais assez sûr de lui : presque aucune pseudo-étiquette n'est ajoutée, et le résultat est celui du supervisé seul (**0,78**) ;
 - à $\tau=0{,}6$ ou $0{,}8$, le modèle ajoute **plusieurs centaines** de pseudo-étiquettes dont **environ un cinquième à un quart sont fausses** (0,78 et 0,73 justes) : il apprend sur ses propres erreurs.
 
-Le seuil intermédiaire de 0,90 est le plus dangereux de façon trompeuse : 91 % des 176 pseudo-étiquettes sont justes, mais celles qui sont fausses sont **faussement confiantes**, et la précision finale baisse tout de même à 0,71.
+Le seuil intermédiaire de 0,90 est le plus dangereux de façon trompeuse : 91 % des 176 pseudo-étiquettes sont justes, mais celles qui sont fausses sont **faussement confiantes**, et l'exactitude finale baisse tout de même à 0,71.
 
 ### 8.2.2 Pourquoi l'auto-apprentissage peut s'auto-tromper
 
 Ce qui précède n'est pas un accident de réglage : c'est le **biais de confirmation** de la méthode. Trois mécanismes s'additionnent.
 
-1. **Une confiance qui n'est pas une probabilité.** Un modèle logistique entraîné sur 50 images en 64 dimensions est typiquement **trop sûr de lui** : il annonce 0,95 là où il se trompe un cas sur cinq. Un seuil de 0,9 sur une probabilité mal calibrée (section 5.2) n'est pas un seuil de 90 % de réussite.
+1. **Une confiance qui n'est pas une probabilité.** Entraîné sur 50 images, notre modèle logistique est d'abord plutôt prudent : sur le jeu de test, il annonce 52 % de confiance en moyenne et il a raison dans 78 % des cas. Mais une fois réentraîné sur des centaines de ses propres prédictions, il devient **trop sûr de lui** : avec $\tau=0{,}8$, sur les images où le modèle final annonce plus de 0,9 (0,97 en moyenne), il se trompe une fois sur quatre. Un seuil de 0,9 sur une probabilité mal calibrée (section 5.2) n'est pas un seuil de 90 % de réussite.
 2. **L'erreur devient une donnée.** Une fausse pseudo-étiquette entre dans le jeu d'entraînement avec le même poids qu'une vraie. Le tour suivant, le modèle s'y adapte, et il devient *plus* sûr de lui sur des points voisins : l'erreur se **renforce** au lieu de se corriger.
 3. **La classe déjà majoritaire s'étend.** Reprenons le jeu d'étiquettes déséquilibré de 8.1.4 (39 % de « 0 » parmi les étiquettes, contre 10 % dans la population). Regardons de quelles classes sont les pseudo-étiquettes ajoutées.
 
@@ -102,16 +102,32 @@ for s in range(10):
     nb_pseudo.append(ps.sum()); pred0.append((st.transduction_[ps] == 0).mean()); vrai0.append((yp[ps] == 0).mean())
 print("pseudo-étiquettes ajoutées (moyenne) :", round(np.mean(nb_pseudo)))
 print("part prédite « 0 » parmi elles :", round(np.nanmean(pred0), 3), "| part réellement « 0 » :", round(np.nanmean(vrai0), 3), "| part de « 0 » dans la population :", round((yp == 0).mean(), 3))
+
+# mécanisme 1 : confiance annoncée et réussite réelle sur le test, avant et après auto-apprentissage (seuil 0,8)
+confiance = {"avant": [], "après": []}
+for s in range(10):
+    idx = np.random.default_rng(100 + s).choice(len(Xp), 50, replace=False)
+    y_part = np.full(len(Xp), -1)
+    y_part[idx] = yp[idx]
+    m0 = LogisticRegression(max_iter=2000).fit(Xp[idx], yp[idx])
+    m1 = SelfTrainingClassifier(LogisticRegression(max_iter=2000), threshold=0.8).fit(Xp, y_part)
+    for quand, m in (("avant", m0), ("après", m1)):
+        confiance[quand] += list(zip(m.predict_proba(Xt).max(axis=1), m.predict(Xt) == yt))
+for quand, v in confiance.items():
+    v = np.array(v, float); sur = v[:, 0] >= 0.9
+    print(f"{quand} auto-apprentissage : confiance moyenne {v[:, 0].mean():.3f}, exactitude {v[:, 1].mean():.3f} | confiance >= 0,9 : moyenne {v[sur, 0].mean():.3f}, exactitude {v[sur, 1].mean():.3f}")
 ```
 <!--sortie-->
 ```text
 pseudo-étiquettes ajoutées (moyenne) : 150
 part prédite « 0 » parmi elles : 0.875 | part réellement « 0 » : 0.85 | part de « 0 » dans la population : 0.099
+avant auto-apprentissage : confiance moyenne 0.523, exactitude 0.782 | confiance >= 0,9 : moyenne 0.916, exactitude 1.000
+après auto-apprentissage : confiance moyenne 0.832, exactitude 0.593 | confiance >= 0,9 : moyenne 0.974, exactitude 0.750
 ```
 
-En moyenne, **88 %** des pseudo-étiquettes ajoutées sont des « 0 » (et 85 % de ces points sont réellement des 0 : le modèle ne se trompe pas beaucoup sur eux), alors que les « 0 » ne forment que 10 % des images. Les points que le modèle juge sûrs sont, de très loin, ceux de la classe qu'il a le plus vue : il l'ajoute massivement à son jeu d'entraînement, le déséquilibre initial **s'aggrave** (c'est l'explication la plus plausible, que nous n'avons pas isolée par une expérience dédiée), et la précision tombe à 0,65 (section 8.1.4).
+En moyenne, **88 %** des pseudo-étiquettes ajoutées sont des « 0 » (et 85 % de ces points sont réellement des 0 : le modèle ne se trompe pas beaucoup sur eux), alors que les « 0 » ne forment que 10 % des images. Les points que le modèle juge sûrs sont, de très loin, ceux de la classe qu'il a le plus vue : il l'ajoute massivement à son jeu d'entraînement, le déséquilibre initial **s'aggrave** (c'est l'explication la plus plausible, que nous n'avons pas isolée par une expérience dédiée), et l'exactitude tombe à 0,65 (section 8.1.4).
 
-> ⚠️ **Quand l'auto-apprentissage peut fonctionner.** Il a ses bons cas : quand le modèle initial est déjà **bon** (de l'ordre de 90 % de précision) et que les groupes sont bien séparés, ajouter ses cas faciles élargit un peu la base sans la polluer. Mais c'est exactement le cas où l'on a le *moins* besoin du semi-supervisé. Avec très peu d'étiquettes et un modèle médiocre, il est le plus dangereux.
+> ⚠️ **Quand l'auto-apprentissage peut fonctionner.** Il a ses bons cas : quand le modèle initial est déjà **bon** (de l'ordre de 90 % d'exactitude) et que les groupes sont bien séparés, ajouter ses cas faciles élargit un peu la base sans la polluer. Mais c'est exactement le cas où l'on a le *moins* besoin du semi-supervisé. Avec très peu d'étiquettes et un modèle médiocre, il est le plus dangereux.
 
 Quelques garde-fous usuels : un seuil **élevé** ; une probabilité **calibrée** (section 5.2) ; ajouter des pseudo-étiquettes **par classe** en proportion de leur fréquence attendue plutôt que par seuil global ; ne jamais s'évaluer sur les pseudo-étiquettes ; et surtout **comparer au supervisé seul sur les mêmes étiquettes**.
 
@@ -137,7 +153,7 @@ $$S=D^{-1/2}\,W\,D^{-1/2},\qquad S_{ij}=\frac{W_{ij}}{\sqrt{d_i\,d_j}}.$$
 
 **La diffusion.** Notons $Y$ la matrice des étiquettes ($n\times c$) : la ligne $i$ vaut le vecteur indicateur de la classe si $i$ est étiqueté, et zéro sinon. On part de $F^{(0)}=Y$ et on répète
 $$F^{(t+1)}=\alpha\,S\,F^{(t)}+(1-\alpha)\,Y,\qquad \alpha\in]0,1[.$$
-À chaque tour, chaque nœud reçoit une moyenne pondérée des scores de ses voisins (le terme $\alpha SF$), tout en gardant une part $(1-\alpha)$ de son étiquette d'origine (ce qui empêche les étiquettes connues de se diluer). À la fin, chaque nœud reçoit la classe de **plus grand score** : $\hat y_i=\arg\max_c F_{ic}$. C'est l'algorithme de **propagation** (ou d'*étalement*, *label spreading*) de Zhou et coll.
+À chaque tour, chaque nœud reçoit une somme pondérée des scores de ses voisins (le terme $\alpha SF$), tout en gardant une part $(1-\alpha)$ de son étiquette d'origine (ce qui empêche les étiquettes connues de se diluer). À la fin, chaque nœud reçoit la classe de **plus grand score** : $\hat y_i=\arg\max_c F_{ic}$. C'est l'algorithme de **propagation** (ou d'*étalement*, *label spreading*) de Zhou et coll.
 
 > 📐 **Pourquoi cela converge, et vers quoi.** Le point clé est que les valeurs propres de $S$ sont dans $[-1,1]$. En effet, $S=D^{-1/2}WD^{-1/2}$ est **semblable** à $P=D^{-1}W$ (puisque $S=D^{1/2}PD^{-1/2}$), et $P$ est une matrice **stochastique** (ses lignes sont positives et somment à 1), dont les valeurs propres sont de module au plus 1. Le rayon spectral de $\alpha S$ est donc au plus $\alpha<1$. En dépliant la récurrence :
 > $$F^{(t)}=(\alpha S)^tY+(1-\alpha)\sum_{s=0}^{t-1}(\alpha S)^sY\ \xrightarrow[t\to\infty]{}\ F^*=(1-\alpha)\,(I-\alpha S)^{-1}\,Y,$$
@@ -226,7 +242,7 @@ figure : ch08-propagation-graphe.png
 | Score B | 0,008 | 0,008 | 0,030 | 0,159 | 0,177 | 0,577 |
 | **Classe** | A | A | A | B | B | B |
 
-![Propagation d'étiquettes sur six nœuds : deux triangles reliés par une arête. Seuls les nœuds 1 (classe A) et 6 (classe B) sont étiquetés. Les scores finaux (A et B) sont indiqués sous chaque nœud ; l'intensité de la couleur suit le score le plus élevé.](figures/ch08-propagation-graphe.png)
+![Propagation d'étiquettes sur six nœuds : deux triangles reliés par une arête. Seuls les nœuds 1 (classe A) et 6 (classe B) sont étiquetés. Les scores finaux (A et B) sont indiqués à côté de chaque nœud ; l'intensité de la couleur suit le score le plus élevé.](figures/ch08-propagation-graphe.png)
 
 La classe attribuée à chaque nœud correspond à la **forme du graphe** : les trois nœuds du triangle de gauche reçoivent A, ceux de droite reçoivent B. Remarquez que le nœud 3, voisin direct du nœud 4 et donc exposé aux deux classes, penche malgré tout (0,159 contre 0,030) du côté de son triangle : l'étiquette s'est propagée **à l'intérieur** des groupes bien plus qu'**entre** eux, parce qu'il y a beaucoup de liens dans chaque triangle et un seul au milieu. C'est exactement l'hypothèse des groupes de 8.1.3.
 
@@ -245,7 +261,7 @@ print("propagation :", round(prop.score(Xt, yt), 3), "| auto-apprentissage :", r
 propagation : 0.949 | auto-apprentissage : 0.831 | supervisé seul : 0.831
 ```
 
-Sur ce même tirage de 50 étiquettes, la propagation atteint **0,95** de précision, contre 0,83 pour le supervisé seul et pour l'auto-apprentissage. Un seul tirage ne prouve rien : voici la courbe d'apprentissage complète, avec les **mêmes étiquettes** pour les trois méthodes, 10 tirages par budget.
+Sur ce même tirage de 50 étiquettes, la propagation atteint **0,95** d'exactitude, contre 0,83 pour le supervisé seul et pour l'auto-apprentissage. Un seul tirage ne prouve rien : voici la courbe d'apprentissage complète, avec les **mêmes étiquettes** pour les trois méthodes, 10 tirages par budget.
 
 ```python hide
 bud = [10, 20, 50, 100, 200]
@@ -262,7 +278,7 @@ for nom, couleur, etiq in [("supervise", BLEU, "supervisé seul"), ("auto", ROUG
     ax.plot(bud, m, "o-", color=couleur, lw=2, label=etiq)
 ax.set_xscale("log"); ax.set_xticks(bud); ax.set_xticklabels(bud)
 ax.set_xlabel("nombre d'étiquettes disponibles (échelle logarithmique)")
-ax.set_ylabel("précision sur le jeu de test")
+ax.set_ylabel("exactitude sur le jeu de test")
 ax.set_ylim(0.3, 1.0)
 ax.legend(frameon=False, loc="lower right")
 ax.set_title("Chiffres manuscrits : trois façons d'utiliser les mêmes étiquettes")
@@ -278,7 +294,7 @@ gain moyen de la propagation : [0.111 0.202 0.131 0.066 0.039] | tirages où la 
 figure : ch08-courbes-semi.png
 ```
 
-![Précision sur le jeu de test des chiffres manuscrits selon le nombre d'étiquettes, pour le modèle supervisé seul, l'auto-apprentissage et la propagation d'étiquettes (moyenne et écart-type sur 10 tirages, mêmes étiquettes pour les trois méthodes). La propagation domine nettement à petit budget ; l'auto-apprentissage ne fait pas mieux que le supervisé.](figures/ch08-courbes-semi.png)
+![Exactitude sur le jeu de test des chiffres manuscrits selon le nombre d'étiquettes, pour le modèle supervisé seul, l'auto-apprentissage et la propagation d'étiquettes (moyenne et écart-type sur 10 tirages, mêmes étiquettes pour les trois méthodes). La propagation domine nettement à petit budget ; l'auto-apprentissage ne fait pas mieux que le supervisé.](figures/ch08-courbes-semi.png)
 
 | Étiquettes | 10 | 20 | 50 | 100 | 200 |
 |---|---:|---:|---:|---:|---:|
@@ -286,14 +302,14 @@ figure : ch08-courbes-semi.png
 | Auto-apprentissage ($\tau=0{,}9$) | 0,429 | 0,577 | 0,706 | 0,840 | 0,923 |
 | **Propagation** | **0,540** | **0,779** | **0,913** | **0,940** | **0,966** |
 
-Trois constats :
+Quatre constats :
 
-- Avec **20 étiquettes**, la propagation gagne **20 points** de précision sur le modèle supervisé (0,78 contre 0,58) ; avec 50, **13 points**. C'est considérable, et le gain est **plus grand là où la courbe supervisée est la plus raide** (8.1.5).
+- Avec **20 étiquettes**, la propagation gagne **20 points** d'exactitude sur le modèle supervisé (0,78 contre 0,58) ; avec 50, **13 points**. C'est considérable, et le gain est **plus grand là où la courbe supervisée est la plus raide** (8.1.5).
 - Le gain **diminue avec le budget** : à 200 étiquettes, 4 points. Quand on a beaucoup d'étiquettes, la structure du graphe n'apprend plus grand-chose de neuf.
 - La propagation fait mieux que le supervisé dans **les 10 tirages, à chacun des cinq budgets**.
 - L'auto-apprentissage ne fait **jamais mieux** que le supervisé : il est à égalité aux petits budgets (le modèle n'est presque jamais sûr de lui) puis moins bon.
 
-**Transductif ou inductif ?** Avec 50 étiquettes, la précision de la propagation sur les points sans étiquette *du réservoir* (c'est l'usage **transductif**) et sur le jeu de test (l'usage **inductif**, via `predict`) sont très voisines : respectivement 0,90 et 0,91 en moyenne. Pour un modèle destiné à prédire de nouveaux clients demain, il faut prévoir **de re-propager** (ou de remplacer la propagation par un classifieur entraîné sur ses étiquettes) : le graphe n'existe que sur les points qu'il contient.
+**Transductif ou inductif ?** Avec 50 étiquettes, l'exactitude de la propagation sur les points sans étiquette *du réservoir* (c'est l'usage **transductif**) et sur le jeu de test (l'usage **inductif**, via `predict`) sont très voisines : respectivement 0,90 et 0,91 en moyenne. Pour un modèle destiné à prédire de nouveaux clients demain, il faut prévoir **de re-propager** (ou de remplacer la propagation par un classifieur entraîné sur ses étiquettes) : le graphe n'existe que sur les points qu'il contient.
 
 ```python hide
 trans, induc = [], []
@@ -314,7 +330,7 @@ propagation, 50 étiquettes : transductif 0.897 | inductif 0.913
 colonnes des clients : 49 dont 34 indicatrices
 ```
 
-**Les réglages comptent, surtout le nombre de voisins.** Avec 20 étiquettes, voici la précision selon $k$ (nombre de voisins) et $\alpha$ :
+**Les réglages comptent, surtout le nombre de voisins.** Avec 20 étiquettes, voici l'exactitude selon $k$ (nombre de voisins) et $\alpha$ :
 
 ```python hide-code
 res_k = {}
@@ -362,9 +378,9 @@ print("part des points non étiquetés qui ne reçoivent AUCUN score (20 étique
 part des points non étiquetés qui ne reçoivent AUCUN score (20 étiquettes) : {3: np.float64(0.858), 7: np.float64(0.131), 15: np.float64(0.005)}
 ```
 
-- **$k=3$ est catastrophique** (0,29). Le graphe de scikit-learn est **orienté** : chaque image ne regarde que ses $k$ voisins, et une étiquette ne peut atteindre une image que si celle-ci compte un point déjà atteint parmi ses $k$ plus proches voisins. Avec $k=3$ et 20 étiquettes, **86 %** des images non étiquetées ne reçoivent **aucun score** (13 % avec $k=7$, 0,5 % avec $k=15$) : la méthode ne sait plus que dire. (Un graphe **symétrisé**, où l'on relie deux images dès que l'une est voisine de l'autre, ne souffre pas de ce défaut : voir l'application 8.3 du cahier.)
-- **De $k=7$ à $k=30$**, le résultat est stable et bon (entre 0,75 et 0,79). C'est la zone où le graphe est connexe sans mélanger les classes.
-- **À $k=60$**, les voisins deviennent trop lointains : des liens traversent les frontières entre chiffres et la précision recule (0,74 pour $\alpha=0{,}2$, 0,69 pour $\alpha=0{,}9$).
+- **$k=3$ est catastrophique** (0,29). Le graphe de scikit-learn est **orienté** : chaque image ne regarde que ses $k$ voisins (et elle se compte elle-même parmi eux : $k=3$ ne laisse que deux vrais voisins), et une étiquette ne peut atteindre une image que si l'un de ces voisins a déjà été atteint. Avec $k=3$ et 20 étiquettes, **86 %** des images non étiquetées ne reçoivent **aucun score** (13 % avec $k=7$, 0,5 % avec $k=15$) : la méthode ne sait plus que dire. (Un graphe **symétrisé**, où l'on relie deux images dès que l'une est voisine de l'autre, ne souffre pas de ce défaut : voir l'application 8.3 du cahier.)
+- **De $k=7$ à $k=30$**, le résultat est stable et bon (entre 0,75 et 0,79). C'est la zone où les étiquettes atteignent presque toutes les images sans mélanger les classes.
+- **À $k=60$**, les voisins deviennent trop lointains : des liens traversent les frontières entre chiffres et l'exactitude recule (0,74 pour $\alpha=0{,}2$, 0,69 pour $\alpha=0{,}9$).
 - Le paramètre $\alpha$ compte peu tant que $k$ est raisonnable.
 
 > ⚠️ **Le coût.** Un graphe à noyau gaussien sur $n$ points est une matrice $n\times n$ dense : pour $n=100\,000$, c'est $10^{10}$ nombres, hors de portée. Le noyau **à $k$ plus proches voisins** (utilisé ici) est **creux** et passe à l'échelle. Quant au choix de $k$, on ne peut pas le régler par validation sur 20 étiquettes : on le choisit par principe (graphe connexe, $k$ de l'ordre de 7 à 15) et on le contrôle avec le diagnostic de la section suivante.
@@ -439,7 +455,7 @@ clients  : 0.805 des voisins ont la même étiquette (au hasard : 0.759) ; parmi
 | **Chiffres** (7 voisins) | **96,9 %** | 10,0 % |
 | **Clients** (7 voisins) | 80,5 % | 75,9 % |
 
-Sur les chiffres, **97 %** des 7 plus proches voisins d'une image portent le même chiffre : le graphe est presque parfaitement « propre ». Sur les clients, **80,5 %** seulement, à peine plus que les **75,9 %** qu'on obtiendrait en choisissant des voisins au hasard (puisque 86 % des clients ne résilient pas). Parmi les clients qui résilient, 27 % seulement de leurs voisins résilient aussi (pour un taux de base de 14 %) : le lien existe, mais il est faible. La distance entre deux clients, calculée sur 49 variables (dont 34 colonnes indicatrices de villes, de canaux, d'appareils et de catégories) de natures très différentes, **ne reflète pas ce qui fait résilier** : un seuil sur la récence, une interaction entre tickets de support et retours, c'est-à-dire des seuils et des interactions que les arbres du chapitre 2 savent capturer, mais pas une distance Le graphe relie des clients qui se ressemblent *en apparence*, pas des clients qui se ressemblent *par leur risque*.
+Sur les chiffres, **97 %** des 7 plus proches voisins d'une image portent le même chiffre : le graphe est presque parfaitement « propre ». Sur les clients, **80,5 %** seulement, à peine plus que les **75,9 %** qu'on obtiendrait en choisissant des voisins au hasard (puisque 86 % des clients ne résilient pas). Parmi les clients qui résilient, 27 % seulement de leurs voisins résilient aussi (pour un taux de base de 14 %) : le lien existe, mais il est faible. La distance entre deux clients, calculée sur 49 variables (dont 34 colonnes indicatrices de villes, de canaux, d'appareils et de catégories) de natures très différentes, **ne reflète pas ce qui fait résilier** : un seuil sur la récence, une interaction entre tickets de support et retours, c'est-à-dire des seuils et des interactions que les arbres du chapitre 2 savent capturer, mais pas une distance. Le graphe relie des clients qui se ressemblent *en apparence*, pas des clients qui se ressemblent *par leur risque*.
 
 > 💡 **Un test à faire avant de propager.** Même avec peu d'étiquettes, on peut estimer ce taux d'**homophilie** : parmi les points *étiquetés* qui sont voisins l'un de l'autre, quelle part partage la même étiquette ? Comparez-le à la part attendue au hasard. S'il est proche, ne comptez pas sur la propagation. Une autre piste est d'apprendre **d'abord** une représentation adaptée (par exemple un modèle supervisé sur les étiquettes disponibles, puis un graphe construit sur ses sorties), mais cela sort du cadre de ce chapitre.
 
@@ -447,7 +463,7 @@ Sur les chiffres, **97 %** des 7 plus proches voisins d'une image portent le mê
 > - L'**auto-apprentissage** ajoute les pseudo-étiquettes dont le modèle est sûr. Avec peu d'étiquettes et un modèle médiocre, il se confirme dans ses erreurs et **ne bat pas** le supervisé seul (chiffres, 50 étiquettes : jamais mieux que 0,78).
 > - Les erreurs **se renforcent** (biais de confirmation) ; une classe déjà majoritaire s'étend. Garde-fous : seuil élevé, probabilités calibrées, comparaison systématique au supervisé sur les mêmes étiquettes.
 > - Le **co-apprentissage** demande deux vues suffisantes et indépendantes : condition rarement réunie.
-> - La **propagation d'étiquettes** diffuse les étiquettes sur un graphe de similarité ; elle se calcule en fermé, $F^*=(1-\alpha)(I-\alpha S)^{-1}Y$, et minimise lissage + fidélité. Sur les chiffres, **+20 points** à 20 étiquettes ; le réglage de $k$ est critique ($k=3$ morcelle le graphe).
+> - La **propagation d'étiquettes** diffuse les étiquettes sur un graphe de similarité ; elle se calcule en fermé, $F^*=(1-\alpha)(I-\alpha S)^{-1}Y$, et minimise lissage + fidélité. Sur les chiffres, **+20 points** à 20 étiquettes ; le réglage de $k$ est critique (avec $k=3$, la plupart des images ne sont jamais atteintes).
 > - Elle suppose que **les voisins se ressemblent par la classe** : sur les clients (80,5 % de voisins de même étiquette contre 75,9 % au hasard), elle échoue. **Mesurez l'homophilie avant de propager.**
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 8 : applications 8.2 à 8.5, exercices 8.4 à 8.6.

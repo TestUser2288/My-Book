@@ -2,7 +2,7 @@
 
 > 🧭 **Section optionnelle.** Elle prolonge 5.2 (calibration) et 5.1.10 (prédire un quantile).
 
-Un modèle de classification annonce « 62 % de risque de départ ». Un modèle de régression annonce « 83 € de dépense ». Dans les deux cas, **le modèle ne dit pas à quel point il peut se tromper**. La calibration (5.2) répare les probabilités, mais seulement approximativement, et sous l'hypothèse que la recalibration est bonne. La **prédiction conforme** (*conformal prediction*) propose autre chose : transformer *n'importe quel* modèle déjà ajusté en un modèle qui annonce non pas une valeur, mais un **ensemble** (en classification) ou un **intervalle** (en régression), avec une **garantie** de couverture valable à distance finie, sans hypothèse sur la loi des données.
+Un modèle de classification annonce « 62 % de risque de départ ». Un modèle de régression annonce « 83 \$ de dépense ». Dans les deux cas, **le modèle ne dit pas à quel point il peut se tromper**. La calibration (5.2) répare les probabilités, mais seulement approximativement, et sous l'hypothèse que la recalibration est bonne. La **prédiction conforme** (*conformal prediction*) propose autre chose : transformer *n'importe quel* modèle déjà ajusté en un modèle qui annonce non pas une valeur, mais un **ensemble** (en classification) ou un **intervalle** (en régression), avec une **garantie** de couverture valable à distance finie, sans hypothèse sur la loi des données.
 
 ### 5.5.1 L'objectif : une garantie de couverture
 
@@ -88,7 +88,8 @@ C'est le 2 161ᵉ plus petit des 2 400 scores ($k=\lceil2401\times0{,}9\rceil=2\
 La garantie est étonnamment simple à démontrer. Elle ne suppose **ni** que le modèle est bon, **ni** que les probabilités sont calibrées, **ni** une loi particulière : seulement que les données de calibration et le nouveau client sont **échangeables** (par exemple, tirés indépendamment de la même population).
 
 > 📐 **Théorème (couverture du « split conformal »).** Soient $(X_i,Y_i)$, $i=1,\dots,n+1$, échangeables, et $s_i=s(X_i,Y_i)$ les scores calculés avec un modèle fixé indépendamment d'eux. Soit $\hat q$ le $k$-ième plus petit des $n$ scores de calibration, $k=\lceil(n+1)(1-\alpha)\rceil$ (par convention $\hat q=+\infty$ si $k>n$). Alors
-> $$1-\alpha\ \le\ P\bigl(s_{n+1}\le\hat q\bigr)\ \le\ 1-\alpha+\frac1{n+1}\quad\text{(borne supérieure : si les scores sont presque sûrement distincts).}$$
+> $$1-\alpha\ \le\ P\bigl(s_{n+1}\le\hat q\bigr)\ \le\ 1-\alpha+\frac1{n+1},$$
+> où la borne supérieure suppose les scores presque sûrement distincts.
 >
 > *Démonstration.* L'événement $\{s_{n+1}\le\hat q\}$ signifie que $s_{n+1}$ est au plus égal au $k$-ième plus petit des $n$ scores de calibration, c'est-à-dire que le **rang** de $s_{n+1}$ parmi les $n+1$ scores est au plus $k$. Par échangeabilité, les $n+1$ scores jouent des rôles symétriques : si les scores sont tous distincts, le rang de $s_{n+1}$ est **uniforme** sur $\{1,\dots,n+1\}$. La probabilité vaut donc $\dfrac{k}{n+1}=\dfrac{\lceil(n+1)(1-\alpha)\rceil}{n+1}\in\Bigl[1-\alpha,\ 1-\alpha+\dfrac1{n+1}\Bigr)$. S'il y a des égalités, le rang n'est plus uniforme mais $P(\text{rang}\le k)\ge\dfrac{k}{n+1}$, et la borne inférieure subsiste. $\blacksquare$
 
@@ -122,7 +123,7 @@ simulation : couverture moyenne 0.9003 écart-type 0.0177 min 0.8411 max 0.9447 
 
 Ici $n=300$ et $k=\lceil301\times0{,}9\rceil=271$ : la théorie donne une loi Bêta(271 ; 30), de moyenne $0{,}9003$ et d'écart-type $0{,}0172$. La simulation donne une moyenne de **0,9003** et un écart-type de **0,0177**, avec des couvertures allant de 0,841 à 0,945. La moyenne coïncide avec la théorie (0,9003, dans l'intervalle garanti $[0{,}9\,;\,0{,}9033]$) et l'écart-type est proche de 0,0172. La théorie décrit fidèlement l'expérience.
 
-> 💡 **Combien de clients de calibration ?** Avec $n=300$, la couverture réelle d'un jeu de calibration donné peut tomber à 85 % ou monter à 94 % (± deux écarts-types : ±3,5 points). Avec $n=2\,400$, l'écart-type est de l'ordre de $0{,}006$. La garantie est valide pour tout $n$, mais plus $n$ est grand, plus la couverture *réelle* se rapproche de la couverture *annoncée*.
+> 💡 **Combien de clients de calibration ?** Avec $n=300$, la couverture réelle d'un jeu de calibration donné peut tomber à 87 % ou monter à 93 % (± deux écarts-types : ±3,5 points). Avec $n=2\,400$, l'écart-type est de l'ordre de $0{,}006$. La garantie est valide pour tout $n$, mais plus $n$ est grand, plus la couverture *réelle* se rapproche de la couverture *annoncée*.
 
 ### 5.5.4 Garantie marginale, pas conditionnelle
 
@@ -136,7 +137,7 @@ Voici la nuance qui se perd le plus souvent. Calculons la couverture **séparém
 
 La couverture globale est de 90 %, mais elle est de **49,6 % seulement pour les clients qui partent**, ceux qui nous intéressent. Comment est-ce possible ? La garantie est *marginale* : elle moyenne sur tous les clients. Or 86 % des clients restent, et le modèle les couvre à 97 % ; cela suffit à atteindre 90 % en moyenne, même en laissant à découvert un partant sur deux. C'est l'analogue, en prédiction d'ensembles, du piège de l'exactitude de 5.1.2.
 
-**Le remède : la prédiction conforme de Mondrian (conditionnelle à la classe).** On calcule un quantile **par classe** (en n'utilisant que les clients de calibration de cette classe). La garantie devient valable *dans chaque classe* :
+**Le remède : la prédiction conforme de Mondrian (conditionnelle à la classe).** On calcule un quantile **par classe** (en n'utilisant que les clients de calibration de cette classe). La garantie devient valable *dans chaque classe*. Le tableau la compare à la méthode globale utilisée jusqu'ici, appelée LAC (*least ambiguous set-valued classifier*) :
 
 | | LAC (global) | Mondrian |
 |---|---:|---:|
@@ -175,7 +176,7 @@ print("couverture par tercile :", {t: round(float(ok2[(tert == t)].mean()), 3) f
 fig, ax = plt.subplots(1, 2, figsize=(10.5, 4.2)); o = np.argsort(mu_te)[::24]
 for a, (l_, h_, tt) in zip(ax, [(lo, hi, "Intervalles à largeur constante"), (lo2, hi2, "Régression quantile conformalisée (CQR)")]):
     a.fill_between(np.arange(len(o)), l_[o], h_[o], color="#2a78d6", alpha=0.25); a.plot(np.arange(len(o)), mu_te[o], color="#2a78d6", lw=1.2); a.plot(np.arange(len(o)), yte_r[o], ".", color="#eb6834", ms=5)
-    a.set_title(tt, fontsize=10); a.set_xlabel("clients triés par dépense prévue"); a.set_ylabel("dépense à 6 mois (€)"); a.set_ylim(-5, 400)
+    a.set_title(tt, fontsize=10); a.set_xlabel("clients triés par dépense prévue"); a.set_ylabel("dépense à 6 mois ($)"); a.set_ylim(-5, 400)
 plt.tight_layout(); plt.savefig("figures/ch05-conforme-regression.png", dpi=200, bbox_inches="tight"); plt.close()
 ```
 <!--sortie-->
@@ -186,17 +187,17 @@ CQR : correction 0.0 | couverture 0.9104 | largeur moyenne 185.35
 couverture par tercile : {'prévision basse': 0.922, 'prévision moyenne': 0.916, 'prévision haute': 0.892} | zéros : 1.0 | > 0 : 0.86 | largeur par tercile : {'prévision basse': 74.1, 'prévision moyenne': 138.1, 'prévision haute': 343.9}
 ```
 
-Avec $\alpha=0{,}10$, la demi-largeur est de $\hat q=142{,}4$ €. La couverture sur le jeu de test vaut **0,910**, conforme à la garantie. Mais le défaut est immédiat : **la largeur est la même pour tous les clients**, qu'ils soient de petits ou de gros dépensiers. Séparons les clients en trois tiers selon la dépense prévue :
+Avec $\alpha=0{,}10$, la demi-largeur est de $\hat q=142{,}4$ \$. La couverture sur le jeu de test vaut **0,910**, conforme à la garantie. Mais le défaut est immédiat : **la largeur est la même pour tous les clients**, qu'ils soient de petits ou de gros dépensiers. Séparons les clients en trois tiers selon la dépense prévue :
 
 | Tiers de la dépense prévue | Couverture (intervalle de largeur constante) | Couverture (CQR) | Largeur moyenne CQR |
 |---|---:|---:|---:|
-| Prévision basse | 0,994 | 0,922 | 74 € |
-| Prévision moyenne | 0,975 | 0,916 | 138 € |
-| Prévision haute | **0,760** | 0,892 | 344 € |
+| Prévision basse | 0,994 | 0,922 | 74 \$ |
+| Prévision moyenne | 0,975 | 0,916 | 138 \$ |
+| Prévision haute | **0,760** | 0,892 | 344 \$ |
 
 Les intervalles de largeur constante sont **trop larges** pour les petits clients (couverture de 99 %, soit un gaspillage de précision) et **trop étroits** pour les gros (76 %, bien en dessous de l'objectif). On préfère des intervalles qui s'adaptent. La **régression quantile conformalisée** (CQR) en offre un moyen : on entraîne d'abord deux modèles de régression quantile (aux niveaux 5 % et 95 %, avec la perte pinball de 5.1.10), qui fournissent un intervalle $[\hat\ell(x),\hat u(x)]$ de largeur variable. Mais, on l'a vu en 5.1.10, un quantile estimé n'a aucune garantie. On corrige donc par conformalisation : le score est $s(x,y)=\max\bigl(\hat\ell(x)-y,\ y-\hat u(x)\bigr)$ (négatif quand $y$ est dans l'intervalle), et l'intervalle final est $[\hat\ell(x)-\hat q,\ \hat u(x)+\hat q]$.
 
-Ici, la correction est **exactement nulle** ($\hat q=0$) : les deux modèles quantiles couvraient déjà 90 % des clients de calibration. (Avec 36 % de clients à dépense nulle, le modèle du quantile à 5 % prédit exactement 0 pour beaucoup d'entre eux, et leur score de non-conformité est exactement 0.) La couverture est de **0,910**, la largeur moyenne de **185 €** (contre 210 € pour l'intervalle constant : des intervalles *plus courts* à couverture égale), et les couvertures par tiers sont beaucoup plus homogènes (0,92 ; 0,92 ; 0,89). La largeur s'adapte : 74 € pour les clients peu dépensiers, 344 € pour les gros.
+Ici, la correction est **exactement nulle** ($\hat q=0$) : les deux modèles quantiles couvraient déjà 90 % des clients de calibration. (Avec 36 % de clients à dépense nulle, le modèle du quantile à 5 % prédit exactement 0 pour tous les clients de calibration, et le score de non-conformité de ceux qui ne dépensent rien est donc exactement 0.) La couverture est de **0,910**, la largeur moyenne de **185 \$** (contre 210 \$ pour l'intervalle constant : des intervalles *plus courts* à couverture égale), et les couvertures par tiers sont beaucoup plus homogènes (0,92 ; 0,92 ; 0,89). La largeur s'adapte : 74 \$ pour les clients peu dépensiers, 344 \$ pour les gros.
 
 ![Intervalles à 90 % pour un client sur 24 trié par dépense prévue : largeur constante (à gauche) et CQR (à droite). Les points orange sont les dépenses réelles.](figures/ch05-conforme-regression.png)
 

@@ -13,7 +13,7 @@ En apprentissage, la « cible » est la vraie relation $f(x)$ entre les variable
 
 ### 1.3.2 Un exemple à la main : estimer une moyenne
 
-Le plus petit exemple possible n'a pas de variables d'entrée. On veut estimer une grandeur inconnue $\mu=2$ (un panier moyen, en dizaines d'euros) à partir de $n=4$ observations de variance $\sigma^2=4$. L'estimateur habituel est la moyenne $\bar y$ : il est **sans biais** (en moyenne il vaut $\mu$) et sa variance est $\sigma^2/n=4/4=1$. Son erreur quadratique moyenne vaut donc $\mathrm{EQM}=\text{biais}^2+\text{variance}=0+1=1$.
+Le plus petit exemple possible n'a pas de variables d'entrée. On veut estimer une grandeur inconnue $\mu=2$ (un panier moyen, en dizaines de dollars) à partir de $n=4$ observations de variance $\sigma^2=4$. L'estimateur habituel est la moyenne $\bar y$ : il est **sans biais** (en moyenne il vaut $\mu$) et sa variance est $\sigma^2/n=4/4=1$. Son erreur quadratique moyenne vaut donc $\mathrm{EQM}=\text{biais}^2+\text{variance}=0+1=1$.
 
 Essayons maintenant un estimateur **volontairement biaisé** : $0{,}8\,\bar y$, qui « tire » la moyenne vers zéro.
 
@@ -125,8 +125,8 @@ print("meilleure profondeur", prof[mb], "| AUC validation", mv[mb].round(3), "| 
 fig, ax = plt.subplots(figsize=(7.2, 3.6))
 ax.plot(prof, mt, color=BLEU, lw=2, label="entraînement"); ax.plot(prof, mv, color=ORANGE, lw=2, label="validation croisée")
 ax.axvline(prof[mb], color=MUET, ls="--", lw=1); ax.text(prof[mb] + 0.3, 0.52, f"meilleure profondeur : {prof[mb]}", color=ENCRE2, fontsize=9)
-ax.set_xlabel("profondeur de l'arbre (complexité du modèle)"); ax.set_ylabel("AUC"); ax.legend(frameon=False, loc="lower left"); ax.set_ylim(0.5, 1.02)
-ax.annotate("sous-apprentissage", xy=(1.6, 0.74), color=ENCRE2, fontsize=9); ax.annotate("surapprentissage", xy=(13, 0.79), color=ENCRE2, fontsize=9)
+ax.set_xlabel("profondeur de l'arbre (complexité du modèle)"); ax.set_ylabel("AUC"); ax.legend(frameon=False, loc="lower right"); ax.set_ylim(0.5, 1.02)
+ax.annotate("sous-\napprentissage", xy=(1.3, 0.62), color=ENCRE2, fontsize=9); ax.annotate("surapprentissage", xy=(13, 0.79), color=ENCRE2, fontsize=9)
 plt.tight_layout(); plt.savefig("figures/ch01-complexite.png", dpi=200, bbox_inches="tight"); plt.close()
 ```
 <!--sortie-->
@@ -136,7 +136,7 @@ meilleure profondeur 4 | AUC validation 0.864 | AUC entraînement à cette profo
 
 ![AUC d'un arbre de décision sur les données d'entraînement (bleu) et en validation croisée (orange) selon sa profondeur : sous-apprentissage à gauche, surapprentissage à droite.](figures/ch01-complexite.png)
 
-C'est la signature classique : l'AUC d'entraînement ne fait que **monter** avec la complexité (elle atteint 1,00 : l'arbre profond a mémorisé tous les clients) ; l'AUC en validation monte, atteint un maximum à la profondeur **4** (0,864), puis **s'effondre** (0,68 à la profondeur 20). Un arbre de profondeur 20 est « parfait » sur ce qu'il a vu et à peine meilleur que le hasard sur ce qu'il n'a pas vu. Le choix de la complexité se lit **sur la courbe de validation**, jamais sur celle d'entraînement.
+C'est la signature classique : l'AUC d'entraînement ne fait que **monter** avec la complexité (elle atteint 1,00 : l'arbre profond a mémorisé tous les clients) ; l'AUC en validation monte, atteint un maximum à la profondeur **4** (0,864), puis **s'effondre** (0,68 à la profondeur 20). Un arbre de profondeur 20 est « parfait » sur ce qu'il a vu et, sur ce qu'il n'a pas vu, moins bon qu'un arbre à une seule question (0,71). Le choix de la complexité se lit **sur la courbe de validation**, jamais sur celle d'entraînement.
 
 ### 1.3.6 Les courbes d'apprentissage : diagnostiquer son modèle
 

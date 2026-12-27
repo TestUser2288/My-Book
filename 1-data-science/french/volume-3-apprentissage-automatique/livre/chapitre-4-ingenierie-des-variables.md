@@ -13,7 +13,7 @@ Les chapitres précédents ont traité du **modèle** : comment l'évaluer (chap
 - ➕ **4.5 SMOTE et variantes** : fabriquer des exemples synthétiques, et surtout savoir quand ne pas le faire.
 - **Bilan du chapitre**.
 
-> 🧭 **Fil rouge du chapitre : l'ordre des opérations.** Presque toutes les erreurs graves de ce chapitre ont la même forme : une opération qui *apprend quelque chose des données* (une moyenne, une catégorie fréquente, un seuil, un échantillon synthétique) est appliquée **avant** la séparation entre entraînement et validation. Le jeu de validation « sait » alors des choses sur lui-même, et la performance affichée est trop belle. Retenez la règle ; nous la rencontrerons cinq fois : **tout ce qui est appris est appris sur le jeu d'entraînement, et seulement lui** (chapitre 1, section 1.1).
+> 🧭 **Fil rouge du chapitre : l'ordre des opérations.** Presque toutes les erreurs graves de ce chapitre ont la même forme : une opération qui *apprend quelque chose des données* (une moyenne, une catégorie fréquente, un seuil, un échantillon synthétique) est appliquée **avant** la séparation entre entraînement et validation. Le jeu de validation « sait » alors des choses sur lui-même, et la performance affichée est trop belle. Retenez la règle ; nous la rencontrerons six fois : **tout ce qui est appris est appris sur le jeu d'entraînement, et seulement lui** (chapitre 1, section 1.1).
 
 ## Les données du chapitre
 
@@ -32,13 +32,13 @@ Le découpage entraînement/test (75 % / 25 %, stratifié sur la cible, graine f
 
 ## 4.1 Encodage, mise à l'échelle, transformations
 
-Un modèle ne manipule que des **nombres**. Or une table de clients contient des villes, des canaux, des valeurs manquantes, des montants qui vont de 5 € à 3 000 €, des âges, des indicateurs 0/1. Passer de la table au tableau de nombres que le modèle consommera s'appelle le **prétraitement** (*preprocessing*). Cette section en détaille les quatre grandes opérations : encoder les catégories, mettre les variables à une échelle comparable, corriger les distributions asymétriques, et traiter les valeurs manquantes. La dernière sous-section montre comment tout assembler **sans fuite**.
+Un modèle ne manipule que des **nombres**. Or une table de clients contient des villes, des canaux, des valeurs manquantes, des montants qui vont de 5 \$ à 3 000 \$, des âges, des indicateurs 0/1. Passer de la table au tableau de nombres que le modèle consommera s'appelle le **prétraitement** (*preprocessing*). Cette section en détaille les quatre grandes opérations : encoder les catégories, mettre les variables à une échelle comparable, corriger les distributions asymétriques, et traiter les valeurs manquantes. La dernière sous-section montre comment tout assembler **sans fuite**.
 
 ### 4.1.1 Deux familles de modèles, deux besoins
 
 Avant d'apprendre à transformer, demandons-nous **quand c'est nécessaire**. Les modèles se répartissent en deux familles très différentes face au prétraitement.
 
-- Les modèles **à base de distances ou de pénalités** (k plus proches voisins, SVM, régression logistique régularisée, réseaux de neurones) comparent des variables entre elles par des sommes de carrés. Si une variable s'exprime en euros (de 0 à 3 000) et une autre en nombre de tickets (de 0 à 8), la première écrase l'autre : l'**échelle** décide, sans qu'on l'ait voulu.
+- Les modèles **à base de distances ou de pénalités** (k plus proches voisins, SVM, régression logistique régularisée, réseaux de neurones) comparent des variables entre elles par des sommes de carrés. Si une variable s'exprime en dollars (de 0 à 3 000) et une autre en nombre de tickets (de 0 à 8), la première écrase l'autre : l'**échelle** décide, sans qu'on l'ait voulu.
 - Les modèles **à base d'arbres** (arbres, forêts, boosting) ne font que **comparer une variable à un seuil**. Multiplier une variable par 1 000, ou lui appliquer une transformation croissante comme le logarithme, ne change aucune comparaison « inférieur à ? » : les partitions possibles sont les mêmes. Ils sont donc **insensibles à l'échelle et aux transformations monotones**. En revanche, ils ne « voient » pas facilement qu'un ratio de deux variables compte, et la plupart des implémentations ne lisent pas une catégorie de texte (certaines, comme `HistGradientBoosting`, LightGBM ou CatBoost, acceptent des variables déclarées comme qualitatives).
 
 Cette observation guide tout le reste : on choisit le prétraitement **en fonction du modèle**, et non pas une fois pour toutes.
@@ -104,10 +104,10 @@ Et pour les **vraies** villes de la boutique ? Le tableau suivant compare quatre
         disjonctif (one-hot)           0.863         0.895
                    fréquence           0.859         0.897
              cible, hors pli           0.864         0.896
-cible (TargetEncoder, lissé)           0.864         0.900
+cible (TargetEncoder, lissé)           0.864         0.897
 ```
 
-Les cinq lignes se ressemblent : ajouter l'information de la ville améliore l'AUC de quelques millièmes (de 0,858 à 0,864 pour la logistique, de 0,892 à 0,895–0,900 pour le boosting), mais **les écarts entre les encodages sont plus petits que l'incertitude** d'une AUC mesurée sur 3 000 clients de test (une erreur-type d'environ 0,011, formule de Hanley et McNeil ; section 1.4). N'en tirez pas de classement. La leçon n'est pas « tel encodage est le meilleur » ; elle est : **avec peu de modalités bien peuplées, tous conviennent ; avec beaucoup de modalités rares, seul le calcul hors pli reste honnête**.
+Les cinq lignes se ressemblent : ajouter l'information de la ville améliore l'AUC de quelques millièmes (de 0,858 à 0,864 pour la logistique, de 0,892 à 0,895–0,897 pour le boosting), mais **les écarts entre les encodages sont plus petits que l'incertitude** d'une AUC mesurée sur 3 000 clients de test (une erreur-type d'environ 0,011, formule de Hanley et McNeil ; section 1.4). N'en tirez pas de classement. La leçon n'est pas « tel encodage est le meilleur » ; elle est : **avec peu de modalités bien peuplées, tous conviennent ; avec beaucoup de modalités rares, seul le calcul hors pli reste honnête**.
 
 > ✅ **À retenir (encodage).** *One-hot* pour les modèles linéaires et peu de modalités ; ordinal seulement si l'ordre existe ; fréquence quand on veut une seule colonne sans la cible ; **cible** pour beaucoup de modalités, mais **toujours hors pli et lissée**. Et jamais avec les lignes du jeu de test.
 
@@ -122,7 +122,7 @@ La **mise à l'échelle** (*scaling*) remplace chaque variable $x$ par une versi
 | **Robuste** | $\dfrac{x-\text{médiane}}{Q_3-Q_1}$ | utilise médiane et écart interquartile, **insensible** aux extrêmes |
 | **Quantile** | rang de $x$ dans le jeu d'entraînement, ramené à $[0,1]$ | distribution uniforme ; défait toute asymétrie |
 
-Un exemple à la main montre leurs différences. Cinq montants d'achats : 20, 25, 30, 35 et 400 € (le dernier est un gros achat professionnel). La moyenne vaut $102$ et l'écart-type $\approx149{,}1$ ; la médiane vaut $30$ et l'écart interquartile $35-25=10$.
+Un exemple à la main montre leurs différences. Cinq montants d'achats : 20, 25, 30, 35 et 400 \$ (le dernier est un gros achat professionnel). La moyenne vaut $102$ et l'écart-type $\approx149{,}1$ ; la médiane vaut $30$ et l'écart interquartile $35-25=10$.
 
 
 ```text
@@ -134,7 +134,7 @@ Un exemple à la main montre leurs différences. Cinq montants d'achats : 20, 25
    400.0        1.999    1.000     37.0             1.00
 ```
 
-La valeur extrême a deux effets opposés. Avec la **standardisation** et le **min-max**, les quatre petits montants se retrouvent **tassés** dans une toute petite plage (de $-0{,}55$ à $-0{,}45$ ; de $0$ à $0{,}04$) : l'information qui les distingue s'écrase. Avec la transformation **robuste**, ils gardent leur écart ($-1$ à $0{,}5$) et c'est la valeur extrême qui part très loin ($37$) : c'est exactement ce qu'on souhaite. La transformation **quantile** étale tout régulièrement et ne se soucie plus des écarts réels : elle est utile quand seule l'**ordre** compte.
+La valeur extrême a deux effets opposés. Avec la **standardisation** et le **min-max**, les quatre petits montants se retrouvent **tassés** dans une toute petite plage (de $-0{,}55$ à $-0{,}45$ ; de $0$ à $0{,}04$) : l'information qui les distingue s'écrase. Avec la transformation **robuste**, ils gardent leur écart ($-1$ à $0{,}5$) et c'est la valeur extrême qui part très loin ($37$) : c'est exactement ce qu'on souhaite. La transformation **quantile** étale tout régulièrement et ne se soucie plus des écarts réels : elle est utile quand seul l'**ordre** compte.
 
 #### Quel modèle a besoin de quoi ?
 
@@ -151,7 +151,7 @@ L1, C = 0,01 -> conservées seulement SANS échelle : ['nb_promos_recues_12m', '
 L1, C = 0,01 -> conservées seulement AVEC standardisation : ['part_achats_promo', 'programme_fidelite']
 ```
 
-Le tableau confirme la théorie. Pour le **k plus proches voisins**, la standardisation fait passer l'AUC de 0,828 à 0,853 : sans elle, le montant (en centaines d'euros) écrase tout dans le calcul des distances. Pour le **SVM**, le gain est de 0,746 à 0,788. L'**arbre** ne bouge pas (0,859 dans tous les cas) : les seuils changent de valeur, pas de sens. Quant à la **régression logistique**, son AUC ne change pas ici (0,856), parce que la solution d'un modèle sans pénalité ne dépend pas de l'unité des variables : si l'on multiplie une variable par 1 000, son coefficient est divisé par 1 000 et les prédictions restent les mêmes. Il en va autrement dès qu'on **pénalise** les coefficients (régularisation, volume II, section 1.5 ; nous y revenons au chapitre 2) : une pénalité compte les coefficients, et un coefficient dépend de l'unité de sa variable. La dernière ligne de la sortie montre l'effet sur une pénalité $\ell_1$ forte (qui met à zéro les variables peu utiles) : sans mise à l'échelle, elle **écarte** `programme_fidelite` et `part_achats_promo` (des variables de petite échelle, 0/1 et 0 à 1, qui ont besoin de gros coefficients pour peser) et garde `revenu_zone` et `nb_promos_recues_12m` ; avec la standardisation, la sélection s'inverse. L'AUC bouge peu, mais **le modèle n'est plus le même** : sans mise à l'échelle, l'unité décide de ce qui est « important ».
+Le tableau confirme la théorie. Pour le **k plus proches voisins**, la standardisation fait passer l'AUC de 0,828 à 0,853 : sans elle, le montant (en centaines de dollars) écrase tout dans le calcul des distances. Pour le **SVM**, le gain est de 0,746 à 0,788. L'**arbre** ne bouge pas (0,859 dans tous les cas) : les seuils changent de valeur, pas de sens. Quant à la **régression logistique**, son AUC ne change pas ici (0,856), parce que la solution d'un modèle sans pénalité ne dépend pas de l'unité des variables : si l'on multiplie une variable par 1 000, son coefficient est divisé par 1 000 et les prédictions restent les mêmes (scikit-learn applique par défaut une pénalité légère, négligeable ici avec 9 000 clients). Il en va autrement dès qu'on **pénalise** les coefficients (régularisation, volume II, section 1.5, et chapitre 2, section 2.1.5) : une pénalité compte les coefficients, et un coefficient dépend de l'unité de sa variable. Les deux dernières lignes de la sortie montrent l'effet sur une pénalité $\ell_1$ forte (qui met à zéro les variables peu utiles) : sans mise à l'échelle, elle **écarte** `programme_fidelite` et `part_achats_promo` (des variables de petite échelle, 0/1 et 0 à 1, qui ont besoin de gros coefficients pour peser) et garde `revenu_zone` et `nb_promos_recues_12m` ; avec la standardisation, la sélection s'inverse. L'AUC bouge peu, mais **le modèle n'est plus le même** : sans mise à l'échelle, l'unité décide de ce qui est « important ».
 
 > 💡 **Règle pratique.** Standardisez pour tout ce qui calcule des distances ou pénalise des coefficients (kNN, SVM, régression régularisée, réseaux, ACP). Ne vous en souciez pas pour les arbres, forêts et boosting. En cas de valeurs extrêmes marquées, préférez la version robuste.
 
@@ -188,7 +188,7 @@ Le coefficient d'asymétrie (volume I, section 3.1) du montant passe de 2,88 à 
 
 Une valeur manquante n'est pas un détail technique : elle **raconte quelque chose** sur la façon dont les données ont été produites. On distingue trois mécanismes (volume II, introduction : les hypothèses se vérifient).
 
-- **MCAR** (*missing completely at random*) : l'absence ne dépend de rien. Un capteur tombe en panne au hasard. Supprimer les lignes ou imputer ne biaise pas.
+- **MCAR** (*missing completely at random*) : l'absence ne dépend de rien. Un capteur tombe en panne au hasard. Supprimer les lignes ne biaise pas ; imputer par la moyenne ne biaise pas la moyenne, mais réduit la dispersion.
 - **MAR** (*missing at random*) : l'absence dépend d'autres variables **observées**. Les clients qui n'ont pas d'appareil enregistré sont plus souvent ceux venus en boutique. On peut corriger en s'appuyant sur ces variables.
 - **MNAR** (*missing not at random*) : l'absence dépend de la valeur **manquante elle-même**. Les clients mécontents répondent moins à l'enquête de satisfaction. On ne peut pas la corriger complètement avec les seules données observées.
 
@@ -277,7 +277,7 @@ print(f"AUC en validation croisée : {scores.mean():.3f} (± {scores.std():.3f})
 AUC en validation croisée : 0.860 (± 0.013)
 ```
 
-Cet assemblage est le **modèle complet** : les quatorze variables numériques sont imputées (avec indicateurs) puis standardisées, les quatre variables qualitatives sont imputées puis encodées en *one-hot* (`handle_unknown="ignore"` évite une erreur si une modalité n'a pas été vue à l'entraînement), puis la régression logistique est ajustée. La validation croisée porte sur le jeu d'entraînement (le jeu de test reste intouchable, chapitre 1, section 1.2) et donne une AUC de 0,860, avec un écart-type de 0,013 d'un pli à l'autre. Une fois ajusté sur tout l'entraînement, le pipeline obtient 0,866 sur le jeu de test, cohérent avec la validation croisée et un peu meilleur que la régression logistique sur les seules variables numériques (0,858), grâce aux quatre variables qualitatives.
+Cet assemblage est le **modèle complet** : les quatorze variables numériques sont imputées (avec indicateurs) puis standardisées, les quatre variables qualitatives sont imputées puis encodées en *one-hot* (`handle_unknown="ignore"` évite une erreur si une modalité n'a pas été vue à l'entraînement), puis la régression logistique est ajustée. La validation croisée porte sur le jeu d'entraînement (le jeu de test reste intouchable, chapitre 1, section 1.4.4) et donne une AUC de 0,860, avec un écart-type de 0,013 d'un pli à l'autre. Une fois ajusté sur tout l'entraînement, le pipeline obtient 0,866 sur le jeu de test, cohérent avec la validation croisée et un peu meilleur que la régression logistique sur les seules variables numériques (0,858), grâce aux quatre variables qualitatives.
 
 > 💡 **Un seul objet à sauvegarder.** Une fois ajusté sur tout l'entraînement, le pipeline contient **tout** : prétraitement et modèle. Pour prédire sur de nouveaux clients, on lui donne la table brute. Impossible d'oublier une étape, ni d'appliquer à la production un prétraitement différent de celui de l'entraînement.
 
@@ -321,11 +321,12 @@ Pour trouver les seuils avec précision, on peut laisser un **arbre peu profond*
 seuils proposés par l'arbre de profondeur 3 (entraînement uniquement) :
   recence_jours <= 160.5
   age <= 20.5
+  part_achats_promo <= 0.6
   satisfaction_moy <= 3.15
   age <= 28.5
 ```
 
-L'arbre place en tête la **récence autour de 160 jours**, puis, dans la branche des clients inactifs, la **satisfaction autour de 3,15** ; il isole aussi un seuil de **part d'achats en promotion proche de 0,60** et un effet d'âge aux deux extrémités. Ces valeurs sont des **candidates** : on les transforme en variables et on mesure si elles aident.
+L'arbre place en tête la **récence autour de 160 jours**, puis, dans la branche des clients inactifs, la **satisfaction autour de 3,15** ; il isole aussi un seuil de **part d'achats en promotion proche de 0,60** et deux seuils d'âge qui isolent les plus jeunes (20 ans ou moins chez les clients actifs, 28 ans ou moins chez les inactifs qui ne sont pas mécontents). Ces valeurs sont des **candidates** : on les transforme en variables et on mesure si elles aident.
 
 ### 4.2.3 Fabriquer, puis mesurer
 
@@ -340,7 +341,7 @@ print("part des clients concernés :", round(inactif_et_mecontent.mean(), 3))
 part des clients concernés : 0.062
 ```
 
-Construisons un jeu de variables enrichi, en trois étages : des variables **génériques** (ratios, fréquences, log), puis des **indicateurs de règles** construits avec les seuils découverts à l'étape précédente.
+Construisons un jeu de variables enrichi, en trois étages : les variables brutes, puis des variables **génériques** (ratios, fréquences, log), puis des **indicateurs de règles** construits avec les seuils découverts à l'étape précédente.
 
 
 ```text
@@ -391,7 +392,7 @@ Sur le jeu d'entraînement, 4,1 % des commandes passées entre 23 h et 4 h sont 
 
 Beaucoup de jeux de données contiennent **plusieurs lignes par entité** : toutes les commandes d'un client, tous les passages d'une machine. Le modèle attend **une ligne par client**. On **agrège** alors, avec des fonctions qui résument chaque entité : le nombre de commandes, le montant total, moyen, maximal, l'écart-type, la date de la dernière commande, la part de commandes en promotion… Les variables `nb_commandes_12m`, `montant_12m`, `panier_moyen` et `recence_jours` de notre fichier de clients sont précisément des agrégats d'un historique de commandes.
 
-Un exemple à la main : un client a passé quatre commandes de 30, 45, 45 et 120 €, la dernière il y a 12 jours. Ses variables agrégées sont : nombre $=4$, total $=240$, moyenne $=60$, maximum $=120$, médiane $=45$, récence $=12$ jours. Chaque agrégat est une **hypothèse sur ce qui compte** : la moyenne cache un gros achat isolé, le maximum le révèle.
+Un exemple à la main : un client a passé quatre commandes de 30, 45, 45 et 120 \$, la dernière il y a 12 jours. Ses variables agrégées sont : nombre $=4$, total $=240$, moyenne $=60$, maximum $=120$, médiane $=45$, récence $=12$ jours. Chaque agrégat est une **hypothèse sur ce qui compte** : la moyenne cache un gros achat isolé, le maximum le révèle.
 
 > ⚠️ **Agréger dans le temps, c'est choisir une date.** Les agrégats d'un client ne doivent utiliser que les commandes **antérieures à la date de prédiction**. Inclure une commande postérieure à la date de référence est une fuite d'information, la plus fréquente en pratique (voir plus bas).
 
@@ -423,7 +424,7 @@ commandes_apres_cible      0.760
                   age      0.717
 ```
 
-La première idée est de regarder la **qualité de chaque variable prise seule** (AUC univariée). Elle échoue ici : la variable de fuite atteint 0,760, **moins** que le montant des 12 derniers mois (0,780), et elle n'est même pas la plus prédictive des variables « normales ». Cette fuite est **insidieuse** parce qu'elle est bruitée : un nombre de commandes futures est aléatoire, et seuls les clients qui ne reviendront plus ont systématiquement zéro. En revanche, elle **ajoute** de l'information que les autres variables n'ont pas : avec elle, le boosting passe de 0,892 à 0,928, un gain de 0,036 point que l'on ne sait expliquer par aucune idée du métier.
+La première idée est de regarder la **qualité de chaque variable prise seule** (AUC univariée). Elle échoue ici : la variable de fuite atteint 0,760, **moins** que le montant des 12 derniers mois (0,780), une variable parfaitement légitime. Cette fuite est **insidieuse** parce qu'elle est bruitée : un nombre de commandes futures est aléatoire, et seuls les clients qui ne reviendront plus ont systématiquement zéro. En revanche, elle **ajoute** de l'information que les autres variables n'ont pas : avec elle, le boosting passe de 0,892 à 0,928, un gain de 0,036 point que l'on ne sait expliquer par aucune idée du métier.
 
 Aucun test automatique ne remplace donc la **question de bon sens** à poser pour chaque variable : *à quelle date cette valeur est-elle connue, par rapport à la date où je veux prédire ?* Pour `commandes_apres_cible`, la réponse est « trois mois **après** », la variable est exclue. Les autres signaux d'alerte sont un gain « trop beau » après l'ajout d'une seule variable, une importance démesurée d'une variable dont le nom évoque un **résultat** (« après », « résiliation », « solde final »), et une performance qui **s'effondre** en production (chapitre 1, section 1.1). Une variable qui rend le modèle bien meilleur que ce que le métier permet d'espérer est suspecte avant d'être précieuse.
 
@@ -452,7 +453,7 @@ La table de confusion rend l'illusion visible. Elle croise la réalité (en lign
 
 Deux mesures décrivent mieux ce qui compte quand la classe rare est celle qui nous intéresse (elles sont détaillées en 5.1).
 
-$$\text{précision}=\frac{\text{VP}}{\text{VP}+\text{FP}}\quad(\text{parmi les alertes, quelle part est juste ?}),\qquad \text{rappel}=\frac{\text{VP}}{\text{VP}+\text{FN}}\quad(\text{parmi les fraudes, quelle part est détectée ?}).$$
+$$\text{précision}=\frac{\text{VP}}{\text{VP}+\text{FP}}\ \ (\text{part juste des alertes}),\qquad \text{rappel}=\frac{\text{VP}}{\text{VP}+\text{FN}}\ \ (\text{part détectée des fraudes}).$$
 
 Le modèle paresseux a un rappel de **0 %** ; l'exactitude de 99,19 % n'en dit rien. D'où une règle absolue : **avec des classes déséquilibrées, ne jamais juger sur l'exactitude.**
 
@@ -504,7 +505,7 @@ Les constats confirment la théorie. Le poids vaut $w\approx122$, soit $\ln w\ap
 
 Alors, à quoi sert la pondération ? À **déplacer le seuil implicite**. Avec un seuil de 0,5, le modèle pondéré déclare « fraude » dès que la probabilité *gonflée* dépasse 0,5, ce qui correspond à une probabilité réelle bien plus basse. Le rappel passe de 0,103 à **0,863** : sur 146 fraudes, il en trouve 126. Mais la précision s'effondre à 0,049 : il déclenche 2 432 fausses alertes, contre 9 auparavant. On a gagné 111 détections supplémentaires (de 15 à 126), au prix d'environ 2 400 vérifications inutiles de plus. Est-ce un bon marché ? **Cela dépend uniquement des coûts** (4.3.5).
 
-> ⚠️ **Avec des poids, les probabilités ne sont plus des probabilités.** Si vous avez besoin de probabilités fiables (chiffrer un risque, calculer une espérance de gain), **corrigez-les** comme ci-dessus ou recalibrez-les (section 5.2). Si vous ne vous servez que du classement, la pondération est sans conséquence.
+> ⚠️ **Avec des poids, les probabilités ne sont plus des probabilités.** Si vous avez besoin de probabilités fiables (chiffrer un risque, calculer une espérance de gain), **corrigez-les** comme ci-dessus ou recalibrez-les (section 5.2). Si vous ne vous servez que du classement, la pondération change peu l'AUC-ROC, mais elle peut modifier le haut du classement (ici, la PR-AUC de la régression logistique passe de 0,260 à 0,187 ; tableau de 4.3.3).
 
 Pour les modèles à base d'arbres, le mécanisme est un peu différent : les poids modifient l'importance de chaque exemple dans le calcul des impuretés et des gradients (chapitre 2), de sorte que les **modèles eux-mêmes** diffèrent, pas seulement leurs probabilités. Sur nos données, le boosting sans correction obtient une PR-AUC de 0,625 et le boosting pondéré de 0,643 : une différence trop faible, avec 146 fraudes de test, pour être distinguée du hasard (4.3.6).
 
@@ -526,7 +527,7 @@ Un exemple à la main : 1 000 commandes dont 10 fraudes. Sous-échantillonner à
 sur-échantillonnage aléatoire    0.923   0.187            0.049         0.863
 ```
 
-Le sur-échantillonnage aléatoire donne **exactement** les mêmes résultats que les poids équilibrés (même AUC, même précision, même rappel) : recopier chaque fraude $w$ fois et la pondérer par $w$ sont, pour une régression logistique, une seule et même opération. Le sous-échantillonnage place le compromis ailleurs (précision 0,119, rappel 0,534) : on a rééquilibré à 5 contre 1, et non à 1 contre 1, donc le décalage des probabilités est moindre. Aucune des trois stratégies n'améliore l'AUC-ROC (0,921 à 0,923) : elles **déplacent le point de fonctionnement**, elles ne rendent pas le modèle meilleur.
+Le sur-échantillonnage aléatoire donne ici, à trois décimales, les mêmes résultats que les poids équilibrés (même AUC, même précision, même rappel) : le tirage recopie chaque fraude $w$ fois **en moyenne**, et recopier chaque fraude $w$ fois et la pondérer par $w$ sont, pour une régression logistique, une seule et même opération. Le sous-échantillonnage place le compromis ailleurs (précision 0,119, rappel 0,534) : on a rééquilibré à 5 contre 1, et non à 1 contre 1, donc le décalage des probabilités est moindre. Aucune des trois stratégies n'améliore l'AUC-ROC (0,921 à 0,923) : elles **déplacent le point de fonctionnement**, elles ne rendent pas le modèle meilleur.
 
 > ⚠️ **Rééchantillonner avant de séparer est une fuite d'information.** Si l'on sur-échantillonne la table complète **puis** qu'on la sépare en entraînement et validation (ou qu'on lance une validation croisée), les copies d'une même fraude se retrouvent des deux côtés : le modèle est « testé » sur des exemples qu'il a déjà vus. Le score devient absurde. Nous le mesurons en 4.5. La règle : le rééchantillonnage ne s'applique qu'aux **plis d'entraînement**, dans le pipeline.
 
@@ -546,7 +547,7 @@ Avec le boosting, le seuil qui maximise le F1 sur les prédictions hors pli est 
 
 ### 4.3.5 La vue par les coûts
 
-Le meilleur seuil n'est pas celui qui maximise une métrique abstraite, c'est celui qui **minimise ce que coûtent les erreurs**. Supposons qu'une fraude non détectée coûte en moyenne $c_{FN}=100$ € (marchandise perdue), et qu'une fausse alerte coûte $c_{FP}=5$ € (vérification manuelle). Pour une commande dont la **vraie** probabilité de fraude est $p$ :
+Le meilleur seuil n'est pas celui qui maximise une métrique abstraite, c'est celui qui **minimise ce que coûtent les erreurs**. Supposons qu'une fraude non détectée coûte en moyenne $c_{FN}=100$ \$ (marchandise perdue), et qu'une fausse alerte coûte $c_{FP}=5$ \$ (vérification manuelle). Pour une commande dont la **vraie** probabilité de fraude est $p$ :
 
 - si on la laisse passer, le coût espéré est $p\times c_{FN}$ ;
 - si on la bloque pour vérification, le coût espéré est $(1-p)\times c_{FP}$.
@@ -559,13 +560,13 @@ Le **seuil optimal** ne dépend que du rapport des coûts : $s^\star=\frac{5}{10
 
 
 ```text
-                        règle de décision  coût total sur le test (€)
+                        règle de décision  coût total sur le test ($)
                        seuil 0,5 (défaut)                        7155
                     seuil théorique 0.048                        5575
 seuil minimisant le coût hors pli (0.025)                        5420
          aucune alerte (modèle paresseux)                       14600
-boosting pondéré, seuil 0,5 : coût 4595 € ; au seuil équivalent corrigé 0.86 : 5365 €
-coût du boosting pondéré à 0,5 moins coût du boosting au seuil théorique : moyenne -1031 €, intervalle à 95 % [-2198 ; -37]
+boosting pondéré, seuil 0,5 : coût 4595 $ ; au seuil équivalent corrigé 0.86 : 5365 $
+coût du boosting pondéré à 0,5 moins coût du boosting au seuil théorique : moyenne -1031 $, intervalle à 95 % [-2198 ; -37]
 ```
 
 ![Coût total des erreurs de décision sur les 18 000 commandes de test en fonction du seuil, pour le boosting : le coût est minimal pour des seuils bas, bien en dessous de 0,5.](figures/ch04-cout-seuil.png)
@@ -582,9 +583,9 @@ print(alerte.sum(), "commandes bloquées sur", len(alerte))
 231 commandes bloquées sur 18000
 ```
 
-Le tableau et la figure disent trois choses. (1) Le seuil par défaut de 0,5 est **le plus coûteux** des seuils raisonnables : 7 155 €. (2) Le seuil théorique de 0,048 réduit le coût de 22 % (5 575 €), et le seuil qui minimise le coût sur les prédictions hors pli (0,025) donne un résultat voisin (5 420 €) : sur 146 fraudes, la formule suffit, sans chercher le seuil exact. (3) Ne rien bloquer coûterait 14 600 €.
+Le tableau et la figure disent trois choses. (1) Le seuil par défaut de 0,5 est **le plus coûteux** des trois seuils du tableau : 7 155 \$. (2) Le seuil théorique de 0,048 réduit le coût de 22 % (5 575 \$), et le seuil qui minimise le coût sur les prédictions hors pli (0,025) donne un résultat voisin (5 420 \$) : sur 146 fraudes, la formule suffit, sans chercher le seuil exact. (3) Ne rien bloquer coûterait 14 600 \$.
 
-Le boosting **pondéré**, à son seuil par défaut de 0,5, coûte 4 595 € : moins que toutes les lignes précédentes. Il ne faut pas y voir un miracle de la pondération. Les poids ont modifié les **arbres eux-mêmes**, pas seulement les probabilités (4.3.2). Et l'avantage, de 1 031 € en moyenne, est mesuré avec une grande marge (intervalle à 95 % par *bootstrap* du test : de −2 198 à −37 €) : il exclut de peu zéro, mais le *bootstrap* ne rééchantillonne que le test et **ignore la variabilité due à l'entraînement**. Avec 146 fraudes, retenez surtout le constat solide : **le seuil par défaut est mauvais** dès que les erreurs n'ont pas le même coût.
+Le boosting **pondéré**, à son seuil par défaut de 0,5, coûte 4 595 \$ : moins que toutes les lignes précédentes. Il ne faut pas y voir un miracle de la pondération. Les poids ont modifié les **arbres eux-mêmes**, pas seulement les probabilités (4.3.2). Et l'avantage, de 1 031 \$ en moyenne, est mesuré avec une grande marge (intervalle à 95 % par *bootstrap* du test : de −2 198 à −37 \$) : il exclut de peu zéro, mais le *bootstrap* ne rééchantillonne que le test et **ignore la variabilité due à l'entraînement**. Avec 146 fraudes, retenez surtout le constat solide : **le seuil par défaut est mauvais** dès que les erreurs n'ont pas le même coût.
 
 > 💡 **Le rôle des poids, revisité.** Pondérer les classes, rééchantillonner et déplacer le seuil sont **trois façons d'obtenir le même effet** : changer le compromis entre faux négatifs et faux positifs. Si vous connaissez vos coûts, le plus propre est de **laisser le modèle apprendre des probabilités fidèles, puis de choisir le seuil par les coûts**. Poids et rééchantillonnage sont des commodités quand l'algorithme apprend mal avec de rares positifs, pas des objectifs en soi.
 
@@ -599,7 +600,7 @@ boosting pondéré   moyenne 0.642  intervalle à 95 % [0.561 ; 0.716]
 écart              moyenne 0.020  intervalle à 95 % [-0.028 ; 0.072]
 ```
 
-Les intervalles de la PR-AUC du boosting et du boosting pondéré se **recouvrent largement** : l'intervalle de leur écart contient zéro. Nous n'avons **aucune preuve** que la pondération améliore le classement du boosting ; seule l'écart de seuil de décision, lui, est réel.
+Les intervalles de la PR-AUC du boosting et du boosting pondéré se **recouvrent largement** : l'intervalle de leur écart contient zéro. Nous n'avons **aucune preuve** que la pondération améliore le classement du boosting ; seul l'écart de seuil de décision, lui, est réel.
 
 Reste le cas du **déséquilibre modéré**, celui du départ des clients (14 %). Les mêmes stratégies y changent-elles quelque chose ?
 
@@ -705,7 +706,7 @@ Le contraste est total. En sélectionnant d'abord, **tous** les jeux simulés do
 
 > ✅ **À retenir (sélection).** Filtre : rapide, aveugle aux interactions. Enveloppe : fidèle au modèle, mais coûteuse. Intégrée : bon compromis. Préférez l'**importance par permutation** à l'importance par impureté. Et mettez la sélection **dans le pipeline** : sinon la validation croisée est faussée.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.7 (comparer filtre, enveloppe et méthodes intégrées, et refaire le piège de la sélection) ; exercices 4.12.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.7 (comparer filtre, enveloppe et méthodes intégrées, et refaire le piège de la sélection) ; exercice 4.12.
 
 
 ## 4.5 ➕ Pour aller plus loin : SMOTE et ses variantes
@@ -731,7 +732,7 @@ fraude 1 : [72.4  2. ] | fraude 2 : [77.4  1. ]
 point synthétique pour lambda = 0,4 : [74.4  1.6]
 ```
 
-La première fraude est une commande de 72,4 € sur un compte vieux de 2 jours ; son plus proche voisin parmi les fraudes, une commande de 77,4 € sur un compte de 1 jour (les deux sont des fraudes du même type, le « compte neuf »). Pour $\lambda=0{,}4$, le point synthétique est $x_1+0{,}4\,(x_2-x_1)$, soit une commande d'environ 74,4 € sur un compte de 1,6 jour : un « cousin » plausible des deux fraudes, situé à 40 % du chemin de la première vers la seconde.
+La première fraude est une commande de 72,4 \$ sur un compte vieux de 2 jours ; son plus proche voisin parmi les fraudes, une commande de 77,4 \$ sur un compte de 1 jour (les deux sont des fraudes du même type, le « compte neuf »). Pour $\lambda=0{,}4$, le point synthétique est $x_1+0{,}4\,(x_2-x_1)$, soit une commande d'environ 74,4 \$ sur un compte de 1,6 jour : un « cousin » plausible des deux fraudes, situé à 40 % du chemin de la première vers la seconde.
 
 
 ![À gauche : fraudes (rouge) et commandes normales (gris) dans le plan (montant, ancienneté du compte) en échelle logarithmique. À droite : les exemples synthétiques créés par SMOTE (croix orange) s'alignent sur des segments entre fraudes voisines et restent dans la zone des fraudes.](figures/ch04-smote.png)
@@ -835,7 +836,7 @@ Vous savez maintenant :
 - **traiter des classes déséquilibrées** : ne jamais juger sur l'exactitude, lire précision, rappel et PR-AUC, comprendre que **poids et rééchantillonnage déplacent les probabilités et le seuil** sans améliorer le classement, et choisir le **seuil par les coûts** ($s^\star=\frac{c_{FP}}{c_{FP}+c_{FN}}$) sur des prédictions hors pli ;
 - (en option) **comparer les méthodes de sélection** (filtre, enveloppe, intégrée), préférer l'importance par **permutation**, et **mettre la sélection dans la validation croisée** ; **utiliser SMOTE et ses variantes** dans un pipeline, en sachant qu'il n'améliore pas toujours, et qu'appliqué avant la validation il produit des scores absurdes.
 
-Le fil rouge du chapitre tient en une phrase : **ce qui apprend, apprend sur l'entraînement, et rien que lui**. Encodage par la cible, imputation, mise à l'échelle, choix de seuils, sélection de variables, rééchantillonnage : cinq façons de tricher par inadvertance, que le `Pipeline` et la validation croisée rendent impossibles quand on les utilise correctement.
+Le fil rouge du chapitre tient en une phrase : **ce qui apprend, apprend sur l'entraînement, et rien que lui**. Encodage par la cible, imputation, mise à l'échelle, choix de seuils, sélection de variables, rééchantillonnage : six façons de tricher par inadvertance, que le `Pipeline` et la validation croisée rendent impossibles quand on les utilise correctement.
 
 Le chapitre 5 aborde la question qui conclut toute modélisation : **comment juger un modèle, lui faire confiance et l'expliquer ?** Métriques adaptées au problème, calibration des probabilités, interprétabilité (importance par permutation, SHAP, LIME), puis équité et incertitude.
 

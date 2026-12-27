@@ -130,7 +130,9 @@ for i, r in ex.iterrows(): ax.annotate(str(i + 1), (r.recence, r.satisfaction), 
 ax.axvline(140, color="#52514e", lw=1.4); ax.plot([140, 340], [4.05, 4.05], color="#52514e", lw=1.4)
 ax.set_xlim(0, 340); ax.set_ylim(2.6, 4.8); ax.set_xlabel("récence (jours)"); ax.set_ylabel("satisfaction")
 ax.set_title("Les deux questions de l'arbre", fontsize=10.5); ax.legend(frameon=False, loc="lower left", fontsize=8.5)
-plot_tree(petit, feature_names=["récence", "satisfaction"], class_names=["reste", "parti"], filled=True, rounded=True, impurity=True, fontsize=8, ax=axs[1], precision=2)
+boites = plot_tree(petit, feature_names=["récence", "satisfaction"], class_names=["reste", "parti"], filled=True, rounded=True, impurity=True, fontsize=8, ax=axs[1], precision=2)
+for noeud in boites:                                               # mêmes couleurs que les points de gauche
+    if noeud.get_bbox_patch() is not None and "class" in noeud.get_text(): noeud.get_bbox_patch().set_facecolor("#f4b18f" if "class = parti" in noeud.get_text() else "#a9c9f0")
 axs[1].set_title("L'arbre appris", fontsize=10.5)
 style.save(fig, "ch02-arbre-main.png")
 ```
@@ -153,7 +155,7 @@ figure : ch02-arbre-main.png
 
 ### 2.2.4 Les arbres de régression
 
-Pour prédire une **quantité** (la dépense des six prochains mois, par exemple), la prédiction d'une feuille est la **moyenne** des valeurs de ses exemples, et le critère de coupe est la **réduction de la somme des carrés des écarts** (les écarts à la moyenne du groupe). Un exemple minuscule : six clients, $x$ = nombre de commandes et $y$ = dépense (en €).
+Pour prédire une **quantité** (la dépense des six prochains mois, par exemple), la prédiction d'une feuille est la **moyenne** des valeurs de ses exemples, et le critère de coupe est la **réduction de la somme des carrés des écarts** (les écarts à la moyenne du groupe). Un exemple minuscule : six clients, $x$ = nombre de commandes et $y$ = dépense (en \$).
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
@@ -401,7 +403,7 @@ NUM seuil_max 312.5
 NUM nb_var_racine_9000 1
 ```
 
-Sur 30 sous-échantillons de 2 000 clients, 4 variables différentes ouvrent l'arbre : `recence_jours` dans 19 cas, `age` dans 5 cas, et les autres variables dans les cas restants. Et même quand la variable est la même, le seuil change : avec les 9 000 clients, 1 seule variable ouvre les 30 arbres bootstrap, mais le seuil de la première coupe va de 156 à 312 jours. Les prédictions de deux arbres de ce type ne sont corrélées qu'à 0,78 en moyenne sur le jeu de test : **chaque arbre raconte une histoire différente**. En termes du chapitre 1, un arbre profond a un **biais** faible et une **variance** élevée. Or il existe un remède universel contre la variance : **moyenner**. C'est le sujet de la section suivante.
+Sur 30 sous-échantillons de 2 000 clients, 4 variables différentes ouvrent l'arbre : `recence_jours` dans 19 cas, `age` dans 5 cas, et les autres variables dans les cas restants. Et même quand la variable est la même, le seuil change : avec les 9 000 clients, 1 seule variable ouvre les 30 arbres bootstrap, mais le seuil de la première coupe va de 155,5 à 312,5 jours. Les prédictions de deux arbres ajustés sur 2 000 clients ne sont corrélées qu'à 0,78 en moyenne sur le jeu de test : **chaque arbre raconte une histoire différente**. En termes du chapitre 1, un arbre profond a un **biais** faible et une **variance** élevée. Or il existe un remède universel contre la variance : **moyenner**. C'est le sujet de la section suivante.
 
 > ✅ **À retenir.**
 > - Un arbre pose une suite de questions « variable ≤ seuil ? » ; il est construit **gloutonnement**, en maximisant à chaque étape la **diminution d'impureté** (Gini ou entropie en classification, somme des carrés en régression).

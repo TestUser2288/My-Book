@@ -27,7 +27,8 @@ def jouer(algo, P=P, T=T, R=R, seed=900, c=2.0, commit=2000, eps=0.1):
     for t in range(T):
         moy = s / np.maximum(n, 1)
         if algo == "ab":
-            a = np.full(R, t % K) if t < commit else np.argmax(moy, axis=1)
+            if t == commit: choix = np.argmax(moy, axis=1)      # on s'engage, une fois pour toutes
+            a = np.full(R, t % K) if t < commit else choix
         elif algo == "eps":
             a = np.where(rng.random(R) < eps, rng.integers(0, K, R), np.argmax(moy + (n == 0) * 1e9, axis=1))
         elif algo == "ucb":
@@ -63,7 +64,7 @@ print("Thompson : P(theta_B > theta_A) =", round(float((b > a).mean()), 3))
 
 # figure 1 : regret cumulé moyen
 fig, ax = plt.subplots(figsize=(9.5, 4.2)); cols = [MUET, ORANGE, ROUGE, VIOLET, AQUA]; xs = np.arange(1, T + 1)
-decal = {"A/B test": 3.0, "Thompson": -3.0}
+decal = {"ε-glouton": 3.0, "A/B test": -2.0, "UCB réduit": -1.0}
 for (nom, (cr, n, _s)), col in zip(res.items(), cols):
     lab = nom.split(" (")[0] if "UCB" not in nom else ("UCB1" if "classique" in nom else "UCB réduit")
     ax.plot(xs, cr.mean(0), color=col, lw=2); ax.text(T * 1.01, cr.mean(0)[-1] + decal.get(lab, 0.0), lab, color=col, va="center", fontsize=9)
@@ -101,7 +102,7 @@ print("meilleur bras unique (sans contexte) : bannière D, taux moyen", round(fl
 <!--sortie-->
 ```text
 stratégie                                        regret moyen   écart-type   90e centile   part du bras optimal   mauvais bras final
-A/B test (2 000 visiteurs puis la meilleure)            47.9         36.6         125.0                0.718              0.145
+A/B test (2 000 visiteurs puis la meilleure)            63.8         51.2         126.0                0.598              0.315
 ε-glouton (ε = 0,1)                                     64.6         50.9         138.6                0.618              0.280
 UCB1 (bonus classique)                                 123.4          5.3         130.3                0.347              0.010
 UCB à bonus réduit (c = 0,1)                            56.6         14.6          74.9                0.666              0.010
@@ -110,7 +111,7 @@ sensibilité au bonus de UCB (regret moyen) : {2.0: 123.4, 0.5: 99.2, 0.1: 56.6,
 borne théorique de regret de UCB1 pour T = 10000 : 12690 (observé : 123)
 Thompson : taux estimé moyen par bannière (vrai taux) : [(0.0343, 0.04), (0.0464, 0.052), (0.0531, 0.058), (0.0692, 0.07)]
 Thompson : part des répétitions où la bannière A est affichée moins de 100 fois : 0.04
-conversions attendues si l'on connaissait la meilleure bannière : 700.0000000000001 | A/B :  652.1 | Thompson : 653.8
+conversions attendues si l'on connaissait la meilleure bannière : 700.0000000000001 | A/B :  636.2 | Thompson : 653.8
 visiteurs par bannière pour distinguer 5,8 % de 7,0 % (risque 5 %, puissance 80 %) : 6530 ; pour les 4 bannières : 26121
 UCB1 : bonus A 0.1858 -> indice 0.2358 ; bonus B 0.3717 -> indice 0.4317
 Thompson : P(theta_B > theta_A) = 0.713
@@ -143,7 +144,7 @@ Le regret ne se mesure que dans une simulation (il suppose de connaître $\mu^*$
 
 La méthode classique est le **test A/B** (volume I, section 3.4.5) : répartir les visiteurs **à égalité** entre les bannières pendant une période de test, puis adopter la gagnante. Combien de visiteurs faut-il ? Pour distinguer D (7,0 %) de C (5,8 %) avec un risque de 5 % et une puissance de 80 %, la formule du volume I donne environ **6 530 visiteurs par bannière**, donc **26 121 visiteurs au total** pour les quatre. C'est plus de deux fois notre budget de 10 000 visiteurs : un test rigoureux à quatre bannières **n'est pas possible** dans ce cadre, et l'on aurait payé très cher son exploration, puisque trois visiteurs sur quatre auraient vu une bannière moins bonne.
 
-On peut quand même transformer le test A/B en stratégie, avec un budget d'exploration réduit : **tester 2 000 visiteurs** (500 par bannière), puis **s'engager** sur la bannière qui a le mieux converti (on dit *explore-then-commit*). Le regret moyen est alors d'environ 48 conversions, mais le résultat est très inégal : dans 14,5 % des répétitions, **la mauvaise bannière est choisie**, et dans 10 % des répétitions le regret dépasse 125. Le test est trop court pour distinguer des bannières aussi proches.
+On peut quand même transformer le test A/B en stratégie, avec un budget d'exploration réduit : **tester 2 000 visiteurs** (500 par bannière), puis **s'engager** sur la bannière qui a le mieux converti (on dit *explore-then-commit*). Le regret moyen est alors d'environ 64 conversions, mais le résultat est très inégal : le test coûte à lui seul 30 conversions, et dans 31,5 % des répétitions **la mauvaise bannière est choisie**, ce qui porte le regret à 126 au moins. Le test est trop court pour distinguer des bannières aussi proches.
 
 > ⚠️ **Le test A/B n'est pas « mauvais », il répond à une autre question.** Il est conçu pour **conclure** (« D est meilleure que C, avec telle confiance »), pas pour **gagner pendant qu'on apprend**. Si le but est une décision définitive appuyée sur des preuves, c'est l'outil adapté ; si le but est de maximiser les ventes pendant que l'on cherche, les bandits sont plus efficaces. Les deux objectifs ne sont pas compatibles à 100 %, comme nous le verrons en 9.2.9.
 
@@ -188,7 +189,7 @@ essais[a] += 1                                       # mise à jour : une conver
 succes[a] += x
 ```
 
-L'astuce est que **la probabilité d'afficher une bannière égale la probabilité qu'elle soit la meilleure**, d'après nos croyances (c'est le *probability matching*). **Exemple à la main** : à $t=1\,000$, A (20 conversions sur 400) suit une loi $\mathrm{Bêta}(21,\,381)$ et B (6 sur 100) une loi $\mathrm{Bêta}(7,\,95)$. En tirant de nombreux couples de taux, on trouve que le taux de B dépasse celui de A dans **71 % des cas** : B sera donc affichée 71 % du temps, et A 29 %. Contrairement à UCB, la décision est **aléatoire**, et l'exploration est naturellement concentrée sur les bannières encore plausibles.
+L'astuce est que **la probabilité d'afficher une bannière égale la probabilité qu'elle soit la meilleure**, d'après nos croyances (c'est le *probability matching*). **Exemple à la main** : à $t=1\,000$, A (20 conversions sur 400) suit une loi $\mathrm{Bêta}(21,\,381)$ et B (6 sur 100) une loi $\mathrm{Bêta}(7,\,95)$. En tirant de nombreux couples de taux, on trouve que le taux de B dépasse celui de A dans **71 % des cas** : si le choix se limitait à ces deux bannières, B serait donc affichée 71 % du temps, et A 29 %. Contrairement à UCB, la décision est **aléatoire**, et l'exploration est naturellement concentrée sur les bannières encore plausibles.
 
 La figure montre l'évolution des croyances pour une répétition (graine 4). Après 100 visiteurs, tout est flou ; après 1 000, D émerge ; après 10 000, la croyance sur D est étroite (8 816 affichages) alors que celles sur les trois autres sont larges : on **ne les a plus regardées**, et c'est parfaitement raisonnable, puisqu'on a compris qu'elles étaient moins bonnes.
 
@@ -200,7 +201,7 @@ Voici les cinq stratégies sur les mêmes 200 répétitions (graine 900) :
 
 | Stratégie | Regret moyen | Écart-type | 90e centile | Part des affichages sur D | Répétitions où la bannière la plus affichée n'est pas D |
 |---|---:|---:|---:|---:|---:|
-| A/B test (2 000 visiteurs, puis la meilleure) | 47,9 | 36,6 | 125,0 | 71,8 % | 14,5 % |
+| A/B test (2 000 visiteurs, puis la meilleure) | 63,8 | 51,2 | 126,0 | 59,8 % | 31,5 % |
 | ε-glouton ($\varepsilon=0{,}1$) | 64,6 | 50,9 | 138,6 | 61,8 % | 28,0 % |
 | UCB1 (bonus classique) | 123,4 | 5,3 | 130,3 | 34,7 % | 1,0 % |
 | UCB à bonus réduit ($c=0{,}1$) | 56,6 | 14,6 | 74,9 | 66,6 % | 1,0 % |
@@ -210,12 +211,12 @@ Voici les cinq stratégies sur les mêmes 200 répétitions (graine 900) :
 
 Ce qu'il faut lire dans ce tableau :
 
-- **Thompson** a le meilleur regret moyen (46,2), **mais le test A/B est tout près** (47,9). Sur le total de conversions, la différence est négligeable : 652 pour le A/B contre 654 pour Thompson, sur les 700 qu'une connaissance parfaite aurait données.
-- La vraie différence est dans la **queue de la distribution** : le A/B a 14,5 % de chances de se tromper de bannière et un 90e centile de regret de 125, contre 74 pour Thompson. Le premier est un **pari** ; le second est **robuste**.
+- **Thompson** a le meilleur regret moyen (46,2), devant UCB réduit (56,6) et le test A/B (63,8). Sur le total de conversions, l'écart reste modeste : 636 pour le A/B contre 654 pour Thompson, sur les 700 qu'une connaissance parfaite aurait données.
+- La différence est plus nette dans la **queue de la distribution** : le A/B a 31,5 % de chances de se tromper de bannière et un 90e centile de regret de 126, contre 7 % et 74 pour Thompson. Le premier est un **pari** ; le second est **robuste**.
 - **UCB1** est très régulier (écart-type 5) mais cher : son exploration est trop prudente pour des taux aussi petits. Réduit, il devient compétitif.
-- **ε-glouton** est dominé par les trois meilleures stratégies (Thompson, A/B, UCB réduit) : regret moyen plus élevé, plus forte dispersion, et 28 % de répétitions enfermées sur une mauvaise bannière. Il cumule exploration constante *et* risque d'enfermement.
+- **ε-glouton** est dominé par Thompson et UCB réduit : regret moyen plus élevé, plus forte dispersion, et 28 % de répétitions enfermées sur une mauvaise bannière. Il cumule exploration constante *et* risque d'enfermement, et ne fait pas mieux que le test A/B.
 
-> 🧪 **Ne généralisez pas ce classement.** Il dépend de l'écart entre les bannières, de leur nombre, du nombre de visiteurs et de la valeur de $c$. Dans cette expérience précise (peu de visiteurs, taux faibles), Thompson et A/B sont proches en moyenne ; avec 100 000 visiteurs, l'avantage des méthodes adaptatives serait bien plus net. Le message n'est pas « Thompson gagne », mais **« une stratégie adaptative réduit le coût et la variance de l'exploration »**.
+> 🧪 **Ne généralisez pas ce classement.** Il dépend de l'écart entre les bannières, de leur nombre, du nombre de visiteurs et de la valeur de $c$. Dans cette expérience précise (peu de visiteurs, taux faibles), Thompson perd environ 18 conversions de moins que le test A/B ; avec 100 000 visiteurs, l'avantage des méthodes adaptatives serait bien plus net, car un mauvais engagement se paie sur tous les visiteurs suivants. Le message n'est pas « Thompson gagne », mais **« une stratégie adaptative réduit le coût et la variance de l'exploration »**.
 
 ### 9.2.8 Quand le meilleur choix dépend du contexte
 
@@ -238,7 +239,7 @@ Les bandits sont puissants, et dangereux quand on oublie leurs hypothèses.
 - **Les taux changent.** Un taux de conversion varie avec la saison, les promotions, la météo (volume II, chapitre 4). Un bandit qui a « fini d'explorer » ne s'adapte plus ; il faut oublier le passé (fenêtre glissante, facteur d'oubli) ou garder une exploration résiduelle.
 - **Les résultats arrivent en retard.** Si l'on ne sait qu'au bout de 10 jours qu'une commande est retournée, le bandit apprend sur des signaux incomplets.
 - **On optimise ce qu'on mesure.** Si la récompense est le clic, la bannière « pièges à clics » gagnera, même si elle déçoit ensuite le client.
-- **L'allocation adaptative biaise les estimations.** Une bannière peu affichée l'a été **parce qu'elle a mal débuté** : son taux observé est donc, en moyenne, **sous-estimé**. Dans nos 200 répétitions de Thompson, le taux estimé moyen des bannières A, B, C et D vaut 3,43 %, 4,64 %, 5,31 % et 6,92 %, contre des vrais taux de 4,0 ; 5,2 ; 5,8 et 7,0 %. Les trois bannières abandonnées sont toutes **sous-estimées**.
+- **L'allocation adaptative biaise les estimations.** Une bannière peu affichée l'a souvent été **parce qu'elle a mal débuté** : son taux observé est donc, en moyenne, **sous-estimé**. Dans nos 200 répétitions de Thompson, le taux estimé moyen des bannières A, B, C et D vaut 3,43 %, 4,64 %, 5,31 % et 6,92 %, contre des vrais taux de 4,0 ; 5,2 ; 5,8 et 7,0 %. Les trois bannières abandonnées sont toutes **sous-estimées**.
 - **La randomisation devient un choix algorithmique.** Un test A/B randomisé donne une comparaison **causale** propre (volume II, chapitre 7, section 7.1). Les probabilités d'un bandit changent avec le temps, ce qui complique l'inférence : on peut la rétablir en gardant les probabilités d'affichage et en pondérant (volume II, section 7.2), mais ce n'est plus un simple calcul de moyennes.
 
 | | **Test A/B** | **Bandit** |

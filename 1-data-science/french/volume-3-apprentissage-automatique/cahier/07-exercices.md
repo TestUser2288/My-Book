@@ -91,7 +91,7 @@ liste du client 1 : [121  69 116  15 137  11  44  10  23  60]
 def contenu(R_, prix_mis_a_l_echelle=True, avec_prix=True):
     F = pd.get_dummies(prod.categorie, dtype=float).to_numpy()
     if avec_prix:
-        p = np.log(prod.prix.to_numpy()) if prix_mis_a_l_echelle else prod.prix.to_numpy()       # sinon : prix brut en euros
+        p = np.log(prod.prix.to_numpy()) if prix_mis_a_l_echelle else prod.prix.to_numpy()       # sinon : prix brut en dollars
         p = (p - p.mean()) / p.std() if prix_mis_a_l_echelle else p
         F = np.hstack([F, p[:, None]])
     n = np.asarray(R_.sum(axis=1)).ravel(); n[n == 0] = 1
@@ -100,21 +100,21 @@ def contenu(R_, prix_mis_a_l_echelle=True, avec_prix=True):
     return P @ (F / np.linalg.norm(F, axis=1, keepdims=True)).T         # cosinus profil / produit
 
 print("même scores que le livre :", np.allclose(contenu(Rt), scores_contenu(Rt, prod)))
-print("prix moyen du catalogue :", round(prod.prix.mean(), 2), "€ | corrélation prix-popularité :", round(np.corrcoef(prod.prix, achats)[0, 1], 3))
-for nom, S in (("catégorie seule", contenu(Rt, avec_prix=False)), ("catégorie + prix standardisé", contenu(Rt)), ("catégorie + prix brut (en euros)", contenu(Rt, prix_mis_a_l_echelle=False))):
+print("prix moyen du catalogue :", round(prod.prix.mean(), 2), "$ | corrélation prix-popularité :", round(np.corrcoef(prod.prix, achats)[0, 1], 3))
+for nom, S in (("catégorie seule", contenu(Rt, avec_prix=False)), ("catégorie + prix standardisé", contenu(Rt)), ("catégorie + prix brut (en dollars)", contenu(Rt, prix_mis_a_l_echelle=False))):
     r = evaluer(S, Rt, Rv, users)
-    print(f"{nom:34s} NDCG@10 = {r.ndcg.mean():.4f} | prix moyen des produits recommandés : {prod.prix.values[np.vstack(r.recommandes.values)].mean():.1f} €")
+    print(f"{nom:34s} NDCG@10 = {r.ndcg.mean():.4f} | prix moyen des produits recommandés : {prod.prix.values[np.vstack(r.recommandes.values)].mean():.1f} $")
 ```
 <!--sortie-->
 ```text
 même scores que le livre : True
-prix moyen du catalogue : 30.44 € | corrélation prix-popularité : 0.085
-catégorie seule                    NDCG@10 = 0.0538 | prix moyen des produits recommandés : 29.3 €
-catégorie + prix standardisé       NDCG@10 = 0.0588 | prix moyen des produits recommandés : 31.4 €
-catégorie + prix brut (en euros)   NDCG@10 = 0.0658 | prix moyen des produits recommandés : 52.8 €
+prix moyen du catalogue : 30.44 $ | corrélation prix-popularité : 0.085
+catégorie seule                    NDCG@10 = 0.0538 | prix moyen des produits recommandés : 29.3 $
+catégorie + prix standardisé       NDCG@10 = 0.0588 | prix moyen des produits recommandés : 31.4 $
+catégorie + prix brut (en dollars) NDCG@10 = 0.0658 | prix moyen des produits recommandés : 52.8 $
 ```
 
-**Lecture.** Les trois variantes ont des NDCG proches (0,054 ; 0,059 ; 0,066), très loin de la popularité (0,143). Le résultat surprenant est que la variante « mal mise à l'échelle », avec le prix brut en euros, obtient le **meilleur** score. L'explication se lit dans la dernière colonne : dominé par le prix, le cosinus recommande surtout des produits **chers** (52,8 € en moyenne, contre 30,4 € pour le catalogue), et comme les produits chers sont un tout petit peu plus achetés que les autres (corrélation prix-popularité de 0,085), le score en profite. Il ne s'agit donc pas d'une meilleure compréhension des goûts mais d'un **effet de popularité indirect**. Deux leçons : on ne juge jamais un modèle de contenu à son seul score, on regarde aussi **ce qu'il recommande** ; et ces écarts de l'ordre d'un à deux centièmes, donnés sans intervalle de confiance, se lisent avec prudence.
+**Lecture.** Les trois variantes ont des NDCG proches (0,054 ; 0,059 ; 0,066), très loin de la popularité (0,143). Le résultat surprenant est que la variante « mal mise à l'échelle », avec le prix brut en dollars, obtient le **meilleur** score. L'explication se lit dans la dernière colonne : dominé par le prix, le cosinus recommande surtout des produits **chers** (52,8 \$ en moyenne, contre 30,4 \$ pour le catalogue), et comme les produits chers sont un tout petit peu plus achetés que les autres (corrélation prix-popularité de 0,085), le score en profite. Il ne s'agit donc pas d'une meilleure compréhension des goûts mais d'un **effet de popularité indirect**. Deux leçons : on ne juge jamais un modèle de contenu à son seul score, on regarde aussi **ce qu'il recommande** ; et ces écarts de l'ordre d'un centième, donnés sans intervalle de confiance, se lisent avec prudence.
 
 **Pour aller plus loin.** Remplacez la moyenne des vecteurs produits par une moyenne pondérée par `nb_achats` (colonne de `interactions.csv`) : le profil change-t-il beaucoup ?
 
@@ -170,7 +170,7 @@ même scores que le livre : True
 λ = 100  0.1477  0.1508  0.1547   0.1547
 ```
 
-**Lecture.** Avec 5 voisins, un rétrécissement de $\lambda=5$ fait passer le NDCG de 0,141 à 0,148 ; avec tous les voisins, il n'apporte rien (0,158 sans rétrécissement, 0,157 avec $\lambda=5$), et un rétrécissement fort ($\lambda=100$) fait même perdre un peu (0,155). Un $\lambda$ de 5 à 20 est donc une assurance peu coûteuse : elle aide quand le voisinage est étroit et ne coûte presque rien quand il est large.
+**Lecture.** Avec 5 voisins, un rétrécissement de $\lambda=5$ fait passer le NDCG de 0,141 à 0,148 ; avec tous les voisins, il n'apporte rien (0,158 avec ou sans $\lambda=5$), et un rétrécissement fort ($\lambda=100$) fait même perdre un peu (0,155). Un $\lambda$ de 5 à 20 est donc une assurance peu coûteuse : elle aide quand le voisinage est étroit et ne coûte presque rien quand il est large.
 
 **Étape 3 — Une variante : le cosinus asymétrique.** On remplace $\sqrt{n_in_j}$ par $n_i^\alpha n_j^{1-\alpha}$ ; $\alpha=0{,}5$ redonne le cosinus.
 
@@ -189,7 +189,7 @@ print("voisins de clients, k = 30, 100, 300, 1000 :", [round(float(ndcg_moyen(sc
 voisins de clients, k = 30, 100, 300, 1000 : [0.1337, 0.1587, 0.1646, 0.1567]
 ```
 
-**Lecture.** Le cosinus asymétrique avec $\alpha=0{,}75$ obtient 0,160 contre 0,158 pour le cosinus ($\alpha=0{,}5$) : un écart que la validation ne permet pas de distinguer du bruit. En revanche, les valeurs extrêmes sont catastrophiques ($\alpha=0$ : 0,033), car on ne normalise plus par la popularité des produits. Pour les voisins de clients, on retrouve les valeurs du livre : 0,134 ($k=30$), 0,159 (100), **0,165** (300) et 0,157 (1 000).
+**Lecture.** Le cosinus asymétrique avec $\alpha=0{,}75$ obtient 0,160 contre 0,158 pour le cosinus ($\alpha=0{,}5$) : un écart que la validation ne permet pas de distinguer du bruit ; $\alpha=1$ fait aussi bien (0,158). En revanche, $\alpha=0$ est catastrophique (0,033) : on divise alors par tout le nombre d'acheteurs $n_j$ du produit candidat, ce qui pousse les produits rares en tête de liste. Pour les voisins de clients, on retrouve les valeurs du livre : 0,134 ($k=30$), 0,159 (100), **0,165** (300) et 0,157 (1 000).
 
 ### Application 7.3 — L'ALS implicite écrit à la main
 
@@ -339,6 +339,8 @@ for lam in (0.0, 0.05, 0.2, 0.5):
 ```
 
 **Lecture.** Sans régularisation, la meilleure RMSE est de 0,971 (époque 12) mais elle se dégrade ensuite (0,984 à l'époque 25) ; avec $\lambda=0{,}2$, elle atteint 0,968 et **reste** à 0,971. La régularisation stabilise l'apprentissage. Mais le résultat principal est **négatif** : la meilleure factorisation (0,968) est à égalité avec le modèle à biais seul (0,970). Avec environ 5 500 notes d'entraînement pour 3 000 clients, les facteurs n'apportent rien de mesurable sur les biais. Ce n'est pas un échec de la méthode : sur les **achats**, où l'on dispose de 27 687 observations contre 6 883 notes (plus de quatre fois plus), les facteurs aident nettement.
+
+> ⚠️ **Nous avons lu la meilleure époque et comparé les valeurs de $\lambda$ sur le jeu de test lui-même**, pour garder un exercice court. Cela avantage un peu la factorisation : dans un vrai projet, ces choix se font sur un jeu de validation à part (section 7.4 du livre). Ici, la conclusion n'en est que plus solide : même avec cet avantage, les facteurs ne battent pas nettement les biais.
 
 ### Application 7.5 — Les métriques et leurs intervalles de confiance, écrits à la main
 
@@ -551,7 +553,7 @@ print(pd.DataFrame(lignes).round(3).to_string(index=False))
                     60                 0.353                0.248               1.425          0.412         0.251        1.644
 ```
 
-**Lecture.** Même **sans aucun changement** de popularité, le découpage aléatoire donne des résultats supérieurs de 10 % (popularité, 0,288 contre 0,263) à 18 % (ALS, 0,355 contre 0,301) : cet écart ne vient pas de la dérive mais de la définition même des deux protocoles (voir le corrigé 7.12). Quand la popularité change, l'écart grimpe à 1,3 à 1,6 fois : 1,42, 1,48 et 1,43 pour la popularité avec 10, 30 et 60 produits qui changent, 1,32, 1,53 et 1,64 pour l'ALS, plus sensible. Le rapport de la popularité n'est pas monotone : c'est une simulation unique, à lire comme un ordre de grandeur.
+**Lecture.** Même **sans aucun changement** de popularité, le découpage aléatoire donne des résultats supérieurs de 10 % (popularité, 0,288 contre 0,263) à 18 % (ALS, 0,355 contre 0,301) : cet écart ne vient pas de la dérive mais de la définition même des deux protocoles (voir le corrigé 7.12). Quand la popularité change, l'écart grimpe à 1,3 à 1,6 fois : 1,42, 1,48 et 1,43 pour la popularité avec 10, 30 et 60 produits qui changent, 1,32, 1,53 et 1,64 pour l'ALS, plus sensible à partir de 30 produits. Le rapport de la popularité n'est pas monotone : c'est une simulation unique, à lire comme un ordre de grandeur.
 
 **Pour aller plus loin.** Le rapport « aléatoire / temporel » reste supérieur à 1 même sans changement de popularité : pourquoi ? (Indice : dans le découpage temporel, on ne teste que sur des produits **nouveaux pour le client** ; dans le découpage aléatoire, un client peut avoir, dans l'entraînement, des achats de la seconde période.)
 
@@ -588,7 +590,7 @@ taux d'achat         0.20        0.82             60.00         0.95            
 taux d'achat         0.50        0.66             60.00         0.98             5.00
 ```
 
-**Lecture.** Avec le classement par **ventes**, la vitrine ne contient presque jamais les bons produits (0,25 des 5 meilleurs, 0,5 avec 50 % d'exploration) et la corrélation avec l'attrait réel reste entre 0,78 et 0,84 ; l'exploration, elle, répartit les achats (48 produits achetés sans exploration, 60 avec 20 %) et fait chuter la concentration (de 96 % à 53 % des achats sur cinq produits). Avec le classement par **taux d'achat**, la vitrine contient de 4,5 à 5 des 5 meilleurs produits et la corrélation est de 0,94 à 0,99 quelle que soit l'exploration. L'exploration répartit les ventes ; c'est la **règle de classement** qui rétablit la lecture des goûts.
+**Lecture.** Avec le classement par **ventes**, la vitrine ne contient presque jamais les bons produits (0,25 des 5 meilleurs, 0,5 avec 50 % d'exploration) et la corrélation avec l'attrait réel reste entre 0,78 et 0,84 ; l'exploration, elle, répartit les achats (48 produits achetés au dernier tour sans exploration, 60 avec 20 %) et fait chuter la concentration (de 96 % à 53 % des achats sur cinq produits). Avec le classement par **taux d'achat**, la vitrine contient de 4,5 à 5 des 5 meilleurs produits et la corrélation est de 0,94 à 0,99 quelle que soit l'exploration. L'exploration répartit les ventes ; c'est la **règle de classement** qui rétablit la lecture des goûts.
 
 **Étape 2 — La taille de la vitrine.**
 
@@ -681,7 +683,7 @@ On reprend la matrice de 5 clients et 6 produits du livre (U1 : P1, P2, P4 ; U2 
 
 ### Exercice 7.2 ⭐ — Popularité et contenu pour un petit client (sections 7.1.5 et 7.1.6)
 
-(a) Dans la même matrice, quels produits la popularité recommande-t-elle au client U4, dans quel ordre ? (b) Quatre produits ont pour caractéristiques $(\text{cat. A},\text{cat. B},\text{prix en dizaines d'euros})$ : P1 $=(1,0,2)$, P2 $=(1,0,3)$, P3 $=(0,1,2{,}5)$, P4 $=(1,0,2{,}5)$. Un client a acheté P1 et P2. Mettez le prix à l'échelle (centré, réduit sur ces quatre produits) et recalculez les cosinus avec P3 et P4. Que constatez-vous par rapport au livre ?
+(a) Dans la même matrice, quels produits la popularité recommande-t-elle au client U4, dans quel ordre ? (b) Quatre produits ont pour caractéristiques (cat. A, cat. B, prix en dizaines de dollars) : P1 $=(1,0,2)$, P2 $=(1,0,3)$, P3 $=(0,1,2{,}5)$, P4 $=(1,0,2{,}5)$. Un client a acheté P1 et P2. Mettez le prix à l'échelle (centré, réduit sur ces quatre produits) et recalculez les cosinus avec P3 et P4. Que constatez-vous par rapport au livre ?
 
 ### Exercice 7.3 ⭐⭐ — Pourquoi stocker en format creux (section 7.1.3)
 
@@ -745,7 +747,7 @@ corrélation de Pearson P5-P6 : -0.408
 
 ### Corrigé 7.2
 
-(a) U4 a acheté P1, P2, P6 ; il reste P3 (3 acheteurs), P4 (4) et P5 (2). La popularité recommande donc **P4, puis P3, puis P5**. (b) Prix en dizaines d'euros : $(2;\,3;\,2{,}5;\,2{,}5)$, moyenne $2{,}5$, variance $(0{,}25+0{,}25+0+0)/4=0{,}125$ et écart-type $\sqrt{0{,}125}\approx0{,}354$ ; prix centrés réduits : $(-1{,}414;\ +1{,}414;\ 0;\ 0)$. Les vecteurs deviennent P1 $=(1,0,-1{,}414)$, P2 $=(1,0,+1{,}414)$, P3 $=(0,1,0)$, P4 $=(1,0,0)$. Profil du client : $(1,0,0)$. Cosinus avec P4 : $1$ ; avec P3 : $0$. **La mise à l'échelle a rétabli la hiérarchie** : sans elle, P3 obtenait 0,862 (le prix dominait) ; avec elle, un produit d'une autre catégorie n'a plus aucune ressemblance avec le profil.
+(a) U4 a acheté P1, P2, P6 ; il reste P3 (3 acheteurs), P4 (4) et P5 (2). La popularité recommande donc **P4, puis P3, puis P5**. (b) Prix en dizaines de dollars : $(2;\,3;\,2{,}5;\,2{,}5)$, moyenne $2{,}5$, variance $(0{,}25+0{,}25+0+0)/4=0{,}125$ et écart-type $\sqrt{0{,}125}\approx0{,}354$ ; prix centrés réduits : $(-1{,}414;\ +1{,}414;\ 0;\ 0)$. Les vecteurs deviennent P1 $=(1,0,-1{,}414)$, P2 $=(1,0,+1{,}414)$, P3 $=(0,1,0)$, P4 $=(1,0,0)$. Profil du client : $(1,0,0)$. Cosinus avec P4 : $1$ ; avec P3 : $0$. **La mise à l'échelle a rétabli la hiérarchie** : sans elle, P3 obtenait 0,862 (le prix dominait) ; avec elle, un produit d'une autre catégorie n'a plus aucune ressemblance avec le profil.
 
 ```python
 prix = np.array([2, 3, 2.5, 2.5]); z = (prix - prix.mean()) / prix.std()
@@ -822,7 +824,9 @@ similarités : [ 0.653 -0.717  0.816] | prédiction (3 voisins) : 4.425 | (voisi
 
 ### Corrigé 7.7
 
-Client 2 : $p_2=\dfrac{4\times1{,}652+1\times1{,}249}{1{,}652^2+1{,}249^2+1}=\dfrac{7{,}857}{5{,}289}\approx1{,}486$. Client 1 : $p_1=\dfrac{5\times1{,}652+3\times0{,}715+1\times1{,}249}{1{,}652^2+0{,}715^2+1{,}249^2+1}=\dfrac{11{,}654}{5{,}800}\approx2{,}009$. On retrouve exactement les valeurs de la seconde passe du livre.
+Client 2 : $p_2=\dfrac{4\times1{,}652+1\times1{,}249}{1{,}652^2+1{,}249^2+1}=\dfrac{7{,}857}{5{,}289}\approx1{,}486$.
+
+Client 1 : $p_1=\dfrac{5\times1{,}652+3\times0{,}715+1\times1{,}249}{1{,}652^2+0{,}715^2+1{,}249^2+1}=\dfrac{11{,}654}{5{,}800}\approx2{,}009$. On retrouve exactement les valeurs de la seconde passe du livre.
 
 ```python
 q = np.array([1.652, 0.715, 1.724, 1.249])
@@ -835,7 +839,7 @@ client 2 : 1.486 | client 1 : 2.009
 
 ### Corrigé 7.8
 
-(a) $C_u=I+\alpha\,\operatorname{diag}(R_u)$, où $\operatorname{diag}(R_u)$ est la matrice diagonale des achats du client. Donc $Q^\top C_uQ=Q^\top Q+\alpha\,Q^\top\operatorname{diag}(R_u)\,Q$. Or $\operatorname{diag}(R_u)$ ne conserve que les lignes de $Q$ correspondant aux produits achetés : $Q^\top\operatorname{diag}(R_u)Q=Q_u^\top Q_u$. D'où le résultat. (b) Le calcul direct de $Q^\top C_uQ$ coûte $O(mk^2)$ pour chaque client. L'astuce calcule $Q^\top Q$ **une fois pour tous** les clients ($O(mk^2)$ au total) et ajoute $\alpha Q_u^\top Q_u$, qui coûte $O(d_uk^2)$ ; il reste à résoudre un système $k\times k$ ($O(k^3)$). Le coût par client passe de $O(mk^2)$ à $O(d_uk^2+k^3)$ : avec $m=150$, $d_u\approx9$ et $k=6$, c'est un facteur d'environ 15 sur ce terme, et bien plus avec un grand catalogue.
+(a) $C_u=I+\alpha\,\operatorname{diag}(R_u)$, où $\operatorname{diag}(R_u)$ est la matrice diagonale des achats du client. Donc $Q^\top C_uQ=Q^\top Q+\alpha\,Q^\top\operatorname{diag}(R_u)\,Q$. Or $\operatorname{diag}(R_u)$ ne conserve que les lignes de $Q$ correspondant aux produits achetés : $Q^\top\operatorname{diag}(R_u)Q=Q_u^\top Q_u$. D'où le résultat. (b) Le calcul direct de $Q^\top C_uQ$ coûte $O(mk^2)$ pour chaque client. L'astuce calcule $Q^\top Q$ **une fois pour tous** les clients ($O(mk^2)$ au total) et ajoute $\alpha Q_u^\top Q_u$, qui coûte $O(d_uk^2)$ ; il reste à résoudre un système $k\times k$ ($O(k^3)$). Le coût par client passe de $O(mk^2)$ à $O(d_uk^2+k^3)$ : avec $m=150$, $d_u\approx9$ et $k=6$, c'est un facteur d'environ 17 sur ce terme, et bien plus avec un grand catalogue.
 
 ```python
 rng = np.random.default_rng(0); Q = rng.standard_normal((150, 6)); achat = rng.random(150) < 0.06; alpha = 8.0
@@ -898,7 +902,7 @@ B précision 0.6 | rappel 1.0 | AP 0.478 | NDCG 0.618
 
 ### Corrigé 7.12
 
-(a) **Non** : sans changement de popularité, le rapport vaut environ **1,10** pour la popularité (0,288 contre 0,263) et **1,18** pour l'ALS (0,355 contre 0,301). (b) Les deux protocoles ne posent pas la même question. Dans le découpage temporel, on ne teste que sur des produits **que le client n'avait pas achetés** en première période : c'est une tâche plus dure. Dans le découpage aléatoire, le client garde dans son entraînement des achats de la même période que ceux qu'on cache, et un produit acheté aux deux périodes peut être « retrouvé ». La dérive s'ajoute à cet écart de définition et le fait passer de 1,1 à 1,5 environ. (c) Ajouter de l'exploration (20 % de produits tirés au hasard) fait découvrir plus de produits (60 produits achetés au lieu de 48), mais le nombre de bons produits en vitrine reste à 0,25 sur 5 : le classement par **ventes** continue de confondre « acheté » et « montré » : les produits qui, par hasard, ont été exposés davantage gardent un avantage. Seul un classement qui divise par les **expositions** (le taux d'achat) corrige la lecture.
+(a) **Non** : sans changement de popularité, le rapport vaut environ **1,10** pour la popularité (0,288 contre 0,263) et **1,18** pour l'ALS (0,355 contre 0,301). (b) Les deux protocoles ne posent pas la même question. Dans le découpage temporel, on ne teste que sur des produits **que le client n'avait pas achetés** en première période : c'est une tâche plus dure. Dans le découpage aléatoire, le client garde dans son entraînement des achats de la même période que ceux qu'on cache, et un produit acheté aux deux périodes peut être « retrouvé ». La dérive s'ajoute à cet écart de définition et le fait passer de 1,1 à 1,5 environ. (c) Ajouter de l'exploration (20 % de produits tirés au hasard) fait découvrir plus de produits (60 produits achetés au dernier tour au lieu de 48), mais le nombre de bons produits en vitrine reste à 0,25 sur 5 : le classement par **ventes** continue de confondre « acheté » et « montré » : les produits qui, par hasard, ont été exposés davantage gardent un avantage. Seul un classement qui divise par les **expositions** (le taux d'achat) corrige la lecture.
 
 ```python
 o = inflation(0)

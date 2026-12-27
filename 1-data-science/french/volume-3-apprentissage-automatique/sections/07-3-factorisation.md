@@ -52,7 +52,7 @@ C'est la descente de gradient du volume I (section 1.3.3), appliquée à un exem
 
 **Les moindres carrés alternés (ALS).** On **fixe** $Q$ : l'objectif devient, pour chaque client $u$, une régression de Ridge de ses notes sur les vecteurs des produits qu'il a notés. Notons $Q_u$ la matrice dont les lignes sont les $q_i$ des produits notés par $u$, et $r_u$ le vecteur de ses notes ; l'annulation du gradient donne la solution **explicite**
 $$p_u=\bigl(Q_u^\top Q_u+\lambda I\bigr)^{-1}Q_u^\top r_u.$$
-Puis on fixe $P$ et on résout de même pour chaque produit. On **alterne** jusqu'à stabilisation. Chaque étape ne peut que faire baisser l'objectif, donc la suite converge, vers un minimum local (qui dépend de l'initialisation).
+Puis on fixe $P$ et on résout de même pour chaque produit. On **alterne** jusqu'à stabilisation. Chaque étape ne peut que faire baisser l'objectif, donc sa valeur converge ; le point atteint est en pratique un minimum local (qui dépend de l'initialisation).
 
 > 📐 **Pourquoi la formule.** Pour un client donné, l'objectif en $p_u$ est $\|r_u-Q_up_u\|^2+\lambda\|p_u\|^2$ : exactement une régression de Ridge, dont les équations normales sont $(Q_u^\top Q_u+\lambda I)p_u=Q_u^\top r_u$ (volume II, section 1.5.1). Les $n$ problèmes (un par client) sont **indépendants** : on peut les résoudre en parallèle, ce qui fait la force de l'ALS pour les grands catalogues.
 
@@ -123,7 +123,7 @@ k = 1, lambda = 0,1 : erreur quadratique moyenne sur les notes connues 1.415 | p
 k = 2, lambda = 0,1 : erreur quadratique moyenne sur les notes connues 0.063 | prédictions des cases vides [1.45 2.35 1.39 5.87 1.15]
 ```
 
-Un seul facteur ne suffit pas à représenter ce tableau (deux groupes de clients aux goûts opposés : les clients 1 et 2 notent P1 haut et P4 bas, les clients 3 et 4 l'inverse) ; que se passe-t-il avec deux facteurs et presque pas de régularisation ($\lambda=0{,}1$) ? L'erreur sur les notes connues tombe à **0,06**, contre 1,42 avec un seul facteur : le modèle a **recopié** les onze notes. Mais l'une de ses prédictions pour les cases vides est absurde : il prédit **5,87** pour le client 3 et le produit P3, une note supérieure au maximum possible de 5. C'est le surapprentissage en miniature : onze observations pour seize paramètres. Régulariser (et valider !) n'est pas facultatif.
+Un seul facteur ne suffit pas à représenter ce tableau (deux groupes de clients aux goûts opposés : les clients 1 et 2 notent P4 bas, les clients 3 et 4 le notent haut) ; que se passe-t-il avec deux facteurs et presque pas de régularisation ($\lambda=0{,}1$) ? L'erreur sur les notes connues tombe à **0,06**, contre 1,42 avec un seul facteur : le modèle a **recopié** les onze notes. Mais l'une de ses prédictions pour les cases vides est absurde : il prédit **5,87** pour le client 3 et le produit P3, une note supérieure au maximum possible de 5. C'est le surapprentissage en miniature : onze observations pour seize paramètres. Régulariser (et valider !) n'est pas facultatif.
 
 ### 7.3.5 Retours implicites : donner aux cases vides un poids faible
 
@@ -228,13 +228,13 @@ ax.set_title("Réglage des méthodes de factorisation")
 plt.tight_layout(); plt.savefig("figures/ch07-reglage-factorisation.png", dpi=200, bbox_inches="tight"); plt.close()
 ```
 
-![NDCG@10 sur le jeu de validation selon le nombre de facteurs, pour l'ALS implicite avec trois niveaux de régularisation et pour la SVD tronquée. La ligne en tirets est la popularité.](figures/ch07-reglage-factorisation.png)
+![NDCG@10 sur le jeu de validation selon le nombre de facteurs, pour l'ALS implicite avec quatre niveaux de régularisation et pour la SVD tronquée. La ligne en tirets est la popularité.](figures/ch07-reglage-factorisation.png)
 
 Le tableau et la figure se lisent en quatre points.
 
 - **Le meilleur réglage est $k=6$ facteurs et $\lambda=100$** : NDCG@10 de **0,168** (rappel@10 de 27,6 %), contre 0,165 pour les meilleurs voisins de clients, 0,158 pour les voisins de produits et 0,143 pour la popularité. Le gain sur la popularité est réel, mais modeste : 2,5 points de NDCG.
-- **Plus de facteurs demandent plus de régularisation.** Avec $\lambda=20$, le NDCG atteint 0,155 pour $k=4$, puis baisse jusqu'à 0,125 pour $k=12$ : c'est le surapprentissage. Avec $\lambda=100$, il reste stable à 0,168 de $k=6$ à $k=12$ : la pénalité maintient en pratique la complexité effective du modèle, quel que soit $k$.
-- **Une régularisation trop forte écrase tout.** Avec $\lambda=150$, le NDCG vaut 0,143 pour **toutes** les valeurs de $k$ : exactement celui de la popularité. Les facteurs de personnalisation sont réduits à zéro et il ne reste que la direction « produit populaire ». Le meilleur réglage se situe donc **près d'un précipice**, ce qui rappelle qu'on doit explorer une grille assez large pour voir l'autre côté de l'optimum (l'échelle de $\lambda$ dépend aussi de $\alpha$ et de la taille des données).
+- **Plus de facteurs demandent plus de régularisation.** Avec $\lambda=20$, le NDCG atteint 0,154 pour $k=4$, puis baisse jusqu'à 0,125 pour $k=12$ : c'est le surapprentissage. Avec $\lambda=100$, il reste stable à 0,168 de $k=6$ à $k=12$ : la pénalité maintient en pratique la complexité effective du modèle, quel que soit $k$.
+- **Une régularisation trop forte écrase tout.** Avec $\lambda=150$, le NDCG vaut 0,142 ou 0,143 pour **toutes** les valeurs de $k$ : celui de la popularité. Les facteurs de personnalisation sont réduits presque à zéro et il ne reste que la direction « produit populaire ». Le meilleur réglage se situe donc **près d'un précipice**, ce qui rappelle qu'on doit explorer une grille assez large pour voir l'autre côté de l'optimum (l'échelle de $\lambda$ dépend aussi de $\alpha$ et de la taille des données).
 - **La SVD tronquée ne fait pas mieux que la popularité.** Son meilleur NDCG (0,143, avec $k=4$) est celui de la popularité, puis il baisse jusqu'à 0,090 pour $k=20$ : sans pondération ni régularisation, elle apprend surtout le bruit.
 
 Que valent les facteurs eux-mêmes ? Projetons les vecteurs des produits appris par le meilleur modèle sur leurs deux directions principales (l'ACP du volume II, section 3.1).

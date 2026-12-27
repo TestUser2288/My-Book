@@ -53,7 +53,7 @@ $$m=y\,f(x).$$
 
 Une marge positive signifie « bien classé » (le score et la réalité ont le même signe) ; plus elle est grande, plus le modèle est sûr de lui à raison ; une marge négative est une erreur, d'autant plus grave qu'elle est grande en valeur absolue.
 
-Une **fonction de perte** attribue un coût à chaque marge. Le coût qui nous intéresse vraiment est le **0-1** : 1 si l'on se trompe, 0 sinon. Hélas, il est plat presque partout (sa pente est nulle) et il saute en $m=0$ : on ne sait pas le minimiser avec une descente de gradient. On le remplace donc par un **substitut convexe** qui le majore :
+Une **fonction de perte** attribue un coût à chaque marge. Le coût qui nous intéresse vraiment est le **0-1** : 1 si l'on se trompe, 0 sinon. Hélas, il est plat presque partout (sa pente est nulle) et il saute en $m=0$ : on ne sait pas le minimiser avec une descente de gradient. On le remplace donc par un **substitut convexe** qui le majore (pour la perte logistique, après division par $\ln2$, ce qui ne change pas le minimum) :
 
 | Perte | Formule en fonction de la marge $m$ | Usage typique |
 |---|---|---|
@@ -63,7 +63,7 @@ Une **fonction de perte** attribue un coût à chaque marge. Le coût qui nous i
 | Quadratique | $(1-m)^2$ | moindres carrés appliqués à la classification |
 
 
-![Quatre fonctions de perte en fonction de la marge. La perte 0-1 est un escalier ; les trois autres la majorent et sont convexes, donc minimisables par descente de gradient.](figures/ch02-pertes.png)
+![Quatre fonctions de perte en fonction de la marge. La perte 0-1 est un escalier ; les trois autres sont convexes, donc minimisables par descente de gradient.](figures/ch02-pertes.png)
 
 ```text
  marge  0-1  charnière  logistique  quadratique
@@ -88,7 +88,7 @@ $$L(w,b)=-\frac1n\sum_{i=1}^n\Bigl[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Bigr].$$
 > $$\frac{\partial\ell}{\partial f}=-\frac{y}{\sigma}\,\sigma(1-\sigma)+\frac{1-y}{1-\sigma}\,\sigma(1-\sigma)=-y(1-\sigma)+(1-y)\sigma=\sigma(f)-y=p-y.$$
 > Par la règle de la chaîne, $f=w^\top x+b$ donne
 > $$\nabla_wL=\frac1n\sum_i(p_i-y_i)\,x_i,\qquad \frac{\partial L}{\partial b}=\frac1n\sum_i(p_i-y_i).$$
-> L'**erreur de prédiction** $p_i-y_i$ pondère chaque client : un client que l'on prédit à 0,9 alors qu'il n'est pas parti ($y=0$) tire fort le modèle vers le bas ; un client bien prédit ($p_i\approx y_i$) ne le tire presque pas. Le Hessien, $\frac1nX^\top\operatorname{diag}\bigl(p_i(1-p_i)\bigr)X$, est semi-défini positif : la perte est **convexe**, elle n'a **qu'un seul** minimum, et la descente de gradient le trouve. (On retrouve ici les équations du maximum de vraisemblance du volume II ; la différence est que l'on cherche maintenant à les *résoudre par un algorithme*, sans formule fermée.)
+> L'**erreur de prédiction** $p_i-y_i$ pondère chaque client : un client que l'on prédit à 0,9 alors qu'il n'est pas parti ($y=0$) tire fort le modèle vers le bas ; un client bien prédit ($p_i\approx y_i$) ne le tire presque pas. Le Hessien, $\frac1nX^\top\operatorname{diag}\bigl(p_i(1-p_i)\bigr)X$, est semi-défini positif : la perte est **convexe**, elle n'a **aucun minimum local trompeur**, et la descente de gradient se dirige vers le minimum global. (On retrouve ici les équations du maximum de vraisemblance du volume II ; la différence est que l'on cherche maintenant à les *résoudre par un algorithme*, sans formule fermée.)
 
 ### 2.1.3 La descente de gradient : un pas à la main
 
@@ -108,16 +108,16 @@ $$\nabla_wL=\frac14\bigl[0{,}5(-2)+0{,}5(-1)-0{,}5(1)-0{,}5(3)\bigr]=\frac{-3{,}
 Avec un pas $\eta=0{,}5$, le nouveau coefficient est $w=0-0{,}5\times(-0{,}875)=0{,}4375$ (et $b$ ne bouge pas). La perte initiale vaut $\ln2\approx0{,}693$ ; après le pas, elle baisse.
 
 
-La perte passe de 0,693 à 0,396 : un seul pas a déjà nettement amélioré le modèle. Répétés des centaines de fois, ces pas convergent vers le minimum. Dans la **descente de gradient stochastique** (SGD), on ne calcule pas le gradient sur tous les clients mais sur un petit paquet tiré au hasard (un *mini-lot*) : chaque pas est bruité, mais il est $n/\text{taille du lot}$ fois moins cher, ce qui rend l'apprentissage possible sur des millions de lignes. C'est la méthode d'entraînement de presque tous les modèles à grande échelle, des modèles linéaires aux réseaux de neurones.
+La perte passe de 0,693 à 0,396 : un seul pas a déjà nettement amélioré le modèle. Répétés des centaines de fois, ces pas rapprochent toujours plus la perte de son minimum. (Ici, un seuil sur $x$ sépare parfaitement les deux classes : la perte tend vers 0 et $w$ grandit sans limite, sauf si la pénalité de la section 2.1.5 le retient.) Dans la **descente de gradient stochastique** (SGD), on ne calcule pas le gradient sur tous les clients mais sur un petit paquet tiré au hasard (un *mini-lot*) : chaque pas est bruité, mais il est $n/\text{taille du lot}$ fois moins cher, ce qui rend l'apprentissage possible sur des millions de lignes. C'est la méthode d'entraînement de presque tous les modèles à grande échelle, des modèles linéaires aux réseaux de neurones.
 
 ### 2.1.4 Pourquoi il faut mettre les variables à l'échelle
 
-Sur nos données, la **récence** s'exprime en jours (de 0 à 365), le **nombre de commandes** est de l'ordre de la dizaine, le taux d'ouverture des courriels est entre 0 et 1. Une descente de gradient sur de telles variables brutes est un cauchemar : le gradient est dominé par la variable aux grandes valeurs, et le pas $\eta$ qui évite l'explosion pour celle-là est ridiculement petit pour les autres.
+Sur nos données, la **récence** s'exprime en jours (de 0 à 365), le **nombre de commandes** est le plus souvent de quelques unités, le taux d'ouverture des courriels est entre 0 et 1. Une descente de gradient sur de telles variables brutes est un cauchemar : le gradient est dominé par la variable aux grandes valeurs, et le pas $\eta$ qui évite l'explosion pour celle-là est ridiculement petit pour les autres.
 
 Formellement, la vitesse de convergence dépend du **conditionnement** $\kappa$, le rapport entre la plus grande et la plus petite valeur propre du Hessien de la perte au voisinage du minimum : pour une perte quadratique, l'erreur est multipliée par $\frac{\kappa-1}{\kappa+1}$ à chaque pas au mieux. Plus $\kappa$ est grand, plus la descente zigzague.
 
 
-Sur un modèle à deux variables seulement (la récence et le nombre de commandes), le conditionnement du Hessien est d'environ 377 486 avec les variables brutes, et de 13,6 une fois les variables **standardisées** (moyenne 0, écart-type 1). Le graphique montre la conséquence : avec le plus grand pas de la grille pour lequel la perte décroît sans osciller (0,000), la perte vaut encore 0,50 après 400 itérations (le minimum est 0,342), tandis que la descente sur variables standardisées atteint 0,342, soit le minimum à quelques millièmes près.
+Sur un modèle à deux variables seulement (la récence et le nombre de commandes), le conditionnement du Hessien est d'environ 377 486 avec les variables brutes, et de 13,6 une fois les variables **standardisées** (moyenne 0, écart-type 1). Le graphique montre la conséquence : avec le plus grand pas de la grille pour lequel la perte décroît sans osciller (0,0003), la perte vaut encore 0,50 après 400 itérations (le minimum est 0,342), tandis que la descente sur variables standardisées atteint 0,342, soit le minimum à environ un millionième près.
 
 ![Écart à la perte minimale au fil des itérations, pour la même descente de gradient. Orange : variables brutes (le pas doit rester minuscule). Bleu : variables standardisées.](figures/ch02-gradient-echelle.png)
 
@@ -276,7 +276,7 @@ Le tableau reprend ce calcul pour tous les seuils de récence. Le meilleur est b
 
 ### 2.2.4 Les arbres de régression
 
-Pour prédire une **quantité** (la dépense des six prochains mois, par exemple), la prédiction d'une feuille est la **moyenne** des valeurs de ses exemples, et le critère de coupe est la **réduction de la somme des carrés des écarts** (les écarts à la moyenne du groupe). Un exemple minuscule : six clients, $x$ = nombre de commandes et $y$ = dépense (en €).
+Pour prédire une **quantité** (la dépense des six prochains mois, par exemple), la prédiction d'une feuille est la **moyenne** des valeurs de ses exemples, et le critère de coupe est la **réduction de la somme des carrés des écarts** (les écarts à la moyenne du groupe). Un exemple minuscule : six clients, $x$ = nombre de commandes et $y$ = dépense (en \$).
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
@@ -352,7 +352,7 @@ Si les arbres sont aussi pratiques, pourquoi ne s'arrête-t-on pas là ? Parce q
 Mesurons-le sur un jeu modeste : on tire 30 sous-échantillons de **2 000 clients** dans le jeu d'entraînement, on ajuste sur chacun un arbre de profondeur 4 et l'on regarde **quelle variable ouvre l'arbre**. (Avec les 9 000 clients complets, la première variable serait presque toujours la même ; c'est le **seuil** et la **suite** qui bougent, comme on le voit plus bas.)
 
 
-Sur 30 sous-échantillons de 2 000 clients, 4 variables différentes ouvrent l'arbre : `recence_jours` dans 19 cas, `age` dans 5 cas, et les autres variables dans les cas restants. Et même quand la variable est la même, le seuil change : avec les 9 000 clients, 1 seule variable ouvre les 30 arbres bootstrap, mais le seuil de la première coupe va de 156 à 312 jours. Les prédictions de deux arbres de ce type ne sont corrélées qu'à 0,78 en moyenne sur le jeu de test : **chaque arbre raconte une histoire différente**. En termes du chapitre 1, un arbre profond a un **biais** faible et une **variance** élevée. Or il existe un remède universel contre la variance : **moyenner**. C'est le sujet de la section suivante.
+Sur 30 sous-échantillons de 2 000 clients, 4 variables différentes ouvrent l'arbre : `recence_jours` dans 19 cas, `age` dans 5 cas, et les autres variables dans les cas restants. Et même quand la variable est la même, le seuil change : avec les 9 000 clients, 1 seule variable ouvre les 30 arbres bootstrap, mais le seuil de la première coupe va de 155,5 à 312,5 jours. Les prédictions de deux arbres ajustés sur 2 000 clients ne sont corrélées qu'à 0,78 en moyenne sur le jeu de test : **chaque arbre raconte une histoire différente**. En termes du chapitre 1, un arbre profond a un **biais** faible et une **variance** élevée. Or il existe un remède universel contre la variance : **moyenner**. C'est le sujet de la section suivante.
 
 > ✅ **À retenir.**
 > - Un arbre pose une suite de questions « variable ≤ seuil ? » ; il est construit **gloutonnement**, en maximisant à chaque étape la **diminution d'impureté** (Gini ou entropie en classification, somme des carrés en régression).
@@ -402,7 +402,7 @@ La variance d'un seul arbre est 0,0327 ; la corrélation estimée entre deux arb
 
 ### 2.3.3 La forêt aléatoire : décorréler les arbres
 
-Le bagging a un défaut : si une variable est très prédictive (la récence, ici), **tous** les arbres l'utilisent en première coupe, donc se ressemblent : $\rho$ reste élevé. Les **forêts aléatoires** (*random forests*, Breiman, 2001) ajoutent une idée simple : à **chaque coupe**, l'arbre ne considère qu'un **sous-ensemble tiré au hasard** de $m$ variables parmi $p$ (par défaut $m=\sqrt p$ en classification). Une variable dominante n'est plus disponible à toutes les coupes ; les arbres sont forcés d'explorer d'autres pistes, donc de se **décorréler**. Chaque arbre individuel est un peu moins bon (il a moins de choix), mais la moyenne l'est davantage, parce que $\rho$ a baissé.
+Le bagging a un défaut : si une variable est très prédictive (la récence, ici), **tous** les arbres l'utilisent en première coupe, donc se ressemblent : $\rho$ reste élevé. Les **forêts aléatoires** (*random forests*, Breiman, 2001) ajoutent une idée simple : à **chaque coupe**, l'arbre ne considère qu'un **sous-ensemble tiré au hasard** de $m$ variables parmi $p$ (par défaut $m=\sqrt p$ en classification). Une variable dominante n'est plus disponible à toutes les coupes ; les arbres sont forcés d'explorer d'autres pistes, donc de se **décorréler**. Chaque arbre individuel est un peu moins bon (il a moins de choix), mais la moyenne est meilleure, parce que $\rho$ a baissé.
 
 
 Sur la même expérience, mais avec $m=\sqrt p$ variables tirées à chaque coupe, la corrélation entre deux arbres passe de 0,046 à 0,039 (plancher : de 0,0015 à 0,0011), et la variance de la moyenne de 30 arbres tombe de 0,0025 à 0,0011, soit une division par plus de deux, alors que chaque arbre pris seul a une variance comparable (0,0273 contre 0,0327). Décorréler fait gagner plus que ce que fait perdre l'appauvrissement de chaque arbre.
@@ -482,7 +482,7 @@ Parmi les 47 colonnes, l'importance par impureté classe la variable de bruit co
 
 ### 2.4.1 Un exemple à la main : deux tours de boosting
 
-Six clients, une variable $x$ (le nombre de commandes) et une dépense $y$ (en €).
+Six clients, une variable $x$ (le nombre de commandes) et une dépense $y$ (en \$).
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
@@ -542,7 +542,7 @@ $$\text{gain}=\tfrac12\Bigl[\tfrac{0}{1{,}5}+\tfrac{1}{1{,}5}-\tfrac{1}{2}\Bigr]
 
 Le calcul est confirmé : la valeur de feuille est 0,50 (1,00 sans régularisation) et le gain de la coupe 0,083. Le régulariseur $\lambda$ **rétrécit** les valeurs de feuilles, surtout pour celles qui reposent sur peu de clients (petit $H_j$) : c'est une protection contre le surapprentissage, intégrée à l'algorithme.
 
-Troisième apport : XGBoost est **rapide**. Il regroupe les valeurs des variables en **histogrammes** (au plus 256 intervalles) : au lieu d'essayer chaque seuil, on n'en essaie que 255, ce qui rend le calcul presque indépendant de $n$.
+Troisième apport : XGBoost est **rapide**. Il regroupe les valeurs des variables en **histogrammes** (au plus 256 intervalles) : au lieu d'essayer chaque seuil, on n'en essaie que 255, si bien que le coût de la recherche du meilleur seuil ne dépend plus de $n$ (remplir les histogrammes demande encore un passage rapide sur les données).
 
 ### 2.4.4 LightGBM et le choix d'une stratégie de croissance
 
@@ -590,7 +590,7 @@ print(lg.best_iteration_, round(roc_auc_score(yte, lg.predict_proba(Xte_c)[:, 1]
 (Ici, `Xa`/`ya` désignent 80 % de l'entraînement et `Xv`/`yv` les 20 % réservés à la validation ; `Xte_c` est le jeu de test, catégories en type `category`.)
 
 
-Les deux bibliothèques s'arrêtent après 227 (XGBoost) et 198 (LightGBM) arbres et obtiennent respectivement des AUC de test de 0,898 et 0,903 : des valeurs voisines (la différence de 0,004 vient des détails d'implémentation : croissance par niveau ou par feuille, histogrammes, traitement des catégories), car l'algorithme de fond est le même. Les autres réglages usuels, avec leurs ordres de grandeur : profondeur 3 à 8 (XGBoost) ou 15 à 63 feuilles (LightGBM) ; taille minimale des feuilles ; `subsample` et `colsample_bytree` de 0,5 à 1 ; régularisation $\lambda$ de 0 à 10. Le chapitre 1 (section 1.5, ➕) présente les méthodes pour les chercher de façon systématique.
+Les deux bibliothèques retiennent 228 arbres (XGBoost, qui numérote ses tours à partir de 0 : le tour 227 est le 228e) et 198 arbres (LightGBM), et obtiennent respectivement des AUC de test de 0,898 et 0,903 : des valeurs voisines (la différence de 0,004 vient des détails d'implémentation : croissance par niveau ou par feuille, histogrammes, traitement des catégories), car l'algorithme de fond est le même. Les autres réglages usuels, avec leurs ordres de grandeur : profondeur 3 à 8 (XGBoost) ou 15 à 63 feuilles (LightGBM) ; taille minimale des feuilles ; `subsample` et `colsample_bytree` de 0,5 à 1 ; régularisation $\lambda$ de 0 à 10. Le chapitre 1 (section 1.5, ➕) présente les méthodes pour les chercher de façon systématique.
 
 ### 2.4.6 Valeurs manquantes et catégories : sans artifice
 
@@ -629,7 +629,7 @@ Lecture, en trois temps.
 
 1. **La hiérarchie.** Sur le jeu de test, la régression logistique obtient 0,866, l'arbre 0,885, la forêt 0,896 et le boosting 0,903. En validation croisée, l'ordre est le même pour la forêt et le boosting (0,886 et 0,890, contre 0,860 pour la régression logistique, avec des écarts-types entre plis de l'ordre de 0,008) : leur avance dépasse nettement cette dispersion. L'arbre, lui, est **indiscernable** de la régression logistique en validation croisée (0,863, écart-type 0,007) alors qu'il la dépasse sur le jeu de test : ne tirez pas de conclusion d'un seul chiffre. Remarquez aussi que, pour tous les modèles, l'AUC de test est un peu supérieure à celle de validation croisée : en validation croisée, chaque modèle n'apprend que sur 80 % de l'entraînement (7 200 clients) ; le modèle final voit les 9 000, et les modèles flexibles profitent davantage de données supplémentaires (courbes d'apprentissage, section 1.3).
 2. **La comparaison appariée.** Pour savoir si l'avantage du boosting sur la régression logistique est **réel**, on ne compare pas deux intervalles de confiance isolés : on compare les deux modèles **sur les mêmes clients**. Pli par pli, le boosting gagne en moyenne 0,030 d'AUC (de 0,020 à 0,035 selon le pli). Sur le jeu de test, un **bootstrap apparié** (on rééchantillonne 400 fois les mêmes 3 000 clients et l'on recalcule la différence) donne un écart d'AUC de 0,037 avec un intervalle à 95 % de [0,025 ; 0,049]. Entre boosting et forêt, l'écart moyen est de 0,006 avec un intervalle [−0,001 ; 0,014]. Entre forêt et régression logistique, 0,030 [0,021 ; 0,042]. Un intervalle qui contient zéro signale une différence qu'on ne peut pas distinguer du hasard d'échantillonnage.
-3. **La perte logistique** (dernière colonne) juge les **probabilités** et non plus seulement le classement. Elle va ici dans le même sens que l'AUC : 0,244 pour le boosting, 0,258 pour l'arbre, 0,261 pour la forêt et 0,282 pour la régression logistique (plus c'est bas, mieux c'est). Un modèle peut cependant très bien **ordonner** les clients et mal **estimer** leur probabilité ; la perte seule ne dit pas si les probabilités annoncées sont fiables. Vérifier cela, et le corriger, est le sujet de la section 5.2.
+3. **La perte logistique** (dernière colonne) juge les **probabilités** et non plus seulement le classement. Là encore, le boosting est premier (0,244) et la régression logistique dernière (0,282 ; plus c'est bas, mieux c'est), mais l'arbre (0,258) passe juste devant la forêt (0,261), alors que son AUC est plus faible. Un modèle peut donc très bien **ordonner** les clients et mal **estimer** leur probabilité ; la perte seule ne dit pas si les probabilités annoncées sont fiables. Vérifier cela, et le corriger, est le sujet de la section 5.2.
 
 > 💡 **Pourquoi les arbres l'emportent ici.** L'écart d'AUC n'est pas une loi de la nature : il dépend des données. Dans la simulation, le risque de départ dépend de **seuils** et d'**interactions** (récence supérieure à 150 jours *et* satisfaction inférieure à 3,2 ; trois tickets au support *et* beaucoup de retours ; beaucoup de promotions *sans* programme de fidélité…) que la régression logistique ne sait pas écrire. Sur des données où les effets sont réguliers et sans interactions marquées, la régression logistique, bien réglée, aurait **égalé** le boosting. C'est pourquoi on la garde toujours comme **modèle de référence** (chapitre 1, section 1.4) : si le boosting ne la bat pas nettement, il ne vaut pas sa complexité.
 
@@ -702,7 +702,7 @@ Le modèle le plus intuitif qui soit : pour prédire un nouveau client, on cherc
 
 Le rapport moyen est de 0,02 en dimension 2, de 0,28 en dimension 10 et de 0,86 en dimension 500 : dans ce dernier cas, le voisin « le plus proche » est presque aussi loin que le plus lointain. Pour un k-NN, ajouter des variables **inutiles** noie les variables utiles.
 
-Sur la résiliation (45 colonnes après encodage), la validation croisée retient $k=$ 150 (AUC 0,849 ; avec $k=1$, seulement 0,643 : la variance). Sur le jeu de test, l'AUC est de 0,858, et de 0,839 sans mise à l'échelle. Le k-NN fait moins bien que les modèles précédents ici : trop de variables peu informatives, et une prédiction lente (il faut comparer le client à *tous* les autres).
+Sur la résiliation (49 colonnes après encodage), la validation croisée retient $k=$ 150 (AUC 0,849 ; avec $k=1$, seulement 0,643 : la variance). Sur le jeu de test, l'AUC est de 0,858, et de 0,839 sans mise à l'échelle. Le k-NN fait moins bien que les arbres, les forêts et le boosting ici : trop de variables peu informatives, et une prédiction lente (il faut comparer le client à *tous* les autres).
 
 ### 2.5.3 Bayes naïf
 
@@ -744,7 +744,7 @@ Le tableau du dessus récapitule les AUC de test : sur ces données, le boosting
 > - Le **k-NN** prédit par vote des $k$ plus proches voisins : $k$ règle le compromis biais-variance ; le **fléau de la dimension** le rend fragile quand les variables sont nombreuses.
 > - Le **Bayes naïf** suppose l'indépendance des variables à classe donnée : rapide et robuste pour classer, **mal calibré** pour estimer des probabilités.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.9 (SVM, k-NN, Bayes naïf face au boosting, et le fléau de la dimension), exercice 2.11 (Bayes naïf à la main).
+> 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.9 (k-NN face au boosting, et le fléau de la dimension), exercice 2.11 (Bayes naïf à la main).
 
 
 ## 2.6 ➕ Pour aller plus loin : CatBoost, stacking et blending
@@ -753,7 +753,7 @@ Le tableau du dessus récapitule les AUC de test : sur ces données, le boosting
 
 ### 2.6.1 CatBoost et le piège de l'encodage par la cible
 
-Comment donner une variable à beaucoup de modalités (la ville, le code d'un produit) à un modèle ? L'encodage par indicatrices crée autant de colonnes que de modalités. Une idée tentante : remplacer la modalité par la **moyenne de la cible** dans cette modalité (l'**encodage par la cible**, *target encoding*). La ville D devient « 0,17 », parce que 17 % des clients de la ville D sont partis.
+Comment donner une variable à beaucoup de modalités (la ville, le code d'un produit) à un modèle ? L'encodage par indicatrices crée autant de colonnes que de modalités. Une idée tentante : remplacer la modalité par la **moyenne de la cible** dans cette modalité (l'**encodage par la cible**, *target encoding*). La ville D devient « 0,11 », parce que 11 % des clients de la ville D sont partis.
 
 L'idée est excellente, **mais elle fuit** si on la calcule naïvement. La moyenne de la ville D contient la réponse du client lui-même : pour un client dont la ville ne compte que quelques clients, la valeur encodée *est* sa propre étiquette, à peine diluée. Le modèle apprend « une valeur élevée signifie parti » sur l'entraînement, où c'est vrai par construction, puis échoue sur de nouvelles données.
 
@@ -839,7 +839,7 @@ Le gain de l'empilement sur le meilleur modèle seul est ici de 0,002 d'AUC, ave
 > - Le **stacking** apprend la combinaison avec un méta-modèle, qui doit être entraîné sur des prédictions **hors pli**, jamais sur des prédictions faites sur les données d'entraînement.
 > - Les gains sont souvent minces ; comparez-les à leur **coût de complexité**.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.10 (encodage ordonné, CatBoost et empilement sans fuite), exercice 2.12 (blending et corrélation des erreurs).
+> 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.10 (encodage ordonné et empilement sans fuite), exercice 2.12 (blending et corrélation des erreurs).
 
 
 ## Bilan du chapitre 2

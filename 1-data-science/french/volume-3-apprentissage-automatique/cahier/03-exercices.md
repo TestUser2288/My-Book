@@ -6,7 +6,7 @@
 
 ### Préparation commune
 
-À exécuter une fois : elle charge les clients, prépare les sept variables de comportement (le montant en logarithme, puis centrage-réduction) et importe les outils. Les applications 3.1 à 3.3 et 3.5 à 3.8 la réutilisent.
+À exécuter une fois : elle charge les clients, prépare les sept variables de comportement (le montant en logarithme, puis centrage-réduction) et importe les outils. Toutes les applications la réutilisent. Exécutez les cellules dans l'ordre : l'application 3.6 reprend l'échantillon de 3.3, et les applications 3.7 et 3.8 reprennent les importations et les chiffres de 3.4.
 
 ```python
 import warnings
@@ -80,7 +80,7 @@ print({k: stabilite(Z, k) for k in (3, 4, 5, 6)})
 {3: (0.996, 0.004), 4: (0.986, 0.007), 5: (0.981, 0.016), 6: (0.964, 0.029)}
 ```
 
-**Étape 3 — Profils et utilité.** On retient $k=4$ et on regarde, pour chaque groupe, sa taille, deux variables de comportement et le départ à 90 jours (que la segmentation n'a pas vu).
+**Étape 3 — Profils et utilité.** On retient $k=4$ et on regarde, pour chaque groupe, sa taille, trois variables de comportement et le départ à 90 jours (que la segmentation n'a pas vu).
 
 ```python
 c["groupe"] = modeles[4].labels_
@@ -99,7 +99,7 @@ groupe
 3       0.374      2.276   91.661       0.158   0.110      57.801
 ```
 
-**Lecture.** Quatre profils nets. Le groupe 1 (30 % des clients) réunit les fidèles : $7{,}3$ commandes, récence de $39$ jours, départ à $1{,}0\ \%$, dépense à 6 mois de $168$ €. Le groupe 2 (14,5 %) réunit les dormants : $0{,}11$ commande, récence de $364$ jours, départ à $41{,}3\ \%$. Le groupe 0 est celui des chasseurs de promotions ($74{,}6\ \%$ des achats en promotion) et le groupe 3, le plus nombreux ($37{,}4\ \%$), celui des occasionnels réguliers. Stabilité (étape 2) : l'ARI moyen vaut $0{,}996$, $0{,}986$, $0{,}981$ et $0{,}964$ pour $k=3,\dots,6$ : tous ces découpages sont reproductibles, donc la stabilité ne départage pas $3$, $4$, $5$ et $6$.
+**Lecture.** Quatre profils nets. Le groupe 1 (30 % des clients) réunit les fidèles : $7{,}3$ commandes, récence de $39$ jours, départ à $1{,}0\ \%$, dépense à 6 mois de $168$ \$. Le groupe 2 (14,5 %) réunit les dormants : $0{,}11$ commande, récence de $364$ jours, départ à $41{,}3\ \%$. Le groupe 0 est celui des chasseurs de promotions ($74{,}6\ \%$ des achats en promotion) et le groupe 3, le plus nombreux ($37{,}4\ \%$), celui des occasionnels réguliers. Stabilité (étape 2) : l'ARI moyen vaut $0{,}996$, $0{,}986$, $0{,}981$ et $0{,}964$ pour $k=3,\dots,6$ : tous ces découpages sont reproductibles, donc la stabilité ne départage pas $3$, $4$, $5$ et $6$.
 
 **Pour aller plus loin.** Reprenez l'étape 1 avec `random_state=1` : les critères et le $k$ retenu changent-ils ? Recommencez avec seulement `age`, `recence_jours` et `nb_commandes_12m` : que deviennent les profils ?
 
@@ -107,7 +107,7 @@ groupe
 
 **Objectif.** Mesurer, avec `segment_vrai`, ce qui change l'ARI : le hasard de l'initialisation, l'échelle, la transformation du montant.
 
-**Étape 1 — Le hasard de l'initialisation.** Vingt graines, avec une seule initialisation par ajustement (`n_init=1`), puis avec dix.
+**Étape 1 — Le hasard de l'initialisation.** Vingt graines, avec une seule initialisation par ajustement (`n_init=1`), puis cinq graines avec dix initialisations.
 
 ```python
 def ari_graines(A, n_init, graines=range(20)):
@@ -145,7 +145,7 @@ robuste (log du montant)             ARI = 0.397   NMI = 0.498
 standardisation, montant brut        ARI = 0.354   NMI = 0.490
 ```
 
-**Lecture.** L'échelle pèse beaucoup plus que l'initialisation : l'ARI va de $0{,}354$ (montant brut) à $0{,}502$ (min-max). La standardisation ($0{,}487$) n'est pas la meilleure ici : le min-max fait légèrement mieux ($0{,}502$) et l'échelle **robuste** nettement moins bien ($0{,}397$), parce qu'elle ne réduit pas les valeurs extrêmes de `nb_promos_recues_12m` et de `recence_jours`. Il n'existe pas d'échelle universelle : **testez plusieurs préparations** et jugez-les avec les épreuves de 3.1.
+**Lecture.** L'échelle pèse beaucoup plus que l'initialisation : l'ARI va de $0{,}354$ (montant brut) à $0{,}502$ (min-max). La standardisation ($0{,}487$) n'est pas la meilleure ici : le min-max fait légèrement mieux ($0{,}502$) et l'échelle **robuste** nettement moins bien ($0{,}397$), parce qu'elle ne réduit pas les valeurs extrêmes de `nb_promos_recues_12m` et de `nb_commandes_12m`. Il n'existe pas d'échelle universelle : **testez plusieurs préparations** et jugez-les avec les épreuves de 3.1.
 
 ### Application 3.3 — La statistique de l'écart, écrite à la main (section 3.1.3)
 
@@ -189,7 +189,7 @@ boîte uniforme  gap = [0.838 0.806 1.011 1.122 1.177 1.207 1.2   1.217]  -> k r
 
 ### Application 3.4 — Réduire les chiffres manuscrits : ACP, noyau, NMF, projection aléatoire (sections 3.2.2 à 3.2.6)
 
-**Objectif.** Comparer cinq réductions à nombre de dimensions égal, par la précision d'un classifieur (5 plus proches voisins) en validation croisée. **Précaution** : la réduction fait partie du modèle ; on l'insère donc **dans** un `Pipeline`, pour qu'elle soit réajustée sur chaque pli d'entraînement.
+**Objectif.** Comparer cinq réductions à nombre de dimensions égal, par l'exactitude d'un classifieur (5 plus proches voisins) en validation croisée. **Précaution** : la réduction fait partie du modèle ; on l'insère donc **dans** un `Pipeline`, pour qu'elle soit réajustée sur chaque pli d'entraînement.
 
 ```python
 from sklearn.datasets import load_digits
@@ -221,7 +221,7 @@ ACP à noyau (rbf, gamma=0,02) 0.883 0.943 0.957 0.962
          projection aléatoire 0.586 0.757 0.905 0.934
 ```
 
-**Lecture.** À $m=40$, l'ACP, la SVD tronquée et l'ACP à noyau atteignent la même précision ($0{,}962$) ; pour $m=5$, l'ACP ($0{,}884$) et l'ACP à noyau ($0{,}883$) devancent la SVD tronquée ($0{,}844$), qui gaspille une direction sur la moyenne. La **NMF** plafonne à $0{,}851$ : sa contrainte de positivité rend les composantes lisibles, au prix d'une information moins bien conservée. La **projection aléatoire** est la plus faible en petite dimension ($0{,}586$ à $m=5$) mais rattrape son retard avec $m$ ($0{,}934$ à $40$) : conforme à Johnson–Lindenstrauss, qui demande beaucoup de dimensions.
+**Lecture.** À $m=40$, l'ACP, la SVD tronquée et l'ACP à noyau atteignent la même exactitude ($0{,}962$) ; pour $m=5$, l'ACP ($0{,}884$) et l'ACP à noyau ($0{,}883$) devancent la SVD tronquée ($0{,}844$), qui gaspille une direction sur la moyenne. La **NMF** plafonne à $0{,}851$ : sa contrainte de positivité rend les composantes lisibles, au prix d'une information moins bien conservée. La **projection aléatoire** est la plus faible en petite dimension ($0{,}586$ à $m=5$) mais rattrape son retard avec $m$ ($0{,}934$ à $40$) : conforme à Johnson–Lindenstrauss, qui demande beaucoup de dimensions.
 
 **Pour aller plus loin.** Faites varier `gamma` de l'ACP à noyau ($0{,}002$, $0{,}02$, $0{,}2$) : à partir de quelle valeur la méthode se dégrade-t-elle, et pourquoi ?
 
@@ -253,7 +253,7 @@ cercles | k-means : -0.001
    epsilon = 0.25  ARI pour min_samples = 3, 5, 10, 20 : [1.0, 1.0, 1.0, 1.0]
 ```
 
-**Lecture.** Sur les lunes comme sur les cercles, k-means échoue ($0{,}252$ et $-0{,}001$). DBSCAN réussit (ARI $\approx1$) dès que $\varepsilon$ est assez grand, mais la bonne valeur dépend de `min_samples` : sur les lunes, $\varepsilon=0{,}12$ convient pour $m\le10$ mais s'effondre à $m=20$ ($0{,}08$) ; sur les cercles, $\varepsilon=0{,}08$ avec $m=10$ donne $0{,}97$ alors que $m=20$ donne $0{,}01$. Un voisinage trop exigeant fait disparaître les points de bordure : plus $m$ est grand, plus il faut agrandir $\varepsilon$.
+**Lecture.** Sur les lunes comme sur les cercles, k-means échoue ($0{,}252$ et $-0{,}001$). DBSCAN réussit (ARI $\approx1$) dès que $\varepsilon$ est assez grand, mais la bonne valeur dépend de `min_samples` : sur les lunes, $\varepsilon=0{,}12$ convient pour $m\le10$ mais s'effondre à $m=20$ ($0{,}08$) ; sur les cercles, $\varepsilon=0{,}08$ avec $m=10$ donne $0{,}97$ alors que $m=20$ donne $0{,}01$. Un voisinage trop exigeant fait disparaître les points cœurs : plus $m$ est grand, plus il faut agrandir $\varepsilon$.
 
 ```python
 for nom, (A, y) in jeux.items():
@@ -312,7 +312,7 @@ sklearn (tol=1e-9, 132 tours)           : mu = [0.386 4.157] sd = [1.186 0.917] 
 EM écrit à la main, 2 000 tours         : mu = [0.387 4.157]
 ```
 
-**Lecture.** À 40 tours, le EM écrit à la main donne $\mu=(0{,}358\,;\,4{,}135)$ et la vraisemblance ne baisse jamais, comme la théorie le garantit. La bibliothèque donne $(0{,}331\,;\,4{,}115)$ avec sa tolérance par défaut (elle s'arrête après trois tours, dès que l'amélioration passe sous $10^{-3}$) ; avec `tol=1e-9`, elle converge vers $\mu=(0{,}386\,;\,4{,}157)$, **exactement ce que donne notre EM après 2 000 tours** $(0{,}387\,;\,4{,}157)$. Les vraies valeurs étaient $0$ et $4$ : l'estimation est correcte, avec l'erreur d'un échantillon de 100 points. Pour le BIC sur les clients (étape 3), la chute est forte de $k=3$ à $k=4$ ($31\,244\to28\,484$), puis lente ; le minimum est atteint à $k=7$ ($27\,577$) sur ce sous-échantillon de 3 000 clients : le BIC ne désigne pas le même nombre que les critères de 3.1, ce qui illustre à nouveau qu'**un critère n'est pas une vérité**.
+**Lecture.** À 40 tours, le EM écrit à la main donne $\mu=(0{,}358\,;\,4{,}135)$ et la vraisemblance ne baisse jamais, comme la théorie le garantit. La bibliothèque donne $(0{,}331\,;\,4{,}115)$ avec sa tolérance par défaut (elle s'arrête après trois tours, dès que l'amélioration passe sous $10^{-3}$) ; avec `tol=1e-9`, elle converge vers $\mu=(0{,}386\,;\,4{,}157)$, **soit, à un millième près, ce que donne notre EM après 2 000 tours** $(0{,}387\,;\,4{,}157)$. Les vraies valeurs étaient $0$ et $4$ : l'estimation est correcte, avec l'erreur d'un échantillon de 100 points. Pour le BIC sur les clients (étape 3), la chute est forte de $k=3$ à $k=4$ ($31\,244\to28\,484$), puis lente ; le minimum est atteint à $k=7$ ($27\,577$) sur ce sous-échantillon de 3 000 clients : le BIC ne désigne pas le même nombre que les critères de 3.1, ce qui illustre à nouveau qu'**un critère n'est pas une vérité**.
 
 **Étape 3 — BIC sur les clients.** On ajuste des mélanges à covariance complète, de 1 à 8 composantes, sur les 3 000 clients de l'application 3.3.
 
@@ -335,7 +335,7 @@ for k in range(1, 9):
 
 ### Application 3.7 — t-SNE et UMAP : perplexité, voisins, fiabilité (sections 3.4.1 à 3.4.4)
 
-**Objectif.** Mesurer l'effet des hyperparamètres sur la fiabilité et sur la précision d'un classifieur entraîné sur les coordonnées du dessin. On travaille sur 600 chiffres pour que le calcul reste court.
+**Objectif.** Mesurer l'effet des hyperparamètres sur la fiabilité et sur l'exactitude d'un classifieur entraîné sur les coordonnées du dessin. On travaille sur 600 chiffres pour que le calcul reste court.
 
 ```python
 from sklearn.manifold import TSNE, trustworthiness
@@ -346,25 +346,25 @@ def bilan(E):
     return round(trustworthiness(Xs, E, n_neighbors=10), 3), round(cross_val_score(KNeighborsClassifier(5), E, ys, cv=5).mean(), 3)
 lignes = []
 for perp in (5, 30, 60):
-    lignes.append({"méthode": f"t-SNE, perplexité {perp}", "fiabilité, précision": bilan(TSNE(2, perplexity=perp, random_state=0, init="pca").fit_transform(Xs))})
+    lignes.append({"méthode": f"t-SNE, perplexité {perp}", "fiabilité, exactitude": bilan(TSNE(2, perplexity=perp, random_state=0, init="pca").fit_transform(Xs))})
 for nv in (5, 15, 40):
-    lignes.append({"méthode": f"UMAP, {nv} voisins", "fiabilité, précision": bilan(umap.UMAP(n_neighbors=nv, random_state=0).fit_transform(Xs))})
+    lignes.append({"méthode": f"UMAP, {nv} voisins", "fiabilité, exactitude": bilan(umap.UMAP(n_neighbors=nv, random_state=0).fit_transform(Xs))})
 print(pd.DataFrame(lignes).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-             méthode fiabilité, précision
- t-SNE, perplexité 5       (0.984, 0.985)
-t-SNE, perplexité 30        (0.985, 0.97)
-t-SNE, perplexité 60       (0.984, 0.975)
-     UMAP, 5 voisins       (0.982, 0.982)
-    UMAP, 15 voisins       (0.983, 0.968)
-    UMAP, 40 voisins       (0.983, 0.962)
+             méthode fiabilité, exactitude
+ t-SNE, perplexité 5        (0.984, 0.985)
+t-SNE, perplexité 30         (0.985, 0.97)
+t-SNE, perplexité 60        (0.984, 0.975)
+     UMAP, 5 voisins        (0.982, 0.982)
+    UMAP, 15 voisins        (0.983, 0.968)
+    UMAP, 40 voisins        (0.983, 0.962)
 ```
 
-**Lecture.** La fiabilité est quasi identique partout ($0{,}982$ à $0{,}985$) : tous les réglages conservent bien les voisinages. La précision, elle, est la plus haute pour les plus petits voisinages ($0{,}985$ pour t-SNE à perplexité $5$ contre $0{,}970$ à $30$ et $0{,}975$ à $60$ ; $0{,}982$ pour UMAP à $5$ voisins, puis $0{,}968$ et $0{,}962$ à $15$ et $40$) : un petit voisinage sépare mieux les classes **sur le dessin** même si la structure globale est moins bien rendue. Rappel : ces précisions sont optimistes (plongement transductif).
+**Lecture.** La fiabilité est quasi identique partout ($0{,}982$ à $0{,}985$) : tous les réglages conservent bien les voisinages. L'exactitude, elle, est la plus haute pour les plus petits voisinages ($0{,}985$ pour t-SNE à perplexité $5$ contre $0{,}970$ à $30$ et $0{,}975$ à $60$ ; $0{,}982$ pour UMAP à $5$ voisins, puis $0{,}968$ et $0{,}962$ à $15$ et $40$) : un petit voisinage sépare mieux les classes **sur le dessin** même si la structure globale est moins bien rendue. Rappel : ces exactitudes sont optimistes (plongement transductif).
 
-**Mise en garde.** La précision d'un classifieur sur les coordonnées d'un dessin est **optimiste** : le plongement a vu **toutes** les données, y compris celles du pli de test (c'est un plongement *transductif*). Pour une mesure honnête, ajustez UMAP sur le pli d'entraînement seulement et projetez le pli de test avec `transform`.
+**Mise en garde.** L'exactitude d'un classifieur sur les coordonnées d'un dessin est **optimiste** : le plongement a vu **toutes** les données, y compris celles du pli de test (c'est un plongement *transductif*). Pour une mesure honnête, ajustez UMAP sur le pli d'entraînement seulement et projetez le pli de test avec `transform`.
 
 ### Application 3.8 — Réduire avant de classer : un pipeline sur les clients (section 3.2.8)
 
@@ -425,11 +425,11 @@ Quel $k$ retient la règle « plus petit $k$ tel que $\mathrm{Gap}(k)\ge\mathrm{
 
 ### Exercice 3.6 ⭐ — Part de variance et erreur de reconstruction (section 3.2.2)
 
-Les valeurs propres de la matrice de corrélation de six variables sont $4{,}2\,;\,2{,}1\,;\,0{,}9\,;\,0{,}5\,;\,0{,}2\,;\,0{,}1$. Quelle part de variance gardent $1$, $2$, $3$ composantes ? Combien de composantes pour garder au moins $90\ \%$ ? Quelle est l'erreur relative de reconstruction avec $2$ composantes ?
+Les valeurs propres de la matrice de covariance de six variables sont $4{,}2\,;\,2{,}1\,;\,0{,}9\,;\,0{,}5\,;\,0{,}2\,;\,0{,}1$. Quelle part de variance gardent $1$, $2$, $3$ composantes ? Combien de composantes pour garder au moins $90\ \%$ ? Quelle est l'erreur relative de reconstruction avec $2$ composantes ?
 
 ### Exercice 3.7 ⭐⭐ — Le lemme de Johnson–Lindenstrauss en chiffres (section 3.2.6)
 
-On a $n=10\,000$ observations décrites par $p=50\,000$ variables. Quelle dimension $k$ garantit, d'après la borne du livre, une conservation des distances à $\pm\varepsilon$ pour $\varepsilon=0{,}25$ puis $\varepsilon=0{,}1$ ? Commentez le résultat par rapport à $p$ et à $n$.
+On a $n=10\,000$ observations décrites par $p=50\,000$ variables. Quelle dimension $k$ garantit, d'après la borne du livre, une conservation des distances au carré à $\pm\varepsilon$ pour $\varepsilon=0{,}25$ puis $\varepsilon=0{,}1$ ? Commentez le résultat par rapport à $p$ et à $n$.
 
 ### Exercice 3.8 ⭐⭐⭐ — La concentration des distances, démontrée (section 3.2.1)
 
@@ -449,7 +449,7 @@ Quatre valeurs $0\,;\,2\,;\,3\,;\,6$, un mélange de deux lois normales de même
 
 ### Exercice 3.12 ⭐⭐ — La perplexité de t-SNE (section 3.4.1)
 
-La probabilité de choisir comme voisin chacun des quatre voisins d'un point est $(0{,}5\,;\,0{,}25\,;\,0{,}125\,;\,0{,}125)$. (a) Calculez son entropie en bits puis sa perplexité. (b) Quelle est la perplexité d'une loi uniforme sur $m$ voisins ? (c) Interprétez : que signifie « choisir la perplexité $30$ » ?
+La probabilité de choisir comme voisin chacun des quatre voisins d'un point est 0,5, 0,25, 0,125 et 0,125. (a) Calculez son entropie en bits puis sa perplexité. (b) Quelle est la perplexité d'une loi uniforme sur $m$ voisins ? (c) Interprétez : que signifie « choisir la perplexité $30$ » ?
 
 ## Corrigés
 
@@ -509,7 +509,7 @@ print(round(adjusted_rand_score(vrai, trouve), 3), M.max(axis=1).sum() / M.sum()
 
 ### Corrigé 3.4
 
-*Preuve.* Soit $(C_1,\dots,C_k;\boldsymbol\mu_1,\dots,\boldsymbol\mu_k)$ une solution optimale à $k$ groupes, d'inertie $W_k^*$. Si un groupe contient au moins deux points distincts, on en retire un point $\mathbf x$ du groupe $j$ pour en faire un groupe à lui seul, de centre $\mathbf x$ : l'inertie de ce point devient $0$, et celle du groupe $j$, recalculée avec sa nouvelle moyenne, ne peut pas augmenter (la moyenne minimise la somme des carrés). On obtient une partition à $k+1$ groupes d'inertie $\le W_k^*$, donc $W_{k+1}^*\le W_k^*$. Au maximum ($k=n$), l'inertie est nulle. *Conséquence* : minimiser l'inertie sur $k$ conduirait toujours à prendre $k$ le plus grand possible ; elle ne peut servir qu'à repérer un **coude**, ou doit être remplacée par un critère qui pénalise $k$.
+*Preuve.* Soit $(C_1,\dots,C_k;\boldsymbol\mu_1,\dots,\boldsymbol\mu_k)$ une solution optimale à $k$ groupes, d'inertie $W_k^*$. Si aucun groupe ne contient deux points distincts, $W_k^*=0$ et il n'y a rien à démontrer. Sinon, un groupe contient au moins deux points distincts ; on en retire un point $\mathbf x$ du groupe $j$ pour en faire un groupe à lui seul, de centre $\mathbf x$ : l'inertie de ce point devient $0$, et celle du groupe $j$, recalculée avec sa nouvelle moyenne, ne peut pas augmenter (la moyenne minimise la somme des carrés). On obtient une partition à $k+1$ groupes d'inertie $\le W_k^*$, donc $W_{k+1}^*\le W_k^*$. Au maximum ($k=n$), l'inertie est nulle. *Conséquence* : minimiser l'inertie sur $k$ conduirait toujours à prendre $k$ le plus grand possible ; elle ne peut servir qu'à repérer un **coude**, ou doit être remplacée par un critère qui pénalise $k$.
 
 ```python
 print([round(KMeans(k, n_init=5, random_state=0).fit(Z).inertia_) for k in range(1, 9)])
@@ -525,7 +525,7 @@ Règle : $k=1$ : $0\ge0{,}30-0{,}01$ ? non. $k=2$ : $0{,}30\ge0{,}62-0{,}01$ ? n
 
 ### Corrigé 3.6
 
-Somme des valeurs propres : $8$ (six variables standardisées). Part de variance : $1$ composante : $4{,}2/8=52{,}5\ \%$ ; $2$ : $6{,}3/8=78{,}75\ \%$ ; $3$ : $7{,}2/8=90\ \%$. Il faut donc **3** composantes pour au moins $90\ \%$. Erreur relative de reconstruction avec $2$ composantes : $1-0{,}7875=0{,}2125$, soit $21{,}25\ \%$ (théorème d'Eckart–Young).
+Somme des valeurs propres : $8$ (la variance totale). Part de variance : $1$ composante : $4{,}2/8=52{,}5\ \%$ ; $2$ : $6{,}3/8=78{,}75\ \%$ ; $3$ : $7{,}2/8=90\ \%$. Il faut donc **3** composantes pour au moins $90\ \%$. Erreur relative de reconstruction avec $2$ composantes : $1-0{,}7875=0{,}2125$, soit $21{,}25\ \%$ (théorème d'Eckart–Young).
 
 ```python
 vp = np.array([4.2, 2.1, 0.9, 0.5, 0.2, 0.1]); print(np.cumsum(vp) / vp.sum())
@@ -537,7 +537,7 @@ vp = np.array([4.2, 2.1, 0.9, 0.5, 0.2, 0.1]); print(np.cumsum(vp) / vp.sum())
 
 ### Corrigé 3.7
 
-$k\ge4\ln n/(\varepsilon^2/2-\varepsilon^3/3)$ avec $\ln10\,000\approx9{,}21$. Pour $\varepsilon=0{,}25$ : dénominateur $0{,}03125-0{,}00521=0{,}02604$, donc $k\ge1\,415$ (la bibliothèque donne $1\,414$, par arrondi). Pour $\varepsilon=0{,}1$ : $0{,}005-0{,}00033=0{,}00467$, donc $k\ge7\,894$. On passe de $50\,000$ variables à environ $1\,400$ (réduction par 35) pour $\pm25\ \%$ sur les distances, mais à $7\,900$ (réduction par 6) pour $\pm10\ \%$. La borne ne dépend pas de $p$, et seulement logarithmiquement de $n$ : elle est précieuse quand $p$ est énorme, mais elle devient **moins que triviale** quand $\varepsilon$ est petit.
+$k\ge4\ln n/(\varepsilon^2/2-\varepsilon^3/3)$ avec $\ln10\,000\approx9{,}21$. Pour $\varepsilon=0{,}25$ : dénominateur $0{,}03125-0{,}00521=0{,}02604$, donc $k\ge1\,415$ (la bibliothèque donne $1\,414$, car elle tronque). Pour $\varepsilon=0{,}1$ : $0{,}005-0{,}00033=0{,}00467$, donc $k\ge7\,895$ (la bibliothèque donne $7\,894$). On passe de $50\,000$ variables à environ $1\,400$ (réduction par 35) pour $\pm25\ \%$ sur les distances au carré, mais à $7\,900$ (réduction par 6) pour $\pm10\ \%$. La borne ne dépend pas de $p$, et seulement logarithmiquement de $n$ : elle est précieuse quand $p$ est énorme, mais elle devient **moins que triviale** quand $\varepsilon$ est petit.
 
 ```python
 from sklearn.random_projection import johnson_lindenstrauss_min_dim
@@ -593,7 +593,7 @@ print(g.round(4), (G * xx[:, None]).sum(0) / G.sum(0), G.sum(0) / 4)
 
 ### Corrigé 3.11
 
-(a) $q=Kp+K\dfrac{p(p+1)}2+(K-1)$ : $p=7$ donne $K\times(7+28)+(K-1)=35K+K-1=36K-1$ : $q=143$ pour $K=4$, $q=179$ pour $K=5$. (b) $\ln n=\ln12\,000\approx9{,}393$. $\mathrm{BIC}_4=105\,000+143\times9{,}393\approx106\,343$ ; $\mathrm{BIC}_5=102\,600+179\times9{,}393\approx104\,281$ : le BIC retient $K=5$. (c) Il faut $-2\Delta\ln\hat L>(179-143)\ln n$, soit $\Delta\ln\hat L>36\times9{,}393/2\approx169$ : le passage à $K=5$ doit gagner **au moins 169 unités** de log-vraisemblance. Ici, le gain est de $1\,200$ : très au-delà du seuil.
+(a) $q=Kp+K\dfrac{p(p+1)}2+(K-1)$ : $p=7$ donne $K\times(7+28)+(K-1)=35K+K-1=36K-1$ : $q=143$ pour $K=4$, $q=179$ pour $K=5$. (b) $\ln n=\ln12\,000\approx9{,}393$. $\mathrm{BIC}_4=105\,000+143\times9{,}393\approx106\,343$ ; $\mathrm{BIC}_5=102\,600+179\times9{,}393\approx104\,281$ : le BIC retient $K=5$. (c) Il faut $2\Delta\ln\hat L>(179-143)\ln n$, soit $\Delta\ln\hat L>36\times9{,}393/2\approx169$ : le passage à $K=5$ doit gagner **au moins 169 unités** de log-vraisemblance. Ici, le gain est de $1\,200$ : très au-delà du seuil.
 
 ```python
 n = 12000

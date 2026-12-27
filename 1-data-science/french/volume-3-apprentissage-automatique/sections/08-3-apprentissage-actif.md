@@ -79,7 +79,7 @@ vote (4, 1) entropie 0.5
 vote (3, 2) entropie 0.673
 ```
 
-Lequel choisir ? La **marge** vise précisément la **frontière de décision** : un point dont deux classes sont à égalité est exactement un point qui déplacerait la frontière si on connaissait sa vraie classe. Quand il y a beaucoup de classes (10 chiffres), l'entropie peut au contraire être élevée pour un point que le modèle sait assigner à deux ou trois candidats parmi dix : une partie de l'étiquette « achetée » est gaspillée sur des classes sans rapport. Nous le vérifierons en 8.3.5.
+Lequel choisir ? La **marge** vise précisément la **frontière de décision** : un point dont deux classes sont à égalité est exactement un point qui déplacerait la frontière si on connaissait sa vraie classe. Quand il y a beaucoup de classes (10 chiffres), l'entropie peut au contraire être élevée simplement parce que de petites probabilités sont dispersées sur beaucoup de classes peu plausibles, même si le modèle hésite à peine sur la meilleure : une partie de l'étiquette « achetée » est gaspillée sur des classes sans rapport. Nous comparerons les critères en 8.3.5.
 
 ### 8.3.3 Le comité de modèles
 
@@ -111,7 +111,7 @@ Ici, la similarité est le cosinus de l'angle entre deux vecteurs, et $\beta=1$.
 
 ### 8.3.5 Comparer les stratégies
 
-Comparons six stratégies sur les **chiffres manuscrits**, avec le protocole de 8.1.5 : le même jeu initial de 10 images tirées au hasard pour toutes les stratégies, 10 tirages différents, lots de 10 images, jusqu'à 150 étiquettes, précision mesurée sur le jeu de test de 450 images. Le modèle est la régression logistique.
+Comparons six stratégies sur les **chiffres manuscrits**, avec le protocole de 8.1.5 : le même jeu initial de 10 images tirées au hasard pour toutes les stratégies, 10 tirages différents, lots de 10 images, jusqu'à 150 étiquettes, exactitude mesurée sur le jeu de test de 450 images. Le modèle est la régression logistique.
 
 ```python hide
 strats = ["aleatoire", "incertitude", "marge", "entropie", "comite", "densite"]
@@ -132,7 +132,7 @@ print("marge - aléatoire à 60 étiquettes : moyenne", round(d60.mean(), 3), "|
 for st in strats:
     m = cb[st].mean(axis=0)
     atteint = [b for b, v in zip(pts, m) if v >= 0.90]
-    print(st, "premier budget avec précision moyenne >= 0,90 :", atteint[0] if atteint else "non atteint")
+    print(st, "premier budget avec exactitude moyenne >= 0,90 :", atteint[0] if atteint else "non atteint")
 print("sd à 60 étiquettes :", {st: round(cb[st][:, pts.index(60)].std(), 3) for st in strats})
 
 fig, ax = plt.subplots(figsize=(7.8, 4.6))
@@ -145,7 +145,7 @@ for st in strats:
     c, nom, lw = styles[st]
     ax.plot(pts, cb[st].mean(axis=0), "-", color=c, lw=lw, label=nom)
 ax.set_xlabel("nombre d'étiquettes demandées (au total)")
-ax.set_ylabel("précision sur le jeu de test")
+ax.set_ylabel("exactitude sur le jeu de test")
 ax.set_ylim(0.3, 1.0)
 ax.legend(frameon=False, loc="lower right", ncol=2)
 ax.set_title("Chiffres manuscrits : six façons de choisir les images à étiqueter")
@@ -161,19 +161,19 @@ entropie     0.576 0.755 0.864 0.917
 comite       0.655 0.833 0.898 0.931
 densite      0.527 0.718 0.842 0.901
 marge - aléatoire à 60 étiquettes : moyenne 0.072 | tirages où la marge gagne : 10 sur 10
-aleatoire premier budget avec précision moyenne >= 0,90 : 130
-incertitude premier budget avec précision moyenne >= 0,90 : 100
-marge premier budget avec précision moyenne >= 0,90 : 80
-entropie premier budget avec précision moyenne >= 0,90 : 140
-comite premier budget avec précision moyenne >= 0,90 : 110
-densite premier budget avec précision moyenne >= 0,90 : 150
+aleatoire premier budget avec exactitude moyenne >= 0,90 : 130
+incertitude premier budget avec exactitude moyenne >= 0,90 : 100
+marge premier budget avec exactitude moyenne >= 0,90 : 80
+entropie premier budget avec exactitude moyenne >= 0,90 : 140
+comite premier budget avec exactitude moyenne >= 0,90 : 110
+densite premier budget avec exactitude moyenne >= 0,90 : 150
 sd à 60 étiquettes : {'aleatoire': np.float64(0.048), 'incertitude': np.float64(0.034), 'marge': np.float64(0.014), 'entropie': np.float64(0.04), 'comite': np.float64(0.045), 'densite': np.float64(0.064)}
 figure : ch08-actif-chiffres.png
 ```
 
-![Précision sur le jeu de test des chiffres manuscrits selon le nombre d'étiquettes demandées, pour six stratégies de choix (moyenne sur 10 tirages ; bandes : écart-type pour le tirage au hasard et pour la marge). La marge domine nettement ; l'entropie et l'entropie pondérée par la densité font moins bien que le tirage au hasard.](figures/ch08-actif-chiffres.png)
+![Exactitude sur le jeu de test des chiffres manuscrits selon le nombre d'étiquettes demandées, pour six stratégies de choix (moyenne sur 10 tirages ; bandes : écart-type pour le tirage au hasard et pour la marge). La marge domine nettement ; l'entropie et l'entropie pondérée par la densité font moins bien que le tirage au hasard.](figures/ch08-actif-chiffres.png)
 
-| Stratégie | 30 étiquettes | 60 | 100 | 150 | Premier budget où la précision moyenne atteint 0,90 |
+| Stratégie | 30 étiquettes | 60 | 100 | 150 | Premier budget où l'exactitude moyenne atteint 0,90 |
 |---|---:|---:|---:|---:|---:|
 | Aléatoire | 0,673 | 0,815 | 0,890 | 0,919 | 130 |
 | Incertitude | 0,607 | 0,808 | 0,901 | 0,938 | 100 |
@@ -184,9 +184,9 @@ figure : ch08-actif-chiffres.png
 
 Que lit-on ?
 
-- **La marge est la grande gagnante.** À 60 étiquettes, elle dépasse le tirage au hasard de **7 points** (0,886 contre 0,815), et elle le dépasse dans **les 10 tirages**. Elle atteint 0,90 de précision avec **80 étiquettes**, contre **130** pour le tirage au hasard : **38 % d'étiquettes en moins**. Elle est aussi plus **régulière** : l'écart-type d'un tirage à l'autre à 60 étiquettes est de 0,014, contre 0,048 pour le tirage au hasard.
-- **Plusieurs stratégies sont pires que le hasard au début.** Avec 30 étiquettes, la confiance minimale (0,607), l'entropie (0,576) et l'entropie pondérée par la densité (0,527) sont **en dessous** du tirage aléatoire (0,673). La confiance minimale passe devant le hasard aux points de contrôle de 100 et 150 étiquettes (0,901 contre 0,890, puis 0,938 contre 0,919) ; l'entropie ne le dépasse jamais dans cette fenêtre (0,917 contre 0,919 à 150).
-- **Le comité se place entre les deux** : un peu meilleur que le hasard à 60 étiquettes (0,833 contre 0,815), mais loin de la marge, au prix de cinq entraînements par tour.
+- **La marge est la grande gagnante.** À 60 étiquettes, elle dépasse le tirage au hasard de **7 points** (0,886 contre 0,815), et elle le dépasse dans **les 10 tirages**. Elle atteint 0,90 d'exactitude avec **80 étiquettes**, contre **130** pour le tirage au hasard : **38 % d'étiquettes en moins**. Elle est aussi plus **régulière** : l'écart-type d'un tirage à l'autre à 60 étiquettes est de 0,014, contre 0,048 pour le tirage au hasard.
+- **Plusieurs stratégies sont pires que le hasard au début.** Avec 30 étiquettes, la confiance minimale (0,607), l'entropie (0,576) et l'entropie pondérée par la densité (0,527) sont **en dessous** du tirage aléatoire (0,673), et le comité aussi, de peu (0,655). La confiance minimale passe devant le hasard aux points de contrôle de 100 et 150 étiquettes (0,901 contre 0,890, puis 0,938 contre 0,919) ; l'entropie ne le dépasse jamais dans cette fenêtre (0,917 contre 0,919 à 150).
+- **Le comité se place ensuite entre les deux** : un peu meilleur que le hasard à 60 étiquettes (0,833 contre 0,815), mais loin de la marge, au prix de cinq entraînements par tour.
 - **La densité n'aide pas ici.** L'entropie pondérée par la densité est la **moins bonne** de toutes. Les chiffres manuscrits n'ont presque pas de valeurs aberrantes : le garde-fou coûte plus qu'il ne rapporte. Sur des données bruitées, le verdict pourrait s'inverser.
 
 > ⚠️ **Pourquoi un critère raisonnable peut-il perdre contre le hasard ?** Au début, le modèle n'a vu que quelques images de quelques chiffres. Ses « incertitudes » sont celles d'un modèle ignorant : l'entropie sur dix classes, par exemple, est élevée pour *presque* toute image qui n'est pas proche d'un exemple connu, c'est-à-dire pour beaucoup d'images très différentes, sans que cela dise lesquelles seraient les plus instructives. C'est une explication plausible, que ces expériences ne démontrent pas ; ce qui est établi, c'est le classement, mesuré sur les mêmes tirages. Retenez surtout qu'**il faut mesurer** : aucune stratégie n'est sûre de battre le hasard.
@@ -205,7 +205,7 @@ for s in range(10):
     r = np.random.default_rng(500 + s); i2 = o.tirer_etiquettes(yp, 10, r)
     acc_alea.append(LogisticRegression(max_iter=2000).fit(Xp[i2], yp[i2]).score(Xt, yt))
 print("classes couvertes par 10 étiquettes aléatoires :", round(couv_alea, 2), "| par 10 médoïdes :", round(np.mean(couv_med), 2))
-print("précision avec 10 étiquettes : aléatoire", round(np.mean(acc_alea), 3), "| médoïdes", round(np.mean(acc_med), 3))
+print("exactitude avec 10 étiquettes : aléatoire", round(np.mean(acc_alea), 3), "| médoïdes", round(np.mean(acc_med), 3))
 res_i = {}
 for nom_i in ("aleatoire", "medoides"):
     R = []
@@ -219,7 +219,7 @@ print("probabilité qu'un tirage de 10 clients ne contienne aucun résiliateur :
 <!--sortie-->
 ```text
 classes couvertes par 10 étiquettes aléatoires : 6.54 | par 10 médoïdes : 9.2
-précision avec 10 étiquettes : aléatoire 0.374 | médoïdes 0.713
+exactitude avec 10 étiquettes : aléatoire 0.374 | médoïdes 0.713
 marge, démarrage aléatoire : [0.374 0.744 0.886 0.928] | démarrage médoïdes : [0.713 0.781 0.887 0.926]
 probabilité qu'un tirage de 10 clients ne contienne aucun résiliateur : 0.22
 ```
@@ -228,7 +228,7 @@ probabilité qu'un tirage de 10 clients ne contienne aucun résiliateur : 0.22
 
 Deux enseignements.
 
-**1. L'apprentissage actif aide, modestement.** À 400 étiquettes, l'AUC est de **0,845** pour la confiance minimale et **0,843** pour le comité, contre **0,827** au hasard. Pour atteindre 0,80 d'AUC, il faut **200** étiquettes au hasard mais **140** avec l'une ou l'autre stratégie active (30 % de moins). La densité, ici encore, n'aide pas (180 étiquettes).
+**1. L'apprentissage actif aide, modestement.** À 400 étiquettes, l'AUC est de **0,845** pour la confiance minimale et **0,843** pour le comité, contre **0,827** au hasard. Pour atteindre 0,80 d'AUC, il faut **200** étiquettes au hasard mais **140** avec l'une ou l'autre stratégie active (30 % de moins). La densité, ici encore, n'aide guère (180 étiquettes, et seulement 0,821 à 400).
 
 **2. Mais le jeu étiqueté n'est plus représentatif, et ses probabilités non plus.** Le graphique de droite le montre : parmi les 400 clients étiquetés par la stratégie d'incertitude, **38 %** résilient, alors que le taux réel est de **14 %**. Normal : en demandant les clients « frontière », on est tombé sur beaucoup de cas intermédiaires. Le tirage au hasard, lui, reste fidèle (14,5 %). Conséquence concrète sur les **probabilités prédites** : la probabilité moyenne de résiliation prédite sur le jeu de test est de **0,078** pour le modèle actif, alors que la vérité est **0,14** : le modèle **sous-estime** le risque de 44 %. Celui entraîné au hasard donne 0,142. L'ordre des clients (l'AUC) est meilleur ; les **niveaux** de probabilité, eux, sont faux.
 
@@ -243,9 +243,9 @@ Essayons la règle 3 : on fait étiqueter **300 clients de plus, au hasard**, et
 
 Reste la question du **premier lot**. Un modèle sans données ne sait pas ce qu'il ignore. Deux phénomènes se combinent.
 
-**Il manque des classes.** Sur les chiffres, 10 images tirées au hasard ne couvrent en moyenne que **6,5 chiffres sur 10** ; le modèle ne peut tout simplement pas prédire les classes qu'il n'a jamais vues, et sa précision initiale n'est que de **0,37**. Sur les clients, la probabilité qu'un tirage de 10 clients ne contienne **aucun résiliateur** est de $0{,}86^{10}\approx0{,}22$ : l'entraînement échouerait une fois sur cinq.
+**Il manque des classes.** Sur les chiffres, 10 images tirées au hasard ne couvrent en moyenne que **6,5 chiffres sur 10** ; le modèle ne peut tout simplement pas prédire les classes qu'il n'a jamais vues, et son exactitude initiale n'est que de **0,37**. Sur les clients, la probabilité qu'un tirage de 10 clients ne contienne **aucun résiliateur** est de $0{,}86^{10}\approx0{,}22$ : l'entraînement échouerait une fois sur cinq.
 
-**Une parade simple : des médoïdes.** On regroupe d'abord les données non étiquetées avec les k-means (volume II, section 3.3), puis on fait étiqueter, pour chaque groupe, l'image **la plus proche de son centre** (le *médoïde*). Avec 10 groupes sur les chiffres, les 10 médoïdes couvrent en moyenne **9,2 chiffres** et donnent une précision de départ de **0,71**, contre 0,37 pour 10 étiquettes au hasard.
+**Une parade simple : des médoïdes.** On regroupe d'abord les données non étiquetées avec les k-means (volume II, section 3.3), puis on fait étiqueter, pour chaque groupe, l'image **la plus proche de son centre** (le *médoïde*). Avec 10 groupes sur les chiffres, les 10 médoïdes couvrent en moyenne **9,2 chiffres** et donnent une exactitude de départ de **0,71**, contre 0,37 pour 10 étiquettes au hasard.
 
 ```python hide
 from sklearn.metrics import brier_score_loss
@@ -331,55 +331,55 @@ Mais la suite est plus nuancée. Si l'on poursuit ensuite avec la stratégie de 
 
 ### 8.3.8 Combien ça rapporte ?
 
-L'apprentissage actif n'est pas gratuit : il faut un système capable de **réentraîner** et de **servir** des questions à des annotateurs qui attendent, et chaque tour est un aller-retour. Pour savoir s'il en vaut la peine, on raisonne en **euros**.
+L'apprentissage actif n'est pas gratuit : il faut un système capable de **réentraîner** et de **servir** des questions à des annotateurs qui attendent, et chaque tour est un aller-retour. Pour savoir s'il en vaut la peine, on raisonne en **dollars**.
 
-**Hypothèses de calcul** (inventées pour l'illustration, à remplacer par vos coûts réels) : faire étiqueter une image de chiffre coûte **0,40 €** ; faire étiqueter un client (par un appel) coûte **4 €**.
+**Hypothèses de calcul** (inventées pour l'illustration, à remplacer par vos coûts réels) : faire étiqueter une image de chiffre coûte **0,40 \$** ; faire étiqueter un client (par un appel) coûte **4 \$**.
 
 ```python hide
 m_alea = cb["aleatoire"].mean(axis=0); m_marge = cb["marge"].mean(axis=0)
 b_alea = next(b for b, v in zip(pts, m_alea) if v >= 0.90) if (m_alea >= 0.90).any() else None
 b_marge = next(b for b, v in zip(pts, m_marge) if v >= 0.90)
-print("chiffres, précision >= 0,90 : aléatoire", b_alea, "| marge", b_marge)
+print("chiffres, exactitude >= 0,90 : aléatoire", b_alea, "| marge", b_marge)
 Ma = cc["aleatoire"].mean(axis=0)[:, 1]; Mi = cc["incertitude"].mean(axis=0)[:, 1]
 ba = next((b for b, v in zip(pts_c, Ma) if v >= 0.80), None); bi = next((b for b, v in zip(pts_c, Mi) if v >= 0.80), None)
 print("clients, AUC >= 0,80 : aléatoire", ba, "| incertitude", bi)
-print("gain de précision par tranche de 10 étiquettes (aléatoire) :", np.round(np.diff(m_alea)[[2, 5, 9, 13]], 4), "aux budgets", [pts[i] for i in (2, 5, 9, 13)])
-print("gain de précision par tranche de 10 étiquettes (marge)     :", np.round(np.diff(m_marge)[[2, 5, 9, 13]], 4))
+print("gain d'exactitude par tranche de 10 étiquettes (aléatoire) :", np.round(np.diff(m_alea)[[2, 5, 9, 13]], 4), "aux budgets", [pts[i] for i in (2, 5, 9, 13)])
+print("gain d'exactitude par tranche de 10 étiquettes (marge)     :", np.round(np.diff(m_marge)[[2, 5, 9, 13]], 4))
 ```
 <!--sortie-->
 ```text
-chiffres, précision >= 0,90 : aléatoire 130 | marge 80
+chiffres, exactitude >= 0,90 : aléatoire 130 | marge 80
 clients, AUC >= 0,80 : aléatoire 200 | incertitude 140
-gain de précision par tranche de 10 étiquettes (aléatoire) : [0.0578 0.0262 0.0073 0.0049] aux budgets [30, 60, 100, 140]
-gain de précision par tranche de 10 étiquettes (marge)     : [0.0578 0.0118 0.0056 0.0022]
+gain d'exactitude par tranche de 10 étiquettes (aléatoire) : [0.0578 0.0262 0.0073 0.0049] aux budgets [30, 60, 100, 140]
+gain d'exactitude par tranche de 10 étiquettes (marge)     : [0.0578 0.0118 0.0056 0.0022]
 ```
 
 | | Étiquettes pour atteindre le but | Coût d'étiquetage |
 |---|---:|---:|
-| **Chiffres**, précision $\ge0{,}90$ : tirage au hasard | 130 | 52 € |
-| **Chiffres**, précision $\ge0{,}90$ : marge | 80 | 32 € |
-| **Clients**, AUC $\ge0{,}80$ : tirage au hasard | 200 | 800 € |
-| **Clients**, AUC $\ge0{,}80$ : incertitude | 140 | 560 € |
+| **Chiffres**, exactitude $\ge0{,}90$ : tirage au hasard | 130 | 52 \$ |
+| **Chiffres**, exactitude $\ge0{,}90$ : marge | 80 | 32 \$ |
+| **Clients**, AUC $\ge0{,}80$ : tirage au hasard | 200 | 800 \$ |
+| **Clients**, AUC $\ge0{,}80$ : incertitude | 140 | 560 \$ |
 
-Les économies : **20 €** (38 %) sur les chiffres, **240 €** (30 %) sur les clients. Mais regardons le piège de 8.3.6 : si l'on a besoin de **probabilités calibrées**, le modèle actif exige 300 étiquettes aléatoires supplémentaires, soit **1 200 €**, bien plus que les 240 € économisés. Le modèle tiré au hasard, lui, est déjà calibré (0,142 de probabilité moyenne). La conclusion dépend donc de l'**usage** :
+Les économies : **20 \$** (38 %) sur les chiffres, **240 \$** (30 %) sur les clients. Mais regardons le piège de 8.3.6 : si l'on a besoin de **probabilités calibrées**, le modèle actif exige 300 étiquettes aléatoires supplémentaires, soit **1 200 \$**, bien plus que les 240 \$ économisés. Le modèle tiré au hasard, lui, est déjà juste en moyenne (0,142 de probabilité moyenne). La conclusion dépend donc de l'**usage** :
 
 - si l'on veut seulement **classer** les clients (appeler les 10 % les plus à risque), l'AUC suffit, et l'apprentissage actif **fait économiser** ;
-- si l'on veut **chiffrer** le risque (calculer une perte attendue en euros), le coût de recalibrage peut **annuler** le gain.
+- si l'on veut **chiffrer** le risque (calculer une perte attendue en dollars), le coût de recalibrage peut **annuler** le gain.
 
-**Quand s'arrêter ?** Le gain de précision par étiquette décroît : plus on avance, moins une étiquette supplémentaire rapporte. Sur les chiffres, voici le gain par tranche de 10 étiquettes :
+**Quand s'arrêter ?** Le gain d'exactitude par étiquette décroît : plus on avance, moins une étiquette supplémentaire rapporte. Sur les chiffres, voici le gain par tranche de 10 étiquettes :
 
 | Tranche | 60 → 70 | 100 → 110 | 140 → 150 |
 |---|---:|---:|---:|
 | Tirage au hasard | + 2,6 points | + 0,7 point | + 0,5 point |
 | Marge | + 1,2 point | + 0,6 point | + 0,2 point |
 
-(Le gain de la marge est plus faible en valeur absolue parce qu'elle part déjà plus haut.) Une règle simple : **continuer tant que le gain attendu vaut plus que le coût**. Supposons qu'un point de précision supplémentaire vaille **5 €** (hypothèse) : dix étiquettes coûtent 4 €, il faut donc un gain d'**au moins 0,8 point** pour 10 étiquettes. Avec la marge, à 60 étiquettes le gain (1,2 point, soit 5,9 €) dépasse le coût (4 €) : on continue ; à 100 étiquettes (0,6 point, soit 2,8 €), non : on s'arrête, autour de **80 à 100 étiquettes**.
+(Le gain de la marge est plus faible en valeur absolue parce qu'elle part déjà plus haut.) Une règle simple : **continuer tant que le gain attendu vaut plus que le coût**. Supposons qu'un point d'exactitude supplémentaire vaille **5 \$** (hypothèse) : dix étiquettes coûtent 4 \$, il faut donc un gain d'**au moins 0,8 point** pour 10 étiquettes. Avec la marge, à 60 étiquettes le gain (1,2 point, soit 5,9 \$) dépasse le coût (4 \$) : on continue ; à 100 étiquettes (0,6 point, soit 2,8 \$), non : on s'arrête, autour de **80 à 100 étiquettes**.
 
 > ✅ **À retenir.**
 > - L'**apprentissage actif** fait étiqueter les points les plus utiles : boucle *entraîner, scorer, demander, recommencer*. Il vise le même niveau avec **moins d'étiquettes**.
 > - **Critères** : confiance minimale, **marge** (hésitation entre deux classes), entropie, **comité** (désaccord de modèles), pondération par la **densité** (éviter les points aberrants). Les critères diffèrent dès trois classes ; sur les chiffres, la **marge** gagne nettement (80 étiquettes pour 0,90 au lieu de 130), l'entropie et la densité font **moins bien que le hasard**.
 > - Le jeu étiqueté n'est pas un échantillon représentatif : jeu de test **aléatoire**, pas d'estimation de taux sur le jeu étiqueté, **recalibrage** sur un petit échantillon aléatoire (probabilité moyenne 0,078 avant, 0,141 après).
 > - **Démarrage à froid** : 10 étiquettes aléatoires couvrent 6,5 classes sur 10 ; des **médoïdes** (9,2 classes) aident surtout à très petit budget.
-> - Raisonner en **euros** : l'économie d'étiquettes peut être annulée par le coût de recalibrage ; s'arrêter quand le gain attendu ne couvre plus le coût.
+> - Raisonner en **dollars** : l'économie d'étiquettes peut être annulée par le coût de recalibrage ; s'arrêter quand le gain attendu ne couvre plus le coût.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 8 : applications 8.6 à 8.8, exercices 8.7 à 8.12.

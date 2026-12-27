@@ -11,7 +11,7 @@ clients_ml.csv (12 000 clients, observés au 31/12/2025)
     nb_retours_12m, satisfaction_moy (1 à 5, manquante ~15 %, plus souvent quand elle est basse),
     nb_tickets_support_12m, programme_fidelite (0/1), nb_promos_recues_12m, part_achats_promo (0 à 1),
     taux_ouverture_email (0 à 1), delai_livraison_moy (jours, manquant ~12 %), categorie_preferee (A à D), revenu_zone (indice).
-    Cibles : churn_90j (0/1 : le client ne commande plus dans les 90 jours suivants ; ~14 %), depense_6m (€ sur les 6 mois suivants,
+    Cibles : churn_90j (0/1 : le client ne commande plus dans les 90 jours suivants ; ~14 %), depense_6m ($ sur les 6 mois suivants,
     beaucoup de zéros), segment_vrai (0 à 3 : classe latente utilisée pour générer les comportements ; sert à VALIDER les méthodes
     non supervisées ; ne jamais l'utiliser comme variable d'entrée).
     PIÈGE VOLONTAIRE (fuite d'information) : commandes_apres_cible = nombre de commandes dans les 3 mois suivants. Elle est
@@ -20,7 +20,7 @@ transactions.csv (60 000 commandes en ligne)
     id_commande, montant, heure (0-23), jour_semaine (0-6), canal, appareil_connu (0/1), distance_facturation_livraison_km,
     nb_commandes_24h, age_compte_jours, ip_pays_different (0/1), mode_paiement (carte/virement/portefeuille),
     delai_depuis_derniere_cmd_h, nb_articles, fraude (0/1 : ~0,8 %), type_fraude (0 = aucune, 1 = compte neuf, 2 = prise de contrôle).
-interactions.csv (3 000 clients x 150 produits, format long, ~5 % de cases non vides)
+interactions.csv (3 000 clients x 150 produits, format long, ~6 % de cases non vides)
     id_client, id_produit, nb_achats, note (1 à 5, renseignée pour ~25 % des lignes).
 produits_ml.csv : id_produit, categorie (A à D), prix, nouveaute (0/1).
 credit_defaut.csv : jeu RÉEL (UCI, « Default of Credit Card Clients », licence CC0) téléchargé par build/telecharger_credit.py.

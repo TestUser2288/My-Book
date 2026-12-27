@@ -38,11 +38,11 @@ chiffres (1347, 64) (450, 64) | clients (9000, 49) (3000, 49) | taux de résilia
 rng = np.random.default_rng(0)
 idx = rng.choice(len(Xp), 10, replace=False)
 modele = LogisticRegression(max_iter=2000).fit(Xp[idx], yp[idx])
-print("classes présentes parmi les 10 étiquettes :", len(set(yp[idx])), "sur 10 | précision sur le test :", round(modele.score(Xt, yt), 3))
+print("classes présentes parmi les 10 étiquettes :", len(set(yp[idx])), "sur 10 | exactitude sur le test :", round(modele.score(Xt, yt), 3))
 ```
 <!--sortie-->
 ```text
-classes présentes parmi les 10 étiquettes : 8 sur 10 | précision sur le test : 0.398
+classes présentes parmi les 10 étiquettes : 8 sur 10 | exactitude sur le test : 0.398
 ```
 
 **Étape 2 : répéter le tirage.** Pour chaque budget, 10 tirages indépendants (graines 100 à 109). On garde la moyenne, l'écart-type, le minimum et le maximum.
@@ -111,7 +111,7 @@ print(pd.DataFrame(lignes, columns=["étiquettes", "logistique", "3 voisins"]).r
 
 **Objectif.** Écrire l'algorithme de la section 8.2.1 sans `SelfTrainingClassifier`, puis regarder, tour par tour, **combien** de pseudo-étiquettes sont ajoutées et **quelle part est juste**.
 
-**Étape 1 : la boucle.** À chaque tour : on entraîne sur les points étiquetés, on prédit les non étiquetés, on ajoute ceux dont la confiance dépasse le seuil. On garde une trace de la précision des pseudo-étiquettes, que nous pouvons calculer car nous connaissons les vraies étiquettes (`yp`) : dans une vraie étude, ce serait impossible.
+**Étape 1 : la boucle.** À chaque tour : on entraîne sur les points étiquetés, on prédit les non étiquetés, on ajoute ceux dont la confiance dépasse le seuil. On garde une trace de l'exactitude des pseudo-étiquettes, que nous pouvons calculer car nous connaissons les vraies étiquettes (`yp`) : dans une vraie étude, ce serait impossible.
 
 ```python
 def auto_apprentissage(X, y_part, y_vrai, seuil=0.9, tours=10):
@@ -141,7 +141,7 @@ y_part[idx] = yp[idx]
 modele_auto, journal = auto_apprentissage(Xp, y_part, yp, seuil=0.7)
 seul = LogisticRegression(max_iter=2000).fit(Xp[idx], yp[idx])
 print(pd.DataFrame(journal, columns=["tour", "pseudo-étiquettes ajoutées", "part juste"]).round(3).to_string(index=False))
-print("précision test : auto-apprentissage", round(modele_auto.score(Xt, yt), 3), "| supervisé seul", round(seul.score(Xt, yt), 3))
+print("exactitude test : auto-apprentissage", round(modele_auto.score(Xt, yt), 3), "| supervisé seul", round(seul.score(Xt, yt), 3))
 ```
 <!--sortie-->
 ```text
@@ -156,7 +156,7 @@ print("précision test : auto-apprentissage", round(modele_auto.score(Xt, yt), 3
     8                          10       0.800
     9                           9       1.000
    10                           8       0.875
-précision test : auto-apprentissage 0.802 | supervisé seul 0.831
+exactitude test : auto-apprentissage 0.802 | supervisé seul 0.831
 ```
 
 **Étape 3 : vérifier contre scikit-learn, puis balayer le seuil sur 10 tirages.**
@@ -184,7 +184,7 @@ print(pd.DataFrame(lignes, columns=["seuil", "ma boucle", "scikit-learn", "super
   0.95      0.781         0.781           0.782
 ```
 
-**Lecture.** Le journal montre l'histoire en deux temps. Aux **deux premiers tours**, la boucle ajoute 216 puis 402 pseudo-étiquettes, **justes à 100 % puis 98 %** : ce sont les cas faciles, très loin de la frontière. Mais dès le **quatrième tour**, les points ajoutés ne sont plus justes qu'à 55 %, puis 34 % et 33 % aux tours 5 et 6 : la boucle continue d'ajouter des points qu'elle se trompe à classer, qui deviennent des données d'entraînement. Le modèle final (0,802) est **moins bon** que le supervisé seul (0,831). C'est le biais de confirmation de la section 8.2.2. Dans le balayage des seuils, **ma boucle et celle de scikit-learn donnent exactement les mêmes précisions** (0,698 ; 0,593 ; 0,706 ; 0,781) et aucune ne dépasse le supervisé seul (0,782 en moyenne) : le seuil 0,95 le rejoint seulement parce qu'il n'ajoute presque rien.
+**Lecture.** Le journal montre l'histoire en deux temps. Aux **deux premiers tours**, la boucle ajoute 216 puis 402 pseudo-étiquettes, **justes à 100 % puis 98 %** : ce sont les cas faciles, très loin de la frontière. Mais dès le **quatrième tour**, les points ajoutés ne sont plus justes qu'à 55 %, puis 34 % et 33 % aux tours 5 et 6 : la boucle continue d'ajouter des points qu'elle se trompe à classer, qui deviennent des données d'entraînement. Le modèle final (0,802) est **moins bon** que le supervisé seul (0,831). C'est le biais de confirmation de la section 8.2.2. Dans le balayage des seuils, **ma boucle et celle de scikit-learn donnent exactement les mêmes exactitudes** (0,698 ; 0,593 ; 0,706 ; 0,781) et aucune ne dépasse le supervisé seul (0,782 en moyenne) : le seuil 0,95 le rejoint seulement parce qu'il n'ajoute presque rien.
 
 ### Application 8.3 — La propagation d'étiquettes, du graphe à la solution fermée
 
@@ -216,13 +216,13 @@ F, W = propagation(Xp, y_part, k=7, alpha=0.2)
 ma_classe = F.argmax(axis=1)
 sk = LabelSpreading(kernel="knn", n_neighbors=7, alpha=0.2, max_iter=200).fit(Xp, y_part)
 libres = y_part == -1
-print("précision sur les points non étiquetés : ma solution", round((ma_classe[libres] == yp[libres]).mean(), 3),
+print("exactitude sur les points non étiquetés : ma solution", round((ma_classe[libres] == yp[libres]).mean(), 3),
       "| scikit-learn", round((sk.transduction_[libres] == yp[libres]).mean(), 3))
 print("accord entre les deux sur les classes :", round((ma_classe == sk.transduction_).mean(), 3))
 ```
 <!--sortie-->
 ```text
-précision sur les points non étiquetés : ma solution 0.928 | scikit-learn 0.925
+exactitude sur les points non étiquetés : ma solution 0.928 | scikit-learn 0.925
 accord entre les deux sur les classes : 0.932
 ```
 
@@ -237,18 +237,18 @@ for k in (3, 5, 7, 15):
     sans_etiquette = sum(1 for c in range(nb_comp) if not (y_part[comp == c] != -1).any())
     acc = (F_k.argmax(axis=1)[libres] == yp[libres]).mean()
     lignes.append((k, nb_comp, sans_etiquette, int((~np.isin(comp, np.unique(comp[y_part != -1]))).sum()), acc))
-print(pd.DataFrame(lignes, columns=["k", "composantes", "dont sans étiquette", "points non atteints", "précision (non étiquetés)"]).round(3).to_string(index=False))
+print(pd.DataFrame(lignes, columns=["k", "composantes", "dont sans étiquette", "points non atteints", "exactitude (non étiquetés)"]).round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- k  composantes  dont sans étiquette  points non atteints  précision (non étiquetés)
- 3            2                    0                    0                      0.915
- 5            2                    0                    0                      0.922
- 7            1                    0                    0                      0.928
-15            1                    0                    0                      0.924
+ k  composantes  dont sans étiquette  points non atteints  exactitude (non étiquetés)
+ 3            2                    0                    0                       0.915
+ 5            2                    0                    0                       0.922
+ 7            1                    0                    0                       0.928
+15            1                    0                    0                       0.924
 ```
 
-**Lecture.** Notre solution fermée et `LabelSpreading` s'accordent sur 93 % des classes et donnent des précisions voisines sur les points non étiquetés (0,928 contre 0,925). L'écart vient du **graphe** : le nôtre est symétrisé, celui de scikit-learn ne l'est pas. Cela change tout pour les petits $k$ : notre graphe est **connexe dès $k=7$** (une seule composante), et même à $k=3$ ou $k=5$ il n'a que deux composantes, **toutes deux contenant des étiquettes** (aucune sans étiquette, aucun point non atteint). Du coup, avec 50 étiquettes, notre implémentation atteint **0,915 dès $k=3$**. L'effondrement de `LabelSpreading` à $k=3$ (0,29 avec 20 étiquettes, section 8.2.5 du livre) tient donc au graphe **orienté** de scikit-learn, où 86 % des points ne reçoivent aucun score, et non à un manque de voisins en soi. **Leçon : symétrisez le graphe**, ou prenez $k\ge7$.
+**Lecture.** Notre solution fermée et `LabelSpreading` s'accordent sur 93 % des classes et donnent des exactitudes voisines sur les points non étiquetés (0,928 contre 0,925). L'écart vient du **graphe** : le nôtre est symétrisé, celui de scikit-learn ne l'est pas (il compte aussi chaque point parmi ses propres $k$ voisins). Cela change tout pour les petits $k$ : notre graphe est **connexe dès $k=7$** (une seule composante), et même à $k=3$ ou $k=5$ il n'a que deux composantes, **toutes deux contenant des étiquettes** (aucune sans étiquette, aucun point non atteint). Du coup, avec 50 étiquettes, notre implémentation atteint **0,915 dès $k=3$**. L'effondrement de `LabelSpreading` à $k=3$ (0,29 avec 20 étiquettes, section 8.2.5 du livre) tient donc au graphe **orienté** de scikit-learn, où 86 % des points ne reçoivent aucun score, et non à un manque de voisins en soi. **Leçon : symétrisez le graphe**, ou prenez $k\ge7$.
 
 ### Application 8.4 — Co-apprentissage : un essai instructif
 
@@ -304,14 +304,14 @@ m1 = LogisticRegression(max_iter=2000).fit(Xp[L][:, vue1], yl)
 m2 = LogisticRegression(max_iter=2000).fit(Xp[L][:, vue2], yl)
 pred = m1.classes_[(m1.predict_proba(Xt[:, vue1]) * m2.predict_proba(Xt[:, vue2])).argmax(axis=1)]
 base = LogisticRegression(max_iter=2000).fit(Xp[idx[:30]], yp[idx[:30]]).score(Xt, yt)
-print("précision test : co-apprentissage", round((pred == yt).mean(), 3), "| supervisé seul avec les mêmes 30 étiquettes", round(base, 3))
+print("exactitude test : co-apprentissage", round((pred == yt).mean(), 3), "| supervisé seul avec les mêmes 30 étiquettes", round(base, 3))
 ```
 <!--sortie-->
 ```text
-précision test : co-apprentissage 0.376 | supervisé seul avec les mêmes 30 étiquettes 0.671
+exactitude test : co-apprentissage 0.376 | supervisé seul avec les mêmes 30 étiquettes 0.671
 ```
 
-**Lecture.** Chaque moitié d'image, avec 100 étiquettes, donne environ **0,72** de précision, contre **0,86** pour l'image entière : chaque vue est **informative mais insuffisante**. Avec seulement 30 étiquettes, c'est pire : les pseudo-étiquettes ajoutées (200) ne sont justes que dans **30,5 %** des cas, et le co-apprentissage finit à **0,376**, contre **0,671** pour le supervisé seul. Trois raisons : (1) aucune vue ne **suffit** à elle seule ; (2) les deux vues ne sont pas **indépendantes sachant la classe** : elles décrivent le même tracé, et quand l'une se trompe, l'autre se trompe souvent de la même façon, au lieu de la corriger ; (3) 200 pseudo-étiquettes à 30 % de justesse **noient** les 30 vraies étiquettes. Les hypothèses de la section 8.2.3 sont des conditions, pas des détails.
+**Lecture.** Chaque moitié d'image, avec 100 étiquettes, donne environ **0,72** d'exactitude, contre **0,86** pour l'image entière : chaque vue est **informative mais insuffisante**. Avec seulement 30 étiquettes, c'est pire : les pseudo-étiquettes ajoutées (200) ne sont justes que dans **30,5 %** des cas, et le co-apprentissage finit à **0,376**, contre **0,671** pour le supervisé seul. Trois raisons : (1) aucune vue ne **suffit** à elle seule ; (2) les deux vues ne sont pas **indépendantes sachant la classe** : elles décrivent le même tracé, et quand l'une se trompe, l'autre se trompe souvent de la même façon, au lieu de la corriger ; (3) 200 pseudo-étiquettes à 30 % de justesse **noient** les 30 vraies étiquettes. Les hypothèses de la section 8.2.3 sont des conditions, pas des détails.
 
 ### Application 8.5 — Quand les graphes échouent : et si l'on choisissait mieux les variables ?
 
@@ -432,18 +432,18 @@ lignes = []
 for lot in (1, 5, 10, 25):
     r = [boucle(Xp, yp, Xt, yt, "marge", lot=lot, budget=100, graine=s)[-1, 1] for s in range(5)]
     lignes.append((lot, np.mean(r)))
-print(pd.DataFrame(lignes, columns=["taille du lot", "précision à 100 étiquettes"]).round(3).to_string(index=False))
+print(pd.DataFrame(lignes, columns=["taille du lot", "exactitude à 100 étiquettes"]).round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- taille du lot  précision à 100 étiquettes
-             1                       0.928
-             5                       0.928
-            10                       0.926
-            25                       0.931
+ taille du lot  exactitude à 100 étiquettes
+             1                        0.928
+             5                        0.928
+            10                        0.926
+            25                        0.931
 ```
 
-**Lecture.** Notre boucle retrouve le résultat du livre : la marge dépasse le hasard à 30 étiquettes (0,727 contre 0,646), à 60 (0,874 contre 0,834) et à 100 (0,927 contre 0,888). Mais l'**écart à 60 étiquettes est de 4 points** (la marge gagne dans 8 tirages sur 10), contre 7 points et 10 tirages sur 10 dans le livre : ici le jeu initial est tiré avec le même générateur que les tirages aléatoires, donc les 10 tirages ne sont pas les mêmes. Le **sens** du résultat est stable ; son **amplitude** dépend du détail du protocole, d'où l'intérêt de répéter. Pour la taille du lot, **rien de mesurable** : 0,928 (lots de 1 ou de 5), 0,926 (10), 0,931 (25), des différences très inférieures à la variabilité entre tirages (5 tirages seulement). À ce budget, on peut demander les étiquettes par gros lots sans rien perdre.
+**Lecture.** Notre boucle retrouve le résultat du livre : la marge dépasse le hasard à 30 étiquettes (0,727 contre 0,646), à 60 (0,874 contre 0,834) et à 100 (0,927 contre 0,888). Mais l'**écart à 60 étiquettes est de 4 points** (la marge gagne dans 8 tirages sur 10), contre 7 points et 10 tirages sur 10 dans le livre : ici le jeu initial est tiré avec d'autres graines, par le même générateur que les tirages aléatoires, donc les 10 tirages ne sont pas les mêmes. Le **sens** du résultat est stable ; son **amplitude** dépend du détail du protocole, d'où l'intérêt de répéter. Pour la taille du lot, **rien de mesurable** : 0,928 (lots de 1 ou de 5), 0,926 (10), 0,931 (25), des différences très inférieures à la variabilité entre tirages (5 tirages seulement). À ce budget, on peut demander les étiquettes par gros lots sans rien perdre.
 
 ### Application 8.7 — Comité et densité
 
@@ -492,26 +492,26 @@ for M in (3, 5, 15):
     lignes.append((f"comité de {M} modèles", precision_a_60("comite", nb_comite=M)))
 for beta in (0.0, 1.0, 2.0):
     lignes.append((f"entropie × densité^{beta:g}", precision_a_60("densite", beta=beta)))
-print(pd.DataFrame(lignes, columns=["stratégie", "précision à 60 étiquettes"]).round(3).to_string(index=False))
+print(pd.DataFrame(lignes, columns=["stratégie", "exactitude à 60 étiquettes"]).round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-           stratégie  précision à 60 étiquettes
-           aléatoire                      0.778
-               marge                      0.880
- comité de 3 modèles                      0.828
- comité de 5 modèles                      0.823
-comité de 15 modèles                      0.860
-entropie × densité^0                      0.743
-entropie × densité^1                      0.731
-entropie × densité^2                      0.712
+           stratégie  exactitude à 60 étiquettes
+           aléatoire                       0.778
+               marge                       0.880
+ comité de 3 modèles                       0.828
+ comité de 5 modèles                       0.823
+comité de 15 modèles                       0.860
+entropie × densité^0                       0.743
+entropie × densité^1                       0.731
+entropie × densité^2                       0.712
 ```
 
 **Lecture.** À 60 étiquettes (5 tirages) : tirage au hasard **0,778**, marge **0,880**. Le comité est entre les deux : **0,828** avec 3 modèles, **0,823** avec 5, **0,860** avec 15. Plus de membres aident plutôt (15 contre 3 ou 5), avec un coût proportionnel et un bruit d'échantillonnage non négligeable sur 5 tirages. Côté densité, l'exposant $\beta=0$ revient à l'entropie seule (**0,743**, sous le hasard) ; $\beta=1$ donne 0,731 et $\beta=2$ donne 0,712 : sur les chiffres, **plus on pondère par la densité, plus c'est mauvais**, ce qui confirme le constat du livre (8.3.5).
 
 ### Application 8.8 — Biais d'échantillonnage, démarrage à froid et coût
 
-**Objectif.** Sur les clients de la boutique, reproduire le biais de la section 8.3.6, le corriger par un échantillon aléatoire, puis chiffrer le tout en euros.
+**Objectif.** Sur les clients de la boutique, reproduire le biais de la section 8.3.6, le corriger par un échantillon aléatoire, puis chiffrer le tout en dollars.
 
 **Étape 1 : la stratégie d'incertitude sur les clients.** 5 tirages, 40 étiquettes de départ, lots de 20, budget 300 ; le modèle final de chaque tirage est conservé.
 
@@ -572,20 +572,20 @@ print("classes couvertes : tirage aléatoire", round(alea, 2), "| médoïdes", r
 classes couvertes : tirage aléatoire 6.54 | médoïdes 9.2
 ```
 
-**Étape 4 : le coût.** Avec 4 € par étiquette, 200 étiquettes de calibrage et une économie de $s$ étiquettes grâce à la stratégie active, à partir de quelle économie $s$ l'opération est-elle rentable **si l'on a besoin de probabilités calibrées** ? Et si l'on ne veut que classer ?
+**Étape 4 : le coût.** Avec 4 \$ par étiquette, 200 étiquettes de calibrage et une économie de $s$ étiquettes grâce à la stratégie active, à partir de quelle économie $s$ l'opération est-elle rentable **si l'on a besoin de probabilités calibrées** ? Et si l'on ne veut que classer ?
 
 ```python
 cout_etiquette, etiquettes_calibrage = 4.0, 200
-print("économie minimale pour amortir le calibrage :", etiquettes_calibrage, "étiquettes (", cout_etiquette * etiquettes_calibrage, "€ )")
+print("économie minimale pour amortir le calibrage :", etiquettes_calibrage, "étiquettes (", cout_etiquette * etiquettes_calibrage, "$ )")
 print("si l'on ne veut que classer : toute économie est bonne à prendre (aucun calibrage nécessaire)")
 ```
 <!--sortie-->
 ```text
-économie minimale pour amortir le calibrage : 200 étiquettes ( 800.0 € )
+économie minimale pour amortir le calibrage : 200 étiquettes ( 800.0 $ )
 si l'on ne veut que classer : toute économie est bonne à prendre (aucun calibrage nécessaire)
 ```
 
-**Lecture.** **Biais.** Avec 300 étiquettes (5 tirages), l'AUC est de 0,829 pour l'incertitude et de 0,813 pour le hasard. Mais la part de résiliations parmi les clients étiquetés est de **0,371** (contre 0,148 pour le hasard) et la probabilité moyenne prédite est de **0,077** (contre 0,142 pour le hasard) alors que le taux réel est de 0,14. **Recalibrage.** Avec seulement 200 étiquettes aléatoires de plus, la probabilité moyenne du modèle actif remonte à **0,129** (pas tout à fait 0,14 : 200 étiquettes sont peu ; le livre en utilise 300 et atteint 0,141), et son score de Brier passe de 0,1079 à **0,0957**, meilleur que celui du modèle aléatoire recalibré (0,0994). **Démarrage à froid.** 10 images aléatoires couvrent 6,5 chiffres sur 10, 10 médoïdes en couvrent 9,2. **Coût.** À 4 € l'étiquette, le calibrage de 200 étiquettes coûte 800 € : le choix actif doit donc économiser *plus de 200 étiquettes* pour être rentable si l'on a besoin de probabilités fiables ; s'il ne s'agit que de classer, le calibrage est inutile et toute économie est bonne à prendre.
+**Lecture.** **Biais.** Avec 300 étiquettes (5 tirages), l'AUC est de 0,829 pour l'incertitude et de 0,813 pour le hasard. Mais la part de résiliations parmi les clients étiquetés est de **0,371** (contre 0,148 pour le hasard) et la probabilité moyenne prédite est de **0,077** (contre 0,142 pour le hasard) alors que le taux réel est de 0,14. **Recalibrage.** Avec seulement 200 étiquettes aléatoires de plus, la probabilité moyenne du modèle actif remonte à **0,129** (pas tout à fait 0,14 : 200 étiquettes sont peu ; le livre en utilise 300 et atteint 0,141), et son score de Brier passe de 0,1079 à **0,0957**, meilleur que celui du modèle aléatoire recalibré (0,0994). **Démarrage à froid.** 10 images aléatoires couvrent 6,5 chiffres sur 10, 10 médoïdes en couvrent 9,2. **Coût.** À 4 \$ l'étiquette, le calibrage de 200 étiquettes coûte 800 \$ : le choix actif doit donc économiser *plus de 200 étiquettes* pour être rentable si l'on a besoin de probabilités fiables ; s'il ne s'agit que de classer, le calibrage est inutile et toute économie est bonne à prendre.
 
 ## Exercices
 
@@ -595,7 +595,7 @@ Une seule variable $x$, deux classes A et B. Deux points étiquetés : A en $-1$
 
 ### Exercice 8.2 ⭐⭐ — Combien de tirages ? (section 8.1.5)
 
-À 10 étiquettes, la précision d'un modèle supervisé a un écart-type de 0,082 d'un tirage à l'autre. (a) Quelle est l'erreur-type de la moyenne de 10 tirages ? (b) Combien de tirages faut-il pour connaître la moyenne à ± 0,01 (une erreur-type) ? (c) Pourquoi une comparaison **appariée** (mêmes étiquettes pour les deux méthodes) demande-t-elle en général moins de tirages ?
+À 10 étiquettes, l'exactitude d'un modèle supervisé a un écart-type de 0,082 d'un tirage à l'autre. (a) Quelle est l'erreur-type de la moyenne de 10 tirages ? (b) Combien de tirages faut-il pour connaître la moyenne à ± 0,01 (une erreur-type) ? (c) Pourquoi une comparaison **appariée** (mêmes étiquettes pour les deux méthodes) demande-t-elle en général moins de tirages ?
 
 ### Exercice 8.3 ⭐⭐ — Quelle hypothèse est en jeu ? (section 8.1.3)
 
@@ -635,7 +635,7 @@ Un modèle est entraîné sur un jeu où la part de positifs est $\pi_s$ alors q
 
 ### Exercice 8.12 ⭐⭐ — Quand l'apprentissage actif est-il rentable ? (section 8.3.8)
 
-Mettre en place une boucle active coûte, une fois, 1 000 € d'ingénierie. Chaque projet économise ensuite 60 étiquettes à 4 € l'unité. (a) Combien de projets pour amortir l'investissement ? (b) Même question si chaque étiquette ne coûte que 0,40 € et que l'économie est de 50 étiquettes. (c) Quel autre coût faut-il compter si l'on a besoin de probabilités calibrées ?
+Mettre en place une boucle active coûte, une fois, 1 000 \$ d'ingénierie. Chaque projet économise ensuite 60 étiquettes à 4 \$ l'unité. (a) Combien de projets pour amortir l'investissement ? (b) Même question si chaque étiquette ne coûte que 0,40 \$ et que l'économie est de 50 étiquettes. (c) Quel autre coût faut-il compter si l'on a besoin de probabilités calibrées ?
 
 ## Corrigés
 
@@ -667,7 +667,7 @@ tour 3 : centres -1.65 1.325 | frontière -0.1625
 
 ### Corrigé 8.2
 
-(a) $0{,}082/\sqrt{10}\approx0{,}026$. (b) On veut $0{,}082/\sqrt n\le0{,}01$, soit $n\ge(0{,}082/0{,}01)^2=67{,}24$ : **68 tirages**. (c) Quand les deux méthodes reçoivent les **mêmes étiquettes**, la variabilité due au tirage affecte les deux de la même façon et **s'annule en grande partie dans la différence** : l'écart-type de la *différence* est bien plus faible que celui de chaque précision, donc moins de tirages suffisent pour détecter un écart.
+(a) $0{,}082/\sqrt{10}\approx0{,}026$. (b) On veut $0{,}082/\sqrt n\le0{,}01$, soit $n\ge(0{,}082/0{,}01)^2=67{,}24$ : **68 tirages**. (c) Quand les deux méthodes reçoivent les **mêmes étiquettes**, la variabilité due au tirage affecte les deux de la même façon et **s'annule en grande partie dans la différence** : l'écart-type de la *différence* est bien plus faible que celui de chaque exactitude, donc moins de tirages suffisent pour détecter un écart.
 
 ```python
 print("erreur-type pour 10 tirages :", round(0.082 / np.sqrt(10), 3), "| tirages pour 0,01 :", int(np.ceil((0.082 / 0.01) ** 2)))
@@ -683,7 +683,7 @@ erreur-type pour 10 tirages : 0.026 | tirages pour 0,01 : 68
 
 ### Corrigé 8.4
 
-(a) Aux confiances $\ge0{,}9$ : les trois premiers points ($0{,}97$, $0{,}93$, $0{,}91$). (b) Si ces confiances étaient exactes, les erreurs attendues seraient $(1-0{,}97)+(1-0{,}93)+(1-0{,}91)=0{,}03+0{,}07+0{,}09=0{,}19$ sur 3 points, soit **6,3 %**. (c) Au seuil 0,8, le modèle annonce **au moins 80 %** de confiance sur chaque pseudo-étiquette, donc il devrait avoir raison au moins 80 % du temps. Il n'a raison que dans 73 % des cas : il est **trop sûr de lui** (mal calibré, section 5.2), ce qui explique le biais de confirmation.
+(a) Aux confiances $\ge0{,}9$ : les trois premiers points ($0{,}97$, $0{,}93$, $0{,}91$). (b) Si ces confiances étaient exactes, les erreurs attendues seraient $(1-0{,}97)+(1-0{,}93)+(1-0{,}91)=0{,}03+0{,}07+0{,}09=0{,}19$ sur 3 points, soit **6,3 %**. (c) Au seuil 0,8, le modèle annonce **au moins 80 %** de confiance sur chaque pseudo-étiquette, donc il devrait avoir raison au moins 80 % du temps. Il n'a raison que dans 73 % des cas : au fil des tours, il est devenu **trop sûr de lui** (mal calibré, section 5.2), ce qui nourrit le biais de confirmation.
 
 ### Corrigé 8.5
 
@@ -720,7 +720,7 @@ classes : ['A' 'A' 'B' 'B']
 
 ### Corrigé 8.6
 
-**Valeurs propres de $S$.** Posons $P=D^{-1}W$ : ses entrées sont positives et chaque ligne somme à 1 (matrice **stochastique**). Si $Pv=\lambda v$ et $i$ est l'indice de la composante de $v$ de plus grand module, $|\lambda||v_i|=\bigl|\sum_jP_{ij}v_j\bigr|\le\sum_jP_{ij}|v_j|\le|v_i|$, donc $|\lambda|\le1$. Or $S=D^{1/2}PD^{-1/2}$ est **semblable** à $P$ : mêmes valeurs propres. Donc toutes celles de $S$ sont dans $[-1,1]$.
+**Valeurs propres de $S$.** Posons $P=D^{-1}W$ : ses entrées sont positives et chaque ligne somme à 1 (matrice **stochastique**). Si $Pv=\lambda v$ et $i$ est l'indice de la composante de $v$ de plus grand module, $|\lambda||v_i|=\bigl|\sum_jP_{ij}v_j\bigr|\le\sum_jP_{ij}|v_j|\le|v_i|$, donc $|\lambda|\le1$. Or $S=D^{1/2}PD^{-1/2}$ est **semblable** à $P$ : mêmes valeurs propres. Comme $S$ est symétrique, elles sont réelles : toutes celles de $S$ sont donc dans $[-1,1]$.
 
 **Convergence.** Le rayon spectral de $\alpha S$ est au plus $\alpha<1$, donc $(\alpha S)^t\to0$. En dépliant, $F^{(t)}=(\alpha S)^tY+(1-\alpha)\sum_{s=0}^{t-1}(\alpha S)^sY$. Le premier terme tend vers 0, et la série de Neumann $\sum_s(\alpha S)^s$ converge vers $(I-\alpha S)^{-1}$ (car $I-\alpha S$ est inversible, ses valeurs propres étant $1-\alpha\lambda\ge1-\alpha>0$). D'où $F^{(t)}\to(1-\alpha)(I-\alpha S)^{-1}Y$. Vérification numérique sur le graphe à six nœuds du livre :
 
@@ -791,7 +791,7 @@ for votes in [(7, 0, 0), (4, 2, 1), (3, 3, 1)]:
 (3, 3, 1) entropie du vote : 1.0042
 ```
 
-Le classement, du plus utile au moins utile : $(3,3,1)$ (deux classes presque à égalité, une troisième marginale), puis $(4,2,1)$, puis $(7,0,0)$ (unanimité : score nul, rien à apprendre du désaccord).
+Le classement, du plus utile au moins utile : $(3,3,1)$ (deux classes à égalité, une troisième marginale), puis $(4,2,1)$, puis $(7,0,0)$ (unanimité : score nul, rien à apprendre du désaccord).
 
 ### Corrigé 8.10
 
@@ -843,7 +843,7 @@ taux réel : 0.14
 
 ### Corrigé 8.12
 
-(a) Une économie de $60\times4=240$ € par projet : $1\,000/240\approx4{,}2$, soit **5 projets**. (b) Économie de $50\times0{,}40=20$ € par projet : $1\,000/20=50$ projets. (c) Si l'on a besoin de **probabilités calibrées**, il faut compter les étiquettes **aléatoires** supplémentaires du recalibrage (livre, 8.3.6 : 300 étiquettes, soit 1 200 € à 4 € l'unité), qui peuvent dépasser l'économie réalisée sur le choix des points ; il faut aussi compter le coût de **maintenance** du système (réentraînement, files d'attente d'annotation).
+(a) Une économie de $60\times4=240$ \$ par projet : $1\,000/240\approx4{,}2$, soit **5 projets**. (b) Économie de $50\times0{,}40=20$ \$ par projet : $1\,000/20=50$ projets. (c) Si l'on a besoin de **probabilités calibrées**, il faut compter les étiquettes **aléatoires** supplémentaires du recalibrage (livre, 8.3.6 : 300 étiquettes, soit 1 200 \$ à 4 \$ l'unité), qui peuvent dépasser l'économie réalisée sur le choix des points ; il faut aussi compter le coût de **maintenance** du système (réentraînement, files d'attente d'annotation).
 
 ```python
 import math

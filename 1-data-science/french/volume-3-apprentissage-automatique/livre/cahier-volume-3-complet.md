@@ -44,7 +44,7 @@ Les données sont celles du livre, dans le dossier `donnees/`. Toutes celles de 
 | `interactions.csv`, `produits_ml.csv` | achats « client × produit » et description des 150 produits |
 | `credit_defaut.csv` | **jeu réel** : 30 000 clients d'une banque (UCI, licence CC0) ; cible `default` |
 
-Certains chapitres ajoutent leurs propres jeux (`ch0N-*.csv`) : ils sont fournis, et le script qui les produit se trouve dans `build/`. Chaque chapitre du cahier est **autonome** : il commence par recharger ses données et refaire ses imports.
+Ces cinq fichiers suffisent à tout le cahier ; les scripts qui les produisent se trouvent dans `build/`. Chaque chapitre du cahier est **autonome** : il commence par recharger ses données et refaire ses imports.
 
 ### Dictionnaire des données de `clients_ml.csv`
 
@@ -55,11 +55,11 @@ Le statut d'une colonne décide de ce qu'on a le droit d'en faire. Le voici pour
 | `id_client` | identifiant | à ne jamais utiliser comme variable d'entrée |
 | `age`, `ville`, `canal_acquisition`, `appareil`, `anciennete_mois`, `nb_commandes_12m`, `panier_moyen`, `montant_12m`, `recence_jours`, `nb_retours_12m`, `satisfaction_moy`, `nb_tickets_support_12m`, `programme_fidelite`, `nb_promos_recues_12m`, `part_achats_promo`, `taux_ouverture_email`, `delai_livraison_moy`, `categorie_preferee`, `revenu_zone` | **entrée** (19 variables) | observées au 31/12/2025 ; certaines ont des valeurs manquantes |
 | `churn_90j` | **cible** (classification) | 1 si le client ne commande plus dans les 90 jours suivants |
-| `depense_6m` | **cible** (régression) | dépense, en €, sur les 6 mois suivants |
+| `depense_6m` | **cible** (régression) | dépense, en \$, sur les 6 mois suivants |
 | `segment_vrai` | vérité de simulation | classe latente ayant servi à générer les données ; sert uniquement à **valider** les méthodes non supervisées (chapitre 3) ; n'existe pas dans la vie réelle |
 | `commandes_apres_cible` | **⚠️ à ne pas utiliser en entrée** | nombre de commandes dans les 3 mois **suivant** la date d'observation : une information qu'on n'a pas encore au moment de prédire. Elle sert à étudier la **fuite d'information** (chapitre 1) |
 
-Le dictionnaire de `transactions.csv`, de `interactions.csv` et de `credit_defaut.csv` figure dans la section « Les données et l'environnement du volume » du livre ; celui de `credit_defaut.csv` est repris dans le projet.
+Le dictionnaire de `transactions.csv`, de `interactions.csv` et de `credit_defaut.csv` figure dans la section « Les données et l'environnement du volume » du livre.
 
 ## Lancer le code
 
@@ -71,7 +71,7 @@ Placez-vous dans le dossier du volume (celui qui contient `donnees/`), car les c
 
 ## Vérifier son installation
 
-Avant de commencer, ce court bloc vérifie que les données sont trouvées, que les bibliothèques sont installées et qu'un modèle à graine fixe donne le résultat attendu.
+Avant de commencer, ce court bloc vérifie que les données sont trouvées, que les bibliothèques sont installées et qu'un modèle donne le résultat attendu.
 
 ```python
 from importlib import import_module
@@ -508,7 +508,7 @@ gradient boosting : AUC test 0.8996, IC95 [0.8829 0.9137]
 
 ### Application 1.8 — Grille, recherche aléatoire et Optuna (section 1.5)
 
-**Objectif.** Comparer trois stratégies de réglage d'un gradient boosting, avec un budget de 20 essais, sur un sous-échantillon de 3 000 clients.
+**Objectif.** Comparer trois stratégies de réglage d'un gradient boosting, avec un budget d'au plus 20 essais, sur un sous-échantillon de 3 000 clients.
 
 ```python
 import optuna
@@ -1035,7 +1035,7 @@ sinon :
 
 On retrouve les deux questions du livre (récence ≤ 140, puis satisfaction ≤ 4,05).
 
-**Étape 3 — sur les vraies données : profondeur et élagage.**
+**Étape 3 — sur les données de la boutique : profondeur et élagage.**
 
 ```python
 from sklearn.tree import DecisionTreeClassifier
@@ -1063,7 +1063,7 @@ La validation croisée retient la profondeur 5 (AUC 0,863) : au-delà, l'arbre m
 
 ### Application 2.4 — Le bagging écrit à la main
 
-*Sections du livre : 2.3.1 à 2.3.4.* **Objectif** : construire une forêt de bagging avec une boucle, calculer soi-même l'erreur hors sac, et vérifier la baisse de variance.
+*Sections du livre : 2.3.1 à 2.3.4.* **Objectif** : construire une forêt de bagging avec une boucle, calculer soi-même l'erreur hors sac, et comparer un arbre isolé à la moyenne.
 
 ```python
 rng = np.random.default_rng(0)
@@ -1229,7 +1229,7 @@ Les écarts sont faibles sur ces données, mais le traitement natif ne coûte ri
 
 ### Application 2.8 — Le match des modèles, avec comparaison appariée
 
-*Sections du livre : 2.4.7.* **Objectif** : comparer trois modèles proprement : validation croisée **répétée**, différences **appariées**, test corrigé et bootstrap.
+*Sections du livre : 2.4.7.* **Objectif** : comparer trois modèles proprement : validation croisée **répétée**, différences **appariées**, test corrigé.
 
 **Étape 1 — validation croisée répétée à 5 plis × 3 répétitions** (les mêmes plis pour tous les modèles).
 
@@ -1249,7 +1249,7 @@ moyenne                   0.8603  0.8856    0.8898
 écart-type (15 plis)      0.0117  0.0131    0.0096
 ```
 
-**Étape 2 — les différences appariées.** Pour chaque pli, on calcule la différence d'AUC entre deux modèles ; un test de Student **corrigé** (Nadeau et Bengio) tient compte de ce que les plis se recouvrent : la variance de la moyenne des différences est multipliée par $\frac1k+\frac{n_{test}}{n_{train}}$ au lieu de $\frac1k$ ($k=15$ plis ici).
+**Étape 2 — les différences appariées.** Pour chaque pli, on calcule la différence d'AUC entre deux modèles ; un test de Student **corrigé** (Nadeau et Bengio) tient compte de ce que les jeux d'entraînement se recouvrent : pour obtenir la variance de la moyenne des différences, on multiplie la variance des différences par $\frac1k+\frac{n_{test}}{n_{train}}$ au lieu de $\frac1k$ ($k=15$ plis ici).
 
 ```python
 from scipy import stats
@@ -1269,11 +1269,11 @@ boosting - forêt      : {"écart moyen d'AUC": np.float64(0.0042), 't corrigé'
 
 Le boosting l'emporte clairement sur la régression logistique (écart 0,029, $p<0{,}001$). Face à la forêt, l'écart est de 0,004 avec $p=$ 0,339 : à ce niveau de précision, la différence n'est pas établie.
 
-> ⚠️ **Le test de Student ordinaire** sur ces 15 différences ignorerait le recouvrement des plis et serait **trop optimiste** (il rejetterait trop souvent l'égalité). La correction ci-dessus est l'usage recommandé.
+> ⚠️ **Le test de Student ordinaire** sur ces 15 différences ignorerait le recouvrement des jeux d'entraînement et serait **trop optimiste** (il rejetterait trop souvent l'égalité). La correction ci-dessus est l'usage recommandé.
 
 ### Application 2.9 — Les modèles classiques face au fléau de la dimension
 
-*Sections du livre : 2.5.* **Objectif** : mesurer comment k-NN, SVM et boosting réagissent à l'ajout de variables **inutiles**.
+*Sections du livre : 2.5.* **Objectif** : mesurer comment k-NN et boosting réagissent à l'ajout de variables **inutiles**.
 
 ```python
 from sklearn.neighbors import KNeighborsClassifier
@@ -1299,9 +1299,9 @@ print(pd.DataFrame(lignes).to_string(index=False))
 ```
 
 
-Le k-NN passe de 0,856 à 0,797 quand on ajoute 300 variables de pur bruit : les distances sont noyées. Le boosting, qui **choisit** les variables à chaque coupe, passe de 0,901 à 0,902. C'est l'illustration, sur données réelles, de la différence entre un modèle qui **mesure des distances** et un modèle qui **sélectionne**.
+Le k-NN passe de 0,856 à 0,797 quand on ajoute 300 variables de pur bruit : les distances sont noyées. Le boosting, qui **choisit** les variables à chaque coupe, passe de 0,901 à 0,902. C'est l'illustration, sur les clients de la boutique, de la différence entre un modèle qui **mesure des distances** et un modèle qui **sélectionne**.
 
-### Application 2.10 — Encodage ordonné, CatBoost et empilement sans fuite
+### Application 2.10 — Encodage ordonné et empilement sans fuite
 
 *Sections du livre : 2.6.* **Objectif** : implémenter l'encodage ordonné d'une catégorie, le comparer à l'encodage naïf, puis empiler deux modèles en respectant la validation hors pli.
 
@@ -1595,7 +1595,7 @@ seul : 1.0 | moyenne égale : 1.256 | pondérée 0,8/0,2 : 0.802
 
 ### Préparation commune
 
-À exécuter une fois : elle charge les clients, prépare les sept variables de comportement (le montant en logarithme, puis centrage-réduction) et importe les outils. Les applications 3.1 à 3.3 et 3.5 à 3.8 la réutilisent.
+À exécuter une fois : elle charge les clients, prépare les sept variables de comportement (le montant en logarithme, puis centrage-réduction) et importe les outils. Toutes les applications la réutilisent. Exécutez les cellules dans l'ordre : l'application 3.6 reprend l'échantillon de 3.3, et les applications 3.7 et 3.8 reprennent les importations et les chiffres de 3.4.
 
 ```python
 import warnings
@@ -1669,7 +1669,7 @@ print({k: stabilite(Z, k) for k in (3, 4, 5, 6)})
 {3: (0.996, 0.004), 4: (0.986, 0.007), 5: (0.981, 0.016), 6: (0.964, 0.029)}
 ```
 
-**Étape 3 — Profils et utilité.** On retient $k=4$ et on regarde, pour chaque groupe, sa taille, deux variables de comportement et le départ à 90 jours (que la segmentation n'a pas vu).
+**Étape 3 — Profils et utilité.** On retient $k=4$ et on regarde, pour chaque groupe, sa taille, trois variables de comportement et le départ à 90 jours (que la segmentation n'a pas vu).
 
 ```python
 c["groupe"] = modeles[4].labels_
@@ -1688,7 +1688,7 @@ groupe
 3       0.374      2.276   91.661       0.158   0.110      57.801
 ```
 
-**Lecture.** Quatre profils nets. Le groupe 1 (30 % des clients) réunit les fidèles : $7{,}3$ commandes, récence de $39$ jours, départ à $1{,}0\ \%$, dépense à 6 mois de $168$ €. Le groupe 2 (14,5 %) réunit les dormants : $0{,}11$ commande, récence de $364$ jours, départ à $41{,}3\ \%$. Le groupe 0 est celui des chasseurs de promotions ($74{,}6\ \%$ des achats en promotion) et le groupe 3, le plus nombreux ($37{,}4\ \%$), celui des occasionnels réguliers. Stabilité (étape 2) : l'ARI moyen vaut $0{,}996$, $0{,}986$, $0{,}981$ et $0{,}964$ pour $k=3,\dots,6$ : tous ces découpages sont reproductibles, donc la stabilité ne départage pas $3$, $4$, $5$ et $6$.
+**Lecture.** Quatre profils nets. Le groupe 1 (30 % des clients) réunit les fidèles : $7{,}3$ commandes, récence de $39$ jours, départ à $1{,}0\ \%$, dépense à 6 mois de $168$ \$. Le groupe 2 (14,5 %) réunit les dormants : $0{,}11$ commande, récence de $364$ jours, départ à $41{,}3\ \%$. Le groupe 0 est celui des chasseurs de promotions ($74{,}6\ \%$ des achats en promotion) et le groupe 3, le plus nombreux ($37{,}4\ \%$), celui des occasionnels réguliers. Stabilité (étape 2) : l'ARI moyen vaut $0{,}996$, $0{,}986$, $0{,}981$ et $0{,}964$ pour $k=3,\dots,6$ : tous ces découpages sont reproductibles, donc la stabilité ne départage pas $3$, $4$, $5$ et $6$.
 
 **Pour aller plus loin.** Reprenez l'étape 1 avec `random_state=1` : les critères et le $k$ retenu changent-ils ? Recommencez avec seulement `age`, `recence_jours` et `nb_commandes_12m` : que deviennent les profils ?
 
@@ -1696,7 +1696,7 @@ groupe
 
 **Objectif.** Mesurer, avec `segment_vrai`, ce qui change l'ARI : le hasard de l'initialisation, l'échelle, la transformation du montant.
 
-**Étape 1 — Le hasard de l'initialisation.** Vingt graines, avec une seule initialisation par ajustement (`n_init=1`), puis avec dix.
+**Étape 1 — Le hasard de l'initialisation.** Vingt graines, avec une seule initialisation par ajustement (`n_init=1`), puis cinq graines avec dix initialisations.
 
 ```python
 def ari_graines(A, n_init, graines=range(20)):
@@ -1734,7 +1734,7 @@ robuste (log du montant)             ARI = 0.397   NMI = 0.498
 standardisation, montant brut        ARI = 0.354   NMI = 0.490
 ```
 
-**Lecture.** L'échelle pèse beaucoup plus que l'initialisation : l'ARI va de $0{,}354$ (montant brut) à $0{,}502$ (min-max). La standardisation ($0{,}487$) n'est pas la meilleure ici : le min-max fait légèrement mieux ($0{,}502$) et l'échelle **robuste** nettement moins bien ($0{,}397$), parce qu'elle ne réduit pas les valeurs extrêmes de `nb_promos_recues_12m` et de `recence_jours`. Il n'existe pas d'échelle universelle : **testez plusieurs préparations** et jugez-les avec les épreuves de 3.1.
+**Lecture.** L'échelle pèse beaucoup plus que l'initialisation : l'ARI va de $0{,}354$ (montant brut) à $0{,}502$ (min-max). La standardisation ($0{,}487$) n'est pas la meilleure ici : le min-max fait légèrement mieux ($0{,}502$) et l'échelle **robuste** nettement moins bien ($0{,}397$), parce qu'elle ne réduit pas les valeurs extrêmes de `nb_promos_recues_12m` et de `nb_commandes_12m`. Il n'existe pas d'échelle universelle : **testez plusieurs préparations** et jugez-les avec les épreuves de 3.1.
 
 ### Application 3.3 — La statistique de l'écart, écrite à la main (section 3.1.3)
 
@@ -1778,7 +1778,7 @@ boîte uniforme  gap = [0.838 0.806 1.011 1.122 1.177 1.207 1.2   1.217]  -> k r
 
 ### Application 3.4 — Réduire les chiffres manuscrits : ACP, noyau, NMF, projection aléatoire (sections 3.2.2 à 3.2.6)
 
-**Objectif.** Comparer cinq réductions à nombre de dimensions égal, par la précision d'un classifieur (5 plus proches voisins) en validation croisée. **Précaution** : la réduction fait partie du modèle ; on l'insère donc **dans** un `Pipeline`, pour qu'elle soit réajustée sur chaque pli d'entraînement.
+**Objectif.** Comparer cinq réductions à nombre de dimensions égal, par l'exactitude d'un classifieur (5 plus proches voisins) en validation croisée. **Précaution** : la réduction fait partie du modèle ; on l'insère donc **dans** un `Pipeline`, pour qu'elle soit réajustée sur chaque pli d'entraînement.
 
 ```python
 from sklearn.datasets import load_digits
@@ -1810,7 +1810,7 @@ ACP à noyau (rbf, gamma=0,02) 0.883 0.943 0.957 0.962
          projection aléatoire 0.586 0.757 0.905 0.934
 ```
 
-**Lecture.** À $m=40$, l'ACP, la SVD tronquée et l'ACP à noyau atteignent la même précision ($0{,}962$) ; pour $m=5$, l'ACP ($0{,}884$) et l'ACP à noyau ($0{,}883$) devancent la SVD tronquée ($0{,}844$), qui gaspille une direction sur la moyenne. La **NMF** plafonne à $0{,}851$ : sa contrainte de positivité rend les composantes lisibles, au prix d'une information moins bien conservée. La **projection aléatoire** est la plus faible en petite dimension ($0{,}586$ à $m=5$) mais rattrape son retard avec $m$ ($0{,}934$ à $40$) : conforme à Johnson–Lindenstrauss, qui demande beaucoup de dimensions.
+**Lecture.** À $m=40$, l'ACP, la SVD tronquée et l'ACP à noyau atteignent la même exactitude ($0{,}962$) ; pour $m=5$, l'ACP ($0{,}884$) et l'ACP à noyau ($0{,}883$) devancent la SVD tronquée ($0{,}844$), qui gaspille une direction sur la moyenne. La **NMF** plafonne à $0{,}851$ : sa contrainte de positivité rend les composantes lisibles, au prix d'une information moins bien conservée. La **projection aléatoire** est la plus faible en petite dimension ($0{,}586$ à $m=5$) mais rattrape son retard avec $m$ ($0{,}934$ à $40$) : conforme à Johnson–Lindenstrauss, qui demande beaucoup de dimensions.
 
 **Pour aller plus loin.** Faites varier `gamma` de l'ACP à noyau ($0{,}002$, $0{,}02$, $0{,}2$) : à partir de quelle valeur la méthode se dégrade-t-elle, et pourquoi ?
 
@@ -1842,7 +1842,7 @@ cercles | k-means : -0.001
    epsilon = 0.25  ARI pour min_samples = 3, 5, 10, 20 : [1.0, 1.0, 1.0, 1.0]
 ```
 
-**Lecture.** Sur les lunes comme sur les cercles, k-means échoue ($0{,}252$ et $-0{,}001$). DBSCAN réussit (ARI $\approx1$) dès que $\varepsilon$ est assez grand, mais la bonne valeur dépend de `min_samples` : sur les lunes, $\varepsilon=0{,}12$ convient pour $m\le10$ mais s'effondre à $m=20$ ($0{,}08$) ; sur les cercles, $\varepsilon=0{,}08$ avec $m=10$ donne $0{,}97$ alors que $m=20$ donne $0{,}01$. Un voisinage trop exigeant fait disparaître les points de bordure : plus $m$ est grand, plus il faut agrandir $\varepsilon$.
+**Lecture.** Sur les lunes comme sur les cercles, k-means échoue ($0{,}252$ et $-0{,}001$). DBSCAN réussit (ARI $\approx1$) dès que $\varepsilon$ est assez grand, mais la bonne valeur dépend de `min_samples` : sur les lunes, $\varepsilon=0{,}12$ convient pour $m\le10$ mais s'effondre à $m=20$ ($0{,}08$) ; sur les cercles, $\varepsilon=0{,}08$ avec $m=10$ donne $0{,}97$ alors que $m=20$ donne $0{,}01$. Un voisinage trop exigeant fait disparaître les points cœurs : plus $m$ est grand, plus il faut agrandir $\varepsilon$.
 
 ```python
 for nom, (A, y) in jeux.items():
@@ -1901,7 +1901,7 @@ sklearn (tol=1e-9, 132 tours)           : mu = [0.386 4.157] sd = [1.186 0.917] 
 EM écrit à la main, 2 000 tours         : mu = [0.387 4.157]
 ```
 
-**Lecture.** À 40 tours, le EM écrit à la main donne $\mu=(0{,}358\,;\,4{,}135)$ et la vraisemblance ne baisse jamais, comme la théorie le garantit. La bibliothèque donne $(0{,}331\,;\,4{,}115)$ avec sa tolérance par défaut (elle s'arrête après trois tours, dès que l'amélioration passe sous $10^{-3}$) ; avec `tol=1e-9`, elle converge vers $\mu=(0{,}386\,;\,4{,}157)$, **exactement ce que donne notre EM après 2 000 tours** $(0{,}387\,;\,4{,}157)$. Les vraies valeurs étaient $0$ et $4$ : l'estimation est correcte, avec l'erreur d'un échantillon de 100 points. Pour le BIC sur les clients (étape 3), la chute est forte de $k=3$ à $k=4$ ($31\,244\to28\,484$), puis lente ; le minimum est atteint à $k=7$ ($27\,577$) sur ce sous-échantillon de 3 000 clients : le BIC ne désigne pas le même nombre que les critères de 3.1, ce qui illustre à nouveau qu'**un critère n'est pas une vérité**.
+**Lecture.** À 40 tours, le EM écrit à la main donne $\mu=(0{,}358\,;\,4{,}135)$ et la vraisemblance ne baisse jamais, comme la théorie le garantit. La bibliothèque donne $(0{,}331\,;\,4{,}115)$ avec sa tolérance par défaut (elle s'arrête après trois tours, dès que l'amélioration passe sous $10^{-3}$) ; avec `tol=1e-9`, elle converge vers $\mu=(0{,}386\,;\,4{,}157)$, **soit, à un millième près, ce que donne notre EM après 2 000 tours** $(0{,}387\,;\,4{,}157)$. Les vraies valeurs étaient $0$ et $4$ : l'estimation est correcte, avec l'erreur d'un échantillon de 100 points. Pour le BIC sur les clients (étape 3), la chute est forte de $k=3$ à $k=4$ ($31\,244\to28\,484$), puis lente ; le minimum est atteint à $k=7$ ($27\,577$) sur ce sous-échantillon de 3 000 clients : le BIC ne désigne pas le même nombre que les critères de 3.1, ce qui illustre à nouveau qu'**un critère n'est pas une vérité**.
 
 **Étape 3 — BIC sur les clients.** On ajuste des mélanges à covariance complète, de 1 à 8 composantes, sur les 3 000 clients de l'application 3.3.
 
@@ -1924,7 +1924,7 @@ for k in range(1, 9):
 
 ### Application 3.7 — t-SNE et UMAP : perplexité, voisins, fiabilité (sections 3.4.1 à 3.4.4)
 
-**Objectif.** Mesurer l'effet des hyperparamètres sur la fiabilité et sur la précision d'un classifieur entraîné sur les coordonnées du dessin. On travaille sur 600 chiffres pour que le calcul reste court.
+**Objectif.** Mesurer l'effet des hyperparamètres sur la fiabilité et sur l'exactitude d'un classifieur entraîné sur les coordonnées du dessin. On travaille sur 600 chiffres pour que le calcul reste court.
 
 ```python
 from sklearn.manifold import TSNE, trustworthiness
@@ -1935,25 +1935,25 @@ def bilan(E):
     return round(trustworthiness(Xs, E, n_neighbors=10), 3), round(cross_val_score(KNeighborsClassifier(5), E, ys, cv=5).mean(), 3)
 lignes = []
 for perp in (5, 30, 60):
-    lignes.append({"méthode": f"t-SNE, perplexité {perp}", "fiabilité, précision": bilan(TSNE(2, perplexity=perp, random_state=0, init="pca").fit_transform(Xs))})
+    lignes.append({"méthode": f"t-SNE, perplexité {perp}", "fiabilité, exactitude": bilan(TSNE(2, perplexity=perp, random_state=0, init="pca").fit_transform(Xs))})
 for nv in (5, 15, 40):
-    lignes.append({"méthode": f"UMAP, {nv} voisins", "fiabilité, précision": bilan(umap.UMAP(n_neighbors=nv, random_state=0).fit_transform(Xs))})
+    lignes.append({"méthode": f"UMAP, {nv} voisins", "fiabilité, exactitude": bilan(umap.UMAP(n_neighbors=nv, random_state=0).fit_transform(Xs))})
 print(pd.DataFrame(lignes).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-             méthode fiabilité, précision
- t-SNE, perplexité 5       (0.984, 0.985)
-t-SNE, perplexité 30        (0.985, 0.97)
-t-SNE, perplexité 60       (0.984, 0.975)
-     UMAP, 5 voisins       (0.982, 0.982)
-    UMAP, 15 voisins       (0.983, 0.968)
-    UMAP, 40 voisins       (0.983, 0.962)
+             méthode fiabilité, exactitude
+ t-SNE, perplexité 5        (0.984, 0.985)
+t-SNE, perplexité 30         (0.985, 0.97)
+t-SNE, perplexité 60        (0.984, 0.975)
+     UMAP, 5 voisins        (0.982, 0.982)
+    UMAP, 15 voisins        (0.983, 0.968)
+    UMAP, 40 voisins        (0.983, 0.962)
 ```
 
-**Lecture.** La fiabilité est quasi identique partout ($0{,}982$ à $0{,}985$) : tous les réglages conservent bien les voisinages. La précision, elle, est la plus haute pour les plus petits voisinages ($0{,}985$ pour t-SNE à perplexité $5$ contre $0{,}970$ à $30$ et $0{,}975$ à $60$ ; $0{,}982$ pour UMAP à $5$ voisins, puis $0{,}968$ et $0{,}962$ à $15$ et $40$) : un petit voisinage sépare mieux les classes **sur le dessin** même si la structure globale est moins bien rendue. Rappel : ces précisions sont optimistes (plongement transductif).
+**Lecture.** La fiabilité est quasi identique partout ($0{,}982$ à $0{,}985$) : tous les réglages conservent bien les voisinages. L'exactitude, elle, est la plus haute pour les plus petits voisinages ($0{,}985$ pour t-SNE à perplexité $5$ contre $0{,}970$ à $30$ et $0{,}975$ à $60$ ; $0{,}982$ pour UMAP à $5$ voisins, puis $0{,}968$ et $0{,}962$ à $15$ et $40$) : un petit voisinage sépare mieux les classes **sur le dessin** même si la structure globale est moins bien rendue. Rappel : ces exactitudes sont optimistes (plongement transductif).
 
-**Mise en garde.** La précision d'un classifieur sur les coordonnées d'un dessin est **optimiste** : le plongement a vu **toutes** les données, y compris celles du pli de test (c'est un plongement *transductif*). Pour une mesure honnête, ajustez UMAP sur le pli d'entraînement seulement et projetez le pli de test avec `transform`.
+**Mise en garde.** L'exactitude d'un classifieur sur les coordonnées d'un dessin est **optimiste** : le plongement a vu **toutes** les données, y compris celles du pli de test (c'est un plongement *transductif*). Pour une mesure honnête, ajustez UMAP sur le pli d'entraînement seulement et projetez le pli de test avec `transform`.
 
 ### Application 3.8 — Réduire avant de classer : un pipeline sur les clients (section 3.2.8)
 
@@ -2014,11 +2014,11 @@ Quel $k$ retient la règle « plus petit $k$ tel que $\mathrm{Gap}(k)\ge\mathrm{
 
 ### Exercice 3.6 ⭐ — Part de variance et erreur de reconstruction (section 3.2.2)
 
-Les valeurs propres de la matrice de corrélation de six variables sont $4{,}2\,;\,2{,}1\,;\,0{,}9\,;\,0{,}5\,;\,0{,}2\,;\,0{,}1$. Quelle part de variance gardent $1$, $2$, $3$ composantes ? Combien de composantes pour garder au moins $90\ \%$ ? Quelle est l'erreur relative de reconstruction avec $2$ composantes ?
+Les valeurs propres de la matrice de covariance de six variables sont $4{,}2\,;\,2{,}1\,;\,0{,}9\,;\,0{,}5\,;\,0{,}2\,;\,0{,}1$. Quelle part de variance gardent $1$, $2$, $3$ composantes ? Combien de composantes pour garder au moins $90\ \%$ ? Quelle est l'erreur relative de reconstruction avec $2$ composantes ?
 
 ### Exercice 3.7 ⭐⭐ — Le lemme de Johnson–Lindenstrauss en chiffres (section 3.2.6)
 
-On a $n=10\,000$ observations décrites par $p=50\,000$ variables. Quelle dimension $k$ garantit, d'après la borne du livre, une conservation des distances à $\pm\varepsilon$ pour $\varepsilon=0{,}25$ puis $\varepsilon=0{,}1$ ? Commentez le résultat par rapport à $p$ et à $n$.
+On a $n=10\,000$ observations décrites par $p=50\,000$ variables. Quelle dimension $k$ garantit, d'après la borne du livre, une conservation des distances au carré à $\pm\varepsilon$ pour $\varepsilon=0{,}25$ puis $\varepsilon=0{,}1$ ? Commentez le résultat par rapport à $p$ et à $n$.
 
 ### Exercice 3.8 ⭐⭐⭐ — La concentration des distances, démontrée (section 3.2.1)
 
@@ -2038,7 +2038,7 @@ Quatre valeurs $0\,;\,2\,;\,3\,;\,6$, un mélange de deux lois normales de même
 
 ### Exercice 3.12 ⭐⭐ — La perplexité de t-SNE (section 3.4.1)
 
-La probabilité de choisir comme voisin chacun des quatre voisins d'un point est $(0{,}5\,;\,0{,}25\,;\,0{,}125\,;\,0{,}125)$. (a) Calculez son entropie en bits puis sa perplexité. (b) Quelle est la perplexité d'une loi uniforme sur $m$ voisins ? (c) Interprétez : que signifie « choisir la perplexité $30$ » ?
+La probabilité de choisir comme voisin chacun des quatre voisins d'un point est 0,5, 0,25, 0,125 et 0,125. (a) Calculez son entropie en bits puis sa perplexité. (b) Quelle est la perplexité d'une loi uniforme sur $m$ voisins ? (c) Interprétez : que signifie « choisir la perplexité $30$ » ?
 
 ## Corrigés
 
@@ -2098,7 +2098,7 @@ print(round(adjusted_rand_score(vrai, trouve), 3), M.max(axis=1).sum() / M.sum()
 
 ### Corrigé 3.4
 
-*Preuve.* Soit $(C_1,\dots,C_k;\boldsymbol\mu_1,\dots,\boldsymbol\mu_k)$ une solution optimale à $k$ groupes, d'inertie $W_k^*$. Si un groupe contient au moins deux points distincts, on en retire un point $\mathbf x$ du groupe $j$ pour en faire un groupe à lui seul, de centre $\mathbf x$ : l'inertie de ce point devient $0$, et celle du groupe $j$, recalculée avec sa nouvelle moyenne, ne peut pas augmenter (la moyenne minimise la somme des carrés). On obtient une partition à $k+1$ groupes d'inertie $\le W_k^*$, donc $W_{k+1}^*\le W_k^*$. Au maximum ($k=n$), l'inertie est nulle. *Conséquence* : minimiser l'inertie sur $k$ conduirait toujours à prendre $k$ le plus grand possible ; elle ne peut servir qu'à repérer un **coude**, ou doit être remplacée par un critère qui pénalise $k$.
+*Preuve.* Soit $(C_1,\dots,C_k;\boldsymbol\mu_1,\dots,\boldsymbol\mu_k)$ une solution optimale à $k$ groupes, d'inertie $W_k^*$. Si aucun groupe ne contient deux points distincts, $W_k^*=0$ et il n'y a rien à démontrer. Sinon, un groupe contient au moins deux points distincts ; on en retire un point $\mathbf x$ du groupe $j$ pour en faire un groupe à lui seul, de centre $\mathbf x$ : l'inertie de ce point devient $0$, et celle du groupe $j$, recalculée avec sa nouvelle moyenne, ne peut pas augmenter (la moyenne minimise la somme des carrés). On obtient une partition à $k+1$ groupes d'inertie $\le W_k^*$, donc $W_{k+1}^*\le W_k^*$. Au maximum ($k=n$), l'inertie est nulle. *Conséquence* : minimiser l'inertie sur $k$ conduirait toujours à prendre $k$ le plus grand possible ; elle ne peut servir qu'à repérer un **coude**, ou doit être remplacée par un critère qui pénalise $k$.
 
 ```python
 print([round(KMeans(k, n_init=5, random_state=0).fit(Z).inertia_) for k in range(1, 9)])
@@ -2114,7 +2114,7 @@ Règle : $k=1$ : $0\ge0{,}30-0{,}01$ ? non. $k=2$ : $0{,}30\ge0{,}62-0{,}01$ ? n
 
 ### Corrigé 3.6
 
-Somme des valeurs propres : $8$ (six variables standardisées). Part de variance : $1$ composante : $4{,}2/8=52{,}5\ \%$ ; $2$ : $6{,}3/8=78{,}75\ \%$ ; $3$ : $7{,}2/8=90\ \%$. Il faut donc **3** composantes pour au moins $90\ \%$. Erreur relative de reconstruction avec $2$ composantes : $1-0{,}7875=0{,}2125$, soit $21{,}25\ \%$ (théorème d'Eckart–Young).
+Somme des valeurs propres : $8$ (la variance totale). Part de variance : $1$ composante : $4{,}2/8=52{,}5\ \%$ ; $2$ : $6{,}3/8=78{,}75\ \%$ ; $3$ : $7{,}2/8=90\ \%$. Il faut donc **3** composantes pour au moins $90\ \%$. Erreur relative de reconstruction avec $2$ composantes : $1-0{,}7875=0{,}2125$, soit $21{,}25\ \%$ (théorème d'Eckart–Young).
 
 ```python
 vp = np.array([4.2, 2.1, 0.9, 0.5, 0.2, 0.1]); print(np.cumsum(vp) / vp.sum())
@@ -2126,7 +2126,7 @@ vp = np.array([4.2, 2.1, 0.9, 0.5, 0.2, 0.1]); print(np.cumsum(vp) / vp.sum())
 
 ### Corrigé 3.7
 
-$k\ge4\ln n/(\varepsilon^2/2-\varepsilon^3/3)$ avec $\ln10\,000\approx9{,}21$. Pour $\varepsilon=0{,}25$ : dénominateur $0{,}03125-0{,}00521=0{,}02604$, donc $k\ge1\,415$ (la bibliothèque donne $1\,414$, par arrondi). Pour $\varepsilon=0{,}1$ : $0{,}005-0{,}00033=0{,}00467$, donc $k\ge7\,894$. On passe de $50\,000$ variables à environ $1\,400$ (réduction par 35) pour $\pm25\ \%$ sur les distances, mais à $7\,900$ (réduction par 6) pour $\pm10\ \%$. La borne ne dépend pas de $p$, et seulement logarithmiquement de $n$ : elle est précieuse quand $p$ est énorme, mais elle devient **moins que triviale** quand $\varepsilon$ est petit.
+$k\ge4\ln n/(\varepsilon^2/2-\varepsilon^3/3)$ avec $\ln10\,000\approx9{,}21$. Pour $\varepsilon=0{,}25$ : dénominateur $0{,}03125-0{,}00521=0{,}02604$, donc $k\ge1\,415$ (la bibliothèque donne $1\,414$, car elle tronque). Pour $\varepsilon=0{,}1$ : $0{,}005-0{,}00033=0{,}00467$, donc $k\ge7\,895$ (la bibliothèque donne $7\,894$). On passe de $50\,000$ variables à environ $1\,400$ (réduction par 35) pour $\pm25\ \%$ sur les distances au carré, mais à $7\,900$ (réduction par 6) pour $\pm10\ \%$. La borne ne dépend pas de $p$, et seulement logarithmiquement de $n$ : elle est précieuse quand $p$ est énorme, mais elle devient **moins que triviale** quand $\varepsilon$ est petit.
 
 ```python
 from sklearn.random_projection import johnson_lindenstrauss_min_dim
@@ -2182,7 +2182,7 @@ print(g.round(4), (G * xx[:, None]).sum(0) / G.sum(0), G.sum(0) / 4)
 
 ### Corrigé 3.11
 
-(a) $q=Kp+K\dfrac{p(p+1)}2+(K-1)$ : $p=7$ donne $K\times(7+28)+(K-1)=35K+K-1=36K-1$ : $q=143$ pour $K=4$, $q=179$ pour $K=5$. (b) $\ln n=\ln12\,000\approx9{,}393$. $\mathrm{BIC}_4=105\,000+143\times9{,}393\approx106\,343$ ; $\mathrm{BIC}_5=102\,600+179\times9{,}393\approx104\,281$ : le BIC retient $K=5$. (c) Il faut $-2\Delta\ln\hat L>(179-143)\ln n$, soit $\Delta\ln\hat L>36\times9{,}393/2\approx169$ : le passage à $K=5$ doit gagner **au moins 169 unités** de log-vraisemblance. Ici, le gain est de $1\,200$ : très au-delà du seuil.
+(a) $q=Kp+K\dfrac{p(p+1)}2+(K-1)$ : $p=7$ donne $K\times(7+28)+(K-1)=35K+K-1=36K-1$ : $q=143$ pour $K=4$, $q=179$ pour $K=5$. (b) $\ln n=\ln12\,000\approx9{,}393$. $\mathrm{BIC}_4=105\,000+143\times9{,}393\approx106\,343$ ; $\mathrm{BIC}_5=102\,600+179\times9{,}393\approx104\,281$ : le BIC retient $K=5$. (c) Il faut $2\Delta\ln\hat L>(179-143)\ln n$, soit $\Delta\ln\hat L>36\times9{,}393/2\approx169$ : le passage à $K=5$ doit gagner **au moins 169 unités** de log-vraisemblance. Ici, le gain est de $1\,200$ : très au-delà du seuil.
 
 ```python
 n = 12000
@@ -2254,11 +2254,11 @@ print(len(clients), "clients, part de départs", round(y.mean(), 3), "|", len(tr
 
 ## Applications
 
-### Application 4.1 — Un pipeline complet, pas à pas (sections 4.1.6)
+### Application 4.1 — Un pipeline complet, pas à pas (section 4.1.6)
 
 **Objectif.** Construire un modèle de départ de clients qui prend la table **brute** en entrée et refait tout son prétraitement lui-même, puis l'utiliser sur un nouveau client.
 
-**Étape 1 : quelles colonnes de quel type ?** Quatorze variables numériques (dont quatre avec des valeurs manquantes) et quatre qualitatives.
+**Étape 1 : quelles colonnes de quel type ?** Quatorze variables numériques (dont trois avec des valeurs manquantes) et quatre qualitatives.
 
 ```python
 print("valeurs manquantes par variable numérique :")
@@ -2417,7 +2417,7 @@ AUC de -(encodage LOO centré) pour retrouver la cible : 1.0
 
 **Objectif.** Comparer des stratégies d'imputation en validation croisée, puis mesurer comment l'intérêt de l'indicateur d'absence évolue avec la force du lien entre absence et cible.
 
-**Étape 1 : six stratégies, avec leur incertitude.**
+**Étape 1 : cinq stratégies, avec leur incertitude.**
 
 ```python
 from sklearn.experimental import enable_iterative_imputer
@@ -2551,11 +2551,11 @@ recence_jours           0.0214
 panier_moyen            0.0028
 ```
 
-**Lecture.** Les variables enrichies font passer l'AUC de 0,858 à 0,886 (la version complète du livre, avec une règle de plus et deux variables supplémentaires, atteint 0,900). L'importance par permutation montre que les **indicateurs de règles** servent vraiment : `promo_sans_fidelite` (0,052) et `inactif_et_mecontent` (0,042) sont dans les quatre premières, devant la récence brute (0,021). L'âge arrive en tête (0,060) : une relation en U, que la régression logistique doit se contenter d'approcher par une droite.
+**Lecture.** Les variables enrichies font passer l'AUC de 0,858 à 0,886 (la version complète du livre, avec une règle de plus et l'écart d'âge au carré, atteint 0,900). L'importance par permutation montre que les **indicateurs de règles** servent vraiment : `promo_sans_fidelite` (0,052) et `inactif_et_mecontent` (0,042) sont dans les quatre premières, devant la récence brute (0,021). L'âge arrive en tête (0,060) : une relation en U, que la régression logistique doit se contenter d'approcher par une droite.
 
 ### Application 4.5 — Toutes les stratégies pour classes rares, sur la fraude (sections 4.3.1 à 4.3.3)
 
-**Objectif.** Comparer sur les mêmes plis la régression logistique et le boosting avec : rien, poids équilibrés, sous- et sur-échantillonnage, en rapportant la PR-AUC avec son écart-type. Le rééchantillonnage est **dans le pipeline**.
+**Objectif.** Comparer sur les mêmes plis la régression logistique et le boosting avec : rien, poids équilibrés et, pour la régression logistique, sous-échantillonnage, en rapportant la PR-AUC avec son écart-type (le sur-échantillonnage est comparé dans la section 4.5.4 du livre). Le rééchantillonnage est **dans le pipeline**.
 
 ```python
 from imblearn.pipeline import Pipeline as PipeIB
@@ -2620,7 +2620,7 @@ c_FN = 100, c_FP = 5 : seuil théorique 0.048 | seuil hors pli 0.025 | coût tes
 c_FN = 500, c_FP = 5 : seuil théorique 0.010 | seuil hors pli 0.005 | coût test à 0,5 :  35155 | au seuil théorique :  16495 | au seuil hors pli :  14865
 ```
 
-**Lecture.** Plus la fraude coûte cher par rapport à une fausse alerte, plus le seuil optimal descend et plus le seuil de 0,5 est coûteux : de 855 € (rapport 2) à 35 155 € (rapport 100), contre 16 495 € au seuil théorique et 14 865 € au seuil hors pli. Les deux seuils calculés donnent des **coûts voisins** (860 contre 855 ; 5 575 contre 5 420 ; 16 495 contre 14 865) même quand ils diffèrent (0,333 contre 0,515 dans le premier scénario, où le modèle est si confiant que beaucoup de seuils se valent) : tant que les probabilités du modèle sont à peu près calibrées, la formule suffit.
+**Lecture.** Plus la fraude coûte cher par rapport à une fausse alerte, plus le seuil optimal descend et plus le seuil de 0,5 est coûteux : de 855 \$ (rapport 2) à 35 155 \$ (rapport 100), contre 16 495 \$ au seuil théorique et 14 865 \$ au seuil hors pli. Les deux seuils calculés donnent des **coûts voisins** (860 contre 855 ; 5 575 contre 5 420 ; 16 495 contre 14 865) même quand ils diffèrent (0,333 contre 0,515 dans le premier scénario, où le modèle est si confiant que beaucoup de seuils se valent) : tant que les probabilités du modèle sont à peu près calibrées, la formule suffit.
 
 ### Application 4.7 — Sélection de variables : trois familles et un piège (section 4.4)
 
@@ -2642,7 +2642,7 @@ As = pd.DataFrame(StandardScaler().fit_transform(A), columns=A.columns, index=tr
 bruits = [c for c in A.columns if c.startswith("bruit")]
 ```
 
-**Étape 2 : trois sélections de 8 variables.**
+**Étape 2 : trois sélections, dont deux de 8 variables.**
 
 ```python
 mi = pd.Series(mutual_info_classif(A, ytr, random_state=0), index=A.columns).sort_values(ascending=False)
@@ -2691,7 +2691,7 @@ n =  600, p =  500 : AUC sélection avant la validation 0.656 | dans la validati
 n = 2000, p =  500 : AUC sélection avant la validation 0.594 | dans la validation 0.503
 ```
 
-**Lecture.** Le biais croît avec le nombre de variables candidates $p$ et décroît avec le nombre de clients $n$ : il est énorme quand $p\gg n$ (génomique, textes) et négligeable avec beaucoup de lignes. La sélection faite dans la validation est toujours honnête (autour de 0,5).
+**Lecture.** Le biais croît avec le nombre de variables candidates $p$ et décroît avec le nombre de clients $n$ : il est énorme quand $p\gg n$ (génomique, textes) et il s'atténue avec beaucoup de lignes, sans disparaître (encore 0,594 avec 2 000 clients). La sélection faite dans la validation est toujours honnête (autour de 0,5).
 
 ### Application 4.8 — SMOTE et variantes dans un pipeline (section 4.5)
 
@@ -2823,7 +2823,7 @@ print(roc_auc_score(yte, modele.predict_proba(Xte)[:, 1]))
 
 ### Exercice 4.6 ⭐ — Créer des variables (section 4.2.1)
 
-Trois clients : A (4 commandes, 1 retour, 2 tickets, ancienneté 30 mois, 200 € sur 12 mois), B (aucune commande, ancienneté 8 mois) et C (10 commandes, 4 retours, 5 tickets, ancienneté 5 mois, 800 €). Calculez pour chacun : le taux de retour (0 s'il n'y a pas de commande), les tickets par commande $\frac{\text{tickets}}{\text{commandes}+1}$, la fréquence mensuelle $\frac{\text{commandes}}{\min(\text{ancienneté},12)}$ et le montant par commande. Pour quel client une variable est-elle indéfinie ?
+Trois clients : A (4 commandes, 1 retour, 2 tickets, ancienneté 30 mois, 200 \$ sur 12 mois), B (aucune commande, aucun ticket, ancienneté 8 mois) et C (10 commandes, 4 retours, 5 tickets, ancienneté 5 mois, 800 \$). Calculez pour chacun : le taux de retour (0 s'il n'y a pas de commande), les tickets par commande $\frac{\text{tickets}}{\text{commandes}+1}$, la fréquence mensuelle $\frac{\text{commandes}}{\min(\text{ancienneté},12)}$ et le montant par commande. Pour quel client une variable est-elle indéfinie ?
 
 ### Exercice 4.7 ⭐⭐ — Coder une heure sur un cercle (section 4.2.4)
 
@@ -2849,7 +2849,7 @@ La fréquence de la classe rare est $\pi=0{,}02$ ; on pondère la classe rare pa
 
 ### Exercice 4.11 ⭐⭐⭐ — Un seuil par les coûts (section 4.3.5)
 
-Une fraude manquée coûte $c_{FN}=50$ € et une fausse alerte $c_{FP}=2$ €.
+Une fraude manquée coûte $c_{FN}=50$ \$ et une fausse alerte $c_{FP}=2$ \$.
 
 (a) Calculez le seuil théorique.
 (b) Dix commandes, avec leur probabilité prédite (calibrée) et leur vraie classe : $p=(0{,}9;\ 0{,}6;\ 0{,}3;\ 0{,}2;\ 0{,}1;\ 0{,}08;\ 0{,}05;\ 0{,}04;\ 0{,}02;\ 0{,}01)$, $y=(1;\,0;\,1;\,0;\,0;\,0;\,1;\,0;\,0;\,0)$. Calculez le coût total au seuil 0,5 puis au seuil théorique.
@@ -2937,9 +2937,9 @@ Yeo-Johnson, lambda = 1 : [-3.  5.]
 
 ### Corrigé 4.4
 
-(a) **MCAR** (au hasard, sans lien avec la valeur) : supprimer les lignes ou imputer par la médiane est sans biais ; l'indicateur d'absence est inutile.
+(a) **MCAR** (au hasard, sans lien avec la valeur) : supprimer les lignes ne biaise pas, et imputer par la médiane convient si l'absence est rare ; l'indicateur d'absence est inutile.
 (b) **MNAR** : l'absence dépend de la valeur manquante elle-même. On ne peut pas la corriger complètement ; on ajoute un **indicateur d'absence** et on le signale comme limite de l'étude.
-(c) **MAR** : l'absence dépend d'une variable **observée** (l'âge). On peut imputer en s'appuyant sur l'âge (imputation conditionnelle) et garder l'indicateur.
+(c) **MAR** : l'absence dépend d'une variable **observée** (l'âge). On peut imputer en s'appuyant sur l'âge (imputation conditionnelle) et garder l'indicateur, mais avec prudence : aucune tension n'est mesurée avant 60 ans, l'imputation y est donc une extrapolation.
 (d) **Structurel** : la valeur n'existe pas (aucune commande, donc aucun panier). Ne pas imputer par la moyenne : on crée un indicateur (« jamais commandé ») et on traite ces clients comme un groupe à part.
 
 ### Corrigé 4.5
@@ -2987,7 +2987,7 @@ La différence tient à la sélection : choisir les 10 meilleures variables sur 
 | B | $0$ (convention) | $\frac0{0+1}=0$ | $\frac08=0$ | **indéfini** (division par zéro) |
 | C | $\frac4{10}=0{,}4$ | $\frac5{11}\approx0{,}455$ | $\frac{10}5=2$ | $\frac{800}{10}=80$ |
 
-Pour le client B, le **montant par commande** est indéfini : il faut le laisser manquant (avec un indicateur « jamais commandé »), pas le remplacer par 0, qui voudrait dire « il commande pour 0 € ».
+Pour le client B, le **montant par commande** est indéfini : il faut le laisser manquant (avec un indicateur « jamais commandé »), pas le remplacer par 0, qui voudrait dire « il commande pour 0 \$ ».
 
 ```python
 t = pd.DataFrame({"cmd": [4, 0, 10], "ret": [1, 0, 4], "tick": [2, 0, 5], "anc": [30, 8, 5], "mont": [200, 0, 800]}, index=list("ABC"))
@@ -3005,7 +3005,7 @@ C         0.40            0.455           2.000             80.0
 ### Corrigé 4.7
 
 (a) Angles de $15^\circ\times h$. $h=23$ : $345^\circ$, $(\sin,\cos)=(-0{,}2588;\ 0{,}9659)$ ; $h=1$ : $15^\circ$, $(0{,}2588;\ 0{,}9659)$ ; $h=12$ : $180^\circ$, $(0;\ -1)$.
-(b) $d(23\,\text{h},1\,\text{h})=\sqrt{(0{,}2588+0{,}2588)^2+0^2}=0{,}518$ ; $d(23\,\text{h},12\,\text{h})=\sqrt{0{,}2588^2+1{,}9659^2}\approx1{,}983$. Sur l'entier, les distances sont 22 et 11 : minuit semble **plus loin** de 23 h que midi. Sur le cercle, 23 h et 1 h sont proches (0,518) et 23 h et midi opposés (1,983), comme dans la réalité.
+(b) $d(23\,\text{h},1\,\text{h})=\sqrt{(0{,}2588+0{,}2588)^2+0^2}=0{,}518$ ; $d(23\,\text{h},12\,\text{h})=\sqrt{0{,}2588^2+1{,}9659^2}\approx1{,}983$. Sur l'entier, les distances sont 22 et 11 : 1 h semble **plus loin** de 23 h que midi. Sur le cercle, 23 h et 1 h sont proches (0,518) et 23 h et midi opposés (1,983), comme dans la réalité.
 
 ```python
 h = np.array([23, 1, 12])
@@ -3062,7 +3062,7 @@ probabilité corrigée de p_w = 0,5 : 0.0909
 ### Corrigé 4.11
 
 (a) $s^\star=\frac{2}{2+50}\approx0{,}0385$.
-(b) Au seuil 0,5, on bloque les commandes 1 et 2 (probabilités 0,9 et 0,6). La commande 2 est une fausse alerte (2 €) ; les fraudes 3 et 7 passent (2 fraudes manquées, 100 €) : coût **102 €**. Au seuil 0,0385, on bloque les huit commandes dont $p\ge0{,}04$ : aucune fraude manquée, cinq fausses alertes (commandes 2, 4, 5, 6, 8) : coût **10 €**.
+(b) Au seuil 0,5, on bloque les commandes 1 et 2 (probabilités 0,9 et 0,6). La commande 2 est une fausse alerte (2 \$) ; les fraudes 3 et 7 passent (2 fraudes manquées, 100 \$) : coût **102 \$**. Au seuil 0,0385, on bloque les huit commandes dont $p\ge0{,}04$ : aucune fraude manquée, cinq fausses alertes (commandes 2, 4, 5, 6, 8) : coût **10 \$**.
 (c) Le seuil sur la probabilité gonflée est $\frac{s^\star w}{1-s^\star+s^\star w}=\frac{0{,}0385\times20}{1-0{,}0385+0{,}769}\approx0{,}444$ : on bloque dès que le modèle pondéré dépasse **0,444**.
 
 ```python
@@ -3136,7 +3136,7 @@ part de tumeurs malignes : 0.078
 suréchantillonnage DANS le pipeline : PR-AUC 0.881 | AVANT la validation croisée : 0.994
 ```
 
-Le sur-échantillonnage avant la validation recopie chaque tumeur maligne plusieurs fois : une copie tombe dans le pli d'entraînement, une autre dans le pli de validation. Avec $k=1$, le classeur retrouve **la copie exacte** du point à évaluer (distance 0) et reprend son étiquette : le score est artificiellement parfait. Ici, 7,8 % des tumeurs retenues sont malignes ; la PR-AUC passe de 0,881 (pipeline correct) à 0,994 (fuite). Le $k=1$ est le cas extrême, parce que ce classeur ne fait que retrouver le point le plus proche.
+Le sur-échantillonnage avant la validation recopie chaque tumeur maligne plusieurs fois : une copie tombe dans le pli d'entraînement, une autre dans le pli de validation. Avec $k=1$, le classeur retrouve **la copie exacte** du point à évaluer (distance 0) et reprend son étiquette : le score est artificiellement presque parfait. Ici, 7,8 % des tumeurs retenues sont malignes ; la PR-AUC passe de 0,881 (pipeline correct) à 0,994 (fuite). Le $k=1$ est le cas extrême, parce que ce classeur ne fait que retrouver le point le plus proche.
 
 
 ---
@@ -3186,7 +3186,7 @@ Les AUC du chapitre (0,859 ; 0,888 ; 0,897) sont retrouvées : les découpages e
 
 ### Application 5.1 — Du score à la décision : seuils, coûts et gain
 
-*Sections du livre : 5.1.2 à 5.1.7.* **Objectif** : transformer les probabilités du boosting en une décision de campagne, et vérifier jusqu'où la formule du seuil $t^\star=c/(sV)$ est fiable. Un contact coûte $c=5$ €, sauve un partant avec la probabilité $s=0{,}4$, et un client sauvé vaut $V=60$ €.
+*Sections du livre : 5.1.2 à 5.1.7.* **Objectif** : transformer les probabilités du boosting en une décision de campagne, et vérifier jusqu'où la formule du seuil $t^\star=c/(sV)$ est fiable. Un contact coûte $c=5$ \$, sauve un partant avec la probabilité $s=0{,}4$, et un client sauvé vaut $V=60$ \$.
 
 **Étape 1 — Le gain de la campagne pour quelques seuils.** La fonction `gain_net` additionne, pour les clients dont le score atteint le seuil, le gain attendu (`s * V` pour un partant) et retranche le coût de contact.
 
@@ -3198,17 +3198,17 @@ def gain_net(score, t, c_contact=5.0, s=0.4, V=60.0):
 
 for t in [0.05, 0.1, 0.2, 0.3, 0.5]:
     yh = (p >= t).astype(int)
-    print(f"t={t:.2f}  alertes={yh.sum():4d}  précision={M.precision_score(yt, yh):.3f}  rappel={M.recall_score(yt, yh):.3f}  gain={gain_net(p, t):7.1f} €")
+    print(f"t={t:.2f}  alertes={yh.sum():4d}  précision={M.precision_score(yt, yh):.3f}  rappel={M.recall_score(yt, yh):.3f}  gain={gain_net(p, t):7.1f} $")
 ```
 <!--sortie-->
 ```text
-t=0.05  alertes= 954  précision=0.322  rappel=0.911  gain= 2598.0 €
-t=0.10  alertes= 692  précision=0.399  rappel=0.819  gain= 3164.0 €
-t=0.20  alertes= 460  précision=0.517  rappel=0.706  gain= 3412.0 €
-t=0.30  alertes= 350  précision=0.603  rappel=0.626  gain= 3314.0 €
-t=0.50  alertes= 230  précision=0.709  rappel=0.484  gain= 2762.0 €
+t=0.05  alertes= 954  précision=0.322  rappel=0.911  gain= 2598.0 $
+t=0.10  alertes= 692  précision=0.399  rappel=0.819  gain= 3164.0 $
+t=0.20  alertes= 460  précision=0.517  rappel=0.706  gain= 3412.0 $
+t=0.30  alertes= 350  précision=0.603  rappel=0.626  gain= 3314.0 $
+t=0.50  alertes= 230  précision=0.709  rappel=0.484  gain= 2762.0 $
 ```
-Parmi les cinq seuils essayés, le meilleur est 0,2 (3 412 €) ; le seuil habituel de 0,5 n'en rapporte que 2 762 €, parce qu'il ne détecte que 48 % des partants.
+Parmi les cinq seuils essayés, le meilleur est 0,2 (3 412 \$) ; le seuil habituel de 0,5 n'en rapporte que 2 762 \$, parce qu'il ne détecte que 48 % des partants.
 
 **Étape 2 — Le seuil optimal sur une grille fine.**
 
@@ -3222,7 +3222,7 @@ print("seuil optimal :", grille[g.argmax()], "| gain :", round(g.max(), 1), "| s
 ```text
 seuil optimal : 0.18 | gain : 3473.0 | seuil théorique c/(sV) : 0.208
 ```
-Le maximum observé est de 3 473 € au seuil 0,18. Le seuil théorique $5/24=0{,}208$ en donne 3 391 € : 82 € de moins (2,4 %), car le gain d'un jeu de 2 400 clients est bruité et la courbe est plate autour de l'optimum.
+Le maximum observé est de 3 473 \$ au seuil 0,18. Le seuil théorique $5/24=0{,}208$ en donne 3 391 \$ : 82 \$ de moins (2,4 %), car le gain d'un jeu de 2 400 clients est bruité et la courbe est plate autour de l'optimum.
 
 **Étape 3 — Sensibilité à l'économie du problème.** On fait varier la probabilité de succès $s$ et le coût de contact $c$, et l'on compare le seuil théorique au seuil optimal de la grille.
 
@@ -3248,7 +3248,7 @@ print(pd.DataFrame(lignes, columns=["succès s", "coût c", "seuil théorique", 
       0.6     5.0            0.139                    0.12    6596.0
       0.6    10.0            0.278                    0.30    4096.0
 ```
-Dans les neuf cas, le seuil optimal observé reste proche du seuil théorique (écart maximal de 0,05 avec la grille). La logique est celle attendue : plus un contact coûte cher, ou moins il réussit, plus le seuil monte et moins on contacte. Dans le cas extrême ($s=0{,}2$, $c=10$ €), le seuil théorique est de 0,83 et le gain maximal tombe à 58 € : presque aucun client ne justifie un contact.
+Dans les neuf cas, le seuil optimal observé reste proche du seuil théorique (écart maximal de 0,05 avec la grille). La logique est celle attendue : plus un contact coûte cher, ou moins il réussit, plus le seuil monte et moins on contacte. Dans le cas extrême ($s=0{,}2$, $c=10$ \$), le seuil théorique est de 0,83 et le gain maximal tombe à 58 \$ : presque aucun client ne justifie un contact.
 
 **Étape 4 — La formule suppose de bonnes probabilités, donc dépend du modèle.** On applique le même seuil théorique aux trois modèles.
 
@@ -3256,15 +3256,15 @@ Dans les neuf cas, le seuil optimal observé reste proche du seuil théorique (�
 ```python
 t_th = 5 / (0.4 * 60)
 for k, pk in P.items():
-    print(f"{k:11s} contacts {int((pk >= t_th).sum()):4d}  gain au seuil théorique {gain_net(pk, t_th):7.1f} €  | meilleur gain sur la grille {max(gain_net(pk, t) for t in grille):7.1f} €")
+    print(f"{k:11s} contacts {int((pk >= t_th).sum()):4d}  gain au seuil théorique {gain_net(pk, t_th):7.1f} $  | meilleur gain sur la grille {max(gain_net(pk, t) for t in grille):7.1f} $")
 ```
 <!--sortie-->
 ```text
-logistique  contacts  568  gain au seuil théorique  2776.0 €  | meilleur gain sur la grille  2829.0 €
-forêt       contacts  550  gain au seuil théorique  3226.0 €  | meilleur gain sur la grille  3352.0 €
-boosting    contacts  445  gain au seuil théorique  3391.0 €  | meilleur gain sur la grille  3473.0 €
+logistique  contacts  568  gain au seuil théorique  2776.0 $  | meilleur gain sur la grille  2829.0 $
+forêt       contacts  550  gain au seuil théorique  3226.0 $  | meilleur gain sur la grille  3352.0 $
+boosting    contacts  445  gain au seuil théorique  3391.0 $  | meilleur gain sur la grille  3473.0 $
 ```
-À seuil identique, les modèles ne contactent pas le même nombre de clients (568, 550 et 445) et ne rapportent pas autant : 2 776 € pour la logistique, 3 226 € pour la forêt, 3 391 € pour le boosting. Un écart d'AUC de 0,04 représente donc, ici, environ 600 € de gain par campagne de 2 400 clients. Remarquez aussi que, pour la logistique et la forêt, le seuil théorique est un peu moins bon que le meilleur seuil de la grille (écart de 53 € et de 126 €) : leurs probabilités sont un peu moins justes (voir l'application 5.5).
+À seuil identique, les modèles ne contactent pas le même nombre de clients (568, 550 et 445) et ne rapportent pas autant : 2 776 \$ pour la logistique, 3 226 \$ pour la forêt, 3 391 \$ pour le boosting. Un écart d'AUC de 0,04 représente donc, ici, environ 600 \$ de gain par campagne de 2 400 clients. Remarquez aussi que, pour les trois modèles, le seuil théorique est un peu moins bon que le meilleur seuil de la grille (écarts de 53 \$, 126 \$ et 82 \$) : ce meilleur seuil est choisi après coup, sur le jeu de test lui-même, et aucune probabilité prédite n'est parfaitement juste (voir l'application 5.5).
 
 *Pour aller plus loin.* Ajoutez une contrainte de budget (« au plus 300 contacts ») : le seuil optimal devient celui qui sélectionne exactement 300 clients. Comparez le gain à celui du seuil théorique (445 contacts).
 
@@ -3370,25 +3370,25 @@ logistique             0.3              0.760 2.532
 ```
 En contactant 10 % des clients, le boosting atteint 49,9 % des partants (lift 4,99), la forêt 48,1 % et la logistique 41,2 %. À 20 % de budget : 72,4 %, 70,6 % et 64,1 %. Les deux modèles à arbres sont proches ; la logistique est nettement en retrait.
 
-**Étape 2 — Du budget au gain en euros.** Avec les mêmes économies que l'application 5.1 (24 € d'espérance par partant contacté, 5 € par contact), on compare le gain du modèle à celui d'un ciblage au hasard.
+**Étape 2 — Du budget au gain en dollars.** Avec les mêmes économies que l'application 5.1 (24 \$ d'espérance par partant contacté, 5 \$ par contact), on compare le gain du modèle à celui d'un ciblage au hasard.
 
 
 ```python
 for part in [0.05, 0.1, 0.2, 0.3, 0.5]:
     k = int(part * len(p)); o = np.argsort(-p)[:k]
-    modele = 24 * yt[o].sum() - 5 * k                                # 24 = 0,4 x 60 : gain attendu d'un partant contacté ; 5 € par contact
+    modele = 24 * yt[o].sum() - 5 * k                                # 24 = 0,4 x 60 : gain attendu d'un partant contacté ; 5 $ par contact
     hasard = 24 * yt.mean() * k - 5 * k                              # espérance avec un ciblage au hasard
-    print(f"{part:4.0%} contactés ({k:4d}) : gain du modèle {modele:7.1f} € | gain d'un ciblage au hasard {hasard:7.1f} €")
+    print(f"{part:4.0%} contactés ({k:4d}) : gain du modèle {modele:7.1f} $ | gain d'un ciblage au hasard {hasard:7.1f} $")
 ```
 <!--sortie-->
 ```text
-  5% contactés ( 120) : gain du modèle  1776.0 € | gain d'un ciblage au hasard  -195.6 €
- 10% contactés ( 240) : gain du modèle  2832.0 € | gain d'un ciblage au hasard  -391.2 €
- 20% contactés ( 480) : gain du modèle  3456.0 € | gain d'un ciblage au hasard  -782.4 €
- 30% contactés ( 720) : gain du modèle  3120.0 € | gain d'un ciblage au hasard -1173.6 €
- 50% contactés (1200) : gain du modèle  1608.0 € | gain d'un ciblage au hasard -1956.0 €
+  5% contactés ( 120) : gain du modèle  1776.0 $ | gain d'un ciblage au hasard  -195.6 $
+ 10% contactés ( 240) : gain du modèle  2832.0 $ | gain d'un ciblage au hasard  -391.2 $
+ 20% contactés ( 480) : gain du modèle  3456.0 $ | gain d'un ciblage au hasard  -782.4 $
+ 30% contactés ( 720) : gain du modèle  3120.0 $ | gain d'un ciblage au hasard -1173.6 $
+ 50% contactés (1200) : gain du modèle  1608.0 $ | gain d'un ciblage au hasard -1956.0 $
 ```
-Le ciblage au hasard perd de l'argent à tous les budgets (chaque contact coûte 5 € et ne rapporte en moyenne que $24\times0{,}14=3{,}4$ €). Le modèle atteint son maximum vers 20 % de budget (3 456 €) puis décroît, puisque les contacts supplémentaires visent des clients dont le risque est inférieur au seuil de rentabilité.
+Le ciblage au hasard perd de l'argent à tous les budgets (chaque contact coûte 5 \$ et ne rapporte en moyenne que $24\times0{,}14=3{,}4$ \$). Le modèle atteint son maximum vers 20 % de budget (3 456 \$) puis décroît, puisque les contacts supplémentaires visent des clients dont le risque est inférieur au seuil de rentabilité.
 
 **Étape 3 — Le bruit du jeu de test.** L'AUC du boosting dépasse celle de la logistique de 0,038 : cet écart est-il plus grand que le hasard ? On rééchantillonne 300 fois les clients du jeu de test (*bootstrap*, volume I, section 3.3.5) et l'on recalcule l'écart à chaque fois, **pour les deux modèles sur les mêmes clients** (comparaison appariée).
 
@@ -3409,7 +3409,7 @@ L'intervalle à 95 % de l'écart d'AUC est de $[0{,}025\ ;\ 0{,}050]$ : il exclu
 
 ### Application 5.4 — Régression : quelle perte pour quelle décision ?
 
-*Section du livre : 5.1.10.* **Objectif** : constater que le « meilleur » modèle dépend de la métrique, donc de la décision. Un stock doit être préparé pour la dépense des six mois à venir de chaque client. Manquer 1 € de demande (rupture) coûte 3 €, en prévoir 1 € de trop (surstock) coûte 1 €.
+*Section du livre : 5.1.10.* **Objectif** : constater que le « meilleur » modèle dépend de la métrique, donc de la décision. Un stock doit être préparé pour la dépense des six mois à venir de chaque client. Manquer 1 \$ de demande (rupture) coûte 3 \$, en prévoir 1 \$ de trop (surstock) coûte 1 \$.
 
 **Étape 1 — Trois modèles, trois pertes d'entraînement.** Un boosting entraîné à minimiser l'erreur quadratique (il prédit la moyenne), un autre l'erreur absolue (la médiane), un troisième la perte pinball de niveau 0,75 (le troisième quartile).
 
@@ -3430,30 +3430,30 @@ moyenne (carré)   MAE  59.21  RMSE  98.61  pinball(0,75)  29.23  part des y <= 
 médiane (absolu)  MAE  55.42  RMSE  97.14  pinball(0,75)  31.41  part des y <= prévision 0.558
 quantile 0,75     MAE  67.10  RMSE 104.40  pinball(0,75)  25.94  part des y <= prévision 0.729
 ```
-Chacun gagne sur la métrique qui est sa perte : le modèle de la médiane a la plus petite erreur absolue (55,4 €), le modèle quantile la plus petite perte pinball de niveau 0,75 (25,9). (Le modèle de la médiane a aussi un RMSE légèrement meilleur que celui de la moyenne, 97,1 contre 98,6 : l'écart est faible et la perte d'entraînement n'a pas à coïncider avec la métrique d'évaluation.) Le modèle quantile a la **pire** erreur absolue (67,1 €), et il n'est pas biaisé « par erreur » : il vise volontairement le troisième quartile ; 72,9 % des clients ont une dépense inférieure à sa prévision (la cible est 75 %).
+Le modèle de la médiane a la plus petite erreur absolue (55,4 \$), le modèle quantile la plus petite perte pinball de niveau 0,75 (25,9) : chacun gagne sur la métrique qui est sa perte. L'exception est le modèle de la moyenne : celui de la médiane a un RMSE légèrement meilleur (97,1 contre 98,6). L'écart est faible, et s'entraîner sur une perte ne garantit pas le meilleur score pour cette perte sur des données nouvelles. Le modèle quantile a la **pire** erreur absolue (67,1 \$), et il n'est pas biaisé « par erreur » : il vise volontairement le troisième quartile ; 72,9 % des clients ont une dépense inférieure à sa prévision (la cible est 75 %).
 
 **Étape 2 — La perte qui compte : le coût du stock.** Le coût d'une rupture est trois fois celui d'un surstock : le niveau optimal est le quantile de niveau $\tau=\dfrac{c_{\text{rupture}}}{c_{\text{rupture}}+c_{\text{surstock}}}=0{,}75$ (c'est le problème du « vendeur de journaux »).
 
 
 ```python
-c_rupture, c_surstock = 3.0, 1.0            # manquer 1 € de demande coûte 3 € ; en prévoir 1 € de trop coûte 1 €
+c_rupture, c_surstock = 3.0, 1.0            # manquer 1 $ de demande coûte 3 $ ; en prévoir 1 $ de trop coûte 1 $
 print("niveau optimal tau = c_rupture / (c_rupture + c_surstock) =", c_rupture / (c_rupture + c_surstock))
 for k, q in pred.items():
     cout = np.mean(np.where(yte_r > q, c_rupture * (yte_r - q), c_surstock * (q - yte_r)))
-    print(f"{k:17s} coût moyen par client : {cout:6.2f} €")
+    print(f"{k:17s} coût moyen par client : {cout:6.2f} $")
 ```
 <!--sortie-->
 ```text
 niveau optimal tau = c_rupture / (c_rupture + c_surstock) = 0.75
-moyenne (carré)   coût moyen par client : 116.92 €
-médiane (absolu)  coût moyen par client : 125.64 €
-quantile 0,75     coût moyen par client : 103.75 €
+moyenne (carré)   coût moyen par client : 116.92 $
+médiane (absolu)  coût moyen par client : 125.64 $
+quantile 0,75     coût moyen par client : 103.75 $
 ```
-Le coût moyen par client est de **103,8 €** avec le modèle quantile, contre **116,9 €** avec le modèle de la moyenne et **125,6 €** avec celui de la médiane : 11 % d'économie, alors que ce modèle a la pire erreur absolue de la liste. Le bon modèle est celui dont **la perte est la perte de la décision**.
+Le coût moyen par client est de **103,8 \$** avec le modèle quantile, contre **116,9 \$** avec le modèle de la moyenne et **125,6 \$** avec celui de la médiane : 11 % d'économie, alors que ce modèle a la pire erreur absolue de la liste. Le bon modèle est celui dont **la perte est la perte de la décision**.
 
 ### Application 5.5 — Diagnostiquer et réparer la calibration
 
-*Sections du livre : 5.2.1 à 5.2.6.* **Objectif** : mesurer la calibration de modèles, réparer une logistique pondérée, et chiffrer en euros le coût d'une mauvaise calibration.
+*Sections du livre : 5.2.1 à 5.2.6.* **Objectif** : mesurer la calibration de modèles, réparer une logistique pondérée, et chiffrer en dollars le coût d'une mauvaise calibration.
 
 **Étape 1 — Diagnostic.** On ajoute aux trois modèles la logistique pondérée (`class_weight="balanced"`), puis l'on affiche le score de Brier, l'ECE et la probabilité moyenne prédite. On regarde enfin le diagramme de fiabilité de la forêt sous forme de tableau.
 
@@ -3513,7 +3513,7 @@ Platt       Brier 0.0881  ECE 0.0145
 isotonique  Brier 0.0887  ECE 0.0191
 Platt : pente 1.063 | ordonnée -1.789 | ln(pi/(1-pi)) = -1.812
 ```
-Les deux méthodes ramènent le Brier de 0,154 à 0,088-0,089 (celui d'une logistique ordinaire est de 0,087) et l'ECE de 0,209 à 0,015-0,019. L'ordonnée de Platt, $-1{,}789$, est proche de $\ln\frac{\pi}{1-\pi}=-1{,}812$ : la méthode a retrouvé, sans qu'on le lui dise, le décalage de prévalence créé par les poids de classes (exercice 5.8).
+Les deux méthodes ramènent le Brier de 0,154 à 0,088-0,089 (celui d'une logistique ordinaire est de 0,087) et l'ECE de 0,209 à 0,014-0,019. L'ordonnée de Platt, $-1{,}789$, est proche de $\ln\frac{\pi}{1-\pi}=-1{,}812$ : la méthode a retrouvé, sans qu'on le lui dise, le décalage de prévalence créé par les poids de classes (exercice 5.8).
 
 **Étape 3 — Ce que cela change pour la décision.** On applique le seuil théorique de l'application 5.1 ($0{,}208$) aux probabilités brutes, puis recalibrées.
 
@@ -3521,15 +3521,15 @@ Les deux méthodes ramènent le Brier de 0,154 à 0,088-0,089 (celui d'une logis
 ```python
 t_th = 5 / (0.4 * 60)                       # seuil théorique de la campagne (application 5.1) : valable pour des probabilités CALIBRÉES
 for k, pk in versions.items():
-    print(f"{k:11s} contacts {int((pk >= t_th).sum()):4d}  gain net {gain_net(pk, t_th):8.1f} €")
+    print(f"{k:11s} contacts {int((pk >= t_th).sum()):4d}  gain net {gain_net(pk, t_th):8.1f} $")
 ```
 <!--sortie-->
 ```text
-brut        contacts 1363  gain net    937.0 €
-Platt       contacts  589  gain net   2671.0 €
-isotonique  contacts  571  gain net   2617.0 €
+brut        contacts 1363  gain net    937.0 $
+Platt       contacts  589  gain net   2671.0 $
+isotonique  contacts  571  gain net   2617.0 $
 ```
-Avec les probabilités brutes, le seuil théorique fait contacter **1 363 clients** et ne rapporte que **937 €** ; avec les probabilités recalibrées, 589 clients et **2 671 €** (571 clients et 2 617 € pour l'isotonique). Le classement des clients est pourtant identique : la mauvaise calibration a coûté plus de 1 700 € **sans que l'AUC ne bouge**.
+Avec les probabilités brutes, le seuil théorique fait contacter **1 363 clients** et ne rapporte que **937 \$** ; avec les probabilités recalibrées, 589 clients et **2 671 \$** (571 clients et 2 617 \$ pour l'isotonique). Le classement des clients est pourtant identique : la mauvaise calibration a coûté plus de 1 700 \$ **sans que l'AUC ne bouge**.
 
 ### Application 5.6 — Trois importances, trois questions
 
@@ -3561,7 +3561,7 @@ nb_commandes_12m           0.0072      0.2179       0.0402
 programme_fidelite         0.0088      0.2036       0.0281
 taux_ouverture_email      -0.0008      0.1394       0.0347
 ```
-L'âge, la récence et le montant annuel dominent selon les trois mesures. Mais voyez `taux_ouverture_email` : sa permutation est négative (−0,0008, c'est-à-dire nulle au bruit près), alors que sa contribution SHAP moyenne (0,139) et sa part de gain (3,5 %) sont substantielles.
+L'âge et la récence sont dans les trois premières places selon les trois mesures ; le montant annuel, 2e pour SHAP, n'est que 4e pour les deux autres, juste derrière la satisfaction. Mais voyez `taux_ouverture_email` : sa permutation est négative (−0,0008, c'est-à-dire nulle au bruit près), alors que sa contribution SHAP moyenne (0,139) et sa part de gain (3,5 %) sont substantielles.
 
 **Étape 2 — Les rangs.**
 
@@ -3603,7 +3603,7 @@ bruit de  0 jours : récence 0.0551  copie -0.0002  somme 0.0549
 bruit de 15 jours : récence 0.0189  copie 0.0126  somme 0.0315
 bruit de 50 jours : récence 0.0330  copie 0.0026  somme 0.0356
 ```
-Sans bruit (copie exacte), LightGBM n'utilise en pratique qu'une des deux colonnes : la récence garde 0,0551 et la copie 0. Avec un bruit de 15 jours, l'importance se **partage** (0,0189 et 0,0126) et la somme (0,0315) est bien inférieure à l'importance de la récence seule (0,0612 dans le livre). Avec un bruit de 50 jours, la copie est trop bruitée pour servir (0,0330 contre 0,0026). Moralité : la **répartition** de l'importance entre variables voisines n'est pas stable, ni interprétable seule.
+Sans bruit (copie exacte), LightGBM n'utilise en pratique qu'une des deux colonnes : la récence garde 0,0551 et la copie 0. Avec un bruit de 15 jours, l'importance se **partage** (0,0189 et 0,0126) et la somme (0,0315) est bien inférieure à l'importance de la récence seule (0,0612 dans le livre). Avec un bruit de 50 jours, la copie compte peu par elle-même (0,0026), mais sa présence suffit à faire descendre l'importance de l'original à 0,0330. Moralité : la **répartition** de l'importance entre variables voisines n'est pas stable, ni interprétable seule.
 
 ### Application 5.7 — Expliquer un client : SHAP, LIME et stabilité
 
@@ -3817,7 +3817,7 @@ lycée          1450.0        0.268        0.300   0.624            0.182      0
 supérieures    3170.0        0.190        0.216   0.564            0.134      0.496
 université     4241.0        0.232        0.265   0.564            0.174      0.495 
 ```
-Selon la situation matrimoniale, les taux d'alerte (0,235 pour les célibataires, 0,268 pour les mariés) suivent les taux de défaut (0,205 et 0,241). Selon le niveau d'études, les clients de niveau « lycée » ont le taux de défaut le plus élevé (0,268). Le groupe « autre » (139 clients, 10,8 % de défaut, rappel 0,133) est trop petit pour que ses taux soient interprétables : **un écart mesuré sur quelques dizaines de cas positifs est essentiellement du bruit**, et un audit sérieux le dit.
+Selon la situation matrimoniale, les taux d'alerte (0,235 pour les célibataires, 0,268 pour les mariés) suivent les taux de défaut (0,205 et 0,241). Selon le niveau d'études, les clients de niveau « lycée » ont le taux de défaut le plus élevé (0,268). Le groupe « autre » (139 clients, 10,8 % de défaut, rappel 0,133) est trop petit pour que ses taux soient interprétables : **un écart mesuré sur une poignée de cas positifs (15 ici) est essentiellement du bruit**, et un audit sérieux le dit.
 
 ### Application 5.10 — Prédiction conforme : classification et régression
 
@@ -3897,7 +3897,7 @@ for nom, (l, h) in {"largeur constante": (lo, hi), "CQR": (lo2, hi2)}.items():
 largeur constante  couverture 0.910  largeur moyenne  210.1  par tiers de prévision : {'basse': 0.994, 'moyenne': 0.975, 'haute': 0.76}
 CQR                couverture 0.910  largeur moyenne  185.3  par tiers de prévision : {'basse': 0.922, 'moyenne': 0.916, 'haute': 0.892}
 ```
-Les deux méthodes couvrent 91 % des clients, mais la régression quantile conformalisée est plus étroite en moyenne (185 € contre 210 €) et beaucoup plus homogène : la couverture par tiers de prévision vaut 0,92 ; 0,92 ; 0,89, contre 0,99 ; 0,98 ; 0,76 pour les intervalles de largeur constante.
+Les deux méthodes couvrent 91 % des clients, mais la régression quantile conformalisée est plus étroite en moyenne (185 \$ contre 210 \$) et beaucoup plus homogène : la couverture par tiers de prévision vaut 0,92 ; 0,92 ; 0,89, contre 0,99 ; 0,98 ; 0,76 pour les intervalles de largeur constante.
 
 ## Exercices
 
@@ -3925,7 +3925,7 @@ Un détecteur a un rappel de 0,8 et un taux de fausses alertes de 0,1. Exprimez 
 
 ### Exercice 5.5 ⭐⭐ — Le seuil par les coûts et la calibration (section 5.1.7)
 
-Une campagne coûte 8 € par contact, réussit avec la probabilité 0,25 et rapporte 120 € par succès.
+Une campagne coûte 8 \$ par contact, réussit avec la probabilité 0,25 et rapporte 120 \$ par succès.
 1. Quel est le seuil théorique ?
 2. Le modèle annonce des probabilités **deux fois trop grandes**. Que se passe-t-il si l'on applique le seuil de la question 1 à ces probabilités ? Quel seuil faut-il appliquer ? Vérifiez sur les probabilités du boosting (jeu de test).
 
@@ -3976,7 +3976,7 @@ Si les scores sont continus, montrez que, **conditionnellement au jeu de calibra
 ### Corrigé 5.1
 
 1. VP = 45, FP = 60 − 45 = 15, FN = 75 − 45 = 30, VN = 1 000 − 45 − 15 − 30 = 910.
-2. Exactitude $=955/1000=0{,}955$ ; précision $=45/60=0{,}75$ ; rappel $=45/75=0{,}60$ ; spécificité $=910/925\approx0{,}984$ ; $F_1=\dfrac{2\times0{,}75\times0{,}6}{1{,}35}\approx0{,}667$ ; $F_2=\dfrac{5\times0{,}75\times0{,}6}{4\times0{,}75+0{,}6}=0{,}625$ ; MCC $=\dfrac{45\times910-15\times30}{\sqrt{60\cdot75\cdot925\cdot940}}\approx0{,}648$.
+2. Exactitude $=955/1000=0{,}955$ ; précision $=45/60=0{,}75$ ; rappel $=45/75=0{,}60$ ; spécificité $=910/925\approx0{,}984$ ; $F_1=\dfrac{2\times0{,}75\times0{,}6}{1{,}35}\approx0{,}667$ ; $F_2=\dfrac{5\times0{,}75\times0{,}6}{4\times0{,}75+0{,}6}=0{,}625$ ; MCC $=\dfrac{45\times910-15\times30}{\sqrt{60\cdot75\cdot925\cdot940}}\approx0{,}647$.
 3. « Personne ne part » a une exactitude de $925/1000=0{,}925$ : le modèle ne gagne que trois points d'exactitude, alors qu'il détecte 60 % des départs.
 
 
@@ -4044,7 +4044,7 @@ prévalence 0.001 : précision = 0.0079
 ### Corrigé 5.5
 
 1. $t^\star=\dfrac{c}{sV}=\dfrac{8}{0{,}25\times120}=\dfrac{8}{30}\approx0{,}267$.
-2. Si le modèle annonce $\hat p=2p$, le client $p$ est contacté dès que $2p\ge0{,}267$, c'est-à-dire $p\ge0{,}133$ : on contacte trop de clients (585 au lieu de 373 sur le jeu de test), parmi lesquels beaucoup ne sont pas rentables. Il faut appliquer le seuil **corrigé** $2t^\star=0{,}533$ aux probabilités gonflées, ce qui revient au même seuil sur les vraies probabilités. Vérification : le gain est de 3 496 € avec les vraies probabilités au seuil théorique, **3 180 €** avec les probabilités doublées au même seuil (perte de 316 €), et de nouveau **3 496 €** au seuil corrigé.
+2. Si le modèle annonce $\hat p=2p$, le client $p$ est contacté dès que $2p\ge0{,}267$, c'est-à-dire $p\ge0{,}133$ : on contacte trop de clients (585 au lieu de 373 sur le jeu de test), parmi lesquels beaucoup ne sont pas rentables. Il faut appliquer le seuil **corrigé** $2t^\star=0{,}533$ aux probabilités gonflées, ce qui revient au même seuil sur les vraies probabilités. Vérification : le gain est de 3 496 \$ avec les vraies probabilités au seuil théorique, **3 180 \$** avec les probabilités doublées au même seuil (perte de 316 \$), et de nouveau **3 496 \$** au seuil corrigé.
 
 
 ```python
@@ -4052,13 +4052,13 @@ c_, s_, V_ = 8.0, 0.25, 120.0
 t_th = c_ / (s_ * V_); print("seuil théorique :", round(t_th, 4))
 for facteur in [1.0, 2.0]:                    # le modèle annonce-t-il la vraie probabilité (x1) ou le double (x2) ?
     pk = np.clip(p * facteur, 0, 1)
-    print(f"probabilités x{facteur:.0f} : gain au seuil théorique {gain_net(pk, t_th, c_, s_, V_):7.1f} € ({int((pk >= t_th).sum())} contacts) | au seuil corrigé {facteur * t_th:.3f} : {gain_net(pk, facteur * t_th, c_, s_, V_):7.1f} € ({int((pk >= facteur * t_th).sum())} contacts)")
+    print(f"probabilités x{facteur:.0f} : gain au seuil théorique {gain_net(pk, t_th, c_, s_, V_):7.1f} $ ({int((pk >= t_th).sum())} contacts) | au seuil corrigé {facteur * t_th:.3f} : {gain_net(pk, facteur * t_th, c_, s_, V_):7.1f} $ ({int((pk >= facteur * t_th).sum())} contacts)")
 ```
 <!--sortie-->
 ```text
 seuil théorique : 0.2667
-probabilités x1 : gain au seuil théorique  3496.0 € (373 contacts) | au seuil corrigé 0.267 :  3496.0 € (373 contacts)
-probabilités x2 : gain au seuil théorique  3180.0 € (585 contacts) | au seuil corrigé 0.533 :  3496.0 € (373 contacts)
+probabilités x1 : gain au seuil théorique  3496.0 $ (373 contacts) | au seuil corrigé 0.267 :  3496.0 $ (373 contacts)
+probabilités x2 : gain au seuil théorique  3180.0 $ (585 contacts) | au seuil corrigé 0.533 :  3496.0 $ (373 contacts)
 ```
 ### Corrigé 5.6
 
@@ -4075,7 +4075,7 @@ log-loss 0.2603 | Brier 0.062 | Brier du modèle constant 0.24
 ```
 ### Corrigé 5.7
 
-$\mathrm{ECE}=\dfrac14(0{,}03+0{,}05+0{,}10+0{,}10)=0{,}07$. Classes 1 et 3 : le modèle est **pessimiste** (il annonce moins que le taux observé : 0,05 pour 0,08 ; 0,50 pour 0,60) ; classes 2 et 4 : **optimiste** (0,20 pour 0,15 ; 0,80 pour 0,70). Avec 100 clients par classe, le taux observé fluctue de $\sqrt{p(1-p)/100}$, soit 0,022 ; 0,040 ; 0,050 ; 0,040 : les écarts de 0,03 et de 0,05 (classes 1 et 2) valent environ 1,2 à 1,4 écart-type et peuvent être dus au hasard ; les écarts de 0,10 (classes 3 et 4) valent 2 à 2,5 écarts-types : ils sont plus probablement réels.
+$\mathrm{ECE}=\dfrac14(0{,}03+0{,}05+0{,}10+0{,}10)=0{,}07$. Classes 1 et 3 : le modèle est **optimiste** (il annonce moins de départs que le taux observé : 0,05 pour 0,08 ; 0,50 pour 0,60) ; classes 2 et 4 : **pessimiste** (0,20 pour 0,15 ; 0,80 pour 0,70). Avec 100 clients par classe, le taux observé fluctue de $\sqrt{p(1-p)/100}$, soit 0,022 ; 0,040 ; 0,050 ; 0,040 : les écarts de 0,03 et de 0,05 (classes 1 et 2) valent environ 1,2 à 1,4 écart-type et peuvent être dus au hasard ; les écarts de 0,10 (classes 3 et 4) valent 2 à 2,5 écarts-types : ils sont plus probablement réels.
 
 
 ```python
@@ -4335,7 +4335,7 @@ print("AP à la main :", round(float(ap_main), 4), "| scikit-learn :", round(flo
 AP à la main : 0.6463 | scikit-learn : 0.6463
 ```
 
-**Étape 4 : le nombre d'alertes optimal dépend du coût de vérification.** On suppose qu'une fraude manquée coûte le montant de la commande et qu'une vérification coûte `revue` euros.
+**Étape 4 : le nombre d'alertes optimal dépend du coût de vérification.** On suppose qu'une fraude manquée coûte le montant de la commande et qu'une vérification coûte `revue` dollars.
 
 ```python
 def courbe_cout(score, revue):
@@ -4344,21 +4344,21 @@ def courbe_cout(score, revue):
     return manque + revue * np.arange(1, len(ordre) + 1)
 
 cout_sans = (y_test * montant_test).sum()
-print("coût sans aucune alerte :", round(float(cout_sans)), "€")
+print("coût sans aucune alerte :", round(float(cout_sans)), "$")
 for revue in (1, 4, 10, 25):
     c = courbe_cout(score_gbm, revue); n_opt = int(c.argmin() + 1)
-    print(f"vérification à {revue:2d} € : optimum à {n_opt:4d} alertes, coût {c[n_opt - 1]:7.0f} €, gain {100 * (1 - c[n_opt - 1] / cout_sans):.0f} %")
+    print(f"vérification à {revue:2d} $ : optimum à {n_opt:4d} alertes, coût {c[n_opt - 1]:7.0f} $, gain {100 * (1 - c[n_opt - 1] / cout_sans):.0f} %")
 ```
 <!--sortie-->
 ```text
-coût sans aucune alerte : 14404 €
-vérification à  1 € : optimum à 1569 alertes, coût    2853 €, gain 80 %
-vérification à  4 € : optimum à  461 alertes, coût    4453 €, gain 69 %
-vérification à 10 € : optimum à  175 alertes, coût    6260 €, gain 57 %
-vérification à 25 € : optimum à  175 alertes, coût    8885 €, gain 38 %
+coût sans aucune alerte : 14404 $
+vérification à  1 $ : optimum à 1569 alertes, coût    2853 $, gain 80 %
+vérification à  4 $ : optimum à  461 alertes, coût    4453 $, gain 69 %
+vérification à 10 $ : optimum à  175 alertes, coût    6260 $, gain 57 %
+vérification à 25 $ : optimum à  175 alertes, coût    8885 $, gain 38 %
 ```
 
-**Lecture.** Plus la vérification est chère, moins il faut d'alertes et plus le gain par rapport à l'absence de détecteur diminue : l'optimum passe de 1 569 alertes (vérification à 1 €) à 461 (à 4 €), puis à 175 alertes pour une vérification à 10 € **et** à 25 € (le même nombre : au-delà de la 175e alerte, les fraudes deviennent trop rares dans la liste pour que la décision dépende de la valeur exacte du coût dans cette fourchette). La règle sous-jacente est simple : **une alerte supplémentaire vaut la peine tant que (probabilité de fraude de la commande) × (montant moyen d'une fraude) est supérieur au coût de vérification** (exercice 6.4).
+**Lecture.** Plus la vérification est chère, moins il faut d'alertes et plus le gain par rapport à l'absence de détecteur diminue : l'optimum passe de 1 569 alertes (vérification à 1 \$) à 461 (à 4 \$), puis à 175 alertes pour une vérification à 10 \$ **et** à 25 \$ (le même nombre : au-delà de la 175e alerte, les fraudes deviennent trop rares dans la liste pour que la décision dépende de la valeur exacte du coût dans cette fourchette). La règle sous-jacente est simple : **une alerte supplémentaire vaut la peine tant que (probabilité de fraude de la commande) × (montant moyen d'une fraude) est supérieur au coût de vérification** (exercice 6.4).
 
 ### Application 6.2 — z-score, Mahalanobis et masquage (section 6.2.1 et 6.2.2)
 
@@ -4398,7 +4398,7 @@ robuste (MAD)    {'AUC': 0.89, 'AP': 0.296, 'precision': 0.317, 'rappel1': 0.568
 robuste (repli)  {'AUC': 0.93, 'AP': 0.331, 'precision': 0.317, 'rappel1': 0.222, 'rappel2': 0.6}
 ```
 
-**Lecture.** Les trois variantes ne trouvent pas les mêmes fraudes : regardez les deux colonnes `rappel1` et `rappel2`. La variante qui ignore la variable à MAD nul (le nombre de commandes des dernières 24 heures) manque presque toutes les prises de contrôle (type 2), signées justement par des rafales de commandes.
+**Lecture.** Les trois variantes ne trouvent pas les mêmes fraudes : regardez les deux colonnes `rappel1` et `rappel2`. La variante qui ignore la variable à MAD nul (le nombre de commandes des dernières 24 heures) manque la plupart des prises de contrôle (type 2), signées justement par des rafales de commandes.
 
 **Étape 3 : la distance de Mahalanobis, calculée deux fois.** À la main avec l'inverse de la matrice de covariance, puis avec `scikit-learn`. Les deux calculs ne diffèrent que par la convention de la covariance (`np.cov` divise par $n-1$, `EmpiricalCovariance` par $n$), c'est-à-dire d'un facteur $n/(n-1)$ très proche de 1 :
 
@@ -4485,7 +4485,7 @@ variables brutes
 k choisi : 30
 ```
 
-**Lecture.** La validation retient $k=30$ (AP de 0,400 ; $k=100$ donne 0,399) et le jeu de test classe les réglages dans le même ordre. Autre résultat : sur les **variables brutes**, les voisins font mieux pour tous les $k$ (0,511 pour $k=30$ contre 0,460 avec la standardisation). Une hypothèse explique cet écart : la standardisation multiplie les deux variables binaires (IP étrangère, appareil inconnu), d'écart-type 0,20 et 0,30, par 5 et 3,3, alors que les variables continues, d'écart-type voisin de 1, ne bougent presque pas. Vérifions-la en ne standardisant **que** les variables continues :
+**Lecture.** La validation retient $k=30$ (AP de 0,400 ; $k=100$ donne 0,399) et le jeu de test classe les réglages dans le même ordre. Autre résultat : sur les **variables brutes**, les voisins font mieux pour tous les $k$ (0,511 pour $k=30$ contre 0,460 avec la standardisation). Une hypothèse explique cet écart : la standardisation multiplie les deux variables binaires (IP étrangère, appareil inconnu), d'écart-type 0,20 et 0,30, par 5 et 3,3, alors que les autres variables, d'écart-type compris entre 0,56 et 1,22, changent beaucoup moins. Vérifions-la en ne standardisant **que** les variables continues :
 
 ```python
 binaires = [list(X.columns).index(c) for c in ("ip_different", "appareil_inconnu")]
@@ -4715,8 +4715,6 @@ for h in ((5,), (16, 8, 16)):
 
 **Lecture.** Au bout des 100 itérations permises, la perte de l'autoencodeur (6, 3, 6) ne diminue presque plus (0,2699 contre 0,2710 dix itérations plus tôt). Et laisser 400 itérations aux deux architectures les moins bonnes ne change **pas** leur précision moyenne (0,117 dans les deux cas pour (5,) ; 0,116 puis 0,118 pour (16, 8, 16)) : l'instabilité observée dans le livre ne vient donc pas d'un entraînement trop court. Chaque réseau converge vers une solution qui dépend de son initialisation.
 
-**Choix sur la validation (étape 4).** Le comité de trois réseaux (6, 3, 6) l'emporte nettement sur les deux autres architectures, à la fois sur la validation (0,452 contre 0,241 et 0,183) et sur le test (0,484 contre 0,256 et 0,201) : la validation désigne la bonne architecture.
-
 **Étape 4 : choisir l'architecture sur le jeu de validation.** La procédure du livre en miniature : trois architectures, trois graines, comité de trois réseaux ; on choisit sur la validation, on juge sur le test.
 
 ```python
@@ -4742,11 +4740,13 @@ print("architecture choisie sur la validation :", choix)
 architecture choisie sur la validation : (6, 3, 6)
 ```
 
+**Lecture.** Le comité de trois réseaux (6, 3, 6) l'emporte nettement sur les deux autres architectures, à la fois sur la validation (0,452 contre 0,241 et 0,183) et sur le test (0,484 contre 0,256 et 0,201) : la validation désigne la bonne architecture.
+
 ### Application 6.6 — Trier les alertes : combiner les détecteurs (section 6.4.5)
 
-**Objectif.** Comparer ce que trouvent trois détecteurs de familles différentes, tester des combinaisons, utiliser les scores non supervisés comme **variables d'un modèle supervisé**, et traduire le tout en euros.
+**Objectif.** Comparer ce que trouvent trois détecteurs de familles différentes, tester des combinaisons, utiliser les scores non supervisés comme **variables d'un modèle supervisé**, et traduire le tout en dollars.
 
-**Étape 1 : trois détecteurs, ajustés sans étiquette sur l'échantillon de référence.** Les distances aux voisins, la forêt d'isolement et un comité de trois autoencodeurs (6, 3, 6). Comme aucun n'a vu les commandes du jeu de validation, on peut y calculer leurs scores sans biais.
+**Étape 1 : trois détecteurs, ajustés sans étiquette sur l'échantillon de référence.** Les distances aux voisins, la forêt d'isolement et un comité de quatre autoencodeurs (6, 3, 6). Comme aucun n'a vu les commandes du jeu de validation, on peut y calculer leurs scores sans biais.
 
 ```python
 from sklearn.ensemble import IsolationForest
@@ -4784,7 +4784,7 @@ voisins    et autoencodeur  : 119 alertes communes, Jaccard = 0.49
 isolement  et autoencodeur  :  85 alertes communes, Jaccard = 0.31
 ```
 
-**Lecture.** Les voisins et la forêt d'isolement se recouvrent beaucoup (133 alertes communes sur 180, Jaccard de 0,59) : ils voient en grande partie les mêmes fraudes, les combiner n'ajoutera pas grand-chose. La forêt d'isolement et l'autoencodeur se recouvrent beaucoup moins (85 alertes communes, Jaccard de 0,31) : ils sont plus complémentaires.
+**Lecture.** Les voisins et la forêt d'isolement se recouvrent beaucoup (133 alertes communes sur 180, Jaccard de 0,59) : ils signalent en grande partie les mêmes commandes, les combiner n'ajoutera pas grand-chose. La forêt d'isolement et l'autoencodeur se recouvrent beaucoup moins (85 alertes communes, Jaccard de 0,31) : ils sont plus complémentaires.
 
 **Étape 3 : des combinaisons.** Moyenne des rangs de deux ou trois détecteurs, ou maximum des rangs (une alerte dès qu'un détecteur la juge très suspecte).
 
@@ -4847,11 +4847,11 @@ sur le jeu de test : {'AUC': 0.957, 'AP': 0.655, 'precision': 0.511, 'rappel1': 
 
 **Lecture.** La validation croisée est claire : **les trois scores n'aident pas** le modèle supervisé (précision moyenne de 0,426 avec les scores contre 0,537 sans, à profondeur libre ; 0,498 contre 0,595 avec des arbres de profondeur 3). On retient donc les variables seules avec des arbres de profondeur 3, qui obtiennent 0,655 sur le jeu de test, soit autant que le modèle du livre entraîné sur les 42 000 commandes (0,646) alors qu'ici il n'en a vu que 32 000. Pourquoi les scores n'apportent-ils rien ? Une explication plausible, que nous n'avons pas testée, est qu'ils sont des fonctions des mêmes dix variables, que le gradient boosting exploite déjà directement, et que trois variables de plus augmentent le risque de sur-ajustement avec seulement 246 fraudes pour apprendre. Retenez la **méthode** (régler par validation croisée avant de regarder le test) plus que le résultat.
 
-**Étape 5 : en euros.** Pour chaque méthode, le coût total au budget de 180 alertes (fraudes manquées plus 4 € par vérification), en pourcentage du coût sans détecteur :
+**Étape 5 : en dollars.** Pour chaque méthode, le coût total au budget de 180 alertes (fraudes manquées plus 4 \$ par vérification), et l'économie en pourcentage du coût sans détecteur :
 
 ```python
 sans = (y_test * montant_test).sum()
-ligne = lambda nom, s: f"{nom:34s} {courbe_cout(s, 4.0)[budget - 1]:7.0f} €  ({100 * (1 - courbe_cout(s, 4.0)[budget - 1] / sans):3.0f} % d'économie)"
+ligne = lambda nom, s: f"{nom:34s} {courbe_cout(s, 4.0)[budget - 1]:7.0f} $  ({100 * (1 - courbe_cout(s, 4.0)[budget - 1] / sans):3.0f} % d'économie)"
 for nom, s_ in [("gradient boosting (apprentissage)", score_gbm), ("GBM choisi par validation croisée", score_sup),
                 ("voisins", s_test["voisins"]), ("forêt d'isolement", s_test["isolement"]), ("autoencodeur (comité de 4)", s_test["autoencodeur"]),
                 ("rang moyen (3)", combos["rang moyen (3)"])]:
@@ -4859,12 +4859,12 @@ for nom, s_ in [("gradient boosting (apprentissage)", score_gbm), ("GBM choisi p
 ```
 <!--sortie-->
 ```text
-gradient boosting (apprentissage)     5230 €  ( 64 % d'économie)
-GBM choisi par validation croisée     6018 €  ( 58 % d'économie)
-voisins                               8932 €  ( 38 % d'économie)
-forêt d'isolement                    10205 €  ( 29 % d'économie)
-autoencodeur (comité de 4)            6572 €  ( 54 % d'économie)
-rang moyen (3)                        8697 €  ( 40 % d'économie)
+gradient boosting (apprentissage)     5230 $  ( 64 % d'économie)
+GBM choisi par validation croisée     6018 $  ( 58 % d'économie)
+voisins                               8932 $  ( 38 % d'économie)
+forêt d'isolement                    10205 $  ( 29 % d'économie)
+autoencodeur (comité de 4)            6572 $  ( 54 % d'économie)
+rang moyen (3)                        8697 $  ( 40 % d'économie)
 ```
 
 ## Exercices
@@ -4883,11 +4883,11 @@ Une boutique reçoit 0,5 % de commandes frauduleuses. Un détecteur retrouve 90 
 
 ### Exercice 6.4 ⭐⭐ — Combien d'alertes traiter ? (section 6.1.6)
 
-Une fraude manquée coûte en moyenne 70 € ; une vérification coûte 5 €. Sur un jeu de 100 fraudes, un détecteur en retrouve 40 dans ses 100 premières alertes, 60 dans les 200 premières, 70 dans les 300, 75 dans les 400 et 78 dans les 500. (a) Calculez le coût total pour chaque nombre d'alertes. (b) À partir de quelle précision marginale une alerte supplémentaire cesse-t-elle de valoir la peine ? Vérifiez-le sur les tranches de 100 alertes.
+Une fraude manquée coûte en moyenne 70 \$ ; une vérification coûte 5 \$. Sur un jeu de 100 fraudes, un détecteur en retrouve 40 dans ses 100 premières alertes, 60 dans les 200 premières, 70 dans les 300, 75 dans les 400 et 78 dans les 500. (a) Calculez le coût total pour chaque nombre d'alertes. (b) À partir de quelle précision marginale une alerte supplémentaire cesse-t-elle de valoir la peine ? Vérifiez-le sur les tranches de 100 alertes.
 
 ### Exercice 6.5 ⭐ — z-score classique contre z-score robuste (section 6.2.1)
 
-Les montants (en €) d'un compte sont 20, 22, 21, 19, 23, 20, 21, 22 et 95. Calculez le z-score de 95 avec la moyenne et l'écart-type, puis avec la médiane et le MAD. Lequel signale la commande ?
+Les montants (en \$) d'un compte sont 20, 22, 21, 19, 23, 20, 21, 22 et 95. Calculez le z-score de 95 avec la moyenne et l'écart-type, puis avec la médiane et le MAD. Lequel signale la commande ?
 
 ### Exercice 6.6 ⭐⭐ — Mahalanobis à la main (section 6.2.2)
 
@@ -4967,8 +4967,8 @@ précision : 0.184 | taux de fausses alertes pour 50 % : 0.0045
 | 400 | 75 | 25 | 1 750 | 2 000 | **3 750** |
 | 500 | 78 | 22 | 1 540 | 2 500 | **4 040** |
 
-Le minimum est à **300 alertes** (3 600 €).
-(b) Une alerte supplémentaire rapporte, en moyenne, $p\times70$ € (où $p$ est la probabilité qu'elle soit une vraie fraude) et coûte 5 € : elle vaut la peine si $p>5/70\approx\mathbf{7{,}1\ \%}$. Les tranches : de 200 à 300, 10 fraudes de plus pour 100 alertes, $p=10\ \%>7{,}1\ \%$ : on continue ; de 300 à 400, 5 fraudes de plus, $p=5\ \%<7{,}1\ \%$ : on s'arrête. L'optimum est bien à 300.
+Le minimum est à **300 alertes** (3 600 \$).
+(b) Une alerte supplémentaire rapporte, en moyenne, $p\times70$ \$ (où $p$ est la probabilité qu'elle soit une vraie fraude) et coûte 5 \$ : elle vaut la peine si $p>5/70\approx\mathbf{7{,}1\ \%}$. Les tranches : de 200 à 300, 10 fraudes de plus pour 100 alertes, $p=10\ \%>7{,}1\ \%$ : on continue ; de 300 à 400, 5 fraudes de plus, $p=5\ \%<7{,}1\ \%$ : on s'arrête. L'optimum est bien à 300.
 
 ### Corrigé 6.5
 
@@ -4990,7 +4990,7 @@ Avec $\rho=0{,}6$ : $\Sigma^{-1}=\dfrac1{1-0{,}36}\begin{pmatrix}1&-0{,}6\\-0{,}
 - $B=(1,-1)$ : $\dfrac{1+1{,}2+1}{0{,}64}=\dfrac{3{,}2}{0{,}64}=\mathbf{5{,}0}$ (euclidienne² : 2) ;
 - $C=(2,0)$ : $\dfrac{4}{0{,}64}=\mathbf{6{,}25}$ (euclidienne² : 4).
 
-Seul $C$ dépasse 5,99. $A$ et $B$ sont à la même distance euclidienne, mais $B$ va à contre-courant de la corrélation positive et sa distance de Mahalanobis est quatre fois supérieure à celle de $A$ ; $B$ reste pourtant sous le seuil, et $C$, simplement plus éloigné du centre, le franchit.
+Seul $C$ dépasse 5,99. $A$ et $B$ sont à la même distance euclidienne, mais $B$ va à contre-courant de la corrélation positive et sa distance de Mahalanobis au carré est quatre fois celle de $A$ ; $B$ reste pourtant sous le seuil, et $C$, simplement plus éloigné du centre, le franchit.
 
 ```python
 S = np.array([[1, 0.6], [0.6, 1]])
@@ -5218,7 +5218,7 @@ liste du client 1 : [121  69 116  15 137  11  44  10  23  60]
 def contenu(R_, prix_mis_a_l_echelle=True, avec_prix=True):
     F = pd.get_dummies(prod.categorie, dtype=float).to_numpy()
     if avec_prix:
-        p = np.log(prod.prix.to_numpy()) if prix_mis_a_l_echelle else prod.prix.to_numpy()       # sinon : prix brut en euros
+        p = np.log(prod.prix.to_numpy()) if prix_mis_a_l_echelle else prod.prix.to_numpy()       # sinon : prix brut en dollars
         p = (p - p.mean()) / p.std() if prix_mis_a_l_echelle else p
         F = np.hstack([F, p[:, None]])
     n = np.asarray(R_.sum(axis=1)).ravel(); n[n == 0] = 1
@@ -5227,21 +5227,21 @@ def contenu(R_, prix_mis_a_l_echelle=True, avec_prix=True):
     return P @ (F / np.linalg.norm(F, axis=1, keepdims=True)).T         # cosinus profil / produit
 
 print("même scores que le livre :", np.allclose(contenu(Rt), scores_contenu(Rt, prod)))
-print("prix moyen du catalogue :", round(prod.prix.mean(), 2), "€ | corrélation prix-popularité :", round(np.corrcoef(prod.prix, achats)[0, 1], 3))
-for nom, S in (("catégorie seule", contenu(Rt, avec_prix=False)), ("catégorie + prix standardisé", contenu(Rt)), ("catégorie + prix brut (en euros)", contenu(Rt, prix_mis_a_l_echelle=False))):
+print("prix moyen du catalogue :", round(prod.prix.mean(), 2), "$ | corrélation prix-popularité :", round(np.corrcoef(prod.prix, achats)[0, 1], 3))
+for nom, S in (("catégorie seule", contenu(Rt, avec_prix=False)), ("catégorie + prix standardisé", contenu(Rt)), ("catégorie + prix brut (en dollars)", contenu(Rt, prix_mis_a_l_echelle=False))):
     r = evaluer(S, Rt, Rv, users)
-    print(f"{nom:34s} NDCG@10 = {r.ndcg.mean():.4f} | prix moyen des produits recommandés : {prod.prix.values[np.vstack(r.recommandes.values)].mean():.1f} €")
+    print(f"{nom:34s} NDCG@10 = {r.ndcg.mean():.4f} | prix moyen des produits recommandés : {prod.prix.values[np.vstack(r.recommandes.values)].mean():.1f} $")
 ```
 <!--sortie-->
 ```text
 même scores que le livre : True
-prix moyen du catalogue : 30.44 € | corrélation prix-popularité : 0.085
-catégorie seule                    NDCG@10 = 0.0538 | prix moyen des produits recommandés : 29.3 €
-catégorie + prix standardisé       NDCG@10 = 0.0588 | prix moyen des produits recommandés : 31.4 €
-catégorie + prix brut (en euros)   NDCG@10 = 0.0658 | prix moyen des produits recommandés : 52.8 €
+prix moyen du catalogue : 30.44 $ | corrélation prix-popularité : 0.085
+catégorie seule                    NDCG@10 = 0.0538 | prix moyen des produits recommandés : 29.3 $
+catégorie + prix standardisé       NDCG@10 = 0.0588 | prix moyen des produits recommandés : 31.4 $
+catégorie + prix brut (en dollars) NDCG@10 = 0.0658 | prix moyen des produits recommandés : 52.8 $
 ```
 
-**Lecture.** Les trois variantes ont des NDCG proches (0,054 ; 0,059 ; 0,066), très loin de la popularité (0,143). Le résultat surprenant est que la variante « mal mise à l'échelle », avec le prix brut en euros, obtient le **meilleur** score. L'explication se lit dans la dernière colonne : dominé par le prix, le cosinus recommande surtout des produits **chers** (52,8 € en moyenne, contre 30,4 € pour le catalogue), et comme les produits chers sont un tout petit peu plus achetés que les autres (corrélation prix-popularité de 0,085), le score en profite. Il ne s'agit donc pas d'une meilleure compréhension des goûts mais d'un **effet de popularité indirect**. Deux leçons : on ne juge jamais un modèle de contenu à son seul score, on regarde aussi **ce qu'il recommande** ; et ces écarts de l'ordre d'un à deux centièmes, donnés sans intervalle de confiance, se lisent avec prudence.
+**Lecture.** Les trois variantes ont des NDCG proches (0,054 ; 0,059 ; 0,066), très loin de la popularité (0,143). Le résultat surprenant est que la variante « mal mise à l'échelle », avec le prix brut en dollars, obtient le **meilleur** score. L'explication se lit dans la dernière colonne : dominé par le prix, le cosinus recommande surtout des produits **chers** (52,8 \$ en moyenne, contre 30,4 \$ pour le catalogue), et comme les produits chers sont un tout petit peu plus achetés que les autres (corrélation prix-popularité de 0,085), le score en profite. Il ne s'agit donc pas d'une meilleure compréhension des goûts mais d'un **effet de popularité indirect**. Deux leçons : on ne juge jamais un modèle de contenu à son seul score, on regarde aussi **ce qu'il recommande** ; et ces écarts de l'ordre d'un centième, donnés sans intervalle de confiance, se lisent avec prudence.
 
 **Pour aller plus loin.** Remplacez la moyenne des vecteurs produits par une moyenne pondérée par `nb_achats` (colonne de `interactions.csv`) : le profil change-t-il beaucoup ?
 
@@ -5297,7 +5297,7 @@ même scores que le livre : True
 λ = 100  0.1477  0.1508  0.1547   0.1547
 ```
 
-**Lecture.** Avec 5 voisins, un rétrécissement de $\lambda=5$ fait passer le NDCG de 0,141 à 0,148 ; avec tous les voisins, il n'apporte rien (0,158 sans rétrécissement, 0,157 avec $\lambda=5$), et un rétrécissement fort ($\lambda=100$) fait même perdre un peu (0,155). Un $\lambda$ de 5 à 20 est donc une assurance peu coûteuse : elle aide quand le voisinage est étroit et ne coûte presque rien quand il est large.
+**Lecture.** Avec 5 voisins, un rétrécissement de $\lambda=5$ fait passer le NDCG de 0,141 à 0,148 ; avec tous les voisins, il n'apporte rien (0,158 avec ou sans $\lambda=5$), et un rétrécissement fort ($\lambda=100$) fait même perdre un peu (0,155). Un $\lambda$ de 5 à 20 est donc une assurance peu coûteuse : elle aide quand le voisinage est étroit et ne coûte presque rien quand il est large.
 
 **Étape 3 — Une variante : le cosinus asymétrique.** On remplace $\sqrt{n_in_j}$ par $n_i^\alpha n_j^{1-\alpha}$ ; $\alpha=0{,}5$ redonne le cosinus.
 
@@ -5316,7 +5316,7 @@ print("voisins de clients, k = 30, 100, 300, 1000 :", [round(float(ndcg_moyen(sc
 voisins de clients, k = 30, 100, 300, 1000 : [0.1337, 0.1587, 0.1646, 0.1567]
 ```
 
-**Lecture.** Le cosinus asymétrique avec $\alpha=0{,}75$ obtient 0,160 contre 0,158 pour le cosinus ($\alpha=0{,}5$) : un écart que la validation ne permet pas de distinguer du bruit. En revanche, les valeurs extrêmes sont catastrophiques ($\alpha=0$ : 0,033), car on ne normalise plus par la popularité des produits. Pour les voisins de clients, on retrouve les valeurs du livre : 0,134 ($k=30$), 0,159 (100), **0,165** (300) et 0,157 (1 000).
+**Lecture.** Le cosinus asymétrique avec $\alpha=0{,}75$ obtient 0,160 contre 0,158 pour le cosinus ($\alpha=0{,}5$) : un écart que la validation ne permet pas de distinguer du bruit ; $\alpha=1$ fait aussi bien (0,158). En revanche, $\alpha=0$ est catastrophique (0,033) : on divise alors par tout le nombre d'acheteurs $n_j$ du produit candidat, ce qui pousse les produits rares en tête de liste. Pour les voisins de clients, on retrouve les valeurs du livre : 0,134 ($k=30$), 0,159 (100), **0,165** (300) et 0,157 (1 000).
 
 ### Application 7.3 — L'ALS implicite écrit à la main
 
@@ -5466,6 +5466,8 @@ for lam in (0.0, 0.05, 0.2, 0.5):
 ```
 
 **Lecture.** Sans régularisation, la meilleure RMSE est de 0,971 (époque 12) mais elle se dégrade ensuite (0,984 à l'époque 25) ; avec $\lambda=0{,}2$, elle atteint 0,968 et **reste** à 0,971. La régularisation stabilise l'apprentissage. Mais le résultat principal est **négatif** : la meilleure factorisation (0,968) est à égalité avec le modèle à biais seul (0,970). Avec environ 5 500 notes d'entraînement pour 3 000 clients, les facteurs n'apportent rien de mesurable sur les biais. Ce n'est pas un échec de la méthode : sur les **achats**, où l'on dispose de 27 687 observations contre 6 883 notes (plus de quatre fois plus), les facteurs aident nettement.
+
+> ⚠️ **Nous avons lu la meilleure époque et comparé les valeurs de $\lambda$ sur le jeu de test lui-même**, pour garder un exercice court. Cela avantage un peu la factorisation : dans un vrai projet, ces choix se font sur un jeu de validation à part (section 7.4 du livre). Ici, la conclusion n'en est que plus solide : même avec cet avantage, les facteurs ne battent pas nettement les biais.
 
 ### Application 7.5 — Les métriques et leurs intervalles de confiance, écrits à la main
 
@@ -5678,7 +5680,7 @@ print(pd.DataFrame(lignes).round(3).to_string(index=False))
                     60                 0.353                0.248               1.425          0.412         0.251        1.644
 ```
 
-**Lecture.** Même **sans aucun changement** de popularité, le découpage aléatoire donne des résultats supérieurs de 10 % (popularité, 0,288 contre 0,263) à 18 % (ALS, 0,355 contre 0,301) : cet écart ne vient pas de la dérive mais de la définition même des deux protocoles (voir le corrigé 7.12). Quand la popularité change, l'écart grimpe à 1,3 à 1,6 fois : 1,42, 1,48 et 1,43 pour la popularité avec 10, 30 et 60 produits qui changent, 1,32, 1,53 et 1,64 pour l'ALS, plus sensible. Le rapport de la popularité n'est pas monotone : c'est une simulation unique, à lire comme un ordre de grandeur.
+**Lecture.** Même **sans aucun changement** de popularité, le découpage aléatoire donne des résultats supérieurs de 10 % (popularité, 0,288 contre 0,263) à 18 % (ALS, 0,355 contre 0,301) : cet écart ne vient pas de la dérive mais de la définition même des deux protocoles (voir le corrigé 7.12). Quand la popularité change, l'écart grimpe à 1,3 à 1,6 fois : 1,42, 1,48 et 1,43 pour la popularité avec 10, 30 et 60 produits qui changent, 1,32, 1,53 et 1,64 pour l'ALS, plus sensible à partir de 30 produits. Le rapport de la popularité n'est pas monotone : c'est une simulation unique, à lire comme un ordre de grandeur.
 
 **Pour aller plus loin.** Le rapport « aléatoire / temporel » reste supérieur à 1 même sans changement de popularité : pourquoi ? (Indice : dans le découpage temporel, on ne teste que sur des produits **nouveaux pour le client** ; dans le découpage aléatoire, un client peut avoir, dans l'entraînement, des achats de la seconde période.)
 
@@ -5715,7 +5717,7 @@ taux d'achat         0.20        0.82             60.00         0.95            
 taux d'achat         0.50        0.66             60.00         0.98             5.00
 ```
 
-**Lecture.** Avec le classement par **ventes**, la vitrine ne contient presque jamais les bons produits (0,25 des 5 meilleurs, 0,5 avec 50 % d'exploration) et la corrélation avec l'attrait réel reste entre 0,78 et 0,84 ; l'exploration, elle, répartit les achats (48 produits achetés sans exploration, 60 avec 20 %) et fait chuter la concentration (de 96 % à 53 % des achats sur cinq produits). Avec le classement par **taux d'achat**, la vitrine contient de 4,5 à 5 des 5 meilleurs produits et la corrélation est de 0,94 à 0,99 quelle que soit l'exploration. L'exploration répartit les ventes ; c'est la **règle de classement** qui rétablit la lecture des goûts.
+**Lecture.** Avec le classement par **ventes**, la vitrine ne contient presque jamais les bons produits (0,25 des 5 meilleurs, 0,5 avec 50 % d'exploration) et la corrélation avec l'attrait réel reste entre 0,78 et 0,84 ; l'exploration, elle, répartit les achats (48 produits achetés au dernier tour sans exploration, 60 avec 20 %) et fait chuter la concentration (de 96 % à 53 % des achats sur cinq produits). Avec le classement par **taux d'achat**, la vitrine contient de 4,5 à 5 des 5 meilleurs produits et la corrélation est de 0,94 à 0,99 quelle que soit l'exploration. L'exploration répartit les ventes ; c'est la **règle de classement** qui rétablit la lecture des goûts.
 
 **Étape 2 — La taille de la vitrine.**
 
@@ -5808,7 +5810,7 @@ On reprend la matrice de 5 clients et 6 produits du livre (U1 : P1, P2, P4 ; U2 
 
 ### Exercice 7.2 ⭐ — Popularité et contenu pour un petit client (sections 7.1.5 et 7.1.6)
 
-(a) Dans la même matrice, quels produits la popularité recommande-t-elle au client U4, dans quel ordre ? (b) Quatre produits ont pour caractéristiques $(\text{cat. A},\text{cat. B},\text{prix en dizaines d'euros})$ : P1 $=(1,0,2)$, P2 $=(1,0,3)$, P3 $=(0,1,2{,}5)$, P4 $=(1,0,2{,}5)$. Un client a acheté P1 et P2. Mettez le prix à l'échelle (centré, réduit sur ces quatre produits) et recalculez les cosinus avec P3 et P4. Que constatez-vous par rapport au livre ?
+(a) Dans la même matrice, quels produits la popularité recommande-t-elle au client U4, dans quel ordre ? (b) Quatre produits ont pour caractéristiques (cat. A, cat. B, prix en dizaines de dollars) : P1 $=(1,0,2)$, P2 $=(1,0,3)$, P3 $=(0,1,2{,}5)$, P4 $=(1,0,2{,}5)$. Un client a acheté P1 et P2. Mettez le prix à l'échelle (centré, réduit sur ces quatre produits) et recalculez les cosinus avec P3 et P4. Que constatez-vous par rapport au livre ?
 
 ### Exercice 7.3 ⭐⭐ — Pourquoi stocker en format creux (section 7.1.3)
 
@@ -5872,7 +5874,7 @@ corrélation de Pearson P5-P6 : -0.408
 
 ### Corrigé 7.2
 
-(a) U4 a acheté P1, P2, P6 ; il reste P3 (3 acheteurs), P4 (4) et P5 (2). La popularité recommande donc **P4, puis P3, puis P5**. (b) Prix en dizaines d'euros : $(2;\,3;\,2{,}5;\,2{,}5)$, moyenne $2{,}5$, variance $(0{,}25+0{,}25+0+0)/4=0{,}125$ et écart-type $\sqrt{0{,}125}\approx0{,}354$ ; prix centrés réduits : $(-1{,}414;\ +1{,}414;\ 0;\ 0)$. Les vecteurs deviennent P1 $=(1,0,-1{,}414)$, P2 $=(1,0,+1{,}414)$, P3 $=(0,1,0)$, P4 $=(1,0,0)$. Profil du client : $(1,0,0)$. Cosinus avec P4 : $1$ ; avec P3 : $0$. **La mise à l'échelle a rétabli la hiérarchie** : sans elle, P3 obtenait 0,862 (le prix dominait) ; avec elle, un produit d'une autre catégorie n'a plus aucune ressemblance avec le profil.
+(a) U4 a acheté P1, P2, P6 ; il reste P3 (3 acheteurs), P4 (4) et P5 (2). La popularité recommande donc **P4, puis P3, puis P5**. (b) Prix en dizaines de dollars : $(2;\,3;\,2{,}5;\,2{,}5)$, moyenne $2{,}5$, variance $(0{,}25+0{,}25+0+0)/4=0{,}125$ et écart-type $\sqrt{0{,}125}\approx0{,}354$ ; prix centrés réduits : $(-1{,}414;\ +1{,}414;\ 0;\ 0)$. Les vecteurs deviennent P1 $=(1,0,-1{,}414)$, P2 $=(1,0,+1{,}414)$, P3 $=(0,1,0)$, P4 $=(1,0,0)$. Profil du client : $(1,0,0)$. Cosinus avec P4 : $1$ ; avec P3 : $0$. **La mise à l'échelle a rétabli la hiérarchie** : sans elle, P3 obtenait 0,862 (le prix dominait) ; avec elle, un produit d'une autre catégorie n'a plus aucune ressemblance avec le profil.
 
 ```python
 prix = np.array([2, 3, 2.5, 2.5]); z = (prix - prix.mean()) / prix.std()
@@ -5949,7 +5951,9 @@ similarités : [ 0.653 -0.717  0.816] | prédiction (3 voisins) : 4.425 | (voisi
 
 ### Corrigé 7.7
 
-Client 2 : $p_2=\dfrac{4\times1{,}652+1\times1{,}249}{1{,}652^2+1{,}249^2+1}=\dfrac{7{,}857}{5{,}289}\approx1{,}486$. Client 1 : $p_1=\dfrac{5\times1{,}652+3\times0{,}715+1\times1{,}249}{1{,}652^2+0{,}715^2+1{,}249^2+1}=\dfrac{11{,}654}{5{,}800}\approx2{,}009$. On retrouve exactement les valeurs de la seconde passe du livre.
+Client 2 : $p_2=\dfrac{4\times1{,}652+1\times1{,}249}{1{,}652^2+1{,}249^2+1}=\dfrac{7{,}857}{5{,}289}\approx1{,}486$.
+
+Client 1 : $p_1=\dfrac{5\times1{,}652+3\times0{,}715+1\times1{,}249}{1{,}652^2+0{,}715^2+1{,}249^2+1}=\dfrac{11{,}654}{5{,}800}\approx2{,}009$. On retrouve exactement les valeurs de la seconde passe du livre.
 
 ```python
 q = np.array([1.652, 0.715, 1.724, 1.249])
@@ -5962,7 +5966,7 @@ client 2 : 1.486 | client 1 : 2.009
 
 ### Corrigé 7.8
 
-(a) $C_u=I+\alpha\,\operatorname{diag}(R_u)$, où $\operatorname{diag}(R_u)$ est la matrice diagonale des achats du client. Donc $Q^\top C_uQ=Q^\top Q+\alpha\,Q^\top\operatorname{diag}(R_u)\,Q$. Or $\operatorname{diag}(R_u)$ ne conserve que les lignes de $Q$ correspondant aux produits achetés : $Q^\top\operatorname{diag}(R_u)Q=Q_u^\top Q_u$. D'où le résultat. (b) Le calcul direct de $Q^\top C_uQ$ coûte $O(mk^2)$ pour chaque client. L'astuce calcule $Q^\top Q$ **une fois pour tous** les clients ($O(mk^2)$ au total) et ajoute $\alpha Q_u^\top Q_u$, qui coûte $O(d_uk^2)$ ; il reste à résoudre un système $k\times k$ ($O(k^3)$). Le coût par client passe de $O(mk^2)$ à $O(d_uk^2+k^3)$ : avec $m=150$, $d_u\approx9$ et $k=6$, c'est un facteur d'environ 15 sur ce terme, et bien plus avec un grand catalogue.
+(a) $C_u=I+\alpha\,\operatorname{diag}(R_u)$, où $\operatorname{diag}(R_u)$ est la matrice diagonale des achats du client. Donc $Q^\top C_uQ=Q^\top Q+\alpha\,Q^\top\operatorname{diag}(R_u)\,Q$. Or $\operatorname{diag}(R_u)$ ne conserve que les lignes de $Q$ correspondant aux produits achetés : $Q^\top\operatorname{diag}(R_u)Q=Q_u^\top Q_u$. D'où le résultat. (b) Le calcul direct de $Q^\top C_uQ$ coûte $O(mk^2)$ pour chaque client. L'astuce calcule $Q^\top Q$ **une fois pour tous** les clients ($O(mk^2)$ au total) et ajoute $\alpha Q_u^\top Q_u$, qui coûte $O(d_uk^2)$ ; il reste à résoudre un système $k\times k$ ($O(k^3)$). Le coût par client passe de $O(mk^2)$ à $O(d_uk^2+k^3)$ : avec $m=150$, $d_u\approx9$ et $k=6$, c'est un facteur d'environ 17 sur ce terme, et bien plus avec un grand catalogue.
 
 ```python
 rng = np.random.default_rng(0); Q = rng.standard_normal((150, 6)); achat = rng.random(150) < 0.06; alpha = 8.0
@@ -6025,7 +6029,7 @@ B précision 0.6 | rappel 1.0 | AP 0.478 | NDCG 0.618
 
 ### Corrigé 7.12
 
-(a) **Non** : sans changement de popularité, le rapport vaut environ **1,10** pour la popularité (0,288 contre 0,263) et **1,18** pour l'ALS (0,355 contre 0,301). (b) Les deux protocoles ne posent pas la même question. Dans le découpage temporel, on ne teste que sur des produits **que le client n'avait pas achetés** en première période : c'est une tâche plus dure. Dans le découpage aléatoire, le client garde dans son entraînement des achats de la même période que ceux qu'on cache, et un produit acheté aux deux périodes peut être « retrouvé ». La dérive s'ajoute à cet écart de définition et le fait passer de 1,1 à 1,5 environ. (c) Ajouter de l'exploration (20 % de produits tirés au hasard) fait découvrir plus de produits (60 produits achetés au lieu de 48), mais le nombre de bons produits en vitrine reste à 0,25 sur 5 : le classement par **ventes** continue de confondre « acheté » et « montré » : les produits qui, par hasard, ont été exposés davantage gardent un avantage. Seul un classement qui divise par les **expositions** (le taux d'achat) corrige la lecture.
+(a) **Non** : sans changement de popularité, le rapport vaut environ **1,10** pour la popularité (0,288 contre 0,263) et **1,18** pour l'ALS (0,355 contre 0,301). (b) Les deux protocoles ne posent pas la même question. Dans le découpage temporel, on ne teste que sur des produits **que le client n'avait pas achetés** en première période : c'est une tâche plus dure. Dans le découpage aléatoire, le client garde dans son entraînement des achats de la même période que ceux qu'on cache, et un produit acheté aux deux périodes peut être « retrouvé ». La dérive s'ajoute à cet écart de définition et le fait passer de 1,1 à 1,5 environ. (c) Ajouter de l'exploration (20 % de produits tirés au hasard) fait découvrir plus de produits (60 produits achetés au dernier tour au lieu de 48), mais le nombre de bons produits en vitrine reste à 0,25 sur 5 : le classement par **ventes** continue de confondre « acheté » et « montré » : les produits qui, par hasard, ont été exposés davantage gardent un avantage. Seul un classement qui divise par les **expositions** (le taux d'achat) corrige la lecture.
 
 ```python
 o = inflation(0)
@@ -6081,11 +6085,11 @@ chiffres (1347, 64) (450, 64) | clients (9000, 49) (3000, 49) | taux de résilia
 rng = np.random.default_rng(0)
 idx = rng.choice(len(Xp), 10, replace=False)
 modele = LogisticRegression(max_iter=2000).fit(Xp[idx], yp[idx])
-print("classes présentes parmi les 10 étiquettes :", len(set(yp[idx])), "sur 10 | précision sur le test :", round(modele.score(Xt, yt), 3))
+print("classes présentes parmi les 10 étiquettes :", len(set(yp[idx])), "sur 10 | exactitude sur le test :", round(modele.score(Xt, yt), 3))
 ```
 <!--sortie-->
 ```text
-classes présentes parmi les 10 étiquettes : 8 sur 10 | précision sur le test : 0.398
+classes présentes parmi les 10 étiquettes : 8 sur 10 | exactitude sur le test : 0.398
 ```
 
 **Étape 2 : répéter le tirage.** Pour chaque budget, 10 tirages indépendants (graines 100 à 109). On garde la moyenne, l'écart-type, le minimum et le maximum.
@@ -6154,7 +6158,7 @@ print(pd.DataFrame(lignes, columns=["étiquettes", "logistique", "3 voisins"]).r
 
 **Objectif.** Écrire l'algorithme de la section 8.2.1 sans `SelfTrainingClassifier`, puis regarder, tour par tour, **combien** de pseudo-étiquettes sont ajoutées et **quelle part est juste**.
 
-**Étape 1 : la boucle.** À chaque tour : on entraîne sur les points étiquetés, on prédit les non étiquetés, on ajoute ceux dont la confiance dépasse le seuil. On garde une trace de la précision des pseudo-étiquettes, que nous pouvons calculer car nous connaissons les vraies étiquettes (`yp`) : dans une vraie étude, ce serait impossible.
+**Étape 1 : la boucle.** À chaque tour : on entraîne sur les points étiquetés, on prédit les non étiquetés, on ajoute ceux dont la confiance dépasse le seuil. On garde une trace de l'exactitude des pseudo-étiquettes, que nous pouvons calculer car nous connaissons les vraies étiquettes (`yp`) : dans une vraie étude, ce serait impossible.
 
 ```python
 def auto_apprentissage(X, y_part, y_vrai, seuil=0.9, tours=10):
@@ -6184,7 +6188,7 @@ y_part[idx] = yp[idx]
 modele_auto, journal = auto_apprentissage(Xp, y_part, yp, seuil=0.7)
 seul = LogisticRegression(max_iter=2000).fit(Xp[idx], yp[idx])
 print(pd.DataFrame(journal, columns=["tour", "pseudo-étiquettes ajoutées", "part juste"]).round(3).to_string(index=False))
-print("précision test : auto-apprentissage", round(modele_auto.score(Xt, yt), 3), "| supervisé seul", round(seul.score(Xt, yt), 3))
+print("exactitude test : auto-apprentissage", round(modele_auto.score(Xt, yt), 3), "| supervisé seul", round(seul.score(Xt, yt), 3))
 ```
 <!--sortie-->
 ```text
@@ -6199,7 +6203,7 @@ print("précision test : auto-apprentissage", round(modele_auto.score(Xt, yt), 3
     8                          10       0.800
     9                           9       1.000
    10                           8       0.875
-précision test : auto-apprentissage 0.802 | supervisé seul 0.831
+exactitude test : auto-apprentissage 0.802 | supervisé seul 0.831
 ```
 
 **Étape 3 : vérifier contre scikit-learn, puis balayer le seuil sur 10 tirages.**
@@ -6227,7 +6231,7 @@ print(pd.DataFrame(lignes, columns=["seuil", "ma boucle", "scikit-learn", "super
   0.95      0.781         0.781           0.782
 ```
 
-**Lecture.** Le journal montre l'histoire en deux temps. Aux **deux premiers tours**, la boucle ajoute 216 puis 402 pseudo-étiquettes, **justes à 100 % puis 98 %** : ce sont les cas faciles, très loin de la frontière. Mais dès le **quatrième tour**, les points ajoutés ne sont plus justes qu'à 55 %, puis 34 % et 33 % aux tours 5 et 6 : la boucle continue d'ajouter des points qu'elle se trompe à classer, qui deviennent des données d'entraînement. Le modèle final (0,802) est **moins bon** que le supervisé seul (0,831). C'est le biais de confirmation de la section 8.2.2. Dans le balayage des seuils, **ma boucle et celle de scikit-learn donnent exactement les mêmes précisions** (0,698 ; 0,593 ; 0,706 ; 0,781) et aucune ne dépasse le supervisé seul (0,782 en moyenne) : le seuil 0,95 le rejoint seulement parce qu'il n'ajoute presque rien.
+**Lecture.** Le journal montre l'histoire en deux temps. Aux **deux premiers tours**, la boucle ajoute 216 puis 402 pseudo-étiquettes, **justes à 100 % puis 98 %** : ce sont les cas faciles, très loin de la frontière. Mais dès le **quatrième tour**, les points ajoutés ne sont plus justes qu'à 55 %, puis 34 % et 33 % aux tours 5 et 6 : la boucle continue d'ajouter des points qu'elle se trompe à classer, qui deviennent des données d'entraînement. Le modèle final (0,802) est **moins bon** que le supervisé seul (0,831). C'est le biais de confirmation de la section 8.2.2. Dans le balayage des seuils, **ma boucle et celle de scikit-learn donnent exactement les mêmes exactitudes** (0,698 ; 0,593 ; 0,706 ; 0,781) et aucune ne dépasse le supervisé seul (0,782 en moyenne) : le seuil 0,95 le rejoint seulement parce qu'il n'ajoute presque rien.
 
 ### Application 8.3 — La propagation d'étiquettes, du graphe à la solution fermée
 
@@ -6259,13 +6263,13 @@ F, W = propagation(Xp, y_part, k=7, alpha=0.2)
 ma_classe = F.argmax(axis=1)
 sk = LabelSpreading(kernel="knn", n_neighbors=7, alpha=0.2, max_iter=200).fit(Xp, y_part)
 libres = y_part == -1
-print("précision sur les points non étiquetés : ma solution", round((ma_classe[libres] == yp[libres]).mean(), 3),
+print("exactitude sur les points non étiquetés : ma solution", round((ma_classe[libres] == yp[libres]).mean(), 3),
       "| scikit-learn", round((sk.transduction_[libres] == yp[libres]).mean(), 3))
 print("accord entre les deux sur les classes :", round((ma_classe == sk.transduction_).mean(), 3))
 ```
 <!--sortie-->
 ```text
-précision sur les points non étiquetés : ma solution 0.928 | scikit-learn 0.925
+exactitude sur les points non étiquetés : ma solution 0.928 | scikit-learn 0.925
 accord entre les deux sur les classes : 0.932
 ```
 
@@ -6280,18 +6284,18 @@ for k in (3, 5, 7, 15):
     sans_etiquette = sum(1 for c in range(nb_comp) if not (y_part[comp == c] != -1).any())
     acc = (F_k.argmax(axis=1)[libres] == yp[libres]).mean()
     lignes.append((k, nb_comp, sans_etiquette, int((~np.isin(comp, np.unique(comp[y_part != -1]))).sum()), acc))
-print(pd.DataFrame(lignes, columns=["k", "composantes", "dont sans étiquette", "points non atteints", "précision (non étiquetés)"]).round(3).to_string(index=False))
+print(pd.DataFrame(lignes, columns=["k", "composantes", "dont sans étiquette", "points non atteints", "exactitude (non étiquetés)"]).round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- k  composantes  dont sans étiquette  points non atteints  précision (non étiquetés)
- 3            2                    0                    0                      0.915
- 5            2                    0                    0                      0.922
- 7            1                    0                    0                      0.928
-15            1                    0                    0                      0.924
+ k  composantes  dont sans étiquette  points non atteints  exactitude (non étiquetés)
+ 3            2                    0                    0                       0.915
+ 5            2                    0                    0                       0.922
+ 7            1                    0                    0                       0.928
+15            1                    0                    0                       0.924
 ```
 
-**Lecture.** Notre solution fermée et `LabelSpreading` s'accordent sur 93 % des classes et donnent des précisions voisines sur les points non étiquetés (0,928 contre 0,925). L'écart vient du **graphe** : le nôtre est symétrisé, celui de scikit-learn ne l'est pas. Cela change tout pour les petits $k$ : notre graphe est **connexe dès $k=7$** (une seule composante), et même à $k=3$ ou $k=5$ il n'a que deux composantes, **toutes deux contenant des étiquettes** (aucune sans étiquette, aucun point non atteint). Du coup, avec 50 étiquettes, notre implémentation atteint **0,915 dès $k=3$**. L'effondrement de `LabelSpreading` à $k=3$ (0,29 avec 20 étiquettes, section 8.2.5 du livre) tient donc au graphe **orienté** de scikit-learn, où 86 % des points ne reçoivent aucun score, et non à un manque de voisins en soi. **Leçon : symétrisez le graphe**, ou prenez $k\ge7$.
+**Lecture.** Notre solution fermée et `LabelSpreading` s'accordent sur 93 % des classes et donnent des exactitudes voisines sur les points non étiquetés (0,928 contre 0,925). L'écart vient du **graphe** : le nôtre est symétrisé, celui de scikit-learn ne l'est pas (il compte aussi chaque point parmi ses propres $k$ voisins). Cela change tout pour les petits $k$ : notre graphe est **connexe dès $k=7$** (une seule composante), et même à $k=3$ ou $k=5$ il n'a que deux composantes, **toutes deux contenant des étiquettes** (aucune sans étiquette, aucun point non atteint). Du coup, avec 50 étiquettes, notre implémentation atteint **0,915 dès $k=3$**. L'effondrement de `LabelSpreading` à $k=3$ (0,29 avec 20 étiquettes, section 8.2.5 du livre) tient donc au graphe **orienté** de scikit-learn, où 86 % des points ne reçoivent aucun score, et non à un manque de voisins en soi. **Leçon : symétrisez le graphe**, ou prenez $k\ge7$.
 
 ### Application 8.4 — Co-apprentissage : un essai instructif
 
@@ -6347,14 +6351,14 @@ m1 = LogisticRegression(max_iter=2000).fit(Xp[L][:, vue1], yl)
 m2 = LogisticRegression(max_iter=2000).fit(Xp[L][:, vue2], yl)
 pred = m1.classes_[(m1.predict_proba(Xt[:, vue1]) * m2.predict_proba(Xt[:, vue2])).argmax(axis=1)]
 base = LogisticRegression(max_iter=2000).fit(Xp[idx[:30]], yp[idx[:30]]).score(Xt, yt)
-print("précision test : co-apprentissage", round((pred == yt).mean(), 3), "| supervisé seul avec les mêmes 30 étiquettes", round(base, 3))
+print("exactitude test : co-apprentissage", round((pred == yt).mean(), 3), "| supervisé seul avec les mêmes 30 étiquettes", round(base, 3))
 ```
 <!--sortie-->
 ```text
-précision test : co-apprentissage 0.376 | supervisé seul avec les mêmes 30 étiquettes 0.671
+exactitude test : co-apprentissage 0.376 | supervisé seul avec les mêmes 30 étiquettes 0.671
 ```
 
-**Lecture.** Chaque moitié d'image, avec 100 étiquettes, donne environ **0,72** de précision, contre **0,86** pour l'image entière : chaque vue est **informative mais insuffisante**. Avec seulement 30 étiquettes, c'est pire : les pseudo-étiquettes ajoutées (200) ne sont justes que dans **30,5 %** des cas, et le co-apprentissage finit à **0,376**, contre **0,671** pour le supervisé seul. Trois raisons : (1) aucune vue ne **suffit** à elle seule ; (2) les deux vues ne sont pas **indépendantes sachant la classe** : elles décrivent le même tracé, et quand l'une se trompe, l'autre se trompe souvent de la même façon, au lieu de la corriger ; (3) 200 pseudo-étiquettes à 30 % de justesse **noient** les 30 vraies étiquettes. Les hypothèses de la section 8.2.3 sont des conditions, pas des détails.
+**Lecture.** Chaque moitié d'image, avec 100 étiquettes, donne environ **0,72** d'exactitude, contre **0,86** pour l'image entière : chaque vue est **informative mais insuffisante**. Avec seulement 30 étiquettes, c'est pire : les pseudo-étiquettes ajoutées (200) ne sont justes que dans **30,5 %** des cas, et le co-apprentissage finit à **0,376**, contre **0,671** pour le supervisé seul. Trois raisons : (1) aucune vue ne **suffit** à elle seule ; (2) les deux vues ne sont pas **indépendantes sachant la classe** : elles décrivent le même tracé, et quand l'une se trompe, l'autre se trompe souvent de la même façon, au lieu de la corriger ; (3) 200 pseudo-étiquettes à 30 % de justesse **noient** les 30 vraies étiquettes. Les hypothèses de la section 8.2.3 sont des conditions, pas des détails.
 
 ### Application 8.5 — Quand les graphes échouent : et si l'on choisissait mieux les variables ?
 
@@ -6475,18 +6479,18 @@ lignes = []
 for lot in (1, 5, 10, 25):
     r = [boucle(Xp, yp, Xt, yt, "marge", lot=lot, budget=100, graine=s)[-1, 1] for s in range(5)]
     lignes.append((lot, np.mean(r)))
-print(pd.DataFrame(lignes, columns=["taille du lot", "précision à 100 étiquettes"]).round(3).to_string(index=False))
+print(pd.DataFrame(lignes, columns=["taille du lot", "exactitude à 100 étiquettes"]).round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- taille du lot  précision à 100 étiquettes
-             1                       0.928
-             5                       0.928
-            10                       0.926
-            25                       0.931
+ taille du lot  exactitude à 100 étiquettes
+             1                        0.928
+             5                        0.928
+            10                        0.926
+            25                        0.931
 ```
 
-**Lecture.** Notre boucle retrouve le résultat du livre : la marge dépasse le hasard à 30 étiquettes (0,727 contre 0,646), à 60 (0,874 contre 0,834) et à 100 (0,927 contre 0,888). Mais l'**écart à 60 étiquettes est de 4 points** (la marge gagne dans 8 tirages sur 10), contre 7 points et 10 tirages sur 10 dans le livre : ici le jeu initial est tiré avec le même générateur que les tirages aléatoires, donc les 10 tirages ne sont pas les mêmes. Le **sens** du résultat est stable ; son **amplitude** dépend du détail du protocole, d'où l'intérêt de répéter. Pour la taille du lot, **rien de mesurable** : 0,928 (lots de 1 ou de 5), 0,926 (10), 0,931 (25), des différences très inférieures à la variabilité entre tirages (5 tirages seulement). À ce budget, on peut demander les étiquettes par gros lots sans rien perdre.
+**Lecture.** Notre boucle retrouve le résultat du livre : la marge dépasse le hasard à 30 étiquettes (0,727 contre 0,646), à 60 (0,874 contre 0,834) et à 100 (0,927 contre 0,888). Mais l'**écart à 60 étiquettes est de 4 points** (la marge gagne dans 8 tirages sur 10), contre 7 points et 10 tirages sur 10 dans le livre : ici le jeu initial est tiré avec d'autres graines, par le même générateur que les tirages aléatoires, donc les 10 tirages ne sont pas les mêmes. Le **sens** du résultat est stable ; son **amplitude** dépend du détail du protocole, d'où l'intérêt de répéter. Pour la taille du lot, **rien de mesurable** : 0,928 (lots de 1 ou de 5), 0,926 (10), 0,931 (25), des différences très inférieures à la variabilité entre tirages (5 tirages seulement). À ce budget, on peut demander les étiquettes par gros lots sans rien perdre.
 
 ### Application 8.7 — Comité et densité
 
@@ -6535,26 +6539,26 @@ for M in (3, 5, 15):
     lignes.append((f"comité de {M} modèles", precision_a_60("comite", nb_comite=M)))
 for beta in (0.0, 1.0, 2.0):
     lignes.append((f"entropie × densité^{beta:g}", precision_a_60("densite", beta=beta)))
-print(pd.DataFrame(lignes, columns=["stratégie", "précision à 60 étiquettes"]).round(3).to_string(index=False))
+print(pd.DataFrame(lignes, columns=["stratégie", "exactitude à 60 étiquettes"]).round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-           stratégie  précision à 60 étiquettes
-           aléatoire                      0.778
-               marge                      0.880
- comité de 3 modèles                      0.828
- comité de 5 modèles                      0.823
-comité de 15 modèles                      0.860
-entropie × densité^0                      0.743
-entropie × densité^1                      0.731
-entropie × densité^2                      0.712
+           stratégie  exactitude à 60 étiquettes
+           aléatoire                       0.778
+               marge                       0.880
+ comité de 3 modèles                       0.828
+ comité de 5 modèles                       0.823
+comité de 15 modèles                       0.860
+entropie × densité^0                       0.743
+entropie × densité^1                       0.731
+entropie × densité^2                       0.712
 ```
 
 **Lecture.** À 60 étiquettes (5 tirages) : tirage au hasard **0,778**, marge **0,880**. Le comité est entre les deux : **0,828** avec 3 modèles, **0,823** avec 5, **0,860** avec 15. Plus de membres aident plutôt (15 contre 3 ou 5), avec un coût proportionnel et un bruit d'échantillonnage non négligeable sur 5 tirages. Côté densité, l'exposant $\beta=0$ revient à l'entropie seule (**0,743**, sous le hasard) ; $\beta=1$ donne 0,731 et $\beta=2$ donne 0,712 : sur les chiffres, **plus on pondère par la densité, plus c'est mauvais**, ce qui confirme le constat du livre (8.3.5).
 
 ### Application 8.8 — Biais d'échantillonnage, démarrage à froid et coût
 
-**Objectif.** Sur les clients de la boutique, reproduire le biais de la section 8.3.6, le corriger par un échantillon aléatoire, puis chiffrer le tout en euros.
+**Objectif.** Sur les clients de la boutique, reproduire le biais de la section 8.3.6, le corriger par un échantillon aléatoire, puis chiffrer le tout en dollars.
 
 **Étape 1 : la stratégie d'incertitude sur les clients.** 5 tirages, 40 étiquettes de départ, lots de 20, budget 300 ; le modèle final de chaque tirage est conservé.
 
@@ -6615,20 +6619,20 @@ print("classes couvertes : tirage aléatoire", round(alea, 2), "| médoïdes", r
 classes couvertes : tirage aléatoire 6.54 | médoïdes 9.2
 ```
 
-**Étape 4 : le coût.** Avec 4 € par étiquette, 200 étiquettes de calibrage et une économie de $s$ étiquettes grâce à la stratégie active, à partir de quelle économie $s$ l'opération est-elle rentable **si l'on a besoin de probabilités calibrées** ? Et si l'on ne veut que classer ?
+**Étape 4 : le coût.** Avec 4 \$ par étiquette, 200 étiquettes de calibrage et une économie de $s$ étiquettes grâce à la stratégie active, à partir de quelle économie $s$ l'opération est-elle rentable **si l'on a besoin de probabilités calibrées** ? Et si l'on ne veut que classer ?
 
 ```python
 cout_etiquette, etiquettes_calibrage = 4.0, 200
-print("économie minimale pour amortir le calibrage :", etiquettes_calibrage, "étiquettes (", cout_etiquette * etiquettes_calibrage, "€ )")
+print("économie minimale pour amortir le calibrage :", etiquettes_calibrage, "étiquettes (", cout_etiquette * etiquettes_calibrage, "$ )")
 print("si l'on ne veut que classer : toute économie est bonne à prendre (aucun calibrage nécessaire)")
 ```
 <!--sortie-->
 ```text
-économie minimale pour amortir le calibrage : 200 étiquettes ( 800.0 € )
+économie minimale pour amortir le calibrage : 200 étiquettes ( 800.0 $ )
 si l'on ne veut que classer : toute économie est bonne à prendre (aucun calibrage nécessaire)
 ```
 
-**Lecture.** **Biais.** Avec 300 étiquettes (5 tirages), l'AUC est de 0,829 pour l'incertitude et de 0,813 pour le hasard. Mais la part de résiliations parmi les clients étiquetés est de **0,371** (contre 0,148 pour le hasard) et la probabilité moyenne prédite est de **0,077** (contre 0,142 pour le hasard) alors que le taux réel est de 0,14. **Recalibrage.** Avec seulement 200 étiquettes aléatoires de plus, la probabilité moyenne du modèle actif remonte à **0,129** (pas tout à fait 0,14 : 200 étiquettes sont peu ; le livre en utilise 300 et atteint 0,141), et son score de Brier passe de 0,1079 à **0,0957**, meilleur que celui du modèle aléatoire recalibré (0,0994). **Démarrage à froid.** 10 images aléatoires couvrent 6,5 chiffres sur 10, 10 médoïdes en couvrent 9,2. **Coût.** À 4 € l'étiquette, le calibrage de 200 étiquettes coûte 800 € : le choix actif doit donc économiser *plus de 200 étiquettes* pour être rentable si l'on a besoin de probabilités fiables ; s'il ne s'agit que de classer, le calibrage est inutile et toute économie est bonne à prendre.
+**Lecture.** **Biais.** Avec 300 étiquettes (5 tirages), l'AUC est de 0,829 pour l'incertitude et de 0,813 pour le hasard. Mais la part de résiliations parmi les clients étiquetés est de **0,371** (contre 0,148 pour le hasard) et la probabilité moyenne prédite est de **0,077** (contre 0,142 pour le hasard) alors que le taux réel est de 0,14. **Recalibrage.** Avec seulement 200 étiquettes aléatoires de plus, la probabilité moyenne du modèle actif remonte à **0,129** (pas tout à fait 0,14 : 200 étiquettes sont peu ; le livre en utilise 300 et atteint 0,141), et son score de Brier passe de 0,1079 à **0,0957**, meilleur que celui du modèle aléatoire recalibré (0,0994). **Démarrage à froid.** 10 images aléatoires couvrent 6,5 chiffres sur 10, 10 médoïdes en couvrent 9,2. **Coût.** À 4 \$ l'étiquette, le calibrage de 200 étiquettes coûte 800 \$ : le choix actif doit donc économiser *plus de 200 étiquettes* pour être rentable si l'on a besoin de probabilités fiables ; s'il ne s'agit que de classer, le calibrage est inutile et toute économie est bonne à prendre.
 
 ## Exercices
 
@@ -6638,7 +6642,7 @@ Une seule variable $x$, deux classes A et B. Deux points étiquetés : A en $-1$
 
 ### Exercice 8.2 ⭐⭐ — Combien de tirages ? (section 8.1.5)
 
-À 10 étiquettes, la précision d'un modèle supervisé a un écart-type de 0,082 d'un tirage à l'autre. (a) Quelle est l'erreur-type de la moyenne de 10 tirages ? (b) Combien de tirages faut-il pour connaître la moyenne à ± 0,01 (une erreur-type) ? (c) Pourquoi une comparaison **appariée** (mêmes étiquettes pour les deux méthodes) demande-t-elle en général moins de tirages ?
+À 10 étiquettes, l'exactitude d'un modèle supervisé a un écart-type de 0,082 d'un tirage à l'autre. (a) Quelle est l'erreur-type de la moyenne de 10 tirages ? (b) Combien de tirages faut-il pour connaître la moyenne à ± 0,01 (une erreur-type) ? (c) Pourquoi une comparaison **appariée** (mêmes étiquettes pour les deux méthodes) demande-t-elle en général moins de tirages ?
 
 ### Exercice 8.3 ⭐⭐ — Quelle hypothèse est en jeu ? (section 8.1.3)
 
@@ -6678,7 +6682,7 @@ Un modèle est entraîné sur un jeu où la part de positifs est $\pi_s$ alors q
 
 ### Exercice 8.12 ⭐⭐ — Quand l'apprentissage actif est-il rentable ? (section 8.3.8)
 
-Mettre en place une boucle active coûte, une fois, 1 000 € d'ingénierie. Chaque projet économise ensuite 60 étiquettes à 4 € l'unité. (a) Combien de projets pour amortir l'investissement ? (b) Même question si chaque étiquette ne coûte que 0,40 € et que l'économie est de 50 étiquettes. (c) Quel autre coût faut-il compter si l'on a besoin de probabilités calibrées ?
+Mettre en place une boucle active coûte, une fois, 1 000 \$ d'ingénierie. Chaque projet économise ensuite 60 étiquettes à 4 \$ l'unité. (a) Combien de projets pour amortir l'investissement ? (b) Même question si chaque étiquette ne coûte que 0,40 \$ et que l'économie est de 50 étiquettes. (c) Quel autre coût faut-il compter si l'on a besoin de probabilités calibrées ?
 
 ## Corrigés
 
@@ -6710,7 +6714,7 @@ tour 3 : centres -1.65 1.325 | frontière -0.1625
 
 ### Corrigé 8.2
 
-(a) $0{,}082/\sqrt{10}\approx0{,}026$. (b) On veut $0{,}082/\sqrt n\le0{,}01$, soit $n\ge(0{,}082/0{,}01)^2=67{,}24$ : **68 tirages**. (c) Quand les deux méthodes reçoivent les **mêmes étiquettes**, la variabilité due au tirage affecte les deux de la même façon et **s'annule en grande partie dans la différence** : l'écart-type de la *différence* est bien plus faible que celui de chaque précision, donc moins de tirages suffisent pour détecter un écart.
+(a) $0{,}082/\sqrt{10}\approx0{,}026$. (b) On veut $0{,}082/\sqrt n\le0{,}01$, soit $n\ge(0{,}082/0{,}01)^2=67{,}24$ : **68 tirages**. (c) Quand les deux méthodes reçoivent les **mêmes étiquettes**, la variabilité due au tirage affecte les deux de la même façon et **s'annule en grande partie dans la différence** : l'écart-type de la *différence* est bien plus faible que celui de chaque exactitude, donc moins de tirages suffisent pour détecter un écart.
 
 ```python
 print("erreur-type pour 10 tirages :", round(0.082 / np.sqrt(10), 3), "| tirages pour 0,01 :", int(np.ceil((0.082 / 0.01) ** 2)))
@@ -6726,7 +6730,7 @@ erreur-type pour 10 tirages : 0.026 | tirages pour 0,01 : 68
 
 ### Corrigé 8.4
 
-(a) Aux confiances $\ge0{,}9$ : les trois premiers points ($0{,}97$, $0{,}93$, $0{,}91$). (b) Si ces confiances étaient exactes, les erreurs attendues seraient $(1-0{,}97)+(1-0{,}93)+(1-0{,}91)=0{,}03+0{,}07+0{,}09=0{,}19$ sur 3 points, soit **6,3 %**. (c) Au seuil 0,8, le modèle annonce **au moins 80 %** de confiance sur chaque pseudo-étiquette, donc il devrait avoir raison au moins 80 % du temps. Il n'a raison que dans 73 % des cas : il est **trop sûr de lui** (mal calibré, section 5.2), ce qui explique le biais de confirmation.
+(a) Aux confiances $\ge0{,}9$ : les trois premiers points ($0{,}97$, $0{,}93$, $0{,}91$). (b) Si ces confiances étaient exactes, les erreurs attendues seraient $(1-0{,}97)+(1-0{,}93)+(1-0{,}91)=0{,}03+0{,}07+0{,}09=0{,}19$ sur 3 points, soit **6,3 %**. (c) Au seuil 0,8, le modèle annonce **au moins 80 %** de confiance sur chaque pseudo-étiquette, donc il devrait avoir raison au moins 80 % du temps. Il n'a raison que dans 73 % des cas : au fil des tours, il est devenu **trop sûr de lui** (mal calibré, section 5.2), ce qui nourrit le biais de confirmation.
 
 ### Corrigé 8.5
 
@@ -6763,7 +6767,7 @@ classes : ['A' 'A' 'B' 'B']
 
 ### Corrigé 8.6
 
-**Valeurs propres de $S$.** Posons $P=D^{-1}W$ : ses entrées sont positives et chaque ligne somme à 1 (matrice **stochastique**). Si $Pv=\lambda v$ et $i$ est l'indice de la composante de $v$ de plus grand module, $|\lambda||v_i|=\bigl|\sum_jP_{ij}v_j\bigr|\le\sum_jP_{ij}|v_j|\le|v_i|$, donc $|\lambda|\le1$. Or $S=D^{1/2}PD^{-1/2}$ est **semblable** à $P$ : mêmes valeurs propres. Donc toutes celles de $S$ sont dans $[-1,1]$.
+**Valeurs propres de $S$.** Posons $P=D^{-1}W$ : ses entrées sont positives et chaque ligne somme à 1 (matrice **stochastique**). Si $Pv=\lambda v$ et $i$ est l'indice de la composante de $v$ de plus grand module, $|\lambda||v_i|=\bigl|\sum_jP_{ij}v_j\bigr|\le\sum_jP_{ij}|v_j|\le|v_i|$, donc $|\lambda|\le1$. Or $S=D^{1/2}PD^{-1/2}$ est **semblable** à $P$ : mêmes valeurs propres. Comme $S$ est symétrique, elles sont réelles : toutes celles de $S$ sont donc dans $[-1,1]$.
 
 **Convergence.** Le rayon spectral de $\alpha S$ est au plus $\alpha<1$, donc $(\alpha S)^t\to0$. En dépliant, $F^{(t)}=(\alpha S)^tY+(1-\alpha)\sum_{s=0}^{t-1}(\alpha S)^sY$. Le premier terme tend vers 0, et la série de Neumann $\sum_s(\alpha S)^s$ converge vers $(I-\alpha S)^{-1}$ (car $I-\alpha S$ est inversible, ses valeurs propres étant $1-\alpha\lambda\ge1-\alpha>0$). D'où $F^{(t)}\to(1-\alpha)(I-\alpha S)^{-1}Y$. Vérification numérique sur le graphe à six nœuds du livre :
 
@@ -6834,7 +6838,7 @@ for votes in [(7, 0, 0), (4, 2, 1), (3, 3, 1)]:
 (3, 3, 1) entropie du vote : 1.0042
 ```
 
-Le classement, du plus utile au moins utile : $(3,3,1)$ (deux classes presque à égalité, une troisième marginale), puis $(4,2,1)$, puis $(7,0,0)$ (unanimité : score nul, rien à apprendre du désaccord).
+Le classement, du plus utile au moins utile : $(3,3,1)$ (deux classes à égalité, une troisième marginale), puis $(4,2,1)$, puis $(7,0,0)$ (unanimité : score nul, rien à apprendre du désaccord).
 
 ### Corrigé 8.10
 
@@ -6886,7 +6890,7 @@ taux réel : 0.14
 
 ### Corrigé 8.12
 
-(a) Une économie de $60\times4=240$ € par projet : $1\,000/240\approx4{,}2$, soit **5 projets**. (b) Économie de $50\times0{,}40=20$ € par projet : $1\,000/20=50$ projets. (c) Si l'on a besoin de **probabilités calibrées**, il faut compter les étiquettes **aléatoires** supplémentaires du recalibrage (livre, 8.3.6 : 300 étiquettes, soit 1 200 € à 4 € l'unité), qui peuvent dépasser l'économie réalisée sur le choix des points ; il faut aussi compter le coût de **maintenance** du système (réentraînement, files d'attente d'annotation).
+(a) Une économie de $60\times4=240$ \$ par projet : $1\,000/240\approx4{,}2$, soit **5 projets**. (b) Économie de $50\times0{,}40=20$ \$ par projet : $1\,000/20=50$ projets. (c) Si l'on a besoin de **probabilités calibrées**, il faut compter les étiquettes **aléatoires** supplémentaires du recalibrage (livre, 8.3.6 : 300 étiquettes, soit 1 200 \$ à 4 \$ l'unité), qui peuvent dépasser l'économie réalisée sur le choix des points ; il faut aussi compter le coût de **maintenance** du système (réentraînement, files d'attente d'annotation).
 
 ```python
 import math
@@ -6953,7 +6957,7 @@ def gain_moyen(politique, p, jours=100000, seed=1):
 
 ### Application 9.1 — Résoudre le problème de stock et mesurer l'effet des frais fixes (section 9.1.9)
 
-**Contexte.** La gérante hésite sur sa politique de commande. Le livre a montré que, avec 4 € de frais de livraison, il vaut mieux **attendre la rupture, puis remplir**. Mais que se passe-t-il si le transporteur change ses tarifs, ou si la gérante accorde moins de valeur à l'avenir ?
+**Contexte.** La gérante hésite sur sa politique de commande. Le livre a montré que, avec 4 \$ de frais de livraison, il vaut mieux **attendre la rupture, puis remplir**. Mais que se passe-t-il si le transporteur change ses tarifs, ou si la gérante accorde moins de valeur à l'avenir ?
 
 **Étape 1 — la solution de référence.** Résolvons le problème avec les paramètres du livre et vérifions les valeurs.
 
@@ -6978,12 +6982,12 @@ lignes = []
 for frais in [0.0, 1.0, 2.0, 4.0, 6.0]:
     p = parametres(frais=frais)
     _, _, pol = iteration_valeur(p)
-    lignes.append({"frais fixes (€)": frais, "politique": pol.tolist(), "gain moyen par jour (€)": round(gain_moyen(pol.tolist(), p), 3)})
+    lignes.append({"frais fixes ($)": frais, "politique": pol.tolist(), "gain moyen par jour ($)": round(gain_moyen(pol.tolist(), p), 3)})
 print(pd.DataFrame(lignes).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- frais fixes (€)       politique  gain moyen par jour (€)
+ frais fixes ($)       politique  gain moyen par jour ($)
              0.0 [2, 1, 0, 0, 0]                    1.900
              1.0 [3, 2, 0, 0, 0]                    1.270
              2.0 [4, 0, 0, 0, 0]                    0.851
@@ -6991,7 +6995,7 @@ print(pd.DataFrame(lignes).to_string(index=False))
              6.0 [4, 0, 0, 0, 0]                   -0.313
 ```
 
-**Lecture.** Sans frais de livraison, l'agent commande **peu et souvent** : la politique `[2, 1, 0, 0, 0]` revient à « compléter jusqu'à 2 articles ». À 1 € de frais, il remonte à 3 articles dès que le stock tombe à 1 ou moins (`[3, 2, 0, 0, 0]`). À partir de 2 €, la politique devient « attendre la rupture, puis remplir jusqu'à 4 ». Plus les frais fixes sont élevés, plus il devient rentable de **grouper** les commandes, quitte à accepter des ruptures. On reconnaît la structure classique d'une politique **(s, S)**.
+**Lecture.** Sans frais de livraison, l'agent commande **peu et souvent** : la politique `[2, 1, 0, 0, 0]` revient à « compléter jusqu'à 2 articles ». À 1 \$ de frais, il remonte à 3 articles dès que le stock tombe à 1 ou moins (`[3, 2, 0, 0, 0]`). À partir de 2 \$, la politique devient « attendre la rupture, puis remplir jusqu'à 4 ». Plus les frais fixes sont élevés, plus il devient rentable de **grouper** les commandes, quitte à accepter des ruptures. On reconnaît la structure classique d'une politique **(s, S)**.
 
 **Étape 3 — faire varier l'actualisation.** Le facteur $\gamma$ mesure la valeur que la gérante accorde à l'avenir.
 
@@ -7009,7 +7013,7 @@ gamma = 0.95 -> politique [4, 0, 0, 0, 0]
 gamma = 0.99 -> politique [4, 0, 0, 0, 0]
 ```
 
-**Lecture.** Avec $\gamma=0{,}5$, l'agent est **myope** : il **ne commande jamais** (`[0, 0, 0, 0, 0]`), car les 4 € de frais sont payés tout de suite et leur bénéfice vient plus tard. Dès $\gamma=0{,}8$, il retrouve la politique « attendre, puis remplir ». Un facteur d'actualisation trop faible n'est donc pas un détail technique : il change la décision.
+**Lecture.** Avec $\gamma=0{,}5$, l'agent est **myope** : il **ne commande jamais** (`[0, 0, 0, 0, 0]`), car les 4 \$ de frais sont payés tout de suite et leur bénéfice vient plus tard. Dès $\gamma=0{,}8$, il retrouve la politique « attendre, puis remplir ». Un facteur d'actualisation trop faible n'est donc pas un détail technique : il change la décision.
 
 **Pour aller plus loin.** Modifiez le coût de stockage (`garde`) et la pénalité de rupture (`penurie`) : à partir de quelle pénalité l'agent cesse-t-il d'accepter des ruptures ?
 
@@ -7027,8 +7031,9 @@ def jouer(algo, P=P, T=10000, R=200, seed=900, c=2.0, commit=2000, eps=0.1):
     n = np.zeros((R, K)); s = np.zeros((R, K)); regret = np.zeros((R, T)); rr = np.arange(R)
     for t in range(T):
         moy = s / np.maximum(n, 1)                           # taux observés
-        if algo == "ab":                                     # tourner à égalité, puis s'engager
-            a = np.full(R, t % K) if t < commit else np.argmax(moy, axis=1)
+        if algo == "ab":                                     # tourner à égalité, puis s'engager une fois pour toutes
+            if t == commit: choix = np.argmax(moy, axis=1)
+            a = np.full(R, t % K) if t < commit else choix
         elif algo == "eps":                                  # ε-glouton
             a = np.where(rng.random(R) < eps, rng.integers(0, K, R), np.argmax(moy + (n == 0) * 1e9, axis=1))
         elif algo == "ucb":                                  # indice = taux observé + bonus
@@ -7055,14 +7060,14 @@ print(pd.DataFrame(lignes).to_string(index=False))
 <!--sortie-->
 ```text
             stratégie  regret moyen  écart-type  90e centile  mauvais bras le plus joué (%)
-A/B (2 000 visiteurs)          47.9        36.6        125.0                           14.5
+A/B (2 000 visiteurs)          63.8        51.2        126.0                           31.5
             ε-glouton          64.6        50.9        138.6                           28.0
          UCB1 (c = 2)         123.4         5.3        130.3                            1.0
  UCB réduit (c = 0,1)          56.6        14.6         74.9                            1.0
              Thompson          46.2        23.2         74.1                            7.0
 ```
 
-**Lecture.** Vous retrouvez les chiffres du livre : Thompson (46,2) et l'A/B (47,9) ont un regret moyen proche, mais l'A/B se trompe de bannière dans 14,5 % des répétitions et son 90e centile est bien plus haut ; UCB1 est le plus cher (123,4) parce que son bonus est trop grand pour des taux de l'ordre de 5 % ; réduit à $c=0{,}1$, il redevient compétitif.
+**Lecture.** Vous retrouvez les chiffres du livre : Thompson (46,2) a le regret moyen le plus faible, devant UCB réduit (56,6) ; l'A/B (63,8) se trompe de bannière dans 31,5 % des répétitions et son 90e centile (126,0) est bien plus haut que celui de Thompson (74,1) ; UCB1 est le plus cher (123,4) parce que son bonus est trop grand pour des taux de l'ordre de 5 % ; réduit à $c=0{,}1$, il redevient compétitif.
 
 **Étape 3 — l'effet de l'écart entre les bannières.** Quand les bannières sont plus proches, le problème devient plus difficile. Refaisons l'expérience avec des taux de 5,0 ; 5,5 ; 6,0 et 6,5 % pour trois stratégies (environ 20 secondes).
 
@@ -7078,12 +7083,12 @@ print(pd.DataFrame(lignes).to_string(index=False))
 <!--sortie-->
 ```text
             stratégie  regret moyen  90e centile  mauvais bras le plus joué (%)
-A/B (2 000 visiteurs)          34.6         61.7                           35.0
+A/B (2 000 visiteurs)          49.6         95.0                           56.5
  UCB réduit (c = 0,1)          46.5         63.3                           21.0
              Thompson          40.9         61.8                           30.5
 ```
 
-**Lecture.** Avec des bannières très proches, aucune stratégie ne peut distinguer sûrement la meilleure en 10 000 visiteurs : le pourcentage de répétitions où la bannière la plus jouée est la mauvaise passe de 1 à 7 % (au plus 14,5 %, pour l'A/B) à 21 à 35 %. Le regret reste pourtant modeste, parce que se tromper entre 6,0 % et 6,5 % coûte peu. Remarquez surtout que **l'A/B a ici le regret moyen le plus faible (34,6)**, devant Thompson (40,9) et UCB réduit (46,5) : quand les écarts sont minuscules, les stratégies adaptatives n'ont presque plus rien à gagner. Les stratégies ne se classent pas une fois pour toutes ; leur avantage dépend de l'écart entre les options.
+**Lecture.** Avec des bannières très proches, aucune stratégie ne peut distinguer sûrement la meilleure en 10 000 visiteurs : le pourcentage de répétitions où la bannière la plus jouée est la mauvaise passe de 1,0 à 21,0 % pour UCB réduit, de 7,0 à 30,5 % pour Thompson et de 31,5 à 56,5 % pour l'A/B, qui se trompe désormais plus souvent qu'il n'a raison. Le regret moyen n'augmente pourtant pas, parce que se tromper entre 6,0 % et 6,5 % coûte peu. Remarquez surtout que **les stratégies se rapprochent** : Thompson reste la meilleure (40,9), mais elle ne perd plus qu'environ 9 conversions de moins que l'A/B (49,6), contre environ 18 à l'étape 2. Quand les écarts sont minuscules, il y a moins à gagner à s'adapter. Les stratégies ne se classent pas une fois pour toutes ; leur avantage dépend de l'écart entre les options.
 
 **Pour aller plus loin.** Tracez le regret cumulé moyen en fonction du nombre de visiteurs pour chaque stratégie (`cr.mean(0)`), et vérifiez que Thompson ralentit progressivement.
 
@@ -7188,15 +7193,15 @@ for mode in ("constant", "decroissant"):
     for graine in range(10):
         Qg, _, e = q_learning(seed=100 + graine, mode=mode, suivi=300000)
         bon += Qg.argmax(1).tolist() == pi.tolist(); erreurs.append(e[-1])
-    print(f"{mode:12s} politique optimale retrouvée {bon}/10 | erreur maximale moyenne {np.mean(erreurs):.2f} €")
+    print(f"{mode:12s} politique optimale retrouvée {bon}/10 | erreur maximale moyenne {np.mean(erreurs):.2f} $")
 ```
 <!--sortie-->
 ```text
-constant     politique optimale retrouvée 8/10 | erreur maximale moyenne 1.22 €
-decroissant  politique optimale retrouvée 10/10 | erreur maximale moyenne 0.20 €
+constant     politique optimale retrouvée 8/10 | erreur maximale moyenne 1.22 $
+decroissant  politique optimale retrouvée 10/10 | erreur maximale moyenne 0.20 $
 ```
 
-**Lecture.** Avec un pas décroissant, l'agent retrouve la politique optimale à chaque fois (10 fois sur 10) avec une erreur de valeur d'environ 0,20 €, alors qu'avec un pas constant l'erreur reste autour de 1,2 € et la politique optimale n'est trouvée que 8 fois sur 10. **Quand l'écart de valeur entre deux actions est du même ordre que le bruit résiduel**, un pas constant peut les confondre ; un pas décroissant finit par éteindre ce bruit.
+**Lecture.** Avec un pas décroissant, l'agent retrouve la politique optimale à chaque fois (10 fois sur 10) avec une erreur de valeur d'environ 0,20 \$, alors qu'avec un pas constant l'erreur reste autour de 1,2 \$ et la politique optimale n'est trouvée que 8 fois sur 10. **Quand l'écart de valeur entre deux actions est du même ordre que le bruit résiduel**, un pas constant peut les confondre ; un pas décroissant finit par éteindre ce bruit.
 
 **Pour aller plus loin.** Divisez le nombre de pas par dix (30 000) : combien de graines retrouvent encore la politique optimale ? À partir de quel nombre de jours simulés la politique est-elle fiable ?
 
@@ -7284,7 +7289,7 @@ print(pd.DataFrame(lignes).to_string(index=False))
 **Étape 1 — récompense = nombre d'articles vendus** (on oublie tous les coûts), puis récompense **avec tous les coûts sauf les frais de livraison fixes**.
 
 ```python
-p_ventes = parametres(frais=0.0, achat=0.0, garde=0.0, penurie=0.0)     # récompense = 3 € par article vendu
+p_ventes = parametres(frais=0.0, achat=0.0, garde=0.0, penurie=0.0)     # récompense = 3 $ par article vendu
 p_sans_frais = parametres(frais=0.0)                                     # on a oublié seulement les frais fixes
 _, _, pi_ventes = iteration_valeur(p_ventes)
 _, _, pi_sans_frais = iteration_valeur(p_sans_frais)
@@ -7301,29 +7306,29 @@ politique si l'on oublie les frais fixes   : [2, 1, 0, 0, 0]
 
 ```python
 for nom, pol in [("politique optimale (vraie récompense)", pi), ("récompense = ventes seules", pi_ventes), ("frais fixes oubliés", pi_sans_frais)]:
-    print(f"{nom:40s} gain réel moyen par jour : {gain_moyen(pol.tolist(), p0):6.3f} €")
+    print(f"{nom:40s} gain réel moyen par jour : {gain_moyen(pol.tolist(), p0):6.3f} $")
 ```
 <!--sortie-->
 ```text
-politique optimale (vraie récompense)    gain réel moyen par jour :  0.269 €
-récompense = ventes seules               gain réel moyen par jour : -1.451 €
-frais fixes oubliés                      gain réel moyen par jour : -1.302 €
+politique optimale (vraie récompense)    gain réel moyen par jour :  0.269 $
+récompense = ventes seules               gain réel moyen par jour : -1.451 $
+frais fixes oubliés                      gain réel moyen par jour : -1.302 $
 ```
 
-**Lecture.** L'agent dont la récompense ne compte que les ventes apprend à **réapprovisionner chaque jour** jusqu'à 3 articles (de quoi satisfaire toute la demande possible), parce que commander ne lui coûte rien : il perd en réalité environ 1,45 € par jour. Oublier **seulement** les frais fixes suffit à transformer un gain de 0,27 € en une perte de 1,30 € par jour. L'algorithme n'a rien « mal » fait : il a parfaitement optimisé la mauvaise récompense.
+**Lecture.** L'agent dont la récompense ne compte que les ventes apprend à **réapprovisionner presque chaque jour** jusqu'à 3 articles (de quoi satisfaire toute la demande possible), parce que commander ne lui coûte rien : il perd en réalité environ 1,45 \$ par jour. Oublier **seulement** les frais fixes suffit à transformer un gain de 0,27 \$ en une perte de 1,30 \$ par jour. L'algorithme n'a rien « mal » fait : il a parfaitement optimisé la mauvaise récompense.
 
 **Pour aller plus loin.** Ajoutez un à un les coûts oubliés (achat, stockage, rupture, frais fixes) et suivez l'évolution du gain réel de la politique apprise : quel coût manquant fait le plus de dégâts ?
 
 ## Exercices
 
 ### Exercice 9.1 ⭐ — Retour actualisé (section 9.1.2)
-(a) Une suite de récompenses vaut $2, 0, 5, 1$ puis plus rien. Calculez le retour $G_0$ avec $\gamma=0{,}9$. (b) Une récompense constante de 3 € par jour pendant un temps infini, avec $\gamma=0{,}95$ : quel est le retour ? Quel est l'horizon effectif ?
+(a) Une suite de récompenses vaut $2, 0, 5, 1$ puis plus rien. Calculez le retour $G_0$ avec $\gamma=0{,}9$. (b) Une récompense constante de 3 \$ par jour pendant un temps infini, avec $\gamma=0{,}95$ : quel est le retour ? Quel est l'horizon effectif ?
 
 ### Exercice 9.2 ⭐⭐ — Évaluer deux politiques (section 9.1.5)
 Dans le cycle de vie du client du livre (3 états, $\gamma=0{,}9$), calculez la valeur de chaque état pour (a) la politique « toujours attendre » ; (b) la politique « offre sauf pour un client fidèle ». Quelle politique est meilleure, et dans quels états ?
 
 ### Exercice 9.3 ⭐⭐ — Itération de la valeur à la main (section 9.1.7)
-Deux états, A et B, $\gamma=0{,}5$. En A : l'action *x* donne 2 € et reste en A ; l'action *y* donne 0 € et passe en B. En B : l'action *x* donne 1 € et passe en A ; l'action *y* donne 3 € et reste en B. Faites trois itérations de la valeur à partir de $V_0=(0,0)$, puis déterminez $V^*$ en résolvant les équations d'optimalité.
+Deux états, A et B, $\gamma=0{,}5$. En A : l'action *x* donne 2 \$ et reste en A ; l'action *y* donne 0 \$ et passe en B. En B : l'action *x* donne 1 \$ et passe en A ; l'action *y* donne 3 \$ et reste en B. Faites trois itérations de la valeur à partir de $V_0=(0,0)$, puis déterminez $V^*$ en résolvant les équations d'optimalité.
 
 ### Exercice 9.4 ⭐⭐⭐ — Combien d'itérations ? (section 9.1.8)
 Dans le cycle de vie du client, l'erreur de l'itération de la valeur après $k$ itérations vaut exactement $40\times0{,}9^k$. Combien d'itérations faut-il pour que l'erreur passe sous 0,01 ? Quelle borne la contraction de Bellman donne-t-elle ? Vérifiez par le calcul.
@@ -7356,7 +7361,7 @@ Pour chacun des pas $\alpha_n=1/n$, $1/\sqrt n$, $1/n^{0{,}7}$ et $0{,}1$, dites
 
 ### Corrigé 9.1
 
-(a) $G_0=2+0{,}9\times0+0{,}9^2\times5+0{,}9^3\times1=2+0+4{,}05+0{,}729=6{,}779$. (b) $G=3/(1-0{,}95)=60$ €, avec un horizon effectif de $1/(1-0{,}95)=20$ jours.
+(a) $G_0=2+0{,}9\times0+0{,}9^2\times5+0{,}9^3\times1=2+0+4{,}05+0{,}729=6{,}779$. (b) $G=3/(1-0{,}95)=60$ \$, avec un horizon effectif de $1/(1-0{,}95)=20$ jours.
 
 ```python
 print("(a)", 2 + 0.9 * 0 + 0.9 ** 2 * 5 + 0.9 ** 3 * 1, "| (b)", 3 / (1 - 0.95), "| horizon", 1 / (1 - 0.95))
@@ -7384,7 +7389,7 @@ toujours attendre    V = [ 0. 10. 40.]
 offre sauf fidèle    V = [31.4 36.  40. ]
 ```
 
-(a) « Toujours attendre » : $V=(0\,;10\,;40)$ (un régulier qui attend vaut $1/(1-0{,}9)=10$, un fidèle 40, un occasionnel 0). (b) « Offre sauf fidèle » : $V=(31{,}4\,;36\,;40)$. La seconde est meilleure dans les **deux** premiers états (un gain de 31,4 € pour l'occasionnel, 26 € pour le régulier) et égale pour le fidèle.
+(a) « Toujours attendre » : $V=(0\,;10\,;40)$ (un régulier qui attend vaut $1/(1-0{,}9)=10$, un fidèle 40, un occasionnel 0). (b) « Offre sauf fidèle » : $V=(31{,}4\,;36\,;40)$. La seconde est meilleure dans les **deux** premiers états (un gain de 31,4 \$ pour l'occasionnel, 26 \$ pour le régulier) et égale pour le fidèle.
 
 ### Corrigé 9.3
 
@@ -7457,7 +7462,7 @@ On trouve $P(\text{B meilleure})\approx0{,}84$ : Thompson affichera B environ **
 
 ### Corrigé 9.8
 
-(a) Avec $p_1=0{,}058$, $p_2=0{,}070$, $\bar p=0{,}064$ : $n=2(1{,}96+0{,}84)^2\bar p(1-\bar p)/(p_2-p_1)^2\approx6\,530$ par bannière, soit environ **13 060** visiteurs en tout (13 061 avec les arrondis du code). (b) La moitié des visiteurs voit C, qui perd $0{,}012$ conversion par visiteur : $6\,530\times0{,}012\approx\mathbf{78}$ conversions perdues. (c) Simulons Thompson sur 13 060 visiteurs (200 répétitions) :
+(a) Avec $p_1=0{,}058$, $p_2=0{,}070$, $\bar p=0{,}064$ : $n=2(1{,}96+0{,}84)^2\bar p(1-\bar p)/(p_2-p_1)^2\approx6\,530$ par bannière, soit environ **13 060** visiteurs en tout (13 061 sans arrondi intermédiaire). (b) La moitié des visiteurs voit C, qui perd $0{,}012$ conversion par visiteur : $6\,530\times0{,}012\approx\mathbf{78}$ conversions perdues. (c) Simulons Thompson sur 13 060 visiteurs (200 répétitions) :
 
 ```python
 n_bras = 2 * (stats.norm.ppf(0.975) + stats.norm.ppf(0.8)) ** 2 * 0.064 * 0.936 / 0.012 ** 2
@@ -7638,7 +7643,7 @@ Le livre (section 4.2) rappelle que de bonnes variables valent souvent mieux qu'
 - le **taux de remboursement** : paiement divisé par la facture du mois ;
 - des **résumés de l'historique de retards** : nombre de mois en retard, retard maximal, retard moyen.
 
-On les écrit dans une fonction **sans état** (elle n'apprend rien sur les données : pas de risque de fuite), puis on la place dans un `Pipeline`.
+On les écrit dans une fonction **sans état** (elle n'apprend rien sur les données : pas de risque de fuite), et on l'applique de la même façon à chaque jeu.
 
 ```python
 def variables(X):
@@ -7693,7 +7698,7 @@ forêt aléatoire   0.5538               0.0119
 boosting          0.5585               0.0128
 ```
 
-Les scores des plis sont **corrélés** (les jeux d'entraînement se recouvrent) : un test de Student naïf sur leur différence serait trop optimiste. On utilise la **correction de Nadeau-Bengio** (livre, section 1.4.2), qui gonfle la variance du facteur $\frac1k+\frac{n_{test}}{n_{train}}$ :
+Les scores des plis sont **corrélés** (les jeux d'entraînement se recouvrent) : un test de Student naïf sur leur différence serait trop optimiste. On utilise la **correction de Nadeau-Bengio** (livre, section 1.4.2), qui gonfle la variance en remplaçant le facteur $\frac1k$ par $\frac1k+\frac{n_{test}}{n_{train}}$ :
 
 ```python
 from scipy import stats
@@ -7883,7 +7888,7 @@ limit_bal         0.095
 pay_amt1          0.085
 ```
 
-Les deux méthodes classent en tête l'**historique de retards** : `pay_1` (le statut de septembre), `retard_max` et `nb_mois_retard`, suivis par des montants de factures et de paiements. C'est ce que le métier attendrait ; la valeur de `pay_1` est loin devant les autres dans l'importance par permutation (0,097 contre 0,031 pour la suivante). L'importance **n'est pas une causalité** : « le retard de septembre fait monter le risque » décrit ce que le modèle utilise, pas ce qui arriverait si l'on intervenait sur le retard.
+Les deux méthodes classent en tête l'**historique de retards** : `pay_1` (le statut de septembre) et `retard_max`. `nb_mois_retard` est troisième selon SHAP et quatrième par permutation, juste derrière `bill_amt1` ; suivent des montants de factures et de paiements. C'est ce que le métier attendrait ; la valeur de `pay_1` est loin devant les autres dans l'importance par permutation (0,097 contre 0,031 pour la suivante). L'importance **n'est pas une causalité** : « le retard de septembre fait monter le risque » décrit ce que le modèle utilise, pas ce qui arriverait si l'on intervenait sur le retard.
 
 **Équité.** Le jeu contient des attributs **sensibles** (sexe, âge, situation). Même si le modèle ne les utilise pas comme principale information, on doit **vérifier** s'il traite les groupes de façon comparable (livre, section 5.4). Nous ne les avons pas exclus du modèle ; nous mesurons trois indicateurs par groupe, au seuil retenu : le **taux de clients relancés**, le **taux de défauts attrapés** (rappel) et le **taux de fausses relances**.
 
@@ -8017,7 +8022,7 @@ Données : 30 000 clients, taux de défaut 22,1 %. Séparation 60/20/20, graine 
 20. Pourquoi un encodage « par la cible » calculé naïvement est-il trompeur, et comment le corriger ?
 21. Les arbres ont-ils besoin de mise à l'échelle ? Et la régression logistique pénalisée ?
 22. Qu'est-ce qu'une valeur manquante « MNAR » ? Que faire ?
-23. Une relance inutile coûte 1 € et un défaut manqué 5 €. À partir de quelle probabilité de défaut relance-t-on ?
+23. Une relance inutile coûte 1 \$ et un défaut manqué 5 \$. À partir de quelle probabilité de défaut relance-t-on ?
 24. Quel effet ont les poids de classes et le rééchantillonnage sur les probabilités prédites et sur le classement des clients ?
 25. Pourquoi ne doit-on jamais appliquer SMOTE avant la validation croisée ?
 
@@ -8088,7 +8093,7 @@ Q40 nouvelle valeur de Q = 3.3
 
 **3.** 800 observations pour l'entraînement, 200 pour l'évaluation à chaque pli, et **5 modèles** ajustés (code ci-dessus). (1.2.2)
 
-**4.** Les jeux d'entraînement de deux plis **se recouvrent largement** : les scores sont corrélés, et l'écart-type entre plis **sous-estime** l'incertitude réelle sur la performance. Pour comparer deux modèles, on utilise des différences appariées avec une correction (test $t$ corrigé), ou un bootstrap. (1.2.4, 1.4.2)
+**4.** Les jeux d'entraînement de deux plis **se recouvrent largement** : les scores ne sont pas indépendants, et l'écart-type entre plis (ou l'« erreur-type » qu'on en tirerait) **ne mesure pas** l'incertitude réelle sur la performance ; il peut être trop petit ou trop grand. Pour comparer deux modèles, on utilise des différences appariées avec une correction (test $t$ corrigé), ou un bootstrap. (1.2.4, 1.4.2)
 
 **5.** $E[(y-\hat f)^2]=\text{bruit}+\text{biais}^2+\text{variance}$. Quand la complexité augmente, le biais diminue et la variance augmente : l'erreur de validation décrit une courbe en U, dont le minimum est le bon compromis. (1.3)
 
@@ -8096,7 +8101,7 @@ Q40 nouvelle valeur de Q = 3.3
 
 **7.** La référence (prédire la classe majoritaire, une règle métier, un modèle simple) donne **le score à battre** : un modèle sophistiqué qui ne la dépasse pas ne sert à rien. Le test ne sert qu'**une fois**, à la fin, parce que chaque consultation qui influence une décision en fait un jeu de validation, et son score devient optimiste. (1.4.1, 1.4.4)
 
-**8.** Le taux d'erreur est **non convexe et non différentiable** : on ne sait pas l'optimiser efficacement. La perte logistique est un **substitut convexe** et dérivable, qui majore l'erreur et fournit des **probabilités**. (2.1)
+**8.** Le taux d'erreur est **non convexe et non différentiable** : on ne sait pas l'optimiser efficacement. La perte logistique est un **substitut convexe** et dérivable, qui majore l'erreur (à un facteur constant près) et fournit des **probabilités**. (2.1)
 
 **9.** $1-(0{,}3^2+0{,}7^2)=0{,}42$ (code ci-dessus). Un nœud pur vaut 0 ; le maximum pour deux classes est 0,5. (2.2.2)
 
@@ -8114,7 +8119,7 @@ Q40 nouvelle valeur de Q = 3.3
 
 **16.** $s=\frac{b-a}{\max(a,b)}=\frac{5-2}{5}=0{,}6$ : le point est bien rangé dans son groupe. Une silhouette proche de 0 signale un point à la frontière, une valeur négative un point probablement mal classé. (3.1.2)
 
-**17.** Les k-means utilisent des **distances** : une variable en euros écrase une variable comprise entre 0 et 1. Dans notre étude, l'indice de Rand ajusté passe de 0,49 avec les variables standardisées à 0,08 sans standardisation. (3.1.6)
+**17.** Les k-means utilisent des **distances** : une variable en dollars écrase une variable comprise entre 0 et 1. Dans notre étude, l'indice de Rand ajusté passe de 0,49 avec les variables standardisées à 0,08 sans standardisation. (3.1.6)
 
 **18.** $1-0{,}70=0{,}30$ : l'erreur de reconstruction relative est la variance **non** conservée (théorème d'Eckart–Young). (3.2)
 
@@ -8130,9 +8135,9 @@ Q40 nouvelle valeur de Q = 3.3
 
 **24.** Ils **décalent les probabilités** (elles deviennent trop élevées pour la classe rare) et déplacent le bon seuil, mais **n'améliorent pas, en général, le classement** des clients. Si l'on a besoin de probabilités, on recalibre ; si l'on a besoin d'un classement, ils sont rarement utiles. (4.3.2, 5.2)
 
-**25.** Les points synthétiques sont créés à partir de points qui se retrouveront **dans les plis d'évaluation** : on évalue sur des points qui ressemblent à des copies de l'entraînement, et le score devient absurde (jusqu'à 0,999 d'AUC). Le rééchantillonnage ne doit se faire que sur les plis d'entraînement, dans un pipeline. (4.5)
+**25.** Les points synthétiques sont créés à partir de points qui se retrouveront **dans les plis d'évaluation** : on évalue sur des points qui ressemblent à des copies de l'entraînement, et le score devient absurde (jusqu'à 0,999 de précision moyenne). Le rééchantillonnage ne doit se faire que sur les plis d'entraînement, dans un pipeline. (4.5)
 
-**26.** Exactitude $=\frac{40+890}{1000}=0{,}93$ ; précision $=\frac{40}{100}=0{,}4$ ; rappel $=\frac{40}{50}=0{,}8$ ; $F_1=\frac{2\times0{,}4\times0{,}8}{1{,}2}\approx0{,}533$ (code ci-dessus). Une exactitude de 93 % cache une précision de 40 % : 5 % de positifs seulement. (5.1.2)
+**26.** Exactitude $=\frac{40+890}{1000}=0{,}93$ ; précision $=\frac{40}{100}=0{,}4$ ; rappel $=\frac{40}{50}=0{,}8$ ; $F_1=\frac{2\times0{,}4\times0{,}8}{1{,}2}\approx0{,}533$ (code ci-dessus). Une exactitude de 93 % cache une précision de 40 % : il n'y a que 5 % de positifs. (5.1.2)
 
 **27.** L'AUC est la **probabilité qu'un client positif tiré au hasard reçoive un score plus élevé qu'un client négatif** tiré au hasard (0,5 : aucun pouvoir de classement). Elle est liée à la statistique de Mann–Whitney. (5.1.4)
 
@@ -8154,7 +8159,7 @@ Q40 nouvelle valeur de Q = 3.3
 
 **36.** $\text{DCG}=\frac1{\log_22}+0+\frac1{\log_24}=1{,}5$ ; le classement idéal (1, 1, 0) donne $1+\frac1{\log_23}\approx1{,}631$ ; NDCG@3 $\approx0{,}920$ (code ci-dessus). (7.4.1)
 
-**37.** Dans un catalogue, quelques produits concentrent l'essentiel des achats : recommander **les plus achetés** contente déjà beaucoup de monde, et la personnalisation n'apporte que quelques points, mesurables seulement avec un protocole rigoureux. (7.1, 7.4)
+**37.** Dans un catalogue, quelques produits attirent une grande part des achats : recommander **les plus achetés** contente déjà beaucoup de monde, et la personnalisation n'apporte que quelques points, mesurables seulement avec un protocole rigoureux. (7.1, 7.4)
 
 **38.** Quand les **hypothèses** qui font de l'étiquette inconnue une information utile sont **violées** : classes qui se chevauchent, graphe où les voisins ne partagent pas la même étiquette (par exemple les clients de la boutique : 80,5 % de voisins de même étiquette contre 75,9 % au hasard), ou étiquettes peu représentatives. (8.1, 8.2)
 

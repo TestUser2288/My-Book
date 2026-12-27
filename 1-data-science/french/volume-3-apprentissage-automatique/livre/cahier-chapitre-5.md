@@ -43,7 +43,7 @@ Les AUC du chapitre (0,859 ; 0,888 ; 0,897) sont retrouvées : les découpages e
 
 ### Application 5.1 — Du score à la décision : seuils, coûts et gain
 
-*Sections du livre : 5.1.2 à 5.1.7.* **Objectif** : transformer les probabilités du boosting en une décision de campagne, et vérifier jusqu'où la formule du seuil $t^\star=c/(sV)$ est fiable. Un contact coûte $c=5$ €, sauve un partant avec la probabilité $s=0{,}4$, et un client sauvé vaut $V=60$ €.
+*Sections du livre : 5.1.2 à 5.1.7.* **Objectif** : transformer les probabilités du boosting en une décision de campagne, et vérifier jusqu'où la formule du seuil $t^\star=c/(sV)$ est fiable. Un contact coûte $c=5$ \$, sauve un partant avec la probabilité $s=0{,}4$, et un client sauvé vaut $V=60$ \$.
 
 **Étape 1 — Le gain de la campagne pour quelques seuils.** La fonction `gain_net` additionne, pour les clients dont le score atteint le seuil, le gain attendu (`s * V` pour un partant) et retranche le coût de contact.
 
@@ -55,17 +55,17 @@ def gain_net(score, t, c_contact=5.0, s=0.4, V=60.0):
 
 for t in [0.05, 0.1, 0.2, 0.3, 0.5]:
     yh = (p >= t).astype(int)
-    print(f"t={t:.2f}  alertes={yh.sum():4d}  précision={M.precision_score(yt, yh):.3f}  rappel={M.recall_score(yt, yh):.3f}  gain={gain_net(p, t):7.1f} €")
+    print(f"t={t:.2f}  alertes={yh.sum():4d}  précision={M.precision_score(yt, yh):.3f}  rappel={M.recall_score(yt, yh):.3f}  gain={gain_net(p, t):7.1f} $")
 ```
 <!--sortie-->
 ```text
-t=0.05  alertes= 954  précision=0.322  rappel=0.911  gain= 2598.0 €
-t=0.10  alertes= 692  précision=0.399  rappel=0.819  gain= 3164.0 €
-t=0.20  alertes= 460  précision=0.517  rappel=0.706  gain= 3412.0 €
-t=0.30  alertes= 350  précision=0.603  rappel=0.626  gain= 3314.0 €
-t=0.50  alertes= 230  précision=0.709  rappel=0.484  gain= 2762.0 €
+t=0.05  alertes= 954  précision=0.322  rappel=0.911  gain= 2598.0 $
+t=0.10  alertes= 692  précision=0.399  rappel=0.819  gain= 3164.0 $
+t=0.20  alertes= 460  précision=0.517  rappel=0.706  gain= 3412.0 $
+t=0.30  alertes= 350  précision=0.603  rappel=0.626  gain= 3314.0 $
+t=0.50  alertes= 230  précision=0.709  rappel=0.484  gain= 2762.0 $
 ```
-Parmi les cinq seuils essayés, le meilleur est 0,2 (3 412 €) ; le seuil habituel de 0,5 n'en rapporte que 2 762 €, parce qu'il ne détecte que 48 % des partants.
+Parmi les cinq seuils essayés, le meilleur est 0,2 (3 412 \$) ; le seuil habituel de 0,5 n'en rapporte que 2 762 \$, parce qu'il ne détecte que 48 % des partants.
 
 **Étape 2 — Le seuil optimal sur une grille fine.**
 
@@ -79,7 +79,7 @@ print("seuil optimal :", grille[g.argmax()], "| gain :", round(g.max(), 1), "| s
 ```text
 seuil optimal : 0.18 | gain : 3473.0 | seuil théorique c/(sV) : 0.208
 ```
-Le maximum observé est de 3 473 € au seuil 0,18. Le seuil théorique $5/24=0{,}208$ en donne 3 391 € : 82 € de moins (2,4 %), car le gain d'un jeu de 2 400 clients est bruité et la courbe est plate autour de l'optimum.
+Le maximum observé est de 3 473 \$ au seuil 0,18. Le seuil théorique $5/24=0{,}208$ en donne 3 391 \$ : 82 \$ de moins (2,4 %), car le gain d'un jeu de 2 400 clients est bruité et la courbe est plate autour de l'optimum.
 
 **Étape 3 — Sensibilité à l'économie du problème.** On fait varier la probabilité de succès $s$ et le coût de contact $c$, et l'on compare le seuil théorique au seuil optimal de la grille.
 
@@ -105,7 +105,7 @@ print(pd.DataFrame(lignes, columns=["succès s", "coût c", "seuil théorique", 
       0.6     5.0            0.139                    0.12    6596.0
       0.6    10.0            0.278                    0.30    4096.0
 ```
-Dans les neuf cas, le seuil optimal observé reste proche du seuil théorique (écart maximal de 0,05 avec la grille). La logique est celle attendue : plus un contact coûte cher, ou moins il réussit, plus le seuil monte et moins on contacte. Dans le cas extrême ($s=0{,}2$, $c=10$ €), le seuil théorique est de 0,83 et le gain maximal tombe à 58 € : presque aucun client ne justifie un contact.
+Dans les neuf cas, le seuil optimal observé reste proche du seuil théorique (écart maximal de 0,05 avec la grille). La logique est celle attendue : plus un contact coûte cher, ou moins il réussit, plus le seuil monte et moins on contacte. Dans le cas extrême ($s=0{,}2$, $c=10$ \$), le seuil théorique est de 0,83 et le gain maximal tombe à 58 \$ : presque aucun client ne justifie un contact.
 
 **Étape 4 — La formule suppose de bonnes probabilités, donc dépend du modèle.** On applique le même seuil théorique aux trois modèles.
 
@@ -113,15 +113,15 @@ Dans les neuf cas, le seuil optimal observé reste proche du seuil théorique (�
 ```python
 t_th = 5 / (0.4 * 60)
 for k, pk in P.items():
-    print(f"{k:11s} contacts {int((pk >= t_th).sum()):4d}  gain au seuil théorique {gain_net(pk, t_th):7.1f} €  | meilleur gain sur la grille {max(gain_net(pk, t) for t in grille):7.1f} €")
+    print(f"{k:11s} contacts {int((pk >= t_th).sum()):4d}  gain au seuil théorique {gain_net(pk, t_th):7.1f} $  | meilleur gain sur la grille {max(gain_net(pk, t) for t in grille):7.1f} $")
 ```
 <!--sortie-->
 ```text
-logistique  contacts  568  gain au seuil théorique  2776.0 €  | meilleur gain sur la grille  2829.0 €
-forêt       contacts  550  gain au seuil théorique  3226.0 €  | meilleur gain sur la grille  3352.0 €
-boosting    contacts  445  gain au seuil théorique  3391.0 €  | meilleur gain sur la grille  3473.0 €
+logistique  contacts  568  gain au seuil théorique  2776.0 $  | meilleur gain sur la grille  2829.0 $
+forêt       contacts  550  gain au seuil théorique  3226.0 $  | meilleur gain sur la grille  3352.0 $
+boosting    contacts  445  gain au seuil théorique  3391.0 $  | meilleur gain sur la grille  3473.0 $
 ```
-À seuil identique, les modèles ne contactent pas le même nombre de clients (568, 550 et 445) et ne rapportent pas autant : 2 776 € pour la logistique, 3 226 € pour la forêt, 3 391 € pour le boosting. Un écart d'AUC de 0,04 représente donc, ici, environ 600 € de gain par campagne de 2 400 clients. Remarquez aussi que, pour la logistique et la forêt, le seuil théorique est un peu moins bon que le meilleur seuil de la grille (écart de 53 € et de 126 €) : leurs probabilités sont un peu moins justes (voir l'application 5.5).
+À seuil identique, les modèles ne contactent pas le même nombre de clients (568, 550 et 445) et ne rapportent pas autant : 2 776 \$ pour la logistique, 3 226 \$ pour la forêt, 3 391 \$ pour le boosting. Un écart d'AUC de 0,04 représente donc, ici, environ 600 \$ de gain par campagne de 2 400 clients. Remarquez aussi que, pour les trois modèles, le seuil théorique est un peu moins bon que le meilleur seuil de la grille (écarts de 53 \$, 126 \$ et 82 \$) : ce meilleur seuil est choisi après coup, sur le jeu de test lui-même, et aucune probabilité prédite n'est parfaitement juste (voir l'application 5.5).
 
 *Pour aller plus loin.* Ajoutez une contrainte de budget (« au plus 300 contacts ») : le seuil optimal devient celui qui sélectionne exactement 300 clients. Comparez le gain à celui du seuil théorique (445 contacts).
 
@@ -227,25 +227,25 @@ logistique             0.3              0.760 2.532
 ```
 En contactant 10 % des clients, le boosting atteint 49,9 % des partants (lift 4,99), la forêt 48,1 % et la logistique 41,2 %. À 20 % de budget : 72,4 %, 70,6 % et 64,1 %. Les deux modèles à arbres sont proches ; la logistique est nettement en retrait.
 
-**Étape 2 — Du budget au gain en euros.** Avec les mêmes économies que l'application 5.1 (24 € d'espérance par partant contacté, 5 € par contact), on compare le gain du modèle à celui d'un ciblage au hasard.
+**Étape 2 — Du budget au gain en dollars.** Avec les mêmes économies que l'application 5.1 (24 \$ d'espérance par partant contacté, 5 \$ par contact), on compare le gain du modèle à celui d'un ciblage au hasard.
 
 
 ```python
 for part in [0.05, 0.1, 0.2, 0.3, 0.5]:
     k = int(part * len(p)); o = np.argsort(-p)[:k]
-    modele = 24 * yt[o].sum() - 5 * k                                # 24 = 0,4 x 60 : gain attendu d'un partant contacté ; 5 € par contact
+    modele = 24 * yt[o].sum() - 5 * k                                # 24 = 0,4 x 60 : gain attendu d'un partant contacté ; 5 $ par contact
     hasard = 24 * yt.mean() * k - 5 * k                              # espérance avec un ciblage au hasard
-    print(f"{part:4.0%} contactés ({k:4d}) : gain du modèle {modele:7.1f} € | gain d'un ciblage au hasard {hasard:7.1f} €")
+    print(f"{part:4.0%} contactés ({k:4d}) : gain du modèle {modele:7.1f} $ | gain d'un ciblage au hasard {hasard:7.1f} $")
 ```
 <!--sortie-->
 ```text
-  5% contactés ( 120) : gain du modèle  1776.0 € | gain d'un ciblage au hasard  -195.6 €
- 10% contactés ( 240) : gain du modèle  2832.0 € | gain d'un ciblage au hasard  -391.2 €
- 20% contactés ( 480) : gain du modèle  3456.0 € | gain d'un ciblage au hasard  -782.4 €
- 30% contactés ( 720) : gain du modèle  3120.0 € | gain d'un ciblage au hasard -1173.6 €
- 50% contactés (1200) : gain du modèle  1608.0 € | gain d'un ciblage au hasard -1956.0 €
+  5% contactés ( 120) : gain du modèle  1776.0 $ | gain d'un ciblage au hasard  -195.6 $
+ 10% contactés ( 240) : gain du modèle  2832.0 $ | gain d'un ciblage au hasard  -391.2 $
+ 20% contactés ( 480) : gain du modèle  3456.0 $ | gain d'un ciblage au hasard  -782.4 $
+ 30% contactés ( 720) : gain du modèle  3120.0 $ | gain d'un ciblage au hasard -1173.6 $
+ 50% contactés (1200) : gain du modèle  1608.0 $ | gain d'un ciblage au hasard -1956.0 $
 ```
-Le ciblage au hasard perd de l'argent à tous les budgets (chaque contact coûte 5 € et ne rapporte en moyenne que $24\times0{,}14=3{,}4$ €). Le modèle atteint son maximum vers 20 % de budget (3 456 €) puis décroît, puisque les contacts supplémentaires visent des clients dont le risque est inférieur au seuil de rentabilité.
+Le ciblage au hasard perd de l'argent à tous les budgets (chaque contact coûte 5 \$ et ne rapporte en moyenne que $24\times0{,}14=3{,}4$ \$). Le modèle atteint son maximum vers 20 % de budget (3 456 \$) puis décroît, puisque les contacts supplémentaires visent des clients dont le risque est inférieur au seuil de rentabilité.
 
 **Étape 3 — Le bruit du jeu de test.** L'AUC du boosting dépasse celle de la logistique de 0,038 : cet écart est-il plus grand que le hasard ? On rééchantillonne 300 fois les clients du jeu de test (*bootstrap*, volume I, section 3.3.5) et l'on recalcule l'écart à chaque fois, **pour les deux modèles sur les mêmes clients** (comparaison appariée).
 
@@ -266,7 +266,7 @@ L'intervalle à 95 % de l'écart d'AUC est de $[0{,}025\ ;\ 0{,}050]$ : il exclu
 
 ### Application 5.4 — Régression : quelle perte pour quelle décision ?
 
-*Section du livre : 5.1.10.* **Objectif** : constater que le « meilleur » modèle dépend de la métrique, donc de la décision. Un stock doit être préparé pour la dépense des six mois à venir de chaque client. Manquer 1 € de demande (rupture) coûte 3 €, en prévoir 1 € de trop (surstock) coûte 1 €.
+*Section du livre : 5.1.10.* **Objectif** : constater que le « meilleur » modèle dépend de la métrique, donc de la décision. Un stock doit être préparé pour la dépense des six mois à venir de chaque client. Manquer 1 \$ de demande (rupture) coûte 3 \$, en prévoir 1 \$ de trop (surstock) coûte 1 \$.
 
 **Étape 1 — Trois modèles, trois pertes d'entraînement.** Un boosting entraîné à minimiser l'erreur quadratique (il prédit la moyenne), un autre l'erreur absolue (la médiane), un troisième la perte pinball de niveau 0,75 (le troisième quartile).
 
@@ -287,30 +287,30 @@ moyenne (carré)   MAE  59.21  RMSE  98.61  pinball(0,75)  29.23  part des y <= 
 médiane (absolu)  MAE  55.42  RMSE  97.14  pinball(0,75)  31.41  part des y <= prévision 0.558
 quantile 0,75     MAE  67.10  RMSE 104.40  pinball(0,75)  25.94  part des y <= prévision 0.729
 ```
-Chacun gagne sur la métrique qui est sa perte : le modèle de la médiane a la plus petite erreur absolue (55,4 €), le modèle quantile la plus petite perte pinball de niveau 0,75 (25,9). (Le modèle de la médiane a aussi un RMSE légèrement meilleur que celui de la moyenne, 97,1 contre 98,6 : l'écart est faible et la perte d'entraînement n'a pas à coïncider avec la métrique d'évaluation.) Le modèle quantile a la **pire** erreur absolue (67,1 €), et il n'est pas biaisé « par erreur » : il vise volontairement le troisième quartile ; 72,9 % des clients ont une dépense inférieure à sa prévision (la cible est 75 %).
+Le modèle de la médiane a la plus petite erreur absolue (55,4 \$), le modèle quantile la plus petite perte pinball de niveau 0,75 (25,9) : chacun gagne sur la métrique qui est sa perte. L'exception est le modèle de la moyenne : celui de la médiane a un RMSE légèrement meilleur (97,1 contre 98,6). L'écart est faible, et s'entraîner sur une perte ne garantit pas le meilleur score pour cette perte sur des données nouvelles. Le modèle quantile a la **pire** erreur absolue (67,1 \$), et il n'est pas biaisé « par erreur » : il vise volontairement le troisième quartile ; 72,9 % des clients ont une dépense inférieure à sa prévision (la cible est 75 %).
 
 **Étape 2 — La perte qui compte : le coût du stock.** Le coût d'une rupture est trois fois celui d'un surstock : le niveau optimal est le quantile de niveau $\tau=\dfrac{c_{\text{rupture}}}{c_{\text{rupture}}+c_{\text{surstock}}}=0{,}75$ (c'est le problème du « vendeur de journaux »).
 
 
 ```python
-c_rupture, c_surstock = 3.0, 1.0            # manquer 1 € de demande coûte 3 € ; en prévoir 1 € de trop coûte 1 €
+c_rupture, c_surstock = 3.0, 1.0            # manquer 1 $ de demande coûte 3 $ ; en prévoir 1 $ de trop coûte 1 $
 print("niveau optimal tau = c_rupture / (c_rupture + c_surstock) =", c_rupture / (c_rupture + c_surstock))
 for k, q in pred.items():
     cout = np.mean(np.where(yte_r > q, c_rupture * (yte_r - q), c_surstock * (q - yte_r)))
-    print(f"{k:17s} coût moyen par client : {cout:6.2f} €")
+    print(f"{k:17s} coût moyen par client : {cout:6.2f} $")
 ```
 <!--sortie-->
 ```text
 niveau optimal tau = c_rupture / (c_rupture + c_surstock) = 0.75
-moyenne (carré)   coût moyen par client : 116.92 €
-médiane (absolu)  coût moyen par client : 125.64 €
-quantile 0,75     coût moyen par client : 103.75 €
+moyenne (carré)   coût moyen par client : 116.92 $
+médiane (absolu)  coût moyen par client : 125.64 $
+quantile 0,75     coût moyen par client : 103.75 $
 ```
-Le coût moyen par client est de **103,8 €** avec le modèle quantile, contre **116,9 €** avec le modèle de la moyenne et **125,6 €** avec celui de la médiane : 11 % d'économie, alors que ce modèle a la pire erreur absolue de la liste. Le bon modèle est celui dont **la perte est la perte de la décision**.
+Le coût moyen par client est de **103,8 \$** avec le modèle quantile, contre **116,9 \$** avec le modèle de la moyenne et **125,6 \$** avec celui de la médiane : 11 % d'économie, alors que ce modèle a la pire erreur absolue de la liste. Le bon modèle est celui dont **la perte est la perte de la décision**.
 
 ### Application 5.5 — Diagnostiquer et réparer la calibration
 
-*Sections du livre : 5.2.1 à 5.2.6.* **Objectif** : mesurer la calibration de modèles, réparer une logistique pondérée, et chiffrer en euros le coût d'une mauvaise calibration.
+*Sections du livre : 5.2.1 à 5.2.6.* **Objectif** : mesurer la calibration de modèles, réparer une logistique pondérée, et chiffrer en dollars le coût d'une mauvaise calibration.
 
 **Étape 1 — Diagnostic.** On ajoute aux trois modèles la logistique pondérée (`class_weight="balanced"`), puis l'on affiche le score de Brier, l'ECE et la probabilité moyenne prédite. On regarde enfin le diagramme de fiabilité de la forêt sous forme de tableau.
 
@@ -370,7 +370,7 @@ Platt       Brier 0.0881  ECE 0.0145
 isotonique  Brier 0.0887  ECE 0.0191
 Platt : pente 1.063 | ordonnée -1.789 | ln(pi/(1-pi)) = -1.812
 ```
-Les deux méthodes ramènent le Brier de 0,154 à 0,088-0,089 (celui d'une logistique ordinaire est de 0,087) et l'ECE de 0,209 à 0,015-0,019. L'ordonnée de Platt, $-1{,}789$, est proche de $\ln\frac{\pi}{1-\pi}=-1{,}812$ : la méthode a retrouvé, sans qu'on le lui dise, le décalage de prévalence créé par les poids de classes (exercice 5.8).
+Les deux méthodes ramènent le Brier de 0,154 à 0,088-0,089 (celui d'une logistique ordinaire est de 0,087) et l'ECE de 0,209 à 0,014-0,019. L'ordonnée de Platt, $-1{,}789$, est proche de $\ln\frac{\pi}{1-\pi}=-1{,}812$ : la méthode a retrouvé, sans qu'on le lui dise, le décalage de prévalence créé par les poids de classes (exercice 5.8).
 
 **Étape 3 — Ce que cela change pour la décision.** On applique le seuil théorique de l'application 5.1 ($0{,}208$) aux probabilités brutes, puis recalibrées.
 
@@ -378,15 +378,15 @@ Les deux méthodes ramènent le Brier de 0,154 à 0,088-0,089 (celui d'une logis
 ```python
 t_th = 5 / (0.4 * 60)                       # seuil théorique de la campagne (application 5.1) : valable pour des probabilités CALIBRÉES
 for k, pk in versions.items():
-    print(f"{k:11s} contacts {int((pk >= t_th).sum()):4d}  gain net {gain_net(pk, t_th):8.1f} €")
+    print(f"{k:11s} contacts {int((pk >= t_th).sum()):4d}  gain net {gain_net(pk, t_th):8.1f} $")
 ```
 <!--sortie-->
 ```text
-brut        contacts 1363  gain net    937.0 €
-Platt       contacts  589  gain net   2671.0 €
-isotonique  contacts  571  gain net   2617.0 €
+brut        contacts 1363  gain net    937.0 $
+Platt       contacts  589  gain net   2671.0 $
+isotonique  contacts  571  gain net   2617.0 $
 ```
-Avec les probabilités brutes, le seuil théorique fait contacter **1 363 clients** et ne rapporte que **937 €** ; avec les probabilités recalibrées, 589 clients et **2 671 €** (571 clients et 2 617 € pour l'isotonique). Le classement des clients est pourtant identique : la mauvaise calibration a coûté plus de 1 700 € **sans que l'AUC ne bouge**.
+Avec les probabilités brutes, le seuil théorique fait contacter **1 363 clients** et ne rapporte que **937 \$** ; avec les probabilités recalibrées, 589 clients et **2 671 \$** (571 clients et 2 617 \$ pour l'isotonique). Le classement des clients est pourtant identique : la mauvaise calibration a coûté plus de 1 700 \$ **sans que l'AUC ne bouge**.
 
 ### Application 5.6 — Trois importances, trois questions
 
@@ -418,7 +418,7 @@ nb_commandes_12m           0.0072      0.2179       0.0402
 programme_fidelite         0.0088      0.2036       0.0281
 taux_ouverture_email      -0.0008      0.1394       0.0347
 ```
-L'âge, la récence et le montant annuel dominent selon les trois mesures. Mais voyez `taux_ouverture_email` : sa permutation est négative (−0,0008, c'est-à-dire nulle au bruit près), alors que sa contribution SHAP moyenne (0,139) et sa part de gain (3,5 %) sont substantielles.
+L'âge et la récence sont dans les trois premières places selon les trois mesures ; le montant annuel, 2e pour SHAP, n'est que 4e pour les deux autres, juste derrière la satisfaction. Mais voyez `taux_ouverture_email` : sa permutation est négative (−0,0008, c'est-à-dire nulle au bruit près), alors que sa contribution SHAP moyenne (0,139) et sa part de gain (3,5 %) sont substantielles.
 
 **Étape 2 — Les rangs.**
 
@@ -460,7 +460,7 @@ bruit de  0 jours : récence 0.0551  copie -0.0002  somme 0.0549
 bruit de 15 jours : récence 0.0189  copie 0.0126  somme 0.0315
 bruit de 50 jours : récence 0.0330  copie 0.0026  somme 0.0356
 ```
-Sans bruit (copie exacte), LightGBM n'utilise en pratique qu'une des deux colonnes : la récence garde 0,0551 et la copie 0. Avec un bruit de 15 jours, l'importance se **partage** (0,0189 et 0,0126) et la somme (0,0315) est bien inférieure à l'importance de la récence seule (0,0612 dans le livre). Avec un bruit de 50 jours, la copie est trop bruitée pour servir (0,0330 contre 0,0026). Moralité : la **répartition** de l'importance entre variables voisines n'est pas stable, ni interprétable seule.
+Sans bruit (copie exacte), LightGBM n'utilise en pratique qu'une des deux colonnes : la récence garde 0,0551 et la copie 0. Avec un bruit de 15 jours, l'importance se **partage** (0,0189 et 0,0126) et la somme (0,0315) est bien inférieure à l'importance de la récence seule (0,0612 dans le livre). Avec un bruit de 50 jours, la copie compte peu par elle-même (0,0026), mais sa présence suffit à faire descendre l'importance de l'original à 0,0330. Moralité : la **répartition** de l'importance entre variables voisines n'est pas stable, ni interprétable seule.
 
 ### Application 5.7 — Expliquer un client : SHAP, LIME et stabilité
 
@@ -674,7 +674,7 @@ lycée          1450.0        0.268        0.300   0.624            0.182      0
 supérieures    3170.0        0.190        0.216   0.564            0.134      0.496
 université     4241.0        0.232        0.265   0.564            0.174      0.495 
 ```
-Selon la situation matrimoniale, les taux d'alerte (0,235 pour les célibataires, 0,268 pour les mariés) suivent les taux de défaut (0,205 et 0,241). Selon le niveau d'études, les clients de niveau « lycée » ont le taux de défaut le plus élevé (0,268). Le groupe « autre » (139 clients, 10,8 % de défaut, rappel 0,133) est trop petit pour que ses taux soient interprétables : **un écart mesuré sur quelques dizaines de cas positifs est essentiellement du bruit**, et un audit sérieux le dit.
+Selon la situation matrimoniale, les taux d'alerte (0,235 pour les célibataires, 0,268 pour les mariés) suivent les taux de défaut (0,205 et 0,241). Selon le niveau d'études, les clients de niveau « lycée » ont le taux de défaut le plus élevé (0,268). Le groupe « autre » (139 clients, 10,8 % de défaut, rappel 0,133) est trop petit pour que ses taux soient interprétables : **un écart mesuré sur une poignée de cas positifs (15 ici) est essentiellement du bruit**, et un audit sérieux le dit.
 
 ### Application 5.10 — Prédiction conforme : classification et régression
 
@@ -754,7 +754,7 @@ for nom, (l, h) in {"largeur constante": (lo, hi), "CQR": (lo2, hi2)}.items():
 largeur constante  couverture 0.910  largeur moyenne  210.1  par tiers de prévision : {'basse': 0.994, 'moyenne': 0.975, 'haute': 0.76}
 CQR                couverture 0.910  largeur moyenne  185.3  par tiers de prévision : {'basse': 0.922, 'moyenne': 0.916, 'haute': 0.892}
 ```
-Les deux méthodes couvrent 91 % des clients, mais la régression quantile conformalisée est plus étroite en moyenne (185 € contre 210 €) et beaucoup plus homogène : la couverture par tiers de prévision vaut 0,92 ; 0,92 ; 0,89, contre 0,99 ; 0,98 ; 0,76 pour les intervalles de largeur constante.
+Les deux méthodes couvrent 91 % des clients, mais la régression quantile conformalisée est plus étroite en moyenne (185 \$ contre 210 \$) et beaucoup plus homogène : la couverture par tiers de prévision vaut 0,92 ; 0,92 ; 0,89, contre 0,99 ; 0,98 ; 0,76 pour les intervalles de largeur constante.
 
 ## Exercices
 
@@ -782,7 +782,7 @@ Un détecteur a un rappel de 0,8 et un taux de fausses alertes de 0,1. Exprimez 
 
 ### Exercice 5.5 ⭐⭐ — Le seuil par les coûts et la calibration (section 5.1.7)
 
-Une campagne coûte 8 € par contact, réussit avec la probabilité 0,25 et rapporte 120 € par succès.
+Une campagne coûte 8 \$ par contact, réussit avec la probabilité 0,25 et rapporte 120 \$ par succès.
 1. Quel est le seuil théorique ?
 2. Le modèle annonce des probabilités **deux fois trop grandes**. Que se passe-t-il si l'on applique le seuil de la question 1 à ces probabilités ? Quel seuil faut-il appliquer ? Vérifiez sur les probabilités du boosting (jeu de test).
 
@@ -833,7 +833,7 @@ Si les scores sont continus, montrez que, **conditionnellement au jeu de calibra
 ### Corrigé 5.1
 
 1. VP = 45, FP = 60 − 45 = 15, FN = 75 − 45 = 30, VN = 1 000 − 45 − 15 − 30 = 910.
-2. Exactitude $=955/1000=0{,}955$ ; précision $=45/60=0{,}75$ ; rappel $=45/75=0{,}60$ ; spécificité $=910/925\approx0{,}984$ ; $F_1=\dfrac{2\times0{,}75\times0{,}6}{1{,}35}\approx0{,}667$ ; $F_2=\dfrac{5\times0{,}75\times0{,}6}{4\times0{,}75+0{,}6}=0{,}625$ ; MCC $=\dfrac{45\times910-15\times30}{\sqrt{60\cdot75\cdot925\cdot940}}\approx0{,}648$.
+2. Exactitude $=955/1000=0{,}955$ ; précision $=45/60=0{,}75$ ; rappel $=45/75=0{,}60$ ; spécificité $=910/925\approx0{,}984$ ; $F_1=\dfrac{2\times0{,}75\times0{,}6}{1{,}35}\approx0{,}667$ ; $F_2=\dfrac{5\times0{,}75\times0{,}6}{4\times0{,}75+0{,}6}=0{,}625$ ; MCC $=\dfrac{45\times910-15\times30}{\sqrt{60\cdot75\cdot925\cdot940}}\approx0{,}647$.
 3. « Personne ne part » a une exactitude de $925/1000=0{,}925$ : le modèle ne gagne que trois points d'exactitude, alors qu'il détecte 60 % des départs.
 
 
@@ -901,7 +901,7 @@ prévalence 0.001 : précision = 0.0079
 ### Corrigé 5.5
 
 1. $t^\star=\dfrac{c}{sV}=\dfrac{8}{0{,}25\times120}=\dfrac{8}{30}\approx0{,}267$.
-2. Si le modèle annonce $\hat p=2p$, le client $p$ est contacté dès que $2p\ge0{,}267$, c'est-à-dire $p\ge0{,}133$ : on contacte trop de clients (585 au lieu de 373 sur le jeu de test), parmi lesquels beaucoup ne sont pas rentables. Il faut appliquer le seuil **corrigé** $2t^\star=0{,}533$ aux probabilités gonflées, ce qui revient au même seuil sur les vraies probabilités. Vérification : le gain est de 3 496 € avec les vraies probabilités au seuil théorique, **3 180 €** avec les probabilités doublées au même seuil (perte de 316 €), et de nouveau **3 496 €** au seuil corrigé.
+2. Si le modèle annonce $\hat p=2p$, le client $p$ est contacté dès que $2p\ge0{,}267$, c'est-à-dire $p\ge0{,}133$ : on contacte trop de clients (585 au lieu de 373 sur le jeu de test), parmi lesquels beaucoup ne sont pas rentables. Il faut appliquer le seuil **corrigé** $2t^\star=0{,}533$ aux probabilités gonflées, ce qui revient au même seuil sur les vraies probabilités. Vérification : le gain est de 3 496 \$ avec les vraies probabilités au seuil théorique, **3 180 \$** avec les probabilités doublées au même seuil (perte de 316 \$), et de nouveau **3 496 \$** au seuil corrigé.
 
 
 ```python
@@ -909,13 +909,13 @@ c_, s_, V_ = 8.0, 0.25, 120.0
 t_th = c_ / (s_ * V_); print("seuil théorique :", round(t_th, 4))
 for facteur in [1.0, 2.0]:                    # le modèle annonce-t-il la vraie probabilité (x1) ou le double (x2) ?
     pk = np.clip(p * facteur, 0, 1)
-    print(f"probabilités x{facteur:.0f} : gain au seuil théorique {gain_net(pk, t_th, c_, s_, V_):7.1f} € ({int((pk >= t_th).sum())} contacts) | au seuil corrigé {facteur * t_th:.3f} : {gain_net(pk, facteur * t_th, c_, s_, V_):7.1f} € ({int((pk >= facteur * t_th).sum())} contacts)")
+    print(f"probabilités x{facteur:.0f} : gain au seuil théorique {gain_net(pk, t_th, c_, s_, V_):7.1f} $ ({int((pk >= t_th).sum())} contacts) | au seuil corrigé {facteur * t_th:.3f} : {gain_net(pk, facteur * t_th, c_, s_, V_):7.1f} $ ({int((pk >= facteur * t_th).sum())} contacts)")
 ```
 <!--sortie-->
 ```text
 seuil théorique : 0.2667
-probabilités x1 : gain au seuil théorique  3496.0 € (373 contacts) | au seuil corrigé 0.267 :  3496.0 € (373 contacts)
-probabilités x2 : gain au seuil théorique  3180.0 € (585 contacts) | au seuil corrigé 0.533 :  3496.0 € (373 contacts)
+probabilités x1 : gain au seuil théorique  3496.0 $ (373 contacts) | au seuil corrigé 0.267 :  3496.0 $ (373 contacts)
+probabilités x2 : gain au seuil théorique  3180.0 $ (585 contacts) | au seuil corrigé 0.533 :  3496.0 $ (373 contacts)
 ```
 ### Corrigé 5.6
 
@@ -932,7 +932,7 @@ log-loss 0.2603 | Brier 0.062 | Brier du modèle constant 0.24
 ```
 ### Corrigé 5.7
 
-$\mathrm{ECE}=\dfrac14(0{,}03+0{,}05+0{,}10+0{,}10)=0{,}07$. Classes 1 et 3 : le modèle est **pessimiste** (il annonce moins que le taux observé : 0,05 pour 0,08 ; 0,50 pour 0,60) ; classes 2 et 4 : **optimiste** (0,20 pour 0,15 ; 0,80 pour 0,70). Avec 100 clients par classe, le taux observé fluctue de $\sqrt{p(1-p)/100}$, soit 0,022 ; 0,040 ; 0,050 ; 0,040 : les écarts de 0,03 et de 0,05 (classes 1 et 2) valent environ 1,2 à 1,4 écart-type et peuvent être dus au hasard ; les écarts de 0,10 (classes 3 et 4) valent 2 à 2,5 écarts-types : ils sont plus probablement réels.
+$\mathrm{ECE}=\dfrac14(0{,}03+0{,}05+0{,}10+0{,}10)=0{,}07$. Classes 1 et 3 : le modèle est **optimiste** (il annonce moins de départs que le taux observé : 0,05 pour 0,08 ; 0,50 pour 0,60) ; classes 2 et 4 : **pessimiste** (0,20 pour 0,15 ; 0,80 pour 0,70). Avec 100 clients par classe, le taux observé fluctue de $\sqrt{p(1-p)/100}$, soit 0,022 ; 0,040 ; 0,050 ; 0,040 : les écarts de 0,03 et de 0,05 (classes 1 et 2) valent environ 1,2 à 1,4 écart-type et peuvent être dus au hasard ; les écarts de 0,10 (classes 3 et 4) valent 2 à 2,5 écarts-types : ils sont plus probablement réels.
 
 
 ```python

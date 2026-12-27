@@ -139,7 +139,7 @@ NUM auc_knn_sans_echelle 0.8391461641119254
 
 Le rapport moyen est de 0,02 en dimension 2, de 0,28 en dimension 10 et de 0,86 en dimension 500 : dans ce dernier cas, le voisin « le plus proche » est presque aussi loin que le plus lointain. Pour un k-NN, ajouter des variables **inutiles** noie les variables utiles.
 
-Sur la résiliation (45 colonnes après encodage), la validation croisée retient $k=$ 150 (AUC 0,849 ; avec $k=1$, seulement 0,643 : la variance). Sur le jeu de test, l'AUC est de 0,858, et de 0,839 sans mise à l'échelle. Le k-NN fait moins bien que les modèles précédents ici : trop de variables peu informatives, et une prédiction lente (il faut comparer le client à *tous* les autres).
+Sur la résiliation (49 colonnes après encodage), la validation croisée retient $k=$ 150 (AUC 0,849 ; avec $k=1$, seulement 0,643 : la variance). Sur le jeu de test, l'AUC est de 0,858, et de 0,839 sans mise à l'échelle. Le k-NN fait moins bien que les arbres, les forêts et le boosting ici : trop de variables peu informatives, et une prédiction lente (il faut comparer le client à *tous* les autres).
 
 ### 2.5.3 Bayes naïf
 
@@ -214,4 +214,4 @@ Le tableau du dessus récapitule les AUC de test : sur ces données, le boosting
 > - Le **k-NN** prédit par vote des $k$ plus proches voisins : $k$ règle le compromis biais-variance ; le **fléau de la dimension** le rend fragile quand les variables sont nombreuses.
 > - Le **Bayes naïf** suppose l'indépendance des variables à classe donnée : rapide et robuste pour classer, **mal calibré** pour estimer des probabilités.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.9 (SVM, k-NN, Bayes naïf face au boosting, et le fléau de la dimension), exercice 2.11 (Bayes naïf à la main).
+> 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.9 (k-NN face au boosting, et le fléau de la dimension), exercice 2.11 (Bayes naïf à la main).

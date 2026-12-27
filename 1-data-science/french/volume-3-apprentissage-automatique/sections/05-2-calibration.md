@@ -132,6 +132,39 @@ prévalence d'entraînement 0.1404 | probabilité moyenne brute 0.349 -> corrig�
 Brier brut 0.1542 -> corrigé 0.0881 | ECE brut 0.2087 -> corrigé 0.0153 | Brier de la logistique non pondérée 0.0872 | AUC inchangée : 0.8571 0.8571
 ```
 
+```python hide
+# --- recalibration de Platt et isotonique des trois modèles abîmés : le tableau et la figure
+def logit_(s): s = np.clip(s, 1e-4, 1 - 1e-4); return np.log(s / (1 - s)).reshape(-1, 1)
+fig, ax = plt.subplots(1, 3, figsize=(11, 3.8))
+for a, k in zip(ax, ["forêt", "boosting surajusté", "logistique pondérée"]):
+    platt = LogisticRegression(C=1e6, max_iter=1000).fit(logit_(sca[k]), yc)
+    iso = IsotonicRegression(out_of_bounds="clip").fit(sca[k], yc)
+    versions = {"brut": ste[k], "Platt": platt.predict_proba(logit_(ste[k]))[:, 1], "isotonique": iso.predict(ste[k])}
+    print(f"{k:20s} pente a = {platt.coef_[0, 0]:.2f}  ordonnée b = {platt.intercept_[0]:.2f}")
+    a.plot([0, 1], [0, 1], color="#898781", ls="--", lw=1)
+    for (nom, pk), col in zip(versions.items(), ["#e34948", "#2a78d6", "#1baf7a"]):
+        print(f"    {nom:10s} Brier {M.brier_score_loss(yt, pk):.4f}  log-loss {M.log_loss(yt, np.clip(pk, 1e-6, 1 - 1e-6)):.4f}  ECE {ece(yt, pk):.3f}")
+        t = fiabilite(yt, pk, 10); a.plot(t[:, 0], t[:, 1], "o-", color=col, lw=1.4, ms=3.5, label=nom)
+    a.set_title(k, fontsize=10); a.set_xlim(0, 1); a.set_ylim(0, 1); a.set_xlabel("probabilité prédite moyenne")
+ax[0].set_ylabel("taux observé"); ax[0].legend(frameon=False, fontsize=8)
+plt.tight_layout(); plt.savefig("figures/ch05-recalibrage.png", dpi=200, bbox_inches="tight"); plt.close()
+```
+<!--sortie-->
+```text
+forêt                pente a = 1.42  ordonnée b = 0.55
+    brut       Brier 0.0808  log-loss 0.2687  ECE 0.031
+    Platt      Brier 0.0785  log-loss 0.2629  ECE 0.009
+    isotonique Brier 0.0780  log-loss 0.2741  ECE 0.014
+boosting surajusté   pente a = 0.28  ordonnée b = -0.19
+    brut       Brier 0.1010  log-loss 0.7143  ECE 0.098
+    Platt      Brier 0.0842  log-loss 0.2911  ECE 0.042
+    isotonique Brier 0.0821  log-loss 0.2734  ECE 0.012
+logistique pondérée  pente a = 1.06  ordonnée b = -1.79
+    brut       Brier 0.1542  log-loss 0.4588  ECE 0.209
+    Platt      Brier 0.0881  log-loss 0.2906  ECE 0.014
+    isotonique Brier 0.0887  log-loss 0.3129  ECE 0.019
+```
+
 | Modèle | Méthode | Brier | Log-loss | ECE |
 |---|---|---:|---:|---:|
 | Forêt | brut | 0,0808 | 0,2687 | 0,031 |
@@ -141,7 +174,7 @@ Brier brut 0.1542 -> corrigé 0.0881 | ECE brut 0.2087 -> corrigé 0.0153 | Brie
 | | Platt | 0,0842 | 0,2911 | 0,042 |
 | | isotonique | 0,0821 | 0,2734 | 0,012 |
 | Logistique pondérée | brut | 0,1542 | 0,4588 | 0,209 |
-| | Platt | 0,0881 | 0,2906 | 0,015 |
+| | Platt | 0,0881 | 0,2906 | 0,014 |
 | | isotonique | 0,0887 | 0,3129 | 0,019 |
 
 ![Diagrammes de fiabilité avant (rouge) et après recalibration par Platt (bleu) ou régression isotonique (vert), sur le jeu de test.](figures/ch05-recalibrage.png)
@@ -171,7 +204,7 @@ print("Brier :", round(M.brier_score_loss(yte, p_cal), 4), "| ECE :", round(ece(
 Brier : 0.0782 | ECE : 0.0089 | AUC : 0.8888
 ```
 
-Sur la forêt, la calibration croisée donne un Brier de 0,0782 et une ECE de 0,009, contre 0,0808 et 0,031 avant. L'AUC est quasiment inchangée (0,8888 contre 0,8881) : la recalibration est une fonction croissante des scores, donc elle conserve l'ordre, sauf les égalités que peut créer une fonction en escalier.
+Sur la forêt, la calibration croisée donne un Brier de 0,0782 et une ECE de 0,009, contre 0,0808 et 0,031 avant. L'AUC est quasiment inchangée (0,8888 contre 0,8881) : chaque recalibration est une fonction croissante des scores, donc elle conserve l'ordre, sauf les égalités que peut créer une fonction en escalier (et l'on fait ici, en plus, la moyenne de trois modèles, ajustés chacun sur deux plis).
 
 > ⚠️ **Recalibrez après tout changement.** Une calibration dépend de la population : si les clients de demain diffèrent de ceux d'hier (nouvelle campagne, nouveau canal), les probabilités dérivent. Un tableau de bord de production doit contenir un diagramme de fiabilité calculé sur les données récentes.
 

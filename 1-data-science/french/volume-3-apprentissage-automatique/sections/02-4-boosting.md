@@ -4,7 +4,7 @@
 
 ### 2.4.1 Un exemple à la main : deux tours de boosting
 
-Six clients, une variable $x$ (le nombre de commandes) et une dépense $y$ (en €).
+Six clients, une variable $x$ (le nombre de commandes) et une dépense $y$ (en \$).
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
@@ -36,7 +36,7 @@ for ax, k in zip(axs, (0, 1, 2, 100)):
         yl = yb.mean() + 0.5 * s0
     ax.scatter(xb[:, 0], yb, color=ORANGE, s=34, zorder=3); ax.step(xs[:, 0], yl, color=BLEU, lw=2.0, where="mid")
     ax.set_title(f"après {k} tour{'s' if k > 1 else ''}", fontsize=10); ax.set_xlabel("$x$")
-axs[0].set_ylabel("dépense $y$ (€)")
+axs[0].set_ylabel("dépense $y$ (\\$)")
 style.save(fig, "ch02-boosting-main.png")
 ```
 <!--sortie-->
@@ -119,7 +119,7 @@ NUM gain_coupe 0.08333333333333331
 
 Le calcul est confirmé : la valeur de feuille est 0,50 (1,00 sans régularisation) et le gain de la coupe 0,083. Le régulariseur $\lambda$ **rétrécit** les valeurs de feuilles, surtout pour celles qui reposent sur peu de clients (petit $H_j$) : c'est une protection contre le surapprentissage, intégrée à l'algorithme.
 
-Troisième apport : XGBoost est **rapide**. Il regroupe les valeurs des variables en **histogrammes** (au plus 256 intervalles) : au lieu d'essayer chaque seuil, on n'en essaie que 255, ce qui rend le calcul presque indépendant de $n$.
+Troisième apport : XGBoost est **rapide**. Il regroupe les valeurs des variables en **histogrammes** (au plus 256 intervalles) : au lieu d'essayer chaque seuil, on n'en essaie que 255, si bien que le coût de la recherche du meilleur seuil ne dépend plus de $n$ (remplir les histogrammes demande encore un passage rapide sur les données).
 
 ### 2.4.4 LightGBM et le choix d'une stratégie de croissance
 
@@ -214,7 +214,7 @@ NUM iter_lgb 198
 NUM auc_lgb 0.90259716935342
 ```
 
-Les deux bibliothèques s'arrêtent après 227 (XGBoost) et 198 (LightGBM) arbres et obtiennent respectivement des AUC de test de 0,898 et 0,903 : des valeurs voisines (la différence de 0,004 vient des détails d'implémentation : croissance par niveau ou par feuille, histogrammes, traitement des catégories), car l'algorithme de fond est le même. Les autres réglages usuels, avec leurs ordres de grandeur : profondeur 3 à 8 (XGBoost) ou 15 à 63 feuilles (LightGBM) ; taille minimale des feuilles ; `subsample` et `colsample_bytree` de 0,5 à 1 ; régularisation $\lambda$ de 0 à 10. Le chapitre 1 (section 1.5, ➕) présente les méthodes pour les chercher de façon systématique.
+Les deux bibliothèques retiennent 228 arbres (XGBoost, qui numérote ses tours à partir de 0 : le tour 227 est le 228e) et 198 arbres (LightGBM), et obtiennent respectivement des AUC de test de 0,898 et 0,903 : des valeurs voisines (la différence de 0,004 vient des détails d'implémentation : croissance par niveau ou par feuille, histogrammes, traitement des catégories), car l'algorithme de fond est le même. Les autres réglages usuels, avec leurs ordres de grandeur : profondeur 3 à 8 (XGBoost) ou 15 à 63 feuilles (LightGBM) ; taille minimale des feuilles ; `subsample` et `colsample_bytree` de 0,5 à 1 ; régularisation $\lambda$ de 0 à 10. Le chapitre 1 (section 1.5, ➕) présente les méthodes pour les chercher de façon systématique.
 
 ### 2.4.6 Valeurs manquantes et catégories : sans artifice
 
@@ -362,7 +362,7 @@ Lecture, en trois temps.
 
 1. **La hiérarchie.** Sur le jeu de test, la régression logistique obtient 0,866, l'arbre 0,885, la forêt 0,896 et le boosting 0,903. En validation croisée, l'ordre est le même pour la forêt et le boosting (0,886 et 0,890, contre 0,860 pour la régression logistique, avec des écarts-types entre plis de l'ordre de 0,008) : leur avance dépasse nettement cette dispersion. L'arbre, lui, est **indiscernable** de la régression logistique en validation croisée (0,863, écart-type 0,007) alors qu'il la dépasse sur le jeu de test : ne tirez pas de conclusion d'un seul chiffre. Remarquez aussi que, pour tous les modèles, l'AUC de test est un peu supérieure à celle de validation croisée : en validation croisée, chaque modèle n'apprend que sur 80 % de l'entraînement (7 200 clients) ; le modèle final voit les 9 000, et les modèles flexibles profitent davantage de données supplémentaires (courbes d'apprentissage, section 1.3).
 2. **La comparaison appariée.** Pour savoir si l'avantage du boosting sur la régression logistique est **réel**, on ne compare pas deux intervalles de confiance isolés : on compare les deux modèles **sur les mêmes clients**. Pli par pli, le boosting gagne en moyenne 0,030 d'AUC (de 0,020 à 0,035 selon le pli). Sur le jeu de test, un **bootstrap apparié** (on rééchantillonne 400 fois les mêmes 3 000 clients et l'on recalcule la différence) donne un écart d'AUC de 0,037 avec un intervalle à 95 % de [0,025 ; 0,049]. Entre boosting et forêt, l'écart moyen est de 0,006 avec un intervalle [−0,001 ; 0,014]. Entre forêt et régression logistique, 0,030 [0,021 ; 0,042]. Un intervalle qui contient zéro signale une différence qu'on ne peut pas distinguer du hasard d'échantillonnage.
-3. **La perte logistique** (dernière colonne) juge les **probabilités** et non plus seulement le classement. Elle va ici dans le même sens que l'AUC : 0,244 pour le boosting, 0,258 pour l'arbre, 0,261 pour la forêt et 0,282 pour la régression logistique (plus c'est bas, mieux c'est). Un modèle peut cependant très bien **ordonner** les clients et mal **estimer** leur probabilité ; la perte seule ne dit pas si les probabilités annoncées sont fiables. Vérifier cela, et le corriger, est le sujet de la section 5.2.
+3. **La perte logistique** (dernière colonne) juge les **probabilités** et non plus seulement le classement. Là encore, le boosting est premier (0,244) et la régression logistique dernière (0,282 ; plus c'est bas, mieux c'est), mais l'arbre (0,258) passe juste devant la forêt (0,261), alors que son AUC est plus faible. Un modèle peut donc très bien **ordonner** les clients et mal **estimer** leur probabilité ; la perte seule ne dit pas si les probabilités annoncées sont fiables. Vérifier cela, et le corriger, est le sujet de la section 5.2.
 
 > 💡 **Pourquoi les arbres l'emportent ici.** L'écart d'AUC n'est pas une loi de la nature : il dépend des données. Dans la simulation, le risque de départ dépend de **seuils** et d'**interactions** (récence supérieure à 150 jours *et* satisfaction inférieure à 3,2 ; trois tickets au support *et* beaucoup de retours ; beaucoup de promotions *sans* programme de fidélité…) que la régression logistique ne sait pas écrire. Sur des données où les effets sont réguliers et sans interactions marquées, la régression logistique, bien réglée, aurait **égalé** le boosting. C'est pourquoi on la garde toujours comme **modèle de référence** (chapitre 1, section 1.4) : si le boosting ne la bat pas nettement, il ne vaut pas sa complexité.
 

@@ -19,7 +19,7 @@ C'est le problème de la **recommandation**. Il est plus ouvert qu'il n'y paraî
 
 ## Les données et le protocole
 
-Nous utilisons deux fichiers de la boutique (simulés, comme tous ceux du volume) : `donnees/interactions.csv` (qui a acheté quoi, et combien de fois) et `donnees/produits_ml.csv` (catégorie, prix et caractère « nouveau » de chaque produit).
+Nous utilisons deux fichiers de la boutique (simulés, comme tous ceux du volume sauf les données de cartes de crédit) : `donnees/interactions.csv` (qui a acheté quoi, et combien de fois) et `donnees/produits_ml.csv` (catégorie, prix et caractère « nouveau » de chaque produit).
 
 ```python hide
 import sys

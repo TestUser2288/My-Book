@@ -73,7 +73,7 @@ Deux notions voisines sont à distinguer, parce qu'on les confond tout le temps 
 | Question du métier | Perte typique pour l'apprentissage | Métrique de décision |
 |---|---|---|
 | Quels clients appeler ? | perte logarithmique | précision sur les 100 meilleurs scores |
-| Combien de ventes le mois prochain ? | erreur quadratique | erreur moyenne en € (MAE) |
+| Combien de ventes le mois prochain ? | erreur quadratique | erreur moyenne en \$ (MAE) |
 | Cette transaction est-elle frauduleuse ? | perte logarithmique pondérée | coût total des fraudes manquées et des fausses alertes |
 
 Le chapitre 5 détaille les métriques. Retenons ici un **piège élémentaire** : l'exactitude (*accuracy*) trompe quand les classes sont déséquilibrées. Dans notre tableau, 14,0 % des clients partent ; un « modèle » qui répond toujours « il reste » obtient donc **86,0 % d'exactitude** sans rien avoir appris. Un score de 88 % n'a de sens que comparé à ce repère (section 1.4).

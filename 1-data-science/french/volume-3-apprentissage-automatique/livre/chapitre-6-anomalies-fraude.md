@@ -28,7 +28,7 @@ Nous travaillons sur le fichier `donnees/transactions.csv` : **60 000 commandes 
 
 | Variable | Signification |
 |---|---|
-| `montant` | montant de la commande, en € |
+| `montant` | montant de la commande, en \$ |
 | `heure`, `jour_semaine` | moment de la commande |
 | `appareil_connu` | 1 si l'appareil a déjà servi à commander sur ce compte |
 | `distance_facturation_livraison_km` | distance entre l'adresse de facturation et l'adresse de livraison |
@@ -59,13 +59,13 @@ Une **anomalie** est une observation qui s'écarte tellement de ce qui est habit
 
 | Type | Ce qui est étrange | Exemple dans la boutique |
 |---|---|---|
-| **Anomalie ponctuelle** | l'observation, prise seule | une commande de 2 400 € alors que le panier habituel est de 60 € |
-| **Anomalie contextuelle** | l'observation *dans son contexte* | une commande de 80 € à trois heures du matin, passée depuis un compte créé la veille ; la même commande à midi, depuis un compte ancien, est banale |
-| **Anomalie collective** | un groupe d'observations, banales une à une | quinze commandes de 20 €, en dix minutes, sur le même compte |
+| **Anomalie ponctuelle** | l'observation, prise seule | une commande de 2 400 \$ alors que le panier habituel est de 60 \$ |
+| **Anomalie contextuelle** | l'observation *dans son contexte* | une commande de 80 \$ à trois heures du matin, passée depuis un compte créé la veille ; la même commande à midi, depuis un compte ancien, est banale |
+| **Anomalie collective** | un groupe d'observations, banales une à une | quinze commandes de 20 \$, en dix minutes, sur le même compte |
 
 Dans nos données, chaque ligne est une commande, mais plusieurs colonnes résument son contexte (l'ancienneté du compte, le nombre de commandes des dernières 24 heures) : c'est ainsi que l'on transforme une anomalie contextuelle ou collective en une anomalie *ponctuelle dans un espace de bonnes variables*. Choisir ces variables est, ici comme ailleurs, la moitié du travail (chapitre 4).
 
-> ⚠️ **Anomalie n'est pas fraude.** Une anomalie est un fait **statistique** (« c'est rare ») ; une fraude est un fait **métier** (« c'est malhonnête »). Un client fidèle qui offre un cadeau de 900 € est une anomalie qui n'est pas une fraude (fausse alerte) ; un fraudeur prudent qui commande 40 € depuis un vieux compte piraté est une fraude qui n'est pas une anomalie (fraude manquée). Un détecteur d'anomalies ne produit jamais que des **pistes** : c'est la vérification qui tranche.
+> ⚠️ **Anomalie n'est pas fraude.** Une anomalie est un fait **statistique** (« c'est rare ») ; une fraude est un fait **métier** (« c'est malhonnête »). Un client fidèle qui offre un cadeau de 900 \$ est une anomalie qui n'est pas une fraude (fausse alerte) ; un fraudeur prudent qui commande 40 \$ depuis un vieux compte piraté est une fraude qui n'est pas une anomalie (fraude manquée). Un détecteur d'anomalies ne produit jamais que des **pistes** : c'est la vérification qui tranche.
 
 La figure ci-dessous montre pourquoi le problème est difficile. Les deux types de fraude se distinguent des commandes normales sur plusieurs variables, mais **les distributions se chevauchent largement** : aucune variable ne suffit.
 
@@ -131,7 +131,7 @@ Un détecteur produit un **score** (plus il est élevé, plus la commande est su
 
 Précision et rappel varient en sens inverse quand on déplace le seuil : abaisser le seuil augmente le rappel (on trouve plus de fraudes) mais diminue la précision (on déclenche plus de fausses alertes). La **courbe précision-rappel** (courbe PR) trace cette tension pour tous les seuils, et son aire est la **précision moyenne** (*average precision*, AP). La courbe **ROC**, vue au chapitre 5 (section 5.1), trace le rappel en fonction du taux de fausses alertes, et son aire est l'AUC.
 
-> ⚠️ **Sur des données déséquilibrées, l'AUC est trop optimiste.** Le taux de fausses alertes se calcule par rapport aux 59 000 commandes normales : même 1 000 fausses alertes ne représentent qu'environ 2 % de ce total, et la courbe ROC reste collée au coin supérieur gauche. La précision, elle, est calculée par rapport aux **alertes** : 1 000 fausses alertes écrasent les quelques centaines de vraies. La courbe PR est donc beaucoup plus sévère, donc plus informative. Un détecteur **aléatoire** a une AUC de 0,5 mais une AP égale à la prévalence (ici 0,008) : l'AP se lit en comparaison de ce plancher.
+> ⚠️ **Sur des données déséquilibrées, l'AUC est trop optimiste.** Le taux de fausses alertes se calcule par rapport aux quelque 59 500 commandes normales : même 1 000 fausses alertes ne représentent qu'environ 2 % de ce total, et la courbe ROC reste collée au coin supérieur gauche. La précision, elle, est calculée par rapport aux **alertes** : 1 000 fausses alertes écrasent les quelques centaines de vraies. La courbe PR est donc beaucoup plus sévère, donc plus informative. Un détecteur **aléatoire** a une AUC de 0,5 mais une AP égale à la prévalence (ici 0,008) : l'AP se lit en comparaison de ce plancher.
 
 
 ![Le même détecteur supervisé, vu par la courbe ROC (à gauche) et par la courbe précision-rappel (à droite). L'AUC de 0,971 donne l'impression d'un détecteur presque parfait, alors que la précision chute dès que l'on veut retrouver plus de la moitié des fraudes. Le point orange est le fonctionnement au budget de 180 alertes.](figures/ch06-pr-roc.png)
@@ -149,7 +149,7 @@ Trois mesures sont utilisées dans tout le chapitre, avec un détecteur évalué
 Le budget d'alertes est une contrainte de la gérante, pas une loi de la nature. Le bon nombre d'alertes dépend des **coûts**. Posons des hypothèses simples :
 
 - une fraude non détectée **coûte le montant de la commande** (remboursement et marchandise perdue) ;
-- une alerte **coûte 4 €** de vérification (que la commande soit frauduleuse ou non, on doit la regarder) ;
+- une alerte **coûte 4 \$** de vérification (que la commande soit frauduleuse ou non, on doit la regarder) ;
 - une fraude détectée est bloquée : elle ne coûte rien de plus que sa vérification.
 
 Si l'on déclenche les $n$ alertes les plus suspectes, le coût total est la somme des montants des fraudes qui passent entre les mailles, plus $4\,n$. On peut tracer ce coût en fonction de $n$ :
@@ -157,7 +157,7 @@ Si l'on déclenche les $n$ alertes les plus suspectes, le coût total est la som
 
 ![Coût total (fraudes manquées plus vérifications) en fonction du nombre d'alertes examinées, avec le détecteur supervisé. Sans aucune alerte, la boutique perd tout le montant des fraudes. Le coût passe par un minimum, puis remonte quand les vérifications coûtent plus que les fraudes qu'elles retrouvent.](figures/ch06-cout.png)
 
-Sans aucune alerte, les fraudes du jeu de test coûtent **14 404 €**. Avec les 180 alertes du budget, le coût tombe à **5 230 €** ; il est minimal pour **461 alertes** (environ 2,6 % des commandes) à **4 453 €**, soit **69 % de moins** que sans détecteur. Au-delà, chaque alerte supplémentaire coûte plus (4 €) que ce qu'elle rapporte (les fraudes restantes sont de moins en moins probables dans les alertes en queue de liste).
+Sans aucune alerte, les fraudes du jeu de test coûtent **14 404 \$**. Avec les 180 alertes du budget, le coût tombe à **5 230 \$** ; il est minimal pour **461 alertes** (environ 2,6 % des commandes) à **4 453 \$**, soit **69 % de moins** que sans détecteur. Au-delà, chaque alerte supplémentaire coûte plus (4 \$) que ce qu'elle rapporte (les fraudes restantes sont de moins en moins probables dans les alertes en queue de liste).
 
 Deux remarques sur cette courbe. Elle dépend entièrement des **hypothèses** (le coût d'une vérification, le coût d'une fraude manquée) : la gérante les connaît mieux que le modélisateur, et il faut les lui demander. Et elle dit où s'arrêter : un seuil se choisit sur le **coût**, pas sur une mesure statistique abstraite (le chapitre 5, section 5.1, revient sur le choix d'un seuil pour un classifieur).
 
@@ -180,7 +180,7 @@ Les méthodes les plus anciennes de détection d'anomalies reposent sur une idé
 
 Le **z-score** d'une valeur $x$ mesure son écart à la moyenne en nombre d'écarts-types : $z=(x-\bar x)/s$. On juge anormale une valeur dont $|z|$ dépasse 3. Mais la moyenne et l'écart-type sont eux-mêmes **sensibles aux anomalies**.
 
-Prenons sept montants de commandes d'un même compte : 12, 15, 14, 13, 16, 15 et **480** €. La moyenne vaut 80,7 € et l'écart-type 176,1 € : l'anomalie a gonflé les deux mesures qui devaient la repérer. Son z-score n'est que de $(480-80{,}7)/176{,}1=\mathbf{2{,}27}$, **sous le seuil habituel de 3** : le z-score classique ne voit pas la commande de 480 €. C'est le phénomène de **masquage** : l'anomalie se cache derrière sa propre influence.
+Prenons sept montants de commandes d'un même compte : 12, 15, 14, 13, 16, 15 et **480** \$. La moyenne vaut 80,7 \$ et l'écart-type 176,1 \$ : l'anomalie a gonflé les deux mesures qui devaient la repérer. Son z-score n'est que de $(480-80{,}7)/176{,}1=\mathbf{2{,}27}$, **sous le seuil habituel de 3** : le z-score classique ne voit pas la commande de 480 \$. C'est le phénomène de **masquage** : l'anomalie se cache derrière sa propre influence.
 
 Le remède est de remplacer la moyenne par la **médiane** et l'écart-type par l'**écart absolu médian** (MAD, *median absolute deviation*) :
 
@@ -191,9 +191,9 @@ Sur nos sept montants : la médiane vaut 15, les écarts absolus à 15 sont 3, 0
 > 📐 **D'où vient la constante 1,4826 ?** Elle rend le MAD comparable à un écart-type. Pour une loi normale $\mathcal N(\mu,\sigma^2)$, la moitié des valeurs est à moins de $a\sigma$ de la médiane, où $a$ vérifie $P(|Z|\le a)=\tfrac12$, c'est-à-dire $a=\Phi^{-1}(0{,}75)\approx 0{,}6745$. Donc $\mathrm{MAD}\approx0{,}6745\,\sigma$ et $\sigma\approx\mathrm{MAD}/0{,}6745=1{,}4826\ \mathrm{MAD}$.
 
 
-**Plusieurs variables.** Nos commandes ont dix variables. Pour une variable continue ou de comptage, on calcule le z-score de chaque variable, puis on additionne les valeurs absolues : une fraude qui est *modérément* étrange sur plusieurs variables obtient un score élevé, même si aucune variable ne dépasse seule le seuil. Les variables binaires (appareil inconnu, IP étrangère) n'ont pas de z-score qui ait un sens ; nous n'utilisons ici que les six variables continues ou de comptage : montant, distance entre les adresses, nombre de commandes des dernières 24 heures, ancienneté du compte, délai depuis la dernière commande et nombre d'articles (en logarithme pour les quatre premières, car elles sont très asymétriques : chapitre 4, section 4.1).
+**Plusieurs variables.** Nos commandes ont dix variables. Pour une variable continue ou de comptage, on calcule le z-score de chaque variable, puis on additionne les valeurs absolues : une fraude qui est *modérément* étrange sur plusieurs variables obtient un score élevé, même si aucune variable ne dépasse seule le seuil. Les variables binaires (appareil inconnu, IP étrangère) n'ont pas de z-score qui ait un sens ; nous n'utilisons ici que les six variables continues ou de comptage : montant, distance entre les adresses, nombre de commandes des dernières 24 heures, ancienneté du compte, délai depuis la dernière commande et nombre d'articles (en logarithme pour le montant, la distance, l'ancienneté du compte et le délai, car ces variables sont très asymétriques : chapitre 4, section 4.1).
 
-> ⚠️ **Le piège du MAD nul.** Si plus de la moitié des valeurs sont égales (donc à la médiane), alors le MAD vaut **zéro** et le z-score robuste est indéfini. C'est exactement le cas du nombre de commandes des dernières 24 heures : **74 %** des commandes sont les premières de la journée pour leur compte, la médiane vaut 0, le MAD vaut 0. Si l'on ignore cette variable (ou si on la laisse à zéro), le détecteur « robuste » devient aveugle à la **rafale de commandes**, qui est justement le signe des prises de contrôle de compte. Une solution classique est d'utiliser, quand le MAD est nul, l'**écart absolu moyen** à la médiane multiplié par 1,2533 (la constante qui le rend comparable à un écart-type pour une loi normale : $E|X-\mu|=\sigma\sqrt{2/\pi}$, donc $\sigma\approx1{,}2533\,E|X-\mu|$).
+> ⚠️ **Le piège du MAD nul.** Si plus de la moitié des valeurs sont égales (donc à la médiane), alors le MAD vaut **zéro** et le z-score robuste est indéfini. C'est exactement le cas du nombre de commandes des dernières 24 heures : **74 %** des commandes n'ont aucune autre commande du même compte dans les 24 heures précédentes, la médiane vaut 0, le MAD vaut 0. Si l'on ignore cette variable (ou si on la laisse à zéro), le détecteur « robuste » devient aveugle à la **rafale de commandes**, qui est justement le signe des prises de contrôle de compte. Une solution classique est d'utiliser, quand le MAD est nul, l'**écart absolu moyen** à la médiane multiplié par 1,2533 (la constante qui le rend comparable à un écart-type pour une loi normale : $E|X-\mu|=\sigma\sqrt{2/\pi}$, donc $\sigma\approx1{,}2533\,E|X-\mu|$).
 
 
 Les trois variantes donnent des résultats **très différents** (précision moyenne AP, et part des fraudes de chaque type retrouvées parmi les 180 alertes) :
@@ -204,7 +204,7 @@ Les trois variantes donnent des résultats **très différents** (précision moy
 | robuste, MAD seul | 0,296 | 0,57 | 0,17 |
 | robuste, avec repli | 0,331 | 0,22 | 0,60 |
 
-Il ne faut pas en conclure que « robuste » est un défaut, mais que **le choix de l'échelle revient à choisir le poids de chaque variable**. Le MAD seul ignore la rafale de commandes (variable à MAD nul) : il retrouve bien les fraudes de type 1 (compte neuf) mais presque aucune de type 2 (prise de contrôle). Le repli donne à la rafale une échelle étroite (0,38 contre 1 à 1,5 pour les autres variables) : le moindre excès de commandes pèse lourd, la prise de contrôle ressort, et les fraudes de type 1 passent au second plan. Le z-score classique, avec ses échelles larges, équilibre les deux. Ici la contamination (0,8 %) est trop faible pour fausser sensiblement moyenne et écart-type, ce qui explique que la version classique s'en sorte bien. La robustesse est une **assurance** : elle coûte un peu quand il n'y a pas de sinistre, et elle sauve quand il y en a un.
+Il ne faut pas en conclure que « robuste » est un défaut, mais que **le choix de l'échelle revient à choisir le poids de chaque variable**. Le MAD seul ignore la rafale de commandes (variable à MAD nul) : il retrouve bien les fraudes de type 1 (compte neuf) mais peu de celles de type 2 (prise de contrôle). Le repli donne à la rafale une échelle étroite (0,38 contre 0,8 à 1,5 pour les autres variables) : le moindre excès de commandes pèse lourd, la prise de contrôle ressort, et les fraudes de type 1 passent au second plan. Le z-score classique, avec ses échelles larges, équilibre les deux. Ici la contamination (0,8 %) est trop faible pour fausser sensiblement moyenne et écart-type, ce qui explique que la version classique s'en sorte bien. La robustesse est une **assurance** : elle coûte un peu quand il n'y a pas de sinistre, et elle sauve quand il y en a un.
 
 Reste un défaut fondamental : le z-score regarde **chaque variable séparément**. Une commande peut avoir un montant banal, une heure banale et une distance banale, et être pourtant inhabituelle par la **combinaison** (par exemple un petit montant, de nuit, depuis un compte vieux de deux jours). La section suivante prend en compte ces liaisons.
 
@@ -274,7 +274,7 @@ Cette méthode toute simple obtient une précision moyenne de **0,460** sur le j
 
 ### 6.2.4 Le facteur local d'anomalie (LOF)
 
-Une limite des distances aux voisins : elles supposent que la **densité est la même partout**. Imaginons deux groupes de clients, l'un très concentré (des habitudes d'achat très régulières) et l'autre très étalé. Un point à 1,3 unité du groupe concentré est une **vraie anomalie pour ce groupe**, mais sa distance aux voisins (1,3) est *inférieure* aux distances ordinaires dans le groupe étalé. Une distance globale le noie.
+Une limite des distances aux voisins : elles supposent que la **densité est la même partout**. Imaginons deux groupes de clients, l'un très concentré (des habitudes d'achat très régulières) et l'autre très étalé. Un point à 1,3 unité du centre du groupe concentré est une **vraie anomalie pour ce groupe**, mais sa distance aux voisins est *inférieure* à celle de nombreux points ordinaires du groupe étalé. Une distance globale le noie.
 
 Le **LOF** (*Local Outlier Factor*) compare la densité autour d'un point à celle de ses voisins. Voici les définitions, pour un entier $k$ :
 
@@ -303,7 +303,7 @@ Lecture : le point d'abscisse **10**, isolé au bout de la droite, a un LOF de *
 
 ![Six points sur une droite. La surface de chaque disque est proportionnelle au carré du facteur d'anomalie (LOF) : le point isolé à 10 a le LOF le plus élevé (1,92).](figures/ch06-lof-jouet.png)
 
-Voici maintenant l'avantage du LOF sur la distance aux voisins, sur un exemple simulé : un groupe concentré de 200 points (écart-type 0,25), un groupe étalé de 100 points (écart-type 1,5), et un point **ajouté à 1,3 unité** du groupe concentré (cercle orange).
+Voici maintenant l'avantage du LOF sur la distance aux voisins, sur un exemple simulé : un groupe concentré de 200 points (écart-type 0,25), un groupe étalé de 100 points (écart-type 1,5), et un point **ajouté à 1,3 unité** du centre du groupe concentré (cercle orange).
 
 
 ![Deux groupes de densités différentes. Les points sont colorés par la distance moyenne aux voisins (à gauche) ou par le LOF (à droite) ; plus la couleur est foncée, plus le score est élevé. Le point ajouté près du groupe concentré (cercle orange) est noyé parmi les points du groupe étalé à gauche, et il est le plus anormal à droite.](figures/ch06-lof-densites.png)
@@ -335,7 +335,7 @@ Sur nos transactions, le LOF réglé à $k=300$ obtient une précision moyenne d
 
 ### 6.2.5 Ce que voient ces méthodes, et ce qu'elles ratent
 
-Toutes les méthodes de cette section sont ajustées sans étiquette, et toutes ont reçu le même jeu d'apprentissage. Le tableau résume leurs performances sur le jeu de test.
+Toutes les méthodes de cette section sont ajustées sans étiquette, sur le même jeu d'apprentissage (ou sur un échantillon de celui-ci). Le tableau résume leurs performances sur le jeu de test.
 
 ```text
                                  AUC     AP  précision à k  rappel type 1  rappel type 2
@@ -349,7 +349,7 @@ LOF (k = 300)                  0.944  0.492          0.493          0.519       
 
 Deux enseignements, que la section 6.4.5 reprendra avec les méthodes suivantes :
 
-1. **Chaque méthode définit autrement ce qui est « normal »**, donc trouve d'autres fraudes. Mahalanobis, les voisins (avec 69 %) retrouvent surtout le type 2 et peu le type 1 (de 20 à 26 %) ; le z-score classique les équilibre (0,46 et 0,48) ; et le LOF réglé à $k=300$ retrouve les deux types à parts à peu près égales (52 % et 49 %). Il n'existe pas de « meilleure méthode » dans l'absolu.
+1. **Chaque méthode définit autrement ce qui est « normal »**, donc trouve d'autres fraudes. Mahalanobis et les voisins (avec 69 %) retrouvent surtout le type 2 et peu le type 1 (de 20 à 26 %) ; le z-score classique les équilibre (0,46 et 0,48) ; et le LOF réglé à $k=300$ retrouve les deux types à parts à peu près égales (52 % et 49 %). Il n'existe pas de « meilleure méthode » dans l'absolu.
 2. **Le réglage compte autant que la méthode.** Le LOF passe d'une précision moyenne de 0,11 (avec 10 voisins) à 0,49 (avec 300) ; les voisins simples varient de 0,30 à 0,46 selon $k$. Aucun réglage n'est universel, et sans étiquette on ne peut pas savoir lequel convient : c'est pourquoi on garde un **jeu de validation étiqueté**, même petit, pour régler, et un jeu de test pour juger.
 
 > ✅ **À retenir.**
@@ -466,7 +466,7 @@ score_isolement = -foret.score_samples(Z_test)                           # score
 
 ![À gauche, le petit exemple de huit valeurs : nombre moyen de coupures nécessaires pour isoler chacune (la valeur 30, en rouge, s'isole en une coupure environ). À droite, la distribution des scores de la forêt d'isolement sur le jeu de test pour les commandes normales (gris) et les deux types de fraude ; la ligne pointillée marque le seuil qui garde 180 alertes.](figures/ch06-isolement.png)
 
-La forêt d'isolement obtient une précision moyenne de **0,332** : un peu en dessous des voisins (0,444), au niveau de Mahalanobis (0,382) ou du LOF (0,306). Sa force est qu'elle est **rapide et sans réglage délicat**. Mais comme le montre la figure de droite, ses scores séparent bien les fraudes de **type 2** (dont le score moyen de 0,626 est bien au-dessus de celui des commandes normales, 0,459) et beaucoup moins bien les fraudes de **type 1** (0,555) : 68 % des fraudes de type 2 sont dans les 180 alertes, contre 12 % seulement de celles de type 1.
+La forêt d'isolement obtient une précision moyenne de **0,332** : nettement en dessous des voisins (0,460) et du LOF (0,492), et un peu en dessous de Mahalanobis (0,382). Sa force est qu'elle est **rapide et sans réglage délicat**. Mais comme le montre la figure de droite, ses scores séparent bien les fraudes de **type 2** (dont le score moyen de 0,626 est bien au-dessus de celui des commandes normales, 0,459) et beaucoup moins bien les fraudes de **type 1** (0,555) : 68 % des fraudes de type 2 sont dans les 180 alertes, contre 12 % seulement de celles de type 1.
 
 Pourquoi cette différence ? Ce n'est pas faute de valeurs extrêmes : la vérification ci-dessus montre que **78 %** des fraudes de type 1 ont au moins une variable à plus de 3 écarts-types (contre 89 % pour le type 2 et 10 % pour les commandes normales), et qu'elles s'écartent en moyenne de plus de 1,5 écart-type sur 3 variables (3,6 pour le type 2). Les deux types sont donc bien loin de la normale, le type 2 un peu plus. Nous n'avons **pas démontré** pourquoi cela suffit à placer les fraudes de type 2 beaucoup plus haut dans le classement de la forêt. Une hypothèse, que nous n'avons pas testée, est que les variables caractéristiques du type 2 (appareil inconnu, adresse IP étrangère, rafale de commandes) sont rares et à valeurs discrètes, donc qu'une seule coupure suffit à les isoler, alors que celles du type 1 (montant, distance) ont des queues lourdes qui rendent de nombreuses commandes **normales** presque aussi faciles à isoler. Le seul fait établi est empirique : sur ces données, la forêt classe bien le type 2 et mal le type 1.
 
@@ -505,7 +505,7 @@ Si l'encodeur et le décodeur sont **linéaires**, trouver les meilleures matric
 - Le point $x=(2,2)$ est **sur** cette direction : sa reconstruction est exacte, **erreur 0**.
 - Le point $x=(2,-2)$ est **perpendiculaire** à elle : la projection est nulle, la reconstruction est l'origine, et l'erreur au carré vaut $\lVert x\rVert^2=8$. Sa coordonnée sur la seconde direction est $y_2=(2+2)/\sqrt2=2{,}83$, d'où $y_2^2=8$.
 
-C'est le même verdict que celui de Mahalanobis (section 6.2.2, où les deux points avaient pour distances 4,21 et 80), et le lien est exact : $d_M^2=\sum_j y_j^2/\lambda_j$, soit pour le second point $8/0{,}1=80$. L'erreur de reconstruction de l'ACP, elle, ne garde que les composantes **écartées**, **sans les diviser par leur variance** ($8$ au lieu de $80$). La distance de Mahalanobis les pondère par l'inverse de leur variance : elle est plus sensible aux petites directions.
+C'est le même verdict que celui de Mahalanobis (section 6.2.2, où les deux points avaient pour distances au carré 4,21 et 80), et le lien est exact : $d_M^2=\sum_j y_j^2/\lambda_j$, soit pour le second point $8/0{,}1=80$. L'erreur de reconstruction de l'ACP, elle, ne garde que les composantes **écartées**, **sans les diviser par leur variance** ($8$ au lieu de $80$). La distance de Mahalanobis les pondère par l'inverse de leur variance : elle est plus sensible aux petites directions.
 
 Appliquons cela à nos transactions, en reconstruisant avec $k=1$ à $9$ composantes. Le nombre de composantes joue le rôle de la taille du goulot ; nous le **choisissons sur le jeu de validation**, et nous regardons ensuite ce que donne le jeu de test :
 
@@ -538,11 +538,11 @@ Nous comparons cinq architectures, chacune entraînée avec **quatre graines al�
 Ce que montre la figure de droite est instructif et **ne se résume pas en une règle simple** :
 
 - **Les graines comptent.** Pour l'architecture (6, 3, 6), la précision moyenne des quatre réseaux va de **0,24 à 0,49** : le même modèle, entraîné quatre fois, donne des détecteurs de qualité très différente. Un autoencodeur isolé est une loterie.
-- **Le comité stabilise.** Moyenner les quatre scores donne mieux que **chacun** des quatre réseaux isolés : **0,53 sur le jeu de test** pour (6, 3, 6).
+- **Le comité stabilise.** Pour les cinq architectures, moyenner les quatre scores donne mieux que les quatre réseaux en moyenne ; pour (6, 3, 6), c'est même mieux que **chacun** des quatre réseaux : **0,53 sur le jeu de test**.
 - **La capacité n'est pas monotone.** L'architecture (6, 3, 6) (comité à 0,53) fait mieux que (5,) et (16, 8, 16) (comités à 0,14 et 0,15), mais plus grand n'est pas mieux (le réseau (64, 32, 64) donne 0,37), et plus petit non plus ((2,) donne 0,32). Nous n'avons **pas d'explication simple** de ce non-monotonisme. Une hypothèse naturelle, un entraînement trop court (100 itérations), est **infirmée** : en autorisant 400 itérations aux deux architectures les moins bonnes, la précision moyenne ne change pas (cahier, application 6.5). Les réseaux convergent vers des solutions différentes selon leur initialisation et leur taille, et un réseau n'est pas bon ou mauvais *par principe*.
 - **Le jeu de validation désigne la bonne architecture.** Celle qu'il choisit, (6, 3, 6), est celle qui est la meilleure sur le test : on peut donc rapporter son résultat comme une estimation honnête (aucune information du test n'a servi à choisir).
 
-Ce dernier point demande tout de même une réserve : **un jeu de validation étiqueté** (ici 246 fraudes) est nécessaire pour choisir. Un détecteur non supervisé n'a pas besoin d'étiquettes pour *fonctionner*, mais il en a besoin pour *être réglé*. Quelques centaines d'exemples confirmés suffisent, et la gérante en dispose après quelques semaines.
+Ce dernier point demande tout de même une réserve : **un jeu de validation étiqueté** (ici 246 fraudes) est nécessaire pour choisir. Un détecteur non supervisé n'a pas besoin d'étiquettes pour *fonctionner*, mais il en a besoin pour *être réglé*. Quelques centaines d'exemples confirmés suffisent, et la gérante en dispose après quelques mois.
 
 > ⚠️ **Les pièges de l'autoencodeur.**
 > - *Un goulot trop large* : le réseau recopie tout, y compris les anomalies (erreur faible partout).

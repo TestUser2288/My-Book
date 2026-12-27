@@ -4,7 +4,7 @@
 
 ### 2.6.1 CatBoost et le piège de l'encodage par la cible
 
-Comment donner une variable à beaucoup de modalités (la ville, le code d'un produit) à un modèle ? L'encodage par indicatrices crée autant de colonnes que de modalités. Une idée tentante : remplacer la modalité par la **moyenne de la cible** dans cette modalité (l'**encodage par la cible**, *target encoding*). La ville D devient « 0,17 », parce que 17 % des clients de la ville D sont partis.
+Comment donner une variable à beaucoup de modalités (la ville, le code d'un produit) à un modèle ? L'encodage par indicatrices crée autant de colonnes que de modalités. Une idée tentante : remplacer la modalité par la **moyenne de la cible** dans cette modalité (l'**encodage par la cible**, *target encoding*). La ville D devient « 0,11 », parce que 11 % des clients de la ville D sont partis.
 
 L'idée est excellente, **mais elle fuit** si on la calcule naïvement. La moyenne de la ville D contient la réponse du client lui-même : pour un client dont la ville ne compte que quelques clients, la valeur encodée *est* sa propre étiquette, à peine diluée. Le modèle apprend « une valeur élevée signifie parti » sur l'entraînement, où c'est vrai par construction, puis échoue sur de nouvelles données.
 
@@ -197,4 +197,4 @@ Le gain de l'empilement sur le meilleur modèle seul est ici de 0,002 d'AUC, ave
 > - Le **stacking** apprend la combinaison avec un méta-modèle, qui doit être entraîné sur des prédictions **hors pli**, jamais sur des prédictions faites sur les données d'entraînement.
 > - Les gains sont souvent minces ; comparez-les à leur **coût de complexité**.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.10 (encodage ordonné, CatBoost et empilement sans fuite), exercice 2.12 (blending et corrélation des erreurs).
+> 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.10 (encodage ordonné et empilement sans fuite), exercice 2.12 (blending et corrélation des erreurs).

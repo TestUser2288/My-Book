@@ -1,12 +1,12 @@
 ## 4.1 Encodage, mise à l'échelle, transformations
 
-Un modèle ne manipule que des **nombres**. Or une table de clients contient des villes, des canaux, des valeurs manquantes, des montants qui vont de 5 € à 3 000 €, des âges, des indicateurs 0/1. Passer de la table au tableau de nombres que le modèle consommera s'appelle le **prétraitement** (*preprocessing*). Cette section en détaille les quatre grandes opérations : encoder les catégories, mettre les variables à une échelle comparable, corriger les distributions asymétriques, et traiter les valeurs manquantes. La dernière sous-section montre comment tout assembler **sans fuite**.
+Un modèle ne manipule que des **nombres**. Or une table de clients contient des villes, des canaux, des valeurs manquantes, des montants qui vont de 5 \$ à 3 000 \$, des âges, des indicateurs 0/1. Passer de la table au tableau de nombres que le modèle consommera s'appelle le **prétraitement** (*preprocessing*). Cette section en détaille les quatre grandes opérations : encoder les catégories, mettre les variables à une échelle comparable, corriger les distributions asymétriques, et traiter les valeurs manquantes. La dernière sous-section montre comment tout assembler **sans fuite**.
 
 ### 4.1.1 Deux familles de modèles, deux besoins
 
 Avant d'apprendre à transformer, demandons-nous **quand c'est nécessaire**. Les modèles se répartissent en deux familles très différentes face au prétraitement.
 
-- Les modèles **à base de distances ou de pénalités** (k plus proches voisins, SVM, régression logistique régularisée, réseaux de neurones) comparent des variables entre elles par des sommes de carrés. Si une variable s'exprime en euros (de 0 à 3 000) et une autre en nombre de tickets (de 0 à 8), la première écrase l'autre : l'**échelle** décide, sans qu'on l'ait voulu.
+- Les modèles **à base de distances ou de pénalités** (k plus proches voisins, SVM, régression logistique régularisée, réseaux de neurones) comparent des variables entre elles par des sommes de carrés. Si une variable s'exprime en dollars (de 0 à 3 000) et une autre en nombre de tickets (de 0 à 8), la première écrase l'autre : l'**échelle** décide, sans qu'on l'ait voulu.
 - Les modèles **à base d'arbres** (arbres, forêts, boosting) ne font que **comparer une variable à un seuil**. Multiplier une variable par 1 000, ou lui appliquer une transformation croissante comme le logarithme, ne change aucune comparaison « inférieur à ? » : les partitions possibles sont les mêmes. Ils sont donc **insensibles à l'échelle et aux transformations monotones**. En revanche, ils ne « voient » pas facilement qu'un ratio de deux variables compte, et la plupart des implémentations ne lisent pas une catégorie de texte (certaines, comme `HistGradientBoosting`, LightGBM ou CatBoost, acceptent des variables déclarées comme qualitatives).
 
 Cette observation guide tout le reste : on choisit le prétraitement **en fonction du modèle**, et non pas une fois pour toutes.
@@ -126,8 +126,9 @@ modes["fréquence"] = (base.assign(ville_freq=freq).loc[tr], base.assign(ville_f
 oof = encodage_hors_pli(clients.loc[tr, "ville"], ytr)
 _, ville_te_test = encodage_naif(clients.loc[tr, "ville"], ytr, clients.loc[te, "ville"])
 modes["cible, hors pli"] = (base.loc[tr].assign(ville_cible=oof), base.loc[te].assign(ville_cible=ville_te_test))
-te_sk = TargetEncoder(smooth="auto", cv=5, random_state=0).fit(clients.loc[tr, ["ville"]], ytr)
-modes["cible (TargetEncoder, lissé)"] = (base.loc[tr].assign(ville_cible=te_sk.transform(clients.loc[tr, ["ville"]]).ravel()),
+te_sk = TargetEncoder(smooth="auto", cv=5, random_state=0)
+ville_tr_lisse = te_sk.fit_transform(clients.loc[tr, ["ville"]], ytr).ravel()      # fit_transform : calcul hors pli ; fit puis transform fuirait
+modes["cible (TargetEncoder, lissé)"] = (base.loc[tr].assign(ville_cible=ville_tr_lisse),
                                          base.loc[te].assign(ville_cible=te_sk.transform(clients.loc[te, ["ville"]]).ravel()))
 
 
@@ -158,7 +159,7 @@ print("jeu de test :", n1, "départs et", n0, "autres ; erreur-type approchée d
         disjonctif (one-hot)           0.863         0.895
                    fréquence           0.859         0.897
              cible, hors pli           0.864         0.896
-cible (TargetEncoder, lissé)           0.864         0.900
+cible (TargetEncoder, lissé)           0.864         0.897
 jeu de test : 421 départs et 2579 autres ; erreur-type approchée d'une AUC de 0,87 : 0.0114
 ```
 
@@ -172,10 +173,10 @@ print(tab_villes.to_string(index=False))
         disjonctif (one-hot)           0.863         0.895
                    fréquence           0.859         0.897
              cible, hors pli           0.864         0.896
-cible (TargetEncoder, lissé)           0.864         0.900
+cible (TargetEncoder, lissé)           0.864         0.897
 ```
 
-Les cinq lignes se ressemblent : ajouter l'information de la ville améliore l'AUC de quelques millièmes (de 0,858 à 0,864 pour la logistique, de 0,892 à 0,895–0,900 pour le boosting), mais **les écarts entre les encodages sont plus petits que l'incertitude** d'une AUC mesurée sur 3 000 clients de test (une erreur-type d'environ 0,011, formule de Hanley et McNeil ; section 1.4). N'en tirez pas de classement. La leçon n'est pas « tel encodage est le meilleur » ; elle est : **avec peu de modalités bien peuplées, tous conviennent ; avec beaucoup de modalités rares, seul le calcul hors pli reste honnête**.
+Les cinq lignes se ressemblent : ajouter l'information de la ville améliore l'AUC de quelques millièmes (de 0,858 à 0,864 pour la logistique, de 0,892 à 0,895–0,897 pour le boosting), mais **les écarts entre les encodages sont plus petits que l'incertitude** d'une AUC mesurée sur 3 000 clients de test (une erreur-type d'environ 0,011, formule de Hanley et McNeil ; section 1.4). N'en tirez pas de classement. La leçon n'est pas « tel encodage est le meilleur » ; elle est : **avec peu de modalités bien peuplées, tous conviennent ; avec beaucoup de modalités rares, seul le calcul hors pli reste honnête**.
 
 > ✅ **À retenir (encodage).** *One-hot* pour les modèles linéaires et peu de modalités ; ordinal seulement si l'ordre existe ; fréquence quand on veut une seule colonne sans la cible ; **cible** pour beaucoup de modalités, mais **toujours hors pli et lissée**. Et jamais avec les lignes du jeu de test.
 
@@ -190,7 +191,7 @@ La **mise à l'échelle** (*scaling*) remplace chaque variable $x$ par une versi
 | **Robuste** | $\dfrac{x-\text{médiane}}{Q_3-Q_1}$ | utilise médiane et écart interquartile, **insensible** aux extrêmes |
 | **Quantile** | rang de $x$ dans le jeu d'entraînement, ramené à $[0,1]$ | distribution uniforme ; défait toute asymétrie |
 
-Un exemple à la main montre leurs différences. Cinq montants d'achats : 20, 25, 30, 35 et 400 € (le dernier est un gros achat professionnel). La moyenne vaut $102$ et l'écart-type $\approx149{,}1$ ; la médiane vaut $30$ et l'écart interquartile $35-25=10$.
+Un exemple à la main montre leurs différences. Cinq montants d'achats : 20, 25, 30, 35 et 400 \$ (le dernier est un gros achat professionnel). La moyenne vaut $102$ et l'écart-type $\approx149{,}1$ ; la médiane vaut $30$ et l'écart interquartile $35-25=10$.
 
 ```python hide
 valeurs = np.array([20, 25, 30, 35, 400.0])
@@ -229,7 +230,7 @@ print(exemple.to_string(index=False))
    400.0        1.999    1.000     37.0             1.00
 ```
 
-La valeur extrême a deux effets opposés. Avec la **standardisation** et le **min-max**, les quatre petits montants se retrouvent **tassés** dans une toute petite plage (de $-0{,}55$ à $-0{,}45$ ; de $0$ à $0{,}04$) : l'information qui les distingue s'écrase. Avec la transformation **robuste**, ils gardent leur écart ($-1$ à $0{,}5$) et c'est la valeur extrême qui part très loin ($37$) : c'est exactement ce qu'on souhaite. La transformation **quantile** étale tout régulièrement et ne se soucie plus des écarts réels : elle est utile quand seule l'**ordre** compte.
+La valeur extrême a deux effets opposés. Avec la **standardisation** et le **min-max**, les quatre petits montants se retrouvent **tassés** dans une toute petite plage (de $-0{,}55$ à $-0{,}45$ ; de $0$ à $0{,}04$) : l'information qui les distingue s'écrase. Avec la transformation **robuste**, ils gardent leur écart ($-1$ à $0{,}5$) et c'est la valeur extrême qui part très loin ($37$) : c'est exactement ce qu'on souhaite. La transformation **quantile** étale tout régulièrement et ne se soucie plus des écarts réels : elle est utile quand seul l'**ordre** compte.
 
 #### Quel modèle a besoin de quoi ?
 
@@ -302,7 +303,7 @@ L1, C = 0,01 -> conservées seulement SANS échelle : ['nb_promos_recues_12m', '
 L1, C = 0,01 -> conservées seulement AVEC standardisation : ['part_achats_promo', 'programme_fidelite']
 ```
 
-Le tableau confirme la théorie. Pour le **k plus proches voisins**, la standardisation fait passer l'AUC de 0,828 à 0,853 : sans elle, le montant (en centaines d'euros) écrase tout dans le calcul des distances. Pour le **SVM**, le gain est de 0,746 à 0,788. L'**arbre** ne bouge pas (0,859 dans tous les cas) : les seuils changent de valeur, pas de sens. Quant à la **régression logistique**, son AUC ne change pas ici (0,856), parce que la solution d'un modèle sans pénalité ne dépend pas de l'unité des variables : si l'on multiplie une variable par 1 000, son coefficient est divisé par 1 000 et les prédictions restent les mêmes. Il en va autrement dès qu'on **pénalise** les coefficients (régularisation, volume II, section 1.5 ; nous y revenons au chapitre 2) : une pénalité compte les coefficients, et un coefficient dépend de l'unité de sa variable. La dernière ligne de la sortie montre l'effet sur une pénalité $\ell_1$ forte (qui met à zéro les variables peu utiles) : sans mise à l'échelle, elle **écarte** `programme_fidelite` et `part_achats_promo` (des variables de petite échelle, 0/1 et 0 à 1, qui ont besoin de gros coefficients pour peser) et garde `revenu_zone` et `nb_promos_recues_12m` ; avec la standardisation, la sélection s'inverse. L'AUC bouge peu, mais **le modèle n'est plus le même** : sans mise à l'échelle, l'unité décide de ce qui est « important ».
+Le tableau confirme la théorie. Pour le **k plus proches voisins**, la standardisation fait passer l'AUC de 0,828 à 0,853 : sans elle, le montant (en centaines de dollars) écrase tout dans le calcul des distances. Pour le **SVM**, le gain est de 0,746 à 0,788. L'**arbre** ne bouge pas (0,859 dans tous les cas) : les seuils changent de valeur, pas de sens. Quant à la **régression logistique**, son AUC ne change pas ici (0,856), parce que la solution d'un modèle sans pénalité ne dépend pas de l'unité des variables : si l'on multiplie une variable par 1 000, son coefficient est divisé par 1 000 et les prédictions restent les mêmes (scikit-learn applique par défaut une pénalité légère, négligeable ici avec 9 000 clients). Il en va autrement dès qu'on **pénalise** les coefficients (régularisation, volume II, section 1.5, et chapitre 2, section 2.1.5) : une pénalité compte les coefficients, et un coefficient dépend de l'unité de sa variable. Les deux dernières lignes de la sortie montrent l'effet sur une pénalité $\ell_1$ forte (qui met à zéro les variables peu utiles) : sans mise à l'échelle, elle **écarte** `programme_fidelite` et `part_achats_promo` (des variables de petite échelle, 0/1 et 0 à 1, qui ont besoin de gros coefficients pour peser) et garde `revenu_zone` et `nb_promos_recues_12m` ; avec la standardisation, la sélection s'inverse. L'AUC bouge peu, mais **le modèle n'est plus le même** : sans mise à l'échelle, l'unité décide de ce qui est « important ».
 
 > 💡 **Règle pratique.** Standardisez pour tout ce qui calcule des distances ou pénalise des coefficients (kNN, SVM, régression régularisée, réseaux, ACP). Ne vous en souciez pas pour les arbres, forêts et boosting. En cas de valeurs extrêmes marquées, préférez la version robuste.
 
@@ -385,7 +386,7 @@ Le coefficient d'asymétrie (volume I, section 3.1) du montant passe de 2,88 à 
 
 Une valeur manquante n'est pas un détail technique : elle **raconte quelque chose** sur la façon dont les données ont été produites. On distingue trois mécanismes (volume II, introduction : les hypothèses se vérifient).
 
-- **MCAR** (*missing completely at random*) : l'absence ne dépend de rien. Un capteur tombe en panne au hasard. Supprimer les lignes ou imputer ne biaise pas.
+- **MCAR** (*missing completely at random*) : l'absence ne dépend de rien. Un capteur tombe en panne au hasard. Supprimer les lignes ne biaise pas ; imputer par la moyenne ne biaise pas la moyenne, mais réduit la dispersion.
 - **MAR** (*missing at random*) : l'absence dépend d'autres variables **observées**. Les clients qui n'ont pas d'appareil enregistré sont plus souvent ceux venus en boutique. On peut corriger en s'appuyant sur ces variables.
 - **MNAR** (*missing not at random*) : l'absence dépend de la valeur **manquante elle-même**. Les clients mécontents répondent moins à l'enquête de satisfaction. On ne peut pas la corriger complètement avec les seules données observées.
 
@@ -575,7 +576,7 @@ print(f"AUC en validation croisée : {scores.mean():.3f} (± {scores.std():.3f})
 AUC en validation croisée : 0.860 (± 0.013)
 ```
 
-Cet assemblage est le **modèle complet** : les quatorze variables numériques sont imputées (avec indicateurs) puis standardisées, les quatre variables qualitatives sont imputées puis encodées en *one-hot* (`handle_unknown="ignore"` évite une erreur si une modalité n'a pas été vue à l'entraînement), puis la régression logistique est ajustée. La validation croisée porte sur le jeu d'entraînement (le jeu de test reste intouchable, chapitre 1, section 1.2) et donne une AUC de 0,860, avec un écart-type de 0,013 d'un pli à l'autre. Une fois ajusté sur tout l'entraînement, le pipeline obtient 0,866 sur le jeu de test, cohérent avec la validation croisée et un peu meilleur que la régression logistique sur les seules variables numériques (0,858), grâce aux quatre variables qualitatives.
+Cet assemblage est le **modèle complet** : les quatorze variables numériques sont imputées (avec indicateurs) puis standardisées, les quatre variables qualitatives sont imputées puis encodées en *one-hot* (`handle_unknown="ignore"` évite une erreur si une modalité n'a pas été vue à l'entraînement), puis la régression logistique est ajustée. La validation croisée porte sur le jeu d'entraînement (le jeu de test reste intouchable, chapitre 1, section 1.4.4) et donne une AUC de 0,860, avec un écart-type de 0,013 d'un pli à l'autre. Une fois ajusté sur tout l'entraînement, le pipeline obtient 0,866 sur le jeu de test, cohérent avec la validation croisée et un peu meilleur que la régression logistique sur les seules variables numériques (0,858), grâce aux quatre variables qualitatives.
 
 > 💡 **Un seul objet à sauvegarder.** Une fois ajusté sur tout l'entraînement, le pipeline contient **tout** : prétraitement et modèle. Pour prédire sur de nouveaux clients, on lui donne la table brute. Impossible d'oublier une étape, ni d'appliquer à la production un prétraitement différent de celui de l'entraînement.
 

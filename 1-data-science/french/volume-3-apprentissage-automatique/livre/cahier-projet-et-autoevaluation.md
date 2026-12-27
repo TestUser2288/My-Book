@@ -118,7 +118,7 @@ Le livre (section 4.2) rappelle que de bonnes variables valent souvent mieux qu'
 - le **taux de remboursement** : paiement divisé par la facture du mois ;
 - des **résumés de l'historique de retards** : nombre de mois en retard, retard maximal, retard moyen.
 
-On les écrit dans une fonction **sans état** (elle n'apprend rien sur les données : pas de risque de fuite), puis on la place dans un `Pipeline`.
+On les écrit dans une fonction **sans état** (elle n'apprend rien sur les données : pas de risque de fuite), et on l'applique de la même façon à chaque jeu.
 
 ```python
 def variables(X):
@@ -173,7 +173,7 @@ forêt aléatoire   0.5538               0.0119
 boosting          0.5585               0.0128
 ```
 
-Les scores des plis sont **corrélés** (les jeux d'entraînement se recouvrent) : un test de Student naïf sur leur différence serait trop optimiste. On utilise la **correction de Nadeau-Bengio** (livre, section 1.4.2), qui gonfle la variance du facteur $\frac1k+\frac{n_{test}}{n_{train}}$ :
+Les scores des plis sont **corrélés** (les jeux d'entraînement se recouvrent) : un test de Student naïf sur leur différence serait trop optimiste. On utilise la **correction de Nadeau-Bengio** (livre, section 1.4.2), qui gonfle la variance en remplaçant le facteur $\frac1k$ par $\frac1k+\frac{n_{test}}{n_{train}}$ :
 
 ```python
 from scipy import stats
@@ -363,7 +363,7 @@ limit_bal         0.095
 pay_amt1          0.085
 ```
 
-Les deux méthodes classent en tête l'**historique de retards** : `pay_1` (le statut de septembre), `retard_max` et `nb_mois_retard`, suivis par des montants de factures et de paiements. C'est ce que le métier attendrait ; la valeur de `pay_1` est loin devant les autres dans l'importance par permutation (0,097 contre 0,031 pour la suivante). L'importance **n'est pas une causalité** : « le retard de septembre fait monter le risque » décrit ce que le modèle utilise, pas ce qui arriverait si l'on intervenait sur le retard.
+Les deux méthodes classent en tête l'**historique de retards** : `pay_1` (le statut de septembre) et `retard_max`. `nb_mois_retard` est troisième selon SHAP et quatrième par permutation, juste derrière `bill_amt1` ; suivent des montants de factures et de paiements. C'est ce que le métier attendrait ; la valeur de `pay_1` est loin devant les autres dans l'importance par permutation (0,097 contre 0,031 pour la suivante). L'importance **n'est pas une causalité** : « le retard de septembre fait monter le risque » décrit ce que le modèle utilise, pas ce qui arriverait si l'on intervenait sur le retard.
 
 **Équité.** Le jeu contient des attributs **sensibles** (sexe, âge, situation). Même si le modèle ne les utilise pas comme principale information, on doit **vérifier** s'il traite les groupes de façon comparable (livre, section 5.4). Nous ne les avons pas exclus du modèle ; nous mesurons trois indicateurs par groupe, au seuil retenu : le **taux de clients relancés**, le **taux de défauts attrapés** (rappel) et le **taux de fausses relances**.
 
@@ -497,7 +497,7 @@ Données : 30 000 clients, taux de défaut 22,1 %. Séparation 60/20/20, graine 
 20. Pourquoi un encodage « par la cible » calculé naïvement est-il trompeur, et comment le corriger ?
 21. Les arbres ont-ils besoin de mise à l'échelle ? Et la régression logistique pénalisée ?
 22. Qu'est-ce qu'une valeur manquante « MNAR » ? Que faire ?
-23. Une relance inutile coûte 1 € et un défaut manqué 5 €. À partir de quelle probabilité de défaut relance-t-on ?
+23. Une relance inutile coûte 1 \$ et un défaut manqué 5 \$. À partir de quelle probabilité de défaut relance-t-on ?
 24. Quel effet ont les poids de classes et le rééchantillonnage sur les probabilités prédites et sur le classement des clients ?
 25. Pourquoi ne doit-on jamais appliquer SMOTE avant la validation croisée ?
 
@@ -568,7 +568,7 @@ Q40 nouvelle valeur de Q = 3.3
 
 **3.** 800 observations pour l'entraînement, 200 pour l'évaluation à chaque pli, et **5 modèles** ajustés (code ci-dessus). (1.2.2)
 
-**4.** Les jeux d'entraînement de deux plis **se recouvrent largement** : les scores sont corrélés, et l'écart-type entre plis **sous-estime** l'incertitude réelle sur la performance. Pour comparer deux modèles, on utilise des différences appariées avec une correction (test $t$ corrigé), ou un bootstrap. (1.2.4, 1.4.2)
+**4.** Les jeux d'entraînement de deux plis **se recouvrent largement** : les scores ne sont pas indépendants, et l'écart-type entre plis (ou l'« erreur-type » qu'on en tirerait) **ne mesure pas** l'incertitude réelle sur la performance ; il peut être trop petit ou trop grand. Pour comparer deux modèles, on utilise des différences appariées avec une correction (test $t$ corrigé), ou un bootstrap. (1.2.4, 1.4.2)
 
 **5.** $E[(y-\hat f)^2]=\text{bruit}+\text{biais}^2+\text{variance}$. Quand la complexité augmente, le biais diminue et la variance augmente : l'erreur de validation décrit une courbe en U, dont le minimum est le bon compromis. (1.3)
 
@@ -576,7 +576,7 @@ Q40 nouvelle valeur de Q = 3.3
 
 **7.** La référence (prédire la classe majoritaire, une règle métier, un modèle simple) donne **le score à battre** : un modèle sophistiqué qui ne la dépasse pas ne sert à rien. Le test ne sert qu'**une fois**, à la fin, parce que chaque consultation qui influence une décision en fait un jeu de validation, et son score devient optimiste. (1.4.1, 1.4.4)
 
-**8.** Le taux d'erreur est **non convexe et non différentiable** : on ne sait pas l'optimiser efficacement. La perte logistique est un **substitut convexe** et dérivable, qui majore l'erreur et fournit des **probabilités**. (2.1)
+**8.** Le taux d'erreur est **non convexe et non différentiable** : on ne sait pas l'optimiser efficacement. La perte logistique est un **substitut convexe** et dérivable, qui majore l'erreur (à un facteur constant près) et fournit des **probabilités**. (2.1)
 
 **9.** $1-(0{,}3^2+0{,}7^2)=0{,}42$ (code ci-dessus). Un nœud pur vaut 0 ; le maximum pour deux classes est 0,5. (2.2.2)
 
@@ -594,7 +594,7 @@ Q40 nouvelle valeur de Q = 3.3
 
 **16.** $s=\frac{b-a}{\max(a,b)}=\frac{5-2}{5}=0{,}6$ : le point est bien rangé dans son groupe. Une silhouette proche de 0 signale un point à la frontière, une valeur négative un point probablement mal classé. (3.1.2)
 
-**17.** Les k-means utilisent des **distances** : une variable en euros écrase une variable comprise entre 0 et 1. Dans notre étude, l'indice de Rand ajusté passe de 0,49 avec les variables standardisées à 0,08 sans standardisation. (3.1.6)
+**17.** Les k-means utilisent des **distances** : une variable en dollars écrase une variable comprise entre 0 et 1. Dans notre étude, l'indice de Rand ajusté passe de 0,49 avec les variables standardisées à 0,08 sans standardisation. (3.1.6)
 
 **18.** $1-0{,}70=0{,}30$ : l'erreur de reconstruction relative est la variance **non** conservée (théorème d'Eckart–Young). (3.2)
 
@@ -610,9 +610,9 @@ Q40 nouvelle valeur de Q = 3.3
 
 **24.** Ils **décalent les probabilités** (elles deviennent trop élevées pour la classe rare) et déplacent le bon seuil, mais **n'améliorent pas, en général, le classement** des clients. Si l'on a besoin de probabilités, on recalibre ; si l'on a besoin d'un classement, ils sont rarement utiles. (4.3.2, 5.2)
 
-**25.** Les points synthétiques sont créés à partir de points qui se retrouveront **dans les plis d'évaluation** : on évalue sur des points qui ressemblent à des copies de l'entraînement, et le score devient absurde (jusqu'à 0,999 d'AUC). Le rééchantillonnage ne doit se faire que sur les plis d'entraînement, dans un pipeline. (4.5)
+**25.** Les points synthétiques sont créés à partir de points qui se retrouveront **dans les plis d'évaluation** : on évalue sur des points qui ressemblent à des copies de l'entraînement, et le score devient absurde (jusqu'à 0,999 de précision moyenne). Le rééchantillonnage ne doit se faire que sur les plis d'entraînement, dans un pipeline. (4.5)
 
-**26.** Exactitude $=\frac{40+890}{1000}=0{,}93$ ; précision $=\frac{40}{100}=0{,}4$ ; rappel $=\frac{40}{50}=0{,}8$ ; $F_1=\frac{2\times0{,}4\times0{,}8}{1{,}2}\approx0{,}533$ (code ci-dessus). Une exactitude de 93 % cache une précision de 40 % : 5 % de positifs seulement. (5.1.2)
+**26.** Exactitude $=\frac{40+890}{1000}=0{,}93$ ; précision $=\frac{40}{100}=0{,}4$ ; rappel $=\frac{40}{50}=0{,}8$ ; $F_1=\frac{2\times0{,}4\times0{,}8}{1{,}2}\approx0{,}533$ (code ci-dessus). Une exactitude de 93 % cache une précision de 40 % : il n'y a que 5 % de positifs. (5.1.2)
 
 **27.** L'AUC est la **probabilité qu'un client positif tiré au hasard reçoive un score plus élevé qu'un client négatif** tiré au hasard (0,5 : aucun pouvoir de classement). Elle est liée à la statistique de Mann–Whitney. (5.1.4)
 
@@ -634,7 +634,7 @@ Q40 nouvelle valeur de Q = 3.3
 
 **36.** $\text{DCG}=\frac1{\log_22}+0+\frac1{\log_24}=1{,}5$ ; le classement idéal (1, 1, 0) donne $1+\frac1{\log_23}\approx1{,}631$ ; NDCG@3 $\approx0{,}920$ (code ci-dessus). (7.4.1)
 
-**37.** Dans un catalogue, quelques produits concentrent l'essentiel des achats : recommander **les plus achetés** contente déjà beaucoup de monde, et la personnalisation n'apporte que quelques points, mesurables seulement avec un protocole rigoureux. (7.1, 7.4)
+**37.** Dans un catalogue, quelques produits attirent une grande part des achats : recommander **les plus achetés** contente déjà beaucoup de monde, et la personnalisation n'apporte que quelques points, mesurables seulement avec un protocole rigoureux. (7.1, 7.4)
 
 **38.** Quand les **hypothèses** qui font de l'étiquette inconnue une information utile sont **violées** : classes qui se chevauchent, graphe où les voisins ne partagent pas la même étiquette (par exemple les clients de la boutique : 80,5 % de voisins de même étiquette contre 75,9 % au hasard), ou étiquettes peu représentatives. (8.1, 8.2)
 

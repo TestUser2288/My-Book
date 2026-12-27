@@ -87,18 +87,18 @@ for m in (2, 5, 10, 20, 30, 40):
     R = pm.inverse_transform(pm.transform(Xd))
     err = ((Xd - R) ** 2).sum() / ((Xd - Xd.mean(0)) ** 2).sum()
     acc = cross_val_score(KNeighborsClassifier(5), pm.transform(Xd), yd, cv=5).mean()
-    lignes.append({"composantes": m, "variance gardée": round(cum[m - 1], 3), "erreur relative": round(err, 3), "précision 5-ppv": round(acc, 3)})
+    lignes.append({"composantes": m, "variance gardée": round(cum[m - 1], 3), "erreur relative": round(err, 3), "exactitude 5-ppv": round(acc, 3)})
 tab_pca = pd.DataFrame(lignes)
 acc_brut = cross_val_score(KNeighborsClassifier(5), Xd, yd, cv=5).mean()
-print(tab_pca.to_string(index=False)); print("précision 5-ppv sur les 64 pixels bruts :", round(acc_brut, 3))
+print(tab_pca.to_string(index=False)); print("exactitude 5-ppv sur les 64 pixels bruts :", round(acc_brut, 3))
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.0))
 ax[0].plot(range(1, 65), cum, color=BLEU, lw=1.8)
 for t, m in zip((0.8, 0.9, 0.95, 0.99), (13, 21, 29, 41)):
     ax[0].plot([m], [t], "o", color=ORANGE, ms=5); ax[0].text(m + 1.5, t - 0.045, f"{int(t * 100)} % : {m}", fontsize=8, color=ENCRE2)
 ax[0].set_xlabel("nombre de composantes"); ax[0].set_ylabel("variance cumulée"); ax[0].set_title("Chiffres manuscrits : variance gardée", fontsize=9)
-ax[1].plot(tab_pca["composantes"], tab_pca["précision 5-ppv"], "o-", color=AQUA, lw=1.8, label="précision 5-ppv (validation croisée)")
+ax[1].plot(tab_pca["composantes"], tab_pca["exactitude 5-ppv"], "o-", color=AQUA, lw=1.8, label="exactitude 5-ppv (validation croisée)")
 ax[1].axhline(acc_brut, color=MUET, ls="--", lw=1, label="64 pixels bruts")
-ax[1].set_xlabel("nombre de composantes"); ax[1].set_ylabel("précision"); ax[1].legend(frameon=False, fontsize=8, loc="lower right"); ax[1].set_title("Reconnaître un chiffre avec peu de dimensions", fontsize=9)
+ax[1].set_xlabel("nombre de composantes"); ax[1].set_ylabel("exactitude"); ax[1].legend(frameon=False, fontsize=8, loc="lower right"); ax[1].set_title("Reconnaître un chiffre avec peu de dimensions", fontsize=9)
 plt.tight_layout(); save(fig, "ch03-chiffres-pca.png")
 fig, ax = plt.subplots(4, 6, figsize=(7.4, 5.0))
 indices = [3, 8, 20, 29, 45, 77]
@@ -116,39 +116,39 @@ plt.tight_layout(); save(fig, "ch03-chiffres-reconstruction.png")
 ```text
 variance des 5 premières composantes : [0.149 0.136 0.118 0.084 0.058]
 dimensions pour 80 / 90 / 95 / 99 % : [13, 21, 29, 41]
- composantes  variance gardée  erreur relative  précision 5-ppv
-           2            0.285            0.715            0.603
-           5            0.545            0.455            0.888
-          10            0.738            0.262            0.937
-          20            0.894            0.106            0.959
-          30            0.959            0.041            0.962
-          40            0.988            0.012            0.961
-précision 5-ppv sur les 64 pixels bruts : 0.963
+ composantes  variance gardée  erreur relative  exactitude 5-ppv
+           2            0.285            0.715             0.603
+           5            0.545            0.455             0.888
+          10            0.738            0.262             0.937
+          20            0.894            0.106             0.959
+          30            0.959            0.041             0.962
+          40            0.988            0.012             0.961
+exactitude 5-ppv sur les 64 pixels bruts : 0.963
 figure : ch03-chiffres-pca.png
 figure : ch03-chiffres-reconstruction.png
 ```
 
 ```python hide-code
 print(tab_pca.to_string(index=False))
-print("précision 5-ppv sur les 64 pixels bruts :", round(acc_brut, 3))
+print("exactitude 5-ppv sur les 64 pixels bruts :", round(acc_brut, 3))
 ```
 <!--sortie-->
 ```text
- composantes  variance gardée  erreur relative  précision 5-ppv
-           2            0.285            0.715            0.603
-           5            0.545            0.455            0.888
-          10            0.738            0.262            0.937
-          20            0.894            0.106            0.959
-          30            0.959            0.041            0.962
-          40            0.988            0.012            0.961
-précision 5-ppv sur les 64 pixels bruts : 0.963
+ composantes  variance gardée  erreur relative  exactitude 5-ppv
+           2            0.285            0.715             0.603
+           5            0.545            0.455             0.888
+          10            0.738            0.262             0.937
+          20            0.894            0.106             0.959
+          30            0.959            0.041             0.962
+          40            0.988            0.012             0.961
+exactitude 5-ppv sur les 64 pixels bruts : 0.963
 ```
 
-![Gauche : variance cumulée des composantes principales des chiffres manuscrits et nombre de composantes nécessaires pour 80, 90, 95 et 99 %. Droite : précision d'un classifieur des 5 plus proches voisins selon le nombre de composantes gardées, comparée aux 64 pixels bruts.](figures/ch03-chiffres-pca.png)
+![Gauche : variance cumulée des composantes principales des chiffres manuscrits et nombre de composantes nécessaires pour 80, 90, 95 et 99 %. Droite : exactitude d'un classifieur des 5 plus proches voisins selon le nombre de composantes gardées, comparée aux 64 pixels bruts.](figures/ch03-chiffres-pca.png)
 
 ![Quatre lignes : six chiffres originaux, puis leur reconstruction avec 2, 10 et 30 composantes principales.](figures/ch03-chiffres-reconstruction.png)
 
-Trois lectures. **(i)** Il faut $13$ composantes pour garder $80\ \%$ de la variance, $21$ pour $90\ \%$, $29$ pour $95\ \%$ et $41$ pour $99\ \%$ : une compression par trois sans perte visible. **(ii)** L'erreur relative de reconstruction coïncide bien avec « un moins la variance gardée » (à $10$ composantes : $0{,}738$ de variance gardée et $0{,}262$ d'erreur, ce que dit Eckart–Young). **(iii)** Surtout, **l'information utile pour reconnaître un chiffre survit à la compression** : avec $20$ composantes, la précision d'un classifieur des 5 plus proches voisins est de $0{,}959$ contre $0{,}963$ sur les $64$ pixels bruts, alors qu'avec $2$ composantes elle tombe à $0{,}603$. Le graphique des reconstructions le montre : à $2$ composantes on devine à peine la forme, à $10$ on lit le chiffre, à $30$ on ne voit plus la différence.
+Trois lectures. **(i)** Il faut $13$ composantes pour garder $80\ \%$ de la variance, $21$ pour $90\ \%$, $29$ pour $95\ \%$ et $41$ pour $99\ \%$ : une compression par trois sans perte visible. **(ii)** L'erreur relative de reconstruction coïncide bien avec « un moins la variance gardée » (à $10$ composantes : $0{,}738$ de variance gardée et $0{,}262$ d'erreur, ce que dit Eckart–Young). **(iii)** Surtout, **l'information utile pour reconnaître un chiffre survit à la compression** : avec $20$ composantes, l'exactitude d'un classifieur des 5 plus proches voisins est de $0{,}959$ contre $0{,}963$ sur les $64$ pixels bruts, alors qu'avec $2$ composantes elle tombe à $0{,}603$. Le graphique des reconstructions le montre : à $2$ composantes on devine à peine la forme, à $10$ on lit le chiffre, à $30$ on ne voit plus la différence.
 
 ### 3.2.3 Quand la structure n'est pas linéaire : l'ACP à noyau
 
@@ -168,7 +168,7 @@ Xc, yc = make_circles(600, factor=0.3, noise=0.05, random_state=0)
 acp = PCA(2).fit_transform(Xc)
 kpca = KernelPCA(2, kernel="rbf", gamma=2).fit_transform(Xc)
 sep = {nom: round(LogisticRegression().fit(Zc[:, :1], yc).score(Zc[:, :1], yc), 3) for nom, Zc in [("ACP", acp), ("ACP à noyau", kpca)]}
-print("précision d'une séparation par seuil sur la 1re composante :", sep)
+print("exactitude d'une séparation par seuil sur la 1re composante :", sep)
 fig, ax = plt.subplots(1, 3, figsize=(10, 3.0))
 for a, M, titre in zip(ax, (Xc, acp, kpca), ("Données : deux cercles", "ACP : la 1re composante mélange tout", "ACP à noyau (gaussien, $\\gamma=2$)")):
     a.scatter(M[:, 0], M[:, 1], c=np.where(yc == 0, ORANGE, BLEU), s=8, alpha=0.8); a.set_title(titre, fontsize=9); a.grid(False)
@@ -176,21 +176,21 @@ plt.tight_layout(); save(fig, "ch03-kpca.png")
 ```
 <!--sortie-->
 ```text
-précision d'une séparation par seuil sur la 1re composante : {'ACP': 0.498, 'ACP à noyau': 1.0}
+exactitude d'une séparation par seuil sur la 1re composante : {'ACP': 0.498, 'ACP à noyau': 1.0}
 figure : ch03-kpca.png
 ```
 
 ```python hide-code
-print("précision d'une séparation par seuil sur la 1re composante :", sep)
+print("exactitude d'une séparation par seuil sur la 1re composante :", sep)
 ```
 <!--sortie-->
 ```text
-précision d'une séparation par seuil sur la 1re composante : {'ACP': 0.498, 'ACP à noyau': 1.0}
+exactitude d'une séparation par seuil sur la 1re composante : {'ACP': 0.498, 'ACP à noyau': 1.0}
 ```
 
 ![Deux cercles concentriques : les données, leur projection par ACP linéaire, puis par ACP à noyau gaussien, qui sépare les deux cercles le long de la première composante.](figures/ch03-kpca.png)
 
-Une séparation par un simple seuil sur la première composante a une précision de $0{,}498$ avec l'ACP (le hasard) et de $1{,}0$ avec l'ACP à noyau. Deux mises en garde : le paramètre $\gamma$ du noyau **décide** de ce que la méthode voit (trop grand, chaque point est isolé ; trop petit, le noyau devient presque linéaire) et il se règle par validation, comme n'importe quel hyperparamètre (section 1.5) ; et, contrairement à l'ACP, la **reconstruction** n'est pas directe (retrouver un point de l'espace d'origine à partir d'une position dans l'espace transformé est un problème d'« image réciproque » approchée).
+Une séparation par un simple seuil sur la première composante a une exactitude de $0{,}498$ avec l'ACP (le hasard) et de $1{,}0$ avec l'ACP à noyau. Deux mises en garde : le paramètre $\gamma$ du noyau **décide** de ce que la méthode voit (trop grand, chaque point est isolé ; trop petit, le noyau devient presque linéaire) et il se règle par validation, comme n'importe quel hyperparamètre (section 1.5) ; et, contrairement à l'ACP, la **reconstruction** n'est pas directe (retrouver un point de l'espace d'origine à partir d'une position dans l'espace transformé est un problème d'« image réciproque » approchée).
 
 ### 3.2.4 SVD tronquée : quand on ne peut pas centrer
 
@@ -224,13 +224,13 @@ La **factorisation non négative** (NMF, Lee et Seung, 1999) approche la matrice
 
 $$V\approx WH,\qquad W\ge0\ (n\times m),\quad H\ge0\ (m\times p),$$
 
-en minimisant $\|V-WH\|_F^2$. Chaque ligne de $H$ est une « partie » (un motif de base) ; chaque observation est une **somme** de parties pondérées par sa ligne de $W$. Les mises à jour multiplicatives de Lee et Seung, $H\leftarrow H\circ\dfrac{W^\top V}{W^\top WH}$ et $W\leftarrow W\circ\dfrac{VH^\top}{WHH^\top}$ (produit et quotient *terme à terme*), préservent la positivité et diminuent l'erreur à chaque pas.
+en minimisant $\|V-WH\|_F^2$. Chaque ligne de $H$ est une « partie » (un motif de base) ; chaque observation est une **somme** de parties pondérées par sa ligne de $W$. Les mises à jour multiplicatives de Lee et Seung, $H\leftarrow H\circ\dfrac{W^\top V}{W^\top WH}$ et $W\leftarrow W\circ\dfrac{VH^\top}{WHH^\top}$ (produit et quotient *terme à terme*), préservent la positivité et n'augmentent jamais l'erreur.
 
 ```python hide
 nmf = NMF(10, init="nndsvda", random_state=0, max_iter=400).fit(Xd)
 acc_nmf = cross_val_score(KNeighborsClassifier(5), nmf.transform(Xd), yd, cv=5).mean()
 acc_pca10 = cross_val_score(KNeighborsClassifier(5), PCA(10).fit_transform(Xd), yd, cv=5).mean()
-print("NMF 10 composantes : erreur de reconstruction", round(nmf.reconstruction_err_, 2), "| précision 5-ppv", round(acc_nmf, 3), "| ACP 10 composantes", round(acc_pca10, 3))
+print("NMF 10 composantes : erreur de reconstruction", round(nmf.reconstruction_err_, 2), "| exactitude 5-ppv", round(acc_nmf, 3), "| ACP 10 composantes", round(acc_pca10, 3))
 fig, ax = plt.subplots(2, 5, figsize=(7.4, 3.2))
 for a, comp, k in zip(ax.ravel(), nmf.components_, range(10)):
     a.imshow(comp.reshape(8, 8), cmap="gray_r"); a.set_title(f"partie {k + 1}", fontsize=8); a.set_xticks([]); a.set_yticks([]); a.grid(False)
@@ -238,16 +238,16 @@ plt.tight_layout(); save(fig, "ch03-nmf.png")
 ```
 <!--sortie-->
 ```text
-NMF 10 composantes : erreur de reconstruction 53.96 | précision 5-ppv 0.84 | ACP 10 composantes 0.937
+NMF 10 composantes : erreur de reconstruction 53.96 | exactitude 5-ppv 0.84 | ACP 10 composantes 0.937
 figure : ch03-nmf.png
 ```
 
 ```python hide-code
-print("NMF, 10 composantes : précision 5-ppv", round(acc_nmf, 3), "| ACP, 10 composantes :", round(acc_pca10, 3))
+print("NMF, 10 composantes : exactitude 5-ppv", round(acc_nmf, 3), "| ACP, 10 composantes :", round(acc_pca10, 3))
 ```
 <!--sortie-->
 ```text
-NMF, 10 composantes : précision 5-ppv 0.84 | ACP, 10 composantes : 0.937
+NMF, 10 composantes : exactitude 5-ppv 0.84 | ACP, 10 composantes : 0.937
 ```
 
 ![Les dix « parties » apprises par la factorisation non négative sur les chiffres manuscrits : chacune est un motif de traits que l'on additionne.](figures/ch03-nmf.png)
@@ -260,7 +260,7 @@ Dernière idée, qui surprend : pour réduire la dimension, **on peut projeter a
 
 > 📐 **Lemme de Johnson–Lindenstrauss (1984).** Pour tout $0<\varepsilon<1$ et tout ensemble de $n$ points de $\mathbb R^p$, il existe une application linéaire vers $\mathbb R^k$ avec
 > $$k\ \ge\ \frac{4\ln n}{\varepsilon^2/2-\varepsilon^3/3}$$
-> qui préserve toutes les distances à un facteur près : $(1-\varepsilon)\|\mathbf x-\mathbf y\|^2\le\|f(\mathbf x)-f(\mathbf y)\|^2\le(1+\varepsilon)\|\mathbf x-\mathbf y\|^2$ pour tous les couples. De plus, une projection gaussienne aléatoire convient avec une probabilité élevée.
+> qui préserve toutes les distances au carré à un facteur près : $(1-\varepsilon)\|\mathbf x-\mathbf y\|^2\le\|f(\mathbf x)-f(\mathbf y)\|^2\le(1+\varepsilon)\|\mathbf x-\mathbf y\|^2$ pour tous les couples. De plus, une projection gaussienne aléatoire convient avec une probabilité élevée.
 
 *Idée de la démonstration.* Pour un vecteur fixe $\mathbf u$ et $R$ gaussienne, $\|R\mathbf u\|^2/\|\mathbf u\|^2$ suit la loi $\chi^2_k/k$, d'espérance $1$ et de variance $2/k$ : elle se **concentre** autour de $1$ quand $k$ grandit, avec une queue exponentielle. On applique ensuite une **borne de l'union** sur les $n(n-1)/2$ différences $\mathbf x_i-\mathbf x_j$ : si la probabilité d'erreur de chacune est de l'ordre de $n^{-2}$, la probabilité qu'une seule échoue reste faible, ce qui impose $k$ de l'ordre de $\ln n/\varepsilon^2$.
 
@@ -317,7 +317,7 @@ bornes de la bibliothèque (n = 1797) : epsilon 0,5 -> 359 | epsilon 0,2 -> 1729
 
 ![Rapport entre la distance après et avant projection aléatoire, pour 1 797 chiffres et des projections de dimension $k$ de 5 à 200 : les boîtes se resserrent autour de 1 quand $k$ augmente.](figures/ch03-jl.png)
 
-La borne théorique exige $k\ge359$ pour $\varepsilon=0{,}5$ et $k\ge1\,729$ pour $\varepsilon=0{,}2$, c'est-à-dire **plus que les 64 pixels d'origine** : elle n'est utile qu'en très grande dimension. Dans la pratique, la conservation est bien meilleure : avec $k=40$, $95{,}0\ \%$ des distances sont conservées à $\pm20\ \%$, avec $k=64$ $98{,}7\ \%$, et avec $k=200$ toutes. La moyenne des rapports est légèrement inférieure à $1$ (entre $0{,}94$ et $0{,}98$ selon $k$) : c'est la distance, et non son carré, qui est mesurée, et l'inégalité de Jensen fait $\mathbb E\sqrt X\le\sqrt{\mathbb EX}$.
+La borne théorique exige $k\ge359$ pour $\varepsilon=0{,}5$ et $k\ge1\,729$ pour $\varepsilon=0{,}2$, c'est-à-dire **plus que les 64 pixels d'origine** : elle n'est utile qu'en très grande dimension. Dans la pratique, la conservation est bien meilleure : avec $k=40$, $95{,}0\ \%$ des distances sont conservées à $\pm20\ \%$, avec $k=64$ $98{,}7\ \%$, et avec $k=200$ pratiquement toutes. La moyenne des rapports est légèrement inférieure à $1$ (entre $0{,}94$ et $0{,}98$ selon $k$), pour deux raisons. C'est la distance, et non son carré, qui est mesurée, et l'inégalité de Jensen donne $\mathbb E\sqrt X\le\sqrt{\mathbb EX}$ ; cet effet, d'environ $1/(4k)$, ne compte que pour les petits $k$. Le reste est dû au hasard : toutes les paires partagent la même matrice $R$, leurs rapports s'écartent donc ensemble, et un autre tirage de $R$ peut donner une moyenne supérieure à $1$.
 
 > 💡 **Quand les projections aléatoires servent-elles ?** Quand $p$ est énorme (dizaines de milliers de colonnes), parce qu'elles sont **instantanées**, ne dépendent d'aucune donnée (on peut projeter un nouveau point sans ré-ajuster), et conservent les distances nécessaires aux méthodes de voisinage. Pour comprendre des données de dimension modérée, l'ACP reste préférable : elle choisit les directions **qui comptent**.
 
@@ -327,7 +327,7 @@ Il n'existe pas de règle universelle ; on combine trois indices.
 
 1. **La variance gardée** : un seuil (80 %, 90 %, 95 %) ou un coude sur le graphique cumulé. Rapide, mais le seuil est arbitraire.
 2. **La reconstruction** : l'erreur relative de reconstruction vaut un moins la variance gardée (Eckart–Young) ; on la compare à ce qu'on tolère.
-3. **L'utilité en aval** : on mesure la performance de la tâche finale (la précision d'un classifieur, la qualité d'un regroupement) en fonction du nombre de dimensions, **par validation croisée** (section 1.2), et on s'arrête quand elle plafonne. Sur les chiffres, la précision plafonne vers $20$ composantes : c'est le critère qui compte, parce qu'il mesure ce qu'on veut en faire.
+3. **L'utilité en aval** : on mesure la performance de la tâche finale (l'exactitude d'un classifieur, la qualité d'un regroupement) en fonction du nombre de dimensions, **par validation croisée** (section 1.2), et on s'arrête quand elle plafonne. Sur les chiffres, l'exactitude plafonne vers $20$ composantes : c'est le critère qui compte, parce qu'il mesure ce qu'on veut en faire.
 
 Le volume II (section 3.1.6) mentionne aussi l'analyse parallèle, qui compare les valeurs propres à celles de données sans structure : c'est la même logique de « référence sans structure » que celle de 3.1.3.
 
@@ -418,7 +418,7 @@ ouverture e-mail  0.39  0.16  0.46
 promos reçues     0.21  0.57  0.14
 ```
 
-![Cercle des corrélations de l'ACP sur les sept variables de comportement : la première composante oppose récence et activité, la deuxième regroupe les variables liées aux promotions.](figures/ch03-acp-boutique.png)
+![Directions des sept variables de comportement dans le plan des deux premières composantes principales : la première oppose récence et activité, la deuxième regroupe les variables liées aux promotions.](figures/ch03-acp-boutique.png)
 
 La première composante ($37\ \%$ de la variance) oppose la **récence** à l'**activité** (nombre de commandes, montant, ouverture des e-mails) : c'est un axe « client actif contre client endormi ». La deuxième ($27\ \%$) regroupe `part_achats_promo` et `nb_promos_recues_12m` : un axe « sensibilité aux promotions ». Garder $4$ composantes ($85{,}7\ \%$ de la variance) donne un ARI de $0{,}502$ avec la vérité cachée, contre $0{,}487$ avec les $7$ variables : la réduction **ne détruit pas** la structure et la débruite même un peu. Avec seulement $2$ composantes, on retombe à $0{,}480$. La leçon : la réduction n'est pas neutre, et son effet se **mesure** avec les mêmes épreuves que la classification (3.1), au lieu de se supposer.
 

@@ -112,7 +112,7 @@ print("AP à la main :", round(float(ap_main), 4), "| scikit-learn :", round(flo
 AP à la main : 0.6463 | scikit-learn : 0.6463
 ```
 
-**Étape 4 : le nombre d'alertes optimal dépend du coût de vérification.** On suppose qu'une fraude manquée coûte le montant de la commande et qu'une vérification coûte `revue` euros.
+**Étape 4 : le nombre d'alertes optimal dépend du coût de vérification.** On suppose qu'une fraude manquée coûte le montant de la commande et qu'une vérification coûte `revue` dollars.
 
 ```python
 def courbe_cout(score, revue):
@@ -121,21 +121,21 @@ def courbe_cout(score, revue):
     return manque + revue * np.arange(1, len(ordre) + 1)
 
 cout_sans = (y_test * montant_test).sum()
-print("coût sans aucune alerte :", round(float(cout_sans)), "€")
+print("coût sans aucune alerte :", round(float(cout_sans)), "$")
 for revue in (1, 4, 10, 25):
     c = courbe_cout(score_gbm, revue); n_opt = int(c.argmin() + 1)
-    print(f"vérification à {revue:2d} € : optimum à {n_opt:4d} alertes, coût {c[n_opt - 1]:7.0f} €, gain {100 * (1 - c[n_opt - 1] / cout_sans):.0f} %")
+    print(f"vérification à {revue:2d} $ : optimum à {n_opt:4d} alertes, coût {c[n_opt - 1]:7.0f} $, gain {100 * (1 - c[n_opt - 1] / cout_sans):.0f} %")
 ```
 <!--sortie-->
 ```text
-coût sans aucune alerte : 14404 €
-vérification à  1 € : optimum à 1569 alertes, coût    2853 €, gain 80 %
-vérification à  4 € : optimum à  461 alertes, coût    4453 €, gain 69 %
-vérification à 10 € : optimum à  175 alertes, coût    6260 €, gain 57 %
-vérification à 25 € : optimum à  175 alertes, coût    8885 €, gain 38 %
+coût sans aucune alerte : 14404 $
+vérification à  1 $ : optimum à 1569 alertes, coût    2853 $, gain 80 %
+vérification à  4 $ : optimum à  461 alertes, coût    4453 $, gain 69 %
+vérification à 10 $ : optimum à  175 alertes, coût    6260 $, gain 57 %
+vérification à 25 $ : optimum à  175 alertes, coût    8885 $, gain 38 %
 ```
 
-**Lecture.** Plus la vérification est chère, moins il faut d'alertes et plus le gain par rapport à l'absence de détecteur diminue : l'optimum passe de 1 569 alertes (vérification à 1 €) à 461 (à 4 €), puis à 175 alertes pour une vérification à 10 € **et** à 25 € (le même nombre : au-delà de la 175e alerte, les fraudes deviennent trop rares dans la liste pour que la décision dépende de la valeur exacte du coût dans cette fourchette). La règle sous-jacente est simple : **une alerte supplémentaire vaut la peine tant que (probabilité de fraude de la commande) × (montant moyen d'une fraude) est supérieur au coût de vérification** (exercice 6.4).
+**Lecture.** Plus la vérification est chère, moins il faut d'alertes et plus le gain par rapport à l'absence de détecteur diminue : l'optimum passe de 1 569 alertes (vérification à 1 \$) à 461 (à 4 \$), puis à 175 alertes pour une vérification à 10 \$ **et** à 25 \$ (le même nombre : au-delà de la 175e alerte, les fraudes deviennent trop rares dans la liste pour que la décision dépende de la valeur exacte du coût dans cette fourchette). La règle sous-jacente est simple : **une alerte supplémentaire vaut la peine tant que (probabilité de fraude de la commande) × (montant moyen d'une fraude) est supérieur au coût de vérification** (exercice 6.4).
 
 ### Application 6.2 — z-score, Mahalanobis et masquage (section 6.2.1 et 6.2.2)
 
@@ -175,7 +175,7 @@ robuste (MAD)    {'AUC': 0.89, 'AP': 0.296, 'precision': 0.317, 'rappel1': 0.568
 robuste (repli)  {'AUC': 0.93, 'AP': 0.331, 'precision': 0.317, 'rappel1': 0.222, 'rappel2': 0.6}
 ```
 
-**Lecture.** Les trois variantes ne trouvent pas les mêmes fraudes : regardez les deux colonnes `rappel1` et `rappel2`. La variante qui ignore la variable à MAD nul (le nombre de commandes des dernières 24 heures) manque presque toutes les prises de contrôle (type 2), signées justement par des rafales de commandes.
+**Lecture.** Les trois variantes ne trouvent pas les mêmes fraudes : regardez les deux colonnes `rappel1` et `rappel2`. La variante qui ignore la variable à MAD nul (le nombre de commandes des dernières 24 heures) manque la plupart des prises de contrôle (type 2), signées justement par des rafales de commandes.
 
 **Étape 3 : la distance de Mahalanobis, calculée deux fois.** À la main avec l'inverse de la matrice de covariance, puis avec `scikit-learn`. Les deux calculs ne diffèrent que par la convention de la covariance (`np.cov` divise par $n-1$, `EmpiricalCovariance` par $n$), c'est-à-dire d'un facteur $n/(n-1)$ très proche de 1 :
 
@@ -262,7 +262,7 @@ variables brutes
 k choisi : 30
 ```
 
-**Lecture.** La validation retient $k=30$ (AP de 0,400 ; $k=100$ donne 0,399) et le jeu de test classe les réglages dans le même ordre. Autre résultat : sur les **variables brutes**, les voisins font mieux pour tous les $k$ (0,511 pour $k=30$ contre 0,460 avec la standardisation). Une hypothèse explique cet écart : la standardisation multiplie les deux variables binaires (IP étrangère, appareil inconnu), d'écart-type 0,20 et 0,30, par 5 et 3,3, alors que les variables continues, d'écart-type voisin de 1, ne bougent presque pas. Vérifions-la en ne standardisant **que** les variables continues :
+**Lecture.** La validation retient $k=30$ (AP de 0,400 ; $k=100$ donne 0,399) et le jeu de test classe les réglages dans le même ordre. Autre résultat : sur les **variables brutes**, les voisins font mieux pour tous les $k$ (0,511 pour $k=30$ contre 0,460 avec la standardisation). Une hypothèse explique cet écart : la standardisation multiplie les deux variables binaires (IP étrangère, appareil inconnu), d'écart-type 0,20 et 0,30, par 5 et 3,3, alors que les autres variables, d'écart-type compris entre 0,56 et 1,22, changent beaucoup moins. Vérifions-la en ne standardisant **que** les variables continues :
 
 ```python
 binaires = [list(X.columns).index(c) for c in ("ip_different", "appareil_inconnu")]
@@ -492,8 +492,6 @@ for h in ((5,), (16, 8, 16)):
 
 **Lecture.** Au bout des 100 itérations permises, la perte de l'autoencodeur (6, 3, 6) ne diminue presque plus (0,2699 contre 0,2710 dix itérations plus tôt). Et laisser 400 itérations aux deux architectures les moins bonnes ne change **pas** leur précision moyenne (0,117 dans les deux cas pour (5,) ; 0,116 puis 0,118 pour (16, 8, 16)) : l'instabilité observée dans le livre ne vient donc pas d'un entraînement trop court. Chaque réseau converge vers une solution qui dépend de son initialisation.
 
-**Choix sur la validation (étape 4).** Le comité de trois réseaux (6, 3, 6) l'emporte nettement sur les deux autres architectures, à la fois sur la validation (0,452 contre 0,241 et 0,183) et sur le test (0,484 contre 0,256 et 0,201) : la validation désigne la bonne architecture.
-
 **Étape 4 : choisir l'architecture sur le jeu de validation.** La procédure du livre en miniature : trois architectures, trois graines, comité de trois réseaux ; on choisit sur la validation, on juge sur le test.
 
 ```python
@@ -519,11 +517,13 @@ print("architecture choisie sur la validation :", choix)
 architecture choisie sur la validation : (6, 3, 6)
 ```
 
+**Lecture.** Le comité de trois réseaux (6, 3, 6) l'emporte nettement sur les deux autres architectures, à la fois sur la validation (0,452 contre 0,241 et 0,183) et sur le test (0,484 contre 0,256 et 0,201) : la validation désigne la bonne architecture.
+
 ### Application 6.6 — Trier les alertes : combiner les détecteurs (section 6.4.5)
 
-**Objectif.** Comparer ce que trouvent trois détecteurs de familles différentes, tester des combinaisons, utiliser les scores non supervisés comme **variables d'un modèle supervisé**, et traduire le tout en euros.
+**Objectif.** Comparer ce que trouvent trois détecteurs de familles différentes, tester des combinaisons, utiliser les scores non supervisés comme **variables d'un modèle supervisé**, et traduire le tout en dollars.
 
-**Étape 1 : trois détecteurs, ajustés sans étiquette sur l'échantillon de référence.** Les distances aux voisins, la forêt d'isolement et un comité de trois autoencodeurs (6, 3, 6). Comme aucun n'a vu les commandes du jeu de validation, on peut y calculer leurs scores sans biais.
+**Étape 1 : trois détecteurs, ajustés sans étiquette sur l'échantillon de référence.** Les distances aux voisins, la forêt d'isolement et un comité de quatre autoencodeurs (6, 3, 6). Comme aucun n'a vu les commandes du jeu de validation, on peut y calculer leurs scores sans biais.
 
 ```python
 from sklearn.ensemble import IsolationForest
@@ -561,7 +561,7 @@ voisins    et autoencodeur  : 119 alertes communes, Jaccard = 0.49
 isolement  et autoencodeur  :  85 alertes communes, Jaccard = 0.31
 ```
 
-**Lecture.** Les voisins et la forêt d'isolement se recouvrent beaucoup (133 alertes communes sur 180, Jaccard de 0,59) : ils voient en grande partie les mêmes fraudes, les combiner n'ajoutera pas grand-chose. La forêt d'isolement et l'autoencodeur se recouvrent beaucoup moins (85 alertes communes, Jaccard de 0,31) : ils sont plus complémentaires.
+**Lecture.** Les voisins et la forêt d'isolement se recouvrent beaucoup (133 alertes communes sur 180, Jaccard de 0,59) : ils signalent en grande partie les mêmes commandes, les combiner n'ajoutera pas grand-chose. La forêt d'isolement et l'autoencodeur se recouvrent beaucoup moins (85 alertes communes, Jaccard de 0,31) : ils sont plus complémentaires.
 
 **Étape 3 : des combinaisons.** Moyenne des rangs de deux ou trois détecteurs, ou maximum des rangs (une alerte dès qu'un détecteur la juge très suspecte).
 
@@ -624,11 +624,11 @@ sur le jeu de test : {'AUC': 0.957, 'AP': 0.655, 'precision': 0.511, 'rappel1': 
 
 **Lecture.** La validation croisée est claire : **les trois scores n'aident pas** le modèle supervisé (précision moyenne de 0,426 avec les scores contre 0,537 sans, à profondeur libre ; 0,498 contre 0,595 avec des arbres de profondeur 3). On retient donc les variables seules avec des arbres de profondeur 3, qui obtiennent 0,655 sur le jeu de test, soit autant que le modèle du livre entraîné sur les 42 000 commandes (0,646) alors qu'ici il n'en a vu que 32 000. Pourquoi les scores n'apportent-ils rien ? Une explication plausible, que nous n'avons pas testée, est qu'ils sont des fonctions des mêmes dix variables, que le gradient boosting exploite déjà directement, et que trois variables de plus augmentent le risque de sur-ajustement avec seulement 246 fraudes pour apprendre. Retenez la **méthode** (régler par validation croisée avant de regarder le test) plus que le résultat.
 
-**Étape 5 : en euros.** Pour chaque méthode, le coût total au budget de 180 alertes (fraudes manquées plus 4 € par vérification), en pourcentage du coût sans détecteur :
+**Étape 5 : en dollars.** Pour chaque méthode, le coût total au budget de 180 alertes (fraudes manquées plus 4 \$ par vérification), et l'économie en pourcentage du coût sans détecteur :
 
 ```python
 sans = (y_test * montant_test).sum()
-ligne = lambda nom, s: f"{nom:34s} {courbe_cout(s, 4.0)[budget - 1]:7.0f} €  ({100 * (1 - courbe_cout(s, 4.0)[budget - 1] / sans):3.0f} % d'économie)"
+ligne = lambda nom, s: f"{nom:34s} {courbe_cout(s, 4.0)[budget - 1]:7.0f} $  ({100 * (1 - courbe_cout(s, 4.0)[budget - 1] / sans):3.0f} % d'économie)"
 for nom, s_ in [("gradient boosting (apprentissage)", score_gbm), ("GBM choisi par validation croisée", score_sup),
                 ("voisins", s_test["voisins"]), ("forêt d'isolement", s_test["isolement"]), ("autoencodeur (comité de 4)", s_test["autoencodeur"]),
                 ("rang moyen (3)", combos["rang moyen (3)"])]:
@@ -636,12 +636,12 @@ for nom, s_ in [("gradient boosting (apprentissage)", score_gbm), ("GBM choisi p
 ```
 <!--sortie-->
 ```text
-gradient boosting (apprentissage)     5230 €  ( 64 % d'économie)
-GBM choisi par validation croisée     6018 €  ( 58 % d'économie)
-voisins                               8932 €  ( 38 % d'économie)
-forêt d'isolement                    10205 €  ( 29 % d'économie)
-autoencodeur (comité de 4)            6572 €  ( 54 % d'économie)
-rang moyen (3)                        8697 €  ( 40 % d'économie)
+gradient boosting (apprentissage)     5230 $  ( 64 % d'économie)
+GBM choisi par validation croisée     6018 $  ( 58 % d'économie)
+voisins                               8932 $  ( 38 % d'économie)
+forêt d'isolement                    10205 $  ( 29 % d'économie)
+autoencodeur (comité de 4)            6572 $  ( 54 % d'économie)
+rang moyen (3)                        8697 $  ( 40 % d'économie)
 ```
 
 ## Exercices
@@ -660,11 +660,11 @@ Une boutique reçoit 0,5 % de commandes frauduleuses. Un détecteur retrouve 90 
 
 ### Exercice 6.4 ⭐⭐ — Combien d'alertes traiter ? (section 6.1.6)
 
-Une fraude manquée coûte en moyenne 70 € ; une vérification coûte 5 €. Sur un jeu de 100 fraudes, un détecteur en retrouve 40 dans ses 100 premières alertes, 60 dans les 200 premières, 70 dans les 300, 75 dans les 400 et 78 dans les 500. (a) Calculez le coût total pour chaque nombre d'alertes. (b) À partir de quelle précision marginale une alerte supplémentaire cesse-t-elle de valoir la peine ? Vérifiez-le sur les tranches de 100 alertes.
+Une fraude manquée coûte en moyenne 70 \$ ; une vérification coûte 5 \$. Sur un jeu de 100 fraudes, un détecteur en retrouve 40 dans ses 100 premières alertes, 60 dans les 200 premières, 70 dans les 300, 75 dans les 400 et 78 dans les 500. (a) Calculez le coût total pour chaque nombre d'alertes. (b) À partir de quelle précision marginale une alerte supplémentaire cesse-t-elle de valoir la peine ? Vérifiez-le sur les tranches de 100 alertes.
 
 ### Exercice 6.5 ⭐ — z-score classique contre z-score robuste (section 6.2.1)
 
-Les montants (en €) d'un compte sont 20, 22, 21, 19, 23, 20, 21, 22 et 95. Calculez le z-score de 95 avec la moyenne et l'écart-type, puis avec la médiane et le MAD. Lequel signale la commande ?
+Les montants (en \$) d'un compte sont 20, 22, 21, 19, 23, 20, 21, 22 et 95. Calculez le z-score de 95 avec la moyenne et l'écart-type, puis avec la médiane et le MAD. Lequel signale la commande ?
 
 ### Exercice 6.6 ⭐⭐ — Mahalanobis à la main (section 6.2.2)
 
@@ -744,8 +744,8 @@ précision : 0.184 | taux de fausses alertes pour 50 % : 0.0045
 | 400 | 75 | 25 | 1 750 | 2 000 | **3 750** |
 | 500 | 78 | 22 | 1 540 | 2 500 | **4 040** |
 
-Le minimum est à **300 alertes** (3 600 €).
-(b) Une alerte supplémentaire rapporte, en moyenne, $p\times70$ € (où $p$ est la probabilité qu'elle soit une vraie fraude) et coûte 5 € : elle vaut la peine si $p>5/70\approx\mathbf{7{,}1\ \%}$. Les tranches : de 200 à 300, 10 fraudes de plus pour 100 alertes, $p=10\ \%>7{,}1\ \%$ : on continue ; de 300 à 400, 5 fraudes de plus, $p=5\ \%<7{,}1\ \%$ : on s'arrête. L'optimum est bien à 300.
+Le minimum est à **300 alertes** (3 600 \$).
+(b) Une alerte supplémentaire rapporte, en moyenne, $p\times70$ \$ (où $p$ est la probabilité qu'elle soit une vraie fraude) et coûte 5 \$ : elle vaut la peine si $p>5/70\approx\mathbf{7{,}1\ \%}$. Les tranches : de 200 à 300, 10 fraudes de plus pour 100 alertes, $p=10\ \%>7{,}1\ \%$ : on continue ; de 300 à 400, 5 fraudes de plus, $p=5\ \%<7{,}1\ \%$ : on s'arrête. L'optimum est bien à 300.
 
 ### Corrigé 6.5
 
@@ -767,7 +767,7 @@ Avec $\rho=0{,}6$ : $\Sigma^{-1}=\dfrac1{1-0{,}36}\begin{pmatrix}1&-0{,}6\\-0{,}
 - $B=(1,-1)$ : $\dfrac{1+1{,}2+1}{0{,}64}=\dfrac{3{,}2}{0{,}64}=\mathbf{5{,}0}$ (euclidienne² : 2) ;
 - $C=(2,0)$ : $\dfrac{4}{0{,}64}=\mathbf{6{,}25}$ (euclidienne² : 4).
 
-Seul $C$ dépasse 5,99. $A$ et $B$ sont à la même distance euclidienne, mais $B$ va à contre-courant de la corrélation positive et sa distance de Mahalanobis est quatre fois supérieure à celle de $A$ ; $B$ reste pourtant sous le seuil, et $C$, simplement plus éloigné du centre, le franchit.
+Seul $C$ dépasse 5,99. $A$ et $B$ sont à la même distance euclidienne, mais $B$ va à contre-courant de la corrélation positive et sa distance de Mahalanobis au carré est quatre fois celle de $A$ ; $B$ reste pourtant sous le seuil, et $C$, simplement plus éloigné du centre, le franchit.
 
 ```python
 S = np.array([[1, 0.6], [0.6, 1]])

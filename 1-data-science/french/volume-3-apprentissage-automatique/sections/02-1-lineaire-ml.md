@@ -12,7 +12,7 @@ $$m=y\,f(x).$$
 
 Une marge positive signifie « bien classé » (le score et la réalité ont le même signe) ; plus elle est grande, plus le modèle est sûr de lui à raison ; une marge négative est une erreur, d'autant plus grave qu'elle est grande en valeur absolue.
 
-Une **fonction de perte** attribue un coût à chaque marge. Le coût qui nous intéresse vraiment est le **0-1** : 1 si l'on se trompe, 0 sinon. Hélas, il est plat presque partout (sa pente est nulle) et il saute en $m=0$ : on ne sait pas le minimiser avec une descente de gradient. On le remplace donc par un **substitut convexe** qui le majore :
+Une **fonction de perte** attribue un coût à chaque marge. Le coût qui nous intéresse vraiment est le **0-1** : 1 si l'on se trompe, 0 sinon. Hélas, il est plat presque partout (sa pente est nulle) et il saute en $m=0$ : on ne sait pas le minimiser avec une descente de gradient. On le remplace donc par un **substitut convexe** qui le majore (pour la perte logistique, après division par $\ln2$, ce qui ne change pas le minimum) :
 
 | Perte | Formule en fonction de la marge $m$ | Usage typique |
 |---|---|---|
@@ -45,7 +45,7 @@ style.save(fig, "ch02-pertes.png")
 figure : ch02-pertes.png
 ```
 
-![Quatre fonctions de perte en fonction de la marge. La perte 0-1 est un escalier ; les trois autres la majorent et sont convexes, donc minimisables par descente de gradient.](figures/ch02-pertes.png)
+![Quatre fonctions de perte en fonction de la marge. La perte 0-1 est un escalier ; les trois autres sont convexes, donc minimisables par descente de gradient.](figures/ch02-pertes.png)
 
 ```python hide-code
 m = np.array([-2.0, -1.0, 0.0, 1.0, 2.0])
@@ -77,7 +77,7 @@ $$L(w,b)=-\frac1n\sum_{i=1}^n\Bigl[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Bigr].$$
 > $$\frac{\partial\ell}{\partial f}=-\frac{y}{\sigma}\,\sigma(1-\sigma)+\frac{1-y}{1-\sigma}\,\sigma(1-\sigma)=-y(1-\sigma)+(1-y)\sigma=\sigma(f)-y=p-y.$$
 > Par la règle de la chaîne, $f=w^\top x+b$ donne
 > $$\nabla_wL=\frac1n\sum_i(p_i-y_i)\,x_i,\qquad \frac{\partial L}{\partial b}=\frac1n\sum_i(p_i-y_i).$$
-> L'**erreur de prédiction** $p_i-y_i$ pondère chaque client : un client que l'on prédit à 0,9 alors qu'il n'est pas parti ($y=0$) tire fort le modèle vers le bas ; un client bien prédit ($p_i\approx y_i$) ne le tire presque pas. Le Hessien, $\frac1nX^\top\operatorname{diag}\bigl(p_i(1-p_i)\bigr)X$, est semi-défini positif : la perte est **convexe**, elle n'a **qu'un seul** minimum, et la descente de gradient le trouve. (On retrouve ici les équations du maximum de vraisemblance du volume II ; la différence est que l'on cherche maintenant à les *résoudre par un algorithme*, sans formule fermée.)
+> L'**erreur de prédiction** $p_i-y_i$ pondère chaque client : un client que l'on prédit à 0,9 alors qu'il n'est pas parti ($y=0$) tire fort le modèle vers le bas ; un client bien prédit ($p_i\approx y_i$) ne le tire presque pas. Le Hessien, $\frac1nX^\top\operatorname{diag}\bigl(p_i(1-p_i)\bigr)X$, est semi-défini positif : la perte est **convexe**, elle n'a **aucun minimum local trompeur**, et la descente de gradient se dirige vers le minimum global. (On retrouve ici les équations du maximum de vraisemblance du volume II ; la différence est que l'on cherche maintenant à les *résoudre par un algorithme*, sans formule fermée.)
 
 ### 2.1.3 La descente de gradient : un pas à la main
 
@@ -115,11 +115,11 @@ NUM perte_avant_pas 0.6931471805599453
 NUM perte_apres_pas 0.39576454603606187
 ```
 
-La perte passe de 0,693 à 0,396 : un seul pas a déjà nettement amélioré le modèle. Répétés des centaines de fois, ces pas convergent vers le minimum. Dans la **descente de gradient stochastique** (SGD), on ne calcule pas le gradient sur tous les clients mais sur un petit paquet tiré au hasard (un *mini-lot*) : chaque pas est bruité, mais il est $n/\text{taille du lot}$ fois moins cher, ce qui rend l'apprentissage possible sur des millions de lignes. C'est la méthode d'entraînement de presque tous les modèles à grande échelle, des modèles linéaires aux réseaux de neurones.
+La perte passe de 0,693 à 0,396 : un seul pas a déjà nettement amélioré le modèle. Répétés des centaines de fois, ces pas rapprochent toujours plus la perte de son minimum. (Ici, un seuil sur $x$ sépare parfaitement les deux classes : la perte tend vers 0 et $w$ grandit sans limite, sauf si la pénalité de la section 2.1.5 le retient.) Dans la **descente de gradient stochastique** (SGD), on ne calcule pas le gradient sur tous les clients mais sur un petit paquet tiré au hasard (un *mini-lot*) : chaque pas est bruité, mais il est $n/\text{taille du lot}$ fois moins cher, ce qui rend l'apprentissage possible sur des millions de lignes. C'est la méthode d'entraînement de presque tous les modèles à grande échelle, des modèles linéaires aux réseaux de neurones.
 
 ### 2.1.4 Pourquoi il faut mettre les variables à l'échelle
 
-Sur nos données, la **récence** s'exprime en jours (de 0 à 365), le **nombre de commandes** est de l'ordre de la dizaine, le taux d'ouverture des courriels est entre 0 et 1. Une descente de gradient sur de telles variables brutes est un cauchemar : le gradient est dominé par la variable aux grandes valeurs, et le pas $\eta$ qui évite l'explosion pour celle-là est ridiculement petit pour les autres.
+Sur nos données, la **récence** s'exprime en jours (de 0 à 365), le **nombre de commandes** est le plus souvent de quelques unités, le taux d'ouverture des courriels est entre 0 et 1. Une descente de gradient sur de telles variables brutes est un cauchemar : le gradient est dominé par la variable aux grandes valeurs, et le pas $\eta$ qui évite l'explosion pour celle-là est ridiculement petit pour les autres.
 
 Formellement, la vitesse de convergence dépend du **conditionnement** $\kappa$, le rapport entre la plus grande et la plus petite valeur propre du Hessien de la perte au voisinage du minimum : pour une perte quadratique, l'erreur est multipliée par $\frac{\kappa-1}{\kappa+1}$ à chaque pas au mieux. Plus $\kappa$ est grand, plus la descente zigzague.
 
@@ -168,7 +168,7 @@ ax.plot(np.arange(1, 401), h_std - perte_opt, color=BLEU, lw=2.2)
 ax.set_yscale("log")
 ax.set_xlabel("itération de la descente de gradient")
 ax.set_ylabel("écart à la perte minimale (échelle log)")
-ax.text(260, (h_brut - perte_opt)[260] * 1.5, "variables brutes\n(pas maximal stable)", color=ORANGE, fontsize=9, ha="left")
+ax.text(260, (h_brut - perte_opt)[260] * 0.12, "variables brutes\n(pas maximal stable)", color=ORANGE, fontsize=9, ha="left")
 ax.text(120, (h_std - perte_opt)[120] * 3.0, "variables standardisées", color=BLEU, fontsize=9, ha="left")
 ax.set_title("La même descente de gradient, avec et sans mise à l'échelle")
 style.save(fig, "ch02-gradient-echelle.png")
@@ -184,7 +184,7 @@ NUM kappa_std 13.579850952663138
 figure : ch02-gradient-echelle.png
 ```
 
-Sur un modèle à deux variables seulement (la récence et le nombre de commandes), le conditionnement du Hessien est d'environ 377 486 avec les variables brutes, et de 13,6 une fois les variables **standardisées** (moyenne 0, écart-type 1). Le graphique montre la conséquence : avec le plus grand pas de la grille pour lequel la perte décroît sans osciller (0,000), la perte vaut encore 0,50 après 400 itérations (le minimum est 0,342), tandis que la descente sur variables standardisées atteint 0,342, soit le minimum à quelques millièmes près.
+Sur un modèle à deux variables seulement (la récence et le nombre de commandes), le conditionnement du Hessien est d'environ 377 486 avec les variables brutes, et de 13,6 une fois les variables **standardisées** (moyenne 0, écart-type 1). Le graphique montre la conséquence : avec le plus grand pas de la grille pour lequel la perte décroît sans osciller (0,0003), la perte vaut encore 0,50 après 400 itérations (le minimum est 0,342), tandis que la descente sur variables standardisées atteint 0,342, soit le minimum à environ un millionième près.
 
 ![Écart à la perte minimale au fil des itérations, pour la même descente de gradient. Orange : variables brutes (le pas doit rester minuscule). Bleu : variables standardisées.](figures/ch02-gradient-echelle.png)
 

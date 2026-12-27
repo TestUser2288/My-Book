@@ -374,7 +374,7 @@ gradient boosting : AUC test 0.8996, IC95 [0.8829 0.9137]
 
 ### Application 1.8 — Grille, recherche aléatoire et Optuna (section 1.5)
 
-**Objectif.** Comparer trois stratégies de réglage d'un gradient boosting, avec un budget de 20 essais, sur un sous-échantillon de 3 000 clients.
+**Objectif.** Comparer trois stratégies de réglage d'un gradient boosting, avec un budget d'au plus 20 essais, sur un sous-échantillon de 3 000 clients.
 
 ```python
 import optuna

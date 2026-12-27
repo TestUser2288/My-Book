@@ -21,7 +21,7 @@ La difficulté change de nature. Quand il n'y a pas de bonne réponse à vérifi
 
 Deux jeux de données, de natures opposées, servent de fil conducteur.
 
-- **Les clients de la boutique** (`donnees/clients_ml.csv`, 12 000 clients, **simulés**). Nous retenons sept variables de comportement : `age`, `nb_commandes_12m`, `montant_12m` (en logarithme, car très asymétrique), `recence_jours`, `part_achats_promo`, `taux_ouverture_email` et `nb_promos_recues_12m`. Le fichier contient aussi une variable `segment_vrai` : la **classe latente** qui a servi à fabriquer les comportements (quatre types : occasionnels, fidèles, chasseurs de promotions, grands paniers). Nous la gardons **de côté**, comme un examinateur garde le corrigé : elle servira à juger les méthodes en 3.1.6, mais aucune méthode ne la voit. Dans la vie réelle, cette vérité n'existe pas ; ici, elle nous permet de mesurer ce que valent nos critères.
+- **Les clients de la boutique** (`donnees/clients_ml.csv`, 12 000 clients, **simulés**). Nous retenons sept variables de comportement : `age`, `nb_commandes_12m`, `montant_12m` (en logarithme, car très asymétrique), `recence_jours`, `part_achats_promo`, `taux_ouverture_email` et `nb_promos_recues_12m`. Le fichier contient aussi une variable `segment_vrai` : la **classe latente** qui a servi à fabriquer les comportements (quatre types : occasionnels, fidèles, chasseurs de promotions, grands paniers). Nous la gardons **de côté**, comme un examinateur garde le corrigé : elle servira à juger les méthodes en 3.1.5, mais aucune méthode ne la voit. Dans la vie réelle, cette vérité n'existe pas ; ici, elle nous permet de mesurer ce que valent nos critères.
 - **Les chiffres manuscrits** (`load_digits` de scikit-learn, **réel**, intégré à la bibliothèque : 1 797 images de 8 × 8 pixels, donc 64 variables, représentant les chiffres de 0 à 9 écrits à la main). C'est un jeu classique pour les méthodes de réduction, parce qu'on peut **voir** les observations et savoir à quel chiffre elles correspondent.
 
 
@@ -46,7 +46,7 @@ Le volume II (section 3.3) a présenté l'outil standard, les **k-means** : on f
 
 Notons $C_1,\dots,C_k$ les groupes, $\boldsymbol\mu_j$ leurs centres, $\bar{\mathbf x}$ le centre global, $n$ le nombre de points. Deux quantités décrivent tout découpage :
 
-$$W=\sum_{j=1}^k\sum_{i\in C_j}\|\mathbf x_i-\boldsymbol\mu_j\|^2\quad\text{(dispersion intra-groupes)},\qquad B=\sum_{j=1}^k n_j\,\|\boldsymbol\mu_j-\bar{\mathbf x}\|^2\quad\text{(dispersion inter-groupes)}.$$
+$$W=\sum_{j=1}^k\sum_{i\in C_j}\|\mathbf x_i-\boldsymbol\mu_j\|^2\ \text{(intra-groupes)},\qquad B=\sum_{j=1}^k n_j\,\|\boldsymbol\mu_j-\bar{\mathbf x}\|^2\ \text{(inter-groupes)}.$$
 
 $W$ mesure la **compacité** ; $B$ mesure la **séparation** des centres. On a toujours $W+B=T$, la dispersion totale, qui ne dépend pas du découpage. Trois critères en découlent.
 
@@ -58,7 +58,7 @@ $W$ mesure la **compacité** ; $B$ mesure la **séparation** des centres. On a t
 
 Une silhouette proche de $1$ signifie « bien rangé » ($a\ll b$) ; proche de $0$, « à la frontière » ; négative, « probablement dans le mauvais groupe ». On résume le découpage par la **silhouette moyenne**.
 
-**Un exemple entièrement à la main.** Reprenons les six paniers moyens (en dizaines d'€) du volume II : $1,2,4,9,11,12$, découpés en $\{1,2,4\}$ et $\{9,11,12\}$.
+**Un exemple entièrement à la main.** Reprenons les six paniers moyens (en dizaines d'\$) du volume II : $1,2,4,9,11,12$, découpés en $\{1,2,4\}$ et $\{9,11,12\}$.
 
 - Point $4$ : distances aux autres points de son groupe, $3$ et $2$, donc $a=2{,}5$. Distances aux points de l'autre groupe, $5$, $7$ et $8$, donc $b=20/3\approx6{,}67$. Silhouette : $1-2{,}5/6{,}67=0{,}625$.
 - Point $1$ : $a=(1+3)/2=2$, $b=(8+10+11)/3\approx9{,}67$, $s\approx0{,}793$. Point $2$ : $a=1{,}5$, $b=26/3\approx8{,}67$, $s\approx0{,}827$.
@@ -213,7 +213,7 @@ Le tableau croisé montre trois choses. Les « chasseurs de promotions » (vrai 
 
 Avant même de choisir $k$, deux décisions pèsent plus lourd que l'algorithme.
 
-**L'échelle.** k-means repose sur la distance euclidienne : une variable en milliers d'€ écrase une variable comprise entre 0 et 1. Comparons trois préparations des mêmes clients.
+**L'échelle.** k-means repose sur la distance euclidienne : une variable en milliers de \$ écrase une variable comprise entre 0 et 1. Comparons trois préparations des mêmes clients.
 
 
 ```text
@@ -224,7 +224,7 @@ variables standardisées (montant en log)               0.487
 standardisées + 5 variables de pur bruit               0.485
 ```
 
-Sans standardisation, l'ARI s'effondre (de $0{,}487$ à $0{,}081$ avec le montant en logarithme, $0{,}110$ avec le montant brut) : la variable `recence_jours`, dont l'échelle va de 0 à 365, impose sa géométrie à toutes les autres. Standardiser n'est pas un détail technique, c'est une **décision de modélisation** : on affirme que toutes les variables comptent à poids égal.
+Sans standardisation, l'ARI s'effondre (de $0{,}487$ à $0{,}081$ avec le montant en logarithme, $0{,}110$ avec le montant brut) : la variable `recence_jours`, dont l'échelle va de 0 à 365, impose sa géométrie à toutes les autres (avec le montant brut, elle partage ce rôle avec `montant_12m`, qui dépasse 3 000 \$). Standardiser n'est pas un détail technique, c'est une **décision de modélisation** : on affirme que toutes les variables comptent à poids égal.
 
 **Le choix des variables.** Ajouter cinq variables de pur bruit ne dégrade ici quasiment rien (ARI de $0{,}485$) : avec sept variables informatives, le signal reste dominant. Ce n'est pas une règle générale. Quand le nombre de variables inutiles grandit, les distances se **brouillent** (nous verrons pourquoi en 3.2.1) et les groupes se diluent. Le conseil pratique est de choisir les variables **pour une raison métier** (ce qui distingue les comportements qu'on veut traiter différemment), plutôt que d'y verser « tout ce qu'on a ».
 
@@ -245,7 +245,7 @@ churn global : 0.14
 
 ![Profil des quatre groupes de k-means : écart de chaque moyenne à la moyenne générale, en écarts-types.](figures/ch03-profils.png)
 
-Les groupes se lisent sans effort. Le **groupe 1** (environ 30 % des clients) réunit les **fidèles** : 7,3 commandes par an, un panier annuel de 373 €, une récence de 39 jours, et un départ à 90 jours de seulement 1 %. Le **groupe 2** (environ 14 %) regroupe les **dormants** : à peine 0,11 commande par an, 364 jours depuis la dernière, et un départ à 41 %, trois fois la moyenne de 14 %. Le **groupe 0** (environ 19 %) est celui des **chasseurs de promotions** : 75 % des achats en promotion, neuf promotions reçues, et un départ à 20 %. Le **groupe 3** (environ 37 %) rassemble les **occasionnels réguliers**, au comportement moyen et à 11 % de départ.
+Les groupes se lisent sans effort. Le **groupe 1** (environ 30 % des clients) réunit les **fidèles** : 7,3 commandes par an, un panier annuel de 373 \$, une récence de 39 jours, et un départ à 90 jours de seulement 1 %. Le **groupe 2** (environ 14 %) regroupe les **dormants** : à peine 0,11 commande par an, 364 jours depuis la dernière, et un départ à 41 %, trois fois la moyenne de 14 %. Le **groupe 0** (environ 19 %) est celui des **chasseurs de promotions** : 75 % des achats en promotion, neuf promotions reçues, et un départ à 20 %. Le **groupe 3** (environ 37 %) rassemble les **occasionnels réguliers**, au comportement moyen et à 11 % de départ.
 
 Voilà ce que veut dire « un découpage utile » : le départ, que l'algorithme n'a jamais vu, **varie de 1 % à 41 % selon le groupe**. C'est une validation d'une troisième sorte, **par l'utilité**, qui compte plus que n'importe quelle silhouette : si la gérante envoie une offre de réactivation au seul groupe 2, elle cible les clients dont le risque de départ est de 41 %. (Pour *prédire* le départ individu par individu, on utilisera plutôt un modèle supervisé, chapitre 2 ; la classification sert ici à **comprendre et à cibler**, pas à prédire.)
 
@@ -300,21 +300,21 @@ L'erreur *relative* de reconstruction est donc exactement **un moins la part de 
 
 
 ```text
- composantes  variance gardée  erreur relative  précision 5-ppv
-           2            0.285            0.715            0.603
-           5            0.545            0.455            0.888
-          10            0.738            0.262            0.937
-          20            0.894            0.106            0.959
-          30            0.959            0.041            0.962
-          40            0.988            0.012            0.961
-précision 5-ppv sur les 64 pixels bruts : 0.963
+ composantes  variance gardée  erreur relative  exactitude 5-ppv
+           2            0.285            0.715             0.603
+           5            0.545            0.455             0.888
+          10            0.738            0.262             0.937
+          20            0.894            0.106             0.959
+          30            0.959            0.041             0.962
+          40            0.988            0.012             0.961
+exactitude 5-ppv sur les 64 pixels bruts : 0.963
 ```
 
-![Gauche : variance cumulée des composantes principales des chiffres manuscrits et nombre de composantes nécessaires pour 80, 90, 95 et 99 %. Droite : précision d'un classifieur des 5 plus proches voisins selon le nombre de composantes gardées, comparée aux 64 pixels bruts.](figures/ch03-chiffres-pca.png)
+![Gauche : variance cumulée des composantes principales des chiffres manuscrits et nombre de composantes nécessaires pour 80, 90, 95 et 99 %. Droite : exactitude d'un classifieur des 5 plus proches voisins selon le nombre de composantes gardées, comparée aux 64 pixels bruts.](figures/ch03-chiffres-pca.png)
 
 ![Quatre lignes : six chiffres originaux, puis leur reconstruction avec 2, 10 et 30 composantes principales.](figures/ch03-chiffres-reconstruction.png)
 
-Trois lectures. **(i)** Il faut $13$ composantes pour garder $80\ \%$ de la variance, $21$ pour $90\ \%$, $29$ pour $95\ \%$ et $41$ pour $99\ \%$ : une compression par trois sans perte visible. **(ii)** L'erreur relative de reconstruction coïncide bien avec « un moins la variance gardée » (à $10$ composantes : $0{,}738$ de variance gardée et $0{,}262$ d'erreur, ce que dit Eckart–Young). **(iii)** Surtout, **l'information utile pour reconnaître un chiffre survit à la compression** : avec $20$ composantes, la précision d'un classifieur des 5 plus proches voisins est de $0{,}959$ contre $0{,}963$ sur les $64$ pixels bruts, alors qu'avec $2$ composantes elle tombe à $0{,}603$. Le graphique des reconstructions le montre : à $2$ composantes on devine à peine la forme, à $10$ on lit le chiffre, à $30$ on ne voit plus la différence.
+Trois lectures. **(i)** Il faut $13$ composantes pour garder $80\ \%$ de la variance, $21$ pour $90\ \%$, $29$ pour $95\ \%$ et $41$ pour $99\ \%$ : une compression par trois sans perte visible. **(ii)** L'erreur relative de reconstruction coïncide bien avec « un moins la variance gardée » (à $10$ composantes : $0{,}738$ de variance gardée et $0{,}262$ d'erreur, ce que dit Eckart–Young). **(iii)** Surtout, **l'information utile pour reconnaître un chiffre survit à la compression** : avec $20$ composantes, l'exactitude d'un classifieur des 5 plus proches voisins est de $0{,}959$ contre $0{,}963$ sur les $64$ pixels bruts, alors qu'avec $2$ composantes elle tombe à $0{,}603$. Le graphique des reconstructions le montre : à $2$ composantes on devine à peine la forme, à $10$ on lit le chiffre, à $30$ on ne voit plus la différence.
 
 ### 3.2.3 Quand la structure n'est pas linéaire : l'ACP à noyau
 
@@ -328,12 +328,12 @@ La méthode a quatre étapes : (1) calculer la matrice de Gram $K_{ij}=k(\mathbf
 
 
 ```text
-précision d'une séparation par seuil sur la 1re composante : {'ACP': 0.498, 'ACP à noyau': 1.0}
+exactitude d'une séparation par seuil sur la 1re composante : {'ACP': 0.498, 'ACP à noyau': 1.0}
 ```
 
 ![Deux cercles concentriques : les données, leur projection par ACP linéaire, puis par ACP à noyau gaussien, qui sépare les deux cercles le long de la première composante.](figures/ch03-kpca.png)
 
-Une séparation par un simple seuil sur la première composante a une précision de $0{,}498$ avec l'ACP (le hasard) et de $1{,}0$ avec l'ACP à noyau. Deux mises en garde : le paramètre $\gamma$ du noyau **décide** de ce que la méthode voit (trop grand, chaque point est isolé ; trop petit, le noyau devient presque linéaire) et il se règle par validation, comme n'importe quel hyperparamètre (section 1.5) ; et, contrairement à l'ACP, la **reconstruction** n'est pas directe (retrouver un point de l'espace d'origine à partir d'une position dans l'espace transformé est un problème d'« image réciproque » approchée).
+Une séparation par un simple seuil sur la première composante a une exactitude de $0{,}498$ avec l'ACP (le hasard) et de $1{,}0$ avec l'ACP à noyau. Deux mises en garde : le paramètre $\gamma$ du noyau **décide** de ce que la méthode voit (trop grand, chaque point est isolé ; trop petit, le noyau devient presque linéaire) et il se règle par validation, comme n'importe quel hyperparamètre (section 1.5) ; et, contrairement à l'ACP, la **reconstruction** n'est pas directe (retrouver un point de l'espace d'origine à partir d'une position dans l'espace transformé est un problème d'« image réciproque » approchée).
 
 ### 3.2.4 SVD tronquée : quand on ne peut pas centrer
 
@@ -354,11 +354,11 @@ La **factorisation non négative** (NMF, Lee et Seung, 1999) approche la matrice
 
 $$V\approx WH,\qquad W\ge0\ (n\times m),\quad H\ge0\ (m\times p),$$
 
-en minimisant $\|V-WH\|_F^2$. Chaque ligne de $H$ est une « partie » (un motif de base) ; chaque observation est une **somme** de parties pondérées par sa ligne de $W$. Les mises à jour multiplicatives de Lee et Seung, $H\leftarrow H\circ\dfrac{W^\top V}{W^\top WH}$ et $W\leftarrow W\circ\dfrac{VH^\top}{WHH^\top}$ (produit et quotient *terme à terme*), préservent la positivité et diminuent l'erreur à chaque pas.
+en minimisant $\|V-WH\|_F^2$. Chaque ligne de $H$ est une « partie » (un motif de base) ; chaque observation est une **somme** de parties pondérées par sa ligne de $W$. Les mises à jour multiplicatives de Lee et Seung, $H\leftarrow H\circ\dfrac{W^\top V}{W^\top WH}$ et $W\leftarrow W\circ\dfrac{VH^\top}{WHH^\top}$ (produit et quotient *terme à terme*), préservent la positivité et n'augmentent jamais l'erreur.
 
 
 ```text
-NMF, 10 composantes : précision 5-ppv 0.84 | ACP, 10 composantes : 0.937
+NMF, 10 composantes : exactitude 5-ppv 0.84 | ACP, 10 composantes : 0.937
 ```
 
 ![Les dix « parties » apprises par la factorisation non négative sur les chiffres manuscrits : chacune est un motif de traits que l'on additionne.](figures/ch03-nmf.png)
@@ -371,7 +371,7 @@ Dernière idée, qui surprend : pour réduire la dimension, **on peut projeter a
 
 > 📐 **Lemme de Johnson–Lindenstrauss (1984).** Pour tout $0<\varepsilon<1$ et tout ensemble de $n$ points de $\mathbb R^p$, il existe une application linéaire vers $\mathbb R^k$ avec
 > $$k\ \ge\ \frac{4\ln n}{\varepsilon^2/2-\varepsilon^3/3}$$
-> qui préserve toutes les distances à un facteur près : $(1-\varepsilon)\|\mathbf x-\mathbf y\|^2\le\|f(\mathbf x)-f(\mathbf y)\|^2\le(1+\varepsilon)\|\mathbf x-\mathbf y\|^2$ pour tous les couples. De plus, une projection gaussienne aléatoire convient avec une probabilité élevée.
+> qui préserve toutes les distances au carré à un facteur près : $(1-\varepsilon)\|\mathbf x-\mathbf y\|^2\le\|f(\mathbf x)-f(\mathbf y)\|^2\le(1+\varepsilon)\|\mathbf x-\mathbf y\|^2$ pour tous les couples. De plus, une projection gaussienne aléatoire convient avec une probabilité élevée.
 
 *Idée de la démonstration.* Pour un vecteur fixe $\mathbf u$ et $R$ gaussienne, $\|R\mathbf u\|^2/\|\mathbf u\|^2$ suit la loi $\chi^2_k/k$, d'espérance $1$ et de variance $2/k$ : elle se **concentre** autour de $1$ quand $k$ grandit, avec une queue exponentielle. On applique ensuite une **borne de l'union** sur les $n(n-1)/2$ différences $\mathbf x_i-\mathbf x_j$ : si la probabilité d'erreur de chacune est de l'ordre de $n^{-2}$, la probabilité qu'une seule échoue reste faible, ce qui impose $k$ de l'ordre de $\ln n/\varepsilon^2$.
 
@@ -392,7 +392,7 @@ bornes de la bibliothèque (n = 1797) : epsilon 0,5 -> 359 | epsilon 0,2 -> 1729
 
 ![Rapport entre la distance après et avant projection aléatoire, pour 1 797 chiffres et des projections de dimension $k$ de 5 à 200 : les boîtes se resserrent autour de 1 quand $k$ augmente.](figures/ch03-jl.png)
 
-La borne théorique exige $k\ge359$ pour $\varepsilon=0{,}5$ et $k\ge1\,729$ pour $\varepsilon=0{,}2$, c'est-à-dire **plus que les 64 pixels d'origine** : elle n'est utile qu'en très grande dimension. Dans la pratique, la conservation est bien meilleure : avec $k=40$, $95{,}0\ \%$ des distances sont conservées à $\pm20\ \%$, avec $k=64$ $98{,}7\ \%$, et avec $k=200$ toutes. La moyenne des rapports est légèrement inférieure à $1$ (entre $0{,}94$ et $0{,}98$ selon $k$) : c'est la distance, et non son carré, qui est mesurée, et l'inégalité de Jensen fait $\mathbb E\sqrt X\le\sqrt{\mathbb EX}$.
+La borne théorique exige $k\ge359$ pour $\varepsilon=0{,}5$ et $k\ge1\,729$ pour $\varepsilon=0{,}2$, c'est-à-dire **plus que les 64 pixels d'origine** : elle n'est utile qu'en très grande dimension. Dans la pratique, la conservation est bien meilleure : avec $k=40$, $95{,}0\ \%$ des distances sont conservées à $\pm20\ \%$, avec $k=64$ $98{,}7\ \%$, et avec $k=200$ pratiquement toutes. La moyenne des rapports est légèrement inférieure à $1$ (entre $0{,}94$ et $0{,}98$ selon $k$), pour deux raisons. C'est la distance, et non son carré, qui est mesurée, et l'inégalité de Jensen donne $\mathbb E\sqrt X\le\sqrt{\mathbb EX}$ ; cet effet, d'environ $1/(4k)$, ne compte que pour les petits $k$. Le reste est dû au hasard : toutes les paires partagent la même matrice $R$, leurs rapports s'écartent donc ensemble, et un autre tirage de $R$ peut donner une moyenne supérieure à $1$.
 
 > 💡 **Quand les projections aléatoires servent-elles ?** Quand $p$ est énorme (dizaines de milliers de colonnes), parce qu'elles sont **instantanées**, ne dépendent d'aucune donnée (on peut projeter un nouveau point sans ré-ajuster), et conservent les distances nécessaires aux méthodes de voisinage. Pour comprendre des données de dimension modérée, l'ACP reste préférable : elle choisit les directions **qui comptent**.
 
@@ -402,7 +402,7 @@ Il n'existe pas de règle universelle ; on combine trois indices.
 
 1. **La variance gardée** : un seuil (80 %, 90 %, 95 %) ou un coude sur le graphique cumulé. Rapide, mais le seuil est arbitraire.
 2. **La reconstruction** : l'erreur relative de reconstruction vaut un moins la variance gardée (Eckart–Young) ; on la compare à ce qu'on tolère.
-3. **L'utilité en aval** : on mesure la performance de la tâche finale (la précision d'un classifieur, la qualité d'un regroupement) en fonction du nombre de dimensions, **par validation croisée** (section 1.2), et on s'arrête quand elle plafonne. Sur les chiffres, la précision plafonne vers $20$ composantes : c'est le critère qui compte, parce qu'il mesure ce qu'on veut en faire.
+3. **L'utilité en aval** : on mesure la performance de la tâche finale (l'exactitude d'un classifieur, la qualité d'un regroupement) en fonction du nombre de dimensions, **par validation croisée** (section 1.2), et on s'arrête quand elle plafonne. Sur les chiffres, l'exactitude plafonne vers $20$ composantes : c'est le critère qui compte, parce qu'il mesure ce qu'on veut en faire.
 
 Le volume II (section 3.1.6) mentionne aussi l'analyse parallèle, qui compare les valeurs propres à celles de données sans structure : c'est la même logique de « référence sans structure » que celle de 3.1.3.
 
@@ -433,7 +433,7 @@ ouverture e-mail  0.39  0.16  0.46
 promos reçues     0.21  0.57  0.14
 ```
 
-![Cercle des corrélations de l'ACP sur les sept variables de comportement : la première composante oppose récence et activité, la deuxième regroupe les variables liées aux promotions.](figures/ch03-acp-boutique.png)
+![Directions des sept variables de comportement dans le plan des deux premières composantes principales : la première oppose récence et activité, la deuxième regroupe les variables liées aux promotions.](figures/ch03-acp-boutique.png)
 
 La première composante ($37\ \%$ de la variance) oppose la **récence** à l'**activité** (nombre de commandes, montant, ouverture des e-mails) : c'est un axe « client actif contre client endormi ». La deuxième ($27\ \%$) regroupe `part_achats_promo` et `nb_promos_recues_12m` : un axe « sensibilité aux promotions ». Garder $4$ composantes ($85{,}7\ \%$ de la variance) donne un ARI de $0{,}502$ avec la vérité cachée, contre $0{,}487$ avec les $7$ variables : la réduction **ne détruit pas** la structure et la débruite même un peu. Avec seulement $2$ composantes, on retombe à $0{,}480$. La leçon : la réduction n'est pas neutre, et son effet se **mesure** avec les mêmes épreuves que la classification (3.1), au lieu de se supposer.
 
@@ -487,7 +487,7 @@ Un groupe est l'ensemble des points obtenus en partant d'un cœur et en **suivan
 
 Le tableau de la bibliothèque confirme le raisonnement : deux groupes (étiquettes $0$ et $1$), six cœurs, un point de bordure et deux points de bruit (étiquette $-1$).
 
-**Choisir $\varepsilon$ et $m$.** L'effectif minimal $m$ se prend en général égal à $2p$ ($p$ étant la dimension), ou plus quand les données sont bruitées. Le rayon $\varepsilon$ se lit sur le **graphique des $k$-distances** : pour chaque point, on calcule la distance à son $m$-ième plus proche voisin, on trie ces distances, et on cherche le « coude » de la courbe, au-delà duquel les distances grimpent brusquement (les points isolés). Sur les deux lunes, avec $m=5$, la distance au 5e voisin est de $0{,}057$ pour la moitié des points et de $0{,}128$ pour $99\ \%$ d'entre eux.
+**Choisir $\varepsilon$ et $m$.** L'effectif minimal $m$ se prend en général égal à $2p$ ($p$ étant la dimension), ou plus quand les données sont bruitées. Le rayon $\varepsilon$ se lit sur le **graphique des $k$-distances** : pour chaque point, on calcule la distance à son $m$-ième plus proche voisin (le point lui-même comptant pour le premier, comme dans le voisinage), on trie ces distances, et on cherche le « coude » de la courbe, au-delà duquel les distances grimpent brusquement (les points isolés). Sur les deux lunes, avec $m=5$, la distance au 5e voisin est d'au plus $0{,}057$ pour la moitié des points et d'au plus $0{,}128$ pour $99\ \%$ d'entre eux.
 
 
 ```text
@@ -505,7 +505,7 @@ Le tableau de la bibliothèque confirme le raisonnement : deux groupes (étiquet
 
 La sensibilité à $\varepsilon$ est nette. Trop petit ($0{,}05$), il **fragmente** les lunes en 35 groupes minuscules et déclare 266 points « bruit » (ARI $0{,}021$). Dans l'intervalle $0{,}1$ à $0{,}2$, il retrouve les deux lunes (ARI $0{,}987$ à $1{,}0$). Trop grand ($0{,}3$), les deux lunes **fusionnent** en un seul groupe (ARI nul). C'est la limite principale de DBSCAN : un seul rayon pour toute la population, donc une **densité unique**. Quand les groupes ont des densités très différentes, aucun $\varepsilon$ ne convient.
 
-> ⚠️ **DBSCAN ne marche pas partout.** Sur les clients de la boutique, il échoue : les distributions sont asymétriques et le nuage forme un **continuum** de densités variables. Avec $m=14$ ($=2p$), $\varepsilon=0{,}8$ donne 3 groupes mais **16,5 %** de bruit et un ARI de $0{,}214$ avec la vérité (contre $0{,}487$ pour k-means) ; $\varepsilon=0{,}5$ déclare 86 % de bruit ; $\varepsilon=1{,}2$ fusionne tout. La méthode excelle sur des formes géométriques bien séparées, pas sur des profils de comportement à frontières floues.
+> ⚠️ **DBSCAN ne marche pas partout.** Sur les clients de la boutique, il échoue : les distributions sont asymétriques et le nuage forme un **continuum** de densités variables. Avec $m=14$ ($=2p$), $\varepsilon=0{,}8$ donne 3 groupes mais **16,5 %** de bruit et un ARI de $0{,}214$ avec la vérité (contre $0{,}487$ pour k-means) ; $\varepsilon=0{,}5$ déclare 86 % de bruit ; $\varepsilon=1{,}2$ fusionne presque tout. La méthode excelle sur des formes géométriques bien séparées, pas sur des profils de comportement à frontières floues.
 
 
 ```text
@@ -536,7 +536,7 @@ hiérarchique, lien complet 0.426
 hiérarchique, lien de Ward 0.557
 ```
 
-Le lien simple atteint un ARI de $1{,}0$ ; le lien moyen et celui de Ward, $0{,}557$ ; le lien complet, $0{,}426$ ; k-means, $0{,}252$. **Aucun lien n'est « le bon »** : chacun encode une idée de la forme d'un groupe. Une limite pratique commune : la classification hiérarchique doit stocker les distances entre toutes les paires, soit un coût en mémoire de l'ordre de $n^2$ : acceptable pour quelques milliers de points, impossible pour nos 12 000 clients.
+Le lien simple atteint un ARI de $1{,}0$ ; le lien moyen et celui de Ward, $0{,}557$ ; le lien complet, $0{,}426$ ; k-means, $0{,}252$. **Aucun lien n'est « le bon »** : chacun encode une idée de la forme d'un groupe. Une limite pratique commune : la classification hiérarchique doit en général stocker les distances entre toutes les paires, soit un coût en mémoire de l'ordre de $n^2$ : indolore pour quelques milliers de points, déjà lourd pour nos 12 000 clients (72 millions de distances), impossible pour quelques centaines de milliers.
 
 ### 3.3.3 Les mélanges gaussiens : des appartenances « floues »
 
@@ -566,7 +566,7 @@ $$N_k=\sum_i\gamma_{ik},\qquad \boldsymbol\mu_k=\frac1{N_k}\sum_i\gamma_{ik}\,\m
 - $x=1$ : $(4-1)/2=1{,}5$, donc $\gamma_1\approx0{,}818$.
 - $x=4$ : $(1-16)/2=-7{,}5$, donc $\gamma_1\approx0{,}0006$ ; $x=6$ : $\gamma_1\approx0$.
 
-Étape M : $\mu_1=\dfrac{0\times0{,}989+1\times0{,}818+4\times0{,}0006}{0{,}989+0{,}818+0{,}0006}\approx0{,}454$ et, avec $\gamma_2=1-\gamma_1$, $\mu_2=\dfrac{1\times0{,}182+4\times0{,}9994+6\times1}{0{,}011+0{,}182+0{,}9994+1}\approx4{,}642$. Les deux centres se sont rapprochés de leurs vraies valeurs ; deux ou trois tours suffisent.
+Étape M : $\mu_1=\dfrac{0\times0{,}989+1\times0{,}818+4\times0{,}0006}{0{,}989+0{,}818+0{,}0006}\approx0{,}454$ et, avec $\gamma_2=1-\gamma_1$, $\mu_2=\dfrac{1\times0{,}182+4\times0{,}9994+6\times1}{0{,}011+0{,}182+0{,}9994+1}\approx4{,}642$. Les deux centres se sont rapprochés de leurs valeurs finales ; deux ou trois tours suffisent.
 
 
 ```text
@@ -680,11 +680,11 @@ aires de l'enveloppe convexe de chaque chiffre (t-SNE, perplexité 30) : de 85 �
 
 ![Les mêmes chiffres par UMAP, avec 5, 15 et 50 voisins.](figures/ch03-umap.png)
 
-La différence avec l'ACP saute aux yeux : sur le plan de l'ACP, les chiffres se recouvrent ; avec t-SNE et UMAP, **dix îlots** bien séparés apparaissent. La fiabilité le confirme : $0{,}827$ pour l'ACP, de $0{,}984$ à $0{,}991$ pour t-SNE (le meilleur réglage est la perplexité $30$, avec $0{,}991$), de $0{,}984$ à $0{,}987$ pour UMAP. Ces méthodes **préservent remarquablement les voisinages locaux**. Mais regardez la colonne de droite du tableau.
+La différence avec l'ACP saute aux yeux : sur le plan de l'ACP, les chiffres se recouvrent ; avec t-SNE et UMAP, des **îlots** nets apparaissent, un par chiffre dans la plupart des cas (seuls les 1 et les 8 restent en partie mêlés). La fiabilité le confirme : $0{,}827$ pour l'ACP, de $0{,}984$ à $0{,}991$ pour t-SNE (le meilleur réglage est la perplexité $30$, avec $0{,}991$), de $0{,}984$ à $0{,}987$ pour UMAP. Ces méthodes **préservent remarquablement les voisinages locaux**. Mais regardez la colonne de droite du tableau.
 
 ### 3.4.4 Ce qu'on n'a pas le droit de lire sur un dessin
 
-La dernière colonne du tableau mesure la **fidélité des distances entre chiffres** : on calcule le centre de chaque chiffre dans l'espace d'origine puis sur le dessin, et on mesure à quel point les deux classements de distances entre centres concordent (corrélation de rangs de Spearman). Surprise : l'ACP, qui a pourtant un moins bon voisinage local, obtient $0{,}801$, **autant que** les meilleurs t-SNE ($0{,}836$ pour la perplexité $100$, $0{,}819$ pour $30$) et nettement plus qu'UMAP à 15 voisins ($0{,}674$) ou 5 voisins ($0{,}475$). t-SNE à perplexité $5$ ($0{,}710$) est moins fidèle que l'ACP. **Ces méthodes préservent le voisinage local, pas la géométrie globale.** D'où quatre interdits.
+La dernière colonne du tableau mesure la **fidélité des distances entre chiffres** : on calcule le centre de chaque chiffre dans l'espace d'origine puis sur le dessin, et on mesure à quel point les deux classements de distances entre centres concordent (corrélation de rangs de Spearman). Surprise : l'ACP, qui a pourtant un moins bon voisinage local, obtient $0{,}801$, **presque autant que** les meilleurs t-SNE ($0{,}836$ pour la perplexité $100$, $0{,}819$ pour $30$) et nettement plus qu'UMAP à 15 voisins ($0{,}674$) ou 5 voisins ($0{,}475$). t-SNE à perplexité $5$ ($0{,}710$) est moins fidèle que l'ACP. **Ces méthodes préservent le voisinage local, pas la géométrie globale.** D'où quatre interdits.
 
 1. **Ne pas lire les distances entre groupes.** Deux îlots proches sur le dessin ne sont pas forcément proches dans l'espace d'origine ; deux îlots lointains peuvent l'être aussi peu que d'autres.
 2. **Ne pas lire la taille des groupes.** Les algorithmes dilatent les régions denses et contractent les régions clairsemées. Les aires de l'enveloppe convexe de chaque chiffre sur le dessin t-SNE (perplexité $30$) varient de $85$ à $915$ unités (un rapport de plus de $10$) pour des classes de tailles comparables ($76$ à $90$ chiffres).

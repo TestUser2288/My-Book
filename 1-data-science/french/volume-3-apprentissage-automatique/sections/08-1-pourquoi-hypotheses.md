@@ -37,13 +37,13 @@ Entraîné sur ces deux points, un classifieur « centre le plus proche » place
 
 $$-2{,}1,\quad -1{,}8,\quad -1{,}2,\qquad +1{,}3,\quad +1{,}7,\quad +2{,}0.$$
 
-Ils forment **visiblement deux paquets**, un à gauche et un à droite d'un creux vide autour de $0$. La frontière à $-0{,}4$ passe au bord du paquet de gauche : elle est suspecte. Corrigeons-la en une étape :
+Ils forment **visiblement deux paquets**, un à gauche et un à droite d'un creux vide autour de $0$. La frontière à $-0{,}4$ passe plus près du paquet de gauche que de celui de droite : elle est suspecte. Corrigeons-la en une étape :
 
 1. **Étiqueter provisoirement** chaque point non étiqueté selon la frontière actuelle ($-0{,}4$) : les trois de gauche sont classés A, les trois de droite B.
 2. **Recalculer les centres** avec tous les points : $\bar x_A=\dfrac{-1{,}4-2{,}1-1{,}8-1{,}2}{4}=-1{,}625$ et $\bar x_B=\dfrac{0{,}6+1{,}3+1{,}7+2{,}0}{4}=1{,}4$.
 3. **Recalculer la frontière** : $\dfrac{-1{,}625+1{,}4}{2}=-0{,}1125$.
 
-Si les deux classes sont des cloches symétriques de même largeur, la vraie frontière est en $0$. La frontière est passée de $-0{,}4$ à $-0{,}11$ : **elle s'est rapprochée du creux**, grâce aux six points sans étiquette.
+Si les deux classes sont des cloches de même largeur, placées symétriquement de part et d'autre de $0$, la vraie frontière est en $0$. La frontière est passée de $-0{,}4$ à $-0{,}11$ : **elle s'est rapprochée du milieu du creux**, grâce aux six points sans étiquette.
 
 ```python hide
 a, b = -1.4, 0.6
@@ -61,7 +61,7 @@ frontière initiale : -0.4 | centres : -1.625 1.4 | nouvelle frontière : -0.112
 
 > 📐 **Le principe derrière l'exemple : la vraisemblance mixte.** Supposons un modèle génératif $p(x,y\mid\theta)=p(y)\,p(x\mid y,\theta)$ (par exemple, deux lois normales). Pour un point étiqueté, la contribution à la log-vraisemblance est $\log p(x_i,y_i\mid\theta)$. Pour un point **non** étiqueté, on ne voit pas $y_j$ ; on **somme** sur toutes ses valeurs possibles :
 > $$\ell(\theta)=\sum_{i\in\mathcal L}\log p(x_i,y_i\mid\theta)\;+\;\sum_{j\in\mathcal U}\log\sum_{c}p(y_j=c)\,p(x_j\mid y_j=c,\theta).$$
-> Le second terme est exactement celui d'un **mélange de lois** (nous retrouverons les mélanges gaussiens en section 3.3 du présent volume). On le maximise par l'algorithme **EM** : l'étape **E** calcule, pour chaque point sans étiquette, la probabilité $r_{jc}=P(y_j=c\mid x_j,\theta)$ (« à quel point ce point appartient-il à la classe $c$ ? ») ; l'étape **M** réestime $\theta$ en comptant chaque point à hauteur de ces probabilités, les points étiquetés comptant pour 1 dans leur classe. L'exemple ci-dessus est une version **dure** d'EM : les probabilités $r_{jc}$ y valent 0 ou 1.
+> Le second terme est exactement celui d'un **mélange de lois** (nous avons rencontré les mélanges gaussiens en section 3.3 du présent volume). On le maximise par l'algorithme **EM** : l'étape **E** calcule, pour chaque point sans étiquette, la probabilité $r_{jc}=P(y_j=c\mid x_j,\theta)$ (« à quel point ce point appartient-il à la classe $c$ ? ») ; l'étape **M** réestime $\theta$ en comptant chaque point à hauteur de ces probabilités, les points étiquetés comptant pour 1 dans leur classe. L'exemple ci-dessus est une version **dure** d'EM : les probabilités $r_{jc}$ y valent 0 ou 1.
 >
 > **Ce qu'il faut en retenir** : les points sans étiquette n'agissent que par le terme $\log p(x_j\mid\theta)$, c'est-à-dire par ce qu'ils disent de **la loi des $x$**. Ils ne peuvent aider **que si** cette loi contient de l'information sur la frontière entre classes.
 
@@ -110,7 +110,7 @@ for r, (nom, (X, y)) in enumerate(jeux.items()):
         ax.contourf(xx, yy_, m.predict(grille).reshape(xx.shape), levels=[-0.5, 0.5, 1.5], colors=["#cde2fb", "#fbd9cc"], alpha=0.8)
         ax.scatter(X[:, 0], X[:, 1], c="#9a9892", s=9, zorder=2)
         ax.scatter(X[idx, 0], X[idx, 1], c=[BLEU if v == 0 else ORANGE for v in y[idx]], s=85, edgecolor="white", linewidth=1.2, zorder=3)
-        ax.set_title(f"{titre}\nprécision sur les 300 points : {m.score(X, y):.2f}", fontsize=9.5)
+        ax.set_title(f"{titre}\nexactitude sur les 300 points : {m.score(X, y):.2f}", fontsize=9.5)
         ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
     axes[r, 0].set_ylabel("deux lunes" if r == 0 else "deux nuages qui se chevauchent", fontsize=10)
 plt.tight_layout()
@@ -123,9 +123,9 @@ chevauchement  supervisé 0.591 (± 0.076)   propagation 0.573 (± 0.056)
 figure : ch08-hypotheses-lunes.png
 ```
 
-![En haut, deux lunes entrelacées : avec trois étiquettes par classe, un modèle supervisé trace une frontière droite ; la propagation, qui s'appuie sur la forme des groupes, suit le creux entre les lunes. En bas, deux nuages qui se chevauchent : il n'y a pas de creux à exploiter, la propagation n'apporte rien. Les points colorés sont les six points étiquetés, les points gris sont les autres. Chaque ligne montre un tirage représentatif (dont le gain est le plus proche du gain moyen sur 20 tirages).](figures/ch08-hypotheses-lunes.png)
+![En haut, deux lunes entrelacées : avec trois étiquettes par classe, un modèle supervisé trace une frontière droite ; la propagation, qui s'appuie sur la forme des groupes, suit le creux entre les lunes sur presque toute sa longueur. En bas, deux nuages qui se chevauchent : il n'y a pas de creux à exploiter, la propagation n'apporte rien. Les points colorés sont les six points étiquetés, les points gris sont les autres. Chaque ligne montre un tirage représentatif (dont le gain est le plus proche du gain moyen sur 20 tirages).](figures/ch08-hypotheses-lunes.png)
 
-Sur 20 tirages différents des six étiquettes, la précision moyenne sur les lunes passe de **0,82** (supervisé) à **0,90** (propagation) : un gain net, qui vient de ce que la méthode a *vu* la forme des deux croissants. Sur les nuages qui se chevauchent, elle **ne bouge pas** (0,59 pour le supervisé, 0,57 pour la propagation, des différences très inférieures à l'écart-type d'un tirage à l'autre).
+Sur 20 tirages différents des six étiquettes, l'exactitude moyenne sur les lunes passe de **0,82** (supervisé) à **0,90** (propagation) : un gain net, qui vient de ce que la méthode a *vu* la forme des deux croissants. Sur les nuages qui se chevauchent, elle **ne bouge pas** (0,59 pour le supervisé, 0,57 pour la propagation, des différences très inférieures à l'écart-type d'un tirage à l'autre).
 
 > ⚠️ **Le même algorithme, deux résultats opposés.** Rien, dans la méthode, ne l'a prévenue de ce qui allait se passer. C'est la **structure des données** qui décide. Avant de recourir au semi-supervisé, posez-vous toujours la question : *est-il plausible que la forme de $p(x)$ renseigne sur la frontière entre classes ?*
 
@@ -165,7 +165,7 @@ part de « 0 » parmi les étiquettes : 0.388
 supervisé 0.695 | propagation 0.894 | auto-apprentissage 0.649
 ```
 
-Avec ces étiquettes mal réparties, le modèle supervisé atteint **0,70** de précision ; la propagation (qui s'appuie sur le graphe de voisinage) reste robuste, à **0,89** ; mais l'**auto-apprentissage** *descend* à **0,65**, en dessous du supervisé : il prend ses propres préjugés pour des certitudes. Nous comprendrons le mécanisme en 8.2.2.
+Avec ces étiquettes mal réparties, le modèle supervisé atteint **0,70** d'exactitude ; la propagation (qui s'appuie sur le graphe de voisinage) reste robuste, à **0,89** ; mais l'**auto-apprentissage** *descend* à **0,65**, en dessous du supervisé : il prend ses propres préjugés pour des certitudes. Nous comprendrons le mécanisme en 8.2.2.
 
 > 💡 **Règle pratique.** Si vous hésitez, commencez par la méthode **non supervisée** de votre choix (chapitre 3) : regardez si les groupes existent et s'ils ressemblent à vos classes sur le petit échantillon étiqueté. Si oui, le semi-supervisé a de bonnes chances d'aider ; sinon, passez directement à l'apprentissage actif (section 8.3), qui ne fait pas ce pari.
 
@@ -207,7 +207,7 @@ ax.axhline(plafond, color=MUET, ls="--", lw=1)
 ax.text(11, plafond + 0.012, f"toutes les étiquettes : {plafond:.2f}", color=ENCRE2, fontsize=9)
 ax.set_xscale("log"); ax.set_xticks(budgets); ax.set_xticklabels(budgets)
 ax.set_xlabel("nombre d'étiquettes disponibles (échelle logarithmique)")
-ax.set_ylabel("précision sur le jeu de test")
+ax.set_ylabel("exactitude sur le jeu de test")
 ax.set_ylim(0.2, 1.02)
 ax.set_title("Chiffres manuscrits : modèle supervisé seul")
 plt.tight_layout()
@@ -227,13 +227,13 @@ avec les 1347 étiquettes : 0.969
 figure : ch08-courbe-supervisee.png
 ```
 
-![Précision d'une régression logistique sur le jeu de test des chiffres manuscrits, selon le nombre d'images étiquetées (moyenne et écart-type sur 10 tirages ; échelle logarithmique en abscisse). La courbe monte très vite avec les premières étiquettes puis s'aplatit vers la valeur obtenue avec toutes les étiquettes.](figures/ch08-courbe-supervisee.png)
+![Exactitude d'une régression logistique sur le jeu de test des chiffres manuscrits, selon le nombre d'images étiquetées (moyenne et écart-type sur 10 tirages ; échelle logarithmique en abscisse). La courbe monte très vite avec les premières étiquettes puis s'aplatit vers la valeur obtenue avec toutes les étiquettes.](figures/ch08-courbe-supervisee.png)
 
 Trois lectures de cette courbe :
 
-- **Elle est très raide au début.** Avec 10 étiquettes, la précision est de **0,43** ; avec 50, de **0,78** ; avec 100, de **0,87**. C'est dans ce régime que les méthodes de ce chapitre ont le plus à offrir.
+- **Elle est très raide au début.** Avec 10 étiquettes, l'exactitude est de **0,43** ; avec 50, de **0,78** ; avec 100, de **0,87**. C'est dans ce régime que les méthodes de ce chapitre ont le plus à offrir.
 - **Elle s'aplatit ensuite.** Avec 200 étiquettes, **0,93** ; avec les 1 347, **0,97**. Passé un certain budget, les étiquettes supplémentaires rapportent peu : l'apprentissage actif (8.3) cherche à *atteindre plus vite* ce plateau.
-- **L'écart entre tirages est énorme à petit budget** : **± 0,08** à 10 étiquettes, contre ± 0,01 à 100. Sur nos dix tirages de 10 étiquettes, la précision va de **0,33** à **0,57** : un tirage isolé pourrait nous faire croire à n'importe quelle valeur dans cet intervalle. C'est pourquoi on **répète** les tirages.
+- **L'écart entre tirages est énorme à petit budget** : **± 0,08** à 10 étiquettes, contre ± 0,01 à 100. Sur nos dix tirages de 10 étiquettes, l'exactitude va de **0,33** à **0,57** : un tirage isolé pourrait nous faire croire à n'importe quelle valeur dans cet intervalle. C'est pourquoi on **répète** les tirages.
 
 > ✅ **À retenir.**
 > - Le semi-supervisé utilise les points **sans étiquette** pour apprendre la forme de $p(x)$ ; l'actif choisit **quels points faire étiqueter**.

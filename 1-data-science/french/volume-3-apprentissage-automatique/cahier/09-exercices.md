@@ -51,7 +51,7 @@ def gain_moyen(politique, p, jours=100000, seed=1):
 
 ### Application 9.1 — Résoudre le problème de stock et mesurer l'effet des frais fixes (section 9.1.9)
 
-**Contexte.** La gérante hésite sur sa politique de commande. Le livre a montré que, avec 4 € de frais de livraison, il vaut mieux **attendre la rupture, puis remplir**. Mais que se passe-t-il si le transporteur change ses tarifs, ou si la gérante accorde moins de valeur à l'avenir ?
+**Contexte.** La gérante hésite sur sa politique de commande. Le livre a montré que, avec 4 \$ de frais de livraison, il vaut mieux **attendre la rupture, puis remplir**. Mais que se passe-t-il si le transporteur change ses tarifs, ou si la gérante accorde moins de valeur à l'avenir ?
 
 **Étape 1 — la solution de référence.** Résolvons le problème avec les paramètres du livre et vérifions les valeurs.
 
@@ -76,12 +76,12 @@ lignes = []
 for frais in [0.0, 1.0, 2.0, 4.0, 6.0]:
     p = parametres(frais=frais)
     _, _, pol = iteration_valeur(p)
-    lignes.append({"frais fixes (€)": frais, "politique": pol.tolist(), "gain moyen par jour (€)": round(gain_moyen(pol.tolist(), p), 3)})
+    lignes.append({"frais fixes ($)": frais, "politique": pol.tolist(), "gain moyen par jour ($)": round(gain_moyen(pol.tolist(), p), 3)})
 print(pd.DataFrame(lignes).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- frais fixes (€)       politique  gain moyen par jour (€)
+ frais fixes ($)       politique  gain moyen par jour ($)
              0.0 [2, 1, 0, 0, 0]                    1.900
              1.0 [3, 2, 0, 0, 0]                    1.270
              2.0 [4, 0, 0, 0, 0]                    0.851
@@ -89,7 +89,7 @@ print(pd.DataFrame(lignes).to_string(index=False))
              6.0 [4, 0, 0, 0, 0]                   -0.313
 ```
 
-**Lecture.** Sans frais de livraison, l'agent commande **peu et souvent** : la politique `[2, 1, 0, 0, 0]` revient à « compléter jusqu'à 2 articles ». À 1 € de frais, il remonte à 3 articles dès que le stock tombe à 1 ou moins (`[3, 2, 0, 0, 0]`). À partir de 2 €, la politique devient « attendre la rupture, puis remplir jusqu'à 4 ». Plus les frais fixes sont élevés, plus il devient rentable de **grouper** les commandes, quitte à accepter des ruptures. On reconnaît la structure classique d'une politique **(s, S)**.
+**Lecture.** Sans frais de livraison, l'agent commande **peu et souvent** : la politique `[2, 1, 0, 0, 0]` revient à « compléter jusqu'à 2 articles ». À 1 \$ de frais, il remonte à 3 articles dès que le stock tombe à 1 ou moins (`[3, 2, 0, 0, 0]`). À partir de 2 \$, la politique devient « attendre la rupture, puis remplir jusqu'à 4 ». Plus les frais fixes sont élevés, plus il devient rentable de **grouper** les commandes, quitte à accepter des ruptures. On reconnaît la structure classique d'une politique **(s, S)**.
 
 **Étape 3 — faire varier l'actualisation.** Le facteur $\gamma$ mesure la valeur que la gérante accorde à l'avenir.
 
@@ -107,7 +107,7 @@ gamma = 0.95 -> politique [4, 0, 0, 0, 0]
 gamma = 0.99 -> politique [4, 0, 0, 0, 0]
 ```
 
-**Lecture.** Avec $\gamma=0{,}5$, l'agent est **myope** : il **ne commande jamais** (`[0, 0, 0, 0, 0]`), car les 4 € de frais sont payés tout de suite et leur bénéfice vient plus tard. Dès $\gamma=0{,}8$, il retrouve la politique « attendre, puis remplir ». Un facteur d'actualisation trop faible n'est donc pas un détail technique : il change la décision.
+**Lecture.** Avec $\gamma=0{,}5$, l'agent est **myope** : il **ne commande jamais** (`[0, 0, 0, 0, 0]`), car les 4 \$ de frais sont payés tout de suite et leur bénéfice vient plus tard. Dès $\gamma=0{,}8$, il retrouve la politique « attendre, puis remplir ». Un facteur d'actualisation trop faible n'est donc pas un détail technique : il change la décision.
 
 **Pour aller plus loin.** Modifiez le coût de stockage (`garde`) et la pénalité de rupture (`penurie`) : à partir de quelle pénalité l'agent cesse-t-il d'accepter des ruptures ?
 
@@ -125,8 +125,9 @@ def jouer(algo, P=P, T=10000, R=200, seed=900, c=2.0, commit=2000, eps=0.1):
     n = np.zeros((R, K)); s = np.zeros((R, K)); regret = np.zeros((R, T)); rr = np.arange(R)
     for t in range(T):
         moy = s / np.maximum(n, 1)                           # taux observés
-        if algo == "ab":                                     # tourner à égalité, puis s'engager
-            a = np.full(R, t % K) if t < commit else np.argmax(moy, axis=1)
+        if algo == "ab":                                     # tourner à égalité, puis s'engager une fois pour toutes
+            if t == commit: choix = np.argmax(moy, axis=1)
+            a = np.full(R, t % K) if t < commit else choix
         elif algo == "eps":                                  # ε-glouton
             a = np.where(rng.random(R) < eps, rng.integers(0, K, R), np.argmax(moy + (n == 0) * 1e9, axis=1))
         elif algo == "ucb":                                  # indice = taux observé + bonus
@@ -153,14 +154,14 @@ print(pd.DataFrame(lignes).to_string(index=False))
 <!--sortie-->
 ```text
             stratégie  regret moyen  écart-type  90e centile  mauvais bras le plus joué (%)
-A/B (2 000 visiteurs)          47.9        36.6        125.0                           14.5
+A/B (2 000 visiteurs)          63.8        51.2        126.0                           31.5
             ε-glouton          64.6        50.9        138.6                           28.0
          UCB1 (c = 2)         123.4         5.3        130.3                            1.0
  UCB réduit (c = 0,1)          56.6        14.6         74.9                            1.0
              Thompson          46.2        23.2         74.1                            7.0
 ```
 
-**Lecture.** Vous retrouvez les chiffres du livre : Thompson (46,2) et l'A/B (47,9) ont un regret moyen proche, mais l'A/B se trompe de bannière dans 14,5 % des répétitions et son 90e centile est bien plus haut ; UCB1 est le plus cher (123,4) parce que son bonus est trop grand pour des taux de l'ordre de 5 % ; réduit à $c=0{,}1$, il redevient compétitif.
+**Lecture.** Vous retrouvez les chiffres du livre : Thompson (46,2) a le regret moyen le plus faible, devant UCB réduit (56,6) ; l'A/B (63,8) se trompe de bannière dans 31,5 % des répétitions et son 90e centile (126,0) est bien plus haut que celui de Thompson (74,1) ; UCB1 est le plus cher (123,4) parce que son bonus est trop grand pour des taux de l'ordre de 5 % ; réduit à $c=0{,}1$, il redevient compétitif.
 
 **Étape 3 — l'effet de l'écart entre les bannières.** Quand les bannières sont plus proches, le problème devient plus difficile. Refaisons l'expérience avec des taux de 5,0 ; 5,5 ; 6,0 et 6,5 % pour trois stratégies (environ 20 secondes).
 
@@ -176,12 +177,12 @@ print(pd.DataFrame(lignes).to_string(index=False))
 <!--sortie-->
 ```text
             stratégie  regret moyen  90e centile  mauvais bras le plus joué (%)
-A/B (2 000 visiteurs)          34.6         61.7                           35.0
+A/B (2 000 visiteurs)          49.6         95.0                           56.5
  UCB réduit (c = 0,1)          46.5         63.3                           21.0
              Thompson          40.9         61.8                           30.5
 ```
 
-**Lecture.** Avec des bannières très proches, aucune stratégie ne peut distinguer sûrement la meilleure en 10 000 visiteurs : le pourcentage de répétitions où la bannière la plus jouée est la mauvaise passe de 1 à 7 % (au plus 14,5 %, pour l'A/B) à 21 à 35 %. Le regret reste pourtant modeste, parce que se tromper entre 6,0 % et 6,5 % coûte peu. Remarquez surtout que **l'A/B a ici le regret moyen le plus faible (34,6)**, devant Thompson (40,9) et UCB réduit (46,5) : quand les écarts sont minuscules, les stratégies adaptatives n'ont presque plus rien à gagner. Les stratégies ne se classent pas une fois pour toutes ; leur avantage dépend de l'écart entre les options.
+**Lecture.** Avec des bannières très proches, aucune stratégie ne peut distinguer sûrement la meilleure en 10 000 visiteurs : le pourcentage de répétitions où la bannière la plus jouée est la mauvaise passe de 1,0 à 21,0 % pour UCB réduit, de 7,0 à 30,5 % pour Thompson et de 31,5 à 56,5 % pour l'A/B, qui se trompe désormais plus souvent qu'il n'a raison. Le regret moyen n'augmente pourtant pas, parce que se tromper entre 6,0 % et 6,5 % coûte peu. Remarquez surtout que **les stratégies se rapprochent** : Thompson reste la meilleure (40,9), mais elle ne perd plus qu'environ 9 conversions de moins que l'A/B (49,6), contre environ 18 à l'étape 2. Quand les écarts sont minuscules, il y a moins à gagner à s'adapter. Les stratégies ne se classent pas une fois pour toutes ; leur avantage dépend de l'écart entre les options.
 
 **Pour aller plus loin.** Tracez le regret cumulé moyen en fonction du nombre de visiteurs pour chaque stratégie (`cr.mean(0)`), et vérifiez que Thompson ralentit progressivement.
 
@@ -286,15 +287,15 @@ for mode in ("constant", "decroissant"):
     for graine in range(10):
         Qg, _, e = q_learning(seed=100 + graine, mode=mode, suivi=300000)
         bon += Qg.argmax(1).tolist() == pi.tolist(); erreurs.append(e[-1])
-    print(f"{mode:12s} politique optimale retrouvée {bon}/10 | erreur maximale moyenne {np.mean(erreurs):.2f} €")
+    print(f"{mode:12s} politique optimale retrouvée {bon}/10 | erreur maximale moyenne {np.mean(erreurs):.2f} $")
 ```
 <!--sortie-->
 ```text
-constant     politique optimale retrouvée 8/10 | erreur maximale moyenne 1.22 €
-decroissant  politique optimale retrouvée 10/10 | erreur maximale moyenne 0.20 €
+constant     politique optimale retrouvée 8/10 | erreur maximale moyenne 1.22 $
+decroissant  politique optimale retrouvée 10/10 | erreur maximale moyenne 0.20 $
 ```
 
-**Lecture.** Avec un pas décroissant, l'agent retrouve la politique optimale à chaque fois (10 fois sur 10) avec une erreur de valeur d'environ 0,20 €, alors qu'avec un pas constant l'erreur reste autour de 1,2 € et la politique optimale n'est trouvée que 8 fois sur 10. **Quand l'écart de valeur entre deux actions est du même ordre que le bruit résiduel**, un pas constant peut les confondre ; un pas décroissant finit par éteindre ce bruit.
+**Lecture.** Avec un pas décroissant, l'agent retrouve la politique optimale à chaque fois (10 fois sur 10) avec une erreur de valeur d'environ 0,20 \$, alors qu'avec un pas constant l'erreur reste autour de 1,2 \$ et la politique optimale n'est trouvée que 8 fois sur 10. **Quand l'écart de valeur entre deux actions est du même ordre que le bruit résiduel**, un pas constant peut les confondre ; un pas décroissant finit par éteindre ce bruit.
 
 **Pour aller plus loin.** Divisez le nombre de pas par dix (30 000) : combien de graines retrouvent encore la politique optimale ? À partir de quel nombre de jours simulés la politique est-elle fiable ?
 
@@ -382,7 +383,7 @@ print(pd.DataFrame(lignes).to_string(index=False))
 **Étape 1 — récompense = nombre d'articles vendus** (on oublie tous les coûts), puis récompense **avec tous les coûts sauf les frais de livraison fixes**.
 
 ```python
-p_ventes = parametres(frais=0.0, achat=0.0, garde=0.0, penurie=0.0)     # récompense = 3 € par article vendu
+p_ventes = parametres(frais=0.0, achat=0.0, garde=0.0, penurie=0.0)     # récompense = 3 $ par article vendu
 p_sans_frais = parametres(frais=0.0)                                     # on a oublié seulement les frais fixes
 _, _, pi_ventes = iteration_valeur(p_ventes)
 _, _, pi_sans_frais = iteration_valeur(p_sans_frais)
@@ -399,29 +400,29 @@ politique si l'on oublie les frais fixes   : [2, 1, 0, 0, 0]
 
 ```python
 for nom, pol in [("politique optimale (vraie récompense)", pi), ("récompense = ventes seules", pi_ventes), ("frais fixes oubliés", pi_sans_frais)]:
-    print(f"{nom:40s} gain réel moyen par jour : {gain_moyen(pol.tolist(), p0):6.3f} €")
+    print(f"{nom:40s} gain réel moyen par jour : {gain_moyen(pol.tolist(), p0):6.3f} $")
 ```
 <!--sortie-->
 ```text
-politique optimale (vraie récompense)    gain réel moyen par jour :  0.269 €
-récompense = ventes seules               gain réel moyen par jour : -1.451 €
-frais fixes oubliés                      gain réel moyen par jour : -1.302 €
+politique optimale (vraie récompense)    gain réel moyen par jour :  0.269 $
+récompense = ventes seules               gain réel moyen par jour : -1.451 $
+frais fixes oubliés                      gain réel moyen par jour : -1.302 $
 ```
 
-**Lecture.** L'agent dont la récompense ne compte que les ventes apprend à **réapprovisionner chaque jour** jusqu'à 3 articles (de quoi satisfaire toute la demande possible), parce que commander ne lui coûte rien : il perd en réalité environ 1,45 € par jour. Oublier **seulement** les frais fixes suffit à transformer un gain de 0,27 € en une perte de 1,30 € par jour. L'algorithme n'a rien « mal » fait : il a parfaitement optimisé la mauvaise récompense.
+**Lecture.** L'agent dont la récompense ne compte que les ventes apprend à **réapprovisionner presque chaque jour** jusqu'à 3 articles (de quoi satisfaire toute la demande possible), parce que commander ne lui coûte rien : il perd en réalité environ 1,45 \$ par jour. Oublier **seulement** les frais fixes suffit à transformer un gain de 0,27 \$ en une perte de 1,30 \$ par jour. L'algorithme n'a rien « mal » fait : il a parfaitement optimisé la mauvaise récompense.
 
 **Pour aller plus loin.** Ajoutez un à un les coûts oubliés (achat, stockage, rupture, frais fixes) et suivez l'évolution du gain réel de la politique apprise : quel coût manquant fait le plus de dégâts ?
 
 ## Exercices
 
 ### Exercice 9.1 ⭐ — Retour actualisé (section 9.1.2)
-(a) Une suite de récompenses vaut $2, 0, 5, 1$ puis plus rien. Calculez le retour $G_0$ avec $\gamma=0{,}9$. (b) Une récompense constante de 3 € par jour pendant un temps infini, avec $\gamma=0{,}95$ : quel est le retour ? Quel est l'horizon effectif ?
+(a) Une suite de récompenses vaut $2, 0, 5, 1$ puis plus rien. Calculez le retour $G_0$ avec $\gamma=0{,}9$. (b) Une récompense constante de 3 \$ par jour pendant un temps infini, avec $\gamma=0{,}95$ : quel est le retour ? Quel est l'horizon effectif ?
 
 ### Exercice 9.2 ⭐⭐ — Évaluer deux politiques (section 9.1.5)
 Dans le cycle de vie du client du livre (3 états, $\gamma=0{,}9$), calculez la valeur de chaque état pour (a) la politique « toujours attendre » ; (b) la politique « offre sauf pour un client fidèle ». Quelle politique est meilleure, et dans quels états ?
 
 ### Exercice 9.3 ⭐⭐ — Itération de la valeur à la main (section 9.1.7)
-Deux états, A et B, $\gamma=0{,}5$. En A : l'action *x* donne 2 € et reste en A ; l'action *y* donne 0 € et passe en B. En B : l'action *x* donne 1 € et passe en A ; l'action *y* donne 3 € et reste en B. Faites trois itérations de la valeur à partir de $V_0=(0,0)$, puis déterminez $V^*$ en résolvant les équations d'optimalité.
+Deux états, A et B, $\gamma=0{,}5$. En A : l'action *x* donne 2 \$ et reste en A ; l'action *y* donne 0 \$ et passe en B. En B : l'action *x* donne 1 \$ et passe en A ; l'action *y* donne 3 \$ et reste en B. Faites trois itérations de la valeur à partir de $V_0=(0,0)$, puis déterminez $V^*$ en résolvant les équations d'optimalité.
 
 ### Exercice 9.4 ⭐⭐⭐ — Combien d'itérations ? (section 9.1.8)
 Dans le cycle de vie du client, l'erreur de l'itération de la valeur après $k$ itérations vaut exactement $40\times0{,}9^k$. Combien d'itérations faut-il pour que l'erreur passe sous 0,01 ? Quelle borne la contraction de Bellman donne-t-elle ? Vérifiez par le calcul.
@@ -454,7 +455,7 @@ Pour chacun des pas $\alpha_n=1/n$, $1/\sqrt n$, $1/n^{0{,}7}$ et $0{,}1$, dites
 
 ### Corrigé 9.1
 
-(a) $G_0=2+0{,}9\times0+0{,}9^2\times5+0{,}9^3\times1=2+0+4{,}05+0{,}729=6{,}779$. (b) $G=3/(1-0{,}95)=60$ €, avec un horizon effectif de $1/(1-0{,}95)=20$ jours.
+(a) $G_0=2+0{,}9\times0+0{,}9^2\times5+0{,}9^3\times1=2+0+4{,}05+0{,}729=6{,}779$. (b) $G=3/(1-0{,}95)=60$ \$, avec un horizon effectif de $1/(1-0{,}95)=20$ jours.
 
 ```python
 print("(a)", 2 + 0.9 * 0 + 0.9 ** 2 * 5 + 0.9 ** 3 * 1, "| (b)", 3 / (1 - 0.95), "| horizon", 1 / (1 - 0.95))
@@ -482,7 +483,7 @@ toujours attendre    V = [ 0. 10. 40.]
 offre sauf fidèle    V = [31.4 36.  40. ]
 ```
 
-(a) « Toujours attendre » : $V=(0\,;10\,;40)$ (un régulier qui attend vaut $1/(1-0{,}9)=10$, un fidèle 40, un occasionnel 0). (b) « Offre sauf fidèle » : $V=(31{,}4\,;36\,;40)$. La seconde est meilleure dans les **deux** premiers états (un gain de 31,4 € pour l'occasionnel, 26 € pour le régulier) et égale pour le fidèle.
+(a) « Toujours attendre » : $V=(0\,;10\,;40)$ (un régulier qui attend vaut $1/(1-0{,}9)=10$, un fidèle 40, un occasionnel 0). (b) « Offre sauf fidèle » : $V=(31{,}4\,;36\,;40)$. La seconde est meilleure dans les **deux** premiers états (un gain de 31,4 \$ pour l'occasionnel, 26 \$ pour le régulier) et égale pour le fidèle.
 
 ### Corrigé 9.3
 
@@ -555,7 +556,7 @@ On trouve $P(\text{B meilleure})\approx0{,}84$ : Thompson affichera B environ **
 
 ### Corrigé 9.8
 
-(a) Avec $p_1=0{,}058$, $p_2=0{,}070$, $\bar p=0{,}064$ : $n=2(1{,}96+0{,}84)^2\bar p(1-\bar p)/(p_2-p_1)^2\approx6\,530$ par bannière, soit environ **13 060** visiteurs en tout (13 061 avec les arrondis du code). (b) La moitié des visiteurs voit C, qui perd $0{,}012$ conversion par visiteur : $6\,530\times0{,}012\approx\mathbf{78}$ conversions perdues. (c) Simulons Thompson sur 13 060 visiteurs (200 répétitions) :
+(a) Avec $p_1=0{,}058$, $p_2=0{,}070$, $\bar p=0{,}064$ : $n=2(1{,}96+0{,}84)^2\bar p(1-\bar p)/(p_2-p_1)^2\approx6\,530$ par bannière, soit environ **13 060** visiteurs en tout (13 061 sans arrondi intermédiaire). (b) La moitié des visiteurs voit C, qui perd $0{,}012$ conversion par visiteur : $6\,530\times0{,}012\approx\mathbf{78}$ conversions perdues. (c) Simulons Thompson sur 13 060 visiteurs (200 répétitions) :
 
 ```python
 n_bras = 2 * (stats.norm.ppf(0.975) + stats.norm.ppf(0.8)) ** 2 * 0.064 * 0.936 / 0.012 ** 2

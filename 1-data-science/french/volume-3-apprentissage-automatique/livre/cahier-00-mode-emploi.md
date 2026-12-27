@@ -44,7 +44,7 @@ Les données sont celles du livre, dans le dossier `donnees/`. Toutes celles de 
 | `interactions.csv`, `produits_ml.csv` | achats « client × produit » et description des 150 produits |
 | `credit_defaut.csv` | **jeu réel** : 30 000 clients d'une banque (UCI, licence CC0) ; cible `default` |
 
-Certains chapitres ajoutent leurs propres jeux (`ch0N-*.csv`) : ils sont fournis, et le script qui les produit se trouve dans `build/`. Chaque chapitre du cahier est **autonome** : il commence par recharger ses données et refaire ses imports.
+Ces cinq fichiers suffisent à tout le cahier ; les scripts qui les produisent se trouvent dans `build/`. Chaque chapitre du cahier est **autonome** : il commence par recharger ses données et refaire ses imports.
 
 ### Dictionnaire des données de `clients_ml.csv`
 
@@ -55,11 +55,11 @@ Le statut d'une colonne décide de ce qu'on a le droit d'en faire. Le voici pour
 | `id_client` | identifiant | à ne jamais utiliser comme variable d'entrée |
 | `age`, `ville`, `canal_acquisition`, `appareil`, `anciennete_mois`, `nb_commandes_12m`, `panier_moyen`, `montant_12m`, `recence_jours`, `nb_retours_12m`, `satisfaction_moy`, `nb_tickets_support_12m`, `programme_fidelite`, `nb_promos_recues_12m`, `part_achats_promo`, `taux_ouverture_email`, `delai_livraison_moy`, `categorie_preferee`, `revenu_zone` | **entrée** (19 variables) | observées au 31/12/2025 ; certaines ont des valeurs manquantes |
 | `churn_90j` | **cible** (classification) | 1 si le client ne commande plus dans les 90 jours suivants |
-| `depense_6m` | **cible** (régression) | dépense, en €, sur les 6 mois suivants |
+| `depense_6m` | **cible** (régression) | dépense, en \$, sur les 6 mois suivants |
 | `segment_vrai` | vérité de simulation | classe latente ayant servi à générer les données ; sert uniquement à **valider** les méthodes non supervisées (chapitre 3) ; n'existe pas dans la vie réelle |
 | `commandes_apres_cible` | **⚠️ à ne pas utiliser en entrée** | nombre de commandes dans les 3 mois **suivant** la date d'observation : une information qu'on n'a pas encore au moment de prédire. Elle sert à étudier la **fuite d'information** (chapitre 1) |
 
-Le dictionnaire de `transactions.csv`, de `interactions.csv` et de `credit_defaut.csv` figure dans la section « Les données et l'environnement du volume » du livre ; celui de `credit_defaut.csv` est repris dans le projet.
+Le dictionnaire de `transactions.csv`, de `interactions.csv` et de `credit_defaut.csv` figure dans la section « Les données et l'environnement du volume » du livre.
 
 ## Lancer le code
 
@@ -71,7 +71,7 @@ Placez-vous dans le dossier du volume (celui qui contient `donnees/`), car les c
 
 ## Vérifier son installation
 
-Avant de commencer, ce court bloc vérifie que les données sont trouvées, que les bibliothèques sont installées et qu'un modèle à graine fixe donne le résultat attendu.
+Avant de commencer, ce court bloc vérifie que les données sont trouvées, que les bibliothèques sont installées et qu'un modèle donne le résultat attendu.
 
 ```python
 from importlib import import_module

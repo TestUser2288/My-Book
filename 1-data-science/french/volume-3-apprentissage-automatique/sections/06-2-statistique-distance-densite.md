@@ -18,7 +18,7 @@ def tableau(noms):
 
 Le **z-score** d'une valeur $x$ mesure son écart à la moyenne en nombre d'écarts-types : $z=(x-\bar x)/s$. On juge anormale une valeur dont $|z|$ dépasse 3. Mais la moyenne et l'écart-type sont eux-mêmes **sensibles aux anomalies**.
 
-Prenons sept montants de commandes d'un même compte : 12, 15, 14, 13, 16, 15 et **480** €. La moyenne vaut 80,7 € et l'écart-type 176,1 € : l'anomalie a gonflé les deux mesures qui devaient la repérer. Son z-score n'est que de $(480-80{,}7)/176{,}1=\mathbf{2{,}27}$, **sous le seuil habituel de 3** : le z-score classique ne voit pas la commande de 480 €. C'est le phénomène de **masquage** : l'anomalie se cache derrière sa propre influence.
+Prenons sept montants de commandes d'un même compte : 12, 15, 14, 13, 16, 15 et **480** \$. La moyenne vaut 80,7 \$ et l'écart-type 176,1 \$ : l'anomalie a gonflé les deux mesures qui devaient la repérer. Son z-score n'est que de $(480-80{,}7)/176{,}1=\mathbf{2{,}27}$, **sous le seuil habituel de 3** : le z-score classique ne voit pas la commande de 480 \$. C'est le phénomène de **masquage** : l'anomalie se cache derrière sa propre influence.
 
 Le remède est de remplacer la moyenne par la **médiane** et l'écart-type par l'**écart absolu médian** (MAD, *median absolute deviation*) :
 
@@ -42,9 +42,9 @@ médiane 15.0 | MAD 1.0 | z robuste de 480 : 313.6
 MAD d'une loi normale réduite (simulation, 1 million de tirages) : 0.6757 ; Phi^-1(0,75) = 0.6745 ; 1/0,6745 = 1.4826
 ```
 
-**Plusieurs variables.** Nos commandes ont dix variables. Pour une variable continue ou de comptage, on calcule le z-score de chaque variable, puis on additionne les valeurs absolues : une fraude qui est *modérément* étrange sur plusieurs variables obtient un score élevé, même si aucune variable ne dépasse seule le seuil. Les variables binaires (appareil inconnu, IP étrangère) n'ont pas de z-score qui ait un sens ; nous n'utilisons ici que les six variables continues ou de comptage : montant, distance entre les adresses, nombre de commandes des dernières 24 heures, ancienneté du compte, délai depuis la dernière commande et nombre d'articles (en logarithme pour les quatre premières, car elles sont très asymétriques : chapitre 4, section 4.1).
+**Plusieurs variables.** Nos commandes ont dix variables. Pour une variable continue ou de comptage, on calcule le z-score de chaque variable, puis on additionne les valeurs absolues : une fraude qui est *modérément* étrange sur plusieurs variables obtient un score élevé, même si aucune variable ne dépasse seule le seuil. Les variables binaires (appareil inconnu, IP étrangère) n'ont pas de z-score qui ait un sens ; nous n'utilisons ici que les six variables continues ou de comptage : montant, distance entre les adresses, nombre de commandes des dernières 24 heures, ancienneté du compte, délai depuis la dernière commande et nombre d'articles (en logarithme pour le montant, la distance, l'ancienneté du compte et le délai, car ces variables sont très asymétriques : chapitre 4, section 4.1).
 
-> ⚠️ **Le piège du MAD nul.** Si plus de la moitié des valeurs sont égales (donc à la médiane), alors le MAD vaut **zéro** et le z-score robuste est indéfini. C'est exactement le cas du nombre de commandes des dernières 24 heures : **74 %** des commandes sont les premières de la journée pour leur compte, la médiane vaut 0, le MAD vaut 0. Si l'on ignore cette variable (ou si on la laisse à zéro), le détecteur « robuste » devient aveugle à la **rafale de commandes**, qui est justement le signe des prises de contrôle de compte. Une solution classique est d'utiliser, quand le MAD est nul, l'**écart absolu moyen** à la médiane multiplié par 1,2533 (la constante qui le rend comparable à un écart-type pour une loi normale : $E|X-\mu|=\sigma\sqrt{2/\pi}$, donc $\sigma\approx1{,}2533\,E|X-\mu|$).
+> ⚠️ **Le piège du MAD nul.** Si plus de la moitié des valeurs sont égales (donc à la médiane), alors le MAD vaut **zéro** et le z-score robuste est indéfini. C'est exactement le cas du nombre de commandes des dernières 24 heures : **74 %** des commandes n'ont aucune autre commande du même compte dans les 24 heures précédentes, la médiane vaut 0, le MAD vaut 0. Si l'on ignore cette variable (ou si on la laisse à zéro), le détecteur « robuste » devient aveugle à la **rafale de commandes**, qui est justement le signe des prises de contrôle de compte. Une solution classique est d'utiliser, quand le MAD est nul, l'**écart absolu moyen** à la médiane multiplié par 1,2533 (la constante qui le rend comparable à un écart-type pour une loi normale : $E|X-\mu|=\sigma\sqrt{2/\pi}$, donc $\sigma\approx1{,}2533\,E|X-\mu|$).
 
 ```python hide
 cont = ["log_montant", "log_distance", "nb_cmd_24h", "log_age_compte", "log_delai", "nb_articles"]
@@ -77,7 +77,7 @@ Les trois variantes donnent des résultats **très différents** (précision moy
 | robuste, MAD seul | 0,296 | 0,57 | 0,17 |
 | robuste, avec repli | 0,331 | 0,22 | 0,60 |
 
-Il ne faut pas en conclure que « robuste » est un défaut, mais que **le choix de l'échelle revient à choisir le poids de chaque variable**. Le MAD seul ignore la rafale de commandes (variable à MAD nul) : il retrouve bien les fraudes de type 1 (compte neuf) mais presque aucune de type 2 (prise de contrôle). Le repli donne à la rafale une échelle étroite (0,38 contre 1 à 1,5 pour les autres variables) : le moindre excès de commandes pèse lourd, la prise de contrôle ressort, et les fraudes de type 1 passent au second plan. Le z-score classique, avec ses échelles larges, équilibre les deux. Ici la contamination (0,8 %) est trop faible pour fausser sensiblement moyenne et écart-type, ce qui explique que la version classique s'en sorte bien. La robustesse est une **assurance** : elle coûte un peu quand il n'y a pas de sinistre, et elle sauve quand il y en a un.
+Il ne faut pas en conclure que « robuste » est un défaut, mais que **le choix de l'échelle revient à choisir le poids de chaque variable**. Le MAD seul ignore la rafale de commandes (variable à MAD nul) : il retrouve bien les fraudes de type 1 (compte neuf) mais peu de celles de type 2 (prise de contrôle). Le repli donne à la rafale une échelle étroite (0,38 contre 0,8 à 1,5 pour les autres variables) : le moindre excès de commandes pèse lourd, la prise de contrôle ressort, et les fraudes de type 1 passent au second plan. Le z-score classique, avec ses échelles larges, équilibre les deux. Ici la contamination (0,8 %) est trop faible pour fausser sensiblement moyenne et écart-type, ce qui explique que la version classique s'en sorte bien. La robustesse est une **assurance** : elle coûte un peu quand il n'y a pas de sinistre, et elle sauve quand il y en a un.
 
 Reste un défaut fondamental : le z-score regarde **chaque variable séparément**. Une commande peut avoir un montant banal, une heure banale et une distance banale, et être pourtant inhabituelle par la **combinaison** (par exemple un petit montant, de nuit, depuis un compte vieux de deux jours). La section suivante prend en compte ces liaisons.
 
@@ -139,7 +139,7 @@ ax.scatter(*normaux.T, s=7, color=MUET, alpha=0.5, label="800 points normaux")
 ax.scatter(*contamines.T, s=7, color=ROUGE, alpha=0.7, label="200 points contaminants")
 e1 = ellipse(centre_c, classique_m, 0.975); e2 = ellipse(mcd_m.location_, mcd_m.covariance_, 0.975)
 ax.plot(*e1, color=ORANGE, lw=2, label="ellipse classique (97,5 %)"); ax.plot(*e2, color=BLEU, lw=2, label="ellipse robuste, MCD (97,5 %)")
-ax.set_xlabel("variable 1"); ax.set_ylabel("variable 2"); ax.legend(frameon=False, fontsize=8, loc="lower left")
+ax.set_xlabel("variable 1"); ax.set_ylabel("variable 2"); ax.set_ylim(-5.8, 4); ax.legend(frameon=False, fontsize=8, loc="lower left")
 plt.tight_layout(); plt.savefig("figures/ch06-masquage.png", dpi=200, bbox_inches="tight"); plt.close()
 print("contaminants détectés (au-dessus du seuil du khi-deux à 97,5 %) : classique", round(100 * float((d2_c[800:] > seuil2).mean())), "% ; robuste", round(100 * float((d2_r[800:] > seuil2).mean())), "%")
 print("points normaux déclarés anormaux : classique", round(100 * float((d2_c[:800] > seuil2).mean()), 1), "% ; robuste", round(100 * float((d2_r[:800] > seuil2).mean()), 1), "%")
@@ -243,7 +243,7 @@ Cette méthode toute simple obtient une précision moyenne de **0,460** sur le j
 
 ### 6.2.4 Le facteur local d'anomalie (LOF)
 
-Une limite des distances aux voisins : elles supposent que la **densité est la même partout**. Imaginons deux groupes de clients, l'un très concentré (des habitudes d'achat très régulières) et l'autre très étalé. Un point à 1,3 unité du groupe concentré est une **vraie anomalie pour ce groupe**, mais sa distance aux voisins (1,3) est *inférieure* aux distances ordinaires dans le groupe étalé. Une distance globale le noie.
+Une limite des distances aux voisins : elles supposent que la **densité est la même partout**. Imaginons deux groupes de clients, l'un très concentré (des habitudes d'achat très régulières) et l'autre très étalé. Un point à 1,3 unité du centre du groupe concentré est une **vraie anomalie pour ce groupe**, mais sa distance aux voisins est *inférieure* à celle de nombreux points ordinaires du groupe étalé. Une distance globale le noie.
 
 Le **LOF** (*Local Outlier Factor*) compare la densité autour d'un point à celle de ses voisins. Voici les définitions, pour un entier $k$ :
 
@@ -296,7 +296,7 @@ plt.tight_layout(); plt.savefig("figures/ch06-lof-jouet.png", dpi=200, bbox_inch
 
 ![Six points sur une droite. La surface de chaque disque est proportionnelle au carré du facteur d'anomalie (LOF) : le point isolé à 10 a le LOF le plus élevé (1,92).](figures/ch06-lof-jouet.png)
 
-Voici maintenant l'avantage du LOF sur la distance aux voisins, sur un exemple simulé : un groupe concentré de 200 points (écart-type 0,25), un groupe étalé de 100 points (écart-type 1,5), et un point **ajouté à 1,3 unité** du groupe concentré (cercle orange).
+Voici maintenant l'avantage du LOF sur la distance aux voisins, sur un exemple simulé : un groupe concentré de 200 points (écart-type 0,25), un groupe étalé de 100 points (écart-type 1,5), et un point **ajouté à 1,3 unité** du centre du groupe concentré (cercle orange).
 
 ```python hide
 rng_l = np.random.default_rng(3)
@@ -371,7 +371,7 @@ Sur nos transactions, le LOF réglé à $k=300$ obtient une précision moyenne d
 
 ### 6.2.5 Ce que voient ces méthodes, et ce qu'elles ratent
 
-Toutes les méthodes de cette section sont ajustées sans étiquette, et toutes ont reçu le même jeu d'apprentissage. Le tableau résume leurs performances sur le jeu de test.
+Toutes les méthodes de cette section sont ajustées sans étiquette, sur le même jeu d'apprentissage (ou sur un échantillon de celui-ci). Le tableau résume leurs performances sur le jeu de test.
 
 ```python hide-code
 print(tableau(["z-score classique", "z-score robuste (avec repli)", "Mahalanobis", "Mahalanobis robuste (MCD)", nom_knn, nom_lof]).to_string())
@@ -389,7 +389,7 @@ LOF (k = 300)                  0.944  0.492          0.493          0.519       
 
 Deux enseignements, que la section 6.4.5 reprendra avec les méthodes suivantes :
 
-1. **Chaque méthode définit autrement ce qui est « normal »**, donc trouve d'autres fraudes. Mahalanobis, les voisins (avec 69 %) retrouvent surtout le type 2 et peu le type 1 (de 20 à 26 %) ; le z-score classique les équilibre (0,46 et 0,48) ; et le LOF réglé à $k=300$ retrouve les deux types à parts à peu près égales (52 % et 49 %). Il n'existe pas de « meilleure méthode » dans l'absolu.
+1. **Chaque méthode définit autrement ce qui est « normal »**, donc trouve d'autres fraudes. Mahalanobis et les voisins (avec 69 %) retrouvent surtout le type 2 et peu le type 1 (de 20 à 26 %) ; le z-score classique les équilibre (0,46 et 0,48) ; et le LOF réglé à $k=300$ retrouve les deux types à parts à peu près égales (52 % et 49 %). Il n'existe pas de « meilleure méthode » dans l'absolu.
 2. **Le réglage compte autant que la méthode.** Le LOF passe d'une précision moyenne de 0,11 (avec 10 voisins) à 0,49 (avec 300) ; les voisins simples varient de 0,30 à 0,46 selon $k$. Aucun réglage n'est universel, et sans étiquette on ne peut pas savoir lequel convient : c'est pourquoi on garde un **jeu de validation étiqueté**, même petit, pour régler, et un jeu de test pour juger.
 
 > ✅ **À retenir.**

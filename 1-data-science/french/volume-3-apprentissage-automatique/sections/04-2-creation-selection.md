@@ -92,7 +92,7 @@ Pour trouver les seuils avec précision, on peut laisser un **arbre peu profond*
 Xa = clients[NUM].loc[tr].copy()
 Xa["taux_retour"] = (clients["nb_retours_12m"] / clients["nb_commandes_12m"].replace(0, np.nan)).fillna(0).loc[tr]
 for col in ["satisfaction_moy", "panier_moyen", "delai_livraison_moy"]:
-    Xa[col] = Xa[col].fillna(-1)                   # l'arbre de scikit-learn ne gère pas les NaN : on les code -1
+    Xa[col] = Xa[col].fillna(-1)                   # valeurs manquantes codées -1 : les seuils restent faciles à lire
 arbre = DecisionTreeClassifier(max_depth=3, min_samples_leaf=100, random_state=0).fit(Xa, ytr)
 t = arbre.tree_
 lignes = []
@@ -119,7 +119,7 @@ seuils proposés par l'arbre de profondeur 3 (entraînement uniquement) :
 ```python hide-code
 print("seuils proposés par l'arbre de profondeur 3 (entraînement uniquement) :")
 for n, f, s in lignes:
-    if f in ("recence_jours", "satisfaction_moy", "part_achats_promo", "age") and s > 1:      # on écarte le seuil du code « manquant » (-1)
+    if f in ("recence_jours", "satisfaction_moy", "part_achats_promo", "age") and s > 0.5:      # on écarte le seuil du code « manquant » (-1)
         print(f"  {f} <= {s}")
 ```
 <!--sortie-->
@@ -127,11 +127,12 @@ for n, f, s in lignes:
 seuils proposés par l'arbre de profondeur 3 (entraînement uniquement) :
   recence_jours <= 160.5
   age <= 20.5
+  part_achats_promo <= 0.6
   satisfaction_moy <= 3.15
   age <= 28.5
 ```
 
-L'arbre place en tête la **récence autour de 160 jours**, puis, dans la branche des clients inactifs, la **satisfaction autour de 3,15** ; il isole aussi un seuil de **part d'achats en promotion proche de 0,60** et un effet d'âge aux deux extrémités. Ces valeurs sont des **candidates** : on les transforme en variables et on mesure si elles aident.
+L'arbre place en tête la **récence autour de 160 jours**, puis, dans la branche des clients inactifs, la **satisfaction autour de 3,15** ; il isole aussi un seuil de **part d'achats en promotion proche de 0,60** et deux seuils d'âge qui isolent les plus jeunes (20 ans ou moins chez les clients actifs, 28 ans ou moins chez les inactifs qui ne sont pas mécontents). Ces valeurs sont des **candidates** : on les transforme en variables et on mesure si elles aident.
 
 ### 4.2.3 Fabriquer, puis mesurer
 
@@ -146,7 +147,7 @@ print("part des clients concernés :", round(inactif_et_mecontent.mean(), 3))
 part des clients concernés : 0.062
 ```
 
-Construisons un jeu de variables enrichi, en trois étages : des variables **génériques** (ratios, fréquences, log), puis des **indicateurs de règles** construits avec les seuils découverts à l'étape précédente.
+Construisons un jeu de variables enrichi, en trois étages : les variables brutes, puis des variables **génériques** (ratios, fréquences, log), puis des **indicateurs de règles** construits avec les seuils découverts à l'étape précédente.
 
 ```python hide
 base = clients[NUM].copy()
@@ -285,7 +286,7 @@ Sur le jeu d'entraînement, 4,1 % des commandes passées entre 23 h et 4 h sont 
 
 Beaucoup de jeux de données contiennent **plusieurs lignes par entité** : toutes les commandes d'un client, tous les passages d'une machine. Le modèle attend **une ligne par client**. On **agrège** alors, avec des fonctions qui résument chaque entité : le nombre de commandes, le montant total, moyen, maximal, l'écart-type, la date de la dernière commande, la part de commandes en promotion… Les variables `nb_commandes_12m`, `montant_12m`, `panier_moyen` et `recence_jours` de notre fichier de clients sont précisément des agrégats d'un historique de commandes.
 
-Un exemple à la main : un client a passé quatre commandes de 30, 45, 45 et 120 €, la dernière il y a 12 jours. Ses variables agrégées sont : nombre $=4$, total $=240$, moyenne $=60$, maximum $=120$, médiane $=45$, récence $=12$ jours. Chaque agrégat est une **hypothèse sur ce qui compte** : la moyenne cache un gros achat isolé, le maximum le révèle.
+Un exemple à la main : un client a passé quatre commandes de 30, 45, 45 et 120 \$, la dernière il y a 12 jours. Ses variables agrégées sont : nombre $=4$, total $=240$, moyenne $=60$, maximum $=120$, médiane $=45$, récence $=12$ jours. Chaque agrégat est une **hypothèse sur ce qui compte** : la moyenne cache un gros achat isolé, le maximum le révèle.
 
 > ⚠️ **Agréger dans le temps, c'est choisir une date.** Les agrégats d'un client ne doivent utiliser que les commandes **antérieures à la date de prédiction**. Inclure une commande postérieure à la date de référence est une fuite d'information, la plus fréquente en pratique (voir plus bas).
 
@@ -360,7 +361,7 @@ commandes_apres_cible      0.760
                   age      0.717
 ```
 
-La première idée est de regarder la **qualité de chaque variable prise seule** (AUC univariée). Elle échoue ici : la variable de fuite atteint 0,760, **moins** que le montant des 12 derniers mois (0,780), et elle n'est même pas la plus prédictive des variables « normales ». Cette fuite est **insidieuse** parce qu'elle est bruitée : un nombre de commandes futures est aléatoire, et seuls les clients qui ne reviendront plus ont systématiquement zéro. En revanche, elle **ajoute** de l'information que les autres variables n'ont pas : avec elle, le boosting passe de 0,892 à 0,928, un gain de 0,036 point que l'on ne sait expliquer par aucune idée du métier.
+La première idée est de regarder la **qualité de chaque variable prise seule** (AUC univariée). Elle échoue ici : la variable de fuite atteint 0,760, **moins** que le montant des 12 derniers mois (0,780), une variable parfaitement légitime. Cette fuite est **insidieuse** parce qu'elle est bruitée : un nombre de commandes futures est aléatoire, et seuls les clients qui ne reviendront plus ont systématiquement zéro. En revanche, elle **ajoute** de l'information que les autres variables n'ont pas : avec elle, le boosting passe de 0,892 à 0,928, un gain de 0,036 point que l'on ne sait expliquer par aucune idée du métier.
 
 Aucun test automatique ne remplace donc la **question de bon sens** à poser pour chaque variable : *à quelle date cette valeur est-elle connue, par rapport à la date où je veux prédire ?* Pour `commandes_apres_cible`, la réponse est « trois mois **après** », la variable est exclue. Les autres signaux d'alerte sont un gain « trop beau » après l'ajout d'une seule variable, une importance démesurée d'une variable dont le nom évoque un **résultat** (« après », « résiliation », « solde final »), et une performance qui **s'effondre** en production (chapitre 1, section 1.1). Une variable qui rend le modèle bien meilleur que ce que le métier permet d'espérer est suspecte avant d'être précieuse.
 

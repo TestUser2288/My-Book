@@ -28,7 +28,7 @@ Nous travaillons sur le fichier `donnees/transactions.csv` : **60 000 commandes 
 
 | Variable | Signification |
 |---|---|
-| `montant` | montant de la commande, en € |
+| `montant` | montant de la commande, en \$ |
 | `heure`, `jour_semaine` | moment de la commande |
 | `appareil_connu` | 1 si l'appareil a déjà servi à commander sur ce compte |
 | `distance_facturation_livraison_km` | distance entre l'adresse de facturation et l'adresse de livraison |

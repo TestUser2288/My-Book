@@ -232,4 +232,4 @@ Le contraste est total. En sélectionnant d'abord, **tous** les jeux simulés do
 
 > ✅ **À retenir (sélection).** Filtre : rapide, aveugle aux interactions. Enveloppe : fidèle au modèle, mais coûteuse. Intégrée : bon compromis. Préférez l'**importance par permutation** à l'importance par impureté. Et mettez la sélection **dans le pipeline** : sinon la validation croisée est faussée.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.7 (comparer filtre, enveloppe et méthodes intégrées, et refaire le piège de la sélection) ; exercices 4.12.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.7 (comparer filtre, enveloppe et méthodes intégrées, et refaire le piège de la sélection) ; exercice 4.12.

@@ -2,11 +2,11 @@
 
 ## Les jeux de la boutique
 
-Au volume II, nous avons suivi la boutique pendant dix ans, avec quelques milliers de clients. Pour apprendre à **prédire**, il faut davantage de données : dans ce volume, nous observons la boutique au **31 décembre 2025** à travers douze mille clients, soixante mille commandes en ligne et une matrice d'achats clients × produits. Tous ces jeux sont **simulés** (graines fixes, script `build/donnees3.py`) : vous obtiendrez exactement les mêmes chiffres que dans le livre. Un cinquième jeu est, lui, **réel**.
+Au volume II, nous avons suivi la boutique pendant dix ans, avec deux mille clients. Pour apprendre à **prédire**, il faut davantage de données : dans ce volume, nous observons la boutique au **31 décembre 2025** à travers douze mille clients, soixante mille commandes en ligne et une matrice d'achats clients × produits. Tous ces jeux sont **simulés** (graines fixes, script `build/donnees3.py`) : vous obtiendrez exactement les mêmes chiffres que dans le livre. Un cinquième jeu est, lui, **réel**.
 
 | Fichier | Contenu | Lignes | Utilisé surtout dans |
 |---|---|---|---|
-| `clients_ml.csv` | un client par ligne : comportement d'achat, satisfaction, support, trois cibles à prédire | 12 000 | chapitres 1 à 4, 5, 8 |
+| `clients_ml.csv` | un client par ligne : comportement d'achat, satisfaction, support, trois cibles à prédire | 12 000 | chapitres 1 à 5, et 8 |
 | `transactions.csv` | une commande en ligne par ligne, dont une très petite part de fraudes | 60 000 | chapitres 4 et 6 |
 | `interactions.csv` | les achats « client × produit » (format long) | 27 687 | chapitre 7 |
 | `produits_ml.csv` | catégorie, prix et nouveauté des 150 produits | 150 | chapitre 7 |
@@ -57,8 +57,8 @@ Le fichier contient un identifiant, **19 variables d'entrée**, **trois cibles**
 | `appareil` | qualitative, manquante | mobile, ordinateur ou tablette |
 | `anciennete_mois` | quantitative | ancienneté du client, en mois |
 | `nb_commandes_12m` | comptage | commandes sur les douze derniers mois |
-| `panier_moyen` | quantitative, manquante | montant moyen d'une commande, en € (manquant si aucune commande) |
-| `montant_12m` | quantitative ≥ 0 | dépense totale sur douze mois, en € |
+| `panier_moyen` | quantitative, manquante | montant moyen d'une commande, en \$ (manquant si aucune commande) |
+| `montant_12m` | quantitative ≥ 0 | dépense totale sur douze mois, en \$ |
 | `recence_jours` | quantitative | jours écoulés depuis la dernière commande (365 si aucune) |
 | `nb_retours_12m` | comptage | articles retournés sur douze mois |
 | `satisfaction_moy` | quantitative (1 à 5), manquante | note de satisfaction moyenne |
@@ -74,7 +74,7 @@ Le fichier contient un identifiant, **19 variables d'entrée**, **trois cibles**
 | Cible | Type | Signification |
 |---|---|---|
 | `churn_90j` | binaire | 1 si le client **n'a plus commandé dans les 90 jours suivants** (« départ ») |
-| `depense_6m` | quantitative ≥ 0 | dépense, en €, sur les six mois suivants (souvent nulle) |
+| `depense_6m` | quantitative ≥ 0 | dépense, en \$, sur les six mois suivants (souvent nulle) |
 | `segment_vrai` | qualitative (0 à 3) | classe latente qui a servi à **fabriquer** les comportements : elle n'existe que parce que les données sont simulées ; nous ne l'utilisons que pour **vérifier** les méthodes non supervisées (chapitre 3) |
 
 ```python hide
@@ -115,7 +115,7 @@ colonnes : ['id_client', 'age'] ... 24
 Quelques constats guideront nos choix de méthodes :
 
 - **Le départ est un événement minoritaire** : environ 14 % des clients (1 685 sur 12 000). Une prédiction qui répondrait toujours « il reste » aurait raison 86 fois sur 100 sans rien comprendre : c'est le problème des classes déséquilibrées (chapitres 4 et 5).
-- **La dépense à six mois est asymétrique et pleine de zéros** (un peu plus d'un tiers des clients n'achètent rien) : sa moyenne (84,3 €) est le double de sa médiane (42,1 €).
+- **La dépense à six mois est asymétrique et pleine de zéros** (un peu plus d'un tiers des clients n'achètent rien) : sa moyenne (84,3 \$) est le double de sa médiane (42,1 \$).
 - **Quatre variables ont des valeurs manquantes**, de 12,0 % (`delai_livraison_moy`) à 15,2 % (`appareil`). Le panier moyen manque pour les 13,6 % de clients qui n'ont passé aucune commande ; la satisfaction (12,8 % de manquants) manque plus souvent chez les clients peu satisfaits : une absence qui est elle-même une information, comme nous le verrons au chapitre 4.
 - **La variable `ville` a vingt modalités** : un cas d'école pour l'encodage de variables qualitatives à nombreuses catégories (chapitre 4).
 
@@ -127,7 +127,7 @@ Chaque ligne est une commande passée en ligne ; la colonne `fraude` indique si 
 
 | Variable | Signification |
 |---|---|
-| `montant` | montant de la commande, en € |
+| `montant` | montant de la commande, en \$ |
 | `heure`, `jour_semaine` | heure (0 à 23) et jour (0 à 6) de la commande |
 | `canal` | `Site` ou `Réseaux` |
 | `appareil_connu` | 1 si le client a déjà utilisé cet appareil |
@@ -160,13 +160,13 @@ Sur 60 000 commandes, 486 sont frauduleuses (0,81 %), réparties en 287 fraudes 
 
 ## Les achats : `interactions.csv` et `produits_ml.csv`
 
-`interactions.csv` est au **format long** : une ligne par couple (client, produit) pour lequel il y a eu au moins un achat. Les colonnes sont `id_client`, `id_produit`, `nb_achats` et `note` (une note de 1 à 5, renseignée pour environ un achat sur quatre seulement). `produits_ml.csv` décrit les 150 produits : `categorie` (A à D), `prix` en € et `nouveaute` (1 pour les produits récents).
+`interactions.csv` est au **format long** : une ligne par couple (client, produit) pour lequel il y a eu au moins un achat. Les colonnes sont `id_client`, `id_produit`, `nb_achats` et `note` (une note de 1 à 5, renseignée pour environ une ligne sur quatre seulement). `produits_ml.csv` décrit les 150 produits : `categorie` (A à D), `prix` en \$ et `nouveaute` (1 pour les produits récents).
 
 ```python hide
 n_cli, n_pro = 3000, 150
 print("lignes :", len(interactions), "; clients ayant acheté :", interactions["id_client"].nunique(), "sur", n_cli, "; produits :", interactions["id_produit"].nunique())
 print("densité de la matrice clients x produits :", round(len(interactions) / (n_cli * n_pro), 3))
-print("achats par client : moyenne", round(len(interactions) / n_cli, 1), "; médiane", int(interactions.groupby("id_client").size().median()))
+print("produits distincts par client : moyenne", round(len(interactions) / n_cli, 1), "; médiane", int(interactions.groupby("id_client").size().median()))
 print("part des lignes notées :", round(interactions["note"].notna().mean(), 3))
 print("produits par catégorie :", produits["categorie"].value_counts().sort_index().to_dict(), "; nouveaux :", int(produits["nouveaute"].sum()))
 ```
@@ -174,22 +174,22 @@ print("produits par catégorie :", produits["categorie"].value_counts().sort_ind
 ```text
 lignes : 27687 ; clients ayant acheté : 2981 sur 3000 ; produits : 150
 densité de la matrice clients x produits : 0.062
-achats par client : moyenne 9.2 ; médiane 8
+produits distincts par client : moyenne 9.2 ; médiane 8
 part des lignes notées : 0.249
 produits par catégorie : {'A': 44, 'B': 44, 'C': 31, 'D': 31} ; nouveaux : 26
 ```
 
-Sur 3 000 clients et 150 produits, seules **6,2 %** des cases de la matrice sont remplies (9,2 achats par client en moyenne) : c'est une matrice très **creuse**, caractéristique des systèmes de recommandation (chapitre 7).
+Sur 3 000 clients et 150 produits, seules **6,2 %** des cases de la matrice sont remplies (9,2 produits différents par client en moyenne) : c'est une matrice très **creuse**, caractéristique des systèmes de recommandation (chapitre 7).
 
 ## Un jeu réel : `credit_defaut.csv`
 
 Les données de la boutique sont simulées, ce qui nous permet de connaître la vérité. Pour ne pas oublier à quoi ressemble la réalité, le chapitre 5 et le projet du cahier utilisent un **jeu réel et public** : « *Default of Credit Card Clients* ».
 
-> 📦 **Source et licence.** Jeu publié par le dépôt de données de l'université de Californie à Irvine (UCI) et disponible sur OpenML, **licence CC0** (domaine public). Référence : I-C. Yeh et C-H. Lien, « The comparisons of data mining techniques for the predictive accuracy of probability of default of credit card clients », *Expert Systems with Applications*, 36(2), 2009. Il décrit 30 000 titulaires de cartes de crédit d'une banque de Taïwan en 2005. Les montants sont en dollars taïwanais (NT$). Le fichier a été téléchargé une fois (script `build/telecharger_credit.py`) et est fourni dans `donnees/` : rien n'est téléchargé à l'exécution.
+> 📦 **Source et licence.** Jeu publié par le dépôt de données de l'université de Californie à Irvine (UCI) et disponible sur OpenML, **licence CC0** (domaine public). Référence : I-C. Yeh et C-H. Lien, « The comparisons of data mining techniques for the predictive accuracy of probability of default of credit card clients », *Expert Systems with Applications*, 36(2), 2009. Il décrit 30 000 titulaires de cartes de crédit d'une banque de Taïwan en 2005. Les montants sont en dollars taïwanais (NT\$). Le fichier a été téléchargé une fois (script `build/telecharger_credit.py`) et est fourni dans `donnees/` : rien n'est téléchargé à l'exécution.
 
 | Variable | Signification |
 |---|---|
-| `limit_bal` | montant du crédit accordé, en NT$ |
+| `limit_bal` | montant du crédit accordé, en NT\$ |
 | `sex` | 1 = homme, 2 = femme |
 | `education` | 1 = études supérieures, 2 = université, 3 = lycée, 4 = autre |
 | `marriage` | 1 = marié(e), 2 = célibataire, 3 = autre |
@@ -219,14 +219,14 @@ Sur 30 000 clients, 6 636 (22,1 %) sont en défaut. Le statut du dernier rembour
 
 ## Les jeux embarqués de scikit-learn
 
-Pour quelques illustrations, nous utilisons aussi des jeux **réels et classiques**, fournis avec la bibliothèque scikit-learn (donc disponibles hors ligne) :
+La bibliothèque scikit-learn fournit aussi des jeux **réels et classiques** (donc disponibles hors ligne). Les deux premiers servent à quelques illustrations ; les deux autres sont là pour vous entraîner :
 
 | Jeu | Contenu | Utilisé dans |
 |---|---|---|
 | `load_digits` | 1 797 images 8 × 8 de chiffres manuscrits | réduction de dimension (chapitre 3), apprentissage semi-supervisé (chapitre 8) |
-| `load_breast_cancer` | 569 tumeurs, 30 mesures, bénigne ou maligne | exemples de classification |
-| `load_wine` | 178 vins, 13 mesures chimiques, 3 cépages | exemples de classification |
-| `load_diabetes` | 442 patients, 10 variables, progression de la maladie | exemples de régression |
+| `load_breast_cancer` | 569 tumeurs, 30 mesures, bénigne ou maligne | cahier : vérification de l'installation, exercice 4.14 |
+| `load_wine` | 178 vins, 13 mesures chimiques, 3 cépages | à explorer de votre côté (classification) |
+| `load_diabetes` | 442 patients, 10 variables, progression de la maladie | à explorer de votre côté (régression) |
 
 ```python hide
 from sklearn import datasets as D
@@ -256,13 +256,13 @@ pip install matplotlib seaborn statsmodels xgboost lightgbm catboost shap lime o
 | Bibliothèque | Pour quoi faire | Chapitres |
 |---|---|---|
 | `scikit-learn` | l'outil central : pipelines, validation croisée, modèles, métriques | tous |
-| `xgboost`, `lightgbm` | gradient boosting (arbres boostés) | 2 |
+| `xgboost`, `lightgbm` | gradient boosting (arbres boostés) | 2, 5, projet |
 | `catboost` | boosting avec traitement natif des variables qualitatives | 2 (facultatif) |
-| `optuna` | réglage des hyperparamètres | 1 (facultatif) |
+| `optuna` | réglage des hyperparamètres | 1 (facultatif), projet |
 | `imbalanced-learn` (`imblearn`) | rééchantillonnage, SMOTE | 4 |
-| `shap`, `lime` | explication des prédictions | 5 |
+| `shap`, `lime` | explication des prédictions | 5, projet |
 | `umap-learn` | réduction de dimension non linéaire | 3 (facultatif) |
-| `statsmodels` | comparaisons avec le volume II | quelques sections |
+| `statsmodels` | l'outil du volume II, pour vos propres comparaisons | aucun |
 
 Une absence mérite d'être signalée : ce volume **n'utilise pas PyTorch ni TensorFlow**. Les réseaux de neurones apparaissent seulement dans les chapitres facultatifs (autoencodeurs du chapitre 6, aperçu du chapitre 9) : nous les écrivons avec le `MLPRegressor` de scikit-learn ou à la main, et le code PyTorch équivalent est montré sans être exécuté (« non exécuté »).
 

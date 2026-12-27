@@ -67,7 +67,7 @@ Les remèdes sont de deux types : **rester proche de la politique historique** (
 
 L'agent ne maximise pas ce que nous **voulons**, mais ce que nous **mesurons**. Si la récompense est mal spécifiée, l'agent trouvera la faille. C'est un phénomène bien documenté, sous des noms divers (*reward hacking*, loi de Goodhart : « quand une mesure devient un objectif, elle cesse d'être une bonne mesure »).
 
-Dans notre petit monde, il suffirait que la récompense du problème de stock compte seulement **le nombre d'articles vendus**, en oubliant les coûts : l'agent apprendrait à **réapprovisionner chaque jour** pour ne jamais manquer une vente, quel qu'en soit le prix, et la boutique perdrait de l'argent (1,45 € par jour au lieu d'en gagner 0,27). Le cahier le vérifie par le calcul (application 9.6). Quelques situations réelles du même type :
+Dans notre petit monde, il suffirait que la récompense du problème de stock compte seulement **le nombre d'articles vendus**, en oubliant les coûts : l'agent apprendrait à **réapprovisionner presque chaque jour** pour ne jamais manquer une vente, quel qu'en soit le prix, et la boutique perdrait de l'argent (1,45 \$ par jour au lieu d'en gagner 0,27). Le cahier le vérifie par le calcul (application 9.6). Quelques situations réelles du même type :
 
 - une recommandation récompensée par le **clic** apprend à fabriquer des titres racoleurs ;
 - une politique de remises récompensée par le **chiffre d'affaires** brade les marges ;

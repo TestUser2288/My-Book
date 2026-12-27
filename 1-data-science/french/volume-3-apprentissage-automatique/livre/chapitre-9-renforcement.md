@@ -61,7 +61,7 @@ Un problème d'apprentissage par renforcement se décrit par deux acteurs et un 
 
 1. l'agent observe l'**état** $S_t$ de la situation (le niveau de stock, le type de client) ;
 2. il choisit une **action** $A_t$ (commander 3 unités, envoyer une offre) ;
-3. l'environnement répond par une **récompense** $R_{t+1}$ (le gain de la journée, en €) et un **nouvel état** $S_{t+1}$.
+3. l'environnement répond par une **récompense** $R_{t+1}$ (le gain de la journée, en \$) et un **nouvel état** $S_{t+1}$.
 
 On obtient ainsi une trajectoire $S_0, A_0, R_1, S_1, A_1, R_2, S_2, \dots$. Le but de l'agent n'est pas de maximiser la prochaine récompense : c'est de maximiser **le cumul des récompenses futures**. Commander beaucoup aujourd'hui coûte cher tout de suite et ne rapporte qu'au fil des jours suivants ; une bonne politique accepte ce compromis.
 
@@ -73,9 +73,9 @@ Pour comparer des séquences de décisions, on résume l'avenir par un seul nomb
 
 $$G_t \;=\; R_{t+1} + \gamma\,R_{t+2} + \gamma^2 R_{t+3} + \cdots \;=\; \sum_{k=0}^{\infty} \gamma^{k}\,R_{t+k+1}, \qquad 0\le\gamma<1.$$
 
-Le **facteur d'actualisation** $\gamma$ pondère l'avenir : un euro reçu dans $k$ jours ne compte que $\gamma^k$ euro aujourd'hui. Il a deux rôles :
+Le **facteur d'actualisation** $\gamma$ pondère l'avenir : un dollar reçu dans $k$ jours ne compte que $\gamma^k$ dollar aujourd'hui. Il a deux rôles :
 
-- un rôle **économique** : un euro tout de suite vaut mieux qu'un euro dans un an (on l'a rencontré, sous forme de taux d'actualisation, dans le projet du volume II) ;
+- un rôle **économique** : un dollar tout de suite vaut mieux qu'un dollar dans un an (on l'a rencontré, sous forme de taux d'actualisation, dans le projet du volume II) ;
 - un rôle **mathématique** : il garantit que la somme infinie est finie, tant que les récompenses restent bornées.
 
 Si la récompense vaut toujours $r$, la série est géométrique, et
@@ -101,8 +101,8 @@ Notre premier MDP est volontairement minuscule, pour que tous les calculs se fas
 
 - trois **états** : client *occasionnel*, *régulier*, *fidèle* ;
 - deux **actions** à chaque période : *attendre*, ou *envoyer une offre* ;
-- les transitions sont **déterministes** : une offre fait passer d'occasionnel à régulier (en coûtant 1 € de remise), puis de régulier à fidèle ; attendre laisse l'état inchangé ; un client fidèle le reste ;
-- les récompenses (marge nette par période) sont : 0 € (occasionnel qui attend), +1 € (régulier qui attend), +4 € (fidèle qui attend) ; l'offre coûte 1 € à un occasionnel (récompense −1 €), rapporte 0 € à un régulier, et fait perdre 1 € de marge à un fidèle (+3 € au lieu de +4 €) ;
+- les transitions sont **déterministes** : une offre fait passer d'occasionnel à régulier (en coûtant 1 \$ de remise), puis de régulier à fidèle ; attendre laisse l'état inchangé ; un client fidèle le reste ;
+- les récompenses (marge nette par période) sont : 0 \$ (occasionnel qui attend), +1 \$ (régulier qui attend), +4 \$ (fidèle qui attend) ; l'offre coûte 1 \$ à un occasionnel (récompense −1 \$), rapporte 0 \$ à un régulier, et fait perdre 1 \$ de marge à un fidèle (+3 \$ au lieu de +4 \$) ;
 - le facteur d'actualisation vaut $\gamma=0{,}9$.
 
 La figure résume ce MDP ; elle montre aussi, à droite, le résultat de l'algorithme que nous allons dérouler.
@@ -174,11 +174,11 @@ Voici les premières itérations, avec la politique **gloutonne vis-à-vis de $V
 | 4 | 5,156 | 9,756 | 13,756 | offre, offre, attendre |
 
 
-Deux enseignements, que la figure confirme. **D'abord**, la politique gloutonne est correcte dès $V_2$ : l'ordre « offre, offre, attendre » ne change plus ensuite, alors que les valeurs sont encore très loin de leur limite. **Ensuite**, les valeurs montent régulièrement vers un plafond. On peut le calculer exactement : un client fidèle qui attend rapporte 4 € par période pour toujours, donc $V^*(\text{fidèle})=4/(1-0{,}9)=40$ ; un régulier qui envoie l'offre gagne 0 € puis devient fidèle : $V^*(\text{régulier})=0+0{,}9\times40=36$ (c'est mieux que d'attendre pour toujours, qui rapporterait $1/(1-0{,}9)=10$) ; un occasionnel qui envoie l'offre : $V^*(\text{occasionnel})=-1+0{,}9\times36=31{,}4$. La valeur optimale vaut donc $(31{,}4\;;\;36\;;\;40)$, ce que l'algorithme retrouve.
+Deux enseignements, que la figure confirme. **D'abord**, la politique gloutonne est correcte dès $V_2$ : l'ordre « offre, offre, attendre » ne change plus ensuite, alors que les valeurs sont encore très loin de leur limite. **Ensuite**, les valeurs montent régulièrement vers un plafond. On peut le calculer exactement : un client fidèle qui attend rapporte 4 \$ par période pour toujours, donc $V^*(\text{fidèle})=4/(1-0{,}9)=40$ ; un régulier qui envoie l'offre gagne 0 \$ puis devient fidèle : $V^*(\text{régulier})=0+0{,}9\times40=36$ (c'est mieux que d'attendre pour toujours, qui rapporterait $1/(1-0{,}9)=10$) ; un occasionnel qui envoie l'offre : $V^*(\text{occasionnel})=-1+0{,}9\times36=31{,}4$. La valeur optimale vaut donc $(31{,}4\;;\;36\;;\;40)$, ce que l'algorithme retrouve.
 
 ![À gauche : le MDP du cycle de vie d'un client (trois états, deux actions). À droite : l'itération de la valeur, qui monte vers les valeurs optimales 31,4 ; 36 et 40.](figures/ch09-mdp-trois-etats.png)
 
-> 💡 **La valeur d'un état, c'est son avenir.** Un client « fidèle » vaut 40 €, un « occasionnel » 31,4 €, bien qu'il ne rapporte rien tout de suite : sa valeur vient de ce qu'il peut devenir. L'offre, qui coûte 1 € aujourd'hui, est un **investissement** que l'algorithme sait justifier. C'est le calcul de la valeur d'un client du projet du volume II, vu comme un problème de décision.
+> 💡 **La valeur d'un état, c'est son avenir.** Un client « fidèle » vaut 40 \$, un « occasionnel » 31,4 \$, bien qu'il ne rapporte rien tout de suite : sa valeur vient de ce qu'il peut devenir. L'offre, qui coûte 1 \$ aujourd'hui, est un **investissement** que l'algorithme sait justifier. C'est le calcul de la valeur d'un client du projet du volume II, vu comme un problème de décision.
 
 ### 9.1.8 Pourquoi l'itération converge : un argument de contraction
 
@@ -200,16 +200,16 @@ Dans notre exemple, l'erreur est dominée par l'état fidèle, dont la valeur de
 
 Passons à un problème plus réaliste, que nous retrouverons en 9.3. Chaque matin, la gérante observe le **stock** d'un article, entre 0 et 4 unités (l'étagère en contient 4 au plus), et décide **combien en commander** (de 0 à ce qui reste de place) ; la livraison est immédiate. Dans la journée, la **demande** est aléatoire : 0, 1, 2 ou 3 clients souhaitent l'article, avec les probabilités $0{,}2\,;\,0{,}4\,;\,0{,}3\,;\,0{,}1$ (soit 1,3 client par jour en moyenne). La récompense de la journée est :
 
-- $+3$ € par article vendu ;
-- $-1$ € par article commandé (son prix d'achat) ;
-- $-4$ € de **frais de livraison fixes**, dès que l'on passe commande, quelle que soit la quantité ;
-- $-0{,}5$ € par article invendu en fin de journée (coût de stockage) ;
-- $-1$ € par client servi en rupture (un client déçu coûte de la fidélité).
+- $+3$ \$ par article vendu ;
+- $-1$ \$ par article commandé (son prix d'achat) ;
+- $-4$ \$ de **frais de livraison fixes**, dès que l'on passe commande, quelle que soit la quantité ;
+- $-0{,}5$ \$ par article invendu en fin de journée (coût de stockage) ;
+- $-1$ \$ par client servi en rupture (un client déçu coûte de la fidélité).
 
 L'état est le stock du matin (5 valeurs), l'action la quantité commandée, et nous prenons $\gamma=0{,}95$. Les transitions sont aléatoires (la demande), mais **connues** ici, ce qui permet de résoudre le problème exactement par itération de la valeur. Pour comparer, nous évaluons aussi trois règles simples, en les simulant sur 100 000 jours (graine 1).
 
 
-Les valeurs optimales sont $V^*=(2{,}05\,;\,4{,}14\,;\,6{,}73\,;\,8{,}62\,;\,10{,}05)$ € pour un stock de 0, 1, 2, 3 ou 4 en début de journée ; 372 itérations suffisent pour que deux itérations successives diffèrent de moins d'un milliardième d'euro. La politique optimale est :
+Les valeurs optimales sont $V^*=(2{,}05\,;\,4{,}14\,;\,6{,}73\,;\,8{,}62\,;\,10{,}05)$ \$ pour un stock de 0, 1, 2, 3 ou 4 en début de journée ; 372 itérations suffisent pour que deux itérations successives diffèrent de moins d'un milliardième de dollar. La politique optimale est :
 
 > **Attendre que l'étagère soit vide, puis la remplir entièrement** (commander 4 si le stock vaut 0, rien sinon).
 
@@ -217,12 +217,12 @@ Cette règle peut surprendre : elle accepte des ruptures. Elle s'explique par le
 
 | Politique | Gain moyen par jour |
 |---|---:|
-| Ne jamais commander | −1,30 € |
-| Remplir l'étagère chaque jour | −1,95 € |
-| Si le stock vaut 0 ou 1, remonter à 3 | −0,33 € |
-| **Politique optimale** (attendre la rupture, remplir à 4) | **+0,27 €** |
+| Ne jamais commander | −1,30 \$ |
+| Remplir l'étagère chaque jour | −1,95 \$ |
+| Si le stock vaut 0 ou 1, remonter à 3 | −0,33 \$ |
+| **Politique optimale** (attendre la rupture, remplir à 4) | **+0,27 \$** |
 
-Le premier chiffre se vérifie à la main : sans jamais commander, on ne vend rien et on subit la pénalité de rupture pour chaque client, soit $1{,}3\times1=1{,}3$ € de perte par jour. Le second montre que « remplir tous les jours » est ruineux : on paie chaque jour les frais fixes. La règle de bon sens de la ligne trois (« dès que ça baisse, on remonte à 3 ») perd encore de l'argent : le calcul exact trouve mieux.
+Le premier chiffre se vérifie à la main : sans jamais commander, on ne vend rien et on subit la pénalité de rupture pour chaque client, soit $1{,}3\times1=1{,}3$ \$ de perte par jour. Le second montre que « remplir tous les jours » est ruineux : on paie les frais fixes presque chaque jour (quatre jours sur cinq, dès qu'au moins un article a été vendu la veille). La règle de bon sens de la ligne trois (« dès que ça baisse, on remonte à 3 ») perd encore de l'argent : le calcul exact trouve mieux.
 
 ![À gauche : valeur optimale selon le stock de départ. À droite : gain moyen par jour de quatre politiques (100 000 jours simulés).](figures/ch09-stock-valeurs-regles.png)
 
@@ -230,7 +230,7 @@ Le premier chiffre se vérifie à la main : sans jamais commander, on ne vend ri
 
 ### 9.1.10 Un couloir d'entrepôt : la valeur comme distance au but
 
-Un dernier exemple, en grille, rend la notion de valeur très visuelle. Un préparateur de commandes traverse un couloir de $4\times10$ cases, du point de départ **S** (coin bas gauche) au quai d'expédition **G** (coin bas droit). La rangée du bas, entre les deux, est une **zone de chargement de chariots** : y mettre le pied coûte $-100$ € (incident évité de justesse) et ramène au départ. Chaque pas coûte $-1$ €, il n'y a pas d'actualisation, et les mouvements sont déterministes (haut, droite, bas, gauche).
+Un dernier exemple, en grille, rend la notion de valeur très visuelle. Un préparateur de commandes traverse un couloir de $4\times10$ cases, du point de départ **S** (coin bas gauche) au quai d'expédition **G** (coin bas droit). La rangée du bas, entre les deux, est une **zone de chargement de chariots** : y mettre le pied coûte $-100$ \$ (incident évité de justesse) et ramène au départ. Chaque pas coûte $-1$ \$, il n'y a pas d'actualisation, et les mouvements sont déterministes (haut, droite, bas, gauche).
 
 L'itération de la valeur donne, pour chaque case, la valeur optimale : c'est tout simplement **moins le nombre de pas** du meilleur chemin jusqu'à G. Depuis le départ, il faut 11 pas (monter d'une case, avancer de 9 cases, redescendre d'une case), donc $V^*(\text{S})=-11$. La figure montre les valeurs par la couleur et la politique optimale par les flèches : **longer la zone dangereuse**, d'aussi près que possible, est optimal puisque le mouvement est sans aléa.
 
@@ -284,7 +284,7 @@ Le regret ne se mesure que dans une simulation (il suppose de connaître $\mu^*$
 
 La méthode classique est le **test A/B** (volume I, section 3.4.5) : répartir les visiteurs **à égalité** entre les bannières pendant une période de test, puis adopter la gagnante. Combien de visiteurs faut-il ? Pour distinguer D (7,0 %) de C (5,8 %) avec un risque de 5 % et une puissance de 80 %, la formule du volume I donne environ **6 530 visiteurs par bannière**, donc **26 121 visiteurs au total** pour les quatre. C'est plus de deux fois notre budget de 10 000 visiteurs : un test rigoureux à quatre bannières **n'est pas possible** dans ce cadre, et l'on aurait payé très cher son exploration, puisque trois visiteurs sur quatre auraient vu une bannière moins bonne.
 
-On peut quand même transformer le test A/B en stratégie, avec un budget d'exploration réduit : **tester 2 000 visiteurs** (500 par bannière), puis **s'engager** sur la bannière qui a le mieux converti (on dit *explore-then-commit*). Le regret moyen est alors d'environ 48 conversions, mais le résultat est très inégal : dans 14,5 % des répétitions, **la mauvaise bannière est choisie**, et dans 10 % des répétitions le regret dépasse 125. Le test est trop court pour distinguer des bannières aussi proches.
+On peut quand même transformer le test A/B en stratégie, avec un budget d'exploration réduit : **tester 2 000 visiteurs** (500 par bannière), puis **s'engager** sur la bannière qui a le mieux converti (on dit *explore-then-commit*). Le regret moyen est alors d'environ 64 conversions, mais le résultat est très inégal : le test coûte à lui seul 30 conversions, et dans 31,5 % des répétitions **la mauvaise bannière est choisie**, ce qui porte le regret à 126 au moins. Le test est trop court pour distinguer des bannières aussi proches.
 
 > ⚠️ **Le test A/B n'est pas « mauvais », il répond à une autre question.** Il est conçu pour **conclure** (« D est meilleure que C, avec telle confiance »), pas pour **gagner pendant qu'on apprend**. Si le but est une décision définitive appuyée sur des preuves, c'est l'outil adapté ; si le but est de maximiser les ventes pendant que l'on cherche, les bandits sont plus efficaces. Les deux objectifs ne sont pas compatibles à 100 %, comme nous le verrons en 9.2.9.
 
@@ -329,7 +329,7 @@ essais[a] += 1                                       # mise à jour : une conver
 succes[a] += x
 ```
 
-L'astuce est que **la probabilité d'afficher une bannière égale la probabilité qu'elle soit la meilleure**, d'après nos croyances (c'est le *probability matching*). **Exemple à la main** : à $t=1\,000$, A (20 conversions sur 400) suit une loi $\mathrm{Bêta}(21,\,381)$ et B (6 sur 100) une loi $\mathrm{Bêta}(7,\,95)$. En tirant de nombreux couples de taux, on trouve que le taux de B dépasse celui de A dans **71 % des cas** : B sera donc affichée 71 % du temps, et A 29 %. Contrairement à UCB, la décision est **aléatoire**, et l'exploration est naturellement concentrée sur les bannières encore plausibles.
+L'astuce est que **la probabilité d'afficher une bannière égale la probabilité qu'elle soit la meilleure**, d'après nos croyances (c'est le *probability matching*). **Exemple à la main** : à $t=1\,000$, A (20 conversions sur 400) suit une loi $\mathrm{Bêta}(21,\,381)$ et B (6 sur 100) une loi $\mathrm{Bêta}(7,\,95)$. En tirant de nombreux couples de taux, on trouve que le taux de B dépasse celui de A dans **71 % des cas** : si le choix se limitait à ces deux bannières, B serait donc affichée 71 % du temps, et A 29 %. Contrairement à UCB, la décision est **aléatoire**, et l'exploration est naturellement concentrée sur les bannières encore plausibles.
 
 La figure montre l'évolution des croyances pour une répétition (graine 4). Après 100 visiteurs, tout est flou ; après 1 000, D émerge ; après 10 000, la croyance sur D est étroite (8 816 affichages) alors que celles sur les trois autres sont larges : on **ne les a plus regardées**, et c'est parfaitement raisonnable, puisqu'on a compris qu'elles étaient moins bonnes.
 
@@ -341,7 +341,7 @@ Voici les cinq stratégies sur les mêmes 200 répétitions (graine 900) :
 
 | Stratégie | Regret moyen | Écart-type | 90e centile | Part des affichages sur D | Répétitions où la bannière la plus affichée n'est pas D |
 |---|---:|---:|---:|---:|---:|
-| A/B test (2 000 visiteurs, puis la meilleure) | 47,9 | 36,6 | 125,0 | 71,8 % | 14,5 % |
+| A/B test (2 000 visiteurs, puis la meilleure) | 63,8 | 51,2 | 126,0 | 59,8 % | 31,5 % |
 | ε-glouton ($\varepsilon=0{,}1$) | 64,6 | 50,9 | 138,6 | 61,8 % | 28,0 % |
 | UCB1 (bonus classique) | 123,4 | 5,3 | 130,3 | 34,7 % | 1,0 % |
 | UCB à bonus réduit ($c=0{,}1$) | 56,6 | 14,6 | 74,9 | 66,6 % | 1,0 % |
@@ -351,12 +351,12 @@ Voici les cinq stratégies sur les mêmes 200 répétitions (graine 900) :
 
 Ce qu'il faut lire dans ce tableau :
 
-- **Thompson** a le meilleur regret moyen (46,2), **mais le test A/B est tout près** (47,9). Sur le total de conversions, la différence est négligeable : 652 pour le A/B contre 654 pour Thompson, sur les 700 qu'une connaissance parfaite aurait données.
-- La vraie différence est dans la **queue de la distribution** : le A/B a 14,5 % de chances de se tromper de bannière et un 90e centile de regret de 125, contre 74 pour Thompson. Le premier est un **pari** ; le second est **robuste**.
+- **Thompson** a le meilleur regret moyen (46,2), devant UCB réduit (56,6) et le test A/B (63,8). Sur le total de conversions, l'écart reste modeste : 636 pour le A/B contre 654 pour Thompson, sur les 700 qu'une connaissance parfaite aurait données.
+- La différence est plus nette dans la **queue de la distribution** : le A/B a 31,5 % de chances de se tromper de bannière et un 90e centile de regret de 126, contre 7 % et 74 pour Thompson. Le premier est un **pari** ; le second est **robuste**.
 - **UCB1** est très régulier (écart-type 5) mais cher : son exploration est trop prudente pour des taux aussi petits. Réduit, il devient compétitif.
-- **ε-glouton** est dominé par les trois meilleures stratégies (Thompson, A/B, UCB réduit) : regret moyen plus élevé, plus forte dispersion, et 28 % de répétitions enfermées sur une mauvaise bannière. Il cumule exploration constante *et* risque d'enfermement.
+- **ε-glouton** est dominé par Thompson et UCB réduit : regret moyen plus élevé, plus forte dispersion, et 28 % de répétitions enfermées sur une mauvaise bannière. Il cumule exploration constante *et* risque d'enfermement, et ne fait pas mieux que le test A/B.
 
-> 🧪 **Ne généralisez pas ce classement.** Il dépend de l'écart entre les bannières, de leur nombre, du nombre de visiteurs et de la valeur de $c$. Dans cette expérience précise (peu de visiteurs, taux faibles), Thompson et A/B sont proches en moyenne ; avec 100 000 visiteurs, l'avantage des méthodes adaptatives serait bien plus net. Le message n'est pas « Thompson gagne », mais **« une stratégie adaptative réduit le coût et la variance de l'exploration »**.
+> 🧪 **Ne généralisez pas ce classement.** Il dépend de l'écart entre les bannières, de leur nombre, du nombre de visiteurs et de la valeur de $c$. Dans cette expérience précise (peu de visiteurs, taux faibles), Thompson perd environ 18 conversions de moins que le test A/B ; avec 100 000 visiteurs, l'avantage des méthodes adaptatives serait bien plus net, car un mauvais engagement se paie sur tous les visiteurs suivants. Le message n'est pas « Thompson gagne », mais **« une stratégie adaptative réduit le coût et la variance de l'exploration »**.
 
 ### 9.2.8 Quand le meilleur choix dépend du contexte
 
@@ -379,7 +379,7 @@ Les bandits sont puissants, et dangereux quand on oublie leurs hypothèses.
 - **Les taux changent.** Un taux de conversion varie avec la saison, les promotions, la météo (volume II, chapitre 4). Un bandit qui a « fini d'explorer » ne s'adapte plus ; il faut oublier le passé (fenêtre glissante, facteur d'oubli) ou garder une exploration résiduelle.
 - **Les résultats arrivent en retard.** Si l'on ne sait qu'au bout de 10 jours qu'une commande est retournée, le bandit apprend sur des signaux incomplets.
 - **On optimise ce qu'on mesure.** Si la récompense est le clic, la bannière « pièges à clics » gagnera, même si elle déçoit ensuite le client.
-- **L'allocation adaptative biaise les estimations.** Une bannière peu affichée l'a été **parce qu'elle a mal débuté** : son taux observé est donc, en moyenne, **sous-estimé**. Dans nos 200 répétitions de Thompson, le taux estimé moyen des bannières A, B, C et D vaut 3,43 %, 4,64 %, 5,31 % et 6,92 %, contre des vrais taux de 4,0 ; 5,2 ; 5,8 et 7,0 %. Les trois bannières abandonnées sont toutes **sous-estimées**.
+- **L'allocation adaptative biaise les estimations.** Une bannière peu affichée l'a souvent été **parce qu'elle a mal débuté** : son taux observé est donc, en moyenne, **sous-estimé**. Dans nos 200 répétitions de Thompson, le taux estimé moyen des bannières A, B, C et D vaut 3,43 %, 4,64 %, 5,31 % et 6,92 %, contre des vrais taux de 4,0 ; 5,2 ; 5,8 et 7,0 %. Les trois bannières abandonnées sont toutes **sous-estimées**.
 - **La randomisation devient un choix algorithmique.** Un test A/B randomisé donne une comparaison **causale** propre (volume II, chapitre 7, section 7.1). Les probabilités d'un bandit changent avec le temps, ce qui complique l'inférence : on peut la rétablir en gardant les probabilités d'affichage et en pondérant (volume II, section 7.2), mais ce n'est plus un simple calcul de moyennes.
 
 | | **Test A/B** | **Bandit** |
@@ -414,7 +414,7 @@ Une première idée sans modèle serait de jouer des journées entières, de cal
 
 ### 9.3.2 La différence temporelle
 
-L'équation de Bellman (9.1.5) dit que $V^\pi(s)=\mathbb E\big[R_{t+1}+\gamma V^\pi(S_{t+1})\mid S_t=s\big]$. À chaque transition observée, la quantité $R_{t+1}+\gamma V(S_{t+1})$ est donc **un tirage aléatoire dont l'espérance est la bonne valeur**. L'idée consiste à rapprocher notre estimation actuelle $V(S_t)$ de ce tirage, d'un petit pas $\alpha$ :
+L'équation de Bellman (9.1.5) dit que $V^\pi(s)=\mathbb E\big[R_{t+1}+\gamma V^\pi(S_{t+1})\mid S_t=s\big]$. À chaque transition observée, la quantité $R_{t+1}+\gamma V^\pi(S_{t+1})$ est donc **un tirage aléatoire dont l'espérance est la bonne valeur**. Comme on ne connaît pas $V^\pi$, on la remplace par notre estimation actuelle $V$, et l'on rapproche $V(S_t)$ de ce tirage, d'un petit pas $\alpha$ :
 
 $$V(S_t)\;\leftarrow\;V(S_t)+\alpha\,\underbrace{\big[R_{t+1}+\gamma V(S_{t+1})-V(S_t)\big]}_{\delta_t\ :\ \text{erreur de différence temporelle}}.$$
 
@@ -436,7 +436,7 @@ cible = r + gamma * Q[s2].max()           # ce que l'on croit valoir cette actio
 Q[s, a] += alpha * (cible - Q[s, a])      # on rapproche l'estimation de la cible, d'un pas alpha
 ```
 
-**Un calcul à la main.** Dans le problème de stock, supposons que l'on soit en $s=0$ (étagère vide), que l'on commande 4 articles, et que la demande du jour soit de 2 clients. La récompense vaut $2\times3$ (ventes) $-4\times1$ (achats) $-4$ (frais fixes) $-0{,}5\times2$ (deux articles invendus) $-0=-3$ €, et le stock suivant vaut $4-2=2$. Admettons que l'estimation courante soit $Q(0,4)=3{,}0$ et que la meilleure valeur connue en $s'=2$ soit $\max_{a'}Q(2,a')=6{,}0$ (valeurs choisies pour l'illustration). Avec $\gamma=0{,}95$ et $\alpha=0{,}1$ :
+**Un calcul à la main.** Dans le problème de stock, supposons que l'on soit en $s=0$ (étagère vide), que l'on commande 4 articles, et que la demande du jour soit de 2 clients. La récompense vaut $2\times3$ (ventes) $-4\times1$ (achats) $-4$ (frais fixes) $-0{,}5\times2$ (deux articles invendus) $-0=-3$ \$, et le stock suivant vaut $4-2=2$. Admettons que l'estimation courante soit $Q(0,4)=3{,}0$ et que la meilleure valeur connue en $s'=2$ soit $\max_{a'}Q(2,a')=6{,}0$ (valeurs choisies pour l'illustration). Avec $\gamma=0{,}95$ et $\alpha=0{,}1$ :
 
 $$\text{cible}=-3+0{,}95\times6{,}0=2{,}7,\qquad\delta=2{,}7-3{,}0=-0{,}3,\qquad Q(0,4)\leftarrow3{,}0+0{,}1\times(-0{,}3)=2{,}97.$$
 
@@ -480,10 +480,10 @@ Mesurons-le sur le problème de stock (graine 5, 300 000 jours), en comparant un
 
 | Pas d'apprentissage | 10 000 | 50 000 | 150 000 | 300 000 |
 |---|---:|---:|---:|---:|
-| Constant ($\alpha=0{,}1$) | 0,55 € | 0,71 € | 1,22 € | 0,79 € |
-| Décroissant | 1,02 € | 0,24 € | 0,16 € | 0,25 € |
+| Constant ($\alpha=0{,}1$) | 0,55 \$ | 0,71 \$ | 1,22 \$ | 0,79 \$ |
+| Décroissant | 1,02 \$ | 0,24 \$ | 0,16 \$ | 0,25 \$ |
 
-Le pas constant **n'améliore plus rien** : l'erreur oscille autour de 1 €. Le pas décroissant, lent au départ, **descend** ensuite d'un facteur 4 environ. Sur 10 graines, le pas décroissant retrouve la politique optimale **10 fois sur 10** avec une erreur maximale moyenne de 0,20 €, contre **8 fois sur 10** et 1,22 € pour le pas constant.
+Le pas constant **n'améliore plus rien** : l'erreur oscille autour de 1 \$. Le pas décroissant, lent au départ, **descend** ensuite d'un facteur 4 environ. Sur 10 graines, le pas décroissant retrouve la politique optimale **10 fois sur 10** avec une erreur maximale moyenne de 0,20 \$, contre **8 fois sur 10** et 1,22 \$ pour le pas constant.
 
 ![Erreur maximale entre la table Q apprise et la vraie fonction Q* au fil de l'apprentissage, pour un pas constant et un pas décroissant (échelle logarithmique).](figures/ch09-q-learning-stock.png)
 
@@ -491,7 +491,7 @@ Le pas constant **n'améliore plus rien** : l'erreur oscille autour de 1 €. Le
 
 ### 9.3.7 Sur le problème de stock
 
-Le Q-learning, sans connaître les probabilités de demande, retrouve ici la politique optimale : **attendre la rupture, puis remplir** (commander 4 si le stock vaut 0, rien sinon). Son gain moyen simulé vaut $0{,}27$ € par jour, identique à celui de la solution exacte, alors que la règle de bon sens de 9.1.9 (« remonter à 3 si le stock vaut 0 ou 1 ») perd 0,33 € par jour. L'apprentissage a donc découvert, **par l'expérience seule**, qu'il fallait accepter des ruptures pour amortir les frais de livraison, ce qu'aucune règle intuitive n'aurait suggéré.
+Le Q-learning, sans connaître les probabilités de demande, retrouve ici la politique optimale : **attendre la rupture, puis remplir** (commander 4 si le stock vaut 0, rien sinon). Son gain moyen simulé vaut $0{,}27$ \$ par jour, identique à celui de la solution exacte, alors que la règle de bon sens de 9.1.9 (« remonter à 3 si le stock vaut 0 ou 1 ») perd 0,33 \$ par jour. L'apprentissage a donc découvert, **par l'expérience seule**, qu'il fallait accepter des ruptures pour amortir les frais de livraison, ce qu'aucune règle intuitive n'aurait suggéré.
 
 ### 9.3.8 Les limites de la table
 
@@ -570,7 +570,7 @@ Les remèdes sont de deux types : **rester proche de la politique historique** (
 
 L'agent ne maximise pas ce que nous **voulons**, mais ce que nous **mesurons**. Si la récompense est mal spécifiée, l'agent trouvera la faille. C'est un phénomène bien documenté, sous des noms divers (*reward hacking*, loi de Goodhart : « quand une mesure devient un objectif, elle cesse d'être une bonne mesure »).
 
-Dans notre petit monde, il suffirait que la récompense du problème de stock compte seulement **le nombre d'articles vendus**, en oubliant les coûts : l'agent apprendrait à **réapprovisionner chaque jour** pour ne jamais manquer une vente, quel qu'en soit le prix, et la boutique perdrait de l'argent (1,45 € par jour au lieu d'en gagner 0,27). Le cahier le vérifie par le calcul (application 9.6). Quelques situations réelles du même type :
+Dans notre petit monde, il suffirait que la récompense du problème de stock compte seulement **le nombre d'articles vendus**, en oubliant les coûts : l'agent apprendrait à **réapprovisionner presque chaque jour** pour ne jamais manquer une vente, quel qu'en soit le prix, et la boutique perdrait de l'argent (1,45 \$ par jour au lieu d'en gagner 0,27). Le cahier le vérifie par le calcul (application 9.6). Quelques situations réelles du même type :
 
 - une recommandation récompensée par le **clic** apprend à fabriquer des titres racoleurs ;
 - une politique de remises récompensée par le **chiffre d'affaires** brade les marges ;

@@ -13,7 +13,7 @@ Une première idée sans modèle serait de jouer des journées entières, de cal
 
 ### 9.3.2 La différence temporelle
 
-L'équation de Bellman (9.1.5) dit que $V^\pi(s)=\mathbb E\big[R_{t+1}+\gamma V^\pi(S_{t+1})\mid S_t=s\big]$. À chaque transition observée, la quantité $R_{t+1}+\gamma V(S_{t+1})$ est donc **un tirage aléatoire dont l'espérance est la bonne valeur**. L'idée consiste à rapprocher notre estimation actuelle $V(S_t)$ de ce tirage, d'un petit pas $\alpha$ :
+L'équation de Bellman (9.1.5) dit que $V^\pi(s)=\mathbb E\big[R_{t+1}+\gamma V^\pi(S_{t+1})\mid S_t=s\big]$. À chaque transition observée, la quantité $R_{t+1}+\gamma V^\pi(S_{t+1})$ est donc **un tirage aléatoire dont l'espérance est la bonne valeur**. Comme on ne connaît pas $V^\pi$, on la remplace par notre estimation actuelle $V$, et l'on rapproche $V(S_t)$ de ce tirage, d'un petit pas $\alpha$ :
 
 $$V(S_t)\;\leftarrow\;V(S_t)+\alpha\,\underbrace{\big[R_{t+1}+\gamma V(S_{t+1})-V(S_t)\big]}_{\delta_t\ :\ \text{erreur de différence temporelle}}.$$
 
@@ -35,7 +35,7 @@ cible = r + gamma * Q[s2].max()           # ce que l'on croit valoir cette actio
 Q[s, a] += alpha * (cible - Q[s, a])      # on rapproche l'estimation de la cible, d'un pas alpha
 ```
 
-**Un calcul à la main.** Dans le problème de stock, supposons que l'on soit en $s=0$ (étagère vide), que l'on commande 4 articles, et que la demande du jour soit de 2 clients. La récompense vaut $2\times3$ (ventes) $-4\times1$ (achats) $-4$ (frais fixes) $-0{,}5\times2$ (deux articles invendus) $-0=-3$ €, et le stock suivant vaut $4-2=2$. Admettons que l'estimation courante soit $Q(0,4)=3{,}0$ et que la meilleure valeur connue en $s'=2$ soit $\max_{a'}Q(2,a')=6{,}0$ (valeurs choisies pour l'illustration). Avec $\gamma=0{,}95$ et $\alpha=0{,}1$ :
+**Un calcul à la main.** Dans le problème de stock, supposons que l'on soit en $s=0$ (étagère vide), que l'on commande 4 articles, et que la demande du jour soit de 2 clients. La récompense vaut $2\times3$ (ventes) $-4\times1$ (achats) $-4$ (frais fixes) $-0{,}5\times2$ (deux articles invendus) $-0=-3$ \$, et le stock suivant vaut $4-2=2$. Admettons que l'estimation courante soit $Q(0,4)=3{,}0$ et que la meilleure valeur connue en $s'=2$ soit $\max_{a'}Q(2,a')=6{,}0$ (valeurs choisies pour l'illustration). Avec $\gamma=0{,}95$ et $\alpha=0{,}1$ :
 
 $$\text{cible}=-3+0{,}95\times6{,}0=2{,}7,\qquad\delta=2{,}7-3{,}0=-0{,}3,\qquad Q(0,4)\leftarrow3{,}0+0{,}1\times(-0{,}3)=2{,}97.$$
 
@@ -90,12 +90,12 @@ for mode in ("constant", "decroissant"):
     for graine in range(10):
         Qg_, _, e_ = q_learning_stock(seed=100 + graine, mode=mode, suivi=300000); bon += Qg_.argmax(1).tolist() == pistar.tolist(); erreurs.append(e_[-1])
     bilan[mode] = (bon, float(np.mean(erreurs)))
-    print(f"{mode:12s} sur 10 graines : politique optimale retrouvée {bon} fois, erreur maximale moyenne {np.mean(erreurs):.2f} €")
+    print(f"{mode:12s} sur 10 graines : politique optimale retrouvée {bon} fois, erreur maximale moyenne {np.mean(erreurs):.2f} $")
 pi_q = resultats["decroissant"][0].argmax(1).tolist()
 fig, ax = plt.subplots(figsize=(8.5, 3.9))
 for mode, col, nom in (("constant", ORANGE, "pas constant (α = 0,1)"), ("decroissant", AQUA, "pas décroissant (α = 1/(1 + N/50))")):
     _, tt, err = resultats[mode]; ax.plot(tt, err, color=col, lw=2, label=nom)
-ax.set_yscale("log"); ax.legend(frameon=False); ax.set_xlabel("pas d'apprentissage (jours simulés)"); ax.set_ylabel("erreur maximale $|Q - Q^*|$ (€)"); ax.set_title("Q-learning sur le problème de stock : la table s'approche de la vérité")
+ax.set_yscale("log"); ax.legend(frameon=False); ax.set_xlabel("pas d'apprentissage (jours simulés)"); ax.set_ylabel("erreur maximale $|Q - Q^*|$ (\\$)"); ax.set_title("Q-learning sur le problème de stock : la table s'approche de la vérité")
 plt.tight_layout(); plt.savefig("figures/ch09-q-learning-stock.png", dpi=200, bbox_inches="tight"); plt.close()
 
 # ---- SARSA contre Q-learning sur le couloir (alpha = 0,5, epsilon = 0,1, 500 épisodes, 10 graines)
@@ -130,7 +130,7 @@ bx.imshow(np.zeros((H, W)), cmap="Greys", vmin=0, vmax=1, aspect="equal")
 for (r, c) in danger: bx.add_patch(plt.Rectangle((c - 0.5, r - 0.5), 1, 1, fc="#2b2b2b", ec="white"))
 for a, col, nom, dy in (("sarsa", AQUA, "SARSA", -0.08), ("q", ORANGE, "Q-learning", 0.08)):
     ys = [p[0] + dy for p in chemins[a]]; xs_ = [p[1] + (0.06 if a == "q" else -0.06) for p in chemins[a]]; bx.plot(xs_, ys, color=col, lw=2.6, marker="o", ms=3.5, label=nom)
-bx.text(0, 3, "S", ha="center", va="center", color="white", fontsize=11, fontweight="bold"); bx.text(9, 3, "G", ha="center", va="center", color=ENCRE2, fontsize=11, fontweight="bold")
+bx.text(-0.32, 3, "S", ha="center", va="center", color=ENCRE2, fontsize=11, fontweight="bold"); bx.text(9.34, 3, "G", ha="center", va="center", color=ENCRE2, fontsize=11, fontweight="bold")
 bx.set_xticks([]); bx.set_yticks([]); bx.grid(False); bx.set_title("Chemins gloutons appris"); bx.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=2, fontsize=9)
 plt.tight_layout(); plt.savefig("figures/ch09-sarsa-q-couloir.png", dpi=200, bbox_inches="tight"); plt.close()
 
@@ -145,8 +145,8 @@ constant     politique apprise : [4, 0, 0, 0, 0] | gain moyen par jour : 0.269 c
    erreur maximale |Q - Q*| après 10 000, 50 000, 150 000, 300 000 pas : [0.55, 0.71, 1.22, 0.79]
 decroissant  politique apprise : [4, 0, 0, 0, 0] | gain moyen par jour : 0.269 contre 0.269 (optimale)
    erreur maximale |Q - Q*| après 10 000, 50 000, 150 000, 300 000 pas : [1.02, 0.24, 0.16, 0.25]
-constant     sur 10 graines : politique optimale retrouvée 8 fois, erreur maximale moyenne 1.22 €
-decroissant  sur 10 graines : politique optimale retrouvée 10 fois, erreur maximale moyenne 0.20 €
+constant     sur 10 graines : politique optimale retrouvée 8 fois, erreur maximale moyenne 1.22 $
+decroissant  sur 10 graines : politique optimale retrouvée 10 fois, erreur maximale moyenne 0.20 $
 sarsa  retour moyen par épisode sur les 100 derniers épisodes :   -26.6
 q      retour moyen par épisode sur les 100 derniers épisodes :   -39.5
 chemin glouton (sarsa) : 15 pas, rangée la plus haute atteinte : 0
@@ -182,10 +182,10 @@ Mesurons-le sur le problème de stock (graine 5, 300 000 jours), en comparant un
 
 | Pas d'apprentissage | 10 000 | 50 000 | 150 000 | 300 000 |
 |---|---:|---:|---:|---:|
-| Constant ($\alpha=0{,}1$) | 0,55 € | 0,71 € | 1,22 € | 0,79 € |
-| Décroissant | 1,02 € | 0,24 € | 0,16 € | 0,25 € |
+| Constant ($\alpha=0{,}1$) | 0,55 \$ | 0,71 \$ | 1,22 \$ | 0,79 \$ |
+| Décroissant | 1,02 \$ | 0,24 \$ | 0,16 \$ | 0,25 \$ |
 
-Le pas constant **n'améliore plus rien** : l'erreur oscille autour de 1 €. Le pas décroissant, lent au départ, **descend** ensuite d'un facteur 4 environ. Sur 10 graines, le pas décroissant retrouve la politique optimale **10 fois sur 10** avec une erreur maximale moyenne de 0,20 €, contre **8 fois sur 10** et 1,22 € pour le pas constant.
+Le pas constant **n'améliore plus rien** : l'erreur oscille autour de 1 \$. Le pas décroissant, lent au départ, **descend** ensuite d'un facteur 4 environ. Sur 10 graines, le pas décroissant retrouve la politique optimale **10 fois sur 10** avec une erreur maximale moyenne de 0,20 \$, contre **8 fois sur 10** et 1,22 \$ pour le pas constant.
 
 ![Erreur maximale entre la table Q apprise et la vraie fonction Q* au fil de l'apprentissage, pour un pas constant et un pas décroissant (échelle logarithmique).](figures/ch09-q-learning-stock.png)
 
@@ -193,7 +193,7 @@ Le pas constant **n'améliore plus rien** : l'erreur oscille autour de 1 €. Le
 
 ### 9.3.7 Sur le problème de stock
 
-Le Q-learning, sans connaître les probabilités de demande, retrouve ici la politique optimale : **attendre la rupture, puis remplir** (commander 4 si le stock vaut 0, rien sinon). Son gain moyen simulé vaut $0{,}27$ € par jour, identique à celui de la solution exacte, alors que la règle de bon sens de 9.1.9 (« remonter à 3 si le stock vaut 0 ou 1 ») perd 0,33 € par jour. L'apprentissage a donc découvert, **par l'expérience seule**, qu'il fallait accepter des ruptures pour amortir les frais de livraison, ce qu'aucune règle intuitive n'aurait suggéré.
+Le Q-learning, sans connaître les probabilités de demande, retrouve ici la politique optimale : **attendre la rupture, puis remplir** (commander 4 si le stock vaut 0, rien sinon). Son gain moyen simulé vaut $0{,}27$ \$ par jour, identique à celui de la solution exacte, alors que la règle de bon sens de 9.1.9 (« remonter à 3 si le stock vaut 0 ou 1 ») perd 0,33 \$ par jour. L'apprentissage a donc découvert, **par l'expérience seule**, qu'il fallait accepter des ruptures pour amortir les frais de livraison, ce qu'aucune règle intuitive n'aurait suggéré.
 
 ### 9.3.8 Les limites de la table
 

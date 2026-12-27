@@ -44,11 +44,11 @@ print(len(clients), "clients, part de départs", round(y.mean(), 3), "|", len(tr
 
 ## Applications
 
-### Application 4.1 — Un pipeline complet, pas à pas (sections 4.1.6)
+### Application 4.1 — Un pipeline complet, pas à pas (section 4.1.6)
 
 **Objectif.** Construire un modèle de départ de clients qui prend la table **brute** en entrée et refait tout son prétraitement lui-même, puis l'utiliser sur un nouveau client.
 
-**Étape 1 : quelles colonnes de quel type ?** Quatorze variables numériques (dont quatre avec des valeurs manquantes) et quatre qualitatives.
+**Étape 1 : quelles colonnes de quel type ?** Quatorze variables numériques (dont trois avec des valeurs manquantes) et quatre qualitatives.
 
 ```python
 print("valeurs manquantes par variable numérique :")
@@ -207,7 +207,7 @@ AUC de -(encodage LOO centré) pour retrouver la cible : 1.0
 
 **Objectif.** Comparer des stratégies d'imputation en validation croisée, puis mesurer comment l'intérêt de l'indicateur d'absence évolue avec la force du lien entre absence et cible.
 
-**Étape 1 : six stratégies, avec leur incertitude.**
+**Étape 1 : cinq stratégies, avec leur incertitude.**
 
 ```python
 from sklearn.experimental import enable_iterative_imputer
@@ -341,11 +341,11 @@ recence_jours           0.0214
 panier_moyen            0.0028
 ```
 
-**Lecture.** Les variables enrichies font passer l'AUC de 0,858 à 0,886 (la version complète du livre, avec une règle de plus et deux variables supplémentaires, atteint 0,900). L'importance par permutation montre que les **indicateurs de règles** servent vraiment : `promo_sans_fidelite` (0,052) et `inactif_et_mecontent` (0,042) sont dans les quatre premières, devant la récence brute (0,021). L'âge arrive en tête (0,060) : une relation en U, que la régression logistique doit se contenter d'approcher par une droite.
+**Lecture.** Les variables enrichies font passer l'AUC de 0,858 à 0,886 (la version complète du livre, avec une règle de plus et l'écart d'âge au carré, atteint 0,900). L'importance par permutation montre que les **indicateurs de règles** servent vraiment : `promo_sans_fidelite` (0,052) et `inactif_et_mecontent` (0,042) sont dans les quatre premières, devant la récence brute (0,021). L'âge arrive en tête (0,060) : une relation en U, que la régression logistique doit se contenter d'approcher par une droite.
 
 ### Application 4.5 — Toutes les stratégies pour classes rares, sur la fraude (sections 4.3.1 à 4.3.3)
 
-**Objectif.** Comparer sur les mêmes plis la régression logistique et le boosting avec : rien, poids équilibrés, sous- et sur-échantillonnage, en rapportant la PR-AUC avec son écart-type. Le rééchantillonnage est **dans le pipeline**.
+**Objectif.** Comparer sur les mêmes plis la régression logistique et le boosting avec : rien, poids équilibrés et, pour la régression logistique, sous-échantillonnage, en rapportant la PR-AUC avec son écart-type (le sur-échantillonnage est comparé dans la section 4.5.4 du livre). Le rééchantillonnage est **dans le pipeline**.
 
 ```python
 from imblearn.pipeline import Pipeline as PipeIB
@@ -410,7 +410,7 @@ c_FN = 100, c_FP = 5 : seuil théorique 0.048 | seuil hors pli 0.025 | coût tes
 c_FN = 500, c_FP = 5 : seuil théorique 0.010 | seuil hors pli 0.005 | coût test à 0,5 :  35155 | au seuil théorique :  16495 | au seuil hors pli :  14865
 ```
 
-**Lecture.** Plus la fraude coûte cher par rapport à une fausse alerte, plus le seuil optimal descend et plus le seuil de 0,5 est coûteux : de 855 € (rapport 2) à 35 155 € (rapport 100), contre 16 495 € au seuil théorique et 14 865 € au seuil hors pli. Les deux seuils calculés donnent des **coûts voisins** (860 contre 855 ; 5 575 contre 5 420 ; 16 495 contre 14 865) même quand ils diffèrent (0,333 contre 0,515 dans le premier scénario, où le modèle est si confiant que beaucoup de seuils se valent) : tant que les probabilités du modèle sont à peu près calibrées, la formule suffit.
+**Lecture.** Plus la fraude coûte cher par rapport à une fausse alerte, plus le seuil optimal descend et plus le seuil de 0,5 est coûteux : de 855 \$ (rapport 2) à 35 155 \$ (rapport 100), contre 16 495 \$ au seuil théorique et 14 865 \$ au seuil hors pli. Les deux seuils calculés donnent des **coûts voisins** (860 contre 855 ; 5 575 contre 5 420 ; 16 495 contre 14 865) même quand ils diffèrent (0,333 contre 0,515 dans le premier scénario, où le modèle est si confiant que beaucoup de seuils se valent) : tant que les probabilités du modèle sont à peu près calibrées, la formule suffit.
 
 ### Application 4.7 — Sélection de variables : trois familles et un piège (section 4.4)
 
@@ -432,7 +432,7 @@ As = pd.DataFrame(StandardScaler().fit_transform(A), columns=A.columns, index=tr
 bruits = [c for c in A.columns if c.startswith("bruit")]
 ```
 
-**Étape 2 : trois sélections de 8 variables.**
+**Étape 2 : trois sélections, dont deux de 8 variables.**
 
 ```python
 mi = pd.Series(mutual_info_classif(A, ytr, random_state=0), index=A.columns).sort_values(ascending=False)
@@ -481,7 +481,7 @@ n =  600, p =  500 : AUC sélection avant la validation 0.656 | dans la validati
 n = 2000, p =  500 : AUC sélection avant la validation 0.594 | dans la validation 0.503
 ```
 
-**Lecture.** Le biais croît avec le nombre de variables candidates $p$ et décroît avec le nombre de clients $n$ : il est énorme quand $p\gg n$ (génomique, textes) et négligeable avec beaucoup de lignes. La sélection faite dans la validation est toujours honnête (autour de 0,5).
+**Lecture.** Le biais croît avec le nombre de variables candidates $p$ et décroît avec le nombre de clients $n$ : il est énorme quand $p\gg n$ (génomique, textes) et il s'atténue avec beaucoup de lignes, sans disparaître (encore 0,594 avec 2 000 clients). La sélection faite dans la validation est toujours honnête (autour de 0,5).
 
 ### Application 4.8 — SMOTE et variantes dans un pipeline (section 4.5)
 
@@ -613,7 +613,7 @@ print(roc_auc_score(yte, modele.predict_proba(Xte)[:, 1]))
 
 ### Exercice 4.6 ⭐ — Créer des variables (section 4.2.1)
 
-Trois clients : A (4 commandes, 1 retour, 2 tickets, ancienneté 30 mois, 200 € sur 12 mois), B (aucune commande, ancienneté 8 mois) et C (10 commandes, 4 retours, 5 tickets, ancienneté 5 mois, 800 €). Calculez pour chacun : le taux de retour (0 s'il n'y a pas de commande), les tickets par commande $\frac{\text{tickets}}{\text{commandes}+1}$, la fréquence mensuelle $\frac{\text{commandes}}{\min(\text{ancienneté},12)}$ et le montant par commande. Pour quel client une variable est-elle indéfinie ?
+Trois clients : A (4 commandes, 1 retour, 2 tickets, ancienneté 30 mois, 200 \$ sur 12 mois), B (aucune commande, aucun ticket, ancienneté 8 mois) et C (10 commandes, 4 retours, 5 tickets, ancienneté 5 mois, 800 \$). Calculez pour chacun : le taux de retour (0 s'il n'y a pas de commande), les tickets par commande $\frac{\text{tickets}}{\text{commandes}+1}$, la fréquence mensuelle $\frac{\text{commandes}}{\min(\text{ancienneté},12)}$ et le montant par commande. Pour quel client une variable est-elle indéfinie ?
 
 ### Exercice 4.7 ⭐⭐ — Coder une heure sur un cercle (section 4.2.4)
 
@@ -639,7 +639,7 @@ La fréquence de la classe rare est $\pi=0{,}02$ ; on pondère la classe rare pa
 
 ### Exercice 4.11 ⭐⭐⭐ — Un seuil par les coûts (section 4.3.5)
 
-Une fraude manquée coûte $c_{FN}=50$ € et une fausse alerte $c_{FP}=2$ €.
+Une fraude manquée coûte $c_{FN}=50$ \$ et une fausse alerte $c_{FP}=2$ \$.
 
 (a) Calculez le seuil théorique.
 (b) Dix commandes, avec leur probabilité prédite (calibrée) et leur vraie classe : $p=(0{,}9;\ 0{,}6;\ 0{,}3;\ 0{,}2;\ 0{,}1;\ 0{,}08;\ 0{,}05;\ 0{,}04;\ 0{,}02;\ 0{,}01)$, $y=(1;\,0;\,1;\,0;\,0;\,0;\,1;\,0;\,0;\,0)$. Calculez le coût total au seuil 0,5 puis au seuil théorique.
@@ -727,9 +727,9 @@ Yeo-Johnson, lambda = 1 : [-3.  5.]
 
 ### Corrigé 4.4
 
-(a) **MCAR** (au hasard, sans lien avec la valeur) : supprimer les lignes ou imputer par la médiane est sans biais ; l'indicateur d'absence est inutile.
+(a) **MCAR** (au hasard, sans lien avec la valeur) : supprimer les lignes ne biaise pas, et imputer par la médiane convient si l'absence est rare ; l'indicateur d'absence est inutile.
 (b) **MNAR** : l'absence dépend de la valeur manquante elle-même. On ne peut pas la corriger complètement ; on ajoute un **indicateur d'absence** et on le signale comme limite de l'étude.
-(c) **MAR** : l'absence dépend d'une variable **observée** (l'âge). On peut imputer en s'appuyant sur l'âge (imputation conditionnelle) et garder l'indicateur.
+(c) **MAR** : l'absence dépend d'une variable **observée** (l'âge). On peut imputer en s'appuyant sur l'âge (imputation conditionnelle) et garder l'indicateur, mais avec prudence : aucune tension n'est mesurée avant 60 ans, l'imputation y est donc une extrapolation.
 (d) **Structurel** : la valeur n'existe pas (aucune commande, donc aucun panier). Ne pas imputer par la moyenne : on crée un indicateur (« jamais commandé ») et on traite ces clients comme un groupe à part.
 
 ### Corrigé 4.5
@@ -777,7 +777,7 @@ La différence tient à la sélection : choisir les 10 meilleures variables sur 
 | B | $0$ (convention) | $\frac0{0+1}=0$ | $\frac08=0$ | **indéfini** (division par zéro) |
 | C | $\frac4{10}=0{,}4$ | $\frac5{11}\approx0{,}455$ | $\frac{10}5=2$ | $\frac{800}{10}=80$ |
 
-Pour le client B, le **montant par commande** est indéfini : il faut le laisser manquant (avec un indicateur « jamais commandé »), pas le remplacer par 0, qui voudrait dire « il commande pour 0 € ».
+Pour le client B, le **montant par commande** est indéfini : il faut le laisser manquant (avec un indicateur « jamais commandé »), pas le remplacer par 0, qui voudrait dire « il commande pour 0 \$ ».
 
 ```python
 t = pd.DataFrame({"cmd": [4, 0, 10], "ret": [1, 0, 4], "tick": [2, 0, 5], "anc": [30, 8, 5], "mont": [200, 0, 800]}, index=list("ABC"))
@@ -795,7 +795,7 @@ C         0.40            0.455           2.000             80.0
 ### Corrigé 4.7
 
 (a) Angles de $15^\circ\times h$. $h=23$ : $345^\circ$, $(\sin,\cos)=(-0{,}2588;\ 0{,}9659)$ ; $h=1$ : $15^\circ$, $(0{,}2588;\ 0{,}9659)$ ; $h=12$ : $180^\circ$, $(0;\ -1)$.
-(b) $d(23\,\text{h},1\,\text{h})=\sqrt{(0{,}2588+0{,}2588)^2+0^2}=0{,}518$ ; $d(23\,\text{h},12\,\text{h})=\sqrt{0{,}2588^2+1{,}9659^2}\approx1{,}983$. Sur l'entier, les distances sont 22 et 11 : minuit semble **plus loin** de 23 h que midi. Sur le cercle, 23 h et 1 h sont proches (0,518) et 23 h et midi opposés (1,983), comme dans la réalité.
+(b) $d(23\,\text{h},1\,\text{h})=\sqrt{(0{,}2588+0{,}2588)^2+0^2}=0{,}518$ ; $d(23\,\text{h},12\,\text{h})=\sqrt{0{,}2588^2+1{,}9659^2}\approx1{,}983$. Sur l'entier, les distances sont 22 et 11 : 1 h semble **plus loin** de 23 h que midi. Sur le cercle, 23 h et 1 h sont proches (0,518) et 23 h et midi opposés (1,983), comme dans la réalité.
 
 ```python
 h = np.array([23, 1, 12])
@@ -852,7 +852,7 @@ probabilité corrigée de p_w = 0,5 : 0.0909
 ### Corrigé 4.11
 
 (a) $s^\star=\frac{2}{2+50}\approx0{,}0385$.
-(b) Au seuil 0,5, on bloque les commandes 1 et 2 (probabilités 0,9 et 0,6). La commande 2 est une fausse alerte (2 €) ; les fraudes 3 et 7 passent (2 fraudes manquées, 100 €) : coût **102 €**. Au seuil 0,0385, on bloque les huit commandes dont $p\ge0{,}04$ : aucune fraude manquée, cinq fausses alertes (commandes 2, 4, 5, 6, 8) : coût **10 €**.
+(b) Au seuil 0,5, on bloque les commandes 1 et 2 (probabilités 0,9 et 0,6). La commande 2 est une fausse alerte (2 \$) ; les fraudes 3 et 7 passent (2 fraudes manquées, 100 \$) : coût **102 \$**. Au seuil 0,0385, on bloque les huit commandes dont $p\ge0{,}04$ : aucune fraude manquée, cinq fausses alertes (commandes 2, 4, 5, 6, 8) : coût **10 \$**.
 (c) Le seuil sur la probabilité gonflée est $\frac{s^\star w}{1-s^\star+s^\star w}=\frac{0{,}0385\times20}{1-0{,}0385+0{,}769}\approx0{,}444$ : on bloque dès que le modèle pondéré dépasse **0,444**.
 
 ```python
@@ -926,4 +926,4 @@ part de tumeurs malignes : 0.078
 suréchantillonnage DANS le pipeline : PR-AUC 0.881 | AVANT la validation croisée : 0.994
 ```
 
-Le sur-échantillonnage avant la validation recopie chaque tumeur maligne plusieurs fois : une copie tombe dans le pli d'entraînement, une autre dans le pli de validation. Avec $k=1$, le classeur retrouve **la copie exacte** du point à évaluer (distance 0) et reprend son étiquette : le score est artificiellement parfait. Ici, 7,8 % des tumeurs retenues sont malignes ; la PR-AUC passe de 0,881 (pipeline correct) à 0,994 (fuite). Le $k=1$ est le cas extrême, parce que ce classeur ne fait que retrouver le point le plus proche.
+Le sur-échantillonnage avant la validation recopie chaque tumeur maligne plusieurs fois : une copie tombe dans le pli d'entraînement, une autre dans le pli de validation. Avec $k=1$, le classeur retrouve **la copie exacte** du point à évaluer (distance 0) et reprend son étiquette : le score est artificiellement presque parfait. Ici, 7,8 % des tumeurs retenues sont malignes ; la PR-AUC passe de 0,881 (pipeline correct) à 0,994 (fuite). Le $k=1$ est le cas extrême, parce que ce classeur ne fait que retrouver le point le plus proche.

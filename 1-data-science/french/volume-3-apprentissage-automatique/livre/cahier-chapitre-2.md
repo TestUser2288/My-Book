@@ -232,7 +232,7 @@ sinon :
 
 On retrouve les deux questions du livre (récence ≤ 140, puis satisfaction ≤ 4,05).
 
-**Étape 3 — sur les vraies données : profondeur et élagage.**
+**Étape 3 — sur les données de la boutique : profondeur et élagage.**
 
 ```python
 from sklearn.tree import DecisionTreeClassifier
@@ -260,7 +260,7 @@ La validation croisée retient la profondeur 5 (AUC 0,863) : au-delà, l'arbre m
 
 ### Application 2.4 — Le bagging écrit à la main
 
-*Sections du livre : 2.3.1 à 2.3.4.* **Objectif** : construire une forêt de bagging avec une boucle, calculer soi-même l'erreur hors sac, et vérifier la baisse de variance.
+*Sections du livre : 2.3.1 à 2.3.4.* **Objectif** : construire une forêt de bagging avec une boucle, calculer soi-même l'erreur hors sac, et comparer un arbre isolé à la moyenne.
 
 ```python
 rng = np.random.default_rng(0)
@@ -426,7 +426,7 @@ Les écarts sont faibles sur ces données, mais le traitement natif ne coûte ri
 
 ### Application 2.8 — Le match des modèles, avec comparaison appariée
 
-*Sections du livre : 2.4.7.* **Objectif** : comparer trois modèles proprement : validation croisée **répétée**, différences **appariées**, test corrigé et bootstrap.
+*Sections du livre : 2.4.7.* **Objectif** : comparer trois modèles proprement : validation croisée **répétée**, différences **appariées**, test corrigé.
 
 **Étape 1 — validation croisée répétée à 5 plis × 3 répétitions** (les mêmes plis pour tous les modèles).
 
@@ -446,7 +446,7 @@ moyenne                   0.8603  0.8856    0.8898
 écart-type (15 plis)      0.0117  0.0131    0.0096
 ```
 
-**Étape 2 — les différences appariées.** Pour chaque pli, on calcule la différence d'AUC entre deux modèles ; un test de Student **corrigé** (Nadeau et Bengio) tient compte de ce que les plis se recouvrent : la variance de la moyenne des différences est multipliée par $\frac1k+\frac{n_{test}}{n_{train}}$ au lieu de $\frac1k$ ($k=15$ plis ici).
+**Étape 2 — les différences appariées.** Pour chaque pli, on calcule la différence d'AUC entre deux modèles ; un test de Student **corrigé** (Nadeau et Bengio) tient compte de ce que les jeux d'entraînement se recouvrent : pour obtenir la variance de la moyenne des différences, on multiplie la variance des différences par $\frac1k+\frac{n_{test}}{n_{train}}$ au lieu de $\frac1k$ ($k=15$ plis ici).
 
 ```python
 from scipy import stats
@@ -466,11 +466,11 @@ boosting - forêt      : {"écart moyen d'AUC": np.float64(0.0042), 't corrigé'
 
 Le boosting l'emporte clairement sur la régression logistique (écart 0,029, $p<0{,}001$). Face à la forêt, l'écart est de 0,004 avec $p=$ 0,339 : à ce niveau de précision, la différence n'est pas établie.
 
-> ⚠️ **Le test de Student ordinaire** sur ces 15 différences ignorerait le recouvrement des plis et serait **trop optimiste** (il rejetterait trop souvent l'égalité). La correction ci-dessus est l'usage recommandé.
+> ⚠️ **Le test de Student ordinaire** sur ces 15 différences ignorerait le recouvrement des jeux d'entraînement et serait **trop optimiste** (il rejetterait trop souvent l'égalité). La correction ci-dessus est l'usage recommandé.
 
 ### Application 2.9 — Les modèles classiques face au fléau de la dimension
 
-*Sections du livre : 2.5.* **Objectif** : mesurer comment k-NN, SVM et boosting réagissent à l'ajout de variables **inutiles**.
+*Sections du livre : 2.5.* **Objectif** : mesurer comment k-NN et boosting réagissent à l'ajout de variables **inutiles**.
 
 ```python
 from sklearn.neighbors import KNeighborsClassifier
@@ -496,9 +496,9 @@ print(pd.DataFrame(lignes).to_string(index=False))
 ```
 
 
-Le k-NN passe de 0,856 à 0,797 quand on ajoute 300 variables de pur bruit : les distances sont noyées. Le boosting, qui **choisit** les variables à chaque coupe, passe de 0,901 à 0,902. C'est l'illustration, sur données réelles, de la différence entre un modèle qui **mesure des distances** et un modèle qui **sélectionne**.
+Le k-NN passe de 0,856 à 0,797 quand on ajoute 300 variables de pur bruit : les distances sont noyées. Le boosting, qui **choisit** les variables à chaque coupe, passe de 0,901 à 0,902. C'est l'illustration, sur les clients de la boutique, de la différence entre un modèle qui **mesure des distances** et un modèle qui **sélectionne**.
 
-### Application 2.10 — Encodage ordonné, CatBoost et empilement sans fuite
+### Application 2.10 — Encodage ordonné et empilement sans fuite
 
 *Sections du livre : 2.6.* **Objectif** : implémenter l'encodage ordonné d'une catégorie, le comparer à l'encodage naïf, puis empiler deux modèles en respectant la validation hors pli.
 
