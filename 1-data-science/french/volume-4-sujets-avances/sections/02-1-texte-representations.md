@@ -136,8 +136,8 @@ print(tab.round(3).to_string(index=False))
 ```text
                tranche du test  avis  exactitude
               ensemble du test  1692       0.942
-       phrase niée ou ironique   582       0.955
-avis mixte (polarisé + neutre)   339       0.959
+       phrase niée ou ironique   753       0.960
+avis mixte (polarisé + neutre)   498       0.958
                     en anglais    99       0.960
          très court (≤ 2 mots)    66       0.833
 ```
@@ -150,17 +150,17 @@ for col in ["niee", "mixte", "anglais", "court"]:
 <!--sortie-->
 ```text
 NUM acc_tfidf 0.942080378250591
-NUM acc_niee 0.9553264604810997
-NUM n_niee_te 582
-NUM acc_mixte 0.9587020648967551
-NUM n_mixte_te 339
+NUM acc_niee 0.9601593625498008
+NUM n_niee_te 753
+NUM acc_mixte 0.9578313253012049
+NUM n_mixte_te 498
 NUM acc_anglais 0.9595959595959596
 NUM n_anglais_te 99
 NUM acc_court 0.8333333333333334
 NUM n_court_te 66
 ```
 
-Deux enseignements. **Premièrement**, la méthode est solide partout, sauf sur les avis très courts, où il n'y a presque rien à compter. Même les phrases niées sont bien classées (95,5 %) : parce que le générateur emploie un nombre limité de phrases, et que les paires de mots (« pas vraiment ») les reconnaissent comme des blocs. **Deuxièmement**, l'exactitude plafonne vers 94 % : notre générateur fait en sorte que **environ 8 % des textes contredisent la note** (un client qui met 5 étoiles et écrit un texte négatif). Aucun modèle ne peut deviner ces cas : le **plafond** de ce corpus est donc autour de 92 à 95 %. Ce détail compte pour la suite : au-dessus de 94 %, on ne mesure plus de la compréhension mais du bruit.
+Deux enseignements. **Premièrement**, la méthode est solide partout, sauf sur les avis très courts, où il n'y a presque rien à compter. Même les phrases niées sont bien classées (96,0 %) : parce que le générateur emploie un nombre limité de phrases, et que les paires de mots (« pas vraiment ») les reconnaissent comme des blocs. **Deuxièmement**, l'exactitude plafonne vers 94 % : pour **environ 8 % des avis**, notre générateur tire le ton du texte au hasard, sans regarder la note (d'où des clients qui mettent 5 étoiles et écrivent un texte négatif), et d'autres avis ne contiennent que des phrases neutres. Aucun modèle ne peut deviner ces cas : le **plafond** de ce corpus est donc autour de 92 à 95 %. Ce détail compte pour la suite : au-dessus de 94 %, on ne mesure plus de la compréhension mais du bruit.
 
 > ⚠️ **Un test tiré du même moule ne départage pas les modèles.** Toutes les tranches ci-dessus viennent du même générateur que l'entraînement : un modèle qui a mémorisé les gabarits y réussit sans rien comprendre. Pour juger la **compréhension**, il faut des phrases construites autrement.
 
@@ -220,7 +220,7 @@ $$\log\sigma(u_o\cdot v_c)+\sum_{i=1}^{K}\log\sigma(-u_{k_i}\cdot v_c).$$
 
 Maximiser cette quantité rapproche les vecteurs des mots qui apparaissent ensemble (le produit scalaire $u_o\cdot v_c$ grandit) et éloigne ceux des couples tirés au hasard. C'est exactement une **régression logistique** (volume II, section 2.2) dont les « variables » et les coefficients sont appris en même temps, par descente de gradient (volume I, section 1.3.3).
 
-Nous l'avons programmé en PyTorch et entraîné sur les 8 000 avis (fenêtre de 2 mots, 5 faux voisins, 32 dimensions, 5 passages) : le vocabulaire retient 306 mots (présents au moins 3 fois) et l'entraînement prend quelques secondes.
+Nous l'avons programmé en PyTorch et entraîné sur les 8 000 avis (fenêtre de 2 mots, 5 faux voisins, 32 dimensions, 5 passages) : le vocabulaire compte 306 entrées (302 mots présents au moins 3 fois et 4 jetons spéciaux) et l'entraînement prend quelques secondes.
 
 ```python hide
 voc_w, E_w, pertes_w = O.entrainer_word2vec(avis["texte"].tolist(), dim=32, fenetre=2, negatifs=5, epoques=5, graine=0)
@@ -265,7 +265,7 @@ emballage insuffisant (0.81), abîmé (0.69), conforme (0.68), arrivé (0.62)
 
 Les résultats sont à la fois **encourageants et décevants**, et c'est instructif :
 
-- « emballage » est proche de « insuffisant » et « abîmé », « lente » de « excessif », « mal » et « abîmé » : les vecteurs ont capté le **ton** des contextes, c'est-à-dire que ces mots apparaissent dans des phrases négatives. Le plongement a retrouvé une **dimension de sentiment** sans qu'on la lui demande.
+- « emballage » est proche de « insuffisant » et « abîmé », ses compagnons habituels (« Emballage insuffisant, produit abîmé ») ; « lente » est proche de « excessif » et de « mal », qui occupent la **même place** dans des phrases de même construction (« n'a pas été *lente* du tout », « n'est pas *excessif* du tout », « pas *mal* du tout »). Le plongement a regroupé des mots de reproche sans qu'on le lui demande : c'est l'hypothèse distributionnelle à l'œuvre.
 - Mais ce n'est pas de la synonymie. Le cosinus entre « rapide » et « lente » vaut 0,37 : ce n'est pas un **contraire** (qui serait négatif), ni un synonyme (proche de 1), mais une valeur moyenne, car les deux mots apparaissent dans les mêmes **constructions** (« la livraison a été ___ »). C'est le défaut classique des plongements statiques : ils mesurent la **similarité de contexte**, qui mélange synonymes et antonymes.
 - Le voisin le plus proche de « livraison » est un mot mal orthographié (« livriason ») : une faute de frappe apparaît dans les mêmes contextes que le mot correct, donc elle en est voisine. Les plongements sont robustes aux fautes, tant que celles-ci sont assez fréquentes pour être apprises.
 

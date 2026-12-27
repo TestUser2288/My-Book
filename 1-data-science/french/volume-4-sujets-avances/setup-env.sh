@@ -10,6 +10,6 @@ sudo apt-get update
 sudo apt-get install -y r-base-core r-recommended r-cran-ggplot2 r-cran-dplyr r-cran-shiny pandoc sqlite3 \
   texlive-xetex texlive-lang-french texlive-latex-extra texlive-fonts-recommended fonts-dejavu lmodern \
   default-jre-headless tesseract-ocr tesseract-ocr-fra
-.venv/bin/python build/telecharger_modeles.py     # ≈ 780 Mo, une fois ; ensuite tout s'exécute hors ligne
+.venv/bin/python build/telecharger_modeles.py     # ≈ 820 Mo, une fois ; ensuite tout s'exécute hors ligne
 .venv/bin/python build/telecharger_mnist.py       # facultatif : donnees/mnist_sous_ensemble.npz est déjà versionné
 echo "OK. Utilisez ensuite : make check / make pdf   (un chapitre : make fill-ch CH=03)"

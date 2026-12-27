@@ -249,7 +249,7 @@ for amorce, cs in completions.items():
     print(f"« {amorce} » ->", " | ".join(c.strip() for c in cs))
 ```
 
-**Cinq tirages, cinq « faits » différents, et aucun n'est vérifiable** : un nombre, une année, une ville inventés avec la même assurance syntaxique que s'ils étaient vrais. On appelle **hallucination** ce phénomène : le modèle ne « sait » pas ce qu'il ignore, puisqu'il n'a été entraîné qu'à produire des suites plausibles. Les grands modèles hallucinent moins sur des faits courants, **pas jamais**, et leurs erreurs sont plus convaincantes parce que mieux écrites.
+**Cinq tirages, cinq suites différentes, et aucune n'est vérifiable** : une année (« 1876 »), un nombre (« 1000 »), des mots qui n'existent pas, écrits avec la même assurance que s'ils étaient vrais. On appelle **hallucination** ce phénomène : le modèle ne « sait » pas ce qu'il ignore, puisqu'il n'a été entraîné qu'à produire des suites plausibles. Les grands modèles hallucinent moins sur des faits courants, **pas jamais**, et leurs erreurs sont plus convaincantes parce que mieux écrites.
 
 Voici la liste des limites à connaître quand on bâtit un produit sur un modèle de langage.
 
@@ -267,7 +267,7 @@ Voici la liste des limites à connaître quand on bâtit un produit sur un modè
 > ✅ **À retenir.**
 > - Un LLM prédit le **jeton suivant** : $P(w_1,\dots,w_n)=\prod_tP(w_t\mid w_{<t})$. Tout texte est produit en répétant : distribution → choix d'un jeton → ajout.
 > - Les **jetons** sont des morceaux de mots (BPE : on fusionne les paires les plus fréquentes). Une langue mal couverte coûte plus de jetons : @@jpm_fr:f1@@ par mot en français contre @@jpm_en:f1@@ en anglais pour SmolLM2.
-> - L'**entropie** mesure l'incertitude du modèle (@@h_fr_bits:f1@@ bits contre @@h_en_bits:f1@@ bits dans nos deux contextes) ; la **perplexité** en est la moyenne sur un texte.
+> - L'**entropie** mesure l'incertitude du modèle (@@h_fr_bits:f1@@ bits contre @@h_en_bits:f1@@ bits dans nos deux contextes) ; la **perplexité** est l'exponentielle de la surprise moyenne sur un texte.
 > - Le **décodage** : glouton (répétitif, peut boucler), température ($p\propto e^{z/T}$), top-k, top-p (taille adaptative). Basse température pour l'exactitude, plus haute pour la création.
 > - Produire du plausible n'est pas dire vrai : **hallucination**, évaluation difficile, biais, confidentialité, coûts. SmolLM2 ne représente pas la qualité des grands modèles : il sert à montrer des mécanismes.
 

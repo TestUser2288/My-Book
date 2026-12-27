@@ -139,7 +139,7 @@ WHERE quantite >= 1 AND prix_unitaire > 0 AND id_client IN (SELECT id_crm FROM c
 
 <!--sortie-->
 
-Le résultat est **identique** à celui du script pandas : 17 218 commandes propres et 893 243,24 € de chiffre d'affaires, ligne à ligne. Ce n'est pas un hasard, c'est un **test** : lorsqu'on porte une transformation d'un outil à un autre, on vérifie l'égalité des résultats. Le gain de l'ELT est ailleurs : la requête SQL **est** la documentation de la règle, un analyste peut la lire sans connaître Python, et elle s'exécute là où se trouvent les données, sans les déplacer.
+Le résultat est **identique** à celui du script pandas : 17 218 commandes propres et 893 243,24 \$ de chiffre d'affaires, ligne à ligne. Ce n'est pas un hasard, c'est un **test** : lorsqu'on porte une transformation d'un outil à un autre, on vérifie l'égalité des résultats. Le gain de l'ELT est ailleurs : la requête SQL **est** la documentation de la règle, un analyste peut la lire sans connaître Python, et elle s'exécute là où se trouvent les données, sans les déplacer.
 
 À partir du nettoyé, un **mart** n'est qu'une agrégation :
 
@@ -150,7 +150,7 @@ A               4278  222190.42
 B               4265  218570.96
 C               4402  231831.04
 D               4273  220650.82
-NUM ca_total_mart 893243.24
+chiffre d'affaires total du mart ($) : 893243.24
 ```
 <!--sortie-->
 
@@ -169,13 +169,13 @@ con.execute("""INSERT INTO cible SELECT * FROM lot
 
 <!--sortie-->
 
-Les chiffres parlent. Après chaque lot, la table passe de 5 611 à 11 504, puis à **17 218** lignes. Rejouer le lot 2, puis le lot 3, **ne change rien** : 17 218. Avec le chargement naïf, le même scénario aboutit à **23 111** lignes, soit 5 893 de trop (le lot rejoué). Enfin, quand le lot 2 revient avec 50 prix corrigés, la fusion **met à jour** ces 50 lignes sans en ajouter : le chiffre d'affaires varie de +197,82 €, exactement ce que l'on attendait.
+Les chiffres parlent. Après chaque lot, la table passe de 5 611 à 11 504, puis à **17 218** lignes. Rejouer le lot 2, puis le lot 3, **ne change rien** : 17 218. Avec le chargement naïf, le même scénario aboutit à **23 111** lignes, soit 5 893 de trop (le lot rejoué). Enfin, quand le lot 2 revient avec 50 prix corrigés, la fusion **met à jour** ces 50 lignes sans en ajouter : le chiffre d'affaires varie de +197,82 \$, exactement ce que l'on attendait.
 
 > ⚠️ **Le piège du « filigrane » sur la date métier.** Pour ne pas relire toute la source à chaque nuit, on retient souvent un *filigrane* (*watermark*) : « charger seulement ce qui est postérieur à la dernière date chargée ». Mais une commande **peut arriver en retard** : saisie le 3 janvier, elle n'atteint l'entrepôt qu'en décembre. Son `date` (janvier) est antérieure au filigrane, donc **jamais relue**.
 
 <!--sortie-->
 
-Dans notre simulation, 40 commandes d'avril arrivent dans un quatrième lot : **aucune** n'a une date supérieure au filigrane du 31 décembre, les 40 seraient donc perdues. Deux remèdes : filtrer sur un **identifiant de lot** ou une **date technique de chargement** (qui, elle, croît toujours), plutôt que sur la date métier ; ou relire une **fenêtre glissante** assez large et compter sur l'upsert pour éviter les doublons.
+Dans notre simulation, 40 commandes de janvier à avril arrivent dans un quatrième lot : **aucune** n'a une date supérieure au filigrane du 31 décembre, les 40 seraient donc perdues. Deux remèdes : filtrer sur un **identifiant de lot** ou une **date technique de chargement** (qui, elle, croît toujours), plutôt que sur la date métier ; ou relire une **fenêtre glissante** assez large et compter sur l'upsert pour éviter les doublons.
 
 ### 5.1.8 Schémas qui évoluent, journalisation, batch ou flux
 
@@ -209,14 +209,14 @@ Au 5.1, le pipeline a **écarté** 782 lignes et 1 700 doublons. C'était la bon
 Commençons par ce qui parle à la gérante : de l'argent. Calculons le chiffre d'affaires de 2025 **sans aucun contrôle** (on multiplie quantité et prix de chaque ligne, puis on additionne), puis retirons les défauts un par un.
 
 ```text
-                            étape    CA (€)  écart (€)
+                            étape    CA ($)  écart ($)
        Calcul naïf, sans contrôle 987829.85       0.00
        Après retrait des doublons 903094.46  -84735.39
 Après retrait des lignes rejetées 893243.24   -9851.22
-NUM surestimation du CA par le calcul naïf (€, %) (94586.61, 10.6)
+surestimation du CA par le calcul naïf ($, %) : (94586.61, 10.6)
 ```
 
-Le calcul naïf **surestime** le chiffre d'affaires de 94 586,61 €, soit 10,6 %. Les doublons pèsent le plus lourd (84 735,39 €) : une commande exportée deux fois est comptée deux fois. Les lignes rejetées (9 851,22 €) agissent dans des sens variés : un client inconnu fait *monter* le total (la vente existe, mais on ne sait pas à qui), une quantité négative le fait *descendre* (c'est probablement un retour, mal saisi). **Aucune erreur ne se compense de façon fiable.** C'est pourquoi la qualité se traite par des règles explicites et non par un « ça doit à peu près s'équilibrer ».
+Le calcul naïf **surestime** le chiffre d'affaires de 94 586,61 \$, soit 10,6 %. Les doublons pèsent le plus lourd (84 735,39 \$) : une commande exportée deux fois est comptée deux fois. Les lignes rejetées (9 851,22 \$) agissent dans des sens variés : un client inconnu fait *monter* le total (la vente existe, mais on ne sait pas à qui), une quantité négative le fait *descendre* (c'est probablement un retour, mal saisi). **Aucune erreur ne se compense de façon fiable.** C'est pourquoi la qualité se traite par des règles explicites et non par un « ça doit à peu près s'équilibrer ».
 
 ### 5.2.2 Les dimensions de la qualité
 
@@ -262,7 +262,7 @@ complétude        quantité renseignée bloquant         286      1.45
   validité             date dans 2025 bloquant           0      0.00
   validité      prix dans ]0 ; 1 000] bloquant           0      0.00
   validité               quantité ≥ 1 bloquant         226      1.15
-NUM lignes avec au moins une violation (nombre, %) (2482, 12.6)
+lignes avec au moins une violation (nombre, %) : (2482, 12.6)
 ```
 
 Trois constats. D'abord, **quatre règles seulement sont violées** : les cinq autres, à zéro, sont des garanties utiles (le système source ne produit ni prix négatif, ni date hors année, ni produit fantôme). Ensuite, l'**unicité** domine : 8,6 % de lignes sont des répétitions. Enfin, le total des lignes touchées est inférieur à la somme des taux, car **une ligne peut violer plusieurs règles** à la fois (un doublon avec une quantité vide, par exemple).
@@ -293,9 +293,7 @@ Avec 87,4 %, nous sommes dans la zone « publier et alerter », et c'est l'**uni
 
 Une photographie ne suffit pas : ce qui compte, c'est la **tendance**. Un taux de défauts qui passe de 12 % à 30 % en une semaine signale un incident (un export modifié, un formulaire cassé) bien avant que quelqu'un s'en plaigne. Le tableau de bord ci-dessous réunit les deux vues : le taux de violation de chaque règle, et l'évolution mensuelle du taux global avec son seuil d'alerte.
 
-```text
-figure : ch05-qualite-tableau.png
-```
+
 ![Tableau de bord de qualité : à gauche, le taux de violation de chaque règle (quatre règles violées, cinq à zéro) ; à droite, le taux global par mois, stable entre 12 et 14 % et sous le seuil d'alerte de 15 %.](figures/ch05-qualite-tableau.png)
 
 Le taux global est **stable**, entre 12 et 14 % chaque mois : le problème est **structurel** (la source produit toujours les mêmes défauts), et non un incident. Un pic isolé aurait raconté une autre histoire et déclenché l'alerte.
@@ -308,7 +306,7 @@ Avant d'écrire des règles, on **profile** : on regarde les valeurs les plus fr
            lignes
 id_client        
 999999        359
-NUM identifiants distincts parmi les clients inconnus 1
+identifiants distincts parmi les clients inconnus : 1
 ```
 
 Les 359 lignes « orphelines » ne sont **pas** des clients mal saisis : elles portent **toutes le même identifiant**, 999999. C'est la **valeur par défaut de la caisse** quand la vente est faite sans compte client. La règle « client connu » était donc trop sévère sur le fond : ces ventes sont **réelles**, et les rejeter (comme au 5.1) retire du chiffre d'affaires légitime. La décision correcte dépend de la question posée : pour un **chiffre d'affaires**, on les garde avec un client « anonyme » ; pour une **analyse de fidélité**, on les exclut. Une règle de qualité n'est jamais purement technique, elle encode une **décision métier**.
@@ -322,7 +320,7 @@ Une seconde famille de contrôles est **statistique** : une valeur plausible dan
         2706       P047         161.12            28.23
        17725       P033         254.81            28.78
         9283       P047         150.95            28.23
-NUM prix suspects (nombre, %) (57, 0.29)
+prix suspects (nombre, %) : (57, 0.29)
 ```
 
 Ces 57 lignes (0,3 %) ne sont pas rejetées : elles sont **soumises à relecture**. C'est la différence entre une règle bloquante (la valeur est impossible) et un avertissement (la valeur est improbable).
@@ -451,7 +449,7 @@ La progression est le résultat à retenir : **chaque étape de normalisation va
 
 > 💡 **Ne pas sortir l'artillerie floue trop tôt.** La comparaison approximative est coûteuse (chaque ligne contre toutes les autres) et risquée (elle accepte des presque-égalités qui n'en sont pas). On normalise d'abord, on essaie la jointure exacte, et l'on ne passe au flou que pour ce qui reste.
 
-Le fournisseur fournit un indice supplémentaire, déjà utile : son **prix d'achat**. Un produit acheté 15 € ne peut pas être revendu 12 €. Ce recoupement (le prix d'achat vaut entre 45 % et 65 % du prix catalogue sur nos données connues) sert à **écarter** des candidats absurdes quand deux libellés sont ambigus.
+Le fournisseur fournit un indice supplémentaire, déjà utile : son **prix d'achat**. Un produit acheté 15 \$ ne peut pas être revendu 12 \$. Ce recoupement (le prix d'achat vaut entre 45 % et 65 % du prix catalogue sur nos données connues) sert à **écarter** des candidats absurdes quand deux libellés sont ambigus.
 
 ### 5.3.5 Rapprocher les clients : blocage, score, décision
 
@@ -463,12 +461,12 @@ Le cas des clients est plus dur : il n'existe pas de libellé à normaliser, mai
 **Première tentative : égalité exacte** sur (prénom, nom, ville, date). Sur les textes bruts, puis normalisés :
 
 ```text
-                               paires trouvées  rappel (%)
-égalité sur textes bruts                     2         0.2
-égalité sur textes normalisés              514        64.2
+                               paires trouvées  dont vraies  rappel (%)
+égalité sur textes bruts                     2            0         0.0
+égalité sur textes normalisés              514          512        64.0
 ```
 
-La normalisation fait passer le rappel de **0,2 % à 64,2 %** (514 paires sur 800) ; il reste les doublons dont le **nom a une faute**. Pour eux, il faut comparer de façon approximative. Mais comparer chacune des 5 000 fiches aux 4 999 autres représente près de **12,5 millions** de paires. Sur un million de fiches, ce serait $5 \times 10^{11}$. Il faut **réduire** le nombre de paires à examiner.
+Sur les textes bruts, l'égalité ne retrouve **aucun** doublon : les deux paires trouvées sont des homonymes inscrits le même jour. La normalisation fait passer le rappel de **0 % à 64,0 %** (512 vraies paires sur 800) ; il reste les doublons dont le **nom a une faute**. Pour eux, il faut comparer de façon approximative. Mais comparer chacune des 5 000 fiches aux 4 999 autres représente près de **12,5 millions** de paires. Sur un million de fiches, ce serait $5 \times 10^{11}$. Il faut **réduire** le nombre de paires à examiner.
 
 **Le blocage** (*blocking*) consiste à ne comparer que des fiches qui **partagent déjà une même valeur** sur une clé grossière (même ville, même prénom, même date d'inscription). Le choix de la clé est un arbitrage : trop large, il laisse trop de paires ; trop étroit, il **sépare des doublons** qui ne seront jamais comparés.
 
@@ -497,9 +495,7 @@ $$\text{précision} = \frac{\text{paires fusionnées à raison}}{\text{paires fu
 
 Une précision basse **détruit** des clientes (deux personnes fondues en une) ; un rappel bas **laisse** des doublons. Le coût relatif décide du seuil. La figure compare deux stratégies : un blocage **large** (même prénom et même ville) avec le seul nom comme indice, puis le blocage **fin** qui ajoute la date d'inscription.
 
-```text
-figure : ch05-reconciliation-pr.png
-```
+
 ![À gauche, courbes précision-rappel pour la comparaison des noms : sans la date d'inscription, la précision reste très basse ; avec elle, elle dépasse 99 % pour un rappel de 100 %. À droite, nombre de paires à comparer selon la clé de blocage, de 12,5 millions à 828.](figures/ch05-reconciliation-pr.png)
 
 ```text
@@ -522,10 +518,10 @@ Deux enseignements. **Le nom seul ne suffit pas** : beaucoup de personnes partag
 Reste le choix du seuil. Une organisation sérieuse utilise **trois zones** plutôt qu'un seuil unique : au-dessus de 0,95, la fusion est automatique ; en dessous de 0,80, les fiches restent séparées ; entre les deux, la paire part en **file de revue** pour qu'un humain tranche.
 
 ```text
-                       zone  paires  dont vraies doublons
-fusion automatique (≥ 0,95)     720                   718
-file de revue (0,80 à 0,95)      83                    82
-          séparées (< 0,80)      25                     0
+                       zone  paires  dont vrais doublons
+fusion automatique (≥ 0,95)     720                  718
+file de revue (0,80 à 0,95)      83                   82
+          séparées (< 0,80)      25                    0
 ```
 
 La file de revue ne contient que **83 paires** à relire (dont 82 sont de vrais doublons), contre 720 fusionnées automatiquement : l'automatisation traite l'évident, l'humain l'ambigu. Il reste **trois fusions à tort** sur 803 (deux en zone automatique, une en revue) : des **homonymes inscrits le même jour**, indiscernables par les données. Seul un humain ou une autre source (l'e-mail, un téléphone) peut les départager.
@@ -535,7 +531,7 @@ La file de revue ne contient que **83 paires** à relire (dont 82 sont de vrais 
 Une fois les doublons identifiés, on construit pour chaque personne une **fiche d'or** (*golden record*) qui remplace ses fiches multiples. Il faut décider, champ par champ, quelle valeur **survit** : c'est une **règle de survie**. Quelques règles usuelles : garder la valeur la plus récente, la plus complète, ou celle de la source la plus fiable. Ici, nous gardons la **plus ancienne fiche** et complétons ses champs vides avec ceux de l'autre.
 
 ```text
-NUM fiches avant, fiches d'or après, vérité (5000, 4198, 4200)
+fiches avant, fiches d'or après, vérité : (5000, 4198, 4200)
 ```
 
 Cinq mille fiches deviennent **4 198 personnes**, pour 4 200 en réalité : le nombre de clientes passe d'une valeur gonflée de 19 % à une valeur exacte à deux fiches près, qui correspondent aux homonymes fusionnés à tort. C'est le résultat concret de la réconciliation, que n'aurait jamais révélé un simple comptage des lignes du CRM.
@@ -606,12 +602,7 @@ Qui dépend de produits_catalogue ? ['commandes_propres', 'commandes_rejets', 'm
 
 La deuxième question est celle de l'**analyse d'impact** : si le CRM change de format, **cinq** tables sont touchées, dont les deux marts de fin de chaîne (la table des rejets l'est aussi, car la validation vérifie que le client existe). La figure montre le même graphe, tel que le restituerait un outil de catalogue.
 
-```text
-figure : ch05-lignage.png
-```
-```text
-figure : ch05-lignage.png
-```
+
 ![Graphe de lignage : trois sources (commandes, CRM, catalogue) alimentent le staging puis les commandes propres, avec une branche vers le rebut (le lien du CRM et du catalogue vers le rebut, porté par la même étape de validation, n'est pas dessiné) ; les commandes propres et la fiche d'or des clients alimentent deux marts, par catégorie et par ville.](figures/ch05-lignage.png)
 
 > 💡 **Le journal, une assurance bon marché.** Les outils du marché (dbt, Airflow, catalogues commerciaux) reconstruisent automatiquement ce graphe à partir du code des transformations. Le principe est celui que nous venons d'écrire : tout traitement déclare **ce qu'il lit et ce qu'il produit**.
@@ -714,7 +705,7 @@ Pour s'exercer sans cible réelle, nous démarrons un petit serveur **dans un fi
 
 ### 5.5.4 Scraper une page HTML
 
-Un site respectueux commence par lire le `robots.txt`. La bibliothèque standard sait l'interpréter.
+Un collecteur respectueux commence par lire le `robots.txt`. La bibliothèque standard sait l'interpréter.
 
 ```python
 import requests
@@ -739,7 +730,7 @@ from bs4 import BeautifulSoup
 page = requests.get(base + "/catalogue", timeout=5).text
 soupe = BeautifulSoup(page, "html.parser")
 produits = [{"id_produit": d["data-id"], "libelle": d.select_one(".nom").text,
-             "prix": float(d.select_one(".prix").text.replace("€", ""))} for d in soupe.select("div.produit")]
+             "prix": float(d.select_one(".prix").text.replace("$", ""))} for d in soupe.select("div.produit")]
 ```
 
 ```text
@@ -747,10 +738,10 @@ id_produit           libelle  prix
       P001     Plat en coton 33.09
       P002     Plat en verre 31.61
       P003 Plat en céramique 12.75
-NUM produits extraits, identiques au catalogue source (48, True)
+produits extraits, identiques au catalogue source : (48, True)
 ```
 
-Trois points demandent de l'attention : le **texte brut** contient des symboles (« € ») à retirer avant de convertir en nombre ; on utilise des **attributs stables** (`data-id`) plutôt que l'ordre d'apparition ; et l'on **vérifie** le résultat contre ce que l'on sait (ici, les 48 produits et leurs prix concordent avec le catalogue).
+Trois points demandent de l'attention : le **texte brut** contient des symboles (« \$ ») à retirer avant de convertir en nombre ; on utilise des **attributs stables** (`data-id`) plutôt que l'ordre d'apparition ; et l'on **vérifie** le résultat contre ce que l'on sait (ici, les 48 produits et leurs prix concordent avec le catalogue).
 
 ### 5.5.5 Interroger une API paginée, limitée en débit
 
@@ -759,8 +750,8 @@ Une API renvoie des données **structurées** : plus besoin de décoder du HTML.
 Un collecteur naïf ignore ce code et perd des pages **sans le savoir**. Voyons-le d'abord.
 
 ```text
-NUM collecteur naïf : pages reçues sur 16, avis reçus sur 400 (14, 350)
-NUM pages perdues sans erreur visible [7, 14]
+collecteur naïf : pages reçues sur 16, avis reçus sur 400 : (14, 350)
+pages perdues sans erreur visible : [7, 14]
 ```
 
 Seules 14 pages sur 16 sont arrivées (350 avis sur 400) ; les pages 7 et 14 manquent, et rien ne l'a signalé : le jeu d'avis est **tronqué en silence**. Le collecteur correct traite explicitement le 429, avec une **attente croissante** (*backoff exponentiel*) pour ne pas aggraver la surcharge, et un **nombre d'essais limité**.
@@ -788,7 +779,7 @@ while page:                                                         # la répons
 ```
 
 ```text
-NUM collecteur robuste : avis collectés, identifiants uniques, identiques à la source (400, 400, True)
+collecteur robuste : avis collectés, identifiants uniques, identiques à la source : (400, 400, True)
 ```
 
 Les 400 avis sont là, **sans doublon**, identiques à la source. Pour l'ingénierie des données, le principe est celui du 5.1 : on **conserve la réponse brute** (dans la couche de staging, avec la date de collecte), puis on la transforme ; et une relance doit être **idempotente**, d'où l'intérêt d'un identifiant d'avis pour fusionner plutôt qu'ajouter.
@@ -798,8 +789,8 @@ Les 400 avis sont là, **sans doublon**, identiques à la source. Pour l'ingéni
 Un scraper repose sur la **structure de la page**, que personne ne s'engage à conserver. Le site de démonstration a une seconde mise en page, `/catalogue-v2`, qui contient les mêmes produits avec **d'autres balises** : le sélecteur `div.produit` ne trouve plus rien.
 
 ```text
-NUM produits trouvés par le sélecteur d'origine (ancienne page, nouvelle page) (48, 0)
-NUM produits trouvés par un sélecteur plus robuste, article[id] 48
+produits trouvés par le sélecteur d'origine (ancienne page, nouvelle page) : (48, 0)
+produits trouvés par un sélecteur adapté à la nouvelle page, article[id] : 48
 ```
 
 Le pire scénario n'est pas une erreur, c'est un **résultat vide qui passe inaperçu** : le pipeline continue et la table du jour est vide. La défense est celle du 5.2 : un **contrôle à l'arrivée** (« on attend 48 produits, au moins 40 »), qui arrête le chargement et alerte plutôt que de publier du vide.
@@ -820,10 +811,10 @@ Le pire scénario n'est pas une erreur, c'est un **résultat vide qui passe inap
 Vous savez maintenant :
 
 - **concevoir un pipeline en couches** (sources, staging brut, nettoyé, rebut, marts), **lire sans deviner** (tout en texte, typage explicite) et **ne rien perdre en silence** : l'équation de conservation (19 700 lignes lues, 1 700 doublons, 782 rejets, 17 218 commandes propres) est un test que tout pipeline doit passer ;
-- **écrire la même transformation en pandas (ETL) et en SQL avec DuckDB (ELT)**, et vérifier l'égalité des résultats (17 218 commandes, 893 243,24 € dans les deux cas) ;
+- **écrire la même transformation en pandas (ETL) et en SQL avec DuckDB (ELT)**, et vérifier l'égalité des résultats (17 218 commandes, 893 243,24 \$ dans les deux cas) ;
 - **rendre un chargement rejouable** par une clé et une fusion (*upsert*) : l'ajout naïf d'un lot rejoué gonfle la table de 17 218 à 23 111 lignes, la fusion la laisse à 17 218 ; et se méfier du **filigrane** sur la date métier, qui perd les données tardives ;
 - **mesurer la qualité** par dimensions (complétude, validité, unicité, cohérence, exactitude, fraîcheur), avec des règles écrites comme de petites fonctions, un score (87,4 %), des seuils de décision et un tableau de bord dans le temps ; **profiler** pour découvrir ce que les règles n'avaient pas prévu (359 « clients inconnus » qui sont un seul identifiant par défaut) ; et **faire respecter un contrat de données** à l'arrivée du fichier ;
-- **chiffrer le coût d'une donnée sale** : un calcul naïf surestime le chiffre d'affaires de 94 586,61 €, soit 10,6 % ;
+- **chiffrer le coût d'une donnée sale** : un calcul naïf surestime le chiffre d'affaires de 94 586,61 \$, soit 10,6 % ;
 - **réconcilier des enregistrements** : normaliser (de 72,5 % à 100 % de bons rapprochements de produits sans aucune mesure floue), mesurer la ressemblance (Levenshtein, Jaro-Winkler), **bloquer** pour passer de 12,5 millions à 828 paires, juger par précision et rappel, router les cas douteux vers une file de revue et construire une **fiche d'or** (5 000 fiches, 4 198 personnes pour 4 200 en réalité) ;
 - (en option) **tracer le lignage** d'une table et mesurer l'impact d'un changement, **gouverner** (rôles, glossaire, sensibilité), **pseudonymiser avec une clé secrète** en sachant qu'une empreinte nue se retrouve par dictionnaire (4 200 adresses sur 4 200) et que les quasi-identifiants réidentifient (99 % d'uniques avec ville, prénom et date précise) ;
 - (en option) **collecter par scraping et par API** dans le respect de `robots.txt` et du débit, gérer la pagination et le code 429, et se défendre contre le résultat vide qui passe inaperçu.

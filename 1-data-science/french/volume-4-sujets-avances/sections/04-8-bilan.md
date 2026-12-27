@@ -18,7 +18,7 @@ Le chapitre a mis quelques chiffres sur des idées qui restent souvent abstraite
 | Combien de clients pour départager deux versions | environ 5 800 clients par groupe pour un écart de 7,9 points de précision |
 | Estimation sans étiquettes, dérive du concept | 63 % annoncés, 10 % réels |
 | Dérive des variables, quatre semaines | PSI de 0,02 à 0,79, mais AUC de 0,876 à 0,857 |
-| Dérive du concept, quatre semaines | PSI toujours sous 0,02, mais AUC de 0,876 à 0,776 |
+| Dérive du concept, quatre semaines | PSI toujours sous 0,03, mais AUC de 0,876 à 0,776 |
 
 Quatre leçons dépassent ce chapitre. **Un modèle de ML échoue en silence** : il répond toujours, et les erreurs graves n'ont ni exception ni alarme ; c'est pourquoi on teste les entrées et on supervise les sorties. **Tout ce qui est appris ou calculé doit passer par un seul chemin** : un pipeline unique pour l'entraînement et le service, un registre qui relie une version à ses données et à son code. **Introduire, c'est mesurer, et mesurer demande du temps et des volumes** : un canari achète de l'information au prix du risque, et la performance réelle n'arrive qu'après le délai de l'étiquette. Enfin, **la dérive la plus coûteuse est souvent celle que l'on ne voit pas dans les entrées**, notamment quand le modèle sert à agir et modifie lui-même ce qu'il prédit : le seul remède est de **conserver une mesure indépendante** (un groupe témoin).
 

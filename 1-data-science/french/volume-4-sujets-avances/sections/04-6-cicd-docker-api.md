@@ -73,13 +73,16 @@ Le boosting (AUC 0,893) franchit la porte ; le modèle appris sur 300 clients se
 « Chez moi, ça marche. » Un **conteneur** est la réponse systématique à cette phrase : c'est une boîte qui embarque le programme **et son environnement** (version de Python, bibliothèques, fichiers) et qui s'exécute de la même façon sur n'importe quelle machine disposant du moteur de conteneurs. On le décrit dans un fichier, le **Dockerfile**, qui produit une **image** (le modèle de la boîte) ; chaque lancement de l'image est un **conteneur**. Le Dockerfile du service de 4.2 (**non exécuté** : Docker n'est pas installé ici) :
 
 ```dockerfile noexec
-FROM python:3.13-slim                      # image de base, version fixée (jamais « latest »)
+# image de base, version fixée (jamais « latest »)
+FROM python:3.13-slim
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt     # étape lente : placée avant le code pour être mise en cache
+# étape lente : placée avant le code pour être mise en cache
+RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ src/
 COPY modele/ modele/
-RUN useradd --create-home service          # ne pas tourner en administrateur
+# ne pas tourner en administrateur
+RUN useradd --create-home service
 USER service
 EXPOSE 8000
 HEALTHCHECK CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8000/health')"
@@ -128,7 +131,7 @@ Sans l'adresse du registre, la fonction **échoue immédiatement et bruyamment**
 Un conteneur ne suffit plus quand le service doit tenir la charge (plusieurs copies, loi de Little de 4.2), survivre à des pannes (relancer un conteneur qui tombe) et se mettre à jour sans interruption. **Kubernetes** est le système qui gère un parc de conteneurs : vous lui **déclarez l'état voulu** (« trois copies de cette image, prêtes avant de recevoir du trafic »), et il agit en permanence pour que l'état réel s'en rapproche. Trois objets suffisent pour comprendre :
 
 - un **pod** : un ou plusieurs conteneurs qui tournent ensemble (en général, un seul) ;
-- un **déploiement** (*Deployment*) : le nombre de copies voulues d'un pod, et la façon de les remplacer lors d'une mise à jour (**mise à jour progressive** : un pod à la fois, sans coupure) ;
+- un **déploiement** (*Deployment*) : le nombre de copies voulues d'un pod, et la façon de les remplacer lors d'une mise à jour (**mise à jour progressive** : quelques pods à la fois, sans coupure) ;
 - un **service** : une adresse stable devant ces copies, qui répartit les requêtes entre celles qui sont prêtes.
 
 Le manifeste ci-dessous (**non exécuté**) déclare le service de scoring : trois copies, des ressources bornées, et deux **sondes** qui interrogent la route `/health` de 4.2. La sonde de **vivacité** redémarre un pod bloqué ; celle de **disponibilité** n'envoie du trafic qu'aux pods dont le modèle est chargé.
@@ -147,6 +150,7 @@ spec:
         - name: service
           image: registre.exemple/resiliation:2.0.0
           resources: {requests: {cpu: "500m", memory: "512Mi"}, limits: {memory: "1Gi"}}
+          livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 30}
           readinessProbe: {httpGet: {path: /health, port: 8000}}
           env: [{name: MODELE_ALIAS, value: champion}]
 ```
@@ -255,7 +259,7 @@ Un service de prédiction est un programme exposé : il faut le protéger comme 
 | modèle téléchargé piégé | `pickle`/`joblib` seulement depuis une source maîtrisée (4.2) |
 | modèle copié ou interrogé pour en déduire les données | limiter le nombre de requêtes, ne rendre que ce qui est nécessaire (pas les scores internes) |
 
-Voici la mise en œuvre minimale des deux premières lignes : un petit service où chaque appel doit présenter une clé, et qui limite chaque clé à trois appels. La clé est ici écrite en clair **pour l'exemple** ; en production, elle serait lue dans l'environnement ou un gestionnaire de secrets, comme plus haut.
+Voici la mise en œuvre minimale de deux de ces mesures, l'authentification et la limitation du débit : un petit service où chaque appel doit présenter une clé, et qui limite chaque clé à trois appels. La clé est ici écrite en clair **pour l'exemple** ; en production, elle serait lue dans l'environnement ou un gestionnaire de secrets, comme plus haut.
 
 ```python
 from fastapi import FastAPI, Header, HTTPException
@@ -328,4 +332,4 @@ figure : ch04-cicd.png
 
 > 🧭 **En pratique.** On automatise **dans cet ordre** : d'abord les tests (4.1), puis la construction reproductible de l'image, puis le déploiement, et en dernier seulement l'orchestration lourde. Une chaîne simple mais complète vaut mieux qu'une plateforme sophistiquée que personne ne sait réparer.
 
-> 📒 **Pour pratiquer.** Le cahier propose d'écrire une porte de qualité et de la tester sur des candidats (application 4.7), de rédiger le test de contrat d'une API (exercice 4.8) et d'ajouter l'authentification et la limitation de débit à un service (exercice 4.9).
+> 📒 **Pour pratiquer.** Le cahier propose d'écrire une porte de qualité et de la tester sur des candidats (application 4.7), de protéger un service par une clé (même application), de tester les cas limites d'une API (exercice 4.8) et de limiter le débit par fenêtre de temps (exercice 4.9).

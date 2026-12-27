@@ -34,7 +34,9 @@ journal.enregistrer("validation", ["commandes_typees", "clients_crm", "produits_
 journal.enregistrer("rapprochement des clients", ["clients_crm"], ["clients_fiche_or"], len(cl), len(fiche_or))
 mart_cat = propres.merge(catalogue[["id_produit", "categorie"]], on="id_produit").groupby("categorie")["montant"].sum()
 journal.enregistrer("mart par catégorie", ["commandes_propres", "produits_catalogue"], ["mart_ca_categorie"], len(propres), len(mart_cat))
-mart_ville = propres.merge(crm[["id_crm", "ville"]], left_on="id_client", right_on="id_crm").groupby("ville")["montant"].sum()
+ville_or = cl.set_index("id_crm")["groupe"].map(fiche_or["ville"])          # chaque numéro du CRM, doublons compris, mène à sa fiche d'or
+mart_ville = propres.groupby(propres["id_client"].map(ville_or))["montant"].sum()
+assert round(mart_ville.sum(), 2) == round(propres["montant"].sum(), 2)     # aucune commande perdue en route
 journal.enregistrer("mart par ville", ["commandes_propres", "clients_fiche_or"], ["mart_ca_ville"], len(propres), len(mart_ville))
 ```
 ```python hide-code
@@ -112,12 +114,7 @@ fig.tight_layout(); style.save(fig, "ch05-lignage.png")
 ```text
 figure : ch05-lignage.png
 ```
-```text
-figure : ch05-lignage.png
-```
-```text
-figure : ch05-lignage.png
-```
+
 ![Graphe de lignage : trois sources (commandes, CRM, catalogue) alimentent le staging puis les commandes propres, avec une branche vers le rebut (le lien du CRM et du catalogue vers le rebut, porté par la même étape de validation, n'est pas dessiné) ; les commandes propres et la fiche d'or des clients alimentent deux marts, par catégorie et par ville.](figures/ch05-lignage.png)
 
 > 💡 **Le journal, une assurance bon marché.** Les outils du marché (dbt, Airflow, catalogues commerciaux) reconstruisent automatiquement ce graphe à partir du code des transformations. Le principe est celui que nous venons d'écrire : tout traitement déclare **ce qu'il lit et ce qu'il produit**.

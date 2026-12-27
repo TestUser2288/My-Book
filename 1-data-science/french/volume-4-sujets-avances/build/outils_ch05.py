@@ -132,9 +132,9 @@ class _Gestionnaire(BaseHTTPRequestHandler):
             for _, r in srv.catalogue.iterrows():
                 if u.path == "/catalogue":
                     lignes.append(f'<div class="produit" data-id="{r.id_produit}"><h3 class="nom">{r.libelle}</h3>'
-                                  f'<span class="prix">{r.prix_catalogue:.2f} €</span><span class="cat">Catégorie {r.categorie}</span></div>')
+                                  f'<span class="prix">{r.prix_catalogue:.2f} $</span><span class="cat">Catégorie {r.categorie}</span></div>')
                 else:                      # nouvelle mise en page : les classes changent, la structure aussi
-                    lignes.append(f'<article id="{r.id_produit}"><a>{r.libelle}</a><p><b>{r.prix_catalogue:.2f}</b> EUR</p></article>')
+                    lignes.append(f'<article id="{r.id_produit}"><a>{r.libelle}</a><p><b>{r.prix_catalogue:.2f}</b> USD</p></article>')
             return self._envoyer(200, "<html><body>" + "".join(lignes) + "</body></html>", "text/html")
         if u.path == "/api/avis":
             type(self).compteur += 1

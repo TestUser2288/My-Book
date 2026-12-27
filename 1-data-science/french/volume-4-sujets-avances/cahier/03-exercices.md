@@ -356,7 +356,7 @@ naïf juste : False ; idempotent juste : True
 
 ### Application 3.6 — Fenêtres et filigrane (sections 3.3.4 et 3.3.5)
 
-**Contexte.** Des évènements arrivent dans le désordre. **Objectif.** Compter par fenêtres fixes, glissantes et de session, puis mesurer **ce que coûte un filigrane trop serré**.
+**Contexte.** Des évènements arrivent dans le désordre. **Objectif.** Compter par fenêtres fixes et glissantes, puis mesurer **ce que coûte un filigrane trop serré**.
 
 **Étape 1 — Les évènements.** Quatre cents évènements simulés avec une graine fixe : heure de l'évènement en secondes, montant, et **retard d'arrivée** (la plupart arrivent à l'heure, quelques-uns avec un retard allant jusqu'à deux minutes).
 
@@ -395,7 +395,7 @@ heure
 glissantes (300 s toutes les 150 s) : {0: 2410, 150: 3257, 300: 2803, 450: 2645, 600: 2581, 750: 2399, 900: 2876, 1050: 3571, 1200: 3317, 1350: 2322, 1500: 2259}
 ```
 
-**Étape 3 — Le filigrane.** On traite les évènements dans l'ordre d'**arrivée** ; une fenêtre fixe de 300 s est fermée quand le filigrane (plus grand temps d'évènement vu, moins $D$) dépasse sa fin.
+**Étape 3 — Le filigrane.** On traite les évènements dans l'ordre d'**arrivée** ; une fenêtre fixe de 300 s est fermée quand le filigrane (plus grand temps d'évènement vu, moins $D$) atteint sa fin.
 
 ```python
 def avec_filigrane(ev, D, largeur=300):
@@ -421,7 +421,7 @@ D =  60 s : montant conservé  16190.4 ; perdu   55.5 (0.3%)
 D = 120 s : montant conservé  16246.0 ; perdu    0.0 (0.0%)
 ```
 
-**Étape 4 — Le coût du filigrane en latence.** Une fenêtre de 300 s ne peut être publiée que lorsque le filigrane dépasse sa fin, c'est-à-dire **$D$ secondes après** sa fin au plus tôt.
+**Étape 4 — Le coût du filigrane en latence.** Une fenêtre de 300 s ne peut être publiée que lorsque le filigrane atteint sa fin, c'est-à-dire **$D$ secondes après** sa fin au plus tôt.
 
 ```python
 for D in (0, 30, 120):
@@ -638,7 +638,7 @@ n = int(np.ceil(50_000 / 128)); print(n, round(n / 20, 1), int(np.ceil(n / 20)))
 
 ### Corrigé 3.11
 
-(a) La clé dominante pèse $300\,000$ lignes ; les $700\,000$ autres se répartissent uniformément : $700\,000/4=175\,000$ par partition. La plus grosse a $300\,000+175\,000=475\,000$ lignes ; la moyenne est $250\,000$ ; le rapport est **1,9**. (b) Avec 100 partitions : $300\,000+7\,000=307\,000$ pour une moyenne de $10\,000$ : le rapport est **30,7**. (c) **Ajouter des machines aggrave le déséquilibre** : la partition de la clé dominante ne rétrécit pas (elle contient au moins 300 000 lignes), alors que la moyenne diminue. La durée du calcul reste celle de cette partition : c'est le plafond d'Amdahl dans sa version « une tâche surchargée », et la raison d'être du salage.
+(a) La clé dominante pèse $300\,000$ lignes ; les $700\,000$ autres se répartissent uniformément : $700\,000/4=175\,000$ par partition. La plus grosse a $300\,000+175\,000=475\,000$ lignes ; la moyenne est $250\,000$ ; le rapport est **1,9**. (b) Avec 100 partitions : $300\,000+7\,000=307\,000$ pour une moyenne de $10\,000$ : le rapport est **30,7**. (c) **Ajouter des machines aggrave le déséquilibre** : la partition de la clé dominante ne descend jamais sous 300 000 lignes, alors que la moyenne diminue sans cesse. La durée du calcul reste celle de cette partition : c'est le plafond d'Amdahl dans sa version « une tâche surchargée », et la raison d'être du salage.
 
 ```python
 for k in (4, 100):
@@ -694,7 +694,7 @@ for c in cles:
 
 ### Corrigé 3.15
 
-(a) **Décalage noté avant** : au redémarrage, le sixième message est considéré comme lu, mais n'a pas été terminé. Il est **perdu** : 9 messages traités, 1 manquant. C'est la garantie **au plus une fois**. (b) **Décalage noté après** : le sixième message, traité mais non acquitté, est **relu** : il a été traité deux fois, soit 11 traitements pour 10 messages, 0 manquant, 1 doublon. C'est la garantie **au moins une fois**. Dans les deux cas, éviter le problème exige un traitement **idempotent** (identifiants) ou une transaction qui regroupe le traitement et la note du décalage (**exactement une fois**).
+(a) **Décalage noté avant** : au redémarrage, le sixième message est considéré comme lu, mais n'a pas été terminé. Il est **perdu** : 9 messages traités, 1 manquant. C'est la garantie **au plus une fois**. (b) **Décalage noté après** : le sixième message, traité mais non acquitté, est **relu** : il a été traité deux fois, soit 11 traitements pour 10 messages, 0 manquant, 1 doublon. C'est la garantie **au moins une fois**. Pour n'avoir ni perte ni doublon (**exactement une fois**), on note le décalage après un traitement **idempotent** (identifiants), ou on regroupe le traitement et la note du décalage dans une transaction.
 
 ### Corrigé 3.16
 

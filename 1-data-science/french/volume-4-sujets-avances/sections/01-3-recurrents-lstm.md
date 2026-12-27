@@ -10,11 +10,11 @@ $$h_t=\tanh\!\big(W_x\,x_t+W_h\,h_{t-1}+b\big).$$
 
 L'état $h_t$ dépend de l'entrée $x_t$ et de l'état précédent $h_{t-1}$, lui-même fonction de $x_{t-1}$ et de $h_{t-2}$, et ainsi de suite : le réseau a une **mémoire** de toute la suite. Les mêmes poids $W_x$, $W_h$ servent à tous les pas, comme le filtre d'une convolution sert à toutes les positions de l'image.
 
-On **déroule** le réseau dans le temps : il devient un réseau très profond (une couche par pas de temps) dont toutes les couches partagent leurs poids. La rétropropagation de la section 1.1 s'y applique telle quelle ; on l'appelle **rétropropagation dans le temps** (*backpropagation through time*, BPTT). Le gradient de la perte à l'instant $T$ par rapport à un état ancien $h_t$ s'écrit comme un **produit** de $T-t$ facteurs :
+On **déroule** le réseau dans le temps : il devient un réseau très profond (une couche par pas de temps) dont toutes les couches partagent leurs poids. La rétropropagation de la section 1.1 s'y applique telle quelle ; on l'appelle **rétropropagation dans le temps** (*backpropagation through time*, BPTT). Le gradient de l'état à l'instant $T$ par rapport à un état ancien $h_t$ s'écrit comme un **produit** de $T-t$ facteurs :
 
 $$\frac{\partial h_T}{\partial h_t}=\prod_{s=t+1}^{T}\operatorname{diag}\!\big(1-h_s^2\big)\,W_h.$$
 
-C'est exactement la situation des gradients qui disparaissent de la section 1.1.6, mais avec le **même** facteur $W_h$ répété : si ses valeurs propres sont plus petites que 1, le produit s'écrase vers zéro ; si elles sont plus grandes, il explose.
+C'est exactement la situation des gradients qui disparaissent de la section 1.1.6, mais avec le **même** facteur $W_h$ répété : si ses valeurs propres sont plus petites que 1, le produit s'écrase vers zéro ; si elles sont plus grandes, il peut exploser.
 
 ### 1.3.2 Mesurer la disparition du gradient dans le temps
 
@@ -68,7 +68,7 @@ NUM grad_gru_59 8.177216e-13
 figure : ch01-gradient-temps.png
 ```
 
-![Influence d'une entrée sur la dernière sortie, selon son ancienneté (échelle logarithmique). Le RNN simple « oublie » en quelques dizaines de pas ; le LSTM dont la porte d'oubli est initialisée à 1 conserve beaucoup mieux la trace.](figures/ch01-gradient-temps.png)
+![Influence d'une entrée sur la dernière sortie, selon son ancienneté (échelle logarithmique). Le RNN simple « oublie » en quelques dizaines de pas ; le LSTM dont le biais de la porte d'oubli est initialisé à 1 conserve beaucoup mieux la trace.](figures/ch01-gradient-temps.png)
 
 Lisons la figure. Pour le RNN simple, l'influence d'une entrée vieille de 10 pas est déjà de $3{,}9\times10^{-4}$, et de $1{,}3\times10^{-17}$ à 59 pas : au-delà d'une vingtaine de pas, le réseau est **aveugle** au passé. Le LSTM n'est pas magique non plus : avec l'initialisation par défaut, il décroît presque aussi vite ($5{,}9\times10^{-14}$ à 59 pas). Sa force vient de sa **conception** (section suivante) combinée à une bonne initialisation : avec un biais de porte d'oubli égal à 1, l'influence à 59 pas est de $8{,}2\times10^{-7}$, soit environ **$6{,}3\times10^{10}$ fois** celle du RNN.
 
@@ -137,7 +137,7 @@ Retour au concret. Le fichier `ventes_quotidiennes.csv` contient trois ans de ve
 Avant tout réseau, il faut des **références** :
 
 - le **naïf saisonnier** : prédire la valeur du même jour de la semaine précédente ;
-- le **boosting sur retards** : un `LightGBM` qui reçoit les 14 derniers jours, ceux d'il y a 21 et 28 jours, le jour de la semaine, le mois et la promotion (nous avons écarté le retard de 364 jours, qui aurait privé le boosting de la moitié de ses données d'entraînement) ;
+- le **boosting sur retards** : un `LightGBM` qui reçoit les 14 derniers jours, ceux d'il y a 21 et 28 jours, le jour de la semaine, le mois, le jour de l'année et la promotion (nous avons écarté le retard de 364 jours, qui aurait privé le boosting de la moitié de ses données d'entraînement) ;
 - un plafond théorique, que seule la simulation autorise : la **prévision parfaite**, qui connaît la structure exacte (rythme, saison, tendance, promotion) et ne se trompe que du bruit irréductible.
 
 Le LSTM reçoit, lui, une **fenêtre** des 28 derniers jours (ventes en logarithme, standardisées, et indicateur de promotion) et, en plus, le calendrier du jour à prédire. Voici le modèle.
@@ -205,7 +205,7 @@ maes_ls = [mae(yv_[te_i], p) for p in preds]
 NUM("niveau_vente", yv_[te_i].mean())
 for cle, p in [("sn", p_sn), ("gb", p_gb), ("or", p_or), ("ls", p_ls)]:
     NUM(f"mae_{cle}", mae(yv_[te_i], p)); NUM(f"mape_{cle}", mape(yv_[te_i], p))
-NUM("mae_ls_moy", np.mean(maes_ls)); NUM("mae_ls_sd", np.std(maes_ls, ddof=1)); NUM("mae_ls_min", min(maes_ls)); NUM("mae_ls_max", max(maes_ls))
+NUM("mae_ls_moy", np.mean(maes_ls)); NUM("mape_ls_moy", np.mean([mape(yv_[te_i], p) for p in preds])); NUM("mae_ls_sd", np.std(maes_ls, ddof=1)); NUM("mae_ls_min", min(maes_ls)); NUM("mae_ls_max", max(maes_ls))
 # bootstrap par blocs de 7 jours sur la différence des erreurs absolues (appariée)
 def boot(pa, pb, B=2000, bloc=7, graine_=0):
     ea = np.abs(yv_[te_i] - pa); eb = np.abs(yv_[te_i] - pb); dif = ea - eb; n = len(dif); nb = int(np.ceil(n / bloc))
@@ -221,7 +221,7 @@ ax.plot(jours, yv_[te_i][sl], color=MUET, lw=1.2, label="ventes réelles")
 ax.plot(jours, p_sn[sl], color=ORANGE, lw=1.2, label="naïf saisonnier (J−7)")
 ax.plot(jours, p_gb[sl], color=VIOLET, lw=1.2, label="boosting sur retards")
 ax.plot(jours, p_ls[sl], color=BLEU, lw=1.8, label="LSTM")
-ax.set_ylabel("ventes (€)"); ax.legend(frameon=False, fontsize=8, ncol=2); fig.autofmt_xdate()
+ax.set_ylabel("ventes ($)"); ax.legend(frameon=False, fontsize=8, ncol=2); fig.autofmt_xdate()
 style.save(fig, "ch01-previsions-ventes.png")
 NUM("ratio_lstm1_rnn", float(prof["LSTM (biais d'oubli = 1)"][59] / prof["RNN"][59]))
 ```
@@ -240,6 +240,7 @@ NUM mape_or 10.139549832131738
 NUM mae_ls 20.43083538767308
 NUM mape_ls 11.294166700389322
 NUM mae_ls_moy 20.504804087542862
+NUM mape_ls_moy 11.34320052007132
 NUM mae_ls_sd 0.394886096553187
 NUM mae_ls_min 20.145834145296618
 NUM mae_ls_max 20.92778539267085
@@ -258,9 +259,9 @@ NUM ratio_lstm1_rnn 63381536768.0
 
 ![Les 70 premiers jours de 2025 : ventes réelles et prévisions à un jour. Le naïf saisonnier recopie la semaine précédente, y compris un pic de promotion qui n'a plus lieu (mi-février) ; le LSTM, qui connaît la promotion du jour et le calendrier, ne le recopie pas.](figures/ch01-previsions-ventes.png)
 
-L'erreur est mesurée par l'**erreur absolue moyenne** (MAE, en euros par jour ; le niveau moyen des ventes en 2025 est de 173 €) :
+L'erreur est mesurée par l'**erreur absolue moyenne** (MAE, en dollars par jour ; le niveau moyen des ventes en 2025 est de 173 \$) :
 
-| Méthode | MAE (€/jour) | Erreur relative moyenne |
+| Méthode | MAE (\$/jour) | Erreur relative moyenne |
 |---|---|---|
 | Naïf saisonnier (même jour, semaine précédente) | 27,86 | 16,2 % |
 | Boosting sur retards | 21,76 | 12,2 % |
@@ -269,8 +270,8 @@ L'erreur est mesurée par l'**erreur absolue moyenne** (MAE, en euros par jour ;
 
 Le LSTM fait mieux que les deux références : nettement mieux que le naïf, **bien plus modestement** que le boosting. La lecture doit rester prudente, pour trois raisons.
 
-1. **L'écart au plafond.** La prévision parfaite se trompe encore de 17,55 € par jour : c'est le bruit pur, impossible à prédire. Le LSTM reste au-dessus de ce plancher (écart apparié de 2,88 €, intervalle à 95 % de 1,73 à 4,15) : il récupère une bonne part de l'écart entre le naïf et le plafond, pas la totalité.
-2. **L'incertitude.** Les graines du LSTM donnent des MAE de 20,15 à 20,93. Un **bootstrap par blocs de 7 jours** (sur la moyenne des prévisions des trois graines, de MAE 20,43 € ; on rééchantillonne des semaines entières pour respecter l'autocorrélation) sur la différence des erreurs absolues, jour par jour, donne : boosting moins LSTM = 1,32 € par jour, intervalle à 95 % de 0,34 à 2,50 ; naïf moins LSTM = 7,43 €, de 5,25 à 9,57. Les deux intervalles **excluent zéro** : l'avantage du LSTM est visible sur l'année de test, très net face au naïf, mais **mince** face au boosting (la borne basse est proche de zéro). Il ne garantit pas qu'il en serait de même une autre année, ni avec un boosting mieux réglé.
+1. **L'écart au plafond.** La prévision parfaite se trompe encore de 17,55 \$ par jour : c'est le bruit pur, impossible à prédire. Le LSTM reste au-dessus de ce plancher (écart apparié de 2,88 \$, intervalle à 95 % de 1,73 à 4,15) : il récupère une bonne part de l'écart entre le naïf et le plafond, pas la totalité.
+2. **L'incertitude.** Les graines du LSTM donnent des MAE de 20,15 à 20,93. Un **bootstrap par blocs de 7 jours** (sur la moyenne des prévisions des trois graines, de MAE 20,43 \$ ; on rééchantillonne des semaines entières pour respecter l'autocorrélation) sur la différence des erreurs absolues, jour par jour, donne : boosting moins LSTM = 1,32 \$ par jour, intervalle à 95 % de 0,34 à 2,50 ; naïf moins LSTM = 7,43 \$, de 5,25 à 9,57. Les deux intervalles **excluent zéro** : l'avantage du LSTM est visible sur l'année de test, très net face au naïf, mais **mince** face au boosting (la borne basse est proche de zéro). Il ne garantit pas qu'il en serait de même une autre année, ni avec un boosting mieux réglé.
 3. **La nature des données.** Les ventes sont **simulées** avec une structure régulière (rythme hebdomadaire stable, pic annuel net). Sur des données réelles, plus désordonnées, l'écart entre un bon boosting à retards et un LSTM est souvent bien plus mince ; le boosting, lui, est plus rapide, plus simple à régler et plus facile à expliquer.
 
 > 💡 **Le bon réflexe.** Pour une série temporelle, **commencez par le naïf saisonnier, puis un boosting à retards**. N'adoptez un LSTM que si, sur un découpage temporel rigoureux et plusieurs graines, il bat ces références **de façon convaincante** et que le surcoût (entraînement, surveillance, explication) en vaut la peine. La section 1.6 revient sur les séries temporelles et sur les alternatives modernes.

@@ -125,7 +125,7 @@ projet-resiliation/
 └── Makefile                     « make test », « make entrainer », « make servir »
 ```
 
-La règle qui compte est la dernière : **rien ne doit dépendre d'un notebook**. Un notebook peut appeler le code de `src/`, jamais l'inverse.
+La règle qui compte est celle de la ligne `notebooks/` : **rien ne doit dépendre d'un notebook**. Un notebook peut appeler le code de `src/`, jamais l'inverse.
 
 ### Tester un système de ML
 
@@ -182,7 +182,7 @@ Le test de plages et le test de schéma attrapent l'anomalie **avant** que le mo
 Le défaut le plus fréquent des systèmes de ML en production porte un nom : le **décalage entraînement-service** (*training-serving skew*). Le modèle a été appris sur des variables calculées d'une certaine façon ; en service, elles sont calculées **autrement**. Les causes habituelles sont banales :
 
 - le code de préparation est **écrit deux fois** (en Python pour l'entraînement, dans un autre langage ou une autre équipe pour le service) ;
-- une **unité** change (jours/semaines, fraction/pourcentage, euros/centimes) ;
+- une **unité** change (jours/semaines, fraction/pourcentage, dollars/cents) ;
 - une valeur **par défaut** diffère pour les manquants ;
 - une variable est calculée avec des données **qui n'existent pas encore** au moment de la prédiction (une fuite temporelle que le jeu de test, lui, ne montre pas).
 
@@ -213,7 +213,7 @@ Un pipeline d'entraînement complet n'est pas une fonction unique mais une **sui
 
 ![Le pipeline d'entraînement comme graphe : deux étapes de contrôle (rouge) peuvent arrêter la chaîne, la configuration alimente l'entraînement, et seul un modèle qui passe l'évaluation arrive au registre.](figures/ch04-pipeline-dag.png)
 
-> 📒 **Pour pratiquer.** Le cahier propose d'écrire une batterie de tests de données et de modèle (application 4.1) et de reproduire un décalage entraînement-service pas à pas (exercices 4.1 et 4.2).
+> 📒 **Pour pratiquer.** Le cahier propose d'écrire une batterie de tests de données et de modèle (application 4.1), de trouver ce qui manque pour reproduire un modèle (exercice 4.1) et de mesurer un décalage entraînement-service (exercice 4.2).
 
 
 ## 4.2 Déploiement et mise à disposition
@@ -252,7 +252,7 @@ Enregistrer le modèle dans un fichier, c'est le **sérialiser**. Trois familles
 |---|---|---|
 | **`pickle` / `joblib`** | immédiat, conserve tout le pipeline scikit-learn | Python seulement ; **lié aux versions** de scikit-learn et NumPy ; **charger un fichier non fiable exécute du code** |
 | **`skops`** | variante de `joblib` qui **refuse par défaut** les objets non déclarés sûrs | même dépendance aux versions |
-| **ONNX** | format ouvert, **indépendant du langage** ; un moteur d'exécution léger suffit (pas de scikit-learn en production) | seuls les opérations connues du format sont exportables ; la préparation des données doit être exportée aussi |
+| **ONNX** | format ouvert, **indépendant du langage** ; un moteur d'exécution léger suffit (pas de scikit-learn en production) | seules les opérations connues du format sont exportables ; la préparation des données doit être exportée aussi |
 
 Le danger du premier format mérite une démonstration, inoffensive ici. Lire un fichier `pickle`, c'est **exécuter** les instructions qu'il contient ; un attaquant qui peut vous faire charger un « modèle » peut donc faire exécuter ce qu'il veut. Voici un « modèle » qui se contente d'afficher un message au chargement :
 
@@ -439,7 +439,7 @@ Simulons 60 jours de production : chaque jour, 40 clients du réservoir de produ
 
 Le journal contient 2 400 prédictions sur 60 jours. Pour savoir si elles étaient **justes**, il faut l'étiquette : ici, la résiliation dans les 90 jours qui suivent la prédiction. Une prédiction faite le jour $t$ ne peut donc être jugée qu'à partir du jour $t + 90$. La performance d'un modèle en production est ainsi **toujours en retard d'un trimestre**, et pendant ce retard le modèle peut se dégrader sans que l'on le sache.
 
-Voyons ce que l'on sait à trois dates d'observation : au jour 100 (les prédictions des 10 premiers jours ont mûri), au jour 120 (celles du premier mois), au jour 150 (toutes). On rapproche le journal des étiquettes disponibles et l'on calcule l'AUC avec un intervalle de confiance obtenu par rééchantillonnage (*bootstrap*, volume I) :
+Voyons ce que l'on sait à trois dates d'observation : au jour 100 (les prédictions des jours 0 à 10 ont mûri), au jour 120 (celles du premier mois), au jour 150 (toutes). On rapproche le journal des étiquettes disponibles et l'on calcule l'AUC avec un intervalle de confiance obtenu par rééchantillonnage (*bootstrap*, volume I) :
 
 
 ```text
@@ -510,7 +510,7 @@ def alerte(z, regle):
 2σ deux jours de suite                                0.1                 59.0                  12.0
 ```
 
-Sur les 30 jours calmes qui suivent la référence, la règle à 2 écarts-types donne en moyenne 1,8 fausses alertes, celle à 3 écarts-types 0,2, la règle « deux jours de suite » 0,1. Après le début de la dérive (modérée : le score moyen se déplace d'environ un écart-type journalier), ces trois règles la détectent, dans les 30 jours, dans 98 %, 64 % et 59 % des historiques, avec un délai médian de 4, 9 et 12 jours. **Aucune règle ne gagne partout** : durcir le seuil réduit les fausses alertes mais retarde ou manque la détection. Le réglage se fait en connaissance du **coût de chaque erreur** (une fausse alerte coûte une demi-heure d'analyse ; une dérive non vue coûte des relances mal ciblées pendant un trimestre).
+Sur les 30 jours calmes qui suivent la référence, la règle à 2 écarts-types donne en moyenne 1,8 fausses alertes, celle à 3 écarts-types 0,2, la règle « deux jours de suite » 0,1. Après le début de la dérive (modérée : le score moyen se déplace d'environ un écart-type journalier), ces trois règles la détectent, dans les 30 jours, dans 98 %, 64 % et 59 % des historiques, avec un délai médian de 4, 9 et 12 jours. (Une partie des 98 % est due à la chance : une règle qui sonne 1,8 fois en 30 jours calmes sonne aussi par hasard pendant une dérive.) **Aucune règle ne gagne partout** : durcir le seuil réduit les fausses alertes mais retarde ou manque la détection. Le réglage se fait en connaissance du **coût de chaque erreur** (une fausse alerte coûte une demi-heure d'analyse ; une dérive non vue coûte des relances mal ciblées pendant un trimestre).
 
 
 ![À gauche : score moyen quotidien d'une histoire simulée de 90 jours ; la zone grise est la période de référence, les marques signalent les alertes de deux règles, la ligne rouge le début de la dérive. À droite : précision attendue à partir des scores seuls, comparée à la précision réelle dans trois situations.](figures/ch04-supervision.png)
@@ -526,7 +526,7 @@ Tant que le budget n'est pas consommé, on peut déployer de nouvelles versions 
 
 Une alerte **utile** respecte quelques règles simples : elle est **actionnable** (un texte dit quoi regarder en premier : un *runbook*), **urgente** (si elle peut attendre lundi, c'est un rapport, pas une alerte), **rare** (une alerte qui sonne tous les jours est un bruit de fond), et **adressée** à quelqu'un de précis. Pour un modèle, on distingue en général des alertes **immédiates** (service en panne, entrées hors plages, taux d'erreurs), des alertes **quotidiennes** (distribution des scores, valeurs manquantes) et un **rapport périodique** (performance mesurée sur les étiquettes arrivées).
 
-> 📒 **Pour pratiquer.** Le cahier propose de mettre en place le journal des prédictions et le suivi à étiquettes retardées (application 4.4) et de régler des règles d'alerte en mesurant fausses alertes et délai de détection (exercices 4.4 et 4.5). La section 4.7 prolonge cette section pour la **dérive** : comment la quantifier (PSI, test de Kolmogorov-Smirnov), et quoi faire quand elle est avérée.
+> 📒 **Pour pratiquer.** Le cahier propose de mettre en place le journal des prédictions et le suivi à étiquettes retardées (application 4.4), de calculer latence, débit et budget d'erreur (exercice 4.4) et de choisir une règle d'alerte en pesant fausses alertes et délai de détection (exercice 4.5). La section 4.7 prolonge cette section pour la **dérive** : comment la quantifier (PSI, test de Kolmogorov-Smirnov), et quoi faire quand elle est avérée.
 
 
 ## ➕ 4.4 Orchestration
@@ -691,7 +691,7 @@ join {{ ref('scores_bruts') }} s using (id_client)
 
 > 🧭 **En pratique.** On ne choisit pas un orchestrateur pour ses fonctions mais pour **ce qu'on sait exploiter**. Pour un seul pipeline quotidien, une simple tâche planifiée (`cron`) avec des journaux et une alerte sur code de retour suffit et sera plus fiable qu'un système lourd mal administré. L'orchestrateur devient utile quand les **dépendances** se multiplient, quand on doit **rattraper** des jours, ou quand plusieurs équipes partagent des données. Et l'orchestrateur lui-même doit être **supervisé** : un planificateur arrêté sans que personne ne le sache produit le pire des incidents, celui où rien ne tourne et rien n'alerte.
 
-> 📒 **Pour pratiquer.** Le cahier propose de construire un pipeline de scoring avec reprises et rattrapage (application 4.5) et de rendre idempotente une tâche qui duplique ses sorties (exercice 4.6).
+> 📒 **Pour pratiquer.** Le cahier propose d'orchestrer un pipeline d'entraînement avec reprises et rattrapage (application 4.5) et de rendre idempotente une tâche qui duplique ses sorties (exercice 4.6).
 
 
 ## ➕ 4.5 Suivi d'expériences et registre de modèles
@@ -798,7 +798,7 @@ Git versionne bien le code, mal les gros fichiers (chaque version est stockée e
 
 ```bash
 dvc init                                          # une fois par dépôt
-dvc add donnees/clients_ml.csv                    # crée clients_ml.csv.dvc (le pointeur), retire le fichier de Git
+dvc add donnees/clients_ml.csv                    # crée clients_ml.csv.dvc (le pointeur), fait ignorer le fichier par Git
 git add donnees/clients_ml.csv.dvc .gitignore     # on versionne le pointeur
 git commit -m "Données du 5 octobre"
 dvc push                                          # envoie le fichier vers le stockage distant configuré
@@ -836,7 +836,7 @@ Trois appels, mais **2 objets** seulement dans le magasin : la seconde sauvegard
 
 ![À gauche : la chaîne de traçabilité, de l'alias « champion » à la version du modèle, à l'essai qui l'a produit, aux données et au code. À droite : AUC en validation croisée (qui sert à choisir) et AUC de test (qui contrôle) des quatre essais ; les deux mesures classent les essais dans le même ordre ; le test est un peu plus élevé, sans doute parce que la validation croisée n'entraîne chaque modèle que sur les deux tiers du jeu d'entraînement.](figures/ch04-suivi.png)
 
-> 📒 **Pour pratiquer.** Le cahier propose de suivre une petite recherche d'hyperparamètres avec MLflow et de promouvoir un modèle par alias (application 4.6), et de montrer qu'un modèle ne peut pas être reproduit sans le hash des données (exercice 4.7).
+> 📒 **Pour pratiquer.** Le cahier propose de suivre une petite recherche d'hyperparamètres avec MLflow et de promouvoir un modèle par alias (application 4.6), et de voir ce que le hash révèle quand cinq valeurs des données changent (exercice 4.7).
 
 
 ## ➕ 4.6 CI/CD, conteneurs, Kubernetes et API REST
@@ -894,13 +894,16 @@ Le boosting (AUC 0,893) franchit la porte ; le modèle appris sur 300 clients se
 « Chez moi, ça marche. » Un **conteneur** est la réponse systématique à cette phrase : c'est une boîte qui embarque le programme **et son environnement** (version de Python, bibliothèques, fichiers) et qui s'exécute de la même façon sur n'importe quelle machine disposant du moteur de conteneurs. On le décrit dans un fichier, le **Dockerfile**, qui produit une **image** (le modèle de la boîte) ; chaque lancement de l'image est un **conteneur**. Le Dockerfile du service de 4.2 (**non exécuté** : Docker n'est pas installé ici) :
 
 ```dockerfile
-FROM python:3.13-slim                      # image de base, version fixée (jamais « latest »)
+# image de base, version fixée (jamais « latest »)
+FROM python:3.13-slim
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt     # étape lente : placée avant le code pour être mise en cache
+# étape lente : placée avant le code pour être mise en cache
+RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ src/
 COPY modele/ modele/
-RUN useradd --create-home service          # ne pas tourner en administrateur
+# ne pas tourner en administrateur
+RUN useradd --create-home service
 USER service
 EXPOSE 8000
 HEALTHCHECK CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8000/health')"
@@ -933,7 +936,7 @@ Sans l'adresse du registre, la fonction **échoue immédiatement et bruyamment**
 Un conteneur ne suffit plus quand le service doit tenir la charge (plusieurs copies, loi de Little de 4.2), survivre à des pannes (relancer un conteneur qui tombe) et se mettre à jour sans interruption. **Kubernetes** est le système qui gère un parc de conteneurs : vous lui **déclarez l'état voulu** (« trois copies de cette image, prêtes avant de recevoir du trafic »), et il agit en permanence pour que l'état réel s'en rapproche. Trois objets suffisent pour comprendre :
 
 - un **pod** : un ou plusieurs conteneurs qui tournent ensemble (en général, un seul) ;
-- un **déploiement** (*Deployment*) : le nombre de copies voulues d'un pod, et la façon de les remplacer lors d'une mise à jour (**mise à jour progressive** : un pod à la fois, sans coupure) ;
+- un **déploiement** (*Deployment*) : le nombre de copies voulues d'un pod, et la façon de les remplacer lors d'une mise à jour (**mise à jour progressive** : quelques pods à la fois, sans coupure) ;
 - un **service** : une adresse stable devant ces copies, qui répartit les requêtes entre celles qui sont prêtes.
 
 Le manifeste ci-dessous (**non exécuté**) déclare le service de scoring : trois copies, des ressources bornées, et deux **sondes** qui interrogent la route `/health` de 4.2. La sonde de **vivacité** redémarre un pod bloqué ; celle de **disponibilité** n'envoie du trafic qu'aux pods dont le modèle est chargé.
@@ -952,6 +955,7 @@ spec:
         - name: service
           image: registre.exemple/resiliation:2.0.0
           resources: {requests: {cpu: "500m", memory: "512Mi"}, limits: {memory: "1Gi"}}
+          livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 30}
           readinessProbe: {httpGet: {path: /health, port: 8000}}
           env: [{name: MODELE_ALIAS, value: champion}]
 ```
@@ -1039,7 +1043,7 @@ Un service de prédiction est un programme exposé : il faut le protéger comme 
 | modèle téléchargé piégé | `pickle`/`joblib` seulement depuis une source maîtrisée (4.2) |
 | modèle copié ou interrogé pour en déduire les données | limiter le nombre de requêtes, ne rendre que ce qui est nécessaire (pas les scores internes) |
 
-Voici la mise en œuvre minimale des deux premières lignes : un petit service où chaque appel doit présenter une clé, et qui limite chaque clé à trois appels. La clé est ici écrite en clair **pour l'exemple** ; en production, elle serait lue dans l'environnement ou un gestionnaire de secrets, comme plus haut.
+Voici la mise en œuvre minimale de deux de ces mesures, l'authentification et la limitation du débit : un petit service où chaque appel doit présenter une clé, et qui limite chaque clé à trois appels. La clé est ici écrite en clair **pour l'exemple** ; en production, elle serait lue dans l'environnement ou un gestionnaire de secrets, comme plus haut.
 
 ```python
 from fastapi import FastAPI, Header, HTTPException
@@ -1074,7 +1078,7 @@ Sans clé ou avec une mauvaise clé, le service répond 401 sans rien calculer ;
 
 > 🧭 **En pratique.** On automatise **dans cet ordre** : d'abord les tests (4.1), puis la construction reproductible de l'image, puis le déploiement, et en dernier seulement l'orchestration lourde. Une chaîne simple mais complète vaut mieux qu'une plateforme sophistiquée que personne ne sait réparer.
 
-> 📒 **Pour pratiquer.** Le cahier propose d'écrire une porte de qualité et de la tester sur des candidats (application 4.7), de rédiger le test de contrat d'une API (exercice 4.8) et d'ajouter l'authentification et la limitation de débit à un service (exercice 4.9).
+> 📒 **Pour pratiquer.** Le cahier propose d'écrire une porte de qualité et de la tester sur des candidats (application 4.7), de protéger un service par une clé (même application), de tester les cas limites d'une API (exercice 4.8) et de limiter le débit par fenêtre de temps (exercice 4.9).
 
 
 ## ➕ 4.7 Surveillance des modèles et détection de dérive
@@ -1176,7 +1180,7 @@ Dérive du **concept** (la population est la même, la relation change) :
 Les deux scénarios racontent **des histoires opposées**.
 
 - Quand la **population change**, le PSI de la part d'achats en promotion monte de 0,02 à 0,79 en quatre semaines : l'alarme est franche. Mais **l'AUC ne bouge presque pas** (0,876 puis 0,857) : le modèle a appris une relation qui reste vraie, il l'applique à des clients différents. La dérive est réelle mais **sans conséquence grave** ; ré-entraîner ne s'impose pas, il faut surtout surveiller.
-- Quand le **concept change**, le PSI reste à 0,02, 0,0 : **aucune alarme sur les entrées**. L'estimation sans étiquettes annonce toujours une précision d'environ 63 %, alors que la précision réelle de la semaine 4 est de 10 % et que l'AUC passe de 0,876 à 0,776. C'est l'angle mort de la surveillance par les entrées : **la dérive la plus coûteuse est justement celle qu'elle ne voit pas**.
+- Quand le **concept change**, le PSI reste sous 0,03 : **aucune alarme sur les entrées**. L'estimation sans étiquettes annonce toujours une précision d'environ 63 %, alors que la précision réelle de la semaine 4 est de 10 % et que l'AUC passe de 0,876 à 0,776. C'est l'angle mort de la surveillance par les entrées : **la dérive la plus coûteuse est justement celle qu'elle ne voit pas**.
 
 
 ![À gauche : PSI de la part d'achats en promotion pendant quatre semaines pour les deux scénarios, avec les seuils conventionnels de 0,1 et 0,25. Au centre : AUC mesurée une fois les étiquettes arrivées. À droite : distribution de cette variable à l'entraînement et à la semaine 4 du scénario de dérive des variables.](figures/ch04-derive.png)
@@ -1193,17 +1197,19 @@ Constater la dérive n'est que la moitié du travail. Avant de ré-entraîner, o
 | **Déclenchée** | quand la performance mesurée ou estimée tombe sous un seuil, ou qu'un PSI majeur touche une variable importante | réagit à ce qui compte | exige une bonne supervision (4.3) et des seuils réglés |
 | **Continue** | mise à jour progressive du modèle à chaque nouveau lot | s'adapte vite | risque d'instabilité, plus difficile à tester |
 
-Un ré-entraînement reste un **nouveau modèle** : il repasse par la porte de qualité de 4.6 et par un déploiement progressif (4.2). Testons sur le scénario de dérive du concept : le modèle gelé (appris sur les données d'origine) est comparé à deux versions ré-entraînées avec les étiquettes **arrivées entre-temps** (semaines 2 et 3), toutes évaluées sur la semaine 4.
+Un ré-entraînement reste un **nouveau modèle** : il repasse par la porte de qualité de 4.6 et par un déploiement progressif (4.2). Testons sur le scénario de dérive du concept : le modèle gelé (appris sur les données d'origine) est comparé à deux versions ré-entraînées avec les étiquettes **arrivées entre-temps** (semaines 2 et 3), toutes évaluées sur la semaine 4, puis sur des clients qu'aucune n'a jamais vus.
 
 
 ```text
-                              modèle  AUC semaine 4
-            gelé (données d'origine)          0.776
-ré-entraîné : origine + semaines 2-3          0.891
-   ré-entraîné : semaines 2-3 seules          0.909
+                              modèle  AUC semaine 4  AUC clients jamais vus
+            gelé (données d'origine)          0.776                   0.768
+ré-entraîné : origine + semaines 2-3          0.891                   0.782
+   ré-entraîné : semaines 2-3 seules          0.909                   0.745
 ```
 
-Le ré-entraînement fait remonter l'AUC de 0,776 à 0,891 (ou 0,909 avec les seules semaines récentes). **Il faut pourtant se méfier de ce succès.** Les étiquettes de ces semaines sont celles que **la campagne de rétention a modifiées** : les clients que l'ancien modèle signalait ont été retenus, donc étiquetés « n'a pas résilié ». Le nouveau modèle apprend à reconnaître ce motif : le score moyen des clients que l'ancien modèle signalait passe de 63 % à 48 % sous le nouveau. Il prédit donc **ce qui s'est passé après la campagne**, pas **qui risque de partir en l'absence de campagne**. Utilisé pour cibler la rétention, il cesserait de désigner justement les clients que l'on veut retenir : c'est une **boucle de rétroaction**.
+À première vue, le ré-entraînement fait remonter l'AUC de 0,776 à 0,891 (ou 0,909 avec les seules semaines récentes). **Ce succès est une illusion**, et c'est encore une fuite d'information : les quatre semaines sont tirées du même réservoir, et 389 des 800 lignes de la semaine 4 concernent des clients **déjà présents, avec leur étiquette, dans les semaines 2 et 3**. Les modèles ré-entraînés les ont mémorisés. La dernière colonne refait la mesure sur les 1 248 clients du réservoir qu'ils n'ont jamais vus, soumis à la même campagne (moyenne de 200 tirages) : le gain fond à presque rien (de 0,768 à 0,782), et le modèle appris sur les seules semaines récentes, avec 1 600 lignes, ne fait **pas mieux** que l'ancien (0,745 ici ; en répétant l'expérience sur 30 autres tirages, les deux font à peu près jeu égal). En production, où les mêmes clients reviennent d'une semaine à l'autre, on évalue donc toujours un ré-entraînement sur des clients qu'il n'a pas vus.
+
+**Il y a une seconde raison de se méfier.** Les étiquettes de ces semaines sont celles que **la campagne de rétention a modifiées** : les clients que l'ancien modèle signalait ont été retenus, donc étiquetés « n'a pas résilié ». Le nouveau modèle apprend à reconnaître ce motif : parmi les clients jamais vus que l'ancien modèle signalait, le score moyen passe de 59 % à 52 % avec les données d'origine et les semaines récentes, et à 23 % avec les seules semaines récentes, sous le seuil de 30 % qui déclenche la relance. Plus les données récentes pèsent, plus le modèle prédit **ce qui s'est passé après la campagne**, et non **qui risque de partir en l'absence de campagne**. Utilisé pour cibler la rétention, il cesserait de désigner justement les clients que l'on veut retenir : c'est une **boucle de rétroaction**.
 
 > ⚠️ **Piège.** Quand le modèle déclenche une action qui modifie le résultat, les étiquettes collectées ensuite ne mesurent plus le risque d'origine. Le remède classique est de **réserver au hasard un petit groupe témoin** (par exemple 5 %) qui ne reçoit jamais l'action, et de n'utiliser que lui pour mesurer la performance réelle et ré-entraîner. C'est le raisonnement causal du volume II, chapitre 7 : on cherche l'effet de la relance, et pas seulement la prédiction de l'issue observée.
 
@@ -1232,7 +1238,7 @@ Le chapitre a mis quelques chiffres sur des idées qui restent souvent abstraite
 | Combien de clients pour départager deux versions | environ 5 800 clients par groupe pour un écart de 7,9 points de précision |
 | Estimation sans étiquettes, dérive du concept | 63 % annoncés, 10 % réels |
 | Dérive des variables, quatre semaines | PSI de 0,02 à 0,79, mais AUC de 0,876 à 0,857 |
-| Dérive du concept, quatre semaines | PSI toujours sous 0,02, mais AUC de 0,876 à 0,776 |
+| Dérive du concept, quatre semaines | PSI toujours sous 0,03, mais AUC de 0,876 à 0,776 |
 
 Quatre leçons dépassent ce chapitre. **Un modèle de ML échoue en silence** : il répond toujours, et les erreurs graves n'ont ni exception ni alarme ; c'est pourquoi on teste les entrées et on supervise les sorties. **Tout ce qui est appris ou calculé doit passer par un seul chemin** : un pipeline unique pour l'entraînement et le service, un registre qui relie une version à ses données et à son code. **Introduire, c'est mesurer, et mesurer demande du temps et des volumes** : un canari achète de l'information au prix du risque, et la performance réelle n'arrive qu'après le délai de l'étiquette. Enfin, **la dérive la plus coûteuse est souvent celle que l'on ne voit pas dans les entrées**, notamment quand le modèle sert à agir et modifie lui-même ce qu'il prédit : le seul remède est de **conserver une mesure indépendante** (un groupe témoin).
 

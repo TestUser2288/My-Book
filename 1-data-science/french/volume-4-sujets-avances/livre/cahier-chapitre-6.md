@@ -6,7 +6,7 @@
 
 ## Préparation
 
-Tous les calculs de ce cahier tiennent dans quelques paramètres, rassemblés ici pour que vous les changiez en un endroit. Les montants sont en euros.
+Tous les calculs de ce cahier tiennent dans quelques paramètres, rassemblés ici pour que vous les changiez en un endroit. Les montants sont en dollars.
 
 ```python
 import numpy as np, pandas as pd
@@ -18,8 +18,8 @@ pd.set_option("display.width", 200)
 
 P = dict(
     serveur_achat=6000.0, annees=4, expl_an=1200.0,     # serveur acheté, amortissement, exploitation annuelle
-    vm_od=0.40, vm_res=0.25, vm_spot=0.12,              # €/h : à la demande, réservée (facturée tout le mois), spot
-    unite_site=0.030, unite_od=0.050,                   # € par unité de calcul et par heure : sur site, cloud
+    vm_od=0.40, vm_res=0.25, vm_spot=0.12,              # $/h : à la demande, réservée (facturée tout le mois), spot
+    unite_site=0.030, unite_od=0.050,                   # $ par unité de calcul et par heure : sur site, cloud
     heures_an=8760, heures_mois=730,
 )
 print("paramètres définis")
@@ -44,14 +44,14 @@ def cout_heure_site(taux):
     return par_an / (P["heures_an"] * taux)
 
 taux = np.array([0.2, 0.4, 0.6, 0.771, 0.9, 1.0])
-tab = pd.DataFrame({"taux d'utilisation": taux, "serveur (€/h utile)": cout_heure_site(taux), "cloud (€/h)": P["vm_od"]})
-tab["moins cher"] = np.where(tab["serveur (€/h utile)"] < P["vm_od"], "serveur", "cloud")
+tab = pd.DataFrame({"taux d'utilisation": taux, "serveur ($/h utile)": cout_heure_site(taux), "cloud ($/h)": P["vm_od"]})
+tab["moins cher"] = np.where(tab["serveur ($/h utile)"] < P["vm_od"], "serveur", "cloud")
 print(tab.round(3).to_string(index=False))
 print("seuil :", round(cout_heure_site(1.0) / P["vm_od"], 3))
 ```
 <!--sortie-->
 ```text
- taux d'utilisation  serveur (€/h utile)  cloud (€/h) moins cher
+ taux d'utilisation  serveur ($/h utile)  cloud ($/h) moins cher
               0.200                1.541          0.4      cloud
               0.400                0.771          0.4      cloud
               0.600                0.514          0.4      cloud
@@ -61,7 +61,7 @@ print("seuil :", round(cout_heure_site(1.0) / P["vm_od"], 3))
 seuil : 0.771
 ```
 
-**À faire.** (1) Refaites le calcul avec un serveur à 9 000 € amorti sur 5 ans. (2) Faites varier le prix du cloud entre 0,25 et 0,60 € l'heure et tracez le seuil en fonction de ce prix. (3) Que devient le seuil si l'exploitation annuelle double ? Quelle hypothèse **omise** par ce modèle pourrait renverser la conclusion ?
+**À faire.** (1) Refaites le calcul avec un serveur à 9 000 \$ amorti sur 5 ans. (2) Faites varier le prix du cloud entre 0,25 et 0,60 \$ l'heure et tracez le seuil en fonction de ce prix. (3) Que devient le seuil si l'exploitation annuelle double ? Quelle hypothèse **omise** par ce modèle pourrait renverser la conclusion ?
 
 ### Application 6.2 — Dimensionner, et ce que l'élasticité change (section 6.1.2)
 
@@ -84,15 +84,15 @@ couts = {
 }
 print(f"demande : moyenne {dem.mean():.1f}, 95e centile {cap_p95:.1f}, pic {cap_pic:.1f}")
 for k, v in couts.items():
-    print(f"{k:36s} {v:9,.0f} €")
+    print(f"{k:36s} {v:9,.0f} $")
 print(f"heures sous-servies avec le 95e centile : {np.mean(dem > cap_p95):.1%}")
 ```
 <!--sortie-->
 ```text
 demande : moyenne 41.1, 95e centile 68.0, pic 139.4
-sur site, capacité du pic               36,642 €
-sur site, capacité du 95e centile       17,881 €
-cloud élastique                         17,991 €
+sur site, capacité du pic               36,642 $
+sur site, capacité du 95e centile       17,881 $
+cloud élastique                         17,991 $
 heures sous-servies avec le 95e centile : 5.0%
 ```
 
@@ -159,13 +159,13 @@ def simule(delai, marge=1.2, cap=25, plancher=2):
 lignes = []
 for delai in [0, 1, 5, 10]:
     act, att = simule(delai)
-    lignes.append({"délai (min)": delai, "instances-heures": act.sum() / 60, "coût (€)": act.sum() / 60 * P["vm_od"],
+    lignes.append({"délai (min)": delai, "instances-heures": act.sum() / 60, "coût ($)": act.sum() / 60 * P["vm_od"],
                    "minutes avec file": int((att > 0).sum()), "file maximale (requêtes)": int(att.max())})
 print(pd.DataFrame(lignes).round(1).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- délai (min)  instances-heures  coût (€)  minutes avec file  file maximale (requêtes)
+ délai (min)  instances-heures  coût ($)  minutes avec file  file maximale (requêtes)
            0              82.8      33.1                 42                        15
            1              82.8      33.1                 38                        15
            5              82.7      33.1                 89                      1236
@@ -180,7 +180,7 @@ print(pd.DataFrame(lignes).round(1).to_string(index=False))
 
 ```python
 Go = 10_000
-tarifs = {"chaud": (0.023, 0.0), "froid": (0.012, 0.010), "archive": (0.002, 0.030)}   # (€/Go-mois stocké, €/Go récupéré)
+tarifs = {"chaud": (0.023, 0.0), "froid": (0.012, 0.010), "archive": (0.002, 0.030)}   # ($/Go-mois stocké, $/Go récupéré)
 
 def cout(palier, part):
     stock, recup = tarifs[palier]
@@ -322,11 +322,11 @@ multicloud      0.101
 
 ### Exercice 6.1 ⭐ — Le seuil à la main (section 6.1.1)
 
-Un serveur coûte 6 000 € et s'amortit sur 4 ans ; l'exploitation coûte 1 000 € par an. Une machine équivalente se loue 0,40 € l'heure. Il y a 8 760 heures dans une année. (a) Quel est le coût annuel fixe du serveur ? (b) Quel est son coût à l'heure s'il est utilisé en permanence ? (c) À partir de quel taux d'utilisation est-il moins cher que la location ?
+Un serveur coûte 6 000 \$ et s'amortit sur 4 ans ; l'exploitation coûte 1 000 \$ par an. Une machine équivalente se loue 0,40 \$ l'heure. Il y a 8 760 heures dans une année. (a) Quel est le coût annuel fixe du serveur ? (b) Quel est son coût à l'heure s'il est utilisé en permanence ? (c) À partir de quel taux d'utilisation est-il moins cher que la location ?
 
 ### Exercice 6.2 ⭐ — Pic et moyenne (section 6.1.2)
 
-Une demande moyenne de 40 unités de calcul atteint un pic de 120. Sur site, on achète la capacité du pic à 0,030 € l'unité-heure ; dans le cloud élastique, on paie la demande réelle à 0,050 €. (a) Calculez le coût annuel des deux options. (b) À partir de quel rapport pic / moyenne le cloud devient-il moins cher ? (c) Le rapport de cet exemple est-il au-dessus ou en dessous ?
+Une demande moyenne de 40 unités de calcul atteint un pic de 120. Sur site, on achète la capacité du pic à 0,030 \$ l'unité-heure ; dans le cloud élastique, on paie la demande réelle à 0,050 \$. (a) Calculez le coût annuel des deux options. (b) À partir de quel rapport pic / moyenne le cloud devient-il moins cher ? (c) Le rapport de cet exemple est-il au-dessus ou en dessous ?
 
 ### Exercice 6.3 ⭐⭐ — Latence minimale (section 6.1.4)
 
@@ -342,11 +342,11 @@ Pour chaque incident, dites qui est responsable dans un service **IaaS** (machin
 
 ### Exercice 6.6 ⭐ — Quel palier ? (section 6.2.2)
 
-Vous stockez 5 To (5 000 Go). Palier chaud : 0,023 € par Go et par mois. Palier archive : 0,002 € par Go et par mois, plus 0,030 € par Go récupéré. Chaque mois, 4 % des données sont relues. (a) Coût mensuel dans chaque palier. (b) Part relue en dessous de laquelle l'archive est moins chère que le chaud.
+Vous stockez 5 To (5 000 Go). Palier chaud : 0,023 \$ par Go et par mois. Palier archive : 0,002 \$ par Go et par mois, plus 0,030 \$ par Go récupéré. Chaque mois, 4 % des données sont relues. (a) Coût mensuel dans chaque palier. (b) Part relue en dessous de laquelle l'archive est moins chère que le chaud.
 
 ### Exercice 6.7 ⭐⭐ — L'autoscaling à la main (section 6.2.1)
 
-Un service reçoit 600 requêtes par minute à la pointe, deux heures par jour, et 100 le reste du temps. Une instance traite 25 requêtes par minute et coûte 0,40 € l'heure. (a) Combien d'instances faut-il à la pointe et en dehors ? (b) Coût d'une journée avec capacité fixe au pic, puis avec un autoscaling parfait. (c) Quelle économie, en pourcentage ? (d) Si les instances mettent 5 minutes à démarrer et que la pointe monte en 3 minutes, que se passe-t-il ?
+Un service reçoit 600 requêtes par minute à la pointe, deux heures par jour, et 100 le reste du temps. Une instance traite 25 requêtes par minute et coûte 0,40 \$ l'heure. (a) Combien d'instances faut-il à la pointe et en dehors ? (b) Coût d'une journée avec capacité fixe au pic, puis avec un autoscaling parfait. (c) Quelle économie, en pourcentage ? (d) Si les instances mettent 5 minutes à démarrer et que la pointe monte en 3 minutes, que se passe-t-il ?
 
 ### Exercice 6.8 ⭐⭐ — Quelle base de données ? (section 6.2.3)
 
@@ -354,15 +354,15 @@ Pour chaque besoin, choisissez parmi base relationnelle gérée, base NoSQL, ent
 
 ### Exercice 6.9 ⭐⭐ — Combiner les modes d'achat (section 6.3.1)
 
-Une charge est de 6 machines en permanence, plus 12 machines supplémentaires pendant 100 heures par mois. Prix : demande 0,40 €/h ; réservé 0,25 €/h facturé 730 h par mois ; spot 0,12 €/h avec 15 % de travail refait. Calculez le coût mensuel de quatre stratégies : tout à la demande, tout réservé au pic, socle réservé + pointe à la demande, socle réservé + pointe en spot. Laquelle choisir, et pour quelle condition sur la pointe ?
+Une charge est de 6 machines en permanence, plus 12 machines supplémentaires pendant 100 heures par mois. Prix : demande 0,40 \$/h ; réservé 0,25 \$/h facturé 730 h par mois ; spot 0,12 \$/h avec 15 % de travail refait. Calculez le coût mensuel de quatre stratégies : tout à la demande, tout réservé au pic, socle réservé + pointe à la demande, socle réservé + pointe en spot. Laquelle choisir, et pour quelle condition sur la pointe ?
 
 ### Exercice 6.10 ⭐⭐ — Fonction ou machine ? (section 6.3.1)
 
-Une fonction coûte 2,40 € par million de requêtes ; une machine équivalente 0,12 € l'heure, soit 730 heures par mois. (a) À partir de combien de millions de requêtes par mois la machine est-elle moins chère ? (b) Pour 10 millions de requêtes par mois, quelle option choisir ? (c) Citez deux raisons non financières de préférer malgré tout l'autre option.
+Une fonction coûte 2,40 \$ par million de requêtes ; une machine équivalente 0,12 \$ l'heure, soit 730 heures par mois. (a) À partir de combien de millions de requêtes par mois la machine est-elle moins chère ? (b) Pour 10 millions de requêtes par mois, quelle option choisir ? (c) Citez deux raisons non financières de préférer malgré tout l'autre option.
 
 ### Exercice 6.11 ⭐⭐ — La facture de sortie (section 6.3.3)
 
-Un service expédie 8 To par mois ; la sortie coûte 0,09 € le gigaoctet (1 To = 1 000 Go) ; le calcul coûte 120 € par mois. (a) Facture mensuelle de sortie et totale. (b) Avec une compression par 4 et un cache qui évite 60 % de la sortie restante, quelle nouvelle facture ? (c) Quitter le fournisseur avec 80 To stockés : coût de sortie, et durée d'un transfert sur une liaison à 1 Gbit/s utilisée à 70 % ?
+Un service expédie 8 To par mois ; la sortie coûte 0,09 \$ le gigaoctet (1 To = 1 000 Go) ; le calcul coûte 120 \$ par mois. (a) Facture mensuelle de sortie et totale. (b) Avec une compression par 4 et un cache qui évite 60 % de la sortie restante, quelle nouvelle facture ? (c) Quitter le fournisseur avec 80 To stockés : coût de sortie, et durée d'un transfert sur une liaison à 1 Gbit/s utilisée à 70 % ?
 
 ### Exercice 6.12 ⭐⭐⭐ — Le dossier de décision (section 6.3.6)
 
@@ -372,7 +372,7 @@ Une association de 12 personnes veut publier chaque mois un tableau de bord sur 
 
 ### Corrigé 6.1
 
-(a) Amortissement : $6\,000/4=1\,500$ € par an, plus 1 000 € d'exploitation : **2 500 € par an**. (b) En usage permanent : $2\,500/8\,760\approx0{,}285$ € l'heure. (c) Le serveur est moins cher dès que $0{,}285/\tau<0{,}40$, c'est-à-dire pour $\tau>0{,}285/0{,}40\approx$ **71 %**.
+(a) Amortissement : $6\,000/4=1\,500$ \$ par an, plus 1 000 \$ d'exploitation : **2 500 \$ par an**. (b) En usage permanent : $2\,500/8\,760\approx0{,}285$ \$ l'heure. (c) Le serveur est moins cher dès que $0{,}285/\tau<0{,}40$, c'est-à-dire pour $\tau>0{,}285/0{,}40\approx$ **71 %**.
 
 ```python
 par_an = 6000 / 4 + 1000
@@ -387,7 +387,7 @@ print(par_an, round(cout_h, 3), round(cout_h / 0.40, 3))
 
 ### Corrigé 6.2
 
-(a) Sur site : $120\times0{,}030\times8\,760=31\,536$ € ; cloud : $40\times0{,}050\times8\,760=17\,520$ €. (b) Sur site, on paie $\text{pic}\times0{,}030$ ; dans le cloud, $\text{moyenne}\times0{,}050$. Le cloud gagne si $\text{pic}/\text{moyenne}>0{,}050/0{,}030\approx$ **1,67**. (c) Ici le rapport vaut $120/40=3$ : **au-dessus**, donc le cloud gagne, de 44 % (17 520 contre 31 536).
+(a) Sur site : $120\times0{,}030\times8\,760=31\,536$ \$ ; cloud : $40\times0{,}050\times8\,760=17\,520$ \$. (b) Sur site, on paie $\text{pic}\times0{,}030$ ; dans le cloud, $\text{moyenne}\times0{,}050$. Le cloud gagne si $\text{pic}/\text{moyenne}>0{,}050/0{,}030\approx$ **1,67**. (c) Ici le rapport vaut $120/40=3$ : **au-dessus**, donc le cloud gagne, de 44 % (17 520 contre 31 536).
 
 ```python
 print(round(120 * 0.030 * 8760), round(40 * 0.050 * 8760), round(0.050 / 0.030, 3), round(1 - 17520 / 31536, 3))
@@ -445,7 +445,7 @@ Les deux lignes qui **ne changent jamais** sont (c) et (d) : les identités et l
 
 ### Corrigé 6.6
 
-(a) Chaud : $5\,000\times0{,}023=$ **115 €**. Archive : $5\,000\times0{,}002+5\,000\times0{,}04\times0{,}030=10+6=$ **16 €**. (b) L'archive est moins chère tant que $5\,000\times0{,}002+5\,000\,x\times0{,}030<5\,000\times0{,}023$, soit $x<(0{,}023-0{,}002)/0{,}030=$ **0,70** : jusqu'à 70 % de données relues chaque mois.
+(a) Chaud : $5\,000\times0{,}023=$ **115 \$**. Archive : $5\,000\times0{,}002+5\,000\times0{,}04\times0{,}030=10+6=$ **16 \$**. (b) L'archive est moins chère tant que $5\,000\times0{,}002+5\,000\,x\times0{,}030<5\,000\times0{,}023$, soit $x<(0{,}023-0{,}002)/0{,}030=$ **0,70** : jusqu'à 70 % de données relues chaque mois.
 
 ```python
 Go = 5000
@@ -459,7 +459,7 @@ print(Go * 0.023, Go * 0.002 + Go * 0.04 * 0.030, round((0.023 - 0.002) / 0.030,
 
 ### Corrigé 6.7
 
-(a) Pointe : $600/25=$ **24 instances** ; hors pointe : $100/25=$ **4 instances**. (b) Capacité fixe : $24\times24=576$ instances-heures, soit **230,40 €**. Autoscaling parfait : $22\times4+2\times24=136$ instances-heures, soit **54,40 €**. (c) Économie : $1-136/576\approx$ **76 %**. (d) Les instances arrivent 2 minutes **après** le sommet de la montée : pendant ce délai, la capacité manque et la file d'attente grossit, ce que mesure l'application 6.4. Remèdes : démarrer plus tôt (marge, planification avant l'heure connue de la pointe), garder un plancher d'instances, ou choisir une unité de calcul à démarrage plus rapide (conteneurs, fonctions).
+(a) Pointe : $600/25=$ **24 instances** ; hors pointe : $100/25=$ **4 instances**. (b) Capacité fixe : $24\times24=576$ instances-heures, soit **230,40 \$**. Autoscaling parfait : $22\times4+2\times24=136$ instances-heures, soit **54,40 \$**. (c) Économie : $1-136/576\approx$ **76 %**. (d) Les instances arrivent 2 minutes **après** le sommet de la montée : pendant ce délai, la capacité manque et la file d'attente grossit, ce que mesure l'application 6.4. Remèdes : démarrer plus tôt (marge, planification avant l'heure connue de la pointe), garder un plancher d'instances, ou choisir une unité de calcul à démarrage plus rapide (conteneurs, fonctions).
 
 ```python
 ih_fixe, ih_auto = 24 * 24, 22 * 4 + 2 * 24
@@ -477,14 +477,14 @@ print(ih_fixe, ih_auto, round(ih_fixe * 0.4, 2), round(ih_auto * 0.4, 2), round(
 
 ### Corrigé 6.9
 
-Socle réservé : $6\times0{,}25\times730=1\,095$ € ; pointe : $12\times100=1\,200$ instances-heures.
+Socle réservé : $6\times0{,}25\times730=1\,095$ \$ ; pointe : $12\times100=1\,200$ instances-heures.
 
 | Stratégie | Calcul | Coût mensuel |
 |---|---|---|
-| tout à la demande | $(4\,380+1\,200)\times0{,}40$ | **2 232 €** |
-| tout réservé au pic | $18\times0{,}25\times730$ | **3 285 €** |
-| socle réservé + pointe à la demande | $1\,095+1\,200\times0{,}40$ | **1 575 €** |
-| socle réservé + pointe en spot | $1\,095+1\,200\times0{,}12\times1{,}15$ | **1 261 €** |
+| tout à la demande | $(4\,380+1\,200)\times0{,}40$ | **2 232 \$** |
+| tout réservé au pic | $18\times0{,}25\times730$ | **3 285 \$** |
+| socle réservé + pointe à la demande | $1\,095+1\,200\times0{,}40$ | **1 575 \$** |
+| socle réservé + pointe en spot | $1\,095+1\,200\times0{,}12\times1{,}15$ | **1 261 \$** |
 
 La moins chère est **socle réservé + pointe en spot**, **à condition que le travail de la pointe supporte les interruptions** ; sinon, socle réservé + pointe à la demande. « Tout réservé au pic » ne devient avantageux que si la pointe dure plus de $0{,}25\times730/0{,}40\approx456$ heures par mois, c'est-à-dire plus de 62 % du temps.
 
@@ -501,7 +501,7 @@ print(round((base * 730 + extra * he) * 0.4), round((base + extra) * 0.25 * 730)
 
 ### Corrigé 6.10
 
-(a) La machine coûte $0{,}12\times730=87{,}60$ € par mois ; elle est moins chère quand $2{,}40\times n>87{,}60$, soit $n>$ **36,5 millions de requêtes par mois**. (b) Pour 10 millions : la fonction coûte 24 €, contre 87,60 € : **la fonction**. (c) Deux raisons de préférer quand même la machine : la **latence** (pas de démarrage à froid) et la **portabilité** (un conteneur sur machine se déplace plus facilement qu'une fonction écrite pour une API propriétaire) ; à l'inverse, pour la fonction : aucune administration, et un coût nul à l'arrêt.
+(a) La machine coûte $0{,}12\times730=87{,}60$ \$ par mois ; elle est moins chère quand $2{,}40\times n>87{,}60$, soit $n>$ **36,5 millions de requêtes par mois**. (b) Pour 10 millions : la fonction coûte 24 \$, contre 87,60 \$ : **la fonction**. (c) Deux raisons de préférer quand même la machine : la **latence** (pas de démarrage à froid) et la **portabilité** (un conteneur sur machine se déplace plus facilement qu'une fonction écrite pour une API propriétaire) ; à l'inverse, pour la fonction : aucune administration, et un coût nul à l'arrêt.
 
 ```python
 vm = 0.12 * 730
@@ -515,7 +515,7 @@ print(round(vm, 2), round(vm / 2.40, 1), 2.40 * 10)
 
 ### Corrigé 6.11
 
-(a) $8\,000\times0{,}09=$ **720 €** de sortie, soit **840 €** au total (la sortie pèse six fois le calcul). (b) Compression par 4 : 180 € ; un cache évitant 60 % de ce qui reste : $180\times0{,}4=72$ € ; plus 120 € de calcul : **192 €**, une facture 4,4 fois plus basse. (c) Sortir 80 To coûte $80\,000\times0{,}09=$ **7 200 €**. À 1 Gbit/s utilisé à 70 %, le débit est de 0,7 Gbit/s : $80\times10^{12}\times8/(0{,}7\times10^{9})\approx914\,000$ s, soit **environ 10,6 jours** de transfert continu.
+(a) $8\,000\times0{,}09=$ **720 \$** de sortie, soit **840 \$** au total (la sortie pèse six fois le calcul). (b) Compression par 4 : 180 \$ ; un cache évitant 60 % de ce qui reste : $180\times0{,}4=72$ \$ ; plus 120 \$ de calcul : **192 \$**, une facture 4,4 fois plus basse. (c) Sortir 80 To coûte $80\,000\times0{,}09=$ **7 200 \$**. À 1 Gbit/s utilisé à 70 %, le débit est de 0,7 Gbit/s : $80\times10^{12}\times8/(0{,}7\times10^{9})\approx914\,000$ s, soit **environ 10,6 jours** de transfert continu.
 
 ```python
 sortie = 8000 * 0.09

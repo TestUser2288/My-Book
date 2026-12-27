@@ -14,7 +14,7 @@ Le tableau suivant résume **ce que nous avons mesuré**, et pas ce que l'on lit
 |---|---|---|---|
 | Chiffres MNIST (8 000 images) | boosting : 95,0 % | réseau dense : 94,5 % ; **réseau convolutif : 96,2 %** | le convolutif fait un peu mieux, avec 5 258 paramètres contre 109 386 |
 | Chiffres décalés de 3 pixels | — | convolutif : 72,2 % ; dense : 49,0 % | le convolutif est plus tolérant, sans être invariant |
-| Ventes quotidiennes | naïf saisonnier : 27,86 € ; boosting : 21,76 € | LSTM : 20,50 € | le LSTM gagne, sur des données simulées régulières ; plancher de bruit : 17,55 € |
+| Ventes quotidiennes | naïf saisonnier : 27,86 \$ ; boosting : 21,76 \$ | LSTM : 20,50 \$ | le LSTM gagne, sur des données simulées régulières ; plancher de bruit : 17,55 \$ |
 | Résiliation de clients (AUC) | boosting : 0,8959 | réseau : 0,8694 | le boosting fait mieux |
 | Chiffres, 2 000 images | régression sur pixels : 87,2 % | ResNet gelé : 92,5 % ; petit CNN : 94,3 % | le transfert aide, mais n'égale pas un petit CNN adapté |
 

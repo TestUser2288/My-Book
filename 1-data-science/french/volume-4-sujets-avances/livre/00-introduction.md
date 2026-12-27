@@ -28,10 +28,10 @@ Entre le notebook où le modèle a été mis au point et le service qui l'emploi
 
 ### Une panne qui ne fait aucun bruit
 
-Voici un exemple volontairement banal. Reprenons le modèle de départ des clients du volume III (un gradient boosting, entraîné sur 9 000 clients et évalué sur 3 000 autres). Il fonctionne bien. Puis, en amont, quelqu'un modifie une extraction : le montant dépensé sur douze mois n'est plus exprimé en **euros** mais en **centimes**. Le modèle reçoit donc des montants cent fois trop grands.
+Voici un exemple volontairement banal. Reprenons le modèle de départ des clients du volume III (un gradient boosting, entraîné sur 9 000 clients et évalué sur 3 000 autres). Il fonctionne bien. Puis, en amont, quelqu'un modifie une extraction : le montant dépensé sur douze mois n'est plus exprimé en **dollars** mais en **cents**. Le modèle reçoit donc des montants cent fois trop grands.
 
 
-Le modèle de départ obtient une AUC de **0,900** sur le jeu de test, avec une probabilité moyenne prédite de 0,126 pour un taux réel de 0,14. Après le changement d'unité (le montant moyen passe de 181 € à 18 119 « € »), **le programme ne lève aucune erreur et ne produit aucune valeur manquante** : il continue de répondre. Mais sa probabilité moyenne prédite tombe à 0,085, l'AUC à 0,879, et la prédiction de **606 clients sur 3 000 (20,2 %)** bouge de plus de 0,05 ; pour un client, elle change de 0,77. Une liste de « clients à rappeler » construite sur ces prédictions serait **fausse sans que rien ne le signale**.
+Le modèle de départ obtient une AUC de **0,900** sur le jeu de test, avec une probabilité moyenne prédite de 0,126 pour un taux réel de 0,14. Après le changement d'unité (le montant moyen passe de 181 \$ à 18 119 « \$ »), **le programme ne lève aucune erreur et ne produit aucune valeur manquante** : il continue de répondre. Mais sa probabilité moyenne prédite tombe à 0,085, l'AUC à 0,879, et la prédiction de **606 clients sur 3 000 (20,2 %)** bouge de plus de 0,05 ; pour un client, elle change de 0,77. Une liste de « clients à rappeler » construite sur ces prédictions serait **fausse sans que rien ne le signale**.
 
 Un deuxième scénario, plus lent et plus réaliste, est la **dérive** : le comportement des clients change (ici, 40 jours de récence de plus et 0,4 point de satisfaction de moins). Le modèle n'est pas cassé, mais le monde n'est plus celui de son entraînement : la probabilité moyenne prédite monte de 0,126 à 0,168, et la part de clients au-dessus du seuil de 0,3 passe de 13,9 % à 19,8 %. Savoir **si c'est le monde qui a changé ou le modèle qui se trompe** demande de la supervision (chapitre 4).
 
@@ -174,7 +174,7 @@ sources/verite_clients           5000 lignes,  2 colonnes
 sources/verite_produits            40 lignes,  2 colonnes
 ```
 
-Les 6 426 valeurs manquantes de `clients_ml.csv` sont **voulues** (nous y revenons plus bas) ; tous les autres jeux sont complets.
+Les 6 426 valeurs manquantes de `clients_ml.csv` sont **voulues** (nous y revenons plus bas) ; tous les autres jeux sont complets, sauf les exports bruts, dont les trous font partie de l'exercice.
 
 ## Des chiffres manuscrits : `mnist_sous_ensemble.npz`
 
@@ -192,22 +192,22 @@ Pour parler de **séquences**, le chapitre 1 reprend les ventes de la boutique, 
 | Colonne | Signification |
 |---|---|
 | `date` | jour, au format `AAAA-MM-JJ` |
-| `ventes` | chiffre d'affaires du jour, en € |
+| `ventes` | chiffre d'affaires du jour, en \$ |
 | `promo` | 1 s'il y avait une promotion ce jour-là |
 | `jour_semaine` | 0 pour lundi, 6 pour dimanche |
 | `mois` | numéro du mois |
 
 
-Les ventes valent en moyenne 154,1 € par jour (de 67,2 € à 356,2 €). Le samedi (jour 5) est le jour fort, avec 224,0 € en moyenne, contre 115,8 € le lundi. La moyenne annuelle passe de 135,3 € en 2023 à 153,4 € en 2024 puis 173,5 € en 2025. Décembre est environ un cinquième plus fort que les autres mois (182,6 € contre 151,4 €), et les 7 % de jours en promotion vendent en moyenne 187,4 € contre 151,5 €. Ce sont ces structures qu'un réseau récurrent devra apprendre.
+Les ventes valent en moyenne 154,1 \$ par jour (de 67,2 \$ à 356,2 \$). Le samedi (jour 5) est le jour fort, avec 224,0 \$ en moyenne, contre 115,8 \$ le lundi. La moyenne annuelle passe de 135,3 \$ en 2023 à 153,4 \$ en 2024 puis 173,5 \$ en 2025. Décembre est environ un cinquième plus fort que les autres mois (182,6 \$ contre 151,4 \$), et les 7 % de jours en promotion vendent en moyenne 187,4 \$ contre 151,5 \$. Ce sont ces structures qu'un réseau récurrent devra apprendre.
 
 ## Les avis des clients : `avis_clients.csv`
 
 Le chapitre 2 travaille sur du **texte** : huit mille avis de clients, en français, chacun avec une note de 1 à 5, le sujet principal (livraison, qualité, prix, service, emballage), la catégorie du produit (A à D) et le canal d'achat. Ces avis sont **simulés** : le texte a été fabriqué en assemblant des phrases-types, avec des fautes de frappe, quelques emojis, des avis très courts (« RAS », « Top !! »), des avis en anglais, des phrases à **négation** (« Rapide, la livraison ? Pas vraiment. ») et environ 8 % de désaccords entre le ton du texte et la note.
 
 
-Les notes sont majoritairement bonnes (5 498 notes de 4 ou 5 sur 8 000) ; 433 avis (5,4 %) sont en anglais, 319 comptent moins de trois mots, et 2 353 contiennent une phrase à négation. Un avis fait 11 mots en médiane (32 au maximum).
+Les notes sont majoritairement bonnes (5 498 notes de 4 ou 5 sur 8 000) ; 433 avis (5,4 %) sont en anglais, 319 comptent moins de trois mots, et 2 990 contiennent une phrase à négation. Un avis fait 11 mots en médiane (32 au maximum).
 
-> ⚠️ **Ce corpus est plus facile qu'un vrai corpus, et il faut le dire.** Parce que le texte est assemblé à partir d'un petit nombre de phrases-types, des méthodes très simples le lisent presque parfaitement. Une régression logistique sur des fréquences de mots et de paires de mots (TF-IDF, section 2.1) distingue les avis positifs (note 4 ou 5) des négatifs (note 1 ou 2) avec une exactitude de **0,942** sur des avis mis de côté. Ce chiffre sera la **référence** du chapitre 2 : un modèle plus sophistiqué doit la battre pour justifier son coût. Contre-intuitivement, la référence ne fait pas moins bien sur les phrases niées (0,955 sur 582 avis) ou sur les avis en anglais (0,957 sur 94 avis) : ces phrases sont elles aussi répétées d'un avis à l'autre, donc mémorisables. Sur de vrais avis, l'écart serait bien plus grand ; le chapitre 2 le rappellera.
+> ⚠️ **Ce corpus est plus facile qu'un vrai corpus, et il faut le dire.** Parce que le texte est assemblé à partir d'un petit nombre de phrases-types, des méthodes très simples le lisent presque parfaitement. Une régression logistique sur des fréquences de mots et de paires de mots (TF-IDF, section 2.1) distingue les avis positifs (note 4 ou 5) des négatifs (note 1 ou 2) avec une exactitude de **0,942** sur des avis mis de côté. Ce chiffre sera la **référence** du chapitre 2 : un modèle plus sophistiqué doit la battre pour justifier son coût. Contre-intuitivement, la référence ne fait pas moins bien sur les phrases niées (0,960 sur 753 avis) ou sur les avis en anglais (0,957 sur 94 avis) : ces phrases sont elles aussi répétées d'un avis à l'autre, donc mémorisables. Sur de vrais avis, l'écart serait bien plus grand ; le chapitre 2 le rappellera.
 
 ## Les clients : `clients_ml.csv`
 
@@ -218,7 +218,7 @@ Pour la mise en production (chapitre 4 et projet du cahier), nous reprenons **te
 
 ## Les exports sales : `sources/`
 
-Le chapitre 5 apprend à **fabriquer un jeu propre à partir de sources qui ne le sont pas**. Nous fournissons donc, dans `donnees/sources/`, trois exports « bruts » (les commandes, le fichier client d'un CRM, et les produits vus par le catalogue interne et par un fournisseur) et deux fichiers de **vérité** qui permettent d'évaluer une réconciliation. Les défauts sont **programmés**, pour qu'on puisse vérifier qu'on les a tous trouvés :
+Le chapitre 5 apprend à **fabriquer un jeu propre à partir de sources qui ne le sont pas**. Nous fournissons donc, dans `donnees/sources/`, des exports « bruts » (les commandes, le fichier client d'un CRM, et les produits vus par le catalogue interne et par un fournisseur) et deux fichiers de **vérité** qui permettent d'évaluer une réconciliation. Les défauts sont **programmés**, pour qu'on puisse vérifier qu'on les a tous trouvés :
 
 | Fichier | Lignes | Défauts programmés |
 |---|---|---|
@@ -229,7 +229,7 @@ Le chapitre 5 apprend à **fabriquer un jeu propre à partir de sources qui ne l
 | `verite_clients.csv`, `verite_produits.csv` | 5 000 ; 40 | la correspondance exacte, **à ne consulter que pour évaluer** |
 
 
-Concrètement : sur 19 700 lignes de commandes, il n'y a que 18 000 identifiants distincts (1 700 lignes en trop), dont 1 524 lignes strictement identiques à une autre ; 286 quantités manquent et 226 sont négatives ; 359 commandes portent sur un client inconnu ; 5 824 prix s'écrivent avec une virgule ; 5 897 dates sont au format `jj/mm/aaaa` et 2 017 au format `mm-jj-aaaa`. Dans le CRM, 5 000 lignes décrivent en réalité 4 200 personnes ; la même ville s'y écrit de 36 façons, qui se réduisent à 12 une fois la casse et les espaces normalisés. Et le fournisseur ne connaît que 40 des 48 produits du catalogue, avec des libellés qui n'ont pas la même forme (« Céramique bol » pour « Bol en céramique »).
+Concrètement : sur 19 700 lignes de commandes, il n'y a que 18 000 identifiants distincts (1 700 lignes en trop), dont 1 524 lignes strictement identiques à une autre ; 286 quantités manquent et 226 sont négatives ; 359 commandes portent sur un client inconnu ; 5 824 prix s'écrivent avec une virgule ; 5 897 dates sont au format `jj/mm/aaaa` et 2 017 au format `mm-jj-aaaa`. Dans le CRM, 5 000 lignes décrivent en réalité 4 200 personnes ; les villes s'y écrivent de 36 façons, qui se réduisent à 12 une fois la casse et les espaces normalisés. Et le fournisseur ne connaît que 40 des 48 produits du catalogue, avec des libellés qui n'ont pas la même forme (« Céramique bol » pour « Bol en céramique »).
 
 ## Un grand volume de transactions : `gros_volume`
 
@@ -264,7 +264,7 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu -
 pip install transformers sentence-transformers pyspark duckdb pyarrow fastapi uvicorn httpx mlflow streamlit
 pip install onnx onnxruntime beautifulsoup4 requests rapidfuzz pytesseract
 sudo apt-get install default-jre-headless tesseract-ocr tesseract-ocr-fra    # Java pour Spark, OCR avec le français
-python build/telecharger_modeles.py     # une fois : environ 780 Mo ; ensuite, tout s'exécute hors ligne
+python build/telecharger_modeles.py     # une fois : environ 820 Mo ; ensuite, tout s'exécute hors ligne
 ```
 
 

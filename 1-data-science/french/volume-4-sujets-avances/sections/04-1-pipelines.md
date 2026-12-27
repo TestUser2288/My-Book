@@ -129,7 +129,7 @@ projet-resiliation/
 └── Makefile                     « make test », « make entrainer », « make servir »
 ```
 
-La règle qui compte est la dernière : **rien ne doit dépendre d'un notebook**. Un notebook peut appeler le code de `src/`, jamais l'inverse.
+La règle qui compte est celle de la ligne `notebooks/` : **rien ne doit dépendre d'un notebook**. Un notebook peut appeler le code de `src/`, jamais l'inverse.
 
 ### Tester un système de ML
 
@@ -166,8 +166,10 @@ def lancer(tests, **ctx):
             print(f"  ÉCHEC   {t.__name__} : {e}")
 
 def test_determinisme(modele, lot):
-    p = modele.predict_proba(lot)[:, 1]
-    assert np.array_equal(p, modele.predict_proba(lot.sample(frac=1, random_state=0).loc[lot.index])[:, 1]), "dépend de l'ordre des lignes"
+    p = pd.Series(modele.predict_proba(lot)[:, 1], index=lot.index)
+    melange = lot.sample(frac=1, random_state=0)                    # mêmes clients, autre ordre
+    p_m = pd.Series(modele.predict_proba(melange)[:, 1], index=melange.index).loc[lot.index]
+    assert np.allclose(p, p_m, rtol=0, atol=1e-12), "dépend de l'ordre des lignes"
 
 def test_pas_de_fuite(lot):
     interdits = {"churn_90j", "commandes_apres_cible", "segment_vrai", "depense_6m", "id_client"}
@@ -217,7 +219,7 @@ Le test de plages et le test de schéma attrapent l'anomalie **avant** que le mo
 Le défaut le plus fréquent des systèmes de ML en production porte un nom : le **décalage entraînement-service** (*training-serving skew*). Le modèle a été appris sur des variables calculées d'une certaine façon ; en service, elles sont calculées **autrement**. Les causes habituelles sont banales :
 
 - le code de préparation est **écrit deux fois** (en Python pour l'entraînement, dans un autre langage ou une autre équipe pour le service) ;
-- une **unité** change (jours/semaines, fraction/pourcentage, euros/centimes) ;
+- une **unité** change (jours/semaines, fraction/pourcentage, dollars/cents) ;
 - une valeur **par défaut** diffère pour les manquants ;
 - une variable est calculée avec des données **qui n'existent pas encore** au moment de la prédiction (une fuite temporelle que le jeu de test, lui, ne montre pas).
 
@@ -299,4 +301,4 @@ figure : ch04-pipeline-dag.png
 
 ![Le pipeline d'entraînement comme graphe : deux étapes de contrôle (rouge) peuvent arrêter la chaîne, la configuration alimente l'entraînement, et seul un modèle qui passe l'évaluation arrive au registre.](figures/ch04-pipeline-dag.png)
 
-> 📒 **Pour pratiquer.** Le cahier propose d'écrire une batterie de tests de données et de modèle (application 4.1) et de reproduire un décalage entraînement-service pas à pas (exercices 4.1 et 4.2).
+> 📒 **Pour pratiquer.** Le cahier propose d'écrire une batterie de tests de données et de modèle (application 4.1), de trouver ce qui manque pour reproduire un modèle (exercice 4.1) et de mesurer un décalage entraînement-service (exercice 4.2).

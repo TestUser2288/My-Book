@@ -264,7 +264,7 @@ print("lignes :", n, "| variation du CA :", round(apres - avant, 2), "| attendue
 lignes : 17218 | variation du CA : 76.53 | attendue : 76.53
 ```
 
-La table compte toujours **17 218** lignes, et son chiffre d'affaires varie de **76,53 €**, exactement la somme des écarts des 50 lignes corrigées. Le rejeu du lot 2 ne change rien (17 218 lignes) ; avec l'ajout naïf, le même scénario laisse 5 893 clés en double.
+La table compte toujours **17 218** lignes, et son chiffre d'affaires varie de **76,53 \$**, exactement la somme des écarts des 50 lignes corrigées. Le rejeu du lot 2 ne change rien (17 218 lignes) ; avec l'ajout naïf, le même scénario laisse 5 893 clés en double.
 
 ### Application 5.4 — Règles de qualité, score et seuils (sections 5.2.1 à 5.2.5)
 
@@ -451,15 +451,15 @@ normalisation complète     40
 **Étape 3 : comparer les mesures sur textes bruts.** Une mesure plus « intelligente » remplace-t-elle la normalisation ?
 
 ```python
-mesures = {"ratio (Levenshtein normalisé)": fuzz.ratio, "token_sort_ratio": fuzz.token_sort_ratio, "token_set_ratio": fuzz.token_set_ratio, "partial_ratio": fuzz.partial_ratio}
+mesures = {"ratio (insertions et suppressions)": fuzz.ratio, "token_sort_ratio": fuzz.token_sort_ratio, "token_set_ratio": fuzz.token_set_ratio, "partial_ratio": fuzz.partial_ratio}
 print(pd.Series({n: exactitude(str, m) for n, m in mesures.items()}, name="bonnes réponses sur 40 (textes bruts)").to_string())
 ```
 <!--sortie-->
 ```text
-ratio (Levenshtein normalisé)    29
-token_sort_ratio                 29
-token_set_ratio                  23
-partial_ratio                    16
+ratio (insertions et suppressions)    29
+token_sort_ratio                      29
+token_set_ratio                       23
+partial_ratio                         16
 ```
 
 Aucune mesure ne passe de 29 à 40 sur textes bruts : `token_sort_ratio` ne dépasse pas `ratio`, parce que la **casse** différencie encore « BOL coton » de « Bol en coton ». La préparation du texte compte plus que la mesure : le gain vient de `normaliser`, pas d'une formule plus savante.
@@ -688,7 +688,7 @@ accès forcé à /prive/clients : code 403
 ```python
 def extraire(html):
     soupe = BeautifulSoup(html, "html.parser")
-    return pd.DataFrame([{"id_produit": d["data-id"], "libelle": d.select_one(".nom").text, "prix": float(d.select_one(".prix").text.replace("€", ""))}
+    return pd.DataFrame([{"id_produit": d["data-id"], "libelle": d.select_one(".nom").text, "prix": float(d.select_one(".prix").text.replace("$", ""))}
                          for d in soupe.select("div.produit")])
 with serveur_local(catalogue, avis_demo) as base:
     page = extraire(requests.get(base + "/catalogue", timeout=5).text)
@@ -757,7 +757,7 @@ contrôle de volume : ALERTE : résultat vide ou tronqué, chargement arrêté
 
 Les exercices sont rangés par difficulté (⭐ calcul direct, ⭐⭐ raisonnement, ⭐⭐⭐ synthèse ou expérience). Essayez-les **à la main d'abord** ; les corrigés suivent.
 
-### Exercice 5.1 ⭐ — L'équation de conservation (section 5.1.4)
+### Exercice 5.1 ⭐ — L'équation de conservation (sections 5.1.3 et 5.1.4)
 
 Un pipeline lit **12 400** lignes. Il écarte **1 100** doublons, rejette **4 %** des lignes restantes, et charge le reste.
 
@@ -789,7 +789,7 @@ Classez chaque défaut dans une dimension de la qualité (complétude, validité
 (c) La même cliente apparaît sous deux numéros.
 (d) Le tableau de ventes affiche, le lundi, les chiffres de jeudi dernier.
 (e) Une commande référence un produit qui n'existe pas au catalogue.
-(f) Un produit est vendu 12 € alors que son prix d'achat est de 15 €.
+(f) Un produit est vendu 12 \$ alors que son prix d'achat est de 15 \$.
 
 ### Exercice 5.5 ⭐⭐ — Un score sans se tromper de formule (section 5.2.4)
 
@@ -881,15 +881,15 @@ for nuit in pd.date_range("2025-01-01", "2025-04-30"):
     neuf_b = dispo[dispo["arrivee"] > nuit - pd.Timedelta(days=1)]                  # B : filtre sur la date d'arrivée
     charge_a |= set(neuf_a["id_commande"]); charge_b |= set(neuf_b["id_commande"])
     filigrane = max(filigrane, neuf_a["date"].max() if len(neuf_a) else filigrane)
-print("lignes à charger :", len(typ_q1), "| perdues par A :", len(typ_q1) - len(charge_a), "| perdues par B :", len(typ_q1) - len(charge_b))
+print("lignes à charger :", len(typ_q1), "| en retard :", int((retard > 0).sum()), "| perdues par A :", len(typ_q1) - len(charge_a), "| perdues par B :", len(typ_q1) - len(charge_b))
 ```
 <!--sortie-->
 ```text
-lignes à charger : 4210 | perdues par A : 438 | perdues par B : 0
+lignes à charger : 4210 | en retard : 438 | perdues par A : 438 | perdues par B : 0
 ```
 <!--sortie-->
 
-La méthode A **perd 438 lignes sur 4 210** (10,4 %, soit à peu près la part des lignes en retard) : toutes celles qui arrivent après que le filigrane a dépassé leur date, et plus le retard est long, plus le risque est grand. La méthode B ne perd rien, parce que la date d'arrivée **croît toujours** : une ligne ne peut pas arriver « avant » la veille. Le prix à payer est de stocker cette date technique, mais on la reçoit gratuitement avec la métadonnée de chargement (`_charge_le`).
+La méthode A **perd 438 lignes sur 4 210** (10,4 %), c'est-à-dire **toutes** les lignes en retard, même d'un seul jour : chaque nuit, les commandes arrivées à l'heure font avancer le filigrane jusqu'au jour même, et ce qui arrive ensuite avec une date antérieure n'est jamais lu. La méthode B ne perd rien, parce que la date d'arrivée **croît toujours** : une ligne ne peut pas arriver « avant » la veille. Le prix à payer est de stocker cette date technique, mais on la reçoit gratuitement avec la métadonnée de chargement (`_charge_le`).
 
 ### Corrigé 5.4
 
@@ -906,7 +906,7 @@ La méthode A **perd 438 lignes sur 4 210** (10,4 %, soit à peu près la part d
 
 (b) 91 % est entre 85 % et 95 % : on **publie et l'on alerte** le propriétaire de la source.
 
-(c) Sans connaître le chevauchement, le nombre de lignes fautives est au moins $\max(300,150,500,50)=500$ (si toutes les autres violations recoupent les doublons) et au plus $300+150+500+50=1\,000$ (aucun recoupement). Le score est donc **entre 90 % et 95 %** : la décision reste « publier et alerter », sauf si le résultat tombe pile à 95 %. D'où l'intérêt de calculer le « ou » logique ligne à ligne, au lieu d'additionner les taux.
+(c) Sans connaître le chevauchement, le nombre de lignes fautives est au moins le plus grand des quatre nombres, soit 500 (si toutes les autres violations recoupent les doublons) et au plus $300+150+500+50=1\,000$ (aucun recoupement). Le score est donc **entre 90 % et 95 %** : la décision reste « publier et alerter », sauf si le résultat tombe pile à 95 %. D'où l'intérêt de calculer le « ou » logique ligne à ligne, au lieu d'additionner les taux.
 
 ### Corrigé 5.6
 
@@ -928,7 +928,7 @@ répartition par catégorie pour k = 5 : {'D': 16, 'A': 15, 'B': 14, 'C': 12}
 <!--sortie-->
 
 (a) Le nombre de lignes signalées s'effondre quand k augmente : 660 pour k = 3, 186 pour k = 4, 57 pour k = 5, 7 pour k = 8.
-(b) Le bon k est celui qui signale un **nombre de lignes qu'un humain peut relire** tout en laissant passer les variations normales : avec k = 3, 660 lignes (3,4 %) noient la relecture ; avec k = 8, sept lignes laissent passer des prix douteux. **k = 5** (57 lignes, 0,3 %) est un bon compromis ; un échantillon relu à la main (20 lignes signalées) dit si l'on cible des erreurs ou de simples promotions.
+(b) Le bon k est celui qui signale un **nombre de lignes qu'un humain peut relire** tout en laissant passer les variations normales : avec k = 3, 660 lignes (3,4 %) noient la relecture ; avec k = 8, sept lignes laissent passer des prix douteux. **k = 5** (57 lignes, 0,3 %) est un bon compromis ; un échantillon relu à la main (20 lignes signalées) dit si l'on cible des erreurs ou des prix inhabituels mais réels.
 (c) Les lignes signalées pour k = 5 se répartissent presque également entre les catégories (D : 16, A : 15, B : 14, C : 12) : la règle ne vise pas une catégorie en particulier. Si elles s'étaient concentrées sur l'une d'elles, on aurait suspecté une dispersion naturelle de ses prix, et affiné la règle **par catégorie**.
 
 ### Corrigé 5.7
@@ -1008,7 +1008,7 @@ union des deux clés : 1706 paires, 92.6 % des vraies paires
 ```
 <!--sortie-->
 
-« Prénom + date », sûre jusque-là, ne conserve plus que **61,5 %** des vraies paires ; « 3 lettres du nom + date » en conserve **79,4 %**. Chaque clé échoue sur des fautes **différentes** (le prénom pour l'une, le nom pour l'autre), si bien que leur **union** monte à **92,6 %** avec 1 706 paires à comparer. Elle ne retrouve pas les doublons dont le prénom **et** le nom portent une faute : un blocage multiple réduit le risque, il ne l'annule pas.
+« Prénom + date », sûre jusque-là, ne conserve plus que **61,5 %** des vraies paires ; « 3 lettres du nom + date » en conserve **79,4 %**. Chaque clé échoue sur des fautes **différentes** (le prénom pour l'une, le nom pour l'autre), si bien que leur **union** monte à **92,6 %** avec 1 706 paires à comparer. Elle ne retrouve pas les doublons qui portent une faute dans le prénom **et** dans les trois premières lettres du nom : un blocage multiple réduit le risque, il ne l'annule pas.
 
 ### Corrigé 5.10
 
@@ -1048,7 +1048,7 @@ adresses retrouvées avec le sel public : 4200 sur 4200
 def extraire_tout(html):
     soupe = BeautifulSoup(html, "html.parser")
     if soupe.select("div.produit"):                                                 # mise en page d'origine
-        lignes = [(d["data-id"], float(d.select_one(".prix").text.replace("€", ""))) for d in soupe.select("div.produit")]
+        lignes = [(d["data-id"], float(d.select_one(".prix").text.replace("$", ""))) for d in soupe.select("div.produit")]
     else:                                                                           # nouvelle mise en page
         lignes = [(a["id"], float(a.select_one("b").text)) for a in soupe.select("article[id]")]
     return pd.DataFrame(lignes, columns=["id_produit", "prix"])

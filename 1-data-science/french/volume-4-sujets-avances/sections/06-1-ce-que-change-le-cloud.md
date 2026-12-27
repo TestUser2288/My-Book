@@ -1,16 +1,16 @@
 ## 6.1 Ce que change le cloud
 
-Un fournisseur de cloud public gère d'immenses centres de données et en loue des morceaux à la minute, sans engagement ou avec engagement, à des milliers de clients. Le changement est moins technique qu'économique et organisationnel : on passe d'un monde où l'on **achète** de la capacité (et on la dimensionne pour le pire jour de l'année) à un monde où l'on **loue** de la capacité (et on la dimensionne, en principe, pour chaque instant). Cette section pose les sept idées qui structurent tout le reste.
+Un fournisseur de cloud public gère d'immenses centres de données et en loue des morceaux à la minute, sans engagement ou avec engagement, à des milliers de clients. Le changement est moins technique qu'économique et organisationnel : on passe d'un monde où l'on **achète** de la capacité (et on la dimensionne pour le pire jour de l'année) à un monde où l'on **loue** de la capacité (et on la dimensionne, en principe, pour chaque instant). Cette section pose les six idées qui structurent tout le reste.
 
 ### 6.1.1 Du capital à la consommation
 
 Avant le cloud, démarrer un service voulait dire acheter un serveur. C'est une dépense d'**investissement** (*capex*) : on paie tout au départ, on amortit sur plusieurs années, et la machine coûte la même chose qu'elle serve beaucoup ou pas du tout. Le cloud transforme cette dépense en dépense de **fonctionnement** (*opex*) : on paie ce que l'on consomme, au fil de l'eau.
 
-Un exemple chiffré, avec des prix **inventés** (voir l'introduction). Un serveur coûte 6 000 € à l'achat, on l'amortit sur 4 ans et il coûte 1 200 € par an d'énergie et de maintenance. Sur 4 ans, cela fait 6 000 + 4 × 1 200 = 10 800 € pour 4 × 8 760 = 35 040 heures disponibles, soit
+Un exemple chiffré, avec des prix **inventés** (voir l'introduction). Un serveur coûte 6 000 \$ à l'achat, on l'amortit sur 4 ans et il coûte 1 200 \$ par an d'énergie et de maintenance. Sur 4 ans, cela fait 6 000 + 4 × 1 200 = 10 800 \$ pour 4 × 8 760 = 35 040 heures disponibles, soit
 
-$$c_{\text{site}}=\frac{10\,800}{35\,040}\approx 0{,}308\ \text{€ par heure disponible.}$$
+$$c_{\text{site}}=\frac{10\,800}{35\,040}\approx 0{,}308\ \text{\$ par heure disponible.}$$
 
-Une machine équivalente louée dans le cloud à la demande coûte, disons, 0,40 € **par heure utilisée**. Qui est le moins cher ? Cela dépend d'une seule chose : **le taux d'utilisation** $u$ de la machine (la part des heures où l'on s'en sert vraiment). Sur site, chaque heure *utile* coûte $c_{\text{site}}/u$ ; dans le cloud, elle coûte toujours 0,40 €. Le cloud est moins cher tant que
+Une machine équivalente louée dans le cloud à la demande coûte, disons, 0,40 \$ **par heure utilisée**. Qui est le moins cher ? Cela dépend d'une seule chose : **le taux d'utilisation** $u$ de la machine (la part des heures où l'on s'en sert vraiment). Sur site, chaque heure *utile* coûte $c_{\text{site}}/u$ ; dans le cloud, elle coûte toujours 0,40 \$. Le cloud est moins cher tant que
 
 $$\frac{c_{\text{site}}}{u} > 0{,}40 \iff u < \frac{c_{\text{site}}}{0{,}40}\approx 0{,}77.$$
 
@@ -19,15 +19,15 @@ Autrement dit : **une machine utilisée plus de 77 % du temps est moins chère �
 ```python hide-code
 h_site = P["annees"] * 8760
 c_site = (P["serveur_achat"] + P["annees"] * P["expl_an"]) / h_site
-print(f"coût horaire du serveur sur site : {c_site:.3f} € | seuil d'utilisation : {c_site / P['vm_od']:.3f}")
+print(f"coût horaire du serveur sur site : {c_site:.3f} $ | seuil d'utilisation : {c_site / P['vm_od']:.3f}")
 u = np.array([1.0, 0.77, 0.50, 0.25, 0.10])
-tab = pd.DataFrame({"taux d'utilisation": u, "coût de l'heure utile, sur site (€)": c_site / u, "coût de l'heure utile, cloud (€)": P["vm_od"]})
+tab = pd.DataFrame({"taux d'utilisation": u, "coût de l'heure utile, sur site ($)": c_site / u, "coût de l'heure utile, cloud ($)": P["vm_od"]})
 print(tab.round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-coût horaire du serveur sur site : 0.308 € | seuil d'utilisation : 0.771
- taux d'utilisation  coût de l'heure utile, sur site (€)  coût de l'heure utile, cloud (€)
+coût horaire du serveur sur site : 0.308 $ | seuil d'utilisation : 0.771
+ taux d'utilisation  coût de l'heure utile, sur site ($)  coût de l'heure utile, cloud ($)
                1.00                                0.308                               0.4
                0.77                                0.400                               0.4
                0.50                                0.616                               0.4
@@ -54,21 +54,21 @@ cout_site_p95 = cap_p95 * P["unite_site"] * 8760
 cout_elastique = (dem * 1.15).sum() * P["unite_od"]          # cloud : on paie la demande + 15 % de marge de sécurité
 sous_capacite = (dem > cap_p95).mean()
 print(f"demande : moyenne {moy:.1f}, 95e centile {p95:.1f}, pic {pic:.1f} (pic / moyenne = {pic / moy:.2f}) ; charge moyenne / pic = {moy / pic:.1%}")
-print(f"sur site dimensionné au pic ({cap_pic:.0f} unités) : {cout_site_pic:,.0f} € par an")
-print(f"sur site dimensionné au 95e centile ({cap_p95:.0f} unités) : {cout_site_p95:,.0f} € par an, mais {sous_capacite:.2%} des heures sont sous-servies")
-print(f"cloud élastique (demande + 15 %) : {cout_elastique:,.0f} € par an ({cout_elastique / cout_site_pic:.0%} du coût au pic) ; coût sur site par unité réellement utilisée : {cout_site_pic / dem.sum():.3f} €")
-print(f"parmi les heures sous-servies au 95e centile, {np.mean(doy[dem > cap_p95] >= 335):.0%} tombent entre le 1er décembre et le 31 décembre")
+print(f"sur site dimensionné au pic ({cap_pic:.0f} unités) : {cout_site_pic:,.0f} $ par an")
+print(f"sur site dimensionné au 95e centile ({cap_p95:.0f} unités) : {cout_site_p95:,.0f} $ par an, mais {sous_capacite:.2%} des heures sont sous-servies")
+print(f"cloud élastique (demande + 15 %) : {cout_elastique:,.0f} $ par an ({cout_elastique / cout_site_pic:.0%} du coût au pic) ; coût sur site par unité réellement utilisée : {cout_site_pic / dem.sum():.3f} $")
+print(f"parmi les heures sous-servies au 95e centile, {np.mean(doy[dem > cap_p95] >= 334):.0%} tombent entre le 1er décembre et le 31 décembre")
 ```
 <!--sortie-->
 ```text
 demande : moyenne 57.9, 95e centile 95.2, pic 213.4 (pic / moyenne = 3.68) ; charge moyenne / pic = 27.1%
-sur site dimensionné au pic (214 unités) : 56,239 € par an
-sur site dimensionné au 95e centile (96 unités) : 25,229 € par an, mais 4.95% des heures sont sous-servies
-cloud élastique (demande + 15 %) : 29,168 € par an (52% du coût au pic) ; coût sur site par unité réellement utilisée : 0.111 €
+sur site dimensionné au pic (214 unités) : 56,239 $ par an
+sur site dimensionné au 95e centile (96 unités) : 25,229 $ par an, mais 4.95% des heures sont sous-servies
+cloud élastique (demande + 15 %) : 29,168 $ par an (52% du coût au pic) ; coût sur site par unité réellement utilisée : 0.111 $
 parmi les heures sous-servies au 95e centile, 100% tombent entre le 1er décembre et le 31 décembre
 ```
 
-Que lit-on ? Pour l'unité de calcul, le sur-site est **moins cher** (0,030 € contre 0,050 €), et pourtant le service élastique ne coûte qu'**environ la moitié** (52 %) du service dimensionné au pic. La raison est la forme de la demande : le pic est 3,7 fois la moyenne. Une capacité achetée pour le pic reste inutilisée en moyenne aux trois quarts (la charge moyenne n'est que de 27 % du pic), ce qui fait grimper le coût réel de chaque unité *utilisée* à plus de 0,11 € sur site. Dimensionner au 95ᵉ centile coûte un peu moins que l'élastique (25 229 € contre 29 168 €), mais **5 % des heures sont sous-servies**, et la dernière ligne du résultat ci-dessus montre où elles tombent : **toutes** en décembre, la période qui compte le plus pour une boutique.
+Que lit-on ? Pour l'unité de calcul, le sur-site est **moins cher** (0,030 \$ contre 0,050 \$), et pourtant le service élastique ne coûte qu'**environ la moitié** (52 %) du service dimensionné au pic. La raison est la forme de la demande : le pic est 3,7 fois la moyenne. Une capacité achetée pour le pic reste inutilisée en moyenne aux trois quarts (la charge moyenne n'est que de 27 % du pic), ce qui fait grimper le coût réel de chaque unité *utilisée* à plus de 0,11 \$ sur site. Dimensionner au 95ᵉ centile coûte un peu moins que l'élastique (25 229 \$ contre 29 168 \$), mais **5 % des heures sont sous-servies**, et la dernière ligne du résultat ci-dessus montre où elles tombent : **toutes** en décembre, la période qui compte le plus pour une boutique.
 
 ```python hide
 fig, ax = plt.subplots(1, 2, figsize=(11, 3.9), gridspec_kw={"width_ratios": [1.6, 1]})
@@ -83,8 +83,8 @@ noms = ["sur site\n(au pic)", "sur site\n(95e centile)", "cloud\nélastique"]
 vals = [cout_site_pic, cout_site_p95, cout_elastique]
 b = ax[1].bar(noms, vals, color=[ORANGE, ROUGE, BLEU], width=0.6)
 for r, v in zip(b, vals):
-    ax[1].text(r.get_x() + r.get_width() / 2, v + 800, f"{v:,.0f} €".replace(",", " "), ha="center", fontsize=8.5)
-ax[1].set_ylabel("coût annuel (€)"); ax[1].set_ylim(0, max(vals) * 1.15); ax[1].set_title("Coût annuel (prix inventés)"); ax[1].grid(axis="x", visible=False)
+    ax[1].text(r.get_x() + r.get_width() / 2, v + 800, f"{v:,.0f} $".replace(",", " "), ha="center", fontsize=8.5)
+ax[1].set_ylabel("coût annuel ($)"); ax[1].set_ylim(0, max(vals) * 1.15); ax[1].set_title("Coût annuel (prix inventés)"); ax[1].grid(axis="x", visible=False)
 plt.tight_layout(); style.save(fig, "ch06-elasticite.png")
 ```
 <!--sortie-->
@@ -92,7 +92,7 @@ plt.tight_layout(); style.save(fig, "ch06-elasticite.png")
 figure : ch06-elasticite.png
 ```
 
-![À gauche : une semaine de décembre, avec la demande (bleu) et deux capacités fixes (le pic annuel en orange, le 95e centile en rouge) ; la seconde est dépassée aux heures de pointe. À droite : coût annuel de trois stratégies, avec des prix inventés.](figures/ch06-elasticite.png)
+![À gauche : une semaine de décembre, avec la demande (bleu) et deux capacités fixes (le pic annuel en orange, le 95e centile en rouge) ; la seconde est dépassée presque tout le temps, sauf aux heures creuses de la nuit. À droite : coût annuel de trois stratégies, avec des prix inventés.](figures/ch06-elasticite.png)
 
 > 💡 **Ce qui compte, c'est la forme de la demande.** L'élasticité ne vaut que si la demande **varie** : plus le rapport pic/moyenne est élevé, plus louer à la demande est avantageux. Pour une charge parfaitement plate, le cloud ne rapporte rien en élasticité (et se paie en marge du fournisseur).
 
@@ -210,7 +210,7 @@ figure : ch06-disponibilite.png
 
 > ⚠️ **Piège : l'indépendance.** Ces formules supposent que les pannes sont **indépendantes**. Deux zones de disponibilité d'une même région le sont en grande partie (alimentation, refroidissement, réseau séparés), mais pas totalement : une erreur de configuration, une mise à jour défectueuse ou une panne du service de gestion du fournisseur touche les deux. C'est pourquoi les très hauts niveaux de disponibilité exigent aussi des **régions** différentes, et un entraînement régulier au basculement.
 
-> 💡 **Une disponibilité annoncée n'est pas une garantie de service.** Les « accords de niveau de service » (*SLA*) des fournisseurs précisent généralement ce qui est **remboursé** en cas de panne (un crédit de quelques pourcents de la facture), pas ce que la panne coûte à votre activité. Lisez les conditions d'application, qui varient d'un service à l'autre et sont **à vérifier**.
+> 💡 **Une disponibilité annoncée n'est pas une garantie de service.** Les « accords de niveau de service » (*SLA*) des fournisseurs précisent généralement ce qui est **remboursé** en cas de panne (un crédit égal à une fraction de la facture), pas ce que la panne coûte à votre activité. Lisez les conditions d'application, qui varient d'un service à l'autre et sont **à vérifier**.
 
 ### 6.1.5 Le modèle de responsabilité partagée
 

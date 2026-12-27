@@ -82,7 +82,7 @@ NUM n_jours 60
 
 Le journal contient 2 400 prédictions sur 60 jours. Pour savoir si elles étaient **justes**, il faut l'étiquette : ici, la résiliation dans les 90 jours qui suivent la prédiction. Une prédiction faite le jour $t$ ne peut donc être jugée qu'à partir du jour $t + 90$. La performance d'un modèle en production est ainsi **toujours en retard d'un trimestre**, et pendant ce retard le modèle peut se dégrader sans que l'on le sache.
 
-Voyons ce que l'on sait à trois dates d'observation : au jour 100 (les prédictions des 10 premiers jours ont mûri), au jour 120 (celles du premier mois), au jour 150 (toutes). On rapproche le journal des étiquettes disponibles et l'on calcule l'AUC avec un intervalle de confiance obtenu par rééchantillonnage (*bootstrap*, volume I) :
+Voyons ce que l'on sait à trois dates d'observation : au jour 100 (les prédictions des jours 0 à 10 ont mûri), au jour 120 (celles du premier mois), au jour 150 (toutes). On rapproche le journal des étiquettes disponibles et l'on calcule l'AUC avec un intervalle de confiance obtenu par rééchantillonnage (*bootstrap*, volume I) :
 
 ```python hide
 etiq = pd.Series(d["ypool"], name="resilie")                                # l'étiquette n'est connue que 90 jours plus tard
@@ -265,7 +265,7 @@ print(tab_regles.to_string(index=False))
 2σ deux jours de suite                                0.1                 59.0                  12.0
 ```
 
-Sur les 30 jours calmes qui suivent la référence, la règle à 2 écarts-types donne en moyenne 1,8 fausses alertes, celle à 3 écarts-types 0,2, la règle « deux jours de suite » 0,1. Après le début de la dérive (modérée : le score moyen se déplace d'environ un écart-type journalier), ces trois règles la détectent, dans les 30 jours, dans 98 %, 64 % et 59 % des historiques, avec un délai médian de 4, 9 et 12 jours. **Aucune règle ne gagne partout** : durcir le seuil réduit les fausses alertes mais retarde ou manque la détection. Le réglage se fait en connaissance du **coût de chaque erreur** (une fausse alerte coûte une demi-heure d'analyse ; une dérive non vue coûte des relances mal ciblées pendant un trimestre).
+Sur les 30 jours calmes qui suivent la référence, la règle à 2 écarts-types donne en moyenne 1,8 fausses alertes, celle à 3 écarts-types 0,2, la règle « deux jours de suite » 0,1. Après le début de la dérive (modérée : le score moyen se déplace d'environ un écart-type journalier), ces trois règles la détectent, dans les 30 jours, dans 98 %, 64 % et 59 % des historiques, avec un délai médian de 4, 9 et 12 jours. (Une partie des 98 % est due à la chance : une règle qui sonne 1,8 fois en 30 jours calmes sonne aussi par hasard pendant une dérive.) **Aucune règle ne gagne partout** : durcir le seuil réduit les fausses alertes mais retarde ou manque la détection. Le réglage se fait en connaissance du **coût de chaque erreur** (une fausse alerte coûte une demi-heure d'analyse ; une dérive non vue coûte des relances mal ciblées pendant un trimestre).
 
 ```python hide
 m, z = historique(5000 + 3)
@@ -312,4 +312,4 @@ NUM budget_min 216.0000000000002
 
 Une alerte **utile** respecte quelques règles simples : elle est **actionnable** (un texte dit quoi regarder en premier : un *runbook*), **urgente** (si elle peut attendre lundi, c'est un rapport, pas une alerte), **rare** (une alerte qui sonne tous les jours est un bruit de fond), et **adressée** à quelqu'un de précis. Pour un modèle, on distingue en général des alertes **immédiates** (service en panne, entrées hors plages, taux d'erreurs), des alertes **quotidiennes** (distribution des scores, valeurs manquantes) et un **rapport périodique** (performance mesurée sur les étiquettes arrivées).
 
-> 📒 **Pour pratiquer.** Le cahier propose de mettre en place le journal des prédictions et le suivi à étiquettes retardées (application 4.4) et de régler des règles d'alerte en mesurant fausses alertes et délai de détection (exercices 4.4 et 4.5). La section 4.7 prolonge cette section pour la **dérive** : comment la quantifier (PSI, test de Kolmogorov-Smirnov), et quoi faire quand elle est avérée.
+> 📒 **Pour pratiquer.** Le cahier propose de mettre en place le journal des prédictions et le suivi à étiquettes retardées (application 4.4), de calculer latence, débit et budget d'erreur (exercice 4.4) et de choisir une règle d'alerte en pesant fausses alertes et délai de détection (exercice 4.5). La section 4.7 prolonge cette section pour la **dérive** : comment la quantifier (PSI, test de Kolmogorov-Smirnov), et quoi faire quand elle est avérée.

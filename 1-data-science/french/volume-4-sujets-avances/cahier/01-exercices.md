@@ -78,7 +78,7 @@ NUM c_a11_ecart 4.109447504507813e-11
 NUM c_a11_perte2 0.13625247965356255
 ```
 
-**Corrigé.** Les gradients de la fonction concordent avec les différences finies à 4{,}1\times10^{-11} près : la rétropropagation est correcte. Le point à retenir est la **structure** : le signal d'erreur `d2 = p - y` remonte à la couche cachée en étant multiplié par les poids de sortie et par la dérivée de l'activation ($1-a^2$ pour la tanh). Un pas de descente de gradient (pas de 0,5) fait passer la perte de 0,1618 à 0,1363.
+**Corrigé.** Les gradients de la fonction concordent avec les différences finies à $4{,}1\times10^{-11}$ près : la rétropropagation est correcte. Le point à retenir est la **structure** : le signal d'erreur `d2 = p - y` remonte à la couche cachée en étant multiplié par les poids de sortie et par la dérivée de l'activation ($1-a^2$ pour la tanh). Un pas de descente de gradient (pas de 0,5) fait passer la perte de 0,1618 à 0,1363.
 
 ### Application 1.2 — Optimiseurs et pas d'apprentissage (section 1.1.7)
 
@@ -164,7 +164,7 @@ NUM c_a13_es_va 0.889
 NUM c_a13_es_te 0.876
 ```
 
-**Corrigé.** Sans rien, le réseau mémorise les 1 000 images (100,0 % en entraînement) et obtient 88,9 % au test. La pénalité de poids donne 88,3 % ; l'arrêt précoce, qui s'arrête après 14 époques, 87,6 %. Les écarts entre ces trois lignes sont de l'ordre du **bruit d'une graine** (voir la section 1.1.8 : plusieurs graines sont nécessaires pour conclure) ; l'enseignement robuste est que l'écart entre entraînement et test **montre** le surapprentissage, et que l'arrêt précoce économise du calcul.
+**Corrigé.** Sans rien, le réseau mémorise les 1 000 images (100,0 % en entraînement) et obtient 89,0 % au test. La pénalité de poids donne 88,3 % ; l'arrêt précoce, qui s'arrête après 14 époques, 87,6 %. Les écarts entre ces trois lignes sont de l'ordre du **bruit d'une graine** (voir la section 1.1.8 : plusieurs graines sont nécessaires pour conclure) ; l'enseignement robuste est que l'écart entre entraînement et test **montre** le surapprentissage, et que l'arrêt précoce économise du calcul.
 
 ### Application 1.4 — Une convolution écrite à la main (section 1.2.2)
 
@@ -246,11 +246,11 @@ NUM c_a15_avec_te 0.9435
 NUM c_a15_avec_dec 0.8735
 ```
 
-**Corrigé.** Sans augmentation : 90,2 % au test et 53,2 % sur le test décalé. Avec augmentation : 94,3 % et 87,4 %. Le gain est **spectaculaire sur les images décalées** (de 53,2 % à 87,4 %) : le réseau a vu pendant son entraînement les situations qu'il rencontre au test. Il se voit aussi, plus modestement, sur le test non décalé, parce que l'augmentation double aussi la quantité d'exemples d'un jeu de seulement 2 000 images (une graine seulement ici : ne retenez que l'ordre de grandeur).
+**Corrigé.** Sans augmentation : 90,2 % au test et 53,2 % sur le test décalé. Avec augmentation : 94,4 % et 87,4 %. Le gain est **spectaculaire sur les images décalées** (de 53,2 % à 87,4 %) : le réseau a vu pendant son entraînement les situations qu'il rencontre au test. Il se voit aussi, plus modestement, sur le test non décalé, parce que l'augmentation double aussi la quantité d'exemples d'un jeu de seulement 2 000 images (une graine seulement ici : ne retenez que l'ordre de grandeur).
 
 ### Application 1.6 — LSTM ou GRU ? Fenêtre courte ou longue ? (section 1.3.4)
 
-**Énoncé.** Reprenez la prévision des ventes quotidiennes du livre (entraînement 2023-2024, test 2025). Comparez un LSTM et un GRU de 16 unités, avec une fenêtre de 7 puis de 28 jours, sur deux graines. Rapportez le nombre de paramètres et l'erreur absolue moyenne (MAE) en euros.
+**Énoncé.** Reprenez la prévision des ventes quotidiennes du livre (entraînement 2023-2024, test 2025). Comparez un LSTM et un GRU de 16 unités, avec une fenêtre de 7 puis de 28 jours, sur deux graines. Rapportez le nombre de paramètres et l'erreur absolue moyenne (MAE) en dollars.
 
 ```python
 vd = pd.read_csv("donnees/ventes_quotidiennes.csv", parse_dates=["date"]); vd["ly"] = np.log(vd.ventes)
@@ -281,11 +281,11 @@ def evaluer(cellule, W, g):
     return nb_parametres(m), float(np.mean(np.abs(vd.ventes.values[te_i] - p)))
 
 res = {(n, W): [evaluer(c, W, g) for g in (0, 1)] for n, c in [("LSTM", nn.LSTM), ("GRU", nn.GRU)] for W in (7, 28)}
-print(pd.DataFrame({f"{n}, fenêtre {W}": [v[0][0], round(np.mean([a[1] for a in v]), 2)] for (n, W), v in res.items()}, index=["paramètres", "MAE (€)"]).T.to_string())
+print(pd.DataFrame({f"{n}, fenêtre {W}": [v[0][0], round(np.mean([a[1] for a in v]), 2)] for (n, W), v in res.items()}, index=["paramètres", "MAE ($)"]).T.to_string())
 ```
 <!--sortie-->
 ```text
-                  paramètres  MAE (€)
+                  paramètres  MAE ($)
 LSTM, fenêtre 7       1729.0    21.36
 LSTM, fenêtre 28      1729.0    21.40
 GRU, fenêtre 7        1409.0    21.03
@@ -307,7 +307,7 @@ NUM c_a16_gru_28_mae 20.84255118044974
 NUM c_a16_gru_28_p 1409
 ```
 
-**Corrigé.** Le GRU a **1 409** paramètres contre **1 729** pour le LSTM (trois blocs de portes au lieu de quatre). Les MAE moyennes (2 graines) sont de 21,36 € (LSTM, fenêtre de 7 jours), 21,40 € (LSTM, 28 jours), 21,03 € (GRU, 7 jours) et 20,84 € (GRU, 28 jours). Avec deux graines seulement, de petits écarts ne sont pas interprétables ; ce qui compte est l'**ordre de grandeur** (ces MAE, obtenues avec 25 époques, sont un peu plus élevées que celles du livre, obtenues avec 40) et la règle : à performance voisine, on prend le modèle le plus simple.
+**Corrigé.** Le GRU a **1 409** paramètres contre **1 729** pour le LSTM (trois blocs de portes au lieu de quatre). Les MAE moyennes (2 graines) sont de 21,36 \$ (LSTM, fenêtre de 7 jours), 21,40 \$ (LSTM, 28 jours), 21,03 \$ (GRU, 7 jours) et 20,84 \$ (GRU, 28 jours). Avec deux graines seulement, de petits écarts ne sont pas interprétables ; ce qui compte est l'**ordre de grandeur** (ces MAE, obtenues avec 25 époques, sont un peu plus élevées que celles du livre, obtenues avec 40) et la règle : à performance voisine, on prend le modèle le plus simple.
 
 ### Application 1.7 — Lire des factures dégradées : OCR et inclinaison (section 1.5)
 
@@ -321,7 +321,7 @@ police = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 2
 rng = np.random.default_rng(1)
 
 def facture(i):
-    lignes = [f"FACTURE N° 2025-{i:04d}", f"Client : Ville {chr(65 + i % 8)}", f"Article A{i % 9 + 1} x{i % 3 + 1}   {rng.uniform(5, 120):.2f} €", f"TOTAL TTC : {rng.uniform(20, 400):.2f} €"]
+    lignes = [f"FACTURE N° 2025-{i:04d}", f"Client : Ville {chr(65 + i % 8)}", f"Article A{i % 9 + 1} x{i % 3 + 1}   {rng.uniform(5, 120):.2f} $", f"TOTAL TTC : {rng.uniform(20, 400):.2f} $"]
     im = Image.new("L", (620, 170), 255); dr = ImageDraw.Draw(im)
     for k, l in enumerate(lignes): dr.text((15, 10 + 36 * k), l, font=police, fill=0)
     return im, "\n".join(lignes)
@@ -338,10 +338,10 @@ print(pd.DataFrame(tab, index=["CER incliné", "CER redressé"]).T.round(3).to_s
 <!--sortie-->
 ```text
     CER incliné  CER redressé
-0         0.053         0.053
-5         0.090         0.043
-10        0.864         0.105
-15        1.000         0.210
+0         0.037         0.037
+5         0.085         0.040
+10        1.000         0.113
+15        1.000         0.200
 ```
 
 ```python hide
@@ -349,17 +349,17 @@ for ang, (a, b) in tab.items(): NUM(f"c_a17_{ang}_brut", a); NUM(f"c_a17_{ang}_r
 ```
 <!--sortie-->
 ```text
-NUM c_a17_0_brut 0.05335547247708086
-NUM c_a17_0_redr 0.05335547247708086
-NUM c_a17_5_brut 0.08988619337331258
-NUM c_a17_5_redr 0.042703106917280687
-NUM c_a17_10_brut 0.8643292682926829
-NUM c_a17_10_redr 0.10522419397554084
+NUM c_a17_0_brut 0.036586726309030156
+NUM c_a17_0_redr 0.036586726309030156
+NUM c_a17_5_brut 0.08533184227424603
+NUM c_a17_5_redr 0.039635506796835036
+NUM c_a17_10_brut 1.0
+NUM c_a17_10_redr 0.11280986638514309
 NUM c_a17_15_brut 1.0
-NUM c_a17_15_redr 0.21037356290564246
+NUM c_a17_15_redr 0.19970283119832538
 ```
 
-**Corrigé.** À 0° le CER est de 0,053. Il augmente avec l'inclinaison : 0,090 à 5°, puis **0,864 à 10°** (la lecture est devenue presque entièrement fausse) et 1,000 à 15° (Tesseract ne reconnaît plus rien : un CER de 1 signifie que le texte lu est entièrement faux ou absent). Redresser avant la lecture ramène le CER à 0,043 (5°), 0,105 (10°) et 0,210 (15°). Le redressement n'est pas parfait : l'image inclinée a perdu ses coins (la rotation n'agrandissait pas le cadre) et l'interpolation adoucit les caractères, d'où un CER encore supérieur à celui de l'image d'origine. En pratique, l'angle est **estimé** (par la direction des lignes de texte) ; cette étape de prétraitement est souvent plus rentable que de changer de moteur OCR.
+**Corrigé.** À 0° le CER est de 0,037. Il augmente avec l'inclinaison : 0,085 à 5°, puis **1,000 à 10°** et à 15° (Tesseract ne reconnaît plus rien : un CER de 1 signifie que le texte lu est entièrement faux ou absent). Redresser avant la lecture ramène le CER à 0,040 (5°), 0,113 (10°) et 0,200 (15°). Le redressement n'est pas parfait : l'image inclinée a perdu ses coins (la rotation n'agrandissait pas le cadre) et l'interpolation adoucit les caractères, d'où un CER encore supérieur à celui de l'image d'origine. En pratique, l'angle est **estimé** (par la direction des lignes de texte) ; cette étape de prétraitement est souvent plus rentable que de changer de moteur OCR.
 
 ### Application 1.8 — Réseau ou boosting : l'effet de la taille des données (section 1.6)
 
@@ -438,7 +438,7 @@ NUM c_a18_9000_gap 0.020739033824376696
 | 4 500 | 0,883 | 0,868 | 0,015 |
 | 9 000 | 0,895 | 0,874 | 0,021 |
 
-Les deux méthodes progressent avec les données, mais **l'écart ne se réduit pas** : le réseau ne rattrape pas le boosting dans cette plage de tailles. Une courbe qui se resserrerait avec le volume serait la signature habituelle du deep learning, qui profite davantage de l'abondance de données que les arbres ; ici, à 9 000 clients, nous n'y sommes pas. Un test fixe de 3 000 clients et trois graines donnent une incertitude de quelques millièmes d'AUC : un écart constant d'environ 0,02 est donc au-delà du bruit, mais les petites variations de cet écart d'une taille à l'autre ne se lisent pas.
+Les deux méthodes progressent avec les données, mais **l'écart ne se réduit pas** : le réseau ne rattrape pas le boosting dans cette plage de tailles. Une courbe qui se resserrerait avec le volume serait la signature habituelle du deep learning, qui profite davantage de l'abondance de données que les arbres ; ici, à 9 000 clients, nous n'y sommes pas. Un test fixe de 3 000 clients et trois graines donnent, sur l'écart entre les deux méthodes, une incertitude de quelques millièmes d'AUC : un écart constant d'environ 0,02 est donc au-delà du bruit, mais les petites variations de cet écart d'une taille à l'autre ne se lisent pas.
 
 ## Exercices
 
@@ -456,7 +456,7 @@ Un réseau à une entrée, deux neurones cachés (ReLU) et une sortie linéaire,
 
 ### Exercice 1.4 ⭐ — Choisir une activation (section 1.1.2)
 
-Pour chaque situation, choisissez la sortie et la perte adaptées, et justifiez en une phrase : (a) prédire si un client résilie (oui/non) ; (b) prédire le chiffre sur une image (10 classes exclusives) ; (c) prédire les ventes du lendemain en euros ; (d) étiqueter un article avec plusieurs thèmes possibles à la fois.
+Pour chaque situation, choisissez la sortie et la perte adaptées, et justifiez en une phrase : (a) prédire si un client résilie (oui/non) ; (b) prédire le chiffre sur une image (10 classes exclusives) ; (c) prédire les ventes du lendemain en dollars ; (d) étiqueter un article avec plusieurs thèmes possibles à la fois.
 
 ### Exercice 1.5 ⭐⭐ — Le dropout « inversé » (section 1.1.8)
 
@@ -619,7 +619,7 @@ NUM c_e17_3 12
 NUM c_e17_4 20
 ```
 
-On applique la récurrence couche par couche : champ de 5 pixels après la première convolution, 6 après le premier pooling, 10 après la deuxième convolution, 12 après le second pooling, puis **20** après la troisième convolution : un carré de 20 pixels de côté, sur une image de $64\times64$. Un neurone de la dernière couche voit donc une large portion de l'image, alors que chaque filtre n'est que de $3\times3$ ou $5\times5$ : c'est l'effet de l'empilement.
+On applique la récurrence couche par couche : champ de 5 pixels après la première convolution, 6 après le premier pooling, 10 après la deuxième convolution, 12 après le second pooling, puis **20** après la troisième convolution : un carré de 20 pixels de côté, sur une image de $64\times64$. Un neurone de la dernière couche voit donc une zone large de près d'un tiers de l'image, alors que chaque filtre n'est que de $3\times3$ ou $5\times5$ : c'est l'effet de l'empilement.
 
 ### Corrigé 1.8
 
@@ -673,7 +673,7 @@ NUM c_e110_1 6.0
 NUM c_e110_2 9.0
 ```
 
-(a) Par défaut, PyTorch **additionne** les nouveaux gradients à ceux déjà présents : sans `zero_grad()`, chaque pas utilise la somme des gradients de tous les lots précédents, et l'entraînement diverge ou se comporte de façon incohérente. (b) Avec $L=3w$, le gradient vaut 3 à chaque calcul ; mais le champ `w.grad` prend successivement les valeurs 3, 6 puis 9 : il **s'accumule**. (Cette accumulation est parfois utile, pour simuler de gros lots, mais elle doit être voulue.)
+(a) Par défaut, PyTorch **additionne** les nouveaux gradients à ceux déjà présents : sans `zero_grad()`, chaque pas utilise la somme des gradients de tous les lots précédents, et l'entraînement peut diverger ou se comporter de façon incohérente. (b) Avec $L=3w$, le gradient vaut 3 à chaque calcul ; mais le champ `w.grad` prend successivement les valeurs 3, 6 puis 9 : il **s'accumule**. (Cette accumulation est parfois utile, pour simuler de gros lots, mais elle doit être voulue.)
 
 ### Corrigé 1.11
 

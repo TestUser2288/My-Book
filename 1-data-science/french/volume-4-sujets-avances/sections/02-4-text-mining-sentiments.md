@@ -197,13 +197,13 @@ print(tab_tr.round(3).to_string(index=False))
 ```text
 tranche du test  avis  TF-IDF  mini-transformer  MiniLM + logistique
        ensemble  1692   0.942             0.946                0.941
-    phrase niée   582   0.955             0.962                0.955
-     avis mixte   339   0.959             0.962                0.953
+    phrase niée   753   0.960             0.965                0.959
+     avis mixte   498   0.958             0.968                0.958
      en anglais    99   0.960             0.960                0.960
      très court    66   0.833             0.833                0.833
 ```
 
-Les trois modèles sont indiscernables sur toutes les tranches, sauf l'une : les **avis très courts** (66 avis de un ou deux mots, comme « RAS » ou « ok »), où ils réussissent tous les trois la même proportion (83 %), et se trompent sur les **mêmes** 11 avis. Ces avis sont **par nature ambigus** : « RAS » (rien à signaler) peut accompagner une note de 5 comme de 1 ; l'erreur n'est pas un défaut du modèle mais une information absente du texte. Quant aux phrases niées et aux avis en anglais, **ils ne sont pas plus difficiles que le reste** pour une méthode aussi simple que TF-IDF : les négations de ce corpus sont accompagnées d'autres indices (la phrase suivante, les mots voisins), et les phrases anglaises sont des gabarits aussi réguliers que les françaises.
+Les trois modèles sont indiscernables sur toutes les tranches. La plus difficile pour tous : les **avis très courts** (66 avis de un ou deux mots, comme « RAS » ou « ok »), où ils réussissent tous les trois la même proportion (83 %), et se trompent sur les **mêmes** 11 avis. Ces avis sont **par nature ambigus** : « RAS » (rien à signaler) peut accompagner une note de 5 comme de 1 ; l'erreur n'est pas un défaut du modèle mais une information absente du texte. Quant aux phrases niées et aux avis en anglais, **ils ne sont pas plus difficiles que le reste** pour une méthode aussi simple que TF-IDF : les négations de ce corpus sont accompagnées d'autres indices (la phrase suivante, les mots voisins), et les phrases anglaises sont des gabarits aussi réguliers que les françaises.
 
 Que conclure ? Trois choses, qui valent bien au-delà de ce corpus.
 
@@ -219,7 +219,7 @@ Tout ce que nous avons fait suppose, discrètement, que **les mots sont séparé
 
 **Une morphologie « à racines ».** La plupart des mots arabes se construisent à partir d'une **racine** de trois consonnes, sur laquelle des **schèmes** (motifs de voyelles et d'affixes) construisent noms, verbes et adjectifs. La racine k-t-b (écrire) donne, par exemple, [كتب]{.arabe} (« il a écrit »), [كتاب]{.arabe} (« livre »), [كاتب]{.arabe} (« écrivain »), [مكتب]{.arabe} (« bureau ») et [مكتبة]{.arabe} (« bibliothèque »). Aucun de ces mots ne ressemble aux autres pour un modèle qui compte les formes de surface.
 
-**Des mots collés.** Articles, conjonctions, prépositions et pronoms se **collent** au mot : [وكتبهم]{.arabe} (« et leurs livres ») est écrit comme **un seul mot**, qui correspond à quatre mots français. Le vocabulaire d'une langue de ce type explose : un même mot de base apparaît sous des dizaines de formes de surface, dont beaucoup sont rares ; le TF-IDF de la section 2.1 les traite comme des mots sans lien (« [الكتاب]{.arabe} », « le livre », et « [كتاب]{.arabe} », « livre », sont deux colonnes distinctes).
+**Des mots collés.** Articles, conjonctions, prépositions et pronoms se **collent** au mot : [وكتبهم]{.arabe} (« et leurs livres ») est écrit comme **un seul mot**, qui correspond à trois mots français. Le vocabulaire d'une langue de ce type explose : un même mot de base apparaît sous des dizaines de formes de surface, dont beaucoup sont rares ; le TF-IDF de la section 2.1 les traite comme des mots sans lien (« [الكتاب]{.arabe} », « le livre », et « [كتاب]{.arabe} », « livre », sont deux colonnes distinctes).
 
 **Une écriture avec ses pièges.** On écrit de droite à gauche ; les lettres changent de forme selon leur position dans le mot ; les **voyelles brèves** sont des signes (diacritiques) généralement omis dans l'usage courant mais présents dans certains textes ; plusieurs variantes de la même lettre coexistent (certaines formes du *alif*) ; et à côté de l'arabe standard, il existe de nombreux **dialectes**, souvent écrits sans norme, parfois en lettres latines mélangées à des chiffres. Une chaîne de traitement doit donc **normaliser** : retirer les diacritiques, unifier les variantes de lettres, séparer au besoin les mots collés.
 
@@ -295,7 +295,7 @@ Voici les gestes de base pour une langue de ce type, que la fonction `normaliser
 > ⚠️ **Sur ce sujet, l'honnêteté impose trois précautions.** (1) Les démonstrations ci-dessus portent sur **trois phrases courtes** : elles illustrent des mécanismes, elles ne mesurent pas une qualité. (2) Aucun jeu d'avis arabes n'est fourni avec ce volume ; un véritable projet exigerait un corpus annoté, avec les dialectes visés. (3) Le même raisonnement vaut pour toute langue à écriture non latine ou à morphologie riche (turc, finnois, hébreu, chinois sans espaces) : **ne supposez pas que l'anglais est la norme**.
 
 > ✅ **À retenir.**
-> - Explorer un corpus : **nettoyer, compter, puis faire émerger des thèmes** (NMF, LDA, k-moyennes sur plongements). Les thèmes se **lisent et se valident à la main** ; ici ils ne retrouvent pas le sujet étiqueté (ARI de 0,13 à 0,14), parce que les avis mêlent plusieurs sujets.
+> - Explorer un corpus : **nettoyer, compter, puis faire émerger des thèmes** (NMF, LDA, k-moyennes sur plongements). Les thèmes se **lisent et se valident à la main** ; ici ils ne retrouvent pas le sujet étiqueté (ARI de 0,06 à 0,14), parce que les avis mêlent plusieurs sujets.
 > - La **recherche sémantique** compare des vecteurs de phrase ; elle aide quand la requête et les documents n'ont pas les mêmes mots, mais elle n'écrase pas TF-IDF partout (précision au rang 5 de 69 % contre 77 % sur nos 15 requêtes) : **mesurez-la sur vos requêtes**.
 > - En analyse de sentiments, la référence TF-IDF égale les modèles sophistiqués sur un test tiré du même moule ; la différence apparaît **hors du moule**, et les erreurs restantes sont souvent de l'**information absente**.
 > - Pour les langues à morphologie riche et les écritures non latines : **normaliser, choisir un vocabulaire qui les couvre** (coût en jetons : 5,3 contre 1,9 par mot en arabe selon le modèle), et **évaluer dans la langue visée**.

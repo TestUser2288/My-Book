@@ -17,7 +17,7 @@
 
 ```bash
 bash setup-env.sh                  # une fois : environnement Python (PyTorch CPU, Spark…), outils système
-python build/telecharger_modeles.py   # une fois : modèles Hugging Face et poids torchvision (≈ 780 Mo, hors dépôt)
+python build/telecharger_modeles.py   # une fois : modèles Hugging Face et poids torchvision (≈ 820 Mo, hors dépôt)
 make check   # réexécute tout le code sans rien écrire (0 erreur attendu ; ≈ 18 min)
 make pdf     # assemble livre/ et construit les PDF du livre et du cahier
 ```

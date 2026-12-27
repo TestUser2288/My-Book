@@ -51,13 +51,14 @@ def etiqueter_tranches(df):
     neg = _PH["neg"] + _NIE["neg"]
     neu = _PH["neu"]
     nies = _NIE["pos"] + _NIE["neg"]
+    contient = lambda s, phrases: any(p.lower() in s.lower() for p in phrases)     # une amorce (« Franchement, … ») met la première lettre en minuscule
     t = df["texte"]
     out = df.copy()
-    out["niee"] = t.apply(lambda s: any(p in s for p in nies))
-    out["anglais"] = t.apply(lambda s: any(p in s for p in _ANG))
-    out["mixte"] = t.apply(lambda s: (any(p in s for p in pos) or any(p in s for p in neg)) and any(p in s for p in neu))
+    out["niee"] = t.apply(lambda s: contient(s, nies))
+    out["anglais"] = t.apply(lambda s: contient(s, _ANG))
+    out["mixte"] = t.apply(lambda s: (contient(s, pos) or contient(s, neg)) and contient(s, neu))
     out["court"] = t.str.split().str.len() <= 2
-    out["inedite"] = t.apply(lambda s: any(p in s for p in PHRASES_RESERVEES))
+    out["inedite"] = t.apply(lambda s: contient(s, PHRASES_RESERVEES))
     return out
 
 

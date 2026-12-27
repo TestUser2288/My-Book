@@ -41,9 +41,9 @@ modele.fit(x_train, y_train, epochs=5, batch_size=128, validation_data=(x_val, y
 Voici la boucle que `entrainer` exécute, réduite à l'essentiel : à chaque **époque** (un passage sur toutes les données), on mélange les exemples, on les découpe en **lots**, et pour chaque lot on enchaîne quatre gestes : remettre les gradients à zéro, calculer la perte, rétropropager, mettre à jour.
 
 ```python
+graine(0)                                                    # avant de créer le modèle
 modele = nn.Sequential(nn.Linear(784, 64), nn.ReLU(), nn.Linear(64, 10))
 optimiseur = torch.optim.Adam(modele.parameters(), lr=3e-3)
-graine(0)
 for epoque in range(3):
     ordre = torch.randperm(len(xt_p))                        # on mélange les exemples
     for debut in range(0, len(ordre), 128):
@@ -55,7 +55,7 @@ for epoque in range(3):
     print(f"époque {epoque + 1} : perte du dernier lot = {perte.item():.3f}")
 ```
 
-Les quatre gestes se retrouvent dans **tous** les programmes d'entraînement PyTorch. Deux oublis classiques : omettre `zero_grad()` (les gradients s'**accumulent** d'un lot à l'autre, et l'entraînement diverge) et évaluer le modèle sans `modele.eval()` ni `torch.no_grad()` (le dropout reste actif, et l'on gaspille de la mémoire à mémoriser un graphe inutile).
+Les quatre gestes se retrouvent dans **tous** les programmes d'entraînement PyTorch. Deux oublis classiques : omettre `zero_grad()` (les gradients s'**accumulent** d'un lot à l'autre, et l'entraînement peut diverger) et évaluer le modèle sans `modele.eval()` ni `torch.no_grad()` (le dropout reste actif, et l'on gaspille de la mémoire à mémoriser un graphe inutile).
 
 ### 1.4.4 Processeur, carte graphique et reproductibilité
 

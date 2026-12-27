@@ -1,6 +1,6 @@
 ## 1.5 ➕ Pour aller plus loin : apprentissage par transfert, vision par ordinateur et OCR
 
-> 🧭 Section optionnelle. Elle montre comment réutiliser un réseau déjà entraîné, panorama les tâches de vision, puis traite un cas concret : lire des factures.
+> 🧭 Section optionnelle. Elle montre comment réutiliser un réseau déjà entraîné, passe en revue les tâches de vision, puis traite un cas concret : lire des factures.
 
 ### 1.5.1 Réutiliser un réseau entraîné : le transfert
 
@@ -73,7 +73,7 @@ figure : ch01-transfert.png
 | 1 000 | 86,8 % | 91,9 % | 91,3 % |
 | 2 000 | 87,2 % | 94,3 % | 92,5 % |
 
-Trois constats, qu'il faut lire avec la prudence d'un seul jeu de 1 000 images de test (une exactitude vaut à environ ±1 point près) :
+Trois constats, qu'il faut lire avec la prudence d'un seul jeu de 1 000 images de test (l'erreur-type d'une exactitude y est d'environ 1 point, un peu plus quand l'exactitude est faible) :
 
 1. **Avec très peu d'images (50), aucune approche n'est bonne**, et les caractéristiques d'ImageNet ne sont pas meilleures que les pixels bruts (63,6 % contre 65,2 %).
 2. **Avec plus d'images, ResNet gelé devance la régression sur les pixels** : de 82,3 % contre 80,0 % à 200 images (un écart encore à peine plus grand que l'incertitude), à 91,3 % contre 86,8 % à 1 000 images. Ses 512 caractéristiques (contours, courbes) sont plus informatives que les pixels isolés, **même sans avoir jamais vu un chiffre**.
@@ -107,7 +107,7 @@ police = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 2
 rng_ocr = np.random.default_rng(0)
 def facture(i):
     lignes = [f"FACTURE N° 2025-{i:04d}", f"Date : {int(rng_ocr.integers(1, 28)):02d}/{int(rng_ocr.integers(1, 13)):02d}/2025", f"Client : Ville {chr(65 + int(rng_ocr.integers(0, 8)))}",
-              f"Article {rng_ocr.choice(['A', 'B', 'C', 'D'])}{int(rng_ocr.integers(1, 9))} x{int(rng_ocr.integers(1, 4))}   {rng_ocr.uniform(5, 120):.2f} €", f"TOTAL TTC : {rng_ocr.uniform(20, 400):.2f} €"]
+              f"Article {rng_ocr.choice(['A', 'B', 'C', 'D'])}{int(rng_ocr.integers(1, 9))} x{int(rng_ocr.integers(1, 4))}   {rng_ocr.uniform(5, 120):.2f} $", f"TOTAL TTC : {rng_ocr.uniform(20, 400):.2f} $"]
     im = Image.new("L", (620, 200), 255); dr = ImageDraw.Draw(im)
     for k, l in enumerate(lignes): dr.text((15, 10 + 36 * k), l, font=police, fill=0)
     return im, "\n".join(lignes)
@@ -171,10 +171,10 @@ for lu_l, vrai_l in zip(lu_demo.split("\n"), vrai_demo.split("\n")):
 ```
 <!--sortie-->
 ```text
-lu   : Article C8 x3 67.52€
-vrai : Article C8 x3   67.52 €
-lu   : TOTAL TIC : 375.33 €
-vrai : TOTAL TTC : 375.33 €
+lu   : Article C8 x3 67.52$
+vrai : Article C8 x3   67.52 $
+lu   : TOTAL TIC : 375.33 $
+vrai : TOTAL TTC : 375.33 $
 ```
 
 Sur cette facture, la distance d'édition est de 4 pour 100 caractères vrais : un CER de **0,040**. Le calcul à la main est identique à celui de la bibliothèque `rapidfuzz` sur les quatre paires de contrôle (vérification : `True`).
@@ -212,20 +212,20 @@ style.save(fig, "ch01-ocr.png")
 ```
 <!--sortie-->
 ```text
-NUM ocr_propre_brut 0.03248812381238124
-NUM ocr_propre_pre 0.023763126312631264
-NUM ocr_propre_mieux 6
-NUM ocr_bruit_brut 0.051301505150515056
-NUM ocr_bruit_pre 0.046313881388138814
-NUM ocr_bruit_mieux 3
-NUM ocr_rotation_brut 0.06622624762476248
-NUM ocr_rotation_pre 0.057513626362636266
-NUM ocr_rotation_mieux 4
-NUM ocr_basse_brut 0.15245349534953498
-NUM ocr_basse_pre 0.2461926192619262
+NUM ocr_propre_brut 0.02126312631263126
+NUM ocr_propre_pre 0.022500500050005
+NUM ocr_propre_mieux 1
+NUM ocr_bruit_brut 0.05878912891289129
+NUM ocr_bruit_pre 0.05256388138813882
+NUM ocr_bruit_mieux 5
+NUM ocr_rotation_brut 0.06621387138713872
+NUM ocr_rotation_pre 0.05126362636263626
+NUM ocr_rotation_mieux 5
+NUM ocr_basse_brut 0.188754500450045
+NUM ocr_basse_pre 0.27498099809981
 NUM ocr_basse_mieux 0
-NUM ocr_flou_brut 0.22863861386138618
-NUM ocr_flou_pre 0.36003375337533755
+NUM ocr_flou_brut 0.2386262376237624
+NUM ocr_flou_pre 0.37123399839983995
 NUM ocr_flou_mieux 1
 figure : ch01-ocr.png
 ```
@@ -234,13 +234,13 @@ figure : ch01-ocr.png
 
 | Condition | CER, image brute | CER, après prétraitement | Factures améliorées (sur 8) |
 |---|---|---|---|
-| Propre | 0,032 | 0,024 | 6 |
-| Bruit | 0,051 | 0,046 | 3 |
-| Inclinée de 4° | 0,066 | 0,058 | 4 |
-| Basse résolution | 0,152 | 0,246 | 0 |
-| Floue | 0,229 | 0,360 | 1 |
+| Propre | 0,021 | 0,023 | 1 |
+| Bruit | 0,059 | 0,053 | 5 |
+| Inclinée de 4° | 0,066 | 0,051 | 5 |
+| Basse résolution | 0,189 | 0,275 | 0 |
+| Floue | 0,239 | 0,371 | 1 |
 
-La leçon est contrintuitive : **le prétraitement n'est pas une recette universelle**. Il aide un peu sur l'image propre et inclinée, mais **dégrade** la lecture quand l'image est floue ou de basse résolution (0,229 → 0,360 et 0,152 → 0,246) : la binarisation par seuil détruit les niveaux de gris dont le moteur avait besoin pour deviner les caractères flous. Avec seulement 8 factures, les écarts fins sont fragiles ; ce qui est solide est le **sens** des grandes différences (le flou et la basse résolution coûtent bien plus cher que le bruit modéré ou l'inclinaison).
+La leçon est contrintuitive : **le prétraitement n'est pas une recette universelle**. Il aide un peu sur l'image bruitée ou inclinée, ne change presque rien sur l'image propre, mais **dégrade** la lecture quand l'image est floue ou de basse résolution (0,239 → 0,371 et 0,189 → 0,275) : la binarisation par seuil détruit les niveaux de gris dont le moteur avait besoin pour deviner les caractères flous. Avec seulement 8 factures, les écarts fins sont fragiles ; ce qui est solide est le **sens** des grandes différences (le flou et la basse résolution coûtent bien plus cher que le bruit modéré ou l'inclinaison).
 
 > 💡 **Le bon réflexe en OCR.** (1) Mesurez le CER sur des **documents représentatifs** avant et après chaque étape ; (2) corrigez d'abord la **qualité de capture** (résolution, éclairage, cadrage) plutôt que de réparer ensuite ; (3) ajoutez des **contrôles métier** (un total doit être la somme des lignes ; une date doit exister) ; (4) gardez un humain pour les cas douteux. Les erreurs de lecture les plus coûteuses (un `0` lu `O` dans un montant) ne sont pas celles que le CER pénalise le plus.
 

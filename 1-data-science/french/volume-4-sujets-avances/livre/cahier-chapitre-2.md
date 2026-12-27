@@ -86,7 +86,7 @@ print("exactitude (TF-IDF de zéro, mots seuls) :", round(m0.score(X_te, te["y"]
 exactitude (TF-IDF de zéro, mots seuls) : 0.942
 ```
 
-**Étape 4 — Le cosinus entre deux avis.** Les deux avis les plus proches d'un avis donné, parmi les 500 premiers du jeu d'entraînement.
+**Étape 4 — Le cosinus entre deux avis.** L'avis le plus proche d'un avis donné, parmi les 500 premiers du jeu d'entraînement.
 
 ```python
 def cos(a, b):
@@ -130,12 +130,13 @@ for i in faux[:6]:
    p(positif)=0.89  attendu=0  Je regrette amèrement d'avoir commandé.
 ```
 
-**Étape 2 — La part de mots inconnus.** Pour chaque phrase, la proportion de ses mots absents du vocabulaire appris ; on compare les phrases bien et mal classées (l'hypothèse naturelle : les erreurs viennent des mots inconnus).
+**Étape 2 — La part de mots inconnus.** Pour chaque phrase, découpée comme le fait le modèle, la proportion de ses mots absents du vocabulaire appris ; on compare les phrases bien et mal classées (l'hypothèse naturelle : les erreurs viennent des mots inconnus).
 
 ```python
 connus = set(vec.vocabulary_)
+decouper_mots = vec.build_tokenizer()                       # le découpage du modèle : « c'est » donne « est »
 def part_inconnue(s):
-    j = O.tokeniser(s)
+    j = decouper_mots(s.lower())
     return np.mean([w not in connus for w in j]) if j else 0.0
 inc = np.array([part_inconnue(s) for s in O.SONDES])
 ok = np.ones(len(O.SONDES), bool); ok[faux] = False
@@ -143,7 +144,7 @@ print("part moyenne de mots inconnus : phrases justes", round(inc[ok].mean(), 3)
 ```
 <!--sortie-->
 ```text
-part moyenne de mots inconnus : phrases justes 0.411 | phrases fausses 0.385
+part moyenne de mots inconnus : phrases justes 0.372 | phrases fausses 0.328
 ```
 
 **Étape 3 — Vos propres phrases.** Écrivez six phrases (3 positives, 3 négatives) qui n'emploient **aucun** gabarit du corpus, et testez la référence dessus.
@@ -166,7 +167,7 @@ p(positif)=0.67  attendu=0  Le vendeur n'a jamais répondu à mes relances.
 p(positif)=0.47  attendu=0  Article arrivé fendu, c'est inadmissible.
 ```
 
-La part de mots inconnus est **élevée partout** (environ 40 % des mots, que la phrase soit bien ou mal classée) : elle ne suffit donc pas à expliquer les erreurs. Ce qui compte est le **signe** porté par les quelques mots connus, souvent ambigus (« rien », « colis », « pas »). Sur les six phrases que nous avons écrites, la référence se trompe dans la moitié des cas : elle n'a mémorisé que le vocabulaire et les tournures du corpus.
+La part de mots inconnus est **élevée partout** (environ un tiers des mots, que la phrase soit bien ou mal classée) : elle ne suffit donc pas à expliquer les erreurs. Ce qui compte est le **signe** porté par les quelques mots connus, souvent ambigus (« rien », « colis », « pas »). Sur les six phrases que nous avons écrites, la référence se trompe dans la moitié des cas : elle n'a mémorisé que le vocabulaire et les tournures du corpus.
 
 *Pour aller plus loin.* Étendez votre jeu à 30 phrases et calculez l'incertitude de l'exactitude : l'écart-type d'une proportion est $\sqrt{p(1-p)/n}$.
 
@@ -503,10 +504,10 @@ Sur ce sous-corpus, TF-IDF est **devant** (environ 0,60 contre 0,49), alors que 
 
 ```python
 BASE = ["Les retours sont acceptés pendant 14 jours après la réception, avec le produit dans son emballage d'origine.",
-        "Les frais de port sont offerts à partir de 60 € d'achat ; en dessous, ils s'élèvent à 5,90 €.",
+        "Les frais de port sont offerts à partir de 60 $ d'achat ; en dessous, ils s'élèvent à 5,90 $.",
         "Le service client répond du lundi au vendredi, de 9 h à 17 h, par courriel ou par téléphone.",
         "Le remboursement est effectué sous 7 jours ouvrés après réception du retour, sur le moyen de paiement d'origine.",
-        "La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 €.",
+        "La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 $.",
         "Un produit endommagé à la réception est remplacé gratuitement si la réclamation est faite sous 48 heures avec une photo.",
         "Les cartes cadeaux sont valables un an et ne sont pas remboursables.",
         "Le produit A est garanti deux ans contre les défauts de fabrication."]
@@ -558,13 +559,13 @@ print("score de la question hors base    :", meilleur[8].round(2))
 ```
 <!--sortie-->
 ```text
-scores des questions avec réponse : [0.42 0.6  0.45 0.66 0.41 0.05 0.61 0.69]
-score de la question hors base    : 0.38
+scores des questions avec réponse : [0.42 0.59 0.45 0.66 0.41 0.05 0.61 0.69]
+score de la question hors base    : 0.41
 ```
 
-Le passage attendu est en première position pour 6 questions sur 8 et dans les trois premiers pour les 8 : fournir **trois** passages plutôt qu'un rattrape les erreurs de recherche. La question hors base a un score **dans la plage des questions avec réponse** (0,38, entre 0,05 et 0,69) : aucun seuil ne sépare proprement les deux cas, et un modèle de génération à qui l'on fournirait ce passage pourrait **inventer** une réponse. D'où les citations et les tests de refus du livre (section 2.5.3).
+Le passage attendu est en première position pour 6 questions sur 8 et dans les trois premiers pour les 8 : fournir **trois** passages plutôt qu'un rattrape les erreurs de recherche. La question hors base a un score **dans la plage des questions avec réponse** (0,41, entre 0,05 et 0,69) : aucun seuil ne sépare proprement les deux cas, et un modèle de génération à qui l'on fournirait ce passage pourrait **inventer** une réponse. D'où les citations et les tests de refus du livre (section 2.5.3).
 
-*Pour aller plus loin.* Branchez un modèle de génération (SmolLM2, voir le livre) sur `construire_prompt`, et évaluez, sur les neuf questions, la part de réponses correctes **et** la part de refus justifiés.
+*Pour aller plus loin.* Donnez la sortie de `construire_prompt` à un modèle de génération (SmolLM2, voir le livre), et évaluez, sur les neuf questions, la part de réponses correctes **et** la part de refus justifiés.
 
 ## Exercices
 
@@ -584,7 +585,7 @@ Soit trois documents « alpha beta », « alpha gamma » et « alpha delta ». C
 
 ### Exercice 2.4 ⭐⭐ — Les mots inconnus (section 2.1.5)
 
-Parmi les 48 phrases hors gabarit, quelle proportion de **mots** (jetons) est absente du vocabulaire de la référence ? Cette proportion est-elle plus élevée pour les phrases mal classées que pour les phrases bien classées ? Que concluez-vous sur l'explication « les erreurs viennent des mots inconnus » ?
+Parmi les 48 phrases hors gabarit, quelle proportion de **mots** est absente du vocabulaire de la référence (avec le découpage du modèle, `vec.build_tokenizer()`) ? Cette proportion est-elle plus élevée pour les phrases mal classées que pour les phrases bien classées ? Que concluez-vous sur l'explication « les erreurs viennent des mots inconnus » ?
 
 ### Exercice 2.5 ⭐⭐ — Une attention à deux jetons (section 2.2.2)
 
@@ -610,7 +611,7 @@ Des scores $z=(2,\,1,\,0)$. Calculez les probabilités du softmax pour $T=1$, $T
 
 ### Exercice 2.10 ⭐⭐ — Top-k contre top-p (section 2.3.4)
 
-Deux distributions sur dix jetons : (a) $(0{,}91,\,0{,}02,\,0{,}01,\dots)$ où la masse restante est répartie sur les neuf autres ; (b) quasi uniforme (0,1 chacun). Pour chacune, combien de jetons retiennent le top-k avec $k=5$ et le top-p avec $p=0{,}85$ ? Quel est le défaut du top-k que cela illustre ?
+Deux distributions sur dix jetons : (a) $(0{,}91,\,0{,}01,\,0{,}01,\dots)$ où la masse restante est répartie également sur les neuf autres ; (b) quasi uniforme (0,1 chacun). Pour chacune, combien de jetons retiennent le top-k avec $k=5$ et le top-p avec $p=0{,}85$ ? Quel est le défaut du top-k que cela illustre ?
 
 ### Exercice 2.11 ⭐⭐ — Le BPE à la main (section 2.3.2)
 
@@ -689,18 +690,20 @@ print(dict(zip(tv.get_feature_names_out(), tv.idf_.round(3))), "| à la main :",
 
 ### Corrigé 2.4
 
-La part de mots inconnus est **voisine** pour les phrases bien et mal classées (environ 40 % dans les deux cas, un peu moins pour les phrases fausses). L'hypothèse « les erreurs viennent des mots inconnus » ne tient donc pas telle quelle : *toutes* les phrases hors gabarit contiennent beaucoup de mots inconnus ; la phrase est bien classée quand les quelques mots connus portent le bon signe, et mal classée quand ils sont ambigus. Une hypothèse se **teste**, elle ne se suppose pas.
+Sur l'ensemble des phrases, 34 % des mots sont inconnus, et cette part est **voisine** pour les phrases bien et mal classées (environ un tiers dans les deux cas, un peu moins pour les phrases fausses). L'hypothèse « les erreurs viennent des mots inconnus » ne tient donc pas telle quelle : les phrases bien classées contiennent, elles aussi, beaucoup de mots inconnus ; la phrase est bien classée quand les quelques mots connus portent le bon signe, et mal classée quand ils sont ambigus. Une hypothèse se **teste**, elle ne se suppose pas.
 
 ```python
 connus = set(vec.vocabulary_)
 p = modele.predict_proba(vec.transform(O.SONDES))[:, 1]
 juste = (p > 0.5) == O.Y_SONDES
-inc = np.array([np.mean([w not in connus for w in O.tokeniser(s)]) for s in O.SONDES])
-print("part de mots inconnus : phrases justes", inc[juste].mean().round(3), "| phrases fausses", inc[~juste].mean().round(3))
+decouper_mots = vec.build_tokenizer()
+inc = np.array([np.mean([w not in connus for w in decouper_mots(s.lower())]) for s in O.SONDES])
+ens = np.mean([w not in connus for s in O.SONDES for w in decouper_mots(s.lower())])
+print("part de mots inconnus : ensemble", ens.round(3), "| phrases justes", inc[juste].mean().round(3), "| phrases fausses", inc[~juste].mean().round(3))
 ```
 <!--sortie-->
 ```text
-part de mots inconnus : phrases justes 0.411 | phrases fausses 0.385
+part de mots inconnus : ensemble 0.341 | phrases justes 0.372 | phrases fausses 0.328
 ```
 
 ### Corrigé 2.5
@@ -827,25 +830,27 @@ print({k: round(pert[:k].mean(), 3) for k in (3, 5, 10)}, "| rappel@5 :", pert[:
 
 ### Corrigé 2.13
 
-Le vocabulaire grandit **moins vite** que le nombre d'avis (200 formes à 100 avis, 659 à 8 000 : loi de Heaps). Sur ce corpus de gabarits, déjà normalisé, les minuscules et la racinisation ne le réduisent presque pas (659 → 655) ; sur un vrai corpus, l'écart serait bien plus grand. Dans une langue qui accole articles, conjonctions et pronoms aux mots, chaque mot de base apparaît sous de nombreuses formes de surface rares : la **courbe monte plus vite et ne se stabilise pas**, d'où un vocabulaire plus grand, davantage de mots inconnus, et la nécessité de normaliser ou de passer à des sous-mots.
+Le vocabulaire grandit **moins vite** que le nombre d'avis (228 formes à 100 avis, 717 à 8 000 : loi de Heaps). Sur ce corpus de gabarits, les minuscules réunissent surtout les mots de début de phrase et leur forme courante (717 → 659), et la racinisation ne réduit presque plus rien (659 → 655) ; sur un vrai corpus, l'écart serait bien plus grand. Dans une langue qui accole articles, conjonctions et pronoms aux mots, chaque mot de base apparaît sous de nombreuses formes de surface rares : la **courbe monte plus vite et ne se stabilise pas**, d'où un vocabulaire plus grand, davantage de mots inconnus, et la nécessité de normaliser ou de passer à des sous-mots.
 
 ```python
+import re
+formes = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?|[!?]")           # même découpage que O.tokeniser, mais en gardant les majuscules
 rng = np.random.default_rng(0)
 ordre = rng.permutation(len(avis))
 def croissance(f):
     sortie = {}
     for n in (100, 500, 2000, 8000):
-        sortie[n] = len({f(w) for i in ordre[:n] for w in O.tokeniser(avis["texte"].iloc[i])})
+        sortie[n] = len({f(w) for i in ordre[:n] for w in formes.findall(avis["texte"].iloc[i])})
     return sortie
-print(pd.DataFrame({"formes de surface": croissance(lambda w: w), "minuscules": croissance(lambda w: w.lower()), "racinisation": croissance(racine)}).to_string())
+print(pd.DataFrame({"formes de surface": croissance(lambda w: w), "minuscules": croissance(lambda w: w.lower()), "racinisation": croissance(lambda w: racine(w.lower()))}).to_string())
 ```
 <!--sortie-->
 ```text
       formes de surface  minuscules  racinisation
-100                 200         200           200
-500                 297         297           295
-2000                406         406           404
-8000                659         659           655
+100                 228         200           200
+500                 339         297           295
+2000                452         406           404
+8000                717         659           655
 ```
 
 ### Corrigé 2.14

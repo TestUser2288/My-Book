@@ -196,7 +196,7 @@ print(con.round(3).to_string(index=False))
 Les deux scénarios racontent **des histoires opposées**.
 
 - Quand la **population change**, le PSI de la part d'achats en promotion monte de 0,02 à 0,79 en quatre semaines : l'alarme est franche. Mais **l'AUC ne bouge presque pas** (0,876 puis 0,857) : le modèle a appris une relation qui reste vraie, il l'applique à des clients différents. La dérive est réelle mais **sans conséquence grave** ; ré-entraîner ne s'impose pas, il faut surtout surveiller.
-- Quand le **concept change**, le PSI reste à 0,02, 0,0 : **aucune alarme sur les entrées**. L'estimation sans étiquettes annonce toujours une précision d'environ 63 %, alors que la précision réelle de la semaine 4 est de 10 % et que l'AUC passe de 0,876 à 0,776. C'est l'angle mort de la surveillance par les entrées : **la dérive la plus coûteuse est justement celle qu'elle ne voit pas**.
+- Quand le **concept change**, le PSI reste sous 0,03 : **aucune alarme sur les entrées**. L'estimation sans étiquettes annonce toujours une précision d'environ 63 %, alors que la précision réelle de la semaine 4 est de 10 % et que l'AUC passe de 0,876 à 0,776. C'est l'angle mort de la surveillance par les entrées : **la dérive la plus coûteuse est justement celle qu'elle ne voit pas**.
 
 ```python hide
 fig, axes = plt.subplots(1, 3, figsize=(12.4, 3.9))
@@ -235,31 +235,53 @@ Constater la dérive n'est que la moitié du travail. Avant de ré-entraîner, o
 | **Déclenchée** | quand la performance mesurée ou estimée tombe sous un seuil, ou qu'un PSI majeur touche une variable importante | réagit à ce qui compte | exige une bonne supervision (4.3) et des seuils réglés |
 | **Continue** | mise à jour progressive du modèle à chaque nouveau lot | s'adapte vite | risque d'instabilité, plus difficile à tester |
 
-Un ré-entraînement reste un **nouveau modèle** : il repasse par la porte de qualité de 4.6 et par un déploiement progressif (4.2). Testons sur le scénario de dérive du concept : le modèle gelé (appris sur les données d'origine) est comparé à deux versions ré-entraînées avec les étiquettes **arrivées entre-temps** (semaines 2 et 3), toutes évaluées sur la semaine 4.
+Un ré-entraînement reste un **nouveau modèle** : il repasse par la porte de qualité de 4.6 et par un déploiement progressif (4.2). Testons sur le scénario de dérive du concept : le modèle gelé (appris sur les données d'origine) est comparé à deux versions ré-entraînées avec les étiquettes **arrivées entre-temps** (semaines 2 et 3), toutes évaluées sur la semaine 4, puis sur des clients qu'aucune n'a jamais vus.
 
 ```python hide
-Xs, ys = [], []
+Xs, ys, vus = [], [], np.zeros(len(Xpool), dtype=bool)
 for k in (2, 3):
     Xw, yw = semaine(d, v2, k, "concept"); Xs.append(Xw); ys.append(yw)
+def tirage(k):                                                      # les clients tirés par semaine(..., k, "concept")
+    idx = np.random.default_rng(100 + k).choice(len(Xpool), 800, p=np.full(len(Xpool), 1 / len(Xpool)))
+    assert semaine(d, v2, k, "concept")[0].equals(Xpool.iloc[idx].reset_index(drop=True))
+    return idx
+vus[np.concatenate([tirage(2), tirage(3)])] = True
 X4, y4 = semaine(d, v2, 4, "concept")
 d_plus = dict(d, Xtr=pd.concat([d["Xtr"]] + Xs), ytr=pd.Series(np.concatenate([d["ytr"].to_numpy()] + ys)))
 d_seul = dict(d, Xtr=pd.concat(Xs).reset_index(drop=True), ytr=pd.Series(np.concatenate(ys)))
 v2_plus, v2_seul = modele_v2(d_plus), modele_v2(d_seul)
-auc_gele, auc_plus, auc_seul = (roc_auc_score(y4, m.predict_proba(X4)[:, 1]) for m in (v2, v2_plus, v2_seul))
-sig_ancien = v2.predict_proba(X4)[:, 1] >= 0.30
-score_ancien, score_plus = v2.predict_proba(X4)[sig_ancien, 1].mean(), v2_plus.predict_proba(X4)[sig_ancien, 1].mean()
+modeles = (v2, v2_plus, v2_seul)
+auc_gele, auc_plus, auc_seul = (roc_auc_score(y4, m.predict_proba(X4)[:, 1]) for m in modeles)
+# évaluation honnête : clients du réservoir absents des semaines 2 et 3, même campagne qu'en semaine 4 (moyenne de 200 tirages)
+s_neufs, y_neufs = [m.predict_proba(Xpool[~vus])[:, 1] for m in modeles], d["ypool"][~vus]
+sig_ancien = s_neufs[0] >= 0.30
+aucs = []
+for g in range(200):
+    y_c = y_neufs.copy(); y_c[sig_ancien & (np.random.default_rng(g).random(len(y_c)) < 0.75)] = 0
+    aucs.append([roc_auc_score(y_c, s) for s in s_neufs])
+neuf_gele, neuf_plus, neuf_seul = np.mean(aucs, axis=0)
+score_ancien, score_plus, score_seul = (s[sig_ancien].mean() for s in s_neufs)
 NUM("auc_gele", round(auc_gele, 3)); NUM("auc_plus", round(auc_plus, 3)); NUM("auc_seul", round(auc_seul, 3))
-NUM("score_ancien", round(100 * score_ancien)); NUM("score_plus", round(100 * score_plus))
-assert auc_plus > auc_gele and auc_seul > auc_gele and score_plus < score_ancien
-tab_retrain = pd.DataFrame({"modèle": ["gelé (données d'origine)", "ré-entraîné : origine + semaines 2-3", "ré-entraîné : semaines 2-3 seules"], "AUC semaine 4": [auc_gele, auc_plus, auc_seul]})
+NUM("n_deja_vus", int(vus[tirage(4)].sum())); NUM("n_neufs", int((~vus).sum()))
+NUM("neuf_gele", round(neuf_gele, 3)); NUM("neuf_plus", round(neuf_plus, 3)); NUM("neuf_seul", round(neuf_seul, 3))
+NUM("score_ancien", round(100 * score_ancien)); NUM("score_plus", round(100 * score_plus)); NUM("score_seul", round(100 * score_seul))
+assert auc_plus > auc_gele and auc_seul > auc_gele and neuf_seul < neuf_gele < neuf_plus < neuf_gele + 0.03 and score_seul < 0.30 < score_plus < score_ancien
+tab_retrain = pd.DataFrame({"modèle": ["gelé (données d'origine)", "ré-entraîné : origine + semaines 2-3", "ré-entraîné : semaines 2-3 seules"],
+                            "AUC semaine 4": [auc_gele, auc_plus, auc_seul], "AUC clients jamais vus": [neuf_gele, neuf_plus, neuf_seul]})
 ```
 <!--sortie-->
 ```text
 NUM auc_gele 0.776
 NUM auc_plus 0.891
 NUM auc_seul 0.909
-NUM score_ancien 63
-NUM score_plus 48
+NUM n_deja_vus 389
+NUM n_neufs 1248
+NUM neuf_gele 0.768
+NUM neuf_plus 0.782
+NUM neuf_seul 0.745
+NUM score_ancien 59
+NUM score_plus 52
+NUM score_seul 23
 ```
 
 ```python hide-code
@@ -267,13 +289,15 @@ print(tab_retrain.round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-                              modèle  AUC semaine 4
-            gelé (données d'origine)          0.776
-ré-entraîné : origine + semaines 2-3          0.891
-   ré-entraîné : semaines 2-3 seules          0.909
+                              modèle  AUC semaine 4  AUC clients jamais vus
+            gelé (données d'origine)          0.776                   0.768
+ré-entraîné : origine + semaines 2-3          0.891                   0.782
+   ré-entraîné : semaines 2-3 seules          0.909                   0.745
 ```
 
-Le ré-entraînement fait remonter l'AUC de 0,776 à 0,891 (ou 0,909 avec les seules semaines récentes). **Il faut pourtant se méfier de ce succès.** Les étiquettes de ces semaines sont celles que **la campagne de rétention a modifiées** : les clients que l'ancien modèle signalait ont été retenus, donc étiquetés « n'a pas résilié ». Le nouveau modèle apprend à reconnaître ce motif : le score moyen des clients que l'ancien modèle signalait passe de 63 % à 48 % sous le nouveau. Il prédit donc **ce qui s'est passé après la campagne**, pas **qui risque de partir en l'absence de campagne**. Utilisé pour cibler la rétention, il cesserait de désigner justement les clients que l'on veut retenir : c'est une **boucle de rétroaction**.
+À première vue, le ré-entraînement fait remonter l'AUC de 0,776 à 0,891 (ou 0,909 avec les seules semaines récentes). **Ce succès est une illusion**, et c'est encore une fuite d'information : les quatre semaines sont tirées du même réservoir, et 389 des 800 lignes de la semaine 4 concernent des clients **déjà présents, avec leur étiquette, dans les semaines 2 et 3**. Les modèles ré-entraînés les ont mémorisés. La dernière colonne refait la mesure sur les 1 248 clients du réservoir qu'ils n'ont jamais vus, soumis à la même campagne (moyenne de 200 tirages) : le gain fond à presque rien (de 0,768 à 0,782), et le modèle appris sur les seules semaines récentes, avec 1 600 lignes, ne fait **pas mieux** que l'ancien (0,745 ici ; en répétant l'expérience sur 30 autres tirages, les deux font à peu près jeu égal). En production, où les mêmes clients reviennent d'une semaine à l'autre, on évalue donc toujours un ré-entraînement sur des clients qu'il n'a pas vus.
+
+**Il y a une seconde raison de se méfier.** Les étiquettes de ces semaines sont celles que **la campagne de rétention a modifiées** : les clients que l'ancien modèle signalait ont été retenus, donc étiquetés « n'a pas résilié ». Le nouveau modèle apprend à reconnaître ce motif : parmi les clients jamais vus que l'ancien modèle signalait, le score moyen passe de 59 % à 52 % avec les données d'origine et les semaines récentes, et à 23 % avec les seules semaines récentes, sous le seuil de 30 % qui déclenche la relance. Plus les données récentes pèsent, plus le modèle prédit **ce qui s'est passé après la campagne**, et non **qui risque de partir en l'absence de campagne**. Utilisé pour cibler la rétention, il cesserait de désigner justement les clients que l'on veut retenir : c'est une **boucle de rétroaction**.
 
 > ⚠️ **Piège.** Quand le modèle déclenche une action qui modifie le résultat, les étiquettes collectées ensuite ne mesurent plus le risque d'origine. Le remède classique est de **réserver au hasard un petit groupe témoin** (par exemple 5 %) qui ne reçoit jamais l'action, et de n'utiliser que lui pour mesurer la performance réelle et ré-entraîner. C'est le raisonnement causal du volume II, chapitre 7 : on cherche l'effet de la relance, et pas seulement la prédiction de l'issue observée.
 

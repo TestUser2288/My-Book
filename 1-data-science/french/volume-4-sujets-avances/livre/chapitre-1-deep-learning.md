@@ -134,7 +134,7 @@ Les bibliothèques (PyTorch, TensorFlow) font exactement ce calcul, sur des mill
 
 ### 1.1.6 Quand les gradients disparaissent (ou explosent)
 
-Dans la passe arrière, le signal d'erreur est **multiplié** à chaque couche par une dérivée d'activation et par un poids. Avec $L$ couches, il subit environ $L$ multiplications. Pour la sigmoïde, dont la dérivée vaut au plus $0{,}25$, le signal est au plus divisé par 4 à chaque couche : au bout de 10 couches, par plus d'un million. Les premières couches **n'apprennent presque plus** : c'est le problème des **gradients qui disparaissent** (*vanishing gradients*). À l'inverse, des poids trop grands les font **exploser**.
+Dans la passe arrière, le signal d'erreur est **multiplié** à chaque couche par une dérivée d'activation et par un poids. Avec $L$ couches, il subit environ $L$ multiplications. Pour la sigmoïde, dont la dérivée vaut au plus $0{,}25$, le signal est divisé par au moins 4 à chaque couche (sauf si de grands poids le compensent) : au bout de 10 couches, par plus d'un million. Les premières couches **n'apprennent presque plus** : c'est le problème des **gradients qui disparaissent** (*vanishing gradients*). À l'inverse, des poids trop grands les font **exploser**.
 
 
 ![Norme du gradient dans chacune des 10 couches d'un réseau profond (échelle logarithmique). Avec la sigmoïde, la première couche reçoit un signal environ un milliard de fois plus faible que la dernière.](figures/ch01-gradients-profondeur.png)
@@ -181,7 +181,7 @@ Pour **voir** le surapprentissage, il faut peu de données. Entraînons un rése
 | dropout (0,5) | 100,0 % | 90,1 % ± 0,3 |
 | arrêt précoce | 100,0 % | 89,0 % ± 0,2 |
 
-Le réseau sans régularisation apprend les 1 000 images par cœur (100,0 % en entraînement) mais n'en généralise que 89,1 %. Le **dropout** est ici la variante la plus utile : il gagne 1,0 point(s) de validation, soit nettement plus que l'écart-type entre graines (de l'ordre de 0,1 à 0,3 point). La décroissance des poids avec ce coefficient (0,01) **fait perdre** 0,8 point : un coefficient trop fort bride le réseau, et il faudrait le régler. L'arrêt précoce ne change rien de mesurable ici. Retenez deux choses : l'effet d'une régularisation dépend de son **réglage** et du problème, et il faut le **mesurer sur plusieurs graines** avant de proclamer qu'une astuce « marche ».
+Le réseau sans régularisation apprend les 1 000 images par cœur (100,0 % en entraînement) mais n'en généralise que 89,1 %. Le **dropout** est ici la variante la plus utile : il gagne 1,0 point de validation, soit nettement plus que l'écart-type entre graines (de l'ordre de 0,1 à 0,3 point). La décroissance des poids avec ce coefficient (0,01) **fait perdre** 0,8 point : un coefficient trop fort bride le réseau, et il faudrait le régler. L'arrêt précoce ne change rien de mesurable ici. Retenez deux choses : l'effet d'une régularisation dépend de son **réglage** et du problème, et il faut le **mesurer sur plusieurs graines** avant de proclamer qu'une astuce « marche ».
 
 ### 1.1.9 Ce que savent faire les réseaux, et ce qu'ils coûtent
 
@@ -208,7 +208,7 @@ La fonction `entrainer` contient la boucle d'entraînement ; nous la détaillero
 | Boosting (LightGBM, 100 arbres) | 95,0 % |
 | Réseau dense 784-128-64-10 (109 386 paramètres) | 94,5 % |
 
-> ⚠️ **Le réseau ne « bat » pas le boosting ici.** Un perceptron multicouche entraîné sur 8 000 images obtient à peu près le score d'un boosting bien réglé. L'avantage du deep learning sur les images ne vient pas des couches *denses*, mais des couches **convolutives** de la section suivante, qui exploitent la structure de l'image. Un réseau dense traite les 784 pixels comme 784 colonnes indépendantes, comme le ferait un boosting.
+> ⚠️ **Le réseau ne « bat » pas le boosting ici.** Un perceptron multicouche entraîné sur 8 000 images obtient à peu près le score d'un boosting laissé à ses réglages par défaut. L'avantage du deep learning sur les images ne vient pas des couches *denses*, mais des couches **convolutives** de la section suivante, qui exploitent la structure de l'image. Un réseau dense traite les 784 pixels comme 784 colonnes indépendantes, comme le ferait un boosting.
 
 > ✅ **À retenir.**
 > - Un **neurone** = somme pondérée + activation ; une **couche** = un produit de matrices ; un réseau = des couches enchaînées ; son nombre de paramètres se compte à la main.
@@ -327,7 +327,7 @@ Le remède le plus répandu est l'**augmentation de données** : on fabrique des
 Les réseaux convolutifs ont connu une succession d'architectures de plus en plus profondes. **LeNet** (1998), pour la reconnaissance de chiffres, ressemble beaucoup au réseau de cette section. **AlexNet** (2012) a remporté une compétition de reconnaissance d'images avec une marge si large qu'elle a lancé la vague actuelle : plus de couches, des ReLU, du dropout et des cartes graphiques. **VGG** (2014) a montré qu'empiler des filtres $3\times3$ suffit. **ResNet** (2015) a introduit les **connexions résiduelles** qui permettent d'entraîner des réseaux de plus de cent couches (nous le réutiliserons en 1.5). Les noms changent ; le principe reste celui de cette section : **des filtres locaux et partagés, empilés**.
 
 > ✅ **À retenir.**
-> - Un réseau dense ignore le voisinage des pixels et compte des centaines de milliers de poids ; un **réseau convolutif** exploite le caractère **local** et **répété** des motifs.
+> - Un réseau dense ignore le voisinage des pixels et compte plus de cent mille poids ; un **réseau convolutif** exploite le caractère **local** et **répété** des motifs.
 > - Une convolution fait glisser un filtre ; la taille de sortie vaut $\lfloor(n+2p-k)/s\rfloor+1$ ; le **pooling** résume et apporte une tolérance aux petits décalages.
 > - Le **partage des paramètres** réduit drastiquement leur nombre ; empiler les couches élargit le **champ réceptif**.
 > - Le suivi des **formes** à chaque couche est le premier outil de débogage.
@@ -348,18 +348,18 @@ $$h_t=\tanh\!\big(W_x\,x_t+W_h\,h_{t-1}+b\big).$$
 
 L'état $h_t$ dépend de l'entrée $x_t$ et de l'état précédent $h_{t-1}$, lui-même fonction de $x_{t-1}$ et de $h_{t-2}$, et ainsi de suite : le réseau a une **mémoire** de toute la suite. Les mêmes poids $W_x$, $W_h$ servent à tous les pas, comme le filtre d'une convolution sert à toutes les positions de l'image.
 
-On **déroule** le réseau dans le temps : il devient un réseau très profond (une couche par pas de temps) dont toutes les couches partagent leurs poids. La rétropropagation de la section 1.1 s'y applique telle quelle ; on l'appelle **rétropropagation dans le temps** (*backpropagation through time*, BPTT). Le gradient de la perte à l'instant $T$ par rapport à un état ancien $h_t$ s'écrit comme un **produit** de $T-t$ facteurs :
+On **déroule** le réseau dans le temps : il devient un réseau très profond (une couche par pas de temps) dont toutes les couches partagent leurs poids. La rétropropagation de la section 1.1 s'y applique telle quelle ; on l'appelle **rétropropagation dans le temps** (*backpropagation through time*, BPTT). Le gradient de l'état à l'instant $T$ par rapport à un état ancien $h_t$ s'écrit comme un **produit** de $T-t$ facteurs :
 
 $$\frac{\partial h_T}{\partial h_t}=\prod_{s=t+1}^{T}\operatorname{diag}\!\big(1-h_s^2\big)\,W_h.$$
 
-C'est exactement la situation des gradients qui disparaissent de la section 1.1.6, mais avec le **même** facteur $W_h$ répété : si ses valeurs propres sont plus petites que 1, le produit s'écrase vers zéro ; si elles sont plus grandes, il explose.
+C'est exactement la situation des gradients qui disparaissent de la section 1.1.6, mais avec le **même** facteur $W_h$ répété : si ses valeurs propres sont plus petites que 1, le produit s'écrase vers zéro ; si elles sont plus grandes, il peut exploser.
 
 ### 1.3.2 Mesurer la disparition du gradient dans le temps
 
 Mesurons-le. Nous construisons un RNN et lui présentons une suite de 60 pas ; nous calculons l'influence de **chaque entrée** $x_t$ sur la dernière sortie (la norme du gradient de la dernière sortie par rapport à $x_t$), puis nous faisons la moyenne géométrique sur 10 initialisations aléatoires.
 
 
-![Influence d'une entrée sur la dernière sortie, selon son ancienneté (échelle logarithmique). Le RNN simple « oublie » en quelques dizaines de pas ; le LSTM dont la porte d'oubli est initialisée à 1 conserve beaucoup mieux la trace.](figures/ch01-gradient-temps.png)
+![Influence d'une entrée sur la dernière sortie, selon son ancienneté (échelle logarithmique). Le RNN simple « oublie » en quelques dizaines de pas ; le LSTM dont le biais de la porte d'oubli est initialisé à 1 conserve beaucoup mieux la trace.](figures/ch01-gradient-temps.png)
 
 Lisons la figure. Pour le RNN simple, l'influence d'une entrée vieille de 10 pas est déjà de $3{,}9\times10^{-4}$, et de $1{,}3\times10^{-17}$ à 59 pas : au-delà d'une vingtaine de pas, le réseau est **aveugle** au passé. Le LSTM n'est pas magique non plus : avec l'initialisation par défaut, il décroît presque aussi vite ($5{,}9\times10^{-14}$ à 59 pas). Sa force vient de sa **conception** (section suivante) combinée à une bonne initialisation : avec un biais de porte d'oubli égal à 1, l'influence à 59 pas est de $8{,}2\times10^{-7}$, soit environ **$6{,}3\times10^{10}$ fois** celle du RNN.
 
@@ -403,7 +403,7 @@ Retour au concret. Le fichier `ventes_quotidiennes.csv` contient trois ans de ve
 Avant tout réseau, il faut des **références** :
 
 - le **naïf saisonnier** : prédire la valeur du même jour de la semaine précédente ;
-- le **boosting sur retards** : un `LightGBM` qui reçoit les 14 derniers jours, ceux d'il y a 21 et 28 jours, le jour de la semaine, le mois et la promotion (nous avons écarté le retard de 364 jours, qui aurait privé le boosting de la moitié de ses données d'entraînement) ;
+- le **boosting sur retards** : un `LightGBM` qui reçoit les 14 derniers jours, ceux d'il y a 21 et 28 jours, le jour de la semaine, le mois, le jour de l'année et la promotion (nous avons écarté le retard de 364 jours, qui aurait privé le boosting de la moitié de ses données d'entraînement) ;
 - un plafond théorique, que seule la simulation autorise : la **prévision parfaite**, qui connaît la structure exacte (rythme, saison, tendance, promotion) et ne se trompe que du bruit irréductible.
 
 Le LSTM reçoit, lui, une **fenêtre** des 28 derniers jours (ventes en logarithme, standardisées, et indicateur de promotion) et, en plus, le calendrier du jour à prédire. Voici le modèle.
@@ -424,9 +424,9 @@ L'état de la **dernière** position résume la fenêtre ; il est concaténé au
 
 ![Les 70 premiers jours de 2025 : ventes réelles et prévisions à un jour. Le naïf saisonnier recopie la semaine précédente, y compris un pic de promotion qui n'a plus lieu (mi-février) ; le LSTM, qui connaît la promotion du jour et le calendrier, ne le recopie pas.](figures/ch01-previsions-ventes.png)
 
-L'erreur est mesurée par l'**erreur absolue moyenne** (MAE, en euros par jour ; le niveau moyen des ventes en 2025 est de 173 €) :
+L'erreur est mesurée par l'**erreur absolue moyenne** (MAE, en dollars par jour ; le niveau moyen des ventes en 2025 est de 173 \$) :
 
-| Méthode | MAE (€/jour) | Erreur relative moyenne |
+| Méthode | MAE (\$/jour) | Erreur relative moyenne |
 |---|---|---|
 | Naïf saisonnier (même jour, semaine précédente) | 27,86 | 16,2 % |
 | Boosting sur retards | 21,76 | 12,2 % |
@@ -435,8 +435,8 @@ L'erreur est mesurée par l'**erreur absolue moyenne** (MAE, en euros par jour ;
 
 Le LSTM fait mieux que les deux références : nettement mieux que le naïf, **bien plus modestement** que le boosting. La lecture doit rester prudente, pour trois raisons.
 
-1. **L'écart au plafond.** La prévision parfaite se trompe encore de 17,55 € par jour : c'est le bruit pur, impossible à prédire. Le LSTM reste au-dessus de ce plancher (écart apparié de 2,88 €, intervalle à 95 % de 1,73 à 4,15) : il récupère une bonne part de l'écart entre le naïf et le plafond, pas la totalité.
-2. **L'incertitude.** Les graines du LSTM donnent des MAE de 20,15 à 20,93. Un **bootstrap par blocs de 7 jours** (sur la moyenne des prévisions des trois graines, de MAE 20,43 € ; on rééchantillonne des semaines entières pour respecter l'autocorrélation) sur la différence des erreurs absolues, jour par jour, donne : boosting moins LSTM = 1,32 € par jour, intervalle à 95 % de 0,34 à 2,50 ; naïf moins LSTM = 7,43 €, de 5,25 à 9,57. Les deux intervalles **excluent zéro** : l'avantage du LSTM est visible sur l'année de test, très net face au naïf, mais **mince** face au boosting (la borne basse est proche de zéro). Il ne garantit pas qu'il en serait de même une autre année, ni avec un boosting mieux réglé.
+1. **L'écart au plafond.** La prévision parfaite se trompe encore de 17,55 \$ par jour : c'est le bruit pur, impossible à prédire. Le LSTM reste au-dessus de ce plancher (écart apparié de 2,88 \$, intervalle à 95 % de 1,73 à 4,15) : il récupère une bonne part de l'écart entre le naïf et le plafond, pas la totalité.
+2. **L'incertitude.** Les graines du LSTM donnent des MAE de 20,15 à 20,93. Un **bootstrap par blocs de 7 jours** (sur la moyenne des prévisions des trois graines, de MAE 20,43 \$ ; on rééchantillonne des semaines entières pour respecter l'autocorrélation) sur la différence des erreurs absolues, jour par jour, donne : boosting moins LSTM = 1,32 \$ par jour, intervalle à 95 % de 0,34 à 2,50 ; naïf moins LSTM = 7,43 \$, de 5,25 à 9,57. Les deux intervalles **excluent zéro** : l'avantage du LSTM est visible sur l'année de test, très net face au naïf, mais **mince** face au boosting (la borne basse est proche de zéro). Il ne garantit pas qu'il en serait de même une autre année, ni avec un boosting mieux réglé.
 3. **La nature des données.** Les ventes sont **simulées** avec une structure régulière (rythme hebdomadaire stable, pic annuel net). Sur des données réelles, plus désordonnées, l'écart entre un bon boosting à retards et un LSTM est souvent bien plus mince ; le boosting, lui, est plus rapide, plus simple à régler et plus facile à expliquer.
 
 > 💡 **Le bon réflexe.** Pour une série temporelle, **commencez par le naïf saisonnier, puis un boosting à retards**. N'adoptez un LSTM que si, sur un découpage temporel rigoureux et plusieurs graines, il bat ces références **de façon convaincante** et que le surcoût (entraînement, surveillance, explication) en vaut la peine. La section 1.6 revient sur les séries temporelles et sur les alternatives modernes.
@@ -493,9 +493,9 @@ modele.fit(x_train, y_train, epochs=5, batch_size=128, validation_data=(x_val, y
 Voici la boucle que `entrainer` exécute, réduite à l'essentiel : à chaque **époque** (un passage sur toutes les données), on mélange les exemples, on les découpe en **lots**, et pour chaque lot on enchaîne quatre gestes : remettre les gradients à zéro, calculer la perte, rétropropager, mettre à jour.
 
 ```python
+graine(0)                                                    # avant de créer le modèle
 modele = nn.Sequential(nn.Linear(784, 64), nn.ReLU(), nn.Linear(64, 10))
 optimiseur = torch.optim.Adam(modele.parameters(), lr=3e-3)
-graine(0)
 for epoque in range(3):
     ordre = torch.randperm(len(xt_p))                        # on mélange les exemples
     for debut in range(0, len(ordre), 128):
@@ -508,12 +508,12 @@ for epoque in range(3):
 ```
 <!--sortie-->
 ```text
-époque 1 : perte du dernier lot = 0.557
-époque 2 : perte du dernier lot = 0.212
-époque 3 : perte du dernier lot = 0.195
+époque 1 : perte du dernier lot = 0.414
+époque 2 : perte du dernier lot = 0.224
+époque 3 : perte du dernier lot = 0.205
 ```
 
-Les quatre gestes se retrouvent dans **tous** les programmes d'entraînement PyTorch. Deux oublis classiques : omettre `zero_grad()` (les gradients s'**accumulent** d'un lot à l'autre, et l'entraînement diverge) et évaluer le modèle sans `modele.eval()` ni `torch.no_grad()` (le dropout reste actif, et l'on gaspille de la mémoire à mémoriser un graphe inutile).
+Les quatre gestes se retrouvent dans **tous** les programmes d'entraînement PyTorch. Deux oublis classiques : omettre `zero_grad()` (les gradients s'**accumulent** d'un lot à l'autre, et l'entraînement peut diverger) et évaluer le modèle sans `modele.eval()` ni `torch.no_grad()` (le dropout reste actif, et l'on gaspille de la mémoire à mémoriser un graphe inutile).
 
 ### 1.4.4 Processeur, carte graphique et reproductibilité
 
@@ -570,7 +570,7 @@ Pour **déployer** un modèle hors de Python (serveur de production, navigateur,
 
 ## 1.5 ➕ Pour aller plus loin : apprentissage par transfert, vision par ordinateur et OCR
 
-> 🧭 Section optionnelle. Elle montre comment réutiliser un réseau déjà entraîné, panorama les tâches de vision, puis traite un cas concret : lire des factures.
+> 🧭 Section optionnelle. Elle montre comment réutiliser un réseau déjà entraîné, passe en revue les tâches de vision, puis traite un cas concret : lire des factures.
 
 ### 1.5.1 Réutiliser un réseau entraîné : le transfert
 
@@ -607,7 +607,7 @@ Les images de MNIST sont en niveaux de gris de $28\times28$ ; ResNet attend des 
 | 1 000 | 86,8 % | 91,9 % | 91,3 % |
 | 2 000 | 87,2 % | 94,3 % | 92,5 % |
 
-Trois constats, qu'il faut lire avec la prudence d'un seul jeu de 1 000 images de test (une exactitude vaut à environ ±1 point près) :
+Trois constats, qu'il faut lire avec la prudence d'un seul jeu de 1 000 images de test (l'erreur-type d'une exactitude y est d'environ 1 point, un peu plus quand l'exactitude est faible) :
 
 1. **Avec très peu d'images (50), aucune approche n'est bonne**, et les caractéristiques d'ImageNet ne sont pas meilleures que les pixels bruts (63,6 % contre 65,2 %).
 2. **Avec plus d'images, ResNet gelé devance la régression sur les pixels** : de 82,3 % contre 80,0 % à 200 images (un écart encore à peine plus grand que l'incertitude), à 91,3 % contre 86,8 % à 1 000 images. Ses 512 caractéristiques (contours, courbes) sont plus informatives que les pixels isolés, **même sans avoir jamais vu un chiffre**.
@@ -664,10 +664,10 @@ Un exemple de lecture, sur une facture propre (on ignore les lignes vides que le
 
 
 ```text
-lu   : Article C8 x3 67.52€
-vrai : Article C8 x3   67.52 €
-lu   : TOTAL TIC : 375.33 €
-vrai : TOTAL TTC : 375.33 €
+lu   : Article C8 x3 67.52$
+vrai : Article C8 x3   67.52 $
+lu   : TOTAL TIC : 375.33 $
+vrai : TOTAL TTC : 375.33 $
 ```
 
 Sur cette facture, la distance d'édition est de 4 pour 100 caractères vrais : un CER de **0,040**. Le calcul à la main est identique à celui de la bibliothèque `rapidfuzz` sur les quatre paires de contrôle (vérification : `True`).
@@ -689,13 +689,13 @@ Nous le testons sur 8 factures, dans cinq conditions : image propre, avec bruit,
 
 | Condition | CER, image brute | CER, après prétraitement | Factures améliorées (sur 8) |
 |---|---|---|---|
-| Propre | 0,032 | 0,024 | 6 |
-| Bruit | 0,051 | 0,046 | 3 |
-| Inclinée de 4° | 0,066 | 0,058 | 4 |
-| Basse résolution | 0,152 | 0,246 | 0 |
-| Floue | 0,229 | 0,360 | 1 |
+| Propre | 0,021 | 0,023 | 1 |
+| Bruit | 0,059 | 0,053 | 5 |
+| Inclinée de 4° | 0,066 | 0,051 | 5 |
+| Basse résolution | 0,189 | 0,275 | 0 |
+| Floue | 0,239 | 0,371 | 1 |
 
-La leçon est contrintuitive : **le prétraitement n'est pas une recette universelle**. Il aide un peu sur l'image propre et inclinée, mais **dégrade** la lecture quand l'image est floue ou de basse résolution (0,229 → 0,360 et 0,152 → 0,246) : la binarisation par seuil détruit les niveaux de gris dont le moteur avait besoin pour deviner les caractères flous. Avec seulement 8 factures, les écarts fins sont fragiles ; ce qui est solide est le **sens** des grandes différences (le flou et la basse résolution coûtent bien plus cher que le bruit modéré ou l'inclinaison).
+La leçon est contrintuitive : **le prétraitement n'est pas une recette universelle**. Il aide un peu sur l'image bruitée ou inclinée, ne change presque rien sur l'image propre, mais **dégrade** la lecture quand l'image est floue ou de basse résolution (0,239 → 0,371 et 0,189 → 0,275) : la binarisation par seuil détruit les niveaux de gris dont le moteur avait besoin pour deviner les caractères flous. Avec seulement 8 factures, les écarts fins sont fragiles ; ce qui est solide est le **sens** des grandes différences (le flou et la basse résolution coûtent bien plus cher que le bruit modéré ou l'inclinaison).
 
 > 💡 **Le bon réflexe en OCR.** (1) Mesurez le CER sur des **documents représentatifs** avant et après chaque étape ; (2) corrigez d'abord la **qualité de capture** (résolution, éclairage, cadrage) plutôt que de réparer ensuite ; (3) ajoutez des **contrôles métier** (un total doit être la somme des lignes ; une date doit exister) ; (4) gardez un humain pour les cas douteux. Les erreurs de lecture les plus coûteuses (un `0` lu `O` dans un montant) ne sont pas celles que le CER pénalise le plus.
 
@@ -796,7 +796,7 @@ Le tableau suivant résume **ce que nous avons mesuré**, et pas ce que l'on lit
 |---|---|---|---|
 | Chiffres MNIST (8 000 images) | boosting : 95,0 % | réseau dense : 94,5 % ; **réseau convolutif : 96,2 %** | le convolutif fait un peu mieux, avec 5 258 paramètres contre 109 386 |
 | Chiffres décalés de 3 pixels | — | convolutif : 72,2 % ; dense : 49,0 % | le convolutif est plus tolérant, sans être invariant |
-| Ventes quotidiennes | naïf saisonnier : 27,86 € ; boosting : 21,76 € | LSTM : 20,50 € | le LSTM gagne, sur des données simulées régulières ; plancher de bruit : 17,55 € |
+| Ventes quotidiennes | naïf saisonnier : 27,86 \$ ; boosting : 21,76 \$ | LSTM : 20,50 \$ | le LSTM gagne, sur des données simulées régulières ; plancher de bruit : 17,55 \$ |
 | Résiliation de clients (AUC) | boosting : 0,8959 | réseau : 0,8694 | le boosting fait mieux |
 | Chiffres, 2 000 images | régression sur pixels : 87,2 % | ResNet gelé : 92,5 % ; petit CNN : 94,3 % | le transfert aide, mais n'égale pas un petit CNN adapté |
 

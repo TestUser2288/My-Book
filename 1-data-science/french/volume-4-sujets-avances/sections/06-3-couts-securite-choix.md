@@ -8,25 +8,25 @@ Les deux premières sections ont décrit ce que le cloud **est**. Celle-ci s'occ
 
 Pour une même machine virtuelle, un fournisseur propose en général plusieurs façons de payer :
 
-| Mode | Principe | Prix inventé (€/h) | Contrepartie |
+| Mode | Principe | Prix inventé (\$/h) | Contrepartie |
 |---|---|---|---|
 | **À la demande** | on paie à l'heure d'usage, sans engagement | 0,40 | le plus cher à l'heure, la plus grande liberté |
 | **Réservé** (ou « plan d'engagement ») | on s'engage sur un an et l'on paie **toutes** les heures du mois, utilisées ou non | 0,25 | moins cher si l'on utilise beaucoup, perte sèche sinon |
 | **Spot** (ou « préemptible ») | capacité excédentaire, que le fournisseur peut **reprendre** avec un court préavis | 0,12 | travail interrompu : à réserver aux tâches **relançables** |
 | **Serverless** | on paie à la requête ou à la milliseconde | voir ci-dessous | aucun coût à l'arrêt, mais un prix unitaire plus élevé |
 
-**Réservé ou à la demande ?** La réservation est facturée sur les 730 heures du mois. Elle devient plus avantageuse que la demande dès que le nombre d'heures d'usage dépasse le rapport entre les deux prix.
+**Réservé ou à la demande ?** La réservation est facturée sur les 730 heures du mois. Elle devient plus avantageuse que la demande dès que la part des heures utilisées dépasse le rapport entre les deux prix.
 
 ```python hide-code
 h_res = P["vm_res"] * P["heures_mois"] / P["vm_od"]
 h_spot = P["vm_spot"] * 1.15
 print(f"seuil de rentabilité de la réservation : {h_res:.1f} h par mois, soit {h_res / P['heures_mois']:.1%} du temps")
-print(f"prix effectif du spot avec 15 % de travail refait : {h_spot:.3f} € par heure utile (contre {P['vm_od']:.2f} à la demande)")
+print(f"prix effectif du spot avec 15 % de travail refait : {h_spot:.3f} $ par heure utile (contre {P['vm_od']:.2f} à la demande)")
 ```
 <!--sortie-->
 ```text
 seuil de rentabilité de la réservation : 456.2 h par mois, soit 62.5% du temps
-prix effectif du spot avec 15 % de travail refait : 0.138 € par heure utile (contre 0.40 à la demande)
+prix effectif du spot avec 15 % de travail refait : 0.138 $ par heure utile (contre 0.40 à la demande)
 ```
 <!--sortie-->
 
@@ -43,13 +43,13 @@ strat = {
     "base réservée + pointes à la demande": base * P["vm_res"] * P["heures_mois"] + ih_extra * P["vm_od"],
     "base réservée + pointes en spot": base * P["vm_res"] * P["heures_mois"] + ih_extra * P["vm_spot"] * 1.15,
 }
-res_modes = pd.DataFrame({"stratégie": list(strat), "coût mensuel (€)": [round(v) for v in strat.values()]})
+res_modes = pd.DataFrame({"stratégie": list(strat), "coût mensuel ($)": [round(v) for v in strat.values()]})
 res_modes["écart au « tout à la demande »"] = [f"{v / strat['tout à la demande'] - 1:+.0%}" for v in strat.values()]
 print(res_modes.to_string(index=False))
 ```
 <!--sortie-->
 ```text
-                           stratégie  coût mensuel (€) écart au « tout à la demande »
+                           stratégie  coût mensuel ($) écart au « tout à la demande »
                    tout à la demande              4088                            +0%
     tout réservé, dimensionné au pic              5475                           +34%
 base réservée + pointes à la demande              2993                           -27%
@@ -59,17 +59,17 @@ base réservée + pointes à la demande              2993                       
 
 La stratégie mixte l'emporte sur les deux extrêmes : **réserver le socle, louer la pointe**. Réserver au niveau du pic coûte plus cher que de ne rien réserver, parce que vingt machines sont payées toute l'année pour ne servir qu'un cinquième du temps.
 
-**Serverless ou machine louée ?** Une fonction facturée à la requête (prix inventé, tout compris : 1,87 € par million de requêtes) est imbattable quand le trafic est faible ou irrégulier ; une machine à 0,10 € l'heure coûte 73 € par mois qu'il y ait des requêtes ou non.
+**Serverless ou machine louée ?** Une fonction facturée à la requête (prix inventé, tout compris : 1,87 \$ par million de requêtes) est imbattable quand le trafic est faible ou irrégulier ; une machine à 0,10 \$ l'heure coûte 73 \$ par mois qu'il y ait des requêtes ou non.
 
 ```python hide-code
 prix_req_m, vm_mois = 1.87, 0.10 * P["heures_mois"]
 seuil_req = vm_mois / prix_req_m
-print(f"machine louée : {vm_mois:.0f} € par mois ; fonction : {prix_req_m} € par million de requêtes")
+print(f"machine louée : {vm_mois:.0f} $ par mois ; fonction : {prix_req_m} $ par million de requêtes")
 print(f"seuil : {seuil_req:.1f} millions de requêtes par mois, soit environ {seuil_req * 1e6 / (P['heures_mois'] * 3600):.0f} requêtes par seconde en moyenne")
 ```
 <!--sortie-->
 ```text
-machine louée : 73 € par mois ; fonction : 1.87 € par million de requêtes
+machine louée : 73 $ par mois ; fonction : 1.87 $ par million de requêtes
 seuil : 39.0 millions de requêtes par mois, soit environ 15 requêtes par seconde en moyenne
 ```
 <!--sortie-->
@@ -82,13 +82,13 @@ ax[0].plot(hh, np.full_like(hh, P["vm_res"] * P["heures_mois"]), color=ORANGE, l
 ax[0].plot(hh, P["vm_spot"] * 1.15 * hh, color=AQUA, lw=2, label="spot (+15 % de reprise)")
 ax[0].axvline(h_res, color=MUET, ls="--", lw=1)
 ax[0].text(h_res + 8, 20, f"seuil : {h_res:.0f} h", color=ENCRE2, fontsize=9)
-ax[0].set_xlabel("heures d'usage dans le mois"); ax[0].set_ylabel("coût mensuel (€, prix inventés)"); ax[0].set_title("Une machine : trois modes d'achat"); ax[0].legend(frameon=False, fontsize=8.5, loc="upper left")
+ax[0].set_xlabel("heures d'usage dans le mois"); ax[0].set_ylabel("coût mensuel ($, prix inventés)"); ax[0].set_title("Une machine : trois modes d'achat"); ax[0].legend(frameon=False, fontsize=8.5, loc="upper left")
 mm = np.linspace(0, 80, 200)
 ax[1].plot(mm, prix_req_m * mm, color=VIOLET, lw=2, label="fonction (à la requête)")
 ax[1].plot(mm, np.full_like(mm, vm_mois), color=BLEU, lw=2, label="machine louée (forfait)")
 ax[1].axvline(seuil_req, color=MUET, ls="--", lw=1)
 ax[1].text(seuil_req + 1.5, 10, f"seuil : {seuil_req:.0f} M req.", color=ENCRE2, fontsize=9)
-ax[1].set_xlabel("millions de requêtes par mois"); ax[1].set_ylabel("coût mensuel (€, prix inventés)"); ax[1].set_title("Fonction ou machine ?"); ax[1].legend(frameon=False, fontsize=8.5, loc="upper left")
+ax[1].set_xlabel("millions de requêtes par mois"); ax[1].set_ylabel("coût mensuel ($, prix inventés)"); ax[1].set_title("Fonction ou machine ?"); ax[1].legend(frameon=False, fontsize=8.5, loc="upper left")
 plt.tight_layout(); style.save(fig, "ch06-modes-achat.png")
 ```
 <!--sortie-->
@@ -132,11 +132,11 @@ dev_actif = (parc["env"] == "dev") & ~inactives
 eco_inact = parc.loc[inactives, "cout"].sum()
 eco_plan = 0.64 * parc.loc[dev_actif, "cout"].sum()
 eco_dim = 0.50 * parc.loc[sous_dim & ~dev_actif, "cout"].sum()
-print(f"facture mensuelle du parc : {facture:,.0f} € ; part non étiquetée : {parc.loc[~parc['etiquetee'], 'cout'].sum() / facture:.0%}")
+print(f"facture mensuelle du parc : {facture:,.0f} $ ; part non étiquetée : {parc.loc[~parc['etiquetee'], 'cout'].sum() / facture:.0%}")
 ```
 <!--sortie-->
 ```text
-facture mensuelle du parc : 7,592 € ; part non étiquetée : 54%
+facture mensuelle du parc : 7,592 $ ; part non étiquetée : 54%
 ```
 <!--sortie-->
 
@@ -144,24 +144,24 @@ facture mensuelle du parc : 7,592 € ; part non étiquetée : 54%
 actions = pd.DataFrame({
     "action": ["arrêter les machines inactives (< 5 % de processeur)", "éteindre le développement hors heures de travail", "réduire d'une taille les machines sous-utilisées (5-20 %)"],
     "machines": [int(inactives.sum()), int(dev_actif.sum()), int((sous_dim & ~dev_actif).sum())],
-    "économie (€/mois)": [round(eco_inact), round(eco_plan), round(eco_dim)],
+    "économie ($/mois)": [round(eco_inact), round(eco_plan), round(eco_dim)],
 })
-actions["part de la facture"] = [f"{v / facture:.0%}" for v in actions["économie (€/mois)"]]
+actions["part de la facture"] = [f"{v / facture:.0%}" for v in actions["économie ($/mois)"]]
 print(actions.to_string(index=False))
 total = eco_inact + eco_plan + eco_dim
-print(f"total : {total:,.0f} € par mois, soit {total / facture:.0%} de la facture")
+print(f"total : {total:,.0f} $ par mois, soit {total / facture:.0%} de la facture")
 ```
 <!--sortie-->
 ```text
-                                                   action  machines  économie (€/mois) part de la facture
+                                                   action  machines  économie ($/mois) part de la facture
      arrêter les machines inactives (< 5 % de processeur)         6               1241                16%
          éteindre le développement hors heures de travail        15               1775                23%
 réduire d'une taille les machines sous-utilisées (5-20 %)        11               1095                14%
-total : 4,111 € par mois, soit 54% de la facture
+total : 4,111 $ par mois, soit 54% de la facture
 ```
 <!--sortie-->
 
-Hypothèses du calcul : un environnement de développement éteint de 19 h à 8 h et le week-end ne tourne plus que 36 % du temps (d'où 64 % d'économie) ; une taille de moins divise le prix par deux ; les économies sont comptées dans l'ordre, sans double compte. Ici, ces trois gestes pèsent **plus de la moitié** de la facture, et plus de la moitié de la dépense n'est rattachée à personne (54 %). Ces proportions n'ont rien de général, mais le **message** est robuste : sur un parc non surveillé, **une part notable de la facture** se trouve dans quelques gestes simples, et la première étape est de **savoir ce que l'on a**, d'où l'importance des étiquettes.
+Hypothèses du calcul : un environnement de développement éteint de 20 h à 8 h et le week-end ne tourne plus que 36 % du temps (d'où 64 % d'économie) ; une taille de moins divise le prix par deux ; les économies sont comptées dans l'ordre, sans double compte. Ici, ces trois gestes pèsent **plus de la moitié** de la facture, et plus de la moitié de la dépense n'est rattachée à personne (54 %). Ces proportions n'ont rien de général, mais le **message** est robuste : sur un parc non surveillé, **une part notable de la facture** se trouve dans quelques gestes simples, et la première étape est de **savoir ce que l'on a**, d'où l'importance des étiquettes.
 
 > ⚠️ **Optimiser n'est pas toujours économiser.** Une machine « inactive » est parfois un serveur de secours ; un environnement de développement éteint la nuit empêche un entraînement long ; réduire une taille peut dégrader une latence. Chaque action se vérifie avec les propriétaires de la ressource, d'où, encore, les étiquettes.
 
@@ -169,18 +169,18 @@ Hypothèses du calcul : un environnement de développement éteint de 19 h à 8 
 
 Beaucoup de fournisseurs facturent peu ou pas l'**entrée** des données, mais facturent la **sortie** (*egress*) vers l'internet ou vers un autre fournisseur, au gigaoctet. C'est un poste que l'on oublie au moment du devis et qui peut dépasser celui du calcul.
 
-Un exemple (prix inventés : sortie à 0,08 € le gigaoctet) : un service d'export de données qui expédie **20 téraoctets par mois** à ses clients, avec 160 € de calcul.
+Un exemple (prix inventés : sortie à 0,08 \$ le gigaoctet) : un service d'export de données qui expédie **20 téraoctets par mois** à ses clients, avec 160 \$ de calcul.
 
 ```python hide-code
 prix_sortie, calcul = 0.08, 160.0
 volumes = [1, 5, 20, 50]                                         # To sortis par mois
-tab_sortie = pd.DataFrame({"sorties (To/mois)": volumes, "calcul (€)": calcul, "sortie (€)": [v * 1000 * prix_sortie for v in volumes]})
-tab_sortie["part de la sortie dans la facture"] = [f"{s / (s + calcul):.0%}" for s in tab_sortie["sortie (€)"]]
+tab_sortie = pd.DataFrame({"sorties (To/mois)": volumes, "calcul ($)": calcul, "sortie ($)": [v * 1000 * prix_sortie for v in volumes]})
+tab_sortie["part de la sortie dans la facture"] = [f"{s / (s + calcul):.0%}" for s in tab_sortie["sortie ($)"]]
 print(tab_sortie.to_string(index=False))
 ```
 <!--sortie-->
 ```text
- sorties (To/mois)  calcul (€)  sortie (€) part de la sortie dans la facture
+ sorties (To/mois)  calcul ($)  sortie ($) part de la sortie dans la facture
                  1       160.0        80.0                               33%
                  5       160.0       400.0                               71%
                 20       160.0      1600.0                               91%
@@ -188,7 +188,7 @@ print(tab_sortie.to_string(index=False))
 ```
 <!--sortie-->
 
-À 20 To par mois, la facture de sortie est **dix fois** celle du calcul. Elle intervient aussi à un moment critique : pour **quitter** le fournisseur, il faut sortir **toutes** les données une fois, ce qui se chiffre avec la même formule : avec 200 To stockés, le coût de sortie unique est de 200 000 Go × 0,08 € = **16 000 €**, auxquels s'ajoutent les jours de transfert (section 6.1.4) et le travail de reprise.
+À 20 To par mois, la facture de sortie est **dix fois** celle du calcul. Elle intervient aussi à un moment critique : pour **quitter** le fournisseur, il faut sortir **toutes** les données une fois, ce qui se chiffre avec la même formule : avec 200 To stockés, le coût de sortie unique est de 200 000 Go × 0,08 \$ = **16 000 \$**, auxquels s'ajoutent les jours de transfert (section 6.1.4) et le travail de reprise.
 
 Quatre leviers réduisent la facture, et se combinent :
 
@@ -200,11 +200,11 @@ leviers = {
     "cache en périphérie (70 % des requêtes servies sans sortie)": base_sortie * 0.3,
     "les deux ensemble": base_sortie / 3 * 0.3,
 }
-print(pd.DataFrame({"levier": list(leviers), "sortie (€/mois)": [round(v) for v in leviers.values()]}).to_string(index=False))
+print(pd.DataFrame({"levier": list(leviers), "sortie ($/mois)": [round(v) for v in leviers.values()]}).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-                                                     levier  sortie (€/mois)
+                                                     levier  sortie ($/mois)
                                         situation de départ             1600
       compression (÷ 3, par exemple Parquet plutôt que CSV)              533
 cache en périphérie (70 % des requêtes servies sans sortie)              480
@@ -218,11 +218,11 @@ Les deux autres leviers ne se simulent pas en une ligne mais sont tout aussi eff
 fig, ax = plt.subplots(1, 2, figsize=(11, 4.0))
 x = np.arange(len(volumes)); w = 0.38
 ax[0].bar(x - w / 2, [calcul] * len(volumes), w, color=BLEU, label="calcul")
-ax[0].bar(x + w / 2, tab_sortie["sortie (€)"], w, color=ORANGE, label="sortie de données")
-ax[0].set_xticks(x); ax[0].set_xticklabels([f"{v} To" for v in volumes]); ax[0].set_ylabel("€ par mois (prix inventés)"); ax[0].set_title("La sortie dépasse vite le calcul"); ax[0].legend(frameon=False); ax[0].grid(axis="x", visible=False)
+ax[0].bar(x + w / 2, tab_sortie["sortie ($)"], w, color=ORANGE, label="sortie de données")
+ax[0].set_xticks(x); ax[0].set_xticklabels([f"{v} To" for v in volumes]); ax[0].set_ylabel("$ par mois (prix inventés)"); ax[0].set_title("La sortie dépasse vite le calcul"); ax[0].legend(frameon=False); ax[0].grid(axis="x", visible=False)
 bars = ax[1].barh(list(leviers)[::-1], list(leviers.values())[::-1], color=[VIOLET, AQUA, AQUA, ROUGE])
-for b_, v in zip(bars, list(leviers.values())[::-1]): ax[1].text(v + 25, b_.get_y() + b_.get_height() / 2, f"{v:,.0f} €".replace(",", " "), va="center", fontsize=8.5)
-ax[1].set_xlim(0, base_sortie * 1.2); ax[1].set_xlabel("sortie (€ par mois)"); ax[1].set_title("Quatre leviers, un exemple"); ax[1].grid(axis="y", visible=False)
+for b_, v in zip(bars, list(leviers.values())[::-1]): ax[1].text(v + 25, b_.get_y() + b_.get_height() / 2, f"{v:,.0f} $".replace(",", " "), va="center", fontsize=8.5)
+ax[1].set_xlim(0, base_sortie * 1.2); ax[1].set_xlabel("sortie ($ par mois)"); ax[1].set_title("Deux leviers, seuls puis combinés"); ax[1].grid(axis="y", visible=False)
 ax[1].set_yticks(range(len(leviers))); ax[1].set_yticklabels([t.split(" (")[0] for t in list(leviers)[::-1]], fontsize=8.5)
 plt.tight_layout(); style.save(fig, "ch06-sortie.png")
 ```
@@ -277,7 +277,7 @@ Elle dit : « **n'importe qui** (`*`) peut faire **n'importe quelle action de st
 }
 ```
 
-Le groupe « analystes » peut **lire et lister** (pas écrire, pas effacer) **un seul dossier**, et seulement par une **connexion chiffrée**. Ces vérifications se font à la main… ou se **programment** : voici un petit auditeur, qui traque les jokers et les droits d'écriture trop larges.
+Le groupe « analystes » peut **lire et lister** (pas écrire, pas effacer) **un seul dossier**, et seulement par une **connexion chiffrée**. Ces vérifications se font à la main… ou se **programment** : voici un petit auditeur, qui traque les jokers et les règles sans condition.
 
 ```python hide
 dangereuse = {"Statement": [{"Effect": "Allow", "Principal": "*", "Action": "stockage:*", "Resource": "*"}]}
@@ -309,7 +309,7 @@ corrigée   : []
 ```
 <!--sortie-->
 
-Cet auditeur est **minimal** : il ne remplace pas les outils d'analyse des fournisseurs (qui comprennent le langage complet des politiques et leurs interactions), mais il montre que la sécurité d'une configuration est, comme le reste de ce volume, **testable automatiquement**. L'application 6.6 du cahier le fait fonctionner sur d'autres politiques.
+Cet auditeur est **minimal** : il ne remplace pas les outils d'analyse des fournisseurs (qui comprennent le langage complet des politiques et leurs interactions), mais il montre que la sécurité d'une configuration est, comme le reste de ce volume, **testable automatiquement**. L'application 6.6 du cahier le prolonge par un score de gravité, sur d'autres politiques.
 
 Autre cas d'école, **un secret dans le code** (exemple non exécuté, la clé est fictive) :
 

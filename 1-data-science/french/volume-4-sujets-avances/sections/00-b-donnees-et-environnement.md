@@ -51,7 +51,7 @@ sources/verite_clients           5000 lignes,  2 colonnes
 sources/verite_produits            40 lignes,  2 colonnes
 ```
 
-Les 6 426 valeurs manquantes de `clients_ml.csv` sont **voulues** (nous y revenons plus bas) ; tous les autres jeux sont complets.
+Les 6 426 valeurs manquantes de `clients_ml.csv` sont **voulues** (nous y revenons plus bas) ; tous les autres jeux sont complets, sauf les exports bruts, dont les trous font partie de l'exercice.
 
 ## Des chiffres manuscrits : `mnist_sous_ensemble.npz`
 
@@ -95,7 +95,7 @@ Pour parler de **séquences**, le chapitre 1 reprend les ventes de la boutique, 
 | Colonne | Signification |
 |---|---|
 | `date` | jour, au format `AAAA-MM-JJ` |
-| `ventes` | chiffre d'affaires du jour, en € |
+| `ventes` | chiffre d'affaires du jour, en \$ |
 | `promo` | 1 s'il y avait une promotion ce jour-là |
 | `jour_semaine` | 0 pour lundi, 6 pour dimanche |
 | `mois` | numéro du mois |
@@ -120,7 +120,7 @@ moyenne par année : {'2023': 135.3, '2024': 153.4, '2025': 173.5}
 effet promo (moyenne avec / sans) : 187.4 / 151.5
 ```
 
-Les ventes valent en moyenne 154,1 € par jour (de 67,2 € à 356,2 €). Le samedi (jour 5) est le jour fort, avec 224,0 € en moyenne, contre 115,8 € le lundi. La moyenne annuelle passe de 135,3 € en 2023 à 153,4 € en 2024 puis 173,5 € en 2025. Décembre est environ un cinquième plus fort que les autres mois (182,6 € contre 151,4 €), et les 7 % de jours en promotion vendent en moyenne 187,4 € contre 151,5 €. Ce sont ces structures qu'un réseau récurrent devra apprendre.
+Les ventes valent en moyenne 154,1 \$ par jour (de 67,2 \$ à 356,2 \$). Le samedi (jour 5) est le jour fort, avec 224,0 \$ en moyenne, contre 115,8 \$ le lundi. La moyenne annuelle passe de 135,3 \$ en 2023 à 153,4 \$ en 2024 puis 173,5 \$ en 2025. Décembre est environ un cinquième plus fort que les autres mois (182,6 \$ contre 151,4 \$), et les 7 % de jours en promotion vendent en moyenne 187,4 \$ contre 151,5 \$. Ce sont ces structures qu'un réseau récurrent devra apprendre.
 
 ## Les avis des clients : `avis_clients.csv`
 
@@ -129,11 +129,11 @@ Le chapitre 2 travaille sur du **texte** : huit mille avis de clients, en franç
 ```python hide
 a = avis.copy()
 vocab_en = set(sum(donnees4.ANGLAIS.values(), []))
-nie = set(sum([v for d in donnees4.NIE.values() for v in d.values()], []))
+nie = set(p.lower() for d in donnees4.NIE.values() for v in d.values() for p in v)
 print("notes :", a["note"].value_counts().sort_index().to_dict())
 print("anglais :", int(a["texte"].isin(vocab_en).sum()), round(100 * a["texte"].isin(vocab_en).mean(), 1))
 print("très courts (< 3 mots) :", int((a["texte"].str.split().str.len() < 3).sum()))
-print("avec phrase niée :", int(a["texte"].apply(lambda t: any(p in t for p in nie)).sum()))
+print("avec phrase niée :", int(a["texte"].apply(lambda t: any(p in t.lower() for p in nie)).sum()))
 print("longueur médiane (mots) :", int(a["texte"].str.split().str.len().median()), "; maximum :", int(a["texte"].str.split().str.len().max()))
 print("sujets :", a["sujet"].value_counts().to_dict())
 print("canaux :", a["canal"].value_counts().to_dict(), "; catégories :", a["categorie"].value_counts().sort_index().to_dict())
@@ -147,7 +147,7 @@ vec = TfidfVectorizer(ngram_range=(1, 2), min_df=2)
 lr = LogisticRegression(max_iter=3000, C=3).fit(vec.fit_transform(Xa), ya)
 print("avis non neutres :", len(b), "; part positive :", round(b["positif"].mean(), 3))
 print("référence TF-IDF + régression logistique, exactitude test :", round(lr.score(vec.transform(Xb), yb), 3))
-niee = Xb.apply(lambda t: any(p in t for p in nie))
+niee = Xb.apply(lambda t: any(p in t.lower() for p in nie))
 print("sur les avis contenant une négation :", int(niee.sum()), "avis ; exactitude", round(lr.score(vec.transform(Xb[niee]), yb[niee]), 3), "; sans négation :", round(lr.score(vec.transform(Xb[~niee]), yb[~niee]), 3))
 en = Xb.isin(vocab_en)
 print("sur les avis en anglais :", int(en.sum()), "; exactitude", round(lr.score(vec.transform(Xb[en]), yb[en]), 3))
@@ -157,19 +157,19 @@ print("sur les avis en anglais :", int(en.sum()), "; exactitude", round(lr.score
 notes : {1: 564, 2: 704, 3: 1234, 4: 2426, 5: 3072}
 anglais : 433 5.4
 très courts (< 3 mots) : 319
-avec phrase niée : 2353
+avec phrase niée : 2990
 longueur médiane (mots) : 11 ; maximum : 32
 sujets : {'livraison': 2234, 'qualite': 2181, 'service': 1411, 'prix': 1321, 'emballage': 853}
 canaux : {'Site': 3699, 'Réseaux': 2310, 'Boutique': 1991} ; catégories : {'A': 2387, 'B': 2365, 'C': 1614, 'D': 1634}
 avis non neutres : 6766 ; part positive : 0.813
 référence TF-IDF + régression logistique, exactitude test : 0.942
-sur les avis contenant une négation : 582 avis ; exactitude 0.955 ; sans négation : 0.935
+sur les avis contenant une négation : 753 avis ; exactitude 0.96 ; sans négation : 0.928
 sur les avis en anglais : 94 ; exactitude 0.957
 ```
 
-Les notes sont majoritairement bonnes (5 498 notes de 4 ou 5 sur 8 000) ; 433 avis (5,4 %) sont en anglais, 319 comptent moins de trois mots, et 2 353 contiennent une phrase à négation. Un avis fait 11 mots en médiane (32 au maximum).
+Les notes sont majoritairement bonnes (5 498 notes de 4 ou 5 sur 8 000) ; 433 avis (5,4 %) sont en anglais, 319 comptent moins de trois mots, et 2 990 contiennent une phrase à négation. Un avis fait 11 mots en médiane (32 au maximum).
 
-> ⚠️ **Ce corpus est plus facile qu'un vrai corpus, et il faut le dire.** Parce que le texte est assemblé à partir d'un petit nombre de phrases-types, des méthodes très simples le lisent presque parfaitement. Une régression logistique sur des fréquences de mots et de paires de mots (TF-IDF, section 2.1) distingue les avis positifs (note 4 ou 5) des négatifs (note 1 ou 2) avec une exactitude de **0,942** sur des avis mis de côté. Ce chiffre sera la **référence** du chapitre 2 : un modèle plus sophistiqué doit la battre pour justifier son coût. Contre-intuitivement, la référence ne fait pas moins bien sur les phrases niées (0,955 sur 582 avis) ou sur les avis en anglais (0,957 sur 94 avis) : ces phrases sont elles aussi répétées d'un avis à l'autre, donc mémorisables. Sur de vrais avis, l'écart serait bien plus grand ; le chapitre 2 le rappellera.
+> ⚠️ **Ce corpus est plus facile qu'un vrai corpus, et il faut le dire.** Parce que le texte est assemblé à partir d'un petit nombre de phrases-types, des méthodes très simples le lisent presque parfaitement. Une régression logistique sur des fréquences de mots et de paires de mots (TF-IDF, section 2.1) distingue les avis positifs (note 4 ou 5) des négatifs (note 1 ou 2) avec une exactitude de **0,942** sur des avis mis de côté. Ce chiffre sera la **référence** du chapitre 2 : un modèle plus sophistiqué doit la battre pour justifier son coût. Contre-intuitivement, la référence ne fait pas moins bien sur les phrases niées (0,960 sur 753 avis) ou sur les avis en anglais (0,957 sur 94 avis) : ces phrases sont elles aussi répétées d'un avis à l'autre, donc mémorisables. Sur de vrais avis, l'écart serait bien plus grand ; le chapitre 2 le rappellera.
 
 ## Les clients : `clients_ml.csv`
 
@@ -194,7 +194,7 @@ manquants par colonne : {'appareil': 1829, 'panier_moyen': 1630, 'satisfaction_m
 
 ## Les exports sales : `sources/`
 
-Le chapitre 5 apprend à **fabriquer un jeu propre à partir de sources qui ne le sont pas**. Nous fournissons donc, dans `donnees/sources/`, trois exports « bruts » (les commandes, le fichier client d'un CRM, et les produits vus par le catalogue interne et par un fournisseur) et deux fichiers de **vérité** qui permettent d'évaluer une réconciliation. Les défauts sont **programmés**, pour qu'on puisse vérifier qu'on les a tous trouvés :
+Le chapitre 5 apprend à **fabriquer un jeu propre à partir de sources qui ne le sont pas**. Nous fournissons donc, dans `donnees/sources/`, des exports « bruts » (les commandes, le fichier client d'un CRM, et les produits vus par le catalogue interne et par un fournisseur) et deux fichiers de **vérité** qui permettent d'évaluer une réconciliation. Les défauts sont **programmés**, pour qu'on puisse vérifier qu'on les a tous trouvés :
 
 | Fichier | Lignes | Défauts programmés |
 |---|---|---|
@@ -227,7 +227,7 @@ exemples fournisseur : ['Plat  coton (lot)', 'Verre plat', 'Plat  céramique (lo
 exemples catalogue : ['Plat en coton', 'Plat en verre', 'Plat en céramique', 'Bol en céramique']
 ```
 
-Concrètement : sur 19 700 lignes de commandes, il n'y a que 18 000 identifiants distincts (1 700 lignes en trop), dont 1 524 lignes strictement identiques à une autre ; 286 quantités manquent et 226 sont négatives ; 359 commandes portent sur un client inconnu ; 5 824 prix s'écrivent avec une virgule ; 5 897 dates sont au format `jj/mm/aaaa` et 2 017 au format `mm-jj-aaaa`. Dans le CRM, 5 000 lignes décrivent en réalité 4 200 personnes ; la même ville s'y écrit de 36 façons, qui se réduisent à 12 une fois la casse et les espaces normalisés. Et le fournisseur ne connaît que 40 des 48 produits du catalogue, avec des libellés qui n'ont pas la même forme (« Céramique bol » pour « Bol en céramique »).
+Concrètement : sur 19 700 lignes de commandes, il n'y a que 18 000 identifiants distincts (1 700 lignes en trop), dont 1 524 lignes strictement identiques à une autre ; 286 quantités manquent et 226 sont négatives ; 359 commandes portent sur un client inconnu ; 5 824 prix s'écrivent avec une virgule ; 5 897 dates sont au format `jj/mm/aaaa` et 2 017 au format `mm-jj-aaaa`. Dans le CRM, 5 000 lignes décrivent en réalité 4 200 personnes ; les villes s'y écrivent de 36 façons, qui se réduisent à 12 une fois la casse et les espaces normalisés. Et le fournisseur ne connaît que 40 des 48 produits du catalogue, avec des libellés qui n'ont pas la même forme (« Céramique bol » pour « Bol en céramique »).
 
 ## Un grand volume de transactions : `gros_volume`
 
@@ -320,7 +320,7 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu -
 pip install transformers sentence-transformers pyspark duckdb pyarrow fastapi uvicorn httpx mlflow streamlit
 pip install onnx onnxruntime beautifulsoup4 requests rapidfuzz pytesseract
 sudo apt-get install default-jre-headless tesseract-ocr tesseract-ocr-fra    # Java pour Spark, OCR avec le français
-python build/telecharger_modeles.py     # une fois : environ 780 Mo ; ensuite, tout s'exécute hors ligne
+python build/telecharger_modeles.py     # une fois : environ 820 Mo ; ensuite, tout s'exécute hors ligne
 ```
 
 ```python hide

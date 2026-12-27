@@ -196,7 +196,7 @@ Dans MapReduce, la phase map est « gratuite » (chaque machine travaille chez e
 
 > **Le coût d'un calcul distribué se mesure surtout en quantité de données qui voyagent.** Un bon programme répartit tôt, **filtre et agrège avant le mélange**, et mélange le moins possible.
 
-C'est ce que fait un **combineur** (*combiner*) : avant le mélange, chaque machine **additionne localement** ses propres paires. Dans notre exemple, au lieu d'envoyer trois fois (le,1) depuis trois machines, chaque machine enverrait un seul (le,3) si elle avait vu « le » trois fois. Sur de vrais volumes, la différence se compte en gigaoctets.
+C'est ce que fait un **combineur** (*combiner*) : avant le mélange, chaque machine **additionne localement** ses propres paires. Dans notre exemple, une machine qui aurait vu « le » trois fois enverrait une seule paire (le,3) au lieu de trois paires (le,1). Sur de vrais volumes, la différence se compte en gigaoctets.
 
 ### 3.1.7 Les pannes : répliquer et recalculer
 
@@ -287,7 +287,7 @@ La réponse arrive **sans serveur et sans configuration, en quelques lignes**. P
 > ⚠️ **Le piège du CV.** Écrire « Spark » sur une candidature est tentant, mais **installer et exploiter une grappe** est un métier (supervision, mises à jour, coûts). Une équipe qui utilise Spark sur des données qui tiennent dans une machine **perd du temps et de l'argent**. La bonne question n'est jamais « quel outil est à la mode ? » mais « **quelle est la plus petite infrastructure qui fait le travail ?** »
 
 > ✅ **À retenir.**
-> - On distribue pour trois raisons : **mémoire, temps et panne**. Si une machine suffit, **elle suffit**.
+> - On distribue pour quatre raisons : **mémoire, disque, temps et panne**. Si une machine suffit, **elle suffit**.
 > - On découpe les données en **partitions** (par hachage, par intervalles…) ; un hachage met toutes les lignes d'une clé au même endroit, au risque de l'**asymétrie**.
 > - **MapReduce** : *map* (local), **mélange** (réseau, coûteux), *reduce* (local). Il fonctionne parce que l'opération de combinaison est **associative**.
 > - **Amdahl** : $S(n)=1/[(1-p)+p/n]$ ; la partie séquentielle impose un **plafond** $1/(1-p)$. Le coût de communication aggrave le tableau.

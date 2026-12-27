@@ -104,7 +104,7 @@ def spark_architecture():
     _fleche(ax, (1.8, 3.3), (3.4, 3.95), couleur=VIOLET)
     _fleche(ax, (5.6, 3.95), (7.6, 3.6), couleur=VIOLET)
     ax.text(3.7, 3.1, "demande des\nexécuteurs", fontsize=7.8, color=VIOLET, ha="center")
-    ax.text(4.2, 1.1, "tâches envoyées,\nrésultats renvoyés", fontsize=7.8, color=ENCRE2, ha="center")
+    ax.text(3.75, 0.95, "tâches envoyées,\nrésultats renvoyés", fontsize=7.8, color=ENCRE2, ha="center")
     ax.set_title("Architecture de Spark : un pilote, des exécuteurs, des tâches", fontsize=10)
     style.save(fig, "ch03-spark-architecture.png")
 
@@ -120,7 +120,7 @@ def fenetres():
         ax.plot(ev, [0.16] * len(ev), "o", color=ENCRE, ms=5)
     for k, d in enumerate(range(0, 60, 20)):
         axes[0].add_patch(plt.Rectangle((d + 0.3, 0.38), 19.4, 0.4, fc=[BLEU, AQUA, VIOLET][k] + "55", ec=[BLEU, AQUA, VIOLET][k]))
-    for k, d in enumerate(range(0, 50, 10)):
+    for k, d in enumerate(range(-10, 60, 10)):
         axes[1].add_patch(plt.Rectangle((d + 0.3, 0.32 + 0.22 * (k % 2)), 19.4, 0.2, fc=[BLEU, ORANGE][k % 2] + "44", ec=[BLEU, ORANGE][k % 2]))
     for d0, d1 in [(4, 34 + 12), (52, 58 + 12)]:        # une session = du premier évènement jusqu'au dernier + le délai de silence
         axes[2].add_patch(plt.Rectangle((d0, 0.38), min(d1, 62) - d0, 0.4, fc=AQUA + "55", ec=AQUA))
@@ -136,10 +136,10 @@ def amdahl(courbes=None):
     for p, c in [(0.5, ROUGE), (0.9, ORANGE), (0.99, BLEU)]:
         s = 1 / ((1 - p) + p / n)
         ax.plot(n, s, color=c, lw=2)
-        ax.axhline(1 / (1 - p), color=c, lw=0.8, ls=":")
+        ax.plot([1, 64], [1 / (1 - p)] * 2, color=c, lw=0.8, ls=":")
         ax.text(64.5, s[-1], f"p = {str(p).replace('.', ',')}\nplafond {1 / (1 - p):g}", color=c, fontsize=8.5, va="center")
     ax.plot(n, n, color=MUET, lw=1, ls="--"); ax.text(9, 17, "accélération idéale", color=MUET, fontsize=8.5, rotation=40)
-    ax.set_xlim(1, 82); ax.set_ylim(0, 40)
+    ax.set_xlim(1, 82); ax.set_ylim(0, 44)
     ax.set_xlabel("nombre de machines (ou de cœurs) n"); ax.set_ylabel("accélération S(n)")
     ax.set_title("Loi d'Amdahl : la partie séquentielle fixe un plafond")
     style.save(fig, "ch03-amdahl.png")

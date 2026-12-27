@@ -133,7 +133,7 @@ print(f"AUC test = {roc_auc_score(y_te, p_te):.4f} | précision moyenne = {avera
 AUC test = 0.8800 | précision moyenne = 0.6105
 ```
 
-Deux **tests de modèle** complètent la vérification des données : le pipeline doit être **déterministe** (même graine, mêmes scores) et ne doit pas régresser sous un score plancher.
+Des **tests de modèle** complètent la vérification des données : entre autres, le pipeline doit être **déterministe** (même graine, mêmes scores) et ne doit pas régresser sous un score plancher.
 
 ```python
 pipe2 = fabriquer_pipeline(HistGradientBoostingClassifier(random_state=CONFIG["graine"])).fit(X_tr, y_tr)
@@ -403,7 +403,20 @@ AUC                       0.875  0.908  0.863  0.853  0.917  0.932  0.934  0.952
 écart (observé - prédit)  0.011  0.010  0.024  0.022  0.098  0.129  0.123  0.127
 ```
 
-Dans ce scénario, l'AUC **ne signale rien** : elle monte même (de 0,85-0,91 en semaines 1 à 4 à 0,92-0,95 ensuite), parce que le sous-groupe concerné devient plus facile à repérer. Seul l'**écart entre le taux observé et le score moyen** (le défaut de calibration, volume III, section 5.2) révèle le problème : il passe d'environ 0,01-0,02 à environ 0,10-0,13. D'où la règle pratique : surveiller **à la fois** la dérive des entrées (immédiate, sans étiquettes) et la **calibration** dès que les étiquettes arrivent ; l'AUC seule peut rassurer à tort comme alarmer à tort.
+```python hide
+# d'où vient la hausse de l'AUC ? même tirage des étiquettes d'après les scores, mais SANS le doublement
+rng3 = np.random.default_rng(11)
+sans_doubler = np.where(j2["semaine"] >= 5, rng3.binomial(1, np.clip(j2["score"].to_numpy(), 0, 0.98)), j2["vrai"])
+auc_sans_doubler = [round(roc_auc_score(sans_doubler[j2["semaine"] == i], j2.loc[j2["semaine"] == i, "score"]), 3) for i in range(5, 9)]
+print("AUC semaines 5 à 8, étiquettes tirées des scores, sans doublement :", auc_sans_doubler)
+assert min(auc_sans_doubler) > 0.88 and perf2["AUC"].loc[5:].mean() > np.mean(auc_sans_doubler)
+```
+<!--sortie-->
+```text
+AUC semaines 5 à 8, étiquettes tirées des scores, sans doublement : [0.903, 0.907, 0.891, 0.915]
+```
+
+Dans ce scénario, l'AUC **ne signale rien** : elle monte même (de 0,85-0,91 en semaines 1 à 4 à 0,92-0,95 ensuite). L'essentiel de cette hausse vient de notre simulation : à partir de la semaine 5, les étiquettes sont tirées d'après les scores du modèle, qui classent donc bien par construction (AUC d'environ 0,90 même sans le doublement) ; le doublement, qui creuse l'écart entre les clients sensibles et les autres, fait le reste. Seul l'**écart entre le taux observé et le score moyen** (le défaut de calibration, volume III, section 5.2) révèle le problème : il passe d'environ 0,01-0,02 à environ 0,10-0,13. D'où la règle pratique : surveiller **à la fois** la dérive des entrées (immédiate, sans étiquettes) et la **calibration** dès que les étiquettes arrivent ; l'AUC seule peut rassurer à tort comme alarmer à tort.
 
 **Réentraîner.** Quand la décision est prise, on réentraîne sur une **fenêtre récente**, on compare le candidat à l'ancien modèle sur des données **récentes**, et on ne promeut le candidat que s'il est meilleur (**portail de promotion**).
 
@@ -423,7 +436,19 @@ semaines 7-8 : AUC de l'ancien modèle 0.9439 | du candidat 0.9381
 promotion du candidat : NON (gain insuffisant)
 ```
 
-Le portail refuse la promotion : le candidat, entraîné sur peu de données récentes, **ne fait pas mieux** que l'ancien modèle (son AUC est même un peu plus basse). Mais le vrai problème de ce scénario est un **défaut de calibration**, et il existe un remède bien moins coûteux que le réentraînement : **recalibrer** les scores de l'ancien modèle sur les données récentes (méthode de Platt, volume III, section 5.2).
+```python hide
+# les semaines 5 à 8 sont tirées avec remise parmi les mêmes 3 000 clients : combien le candidat en a-t-il déjà vu en semaines 7-8 ?
+ids = pd.util.hash_pandas_object(j2[ENTREES], index=False).to_numpy()
+vus = np.isin(ids[eval_.index], ids[recent.index])
+v, p_ancien, p_nouveau = eval_["vrai_concept"].to_numpy(), pipe.predict_proba(eval_[ENTREES])[:, 1], nouveau.predict_proba(eval_[ENTREES])[:, 1]
+print(f"semaines 7-8 : {vus.sum()} lignes sur {len(vus)} déjà en semaines 5-6 ; sur les {(~vus).sum()} autres : ancien {roc_auc_score(v[~vus], p_ancien[~vus]):.4f}, candidat {roc_auc_score(v[~vus], p_nouveau[~vus]):.4f}")
+```
+<!--sortie-->
+```text
+semaines 7-8 : 822 lignes sur 1000 déjà en semaines 5-6 ; sur les 178 autres : ancien 0.8921, candidat 0.8809
+```
+
+Le portail refuse la promotion : le candidat, entraîné sur peu de données récentes, **ne fait pas mieux** que l'ancien modèle (son AUC est même un peu plus basse). La comparaison l'avantageait pourtant : nos semaines sont tirées parmi les mêmes 3 000 clients, et 822 des 1 000 lignes des semaines 7-8 concernent des clients déjà rencontrés en semaines 5-6. Sur les 178 autres, il ne fait pas mieux non plus (0,881 contre 0,892). Dans la vraie vie, on évalue toujours un modèle réentraîné sur des clients qu'il n'a pas vus (livre, section 4.7). Mais le vrai problème de ce scénario est un **défaut de calibration**, et il existe un remède bien moins coûteux que le réentraînement : **recalibrer** les scores de l'ancien modèle sur les données récentes (méthode de Platt, volume III, section 5.2).
 
 ```python
 from sklearn.linear_model import LogisticRegression as LR
@@ -519,7 +544,7 @@ Décision : GO pour la mise en production
 
 ## Auto-évaluation
 
-**Mode d'emploi.** Répondez à voix haute ou par écrit **avant** de lire le corrigé, en une ou deux phrases. Les sections à relire sont indiquées dans le corrigé. Trente-cinq bonnes réponses sur quarante signalent un volume bien assimilé ; les questions des chapitres facultatifs (➕ 3.3, 4.4 à 4.7, 6 et 7) comptent si vous les avez lues.
+**Mode d'emploi.** Répondez à voix haute ou par écrit **avant** de lire le corrigé, en une ou deux phrases. Les sections à relire sont indiquées dans le corrigé. Trente-cinq bonnes réponses sur quarante signalent un volume bien assimilé ; les questions des parties facultatives (➕ 1.6, 2.5, 3.3, 4.4 à 4.7, 5.4, 6 et 7) ne comptent que si vous les avez lues.
 
 ### Deep learning (chapitre 1)
 
@@ -631,7 +656,7 @@ Q36 série = 99.8001 % ; parallèle = 99.9999 %
 
 **2.** Un neurone calcule $\sigma(w\cdot x+b)$, exactement la forme de la régression logistique, et la perte logistique est la même : seul l'**algorithme** change (descente de gradient plutôt qu'une résolution dédiée) (1.1.1, 1.1.4).
 
-**3.** $8\times(3\times3\times1)+8=80$ paramètres, quelle que soit la taille de l'image ; la carte de sortie est de $28-3+1=26$ sur 26 (par filtre). Le **partage** des filtres explique ce faible compte (1.2.4).
+**3.** $8\times(3\times3\times1)+8=80$ paramètres, quelle que soit la taille de l'image ; la carte de sortie est de $28-3+1=26$ sur 26 (par filtre). Le **partage** des filtres explique ce faible compte (1.2.2, 1.2.4).
 
 **4.** La dérivée de la sigmoïde vaut au plus 0,25 ; multipliée à travers 10 couches, elle donne au mieux $0{,}25^{10}\approx10^{-6}$ : les premières couches n'apprennent presque plus. Remèdes : **ReLU** (dérivée 1 pour les valeurs positives), **initialisation de He**, normalisation, connexions résiduelles (1.1.6).
 
@@ -669,7 +694,7 @@ Q36 série = 99.8001 % ; parallèle = 99.9999 %
 
 **21.** Les **transformations** ne calculent rien ; elles construisent un plan, que seule une **action** déclenche. Un `Exchange` marque un **mélange** : des données voyagent entre machines, c'est là que se paie la performance (3.2.3, 3.2.4).
 
-**22.** Être **idempotent** : traiter deux fois le même message ne doit pas changer le résultat (clé de message, fusion plutôt qu'ajout) (3.3.3, 3.3.5).
+**22.** Être **idempotent** : traiter deux fois le même message ne doit pas changer le résultat (clé de message, fusion plutôt qu'ajout) (3.3.3, 5.1.7).
 
 **23.** $L=\lambda W=50\times0{,}2=10$ requêtes en cours en moyenne : de quoi dimensionner le nombre de processus (4.2).
 
@@ -681,7 +706,7 @@ Q36 série = 99.8001 % ; parallèle = 99.9999 %
 
 **27.** $\sum(q-p)\ln(q/p)=0{,}1695$ (code ci-dessus), soit entre 0,1 et 0,25 : un changement **modéré** selon l'usage courant (4.7).
 
-**28.** **Dérive des variables** : la distribution des entrées change ; le **PSI** ou le test de Kolmogorov-Smirnov la repère. **Dérive du concept** : le lien entre entrées et résultat change, les entrées restent identiques (PSI sous 0,02) ; seuls la **performance** ou l'**écart de calibration** la repèrent (4.7, projet P.7).
+**28.** **Dérive des variables** : la distribution des entrées change ; le **PSI** ou le test de Kolmogorov-Smirnov la repère. **Dérive du concept** : le lien entre entrées et résultat change, les entrées restent identiques (PSI sous 0,03 dans le chapitre) ; seuls la **performance** ou l'**écart de calibration** la repèrent (4.7, projet P.7).
 
 **29.** L'estimation repose sur l'hypothèse que **le lien entre variables et cible n'a pas changé** : si le concept dérive, elle reste confiante à tort. Dans le chapitre : 63 % annoncés, 10 % réels (4.3).
 
@@ -691,7 +716,7 @@ Q36 série = 99.8001 % ; parallèle = 99.9999 %
 
 **32.** Un ajout simple **recopie** les lignes du lot rejoué (17 218 → 23 111 dans le chapitre). Une **fusion** identifie la ligne par sa clé : la ligne existante est remplacée, rien n'est dupliqué (5.1.7).
 
-**33.** $5\,000\times4\,999/2=12\,497\,500$ paires, soit environ 12,5 millions. Le **blocage** ne compare que les enregistrements partageant une clé grossière (code postal, initiale) : 828 paires dans le chapitre, pour un rappel qu'il faut **mesurer** (5.3.5).
+**33.** $5\,000\times4\,999/2=12\,497\,500$ paires, soit environ 12,5 millions. Le **blocage** ne compare que les enregistrements partageant une clé (dans le chapitre : même prénom, même ville, même date d'inscription) : 828 paires, pour un rappel qu'il faut **mesurer** (5.3.5).
 
 **34.** Une empreinte sans clé se **retrouve par dictionnaire** : on hache les adresses possibles et on compare (4 200 adresses retrouvées sur 4 200 dans le chapitre). Il faut une **clé secrète** (HMAC), conservée à part, et se souvenir que les **quasi-identifiants** réidentifient (5.4.5).
 
@@ -699,7 +724,7 @@ Q36 série = 99.8001 % ; parallèle = 99.9999 %
 
 **36.** En série : $0{,}999^2=99{,}8001\ \%$, **moins** que chaque maillon ; en parallèle (redondance qui bascule correctement) : $1-0{,}001^2=99{,}9999\ \%$. Un maillon unique plafonne l'ensemble (6.1.4).
 
-**37.** On paie $0{,}6$ par heure de l'année, utilisée ou non ; la machine à la demande coûte $u$ par heure d'usage : la réservation est rentable dès $u>60\ \%$ d'usage. Avec les prix inventés du chapitre, le seuil est de 62,5 % (6.3.1).
+**37.** On paie $0{,}6$ par heure de l'année, utilisée ou non ; à la demande, on paie 1 par heure d'usage, soit $u$ par heure de l'année si la machine sert une fraction $u$ du temps : la réservation est rentable dès $u>60\ \%$ d'usage. Avec les prix inventés du chapitre, le seuil est de 62,5 % (6.3.1).
 
 **38.** On paie la **sortie** des données (et non l'entrée) : quand les volumes sortants sont grands, ces frais peuvent valoir **dix fois** le calcul, et rendre la migration coûteuse (**gravité des données**) (6.1.6, 6.3.3).
 

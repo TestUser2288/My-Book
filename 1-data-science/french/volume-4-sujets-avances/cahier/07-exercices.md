@@ -114,7 +114,7 @@ récence 200 jours : 6.5 %
 récence 365 jours : 11.5 %
 ```
 
-La probabilité **croît avec la récence** (de 3,4 % à 10 jours à 11,5 % à 365 jours), ce qui est le sens attendu.
+La probabilité bouge à peine entre 10 et 60 jours (3,4 % puis 3,1 %), puis **croît avec la récence** (6,5 % à 200 jours, 11,5 % à 365 jours), ce qui est le sens attendu.
 
 **Étape 2 : toutes les entrées, le manque, la suggestion.** Le code est écrit en trois morceaux (entrées, calcul, affichage) que l'on pourra recombiner ensuite. Le premier contient aussi le **cache** du modèle : sans lui, chaque clic entraînerait un nouveau modèle.
 

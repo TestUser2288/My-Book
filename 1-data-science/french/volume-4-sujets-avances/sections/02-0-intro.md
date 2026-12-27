@@ -66,9 +66,9 @@ NUM n_nets 6766
 NUM part_pos 0.8125923736328702
 NUM n_tr 5074
 NUM n_te 1692
-NUM n_niee 2334
+NUM n_niee 2962
 NUM n_anglais 377
 NUM n_court 253
-NUM n_mixte 1410
-NUM n_inedite 906
+NUM n_mixte 2056
+NUM n_inedite 1156
 ```

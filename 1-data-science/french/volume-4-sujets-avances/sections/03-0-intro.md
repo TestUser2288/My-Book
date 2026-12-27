@@ -31,7 +31,7 @@ Ce chapitre apprend à **choisir en connaissance de cause**. Il explique pourquo
 > | `id_produit` | un des 500 produits |
 > | `magasin` | une des dix villes (« Ville A » à « Ville J ») |
 > | `canal` | `Boutique`, `Site` ou `Réseaux` |
-> | `montant` | montant en euros |
+> | `montant` | montant en dollars |
 >
 > Ces fichiers **ne sont pas versionnés** : ils pèsent plusieurs dizaines de mégaoctets et se régénèrent en quelques secondes. Chaque exemple de ce chapitre les crée dans un dossier temporaire, qu'il efface ensuite.
 

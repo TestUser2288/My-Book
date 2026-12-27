@@ -141,7 +141,7 @@ print("écart maximal entre l'API et le modèle :", round(float(ecart), 5))
 
 La différence n'est due qu'à l'**arrondi à 4 décimales** de la réponse JSON (l'écart ne peut pas dépasser $0{,}5\times10^{-4}$).
 
-**Étape 3 — provoquer les erreurs.** Quatre requêtes invalides : âge hors plage, champ manquant, type erroné, fraction hors de $[0{,}1]$. Pour chacune, on affiche le code et le champ désigné.
+**Étape 3 — provoquer les erreurs.** Quatre requêtes invalides : âge hors plage, champ manquant, type erroné, fraction hors de $[0,1]$. Pour chacune, on affiche le code et le champ désigné.
 
 ```python
 essais = {"âge de 17 ans": {**client, "age": 17}, "ville manquante": {k: v for k, v in client.items() if k != "ville"},
@@ -272,7 +272,7 @@ print(len(journal), "lignes sur", journal["jour"].nunique(), "jours ; colonnes :
 2400 lignes sur 60 jours ; colonnes : ['id', 'jour', 'version', 'proba', 'entrees']
 ```
 
-**Étape 2 — les étiquettes arrivent 90 jours plus tard.** On définit une fonction qui rapproche le journal des étiquettes disponibles **à une date d'observation** (seules les prédictions de plus de 90 jours ont leur étiquette) et rend l'AUC avec un intervalle de confiance par rééchantillonnage.
+**Étape 2 — les étiquettes arrivent 90 jours plus tard.** On définit une fonction qui rapproche le journal des étiquettes disponibles **à une date d'observation** (seules les prédictions vieilles d'au moins 90 jours ont leur étiquette) et rend l'AUC avec un intervalle de confiance par rééchantillonnage.
 
 ```python
 etiq = pd.Series(d["ypool"])
@@ -314,7 +314,7 @@ NUM larg_150 0.036
 
 **Lecture.** L'intervalle se resserre à mesure que des prédictions mûrissent : de 0,092 de large au jour 100 à 0,036 au jour 150 ; on dispose d'un intervalle plus étroit que 0,06 à partir du jour 120. **C'est le retard de la métrique réelle** : un modèle déployé le jour 0 n'est jugé de façon fiable qu'après plus de trois mois.
 
-**Étape 3 — l'estimation sans étiquettes, semaine par semaine.** On compare la précision attendue des clients signalés (score au moins égal à 0,30, somme des probabilités) à la précision réellement observée **une fois toutes les étiquettes arrivées**.
+**Étape 3 — l'estimation sans étiquettes, semaine par semaine.** On compare la précision attendue des clients signalés (score au moins égal à 0,30 ; moyenne de leurs probabilités) à la précision réellement observée **une fois toutes les étiquettes arrivées**.
 
 ```python
 journal["resilie"] = etiq.loc[journal["id"]].to_numpy()
@@ -338,13 +338,13 @@ semaine
 8              29     0.601   0.621
 ```
 
-**Question.** Les colonnes `attendue` et `reelle` varient d'une semaine à l'autre ; l'écart est-il plus grand que ce que le hasard explique avec une quarantaine de clients signalés ? Calculez l'erreur-type $\sqrt{p(1-p)/n}$ pour une semaine et comparez. *(Avec $p\approx0{,}6$ et $n\approx40$, l'erreur-type vaut environ 0,08 : des écarts de 5 à 15 points entre semaines ne prouvent rien.)*
+**Question.** Les colonnes `attendue` et `reelle` varient d'une semaine à l'autre ; l'écart est-il plus grand que ce que le hasard explique avec une quarantaine de clients signalés ? Calculez l'erreur-type $\sqrt{p(1-p)/n}$ pour une semaine et comparez. *(Avec $p\approx0{,}6$ et $n\approx40$, l'erreur-type vaut environ 0,08 : des écarts de 5 à 15 points ne prouvent rien. Seules les semaines 3 et 6, avec 18 et 16 points, dépassent un peu deux erreurs-types, l'une vers le haut, l'autre vers le bas : sur neuf semaines, cela mérite un coup d'œil, pas une alerte.)*
 
 ### Application 4.5 — Orchestrer un pipeline d'entraînement
 
 *Sections du livre : 4.4, 4.1.* **Objectif** : déclarer le graphe « charger → valider → entraîner → évaluer → publier » dans le mini-orchestrateur, observer reprises, tâches ignorées et rattrapage, et vérifier l'idempotence de la publication.
 
-**Étape 1 — les tâches.** Chaque exécution (« jour logique ») entraîne une régression logistique sur un instantané des données d'entraînement. Deux incidents sont programmés : le jour 1, le chargement échoue deux fois (panne transitoire) ; le jour 2, l'instantané est **tronqué** (150 clients au lieu de 3 000) et le modèle appris est mauvais. La publication écrit dans un registre JSON par **mise à jour selon la clé** (idempotente).
+**Étape 1 — les tâches.** Chaque exécution (« jour logique ») entraîne une régression logistique sur un instantané des données d'entraînement. Deux incidents sont programmés : le jour 1, le chargement échoue deux fois (panne transitoire) ; le jour 2, l'instantané est **tronqué** (150 clients au lieu de 3 000), trop petit pour donner un bon modèle. La publication écrit dans un registre JSON par **mise à jour selon la clé** (idempotente).
 
 ```python
 ORCH = os.path.join(WORK, "orch"); os.makedirs(ORCH, exist_ok=True)
@@ -516,9 +516,10 @@ paramètres : {'clf__learning_rate': '0.05', 'clf__max_leaf_nodes': '7'} | donn�
 
 ```python hide
 assert aliases() == {"champion": int(v_a), "challenger": int(v_b)} and run.data.params["hash_donnees"] == hash_fichier("donnees/clients_ml.csv")
+assert essais.loc[0, "metrics.auc_test"] == essais["metrics.auc_test"].max()
 ```
 
-**Questions.** (a) Le meilleur essai en validation croisée est-il aussi le meilleur sur le jeu de test ? Si ce n'est pas le cas, lequel devrait-on croire, et pourquoi ? (b) Quel élément manque encore à cette chaîne pour que l'essai soit **entièrement** reproductible (4.1) ? *(Réponses : (a) la validation croisée, car le test sert à juger **une fois** ; (b) la version du code (numéro de commit) et celle de l'environnement, qu'il faudrait ajouter comme étiquettes de l'essai.)*
+**Questions.** (a) Le meilleur essai en validation croisée est-il aussi le meilleur sur le jeu de test ? Si ce n'était pas le cas, lequel devrait-on croire, et pourquoi ? (b) Quel élément manque encore à cette chaîne pour que l'essai soit **entièrement** reproductible (4.1) ? *(Réponses : (a) oui, ici ; en cas de désaccord, on croirait la validation croisée, car le test sert à juger **une fois** ; (b) la version du code (numéro de commit) et celle de l'environnement, qu'il faudrait ajouter comme étiquettes de l'essai.)*
 
 ### Application 4.7 — Une porte de qualité, une « intégration continue » et un service protégé
 
@@ -664,9 +665,17 @@ age                     0.097       0.060
 ```python hide
 top2 = imp.sort_values(ascending=False).index[:2]
 assert psis[top2].max() < 0.2 and psis.iloc[0] > 0.5
+assert list(top2) == ["recence_jours", "age"]
+NUM("imp_recence", round(imp["recence_jours"], 3)); NUM("psi_recence", round(psis["recence_jours"], 3)); NUM("psi_age", round(psis["age"], 3))
+```
+<!--sortie-->
+```text
+NUM imp_recence 0.081
+NUM psi_recence 0.017
+NUM psi_age 0.097
 ```
 
-**Lecture.** Les variables qui dérivent le plus (la part d'achats en promotion, la satisfaction) ne sont **pas** les plus importantes pour le modèle (ce sont ici l'âge et le montant dépensé, dont le PSI reste proche de 0,1). Un PSI très élevé sur une variable peu importante est un signal à surveiller, pas à paniquer : pondérer par l'importance évite des alertes inutiles.
+**Lecture.** Les variables qui dérivent le plus (la part d'achats en promotion, la satisfaction) ne sont **pas** les plus importantes pour le modèle. Celles-ci sont la récence, absente de ce tableau parce qu'elle bouge à peine (importance 0,081, PSI 0,017), puis l'âge (PSI 0,097). Un PSI très élevé sur une variable peu importante est un signal à surveiller, pas à paniquer : pondérer par l'importance évite des alertes inutiles.
 
 **Étape 3 — alerte sur les entrées contre alerte sur la performance.** Pour chaque scénario et chaque semaine, on déclenche une alerte « entrées » si le PSI de la part d'achats en promotion dépasse 0,25, et une alerte « performance » si l'AUC (étiquettes arrivées) a perdu plus de 0,05 par rapport à la semaine 1.
 
@@ -858,6 +867,8 @@ v1 (logistique)        0.867         0.699                   0.131              
 ```python hide
 for nom, a0, a1, m0, m1 in lignes:
     NUM(f"auc_av_{nom[:2]}", round(a0, 3)); NUM(f"auc_ap_{nom[:2]}", round(a1, 3)); NUM(f"moy_ap_{nom[:2]}", round(100 * m1, 1))
+sat = Xtr["satisfaction_moy"]
+NUM("z_fois20", round((20 * sat.mean() - sat.mean()) / sat.std(), 1))
 ```
 <!--sortie-->
 ```text
@@ -867,9 +878,10 @@ NUM moy_ap_v1 1.3
 NUM auc_av_v2 0.893
 NUM auc_ap_v2 0.858
 NUM moy_ap_v2 9.7
+NUM z_fois20 97.6
 ```
 
-La régression logistique est **linéaire** dans la variable mise à l'échelle : une satisfaction multipliée par 20 devient une valeur standardisée de l'ordre de 20 fois plus grande, qui **extrapole** linéairement et écrase le reste du modèle (AUC 0,699 au lieu de 0,867, probabilité moyenne de 1,3 %). Les arbres du boosting, eux, **saturent** : toute valeur au-dessus du maximum vu à l'entraînement tombe dans la dernière coupure, la prédiction cesse de changer (AUC 0,858 au lieu de 0,893). Un modèle à arbres est donc plus **robuste** à ce type d'erreur, mais pas immunisé : il traite désormais tous les clients comme parfaitement satisfaits.
+La régression logistique est **linéaire** dans la variable mise à l'échelle : une satisfaction moyenne multipliée par 20 se retrouve à environ 98 écarts-types au-dessus de la moyenne d'entraînement, au lieu de quelques-uns ; le modèle **extrapole** linéairement, et ce seul terme écrase tous les autres (AUC 0,699 au lieu de 0,867, probabilité moyenne de 1,3 %). Les arbres du boosting, eux, **saturent** : toute valeur au-dessus du maximum vu à l'entraînement tombe dans la dernière coupure, la prédiction cesse de changer (AUC 0,858 au lieu de 0,893). Un modèle à arbres est donc plus **robuste** à ce type d'erreur, mais pas immunisé : il traite désormais tous les clients qui ont une note comme parfaitement satisfaits.
 
 ### Corrigé 4.3
 
@@ -1118,7 +1130,7 @@ print(pd.Series({"(a) étiquettes d'origine (sans campagne)": auc_origine, "(b) 
 ```
 
 ```python hide
-NUM("auc_origine", round(auc_origine, 3)); NUM("auc_tous", round(auc_tous, 3)); NUM("auc_temoin", round(auc_temoin, 3)); NUM("n_temoin", int(temoin.sum()))
+NUM("auc_origine", round(auc_origine, 3)); NUM("auc_tous", round(auc_tous, 3)); NUM("auc_temoin", round(auc_temoin, 3)); NUM("n_temoin", int(temoin.sum())); NUM("partants_temoin", int(y_apres[temoin].sum()))
 ```
 <!--sortie-->
 ```text
@@ -1126,9 +1138,10 @@ NUM auc_origine 0.893
 NUM auc_tous 0.797
 NUM auc_temoin 0.853
 NUM n_temoin 240
+NUM partants_temoin 39
 ```
 
-La mesure (b) tombe à 0,797 alors que le modèle n'a pas changé : la campagne a **modifié les étiquettes** des clients que le modèle signale, et ces « succès » de la rétention sont comptés comme des erreurs du modèle. La mesure (c), faite sur le seul groupe témoin (240 clients qui n'ont pas reçu la campagne), retrouve une valeur proche de (a) (0,853 contre 0,893), au bruit d'échantillonnage près (le groupe ne compte que 240 clients, donc une trentaine de résiliations, et l'AUC y est peu précise) : c'est la **seule** qui estime la performance du modèle comme prédicteur du risque en l'absence d'intervention. D'où la règle : réserver un petit groupe témoin aléatoire (4.7), dont les étiquettes servent à la mesure et au ré-entraînement.
+La mesure (b) tombe à 0,797 alors que le modèle n'a pas changé : la campagne a **modifié les étiquettes** des clients que le modèle signale, et ces « succès » de la rétention sont comptés comme des erreurs du modèle. La mesure (c), faite sur le seul groupe témoin (240 clients qui n'ont pas reçu la campagne), retrouve une valeur proche de (a) (0,853 contre 0,893), au bruit d'échantillonnage près (le groupe ne compte que 240 clients, dont 39 résiliations, et l'AUC y est peu précise) : c'est la **seule** qui estime la performance du modèle comme prédicteur du risque en l'absence d'intervention. D'où la règle : réserver un petit groupe témoin aléatoire (4.7), dont les étiquettes servent à la mesure et au ré-entraînement.
 
 ### Corrigé 4.12
 

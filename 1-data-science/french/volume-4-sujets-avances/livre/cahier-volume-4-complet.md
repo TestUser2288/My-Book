@@ -56,11 +56,11 @@ Placez-vous dans le dossier du volume (celui qui contient `donnees/` et `modeles
 
 > ⚠️ **Le temps de calcul.** Les applications sont dimensionnées pour tourner en quelques dizaines de secondes sur un ordinateur ordinaire, **sans carte graphique**. Un réseau y est donc petit, un corpus restreint, un « grand volume » de quelques millions de lignes. Si l'une d'elles est trop lente chez vous, réduisez le nombre d'époques ou l'échantillon, sans changer le raisonnement. Le lancement de Spark prend une quinzaine de secondes : ce n'est pas un blocage.
 
-> ⚠️ **Hors ligne.** Après l'installation unique décrite dans le livre, plus aucun téléchargement n'est nécessaire. Si un programme tente d'aller sur le réseau, c'est qu'une variable d'environnement manque (voir la dernière vérification ci-dessous).
+> ⚠️ **Hors ligne.** Après l'installation unique décrite dans le livre, plus aucun téléchargement n'est nécessaire. Si un programme tente d'aller sur le réseau, c'est qu'une variable d'environnement manque (voir la deuxième vérification ci-dessous).
 
 ## Vérifier son installation
 
-Avant de commencer, ces trois courts blocs vérifient que les bibliothèques sont installées, que les modèles pré-entraînés se chargent sans réseau, que Java et Tesseract sont trouvés, et qu'un petit réseau à graine fixe donne le résultat attendu. Les numéros de version peuvent différer des nôtres (voir le livre, section « L'environnement »), à condition que tout s'exécute.
+Avant de commencer, ces trois courts blocs vérifient que les bibliothèques sont installées, que les modèles pré-entraînés se chargent sans réseau, que Java et Tesseract sont trouvés, et qu'un petit réseau à graine fixe donne le résultat attendu. Les numéros de version peuvent différer des nôtres (voir le livre, section « L'environnement de travail »), à condition que tout s'exécute.
 
 **1. Les bibliothèques.**
 
@@ -204,7 +204,7 @@ perte : 0.1618 | écart maximal avec les différences finies : 4.1e-11
 ```
 
 
-**Corrigé.** Les gradients de la fonction concordent avec les différences finies à 4{,}1\times10^{-11} près : la rétropropagation est correcte. Le point à retenir est la **structure** : le signal d'erreur `d2 = p - y` remonte à la couche cachée en étant multiplié par les poids de sortie et par la dérivée de l'activation ($1-a^2$ pour la tanh). Un pas de descente de gradient (pas de 0,5) fait passer la perte de 0,1618 à 0,1363.
+**Corrigé.** Les gradients de la fonction concordent avec les différences finies à $4{,}1\times10^{-11}$ près : la rétropropagation est correcte. Le point à retenir est la **structure** : le signal d'erreur `d2 = p - y` remonte à la couche cachée en étant multiplié par les poids de sortie et par la dérivée de l'activation ($1-a^2$ pour la tanh). Un pas de descente de gradient (pas de 0,5) fait passer la perte de 0,1618 à 0,1363.
 
 ### Application 1.2 — Optimiseurs et pas d'apprentissage (section 1.1.7)
 
@@ -258,7 +258,7 @@ arrêt précoce         14.0  0.977  0.889  0.876
 ```
 
 
-**Corrigé.** Sans rien, le réseau mémorise les 1 000 images (100,0 % en entraînement) et obtient 88,9 % au test. La pénalité de poids donne 88,3 % ; l'arrêt précoce, qui s'arrête après 14 époques, 87,6 %. Les écarts entre ces trois lignes sont de l'ordre du **bruit d'une graine** (voir la section 1.1.8 : plusieurs graines sont nécessaires pour conclure) ; l'enseignement robuste est que l'écart entre entraînement et test **montre** le surapprentissage, et que l'arrêt précoce économise du calcul.
+**Corrigé.** Sans rien, le réseau mémorise les 1 000 images (100,0 % en entraînement) et obtient 89,0 % au test. La pénalité de poids donne 88,3 % ; l'arrêt précoce, qui s'arrête après 14 époques, 87,6 %. Les écarts entre ces trois lignes sont de l'ordre du **bruit d'une graine** (voir la section 1.1.8 : plusieurs graines sont nécessaires pour conclure) ; l'enseignement robuste est que l'écart entre entraînement et test **montre** le surapprentissage, et que l'arrêt précoce économise du calcul.
 
 ### Application 1.4 — Une convolution écrite à la main (section 1.2.2)
 
@@ -317,11 +317,11 @@ avec augmentation  0.944                0.874
 ```
 
 
-**Corrigé.** Sans augmentation : 90,2 % au test et 53,2 % sur le test décalé. Avec augmentation : 94,3 % et 87,4 %. Le gain est **spectaculaire sur les images décalées** (de 53,2 % à 87,4 %) : le réseau a vu pendant son entraînement les situations qu'il rencontre au test. Il se voit aussi, plus modestement, sur le test non décalé, parce que l'augmentation double aussi la quantité d'exemples d'un jeu de seulement 2 000 images (une graine seulement ici : ne retenez que l'ordre de grandeur).
+**Corrigé.** Sans augmentation : 90,2 % au test et 53,2 % sur le test décalé. Avec augmentation : 94,4 % et 87,4 %. Le gain est **spectaculaire sur les images décalées** (de 53,2 % à 87,4 %) : le réseau a vu pendant son entraînement les situations qu'il rencontre au test. Il se voit aussi, plus modestement, sur le test non décalé, parce que l'augmentation double aussi la quantité d'exemples d'un jeu de seulement 2 000 images (une graine seulement ici : ne retenez que l'ordre de grandeur).
 
 ### Application 1.6 — LSTM ou GRU ? Fenêtre courte ou longue ? (section 1.3.4)
 
-**Énoncé.** Reprenez la prévision des ventes quotidiennes du livre (entraînement 2023-2024, test 2025). Comparez un LSTM et un GRU de 16 unités, avec une fenêtre de 7 puis de 28 jours, sur deux graines. Rapportez le nombre de paramètres et l'erreur absolue moyenne (MAE) en euros.
+**Énoncé.** Reprenez la prévision des ventes quotidiennes du livre (entraînement 2023-2024, test 2025). Comparez un LSTM et un GRU de 16 unités, avec une fenêtre de 7 puis de 28 jours, sur deux graines. Rapportez le nombre de paramètres et l'erreur absolue moyenne (MAE) en dollars.
 
 ```python
 vd = pd.read_csv("donnees/ventes_quotidiennes.csv", parse_dates=["date"]); vd["ly"] = np.log(vd.ventes)
@@ -352,11 +352,11 @@ def evaluer(cellule, W, g):
     return nb_parametres(m), float(np.mean(np.abs(vd.ventes.values[te_i] - p)))
 
 res = {(n, W): [evaluer(c, W, g) for g in (0, 1)] for n, c in [("LSTM", nn.LSTM), ("GRU", nn.GRU)] for W in (7, 28)}
-print(pd.DataFrame({f"{n}, fenêtre {W}": [v[0][0], round(np.mean([a[1] for a in v]), 2)] for (n, W), v in res.items()}, index=["paramètres", "MAE (€)"]).T.to_string())
+print(pd.DataFrame({f"{n}, fenêtre {W}": [v[0][0], round(np.mean([a[1] for a in v]), 2)] for (n, W), v in res.items()}, index=["paramètres", "MAE ($)"]).T.to_string())
 ```
 <!--sortie-->
 ```text
-                  paramètres  MAE (€)
+                  paramètres  MAE ($)
 LSTM, fenêtre 7       1729.0    21.36
 LSTM, fenêtre 28      1729.0    21.40
 GRU, fenêtre 7        1409.0    21.03
@@ -364,7 +364,7 @@ GRU, fenêtre 28       1409.0    20.84
 ```
 
 
-**Corrigé.** Le GRU a **1 409** paramètres contre **1 729** pour le LSTM (trois blocs de portes au lieu de quatre). Les MAE moyennes (2 graines) sont de 21,36 € (LSTM, fenêtre de 7 jours), 21,40 € (LSTM, 28 jours), 21,03 € (GRU, 7 jours) et 20,84 € (GRU, 28 jours). Avec deux graines seulement, de petits écarts ne sont pas interprétables ; ce qui compte est l'**ordre de grandeur** (ces MAE, obtenues avec 25 époques, sont un peu plus élevées que celles du livre, obtenues avec 40) et la règle : à performance voisine, on prend le modèle le plus simple.
+**Corrigé.** Le GRU a **1 409** paramètres contre **1 729** pour le LSTM (trois blocs de portes au lieu de quatre). Les MAE moyennes (2 graines) sont de 21,36 \$ (LSTM, fenêtre de 7 jours), 21,40 \$ (LSTM, 28 jours), 21,03 \$ (GRU, 7 jours) et 20,84 \$ (GRU, 28 jours). Avec deux graines seulement, de petits écarts ne sont pas interprétables ; ce qui compte est l'**ordre de grandeur** (ces MAE, obtenues avec 25 époques, sont un peu plus élevées que celles du livre, obtenues avec 40) et la règle : à performance voisine, on prend le modèle le plus simple.
 
 ### Application 1.7 — Lire des factures dégradées : OCR et inclinaison (section 1.5)
 
@@ -378,7 +378,7 @@ police = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 2
 rng = np.random.default_rng(1)
 
 def facture(i):
-    lignes = [f"FACTURE N° 2025-{i:04d}", f"Client : Ville {chr(65 + i % 8)}", f"Article A{i % 9 + 1} x{i % 3 + 1}   {rng.uniform(5, 120):.2f} €", f"TOTAL TTC : {rng.uniform(20, 400):.2f} €"]
+    lignes = [f"FACTURE N° 2025-{i:04d}", f"Client : Ville {chr(65 + i % 8)}", f"Article A{i % 9 + 1} x{i % 3 + 1}   {rng.uniform(5, 120):.2f} $", f"TOTAL TTC : {rng.uniform(20, 400):.2f} $"]
     im = Image.new("L", (620, 170), 255); dr = ImageDraw.Draw(im)
     for k, l in enumerate(lignes): dr.text((15, 10 + 36 * k), l, font=police, fill=0)
     return im, "\n".join(lignes)
@@ -395,14 +395,14 @@ print(pd.DataFrame(tab, index=["CER incliné", "CER redressé"]).T.round(3).to_s
 <!--sortie-->
 ```text
     CER incliné  CER redressé
-0         0.053         0.053
-5         0.090         0.043
-10        0.864         0.105
-15        1.000         0.210
+0         0.037         0.037
+5         0.085         0.040
+10        1.000         0.113
+15        1.000         0.200
 ```
 
 
-**Corrigé.** À 0° le CER est de 0,053. Il augmente avec l'inclinaison : 0,090 à 5°, puis **0,864 à 10°** (la lecture est devenue presque entièrement fausse) et 1,000 à 15° (Tesseract ne reconnaît plus rien : un CER de 1 signifie que le texte lu est entièrement faux ou absent). Redresser avant la lecture ramène le CER à 0,043 (5°), 0,105 (10°) et 0,210 (15°). Le redressement n'est pas parfait : l'image inclinée a perdu ses coins (la rotation n'agrandissait pas le cadre) et l'interpolation adoucit les caractères, d'où un CER encore supérieur à celui de l'image d'origine. En pratique, l'angle est **estimé** (par la direction des lignes de texte) ; cette étape de prétraitement est souvent plus rentable que de changer de moteur OCR.
+**Corrigé.** À 0° le CER est de 0,037. Il augmente avec l'inclinaison : 0,085 à 5°, puis **1,000 à 10°** et à 15° (Tesseract ne reconnaît plus rien : un CER de 1 signifie que le texte lu est entièrement faux ou absent). Redresser avant la lecture ramène le CER à 0,040 (5°), 0,113 (10°) et 0,200 (15°). Le redressement n'est pas parfait : l'image inclinée a perdu ses coins (la rotation n'agrandissait pas le cadre) et l'interpolation adoucit les caractères, d'où un CER encore supérieur à celui de l'image d'origine. En pratique, l'angle est **estimé** (par la direction des lignes de texte) ; cette étape de prétraitement est souvent plus rentable que de changer de moteur OCR.
 
 ### Application 1.8 — Réseau ou boosting : l'effet de la taille des données (section 1.6)
 
@@ -463,7 +463,7 @@ print(pd.DataFrame(score, index=["boosting", "réseau"]).T.round(4).to_string())
 | 4 500 | 0,883 | 0,868 | 0,015 |
 | 9 000 | 0,895 | 0,874 | 0,021 |
 
-Les deux méthodes progressent avec les données, mais **l'écart ne se réduit pas** : le réseau ne rattrape pas le boosting dans cette plage de tailles. Une courbe qui se resserrerait avec le volume serait la signature habituelle du deep learning, qui profite davantage de l'abondance de données que les arbres ; ici, à 9 000 clients, nous n'y sommes pas. Un test fixe de 3 000 clients et trois graines donnent une incertitude de quelques millièmes d'AUC : un écart constant d'environ 0,02 est donc au-delà du bruit, mais les petites variations de cet écart d'une taille à l'autre ne se lisent pas.
+Les deux méthodes progressent avec les données, mais **l'écart ne se réduit pas** : le réseau ne rattrape pas le boosting dans cette plage de tailles. Une courbe qui se resserrerait avec le volume serait la signature habituelle du deep learning, qui profite davantage de l'abondance de données que les arbres ; ici, à 9 000 clients, nous n'y sommes pas. Un test fixe de 3 000 clients et trois graines donnent, sur l'écart entre les deux méthodes, une incertitude de quelques millièmes d'AUC : un écart constant d'environ 0,02 est donc au-delà du bruit, mais les petites variations de cet écart d'une taille à l'autre ne se lisent pas.
 
 ## Exercices
 
@@ -481,7 +481,7 @@ Un réseau à une entrée, deux neurones cachés (ReLU) et une sortie linéaire,
 
 ### Exercice 1.4 ⭐ — Choisir une activation (section 1.1.2)
 
-Pour chaque situation, choisissez la sortie et la perte adaptées, et justifiez en une phrase : (a) prédire si un client résilie (oui/non) ; (b) prédire le chiffre sur une image (10 classes exclusives) ; (c) prédire les ventes du lendemain en euros ; (d) étiqueter un article avec plusieurs thèmes possibles à la fois.
+Pour chaque situation, choisissez la sortie et la perte adaptées, et justifiez en une phrase : (a) prédire si un client résilie (oui/non) ; (b) prédire le chiffre sur une image (10 classes exclusives) ; (c) prédire les ventes du lendemain en dollars ; (d) étiqueter un article avec plusieurs thèmes possibles à la fois.
 
 ### Exercice 1.5 ⭐⭐ — Le dropout « inversé » (section 1.1.8)
 
@@ -549,7 +549,7 @@ Avec $\lfloor(n+2p-k)/s\rfloor+1$ : $64\to60$ (conv. $5\times5$) $\to30$ (poolin
 ### Corrigé 1.7
 
 
-On applique la récurrence couche par couche : champ de 5 pixels après la première convolution, 6 après le premier pooling, 10 après la deuxième convolution, 12 après le second pooling, puis **20** après la troisième convolution : un carré de 20 pixels de côté, sur une image de $64\times64$. Un neurone de la dernière couche voit donc une large portion de l'image, alors que chaque filtre n'est que de $3\times3$ ou $5\times5$ : c'est l'effet de l'empilement.
+On applique la récurrence couche par couche : champ de 5 pixels après la première convolution, 6 après le premier pooling, 10 après la deuxième convolution, 12 après le second pooling, puis **20** après la troisième convolution : un carré de 20 pixels de côté, sur une image de $64\times64$. Un neurone de la dernière couche voit donc une zone large de près d'un tiers de l'image, alors que chaque filtre n'est que de $3\times3$ ou $5\times5$ : c'est l'effet de l'empilement.
 
 ### Corrigé 1.8
 
@@ -564,7 +564,7 @@ Le naïf saisonnier prédit la semaine 1 pour la semaine 2 : les erreurs absolue
 ### Corrigé 1.10
 
 
-(a) Par défaut, PyTorch **additionne** les nouveaux gradients à ceux déjà présents : sans `zero_grad()`, chaque pas utilise la somme des gradients de tous les lots précédents, et l'entraînement diverge ou se comporte de façon incohérente. (b) Avec $L=3w$, le gradient vaut 3 à chaque calcul ; mais le champ `w.grad` prend successivement les valeurs 3, 6 puis 9 : il **s'accumule**. (Cette accumulation est parfois utile, pour simuler de gros lots, mais elle doit être voulue.)
+(a) Par défaut, PyTorch **additionne** les nouveaux gradients à ceux déjà présents : sans `zero_grad()`, chaque pas utilise la somme des gradients de tous les lots précédents, et l'entraînement peut diverger ou se comporter de façon incohérente. (b) Avec $L=3w$, le gradient vaut 3 à chaque calcul ; mais le champ `w.grad` prend successivement les valeurs 3, 6 puis 9 : il **s'accumule**. (Cette accumulation est parfois utile, pour simuler de gros lots, mais elle doit être voulue.)
 
 ### Corrigé 1.11
 
@@ -666,7 +666,7 @@ print("exactitude (TF-IDF de zéro, mots seuls) :", round(m0.score(X_te, te["y"]
 exactitude (TF-IDF de zéro, mots seuls) : 0.942
 ```
 
-**Étape 4 — Le cosinus entre deux avis.** Les deux avis les plus proches d'un avis donné, parmi les 500 premiers du jeu d'entraînement.
+**Étape 4 — Le cosinus entre deux avis.** L'avis le plus proche d'un avis donné, parmi les 500 premiers du jeu d'entraînement.
 
 ```python
 def cos(a, b):
@@ -710,12 +710,13 @@ for i in faux[:6]:
    p(positif)=0.89  attendu=0  Je regrette amèrement d'avoir commandé.
 ```
 
-**Étape 2 — La part de mots inconnus.** Pour chaque phrase, la proportion de ses mots absents du vocabulaire appris ; on compare les phrases bien et mal classées (l'hypothèse naturelle : les erreurs viennent des mots inconnus).
+**Étape 2 — La part de mots inconnus.** Pour chaque phrase, découpée comme le fait le modèle, la proportion de ses mots absents du vocabulaire appris ; on compare les phrases bien et mal classées (l'hypothèse naturelle : les erreurs viennent des mots inconnus).
 
 ```python
 connus = set(vec.vocabulary_)
+decouper_mots = vec.build_tokenizer()                       # le découpage du modèle : « c'est » donne « est »
 def part_inconnue(s):
-    j = O.tokeniser(s)
+    j = decouper_mots(s.lower())
     return np.mean([w not in connus for w in j]) if j else 0.0
 inc = np.array([part_inconnue(s) for s in O.SONDES])
 ok = np.ones(len(O.SONDES), bool); ok[faux] = False
@@ -723,7 +724,7 @@ print("part moyenne de mots inconnus : phrases justes", round(inc[ok].mean(), 3)
 ```
 <!--sortie-->
 ```text
-part moyenne de mots inconnus : phrases justes 0.411 | phrases fausses 0.385
+part moyenne de mots inconnus : phrases justes 0.372 | phrases fausses 0.328
 ```
 
 **Étape 3 — Vos propres phrases.** Écrivez six phrases (3 positives, 3 négatives) qui n'emploient **aucun** gabarit du corpus, et testez la référence dessus.
@@ -746,7 +747,7 @@ p(positif)=0.67  attendu=0  Le vendeur n'a jamais répondu à mes relances.
 p(positif)=0.47  attendu=0  Article arrivé fendu, c'est inadmissible.
 ```
 
-La part de mots inconnus est **élevée partout** (environ 40 % des mots, que la phrase soit bien ou mal classée) : elle ne suffit donc pas à expliquer les erreurs. Ce qui compte est le **signe** porté par les quelques mots connus, souvent ambigus (« rien », « colis », « pas »). Sur les six phrases que nous avons écrites, la référence se trompe dans la moitié des cas : elle n'a mémorisé que le vocabulaire et les tournures du corpus.
+La part de mots inconnus est **élevée partout** (environ un tiers des mots, que la phrase soit bien ou mal classée) : elle ne suffit donc pas à expliquer les erreurs. Ce qui compte est le **signe** porté par les quelques mots connus, souvent ambigus (« rien », « colis », « pas »). Sur les six phrases que nous avons écrites, la référence se trompe dans la moitié des cas : elle n'a mémorisé que le vocabulaire et les tournures du corpus.
 
 *Pour aller plus loin.* Étendez votre jeu à 30 phrases et calculez l'incertitude de l'exactitude : l'écart-type d'une proportion est $\sqrt{p(1-p)/n}$.
 
@@ -1083,10 +1084,10 @@ Sur ce sous-corpus, TF-IDF est **devant** (environ 0,60 contre 0,49), alors que 
 
 ```python
 BASE = ["Les retours sont acceptés pendant 14 jours après la réception, avec le produit dans son emballage d'origine.",
-        "Les frais de port sont offerts à partir de 60 € d'achat ; en dessous, ils s'élèvent à 5,90 €.",
+        "Les frais de port sont offerts à partir de 60 $ d'achat ; en dessous, ils s'élèvent à 5,90 $.",
         "Le service client répond du lundi au vendredi, de 9 h à 17 h, par courriel ou par téléphone.",
         "Le remboursement est effectué sous 7 jours ouvrés après réception du retour, sur le moyen de paiement d'origine.",
-        "La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 €.",
+        "La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 $.",
         "Un produit endommagé à la réception est remplacé gratuitement si la réclamation est faite sous 48 heures avec une photo.",
         "Les cartes cadeaux sont valables un an et ne sont pas remboursables.",
         "Le produit A est garanti deux ans contre les défauts de fabrication."]
@@ -1138,13 +1139,13 @@ print("score de la question hors base    :", meilleur[8].round(2))
 ```
 <!--sortie-->
 ```text
-scores des questions avec réponse : [0.42 0.6  0.45 0.66 0.41 0.05 0.61 0.69]
-score de la question hors base    : 0.38
+scores des questions avec réponse : [0.42 0.59 0.45 0.66 0.41 0.05 0.61 0.69]
+score de la question hors base    : 0.41
 ```
 
-Le passage attendu est en première position pour 6 questions sur 8 et dans les trois premiers pour les 8 : fournir **trois** passages plutôt qu'un rattrape les erreurs de recherche. La question hors base a un score **dans la plage des questions avec réponse** (0,38, entre 0,05 et 0,69) : aucun seuil ne sépare proprement les deux cas, et un modèle de génération à qui l'on fournirait ce passage pourrait **inventer** une réponse. D'où les citations et les tests de refus du livre (section 2.5.3).
+Le passage attendu est en première position pour 6 questions sur 8 et dans les trois premiers pour les 8 : fournir **trois** passages plutôt qu'un rattrape les erreurs de recherche. La question hors base a un score **dans la plage des questions avec réponse** (0,41, entre 0,05 et 0,69) : aucun seuil ne sépare proprement les deux cas, et un modèle de génération à qui l'on fournirait ce passage pourrait **inventer** une réponse. D'où les citations et les tests de refus du livre (section 2.5.3).
 
-*Pour aller plus loin.* Branchez un modèle de génération (SmolLM2, voir le livre) sur `construire_prompt`, et évaluez, sur les neuf questions, la part de réponses correctes **et** la part de refus justifiés.
+*Pour aller plus loin.* Donnez la sortie de `construire_prompt` à un modèle de génération (SmolLM2, voir le livre), et évaluez, sur les neuf questions, la part de réponses correctes **et** la part de refus justifiés.
 
 ## Exercices
 
@@ -1164,7 +1165,7 @@ Soit trois documents « alpha beta », « alpha gamma » et « alpha delta ». C
 
 ### Exercice 2.4 ⭐⭐ — Les mots inconnus (section 2.1.5)
 
-Parmi les 48 phrases hors gabarit, quelle proportion de **mots** (jetons) est absente du vocabulaire de la référence ? Cette proportion est-elle plus élevée pour les phrases mal classées que pour les phrases bien classées ? Que concluez-vous sur l'explication « les erreurs viennent des mots inconnus » ?
+Parmi les 48 phrases hors gabarit, quelle proportion de **mots** est absente du vocabulaire de la référence (avec le découpage du modèle, `vec.build_tokenizer()`) ? Cette proportion est-elle plus élevée pour les phrases mal classées que pour les phrases bien classées ? Que concluez-vous sur l'explication « les erreurs viennent des mots inconnus » ?
 
 ### Exercice 2.5 ⭐⭐ — Une attention à deux jetons (section 2.2.2)
 
@@ -1190,7 +1191,7 @@ Des scores $z=(2,\,1,\,0)$. Calculez les probabilités du softmax pour $T=1$, $T
 
 ### Exercice 2.10 ⭐⭐ — Top-k contre top-p (section 2.3.4)
 
-Deux distributions sur dix jetons : (a) $(0{,}91,\,0{,}02,\,0{,}01,\dots)$ où la masse restante est répartie sur les neuf autres ; (b) quasi uniforme (0,1 chacun). Pour chacune, combien de jetons retiennent le top-k avec $k=5$ et le top-p avec $p=0{,}85$ ? Quel est le défaut du top-k que cela illustre ?
+Deux distributions sur dix jetons : (a) $(0{,}91,\,0{,}01,\,0{,}01,\dots)$ où la masse restante est répartie également sur les neuf autres ; (b) quasi uniforme (0,1 chacun). Pour chacune, combien de jetons retiennent le top-k avec $k=5$ et le top-p avec $p=0{,}85$ ? Quel est le défaut du top-k que cela illustre ?
 
 ### Exercice 2.11 ⭐⭐ — Le BPE à la main (section 2.3.2)
 
@@ -1269,18 +1270,20 @@ print(dict(zip(tv.get_feature_names_out(), tv.idf_.round(3))), "| à la main :",
 
 ### Corrigé 2.4
 
-La part de mots inconnus est **voisine** pour les phrases bien et mal classées (environ 40 % dans les deux cas, un peu moins pour les phrases fausses). L'hypothèse « les erreurs viennent des mots inconnus » ne tient donc pas telle quelle : *toutes* les phrases hors gabarit contiennent beaucoup de mots inconnus ; la phrase est bien classée quand les quelques mots connus portent le bon signe, et mal classée quand ils sont ambigus. Une hypothèse se **teste**, elle ne se suppose pas.
+Sur l'ensemble des phrases, 34 % des mots sont inconnus, et cette part est **voisine** pour les phrases bien et mal classées (environ un tiers dans les deux cas, un peu moins pour les phrases fausses). L'hypothèse « les erreurs viennent des mots inconnus » ne tient donc pas telle quelle : les phrases bien classées contiennent, elles aussi, beaucoup de mots inconnus ; la phrase est bien classée quand les quelques mots connus portent le bon signe, et mal classée quand ils sont ambigus. Une hypothèse se **teste**, elle ne se suppose pas.
 
 ```python
 connus = set(vec.vocabulary_)
 p = modele.predict_proba(vec.transform(O.SONDES))[:, 1]
 juste = (p > 0.5) == O.Y_SONDES
-inc = np.array([np.mean([w not in connus for w in O.tokeniser(s)]) for s in O.SONDES])
-print("part de mots inconnus : phrases justes", inc[juste].mean().round(3), "| phrases fausses", inc[~juste].mean().round(3))
+decouper_mots = vec.build_tokenizer()
+inc = np.array([np.mean([w not in connus for w in decouper_mots(s.lower())]) for s in O.SONDES])
+ens = np.mean([w not in connus for s in O.SONDES for w in decouper_mots(s.lower())])
+print("part de mots inconnus : ensemble", ens.round(3), "| phrases justes", inc[juste].mean().round(3), "| phrases fausses", inc[~juste].mean().round(3))
 ```
 <!--sortie-->
 ```text
-part de mots inconnus : phrases justes 0.411 | phrases fausses 0.385
+part de mots inconnus : ensemble 0.341 | phrases justes 0.372 | phrases fausses 0.328
 ```
 
 ### Corrigé 2.5
@@ -1407,25 +1410,27 @@ print({k: round(pert[:k].mean(), 3) for k in (3, 5, 10)}, "| rappel@5 :", pert[:
 
 ### Corrigé 2.13
 
-Le vocabulaire grandit **moins vite** que le nombre d'avis (200 formes à 100 avis, 659 à 8 000 : loi de Heaps). Sur ce corpus de gabarits, déjà normalisé, les minuscules et la racinisation ne le réduisent presque pas (659 → 655) ; sur un vrai corpus, l'écart serait bien plus grand. Dans une langue qui accole articles, conjonctions et pronoms aux mots, chaque mot de base apparaît sous de nombreuses formes de surface rares : la **courbe monte plus vite et ne se stabilise pas**, d'où un vocabulaire plus grand, davantage de mots inconnus, et la nécessité de normaliser ou de passer à des sous-mots.
+Le vocabulaire grandit **moins vite** que le nombre d'avis (228 formes à 100 avis, 717 à 8 000 : loi de Heaps). Sur ce corpus de gabarits, les minuscules réunissent surtout les mots de début de phrase et leur forme courante (717 → 659), et la racinisation ne réduit presque plus rien (659 → 655) ; sur un vrai corpus, l'écart serait bien plus grand. Dans une langue qui accole articles, conjonctions et pronoms aux mots, chaque mot de base apparaît sous de nombreuses formes de surface rares : la **courbe monte plus vite et ne se stabilise pas**, d'où un vocabulaire plus grand, davantage de mots inconnus, et la nécessité de normaliser ou de passer à des sous-mots.
 
 ```python
+import re
+formes = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?|[!?]")           # même découpage que O.tokeniser, mais en gardant les majuscules
 rng = np.random.default_rng(0)
 ordre = rng.permutation(len(avis))
 def croissance(f):
     sortie = {}
     for n in (100, 500, 2000, 8000):
-        sortie[n] = len({f(w) for i in ordre[:n] for w in O.tokeniser(avis["texte"].iloc[i])})
+        sortie[n] = len({f(w) for i in ordre[:n] for w in formes.findall(avis["texte"].iloc[i])})
     return sortie
-print(pd.DataFrame({"formes de surface": croissance(lambda w: w), "minuscules": croissance(lambda w: w.lower()), "racinisation": croissance(racine)}).to_string())
+print(pd.DataFrame({"formes de surface": croissance(lambda w: w), "minuscules": croissance(lambda w: w.lower()), "racinisation": croissance(lambda w: racine(w.lower()))}).to_string())
 ```
 <!--sortie-->
 ```text
       formes de surface  minuscules  racinisation
-100                 200         200           200
-500                 297         297           295
-2000                406         406           404
-8000                659         659           655
+100                 228         200           200
+500                 339         297           295
+2000                452         406           404
+8000                717         659           655
 ```
 
 ### Corrigé 2.14
@@ -1802,7 +1807,7 @@ naïf juste : False ; idempotent juste : True
 
 ### Application 3.6 — Fenêtres et filigrane (sections 3.3.4 et 3.3.5)
 
-**Contexte.** Des évènements arrivent dans le désordre. **Objectif.** Compter par fenêtres fixes, glissantes et de session, puis mesurer **ce que coûte un filigrane trop serré**.
+**Contexte.** Des évènements arrivent dans le désordre. **Objectif.** Compter par fenêtres fixes et glissantes, puis mesurer **ce que coûte un filigrane trop serré**.
 
 **Étape 1 — Les évènements.** Quatre cents évènements simulés avec une graine fixe : heure de l'évènement en secondes, montant, et **retard d'arrivée** (la plupart arrivent à l'heure, quelques-uns avec un retard allant jusqu'à deux minutes).
 
@@ -1841,7 +1846,7 @@ heure
 glissantes (300 s toutes les 150 s) : {0: 2410, 150: 3257, 300: 2803, 450: 2645, 600: 2581, 750: 2399, 900: 2876, 1050: 3571, 1200: 3317, 1350: 2322, 1500: 2259}
 ```
 
-**Étape 3 — Le filigrane.** On traite les évènements dans l'ordre d'**arrivée** ; une fenêtre fixe de 300 s est fermée quand le filigrane (plus grand temps d'évènement vu, moins $D$) dépasse sa fin.
+**Étape 3 — Le filigrane.** On traite les évènements dans l'ordre d'**arrivée** ; une fenêtre fixe de 300 s est fermée quand le filigrane (plus grand temps d'évènement vu, moins $D$) atteint sa fin.
 
 ```python
 def avec_filigrane(ev, D, largeur=300):
@@ -1867,7 +1872,7 @@ D =  60 s : montant conservé  16190.4 ; perdu   55.5 (0.3%)
 D = 120 s : montant conservé  16246.0 ; perdu    0.0 (0.0%)
 ```
 
-**Étape 4 — Le coût du filigrane en latence.** Une fenêtre de 300 s ne peut être publiée que lorsque le filigrane dépasse sa fin, c'est-à-dire **$D$ secondes après** sa fin au plus tôt.
+**Étape 4 — Le coût du filigrane en latence.** Une fenêtre de 300 s ne peut être publiée que lorsque le filigrane atteint sa fin, c'est-à-dire **$D$ secondes après** sa fin au plus tôt.
 
 ```python
 for D in (0, 30, 120):
@@ -2084,7 +2089,7 @@ n = int(np.ceil(50_000 / 128)); print(n, round(n / 20, 1), int(np.ceil(n / 20)))
 
 ### Corrigé 3.11
 
-(a) La clé dominante pèse $300\,000$ lignes ; les $700\,000$ autres se répartissent uniformément : $700\,000/4=175\,000$ par partition. La plus grosse a $300\,000+175\,000=475\,000$ lignes ; la moyenne est $250\,000$ ; le rapport est **1,9**. (b) Avec 100 partitions : $300\,000+7\,000=307\,000$ pour une moyenne de $10\,000$ : le rapport est **30,7**. (c) **Ajouter des machines aggrave le déséquilibre** : la partition de la clé dominante ne rétrécit pas (elle contient au moins 300 000 lignes), alors que la moyenne diminue. La durée du calcul reste celle de cette partition : c'est le plafond d'Amdahl dans sa version « une tâche surchargée », et la raison d'être du salage.
+(a) La clé dominante pèse $300\,000$ lignes ; les $700\,000$ autres se répartissent uniformément : $700\,000/4=175\,000$ par partition. La plus grosse a $300\,000+175\,000=475\,000$ lignes ; la moyenne est $250\,000$ ; le rapport est **1,9**. (b) Avec 100 partitions : $300\,000+7\,000=307\,000$ pour une moyenne de $10\,000$ : le rapport est **30,7**. (c) **Ajouter des machines aggrave le déséquilibre** : la partition de la clé dominante ne descend jamais sous 300 000 lignes, alors que la moyenne diminue sans cesse. La durée du calcul reste celle de cette partition : c'est le plafond d'Amdahl dans sa version « une tâche surchargée », et la raison d'être du salage.
 
 ```python
 for k in (4, 100):
@@ -2140,7 +2145,7 @@ for c in cles:
 
 ### Corrigé 3.15
 
-(a) **Décalage noté avant** : au redémarrage, le sixième message est considéré comme lu, mais n'a pas été terminé. Il est **perdu** : 9 messages traités, 1 manquant. C'est la garantie **au plus une fois**. (b) **Décalage noté après** : le sixième message, traité mais non acquitté, est **relu** : il a été traité deux fois, soit 11 traitements pour 10 messages, 0 manquant, 1 doublon. C'est la garantie **au moins une fois**. Dans les deux cas, éviter le problème exige un traitement **idempotent** (identifiants) ou une transaction qui regroupe le traitement et la note du décalage (**exactement une fois**).
+(a) **Décalage noté avant** : au redémarrage, le sixième message est considéré comme lu, mais n'a pas été terminé. Il est **perdu** : 9 messages traités, 1 manquant. C'est la garantie **au plus une fois**. (b) **Décalage noté après** : le sixième message, traité mais non acquitté, est **relu** : il a été traité deux fois, soit 11 traitements pour 10 messages, 0 manquant, 1 doublon. C'est la garantie **au moins une fois**. Pour n'avoir ni perte ni doublon (**exactement une fois**), on note le décalage après un traitement **idempotent** (identifiants), ou on regroupe le traitement et la note du décalage dans une transaction.
 
 ### Corrigé 3.16
 
@@ -2361,7 +2366,7 @@ print("écart maximal entre l'API et le modèle :", round(float(ecart), 5))
 
 La différence n'est due qu'à l'**arrondi à 4 décimales** de la réponse JSON (l'écart ne peut pas dépasser $0{,}5\times10^{-4}$).
 
-**Étape 3 — provoquer les erreurs.** Quatre requêtes invalides : âge hors plage, champ manquant, type erroné, fraction hors de $[0{,}1]$. Pour chacune, on affiche le code et le champ désigné.
+**Étape 3 — provoquer les erreurs.** Quatre requêtes invalides : âge hors plage, champ manquant, type erroné, fraction hors de $[0,1]$. Pour chacune, on affiche le code et le champ désigné.
 
 ```python
 essais = {"âge de 17 ans": {**client, "age": 17}, "ville manquante": {k: v for k, v in client.items() if k != "ville"},
@@ -2482,7 +2487,7 @@ print(len(journal), "lignes sur", journal["jour"].nunique(), "jours ; colonnes :
 2400 lignes sur 60 jours ; colonnes : ['id', 'jour', 'version', 'proba', 'entrees']
 ```
 
-**Étape 2 — les étiquettes arrivent 90 jours plus tard.** On définit une fonction qui rapproche le journal des étiquettes disponibles **à une date d'observation** (seules les prédictions de plus de 90 jours ont leur étiquette) et rend l'AUC avec un intervalle de confiance par rééchantillonnage.
+**Étape 2 — les étiquettes arrivent 90 jours plus tard.** On définit une fonction qui rapproche le journal des étiquettes disponibles **à une date d'observation** (seules les prédictions vieilles d'au moins 90 jours ont leur étiquette) et rend l'AUC avec un intervalle de confiance par rééchantillonnage.
 
 ```python
 etiq = pd.Series(d["ypool"])
@@ -2513,7 +2518,7 @@ print(res.round(3).to_string(index=False))
 
 **Lecture.** L'intervalle se resserre à mesure que des prédictions mûrissent : de 0,092 de large au jour 100 à 0,036 au jour 150 ; on dispose d'un intervalle plus étroit que 0,06 à partir du jour 120. **C'est le retard de la métrique réelle** : un modèle déployé le jour 0 n'est jugé de façon fiable qu'après plus de trois mois.
 
-**Étape 3 — l'estimation sans étiquettes, semaine par semaine.** On compare la précision attendue des clients signalés (score au moins égal à 0,30, somme des probabilités) à la précision réellement observée **une fois toutes les étiquettes arrivées**.
+**Étape 3 — l'estimation sans étiquettes, semaine par semaine.** On compare la précision attendue des clients signalés (score au moins égal à 0,30 ; moyenne de leurs probabilités) à la précision réellement observée **une fois toutes les étiquettes arrivées**.
 
 ```python
 journal["resilie"] = etiq.loc[journal["id"]].to_numpy()
@@ -2537,13 +2542,13 @@ semaine
 8              29     0.601   0.621
 ```
 
-**Question.** Les colonnes `attendue` et `reelle` varient d'une semaine à l'autre ; l'écart est-il plus grand que ce que le hasard explique avec une quarantaine de clients signalés ? Calculez l'erreur-type $\sqrt{p(1-p)/n}$ pour une semaine et comparez. *(Avec $p\approx0{,}6$ et $n\approx40$, l'erreur-type vaut environ 0,08 : des écarts de 5 à 15 points entre semaines ne prouvent rien.)*
+**Question.** Les colonnes `attendue` et `reelle` varient d'une semaine à l'autre ; l'écart est-il plus grand que ce que le hasard explique avec une quarantaine de clients signalés ? Calculez l'erreur-type $\sqrt{p(1-p)/n}$ pour une semaine et comparez. *(Avec $p\approx0{,}6$ et $n\approx40$, l'erreur-type vaut environ 0,08 : des écarts de 5 à 15 points ne prouvent rien. Seules les semaines 3 et 6, avec 18 et 16 points, dépassent un peu deux erreurs-types, l'une vers le haut, l'autre vers le bas : sur neuf semaines, cela mérite un coup d'œil, pas une alerte.)*
 
 ### Application 4.5 — Orchestrer un pipeline d'entraînement
 
 *Sections du livre : 4.4, 4.1.* **Objectif** : déclarer le graphe « charger → valider → entraîner → évaluer → publier » dans le mini-orchestrateur, observer reprises, tâches ignorées et rattrapage, et vérifier l'idempotence de la publication.
 
-**Étape 1 — les tâches.** Chaque exécution (« jour logique ») entraîne une régression logistique sur un instantané des données d'entraînement. Deux incidents sont programmés : le jour 1, le chargement échoue deux fois (panne transitoire) ; le jour 2, l'instantané est **tronqué** (150 clients au lieu de 3 000) et le modèle appris est mauvais. La publication écrit dans un registre JSON par **mise à jour selon la clé** (idempotente).
+**Étape 1 — les tâches.** Chaque exécution (« jour logique ») entraîne une régression logistique sur un instantané des données d'entraînement. Deux incidents sont programmés : le jour 1, le chargement échoue deux fois (panne transitoire) ; le jour 2, l'instantané est **tronqué** (150 clients au lieu de 3 000), trop petit pour donner un bon modèle. La publication écrit dans un registre JSON par **mise à jour selon la clé** (idempotente).
 
 ```python
 ORCH = os.path.join(WORK, "orch"); os.makedirs(ORCH, exist_ok=True)
@@ -2711,7 +2716,7 @@ paramètres : {'clf__learning_rate': '0.05', 'clf__max_leaf_nodes': '7'} | donn�
 ```
 
 
-**Questions.** (a) Le meilleur essai en validation croisée est-il aussi le meilleur sur le jeu de test ? Si ce n'est pas le cas, lequel devrait-on croire, et pourquoi ? (b) Quel élément manque encore à cette chaîne pour que l'essai soit **entièrement** reproductible (4.1) ? *(Réponses : (a) la validation croisée, car le test sert à juger **une fois** ; (b) la version du code (numéro de commit) et celle de l'environnement, qu'il faudrait ajouter comme étiquettes de l'essai.)*
+**Questions.** (a) Le meilleur essai en validation croisée est-il aussi le meilleur sur le jeu de test ? Si ce n'était pas le cas, lequel devrait-on croire, et pourquoi ? (b) Quel élément manque encore à cette chaîne pour que l'essai soit **entièrement** reproductible (4.1) ? *(Réponses : (a) oui, ici ; en cas de désaccord, on croirait la validation croisée, car le test sert à juger **une fois** ; (b) la version du code (numéro de commit) et celle de l'environnement, qu'il faudrait ajouter comme étiquettes de l'essai.)*
 
 ### Application 4.7 — Une porte de qualité, une « intégration continue » et un service protégé
 
@@ -2852,7 +2857,7 @@ age                     0.097       0.060
 ```
 
 
-**Lecture.** Les variables qui dérivent le plus (la part d'achats en promotion, la satisfaction) ne sont **pas** les plus importantes pour le modèle (ce sont ici l'âge et le montant dépensé, dont le PSI reste proche de 0,1). Un PSI très élevé sur une variable peu importante est un signal à surveiller, pas à paniquer : pondérer par l'importance évite des alertes inutiles.
+**Lecture.** Les variables qui dérivent le plus (la part d'achats en promotion, la satisfaction) ne sont **pas** les plus importantes pour le modèle. Celles-ci sont la récence, absente de ce tableau parce qu'elle bouge à peine (importance 0,081, PSI 0,017), puis l'âge (PSI 0,097). Un PSI très élevé sur une variable peu importante est un signal à surveiller, pas à paniquer : pondérer par l'importance évite des alertes inutiles.
 
 **Étape 3 — alerte sur les entrées contre alerte sur la performance.** Pour chaque scénario et chaque semaine, on déclenche une alerte « entrées » si le PSI de la part d'achats en promotion dépasse 0,25, et une alerte « performance » si l'AUC (étiquettes arrivées) a perdu plus de 0,05 par rapport à la semaine 1.
 
@@ -3035,7 +3040,7 @@ v1 (logistique)        0.867         0.699                   0.131              
 ```
 
 
-La régression logistique est **linéaire** dans la variable mise à l'échelle : une satisfaction multipliée par 20 devient une valeur standardisée de l'ordre de 20 fois plus grande, qui **extrapole** linéairement et écrase le reste du modèle (AUC 0,699 au lieu de 0,867, probabilité moyenne de 1,3 %). Les arbres du boosting, eux, **saturent** : toute valeur au-dessus du maximum vu à l'entraînement tombe dans la dernière coupure, la prédiction cesse de changer (AUC 0,858 au lieu de 0,893). Un modèle à arbres est donc plus **robuste** à ce type d'erreur, mais pas immunisé : il traite désormais tous les clients comme parfaitement satisfaits.
+La régression logistique est **linéaire** dans la variable mise à l'échelle : une satisfaction moyenne multipliée par 20 se retrouve à environ 98 écarts-types au-dessus de la moyenne d'entraînement, au lieu de quelques-uns ; le modèle **extrapole** linéairement, et ce seul terme écrase tous les autres (AUC 0,699 au lieu de 0,867, probabilité moyenne de 1,3 %). Les arbres du boosting, eux, **saturent** : toute valeur au-dessus du maximum vu à l'entraînement tombe dans la dernière coupure, la prédiction cesse de changer (AUC 0,858 au lieu de 0,893). Un modèle à arbres est donc plus **robuste** à ce type d'erreur, mais pas immunisé : il traite désormais tous les clients qui ont une note comme parfaitement satisfaits.
 
 ### Corrigé 4.3
 
@@ -3263,7 +3268,7 @@ print(pd.Series({"(a) étiquettes d'origine (sans campagne)": auc_origine, "(b) 
 ```
 
 
-La mesure (b) tombe à 0,797 alors que le modèle n'a pas changé : la campagne a **modifié les étiquettes** des clients que le modèle signale, et ces « succès » de la rétention sont comptés comme des erreurs du modèle. La mesure (c), faite sur le seul groupe témoin (240 clients qui n'ont pas reçu la campagne), retrouve une valeur proche de (a) (0,853 contre 0,893), au bruit d'échantillonnage près (le groupe ne compte que 240 clients, donc une trentaine de résiliations, et l'AUC y est peu précise) : c'est la **seule** qui estime la performance du modèle comme prédicteur du risque en l'absence d'intervention. D'où la règle : réserver un petit groupe témoin aléatoire (4.7), dont les étiquettes servent à la mesure et au ré-entraînement.
+La mesure (b) tombe à 0,797 alors que le modèle n'a pas changé : la campagne a **modifié les étiquettes** des clients que le modèle signale, et ces « succès » de la rétention sont comptés comme des erreurs du modèle. La mesure (c), faite sur le seul groupe témoin (240 clients qui n'ont pas reçu la campagne), retrouve une valeur proche de (a) (0,853 contre 0,893), au bruit d'échantillonnage près (le groupe ne compte que 240 clients, dont 39 résiliations, et l'AUC y est peu précise) : c'est la **seule** qui estime la performance du modèle comme prédicteur du risque en l'absence d'intervention. D'où la règle : réserver un petit groupe témoin aléatoire (4.7), dont les étiquettes servent à la mesure et au ré-entraînement.
 
 ### Corrigé 4.12
 
@@ -3557,7 +3562,7 @@ print("lignes :", n, "| variation du CA :", round(apres - avant, 2), "| attendue
 lignes : 17218 | variation du CA : 76.53 | attendue : 76.53
 ```
 
-La table compte toujours **17 218** lignes, et son chiffre d'affaires varie de **76,53 €**, exactement la somme des écarts des 50 lignes corrigées. Le rejeu du lot 2 ne change rien (17 218 lignes) ; avec l'ajout naïf, le même scénario laisse 5 893 clés en double.
+La table compte toujours **17 218** lignes, et son chiffre d'affaires varie de **76,53 \$**, exactement la somme des écarts des 50 lignes corrigées. Le rejeu du lot 2 ne change rien (17 218 lignes) ; avec l'ajout naïf, le même scénario laisse 5 893 clés en double.
 
 ### Application 5.4 — Règles de qualité, score et seuils (sections 5.2.1 à 5.2.5)
 
@@ -3744,15 +3749,15 @@ normalisation complète     40
 **Étape 3 : comparer les mesures sur textes bruts.** Une mesure plus « intelligente » remplace-t-elle la normalisation ?
 
 ```python
-mesures = {"ratio (Levenshtein normalisé)": fuzz.ratio, "token_sort_ratio": fuzz.token_sort_ratio, "token_set_ratio": fuzz.token_set_ratio, "partial_ratio": fuzz.partial_ratio}
+mesures = {"ratio (insertions et suppressions)": fuzz.ratio, "token_sort_ratio": fuzz.token_sort_ratio, "token_set_ratio": fuzz.token_set_ratio, "partial_ratio": fuzz.partial_ratio}
 print(pd.Series({n: exactitude(str, m) for n, m in mesures.items()}, name="bonnes réponses sur 40 (textes bruts)").to_string())
 ```
 <!--sortie-->
 ```text
-ratio (Levenshtein normalisé)    29
-token_sort_ratio                 29
-token_set_ratio                  23
-partial_ratio                    16
+ratio (insertions et suppressions)    29
+token_sort_ratio                      29
+token_set_ratio                       23
+partial_ratio                         16
 ```
 
 Aucune mesure ne passe de 29 à 40 sur textes bruts : `token_sort_ratio` ne dépasse pas `ratio`, parce que la **casse** différencie encore « BOL coton » de « Bol en coton ». La préparation du texte compte plus que la mesure : le gain vient de `normaliser`, pas d'une formule plus savante.
@@ -3981,7 +3986,7 @@ accès forcé à /prive/clients : code 403
 ```python
 def extraire(html):
     soupe = BeautifulSoup(html, "html.parser")
-    return pd.DataFrame([{"id_produit": d["data-id"], "libelle": d.select_one(".nom").text, "prix": float(d.select_one(".prix").text.replace("€", ""))}
+    return pd.DataFrame([{"id_produit": d["data-id"], "libelle": d.select_one(".nom").text, "prix": float(d.select_one(".prix").text.replace("$", ""))}
                          for d in soupe.select("div.produit")])
 with serveur_local(catalogue, avis_demo) as base:
     page = extraire(requests.get(base + "/catalogue", timeout=5).text)
@@ -4050,7 +4055,7 @@ contrôle de volume : ALERTE : résultat vide ou tronqué, chargement arrêté
 
 Les exercices sont rangés par difficulté (⭐ calcul direct, ⭐⭐ raisonnement, ⭐⭐⭐ synthèse ou expérience). Essayez-les **à la main d'abord** ; les corrigés suivent.
 
-### Exercice 5.1 ⭐ — L'équation de conservation (section 5.1.4)
+### Exercice 5.1 ⭐ — L'équation de conservation (sections 5.1.3 et 5.1.4)
 
 Un pipeline lit **12 400** lignes. Il écarte **1 100** doublons, rejette **4 %** des lignes restantes, et charge le reste.
 
@@ -4082,7 +4087,7 @@ Classez chaque défaut dans une dimension de la qualité (complétude, validité
 (c) La même cliente apparaît sous deux numéros.
 (d) Le tableau de ventes affiche, le lundi, les chiffres de jeudi dernier.
 (e) Une commande référence un produit qui n'existe pas au catalogue.
-(f) Un produit est vendu 12 € alors que son prix d'achat est de 15 €.
+(f) Un produit est vendu 12 \$ alors que son prix d'achat est de 15 \$.
 
 ### Exercice 5.5 ⭐⭐ — Un score sans se tromper de formule (section 5.2.4)
 
@@ -4174,15 +4179,15 @@ for nuit in pd.date_range("2025-01-01", "2025-04-30"):
     neuf_b = dispo[dispo["arrivee"] > nuit - pd.Timedelta(days=1)]                  # B : filtre sur la date d'arrivée
     charge_a |= set(neuf_a["id_commande"]); charge_b |= set(neuf_b["id_commande"])
     filigrane = max(filigrane, neuf_a["date"].max() if len(neuf_a) else filigrane)
-print("lignes à charger :", len(typ_q1), "| perdues par A :", len(typ_q1) - len(charge_a), "| perdues par B :", len(typ_q1) - len(charge_b))
+print("lignes à charger :", len(typ_q1), "| en retard :", int((retard > 0).sum()), "| perdues par A :", len(typ_q1) - len(charge_a), "| perdues par B :", len(typ_q1) - len(charge_b))
 ```
 <!--sortie-->
 ```text
-lignes à charger : 4210 | perdues par A : 438 | perdues par B : 0
+lignes à charger : 4210 | en retard : 438 | perdues par A : 438 | perdues par B : 0
 ```
 <!--sortie-->
 
-La méthode A **perd 438 lignes sur 4 210** (10,4 %, soit à peu près la part des lignes en retard) : toutes celles qui arrivent après que le filigrane a dépassé leur date, et plus le retard est long, plus le risque est grand. La méthode B ne perd rien, parce que la date d'arrivée **croît toujours** : une ligne ne peut pas arriver « avant » la veille. Le prix à payer est de stocker cette date technique, mais on la reçoit gratuitement avec la métadonnée de chargement (`_charge_le`).
+La méthode A **perd 438 lignes sur 4 210** (10,4 %), c'est-à-dire **toutes** les lignes en retard, même d'un seul jour : chaque nuit, les commandes arrivées à l'heure font avancer le filigrane jusqu'au jour même, et ce qui arrive ensuite avec une date antérieure n'est jamais lu. La méthode B ne perd rien, parce que la date d'arrivée **croît toujours** : une ligne ne peut pas arriver « avant » la veille. Le prix à payer est de stocker cette date technique, mais on la reçoit gratuitement avec la métadonnée de chargement (`_charge_le`).
 
 ### Corrigé 5.4
 
@@ -4199,7 +4204,7 @@ La méthode A **perd 438 lignes sur 4 210** (10,4 %, soit à peu près la part d
 
 (b) 91 % est entre 85 % et 95 % : on **publie et l'on alerte** le propriétaire de la source.
 
-(c) Sans connaître le chevauchement, le nombre de lignes fautives est au moins $\max(300,150,500,50)=500$ (si toutes les autres violations recoupent les doublons) et au plus $300+150+500+50=1\,000$ (aucun recoupement). Le score est donc **entre 90 % et 95 %** : la décision reste « publier et alerter », sauf si le résultat tombe pile à 95 %. D'où l'intérêt de calculer le « ou » logique ligne à ligne, au lieu d'additionner les taux.
+(c) Sans connaître le chevauchement, le nombre de lignes fautives est au moins le plus grand des quatre nombres, soit 500 (si toutes les autres violations recoupent les doublons) et au plus $300+150+500+50=1\,000$ (aucun recoupement). Le score est donc **entre 90 % et 95 %** : la décision reste « publier et alerter », sauf si le résultat tombe pile à 95 %. D'où l'intérêt de calculer le « ou » logique ligne à ligne, au lieu d'additionner les taux.
 
 ### Corrigé 5.6
 
@@ -4221,7 +4226,7 @@ répartition par catégorie pour k = 5 : {'D': 16, 'A': 15, 'B': 14, 'C': 12}
 <!--sortie-->
 
 (a) Le nombre de lignes signalées s'effondre quand k augmente : 660 pour k = 3, 186 pour k = 4, 57 pour k = 5, 7 pour k = 8.
-(b) Le bon k est celui qui signale un **nombre de lignes qu'un humain peut relire** tout en laissant passer les variations normales : avec k = 3, 660 lignes (3,4 %) noient la relecture ; avec k = 8, sept lignes laissent passer des prix douteux. **k = 5** (57 lignes, 0,3 %) est un bon compromis ; un échantillon relu à la main (20 lignes signalées) dit si l'on cible des erreurs ou de simples promotions.
+(b) Le bon k est celui qui signale un **nombre de lignes qu'un humain peut relire** tout en laissant passer les variations normales : avec k = 3, 660 lignes (3,4 %) noient la relecture ; avec k = 8, sept lignes laissent passer des prix douteux. **k = 5** (57 lignes, 0,3 %) est un bon compromis ; un échantillon relu à la main (20 lignes signalées) dit si l'on cible des erreurs ou des prix inhabituels mais réels.
 (c) Les lignes signalées pour k = 5 se répartissent presque également entre les catégories (D : 16, A : 15, B : 14, C : 12) : la règle ne vise pas une catégorie en particulier. Si elles s'étaient concentrées sur l'une d'elles, on aurait suspecté une dispersion naturelle de ses prix, et affiné la règle **par catégorie**.
 
 ### Corrigé 5.7
@@ -4301,7 +4306,7 @@ union des deux clés : 1706 paires, 92.6 % des vraies paires
 ```
 <!--sortie-->
 
-« Prénom + date », sûre jusque-là, ne conserve plus que **61,5 %** des vraies paires ; « 3 lettres du nom + date » en conserve **79,4 %**. Chaque clé échoue sur des fautes **différentes** (le prénom pour l'une, le nom pour l'autre), si bien que leur **union** monte à **92,6 %** avec 1 706 paires à comparer. Elle ne retrouve pas les doublons dont le prénom **et** le nom portent une faute : un blocage multiple réduit le risque, il ne l'annule pas.
+« Prénom + date », sûre jusque-là, ne conserve plus que **61,5 %** des vraies paires ; « 3 lettres du nom + date » en conserve **79,4 %**. Chaque clé échoue sur des fautes **différentes** (le prénom pour l'une, le nom pour l'autre), si bien que leur **union** monte à **92,6 %** avec 1 706 paires à comparer. Elle ne retrouve pas les doublons qui portent une faute dans le prénom **et** dans les trois premières lettres du nom : un blocage multiple réduit le risque, il ne l'annule pas.
 
 ### Corrigé 5.10
 
@@ -4341,7 +4346,7 @@ adresses retrouvées avec le sel public : 4200 sur 4200
 def extraire_tout(html):
     soupe = BeautifulSoup(html, "html.parser")
     if soupe.select("div.produit"):                                                 # mise en page d'origine
-        lignes = [(d["data-id"], float(d.select_one(".prix").text.replace("€", ""))) for d in soupe.select("div.produit")]
+        lignes = [(d["data-id"], float(d.select_one(".prix").text.replace("$", ""))) for d in soupe.select("div.produit")]
     else:                                                                           # nouvelle mise en page
         lignes = [(a["id"], float(a.select_one("b").text)) for a in soupe.select("article[id]")]
     return pd.DataFrame(lignes, columns=["id_produit", "prix"])
@@ -4376,7 +4381,7 @@ shutil.rmtree(TMP, ignore_errors=True)
 
 ## Préparation
 
-Tous les calculs de ce cahier tiennent dans quelques paramètres, rassemblés ici pour que vous les changiez en un endroit. Les montants sont en euros.
+Tous les calculs de ce cahier tiennent dans quelques paramètres, rassemblés ici pour que vous les changiez en un endroit. Les montants sont en dollars.
 
 ```python
 import numpy as np, pandas as pd
@@ -4388,8 +4393,8 @@ pd.set_option("display.width", 200)
 
 P = dict(
     serveur_achat=6000.0, annees=4, expl_an=1200.0,     # serveur acheté, amortissement, exploitation annuelle
-    vm_od=0.40, vm_res=0.25, vm_spot=0.12,              # €/h : à la demande, réservée (facturée tout le mois), spot
-    unite_site=0.030, unite_od=0.050,                   # € par unité de calcul et par heure : sur site, cloud
+    vm_od=0.40, vm_res=0.25, vm_spot=0.12,              # $/h : à la demande, réservée (facturée tout le mois), spot
+    unite_site=0.030, unite_od=0.050,                   # $ par unité de calcul et par heure : sur site, cloud
     heures_an=8760, heures_mois=730,
 )
 print("paramètres définis")
@@ -4414,14 +4419,14 @@ def cout_heure_site(taux):
     return par_an / (P["heures_an"] * taux)
 
 taux = np.array([0.2, 0.4, 0.6, 0.771, 0.9, 1.0])
-tab = pd.DataFrame({"taux d'utilisation": taux, "serveur (€/h utile)": cout_heure_site(taux), "cloud (€/h)": P["vm_od"]})
-tab["moins cher"] = np.where(tab["serveur (€/h utile)"] < P["vm_od"], "serveur", "cloud")
+tab = pd.DataFrame({"taux d'utilisation": taux, "serveur ($/h utile)": cout_heure_site(taux), "cloud ($/h)": P["vm_od"]})
+tab["moins cher"] = np.where(tab["serveur ($/h utile)"] < P["vm_od"], "serveur", "cloud")
 print(tab.round(3).to_string(index=False))
 print("seuil :", round(cout_heure_site(1.0) / P["vm_od"], 3))
 ```
 <!--sortie-->
 ```text
- taux d'utilisation  serveur (€/h utile)  cloud (€/h) moins cher
+ taux d'utilisation  serveur ($/h utile)  cloud ($/h) moins cher
               0.200                1.541          0.4      cloud
               0.400                0.771          0.4      cloud
               0.600                0.514          0.4      cloud
@@ -4431,7 +4436,7 @@ print("seuil :", round(cout_heure_site(1.0) / P["vm_od"], 3))
 seuil : 0.771
 ```
 
-**À faire.** (1) Refaites le calcul avec un serveur à 9 000 € amorti sur 5 ans. (2) Faites varier le prix du cloud entre 0,25 et 0,60 € l'heure et tracez le seuil en fonction de ce prix. (3) Que devient le seuil si l'exploitation annuelle double ? Quelle hypothèse **omise** par ce modèle pourrait renverser la conclusion ?
+**À faire.** (1) Refaites le calcul avec un serveur à 9 000 \$ amorti sur 5 ans. (2) Faites varier le prix du cloud entre 0,25 et 0,60 \$ l'heure et tracez le seuil en fonction de ce prix. (3) Que devient le seuil si l'exploitation annuelle double ? Quelle hypothèse **omise** par ce modèle pourrait renverser la conclusion ?
 
 ### Application 6.2 — Dimensionner, et ce que l'élasticité change (section 6.1.2)
 
@@ -4454,15 +4459,15 @@ couts = {
 }
 print(f"demande : moyenne {dem.mean():.1f}, 95e centile {cap_p95:.1f}, pic {cap_pic:.1f}")
 for k, v in couts.items():
-    print(f"{k:36s} {v:9,.0f} €")
+    print(f"{k:36s} {v:9,.0f} $")
 print(f"heures sous-servies avec le 95e centile : {np.mean(dem > cap_p95):.1%}")
 ```
 <!--sortie-->
 ```text
 demande : moyenne 41.1, 95e centile 68.0, pic 139.4
-sur site, capacité du pic               36,642 €
-sur site, capacité du 95e centile       17,881 €
-cloud élastique                         17,991 €
+sur site, capacité du pic               36,642 $
+sur site, capacité du 95e centile       17,881 $
+cloud élastique                         17,991 $
 heures sous-servies avec le 95e centile : 5.0%
 ```
 
@@ -4529,13 +4534,13 @@ def simule(delai, marge=1.2, cap=25, plancher=2):
 lignes = []
 for delai in [0, 1, 5, 10]:
     act, att = simule(delai)
-    lignes.append({"délai (min)": delai, "instances-heures": act.sum() / 60, "coût (€)": act.sum() / 60 * P["vm_od"],
+    lignes.append({"délai (min)": delai, "instances-heures": act.sum() / 60, "coût ($)": act.sum() / 60 * P["vm_od"],
                    "minutes avec file": int((att > 0).sum()), "file maximale (requêtes)": int(att.max())})
 print(pd.DataFrame(lignes).round(1).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- délai (min)  instances-heures  coût (€)  minutes avec file  file maximale (requêtes)
+ délai (min)  instances-heures  coût ($)  minutes avec file  file maximale (requêtes)
            0              82.8      33.1                 42                        15
            1              82.8      33.1                 38                        15
            5              82.7      33.1                 89                      1236
@@ -4550,7 +4555,7 @@ print(pd.DataFrame(lignes).round(1).to_string(index=False))
 
 ```python
 Go = 10_000
-tarifs = {"chaud": (0.023, 0.0), "froid": (0.012, 0.010), "archive": (0.002, 0.030)}   # (€/Go-mois stocké, €/Go récupéré)
+tarifs = {"chaud": (0.023, 0.0), "froid": (0.012, 0.010), "archive": (0.002, 0.030)}   # ($/Go-mois stocké, $/Go récupéré)
 
 def cout(palier, part):
     stock, recup = tarifs[palier]
@@ -4692,11 +4697,11 @@ multicloud      0.101
 
 ### Exercice 6.1 ⭐ — Le seuil à la main (section 6.1.1)
 
-Un serveur coûte 6 000 € et s'amortit sur 4 ans ; l'exploitation coûte 1 000 € par an. Une machine équivalente se loue 0,40 € l'heure. Il y a 8 760 heures dans une année. (a) Quel est le coût annuel fixe du serveur ? (b) Quel est son coût à l'heure s'il est utilisé en permanence ? (c) À partir de quel taux d'utilisation est-il moins cher que la location ?
+Un serveur coûte 6 000 \$ et s'amortit sur 4 ans ; l'exploitation coûte 1 000 \$ par an. Une machine équivalente se loue 0,40 \$ l'heure. Il y a 8 760 heures dans une année. (a) Quel est le coût annuel fixe du serveur ? (b) Quel est son coût à l'heure s'il est utilisé en permanence ? (c) À partir de quel taux d'utilisation est-il moins cher que la location ?
 
 ### Exercice 6.2 ⭐ — Pic et moyenne (section 6.1.2)
 
-Une demande moyenne de 40 unités de calcul atteint un pic de 120. Sur site, on achète la capacité du pic à 0,030 € l'unité-heure ; dans le cloud élastique, on paie la demande réelle à 0,050 €. (a) Calculez le coût annuel des deux options. (b) À partir de quel rapport pic / moyenne le cloud devient-il moins cher ? (c) Le rapport de cet exemple est-il au-dessus ou en dessous ?
+Une demande moyenne de 40 unités de calcul atteint un pic de 120. Sur site, on achète la capacité du pic à 0,030 \$ l'unité-heure ; dans le cloud élastique, on paie la demande réelle à 0,050 \$. (a) Calculez le coût annuel des deux options. (b) À partir de quel rapport pic / moyenne le cloud devient-il moins cher ? (c) Le rapport de cet exemple est-il au-dessus ou en dessous ?
 
 ### Exercice 6.3 ⭐⭐ — Latence minimale (section 6.1.4)
 
@@ -4712,11 +4717,11 @@ Pour chaque incident, dites qui est responsable dans un service **IaaS** (machin
 
 ### Exercice 6.6 ⭐ — Quel palier ? (section 6.2.2)
 
-Vous stockez 5 To (5 000 Go). Palier chaud : 0,023 € par Go et par mois. Palier archive : 0,002 € par Go et par mois, plus 0,030 € par Go récupéré. Chaque mois, 4 % des données sont relues. (a) Coût mensuel dans chaque palier. (b) Part relue en dessous de laquelle l'archive est moins chère que le chaud.
+Vous stockez 5 To (5 000 Go). Palier chaud : 0,023 \$ par Go et par mois. Palier archive : 0,002 \$ par Go et par mois, plus 0,030 \$ par Go récupéré. Chaque mois, 4 % des données sont relues. (a) Coût mensuel dans chaque palier. (b) Part relue en dessous de laquelle l'archive est moins chère que le chaud.
 
 ### Exercice 6.7 ⭐⭐ — L'autoscaling à la main (section 6.2.1)
 
-Un service reçoit 600 requêtes par minute à la pointe, deux heures par jour, et 100 le reste du temps. Une instance traite 25 requêtes par minute et coûte 0,40 € l'heure. (a) Combien d'instances faut-il à la pointe et en dehors ? (b) Coût d'une journée avec capacité fixe au pic, puis avec un autoscaling parfait. (c) Quelle économie, en pourcentage ? (d) Si les instances mettent 5 minutes à démarrer et que la pointe monte en 3 minutes, que se passe-t-il ?
+Un service reçoit 600 requêtes par minute à la pointe, deux heures par jour, et 100 le reste du temps. Une instance traite 25 requêtes par minute et coûte 0,40 \$ l'heure. (a) Combien d'instances faut-il à la pointe et en dehors ? (b) Coût d'une journée avec capacité fixe au pic, puis avec un autoscaling parfait. (c) Quelle économie, en pourcentage ? (d) Si les instances mettent 5 minutes à démarrer et que la pointe monte en 3 minutes, que se passe-t-il ?
 
 ### Exercice 6.8 ⭐⭐ — Quelle base de données ? (section 6.2.3)
 
@@ -4724,15 +4729,15 @@ Pour chaque besoin, choisissez parmi base relationnelle gérée, base NoSQL, ent
 
 ### Exercice 6.9 ⭐⭐ — Combiner les modes d'achat (section 6.3.1)
 
-Une charge est de 6 machines en permanence, plus 12 machines supplémentaires pendant 100 heures par mois. Prix : demande 0,40 €/h ; réservé 0,25 €/h facturé 730 h par mois ; spot 0,12 €/h avec 15 % de travail refait. Calculez le coût mensuel de quatre stratégies : tout à la demande, tout réservé au pic, socle réservé + pointe à la demande, socle réservé + pointe en spot. Laquelle choisir, et pour quelle condition sur la pointe ?
+Une charge est de 6 machines en permanence, plus 12 machines supplémentaires pendant 100 heures par mois. Prix : demande 0,40 \$/h ; réservé 0,25 \$/h facturé 730 h par mois ; spot 0,12 \$/h avec 15 % de travail refait. Calculez le coût mensuel de quatre stratégies : tout à la demande, tout réservé au pic, socle réservé + pointe à la demande, socle réservé + pointe en spot. Laquelle choisir, et pour quelle condition sur la pointe ?
 
 ### Exercice 6.10 ⭐⭐ — Fonction ou machine ? (section 6.3.1)
 
-Une fonction coûte 2,40 € par million de requêtes ; une machine équivalente 0,12 € l'heure, soit 730 heures par mois. (a) À partir de combien de millions de requêtes par mois la machine est-elle moins chère ? (b) Pour 10 millions de requêtes par mois, quelle option choisir ? (c) Citez deux raisons non financières de préférer malgré tout l'autre option.
+Une fonction coûte 2,40 \$ par million de requêtes ; une machine équivalente 0,12 \$ l'heure, soit 730 heures par mois. (a) À partir de combien de millions de requêtes par mois la machine est-elle moins chère ? (b) Pour 10 millions de requêtes par mois, quelle option choisir ? (c) Citez deux raisons non financières de préférer malgré tout l'autre option.
 
 ### Exercice 6.11 ⭐⭐ — La facture de sortie (section 6.3.3)
 
-Un service expédie 8 To par mois ; la sortie coûte 0,09 € le gigaoctet (1 To = 1 000 Go) ; le calcul coûte 120 € par mois. (a) Facture mensuelle de sortie et totale. (b) Avec une compression par 4 et un cache qui évite 60 % de la sortie restante, quelle nouvelle facture ? (c) Quitter le fournisseur avec 80 To stockés : coût de sortie, et durée d'un transfert sur une liaison à 1 Gbit/s utilisée à 70 % ?
+Un service expédie 8 To par mois ; la sortie coûte 0,09 \$ le gigaoctet (1 To = 1 000 Go) ; le calcul coûte 120 \$ par mois. (a) Facture mensuelle de sortie et totale. (b) Avec une compression par 4 et un cache qui évite 60 % de la sortie restante, quelle nouvelle facture ? (c) Quitter le fournisseur avec 80 To stockés : coût de sortie, et durée d'un transfert sur une liaison à 1 Gbit/s utilisée à 70 % ?
 
 ### Exercice 6.12 ⭐⭐⭐ — Le dossier de décision (section 6.3.6)
 
@@ -4742,7 +4747,7 @@ Une association de 12 personnes veut publier chaque mois un tableau de bord sur 
 
 ### Corrigé 6.1
 
-(a) Amortissement : $6\,000/4=1\,500$ € par an, plus 1 000 € d'exploitation : **2 500 € par an**. (b) En usage permanent : $2\,500/8\,760\approx0{,}285$ € l'heure. (c) Le serveur est moins cher dès que $0{,}285/\tau<0{,}40$, c'est-à-dire pour $\tau>0{,}285/0{,}40\approx$ **71 %**.
+(a) Amortissement : $6\,000/4=1\,500$ \$ par an, plus 1 000 \$ d'exploitation : **2 500 \$ par an**. (b) En usage permanent : $2\,500/8\,760\approx0{,}285$ \$ l'heure. (c) Le serveur est moins cher dès que $0{,}285/\tau<0{,}40$, c'est-à-dire pour $\tau>0{,}285/0{,}40\approx$ **71 %**.
 
 ```python
 par_an = 6000 / 4 + 1000
@@ -4757,7 +4762,7 @@ print(par_an, round(cout_h, 3), round(cout_h / 0.40, 3))
 
 ### Corrigé 6.2
 
-(a) Sur site : $120\times0{,}030\times8\,760=31\,536$ € ; cloud : $40\times0{,}050\times8\,760=17\,520$ €. (b) Sur site, on paie $\text{pic}\times0{,}030$ ; dans le cloud, $\text{moyenne}\times0{,}050$. Le cloud gagne si $\text{pic}/\text{moyenne}>0{,}050/0{,}030\approx$ **1,67**. (c) Ici le rapport vaut $120/40=3$ : **au-dessus**, donc le cloud gagne, de 44 % (17 520 contre 31 536).
+(a) Sur site : $120\times0{,}030\times8\,760=31\,536$ \$ ; cloud : $40\times0{,}050\times8\,760=17\,520$ \$. (b) Sur site, on paie $\text{pic}\times0{,}030$ ; dans le cloud, $\text{moyenne}\times0{,}050$. Le cloud gagne si $\text{pic}/\text{moyenne}>0{,}050/0{,}030\approx$ **1,67**. (c) Ici le rapport vaut $120/40=3$ : **au-dessus**, donc le cloud gagne, de 44 % (17 520 contre 31 536).
 
 ```python
 print(round(120 * 0.030 * 8760), round(40 * 0.050 * 8760), round(0.050 / 0.030, 3), round(1 - 17520 / 31536, 3))
@@ -4815,7 +4820,7 @@ Les deux lignes qui **ne changent jamais** sont (c) et (d) : les identités et l
 
 ### Corrigé 6.6
 
-(a) Chaud : $5\,000\times0{,}023=$ **115 €**. Archive : $5\,000\times0{,}002+5\,000\times0{,}04\times0{,}030=10+6=$ **16 €**. (b) L'archive est moins chère tant que $5\,000\times0{,}002+5\,000\,x\times0{,}030<5\,000\times0{,}023$, soit $x<(0{,}023-0{,}002)/0{,}030=$ **0,70** : jusqu'à 70 % de données relues chaque mois.
+(a) Chaud : $5\,000\times0{,}023=$ **115 \$**. Archive : $5\,000\times0{,}002+5\,000\times0{,}04\times0{,}030=10+6=$ **16 \$**. (b) L'archive est moins chère tant que $5\,000\times0{,}002+5\,000\,x\times0{,}030<5\,000\times0{,}023$, soit $x<(0{,}023-0{,}002)/0{,}030=$ **0,70** : jusqu'à 70 % de données relues chaque mois.
 
 ```python
 Go = 5000
@@ -4829,7 +4834,7 @@ print(Go * 0.023, Go * 0.002 + Go * 0.04 * 0.030, round((0.023 - 0.002) / 0.030,
 
 ### Corrigé 6.7
 
-(a) Pointe : $600/25=$ **24 instances** ; hors pointe : $100/25=$ **4 instances**. (b) Capacité fixe : $24\times24=576$ instances-heures, soit **230,40 €**. Autoscaling parfait : $22\times4+2\times24=136$ instances-heures, soit **54,40 €**. (c) Économie : $1-136/576\approx$ **76 %**. (d) Les instances arrivent 2 minutes **après** le sommet de la montée : pendant ce délai, la capacité manque et la file d'attente grossit, ce que mesure l'application 6.4. Remèdes : démarrer plus tôt (marge, planification avant l'heure connue de la pointe), garder un plancher d'instances, ou choisir une unité de calcul à démarrage plus rapide (conteneurs, fonctions).
+(a) Pointe : $600/25=$ **24 instances** ; hors pointe : $100/25=$ **4 instances**. (b) Capacité fixe : $24\times24=576$ instances-heures, soit **230,40 \$**. Autoscaling parfait : $22\times4+2\times24=136$ instances-heures, soit **54,40 \$**. (c) Économie : $1-136/576\approx$ **76 %**. (d) Les instances arrivent 2 minutes **après** le sommet de la montée : pendant ce délai, la capacité manque et la file d'attente grossit, ce que mesure l'application 6.4. Remèdes : démarrer plus tôt (marge, planification avant l'heure connue de la pointe), garder un plancher d'instances, ou choisir une unité de calcul à démarrage plus rapide (conteneurs, fonctions).
 
 ```python
 ih_fixe, ih_auto = 24 * 24, 22 * 4 + 2 * 24
@@ -4847,14 +4852,14 @@ print(ih_fixe, ih_auto, round(ih_fixe * 0.4, 2), round(ih_auto * 0.4, 2), round(
 
 ### Corrigé 6.9
 
-Socle réservé : $6\times0{,}25\times730=1\,095$ € ; pointe : $12\times100=1\,200$ instances-heures.
+Socle réservé : $6\times0{,}25\times730=1\,095$ \$ ; pointe : $12\times100=1\,200$ instances-heures.
 
 | Stratégie | Calcul | Coût mensuel |
 |---|---|---|
-| tout à la demande | $(4\,380+1\,200)\times0{,}40$ | **2 232 €** |
-| tout réservé au pic | $18\times0{,}25\times730$ | **3 285 €** |
-| socle réservé + pointe à la demande | $1\,095+1\,200\times0{,}40$ | **1 575 €** |
-| socle réservé + pointe en spot | $1\,095+1\,200\times0{,}12\times1{,}15$ | **1 261 €** |
+| tout à la demande | $(4\,380+1\,200)\times0{,}40$ | **2 232 \$** |
+| tout réservé au pic | $18\times0{,}25\times730$ | **3 285 \$** |
+| socle réservé + pointe à la demande | $1\,095+1\,200\times0{,}40$ | **1 575 \$** |
+| socle réservé + pointe en spot | $1\,095+1\,200\times0{,}12\times1{,}15$ | **1 261 \$** |
 
 La moins chère est **socle réservé + pointe en spot**, **à condition que le travail de la pointe supporte les interruptions** ; sinon, socle réservé + pointe à la demande. « Tout réservé au pic » ne devient avantageux que si la pointe dure plus de $0{,}25\times730/0{,}40\approx456$ heures par mois, c'est-à-dire plus de 62 % du temps.
 
@@ -4871,7 +4876,7 @@ print(round((base * 730 + extra * he) * 0.4), round((base + extra) * 0.25 * 730)
 
 ### Corrigé 6.10
 
-(a) La machine coûte $0{,}12\times730=87{,}60$ € par mois ; elle est moins chère quand $2{,}40\times n>87{,}60$, soit $n>$ **36,5 millions de requêtes par mois**. (b) Pour 10 millions : la fonction coûte 24 €, contre 87,60 € : **la fonction**. (c) Deux raisons de préférer quand même la machine : la **latence** (pas de démarrage à froid) et la **portabilité** (un conteneur sur machine se déplace plus facilement qu'une fonction écrite pour une API propriétaire) ; à l'inverse, pour la fonction : aucune administration, et un coût nul à l'arrêt.
+(a) La machine coûte $0{,}12\times730=87{,}60$ \$ par mois ; elle est moins chère quand $2{,}40\times n>87{,}60$, soit $n>$ **36,5 millions de requêtes par mois**. (b) Pour 10 millions : la fonction coûte 24 \$, contre 87,60 \$ : **la fonction**. (c) Deux raisons de préférer quand même la machine : la **latence** (pas de démarrage à froid) et la **portabilité** (un conteneur sur machine se déplace plus facilement qu'une fonction écrite pour une API propriétaire) ; à l'inverse, pour la fonction : aucune administration, et un coût nul à l'arrêt.
 
 ```python
 vm = 0.12 * 730
@@ -4885,7 +4890,7 @@ print(round(vm, 2), round(vm / 2.40, 1), 2.40 * 10)
 
 ### Corrigé 6.11
 
-(a) $8\,000\times0{,}09=$ **720 €** de sortie, soit **840 €** au total (la sortie pèse six fois le calcul). (b) Compression par 4 : 180 € ; un cache évitant 60 % de ce qui reste : $180\times0{,}4=72$ € ; plus 120 € de calcul : **192 €**, une facture 4,4 fois plus basse. (c) Sortir 80 To coûte $80\,000\times0{,}09=$ **7 200 €**. À 1 Gbit/s utilisé à 70 %, le débit est de 0,7 Gbit/s : $80\times10^{12}\times8/(0{,}7\times10^{9})\approx914\,000$ s, soit **environ 10,6 jours** de transfert continu.
+(a) $8\,000\times0{,}09=$ **720 \$** de sortie, soit **840 \$** au total (la sortie pèse six fois le calcul). (b) Compression par 4 : 180 \$ ; un cache évitant 60 % de ce qui reste : $180\times0{,}4=72$ \$ ; plus 120 \$ de calcul : **192 \$**, une facture 4,4 fois plus basse. (c) Sortir 80 To coûte $80\,000\times0{,}09=$ **7 200 \$**. À 1 Gbit/s utilisé à 70 %, le débit est de 0,7 Gbit/s : $80\times10^{12}\times8/(0{,}7\times10^{9})\approx914\,000$ s, soit **environ 10,6 jours** de transfert continu.
 
 ```python
 sortie = 8000 * 0.09
@@ -5022,7 +5027,7 @@ récence 200 jours : 6.5 %
 récence 365 jours : 11.5 %
 ```
 
-La probabilité **croît avec la récence** (de 3,4 % à 10 jours à 11,5 % à 365 jours), ce qui est le sens attendu.
+La probabilité bouge à peine entre 10 et 60 jours (3,4 % puis 3,1 %), puis **croît avec la récence** (6,5 % à 200 jours, 11,5 % à 365 jours), ce qui est le sens attendu.
 
 **Étape 2 : toutes les entrées, le manque, la suggestion.** Le code est écrit en trois morceaux (entrées, calcul, affichage) que l'on pourra recombiner ensuite. Le premier contient aussi le **cache** du modèle : sans lui, chaque clic entraînerait un nouveau modèle.
 
@@ -6179,7 +6184,7 @@ print(f"AUC test = {roc_auc_score(y_te, p_te):.4f} | précision moyenne = {avera
 AUC test = 0.8800 | précision moyenne = 0.6105
 ```
 
-Deux **tests de modèle** complètent la vérification des données : le pipeline doit être **déterministe** (même graine, mêmes scores) et ne doit pas régresser sous un score plancher.
+Des **tests de modèle** complètent la vérification des données : entre autres, le pipeline doit être **déterministe** (même graine, mêmes scores) et ne doit pas régresser sous un score plancher.
 
 ```python
 pipe2 = fabriquer_pipeline(HistGradientBoostingClassifier(random_state=CONFIG["graine"])).fit(X_tr, y_tr)
@@ -6449,7 +6454,8 @@ AUC                       0.875  0.908  0.863  0.853  0.917  0.932  0.934  0.952
 écart (observé - prédit)  0.011  0.010  0.024  0.022  0.098  0.129  0.123  0.127
 ```
 
-Dans ce scénario, l'AUC **ne signale rien** : elle monte même (de 0,85-0,91 en semaines 1 à 4 à 0,92-0,95 ensuite), parce que le sous-groupe concerné devient plus facile à repérer. Seul l'**écart entre le taux observé et le score moyen** (le défaut de calibration, volume III, section 5.2) révèle le problème : il passe d'environ 0,01-0,02 à environ 0,10-0,13. D'où la règle pratique : surveiller **à la fois** la dérive des entrées (immédiate, sans étiquettes) et la **calibration** dès que les étiquettes arrivent ; l'AUC seule peut rassurer à tort comme alarmer à tort.
+
+Dans ce scénario, l'AUC **ne signale rien** : elle monte même (de 0,85-0,91 en semaines 1 à 4 à 0,92-0,95 ensuite). L'essentiel de cette hausse vient de notre simulation : à partir de la semaine 5, les étiquettes sont tirées d'après les scores du modèle, qui classent donc bien par construction (AUC d'environ 0,90 même sans le doublement) ; le doublement, qui creuse l'écart entre les clients sensibles et les autres, fait le reste. Seul l'**écart entre le taux observé et le score moyen** (le défaut de calibration, volume III, section 5.2) révèle le problème : il passe d'environ 0,01-0,02 à environ 0,10-0,13. D'où la règle pratique : surveiller **à la fois** la dérive des entrées (immédiate, sans étiquettes) et la **calibration** dès que les étiquettes arrivent ; l'AUC seule peut rassurer à tort comme alarmer à tort.
 
 **Réentraîner.** Quand la décision est prise, on réentraîne sur une **fenêtre récente**, on compare le candidat à l'ancien modèle sur des données **récentes**, et on ne promeut le candidat que s'il est meilleur (**portail de promotion**).
 
@@ -6469,7 +6475,8 @@ semaines 7-8 : AUC de l'ancien modèle 0.9439 | du candidat 0.9381
 promotion du candidat : NON (gain insuffisant)
 ```
 
-Le portail refuse la promotion : le candidat, entraîné sur peu de données récentes, **ne fait pas mieux** que l'ancien modèle (son AUC est même un peu plus basse). Mais le vrai problème de ce scénario est un **défaut de calibration**, et il existe un remède bien moins coûteux que le réentraînement : **recalibrer** les scores de l'ancien modèle sur les données récentes (méthode de Platt, volume III, section 5.2).
+
+Le portail refuse la promotion : le candidat, entraîné sur peu de données récentes, **ne fait pas mieux** que l'ancien modèle (son AUC est même un peu plus basse). La comparaison l'avantageait pourtant : nos semaines sont tirées parmi les mêmes 3 000 clients, et 822 des 1 000 lignes des semaines 7-8 concernent des clients déjà rencontrés en semaines 5-6. Sur les 178 autres, il ne fait pas mieux non plus (0,881 contre 0,892). Dans la vraie vie, on évalue toujours un modèle réentraîné sur des clients qu'il n'a pas vus (livre, section 4.7). Mais le vrai problème de ce scénario est un **défaut de calibration**, et il existe un remède bien moins coûteux que le réentraînement : **recalibrer** les scores de l'ancien modèle sur les données récentes (méthode de Platt, volume III, section 5.2).
 
 ```python
 from sklearn.linear_model import LogisticRegression as LR
@@ -6565,7 +6572,7 @@ Décision : GO pour la mise en production
 
 ## Auto-évaluation
 
-**Mode d'emploi.** Répondez à voix haute ou par écrit **avant** de lire le corrigé, en une ou deux phrases. Les sections à relire sont indiquées dans le corrigé. Trente-cinq bonnes réponses sur quarante signalent un volume bien assimilé ; les questions des chapitres facultatifs (➕ 3.3, 4.4 à 4.7, 6 et 7) comptent si vous les avez lues.
+**Mode d'emploi.** Répondez à voix haute ou par écrit **avant** de lire le corrigé, en une ou deux phrases. Les sections à relire sont indiquées dans le corrigé. Trente-cinq bonnes réponses sur quarante signalent un volume bien assimilé ; les questions des parties facultatives (➕ 1.6, 2.5, 3.3, 4.4 à 4.7, 5.4, 6 et 7) ne comptent que si vous les avez lues.
 
 ### Deep learning (chapitre 1)
 
@@ -6677,7 +6684,7 @@ Q36 série = 99.8001 % ; parallèle = 99.9999 %
 
 **2.** Un neurone calcule $\sigma(w\cdot x+b)$, exactement la forme de la régression logistique, et la perte logistique est la même : seul l'**algorithme** change (descente de gradient plutôt qu'une résolution dédiée) (1.1.1, 1.1.4).
 
-**3.** $8\times(3\times3\times1)+8=80$ paramètres, quelle que soit la taille de l'image ; la carte de sortie est de $28-3+1=26$ sur 26 (par filtre). Le **partage** des filtres explique ce faible compte (1.2.4).
+**3.** $8\times(3\times3\times1)+8=80$ paramètres, quelle que soit la taille de l'image ; la carte de sortie est de $28-3+1=26$ sur 26 (par filtre). Le **partage** des filtres explique ce faible compte (1.2.2, 1.2.4).
 
 **4.** La dérivée de la sigmoïde vaut au plus 0,25 ; multipliée à travers 10 couches, elle donne au mieux $0{,}25^{10}\approx10^{-6}$ : les premières couches n'apprennent presque plus. Remèdes : **ReLU** (dérivée 1 pour les valeurs positives), **initialisation de He**, normalisation, connexions résiduelles (1.1.6).
 
@@ -6715,7 +6722,7 @@ Q36 série = 99.8001 % ; parallèle = 99.9999 %
 
 **21.** Les **transformations** ne calculent rien ; elles construisent un plan, que seule une **action** déclenche. Un `Exchange` marque un **mélange** : des données voyagent entre machines, c'est là que se paie la performance (3.2.3, 3.2.4).
 
-**22.** Être **idempotent** : traiter deux fois le même message ne doit pas changer le résultat (clé de message, fusion plutôt qu'ajout) (3.3.3, 3.3.5).
+**22.** Être **idempotent** : traiter deux fois le même message ne doit pas changer le résultat (clé de message, fusion plutôt qu'ajout) (3.3.3, 5.1.7).
 
 **23.** $L=\lambda W=50\times0{,}2=10$ requêtes en cours en moyenne : de quoi dimensionner le nombre de processus (4.2).
 
@@ -6727,7 +6734,7 @@ Q36 série = 99.8001 % ; parallèle = 99.9999 %
 
 **27.** $\sum(q-p)\ln(q/p)=0{,}1695$ (code ci-dessus), soit entre 0,1 et 0,25 : un changement **modéré** selon l'usage courant (4.7).
 
-**28.** **Dérive des variables** : la distribution des entrées change ; le **PSI** ou le test de Kolmogorov-Smirnov la repère. **Dérive du concept** : le lien entre entrées et résultat change, les entrées restent identiques (PSI sous 0,02) ; seuls la **performance** ou l'**écart de calibration** la repèrent (4.7, projet P.7).
+**28.** **Dérive des variables** : la distribution des entrées change ; le **PSI** ou le test de Kolmogorov-Smirnov la repère. **Dérive du concept** : le lien entre entrées et résultat change, les entrées restent identiques (PSI sous 0,03 dans le chapitre) ; seuls la **performance** ou l'**écart de calibration** la repèrent (4.7, projet P.7).
 
 **29.** L'estimation repose sur l'hypothèse que **le lien entre variables et cible n'a pas changé** : si le concept dérive, elle reste confiante à tort. Dans le chapitre : 63 % annoncés, 10 % réels (4.3).
 
@@ -6737,7 +6744,7 @@ Q36 série = 99.8001 % ; parallèle = 99.9999 %
 
 **32.** Un ajout simple **recopie** les lignes du lot rejoué (17 218 → 23 111 dans le chapitre). Une **fusion** identifie la ligne par sa clé : la ligne existante est remplacée, rien n'est dupliqué (5.1.7).
 
-**33.** $5\,000\times4\,999/2=12\,497\,500$ paires, soit environ 12,5 millions. Le **blocage** ne compare que les enregistrements partageant une clé grossière (code postal, initiale) : 828 paires dans le chapitre, pour un rappel qu'il faut **mesurer** (5.3.5).
+**33.** $5\,000\times4\,999/2=12\,497\,500$ paires, soit environ 12,5 millions. Le **blocage** ne compare que les enregistrements partageant une clé (dans le chapitre : même prénom, même ville, même date d'inscription) : 828 paires, pour un rappel qu'il faut **mesurer** (5.3.5).
 
 **34.** Une empreinte sans clé se **retrouve par dictionnaire** : on hache les adresses possibles et on compare (4 200 adresses retrouvées sur 4 200 dans le chapitre). Il faut une **clé secrète** (HMAC), conservée à part, et se souvenir que les **quasi-identifiants** réidentifient (5.4.5).
 
@@ -6745,7 +6752,7 @@ Q36 série = 99.8001 % ; parallèle = 99.9999 %
 
 **36.** En série : $0{,}999^2=99{,}8001\ \%$, **moins** que chaque maillon ; en parallèle (redondance qui bascule correctement) : $1-0{,}001^2=99{,}9999\ \%$. Un maillon unique plafonne l'ensemble (6.1.4).
 
-**37.** On paie $0{,}6$ par heure de l'année, utilisée ou non ; la machine à la demande coûte $u$ par heure d'usage : la réservation est rentable dès $u>60\ \%$ d'usage. Avec les prix inventés du chapitre, le seuil est de 62,5 % (6.3.1).
+**37.** On paie $0{,}6$ par heure de l'année, utilisée ou non ; à la demande, on paie 1 par heure d'usage, soit $u$ par heure de l'année si la machine sert une fraction $u$ du temps : la réservation est rentable dès $u>60\ \%$ d'usage. Avec les prix inventés du chapitre, le seuil est de 62,5 % (6.3.1).
 
 **38.** On paie la **sortie** des données (et non l'entrée) : quand les volumes sortants sont grands, ces frais peuvent valoir **dix fois** le calcul, et rendre la migration coûteuse (**gravité des données**) (6.1.6, 6.3.3).
 

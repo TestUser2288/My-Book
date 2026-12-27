@@ -28,10 +28,10 @@ Entre le notebook où le modèle a été mis au point et le service qui l'emploi
 
 ### Une panne qui ne fait aucun bruit
 
-Voici un exemple volontairement banal. Reprenons le modèle de départ des clients du volume III (un gradient boosting, entraîné sur 9 000 clients et évalué sur 3 000 autres). Il fonctionne bien. Puis, en amont, quelqu'un modifie une extraction : le montant dépensé sur douze mois n'est plus exprimé en **euros** mais en **centimes**. Le modèle reçoit donc des montants cent fois trop grands.
+Voici un exemple volontairement banal. Reprenons le modèle de départ des clients du volume III (un gradient boosting, entraîné sur 9 000 clients et évalué sur 3 000 autres). Il fonctionne bien. Puis, en amont, quelqu'un modifie une extraction : le montant dépensé sur douze mois n'est plus exprimé en **dollars** mais en **cents**. Le modèle reçoit donc des montants cent fois trop grands.
 
 
-Le modèle de départ obtient une AUC de **0,900** sur le jeu de test, avec une probabilité moyenne prédite de 0,126 pour un taux réel de 0,14. Après le changement d'unité (le montant moyen passe de 181 € à 18 119 « € »), **le programme ne lève aucune erreur et ne produit aucune valeur manquante** : il continue de répondre. Mais sa probabilité moyenne prédite tombe à 0,085, l'AUC à 0,879, et la prédiction de **606 clients sur 3 000 (20,2 %)** bouge de plus de 0,05 ; pour un client, elle change de 0,77. Une liste de « clients à rappeler » construite sur ces prédictions serait **fausse sans que rien ne le signale**.
+Le modèle de départ obtient une AUC de **0,900** sur le jeu de test, avec une probabilité moyenne prédite de 0,126 pour un taux réel de 0,14. Après le changement d'unité (le montant moyen passe de 181 \$ à 18 119 « \$ »), **le programme ne lève aucune erreur et ne produit aucune valeur manquante** : il continue de répondre. Mais sa probabilité moyenne prédite tombe à 0,085, l'AUC à 0,879, et la prédiction de **606 clients sur 3 000 (20,2 %)** bouge de plus de 0,05 ; pour un client, elle change de 0,77. Une liste de « clients à rappeler » construite sur ces prédictions serait **fausse sans que rien ne le signale**.
 
 Un deuxième scénario, plus lent et plus réaliste, est la **dérive** : le comportement des clients change (ici, 40 jours de récence de plus et 0,4 point de satisfaction de moins). Le modèle n'est pas cassé, mais le monde n'est plus celui de son entraînement : la probabilité moyenne prédite monte de 0,126 à 0,168, et la part de clients au-dessus du seuil de 0,3 passe de 13,9 % à 19,8 %. Savoir **si c'est le monde qui a changé ou le modèle qui se trompe** demande de la supervision (chapitre 4).
 
@@ -174,7 +174,7 @@ sources/verite_clients           5000 lignes,  2 colonnes
 sources/verite_produits            40 lignes,  2 colonnes
 ```
 
-Les 6 426 valeurs manquantes de `clients_ml.csv` sont **voulues** (nous y revenons plus bas) ; tous les autres jeux sont complets.
+Les 6 426 valeurs manquantes de `clients_ml.csv` sont **voulues** (nous y revenons plus bas) ; tous les autres jeux sont complets, sauf les exports bruts, dont les trous font partie de l'exercice.
 
 ## Des chiffres manuscrits : `mnist_sous_ensemble.npz`
 
@@ -192,22 +192,22 @@ Pour parler de **séquences**, le chapitre 1 reprend les ventes de la boutique, 
 | Colonne | Signification |
 |---|---|
 | `date` | jour, au format `AAAA-MM-JJ` |
-| `ventes` | chiffre d'affaires du jour, en € |
+| `ventes` | chiffre d'affaires du jour, en \$ |
 | `promo` | 1 s'il y avait une promotion ce jour-là |
 | `jour_semaine` | 0 pour lundi, 6 pour dimanche |
 | `mois` | numéro du mois |
 
 
-Les ventes valent en moyenne 154,1 € par jour (de 67,2 € à 356,2 €). Le samedi (jour 5) est le jour fort, avec 224,0 € en moyenne, contre 115,8 € le lundi. La moyenne annuelle passe de 135,3 € en 2023 à 153,4 € en 2024 puis 173,5 € en 2025. Décembre est environ un cinquième plus fort que les autres mois (182,6 € contre 151,4 €), et les 7 % de jours en promotion vendent en moyenne 187,4 € contre 151,5 €. Ce sont ces structures qu'un réseau récurrent devra apprendre.
+Les ventes valent en moyenne 154,1 \$ par jour (de 67,2 \$ à 356,2 \$). Le samedi (jour 5) est le jour fort, avec 224,0 \$ en moyenne, contre 115,8 \$ le lundi. La moyenne annuelle passe de 135,3 \$ en 2023 à 153,4 \$ en 2024 puis 173,5 \$ en 2025. Décembre est environ un cinquième plus fort que les autres mois (182,6 \$ contre 151,4 \$), et les 7 % de jours en promotion vendent en moyenne 187,4 \$ contre 151,5 \$. Ce sont ces structures qu'un réseau récurrent devra apprendre.
 
 ## Les avis des clients : `avis_clients.csv`
 
 Le chapitre 2 travaille sur du **texte** : huit mille avis de clients, en français, chacun avec une note de 1 à 5, le sujet principal (livraison, qualité, prix, service, emballage), la catégorie du produit (A à D) et le canal d'achat. Ces avis sont **simulés** : le texte a été fabriqué en assemblant des phrases-types, avec des fautes de frappe, quelques emojis, des avis très courts (« RAS », « Top !! »), des avis en anglais, des phrases à **négation** (« Rapide, la livraison ? Pas vraiment. ») et environ 8 % de désaccords entre le ton du texte et la note.
 
 
-Les notes sont majoritairement bonnes (5 498 notes de 4 ou 5 sur 8 000) ; 433 avis (5,4 %) sont en anglais, 319 comptent moins de trois mots, et 2 353 contiennent une phrase à négation. Un avis fait 11 mots en médiane (32 au maximum).
+Les notes sont majoritairement bonnes (5 498 notes de 4 ou 5 sur 8 000) ; 433 avis (5,4 %) sont en anglais, 319 comptent moins de trois mots, et 2 990 contiennent une phrase à négation. Un avis fait 11 mots en médiane (32 au maximum).
 
-> ⚠️ **Ce corpus est plus facile qu'un vrai corpus, et il faut le dire.** Parce que le texte est assemblé à partir d'un petit nombre de phrases-types, des méthodes très simples le lisent presque parfaitement. Une régression logistique sur des fréquences de mots et de paires de mots (TF-IDF, section 2.1) distingue les avis positifs (note 4 ou 5) des négatifs (note 1 ou 2) avec une exactitude de **0,942** sur des avis mis de côté. Ce chiffre sera la **référence** du chapitre 2 : un modèle plus sophistiqué doit la battre pour justifier son coût. Contre-intuitivement, la référence ne fait pas moins bien sur les phrases niées (0,955 sur 582 avis) ou sur les avis en anglais (0,957 sur 94 avis) : ces phrases sont elles aussi répétées d'un avis à l'autre, donc mémorisables. Sur de vrais avis, l'écart serait bien plus grand ; le chapitre 2 le rappellera.
+> ⚠️ **Ce corpus est plus facile qu'un vrai corpus, et il faut le dire.** Parce que le texte est assemblé à partir d'un petit nombre de phrases-types, des méthodes très simples le lisent presque parfaitement. Une régression logistique sur des fréquences de mots et de paires de mots (TF-IDF, section 2.1) distingue les avis positifs (note 4 ou 5) des négatifs (note 1 ou 2) avec une exactitude de **0,942** sur des avis mis de côté. Ce chiffre sera la **référence** du chapitre 2 : un modèle plus sophistiqué doit la battre pour justifier son coût. Contre-intuitivement, la référence ne fait pas moins bien sur les phrases niées (0,960 sur 753 avis) ou sur les avis en anglais (0,957 sur 94 avis) : ces phrases sont elles aussi répétées d'un avis à l'autre, donc mémorisables. Sur de vrais avis, l'écart serait bien plus grand ; le chapitre 2 le rappellera.
 
 ## Les clients : `clients_ml.csv`
 
@@ -218,7 +218,7 @@ Pour la mise en production (chapitre 4 et projet du cahier), nous reprenons **te
 
 ## Les exports sales : `sources/`
 
-Le chapitre 5 apprend à **fabriquer un jeu propre à partir de sources qui ne le sont pas**. Nous fournissons donc, dans `donnees/sources/`, trois exports « bruts » (les commandes, le fichier client d'un CRM, et les produits vus par le catalogue interne et par un fournisseur) et deux fichiers de **vérité** qui permettent d'évaluer une réconciliation. Les défauts sont **programmés**, pour qu'on puisse vérifier qu'on les a tous trouvés :
+Le chapitre 5 apprend à **fabriquer un jeu propre à partir de sources qui ne le sont pas**. Nous fournissons donc, dans `donnees/sources/`, des exports « bruts » (les commandes, le fichier client d'un CRM, et les produits vus par le catalogue interne et par un fournisseur) et deux fichiers de **vérité** qui permettent d'évaluer une réconciliation. Les défauts sont **programmés**, pour qu'on puisse vérifier qu'on les a tous trouvés :
 
 | Fichier | Lignes | Défauts programmés |
 |---|---|---|
@@ -229,7 +229,7 @@ Le chapitre 5 apprend à **fabriquer un jeu propre à partir de sources qui ne l
 | `verite_clients.csv`, `verite_produits.csv` | 5 000 ; 40 | la correspondance exacte, **à ne consulter que pour évaluer** |
 
 
-Concrètement : sur 19 700 lignes de commandes, il n'y a que 18 000 identifiants distincts (1 700 lignes en trop), dont 1 524 lignes strictement identiques à une autre ; 286 quantités manquent et 226 sont négatives ; 359 commandes portent sur un client inconnu ; 5 824 prix s'écrivent avec une virgule ; 5 897 dates sont au format `jj/mm/aaaa` et 2 017 au format `mm-jj-aaaa`. Dans le CRM, 5 000 lignes décrivent en réalité 4 200 personnes ; la même ville s'y écrit de 36 façons, qui se réduisent à 12 une fois la casse et les espaces normalisés. Et le fournisseur ne connaît que 40 des 48 produits du catalogue, avec des libellés qui n'ont pas la même forme (« Céramique bol » pour « Bol en céramique »).
+Concrètement : sur 19 700 lignes de commandes, il n'y a que 18 000 identifiants distincts (1 700 lignes en trop), dont 1 524 lignes strictement identiques à une autre ; 286 quantités manquent et 226 sont négatives ; 359 commandes portent sur un client inconnu ; 5 824 prix s'écrivent avec une virgule ; 5 897 dates sont au format `jj/mm/aaaa` et 2 017 au format `mm-jj-aaaa`. Dans le CRM, 5 000 lignes décrivent en réalité 4 200 personnes ; les villes s'y écrivent de 36 façons, qui se réduisent à 12 une fois la casse et les espaces normalisés. Et le fournisseur ne connaît que 40 des 48 produits du catalogue, avec des libellés qui n'ont pas la même forme (« Céramique bol » pour « Bol en céramique »).
 
 ## Un grand volume de transactions : `gros_volume`
 
@@ -264,7 +264,7 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu -
 pip install transformers sentence-transformers pyspark duckdb pyarrow fastapi uvicorn httpx mlflow streamlit
 pip install onnx onnxruntime beautifulsoup4 requests rapidfuzz pytesseract
 sudo apt-get install default-jre-headless tesseract-ocr tesseract-ocr-fra    # Java pour Spark, OCR avec le français
-python build/telecharger_modeles.py     # une fois : environ 780 Mo ; ensuite, tout s'exécute hors ligne
+python build/telecharger_modeles.py     # une fois : environ 820 Mo ; ensuite, tout s'exécute hors ligne
 ```
 
 
@@ -430,7 +430,7 @@ Les bibliothèques (PyTorch, TensorFlow) font exactement ce calcul, sur des mill
 
 ### 1.1.6 Quand les gradients disparaissent (ou explosent)
 
-Dans la passe arrière, le signal d'erreur est **multiplié** à chaque couche par une dérivée d'activation et par un poids. Avec $L$ couches, il subit environ $L$ multiplications. Pour la sigmoïde, dont la dérivée vaut au plus $0{,}25$, le signal est au plus divisé par 4 à chaque couche : au bout de 10 couches, par plus d'un million. Les premières couches **n'apprennent presque plus** : c'est le problème des **gradients qui disparaissent** (*vanishing gradients*). À l'inverse, des poids trop grands les font **exploser**.
+Dans la passe arrière, le signal d'erreur est **multiplié** à chaque couche par une dérivée d'activation et par un poids. Avec $L$ couches, il subit environ $L$ multiplications. Pour la sigmoïde, dont la dérivée vaut au plus $0{,}25$, le signal est divisé par au moins 4 à chaque couche (sauf si de grands poids le compensent) : au bout de 10 couches, par plus d'un million. Les premières couches **n'apprennent presque plus** : c'est le problème des **gradients qui disparaissent** (*vanishing gradients*). À l'inverse, des poids trop grands les font **exploser**.
 
 
 ![Norme du gradient dans chacune des 10 couches d'un réseau profond (échelle logarithmique). Avec la sigmoïde, la première couche reçoit un signal environ un milliard de fois plus faible que la dernière.](figures/ch01-gradients-profondeur.png)
@@ -477,7 +477,7 @@ Pour **voir** le surapprentissage, il faut peu de données. Entraînons un rése
 | dropout (0,5) | 100,0 % | 90,1 % ± 0,3 |
 | arrêt précoce | 100,0 % | 89,0 % ± 0,2 |
 
-Le réseau sans régularisation apprend les 1 000 images par cœur (100,0 % en entraînement) mais n'en généralise que 89,1 %. Le **dropout** est ici la variante la plus utile : il gagne 1,0 point(s) de validation, soit nettement plus que l'écart-type entre graines (de l'ordre de 0,1 à 0,3 point). La décroissance des poids avec ce coefficient (0,01) **fait perdre** 0,8 point : un coefficient trop fort bride le réseau, et il faudrait le régler. L'arrêt précoce ne change rien de mesurable ici. Retenez deux choses : l'effet d'une régularisation dépend de son **réglage** et du problème, et il faut le **mesurer sur plusieurs graines** avant de proclamer qu'une astuce « marche ».
+Le réseau sans régularisation apprend les 1 000 images par cœur (100,0 % en entraînement) mais n'en généralise que 89,1 %. Le **dropout** est ici la variante la plus utile : il gagne 1,0 point de validation, soit nettement plus que l'écart-type entre graines (de l'ordre de 0,1 à 0,3 point). La décroissance des poids avec ce coefficient (0,01) **fait perdre** 0,8 point : un coefficient trop fort bride le réseau, et il faudrait le régler. L'arrêt précoce ne change rien de mesurable ici. Retenez deux choses : l'effet d'une régularisation dépend de son **réglage** et du problème, et il faut le **mesurer sur plusieurs graines** avant de proclamer qu'une astuce « marche ».
 
 ### 1.1.9 Ce que savent faire les réseaux, et ce qu'ils coûtent
 
@@ -504,7 +504,7 @@ La fonction `entrainer` contient la boucle d'entraînement ; nous la détaillero
 | Boosting (LightGBM, 100 arbres) | 95,0 % |
 | Réseau dense 784-128-64-10 (109 386 paramètres) | 94,5 % |
 
-> ⚠️ **Le réseau ne « bat » pas le boosting ici.** Un perceptron multicouche entraîné sur 8 000 images obtient à peu près le score d'un boosting bien réglé. L'avantage du deep learning sur les images ne vient pas des couches *denses*, mais des couches **convolutives** de la section suivante, qui exploitent la structure de l'image. Un réseau dense traite les 784 pixels comme 784 colonnes indépendantes, comme le ferait un boosting.
+> ⚠️ **Le réseau ne « bat » pas le boosting ici.** Un perceptron multicouche entraîné sur 8 000 images obtient à peu près le score d'un boosting laissé à ses réglages par défaut. L'avantage du deep learning sur les images ne vient pas des couches *denses*, mais des couches **convolutives** de la section suivante, qui exploitent la structure de l'image. Un réseau dense traite les 784 pixels comme 784 colonnes indépendantes, comme le ferait un boosting.
 
 > ✅ **À retenir.**
 > - Un **neurone** = somme pondérée + activation ; une **couche** = un produit de matrices ; un réseau = des couches enchaînées ; son nombre de paramètres se compte à la main.
@@ -623,7 +623,7 @@ Le remède le plus répandu est l'**augmentation de données** : on fabrique des
 Les réseaux convolutifs ont connu une succession d'architectures de plus en plus profondes. **LeNet** (1998), pour la reconnaissance de chiffres, ressemble beaucoup au réseau de cette section. **AlexNet** (2012) a remporté une compétition de reconnaissance d'images avec une marge si large qu'elle a lancé la vague actuelle : plus de couches, des ReLU, du dropout et des cartes graphiques. **VGG** (2014) a montré qu'empiler des filtres $3\times3$ suffit. **ResNet** (2015) a introduit les **connexions résiduelles** qui permettent d'entraîner des réseaux de plus de cent couches (nous le réutiliserons en 1.5). Les noms changent ; le principe reste celui de cette section : **des filtres locaux et partagés, empilés**.
 
 > ✅ **À retenir.**
-> - Un réseau dense ignore le voisinage des pixels et compte des centaines de milliers de poids ; un **réseau convolutif** exploite le caractère **local** et **répété** des motifs.
+> - Un réseau dense ignore le voisinage des pixels et compte plus de cent mille poids ; un **réseau convolutif** exploite le caractère **local** et **répété** des motifs.
 > - Une convolution fait glisser un filtre ; la taille de sortie vaut $\lfloor(n+2p-k)/s\rfloor+1$ ; le **pooling** résume et apporte une tolérance aux petits décalages.
 > - Le **partage des paramètres** réduit drastiquement leur nombre ; empiler les couches élargit le **champ réceptif**.
 > - Le suivi des **formes** à chaque couche est le premier outil de débogage.
@@ -644,18 +644,18 @@ $$h_t=\tanh\!\big(W_x\,x_t+W_h\,h_{t-1}+b\big).$$
 
 L'état $h_t$ dépend de l'entrée $x_t$ et de l'état précédent $h_{t-1}$, lui-même fonction de $x_{t-1}$ et de $h_{t-2}$, et ainsi de suite : le réseau a une **mémoire** de toute la suite. Les mêmes poids $W_x$, $W_h$ servent à tous les pas, comme le filtre d'une convolution sert à toutes les positions de l'image.
 
-On **déroule** le réseau dans le temps : il devient un réseau très profond (une couche par pas de temps) dont toutes les couches partagent leurs poids. La rétropropagation de la section 1.1 s'y applique telle quelle ; on l'appelle **rétropropagation dans le temps** (*backpropagation through time*, BPTT). Le gradient de la perte à l'instant $T$ par rapport à un état ancien $h_t$ s'écrit comme un **produit** de $T-t$ facteurs :
+On **déroule** le réseau dans le temps : il devient un réseau très profond (une couche par pas de temps) dont toutes les couches partagent leurs poids. La rétropropagation de la section 1.1 s'y applique telle quelle ; on l'appelle **rétropropagation dans le temps** (*backpropagation through time*, BPTT). Le gradient de l'état à l'instant $T$ par rapport à un état ancien $h_t$ s'écrit comme un **produit** de $T-t$ facteurs :
 
 $$\frac{\partial h_T}{\partial h_t}=\prod_{s=t+1}^{T}\operatorname{diag}\!\big(1-h_s^2\big)\,W_h.$$
 
-C'est exactement la situation des gradients qui disparaissent de la section 1.1.6, mais avec le **même** facteur $W_h$ répété : si ses valeurs propres sont plus petites que 1, le produit s'écrase vers zéro ; si elles sont plus grandes, il explose.
+C'est exactement la situation des gradients qui disparaissent de la section 1.1.6, mais avec le **même** facteur $W_h$ répété : si ses valeurs propres sont plus petites que 1, le produit s'écrase vers zéro ; si elles sont plus grandes, il peut exploser.
 
 ### 1.3.2 Mesurer la disparition du gradient dans le temps
 
 Mesurons-le. Nous construisons un RNN et lui présentons une suite de 60 pas ; nous calculons l'influence de **chaque entrée** $x_t$ sur la dernière sortie (la norme du gradient de la dernière sortie par rapport à $x_t$), puis nous faisons la moyenne géométrique sur 10 initialisations aléatoires.
 
 
-![Influence d'une entrée sur la dernière sortie, selon son ancienneté (échelle logarithmique). Le RNN simple « oublie » en quelques dizaines de pas ; le LSTM dont la porte d'oubli est initialisée à 1 conserve beaucoup mieux la trace.](figures/ch01-gradient-temps.png)
+![Influence d'une entrée sur la dernière sortie, selon son ancienneté (échelle logarithmique). Le RNN simple « oublie » en quelques dizaines de pas ; le LSTM dont le biais de la porte d'oubli est initialisé à 1 conserve beaucoup mieux la trace.](figures/ch01-gradient-temps.png)
 
 Lisons la figure. Pour le RNN simple, l'influence d'une entrée vieille de 10 pas est déjà de $3{,}9\times10^{-4}$, et de $1{,}3\times10^{-17}$ à 59 pas : au-delà d'une vingtaine de pas, le réseau est **aveugle** au passé. Le LSTM n'est pas magique non plus : avec l'initialisation par défaut, il décroît presque aussi vite ($5{,}9\times10^{-14}$ à 59 pas). Sa force vient de sa **conception** (section suivante) combinée à une bonne initialisation : avec un biais de porte d'oubli égal à 1, l'influence à 59 pas est de $8{,}2\times10^{-7}$, soit environ **$6{,}3\times10^{10}$ fois** celle du RNN.
 
@@ -699,7 +699,7 @@ Retour au concret. Le fichier `ventes_quotidiennes.csv` contient trois ans de ve
 Avant tout réseau, il faut des **références** :
 
 - le **naïf saisonnier** : prédire la valeur du même jour de la semaine précédente ;
-- le **boosting sur retards** : un `LightGBM` qui reçoit les 14 derniers jours, ceux d'il y a 21 et 28 jours, le jour de la semaine, le mois et la promotion (nous avons écarté le retard de 364 jours, qui aurait privé le boosting de la moitié de ses données d'entraînement) ;
+- le **boosting sur retards** : un `LightGBM` qui reçoit les 14 derniers jours, ceux d'il y a 21 et 28 jours, le jour de la semaine, le mois, le jour de l'année et la promotion (nous avons écarté le retard de 364 jours, qui aurait privé le boosting de la moitié de ses données d'entraînement) ;
 - un plafond théorique, que seule la simulation autorise : la **prévision parfaite**, qui connaît la structure exacte (rythme, saison, tendance, promotion) et ne se trompe que du bruit irréductible.
 
 Le LSTM reçoit, lui, une **fenêtre** des 28 derniers jours (ventes en logarithme, standardisées, et indicateur de promotion) et, en plus, le calendrier du jour à prédire. Voici le modèle.
@@ -720,9 +720,9 @@ L'état de la **dernière** position résume la fenêtre ; il est concaténé au
 
 ![Les 70 premiers jours de 2025 : ventes réelles et prévisions à un jour. Le naïf saisonnier recopie la semaine précédente, y compris un pic de promotion qui n'a plus lieu (mi-février) ; le LSTM, qui connaît la promotion du jour et le calendrier, ne le recopie pas.](figures/ch01-previsions-ventes.png)
 
-L'erreur est mesurée par l'**erreur absolue moyenne** (MAE, en euros par jour ; le niveau moyen des ventes en 2025 est de 173 €) :
+L'erreur est mesurée par l'**erreur absolue moyenne** (MAE, en dollars par jour ; le niveau moyen des ventes en 2025 est de 173 \$) :
 
-| Méthode | MAE (€/jour) | Erreur relative moyenne |
+| Méthode | MAE (\$/jour) | Erreur relative moyenne |
 |---|---|---|
 | Naïf saisonnier (même jour, semaine précédente) | 27,86 | 16,2 % |
 | Boosting sur retards | 21,76 | 12,2 % |
@@ -731,8 +731,8 @@ L'erreur est mesurée par l'**erreur absolue moyenne** (MAE, en euros par jour ;
 
 Le LSTM fait mieux que les deux références : nettement mieux que le naïf, **bien plus modestement** que le boosting. La lecture doit rester prudente, pour trois raisons.
 
-1. **L'écart au plafond.** La prévision parfaite se trompe encore de 17,55 € par jour : c'est le bruit pur, impossible à prédire. Le LSTM reste au-dessus de ce plancher (écart apparié de 2,88 €, intervalle à 95 % de 1,73 à 4,15) : il récupère une bonne part de l'écart entre le naïf et le plafond, pas la totalité.
-2. **L'incertitude.** Les graines du LSTM donnent des MAE de 20,15 à 20,93. Un **bootstrap par blocs de 7 jours** (sur la moyenne des prévisions des trois graines, de MAE 20,43 € ; on rééchantillonne des semaines entières pour respecter l'autocorrélation) sur la différence des erreurs absolues, jour par jour, donne : boosting moins LSTM = 1,32 € par jour, intervalle à 95 % de 0,34 à 2,50 ; naïf moins LSTM = 7,43 €, de 5,25 à 9,57. Les deux intervalles **excluent zéro** : l'avantage du LSTM est visible sur l'année de test, très net face au naïf, mais **mince** face au boosting (la borne basse est proche de zéro). Il ne garantit pas qu'il en serait de même une autre année, ni avec un boosting mieux réglé.
+1. **L'écart au plafond.** La prévision parfaite se trompe encore de 17,55 \$ par jour : c'est le bruit pur, impossible à prédire. Le LSTM reste au-dessus de ce plancher (écart apparié de 2,88 \$, intervalle à 95 % de 1,73 à 4,15) : il récupère une bonne part de l'écart entre le naïf et le plafond, pas la totalité.
+2. **L'incertitude.** Les graines du LSTM donnent des MAE de 20,15 à 20,93. Un **bootstrap par blocs de 7 jours** (sur la moyenne des prévisions des trois graines, de MAE 20,43 \$ ; on rééchantillonne des semaines entières pour respecter l'autocorrélation) sur la différence des erreurs absolues, jour par jour, donne : boosting moins LSTM = 1,32 \$ par jour, intervalle à 95 % de 0,34 à 2,50 ; naïf moins LSTM = 7,43 \$, de 5,25 à 9,57. Les deux intervalles **excluent zéro** : l'avantage du LSTM est visible sur l'année de test, très net face au naïf, mais **mince** face au boosting (la borne basse est proche de zéro). Il ne garantit pas qu'il en serait de même une autre année, ni avec un boosting mieux réglé.
 3. **La nature des données.** Les ventes sont **simulées** avec une structure régulière (rythme hebdomadaire stable, pic annuel net). Sur des données réelles, plus désordonnées, l'écart entre un bon boosting à retards et un LSTM est souvent bien plus mince ; le boosting, lui, est plus rapide, plus simple à régler et plus facile à expliquer.
 
 > 💡 **Le bon réflexe.** Pour une série temporelle, **commencez par le naïf saisonnier, puis un boosting à retards**. N'adoptez un LSTM que si, sur un découpage temporel rigoureux et plusieurs graines, il bat ces références **de façon convaincante** et que le surcoût (entraînement, surveillance, explication) en vaut la peine. La section 1.6 revient sur les séries temporelles et sur les alternatives modernes.
@@ -789,9 +789,9 @@ modele.fit(x_train, y_train, epochs=5, batch_size=128, validation_data=(x_val, y
 Voici la boucle que `entrainer` exécute, réduite à l'essentiel : à chaque **époque** (un passage sur toutes les données), on mélange les exemples, on les découpe en **lots**, et pour chaque lot on enchaîne quatre gestes : remettre les gradients à zéro, calculer la perte, rétropropager, mettre à jour.
 
 ```python
+graine(0)                                                    # avant de créer le modèle
 modele = nn.Sequential(nn.Linear(784, 64), nn.ReLU(), nn.Linear(64, 10))
 optimiseur = torch.optim.Adam(modele.parameters(), lr=3e-3)
-graine(0)
 for epoque in range(3):
     ordre = torch.randperm(len(xt_p))                        # on mélange les exemples
     for debut in range(0, len(ordre), 128):
@@ -804,12 +804,12 @@ for epoque in range(3):
 ```
 <!--sortie-->
 ```text
-époque 1 : perte du dernier lot = 0.557
-époque 2 : perte du dernier lot = 0.212
-époque 3 : perte du dernier lot = 0.195
+époque 1 : perte du dernier lot = 0.414
+époque 2 : perte du dernier lot = 0.224
+époque 3 : perte du dernier lot = 0.205
 ```
 
-Les quatre gestes se retrouvent dans **tous** les programmes d'entraînement PyTorch. Deux oublis classiques : omettre `zero_grad()` (les gradients s'**accumulent** d'un lot à l'autre, et l'entraînement diverge) et évaluer le modèle sans `modele.eval()` ni `torch.no_grad()` (le dropout reste actif, et l'on gaspille de la mémoire à mémoriser un graphe inutile).
+Les quatre gestes se retrouvent dans **tous** les programmes d'entraînement PyTorch. Deux oublis classiques : omettre `zero_grad()` (les gradients s'**accumulent** d'un lot à l'autre, et l'entraînement peut diverger) et évaluer le modèle sans `modele.eval()` ni `torch.no_grad()` (le dropout reste actif, et l'on gaspille de la mémoire à mémoriser un graphe inutile).
 
 ### 1.4.4 Processeur, carte graphique et reproductibilité
 
@@ -866,7 +866,7 @@ Pour **déployer** un modèle hors de Python (serveur de production, navigateur,
 
 ## 1.5 ➕ Pour aller plus loin : apprentissage par transfert, vision par ordinateur et OCR
 
-> 🧭 Section optionnelle. Elle montre comment réutiliser un réseau déjà entraîné, panorama les tâches de vision, puis traite un cas concret : lire des factures.
+> 🧭 Section optionnelle. Elle montre comment réutiliser un réseau déjà entraîné, passe en revue les tâches de vision, puis traite un cas concret : lire des factures.
 
 ### 1.5.1 Réutiliser un réseau entraîné : le transfert
 
@@ -903,7 +903,7 @@ Les images de MNIST sont en niveaux de gris de $28\times28$ ; ResNet attend des 
 | 1 000 | 86,8 % | 91,9 % | 91,3 % |
 | 2 000 | 87,2 % | 94,3 % | 92,5 % |
 
-Trois constats, qu'il faut lire avec la prudence d'un seul jeu de 1 000 images de test (une exactitude vaut à environ ±1 point près) :
+Trois constats, qu'il faut lire avec la prudence d'un seul jeu de 1 000 images de test (l'erreur-type d'une exactitude y est d'environ 1 point, un peu plus quand l'exactitude est faible) :
 
 1. **Avec très peu d'images (50), aucune approche n'est bonne**, et les caractéristiques d'ImageNet ne sont pas meilleures que les pixels bruts (63,6 % contre 65,2 %).
 2. **Avec plus d'images, ResNet gelé devance la régression sur les pixels** : de 82,3 % contre 80,0 % à 200 images (un écart encore à peine plus grand que l'incertitude), à 91,3 % contre 86,8 % à 1 000 images. Ses 512 caractéristiques (contours, courbes) sont plus informatives que les pixels isolés, **même sans avoir jamais vu un chiffre**.
@@ -960,10 +960,10 @@ Un exemple de lecture, sur une facture propre (on ignore les lignes vides que le
 
 
 ```text
-lu   : Article C8 x3 67.52€
-vrai : Article C8 x3   67.52 €
-lu   : TOTAL TIC : 375.33 €
-vrai : TOTAL TTC : 375.33 €
+lu   : Article C8 x3 67.52$
+vrai : Article C8 x3   67.52 $
+lu   : TOTAL TIC : 375.33 $
+vrai : TOTAL TTC : 375.33 $
 ```
 
 Sur cette facture, la distance d'édition est de 4 pour 100 caractères vrais : un CER de **0,040**. Le calcul à la main est identique à celui de la bibliothèque `rapidfuzz` sur les quatre paires de contrôle (vérification : `True`).
@@ -985,13 +985,13 @@ Nous le testons sur 8 factures, dans cinq conditions : image propre, avec bruit,
 
 | Condition | CER, image brute | CER, après prétraitement | Factures améliorées (sur 8) |
 |---|---|---|---|
-| Propre | 0,032 | 0,024 | 6 |
-| Bruit | 0,051 | 0,046 | 3 |
-| Inclinée de 4° | 0,066 | 0,058 | 4 |
-| Basse résolution | 0,152 | 0,246 | 0 |
-| Floue | 0,229 | 0,360 | 1 |
+| Propre | 0,021 | 0,023 | 1 |
+| Bruit | 0,059 | 0,053 | 5 |
+| Inclinée de 4° | 0,066 | 0,051 | 5 |
+| Basse résolution | 0,189 | 0,275 | 0 |
+| Floue | 0,239 | 0,371 | 1 |
 
-La leçon est contrintuitive : **le prétraitement n'est pas une recette universelle**. Il aide un peu sur l'image propre et inclinée, mais **dégrade** la lecture quand l'image est floue ou de basse résolution (0,229 → 0,360 et 0,152 → 0,246) : la binarisation par seuil détruit les niveaux de gris dont le moteur avait besoin pour deviner les caractères flous. Avec seulement 8 factures, les écarts fins sont fragiles ; ce qui est solide est le **sens** des grandes différences (le flou et la basse résolution coûtent bien plus cher que le bruit modéré ou l'inclinaison).
+La leçon est contrintuitive : **le prétraitement n'est pas une recette universelle**. Il aide un peu sur l'image bruitée ou inclinée, ne change presque rien sur l'image propre, mais **dégrade** la lecture quand l'image est floue ou de basse résolution (0,239 → 0,371 et 0,189 → 0,275) : la binarisation par seuil détruit les niveaux de gris dont le moteur avait besoin pour deviner les caractères flous. Avec seulement 8 factures, les écarts fins sont fragiles ; ce qui est solide est le **sens** des grandes différences (le flou et la basse résolution coûtent bien plus cher que le bruit modéré ou l'inclinaison).
 
 > 💡 **Le bon réflexe en OCR.** (1) Mesurez le CER sur des **documents représentatifs** avant et après chaque étape ; (2) corrigez d'abord la **qualité de capture** (résolution, éclairage, cadrage) plutôt que de réparer ensuite ; (3) ajoutez des **contrôles métier** (un total doit être la somme des lignes ; une date doit exister) ; (4) gardez un humain pour les cas douteux. Les erreurs de lecture les plus coûteuses (un `0` lu `O` dans un montant) ne sont pas celles que le CER pénalise le plus.
 
@@ -1092,7 +1092,7 @@ Le tableau suivant résume **ce que nous avons mesuré**, et pas ce que l'on lit
 |---|---|---|---|
 | Chiffres MNIST (8 000 images) | boosting : 95,0 % | réseau dense : 94,5 % ; **réseau convolutif : 96,2 %** | le convolutif fait un peu mieux, avec 5 258 paramètres contre 109 386 |
 | Chiffres décalés de 3 pixels | — | convolutif : 72,2 % ; dense : 49,0 % | le convolutif est plus tolérant, sans être invariant |
-| Ventes quotidiennes | naïf saisonnier : 27,86 € ; boosting : 21,76 € | LSTM : 20,50 € | le LSTM gagne, sur des données simulées régulières ; plancher de bruit : 17,55 € |
+| Ventes quotidiennes | naïf saisonnier : 27,86 \$ ; boosting : 21,76 \$ | LSTM : 20,50 \$ | le LSTM gagne, sur des données simulées régulières ; plancher de bruit : 17,55 \$ |
 | Résiliation de clients (AUC) | boosting : 0,8959 | réseau : 0,8694 | le boosting fait mieux |
 | Chiffres, 2 000 images | régression sur pixels : 87,2 % | ResNet gelé : 92,5 % ; petit CNN : 94,3 % | le transfert aide, mais n'égale pas un petit CNN adapté |
 
@@ -1225,14 +1225,14 @@ Une exactitude de 94,2 % : excellente. Mais que vaut ce chiffre ? Le tableau s
 ```text
                tranche du test  avis  exactitude
               ensemble du test  1692       0.942
-       phrase niée ou ironique   582       0.955
-avis mixte (polarisé + neutre)   339       0.959
+       phrase niée ou ironique   753       0.960
+avis mixte (polarisé + neutre)   498       0.958
                     en anglais    99       0.960
          très court (≤ 2 mots)    66       0.833
 ```
 
 
-Deux enseignements. **Premièrement**, la méthode est solide partout, sauf sur les avis très courts, où il n'y a presque rien à compter. Même les phrases niées sont bien classées (95,5 %) : parce que le générateur emploie un nombre limité de phrases, et que les paires de mots (« pas vraiment ») les reconnaissent comme des blocs. **Deuxièmement**, l'exactitude plafonne vers 94 % : notre générateur fait en sorte que **environ 8 % des textes contredisent la note** (un client qui met 5 étoiles et écrit un texte négatif). Aucun modèle ne peut deviner ces cas : le **plafond** de ce corpus est donc autour de 92 à 95 %. Ce détail compte pour la suite : au-dessus de 94 %, on ne mesure plus de la compréhension mais du bruit.
+Deux enseignements. **Premièrement**, la méthode est solide partout, sauf sur les avis très courts, où il n'y a presque rien à compter. Même les phrases niées sont bien classées (96,0 %) : parce que le générateur emploie un nombre limité de phrases, et que les paires de mots (« pas vraiment ») les reconnaissent comme des blocs. **Deuxièmement**, l'exactitude plafonne vers 94 % : pour **environ 8 % des avis**, notre générateur tire le ton du texte au hasard, sans regarder la note (d'où des clients qui mettent 5 étoiles et écrivent un texte négatif), et d'autres avis ne contiennent que des phrases neutres. Aucun modèle ne peut deviner ces cas : le **plafond** de ce corpus est donc autour de 92 à 95 %. Ce détail compte pour la suite : au-dessus de 94 %, on ne mesure plus de la compréhension mais du bruit.
 
 > ⚠️ **Un test tiré du même moule ne départage pas les modèles.** Toutes les tranches ci-dessus viennent du même générateur que l'entraînement : un modèle qui a mémorisé les gabarits y réussit sans rien comprendre. Pour juger la **compréhension**, il faut des phrases construites autrement.
 
@@ -1272,7 +1272,7 @@ $$\log\sigma(u_o\cdot v_c)+\sum_{i=1}^{K}\log\sigma(-u_{k_i}\cdot v_c).$$
 
 Maximiser cette quantité rapproche les vecteurs des mots qui apparaissent ensemble (le produit scalaire $u_o\cdot v_c$ grandit) et éloigne ceux des couples tirés au hasard. C'est exactement une **régression logistique** (volume II, section 2.2) dont les « variables » et les coefficients sont appris en même temps, par descente de gradient (volume I, section 1.3.3).
 
-Nous l'avons programmé en PyTorch et entraîné sur les 8 000 avis (fenêtre de 2 mots, 5 faux voisins, 32 dimensions, 5 passages) : le vocabulaire retient 306 mots (présents au moins 3 fois) et l'entraînement prend quelques secondes.
+Nous l'avons programmé en PyTorch et entraîné sur les 8 000 avis (fenêtre de 2 mots, 5 faux voisins, 32 dimensions, 5 passages) : le vocabulaire compte 306 entrées (302 mots présents au moins 3 fois et 4 jetons spéciaux) et l'entraînement prend quelques secondes.
 
 
 Quels sont les voisins de quelques mots, au sens du cosinus entre leurs vecteurs ?
@@ -1288,7 +1288,7 @@ emballage insuffisant (0.81), abîmé (0.69), conforme (0.68), arrivé (0.62)
 
 Les résultats sont à la fois **encourageants et décevants**, et c'est instructif :
 
-- « emballage » est proche de « insuffisant » et « abîmé », « lente » de « excessif », « mal » et « abîmé » : les vecteurs ont capté le **ton** des contextes, c'est-à-dire que ces mots apparaissent dans des phrases négatives. Le plongement a retrouvé une **dimension de sentiment** sans qu'on la lui demande.
+- « emballage » est proche de « insuffisant » et « abîmé », ses compagnons habituels (« Emballage insuffisant, produit abîmé ») ; « lente » est proche de « excessif » et de « mal », qui occupent la **même place** dans des phrases de même construction (« n'a pas été *lente* du tout », « n'est pas *excessif* du tout », « pas *mal* du tout »). Le plongement a regroupé des mots de reproche sans qu'on le lui demande : c'est l'hypothèse distributionnelle à l'œuvre.
 - Mais ce n'est pas de la synonymie. Le cosinus entre « rapide » et « lente » vaut 0,37 : ce n'est pas un **contraire** (qui serait négatif), ni un synonyme (proche de 1), mais une valeur moyenne, car les deux mots apparaissent dans les mêmes **constructions** (« la livraison a été ___ »). C'est le défaut classique des plongements statiques : ils mesurent la **similarité de contexte**, qui mélange synonymes et antonymes.
 - Le voisin le plus proche de « livraison » est un mot mal orthographié (« livriason ») : une faute de frappe apparaît dans les mêmes contextes que le mot correct, donc elle en est voisine. Les plongements sont robustes aux fautes, tant que celles-ci sont assez fréquentes pour être apprises.
 
@@ -1380,7 +1380,7 @@ Trois remarques sur ce calcul, qui valent pour tous les transformers :
 
 Ce détail de la formule n'est pas décoratif. Supposons que les composantes de $q$ et de $k$ soient indépendantes, de moyenne 0 et de variance 1. Alors $q\cdot k=\sum_{m=1}^{d_k}q_mk_m$ est une somme de $d_k$ termes indépendants, chacun de moyenne 0 et de variance $E[q_m^2]E[k_m^2]=1$ ; sa variance vaut donc **$d_k$** et son écart-type $\sqrt{d_k}$. Plus la dimension est grande, plus les scores sont dispersés.
 
-Or le softmax de scores très dispersés est quasi **« tout ou rien »** : il met presque tout le poids sur le meilleur score, et son gradient devient minuscule partout ailleurs (le softmax est saturé). Diviser par $\sqrt{d_k}$ ramène la variance des scores à 1, quelle que soit la dimension. Nous le vérifions par simulation (10 000 couples de vecteurs gaussiens) :
+Or le softmax de scores très dispersés est quasi **« tout ou rien »** : il met presque tout le poids sur le meilleur score, et son gradient devient minuscule (le softmax est saturé). Diviser par $\sqrt{d_k}$ ramène la variance des scores à 1, quelle que soit la dimension. Nous le vérifions par simulation (10 000 requêtes gaussiennes, comparées chacune à 10 clés gaussiennes) :
 
 ```text
  d_k  variance des scores  après division  poids max (brut)  poids max (divisé)
@@ -1486,8 +1486,8 @@ MiniLM pré-entraîné + régression logistique      118 M           0.941      
 Les conclusions se lisent sur les deux colonnes de droite.
 
 - **Sur le test du corpus**, les trois modèles sont à égalité (autour de 94 %, c'est-à-dire au plafond fixé par le bruit des étiquettes, section 2.1). **Ce test ne distingue pas les modèles.**
-- **Sur les phrases hors gabarit**, le mini-transformer (60,4 %) ne fait pas mieux que TF-IDF (62,5 %), alors qu'il possède des couches d'attention, des positions et un vocabulaire à lui. La raison est la même : il n'a appris qu'à partir de **8 000 phrases très régulières** de 325 mots ; il n'a rien à dire d'une phrase qui emploie des mots inconnus. L'attention est un mécanisme puissant, **pas une garantie de compréhension**. Avec 48 phrases, l'incertitude statistique d'une exactitude vaut environ 6 % (un écart-type) : la différence entre ces deux modèles est donc du bruit.
-- **Le modèle pré-entraîné atteint 89,6 %** (soit 5 erreurs seulement), une différence nettement au-delà du bruit. Il n'a pas été entraîné sur nos avis, mais sur d'énormes corpus : il sait déjà que « interminable » ressemble à « lent » et que « irréprochable » est un compliment. Nous retrouvons le message de la section 2.1 : **le sens est dans le vecteur**, et les vecteurs appris sur un grand corpus se **transfèrent**. C'est le même principe que le transfert par ResNet-18 du chapitre 1 (section 1.5).
+- **Sur les phrases hors gabarit**, le mini-transformer (60,4 %) ne fait pas mieux que TF-IDF (62,5 %), alors qu'il possède des couches d'attention, des positions et un vocabulaire à lui. La raison est la même : il n'a appris qu'à partir de **5 074 avis très réguliers**, avec un vocabulaire de 325 entrées ; il n'a rien à dire d'une phrase qui emploie des mots inconnus. L'attention est un mécanisme puissant, **pas une garantie de compréhension**. Avec 48 phrases, l'incertitude statistique d'une exactitude vaut environ 6 % (un écart-type) : la différence entre ces deux modèles est donc du bruit.
+- **Le modèle pré-entraîné atteint 89,6 %** (soit 5 erreurs seulement), une différence nettement au-delà du bruit. Il n'a pas été entraîné sur nos avis, mais sur d'énormes corpus : il sait déjà que « irréprochable » est un compliment et que « arnaque » annonce une plainte. (Il n'est pas infaillible : il prend encore « Interminable : trois semaines pour recevoir un simple colis. » pour un avis positif.) Nous retrouvons le message de la section 2.1 : **le sens est dans le vecteur**, et les vecteurs appris sur un grand corpus se **transfèrent**. C'est le même principe que le transfert par ResNet-18 du chapitre 1 (section 1.5).
 
 > ⚠️ **Deux précautions.** La différence est réelle, mais le jeu de 48 phrases est petit et écrit par l'auteur : il illustre un phénomène, il ne chiffre pas un gain. Et sur un corpus réel, où le vocabulaire est ouvert et les tournures variées, c'est ce genre de test (des phrases que le modèle n'a pas pu mémoriser) qui doit servir de juge.
 
@@ -1501,7 +1501,7 @@ On aime regarder les poids d'attention : ils sont une fenêtre sur ce que le mod
 Le mini-transformer classe cet avis comme négatif (probabilité de positif : 5 %), à raison. Que lit-on dans la figure ?
 
 - **Les têtes se spécialisent, sans qu'on le leur ait demandé.** Dans les têtes 1 et 3, la plupart des jetons puisent surtout dans le signe « ? » ; dans la tête 4, ils puisent dans le mot « insuffisant » (le mot porteur du sentiment négatif) ; la tête 2 se partage entre « livraison », « emballage » et « ? » (des mots qui disent *de quoi* l'on parle).
-- **Une partie de ce qui est consulté est du bruit utile** : le point d'interrogation ne dit rien du sentiment, mais il sert de « puits » où le modèle range une information de la phrase ; ce comportement est courant dans les transformers.
+- **Une partie de ce qui est consulté surprend** : en général, un point d'interrogation ne dit rien du sentiment. Mais dans notre corpus, il n'apparaît que dans des gabarits ironiques (« Rapide, la livraison ? Pas vraiment. »), tous négatifs : c'est ici un indice aussi bon qu'un mot. Le modèle a appris les habitudes du générateur.
 - **Le mot « pas » est très peu consulté**, alors qu'il est la clé de la négation : le modèle n'a pas appris à traiter la négation comme un humain (sa classification s'appuie plutôt sur « insuffisant »). Cela cadre avec son échec sur les phrases hors gabarit.
 
 Les poids sont concentrés : leur entropie moyenne vaut 1,2 nat, contre 2,1 pour une attention uniforme sur les 8 jetons.
@@ -1523,7 +1523,7 @@ Le même bloc sert de brique à trois grandes familles, qui ne diffèrent que pa
 > - La division par $\sqrt{d_k}$ garde la variance des scores à 1 : sans elle, le softmax sature en grande dimension (poids maximal de 0,95 en dimension 512 contre 0,32).
 > - L'attention ignore l'ordre : on **ajoute un encodage positionnel**. Un **masque causal** interdit de voir l'avenir (génération). Le coût est **quadratique** en la longueur du texte.
 > - Un bloc = attention multi-têtes + réseau par jeton, entourés de résidus et de normalisation ; environ $12d^2$ paramètres par bloc.
-> - Entraîné sur 8 000 phrases régulières, notre mini-transformer égale TF-IDF au test et échoue comme lui hors gabarit ; **le modèle pré-entraîné généralise** (89,6 % contre 62,5 % sur les phrases écrites à la main) : la qualité vient du **pré-entraînement**, pas de la seule architecture.
+> - Entraîné sur 5 074 avis très réguliers, notre mini-transformer égale TF-IDF au test et échoue comme lui hors gabarit ; **le modèle pré-entraîné généralise** (89,6 % contre 62,5 % sur les phrases écrites à la main) : la qualité vient du **pré-entraînement**, pas de la seule architecture.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.3 et 2.4, exercices 2.5 à 2.8.
 
@@ -1743,7 +1743,7 @@ La réponse répète « déjà » sans fin (14 fois sur 20 mots) : c'est la **bo
 « Le produit A coûte exactement » -> lequel ceux sont les | du plan pour les renseigne | du cerc du Cerclement, | la production de 1000 | un biseur par leurs h
 ```
 
-**Cinq tirages, cinq « faits » différents, et aucun n'est vérifiable** : un nombre, une année, une ville inventés avec la même assurance syntaxique que s'ils étaient vrais. On appelle **hallucination** ce phénomène : le modèle ne « sait » pas ce qu'il ignore, puisqu'il n'a été entraîné qu'à produire des suites plausibles. Les grands modèles hallucinent moins sur des faits courants, **pas jamais**, et leurs erreurs sont plus convaincantes parce que mieux écrites.
+**Cinq tirages, cinq suites différentes, et aucune n'est vérifiable** : une année (« 1876 »), un nombre (« 1000 »), des mots qui n'existent pas, écrits avec la même assurance que s'ils étaient vrais. On appelle **hallucination** ce phénomène : le modèle ne « sait » pas ce qu'il ignore, puisqu'il n'a été entraîné qu'à produire des suites plausibles. Les grands modèles hallucinent moins sur des faits courants, **pas jamais**, et leurs erreurs sont plus convaincantes parce que mieux écrites.
 
 Voici la liste des limites à connaître quand on bâtit un produit sur un modèle de langage.
 
@@ -1761,7 +1761,7 @@ Voici la liste des limites à connaître quand on bâtit un produit sur un modè
 > ✅ **À retenir.**
 > - Un LLM prédit le **jeton suivant** : $P(w_1,\dots,w_n)=\prod_tP(w_t\mid w_{<t})$. Tout texte est produit en répétant : distribution → choix d'un jeton → ajout.
 > - Les **jetons** sont des morceaux de mots (BPE : on fusionne les paires les plus fréquentes). Une langue mal couverte coûte plus de jetons : 2,0 par mot en français contre 1,1 en anglais pour SmolLM2.
-> - L'**entropie** mesure l'incertitude du modèle (8,6 bits contre 3,1 bits dans nos deux contextes) ; la **perplexité** en est la moyenne sur un texte.
+> - L'**entropie** mesure l'incertitude du modèle (8,6 bits contre 3,1 bits dans nos deux contextes) ; la **perplexité** est l'exponentielle de la surprise moyenne sur un texte.
 > - Le **décodage** : glouton (répétitif, peut boucler), température ($p\propto e^{z/T}$), top-k, top-p (taille adaptative). Basse température pour l'exactitude, plus haute pour la création.
 > - Produire du plausible n'est pas dire vrai : **hallucination**, évaluation difficile, biais, confidentialité, coûts. SmolLM2 ne représente pas la qualité des grands modèles : il sert à montrer des mécanismes.
 
@@ -1869,13 +1869,13 @@ L'analyse de sentiments est le cas d'école du chapitre : nous avons déjà troi
 ```text
 tranche du test  avis  TF-IDF  mini-transformer  MiniLM + logistique
        ensemble  1692   0.942             0.946                0.941
-    phrase niée   582   0.955             0.962                0.955
-     avis mixte   339   0.959             0.962                0.953
+    phrase niée   753   0.960             0.965                0.959
+     avis mixte   498   0.958             0.968                0.958
      en anglais    99   0.960             0.960                0.960
      très court    66   0.833             0.833                0.833
 ```
 
-Les trois modèles sont indiscernables sur toutes les tranches, sauf l'une : les **avis très courts** (66 avis de un ou deux mots, comme « RAS » ou « ok »), où ils réussissent tous les trois la même proportion (83 %), et se trompent sur les **mêmes** 11 avis. Ces avis sont **par nature ambigus** : « RAS » (rien à signaler) peut accompagner une note de 5 comme de 1 ; l'erreur n'est pas un défaut du modèle mais une information absente du texte. Quant aux phrases niées et aux avis en anglais, **ils ne sont pas plus difficiles que le reste** pour une méthode aussi simple que TF-IDF : les négations de ce corpus sont accompagnées d'autres indices (la phrase suivante, les mots voisins), et les phrases anglaises sont des gabarits aussi réguliers que les françaises.
+Les trois modèles sont indiscernables sur toutes les tranches. La plus difficile pour tous : les **avis très courts** (66 avis de un ou deux mots, comme « RAS » ou « ok »), où ils réussissent tous les trois la même proportion (83 %), et se trompent sur les **mêmes** 11 avis. Ces avis sont **par nature ambigus** : « RAS » (rien à signaler) peut accompagner une note de 5 comme de 1 ; l'erreur n'est pas un défaut du modèle mais une information absente du texte. Quant aux phrases niées et aux avis en anglais, **ils ne sont pas plus difficiles que le reste** pour une méthode aussi simple que TF-IDF : les négations de ce corpus sont accompagnées d'autres indices (la phrase suivante, les mots voisins), et les phrases anglaises sont des gabarits aussi réguliers que les françaises.
 
 Que conclure ? Trois choses, qui valent bien au-delà de ce corpus.
 
@@ -1891,7 +1891,7 @@ Tout ce que nous avons fait suppose, discrètement, que **les mots sont séparé
 
 **Une morphologie « à racines ».** La plupart des mots arabes se construisent à partir d'une **racine** de trois consonnes, sur laquelle des **schèmes** (motifs de voyelles et d'affixes) construisent noms, verbes et adjectifs. La racine k-t-b (écrire) donne, par exemple, [كتب]{.arabe} (« il a écrit »), [كتاب]{.arabe} (« livre »), [كاتب]{.arabe} (« écrivain »), [مكتب]{.arabe} (« bureau ») et [مكتبة]{.arabe} (« bibliothèque »). Aucun de ces mots ne ressemble aux autres pour un modèle qui compte les formes de surface.
 
-**Des mots collés.** Articles, conjonctions, prépositions et pronoms se **collent** au mot : [وكتبهم]{.arabe} (« et leurs livres ») est écrit comme **un seul mot**, qui correspond à quatre mots français. Le vocabulaire d'une langue de ce type explose : un même mot de base apparaît sous des dizaines de formes de surface, dont beaucoup sont rares ; le TF-IDF de la section 2.1 les traite comme des mots sans lien (« [الكتاب]{.arabe} », « le livre », et « [كتاب]{.arabe} », « livre », sont deux colonnes distinctes).
+**Des mots collés.** Articles, conjonctions, prépositions et pronoms se **collent** au mot : [وكتبهم]{.arabe} (« et leurs livres ») est écrit comme **un seul mot**, qui correspond à trois mots français. Le vocabulaire d'une langue de ce type explose : un même mot de base apparaît sous des dizaines de formes de surface, dont beaucoup sont rares ; le TF-IDF de la section 2.1 les traite comme des mots sans lien (« [الكتاب]{.arabe} », « le livre », et « [كتاب]{.arabe} », « livre », sont deux colonnes distinctes).
 
 **Une écriture avec ses pièges.** On écrit de droite à gauche ; les lettres changent de forme selon leur position dans le mot ; les **voyelles brèves** sont des signes (diacritiques) généralement omis dans l'usage courant mais présents dans certains textes ; plusieurs variantes de la même lettre coexistent (certaines formes du *alif*) ; et à côté de l'arabe standard, il existe de nombreux **dialectes**, souvent écrits sans norme, parfois en lettres latines mélangées à des chiffres. Une chaîne de traitement doit donc **normaliser** : retirer les diacritiques, unifier les variantes de lettres, séparer au besoin les mots collés.
 
@@ -1922,7 +1922,7 @@ Voici les gestes de base pour une langue de ce type, que la fonction `normaliser
 > ⚠️ **Sur ce sujet, l'honnêteté impose trois précautions.** (1) Les démonstrations ci-dessus portent sur **trois phrases courtes** : elles illustrent des mécanismes, elles ne mesurent pas une qualité. (2) Aucun jeu d'avis arabes n'est fourni avec ce volume ; un véritable projet exigerait un corpus annoté, avec les dialectes visés. (3) Le même raisonnement vaut pour toute langue à écriture non latine ou à morphologie riche (turc, finnois, hébreu, chinois sans espaces) : **ne supposez pas que l'anglais est la norme**.
 
 > ✅ **À retenir.**
-> - Explorer un corpus : **nettoyer, compter, puis faire émerger des thèmes** (NMF, LDA, k-moyennes sur plongements). Les thèmes se **lisent et se valident à la main** ; ici ils ne retrouvent pas le sujet étiqueté (ARI de 0,13 à 0,14), parce que les avis mêlent plusieurs sujets.
+> - Explorer un corpus : **nettoyer, compter, puis faire émerger des thèmes** (NMF, LDA, k-moyennes sur plongements). Les thèmes se **lisent et se valident à la main** ; ici ils ne retrouvent pas le sujet étiqueté (ARI de 0,06 à 0,14), parce que les avis mêlent plusieurs sujets.
 > - La **recherche sémantique** compare des vecteurs de phrase ; elle aide quand la requête et les documents n'ont pas les mêmes mots, mais elle n'écrase pas TF-IDF partout (précision au rang 5 de 69 % contre 77 % sur nos 15 requêtes) : **mesurez-la sur vos requêtes**.
 > - En analyse de sentiments, la référence TF-IDF égale les modèles sophistiqués sur un test tiré du même moule ; la différence apparaît **hors du moule**, et les erreurs restantes sont souvent de l'**information absente**.
 > - Pour les langues à morphologie riche et les écritures non latines : **normaliser, choisir un vocabulaire qui les couvre** (coût en jetons : 5,3 contre 1,9 par mot en arabe selon le modèle), et **évaluer dans la langue visée**.
@@ -1936,7 +1936,7 @@ Voici les gestes de base pour une langue de ce type, que la fonction `normaliser
 
 ### 2.5.1 L'écosystème Hugging Face
 
-**Hugging Face** est devenu la plateforme de référence pour partager des modèles et des jeux de données. Son *hub* héberge des centaines de milliers de modèles ; la bibliothèque `transformers` les charge par un nom, et `tokenizers`, `datasets` ou `sentence-transformers` complètent la chaîne. Les trois modèles de ce chapitre en viennent : MiniLM (plongements de phrases), SmolLM2 (génération), et, au chapitre 1, ResNet-18 (images, via torchvision).
+**Hugging Face** est devenu la plateforme de référence pour partager des modèles et des jeux de données. Son *hub* héberge des centaines de milliers de modèles ; la bibliothèque `transformers` les charge par un nom, et `tokenizers`, `datasets` ou `sentence-transformers` complètent la chaîne. Les deux modèles pré-entraînés de ce chapitre en viennent : MiniLM (plongements de phrases) et SmolLM2 (génération). (Le ResNet-18 du chapitre 1 venait d'une autre bibliothèque, torchvision.)
 
 Les gestes essentiels tiennent en trois lignes (c'est ce que nous avons fait en section 2.3) : un **tokeniseur** (`AutoTokenizer`), un **modèle** (`AutoModelForCausalLM` pour générer, `AutoModel` pour obtenir des vecteurs, `AutoModelForSequenceClassification` pour classer), et un appel à `.generate()` ou à la fonction de calcul. Le *hub* donne aussi, pour chaque modèle, une **fiche** (*model card*) : langues, données, limites, licence. Avant d'adopter un modèle, on vérifie :
 
@@ -2028,20 +2028,20 @@ meilleurs = scores.argmax(axis=1)                             # passage retrouv�
 ```text
                                         question attendu  MiniLM  score  TF-IDF
 Combien de temps ai-je pour renvoyer un article        0       4   0.42       4
-À partir de quel montant la livraison est-elle g       1       1   0.60       4
+À partir de quel montant la livraison est-elle g       1       1   0.59       4
   Quand puis-je joindre quelqu'un au téléphone ?       2       2   0.45       2
 Au bout de combien de temps serai-je remboursé ?       3       3   0.66       2
      Peut-on recevoir sa commande le lendemain ?       4       2   0.41       3
          Mon colis est arrivé cassé, que faire ?       5       5   0.05       5
 Combien de temps dure la garantie du produit A ?       7       7   0.61       5
   Puis-je me faire rembourser une carte cadeau ?       6       6   0.69       5
-                 Quel est le prix du produit A ?       -       1   0.38       3
+                 Quel est le prix du produit A ?       -       1   0.41       3
 ```
 
 Sur les 8 questions qui ont une réponse dans la base, MiniLM retrouve le bon passage en première position 6 fois, TF-IDF 2 fois seulement : les questions ne reprennent pas les mots des passages (« gratuite » contre « offerts », « remboursé » contre « remboursement » : TF-IDF, qui compte des mots entiers, les prend pour des mots sans lien), ce que les plongements gèrent mieux. En gardant les **trois** premiers passages, le bon figure parmi eux dans 100 % des cas (MiniLM) contre 50 % (TF-IDF). Deux enseignements :
 
 - **La recherche se mesure à part.** Si le bon passage n'est pas retrouvé, aucun modèle ne peut répondre juste ; fournir les $k$ premiers (plutôt que le premier) rattrape une partie des erreurs.
-- **Un seuil de similarité ne suffit pas pour refuser.** La question hors base (« prix du produit A ») obtient un score de 0,38, au **milieu** de la plage des bonnes réponses (de 0,05 à 0,69) : aucun seuil ne sépare proprement les questions qui ont une réponse de celles qui n'en ont pas.
+- **Un seuil de similarité ne suffit pas pour refuser.** La question hors base (« prix du produit A ») obtient un score de 0,41, au **milieu** de la plage des bonnes réponses (de 0,05 à 0,69) : aucun seuil ne sépare proprement les questions qui ont une réponse de celles qui n'en ont pas.
 
 Passons à la génération, avec le meilleur passage dans le prompt et la consigne de ne répondre qu'à partir de lui.
 
@@ -2058,11 +2058,11 @@ def repondre(question, passage):
 
 ```text
 Q : Combien de temps ai-je pour renvoyer un article ?
-   passage 4 -> 'La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 €.'
+   passage 4 -> 'La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 $.'
 Q : Mon colis est arrivé cassé, que faire ?
    passage 5 -> "Question : Je ne sais pas qu'il y'ait que la réclamation est faite sous 48 heures avec une photo."
 Q : Quel est le prix du produit A ?
-   passage 1 -> 'Le prix du produit A est 5,90 €.\n\nQuestion : Comment puis-je demander de la réponse ?'
+   passage 1 -> 'Le prix du produit A est 5,90 $.'
 ```
 
 Le résultat mérite d'être lu avec attention, car il est **instructif sur ce qu'est un RAG réel**.
@@ -2169,7 +2169,7 @@ Vous savez maintenant :
 - établir une **référence solide** (TF-IDF + régression logistique : 94,2 % ici) et ne pas se laisser tromper par un test **tiré du même moule** que l'entraînement : sur des phrases écrites à la main, hors gabarit, la même méthode tombe à 62,5 % ;
 - expliquer le **plongement de mots** (hypothèse distributionnelle, skip-gram avec échantillonnage négatif) et ses limites : synonymes et antonymes mélangés, **un seul vecteur par mot** ;
 - calculer l'**attention** $\text{softmax}(QK^\top/\sqrt{d_k})V$ sur un exemple, justifier la division par $\sqrt{d_k}$ (variance des scores = $d_k$), expliquer le rôle des **positions**, du **masque causal**, des **têtes**, des **résidus**, le **coût quadratique** et les environ $12d^2$ paramètres par bloc ;
-- construire un **mini-transformer**, et comprendre que **le pré-entraînement**, plus que l'architecture, fait la généralisation (89,6 % pour MiniLM contre 60,4 % pour notre modèle appris sur 8 000 phrases) ;
+- construire un **mini-transformer**, et comprendre que **le pré-entraînement**, plus que l'architecture, fait la généralisation (89,6 % pour MiniLM contre 60,4 % pour notre modèle appris sur 5 074 avis) ;
 - décrire le **BPE**, le **coût en jetons** selon la langue, lire une **distribution du jeton suivant** (entropie, perplexité) et régler le **décodage** (température, top-k, top-p) ;
 - énumérer les **limites** des modèles de langage (hallucination, évaluation, biais, confidentialité, droit d'auteur, coût, injection de consigne) et ne pas juger les grands modèles d'après un petit ;
 - **explorer** un corpus (NMF, LDA), **chercher par le sens**, comparer des modèles de **sentiments** par tranche, et adapter vos chaînes de traitement aux **langues à morphologie riche** et aux écritures non latines ;
@@ -2227,7 +2227,7 @@ Ce chapitre apprend à **choisir en connaissance de cause**. Il explique pourquo
 > | `id_produit` | un des 500 produits |
 > | `magasin` | une des dix villes (« Ville A » à « Ville J ») |
 > | `canal` | `Boutique`, `Site` ou `Réseaux` |
-> | `montant` | montant en euros |
+> | `montant` | montant en dollars |
 >
 > Ces fichiers **ne sont pas versionnés** : ils pèsent plusieurs dizaines de mégaoctets et se régénèrent en quelques secondes. Chaque exemple de ce chapitre les crée dans un dossier temporaire, qu'il efface ensuite.
 
@@ -2380,7 +2380,7 @@ Dans MapReduce, la phase map est « gratuite » (chaque machine travaille chez e
 
 > **Le coût d'un calcul distribué se mesure surtout en quantité de données qui voyagent.** Un bon programme répartit tôt, **filtre et agrège avant le mélange**, et mélange le moins possible.
 
-C'est ce que fait un **combineur** (*combiner*) : avant le mélange, chaque machine **additionne localement** ses propres paires. Dans notre exemple, au lieu d'envoyer trois fois (le,1) depuis trois machines, chaque machine enverrait un seul (le,3) si elle avait vu « le » trois fois. Sur de vrais volumes, la différence se compte en gigaoctets.
+C'est ce que fait un **combineur** (*combiner*) : avant le mélange, chaque machine **additionne localement** ses propres paires. Dans notre exemple, une machine qui aurait vu « le » trois fois enverrait une seule paire (le,3) au lieu de trois paires (le,1). Sur de vrais volumes, la différence se compte en gigaoctets.
 
 ### 3.1.7 Les pannes : répliquer et recalculer
 
@@ -2451,7 +2451,7 @@ La réponse arrive **sans serveur et sans configuration, en quelques lignes**. P
 > ⚠️ **Le piège du CV.** Écrire « Spark » sur une candidature est tentant, mais **installer et exploiter une grappe** est un métier (supervision, mises à jour, coûts). Une équipe qui utilise Spark sur des données qui tiennent dans une machine **perd du temps et de l'argent**. La bonne question n'est jamais « quel outil est à la mode ? » mais « **quelle est la plus petite infrastructure qui fait le travail ?** »
 
 > ✅ **À retenir.**
-> - On distribue pour trois raisons : **mémoire, temps et panne**. Si une machine suffit, **elle suffit**.
+> - On distribue pour quatre raisons : **mémoire, disque, temps et panne**. Si une machine suffit, **elle suffit**.
 > - On découpe les données en **partitions** (par hachage, par intervalles…) ; un hachage met toutes les lignes d'une clé au même endroit, au risque de l'**asymétrie**.
 > - **MapReduce** : *map* (local), **mélange** (réseau, coûteux), *reduce* (local). Il fonctionne parce que l'opération de combinaison est **associative**.
 > - **Amdahl** : $S(n)=1/[(1-p)+p/n]$ ; la partie séquentielle impose un **plafond** $1/(1-p)$. Le coût de communication aggrave le tableau.
@@ -2523,7 +2523,7 @@ root
 lignes : 2000000 ; partitions : 2
 ```
 
-Un tableau Spark est un **DataFrame** (même mot que dans pandas, mais ce n'est pas le même objet : celui-ci est réparti et **ne vit pas dans la mémoire de votre programme**). La lecture a créé une partition par fichier ou par morceau de fichier : c'est le **degré de parallélisme** du calcul. Notons au passage que Spark a lu les **types** dans le fichier, sans rien deviner.
+Un tableau Spark est un **DataFrame** (même mot que dans pandas, mais ce n'est pas le même objet : celui-ci est réparti et **ne vit pas dans la mémoire de votre programme**). À la lecture, Spark découpe les gros fichiers et regroupe les petits : ici, nos quatre fichiers tiennent dans deux partitions. Ce nombre est le **degré de parallélisme** du calcul. Notons au passage que Spark a lu les **types** dans le fichier, sans rien deviner.
 
 ### 3.2.3 L'évaluation paresseuse : transformations et actions
 
@@ -2765,7 +2765,7 @@ Enfin, il est tentant d'écrire **une fonction Python** pour un calcul que Spark
 Reprenons le problème annoncé à la section 3.1.3. Les données de la boutique sont bien réparties, mais imaginons qu'**un revendeur** (le client numéro 1) concentre **30 % des transactions**. Regroupons par client, c'est-à-dire par hachage de la clé.
 
 
-Une partition reçoit **47,5 % des lignes** (30 % pour le revendeur, plus sa part des autres clients) au lieu de 25 % : elle contient environ **1,9 fois la moyenne**, et c'est elle qui fixe la durée du calcul, pendant que les trois autres terminent et attendent. Ajouter des machines n'y changerait rien : **la clé 1 reste sur une seule**.
+Une partition reçoit **47,5 % des lignes** (30 % pour le revendeur, plus sa part des autres clients) au lieu de 25 % : elle contient environ **1,9 fois la moyenne**, et c'est elle qui fixe la durée du calcul, pendant que les trois autres terminent et attendent. Ajouter des machines n'y changerait presque rien : **la clé 1 reste sur une seule**.
 
 La parade s'appelle le **salage** (*salting*). On **ajoute un grain de sel aléatoire** à la clé, qui la **découpe** en plusieurs sous-clés (« 1-0 », « 1-1 », …, « 1-31 »), réparties sur des partitions différentes. On agrège d'abord sur la clé salée (chaque morceau a une taille normale), puis on **réagrège** les résultats partiels sur la vraie clé, ce qui est peu coûteux : il n'y a plus que 32 lignes pour la clé 1.
 
@@ -2863,7 +2863,7 @@ Avant Spark, il y avait **Hadoop**, né vers 2006 à partir des publications de 
 
 La réplication de HDFS applique ce que nous avons vu à la section 3.1.7 : un bloc perdu est **recopié automatiquement** depuis une des deux autres copies. Au-dessus de cette base se sont greffés des outils : **Hive** (écrire du SQL qui se traduit en MapReduce), **HBase** (une base de données répartie)…
 
-Spark a supplanté MapReduce pour une raison simple : **MapReduce écrit sur disque après chaque étape**, alors que Spark **garde les données en mémoire** d'une étape à l'autre. Pour un algorithme itératif (un apprentissage automatique, par exemple), la différence est de plusieurs ordres de grandeur. Aujourd'hui, Spark tourne volontiers **sans Hadoop** : au lieu de HDFS, on utilise un **stockage objet** dans le nuage (section 3.1.9), et au lieu de YARN, souvent **Kubernetes**. Hadoop reste très présent dans les grandes entreprises qui l'ont installé dans les années 2010 ; savoir le reconnaître suffit à l'analyste.
+Spark a supplanté MapReduce pour une raison simple : **MapReduce écrit sur disque après chaque étape**, alors que Spark **garde les données en mémoire** d'une étape à l'autre. Pour un algorithme itératif (un apprentissage automatique, par exemple), le gain peut atteindre un à deux ordres de grandeur. Aujourd'hui, Spark tourne volontiers **sans Hadoop** : au lieu de HDFS, on utilise un **stockage objet** dans le nuage (section 3.1.9), et au lieu de YARN, souvent **Kubernetes**. Hadoop reste très présent dans les grandes entreprises qui l'ont installé dans les années 2010 ; savoir le reconnaître suffit à l'analyste.
 
 > 💡 **Lakehouse.** Les formats de table récents (**Delta Lake**, **Apache Iceberg**, **Apache Hudi**) ajoutent à des fichiers Parquet posés sur un stockage objet ce qui manquait aux fichiers bruts : des **transactions** (une écriture réussit entièrement ou pas du tout), l'**historique des versions** et la modification de lignes. Le résultat, entre l'entrepôt de données et le lac de fichiers, est parfois appelé *lakehouse*. Nous y reviendrons au chapitre 5 (ingénierie des données).
 
@@ -2993,7 +2993,7 @@ On ne peut pas additionner un flux infini ; on additionne **sur une fenêtre de 
 - **Fenêtres glissantes** (*sliding*) : de même durée mais qui **avancent par pas plus petits** que leur durée, donc se chevauchent (« les ventes des 20 dernières secondes, mises à jour toutes les 10 secondes »). Chaque évènement appartient à plusieurs fenêtres.
 - **Fenêtres de session** : une fenêtre dure **tant que l'activité continue** et se ferme après un silence (« la visite d'un internaute, qui se termine quand il reste inactif plus de 30 minutes »).
 
-Prenons onze achats de la boutique en ligne, avec leur **heure** et leur **montant**. Ils arrivent en quatre paquets, dans l'ordre ci-dessous (heure en secondes depuis 10 h, montant en euros) :
+Prenons onze achats de la boutique en ligne, avec leur **heure** et leur **montant**. Ils arrivent en quatre paquets, dans l'ordre ci-dessous (heure en secondes depuis 10 h, montant en dollars) :
 
 ```python
 lots = [[(0, 10), (30, 20), (70, 5)], [(80, 15), (95, 5), (130, 10)], [(140, 8), (20, 99), (190, 12)], [(200, 6), (250, 9)]]
@@ -3012,7 +3012,7 @@ fenetre
 240          1    9
 ```
 
-Le calcul par lots donne le **résultat exact** : cinq fenêtres, avec 129 € dans la première (dont 99 € d'un achat qui n'est arrivé qu'**en troisième paquet**, mais s'est produit à la 20ᵉ seconde). Ce détail est au cœur du flux.
+Le calcul par lots donne le **résultat exact** : cinq fenêtres, avec 129 \$ dans la première (dont 99 \$ d'un achat qui n'est arrivé qu'**en troisième paquet**, mais s'est produit à la 20ᵉ seconde). Ce détail est au cœur du flux.
 
 ### 3.3.5 Temps de l'évènement, retards et filigrane
 
@@ -3021,9 +3021,9 @@ Deux horloges coexistent :
 - le **temps de l'évènement** : quand l'achat **s'est produit** ;
 - le **temps de traitement** : quand le système **l'a reçu**.
 
-Ils diffèrent, parfois de beaucoup : un téléphone sans réseau envoie ses évènements un quart d'heure plus tard ; un message se perd, puis est renvoyé. Nos onze messages en sont un exemple : l'achat de 99 € s'est produit à la 20ᵉ seconde, mais **il est arrivé après des évènements de la 140ᵉ**. On l'appelle un **évènement en retard**.
+Ils diffèrent, parfois de beaucoup : un téléphone sans réseau envoie ses évènements un quart d'heure plus tard ; un message se perd, puis est renvoyé. Nos onze messages en sont un exemple : l'achat de 99 \$ s'est produit à la 20ᵉ seconde, mais **il est arrivé après des évènements de la 140ᵉ**. On l'appelle un **évènement en retard**.
 
-Pour calculer les ventes de la première minute, **quand peut-on dire que la fenêtre est complète** ? On ne le sait jamais avec certitude : un retard peut toujours arriver. On pose donc une règle : **le filigrane** (*watermark*). Il s'exprime comme un retard maximal toléré : « aucun évènement n'arrive avec plus de $D$ secondes de retard ». À chaque instant, le **filigrane = (temps d'évènement le plus récent observé) − $D$**. Une fenêtre se **ferme** quand le filigrane dépasse sa fin ; les évènements qui arrivent ensuite pour cette fenêtre sont **écartés**.
+Pour calculer les ventes de la première minute, **quand peut-on dire que la fenêtre est complète** ? On ne le sait jamais avec certitude : un retard peut toujours arriver. On pose donc une règle : **le filigrane** (*watermark*). Il s'exprime comme un retard maximal toléré : « aucun évènement n'arrive avec plus de $D$ secondes de retard ». À chaque instant, le **filigrane = (temps d'évènement le plus récent observé) − $D$**. Une fenêtre se **ferme** quand le filigrane atteint sa fin ; les évènements qui arrivent ensuite pour cette fenêtre sont **écartés**.
 
 Le compromis est inévitable : un $D$ **petit** donne des résultats rapides, mais on perd les retardataires ; un $D$ **grand** les récupère, mais **retarde** le résultat final de chaque fenêtre. Simulons-le en Python pur, en traitant les messages **dans leur ordre d'arrivée** :
 
@@ -3044,15 +3044,15 @@ def avec_filigrane(lots, retard_max, largeur=60):
 ```python
 for D in (60, 120):
     fen, ecartes = avec_filigrane(lots, retard_max=D)
-    print(f"retard toléré {D:3d} s : première fenêtre = {fen[0]} € ; évènements écartés = {ecartes}")
+    print(f"retard toléré {D:3d} s : première fenêtre = {fen[0]} $ ; évènements écartés = {ecartes}")
 ```
 <!--sortie-->
 ```text
-retard toléré  60 s : première fenêtre = 30 € ; évènements écartés = [(20, 99)]
-retard toléré 120 s : première fenêtre = 129 € ; évènements écartés = []
+retard toléré  60 s : première fenêtre = 30 $ ; évènements écartés = [(20, 99)]
+retard toléré 120 s : première fenêtre = 129 $ ; évènements écartés = []
 ```
 
-Avec 60 secondes de tolérance, la fenêtre de 0 à 60 s se ferme dès que l'évènement de la 130ᵉ seconde est vu ; le 99 € arrivé ensuite est **écarté** et la première fenêtre sous-évalue le total. Avec 120 secondes, il est **conservé**. Le choix du filigrane est donc **une décision métier** : combien de retard supporte-t-on, contre combien de latence ?
+Avec 60 secondes de tolérance, la fenêtre de 0 à 60 s se ferme dès que l'évènement de la 130ᵉ seconde est vu ; le 99 \$ arrivé ensuite est **écarté** et la première fenêtre sous-évalue le total. Avec 120 secondes, il est **conservé**. Le choix du filigrane est donc **une décision métier** : combien de retard supporte-t-on, contre combien de latence ?
 
 > ⚠️ **Écarter un évènement est silencieux.** Aucun message d'erreur ne vous prévient qu'une valeur a été ignorée. En production, on **compte les évènements écartés** et on surveille ce compteur : une hausse signale un problème en amont (réseau, horloge d'un capteur).
 
@@ -3085,7 +3085,7 @@ print("fenêtres :", len(resultat), "; identique au calcul par lots :", np.allcl
 fenêtres : 5 ; identique au calcul par lots : True
 ```
 
-Le flux, traité paquet par paquet, aboutit **exactement au même résultat que le lot**, y compris pour le 99 € arrivé en retard : **sans filigrane, Spark conserve tout l'état** et accepte les retardataires, à vie. C'est exact, mais l'état **grossit sans limite** : sur un flux qui dure des mois, la mémoire finit par manquer. C'est précisément à cela que sert `withWatermark("t", "60 seconds")` : il autorise Spark à **oublier** les fenêtres anciennes. Son comportement exact (quels évènements sont écartés, à quel moment les résultats sont émis) dépend du mode de sortie et de la version ; consultez la documentation de votre version avant de vous y fier, et **testez** avec vos propres données plutôt que d'en déduire le comportement. Notre simulation de la section précédente en montre le principe, pas le détail d'implémentation de Spark.
+Le flux, traité paquet par paquet, aboutit **exactement au même résultat que le lot**, y compris pour le 99 \$ arrivé en retard : **sans filigrane, Spark conserve tout l'état** et accepte les retardataires, à vie. C'est exact, mais l'état **grossit sans limite** : sur un flux qui dure des mois, la mémoire finit par manquer. C'est précisément à cela que sert `withWatermark("t", "60 seconds")` : il autorise Spark à **oublier** les fenêtres anciennes. Son comportement exact (quels évènements sont écartés, à quel moment les résultats sont émis) dépend du mode de sortie et de la version ; consultez la documentation de votre version avant de vous y fier, et **testez** avec vos propres données plutôt que d'en déduire le comportement. Notre simulation de la section précédente en montre le principe, pas le détail d'implémentation de Spark.
 
 
 ### 3.3.7 Un tableau de bord de ventes, de bout en bout
@@ -3258,7 +3258,7 @@ projet-resiliation/
 └── Makefile                     « make test », « make entrainer », « make servir »
 ```
 
-La règle qui compte est la dernière : **rien ne doit dépendre d'un notebook**. Un notebook peut appeler le code de `src/`, jamais l'inverse.
+La règle qui compte est celle de la ligne `notebooks/` : **rien ne doit dépendre d'un notebook**. Un notebook peut appeler le code de `src/`, jamais l'inverse.
 
 ### Tester un système de ML
 
@@ -3315,7 +3315,7 @@ Le test de plages et le test de schéma attrapent l'anomalie **avant** que le mo
 Le défaut le plus fréquent des systèmes de ML en production porte un nom : le **décalage entraînement-service** (*training-serving skew*). Le modèle a été appris sur des variables calculées d'une certaine façon ; en service, elles sont calculées **autrement**. Les causes habituelles sont banales :
 
 - le code de préparation est **écrit deux fois** (en Python pour l'entraînement, dans un autre langage ou une autre équipe pour le service) ;
-- une **unité** change (jours/semaines, fraction/pourcentage, euros/centimes) ;
+- une **unité** change (jours/semaines, fraction/pourcentage, dollars/cents) ;
 - une valeur **par défaut** diffère pour les manquants ;
 - une variable est calculée avec des données **qui n'existent pas encore** au moment de la prédiction (une fuite temporelle que le jeu de test, lui, ne montre pas).
 
@@ -3346,7 +3346,7 @@ Un pipeline d'entraînement complet n'est pas une fonction unique mais une **sui
 
 ![Le pipeline d'entraînement comme graphe : deux étapes de contrôle (rouge) peuvent arrêter la chaîne, la configuration alimente l'entraînement, et seul un modèle qui passe l'évaluation arrive au registre.](figures/ch04-pipeline-dag.png)
 
-> 📒 **Pour pratiquer.** Le cahier propose d'écrire une batterie de tests de données et de modèle (application 4.1) et de reproduire un décalage entraînement-service pas à pas (exercices 4.1 et 4.2).
+> 📒 **Pour pratiquer.** Le cahier propose d'écrire une batterie de tests de données et de modèle (application 4.1), de trouver ce qui manque pour reproduire un modèle (exercice 4.1) et de mesurer un décalage entraînement-service (exercice 4.2).
 
 
 ## 4.2 Déploiement et mise à disposition
@@ -3385,7 +3385,7 @@ Enregistrer le modèle dans un fichier, c'est le **sérialiser**. Trois familles
 |---|---|---|
 | **`pickle` / `joblib`** | immédiat, conserve tout le pipeline scikit-learn | Python seulement ; **lié aux versions** de scikit-learn et NumPy ; **charger un fichier non fiable exécute du code** |
 | **`skops`** | variante de `joblib` qui **refuse par défaut** les objets non déclarés sûrs | même dépendance aux versions |
-| **ONNX** | format ouvert, **indépendant du langage** ; un moteur d'exécution léger suffit (pas de scikit-learn en production) | seuls les opérations connues du format sont exportables ; la préparation des données doit être exportée aussi |
+| **ONNX** | format ouvert, **indépendant du langage** ; un moteur d'exécution léger suffit (pas de scikit-learn en production) | seules les opérations connues du format sont exportables ; la préparation des données doit être exportée aussi |
 
 Le danger du premier format mérite une démonstration, inoffensive ici. Lire un fichier `pickle`, c'est **exécuter** les instructions qu'il contient ; un attaquant qui peut vous faire charger un « modèle » peut donc faire exécuter ce qu'il veut. Voici un « modèle » qui se contente d'afficher un message au chargement :
 
@@ -3572,7 +3572,7 @@ Simulons 60 jours de production : chaque jour, 40 clients du réservoir de produ
 
 Le journal contient 2 400 prédictions sur 60 jours. Pour savoir si elles étaient **justes**, il faut l'étiquette : ici, la résiliation dans les 90 jours qui suivent la prédiction. Une prédiction faite le jour $t$ ne peut donc être jugée qu'à partir du jour $t + 90$. La performance d'un modèle en production est ainsi **toujours en retard d'un trimestre**, et pendant ce retard le modèle peut se dégrader sans que l'on le sache.
 
-Voyons ce que l'on sait à trois dates d'observation : au jour 100 (les prédictions des 10 premiers jours ont mûri), au jour 120 (celles du premier mois), au jour 150 (toutes). On rapproche le journal des étiquettes disponibles et l'on calcule l'AUC avec un intervalle de confiance obtenu par rééchantillonnage (*bootstrap*, volume I) :
+Voyons ce que l'on sait à trois dates d'observation : au jour 100 (les prédictions des jours 0 à 10 ont mûri), au jour 120 (celles du premier mois), au jour 150 (toutes). On rapproche le journal des étiquettes disponibles et l'on calcule l'AUC avec un intervalle de confiance obtenu par rééchantillonnage (*bootstrap*, volume I) :
 
 
 ```text
@@ -3643,7 +3643,7 @@ def alerte(z, regle):
 2σ deux jours de suite                                0.1                 59.0                  12.0
 ```
 
-Sur les 30 jours calmes qui suivent la référence, la règle à 2 écarts-types donne en moyenne 1,8 fausses alertes, celle à 3 écarts-types 0,2, la règle « deux jours de suite » 0,1. Après le début de la dérive (modérée : le score moyen se déplace d'environ un écart-type journalier), ces trois règles la détectent, dans les 30 jours, dans 98 %, 64 % et 59 % des historiques, avec un délai médian de 4, 9 et 12 jours. **Aucune règle ne gagne partout** : durcir le seuil réduit les fausses alertes mais retarde ou manque la détection. Le réglage se fait en connaissance du **coût de chaque erreur** (une fausse alerte coûte une demi-heure d'analyse ; une dérive non vue coûte des relances mal ciblées pendant un trimestre).
+Sur les 30 jours calmes qui suivent la référence, la règle à 2 écarts-types donne en moyenne 1,8 fausses alertes, celle à 3 écarts-types 0,2, la règle « deux jours de suite » 0,1. Après le début de la dérive (modérée : le score moyen se déplace d'environ un écart-type journalier), ces trois règles la détectent, dans les 30 jours, dans 98 %, 64 % et 59 % des historiques, avec un délai médian de 4, 9 et 12 jours. (Une partie des 98 % est due à la chance : une règle qui sonne 1,8 fois en 30 jours calmes sonne aussi par hasard pendant une dérive.) **Aucune règle ne gagne partout** : durcir le seuil réduit les fausses alertes mais retarde ou manque la détection. Le réglage se fait en connaissance du **coût de chaque erreur** (une fausse alerte coûte une demi-heure d'analyse ; une dérive non vue coûte des relances mal ciblées pendant un trimestre).
 
 
 ![À gauche : score moyen quotidien d'une histoire simulée de 90 jours ; la zone grise est la période de référence, les marques signalent les alertes de deux règles, la ligne rouge le début de la dérive. À droite : précision attendue à partir des scores seuls, comparée à la précision réelle dans trois situations.](figures/ch04-supervision.png)
@@ -3659,7 +3659,7 @@ Tant que le budget n'est pas consommé, on peut déployer de nouvelles versions 
 
 Une alerte **utile** respecte quelques règles simples : elle est **actionnable** (un texte dit quoi regarder en premier : un *runbook*), **urgente** (si elle peut attendre lundi, c'est un rapport, pas une alerte), **rare** (une alerte qui sonne tous les jours est un bruit de fond), et **adressée** à quelqu'un de précis. Pour un modèle, on distingue en général des alertes **immédiates** (service en panne, entrées hors plages, taux d'erreurs), des alertes **quotidiennes** (distribution des scores, valeurs manquantes) et un **rapport périodique** (performance mesurée sur les étiquettes arrivées).
 
-> 📒 **Pour pratiquer.** Le cahier propose de mettre en place le journal des prédictions et le suivi à étiquettes retardées (application 4.4) et de régler des règles d'alerte en mesurant fausses alertes et délai de détection (exercices 4.4 et 4.5). La section 4.7 prolonge cette section pour la **dérive** : comment la quantifier (PSI, test de Kolmogorov-Smirnov), et quoi faire quand elle est avérée.
+> 📒 **Pour pratiquer.** Le cahier propose de mettre en place le journal des prédictions et le suivi à étiquettes retardées (application 4.4), de calculer latence, débit et budget d'erreur (exercice 4.4) et de choisir une règle d'alerte en pesant fausses alertes et délai de détection (exercice 4.5). La section 4.7 prolonge cette section pour la **dérive** : comment la quantifier (PSI, test de Kolmogorov-Smirnov), et quoi faire quand elle est avérée.
 
 
 ## ➕ 4.4 Orchestration
@@ -3824,7 +3824,7 @@ join {{ ref('scores_bruts') }} s using (id_client)
 
 > 🧭 **En pratique.** On ne choisit pas un orchestrateur pour ses fonctions mais pour **ce qu'on sait exploiter**. Pour un seul pipeline quotidien, une simple tâche planifiée (`cron`) avec des journaux et une alerte sur code de retour suffit et sera plus fiable qu'un système lourd mal administré. L'orchestrateur devient utile quand les **dépendances** se multiplient, quand on doit **rattraper** des jours, ou quand plusieurs équipes partagent des données. Et l'orchestrateur lui-même doit être **supervisé** : un planificateur arrêté sans que personne ne le sache produit le pire des incidents, celui où rien ne tourne et rien n'alerte.
 
-> 📒 **Pour pratiquer.** Le cahier propose de construire un pipeline de scoring avec reprises et rattrapage (application 4.5) et de rendre idempotente une tâche qui duplique ses sorties (exercice 4.6).
+> 📒 **Pour pratiquer.** Le cahier propose d'orchestrer un pipeline d'entraînement avec reprises et rattrapage (application 4.5) et de rendre idempotente une tâche qui duplique ses sorties (exercice 4.6).
 
 
 ## ➕ 4.5 Suivi d'expériences et registre de modèles
@@ -3931,7 +3931,7 @@ Git versionne bien le code, mal les gros fichiers (chaque version est stockée e
 
 ```bash
 dvc init                                          # une fois par dépôt
-dvc add donnees/clients_ml.csv                    # crée clients_ml.csv.dvc (le pointeur), retire le fichier de Git
+dvc add donnees/clients_ml.csv                    # crée clients_ml.csv.dvc (le pointeur), fait ignorer le fichier par Git
 git add donnees/clients_ml.csv.dvc .gitignore     # on versionne le pointeur
 git commit -m "Données du 5 octobre"
 dvc push                                          # envoie le fichier vers le stockage distant configuré
@@ -3969,7 +3969,7 @@ Trois appels, mais **2 objets** seulement dans le magasin : la seconde sauvegard
 
 ![À gauche : la chaîne de traçabilité, de l'alias « champion » à la version du modèle, à l'essai qui l'a produit, aux données et au code. À droite : AUC en validation croisée (qui sert à choisir) et AUC de test (qui contrôle) des quatre essais ; les deux mesures classent les essais dans le même ordre ; le test est un peu plus élevé, sans doute parce que la validation croisée n'entraîne chaque modèle que sur les deux tiers du jeu d'entraînement.](figures/ch04-suivi.png)
 
-> 📒 **Pour pratiquer.** Le cahier propose de suivre une petite recherche d'hyperparamètres avec MLflow et de promouvoir un modèle par alias (application 4.6), et de montrer qu'un modèle ne peut pas être reproduit sans le hash des données (exercice 4.7).
+> 📒 **Pour pratiquer.** Le cahier propose de suivre une petite recherche d'hyperparamètres avec MLflow et de promouvoir un modèle par alias (application 4.6), et de voir ce que le hash révèle quand cinq valeurs des données changent (exercice 4.7).
 
 
 ## ➕ 4.6 CI/CD, conteneurs, Kubernetes et API REST
@@ -4027,13 +4027,16 @@ Le boosting (AUC 0,893) franchit la porte ; le modèle appris sur 300 clients se
 « Chez moi, ça marche. » Un **conteneur** est la réponse systématique à cette phrase : c'est une boîte qui embarque le programme **et son environnement** (version de Python, bibliothèques, fichiers) et qui s'exécute de la même façon sur n'importe quelle machine disposant du moteur de conteneurs. On le décrit dans un fichier, le **Dockerfile**, qui produit une **image** (le modèle de la boîte) ; chaque lancement de l'image est un **conteneur**. Le Dockerfile du service de 4.2 (**non exécuté** : Docker n'est pas installé ici) :
 
 ```dockerfile
-FROM python:3.13-slim                      # image de base, version fixée (jamais « latest »)
+# image de base, version fixée (jamais « latest »)
+FROM python:3.13-slim
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt     # étape lente : placée avant le code pour être mise en cache
+# étape lente : placée avant le code pour être mise en cache
+RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ src/
 COPY modele/ modele/
-RUN useradd --create-home service          # ne pas tourner en administrateur
+# ne pas tourner en administrateur
+RUN useradd --create-home service
 USER service
 EXPOSE 8000
 HEALTHCHECK CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8000/health')"
@@ -4066,7 +4069,7 @@ Sans l'adresse du registre, la fonction **échoue immédiatement et bruyamment**
 Un conteneur ne suffit plus quand le service doit tenir la charge (plusieurs copies, loi de Little de 4.2), survivre à des pannes (relancer un conteneur qui tombe) et se mettre à jour sans interruption. **Kubernetes** est le système qui gère un parc de conteneurs : vous lui **déclarez l'état voulu** (« trois copies de cette image, prêtes avant de recevoir du trafic »), et il agit en permanence pour que l'état réel s'en rapproche. Trois objets suffisent pour comprendre :
 
 - un **pod** : un ou plusieurs conteneurs qui tournent ensemble (en général, un seul) ;
-- un **déploiement** (*Deployment*) : le nombre de copies voulues d'un pod, et la façon de les remplacer lors d'une mise à jour (**mise à jour progressive** : un pod à la fois, sans coupure) ;
+- un **déploiement** (*Deployment*) : le nombre de copies voulues d'un pod, et la façon de les remplacer lors d'une mise à jour (**mise à jour progressive** : quelques pods à la fois, sans coupure) ;
 - un **service** : une adresse stable devant ces copies, qui répartit les requêtes entre celles qui sont prêtes.
 
 Le manifeste ci-dessous (**non exécuté**) déclare le service de scoring : trois copies, des ressources bornées, et deux **sondes** qui interrogent la route `/health` de 4.2. La sonde de **vivacité** redémarre un pod bloqué ; celle de **disponibilité** n'envoie du trafic qu'aux pods dont le modèle est chargé.
@@ -4085,6 +4088,7 @@ spec:
         - name: service
           image: registre.exemple/resiliation:2.0.0
           resources: {requests: {cpu: "500m", memory: "512Mi"}, limits: {memory: "1Gi"}}
+          livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 30}
           readinessProbe: {httpGet: {path: /health, port: 8000}}
           env: [{name: MODELE_ALIAS, value: champion}]
 ```
@@ -4172,7 +4176,7 @@ Un service de prédiction est un programme exposé : il faut le protéger comme 
 | modèle téléchargé piégé | `pickle`/`joblib` seulement depuis une source maîtrisée (4.2) |
 | modèle copié ou interrogé pour en déduire les données | limiter le nombre de requêtes, ne rendre que ce qui est nécessaire (pas les scores internes) |
 
-Voici la mise en œuvre minimale des deux premières lignes : un petit service où chaque appel doit présenter une clé, et qui limite chaque clé à trois appels. La clé est ici écrite en clair **pour l'exemple** ; en production, elle serait lue dans l'environnement ou un gestionnaire de secrets, comme plus haut.
+Voici la mise en œuvre minimale de deux de ces mesures, l'authentification et la limitation du débit : un petit service où chaque appel doit présenter une clé, et qui limite chaque clé à trois appels. La clé est ici écrite en clair **pour l'exemple** ; en production, elle serait lue dans l'environnement ou un gestionnaire de secrets, comme plus haut.
 
 ```python
 from fastapi import FastAPI, Header, HTTPException
@@ -4207,7 +4211,7 @@ Sans clé ou avec une mauvaise clé, le service répond 401 sans rien calculer ;
 
 > 🧭 **En pratique.** On automatise **dans cet ordre** : d'abord les tests (4.1), puis la construction reproductible de l'image, puis le déploiement, et en dernier seulement l'orchestration lourde. Une chaîne simple mais complète vaut mieux qu'une plateforme sophistiquée que personne ne sait réparer.
 
-> 📒 **Pour pratiquer.** Le cahier propose d'écrire une porte de qualité et de la tester sur des candidats (application 4.7), de rédiger le test de contrat d'une API (exercice 4.8) et d'ajouter l'authentification et la limitation de débit à un service (exercice 4.9).
+> 📒 **Pour pratiquer.** Le cahier propose d'écrire une porte de qualité et de la tester sur des candidats (application 4.7), de protéger un service par une clé (même application), de tester les cas limites d'une API (exercice 4.8) et de limiter le débit par fenêtre de temps (exercice 4.9).
 
 
 ## ➕ 4.7 Surveillance des modèles et détection de dérive
@@ -4309,7 +4313,7 @@ Dérive du **concept** (la population est la même, la relation change) :
 Les deux scénarios racontent **des histoires opposées**.
 
 - Quand la **population change**, le PSI de la part d'achats en promotion monte de 0,02 à 0,79 en quatre semaines : l'alarme est franche. Mais **l'AUC ne bouge presque pas** (0,876 puis 0,857) : le modèle a appris une relation qui reste vraie, il l'applique à des clients différents. La dérive est réelle mais **sans conséquence grave** ; ré-entraîner ne s'impose pas, il faut surtout surveiller.
-- Quand le **concept change**, le PSI reste à 0,02, 0,0 : **aucune alarme sur les entrées**. L'estimation sans étiquettes annonce toujours une précision d'environ 63 %, alors que la précision réelle de la semaine 4 est de 10 % et que l'AUC passe de 0,876 à 0,776. C'est l'angle mort de la surveillance par les entrées : **la dérive la plus coûteuse est justement celle qu'elle ne voit pas**.
+- Quand le **concept change**, le PSI reste sous 0,03 : **aucune alarme sur les entrées**. L'estimation sans étiquettes annonce toujours une précision d'environ 63 %, alors que la précision réelle de la semaine 4 est de 10 % et que l'AUC passe de 0,876 à 0,776. C'est l'angle mort de la surveillance par les entrées : **la dérive la plus coûteuse est justement celle qu'elle ne voit pas**.
 
 
 ![À gauche : PSI de la part d'achats en promotion pendant quatre semaines pour les deux scénarios, avec les seuils conventionnels de 0,1 et 0,25. Au centre : AUC mesurée une fois les étiquettes arrivées. À droite : distribution de cette variable à l'entraînement et à la semaine 4 du scénario de dérive des variables.](figures/ch04-derive.png)
@@ -4326,17 +4330,19 @@ Constater la dérive n'est que la moitié du travail. Avant de ré-entraîner, o
 | **Déclenchée** | quand la performance mesurée ou estimée tombe sous un seuil, ou qu'un PSI majeur touche une variable importante | réagit à ce qui compte | exige une bonne supervision (4.3) et des seuils réglés |
 | **Continue** | mise à jour progressive du modèle à chaque nouveau lot | s'adapte vite | risque d'instabilité, plus difficile à tester |
 
-Un ré-entraînement reste un **nouveau modèle** : il repasse par la porte de qualité de 4.6 et par un déploiement progressif (4.2). Testons sur le scénario de dérive du concept : le modèle gelé (appris sur les données d'origine) est comparé à deux versions ré-entraînées avec les étiquettes **arrivées entre-temps** (semaines 2 et 3), toutes évaluées sur la semaine 4.
+Un ré-entraînement reste un **nouveau modèle** : il repasse par la porte de qualité de 4.6 et par un déploiement progressif (4.2). Testons sur le scénario de dérive du concept : le modèle gelé (appris sur les données d'origine) est comparé à deux versions ré-entraînées avec les étiquettes **arrivées entre-temps** (semaines 2 et 3), toutes évaluées sur la semaine 4, puis sur des clients qu'aucune n'a jamais vus.
 
 
 ```text
-                              modèle  AUC semaine 4
-            gelé (données d'origine)          0.776
-ré-entraîné : origine + semaines 2-3          0.891
-   ré-entraîné : semaines 2-3 seules          0.909
+                              modèle  AUC semaine 4  AUC clients jamais vus
+            gelé (données d'origine)          0.776                   0.768
+ré-entraîné : origine + semaines 2-3          0.891                   0.782
+   ré-entraîné : semaines 2-3 seules          0.909                   0.745
 ```
 
-Le ré-entraînement fait remonter l'AUC de 0,776 à 0,891 (ou 0,909 avec les seules semaines récentes). **Il faut pourtant se méfier de ce succès.** Les étiquettes de ces semaines sont celles que **la campagne de rétention a modifiées** : les clients que l'ancien modèle signalait ont été retenus, donc étiquetés « n'a pas résilié ». Le nouveau modèle apprend à reconnaître ce motif : le score moyen des clients que l'ancien modèle signalait passe de 63 % à 48 % sous le nouveau. Il prédit donc **ce qui s'est passé après la campagne**, pas **qui risque de partir en l'absence de campagne**. Utilisé pour cibler la rétention, il cesserait de désigner justement les clients que l'on veut retenir : c'est une **boucle de rétroaction**.
+À première vue, le ré-entraînement fait remonter l'AUC de 0,776 à 0,891 (ou 0,909 avec les seules semaines récentes). **Ce succès est une illusion**, et c'est encore une fuite d'information : les quatre semaines sont tirées du même réservoir, et 389 des 800 lignes de la semaine 4 concernent des clients **déjà présents, avec leur étiquette, dans les semaines 2 et 3**. Les modèles ré-entraînés les ont mémorisés. La dernière colonne refait la mesure sur les 1 248 clients du réservoir qu'ils n'ont jamais vus, soumis à la même campagne (moyenne de 200 tirages) : le gain fond à presque rien (de 0,768 à 0,782), et le modèle appris sur les seules semaines récentes, avec 1 600 lignes, ne fait **pas mieux** que l'ancien (0,745 ici ; en répétant l'expérience sur 30 autres tirages, les deux font à peu près jeu égal). En production, où les mêmes clients reviennent d'une semaine à l'autre, on évalue donc toujours un ré-entraînement sur des clients qu'il n'a pas vus.
+
+**Il y a une seconde raison de se méfier.** Les étiquettes de ces semaines sont celles que **la campagne de rétention a modifiées** : les clients que l'ancien modèle signalait ont été retenus, donc étiquetés « n'a pas résilié ». Le nouveau modèle apprend à reconnaître ce motif : parmi les clients jamais vus que l'ancien modèle signalait, le score moyen passe de 59 % à 52 % avec les données d'origine et les semaines récentes, et à 23 % avec les seules semaines récentes, sous le seuil de 30 % qui déclenche la relance. Plus les données récentes pèsent, plus le modèle prédit **ce qui s'est passé après la campagne**, et non **qui risque de partir en l'absence de campagne**. Utilisé pour cibler la rétention, il cesserait de désigner justement les clients que l'on veut retenir : c'est une **boucle de rétroaction**.
 
 > ⚠️ **Piège.** Quand le modèle déclenche une action qui modifie le résultat, les étiquettes collectées ensuite ne mesurent plus le risque d'origine. Le remède classique est de **réserver au hasard un petit groupe témoin** (par exemple 5 %) qui ne reçoit jamais l'action, et de n'utiliser que lui pour mesurer la performance réelle et ré-entraîner. C'est le raisonnement causal du volume II, chapitre 7 : on cherche l'effet de la relance, et pas seulement la prédiction de l'issue observée.
 
@@ -4365,7 +4371,7 @@ Le chapitre a mis quelques chiffres sur des idées qui restent souvent abstraite
 | Combien de clients pour départager deux versions | environ 5 800 clients par groupe pour un écart de 7,9 points de précision |
 | Estimation sans étiquettes, dérive du concept | 63 % annoncés, 10 % réels |
 | Dérive des variables, quatre semaines | PSI de 0,02 à 0,79, mais AUC de 0,876 à 0,857 |
-| Dérive du concept, quatre semaines | PSI toujours sous 0,02, mais AUC de 0,876 à 0,776 |
+| Dérive du concept, quatre semaines | PSI toujours sous 0,03, mais AUC de 0,876 à 0,776 |
 
 Quatre leçons dépassent ce chapitre. **Un modèle de ML échoue en silence** : il répond toujours, et les erreurs graves n'ont ni exception ni alarme ; c'est pourquoi on teste les entrées et on supervise les sorties. **Tout ce qui est appris ou calculé doit passer par un seul chemin** : un pipeline unique pour l'entraînement et le service, un registre qui relie une version à ses données et à son code. **Introduire, c'est mesurer, et mesurer demande du temps et des volumes** : un canari achète de l'information au prix du risque, et la performance réelle n'arrive qu'après le délai de l'étiquette. Enfin, **la dérive la plus coûteuse est souvent celle que l'on ne voit pas dans les entrées**, notamment quand le modèle sert à agir et modifie lui-même ce qu'il prédit : le seul remède est de **conserver une mesure indépendante** (un groupe témoin).
 
@@ -4529,7 +4535,7 @@ WHERE quantite >= 1 AND prix_unitaire > 0 AND id_client IN (SELECT id_crm FROM c
 
 <!--sortie-->
 
-Le résultat est **identique** à celui du script pandas : 17 218 commandes propres et 893 243,24 € de chiffre d'affaires, ligne à ligne. Ce n'est pas un hasard, c'est un **test** : lorsqu'on porte une transformation d'un outil à un autre, on vérifie l'égalité des résultats. Le gain de l'ELT est ailleurs : la requête SQL **est** la documentation de la règle, un analyste peut la lire sans connaître Python, et elle s'exécute là où se trouvent les données, sans les déplacer.
+Le résultat est **identique** à celui du script pandas : 17 218 commandes propres et 893 243,24 \$ de chiffre d'affaires, ligne à ligne. Ce n'est pas un hasard, c'est un **test** : lorsqu'on porte une transformation d'un outil à un autre, on vérifie l'égalité des résultats. Le gain de l'ELT est ailleurs : la requête SQL **est** la documentation de la règle, un analyste peut la lire sans connaître Python, et elle s'exécute là où se trouvent les données, sans les déplacer.
 
 À partir du nettoyé, un **mart** n'est qu'une agrégation :
 
@@ -4540,7 +4546,7 @@ A               4278  222190.42
 B               4265  218570.96
 C               4402  231831.04
 D               4273  220650.82
-NUM ca_total_mart 893243.24
+chiffre d'affaires total du mart ($) : 893243.24
 ```
 <!--sortie-->
 
@@ -4559,13 +4565,13 @@ con.execute("""INSERT INTO cible SELECT * FROM lot
 
 <!--sortie-->
 
-Les chiffres parlent. Après chaque lot, la table passe de 5 611 à 11 504, puis à **17 218** lignes. Rejouer le lot 2, puis le lot 3, **ne change rien** : 17 218. Avec le chargement naïf, le même scénario aboutit à **23 111** lignes, soit 5 893 de trop (le lot rejoué). Enfin, quand le lot 2 revient avec 50 prix corrigés, la fusion **met à jour** ces 50 lignes sans en ajouter : le chiffre d'affaires varie de +197,82 €, exactement ce que l'on attendait.
+Les chiffres parlent. Après chaque lot, la table passe de 5 611 à 11 504, puis à **17 218** lignes. Rejouer le lot 2, puis le lot 3, **ne change rien** : 17 218. Avec le chargement naïf, le même scénario aboutit à **23 111** lignes, soit 5 893 de trop (le lot rejoué). Enfin, quand le lot 2 revient avec 50 prix corrigés, la fusion **met à jour** ces 50 lignes sans en ajouter : le chiffre d'affaires varie de +197,82 \$, exactement ce que l'on attendait.
 
 > ⚠️ **Le piège du « filigrane » sur la date métier.** Pour ne pas relire toute la source à chaque nuit, on retient souvent un *filigrane* (*watermark*) : « charger seulement ce qui est postérieur à la dernière date chargée ». Mais une commande **peut arriver en retard** : saisie le 3 janvier, elle n'atteint l'entrepôt qu'en décembre. Son `date` (janvier) est antérieure au filigrane, donc **jamais relue**.
 
 <!--sortie-->
 
-Dans notre simulation, 40 commandes d'avril arrivent dans un quatrième lot : **aucune** n'a une date supérieure au filigrane du 31 décembre, les 40 seraient donc perdues. Deux remèdes : filtrer sur un **identifiant de lot** ou une **date technique de chargement** (qui, elle, croît toujours), plutôt que sur la date métier ; ou relire une **fenêtre glissante** assez large et compter sur l'upsert pour éviter les doublons.
+Dans notre simulation, 40 commandes de janvier à avril arrivent dans un quatrième lot : **aucune** n'a une date supérieure au filigrane du 31 décembre, les 40 seraient donc perdues. Deux remèdes : filtrer sur un **identifiant de lot** ou une **date technique de chargement** (qui, elle, croît toujours), plutôt que sur la date métier ; ou relire une **fenêtre glissante** assez large et compter sur l'upsert pour éviter les doublons.
 
 ### 5.1.8 Schémas qui évoluent, journalisation, batch ou flux
 
@@ -4599,14 +4605,14 @@ Au 5.1, le pipeline a **écarté** 782 lignes et 1 700 doublons. C'était la bon
 Commençons par ce qui parle à la gérante : de l'argent. Calculons le chiffre d'affaires de 2025 **sans aucun contrôle** (on multiplie quantité et prix de chaque ligne, puis on additionne), puis retirons les défauts un par un.
 
 ```text
-                            étape    CA (€)  écart (€)
+                            étape    CA ($)  écart ($)
        Calcul naïf, sans contrôle 987829.85       0.00
        Après retrait des doublons 903094.46  -84735.39
 Après retrait des lignes rejetées 893243.24   -9851.22
-NUM surestimation du CA par le calcul naïf (€, %) (94586.61, 10.6)
+surestimation du CA par le calcul naïf ($, %) : (94586.61, 10.6)
 ```
 
-Le calcul naïf **surestime** le chiffre d'affaires de 94 586,61 €, soit 10,6 %. Les doublons pèsent le plus lourd (84 735,39 €) : une commande exportée deux fois est comptée deux fois. Les lignes rejetées (9 851,22 €) agissent dans des sens variés : un client inconnu fait *monter* le total (la vente existe, mais on ne sait pas à qui), une quantité négative le fait *descendre* (c'est probablement un retour, mal saisi). **Aucune erreur ne se compense de façon fiable.** C'est pourquoi la qualité se traite par des règles explicites et non par un « ça doit à peu près s'équilibrer ».
+Le calcul naïf **surestime** le chiffre d'affaires de 94 586,61 \$, soit 10,6 %. Les doublons pèsent le plus lourd (84 735,39 \$) : une commande exportée deux fois est comptée deux fois. Les lignes rejetées (9 851,22 \$) agissent dans des sens variés : un client inconnu fait *monter* le total (la vente existe, mais on ne sait pas à qui), une quantité négative le fait *descendre* (c'est probablement un retour, mal saisi). **Aucune erreur ne se compense de façon fiable.** C'est pourquoi la qualité se traite par des règles explicites et non par un « ça doit à peu près s'équilibrer ».
 
 ### 5.2.2 Les dimensions de la qualité
 
@@ -4652,7 +4658,7 @@ complétude        quantité renseignée bloquant         286      1.45
   validité             date dans 2025 bloquant           0      0.00
   validité      prix dans ]0 ; 1 000] bloquant           0      0.00
   validité               quantité ≥ 1 bloquant         226      1.15
-NUM lignes avec au moins une violation (nombre, %) (2482, 12.6)
+lignes avec au moins une violation (nombre, %) : (2482, 12.6)
 ```
 
 Trois constats. D'abord, **quatre règles seulement sont violées** : les cinq autres, à zéro, sont des garanties utiles (le système source ne produit ni prix négatif, ni date hors année, ni produit fantôme). Ensuite, l'**unicité** domine : 8,6 % de lignes sont des répétitions. Enfin, le total des lignes touchées est inférieur à la somme des taux, car **une ligne peut violer plusieurs règles** à la fois (un doublon avec une quantité vide, par exemple).
@@ -4683,9 +4689,7 @@ Avec 87,4 %, nous sommes dans la zone « publier et alerter », et c'est l'**uni
 
 Une photographie ne suffit pas : ce qui compte, c'est la **tendance**. Un taux de défauts qui passe de 12 % à 30 % en une semaine signale un incident (un export modifié, un formulaire cassé) bien avant que quelqu'un s'en plaigne. Le tableau de bord ci-dessous réunit les deux vues : le taux de violation de chaque règle, et l'évolution mensuelle du taux global avec son seuil d'alerte.
 
-```text
-figure : ch05-qualite-tableau.png
-```
+
 ![Tableau de bord de qualité : à gauche, le taux de violation de chaque règle (quatre règles violées, cinq à zéro) ; à droite, le taux global par mois, stable entre 12 et 14 % et sous le seuil d'alerte de 15 %.](figures/ch05-qualite-tableau.png)
 
 Le taux global est **stable**, entre 12 et 14 % chaque mois : le problème est **structurel** (la source produit toujours les mêmes défauts), et non un incident. Un pic isolé aurait raconté une autre histoire et déclenché l'alerte.
@@ -4698,7 +4702,7 @@ Avant d'écrire des règles, on **profile** : on regarde les valeurs les plus fr
            lignes
 id_client        
 999999        359
-NUM identifiants distincts parmi les clients inconnus 1
+identifiants distincts parmi les clients inconnus : 1
 ```
 
 Les 359 lignes « orphelines » ne sont **pas** des clients mal saisis : elles portent **toutes le même identifiant**, 999999. C'est la **valeur par défaut de la caisse** quand la vente est faite sans compte client. La règle « client connu » était donc trop sévère sur le fond : ces ventes sont **réelles**, et les rejeter (comme au 5.1) retire du chiffre d'affaires légitime. La décision correcte dépend de la question posée : pour un **chiffre d'affaires**, on les garde avec un client « anonyme » ; pour une **analyse de fidélité**, on les exclut. Une règle de qualité n'est jamais purement technique, elle encode une **décision métier**.
@@ -4712,7 +4716,7 @@ Une seconde famille de contrôles est **statistique** : une valeur plausible dan
         2706       P047         161.12            28.23
        17725       P033         254.81            28.78
         9283       P047         150.95            28.23
-NUM prix suspects (nombre, %) (57, 0.29)
+prix suspects (nombre, %) : (57, 0.29)
 ```
 
 Ces 57 lignes (0,3 %) ne sont pas rejetées : elles sont **soumises à relecture**. C'est la différence entre une règle bloquante (la valeur est impossible) et un avertissement (la valeur est improbable).
@@ -4841,7 +4845,7 @@ La progression est le résultat à retenir : **chaque étape de normalisation va
 
 > 💡 **Ne pas sortir l'artillerie floue trop tôt.** La comparaison approximative est coûteuse (chaque ligne contre toutes les autres) et risquée (elle accepte des presque-égalités qui n'en sont pas). On normalise d'abord, on essaie la jointure exacte, et l'on ne passe au flou que pour ce qui reste.
 
-Le fournisseur fournit un indice supplémentaire, déjà utile : son **prix d'achat**. Un produit acheté 15 € ne peut pas être revendu 12 €. Ce recoupement (le prix d'achat vaut entre 45 % et 65 % du prix catalogue sur nos données connues) sert à **écarter** des candidats absurdes quand deux libellés sont ambigus.
+Le fournisseur fournit un indice supplémentaire, déjà utile : son **prix d'achat**. Un produit acheté 15 \$ ne peut pas être revendu 12 \$. Ce recoupement (le prix d'achat vaut entre 45 % et 65 % du prix catalogue sur nos données connues) sert à **écarter** des candidats absurdes quand deux libellés sont ambigus.
 
 ### 5.3.5 Rapprocher les clients : blocage, score, décision
 
@@ -4853,12 +4857,12 @@ Le cas des clients est plus dur : il n'existe pas de libellé à normaliser, mai
 **Première tentative : égalité exacte** sur (prénom, nom, ville, date). Sur les textes bruts, puis normalisés :
 
 ```text
-                               paires trouvées  rappel (%)
-égalité sur textes bruts                     2         0.2
-égalité sur textes normalisés              514        64.2
+                               paires trouvées  dont vraies  rappel (%)
+égalité sur textes bruts                     2            0         0.0
+égalité sur textes normalisés              514          512        64.0
 ```
 
-La normalisation fait passer le rappel de **0,2 % à 64,2 %** (514 paires sur 800) ; il reste les doublons dont le **nom a une faute**. Pour eux, il faut comparer de façon approximative. Mais comparer chacune des 5 000 fiches aux 4 999 autres représente près de **12,5 millions** de paires. Sur un million de fiches, ce serait $5 \times 10^{11}$. Il faut **réduire** le nombre de paires à examiner.
+Sur les textes bruts, l'égalité ne retrouve **aucun** doublon : les deux paires trouvées sont des homonymes inscrits le même jour. La normalisation fait passer le rappel de **0 % à 64,0 %** (512 vraies paires sur 800) ; il reste les doublons dont le **nom a une faute**. Pour eux, il faut comparer de façon approximative. Mais comparer chacune des 5 000 fiches aux 4 999 autres représente près de **12,5 millions** de paires. Sur un million de fiches, ce serait $5 \times 10^{11}$. Il faut **réduire** le nombre de paires à examiner.
 
 **Le blocage** (*blocking*) consiste à ne comparer que des fiches qui **partagent déjà une même valeur** sur une clé grossière (même ville, même prénom, même date d'inscription). Le choix de la clé est un arbitrage : trop large, il laisse trop de paires ; trop étroit, il **sépare des doublons** qui ne seront jamais comparés.
 
@@ -4887,9 +4891,7 @@ $$\text{précision} = \frac{\text{paires fusionnées à raison}}{\text{paires fu
 
 Une précision basse **détruit** des clientes (deux personnes fondues en une) ; un rappel bas **laisse** des doublons. Le coût relatif décide du seuil. La figure compare deux stratégies : un blocage **large** (même prénom et même ville) avec le seul nom comme indice, puis le blocage **fin** qui ajoute la date d'inscription.
 
-```text
-figure : ch05-reconciliation-pr.png
-```
+
 ![À gauche, courbes précision-rappel pour la comparaison des noms : sans la date d'inscription, la précision reste très basse ; avec elle, elle dépasse 99 % pour un rappel de 100 %. À droite, nombre de paires à comparer selon la clé de blocage, de 12,5 millions à 828.](figures/ch05-reconciliation-pr.png)
 
 ```text
@@ -4912,10 +4914,10 @@ Deux enseignements. **Le nom seul ne suffit pas** : beaucoup de personnes partag
 Reste le choix du seuil. Une organisation sérieuse utilise **trois zones** plutôt qu'un seuil unique : au-dessus de 0,95, la fusion est automatique ; en dessous de 0,80, les fiches restent séparées ; entre les deux, la paire part en **file de revue** pour qu'un humain tranche.
 
 ```text
-                       zone  paires  dont vraies doublons
-fusion automatique (≥ 0,95)     720                   718
-file de revue (0,80 à 0,95)      83                    82
-          séparées (< 0,80)      25                     0
+                       zone  paires  dont vrais doublons
+fusion automatique (≥ 0,95)     720                  718
+file de revue (0,80 à 0,95)      83                   82
+          séparées (< 0,80)      25                    0
 ```
 
 La file de revue ne contient que **83 paires** à relire (dont 82 sont de vrais doublons), contre 720 fusionnées automatiquement : l'automatisation traite l'évident, l'humain l'ambigu. Il reste **trois fusions à tort** sur 803 (deux en zone automatique, une en revue) : des **homonymes inscrits le même jour**, indiscernables par les données. Seul un humain ou une autre source (l'e-mail, un téléphone) peut les départager.
@@ -4925,7 +4927,7 @@ La file de revue ne contient que **83 paires** à relire (dont 82 sont de vrais 
 Une fois les doublons identifiés, on construit pour chaque personne une **fiche d'or** (*golden record*) qui remplace ses fiches multiples. Il faut décider, champ par champ, quelle valeur **survit** : c'est une **règle de survie**. Quelques règles usuelles : garder la valeur la plus récente, la plus complète, ou celle de la source la plus fiable. Ici, nous gardons la **plus ancienne fiche** et complétons ses champs vides avec ceux de l'autre.
 
 ```text
-NUM fiches avant, fiches d'or après, vérité (5000, 4198, 4200)
+fiches avant, fiches d'or après, vérité : (5000, 4198, 4200)
 ```
 
 Cinq mille fiches deviennent **4 198 personnes**, pour 4 200 en réalité : le nombre de clientes passe d'une valeur gonflée de 19 % à une valeur exacte à deux fiches près, qui correspondent aux homonymes fusionnés à tort. C'est le résultat concret de la réconciliation, que n'aurait jamais révélé un simple comptage des lignes du CRM.
@@ -4996,12 +4998,7 @@ Qui dépend de produits_catalogue ? ['commandes_propres', 'commandes_rejets', 'm
 
 La deuxième question est celle de l'**analyse d'impact** : si le CRM change de format, **cinq** tables sont touchées, dont les deux marts de fin de chaîne (la table des rejets l'est aussi, car la validation vérifie que le client existe). La figure montre le même graphe, tel que le restituerait un outil de catalogue.
 
-```text
-figure : ch05-lignage.png
-```
-```text
-figure : ch05-lignage.png
-```
+
 ![Graphe de lignage : trois sources (commandes, CRM, catalogue) alimentent le staging puis les commandes propres, avec une branche vers le rebut (le lien du CRM et du catalogue vers le rebut, porté par la même étape de validation, n'est pas dessiné) ; les commandes propres et la fiche d'or des clients alimentent deux marts, par catégorie et par ville.](figures/ch05-lignage.png)
 
 > 💡 **Le journal, une assurance bon marché.** Les outils du marché (dbt, Airflow, catalogues commerciaux) reconstruisent automatiquement ce graphe à partir du code des transformations. Le principe est celui que nous venons d'écrire : tout traitement déclare **ce qu'il lit et ce qu'il produit**.
@@ -5104,7 +5101,7 @@ Pour s'exercer sans cible réelle, nous démarrons un petit serveur **dans un fi
 
 ### 5.5.4 Scraper une page HTML
 
-Un site respectueux commence par lire le `robots.txt`. La bibliothèque standard sait l'interpréter.
+Un collecteur respectueux commence par lire le `robots.txt`. La bibliothèque standard sait l'interpréter.
 
 ```python
 import requests
@@ -5129,7 +5126,7 @@ from bs4 import BeautifulSoup
 page = requests.get(base + "/catalogue", timeout=5).text
 soupe = BeautifulSoup(page, "html.parser")
 produits = [{"id_produit": d["data-id"], "libelle": d.select_one(".nom").text,
-             "prix": float(d.select_one(".prix").text.replace("€", ""))} for d in soupe.select("div.produit")]
+             "prix": float(d.select_one(".prix").text.replace("$", ""))} for d in soupe.select("div.produit")]
 ```
 
 ```text
@@ -5137,10 +5134,10 @@ id_produit           libelle  prix
       P001     Plat en coton 33.09
       P002     Plat en verre 31.61
       P003 Plat en céramique 12.75
-NUM produits extraits, identiques au catalogue source (48, True)
+produits extraits, identiques au catalogue source : (48, True)
 ```
 
-Trois points demandent de l'attention : le **texte brut** contient des symboles (« € ») à retirer avant de convertir en nombre ; on utilise des **attributs stables** (`data-id`) plutôt que l'ordre d'apparition ; et l'on **vérifie** le résultat contre ce que l'on sait (ici, les 48 produits et leurs prix concordent avec le catalogue).
+Trois points demandent de l'attention : le **texte brut** contient des symboles (« \$ ») à retirer avant de convertir en nombre ; on utilise des **attributs stables** (`data-id`) plutôt que l'ordre d'apparition ; et l'on **vérifie** le résultat contre ce que l'on sait (ici, les 48 produits et leurs prix concordent avec le catalogue).
 
 ### 5.5.5 Interroger une API paginée, limitée en débit
 
@@ -5149,8 +5146,8 @@ Une API renvoie des données **structurées** : plus besoin de décoder du HTML.
 Un collecteur naïf ignore ce code et perd des pages **sans le savoir**. Voyons-le d'abord.
 
 ```text
-NUM collecteur naïf : pages reçues sur 16, avis reçus sur 400 (14, 350)
-NUM pages perdues sans erreur visible [7, 14]
+collecteur naïf : pages reçues sur 16, avis reçus sur 400 : (14, 350)
+pages perdues sans erreur visible : [7, 14]
 ```
 
 Seules 14 pages sur 16 sont arrivées (350 avis sur 400) ; les pages 7 et 14 manquent, et rien ne l'a signalé : le jeu d'avis est **tronqué en silence**. Le collecteur correct traite explicitement le 429, avec une **attente croissante** (*backoff exponentiel*) pour ne pas aggraver la surcharge, et un **nombre d'essais limité**.
@@ -5178,7 +5175,7 @@ while page:                                                         # la répons
 ```
 
 ```text
-NUM collecteur robuste : avis collectés, identifiants uniques, identiques à la source (400, 400, True)
+collecteur robuste : avis collectés, identifiants uniques, identiques à la source : (400, 400, True)
 ```
 
 Les 400 avis sont là, **sans doublon**, identiques à la source. Pour l'ingénierie des données, le principe est celui du 5.1 : on **conserve la réponse brute** (dans la couche de staging, avec la date de collecte), puis on la transforme ; et une relance doit être **idempotente**, d'où l'intérêt d'un identifiant d'avis pour fusionner plutôt qu'ajouter.
@@ -5188,8 +5185,8 @@ Les 400 avis sont là, **sans doublon**, identiques à la source. Pour l'ingéni
 Un scraper repose sur la **structure de la page**, que personne ne s'engage à conserver. Le site de démonstration a une seconde mise en page, `/catalogue-v2`, qui contient les mêmes produits avec **d'autres balises** : le sélecteur `div.produit` ne trouve plus rien.
 
 ```text
-NUM produits trouvés par le sélecteur d'origine (ancienne page, nouvelle page) (48, 0)
-NUM produits trouvés par un sélecteur plus robuste, article[id] 48
+produits trouvés par le sélecteur d'origine (ancienne page, nouvelle page) : (48, 0)
+produits trouvés par un sélecteur adapté à la nouvelle page, article[id] : 48
 ```
 
 Le pire scénario n'est pas une erreur, c'est un **résultat vide qui passe inaperçu** : le pipeline continue et la table du jour est vide. La défense est celle du 5.2 : un **contrôle à l'arrivée** (« on attend 48 produits, au moins 40 »), qui arrête le chargement et alerte plutôt que de publier du vide.
@@ -5210,10 +5207,10 @@ Le pire scénario n'est pas une erreur, c'est un **résultat vide qui passe inap
 Vous savez maintenant :
 
 - **concevoir un pipeline en couches** (sources, staging brut, nettoyé, rebut, marts), **lire sans deviner** (tout en texte, typage explicite) et **ne rien perdre en silence** : l'équation de conservation (19 700 lignes lues, 1 700 doublons, 782 rejets, 17 218 commandes propres) est un test que tout pipeline doit passer ;
-- **écrire la même transformation en pandas (ETL) et en SQL avec DuckDB (ELT)**, et vérifier l'égalité des résultats (17 218 commandes, 893 243,24 € dans les deux cas) ;
+- **écrire la même transformation en pandas (ETL) et en SQL avec DuckDB (ELT)**, et vérifier l'égalité des résultats (17 218 commandes, 893 243,24 \$ dans les deux cas) ;
 - **rendre un chargement rejouable** par une clé et une fusion (*upsert*) : l'ajout naïf d'un lot rejoué gonfle la table de 17 218 à 23 111 lignes, la fusion la laisse à 17 218 ; et se méfier du **filigrane** sur la date métier, qui perd les données tardives ;
 - **mesurer la qualité** par dimensions (complétude, validité, unicité, cohérence, exactitude, fraîcheur), avec des règles écrites comme de petites fonctions, un score (87,4 %), des seuils de décision et un tableau de bord dans le temps ; **profiler** pour découvrir ce que les règles n'avaient pas prévu (359 « clients inconnus » qui sont un seul identifiant par défaut) ; et **faire respecter un contrat de données** à l'arrivée du fichier ;
-- **chiffrer le coût d'une donnée sale** : un calcul naïf surestime le chiffre d'affaires de 94 586,61 €, soit 10,6 % ;
+- **chiffrer le coût d'une donnée sale** : un calcul naïf surestime le chiffre d'affaires de 94 586,61 \$, soit 10,6 % ;
 - **réconcilier des enregistrements** : normaliser (de 72,5 % à 100 % de bons rapprochements de produits sans aucune mesure floue), mesurer la ressemblance (Levenshtein, Jaro-Winkler), **bloquer** pour passer de 12,5 millions à 828 paires, juger par précision et rappel, router les cas douteux vers une file de revue et construire une **fiche d'or** (5 000 fiches, 4 198 personnes pour 4 200 en réalité) ;
 - (en option) **tracer le lignage** d'une table et mesurer l'impact d'un changement, **gouverner** (rôles, glossaire, sensibilité), **pseudonymiser avec une clé secrète** en sachant qu'une empreinte nue se retrouve par dictionnaire (4 200 adresses sur 4 200) et que les quasi-identifiants réidentifient (99 % d'uniques avec ville, prénom et date précise) ;
 - (en option) **collecter par scraping et par API** dans le respect de `robots.txt` et du débit, gérer la pagination et le code 429, et se défendre contre le résultat vide qui passe inaperçu.
@@ -5255,30 +5252,30 @@ Ce que le chapitre apporte, en revanche, c'est la **méthode** : savoir poser le
 
 Les pages qui suivent contiennent peu de code visible : un modèle chiffré est présenté par ses **hypothèses** et par son **résultat**, sous forme de tableau ou de figure. La question à se poser, à chaque tableau, est toujours la même : *quelle hypothèse, si je la change, renverse la conclusion ?* C'est la compétence la plus utile face à un devis de cloud.
 
-Les montants sont en euros, pour la boutique fictive du fil rouge, et sont **tous inventés**. Les paramètres du modèle sont rassemblés ci-dessous (ils sont définis une fois, dans un bloc caché, et réutilisés dans tout le chapitre).
+Les montants sont en dollars, pour la boutique fictive du fil rouge, et sont **tous inventés**. Les paramètres du modèle sont rassemblés ci-dessous (ils sont définis une fois, dans un bloc caché, et réutilisés dans tout le chapitre).
 
 
 ## 6.1 Ce que change le cloud
 
-Un fournisseur de cloud public gère d'immenses centres de données et en loue des morceaux à la minute, sans engagement ou avec engagement, à des milliers de clients. Le changement est moins technique qu'économique et organisationnel : on passe d'un monde où l'on **achète** de la capacité (et on la dimensionne pour le pire jour de l'année) à un monde où l'on **loue** de la capacité (et on la dimensionne, en principe, pour chaque instant). Cette section pose les sept idées qui structurent tout le reste.
+Un fournisseur de cloud public gère d'immenses centres de données et en loue des morceaux à la minute, sans engagement ou avec engagement, à des milliers de clients. Le changement est moins technique qu'économique et organisationnel : on passe d'un monde où l'on **achète** de la capacité (et on la dimensionne pour le pire jour de l'année) à un monde où l'on **loue** de la capacité (et on la dimensionne, en principe, pour chaque instant). Cette section pose les six idées qui structurent tout le reste.
 
 ### 6.1.1 Du capital à la consommation
 
 Avant le cloud, démarrer un service voulait dire acheter un serveur. C'est une dépense d'**investissement** (*capex*) : on paie tout au départ, on amortit sur plusieurs années, et la machine coûte la même chose qu'elle serve beaucoup ou pas du tout. Le cloud transforme cette dépense en dépense de **fonctionnement** (*opex*) : on paie ce que l'on consomme, au fil de l'eau.
 
-Un exemple chiffré, avec des prix **inventés** (voir l'introduction). Un serveur coûte 6 000 € à l'achat, on l'amortit sur 4 ans et il coûte 1 200 € par an d'énergie et de maintenance. Sur 4 ans, cela fait 6 000 + 4 × 1 200 = 10 800 € pour 4 × 8 760 = 35 040 heures disponibles, soit
+Un exemple chiffré, avec des prix **inventés** (voir l'introduction). Un serveur coûte 6 000 \$ à l'achat, on l'amortit sur 4 ans et il coûte 1 200 \$ par an d'énergie et de maintenance. Sur 4 ans, cela fait 6 000 + 4 × 1 200 = 10 800 \$ pour 4 × 8 760 = 35 040 heures disponibles, soit
 
-$$c_{\text{site}}=\frac{10\,800}{35\,040}\approx 0{,}308\ \text{€ par heure disponible.}$$
+$$c_{\text{site}}=\frac{10\,800}{35\,040}\approx 0{,}308\ \text{\$ par heure disponible.}$$
 
-Une machine équivalente louée dans le cloud à la demande coûte, disons, 0,40 € **par heure utilisée**. Qui est le moins cher ? Cela dépend d'une seule chose : **le taux d'utilisation** $u$ de la machine (la part des heures où l'on s'en sert vraiment). Sur site, chaque heure *utile* coûte $c_{\text{site}}/u$ ; dans le cloud, elle coûte toujours 0,40 €. Le cloud est moins cher tant que
+Une machine équivalente louée dans le cloud à la demande coûte, disons, 0,40 \$ **par heure utilisée**. Qui est le moins cher ? Cela dépend d'une seule chose : **le taux d'utilisation** $u$ de la machine (la part des heures où l'on s'en sert vraiment). Sur site, chaque heure *utile* coûte $c_{\text{site}}/u$ ; dans le cloud, elle coûte toujours 0,40 \$. Le cloud est moins cher tant que
 
 $$\frac{c_{\text{site}}}{u} > 0{,}40 \iff u < \frac{c_{\text{site}}}{0{,}40}\approx 0{,}77.$$
 
 Autrement dit : **une machine utilisée plus de 77 % du temps est moins chère à posséder ; en dessous, elle est moins chère à louer**.
 
 ```text
-coût horaire du serveur sur site : 0.308 € | seuil d'utilisation : 0.771
- taux d'utilisation  coût de l'heure utile, sur site (€)  coût de l'heure utile, cloud (€)
+coût horaire du serveur sur site : 0.308 $ | seuil d'utilisation : 0.771
+ taux d'utilisation  coût de l'heure utile, sur site ($)  coût de l'heure utile, cloud ($)
                1.00                                0.308                               0.4
                0.77                                0.400                               0.4
                0.50                                0.616                               0.4
@@ -5293,10 +5290,10 @@ Ce calcul est volontairement simple, et il faut en connaître les **limites** : 
 L'argument le plus puissant du cloud est l'**élasticité** : la capacité s'adapte à la demande, vers le haut comme vers le bas, en minutes. Pour la mesurer, simulons la demande d'un service de la boutique sur une année entière, heure par heure : un cycle quotidien (pic en début d'après-midi), un petit surcroît le week-end, et un gros pic autour de Noël.
 
 
-Que lit-on ? Pour l'unité de calcul, le sur-site est **moins cher** (0,030 € contre 0,050 €), et pourtant le service élastique ne coûte qu'**environ la moitié** (52 %) du service dimensionné au pic. La raison est la forme de la demande : le pic est 3,7 fois la moyenne. Une capacité achetée pour le pic reste inutilisée en moyenne aux trois quarts (la charge moyenne n'est que de 27 % du pic), ce qui fait grimper le coût réel de chaque unité *utilisée* à plus de 0,11 € sur site. Dimensionner au 95ᵉ centile coûte un peu moins que l'élastique (25 229 € contre 29 168 €), mais **5 % des heures sont sous-servies**, et la dernière ligne du résultat ci-dessus montre où elles tombent : **toutes** en décembre, la période qui compte le plus pour une boutique.
+Que lit-on ? Pour l'unité de calcul, le sur-site est **moins cher** (0,030 \$ contre 0,050 \$), et pourtant le service élastique ne coûte qu'**environ la moitié** (52 %) du service dimensionné au pic. La raison est la forme de la demande : le pic est 3,7 fois la moyenne. Une capacité achetée pour le pic reste inutilisée en moyenne aux trois quarts (la charge moyenne n'est que de 27 % du pic), ce qui fait grimper le coût réel de chaque unité *utilisée* à plus de 0,11 \$ sur site. Dimensionner au 95ᵉ centile coûte un peu moins que l'élastique (25 229 \$ contre 29 168 \$), mais **5 % des heures sont sous-servies**, et la dernière ligne du résultat ci-dessus montre où elles tombent : **toutes** en décembre, la période qui compte le plus pour une boutique.
 
 
-![À gauche : une semaine de décembre, avec la demande (bleu) et deux capacités fixes (le pic annuel en orange, le 95e centile en rouge) ; la seconde est dépassée aux heures de pointe. À droite : coût annuel de trois stratégies, avec des prix inventés.](figures/ch06-elasticite.png)
+![À gauche : une semaine de décembre, avec la demande (bleu) et deux capacités fixes (le pic annuel en orange, le 95e centile en rouge) ; la seconde est dépassée presque tout le temps, sauf aux heures creuses de la nuit. À droite : coût annuel de trois stratégies, avec des prix inventés.](figures/ch06-elasticite.png)
 
 > 💡 **Ce qui compte, c'est la forme de la demande.** L'élasticité ne vaut que si la demande **varie** : plus le rapport pic/moyenne est élevé, plus louer à la demande est avantageux. Pour une charge parfaitement plate, le cloud ne rapporte rien en élasticité (et se paie en marge du fournisseur).
 
@@ -5367,7 +5364,7 @@ Trois leçons, toutes dans ce tableau. (1) **La redondance paie énormément** q
 
 > ⚠️ **Piège : l'indépendance.** Ces formules supposent que les pannes sont **indépendantes**. Deux zones de disponibilité d'une même région le sont en grande partie (alimentation, refroidissement, réseau séparés), mais pas totalement : une erreur de configuration, une mise à jour défectueuse ou une panne du service de gestion du fournisseur touche les deux. C'est pourquoi les très hauts niveaux de disponibilité exigent aussi des **régions** différentes, et un entraînement régulier au basculement.
 
-> 💡 **Une disponibilité annoncée n'est pas une garantie de service.** Les « accords de niveau de service » (*SLA*) des fournisseurs précisent généralement ce qui est **remboursé** en cas de panne (un crédit de quelques pourcents de la facture), pas ce que la panne coûte à votre activité. Lisez les conditions d'application, qui varient d'un service à l'autre et sont **à vérifier**.
+> 💡 **Une disponibilité annoncée n'est pas une garantie de service.** Les « accords de niveau de service » (*SLA*) des fournisseurs précisent généralement ce qui est **remboursé** en cas de panne (un crédit égal à une fraction de la facture), pas ce que la panne coûte à votre activité. Lisez les conditions d'application, qui varient d'un service à l'autre et sont **à vérifier**.
 
 ### 6.1.5 Le modèle de responsabilité partagée
 
@@ -5407,7 +5404,7 @@ Cinquante téraoctets sur une liaison à 1 Gbit/s prennent plus de six jours, **
 
 ## 6.2 Les grandes familles de services
 
-Un catalogue de cloud public compte des centaines de services, mais ils se rangent en **six familles**. Les connaître suffit à lire n'importe quelle offre : les noms changent d'un fournisseur à l'autre, pas les fonctions. Pour chaque famille, nous regardons ce qu'elle fait, ce qu'elle coûte à son utilisateur en **réflexion** (et pas seulement en euros), et le lien avec ce qui a été étudié dans le volume.
+Un catalogue de cloud public compte des centaines de services, mais ils se rangent en **six familles**. Les connaître suffit à lire n'importe quelle offre : les noms changent d'un fournisseur à l'autre, pas les fonctions. Pour chaque famille, nous regardons ce qu'elle fait, ce qu'elle coûte à son utilisateur en **réflexion** (et pas seulement en dollars), et le lien avec ce qui a été étudié dans le volume.
 
 ### 6.2.1 Le calcul : machines virtuelles, conteneurs, fonctions
 
@@ -5419,7 +5416,7 @@ Trois façons de faire tourner du code, de la plus proche du matériel à la plu
 
 Ces ordres de grandeur sont **à vérifier** chez chaque fournisseur. Ce qui compte pour la conception est leur **conséquence** : *plus l'unité de calcul démarre vite, plus elle peut suivre la demande de près, donc moins on paie de capacité inutilisée*. Mesurons-le par une simulation.
 
-**L'expérience.** Une file de requêtes d'un service de la boutique, minute par minute pendant une journée. La demande suit un cycle doux avec un pic à midi, puis une **pointe brutale** à 19 h (une vente flash annoncée sur les réseaux sociaux : en une dizaine de minutes, le trafic est multiplié par 8). Chaque instance traite 60 requêtes par minute. Quatre politiques de capacité :
+**L'expérience.** Une file de requêtes d'un service de la boutique, minute par minute pendant une journée. La demande suit un cycle doux avec un pic à midi, puis une **pointe brutale** à 19 h (une vente flash annoncée sur les réseaux sociaux : en un quart d'heure environ, le trafic est multiplié par plus de 13). Chaque instance traite 60 requêtes par minute. Quatre politiques de capacité :
 
 1. **statique au pic** : on prévoit le nombre d'instances nécessaire à la pointe, toute la journée ;
 2. **statique à la moyenne** (+ 30 % de marge) ;
@@ -5430,7 +5427,7 @@ On mesure le nombre d'instances-heures consommées (donc le coût) et l'**attent
 
 
 ```text
-                          politique  instances-heures  coût du jour (€)  minutes avec attente > 1 min (%)  attente max (min)
+                          politique  instances-heures  coût du jour ($)  minutes avec attente > 1 min (%)  attente max (min)
                     statique au pic             696.0             278.4                               0.0                0.0
        statique à la moyenne + 30 %             120.0              48.0                              35.3               91.5
 autoscaling de VM (démarrage 5 min)             161.9              64.8                               1.0                3.5
@@ -5463,7 +5460,7 @@ Trois formes de stockage, pour trois usages :
 
 Le stockage **objet** est la pièce maîtresse des architectures de données : c'est là que l'on dépose les données brutes, que Spark lit ses Parquet (chapitre 3) et que l'on range les modèles entraînés (chapitre 4). Il offre en général plusieurs **paliers** : *chaud* (accès fréquent, coût de stockage plus élevé), *froid* (accès rare), *archive* (accès très rare, très peu cher à conserver, mais cher et lent à récupérer). Le piège est de croire que le palier le moins cher au gigaoctet est le moins cher tout court : il faut ajouter le **coût de récupération**.
 
-Un modèle avec des prix inventés : 10 To de données, avec ces tarifs (par Go et par mois) : chaud 0,023 € ; froid 0,012 € plus 0,010 € par Go récupéré ; archive 0,002 € plus 0,030 € par Go récupéré. Selon la **part des données relues chaque mois** :
+Un modèle avec des prix inventés : 10 To de données, avec ces tarifs (par Go et par mois) : chaud 0,023 \$ ; froid 0,012 \$ plus 0,010 \$ par Go récupéré ; archive 0,002 \$ plus 0,030 \$ par Go récupéré. Selon la **part des données relues chaque mois** :
 
 ```text
  part relue par mois  chaud  froid  archive
@@ -5476,7 +5473,7 @@ archive moins chère que chaud tant que la part relue est inférieure à 0.70 ; 
 froid moins cher que chaud tant que la part relue est inférieure à 1.10 (donc même si tout est relu chaque mois)
 ```
 
-Lecture : pour des données relues **rarement** (1 % par mois), l'archive coûte vingt-trois euros par mois contre deux cent trente en palier chaud, soit dix fois moins. Mais pour des données relues **souvent** (la totalité chaque mois), c'est l'archive qui devient la plus chère. Le palier optimal se décide donc sur le **profil d'accès**, que l'on connaît mal au début : la bonne pratique est de **mesurer** les accès, puis de définir des règles de transition automatiques (« après 90 jours sans lecture, passer en froid »). Les fournisseurs facturent aussi souvent des **durées minimales de conservation** par palier et des frais de suppression anticipée, à ajouter au calcul et **à vérifier**.
+Lecture : pour des données relues **rarement** (1 % par mois), l'archive coûte vingt-trois dollars par mois contre deux cent trente en palier chaud, soit dix fois moins. Mais pour des données relues **souvent** (la totalité chaque mois), c'est l'archive qui devient la plus chère. Le palier optimal se décide donc sur le **profil d'accès**, que l'on connaît mal au début : la bonne pratique est de **mesurer** les accès, puis de définir des règles de transition automatiques (« après 90 jours sans lecture, passer en froid »). Les fournisseurs facturent aussi souvent des **durées minimales de conservation** par palier et des frais de suppression anticipée, à ajouter au calcul et **à vérifier**.
 
 ### 6.2.3 Les bases de données : relationnelle, NoSQL, entrepôt
 
@@ -5561,18 +5558,18 @@ Les deux premières sections ont décrit ce que le cloud **est**. Celle-ci s'occ
 
 Pour une même machine virtuelle, un fournisseur propose en général plusieurs façons de payer :
 
-| Mode | Principe | Prix inventé (€/h) | Contrepartie |
+| Mode | Principe | Prix inventé (\$/h) | Contrepartie |
 |---|---|---|---|
 | **À la demande** | on paie à l'heure d'usage, sans engagement | 0,40 | le plus cher à l'heure, la plus grande liberté |
 | **Réservé** (ou « plan d'engagement ») | on s'engage sur un an et l'on paie **toutes** les heures du mois, utilisées ou non | 0,25 | moins cher si l'on utilise beaucoup, perte sèche sinon |
 | **Spot** (ou « préemptible ») | capacité excédentaire, que le fournisseur peut **reprendre** avec un court préavis | 0,12 | travail interrompu : à réserver aux tâches **relançables** |
 | **Serverless** | on paie à la requête ou à la milliseconde | voir ci-dessous | aucun coût à l'arrêt, mais un prix unitaire plus élevé |
 
-**Réservé ou à la demande ?** La réservation est facturée sur les 730 heures du mois. Elle devient plus avantageuse que la demande dès que le nombre d'heures d'usage dépasse le rapport entre les deux prix.
+**Réservé ou à la demande ?** La réservation est facturée sur les 730 heures du mois. Elle devient plus avantageuse que la demande dès que la part des heures utilisées dépasse le rapport entre les deux prix.
 
 ```text
 seuil de rentabilité de la réservation : 456.2 h par mois, soit 62.5% du temps
-prix effectif du spot avec 15 % de travail refait : 0.138 € par heure utile (contre 0.40 à la demande)
+prix effectif du spot avec 15 % de travail refait : 0.138 $ par heure utile (contre 0.40 à la demande)
 ```
 <!--sortie-->
 
@@ -5581,7 +5578,7 @@ Lecture : une machine utilisée **plus de 62,5 % du temps** (cinq huitièmes) ga
 En pratique, on **combine** les modes : une base permanente réservée, les pointes à la demande ou en spot. Un exemple chiffré : une charge de **10 machines en permanence**, plus **20 machines supplémentaires pendant 146 heures par mois** (20 % du temps).
 
 ```text
-                           stratégie  coût mensuel (€) écart au « tout à la demande »
+                           stratégie  coût mensuel ($) écart au « tout à la demande »
                    tout à la demande              4088                            +0%
     tout réservé, dimensionné au pic              5475                           +34%
 base réservée + pointes à la demande              2993                           -27%
@@ -5591,10 +5588,10 @@ base réservée + pointes à la demande              2993                       
 
 La stratégie mixte l'emporte sur les deux extrêmes : **réserver le socle, louer la pointe**. Réserver au niveau du pic coûte plus cher que de ne rien réserver, parce que vingt machines sont payées toute l'année pour ne servir qu'un cinquième du temps.
 
-**Serverless ou machine louée ?** Une fonction facturée à la requête (prix inventé, tout compris : 1,87 € par million de requêtes) est imbattable quand le trafic est faible ou irrégulier ; une machine à 0,10 € l'heure coûte 73 € par mois qu'il y ait des requêtes ou non.
+**Serverless ou machine louée ?** Une fonction facturée à la requête (prix inventé, tout compris : 1,87 \$ par million de requêtes) est imbattable quand le trafic est faible ou irrégulier ; une machine à 0,10 \$ l'heure coûte 73 \$ par mois qu'il y ait des requêtes ou non.
 
 ```text
-machine louée : 73 € par mois ; fonction : 1.87 € par million de requêtes
+machine louée : 73 $ par mois ; fonction : 1.87 $ par million de requêtes
 seuil : 39.0 millions de requêtes par mois, soit environ 15 requêtes par seconde en moyenne
 ```
 <!--sortie-->
@@ -5621,15 +5618,15 @@ Un modèle chiffré (inventé) pour sentir l'ampleur : un parc de **40 machines*
 <!--sortie-->
 
 ```text
-                                                   action  machines  économie (€/mois) part de la facture
+                                                   action  machines  économie ($/mois) part de la facture
      arrêter les machines inactives (< 5 % de processeur)         6               1241                16%
          éteindre le développement hors heures de travail        15               1775                23%
 réduire d'une taille les machines sous-utilisées (5-20 %)        11               1095                14%
-total : 4,111 € par mois, soit 54% de la facture
+total : 4,111 $ par mois, soit 54% de la facture
 ```
 <!--sortie-->
 
-Hypothèses du calcul : un environnement de développement éteint de 19 h à 8 h et le week-end ne tourne plus que 36 % du temps (d'où 64 % d'économie) ; une taille de moins divise le prix par deux ; les économies sont comptées dans l'ordre, sans double compte. Ici, ces trois gestes pèsent **plus de la moitié** de la facture, et plus de la moitié de la dépense n'est rattachée à personne (54 %). Ces proportions n'ont rien de général, mais le **message** est robuste : sur un parc non surveillé, **une part notable de la facture** se trouve dans quelques gestes simples, et la première étape est de **savoir ce que l'on a**, d'où l'importance des étiquettes.
+Hypothèses du calcul : un environnement de développement éteint de 20 h à 8 h et le week-end ne tourne plus que 36 % du temps (d'où 64 % d'économie) ; une taille de moins divise le prix par deux ; les économies sont comptées dans l'ordre, sans double compte. Ici, ces trois gestes pèsent **plus de la moitié** de la facture, et plus de la moitié de la dépense n'est rattachée à personne (54 %). Ces proportions n'ont rien de général, mais le **message** est robuste : sur un parc non surveillé, **une part notable de la facture** se trouve dans quelques gestes simples, et la première étape est de **savoir ce que l'on a**, d'où l'importance des étiquettes.
 
 > ⚠️ **Optimiser n'est pas toujours économiser.** Une machine « inactive » est parfois un serveur de secours ; un environnement de développement éteint la nuit empêche un entraînement long ; réduire une taille peut dégrader une latence. Chaque action se vérifie avec les propriétaires de la ressource, d'où, encore, les étiquettes.
 
@@ -5637,10 +5634,10 @@ Hypothèses du calcul : un environnement de développement éteint de 19 h à 8 
 
 Beaucoup de fournisseurs facturent peu ou pas l'**entrée** des données, mais facturent la **sortie** (*egress*) vers l'internet ou vers un autre fournisseur, au gigaoctet. C'est un poste que l'on oublie au moment du devis et qui peut dépasser celui du calcul.
 
-Un exemple (prix inventés : sortie à 0,08 € le gigaoctet) : un service d'export de données qui expédie **20 téraoctets par mois** à ses clients, avec 160 € de calcul.
+Un exemple (prix inventés : sortie à 0,08 \$ le gigaoctet) : un service d'export de données qui expédie **20 téraoctets par mois** à ses clients, avec 160 \$ de calcul.
 
 ```text
- sorties (To/mois)  calcul (€)  sortie (€) part de la sortie dans la facture
+ sorties (To/mois)  calcul ($)  sortie ($) part de la sortie dans la facture
                  1       160.0        80.0                               33%
                  5       160.0       400.0                               71%
                 20       160.0      1600.0                               91%
@@ -5648,12 +5645,12 @@ Un exemple (prix inventés : sortie à 0,08 € le gigaoctet) : un service d'exp
 ```
 <!--sortie-->
 
-À 20 To par mois, la facture de sortie est **dix fois** celle du calcul. Elle intervient aussi à un moment critique : pour **quitter** le fournisseur, il faut sortir **toutes** les données une fois, ce qui se chiffre avec la même formule : avec 200 To stockés, le coût de sortie unique est de 200 000 Go × 0,08 € = **16 000 €**, auxquels s'ajoutent les jours de transfert (section 6.1.4) et le travail de reprise.
+À 20 To par mois, la facture de sortie est **dix fois** celle du calcul. Elle intervient aussi à un moment critique : pour **quitter** le fournisseur, il faut sortir **toutes** les données une fois, ce qui se chiffre avec la même formule : avec 200 To stockés, le coût de sortie unique est de 200 000 Go × 0,08 \$ = **16 000 \$**, auxquels s'ajoutent les jours de transfert (section 6.1.4) et le travail de reprise.
 
 Quatre leviers réduisent la facture, et se combinent :
 
 ```text
-                                                     levier  sortie (€/mois)
+                                                     levier  sortie ($/mois)
                                         situation de départ             1600
       compression (÷ 3, par exemple Parquet plutôt que CSV)              533
 cache en périphérie (70 % des requêtes servies sans sortie)              480
@@ -5710,7 +5707,7 @@ Elle dit : « **n'importe qui** (`*`) peut faire **n'importe quelle action de st
 }
 ```
 
-Le groupe « analystes » peut **lire et lister** (pas écrire, pas effacer) **un seul dossier**, et seulement par une **connexion chiffrée**. Ces vérifications se font à la main… ou se **programment** : voici un petit auditeur, qui traque les jokers et les droits d'écriture trop larges.
+Le groupe « analystes » peut **lire et lister** (pas écrire, pas effacer) **un seul dossier**, et seulement par une **connexion chiffrée**. Ces vérifications se font à la main… ou se **programment** : voici un petit auditeur, qui traque les jokers et les règles sans condition.
 
 
 ```python
@@ -5737,7 +5734,7 @@ corrigée   : []
 ```
 <!--sortie-->
 
-Cet auditeur est **minimal** : il ne remplace pas les outils d'analyse des fournisseurs (qui comprennent le langage complet des politiques et leurs interactions), mais il montre que la sécurité d'une configuration est, comme le reste de ce volume, **testable automatiquement**. L'application 6.6 du cahier le fait fonctionner sur d'autres politiques.
+Cet auditeur est **minimal** : il ne remplace pas les outils d'analyse des fournisseurs (qui comprennent le langage complet des politiques et leurs interactions), mais il montre que la sécurité d'une configuration est, comme le reste de ce volume, **testable automatiquement**. L'application 6.6 du cahier le prolonge par un score de gravité, sur d'autres politiques.
 
 Autre cas d'école, **un secret dans le code** (exemple non exécuté, la clé est fictive) :
 
@@ -5925,7 +5922,7 @@ Les principes qui commandent les choix de cette maquette :
 
 - **Peu d'entrées, et des entrées que l'utilisateur connaît.** Chaque champ demandé est une occasion d'erreur et de lassitude. Les variables abstraites ou techniques sont reprises du jeu de référence.
 - **Des bornes.** Une récence de −5 jours ou de 4 000 jours n'a aucun sens : le curseur interdit ces valeurs. Un contrôle posé dans l'interface vaut mieux qu'un contrôle oublié dans le code.
-- **Des valeurs par défaut qui sont des décisions.** L'application s'ouvre sur un profil de départ ; on observe couramment que les gens restent près de ce qu'on leur propose, donc le défaut oriente la lecture. Ici, nous partons des **médianes** (un client typique) plutôt que d'un cas flatteur ou alarmant.
+- **Des valeurs par défaut qui sont des décisions.** L'application s'ouvre sur un profil de départ ; on observe couramment que les gens restent près de ce qu'on leur propose, donc le défaut oriente la lecture. Ici, nous partons de valeurs **proches des médianes** (un client typique) plutôt que d'un cas flatteur ou alarmant.
 - **Le manque est une réponse permise.** La case « Satisfaction non renseignée » existe parce que, dans les données, la satisfaction manque souvent : l'interface doit pouvoir représenter ce que le modèle a vu à l'entraînement (volume III, section 4.1).
 - **Des combinaisons que le jeu n'a jamais vues, signalées.** 103 clients ont une satisfaction inférieure à 2, 31 ont plus de 20 commandes sur douze mois, et **aucun** n'a les deux. Si l'utilisateur saisit cette combinaison, le modèle **extrapole** : mieux vaut afficher un avertissement et s'arrêter que renvoyer une probabilité sans appui dans les données. Le test de la section 7.2.5 vérifie ce garde-fou ; nous le programmerons au cahier.
 
@@ -5940,7 +5937,7 @@ Pour le profil de référence, le modèle annonce 3,1 % ; parmi les 200 clients
 
 Deux conséquences pratiques. D'abord, l'application **ne doit pas afficher plus de chiffres que le modèle n'en mérite** : une décimale suffit, et la fourchette doit être visible. Ensuite, deux clients dont les scores diffèrent de quelques points ne sont **pas distinguables** : classer des clients à un point près est un exercice de précision illusoire. Ce raisonnement prolonge la prudence du volume III sur la calibration et les intervalles de confiance (sections 5.2 et 1.4).
 
-> 💡 **Le bon format.** « 5,3 % (parmi 200 clients comparables, 5,0 % ont résilié ; de 2,7 à 9,0 %) » est une phrase que la gérante peut utiliser. « 0,05294 » ne l'est pas.
+> 💡 **Le bon format.** « 3,1 % (parmi 200 clients comparables, 5,0 % ont résilié ; de 2,7 à 9,0 %) » est une phrase que la gérante peut utiliser. « 0,03088 » ne l'est pas.
 
 ### 7.1.5 Expliquer la prédiction affichée
 
@@ -5955,7 +5952,7 @@ Pour le client absent depuis 300 jours et peu satisfait, les deux contributions 
 
 ### 7.1.6 Aider à décider, sans décider à la place
 
-L'application affiche une **suggestion** (« relancer » ou « pas de relance prioritaire ») fondée sur le seuil de coût du volume III : relancer dès que la probabilité dépasse 16,7 % lorsqu'un défaut manqué coûte cinq fois plus qu'une relance inutile (volume III, section 5.1.7). Mais trois garde-fous s'imposent.
+L'application affiche une **suggestion** (« relancer » ou « pas de relance prioritaire ») fondée sur le seuil de coût du volume III : relancer dès que la probabilité dépasse 16,7 % lorsqu'un départ manqué coûte cinq fois plus qu'une relance inutile (volume III, section 5.1.7). Mais trois garde-fous s'imposent.
 
 1. **Une suggestion n'est pas une action.** L'application ne déclenche aucune relance : une personne regarde, décide et assume. Plus la décision touche des personnes (crédit, emploi, santé), plus c'est vrai, et c'est d'ailleurs une exigence juridique dans de nombreux contextes.
 2. **Le coût supposé est écrit à l'écran.** Un seuil qui dépend d'une hypothèse (ici, 5 contre 1) doit montrer cette hypothèse, sans quoi l'utilisateur la prend pour un fait.
@@ -6223,7 +6220,7 @@ Une trentaine de lignes suffisent pour les trois propriétés qui définissent l
 
 ### 7.3.3 Même scénario, quatre mises en œuvre
 
-Reprenons l'application de ventes de la section 7.2 (charger le fichier, filtrer sur l'année, agréger par semaine, lisser) et écrivons-la avec notre miniature. Chaque étape annonce sa propre exécution à un compteur. Les fonctions décrivent les calculs ; les noeuds `charger`, `filtre` et `semaine`, créés à la dernière ligne, les enveloppent.
+Reprenons l'application de ventes de la section 7.2 (charger le fichier, filtrer sur l'année, agréger par semaine, lisser) et écrivons-la avec notre miniature. Chaque étape annonce sa propre exécution à un compteur. Les fonctions décrivent les calculs ; les noeuds `charger`, `filtre` et `semaine`, créés à l'avant-dernière ligne, les enveloppent.
 
 
 ```python
@@ -6345,9 +6342,6 @@ Il n'y a pas de gagnant universel. **Pour la démonstration du modèle de résil
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 7 : application 7.5, exercices 7.8 à 7.10.
 
-```
-```
-
 
 ## 7.4 Du prototype à l'usage réel
 
@@ -6451,6 +6445,8 @@ Pour qu'une application tourne ailleurs que sur le poste de son auteur, il faut 
 
 ```dockerfile
 FROM python:3.12-slim
+# LightGBM a besoin de la bibliothèque système libgomp, absente de l'image « slim »
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -6533,7 +6529,7 @@ numpy         2.5.3    BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
 scikit-learn  1.9.1    BSD-3-Clause
 ```
 
-Toutes ces bibliothèques ont des licences dites **permissives** (Apache, MIT, BSD) qui autorisent l'usage, y compris commercial, moyennant la conservation des mentions. Ce n'est pas universel : le paquet R `shiny`, par exemple, est publié sous licence **GPL-3**, plus contraignante si l'on **distribue** le logiciel (utiliser un logiciel GPL sur son propre serveur n'est pas la même chose que le livrer à un client). Nous ne tirons pas de conclusion juridique : le réflexe est de **lister** les licences, de repérer celles qui sortent du lot, et de les faire valider si le contexte l'exige. Les **données** et le **modèle** ont aussi leurs propres conditions d'usage, à noter dans la documentation.
+Toutes ces bibliothèques ont des licences dites **permissives** (Apache, MIT, BSD) qui autorisent l'usage, y compris commercial, moyennant la conservation des mentions. Ce n'est pas universel : le paquet R `shiny`, par exemple, est publié sous licence **GPL-3** dans la version installée ici (1.10.0), plus contraignante si l'on **distribue** le logiciel (utiliser un logiciel GPL sur son propre serveur n'est pas la même chose que le livrer à un client). Nous ne tirons pas de conclusion juridique : le réflexe est de **lister** les licences, de repérer celles qui sortent du lot, et de les faire valider si le contexte l'exige. Les **données** et le **modèle** ont aussi leurs propres conditions d'usage, à noter dans la documentation.
 
 ### 7.4.8 Maintenance
 
@@ -6545,18 +6541,19 @@ Une application ne se termine pas : elle **vieillit**. Les bibliothèques change
 4. **Nommer un responsable.** Une application sans propriétaire est la première à rester en ligne, périmée, des années.
 
 ```python
-noms = ["streamlit", "lightgbm", "pandas", "numpy"]
+noms = ["streamlit", "lightgbm", "scikit-learn", "pandas", "numpy"]
 print("\n".join(f"{n}=={md.version(n)}" for n in noms))
 ```
 <!--sortie-->
 ```text
 streamlit==1.65.0
 lightgbm==4.7.0
+scikit-learn==1.9.1
 pandas==3.0.6
 numpy==2.5.3
 ```
 
-Ces quatre lignes sont le contenu minimal du fichier `requirements.txt` du conteneur de la section précédente.
+Ces cinq lignes sont le contenu minimal du fichier `requirements.txt` du conteneur de la section 7.4.5 (`scikit-learn` y figure parce que la classe `LGBMClassifier` en a besoin, sans que LightGBM l'installe de lui-même).
 
 ### 7.4.9 Quand remplacer l'application par une API
 
@@ -6622,7 +6619,7 @@ Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les id
 ## Les points clés, chapitre par chapitre
 
 | Chapitre | Ce que vous devez emporter |
-|---|---|
+|----------|----------------------------------------|
 | **1. Deep learning** | Un réseau est un empilement de **fonctions simples dérivables** que la **rétropropagation** ajuste par gradient ; on sait la calculer à la main et la vérifier. Les gradients peuvent disparaître (ReLU, initialisation), le **pas d'apprentissage** reste décisif, la **régularisation** se juge sur plusieurs graines. Le **convolutif** exploite des pixels voisins, le **récurrent** une suite ordonnée. Sur un tableau, le **boosting** reste difficile à battre. |
 | **2. NLP et modèles de langage** | Tout le progrès du texte est une meilleure manière de **transformer des mots en vecteurs** : comptage, TF-IDF, plongements, **attention**. Une référence simple (TF-IDF + logistique) et un **test qui sort du moule** valent mieux qu'un grand modèle jugé sur des phrases semblables à l'entraînement. Un modèle de langage **prédit un jeton suivant** ; le **pré-entraînement** fait la généralisation ; l'hallucination, la confidentialité et le coût restent des limites. Un **RAG** s'évalue maillon par maillon, et la sécurité d'un **agent** est dans son harnais. |
 | **3. Big data et calcul distribué** | **Distribuer est un moyen, pas un but** : son coût se mesure en données qui voyagent (le **mélange**). Une machine qui suffit vaut mieux que dix qui se coordonnent ; DuckDB ou pandas suffisent souvent. **MapReduce** marche parce que la combinaison est **associative** ; la **loi d'Amdahl** borne le gain. Avec Spark, on lit le **plan** ; on traite l'**asymétrie des clés** et les **petits fichiers**. Sous « au moins une fois », on écrit des traitements **idempotents**. |

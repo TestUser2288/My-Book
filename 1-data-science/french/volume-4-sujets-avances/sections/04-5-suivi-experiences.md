@@ -137,7 +137,7 @@ Git versionne bien le code, mal les gros fichiers (chaque version est stockée e
 
 ```bash noexec
 dvc init                                          # une fois par dépôt
-dvc add donnees/clients_ml.csv                    # crée clients_ml.csv.dvc (le pointeur), retire le fichier de Git
+dvc add donnees/clients_ml.csv                    # crée clients_ml.csv.dvc (le pointeur), fait ignorer le fichier par Git
 git add donnees/clients_ml.csv.dvc .gitignore     # on versionne le pointeur
 git commit -m "Données du 5 octobre"
 dvc push                                          # envoie le fichier vers le stockage distant configuré
@@ -210,7 +210,7 @@ a.text(5.0, 4.7, "Traçabilité : de l'alias aux données", ha="center", fontsiz
 couleurs = [BLEU if n.startswith("logistique") else ORANGE for n in essais["tags.mlflow.runName"]]
 b.scatter(essais["metrics.auc_cv"], essais["metrics.auc_test"], c=couleurs, s=60, zorder=3)
 for _, r in essais.iterrows():
-    b.annotate(r["tags.mlflow.runName"].replace("0,", "0.").replace(",", "."), (r["metrics.auc_cv"], r["metrics.auc_test"]), textcoords="offset points", xytext=(-75, 7) if r["tags.mlflow.runName"] == "logistique C=0,1" else (5, -10), fontsize=7.5, color=ENCRE2)
+    b.annotate(r["tags.mlflow.runName"].replace("0,", "0.").replace(",", "."), (r["metrics.auc_cv"], r["metrics.auc_test"]), textcoords="offset points", xytext=(-30, 9) if r["tags.mlflow.runName"] == "logistique C=0,1" else (5, -10), fontsize=7.5, color=ENCRE2)
 lim = [essais[["metrics.auc_cv", "metrics.auc_test"]].min().min() - 0.01, essais[["metrics.auc_cv", "metrics.auc_test"]].max().max() + 0.01]
 b.plot(lim, lim, color=MUET, ls="--", lw=1); b.set_xlim(lim); b.set_ylim(lim)
 b.set_xlabel("AUC en validation croisée (choix)"); b.set_ylabel("AUC de test (contrôle)"); b.set_title("Les quatre essais enregistrés", fontsize=10.5)
@@ -223,4 +223,4 @@ figure : ch04-suivi.png
 
 ![À gauche : la chaîne de traçabilité, de l'alias « champion » à la version du modèle, à l'essai qui l'a produit, aux données et au code. À droite : AUC en validation croisée (qui sert à choisir) et AUC de test (qui contrôle) des quatre essais ; les deux mesures classent les essais dans le même ordre ; le test est un peu plus élevé, sans doute parce que la validation croisée n'entraîne chaque modèle que sur les deux tiers du jeu d'entraînement.](figures/ch04-suivi.png)
 
-> 📒 **Pour pratiquer.** Le cahier propose de suivre une petite recherche d'hyperparamètres avec MLflow et de promouvoir un modèle par alias (application 4.6), et de montrer qu'un modèle ne peut pas être reproduit sans le hash des données (exercice 4.7).
+> 📒 **Pour pratiquer.** Le cahier propose de suivre une petite recherche d'hyperparamètres avec MLflow et de promouvoir un modèle par alias (application 4.6), et de voir ce que le hash révèle quand cinq valeurs des données changent (exercice 4.7).

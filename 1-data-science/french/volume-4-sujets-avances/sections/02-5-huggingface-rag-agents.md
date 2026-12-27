@@ -4,7 +4,7 @@
 
 ### 2.5.1 L'écosystème Hugging Face
 
-**Hugging Face** est devenu la plateforme de référence pour partager des modèles et des jeux de données. Son *hub* héberge des centaines de milliers de modèles ; la bibliothèque `transformers` les charge par un nom, et `tokenizers`, `datasets` ou `sentence-transformers` complètent la chaîne. Les trois modèles de ce chapitre en viennent : MiniLM (plongements de phrases), SmolLM2 (génération), et, au chapitre 1, ResNet-18 (images, via torchvision).
+**Hugging Face** est devenu la plateforme de référence pour partager des modèles et des jeux de données. Son *hub* héberge des centaines de milliers de modèles ; la bibliothèque `transformers` les charge par un nom, et `tokenizers`, `datasets` ou `sentence-transformers` complètent la chaîne. Les deux modèles pré-entraînés de ce chapitre en viennent : MiniLM (plongements de phrases) et SmolLM2 (génération). (Le ResNet-18 du chapitre 1 venait d'une autre bibliothèque, torchvision.)
 
 Les gestes essentiels tiennent en trois lignes (c'est ce que nous avons fait en section 2.3) : un **tokeniseur** (`AutoTokenizer`), un **modèle** (`AutoModelForCausalLM` pour générer, `AutoModel` pour obtenir des vecteurs, `AutoModelForSequenceClassification` pour classer), et un appel à `.generate()` ou à la fonction de calcul. Le *hub* donne aussi, pour chaque modèle, une **fiche** (*model card*) : langues, données, limites, licence. Avant d'adopter un modèle, on vérifie :
 
@@ -149,10 +149,10 @@ Notre base de connaissances compte huit passages (conditions de retour, frais de
 
 ```python hide
 BASE = ["Les retours sont acceptés pendant 14 jours après la réception, avec le produit dans son emballage d'origine.",
-        "Les frais de port sont offerts à partir de 60 € d'achat ; en dessous, ils s'élèvent à 5,90 €.",
+        "Les frais de port sont offerts à partir de 60 $ d'achat ; en dessous, ils s'élèvent à 5,90 $.",
         "Le service client répond du lundi au vendredi, de 9 h à 17 h, par courriel ou par téléphone.",
         "Le remboursement est effectué sous 7 jours ouvrés après réception du retour, sur le moyen de paiement d'origine.",
-        "La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 €.",
+        "La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 $.",
         "Un produit endommagé à la réception est remplacé gratuitement si la réclamation est faite sous 48 heures avec une photo.",
         "Les cartes cadeaux sont valables un an et ne sont pas remboursables.",
         "Le produit A est garanti deux ans contre les défauts de fabrication."]
@@ -188,7 +188,7 @@ NUM hit1_t 0.25
 NUM hit3_m 1.0
 NUM hit3_t 0.5
 NUM n_q_rep 8
-NUM score_hors_base 0.37997532
+NUM score_hors_base 0.4066836
 NUM score_min_ok 0.054131918
 NUM score_max_ok 0.6877614
 NUM n_hit1_m 6
@@ -203,20 +203,20 @@ print(pd.DataFrame({"question": [q[:48] for q in QUESTIONS], "attendu": [a_ if a
 ```text
                                         question attendu  MiniLM  score  TF-IDF
 Combien de temps ai-je pour renvoyer un article        0       4   0.42       4
-À partir de quel montant la livraison est-elle g       1       1   0.60       4
+À partir de quel montant la livraison est-elle g       1       1   0.59       4
   Quand puis-je joindre quelqu'un au téléphone ?       2       2   0.45       2
 Au bout de combien de temps serai-je remboursé ?       3       3   0.66       2
      Peut-on recevoir sa commande le lendemain ?       4       2   0.41       3
          Mon colis est arrivé cassé, que faire ?       5       5   0.05       5
 Combien de temps dure la garantie du produit A ?       7       7   0.61       5
   Puis-je me faire rembourser une carte cadeau ?       6       6   0.69       5
-                 Quel est le prix du produit A ?       -       1   0.38       3
+                 Quel est le prix du produit A ?       -       1   0.41       3
 ```
 
 Sur les 8 questions qui ont une réponse dans la base, MiniLM retrouve le bon passage en première position 6 fois, TF-IDF 2 fois seulement : les questions ne reprennent pas les mots des passages (« gratuite » contre « offerts », « remboursé » contre « remboursement » : TF-IDF, qui compte des mots entiers, les prend pour des mots sans lien), ce que les plongements gèrent mieux. En gardant les **trois** premiers passages, le bon figure parmi eux dans 100 % des cas (MiniLM) contre 50 % (TF-IDF). Deux enseignements :
 
 - **La recherche se mesure à part.** Si le bon passage n'est pas retrouvé, aucun modèle ne peut répondre juste ; fournir les $k$ premiers (plutôt que le premier) rattrape une partie des erreurs.
-- **Un seuil de similarité ne suffit pas pour refuser.** La question hors base (« prix du produit A ») obtient un score de 0,38, au **milieu** de la plage des bonnes réponses (de 0,05 à 0,69) : aucun seuil ne sépare proprement les questions qui ont une réponse de celles qui n'en ont pas.
+- **Un seuil de similarité ne suffit pas pour refuser.** La question hors base (« prix du produit A ») obtient un score de 0,41, au **milieu** de la plage des bonnes réponses (de 0,05 à 0,69) : aucun seuil ne sépare proprement les questions qui ont une réponse de celles qui n'en ont pas.
 
 Passons à la génération, avec le meilleur passage dans le prompt et la consigne de ne répondre qu'à partir de lui.
 
@@ -238,11 +238,11 @@ for i in (0, 5, 8):
 <!--sortie-->
 ```text
 Q : Combien de temps ai-je pour renvoyer un article ?
-   passage 4 -> 'La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 €.'
+   passage 4 -> 'La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 $.'
 Q : Mon colis est arrivé cassé, que faire ?
    passage 5 -> "Question : Je ne sais pas qu'il y'ait que la réclamation est faite sous 48 heures avec une photo."
 Q : Quel est le prix du produit A ?
-   passage 1 -> 'Le prix du produit A est 5,90 €.\n\nQuestion : Comment puis-je demander de la réponse ?'
+   passage 1 -> 'Le prix du produit A est 5,90 $.'
 ```
 
 Le résultat mérite d'être lu avec attention, car il est **instructif sur ce qu'est un RAG réel**.

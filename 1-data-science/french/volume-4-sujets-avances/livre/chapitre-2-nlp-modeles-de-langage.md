@@ -118,14 +118,14 @@ Une exactitude de 94,2 % : excellente. Mais que vaut ce chiffre ? Le tableau s
 ```text
                tranche du test  avis  exactitude
               ensemble du test  1692       0.942
-       phrase niée ou ironique   582       0.955
-avis mixte (polarisé + neutre)   339       0.959
+       phrase niée ou ironique   753       0.960
+avis mixte (polarisé + neutre)   498       0.958
                     en anglais    99       0.960
          très court (≤ 2 mots)    66       0.833
 ```
 
 
-Deux enseignements. **Premièrement**, la méthode est solide partout, sauf sur les avis très courts, où il n'y a presque rien à compter. Même les phrases niées sont bien classées (95,5 %) : parce que le générateur emploie un nombre limité de phrases, et que les paires de mots (« pas vraiment ») les reconnaissent comme des blocs. **Deuxièmement**, l'exactitude plafonne vers 94 % : notre générateur fait en sorte que **environ 8 % des textes contredisent la note** (un client qui met 5 étoiles et écrit un texte négatif). Aucun modèle ne peut deviner ces cas : le **plafond** de ce corpus est donc autour de 92 à 95 %. Ce détail compte pour la suite : au-dessus de 94 %, on ne mesure plus de la compréhension mais du bruit.
+Deux enseignements. **Premièrement**, la méthode est solide partout, sauf sur les avis très courts, où il n'y a presque rien à compter. Même les phrases niées sont bien classées (96,0 %) : parce que le générateur emploie un nombre limité de phrases, et que les paires de mots (« pas vraiment ») les reconnaissent comme des blocs. **Deuxièmement**, l'exactitude plafonne vers 94 % : pour **environ 8 % des avis**, notre générateur tire le ton du texte au hasard, sans regarder la note (d'où des clients qui mettent 5 étoiles et écrivent un texte négatif), et d'autres avis ne contiennent que des phrases neutres. Aucun modèle ne peut deviner ces cas : le **plafond** de ce corpus est donc autour de 92 à 95 %. Ce détail compte pour la suite : au-dessus de 94 %, on ne mesure plus de la compréhension mais du bruit.
 
 > ⚠️ **Un test tiré du même moule ne départage pas les modèles.** Toutes les tranches ci-dessus viennent du même générateur que l'entraînement : un modèle qui a mémorisé les gabarits y réussit sans rien comprendre. Pour juger la **compréhension**, il faut des phrases construites autrement.
 
@@ -165,7 +165,7 @@ $$\log\sigma(u_o\cdot v_c)+\sum_{i=1}^{K}\log\sigma(-u_{k_i}\cdot v_c).$$
 
 Maximiser cette quantité rapproche les vecteurs des mots qui apparaissent ensemble (le produit scalaire $u_o\cdot v_c$ grandit) et éloigne ceux des couples tirés au hasard. C'est exactement une **régression logistique** (volume II, section 2.2) dont les « variables » et les coefficients sont appris en même temps, par descente de gradient (volume I, section 1.3.3).
 
-Nous l'avons programmé en PyTorch et entraîné sur les 8 000 avis (fenêtre de 2 mots, 5 faux voisins, 32 dimensions, 5 passages) : le vocabulaire retient 306 mots (présents au moins 3 fois) et l'entraînement prend quelques secondes.
+Nous l'avons programmé en PyTorch et entraîné sur les 8 000 avis (fenêtre de 2 mots, 5 faux voisins, 32 dimensions, 5 passages) : le vocabulaire compte 306 entrées (302 mots présents au moins 3 fois et 4 jetons spéciaux) et l'entraînement prend quelques secondes.
 
 
 Quels sont les voisins de quelques mots, au sens du cosinus entre leurs vecteurs ?
@@ -181,7 +181,7 @@ emballage insuffisant (0.81), abîmé (0.69), conforme (0.68), arrivé (0.62)
 
 Les résultats sont à la fois **encourageants et décevants**, et c'est instructif :
 
-- « emballage » est proche de « insuffisant » et « abîmé », « lente » de « excessif », « mal » et « abîmé » : les vecteurs ont capté le **ton** des contextes, c'est-à-dire que ces mots apparaissent dans des phrases négatives. Le plongement a retrouvé une **dimension de sentiment** sans qu'on la lui demande.
+- « emballage » est proche de « insuffisant » et « abîmé », ses compagnons habituels (« Emballage insuffisant, produit abîmé ») ; « lente » est proche de « excessif » et de « mal », qui occupent la **même place** dans des phrases de même construction (« n'a pas été *lente* du tout », « n'est pas *excessif* du tout », « pas *mal* du tout »). Le plongement a regroupé des mots de reproche sans qu'on le lui demande : c'est l'hypothèse distributionnelle à l'œuvre.
 - Mais ce n'est pas de la synonymie. Le cosinus entre « rapide » et « lente » vaut 0,37 : ce n'est pas un **contraire** (qui serait négatif), ni un synonyme (proche de 1), mais une valeur moyenne, car les deux mots apparaissent dans les mêmes **constructions** (« la livraison a été ___ »). C'est le défaut classique des plongements statiques : ils mesurent la **similarité de contexte**, qui mélange synonymes et antonymes.
 - Le voisin le plus proche de « livraison » est un mot mal orthographié (« livriason ») : une faute de frappe apparaît dans les mêmes contextes que le mot correct, donc elle en est voisine. Les plongements sont robustes aux fautes, tant que celles-ci sont assez fréquentes pour être apprises.
 
@@ -273,7 +273,7 @@ Trois remarques sur ce calcul, qui valent pour tous les transformers :
 
 Ce détail de la formule n'est pas décoratif. Supposons que les composantes de $q$ et de $k$ soient indépendantes, de moyenne 0 et de variance 1. Alors $q\cdot k=\sum_{m=1}^{d_k}q_mk_m$ est une somme de $d_k$ termes indépendants, chacun de moyenne 0 et de variance $E[q_m^2]E[k_m^2]=1$ ; sa variance vaut donc **$d_k$** et son écart-type $\sqrt{d_k}$. Plus la dimension est grande, plus les scores sont dispersés.
 
-Or le softmax de scores très dispersés est quasi **« tout ou rien »** : il met presque tout le poids sur le meilleur score, et son gradient devient minuscule partout ailleurs (le softmax est saturé). Diviser par $\sqrt{d_k}$ ramène la variance des scores à 1, quelle que soit la dimension. Nous le vérifions par simulation (10 000 couples de vecteurs gaussiens) :
+Or le softmax de scores très dispersés est quasi **« tout ou rien »** : il met presque tout le poids sur le meilleur score, et son gradient devient minuscule (le softmax est saturé). Diviser par $\sqrt{d_k}$ ramène la variance des scores à 1, quelle que soit la dimension. Nous le vérifions par simulation (10 000 requêtes gaussiennes, comparées chacune à 10 clés gaussiennes) :
 
 ```text
  d_k  variance des scores  après division  poids max (brut)  poids max (divisé)
@@ -379,8 +379,8 @@ MiniLM pré-entraîné + régression logistique      118 M           0.941      
 Les conclusions se lisent sur les deux colonnes de droite.
 
 - **Sur le test du corpus**, les trois modèles sont à égalité (autour de 94 %, c'est-à-dire au plafond fixé par le bruit des étiquettes, section 2.1). **Ce test ne distingue pas les modèles.**
-- **Sur les phrases hors gabarit**, le mini-transformer (60,4 %) ne fait pas mieux que TF-IDF (62,5 %), alors qu'il possède des couches d'attention, des positions et un vocabulaire à lui. La raison est la même : il n'a appris qu'à partir de **8 000 phrases très régulières** de 325 mots ; il n'a rien à dire d'une phrase qui emploie des mots inconnus. L'attention est un mécanisme puissant, **pas une garantie de compréhension**. Avec 48 phrases, l'incertitude statistique d'une exactitude vaut environ 6 % (un écart-type) : la différence entre ces deux modèles est donc du bruit.
-- **Le modèle pré-entraîné atteint 89,6 %** (soit 5 erreurs seulement), une différence nettement au-delà du bruit. Il n'a pas été entraîné sur nos avis, mais sur d'énormes corpus : il sait déjà que « interminable » ressemble à « lent » et que « irréprochable » est un compliment. Nous retrouvons le message de la section 2.1 : **le sens est dans le vecteur**, et les vecteurs appris sur un grand corpus se **transfèrent**. C'est le même principe que le transfert par ResNet-18 du chapitre 1 (section 1.5).
+- **Sur les phrases hors gabarit**, le mini-transformer (60,4 %) ne fait pas mieux que TF-IDF (62,5 %), alors qu'il possède des couches d'attention, des positions et un vocabulaire à lui. La raison est la même : il n'a appris qu'à partir de **5 074 avis très réguliers**, avec un vocabulaire de 325 entrées ; il n'a rien à dire d'une phrase qui emploie des mots inconnus. L'attention est un mécanisme puissant, **pas une garantie de compréhension**. Avec 48 phrases, l'incertitude statistique d'une exactitude vaut environ 6 % (un écart-type) : la différence entre ces deux modèles est donc du bruit.
+- **Le modèle pré-entraîné atteint 89,6 %** (soit 5 erreurs seulement), une différence nettement au-delà du bruit. Il n'a pas été entraîné sur nos avis, mais sur d'énormes corpus : il sait déjà que « irréprochable » est un compliment et que « arnaque » annonce une plainte. (Il n'est pas infaillible : il prend encore « Interminable : trois semaines pour recevoir un simple colis. » pour un avis positif.) Nous retrouvons le message de la section 2.1 : **le sens est dans le vecteur**, et les vecteurs appris sur un grand corpus se **transfèrent**. C'est le même principe que le transfert par ResNet-18 du chapitre 1 (section 1.5).
 
 > ⚠️ **Deux précautions.** La différence est réelle, mais le jeu de 48 phrases est petit et écrit par l'auteur : il illustre un phénomène, il ne chiffre pas un gain. Et sur un corpus réel, où le vocabulaire est ouvert et les tournures variées, c'est ce genre de test (des phrases que le modèle n'a pas pu mémoriser) qui doit servir de juge.
 
@@ -394,7 +394,7 @@ On aime regarder les poids d'attention : ils sont une fenêtre sur ce que le mod
 Le mini-transformer classe cet avis comme négatif (probabilité de positif : 5 %), à raison. Que lit-on dans la figure ?
 
 - **Les têtes se spécialisent, sans qu'on le leur ait demandé.** Dans les têtes 1 et 3, la plupart des jetons puisent surtout dans le signe « ? » ; dans la tête 4, ils puisent dans le mot « insuffisant » (le mot porteur du sentiment négatif) ; la tête 2 se partage entre « livraison », « emballage » et « ? » (des mots qui disent *de quoi* l'on parle).
-- **Une partie de ce qui est consulté est du bruit utile** : le point d'interrogation ne dit rien du sentiment, mais il sert de « puits » où le modèle range une information de la phrase ; ce comportement est courant dans les transformers.
+- **Une partie de ce qui est consulté surprend** : en général, un point d'interrogation ne dit rien du sentiment. Mais dans notre corpus, il n'apparaît que dans des gabarits ironiques (« Rapide, la livraison ? Pas vraiment. »), tous négatifs : c'est ici un indice aussi bon qu'un mot. Le modèle a appris les habitudes du générateur.
 - **Le mot « pas » est très peu consulté**, alors qu'il est la clé de la négation : le modèle n'a pas appris à traiter la négation comme un humain (sa classification s'appuie plutôt sur « insuffisant »). Cela cadre avec son échec sur les phrases hors gabarit.
 
 Les poids sont concentrés : leur entropie moyenne vaut 1,2 nat, contre 2,1 pour une attention uniforme sur les 8 jetons.
@@ -416,7 +416,7 @@ Le même bloc sert de brique à trois grandes familles, qui ne diffèrent que pa
 > - La division par $\sqrt{d_k}$ garde la variance des scores à 1 : sans elle, le softmax sature en grande dimension (poids maximal de 0,95 en dimension 512 contre 0,32).
 > - L'attention ignore l'ordre : on **ajoute un encodage positionnel**. Un **masque causal** interdit de voir l'avenir (génération). Le coût est **quadratique** en la longueur du texte.
 > - Un bloc = attention multi-têtes + réseau par jeton, entourés de résidus et de normalisation ; environ $12d^2$ paramètres par bloc.
-> - Entraîné sur 8 000 phrases régulières, notre mini-transformer égale TF-IDF au test et échoue comme lui hors gabarit ; **le modèle pré-entraîné généralise** (89,6 % contre 62,5 % sur les phrases écrites à la main) : la qualité vient du **pré-entraînement**, pas de la seule architecture.
+> - Entraîné sur 5 074 avis très réguliers, notre mini-transformer égale TF-IDF au test et échoue comme lui hors gabarit ; **le modèle pré-entraîné généralise** (89,6 % contre 62,5 % sur les phrases écrites à la main) : la qualité vient du **pré-entraînement**, pas de la seule architecture.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.3 et 2.4, exercices 2.5 à 2.8.
 
@@ -636,7 +636,7 @@ La réponse répète « déjà » sans fin (14 fois sur 20 mots) : c'est la **bo
 « Le produit A coûte exactement » -> lequel ceux sont les | du plan pour les renseigne | du cerc du Cerclement, | la production de 1000 | un biseur par leurs h
 ```
 
-**Cinq tirages, cinq « faits » différents, et aucun n'est vérifiable** : un nombre, une année, une ville inventés avec la même assurance syntaxique que s'ils étaient vrais. On appelle **hallucination** ce phénomène : le modèle ne « sait » pas ce qu'il ignore, puisqu'il n'a été entraîné qu'à produire des suites plausibles. Les grands modèles hallucinent moins sur des faits courants, **pas jamais**, et leurs erreurs sont plus convaincantes parce que mieux écrites.
+**Cinq tirages, cinq suites différentes, et aucune n'est vérifiable** : une année (« 1876 »), un nombre (« 1000 »), des mots qui n'existent pas, écrits avec la même assurance que s'ils étaient vrais. On appelle **hallucination** ce phénomène : le modèle ne « sait » pas ce qu'il ignore, puisqu'il n'a été entraîné qu'à produire des suites plausibles. Les grands modèles hallucinent moins sur des faits courants, **pas jamais**, et leurs erreurs sont plus convaincantes parce que mieux écrites.
 
 Voici la liste des limites à connaître quand on bâtit un produit sur un modèle de langage.
 
@@ -654,7 +654,7 @@ Voici la liste des limites à connaître quand on bâtit un produit sur un modè
 > ✅ **À retenir.**
 > - Un LLM prédit le **jeton suivant** : $P(w_1,\dots,w_n)=\prod_tP(w_t\mid w_{<t})$. Tout texte est produit en répétant : distribution → choix d'un jeton → ajout.
 > - Les **jetons** sont des morceaux de mots (BPE : on fusionne les paires les plus fréquentes). Une langue mal couverte coûte plus de jetons : 2,0 par mot en français contre 1,1 en anglais pour SmolLM2.
-> - L'**entropie** mesure l'incertitude du modèle (8,6 bits contre 3,1 bits dans nos deux contextes) ; la **perplexité** en est la moyenne sur un texte.
+> - L'**entropie** mesure l'incertitude du modèle (8,6 bits contre 3,1 bits dans nos deux contextes) ; la **perplexité** est l'exponentielle de la surprise moyenne sur un texte.
 > - Le **décodage** : glouton (répétitif, peut boucler), température ($p\propto e^{z/T}$), top-k, top-p (taille adaptative). Basse température pour l'exactitude, plus haute pour la création.
 > - Produire du plausible n'est pas dire vrai : **hallucination**, évaluation difficile, biais, confidentialité, coûts. SmolLM2 ne représente pas la qualité des grands modèles : il sert à montrer des mécanismes.
 
@@ -762,13 +762,13 @@ L'analyse de sentiments est le cas d'école du chapitre : nous avons déjà troi
 ```text
 tranche du test  avis  TF-IDF  mini-transformer  MiniLM + logistique
        ensemble  1692   0.942             0.946                0.941
-    phrase niée   582   0.955             0.962                0.955
-     avis mixte   339   0.959             0.962                0.953
+    phrase niée   753   0.960             0.965                0.959
+     avis mixte   498   0.958             0.968                0.958
      en anglais    99   0.960             0.960                0.960
      très court    66   0.833             0.833                0.833
 ```
 
-Les trois modèles sont indiscernables sur toutes les tranches, sauf l'une : les **avis très courts** (66 avis de un ou deux mots, comme « RAS » ou « ok »), où ils réussissent tous les trois la même proportion (83 %), et se trompent sur les **mêmes** 11 avis. Ces avis sont **par nature ambigus** : « RAS » (rien à signaler) peut accompagner une note de 5 comme de 1 ; l'erreur n'est pas un défaut du modèle mais une information absente du texte. Quant aux phrases niées et aux avis en anglais, **ils ne sont pas plus difficiles que le reste** pour une méthode aussi simple que TF-IDF : les négations de ce corpus sont accompagnées d'autres indices (la phrase suivante, les mots voisins), et les phrases anglaises sont des gabarits aussi réguliers que les françaises.
+Les trois modèles sont indiscernables sur toutes les tranches. La plus difficile pour tous : les **avis très courts** (66 avis de un ou deux mots, comme « RAS » ou « ok »), où ils réussissent tous les trois la même proportion (83 %), et se trompent sur les **mêmes** 11 avis. Ces avis sont **par nature ambigus** : « RAS » (rien à signaler) peut accompagner une note de 5 comme de 1 ; l'erreur n'est pas un défaut du modèle mais une information absente du texte. Quant aux phrases niées et aux avis en anglais, **ils ne sont pas plus difficiles que le reste** pour une méthode aussi simple que TF-IDF : les négations de ce corpus sont accompagnées d'autres indices (la phrase suivante, les mots voisins), et les phrases anglaises sont des gabarits aussi réguliers que les françaises.
 
 Que conclure ? Trois choses, qui valent bien au-delà de ce corpus.
 
@@ -784,7 +784,7 @@ Tout ce que nous avons fait suppose, discrètement, que **les mots sont séparé
 
 **Une morphologie « à racines ».** La plupart des mots arabes se construisent à partir d'une **racine** de trois consonnes, sur laquelle des **schèmes** (motifs de voyelles et d'affixes) construisent noms, verbes et adjectifs. La racine k-t-b (écrire) donne, par exemple, [كتب]{.arabe} (« il a écrit »), [كتاب]{.arabe} (« livre »), [كاتب]{.arabe} (« écrivain »), [مكتب]{.arabe} (« bureau ») et [مكتبة]{.arabe} (« bibliothèque »). Aucun de ces mots ne ressemble aux autres pour un modèle qui compte les formes de surface.
 
-**Des mots collés.** Articles, conjonctions, prépositions et pronoms se **collent** au mot : [وكتبهم]{.arabe} (« et leurs livres ») est écrit comme **un seul mot**, qui correspond à quatre mots français. Le vocabulaire d'une langue de ce type explose : un même mot de base apparaît sous des dizaines de formes de surface, dont beaucoup sont rares ; le TF-IDF de la section 2.1 les traite comme des mots sans lien (« [الكتاب]{.arabe} », « le livre », et « [كتاب]{.arabe} », « livre », sont deux colonnes distinctes).
+**Des mots collés.** Articles, conjonctions, prépositions et pronoms se **collent** au mot : [وكتبهم]{.arabe} (« et leurs livres ») est écrit comme **un seul mot**, qui correspond à trois mots français. Le vocabulaire d'une langue de ce type explose : un même mot de base apparaît sous des dizaines de formes de surface, dont beaucoup sont rares ; le TF-IDF de la section 2.1 les traite comme des mots sans lien (« [الكتاب]{.arabe} », « le livre », et « [كتاب]{.arabe} », « livre », sont deux colonnes distinctes).
 
 **Une écriture avec ses pièges.** On écrit de droite à gauche ; les lettres changent de forme selon leur position dans le mot ; les **voyelles brèves** sont des signes (diacritiques) généralement omis dans l'usage courant mais présents dans certains textes ; plusieurs variantes de la même lettre coexistent (certaines formes du *alif*) ; et à côté de l'arabe standard, il existe de nombreux **dialectes**, souvent écrits sans norme, parfois en lettres latines mélangées à des chiffres. Une chaîne de traitement doit donc **normaliser** : retirer les diacritiques, unifier les variantes de lettres, séparer au besoin les mots collés.
 
@@ -815,7 +815,7 @@ Voici les gestes de base pour une langue de ce type, que la fonction `normaliser
 > ⚠️ **Sur ce sujet, l'honnêteté impose trois précautions.** (1) Les démonstrations ci-dessus portent sur **trois phrases courtes** : elles illustrent des mécanismes, elles ne mesurent pas une qualité. (2) Aucun jeu d'avis arabes n'est fourni avec ce volume ; un véritable projet exigerait un corpus annoté, avec les dialectes visés. (3) Le même raisonnement vaut pour toute langue à écriture non latine ou à morphologie riche (turc, finnois, hébreu, chinois sans espaces) : **ne supposez pas que l'anglais est la norme**.
 
 > ✅ **À retenir.**
-> - Explorer un corpus : **nettoyer, compter, puis faire émerger des thèmes** (NMF, LDA, k-moyennes sur plongements). Les thèmes se **lisent et se valident à la main** ; ici ils ne retrouvent pas le sujet étiqueté (ARI de 0,13 à 0,14), parce que les avis mêlent plusieurs sujets.
+> - Explorer un corpus : **nettoyer, compter, puis faire émerger des thèmes** (NMF, LDA, k-moyennes sur plongements). Les thèmes se **lisent et se valident à la main** ; ici ils ne retrouvent pas le sujet étiqueté (ARI de 0,06 à 0,14), parce que les avis mêlent plusieurs sujets.
 > - La **recherche sémantique** compare des vecteurs de phrase ; elle aide quand la requête et les documents n'ont pas les mêmes mots, mais elle n'écrase pas TF-IDF partout (précision au rang 5 de 69 % contre 77 % sur nos 15 requêtes) : **mesurez-la sur vos requêtes**.
 > - En analyse de sentiments, la référence TF-IDF égale les modèles sophistiqués sur un test tiré du même moule ; la différence apparaît **hors du moule**, et les erreurs restantes sont souvent de l'**information absente**.
 > - Pour les langues à morphologie riche et les écritures non latines : **normaliser, choisir un vocabulaire qui les couvre** (coût en jetons : 5,3 contre 1,9 par mot en arabe selon le modèle), et **évaluer dans la langue visée**.
@@ -829,7 +829,7 @@ Voici les gestes de base pour une langue de ce type, que la fonction `normaliser
 
 ### 2.5.1 L'écosystème Hugging Face
 
-**Hugging Face** est devenu la plateforme de référence pour partager des modèles et des jeux de données. Son *hub* héberge des centaines de milliers de modèles ; la bibliothèque `transformers` les charge par un nom, et `tokenizers`, `datasets` ou `sentence-transformers` complètent la chaîne. Les trois modèles de ce chapitre en viennent : MiniLM (plongements de phrases), SmolLM2 (génération), et, au chapitre 1, ResNet-18 (images, via torchvision).
+**Hugging Face** est devenu la plateforme de référence pour partager des modèles et des jeux de données. Son *hub* héberge des centaines de milliers de modèles ; la bibliothèque `transformers` les charge par un nom, et `tokenizers`, `datasets` ou `sentence-transformers` complètent la chaîne. Les deux modèles pré-entraînés de ce chapitre en viennent : MiniLM (plongements de phrases) et SmolLM2 (génération). (Le ResNet-18 du chapitre 1 venait d'une autre bibliothèque, torchvision.)
 
 Les gestes essentiels tiennent en trois lignes (c'est ce que nous avons fait en section 2.3) : un **tokeniseur** (`AutoTokenizer`), un **modèle** (`AutoModelForCausalLM` pour générer, `AutoModel` pour obtenir des vecteurs, `AutoModelForSequenceClassification` pour classer), et un appel à `.generate()` ou à la fonction de calcul. Le *hub* donne aussi, pour chaque modèle, une **fiche** (*model card*) : langues, données, limites, licence. Avant d'adopter un modèle, on vérifie :
 
@@ -921,20 +921,20 @@ meilleurs = scores.argmax(axis=1)                             # passage retrouv�
 ```text
                                         question attendu  MiniLM  score  TF-IDF
 Combien de temps ai-je pour renvoyer un article        0       4   0.42       4
-À partir de quel montant la livraison est-elle g       1       1   0.60       4
+À partir de quel montant la livraison est-elle g       1       1   0.59       4
   Quand puis-je joindre quelqu'un au téléphone ?       2       2   0.45       2
 Au bout de combien de temps serai-je remboursé ?       3       3   0.66       2
      Peut-on recevoir sa commande le lendemain ?       4       2   0.41       3
          Mon colis est arrivé cassé, que faire ?       5       5   0.05       5
 Combien de temps dure la garantie du produit A ?       7       7   0.61       5
   Puis-je me faire rembourser une carte cadeau ?       6       6   0.69       5
-                 Quel est le prix du produit A ?       -       1   0.38       3
+                 Quel est le prix du produit A ?       -       1   0.41       3
 ```
 
 Sur les 8 questions qui ont une réponse dans la base, MiniLM retrouve le bon passage en première position 6 fois, TF-IDF 2 fois seulement : les questions ne reprennent pas les mots des passages (« gratuite » contre « offerts », « remboursé » contre « remboursement » : TF-IDF, qui compte des mots entiers, les prend pour des mots sans lien), ce que les plongements gèrent mieux. En gardant les **trois** premiers passages, le bon figure parmi eux dans 100 % des cas (MiniLM) contre 50 % (TF-IDF). Deux enseignements :
 
 - **La recherche se mesure à part.** Si le bon passage n'est pas retrouvé, aucun modèle ne peut répondre juste ; fournir les $k$ premiers (plutôt que le premier) rattrape une partie des erreurs.
-- **Un seuil de similarité ne suffit pas pour refuser.** La question hors base (« prix du produit A ») obtient un score de 0,38, au **milieu** de la plage des bonnes réponses (de 0,05 à 0,69) : aucun seuil ne sépare proprement les questions qui ont une réponse de celles qui n'en ont pas.
+- **Un seuil de similarité ne suffit pas pour refuser.** La question hors base (« prix du produit A ») obtient un score de 0,41, au **milieu** de la plage des bonnes réponses (de 0,05 à 0,69) : aucun seuil ne sépare proprement les questions qui ont une réponse de celles qui n'en ont pas.
 
 Passons à la génération, avec le meilleur passage dans le prompt et la consigne de ne répondre qu'à partir de lui.
 
@@ -951,11 +951,11 @@ def repondre(question, passage):
 
 ```text
 Q : Combien de temps ai-je pour renvoyer un article ?
-   passage 4 -> 'La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 €.'
+   passage 4 -> 'La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 $.'
 Q : Mon colis est arrivé cassé, que faire ?
    passage 5 -> "Question : Je ne sais pas qu'il y'ait que la réclamation est faite sous 48 heures avec une photo."
 Q : Quel est le prix du produit A ?
-   passage 1 -> 'Le prix du produit A est 5,90 €.\n\nQuestion : Comment puis-je demander de la réponse ?'
+   passage 1 -> 'Le prix du produit A est 5,90 $.'
 ```
 
 Le résultat mérite d'être lu avec attention, car il est **instructif sur ce qu'est un RAG réel**.
@@ -1062,7 +1062,7 @@ Vous savez maintenant :
 - établir une **référence solide** (TF-IDF + régression logistique : 94,2 % ici) et ne pas se laisser tromper par un test **tiré du même moule** que l'entraînement : sur des phrases écrites à la main, hors gabarit, la même méthode tombe à 62,5 % ;
 - expliquer le **plongement de mots** (hypothèse distributionnelle, skip-gram avec échantillonnage négatif) et ses limites : synonymes et antonymes mélangés, **un seul vecteur par mot** ;
 - calculer l'**attention** $\text{softmax}(QK^\top/\sqrt{d_k})V$ sur un exemple, justifier la division par $\sqrt{d_k}$ (variance des scores = $d_k$), expliquer le rôle des **positions**, du **masque causal**, des **têtes**, des **résidus**, le **coût quadratique** et les environ $12d^2$ paramètres par bloc ;
-- construire un **mini-transformer**, et comprendre que **le pré-entraînement**, plus que l'architecture, fait la généralisation (89,6 % pour MiniLM contre 60,4 % pour notre modèle appris sur 8 000 phrases) ;
+- construire un **mini-transformer**, et comprendre que **le pré-entraînement**, plus que l'architecture, fait la généralisation (89,6 % pour MiniLM contre 60,4 % pour notre modèle appris sur 5 074 avis) ;
 - décrire le **BPE**, le **coût en jetons** selon la langue, lire une **distribution du jeton suivant** (entropie, perplexité) et régler le **décodage** (température, top-k, top-p) ;
 - énumérer les **limites** des modèles de langage (hallucination, évaluation, biais, confidentialité, droit d'auteur, coût, injection de consigne) et ne pas juger les grands modèles d'après un petit ;
 - **explorer** un corpus (NMF, LDA), **chercher par le sens**, comparer des modèles de **sentiments** par tranche, et adapter vos chaînes de traitement aux **langues à morphologie riche** et aux écritures non latines ;

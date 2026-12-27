@@ -80,7 +80,7 @@ Trois remarques sur ce calcul, qui valent pour tous les transformers :
 
 Ce détail de la formule n'est pas décoratif. Supposons que les composantes de $q$ et de $k$ soient indépendantes, de moyenne 0 et de variance 1. Alors $q\cdot k=\sum_{m=1}^{d_k}q_mk_m$ est une somme de $d_k$ termes indépendants, chacun de moyenne 0 et de variance $E[q_m^2]E[k_m^2]=1$ ; sa variance vaut donc **$d_k$** et son écart-type $\sqrt{d_k}$. Plus la dimension est grande, plus les scores sont dispersés.
 
-Or le softmax de scores très dispersés est quasi **« tout ou rien »** : il met presque tout le poids sur le meilleur score, et son gradient devient minuscule partout ailleurs (le softmax est saturé). Diviser par $\sqrt{d_k}$ ramène la variance des scores à 1, quelle que soit la dimension. Nous le vérifions par simulation (10 000 couples de vecteurs gaussiens) :
+Or le softmax de scores très dispersés est quasi **« tout ou rien »** : il met presque tout le poids sur le meilleur score, et son gradient devient minuscule (le softmax est saturé). Diviser par $\sqrt{d_k}$ ramène la variance des scores à 1, quelle que soit la dimension. Nous le vérifions par simulation (10 000 requêtes gaussiennes, comparées chacune à 10 clés gaussiennes) :
 
 ```python hide-code
 rng = np.random.default_rng(0)
@@ -330,8 +330,8 @@ MiniLM pré-entraîné + régression logistique      118 M           0.941      
 Les conclusions se lisent sur les deux colonnes de droite.
 
 - **Sur le test du corpus**, les trois modèles sont à égalité (autour de 94 %, c'est-à-dire au plafond fixé par le bruit des étiquettes, section 2.1). **Ce test ne distingue pas les modèles.**
-- **Sur les phrases hors gabarit**, le mini-transformer (60,4 %) ne fait pas mieux que TF-IDF (62,5 %), alors qu'il possède des couches d'attention, des positions et un vocabulaire à lui. La raison est la même : il n'a appris qu'à partir de **8 000 phrases très régulières** de 325 mots ; il n'a rien à dire d'une phrase qui emploie des mots inconnus. L'attention est un mécanisme puissant, **pas une garantie de compréhension**. Avec 48 phrases, l'incertitude statistique d'une exactitude vaut environ 6 % (un écart-type) : la différence entre ces deux modèles est donc du bruit.
-- **Le modèle pré-entraîné atteint 89,6 %** (soit 5 erreurs seulement), une différence nettement au-delà du bruit. Il n'a pas été entraîné sur nos avis, mais sur d'énormes corpus : il sait déjà que « interminable » ressemble à « lent » et que « irréprochable » est un compliment. Nous retrouvons le message de la section 2.1 : **le sens est dans le vecteur**, et les vecteurs appris sur un grand corpus se **transfèrent**. C'est le même principe que le transfert par ResNet-18 du chapitre 1 (section 1.5).
+- **Sur les phrases hors gabarit**, le mini-transformer (60,4 %) ne fait pas mieux que TF-IDF (62,5 %), alors qu'il possède des couches d'attention, des positions et un vocabulaire à lui. La raison est la même : il n'a appris qu'à partir de **5 074 avis très réguliers**, avec un vocabulaire de 325 entrées ; il n'a rien à dire d'une phrase qui emploie des mots inconnus. L'attention est un mécanisme puissant, **pas une garantie de compréhension**. Avec 48 phrases, l'incertitude statistique d'une exactitude vaut environ 6 % (un écart-type) : la différence entre ces deux modèles est donc du bruit.
+- **Le modèle pré-entraîné atteint 89,6 %** (soit 5 erreurs seulement), une différence nettement au-delà du bruit. Il n'a pas été entraîné sur nos avis, mais sur d'énormes corpus : il sait déjà que « irréprochable » est un compliment et que « arnaque » annonce une plainte. (Il n'est pas infaillible : il prend encore « Interminable : trois semaines pour recevoir un simple colis. » pour un avis positif.) Nous retrouvons le message de la section 2.1 : **le sens est dans le vecteur**, et les vecteurs appris sur un grand corpus se **transfèrent**. C'est le même principe que le transfert par ResNet-18 du chapitre 1 (section 1.5).
 
 > ⚠️ **Deux précautions.** La différence est réelle, mais le jeu de 48 phrases est petit et écrit par l'auteur : il illustre un phénomène, il ne chiffre pas un gain. Et sur un corpus réel, où le vocabulaire est ouvert et les tournures variées, c'est ce genre de test (des phrases que le modèle n'a pas pu mémoriser) qui doit servir de juge.
 
@@ -372,7 +372,7 @@ NUM entropie_unif 2.0794415416798357
 Le mini-transformer classe cet avis comme négatif (probabilité de positif : 5 %), à raison. Que lit-on dans la figure ?
 
 - **Les têtes se spécialisent, sans qu'on le leur ait demandé.** Dans les têtes 1 et 3, la plupart des jetons puisent surtout dans le signe « ? » ; dans la tête 4, ils puisent dans le mot « insuffisant » (le mot porteur du sentiment négatif) ; la tête 2 se partage entre « livraison », « emballage » et « ? » (des mots qui disent *de quoi* l'on parle).
-- **Une partie de ce qui est consulté est du bruit utile** : le point d'interrogation ne dit rien du sentiment, mais il sert de « puits » où le modèle range une information de la phrase ; ce comportement est courant dans les transformers.
+- **Une partie de ce qui est consulté surprend** : en général, un point d'interrogation ne dit rien du sentiment. Mais dans notre corpus, il n'apparaît que dans des gabarits ironiques (« Rapide, la livraison ? Pas vraiment. »), tous négatifs : c'est ici un indice aussi bon qu'un mot. Le modèle a appris les habitudes du générateur.
 - **Le mot « pas » est très peu consulté**, alors qu'il est la clé de la négation : le modèle n'a pas appris à traiter la négation comme un humain (sa classification s'appuie plutôt sur « insuffisant »). Cela cadre avec son échec sur les phrases hors gabarit.
 
 Les poids sont concentrés : leur entropie moyenne vaut 1,2 nat, contre 2,1 pour une attention uniforme sur les 8 jetons.
@@ -394,6 +394,6 @@ Le même bloc sert de brique à trois grandes familles, qui ne diffèrent que pa
 > - La division par $\sqrt{d_k}$ garde la variance des scores à 1 : sans elle, le softmax sature en grande dimension (poids maximal de 0,95 en dimension 512 contre 0,32).
 > - L'attention ignore l'ordre : on **ajoute un encodage positionnel**. Un **masque causal** interdit de voir l'avenir (génération). Le coût est **quadratique** en la longueur du texte.
 > - Un bloc = attention multi-têtes + réseau par jeton, entourés de résidus et de normalisation ; environ $12d^2$ paramètres par bloc.
-> - Entraîné sur 8 000 phrases régulières, notre mini-transformer égale TF-IDF au test et échoue comme lui hors gabarit ; **le modèle pré-entraîné généralise** (89,6 % contre 62,5 % sur les phrases écrites à la main) : la qualité vient du **pré-entraînement**, pas de la seule architecture.
+> - Entraîné sur 5 074 avis très réguliers, notre mini-transformer égale TF-IDF au test et échoue comme lui hors gabarit ; **le modèle pré-entraîné généralise** (89,6 % contre 62,5 % sur les phrases écrites à la main) : la qualité vient du **pré-entraînement**, pas de la seule architecture.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.3 et 2.4, exercices 2.5 à 2.8.

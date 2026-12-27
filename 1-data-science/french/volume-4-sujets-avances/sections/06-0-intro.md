@@ -25,7 +25,7 @@ Ce que le chapitre apporte, en revanche, c'est la **méthode** : savoir poser le
 
 Les pages qui suivent contiennent peu de code visible : un modèle chiffré est présenté par ses **hypothèses** et par son **résultat**, sous forme de tableau ou de figure. La question à se poser, à chaque tableau, est toujours la même : *quelle hypothèse, si je la change, renverse la conclusion ?* C'est la compétence la plus utile face à un devis de cloud.
 
-Les montants sont en euros, pour la boutique fictive du fil rouge, et sont **tous inventés**. Les paramètres du modèle sont rassemblés ci-dessous (ils sont définis une fois, dans un bloc caché, et réutilisés dans tout le chapitre).
+Les montants sont en dollars, pour la boutique fictive du fil rouge, et sont **tous inventés**. Les paramètres du modèle sont rassemblés ci-dessous (ils sont définis une fois, dans un bloc caché, et réutilisés dans tout le chapitre).
 
 ```python hide
 import os, sys
@@ -45,8 +45,8 @@ pd.set_option("display.width", 200)
 # --- Prix et paramètres INVENTÉS, à titre d'illustration (jamais de vrais tarifs) ---------------------
 P = dict(
     serveur_achat=6000.0, annees=4, expl_an=1200.0,      # achat d'un serveur, durée d'amortissement, exploitation annuelle (énergie, maintenance)
-    vm_od=0.40, vm_res=0.25, vm_spot=0.12,               # € par heure : à la demande, réservée 1 an (facturée tout le mois), spot
-    unite_site=0.030, unite_od=0.050,                    # € par « unité de calcul » et par heure : sur site, cloud à la demande
+    vm_od=0.40, vm_res=0.25, vm_spot=0.12,               # $ par heure : à la demande, réservée 1 an (facturée tout le mois), spot
+    unite_site=0.030, unite_od=0.050,                    # $ par « unité de calcul » et par heure : sur site, cloud à la demande
     heures_mois=730,
 )
 print("paramètres définis")

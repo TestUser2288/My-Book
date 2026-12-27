@@ -270,4 +270,4 @@ join {{ ref('scores_bruts') }} s using (id_client)
 
 > 🧭 **En pratique.** On ne choisit pas un orchestrateur pour ses fonctions mais pour **ce qu'on sait exploiter**. Pour un seul pipeline quotidien, une simple tâche planifiée (`cron`) avec des journaux et une alerte sur code de retour suffit et sera plus fiable qu'un système lourd mal administré. L'orchestrateur devient utile quand les **dépendances** se multiplient, quand on doit **rattraper** des jours, ou quand plusieurs équipes partagent des données. Et l'orchestrateur lui-même doit être **supervisé** : un planificateur arrêté sans que personne ne le sache produit le pire des incidents, celui où rien ne tourne et rien n'alerte.
 
-> 📒 **Pour pratiquer.** Le cahier propose de construire un pipeline de scoring avec reprises et rattrapage (application 4.5) et de rendre idempotente une tâche qui duplique ses sorties (exercice 4.6).
+> 📒 **Pour pratiquer.** Le cahier propose d'orchestrer un pipeline d'entraînement avec reprises et rattrapage (application 4.5) et de rendre idempotente une tâche qui duplique ses sorties (exercice 4.6).

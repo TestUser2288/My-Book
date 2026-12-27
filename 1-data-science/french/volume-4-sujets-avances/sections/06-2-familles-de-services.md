@@ -1,6 +1,6 @@
 ## 6.2 Les grandes familles de services
 
-Un catalogue de cloud public compte des centaines de services, mais ils se rangent en **six familles**. Les connaître suffit à lire n'importe quelle offre : les noms changent d'un fournisseur à l'autre, pas les fonctions. Pour chaque famille, nous regardons ce qu'elle fait, ce qu'elle coûte à son utilisateur en **réflexion** (et pas seulement en euros), et le lien avec ce qui a été étudié dans le volume.
+Un catalogue de cloud public compte des centaines de services, mais ils se rangent en **six familles**. Les connaître suffit à lire n'importe quelle offre : les noms changent d'un fournisseur à l'autre, pas les fonctions. Pour chaque famille, nous regardons ce qu'elle fait, ce qu'elle coûte à son utilisateur en **réflexion** (et pas seulement en dollars), et le lien avec ce qui a été étudié dans le volume.
 
 ### 6.2.1 Le calcul : machines virtuelles, conteneurs, fonctions
 
@@ -12,7 +12,7 @@ Trois façons de faire tourner du code, de la plus proche du matériel à la plu
 
 Ces ordres de grandeur sont **à vérifier** chez chaque fournisseur. Ce qui compte pour la conception est leur **conséquence** : *plus l'unité de calcul démarre vite, plus elle peut suivre la demande de près, donc moins on paie de capacité inutilisée*. Mesurons-le par une simulation.
 
-**L'expérience.** Une file de requêtes d'un service de la boutique, minute par minute pendant une journée. La demande suit un cycle doux avec un pic à midi, puis une **pointe brutale** à 19 h (une vente flash annoncée sur les réseaux sociaux : en une dizaine de minutes, le trafic est multiplié par 8). Chaque instance traite 60 requêtes par minute. Quatre politiques de capacité :
+**L'expérience.** Une file de requêtes d'un service de la boutique, minute par minute pendant une journée. La demande suit un cycle doux avec un pic à midi, puis une **pointe brutale** à 19 h (une vente flash annoncée sur les réseaux sociaux : en un quart d'heure environ, le trafic est multiplié par plus de 13). Chaque instance traite 60 requêtes par minute. Quatre politiques de capacité :
 
 1. **statique au pic** : on prévoit le nombre d'instances nécessaire à la pointe, toute la journée ;
 2. **statique à la moyenne** (+ 30 % de marge) ;
@@ -58,7 +58,7 @@ politiques = {
 sim = {nom: simule(**args) for nom, args in politiques.items()}
 lignes = []
 for nom, (insts, atts, ih) in sim.items():
-    lignes.append({"politique": nom, "instances-heures": ih, "coût du jour (€)": ih * P["vm_od"], "minutes avec attente > 1 min (%)": 100 * (atts > 1).mean(), "attente max (min)": atts.max()})
+    lignes.append({"politique": nom, "instances-heures": ih, "coût du jour ($)": ih * P["vm_od"], "minutes avec attente > 1 min (%)": 100 * (atts > 1).mean(), "attente max (min)": atts.max()})
 res_scal = pd.DataFrame(lignes)
 print(f"arrivées par minute : moyenne {arr.mean():.0f}, maximum {arr.max()} ; instances nécessaires au pic : {pic_inst}")
 ```
@@ -72,7 +72,7 @@ print(res_scal.round(1).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-                          politique  instances-heures  coût du jour (€)  minutes avec attente > 1 min (%)  attente max (min)
+                          politique  instances-heures  coût du jour ($)  minutes avec attente > 1 min (%)  attente max (min)
                     statique au pic             696.0             278.4                               0.0                0.0
        statique à la moyenne + 30 %             120.0              48.0                              35.3               91.5
 autoscaling de VM (démarrage 5 min)             161.9              64.8                               1.0                3.5
@@ -94,11 +94,11 @@ ax[0].step(x, sim["autoscaling de VM (démarrage 5 min)"][0][fen], color=ORANGE,
 ax[0].step(x, sim["autoscaling de conteneurs (1 min)"][0][fen], color=AQUA, lw=1.8, where="post", label="autoscaling de conteneurs (démarrage 1 min)")
 ax[0].set_xlabel("minutes depuis 19 h"); ax[0].set_ylabel("instances"); ax[0].set_title("La pointe de 19 h : qui suit la demande ?"); ax[0].legend(frameon=False, fontsize=8, loc="upper right"); ax[0].set_ylim(0, 38)
 noms = ["statique\nau pic", "statique\nmoyenne", "autoscaling\nVM", "autoscaling\nconteneurs"]
-vals = [res_scal["coût du jour (€)"].iloc[i] for i in range(4)]
+vals = [res_scal["coût du jour ($)"].iloc[i] for i in range(4)]
 b = ax[1].bar(noms, vals, color=[ORANGE, ROUGE, VIOLET, AQUA], width=0.6)
 for r, v in zip(b, vals):
-    ax[1].text(r.get_x() + r.get_width() / 2, v + 5, f"{v:.0f} €", ha="center", fontsize=8.5)
-ax[1].set_ylabel("coût de la journée (€, prix inventés)"); ax[1].set_ylim(0, max(vals) * 1.15); ax[1].set_title("Coût de la journée"); ax[1].grid(axis="x", visible=False)
+    ax[1].text(r.get_x() + r.get_width() / 2, v + 5, f"{v:.0f} $", ha="center", fontsize=8.5)
+ax[1].set_ylabel("coût de la journée ($, prix inventés)"); ax[1].set_ylim(0, max(vals) * 1.15); ax[1].set_title("Coût de la journée"); ax[1].grid(axis="x", visible=False)
 plt.tight_layout(); style.save(fig, "ch06-autoscaling.png")
 ```
 <!--sortie-->
@@ -124,11 +124,11 @@ Trois formes de stockage, pour trois usages :
 
 Le stockage **objet** est la pièce maîtresse des architectures de données : c'est là que l'on dépose les données brutes, que Spark lit ses Parquet (chapitre 3) et que l'on range les modèles entraînés (chapitre 4). Il offre en général plusieurs **paliers** : *chaud* (accès fréquent, coût de stockage plus élevé), *froid* (accès rare), *archive* (accès très rare, très peu cher à conserver, mais cher et lent à récupérer). Le piège est de croire que le palier le moins cher au gigaoctet est le moins cher tout court : il faut ajouter le **coût de récupération**.
 
-Un modèle avec des prix inventés : 10 To de données, avec ces tarifs (par Go et par mois) : chaud 0,023 € ; froid 0,012 € plus 0,010 € par Go récupéré ; archive 0,002 € plus 0,030 € par Go récupéré. Selon la **part des données relues chaque mois** :
+Un modèle avec des prix inventés : 10 To de données, avec ces tarifs (par Go et par mois) : chaud 0,023 \$ ; froid 0,012 \$ plus 0,010 \$ par Go récupéré ; archive 0,002 \$ plus 0,030 \$ par Go récupéré. Selon la **part des données relues chaque mois** :
 
 ```python hide-code
 Go = 10_000
-tarifs = {"chaud": (0.023, 0.0), "froid": (0.012, 0.010), "archive": (0.002, 0.030)}   # (stockage €/Go-mois, récupération €/Go)
+tarifs = {"chaud": (0.023, 0.0), "froid": (0.012, 0.010), "archive": (0.002, 0.030)}   # (stockage $/Go-mois, récupération $/Go)
 parts = [1.0, 0.5, 0.1, 0.01, 0.0]
 lignes = [{"part relue par mois": p, **{k: Go * s + Go * p * r for k, (s, r) in tarifs.items()}} for p in parts]
 tab_stock = pd.DataFrame(lignes)
@@ -150,7 +150,7 @@ archive moins chère que chaud tant que la part relue est inférieure à 0.70 ; 
 froid moins cher que chaud tant que la part relue est inférieure à 1.10 (donc même si tout est relu chaque mois)
 ```
 
-Lecture : pour des données relues **rarement** (1 % par mois), l'archive coûte vingt-trois euros par mois contre deux cent trente en palier chaud, soit dix fois moins. Mais pour des données relues **souvent** (la totalité chaque mois), c'est l'archive qui devient la plus chère. Le palier optimal se décide donc sur le **profil d'accès**, que l'on connaît mal au début : la bonne pratique est de **mesurer** les accès, puis de définir des règles de transition automatiques (« après 90 jours sans lecture, passer en froid »). Les fournisseurs facturent aussi souvent des **durées minimales de conservation** par palier et des frais de suppression anticipée, à ajouter au calcul et **à vérifier**.
+Lecture : pour des données relues **rarement** (1 % par mois), l'archive coûte vingt-trois dollars par mois contre deux cent trente en palier chaud, soit dix fois moins. Mais pour des données relues **souvent** (la totalité chaque mois), c'est l'archive qui devient la plus chère. Le palier optimal se décide donc sur le **profil d'accès**, que l'on connaît mal au début : la bonne pratique est de **mesurer** les accès, puis de définir des règles de transition automatiques (« après 90 jours sans lecture, passer en froid »). Les fournisseurs facturent aussi souvent des **durées minimales de conservation** par palier et des frais de suppression anticipée, à ajouter au calcul et **à vérifier**.
 
 ### 6.2.3 Les bases de données : relationnelle, NoSQL, entrepôt
 

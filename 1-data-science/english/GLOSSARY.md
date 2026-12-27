@@ -254,6 +254,77 @@ Introduction. 1 Linear Regression. 2 Generalized Linear Models. 3 Multivariate A
 ### Chapter titles of Volume III
 Introduction: Statistics or Machine Learning?. 1 The Machine Learning Workflow. 2 Supervised Learning. 3 Unsupervised Learning and Dimensionality Reduction. 4 Feature Engineering and Imbalanced Data. 5 Evaluation, Calibration, and Interpretability. 6 Anomaly and Fraud Detection. 7 Recommender Systems. 8 Semi-Supervised and Active Learning. 9 Foundations of Reinforcement Learning. Key Points.
 
+## Volume IV: datasets (`build/shop_data4.py`; the data files already exist in `data/`)
+| French | English |
+|---|---|
+| `avis_clients.csv`: id_avis, categorie, canal, note, sujet, texte | `reviews.csv`: review_id, category, channel, rating, topic, text. The English reviews are written in **English**, with ~6% in French (the French corpus is in French with ~6% in English) |
+| sujet: livraison, qualite, prix, service, emballage | topic: delivery, quality, price, service, packaging |
+| `ventes_quotidiennes.csv`: date, ventes, promo, jour_semaine, mois | `daily_sales.csv`: date, sales, promo, weekday, month |
+| `clients_ml.csv` | `customers_ml.csv` (Volume III names) |
+| `mnist_sous_ensemble.npz` | `mnist_subset.npz` |
+| `sources/commandes_export.csv`: id_commande, date, id_client, id_produit, quantite, prix_unitaire | `sources/orders_export.csv`: order_id, date, customer_id, product_id, quantity, unit_price |
+| `sources/clients_crm.csv`: id_crm, prenom, nom, ville, email, date_inscription | `sources/customers_crm.csv`: crm_id, first_name, last_name, city, email, signup_date |
+| `sources/produits_catalogue.csv`: id_produit, categorie, libelle, prix_catalogue | `sources/product_catalog.csv`: product_id, category, label, list_price |
+| `sources/produits_fournisseur.csv`: ref_fournisseur, designation, prix_achat | `sources/product_supplier.csv`: supplier_ref, description, cost_price |
+| `sources/verite_produits.csv`, `verite_clients.csv` (id_crm, id_vrai) | `sources/truth_products.csv`, `truth_customers.csv` (crm_id, true_id) |
+| labels "Plat en céramique", "PLAT coton", "Plat cér.", "Plat  coton (lot)" | "Dish in ceramic", "DISH cotton", "Dish cer.", "Dish  cotton (lot)" |
+| `gros_volume(n, fichiers, dossier)`: id_transaction, date, id_client, id_produit, magasin, canal, montant | `large_volume(n, files, folder)`: transaction_id, date, customer_id, product_id, store, channel, amount |
+| folders `donnees/volumineux`, `modeles/` | `data/large`, `models/` |
+
+### Scripts
+| French | English |
+|---|---|
+| `donnees4.py`: PHRASES, NIE, ANGLAIS, SUJETS, avis, ventes_quotidiennes, sources, generer | `shop_data4.py`: SENTENCES, NEGATED, FRENCH, TOPICS, reviews, daily_sales, sources, generate |
+| `telecharger_mnist.py`, `telecharger_modeles.py` | `download_mnist.py`, `download_models.py` |
+| `outils_ch01.py`: graine, charger_mnist(n_train, plat), nb_parametres, exactitude, entrainer(epoques, lot, optimiseur, graine_lot, patience) | `tools_ch01.py`: set_seed, load_mnist(n_train, flat), n_parameters, accuracy, train_model(epochs, batch, optimizer, batch_seed, patience) |
+| history keys: perte, acc_train, acc_val, meilleure_epoque | loss, acc_train, acc_val, best_epoch |
+| `outils_ch02.py`: charger_avis, etiqueter_tranches (niee, anglais, mixte, court, inedite), polarite | `tools_ch02.py`: load_reviews, label_slices (negated, french, mixed, short, unseen), polarity |
+| tokeniser, tokeniser_fin, Vocabulaire.encoder, entrainer_word2vec, voisins, cosinus | tokenize, tokenize_fine, Vocabulary.encode, train_word2vec, neighbors, cosine |
+| encodage_sinusoidal, Attention.poids, Bloc, MiniTransformer(tache="classe"/"langage", tetes, couches, longueur) | sinusoidal_encoding, Attention.weights, Block, MiniTransformer(task="classify"/"language", heads, layers, length) |
+| entrainer_classifieur, predire_classe, entrainer_langage, generer(amorce), decoder_probas, entropie, fusions_bpe, precision_au_rang | train_classifier, predict_class, train_language, generate(prompt), decoding_probs, entropy, bpe_merges, precision_at_k |
+| SONDES, SONDES_POS, SONDES_NEG, Y_SONDES, REQUETES, PHRASES_RESERVEES | PROBES, PROBES_POS, PROBES_NEG, Y_PROBES, QUERIES, HELD_OUT_SENTENCES |
+| `fig_ch03.py`: mapreduce, ligne_colonne, spark_architecture, fenetres, amdahl, asymetrie | same file: mapreduce, row_column, spark_architecture, windows, amdahl, skew |
+| figures `ch03-ligne-colonne`, `ch03-fenetres`, `ch03-asymetrie` | `ch03-row-column`, `ch03-windows`, `ch03-skew` |
+| `outils_ch04.py`: donnees, modele_v1, modele_v2, hash_fichier, psi, semaine("covariable"/"concept"), creer_app, ligne_json | `tools_ch04.py`: load_data, model_v1, model_v2, hash_file, psi, week("covariate"/"concept"), create_app, row_json |
+| API: probabilite, probabilites | probability, probabilities |
+| MiniOrchestrateur(reprises): tache(depend_de), lancer, journal; ignorée, échec | MiniOrchestrator(retries): task(depends_on), run, log; skipped, failed |
+| `outils_ch05.py`: lire, parser_date, typer_commandes, motif_rejet, etl_commandes | `tools_ch05.py`: read_source, parse_date, type_orders, reject_reason, etl_orders |
+| reasons: quantité manquante, quantité négative ou nulle, prix invalide, produit inconnu, client inconnu, date illisible | missing quantity, zero or negative quantity, invalid price, unknown product, unknown customer, unreadable date |
+| stats: lignes_brutes, apres_doublons_exacts, apres_cle_unique, rejets, propres | raw_rows, after_exact_duplicates, after_unique_key, rejects, clean |
+| sans_accents, normaliser(expand, trier), ABREVIATIONS, MOTS_VIDES | strip_accents, normalize(expand, sort), ABBREVIATIONS, STOP_WORDS |
+| serveur_local, `/catalogue`, `/catalogue-v2`, `/api/avis?page=&taille=`, `/prive/` ; classes produit, nom, prix ; suivante, resultats | local_server, `/catalog`, `/catalog-v2`, `/api/reviews?page=&size=`, `/private/`; classes product, name, price; next, results |
+| Journal.enregistrer, crm_avec_fautes, paires_candidates | LineageLog.record, crm_with_typos, candidate_pairs |
+| `modele_churn.py`, `service_scoring.py`, `comptes.py` | `churn_model.py`, `scoring_service.py`, `counters.py` |
+
+### Terms
+| French | English |
+|---|---|
+| réseau de neurones, neurone, couche, poids, biais | neural network, neuron, layer, weight, bias |
+| passe avant / arrière, rétropropagation, évanouissement du gradient | forward / backward pass, backpropagation, vanishing gradient |
+| époque, (mini-)lot, perte, pas d'apprentissage, abandon (dropout) | epoch, (mini-)batch, loss, learning rate, dropout |
+| réseau convolutif, filtre / noyau, carte de caractéristiques, rembourrage, pas (stride) | convolutional network, filter / kernel, feature map, padding, stride |
+| réseau récurrent, porte, état de cellule | recurrent network, gate, cell state |
+| apprentissage par transfert, vision par ordinateur | transfer learning, computer vision |
+| plongement, jeton, sac de mots, mots vides, racinisation, lemmatisation | embedding, token, bag of words, stop words, stemming, lemmatization |
+| tête d'attention, masque causal, encodage positionnel | attention head, causal mask, positional encoding |
+| grand modèle de langage, amorce / invite, décodage, hallucination, agent | large language model (LLM), prompt, decoding, hallucination, agent |
+| phrases sondes / hors gabarit | probe sentences / outside the templates |
+| calcul distribué, mélange, asymétrie, salage, jointure par diffusion, nœud | distributed computing, shuffle, skew, salting, broadcast join, node |
+| flux, filigrane, fenêtre fixe / glissante / de session, décalage (Kafka), rejeu | stream, watermark, tumbling / sliding / session window, offset, replay |
+| mise en production, service, supervision, dérive (des données / du concept) | putting into production, serving, monitoring, (data / concept) drift |
+| résiliation (modèle de) | churn (model) |
+| registre de modèles, suivi d'expériences, conteneur, déploiement canari / bleu-vert, retour arrière | model registry, experiment tracking, container, canary / blue-green deployment, rollback |
+| orchestration, tâche, reprise, idempotent | orchestration, task, retry, idempotent |
+| ingénierie des données, entrepôt, couches bronze / argent / or, rejets | data engineering, warehouse, bronze / silver / gold layers, rejects |
+| réconciliation, blocage, clé de rapprochement, lignage, gouvernance, pseudonymisation | reconciliation (record linkage), blocking, matching key, lineage, governance, pseudonymization |
+| sur site, à la demande, réservé, spot, élasticité, mise à l'échelle automatique, sortie (de données) | on premises, on demand, reserved, spot, elasticity, autoscaling, egress |
+| responsabilité partagée, moindre privilège, verrouillage fournisseur | shared responsibility, least privilege, vendor lock-in |
+| To, Go, Mo, Ko | TB, GB, MB, KB |
+| application de démonstration, état de session, cache, graphe réactif | demo application, session state, cache, reactive graph |
+
+### Chapter titles of Volume IV
+Volume title: Advanced and Modern Topics. Introduction: From Models to Systems. The Volume's Data, Models, and Environment. 1 Deep Learning. 2 NLP and Language Models. 3 Big Data and Distributed Computing. 4 MLOps. 5 Data Engineering. 6 ➕ Cloud Platforms. 7 ➕ Demo Applications. Key Points. Workbook: How to use this workbook; Volume project and self-assessment.
+
 ## Writing rules
 - American English, addressed to "you". Decimal point, comma for thousands.
 - A dollar amount in prose is written `\$45`, because a bare `$` opens a formula.

@@ -75,7 +75,7 @@ Les principes qui commandent les choix de cette maquette :
 
 - **Peu d'entrées, et des entrées que l'utilisateur connaît.** Chaque champ demandé est une occasion d'erreur et de lassitude. Les variables abstraites ou techniques sont reprises du jeu de référence.
 - **Des bornes.** Une récence de −5 jours ou de 4 000 jours n'a aucun sens : le curseur interdit ces valeurs. Un contrôle posé dans l'interface vaut mieux qu'un contrôle oublié dans le code.
-- **Des valeurs par défaut qui sont des décisions.** L'application s'ouvre sur un profil de départ ; on observe couramment que les gens restent près de ce qu'on leur propose, donc le défaut oriente la lecture. Ici, nous partons des **médianes** (un client typique) plutôt que d'un cas flatteur ou alarmant.
+- **Des valeurs par défaut qui sont des décisions.** L'application s'ouvre sur un profil de départ ; on observe couramment que les gens restent près de ce qu'on leur propose, donc le défaut oriente la lecture. Ici, nous partons de valeurs **proches des médianes** (un client typique) plutôt que d'un cas flatteur ou alarmant.
 - **Le manque est une réponse permise.** La case « Satisfaction non renseignée » existe parce que, dans les données, la satisfaction manque souvent : l'interface doit pouvoir représenter ce que le modèle a vu à l'entraînement (volume III, section 4.1).
 - **Des combinaisons que le jeu n'a jamais vues, signalées.** 103 clients ont une satisfaction inférieure à 2, 31 ont plus de 20 commandes sur douze mois, et **aucun** n'a les deux. Si l'utilisateur saisit cette combinaison, le modèle **extrapole** : mieux vaut afficher un avertissement et s'arrêter que renvoyer une probabilité sans appui dans les données. Le test de la section 7.2.5 vérifie ce garde-fou ; nous le programmerons au cahier.
 
@@ -90,7 +90,7 @@ Pour le profil de référence, le modèle annonce 3,1 % ; parmi les 200 clients
 
 Deux conséquences pratiques. D'abord, l'application **ne doit pas afficher plus de chiffres que le modèle n'en mérite** : une décimale suffit, et la fourchette doit être visible. Ensuite, deux clients dont les scores diffèrent de quelques points ne sont **pas distinguables** : classer des clients à un point près est un exercice de précision illusoire. Ce raisonnement prolonge la prudence du volume III sur la calibration et les intervalles de confiance (sections 5.2 et 1.4).
 
-> 💡 **Le bon format.** « 5,3 % (parmi 200 clients comparables, 5,0 % ont résilié ; de 2,7 à 9,0 %) » est une phrase que la gérante peut utiliser. « 0,05294 » ne l'est pas.
+> 💡 **Le bon format.** « 3,1 % (parmi 200 clients comparables, 5,0 % ont résilié ; de 2,7 à 9,0 %) » est une phrase que la gérante peut utiliser. « 0,03088 » ne l'est pas.
 
 ### 7.1.5 Expliquer la prédiction affichée
 
@@ -105,7 +105,7 @@ Pour le client absent depuis 300 jours et peu satisfait, les deux contributions 
 
 ### 7.1.6 Aider à décider, sans décider à la place
 
-L'application affiche une **suggestion** (« relancer » ou « pas de relance prioritaire ») fondée sur le seuil de coût du volume III : relancer dès que la probabilité dépasse 16,7 % lorsqu'un défaut manqué coûte cinq fois plus qu'une relance inutile (volume III, section 5.1.7). Mais trois garde-fous s'imposent.
+L'application affiche une **suggestion** (« relancer » ou « pas de relance prioritaire ») fondée sur le seuil de coût du volume III : relancer dès que la probabilité dépasse 16,7 % lorsqu'un départ manqué coûte cinq fois plus qu'une relance inutile (volume III, section 5.1.7). Mais trois garde-fous s'imposent.
 
 1. **Une suggestion n'est pas une action.** L'application ne déclenche aucune relance : une personne regarde, décide et assume. Plus la décision touche des personnes (crédit, emploi, santé), plus c'est vrai, et c'est d'ailleurs une exigence juridique dans de nombreux contextes.
 2. **Le coût supposé est écrit à l'écran.** Un seuil qui dépend d'une hypothèse (ici, 5 contre 1) doit montrer cette hypothèse, sans quoi l'utilisateur la prend pour un fait.
@@ -373,7 +373,7 @@ Une trentaine de lignes suffisent pour les trois propriétés qui définissent l
 
 ### 7.3.3 Même scénario, quatre mises en œuvre
 
-Reprenons l'application de ventes de la section 7.2 (charger le fichier, filtrer sur l'année, agréger par semaine, lisser) et écrivons-la avec notre miniature. Chaque étape annonce sa propre exécution à un compteur. Les fonctions décrivent les calculs ; les noeuds `charger`, `filtre` et `semaine`, créés à la dernière ligne, les enveloppent.
+Reprenons l'application de ventes de la section 7.2 (charger le fichier, filtrer sur l'année, agréger par semaine, lisser) et écrivons-la avec notre miniature. Chaque étape annonce sa propre exécution à un compteur. Les fonctions décrivent les calculs ; les noeuds `charger`, `filtre` et `semaine`, créés à l'avant-dernière ligne, les enveloppent.
 
 
 ```python
@@ -495,9 +495,6 @@ Il n'y a pas de gagnant universel. **Pour la démonstration du modèle de résil
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 7 : application 7.5, exercices 7.8 à 7.10.
 
-```
-```
-
 
 ## 7.4 Du prototype à l'usage réel
 
@@ -601,6 +598,8 @@ Pour qu'une application tourne ailleurs que sur le poste de son auteur, il faut 
 
 ```dockerfile
 FROM python:3.12-slim
+# LightGBM a besoin de la bibliothèque système libgomp, absente de l'image « slim »
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -683,7 +682,7 @@ numpy         2.5.3    BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
 scikit-learn  1.9.1    BSD-3-Clause
 ```
 
-Toutes ces bibliothèques ont des licences dites **permissives** (Apache, MIT, BSD) qui autorisent l'usage, y compris commercial, moyennant la conservation des mentions. Ce n'est pas universel : le paquet R `shiny`, par exemple, est publié sous licence **GPL-3**, plus contraignante si l'on **distribue** le logiciel (utiliser un logiciel GPL sur son propre serveur n'est pas la même chose que le livrer à un client). Nous ne tirons pas de conclusion juridique : le réflexe est de **lister** les licences, de repérer celles qui sortent du lot, et de les faire valider si le contexte l'exige. Les **données** et le **modèle** ont aussi leurs propres conditions d'usage, à noter dans la documentation.
+Toutes ces bibliothèques ont des licences dites **permissives** (Apache, MIT, BSD) qui autorisent l'usage, y compris commercial, moyennant la conservation des mentions. Ce n'est pas universel : le paquet R `shiny`, par exemple, est publié sous licence **GPL-3** dans la version installée ici (1.10.0), plus contraignante si l'on **distribue** le logiciel (utiliser un logiciel GPL sur son propre serveur n'est pas la même chose que le livrer à un client). Nous ne tirons pas de conclusion juridique : le réflexe est de **lister** les licences, de repérer celles qui sortent du lot, et de les faire valider si le contexte l'exige. Les **données** et le **modèle** ont aussi leurs propres conditions d'usage, à noter dans la documentation.
 
 ### 7.4.8 Maintenance
 
@@ -695,18 +694,19 @@ Une application ne se termine pas : elle **vieillit**. Les bibliothèques change
 4. **Nommer un responsable.** Une application sans propriétaire est la première à rester en ligne, périmée, des années.
 
 ```python
-noms = ["streamlit", "lightgbm", "pandas", "numpy"]
+noms = ["streamlit", "lightgbm", "scikit-learn", "pandas", "numpy"]
 print("\n".join(f"{n}=={md.version(n)}" for n in noms))
 ```
 <!--sortie-->
 ```text
 streamlit==1.65.0
 lightgbm==4.7.0
+scikit-learn==1.9.1
 pandas==3.0.6
 numpy==2.5.3
 ```
 
-Ces quatre lignes sont le contenu minimal du fichier `requirements.txt` du conteneur de la section précédente.
+Ces cinq lignes sont le contenu minimal du fichier `requirements.txt` du conteneur de la section 7.4.5 (`scikit-learn` y figure parce que la classe `LGBMClassifier` en a besoin, sans que LightGBM l'installe de lui-même).
 
 ### 7.4.9 Quand remplacer l'application par une API
 

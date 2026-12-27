@@ -4,7 +4,7 @@
 
 ### 2.5.1 L'écosystème Hugging Face
 
-**Hugging Face** est devenu la plateforme de référence pour partager des modèles et des jeux de données. Son *hub* héberge des centaines de milliers de modèles ; la bibliothèque `transformers` les charge par un nom, et `tokenizers`, `datasets` ou `sentence-transformers` complètent la chaîne. Les trois modèles de ce chapitre en viennent : MiniLM (plongements de phrases), SmolLM2 (génération), et, au chapitre 1, ResNet-18 (images, via torchvision).
+**Hugging Face** est devenu la plateforme de référence pour partager des modèles et des jeux de données. Son *hub* héberge des centaines de milliers de modèles ; la bibliothèque `transformers` les charge par un nom, et `tokenizers`, `datasets` ou `sentence-transformers` complètent la chaîne. Les deux modèles pré-entraînés de ce chapitre en viennent : MiniLM (plongements de phrases) et SmolLM2 (génération). (Le ResNet-18 du chapitre 1 venait d'une autre bibliothèque, torchvision.)
 
 Les gestes essentiels tiennent en trois lignes (c'est ce que nous avons fait en section 2.3) : un **tokeniseur** (`AutoTokenizer`), un **modèle** (`AutoModelForCausalLM` pour générer, `AutoModel` pour obtenir des vecteurs, `AutoModelForSequenceClassification` pour classer), et un appel à `.generate()` ou à la fonction de calcul. Le *hub* donne aussi, pour chaque modèle, une **fiche** (*model card*) : langues, données, limites, licence. Avant d'adopter un modèle, on vérifie :
 
@@ -119,10 +119,10 @@ Notre base de connaissances compte huit passages (conditions de retour, frais de
 
 ```python hide
 BASE = ["Les retours sont acceptés pendant 14 jours après la réception, avec le produit dans son emballage d'origine.",
-        "Les frais de port sont offerts à partir de 60 € d'achat ; en dessous, ils s'élèvent à 5,90 €.",
+        "Les frais de port sont offerts à partir de 60 $ d'achat ; en dessous, ils s'élèvent à 5,90 $.",
         "Le service client répond du lundi au vendredi, de 9 h à 17 h, par courriel ou par téléphone.",
         "Le remboursement est effectué sous 7 jours ouvrés après réception du retour, sur le moyen de paiement d'origine.",
-        "La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 €.",
+        "La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 $.",
         "Un produit endommagé à la réception est remplacé gratuitement si la réclamation est faite sous 48 heures avec une photo.",
         "Les cartes cadeaux sont valables un an et ne sont pas remboursables.",
         "Le produit A est garanti deux ans contre les défauts de fabrication."]

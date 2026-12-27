@@ -27,7 +27,7 @@ from rapidfuzz.distance import Levenshtein
 font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",22)
 rng=np.random.default_rng(0)
 def facture(i):
-    lignes=[f"FACTURE N° 2025-{i:04d}", f"Date : {int(rng.integers(1,28)):02d}/{int(rng.integers(1,13)):02d}/2025", f"Client : Ville {chr(65+int(rng.integers(0,8)))}", f"Article {rng.choice(['A','B','C','D'])}{int(rng.integers(1,9))} x{int(rng.integers(1,4))}   {rng.uniform(5,120):.2f} €", f"TOTAL TTC : {rng.uniform(20,400):.2f} €"]
+    lignes=[f"FACTURE N° 2025-{i:04d}", f"Date : {int(rng.integers(1,28)):02d}/{int(rng.integers(1,13)):02d}/2025", f"Client : Ville {chr(65+int(rng.integers(0,8)))}", f"Article {rng.choice(['A','B','C','D'])}{int(rng.integers(1,9))} x{int(rng.integers(1,4))}   {rng.uniform(5,120):.2f} $", f"TOTAL TTC : {rng.uniform(20,400):.2f} $"]
     im=Image.new("L",(620,200),255); dr=ImageDraw.Draw(im)
     for k,l in enumerate(lignes): dr.text((15,10+36*k),l,font=font,fill=0)
     return im,"\n".join(lignes)

@@ -71,7 +71,7 @@ root
 lignes : 2000000 ; partitions : 2
 ```
 
-Un tableau Spark est un **DataFrame** (même mot que dans pandas, mais ce n'est pas le même objet : celui-ci est réparti et **ne vit pas dans la mémoire de votre programme**). La lecture a créé une partition par fichier ou par morceau de fichier : c'est le **degré de parallélisme** du calcul. Notons au passage que Spark a lu les **types** dans le fichier, sans rien deviner.
+Un tableau Spark est un **DataFrame** (même mot que dans pandas, mais ce n'est pas le même objet : celui-ci est réparti et **ne vit pas dans la mémoire de votre programme**). À la lecture, Spark découpe les gros fichiers et regroupe les petits : ici, nos quatre fichiers tiennent dans deux partitions. Ce nombre est le **degré de parallélisme** du calcul. Notons au passage que Spark a lu les **types** dans le fichier, sans rien deviner.
 
 ### 3.2.3 L'évaluation paresseuse : transformations et actions
 
@@ -336,7 +336,7 @@ lignes par partition, clé brute : [351057, 950627, 348689, 349627]
 rapport plus grosse / moyenne : 1.9
 ```
 
-Une partition reçoit **47,5 % des lignes** (30 % pour le revendeur, plus sa part des autres clients) au lieu de 25 % : elle contient environ **1,9 fois la moyenne**, et c'est elle qui fixe la durée du calcul, pendant que les trois autres terminent et attendent. Ajouter des machines n'y changerait rien : **la clé 1 reste sur une seule**.
+Une partition reçoit **47,5 % des lignes** (30 % pour le revendeur, plus sa part des autres clients) au lieu de 25 % : elle contient environ **1,9 fois la moyenne**, et c'est elle qui fixe la durée du calcul, pendant que les trois autres terminent et attendent. Ajouter des machines n'y changerait presque rien : **la clé 1 reste sur une seule**.
 
 La parade s'appelle le **salage** (*salting*). On **ajoute un grain de sel aléatoire** à la clé, qui la **découpe** en plusieurs sous-clés (« 1-0 », « 1-1 », …, « 1-31 »), réparties sur des partitions différentes. On agrège d'abord sur la clé salée (chaque morceau a une taille normale), puis on **réagrège** les résultats partiels sur la vraie clé, ce qui est peu coûteux : il n'y a plus que 32 lignes pour la clé 1.
 

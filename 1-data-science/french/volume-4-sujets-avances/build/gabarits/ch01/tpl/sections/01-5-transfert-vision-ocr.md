@@ -1,6 +1,6 @@
 ## 1.5 ➕ Pour aller plus loin : apprentissage par transfert, vision par ordinateur et OCR
 
-> 🧭 Section optionnelle. Elle montre comment réutiliser un réseau déjà entraîné, panorama les tâches de vision, puis traite un cas concret : lire des factures.
+> 🧭 Section optionnelle. Elle montre comment réutiliser un réseau déjà entraîné, passe en revue les tâches de vision, puis traite un cas concret : lire des factures.
 
 ### 1.5.1 Réutiliser un réseau entraîné : le transfert
 
@@ -57,7 +57,7 @@ style.save(fig, "ch01-transfert.png")
 | 1 000 | {{tl_pix_1000|pc1}} % | {{tl_zero_1000|pc1}} % | {{tl_res_1000|pc1}} % |
 | 2 000 | {{tl_pix_2000|pc1}} % | {{tl_zero_2000|pc1}} % | {{tl_res_2000|pc1}} % |
 
-Trois constats, qu'il faut lire avec la prudence d'un seul jeu de 1 000 images de test (une exactitude vaut à environ ±1 point près) :
+Trois constats, qu'il faut lire avec la prudence d'un seul jeu de 1 000 images de test (l'erreur-type d'une exactitude y est d'environ 1 point, un peu plus quand l'exactitude est faible) :
 
 1. **Avec très peu d'images (50), aucune approche n'est bonne**, et les caractéristiques d'ImageNet ne sont pas meilleures que les pixels bruts ({{tl_res_50|pc1}} % contre {{tl_pix_50|pc1}} %).
 2. **Avec plus d'images, ResNet gelé devance la régression sur les pixels** : de {{tl_res_200|pc1}} % contre {{tl_pix_200|pc1}} % à 200 images (un écart encore à peine plus grand que l'incertitude), à {{tl_res_1000|pc1}} % contre {{tl_pix_1000|pc1}} % à 1 000 images. Ses 512 caractéristiques (contours, courbes) sont plus informatives que les pixels isolés, **même sans avoir jamais vu un chiffre**.
@@ -91,7 +91,7 @@ police = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 2
 rng_ocr = np.random.default_rng(0)
 def facture(i):
     lignes = [f"FACTURE N° 2025-{i:04d}", f"Date : {int(rng_ocr.integers(1, 28)):02d}/{int(rng_ocr.integers(1, 13)):02d}/2025", f"Client : Ville {chr(65 + int(rng_ocr.integers(0, 8)))}",
-              f"Article {rng_ocr.choice(['A', 'B', 'C', 'D'])}{int(rng_ocr.integers(1, 9))} x{int(rng_ocr.integers(1, 4))}   {rng_ocr.uniform(5, 120):.2f} €", f"TOTAL TTC : {rng_ocr.uniform(20, 400):.2f} €"]
+              f"Article {rng_ocr.choice(['A', 'B', 'C', 'D'])}{int(rng_ocr.integers(1, 9))} x{int(rng_ocr.integers(1, 4))}   {rng_ocr.uniform(5, 120):.2f} $", f"TOTAL TTC : {rng_ocr.uniform(20, 400):.2f} $"]
     im = Image.new("L", (620, 200), 255); dr = ImageDraw.Draw(im)
     for k, l in enumerate(lignes): dr.text((15, 10 + 36 * k), l, font=police, fill=0)
     return im, "\n".join(lignes)
@@ -187,7 +187,7 @@ style.save(fig, "ch01-ocr.png")
 | Basse résolution | {{ocr_basse_brut|3}} | {{ocr_basse_pre|3}} | {{ocr_basse_mieux}} |
 | Floue | {{ocr_flou_brut|3}} | {{ocr_flou_pre|3}} | {{ocr_flou_mieux}} |
 
-La leçon est contrintuitive : **le prétraitement n'est pas une recette universelle**. Il aide un peu sur l'image propre et inclinée, mais **dégrade** la lecture quand l'image est floue ou de basse résolution ({{ocr_flou_brut|3}} → {{ocr_flou_pre|3}} et {{ocr_basse_brut|3}} → {{ocr_basse_pre|3}}) : la binarisation par seuil détruit les niveaux de gris dont le moteur avait besoin pour deviner les caractères flous. Avec seulement 8 factures, les écarts fins sont fragiles ; ce qui est solide est le **sens** des grandes différences (le flou et la basse résolution coûtent bien plus cher que le bruit modéré ou l'inclinaison).
+La leçon est contrintuitive : **le prétraitement n'est pas une recette universelle**. Il aide un peu sur l'image bruitée ou inclinée, ne change presque rien sur l'image propre, mais **dégrade** la lecture quand l'image est floue ou de basse résolution ({{ocr_flou_brut|3}} → {{ocr_flou_pre|3}} et {{ocr_basse_brut|3}} → {{ocr_basse_pre|3}}) : la binarisation par seuil détruit les niveaux de gris dont le moteur avait besoin pour deviner les caractères flous. Avec seulement 8 factures, les écarts fins sont fragiles ; ce qui est solide est le **sens** des grandes différences (le flou et la basse résolution coûtent bien plus cher que le bruit modéré ou l'inclinaison).
 
 > 💡 **Le bon réflexe en OCR.** (1) Mesurez le CER sur des **documents représentatifs** avant et après chaque étape ; (2) corrigez d'abord la **qualité de capture** (résolution, éclairage, cadrage) plutôt que de réparer ensuite ; (3) ajoutez des **contrôles métier** (un total doit être la somme des lignes ; une date doit exister) ; (4) gardez un humain pour les cas douteux. Les erreurs de lecture les plus coûteuses (un `0` lu `O` dans un montant) ne sont pas celles que le CER pénalise le plus.
 

@@ -4,10 +4,10 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sentence_transformers import SentenceTransformer
 from transformers import AutoTokenizer, AutoModelForCausalLM
 KB=["Les retours sont acceptés pendant 14 jours après la réception, avec le produit dans son emballage d'origine.",
-"Les frais de port sont offerts à partir de 60 € d'achat ; en dessous, ils s'élèvent à 5,90 €.",
+"Les frais de port sont offerts à partir de 60 $ d'achat ; en dessous, ils s'élèvent à 5,90 $.",
 "Le service client répond du lundi au vendredi, de 9 h à 17 h, par courriel ou par téléphone.",
 "Le remboursement est effectué sous 7 jours ouvrés après réception du retour, sur le moyen de paiement d'origine.",
-"La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 €.",
+"La livraison standard prend 3 à 5 jours ouvrés ; la livraison express prend 24 heures pour un supplément de 9 $.",
 "Un produit endommagé à la réception est remplacé gratuitement si la réclamation est faite sous 48 heures avec une photo.",
 "Les cartes cadeaux sont valables un an et ne sont pas remboursables.",
 "Le produit A est garanti deux ans contre les défauts de fabrication."]

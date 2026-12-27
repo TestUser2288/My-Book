@@ -14,7 +14,7 @@ Le tableau suivant résume **ce que nous avons mesuré**, et pas ce que l'on lit
 |---|---|---|---|
 | Chiffres MNIST (8 000 images) | boosting : {{lgbm_test|pc1}} % | réseau dense : {{mlp_test|pc1}} % ; **réseau convolutif : {{cnn_test|pc1}} %** | le convolutif fait un peu mieux, avec {{cnn_params|int}} paramètres contre {{mlp_params|int}} |
 | Chiffres décalés de 3 pixels | — | convolutif : {{dec3_cnn|pc1}} % ; dense : {{dec3_mlp|pc1}} % | le convolutif est plus tolérant, sans être invariant |
-| Ventes quotidiennes | naïf saisonnier : {{mae_sn|2}} € ; boosting : {{mae_gb|2}} € | LSTM : {{mae_ls_moy|2}} € | le LSTM gagne, sur des données simulées régulières ; plancher de bruit : {{mae_or|2}} € |
+| Ventes quotidiennes | naïf saisonnier : {{mae_sn|2}} \$ ; boosting : {{mae_gb|2}} \$ | LSTM : {{mae_ls_moy|2}} \$ | le LSTM gagne, sur des données simulées régulières ; plancher de bruit : {{mae_or|2}} \$ |
 | Résiliation de clients (AUC) | boosting : {{auc_hgb|4}} | réseau : {{auc_mlp|4}} | le boosting fait mieux |
 | Chiffres, 2 000 images | régression sur pixels : {{tl_pix_2000|pc1}} % | ResNet gelé : {{tl_res_2000|pc1}} % ; petit CNN : {{tl_zero_2000|pc1}} % | le transfert aide, mais n'égale pas un petit CNN adapté |
 

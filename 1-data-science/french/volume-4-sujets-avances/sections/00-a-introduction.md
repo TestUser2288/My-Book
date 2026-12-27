@@ -28,7 +28,7 @@ Entre le notebook où le modèle a été mis au point et le service qui l'emploi
 
 ### Une panne qui ne fait aucun bruit
 
-Voici un exemple volontairement banal. Reprenons le modèle de départ des clients du volume III (un gradient boosting, entraîné sur 9 000 clients et évalué sur 3 000 autres). Il fonctionne bien. Puis, en amont, quelqu'un modifie une extraction : le montant dépensé sur douze mois n'est plus exprimé en **euros** mais en **centimes**. Le modèle reçoit donc des montants cent fois trop grands.
+Voici un exemple volontairement banal. Reprenons le modèle de départ des clients du volume III (un gradient boosting, entraîné sur 9 000 clients et évalué sur 3 000 autres). Il fonctionne bien. Puis, en amont, quelqu'un modifie une extraction : le montant dépensé sur douze mois n'est plus exprimé en **dollars** mais en **cents**. Le modèle reçoit donc des montants cent fois trop grands.
 
 ```python hide
 import numpy as np, pandas as pd
@@ -48,9 +48,9 @@ print("base      AUC %.3f  proba moy %.3f  taux reel %.3f  montant moyen %.1f"
       % (roc_auc_score(yt, p0), p0.mean(), yt.mean(), Xt.montant_12m.mean()))
 
 Xc = Xt.copy()
-Xc[["montant_12m", "panier_moyen"]] *= 100            # euros -> centimes, sans erreur
+Xc[["montant_12m", "panier_moyen"]] *= 100            # dollars -> cents, sans erreur
 p1 = m.predict_proba(Xc)[:, 1]
-print("centimes  AUC %.3f  proba moy %.3f  montant moyen %.1f  valeurs manquantes ajoutees %d"
+print("cents  AUC %.3f  proba moy %.3f  montant moyen %.1f  valeurs manquantes ajoutees %d"
       % (roc_auc_score(yt, p1), p1.mean(), Xc.montant_12m.mean(),
          int(Xc.isna().sum().sum() - Xt.isna().sum().sum())))
 ch = np.abs(p1 - p0)
@@ -66,12 +66,12 @@ print("derive    proba moy %.3f (base %.3f)  part > 0.3 : %.3f -> %.3f"
 <!--sortie-->
 ```text
 base      AUC 0.900  proba moy 0.126  taux reel 0.140  montant moyen 181.2
-centimes  AUC 0.879  proba moy 0.085  montant moyen 18119.1  valeurs manquantes ajoutees 0
+cents  AUC 0.879  proba moy 0.085  montant moyen 18119.1  valeurs manquantes ajoutees 0
 changement > 0.05 : 606 / 3000 (20.2 %)  maximum 0.771
 derive    proba moy 0.168 (base 0.126)  part > 0.3 : 0.139 -> 0.198
 ```
 
-Le modèle de départ obtient une AUC de **0,900** sur le jeu de test, avec une probabilité moyenne prédite de 0,126 pour un taux réel de 0,14. Après le changement d'unité (le montant moyen passe de 181 € à 18 119 « € »), **le programme ne lève aucune erreur et ne produit aucune valeur manquante** : il continue de répondre. Mais sa probabilité moyenne prédite tombe à 0,085, l'AUC à 0,879, et la prédiction de **606 clients sur 3 000 (20,2 %)** bouge de plus de 0,05 ; pour un client, elle change de 0,77. Une liste de « clients à rappeler » construite sur ces prédictions serait **fausse sans que rien ne le signale**.
+Le modèle de départ obtient une AUC de **0,900** sur le jeu de test, avec une probabilité moyenne prédite de 0,126 pour un taux réel de 0,14. Après le changement d'unité (le montant moyen passe de 181 \$ à 18 119 « \$ »), **le programme ne lève aucune erreur et ne produit aucune valeur manquante** : il continue de répondre. Mais sa probabilité moyenne prédite tombe à 0,085, l'AUC à 0,879, et la prédiction de **606 clients sur 3 000 (20,2 %)** bouge de plus de 0,05 ; pour un client, elle change de 0,77. Une liste de « clients à rappeler » construite sur ces prédictions serait **fausse sans que rien ne le signale**.
 
 Un deuxième scénario, plus lent et plus réaliste, est la **dérive** : le comportement des clients change (ici, 40 jours de récence de plus et 0,4 point de satisfaction de moins). Le modèle n'est pas cassé, mais le monde n'est plus celui de son entraînement : la probabilité moyenne prédite monte de 0,126 à 0,168, et la part de clients au-dessus du seuil de 0,3 passe de 13,9 % à 19,8 %. Savoir **si c'est le monde qui a changé ou le modèle qui se trompe** demande de la supervision (chapitre 4).
 

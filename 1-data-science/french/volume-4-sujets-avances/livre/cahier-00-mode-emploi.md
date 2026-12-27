@@ -56,11 +56,11 @@ Placez-vous dans le dossier du volume (celui qui contient `donnees/` et `modeles
 
 > ⚠️ **Le temps de calcul.** Les applications sont dimensionnées pour tourner en quelques dizaines de secondes sur un ordinateur ordinaire, **sans carte graphique**. Un réseau y est donc petit, un corpus restreint, un « grand volume » de quelques millions de lignes. Si l'une d'elles est trop lente chez vous, réduisez le nombre d'époques ou l'échantillon, sans changer le raisonnement. Le lancement de Spark prend une quinzaine de secondes : ce n'est pas un blocage.
 
-> ⚠️ **Hors ligne.** Après l'installation unique décrite dans le livre, plus aucun téléchargement n'est nécessaire. Si un programme tente d'aller sur le réseau, c'est qu'une variable d'environnement manque (voir la dernière vérification ci-dessous).
+> ⚠️ **Hors ligne.** Après l'installation unique décrite dans le livre, plus aucun téléchargement n'est nécessaire. Si un programme tente d'aller sur le réseau, c'est qu'une variable d'environnement manque (voir la deuxième vérification ci-dessous).
 
 ## Vérifier son installation
 
-Avant de commencer, ces trois courts blocs vérifient que les bibliothèques sont installées, que les modèles pré-entraînés se chargent sans réseau, que Java et Tesseract sont trouvés, et qu'un petit réseau à graine fixe donne le résultat attendu. Les numéros de version peuvent différer des nôtres (voir le livre, section « L'environnement »), à condition que tout s'exécute.
+Avant de commencer, ces trois courts blocs vérifient que les bibliothèques sont installées, que les modèles pré-entraînés se chargent sans réseau, que Java et Tesseract sont trouvés, et qu'un petit réseau à graine fixe donne le résultat attendu. Les numéros de version peuvent différer des nôtres (voir le livre, section « L'environnement de travail »), à condition que tout s'exécute.
 
 **1. Les bibliothèques.**
 

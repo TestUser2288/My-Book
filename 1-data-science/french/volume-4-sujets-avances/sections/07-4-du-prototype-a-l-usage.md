@@ -146,6 +146,8 @@ Pour qu'une application tourne ailleurs que sur le poste de son auteur, il faut 
 
 ```dockerfile noexec
 FROM python:3.12-slim
+# LightGBM a besoin de la bibliothèque système libgomp, absente de l'image « slim »
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -228,7 +230,7 @@ numpy         2.5.3    BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
 scikit-learn  1.9.1    BSD-3-Clause
 ```
 
-Toutes ces bibliothèques ont des licences dites **permissives** (Apache, MIT, BSD) qui autorisent l'usage, y compris commercial, moyennant la conservation des mentions. Ce n'est pas universel : le paquet R `shiny`, par exemple, est publié sous licence **GPL-3**, plus contraignante si l'on **distribue** le logiciel (utiliser un logiciel GPL sur son propre serveur n'est pas la même chose que le livrer à un client). Nous ne tirons pas de conclusion juridique : le réflexe est de **lister** les licences, de repérer celles qui sortent du lot, et de les faire valider si le contexte l'exige. Les **données** et le **modèle** ont aussi leurs propres conditions d'usage, à noter dans la documentation.
+Toutes ces bibliothèques ont des licences dites **permissives** (Apache, MIT, BSD) qui autorisent l'usage, y compris commercial, moyennant la conservation des mentions. Ce n'est pas universel : le paquet R `shiny`, par exemple, est publié sous licence **GPL-3** dans la version installée ici (1.10.0), plus contraignante si l'on **distribue** le logiciel (utiliser un logiciel GPL sur son propre serveur n'est pas la même chose que le livrer à un client). Nous ne tirons pas de conclusion juridique : le réflexe est de **lister** les licences, de repérer celles qui sortent du lot, et de les faire valider si le contexte l'exige. Les **données** et le **modèle** ont aussi leurs propres conditions d'usage, à noter dans la documentation.
 
 ### 7.4.8 Maintenance
 
@@ -240,18 +242,19 @@ Une application ne se termine pas : elle **vieillit**. Les bibliothèques change
 4. **Nommer un responsable.** Une application sans propriétaire est la première à rester en ligne, périmée, des années.
 
 ```python
-noms = ["streamlit", "lightgbm", "pandas", "numpy"]
+noms = ["streamlit", "lightgbm", "scikit-learn", "pandas", "numpy"]
 print("\n".join(f"{n}=={md.version(n)}" for n in noms))
 ```
 <!--sortie-->
 ```text
 streamlit==1.65.0
 lightgbm==4.7.0
+scikit-learn==1.9.1
 pandas==3.0.6
 numpy==2.5.3
 ```
 
-Ces quatre lignes sont le contenu minimal du fichier `requirements.txt` du conteneur de la section précédente.
+Ces cinq lignes sont le contenu minimal du fichier `requirements.txt` du conteneur de la section 7.4.5 (`scikit-learn` y figure parce que la classe `LGBMClassifier` en a besoin, sans que LightGBM l'installe de lui-même).
 
 ### 7.4.9 Quand remplacer l'application par une API
 

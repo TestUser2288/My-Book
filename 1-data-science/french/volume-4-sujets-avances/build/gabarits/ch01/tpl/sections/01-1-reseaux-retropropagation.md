@@ -139,7 +139,7 @@ Les bibliothèques (PyTorch, TensorFlow) font exactement ce calcul, sur des mill
 
 ### 1.1.6 Quand les gradients disparaissent (ou explosent)
 
-Dans la passe arrière, le signal d'erreur est **multiplié** à chaque couche par une dérivée d'activation et par un poids. Avec $L$ couches, il subit environ $L$ multiplications. Pour la sigmoïde, dont la dérivée vaut au plus $0{,}25$, le signal est au plus divisé par 4 à chaque couche : au bout de 10 couches, par plus d'un million. Les premières couches **n'apprennent presque plus** : c'est le problème des **gradients qui disparaissent** (*vanishing gradients*). À l'inverse, des poids trop grands les font **exploser**.
+Dans la passe arrière, le signal d'erreur est **multiplié** à chaque couche par une dérivée d'activation et par un poids. Avec $L$ couches, il subit environ $L$ multiplications. Pour la sigmoïde, dont la dérivée vaut au plus $0{,}25$, le signal est divisé par au moins 4 à chaque couche (sauf si de grands poids le compensent) : au bout de 10 couches, par plus d'un million. Les premières couches **n'apprennent presque plus** : c'est le problème des **gradients qui disparaissent** (*vanishing gradients*). À l'inverse, des poids trop grands les font **exploser**.
 
 ```python hide
 def profil(activation, L=10, largeur=128, init=None, graine_=0):
@@ -237,7 +237,7 @@ style.save(fig, "ch01-surapprentissage.png")
 | dropout (0,5) | {{reg2_train|pc1}} % | {{reg2_val|pc1}} % ± {{reg2_sd|pc1}} |
 | arrêt précoce | {{reg3_train|pc1}} % | {{reg3_val|pc1}} % ± {{reg3_sd|pc1}} |
 
-Le réseau sans régularisation apprend les 1 000 images par cœur ({{reg0_train|pc1}} % en entraînement) mais n'en généralise que {{reg0_val|pc1}} %. Le **dropout** est ici la variante la plus utile : il gagne {{reg_gain_dropout|1}} point(s) de validation, soit nettement plus que l'écart-type entre graines (de l'ordre de {{reg0_sd|pc1}} à {{reg2_sd|pc1}} point). La décroissance des poids avec ce coefficient (0,01) **fait perdre** {{reg_perte_wd|1}} point : un coefficient trop fort bride le réseau, et il faudrait le régler. L'arrêt précoce ne change rien de mesurable ici. Retenez deux choses : l'effet d'une régularisation dépend de son **réglage** et du problème, et il faut le **mesurer sur plusieurs graines** avant de proclamer qu'une astuce « marche ».
+Le réseau sans régularisation apprend les 1 000 images par cœur ({{reg0_train|pc1}} % en entraînement) mais n'en généralise que {{reg0_val|pc1}} %. Le **dropout** est ici la variante la plus utile : il gagne {{reg_gain_dropout|1}} point de validation, soit nettement plus que l'écart-type entre graines (de l'ordre de {{reg0_sd|pc1}} à {{reg2_sd|pc1}} point). La décroissance des poids avec ce coefficient (0,01) **fait perdre** {{reg_perte_wd|1}} point : un coefficient trop fort bride le réseau, et il faudrait le régler. L'arrêt précoce ne change rien de mesurable ici. Retenez deux choses : l'effet d'une régularisation dépend de son **réglage** et du problème, et il faut le **mesurer sur plusieurs graines** avant de proclamer qu'une astuce « marche ».
 
 ### 1.1.9 Ce que savent faire les réseaux, et ce qu'ils coûtent
 
@@ -267,7 +267,7 @@ gb_ = lgb.LGBMClassifier(n_estimators=100, num_leaves=31, n_jobs=2, verbose=-1, 
 | Boosting (LightGBM, 100 arbres) | {{lgbm_test|pc1}} % |
 | Réseau dense 784-128-64-10 ({{mlp_params|int}} paramètres) | {{mlp_test|pc1}} % |
 
-> ⚠️ **Le réseau ne « bat » pas le boosting ici.** Un perceptron multicouche entraîné sur 8 000 images obtient à peu près le score d'un boosting bien réglé. L'avantage du deep learning sur les images ne vient pas des couches *denses*, mais des couches **convolutives** de la section suivante, qui exploitent la structure de l'image. Un réseau dense traite les 784 pixels comme 784 colonnes indépendantes, comme le ferait un boosting.
+> ⚠️ **Le réseau ne « bat » pas le boosting ici.** Un perceptron multicouche entraîné sur 8 000 images obtient à peu près le score d'un boosting laissé à ses réglages par défaut. L'avantage du deep learning sur les images ne vient pas des couches *denses*, mais des couches **convolutives** de la section suivante, qui exploitent la structure de l'image. Un réseau dense traite les 784 pixels comme 784 colonnes indépendantes, comme le ferait un boosting.
 
 > ✅ **À retenir.**
 > - Un **neurone** = somme pondérée + activation ; une **couche** = un produit de matrices ; un réseau = des couches enchaînées ; son nombre de paramètres se compte à la main.

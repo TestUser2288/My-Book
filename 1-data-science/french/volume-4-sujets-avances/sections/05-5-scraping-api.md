@@ -43,7 +43,7 @@ NUM serveur local sur la boucle locale (127.0.0.1) True
 
 ### 5.5.4 Scraper une page HTML
 
-Un site respectueux commence par lire le `robots.txt`. La bibliothèque standard sait l'interpréter.
+Un collecteur respectueux commence par lire le `robots.txt`. La bibliothèque standard sait l'interpréter.
 
 ```python
 import requests
@@ -68,13 +68,13 @@ from bs4 import BeautifulSoup
 page = requests.get(base + "/catalogue", timeout=5).text
 soupe = BeautifulSoup(page, "html.parser")
 produits = [{"id_produit": d["data-id"], "libelle": d.select_one(".nom").text,
-             "prix": float(d.select_one(".prix").text.replace("€", ""))} for d in soupe.select("div.produit")]
+             "prix": float(d.select_one(".prix").text.replace("$", ""))} for d in soupe.select("div.produit")]
 ```
 
 ```python hide-code
 scrape = pd.DataFrame(produits)
 print(scrape.head(3).to_string(index=False))
-NUM("produits extraits, identiques au catalogue source", (len(scrape), bool((scrape["id_produit"].to_numpy() == catalogue["id_produit"].to_numpy()).all() and np.allclose(scrape["prix"], catalogue["prix_catalogue"]))))
+print("produits extraits, identiques au catalogue source :", (len(scrape), bool((scrape["id_produit"].to_numpy() == catalogue["id_produit"].to_numpy()).all() and np.allclose(scrape["prix"], catalogue["prix_catalogue"]))))
 ```
 <!--sortie-->
 ```text
@@ -82,10 +82,10 @@ id_produit           libelle  prix
       P001     Plat en coton 33.09
       P002     Plat en verre 31.61
       P003 Plat en céramique 12.75
-NUM produits extraits, identiques au catalogue source (48, True)
+produits extraits, identiques au catalogue source : (48, True)
 ```
 
-Trois points demandent de l'attention : le **texte brut** contient des symboles (« € ») à retirer avant de convertir en nombre ; on utilise des **attributs stables** (`data-id`) plutôt que l'ordre d'apparition ; et l'on **vérifie** le résultat contre ce que l'on sait (ici, les 48 produits et leurs prix concordent avec le catalogue).
+Trois points demandent de l'attention : le **texte brut** contient des symboles (« \$ ») à retirer avant de convertir en nombre ; on utilise des **attributs stables** (`data-id`) plutôt que l'ordre d'apparition ; et l'on **vérifie** le résultat contre ce que l'on sait (ici, les 48 produits et leurs prix concordent avec le catalogue).
 
 ### 5.5.5 Interroger une API paginée, limitée en débit
 
@@ -99,13 +99,13 @@ _Gestionnaire.compteur = 0
 reponses = [requests.get(f"{base}/api/avis?page={p}&taille=25", timeout=5) for p in range(1, 17)]
 ok = [r.status_code == 200 for r in reponses]
 recus = sum(len(r.json()["resultats"]) for r in reponses if r.status_code == 200)
-NUM("collecteur naïf : pages reçues sur 16, avis reçus sur 400", (sum(ok), recus))
-NUM("pages perdues sans erreur visible", [p for p, o in enumerate(ok, 1) if not o])
+print("collecteur naïf : pages reçues sur 16, avis reçus sur 400 :", (sum(ok), recus))
+print("pages perdues sans erreur visible :", [p for p, o in enumerate(ok, 1) if not o])
 ```
 <!--sortie-->
 ```text
-NUM collecteur naïf : pages reçues sur 16, avis reçus sur 400 (14, 350)
-NUM pages perdues sans erreur visible [7, 14]
+collecteur naïf : pages reçues sur 16, avis reçus sur 400 : (14, 350)
+pages perdues sans erreur visible : [7, 14]
 ```
 
 Seules 14 pages sur 16 sont arrivées (350 avis sur 400) ; les pages 7 et 14 manquent, et rien ne l'a signalé : le jeu d'avis est **tronqué en silence**. Le collecteur correct traite explicitement le 429, avec une **attente croissante** (*backoff exponentiel*) pour ne pas aggraver la surcharge, et un **nombre d'essais limité**.
@@ -134,11 +134,11 @@ while page:                                                         # la répons
 
 ```python hide-code
 collecte = pd.DataFrame(avis_collectes)
-NUM("collecteur robuste : avis collectés, identifiants uniques, identiques à la source", (len(collecte), int(collecte["id_avis"].nunique()), collecte["texte"].tolist() == avis_demo["texte"].tolist()))
+print("collecteur robuste : avis collectés, identifiants uniques, identiques à la source :", (len(collecte), int(collecte["id_avis"].nunique()), collecte["texte"].tolist() == avis_demo["texte"].tolist()))
 ```
 <!--sortie-->
 ```text
-NUM collecteur robuste : avis collectés, identifiants uniques, identiques à la source (400, 400, True)
+collecteur robuste : avis collectés, identifiants uniques, identiques à la source : (400, 400, True)
 ```
 
 Les 400 avis sont là, **sans doublon**, identiques à la source. Pour l'ingénierie des données, le principe est celui du 5.1 : on **conserve la réponse brute** (dans la couche de staging, avec la date de collecte), puis on la transforme ; et une relance doit être **idempotente**, d'où l'intérêt d'un identifiant d'avis pour fusionner plutôt qu'ajouter.
@@ -149,13 +149,13 @@ Un scraper repose sur la **structure de la page**, que personne ne s'engage à c
 
 ```python hide-code
 page2 = BeautifulSoup(requests.get(base + "/catalogue-v2", timeout=5).text, "html.parser")
-NUM("produits trouvés par le sélecteur d'origine (ancienne page, nouvelle page)", (len(soupe.select("div.produit")), len(page2.select("div.produit"))))
-NUM("produits trouvés par un sélecteur plus robuste, article[id]", len(page2.select("article[id]")))
+print("produits trouvés par le sélecteur d'origine (ancienne page, nouvelle page) :", (len(soupe.select("div.produit")), len(page2.select("div.produit"))))
+print("produits trouvés par un sélecteur adapté à la nouvelle page, article[id] :", len(page2.select("article[id]")))
 ```
 <!--sortie-->
 ```text
-NUM produits trouvés par le sélecteur d'origine (ancienne page, nouvelle page) (48, 0)
-NUM produits trouvés par un sélecteur plus robuste, article[id] 48
+produits trouvés par le sélecteur d'origine (ancienne page, nouvelle page) : (48, 0)
+produits trouvés par un sélecteur adapté à la nouvelle page, article[id] : 48
 ```
 
 Le pire scénario n'est pas une erreur, c'est un **résultat vide qui passe inaperçu** : le pipeline continue et la table du jour est vide. La défense est celle du 5.2 : un **contrôle à l'arrivée** (« on attend 48 produits, au moins 40 »), qui arrête le chargement et alerte plutôt que de publier du vide.

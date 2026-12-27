@@ -25,30 +25,30 @@ Ce que le chapitre apporte, en revanche, c'est la **méthode** : savoir poser le
 
 Les pages qui suivent contiennent peu de code visible : un modèle chiffré est présenté par ses **hypothèses** et par son **résultat**, sous forme de tableau ou de figure. La question à se poser, à chaque tableau, est toujours la même : *quelle hypothèse, si je la change, renverse la conclusion ?* C'est la compétence la plus utile face à un devis de cloud.
 
-Les montants sont en euros, pour la boutique fictive du fil rouge, et sont **tous inventés**. Les paramètres du modèle sont rassemblés ci-dessous (ils sont définis une fois, dans un bloc caché, et réutilisés dans tout le chapitre).
+Les montants sont en dollars, pour la boutique fictive du fil rouge, et sont **tous inventés**. Les paramètres du modèle sont rassemblés ci-dessous (ils sont définis une fois, dans un bloc caché, et réutilisés dans tout le chapitre).
 
 
 ## 6.1 Ce que change le cloud
 
-Un fournisseur de cloud public gère d'immenses centres de données et en loue des morceaux à la minute, sans engagement ou avec engagement, à des milliers de clients. Le changement est moins technique qu'économique et organisationnel : on passe d'un monde où l'on **achète** de la capacité (et on la dimensionne pour le pire jour de l'année) à un monde où l'on **loue** de la capacité (et on la dimensionne, en principe, pour chaque instant). Cette section pose les sept idées qui structurent tout le reste.
+Un fournisseur de cloud public gère d'immenses centres de données et en loue des morceaux à la minute, sans engagement ou avec engagement, à des milliers de clients. Le changement est moins technique qu'économique et organisationnel : on passe d'un monde où l'on **achète** de la capacité (et on la dimensionne pour le pire jour de l'année) à un monde où l'on **loue** de la capacité (et on la dimensionne, en principe, pour chaque instant). Cette section pose les six idées qui structurent tout le reste.
 
 ### 6.1.1 Du capital à la consommation
 
 Avant le cloud, démarrer un service voulait dire acheter un serveur. C'est une dépense d'**investissement** (*capex*) : on paie tout au départ, on amortit sur plusieurs années, et la machine coûte la même chose qu'elle serve beaucoup ou pas du tout. Le cloud transforme cette dépense en dépense de **fonctionnement** (*opex*) : on paie ce que l'on consomme, au fil de l'eau.
 
-Un exemple chiffré, avec des prix **inventés** (voir l'introduction). Un serveur coûte 6 000 € à l'achat, on l'amortit sur 4 ans et il coûte 1 200 € par an d'énergie et de maintenance. Sur 4 ans, cela fait 6 000 + 4 × 1 200 = 10 800 € pour 4 × 8 760 = 35 040 heures disponibles, soit
+Un exemple chiffré, avec des prix **inventés** (voir l'introduction). Un serveur coûte 6 000 \$ à l'achat, on l'amortit sur 4 ans et il coûte 1 200 \$ par an d'énergie et de maintenance. Sur 4 ans, cela fait 6 000 + 4 × 1 200 = 10 800 \$ pour 4 × 8 760 = 35 040 heures disponibles, soit
 
-$$c_{\text{site}}=\frac{10\,800}{35\,040}\approx 0{,}308\ \text{€ par heure disponible.}$$
+$$c_{\text{site}}=\frac{10\,800}{35\,040}\approx 0{,}308\ \text{\$ par heure disponible.}$$
 
-Une machine équivalente louée dans le cloud à la demande coûte, disons, 0,40 € **par heure utilisée**. Qui est le moins cher ? Cela dépend d'une seule chose : **le taux d'utilisation** $u$ de la machine (la part des heures où l'on s'en sert vraiment). Sur site, chaque heure *utile* coûte $c_{\text{site}}/u$ ; dans le cloud, elle coûte toujours 0,40 €. Le cloud est moins cher tant que
+Une machine équivalente louée dans le cloud à la demande coûte, disons, 0,40 \$ **par heure utilisée**. Qui est le moins cher ? Cela dépend d'une seule chose : **le taux d'utilisation** $u$ de la machine (la part des heures où l'on s'en sert vraiment). Sur site, chaque heure *utile* coûte $c_{\text{site}}/u$ ; dans le cloud, elle coûte toujours 0,40 \$. Le cloud est moins cher tant que
 
 $$\frac{c_{\text{site}}}{u} > 0{,}40 \iff u < \frac{c_{\text{site}}}{0{,}40}\approx 0{,}77.$$
 
 Autrement dit : **une machine utilisée plus de 77 % du temps est moins chère à posséder ; en dessous, elle est moins chère à louer**.
 
 ```text
-coût horaire du serveur sur site : 0.308 € | seuil d'utilisation : 0.771
- taux d'utilisation  coût de l'heure utile, sur site (€)  coût de l'heure utile, cloud (€)
+coût horaire du serveur sur site : 0.308 $ | seuil d'utilisation : 0.771
+ taux d'utilisation  coût de l'heure utile, sur site ($)  coût de l'heure utile, cloud ($)
                1.00                                0.308                               0.4
                0.77                                0.400                               0.4
                0.50                                0.616                               0.4
@@ -63,10 +63,10 @@ Ce calcul est volontairement simple, et il faut en connaître les **limites** : 
 L'argument le plus puissant du cloud est l'**élasticité** : la capacité s'adapte à la demande, vers le haut comme vers le bas, en minutes. Pour la mesurer, simulons la demande d'un service de la boutique sur une année entière, heure par heure : un cycle quotidien (pic en début d'après-midi), un petit surcroît le week-end, et un gros pic autour de Noël.
 
 
-Que lit-on ? Pour l'unité de calcul, le sur-site est **moins cher** (0,030 € contre 0,050 €), et pourtant le service élastique ne coûte qu'**environ la moitié** (52 %) du service dimensionné au pic. La raison est la forme de la demande : le pic est 3,7 fois la moyenne. Une capacité achetée pour le pic reste inutilisée en moyenne aux trois quarts (la charge moyenne n'est que de 27 % du pic), ce qui fait grimper le coût réel de chaque unité *utilisée* à plus de 0,11 € sur site. Dimensionner au 95ᵉ centile coûte un peu moins que l'élastique (25 229 € contre 29 168 €), mais **5 % des heures sont sous-servies**, et la dernière ligne du résultat ci-dessus montre où elles tombent : **toutes** en décembre, la période qui compte le plus pour une boutique.
+Que lit-on ? Pour l'unité de calcul, le sur-site est **moins cher** (0,030 \$ contre 0,050 \$), et pourtant le service élastique ne coûte qu'**environ la moitié** (52 %) du service dimensionné au pic. La raison est la forme de la demande : le pic est 3,7 fois la moyenne. Une capacité achetée pour le pic reste inutilisée en moyenne aux trois quarts (la charge moyenne n'est que de 27 % du pic), ce qui fait grimper le coût réel de chaque unité *utilisée* à plus de 0,11 \$ sur site. Dimensionner au 95ᵉ centile coûte un peu moins que l'élastique (25 229 \$ contre 29 168 \$), mais **5 % des heures sont sous-servies**, et la dernière ligne du résultat ci-dessus montre où elles tombent : **toutes** en décembre, la période qui compte le plus pour une boutique.
 
 
-![À gauche : une semaine de décembre, avec la demande (bleu) et deux capacités fixes (le pic annuel en orange, le 95e centile en rouge) ; la seconde est dépassée aux heures de pointe. À droite : coût annuel de trois stratégies, avec des prix inventés.](figures/ch06-elasticite.png)
+![À gauche : une semaine de décembre, avec la demande (bleu) et deux capacités fixes (le pic annuel en orange, le 95e centile en rouge) ; la seconde est dépassée presque tout le temps, sauf aux heures creuses de la nuit. À droite : coût annuel de trois stratégies, avec des prix inventés.](figures/ch06-elasticite.png)
 
 > 💡 **Ce qui compte, c'est la forme de la demande.** L'élasticité ne vaut que si la demande **varie** : plus le rapport pic/moyenne est élevé, plus louer à la demande est avantageux. Pour une charge parfaitement plate, le cloud ne rapporte rien en élasticité (et se paie en marge du fournisseur).
 
@@ -137,7 +137,7 @@ Trois leçons, toutes dans ce tableau. (1) **La redondance paie énormément** q
 
 > ⚠️ **Piège : l'indépendance.** Ces formules supposent que les pannes sont **indépendantes**. Deux zones de disponibilité d'une même région le sont en grande partie (alimentation, refroidissement, réseau séparés), mais pas totalement : une erreur de configuration, une mise à jour défectueuse ou une panne du service de gestion du fournisseur touche les deux. C'est pourquoi les très hauts niveaux de disponibilité exigent aussi des **régions** différentes, et un entraînement régulier au basculement.
 
-> 💡 **Une disponibilité annoncée n'est pas une garantie de service.** Les « accords de niveau de service » (*SLA*) des fournisseurs précisent généralement ce qui est **remboursé** en cas de panne (un crédit de quelques pourcents de la facture), pas ce que la panne coûte à votre activité. Lisez les conditions d'application, qui varient d'un service à l'autre et sont **à vérifier**.
+> 💡 **Une disponibilité annoncée n'est pas une garantie de service.** Les « accords de niveau de service » (*SLA*) des fournisseurs précisent généralement ce qui est **remboursé** en cas de panne (un crédit égal à une fraction de la facture), pas ce que la panne coûte à votre activité. Lisez les conditions d'application, qui varient d'un service à l'autre et sont **à vérifier**.
 
 ### 6.1.5 Le modèle de responsabilité partagée
 
@@ -177,7 +177,7 @@ Cinquante téraoctets sur une liaison à 1 Gbit/s prennent plus de six jours, **
 
 ## 6.2 Les grandes familles de services
 
-Un catalogue de cloud public compte des centaines de services, mais ils se rangent en **six familles**. Les connaître suffit à lire n'importe quelle offre : les noms changent d'un fournisseur à l'autre, pas les fonctions. Pour chaque famille, nous regardons ce qu'elle fait, ce qu'elle coûte à son utilisateur en **réflexion** (et pas seulement en euros), et le lien avec ce qui a été étudié dans le volume.
+Un catalogue de cloud public compte des centaines de services, mais ils se rangent en **six familles**. Les connaître suffit à lire n'importe quelle offre : les noms changent d'un fournisseur à l'autre, pas les fonctions. Pour chaque famille, nous regardons ce qu'elle fait, ce qu'elle coûte à son utilisateur en **réflexion** (et pas seulement en dollars), et le lien avec ce qui a été étudié dans le volume.
 
 ### 6.2.1 Le calcul : machines virtuelles, conteneurs, fonctions
 
@@ -189,7 +189,7 @@ Trois façons de faire tourner du code, de la plus proche du matériel à la plu
 
 Ces ordres de grandeur sont **à vérifier** chez chaque fournisseur. Ce qui compte pour la conception est leur **conséquence** : *plus l'unité de calcul démarre vite, plus elle peut suivre la demande de près, donc moins on paie de capacité inutilisée*. Mesurons-le par une simulation.
 
-**L'expérience.** Une file de requêtes d'un service de la boutique, minute par minute pendant une journée. La demande suit un cycle doux avec un pic à midi, puis une **pointe brutale** à 19 h (une vente flash annoncée sur les réseaux sociaux : en une dizaine de minutes, le trafic est multiplié par 8). Chaque instance traite 60 requêtes par minute. Quatre politiques de capacité :
+**L'expérience.** Une file de requêtes d'un service de la boutique, minute par minute pendant une journée. La demande suit un cycle doux avec un pic à midi, puis une **pointe brutale** à 19 h (une vente flash annoncée sur les réseaux sociaux : en un quart d'heure environ, le trafic est multiplié par plus de 13). Chaque instance traite 60 requêtes par minute. Quatre politiques de capacité :
 
 1. **statique au pic** : on prévoit le nombre d'instances nécessaire à la pointe, toute la journée ;
 2. **statique à la moyenne** (+ 30 % de marge) ;
@@ -200,7 +200,7 @@ On mesure le nombre d'instances-heures consommées (donc le coût) et l'**attent
 
 
 ```text
-                          politique  instances-heures  coût du jour (€)  minutes avec attente > 1 min (%)  attente max (min)
+                          politique  instances-heures  coût du jour ($)  minutes avec attente > 1 min (%)  attente max (min)
                     statique au pic             696.0             278.4                               0.0                0.0
        statique à la moyenne + 30 %             120.0              48.0                              35.3               91.5
 autoscaling de VM (démarrage 5 min)             161.9              64.8                               1.0                3.5
@@ -233,7 +233,7 @@ Trois formes de stockage, pour trois usages :
 
 Le stockage **objet** est la pièce maîtresse des architectures de données : c'est là que l'on dépose les données brutes, que Spark lit ses Parquet (chapitre 3) et que l'on range les modèles entraînés (chapitre 4). Il offre en général plusieurs **paliers** : *chaud* (accès fréquent, coût de stockage plus élevé), *froid* (accès rare), *archive* (accès très rare, très peu cher à conserver, mais cher et lent à récupérer). Le piège est de croire que le palier le moins cher au gigaoctet est le moins cher tout court : il faut ajouter le **coût de récupération**.
 
-Un modèle avec des prix inventés : 10 To de données, avec ces tarifs (par Go et par mois) : chaud 0,023 € ; froid 0,012 € plus 0,010 € par Go récupéré ; archive 0,002 € plus 0,030 € par Go récupéré. Selon la **part des données relues chaque mois** :
+Un modèle avec des prix inventés : 10 To de données, avec ces tarifs (par Go et par mois) : chaud 0,023 \$ ; froid 0,012 \$ plus 0,010 \$ par Go récupéré ; archive 0,002 \$ plus 0,030 \$ par Go récupéré. Selon la **part des données relues chaque mois** :
 
 ```text
  part relue par mois  chaud  froid  archive
@@ -246,7 +246,7 @@ archive moins chère que chaud tant que la part relue est inférieure à 0.70 ; 
 froid moins cher que chaud tant que la part relue est inférieure à 1.10 (donc même si tout est relu chaque mois)
 ```
 
-Lecture : pour des données relues **rarement** (1 % par mois), l'archive coûte vingt-trois euros par mois contre deux cent trente en palier chaud, soit dix fois moins. Mais pour des données relues **souvent** (la totalité chaque mois), c'est l'archive qui devient la plus chère. Le palier optimal se décide donc sur le **profil d'accès**, que l'on connaît mal au début : la bonne pratique est de **mesurer** les accès, puis de définir des règles de transition automatiques (« après 90 jours sans lecture, passer en froid »). Les fournisseurs facturent aussi souvent des **durées minimales de conservation** par palier et des frais de suppression anticipée, à ajouter au calcul et **à vérifier**.
+Lecture : pour des données relues **rarement** (1 % par mois), l'archive coûte vingt-trois dollars par mois contre deux cent trente en palier chaud, soit dix fois moins. Mais pour des données relues **souvent** (la totalité chaque mois), c'est l'archive qui devient la plus chère. Le palier optimal se décide donc sur le **profil d'accès**, que l'on connaît mal au début : la bonne pratique est de **mesurer** les accès, puis de définir des règles de transition automatiques (« après 90 jours sans lecture, passer en froid »). Les fournisseurs facturent aussi souvent des **durées minimales de conservation** par palier et des frais de suppression anticipée, à ajouter au calcul et **à vérifier**.
 
 ### 6.2.3 Les bases de données : relationnelle, NoSQL, entrepôt
 
@@ -331,18 +331,18 @@ Les deux premières sections ont décrit ce que le cloud **est**. Celle-ci s'occ
 
 Pour une même machine virtuelle, un fournisseur propose en général plusieurs façons de payer :
 
-| Mode | Principe | Prix inventé (€/h) | Contrepartie |
+| Mode | Principe | Prix inventé (\$/h) | Contrepartie |
 |---|---|---|---|
 | **À la demande** | on paie à l'heure d'usage, sans engagement | 0,40 | le plus cher à l'heure, la plus grande liberté |
 | **Réservé** (ou « plan d'engagement ») | on s'engage sur un an et l'on paie **toutes** les heures du mois, utilisées ou non | 0,25 | moins cher si l'on utilise beaucoup, perte sèche sinon |
 | **Spot** (ou « préemptible ») | capacité excédentaire, que le fournisseur peut **reprendre** avec un court préavis | 0,12 | travail interrompu : à réserver aux tâches **relançables** |
 | **Serverless** | on paie à la requête ou à la milliseconde | voir ci-dessous | aucun coût à l'arrêt, mais un prix unitaire plus élevé |
 
-**Réservé ou à la demande ?** La réservation est facturée sur les 730 heures du mois. Elle devient plus avantageuse que la demande dès que le nombre d'heures d'usage dépasse le rapport entre les deux prix.
+**Réservé ou à la demande ?** La réservation est facturée sur les 730 heures du mois. Elle devient plus avantageuse que la demande dès que la part des heures utilisées dépasse le rapport entre les deux prix.
 
 ```text
 seuil de rentabilité de la réservation : 456.2 h par mois, soit 62.5% du temps
-prix effectif du spot avec 15 % de travail refait : 0.138 € par heure utile (contre 0.40 à la demande)
+prix effectif du spot avec 15 % de travail refait : 0.138 $ par heure utile (contre 0.40 à la demande)
 ```
 <!--sortie-->
 
@@ -351,7 +351,7 @@ Lecture : une machine utilisée **plus de 62,5 % du temps** (cinq huitièmes) ga
 En pratique, on **combine** les modes : une base permanente réservée, les pointes à la demande ou en spot. Un exemple chiffré : une charge de **10 machines en permanence**, plus **20 machines supplémentaires pendant 146 heures par mois** (20 % du temps).
 
 ```text
-                           stratégie  coût mensuel (€) écart au « tout à la demande »
+                           stratégie  coût mensuel ($) écart au « tout à la demande »
                    tout à la demande              4088                            +0%
     tout réservé, dimensionné au pic              5475                           +34%
 base réservée + pointes à la demande              2993                           -27%
@@ -361,10 +361,10 @@ base réservée + pointes à la demande              2993                       
 
 La stratégie mixte l'emporte sur les deux extrêmes : **réserver le socle, louer la pointe**. Réserver au niveau du pic coûte plus cher que de ne rien réserver, parce que vingt machines sont payées toute l'année pour ne servir qu'un cinquième du temps.
 
-**Serverless ou machine louée ?** Une fonction facturée à la requête (prix inventé, tout compris : 1,87 € par million de requêtes) est imbattable quand le trafic est faible ou irrégulier ; une machine à 0,10 € l'heure coûte 73 € par mois qu'il y ait des requêtes ou non.
+**Serverless ou machine louée ?** Une fonction facturée à la requête (prix inventé, tout compris : 1,87 \$ par million de requêtes) est imbattable quand le trafic est faible ou irrégulier ; une machine à 0,10 \$ l'heure coûte 73 \$ par mois qu'il y ait des requêtes ou non.
 
 ```text
-machine louée : 73 € par mois ; fonction : 1.87 € par million de requêtes
+machine louée : 73 $ par mois ; fonction : 1.87 $ par million de requêtes
 seuil : 39.0 millions de requêtes par mois, soit environ 15 requêtes par seconde en moyenne
 ```
 <!--sortie-->
@@ -391,15 +391,15 @@ Un modèle chiffré (inventé) pour sentir l'ampleur : un parc de **40 machines*
 <!--sortie-->
 
 ```text
-                                                   action  machines  économie (€/mois) part de la facture
+                                                   action  machines  économie ($/mois) part de la facture
      arrêter les machines inactives (< 5 % de processeur)         6               1241                16%
          éteindre le développement hors heures de travail        15               1775                23%
 réduire d'une taille les machines sous-utilisées (5-20 %)        11               1095                14%
-total : 4,111 € par mois, soit 54% de la facture
+total : 4,111 $ par mois, soit 54% de la facture
 ```
 <!--sortie-->
 
-Hypothèses du calcul : un environnement de développement éteint de 19 h à 8 h et le week-end ne tourne plus que 36 % du temps (d'où 64 % d'économie) ; une taille de moins divise le prix par deux ; les économies sont comptées dans l'ordre, sans double compte. Ici, ces trois gestes pèsent **plus de la moitié** de la facture, et plus de la moitié de la dépense n'est rattachée à personne (54 %). Ces proportions n'ont rien de général, mais le **message** est robuste : sur un parc non surveillé, **une part notable de la facture** se trouve dans quelques gestes simples, et la première étape est de **savoir ce que l'on a**, d'où l'importance des étiquettes.
+Hypothèses du calcul : un environnement de développement éteint de 20 h à 8 h et le week-end ne tourne plus que 36 % du temps (d'où 64 % d'économie) ; une taille de moins divise le prix par deux ; les économies sont comptées dans l'ordre, sans double compte. Ici, ces trois gestes pèsent **plus de la moitié** de la facture, et plus de la moitié de la dépense n'est rattachée à personne (54 %). Ces proportions n'ont rien de général, mais le **message** est robuste : sur un parc non surveillé, **une part notable de la facture** se trouve dans quelques gestes simples, et la première étape est de **savoir ce que l'on a**, d'où l'importance des étiquettes.
 
 > ⚠️ **Optimiser n'est pas toujours économiser.** Une machine « inactive » est parfois un serveur de secours ; un environnement de développement éteint la nuit empêche un entraînement long ; réduire une taille peut dégrader une latence. Chaque action se vérifie avec les propriétaires de la ressource, d'où, encore, les étiquettes.
 
@@ -407,10 +407,10 @@ Hypothèses du calcul : un environnement de développement éteint de 19 h à 8 
 
 Beaucoup de fournisseurs facturent peu ou pas l'**entrée** des données, mais facturent la **sortie** (*egress*) vers l'internet ou vers un autre fournisseur, au gigaoctet. C'est un poste que l'on oublie au moment du devis et qui peut dépasser celui du calcul.
 
-Un exemple (prix inventés : sortie à 0,08 € le gigaoctet) : un service d'export de données qui expédie **20 téraoctets par mois** à ses clients, avec 160 € de calcul.
+Un exemple (prix inventés : sortie à 0,08 \$ le gigaoctet) : un service d'export de données qui expédie **20 téraoctets par mois** à ses clients, avec 160 \$ de calcul.
 
 ```text
- sorties (To/mois)  calcul (€)  sortie (€) part de la sortie dans la facture
+ sorties (To/mois)  calcul ($)  sortie ($) part de la sortie dans la facture
                  1       160.0        80.0                               33%
                  5       160.0       400.0                               71%
                 20       160.0      1600.0                               91%
@@ -418,12 +418,12 @@ Un exemple (prix inventés : sortie à 0,08 € le gigaoctet) : un service d'exp
 ```
 <!--sortie-->
 
-À 20 To par mois, la facture de sortie est **dix fois** celle du calcul. Elle intervient aussi à un moment critique : pour **quitter** le fournisseur, il faut sortir **toutes** les données une fois, ce qui se chiffre avec la même formule : avec 200 To stockés, le coût de sortie unique est de 200 000 Go × 0,08 € = **16 000 €**, auxquels s'ajoutent les jours de transfert (section 6.1.4) et le travail de reprise.
+À 20 To par mois, la facture de sortie est **dix fois** celle du calcul. Elle intervient aussi à un moment critique : pour **quitter** le fournisseur, il faut sortir **toutes** les données une fois, ce qui se chiffre avec la même formule : avec 200 To stockés, le coût de sortie unique est de 200 000 Go × 0,08 \$ = **16 000 \$**, auxquels s'ajoutent les jours de transfert (section 6.1.4) et le travail de reprise.
 
 Quatre leviers réduisent la facture, et se combinent :
 
 ```text
-                                                     levier  sortie (€/mois)
+                                                     levier  sortie ($/mois)
                                         situation de départ             1600
       compression (÷ 3, par exemple Parquet plutôt que CSV)              533
 cache en périphérie (70 % des requêtes servies sans sortie)              480
@@ -480,7 +480,7 @@ Elle dit : « **n'importe qui** (`*`) peut faire **n'importe quelle action de st
 }
 ```
 
-Le groupe « analystes » peut **lire et lister** (pas écrire, pas effacer) **un seul dossier**, et seulement par une **connexion chiffrée**. Ces vérifications se font à la main… ou se **programment** : voici un petit auditeur, qui traque les jokers et les droits d'écriture trop larges.
+Le groupe « analystes » peut **lire et lister** (pas écrire, pas effacer) **un seul dossier**, et seulement par une **connexion chiffrée**. Ces vérifications se font à la main… ou se **programment** : voici un petit auditeur, qui traque les jokers et les règles sans condition.
 
 
 ```python
@@ -507,7 +507,7 @@ corrigée   : []
 ```
 <!--sortie-->
 
-Cet auditeur est **minimal** : il ne remplace pas les outils d'analyse des fournisseurs (qui comprennent le langage complet des politiques et leurs interactions), mais il montre que la sécurité d'une configuration est, comme le reste de ce volume, **testable automatiquement**. L'application 6.6 du cahier le fait fonctionner sur d'autres politiques.
+Cet auditeur est **minimal** : il ne remplace pas les outils d'analyse des fournisseurs (qui comprennent le langage complet des politiques et leurs interactions), mais il montre que la sécurité d'une configuration est, comme le reste de ce volume, **testable automatiquement**. L'application 6.6 du cahier le prolonge par un score de gravité, sur d'autres politiques.
 
 Autre cas d'école, **un secret dans le code** (exemple non exécuté, la clé est fictive) :
 

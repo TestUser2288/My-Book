@@ -96,7 +96,7 @@ Une trentaine de lignes suffisent pour les trois propriétés qui définissent l
 
 ### 7.3.3 Même scénario, quatre mises en œuvre
 
-Reprenons l'application de ventes de la section 7.2 (charger le fichier, filtrer sur l'année, agréger par semaine, lisser) et écrivons-la avec notre miniature. Chaque étape annonce sa propre exécution à un compteur. Les fonctions décrivent les calculs ; les noeuds `charger`, `filtre` et `semaine`, créés à la dernière ligne, les enveloppent.
+Reprenons l'application de ventes de la section 7.2 (charger le fichier, filtrer sur l'année, agréger par semaine, lisser) et écrivons-la avec notre miniature. Chaque étape annonce sa propre exécution à un compteur. Les fonctions décrivent les calculs ; les noeuds `charger`, `filtre` et `semaine`, créés à l'avant-dernière ligne, les enveloppent.
 
 ```python hide
 APPELS = {k: 0 for k in ETAPES}
@@ -301,6 +301,3 @@ Il n'y a pas de gagnant universel. **Pour la démonstration du modèle de résil
 > - Le choix dépend du **langage du modèle**, de la **complexité** de l'écran et de **l'équipe**, pas d'une supériorité technique.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 7 : application 7.5, exercices 7.8 à 7.10.
-
-```
-```

@@ -31,7 +31,7 @@ Ce chapitre apprend à **choisir en connaissance de cause**. Il explique pourquo
 > | `id_produit` | un des 500 produits |
 > | `magasin` | une des dix villes (« Ville A » à « Ville J ») |
 > | `canal` | `Boutique`, `Site` ou `Réseaux` |
-> | `montant` | montant en euros |
+> | `montant` | montant en dollars |
 >
 > Ces fichiers **ne sont pas versionnés** : ils pèsent plusieurs dizaines de mégaoctets et se régénèrent en quelques secondes. Chaque exemple de ce chapitre les crée dans un dossier temporaire, qu'il efface ensuite.
 
@@ -184,7 +184,7 @@ Dans MapReduce, la phase map est « gratuite » (chaque machine travaille chez e
 
 > **Le coût d'un calcul distribué se mesure surtout en quantité de données qui voyagent.** Un bon programme répartit tôt, **filtre et agrège avant le mélange**, et mélange le moins possible.
 
-C'est ce que fait un **combineur** (*combiner*) : avant le mélange, chaque machine **additionne localement** ses propres paires. Dans notre exemple, au lieu d'envoyer trois fois (le,1) depuis trois machines, chaque machine enverrait un seul (le,3) si elle avait vu « le » trois fois. Sur de vrais volumes, la différence se compte en gigaoctets.
+C'est ce que fait un **combineur** (*combiner*) : avant le mélange, chaque machine **additionne localement** ses propres paires. Dans notre exemple, une machine qui aurait vu « le » trois fois enverrait une seule paire (le,3) au lieu de trois paires (le,1). Sur de vrais volumes, la différence se compte en gigaoctets.
 
 ### 3.1.7 Les pannes : répliquer et recalculer
 
@@ -255,7 +255,7 @@ La réponse arrive **sans serveur et sans configuration, en quelques lignes**. P
 > ⚠️ **Le piège du CV.** Écrire « Spark » sur une candidature est tentant, mais **installer et exploiter une grappe** est un métier (supervision, mises à jour, coûts). Une équipe qui utilise Spark sur des données qui tiennent dans une machine **perd du temps et de l'argent**. La bonne question n'est jamais « quel outil est à la mode ? » mais « **quelle est la plus petite infrastructure qui fait le travail ?** »
 
 > ✅ **À retenir.**
-> - On distribue pour trois raisons : **mémoire, temps et panne**. Si une machine suffit, **elle suffit**.
+> - On distribue pour quatre raisons : **mémoire, disque, temps et panne**. Si une machine suffit, **elle suffit**.
 > - On découpe les données en **partitions** (par hachage, par intervalles…) ; un hachage met toutes les lignes d'une clé au même endroit, au risque de l'**asymétrie**.
 > - **MapReduce** : *map* (local), **mélange** (réseau, coûteux), *reduce* (local). Il fonctionne parce que l'opération de combinaison est **associative**.
 > - **Amdahl** : $S(n)=1/[(1-p)+p/n]$ ; la partie séquentielle impose un **plafond** $1/(1-p)$. Le coût de communication aggrave le tableau.
@@ -327,7 +327,7 @@ root
 lignes : 2000000 ; partitions : 2
 ```
 
-Un tableau Spark est un **DataFrame** (même mot que dans pandas, mais ce n'est pas le même objet : celui-ci est réparti et **ne vit pas dans la mémoire de votre programme**). La lecture a créé une partition par fichier ou par morceau de fichier : c'est le **degré de parallélisme** du calcul. Notons au passage que Spark a lu les **types** dans le fichier, sans rien deviner.
+Un tableau Spark est un **DataFrame** (même mot que dans pandas, mais ce n'est pas le même objet : celui-ci est réparti et **ne vit pas dans la mémoire de votre programme**). À la lecture, Spark découpe les gros fichiers et regroupe les petits : ici, nos quatre fichiers tiennent dans deux partitions. Ce nombre est le **degré de parallélisme** du calcul. Notons au passage que Spark a lu les **types** dans le fichier, sans rien deviner.
 
 ### 3.2.3 L'évaluation paresseuse : transformations et actions
 
@@ -569,7 +569,7 @@ Enfin, il est tentant d'écrire **une fonction Python** pour un calcul que Spark
 Reprenons le problème annoncé à la section 3.1.3. Les données de la boutique sont bien réparties, mais imaginons qu'**un revendeur** (le client numéro 1) concentre **30 % des transactions**. Regroupons par client, c'est-à-dire par hachage de la clé.
 
 
-Une partition reçoit **47,5 % des lignes** (30 % pour le revendeur, plus sa part des autres clients) au lieu de 25 % : elle contient environ **1,9 fois la moyenne**, et c'est elle qui fixe la durée du calcul, pendant que les trois autres terminent et attendent. Ajouter des machines n'y changerait rien : **la clé 1 reste sur une seule**.
+Une partition reçoit **47,5 % des lignes** (30 % pour le revendeur, plus sa part des autres clients) au lieu de 25 % : elle contient environ **1,9 fois la moyenne**, et c'est elle qui fixe la durée du calcul, pendant que les trois autres terminent et attendent. Ajouter des machines n'y changerait presque rien : **la clé 1 reste sur une seule**.
 
 La parade s'appelle le **salage** (*salting*). On **ajoute un grain de sel aléatoire** à la clé, qui la **découpe** en plusieurs sous-clés (« 1-0 », « 1-1 », …, « 1-31 »), réparties sur des partitions différentes. On agrège d'abord sur la clé salée (chaque morceau a une taille normale), puis on **réagrège** les résultats partiels sur la vraie clé, ce qui est peu coûteux : il n'y a plus que 32 lignes pour la clé 1.
 
@@ -667,7 +667,7 @@ Avant Spark, il y avait **Hadoop**, né vers 2006 à partir des publications de 
 
 La réplication de HDFS applique ce que nous avons vu à la section 3.1.7 : un bloc perdu est **recopié automatiquement** depuis une des deux autres copies. Au-dessus de cette base se sont greffés des outils : **Hive** (écrire du SQL qui se traduit en MapReduce), **HBase** (une base de données répartie)…
 
-Spark a supplanté MapReduce pour une raison simple : **MapReduce écrit sur disque après chaque étape**, alors que Spark **garde les données en mémoire** d'une étape à l'autre. Pour un algorithme itératif (un apprentissage automatique, par exemple), la différence est de plusieurs ordres de grandeur. Aujourd'hui, Spark tourne volontiers **sans Hadoop** : au lieu de HDFS, on utilise un **stockage objet** dans le nuage (section 3.1.9), et au lieu de YARN, souvent **Kubernetes**. Hadoop reste très présent dans les grandes entreprises qui l'ont installé dans les années 2010 ; savoir le reconnaître suffit à l'analyste.
+Spark a supplanté MapReduce pour une raison simple : **MapReduce écrit sur disque après chaque étape**, alors que Spark **garde les données en mémoire** d'une étape à l'autre. Pour un algorithme itératif (un apprentissage automatique, par exemple), le gain peut atteindre un à deux ordres de grandeur. Aujourd'hui, Spark tourne volontiers **sans Hadoop** : au lieu de HDFS, on utilise un **stockage objet** dans le nuage (section 3.1.9), et au lieu de YARN, souvent **Kubernetes**. Hadoop reste très présent dans les grandes entreprises qui l'ont installé dans les années 2010 ; savoir le reconnaître suffit à l'analyste.
 
 > 💡 **Lakehouse.** Les formats de table récents (**Delta Lake**, **Apache Iceberg**, **Apache Hudi**) ajoutent à des fichiers Parquet posés sur un stockage objet ce qui manquait aux fichiers bruts : des **transactions** (une écriture réussit entièrement ou pas du tout), l'**historique des versions** et la modification de lignes. Le résultat, entre l'entrepôt de données et le lac de fichiers, est parfois appelé *lakehouse*. Nous y reviendrons au chapitre 5 (ingénierie des données).
 
@@ -797,7 +797,7 @@ On ne peut pas additionner un flux infini ; on additionne **sur une fenêtre de 
 - **Fenêtres glissantes** (*sliding*) : de même durée mais qui **avancent par pas plus petits** que leur durée, donc se chevauchent (« les ventes des 20 dernières secondes, mises à jour toutes les 10 secondes »). Chaque évènement appartient à plusieurs fenêtres.
 - **Fenêtres de session** : une fenêtre dure **tant que l'activité continue** et se ferme après un silence (« la visite d'un internaute, qui se termine quand il reste inactif plus de 30 minutes »).
 
-Prenons onze achats de la boutique en ligne, avec leur **heure** et leur **montant**. Ils arrivent en quatre paquets, dans l'ordre ci-dessous (heure en secondes depuis 10 h, montant en euros) :
+Prenons onze achats de la boutique en ligne, avec leur **heure** et leur **montant**. Ils arrivent en quatre paquets, dans l'ordre ci-dessous (heure en secondes depuis 10 h, montant en dollars) :
 
 ```python
 lots = [[(0, 10), (30, 20), (70, 5)], [(80, 15), (95, 5), (130, 10)], [(140, 8), (20, 99), (190, 12)], [(200, 6), (250, 9)]]
@@ -816,7 +816,7 @@ fenetre
 240          1    9
 ```
 
-Le calcul par lots donne le **résultat exact** : cinq fenêtres, avec 129 € dans la première (dont 99 € d'un achat qui n'est arrivé qu'**en troisième paquet**, mais s'est produit à la 20ᵉ seconde). Ce détail est au cœur du flux.
+Le calcul par lots donne le **résultat exact** : cinq fenêtres, avec 129 \$ dans la première (dont 99 \$ d'un achat qui n'est arrivé qu'**en troisième paquet**, mais s'est produit à la 20ᵉ seconde). Ce détail est au cœur du flux.
 
 ### 3.3.5 Temps de l'évènement, retards et filigrane
 
@@ -825,9 +825,9 @@ Deux horloges coexistent :
 - le **temps de l'évènement** : quand l'achat **s'est produit** ;
 - le **temps de traitement** : quand le système **l'a reçu**.
 
-Ils diffèrent, parfois de beaucoup : un téléphone sans réseau envoie ses évènements un quart d'heure plus tard ; un message se perd, puis est renvoyé. Nos onze messages en sont un exemple : l'achat de 99 € s'est produit à la 20ᵉ seconde, mais **il est arrivé après des évènements de la 140ᵉ**. On l'appelle un **évènement en retard**.
+Ils diffèrent, parfois de beaucoup : un téléphone sans réseau envoie ses évènements un quart d'heure plus tard ; un message se perd, puis est renvoyé. Nos onze messages en sont un exemple : l'achat de 99 \$ s'est produit à la 20ᵉ seconde, mais **il est arrivé après des évènements de la 140ᵉ**. On l'appelle un **évènement en retard**.
 
-Pour calculer les ventes de la première minute, **quand peut-on dire que la fenêtre est complète** ? On ne le sait jamais avec certitude : un retard peut toujours arriver. On pose donc une règle : **le filigrane** (*watermark*). Il s'exprime comme un retard maximal toléré : « aucun évènement n'arrive avec plus de $D$ secondes de retard ». À chaque instant, le **filigrane = (temps d'évènement le plus récent observé) − $D$**. Une fenêtre se **ferme** quand le filigrane dépasse sa fin ; les évènements qui arrivent ensuite pour cette fenêtre sont **écartés**.
+Pour calculer les ventes de la première minute, **quand peut-on dire que la fenêtre est complète** ? On ne le sait jamais avec certitude : un retard peut toujours arriver. On pose donc une règle : **le filigrane** (*watermark*). Il s'exprime comme un retard maximal toléré : « aucun évènement n'arrive avec plus de $D$ secondes de retard ». À chaque instant, le **filigrane = (temps d'évènement le plus récent observé) − $D$**. Une fenêtre se **ferme** quand le filigrane atteint sa fin ; les évènements qui arrivent ensuite pour cette fenêtre sont **écartés**.
 
 Le compromis est inévitable : un $D$ **petit** donne des résultats rapides, mais on perd les retardataires ; un $D$ **grand** les récupère, mais **retarde** le résultat final de chaque fenêtre. Simulons-le en Python pur, en traitant les messages **dans leur ordre d'arrivée** :
 
@@ -848,15 +848,15 @@ def avec_filigrane(lots, retard_max, largeur=60):
 ```python
 for D in (60, 120):
     fen, ecartes = avec_filigrane(lots, retard_max=D)
-    print(f"retard toléré {D:3d} s : première fenêtre = {fen[0]} € ; évènements écartés = {ecartes}")
+    print(f"retard toléré {D:3d} s : première fenêtre = {fen[0]} $ ; évènements écartés = {ecartes}")
 ```
 <!--sortie-->
 ```text
-retard toléré  60 s : première fenêtre = 30 € ; évènements écartés = [(20, 99)]
-retard toléré 120 s : première fenêtre = 129 € ; évènements écartés = []
+retard toléré  60 s : première fenêtre = 30 $ ; évènements écartés = [(20, 99)]
+retard toléré 120 s : première fenêtre = 129 $ ; évènements écartés = []
 ```
 
-Avec 60 secondes de tolérance, la fenêtre de 0 à 60 s se ferme dès que l'évènement de la 130ᵉ seconde est vu ; le 99 € arrivé ensuite est **écarté** et la première fenêtre sous-évalue le total. Avec 120 secondes, il est **conservé**. Le choix du filigrane est donc **une décision métier** : combien de retard supporte-t-on, contre combien de latence ?
+Avec 60 secondes de tolérance, la fenêtre de 0 à 60 s se ferme dès que l'évènement de la 130ᵉ seconde est vu ; le 99 \$ arrivé ensuite est **écarté** et la première fenêtre sous-évalue le total. Avec 120 secondes, il est **conservé**. Le choix du filigrane est donc **une décision métier** : combien de retard supporte-t-on, contre combien de latence ?
 
 > ⚠️ **Écarter un évènement est silencieux.** Aucun message d'erreur ne vous prévient qu'une valeur a été ignorée. En production, on **compte les évènements écartés** et on surveille ce compteur : une hausse signale un problème en amont (réseau, horloge d'un capteur).
 
@@ -889,7 +889,7 @@ print("fenêtres :", len(resultat), "; identique au calcul par lots :", np.allcl
 fenêtres : 5 ; identique au calcul par lots : True
 ```
 
-Le flux, traité paquet par paquet, aboutit **exactement au même résultat que le lot**, y compris pour le 99 € arrivé en retard : **sans filigrane, Spark conserve tout l'état** et accepte les retardataires, à vie. C'est exact, mais l'état **grossit sans limite** : sur un flux qui dure des mois, la mémoire finit par manquer. C'est précisément à cela que sert `withWatermark("t", "60 seconds")` : il autorise Spark à **oublier** les fenêtres anciennes. Son comportement exact (quels évènements sont écartés, à quel moment les résultats sont émis) dépend du mode de sortie et de la version ; consultez la documentation de votre version avant de vous y fier, et **testez** avec vos propres données plutôt que d'en déduire le comportement. Notre simulation de la section précédente en montre le principe, pas le détail d'implémentation de Spark.
+Le flux, traité paquet par paquet, aboutit **exactement au même résultat que le lot**, y compris pour le 99 \$ arrivé en retard : **sans filigrane, Spark conserve tout l'état** et accepte les retardataires, à vie. C'est exact, mais l'état **grossit sans limite** : sur un flux qui dure des mois, la mémoire finit par manquer. C'est précisément à cela que sert `withWatermark("t", "60 seconds")` : il autorise Spark à **oublier** les fenêtres anciennes. Son comportement exact (quels évènements sont écartés, à quel moment les résultats sont émis) dépend du mode de sortie et de la version ; consultez la documentation de votre version avant de vous y fier, et **testez** avec vos propres données plutôt que d'en déduire le comportement. Notre simulation de la section précédente en montre le principe, pas le détail d'implémentation de Spark.
 
 
 ### 3.3.7 Un tableau de bord de ventes, de bout en bout

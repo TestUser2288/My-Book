@@ -120,7 +120,7 @@ La progression est le résultat à retenir : **chaque étape de normalisation va
 
 > 💡 **Ne pas sortir l'artillerie floue trop tôt.** La comparaison approximative est coûteuse (chaque ligne contre toutes les autres) et risquée (elle accepte des presque-égalités qui n'en sont pas). On normalise d'abord, on essaie la jointure exacte, et l'on ne passe au flou que pour ce qui reste.
 
-Le fournisseur fournit un indice supplémentaire, déjà utile : son **prix d'achat**. Un produit acheté 15 € ne peut pas être revendu 12 €. Ce recoupement (le prix d'achat vaut entre 45 % et 65 % du prix catalogue sur nos données connues) sert à **écarter** des candidats absurdes quand deux libellés sont ambigus.
+Le fournisseur fournit un indice supplémentaire, déjà utile : son **prix d'achat**. Un produit acheté 15 \$ ne peut pas être revendu 12 \$. Ce recoupement (le prix d'achat vaut entre 45 % et 65 % du prix catalogue sur nos données connues) sert à **écarter** des candidats absurdes quand deux libellés sont ambigus.
 
 ### 5.3.5 Rapprocher les clients : blocage, score, décision
 
@@ -147,22 +147,22 @@ NUM paires retrouvées par l'e-mail en minuscules 800
 
 ```python hide-code
 def paires_egales(d, cols):
-    g = d.groupby(cols).size()
-    return int((g * (g - 1) // 2).sum())
+    P = paires_candidates(d, cols)
+    return len(P), sum(d["id_vrai"][i] == d["id_vrai"][j] for i, j in P)
 brut_cols = ["prenom", "nom", "ville", "date_inscription"]
 norm_cols = ["prenom_n", "nom_n", "ville_n", "date_inscription"]
-print(pd.DataFrame({"paires trouvées": [paires_egales(cl, brut_cols), paires_egales(cl, norm_cols)],
-                    "rappel (%)": [round(100 * paires_egales(cl, brut_cols) / vraies, 1), round(100 * paires_egales(cl, norm_cols) / vraies, 1)]},
-                   index=["égalité sur textes bruts", "égalité sur textes normalisés"]).to_string())
+te = pd.DataFrame([paires_egales(cl, brut_cols), paires_egales(cl, norm_cols)], columns=["paires trouvées", "dont vraies"],
+                  index=["égalité sur textes bruts", "égalité sur textes normalisés"])
+print(te.assign(**{"rappel (%)": (100 * te["dont vraies"] / vraies).round(1)}).to_string())
 ```
 <!--sortie-->
 ```text
-                               paires trouvées  rappel (%)
-égalité sur textes bruts                     2         0.2
-égalité sur textes normalisés              514        64.2
+                               paires trouvées  dont vraies  rappel (%)
+égalité sur textes bruts                     2            0         0.0
+égalité sur textes normalisés              514          512        64.0
 ```
 
-La normalisation fait passer le rappel de **0,2 % à 64,2 %** (514 paires sur 800) ; il reste les doublons dont le **nom a une faute**. Pour eux, il faut comparer de façon approximative. Mais comparer chacune des 5 000 fiches aux 4 999 autres représente près de **12,5 millions** de paires. Sur un million de fiches, ce serait $5 \times 10^{11}$. Il faut **réduire** le nombre de paires à examiner.
+Sur les textes bruts, l'égalité ne retrouve **aucun** doublon : les deux paires trouvées sont des homonymes inscrits le même jour. La normalisation fait passer le rappel de **0 % à 64,0 %** (512 vraies paires sur 800) ; il reste les doublons dont le **nom a une faute**. Pour eux, il faut comparer de façon approximative. Mais comparer chacune des 5 000 fiches aux 4 999 autres représente près de **12,5 millions** de paires. Sur un million de fiches, ce serait $5 \times 10^{11}$. Il faut **réduire** le nombre de paires à examiner.
 
 **Le blocage** (*blocking*) consiste à ne comparer que des fiches qui **partagent déjà une même valeur** sur une clé grossière (même ville, même prénom, même date d'inscription). Le choix de la clé est un arbitrage : trop large, il laisse trop de paires ; trop étroit, il **sépare des doublons** qui ne seront jamais comparés.
 
@@ -240,9 +240,7 @@ fig.tight_layout(); style.save(fig, "ch05-reconciliation-pr.png")
 ```text
 figure : ch05-reconciliation-pr.png
 ```
-```text
-figure : ch05-reconciliation-pr.png
-```
+
 ![À gauche, courbes précision-rappel pour la comparaison des noms : sans la date d'inscription, la précision reste très basse ; avec elle, elle dépasse 99 % pour un rappel de 100 %. À droite, nombre de paires à comparer selon la clé de blocage, de 12,5 millions à 828.](figures/ch05-reconciliation-pr.png)
 
 ```python hide-code
@@ -272,14 +270,14 @@ Reste le choix du seuil. Une organisation sérieuse utilise **trois zones** plut
 ```python hide-code
 sc = np.array(scores); ok_ = np.array(meme_personne)
 zones = {"fusion automatique (≥ 0,95)": sc >= 0.95, "file de revue (0,80 à 0,95)": (sc >= 0.80) & (sc < 0.95), "séparées (< 0,80)": sc < 0.80}
-print(pd.DataFrame([(z, int(m.sum()), int(ok_[m].sum())) for z, m in zones.items()], columns=["zone", "paires", "dont vraies doublons"]).to_string(index=False))
+print(pd.DataFrame([(z, int(m.sum()), int(ok_[m].sum())) for z, m in zones.items()], columns=["zone", "paires", "dont vrais doublons"]).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-                       zone  paires  dont vraies doublons
-fusion automatique (≥ 0,95)     720                   718
-file de revue (0,80 à 0,95)      83                    82
-          séparées (< 0,80)      25                     0
+                       zone  paires  dont vrais doublons
+fusion automatique (≥ 0,95)     720                  718
+file de revue (0,80 à 0,95)      83                   82
+          séparées (< 0,80)      25                    0
 ```
 
 La file de revue ne contient que **83 paires** à relire (dont 82 sont de vrais doublons), contre 720 fusionnées automatiquement : l'automatisation traite l'évident, l'humain l'ambigu. Il reste **trois fusions à tort** sur 803 (deux en zone automatique, une en revue) : des **homonymes inscrits le même jour**, indiscernables par les données. Seul un humain ou une autre source (l'e-mail, un téléphone) peut les départager.
@@ -297,11 +295,11 @@ m = coo_matrix(([1] * len(fusion), ([idx[i] for i, _ in fusion], [idx[j] for _, 
 n_comp, etiquette = connected_components(m, directed=False)
 cl["groupe"] = etiquette
 fiche_or = cl.sort_values("id_crm").groupby("groupe").first()
-NUM("fiches avant, fiches d'or après, vérité", (len(cl), len(fiche_or), cl["id_vrai"].nunique()))
+print("fiches avant, fiches d'or après, vérité :", (len(cl), len(fiche_or), cl["id_vrai"].nunique()))
 ```
 <!--sortie-->
 ```text
-NUM fiches avant, fiches d'or après, vérité (5000, 4198, 4200)
+fiches avant, fiches d'or après, vérité : (5000, 4198, 4200)
 ```
 
 Cinq mille fiches deviennent **4 198 personnes**, pour 4 200 en réalité : le nombre de clientes passe d'une valeur gonflée de 19 % à une valeur exacte à deux fiches près, qui correspondent aux homonymes fusionnés à tort. C'est le résultat concret de la réconciliation, que n'aurait jamais révélé un simple comptage des lignes du CRM.

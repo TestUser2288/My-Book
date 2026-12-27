@@ -43,7 +43,7 @@ Enregistrer le modèle dans un fichier, c'est le **sérialiser**. Trois familles
 |---|---|---|
 | **`pickle` / `joblib`** | immédiat, conserve tout le pipeline scikit-learn | Python seulement ; **lié aux versions** de scikit-learn et NumPy ; **charger un fichier non fiable exécute du code** |
 | **`skops`** | variante de `joblib` qui **refuse par défaut** les objets non déclarés sûrs | même dépendance aux versions |
-| **ONNX** | format ouvert, **indépendant du langage** ; un moteur d'exécution léger suffit (pas de scikit-learn en production) | seuls les opérations connues du format sont exportables ; la préparation des données doit être exportée aussi |
+| **ONNX** | format ouvert, **indépendant du langage** ; un moteur d'exécution léger suffit (pas de scikit-learn en production) | seules les opérations connues du format sont exportables ; la préparation des données doit être exportée aussi |
 
 Le danger du premier format mérite une démonstration, inoffensive ici. Lire un fichier `pickle`, c'est **exécuter** les instructions qu'il contient ; un attaquant qui peut vous faire charger un « modèle » peut donc faire exécuter ce qu'il veut. Voici un « modèle » qui se contente d'afficher un message au chargement :
 

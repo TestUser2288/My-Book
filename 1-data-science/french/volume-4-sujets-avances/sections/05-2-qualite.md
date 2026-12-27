@@ -15,21 +15,21 @@ sans_dbl = typ.drop_duplicates("id_commande")
 etapes.append(("Après retrait des doublons", sans_dbl["m"].sum()))
 motif = motif_rejet(sans_dbl, clients_connus, produits_connus)
 etapes.append(("Après retrait des lignes rejetées", sans_dbl.loc[motif.isna(), "m"].sum()))
-t = pd.DataFrame(etapes, columns=["étape", "CA (€)"]).round(2)
-t["écart (€)"] = t["CA (€)"].diff().fillna(0).round(2)
+t = pd.DataFrame(etapes, columns=["étape", "CA ($)"]).round(2)
+t["écart ($)"] = t["CA ($)"].diff().fillna(0).round(2)
 print(t.to_string(index=False))
-NUM("surestimation du CA par le calcul naïf (€, %)", (round(float(etapes[0][1] - etapes[2][1]), 2), round(float(100 * (etapes[0][1] / etapes[2][1] - 1)), 1)))
+print("surestimation du CA par le calcul naïf ($, %) :", (round(float(etapes[0][1] - etapes[2][1]), 2), round(float(100 * (etapes[0][1] / etapes[2][1] - 1)), 1)))
 ```
 <!--sortie-->
 ```text
-                            étape    CA (€)  écart (€)
+                            étape    CA ($)  écart ($)
        Calcul naïf, sans contrôle 987829.85       0.00
        Après retrait des doublons 903094.46  -84735.39
 Après retrait des lignes rejetées 893243.24   -9851.22
-NUM surestimation du CA par le calcul naïf (€, %) (94586.61, 10.6)
+surestimation du CA par le calcul naïf ($, %) : (94586.61, 10.6)
 ```
 
-Le calcul naïf **surestime** le chiffre d'affaires de 94 586,61 €, soit 10,6 %. Les doublons pèsent le plus lourd (84 735,39 €) : une commande exportée deux fois est comptée deux fois. Les lignes rejetées (9 851,22 €) agissent dans des sens variés : un client inconnu fait *monter* le total (la vente existe, mais on ne sait pas à qui), une quantité négative le fait *descendre* (c'est probablement un retour, mal saisi). **Aucune erreur ne se compense de façon fiable.** C'est pourquoi la qualité se traite par des règles explicites et non par un « ça doit à peu près s'équilibrer ».
+Le calcul naïf **surestime** le chiffre d'affaires de 94 586,61 \$, soit 10,6 %. Les doublons pèsent le plus lourd (84 735,39 \$) : une commande exportée deux fois est comptée deux fois. Les lignes rejetées (9 851,22 \$) agissent dans des sens variés : un client inconnu fait *monter* le total (la vente existe, mais on ne sait pas à qui), une quantité négative le fait *descendre* (c'est probablement un retour, mal saisi). **Aucune erreur ne se compense de façon fiable.** C'est pourquoi la qualité se traite par des règles explicites et non par un « ça doit à peu près s'équilibrer ».
 
 ### 5.2.2 Les dimensions de la qualité
 
@@ -76,7 +76,7 @@ bilan = pd.DataFrame([(d, r, g, int(m.sum()), round(100 * m.mean(), 2)) for d, r
 ```python hide-code
 print(bilan.to_string(index=False))
 viol = np.column_stack([m.to_numpy() for _, _, _, m in regles]).any(axis=1)
-NUM("lignes avec au moins une violation (nombre, %)", (int(viol.sum()), round(float(100 * viol.mean()), 1)))
+print("lignes avec au moins une violation (nombre, %) :", (int(viol.sum()), round(float(100 * viol.mean()), 1)))
 ```
 <!--sortie-->
 ```text
@@ -90,7 +90,7 @@ complétude        quantité renseignée bloquant         286      1.45
   validité             date dans 2025 bloquant           0      0.00
   validité      prix dans ]0 ; 1 000] bloquant           0      0.00
   validité               quantité ≥ 1 bloquant         226      1.15
-NUM lignes avec au moins une violation (nombre, %) (2482, 12.6)
+lignes avec au moins une violation (nombre, %) : (2482, 12.6)
 ```
 
 Trois constats. D'abord, **quatre règles seulement sont violées** : les cinq autres, à zéro, sont des garanties utiles (le système source ne produit ni prix négatif, ni date hors année, ni produit fantôme). Ensuite, l'**unicité** domine : 8,6 % de lignes sont des répétitions. Enfin, le total des lignes touchées est inférieur à la somme des taux, car **une ligne peut violer plusieurs règles** à la fois (un doublon avec une quantité vide, par exemple).
@@ -151,9 +151,7 @@ fig.tight_layout(); style.save(fig, "ch05-qualite-tableau.png")
 ```text
 figure : ch05-qualite-tableau.png
 ```
-```text
-figure : ch05-qualite-tableau.png
-```
+
 ![Tableau de bord de qualité : à gauche, le taux de violation de chaque règle (quatre règles violées, cinq à zéro) ; à droite, le taux global par mois, stable entre 12 et 14 % et sous le seuil d'alerte de 15 %.](figures/ch05-qualite-tableau.png)
 
 Le taux global est **stable**, entre 12 et 14 % chaque mois : le problème est **structurel** (la source produit toujours les mêmes défauts), et non un incident. Un pic isolé aurait raconté une autre histoire et déclenché l'alerte.
@@ -165,14 +163,14 @@ Avant d'écrire des règles, on **profile** : on regarde les valeurs les plus fr
 ```python hide-code
 inconnus = typ.loc[orpheline(typ, "id_client", clients_connus), "id_client"]
 print(inconnus.value_counts().rename("lignes").to_frame().to_string())
-NUM("identifiants distincts parmi les clients inconnus", int(inconnus.nunique()))
+print("identifiants distincts parmi les clients inconnus :", int(inconnus.nunique()))
 ```
 <!--sortie-->
 ```text
            lignes
 id_client        
 999999        359
-NUM identifiants distincts parmi les clients inconnus 1
+identifiants distincts parmi les clients inconnus : 1
 ```
 
 Les 359 lignes « orphelines » ne sont **pas** des clients mal saisis : elles portent **toutes le même identifiant**, 999999. C'est la **valeur par défaut de la caisse** quand la vente est faite sans compte client. La règle « client connu » était donc trop sévère sur le fond : ces ventes sont **réelles**, et les rejeter (comme au 5.1) retire du chiffre d'affaires légitime. La décision correcte dépend de la question posée : pour un **chiffre d'affaires**, on les garde avec un client « anonyme » ; pour une **analyse de fidélité**, on les exclut. Une règle de qualité n'est jamais purement technique, elle encode une **décision métier**.
@@ -183,7 +181,7 @@ Une seconde famille de contrôles est **statistique** : une valeur plausible dan
 mediane = typ.groupby("id_produit")["prix_unitaire"].transform("median")
 suspect = typ["prix_unitaire"] > 5 * mediane
 print(typ.loc[suspect, ["id_commande", "id_produit", "prix_unitaire"]].assign(mediane_produit=mediane[suspect].round(2)).head(5).to_string(index=False))
-NUM("prix suspects (nombre, %)", (int(suspect.sum()), round(float(100 * suspect.mean()), 2)))
+print("prix suspects (nombre, %) :", (int(suspect.sum()), round(float(100 * suspect.mean()), 2)))
 ```
 <!--sortie-->
 ```text
@@ -193,7 +191,7 @@ NUM("prix suspects (nombre, %)", (int(suspect.sum()), round(float(100 * suspect.
         2706       P047         161.12            28.23
        17725       P033         254.81            28.78
         9283       P047         150.95            28.23
-NUM prix suspects (nombre, %) (57, 0.29)
+prix suspects (nombre, %) : (57, 0.29)
 ```
 
 Ces 57 lignes (0,3 %) ne sont pas rejetées : elles sont **soumises à relecture**. C'est la différence entre une règle bloquante (la valeur est impossible) et un avertissement (la valeur est improbable).

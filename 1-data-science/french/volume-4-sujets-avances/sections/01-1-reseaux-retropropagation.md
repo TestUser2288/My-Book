@@ -179,7 +179,7 @@ Les bibliothèques (PyTorch, TensorFlow) font exactement ce calcul, sur des mill
 
 ### 1.1.6 Quand les gradients disparaissent (ou explosent)
 
-Dans la passe arrière, le signal d'erreur est **multiplié** à chaque couche par une dérivée d'activation et par un poids. Avec $L$ couches, il subit environ $L$ multiplications. Pour la sigmoïde, dont la dérivée vaut au plus $0{,}25$, le signal est au plus divisé par 4 à chaque couche : au bout de 10 couches, par plus d'un million. Les premières couches **n'apprennent presque plus** : c'est le problème des **gradients qui disparaissent** (*vanishing gradients*). À l'inverse, des poids trop grands les font **exploser**.
+Dans la passe arrière, le signal d'erreur est **multiplié** à chaque couche par une dérivée d'activation et par un poids. Avec $L$ couches, il subit environ $L$ multiplications. Pour la sigmoïde, dont la dérivée vaut au plus $0{,}25$, le signal est divisé par au moins 4 à chaque couche (sauf si de grands poids le compensent) : au bout de 10 couches, par plus d'un million. Les premières couches **n'apprennent presque plus** : c'est le problème des **gradients qui disparaissent** (*vanishing gradients*). À l'inverse, des poids trop grands les font **exploser**.
 
 ```python hide
 def profil(activation, L=10, largeur=128, init=None, graine_=0):
@@ -316,7 +316,7 @@ figure : ch01-surapprentissage.png
 | dropout (0,5) | 100,0 % | 90,1 % ± 0,3 |
 | arrêt précoce | 100,0 % | 89,0 % ± 0,2 |
 
-Le réseau sans régularisation apprend les 1 000 images par cœur (100,0 % en entraînement) mais n'en généralise que 89,1 %. Le **dropout** est ici la variante la plus utile : il gagne 1,0 point(s) de validation, soit nettement plus que l'écart-type entre graines (de l'ordre de 0,1 à 0,3 point). La décroissance des poids avec ce coefficient (0,01) **fait perdre** 0,8 point : un coefficient trop fort bride le réseau, et il faudrait le régler. L'arrêt précoce ne change rien de mesurable ici. Retenez deux choses : l'effet d'une régularisation dépend de son **réglage** et du problème, et il faut le **mesurer sur plusieurs graines** avant de proclamer qu'une astuce « marche ».
+Le réseau sans régularisation apprend les 1 000 images par cœur (100,0 % en entraînement) mais n'en généralise que 89,1 %. Le **dropout** est ici la variante la plus utile : il gagne 1,0 point de validation, soit nettement plus que l'écart-type entre graines (de l'ordre de 0,1 à 0,3 point). La décroissance des poids avec ce coefficient (0,01) **fait perdre** 0,8 point : un coefficient trop fort bride le réseau, et il faudrait le régler. L'arrêt précoce ne change rien de mesurable ici. Retenez deux choses : l'effet d'une régularisation dépend de son **réglage** et du problème, et il faut le **mesurer sur plusieurs graines** avant de proclamer qu'une astuce « marche ».
 
 ### 1.1.9 Ce que savent faire les réseaux, et ce qu'ils coûtent
 
@@ -358,7 +358,7 @@ NUM lgbm_test 0.9495
 | Boosting (LightGBM, 100 arbres) | 95,0 % |
 | Réseau dense 784-128-64-10 (109 386 paramètres) | 94,5 % |
 
-> ⚠️ **Le réseau ne « bat » pas le boosting ici.** Un perceptron multicouche entraîné sur 8 000 images obtient à peu près le score d'un boosting bien réglé. L'avantage du deep learning sur les images ne vient pas des couches *denses*, mais des couches **convolutives** de la section suivante, qui exploitent la structure de l'image. Un réseau dense traite les 784 pixels comme 784 colonnes indépendantes, comme le ferait un boosting.
+> ⚠️ **Le réseau ne « bat » pas le boosting ici.** Un perceptron multicouche entraîné sur 8 000 images obtient à peu près le score d'un boosting laissé à ses réglages par défaut. L'avantage du deep learning sur les images ne vient pas des couches *denses*, mais des couches **convolutives** de la section suivante, qui exploitent la structure de l'image. Un réseau dense traite les 784 pixels comme 784 colonnes indépendantes, comme le ferait un boosting.
 
 > ✅ **À retenir.**
 > - Un **neurone** = somme pondérée + activation ; une **couche** = un produit de matrices ; un réseau = des couches enchaînées ; son nombre de paramètres se compte à la main.

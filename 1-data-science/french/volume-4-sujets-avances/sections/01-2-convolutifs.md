@@ -186,7 +186,7 @@ Le remède le plus répandu est l'**augmentation de données** : on fabrique des
 Les réseaux convolutifs ont connu une succession d'architectures de plus en plus profondes. **LeNet** (1998), pour la reconnaissance de chiffres, ressemble beaucoup au réseau de cette section. **AlexNet** (2012) a remporté une compétition de reconnaissance d'images avec une marge si large qu'elle a lancé la vague actuelle : plus de couches, des ReLU, du dropout et des cartes graphiques. **VGG** (2014) a montré qu'empiler des filtres $3\times3$ suffit. **ResNet** (2015) a introduit les **connexions résiduelles** qui permettent d'entraîner des réseaux de plus de cent couches (nous le réutiliserons en 1.5). Les noms changent ; le principe reste celui de cette section : **des filtres locaux et partagés, empilés**.
 
 > ✅ **À retenir.**
-> - Un réseau dense ignore le voisinage des pixels et compte des centaines de milliers de poids ; un **réseau convolutif** exploite le caractère **local** et **répété** des motifs.
+> - Un réseau dense ignore le voisinage des pixels et compte plus de cent mille poids ; un **réseau convolutif** exploite le caractère **local** et **répété** des motifs.
 > - Une convolution fait glisser un filtre ; la taille de sortie vaut $\lfloor(n+2p-k)/s\rfloor+1$ ; le **pooling** résume et apporte une tolérance aux petits décalages.
 > - Le **partage des paramètres** réduit drastiquement leur nombre ; empiler les couches élargit le **champ réceptif**.
 > - Le suivi des **formes** à chaque couche est le premier outil de débogage.

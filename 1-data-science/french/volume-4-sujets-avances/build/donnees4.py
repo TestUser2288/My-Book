@@ -8,7 +8,7 @@ avis_clients.csv (8 000 avis, en français ; ~6 % en anglais, ~3 % quasi vides)
     id_avis, categorie (A à D), canal (Boutique/Site/Réseaux), note (1 à 5), sujet (livraison/qualite/prix/service/emballage),
     texte. La note pilote le ton du texte, avec ~8 % de désaccords (étiquettes bruitées), des négations (« pas mal du tout »),
     des fautes de frappe, quelques emojis.
-ventes_quotidiennes.csv (1 096 jours, 2023-2025 ; 2024 est bissextile) : date, ventes (€), promo (0/1), jour_semaine, mois ;
+ventes_quotidiennes.csv (1 096 jours, 2023-2025 ; 2024 est bissextile) : date, ventes ($), promo (0/1), jour_semaine, mois ;
     tendance + saisonnalité hebdomadaire et annuelle (pic de décembre) + promotions + bruit.
 clients_ml.csv : copie du fichier du volume III (12 000 clients, cible churn_90j), pour la partie « mise en production ».
 sources/ (ingénierie des données) : exports « bruts » volontairement sales :
