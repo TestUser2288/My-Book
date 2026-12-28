@@ -53,9 +53,9 @@ pf = pd.DataFrame({"pd": np.clip(pd_hat, 0.0003, 0.60),
 pf["k"] = k_detail(pf["pd"], LGD)
 pf["rwa"] = 12.5 * pf["k"] * pf["ead"]
 EAD = pf["ead"].sum()
-print("prêts :", len(pf), "| EAD (M€) :", round(EAD / 1e6, 1), "| PD moyenne :", round(pf["pd"].mean(), 4), "| LGD :", LGD)
+print("prêts :", len(pf), "| EAD (M$) :", round(EAD / 1e6, 1), "| PD moyenne :", round(pf["pd"].mean(), 4), "| LGD :", LGD)
 ```
 <!--sortie-->
 ```text
-prêts : 20000 | EAD (M€) : 135.5 | PD moyenne : 0.0582 | LGD : 0.46
+prêts : 20000 | EAD (M$) : 135.5 | PD moyenne : 0.0582 | LGD : 0.46
 ```

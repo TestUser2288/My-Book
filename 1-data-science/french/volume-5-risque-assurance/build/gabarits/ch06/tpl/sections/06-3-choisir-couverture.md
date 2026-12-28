@@ -11,46 +11,46 @@ Pour comparer des programmes, il faut un **modèle du résultat annuel** de la c
 - la prime d'origine $P$ est fixée pour que la sinistralité attendue soit de **70 %** de $P$, les frais de **25 %** et la marge attendue de **5 %** ;
 - le résultat annuel brut est $R=0{,}75\,P-S$, où $S$ est la charge annuelle brute.
 
-Nous mesurons un programme par quatre grandeurs : la **moyenne** et l'**écart-type** du résultat, la **probabilité de ruine** (un résultat inférieur à $-C_0$ avec un capital de départ $C_0=8$ M€), et la **perte inattendue** $K=E[R]-q_{0{,}5\,\%}(R)$, le capital qu'il faut détenir pour absorber une année à 1 chance sur 200. $K$ est une version simplifiée du capital réglementaire (VaR à 99,5 % sur un an, section 4.2) ; la VaR et l'*expected shortfall* sont détaillées en section 3.1.
+Nous mesurons un programme par quatre grandeurs : la **moyenne** et l'**écart-type** du résultat, la **probabilité de ruine** (un résultat inférieur à $-C_0$ avec un capital de départ $C_0=8$ M\$), et la **perte inattendue** $K=E[R]-q_{0{,}5\,\%}(R)$, le capital qu'il faut détenir pour absorber une année à 1 chance sur 200. $K$ est une version simplifiée du capital réglementaire (VaR à 99,5 % sur un an, section 4.2) ; la VaR et l'*expected shortfall* sont détaillées en section 3.1.
 
 ```python
 simu = O.simuler(N=20000, seed=2026)          # 20 000 années au niveau d'exposition 2025
 prime = simu["brute"].mean() / 0.70           # sinistres 70 %, frais 25 %, marge 5 %
 resultat_brut = 0.75 * prime - simu["brute"]  # prime nette de frais, moins les sinistres
 K0 = resultat_brut.mean() - np.percentile(resultat_brut, 0.5)
-print(f"prime {prime/1e6:.1f} M€  résultat moyen {resultat_brut.mean()/1e6:.2f}  écart-type {resultat_brut.std()/1e6:.2f}  K {K0/1e6:.1f}")
+print(f"prime {prime/1e6:.1f} M$  résultat moyen {resultat_brut.mean()/1e6:.2f}  écart-type {resultat_brut.std()/1e6:.2f}  K {K0/1e6:.1f}")
 ```
 
-La prime d'origine est de {{prime|M1}} M€ ; le résultat moyen est de {{r0_moy|M2}} M€ (5 % de la prime), avec un écart-type de {{r0_sd|M2}} M€, soit **plus de deux fois le résultat attendu** : une année sur trois environ est déficitaire. Une année sur 200, le résultat tombe à {{r0_q|M1}} M€ : $K={{k0|M1}}$ M€. Avec un capital de 8 M€, la probabilité de ruine à un an vaut {{ruine0|pc1}} %.
+La prime d'origine est de {{prime|M1}} M\$ ; le résultat moyen est de {{r0_moy|M2}} M\$ (5 % de la prime), avec un écart-type de {{r0_sd|M2}} M\$, soit **plus de deux fois le résultat attendu** : une année sur trois environ est déficitaire. Une année sur 200, le résultat tombe à {{r0_q|M1}} M\$ : $K={{k0|M1m}}$ M\$. Avec un capital de 8 M\$, la probabilité de ruine à un an vaut {{ruine0|pc1}} %.
 
-> ⚠️ **Limites du modèle.** Les sinistres sont tirés **parmi ceux déjà observés** : une année simulée ne peut pas contenir un sinistre plus gros que le plus gros observé ({{vmax|int}} €). La queue est donc **tronquée**, et les capitaux ci-dessous sont des **minima**. Nous ne simulons pas non plus d'événement catastrophique dans cette étape (il fait l'objet de 6.3.3).
+> ⚠️ **Limites du modèle.** Les sinistres sont tirés **parmi ceux déjà observés** : une année simulée ne peut pas contenir un sinistre plus gros que le plus gros observé ({{vmax|int}} \$). La queue est donc **tronquée**, et les capitaux ci-dessous sont des **minima**. Nous ne simulons pas non plus d'événement catastrophique dans cette étape (il fait l'objet de 6.3.3).
 
 ### 6.3.2 Comparer des programmes
 
 Cinq programmes sont comparés au cas sans réassurance. Les prix sont des **hypothèses d'exemple**, pas des cotations : pour les excédents de sinistre, la prime est l'espérance simulée des récupérations multipliée par $1+$ un chargement ; pour la quote-part, la prime cédée est 20 % de $P$ et la commission de cession est de 25 % de la prime cédée (elle couvre les frais, cf. 6.1.2).
 
-| Programme | Chargement | Coût annuel | Écart-type | $K$ | Capital économisé | Coût par € économisé | Ruine à 8 M€ |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Aucun | | | {{sd_aucune|M2}} M€ | {{k_aucune|M2}} M€ | | | {{ru_aucune|pc1}} % |
-| XL 0,5 M€ xs 0,5 M€ | 30 % | {{cout_xl05|M2}} M€ | {{sd_xl05|M2}} M€ | {{k_xl05|M2}} M€ | {{dk_xl05|M2}} M€ | {{rat_xl05|2}} | {{ru_xl05|pc1}} % |
-| XL 1 M€ xs 1 M€ | 35 % | {{cout_xl1|M2}} M€ | {{sd_xl1|M2}} M€ | {{k_xl1|M2}} M€ | {{dk_xl1|M2}} M€ | {{rat_xl1|2}} | {{ru_xl1|pc1}} % |
-| XL 2 M€ xs 2 M€ | 50 % | {{cout_xl2|M2}} M€ | {{sd_xl2|M2}} M€ | {{k_xl2|M2}} M€ | {{dk_xl2|M2}} M€ | {{rat_xl2|2}} | {{ru_xl2|pc1}} % |
-| Quote-part 20 % | commission 25 % | {{cout_qp|M2}} M€ | {{sd_qp|M2}} M€ | {{k_qp|M2}} M€ | {{dk_qp|M2}} M€ | {{rat_qp|2}} | {{ru_qp|pc1}} % |
-| Stop-loss 10 M€ xs 38 M€ | 40 % | {{cout_sl|M2}} M€ | {{sd_sl|M2}} M€ | {{k_sl|M2}} M€ | {{dk_sl|M2}} M€ | {{rat_sl|3}} | {{ru_sl|pc1}} % |
+| Programme | Chargement | Coût annuel | Écart-type | $K$ | Capital économisé | Coût par \$ économisé | Ruine à 8 M\$ |
+|------------------------|-------------:|-----------:|-----------:|-----------:|------------:|------------:|---------:|
+| Aucun | | | {{sd_aucune|M2}} M\$ | {{k_aucune|M2}} M\$ | | | {{ru_aucune|pc1}} % |
+| XL 0,5 M\$ xs 0,5 M\$ | 30 % | {{cout_xl05|M2}} M\$ | {{sd_xl05|M2}} M\$ | {{k_xl05|M2}} M\$ | {{dk_xl05|M2}} M\$ | {{rat_xl05|2}} | {{ru_xl05|pc1}} % |
+| XL 1 M\$ xs 1 M\$ | 35 % | {{cout_xl1|M2}} M\$ | {{sd_xl1|M2}} M\$ | {{k_xl1|M2}} M\$ | {{dk_xl1|M2}} M\$ | {{rat_xl1|2}} | {{ru_xl1|pc1}} % |
+| XL 2 M\$ xs 2 M\$ | 50 % | {{cout_xl2|M2}} M\$ | {{sd_xl2|M2}} M\$ | {{k_xl2|M2}} M\$ | {{dk_xl2|M2}} M\$ | {{rat_xl2|2}} | {{ru_xl2|pc1}} % |
+| Quote-part 20 % | commission 25 % | {{cout_qp|M2}} M\$ | {{sd_qp|M2}} M\$ | {{k_qp|M2}} M\$ | {{dk_qp|M2}} M\$ | {{rat_qp|2}} | {{ru_qp|pc1}} % |
+| Stop-loss 10 M\$ xs 38 M\$ | 40 % | {{cout_sl|M2}} M\$ | {{sd_sl|M2}} M\$ | {{k_sl|M2}} M\$ | {{dk_sl|M2}} M\$ | {{rat_sl|3}} | {{ru_sl|pc1}} % |
 
-Le **coût annuel** est la prime payée moins les récupérations attendues : c'est la **marge du réassureur**, ce que la cédante abandonne en moyenne pour réduire son risque. Le **coût par euro économisé** divise ce coût par le capital libéré ($K$ sans réassurance moins $K$ avec).
+Le **coût annuel** est la prime payée moins les récupérations attendues : c'est la **marge du réassureur**, ce que la cédante abandonne en moyenne pour réduire son risque. Le **coût par dollar économisé** divise ce coût par le capital libéré ($K$ sans réassurance moins $K$ avec).
 
 ![À gauche, la distribution du résultat annuel sans réassurance et avec trois programmes. À droite, le coût de chaque programme et le capital qu'il économise ; la droite en pointillé marque le point d'équilibre pour un coût du capital de 8 %.](figures/ch06-programmes.png)
 
 La lecture est instructive.
 
-**Les tranches « de travail » coûtent cher pour ce qu'elles font.** « 0,5 M€ xs 0,5 M€ » est touchée une quinzaine de fois par an : la cédante paie une prime de {{prem_xl05|M1}} M€ pour récupérer {{rec_xl05|M1}} M€ en moyenne, c'est-à-dire un échange presque certain d'argent contre de l'argent, **moins** un chargement de {{cout_xl05|M2}} M€. Elle libère {{dk_xl05|M1}} M€ de capital, soit {{rat_xl05|2}} € de coût par euro économisé.
+**Les tranches « de travail » coûtent cher pour ce qu'elles font.** « 0,5 M\$ xs 0,5 M\$ » est touchée une quinzaine de fois par an : la cédante paie une prime de {{prem_xl05|M1}} M\$ pour récupérer {{rec_xl05|M1}} M\$ en moyenne, c'est-à-dire un échange presque certain d'argent contre de l'argent, **moins** un chargement de {{cout_xl05|M2}} M\$. Elle libère {{dk_xl05|M1}} M\$ de capital, soit {{rat_xl05|2}} \$ de coût par dollar économisé.
 
-**La quote-part est la moins chère des protections « générales »**, parce que la commission de cession de 25 % rembourse exactement les frais de la cédante : le coût ne vient que de l'écart entre la marge de la cédante et celle du réassureur. Elle réduit le risque dans la même proportion que la cession (20 %), mais ne cible pas la queue.
+**La quote-part est la moins chère des protections « générales »**, parce que la commission de cession de 25 % rembourse exactement les frais de la cédante : le coût se réduit à la part de la marge attendue que la cédante abandonne au réassureur (20 % de {{r0_moy|M2}} M\$, soit {{cout_qp|M2}} M\$). Elle réduit le risque dans la même proportion que la cession (20 %), mais ne cible pas la queue.
 
-**Le stop-loss est de loin le plus efficace par euro**, parce qu'il ne protège que l'extrême (il se déclenche dans {{p_sl|pc1}} % des années), exactement là où se situe $K$. Mais il est aussi le plus **fragile** : son prix repose sur la queue de la distribution, que nous connaissons le moins bien (6.2.4), et un réassureur le vend rarement à un chargement aussi bas que les 40 % supposés.
+**Le stop-loss est de loin le plus efficace par dollar**, parce qu'il ne protège que l'extrême (il se déclenche dans {{p_sl|pc1}} % des années), exactement là où se situe $K$. Mais il est aussi le plus **fragile** : son prix repose sur la queue de la distribution, que nous connaissons le moins bien (6.2.4), et un réassureur le vend rarement à un chargement aussi bas que les 40 % supposés.
 
-Les écarts entre programmes voisins doivent être lus avec prudence. Avec 20 000 années simulées, le quantile à 0,5 % repose sur 100 années ; son erreur-type, estimée par bootstrap, est de {{se_q|M2}} M€. Une différence de $K$ de quelques dixièmes de M€ n'est pas significative.
+Les écarts entre programmes voisins doivent être lus avec prudence. Avec 20 000 années simulées, le quantile à 0,5 % repose sur 100 années ; son erreur-type, estimée par bootstrap, est de {{se_q|M2}} M\$. Une différence de $K$ de quelques dixièmes de M\$ n'est pas significative.
 
 ```python hide
 simu = O.simuler(N=20000, seed=2026)
@@ -84,7 +84,7 @@ rec_sl = O.tranche(brute, 38e6, 10e6)
 programmes["stop-loss"] = evalue("sl", rec_sl, 1.4 * rec_sl.mean())
 NUM("p_sl", (rec_sl > 0).mean())
 NUM("sd_aucune", resultat_brut.std()); NUM("k_aucune", K0); NUM("ru_aucune", (resultat_brut < -C0).mean())
-# vérifications de la lecture : le stop-loss est le moins cher par euro, les tranches de travail les plus chères
+# vérifications de la lecture : le stop-loss est le moins cher par dollar, les tranches de travail les plus chères
 rats = {k: v[1] / v[2] for k, v in programmes.items()}
 assert min(rats, key=rats.get) == "stop-loss" and max(rats, key=rats.get).startswith("XL 0,5")
 # chargement d'équilibre : coût = 8 % du capital libéré
@@ -96,7 +96,7 @@ O.fig_programmes(resultat_brut, programmes)
 
 #### Combien faudrait-il que la protection coûte ?
 
-Si la cédante raisonne **uniquement** en coût du capital (un euro de capital immobilisé lui coûte 8 % par an), une protection vaut son prix quand $\text{coût}\le 8\,\%\times\text{capital libéré}$. Pour les trois excédents de sinistre, cela correspond à des chargements d'**équilibre** de {{be_xl05|pc0}} %, {{be_xl1|pc0}} % et {{be_xl2|pc0}} % de la prime pure, très inférieurs aux chargements supposés (30 %, 35 %, 50 %). **Au seul coût du capital, ces tranches ne se paient pas.** Alors pourquoi en acheter ?
+Si la cédante raisonne **uniquement** en coût du capital (un dollar de capital immobilisé lui coûte 8 % par an), une protection vaut son prix quand $\text{coût}\le 8\,\%\times\text{capital libéré}$. Pour les trois excédents de sinistre, cela correspond à des chargements d'**équilibre** de {{be_xl05|pc0}} %, {{be_xl1|pc0}} % et {{be_xl2|pc0}} % de la prime pure, très inférieurs aux chargements supposés (30 %, 35 %, 50 %). **Au seul coût du capital, ces tranches ne se paient pas.** Alors pourquoi en acheter ?
 
 Parce que le coût du capital n'est pas la seule raison. La cédante achète aussi :
 
@@ -106,21 +106,21 @@ Parce que le coût du capital n'est pas la seule raison. La cédante achète aus
 
 > 💡 **Un programme se juge sur un tableau, pas sur un chiffre.** Le coût, la volatilité, le capital, la ruine : on regarde les quatre, et l'on décide selon ce qui contraint réellement la cédante. Un programme qui économise beaucoup de capital pour un coût élevé n'est « bon » que si le capital est effectivement rare.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : application 6.9 et exercices 6.9 à 6.12.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : application 6.9 et exercices 6.11 et 6.12.
 
 ### 6.3.3 Et la catastrophe ?
 
-Ajoutons maintenant la perte annuelle liée aux événements catastrophiques. Nous la tirons de **trois façons**, que nous avons déjà rencontrées en 6.2.5 : par tirage avec remise parmi les 40 années **observées**, par la loi de **Pareto ajustée** ($\hat\alpha={{alpha_hat|2}}$), et sous la **vérité** ($\alpha=1{,}11$).
+Ajoutons maintenant la perte annuelle liée aux événements catastrophiques. Nous la tirons de **trois façons**, que nous avons déjà rencontrées en 6.2.5 : par tirage avec remise parmi les 40 années **observées**, par la loi de **Pareto ajustée** ($\hat\alpha={{alpha_hat|2m}}$), et sous la **vérité** ($\alpha=1{,}11$).
 
-Le réassureur propose une **tour** de trois tranches : 5 M€ xs 5 M€, 10 M€ xs 10 M€ et 20 M€ xs 20 M€, qui couvre les pertes d'événement jusqu'à 40 M€. Nous supposons que son prix vaut **1,5 fois l'espérance sous la vérité** (le réassureur dispose de modèles de catastrophe) : {{tour_prime|M2}} M€ par an. La cédante, elle, juge l'intérêt de la tour avec **son** modèle de la catastrophe.
+Le réassureur propose une **tour** de trois tranches : 5 M\$ xs 5 M\$, 10 M\$ xs 10 M\$ et 20 M\$ xs 20 M\$, qui couvre les pertes d'événement jusqu'à 40 M\$. Nous supposons que son prix vaut **1,5 fois l'espérance sous la vérité** (le réassureur dispose de modèles de catastrophe) : {{tour_prime|M2}} M\$ par an. La cédante, elle, juge l'intérêt de la tour avec **son** modèle de la catastrophe.
 
-| Vue de la cédante sur la catastrophe | Perte cat. moyenne | Perte cat. à 99,5 % | $K$ sans tour | $K$ avec tour | Capital économisé | Coût par € économisé |
-|---|---:|---:|---:|---:|---:|---:|
-| Années observées (rééchantillonnage) | {{ec_obs|M1}} M€ | {{qc_obs|M1}} M€ | {{kb_obs|M1}} M€ | {{kn_obs|M1}} M€ | {{dk_obs|M1}} M€ | {{rt_obs|2}} |
-| Pareto ajusté | {{ec_par|M1}} M€ | {{qc_par|M1}} M€ | {{kb_par|M1}} M€ | {{kn_par|M1}} M€ | {{dk_par|M1}} M€ | {{rt_par|2}} |
-| **Vérité programmée** | {{ec_vrai|M1}} M€ | {{qc_vrai|M1}} M€ | {{kb_vrai|M1}} M€ | {{kn_vrai|M1}} M€ | {{dk_vrai|M1}} M€ | {{rt_vrai|2}} |
+| Vue de la cédante sur la catastrophe | Perte cat. moyenne | Perte cat. à 99,5 % | $K$ sans tour | $K$ avec tour | Capital économisé | Coût par \$ économisé |
+|------------------------------|-----------:|-----------:|-----------:|-----------:|------------:|------------:|
+| Années observées (rééchantillonnage) | {{ec_obs|M1}} M\$ | {{qc_obs|M1}} M\$ | {{kb_obs|M1}} M\$ | {{kn_obs|M1}} M\$ | {{dk_obs|M1}} M\$ | {{rt_obs|2}} |
+| Pareto ajusté | {{ec_par|M1}} M\$ | {{qc_par|M1}} M\$ | {{kb_par|M1}} M\$ | {{kn_par|M1}} M\$ | {{dk_par|M1}} M\$ | {{rt_par|2}} |
+| **Vérité programmée** | {{ec_vrai|M1}} M\$ | {{qc_vrai|M1}} M\$ | {{kb_vrai|M1}} M\$ | {{kn_vrai|M1}} M\$ | {{dk_vrai|M1}} M\$ | {{rt_vrai|2}} |
 
-Trois constats. D'abord, la **catastrophe domine tout** : avec elle, $K$ passe de {{k0|M1}} M€ à {{kb_obs|M1}} M€ dès la vue la plus optimiste, soit presque le niveau de la prime ({{prime|M1}} M€) : la cédante de l'exemple **ne peut pas porter** ce risque sans réassurance. Ensuite, **la vue de la cédante change la valeur de la tour** : avec les seules années observées, la tour semble coûter {{rt_obs|2}} € par euro de capital libéré ; avec la vérité, {{rt_vrai|2}} €. Les données courtes rendent la protection **moins attrayante qu'elle ne l'est**, parce qu'elles sous-estiment la queue (6.2.5). Enfin, même avec une tour jusqu'à 40 M€, le capital restant est de {{kn_vrai|M1}} M€ sous la vérité : **au-delà de 40 M€, la cédante porte tout**, et un seul événement de 100 M€ suffit à ruiner le portefeuille. Une tour se dimensionne sur ce que l'on est prêt à perdre, pas sur ce que les données montrent.
+Trois constats. D'abord, la **catastrophe domine tout** : avec elle, $K$ passe de {{k0|M1}} M\$ à {{kb_obs|M1}} M\$ dès la vue la plus optimiste, soit presque le niveau de la prime ({{prime|M1}} M\$) : la cédante de l'exemple **ne peut pas porter** ce risque sans réassurance. Ensuite, **la vue de la cédante change la valeur de la tour** : avec les seules années observées, la tour semble coûter {{rt_obs|2}} \$ par dollar de capital libéré ; avec la vérité, {{rt_vrai|2}} \$. Les données courtes rendent la protection **moins attrayante qu'elle ne l'est**, parce qu'elles sous-estiment la queue (6.2.5). Enfin, même avec une tour jusqu'à 40 M\$, le capital restant est de {{kn_vrai|M1}} M\$ sous la vérité : **au-delà de 40 M\$, la cédante porte tout**, et un seul événement de 100 M\$ suffit à ruiner le portefeuille. Une tour se dimensionne sur ce que l'on est prêt à perdre, pas sur ce que les données montrent.
 
 ```python hide
 alpha_c, p_c = O.pareto_cat(cat)
@@ -150,7 +150,7 @@ La réassurance déplace le risque ; elle ne le supprime pas. Trois fragilités 
 
 Une créance sur un réassureur n'a de valeur que si celui-ci paie. Simulons le **stop-loss** du tableau précédent dans trois mondes : un réassureur **toujours solvable** ; un réassureur qui fait défaut avec une probabilité de {{pd_ind|pc1}} % par an, **indépendamment** des sinistres, et ne paie alors que la moitié des récupérations ; et un réassureur qui fait défaut avec une probabilité de 10 % **précisément les années où la charge brute dépasse son 99ᵉ centile** (un défaut lié à un événement majeur, qui frappe souvent plusieurs cédantes à la fois).
 
-| Monde | Probabilité de ruine à 8 M€ |
+| Monde | Probabilité de ruine à 8 M\$ |
 |---|---:|
 | Aucune réassurance | {{ru_aucune|pc2}} % |
 | Réassureur toujours solvable | {{ru_parfait|pc2}} % |
@@ -161,14 +161,14 @@ Un défaut **indépendant** change peu le résultat (la ruine reste proche de {{
 
 #### L'épuisement de la garantie
 
-Revenons à la tranche « 2 M€ xs 2 M€ ». Si on la vend avec une **réintégration** (plafond annuel de 4 M€, soit deux portées), la charge annuelle de la tranche atteint ce plafond dans {{p_epuis|pc1}} % des années. Sans réintégration (plafond de 2 M€), la garantie s'épuise dans {{p_epuis1|pc1}} % des années, et **la part des pertes attendues qui n'est pas couverte** vaut {{part_nc1|pc0}} % de l'espérance : le plafond annuel retire du prix de la tranche ce qu'il retire de la couverture.
+Revenons à la tranche « 2 M\$ xs 2 M\$ ». Si on la vend avec une **réintégration** (plafond annuel de 4 M\$, soit deux portées), la charge annuelle de la tranche atteint ce plafond dans {{p_epuis|pc1}} % des années. Sans réintégration (plafond de 2 M\$), la garantie s'épuise dans {{p_epuis1|pc1}} % des années, et **la part des pertes attendues qui n'est pas couverte** vaut {{part_nc1|pc0}} % de l'espérance : le plafond annuel retire du prix de la tranche ce qu'il retire de la couverture.
 
 #### Le prix trop bas
 
 Une offre de réassurance moins chère que les autres peut être une bonne affaire ou un risque caché. Les points de contrôle sont toujours les mêmes :
 
 > ⚠️ **Quand le prix est trop beau, cherchez où le risque est passé.**
-> 1. **Un plafond annuel trop bas** : sans réintégration, la tranche « 2 M€ xs 2 M€ » ne couvre que {{cov_nc1|pc0}} % de l'espérance de pertes ; comparez son prix à celui d'une tranche réintégrable.
+> 1. **Un plafond annuel trop bas** : sans réintégration, la tranche « 2 M\$ xs 2 M\$ » ne couvre que {{cov_nc1|pc0}} % de l'espérance de pertes ; comparez son prix à celui d'une tranche réintégrable.
 > 2. **Une définition étroite de l'événement** (durée trop courte, zone restreinte) : la tranche ne se déclenche pas quand la cédante en a besoin.
 > 3. **Des exclusions** non chiffrées, qui retirent du champ les scénarios coûteux.
 > 4. **Une notation faible** du réassureur, ou un portefeuille de réassureurs trop concentré : le risque de contrepartie.
@@ -195,7 +195,7 @@ NUM("part_nc2", 1 - np.minimum(ch2, 4e6).mean() / ch2.mean())
 > 🧭 **En pratique : choisir une couverture.**
 > 1. **Formuler ce qui contraint** : ratio de solvabilité, probabilité de ruine acceptable, volatilité du résultat, capacité de souscription. Sans contrainte claire, le coût du capital seul conclut presque toujours « ne pas réassurer ».
 > 2. **Modéliser la charge annuelle brute** (fréquence × sévérité, catastrophes à part) et dire ce que le modèle ne sait pas faire (queue tronquée, peu d'observations).
-> 3. **Chiffrer chaque programme** : coût attendu, écart-type, capital économisé, ruine, **coût par euro de capital économisé**.
+> 3. **Chiffrer chaque programme** : coût attendu, écart-type, capital économisé, ruine, **coût par dollar de capital économisé**.
 > 4. **Éprouver la sensibilité** : à la queue (vue observée contre ajustée), au chargement, au seuil, à l'exposition future.
 > 5. **Regarder la contrepartie** : notation, concentration, corrélation avec les sinistres.
 > 6. **Lire les clauses** : priorité par rapport au capital (si la priorité dépasse ce que le capital peut absorber, la cédante est ruinée avant que la garantie ne joue), plafonds, réintégrations, définitions.
@@ -203,4 +203,4 @@ NUM("part_nc2", 1 - np.minimum(ch2, 4e6).mean() / ch2.mean())
 
 > ✅ **À retenir.** Un programme de réassurance se juge sur **quatre axes** : coût, volatilité, capital, contrainte. Au seul coût du capital, les tranches basses se paient rarement ; la réassurance vaut par la **contrainte** qu'elle permet de tenir. Les données courtes **sous-estiment la queue** : la valeur de la protection catastrophe est plus grande que ne le disent les observations. Un réassureur est une **contrepartie** (surtout si son défaut est corrélé aux sinistres), et un plafond annuel bas retire à la couverture ce qu'il retire au prix.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : applications 6.9 et 6.10, exercices 6.9 à 6.12.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : applications 6.9 et 6.10, exercices 6.11 et 6.12.

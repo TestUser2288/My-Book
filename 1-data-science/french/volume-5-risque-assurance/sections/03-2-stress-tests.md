@@ -10,20 +10,20 @@ Un bon scénario obéit à quatre critères : il est **plausible** (on peut raco
 
 ### 3.2.2 Les sensibilités : un choc, un facteur
 
-La forme la plus simple de stress est l'**analyse de sensibilité** : on fait varier **un seul** facteur de risque et l'on mesure la perte. Pour notre portefeuille de 100 M€, la perte pour une baisse de 10 % de chaque actif pris isolément est proportionnelle à son poids : 3,5 M€ pour les actions A, 1,5 M€ pour les actions B, 3 M€ pour les obligations, 1 M€ pour l'immobilier et 1 M€ pour les matières premières. Le résultat se lit en une seconde, ce qui fait son intérêt, mais il est **incohérent** : dans la réalité, les actifs ne bougent pas un par un.
+La forme la plus simple de stress est l'**analyse de sensibilité** : on fait varier **un seul** facteur de risque et l'on mesure la perte. Pour notre portefeuille de 100 M\$, la perte pour une baisse de 10 % de chaque actif pris isolément est proportionnelle à son poids : 3,5 M\$ pour les actions A, 1,5 M\$ pour les actions B, 3 M\$ pour les obligations, 1 M\$ pour l'immobilier et 1 M\$ pour les matières premières. Le résultat se lit en une seconde, ce qui fait son intérêt, mais il est **incohérent** : dans la réalité, les actifs ne bougent pas un par un.
 
 Un scénario *hypothétique* construit à la main fait bouger tous les facteurs ensemble. Prenons un « krach actions » : actions A −30 %, actions B −35 %, immobilier coté −20 %, matières premières −25 %, et des obligations qui **montent** de 3 % (fuite vers la qualité). La perte est la somme pondérée des chocs :
 
-| Actif | Montant | Choc | Perte (M€) |
+| Actif | Montant | Choc | Perte (M\$) |
 |---|---|---|---|
-| Actions A | 35 M€ | −30 % | 10,50 |
-| Actions B | 15 M€ | −35 % | 5,25 |
-| Obligations | 30 M€ | +3 % | −0,90 |
-| Immobilier coté | 10 M€ | −20 % | 2,00 |
-| Matières premières | 10 M€ | −25 % | 2,50 |
-| **Total** | **100 M€** | | **19,35** |
+| Actions A | 35 M\$ | −30 % | 10,50 |
+| Actions B | 15 M\$ | −35 % | 5,25 |
+| Obligations | 30 M\$ | +3 % | −0,90 |
+| Immobilier coté | 10 M\$ | −20 % | 2,00 |
+| Matières premières | 10 M\$ | −25 % | 2,50 |
+| **Total** | **100 M\$** | | **19,35** |
 
-La perte totale est de 19,35 M€, soit 19,4 % du portefeuille : environ 9 fois la VaR historique à 99 % d'un jour (2,04 M€). Ce rapport n'a rien d'alarmant ou de rassurant en soi : il rappelle que la VaR et le scénario ne mesurent pas la même chose, l'une un jour ordinaire sévère, l'autre une crise.
+La perte totale est de 19,35 M\$, soit 19,4 % du portefeuille : environ 9 fois la VaR historique à 99 % d'un jour (2,04 M\$). Ce rapport n'a rien d'alarmant ou de rassurant en soi : il rappelle que la VaR et le scénario ne mesurent pas la même chose, l'une un jour ordinaire sévère, l'autre une crise.
 
 ```python hide
 montants = np.array([35, 15, 30, 10, 10])
@@ -43,7 +43,7 @@ NUM krach_vs_var 9
 
 ### 3.2.3 Les scénarios historiques
 
-Un **scénario historique** rejoue un épisode réel sur le portefeuille actuel. Il a l'immense avantage de la cohérence (les chocs se sont réellement produits ensemble) et de la crédibilité (« cela est arrivé »). Dans nos données, l'épisode le pire est la fenêtre de **dix jours consécutifs** dont la perte cumulée est la plus forte : 17,8 M€, atteinte en fenêtre terminée le 30/06/2020. À titre de comparaison, la VaR à 99 % sur dix jours obtenue par la règle de la racine (section 3.1.6) est de 6,46 M€ : le pire épisode observé coûte **2,8 fois** plus. Rien d'anormal : cet épisode se situe en régime de stress, que la VaR calibrée sur toute l'histoire dilue.
+Un **scénario historique** rejoue un épisode réel sur le portefeuille actuel. Il a l'immense avantage de la cohérence (les chocs se sont réellement produits ensemble) et de la crédibilité (« cela est arrivé »). Dans nos données, l'épisode le pire est la fenêtre de **dix jours consécutifs** dont la perte cumulée est la plus forte : 17,8 M\$, atteinte en fenêtre terminée le 30/06/2020. À titre de comparaison, la VaR à 99 % sur dix jours obtenue par la règle de la racine (section 3.1.6) est de 6,46 M\$ : le pire épisode observé coûte **2,8 fois** plus. Rien d'anormal : cet épisode se situe en régime de stress, que la VaR calibrée sur toute l'histoire dilue.
 
 ```python hide
 S10 = pd.Series(L, index=r.index).rolling(10).sum()
@@ -65,7 +65,7 @@ Un scénario historique a deux limites. Il suppose que le **portefeuille d'aujou
 
 Pour la banque, le stress test le plus important relie l'**économie** aux **défauts** de son portefeuille de crédits. La démarche standard comporte trois étapes : estimer un modèle statistique entre les variables macroéconomiques et le taux de défaut, construire des trajectoires macroéconomiques (de base, adverse, sévère), puis en déduire des pertes.
 
-Nos données donnent 80 trimestres de croissance du PIB, de chômage, de variation des prix de l'immobilier et de taux de défaut annualisé du portefeuille, avec une récession entre les trimestres 48 et 54. Un taux de défaut est une proportion, comprise entre 0 et 1 : on modélise donc sa **transformation logit**, $\ln\dfrac{p}{1-p}$, par une régression linéaire des trois variables (comme pour la régression logistique, volume II, section 2.2). Un appel suffit.
+Nos données donnent 80 trimestres de croissance du PIB, de chômage, de variation des prix de l'immobilier et de taux de défaut annualisé du portefeuille, avec une récession entre les trimestres 49 et 55. Un taux de défaut est une proportion, comprise entre 0 et 1 : on modélise donc sa **transformation logit**, $\ln\dfrac{p}{1-p}$, par une régression linéaire des trois variables (comme pour la régression logistique, volume II, section 2.2). Un appel suffit.
 
 ```python
 import statsmodels.api as sm
@@ -117,7 +117,7 @@ ax.axvspan(48, 55, color=MUET, alpha=0.2, lw=0)
 ax.plot(t["trimestre"], 100 * t["taux_defaut"], color=BLEU, label="observé")
 ax.plot(t["trimestre"], 100 * pred, color=ORANGE, ls="--", label="prédit (estimé sur les trimestres 1 à 44)")
 ax.axvline(44, color=ENCRE2, lw=0.8)
-ax.text(44.5, 12.2, "fin de l'estimation", fontsize=8.5, color=ENCRE2)
+ax.text(43.4, 8.6, "fin de l'estimation", fontsize=8.5, color=ENCRE2, ha="right")
 ax.set_xlabel("trimestre")
 ax.set_ylabel("taux de défaut (%)")
 ax.legend(loc="upper left")
@@ -138,13 +138,13 @@ Le modèle appris **avant** la crise en annonce un sommet de 12,0 % contre 12,8 
 
 ### 3.2.5 Du scénario aux pertes de crédit
 
-Reste à définir les scénarios et à traduire les taux de défaut en pertes. Nous prenons un portefeuille de crédits de **500 M€** d'encours (EAD) et une perte en cas de défaut (LGD) égale à la moyenne des pertes observées sur nos défauts passés, soit 45,9 % (fichier `recouvrements.csv`, chapitre 1). La perte annuelle attendue est le taux de défaut moyen de l'année multiplié par l'encours et par la LGD. Trois trajectoires de quatre trimestres sont comparées : le **scénario de base** prolonge la moyenne des quatre derniers trimestres (croissance de 1,3 %, chômage de 8,2 %) ; le **scénario adverse** reproduit une récession comparable à la pire observée (croissance de −1,5 %, chômage montant à 9,5 %, immobilier −3 % par trimestre) ; le **scénario sévère** va au-delà de tout ce que nos 80 trimestres ont connu (croissance de −3 %, chômage à 11 %, immobilier −6 %).
+Reste à définir les scénarios et à traduire les taux de défaut en pertes. Nous prenons un portefeuille de crédits de **500 M\$** d'encours (EAD) et une perte en cas de défaut (LGD) égale à la moyenne des pertes observées sur nos défauts passés, soit 45,9 % (fichier `recouvrements.csv`, chapitre 1). La perte annuelle attendue est le taux de défaut moyen de l'année multiplié par l'encours et par la LGD. Trois trajectoires de quatre trimestres sont comparées : le **scénario de base** prolonge la moyenne des quatre derniers trimestres (croissance de 1,3 %, chômage de 8,2 %) ; le **scénario adverse** reproduit une récession comparable à la pire observée (croissance de −1,5 %, chômage montant à 9,5 %, immobilier −3 % par trimestre) ; le **scénario sévère** va au-delà de tout ce que nos 80 trimestres ont connu (croissance de −3 %, chômage à 11 %, immobilier −6 %).
 
 | Scénario | Croissance | Chômage (fin) | Immobilier | Taux de défaut moyen | Perte annuelle | En % de l'encours |
 |---|---|---|---|---|---|---|
-| Base | 1,3 % | 8,2 % | -0,2 % | 2,8 % | 6,5 M€ | 1,3 % |
-| Adverse | −1,5 % | 9,5 % | −3,0 % | 11,7 % | 26,8 M€ | 5,4 % |
-| Sévère | −3,0 % | 11,0 % | −6,0 % | 27,0 % | 61,8 M€ | 12,4 % |
+| Base | 1,3 % | 8,2 % | -0,2 % | 2,8 % | 6,5 M\$ | 1,3 % |
+| Adverse | −1,5 % | 9,5 % | −3,0 % | 11,7 % | 26,8 M\$ | 5,4 % |
+| Sévère | −3,0 % | 11,0 % | −6,0 % | 27,0 % | 61,8 M\$ | 12,4 % |
 
 ```python hide
 rec = pd.read_csv("donnees/recouvrements.csv")
@@ -190,7 +190,7 @@ NUM ratio_adv_base 4.1
 ```
 <!--sortie-->
 
-La perte annuelle passe de 6,5 M€ en base à 26,8 M€ en scénario adverse (un facteur 4,1) puis à 61,8 M€ en sévère. Deux remarques s'imposent. D'abord, la **non-linéarité** : une récession de l'ampleur de la pire observée multiplie la perte par 4,1, parce que le logit transforme une somme de petits effets en une explosion du taux. Ensuite, le scénario sévère aboutit à un taux de défaut de 27,0 %, plus du double du maximum jamais observé dans l'échantillon (12,8 %) : le modèle **extrapole** loin de ses données, et son résultat n'a plus la même fiabilité que celui du scénario adverse. Un chiffre de stress est d'autant moins sûr qu'il est extrême, ce que les superviseurs savent et c'est pourquoi les résultats sont toujours présentés avec leurs hypothèses.
+La perte annuelle passe de 6,5 M\$ en base à 26,8 M\$ en scénario adverse (un facteur 4,1) puis à 61,8 M\$ en sévère. Deux remarques s'imposent. D'abord, la **non-linéarité** : une récession de l'ampleur de la pire observée multiplie la perte par 4,1, parce que le logit transforme une somme de petits effets en une explosion du taux. Ensuite, le scénario sévère aboutit à un taux de défaut de 27,0 %, plus du double du maximum jamais observé dans l'échantillon (12,8 %) : le modèle **extrapole** loin de ses données, et son résultat n'a plus la même fiabilité que celui du scénario adverse. Un chiffre de stress est d'autant moins sûr qu'il est extrême, ce que les superviseurs savent et c'est pourquoi les résultats sont toujours présentés avec leurs hypothèses.
 
 Enfin, la perte de crédit n'est qu'une partie du tableau. Un vrai stress test fait aussi varier les **marges d'intérêt**, les **valeurs de garantie** (donc la LGD, qui augmente quand l'immobilier baisse), les **provisions** et le **coût du risque**, puis consolide le tout dans une évolution du **ratio de fonds propres** (chapitre 4). Retenons le principe : on enchaîne *scénario macro → variables de risque → pertes → capital*.
 
@@ -266,7 +266,7 @@ figure : ch03-taux-duration.png
 ```
 <!--sortie-->
 
-Un choc parallèle est trop simple : les courbes réelles **se déforment** (pentification, aplatissement). Un scénario *historique de taux* applique à la courbe actuelle la déformation observée entre deux dates. Entre les mois 60 et 90 de nos données (le cycle de hausse), les taux ont monté de 120 pb à 3 mois, de 127 pb à 1 an et jusqu'à 177 pb à 30 ans. Appliquée à trois obligations de 10 M€ chacune, cette déformation coûte 2,19 M€ (soit 7,3 % du portefeuille obligataire), contre 1,44 M€ pour un choc parallèle de +100 pb : la forme du choc compte autant que son ampleur.
+Un choc parallèle est trop simple : les courbes réelles **se déforment** (pentification, aplatissement). Un scénario *historique de taux* applique à la courbe actuelle la déformation observée entre deux dates. Entre les mois 60 et 90 de nos données (le cycle de hausse), les taux ont monté de 120 pb à 3 mois, de 127 pb à 1 an et jusqu'à 177 pb à 30 ans. Appliquée à trois obligations de 10 M\$ chacune, cette déformation coûte 2,19 M\$ (soit 7,3 % du portefeuille obligataire), contre 1,44 M\$ pour un choc parallèle de +100 pb : le choc est plus ample, et il l'est surtout sur les maturités longues, les plus sensibles. La forme du choc compte, pas seulement son ampleur.
 
 ```python hide
 chg = cb[cb["mois"] == 90].iloc[0, 1:].values.astype(float) - cb[cb["mois"] == 60].iloc[0, 1:].values.astype(float)
@@ -297,7 +297,7 @@ NUM bond_loss_par 1.44
 
 Un stress test classique part d'un scénario et calcule la perte. Le **stress test inversé** (*reverse stress test*) fait le chemin contraire : il part d'un **résultat inacceptable** (le capital est épuisé, le ratio passe sous le seuil) et cherche *quel scénario y conduit*, puis demande s'il est plausible. L'exercice est salutaire parce qu'il oblige à regarder les vulnérabilités que les scénarios « raisonnables » n'effleurent pas.
 
-Supposons que les fonds propres disponibles pour absorber les pertes de crédit s'élèvent à **25 M€** (5 % de l'encours). Paramétrons une famille de scénarios qui va continûment du scénario de base ($s=0$) au scénario sévère ($s=1$), et cherchons l'intensité $s$ pour laquelle la perte annuelle atteint 25 M€. On trouve $s=$ 56 % de la distance entre base et sévère, ce qui correspond à une croissance de -1,1 % et à un chômage de 9,8 % en fin d'année. Ce scénario est **moins sévère que la récession déjà observée** dans l'échantillon (croissance minimale de -1,6 %, chômage maximal de 10,2 %) : le coussin de 25 M€ ne résisterait pas à une récession plus douce que celle que le portefeuille a déjà connue. C'est une conclusion que ni la VaR ni un scénario « raisonnable » n'auraient fait apparaître.
+Supposons que les fonds propres disponibles pour absorber les pertes de crédit s'élèvent à **25 M\$** (5 % de l'encours). Paramétrons une famille de scénarios qui va continûment du scénario de base ($s=0$) au scénario sévère ($s=1$), et cherchons l'intensité $s$ pour laquelle la perte annuelle atteint 25 M\$. On trouve $s=$ 56 % de la distance entre base et sévère, ce qui correspond à une croissance de -1,1 % et à un chômage de 9,8 % en fin d'année. Aucune de ces deux valeurs ne dépasse **les extrêmes déjà observés** dans l'échantillon (croissance minimale de -1,6 %, chômage maximal de 10,2 %). Ce qui rend le scénario plus dur que la récession passée, c'est sa durée : la croissance reste négative quatre trimestres de suite. Les quatre pires trimestres consécutifs de l'échantillon ont un taux de défaut moyen de 10,0 %, soit une perte de 23,0 M\$ : le coussin de 25 M\$ y aurait résisté de justesse, et une récession à peine plus longue l'épuiserait. C'est une conclusion que ni la VaR ni un scénario « raisonnable » n'auraient fait apparaître.
 
 ```python hide
 from scipy import optimize
@@ -313,6 +313,9 @@ O.num("rv_pib", base[0] + s_star * (sev[0] - base[0]), ".1f")
 O.num("rv_cho", base[1] + s_star * (sev[1] - base[1]), ".1f")
 O.num("hist_pib_min", t["croissance_pib"].min(), ".1f")
 O.num("hist_cho_max", t["chomage"].max(), ".1f")
+pire4 = t["taux_defaut"].rolling(4).mean().max()
+O.num("pire4_taux", 100 * pire4, ".1f")
+O.num("pire4_perte", pire4 * EAD * lgd, ".1f")
 ```
 <!--sortie-->
 ```text
@@ -321,6 +324,8 @@ NUM rv_pib -1.1
 NUM rv_cho 9.8
 NUM hist_pib_min -1.6
 NUM hist_cho_max 10.2
+NUM pire4_taux 10.0
+NUM pire4_perte 23.0
 ```
 <!--sortie-->
 
@@ -379,7 +384,7 @@ NUM var_normal_s 3.63
 ```
 <!--sortie-->
 
-La corrélation entre les actions A et les actions B passe de 0,57 à 0,89, celle entre les actions A et l'immobilier de 0,43 à 0,87, alors que celle avec les obligations reste proche de zéro (-0,08 puis 0,01). Mesurons l'effet de diversification par le rapport entre l'écart-type du portefeuille et la somme des écarts-types pondérés des actifs (1 = aucune diversification, 0 = diversification totale) : il vaut 0,70 en jours calmes, mais 0,83 en jours de stress. **La diversification a perdu une part importante de son effet au moment où elle devait servir.** La VaR normale à 99 % vaut 1,33 M€ avec les caractéristiques des jours calmes, 3,63 M€ avec celles des jours de stress : le seul changement de régime multiplie le risque par 2,7.
+La corrélation entre les actions A et les actions B passe de 0,57 à 0,89, celle entre les actions A et l'immobilier de 0,43 à 0,87, alors que celle avec les obligations reste proche de zéro (-0,08 puis 0,01). Mesurons l'effet de diversification par le rapport entre l'écart-type du portefeuille et la somme des écarts-types pondérés des actifs (1 = aucune diversification, 0 = diversification totale) : il vaut 0,70 en jours calmes, mais 0,83 en jours de stress. **La diversification a perdu une part importante de son effet au moment où elle devait servir.** La VaR normale à 99 % vaut 1,33 M\$ avec les caractéristiques des jours calmes, 3,63 M\$ avec celles des jours de stress : le seul changement de régime multiplie le risque par 2,7.
 
 ```python hide
 O.num("ratio_regime", O.var_normale(0, O.pertes_portefeuille(rs).std(), 0.99) / O.var_normale(0, O.pertes_portefeuille(rc).std(), 0.99), ".1f")

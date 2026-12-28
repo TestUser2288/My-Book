@@ -95,7 +95,7 @@ def rapport_ae(pv, qtab):
 def flux_passif(pv, qtab, ratio, valuation=2020, h=H):
     """flux attendus de décès (prestations versées en fin d'année) des contrats en vigueur au 1er janvier 2020
     (ceux sans décès en 2015–2019, non échus). Mortalité = ratio × table (qx, sans amélioration future : hypothèse prudente simple).
-    Retourne (flux[1..h] en €, nombre de contrats retenus)."""
+    Retourne (flux[1..h] en $, nombre de contrats retenus)."""
     vivants = pv[pv["deces"] == 0]
     duree = vivants["contrat"].map({"temporaire_10": 10, "temporaire_20": 20, "vie_entiere": 200})
     restant = duree - (valuation - vivants["annee_emission"])
@@ -195,7 +195,7 @@ class Bilan:
         self.T = len(self.R)
 
     def duree_appariee(self):
-        """duration modifiée que doit avoir l'actif pour que les sensibilités en € soient égales : D_A = D_L · L / A"""
+        """duration modifiée que doit avoir l'actif pour que les sensibilités en $ soient égales : D_A = D_L · L / A"""
         return self.DL * self.L0 / self.A0
 
     def poids_zc(self, mats=(10, 20), duree_cible=None):
@@ -309,7 +309,7 @@ NOMS_INSTR = ["ZC 5 ans", "ZC 10 ans", "ZC 20 ans", "ZC 30 ans", "actions", "imm
 
 
 def pnl_instruments(b, dY, ann):
-    """gains en € sur un an de chaque instrument pour une unité de poids (soit A0 × rendement), matrice N × 6, et variation nette du passif
+    """gains en $ sur un an de chaque instrument pour une unité de poids (soit A0 × rendement), matrice N × 6, et variation nette du passif
     (L1 − L0 + prestation de l'année), vecteur N. La variation du surplus d'une allocation w est X @ w − dliab."""
     n = len(dY)
     X = np.zeros((n, len(INSTR)))
@@ -334,7 +334,7 @@ def poids_vecteur(w):
 
 def surplus_min_variance(X, dl, long_only=True):
     """allocation de variance minimale du SURPLUS (somme des poids = 1)"""
-    Z = (X - X.mean(axis=0)) / 1e6                     # calculs en M€ (conditionnement de l'optimiseur)
+    Z = (X - X.mean(axis=0)) / 1e6                     # calculs en M$ (conditionnement de l'optimiseur)
     Zl = (dl - dl.mean()) / 1e6
     n = X.shape[1]
     def f(w):
@@ -347,7 +347,7 @@ def surplus_min_variance(X, dl, long_only=True):
 
 
 def surplus_frontiere(X, dl, budgets):
-    """pour chaque budget d'écart-type du surplus (€), allocation de gain moyen maximal (somme des poids = 1, pas de vente à découvert)"""
+    """pour chaque budget d'écart-type du surplus ($), allocation de gain moyen maximal (somme des poids = 1, pas de vente à découvert)"""
     Z = (X - X.mean(axis=0)) / 1e6
     Zl = (dl - dl.mean()) / 1e6
     mX = X.mean(axis=0) / 1e6

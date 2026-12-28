@@ -22,7 +22,7 @@ Chaque terme est **positif** : si $g_j>b_j$, le WOE est positif et la différenc
 | de 0,3 à 0,5 | pouvoir prédictif fort |
 | plus de 0,5 | **suspect** : fuite d'information probable |
 
-Ces seuils sont des **conventions de praticiens**, pas des résultats théoriques ; la dernière ligne est la plus utile : un IV trop beau est presque toujours un défaut de construction (nous le provoquons en 1.4.3). Voici les IV de nos dix variables, calculés sur l'échantillon de développement avec les classes de la section 1.1 :
+Ces seuils sont des **conventions de praticiens**, pas des résultats théoriques ; la dernière ligne est la plus utile : un IV trop beau est presque toujours un défaut de construction (nous le provoquons en 1.4.4). Voici les IV de nos dix variables, calculés sur l'échantillon de développement avec les classes de la section 1.1 :
 
 ```python hide-code
 iv = pd.Series({v: G.tables[v]["iv"].sum() for v in G.variables}).sort_values(ascending=False)
@@ -97,7 +97,7 @@ L'âge gagne beaucoup entre 3 et 12 classes (0,06 à 0,15) puis plafonne : au-de
 
 ### 1.4.3 Fusionner pour rendre monotone
 
-Beaucoup de variables ont un effet que l'économie dit **monotone** : plus d'ancienneté dans la relation, moins de risque. Un découpage en classes d'effectifs égaux produit pourtant de petites inversions dues au hasard : le taux de la deuxième classe dépasse celui de la troisième sans raison. L'algorithme classique est la **fusion monotone** : on part de $k=10$ classes d'effectifs égaux et, tant que le taux de défaut n'est pas monotone, on **fusionne les deux classes voisines fautives dont la fusion fait perdre le moins d'IV**. Voici le résultat sur l'ancienneté de la relation, puis sur l'âge :
+Beaucoup de variables ont un effet que l'économie dit **monotone** : plus d'ancienneté dans la relation, moins de risque. Un découpage en classes d'effectifs égaux produit pourtant de petites inversions dues au hasard : le taux de la troisième classe dépasse celui de la deuxième sans raison. L'algorithme classique est la **fusion monotone** : on part de $k=10$ classes d'effectifs égaux et, tant que le taux de défaut n'est pas monotone, on **fusionne les deux classes voisines fautives dont la fusion fait perdre le moins d'IV**. Voici le résultat sur l'ancienneté de la relation, puis sur l'âge :
 
 ```python hide-code
 def avant_apres(nom, sens):
@@ -133,7 +133,7 @@ NUM mono_rel 10 9 0.054 0.054
 NUM mono_age 10 5 0.138 0.127
 ```
 
-Pour l'ancienneté de la relation, une seule fusion (dix classes deviennent neuf) suffit et l'IV ne bouge pas (0,054) : le découpage monotone est **gratuit**. Pour l'âge, au contraire, la fusion **force** la monotonie là où la vérité est en U : elle regroupe les 25–30 ans avec les suivants et fait **disparaître le sur-risque des plus de 65 ans** (la dernière classe a un taux de 5,0 %, alors que celui des plus de 65 ans est de 8,7 %). L'IV baisse peu (de 0,138 à 0,127), ce qui montre que l'IV ne suffit pas pour juger un découpage : la perte est concentrée dans une zone peu peuplée mais économiquement sensible.
+Pour l'ancienneté de la relation, une seule fusion (dix classes deviennent neuf) suffit et l'IV ne bouge pas (0,054) : le découpage monotone est **gratuit**. Pour l'âge, au contraire, la fusion **force** la monotonie là où la vérité est en U : elle regroupe tous les emprunteurs de 39 ans et plus et fait **disparaître le sur-risque des plus de 65 ans** (la dernière classe a un taux de 5,0 %, alors que celui des plus de 65 ans est de 8,7 %). L'IV baisse peu (de 0,138 à 0,127), ce qui montre que l'IV ne suffit pas pour juger un découpage : la perte est concentrée dans une zone peu peuplée mais économiquement sensible.
 
 > 🧪 **La monotonie est une hypothèse, pas un dogme.** On l'impose quand elle a un fondement (plus d'endettement, plus de risque ; plus de revenu, moins de risque) et on la **refuse** quand on a de bonnes raisons de voir un U (l'âge) ou un palier (le logement). Une grille dont toutes les variables sont forcément monotones est plus facile à défendre, et parfois moins juste. Dans les deux cas : décidez avant de regarder le résultat, et écrivez la raison.
 

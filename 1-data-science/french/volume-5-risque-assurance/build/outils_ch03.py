@@ -14,7 +14,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DONNEES = os.environ.get("DONNEES") or os.path.join(RACINE, "donnees")
 ACTIFS = ["actions_A", "actions_B", "obligations", "immobilier", "matieres"]
 POIDS = np.array([0.35, 0.15, 0.30, 0.10, 0.10])     # portefeuille d'exemple (somme 1)
-VALEUR = 100.0                                         # millions d'euros
+VALEUR = 100.0                                         # millions de dollars
 
 
 def num(cle, valeur, fmt=".2f"):
@@ -33,7 +33,7 @@ def charger_marche():
 
 
 def pertes_portefeuille(r, poids=POIDS, valeur=VALEUR):
-    """perte journalière (M€, positive = perte) d'un portefeuille à poids constants."""
+    """perte journalière (M$, positive = perte) d'un portefeuille à poids constants."""
     return -(r[ACTIFS].values @ poids) * valeur
 
 

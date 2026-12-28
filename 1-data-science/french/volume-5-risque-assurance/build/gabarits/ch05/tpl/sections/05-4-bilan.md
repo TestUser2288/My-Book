@@ -15,14 +15,14 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les femmes de la po
 | Question | Résultat |
 |---|---|
 | Espérance de vie à la naissance / à 65 ans, table de 2019 | {{e0F}} ans / {{e65F}} ans |
-| Années vécues de 60 à 100 ans : période 1980, cohorte 1920, période 2019 | {{e_p80:.2f}} / {{e_coh:.2f}} / {{e_p19:.2f}} |
+| Années vécues de 60 à 100 ans (années commencées) : période 1980, cohorte 1920, période 2019 | {{e_p80:.2f}} / {{e_coh:.2f}} / {{e_p19:.2f}} |
 | Mortalité des assurés par rapport à la population (A/E) | {{ae}} |
-| Prime annuelle pour 1 000 € : temporaire de 20 ans à 40 ans | {{p40_mille:.2f}} € |
-| Coût d'une rente de 1 € par an à 65 ans : période, génération projetée | {{a_per:.2f}} €, {{a_gen:.2f}} € |
+| Prime annuelle pour 1 000 \$ : temporaire de 20 ans à 40 ans | {{p40_mille:.2f}} \$ |
+| Coût d'une rente de 1 \$ par an à 65 ans : période, génération projetée | {{a_per:.2f}} \$, {{a_gen:.2f}} \$ |
 | Rente à 65 ans : effet d'une mortalité de 20 % plus basse | + {{choc20}} % |
 | Dérive de $k_t$ estimée / vraie | {{delta_hat}} / −1,2 |
 | Espérance de vie à 65 ans en 2049 (médiane projetée) | {{e65_2049:.2f}} ans |
 
-Le fil conducteur du chapitre tient en une phrase : **une table de mortalité est une hypothèse sur l'avenir déguisée en tableau de chiffres**. On peut estimer le niveau d'une mortalité avec une précision remarquable (une population de centaines de milliers de personnes), mais le prix d'un contrat à long terme dépend de **la tendance**, qu'aucune observation ne garantit, et le risque qui en résulte ne se diversifie pas. Le chapitre 6 présente le transfert d'un tel risque (la réassurance) et le chapitre 7 la manière dont un assureur ajuste ses placements à ses engagements.
+Le fil conducteur du chapitre tient en une phrase : **une table de mortalité est une hypothèse sur l'avenir déguisée en tableau de chiffres**. On peut estimer le niveau d'une mortalité avec une précision remarquable (une population de plusieurs millions de personnes), mais le prix d'un contrat à long terme dépend de **la tendance**, qu'aucune observation ne garantit, et le risque qui en résulte ne se diversifie pas. Le chapitre 6 présente le transfert d'un tel risque (la réassurance) et le chapitre 7 la manière dont un assureur ajuste ses placements à ses engagements.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 5 : applications 5.1 à 5.8 (table de période, lissage et graduation, rapport réel/attendu, valeurs actuarielles, provisions, Lee–Carter, risque de longévité, validation hors période) et exercices 5.1 à 5.12.

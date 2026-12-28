@@ -53,7 +53,7 @@ La conséquence est une règle d'or contre la **fuite d'information** (volume II
 Une grille de score **ne prend pas l'âge brut** : elle regroupe les âges en **classes**. Le découpage en classes (*binning*) a quatre raisons d'être.
 
 1. **Les effets sont rarement linéaires.** Le risque ne croît pas régulièrement avec l'âge : il est élevé chez les très jeunes, bas au milieu de la vie, un peu plus haut chez les plus âgés. Une classe laisse à chaque tranche son propre niveau de risque, sans imposer de forme.
-2. **Les valeurs extrêmes perdent leur pouvoir de nuisance.** Un revenu de 4 millions d'euros tombe simplement dans la dernière classe.
+2. **Les valeurs extrêmes perdent leur pouvoir de nuisance.** Un revenu de 4 millions de dollars tombe simplement dans la dernière classe.
 3. **Les manquants ont une place.** On les range dans une classe à part, avec son propre risque (nous le verrons), au lieu de les imputer de façon arbitraire.
 4. **Le résultat se lit.** « Entre 25 et 30 ans : 52 points » se discute avec un client et se contrôle par un auditeur.
 
@@ -286,7 +286,7 @@ NUM somme_sur 625.0
 NUM somme_risque 519.0
 ```
 
-Les trois scores valent environ 625, 583 et 519 points : le dossier sûr cumule des classes favorables presque partout (une ancienneté de dix ans et plus dans l'emploi, un revenu supérieur à 50 000 €, un endettement inférieur à 20 %), le dossier risqué cumule un âge de moins de 25 ans, un incident de paiement et un endettement entre 40 et 50 %. Comme le score est une échelle de cotes, l'écart de 106 points entre le premier et le troisième représente $106/20=5{,}3$ PDO, soit une cote **environ 40 fois** plus favorable ($2^{5{,}3}\approx40$). Le dossier médian (583 points) correspond à une probabilité de défaut de 3,5 % environ.
+Les trois scores valent environ 625, 583 et 519 points : le dossier sûr cumule des classes favorables presque partout (une ancienneté de dix ans et plus dans l'emploi, un revenu supérieur à 50 000 \$, un endettement inférieur à 20 %), le dossier risqué cumule un âge de moins de 25 ans, un incident de paiement et un endettement entre 40 et 50 %. Comme le score est une échelle de cotes, l'écart de 106 points entre le premier et le troisième représente $106/20=5{,}3$ PDO, soit une cote **environ 40 fois** plus favorable ($2^{5{,}3}\approx40$). Le dossier médian (583 points) correspond à une probabilité de défaut de 3,5 % environ.
 
 ### 1.1.7 Les dossiers refusés : l'inférence des rejets
 
@@ -329,7 +329,7 @@ NUM n_dti_5 20
 NUM woe_dti_5 0.66
 ```
 
-La grille construite sur les acceptés **annonce 4,4 % de défaut** alors que la réalité est de 6,0 % : elle sous-estime le risque de la population complète d'un tiers, et son pouvoir de classement tombe (AUC de 0,716 contre 0,771). La raison est visible dans ses classes : puisque presque aucun dossier à fort endettement n'a été accepté, la classe des taux entre 50 et 60 % ne contient que **20 prêts**, aucun défaut, et reçoit un WOE **positif** (+0,66), comme si ces dossiers étaient plus sûrs que la moyenne. Le modèle n'a rien vu de ce qui s'est passé hors de la zone d'acceptation : il **extrapole** à vide.
+La grille construite sur les acceptés **annonce 4,4 % de défaut** alors que la réalité est de 6,0 % : elle sous-estime le risque de la population complète d'un quart environ, et son pouvoir de classement tombe (AUC de 0,716 contre 0,771). La raison est visible dans ses classes : puisque presque aucun dossier à fort endettement n'a été accepté, la classe des taux entre 50 et 60 % ne contient que **20 prêts**, aucun défaut, et reçoit un WOE **positif** (+0,66), comme si ces dossiers étaient plus sûrs que la moyenne. Le modèle n'a rien vu de ce qui s'est passé hors de la zone d'acceptation : il **extrapole** à vide.
 
 Que peut-on faire ? Aucune méthode ne remplace une observation, mais on en connaît plusieurs :
 

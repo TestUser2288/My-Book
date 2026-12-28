@@ -4,7 +4,7 @@
 
 ### 2.6.1 Que coûte la santé ?
 
-Le fichier compte {{n_sante|int}} lignes *assuré-année* (2022 à 2024) pour {{n_membres|int}} personnes différentes, soit {{expo_s|int}} années d'exposition. Le coût annuel moyen est de {{cpe_moy|int}} € par année d'exposition. Quatre postes le composent.
+Le fichier compte {{n_sante|int}} lignes *assuré-année* (2022 à 2024) pour {{n_membres|int}} personnes différentes, soit {{expo_s|int}} années d'exposition. Le coût annuel moyen est de {{cpe_moy|int}} \$ par année d'exposition. Quatre postes le composent.
 
 ```python hide
 sante["cpe"] = sante["cout_total"] / sante["exposition"]
@@ -30,7 +30,7 @@ ax[0].set_xlabel("part cumulée des assurés-années (du moins au plus coûteux)
 ax[0].set_title("Une minorité porte l'essentiel du coût")
 for etat, col, nom in ((0, BLEU, "sans ALD"), (1, ORANGE, "avec ALD")):
     ax[1].plot(range(len(tr_age)), tr_age[etat], "o-", color=col, lw=1.8, ms=4, label=nom)
-ax[1].set_xticks(range(len(tr_age))); ax[1].set_xticklabels(tr_age.index.astype(str)); ax[1].set_xlabel("tranche d'âge"); ax[1].set_ylabel("coût par année d'exposition (€)")
+ax[1].set_xticks(range(len(tr_age))); ax[1].set_xticklabels(tr_age.index.astype(str)); ax[1].set_xlabel("tranche d'âge"); ax[1].set_ylabel("coût par année d'exposition ($)")
 ax[1].set_title("Le coût selon l'âge et l'affection longue durée"); ax[1].legend(frameon=False)
 fig.tight_layout(); fig.savefig("figures/ch02-sante.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
@@ -43,7 +43,7 @@ L'**hospitalisation** pèse {{p_hosp|pc0}} % du coût, les consultations {{p_con
 
 ![À gauche : courbe de concentration du coût (plus elle s'éloigne de la diagonale, plus le coût est concentré sur peu d'assurés). À droite : coût annuel par année d'exposition selon la tranche d'âge, avec ou sans affection de longue durée (ALD) ; les points avec ALD aux âges extrêmes reposent sur peu d'assurés.](figures/ch02-sante.png)
 
-Deux facteurs dominent. L'**âge** : de {{cpe_jeune|int}} € pour les 18-29 ans à {{cpe_vieux|int}} € pour les plus de 75 ans. Et l'**affection de longue durée** (ALD, maladie chronique) : elle concerne {{ald_part|pc0}} % des lignes et multiplie le coût par {{ald_x|1}} environ. Contrairement à l'automobile, **la part des assurés sans aucun coût est quasi nulle** ({{zero_part|pc3}} % des lignes) : tout le monde consomme au moins de la pharmacie. Les modèles « à excès de zéros » ou « à deux parties » (probabilité d'avoir un coût, puis montant) sont donc inutiles ici.
+Deux facteurs dominent. L'**âge** : de {{cpe_jeune|int}} \$ pour les 18-29 ans à {{cpe_vieux|int}} \$ pour les plus de 75 ans. Et l'**affection de longue durée** (ALD, maladie chronique) : elle concerne {{ald_part|pc0}} % des lignes et multiplie le coût par {{ald_x|1}} environ. Contrairement à l'automobile, **la part des assurés sans aucun coût est quasi nulle** ({{zero_part|pc3}} % des lignes) : tout le monde consomme au moins de la pharmacie. Les modèles « à excès de zéros » ou « à deux parties » (probabilité d'avoir un coût, puis montant) sont donc inutiles ici.
 
 ### 2.6.2 Modéliser le coût annuel
 
@@ -79,7 +79,7 @@ NUM("gs_alea", np.std(alea_s))
 print(tab_s.round(3).to_string())
 ```
 
-L'indice de Gini passe de {{gs_plat|2}} pour le tarif plat à {{gs_age|2}} avec l'âge seul, {{gs_ald|2}} en ajoutant l'ALD et {{gs_tout|2}} avec le niveau de garantie et le sexe (bruit d'un tarif aléatoire : {{gs_alea|3}}). L'**ALD** est le gain le plus important : c'est une information que l'assureur connaît (par la déclaration, les remboursements précédents) et qui sépare nettement les coûts. Le niveau apporte encore, mais pour une raison qui n'est pas du tout celle que l'on croit : c'est l'objet de la section suivante. Le tarif complet est calibré à {{cal_tout|pc0}} % du coût observé en 2024 (prévu sur observé).
+L'indice de Gini passe d'environ 0 pour le tarif plat à {{gs_age|2}} avec l'âge seul, {{gs_ald|2}} en ajoutant l'ALD et {{gs_tout|2}} avec le niveau de garantie et le sexe (bruit d'un tarif aléatoire : {{gs_alea|3}}). L'**ALD** est le gain le plus important : c'est une information que l'assureur connaît (par la déclaration, les remboursements précédents) et qui sépare nettement les coûts. Le niveau apporte encore, mais pour une raison qui n'est pas du tout celle que l'on croit : c'est l'objet de la section suivante. Le tarif complet est calibré à {{cal_tout|pc0}} % du coût observé en 2024 (prévu sur observé).
 
 ### 2.6.3 Sélection adverse et aléa moral
 
@@ -113,7 +113,7 @@ print(tab_nv.to_string())
 
 Le niveau « premium » coûte {{raw_prem|1}} fois le niveau « basique » ({{raw_conf|2}} pour « confort »). On y verrait, à tort, la conséquence d'une meilleure garantie. Deux mécanismes très différents s'y mélangent :
 
-- la **sélection adverse** : les personnes malades choisissent plus souvent la meilleure garantie (la part d'ALD passe de {{ald_bas|pc0}} % en basique à {{ald_prem|pc0}} % en premium) ; l'âge moyen, lui, est le même ({{age_bas|1}} et {{age_prem|1}} ans) ;
+- la **sélection adverse** : les personnes malades choisissent plus souvent la meilleure garantie (la part d'ALD passe de {{ald_bas|pc0}} % en basique à {{ald_prem|pc0}} % en premium) ; l'âge moyen, lui, est presque le même ({{age_bas|1}} et {{age_prem|1}} ans) ;
 - l'**aléa moral** : une garantie plus généreuse **change le comportement** (on consulte plus, on prend le dentaire).
 
 Pour les séparer, on ajuste un modèle sur l'âge, l'ALD et le sexe : l'effet « niveau » ajusté vaut alors **{{adj_prem|2}}** pour premium (intervalle à 95 % de {{adj_prem_bas|2}} à {{adj_prem_haut|2}}) et {{adj_conf|2}} pour confort. La décomposition est multiplicative : le rapport de {{total_sel|2}} (proche du rapport brut, mais calculé avec les valeurs ajustées du modèle) vaut {{selection|2}} de **sélection** (leur coût si on leur donnait le comportement « basique », par rapport au coût des assurés basique) fois {{comportement|2}} d'**aléa moral**. Les deux effets pèsent autant l'un que l'autre.
@@ -127,12 +127,12 @@ Une **table de morbidité** donne, par âge, la fréquence et le coût moyen des
 ```python hide
 tm = sante.groupby("tranche", observed=True).apply(lambda g: pd.Series({
     "hospitalisations / 1000 ans": 1000 * g["nb_hospitalisations"].sum() / g["exposition"].sum(),
-    "coût moyen d'un séjour (€)": g["cout_hospitalisation"].sum() / max(g["nb_hospitalisations"].sum(), 1),
+    "coût moyen d'un séjour ($)": g["cout_hospitalisation"].sum() / max(g["nb_hospitalisations"].sum(), 1),
     "consultations / an": g["nb_consultations"].sum() / g["exposition"].sum(),
-    "coût annuel (€)": g["cout_total"].sum() / g["exposition"].sum(),
+    "coût annuel ($)": g["cout_total"].sum() / g["exposition"].sum(),
     "exposition (ans)": g["exposition"].sum()}))
 NUM("hosp_jeune", tm.loc["0-17", "hospitalisations / 1000 ans"]); NUM("hosp_vieux", tm.loc["75+", "hospitalisations / 1000 ans"])
-NUM("sejour_min", tm["coût moyen d'un séjour (€)"].min()); NUM("sejour_max", tm["coût moyen d'un séjour (€)"].max())
+NUM("sejour_min", tm["coût moyen d'un séjour ($)"].min()); NUM("sejour_max", tm["coût moyen d'un séjour ($)"].max())
 NUM("cons_jeune", tm.loc["0-17", "consultations / an"]); NUM("cons_vieux", tm.loc["75+", "consultations / an"])
 e_tot = sante["exposition"].sum(); c_tot = sante["cout_total"].sum()
 jeunes = sante["tranche"].isin(["0-17", "18-29"])
@@ -147,9 +147,9 @@ NUM("prime_apres", c_apres); NUM("hausse_apres", c_apres / (c_tot / e_tot) - 1)
 print(tm.round(1).to_string())
 ```
 
-Trois régularités. Les hospitalisations croissent avec l'âge : de {{hosp_jeune|int}} pour 1 000 années d'exposition chez les 0-17 ans à {{hosp_vieux|int}} chez les plus de 75 ans. Les consultations aussi (de {{cons_jeune|1}} à {{cons_vieux|1}} par an). En revanche, **le coût moyen d'un séjour varie peu et sans tendance nette** ({{sejour_min|int}} € à {{sejour_max|int}} € selon la tranche d'âge) : c'est la *fréquence*, pas la gravité, qui augmente avec l'âge. On retrouve la décomposition fréquence × sévérité de la section 2.2.
+Trois régularités. Les hospitalisations croissent avec l'âge : de {{hosp_jeune|int}} pour 1 000 années d'exposition chez les 0-17 ans à {{hosp_vieux|int}} chez les plus de 75 ans. Les consultations aussi (de {{cons_jeune|1}} à {{cons_vieux|1}} par an). En revanche, **le coût moyen d'un séjour varie peu et sans tendance nette** ({{sejour_min|int}} \$ à {{sejour_max|int}} \$ selon la tranche d'âge) : c'est la *fréquence*, pas la gravité, qui augmente avec l'âge. On retrouve la décomposition fréquence × sévérité de la section 2.2.
 
-**Mutualiser, ou tarifer par âge ?** Une mutuelle peut appliquer une **prime unique** (la mutualisation) ou une prime par âge. Avec une prime unique égale au coût moyen ({{cpe_moy|int}} €), les assurés de moins de 30 ans (qui représentent {{part_jeunes_s|pc0}} % de l'exposition) paient {{surprix|pc0}} % **de plus** que leur coût ({{cpe_jeunes|int}} € par an), et subventionnent les autres. C'est un choix de solidarité, qui a un prix : si 30 % des moins de 30 ans partent (parce qu'un concurrent leur propose moins cher), la prime d'équilibre des restants passe à {{prime_apres|int}} €, soit **{{hausse_apres|pc1}} % de plus**, ce qui incite d'autres bons risques à partir à leur tour. La solidarité n'est tenable que si elle est **encadrée** (obligation d'assurance, règles de tarification communes pour tout le marché) ou compensée (ajustement de risque entre assureurs).
+**Mutualiser, ou tarifer par âge ?** Une mutuelle peut appliquer une **prime unique** (la mutualisation) ou une prime par âge. Avec une prime unique égale au coût moyen ({{cpe_moy|int}} \$), les assurés de moins de 30 ans (qui représentent {{part_jeunes_s|pc0}} % de l'exposition) paient {{surprix|pc0}} % **de plus** que leur coût ({{cpe_jeunes|int}} \$ par an), et subventionnent les autres. C'est un choix de solidarité, qui a un prix : si 30 % des moins de 30 ans partent (parce qu'un concurrent leur propose moins cher), la prime d'équilibre des restants passe à {{prime_apres|int}} \$, soit **{{hausse_apres|pc1}} % de plus**, ce qui incite d'autres bons risques à partir à leur tour. La solidarité n'est tenable que si elle est **encadrée** (obligation d'assurance, règles de tarification communes pour tout le marché) ou compensée (ajustement de risque entre assureurs).
 
 ### 2.6.5 Inflation médicale, grands risques et ajustement de risque
 
@@ -166,7 +166,7 @@ NUM("gros_seuil_n", len(gros))
 
 L'estimation donne {{tend_sante|pc1}} % par an (intervalle à 95 % de {{tend_bas|pc1}} % à {{tend_haut|pc1}} %). La vérité programmée est une inflation de 3 % sur le coût unitaire des consultations et des hospitalisations, nulle sur les autres postes : le résultat global se situe donc naturellement un peu en dessous de 3 %. **Une tendance se projette pour l'année tarifée** : sans ajustement, un tarif construit sur les années passées est d'avance en retard.
 
-**Grands risques.** Les {{gros_seuil_n|int}} lignes de plus de 10 000 € de coût annuel ne représentent que {{gros_n|pc1}} % des lignes, mais {{gros_part|pc0}} % du coût. Comme en automobile (section 2.1.5), on les traite à part : on **écrête** le coût individuel dans le tarif et l'on met en commun la charge au-delà (une **mutualisation des grands risques** entre assureurs, ou une réassurance : chapitre 6).
+**Grands risques.** Les {{gros_seuil_n|int}} lignes de plus de 10 000 \$ de coût annuel ne représentent que {{gros_n|pc1}} % des lignes, mais {{gros_part|pc0}} % du coût. Comme en automobile (section 2.1.5), on les traite à part : on **écrête** le coût individuel dans le tarif et l'on met en commun la charge au-delà (une **mutualisation des grands risques** entre assureurs, ou une réassurance : chapitre 6).
 
 **Ajustement de risque.** Quand plusieurs assureurs se partagent un même marché obligatoire à prime commune, celui qui attire les malades est pénalisé. On corrige par un **ajustement de risque** : chaque assureur reverse ou reçoit une compensation fonction du profil de ses assurés (âge, sexe, ALD), calculée à partir d'un modèle de coût comme celui de la section 2.6.2. C'est l'application la plus directe de ce que nous avons fait, avec un enjeu politique : ce qu'on compense (l'âge, l'ALD) et ce qu'on ne compense pas (le comportement) se décide par la loi.
 

@@ -4,7 +4,7 @@
 
 > 🧭 **Chapitre complémentaire.** Ce chapitre est facultatif : le reste du volume ne le suppose pas. Il montre comment les outils des chapitres précédents (modèle de comptage de Poisson, vraisemblance, validation hors période, quantiles d'une distribution simulée) servent un autre métier de l'actuariat : celui où l'on promet de payer **dans vingt, quarante ou soixante ans**. Il se lit mieux après le chapitre 2 (fréquence, sévérité, tarification) et le chapitre 3 (mesures de risque).
 
-En assurance dommages (chapitre 2), un contrat dure un an et l'on peut se corriger chaque année : si la sinistralité monte, on augmente le tarif à l'échéance. En assurance **vie**, la promesse est de long terme : une rente versée jusqu'au décès, un capital garanti à un âge lointain, une prime fixée **aujourd'hui** pour des décennies. Le prix d'un tel contrat repose donc sur trois ingrédients : **une table de mortalité** (quelle est la probabilité de décéder à chaque âge ?), **un taux d'actualisation** (que vaut aujourd'hui un euro payé dans trente ans ?) et **une projection** (la mortalité de demain ressemblera-t-elle à celle d'aujourd'hui ?). Ce chapitre suit exactement cet ordre.
+En assurance dommages (chapitre 2), un contrat dure un an et l'on peut se corriger chaque année : si la sinistralité monte, on augmente le tarif à l'échéance. En assurance **vie**, la promesse est de long terme : une rente versée jusqu'au décès, un capital garanti à un âge lointain, une prime fixée **aujourd'hui** pour des décennies. Le prix d'un tel contrat repose donc sur trois ingrédients : **une table de mortalité** (quelle est la probabilité de décéder à chaque âge ?), **un taux d'actualisation** (que vaut aujourd'hui un dollar payé dans trente ans ?) et **une projection** (la mortalité de demain ressemblera-t-elle à celle d'aujourd'hui ?). Ce chapitre suit exactement cet ordre.
 
 ## Le chemin de ce chapitre
 
@@ -63,11 +63,11 @@ $$
 q_x = 1 - e^{-m_x}.
 $$
 
-Une autre convention répandue suppose les décès répartis uniformément dans l'année, ce qui donne $q_x = m_x/(1+m_x/2)$. Pour les âges courants, les deux formules sont indiscernables (à 60 ans, $q_{60}\approx0{,}01317$) ; elles ne divergent que là où $m$ est grand : pour $m=0{,}3$, la première donne 0{,}2592 et la seconde 0{,}2609. Le jeu de ce chapitre a été simulé avec la première, que nous adoptons.
+Une autre convention répandue suppose les décès répartis uniformément dans l'année, ce qui donne $q_x = m_x/(1+m_x/2)$. Pour les âges courants, les deux formules sont indiscernables (à 60 ans, $q_{60}\approx0{,}01317$) ; elles ne divergent que là où $m$ est grand : pour $m=0{,}3$, la première donne 0,2592 et la seconde 0,2609. Le jeu de ce chapitre a été simulé avec la première, que nous adoptons.
 
 > 🧪 **Ce que la vérité programmée dit ici.** Le taux vrai de cette cellule est 0,01253, contre 0,01326 observé : l'écart est de l'ordre de l'erreur attendue (5,4 %). Il reste, de cellule en cellule, un bruit de Poisson que les tables lissent et que les petits portefeuilles subissent de plein fouet (section 5.1.5).
 
-La figure suivante montre les taux de mortalité par âge, en 1980 et en 2019, pour les deux sexes. Sur une échelle logarithmique, la partie adulte est presque **une droite** : c'est la loi de Gompertz (section 5.1.4). La bosse du jeune âge et le niveau plus élevé des hommes sont des traits du jeu simulé, inspirés des tables réelles sans les copier.
+La figure suivante montre les taux de mortalité par âge, en 1980 et en 2019, pour les deux sexes. Sur une échelle logarithmique, la partie adulte est presque **une droite** : c'est la loi de Gompertz (section 5.1.4). La mortalité élevée des tout premiers âges et le niveau plus élevé des hommes sont des traits du jeu simulé, inspirés des tables réelles sans les copier.
 
 
 ![Taux de mortalité par âge (échelle logarithmique), femmes en bleu et hommes en orange, en 1980 (tirets) et en 2019 (trait plein). Données simulées.](figures/ch05-taux-mortalite.png)
@@ -98,9 +98,9 @@ Un exemple à la main avec des probabilités arrondies, $q_{60}=0{,}013$, $q_{61
 | 63 | 0,016 | 95 858,4 | 1 533,7 |
 | 64 | | 94 324,7 | |
 
-On lit par exemple qu'une cohorte de 100 000 personnes de 60 ans en compte encore 94 325 à 64 ans, soit une probabilité de survie de 4 ans $_4p_{60} = 0{,}013$ → $0{,}987 \times 0{,}986 \times 0{,}985 \times 0{,}984 = 0{,}94325$. La probabilité de survie sur plusieurs années est **le produit** des probabilités annuelles de survie.
+On lit par exemple qu'une cohorte de 100 000 personnes de 60 ans en compte encore 94 325 à 64 ans, soit une probabilité de survie de 4 ans ${}_4p_{60} = 0{,}987 \times 0{,}986 \times 0{,}985 \times 0{,}984 = 0{,}94325$. La probabilité de survie sur plusieurs années est **le produit** des probabilités annuelles de survie.
 
-Avec les 8 000 cellules du jeu, on construit la table des femmes de 2019 en trois étapes : taux, probabilités, table. Au-delà de 99 ans la table est **prolongée jusqu'à 120 ans** par une loi paramétrique (section 5.1.4), et le dernier $q$ vaut 1 : sans cette fermeture, la table s'arrêterait en laissant des survivants sans destin.
+Avec les 100 cellules « femmes, 2019 » du jeu (une par âge), on construit la table en trois étapes : taux, probabilités, table. Au-delà de 99 ans la table est **prolongée jusqu'à 120 ans** par une loi paramétrique (section 5.1.4), et le dernier $q$ vaut 1 : sans cette fermeture, la table s'arrêterait en laissant des survivants sans destin.
 
 ```python
 q = prolonge(q_depuis_m(M["F"][2019].to_numpy()), P_GM)   # probabilités de décès, fermées à 120 ans
@@ -119,7 +119,7 @@ print(table.loc[[0, 30, 60, 65, 90], ["age", "q", "l", "e"]].round({"q": 4, "l":
 
 L'espérance de vie à la naissance de cette population fictive est de 74,39 ans pour les femmes de 2019 (71,54 pour les hommes) et l'espérance de vie à 65 ans de 14,45 ans (12,68 pour les hommes). Parmi 100 000 naissances féminines, 81 580 atteignent 65 ans.
 
-> 🧪 **Comparaison à la vérité.** La table construite à partir des taux **vrais** donne 74,37 ans à la naissance et 14,50 ans à 65 ans, soit des écarts de l'ordre de 0,02 an et 0,05 an : à cette échelle (des centaines de milliers de personnes par âge), le bruit de Poisson est négligeable. C'est ce qui changera pour un portefeuille d'assurés (section 5.1.5).
+> 🧪 **Comparaison à la vérité.** La table construite à partir des taux **vrais** donne 74,37 ans à la naissance et 14,50 ans à 65 ans, soit des écarts de l'ordre de 0,02 an et 0,05 an : à cette échelle (des dizaines de milliers de personnes à la plupart des âges), le bruit de Poisson est négligeable. C'est ce qui changera pour un portefeuille d'assurés (section 5.1.5).
 
 > ⚠️ **L'espérance de vie à la naissance est une moyenne de toutes les mortalités.** Elle dépend beaucoup de la mortalité infantile et n'indique rien sur la durée d'un contrat conclu à 40 ans. Pour l'assurance vie, les quantités utiles sont les $q_x$ et les $e_x$ aux âges de souscription, pas $e_0$.
 
@@ -131,7 +131,7 @@ La table précédente est une **table de période** : elle combine les taux obse
 
 Une **table de génération** suit au contraire une cohorte de naissance $g$ le long de la diagonale : $q_x^{(g)}$ est la probabilité de décès à l'âge $x$ pendant l'année $g+x$. Quand la mortalité baisse, la table de génération est plus favorable que la table de période de l'année de naissance.
 
-Le jeu de données permet une expérience propre : la cohorte née en 1920 a 60 ans en 1980 et 99 ans en 2019, donc **toute sa vie de 60 à 100 ans est observée** dans la fenêtre 1980–2019. Comparons le nombre moyen d'années vécues entre 60 et 100 ans (une espérance **partielle**, tronquée à 100 ans) selon trois tables : la table de période de 1980, celle de 2019 et la cohorte de 1920.
+Le jeu de données permet une expérience propre : la cohorte née en 1920 a 60 ans en 1980 et 99 ans en 2019, donc **toute sa vie de 60 à 100 ans est observée** dans la fenêtre 1980–2019. Comparons le nombre moyen d'années vécues entre 60 et 100 ans (une espérance **partielle**, tronquée à 100 ans, où toute année commencée compte pour une année entière : environ une demi-année de plus qu'avec la convention de $e_x$) selon trois tables : la table de période de 1980, celle de 2019 et la cohorte de 1920.
 
 
 Les résultats : 15,90 années vécues entre 60 et 100 ans avec la table de période de 1980, 16,71 avec la cohorte réelle de 1920 et 18,71 avec la table de période de 2019. La cohorte a vécu **0,81 an de plus** que la photographie de 1980 ne le promettait, parce que sa mortalité a baissé pendant qu'elle vieillissait ; et elle a vécu **2,00 ans de moins** que la photographie de 2019 ne le laisserait croire, parce qu'elle a traversé des années moins favorables. À 80 ans, 30,9 % des personnes de 60 ans survivent selon la table de 1980, 34,9 % pour la cohorte, 44,0 % selon la table de 2019.
@@ -206,9 +206,9 @@ réels 832  attendus 1088.2  A/E = 0.765  [0.713 ; 0.818]
 
 Le rapport réel/attendu est de **0,765**, avec un intervalle à 95 % de [0,713 ; 0,818] : les assurés meurent environ **24 % de moins** que la population, et la valeur programmée (0,75) est bien dans l'intervalle. L'intervalle repose sur l'hypothèse que le nombre de décès suit une loi de Poisson dont l'espérance est $\text{A/E}_{\text{vrai}}\times$ attendu, avec l'attendu supposé connu (la table de référence n'est pas, elle aussi, estimée avec incertitude).
 
-> 📐 **Combien de décès faut-il ?** Pour un rapport estimé à ±10 % près (demi-largeur de l'intervalle à 95 %), il faut $1{,}96/\sqrt{D}\le0{,}10$, c'est-à-dire $D \ge 384$ décès. À ±5 %, il en faut 1 537. Un portefeuille de 20 000 contrats suffit ici (832 décès), mais **pas pour comparer des sous-groupes** : l'analyse par âge ou par contrat se fait avec beaucoup moins de décès par cellule et des intervalles larges.
+> 📐 **Combien de décès faut-il ?** Pour un rapport estimé à ±10 % près (demi-largeur de l'intervalle à 95 %), il faut $1{,}96/\sqrt{D}\le0{,}10$, c'est-à-dire $D \ge 385$ décès. À ±5 %, il en faut 1 537. Un portefeuille de 20 000 contrats suffit ici (832 décès), mais **pas pour comparer des sous-groupes** : l'analyse par âge ou par contrat se fait avec beaucoup moins de décès par cellule et des intervalles larges.
 
-La même mesure, détaillée par tranche d'âge, montre que le rapport n'est pas constant :
+La même mesure, détaillée par tranche d'âge, semble montrer que le rapport n'est pas constant :
 
 ```text
 tranche d'âge  décès  attendus   A/E  borne basse  borne haute
@@ -243,26 +243,26 @@ Que faire d'un tel rapport ? Deux usages classiques : **tarifer avec une table d
 Une table de mortalité donne des probabilités ; un contrat d'assurance vie donne des **flux d'argent** subordonnés à la vie ou au décès de l'assuré. Cette section relie les deux : on calcule ce que valent aujourd'hui un capital payé au décès et une rente versée tant que l'assuré vit, on en déduit la **prime** par le principe d'équivalence, puis la **provision** que l'assureur doit garder en cours de contrat, et l'on mesure la sensibilité de ces chiffres à deux hypothèses qui changent d'une année à l'autre : le taux d'actualisation et la table.
 
 
-### 5.2.1 Actualiser : ce que vaut un euro futur
+### 5.2.1 Actualiser : ce que vaut un dollar futur
 
-Un euro payé dans un an vaut aujourd'hui moins qu'un euro payé tout de suite, parce que l'on pourrait placer la somme. Avec un taux d'intérêt annuel $i$, la **valeur actuelle** d'un euro payé dans $n$ ans est $v^n$, où $v = 1/(1+i)$ est le **facteur d'actualisation**. On définit aussi le taux d'escompte $d = 1 - v = i\,v$ et l'intensité d'intérêt $\delta = \ln(1+i)$. Avec $i=2\,\%$, on a $v=0,980392$ et $d=0,019608$ : ce sont des **taux d'illustration**, choisis pour que les calculs soient lisibles, pas des taux de marché (le taux technique d'un vrai contrat est fixé par des règles prudentielles et par l'environnement financier).
+Un dollar payé dans un an vaut aujourd'hui moins qu'un dollar payé tout de suite, parce que l'on pourrait placer la somme. Avec un taux d'intérêt annuel $i$, la **valeur actuelle** d'un dollar payé dans $n$ ans est $v^n$, où $v = 1/(1+i)$ est le **facteur d'actualisation**. On définit aussi le taux d'escompte $d = 1 - v = i\,v$ et l'intensité d'intérêt $\delta = \ln(1+i)$. Avec $i=2\,\%$, on a $v=0,980392$ et $d=0,019608$ : ce sont des **taux d'illustration**, choisis pour que les calculs soient lisibles, pas des taux de marché (le taux technique d'un vrai contrat est fixé par des règles prudentielles et par l'environnement financier).
 
 En assurance vie, un flux est aussi **aléatoire** : on le paie seulement si l'assuré est vivant (rente) ou seulement s'il décède (capital). La **valeur actuelle actuarielle** est l'espérance de la valeur actuelle de ces flux : pour chaque flux possible, on multiplie son montant actualisé par sa probabilité.
 
-Voici le calcul à la main le plus simple : une assurance **temporaire de 3 ans** souscrite à 60 ans, qui verse un capital de 100 000 € à la fin de l'année du décès si celui-ci a lieu dans les 3 ans, avec les probabilités arrondies $q_{60}=0{,}013$, $q_{61}=0{,}014$, $q_{62}=0{,}015$ et $i=2\,\%$. Il y a trois façons de payer : décéder à 60, à 61 ou à 62 ans. Les probabilités de ces trois événements sont $q_{60}$, $p_{60}q_{61}$ et $p_{60}p_{61}q_{62}$ (il faut survivre jusqu'à l'année de décès), et les capitaux sont versés respectivement dans 1, 2 et 3 ans :
+Voici le calcul à la main le plus simple : une assurance **temporaire de 3 ans** souscrite à 60 ans, qui verse un capital de 100 000 \$ à la fin de l'année du décès si celui-ci a lieu dans les 3 ans, avec les probabilités arrondies $q_{60}=0{,}013$, $q_{61}=0{,}014$, $q_{62}=0{,}015$ et $i=2\,\%$. Il y a trois façons de payer : décéder à 60, à 61 ou à 62 ans. Les probabilités de ces trois événements sont $q_{60}$, $p_{60}q_{61}$ et $p_{60}p_{61}q_{62}$ (il faut survivre jusqu'à l'année de décès), et les capitaux sont versés respectivement dans 1, 2 et 3 ans :
 
 $$
 A^{1}_{60:\overline{3}|} = v\,q_{60} + v^2\,p_{60}q_{61} + v^3\,p_{60}p_{61}q_{62}
 = 0{,}012745 + 0{,}013281 + 0{,}013756 = 0{,}039782 .
 $$
 
-Le capital de 100 000 € a donc une valeur actuarielle de **3 978,2 €** : c'est la **prime unique pure** de ce contrat, la somme qui, versée aujourd'hui, suffirait à payer en moyenne les sinistres. Si le client préfère payer chaque année, d'avance et tant qu'il est en vie, on calcule d'abord la valeur actuelle d'une **rente temporaire** de 1 € par an payée en début d'année tant que l'assuré vit :
+Le capital de 100 000 \$ a donc une valeur actuarielle de **3 978,2 \$** : c'est la **prime unique pure** de ce contrat, la somme qui, versée aujourd'hui, suffirait à payer en moyenne les sinistres. Si le client préfère payer chaque année, d'avance et tant qu'il est en vie, on calcule d'abord la valeur actuelle d'une **rente temporaire** de 1 \$ par an payée en début d'année tant que l'assuré vit :
 
 $$
 \ddot a_{60:\overline{3}|} = 1 + v\,p_{60} + v^2\,p_{60}p_{61} = 1 + 0{,}96765 + 0{,}93539 = 2{,}90304 .
 $$
 
-La prime annuelle $P$ doit vérifier l'**équivalence** « valeur actuelle des primes = valeur actuelle des prestations », soit $P\times 2{,}90304 = 3\,978{,}2$ et $P = 3\,978{,}2/2{,}90304 = $ **1 370,4 € par an**. Le calcul est vérifié en code caché. C'est tout le principe : le reste de la section l'applique à des horizons plus longs en remplaçant les trois probabilités à la main par la table.
+La prime annuelle $P$ doit vérifier l'**équivalence** « valeur actuelle des primes = valeur actuelle des prestations », soit $P\times 2{,}90304 = 3\,978{,}2$ et $P = 3\,978{,}2/2{,}90304 = $ **1 370,4 \$ par an**. Le calcul est vérifié en code caché. C'est tout le principe : le reste de la section l'applique à des horizons plus longs en remplaçant les trois probabilités à la main par la table.
 
 > 💡 **Intuition.** Une prime est un **prix moyen**, calculé comme si l'on connaissait les probabilités. Chaque client individuel paiera plus ou moins que son coût réel ; c'est la mutualisation (loi des grands nombres) qui rend l'opération soutenable pour l'assureur. Ce que la loi des grands nombres ne résout pas, c'est l'erreur sur les probabilités elles-mêmes (section 5.3.4).
 
@@ -270,7 +270,7 @@ La prime annuelle $P$ doit vérifier l'**équivalence** « valeur actuelle des p
 
 ### 5.2.2 Capital décès et rente viagère
 
-Étendons le calcul de la section précédente à toute la vie de l'assuré. Notons ${}_kp_x$ la probabilité de survivre $k$ ans depuis l'âge $x$ ; le capital de 1 € payé à la fin de l'année du décès (**assurance vie entière**) et la rente de 1 € par an payée d'avance tant que l'assuré vit (**rente viagère**) ont pour valeurs actuarielles
+Étendons le calcul de la section précédente à toute la vie de l'assuré. Notons ${}_kp_x$ la probabilité de survivre $k$ ans depuis l'âge $x$ ; le capital de 1 \$ payé à la fin de l'année du décès (**assurance vie entière**) et la rente de 1 \$ par an payée d'avance tant que l'assuré vit (**rente viagère**) ont pour valeurs actuarielles
 
 $$
 A_x = \sum_{k\ge 0} v^{k+1}\; {}_kp_x\, q_{x+k},
@@ -309,14 +309,14 @@ for x in (30, 40, 50, 60, 65):
 âge 65:  A_x = 0.7519   ä_x = 12.653   1 - d·ä_x = 0.7519
 ```
 
-Pour 65 ans, un capital de 1 € payé au décès vaut aujourd'hui 0,7519 € et une rente de 1 € par an payée d'avance vaut 12,653 € : autrement dit, la rente vaut environ douze ans et demi de versements, une fois actualisée et pondérée par la survie. La dernière colonne, calculée à partir de la rente, **retrouve** $A_x$ à l'arrondi près (l'écart est inférieur à $10^{-10}$ sur tous les âges : c'est l'identité démontrée ci-dessus).
+Pour 65 ans, un capital de 1 \$ payé au décès vaut aujourd'hui 0,7519 \$ et une rente de 1 \$ par an payée d'avance vaut 12,653 \$ : autrement dit, la rente vaut environ douze ans et demi de versements, une fois actualisée et pondérée par la survie. La dernière colonne, calculée à partir de la rente, **retrouve** $A_x$ à l'arrondi près (l'écart est inférieur à $10^{-10}$ sur tous les âges : c'est l'identité démontrée ci-dessus).
 
 Les deux quantités évoluent en sens inverse avec l'âge : plus on est âgé, plus le capital décès est proche de 1 (le décès est proche) et moins la rente vaut cher (il reste peu d'années à payer). La figure montre ces deux courbes pour les deux sexes ; l'écart entre hommes et femmes est celui de leurs tables : la rente d'un homme de 65 ans coûte moins cher que celle d'une femme, son capital décès davantage.
 
 
-![Valeur actuarielle d'un capital décès de 1 € (à gauche) et d'une rente viagère d'1 € par an payée d'avance (à droite), selon l'âge, à 2 % et avec la table de 2019 : femmes en bleu, hommes en orange. Données simulées.](figures/ch05-valeurs-actuarielles.png)
+![Valeur actuarielle d'un capital décès de 1 \$ (à gauche) et d'une rente viagère de 1 \$ par an payée d'avance (à droite), selon l'âge, à 2 % et avec la table de 2019 : femmes en bleu, hommes en orange. Données simulées.](figures/ch05-valeurs-actuarielles.png)
 
-À 65 ans, la rente d'une femme vaut 12,653 et celle d'un homme 11,353 (pour 1 € par an) ; le capital décès vaut 0,7519 pour une femme et 0,7774 pour un homme.
+À 65 ans, la rente d'une femme vaut 12,653 et celle d'un homme 11,353 (pour 1 \$ par an) ; le capital décès vaut 0,7519 pour une femme et 0,7774 pour un homme.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 5 : application 5.4, exercice 5.6.
 
@@ -337,7 +337,7 @@ $$
 
 La prime ainsi obtenue est la **prime pure** : elle couvre le coût moyen de la mortalité, rien d'autre. La **prime commerciale** y ajoute les chargements (frais d'acquisition, de gestion, marge de sécurité et de profit), souvent exprimés en pourcentage de la prime ou du capital.
 
-Le tableau suivant donne, pour 1 000 € de capital, la prime pure annuelle d'une temporaire de 20 ans et d'une vie entière, aux âges 30, 40, 50 et 60 ans, pour les deux sexes (table de population de 2019, $i=2\,\%$).
+Le tableau suivant donne, pour 1 000 \$ de capital, la prime pure annuelle d'une temporaire de 20 ans et d'une vie entière, aux âges 30, 40, 50 et 60 ans, pour les deux sexes (table de population de 2019, $i=2\,\%$).
 
 ```text
  âge  temp. 20 ans F  temp. 20 ans H  vie entière F  vie entière H
@@ -345,15 +345,10 @@ Le tableau suivant donne, pour 1 000 € de capital, la prime pure annuelle d'un
   40            4.59            5.90          19.62          21.58
   50           12.31           16.04          28.97          32.43
   60           32.46           40.82          45.76          52.26
-NUM p30 1.738
-NUM p60 32.462
-NUM pv40 19.617
-NUM pv60 45.763
-NUM rat_p60_p30 18.7
-NUM ratio_hf60 1.26
 ```
 
-La lecture est instructive. La temporaire de 20 ans coûte 1,74 € par an pour 1 000 € à 30 ans et 32,46 € à 60 ans : **19 fois plus**, parce que la mortalité croît exponentiellement. La vie entière, qui paie certainement un jour, est bien plus chère à 30 ans que la temporaire (puisque la prime finance un capital qui sera effectivement versé) mais l'écart se réduit avec l'âge. Les hommes paient plus que les femmes : à 60 ans, la prime de la temporaire est 1,26 fois celle d'une femme.
+
+La lecture est instructive. La temporaire de 20 ans coûte 1,74 \$ par an pour 1 000 \$ à 30 ans et 32,46 \$ à 60 ans : **19 fois plus**, parce que la mortalité croît exponentiellement. La vie entière, qui paie certainement un jour, est bien plus chère à 30 ans que la temporaire (puisque la prime finance un capital qui sera effectivement versé) mais l'écart relatif se réduit avec l'âge. Les hommes paient plus que les femmes : à 60 ans, la prime de la temporaire est 1,26 fois celle d'une femme.
 
 > ⚠️ **Tarifer selon le sexe : un point réglementaire.** Les chiffres ci-dessus tarifent hommes et femmes différemment parce que **leurs tables diffèrent**. Dans certaines juridictions, l'usage du sexe comme critère de tarification est interdit ou encadré : on tarife alors avec une table unique, ce qui déplace un coût entre les deux populations. C'est une question de règle locale, que ce volume ne tranche pas  : vérifiez toujours le droit en vigueur.
 
@@ -364,7 +359,7 @@ La lecture est instructive. La temporaire de 20 ans coûte 1,74 € par an pour 
 Avec une prime nivelée, le client paie **trop** au début (puisque la mortalité est encore faible) et **pas assez** à la fin (puisqu'elle est devenue élevée) : l'excédent des premières années est mis de côté pour couvrir le déficit des dernières. Cette réserve, que l'assureur doit constituer et garder à son bilan à tout moment du contrat, est la **provision mathématique**. Par la **méthode prospective**, c'est la différence entre ce qu'il reste à payer à l'assuré et ce qu'il reste à recevoir de lui :
 
 $$
-{}_tV = C\,A^{1}_{x+t:\overline{n-t}|} - P\,\ddot a_{x+t:\overline{n-t}|} \qquad (\text{à l'âge } x+t, \text{ après paiement de la prime } t).
+{}_tV = C\,A^{1}_{x+t:\overline{n-t}|} - P\,\ddot a_{x+t:\overline{n-t}|} \qquad (\text{à l'âge } x+t, \text{ juste avant la prime due en } t).
 $$
 
 Par la **méthode rétrospective**, c'est l'accumulation du passé : les primes encaissées, capitalisées au taux $i$ et à la survie (« tous les assurés qui ont payé sont toujours là »), moins les sinistres payés, capitalisés de même :
@@ -373,14 +368,14 @@ $$
 {}_tV = \frac{1}{{}_tp_x}\left[P\sum_{k=0}^{t-1}(1+i)^{t-k}\,{}_kp_x \;-\; C\sum_{k=0}^{t-1}(1+i)^{t-k-1}\,{}_kp_x\,q_{x+k}\right].
 $$
 
-> 📐 **Les deux méthodes coïncident (esquisse).** Par construction (équivalence), la valeur actuarielle des prestations moins celle des primes, sur toute la durée du contrat, est nulle. Coupons cette durée en deux au temps $t$. La partie future, vue de $t$ pour un assuré encore en vie, vaut ${}_tV$ (c'est la définition prospective). La partie passée, vue de $t$ (capitalisée au taux $i$ et à la survie, c'est-à-dire divisée par ${}_tp_x$), vaut « primes encaissées moins sinistres payés », qui est la définition rétrospective ; comme la somme des deux parties est nulle, les deux expressions sont égales. Elles ne le restent que **si la base technique (table, taux) est la même du début à la fin** : si l'on change de table en cours de contrat, les deux méthodes divergent.
+> 📐 **Les deux méthodes coïncident (esquisse).** Par construction (équivalence), la valeur actuarielle des prestations moins celle des primes, sur toute la durée du contrat, est nulle. Coupons cette durée en deux au temps $t$. La partie future, vue de $t$ pour un assuré encore en vie, vaut ${}_tV$ (c'est la définition prospective). La partie passée, vue de $t$ (capitalisée au taux $i$ et à la survie, c'est-à-dire divisée par ${}_tp_x$), vaut « sinistres payés moins primes encaissées », c'est-à-dire l'opposé de l'expression rétrospective ; comme la somme des deux parties est nulle, les deux expressions sont égales. Elles ne le restent que **si la base technique (table, taux) est la même du début à la fin** : si l'on change de table en cours de contrat, les deux méthodes divergent.
 
-Pour une temporaire de 20 ans souscrite à 40 ans pour un capital de 100 000 €, la prime annuelle pure est de 100 × la prime pour mille, soit environ 459,5 €, et la provision suit une courbe en cloche : positive, croissante au début, puis ramenée à zéro à l'échéance (le contrat ne laisse plus rien à payer).
+Pour une temporaire de 20 ans souscrite à 40 ans pour un capital de 100 000 \$, la prime annuelle pure est de 100 × la prime pour mille, soit environ 459,5 \$, et la provision suit une courbe en cloche : positive, croissante au début, puis ramenée à zéro à l'échéance (le contrat ne laisse plus rien à payer).
 
 
-![Provision mathématique d'une temporaire de 20 ans souscrite à 40 ans, capital de 100 000 € et prime nivelée pure, en fonction du nombre d'années écoulées (table de 2019, i = 2 %).](figures/ch05-provision.png)
+![Provision mathématique d'une temporaire de 20 ans souscrite à 40 ans, capital de 100 000 \$ et prime nivelée pure, en fonction du nombre d'années écoulées (table de 2019, i = 2 %).](figures/ch05-provision.png)
 
-La provision atteint 2 214 € à l'année 11, soit environ 2,2 % du capital, puis redescend vers zéro. Ce n'est pas un détail comptable : c'est de l'argent qui, **à chaque instant**, appartient en pratique aux assurés et que l'assureur doit pouvoir représenter par des actifs (chapitre 7 sur l'adossement des actifs). Le code caché vérifie que les deux méthodes donnent les mêmes valeurs (écart maximal de l'ordre de 8,1e-12), que la provision est nulle au début et à la fin, et que la **récurrence de Thiele** en temps discret, $(\,{}_tV+P)(1+i) = q_{x+t}\,C + p_{x+t}\,{}_{t+1}V$, est satisfaite à chaque pas : « ce que je détiens en début d'année, plus la prime, capitalisé, paie le sinistre éventuel et finance la provision de l'année suivante pour les survivants ».
+La provision atteint 2 214 \$ à l'année 11, soit environ 2,2 % du capital, puis redescend vers zéro. Ce n'est pas un détail comptable : c'est de l'argent qui, **à chaque instant**, appartient en pratique aux assurés et que l'assureur doit pouvoir représenter par des actifs (chapitre 7 sur l'adossement des actifs). Le code caché vérifie que les deux méthodes donnent les mêmes valeurs (écart maximal de l'ordre de 8,1e-12), que la provision est nulle au début et à la fin, et que la **récurrence de Thiele** en temps discret, $(\,{}_tV+P)(1+i) = q_{x+t}\,C + p_{x+t}\,{}_{t+1}V$, est satisfaite à chaque pas : « ce que je détiens en début d'année, plus la prime, capitalisé, paie le sinistre éventuel et finance la provision de l'année suivante pour les survivants ».
 
 > 🧭 **Pour aller plus loin : Thiele en temps continu.** En temps continu, la même relation devient l'équation différentielle de Thiele, $\dfrac{d\,{}_tV}{dt} = \delta\,{}_tV + P - \mu_{x+t}\,\big(C - {}_tV\big)$ : la provision croît par les intérêts et les primes et décroît du **capital sous risque** $C - {}_tV$ multiplié par l'intensité de décès. Sa lecture, « la provision est financée par l'écart entre prime et coût du risque », est utile pour comprendre les contrats d'épargne, que nous ne traitons pas.
 
@@ -393,30 +388,18 @@ La provision atteint 2 214 € à l'année 11, soit environ 2,2 % du capital, 
 Une prime ou une provision dépend de deux hypothèses **qui vieillissent**. Mesurons leur influence sur deux contrats opposés : une temporaire de 20 ans à 40 ans (le risque est que l'assuré décède) et une rente viagère à 65 ans (le risque est qu'il vive longtemps).
 
 ```text
-                       temporaire 20 ans à 40 ans (€)  rente à 65 ans (€)
+                       temporaire 20 ans à 40 ans ($)  rente à 65 ans ($)
 table 1980                                        8.2             10947.6
 table 2019                                        4.6             12652.9
 assurés (0,75 × 2019)                             3.5             14079.7
-NUM var_temp_abs 44
-NUM var_rente 15.6
-NUM var_temp_ass_abs 25
-NUM var_rente_ass 11.3
-NUM rente_i1 13720
-NUM temp_i1 4.78
-NUM rente_i2 12653
-NUM temp_i2 4.59
-NUM rente_i3 11723
-NUM temp_i3 4.42
-NUM sens_rente 15
-NUM sens_temp 8
-NUM V_pic_pct 2.2
 ```
 
-Le tableau se lit en deux temps. **D'une table à l'autre**, les deux contrats bougent dans **des sens opposés**. Entre 1980 et 2019 la mortalité a baissé : la temporaire est devenue moins chère de 44 %, tandis que la rente coûte 15,6 % de plus, parce qu'elle sera servie plus longtemps. Utiliser la table de 1980 pour tarifer une rente en 2019 aurait donc **sous-estimé** son coût de 15,6 % : c'est le risque de longévité en une phrase.
+
+Le tableau se lit en deux temps. **D'une table à l'autre**, les deux contrats bougent dans **des sens opposés**. Entre 1980 et 2019 la mortalité a baissé : la temporaire est devenue moins chère de 44 %, tandis que la rente coûte 15,6 % de plus, parce qu'elle sera servie plus longtemps. Utiliser la table de 1980 pour tarifer une rente en 2019 aurait donc **sous-estimé** son coût de 13,5 % (1 705 \$ manquants sur 12 653 \$) : c'est le risque de longévité en une phrase.
 
 **De la population aux assurés**, le passage à la mortalité des assurés en cas de décès (0,75 × la table de 2019, section 5.1.5) fait baisser la prime de la temporaire de 25 % et fait **monter** le coût de la rente de 11,3 % : le même contrôle de sélection qui rend l'assurance décès moins chère rend les rentes plus chères. C'est pourquoi les assureurs utilisent des tables **distinctes** pour les deux types de contrats, et pourquoi la sélection médicale n'a pas de sens pour les rentes (on y observe plutôt l'inverse : les clients qui se savent en bonne santé achètent des rentes).
 
-**Le taux technique** agit autrement, parce que les flux sont éloignés. Quand il passe de 1 % à 2 % puis à 3 %, le coût d'une rente de 1 000 € par an à 65 ans passe de 13 720 € à 12 653 € puis à 11 723 €, et la prime annuelle pour mille de la temporaire de 4,78 € à 4,59 € puis à 4,42 €. Entre 1 % et 3 %, la rente baisse de 15 % et la temporaire de 8 % : **plus le flux est lointain, plus l'actualisation compte**.
+**Le taux technique** agit autrement, parce que les flux sont éloignés. Quand il passe de 1 % à 2 % puis à 3 %, le coût d'une rente de 1 000 \$ par an à 65 ans passe de 13 720 \$ à 12 653 \$ puis à 11 723 \$, et la prime annuelle pour mille de la temporaire de 4,78 \$ à 4,59 \$ puis à 4,42 \$. Entre 1 % et 3 %, la rente baisse de 15 % et la temporaire de 8 % : **plus le flux est lointain, plus l'actualisation compte**.
 
 > 🧪 **Un couvert naturel.** Une mutuelle qui détient à la fois des contrats de décès et des rentes bénéficie d'une couverture partielle : si la mortalité baisse plus vite que prévu, elle perd sur les rentes et gagne sur les décès. La couverture reste imparfaite, parce que les âges et les montants ne correspondent pas. Les chapitres 6 (réassurance) et 7 (actif-passif) abordent la gestion d'un tel équilibre.
 
@@ -450,7 +433,7 @@ Chaque terme a un rôle précis :
 - $k_t$ est l'**indice du temps** : un nombre par année, qui résume le niveau général de la mortalité. Quand $k_t$ baisse, la mortalité baisse à tous les âges.
 - $b_x$ est la **sensibilité de l'âge $x$** à cet indice. Si $k$ diminue de $\Delta k$, le taux à l'âge $x$ est multiplié par $e^{b_x\Delta k}$.
 
-Un chiffre aide à lire $b_x$ : dans cette population, $b_{20}=0,0129$, $b_{35}=0,0145$, $b_{60}=0,0106$ et $b_{90}=0,0042$ (valeurs vraies). Avec une dérive de $-1{,}2$ par an pour $k_t$, la mortalité baisse chaque année d'environ 1,3 % à 60 ans et de 1,5 % à 20 ans. L'amélioration est donc **inégale** selon l'âge, et c'est précisément ce que le terme $b_x$ permet de représenter (avec un seul $k_t$ et des taux d'amélioration constants, on retrouverait au contraire une baisse identique à tous les âges).
+Un chiffre aide à lire $b_x$ : dans cette population, $b_{20}=0,0129$, $b_{35}=0,0145$, $b_{60}=0,0106$ et $b_{90}=0,0042$ (valeurs vraies). Avec une dérive de $-1{,}2$ par an pour $k_t$, la mortalité baisse chaque année d'environ 1,3 % à 60 ans et de 1,5 % à 20 ans. L'amélioration est donc **inégale** selon l'âge, et c'est précisément ce que le terme $b_x$ permet de représenter (avec un $b_x$ identique à tous les âges, la baisse serait au contraire la même partout).
 
 > 📐 **Identification : pourquoi deux contraintes.** Le modèle n'est pas identifiable tel quel : si $(a_x, b_x, k_t)$ convient, alors $(a_x + c\,b_x,\; b_x,\; k_t - c)$ donne exactement les mêmes taux (on déplace une constante de $k$ vers $a$), et $(a_x,\; \lambda b_x,\; k_t/\lambda)$ aussi (on échange une échelle entre $b$ et $k$). On fixe donc ces deux libertés par
 > $$\sum_t k_t = 0, \qquad \sum_x b_x = 1 .$$
@@ -519,7 +502,7 @@ L'espérance de vie à 65 ans passe de 14,47 ans en 2019 (valeur lissée par le 
 
 **Incertitude de paramètre.** L'intervalle ci-dessus ne contient que l'incertitude de **trajectoire** (le bruit $\sigma\eta$). Il ignore que la dérive elle-même est estimée : son écart-type est environ $\sigma/\sqrt{T-1}$, soit 0,25 pour une dérive de -1,286, une imprécision relative d'environ 19 %. On peut la prendre en compte en tirant la dérive de chaque trajectoire dans sa loi d'estimation (5.3.4).
 
-> ⚠️ **Un intervalle de projection n'est qu'un modèle de plus.** L'éventail de la figure repose sur l'hypothèse d'une marche aléatoire à dérive **constante**, des mêmes $b_x$ pour toujours, et d'erreurs gaussiennes indépendantes. Rien ne garantit que la médiocre prévisibilité du passé se prolonge : l'incertitude **de modèle** est hors de l'intervalle.
+> ⚠️ **Un intervalle de projection n'est qu'un modèle de plus.** L'éventail de la figure repose sur l'hypothèse d'une marche aléatoire à dérive **constante**, des mêmes $b_x$ pour toujours, et d'erreurs gaussiennes indépendantes. Rien ne garantit que la régularité du passé se prolonge : l'incertitude **de modèle** est hors de l'intervalle.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 5 : application 5.6, exercice 5.11.
 
@@ -528,11 +511,11 @@ L'espérance de vie à 65 ans passe de 14,47 ans en 2019 (valeur lissée par le 
 **Une prévision se juge sur des données qu'elle n'a pas vues.** Refaisons l'exercice en ne montrant au modèle que les années 1980 à 2009, projetons dix ans, et comparons à ce qui s'est réellement passé jusqu'en 2019.
 
 
-Le modèle ajusté sur 1980–2009 prévoit pour 2019 un indice médian de -30,3 (intervalle à 90 % : de -39,3 à -21,7) ; la valeur effectivement estimée sur toutes les données est de -26,5, **dans l'intervalle**. En espérance de vie à 65 ans en 2019, la prévision est de 14,34 ans contre 14,45 réellement, soit une erreur de 0,11 an ; la méthode **naïve** (garder la table de 2009 telle quelle) aurait donné 13,79 ans, soit une erreur de 0,66 an : **6 fois plus**. La projection fait mieux que l'immobilisme, et c'est ce que l'on attendait.
+Le modèle ajusté sur 1980–2009 prévoit pour 2019 un indice médian de -30,3 (intervalle à 90 % : de -39,3 à -21,7) ; la valeur que donnent les décès réellement observés en 2019, calculée avec les mêmes $a_x$, $b_x$ et la même normalisation, est de -32,6, **dans l'intervalle**. En espérance de vie à 65 ans en 2019, la prévision est de 14,34 ans contre 14,45 réellement, soit une erreur de 0,11 an ; la méthode **naïve** (garder la table de 2009 telle quelle) aurait donné 13,79 ans, soit une erreur de 0,66 an : **6 fois plus**. La projection fait mieux que l'immobilisme, et c'est ce que l'on attendait.
 
 > ⚠️ **Une validation flatteuse.** Les données ont été simulées avec exactement le modèle de Lee–Carter : l'ajustement ne peut qu'être bon. Sur des données réelles, on attend un modèle moins bien spécifié (effets de cohorte, ruptures) et des erreurs de prévision plus fortes. Le **protocole** (ajuster sur le passé, projeter, comparer) est ce qu'il faut retenir, pas le score.
 
-**Le risque de longévité d'un portefeuille de rentes.** Un assureur sert des rentes viagères à des personnes qui ont 65 ans en 2019. Le coût d'une rente d'un euro par an payée d'avance, actualisée à 2 %, se calcule de trois manières :
+**Le risque de longévité d'un portefeuille de rentes.** Un assureur sert des rentes viagères à des personnes qui ont 65 ans en 2019. Le coût d'une rente d'un dollar par an payée d'avance, actualisée à 2 %, se calcule de trois manières :
 
 1. **table de période 2019** : on suppose que la mortalité de 2019 ne change plus ;
 2. **table de génération projetée** : on suit la cohorte, la mortalité de chaque année future étant celle que le modèle projette (valeur moyenne des simulations) ;
@@ -541,13 +524,13 @@ Le modèle ajusté sur 1980–2009 prévoit pour 2019 un indice médian de -30,3
 Les trajectoires simulées incluent, pour chacune, une dérive tirée dans la loi d'estimation (incertitude de paramètre). Le **99,5 %-quantile** de cette loi, comparé à la moyenne, est le **capital de risque de tendance** : la somme à ajouter aux provisions pour couvrir un scénario de longévité aussi défavorable qu'un cas sur 200 (le seuil de 99,5 % est celui de Solvabilité II, section 4.2 ; il s'agit ici d'un ordre de grandeur pédagogique, non d'un calcul réglementaire).
 
 
-Les résultats : la rente coûte 12,65 € par euro de rente avec la table de période 2019, **13,03 €** avec la table de génération projetée (soit 3,0 % de plus : c'est le prix de l'ignorance de l'amélioration future), et le 99,5 %-quantile de la distribution est de 13,40 €, soit 2,8 % au-dessus de la moyenne. Le coefficient de variation du coût dû à la tendance est de 1,0 %.
+Les résultats : la rente coûte 12,65 \$ par dollar de rente avec la table de période 2019, **13,03 \$** avec la table de génération projetée (soit 3,0 % de plus : c'est le prix de l'ignorance de l'amélioration future), et le 99,5 %-quantile de la distribution est de 13,40 \$, soit 2,8 % au-dessus de la moyenne. Le coefficient de variation du coût dû à la tendance est de 1,0 %.
 
 Ce chiffre de 2,8 % est **petit**, et il faut s'en méfier pour deux raisons. D'abord, il dépend de l'hypothèse de marche aléatoire à dérive constante, qui ne laisse aucune place à une rupture de tendance. Ensuite, il est très inférieur à la secousse que l'on obtiendrait si l'on supposait simplement que les taux de décès sont **20 % plus bas** que prévu pour toujours : cela augmenterait le coût de la rente de 9,1 %. Les cadres prudentiels retiennent des chocs forfaitaires de cet ordre (paramètre à vérifier dans les textes en vigueur) justement parce que la **vraie** incertitude de modèle est supérieure à celle d'un modèle ajusté sur un passé récent : c'est le sens de la prudence réglementaire, qui ne mesure pas le même risque que l'intervalle statistique de la figure.
 
-![Risque de longévité d'un portefeuille de rentes à 65 ans (femmes, 2019, i = 2 %). À gauche : coût d'une rente de 1 € par an selon 2 000 trajectoires de la tendance, avec la table de période (violet), la moyenne (gris) et le quantile à 99,5 % (rouge). À droite : écart-type relatif du coût moyen par rentier selon le nombre de rentiers, risque individuel (bleu) et risque de tendance (rouge). Données simulées.](figures/ch05-longevite.png)
+![Risque de longévité d'un portefeuille de rentes à 65 ans (femmes, 2019, i = 2 %). À gauche : coût d'une rente de 1 \$ par an selon 2 000 trajectoires de la tendance, avec la table de période (violet), la moyenne (gris) et le quantile à 99,5 % (rouge). À droite : écart-type relatif du coût moyen par rentier selon le nombre de rentiers, risque individuel (bleu) et risque de tendance (rouge). Données simulées.](figures/ch05-longevite.png)
 
-La figure de droite montre la différence de nature entre les deux risques. Le **risque individuel** (un rentier vit plus ou moins longtemps) a un coefficient de variation de 45 % pour un seul rentier ; il **se dilue** avec le nombre : 4,5 % pour 100 rentiers, 1,4 % pour 1 000, 0,45 % pour 10 000. Le **risque de tendance** (toute la cohorte vit plus longtemps que prévu) touche tout le portefeuille en même temps : il **ne se mutualise pas**, et plafonne le risque restant à environ 1,0 % quel que soit le nombre de rentiers. Au-delà d'environ 1 900 rentiers, c'est lui qui domine.
+La figure de droite montre la différence de nature entre les deux risques. Le **risque individuel** (un rentier vit plus ou moins longtemps) a un coefficient de variation de 45 % pour un seul rentier ; il **se dilue** avec le nombre : 4,5 % pour 100 rentiers, 1,4 % pour 1 000, 0,45 % pour 10 000. Le **risque de tendance** (toute la cohorte vit plus longtemps que prévu) touche tout le portefeuille en même temps : il **ne se mutualise pas**, et le risque restant ne descend pas sous 1,0 % environ, quel que soit le nombre de rentiers. Au-delà d'environ 1 900 rentiers, c'est lui qui domine.
 
 > 💡 **Intuition.** La loi des grands nombres fait disparaître les **hasards** (qui meurt cette année), pas les **erreurs de modèle ou de tendance** (comment la mortalité évolue pour tous). C'est le même principe qu'au chapitre 3 pour le risque de marché : la diversification protège contre le bruit idiosyncratique, pas contre un facteur commun. La réassurance et le transfert de risque de longévité (chapitre 6) visent précisément ce facteur commun.
 
@@ -590,14 +573,14 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les femmes de la po
 | Question | Résultat |
 |---|---|
 | Espérance de vie à la naissance / à 65 ans, table de 2019 | 74,39 ans / 14,45 ans |
-| Années vécues de 60 à 100 ans : période 1980, cohorte 1920, période 2019 | 15,90 / 16,71 / 18,71 |
+| Années vécues de 60 à 100 ans (années commencées) : période 1980, cohorte 1920, période 2019 | 15,90 / 16,71 / 18,71 |
 | Mortalité des assurés par rapport à la population (A/E) | 0,765 |
-| Prime annuelle pour 1 000 € : temporaire de 20 ans à 40 ans | 4,59 € |
-| Coût d'une rente de 1 € par an à 65 ans : période, génération projetée | 12,65 €, 13,03 € |
+| Prime annuelle pour 1 000 \$ : temporaire de 20 ans à 40 ans | 4,59 \$ |
+| Coût d'une rente de 1 \$ par an à 65 ans : période, génération projetée | 12,65 \$, 13,03 \$ |
 | Rente à 65 ans : effet d'une mortalité de 20 % plus basse | + 9,1 % |
 | Dérive de $k_t$ estimée / vraie | -1,286 / −1,2 |
 | Espérance de vie à 65 ans en 2049 (médiane projetée) | 16,17 ans |
 
-Le fil conducteur du chapitre tient en une phrase : **une table de mortalité est une hypothèse sur l'avenir déguisée en tableau de chiffres**. On peut estimer le niveau d'une mortalité avec une précision remarquable (une population de centaines de milliers de personnes), mais le prix d'un contrat à long terme dépend de **la tendance**, qu'aucune observation ne garantit, et le risque qui en résulte ne se diversifie pas. Le chapitre 6 présente le transfert d'un tel risque (la réassurance) et le chapitre 7 la manière dont un assureur ajuste ses placements à ses engagements.
+Le fil conducteur du chapitre tient en une phrase : **une table de mortalité est une hypothèse sur l'avenir déguisée en tableau de chiffres**. On peut estimer le niveau d'une mortalité avec une précision remarquable (une population de plusieurs millions de personnes), mais le prix d'un contrat à long terme dépend de **la tendance**, qu'aucune observation ne garantit, et le risque qui en résulte ne se diversifie pas. Le chapitre 6 présente le transfert d'un tel risque (la réassurance) et le chapitre 7 la manière dont un assureur ajuste ses placements à ses engagements.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 5 : applications 5.1 à 5.8 (table de période, lissage et graduation, rapport réel/attendu, valeurs actuarielles, provisions, Lee–Carter, risque de longévité, validation hors période) et exercices 5.1 à 5.12.

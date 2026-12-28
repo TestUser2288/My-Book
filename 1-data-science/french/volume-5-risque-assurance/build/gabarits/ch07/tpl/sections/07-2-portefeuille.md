@@ -55,9 +55,9 @@ fig, ax = plt.subplots(figsize=(6.4, 3.8))
 for rho, col in ((-0.5, AQUA), (0.2, BLEU), (1.0, ORANGE)):
     ax.plot(100 * np.array([vol2(w, rho) for w in ws]), 100 * (ws * m1 + (1 - ws) * m2), color=col, label=f"ρ = {rho}".replace(".", ","))
 ax.scatter([100 * s1, 100 * s2], [100 * m1, 100 * m2], color=ENCRE2, zorder=3)
-ax.annotate("actions", (100 * s1, 100 * m1), xytext=(-42, -4), textcoords="offset points")
-ax.annotate("obligations", (100 * s2, 100 * m2), xytext=(6, -10), textcoords="offset points")
-ax.set_xlabel("écart-type annuel (%)"); ax.set_ylabel("rendement espéré (%)"); ax.legend(loc="lower right")
+ax.annotate("actions", (100 * s1, 100 * m1), xytext=(-22, 8), textcoords="offset points")
+ax.annotate("obligations", (100 * s2, 100 * m2), xytext=(9, -7), textcoords="offset points")
+ax.set_xlabel("écart-type annuel (%)"); ax.set_ylabel("rendement espéré (%)"); ax.set_ylim(2.75, 6.35); ax.legend(loc="lower right")
 style.save(fig, "ch07-frontiere-2actifs.png")
 ```
 
@@ -82,6 +82,9 @@ print(tab.to_string())
 print()
 print("portefeuille variance minimale :", round(100 * O.vol_ptf(w_min, S), 2), "% de volatilité,", round(100 * (w_min @ mu), 2), "% de rendement")
 print("portefeuille tangent           :", round(100 * O.vol_ptf(w_tan, S), 2), "% de volatilité,", round(100 * (w_tan @ mu), 2), "% de rendement")
+```
+
+```python hide
 NUM("vol_min", 100 * O.vol_ptf(w_min, S)); NUM("mu_min", 100 * (w_min @ mu))
 NUM("vol_tan", 100 * O.vol_ptf(w_tan, S)); NUM("mu_tan", 100 * (w_tan @ mu))
 NUM("w_obl_min", 100 * w_min[2]); NUM("w_obl_tan", 100 * w_tan[2]); NUM("w_imm_tan", 100 * w_tan[3])
@@ -138,6 +141,9 @@ for nom, w in (("égal pondéré", we), ("variance min.", w_min), ("parité des 
     rc = O.contributions_risque(w, S); tab[nom] = list((100 * rc / rc.sum()).round(0).astype(int)) + [round(100 * O.vol_ptf(w, S), 1)]
 print("part de chaque actif dans le risque (%), puis volatilité du portefeuille (%)")
 print(pd.DataFrame(tab, index=ACT + ["volatilité"]).to_string(float_format=lambda x: f"{x:g}"))
+```
+
+```python hide
 rc_eq = O.contributions_risque(we, S) / O.vol_ptf(we, S)
 NUM("rc_eq_actions", 100 * (rc_eq[0] + rc_eq[1])); NUM("rc_eq_obl", 100 * rc_eq[2])
 NUM("vol_rp", 100 * O.vol_ptf(w_rp, S)); NUM("w_rp_obl", 100 * w_rp[2]); NUM("mu_rp", 100 * (w_rp @ mu))
@@ -163,6 +169,9 @@ mum = rm.mean() * 252
 tab = pd.DataFrame({"bêta": beta, "rendement observé (%)": 100 * pd.Series(mu, index=ACT),
                     "rendement CAPM (%)": {a: 100 * (RF + beta[a] * (mum - RF)) for a in ACT}}).round(2)
 print(tab.to_string())
+```
+
+```python hide
 NUM("beta_obl", beta["obligations"]); NUM("beta_imm", beta["immobilier"]); NUM("beta_mat", beta["matieres"])
 NUM("capm_imm", 100 * (RF + beta["immobilier"] * (mum - RF))); NUM("obs_imm", 100 * mu[3])
 ```
@@ -183,6 +192,9 @@ se = sd / np.sqrt(len(rend) / 252)
 tab = pd.DataFrame({"observé (%)": 100 * mu, "vrai (%)": 100 * vrai, "erreur type (pts)": 100 * se,
                     "écart en erreurs types": (mu - vrai) / se}, index=ACT).round(1)
 print(tab.to_string())
+```
+
+```python hide
 NUM("sd_A", 100 * sd[0]); NUM("se_A", 100 * se[0]); NUM("mu_A", 100 * mu[0])
 NUM("ic_lo", 100 * (mu[0] - 2 * se[0])); NUM("ic_hi", 100 * (mu[0] + 2 * se[0])); NUM("mu_mat", 100 * mu[4]); NUM("vrai_mat", 100 * vrai[4])
 NUM("ecart_max", np.abs((mu - vrai) / se).max())
@@ -229,24 +241,27 @@ Sur {{n_fen:d}} fenêtres, le poids des obligations dans le portefeuille de vari
 **Le rétrécissement de la covariance.** Quand le nombre d'actifs n s'approche du nombre d'observations T, la covariance empirique devient instable (elle compte n(n + 1)/2 paramètres). Le remède classique de **Ledoit et Wolf** consiste à la **rétrécir** vers une cible simple (une matrice scalaire) : Σ* = (1 − δ) S + δ · m · I, où m est la variance moyenne et δ ∈ [0, 1] est choisi par une formule de risque quadratique. Testons-le deux fois, en jugeant les portefeuilles de variance minimale sur des données qu'ils n'ont pas vues :
 
 ```python hide-code
-for nom in oos:
-    NUM("oos_" + nom[:3], float(np.mean([np.std(r_) * np.sqrt(252) for r_ in oos[nom]])) * 100)
 res60 = O.experience_retrecissement(n=60, T=120, reps=100, seed=1)
-print("5 actifs réels, estimation sur 250 jours, test sur les 250 suivants (volatilité annuelle, %)")
+print("5 actifs du chapitre, estimation sur 250 jours, test sur les 250 suivants (volatilité annuelle, %)")
 print(pd.Series({k: round(float(np.mean([np.std(r_) * np.sqrt(252) for r_ in v])) * 100, 2) for k, v in oos.items()}).to_string())
 print()
 print("60 actifs simulés, estimation sur 120 jours, volatilité VRAIE (%)")
 print(pd.Series(dict(zip(["empirique", "rétrécie (Ledoit–Wolf)", "poids égaux", "optimum vrai"], (100 * res60).round(2)))).to_string())
+```
+
+```python hide
+for nom in oos:
+    NUM("oos_" + nom[:3], float(np.mean([np.std(r_) * np.sqrt(252) for r_ in oos[nom]])) * 100)
 NUM("lw60_emp", 100 * res60[0]); NUM("lw60_lw", 100 * res60[1]); NUM("lw60_eq", 100 * res60[2]); NUM("lw60_opt", 100 * res60[3])
 ```
 
-Avec **5 actifs réels et 250 jours**, le rétrécissement **n'aide pas** : la covariance empirique est déjà bien estimée, et le rétrécissement vers la matrice scalaire relève la variance estimée des actifs peu volatils : le poids moyen des obligations passe de {{emp_obl:.0f}} % à {{lw_obl:.0f}} %, ce qui rend le portefeuille plus risqué. Avec **60 actifs simulés et 120 jours**, il aide nettement : la volatilité vraie du portefeuille construit sur la covariance rétrécie est {{lw60_lw:.2f}} %, contre {{lw60_emp:.2f}} % avec la covariance empirique ; le minimum possible, avec la vraie covariance, est {{lw60_opt:.2f}} %. Quant aux poids égaux ({{lw60_eq:.1f}} %), ils sont dix fois plus risqués : ne rien optimiser n'est pas une solution non plus.
+Avec **les 5 actifs du chapitre et 250 jours**, le rétrécissement **n'aide pas** : la covariance empirique est déjà bien estimée, et le rétrécissement vers la matrice scalaire relève la variance estimée des actifs peu volatils : le poids moyen des obligations passe de {{emp_obl:.0f}} % à {{lw_obl:.0f}} %, ce qui rend le portefeuille plus risqué. Avec **60 actifs simulés et 120 jours**, il aide nettement : la volatilité vraie du portefeuille construit sur la covariance rétrécie est {{lw60_lw:.2f}} %, contre {{lw60_emp:.2f}} % avec la covariance empirique ; le minimum possible, avec la vraie covariance, est {{lw60_opt:.2f}} %. Quant aux poids égaux ({{lw60_eq:.1f}} %), ils sont dix fois plus risqués : ne rien optimiser n'est pas une solution non plus.
 
 > ✅ **À retenir.** (1) Un portefeuille de variance minimale ne dépend que de Σ ; un portefeuille tangent dépend de μ, très mal connu. (2) Les poids « optimaux » d'un historique sont un **résultat avec incertitude**, pas une vérité. (3) Le rétrécissement de la covariance est utile quand n s'approche de T, inutile (voire nuisible) quand n est petit. (4) On **contraint** les poids (bornes, pas de vente à découvert) et on **diversifie les méthodes** pour que le portefeuille ne dépende pas d'une estimation fragile.
 
 ### 7.2.7 La diversification en période de stress
 
-La diversification dépend des **corrélations**, et celles-ci ne sont pas constantes. Dans `marche_verite.csv`, chaque jour est étiqueté « calme » ou « stress » ; **on ne connaît pas cette étiquette en réalité**, mais elle permet de mesurer ce que l'on aurait vu si on l'avait connue.
+La diversification dépend des **corrélations**, et celles-ci ne sont pas constantes. Le fichier `marche_verite.csv` étiquette chaque jour « calme » ou « stress » ; **on ne connaît pas cette étiquette en réalité**, mais elle permet de mesurer ce que l'on aurait vu si on l'avait connue.
 
 ```python hide-code
 reg = regimes.reindex(rend.index)
@@ -258,6 +273,9 @@ for g in ("calme", "stress"):
               round(100 * O.vol_ptf(we, Sg), 1), round(100 * O.vol_ptf(w_min, Sg), 1)]
 print(pd.DataFrame(out, index=["jours", "volatilité actions A (%)", "corrélation A–B", "corrélation A–immobilier",
                                "volatilité égal pondéré (%)", "volatilité variance min. (%)"]).to_string(float_format=lambda x: f"{x:g}"))
+```
+
+```python hide
 NUM("part_stress", 100 * (reg == "stress").mean()); NUM("n_stress", int((reg == "stress").sum()))
 NUM("volA_calme", 100 * cov_reg["calme"][1][0]); NUM("volA_stress", 100 * cov_reg["stress"][1][0])
 NUM("vol_min_calme", 100 * O.vol_ptf(w_min, cov_reg["calme"][0])); NUM("vol_min_stress", 100 * O.vol_ptf(w_min, cov_reg["stress"][0]))
@@ -266,7 +284,7 @@ NUM("corrAB_stress", cov_reg["stress"][0][0, 1] / cov_reg["stress"][1][0] / cov_
 NUM("corrAB_calme", cov_reg["calme"][0][0, 1] / cov_reg["calme"][1][0] / cov_reg["calme"][1][1])
 ```
 
-Les jours de stress ({{part_stress:.0f}} % des jours) doublent la volatilité (indice A : {{volA_calme:.0f}} % en calme, {{volA_stress:.0f}} % en stress), et les corrélations entre actions et immobilier **s'envolent** (A–B de {{corrAB_calme:.2f}} à {{corrAB_stress:.2f}}). Les actifs qui se diversifiaient hier chutent ensemble aujourd'hui. Le portefeuille de variance minimale, dont la volatilité « moyenne » est {{vol_min:.1f}} %, a une volatilité de {{vol_min_calme:.1f}} % en calme et de {{vol_min_stress:.1f}} % en stress ; le portefeuille égal pondéré passe de {{vol_eq_calme:.1f}} % à {{vol_eq_stress:.1f}} %.
+Les jours de stress ({{part_stress:.0f}} % des jours) font plus que doubler la volatilité (indice A : {{volA_calme:.0f}} % en calme, {{volA_stress:.0f}} % en stress), et les corrélations entre actions et immobilier **s'envolent** (A–B de {{corrAB_calme:.2f}} à {{corrAB_stress:.2f}}). Les actifs qui se diversifiaient hier chutent ensemble aujourd'hui. Le portefeuille de variance minimale, dont la volatilité « moyenne » est {{vol_min:.1f}} %, a une volatilité de {{vol_min_calme:.1f}} % en calme et de {{vol_min_stress:.1f}} % en stress ; le portefeuille égal pondéré passe de {{vol_eq_calme:.1f}} % à {{vol_eq_stress:.1f}} %.
 
 ```python hide
 fig, axs = plt.subplots(1, 2, figsize=(9.0, 3.6))
@@ -291,7 +309,7 @@ from scipy import stats
 rp = rend.to_numpy() @ w_min
 NUM("kurt_A", float(stats.kurtosis(rend["actions_A"]))); NUM("kurt_min", float(stats.kurtosis(rp)))
 NUM("var_emp", -100 * np.quantile(rp, 0.01)); NUM("var_norm", -100 * (rp.mean() - 2.326 * rp.std()))
-NUM("sous_est", 100 * (np.quantile(rp, 0.01) / (rp.mean() - 2.326 * rp.std()) - 1))
+NUM("sous_est", 100 * (1 - (rp.mean() - 2.326 * rp.std()) / np.quantile(rp, 0.01)))
 ```
 
 > ⚠️ **Piège : la corrélation moyenne ment.** Une matrice de corrélation estimée sur tout l'historique mélange les jours calmes et les jours de stress : elle prédit un risque ({{vol_min:.1f}} %) qui n'est celui d'aucun des deux régimes, et qui **sous-estime** le risque quand on en a le plus besoin. Les remèdes (modèles à régimes, corrélations de stress, **scénarios**) font l'objet du chapitre 3 (3.2 : stress tests).

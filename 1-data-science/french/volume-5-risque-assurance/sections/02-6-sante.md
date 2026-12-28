@@ -4,7 +4,7 @@
 
 ### 2.6.1 Que coûte la santé ?
 
-Le fichier compte 39 112 lignes *assuré-année* (2022 à 2024) pour 15 884 personnes différentes, soit 35 792 années d'exposition. Le coût annuel moyen est de 1 412 € par année d'exposition. Quatre postes le composent.
+Le fichier compte 39 112 lignes *assuré-année* (2022 à 2024) pour 15 884 personnes différentes, soit 35 792 années d'exposition. Le coût annuel moyen est de 1 412 \$ par année d'exposition. Quatre postes le composent.
 
 ```python hide
 sante["cpe"] = sante["cout_total"] / sante["exposition"]
@@ -30,7 +30,7 @@ ax[0].set_xlabel("part cumulée des assurés-années (du moins au plus coûteux)
 ax[0].set_title("Une minorité porte l'essentiel du coût")
 for etat, col, nom in ((0, BLEU, "sans ALD"), (1, ORANGE, "avec ALD")):
     ax[1].plot(range(len(tr_age)), tr_age[etat], "o-", color=col, lw=1.8, ms=4, label=nom)
-ax[1].set_xticks(range(len(tr_age))); ax[1].set_xticklabels(tr_age.index.astype(str)); ax[1].set_xlabel("tranche d'âge"); ax[1].set_ylabel("coût par année d'exposition (€)")
+ax[1].set_xticks(range(len(tr_age))); ax[1].set_xticklabels(tr_age.index.astype(str)); ax[1].set_xlabel("tranche d'âge"); ax[1].set_ylabel("coût par année d'exposition ($)")
 ax[1].set_title("Le coût selon l'âge et l'affection longue durée"); ax[1].legend(frameon=False)
 fig.tight_layout(); fig.savefig("figures/ch02-sante.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
@@ -69,7 +69,7 @@ L'**hospitalisation** pèse 59 % du coût, les consultations 22 %, la pharmacie 
 
 ![À gauche : courbe de concentration du coût (plus elle s'éloigne de la diagonale, plus le coût est concentré sur peu d'assurés). À droite : coût annuel par année d'exposition selon la tranche d'âge, avec ou sans affection de longue durée (ALD) ; les points avec ALD aux âges extrêmes reposent sur peu d'assurés.](figures/ch02-sante.png)
 
-Deux facteurs dominent. L'**âge** : de 904 € pour les 18-29 ans à 2 280 € pour les plus de 75 ans. Et l'**affection de longue durée** (ALD, maladie chronique) : elle concerne 17 % des lignes et multiplie le coût par 3,5 environ. Contrairement à l'automobile, **la part des assurés sans aucun coût est quasi nulle** (0,003 % des lignes) : tout le monde consomme au moins de la pharmacie. Les modèles « à excès de zéros » ou « à deux parties » (probabilité d'avoir un coût, puis montant) sont donc inutiles ici.
+Deux facteurs dominent. L'**âge** : de 904 \$ pour les 18-29 ans à 2 280 \$ pour les plus de 75 ans. Et l'**affection de longue durée** (ALD, maladie chronique) : elle concerne 17 % des lignes et multiplie le coût par 3,5 environ. Contrairement à l'automobile, **la part des assurés sans aucun coût est quasi nulle** (0,003 % des lignes) : tout le monde consomme au moins de la pharmacie. Les modèles « à excès de zéros » ou « à deux parties » (probabilité d'avoir un coût, puis montant) sont donc inutiles ici.
 
 ### 2.6.2 Modéliser le coût annuel
 
@@ -123,7 +123,7 @@ plat                          -0.002            0.974
 âge + ALD + niveau + sexe      0.321            0.999
 ```
 
-L'indice de Gini passe de −0,00 pour le tarif plat à 0,14 avec l'âge seul, 0,30 en ajoutant l'ALD et 0,32 avec le niveau de garantie et le sexe (bruit d'un tarif aléatoire : 0,011). L'**ALD** est le gain le plus important : c'est une information que l'assureur connaît (par la déclaration, les remboursements précédents) et qui sépare nettement les coûts. Le niveau apporte encore, mais pour une raison qui n'est pas du tout celle que l'on croit : c'est l'objet de la section suivante. Le tarif complet est calibré à 100 % du coût observé en 2024 (prévu sur observé).
+L'indice de Gini passe d'environ 0 pour le tarif plat à 0,14 avec l'âge seul, 0,30 en ajoutant l'ALD et 0,32 avec le niveau de garantie et le sexe (bruit d'un tarif aléatoire : 0,011). L'**ALD** est le gain le plus important : c'est une information que l'assureur connaît (par la déclaration, les remboursements précédents) et qui sépare nettement les coûts. Le niveau apporte encore, mais pour une raison qui n'est pas du tout celle que l'on croit : c'est l'objet de la section suivante. Le tarif complet est calibré à 100 % du coût observé en 2024 (prévu sur observé).
 
 ### 2.6.3 Sélection adverse et aléa moral
 
@@ -181,7 +181,7 @@ premium                       2246.0        35.9       46.2
 
 Le niveau « premium » coûte 2,1 fois le niveau « basique » (1,35 pour « confort »). On y verrait, à tort, la conséquence d'une meilleure garantie. Deux mécanismes très différents s'y mélangent :
 
-- la **sélection adverse** : les personnes malades choisissent plus souvent la meilleure garantie (la part d'ALD passe de 10 % en basique à 36 % en premium) ; l'âge moyen, lui, est le même (44,4 et 46,2 ans) ;
+- la **sélection adverse** : les personnes malades choisissent plus souvent la meilleure garantie (la part d'ALD passe de 10 % en basique à 36 % en premium) ; l'âge moyen, lui, est presque le même (44,4 et 46,2 ans) ;
 - l'**aléa moral** : une garantie plus généreuse **change le comportement** (on consulte plus, on prend le dentaire).
 
 Pour les séparer, on ajuste un modèle sur l'âge, l'ALD et le sexe : l'effet « niveau » ajusté vaut alors **1,48** pour premium (intervalle à 95 % de 1,38 à 1,59) et 1,18 pour confort. La décomposition est multiplicative : le rapport de 2,20 (proche du rapport brut, mais calculé avec les valeurs ajustées du modèle) vaut 1,48 de **sélection** (leur coût si on leur donnait le comportement « basique », par rapport au coût des assurés basique) fois 1,48 d'**aléa moral**. Les deux effets pèsent autant l'un que l'autre.
@@ -195,12 +195,12 @@ Une **table de morbidité** donne, par âge, la fréquence et le coût moyen des
 ```python hide
 tm = sante.groupby("tranche", observed=True).apply(lambda g: pd.Series({
     "hospitalisations / 1000 ans": 1000 * g["nb_hospitalisations"].sum() / g["exposition"].sum(),
-    "coût moyen d'un séjour (€)": g["cout_hospitalisation"].sum() / max(g["nb_hospitalisations"].sum(), 1),
+    "coût moyen d'un séjour ($)": g["cout_hospitalisation"].sum() / max(g["nb_hospitalisations"].sum(), 1),
     "consultations / an": g["nb_consultations"].sum() / g["exposition"].sum(),
-    "coût annuel (€)": g["cout_total"].sum() / g["exposition"].sum(),
+    "coût annuel ($)": g["cout_total"].sum() / g["exposition"].sum(),
     "exposition (ans)": g["exposition"].sum()}))
 NUM("hosp_jeune", tm.loc["0-17", "hospitalisations / 1000 ans"]); NUM("hosp_vieux", tm.loc["75+", "hospitalisations / 1000 ans"])
-NUM("sejour_min", tm["coût moyen d'un séjour (€)"].min()); NUM("sejour_max", tm["coût moyen d'un séjour (€)"].max())
+NUM("sejour_min", tm["coût moyen d'un séjour ($)"].min()); NUM("sejour_max", tm["coût moyen d'un séjour ($)"].max())
 NUM("cons_jeune", tm.loc["0-17", "consultations / an"]); NUM("cons_vieux", tm.loc["75+", "consultations / an"])
 e_tot = sante["exposition"].sum(); c_tot = sante["cout_total"].sum()
 jeunes = sante["tranche"].isin(["0-17", "18-29"])
@@ -230,7 +230,7 @@ print(tm.round(1).to_string())
 ```
 <!--sortie-->
 ```text
-         hospitalisations / 1000 ans  coût moyen d'un séjour (€)  consultations / an  coût annuel (€)  exposition (ans)
+         hospitalisations / 1000 ans  coût moyen d'un séjour ($)  consultations / an  coût annuel ($)  exposition (ans)
 tranche                                                                                                                
 0-17                            84.0                      5775.4                 4.1            852.9            1036.3
 18-29                           98.7                      4692.9                 5.2            904.5            6098.4
@@ -240,9 +240,9 @@ tranche
 75+                            278.4                      5100.5                11.8           2280.5            2478.7
 ```
 
-Trois régularités. Les hospitalisations croissent avec l'âge : de 84 pour 1 000 années d'exposition chez les 0-17 ans à 278 chez les plus de 75 ans. Les consultations aussi (de 4,1 à 11,8 par an). En revanche, **le coût moyen d'un séjour varie peu et sans tendance nette** (4 693 € à 5 775 € selon la tranche d'âge) : c'est la *fréquence*, pas la gravité, qui augmente avec l'âge. On retrouve la décomposition fréquence × sévérité de la section 2.2.
+Trois régularités. Les hospitalisations croissent avec l'âge : de 84 pour 1 000 années d'exposition chez les 0-17 ans à 278 chez les plus de 75 ans. Les consultations aussi (de 4,1 à 11,8 par an). En revanche, **le coût moyen d'un séjour varie peu et sans tendance nette** (4 693 \$ à 5 775 \$ selon la tranche d'âge) : c'est la *fréquence*, pas la gravité, qui augmente avec l'âge. On retrouve la décomposition fréquence × sévérité de la section 2.2.
 
-**Mutualiser, ou tarifer par âge ?** Une mutuelle peut appliquer une **prime unique** (la mutualisation) ou une prime par âge. Avec une prime unique égale au coût moyen (1 412 €), les assurés de moins de 30 ans (qui représentent 20 % de l'exposition) paient 57 % **de plus** que leur coût (897 € par an), et subventionnent les autres. C'est un choix de solidarité, qui a un prix : si 30 % des moins de 30 ans partent (parce qu'un concurrent leur propose moins cher), la prime d'équilibre des restants passe à 1 445 €, soit **2,3 % de plus**, ce qui incite d'autres bons risques à partir à leur tour. La solidarité n'est tenable que si elle est **encadrée** (obligation d'assurance, règles de tarification communes pour tout le marché) ou compensée (ajustement de risque entre assureurs).
+**Mutualiser, ou tarifer par âge ?** Une mutuelle peut appliquer une **prime unique** (la mutualisation) ou une prime par âge. Avec une prime unique égale au coût moyen (1 412 \$), les assurés de moins de 30 ans (qui représentent 20 % de l'exposition) paient 57 % **de plus** que leur coût (897 \$ par an), et subventionnent les autres. C'est un choix de solidarité, qui a un prix : si 30 % des moins de 30 ans partent (parce qu'un concurrent leur propose moins cher), la prime d'équilibre des restants passe à 1 445 \$, soit **2,3 % de plus**, ce qui incite d'autres bons risques à partir à leur tour. La solidarité n'est tenable que si elle est **encadrée** (obligation d'assurance, règles de tarification communes pour tout le marché) ou compensée (ajustement de risque entre assureurs).
 
 ### 2.6.5 Inflation médicale, grands risques et ajustement de risque
 
@@ -268,7 +268,7 @@ NUM gros_seuil_n 899
 
 L'estimation donne 2,0 % par an (intervalle à 95 % de −1,0 % à 5,2 %). La vérité programmée est une inflation de 3 % sur le coût unitaire des consultations et des hospitalisations, nulle sur les autres postes : le résultat global se situe donc naturellement un peu en dessous de 3 %. **Une tendance se projette pour l'année tarifée** : sans ajustement, un tarif construit sur les années passées est d'avance en retard.
 
-**Grands risques.** Les 899 lignes de plus de 10 000 € de coût annuel ne représentent que 2,3 % des lignes, mais 30 % du coût. Comme en automobile (section 2.1.5), on les traite à part : on **écrête** le coût individuel dans le tarif et l'on met en commun la charge au-delà (une **mutualisation des grands risques** entre assureurs, ou une réassurance : chapitre 6).
+**Grands risques.** Les 899 lignes de plus de 10 000 \$ de coût annuel ne représentent que 2,3 % des lignes, mais 30 % du coût. Comme en automobile (section 2.1.5), on les traite à part : on **écrête** le coût individuel dans le tarif et l'on met en commun la charge au-delà (une **mutualisation des grands risques** entre assureurs, ou une réassurance : chapitre 6).
 
 **Ajustement de risque.** Quand plusieurs assureurs se partagent un même marché obligatoire à prime commune, celui qui attire les malades est pénalisé. On corrige par un **ajustement de risque** : chaque assureur reverse ou reçoit une compensation fonction du profil de ses assurés (âge, sexe, ALD), calculée à partir d'un modèle de coût comme celui de la section 2.6.2. C'est l'application la plus directe de ce que nous avons fait, avec un enjeu politique : ce qu'on compense (l'âge, l'ALD) et ce qu'on ne compense pas (le comportement) se décide par la loi.
 

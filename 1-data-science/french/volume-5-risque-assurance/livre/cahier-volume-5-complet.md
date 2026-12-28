@@ -27,7 +27,7 @@ Chaque chapitre du cahier correspond au chapitre du livre de même numéro.
 La difficulté des exercices est indiquée par des étoiles :
 
 | Niveau | Signification |
-|---|---|
+|----------|----------------------------------------|
 | ⭐ | application directe d'une formule ou d'une idée vue dans la section |
 | ⭐⭐ | demande de combiner deux idées, ou un petit raisonnement |
 | ⭐⭐⭐ | demande de la réflexion, une démonstration ou une petite expérience |
@@ -120,7 +120,7 @@ Huit questions pour vérifier que les outils des volumes précédents sont en pl
 5. Dans un GLM de Poisson à lien logarithmique, le coefficient d'une zone vaut 0,20 par rapport à la zone de référence. De quel facteur la fréquence est-elle multipliée ?
 6. Pourquoi un découpage **aléatoire** entre apprentissage et test est-il trompeur quand les contrats sont observés sur trois années successives ?
 7. Un modèle annonce « aucun défaut » pour tous les prêts d'un portefeuille où 6 % des prêts font défaut. Quelle est son exactitude ? Que vaut l'AUC d'un modèle qui classe au hasard ?
-8. Les sinistres matériels ont un écart-type d'environ 1 800 €. Quel est l'écart-type de la **moyenne** de 5 000 sinistres indépendants ?
+8. Les sinistres matériels ont un écart-type d'environ 1 800 \$. Quel est l'écart-type de la **moyenne** de 5 000 sinistres indépendants ?
 
 ```python
 from math import exp, sqrt
@@ -154,14 +154,14 @@ Q8 : 25.5
 5. $e^{0{,}20}\approx 1{,}221$ : un coefficient dans un GLM à lien logarithmique est un **logarithme de facteur multiplicatif** (volume II, section 2.3).
 6. Un découpage aléatoire place dans l'apprentissage des contrats **postérieurs** à ceux du test : le modèle « voit le futur », et la performance est surestimée. On valide **hors période** (apprendre sur 2022-2023, tester sur 2024) (volume III, section 1.1).
 7. L'exactitude est de $94\ \%$, et pourtant le modèle ne détecte rien : l'exactitude est trompeuse quand l'événement est rare. Un classement au hasard a une **AUC de 0,5** (volume III, section 5.1).
-8. $1800/\sqrt{5000}\approx 25{,}5$ € : l'écart-type de la moyenne décroît en $1/\sqrt n$ (volume I, section 2.4).
+8. $1800/\sqrt{5000}\approx 25{,}5$ \$ : l'écart-type de la moyenne décroît en $1/\sqrt n$ (volume I, section 2.4).
 
 Si plus de deux questions vous ont gêné, relisez d'abord les sections de volume I et II indiquées : elles sont le socle de ce volume.
 
 ## Plan du cahier
 
 | Chapitre | Contenu |
-|---|---|
+|----------|----------------------------------------|
 | 1. Risque de crédit et scoring | construire et évaluer une grille de score, comparer modèles de défaut, mesurer Gini et KS ; ➕ WOE et IV, perte attendue IFRS 9, matrices de transition |
 | 2. Modélisation actuarielle | fréquence et sévérité, construction d'un tarif, provisionnement par triangles ; ➕ GLM tarifaires et crédibilité, *chain ladder* et Mack, assurance santé |
 | 3. Mesures de risque et stress tests | VaR et ES par trois méthodes, scénarios de crise ; ➕ risque opérationnel, rétro-test |
@@ -446,19 +446,19 @@ groupe
 
 **Objectif.** Choisir un seuil d'acceptation **par le profit**, calculer un PSI et constater que le test binomial rejette une PD correcte quand les défauts sont corrélés.
 
-**Étape 1 — le profit d'un seuil.** Hypothèses de l'exercice (illustratives) : un bon prêt rapporte 450 € de marge, un défaut coûte 4 000 € de perte nette. Pour chaque seuil de score, le profit attendu est la somme, sur les dossiers acceptés, de la marge des bons moins la perte des mauvais.
+**Étape 1 — le profit d'un seuil.** Hypothèses de l'exercice (illustratives) : un bon prêt rapporte 450 \$ de marge, un défaut coûte 4 000 \$ de perte nette. Pour chaque seuil de score, le profit attendu est la somme, sur les dossiers acceptés, de la marge des bons moins la perte des mauvais.
 
 ```python
 G = O.Grille(tr); s_te = G.score(te)
 seuils = np.arange(500, 640, 10)
 profit = [(450 * ((y_te == 0) & (s_te >= c)).sum() - 4000 * ((y_te == 1) & (s_te >= c)).sum()) / 1e3 for c in seuils]
-tab = pd.DataFrame({"seuil": seuils, "acceptés (%)": [100 * (s_te >= c).mean() for c in seuils], "profit (k€)": profit}).round(1)
+tab = pd.DataFrame({"seuil": seuils, "acceptés (%)": [100 * (s_te >= c).mean() for c in seuils], "profit (k$)": profit}).round(1)
 print(tab.to_string(index=False))
 print("meilleur seuil :", int(seuils[int(np.argmax(profit))]), "points")
 ```
 <!--sortie-->
 ```text
- seuil  acceptés (%)  profit (k€)
+ seuil  acceptés (%)  profit (k$)
    500          98.9       2457.9
    510          98.0       2570.4
    520          96.8       2716.0
@@ -508,7 +508,7 @@ corrélation 0.01 : le test rejette à tort 73.4% des portefeuilles
 corrélation 0.03 : le test rejette à tort 84.4% des portefeuilles
 ```
 
-*À vous.* Tracez le profit en fonction du seuil (avec un pas de 2 points) si la perte d'un défaut passe de 4 000 € à 6 000 € : le seuil optimal monte-t-il ou descend-il ?
+*À vous.* Tracez le profit en fonction du seuil (avec un pas de 2 points) si la perte d'un défaut passe de 4 000 \$ à 6 000 \$ : le seuil optimal monte-t-il ou descend-il ?
 
 ### Application 1.5 — WOE, IV et fusion monotone (section 1.4)
 
@@ -632,7 +632,7 @@ rv = pd.read_csv("donnees/revolving_defauts.csv"); rv["util"] = rv["tirage_12m_a
 print(rv.groupby(pd.qcut(rv["util"], 5))["ccf_observe"].mean().round(3).to_string())
 ccf = rv["ccf_observe"].mean()
 ead = rv["tirage_12m_avant"] + ccf * (rv["limite"] - rv["tirage_12m_avant"])
-print("CCF moyen", round(ccf, 3), "| EAD réelle", round(rv["ead"].sum() / 1e6, 1), "M€ | EAD par CCF", round(ead.sum() / 1e6, 1), "M€ | tirages seuls", round(rv["tirage_12m_avant"].sum() / 1e6, 1), "M€")
+print("CCF moyen", round(ccf, 3), "| EAD réelle", round(rv["ead"].sum() / 1e6, 1), "M$ | EAD par CCF", round(ead.sum() / 1e6, 1), "M$ | tirages seuls", round(rv["tirage_12m_avant"].sum() / 1e6, 1), "M$")
 ```
 <!--sortie-->
 ```text
@@ -642,7 +642,7 @@ util
 (0.328, 0.441]      0.414
 (0.441, 0.577]      0.357
 (0.577, 0.966]      0.299
-CCF moyen 0.402 | EAD réelle 23.8 M€ | EAD par CCF 23.4 M€ | tirages seuls 14.5 M€
+CCF moyen 0.402 | EAD réelle 23.8 M$ | EAD par CCF 23.4 M$ | tirages seuls 14.5 M$
 ```
 
 *À vous.* Estimez une LGD par **segment** (garantie × objet) et comparez son erreur à celle des modèles : que concluez-vous sur l'intérêt de modèles plus compliqués ?
@@ -658,7 +658,7 @@ pf = pd.read_csv("donnees/portefeuille_ifrs9.csv")
 pf["etape"] = O.etape_ifrs9(pf); pf["ecl"] = O.ecl_ifrs9(pf, pf["etape"].values)
 t = pf.groupby("etape").agg(prets=("ead", "size"), ead_M=("ead", lambda s: s.sum() / 1e6), ecl_M=("ecl", lambda s: s.sum() / 1e6))
 t["couverture_%"] = 100 * t["ecl_M"] / t["ead_M"]
-print(t.round(2).to_string()); print("ECL totale (M€) :", round(t["ecl_M"].sum(), 2))
+print(t.round(2).to_string()); print("ECL totale (M$) :", round(t["ecl_M"].sum(), 2))
 ```
 <!--sortie-->
 ```text
@@ -667,7 +667,7 @@ etape
 1      16607  251.65   2.92          1.16
 2       2923   43.43   1.78          4.09
 3        470    7.32   2.89         39.48
-ECL totale (M€) : 7.59
+ECL totale (M$) : 7.59
 ```
 
 **Étape 2 — vérifier un prêt à la main.** Prenons un prêt d'étape 2 et recalculons sa perte sur la durée de vie : somme sur les années $t$ de $(1-h)^{t-1}h\times\text{LGD}\times\text{EAD}_t/(1+r)^{t-0{,}5}$, avec $\text{EAD}_t=\text{EAD}\,(1-(t-0{,}5)/T)$ et un prorata pour la dernière année.
@@ -679,11 +679,11 @@ tot = 0.0
 for t_ in range(1, int(np.ceil(T)) + 1):
     frac = min(1, T - (t_ - 1)); e_t = E * max(0, 1 - (t_ - 0.5) / T)
     tot += (1 - h) ** (t_ - 1) * h * frac * lgd * e_t / (1 + r) ** (t_ - 0.5)
-print("à la main :", round(tot, 2), "| fonction :", round(float(p1["ecl"]), 2), "| (h, LGD, EAD, r, T) =", (h, lgd, E, r, T))
+print("à la main :", round(tot, 2), "| fonction :", round(float(p1["ecl"]), 2), "| (h, LGD, EAD, r, T) =", tuple(float(v) for v in (h, lgd, E, r, T)))
 ```
 <!--sortie-->
 ```text
-à la main : 49.18 | fonction : 49.18 | (h, LGD, EAD, r, T) = (np.float64(0.04207), np.float64(0.243), np.float64(7610.0), np.float64(0.0342), np.float64(1.4))
+à la main : 49.18 | fonction : 49.18 | (h, LGD, EAD, r, T) = (0.04207, 0.243, 7610.0, 0.0342, 1.4)
 ```
 
 **Étape 3 — sensibilité au seuil de hausse sensible du risque.**
@@ -693,11 +693,11 @@ lignes = []
 for seuil in (2.0, 2.5, 3.0, 4.0):
     et = O.etape_ifrs9(pf, seuil_ratio=seuil)
     lignes.append((seuil, int((et == 2).sum()), O.ecl_ifrs9(pf, et).sum() / 1e6))
-print(pd.DataFrame(lignes, columns=["seuil du ratio de PD", "prêts en étape 2", "ECL (M€)"]).round(2).to_string(index=False))
+print(pd.DataFrame(lignes, columns=["seuil du ratio de PD", "prêts en étape 2", "ECL (M$)"]).round(2).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- seuil du ratio de PD  prêts en étape 2  ECL (M€)
+ seuil du ratio de PD  prêts en étape 2  ECL (M$)
                   2.0              4431      7.90
                   2.5              2923      7.59
                   3.0              2174      7.40
@@ -712,16 +712,18 @@ mod = sm.OLS(mac["logit"], sm.add_constant(mac[["croissance_pib", "chomage", "va
 sc = {"central": (1.4, 8.2, 0.6), "défavorable": (-1.0, 9.5, -2.5), "favorable": (2.4, 7.4, 2.5)}; poids = {"central": .5, "défavorable": .3, "favorable": .2}
 taux = {k: 1 / (1 + np.exp(-(mod.params["const"] + v[0] * mod.params["croissance_pib"] + v[1] * mod.params["chomage"] + v[2] * mod.params["variation_immo"]))) for k, v in sc.items()}
 ecl = {k: O.ecl_ifrs9(pf, pf["etape"].values, mult=taux[k] / taux["central"]).sum() / 1e6 for k in sc}
-print({k: round(100 * v, 2) for k, v in taux.items()}, {k: round(v, 2) for k, v in ecl.items()})
-print("ECL pondérée :", round(sum(poids[k] * ecl[k] for k in sc), 2), "M€")
+for k in sc: print(f"{k:12s} taux de défaut {100 * taux[k]:5.2f} %   ECL {ecl[k]:5.2f} M$")
+print("ECL pondérée :", round(sum(poids[k] * ecl[k] for k in sc), 2), "M$")
 ```
 <!--sortie-->
 ```text
-{'central': np.float64(2.61), 'défavorable': np.float64(10.51), 'favorable': np.float64(1.29)} {'central': np.float64(7.59), 'défavorable': np.float64(19.89), 'favorable': np.float64(5.27)}
-ECL pondérée : 10.82 M€
+central      taux de défaut  2.61 %   ECL  7.59 M$
+défavorable  taux de défaut 10.51 %   ECL 19.89 M$
+favorable    taux de défaut  1.29 %   ECL  5.27 M$
+ECL pondérée : 10.82 M$
 ```
 
-*À vous.* Que devient l'ECL pondérée avec des poids 40 / 40 / 20 ? Et si le scénario défavorable fait basculer en étape 2 tous les prêts dont le retard dépasse 15 jours (utilisez `retard_2=15`) ?
+*À vous.* Que devient l'ECL pondérée avec des poids 40 / 40 / 20 ? Et si le scénario défavorable fait basculer en étape 2 tous les prêts dont le retard atteint 15 jours (utilisez `retard_2=15`) ?
 
 ### Application 1.8 — Matrice de migration (section 1.6)
 
@@ -815,7 +817,7 @@ print(pd.DataFrame({"puissance de matrice": PD_5, "simulation": sim5}, index=ran
 7                0.7648      0.7607
 ```
 
-*À vous.* Estimez la matrice sur les **cinq premières années** seulement, puis prédisez les défauts observés sur les cinq dernières : à quel point la prédiction est-elle trompée par la conjoncture ?
+*À vous.* Estimez la matrice sur les **cinq premières années** seulement, puis prédisez les défauts observés pendant les deux années de récession qui suivent (années 5 et 6) : à quel point la prédiction est-elle trompée par la conjoncture ?
 
 ## Exercices
 
@@ -829,7 +831,7 @@ Une variable a trois classes. Classe A : 4 000 bons, 40 mauvais ; classe B : 5 0
 (a) Classez en « autorisée » ou « interdite » pour un score d'octroi : l'âge à la demande, le nombre de retards du prêt dans ses six premiers mois, le revenu déclaré, le nombre d'incidents de paiement des douze mois précédant la demande, le solde du compte six mois après l'octroi, l'objet du prêt. (b) Un prêt est observé six mois seulement au lieu de douze : si le risque de défaut est réparti uniformément sur les douze mois, quel taux de défaut mesure-t-on ? Vérifiez par simulation.
 
 ### Exercice 1.4 ⭐ — Perte attendue et taux minimal (section 1.5)
-Un prêt de 8 000 € a une PD de 4 % à un an et une LGD de 50 %. (a) Quelle est sa perte attendue sur l'année ? (b) De combien de points de taux doit-on majorer le coût de refinancement pour la couvrir, à exposition constante ? (c) Si la LGD réelle est de 61 % (prêt sans garantie), que devient la majoration ?
+Un prêt de 8 000 \$ a une PD de 4 % à un an et une LGD de 50 %. (a) Quelle est sa perte attendue sur l'année ? (b) De combien de points de taux doit-on majorer le coût de refinancement pour la couvrir, à exposition constante ? (c) Si la LGD réelle est de 61 % (prêt sans garantie), que devient la majoration ?
 
 ### Exercice 1.5 ⭐⭐ — Contraintes de monotonie (section 1.2.4)
 Entraînez un boosting libre et un boosting monotone (voir l'application 1.3) puis calculez, sur une grille de taux d'endettement de 0,05 à 0,95, la probabilité prédite pour un dossier « médian » en ne faisant varier que ce taux. Comptez les **inversions** (endroits où la probabilité baisse quand le taux monte) pour chaque modèle.
@@ -850,7 +852,7 @@ Une classe contient 300 bons et 0 mauvais, l'échantillon compte 20 000 bons et 
 Répétez 30 fois l'expérience d'une variable de pur bruit découpée en 50 classes d'effectifs égaux. Donnez la moyenne et le maximum de l'IV de développement. Proposez, à partir de ce résultat, un **seuil** en dessous duquel l'IV d'une variable à 50 classes ne prouve rien.
 
 ### Exercice 1.11 ⭐ — Perte attendue d'un prêt (section 1.5.4)
-Un prêt de 20 000 € a une PD annuelle de 2 %, une LGD de 40 %, une maturité résiduelle de 3 ans, un taux effectif de 5 %. (a) Perte attendue à 12 mois (étape 1) avec actualisation à mi-année. (b) Perte sur la durée de vie (étape 2) avec une exposition qui s'amortit linéairement ($\text{EAD}_t=\text{EAD}\,(1-(t-0{,}5)/T)$) et une actualisation à mi-année. (c) Rapport des deux.
+Un prêt de 20 000 \$ a une PD annuelle de 2 %, une LGD de 40 %, une maturité résiduelle de 3 ans, un taux effectif de 5 %. (a) Perte attendue à 12 mois (étape 1) avec actualisation à mi-année. (b) Perte sur la durée de vie (étape 2) avec une exposition qui s'amortit linéairement ($\text{EAD}_t=\text{EAD}\,(1-(t-0{,}5)/T)$) et une actualisation à mi-année. (c) Rapport des deux.
 
 ### Exercice 1.12 ⭐⭐ — L'effet de falaise (section 1.5.4)
 Sur `portefeuille_ifrs9.csv`, faites varier le **seuil de retard de l'étape 2** (15, 30, 45, 60 jours, avec le ratio de PD à 2,5) et mesurez le nombre de prêts en étape 2 et la perte attendue totale. Quelle est la sensibilité de la provision à cette convention ?
@@ -864,7 +866,7 @@ Sur `notations_panel.csv`, comparez, pour chaque note de départ, la probabilit�
 ## Corrigés
 
 ### Corrigé 1.1
-(a) $\text{facteur}=40/\ln2=57{,}71$ ; $\text{décalage}=650-57{,}71\times\ln30=650-196{,}29=453{,}71$. (b) $453{,}71+57{,}71\times\ln120=453{,}71+276{,}28=730$ : on le vérifie sans calcul, puisque $120=30\times4$ est deux doublements de la cote, soit $650+2\times40=730$. (c) $\text{cote}=\exp((600-453{,}71)/57{,}71)=\exp(2{,}535)=12{,}6$ ; $\text{PD}=1/(1+12{,}6)=7{,}3\ \%$.
+(a) $\text{facteur}=40/\ln2=57{,}71$ ; $\text{décalage}=650-57{,}71\times\ln30=650-196{,}28=453{,}72$. (b) $453{,}72+57{,}71\times\ln120=453{,}72+276{,}28=730$ : on le vérifie sans calcul, puisque $120=30\times4$ est deux doublements de la cote, soit $650+2\times40=730$. (c) $\text{cote}=\exp((600-453{,}72)/57{,}71)=\exp(2{,}535)=12{,}6$ ; $\text{PD}=1/(1+12{,}6)=7{,}3\ \%$.
 
 ```python
 f = 40 / np.log(2); d = 650 - f * np.log(30)
@@ -901,7 +903,7 @@ taux sur 12 mois : 0.0598  taux sur 6 mois : 0.0299
 ```
 
 ### Corrigé 1.4
-(a) $0{,}04\times0{,}5\times8\,000=160$ €. (b) $160/8\,000=2\ \%$ de l'exposition : une majoration de **2 points** de taux (à exposition constante sur l'année). (c) Avec une LGD de 61 % : $0{,}04\times0{,}61=2{,}44\ \%$, soit 0,44 point de plus : utiliser la LGD moyenne de 50 % sous-tarifie les prêts sans garantie.
+(a) $0{,}04\times0{,}5\times8\,000=160$ \$. (b) $160/8\,000=2\ \%$ de l'exposition : une majoration de **2 points** de taux (à exposition constante sur l'année). (c) Avec une LGD de 61 % : $0{,}04\times0{,}61=2{,}44\ \%$, soit 0,44 point de plus : utiliser la LGD moyenne de 50 % sous-tarifie les prêts sans garantie.
 
 ### Corrigé 1.5
 ```python
@@ -958,7 +960,7 @@ for pi in (0.02, 0.30):
 Les deux accuracy ratios coïncident avec $2\,\text{AUC}-1$ (≈ 0,52, car l'AUC théorique vaut $\Phi(1/\sqrt2)=0{,}760$), **quelle que soit la proportion de mauvais** : c'est la démonstration du livre, vérifiée.
 
 ### Corrigé 1.8
-Contributions $(p_a-p_d)\ln(p_a/p_d)$ : classe 1 : $(0{,}20-0{,}30)\ln(0{,}20/0{,}30)=(-0{,}10)(-0{,}405)=0{,}0405$ ; classe 2 : $(-0{,}05)\ln(0{,}25/0{,}30)=(-0{,}05)(-0{,}182)=0{,}0091$ ; classe 3 : $(0{,}05)\ln(0{,}30/0{,}25)=0{,}05\times0{,}182=0{,}0091$ ; classe 4 : $(0{,}10)\ln(0{,}25/0{,}15)=0{,}10\times0{,}511=0{,}0511$. PSI $=0{,}1098$ : au-dessus de 0,10, un changement **à examiner**. La classe 4 contribue le plus (0,051, près de la moitié) : sa part est passée de 15 % à 25 %, dix points de population qui ont changé de classe.
+Contributions $(p_a-p_d)\ln(p_a/p_d)$ : classe 1 : $(0{,}20-0{,}30)\ln(0{,}20/0{,}30)=(-0{,}10)(-0{,}405)=0{,}0405$ ; classe 2 : $(-0{,}05)\ln(0{,}25/0{,}30)=(-0{,}05)(-0{,}182)=0{,}0091$ ; classe 3 : $(0{,}05)\ln(0{,}30/0{,}25)=0{,}05\times0{,}182=0{,}0091$ ; classe 4 : $(0{,}10)\ln(0{,}25/0{,}15)=0{,}10\times0{,}511=0{,}0511$. PSI $=0{,}1099$ : au-dessus de 0,10, un changement **à examiner**. La classe 4 contribue le plus (0,051, près de la moitié) : sa part est passée de 15 % à 25 %, dix points de population qui ont changé de classe.
 
 ```python
 pa, pd_ = np.array([.20, .25, .30, .25]), np.array([.30, .30, .25, .15])
@@ -995,7 +997,7 @@ IV du bruit à 50 classes : moyenne 0.0299  maximum 0.0417
 L'IV de développement d'un pur bruit à 50 classes est en moyenne de **0,030**, avec un maximum de 0,042 sur 30 répétitions : une variable à 50 classes dont l'IV est de 0,03 ne prouve **rien**. Un seuil raisonnable est de l'ordre du maximum observé sur du bruit (≈ 0,04 à 0,05), ce que justifie un ordre de grandeur : l'IV d'un bruit à $k$ classes vaut environ $(k-1)\,(1/M+1/B)$, soit ici $49\times(1/1\,671+1/26\,329)\approx0{,}03$.
 
 ### Corrigé 1.11
-(a) $0{,}02\times0{,}40\times20\,000/1{,}05^{0{,}5}=160/1{,}0247=156{,}15$ €. (b) $h=0{,}02$ ; $\text{EAD}_1=20\,000(1-0{,}5/3)=16\,667$, $\text{EAD}_2=10\,000$, $\text{EAD}_3=3\,333$ ; probabilités marginales $0{,}02$, $0{,}0196$, $0{,}019208$ ; facteurs d'actualisation $1{,}05^{-0{,}5}=0{,}97590$, $1{,}05^{-1{,}5}=0{,}92943$, $1{,}05^{-2{,}5}=0{,}88517$. Termes : $0{,}02\times0{,}4\times16\,667\times0{,}9759=130{,}12$ ; $0{,}0196\times0{,}4\times10\,000\times0{,}92943=72{,}86$ ; $0{,}019208\times0{,}4\times3\,333\times0{,}88517=22{,}67$. Somme $\approx225{,}65$ €. (c) Rapport $225{,}65/156{,}15=1{,}45$.
+(a) $0{,}02\times0{,}40\times20\,000/1{,}05^{0{,}5}=160/1{,}0247=156{,}14$ \$. (b) $h=0{,}02$ ; $\text{EAD}_1=20\,000(1-0{,}5/3)=16\,667$, $\text{EAD}_2=10\,000$, $\text{EAD}_3=3\,333$ ; probabilités marginales $0{,}02$, $0{,}0196$, $0{,}019208$ ; facteurs d'actualisation $1{,}05^{-0{,}5}=0{,}97590$, $1{,}05^{-1{,}5}=0{,}92943$, $1{,}05^{-2{,}5}=0{,}88517$. Termes : $0{,}02\times0{,}4\times16\,667\times0{,}9759=130{,}12$ ; $0{,}0196\times0{,}4\times10\,000\times0{,}92943=72{,}87$ ; $0{,}019208\times0{,}4\times3\,333\times0{,}88517=22{,}67$. Somme $\approx225{,}66$ \$. (c) Rapport $225{,}66/156{,}14=1{,}45$.
 
 ```python
 d1 = pd.DataFrame({"pd_actuelle": [0.02], "lgd_estimee": [0.40], "ead": [20000.0], "taux_effectif": [0.05], "maturite_residuelle": [3.0]})
@@ -1011,17 +1013,17 @@ print(O.ecl_ifrs9(d1, np.array([1])), O.ecl_ifrs9(d1, np.array([2])))
 pf = pd.read_csv("donnees/portefeuille_ifrs9.csv"); lignes = []
 for jours in (15, 30, 45, 60):
     et = O.etape_ifrs9(pf, retard_2=jours); lignes.append((jours, int((et == 2).sum()), O.ecl_ifrs9(pf, et).sum() / 1e6))
-print(pd.DataFrame(lignes, columns=["retard (jours)", "prêts en étape 2", "ECL (M€)"]).round(2).to_string(index=False))
+print(pd.DataFrame(lignes, columns=["retard (jours)", "prêts en étape 2", "ECL (M$)"]).round(2).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- retard (jours)  prêts en étape 2  ECL (M€)
+ retard (jours)  prêts en étape 2  ECL (M$)
              15              3195      7.62
              30              2923      7.59
              45              2768      7.57
              60              2618      7.55
 ```
-Passer de 30 à 15 jours fait entrer davantage de prêts en étape 2, donc en provision sur la vie : la perte attendue **monte** de 0,4 % (7,62 contre 7,59 M€), et elle baisse de 0,5 % en passant de 30 à 60 jours (7,55 M€). La sensibilité est **faible** (moins de 1 %) parce que les retards de 15 à 60 jours concernent peu de prêts, et parce que d'autres critères (ratio de PD, restructuration) alimentent déjà l'étape 2 ; elle est bien plus forte pour le **seuil du ratio de PD** (application 1.7, étape 3 : de 7,23 à 7,90 M€ entre les seuils de 4 et 2). La conclusion générale reste : la provision dépend de **conventions** de basculement qu'il faut documenter et surveiller.
+Passer de 30 à 15 jours fait entrer davantage de prêts en étape 2, donc en provision sur la vie : la perte attendue **monte** de 0,4 % (7,62 contre 7,59 M\$), et elle baisse de 0,5 % en passant de 30 à 60 jours (7,55 M\$). La sensibilité est **faible** (moins de 1 %) parce que les retards de 15 à 60 jours concernent peu de prêts, et parce que d'autres critères (ratio de PD, restructuration) alimentent déjà l'étape 2 ; elle est bien plus forte pour le **seuil du ratio de PD** (application 1.7, étape 3 : de 7,23 à 7,90 M\$ entre les seuils de 4 et 2). La conclusion générale reste : la provision dépend de **conventions** de basculement qu'il faut documenter et surveiller.
 
 ### Corrigé 1.13
 Matrice $P$ (A, B, D) : [[0,90 ; 0,08 ; 0,02], [0,10 ; 0,75 ; 0,15], [0 ; 0 ; 1]]. À 2 ans : $P^2_{A\to D}=0{,}90\times0{,}02+0{,}08\times0{,}15+0{,}02\times1=0{,}018+0{,}012+0{,}02=0{,}050$ ; $P^2_{B\to D}=0{,}10\times0{,}02+0{,}75\times0{,}15+0{,}15=0{,}002+0{,}1125+0{,}15=0{,}2645$. $P^2_{A\to A}=0{,}90^2+0{,}08\times0{,}10=0{,}818$ ; $P^2_{A\to B}=0{,}90\times0{,}08+0{,}08\times0{,}75=0{,}132$. À 3 ans : $P^3_{A\to D}=0{,}818\times0{,}02+0{,}132\times0{,}15+0{,}050=0{,}01636+0{,}0198+0{,}050=0{,}0862$ ; $P^2_{B\to A}=0{,}10\times0{,}90+0{,}75\times0{,}10=0{,}165$, $P^2_{B\to B}=0{,}10\times0{,}08+0{,}75^2=0{,}5705$ ; $P^3_{B\to D}=0{,}165\times0{,}02+0{,}5705\times0{,}15+0{,}2645=0{,}0033+0{,}0856+0{,}2645=0{,}3534$.
@@ -1070,11 +1072,11 @@ La probabilité de défaut à deux ans **observée** est très proche de $P^2$ p
 
 - **1.1** Un score de base différent change tous les points, mais **pas le rang** : l'AUC est identique (c'est une transformation affine de la log-cote). Retirer les trois variables d'IV le plus faible (objet, durée, ancienneté de la relation) coûte 0,006 d'AUC (0,765 contre 0,771) : la carte est plus courte pour une perte modeste, à comparer à l'intervalle de l'AUC (± 0,02).
 - **1.2** Le coefficient 2 rapproche la PD annoncée du défaut réel (0,049 contre 0,060), le coefficient 1 ne corrige presque rien : mais on ne peut le choisir ainsi qu'**ici**, parce que nous connaissons l'issue des refusés. En pratique, le coefficient est un jugement, validé par des données externes ou une expérience d'acceptation.
-- **1.3** (a) Une régression logistique sur la sortie du boosting, ajustée sur 30 % du développement mis de côté, fait baisser le Brier très légèrement (0,0504 contre 0,0502) : ce boosting est déjà presque calibré. (b) Une contrainte de monotonie sur l'âge est une **erreur** : la vérité est en U ; le modèle ne pourrait plus représenter le sur-risque des plus de 65 ans.
-- **1.4** Avec une perte de 6 000 € par défaut, le seuil optimal **monte** (on devient plus sélectif) : de 556 points à 560 (et à 570 pour une perte de 8 000 €) sur une grille de pas 2 ; avec le pas de 10 de l'étape 1, la différence est invisible. Le profit au seuil optimal baisse de 2 958 à 2 337 k€.
-- **1.5** Pour le revenu, la fusion monotone ne coûte presque rien (AUC 0,7709 contre 0,7712, neuf classes) ; pour le taux d'endettement, elle coûte 0,004 (0,767, sept classes) : la monotonie y est vraie, mais la fusion regroupe des classes de risques voisins et perd un peu de finesse.
+- **1.3** (a) Une régression logistique sur la sortie du boosting, ajustée sur 30 % du développement mis de côté, fait baisser le Brier très légèrement (de 0,0504 à 0,0502) : ce boosting est déjà presque calibré. (b) Une contrainte de monotonie sur l'âge est une **erreur** : la vérité est en U ; le modèle ne pourrait plus représenter le sur-risque des plus de 65 ans.
+- **1.4** Avec une perte de 6 000 \$ par défaut, le seuil optimal **monte** (on devient plus sélectif) : de 556 points à 560 (et à 570 pour une perte de 8 000 \$) sur une grille de pas 2 ; avec le pas de 10 de l'étape 1, la différence est invisible. Le profit au seuil optimal baisse de 2 958 à 2 337 k\$.
+- **1.5** Pour le revenu, la fusion monotone ne coûte presque rien (AUC 0,7709 contre 0,7712, neuf classes) ; pour le taux d'endettement, elle coûte 0,004 (0,767, sept classes) : la monotonie y est vraie, mais les classes d'effectifs égaux rangent tous les taux supérieurs à 0,49 environ dans une seule classe, là où le risque varie le plus.
 - **1.6** Les LGD par segment (garantie × objet) font aussi bien que les modèles : l'erreur ne baisse pas, ce qui confirme que la moyenne par segment est ce que l'on peut prédire.
-- **1.7** Avec les poids 40 / 40 / 20, l'ECL pondérée passe de 10,8 à 12,0 M€ (le scénario défavorable pèse davantage). Un seuil de retard de 15 jours ajoute 272 prêts en étape 2 (3 195 contre 2 923) mais l'ECL du scénario défavorable ne bouge que de 0,07 M€ (19,96 contre 19,89).
+- **1.7** Avec les poids 40 / 40 / 20, l'ECL pondérée passe de 10,8 à 12,0 M\$ (le scénario défavorable pèse davantage). Un seuil de retard de 15 jours ajoute 272 prêts en étape 2 (3 195 contre 2 923) mais l'ECL du scénario défavorable ne bouge que de 0,07 M\$ (19,96 contre 19,89).
 - **1.8** Estimée sur les cinq premières années (0 à 4, sans récession), la matrice prédit 1,8 % de défauts pour les années 5 et 6, contre 3,9 % observés : elle **sous-estime de plus de moitié** : la conjoncture ne se laisse pas prévoir par une matrice moyenne.
 
 
@@ -1088,7 +1090,7 @@ La probabilité de défaut à deux ans **observée** est très proche de $P^2$ p
 
 ### Préparation commune
 
-À exécuter une fois : elle charge les données, revalorise les montants en euros de 2024 et sépare **estimation (2022-2023)** et **test (2024)**.
+À exécuter une fois : elle charge les données, revalorise les montants en dollars de 2024 et sépare **estimation (2022-2023)** et **test (2024)**.
 
 ```python
 import sys, warnings
@@ -1102,7 +1104,7 @@ from outils_ch02 import *
 
 pol, sin = charger_polices()
 sin = sin.merge(pol[["id_police", "puissance", "zone", "classe_age"]], on="id_police")
-sin["rev"] = sin["montant"] * 1.04 ** (2024 - sin["annee"])          # euros de 2024
+sin["rev"] = sin["montant"] * 1.04 ** (2024 - sin["annee"])          # dollars de 2024
 tr, te = pol[pol["annee"] <= 2023].copy(), pol[pol["annee"] == 2024].copy()
 print(len(pol), "lignes police-année ;", len(sin), "sinistres ; exposition 2024 :", round(te["exposition"].sum()))
 ```
@@ -1128,7 +1130,7 @@ print(f"taux = {lam:.4f} ± {np.sqrt(lam / E):.4f}  (par contrat : {N / len(pol)
 taux = 0.0661 ± 0.0009  (par contrat : 0.0572)
 ```
 
-**Étape 2 — par année et par zone.** On calcule le taux de chaque année et de chaque zone, avec l'intervalle de confiance exact à 95 % de Garwood pour une moyenne de Poisson, déduit de la loi du $\chi^2$ : de $\chi^2_{0{,}025}(2n)/2$ à $\chi^2_{0{,}975}(2n+2)/2$ pour $n$ sinistres, divisé par l'exposition.
+**Étape 2 — par zone.** On calcule le taux de chaque zone, avec l'intervalle de confiance exact à 95 % de Garwood pour une moyenne de Poisson, déduit de la loi du $\chi^2$ : de $\chi^2_{0{,}025}(2n)/2$ à $\chi^2_{0{,}975}(2n+2)/2$ pour $n$ sinistres, divisé par l'exposition.
 
 ```python
 g = pol.groupby("zone").agg(n=("nb_sinistres", "sum"), e=("exposition", "sum"))
@@ -1149,7 +1151,7 @@ Zone E  11917.69   953    8.00   7.50    8.52
 Zone F   7752.55   665    8.58   7.94    9.26
 ```
 
-**Lecture.** Le taux global vaut 6,61 %, avec une erreur-type de 0,09 point ; l'estimation « par contrat » (5,72 %) le sous-estime de 13 %. Les intervalles par zone se recouvrent beaucoup (la zone A va de 5,0 % à 5,9 %, la zone F de 7,9 % à 9,3 %) : les écarts de fréquence entre zones **existent**, mais une comparaison zone par zone, sans modèle, manque de précision.
+**Lecture.** Le taux global vaut 6,61 %, avec une erreur-type de 0,09 point ; l'estimation « par contrat » (5,72 %) le sous-estime de 13 %. Les intervalles des zones voisines se recouvrent (B, C et D), mais ceux des zones extrêmes sont disjoints (la zone A va de 5,0 % à 5,9 %, la zone F de 7,9 % à 9,3 %) : les écarts de fréquence entre zones **existent**, mais une comparaison zone par zone, sans modèle, manque de précision.
 
 
 **Pour aller plus loin.** Refaites le calcul sur 2022 seul puis sur 2024 seul : comparez l'erreur-type à l'écart entre les deux taux (est-il statistiquement significatif ?).
@@ -1194,7 +1196,7 @@ alpha = 0.473 ±  0.09
 
 **Objectif.** Ajuster une loi de Pareto généralisée, écrêter, ajouter une charge pour gros sinistres, puis simuler la charge d'une année.
 
-**Étape 1 — la GPD à 100 000 €.** Les excès au-delà du seuil sont ajustés par `genpareto` avec une position fixée à zéro.
+**Étape 1 — la GPD à 100 000 \$.** Les excès au-delà du seuil sont ajustés par `genpareto` avec une position fixée à zéro.
 
 ```python
 u = 100_000
@@ -1209,16 +1211,16 @@ print("part du coût au-delà du seuil :", round((sin["rev"] - u).clip(lower=0).
 part du coût au-delà du seuil : 0.337
 ```
 
-**Étape 2 — écrêtement et charge.** On plafonne chaque sinistre à 100 000 € et l'on calcule la charge commune des gros sinistres par année d'exposition.
+**Étape 2 — écrêtement et charge.** On plafonne chaque sinistre à 100 000 \$ et l'on calcule la charge commune des gros sinistres par année d'exposition.
 
 ```python
 ecrete = sin["rev"].clip(upper=u)
 charge = (sin["rev"] - u).clip(lower=0).sum() / pol["exposition"].sum()
-print("moyenne écrêtée :", round(ecrete.mean()), "; moyenne brute :", round(sin["rev"].mean()), "; charge :", round(charge, 1), "€ par année d'exposition")
+print("moyenne écrêtée :", round(ecrete.mean()), "; moyenne brute :", round(sin["rev"].mean()), "; charge :", round(charge, 1), "$ par année d'exposition")
 ```
 <!--sortie-->
 ```text
-moyenne écrêtée : 5328 ; moyenne brute : 8033 ; charge : 178.7 € par année d'exposition
+moyenne écrêtée : 5328 ; moyenne brute : 8033 ; charge : 178.7 $ par année d'exposition
 ```
 
 **Étape 3 — la charge annuelle d'un portefeuille de 2024.** Le nombre de sinistres est de Poisson de moyenne $\hat\lambda\times$ exposition 2024 ; les montants sont rééchantillonnés dans l'historique (revalorisé).
@@ -1228,17 +1230,17 @@ rng = np.random.default_rng(1)
 lam24 = pol["nb_sinistres"].sum() / pol["exposition"].sum() * te["exposition"].sum()
 x = sin["rev"].values
 S = np.array([rng.choice(x, n).sum() for n in rng.poisson(lam24, 2000)])
-print("moyenne", round(S.mean() / 1e6, 2), "M€ ; écart-type", round(S.std() / 1e6, 2), "M€ ; quantile 99,5 %", round(np.quantile(S, 0.995) / 1e6, 2), "M€")
+print("moyenne", round(S.mean() / 1e6, 2), "M$ ; écart-type", round(S.std() / 1e6, 2), "M$ ; quantile 99,5 %", round(np.quantile(S, 0.995) / 1e6, 2), "M$")
 ```
 <!--sortie-->
 ```text
-moyenne 17.0 M€ ; écart-type 2.41 M€ ; quantile 99,5 % 23.9 M€
+moyenne 17.0 M$ ; écart-type 2.41 M$ ; quantile 99,5 % 23.9 M$
 ```
 
-**Lecture.** À 100 000 €, $\hat\xi=0{,}66$ sur 91 excès : une valeur supérieure à 0,5 (variance infinie), mais très incertaine. La part du coût située **au-delà** de 100 000 € (l'excès) représente 34 % du coût total. L'écrêtement ramène la moyenne de 8 033 € à 5 328 € et laisse une charge de 179 € par année d'exposition. La charge annuelle simulée a pour moyenne 17,0 M€, pour écart-type 2,41 M€ et pour quantile à 99,5 % 23,9 M€.
+**Lecture.** À 100 000 \$, $\hat\xi=0{,}66$ sur 91 excès : une valeur supérieure à 0,5 (variance infinie), mais très incertaine. La part du coût située **au-delà** de 100 000 \$ (l'excès) représente 34 % du coût total. L'écrêtement ramène la moyenne de 8 033 \$ à 5 328 \$ et laisse une charge de 179 \$ par année d'exposition. La charge annuelle simulée a pour moyenne 17,0 M\$, pour écart-type 2,41 M\$ et pour quantile à 99,5 % 23,9 M\$.
 
 
-**Pour aller plus loin.** Refaites l'étape 3 en remplaçant le rééchantillonnage par une simulation où les montants dépassant 100 000 € sont tirés dans la GPD ajustée : le quantile à 99,5 % change-t-il ? De combien ?
+**Pour aller plus loin.** Refaites l'étape 3 en remplaçant le rééchantillonnage par une simulation où les montants dépassant 100 000 \$ sont tirés dans la GPD ajustée : le quantile à 99,5 % change-t-il ? De combien ?
 
 ### Application 2.4 — Un tarif par deux GLM (section 2.2.2)
 
@@ -1261,7 +1263,7 @@ C(usage)[T.professionnel]    1.153
 dtype: float64
 ```
 
-**Étape 2 — la sévérité, par type.** Matériel : GLM Gamma ; corporel : moyenne unique après écrêtement à 100 000 € ; plus la charge pour gros sinistres.
+**Étape 2 — la sévérité, par type.** Matériel : GLM Gamma ; corporel : moyenne unique après écrêtement à 100 000 \$ ; plus la charge pour gros sinistres.
 
 ```python
 st = sin[sin["annee"] <= 2023]
@@ -1294,7 +1296,7 @@ print(prof[["classe_age", "zone", "prime pure"]])
 2        70+  Zone A       460.0
 ```
 
-**Lecture.** Les relativités estimées pour la puissance (1,058 par niveau), le bonus-malus (1,006 par point) et l'usage professionnel (1,153) se comparent à leurs valeurs programmées (1,041 ; 1,006 ; 1,105). Les trois profils sont tarifés 1 319 €, 508 € et 460 € : le premier coûte 2,9 fois le troisième.
+**Lecture.** Les relativités estimées pour la puissance (1,058 par niveau), le bonus-malus (1,006 par point) et l'usage professionnel (1,153) se comparent à leurs valeurs programmées (1,041 ; 1,006 ; 1,105). Les trois profils sont tarifés 1 319 \$, 508 \$ et 460 \$ : le premier coûte 2,9 fois le troisième.
 
 
 ### Application 2.5 — Valider hors période et mesurer l'antisélection (sections 2.2.5 et 2.2.6)
@@ -1317,7 +1319,7 @@ print("prime moyenne du tarif :", round((te["pp"] * e24).sum() / e24.sum()), "; 
 prime moyenne du tarif : 591 ; tarif plat : 592
 ```
 
-**Étape 2 — le Gini de chaque tarif, avec un intervalle.** Le tarif plat n'a aucun pouvoir de classement ; un tarif aléatoire sert de repère du bruit.
+**Étape 2 — le Gini de chaque tarif, avec un repère de bruit.** Le tarif plat n'a aucun pouvoir de classement ; un tarif aléatoire sert de repère du bruit.
 
 ```python
 tarifs = {"plat": np.full(len(te), base) * e24, "complet": te["pp"].values * e24}
@@ -1379,7 +1381,7 @@ print(round(queue, 4), {k: round(float(v), 1) for k, v in res.items()})
 1.0293 {'sans queue': 230.2, 'queue extrapolée': 249.3, 'réel': 242.1}
 ```
 
-**Lecture.** Les facteurs vont de 2,52 à 1,017. Le facteur de queue extrapolé vaut 1,029 (la décroissance des $f_j-1$ est de 0,61 par délai). Les provisions sont de 230,2 M€ sans queue, 249,3 M€ avec la queue extrapolée, pour 242,1 M€ réellement payés ensuite.
+**Lecture.** Les facteurs vont de 2,52 à 1,017. Le facteur de queue extrapolé vaut 1,029 (la décroissance des $f_j-1$ est de 0,61 par délai). Les provisions sont de 230,2 M\$ sans queue, 249,3 M\$ avec la queue extrapolée, pour 242,1 M\$ réellement payés ensuite.
 
 
 **Pour aller plus loin.** Recommencez avec `facteur_queue(f, depuis=6)` : de combien la provision bouge-t-elle ? Que conclure sur le choix de la queue ?
@@ -1443,22 +1445,22 @@ ders = [int(np.max(np.where(~np.isnan(Cum[i]))[0])) for i in range(Cum.shape[0])
 pct = np.array([1 / (np.prod(f[d:]) * queue) for d in ders])             # part déjà payée attendue
 rho_cc = paye.sum() / (prime * pct).sum()                                # Cape Cod : a priori appris dans les données
 bf = bornhuetter_ferguson(Cum, f, prime, 0.80, queue); cc = bornhuetter_ferguson(Cum, f, prime, rho_cc, queue)
-print("a priori Cape Cod :", round(rho_cc, 3), "; provisions BF / CC (M€) :", round((bf - paye).sum() / 1e6, 1), round((cc - paye).sum() / 1e6, 1))
+print("a priori Cape Cod :", round(rho_cc, 3), "; provisions BF / CC (M$) :", round((bf - paye).sum() / 1e6, 1), round((cc - paye).sum() / 1e6, 1))
 ```
 <!--sortie-->
 ```text
-a priori Cape Cod : 0.919 ; provisions BF / CC (M€) : 207.4 238.3
+a priori Cape Cod : 0.919 ; provisions BF / CC (M$) : 207.4 238.3
 ```
 
 **Étape 2 — l'erreur de Mack.**
 
 ```python
 mk, se, sig2 = mack(Cum)
-print("provision CL :", round(mk["reserve"].sum() / 1e6, 1), "M€ ; erreur-type de Mack :", round(se / 1e6, 2), "M€")
+print("provision CL :", round(mk["reserve"].sum() / 1e6, 1), "M$ ; erreur-type de Mack :", round(se / 1e6, 2), "M$")
 ```
 <!--sortie-->
 ```text
-provision CL : 230.2 M€ ; erreur-type de Mack : 5.36 M€
+provision CL : 230.2 M$ ; erreur-type de Mack : 5.36 M$
 ```
 
 **Étape 3 — le bootstrap ODP (500 simulations).**
@@ -1473,12 +1475,12 @@ print("centrale :", round(centrale / 1e6, 1), "; écart-type :", round(sims.std(
 centrale : 230.2 ; écart-type : 5.68 ; quantile 99,5 % : 246.3
 ```
 
-**Lecture.** L'a priori Cape Cod est de 92 % (le ratio programmé moyen est de l'ordre de 92 %) ; BF avec 80 % donne 207,4 M€, Cape Cod 238,3 M€, pour une provision réelle de 242,1 M€. L'erreur de Mack est de 5,4 M€ ; le bootstrap donne 5,7 M€ et une provision centrale de 230,2 M€, **identique** à celle du chain ladder (230,2 M€).
+**Lecture.** L'a priori Cape Cod est de 92 % (le ratio programmé moyen est de l'ordre de 92 %) ; BF avec 80 % donne 207,4 M\$, Cape Cod 238,3 M\$, pour une provision réelle de 242,1 M\$. L'erreur de Mack est de 5,4 M\$ ; le bootstrap donne 5,7 M\$ et une provision centrale de 230,2 M\$, **identique** à celle du chain ladder (230,2 M\$).
 
 
 ### Application 2.9 — Un portefeuille de santé (section 2.6)
 
-**Objectif.** Mesurer la concentration du coût, séparer sélection adverse et aléa moral, et estimer l'effet d'une prime unique.
+**Objectif.** Mesurer la concentration du coût, repérer ses principaux facteurs, et séparer sélection adverse et aléa moral.
 
 **Étape 1 — concentration et facteurs.**
 
@@ -1516,7 +1518,7 @@ brut premium/basique : 2.14 ; ajusté : 1.48
 
 ### Exercice 2.1 ⭐ — Moyenne et variance de la charge (section 2.1.6)
 
-Le nombre annuel de sinistres d'un portefeuille suit une loi de Poisson de moyenne 0,5 par contrat, et un sinistre coûte 1 000 € avec la probabilité 0,7 ou 3 000 € avec la probabilité 0,3. Calculez $E[S]$, $\mathrm{Var}(S)$ et l'écart-type de la charge d'un contrat, puis vérifiez par simulation.
+Le nombre annuel de sinistres d'un portefeuille suit une loi de Poisson de moyenne 0,5 par contrat, et un sinistre coûte 1 000 \$ avec la probabilité 0,7 ou 3 000 \$ avec la probabilité 0,3. Calculez $E[S]$, $\mathrm{Var}(S)$ et l'écart-type de la charge d'un contrat, puis vérifiez par simulation.
 
 ### Exercice 2.2 ⭐⭐ — Estimer une fréquence avec exposition (section 2.1.2)
 
@@ -1528,7 +1530,7 @@ Pour un contrat de moyenne $\mu=0{,}1$ et une sur-dispersion $\alpha=0{,}5$, cal
 
 ### Exercice 2.4 ⭐ — De la prime pure au prix (section 2.2.1 et 2.2.4)
 
-Un segment a une fréquence de 8 % et une sévérité moyenne de 2 500 €. Les frais fixes sont de 40 € par contrat, les frais proportionnels (commissions, taxes) de 14 % du prix, la marge de 5 %. Calculez la prime pure, le prix commercial, et le ratio sinistres sur primes attendu. De combien le prix doit-il augmenter si la sévérité augmente de 4 % ?
+Un segment a une fréquence de 8 % et une sévérité moyenne de 2 500 \$. Les frais fixes sont de 40 \$ par contrat, les frais proportionnels (commissions, taxes) de 14 % du prix, la marge de 5 %. Calculez la prime pure, le prix commercial, et le ratio sinistres sur primes attendu. De combien le prix doit-il augmenter si la sévérité augmente de 4 % ?
 
 ### Exercice 2.5 ⭐⭐ — Lire des relativités (section 2.2.2)
 
@@ -1540,7 +1542,7 @@ Six contrats d'exposition 1 ont pour primes prédites $(100,\,200,\,150,\,300,\,
 
 ### Exercice 2.7 ⭐ — Chain ladder sur un petit triangle (section 2.3.3)
 
-Soit le triangle cumulé (en k€) : année 1 : 120, 180, 198 ; année 2 : 130, 195 ; année 3 : 140. Calculez les facteurs $\hat f_0$, $\hat f_1$ puis les ultimes et la provision totale. Refaites le calcul avec la **moyenne simple** des rapports individuels au lieu de la moyenne pondérée. Les résultats diffèrent-ils ?
+Soit le triangle cumulé (en k\$) : année 1 : 120, 180, 198 ; année 2 : 130, 195 ; année 3 : 140. Calculez les facteurs $\hat f_0$, $\hat f_1$ puis les ultimes et la provision totale. Refaites le calcul avec la **moyenne simple** des rapports individuels au lieu de la moyenne pondérée. Les résultats diffèrent-ils ?
 
 ### Exercice 2.8 ⭐⭐ — Le facteur de queue (section 2.3.4)
 
@@ -1556,7 +1558,7 @@ La variance de processus est $s^2=0{,}07$ (pour une fréquence par année d'expo
 
 ### Exercice 2.11 ⭐ — Bornhuetter–Ferguson et chain ladder (section 2.5.2)
 
-Une année de survenance a déjà payé 20 M€, la part payée attendue est de 40 %, la prime acquise est de 100 M€ et le ratio a priori est de 80 %. Calculez l'ultime par chain ladder, l'ultime par BF, et vérifiez la relation de moyenne pondérée entre les deux.
+Une année de survenance a déjà payé 20 M\$, la part payée attendue est de 40 %, la prime acquise est de 100 M\$ et le ratio a priori est de 80 %. Calculez l'ultime par chain ladder, l'ultime par BF, et vérifiez la relation de moyenne pondérée entre les deux.
 
 ### Exercice 2.12 ⭐⭐ — La variance de développement de Mack (section 2.5.3)
 
@@ -1568,13 +1570,13 @@ Reprenez le diagnostic des résidus de Pearson par année calendaire **sur le tr
 
 ### Exercice 2.14 ⭐⭐ — Sélection et comportement en santé (section 2.6.3)
 
-Dans le niveau « basique », 10 % des assurés ont une ALD (coût annuel moyen 3 000 €) et 90 % n'en ont pas (900 €). Dans le niveau « premium », 36 % ont une ALD et 64 % n'en ont pas, et la garantie premium augmente de 40 % la consommation de tous. Calculez le coût moyen de chaque niveau, le rapport brut, puis décomposez-le en un effet de **sélection** (composition) et un effet de **comportement** (+40 %).
+Dans le niveau « basique », 10 % des assurés ont une ALD (coût annuel moyen 3 000 \$) et 90 % n'en ont pas (900 \$). Dans le niveau « premium », 36 % ont une ALD et 64 % n'en ont pas, et la garantie premium augmente de 40 % la consommation de tous. Calculez le coût moyen de chaque niveau, le rapport brut, puis décomposez-le en un effet de **sélection** (composition) et un effet de **comportement** (+40 %).
 
 ## Corrigés
 
 ### Corrigé 2.1
 
-$E[X]=0{,}7\times1\,000+0{,}3\times3\,000=1\,600$ €, $E[X^2]=0{,}7\times10^6+0{,}3\times9\times10^6=3{,}4\times10^6$. Pour un Poisson de moyenne $\lambda=0{,}5$, $E[S]=\lambda E[X]=800$ € et $\mathrm{Var}(S)=\lambda E[X^2]=1{,}7\times10^6$, soit un écart-type de 1 304 €. La simulation de 1 000 000 de contrats le confirme.
+$E[X]=0{,}7\times1\,000+0{,}3\times3\,000=1\,600$ \$, $E[X^2]=0{,}7\times10^6+0{,}3\times9\times10^6=3{,}4\times10^6$. Pour un Poisson de moyenne $\lambda=0{,}5$, $E[S]=\lambda E[X]=800$ \$ et $\mathrm{Var}(S)=\lambda E[X^2]=1{,}7\times10^6$, soit un écart-type de 1 304 \$. La simulation de 1 000 000 de contrats le confirme.
 
 ```python
 rng = np.random.default_rng(0)
@@ -1590,7 +1592,7 @@ print(tot.mean().round(1), tot.std().round(1))
 ```
 
 
-La moyenne simulée est de 799,9 € et l'écart-type de 1302,7 €, en accord avec la théorie.
+La moyenne simulée est de 799,9 \$ et l'écart-type de 1302,7 \$, en accord avec la théorie.
 
 ### Corrigé 2.2
 
@@ -1623,12 +1625,12 @@ print(stats.nbinom.pmf([0, 2], r, r / (r + mu)).round(5), stats.poisson.pmf([0, 
 
 ### Corrigé 2.4
 
-Prime pure : $\pi=0{,}08\times2\,500=200$ €. Prix : $P=(\pi+F)/(1-\tau-m)=(200+40)/(1-0{,}14-0{,}05)=240/0{,}81=296{,}3$ €. Ratio sinistres sur primes attendu : $200/296{,}3=67{,}5$ %. Si la sévérité augmente de 4 %, $\pi'=208$ et $P'=248/0{,}81=306{,}2$ €, soit 3,3 % de hausse : **moins de 4 %**, parce que les frais fixes (40 €) n'augmentent pas avec la sévérité.
+Prime pure : $\pi=0{,}08\times2\,500=200$ \$. Prix : $P=(\pi+F)/(1-\tau-m)=(200+40)/(1-0{,}14-0{,}05)=240/0{,}81=296{,}3$ \$. Ratio sinistres sur primes attendu : $200/296{,}3=67{,}5$ %. Si la sévérité augmente de 4 %, $\pi'=208$ et $P'=248/0{,}81=306{,}2$ \$, soit 3,3 % de hausse : **moins de 4 %**, parce que les frais fixes (40 \$) n'augmentent pas avec la sévérité.
 
 
 ### Corrigé 2.5
 
-Conducteur de 20 ans, zone F, professionnel : $\ln\lambda=-3{,}00+0{,}30+0{,}60+0{,}10=-2{,}00$, soit $\lambda=e^{-2}=0{,}1353$ sinistre par an ; avec une exposition de 0,5 an, $\mu=0{,}5\lambda=0{,}0677$ (on ajoute $\ln 0{,}5$ au prédicteur). La relativité de la zone F par rapport à C est $e^{0{,}30}=1{,}350$. Avec F pour référence, la relativité de C devient $e^{-0{,}30}=0{,}741$ ($=1/1{,}350$) : **changer de référence inverse la relativité** mais ne change aucune prime. Les valeurs de la constante changent aussi : la constante est la fréquence de la modalité de référence.
+Conducteur de 20 ans, zone F, professionnel : $\ln\lambda=-3{,}00+0{,}30+0{,}60+0{,}10=-2{,}00$, soit $\lambda=e^{-2}=0{,}1353$ sinistre par an ; avec une exposition de 0,5 an, $\mu=0{,}5\lambda=0{,}0677$ (on ajoute $\ln 0{,}5$ au prédicteur). La relativité de la zone F par rapport à C est $e^{0{,}30}=1{,}350$. Avec F pour référence, la relativité de C devient $e^{-0{,}30}=0{,}741$ ($=1/1{,}350$) : **changer de référence inverse la relativité** mais ne change aucune prime. Les valeurs de la constante changent aussi : l'exponentielle de la constante est la fréquence des modalités de référence.
 
 
 ### Corrigé 2.6
@@ -1649,7 +1651,7 @@ Le code redonne 0,467.
 
 ### Corrigé 2.7
 
-Moyenne pondérée : $\hat f_0=(180+195)/(120+130)=1{,}5$ ; $\hat f_1=198/180=1{,}1$. Ultimes : année 1 = 198 ; année 2 = $195\times1{,}1=214{,}5$ ; année 3 = $140\times1{,}5\times1{,}1=231$. Provision : $0+19{,}5+91=110{,}5$ k€. Avec la **moyenne simple** : rapports individuels du délai 0 : $180/120=1{,}5$ et $195/130=1{,}5$ ; leur moyenne vaut 1,5 aussi ; pour le délai 1, un seul rapport, $1{,}1$. Les résultats sont **identiques** parce que les deux rapports individuels du délai 0 sont égaux (les deux moyennes ne diffèrent que si les rapports diffèrent). Sur le triangle du livre, où ils diffèrent, la moyenne pondérée donne plus de poids aux grandes années.
+Moyenne pondérée : $\hat f_0=(180+195)/(120+130)=1{,}5$ ; $\hat f_1=198/180=1{,}1$. Ultimes : année 1 = 198 ; année 2 = $195\times1{,}1=214{,}5$ ; année 3 = $140\times1{,}5\times1{,}1=231$. Provision : $0+19{,}5+91=110{,}5$ k\$. Avec la **moyenne simple** : rapports individuels du délai 0 : $180/120=1{,}5$ et $195/130=1{,}5$ ; leur moyenne vaut 1,5 aussi ; pour le délai 1, un seul rapport, $1{,}1$. Les résultats sont **identiques** parce que les deux rapports individuels du délai 0 sont égaux (les deux moyennes ne diffèrent que si les rapports diffèrent). Sur le triangle du livre, où ils diffèrent, la moyenne pondérée donne plus de poids aux grandes années.
 
 ```python
 Ct = np.array([[120, 180, 198], [130, 195, np.nan], [140, np.nan, np.nan]])
@@ -1663,7 +1665,7 @@ f = facteurs_chain_ladder(Ct); _, u = projeter(Ct, f); print(f.round(3), (u - de
 
 ### Corrigé 2.8
 
-Les écarts à 1 sont $0{,}120$, $0{,}060$, $0{,}030$ : les rapports successifs valent $0{,}5$ et $0{,}5$, donc $r=0{,}5$. Le facteur de queue est $\prod_{k\ge1}\bigl(1+0{,}030\,r^{k}\bigr)\approx\exp\bigl(\sum_k0{,}030\,r^k\bigr)=\exp\bigl(0{,}030\,r/(1-r)\bigr)$ ; pour $r=0{,}5$, $\exp(0{,}030)=1{,}0305$ (valeur exacte du produit : 1,0303). Pour $r=0{,}6$, $\exp(0{,}030\times1{,}5)=1{,}0460$ (exact : 1,0458). **Passer de 0,5 à 0,6 déplace le facteur de queue de 1,5 point, soit environ 10 M€ sur une provision d'ultimes de 650 M€** : la queue est à la fois petite et déterminante.
+Les écarts à 1 sont $0{,}120$, $0{,}060$, $0{,}030$ : les rapports successifs valent $0{,}5$ et $0{,}5$, donc $r=0{,}5$. Le facteur de queue est $\prod_{k\ge1}\bigl(1+0{,}030\,r^{k}\bigr)\approx\exp\bigl(\sum_k0{,}030\,r^k\bigr)=\exp\bigl(0{,}030\,r/(1-r)\bigr)$ ; pour $r=0{,}5$, $\exp(0{,}030)=1{,}0305$ (valeur exacte du produit : 1,0303). Pour $r=0{,}6$, $\exp(0{,}030\times1{,}5)=1{,}0460$ (exact : 1,0458). **Passer de 0,5 à 0,6 déplace le facteur de queue de 1,5 point, soit environ 10 M\$ sur une provision d'ultimes de 650 M\$** : la queue est à la fois petite et déterminante.
 
 
 ### Corrigé 2.9
@@ -1673,7 +1675,7 @@ Baisse de déviance : $1\,250{,}0-1\,238{,}5=11{,}5$ pour 3 paramètres. $P(\chi
 
 ### Corrigé 2.10
 
-$k=s^2/a=0{,}07/0{,}00014=500$ années. Facteurs : $Z_1=100/600=0{,}167$, $Z_2=600/1\,100=0{,}545$, $Z_3=4\,000/4\,500=0{,}889$. Estimations : $0{,}167\times9+0{,}833\times6{,}6=7{,}00$ %, $0{,}545\times5+0{,}455\times6{,}6=5{,}73$ %, $0{,}889\times6{,}4+0{,}111\times6{,}6=6{,}42$ %. Le petit groupe est ramené presque au niveau de la moyenne (de 9 % à 7,0 %), le gros est quasiment cru. Pour l'exactitude Poisson–Gamma, $k=1/(\alpha\lambda)=37{,}9$ ; vérifions que $Z\,(N/e)+(1-Z)\lambda=\lambda(r+N)/(r+\lambda e)$ pour $e=100$ et $N=9$ ($r=1/\alpha=2{,}5$) : les deux membres valent 0,0834 (écart de 1{,}0\times10^{-15}).
+$k=s^2/a=0{,}07/0{,}00014=500$ années. Facteurs : $Z_1=100/600=0{,}167$, $Z_2=600/1\,100=0{,}545$, $Z_3=4\,000/4\,500=0{,}889$. Estimations : $0{,}167\times9+0{,}833\times6{,}6=7{,}00$ %, $0{,}545\times5+0{,}455\times6{,}6=5{,}73$ %, $0{,}889\times6{,}4+0{,}111\times6{,}6=6{,}42$ %. Le petit groupe est ramené presque au niveau de la moyenne (de 9 % à 7,0 %), le gros est quasiment cru. Pour l'exactitude Poisson–Gamma, $k=1/(\alpha\lambda)=37{,}9$ ; vérifions que $Z\,(N/e)+(1-Z)\lambda=\lambda(r+N)/(r+\lambda e)$ pour $e=100$ et $N=9$ ($r=1/\alpha=2{,}5$) : les deux membres valent 0,0834 (écart inférieur à $10^{-15}$).
 
 ```python
 r, lam, e, N = 2.5, 0.066, 100, 9
@@ -1688,7 +1690,7 @@ print(round(Z * N / e + (1 - Z) * lam, 5), round(lam * (r + N) / (r + lam * e), 
 
 ### Corrigé 2.11
 
-Chain ladder : ultime $=20/0{,}4=50{,}0$ M€. BF : $20+100\times0{,}8\times(1-0{,}4)=68{,}0$ M€. Relation : $\hat p\,\hat U^{\text{CL}}+(1-\hat p)P\rho=0{,}4\times50+0{,}6\times80=68{,}0$ M€, identique à BF. BF est **plus proche de l'a priori** (80) que de l'extrapolation (50) parce que l'année n'est payée qu'à 40 % : on fait confiance à l'information a priori pour les 60 % restants.
+Chain ladder : ultime $=20/0{,}4=50{,}0$ M\$. BF : $20+100\times0{,}8\times(1-0{,}4)=68{,}0$ M\$. Relation : $\hat p\,\hat U^{\text{CL}}+(1-\hat p)P\rho=0{,}4\times50+0{,}6\times80=68{,}0$ M\$, identique à BF. BF est **plus proche de l'a priori** (80) que de l'extrapolation (50) parce que l'année n'est payée qu'à 40 % : on fait confiance à l'information a priori pour les 60 % restants.
 
 
 ### Corrigé 2.12
@@ -1725,7 +1727,7 @@ Sur le triangle de dommages, la plus grande moyenne de diagonale en valeur absol
 
 ### Corrigé 2.14
 
-Coût moyen en basique : $0{,}10\times3\,000+0{,}90\times900=1\,110$ €. En premium : les coûts de consommation sont majorés de 40 % : $1{,}4\times(0{,}36\times3\,000+0{,}64\times900)=1{,}4\times1\,656=2318{,}4$ €. Rapport brut : $2318{,}4/1\,110=2{,}09$. **Sélection** : le coût des assurés premium s'ils avaient le comportement basique, comparé au coût des assurés basique : $1\,656/1\,110=1{,}492$. **Comportement** : $1{,}4$. Et $1{,}492\times1{,}4=2{,}09$, la décomposition multiplicative du livre. Environ 54 % du log de l'écart brut vient de la sélection et 46 % du comportement : **tarifer sur le rapport brut reviendrait à faire payer à tous un comportement qui, en partie, est une différence de santé.**
+Coût moyen en basique : $0{,}10\times3\,000+0{,}90\times900=1\,110$ \$. En premium : les coûts de consommation sont majorés de 40 % : $1{,}4\times(0{,}36\times3\,000+0{,}64\times900)=1{,}4\times1\,656=2318{,}4$ \$. Rapport brut : $2318{,}4/1\,110=2{,}09$. **Sélection** : le coût des assurés premium s'ils avaient le comportement basique, comparé au coût des assurés basique : $1\,656/1\,110=1{,}492$. **Comportement** : $1{,}4$. Et $1{,}492\times1{,}4=2{,}09$, la décomposition multiplicative du livre. Environ 54 % du log de l'écart brut vient de la sélection et 46 % du comportement : **tarifer sur le rapport brut reviendrait à faire payer à tous un comportement qui, en partie, est une différence de santé.**
 
 
 
@@ -1733,7 +1735,7 @@ Coût moyen en basique : $0{,}10\times3\,000+0{,}90\times900=1\,110$ €. En pre
 
 # Chapitre 3 : Mesures de risque et stress tests — exercices et applications
 
-> 🧭 **Comment utiliser ce chapitre.** Les **applications** sont de petites études guidées sur les données du chapitre (rendements de marché, macroéconomie et défauts, courbe de taux, incidents opérationnels) : lisez l'énoncé, essayez, puis exécutez les blocs. Les **exercices** sont notés ⭐ (direct), ⭐⭐ (demande un raisonnement) ou ⭐⭐⭐ (étude plus longue) ; chacun renvoie à la section du livre qui l'éclaire, et tous sont **corrigés** en fin de chapitre. Les données sont **simulées** (`build/donnees5.py`) ; les montants sont en M€ et les pertes comptées positivement.
+> 🧭 **Comment utiliser ce chapitre.** Les **applications** sont de petites études guidées sur les données du chapitre (rendements de marché, macroéconomie et défauts, courbe de taux, incidents opérationnels) : lisez l'énoncé, essayez, puis exécutez les blocs. Les **exercices** sont notés ⭐ (direct), ⭐⭐ (demande un raisonnement) ou ⭐⭐⭐ (étude plus longue) ; chacun renvoie à la section du livre qui l'éclaire, et tous sont **corrigés** en fin de chapitre. Les données sont **simulées** (`build/donnees5.py`) ; les montants sont en M\$ et les pertes comptées positivement.
 
 Une seule cellule charge ce dont les applications ont besoin.
 
@@ -1746,7 +1748,7 @@ from scipy import stats
 import outils_ch03 as O
 
 r, regime = O.charger_marche()          # rendements journaliers de cinq actifs, régime vrai (calme / stress)
-L = O.pertes_portefeuille(r)            # perte du portefeuille de 100 M€ (35 % A, 15 % B, 30 % obligations, 10 % immo, 10 % matières)
+L = O.pertes_portefeuille(r)            # perte du portefeuille de 100 M$ (35 % A, 15 % B, 30 % obligations, 10 % immo, 10 % matières)
 rg = regime.values
 print(len(L), "jours ;", round((rg == "stress").mean() * 100, 1), "% de jours de stress")
 ```
@@ -1760,7 +1762,7 @@ print(len(L), "jours ;", round((rg == "stress").mean() * 100, 1), "% de jours de
 
 ### Application 3.1 — La VaR et l'ES du portefeuille, trois façons (sections 3.1.3 à 3.1.7)
 
-**Objectif.** Calculer la VaR et l'ES à 95 %, 99 % et 99,9 % par la méthode historique, la loi normale et une simulation de Student, et comparer.
+**Objectif.** Calculer la VaR et l'ES à 95 %, 99 % et 99,9 % par la méthode historique et la loi normale, puis la VaR par une loi de Student ajustée, et comparer.
 
 **Étape 1 — Historique.** On lit le quantile empirique et la moyenne des pertes au-delà.
 
@@ -1791,7 +1793,7 @@ for a in (0.95, 0.99, 0.999):
 ```
 <!--sortie-->
 
-**Étape 3 — Student.** On ajuste une loi de Student à la perte du portefeuille (`stats.t.fit`) et l'on en déduit les mêmes quantités.
+**Étape 3 — Student.** On ajuste une loi de Student à la perte du portefeuille (`stats.t.fit`) et l'on en déduit la VaR.
 
 ```python
 nu, loc, echelle = stats.t.fit(L)
@@ -1811,7 +1813,7 @@ degrés de liberté ajustés : 3.1
 
 <!--sortie-->
 
-**Lecture.** La loi de Student ajustée a 3,1 degrés de liberté, c'est-à-dire des queues bien plus lourdes que la normale ; à 99,9 %, elle donne 4,06 M€ contre 3,87 M€ pour l'historique et 2,12 M€ pour la normale. **Pour aller plus loin :** quelle méthode vous paraît la plus fiable à 99,9 % avec 4 000 jours ? Relisez la section 3.1.9 avant de répondre.
+**Lecture.** La loi de Student ajustée a 3,1 degrés de liberté, c'est-à-dire des queues bien plus lourdes que la normale ; à 99,9 %, elle donne 4,06 M\$ contre 3,87 M\$ pour l'historique et 2,12 M\$ pour la normale. **Pour aller plus loin :** quelle méthode vous paraît la plus fiable à 99,9 % avec 4 000 jours ? Relisez la section 3.1.9 avant de répondre.
 
 ### Application 3.2 — EWMA et GARCH filtré : la couverture selon le régime (section 3.1.5)
 
@@ -1954,20 +1956,20 @@ R2 = 0.989 | écart-type résiduel du logit : 0.057
 ```
 <!--sortie-->
 
-**Étape 2 — Un scénario et sa perte.** On suppose, pendant un an, une croissance de −1 %, un chômage de 9,5 % et une variation de l'immobilier de −3 % par trimestre. La perte est le taux de défaut multiplié par l'encours (300 M€) et la LGD (45 %).
+**Étape 2 — Un scénario et sa perte.** On suppose, pendant un an, une croissance de −1 %, un chômage de 9,5 % et une variation de l'immobilier de −3 % par trimestre. La perte est le taux de défaut multiplié par l'encours (300 M\$) et la LGD (45 %).
 
 ```python
 x_scen = np.array([1.0, -1.0, 9.5, -3.0])                # constante, croissance, chômage, immobilier
 taux = 1 / (1 + np.exp(-x_scen @ macro.params.values))
-print("taux de défaut :", round(100 * taux, 1), "% | perte :", round(taux * 300 * 0.45, 1), "M€")
+print("taux de défaut :", round(100 * taux, 1), "% | perte :", round(taux * 300 * 0.45, 1), "M$")
 ```
 <!--sortie-->
 ```text
-taux de défaut : 10.8 % | perte : 14.6 M€
+taux de défaut : 10.8 % | perte : 14.6 M$
 ```
 <!--sortie-->
 
-**Étape 3 — Tester la robustesse.** Réestimez le modèle sur les quarts 1 à 40 seulement et comparez la prédiction du même scénario.
+**Étape 3 — Tester la robustesse.** Réestimez le modèle sur les trimestres 1 à 40 seulement et comparez la prédiction du même scénario.
 
 ```python
 tr = t["trimestre"] <= 40
@@ -1985,7 +1987,7 @@ prédiction du scénario avec les 40 premiers trimestres : 10.5 %
 
 ### Application 3.6 — Un choc de taux sur un petit portefeuille d'obligations (section 3.2.6)
 
-**Objectif.** Comparer un choc parallèle, un choc de pentification et le scénario historique de 3.2.6 sur trois obligations de 10 M€.
+**Objectif.** Comparer un choc parallèle, un choc de pentification et le scénario historique de 3.2.6 sur trois obligations de 10 M\$.
 
 **Étape 1 — Les obligations et la courbe.** Le mois 120 est la courbe « actuelle ».
 
@@ -2011,13 +2013,13 @@ chocs = {"parallèle +100 pb": lambda tt: 0.01,
          "historique 60→90": lambda tt: np.interp(tt, O.MATS, chg_hist)}
 for nom, choc in chocs.items():
     pertes = [10 * (1 - O.prix_obligation(c, m, f, choc=choc) / p0) for (m, c), p0 in zip(bonds, P0)]
-    print(f"{nom:20s} perte totale : {sum(pertes):.2f} M€ | par obligation :", np.round(pertes, 2))
+    print(f"{nom:20s} perte totale : {sum(pertes):.2f} M$ | par obligation :", np.round(pertes, 2))
 ```
 <!--sortie-->
 ```text
-parallèle +100 pb    perte totale : 1.44 M€ | par obligation : [0.19 0.45 0.81]
-pentification        perte totale : 0.46 M€ | par obligation : [0.01 0.09 0.36]
-historique 60→90     perte totale : 2.19 M€ | par obligation : [0.25 0.66 1.27]
+parallèle +100 pb    perte totale : 1.44 M$ | par obligation : [0.19 0.45 0.81]
+pentification        perte totale : 0.46 M$ | par obligation : [0.01 0.09 0.36]
+historique 60→90     perte totale : 2.19 M$ | par obligation : [0.25 0.66 1.27]
 ```
 <!--sortie-->
 
@@ -2033,11 +2035,11 @@ historique 60→90     perte totale : 2.19 M€ | par obligation : [0.25 0.66 1.
 op = pd.read_csv("donnees/pertes_operationnelles.csv")
 net = op["perte_nette"].values
 lam = len(op) / 10
-print("incidents par an :", round(lam, 1), "| perte nette moyenne :", round(net.mean()), "€")
+print("incidents par an :", round(lam, 1), "| perte nette moyenne :", round(net.mean()), "$")
 ```
 <!--sortie-->
 ```text
-incidents par an : 180.2 | perte nette moyenne : 14238 €
+incidents par an : 180.2 | perte nette moyenne : 14238 $
 ```
 <!--sortie-->
 
@@ -2047,30 +2049,30 @@ incidents par an : 180.2 | perte nette moyenne : 14238 €
 mu_l, sg_l = np.log(net).mean(), np.log(net).std()
 sev_ln = lambda rng, k: np.exp(rng.normal(mu_l, sg_l, k))
 tot_ln = O.perte_agregee_mc(lam, sev_ln, n_sim=20000, seed=1)
-print("log-normale seule | moyenne", round(tot_ln.mean() / 1e6, 2), "M€ | VaR 99 %", round(np.quantile(tot_ln, 0.99) / 1e6, 2), "M€")
+print("log-normale seule | moyenne", round(tot_ln.mean() / 1e6, 2), "M$ | VaR 99 %", round(np.quantile(tot_ln, 0.99) / 1e6, 2), "M$")
 ```
 <!--sortie-->
 ```text
-log-normale seule | moyenne 1.51 M€ | VaR 99 % 2.7 M€
+log-normale seule | moyenne 1.51 M$ | VaR 99 % 2.7 M$
 ```
 <!--sortie-->
 
-**Étape 3 — Corps log-normal et queue GPD.** On utilise l'ajustement du livre (seuil de 100 000 €).
+**Étape 3 — Corps log-normal et queue GPD.** On utilise l'ajustement du livre (seuil de 100 000 \$).
 
 ```python
 par = O.ajuster_lda(net)
 tot_gpd = O.perte_agregee_mc(lam, lambda rng, k: O.tirer_lda(rng, k, par), n_sim=20000, seed=1)
-print("corps + GPD       | moyenne", round(tot_gpd.mean() / 1e6, 2), "M€ | VaR 99 %", round(np.quantile(tot_gpd, 0.99) / 1e6, 2), "M€")
-print("pire année observée :", round(op.groupby(op["date_evenement"].str[:4])["perte_nette"].sum().max() / 1e6, 2), "M€")
+print("corps + GPD       | moyenne", round(tot_gpd.mean() / 1e6, 2), "M$ | VaR 99 %", round(np.quantile(tot_gpd, 0.99) / 1e6, 2), "M$")
+print("pire année observée :", round(op.groupby(op["date_evenement"].str[:4])["perte_nette"].sum().max() / 1e6, 2), "M$")
 ```
 <!--sortie-->
 ```text
-corps + GPD       | moyenne 10.56 M€ | VaR 99 % 31.89 M€
-pire année observée : 6.72 M€
+corps + GPD       | moyenne 10.56 M$ | VaR 99 % 31.89 M$
+pire année observée : 6.72 M$
 ```
 <!--sortie-->
 
-**Lecture.** La log-normale seule donne une VaR bien plus basse : elle ne voit pas la queue. La GPD la relève fortement, mais au prix d'une forte incertitude (section 3.3.3). **Pour aller plus loin :** plafonnez chaque perte à 20 M€ (`plafond=20e6` dans `O.tirer_lda`) et observez l'effet sur la VaR à 99 %.
+**Lecture.** La log-normale seule donne une VaR bien plus basse : elle ne voit pas la queue. La GPD la relève fortement, mais au prix d'une forte incertitude (section 3.3.3). **Pour aller plus loin :** plafonnez chaque perte à 20 M\$ (`plafond=20e6` dans `O.tirer_lda`) et observez l'effet sur la VaR à 99 %.
 
 ### Application 3.8 — Un backtest complet (sections 3.4.1 à 3.4.6)
 
@@ -2082,14 +2084,14 @@ pire année observée : 6.72 M€
 res = O.var_glissantes(L)
 te = L[1000:]
 for nom, (v, es) in res.items():
-    print(f"{nom:14s} VaR moyenne : {v.mean():.2f} M€ | dépassements : {int((te > v).sum())} sur {len(te)}")
+    print(f"{nom:14s} VaR moyenne : {v.mean():.2f} M$ | dépassements : {int((te > v).sum())} sur {len(te)}")
 ```
 <!--sortie-->
 ```text
-historique     VaR moyenne : 1.97 M€ | dépassements : 44 sur 3000
-normale        VaR moyenne : 1.59 M€ | dépassements : 62 sur 3000
-EWMA           VaR moyenne : 1.47 M€ | dépassements : 56 sur 3000
-GARCH-Student  VaR moyenne : 1.66 M€ | dépassements : 36 sur 3000
+historique     VaR moyenne : 1.97 M$ | dépassements : 44 sur 3000
+normale        VaR moyenne : 1.59 M$ | dépassements : 62 sur 3000
+EWMA           VaR moyenne : 1.47 M$ | dépassements : 56 sur 3000
+GARCH-Student  VaR moyenne : 1.66 M$ | dépassements : 36 sur 3000
 ```
 <!--sortie-->
 
@@ -2133,19 +2135,19 @@ GARCH-Student  4 dépassements sur 250 jours → zone verte
 
 ### Exercice 3.1 ⭐ — VaR et ES sur vingt pertes (sections 3.1.2 et 3.1.7)
 
-On observe vingt pertes journalières (en M€) : 0,3 ; −0,5 ; 1,2 ; 0,8 ; −0,2 ; 2,9 ; 0,1 ; 0,6 ; −0,9 ; 1,7 ; 0,4 ; 3,8 ; −0,3 ; 0,9 ; 1,1 ; 0,2 ; −0,6 ; 0,7 ; 5,2 ; 1,5. Calculez à la main la VaR à 90 %, à 95 % et à 99 %, puis l'ES à 90 % et à 95 %.
+On observe vingt pertes journalières (en M\$) : 0,3 ; −0,5 ; 1,2 ; 0,8 ; −0,2 ; 2,9 ; 0,1 ; 0,6 ; −0,9 ; 1,7 ; 0,4 ; 3,8 ; −0,3 ; 0,9 ; 1,1 ; 0,2 ; −0,6 ; 0,7 ; 5,2 ; 1,5. Calculez à la main la VaR à 90 %, à 95 % et à 99 %, puis l'ES à 90 % et à 95 %.
 
 ### Exercice 3.2 ⭐ — VaR normale d'un portefeuille de deux actifs (section 3.1.3)
 
-Un portefeuille de 50 M€ est investi à 60 % dans l'actif 1 (volatilité journalière de 1,2 %) et à 40 % dans l'actif 2 (0,8 %), avec une corrélation de 0,3. En supposant des pertes normales de moyenne nulle, calculez la VaR à 99 % sur un jour, puis la somme des VaR de chaque actif pris seul : quel est le gain de diversification ?
+Un portefeuille de 50 M\$ est investi à 60 % dans l'actif 1 (volatilité journalière de 1,2 %) et à 40 % dans l'actif 2 (0,8 %), avec une corrélation de 0,3. En supposant des pertes normales de moyenne nulle, calculez la VaR à 99 % sur un jour, puis la somme des VaR de chaque actif pris seul : quel est le gain de diversification ?
 
 ### Exercice 3.3 ⭐⭐ — Vérifier numériquement l'ES normale (section 3.1.7)
 
 Pour une loi normale centrée réduite, calculez $\varphi(z_\alpha)/(1-\alpha)$ pour $\alpha=97{,}5\ \%$ et $99\ \%$, vérifiez-le par simulation (deux millions de tirages) et comparez l'ES à 97,5 % avec la VaR à 99 %.
 
-### Exercice 3.4 ⭐⭐ — Sous-additivité avec trois prêts (section 3.1.8)
+### Exercice 3.4 ⭐⭐ — Sous-additivité avec deux prêts (section 3.1.8)
 
-Deux prêts indépendants de 1 M€ ont une probabilité de défaut de 3 % chacun, avec une perte de 1 M€ en cas de défaut. Calculez à la main, au niveau de 95 %, la VaR et l'ES de chaque prêt, puis de leur somme. La VaR est-elle sous-additive ? L'ES l'est-elle ?
+Deux prêts indépendants de 1 M\$ ont une probabilité de défaut de 3 % chacun, avec une perte de 1 M\$ en cas de défaut. Calculez à la main, au niveau de 95 %, la VaR et l'ES de chaque prêt, puis de leur somme. La VaR est-elle sous-additive ? L'ES l'est-elle ?
 
 ### Exercice 3.5 ⭐⭐ — La règle de la racine avec de la mémoire (section 3.1.6)
 
@@ -2153,7 +2155,7 @@ Des pertes journalières suivent $L_t=\varphi L_{t-1}+\varepsilon_t$ avec $\varp
 
 ### Exercice 3.6 ⭐ — Taux de défaut et perte d'un scénario (section 3.2.5)
 
-Le modèle $\ln\dfrac{p}{1-p}=-5{,}03-0{,}401\,\text{croissance}+0{,}245\,\text{chômage}-0{,}063\,\text{immo}$ est estimé sur nos données. Pour une croissance de −1 %, un chômage de 9 % et une variation de l'immobilier de −2 %, calculez le taux de défaut, puis la perte annuelle sur un encours de 200 M€ avec une LGD de 45 %.
+Le modèle $\ln\dfrac{p}{1-p}=-5{,}03-0{,}401\,\text{croissance}+0{,}245\,\text{chômage}-0{,}063\,\text{immo}$ est estimé sur nos données. Pour une croissance de −1 %, un chômage de 9 % et une variation de l'immobilier de −2 %, calculez le taux de défaut, puis la perte annuelle sur un encours de 200 M\$ avec une LGD de 45 %.
 
 ### Exercice 3.7 ⭐⭐ — Duration et convexité d'une obligation (section 3.2.6)
 
@@ -2161,7 +2163,7 @@ Une obligation de 5 ans, de coupon annuel de 4 % et de nominal 100, est actualis
 
 ### Exercice 3.8 ⭐⭐⭐ — Stress inversé et sensibilité à la LGD (section 3.2.7)
 
-En reprenant la famille de scénarios de 3.2.7 (de la base $s=0$ au scénario sévère $s=1$), trouvez l'intensité $s^\star$ qui épuise un coussin de 30 M€ sur un encours de 500 M€, pour des LGD de 40 %, 46 % et 55 %. Comment varient la croissance et le chômage du scénario fatal ? Commentez le rôle de la LGD, qui n'est pas observée au moment du stress.
+En reprenant la famille de scénarios de 3.2.7 (de la base $s=0$ au scénario sévère $s=1$), trouvez l'intensité $s^\star$ qui épuise un coussin de 30 M\$ sur un encours de 500 M\$, pour des LGD de 40 %, 46 % et 55 %. Comment varient la croissance et le chômage du scénario fatal ? Commentez le rôle de la LGD, qui n'est pas observée au moment du stress.
 
 ### Exercice 3.9 ⭐⭐ — Contributions au risque (section 3.3.4)
 
@@ -2169,7 +2171,7 @@ Trois actifs de poids 50 %, 30 % et 20 % ont pour volatilités journalières 1,0
 
 ### Exercice 3.10 ⭐⭐ — Perte agrégée d'un modèle fréquence-sévérité (sections 3.3.1 et 3.3.3)
 
-Les incidents d'une ligne métier arrivent selon une loi de Poisson de paramètre 20 par an, avec des pertes log-normales de paramètres $\mu=9$ et $\sigma=1{,}5$ (en €). Calculez l'espérance et l'écart-type de la perte annuelle par les formules exactes, puis simulez 200 000 années pour estimer la VaR à 99,9 %. Comparez avec l'approximation normale $\mathbb E+z_{99{,}9\%}\,\sigma$.
+Les incidents d'une ligne métier arrivent selon une loi de Poisson de paramètre 20 par an, avec des pertes log-normales de paramètres $\mu=9$ et $\sigma=1{,}5$ (en \$). Calculez l'espérance et l'écart-type de la perte annuelle par les formules exactes, puis simulez 200 000 années pour estimer la VaR à 99,9 %. Comparez avec l'approximation normale $\mathbb E+z_{99{,}9\%}\,\sigma$.
 
 ### Exercice 3.11 ⭐ — Kupiec et feu tricolore (sections 3.4.2 et 3.4.6)
 
@@ -2202,7 +2204,7 @@ La VaR vaut 2,9 (90 %), 3,8 (95 %) et 5,2 (99 %). L'ES à 90 % est la moyenne de
 
 ### Corrigé 3.2
 
-Avec $w=(0{,}6;0{,}4)$ et $V=50$ : $\sigma_p^2=0{,}36\times1{,}44\times10^{-4}+0{,}16\times0{,}64\times10^{-4}+2\times0{,}6\times0{,}4\times0{,}3\times(0{,}012\times0{,}008)=7{,}59\times10^{-5}$, donc $\sigma_p=0{,}871\ \%$ et la perte journalière a pour écart-type $0{,}871\ \%\times50=0{,}436$ M€. La VaR à 99 % est $2{,}326\times0{,}436\approx1{,}01$ M€.
+Avec $w=(0{,}6;0{,}4)$ et $V=50$ : $\sigma_p^2=0{,}36\times1{,}44\times10^{-4}+0{,}16\times0{,}64\times10^{-4}+2\times0{,}6\times0{,}4\times0{,}3\times(0{,}012\times0{,}008)=7{,}59\times10^{-5}$, donc $\sigma_p=0{,}871\ \%$ et la perte journalière a pour écart-type $0{,}871\ \%\times50=0{,}436$ M\$. La VaR à 99 % est $2{,}326\times0{,}436\approx1{,}01$ M\$.
 
 ```python
 w, vol, rho, V = np.array([0.6, 0.4]), np.array([0.012, 0.008]), 0.3, 50.0
@@ -2218,7 +2220,7 @@ print("écart-type", round(sp, 4), "| VaR 99 %", round(z * sp, 3), "| somme des 
 ```
 <!--sortie-->
 
-La VaR du portefeuille (1,01 M€) est inférieure à la somme des VaR individuelles (1,21 M€) : le gain de diversification est d'environ 0,2 M€, soit 16 % de la somme. Il disparaîtrait si la corrélation valait 1.
+La VaR du portefeuille (1,01 M\$) est inférieure à la somme des VaR individuelles (1,21 M\$) : le gain de diversification est d'environ 0,2 M\$, soit 16 % de la somme. Il disparaîtrait si la corrélation valait 1.
 
 ### Corrigé 3.3
 
@@ -2288,20 +2290,20 @@ print("écart-type simulé :", round(S.std(), 4))
 
 <!--sortie-->
 
-L'écart-type exact à dix jours est 3,87, contre 3,23 par la règle de la racine : la règle **sous-estime** le risque de 20 % et la VaR à dix jours (normale) est donc, elle aussi, sous-estimée dans la même proportion. L'autocorrélation positive fait que les pertes se cumulent. Avec $\varphi<0$ (retour à la moyenne), la règle surestimerait au contraire.
+L'écart-type exact à dix jours est 3,87, contre 3,23 par la règle de la racine : la règle **sous-estime** le risque, qui est en réalité 20 % plus élevé qu'elle ne le dit, et la VaR à dix jours (normale) est donc, elle aussi, sous-estimée dans la même proportion. L'autocorrélation positive fait que les pertes se cumulent. Avec $\varphi<0$ (retour à la moyenne), la règle surestimerait au contraire.
 
 ### Corrigé 3.6
 
-Logit $=-5{,}03+0{,}401+0{,}245\times9+0{,}063\times2=-2{,}298$ ; le taux vaut $1/(1+e^{2{,}298})\approx9{,}1\ \%$ ; la perte annuelle est $0{,}091\times200\times0{,}45\approx8{,}2$ M€.
+Logit $=-5{,}03+0{,}401+0{,}245\times9+0{,}063\times2=-2{,}298$ ; le taux vaut $1/(1+e^{2{,}298})\approx9{,}1\ \%$ ; la perte annuelle est $0{,}091\times200\times0{,}45\approx8{,}2$ M\$.
 
 ```python
 logit = -5.03 - 0.401 * (-1) + 0.245 * 9 - 0.063 * (-2)
 p = 1 / (1 + np.exp(-logit))
-print("logit", round(logit, 3), "| taux", round(100 * p, 2), "% | perte", round(p * 200 * 0.45, 2), "M€")
+print("logit", round(logit, 3), "| taux", round(100 * p, 2), "% | perte", round(p * 200 * 0.45, 2), "M$")
 ```
 <!--sortie-->
 ```text
-logit -2.298 | taux 9.13 % | perte 8.22 M€
+logit -2.298 | taux 9.13 % | perte 8.22 M$
 ```
 <!--sortie-->
 
@@ -2432,16 +2434,16 @@ for nom in ("historique", "GARCH-Student"):
     moy = ecart.mean()
     b = [rng.choice(ecart, len(ecart)).mean() for _ in range(2000)]
     lo, hi = np.quantile(b, [0.025, 0.975])
-    print(f"{nom:14s} | {exc.sum()} dépassements | écart moyen {moy:.2f} M€ | intervalle à 95 % [{lo:.2f} ; {hi:.2f}]")
+    print(f"{nom:14s} | {exc.sum()} dépassements | écart moyen {moy:.2f} M$ | intervalle à 95 % [{lo:.2f} ; {hi:.2f}]")
 ```
 <!--sortie-->
 ```text
-historique     | 44 dépassements | écart moyen 0.27 M€ | intervalle à 95 % [0.02 ; 0.55]
-GARCH-Student  | 36 dépassements | écart moyen 0.16 M€ | intervalle à 95 % [-0.05 ; 0.40]
+historique     | 44 dépassements | écart moyen 0.27 M$ | intervalle à 95 % [0.02 ; 0.55]
+GARCH-Student  | 36 dépassements | écart moyen 0.16 M$ | intervalle à 95 % [-0.05 ; 0.40]
 ```
 <!--sortie-->
 
-Si l'ES était parfaite, l'écart moyen entre la perte réalisée et l'ES prévue les jours de dépassement serait voisin de zéro. Un intervalle qui contient zéro ne permet pas de rejeter la prévision, un intervalle strictement positif indique que l'ES **sous-estime** la perte. Avec une trentaine de dépassements, la précision est faible : on ne peut conclure que sur des écarts importants, ce qui rappelle pourquoi le contrôle d'une ES est plus délicat que celui d'une VaR (section 3.4.7).
+Si l'ES était parfaite, l'écart moyen entre la perte réalisée et l'ES prévue les jours de dépassement serait voisin de zéro. Un intervalle qui contient zéro ne permet pas de rejeter la prévision, un intervalle strictement positif indique que l'ES **sous-estime** la perte. Ici, l'intervalle de la méthode historique ([0,02 ; 0,55]) exclut zéro de justesse : son ES est trop faible ; celui du GARCH-Student contient zéro : son ES reste compatible avec les pertes réalisées. Avec une quarantaine de dépassements, la précision est faible : on ne peut conclure que sur des écarts importants, ce qui rappelle pourquoi le contrôle d'une ES est plus délicat que celui d'une VaR (section 3.4.7).
 
 
 ---
@@ -2475,11 +2477,11 @@ pd_hat = LogisticRegression(max_iter=3000).fit((Xa - mu_c) / sd_c, ya).predict_p
 LGD = round(recouv["lgd_realisee"].mean(), 2)
 pf = pd.DataFrame({"pd": np.clip(pd_hat, 0.0003, 0.60), "ead": credits.loc[Xb.index, "montant"].values * 0.7, "defaut": yb.values})
 EAD = pf["ead"].sum()
-print("prêts :", len(pf), "| exposition (M€) :", round(EAD / 1e6, 1), "| LGD :", LGD, "| PD moyenne :", round(pf["pd"].mean(), 4))
+print("prêts :", len(pf), "| exposition (M$) :", round(EAD / 1e6, 1), "| LGD :", LGD, "| PD moyenne :", round(pf["pd"].mean(), 4))
 ```
 <!--sortie-->
 ```text
-prêts : 20000 | exposition (M€) : 135.5 | LGD : 0.46 | PD moyenne : 0.0582
+prêts : 20000 | exposition (M$) : 135.5 | LGD : 0.46 | PD moyenne : 0.0582
 ```
 
 ## Applications
@@ -2488,22 +2490,22 @@ prêts : 20000 | exposition (M€) : 135.5 | LGD : 0.46 | PD moyenne : 0.0582
 
 *Sections du livre : 4.1.4, 4.1.5.* **Objectif :** calculer la perte attendue, le capital et les actifs pondérés d'un portefeuille de prêts, puis regarder **où** se concentre le capital.
 
-**Étape 1 — Le capital de chaque prêt.** `k_detail` applique la formule « autres expositions de détail » : corrélation d'actifs fonction de la PD, pas d'ajustement d'échéance, plancher de PD à 0,03 %.
+**Étape 1 — Le capital de chaque prêt.** `k_detail` applique la formule « autres expositions de détail » : corrélation d'actifs fonction de la PD, pas d'ajustement d'échéance, plancher de PD à 0,03 % (valeur de Bâle II ; Bâle III finalisé l'a relevé, à vérifier dans le texte en vigueur).
 
 ```python
-pf["k"] = k_detail(pf["pd"], LGD)                 # capital par euro d'exposition
+pf["k"] = k_detail(pf["pd"], LGD)                 # capital par dollar d'exposition
 pf["rwa"] = 12.5 * pf["k"] * pf["ead"]            # actifs pondérés
 EL = (pf["pd"] * LGD * pf["ead"]).sum()
-print("perte attendue : %.2f M€ (%.2f %%)" % (EL / 1e6, 100 * EL / EAD))
-print("capital IRB    : %.2f M€ (%.2f %%)" % ((pf["k"] * pf["ead"]).sum() / 1e6, 100 * (pf["k"] * pf["ead"]).sum() / EAD))
-print("RWA IRB        : %.1f M€ (poids moyen %.1f %%) contre %.1f M€ en standard à 75 %%" % (
+print("perte attendue : %.2f M$ (%.2f %%)" % (EL / 1e6, 100 * EL / EAD))
+print("capital IRB    : %.2f M$ (%.2f %%)" % ((pf["k"] * pf["ead"]).sum() / 1e6, 100 * (pf["k"] * pf["ead"]).sum() / EAD))
+print("RWA IRB        : %.1f M$ (poids moyen %.1f %%) contre %.1f M$ en standard à 75 %%" % (
     pf["rwa"].sum() / 1e6, 100 * pf["rwa"].sum() / EAD, 0.75 * EAD / 1e6))
 ```
 <!--sortie-->
 ```text
-perte attendue : 4.47 M€ (3.30 %)
-capital IRB    : 7.44 M€ (5.49 %)
-RWA IRB        : 93.0 M€ (poids moyen 68.6 %) contre 101.6 M€ en standard à 75 %
+perte attendue : 4.47 M$ (3.30 %)
+capital IRB    : 7.44 M$ (5.49 %)
+RWA IRB        : 93.0 M$ (poids moyen 68.6 %) contre 101.6 M$ en standard à 75 %
 ```
 
 **Étape 2 — Où est le capital ?** On découpe le portefeuille en cinq classes de PD de même effectif (quintiles) et on regarde, par classe, la PD moyenne, le poids de risque IRB et la part du capital total.
@@ -2511,7 +2513,7 @@ RWA IRB        : 93.0 M€ (poids moyen 68.6 %) contre 101.6 M€ en standard à
 ```python
 pf["classe"] = pd.qcut(pf["pd"], 5, labels=["C1 (sûrs)", "C2", "C3", "C4", "C5 (risqués)"])
 g = pf.groupby("classe", observed=True)
-tab = pd.DataFrame({"PD moyenne (%)": 100 * g["pd"].mean(), "exposition (M€)": g["ead"].sum() / 1e6,
+tab = pd.DataFrame({"PD moyenne (%)": 100 * g["pd"].mean(), "exposition (M$)": g["ead"].sum() / 1e6,
                     "poids IRB (%)": 100 * g["rwa"].sum() / g["ead"].sum(),
                     "part du capital (%)": 100 * g["rwa"].sum() / pf["rwa"].sum(),
                     "défauts observés (%)": 100 * g["defaut"].mean()})
@@ -2519,7 +2521,7 @@ print(tab.round(1).to_string())
 ```
 <!--sortie-->
 ```text
-              PD moyenne (%)  exposition (M€)  poids IRB (%)  part du capital (%)  défauts observés (%)
+              PD moyenne (%)  exposition (M$)  poids IRB (%)  part du capital (%)  défauts observés (%)
 classe                                                                                                 
 C1 (sûrs)                1.0             22.7           44.3                 10.8                   1.0
 C2                       2.2             24.2           60.3                 15.7                   2.7
@@ -2545,7 +2547,7 @@ C4                     69.4                                     5.6
 C5 (risqués)           91.3                                   -16.3
 ```
 
-**Lecture.** La perte attendue est de 4,47 M€ (3,3 % de l'exposition) et le capital de 7,44 M€ (5,5 %), soit un poids de risque moyen de 68,6 % contre 75 % en standard. **Le capital se concentre sur les mauvais emprunteurs** : la classe la plus risquée (C5, PD moyenne 16 %) ne pèse que 26 % de l'exposition mais porte **35 % du capital** ; son poids de risque (91 %) est le seul à dépasser les 75 % du standard (16 points de plus), alors que la classe la plus sûre (C1, PD 1 %) est à 44 %, soit 31 points de moins. Le modèle interne est donc **plus favorable sur les bons emprunteurs et plus sévère sur les mauvais** : c'est ce que fait un cadre sensible au risque. Les défauts observés par classe (1,0 % ; 2,7 % ; 4,0 % ; 6,2 % ; 16,2 %) suivent la PD moyenne : le modèle de PD est bien calibré, ce que le capital suppose.
+**Lecture.** La perte attendue est de 4,47 M\$ (3,3 % de l'exposition) et le capital de 7,44 M\$ (5,5 %), soit un poids de risque moyen de 68,6 % contre 75 % en standard. **Le capital se concentre sur les mauvais emprunteurs** : la classe la plus risquée (C5, PD moyenne 16 %) ne pèse que 26 % de l'exposition mais porte **35 % du capital** ; son poids de risque (91 %) est le seul à dépasser les 75 % du standard (16 points de plus), alors que la classe la plus sûre (C1, PD 1 %) est à 44 %, soit 31 points de moins. Le modèle interne est donc **plus favorable sur les bons emprunteurs et plus sévère sur les mauvais** : c'est ce que fait un cadre sensible au risque. Les défauts observés par classe (1,0 % ; 2,7 % ; 4,0 % ; 6,2 % ; 16,2 %) suivent la PD moyenne : le modèle de PD est bien calibré, ce que le capital suppose.
 
 **Pour aller plus loin.** (1) Remplacez la LGD moyenne par une LGD par garantie (`recouvrements.csv`) : que devient le capital ? (2) Appliquez la formule « entreprises » (`k_entreprise`, échéance 2,5 ans) au même portefeuille : de combien le capital augmente-t-il ? Est-ce pertinent pour des prêts à des particuliers ? (3) Les PD dépassent 0,5 pour quelques prêts : plafonnez-les à 0,30 et mesurez l'effet.
 
@@ -2618,7 +2620,7 @@ print("taux de défaut : moyenne %.2f %% | minimum %.2f %% | maximum %.2f %% (tr
 taux de défaut : moyenne 3.06 % | minimum 0.99 % | maximum 12.83 % (trimestre 52)
 ```
 
-**Étape 2 — Le capital selon la PD.** Pour une LGD de 46 %, on calcule le capital par euro d'exposition avec la PD de l'instant, avec la PD moyenne, et avec une PD **lissée** (moyenne mobile sur 16 trimestres).
+**Étape 2 — Le capital selon la PD.** Pour une LGD de 46 %, on calcule le capital par dollar d'exposition avec la PD de l'instant, avec la PD moyenne, et avec une PD **lissée** (moyenne mobile sur 16 trimestres).
 
 ```python
 macro["k_pit"] = k_detail(macro["pd_pit"], LGD)
@@ -2658,7 +2660,7 @@ k_lisse  : ratio minimum 1.23 (trimestre 65) | trimestres sous 1,00 : 0
 
 *Sections du livre : 4.2.4, 4.2.5.* **Objectif :** calculer le capital de solvabilité requis d'un assureur par agrégation de modules, mesurer la diversification et tester la sensibilité à la matrice de corrélation.
 
-**Étape 1 — Le calcul de référence.** Les modules sont ceux du livre (en M€) : marché 110, défaut des contreparties 20, vie 30, santé 45, non-vie 140.
+**Étape 1 — Le calcul de référence.** Les modules sont ceux du livre (en M\$) : marché 110, défaut des contreparties 20, vie 30, santé 45, non-vie 140.
 
 ```python
 modules = ["marché", "défaut", "vie", "santé", "non-vie"]
@@ -2708,18 +2710,18 @@ non-vie   140.0         115.8      47.9
 somme des contributions : 241.8 = SCR de base 241.8
 ```
 
-**Lecture.** La diversification est considérable mais **dépend de la matrice** : le SCR de base vaut 345 M€ si tout est parfaitement corrélé, 241,8 M€ avec la matrice de référence, 187,1 M€ si les modules étaient indépendants. Une **seule** corrélation changée (marché–non-vie de 0,25 à 0,5) le fait passer à 257,2 M€ (+15,4 M€, +6 %). Les contributions montrent que **les deux plus gros modules portent 80 % du SCR de base** (non-vie 47,9 %, marché 31,7 %) alors qu'ils représentent 72,5 % de la somme des charges : les petits modules profitent davantage de la diversification, les gros en profitent moins. La somme des contributions redonne exactement le SCR de base (propriété d'homogénéité de degré 1).
+**Lecture.** La diversification est considérable mais **dépend de la matrice** : le SCR de base vaut 345 M\$ si tout est parfaitement corrélé, 241,8 M\$ avec la matrice de référence, 187,1 M\$ si les modules étaient indépendants. Une **seule** corrélation changée (marché–non-vie de 0,25 à 0,5) le fait passer à 257,2 M\$ (+15,4 M\$, +6 %). Les contributions montrent que **les deux plus gros modules portent 80 % du SCR de base** (non-vie 47,9 %, marché 31,7 %) alors qu'ils représentent 72,5 % de la somme des charges : les petits modules profitent davantage de la diversification, les gros en profitent moins. La somme des contributions redonne exactement le SCR de base (propriété d'homogénéité de degré 1).
 
-**Pour aller plus loin.** Le module non-vie lui-même agrège des sous-modules (primes et réserves, catastrophes) : décomposez les 140 M€ en 120 et 60 avec une corrélation de 0,25, et vérifiez que le total d'ensemble reste cohérent.
+**Pour aller plus loin.** Le module non-vie lui-même agrège des sous-modules (primes et réserves, catastrophes) : décomposez les 140 M\$ en 120 et 60 avec une corrélation de 0,25, et vérifiez que le total d'ensemble reste cohérent.
 
 ### Application 4.5 — Marge de risque et résistance aux chocs
 
 *Sections du livre : 4.2.3, 4.2.6.* **Objectif :** calculer la marge de risque par la méthode du coût du capital, voir comment elle dépend du rythme d'écoulement, puis tester le ratio de solvabilité après des chocs de marché.
 
-**Étape 1 — La marge de risque.** On reprend le SCR du livre (253,8 M€), un coût du capital de 6 % et une actualisation à 2 %. Trois profils d'écoulement des engagements : rapide, central, lent.
+**Étape 1 — La marge de risque.** On reprend le SCR du livre (253,8 M\$), un coût du capital de 6 % et une actualisation à 2 %. Trois profils d'écoulement des engagements : rapide, central, lent.
 
 ```python
-scr = bscr + 12.0                                       # avec 12 M€ de risque opérationnel
+scr = bscr + 12.0                                       # avec 12 M$ de risque opérationnel
 def marge_risque(scr0, motif, taux=0.02, c=0.06):
     return c * sum(scr0 * m / (1 + taux) ** (t + 1) for t, m in enumerate(motif))
 profils = {"rapide": [1, .5, .2, .05], "central": [1, .7, .45, .25, .1], "lent": [1, .85, .7, .55, .4, .28, .18, .1, .05]}
@@ -2731,7 +2733,7 @@ print({nom: round(v, 1) for nom, v in RM.items()})
 {'rapide': 25.8, 'central': 36.5, 'lent': 58.8}
 ```
 
-**Étape 2 — Le ratio après un choc.** Avec 1 270 M€ d'actifs et 900 M€ de meilleure estimation, les fonds propres valent actifs − meilleure estimation − marge de risque. Un choc de marché fait baisser les actifs ; on suppose aussi (hypothèse simple) que le SCR monte de 10 % pour chaque tranche de 50 M€ de choc, car le portefeuille de placements devient plus concentré.
+**Étape 2 — Le ratio après un choc.** Avec 1 270 M\$ d'actifs et 900 M\$ de meilleure estimation, les fonds propres valent actifs − meilleure estimation − marge de risque. Un choc de marché fait baisser les actifs ; on suppose aussi (hypothèse simple) que le SCR monte de 10 % pour chaque tranche de 50 M\$ de choc, car le portefeuille de placements devient plus concentré.
 
 ```python
 FP0 = 1270 - 900 - RM["central"]
@@ -2739,13 +2741,13 @@ lignes = []
 for choc in (0, 50, 100, 150, 200):
     fp = FP0 - choc
     scr_c = scr * (1 + 0.10 * choc / 50)
-    lignes.append({"choc (M€)": choc, "fonds propres": round(fp, 1), "ratio, SCR fixe (%)": round(100 * fp / scr, 1),
+    lignes.append({"choc (M$)": choc, "fonds propres": round(fp, 1), "ratio, SCR fixe (%)": round(100 * fp / scr, 1),
                    "ratio, SCR en hausse (%)": round(100 * fp / scr_c, 1)})
 print(pd.DataFrame(lignes).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- choc (M€)  fonds propres  ratio, SCR fixe (%)  ratio, SCR en hausse (%)
+ choc (M$)  fonds propres  ratio, SCR fixe (%)  ratio, SCR en hausse (%)
          0          333.5                131.4                     131.4
         50          283.5                111.7                     101.5
        100          233.5                 92.0                      76.7
@@ -2753,7 +2755,7 @@ print(pd.DataFrame(lignes).to_string(index=False))
        200          133.5                 52.6                      37.6
 ```
 
-**Lecture.** La marge de risque dépend du **rythme d'écoulement** : 25,8 M€ pour un portefeuille qui s'éteint en quatre ans, 36,5 M€ pour le profil central (cinq ans), 58,8 M€ pour un profil lent (neuf ans), soit **2,3 fois** celle du profil rapide : les branches à queue longue immobilisent plus longtemps du capital. Pour le ratio, avec un SCR constant, la mutuelle supporte un choc de 79,7 M€ avant de passer sous 100 % ; si le SCR monte aussi (ici +10 % par tranche de 50 M€), la limite tombe à **environ 53 M€**, et à 100 M€ de choc le ratio est de 76,7 % au lieu de 92 %. **Le ratio baisse par le haut et par le bas à la fois** : les fonds propres diminuent et le capital requis augmente.
+**Lecture.** La marge de risque dépend du **rythme d'écoulement** : 25,8 M\$ pour un portefeuille qui s'éteint en quatre ans, 36,5 M\$ pour le profil central (cinq ans), 58,8 M\$ pour un profil lent (neuf ans), soit **2,3 fois** celle du profil rapide : les branches à queue longue immobilisent plus longtemps du capital. Pour le ratio, avec un SCR constant, la mutuelle supporte un choc de 79,7 M\$ avant de passer sous 100 % ; si le SCR monte aussi (ici +10 % par tranche de 50 M\$), la limite tombe à **environ 53 M\$**, et à 100 M\$ de choc le ratio est de 76,7 % au lieu de 92 %. **Le ratio baisse par le haut et par le bas à la fois** : les fonds propres diminuent et le capital requis augmente.
 
 **Pour aller plus loin.** Quel choc maximal la mutuelle supporte-t-elle sans passer sous 100 % ? Trouvez-le par une recherche (dichotomie) dans les deux hypothèses.
 
@@ -2770,7 +2772,9 @@ def ifrs17(prime, vp_sin, ra, annees, sin_obs=None, revisions=None):
         return pd.DataFrame([{"année": 0, "CSM ouverture": 0.0, "libération": 0.0, "produit": 0.0, "charge de sinistres": 0.0, "résultat des services": csm}])
     sin_att, ra_ann, lignes = vp_sin / annees, ra / annees, []
     for a in range(1, annees + 1):
-        csm += -(revisions or {}).get(a, 0.0)            # une hausse des sinistres futurs diminue la CSM
+        rev = (revisions or {}).get(a, 0.0)
+        csm -= rev                                       # une hausse des sinistres futurs diminue la CSM...
+        sin_att += rev / (annees - a + 1)                # ... et augmente les sinistres attendus des années restantes
         lib = csm / (annees - a + 1)
         obs = (sin_obs or {}).get(a, sin_att)
         lignes.append({"année": a, "CSM ouverture": round(csm, 2), "libération": round(lib, 2), "produit": round(sin_att + ra_ann + lib, 2),
@@ -2796,8 +2800,8 @@ print(ifrs17(100, 70, 8, 3, sin_obs={1: 28.0}, revisions={2: 6.0}).to_string(ind
 ```text
  année  CSM ouverture  libération  produit  charge de sinistres  résultat des services
      1          22.00        7.33    33.33                28.00                   5.33
-     2           8.67        4.33    30.33                23.33                   7.00
-     3           4.33        4.33    30.33                23.33                   7.00
+     2           8.67        4.33    33.33                26.33                   7.00
+     3           4.33        4.33    33.33                26.33                   7.00
 ```
 
 **Étape 3 — Contrat déficitaire.** Sinistres attendus de 95.
@@ -2811,7 +2815,7 @@ print(ifrs17(100, 95, 8, 3).to_string(index=False))
      0            0.0         0.0      0.0                  0.0                     -3
 ```
 
-**Lecture.** Sans surprise, le résultat des services est de 10 par an et le produit de 33,33 (le tiers de la prime). Avec la mauvaise surprise de l'année 1, le résultat de cette année tombe à 5,33 (l'écart d'expérience de 4,67 passe **immédiatement** en résultat) ; la révision de +6 des sinistres futurs, elle, **réduit la CSM** et fait baisser la libération des années 2 et 3 de 7,33 à 4,33 : le résultat de ces deux années est de 7 (10 moins 3) au lieu de 10. Sur trois ans, le résultat cumulé est de $19{,}33=30-4{,}67-6$ : **l'écart passé et l'écart futur sont tous deux payés, mais à des dates différentes**. Le contrat déficitaire, enfin, déclenche une perte de 3 **dès la souscription** et n'a pas de CSM à libérer.
+**Lecture.** Sans surprise, le résultat des services est de 10 par an et le produit de 33,33 (le tiers de la prime). Avec la mauvaise surprise de l'année 1, le résultat de cette année tombe à 5,33 (l'écart d'expérience de 4,67 passe **immédiatement** en résultat) ; la révision de +6 des sinistres futurs, elle, **réduit la CSM** et fait baisser la libération des années 2 et 3 de 7,33 à 4,33. Le produit reste de 33,33 (3 de plus de sinistres attendus, 3 de moins de CSM), mais la charge monte à 26,33 : le résultat de ces deux années est de 7 (10 moins 3) au lieu de 10. Sur trois ans, le résultat cumulé est de $19{,}33=30-4{,}67-6$ : **l'écart passé et l'écart futur sont tous deux payés, mais à des dates différentes**. Le contrat déficitaire, enfin, déclenche une perte de 3 **dès la souscription** et n'a pas de CSM à libérer.
 
 **Pour aller plus loin.** Ajoutez un taux d'actualisation de 3 % sur les flux d'exécution et la **désactualisation** de la CSM au taux fixé à la souscription : de combien la CSM libérée change-t-elle ?
 
@@ -2845,10 +2849,10 @@ lignes = []
 for w in (0.10, 0.12, 0.14, 0.16, 0.18, 0.20, 0.22):
     for m in (0.0, 0.30, 0.60):
         r = simuler_fonds(auto, "hybride", wakala=w, part_mudaraba=m)
-        lignes.append({"wakala (%)": round(100 * w), "moudaraba (%)": round(100 * m), "opérateur (M€)": r["resultat_operateur"].sum() / 1e6,
-                       "années en déficit": int((r["excedent"] < 0).sum()), "distribué (M€)": r["distribue"].sum() / 1e6})
+        lignes.append({"wakala (%)": round(100 * w), "moudaraba (%)": round(100 * m), "opérateur (M$)": r["resultat_operateur"].sum() / 1e6,
+                       "années en déficit": int((r["excedent"] < 0).sum()), "distribué (M$)": r["distribue"].sum() / 1e6})
 grille = pd.DataFrame(lignes)
-print(grille.pivot(index="wakala (%)", columns="moudaraba (%)", values="opérateur (M€)").round(1).to_string())
+print(grille.pivot(index="wakala (%)", columns="moudaraba (%)", values="opérateur (M$)").round(1).to_string())
 ```
 <!--sortie-->
 ```text
@@ -2863,23 +2867,23 @@ wakala (%)
 22             90.6  90.6  90.7
 ```
 
-**Étape 3 — La région viable.** On cherche les couples où l'opérateur gagne au moins 5 M€ sur quinze ans, où le fonds a au plus 2 années en déficit et où les participants reçoivent au moins 40 M€.
+**Étape 3 — La région viable.** On cherche les couples où l'opérateur gagne au moins 5 M\$ sur quinze ans, où le fonds a au plus 2 années en déficit et où les participants reçoivent au moins 40 M\$.
 
 ```python
-viable = grille[(grille["opérateur (M€)"] >= 5) & (grille["années en déficit"] <= 2) & (grille["distribué (M€)"] >= 40)]
+viable = grille[(grille["opérateur (M$)"] >= 5) & (grille["années en déficit"] <= 2) & (grille["distribué (M$)"] >= 40)]
 print(viable.round(1).to_string(index=False) if len(viable) else "aucun couple viable")
-print(grille[grille["moudaraba (%)"] == 30][["wakala (%)", "années en déficit", "distribué (M€)"]].round(1).to_string(index=False))
+print(grille[grille["moudaraba (%)"] == 30][["wakala (%)", "années en déficit", "distribué (M$)"]].round(1).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- wakala (%)  moudaraba (%)  opérateur (M€)  années en déficit  distribué (M€)
+ wakala (%)  moudaraba (%)  opérateur (M$)  années en déficit  distribué (M$)
          12              0            15.1                  0            57.1
          12             30            17.0                  0            55.7
          12             60            18.9                  0            54.3
          14              0            30.2                  0            45.6
          14             30            31.7                  0            44.5
          14             60            33.2                  0            43.4
- wakala (%)  années en déficit  distribué (M€)
+ wakala (%)  années en déficit  distribué (M$)
          10                  0            66.9
          12                  0            55.7
          14                  0            44.5
@@ -2889,7 +2893,7 @@ print(grille[grille["moudaraba (%)"] == 30][["wakala (%)", "années en déficit"
          22                  8             2.4
 ```
 
-**Lecture.** Le résultat de l'opérateur est **presque linéaire** dans le taux de wakala : 15 M€ de plus tous les deux points (de 0 à 10 % de frais, l'opérateur ne fait que couvrir ses frais réels), alors que la part de moudaraba n'ajoute guère (moins de 4,5 M€ pour 60 points). Du côté des participants, la distribution baisse d'environ 11 M€ à chaque hausse de 2 points du wakala (de 67 M€ à 10 % à 2 M€ à 22 %, pour une moudaraba de 30 %), et les années déficitaires apparaissent à partir de 16 % (une année), 18 % (deux), 20 % (six), 22 % (huit). La **région viable** (opérateur ≥ 5 M€, au plus 2 années en déficit, participants ≥ 40 M€) est étroite : elle se réduit à des taux de wakala de **12 % à 14 %** (avec n'importe quelle part de moudaraba testée). Au-delà, la condition sur les participants est violée ; en deçà, l'opérateur ne couvre pas ses frais. **Le taux d'un contrat de Takaful est donc une négociation entre deux contraintes, et le ratio sinistres/cotisations du fonds en fixe la fenêtre.**
+**Lecture.** Le résultat de l'opérateur est **presque linéaire** dans le taux de wakala : 15 M\$ de plus tous les deux points (à 10 %, l'opérateur ne fait que couvrir ses frais réels), alors que la part de moudaraba n'ajoute guère (4,5 M\$ au plus pour 60 points). Du côté des participants, la distribution baisse d'environ 11 M\$ à chaque hausse de 2 points du wakala (de 67 M\$ à 10 % à 2 M\$ à 22 %, pour une moudaraba de 30 %), et les années déficitaires apparaissent à partir de 16 % (une année), 18 % (deux), 20 % (six), 22 % (huit). La **région viable** (opérateur ≥ 5 M\$, au plus 2 années en déficit, participants ≥ 40 M\$) est étroite : elle se réduit à des taux de wakala de **12 % à 14 %** (avec n'importe quelle part de moudaraba testée). Au-delà, la condition sur les participants est violée ; en deçà, l'opérateur gagne trop peu. **Le taux d'un contrat de Takaful est donc une négociation entre deux contraintes, et le ratio sinistres/cotisations du fonds en fixe la fenêtre.**
 
 **Pour aller plus loin.** Ajoutez une commission de performance de 10 % de l'excédent positif pour l'opérateur et regardez si elle élargit la région viable. Ne tirez aucune conclusion d'**un seul** tirage de quinze années : simulez les sinistres (loi gamma de moyenne 78 % des cotisations et d'écart-type 4,5 points) et regardez la **distribution** du résultat de l'opérateur.
 
@@ -2911,7 +2915,7 @@ print("comptes :", len(F), "| suspects :", int(y.sum()), "| alertes par règles 
 comptes : 3000 | suspects : 57 | alertes par règles : 42 | vrais cas trouvés : 42
 ```
 
-**Étape 2 — Le graphe.** Virements d'au moins 2 000 €, cycles de longueur au plus 4.
+**Étape 2 — Le graphe.** Virements d'au moins 2 000 \$, cycles de longueur au plus 4.
 
 ```python
 import networkx as nx
@@ -2938,7 +2942,7 @@ gbm = lgb.LGBMClassifier(n_estimators=150, learning_rate=0.05, num_leaves=8, min
 score_gbm = cross_val_predict(gbm, np.column_stack([Xl, F["dans_cycle"]]), y, cv=StratifiedKFold(5, shuffle=True, random_state=0), method="predict_proba")[:, 1]
 ```
 
-**Étape 4 — Choisir le nombre d'alertes.** Un examen coûte 200 € ; un cas manqué coûte 15 000 € (valeurs d'illustration). Le coût total de $k$ alertes examinées est $200k+15\,000\times(\text{cas non trouvés})$.
+**Étape 4 — Choisir le nombre d'alertes.** Un examen coûte 200 \$ ; un cas manqué coûte 15 000 \$ (valeurs d'illustration). Le coût total de $k$ alertes examinées est $200k+15\,000\times(\text{cas non trouvés})$.
 
 ```python
 def cout(score, k):
@@ -2947,27 +2951,27 @@ def cout(score, k):
 for nom, s in (("forêt d'isolement", score_if), ("boosting + cycle", score_gbm)):
     ks = np.arange(0, 601)
     c = np.array([cout(s, k) for k in ks])
-    print("%-20s k optimal = %3d | coût minimal = %6.0f € | coût sans aucune alerte = %6.0f €" % (nom, ks[c.argmin()], c.min(), c[0]))
+    print("%-20s k optimal = %3d | coût minimal = %6.0f $ | coût sans aucune alerte = %6.0f $" % (nom, ks[c.argmin()], c.min(), c[0]))
 ```
 <!--sortie-->
 ```text
-forêt d'isolement    k optimal = 292 | coût minimal =  58400 € | coût sans aucune alerte = 855000 €
-boosting + cycle     k optimal =  61 | coût minimal =  12200 € | coût sans aucune alerte = 855000 €
+forêt d'isolement    k optimal = 292 | coût minimal =  58400 $ | coût sans aucune alerte = 855000 $
+boosting + cycle     k optimal =  61 | coût minimal =  12200 $ | coût sans aucune alerte = 855000 $
 ```
 
-**Lecture.** Les règles lèvent 42 alertes, toutes exactes (rappel de 74 %), et le graphe désigne 12 comptes dans des cycles, tous suspects : les deux méthodes se complètent. Pour le choix du nombre d'alertes, le **boosting enrichi du graphe** a un coût minimal de 12 200 € en examinant 61 comptes (à peine plus que les 57 cas réels), contre 855 000 € sans aucune alerte (57 cas manqués × 15 000 €). La **forêt d'isolement** a besoin de 292 alertes pour son optimum, et son coût minimal est de 58 400 €, près de cinq fois plus : ses alertes sont moins précises, il faut en examiner davantage pour trouver les mêmes cas. Le **seuil optimal** dépend directement du rapport entre le coût d'un cas manqué et celui d'un examen (ici 75 contre 1) : plus le cas manqué coûte cher, plus on accepte d'alertes inutiles.
+**Lecture.** Les règles lèvent 42 alertes, toutes exactes (rappel de 74 %), et le graphe désigne 12 comptes dans des cycles, tous suspects : les deux méthodes se complètent. Pour le choix du nombre d'alertes, le **boosting enrichi du graphe** a un coût minimal de 12 200 \$ en examinant 61 comptes (à peine plus que les 57 cas réels), contre 855 000 \$ sans aucune alerte (57 cas manqués × 15 000 \$). La **forêt d'isolement** a besoin de 292 alertes pour son optimum, et son coût minimal est de 58 400 \$, près de cinq fois plus : ses alertes sont moins précises, il faut en examiner davantage pour trouver les mêmes cas. Le **seuil optimal** dépend directement du rapport entre le coût d'un cas manqué et celui d'un examen (ici 75 contre 1) : plus le cas manqué coûte cher, plus on accepte d'alertes inutiles.
 
-**Pour aller plus loin.** Faites varier le coût d'un cas manqué (1 000 €, 15 000 €, 150 000 €) : comment le nombre optimal d'alertes évolue-t-il ? Que vous apprend la comparaison avec la capacité réelle de l'équipe ?
+**Pour aller plus loin.** Faites varier le coût d'un cas manqué (1 000 \$, 15 000 \$, 150 000 \$) : comment le nombre optimal d'alertes évolue-t-il ? Que vous apprend la comparaison avec la capacité réelle de l'équipe ?
 
 ## Exercices
 
 ### Exercice 4.1 ⭐ — La formule IRB à la main (section 4.1.4)
 
-Une exposition de détail a une PD de 1 %, une LGD de 45 % et une corrélation d'actifs de 12 %. Calculez le capital par euro d'exposition $K$ et le poids de risque. On donne $\Phi^{-1}(0{,}01)=-2{,}3263$, $\Phi^{-1}(0{,}999)=3{,}0902$ et $\Phi(-1{,}34)\approx 0{,}0901$.
+Une exposition de détail a une PD de 1 %, une LGD de 45 % et une corrélation d'actifs de 12 %. Calculez le capital par dollar d'exposition $K$ et le poids de risque. On donne $\Phi^{-1}(0{,}01)=-2{,}3263$, $\Phi^{-1}(0{,}999)=3{,}0902$ et $\Phi(-1{,}34)\approx 0{,}0901$.
 
 ### Exercice 4.2 ⭐ — Ratios et coussins (section 4.1.2)
 
-Une banque a 200 M€ d'actifs pondérés, 12 M€ de fonds propres de base (CET1), 2 M€ d'instruments hybrides de catégorie 1 et 4 M€ de catégorie 2. Avec les minimums de 4,5 %, 6 % et 8 % et un coussin de conservation de 2,5 %, quelles sont les exigences et le déficit éventuel ? Combien de CET1 faut-il lever pour tout satisfaire ?
+Une banque a 200 M\$ d'actifs pondérés, 12 M\$ de fonds propres de base (CET1), 2 M\$ d'instruments hybrides de catégorie 1 et 4 M\$ de catégorie 2. Avec les minimums de 4,5 %, 6 % et 8 % et un coussin de conservation de 2,5 %, quelles sont les exigences et le déficit éventuel ? Combien de CET1 faut-il lever pour tout satisfaire ?
 
 ### Exercice 4.3 ⭐⭐ — La perte attendue du modèle de Vasicek (section 4.1.4)
 
@@ -2979,15 +2983,15 @@ Avec une LGD de 46 %, pour quelle PD le poids de risque de la formule « autres 
 
 ### Exercice 4.5 ⭐⭐ — Sensibilités du capital (sections 4.1.5, 4.1.6)
 
-Pour un portefeuille homogène (PD 6 %, LGD 46 %), calculez le capital par euro d'exposition : (a) avec la corrélation de la formule ; (b) avec une corrélation doublée ; (c) avec une LGD de ralentissement de 56 % ; (d) avec les deux changements. Quel paramètre pèse le plus ?
+Pour un portefeuille homogène (PD 6 %, LGD 46 %), calculez le capital par dollar d'exposition : (a) avec la corrélation de la formule ; (b) avec une corrélation doublée ; (c) avec une LGD de ralentissement de 56 % ; (d) avec les deux changements. Quel paramètre pèse le plus ?
 
 ### Exercice 4.6 ⭐⭐ — Un SCR à trois modules, à la main (section 4.2.4)
 
-Modules : marché 100, non-vie 60, vie 40 (M€). Corrélations : marché–non-vie 0,25, marché–vie 0,25, non-vie–vie 0. Calculez le SCR de base et la diversification.
+Modules : marché 100, non-vie 60, vie 40 (M\$). Corrélations : marché–non-vie 0,25, marché–vie 0,25, non-vie–vie 0. Calculez le SCR de base et la diversification.
 
 ### Exercice 4.7 ⭐⭐ — Une marge de risque, à la main (section 4.2.3)
 
-Le capital requis futur d'un portefeuille en extinction est de 60, 30 et 10 M€ aux trois prochaines dates ; le taux d'actualisation est de 3 % et le coût du capital de 6 %. Calculez la marge de risque. Que devient-elle si l'écoulement est deux fois plus lent (60, 60, 30, 30, 10, 10) ?
+Le capital requis futur d'un portefeuille en extinction est de 60, 30 et 10 M\$ aux trois prochaines dates ; le taux d'actualisation est de 3 % et le coût du capital de 6 %. Calculez la marge de risque. Que devient-elle si l'écoulement est deux fois plus lent (60, 60, 30, 30, 10, 10) ?
 
 ### Exercice 4.8 ⭐⭐⭐ — Queues et agrégation (section 4.2.5)
 
@@ -3003,17 +3007,17 @@ Pour chacun des trois fonds, calculez l'intervalle de taux de wakala compris ent
 
 ### Exercice 4.11 ⭐⭐ — Régler une règle de fractionnement (section 4.6.3)
 
-Pour la règle « au moins $n$ dépôts d'espèces entre 9 000 et 10 000 € dans une fenêtre de $w$ jours », faites varier $n$ (3 à 8) et $w$ (7, 14, 30). Quel couple choisiriez-vous si l'équipe ne peut pas examiner plus de 30 comptes ?
+Pour la règle « au moins $n$ dépôts d'espèces entre 9 000 et 10 000 \$ dans une fenêtre de $w$ jours », faites varier $n$ (3 à 8) et $w$ (7, 14, 30). Quel couple choisiriez-vous si l'équipe ne peut pas examiner plus de 30 comptes ?
 
 ### Exercice 4.12 ⭐⭐⭐ — Le graphe complet ne désigne personne (section 4.6.4)
 
-Construisez le graphe de **tous** les virements entre comptes et mesurez la taille de sa plus grande composante fortement connexe. Puis ne gardez que les virements d'au moins 500, 1 000, 2 000 et 3 000 € et indiquez pour chaque seuil le nombre de cycles de longueur au plus 4 et la part des comptes trouvés qui sont de vrais allers-retours.
+Construisez le graphe de **tous** les virements entre comptes et mesurez la taille de sa plus grande composante fortement connexe. Puis ne gardez que les virements d'au moins 500, 1 000, 2 000 et 3 000 \$ et indiquez pour chaque seuil le nombre de cycles de longueur au plus 4 et la part des comptes trouvés qui sont de vrais allers-retours.
 
 ## Corrigés
 
 ### Corrigé 4.1
 
-On calcule d'abord $\sqrt{\rho}=\sqrt{0{,}12}=0{,}3464$ et $\sqrt{1-\rho}=\sqrt{0{,}88}=0{,}9381$. Le numérateur de l'argument de $\Phi$ est $-2{,}3263+0{,}3464\times3{,}0902=-1{,}2558$ ; divisé par $0{,}9381$, il vaut $-1{,}3386$, et $\Phi(-1{,}3386)\approx0{,}0904$. Donc $K=0{,}45\times(0{,}0904-0{,}01)=0{,}45\times0{,}0804\approx0{,}0362$ : environ **3,6 % de l'exposition** (le calcul exact donne 3,61 %, l'écart venant des arrondis de $\Phi$), soit un poids de risque d'environ **45 %** ($12{,}5\times0{,}0361\approx45{,}2$ %). Vérification :
+On calcule d'abord $\sqrt{\rho}=\sqrt{0{,}12}=0{,}3464$ et $\sqrt{1-\rho}=\sqrt{0{,}88}=0{,}9381$. Le numérateur de l'argument de $\Phi$ est $-2{,}3263+0{,}3464\times3{,}0902=-1{,}2558$ ; divisé par $0{,}9381$, il vaut $-1{,}3386$, et $\Phi(-1{,}3386)\approx0{,}0903$. Donc $K=0{,}45\times(0{,}0903-0{,}01)=0{,}45\times0{,}0803\approx0{,}0361$ : environ **3,6 % de l'exposition** (avec la valeur arrondie de l'énoncé, $\Phi(-1{,}34)\approx0{,}0901$, on trouve 3,60 %), soit un poids de risque d'environ **45 %** ($12{,}5\times0{,}0361\approx45{,}2$ %). Vérification :
 
 ```python
 print(round(float(k_vasicek(0.01, 0.45, 0.12)), 4), "| poids de risque :", round(12.5 * float(k_vasicek(0.01, 0.45, 0.12)), 3))
@@ -3025,7 +3029,7 @@ print(round(float(k_vasicek(0.01, 0.45, 0.12)), 4), "| poids de risque :", round
 
 ### Corrigé 4.2
 
-Exigences en M€ pour 200 M€ de RWA : CET1 $= (4{,}5+2{,}5)\,\%=7\,\%\to14$ ; catégorie 1 $=(6+2{,}5)\,\%=8{,}5\,\%\to17$ ; total $=(8+2{,}5)\,\%=10{,}5\,\%\to21$. Disponible : CET1 12, catégorie 1 $12+2=14$, total $14+4=18$. Déficits : $14-12=2$, $17-14=3$, $21-18=3$. Lever **3 M€ de CET1** résout tout : CET1 15 (≥ 14), catégorie 1 17 (≥ 17), total 21 (≥ 21). Un déficit en CET1 de 2 M€ ne suffirait pas, car la catégorie 1 et le total restent à 1 M€ du but : une levée de CET1 compte **dans les trois ratios à la fois**.
+Exigences en M\$ pour 200 M\$ de RWA : CET1 $= (4{,}5+2{,}5)\,\%=7\,\%\to14$ ; catégorie 1 $=(6+2{,}5)\,\%=8{,}5\,\%\to17$ ; total $=(8+2{,}5)\,\%=10{,}5\,\%\to21$. Disponible : CET1 12, catégorie 1 $12+2=14$, total $14+4=18$. Déficits : $14-12=2$, $17-14=3$, $21-18=3$. Lever **3 M\$ de CET1** résout tout : CET1 15 (≥ 14), catégorie 1 17 (≥ 17), total 21 (≥ 21). Lever seulement 2 M\$ (le déficit de CET1) ne suffirait pas, car la catégorie 1 et le total restent à 1 M\$ du but : une levée de CET1 compte **dans les trois ratios à la fois**.
 
 ### Corrigé 4.3
 
@@ -3073,11 +3077,11 @@ LGD de ralentissement 56 %   K = 0.0674
 les deux                     K = 0.1110
 ```
 
-Une LGD relevée de 10 points (+22 %) augmente le capital **dans la même proportion** (+22 %) ; doubler la corrélation l'augmente d'environ **65 %** (de 5,54 % à 9,12 %). Le capital est donc plus sensible à la corrélation qu'à la LGD dans cette plage, ce qui explique que le régulateur **impose** la corrélation : laissée au choix des banques, elle serait la variable d'ajustement la plus tentante. Les deux effets se multiplient (le dernier cas).
+Une LGD relevée de 10 points (+22 %) augmente le capital **dans la même proportion** (+22 %) ; doubler la corrélation l'augmente d'environ **65 %** (de 5,54 % à 9,12 %). De ces deux changements, c'est donc la corrélation doublée qui pèse le plus (à variation relative égale, la LGD pèserait davantage, puisque son effet est proportionnel). On comprend que le régulateur **impose** la corrélation : laissée au choix des banques, elle serait la variable d'ajustement la plus tentante. Les deux effets se multiplient (le dernier cas).
 
 ### Corrigé 4.6
 
-$\text{BSCR}^2=100^2+60^2+40^2+2(0{,}25)(100)(60)+2(0{,}25)(100)(40)+2(0)(60)(40)=10\,000+3\,600+1\,600+3\,000+2\,000=20\,200$ ; $\text{BSCR}=\sqrt{20\,200}\approx142{,}1$ M€. La somme des charges est de 200 : la **diversification** retire $200-142{,}1\approx57{,}9$ M€ (29 %).
+$\text{BSCR}^2=100^2+60^2+40^2+2(0{,}25)(100)(60)+2(0{,}25)(100)(40)+2(0)(60)(40)=10\,000+3\,600+1\,600+3\,000+2\,000=20\,200$ ; $\text{BSCR}=\sqrt{20\,200}\approx142{,}1$ M\$. La somme des charges est de 200 : la **diversification** retire $200-142{,}1\approx57{,}9$ M\$ (29 %).
 
 ```python
 print(round(agreger([100, 60, 40], [[1, .25, .25], [.25, 1, 0], [.25, 0, 1]]), 1))
@@ -3089,7 +3093,7 @@ print(round(agreger([100, 60, 40], [[1, .25, .25], [.25, 1, 0], [.25, 0, 1]]), 1
 
 ### Corrigé 4.7
 
-$\text{RM}=0{,}06\,(60/1{,}03+30/1{,}03^2+10/1{,}03^3)=0{,}06\,(58{,}25+28{,}28+9{,}15)=0{,}06\times95{,}68\approx5{,}74$ M€. Avec un écoulement deux fois plus lent, la somme actualisée vaut $60/1{,}03+60/1{,}03^2+30/1{,}03^3+30/1{,}03^4+10/1{,}03^5+10/1{,}03^6$ et la marge est de **11,16 M€**, presque le double (×1,9).
+$\text{RM}=0{,}06\,(60/1{,}03+30/1{,}03^2+10/1{,}03^3)=0{,}06\,(58{,}25+28{,}28+9{,}15)=0{,}06\times95{,}68\approx5{,}74$ M\$. Avec un écoulement deux fois plus lent, la somme actualisée vaut $60/1{,}03+60/1{,}03^2+30/1{,}03^3+30/1{,}03^4+10/1{,}03^5+10/1{,}03^6$ et la marge est de **11,16 M\$**, presque le double (×1,9).
 
 ```python
 def rm_(srs, taux=0.03, c=0.06):
@@ -3129,7 +3133,7 @@ Plus le nombre de degrés de liberté est **faible**, plus la dépendance de que
 
 ### Corrigé 4.9
 
-CSM initiale : $200-(130+20)=50$. Libération annuelle : $50/4=12{,}5$. Produit annuel : sinistres attendus $130/4=32{,}5$, plus ajustement $20/4=5$, plus CSM $12{,}5$ : **50** par an, le quart de la prime. Après l'année 2, la CSM restante est $50-2\times12{,}5=25$ ; la révision de +10 des sinistres futurs la ramène à 15, libérée par moitié sur les années 3 et 4 : **7,5 par an** au lieu de 12,5. Vérification :
+CSM initiale : $200-(130+20)=50$. Libération annuelle : $50/4=12{,}5$. Produit annuel : sinistres attendus $130/4=32{,}5$, plus ajustement $20/4=5$, plus CSM $12{,}5$ : **50** par an, le quart de la prime. Après l'année 2, la CSM restante est $50-2\times12{,}5=25$ ; la révision de +10 des sinistres futurs la ramène à 15, libérée par moitié sur les années 3 et 4 : **7,5 par an** au lieu de 12,5 (le produit reste de 50, car les sinistres attendus montent de 5 par an). Vérification :
 
 ```python
 print(ifrs17(200, 130, 20, 4, revisions={3: 10.0}).to_string(index=False))
@@ -3139,8 +3143,8 @@ print(ifrs17(200, 130, 20, 4, revisions={3: 10.0}).to_string(index=False))
  année  CSM ouverture  libération  produit  charge de sinistres  résultat des services
      1           50.0        12.5     50.0                 32.5                   17.5
      2           37.5        12.5     50.0                 32.5                   17.5
-     3           15.0         7.5     45.0                 32.5                   12.5
-     4            7.5         7.5     45.0                 32.5                   12.5
+     3           15.0         7.5     50.0                 37.5                   12.5
+     4            7.5         7.5     50.0                 37.5                   12.5
 ```
 
 ### Corrigé 4.10
@@ -3191,7 +3195,7 @@ print(res[res["n"].isin([3, 5, 8])].to_string(index=False))
           30  8       15         15       1.00
 ```
 
-Pour une capacité de 30 comptes, la règle **(14 jours, au moins 5 dépôts)** lève 15 alertes, toutes de vrais cas (les 15 fractionneurs) : précision et rappel de 100 % **sur ce schéma**. Un seuil plus bas (3 dépôts) lève 40 alertes à précision de 38 % (au-delà de la capacité), une fenêtre plus large (30 jours) fait entrer les commerces légitimes (19 alertes, précision de 79 % pour $n=5$), une fenêtre de 7 jours convient pour $n=5$ (15 cas sur 15) mais perd 6 cas sur 15 pour $n=8$. Le meilleur couple est donc celui qui est **le plus sélectif sans perdre de cas**.
+Pour une capacité de 30 comptes, la règle **(14 jours, au moins 5 dépôts)** lève 15 alertes, toutes de vrais cas (les 15 fractionneurs) : précision et rappel de 100 % **sur ce schéma**. Un seuil plus bas (3 dépôts) lève 40 alertes à précision de 38 % (au-delà de la capacité), une fenêtre plus large (30 jours) fait entrer les commerces légitimes (19 alertes, précision de 79 % pour $n=5$), une fenêtre de 7 jours convient pour $n=5$ (15 cas sur 15) mais perd 6 cas sur 15 pour $n=8$. Le meilleur couple est donc un couple **sélectif qui ne perd aucun cas**.
 
 ### Corrigé 4.12
 
@@ -3207,18 +3211,18 @@ for seuil in (500, 1000, 2000, 3000):
     Gs = nx.DiGraph(); Gs.add_edges_from(zip(e["id_compte"], e["contrepartie"]))
     cyc = list(nx.simple_cycles(Gs, length_bound=4))
     cs = set(c for cy in cyc for c in cy)
-    print("seuil %4d € : %4d virements | %2d cycles | %3d comptes | part de vrais anneaux %.2f" % (seuil, Gs.number_of_edges(), len(cyc), len(cs), len(cs & anneaux) / max(len(cs), 1)))
+    print("seuil %4d $ : %4d virements | %2d cycles | %3d comptes | part de vrais anneaux %.2f" % (seuil, Gs.number_of_edges(), len(cyc), len(cs), len(cs & anneaux) / max(len(cs), 1)))
 ```
 <!--sortie-->
 ```text
 graphe complet : 17652 virements distincts, plus grande composante fortement connexe : 2969 comptes
-seuil  500 € : 2669 virements |  4 cycles |  13 comptes | part de vrais anneaux 0.92
-seuil 1000 € :  904 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
-seuil 2000 € :  226 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
-seuil 3000 € :   80 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
+seuil  500 $ : 2669 virements |  4 cycles |  13 comptes | part de vrais anneaux 0.92
+seuil 1000 $ :  904 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
+seuil 2000 $ :  226 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
+seuil 3000 $ :   80 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
 ```
 
-Le graphe complet compte 17 652 virements distincts et une composante fortement connexe de **2 969 comptes sur 3 000** : presque chaque compte est atteignable depuis tous les autres, et chercher des cycles dans ce graphe n'identifie personne. Avec un seuil de 500 €, on trouve 4 cycles et 13 comptes dont 92 % sont de vrais allers-retours (un cycle fortuit s'ajoute) ; dès 1 000 €, les 12 comptes trouvés sont tous des allers-retours. **Restreindre le graphe** (au montant, à la période, à la longueur des cycles) est la condition pour que la détection de motifs veuille dire quelque chose.
+Le graphe complet compte 17 652 virements distincts et une composante fortement connexe de **2 969 comptes sur 3 000** : presque chaque compte est atteignable depuis tous les autres, et chercher des cycles dans ce graphe n'identifie personne. Avec un seuil de 500 \$, on trouve 4 cycles et 13 comptes dont 92 % sont de vrais allers-retours (un cycle fortuit s'ajoute) ; dès 1 000 \$, les 12 comptes trouvés sont tous des allers-retours. **Restreindre le graphe** (au montant, à la période, à la longueur des cycles) est la condition pour que la détection de motifs veuille dire quelque chose.
 
 
 ---
@@ -3233,9 +3237,6 @@ warnings.filterwarnings("ignore")
 sys.path.insert(0, "build")
 import numpy as np, pandas as pd
 from outils_ch05 import *
-
-def NUM(cle, valeur):
-    print("NUM", cle, valeur)       # nombre cité dans la prose, relu lors de la vérification
 
 pop = charger()                                                   # décès et expositions (sexe, âge, année)
 M = {s: surface(pop, s) for s in "FM"}; E = {s: surface(pop, s, "exposition") for s in "FM"}; D = {s: surface(pop, s, "deces") for s in "FM"}
@@ -3253,6 +3254,7 @@ print({s: (round(float(T[s].e[0]), 2), round(float(T[s].e[65]), 2)) for s in "FM
 ```text
 {'F': (74.39, 14.45), 'M': (71.54, 12.68)}
 ```
+
 
 ## Applications
 
@@ -3291,7 +3293,7 @@ print("écart d'espérance de vie à 65 ans (F − H) :", round(T["F"].e[65] - T
 écart d'espérance de vie à 65 ans (F − H) : 1.77 ans
 ```
 
-**À conclure.** Les écarts entre estimé et vrai sont de quelques centièmes d'année (population de centaines de milliers de personnes). Le rapport hommes/femmes est **à peu près constant** autour de 1,3 : c'est une propriété de la simulation (mortalité masculine programmée à 1,35 fois la féminine, atténuée par une tendance plus favorable). Sur des données réelles, il varie nettement avec l'âge, avec un maximum aux âges de jeune adulte.
+**À conclure.** Les écarts entre estimé et vrai sont de quelques centièmes d'année (population de plusieurs millions de personnes). Le rapport hommes/femmes est **à peu près constant** autour de 1,3 : c'est une propriété de la simulation (mortalité masculine programmée à 1,35 fois la féminine, atténuée par une tendance plus favorable). Sur des données réelles, il varie nettement avec l'âge, avec un maximum aux âges de jeune adulte.
 
 
 ### Application 5.2 — Lisser les taux d'un portefeuille : bruts, Gompertz–Makeham, Whittaker–Henderson (section 5.1.4)
@@ -3431,7 +3433,7 @@ A/E pondéré : IC bootstrap à 95 % = [0.704 0.831]
 
 **Objectif.** Construire une grille de primes pures et mesurer l'effet d'une prime unique pour les deux sexes.
 
-**Étape 1 — la grille.** Pour des temporaires de 10, 20 et 30 ans souscrites à 30, 40, 50 ans, calculez la prime annuelle pure pour 1 000 € de capital, pour chaque sexe (table 2019, 2 %).
+**Étape 1 — la grille.** Pour des temporaires de 10, 20 et 30 ans souscrites à 30, 40, 50 ans, calculez la prime annuelle pure pour 1 000 \$ de capital, pour chaque sexe (table 2019, 2 %).
 
 ```python
 def prime_mille(q, x, n):
@@ -3468,46 +3470,46 @@ print(f"F {Pf:.2f}  H {Pm:.2f}  unisexe {Pu:.2f}   → les femmes paient {100 * 
 F 4.59  H 5.90  unisexe 5.31   → les femmes paient 16 % de plus, les hommes 10 % de moins
 ```
 
-**À conclure.** Une prime unique **redistribue** : les femmes subventionnent les hommes. Si la composition du portefeuille change (davantage de femmes, car les hommes trouvent l'offre moins chère…), la prime unisexe devient insuffisante : c'est une **anti-sélection**.
+**À conclure.** Une prime unique **redistribue** : les femmes subventionnent les hommes. Si la composition du portefeuille change (davantage d'hommes, qui trouvent l'offre avantageuse, et moins de femmes, qui la trouvent chère), la prime unisexe devient insuffisante : c'est une **anti-sélection**.
 
 
 ### Application 5.5 — Provisions : prospectif, rétrospectif, changement de base (section 5.2.4)
 
 **Objectif.** Calculer la provision d'une vie entière et mesurer ce qui arrive quand la table change en cours de contrat.
 
-**Étape 1 — vie entière à 40 ans.** Capital 100 000 €, prime annuelle pure payable à vie. Calculez la prime puis la provision aux durées 10, 20 et 30 ans.
+**Étape 1 — vie entière à 40 ans.** Capital 100 000 \$, prime annuelle pure payable à vie. Calculez la prime puis la provision aux durées 10, 20 et 30 ans.
 
 ```python
 A_, a_ = valeurs(Q["F"], I)
 x = 40; C = 100000.0
 P = C * A_[x] / a_[x]
 for t in (10, 20, 30):
-    print(f"t = {t:2d}   provision = {C * A_[x + t] - P * a_[x + t]:9.0f} €   ({100 * (C * A_[x + t] - P * a_[x + t]) / C:.1f} % du capital)")
+    print(f"t = {t:2d}   provision = {C * A_[x + t] - P * a_[x + t]:9.0f} $   ({100 * (C * A_[x + t] - P * a_[x + t]) / C:.1f} % du capital)")
 print("prime annuelle :", round(P, 1))
 ```
 <!--sortie-->
 ```text
-t = 10   provision =     19253 €   (19.3 % du capital)
-t = 20   provision =     39997 €   (40.0 % du capital)
-t = 30   provision =     60144 €   (60.1 % du capital)
+t = 10   provision =     19253 $   (19.3 % du capital)
+t = 20   provision =     39997 $   (40.0 % du capital)
+t = 30   provision =     60144 $   (60.1 % du capital)
 prime annuelle : 1961.7
 ```
 
-**Étape 2 — changement de base.** La prime a été fixée avec la table de **1980** (2 %). Dix ans plus tard, on évalue la provision avec la table de **2019** : c'est le **boni ou mali de changement de base**. Calculez-le pour une temporaire de 20 ans à 40 ans, capital 100 000 €, au bout de 10 ans.
+**Étape 2 — changement de base.** La prime a été fixée avec la table de **1980** (2 %). Dix ans plus tard, on évalue la provision avec la table de **2019** : c'est le **boni ou mali de changement de base**. Calculez-le pour une temporaire de 20 ans à 40 ans, capital 100 000 \$, au bout de 10 ans.
 
 ```python
 q80 = prolonge(q_depuis_m(M["F"][1980].to_numpy()), P_GM["F"])
 At, at = temporaire(q80, I, 40, 20); P80 = 100000 * At / at
 V80 = reserve_prospective(q80, I, 40, 20, 100000, P80, 10)           # provision selon l'ancienne base
 V19 = reserve_prospective(Q["F"], I, 40, 20, 100000, P80, 10)         # même contrat, nouvelle base
-print(f"prime {P80:.1f}   provision ancienne base {V80:.0f}   nouvelle base {V19:.0f}   écart {V19 - V80:.0f} €")
+print(f"prime {P80:.1f}   provision ancienne base {V80:.0f}   nouvelle base {V19:.0f}   écart {V19 - V80:.0f} $")
 ```
 <!--sortie-->
 ```text
-prime 815.6   provision ancienne base 3730   nouvelle base -1004   écart -4734 €
+prime 815.6   provision ancienne base 3730   nouvelle base -1004   écart -4734 $
 ```
 
-**À conclure.** La provision d'une vie entière grimpe jusqu'à 19,3 %, 40,0 % puis 60,1 % du capital aux durées 10, 20 et 30 ans. Pour la temporaire, la mortalité a baissé depuis 1980 : la provision de la même police est de 3730 € avec l'ancienne base et de -1004 € avec la nouvelle (un montant **négatif** : les primes futures valent plus que les sinistres futurs, la prime de 1980 surpaye le risque de 2019). En pratique, on ne comptabilise pas de provision négative (on plafonne à zéro) et l'on libère un boni ; pour une rente, ce serait l'inverse : un **mali** à financer.
+**À conclure.** La provision d'une vie entière grimpe jusqu'à 19,3 %, 40,0 % puis 60,1 % du capital aux durées 10, 20 et 30 ans. Pour la temporaire, la mortalité a baissé depuis 1980 : la provision de la même police est de 3730 \$ avec l'ancienne base et de -1004 \$ avec la nouvelle (un montant **négatif** : les primes futures valent plus que les sinistres futurs, la prime de 1980 surpaye le risque de 2019). En pratique, on ne comptabilise pas de provision négative (on plafonne à zéro) et l'on libère un boni ; pour une rente, ce serait l'inverse : un **mali** à financer.
 
 
 ### Application 5.6 — Lee–Carter pour les hommes : ajustement, vérité et projection (section 5.3)
@@ -3563,7 +3565,7 @@ e65 2019 : 12.68    e65 2049 (5 %, médiane, 95 %) : [13.86, 14.48, 15.02]
 
 **Objectif.** Chiffrer le risque de longévité d'un portefeuille de rentiers de 65 ans (hommes), avec et sans incertitude de paramètre.
 
-**Étape 1 — le coût d'une rente par trajectoire.** On calcule, pour chaque trajectoire de $k$, le coût d'une rente de 1 € par an payée d'avance à 65 ans (taux 2 %), en suivant la cohorte : la mortalité de l'année $2019+j$ s'applique à l'âge $65+j$.
+**Étape 1 — le coût d'une rente par trajectoire.** On calcule, pour chaque trajectoire de $k$, le coût d'une rente de 1 \$ par an payée d'avance à 65 ans (taux 2 %), en suivant la cohorte : la mortalité de l'année $2019+j$ s'applique à l'âge $65+j$.
 
 ```python
 def cout_rente(chemins):
@@ -3665,7 +3667,7 @@ Un portefeuille observe 120 décès pour 160 attendus. (1) Donnez le rapport ré
 
 ### Exercice 5.5 ⭐ — Prime d'une temporaire de 3 ans (section 5.2.1)
 
-Refaites à la main le calcul du livre avec $q_{60}=0{,}012$, $q_{61}=0{,}013$, $q_{62}=0{,}015$, $i=3\,\%$ et un capital de 50 000 €. Donnez la prime unique pure puis la prime annuelle nivelée payée d'avance.
+Refaites à la main le calcul du livre avec $q_{60}=0{,}012$, $q_{61}=0{,}013$, $q_{62}=0{,}015$, $i=3\,\%$ et un capital de 50 000 \$. Donnez la prime unique pure puis la prime annuelle nivelée payée d'avance.
 
 ### Exercice 5.6 ⭐⭐ — Capital et rente avec une mortalité constante (section 5.2.2)
 
@@ -3673,11 +3675,11 @@ On suppose $q_x=q$ constant pour tous les âges. (1) Montrez que $\ddot a=\dfrac
 
 ### Exercice 5.7 ⭐⭐ — Sensibilité de la rente au taux technique (section 5.2.5)
 
-(1) Calculez le coût d'une rente viagère de 1 000 € par an à 65 ans (femmes, table 2019) pour les taux techniques 0 %, 1 %, 2 %, 3 %, 4 %. (2) Quel est le taux d'intérêt pour lequel la rente coûte exactement la durée moyenne restante de vie actualisée à 0 %, et que vaut cette durée ? (3) De combien baisse le coût quand le taux passe de 1 % à 2 % ? Comparez au changement de table de 2019 vers 1980.
+(1) Calculez le coût d'une rente viagère de 1 000 \$ par an à 65 ans (femmes, table 2019) pour les taux techniques 0 %, 1 %, 2 %, 3 %, 4 %. (2) Quel est le taux d'intérêt pour lequel la rente coûte exactement la durée moyenne restante de vie actualisée à 0 %, et que vaut cette durée ? (3) De combien baisse le coût quand le taux passe de 1 % à 2 % ? Comparez au changement de table de 2019 vers 1980.
 
 ### Exercice 5.8 ⭐⭐ — Provision après un an, deux méthodes (section 5.2.4)
 
-Temporaire de 3 ans, 60 ans, $q=(0{,}013;\,0{,}014;\,0{,}015)$, $i=2\,\%$, capital 100 000 € et prime nivelée du livre (1 370,4 €). Calculez ${}_1V$ par la méthode prospective puis par la méthode rétrospective, et vérifiez la récurrence $(\,{}_0V+P)(1+i)=q_{60}C+p_{60}\,{}_1V$.
+Temporaire de 3 ans, 60 ans, $q=(0{,}013;\,0{,}014;\,0{,}015)$, $i=2\,\%$, capital 100 000 \$ et prime nivelée du livre (1 370,4 \$). Calculez ${}_1V$ par la méthode prospective puis par la méthode rétrospective, et vérifiez la récurrence $(\,{}_0V+P)(1+i)=q_{60}C+p_{60}\,{}_1V$.
 
 ### Exercice 5.9 ⭐⭐⭐ — Identifiabilité et contraintes de Lee–Carter (section 5.3.1)
 
@@ -3768,7 +3770,7 @@ décès nécessaires pour ±5 % : 1537
 
 ### Corrigé 5.5
 
-Avec $i=3\,\%$, $v=0{,}970874$ ; $v^2=0{,}942596$ ; $v^3=0{,}915142$. $p_{60}=0{,}988$, $p_{61}=0{,}987$. Décès : $q_{60}=0{,}012$ ; $p_{60}q_{61}=0{,}988\times0{,}013=0{,}012844$ ; $p_{60}p_{61}q_{62}=0{,}988\times0{,}987\times0{,}015=0{,}014627$. Donc $A^1=0{,}970874\times0{,}012+0{,}942596\times0{,}012844+0{,}915142\times0{,}014627=0{,}011650+0{,}012107+0{,}013386=0{,}037143$ ; **prime unique** $=50\,000\times0{,}037143=1\,857{,}2$ €. Rente temporaire : $\ddot a=1+0{,}970874\times0{,}988+0{,}942596\times0{,}988\times0{,}987=1+0{,}959223+0{,}919178=2{,}878401$ ; **prime annuelle** $=1\,857{,}2/2{,}8784=645{,}2$ €.
+Avec $i=3\,\%$, $v=0{,}970874$ ; $v^2=0{,}942596$ ; $v^3=0{,}915142$. $p_{60}=0{,}988$, $p_{61}=0{,}987$. Décès : $q_{60}=0{,}012$ ; $p_{60}q_{61}=0{,}988\times0{,}013=0{,}012844$ ; $p_{60}p_{61}q_{62}=0{,}988\times0{,}987\times0{,}015=0{,}014627$. Donc $A^1=0{,}970874\times0{,}012+0{,}942596\times0{,}012844+0{,}915142\times0{,}014627=0{,}011650+0{,}012107+0{,}013386=0{,}037143$ ; **prime unique** $=50\,000\times0{,}037143=1\,857{,}2$ \$. Rente temporaire : $\ddot a=1+0{,}970874\times0{,}988+0{,}942596\times0{,}988\times0{,}987=1+0{,}959223+0{,}919178=2{,}878401$ ; **prime annuelle** $=1\,857{,}2/2{,}8784=645{,}2$ \$.
 
 ```python
 qq = np.array([0.012, 0.013, 0.015]); v3 = 1 / 1.03
@@ -3816,12 +3818,12 @@ print("durée moyenne (ä à 0 %) :", round(a0_, 2), "  1980 vs 2019 à 2 % :", 
 durée moyenne (ä à 0 %) : 14.95   1980 vs 2019 à 2 % : 10.948 12.653
 ```
 
-(1) Les coûts sont de 14951, 13720, 12653, 11723 et 10907 € pour 0, 1, 2, 3 et 4 %. (2) À 0 %, la rente coûte simplement le **nombre moyen de versements** (le premier étant payé d'avance) : 14,95, soit $e_{65}+\tfrac12$ environ ; c'est la durée de vie résiduelle moyenne, à une demi-année près. (3) De 1 % à 2 %, le coût baisse de 7,8 % ; passer de la table de 2019 à celle de 1980 à 2 % ferait baisser le coût de 13,5 % : **une table ancienne d'une quarantaine d'années pèse davantage qu'un point de taux technique**.
+(1) Les coûts sont de 14951, 13720, 12653, 11723 et 10907 \$ pour 0, 1, 2, 3 et 4 %. (2) À 0 %, la rente coûte simplement le **nombre moyen de versements** (le premier étant payé d'avance) : 14,95, soit $e_{65}+\tfrac12$ environ ; c'est la durée de vie résiduelle moyenne, à une demi-année près. (3) De 1 % à 2 %, le coût baisse de 7,8 % ; passer de la table de 2019 à celle de 1980 à 2 % ferait baisser le coût de 13,5 % : **une table ancienne d'une quarantaine d'années pèse davantage qu'un point de taux technique**.
 
 
 ### Corrigé 5.8
 
-Prospective : ${}_1V=C\,A^1_{61:\overline2|}-P\,\ddot a_{61:\overline2|}$ avec $A^1_{61:\overline 2|}=vq_{61}+v^2p_{61}q_{62}=0{,}013725+0{,}014215=0{,}027941$ et $\ddot a_{61:\overline2|}=1+v\,p_{61}=1{,}966667$, donc ${}_1V=2\,794{,}1-1\,370{,}4\times1{,}966667\approx99$ €. Rétrospective : ${}_1V=\dfrac{P(1+i)-C\,q_{60}}{p_{60}}$ (une seule année écoulée). Récurrence de Thiele : $({}_0V+P)(1+i)=q_{60}C+p_{60}\,{}_1V$ avec ${}_0V=0$ : c'est exactement la formule rétrospective.
+Prospective : ${}_1V=C\,A^1_{61:\overline2|}-P\,\ddot a_{61:\overline2|}$ avec $A^1_{61:\overline 2|}=vq_{61}+v^2p_{61}q_{62}=0{,}013725+0{,}014215=0{,}027941$ et $\ddot a_{61:\overline2|}=1+v\,p_{61}=1{,}966667$, donc ${}_1V=2\,794{,}1-1\,370{,}4\times1{,}966667\approx99$ \$. Rétrospective : ${}_1V=\dfrac{P(1+i)-C\,q_{60}}{p_{60}}$ (une seule année écoulée). Récurrence de Thiele : $({}_0V+P)(1+i)=q_{60}C+p_{60}\,{}_1V$ avec ${}_0V=0$ : c'est exactement la formule rétrospective.
 
 ```python
 qq3 = [0.013, 0.014, 0.015]; C3, P3 = 100000, 1370.4
@@ -3835,12 +3837,12 @@ print(round(V1_pro, 2), round(V1_retro, 2), round((0 + P3) * (1 + I) - (qq3[0] *
 99.0 99.1 0.097
 ```
 
-Les deux méthodes donnent ${}_1V=99,0$ € (méthode prospective) et $99,1$ € (méthode rétrospective) ; l'écart de quelques centimes tient à l'arrondi de la prime à 1 370,4 € (la prime exacte est de l'ordre de 1 370,36 €).
+Les deux méthodes donnent ${}_1V=99,0$ \$ (méthode prospective) et $99,1$ \$ (méthode rétrospective) ; l'écart d'une dizaine de cents tient à l'arrondi de la prime à 1 370,4 \$ (la prime exacte est de l'ordre de 1 370,36 \$).
 
 
 ### Corrigé 5.9
 
-(1) Pour la première transformation : $a_x+c\,b_x+b_x(k_t-c)=a_x+b_xk_t$ ; pour la seconde : $a_x+(\lambda b_x)(k_t/\lambda)=a_x+b_xk_t$. (2) La première liberté est supprimée par $\sum k_t=0$ (on ne peut plus déplacer une constante), la seconde par $\sum b_x=1$ (on ne peut plus échanger d'échelle) : **la solution est unique à l'exception d'un signe commun** ($b\to-b$, $k\to-k$, même taux), que l'on fixe en imposant que $b_x$ soit positif. (3) Vérification :
+(1) Pour la première transformation : $a_x+c\,b_x+b_x(k_t-c)=a_x+b_xk_t$ ; pour la seconde : $a_x+(\lambda b_x)(k_t/\lambda)=a_x+b_xk_t$. (2) La première liberté est supprimée par $\sum k_t=0$ (on ne peut plus déplacer une constante), la seconde par $\sum b_x=1$ (on ne peut plus échanger d'échelle) : **la solution est unique**. Même le signe commun ($b\to-b$, $k\to-k$, mêmes taux), que la SVD laisse libre, est fixé : avec $-b_x$, la somme vaudrait $-1$. (3) Vérification :
 
 ```python
 ax_f, bx_f, kt_f, _ = lc_ajuste(M["F"])
@@ -3936,7 +3938,7 @@ c = cat["perte_cat"].values      # 40 années de pertes de catastrophe
 
 **Objectif.** Reproduire le tableau du livre, puis chercher quelle plénitude cède autant que l'excédent de sinistre.
 
-**Étape 1 — Les trois partages.** On reprend huit sinistres (k€) et leurs capitaux assurés.
+**Étape 1 — Les trois partages.** On reprend huit sinistres (k\$) et leurs capitaux assurés.
 
 ```python
 X = np.array([30, 45, 80, 120, 250, 600, 900, 2000.])        # sinistres
@@ -3968,7 +3970,7 @@ print(f"plénitude équivalente : {R_eq:,.0f}  (cède {cede(R_eq):.0f})")
 plénitude équivalente : 2,714  (cède 1000)
 ```
 
-**Lecture.** La plénitude qui cède autant que la tranche « 500 xs 500 » est de 2 714 k€, c'est-à-dire que la cédante devrait **garder** près de 2 714 k€ par risque pour ne céder que 1 000 : la tranche, qui n'intervient qu'au-delà de 500 sur chaque sinistre, est une façon **bien plus précise** de couper la queue. À cession égale, les deux traités ne protègent pas des mêmes années : la plénitude cède aussi des parts de petits sinistres de gros risques.
+**Lecture.** La plénitude qui cède autant que la tranche « 500 xs 500 » est de 2 714 k\$, c'est-à-dire que la cédante devrait **garder** près de 2 714 k\$ par risque pour ne céder que 1 000 : la tranche, qui n'intervient qu'au-delà de 500 sur chaque sinistre, est une façon **bien plus précise** de couper la queue. À cession égale, les deux traités ne protègent pas des mêmes années : la plénitude cède aussi des parts de petits sinistres de gros risques.
 
 
 ### Application 6.2 — Le coefficient de variation selon la rétention (section 6.1.1)
@@ -3997,7 +3999,7 @@ print(pd.DataFrame(lignes).round(3).to_string(index=False))
        inf        2.508      0.171
 ```
 
-**Étape 2 — Taille de portefeuille équivalente.** Quel portefeuille (nombre de sinistres) donnerait, sans réassurance, le CV annuel obtenu avec une rétention de 500 000 € ?
+**Étape 2 — Taille de portefeuille équivalente.** Quel portefeuille (nombre de sinistres) donnerait, sans réassurance, le CV annuel obtenu avec une rétention de 500 000 \$ ?
 
 ```python
 cv0 = x.std() / x.mean(); cv5 = np.minimum(x, 5e5).std() / np.minimum(x, 5e5).mean()
@@ -4009,12 +4011,12 @@ print(f"{lam_equiv:,.0f} sinistres par an, soit {lam_equiv / lam:.1f} fois le po
 535 sinistres par an, soit 2.1 fois le portefeuille
 ```
 
-**Lecture.** Plafonner à 500 000 € ramène le CV d'un sinistre de 2,51 à 1,55 et celui de la charge annuelle à 11,7 % ; obtenir la même régularité sans réassurance demanderait un portefeuille **2,1 fois plus gros**. Aller plus bas (100 000 €) abaisse encore le CV, mais au prix d'une prime cédée bien plus élevée : c'est le même arbitrage qu'en section 6.3.
+**Lecture.** Plafonner à 500 000 \$ ramène le CV d'un sinistre de 2,51 à 1,55 et celui de la charge annuelle à 11,7 % ; obtenir la même régularité sans réassurance demanderait un portefeuille **2,1 fois plus gros**. Aller plus bas (100 000 \$) abaisse encore le CV, mais au prix d'une prime cédée bien plus élevée : c'est le même arbitrage qu'en section 6.3.
 
 
 ### Application 6.3 — Le *burning cost* d'une tranche (section 6.2.1)
 
-**Objectif.** Calculer à la main (avec pandas) le *burning cost* de la tranche « 1 M€ xs 1 M€ », puis mesurer l'effet de chaque correction.
+**Objectif.** Calculer à la main (avec pandas) le *burning cost* de la tranche « 1 M\$ xs 1 M\$ », puis mesurer l'effet de chaque correction.
 
 **Étape 1 — Charge annuelle de la tranche.** On applique la tranche à chaque sinistre, puis on somme par année.
 
@@ -4023,18 +4025,18 @@ a, L = 1e6, 1e6
 par_an = sg.assign(charge=O.tranche(sg["montant"], a, L)).groupby("annee_survenance")["charge"].sum()
 t = pd.DataFrame({"brut": par_an, "facteur": O.facteur_2025(par_an.index.values)})
 t["ajuste"] = t["brut"] * t["facteur"]
-print((t / 1e6).round(2).head(6).to_string())
+print(t.assign(brut=t["brut"] / 1e6, ajuste=t["ajuste"] / 1e6).round(2).head(6).to_string())   # montants en M$
 ```
 <!--sortie-->
 ```text
                   brut  facteur  ajuste
 annee_survenance                       
-2010              1.56      0.0    2.43
-2011              3.18      0.0    4.81
-2012              2.25      0.0    3.31
-2013              2.10      0.0    2.99
-2014              3.00      0.0    4.15
-2015              0.84      0.0    1.13
+2010              1.56     1.56    2.43
+2011              3.18     1.51    4.81
+2012              2.25     1.47    3.31
+2013              2.10     1.43    2.99
+2014              3.00     1.38    4.15
+2015              0.84     1.34    1.13
 ```
 
 **Étape 2 — Moyennes et comparaison à la vérité.**
@@ -4042,26 +4044,26 @@ annee_survenance
 ```python
 vrai = O.prix_vrai(a, L)
 for nom in ["brut", "ajuste"]:
-    print(f"{nom:7s} {t[nom].mean()/1e6:.2f} M€  ({t[nom].mean()/vrai - 1:+.0%} par rapport à la vérité {vrai/1e6:.2f} M€)")
+    print(f"{nom:7s} {t[nom].mean()/1e6:.2f} M$  ({t[nom].mean()/vrai - 1:+.0%} par rapport à la vérité {vrai/1e6:.2f} M$)")
 ```
 <!--sortie-->
 ```text
-brut    1.95 M€  (-26% par rapport à la vérité 2.63 M€)
-ajuste  2.50 M€  (-5% par rapport à la vérité 2.63 M€)
+brut    1.95 M$  (-26% par rapport à la vérité 2.63 M$)
+ajuste  2.50 M$  (-5% par rapport à la vérité 2.63 M$)
 ```
 
 **Étape 3 — Une indexation à 4 % par habitude.** On recommence en gonflant chaque sinistre de $1{,}04^{2025-t}$ avant la tranche.
 
 ```python
 infl = np.array([O.tranche(sg.loc[sg["annee_survenance"] == y, "montant"].values * 1.04 ** (2025 - y), a, L).sum() for y in t.index])
-print(f"avec inflation 4 % : {(infl * t['facteur']).mean()/1e6:.2f} M€")
+print(f"avec inflation 4 % : {(infl * t['facteur']).mean()/1e6:.2f} M$")
 ```
 <!--sortie-->
 ```text
-avec inflation 4 % : 4.55 M€
+avec inflation 4 % : 4.55 M$
 ```
 
-**Lecture.** Le brut donne 1,95 M€, l'ajusté 2,50 M€, la vérité 2,63 M€ : l'ajustement d'exposition corrige un biais de 26 %. L'indexation inutile à 4 % donne 4,55 M€, **73 % de trop** : la tranche amplifie les hypothèses d'inflation.
+**Lecture.** Le brut donne 1,95 M\$, l'ajusté 2,50 M\$, la vérité 2,63 M\$ : l'ajustement d'exposition comble l'essentiel d'un écart de 26 %. L'indexation inutile à 4 % donne 4,55 M\$, **73 % de trop** : la tranche amplifie les hypothèses d'inflation.
 
 
 ### Application 6.4 — La courbe d'exposition (section 6.2.2)
@@ -4073,16 +4075,16 @@ avec inflation 4 % : 4.55 M€
 ```python
 G = lambda d: O.lev_empirique(x, d) / x.mean()
 for d in [1e5, 2.5e5, 5e5, 1e6, 2e6, 3e6]:
-    print(f"G({d/1e6:g} M€) = {G(d):.3f}")
+    print(f"G({d/1e6:g} M$) = {G(d):.3f}")
 ```
 <!--sortie-->
 ```text
-G(0.1 M€) = 0.378
-G(0.25 M€) = 0.569
-G(0.5 M€) = 0.735
-G(1 M€) = 0.877
-G(2 M€) = 0.964
-G(3 M€) = 0.993
+G(0.1 M$) = 0.378
+G(0.25 M$) = 0.569
+G(0.5 M$) = 0.735
+G(1 M$) = 0.877
+G(2 M$) = 0.964
+G(3 M$) = 0.993
 ```
 
 **Étape 2 — Prix par fréquence × sévérité.** La charge de « $L$ xs $a$ » vaut $\lambda\,E[X]\,(G(a+L)-G(a))$.
@@ -4090,16 +4092,16 @@ G(3 M€) = 0.993
 ```python
 for a, L in O.COUCHES:
     prix = O.LAMBDA_2025 * x.mean() * (G(a + L) - G(a))
-    print(f"{L/1e6:g} xs {a/1e6:g} : {prix/1e6:.2f} M€  (vérité {O.prix_vrai(a, L)/1e6:.2f} M€)")
+    print(f"{L/1e6:g} xs {a/1e6:g} : {prix/1e6:.2f} M$  (vérité {O.prix_vrai(a, L)/1e6:.2f} M$)")
 ```
 <!--sortie-->
 ```text
-0.5 xs 0.5 : 4.11 M€  (vérité 4.47 M€)
-1 xs 1 : 2.52 M€  (vérité 2.63 M€)
-2 xs 2 : 1.00 M€  (vérité 1.42 M€)
+0.5 xs 0.5 : 4.11 M$  (vérité 4.47 M$)
+1 xs 1 : 2.52 M$  (vérité 2.63 M$)
+2 xs 2 : 1.00 M$  (vérité 1.42 M$)
 ```
 
-**Lecture.** L'approche par la courbe donne 4,11, 2,52 et 1,00 M€ pour les trois tranches, contre 4,47, 2,63 et 1,42 M€ en vérité : les écarts sont du même ordre que ceux du *burning cost* ajusté, car les deux utilisent les mêmes sinistres. 3,6 % de la charge attendue se situe au-delà de 2 M€ de sinistre, mais ces sinistres sont **15 sur 2 898** : la précision de $G$ aux grandes valeurs est faible.
+**Lecture.** L'approche par la courbe donne 4,11, 2,52 et 1,00 M\$ pour les trois tranches, contre 4,47, 2,63 et 1,42 M\$ en vérité : les écarts sont du même ordre que ceux du *burning cost* ajusté, car les deux utilisent les mêmes sinistres. 3,6 % de la charge attendue se situe au-delà de 2 M\$ de sinistre, mais ces sinistres sont **15 sur 2 898** : la précision de $G$ aux grandes valeurs est faible.
 
 
 ### Application 6.5 — Ajuster une GPD : stabilité selon le seuil (section 6.2.3)
@@ -4142,7 +4144,7 @@ u =   750,000  xi = +0.20  [-0.05 ; +0.46]
 u = 1,000,000  xi = -0.15  [-0.39 ; +0.08]
 ```
 
-**Lecture.** $\hat\xi$ varie de -0,15 à 0,42 selon le seuil, et le prix de « 1 M€ xs 1 M€ » de 2,21 à 2,53 M€ (vérité 2,63 M€). L'intervalle de $\hat\xi$ au seuil de 1 M€ (49 dépassements) contient **zéro** : on ne sait même pas si la queue est lourde ou légère. Aucun seuil ne donne un résultat « stable » ; il faut le dire dans le rapport.
+**Lecture.** $\hat\xi$ varie de -0,15 à 0,42 selon le seuil, et le prix de « 1 M\$ xs 1 M\$ » de 2,21 à 2,53 M\$ (vérité 2,63 M\$). L'intervalle de $\hat\xi$ au seuil de 1 M\$ (49 dépassements) contient **zéro** : on ne sait même pas si la queue est lourde ou légère. Aucun seuil ne donne un résultat « stable » ; il faut le dire dans le rapport.
 
 
 ### Application 6.6 — Bootstrap : par années ou par sinistres ? (section 6.2.4)
@@ -4154,11 +4156,11 @@ u = 1,000,000  xi = -0.15  [-0.39 ; +0.08]
 ```python
 a, L = 2e6, 2e6
 b_ans = O.bootstrap_annees(sg, a, L, B=1000)
-print(f"par années : [{np.percentile(b_ans, 2.5)/1e6:.2f} ; {np.percentile(b_ans, 97.5)/1e6:.2f}] M€")
+print(f"par années : [{np.percentile(b_ans, 2.5)/1e6:.2f} ; {np.percentile(b_ans, 97.5)/1e6:.2f}] M$")
 ```
 <!--sortie-->
 ```text
-par années : [0.54 ; 1.53] M€
+par années : [0.54 ; 1.53] M$
 ```
 
 **Étape 2 — Par sinistres.** On tire 2 898 sinistres avec remise, indépendamment de leur année, et l'on calcule la charge moyenne ajustée de la tranche en gardant la répartition des années.
@@ -4170,14 +4172,14 @@ b_sin = []
 for _ in range(1000):
     i = rng.integers(0, len(x), len(x))
     b_sin.append((O.tranche(x[i], a, L) * w[i]).sum() / 15)
-print(f"par sinistres : [{np.percentile(b_sin, 2.5)/1e6:.2f} ; {np.percentile(b_sin, 97.5)/1e6:.2f}] M€")
+print(f"par sinistres : [{np.percentile(b_sin, 2.5)/1e6:.2f} ; {np.percentile(b_sin, 97.5)/1e6:.2f}] M$")
 ```
 <!--sortie-->
 ```text
-par sinistres : [0.45 ; 1.66] M€
+par sinistres : [0.45 ; 1.66] M$
 ```
 
-**Lecture.** Les deux intervalles ont des largeurs de 0,99 et 1,21 M€. Le bootstrap par sinistres fixe le nombre total de sinistres et **ignore la variabilité du nombre de sinistres d'une année à l'autre** ; il traite comme interchangeables des sinistres d'années différentes. Ses hypothèses diffèrent de celles du bootstrap par années, et son résultat aussi : un intervalle égal à 123 % de celui par années. Aucun des deux n'est « le bon » : on choisit celui dont les hypothèses correspondent à la façon dont les données sont produites (ici, des années d'exposition différentes). Dans les deux cas, la vérité (1,42 M€) tombe dans l'intervalle.
+**Lecture.** Les deux intervalles ont des largeurs de 0,99 et 1,21 M\$. Le bootstrap par sinistres fixe le nombre total de sinistres et **ignore la variabilité du nombre de sinistres d'une année à l'autre** ; il traite comme interchangeables des sinistres d'années différentes. Ses hypothèses diffèrent de celles du bootstrap par années, et son résultat aussi : un intervalle égal à 123 % de celui par années. Aucun des deux n'est « le bon » : on choisit celui dont les hypothèses correspondent à la façon dont les données sont produites (ici, des années d'exposition différentes). Dans les deux cas, la vérité (1,42 M\$) tombe dans l'intervalle.
 
 
 ### Application 6.7 — Une tranche de catastrophe (section 6.2.5)
@@ -4195,39 +4197,39 @@ print(f"alpha = {alpha:.2f}  fréquence des années à événement = {p:.1%}  ({
 alpha = 1.33  fréquence des années à événement = 42.5%  (17 années)
 ```
 
-**Étape 2 — La tranche « 10 M€ xs 10 M€ ».**
+**Étape 2 — La tranche « 10 M\$ xs 10 M\$ ».**
 
 ```python
 a, L = 1e7, 1e7
 emp = O.tranche(c, a, L).mean()
 par = O.prix_pareto(a, L, p, alpha)
-print(f"empirique {emp/1e6:.2f} M€ | Pareto {par/1e6:.2f} M€ | vérité {O.prix_vrai_cat(a, L)/1e6:.2f} M€")
+print(f"empirique {emp/1e6:.2f} M$ | Pareto {par/1e6:.2f} M$ | vérité {O.prix_vrai_cat(a, L)/1e6:.2f} M$")
 print(f"années touchées dans l'historique : {(c > a).sum()} sur {len(c)}")
 ```
 <!--sortie-->
 ```text
-empirique 0.26 M€ | Pareto 0.31 M€ | vérité 0.50 M€
+empirique 0.26 M$ | Pareto 0.31 M$ | vérité 0.50 M$
 années touchées dans l'historique : 2 sur 40
 ```
 
-**Lecture.** Dans l'historique, la tranche n'est touchée que 2 années sur 40 ; l'espérance empirique est de 0,26 M€ et ne repose que sur ces années-là. Le prix vrai de 0,50 M€ correspond à un ROL de 5,0 % et à une période de retour de 20 ans : **40 ans d'historique ne permettent pas de la vérifier**.
+**Lecture.** Dans l'historique, la tranche n'est touchée que 2 années sur 40 ; l'espérance empirique est de 0,26 M\$ et ne repose que sur ces années-là. Le prix vrai de 0,50 M\$ correspond à un ROL de 5,0 % et à une période de retour de 20 ans : **40 ans d'historique ne permettent pas de la vérifier**.
 
 
 ### Application 6.8 — La prime de risque (section 6.2.6)
 
 **Objectif.** Calculer la prime technique d'une tranche selon deux principes, et mesurer la sensibilité à leurs paramètres.
 
-**Étape 1 — La distribution de la charge annuelle de la tranche « 1 M€ xs 1 M€ ».**
+**Étape 1 — La distribution de la charge annuelle de la tranche « 1 M\$ xs 1 M\$ ».**
 
 ```python
 ch = O.charge_annuelle_vraie(1e6, 1e6, N=20000, seed=5)
 E, sd, var995 = ch.mean(), ch.std(), np.percentile(ch, 99.5)
 K = var995 - E
-print(f"E = {E/1e6:.2f}  écart-type = {sd/1e6:.2f}  VaR 99,5 % = {var995/1e6:.2f}  K = {K/1e6:.2f} (M€)")
+print(f"E = {E/1e6:.2f}  écart-type = {sd/1e6:.2f}  VaR 99,5 % = {var995/1e6:.2f}  K = {K/1e6:.2f} (M$)")
 ```
 <!--sortie-->
 ```text
-E = 2.61  écart-type = 1.43  VaR 99,5 % = 7.04  K = 4.43 (M€)
+E = 2.61  écart-type = 1.43  VaR 99,5 % = 7.04  K = 4.43 (M$)
 ```
 
 **Étape 2 — Grilles de paramètres.**
@@ -4246,7 +4248,7 @@ Coût du capital : chargement relatif selon i
 {0.04: '7%', 0.06: '10%', 0.08: '14%', 0.1: '17%', 0.12: '20%'}
 ```
 
-**Lecture.** L'espérance vaut 2,61 M€, l'écart-type 1,43 M€, la perte inattendue $K=4,43$ M€. Le chargement relatif va de 3 % à 16 % avec le principe de l'écart-type ($k$ de 0,05 à 0,30), de 7 % à 20 % avec le coût du capital (de 4 % à 12 %) : **les paramètres comptent autant que le principe**.
+**Lecture.** L'espérance vaut 2,61 M\$, l'écart-type 1,43 M\$, la perte inattendue $K=4{,}43$ M\$. Le chargement relatif va de 3 % à 16 % avec le principe de l'écart-type ($k$ de 0,05 à 0,30), de 7 % à 20 % avec le coût du capital (de 4 % à 12 %) : **les paramètres comptent autant que le principe**.
 
 
 ### Application 6.9 — Comparer des programmes (section 6.3.2)
@@ -4262,11 +4264,11 @@ prime = brute.mean() / 0.70
 resultat = 0.75 * prime - brute
 q = lambda r: np.percentile(r, 0.5)
 K0 = resultat.mean() - q(resultat)
-print(f"K sans réassurance : {K0/1e6:.2f} M€  ruine à 8 M€ : {(resultat < -8e6).mean():.2%}")
+print(f"K sans réassurance : {K0/1e6:.2f} M$  ruine à 8 M$ : {(resultat < -8e6).mean():.2%}")
 ```
 <!--sortie-->
 ```text
-K sans réassurance : 13.94 M€  ruine à 8 M€ : 3.03%
+K sans réassurance : 13.94 M$  ruine à 8 M$ : 3.03%
 ```
 
 **Étape 2 — Une fonction qui évalue un programme.**
@@ -4283,33 +4285,33 @@ def bilan(recup, prime_cedee):
 ```python
 for alpha in [0.1, 0.2, 0.3, 0.4]:
     b = bilan(alpha * brute + 0.25 * alpha * prime, alpha * prime)
-    print(f"alpha {alpha:.0%} : coût {b['cout']/1e6:.2f} M€  K {b['K']/1e6:.1f} M€  coût par € économisé {b['cout']/b['economie']:.3f}")
+    print(f"alpha {alpha:.0%} : coût {b['cout']/1e6:.2f} M$  K {b['K']/1e6:.1f} M$  coût par $ économisé {b['cout']/b['economie']:.3f}")
 ```
 <!--sortie-->
 ```text
-alpha 10% : coût 0.21 M€  K 12.5 M€  coût par € économisé 0.148
-alpha 20% : coût 0.41 M€  K 11.2 M€  coût par € économisé 0.148
-alpha 30% : coût 0.62 M€  K 9.8 M€  coût par € économisé 0.148
-alpha 40% : coût 0.82 M€  K 8.4 M€  coût par € économisé 0.148
+alpha 10% : coût 0.21 M$  K 12.5 M$  coût par $ économisé 0.148
+alpha 20% : coût 0.41 M$  K 11.2 M$  coût par $ économisé 0.148
+alpha 30% : coût 0.62 M$  K 9.8 M$  coût par $ économisé 0.148
+alpha 40% : coût 0.82 M$  K 8.4 M$  coût par $ économisé 0.148
 ```
 
-**Étape 4 — Excédent de sinistre : quelle priorité ?** Même chargement de 35 % pour une tranche de portée 1 M€.
+**Étape 4 — Excédent de sinistre : quelle priorité ?** Même chargement de 35 % pour une tranche de portée 1 M\$.
 
 ```python
 for a in [2.5e5, 5e5, 1e6, 2e6]:
     rec = O.agreger(simu, O.tranche(simu["sinistres"], a, 1e6))
     b = bilan(rec, 1.35 * rec.mean())
-    print(f"priorité {a/1e6:g} M€ : coût {b['cout']/1e6:.2f}  économie de capital {b['economie']/1e6:.2f}  par € {b['cout']/b['economie']:.2f}")
+    print(f"priorité {a/1e6:g} M$ : coût {b['cout']/1e6:.2f}  économie de capital {b['economie']/1e6:.2f}  par $ {b['cout']/b['economie']:.2f}")
 ```
 <!--sortie-->
 ```text
-priorité 0.25 M€ : coût 3.43  économie de capital 5.49  par € 0.63
-priorité 0.5 M€ : coût 1.99  économie de capital 4.53  par € 0.44
-priorité 1 M€ : coût 0.88  économie de capital 2.96  par € 0.30
-priorité 2 M€ : coût 0.29  économie de capital 1.38  par € 0.21
+priorité 0.25 M$ : coût 3.43  économie de capital 5.49  par $ 0.63
+priorité 0.5 M$ : coût 1.99  économie de capital 4.53  par $ 0.44
+priorité 1 M$ : coût 0.88  économie de capital 2.96  par $ 0.30
+priorité 2 M$ : coût 0.29  économie de capital 1.38  par $ 0.21
 ```
 
-**Lecture.** La quote-part coûte 0,41 M€ pour 20 % et 0,82 M€ pour 40 % : son coût et son effet sur $K$ sont **proportionnels** à $\alpha$, donc le coût par euro reste constant (0,148). Pour l'excédent de sinistre, la priorité change tout : à 250 000 € de priorité la cédante paie une prime de 13,24 M€ pour récupérer 34 % de sa sinistralité moyenne ; à 2 M€ de priorité elle paie 1,10 M€ pour une protection qui n'intervient presque jamais.
+**Lecture.** La quote-part coûte 0,41 M\$ pour 20 % et 0,82 M\$ pour 40 % : son coût et son effet sur $K$ sont **proportionnels** à $\alpha$, donc le coût par dollar reste constant (0,148). Pour l'excédent de sinistre, la priorité change tout : à 250 000 \$ de priorité la cédante paie une prime de 13,24 M\$ pour récupérer 34 % de sa sinistralité moyenne ; à 2 M\$ de priorité elle paie 1,10 M\$ pour une protection bien plus rarement touchée (environ 1,3 sinistre attendu par an au-delà de 2 M\$, contre 26 au-delà de 250 000 \$).
 
 
 ### Application 6.10 — Contrepartie et épuisement (section 6.3.4)
@@ -4336,7 +4338,7 @@ défaut 2.0% (indépendant) : ruine 0.040%
 défaut 5.0% (indépendant) : ruine 0.140%
 ```
 
-**Étape 2 — Plafond annuel d'une tranche « 2 M€ xs 2 M€ ».** La charge annuelle `ch2` est celle de la vérité ; on fait varier le nombre de réintégrations $k$ (plafond $(1+k)\times2$ M€).
+**Étape 2 — Plafond annuel d'une tranche « 2 M\$ xs 2 M\$ ».** La charge annuelle `ch2` est celle de la vérité ; on fait varier le nombre de réintégrations $k$ (plafond $(1+k)\times2$ M\$).
 
 ```python
 ch2 = O.charge_annuelle_vraie(2e6, 2e6)
@@ -4359,19 +4361,19 @@ for k in [0, 1, 2, 3]:
 
 ### Exercice 6.1 ⭐ — Quote-part avec commission (section 6.1.2)
 
-Une cédante encaisse 10 M€ de primes, a 3 M€ de frais (30 %) et subit 7 M€ de sinistres. Elle cède **40 %** en quote-part avec une commission de cession de **30 %** de la prime cédée. Calculez la prime cédée, les sinistres cédés, la commission, puis le résultat de la cédante et du réassureur avant et après. Que se passe-t-il si les sinistres valent 8 M€ ?
+Une cédante encaisse 10 M\$ de primes, a 3 M\$ de frais (30 %) et subit 7 M\$ de sinistres. Elle cède **40 %** en quote-part avec une commission de cession de **30 %** de la prime cédée. Calculez la prime cédée, les sinistres cédés, la commission, puis le résultat de la cédante et du réassureur avant et après. Que se passe-t-il si les sinistres valent 8 M\$ ?
 
 ### Exercice 6.2 ⭐ — Excédent de plénitude (section 6.1.2)
 
-Une plénitude de 500 000 € est fixée. Un risque de capital assuré 2 M€ subit un sinistre de 1,2 M€ ; sa prime est de 20 000 €. Un second risque de 400 000 € subit un sinistre de 300 000 €. Calculez les parts cédées de sinistre et de prime.
+Une plénitude de 500 000 \$ est fixée. Un risque de capital assuré 2 M\$ subit un sinistre de 1,2 M\$ ; sa prime est de 20 000 \$. Un second risque de 400 000 \$ subit un sinistre de 300 000 \$. Calculez les parts cédées de sinistre et de prime.
 
 ### Exercice 6.3 ⭐ — Une tranche par risque (section 6.1.3)
 
-La tranche « 300 xs 200 » (en k€) s'applique aux sinistres 150, 250, 400 et 700. Calculez les récupérations et le net. Même question avec un plafond annuel de 400.
+La tranche « 300 xs 200 » (en k\$) s'applique aux sinistres 150, 250, 400 et 700. Calculez les récupérations et le net. Même question avec un plafond annuel de 400.
 
 ### Exercice 6.4 ⭐⭐ — Réintégrations (section 6.1.3)
 
-Une tranche « 1 000 xs 1 000 » (k€) coûte 400 par an. Elle a **deux** réintégrations : la première à 100 % pro rata du montant, la seconde à 50 %. Les sinistres de l'année touchent la tranche pour 600, 1 000, 1 000 puis 500. Calculez les paiements du réassureur (plafond annuel $3\times1\,000$), les primes de réintégration et le coût net.
+Une tranche « 1 000 xs 1 000 » (k\$) coûte 400 par an. Elle a **deux** réintégrations : la première à 100 % pro rata du montant, la seconde à 50 %. Les sinistres de l'année touchent la tranche pour 600, 1 000, 1 000 puis 500. Calculez les paiements du réassureur (plafond annuel $3\times1\,000$), les primes de réintégration et le coût net.
 
 ### Exercice 6.5 ⭐⭐ — Plafonner vaut mieux que grossir (section 6.1.1)
 
@@ -4379,42 +4381,42 @@ Un portefeuille compte $\lambda=100$ sinistres par an, de coefficient de variati
 
 ### Exercice 6.6 ⭐ — *Burning cost* à la main (section 6.2.1)
 
-Les charges annuelles (M€) d'une tranche sur cinq ans sont $0{,}8$ ; $0$ ; $2{,}4$ ; $0{,}5$ ; $1{,}2$, pour des expositions respectives de 100, 110, 120, 130 et 140. Quelle est la prime pure pour une exposition de 150 ? Quel est l'écart avec la moyenne brute ?
+Les charges annuelles (M\$) d'une tranche sur cinq ans sont $0{,}8$ ; $0$ ; $2{,}4$ ; $0{,}5$ ; $1{,}2$, pour des expositions respectives de 100, 110, 120, 130 et 140. Quelle est la prime pure pour une exposition de 150 ? Quel est l'écart avec la moyenne brute ?
 
 ### Exercice 6.7 ⭐⭐ — Le levier de l'inflation (section 6.2.1)
 
-Quatre sinistres de 0,9 ; 1,2 ; 1,5 et 2,5 M€ traversent la tranche « 1 M€ xs 1 M€ ». Avec 5 % d'inflation par an pendant trois ans, de combien augmente le coût de la tranche ? Comparez à l'augmentation des sinistres.
+Quatre sinistres de 0,9 ; 1,2 ; 1,5 et 2,5 M\$ traversent la tranche « 1 M\$ xs 1 M\$ ». Avec 5 % d'inflation par an pendant trois ans, de combien augmente le coût de la tranche ? Comparez à l'augmentation des sinistres.
 
 ### Exercice 6.8 ⭐⭐ — Pareto et prix de tranche (section 6.2.2)
 
-Les dépassements de 1 M€ sont au nombre de 10 par an et suivent une loi de Pareto de paramètre $\alpha$ : $P(X>x\mid X>1\,\text{M€})=(10^6/x)^{\alpha}$. Calculez la charge annuelle de « 2 M€ xs 1 M€ » pour $\alpha=2{,}5$ puis $\alpha=1{,}5$. Commentez.
+Les dépassements de 1 M\$ sont au nombre de 10 par an et suivent une loi de Pareto de paramètre $\alpha$ : $P(X>x\mid X>1\,\text{M\$})=(10^6/x)^{\alpha}$. Calculez la charge annuelle de « 2 M\$ xs 1 M\$ » pour $\alpha=2{,}5$ puis $\alpha=1{,}5$. Commentez.
 
 ### Exercice 6.9 ⭐⭐ — La formule GPD (section 6.2.3)
 
-Avec $u=500\,000$, $\xi=0{,}3$, $\beta=400\,000$ et $\lambda_u=12$ par an, calculez la charge annuelle de « 1 M€ xs 1 M€ » par la formule fermée, puis par intégration numérique de la survie. Que devient le prix si $\xi$ passe à 0,5 ?
+Avec $u=500\,000$, $\xi=0{,}3$, $\beta=400\,000$ et $\lambda_u=12$ par an, calculez la charge annuelle de « 1 M\$ xs 1 M\$ » par la formule fermée, puis par intégration numérique de la survie. Que devient le prix si $\xi$ passe à 0,5 ?
 
 ### Exercice 6.10 ⭐⭐⭐ — Les intervalles bootstrap couvrent-ils la vérité ? (section 6.2.4)
 
-Rejouez 200 fois « quinze années d'observation » sous la vérité, calculez pour la tranche « 2 M€ xs 2 M€ » l'intervalle bootstrap par années, et mesurez la **part des intervalles qui contiennent la vérité**. Est-ce 95 % ?
+Rejouez 200 fois « quinze années d'observation » sous la vérité, calculez pour la tranche « 2 M\$ xs 2 M\$ » l'intervalle bootstrap par années, et mesurez la **part des intervalles qui contiennent la vérité**. Est-ce 95 % ?
 
 ### Exercice 6.11 ⭐⭐⭐ — Quote-part ou excédent de sinistre ? (section 6.3.2)
 
-Dans l'étude de l'application 6.9 (commission de 25 %), quelle part $\alpha$ de quote-part économise autant de capital que l'excédent « 1 M€ xs 1 M€ » à 35 % de chargement ? Que coûte-t-elle ? À partir de quelle commission la quote-part coûterait-elle autant que l'excédent ?
+Dans l'étude de l'application 6.9 (commission de 25 %), quelle part $\alpha$ de quote-part économise autant de capital que l'excédent « 1 M\$ xs 1 M\$ » à 35 % de chargement ? Que coûte-t-elle ? À partir de quelle commission la quote-part coûterait-elle autant que l'excédent ?
 
-### Exercice 6.12 ⭐⭐⭐ — Dimensionner un stop-loss (section 6.3.4)
+### Exercice 6.12 ⭐⭐⭐ — Dimensionner un stop-loss (section 6.3.2)
 
-Avec la portée de 10 M€ et le chargement de 40 % du livre, quelle est la **priorité la plus haute** (donc la moins chère) qui maintient la probabilité de ruine à 8 M€ sous 1 % ? Donnez le coût correspondant.
+Avec la portée de 10 M\$ et le chargement de 40 % du livre, quelle est la **priorité la plus haute** (donc la moins chère) qui maintient la probabilité de ruine à 8 M\$ sous 1 % ? Donnez le coût correspondant.
 
 ## Corrigés
 
 ### Corrigé 6.1
 
-Prime cédée $0{,}4\times10=4$ ; sinistres cédés $0{,}4\times7=2{,}8$ ; commission $0{,}3\times4=1{,}2$. **Avant** : $10-3-7=0$. **Après**, la cédante garde une prime de 6, des sinistres de $4{,}2$ et des frais de $3-1{,}2=1{,}8$ : $6-4{,}2-1{,}8=0$. Le réassureur : $4-2{,}8-1{,}2=0$. La commission couvre exactement les frais : à 70 % de sinistralité, tout le monde est à l'équilibre. Avec 8 M€ de sinistres : avant, $10-3-8=-1$ ; après, la cédante $6-4{,}8-1{,}8=-0{,}6$ et le réassureur $4-3{,}2-1{,}2=-0{,}4$ : la perte se **partage 60/40**, comme la prime.
+Prime cédée $0{,}4\times10=4$ ; sinistres cédés $0{,}4\times7=2{,}8$ ; commission $0{,}3\times4=1{,}2$. **Avant** : $10-3-7=0$. **Après**, la cédante garde une prime de 6, des sinistres de $4{,}2$ et des frais de $3-1{,}2=1{,}8$ : $6-4{,}2-1{,}8=0$. Le réassureur : $4-2{,}8-1{,}2=0$. La commission couvre exactement les frais : à 70 % de sinistralité, tout le monde est à l'équilibre. Avec 8 M\$ de sinistres : avant, $10-3-8=-1$ ; après, la cédante $6-4{,}8-1{,}8=-0{,}6$ et le réassureur $4-3{,}2-1{,}2=-0{,}4$ : la perte se **partage 60/40**, comme la prime.
 
 
 ### Corrigé 6.2
 
-Premier risque : taux de cession $\tau=1-500\,000/2\,000\,000=75\,\%$ ; sinistre cédé $0{,}75\times1{,}2=0{,}9$ M€, gardé $0{,}3$ M€ ; prime cédée $0{,}75\times20\,000=15\,000$ €. Second risque : le capital (400 000) est inférieur à la plénitude : $\tau=0$ ; rien n'est cédé, le sinistre de 300 000 € reste chez la cédante.
+Premier risque : taux de cession $\tau=1-500\,000/2\,000\,000=75\,\%$ ; sinistre cédé $0{,}75\times1{,}2=0{,}9$ M\$, gardé $0{,}3$ M\$ ; prime cédée $0{,}75\times20\,000=15\,000$ \$. Second risque : le capital (400 000) est inférieur à la plénitude : $\tau=0$ ; rien n'est cédé, le sinistre de 300 000 \$ reste chez la cédante.
 
 ### Corrigé 6.3
 
@@ -4450,17 +4452,17 @@ $\mathrm{CV}(S)=\sqrt{(1+9)/100}=0{,}316$. Avec quatre fois plus de sinistres : 
 
 ### Corrigé 6.6
 
-Facteurs $150/E_t$ : $1{,}5$ ; $1{,}364$ ; $1{,}25$ ; $1{,}154$ ; $1{,}071$. Charges ajustées : $0{,}8\times1{,}5=1{,}2$ ; $0$ ; $2{,}4\times1{,}25=3{,}0$ ; $0{,}5\times1{,}154=0{,}577$ ; $1{,}2\times1{,}071=1{,}286$. Somme $6{,}063$, **moyenne $1{,}213$ M€**. La moyenne brute vaut $4{,}9/5=0{,}98$ M€ : l'écart (+24 %) vient de l'exposition qui croît.
+Facteurs $150/E_t$ : $1{,}5$ ; $1{,}364$ ; $1{,}25$ ; $1{,}154$ ; $1{,}071$. Charges ajustées : $0{,}8\times1{,}5=1{,}2$ ; $0$ ; $2{,}4\times1{,}25=3{,}0$ ; $0{,}5\times1{,}154=0{,}577$ ; $1{,}2\times1{,}071=1{,}286$. Somme $6{,}063$, **moyenne $1{,}213$ M\$**. La moyenne brute vaut $4{,}9/5=0{,}98$ M\$ : l'écart (+24 %) vient de l'exposition qui croît.
 
 
 ### Corrigé 6.7
 
-Coefficient d'inflation : $1{,}05^3=1{,}1576$. Sinistres : $0{,}9\to1{,}042$ ; $1{,}2\to1{,}389$ ; $1{,}5\to1{,}736$ ; $2{,}5\to2{,}894$. Charges de la tranche (portée 1 M€) : avant $0+0{,}2+0{,}5+1=1{,}7$ M€ ; après $0{,}042+0{,}389+0{,}736+1=2{,}167$ M€. Le coût de la tranche monte de **27,5 %**, alors que les sinistres montent de 15,8 % : c'est l'effet de levier (le dernier sinistre était déjà plafonné, et le premier entre dans la tranche).
+Coefficient d'inflation : $1{,}05^3=1{,}1576$. Sinistres : $0{,}9\to1{,}042$ ; $1{,}2\to1{,}389$ ; $1{,}5\to1{,}736$ ; $2{,}5\to2{,}894$. Charges de la tranche (portée 1 M\$) : avant $0+0{,}2+0{,}5+1=1{,}7$ M\$ ; après $0{,}042+0{,}389+0{,}736+1=2{,}167$ M\$. Le coût de la tranche monte de **27,5 %**, alors que les sinistres montent de 15,8 % : c'est l'effet de levier (le dernier sinistre était déjà plafonné, et le premier entre dans la tranche).
 
 
 ### Corrigé 6.8
 
-Avec $\lambda_u=10$, $u=10^6$ : charge $=10\int_{10^6}^{3\times10^6}(10^6/x)^\alpha dx=10\cdot\dfrac{10^{6\alpha}}{\alpha-1}\bigl[(10^6)^{1-\alpha}-(3\cdot10^6)^{1-\alpha}\bigr]$. Pour $\alpha=2{,}5$ : 5,38 M€. Pour $\alpha=1{,}5$ : 8,45 M€, soit **1,6 fois plus** : pour une queue un peu plus lourde, le prix de la même tranche augmente de plus de moitié, d'où l'importance de $\alpha$.
+Avec $\lambda_u=10$, $u=10^6$ : charge $=10\int_{10^6}^{3\times10^6}(10^6/x)^\alpha dx=10\cdot\dfrac{10^{6\alpha}}{\alpha-1}\bigl[(10^6)^{1-\alpha}-(3\cdot10^6)^{1-\alpha}\bigr]$. Pour $\alpha=2{,}5$ : 5,38 M\$. Pour $\alpha=1{,}5$ : 8,45 M\$, soit **1,6 fois plus** : pour une queue un peu plus lourde, le prix de la même tranche augmente de plus de moitié, d'où l'importance de $\alpha$.
 
 
 ### Corrigé 6.9
@@ -4472,15 +4474,15 @@ u, beta, lam_u = 5e5, 4e5, 12
 for xi in [0.3, 0.5]:
     formule = O.prix_gpd(1e6, 1e6, u, xi, beta, lam_u)
     numerique = integrate.quad(lambda t: lam_u * (1 + xi * (t - u) / beta) ** (-1 / xi), 1e6, 2e6)[0]
-    print(f"xi = {xi} : formule {formule/1e6:.4f} M€  intégration {numerique/1e6:.4f} M€")
+    print(f"xi = {xi} : formule {formule/1e6:.4f} M$  intégration {numerique/1e6:.4f} M$")
 ```
 <!--sortie-->
 ```text
-xi = 0.3 : formule 2.0805 M€  intégration 2.0805 M€
-xi = 0.5 : formule 2.5686 M€  intégration 2.5686 M€
+xi = 0.3 : formule 2.0805 M$  intégration 2.0805 M$
+xi = 0.5 : formule 2.5686 M$  intégration 2.5686 M$
 ```
 
-Les deux calculs coïncident (2,080 M€ pour $\xi=0{,}3$) ; en passant à $\xi=0{,}5$, le prix devient 2,569 M€, soit **23 % de plus** pour un changement de 0,2 sur l'indice de queue.
+Les deux calculs coïncident (2,080 M\$ pour $\xi=0{,}3$) ; en passant à $\xi=0{,}5$, le prix devient 2,569 M\$, soit **23 % de plus** pour un changement de 0,2 sur l'indice de queue.
 
 
 ### Corrigé 6.10
@@ -4505,12 +4507,12 @@ La couverture est de 91 %, **inférieure aux 95 % annoncés** : avec quinze obse
 
 ### Corrigé 6.11
 
-Sans réassurance, $K$ est proportionnel à la part gardée : une quote-part $\alpha$ économise $\alpha K_0$. L'excédent « 1 M€ xs 1 M€ » économise 2,96 M€, d'où $\alpha^\star=21,2$ %. Le coût de la quote-part vaut $\alpha(0{,}75\,P\,-E[S])$ avec $P=E[S]/0{,}7$, soit 0,44 M€, contre 0,88 M€ pour l'excédent. La commission qui rendrait le coût de la quote-part égal à celui de l'excédent est de 20,0 % (au lieu de 25 %) : **la quote-part n'est moins chère que parce que la commission rembourse les frais**.
+En quote-part, $K$ est proportionnel à la part gardée : une quote-part $\alpha$ économise $\alpha K_0$. L'excédent « 1 M\$ xs 1 M\$ » économise 2,96 M\$, d'où $\alpha^\star=21{,}2$ %. Le coût de la quote-part vaut $\alpha(0{,}75\,P\,-E[S])$ avec $P=E[S]/0{,}7$, soit 0,44 M\$, contre 0,88 M\$ pour l'excédent. La commission qui rendrait le coût de la quote-part égal à celui de l'excédent est de 20,0 % (au lieu de 25 %) : **la quote-part n'est moins chère que parce que la commission rembourse les frais**.
 
 
 ### Corrigé 6.12
 
-On balaie la priorité d'un stop-loss de portée 10 M€ et on garde la plus haute pour laquelle la ruine reste sous 1 %.
+On balaie la priorité d'un stop-loss de portée 10 M\$ et on garde la plus haute pour laquelle la ruine reste sous 1 %.
 
 ```python
 res = []
@@ -4518,14 +4520,14 @@ for a in np.arange(34, 42, 0.5):
     rec = O.tranche(brute, a * 1e6, 10e6)
     b = bilan(rec, 1.4 * rec.mean()); res.append((a, b["cout"], b["ruine"]))
 ok = [r for r in res if r[2] < 0.01]
-print(ok[-1] if ok else "aucune priorité ne suffit")
+print("priorité %.1f M$ | coût %.3f M$ | ruine %.2f %%" % (ok[-1][0], ok[-1][1] / 1e6, 100 * ok[-1][2]) if ok else "aucune priorité ne suffit")
 ```
 <!--sortie-->
 ```text
-(np.float64(38.5), np.float64(31785.67775999999), np.float64(0.0002))
+priorité 38.5 M$ | coût 0.032 M$ | ruine 0.02 %
 ```
 
-La priorité maximale est de 38,5 M€, pour un coût de 0,032 M€ par an et une ruine de 0,02 %. Au-dessus, une partie des années où le capital de 8 M€ est consommé (charge brute au-delà de 38,9 M€) n'est plus couverte : **la priorité doit rester inférieure au point où le capital est épuisé**.
+La priorité maximale est de 38,5 M\$, pour un coût de 0,032 M\$ par an et une ruine de 0,02 %. Au-dessus, une partie des années où le capital de 8 M\$ est consommé (charge brute au-delà de 38,9 M\$) n'est plus couverte : **la priorité doit rester inférieure au point où le capital est épuisé**.
 
 
 
@@ -4555,11 +4557,11 @@ import outils_ch07 as O
 pd.set_option("display.width", 200)
 b = O.Bilan(surplus=0.10)          # bilan jouet : passif d'un portefeuille vie, actif = 110 % du passif
 c, rend, regimes, pv, mo = O.charger()
-print(f"passif : {b.L0/1e6:.1f} M€ ; actif : {b.A0/1e6:.1f} M€ ; {b.nb_contrats} contrats")
+print(f"passif : {b.L0/1e6:.1f} M$ ; actif : {b.A0/1e6:.1f} M$ ; {b.nb_contrats} contrats")
 ```
 <!--sortie-->
 ```text
-passif : 460.2 M€ ; actif : 506.2 M€ ; 16908 contrats
+passif : 460.2 M$ ; actif : 506.2 M$ ; 16908 contrats
 ```
 
 
@@ -4628,9 +4630,9 @@ print(pd.DataFrame(lignes, columns=["choc (pt)", "exact (%)", "duration (%)", "a
 **Lecture.** Pour ±0,5 point, la duration seule est presque exacte ; à 3 points, elle se trompe de plusieurs points de pourcentage, et la convexité corrige l'essentiel. L'erreur de la duration seule est **toujours dans le même sens** (elle sous-estime le prix) : c'est le signe de la convexité positive.
 
 
-Ici P = 117,06, D_mod = 8,03 et C = 80,0 ; à +3 points, l'écart entre le prix exact et l'approximation de la duration seule est de 3,23 point de pourcentage, ramené à -0,37 avec la convexité.
+Ici P = 117,06, $D_{\text{mod}}$ = 8,03 et C = 80,0 ; à +3 points, l'écart entre le prix exact et l'approximation de la duration seule est de 3,23 points de pourcentage, ramené à -0,37 avec la convexité.
 
-**Pour aller plus loin.** Refaites le calcul pour un zéro-coupon à 10 ans (D_mod = 10/1,03) : sa convexité est plus grande que celle de l'obligation à coupons de même échéance, pourquoi ?
+**Pour aller plus loin.** Refaites le calcul pour un zéro-coupon à 10 ans ($D_{\text{mod}}$ = 10/1,03) : sa convexité est plus grande que celle de l'obligation à coupons de même échéance, pourquoi ?
 
 ### Application 7.2 — Construire le passif d'un portefeuille d'assurance vie
 
@@ -4673,12 +4675,12 @@ print(pv["deces"].sum(), "décès observés ;", round(att.sum(), 1), "attendus ;
 ```python
 flux, n = O.flux_passif(pv, tab, ae)
 y = O.taux_annuels(b.c0)
-print(n, "contrats ; flux total", round(flux.sum() / 1e6, 1), "M€ ; VA", round(O.vp(flux, y) / 1e6, 1), "M€")
+print(n, "contrats ; flux total", round(flux.sum() / 1e6, 1), "M$ ; VA", round(O.vp(flux, y) / 1e6, 1), "M$")
 print("duration de Macaulay", round(O.duration_macaulay(flux, y), 2), "; modifiée", round(O.duration_modifiee(flux, y), 2))
 ```
 <!--sortie-->
 ```text
-16908 contrats ; flux total 716.4 M€ ; VA 460.2 M€
+16908 contrats ; flux total 716.4 M$ ; VA 460.2 M$
 duration de Macaulay 16.57 ; modifiée 16.18
 ```
 
@@ -4690,11 +4692,11 @@ def passif(ratio, rachat=0.0):
     f = f * (1 - rachat) ** np.arange(len(f))           # survie du contrat au rachat
     return f, O.vp(f, y), O.duration_modifiee(f, y)
 lignes = {f"A/E = {r:.2f}, rachat {100*k:.0f} %": (passif(r, k)[1] / 1e6, passif(r, k)[2]) for r, k in ((ae, 0), (0.6, 0), (1.0, 0), (ae, 0.03))}
-print(pd.DataFrame(lignes, index=["VA (M€)", "duration modifiée"]).T.round(2).to_string())
+print(pd.DataFrame(lignes, index=["VA (M$)", "duration modifiée"]).T.round(2).to_string())
 ```
 <!--sortie-->
 ```text
-                        VA (M€)  duration modifiée
+                        VA (M$)  duration modifiée
 A/E = 0.78, rachat 0 %   460.23              16.18
 A/E = 0.60, rachat 0 %   412.18              17.51
 A/E = 1.00, rachat 0 %   507.14              14.96
@@ -4704,11 +4706,11 @@ A/E = 0.78, rachat 3 %   303.70              12.58
 **Lecture.** Une mortalité plus forte avance les décès : la valeur actuelle monte et la duration baisse. Les rachats retirent les flux lointains : la duration baisse beaucoup. Une duration calculée sur un passif sans rachats **surestime** donc la sensibilité aux taux.
 
 
-Ici, A/E = 0,783 et D_mod = 16,2 ; avec A/E = 0,6 elle vaut 17,5, avec A/E = 1 15,0, et avec des rachats de 3 % par an 12,6.
+Ici, A/E = 0,783 et $D_{\text{mod}}$ = 16,2 ; avec A/E = 0,6 elle vaut 17,5, avec A/E = 1 15,0, et avec des rachats de 3 % par an 12,6.
 
 ### Application 7.3 — Apparier l'actif au passif
 
-*Sections du livre : 7.1.4.* **Objectif** : calculer l'écart de duration en euros, bâtir un portefeuille de zéro-coupons apparié, tester les conditions de Redington par revalorisation complète.
+*Sections du livre : 7.1.4.* **Objectif** : calculer l'écart de duration en dollars, bâtir un portefeuille de zéro-coupons apparié, tester les conditions de Redington par revalorisation complète.
 
 **Étape 1 — Fonctions de revalorisation.** On revalorise le passif et un portefeuille de zéro-coupons (poids par maturité, valeur initiale A₀) après un déplacement parallèle.
 
@@ -4759,31 +4761,31 @@ for m1 in (2, 3, 5, 7, 10):
             w = {m1: 1 - w2, m2: w2}
             res.append((m1, m2, min(dS(w, dy) for dy in chocs)))
 res = sorted(res, key=lambda r: -r[2])
-print(pd.DataFrame(res[:5], columns=["m1", "m2", "pire variation du surplus (M€)"]).round(2).to_string(index=False))
-print(pd.DataFrame(res[-3:], columns=["m1", "m2", "pire variation du surplus (M€)"]).round(2).to_string(index=False))
+print(pd.DataFrame(res[:5], columns=["m1", "m2", "pire variation du surplus (M$)"]).round(2).to_string(index=False))
+print(pd.DataFrame(res[-3:], columns=["m1", "m2", "pire variation du surplus (M$)"]).round(2).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- m1  m2  pire variation du surplus (M€)
+ m1  m2  pire variation du surplus (M$)
   2  30                             0.0
   2  40                             0.0
   3  40                             0.0
   5  40                             0.0
   7  40                             0.0
- m1  m2  pire variation du surplus (M€)
+ m1  m2  pire variation du surplus (M$)
   5  20                          -40.47
   7  20                          -43.52
  10  20                          -48.31
 ```
 
-**Lecture.** Les meilleures paires sont les plus **éloignées** (un haltère très court et très long) : c'est la condition de convexité de Redington (la convexité de l'actif doit entourer celle du passif). Les paires proches du passif (par exemple 10 et 20 ans, celle de l'étape 2) laissent une perte de plusieurs dizaines de M€ pour un choc de 3 points.
+**Lecture.** Les meilleures paires sont les plus **éloignées** (un haltère très court et très long) : c'est la condition de convexité de Redington (la convexité de l'actif doit dépasser celle du passif). Les paires proches du passif (par exemple 10 et 20 ans, celle de l'étape 2) laissent une perte de plusieurs dizaines de M\$ pour un choc de 3 points.
 
 
-Ici, la meilleure paire est (2 ; 30) ans, avec une pire variation de 0,00 M€ ; la moins bonne est (10 ; 20) ans, avec -48,3 M€.
+Ici, la paire (2 ; 30) ans arrive en tête, à égalité avec les quatre autres paires affichées : leur pire variation, 0,00 M\$, est celle du choc nul, donc le surplus ne baisse pour aucun des chocs essayés. La moins bonne est (10 ; 20) ans, avec -48,3 M\$.
 
 ### Application 7.4 — Chocs de courbe et durations par maturité
 
-*Sections du livre : 7.1.5, 7.1.6.* **Objectif** : lire l'exposition du passif nœud par nœud et la tester sur des chocs non parallèles, puis sur les pires mouvements de l'historique.
+*Sections du livre : 7.1.5, 7.1.7.* **Objectif** : lire l'exposition du passif nœud par nœud et la tester sur des chocs non parallèles, puis sur les pires mouvements de l'historique.
 
 **Étape 1 — Durations par maturité.** On déplace un nœud de la courbe à neuf points de 1 point de base et on mesure la variation de valeur du passif.
 
@@ -4793,7 +4795,7 @@ kr = {}
 for k, m in enumerate(noeuds):
     cc = b.c0.copy(); cc[k] += 0.0001
     kr[m] = (O.vp(b.flux, O.taux_annuels(cc)) - b.L0) / 1e3
-print(pd.Series(kr, name="Δ passif (k€) pour +1 pb").round(0).to_string())
+print(pd.Series(kr, name="Δ passif (k$) pour +1 pb").round(0).to_string())
 ```
 <!--sortie-->
 ```text
@@ -4815,13 +4817,13 @@ def dS_courbe(w, ys):
     return (val_actif(w, ys) - b.A0 - (O.vp(b.flux, ys) - b.L0)) / 1e6
 for nom, ys in (("parallèle +1", y0 + 0.01), ("pentification", O.choc_pente(y0, -0.005, 0.01)),
                 ("aplatissement", O.choc_pente(y0, 0.01, -0.005))):
-    print(f"{nom:15s} Δ surplus = {dS_courbe(w_app, ys):6.1f} M€")
+    print(f"{nom:15s} Δ surplus = {dS_courbe(w_app, ys):6.1f} M$")
 ```
 <!--sortie-->
 ```text
-parallèle +1    Δ surplus =   -2.5 M€
-pentification   Δ surplus =   -7.2 M€
-aplatissement   Δ surplus =    4.2 M€
+parallèle +1    Δ surplus =   -2.5 M$
+pentification   Δ surplus =   -7.2 M$
+aplatissement   Δ surplus =    4.2 M$
 ```
 
 **Étape 3 — Les pires mouvements de l'historique.** À partir de `courbe_taux.csv`, on calcule les variations de la courbe sur 12 mois glissants, puis on revalorise le bilan avec la variation la **pire** pour le surplus.
@@ -4834,17 +4836,17 @@ for v in var12:
     ys = O.taux_annuels(np.maximum(b.c0 + v, 0.0))
     pertes.append(dS_courbe(w_app, ys))
 i = int(np.argmin(pertes))
-print("pire variation sur 12 mois :", round(pertes[i], 1), "M€ ; variation du taux à 5 ans :", round(100 * var12[i][4], 2), "pt")
+print("pire variation sur 12 mois :", round(pertes[i], 1), "M$ ; variation du taux à 5 ans :", round(100 * var12[i][4], 2), "pt")
 ```
 <!--sortie-->
 ```text
-pire variation sur 12 mois : -11.2 M€ ; variation du taux à 5 ans : -1.28 pt
+pire variation sur 12 mois : -11.2 M$ ; variation du taux à 5 ans : -1.28 pt
 ```
 
-**Lecture.** La pentification coûte plusieurs fois plus que le parallèle de même amplitude, parce qu'elle frappe les maturités longues où le passif est concentré. Le pire mouvement sur 12 mois est une **baisse** des taux : c'est le risque identifié en 7.1.7.
+**Lecture.** La pentification coûte environ trois fois plus que le choc parallèle : l'actif (10 et 20 ans) perd autant dans les deux cas, mais le passif baisse moins, parce que ses flux proches **gagnent** en valeur quand les taux courts baissent. Le pire mouvement sur 12 mois est une **baisse** des taux : c'est le risque identifié en 7.1.7.
 
 
-Ici, le nœud 30 ans porte 373 k€ par point de base contre 111 k€ pour le nœud 10 ans ; la pentification coûte -7,2 M€ contre -2,5 M€ pour le choc parallèle ; le pire mouvement sur 12 mois coûte -11,2 M€ (taux à 5 ans : -1,28 point).
+Ici, le nœud 30 ans porte 373 k\$ par point de base contre 111 k\$ pour le nœud 10 ans ; la pentification coûte -7,2 M\$ contre -2,5 M\$ pour le choc parallèle ; le pire mouvement sur 12 mois coûte -11,2 M\$ (taux à 5 ans : -1,28 point).
 
 ### Application 7.5 — La frontière efficiente sur cinq actifs
 
@@ -4926,7 +4928,7 @@ matieres              0.000           -0.099
 Sharpe : 0.666 (positifs), 0.734 (sans contrainte)
 ```
 
-**Lecture.** Sans contrainte de signe, l'optimiseur vend à découvert des actifs au rendement estimé faible et lève de l'effet de levier sur ceux qu'il juge attractifs ; le Sharpe augmente, **sur l'historique**, au prix de poids extrêmes que personne ne tiendrait. L'interdiction de la vente à découvert est une **régularisation**.
+**Lecture.** Sans contrainte de signe, l'optimiseur vend à découvert des actifs au rendement estimé faible et lève de l'effet de levier sur ceux qu'il juge attractifs ; le Sharpe augmente, **sur l'historique**, au prix de positions à découvert (ici sur les matières premières) que beaucoup de gestionnaires n'ont pas le droit de prendre. L'interdiction de la vente à découvert est une **régularisation**.
 
 
 Ici, la variance minimale est **la même** avec ou sans contrainte de signe (4,09 % de volatilité), parce que tous les poids de la formule fermée sont positifs (1 % à 89 %). Le portefeuille tangent sans contrainte a un Sharpe de 0,73 contre 0,67 avec poids positifs, mais des poids de -10 % à 88 %.
@@ -4999,7 +5001,7 @@ Ici, la parité demande 62 % d'obligations pour une volatilité de 5,8 %, en 18 
 
 *Sections du livre : 7.2.6.* **Objectif** : mesurer l'incertitude des poids optimaux par rééchantillonnage, puis l'effet du rétrécissement selon le nombre d'actifs.
 
-**Étape 1 — Rééchantillonnage par blocs d'un an.** On tire 16 blocs de 250 jours (avec remise), on recalcule le portefeuille tangent, et on répète 100 fois.
+**Étape 1 — Rééchantillonnage par blocs d'un an.** On tire 15 blocs de 250 jours (avec remise), on recalcule le portefeuille tangent, et on répète 100 fois.
 
 ```python
 rng = np.random.default_rng(0)
@@ -5050,7 +5052,7 @@ print(pd.DataFrame(lignes, index=["empirique", "Ledoit–Wolf", "poids égaux", 
 100       1.60         0.80        11.25     0.64
 ```
 
-**Lecture.** Les poids du portefeuille tangent varient énormément d'un rééchantillon à l'autre ; ceux de la variance minimale beaucoup moins. Quand n grandit avec T = 120 fixé, la covariance empirique se dégrade (au-delà de n = T elle n'est même plus inversible) et le rétrécissement devient très utile.
+**Lecture.** Les poids du portefeuille tangent varient énormément d'un rééchantillon à l'autre ; ceux de la variance minimale beaucoup moins. Quand n grandit avec T = 120 fixé, la covariance empirique se dégrade (dès n = T, elle n'est même plus inversible) et le rétrécissement devient très utile.
 
 
 Ici, l'écart-type du poids des obligations est de 0,12 pour le tangent et de 0,01 pour la variance minimale. À n = 10, la covariance empirique et la covariance rétrécie sont proches (1,98 % et 1,98 %) ; à n = 100, l'écart est net (1,60 % contre 0,80 %).
@@ -5059,7 +5061,7 @@ Ici, l'écart-type du poids des obligations est de 0,12 pour le tangent et de 0,
 
 *Sections du livre : 7.3.* **Objectif** : mesurer le risque du surplus de plusieurs allocations, optimiser sous un budget de risque, simuler le taux de couverture, puis tester l'effet d'une corrélation entre taux et actions.
 
-**Étape 1 — Scénarios annuels.** Courbe et marchés tirés dans l'historique ; gain en euros de six instruments et variation du passif.
+**Étape 1 — Scénarios annuels.** Courbe et marchés tirés dans l'historique ; gain en dollars de six instruments et variation du passif.
 
 ```python
 dY, ann = O.tirages_annuels(b, 5000, 21)
@@ -5078,18 +5080,18 @@ apparié  sd    2.0  VaR 99,5 %    5.1  ES 99 %    5.9  S0/VaR  8.94
 marché   sd   58.2  VaR 99,5 %  134.1  ES 99 %  138.6  S0/VaR  0.34
 ```
 
-**Étape 2 — Allocation optimale sous un budget de risque.** On cherche l'allocation de gain espéré maximal dont l'écart-type du surplus est de 15 M€.
+**Étape 2 — Allocation optimale sous un budget de risque.** On cherche l'allocation de gain espéré maximal dont l'écart-type du surplus est de 15 M\$.
 
 ```python
 w_opt = O.surplus_frontiere(X, dliab, [15e6])[0]
 d_opt = X @ w_opt - dliab
 print({k: round(float(v), 2) for k, v in zip(O.NOMS_INSTR, w_opt)})
-print("gain espéré", round(d_opt.mean() / 1e6, 1), "M€ ; sd", round(d_opt.std() / 1e6, 1), "M€ ; VaR", round(O.var_es(d_opt)[0] / 1e6, 1), "M€")
+print("gain espéré", round(d_opt.mean() / 1e6, 1), "M$ ; sd", round(d_opt.std() / 1e6, 1), "M$ ; VaR", round(O.var_es(d_opt)[0] / 1e6, 1), "M$")
 ```
 <!--sortie-->
 ```text
 {'ZC 5 ans': 0.29, 'ZC 10 ans': 0.0, 'ZC 20 ans': 0.0, 'ZC 30 ans': 0.55, 'actions': 0.07, 'immobilier': 0.09}
-gain espéré 5.0 M€ ; sd 15.0 M€ ; VaR 28.4 M€
+gain espéré 5.0 M$ ; sd 15.0 M$ ; VaR 28.4 M$
 ```
 
 **Étape 3 — Taux de couverture sur dix ans.** 1 000 trajectoires, trois allocations.
@@ -5111,7 +5113,7 @@ apparié                   1.14                   0.2
 optimisé                  1.26                   6.0
 ```
 
-**Étape 4 — Et si les taux et les actions étaient corrélés ?** Les tirages sont indépendants. On impose une corrélation de rang ρ entre la variation du **niveau** de la courbe (taux à 10 ans) et le rendement des actions, en réordonnant les scénarios d'actions (copule gaussienne), puis on recalcule la VaR de l'allocation « marché ».
+**Étape 4 — Et si les taux et les actions étaient corrélés ?** Les tirages sont indépendants. On impose une corrélation ρ entre la variation du **niveau** de la courbe (taux à 10 ans) et le rendement des actions et de l'immobilier, en réordonnant leurs scénarios (copule gaussienne), puis on recalcule la VaR de l'allocation « marché ».
 
 ```python
 from scipy.stats import norm, rankdata
@@ -5126,25 +5128,25 @@ def avec_correlation(rho, seed=0):
     return O.pnl_instruments(b, dY, ann2)
 for rho in (-0.5, 0.0, 0.5):
     X2, dl2 = avec_correlation(rho)
-    print(f"corrélation {rho:+.1f} : VaR 99,5 % du portefeuille marché = {O.var_es(X2 @ w_marche - dl2)[0] / 1e6:6.1f} M€")
+    print(f"corrélation {rho:+.1f} : VaR 99,5 % du portefeuille marché = {O.var_es(X2 @ w_marche - dl2)[0] / 1e6:6.1f} M$")
 ```
 <!--sortie-->
 ```text
-corrélation -0.5 : VaR 99,5 % du portefeuille marché =  110.0 M€
-corrélation +0.0 : VaR 99,5 % du portefeuille marché =  144.8 M€
-corrélation +0.5 : VaR 99,5 % du portefeuille marché =  166.5 M€
+corrélation -0.5 : VaR 99,5 % du portefeuille marché =  110.0 M$
+corrélation +0.0 : VaR 99,5 % du portefeuille marché =  144.8 M$
+corrélation +0.5 : VaR 99,5 % du portefeuille marché =  166.5 M$
 ```
 
-**Lecture.** L'allocation « apparié » a un risque de surplus minime, la « marché » un risque très supérieur au surplus initial. Dans l'étape 4, la corrélation entre les taux et les actions change la VaR : quand elle est **positive**, les baisses de taux (qui gonflent le passif) coïncident avec des baisses d'actions, ce qui cumule les mauvaises nouvelles du passif et de l'actif ; quand elle est négative, elles se compensent. L'hypothèse d'indépendance du livre n'est donc pas neutre.
+**Lecture.** L'allocation « apparié » a un risque de surplus minime, la « marché » un risque très supérieur au surplus initial. Dans l'étape 4, la corrélation entre les taux et les actions change la VaR : quand elle est **positive**, les baisses de taux (qui gonflent le passif) coïncident avec des baisses d'actions, ce qui cumule les mauvaises nouvelles du passif et de l'actif ; quand elle est négative, elles se compensent. L'hypothèse d'indépendance du livre n'est donc pas neutre. (À ρ = 0, on ne retrouve pas exactement la VaR de l'étape 1 : le réordonnancement range actions et immobilier dans le même ordre, donc supprime la diversification entre eux.)
 
 
-Ici, le surplus initial est de 46 M€ ; la VaR de l'allocation apparié est 5,1 M€, celle de l'allocation marché 134 M€. L'allocation optimisée à 15 M€ de risque a un gain espéré de 5,0 M€ et une VaR de 28 M€. Avec une corrélation de −0,5 la VaR « marché » vaut 110 M€, avec +0,5 167 M€.
+Ici, le surplus initial est de 46 M\$ ; la VaR de l'allocation apparié est 5,1 M\$, celle de l'allocation marché 134 M\$. L'allocation optimisée à 15 M\$ de risque a un gain espéré de 5,0 M\$ et une VaR de 28 M\$. Avec une corrélation de −0,5 la VaR « marché » vaut 110 M\$, avec +0,5 167 M\$.
 
 ## Exercices
 
 ### Exercice 7.1 ⭐ — Prix et duration à la main (section 7.1.2 du livre)
 
-Une obligation de nominal 100 € à deux ans verse un coupon de 5 € par an. Le taux est 4 %. Calculez à la main son prix, sa duration de Macaulay et sa duration modifiée.
+Une obligation de nominal 100 \$ à deux ans verse un coupon de 5 \$ par an. Le taux est 4 %. Calculez à la main son prix, sa duration de Macaulay et sa duration modifiée.
 
 ### Exercice 7.2 ⭐ — Variation du prix : duration et convexité (7.1.2)
 
@@ -5154,13 +5156,13 @@ Pour l'obligation de l'exercice 7.1, calculez la convexité, puis la variation r
 
 (a) Montrez que la duration de Macaulay d'un zéro-coupon de maturité m vaut m. (b) Montrez que celle d'une perpétuité de coupon annuel c, au taux y, vaut (1 + y)/y. (c) Que vaut-elle à 2 % ? Qu'en concluez-vous pour un passif de très longue durée ?
 
-### Exercice 7.4 ⭐⭐ — L'écart de duration en euros (7.1.4)
+### Exercice 7.4 ⭐⭐ — L'écart de duration en dollars (7.1.4)
 
-Un assureur a un actif de 110 M€ et un passif de 100 M€, de duration modifiée 8 ans. (a) Quelle duration modifiée doit avoir l'actif pour que le surplus soit insensible à un déplacement parallèle des taux ? (b) Si l'on égalise les durations (8 et 8), de combien varie le surplus pour une hausse de 1 point ? Pour une baisse de 1 point ?
+Un assureur a un actif de 110 M\$ et un passif de 100 M\$, de duration modifiée 8 ans. (a) Quelle duration modifiée doit avoir l'actif pour que le surplus soit insensible à un déplacement parallèle des taux ? (b) Si l'on égalise les durations (8 et 8), de combien varie le surplus pour une hausse de 1 point ? Pour une baisse de 1 point ?
 
 ### Exercice 7.5 ⭐⭐ — Les conditions de Redington en chiffres (7.1.4)
 
-Le passif est un paiement unique de 1 000 € dans 5 ans ; le taux plat est de 5 %. On le couvre avec des zéros-coupons de maturités 3 et 7 ans. (a) Quelles valeurs investir dans chacun pour égaler la valeur actuelle **et** la duration ? (b) Vérifiez la condition de convexité. (c) Calculez à la main la variation du surplus après un déplacement du taux de +2 points et de −2 points. Interprétez.
+Le passif est un paiement unique de 1 000 \$ dans 5 ans ; le taux plat est de 5 %. On le couvre avec des zéros-coupons de maturités 3 et 7 ans. (a) Quelles valeurs investir dans chacun pour égaler la valeur actuelle **et** la duration ? (b) Vérifiez la condition de convexité. (c) Calculez à la main la variation du surplus après un déplacement du taux de +2 points et de −2 points. Interprétez.
 
 ### Exercice 7.6 ⭐ — Rendement et risque d'un portefeuille (7.2.1)
 
@@ -5188,13 +5190,13 @@ Pour l'allocation « Mixte » (80 % apparié, 14 % d'actions, 6 % d'immobilier),
 
 ### Exercice 7.12 ⭐⭐ — Échéancier de refixation d'une banque (7.1.5, 7.1.6)
 
-Reprenez l'échéancier du livre (actifs 200, 150, 400, 250 M€ ; passifs 430, 250, 170, 100 M€ ; parts de l'année restante 0,875, 0,375, 0, 0). (a) Calculez la variation de marge nette d'intérêt pour −1 point et +1 point. (b) Quel montant supplémentaire d'actif à taux variable (tranche « moins de 3 mois ») annule la sensibilité à un déplacement parallèle ? (c) Quel est l'effet, pour cette banque, d'une pentification (taux courts +0,5 point, longs +1,5 point, la tranche « 3 à 12 mois » à +1 point) ?
+Reprenez l'échéancier du livre (actifs 200, 150, 400, 250 M\$ ; passifs 430, 250, 170, 100 M\$ ; parts de l'année restante 0,875, 0,375, 0, 0). (a) Calculez la variation de marge nette d'intérêt pour −1 point et +1 point. (b) Quel montant supplémentaire d'actif à taux variable (tranche « moins de 3 mois ») annule la sensibilité à un déplacement parallèle ? (c) Quel est l'effet, pour cette banque, d'une pentification (taux courts +0,5 point, longs +1,5 point, la tranche « 3 à 12 mois » à +1 point) ?
 
 ## Corrigés
 
 ### Corrigé 7.1
 
-Flux : 5 à t = 1, 105 à t = 2. Valeurs actuelles : 5/1,04 = 4,8077 et 105/1,04² = 97,0784, donc **P = 101,8861 €**. Duration de Macaulay : (1 × 4,8077 + 2 × 97,0784)/101,8861 = 198,9645/101,8861 ≈ **1,953 an**. Duration modifiée : 1,953/1,04 ≈ **1,878**.
+Flux : 5 à t = 1, 105 à t = 2. Valeurs actuelles : 5/1,04 = 4,8077 et 105/1,04² = 97,0784, donc **P = 101,8861 \$**. Duration de Macaulay : (1 × 4,8077 + 2 × 97,0784)/101,8861 = 198,9645/101,8861 ≈ **1,953 an**. Duration modifiée : 1,953/1,04 ≈ **1,878**.
 
 ```python
 f = np.array([5.0, 105.0]); t = np.array([1, 2]); va = f / 1.04 ** t
@@ -5212,7 +5214,7 @@ Convexité : C = Σ t(t+1)·VA / ((1+y)² P) = (2 × 4,8077 + 6 × 97,0784)/(1,0
 
 - **duration seule** : −1,878 × 0,01 = −1,878 % ;
 - **avec la convexité** : −1,878 % + ½ × 5,373 × 0,0001 = −1,851 % ;
-- **exact** : à 5 %, le prix vaut 5/1,05 + 105/1,05² = 100 €, soit 100/101,8861 − 1 = **−1,851 %**.
+- **exact** : à 5 %, le prix vaut 5/1,05 + 105/1,05² = 100 \$, soit 100/101,8861 − 1 = **−1,851 %**.
 
 À deux ans, la convexité suffit à retrouver le résultat exact au millième de point.
 
@@ -5229,7 +5231,7 @@ print(round(C, 3), round(-D_mod * 0.01, 5), round(-D_mod * 0.01 + 0.5 * C * 0.01
 
 ### Corrigé 7.3
 
-(a) Un seul flux F à la date m : D = m · F v^m / (F v^m) = m. (b) Avec v = 1/(1+y), P = c Σ v^t = c/y et Σ t v^t = v/(1−v)² = (1+y)/y². Donc D = c (1+y)/y² ÷ (c/y) = **(1+y)/y**. (c) À 2 % : 1,02/0,02 = **51 ans**. Un engagement qui n'a pas de terme (rente viagère, contrat vie entière) a une duration de plusieurs dizaines d'années quand les taux sont bas : une variation d'un point des taux modifie sa valeur de plus de 50 %. C'est ce qui rend le risque de taux des assureurs vie si sensible.
+(a) Un seul flux F à la date m : D = m · F v^m / (F v^m) = m. (b) Avec v = 1/(1+y), P = c Σ v^t = c/y et Σ t v^t = v/(1−v)² = (1+y)/y². Donc D = c (1+y)/y² ÷ (c/y) = **(1+y)/y**. (c) À 2 % : 1,02/0,02 = **51 ans**. Un engagement qui n'a pas de terme (rente viagère, contrat vie entière) peut avoir une duration très longue quand les taux sont bas : pour la perpétuité, une baisse d'un point (de 2 % à 1 %) **double** la valeur, une hausse d'un point lui en fait perdre un tiers. C'est ce qui rend le risque de taux des assureurs vie si sensible.
 
 ```python
 y = 0.02
@@ -5244,7 +5246,7 @@ print(round((t * va).sum() / va.sum(), 3), round((1 + y) / y, 3))
 
 ### Corrigé 7.4
 
-(a) D_A = D_L × L/A = 8 × 100/110 = **7,27 ans**. (b) Avec D_A = D_L = 8 : ΔA ≈ −8 × 110 × 0,01 = −8,8 M€ et ΔL ≈ −8 × 100 × 0,01 = −8,0 M€, donc ΔS ≈ **−0,8 M€** pour +1 point, et **+0,8 M€** pour −1 point (à l'ordre un). L'égalité des durations laisse une sensibilité de 0,8 M€ par point, soit 10 % de la sensibilité du passif.
+(a) $D_A$ = $D_L$ × L/A = 8 × 100/110 = **7,27 ans**. (b) Avec $D_A$ = $D_L$ = 8 : ΔA ≈ −8 × 110 × 0,01 = −8,8 M\$ et ΔL ≈ −8 × 100 × 0,01 = −8,0 M\$, donc ΔS ≈ **−0,8 M\$** pour +1 point, et **+0,8 M\$** pour −1 point (à l'ordre un). L'égalité des durations laisse une sensibilité de 0,8 M\$ par point, soit 10 % de la sensibilité du passif.
 
 ```python
 A, L, D = 110.0, 100.0, 8.0
@@ -5257,7 +5259,7 @@ print(round(D * L / A, 3), round(-D * A * 0.01 + D * L * 0.01, 3))
 
 ### Corrigé 7.5
 
-(a) VA du passif : 1 000/1,05⁵ = 783,53 €. Duration modifiée du passif : 5/1,05 = 4,762. Pour des zéros-coupons, la duration modifiée d'un titre de maturité m vaut m/1,05 : avec des valeurs x₃ et x₇, x₃ + x₇ = 783,53 et (3x₃ + 7x₇)/1,05 = 4,762 × 783,53, d'où 3x₃ + 7x₇ = 3 917,6 ; avec x₃ = 783,53 − x₇ : 2 350,6 + 4x₇ = 3 917,6, soit x₇ = 391,76 et x₃ = 391,76 : **moitié-moitié**. (b) Convexité : zéro-coupon de maturité m : m(m+1)/1,05² ; pour 3 et 7 ans : 10,884 et 50,794, moyenne à poids égaux 30,839 ; pour le passif, 5 × 6/1,05² = 27,211. L'actif est **plus convexe** : la condition (iii) est satisfaite. (c) Valeur de l'actif : x₃ (1,05/(1,05+Δy))³ + x₇ (1,05/(1,05+Δy))⁷, valeur du passif : 1 000/(1,05+Δy)⁵ — voir le code. Le surplus **augmente** dans les deux sens (+0,51 € pour +2 points et +0,64 € pour −2 points sur un passif de 783 €) : c'est exactement ce que promet Redington.
+(a) VA du passif : 1 000/1,05⁵ = 783,53 \$. Duration modifiée du passif : 5/1,05 = 4,762. Pour des zéros-coupons, la duration modifiée d'un titre de maturité m vaut m/1,05 : avec des valeurs x₃ et x₇, x₃ + x₇ = 783,53 et (3x₃ + 7x₇)/1,05 = 4,762 × 783,53, d'où 3x₃ + 7x₇ = 3 917,6 ; avec x₃ = 783,53 − x₇ : 2 350,6 + 4x₇ = 3 917,6, soit x₇ = 391,76 et x₃ = 391,76 : **moitié-moitié**. (b) Convexité : zéro-coupon de maturité m : m(m+1)/1,05² ; pour 3 et 7 ans : 10,884 et 50,794, moyenne à poids égaux 30,839 ; pour le passif, 5 × 6/1,05² = 27,211. L'actif est **plus convexe** : la condition (iii) est satisfaite. (c) Valeur de l'actif : x₃ (1,05/(1,05+Δy))³ + x₇ (1,05/(1,05+Δy))⁷, valeur du passif : 1 000/(1,05+Δy)⁵ — voir le code. Le surplus **augmente** dans les deux sens (+0,51 \$ pour +2 points et +0,64 \$ pour −2 points sur un passif de 784 \$) : c'est exactement ce que promet Redington.
 
 ```python
 y, dy = 0.05, 0.02
@@ -5266,12 +5268,12 @@ x3 = x7 = L0 / 2
 for d_ in (-dy, dy):
     A1 = x3 * ((1 + y) / (1 + y + d_)) ** 3 + x7 * ((1 + y) / (1 + y + d_)) ** 7
     L1 = 1000 / (1 + y + d_) ** 5
-    print(f"Δy = {d_:+.2f} : ΔS = {A1 - L1:+.3f} €")
+    print(f"Δy = {d_:+.2f} : ΔS = {A1 - L1:+.3f} $")
 ```
 <!--sortie-->
 ```text
-Δy = -0.02 : ΔS = +0.638 €
-Δy = +0.02 : ΔS = +0.508 €
+Δy = -0.02 : ΔS = +0.638 $
+Δy = +0.02 : ΔS = +0.508 $
 ```
 
 
@@ -5369,22 +5371,22 @@ for N in (500, 2000, 8000):
         X_, dl_ = O.pnl_instruments(b, dY_, ann_)
         v.append(O.var_es(X_ @ w_mix - dl_)[0] / 1e6)
     lignes[N] = [np.mean(v), np.std(v)]
-print(pd.DataFrame(lignes, index=["VaR moyenne (M€)", "écart-type (M€)"]).T.round(2).to_string())
+print(pd.DataFrame(lignes, index=["VaR moyenne (M$)", "écart-type (M$)"]).T.round(2).to_string())
 ```
 <!--sortie-->
 ```text
-      VaR moyenne (M€)  écart-type (M€)
+      VaR moyenne (M$)  écart-type (M$)
 500              38.87             3.65
 2000             39.81             1.74
 8000             40.33             0.59
 ```
 
 
-Résultat : l'écart-type de l'estimation passe de 3,65 M€ (N = 500) à 0,59 M€ (N = 8 000) pour une VaR de l'ordre de 40 M€.
+Résultat : l'écart-type de l'estimation passe de 3,65 M\$ (N = 500) à 0,59 M\$ (N = 8 000) pour une VaR de l'ordre de 40 M\$.
 
 ### Corrigé 7.12
 
-(a) ΔMNI = Σ écart_i × part_i × Δy : pour +1 point, (−230 × 0,875 − 100 × 0,375) × 0,01 = **−2,39 M€** ; pour −1 point, **+2,39 M€**. (b) Un actif à taux variable de montant x dans la tranche « moins de 3 mois » ajoute x × 0,875 × 0,01 : pour annuler −2,39, x = 2,3875/(0,875 × 0,01) = **272,9 M€**. (Dans la pratique, on utilise un swap de taux plutôt qu'un actif au bilan.) (c) Chocs par tranche : +0,5 point (moins de 3 mois), +1 point (3 à 12 mois) : ΔMNI = −230 × 0,875 × 0,005 − 100 × 0,375 × 0,01 = −1,006 − 0,375 = **−1,38 M€** ; les taux longs (+1,5 point) n'affectent pas la marge de l'année (ils concernent des tranches qui ne se refixent pas dans l'année) mais affecteraient la valeur économique.
+(a) ΔMNI = Σ écart_i × part_i × Δy : pour +1 point, (−230 × 0,875 − 100 × 0,375) × 0,01 = **−2,39 M\$** ; pour −1 point, **+2,39 M\$**. (b) Un actif à taux variable de montant x dans la tranche « moins de 3 mois » ajoute x × 0,875 × 0,01 : pour annuler −2,39, x = 2,3875/(0,875 × 0,01) = **272,9 M\$**. (Dans la pratique, on utilise un swap de taux plutôt qu'un actif au bilan.) (c) Chocs par tranche : +0,5 point (moins de 3 mois), +1 point (3 à 12 mois) : ΔMNI = −230 × 0,875 × 0,005 − 100 × 0,375 × 0,01 = −1,006 − 0,375 = **−1,38 M\$** ; les taux longs (+1,5 point) n'affectent pas la marge de l'année (ils concernent des tranches qui ne se refixent pas dans l'année) mais affecteraient la valeur économique.
 
 ```python
 ecart = np.array([200 - 430, 150 - 250, 400 - 170, 250 - 100]); part = np.array([0.875, 0.375, 0, 0])
@@ -5538,7 +5540,7 @@ puissance                             1.058
 
 ### P.4 Étape 3 : la sévérité et les gros sinistres
 
-Un sinistre coûte en moyenne quelques milliers d'euros, mais certains sinistres corporels coûtent plusieurs centaines de milliers : la moyenne est **tirée par la queue**. On sépare donc le coût en deux : une partie **écrêtée** à 100 000 €, que l'on modélise, et la partie **au-delà**, que l'on mutualise par un **coefficient de gros sinistres** unique (livre, 2.1 et 6.2). Regardons d'abord comment la queue se comporte d'une année à l'autre.
+Un sinistre coûte en moyenne quelques milliers de dollars, mais certains sinistres corporels coûtent plusieurs centaines de milliers : la moyenne est **tirée par la queue**. On sépare donc le coût en deux : une partie **écrêtée** à 100 000 \$, que l'on modélise, et la partie **au-delà**, que l'on mutualise par un **coefficient de gros sinistres** unique (livre, 2.1 et 6.2). Regardons d'abord comment la queue se comporte d'une année à l'autre.
 
 ```python
 SEUIL = 100_000
@@ -5558,7 +5560,7 @@ annee
 2024        2136    28                    84.8
 ```
 
-Le **nombre** de gros sinistres est stable, mais leur **coût total** varie du simple au triple : la queue est volatile, et c'est ce qui rend la sévérité difficile à estimer.
+Le **nombre** de gros sinistres est stable, mais leur **coût par année-police** varie presque du simple au triple : la queue est volatile, et c'est ce qui rend la sévérité difficile à estimer.
 
 On ramène aussi les montants à un **niveau de prix commun** : les coûts augmentent avec le temps, donc un sinistre de 2022 coûte « moins cher » qu'un sinistre de 2024. Peut-on estimer cette **tendance** sur les années d'ajustement ? Essayons, sans toucher à 2024.
 
@@ -5633,19 +5635,19 @@ charge écrêtée par année-police : prévue 364.1 | réelle 342.7
 charge totale par année-police : prévue 591.3 | réelle 427.5
 ```
 
-**Lecture.** Sur la partie écrêtée, la prévision est proche du réel : 364 € prévus contre 343 € par année-police, soit un écart de 6 %. La charge **totale** est beaucoup plus éloignée (591 € prévus contre 428 €) pour une seule raison : en 2024, les gros sinistres ont coûté 85 € par année-police alors que les deux années précédentes en avaient coûté 187 et 240. Ce n'est pas une erreur de modèle, c'est la **volatilité de la queue** : un seul exercice de validation ne permet pas de juger le coefficient de gros sinistres.
+**Lecture.** Sur la partie écrêtée, la prévision est proche du réel : 364 \$ prévus contre 343 \$ par année-police, soit un écart de 6 %. La charge **totale** est beaucoup plus éloignée (591 \$ prévus contre 428 \$) pour une seule raison : en 2024, les gros sinistres ont coûté 85 \$ par année-police alors que les deux années précédentes en avaient coûté 187 et 240. Ce n'est pas une erreur de modèle, c'est la **volatilité de la queue** : un seul exercice de validation ne permet pas de juger le coefficient de gros sinistres.
 
-On juge ensuite le **classement** de la partie écrêtée : on trie les polices par prime pure, on regroupe en déciles d'exposition et on compare la charge réelle à la charge prévue (courbe de lift), puis on résume par un **coefficient de Gini** de la courbe de Lorenz ordonnée (livre, 2.2).
+On juge ensuite le **classement** de la partie écrêtée : on trie les polices par prime pure **annuelle** (la prime divisée par l'exposition : sinon on classerait surtout les durées de contrat), on regroupe en déciles d'exposition et on compare la charge réelle à la charge prévue (courbe de lift), puis on résume par un **coefficient de Gini** de la courbe de Lorenz ordonnée (livre, 2.2).
 
 ```python
 def table_deciles(df, score, reel, k=10):
-    d = df.sort_values(score).copy()
+    d = df.assign(taux=df[score] / df["exposition"]).sort_values("taux")      # on trie par prime annuelle
     d["decile"] = np.minimum((d["exposition"].cumsum() / d["exposition"].sum() * k).astype(int), k - 1) + 1
     t = d.groupby("decile").agg(expo=("exposition", "sum"), prevue=(score, "sum"), reelle=(reel, "sum"))
     return t.assign(ratio=t["reelle"] / t["prevue"])
 
 def gini_lorenz(df, score, reel):
-    d = df.sort_values(score)
+    d = df.assign(taux=df[score] / df["exposition"]).sort_values("taux")
     x = np.r_[0, (d["exposition"].cumsum() / d["exposition"].sum()).values]
     y = np.r_[0, (d[reel].cumsum() / d[reel].sum()).values]
     return 1 - 2 * np.trapezoid(y, x)
@@ -5656,13 +5658,13 @@ print("Gini de la prime écrêtée (2024) :", round(gini_lorenz(test, "prime_ecr
 ```
 <!--sortie-->
 ```text
-{1: 1.13, 2: 0.97, 3: 1.15, 4: 0.89, 5: 1.0, 6: 0.76, 7: 0.77, 8: 0.85, 9: 1.1, 10: 0.89}
-Gini de la prime écrêtée (2024) : 0.123
+{1: 0.84, 2: 0.98, 3: 0.94, 4: 1.05, 5: 0.91, 6: 1.0, 7: 0.95, 8: 0.86, 9: 0.96, 10: 0.93}
+Gini de la prime écrêtée (2024) : 0.173
 ```
 
-**Lecture.** Le Gini de 0,12 est modeste, et c'est normal : une charge de sinistres est dominée par le **hasard** (94 % des polices n'ont aucun sinistre dans l'année) : le signal à classer est faible devant le bruit. Les rapports réel/prévu par décile s'écartent de 1 de moins de 25 % ; ces écarts sont **du même ordre** que le bruit simulé ci-dessous.
+**Lecture.** Le Gini de 0,17 est modeste, et c'est normal : une charge de sinistres est dominée par le **hasard** (94,5 % des polices n'ont aucun sinistre dans l'année) : le signal à classer est faible devant le bruit. Les rapports réel/prévu par décile s'écartent de 1 d'au plus 16 % ; ces écarts ne dépassent pas le bruit simulé ci-dessous.
 
-Un décile est un petit échantillon (≈ 200 sinistres) : le rapport réel/prévu y fluctue de **plus ou moins 20 %** autour de 1 par pur hasard. Pour savoir si l'écart est du bruit, on le **simule** : on rejoue 300 fois la charge de chaque décile avec les coûts observés et la fréquence prévue (livre, 2.2).
+Un décile est un petit échantillon (de 140 à 350 sinistres environ) : le rapport réel/prévu y fluctue de **plus ou moins 20 %** autour de 1 par pur hasard. Pour savoir si l'écart est du bruit, on le **simule** : on rejoue 300 fois la charge de chaque décile avec les coûts observés et la fréquence prévue (livre, 2.2).
 
 ```python
 rng0 = np.random.default_rng(7)
@@ -5676,10 +5678,10 @@ print("écart relatif typique dû au hasard, par décile :", np.round(sim, 2))
 ```
 <!--sortie-->
 ```text
-écart relatif typique dû au hasard, par décile : [0.22 0.23 0.21 0.23 0.21 0.19 0.2  0.19 0.17 0.15]
+écart relatif typique dû au hasard, par décile : [0.25 0.23 0.22 0.22 0.22 0.2  0.2  0.18 0.16 0.15]
 ```
 
-Le bruit typique d'un décile va de **15 à 23 %** : les écarts observés au tableau précédent sont donc **compatibles avec le hasard**. Un tarif ne se juge pas décile par décile sur une année ; on regarde le classement global (Gini), la calibration d'ensemble et la tendance sur plusieurs années.
+Le bruit typique d'un décile va de **15 à 25 %** : les écarts observés au tableau précédent sont donc **compatibles avec le hasard**. Un tarif ne se juge pas décile par décile sur une année ; on regarde le classement global (Gini), la calibration d'ensemble et la tendance sur plusieurs années.
 
 On compare enfin à une **référence plus flexible**, un boosting de gradient à perte de Poisson sur la seule fréquence (volume III, section 2.4), pour vérifier que le GLM ne laisse pas de signal sur la table.
 
@@ -5699,10 +5701,10 @@ print("Gini de la fréquence (2024) : GLM", round(gini_lorenz(test, "freq_glm", 
 <!--sortie-->
 ```text
 déviance test Poisson : GLM 12056 | boosting 12073
-Gini de la fréquence (2024) : GLM 0.125 | boosting 0.113
+Gini de la fréquence (2024) : GLM 0.152 | boosting 0.143
 ```
 
-**Lecture.** Le boosting ne fait pas mieux que le GLM (déviance 12 073 contre 12 056, Gini 0,113 contre 0,125) : il n'y a **pas de signal oublié** par le tarif, et le GLM garde l'avantage de la **lisibilité**. C'est le résultat attendu ici : la vérité programmée est log-linéaire.
+**Lecture.** Le boosting ne fait pas mieux que le GLM (déviance 12 073 contre 12 056, Gini 0,143 contre 0,152) : il n'y a **pas de signal oublié** par le tarif, et le GLM garde l'avantage de la **lisibilité**. C'est le résultat attendu ici : la vérité programmée est log-linéaire.
 
 ### P.6 Étape 5 : du modèle au tarif
 
@@ -5723,7 +5725,7 @@ ratio sinistres/primes visé : 0.72 | réalisé 2024 hors gros sinistres : 0.678
 prime annualisée : min 351 | médiane 747 | max 3289 | rapport max/min 9.4
 ```
 
-**Lecture.** Hors gros sinistres, le ratio réalisé (0,68) est proche de la cible de 0,72 (l'écart reflète les 6 % de la partie écrêtée). Avec les gros sinistres, il tombe à 0,52, pour la raison déjà vue : 2024 a été une bonne année pour la queue. Les primes annualisées vont de 351 € à 3 289 € (médiane 747 €) : un rapport de 9,4 entre la plus chère et la moins chère, un écart que la direction commerciale devra juger acceptable.
+**Lecture.** Hors gros sinistres, le ratio réalisé (0,68) est proche de la cible de 0,72 (l'écart reflète les 6 % de la partie écrêtée). Avec les gros sinistres, il tombe à 0,52, pour la raison déjà vue : 2024 a été une bonne année pour la queue. Les primes annualisées vont de 351 \$ à 3 289 \$ (médiane 747 \$) : un rapport de 9,4 entre la plus chère et la moins chère, un écart que la direction commerciale devra juger acceptable.
 
 Un tarif se publie en **coefficients arrondis** : chaque modalité reçoit un multiplicateur par rapport à la modalité de référence, arrondi à deux décimales, puis on rebalance la prime de base pour que le **total des primes reste inchangé**.
 
@@ -5743,7 +5745,7 @@ coefficients (extraits) : {'C(zone)[T.Zone F]': 1.54, 'C(usage)[T.professionnel]
 
 ### P.7 Étape 6 : robustesse et capital
 
-Une prime **moyenne** suffisante ne dit pas ce qui arrive **une mauvaise année**. On simule la charge annuelle du portefeuille 2025 (à même exposition qu'en 2024) : le nombre de sinistres est **binomial négatif**, dont la variance additionne trois sources (le hasard de Poisson, l'hétérogénéité non observée entre polices — variance 0,4, vérité programmée — et un **choc commun** de 5 % qui touche toutes les polices à la fois, hypothèse), le coût de chaque sinistre est tiré dans les coûts observés remis au **niveau de prix 2025** (livre, 2.1 ; modèle collectif). On compare deux situations : **sans réassurance**, et avec un **traité en excédent de sinistre** qui prend en charge, pour chaque sinistre, la part au-delà de 250 000 € contre une prime égale à 135 % de l'espérance cédée (chargement d'exemple, livre 6.2 et 6.3).
+Une prime **moyenne** suffisante ne dit pas ce qui arrive **une mauvaise année**. On simule la charge annuelle du portefeuille 2025 (à même exposition qu'en 2024) : le nombre de sinistres est **binomial négatif**, dont la variance additionne trois sources (le hasard de Poisson, l'hétérogénéité non observée entre polices — variance 0,4, vérité programmée — et un **choc commun** de 5 % qui touche toutes les polices à la fois, hypothèse), le coût de chaque sinistre est tiré dans les coûts observés remis au **niveau de prix 2025** (livre, 2.1 ; modèle collectif). On compare deux situations : **sans réassurance**, et avec un **traité en excédent de sinistre** qui prend en charge, pour chaque sinistre, la part au-delà de 250 000 \$ contre une prime égale à 135 % de l'espérance cédée (chargement d'exemple, livre 6.2 et 6.3).
 
 ```python
 rng = np.random.default_rng(2025)
@@ -5767,16 +5769,16 @@ def simuler(freq_mult=1.0, infl_extra=0.0, n_sim=3000, seed=11):
 
 brut, net = simuler()
 for nom, ch in [("sans réassurance", brut), ("avec excédent de sinistre", net)]:
-    print(f"{nom:27s} moyenne {ch.mean()/1e6:5.2f} M€ | quantile 99,5 % {np.quantile(ch, 0.995)/1e6:5.2f} M€ | capital (99,5 % - moyenne) {(np.quantile(ch, 0.995) - ch.mean())/1e6:5.2f} M€")
+    print(f"{nom:27s} moyenne {ch.mean()/1e6:5.2f} M$ | quantile 99,5 % {np.quantile(ch, 0.995)/1e6:5.2f} M$ | capital (99,5 % - moyenne) {(np.quantile(ch, 0.995) - ch.mean())/1e6:5.2f} M$")
 ```
 <!--sortie-->
 ```text
 nombre de sinistres 2025 : moyenne 2109 | écart-type 115 | dont Poisson seul 46
-sans réassurance            moyenne 17.57 M€ | quantile 99,5 % 25.60 M€ | capital (99,5 % - moyenne)  8.03 M€
-avec excédent de sinistre   moyenne 18.79 M€ | quantile 99,5 % 22.29 M€ | capital (99,5 % - moyenne)  3.50 M€
+sans réassurance            moyenne 17.57 M$ | quantile 99,5 % 25.60 M$ | capital (99,5 % - moyenne)  8.03 M$
+avec excédent de sinistre   moyenne 18.79 M$ | quantile 99,5 % 22.29 M$ | capital (99,5 % - moyenne)  3.50 M$
 ```
 
-**Lecture.** Au quantile 99,5 %, la charge annuelle est d'environ 25,6 M€ pour une moyenne de 17,6 M€ : le **capital de risque** (différence) est de 8,0 M€ sans réassurance et de 3,5 M€ avec le traité en excédent de sinistre, qui coûte environ 1,2 M€ de plus en moyenne (la prime de réassurance, chargée à 135 %). Le traité **stabilise** : il réduit le capital de plus de moitié pour un surcoût moyen d'environ 7 %.
+**Lecture.** Au quantile 99,5 %, la charge annuelle est d'environ 25,6 M\$ pour une moyenne de 17,6 M\$ : le **capital de risque** (différence) est de 8,0 M\$ sans réassurance et de 3,5 M\$ avec le traité en excédent de sinistre, qui coûte environ 1,2 M\$ de plus en moyenne (la prime de réassurance, chargée à 135 %). Le traité **stabilise** : il réduit le capital de plus de moitié pour un surcoût moyen d'environ 7 %.
 
 Puis on **dégrade** les hypothèses : inflation de la sévérité plus forte de 6 points, fréquence plus élevée de 15 %. On compare les ratios sinistres/primes (charge nette de réassurance) obtenus, en moyenne et au quantile 99,5 %.
 
@@ -5795,7 +5797,7 @@ les deux           S/P net moyen 0.891 | S/P net au quantile 99,5 % 1.049 | sans
 
 **Lecture.** Dans le scénario central, la charge nette moyenne représente 69 % des primes et 81 % au quantile 99,5 %. Si l'inflation est plus forte de 6 points **et** la fréquence plus élevée de 15 %, le ratio moyen monte à 89 % et dépasse 100 % au quantile 99,5 % (105 % avec le traité, 119 % sans) : la mutuelle perd de l'argent les mauvaises années. Ces scénarios ne sont **pas des prévisions** : ils montrent quelles hypothèses pèsent le plus, ici la fréquence (+15 %) un peu plus que l'inflation (+6 points).
 
-> ⚠️ **Attention.** Le capital de la queue dépend **entièrement** de l'ajustement de la queue. Avec une trentaine de gros sinistres par an et une loi à variance quasi infinie, la mauvaise année simulée ne reflète que les gros sinistres observés ; un autre échantillon donnerait un autre quantile. C'est ce que la réassurance achète : de la **stabilité**, et la possibilité de **borner** ce que l'on ne sait pas mesurer.
+> ⚠️ **Attention.** Le capital de la queue dépend **entièrement** de l'ajustement de la queue. Avec une trentaine de gros sinistres par an et une loi à variance infinie, la mauvaise année simulée ne reflète que les gros sinistres observés ; un autre échantillon donnerait un autre quantile. C'est ce que la réassurance achète : de la **stabilité**, et la possibilité de **borner** ce que l'on ne sait pas mesurer.
 
 ### P.8 Étape 7 : les notes réglementaires
 
@@ -5883,9 +5885,9 @@ OK   PSI de chaque variable < 0,10
 Décision : GO pour le tarif 2025
 ```
 
-**Lecture.** Les sept critères sont satisfaits : décision **GO**. Notez ce que la décision ne dit pas : elle ne dit pas que le tarif est « juste », elle dit qu'il satisfait des critères fixés **à l'avance**. Notez aussi que le ratio 2024 « avec gros sinistres » (0,52) est bas **par chance** (la queue a été clémente), et que le critère de la queue est satisfait même sans traité (0,93), mais avec un capital plus de deux fois plus élevé (8,0 contre 3,5 M€).
+**Lecture.** Les sept critères sont satisfaits : décision **GO**. Notez ce que la décision ne dit pas : elle ne dit pas que le tarif est « juste », elle dit qu'il satisfait des critères fixés **à l'avance**. Notez aussi que le ratio 2024 « avec gros sinistres » (0,52) est bas **par chance** (la queue a été clémente), et que le critère de la queue est satisfait même sans traité (0,93), mais avec un capital plus de deux fois plus élevé (8,0 contre 3,5 M\$).
 
-**Ce que dit la vérité programmée.** Fréquence : le modèle a retrouvé les effets d'âge, de zone, d'usage, de bonus-malus (à l'incertitude près) ; sévérité : les vrais effets (puissance, zone) sont minuscules, ce qui justifie la sévérité mutualisée ; inflation : 4 % par an, que deux années de données ne permettaient pas d'estimer ; queue : le coefficient de gros sinistres est volatil parce que la queue de Pareto simulée a une variance quasi infinie. Dans une étude réelle, on ne dispose pas de cette vérité : seuls les contrôles hors période et les scénarios nous protègent.
+**Ce que dit la vérité programmée.** Fréquence : le modèle a retrouvé les effets d'âge, de zone, d'usage, de bonus-malus (à l'incertitude près) ; sévérité : les vrais effets (puissance, zone) ne portent que sur les sinistres matériels et se perdent dans le bruit des sinistres corporels, ce qui justifie ici la sévérité mutualisée ; inflation : 4 % par an, que deux années de données ne permettaient pas d'estimer ; queue : le coefficient de gros sinistres est volatil parce que la queue de Pareto simulée a une variance infinie. Dans une étude réelle, on ne dispose pas de cette vérité : seuls les contrôles hors période et les scénarios nous protègent.
 
 > ✅ **À retenir.** Un tarif n'est pas une prédiction : c'est une **décision** (un prix) prise sous incertitude et défendue par un dossier. La qualité d'un modèle de tarification se juge sur trois plans à la fois : **classer** les risques, **équilibrer** le total, **résister** au mauvais scénario.
 
@@ -5893,7 +5895,7 @@ Décision : GO pour le tarif 2025
 
 - **Données simulées.** La fréquence, la sévérité et l'inflation obéissent à des lois simples ; la réalité apporte des ruptures (sinistres de masse, changements de comportement, fraude) que ce jeu ne contient pas.
 - **Une seule branche.** Aucun lien avec les autres produits de la mutuelle, la réassurance (chapitre 6) ou la solvabilité complète (4.2) : le « capital de risque » de P.7 est un indicateur, pas un SCR.
-- **Sévérité peu précise.** Quelques milliers de sinistres, des gros sinistres rares : l'écrêtement à 100 000 € est un choix que l'on devrait revalider chaque année.
+- **Sévérité peu précise.** Quelques milliers de sinistres, des gros sinistres rares : l'écrêtement à 100 000 \$ est un choix que l'on devrait revalider chaque année.
 - **Inflation supposée constante.** L'indexation de P.7 est une hypothèse, pas une prévision.
 - **Équité non étudiée en détail.** On a vérifié l'absence de variable protégée et mesuré des corrélations ; un audit d'équité complet demande des données sur les groupes concernés (volume III, section 5.4).
 
@@ -5909,11 +5911,12 @@ from sklearn.metrics import roc_auc_score, roc_curve
 cr = pd.read_csv("donnees/credits_conso.csv")
 cr["revenu_manquant"] = cr["revenu_annuel"].isna().astype(int)
 cr["emploi_manquant"] = cr["anciennete_emploi"].isna().astype(int)
-cr = cr.fillna({"revenu_annuel": cr["revenu_annuel"].median(), "anciennete_emploi": cr["anciennete_emploi"].median()})
 cr["age_u"] = (cr["age"] - 47) ** 2 / 100
 cr["dti_coude"] = np.maximum(0, cr["taux_endettement"] - 0.5)
 X = pd.concat([cr.drop(columns=["id_credit", "defaut_12m", "logement", "objet"]), pd.get_dummies(cr[["logement", "objet"]], drop_first=True, dtype=float)], axis=1)
 Xa, Xt, ya, yt = train_test_split(X, cr["defaut_12m"], test_size=0.3, random_state=0, stratify=cr["defaut_12m"])
+med = Xa[["revenu_annuel", "anciennete_emploi"]].median()          # médianes apprises sur l'entraînement seul
+Xa, Xt = Xa.fillna(med), Xt.fillna(med)
 mu_, sd_ = Xa.mean(), Xa.std()
 lr = LogisticRegression(max_iter=2000).fit((Xa - mu_) / sd_, ya)
 p = lr.predict_proba((Xt - mu_) / sd_)[:, 1]
@@ -5939,7 +5942,7 @@ Le **Gini** (0,56) et le **KS** (0,42) mesurent le classement ; l'égalité du t
 2. Dans une base de 9 400 bons payeurs et 600 mauvais payeurs, une classe contient 300 bons et 50 mauvais. Quel est son poids de l'évidence (WOE), et que dit son signe ?
 3. Une grille est calée à 600 points pour une cote de 50 contre 1, avec 20 points pour doubler la cote. Combien de points pour une cote de 100 contre 1 ? De 200 contre 1 ?
 4. Pourquoi une grille construite par classes bat-elle parfois une régression logistique « brute » sur les mêmes variables ?
-5. Une perte attendue vaut PD × LGD × EAD. Calculez-la pour une PD à douze mois de 2 %, une LGD de 45 % et une exposition de 10 000 €, puis (sans actualiser) pour une PD sur la durée de vie de 5 %. À quelle étape IFRS 9 correspond chaque chiffre ?
+5. Une perte attendue vaut PD × LGD × EAD. Calculez-la pour une PD à douze mois de 2 %, une LGD de 45 % et une exposition de 10 000 \$, puis (sans actualiser) pour une PD sur la durée de vie de 5 %. À quelle étape IFRS 9 correspond chaque chiffre ?
 6. Un modèle prédit 1 % de défaut pour 1 000 prêts ; on en observe 18. Le modèle est-il bien calibré ? Calculez l'écart réduit.
 7. Avec la matrice de transition annuelle (3 états : bon, moyen, défaut) dont les lignes sont (0,90 ; 0,08 ; 0,02), (0,10 ; 0,80 ; 0,10) et (0 ; 0 ; 1), quelle est la probabilité de défaut sur deux ans d'un emprunteur « bon » ?
 8. Pourquoi une matrice de transition estimée sur dix ans ne décrit-elle pas ce qui arrivera pendant une récession ?
@@ -5948,11 +5951,11 @@ Le **Gini** (0,56) et le **KS** (0,42) mesurent le classement ; l'égalité du t
 
 9. Une mutuelle observe 120 sinistres sur 2 000 années d'exposition. Quelle est la fréquence ? Combien de sinistres attend-on pour une police exposée six mois ?
 10. La fréquence moyenne d'une police est de 0,07 par an et l'hétérogénéité non observée est de variance 0,4. Quelle est la variance du nombre de sinistres et le rapport variance sur moyenne ? Que dit ce rapport sur le choix entre Poisson et binomiale négative à l'échelle de la police ?
-11. Une fréquence de 0,066 et une sévérité moyenne de 5 500 € : quelle est la prime pure ? Quelle prime commerciale pour un ratio sinistres/primes visé de 72 % ?
+11. Une fréquence de 0,066 et une sévérité moyenne de 5 500 \$ : quelle est la prime pure ? Quelle prime commerciale pour un ratio sinistres/primes visé de 72 % ?
 12. Dans le triangle cumulé (année 1 : 100, 150, 165 ; année 2 : 110, 168 ; année 3 : 120), quels sont les facteurs de développement du chain ladder et la provision totale ?
 13. Pourquoi valide-t-on un tarif sur une période **postérieure** à celle de l'ajustement plutôt que sur un échantillon tiré au hasard ?
 14. Un groupe de 500 années d'exposition a une fréquence de 5 % ; la moyenne générale est de 6,6 % et le point de crédibilité vaut $k=1\,000$ années. Quelle est la fréquence créditée ?
-15. Pourquoi écrête-t-on les sinistres avant de modéliser leur sévérité, et que fait-on de la partie écrêtée ?
+15. Pourquoi écrête-t-on les sinistres avant de modéliser leur sévérité, et que fait-on de la partie au-delà du seuil ?
 16. En assurance santé, que sont la sélection adverse et l'aléa moral ? Donnez un symptôme de chacun dans les données.
 
 ### Mesures de risque et stress tests (chapitre 3)
@@ -5969,9 +5972,9 @@ Le **Gini** (0,56) et le **KS** (0,42) mesurent le classement ; l'égalité du t
 23. Avec la formule IRB des « autres expositions de détail » (corrélation donnée par la formule du texte), calculez le besoin de capital K et le poids de risque pour une PD de 2 % et une LGD de 45 % (quantile 99,9 %).
 24. Qu'est-ce qu'un ratio de fonds propres et quel risque la formule IRB a-t-elle pour but de couvrir ?
 25. Trois modules de risque ont pour charges 100, 60 et 40 ; leurs corrélations sont de 0,25 entre le premier et chacun des autres et de 0,5 entre les deux derniers. Quelle est la charge agrégée ? Quelles hypothèses cache cette formule ?
-26. Les fonds propres éligibles valent 330 M€ et le capital de solvabilité requis 254 M€. Quel est le ratio de solvabilité ? Que se passerait-il en dessous de 100 % ?
+26. Les fonds propres éligibles valent 330 M\$ et le capital de solvabilité requis 254 M\$. Quel est le ratio de solvabilité ? Que se passerait-il en dessous de 100 % ?
 27. Dans le Takaful, quels sont les deux fonds, et qui supporte un déficit du fonds des participants ?
-28. Dans le modèle wakala, les cotisations de l'année valent 10 M€, la commission de gestion 20 % et les sinistres 6 M€ : quel est l'excédent technique, et à qui revient-il ?
+28. Dans le modèle wakala, les cotisations de l'année valent 10 M\$, la commission de gestion 20 % et les sinistres 6 M\$ : quel est l'excédent technique, et à qui revient-il ?
 29. Une règle de détection de blanchiment lève 54 alertes dont 38 fausses. Quelle est la précision ? Pourquoi une fenêtre de temps améliore-t-elle la règle ?
 
 ### Assurance vie (chapitre 5)
@@ -5983,9 +5986,9 @@ Le **Gini** (0,56) et le **KS** (0,42) mesurent le classement ; l'égalité du t
 
 ### Réassurance (chapitre 6)
 
-34. Une tranche de 200 000 € en excédent de 100 000 € s'applique à trois sinistres de 50 000, 150 000 et 400 000 €. Que cède-t-on ?
-35. Une cession en quote-part de 30 % porte sur 10 M€ de primes et 7 M€ de sinistres : quelles sont les primes et les sinistres conservés ?
-36. Pourquoi le *burning cost* d'une tranche haute sous-estime-t-il souvent le coût réel quand on dispose de peu d'années ?
+34. Une tranche de 200 000 \$ en excédent de 100 000 \$ s'applique à trois sinistres de 50 000, 150 000 et 400 000 \$. Que cède-t-on ?
+35. Une cession en quote-part de 30 % porte sur 10 M\$ de primes et 7 M\$ de sinistres : quelles sont les primes et les sinistres conservés ?
+36. Pourquoi le *burning cost* d'une tranche haute peut-il être très loin du coût réel, même avec quinze ans d'historique ?
 
 ### Actif-passif et portefeuille (chapitre 7)
 
@@ -6006,7 +6009,7 @@ print("Q1  Gini =", round(2 * 0.78 - 1, 2))
 print("Q2  WOE =", round(np.log((300 / 9400) / (50 / 600)), 3))
 f = 20 / np.log(2); off = 600 - f * np.log(50)
 print("Q3  points pour 100 :", round(off + f * np.log(100), 1), "| pour 200 :", round(off + f * np.log(200), 1))
-print("Q5  ECL 12 mois :", round(0.02 * 0.45 * 10000), "€ | durée de vie :", round(0.05 * 0.45 * 10000), "€")
+print("Q5  ECL 12 mois :", round(0.02 * 0.45 * 10000), "$ | durée de vie :", round(0.05 * 0.45 * 10000), "$")
 mu6, sd6 = 1000 * 0.01, np.sqrt(1000 * 0.01 * 0.99)
 print("Q6  écart réduit :", round((18 - mu6) / sd6, 2), "| p unilatérale :", round(binom.sf(17, 1000, 0.01), 4))
 P = np.array([[0.90, 0.08, 0.02], [0.10, 0.80, 0.10], [0, 0, 1.0]])
@@ -6034,14 +6037,14 @@ print("Q23 corrélation :", round(rho, 4), "| K :", round(K, 4), "| poids de ris
 c = np.array([100, 60, 40.]); R = np.array([[1, .25, .25], [.25, 1, .5], [.25, .5, 1]])
 print("Q25 charge agrégée :", round(float(np.sqrt(c @ R @ c)), 1), "| somme :", c.sum())
 print("Q26 ratio :", round(330 / 254 * 100), "%")
-print("Q28 excédent :", 10 - 0.2 * 10 - 6, "M€")
+print("Q28 excédent :", 10 - 0.2 * 10 - 6, "M$")
 print("Q29 précision :", round((54 - 38) / 54, 3))
 d = 0.03 / 1.03
 print("Q30 A_x =", round(1 - d * 18, 4))
 print("Q31 A/E =", round(38 / 50, 2), "| intervalle de Poisson à 95 % :", round(chi2.ppf(0.025, 76) / 2 / 50, 2), "-", round(chi2.ppf(0.975, 78) / 2 / 50, 2))
 cl = np.array([50e3, 150e3, 400e3])
 print("Q34 cédé :", np.clip(cl - 100e3, 0, 200e3).tolist(), "= total", np.clip(cl - 100e3, 0, 200e3).sum())
-print("Q35 primes conservées :", 10 * 0.7, "M€ | sinistres conservés :", round(7 * 0.7, 1), "M€")
+print("Q35 primes conservées :", 10 * 0.7, "M$ | sinistres conservés :", round(7 * 0.7, 1), "M$")
 print("Q37 duration modifiée :", round(5 / 1.05, 2), "| variation du prix :", round(-5 / 1.05, 2), "%")
 wp, sg = np.array([.6, .4]), np.array([.10, .20])
 var = (wp ** 2 * sg ** 2).sum() + 2 * wp[0] * wp[1] * 0.3 * sg[0] * sg[1]
@@ -6052,7 +6055,7 @@ print("Q38 volatilité :", round(np.sqrt(var) * 100, 2), "% | moyenne pondérée
 Q1  Gini = 0.56
 Q2  WOE = -0.96
 Q3  points pour 100 : 620.0 | pour 200 : 640.0
-Q5  ECL 12 mois : 90 € | durée de vie : 225 €
+Q5  ECL 12 mois : 90 $ | durée de vie : 225 $
 Q6  écart réduit : 2.54 | p unilatérale : 0.0138
 Q7  PD à 2 ans : 0.046
 Q9  fréquence : 0.06 | six mois : 0.03
@@ -6066,12 +6069,12 @@ Q20 Kupiec (LR, p) : 5 dépassements (1.96, 0.1619) | 10 dépassements (12.96, 0
 Q23 corrélation : 0.0946 | K : 0.0464 | poids de risque : 0.58
 Q25 charge agrégée : 150.3 | somme : 200.0
 Q26 ratio : 130 %
-Q28 excédent : 2.0 M€
+Q28 excédent : 2.0 M$
 Q29 précision : 0.296
 Q30 A_x = 0.4757
 Q31 A/E = 0.76 | intervalle de Poisson à 95 % : 0.54 - 1.04
 Q34 cédé : [0.0, 50000.0, 200000.0] = total 250000.0
-Q35 primes conservées : 7.0 M€ | sinistres conservés : 4.9 M€
+Q35 primes conservées : 7.0 M$ | sinistres conservés : 4.9 M$
 Q37 duration modifiée : 4.76 | variation du prix : -4.76 %
 Q38 volatilité : 11.35 % | moyenne pondérée : 14.0 %
 ```
@@ -6084,7 +6087,7 @@ Q38 volatilité : 11.35 % | moyenne pondérée : 14.0 %
 
 **4.** Parce que les effets réels sont **non linéaires** (âge en U, coude de l'endettement) : un découpage en classes les capte, alors qu'une logistique linéaire sur la variable brute impose une pente unique (1.2.3).
 
-**5.** 90 € à douze mois (**étape 1**), 225 € sur la durée de vie (**étape 2**, après une dégradation sensible du risque depuis l'octroi). Dans l'étape 3 (prêt en défaut), la PD vaut 100 % (1.5.1, 1.5.4).
+**5.** 90 \$ à douze mois (**étape 1**), 225 \$ sur la durée de vie (**étape 2**, après une dégradation sensible du risque depuis l'octroi). Dans l'étape 3 (prêt en défaut), la PD vaut 100 % (1.5.1, 1.5.4).
 
 **6.** On attend 10 défauts, avec un écart-type de 3,15 ; 18 défauts donnent un écart réduit de 2,54 (probabilité unilatérale d'environ 1,4 %) : le modèle **sous-estime** le risque. À nuancer : le test binomial suppose les défauts indépendants ; un facteur commun (la conjoncture) augmente la variance et rend l'écart moins surprenant (1.3.7).
 
@@ -6096,7 +6099,7 @@ Q38 volatilité : 11.35 % | moyenne pondérée : 14.0 %
 
 **10.** Variance $=0{,}07+0{,}4\times0{,}07^2=0{,}07196$ ; rapport $1{,}028$. À l'échelle d'une police, la sur-dispersion est **discrète** : un Poisson suffit presque, la binomiale négative n'apporte qu'une correction de quelques pour cent (2.1.3).
 
-**11.** Prime pure $=0{,}066\times5\,500=363$ € ; prime commerciale $=363/0{,}72\approx504$ € (2.2.1, 2.2.4).
+**11.** Prime pure $=0{,}066\times5\,500=363$ \$ ; prime commerciale $=363/0{,}72\approx504$ \$ (2.2.1, 2.2.4).
 
 **12.** $f_1=(150+168)/(100+110)\approx1{,}514$, $f_2=165/150=1{,}1$ ; charges ultimes 165, 184,8 et 199,9, soit une provision de $0+16{,}8+79{,}9\approx96{,}7$ (2.3.3).
 
@@ -6130,11 +6133,11 @@ Q38 volatilité : 11.35 % | moyenne pondérée : 14.0 %
 
 **27.** Le **fonds des participants** (cotisations, sinistres) et le **fonds de l'opérateur** (commissions, capital). Un déficit du fonds des participants est comblé par un **prêt sans intérêt** (*qard hassan*) de l'opérateur, remboursé par les excédents futurs (4.3.2, 4.5.4).
 
-**28.** Excédent technique $=10-0{,}2\times10-6=2$ M€ : la commission de 2 M€ revient à l'opérateur, et l'excédent appartient au **fonds des participants** (distribué ou mis en réserve selon les règles du contrat) (4.5.1, 4.5.2).
+**28.** Excédent technique $=10-0{,}2\times10-6=2$ M\$ : la commission de 2 M\$ revient à l'opérateur, et l'excédent appartient au **fonds des participants** (distribué ou mis en réserve selon les règles du contrat) (4.5.1, 4.5.2).
 
 **29.** Précision $=(54-38)/54\approx0{,}30$. Le fractionnement est un **comportement rapproché dans le temps** : sans fenêtre, la règle accumule les dépôts de l'année entière et déclenche pour des commerces légitimes ; limitée à 14 jours, elle cible le schéma (4.6.3).
 
-**30.** $A_x=1-d\,\ddot a_x=1-0{,}0291\times18\approx0{,}476$, soit 0,476 € de capital décès par euro assuré (5.2.2).
+**30.** $A_x=1-d\,\ddot a_x=1-0{,}0291\times18\approx0{,}476$, soit une valeur actuelle de 0,476 \$ par dollar de capital assuré (5.2.2).
 
 **31.** $38/50=0{,}76$, mais l'intervalle de Poisson à 95 % (de 0,54 à 1,04) **contient 1** : avec si peu de décès, on ne peut pas conclure à une surmortalité ou à une sous-mortalité (5.1.5).
 
@@ -6142,17 +6145,17 @@ Q38 volatilité : 11.35 % | moyenne pondérée : 14.0 %
 
 **33.** Mauvaise nouvelle pour un assureur de **rentes** (on paie plus longtemps), bonne pour un assureur de **capitaux décès** (on paie plus tard et moins souvent) (5.2.5).
 
-**34.** Les trois sinistres cèdent 0, 50 000 et 200 000 € : **250 000 €** au total (le troisième épuise la tranche : 400 000 − 100 000 > 200 000) (6.1.3).
+**34.** Les trois sinistres cèdent 0, 50 000 et 200 000 \$ : **250 000 \$** au total (le troisième épuise la tranche : 400 000 − 100 000 > 200 000) (6.1.3).
 
-**35.** On conserve 70 % : **7 M€** de primes et **4,9 M€** de sinistres (la réassurance proportionnelle ne change pas le ratio S/P, hors commissions) (6.1.2).
+**35.** On conserve 70 % : **7 M\$** de primes et **4,9 M\$** de sinistres (la réassurance proportionnelle ne change pas le ratio S/P, hors commissions) (6.1.2).
 
-**36.** Une tranche haute n'est touchée que par des sinistres **rares** : sur peu d'années, l'expérience en contient peu ou pas, et l'estimation est très instable (une erreur de l'ordre de 30 % sur une tranche haute dans le chapitre) ; on s'appuie alors sur une loi de queue et sur la tarification par l'exposition (6.2.1, 6.2.3, 6.2.4).
+**36.** Pour deux raisons. Un **biais** : sans ajustement de l'exposition, un portefeuille qui grandit fait sous-estimer le coût (de 26 à 45 % selon la tranche dans le chapitre) ; on le corrige. Un **bruit** : une tranche haute n'est touchée que par des sinistres **rares** ; l'estimation corrigée n'est pas biaisée, mais son erreur typique est de l'ordre de 30 % sur la tranche la plus haute. On s'appuie alors aussi sur une loi de queue et sur la tarification par l'exposition (6.2.1 à 6.2.4).
 
 **37.** Un zéro-coupon à 5 ans a une duration de **5 ans**, une duration modifiée de $5/1{,}05\approx4{,}76$ ; si les taux montent d'un point, le prix baisse d'environ **4,76 %** (approximation de premier ordre) (7.1.2).
 
 **38.** $\sigma_p=\sqrt{0{,}6^2\times0{,}1^2+0{,}4^2\times0{,}2^2+2\times0{,}6\times0{,}4\times0{,}3\times0{,}1\times0{,}2}\approx11{,}35\ \%$, contre 14 % pour la moyenne pondérée : c'est la **diversification** (7.2.1).
 
-**39.** La variation du surplus est $A\,D_A-L\,D_L$ (en proportion du choc de taux) : elle s'annule si $D_A\,A=D_L\,L$, c'est-à-dire si les **sensibilités en euros** sont égales, pas les durations (7.1.4).
+**39.** Pour un choc de taux $\Delta y$, la variation du surplus est d'environ $-(A\,D_A-L\,D_L)\,\Delta y$ : elle s'annule si $D_A\,A=D_L\,L$, c'est-à-dire si les **sensibilités en dollars** sont égales, pas les durations (7.1.4).
 
 **40.** En crise, les **corrélations montent** : les actions chutent ensemble, et la diversification promise par des corrélations estimées en période calme disparaît (7.2.7, 3.2.8).
 

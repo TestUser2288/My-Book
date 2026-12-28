@@ -14,7 +14,7 @@ Les deux premiers touchent **une diagonale** (une année calendaire) ; le troisi
 
 ### 2.5.2 Cape Cod et Bornhuetter–Ferguson : ajouter une information a priori
 
-Le chain ladder a un défaut : il **extrapole** le dernier cumul observé de chaque année. Pour la dernière année de survenance (payée à 9 M€ après un seul délai), la provision est $(\prod_j\hat f_j-1)\times9$ M€ : tout repose sur un unique chiffre, bruité, multiplié par 8,6. Si le premier paiement de l'année est exceptionnellement bas ou haut, la provision l'est aussi dans la même proportion.
+Le chain ladder a un défaut : il **extrapole** le dernier cumul observé de chaque année. Pour la dernière année de survenance (payée à 9 M\$ après un seul délai), la provision est $(\prod_j\hat f_j-1)\times9$ M\$ : tout repose sur un unique chiffre, bruité, multiplié par 8,6. Si le premier paiement de l'année est exceptionnellement bas ou haut, la provision l'est aussi dans la même proportion.
 
 La méthode de **Bornhuetter–Ferguson** (BF) remplace cette extrapolation par une **information a priori** : un ratio sinistres sur primes attendu $\rho_i$ (issu de la tarification, de l'expérience, du jugement), appliqué à la prime acquise $P_i$. L'ultime attendu est $P_i\rho_i$, et l'on n'en retient que la **part non encore payée** :
 $$\widehat R_i^{\text{BF}}=P_i\,\rho_i\,\bigl(1-\hat p_i\bigr),\qquad \hat p_i=\frac{1}{\prod_{j\ge I-i}\hat f_j},$$
@@ -35,7 +35,7 @@ prime_dom = tri_dom.groupby("annee_survenance")["prime_acquise"].first().values
 prime_ch = tri_ch.groupby("annee_survenance")["prime_acquise"].first().values
 
 def methodes(C, V, prime, prior, avec_queue):
-    """Provisions totales (M€) de plusieurs méthodes, et provision réelle ; renvoie aussi le détail par année de CL, BF, CC."""
+    """Provisions totales (M$) de plusieurs méthodes, et provision réelle ; renvoie aussi le détail par année de CL, BF, CC."""
     f_ = facteurs_chain_ladder(C); pay = dernier_cumul(C)
     ft_ = facteur_queue(f_)[0] if avec_queue else 1.0
     _, u_cl0 = projeter(C, f_); _, u_cl1 = projeter(C, f_, ft_)
@@ -87,14 +87,14 @@ Prenons un a priori **de plan** de 80 % pour les deux garanties, une valeur rais
 
 Résultat, comparé aux paiements réels :
 
-- **Responsabilité civile** (provision réelle : 242,1 M€) : BF avec l'a priori de 80 % donne 207,4 M€ (−14 %), Cape Cod 238,3 M€ (−2 %). L'a priori trop bas **entraîne BF vers le bas**, surtout sur les années récentes : pour 2024, BF donne 60,6 M€ contre 71,9 M€ pour le chain ladder (et 72,1 M€ réellement payés).
-- **Dommages** (provision réelle : 32,3 M€) : BF avec 80 % donne 41,6 M€ (+29 %), car l'a priori est ici **trop haut** ; Cape Cod, qui apprend le ratio dans les données, donne 32,0 M€ (−1,0 %).
+- **Responsabilité civile** (provision réelle : 242,1 M\$) : BF avec l'a priori de 80 % donne 207,4 M\$ (−14 %), Cape Cod 238,3 M\$ (−2 %). L'a priori trop bas **entraîne BF vers le bas**, surtout sur les années récentes : pour 2024, BF donne 60,6 M\$ contre 71,9 M\$ pour le chain ladder (et 72,1 M\$ réellement payés).
+- **Dommages** (provision réelle : 32,3 M\$) : BF avec 80 % donne 41,6 M\$ (+29 %), car l'a priori est ici **trop haut** ; Cape Cod, qui apprend le ratio dans les données, donne 32,0 M\$ (−1,0 %).
 
-**BF n'est donc pas « meilleur » que le chain ladder : il est meilleur quand l'a priori est bon et les données bruitées, pire quand l'a priori est faux.** Son intérêt est d'être **stable** : une dérive du premier paiement n'emporte pas la provision. Le Cape Cod garde cette stabilité en se débarrassant du risque d'un a priori mal posé, au prix d'une hypothèse (le même ratio pour toutes les années, ce qui est faux ici à cause de l'inflation).
+**BF n'est donc pas « meilleur » que le chain ladder : il est meilleur quand l'a priori est bon et les données bruitées, pire quand l'a priori est faux.** Son intérêt est d'être **stable** : une dérive du premier paiement n'emporte pas la provision. Le Cape Cod garde cette stabilité en se débarrassant du risque d'un a priori mal posé, au prix d'une hypothèse (le même ratio pour toutes les années, ce qui n'est pas tout à fait vrai ici à cause de l'inflation).
 
 ### 2.5.3 L'erreur de prédiction de Mack
 
-Une provision est une **moyenne** d'une distribution ; l'écart-type de cette distribution est ce que mesure l'**erreur quadratique de prédiction** (MSEP). Mack (1993) a obtenu, sous ses hypothèses, une formule explicite pour celle de l'ultime d'une année de survenance $i$ qui a atteint le délai $d_i$ :
+Une provision est une **moyenne** d'une distribution ; son incertitude est ce que mesure l'**erreur quadratique de prédiction** (MSEP), dont la racine carrée est l'erreur-type de la provision. Mack (1993) a obtenu, sous ses hypothèses, une formule explicite pour celle de l'ultime d'une année de survenance $i$ qui a atteint le délai $d_i$ :
 $$\widehat{\mathrm{MSEP}}(\hat U_i)=\hat U_i^{\,2}\sum_{k=d_i}^{J-1}\frac{\hat\sigma_k^2}{\hat f_k^{\,2}}\Bigl(\frac{1}{\hat C_{i,k}}+\frac{1}{\sum_{j}C_{j,k}}\Bigr),\qquad \hat\sigma_k^2=\frac{1}{n_k-1}\sum_jC_{j,k}\Bigl(\frac{C_{j,k+1}}{C_{j,k}}-\hat f_k\Bigr)^2,$$
 où $n_k$ est le nombre d'années disponibles au délai $k$ et la dernière somme porte sur les années utilisées pour estimer $\hat f_k$. Deux termes, deux sources d'incertitude : $1/\hat C_{i,k}$ est la **variance de processus** (le hasard pur des paiements futurs, plus fort quand le montant est petit) et $1/\sum_jC_{j,k}$ la **variance d'estimation** (les facteurs sont estimés avec une précision limitée). Pour le **total** de toutes les années, il faut ajouter les covariances entre années, qui existent parce que **les mêmes facteurs estimés** servent à toutes les lignes.
 
@@ -143,7 +143,7 @@ print(tab_mk.iloc[2:].to_string(float_format=lambda v: f"{v:.3f}"))
 total  230.159        5.359                     0.023
 ```
 
-(Les années 2015 et 2016, dont la provision est quasi nulle, sont omises du tableau.) Pour la responsabilité civile, l'erreur-type de la provision totale est de **5,4 M€**, soit 2,3 % de la provision : un chiffre rassurant. Par année, le coefficient de variation va de 3 % à 7 % (années 2017 à 2024) ; la dernière année, à elle seule, contribue pour 3,6 M€ à l'erreur-type. Pour la garantie à développement court, l'erreur-type vaut 1,3 M€ pour une provision de 31,9 M€ (4 %).
+(Les années 2015 et 2016, dont la provision est quasi nulle, sont omises du tableau.) Pour la responsabilité civile, l'erreur-type de la provision totale est de **5,4 M\$**, soit 2,3 % de la provision : un chiffre rassurant. Par année, le coefficient de variation va de 3 % à 7 % (années 2017 à 2024) ; la dernière année a, à elle seule, une erreur-type de 3,6 M\$. Pour la garantie à développement court, l'erreur-type vaut 1,3 M\$ pour une provision de 31,9 M\$ (4 %).
 
 Maintenant, la comparaison avec la réalité, qui donne à ce chiffre sa juste signification : la provision réelle dépasse celle du chain ladder sans queue de **2,2 erreurs-types de Mack**. Autrement dit, **l'erreur réellement commise est sans commune mesure avec l'erreur-type annoncée**, parce que la formule de Mack ne couvre que le hasard des paiements et l'estimation des facteurs **sous l'hypothèse que le schéma observé se prolonge** : elle ne couvre ni la queue ni les ruptures. Avec la queue extrapolée, l'écart tombe à 1,3 erreur-type.
 
@@ -166,7 +166,7 @@ ax.hist(sims / 1e6, bins=40, color=BLEU, alpha=0.75)
 ymax = ax.get_ylim()[1]
 for val, c, txt, ha in ((res_cl.sum() / 1e6, ENCRE, "chain ladder", "right"), (q[4], ROUGE, "99,5 %", "left"), (res_vrai.sum() / 1e6, ORANGE, "réel", "left")):
     ax.axvline(val, color=c, lw=1.5, ls="--" if txt == "réel" else "-"); ax.text(val, ymax * (0.95 if txt != "99,5 %" else 0.8), (" " if ha == "left" else "") + txt + (" " if ha == "right" else ""), color=c, fontsize=9, ha=ha, va="top")
-ax.set_xlabel("provision totale simulée (M€)"); ax.set_ylabel("nombre de simulations"); ax.set_title("Bootstrap ODP : distribution de la provision (RC)")
+ax.set_xlabel("provision totale simulée (M$)"); ax.set_ylabel("nombre de simulations"); ax.set_title("Bootstrap ODP : distribution de la provision (RC)")
 fig.tight_layout(); fig.savefig("figures/ch02-bootstrap.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 <!--sortie-->
@@ -185,7 +185,7 @@ NUM odp_pvrai 0.983
 
 ![Distribution de la provision totale de responsabilité civile obtenue par bootstrap de l'overdispersed Poisson (1 000 simulations) ; trait noir : provision du chain ladder ; trait rouge : quantile à 99,5 % ; trait orange pointillé : provision réellement payée ensuite.](figures/ch02-bootstrap.png)
 
-La provision centrale du modèle ODP vaut 230,2 M€, **identique à celle du chain ladder** (écart de 0,000 %), ce qui vérifie l'équivalence annoncée. L'écart-type de la distribution simulée est de 5,6 M€ (contre 5,4 M€ pour Mack : les deux méthodes mesurent la même chose et s'accordent). La dispersion estimée est $\hat\phi\approx17 906$ € (la programmation avait fixé 20 000 €). Les quantiles sont : médiane 230,4 M€, 75ᵉ centile 234,1 M€, 95ᵉ 239,4 M€, 99,5ᵉ 245,3 M€. La **provision réellement payée** (242,1 M€) se place au 98ᵉ centile de cette distribution : elle est dans l'étendue, mais loin du centre, ce qui est cohérent avec ce que nous savons (la queue n'est pas dans le triangle).
+La provision centrale du modèle ODP vaut 230,2 M\$, **identique à celle du chain ladder** (écart de 0,000 %), ce qui vérifie l'équivalence annoncée. L'écart-type de la distribution simulée est de 5,6 M\$ (contre 5,4 M\$ pour Mack : les deux méthodes mesurent la même chose et s'accordent). La dispersion estimée est $\hat\phi\approx17 906$ \$ (la programmation avait fixé 20 000 \$). Les quantiles sont : médiane 230,4 M\$, 75ᵉ centile 234,1 M\$, 95ᵉ 239,4 M\$, 99,5ᵉ 245,3 M\$. La **provision réellement payée** (242,1 M\$) se place au 98ᵉ centile de cette distribution : elle est dans l'étendue, mais loin du centre, ce qui est cohérent avec ce que nous savons (la queue n'est pas dans le triangle).
 
 ```python hide
 NUM("res_vrai_m", res_vrai.sum() / 1e6)
@@ -253,9 +253,9 @@ NUM ch_ft_exces 0.07830927011771438
 
 ![Résidus de Pearson du modèle ODP, cellule par cellule, pour le triangle stable (à gauche) et pour le triangle avec choc calendaire (à droite) ; rouge : paiement supérieur au modèle, bleu : inférieur. La diagonale du choc (année calendaire 2022, repérée par des points noirs) apparaît comme une bande rougeâtre.](figures/ch02-residus.png)
 
-Sur le triangle stable, le résidu moyen d'une diagonale ne dépasse pas 0,73 en valeur absolue ; sur le triangle « choc », la diagonale 2022 a un résidu moyen de **1,41**, et aucune autre ne dépasse 0,60. **Le choc se voit en une image, bien avant de se voir dans la provision.** Deuxième symptôme : l'erreur de Mack du total passe de 5,4 M€ (triangle stable) à 8,2 M€ (triangle choc) : le modèle perçoit un désordre dans les facteurs sans le localiser.
+Sur le triangle stable, le résidu moyen d'une diagonale ne dépasse pas 0,73 en valeur absolue ; sur le triangle « choc », la diagonale 2022 a un résidu moyen de **1,41**, et aucune autre ne dépasse 0,60. **Le choc se voit en une image, bien avant de se voir dans la provision.** Deuxième symptôme : l'erreur de Mack du total passe de 5,4 M\$ (triangle stable) à 8,2 M\$ (triangle choc) : le modèle perçoit un désordre dans les facteurs sans le localiser.
 
-**Et la provision ?** Sans queue, le chain ladder donne 242,2 M€ pour 243,5 M€ réellement payés : presque juste. C'est un effet de **compensation** : le choc de 2022 a gonflé les facteurs et les paiements cumulés, ce qui pousse la provision vers le haut, tandis que l'absence de queue la tire vers le bas ; les deux effets s'annulent presque. La preuve que ce n'est pas la méthode qui est bonne : dès que l'on ajoute la queue extrapolée, qui amplifie les facteurs gonflés, la provision monte à 262,6 M€, soit 8 % de trop (contre 3 % sur le triangle stable). Et, par année, les écarts atteignent 26 %. Une compensation de ce genre est une **chance**, pas une propriété de la méthode.
+**Et la provision ?** Sans queue, le chain ladder donne 242,2 M\$ pour 243,5 M\$ réellement payés : presque juste. C'est un effet de **compensation** : le choc de 2022 a gonflé les facteurs et les paiements cumulés, ce qui pousse la provision vers le haut, tandis que l'absence de queue la tire vers le bas ; les deux effets s'annulent presque. La preuve que ce n'est pas la méthode qui est bonne : dès que l'on ajoute la queue extrapolée, qui amplifie les facteurs gonflés, la provision monte à 262,6 M\$, soit 8 % de trop (contre 3 % sur le triangle stable). Et, par année, les écarts atteignent 26 %. Une compensation de ce genre est une **chance**, pas une propriété de la méthode.
 
 Pour voir le dommage lorsque la chance disparaît, déplaçons le choc sur **la dernière diagonale** du triangle stable (le paiement de l'année en cours est majoré de 12 %, rien ne se produit ensuite) :
 
@@ -287,7 +287,7 @@ NUM fix_res 249.3248037683095
 NUM fix_exces 0.029757160781056946
 ```
 
-La provision du chain ladder passe à 280,0 M€, soit 16 % **de plus** que la provision réellement payée : le modèle a pris un accident calendaire pour une tendance et l'a propagé à toute la provision. Corrigée du choc (si on le connaît et que l'on dégonfle la diagonale), elle revient à 249,3 M€ (3 % d'écart). **L'enjeu n'est pas la méthode mais la connaissance du portefeuille** : savoir qu'une diagonale est anormale vaut plus que n'importe quelle sophistication. Les remèdes sont de la même famille : exclure ou dégonfler la diagonale douteuse des facteurs, ajouter un **effet calendaire** au GLM (en acceptant de le prolonger), ou changer de méthode (BF, qui est moins sensible puisqu'il s'appuie moins sur le dernier cumul).
+La provision du chain ladder passe à 280,0 M\$, soit 16 % **de plus** que la provision réellement payée : le modèle a pris un accident calendaire pour une tendance et l'a propagé à toute la provision. Corrigée du choc (si on le connaît et que l'on dégonfle la diagonale), elle revient à 249,3 M\$ (3 % d'écart). **L'enjeu n'est pas la méthode mais la connaissance du portefeuille** : savoir qu'une diagonale est anormale vaut plus que n'importe quelle sophistication. Les remèdes sont de la même famille : exclure ou dégonfler la diagonale douteuse des facteurs, ajouter un **effet calendaire** au GLM (en acceptant de le prolonger), ou changer de méthode (BF, qui est moins sensible puisqu'il s'appuie moins sur le dernier cumul).
 
 ### 2.5.6 Comparer les méthodes aux paiements réels
 
@@ -300,7 +300,7 @@ for nom in noms:
     lignes.append((nom, f"{t_rc[nom]:.1f} ({100 * (t_rc[nom] / t_rc['réel'] - 1):+.0f} %)", f"{t_dom[nom]:.1f} ({100 * (t_dom[nom] / t_dom['réel'] - 1):+.0f} %)", f"{t_ch[nom]:.1f} ({100 * (t_ch[nom] / t_ch['réel'] - 1):+.0f} %)"))
 lignes.append(("médiane du bootstrap ODP (RC)", f"{q[1]:.1f} ({100 * (q[1] / t_rc['réel'] - 1):+.0f} %)", "", ""))
 lignes.append(("provision réellement payée", f"{t_rc['réel']:.1f}", f"{t_dom['réel']:.1f}", f"{t_ch['réel']:.1f}"))
-tab_cmp = pd.DataFrame(lignes, columns=["méthode (M€)", "RC", "dommages", "choc"]).set_index("méthode (M€)")
+tab_cmp = pd.DataFrame(lignes, columns=["méthode (M$)", "RC", "dommages", "choc"]).set_index("méthode (M$)")
 ec = lambda t, nom: t[nom] / t["réel"] - 1
 for cle, t_, nom in (("ec_cc_rc", t_rc, "Cape Cod"), ("ec_cc_dom", t_dom, "Cape Cod"), ("ec_cc_ch", t_ch, "Cape Cod"), ("ec_cl0_dom", t_dom, "CL sans queue"),
                      ("ec_cl0_rc", t_rc, "CL sans queue"), ("ec_clq_rc", t_rc, "CL avec queue"), ("ec_clq_ch", t_ch, "CL avec queue"),
@@ -327,7 +327,7 @@ print(tab_cmp.to_string())
 <!--sortie-->
 ```text
                                           RC      dommages           choc
-méthode (M€)                                                             
+méthode (M$)                                                             
 CL sans queue                   230.2 (-5 %)   31.9 (-1 %)   242.2 (-1 %)
 CL avec queue                   249.3 (+3 %)   31.9 (-1 %)   262.6 (+8 %)
 Bornhuetter-Ferguson           207.4 (-14 %)  41.6 (+29 %)  212.2 (-13 %)
@@ -336,7 +336,7 @@ médiane du bootstrap ODP (RC)   230.4 (-5 %)
 provision réellement payée             242.1          32.3          243.5
 ```
 
-Trois enseignements. **Cape Cod est ici le plus régulier** (écarts de −2 %, −1 % et +2 %) : son hypothèse (un même ratio sinistres sur primes pour toutes les années) est presque vraie dans ces données, et il intègre la queue sans la deviner ; dans un portefeuille dont le ratio change d'une année à l'autre, il perdrait cet avantage. **Le chain ladder** est excellent quand la queue est courte (dommages : −1 %) et dépend entièrement de la queue quand elle ne l'est pas : de −5 % sans queue à +3 % avec la queue extrapolée en responsabilité civile, et +8 % sur le triangle choc. **BF avec un a priori faux est la pire des méthodes** (−14 %, +29 % et −13 %) : elle est stable, mais elle est stable autour du mauvais chiffre.
+Trois enseignements. **Cape Cod est ici le plus régulier** (écarts de −2 %, −1 % et +2 %) : son hypothèse (un même ratio sinistres sur primes pour toutes les années) est presque vraie dans ces données, et, s'il utilise la même queue extrapolée que le chain ladder, il ne multiplie pas le seul dernier cumul de chaque année ; dans un portefeuille dont le ratio change d'une année à l'autre, il perdrait cet avantage. **Le chain ladder** est excellent quand la queue est courte (dommages : −1 %) et dépend entièrement de la queue quand elle ne l'est pas : de −5 % sans queue à +3 % avec la queue extrapolée en responsabilité civile, et +8 % sur le triangle choc. **BF avec un a priori faux est la pire des méthodes** (−14 %, +29 % et −13 %) : elle est stable, mais elle est stable autour du mauvais chiffre.
 
 La conclusion pratique n'est pas « utilisez Cape Cod » : c'est que **les écarts les plus grands viennent des hypothèses (queue, a priori, stabilité du calendrier), pas des estimateurs**. D'où la discipline : appliquer **plusieurs méthodes**, expliquer leurs écarts, regarder les résidus, puis fixer sa provision avec un jugement documenté. C'est ce que les actuaires appellent un « meilleur estimé » (*best estimate*), et c'est aussi ce que demande Solvabilité II (chapitre 4, section 4.2).
 

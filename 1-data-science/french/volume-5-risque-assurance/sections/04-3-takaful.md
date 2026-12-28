@@ -26,9 +26,9 @@ def boite(ax, x, y, w, h, texte, couleur):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.03", fc="none", ec=couleur, lw=1.4))
     ax.text(x + w / 2, y + h / 2, texte, ha="center", va="center", fontsize=9, color=style.ENCRE)
 
-def fleche(ax, p, q, texte, couleur=style.ENCRE2, ls="-", dy=0.035, ha="center"):
+def fleche(ax, p, q, texte, couleur=style.ENCRE2, ls="-", dx=0.0, dy=0.035, ha="center"):
     ax.annotate("", xy=q, xytext=p, arrowprops=dict(arrowstyle="-|>", color=couleur, lw=1.2, ls=ls))
-    ax.text((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + dy, texte, ha=ha, va="bottom", fontsize=8, color=couleur)
+    ax.text((p[0] + q[0]) / 2 + dx, (p[1] + q[1]) / 2 + dy, texte, ha=ha, va="bottom", fontsize=8, color=couleur)
 
 fig, ax = plt.subplots(figsize=(7.8, 4.2))
 ax.set_xlim(-0.03, 1.04); ax.set_ylim(0, 1); ax.axis("off")
@@ -37,13 +37,13 @@ boite(ax, 0.36, 0.60, 0.28, 0.32, "FONDS DES\nPARTICIPANTS\ncotisations, sinistr
 boite(ax, 0.36, 0.04, 0.28, 0.24, "FONDS DE\nL'OPÉRATEUR\ncapital des actionnaires", style.ORANGE)
 boite(ax, 0.80, 0.66, 0.19, 0.22, "sinistres\nindemnisés", style.VIOLET)
 boite(ax, 0.80, 0.30, 0.19, 0.22, "placements\nconformes", style.MUET)
-fleche(ax, (0.20, 0.55), (0.35, 0.68), "cotisations\n(tabarru')", style.AQUA, dy=0.02, ha="right")
+fleche(ax, (0.20, 0.55), (0.35, 0.68), "cotisations\n(tabarru')", style.AQUA, dx=-0.02, dy=0.035, ha="right")
 fleche(ax, (0.65, 0.78), (0.79, 0.78), "sinistres", style.VIOLET)
-fleche(ax, (0.44, 0.59), (0.44, 0.29), "frais de gestion\n(wakala)", style.ORANGE, dy=0.0, ha="right")
-fleche(ax, (0.56, 0.29), (0.56, 0.59), "prêt sans intérêt\n(qard hassan)", style.ORANGE, ls="--", dy=0.0, ha="left")
+fleche(ax, (0.44, 0.59), (0.44, 0.29), "frais de gestion\n(wakala)", style.ORANGE, dx=-0.01, dy=0.0, ha="right")
+fleche(ax, (0.56, 0.29), (0.56, 0.59), "prêt sans intérêt\n(qard hassan)", style.ORANGE, ls="--", dx=0.01, dy=0.0, ha="left")
 fleche(ax, (0.35, 0.64), (0.19, 0.46), "", style.AQUA, ls="--")
 ax.text(0.17, 0.34, "excédent éventuel\n(retour aux participants)", color=style.AQUA, fontsize=8, ha="center", va="top")
-fleche(ax, (0.65, 0.68), (0.79, 0.47), "réserve\ninvestie", style.MUET, dy=0.0, ha="left")
+fleche(ax, (0.65, 0.68), (0.79, 0.47), "réserve\ninvestie", style.MUET, dx=0.04, dy=-0.025, ha="left")
 fleche(ax, (0.79, 0.34), (0.65, 0.20), "part du profit\n(moudaraba)", style.ORANGE, dy=0.03, ha="right")
 fig.savefig("figures/ch04-takaful-fonds.png", dpi=200, bbox_inches="tight")
 plt.close(fig)

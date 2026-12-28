@@ -1,6 +1,6 @@
 ## 2.1 Modèles de fréquence et de sévérité
 
-Un contrat d'assurance automobile produit, sur une année, soit rien (le plus souvent), soit un sinistre, soit rarement plusieurs. Quand il y a sinistre, son montant va de quelques centaines d'euros à plusieurs millions. Cette section **sépare ces deux sources d'aléa**, parce qu'elles n'obéissent ni aux mêmes lois ni aux mêmes facteurs de risque, puis les **recompose** pour décrire ce que le portefeuille coûtera sur une année.
+Un contrat d'assurance automobile produit, sur une année, soit rien (le plus souvent), soit un sinistre, soit rarement plusieurs. Quand il y a sinistre, son montant va de quelques dizaines de dollars à plusieurs millions. Cette section **sépare ces deux sources d'aléa**, parce qu'elles n'obéissent ni aux mêmes lois ni aux mêmes facteurs de risque, puis les **recompose** pour décrire ce que le portefeuille coûtera sur une année.
 
 ### 2.1.1 Le coût d'un contrat : un nombre, puis un montant
 
@@ -10,7 +10,7 @@ C'est la structure du **modèle collectif** : $N$ est la *fréquence* (une varia
 
 **Un exemple à la main.** Cinq contrats, une année chacun :
 
-| Contrat | Sinistres $N$ | Montants (€) | Coût $S$ (€) |
+| Contrat | Sinistres $N$ | Montants (\$) | Coût $S$ (\$) |
 |---|---|---|---|
 | 1 | 0 | — | 0 |
 | 2 | 1 | 1 800 | 1 800 |
@@ -18,7 +18,7 @@ C'est la structure du **modèle collectif** : $N$ est la *fréquence* (une varia
 | 4 | 2 | 900 ; 2 400 | 3 300 |
 | 5 | 0 | — | 0 |
 
-La fréquence moyenne est $3/5=0{,}6$ sinistre par contrat et par an. La sévérité moyenne est $(1\,800+900+2\,400)/3=1\,700$ €. Le coût moyen par contrat est $5\,100/5=1\,020$ €, et l'on retrouve bien $0{,}6\times1\,700=1\,020$ : **le coût moyen est le produit de la fréquence moyenne par la sévérité moyenne**. Cette égalité, démontrée plus bas, est le fondement de toute la tarification.
+La fréquence moyenne est $3/5=0{,}6$ sinistre par contrat et par an. La sévérité moyenne est $(1\,800+900+2\,400)/3=1\,700$ \$. Le coût moyen par contrat est $5\,100/5=1\,020$ \$, et l'on retrouve bien $0{,}6\times1\,700=1\,020$ : **le coût moyen est le produit de la fréquence moyenne par la sévérité moyenne**. Cette égalité, démontrée plus bas, est le fondement de toute la tarification.
 
 Voyons nos données. Chaque ligne de `pol` est un contrat sur une année, avec son **exposition** (la fraction de l'année pendant laquelle le contrat a été en vigueur : 0,5 pour un contrat résilié en juin).
 
@@ -96,14 +96,14 @@ Le tableau compare, parmi {{n_pol|int}} contrats, le nombre de contrats ayant 0,
 
 ### 2.1.4 La sévérité : des montants très asymétriques
 
-Passons aux montants. Les sinistres sont ici de deux natures : **matériels** (une carrosserie) et **corporels** (une personne blessée). Le tableau, en euros de 2024, donne l'effectif, la moyenne, la médiane et le maximum de chaque type.
+Passons aux montants. Les sinistres sont ici de deux natures : **matériels** (une carrosserie) et **corporels** (une personne blessée). Le tableau, en dollars de 2024, donne l'effectif, la moyenne, la médiane et le maximum de chaque type.
 
 ```python hide-code
 tab = sin.groupby("type")["rev"].agg(effectif="count", moyenne="mean", mediane="median", maximum="max").round(0).astype(int)
 print(tab)
 ```
 
-Deux phrases résument le tableau. **Pour les sinistres matériels**, moyenne et médiane sont voisines ({{moy_mat|int}} et {{med_mat|int}} €) : la loi est modérément asymétrique. **Pour les sinistres corporels**, la moyenne ({{moy_cor|int}} €) est **plus de cinq fois la médiane** ({{med_cor|int}} €) : quelques sinistres énormes tirent la moyenne vers le haut, jusqu'à {{max_cor|int}} € pour le plus grand. Dans un tel cas, **la moyenne est instable** : retirer le sinistre le plus coûteux d'une année la fait varier de plusieurs points.
+Deux phrases résument le tableau. **Pour les sinistres matériels**, moyenne et médiane sont voisines ({{moy_mat|int}} et {{med_mat|int}} \$) : la loi est modérément asymétrique. **Pour les sinistres corporels**, la moyenne ({{moy_cor|int}} \$) est **plus de cinq fois la médiane** ({{med_cor|int}} \$) : quelques sinistres énormes tirent la moyenne vers le haut, jusqu'à {{max_cor|int}} \$ pour le plus grand. Dans un tel cas, **la moyenne est instable** : retirer le sinistre le plus coûteux d'une année la fait varier de plusieurs points.
 
 ```python hide
 mat = sin[sin["type"] == "materiel"]; cor = sin[sin["type"] == "corporel"]
@@ -121,9 +121,9 @@ La loi **Gamma** convient bien aux sinistres matériels : elle est positive, asy
 
 Pour les sinistres corporels, aucune loi usuelle ne tient d'un bout à l'autre : le corps de la distribution ressemble à une lognormale, mais les grands montants s'étirent beaucoup plus que ne le permet une lognormale. Deux outils décrivent ce comportement.
 
-**Le graphique des montants en échelle logarithmique** montre les deux populations : les sinistres matériels se concentrent entre 1 000 et 10 000 €, les corporels s'étalent de quelques dizaines d'euros à plusieurs millions.
+**Le graphique des montants en échelle logarithmique** montre les deux populations : les sinistres matériels se concentrent entre 1 000 et 10 000 \$, les corporels s'étalent de quelques dizaines de dollars à plusieurs millions.
 
-**La fonction d'excès moyen** $e(u)=E[X-u\mid X>u]$ mesure, pour un seuil $u$, ce que l'on perd *en moyenne au-delà du seuil*. Pour une loi **à queue légère** (exponentielle, Gamma), $e(u)$ devient constante ou décroît ; pour une loi **à queue lourde** de type Pareto, $e(u)$ **croît avec $u$**. L'empirique, calculée sur tous les sinistres, croît nettement : à $u=10\,000$ €, un sinistre qui dépasse ce seuil le dépasse en moyenne de {{e10|int}} € ; à $u=100\,000$ €, de {{e100|int}} €.
+**La fonction d'excès moyen** $e(u)=E[X-u\mid X>u]$ mesure, pour un seuil $u$, ce que l'on perd *en moyenne au-delà du seuil*. Pour une loi **à queue légère** (exponentielle, Gamma), $e(u)$ devient constante ou décroît ; pour une loi **à queue lourde** de type Pareto, $e(u)$ **croît avec $u$**. L'empirique, calculée sur tous les sinistres, croît nettement : à $u=10\,000$ \$, un sinistre qui dépasse ce seuil le dépasse en moyenne de {{e10|int}} \$ ; à $u=100\,000$ \$, de {{e100|int}} \$.
 
 ```python hide
 def excedent_moyen(x, u):
@@ -136,17 +136,17 @@ b = np.linspace(1.5, 6.6, 46)
 ax[0].hist(np.log10(mat["rev"]), bins=b, density=True, color=BLEU, alpha=0.75, label="matériel")
 ax[0].hist(np.log10(cor["rev"]), bins=b, density=True, color=ORANGE, alpha=0.65, label="corporel")
 ax[0].set_xticks([2, 3, 4, 5, 6]); ax[0].set_xticklabels(["100", "1 000", "10 000", "100 000", "1 M"])
-ax[0].set_xlabel("montant du sinistre (€ de 2024, échelle logarithmique)"); ax[0].set_ylabel("densité")
+ax[0].set_xlabel("montant du sinistre ($ de 2024, échelle logarithmique)"); ax[0].set_ylabel("densité")
 ax[0].set_title("Deux populations de sinistres"); ax[0].legend(frameon=False)
 us = np.unique(np.quantile(sin["rev"], np.linspace(0.05, 0.985, 60)))
 ee = [excedent_moyen(sin["rev"].values, u) for u in us]
 ax[1].plot(us / 1000, np.array(ee) / 1000, color=VIOLET, lw=1.6)
-ax[1].set_xlabel("seuil $u$ (milliers d'€)"); ax[1].set_ylabel("excès moyen $e(u)$ (milliers d'€)")
+ax[1].set_xlabel("seuil $u$ (milliers de \\$)"); ax[1].set_ylabel("excès moyen $e(u)$ (milliers de \\$)")
 ax[1].set_title("L'excès moyen croît avec le seuil : queue lourde")
 fig.tight_layout(); fig.savefig("figures/ch02-severite.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
-![À gauche : densité des montants (échelle logarithmique) des sinistres matériels et corporels, en euros de 2024. À droite : fonction d'excès moyen empirique ; sa croissance indique une queue lourde.](figures/ch02-severite.png)
+![À gauche : densité des montants (échelle logarithmique) des sinistres matériels et corporels, en dollars de 2024. À droite : fonction d'excès moyen empirique ; sa croissance indique une queue lourde.](figures/ch02-severite.png)
 
 ### 2.1.5 La queue : seuil, loi de Pareto généralisée et gros sinistres
 
@@ -187,7 +187,7 @@ fig, ax = plt.subplots(figsize=(6.2, 3.8))
 ax.errorbar(np.arange(len(seuils)), tab_gpd["xi"], yerr=[tab_gpd["xi"] - tab_gpd["xi_bas"], tab_gpd["xi_haut"] - tab_gpd["xi"]],
             fmt="o", color=BLEU, capsize=3, lw=1.4)
 ax.axhline(1 / 1.8, color=ORANGE, ls="--", lw=1.2); ax.text(5.15, 1 / 1.8, "queue programmée\n$\\xi = 0{,}56$", color=ORANGE, va="center", fontsize=9)
-ax.set_xticks(np.arange(len(seuils))); ax.set_xticklabels([f"{u // 1000} k€\n({int(k)} excès)" for u, k in zip(tab_gpd["seuil"], tab_gpd["excès"])], fontsize=8)
+ax.set_xticks(np.arange(len(seuils))); ax.set_xticklabels([f"{u // 1000} k$\n({int(k)} excès)" for u, k in zip(tab_gpd["seuil"], tab_gpd["excès"])], fontsize=8)
 ax.set_xlim(-0.4, 6.5); ax.set_ylabel("indice de queue estimé $\\hat\\xi$")
 ax.set_title("L'indice de queue selon le seuil (intervalle à 95 % par bootstrap)")
 fig.tight_layout(); fig.savefig("figures/ch02-gpd.png", dpi=200, bbox_inches="tight"); plt.close(fig)
@@ -199,13 +199,13 @@ print(tab_gpd[["seuil", "excès", "xi", "echelle"]].round(2).to_string(index=Fal
 
 ![Indice de queue estimé de la loi de Pareto généralisée selon le seuil, avec son intervalle de confiance à 95 % obtenu par rééchantillonnage ; la ligne en pointillé donne la valeur de la queue de Pareto programmée.](figures/ch02-gpd.png)
 
-On lit trois choses. D'abord, $\hat\xi$ varie de {{xi_min|2}} à {{xi_max|2}} selon le seuil : **il ne se stabilise pas nettement**. Ensuite, l'intervalle de confiance à 100 000 € (avec seulement {{k100|int}} excès) va de {{xi100_bas|2}} à {{xi100_haut|2}} : il contient la valeur programmée de 0,56, mais aussi des valeurs pour lesquelles la moyenne même serait presque infinie. Enfin, la raison de cette instabilité est instructive : la sévérité corporelle programmée est un **mélange** d'une lognormale (à queue modérée) et d'une queue de Pareto, de sorte que les seuils bas mélangent deux comportements. Aucune loi simple ne s'ajuste, et les chiffres de queue sont **incertains** de façon irréductible.
+On lit trois choses. D'abord, $\hat\xi$ varie de {{xi_min|2}} à {{xi_max|2}} selon le seuil : **il ne se stabilise pas nettement**. Ensuite, l'intervalle de confiance à 100 000 \$ (avec seulement {{k100|int}} excès) va de {{xi100_bas|2}} à {{xi100_haut|2}} : il contient la valeur programmée de 0,56, mais aussi des valeurs pour lesquelles la moyenne même serait presque infinie. Enfin, la raison de cette instabilité est instructive : la sévérité corporelle programmée est un **mélange** d'une lognormale (à queue modérée) et d'une queue de Pareto, de sorte que les seuils bas mélangent deux comportements. Aucune loi simple ne s'ajuste, et les chiffres de queue sont **incertains** de façon irréductible.
 
 > ⚠️ **Se méfier d'un indice de queue précis.** Un $\hat\xi$ à trois décimales est une illusion avec une centaine d'observations dans la queue. Une conclusion tarifaire ne doit pas dépendre de la deuxième décimale : on teste la sensibilité (seuils, intervalles), et l'on reste prudent sur les quantiles extrêmes.
 
-**Pourquoi la queue compte autant.** Les {{n_grands|int}} sinistres de plus de 100 000 € ne représentent que {{part_grands_n|pc1}} % des sinistres, mais **{{part_grands_cout|pc0}} % du coût total**. Les dix plus grands pèsent à eux seuls {{top10_part|pc0}} % du coût, les cinquante plus grands {{top50_part|pc0}} %. Le coût d'un portefeuille automobile dépend donc d'une poignée de sinistres, dont la sévérité n'est connue qu'avec peine.
+**Pourquoi la queue compte autant.** Les {{n_grands|int}} sinistres de plus de 100 000 \$ ne représentent que {{part_grands_n|pc1}} % des sinistres, mais **{{part_grands_cout|pc0}} % du coût total**. Les dix plus grands pèsent à eux seuls {{top10_part|pc0}} % du coût, les cinquante plus grands {{top50_part|pc0}} %. Le coût d'un portefeuille automobile dépend donc d'une poignée de sinistres, dont la sévérité n'est connue qu'avec peine.
 
-**L'écrêtement.** La pratique courante est de **ne pas laisser ces sinistres bruiter le tarif** : on plafonne chaque sinistre à un seuil $c$ (ici 100 000 €), on estime les modèles sur les montants écrêtés $\min(X,c)$, et l'on ajoute une **charge pour gros sinistres** commune à tous les contrats :
+**L'écrêtement.** La pratique courante est de **ne pas laisser ces sinistres bruiter le tarif** : on plafonne chaque sinistre à un seuil $c$ (ici 100 000 \$), on estime les modèles sur les montants écrêtés $\min(X,c)$, et l'on ajoute une **charge pour gros sinistres** commune à tous les contrats :
 $$E[X]=E[\min(X,c)]+E[(X-c)_+],\qquad\text{charge}=\frac{\text{somme des excès au-delà de } c}{\text{exposition totale}}.$$
 On répartit uniformément la partie imprévisible (qui est surtout du hasard) et l'on réserve la segmentation à la partie ordinaire. Nous l'utiliserons en section 2.2. La réassurance (chapitre 6) est l'autre réponse : transférer cette queue à un tiers.
 
@@ -218,7 +218,7 @@ $$E[S]=E[N]\,E[X],\qquad \mathrm{Var}(S)=E[N]\,\mathrm{Var}(X)+\mathrm{Var}(N)\,
 
 La première relation est **l'égalité de la prime pure** annoncée plus haut : le coût moyen est le produit de la fréquence moyenne par la sévérité moyenne (démontrée ici, utilisée en section 2.2). La seconde dit que **la variance de la charge vient de deux sources** : la variabilité des montants et celle du nombre de sinistres.
 
-**Application à l'année 2024.** L'exposition de 2024 est de {{expo24|int}} années. Avec le taux estimé, le nombre de sinistres attendu est de {{n24|int}}. Pour la sévérité, on rééchantillonne les montants observés (revalorisés en euros de 2024). On simule 2 000 années : le nombre de sinistres tiré selon Poisson, les montants tirés avec remise.
+**Application à l'année 2024.** L'exposition de 2024 est de {{expo24|int}} années. Avec le taux estimé, le nombre de sinistres attendu est de {{n24|int}}. Pour la sévérité, on rééchantillonne les montants observés (revalorisés en dollars de 2024). On simule 2 000 années : le nombre de sinistres tiré selon Poisson, les montants tirés avec remise.
 
 ```python hide
 rng = np.random.default_rng(2024)
@@ -239,31 +239,31 @@ for a in (2022, 2023, 2024):
     attendu = lam_hat * e_a * x.mean()
     observe = sin.loc[sin["annee"] == a, "rev"].sum()
     par_an.append((a, attendu / 1e6, observe / 1e6))
-tab_an = pd.DataFrame(par_an, columns=["année", "attendu (M€ 2024)", "observé (M€ 2024)"])
+tab_an = pd.DataFrame(par_an, columns=["année", "attendu (M$ 2024)", "observé (M$ 2024)"])
 NUM("an_att3", tab_an.iloc[:, 1].sum()); NUM("an_obs3", tab_an.iloc[:, 2].sum())
 fig, ax = plt.subplots(figsize=(6.4, 3.8))
 ax.hist(S / 1e6, bins=40, color=BLEU, alpha=0.75)
 ax.axvline(S.mean() / 1e6, color=ENCRE, lw=1.2); ax.text(S.mean() / 1e6, ax.get_ylim()[1] * 0.97, " moyenne", fontsize=9, va="top")
 ax.axvline(q995 / 1e6, color=ROUGE, lw=1.5); ax.text(q995 / 1e6, ax.get_ylim()[1] * 0.97, " quantile 99,5 %", color=ROUGE, fontsize=9, va="top")
 ax.axvline(obs24 / 1e6, color=ORANGE, lw=1.5, ls="--"); ax.text(obs24 / 1e6, ax.get_ylim()[1] * 0.8, "observé 2024 ", color=ORANGE, fontsize=9, ha="right")
-ax.set_xlabel("charge annuelle du portefeuille (M€)"); ax.set_ylabel("nombre d'années simulées")
+ax.set_xlabel("charge annuelle du portefeuille (M$)"); ax.set_ylabel("nombre d'années simulées")
 ax.set_title("2 000 années simulées pour 2024")
 fig.tight_layout(); fig.savefig("figures/ch02-charge.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
 ![Distribution de la charge annuelle du portefeuille obtenue en simulant 2 000 années (nombre de sinistres de Poisson, montants tirés dans l'historique) ; la ligne rouge est le quantile à 99,5 %, la ligne orange pointillée la charge réellement observée en 2024.](figures/ch02-charge.png)
 
-La simulation donne une charge moyenne de {{S_moy_sim|1}} M€ et un écart-type de {{S_sd_sim|2}} M€ ; les formules en forme close donnent {{S_moy_f|1}} M€ et {{S_sd_f|2}} M€, un accord qui valide les deux. Le **quantile à 99,5 %** de la charge annuelle vaut {{S_q995|1}} M€, soit {{S_q995_exc|1}} M€ au-dessus de la moyenne ({{S_q995_sd|1}} écarts-types). C'est exactement le genre de chiffre que la réglementation Solvabilité demande de calculer (chapitre 4, section 4.2).
+La simulation donne une charge moyenne de {{S_moy_sim|1}} M\$ et un écart-type de {{S_sd_sim|2}} M\$ ; les formules en forme close donnent {{S_moy_f|1}} M\$ et {{S_sd_f|2}} M\$, un accord qui valide les deux. Le **quantile à 99,5 %** de la charge annuelle vaut {{S_q995|1}} M\$, soit {{S_q995_exc|1}} M\$ au-dessus de la moyenne ({{S_q995_sd|1}} écarts-types). C'est exactement le genre de chiffre que la réglementation Solvabilité demande de calculer (chapitre 4, section 4.2).
 
-La charge réellement observée en 2024 est de {{S_obs24|1}} M€ (en euros courants) : à {{S_z24|1}} écarts-types **sous** la moyenne simulée. Ce n'est pas nécessairement une erreur du modèle : c'est une année où la queue ne s'est presque pas manifestée. Le tableau compare, année par année, la charge attendue avec le taux moyen et la sévérité moyenne (tout en euros de 2024) et la charge observée.
+La charge réellement observée en 2024 est de {{S_obs24|1}} M\$ (en dollars courants) : à {{S_z24|1}} écarts-types **sous** la moyenne simulée. Ce n'est pas nécessairement une erreur du modèle : c'est une année où la queue ne s'est presque pas manifestée. Le tableau compare, année par année, la charge attendue avec le taux moyen et la sévérité moyenne (tout en dollars de 2024) et la charge observée.
 
 ```python hide-code
 print(tab_an.round(1).to_string(index=False))
 ```
 
-Les deux premières années dépassent l'attendu, la dernière est nettement en dessous, et sur les trois années les écarts se compensent presque : {{an_obs3|1}} M€ observés pour {{an_att3|1}} M€ attendus. C'est le signe d'un modèle **bien centré** et d'une charge annuelle **très variable**, ce que dit déjà l'écart-type de {{S_sd_sim|1}} M€.
+Les deux premières années dépassent l'attendu, la dernière est nettement en dessous, et sur les trois années les écarts se compensent exactement : {{an_obs3|1}} M\$ observés pour {{an_att3|1}} M\$ attendus. Cette égalité ne valide rien, elle est vraie **par construction** (le taux moyen et la sévérité moyenne sont calculés sur ces trois mêmes années). Ce que montre le tableau, c'est une charge annuelle **très variable**, ce que dit déjà l'écart-type de {{S_sd_sim|1}} M\$.
 
-> ⚠️ **Ce que cette simulation suppose.** Trois choses, toutes discutables : (1) les montants sont tirés dans les {{n_sin|int}} sinistres observés, donc **la queue au-delà du maximum observé n'existe pas** dans la simulation (or c'est là que se trouvent les quantiles extrêmes) ; (2) le nombre de sinistres est de Poisson pur, sans la sur-dispersion de la section 2.1.3 ni la corrélation entre contrats (un orage, une épidémie) ; (3) les montants sont indépendants du nombre. Le quantile à 99,5 % estimé ici est donc un **plancher plausible**, pas un chiffre fiable à l'euro près.
+> ⚠️ **Ce que cette simulation suppose.** Trois choses, toutes discutables : (1) les montants sont tirés dans les {{n_sin|int}} sinistres observés, donc **la queue au-delà du maximum observé n'existe pas** dans la simulation (or c'est là que se trouvent les quantiles extrêmes) ; (2) le nombre de sinistres est de Poisson pur, sans la sur-dispersion de la section 2.1.3 ni la corrélation entre contrats (un orage, une épidémie) ; (3) les montants sont indépendants du nombre. Le quantile à 99,5 % estimé ici est donc un **plancher plausible**, pas un chiffre fiable au dollar près.
 
 ### 2.1.7 Les paramètres programmés, enfin révélés
 
@@ -274,7 +274,7 @@ Les deux premières années dépassent l'attendu, la dernière est nettement en 
 | Forme du Gamma (matériel) | 2,5 | {{forme_mat|2}} |
 | Effet de la puissance sur la sévérité | 0,05 | {{coef_puiss|3}} |
 | Inflation annuelle des coûts | 4 % | {{infl_est|pc1}} % |
-| Indice de queue corporel | 0,56 | {{xi100|2}} à 100 k€ (de {{xi100_bas|2}} à {{xi100_haut|2}}) |
+| Indice de queue corporel | 0,56 | {{xi100|2}} à 100 k\$ (de {{xi100_bas|2}} à {{xi100_haut|2}}) |
 
 Tout est retrouvé à l'erreur d'estimation près, **sauf ce qui reste fragile par nature** : l'hétérogénéité et l'indice de queue. C'est une leçon de méthode : les paramètres d'un cœur de distribution se retrouvent bien avec peu de données, ceux d'une queue ou d'une variance non observée demandent beaucoup plus.
 

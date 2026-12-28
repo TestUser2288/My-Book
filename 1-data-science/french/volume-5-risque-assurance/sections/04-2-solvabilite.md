@@ -16,15 +16,15 @@ Le principe fondamental est celui de l'**évaluation économique** : on valorise
 
 Dans le bilan comptable traditionnel, les actifs et les provisions sont enregistrés à des valeurs prudentes, souvent historiques. Dans le **bilan économique**, les actifs sont à la valeur de marché et les engagements à la **valeur actuelle des flux futurs attendus**, plus une marge pour le risque. Les fonds propres sont ce qui reste :
 
-$$\text{fonds propres} = \text{actifs} - \text{provisions techniques} - \text{autres dettes},\qquad \text{provisions techniques} = \text{meilleure estimation} + \text{marge de risque}.$$
+$$\begin{aligned}\text{fonds propres} &= \text{actifs} - \text{provisions techniques} - \text{autres dettes},\\ \text{provisions techniques} &= \text{meilleure estimation} + \text{marge de risque}.\end{aligned}$$
 
-Pour notre mutuelle fictive, supposons 1 270 M€ d'actifs, une meilleure estimation de 900 M€ et une marge de risque que nous calculons plus bas (36,5 M€) ; sans autre dette, les fonds propres s'élèvent à $1\,270 - 900 - 36{,}5 = 333{,}5$ M€. La question du pilier 1 est de savoir si 333,5 M€ **suffit**.
+Pour notre mutuelle fictive, supposons 1 270 M\$ d'actifs, une meilleure estimation de 900 M\$ et une marge de risque que nous calculons plus bas (36,5 M\$) ; sans autre dette, les fonds propres s'élèvent à $1\,270 - 900 - 36{,}5 = 333{,}5$ M\$. La question du pilier 1 est de savoir si 333,5 M\$ **suffit**.
 
 Tous les fonds propres ne se valent pas. Le régime les classe en trois **niveaux** (*tiers*) selon leur capacité à absorber une perte, y compris en cas de liquidation : le niveau 1 (capital social, réserves : la meilleure qualité), le niveau 2 (dettes subordonnées de longue durée), le niveau 3 (par exemple des impôts différés actifs). Des **limites quantitatives** empêchent de couvrir le SCR avec des éléments de moindre qualité ; nous les ignorons, et nous parlons de « fonds propres éligibles » sans distinguer les niveaux.
 
 ### 4.2.3 Meilleure estimation et marge de risque
 
-La **meilleure estimation** (*best estimate*) est la **moyenne pondérée par les probabilités** des flux de trésorerie futurs, actualisée à une courbe de taux sans risque. Ni le scénario central, ni un scénario prudent : l'**espérance**. Un exemple à la main, sur une branche en extinction. Trois scénarios de paiements de sinistres sur trois ans (en M€) :
+La **meilleure estimation** (*best estimate*) est la **moyenne pondérée par les probabilités** des flux de trésorerie futurs, actualisée à une courbe de taux sans risque. Ni le scénario central, ni un scénario prudent : l'**espérance**. Un exemple à la main, sur une branche en extinction. Trois scénarios de paiements de sinistres sur trois ans (en M\$) :
 
 | Scénario | Probabilité | Année 1 | Année 2 | Année 3 |
 |---|---|---|---|---|
@@ -33,23 +33,23 @@ La **meilleure estimation** (*best estimate*) est la **moyenne pondérée par le
 | Défavorable | 20 % | 90 | 60 | 30 |
 | **Flux attendu** | | $0{,}5\cdot60+0{,}3\cdot70+0{,}2\cdot90=69$ | $39$ | $15{,}5$ |
 
-Avec un taux d'actualisation de 2 %, la meilleure estimation vaut $69/1{,}02+39/1{,}02^2+15{,}5/1{,}02^3\approx 119{,}7$ M€, alors que le seul scénario favorable donnerait 97,1 M€. Cette provision est exactement celle que cherchent les méthodes du chapitre 2 (chain ladder, Mack, bootstrap : section 2.5) : le chain ladder fournit une **espérance** des paiements futurs, le bootstrap leur **dispersion**.
+Avec un taux d'actualisation de 2 %, la meilleure estimation vaut $69/1{,}02+39/1{,}02^2+15{,}5/1{,}02^3\approx 119{,}7$ M\$, alors que le seul scénario favorable donnerait 97,1 M\$. Cette provision est exactement celle que cherchent les méthodes du chapitre 2 (chain ladder, Mack, bootstrap : section 2.5) : le chain ladder fournit une **espérance** des paiements futurs, le bootstrap leur **dispersion**.
 
 La **marge de risque** (*risk margin*) rémunère un repreneur hypothétique qui devrait **porter le portefeuille jusqu'à son extinction** : il doit immobiliser du capital, au fur et à mesure de l'écoulement des engagements, et ce capital a un coût. On la calcule par la méthode du **coût du capital** :
 
 $$\text{RM}=c\sum_{t\ge0}\frac{\text{SCR}_t}{(1+r_{t+1})^{t+1}},$$
 
-où $\text{SCR}_t$ est le capital requis pour le portefeuille restant à la date $t$ et $c$ le taux du coût du capital, fixé par le texte (6 % dans la calibration d'origine du régime, une valeur que les révisions ultérieures ont abaissée ; à vérifier dans le texte en vigueur). Si le capital requis du portefeuille de la mutuelle décroît en cinq ans de 100 %, 70 %, 45 %, 25 % et 10 % de son niveau initial (253,8 M€, calculé juste après) et que l'actualisation est à 2 %, la somme actualisée vaut $253{,}8\times2{,}399\approx 608{,}9$, et la marge de risque est $0{,}06\times608{,}9\approx 36{,}5$ M€. Plus le portefeuille s'écoule lentement, plus la marge est grande : **les branches à queue longue coûtent plus cher en marge de risque**.
+où $\text{SCR}_t$ est le capital requis pour le portefeuille restant à la date $t$ et $c$ le taux du coût du capital, fixé par le texte (6 % dans la calibration d'origine du régime, une valeur que les révisions ultérieures ont abaissée ; à vérifier dans le texte en vigueur). Si le capital requis du portefeuille de la mutuelle décroît en cinq ans de 100 %, 70 %, 45 %, 25 % et 10 % de son niveau initial (253,8 M\$, calculé juste après) et que l'actualisation est à 2 %, la somme actualisée vaut $253{,}8\times2{,}399\approx 608{,}9$, et la marge de risque est $0{,}06\times608{,}9\approx 36{,}5$ M\$. Plus le portefeuille s'écoule lentement, plus la marge est grande : **les branches à queue longue coûtent plus cher en marge de risque**.
 
 ### 4.2.4 Le capital de solvabilité requis
 
 Le SCR est calibré pour que l'assureur **survive, avec une probabilité de 99,5 %, à un choc d'une année** : c'est la valeur en risque à 99,5 % sur un an des fonds propres (section 3.1). Calculer un quantile du résultat global exigerait un modèle interne complet ; la **formule standard** procède **par modules** puis les agrège.
 
-Chaque module mesure la perte de fonds propres que provoquerait un choc calibré : **marché** (actions, taux d'intérêt, immobilier, spread de crédit, change), **défaut des contreparties** (réassureurs, banques), **souscription vie**, **souscription santé**, **souscription non-vie** (primes et réserves, catastrophes). Dans notre exemple, les charges sont en M€ : marché 110, défaut 20, vie 30, santé 45, non-vie 140. Leur somme vaut 345 M€, mais les modules ne sont pas **parfaits corrélés** : une tempête n'a rien à voir avec une mauvaise année boursière. On les agrège donc par une **matrice de corrélation** $R$ :
+Chaque module mesure la perte de fonds propres que provoquerait un choc calibré : **marché** (actions, taux d'intérêt, immobilier, spread de crédit, change), **défaut des contreparties** (réassureurs, banques), **souscription vie**, **souscription santé**, **souscription non-vie** (primes et réserves, catastrophes). Dans notre exemple, les charges sont en M\$ : marché 110, défaut 20, vie 30, santé 45, non-vie 140. Leur somme vaut 345 M\$, mais les modules ne sont pas **parfaitement corrélés** : une tempête n'a rien à voir avec une mauvaise année boursière. On les agrège donc par une **matrice de corrélation** $R$ :
 
 $$\text{BSCR}=\sqrt{\sum_{i,j} R_{ij}\,\text{SCR}_i\,\text{SCR}_j}=\sqrt{c^\top R\,c}.$$
 
-Voici la matrice d'exemple (des valeurs de l'ordre de celles de la formule standard, **données à titre d'illustration**) :
+Voici la matrice d'exemple (des valeurs de l'ordre de celles de la formule standard, **données à titre d'illustration** ; par exemple, la formule standard d'origine retient 0, et non 0,5, entre santé et non-vie, à vérifier dans le texte en vigueur) :
 
 | | marché | défaut | vie | santé | non-vie |
 |---|---|---|---|---|---|
@@ -59,7 +59,7 @@ Voici la matrice d'exemple (des valeurs de l'ordre de celles de la formule stand
 | santé | 0,25 | 0,25 | 0,25 | 1 | 0,5 |
 | non-vie | 0,25 | 0,5 | 0 | 0,5 | 1 |
 
-Un calcul à la main sur **deux** modules rend la formule concrète : marché (110) et non-vie (140), corrélation 0,25. On obtient $\sqrt{110^2+140^2+2\times0{,}25\times110\times140}=\sqrt{12\,100+19\,600+7\,700}=\sqrt{39\,400}\approx198{,}5$ M€, contre une somme de 250 M€ : la **diversification** retire 51,5 M€. Avec les cinq modules, le calcul se fait en une ligne.
+Un calcul à la main sur **deux** modules rend la formule concrète : marché (110) et non-vie (140), corrélation 0,25. On obtient $\sqrt{110^2+140^2+2\times0{,}25\times110\times140}=\sqrt{12\,100+19\,600+7\,700}=\sqrt{39\,400}\approx198{,}5$ M\$, contre une somme de 250 M\$ : la **diversification** retire 51,5 M\$. Avec les cinq modules, le calcul se fait en une ligne.
 
 ```python hide
 corr = np.array([[1, .25, .25, .25, .25], [.25, 1, .25, .25, .5], [.25, .25, 1, .25, 0],
@@ -67,11 +67,11 @@ corr = np.array([[1, .25, .25, .25, .25], [.25, 1, .25, .25, .5], [.25, .25, 1, 
 ```
 
 ```python
-charges = np.array([110, 20, 30, 45, 140.])         # M€ : marché, défaut, vie, santé, non-vie
+charges = np.array([110, 20, 30, 45, 140.])         # M$ : marché, défaut, vie, santé, non-vie
 bscr = agreger(charges, corr)                        # racine de c' R c
 ```
 
-Le résultat est un SCR de base de 241,8 M€ pour une somme de 345 M€ : la diversification retire **103,2 M€**, soit près de 30 %. On ajoute le capital pour le **risque opérationnel** (12 M€ ici) et on obtiendrait, dans le texte complet, un ajustement pour la capacité d'absorption des pertes par les provisions et les impôts différés, que nous omettons : le **SCR vaut 253,8 M€**. Le **ratio de solvabilité** est le rapport des fonds propres éligibles au SCR : $333{,}5/253{,}8 \approx 131{,}4$ %. Au-dessus de 100 %, l'exigence est respectée ; en dessous, l'autorité demande un plan de rétablissement.
+Le résultat est un SCR de base de 241,8 M\$ pour une somme de 345 M\$ : la diversification retire **103,2 M\$**, soit près de 30 %. On ajoute le capital pour le **risque opérationnel** (12 M\$ ici) et on obtiendrait, dans le texte complet, un ajustement pour la capacité d'absorption des pertes par les provisions et les impôts différés, que nous omettons : le **SCR vaut 253,8 M\$**. Le **ratio de solvabilité** est le rapport des fonds propres éligibles au SCR : $333{,}5/253{,}8 \approx 131{,}4$ %. Au-dessus de 100 %, l'exigence est respectée ; en dessous, l'autorité demande un plan de rétablissement.
 
 ![Du total des modules au capital de solvabilité requis : la diversification entre modules retire environ 30 % de la somme des charges ; le risque opérationnel s'y ajoute. La ligne marque les fonds propres éligibles de la mutuelle fictive.](figures/ch04-scr-cascade.png)
 
@@ -96,23 +96,23 @@ somme_act = sum(scr_t[t] / (1 + taux) ** (t + 1) for t in range(5))
 RM = 0.06 * somme_act
 actifs, be_bilan = 1270.0, 900.0
 FP = actifs - be_bilan - RM
-print("flux attendus (M€) :", flux_att, "| meilleure estimation :", round(BE, 2), "| scénario favorable seul :", round(BE_fav, 2))
+print("flux attendus (M$) :", flux_att, "| meilleure estimation :", round(BE, 2), "| scénario favorable seul :", round(BE_fav, 2))
 print("somme des charges :", charges.sum(), "| SCR de base :", round(bscr, 1), "| diversification :", round(diversif, 1), "(", round(100 * diversif / charges.sum(), 1), "%)")
 print("deux modules (marché, non-vie) :", round(agreger([110, 140], [[1, .25], [.25, 1]]), 1), "au lieu de 250")
 print("SCR (avec opérationnel 12) :", round(scr, 1), "| SCR_t :", scr_t.round(1))
 print("somme actualisée des SCR_t :", round(somme_act, 1), "| marge de risque :", round(RM, 2))
 print("fonds propres :", round(FP, 1), "| ratio de solvabilité :", round(100 * FP / scr, 1), "% | couloir du MCR :", round(.25 * scr, 1), "à", round(.45 * scr, 1))
-print("ratio après un choc de 100 / 150 M€ :", round(100 * (FP - 100) / scr, 1), "/", round(100 * (FP - 150) / scr, 1), "%")
+print("ratio après un choc de 100 / 150 M$ :", round(100 * (FP - 100) / scr, 1), "/", round(100 * (FP - 150) / scr, 1), "%")
 ```
 <!--sortie-->
 ```text
-flux attendus (M€) : [69.  39.  15.5] | meilleure estimation : 119.74 | scénario favorable seul : 97.08
+flux attendus (M$) : [69.  39.  15.5] | meilleure estimation : 119.74 | scénario favorable seul : 97.08
 somme des charges : 345.0 | SCR de base : 241.8 | diversification : 103.2 ( 29.9 %)
 deux modules (marché, non-vie) : 198.5 au lieu de 250
 SCR (avec opérationnel 12) : 253.8 | SCR_t : [253.8 177.7 114.2  63.5  25.4]
 somme actualisée des SCR_t : 608.9 | marge de risque : 36.53
 fonds propres : 333.5 | ratio de solvabilité : 131.4 % | couloir du MCR : 63.5 à 114.2
-ratio après un choc de 100 / 150 M€ : 92.0 / 72.3 %
+ratio après un choc de 100 / 150 M$ : 92.0 / 72.3 %
 ```
 
 ```python hide
@@ -138,10 +138,10 @@ ax.bar(range(len(noms)), h, bottom=bas, color=coul, width=0.7)
 for i, (b_, h_) in enumerate(zip(bas, h)):
     ax.text(i, b_ + h_ + 5, ("−" if noms[i] == "diversification" else "") + "%.0f" % h_, ha="center", fontsize=8.5, color=style.ENCRE2)
 ax.axhline(FP, color=style.ROUGE, lw=1.3, ls="--")
-ax.text(-0.4, FP + 8, "fonds propres éligibles : %.0f M€" % FP, ha="left", color=style.ROUGE, fontsize=9)
+ax.text(-0.4, FP + 8, "fonds propres éligibles : %.1f M$" % FP, ha="left", color=style.ROUGE, fontsize=9)
 ax.set_xticks(range(len(noms)))
 ax.set_xticklabels(noms, rotation=30, ha="right", fontsize=8.5)
-ax.set_ylabel("M€")
+ax.set_ylabel("M$")
 ax.set_ylim(0, 420)
 fig.savefig("figures/ch04-scr-cascade.png", dpi=200, bbox_inches="tight")
 plt.close(fig)
@@ -190,7 +190,7 @@ marginales asymétriques, copule gaussienne    : 220.1
 marginales normales, copule de Student        : 260.9
 ```
 
-Sous l'hypothèse normale, la simulation (242,1 M€) retrouve la formule (241,8 M€), à l'erreur de simulation près. Avec des marginales **asymétriques** (comme le sont les sinistres), la perte totale au quantile 99,5 % est **plus petite** : 220,1 M€. Les grandes pertes de chaque module sont rares et ne se produisent pas en même temps, et la formule serait **prudente**. Mais avec une **dépendance de queue** (une copule de Student à 4 degrés de liberté, qui fait que les modules **s'effondrent ensemble** dans les situations extrêmes), la perte monte à 260,9 M€ : la formule serait **imprudente** de 8 %. La formule d'agrégation n'est **ni prudente ni imprudente par nature** ; elle ne l'est qu'à l'aune des queues et de la dépendance de queue, ce que la corrélation linéaire ne mesure pas (copules : volume II, section 6.6 ; sous-additivité de la valeur en risque : section 3.1).
+Sous l'hypothèse normale, la simulation (242,1 M\$) retrouve la formule (241,8 M\$), à l'erreur de simulation près. Avec des marginales **asymétriques** (comme le sont les sinistres), la perte totale au quantile 99,5 % est **plus petite** : 220,1 M\$. Les grandes pertes de chaque module sont rares et ne se produisent pas en même temps, et la formule serait **prudente**. Mais avec une **dépendance de queue** (une copule de Student à 4 degrés de liberté, qui fait que les modules **s'effondrent ensemble** dans les situations extrêmes), la perte monte à 260,9 M\$ : la formule serait **imprudente** de 8 %. La formule d'agrégation n'est **ni prudente ni imprudente par nature** ; elle ne l'est qu'à l'aune des queues et de la dépendance de queue, ce que la corrélation linéaire ne mesure pas (copules : volume II, section 6.6 ; sous-additivité de la valeur en risque : section 3.1).
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : exercice 4.8 (la perte totale selon le nombre de degrés de liberté de la copule).
 
@@ -198,7 +198,7 @@ C'est précisément la raison d'être des **modèles internes** : un assureur qu
 
 ### 4.2.6 MCR, niveaux d'intervention et ORSA
 
-Le **MCR** est un seuil plus bas : sous lui, l'agrément de l'assureur est en jeu. Il se calcule par une formule linéaire plus simple, bornée à un couloir de **25 % à 45 % du SCR** (et à un plancher absolu), ce qui donne ici une plage de 63,5 à 114,2 M€. Les niveaux d'intervention sont graduels :
+Le **MCR** est un seuil plus bas : sous lui, l'agrément de l'assureur est en jeu. Il se calcule par une formule linéaire plus simple, bornée à un couloir de **25 % à 45 % du SCR** (et à un plancher absolu), ce qui donne ici une plage de 63,5 à 114,2 M\$. Les niveaux d'intervention sont graduels :
 
 | Situation | Conséquence typique |
 |---|---|
@@ -206,7 +206,7 @@ Le **MCR** est un seuil plus bas : sous lui, l'agrément de l'assureur est en je
 | MCR ≤ fonds propres < SCR | plan de rétablissement à remettre à l'autorité sous un délai court |
 | Fonds propres < MCR | mesures les plus sévères : restriction d'activité, retrait d'agrément si la situation ne se redresse pas |
 
-Reprenons notre mutuelle. Un choc de marché de 100 M€ sur ses actifs ramène les fonds propres à 233,5 M€ et le ratio à **92 %** : le SCR est franchi, le MCR non. Un choc de 150 M€ ramène le ratio à **72 %** (les fonds propres, 183,5 M€, restent au-dessus du couloir du MCR). Le rôle de l'**ORSA** est justement de **ne pas attendre la crise** : la mutuelle calcule ces chocs avant, avec des scénarios propres à son portefeuille (section 3.2), dit à l'autorité ce qu'elle ferait (réduire le risque, lever du capital, se réassurer : chapitre 6), et vérifie que son profil de risque réel est cohérent avec les hypothèses de la formule standard.
+Reprenons notre mutuelle. Un choc de marché de 100 M\$ sur ses actifs ramène les fonds propres à 233,5 M\$ et le ratio à **92 %** : le SCR est franchi, le MCR non. Un choc de 150 M\$ ramène le ratio à **72 %** (les fonds propres, 183,5 M\$, restent au-dessus du couloir du MCR). Le rôle de l'**ORSA** est justement de **ne pas attendre la crise** : la mutuelle calcule ces chocs avant, avec des scénarios propres à son portefeuille (section 3.2), dit à l'autorité ce qu'elle ferait (réduire le risque, lever du capital, se réassurer : chapitre 6), et vérifie que son profil de risque réel est cohérent avec les hypothèses de la formule standard.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.5 (marge de risque selon le rythme d'écoulement, ratio après chocs) et exercice 4.7 (une marge de risque à la main).
 
@@ -214,7 +214,7 @@ Reprenons notre mutuelle. Un choc de marché de 100 M€ sur ses actifs ramène 
 
 > ✅ **À retenir.**
 > - Le régime de type Solvabilité II est fondé sur un **bilan économique** : actifs à la valeur de marché, provisions = **meilleure estimation** (espérance actualisée) + **marge de risque** (coût du capital sur le capital futur requis).
-> - Le **SCR** est la perte de fonds propres à **99,5 % sur un an** ; la formule standard calcule des modules et les agrège par $\sqrt{c^\top R\,c}$ (ici : 345 M€ de somme, 241,8 M€ agrégés, 253,8 M€ avec l'opérationnel).
+> - Le **SCR** est la perte de fonds propres à **99,5 % sur un an** ; la formule standard calcule des modules et les agrège par $\sqrt{c^\top R\,c}$ (ici : 345 M\$ de somme, 241,8 M\$ agrégés, 253,8 M\$ avec l'opérationnel).
 > - L'agrégation est exacte pour des pertes **normales** ; pour des pertes asymétriques elle peut être prudente, pour des queues dépendantes elle peut ne pas l'être. Un **modèle interne** ou une marge de jugement répond à cette limite, au prix d'un risque de modèle.
 > - Les ratios ont des **niveaux d'intervention** (SCR, puis MCR) ; l'ORSA oblige à examiner **avant** la crise ce que l'on ferait.
 > - Les chapitres 2 et 3 sont les **entrées** de ce cadre : provisions (2.3, 2.5), mesures de risque (3.1), scénarios (3.2), validation (3.4).

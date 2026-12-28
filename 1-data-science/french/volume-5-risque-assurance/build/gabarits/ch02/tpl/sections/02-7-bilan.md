@@ -16,14 +16,14 @@ Le tableau suivant résume **ce que nous avons mesuré**, avec la vérité progr
 |---|---|---|
 | Fréquence annuelle (automobile) | {{freq|pc2}} % | environ 6,5 % |
 | Hétérogénéité $\alpha$ (binomiale négative) | {{alpha_nb|2}} ± {{alpha_se|2}} | 0,4 |
-| Part du coût due aux sinistres > 100 000 € | {{part_grands_cout|pc0}} % pour {{part_grands_n|pc1}} % des sinistres | queue de Pareto programmée |
-| Quantile à 99,5 % de la charge annuelle | {{S_q995|1}} M€ (moyenne {{S_moy_sim|1}} M€) | plancher plausible |
+| Part du coût due aux sinistres > 100 000 \$ | {{part_grands_cout|pc0}} % pour {{part_grands_n|pc1}} % des sinistres | queue de Pareto programmée |
+| Quantile à 99,5 % de la charge annuelle | {{S_q995|1}} M\$ (moyenne {{S_moy_sim|1}} M\$) | plancher plausible |
 | Gini du tarif complet, 2024 | {{g_complet|2}} (plat : {{g_plat|2}}) | bruit d'un tarif aléatoire : ± {{g_alea_sd|2}} |
 | Ratio sinistres/primes d'un tarif plat après antisélection | {{as_plat_sp|pc0}} % | {{as_plat_sp0|pc0}} % avant |
-| Provision RC par chain ladder, sans queue | {{res_cl|1}} M€ | réel : {{res_vrai|1}} M€ |
-| Provision RC par chain ladder, avec queue extrapolée | {{res_ft|1}} M€ | réel : {{res_vrai|1}} M€ |
-| Erreur de Mack sur la provision totale (RC) | {{mack_se|1}} M€ | l'erreur réelle est bien plus grande |
-| Provision dommages (développement court) | {{res_d|1}} M€ | réel : {{vrai_d|1}} M€ |
+| Provision RC par chain ladder, sans queue | {{res_cl|1}} M\$ | réel : {{res_vrai|1}} M\$ |
+| Provision RC par chain ladder, avec queue extrapolée | {{res_ft|1}} M\$ | réel : {{res_vrai|1}} M\$ |
+| Erreur de Mack sur la provision totale (RC) | {{mack_se|1}} M\$ | l'erreur réelle est bien plus grande |
+| Provision dommages (développement court) | {{res_d|1}} M\$ | réel : {{vrai_d|1}} M\$ |
 | Niveau « premium » contre « basique » (santé) | brut ×{{raw_prem|1}}, ajusté ×{{adj_prem|2}} | sélection et aléa moral à parts égales |
 
 Trois idées dépassent ce chapitre. **D'abord, ce qui fait la qualité d'un modèle d'assurance se joue dans les queues et les hypothèses**, pas dans la vraisemblance : la charge annuelle dépend de quelques sinistres, la provision de la queue du triangle. **Ensuite, un chiffre de risque est toujours accompagné de son incertitude et d'une validation hors période** : un Gini sans intervalle, une provision sans erreur de prédiction, un quantile à 99,5 % sans mention de sa fragilité ne sont pas des résultats. **Enfin, un tarif et une provision sont des décisions** : ils engagent de l'argent, créent des subventions entre assurés, exposent à l'antisélection, et leur « juste » valeur ne se connaît que des années plus tard.

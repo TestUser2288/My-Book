@@ -27,7 +27,7 @@ Chaque chapitre du cahier correspond au chapitre du livre de même numéro.
 La difficulté des exercices est indiquée par des étoiles :
 
 | Niveau | Signification |
-|---|---|
+|----------|----------------------------------------|
 | ⭐ | application directe d'une formule ou d'une idée vue dans la section |
 | ⭐⭐ | demande de combiner deux idées, ou un petit raisonnement |
 | ⭐⭐⭐ | demande de la réflexion, une démonstration ou une petite expérience |
@@ -120,7 +120,7 @@ Huit questions pour vérifier que les outils des volumes précédents sont en pl
 5. Dans un GLM de Poisson à lien logarithmique, le coefficient d'une zone vaut 0,20 par rapport à la zone de référence. De quel facteur la fréquence est-elle multipliée ?
 6. Pourquoi un découpage **aléatoire** entre apprentissage et test est-il trompeur quand les contrats sont observés sur trois années successives ?
 7. Un modèle annonce « aucun défaut » pour tous les prêts d'un portefeuille où 6 % des prêts font défaut. Quelle est son exactitude ? Que vaut l'AUC d'un modèle qui classe au hasard ?
-8. Les sinistres matériels ont un écart-type d'environ 1 800 €. Quel est l'écart-type de la **moyenne** de 5 000 sinistres indépendants ?
+8. Les sinistres matériels ont un écart-type d'environ 1 800 \$. Quel est l'écart-type de la **moyenne** de 5 000 sinistres indépendants ?
 
 ```python
 from math import exp, sqrt
@@ -154,14 +154,14 @@ Q8 : 25.5
 5. $e^{0{,}20}\approx 1{,}221$ : un coefficient dans un GLM à lien logarithmique est un **logarithme de facteur multiplicatif** (volume II, section 2.3).
 6. Un découpage aléatoire place dans l'apprentissage des contrats **postérieurs** à ceux du test : le modèle « voit le futur », et la performance est surestimée. On valide **hors période** (apprendre sur 2022-2023, tester sur 2024) (volume III, section 1.1).
 7. L'exactitude est de $94\ \%$, et pourtant le modèle ne détecte rien : l'exactitude est trompeuse quand l'événement est rare. Un classement au hasard a une **AUC de 0,5** (volume III, section 5.1).
-8. $1800/\sqrt{5000}\approx 25{,}5$ € : l'écart-type de la moyenne décroît en $1/\sqrt n$ (volume I, section 2.4).
+8. $1800/\sqrt{5000}\approx 25{,}5$ \$ : l'écart-type de la moyenne décroît en $1/\sqrt n$ (volume I, section 2.4).
 
 Si plus de deux questions vous ont gêné, relisez d'abord les sections de volume I et II indiquées : elles sont le socle de ce volume.
 
 ## Plan du cahier
 
 | Chapitre | Contenu |
-|---|---|
+|----------|----------------------------------------|
 | 1. Risque de crédit et scoring | construire et évaluer une grille de score, comparer modèles de défaut, mesurer Gini et KS ; ➕ WOE et IV, perte attendue IFRS 9, matrices de transition |
 | 2. Modélisation actuarielle | fréquence et sévérité, construction d'un tarif, provisionnement par triangles ; ➕ GLM tarifaires et crédibilité, *chain ladder* et Mack, assurance santé |
 | 3. Mesures de risque et stress tests | VaR et ES par trois méthodes, scénarios de crise ; ➕ risque opérationnel, rétro-test |

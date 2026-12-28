@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Données SIMULÉES du volume V « Risque et assurance » (graines fixes ; tout est fictif).
 
-Univers : un **établissement de crédit** et une **mutuelle d'assurance** fictifs (sans nom, sans pays) ; montants en €,
+Univers : un **établissement de crédit** et une **mutuelle d'assurance** fictifs (sans nom, sans pays) ; montants en $,
 zones « Zone A … Zone F », pays « Pays P1 … P12 ». Aucune donnée réelle, sauf `credit_defaut.csv` (UCI, CC0), copié du volume III.
 
 Usage : python build/donnees5.py   → écrit les CSV dans donnees/ (≈ 40 s). Les fonctions retournent des DataFrames (graine par défaut).
@@ -22,14 +22,14 @@ portefeuille_ifrs9.csv (20 000 prêts) : pd_origine lognormale (médiane 2 %), p
     30–89 : 3,6 %, ≥ 90 : 2,4 %) ; LGD estimée 20–60 % ; taux d'intérêt effectif 3–8 %. Les « étapes » IFRS 9 sont à calculer par le lecteur.
 notations_panel.csv (5 000 emprunteurs, 10 ans, 7 notes + défaut=8, 0 = sorti du portefeuille) : matrice de transition annuelle `matrice_vraie()` (7×8) déformée
     chaque année par un facteur macro z_t : les baisses de note sont multipliées par exp(0,6·z_t) (récession aux années 5 et 6). Retraits : 4 % par an.
-taux_defaut_macro.csv (80 trimestres) : taux de défaut = sigmoïde(−3,6 − 0,30·croissance_z + 0,20·chômage_z − 0,12·immo_z + bruit) ; récession aux trimestres 48–54.
+taux_defaut_macro.csv (80 trimestres) : taux de défaut = sigmoïde(−3,6 − 0,30·croissance_z + 0,20·chômage_z − 0,12·immo_z + bruit) ; récession aux trimestres 49–55.
 polices_auto.csv (100 000 lignes police-année 2022–2024) : fréquence annuelle moyenne ≈ 6,5 % ; log λ = c + 0,55·[âge<25] + 0,15·[âge>70] + 0,04·puissance + effet de zone
     (A −0,20, B −0,10, C 0, D 0,08, E 0,18, F 0,30) + 0,006·(bonus_malus−100) + 0,10·[usage pro] − 0,15·[hybride/électrique] − 0,02·min(âge_véhicule,10) ;
     hétérogénéité non observée : facteur Gamma de variance 0,4 (donc sur-dispersion, binomiale négative) ; nombre de sinistres ~ Poisson(exposition·λ·facteur).
 sinistres_auto.csv : matériel (90 %) ~ Gamma(forme 2,5) de moyenne 1 900·exp(0,05·puissance + effet de zone/2) ; corporel (10 %) ~ lognormale(9,0 ; 1,6),
-    dont 8 % remplacés par une queue de Pareto (alpha 1,8) au-delà de 100 000 € ; inflation de 4 % par an (année de survenance).
+    dont 8 % remplacés par une queue de Pareto (alpha 1,8) au-delà de 100 000 $ ; inflation de 4 % par an (année de survenance).
 triangle_rc.csv / triangle_dommages.csv / triangle_choc.csv (10 années de survenance 2015–2024, évaluation fin 2024) : paiements incrémentaux = loi de Poisson sur-dispersée
-    (φ = 20 000 € ; moyenne = prime·ratio de sinistralité·profil de paiement) ; RC à queue longue (profil sur 13 délais), dommages à queue courte (6 délais) ;
+    (φ = 20 000 $ ; moyenne = prime·ratio de sinistralité·profil de paiement) ; RC à queue longue (profil sur 13 délais), dommages à queue courte (6 délais) ;
     inflation civile 2 %/an dans RC ; `triangle_choc.csv` ajoute un choc de +12 % sur toute la diagonale 2022 (viole l'hypothèse du chain ladder).
     Les `triangle_*_verite.csv` donnent les paiements FUTURS réels (carré complet) : on peut juger les provisions a posteriori.
 sante_assures.csv (≈ 40 000 lignes assuré-année 2022–2024) : coûts par poste ; l'affection de longue durée (ALD) multiplie les consultations ×2,5 et les hospitalisations ×5 ;
@@ -38,11 +38,11 @@ rendements_marche.csv (4 000 jours ouvrés depuis 2010-01-04, 5 actifs) : GARCH(
     et corrélations entre actions et immobilier ≈ 0,85 (≈ 0,45 en calme) ; `marche_verite.csv` donne le régime vrai.
 courbe_taux.csv (120 mois, 9 maturités) : Nelson–Siegel dont niveau, pente et courbure suivent des AR(1) ; cycle de hausse des taux aux mois 60–90.
 pertes_operationnelles.csv (10 ans, ≈ 1 800 événements) : fréquence de Poisson (150/an, +4 %/an) ; sévérité = lognormale(7,8 ; 1,3) + queue de Pareto généralisée (ξ=0,7) pour 3 % des événements.
-sinistres_gros.csv (15 ans, ≈ 2 900 sinistres incendie) : lognormale(10,2 ; 1,5) + queue GPD (ξ=0,55) au-delà de 500 000 € pour 4 % ; `cat_annuel.csv` (40 ans) : 55 % d'années
-    sans événement, sinon Pareto (ξ=0,9, minimum 2 M€).
+sinistres_gros.csv (15 ans, ≈ 2 900 sinistres incendie) : lognormale(10,2 ; 1,5) + queue GPD (ξ=0,55) au-delà de 500 000 $ pour 4 % ; `cat_annuel.csv` (40 ans) : 55 % d'années
+    sans événement, sinon Pareto (ξ=0,9, minimum 2 M$).
 mortalite_population.csv (sexe × âge 0–99 × années 1980–2019) : Lee–Carter exact : ln m(x,t) = a_x + b_x·k_t, b_x ∝ exp(−((x−35)/40)²)+0,2 (somme 1), k_t marche aléatoire de dérive −1,2
     (écart-type 1,0), choc +4 en 2018 ; vérité dans `mortalite_verite.csv`. portefeuille_vie.csv (20 000 contrats, fenêtre 2015–2019) : mortalité des assurés = 0,75 × population.
-transactions_lab.csv (≈ 110 000 transactions, 3 000 comptes, 2024) : 2 % de comptes suspects : fractionnement (dépôts d'espèces de 9 000 à 9 900 € autour du seuil 10 000 €),
+transactions_lab.csv (≈ 110 000 transactions, 3 000 comptes, 2024) : 2 % de comptes suspects : fractionnement (dépôts d'espèces de 9 000 à 9 900 $ autour du seuil 10 000 $),
     relais (≥ 10 petits virements entrants puis sortie de ≈ 95 % vers Pays P11/P12 en 48 h), aller-retour circulaire entre 4 comptes, flux vers pays à risque ;
     + commerces légitimes à forts dépôts d'espèces (faux positifs difficiles). Étiquettes : `verite_lab.csv`.
 takaful_fonds.csv (3 fonds × 15 ans) : cotisations, sinistres (ratio 72 / 80 / 76 %, bruit de 8 %), frais, rendement des placements (1–7 %), réserve d'ouverture.

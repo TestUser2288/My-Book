@@ -270,19 +270,19 @@ groupe
 
 **Objectif.** Choisir un seuil d'acceptation **par le profit**, calculer un PSI et constater que le test binomial rejette une PD correcte quand les défauts sont corrélés.
 
-**Étape 1 — le profit d'un seuil.** Hypothèses de l'exercice (illustratives) : un bon prêt rapporte 450 € de marge, un défaut coûte 4 000 € de perte nette. Pour chaque seuil de score, le profit attendu est la somme, sur les dossiers acceptés, de la marge des bons moins la perte des mauvais.
+**Étape 1 — le profit d'un seuil.** Hypothèses de l'exercice (illustratives) : un bon prêt rapporte 450 \$ de marge, un défaut coûte 4 000 \$ de perte nette. Pour chaque seuil de score, le profit attendu est la somme, sur les dossiers acceptés, de la marge des bons moins la perte des mauvais.
 
 ```python
 G = O.Grille(tr); s_te = G.score(te)
 seuils = np.arange(500, 640, 10)
 profit = [(450 * ((y_te == 0) & (s_te >= c)).sum() - 4000 * ((y_te == 1) & (s_te >= c)).sum()) / 1e3 for c in seuils]
-tab = pd.DataFrame({"seuil": seuils, "acceptés (%)": [100 * (s_te >= c).mean() for c in seuils], "profit (k€)": profit}).round(1)
+tab = pd.DataFrame({"seuil": seuils, "acceptés (%)": [100 * (s_te >= c).mean() for c in seuils], "profit (k$)": profit}).round(1)
 print(tab.to_string(index=False))
 print("meilleur seuil :", int(seuils[int(np.argmax(profit))]), "points")
 ```
 <!--sortie-->
 ```text
- seuil  acceptés (%)  profit (k€)
+ seuil  acceptés (%)  profit (k$)
    500          98.9       2457.9
    510          98.0       2570.4
    520          96.8       2716.0
@@ -332,7 +332,7 @@ corrélation 0.01 : le test rejette à tort 73.4% des portefeuilles
 corrélation 0.03 : le test rejette à tort 84.4% des portefeuilles
 ```
 
-*À vous.* Tracez le profit en fonction du seuil (avec un pas de 2 points) si la perte d'un défaut passe de 4 000 € à 6 000 € : le seuil optimal monte-t-il ou descend-il ?
+*À vous.* Tracez le profit en fonction du seuil (avec un pas de 2 points) si la perte d'un défaut passe de 4 000 \$ à 6 000 \$ : le seuil optimal monte-t-il ou descend-il ?
 
 ### Application 1.5 — WOE, IV et fusion monotone (section 1.4)
 
@@ -456,7 +456,7 @@ rv = pd.read_csv("donnees/revolving_defauts.csv"); rv["util"] = rv["tirage_12m_a
 print(rv.groupby(pd.qcut(rv["util"], 5))["ccf_observe"].mean().round(3).to_string())
 ccf = rv["ccf_observe"].mean()
 ead = rv["tirage_12m_avant"] + ccf * (rv["limite"] - rv["tirage_12m_avant"])
-print("CCF moyen", round(ccf, 3), "| EAD réelle", round(rv["ead"].sum() / 1e6, 1), "M€ | EAD par CCF", round(ead.sum() / 1e6, 1), "M€ | tirages seuls", round(rv["tirage_12m_avant"].sum() / 1e6, 1), "M€")
+print("CCF moyen", round(ccf, 3), "| EAD réelle", round(rv["ead"].sum() / 1e6, 1), "M$ | EAD par CCF", round(ead.sum() / 1e6, 1), "M$ | tirages seuls", round(rv["tirage_12m_avant"].sum() / 1e6, 1), "M$")
 ```
 <!--sortie-->
 ```text
@@ -466,7 +466,7 @@ util
 (0.328, 0.441]      0.414
 (0.441, 0.577]      0.357
 (0.577, 0.966]      0.299
-CCF moyen 0.402 | EAD réelle 23.8 M€ | EAD par CCF 23.4 M€ | tirages seuls 14.5 M€
+CCF moyen 0.402 | EAD réelle 23.8 M$ | EAD par CCF 23.4 M$ | tirages seuls 14.5 M$
 ```
 
 *À vous.* Estimez une LGD par **segment** (garantie × objet) et comparez son erreur à celle des modèles : que concluez-vous sur l'intérêt de modèles plus compliqués ?
@@ -482,7 +482,7 @@ pf = pd.read_csv("donnees/portefeuille_ifrs9.csv")
 pf["etape"] = O.etape_ifrs9(pf); pf["ecl"] = O.ecl_ifrs9(pf, pf["etape"].values)
 t = pf.groupby("etape").agg(prets=("ead", "size"), ead_M=("ead", lambda s: s.sum() / 1e6), ecl_M=("ecl", lambda s: s.sum() / 1e6))
 t["couverture_%"] = 100 * t["ecl_M"] / t["ead_M"]
-print(t.round(2).to_string()); print("ECL totale (M€) :", round(t["ecl_M"].sum(), 2))
+print(t.round(2).to_string()); print("ECL totale (M$) :", round(t["ecl_M"].sum(), 2))
 ```
 <!--sortie-->
 ```text
@@ -491,7 +491,7 @@ etape
 1      16607  251.65   2.92          1.16
 2       2923   43.43   1.78          4.09
 3        470    7.32   2.89         39.48
-ECL totale (M€) : 7.59
+ECL totale (M$) : 7.59
 ```
 
 **Étape 2 — vérifier un prêt à la main.** Prenons un prêt d'étape 2 et recalculons sa perte sur la durée de vie : somme sur les années $t$ de $(1-h)^{t-1}h\times\text{LGD}\times\text{EAD}_t/(1+r)^{t-0{,}5}$, avec $\text{EAD}_t=\text{EAD}\,(1-(t-0{,}5)/T)$ et un prorata pour la dernière année.
@@ -503,11 +503,11 @@ tot = 0.0
 for t_ in range(1, int(np.ceil(T)) + 1):
     frac = min(1, T - (t_ - 1)); e_t = E * max(0, 1 - (t_ - 0.5) / T)
     tot += (1 - h) ** (t_ - 1) * h * frac * lgd * e_t / (1 + r) ** (t_ - 0.5)
-print("à la main :", round(tot, 2), "| fonction :", round(float(p1["ecl"]), 2), "| (h, LGD, EAD, r, T) =", (h, lgd, E, r, T))
+print("à la main :", round(tot, 2), "| fonction :", round(float(p1["ecl"]), 2), "| (h, LGD, EAD, r, T) =", tuple(float(v) for v in (h, lgd, E, r, T)))
 ```
 <!--sortie-->
 ```text
-à la main : 49.18 | fonction : 49.18 | (h, LGD, EAD, r, T) = (np.float64(0.04207), np.float64(0.243), np.float64(7610.0), np.float64(0.0342), np.float64(1.4))
+à la main : 49.18 | fonction : 49.18 | (h, LGD, EAD, r, T) = (0.04207, 0.243, 7610.0, 0.0342, 1.4)
 ```
 
 **Étape 3 — sensibilité au seuil de hausse sensible du risque.**
@@ -517,11 +517,11 @@ lignes = []
 for seuil in (2.0, 2.5, 3.0, 4.0):
     et = O.etape_ifrs9(pf, seuil_ratio=seuil)
     lignes.append((seuil, int((et == 2).sum()), O.ecl_ifrs9(pf, et).sum() / 1e6))
-print(pd.DataFrame(lignes, columns=["seuil du ratio de PD", "prêts en étape 2", "ECL (M€)"]).round(2).to_string(index=False))
+print(pd.DataFrame(lignes, columns=["seuil du ratio de PD", "prêts en étape 2", "ECL (M$)"]).round(2).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- seuil du ratio de PD  prêts en étape 2  ECL (M€)
+ seuil du ratio de PD  prêts en étape 2  ECL (M$)
                   2.0              4431      7.90
                   2.5              2923      7.59
                   3.0              2174      7.40
@@ -536,16 +536,18 @@ mod = sm.OLS(mac["logit"], sm.add_constant(mac[["croissance_pib", "chomage", "va
 sc = {"central": (1.4, 8.2, 0.6), "défavorable": (-1.0, 9.5, -2.5), "favorable": (2.4, 7.4, 2.5)}; poids = {"central": .5, "défavorable": .3, "favorable": .2}
 taux = {k: 1 / (1 + np.exp(-(mod.params["const"] + v[0] * mod.params["croissance_pib"] + v[1] * mod.params["chomage"] + v[2] * mod.params["variation_immo"]))) for k, v in sc.items()}
 ecl = {k: O.ecl_ifrs9(pf, pf["etape"].values, mult=taux[k] / taux["central"]).sum() / 1e6 for k in sc}
-print({k: round(100 * v, 2) for k, v in taux.items()}, {k: round(v, 2) for k, v in ecl.items()})
-print("ECL pondérée :", round(sum(poids[k] * ecl[k] for k in sc), 2), "M€")
+for k in sc: print(f"{k:12s} taux de défaut {100 * taux[k]:5.2f} %   ECL {ecl[k]:5.2f} M$")
+print("ECL pondérée :", round(sum(poids[k] * ecl[k] for k in sc), 2), "M$")
 ```
 <!--sortie-->
 ```text
-{'central': np.float64(2.61), 'défavorable': np.float64(10.51), 'favorable': np.float64(1.29)} {'central': np.float64(7.59), 'défavorable': np.float64(19.89), 'favorable': np.float64(5.27)}
-ECL pondérée : 10.82 M€
+central      taux de défaut  2.61 %   ECL  7.59 M$
+défavorable  taux de défaut 10.51 %   ECL 19.89 M$
+favorable    taux de défaut  1.29 %   ECL  5.27 M$
+ECL pondérée : 10.82 M$
 ```
 
-*À vous.* Que devient l'ECL pondérée avec des poids 40 / 40 / 20 ? Et si le scénario défavorable fait basculer en étape 2 tous les prêts dont le retard dépasse 15 jours (utilisez `retard_2=15`) ?
+*À vous.* Que devient l'ECL pondérée avec des poids 40 / 40 / 20 ? Et si le scénario défavorable fait basculer en étape 2 tous les prêts dont le retard atteint 15 jours (utilisez `retard_2=15`) ?
 
 ### Application 1.8 — Matrice de migration (section 1.6)
 
@@ -639,7 +641,7 @@ print(pd.DataFrame({"puissance de matrice": PD_5, "simulation": sim5}, index=ran
 7                0.7648      0.7607
 ```
 
-*À vous.* Estimez la matrice sur les **cinq premières années** seulement, puis prédisez les défauts observés sur les cinq dernières : à quel point la prédiction est-elle trompée par la conjoncture ?
+*À vous.* Estimez la matrice sur les **cinq premières années** seulement, puis prédisez les défauts observés pendant les deux années de récession qui suivent (années 5 et 6) : à quel point la prédiction est-elle trompée par la conjoncture ?
 
 ## Exercices
 
@@ -653,7 +655,7 @@ Une variable a trois classes. Classe A : 4 000 bons, 40 mauvais ; classe B : 5 0
 (a) Classez en « autorisée » ou « interdite » pour un score d'octroi : l'âge à la demande, le nombre de retards du prêt dans ses six premiers mois, le revenu déclaré, le nombre d'incidents de paiement des douze mois précédant la demande, le solde du compte six mois après l'octroi, l'objet du prêt. (b) Un prêt est observé six mois seulement au lieu de douze : si le risque de défaut est réparti uniformément sur les douze mois, quel taux de défaut mesure-t-on ? Vérifiez par simulation.
 
 ### Exercice 1.4 ⭐ — Perte attendue et taux minimal (section 1.5)
-Un prêt de 8 000 € a une PD de 4 % à un an et une LGD de 50 %. (a) Quelle est sa perte attendue sur l'année ? (b) De combien de points de taux doit-on majorer le coût de refinancement pour la couvrir, à exposition constante ? (c) Si la LGD réelle est de 61 % (prêt sans garantie), que devient la majoration ?
+Un prêt de 8 000 \$ a une PD de 4 % à un an et une LGD de 50 %. (a) Quelle est sa perte attendue sur l'année ? (b) De combien de points de taux doit-on majorer le coût de refinancement pour la couvrir, à exposition constante ? (c) Si la LGD réelle est de 61 % (prêt sans garantie), que devient la majoration ?
 
 ### Exercice 1.5 ⭐⭐ — Contraintes de monotonie (section 1.2.4)
 Entraînez un boosting libre et un boosting monotone (voir l'application 1.3) puis calculez, sur une grille de taux d'endettement de 0,05 à 0,95, la probabilité prédite pour un dossier « médian » en ne faisant varier que ce taux. Comptez les **inversions** (endroits où la probabilité baisse quand le taux monte) pour chaque modèle.
@@ -674,7 +676,7 @@ Une classe contient 300 bons et 0 mauvais, l'échantillon compte 20 000 bons et 
 Répétez 30 fois l'expérience d'une variable de pur bruit découpée en 50 classes d'effectifs égaux. Donnez la moyenne et le maximum de l'IV de développement. Proposez, à partir de ce résultat, un **seuil** en dessous duquel l'IV d'une variable à 50 classes ne prouve rien.
 
 ### Exercice 1.11 ⭐ — Perte attendue d'un prêt (section 1.5.4)
-Un prêt de 20 000 € a une PD annuelle de 2 %, une LGD de 40 %, une maturité résiduelle de 3 ans, un taux effectif de 5 %. (a) Perte attendue à 12 mois (étape 1) avec actualisation à mi-année. (b) Perte sur la durée de vie (étape 2) avec une exposition qui s'amortit linéairement ($\text{EAD}_t=\text{EAD}\,(1-(t-0{,}5)/T)$) et une actualisation à mi-année. (c) Rapport des deux.
+Un prêt de 20 000 \$ a une PD annuelle de 2 %, une LGD de 40 %, une maturité résiduelle de 3 ans, un taux effectif de 5 %. (a) Perte attendue à 12 mois (étape 1) avec actualisation à mi-année. (b) Perte sur la durée de vie (étape 2) avec une exposition qui s'amortit linéairement ($\text{EAD}_t=\text{EAD}\,(1-(t-0{,}5)/T)$) et une actualisation à mi-année. (c) Rapport des deux.
 
 ### Exercice 1.12 ⭐⭐ — L'effet de falaise (section 1.5.4)
 Sur `portefeuille_ifrs9.csv`, faites varier le **seuil de retard de l'étape 2** (15, 30, 45, 60 jours, avec le ratio de PD à 2,5) et mesurez le nombre de prêts en étape 2 et la perte attendue totale. Quelle est la sensibilité de la provision à cette convention ?
@@ -688,7 +690,7 @@ Sur `notations_panel.csv`, comparez, pour chaque note de départ, la probabilit�
 ## Corrigés
 
 ### Corrigé 1.1
-(a) $\text{facteur}=40/\ln2=57{,}71$ ; $\text{décalage}=650-57{,}71\times\ln30=650-196{,}29=453{,}71$. (b) $453{,}71+57{,}71\times\ln120=453{,}71+276{,}28=730$ : on le vérifie sans calcul, puisque $120=30\times4$ est deux doublements de la cote, soit $650+2\times40=730$. (c) $\text{cote}=\exp((600-453{,}71)/57{,}71)=\exp(2{,}535)=12{,}6$ ; $\text{PD}=1/(1+12{,}6)=7{,}3\ \%$.
+(a) $\text{facteur}=40/\ln2=57{,}71$ ; $\text{décalage}=650-57{,}71\times\ln30=650-196{,}28=453{,}72$. (b) $453{,}72+57{,}71\times\ln120=453{,}72+276{,}28=730$ : on le vérifie sans calcul, puisque $120=30\times4$ est deux doublements de la cote, soit $650+2\times40=730$. (c) $\text{cote}=\exp((600-453{,}72)/57{,}71)=\exp(2{,}535)=12{,}6$ ; $\text{PD}=1/(1+12{,}6)=7{,}3\ \%$.
 
 ```python
 f = 40 / np.log(2); d = 650 - f * np.log(30)
@@ -725,7 +727,7 @@ taux sur 12 mois : 0.0598  taux sur 6 mois : 0.0299
 ```
 
 ### Corrigé 1.4
-(a) $0{,}04\times0{,}5\times8\,000=160$ €. (b) $160/8\,000=2\ \%$ de l'exposition : une majoration de **2 points** de taux (à exposition constante sur l'année). (c) Avec une LGD de 61 % : $0{,}04\times0{,}61=2{,}44\ \%$, soit 0,44 point de plus : utiliser la LGD moyenne de 50 % sous-tarifie les prêts sans garantie.
+(a) $0{,}04\times0{,}5\times8\,000=160$ \$. (b) $160/8\,000=2\ \%$ de l'exposition : une majoration de **2 points** de taux (à exposition constante sur l'année). (c) Avec une LGD de 61 % : $0{,}04\times0{,}61=2{,}44\ \%$, soit 0,44 point de plus : utiliser la LGD moyenne de 50 % sous-tarifie les prêts sans garantie.
 
 ### Corrigé 1.5
 ```python
@@ -782,7 +784,7 @@ for pi in (0.02, 0.30):
 Les deux accuracy ratios coïncident avec $2\,\text{AUC}-1$ (≈ 0,52, car l'AUC théorique vaut $\Phi(1/\sqrt2)=0{,}760$), **quelle que soit la proportion de mauvais** : c'est la démonstration du livre, vérifiée.
 
 ### Corrigé 1.8
-Contributions $(p_a-p_d)\ln(p_a/p_d)$ : classe 1 : $(0{,}20-0{,}30)\ln(0{,}20/0{,}30)=(-0{,}10)(-0{,}405)=0{,}0405$ ; classe 2 : $(-0{,}05)\ln(0{,}25/0{,}30)=(-0{,}05)(-0{,}182)=0{,}0091$ ; classe 3 : $(0{,}05)\ln(0{,}30/0{,}25)=0{,}05\times0{,}182=0{,}0091$ ; classe 4 : $(0{,}10)\ln(0{,}25/0{,}15)=0{,}10\times0{,}511=0{,}0511$. PSI $=0{,}1098$ : au-dessus de 0,10, un changement **à examiner**. La classe 4 contribue le plus (0,051, près de la moitié) : sa part est passée de 15 % à 25 %, dix points de population qui ont changé de classe.
+Contributions $(p_a-p_d)\ln(p_a/p_d)$ : classe 1 : $(0{,}20-0{,}30)\ln(0{,}20/0{,}30)=(-0{,}10)(-0{,}405)=0{,}0405$ ; classe 2 : $(-0{,}05)\ln(0{,}25/0{,}30)=(-0{,}05)(-0{,}182)=0{,}0091$ ; classe 3 : $(0{,}05)\ln(0{,}30/0{,}25)=0{,}05\times0{,}182=0{,}0091$ ; classe 4 : $(0{,}10)\ln(0{,}25/0{,}15)=0{,}10\times0{,}511=0{,}0511$. PSI $=0{,}1099$ : au-dessus de 0,10, un changement **à examiner**. La classe 4 contribue le plus (0,051, près de la moitié) : sa part est passée de 15 % à 25 %, dix points de population qui ont changé de classe.
 
 ```python
 pa, pd_ = np.array([.20, .25, .30, .25]), np.array([.30, .30, .25, .15])
@@ -819,7 +821,7 @@ IV du bruit à 50 classes : moyenne 0.0299  maximum 0.0417
 L'IV de développement d'un pur bruit à 50 classes est en moyenne de **0,030**, avec un maximum de 0,042 sur 30 répétitions : une variable à 50 classes dont l'IV est de 0,03 ne prouve **rien**. Un seuil raisonnable est de l'ordre du maximum observé sur du bruit (≈ 0,04 à 0,05), ce que justifie un ordre de grandeur : l'IV d'un bruit à $k$ classes vaut environ $(k-1)\,(1/M+1/B)$, soit ici $49\times(1/1\,671+1/26\,329)\approx0{,}03$.
 
 ### Corrigé 1.11
-(a) $0{,}02\times0{,}40\times20\,000/1{,}05^{0{,}5}=160/1{,}0247=156{,}15$ €. (b) $h=0{,}02$ ; $\text{EAD}_1=20\,000(1-0{,}5/3)=16\,667$, $\text{EAD}_2=10\,000$, $\text{EAD}_3=3\,333$ ; probabilités marginales $0{,}02$, $0{,}0196$, $0{,}019208$ ; facteurs d'actualisation $1{,}05^{-0{,}5}=0{,}97590$, $1{,}05^{-1{,}5}=0{,}92943$, $1{,}05^{-2{,}5}=0{,}88517$. Termes : $0{,}02\times0{,}4\times16\,667\times0{,}9759=130{,}12$ ; $0{,}0196\times0{,}4\times10\,000\times0{,}92943=72{,}86$ ; $0{,}019208\times0{,}4\times3\,333\times0{,}88517=22{,}67$. Somme $\approx225{,}65$ €. (c) Rapport $225{,}65/156{,}15=1{,}45$.
+(a) $0{,}02\times0{,}40\times20\,000/1{,}05^{0{,}5}=160/1{,}0247=156{,}14$ \$. (b) $h=0{,}02$ ; $\text{EAD}_1=20\,000(1-0{,}5/3)=16\,667$, $\text{EAD}_2=10\,000$, $\text{EAD}_3=3\,333$ ; probabilités marginales $0{,}02$, $0{,}0196$, $0{,}019208$ ; facteurs d'actualisation $1{,}05^{-0{,}5}=0{,}97590$, $1{,}05^{-1{,}5}=0{,}92943$, $1{,}05^{-2{,}5}=0{,}88517$. Termes : $0{,}02\times0{,}4\times16\,667\times0{,}9759=130{,}12$ ; $0{,}0196\times0{,}4\times10\,000\times0{,}92943=72{,}87$ ; $0{,}019208\times0{,}4\times3\,333\times0{,}88517=22{,}67$. Somme $\approx225{,}66$ \$. (c) Rapport $225{,}66/156{,}14=1{,}45$.
 
 ```python
 d1 = pd.DataFrame({"pd_actuelle": [0.02], "lgd_estimee": [0.40], "ead": [20000.0], "taux_effectif": [0.05], "maturite_residuelle": [3.0]})
@@ -835,17 +837,17 @@ print(O.ecl_ifrs9(d1, np.array([1])), O.ecl_ifrs9(d1, np.array([2])))
 pf = pd.read_csv("donnees/portefeuille_ifrs9.csv"); lignes = []
 for jours in (15, 30, 45, 60):
     et = O.etape_ifrs9(pf, retard_2=jours); lignes.append((jours, int((et == 2).sum()), O.ecl_ifrs9(pf, et).sum() / 1e6))
-print(pd.DataFrame(lignes, columns=["retard (jours)", "prêts en étape 2", "ECL (M€)"]).round(2).to_string(index=False))
+print(pd.DataFrame(lignes, columns=["retard (jours)", "prêts en étape 2", "ECL (M$)"]).round(2).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- retard (jours)  prêts en étape 2  ECL (M€)
+ retard (jours)  prêts en étape 2  ECL (M$)
              15              3195      7.62
              30              2923      7.59
              45              2768      7.57
              60              2618      7.55
 ```
-Passer de 30 à 15 jours fait entrer davantage de prêts en étape 2, donc en provision sur la vie : la perte attendue **monte** de 0,4 % (7,62 contre 7,59 M€), et elle baisse de 0,5 % en passant de 30 à 60 jours (7,55 M€). La sensibilité est **faible** (moins de 1 %) parce que les retards de 15 à 60 jours concernent peu de prêts, et parce que d'autres critères (ratio de PD, restructuration) alimentent déjà l'étape 2 ; elle est bien plus forte pour le **seuil du ratio de PD** (application 1.7, étape 3 : de 7,23 à 7,90 M€ entre les seuils de 4 et 2). La conclusion générale reste : la provision dépend de **conventions** de basculement qu'il faut documenter et surveiller.
+Passer de 30 à 15 jours fait entrer davantage de prêts en étape 2, donc en provision sur la vie : la perte attendue **monte** de 0,4 % (7,62 contre 7,59 M\$), et elle baisse de 0,5 % en passant de 30 à 60 jours (7,55 M\$). La sensibilité est **faible** (moins de 1 %) parce que les retards de 15 à 60 jours concernent peu de prêts, et parce que d'autres critères (ratio de PD, restructuration) alimentent déjà l'étape 2 ; elle est bien plus forte pour le **seuil du ratio de PD** (application 1.7, étape 3 : de 7,23 à 7,90 M\$ entre les seuils de 4 et 2). La conclusion générale reste : la provision dépend de **conventions** de basculement qu'il faut documenter et surveiller.
 
 ### Corrigé 1.13
 Matrice $P$ (A, B, D) : [[0,90 ; 0,08 ; 0,02], [0,10 ; 0,75 ; 0,15], [0 ; 0 ; 1]]. À 2 ans : $P^2_{A\to D}=0{,}90\times0{,}02+0{,}08\times0{,}15+0{,}02\times1=0{,}018+0{,}012+0{,}02=0{,}050$ ; $P^2_{B\to D}=0{,}10\times0{,}02+0{,}75\times0{,}15+0{,}15=0{,}002+0{,}1125+0{,}15=0{,}2645$. $P^2_{A\to A}=0{,}90^2+0{,}08\times0{,}10=0{,}818$ ; $P^2_{A\to B}=0{,}90\times0{,}08+0{,}08\times0{,}75=0{,}132$. À 3 ans : $P^3_{A\to D}=0{,}818\times0{,}02+0{,}132\times0{,}15+0{,}050=0{,}01636+0{,}0198+0{,}050=0{,}0862$ ; $P^2_{B\to A}=0{,}10\times0{,}90+0{,}75\times0{,}10=0{,}165$, $P^2_{B\to B}=0{,}10\times0{,}08+0{,}75^2=0{,}5705$ ; $P^3_{B\to D}=0{,}165\times0{,}02+0{,}5705\times0{,}15+0{,}2645=0{,}0033+0{,}0856+0{,}2645=0{,}3534$.
@@ -894,9 +896,9 @@ La probabilité de défaut à deux ans **observée** est très proche de $P^2$ p
 
 - **1.1** Un score de base différent change tous les points, mais **pas le rang** : l'AUC est identique (c'est une transformation affine de la log-cote). Retirer les trois variables d'IV le plus faible (objet, durée, ancienneté de la relation) coûte 0,006 d'AUC (0,765 contre 0,771) : la carte est plus courte pour une perte modeste, à comparer à l'intervalle de l'AUC (± 0,02).
 - **1.2** Le coefficient 2 rapproche la PD annoncée du défaut réel (0,049 contre 0,060), le coefficient 1 ne corrige presque rien : mais on ne peut le choisir ainsi qu'**ici**, parce que nous connaissons l'issue des refusés. En pratique, le coefficient est un jugement, validé par des données externes ou une expérience d'acceptation.
-- **1.3** (a) Une régression logistique sur la sortie du boosting, ajustée sur 30 % du développement mis de côté, fait baisser le Brier très légèrement (0,0504 contre 0,0502) : ce boosting est déjà presque calibré. (b) Une contrainte de monotonie sur l'âge est une **erreur** : la vérité est en U ; le modèle ne pourrait plus représenter le sur-risque des plus de 65 ans.
-- **1.4** Avec une perte de 6 000 € par défaut, le seuil optimal **monte** (on devient plus sélectif) : de 556 points à 560 (et à 570 pour une perte de 8 000 €) sur une grille de pas 2 ; avec le pas de 10 de l'étape 1, la différence est invisible. Le profit au seuil optimal baisse de 2 958 à 2 337 k€.
-- **1.5** Pour le revenu, la fusion monotone ne coûte presque rien (AUC 0,7709 contre 0,7712, neuf classes) ; pour le taux d'endettement, elle coûte 0,004 (0,767, sept classes) : la monotonie y est vraie, mais la fusion regroupe des classes de risques voisins et perd un peu de finesse.
+- **1.3** (a) Une régression logistique sur la sortie du boosting, ajustée sur 30 % du développement mis de côté, fait baisser le Brier très légèrement (de 0,0504 à 0,0502) : ce boosting est déjà presque calibré. (b) Une contrainte de monotonie sur l'âge est une **erreur** : la vérité est en U ; le modèle ne pourrait plus représenter le sur-risque des plus de 65 ans.
+- **1.4** Avec une perte de 6 000 \$ par défaut, le seuil optimal **monte** (on devient plus sélectif) : de 556 points à 560 (et à 570 pour une perte de 8 000 \$) sur une grille de pas 2 ; avec le pas de 10 de l'étape 1, la différence est invisible. Le profit au seuil optimal baisse de 2 958 à 2 337 k\$.
+- **1.5** Pour le revenu, la fusion monotone ne coûte presque rien (AUC 0,7709 contre 0,7712, neuf classes) ; pour le taux d'endettement, elle coûte 0,004 (0,767, sept classes) : la monotonie y est vraie, mais les classes d'effectifs égaux rangent tous les taux supérieurs à 0,49 environ dans une seule classe, là où le risque varie le plus.
 - **1.6** Les LGD par segment (garantie × objet) font aussi bien que les modèles : l'erreur ne baisse pas, ce qui confirme que la moyenne par segment est ce que l'on peut prédire.
-- **1.7** Avec les poids 40 / 40 / 20, l'ECL pondérée passe de 10,8 à 12,0 M€ (le scénario défavorable pèse davantage). Un seuil de retard de 15 jours ajoute 272 prêts en étape 2 (3 195 contre 2 923) mais l'ECL du scénario défavorable ne bouge que de 0,07 M€ (19,96 contre 19,89).
+- **1.7** Avec les poids 40 / 40 / 20, l'ECL pondérée passe de 10,8 à 12,0 M\$ (le scénario défavorable pèse davantage). Un seuil de retard de 15 jours ajoute 272 prêts en étape 2 (3 195 contre 2 923) mais l'ECL du scénario défavorable ne bouge que de 0,07 M\$ (19,96 contre 19,89).
 - **1.8** Estimée sur les cinq premières années (0 à 4, sans récession), la matrice prédit 1,8 % de défauts pour les années 5 et 6, contre 3,9 % observés : elle **sous-estime de plus de moitié** : la conjoncture ne se laisse pas prévoir par une matrice moyenne.

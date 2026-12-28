@@ -131,7 +131,7 @@ def temporaire(q, i, x, n):
 
 
 def reserve_prospective(q, i, x, n, capital, prime, t):
-    """provision mathématique d'une temporaire n ans, à l'instant t (début d'année t, prime t déjà payée) :  tV = capital·A^1_{x+t:n−t} − prime·ä_{x+t:n−t}"""
+    """provision mathématique d'une temporaire n ans, à l'instant t (juste avant la prime due en t) :  tV = capital·A^1_{x+t:n−t} − prime·ä_{x+t:n−t}"""
     A, a = temporaire(q, i, x + t, n - t)
     return capital * A - prime * a
 

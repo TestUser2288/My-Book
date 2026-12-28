@@ -2,7 +2,7 @@
 
 > « Prêter, c'est parier sur l'avenir d'une personne avec l'argent de quelqu'un d'autre. Le score est la façon d'écrire ce pari. »
 
-Les volumes précédents vous ont appris à **construire et à valider** des modèles prédictifs. Ce volume les met au service d'un métier particulier : **mesurer des risques qui se paient en euros**, par une banque qui prête et par une mutuelle qui assure. Le premier de ces risques est le plus ancien et le mieux formalisé : celui qu'un emprunteur **ne rembourse pas**. C'est le **risque de crédit**.
+Les volumes précédents vous ont appris à **construire et à valider** des modèles prédictifs. Ce volume les met au service d'un métier particulier : **mesurer des risques qui se paient en dollars**, par une banque qui prête et par une mutuelle qui assure. Le premier de ces risques est le plus ancien et le mieux formalisé : celui qu'un emprunteur **ne rembourse pas**. C'est le **risque de crédit**.
 
 Un établissement de crédit décide chaque jour des centaines ou des milliers de dossiers : accorder ou refuser, à quel taux, avec quelle limite. Il ne peut pas les examiner un par un ; il a besoin d'une **règle** qui transforme les informations d'un dossier en un nombre, le **score**, et d'une règle qui transforme ce nombre en décision. Cette règle doit être **efficace** (elle sépare bien les bons des mauvais payeurs), **stable** (elle ne s'effondre pas quand la clientèle change), **explicable** (on sait dire à un client pourquoi il est refusé, et au régulateur pourquoi le modèle est juste) et **calibrée** (quand elle annonce 3 % de défaut, il y a environ 3 % de défauts). Les trois premières sections du chapitre suivent ce fil : on **construit une grille de score** (1.1), on la **compare à des modèles plus souples** (1.2), puis on **mesure ce qu'elle vaut** avec les indicateurs du métier (1.3), le Gini, le KS et la courbe ROC. Trois sections facultatives prolongent le travail vers ce que la comptabilité et la réglementation réclament : le **WOE et l'IV** pour discrétiser proprement (1.4), les **pertes de crédit attendues** de la norme IFRS 9 avec leurs trois composantes PD, LGD et EAD (1.5), et les **matrices de migration** des notes (1.6).
 
@@ -46,7 +46,7 @@ tr, te = O.charger_credits()
 y_tr, y_te = tr["defaut_12m"].values, te["defaut_12m"].values
 ```
 
-Voici l'allure d'un dossier : onze informations connues **au moment de la demande**, et l'issue.
+Voici l'allure d'un dossier : dix informations connues **au moment de la demande**, et l'issue.
 
 ```python
 print(tr.drop(columns="id_credit").head(3).T.to_string())

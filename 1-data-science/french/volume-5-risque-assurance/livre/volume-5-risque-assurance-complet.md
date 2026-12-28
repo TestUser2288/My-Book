@@ -8,7 +8,7 @@ Les quatre premiers volumes vous ont donné une boîte à outils complète : des
 
 Ce volume change de **question**. Jusqu'ici, nous demandions : *quelle est la meilleure prédiction ?* Nous demandons maintenant : **combien pouvons-nous perdre, avec quelle probabilité, et que faisons-nous de ce chiffre ?** Une banque qui prête de l'argent ne veut pas seulement savoir quels emprunteurs risquent de ne pas rembourser ; elle doit décider **à quel taux prêter**, **combien mettre de côté** et **combien de fonds propres conserver** pour survivre à une mauvaise année. Une mutuelle d'assurance ne veut pas seulement prédire le nombre de sinistres ; elle doit fixer une **prime**, constituer une **provision** pour des sinistres qui ne sont pas encore payés (voire pas encore déclarés), et prouver à une autorité de contrôle qu'elle pourra tenir ses engagements.
 
-Dans ce volume, le fil conducteur n'est donc plus une boutique mais deux organisations fictives, **une banque** (un établissement de crédit) et **une mutuelle d'assurance**, sans nom et sans pays. Les montants sont en €. Les données sont, comme toujours, **simulées** avec des graines fixes, à une exception près (un jeu réel de défauts de cartes de crédit, déjà rencontré au volume III) : vous obtiendrez exactement les mêmes chiffres que dans le livre.
+Dans ce volume, le fil conducteur n'est donc plus une boutique mais deux organisations fictives, **une banque** (un établissement de crédit) et **une mutuelle d'assurance**, sans nom et sans pays. Les montants sont en \$. Les données sont, comme toujours, **simulées** avec des graines fixes, à une exception près (un jeu réel de défauts de cartes de crédit, déjà rencontré au volume III) : vous obtiendrez exactement les mêmes chiffres que dans le livre.
 
 ## Un risque, c'est une perte possible, chiffrée
 
@@ -22,7 +22,7 @@ $$\text{EL} = \text{PD} \times \text{LGD} \times \text{EAD}.$$
 
 Voici trois prêts, à calculer à la main :
 
-| Prêt | EAD (€) | PD | LGD | Perte attendue (€) |
+| Prêt | EAD (\$) | PD | LGD | Perte attendue (\$) |
 |---|---|---|---|---|
 | A | 10 000 | 1 % | 45 % | 10 000 × 0,01 × 0,45 = 45 |
 | B | 20 000 | 4 % | 40 % | 20 000 × 0,04 × 0,40 = 320 |
@@ -35,15 +35,15 @@ Le prêt B est quatre fois plus risqué que A en probabilité, mais sa perte att
 
 La perte attendue est une **moyenne**. Elle est utile : c'est elle que l'on facture dans le taux d'intérêt ou dans la prime, en considérant que, sur beaucoup de contrats, les pertes moyennes seront couvertes par les revenus. Mais une moyenne ne dit rien de ce qui arrive **une mauvaise année**, et c'est pourtant cette mauvaise année qui fait faire faillite.
 
-Prenons un portefeuille de 10 000 prêts identiques : EAD de 10 000 €, PD de 2 %, LGD de 45 %. La perte attendue est de 10 000 × 10 000 × 0,02 × 0,45, soit 900 000 €. Imaginons deux mondes.
+Prenons un portefeuille de 10 000 prêts identiques : EAD de 10 000 \$, PD de 2 %, LGD de 45 %. La perte attendue est de 10 000 × 10 000 × 0,02 × 0,45, soit 900 000 \$. Imaginons deux mondes.
 
 - **Défauts indépendants.** Chaque emprunteur défait ou non sans rien devoir aux autres. Le nombre de défauts suit alors une loi binomiale : en moyenne 200, avec un écart-type d'environ 14. Il est très improbable d'en observer beaucoup plus : même dans le pire millième des cas, on dépasse à peine 245 défauts.
 - **Défauts corrélés.** Les emprunteurs partagent un **facteur commun** (la conjoncture) : quand l'économie va mal, beaucoup d'entre eux défaillent ensemble. Chacun garde sa probabilité moyenne de 2 %, mais les défauts ne sont plus indépendants.
 
 
-![Distribution de la perte annuelle d'un même portefeuille de 10 000 prêts (perte attendue : 0,9 M€), dans deux mondes. À gauche, défauts indépendants : tout se concentre autour de la moyenne. À droite, défauts corrélés par un facteur commun : la moyenne est la même, mais la distribution a une longue queue.](figures/ch00-perte-queue.png)
+![Distribution de la perte annuelle d'un même portefeuille de 10 000 prêts (perte attendue : 0,9 M\$), dans deux mondes. À gauche, défauts indépendants : tout se concentre autour de la moyenne. À droite, défauts corrélés par un facteur commun : la moyenne est la même, mais la distribution a une longue queue.](figures/ch00-perte-queue.png)
 
-Les deux portefeuilles ont **la même perte attendue**, 900 000 €. Pourtant, dans le monde indépendant, la perte du pire millième des années est d'environ 1,1 M€, soit 22 % de plus que la moyenne ; dans le monde corrélé, elle est d'environ 7,8 M€, soit près de **neuf fois** la perte attendue. Une banque qui aurait gardé en réserve « un peu plus que la perte attendue » ferait faillite dans le second monde.
+Les deux portefeuilles ont **la même perte attendue**, 900 000 \$. Pourtant, dans le monde indépendant, la perte du pire millième des années est d'environ 1,1 M\$, soit 22 % de plus que la moyenne ; dans le monde corrélé, elle est d'environ 7,8 M\$, soit près de **neuf fois** la perte attendue. Une banque qui aurait gardé en réserve « un peu plus que la perte attendue » ferait faillite dans le second monde.
 
 > 💡 **L'idée centrale du volume.** Ce qui menace une institution financière n'est pas la **moyenne** des pertes, mais leur **queue** : les années rares où tout va mal en même temps. On distingue donc la perte **attendue** (que l'on prévoit et que l'on facture), de la perte **inattendue** (l'écart entre une mauvaise année et la moyenne), pour laquelle on **immobilise du capital**. Mesurer cette queue (VaR, *expected shortfall*, capital réglementaire) est l'objet des chapitres 3 et 4.
 
@@ -77,7 +77,7 @@ Les méthodes sont celles que vous connaissez. Pourtant, quatre caractéristique
 
 ### Des événements rares et des queues lourdes
 
-Les défauts, les grands sinistres, les krachs sont **rares**, et ce sont eux qui comptent. Un modèle excellent sur la grande masse des cas peut être mauvais là où cela coûte cher. L'exactitude moyenne, le critère favori du volume III, devient insuffisante : un modèle qui annonce « aucun défaut » se trompe pour 6 % des prêts de nos données, mais a 94 % d'exactitude. Les lois à queue épaisse (Pareto, lognormale, loi des valeurs extrêmes) remplacent souvent la loi normale, et les quantiles extrêmes (le pire millième) se lisent dans des données qui n'en contiennent presque pas.
+Les défauts, les grands sinistres, les krachs sont **rares**, et ce sont eux qui comptent. Un modèle excellent sur la grande masse des cas peut être mauvais là où cela coûte cher. L'exactitude moyenne devient insuffisante : un modèle qui annonce « aucun défaut » se trompe pour 6 % des prêts de nos données, mais a 94 % d'exactitude. Les lois à queue épaisse (Pareto, lognormale, loi des valeurs extrêmes) remplacent souvent la loi normale, et les quantiles extrêmes (le pire millième) se lisent dans des données qui n'en contiennent presque pas.
 
 ### Des résultats qui arrivent tard
 
@@ -206,15 +206,15 @@ takaful_fonds                 45 lignes   7 colonnes      0 manquants
 Les seules valeurs manquantes sont celles de `credits_conso` : elles sont **voulues**, nous y revenons plus bas. Voici maintenant le catalogue, avec les chapitres qui utilisent chaque jeu.
 
 | Jeu | Contenu | Nature | Chapitres |
-|---|---|---|---|
-| `credit_defaut.csv` | 30 000 clients de cartes de crédit, défaut au mois suivant | **réel** (UCI, CC0) | 1, 3, projet (variante) |
-| `credits_conso.csv` | 40 000 prêts à la souscription, défaut à 12 mois | simulé | 1, 3, 4 |
+|----------------------------------|------------------------------------------|----------------|----------------|
+| `credit_defaut.csv` | 30 000 clients de cartes de crédit, défaut au mois suivant | **réel** (UCI, CC0) | 1 |
+| `credits_conso.csv` | 40 000 prêts à la souscription, défaut à 12 mois | simulé | 1, 4, projet (variante) |
 | `recouvrements.csv`, `revolving_defauts.csv` | pertes réalisées après défaut ; crédit renouvelable en défaut | simulé | 1 |
-| `portefeuille_ifrs9.csv` | 20 000 prêts en vie, avec retards et probabilités de défaut | simulé | 1, 4 |
+| `portefeuille_ifrs9.csv` | 20 000 prêts en vie, avec retards et probabilités de défaut | simulé | 1 |
 | `notations_panel.csv` | 5 000 emprunteurs notés pendant dix ans | simulé | 1 |
-| `taux_defaut_macro.csv` | 80 trimestres de conjoncture et de taux de défaut | simulé | 1, 3 |
+| `taux_defaut_macro.csv` | 80 trimestres de conjoncture et de taux de défaut | simulé | 1, 3, 4 |
 | `polices_auto.csv`, `sinistres_auto.csv` | 100 000 contrats-années d'assurance automobile ; leurs sinistres | simulé | 2, projet |
-| `triangle_*.csv` et `triangle_*_verite.csv` | triangles de paiements (3 branches) ; paiements futurs réels | simulé | 2 |
+| `triangle_*.csv` et `triangle_*_verite.csv` | trois triangles de paiements ; paiements futurs réels | simulé | 2 |
 | `sante_assures.csv` | assurés d'une complémentaire santé, trois années | simulé | 2 |
 | `sinistres_gros.csv`, `cat_annuel.csv` | grands sinistres incendie ; pertes catastrophes annuelles | simulé | 6 |
 | `rendements_marche.csv`, `marche_verite.csv` | rendements journaliers de cinq actifs ; régime vrai | simulé | 3, 7 |
@@ -233,7 +233,7 @@ Le jeu principal du chapitre 1 est `credits_conso.csv`, un portefeuille de prêt
 | `age`, `revenu_annuel`, `anciennete_emploi` | caractéristiques de l'emprunteur (ancienneté en années) |
 | `logement` | `locataire`, `proprietaire`, `heberge` |
 | `objet` | `auto`, `travaux`, `conso` |
-| `montant`, `duree_mois` | caractéristiques du prêt (en €, en mois) |
+| `montant`, `duree_mois` | caractéristiques du prêt (en \$, en mois) |
 | `taux_endettement` | charges mensuelles rapportées au revenu mensuel, après le nouveau prêt |
 | `nb_incidents_12m`, `anciennete_relation` | incidents de paiement récents ; ancienneté de la relation avec la banque |
 | `defaut_12m` | **cible** : défaut dans les douze mois |
@@ -245,7 +245,7 @@ Le jeu **réel** est `credit_defaut.csv` : 30 000 clients de cartes de crédit d
 
 ### Les pertes en cas de défaut, les expositions, les provisions
 
-Cinq jeux complètent le crédit pour le chapitre 1 (➕ sections 1.4 à 1.6) :
+Cinq jeux complètent le crédit pour le chapitre 1 (➕ sections 1.5 et 1.6) :
 
 | Jeu | Colonnes principales |
 |---|---|
@@ -256,7 +256,7 @@ Cinq jeux complètent le crédit pour le chapitre 1 (➕ sections 1.4 à 1.6) :
 | `taux_defaut_macro.csv` (80 trimestres) | `croissance_pib`, `chomage`, `variation_immo`, `taux_defaut` |
 
 
-Les pertes réalisées après défaut ont une allure caractéristique : la **LGD moyenne est de 45,9 %**, mais 12 % des défauts se soldent par une perte **nulle** (tout est récupéré), et la garantie compte énormément (61 % de perte moyenne sans garantie, 27 % avec caution, 37 % avec nantissement). Pour le crédit renouvelable, le **CCF** moyen est de 40,2 % : en moyenne, un emprunteur qui fait défaut a tiré 40 % de ce qui lui restait disponible avant la rupture. Le portefeuille `portefeuille_ifrs9.csv` totalise 302,4 M€ d'encours, dont 5,9 % de prêts en retard d'au moins 30 jours et 2,4 % d'au moins 90 jours ; c'est à vous de calculer les « étapes » de la norme (section 1.5). Le panel de notations compte 39 102 observations annuelles de 5 000 emprunteurs, avec 767 défauts et 1 537 sorties du portefeuille (retraits que l'on ne doit pas confondre avec des défauts, section 1.6). Les taux de défaut trimestriels vont de 1,0 % à 12,8 %, avec un pic au trimestre 52 : une **récession** programmée que le chapitre 3 utilisera pour les tests de crise.
+Les pertes réalisées après défaut ont une allure caractéristique : la **LGD moyenne est de 45,9 %**, mais 12 % des défauts se soldent par une perte **nulle** (tout est récupéré), et la garantie compte énormément (61 % de perte moyenne sans garantie, 27 % avec caution, 37 % avec nantissement). Pour le crédit renouvelable, le **CCF** moyen est de 40,2 % : en moyenne, un emprunteur qui fait défaut a tiré 40 % de ce qui lui restait disponible avant la rupture. Le portefeuille `portefeuille_ifrs9.csv` totalise 302,4 M\$ d'encours, dont 5,9 % de prêts en retard d'au moins 30 jours et 2,4 % d'au moins 90 jours ; c'est à vous de calculer les « étapes » de la norme (section 1.5). Le panel de notations compte 39 102 observations annuelles de 5 000 emprunteurs, avec 767 défauts et 1 537 sorties du portefeuille (retraits que l'on ne doit pas confondre avec des défauts, section 1.6). Les taux de défaut trimestriels vont de 1,0 % à 12,8 %, avec un pic au trimestre 52 : une **récession** programmée que le chapitre 3 utilisera pour les tests de crise.
 
 ### L'assurance automobile, les triangles, la santé
 
@@ -271,17 +271,17 @@ Le chapitre 2 repose sur l'assurance automobile de la mutuelle.
 | `bonus_malus`, `usage`, `carburant` | coefficient de bonus-malus (50 à 150), usage, motorisation |
 | `nb_sinistres` | **cible de fréquence** : nombre de sinistres déclarés pendant l'exposition |
 
-`sinistres_auto.csv` détaille chaque sinistre : `id_police`, `annee`, `type` (`materiel` ou `corporel`) et `montant` (en €). Les **triangles** (`triangle_rc.csv`, `triangle_dommages.csv`, `triangle_choc.csv`) donnent, pour dix années de survenance (2015 à 2024) et pour chaque **délai** de règlement, le paiement incrémental, le cumul, et la prime acquise de l'année ; les fichiers `*_verite.csv` contiennent le carré **complet**, c'est-à-dire aussi les paiements qui n'ont pas encore été faits à fin 2024, ce qui permet de juger une provision **a posteriori**. Enfin `sante_assures.csv` suit des assurés d'une complémentaire santé (`age`, `sexe`, `niveau` de garantie, `ald` pour une affection de longue durée, `exposition`, les coûts par poste et `cout_total`).
+`sinistres_auto.csv` détaille chaque sinistre : `id_police`, `annee`, `type` (`materiel` ou `corporel`) et `montant` (en \$). Les **triangles** (`triangle_rc.csv`, `triangle_dommages.csv`, `triangle_choc.csv`) donnent, pour dix années de survenance (2015 à 2024) et pour chaque **délai** de règlement, le paiement incrémental, le cumul, et la prime acquise de l'année ; les fichiers `*_verite.csv` contiennent le carré **complet**, c'est-à-dire aussi les paiements qui n'ont pas encore été faits à fin 2024, ce qui permet de juger une provision **a posteriori**. Enfin `sante_assures.csv` suit des assurés d'une complémentaire santé (`age`, `sexe`, `niveau` de garantie, `ald` pour une affection de longue durée, `exposition`, les coûts par poste et `cout_total`).
 
 
-Le portefeuille automobile compte 100 000 contrats-années (86 602 années-véhicule d'exposition) et **5 722 sinistres**, soit une fréquence annuelle de 6,6 %. La plupart sont matériels (5 146, coût moyen de 2 638 €) ; 576 sont corporels, avec un coût moyen de 53 099 € et un maximum de plus de 2,4 M€ : **un faible nombre de sinistres porte l'essentiel du coût**, d'où l'intérêt d'une loi à queue lourde (section 2.1). Les triangles révèlent l'écart des branches : à fin 2024, il reste à payer **242,1 M€** sur la branche de responsabilité civile (queue longue, treize délais) contre **32,3 M€** sur les dommages (queue courte, six délais), pour des paiements déjà effectués du même ordre (environ 424 M€ et 410 M€). Dans le troisième triangle (`choc`), un choc d'inflation a frappé la diagonale de 2022 : le reste à payer réel (243,5 M€) est du même ordre, mais la méthode du *chain ladder* s'y trompera (section 2.5).
+Le portefeuille automobile compte 100 000 contrats-années (86 602 années-véhicule d'exposition) et **5 722 sinistres**, soit une fréquence annuelle de 6,6 %. La plupart sont matériels (5 146, coût moyen de 2 638 \$) ; 576 sont corporels, avec un coût moyen de 53 099 \$ et un maximum de plus de 2,4 M\$ : **un faible nombre de sinistres porte l'essentiel du coût**, d'où l'intérêt d'une loi à queue lourde (section 2.1). Les triangles révèlent l'écart des branches : à fin 2024, il reste à payer **242,1 M\$** sur la branche de responsabilité civile (queue longue, treize délais) contre **32,3 M\$** sur les dommages (queue courte, six délais), pour des paiements déjà effectués du même ordre (environ 424 M\$ et 410 M\$). Dans le troisième triangle (`choc`), un choc d'inflation a frappé la diagonale de 2022 : le reste à payer réel (243,5 M\$) est du même ordre, mais la méthode du *chain ladder* s'y trompera (section 2.5).
 
 ### Les marchés, la conjoncture et les pertes opérationnelles
 
 Pour les mesures de risque (chapitre 3), `rendements_marche.csv` donne les rendements journaliers de cinq actifs (`actions_A`, `actions_B`, `obligations`, `immobilier`, `matieres`) sur 4 000 jours ouvrés à partir du 4 janvier 2010. Le générateur y a programmé des **régimes** (calme, stress) ; `marche_verite.csv` donne le régime vrai de chaque jour. `courbe_taux.csv` donne, mois par mois (120 mois), les taux de neuf maturités de 3 mois à 30 ans. `pertes_operationnelles.csv` liste les événements de risque opérationnel de dix ans (`categorie`, `ligne_metier`, `perte_brute`, `recuperation`, `perte_nette`).
 
 
-Les rendements portent les défauts classiques des marchés : volatilité qui se regroupe, queues épaisses, corrélations qui montent en crise. Les jours de stress représentent 7 % de l'échantillon, et le pire jour atteint −10,9 % pour la seconde action et −13,9 % pour les matières premières. Le taux à dix ans de la courbe passe de 2,3 % au premier mois à 2,7 % au mois 60, monte à 4,35 % au mois 90 (le cycle de hausse programmé) puis revient à 2,5 %. Les pertes opérationnelles comptent 1 802 événements, de 2015 à 2024, pour 25,7 M€ au total : la perte nette moyenne est de 14 238 €, mais le maximum atteint près de 1,8 M€, ce qui est typique d'une distribution à queue lourde.
+Les rendements portent les défauts classiques des marchés : volatilité qui se regroupe, queues épaisses, corrélations qui montent en crise. Les jours de stress représentent 7 % de l'échantillon, et le pire jour atteint −10,9 % pour la seconde action et −13,9 % pour les matières premières. Le taux à dix ans de la courbe passe de 2,3 % au premier mois à 2,7 % au mois 60, monte à 4,35 % au mois 90 (le cycle de hausse programmé) puis revient à 2,5 %. Les pertes opérationnelles comptent 1 802 événements, de 2015 à 2024, pour 25,7 M\$ au total : la perte nette moyenne est de 14 238 \$, mais le maximum atteint près de 1,8 M\$, ce qui est typique d'une distribution à queue lourde.
 
 ### La vie, la réassurance, la lutte contre le blanchiment, le Takaful
 
@@ -298,7 +298,7 @@ Les chapitres suivants utilisent des jeux plus spécialisés :
 | `takaful_fonds.csv` | pour trois fonds (`famille`, `auto`, `sante`) et quinze années : `cotisations`, `sinistres`, `frais_gestion`, `rendement`, `reserve_ouverture` |
 
 
-Le portefeuille d'assurance vie compte 20 000 contrats pour 84 909 années d'exposition et 832 décès ; la mortalité de la population porte sur plus de 6,5 millions de décès. Les grands sinistres incendie sont au nombre de 2 898 sur quinze ans et vont jusqu'à plus de 4,3 M€ ; parmi les 40 années de catastrophes, 17 ont connu un événement (le maximum atteint 35,6 M€). Côté lutte contre le blanchiment, 57 comptes sur 3 000 (1,9 %) portent un schéma suspect planté (fractionnement, relais, aller-retour, flux vers des pays à risque), noyés dans 110 223 transactions, avec en plus des commerces légitimes qui déposent beaucoup d'espèces et qui seront des **faux positifs** difficiles.
+Le portefeuille d'assurance vie compte 20 000 contrats pour 84 909 années d'exposition et 832 décès ; la mortalité de la population porte sur plus de 6,5 millions de décès. Les grands sinistres incendie sont au nombre de 2 898 sur quinze ans et vont jusqu'à plus de 4,3 M\$ ; parmi les 40 années de catastrophes, 17 ont connu un événement (le maximum atteint 35,6 M\$). Côté lutte contre le blanchiment, 57 comptes sur 3 000 (1,9 %) portent un schéma suspect planté (fractionnement, relais, aller-retour, flux vers des pays à risque), noyés dans 110 223 transactions, avec en plus des commerces légitimes qui déposent beaucoup d'espèces et qui seront des **faux positifs** difficiles.
 
 > 📦 **Régénérer les données.** Les fichiers sont versionnés avec le volume, mais la commande `python build/donnees5.py` les régénère à l'identique (une dizaine de secondes). La docstring de ce script contient toute la vérité programmée ; `donnees5.matrice_vraie()` donne la matrice de transition de notations qui a produit `notations_panel.csv`.
 
@@ -331,19 +331,19 @@ pyarrow       : 25.0.1
 | Bibliothèque | Pour quoi faire | Chapitres |
 |---|---|---|
 | `numpy`, `pandas`, `scipy` | calcul, tableaux, lois de probabilité, optimisation | tous |
-| `statsmodels` | régressions logistiques, GLM (Poisson, binomiale négative, Gamma, Tweedie) | 1, 2 |
-| `scikit-learn`, `lightgbm`, `xgboost`, `shap` | modèles d'apprentissage, explications | 1, 2, projet |
+| `statsmodels` | régressions logistiques, GLM (Poisson, binomiale négative, Gamma, Tweedie) | 1, 2, 3, projet |
+| `scikit-learn`, `lightgbm` | modèles d'apprentissage | 1, 2, 4, 7, projet |
 | `arch` | modèles GARCH pour les rendements | 3 |
-| `lifelines` | durées et survie | 5 |
 | `matplotlib` | figures | tous |
+| `lifelines`, `xgboost`, `shap` | installés avec la pile commune des volumes précédents | non utilisés ici |
 
-> ⚠️ **Ce qui n'est pas installé, et que l'on écrit à la main.** Il existe des bibliothèques spécialisées pour la construction de grilles de score, le provisionnement par triangles, l'optimisation de portefeuille ou les calculs actuariels. Elles ne sont **pas** utilisées ici : les méthodes principales (discrétisation, *chain ladder*, frontière efficiente, commutations) sont écrites en quelques lignes de NumPy, parce que c'est le meilleur moyen de savoir ce que l'outil calcule, y compris ses hypothèses. Aucun outil n'est présenté comme « le standard ».
+> ⚠️ **Ce qui n'est pas installé, et que l'on écrit à la main.** Il existe des bibliothèques spécialisées pour la construction de grilles de score, le provisionnement par triangles, l'optimisation de portefeuille ou les calculs actuariels. Elles ne sont **pas** utilisées ici : les méthodes principales (discrétisation, *chain ladder*, frontière efficiente, valeurs actuarielles) sont écrites en quelques lignes de NumPy, parce que c'est le meilleur moyen de savoir ce que l'outil calcule, y compris ses hypothèses. Aucun outil n'est présenté comme « le standard ».
 
 ## Conventions du volume
 
 - **Validation hors période.** Quand les données sont datées, on **entraîne sur le passé et on valide sur la période suivante** : par exemple 2022 et 2023 pour apprendre, 2024 pour juger. Un découpage aléatoire mélange le futur et le passé et donne des résultats trop optimistes ; la réalité ne nous offre jamais de futur en entraînement (volume III, section 1.1).
 - **Nommer pareil.** La cible de défaut s'appelle `defaut_12m` ; les ensembles sont « jeu d'entraînement », « jeu de validation », « jeu de test » ; le « modèle de référence » est le modèle simple à battre.
-- **Monnaie et unités.** Les montants sont en €, les durées en mois ou en années (précisé dans chaque colonne), les taux sont des fractions (0,02 pour 2 %) dans les tableaux et des pourcentages dans la prose.
+- **Monnaie et unités.** Les montants sont en \$, les durées en mois ou en années (précisé dans chaque colonne), les taux sont des fractions (0,02 pour 2 %) dans les tableaux et des pourcentages dans la prose.
 - **Anonymat.** La banque et la mutuelle n'ont pas de nom ; les zones sont « Zone A… Zone F », les pays « Pays P1… Pays P12 ». Aucune autorité nationale n'est citée : on parle de « l'autorité de contrôle » ou de « la banque centrale ». Les textes **internationaux** sont nommés.
 - **Graines fixes.** Chaque simulation fixe sa graine : `np.random.default_rng(graine)`. Aucun résultat du livre ne dépend du temps de calcul.
 - **Une vérité programmée à comparer.** Quand une étude se termine par la comparaison à la vérité, c'est une particularité des données simulées, qu'on signale à chaque fois ; en pratique, on ne dispose que de la réalité qui se réalise, et trop tard.
@@ -355,7 +355,7 @@ pyarrow       : 25.0.1
 
 > « Prêter, c'est parier sur l'avenir d'une personne avec l'argent de quelqu'un d'autre. Le score est la façon d'écrire ce pari. »
 
-Les volumes précédents vous ont appris à **construire et à valider** des modèles prédictifs. Ce volume les met au service d'un métier particulier : **mesurer des risques qui se paient en euros**, par une banque qui prête et par une mutuelle qui assure. Le premier de ces risques est le plus ancien et le mieux formalisé : celui qu'un emprunteur **ne rembourse pas**. C'est le **risque de crédit**.
+Les volumes précédents vous ont appris à **construire et à valider** des modèles prédictifs. Ce volume les met au service d'un métier particulier : **mesurer des risques qui se paient en dollars**, par une banque qui prête et par une mutuelle qui assure. Le premier de ces risques est le plus ancien et le mieux formalisé : celui qu'un emprunteur **ne rembourse pas**. C'est le **risque de crédit**.
 
 Un établissement de crédit décide chaque jour des centaines ou des milliers de dossiers : accorder ou refuser, à quel taux, avec quelle limite. Il ne peut pas les examiner un par un ; il a besoin d'une **règle** qui transforme les informations d'un dossier en un nombre, le **score**, et d'une règle qui transforme ce nombre en décision. Cette règle doit être **efficace** (elle sépare bien les bons des mauvais payeurs), **stable** (elle ne s'effondre pas quand la clientèle change), **explicable** (on sait dire à un client pourquoi il est refusé, et au régulateur pourquoi le modèle est juste) et **calibrée** (quand elle annonce 3 % de défaut, il y a environ 3 % de défauts). Les trois premières sections du chapitre suivent ce fil : on **construit une grille de score** (1.1), on la **compare à des modèles plus souples** (1.2), puis on **mesure ce qu'elle vaut** avec les indicateurs du métier (1.3), le Gini, le KS et la courbe ROC. Trois sections facultatives prolongent le travail vers ce que la comptabilité et la réglementation réclament : le **WOE et l'IV** pour discrétiser proprement (1.4), les **pertes de crédit attendues** de la norme IFRS 9 avec leurs trois composantes PD, LGD et EAD (1.5), et les **matrices de migration** des notes (1.6).
 
@@ -384,7 +384,7 @@ Un établissement de crédit décide chaque jour des centaines ou des milliers d
 - `notations_panel.csv` : 5 000 emprunteurs notés chaque année pendant dix ans (section 1.6).
 
 
-Voici l'allure d'un dossier : onze informations connues **au moment de la demande**, et l'issue.
+Voici l'allure d'un dossier : dix informations connues **au moment de la demande**, et l'issue.
 
 ```python
 print(tr.drop(columns="id_credit").head(3).T.to_string())
@@ -453,7 +453,7 @@ La conséquence est une règle d'or contre la **fuite d'information** (volume II
 Une grille de score **ne prend pas l'âge brut** : elle regroupe les âges en **classes**. Le découpage en classes (*binning*) a quatre raisons d'être.
 
 1. **Les effets sont rarement linéaires.** Le risque ne croît pas régulièrement avec l'âge : il est élevé chez les très jeunes, bas au milieu de la vie, un peu plus haut chez les plus âgés. Une classe laisse à chaque tranche son propre niveau de risque, sans imposer de forme.
-2. **Les valeurs extrêmes perdent leur pouvoir de nuisance.** Un revenu de 4 millions d'euros tombe simplement dans la dernière classe.
+2. **Les valeurs extrêmes perdent leur pouvoir de nuisance.** Un revenu de 4 millions de dollars tombe simplement dans la dernière classe.
 3. **Les manquants ont une place.** On les range dans une classe à part, avec son propre risque (nous le verrons), au lieu de les imputer de façon arbitraire.
 4. **Le résultat se lit.** « Entre 25 et 30 ans : 52 points » se discute avec un client et se contrôle par un auditeur.
 
@@ -611,7 +611,7 @@ anciennete_relation       6-12 : 66          3-6 : 59         1-3 : 53
 ```
 
 
-Les trois scores valent environ 625, 583 et 519 points : le dossier sûr cumule des classes favorables presque partout (une ancienneté de dix ans et plus dans l'emploi, un revenu supérieur à 50 000 €, un endettement inférieur à 20 %), le dossier risqué cumule un âge de moins de 25 ans, un incident de paiement et un endettement entre 40 et 50 %. Comme le score est une échelle de cotes, l'écart de 106 points entre le premier et le troisième représente $106/20=5{,}3$ PDO, soit une cote **environ 40 fois** plus favorable ($2^{5{,}3}\approx40$). Le dossier médian (583 points) correspond à une probabilité de défaut de 3,5 % environ.
+Les trois scores valent environ 625, 583 et 519 points : le dossier sûr cumule des classes favorables presque partout (une ancienneté de dix ans et plus dans l'emploi, un revenu supérieur à 50 000 \$, un endettement inférieur à 20 %), le dossier risqué cumule un âge de moins de 25 ans, un incident de paiement et un endettement entre 40 et 50 %. Comme le score est une échelle de cotes, l'écart de 106 points entre le premier et le troisième représente $106/20=5{,}3$ PDO, soit une cote **environ 40 fois** plus favorable ($2^{5{,}3}\approx40$). Le dossier médian (583 points) correspond à une probabilité de défaut de 3,5 % environ.
 
 ### 1.1.7 Les dossiers refusés : l'inférence des rejets
 
@@ -626,7 +626,7 @@ grille construite sur  AUC sur tous  PD moyenne annoncée  défaut réel
 ```
 
 
-La grille construite sur les acceptés **annonce 4,4 % de défaut** alors que la réalité est de 6,0 % : elle sous-estime le risque de la population complète d'un tiers, et son pouvoir de classement tombe (AUC de 0,716 contre 0,771). La raison est visible dans ses classes : puisque presque aucun dossier à fort endettement n'a été accepté, la classe des taux entre 50 et 60 % ne contient que **20 prêts**, aucun défaut, et reçoit un WOE **positif** (+0,66), comme si ces dossiers étaient plus sûrs que la moyenne. Le modèle n'a rien vu de ce qui s'est passé hors de la zone d'acceptation : il **extrapole** à vide.
+La grille construite sur les acceptés **annonce 4,4 % de défaut** alors que la réalité est de 6,0 % : elle sous-estime le risque de la population complète d'un quart environ, et son pouvoir de classement tombe (AUC de 0,716 contre 0,771). La raison est visible dans ses classes : puisque presque aucun dossier à fort endettement n'a été accepté, la classe des taux entre 50 et 60 % ne contient que **20 prêts**, aucun défaut, et reçoit un WOE **positif** (+0,66), comme si ces dossiers étaient plus sûrs que la moyenne. Le modèle n'a rien vu de ce qui s'est passé hors de la zone d'acceptation : il **extrapole** à vide.
 
 Que peut-on faire ? Aucune méthode ne remplace une observation, mais on en connaît plusieurs :
 
@@ -655,7 +655,7 @@ La grille de la section 1.1 est un modèle **volontairement contraint** : des cl
 
 - **La régression logistique « brute »** : les variables sont prises telles quelles (âge, taux d'endettement… en nombres), avec des indicateurs pour les manquants et des modalités pour les catégories. C'est la première chose qu'un statisticien essaie (volume II, section 2.2).
 - **La grille de score** de la section 1.1 : classes, WOE, régression, points.
-- **Un modèle de boosting** (LightGBM) : un ensemble d'arbres qui apprend lui-même les seuils et les interactions. On en examine deux versions, libre et **monotone** (nous y revenons en 1.2.3).
+- **Un modèle de boosting** (LightGBM) : un ensemble d'arbres qui apprend lui-même les seuils et les interactions. On en examine deux versions, libre et **monotone** (nous y revenons en 1.2.4).
 
 Les trois sont entraînés sur les mêmes 28 000 prêts et mesurés sur les mêmes 12 000 prêts de test. Aucun réglage n'a été fait en regardant le test ; les paramètres du boosting sont ceux d'un réglage modeste (300 petits arbres de huit feuilles, pas d'apprentissage de 0,03, au moins 200 prêts par feuille), choisis pour éviter le surapprentissage, non pour gagner un dixième de point.
 
@@ -705,7 +705,7 @@ Le tableau raconte une histoire nette :
 Pourquoi les classes aident-elles ? Parce que la vérité n'est **pas linéaire**. Les données ont été simulées avec un risque dont l'effet sur la log-cote est :
 
 - **en U pour l'âge** : $0{,}0012\,(\text{âge}-47)^2$ (multiplié par 1,3 comme tous les effets du jeu), ce qui donne un risque plus élevé chez les jeunes que chez les plus de 65 ans, et minimal vers 47 ans ;
-- **en coude pour le taux d'endettement** : 1,5 par point d'endettement, puis 3 de plus par point **au-delà de 50 %**.
+- **en coude pour le taux d'endettement** : 1,5 par unité de taux d'endettement (soit 0,015 par point de pourcentage), puis 3 de plus par unité **au-delà de 50 %**.
 
 Une régression logistique brute ne peut pas représenter un U avec **un seul coefficient** : elle ajuste la meilleure droite, qui **décroît** lentement avec l'âge : elle dit que les plus âgés sont les plus sûrs, alors qu'ils sont plus risqués que les 40–55 ans. La grille, qui donne à chaque classe son propre niveau, suit la courbe :
 
@@ -823,13 +823,13 @@ Sept paires sur neuf : $\text{AUC}=7/9\approx0{,}778$.
 
 ### 1.3.2 Le Gini et la courbe CAP
 
-Les risquologues préfèrent souvent le **Gini** (ou *accuracy ratio*) : $\text{Gini}=2\,\text{AUC}-1$. Il vaut 0 pour un score aléatoire et 1 pour un score parfait. Dans l'exemple, $2\times\frac79-1=\frac49\approx0{,}444$. D'où vient cette formule ? D'une autre courbe, la **CAP** (*cumulative accuracy profile*), qui classe les dossiers du plus risqué au moins risqué et trace, en fonction de la part de la population examinée, la part des mauvais **capturés**.
+Les risquologues préfèrent souvent le **Gini** (ou *accuracy ratio*) : $\text{Gini}=2\,\text{AUC}-1$. Il vaut 0 pour un score aléatoire et 1 pour un score parfait. Dans l'exemple, $2\times\frac79-1=\frac59\approx0{,}556$. D'où vient cette formule ? D'une autre courbe, la **CAP** (*cumulative accuracy profile*), qui classe les dossiers du plus risqué au moins risqué et trace, en fonction de la part de la population examinée, la part des mauvais **capturés**.
 
 > 📐 **Démonstration : Gini = 2·AUC − 1.** Notons $\pi$ la proportion de mauvais dans la population. Quand on examine les dossiers dont le score dépasse un seuil, la part de la population examinée est $x=\pi\,\text{TPR}+(1-\pi)\,\text{FPR}$ et la part des mauvais capturés est $y=\text{TPR}$. L'aire sous la CAP vaut donc
 > $$A_{\text{CAP}}=\int \text{TPR}\;d\bigl[\pi\,\text{TPR}+(1-\pi)\,\text{FPR}\bigr]=\pi\int \text{TPR}\,d\text{TPR}+(1-\pi)\int\text{TPR}\,d\text{FPR}=\frac\pi2+(1-\pi)\,\text{AUC}.$$
 > Le score aléatoire a une aire de $\frac12$ ; le score parfait capture tous les mauvais dans les premiers $\pi$ de la population, soit une aire de $1-\frac\pi2$. Le **rapport de précision** est le rapport des aires entre le score étudié et l'aléatoire, et entre le parfait et l'aléatoire :
 > $$\text{AR}=\frac{A_{\text{CAP}}-\frac12}{(1-\frac\pi2)-\frac12}=\frac{\frac\pi2+(1-\pi)\text{AUC}-\frac12}{\frac{1-\pi}{2}}=\frac{(1-\pi)(\text{AUC}-\frac12)}{\frac{1-\pi}{2}}=2\,\text{AUC}-1.$$
-> Le résultat **ne dépend pas de $\pi$** : c'est ce qui permet de comparer des Gini d'un portefeuille à l'autre... sous réserve des précautions de 1.3.7.
+> Le résultat **ne dépend pas de $\pi$** : c'est ce qui permet de comparer des Gini d'un portefeuille à l'autre... sous réserve des précautions de 1.3.9.
 
 Sur nos données, voici le Gini de la grille et les deux courbes :
 
@@ -878,7 +878,7 @@ Un seuil de 560 points accepte 78 % des demandes pour un taux de défaut de 3,1 
 ### 1.3.5 L'incertitude de la mesure
 
 
-Une AUC est une **estimation** à partir de 12 000 prêts dont 716 mauvais (volume III, section 5.1 : c'est le nombre de mauvais qui compte). Quelle est sa marge d'erreur ? Un **bootstrap** (volume III, section 1.2) rééchantillonne les lignes du test avec remise et recalcule l'AUC : l'intervalle à 95 % de la grille est **[0,752 ; 0,791]**. L'incertitude est de près de **deux points d'AUC** de chaque côté, alors que les écarts entre modèles de la section 1.2 sont d'un point. C'est pourquoi l'on compare deux modèles par un **intervalle de la différence** sur des rééchantillons **appariés** (les mêmes lignes pour les deux modèles), plus étroit que chaque intervalle pris isolément.
+Une AUC est une **estimation** à partir de 12 000 prêts dont 716 mauvais (volume III, section 5.1 : c'est le nombre de mauvais qui compte). Quelle est sa marge d'erreur ? Un **bootstrap** (volume III, section 1.4) rééchantillonne les lignes du test avec remise et recalcule l'AUC : l'intervalle à 95 % de la grille est **[0,752 ; 0,791]**. L'incertitude est de près de **deux points d'AUC** de chaque côté, alors que les écarts entre modèles de la section 1.2 sont d'un point. C'est pourquoi l'on compare deux modèles par un **intervalle de la différence** sur des rééchantillons **appariés** (les mêmes lignes pour les deux modèles), plus étroit que chaque intervalle pris isolément.
 
 ⚠️ Il y a trois sources distinctes d'incertitude : l'**échantillon de test** (ce que mesure le bootstrap), l'**échantillon de développement** (un autre échantillon donnerait une autre grille ; on le mesure en refaisant tout le processus sur des rééchantillons de développement) et la **dérive** future de la population. Seule la première est facile à chiffrer, ce qui explique que les performances réelles soient généralement inférieures à celles du test.
 
@@ -916,11 +916,11 @@ La calibration se contrôle **classe de risque par classe de risque**. Les banqu
     5      1647       0.0766          0.0826    0.3542
     6      1200       0.1367          0.1300    0.5285
     7       546       0.3299          0.3352    0.7850
-Hosmer-Lemeshow (10 groupes, 8 degrés de liberté) : 10.50   p-valeur 0.232
+Hosmer-Lemeshow (10 groupes, 10 degrés de liberté) : 10.50   p-valeur 0.398
 ```
 
 
-Les p-valeurs sont élevées (aucune note n'est rejetée au seuil de 5 %), et le test de **Hosmer–Lemeshow**, qui regroupe les dossiers en dix groupes et additionne les écarts $(O_g-E_g)^2/[E_g(1-E_g/n_g)]$ (loi du $\chi^2$ à 8 degrés de liberté), ne rejette pas non plus la calibration. La grille est calibrée **sur cet échantillon**. Le test n'a pourtant qu'une portée limitée, et nous allons voir pourquoi.
+Les p-valeurs sont élevées (aucune note n'est rejetée au seuil de 5 %), et le test de **Hosmer–Lemeshow**, qui regroupe les dossiers en dix groupes et additionne les écarts $(O_g-E_g)^2/[E_g(1-E_g/n_g)]$ (loi du $\chi^2$ à 10 degrés de liberté, puisque la grille n'a pas été ajustée sur ces dossiers ; on en compte 8 sur l'échantillon de développement), ne rejette pas non plus la calibration. La grille est calibrée **sur cet échantillon**. Le test n'a pourtant qu'une portée limitée, et nous allons voir pourquoi.
 
 #### La conjoncture ruine le test binomial
 
@@ -934,11 +934,11 @@ Le test **rejette 65 trimestres sur 80** : la bande de confiance du test binomia
 Deux enseignements à retenir :
 
 - une **PD « sur le cycle »** (*through the cycle*, la moyenne des années) et une **PD « à la date »** (*point in time*, qui suit la conjoncture) répondent à deux questions différentes ; la première sert au capital, la seconde aux provisions (section 1.5) ;
-- le **test binomial** est **trop sévère** pour un portefeuille agrégé : les validateurs utilisent des variantes qui intègrent une corrélation (tests de Blochwitz, de Vasicek, test de Jeffreys) ou simplement des seuils de tolérance fixés d'avance. Les noms des variantes varient selon les pratiques ; le point à retenir est l'indépendance supposée.
+- le **test binomial** est **trop sévère** pour un portefeuille agrégé : les validateurs utilisent des variantes qui intègrent une corrélation (tests de Blochwitz, de Vasicek) ou simplement des seuils de tolérance fixés d'avance. Les noms des variantes varient selon les pratiques ; le point à retenir est l'indépendance supposée.
 
 ### 1.3.8 Un détour par des données réelles
 
-Pour ne pas conclure sur des données que nous avons nous-mêmes fabriquées, voici les mêmes mesures sur un **jeu réel** : 30 000 titulaires d'une carte de crédit (source UCI, licence CC0, Yeh et Lien, 2009 ; 22 % de défaut le mois suivant). Les variables sont la limite de crédit, l'âge, le niveau d'études, six mois de **statuts de paiement** (`pay_1` à `pay_6` : −2 = pas de consommation, −1 = payé en totalité, 0 = paiement minimal, 1 à 8 = mois de retard), les montants de facture et de paiement. Deux modèles, entraînés sur 70 % et mesurés sur 30 % :
+Pour ne pas conclure sur des données que nous avons nous-mêmes fabriquées, voici les mêmes mesures sur un **jeu réel** : 30 000 titulaires d'une carte de crédit (source UCI, licence CC0, Yeh et Lien, 2009 ; 22 % de défaut le mois suivant). Les variables sont la limite de crédit, l'âge, le niveau d'études, six mois de **statuts de paiement** (`pay_1` à `pay_6` : −2 = pas de consommation, −1 = payé en totalité, 0 = paiement minimal, 1 à 8 = mois de retard), les montants de facture et de paiement. Les modèles sont entraînés sur 70 % et mesurés sur 30 % :
 
 ```text
                                   AUC   Gini     KS
@@ -967,7 +967,7 @@ Les chiffres sont d'un autre ordre que ceux de nos prêts simulés (le défaut e
 > - Le **test binomial** de calibration suppose des défauts indépendants et rejette à tort un portefeuille soumis à la conjoncture ; il faut le compléter par des variantes qui tiennent compte de la corrélation.
 > - Sur des données réelles aussi, **les formes des effets** décident de la performance : mesurez, regardez les effets, ne supposez pas.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.4, exercices 1.6 à 1.8.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.4, exercices 1.6 à 1.8.
 
 
 ## 1.4 ➕ WOE/IV et discrétisation des variables
@@ -994,7 +994,7 @@ Chaque terme est **positif** : si $g_j>b_j$, le WOE est positif et la différenc
 | de 0,3 à 0,5 | pouvoir prédictif fort |
 | plus de 0,5 | **suspect** : fuite d'information probable |
 
-Ces seuils sont des **conventions de praticiens**, pas des résultats théoriques ; la dernière ligne est la plus utile : un IV trop beau est presque toujours un défaut de construction (nous le provoquons en 1.4.3). Voici les IV de nos dix variables, calculés sur l'échantillon de développement avec les classes de la section 1.1 :
+Ces seuils sont des **conventions de praticiens**, pas des résultats théoriques ; la dernière ligne est la plus utile : un IV trop beau est presque toujours un défaut de construction (nous le provoquons en 1.4.4). Voici les IV de nos dix variables, calculés sur l'échantillon de développement avec les classes de la section 1.1 :
 
 ```text
 taux_endettement       0.403
@@ -1032,7 +1032,7 @@ L'âge gagne beaucoup entre 3 et 12 classes (0,06 à 0,15) puis plafonne : au-de
 
 ### 1.4.3 Fusionner pour rendre monotone
 
-Beaucoup de variables ont un effet que l'économie dit **monotone** : plus d'ancienneté dans la relation, moins de risque. Un découpage en classes d'effectifs égaux produit pourtant de petites inversions dues au hasard : le taux de la deuxième classe dépasse celui de la troisième sans raison. L'algorithme classique est la **fusion monotone** : on part de $k=10$ classes d'effectifs égaux et, tant que le taux de défaut n'est pas monotone, on **fusionne les deux classes voisines fautives dont la fusion fait perdre le moins d'IV**. Voici le résultat sur l'ancienneté de la relation, puis sur l'âge :
+Beaucoup de variables ont un effet que l'économie dit **monotone** : plus d'ancienneté dans la relation, moins de risque. Un découpage en classes d'effectifs égaux produit pourtant de petites inversions dues au hasard : le taux de la troisième classe dépasse celui de la deuxième sans raison. L'algorithme classique est la **fusion monotone** : on part de $k=10$ classes d'effectifs égaux et, tant que le taux de défaut n'est pas monotone, on **fusionne les deux classes voisines fautives dont la fusion fait perdre le moins d'IV**. Voici le résultat sur l'ancienneté de la relation, puis sur l'âge :
 
 ```text
 anciennete_relation
@@ -1044,7 +1044,7 @@ age
 ```
 
 
-Pour l'ancienneté de la relation, une seule fusion (dix classes deviennent neuf) suffit et l'IV ne bouge pas (0,054) : le découpage monotone est **gratuit**. Pour l'âge, au contraire, la fusion **force** la monotonie là où la vérité est en U : elle regroupe les 25–30 ans avec les suivants et fait **disparaître le sur-risque des plus de 65 ans** (la dernière classe a un taux de 5,0 %, alors que celui des plus de 65 ans est de 8,7 %). L'IV baisse peu (de 0,138 à 0,127), ce qui montre que l'IV ne suffit pas pour juger un découpage : la perte est concentrée dans une zone peu peuplée mais économiquement sensible.
+Pour l'ancienneté de la relation, une seule fusion (dix classes deviennent neuf) suffit et l'IV ne bouge pas (0,054) : le découpage monotone est **gratuit**. Pour l'âge, au contraire, la fusion **force** la monotonie là où la vérité est en U : elle regroupe tous les emprunteurs de 39 ans et plus et fait **disparaître le sur-risque des plus de 65 ans** (la dernière classe a un taux de 5,0 %, alors que celui des plus de 65 ans est de 8,7 %). L'IV baisse peu (de 0,138 à 0,127), ce qui montre que l'IV ne suffit pas pour juger un découpage : la perte est concentrée dans une zone peu peuplée mais économiquement sensible.
 
 > 🧪 **La monotonie est une hypothèse, pas un dogme.** On l'impose quand elle a un fondement (plus d'endettement, plus de risque ; plus de revenu, moins de risque) et on la **refuse** quand on a de bonnes raisons de voir un U (l'âge) ou un palier (le logement). Une grille dont toutes les variables sont forcément monotones est plus facile à défendre, et parfois moins juste. Dans les deux cas : décidez avant de regarder le résultat, et écrivez la raison.
 
@@ -1098,13 +1098,13 @@ Les deux approches sont **très proches** : les indicateurs gagnent 0,007 d'AUC,
 
 ## 1.5 ➕ PD, LGD, EAD et pertes de crédit attendues (IFRS 9)
 
-> 🧭 **Section optionnelle.** Elle prolonge le score vers ce que la comptabilité réclame : un **montant en euros**, la perte que le portefeuille devrait subir. Les paramètres d'exemple (seuils d'étapes, pondérations de scénarios) sont **illustratifs** ; la norme IFRS 9 est citée dans l'état de nos connaissances à la rédaction (2026) et ses exigences exactes sont à vérifier dans le texte en vigueur. Rien ici n'est un conseil comptable.
+> 🧭 **Section optionnelle.** Elle prolonge le score vers ce que la comptabilité réclame : un **montant en dollars**, la perte que le portefeuille devrait subir. Les paramètres d'exemple (seuils d'étapes, pondérations de scénarios) sont **illustratifs** ; la norme IFRS 9 est citée dans l'état de nos connaissances à la rédaction (2026) et ses exigences exactes sont à vérifier dans le texte en vigueur. Rien ici n'est un conseil comptable.
 
-Un score donne une probabilité. Une banque doit **provisionner** des euros. Le passage de l'un à l'autre est une multiplication de trois grandeurs, que l'on modélise **séparément** parce qu'elles ne s'expliquent pas par les mêmes causes : la **probabilité de défaut** (PD), la **perte en cas de défaut** (LGD, *loss given default*) et l'**exposition au défaut** (EAD, *exposure at default*). La **perte attendue** (*expected credit loss*, ECL) d'un prêt est
+Un score donne une probabilité. Une banque doit **provisionner** des dollars. Le passage de l'un à l'autre est une multiplication de trois grandeurs, que l'on modélise **séparément** parce qu'elles ne s'expliquent pas par les mêmes causes : la **probabilité de défaut** (PD), la **perte en cas de défaut** (LGD, *loss given default*) et l'**exposition au défaut** (EAD, *exposure at default*). La **perte attendue** (*expected credit loss*, ECL) d'un prêt est
 
 $$\text{ECL}=\text{PD}\times\text{LGD}\times\text{EAD}.$$
 
-Pour un prêt de 10 000 € avec une PD de 3 %, une LGD de 45 % et une EAD de 10 000 €, la perte attendue est $0{,}03\times0{,}45\times10\,000=135\ €$. Cette perte n'est pas un risque, c'est un **coût prévisible** : la banque la couvre par le taux d'intérêt et par ses provisions. Le **risque** proprement dit (l'écart autour de cette moyenne) relève du capital (chapitre 4).
+Pour un prêt de 10 000 \$ avec une PD de 3 %, une LGD de 45 % et une EAD de 10 000 \$, la perte attendue est $0{,}03\times0{,}45\times10\,000=135\ \$$. Cette perte n'est pas un risque, c'est un **coût prévisible** : la banque la couvre par le taux d'intérêt et par ses provisions. Le **risque** proprement dit (l'écart autour de cette moyenne) relève du capital (chapitre 4).
 
 
 ### 1.5.1 La PD : douze mois ou toute la vie
@@ -1115,11 +1115,11 @@ $$\text{PD}_{\text{cumulée}}(T)=1-(1-h)^T,\qquad \text{PD marginale de l'année
 
 Pour $h=3\ \%$ : $1-0{,}97^3=8{,}7\ \%$ sur trois ans, $1-0{,}97^5=14{,}1\ \%$ sur cinq ans, avec des probabilités marginales de défaut de 3,00 %, 2,91 %, 2,82 %… qui diminuent un peu parce qu'il reste moins de survivants. L'hypothèse d'un risque constant est une simplification : en réalité, le risque dépend de l'âge du prêt, de la conjoncture et de la note, qui migre (section 1.6 donne la version « matrice de transition » de la même idée).
 
-> 💡 **Pourquoi deux PD ?** Parce que la norme IFRS 9 demande de provisionner tantôt sur un an, tantôt sur la vie entière, selon l'état du prêt (1.5.5). La PD à 12 mois de la grille ne suffit pas toujours.
+> 💡 **Pourquoi deux PD ?** Parce que la norme IFRS 9 demande de provisionner tantôt sur un an, tantôt sur la vie entière, selon l'état du prêt (1.5.4). La PD à 12 mois de la grille ne suffit pas toujours.
 
 ### 1.5.2 La LGD : ce que l'on perd vraiment
 
-La LGD est la **part de l'exposition que l'on ne récupère pas** après le défaut : $\text{LGD}=1-\dfrac{\text{récupérations actualisées}}{\text{EAD}}$. Elle dépend de la **garantie** (une caution, un nantissement), du **recouvrement** (frais, délais) et du moment. Le fichier `recouvrements.csv` donne, pour 6 000 prêts entrés en défaut, la perte réellement subie en part de l'exposition, supposée **déjà actualisée** (c'est la convention de ce chapitre) ; il indique aussi le délai de recouvrement, d'une durée moyenne de 19 mois et demi, car un euro récupéré dans près de vingt mois vaut moins d'un euro aujourd'hui (à 6 % par an, environ 0,91 €).
+La LGD est la **part de l'exposition que l'on ne récupère pas** après le défaut : $\text{LGD}=1-\dfrac{\text{récupérations actualisées}}{\text{EAD}}$. Elle dépend de la **garantie** (une caution, un nantissement), du **recouvrement** (frais, délais) et du moment. Le fichier `recouvrements.csv` donne, pour 6 000 prêts entrés en défaut, la perte réellement subie en part de l'exposition, supposée **déjà actualisée** (c'est la convention de ce chapitre) ; il indique aussi le délai de recouvrement, d'une durée moyenne de 19 mois et demi, car un dollar récupéré dans près de vingt mois vaut moins d'un dollar aujourd'hui (à 6 % par an, environ 0,91 \$).
 
 Regardons d'abord la **distribution**, qui n'a rien d'une cloche :
 
@@ -1147,7 +1147,7 @@ vraie espérance (plafond)          0.2577  0.3049  0.2158
 
 Les trois modèles font **exactement aussi bien** (erreur absolue 0,259, $R^2=0{,}216$) et dépassent nettement la moyenne globale (0,306 ; $R^2$ nul). Le plafond lui-même, la vraie espérance conditionnelle connue par construction, n'est pas plus haut : **ce que l'on prédit de la LGD d'un prêt individuel est très limité**. La garantie explique la **moyenne** d'un segment, mais, à l'intérieur d'un segment, les pertes restent dispersées entre 0 et 1. La précision d'une LGD se juge donc **par segment**, et l'erreur individuelle importe peu pour une provision de portefeuille (où seule la moyenne compte).
 
-⚠️ Trois précautions. D'abord, le recouvrement est **tardif et censuré** : les défauts récents n'ont pas fini de se recouvrer, et leur LGD observée est trop basse (on les exclut, ou on projette). Ensuite, les LGD sont **plus fortes en période de crise** (garanties moins valorisées, recouvrements plus lents) : les approches réglementaires demandent une LGD « de ralentissement » (*downturn*), ce que notre fichier ne permet pas d'estimer. Enfin, la régression linéaire peut sortir de $[0,1]$ avec d'autres variables ; ici, avec trois variables catégorielles, elle s'en abstient et l'écart n'apparaît pas.
+⚠️ Trois précautions. D'abord, le recouvrement est **tardif et censuré** : les défauts récents n'ont pas fini de se recouvrer, et leur LGD observée est trop haute (on les exclut, ou on projette). Ensuite, les LGD sont **plus fortes en période de crise** (garanties moins valorisées, recouvrements plus lents) : les approches réglementaires demandent une LGD « de ralentissement » (*downturn*), ce que notre fichier ne permet pas d'estimer. Enfin, la régression linéaire peut sortir de $[0,1]$ avec d'autres variables ; ici, avec deux variables catégorielles et le montant, elle s'en abstient et l'écart n'apparaît pas.
 
 ### 1.5.3 L'EAD : ce que l'on aura prêté au moment du défaut
 
@@ -1164,11 +1164,11 @@ quintile 2            0.272      0.443
 quintile 3            0.383      0.414
 quintile 4            0.506      0.357
 quintile 5            0.691      0.299
-EAD réelle totale 23.8 M€ ; tirages un an avant 14.5 M€ ; EAD par CCF moyen 23.4 M€
+EAD réelle totale 23.8 M$ ; tirages un an avant 14.5 M$ ; EAD par CCF moyen 23.4 M$
 ```
 
 
-Le CCF moyen est de 0,40 : en moyenne, **40 % de ce qui n'était pas tiré l'est avant le défaut**. Il est plus fort pour les lignes **peu utilisées** (0,50 dans le premier quintile d'utilisation, 0,30 dans le dernier) : un client en difficulté vide sa réserve. Retenir comme EAD le tirage d'un an avant donnerait 14,5 M€ pour 23,8 M€ réellement exposés : l'exposition serait **sous-estimée de 39 %**. Appliquer le CCF moyen donne 23,4 M€, à 2 % de la réalité ; une régression du CCF sur l'utilisation (pente −0,35, $R^2$ de 0,10) est un progrès modeste. Comme pour la LGD, la moyenne est bien estimée, le détail individuel beaucoup moins.
+Le CCF moyen est de 0,40 : en moyenne, **40 % de ce qui n'était pas tiré l'est avant le défaut**. Il est plus fort pour les lignes **peu utilisées** (0,50 dans le premier quintile d'utilisation, 0,30 dans le dernier) : un client en difficulté vide sa réserve. Retenir comme EAD le tirage d'un an avant donnerait 14,5 M\$ pour 23,8 M\$ réellement exposés : l'exposition serait **sous-estimée de 39 %**. Appliquer le CCF moyen donne 23,4 M\$, à 2 % de la réalité ; une régression du CCF sur l'utilisation (pente −0,35, $R^2$ de 0,10) est un progrès modeste. Comme pour la LGD, la moyenne est bien estimée, le détail individuel beaucoup moins.
 
 ### 1.5.4 IFRS 9 : trois étapes
 
@@ -1196,7 +1196,7 @@ total  20000.0  302.41   7.59          2.51
 ```
 
 
-Le portefeuille compte 16 607 prêts en étape 1, 2 923 en étape 2 et 470 en étape 3, pour une exposition de 302 M€ et une **perte attendue totale de 7,6 M€** (2,5 % de l'exposition). La **couverture** (perte attendue rapportée à l'exposition) croît fortement d'une étape à l'autre : 1,2 % pour l'étape 1, 4,1 % pour l'étape 2, 39 % pour l'étape 3. Le passage d'une étape à l'autre est un **effet de seuil** : si l'on provisionnait **tout le portefeuille sur 12 mois**, la perte attendue serait de 4,1 M€ ; **tout sur la durée de vie**, de 6,7 M€, soit 1,6 fois plus, pour une durée résiduelle moyenne de 3,7 ans. Un prêt qui bascule en étape 2 voit donc sa provision **augmenter d'un coup**, ce qui rend le résultat de la banque **sensible aux règles de basculement**, un point que les régulateurs et les auditeurs examinent de près.
+Le portefeuille compte 16 607 prêts en étape 1, 2 923 en étape 2 et 470 en étape 3, pour une exposition de 302 M\$ et une **perte attendue totale de 7,6 M\$** (2,5 % de l'exposition). La **couverture** (perte attendue rapportée à l'exposition) croît fortement d'une étape à l'autre : 1,2 % pour l'étape 1, 4,1 % pour l'étape 2, 39 % pour l'étape 3. Le passage d'une étape à l'autre est un **effet de seuil** : si l'on provisionnait **tout le portefeuille sur 12 mois**, la perte attendue serait de 4,1 M\$ ; **tout sur la durée de vie**, de 6,7 M\$, soit 1,6 fois plus, pour une durée résiduelle moyenne de 3,7 ans. Un prêt qui bascule en étape 2 voit donc sa provision **augmenter d'un coup**, ce qui rend le résultat de la banque **sensible aux règles de basculement**, un point que les régulateurs et les auditeurs examinent de près.
 
 La perte attendue d'un prêt en étape 2 est la **somme sur les années** de sa vie résiduelle : probabilité de défaut dans l'année $t$ ($(1-h)^{t-1}h$, avec $h$ la PD annuelle), perte en cas de défaut et exposition à cette date (qui diminue avec l'amortissement), **actualisés** au taux d'intérêt effectif du prêt. Le détail est dans le cahier (application 1.7).
 
@@ -1210,7 +1210,7 @@ croissance_pib   -0.401
 chomage           0.245
 variation_immo   -0.063
 R² = 0.989
-             croissance  chômage  immobilier  défaut modélisé (%)  poids  ECL (M€)
+             croissance  chômage  immobilier  défaut modélisé (%)  poids  ECL (M$)
 central             1.4      8.2         0.6                 2.61    0.5      7.59
 défavorable        -1.0      9.5        -2.5                10.51    0.3     19.89
 favorable           2.4      7.4         2.5                 1.29    0.2      5.27
@@ -1219,9 +1219,9 @@ favorable           2.4      7.4         2.5                 1.29    0.2      5.
 
 La régression explique l'essentiel des variations du logit du taux de défaut ($R^2=0{,}99$ sur l'historique) : un point de croissance en moins multiplie la cote de défaut par 1,5 (+49 %), un point de chômage en plus de 28 %. Le scénario **central** (la conjoncture moyenne de l'historique) donne 2,6 % de défaut ; le **défavorable** (récession modérée, chômage à 9,5 %, immobilier en baisse), 10,5 % ; le **favorable**, 1,3 %. Nous multiplions la PD de chaque prêt par le rapport entre le taux du scénario et celui du central (les étapes restent fixes pour simplifier : dans la réalité, un scénario défavorable fait aussi **basculer** des prêts en étape 2).
 
-La perte attendue vaut 7,6 M€ dans le scénario central, 19,9 M€ dans le défavorable (multipliée par 2,6) et 5,3 M€ dans le favorable. Pondérées à 50 / 30 / 20 %, elles donnent une **perte attendue pondérée de 10,8 M€**, soit environ **43 % de plus que le central**. Un point mérite d'être compris : la perte au **scénario moyen** (la conjoncture pondérée : croissance 0,9 %, chômage 8,4 %) serait de 9,1 M€, **moins** que la perte pondérée des trois scénarios : la perte est une fonction **convexe** de la conjoncture (un mauvais scénario coûte plus que ce que gagne un bon), si bien que moyenner la conjoncture **sous-estime** la perte moyenne de 1,7 M€. C'est la raison pour laquelle la norme demande plusieurs scénarios et non un scénario « moyen ».
+La perte attendue vaut 7,6 M\$ dans le scénario central, 19,9 M\$ dans le défavorable (multipliée par 2,6) et 5,3 M\$ dans le favorable. Pondérées à 50 / 30 / 20 %, elles donnent une **perte attendue pondérée de 10,8 M\$**, soit environ **43 % de plus que le central**. Un point mérite d'être compris : la perte au **scénario moyen** (la conjoncture pondérée : croissance 0,9 %, chômage 8,4 %) serait de 9,1 M\$, **moins** que la perte pondérée des trois scénarios : la perte est une fonction **convexe** de la conjoncture (un mauvais scénario coûte plus que ce que gagne un bon), si bien que moyenner la conjoncture **sous-estime** la perte moyenne de 1,7 M\$. C'est la raison pour laquelle la norme demande plusieurs scénarios et non un scénario « moyen ».
 
-Enfin, la **sensibilité** de la provision à la PD est quasi linéaire pour les étapes 1 et 2 : une PD multipliée par 2 donne 11,9 M€ (1,6 fois la perte centrale, pas 2 fois, parce que l'étape 3, 2,9 M€, est insensible à la PD) et multipliée par 3, 16,0 M€.
+Enfin, la **sensibilité** de la provision à la PD est quasi linéaire pour les étapes 1 et 2 : une PD multipliée par 2 donne 11,9 M\$ (1,6 fois la perte centrale, pas 2 fois, parce que l'étape 3, 2,9 M\$, est insensible à la PD) et multipliée par 3, 16,0 M\$.
 
 ⚠️ **Limites.** Les scénarios et leurs pondérations sont des **jugements**, que les auditeurs examinent ; la relation macro-défaut est estimée sur 80 trimestres d'**un seul portefeuille** ; les PD de `portefeuille_ifrs9.csv` sont supposées déjà « à la date » ; la LGD de ce fichier n'est pas ralentie.
 
@@ -1362,9 +1362,9 @@ note 7                 76.5               69.5                    63.0
 ```
 
 
-![Probabilité de défaut cumulée selon l'horizon, pour quatre notes de départ : la matrice estimée sur dix ans (trait plein) est plus sombre que la matrice neutre (tirets), et l'écart se creuse avec l'horizon.](figures/ch01-pd-cumulee.png)
+![Probabilité de défaut cumulée selon l'horizon, pour quatre notes de départ : la matrice estimée sur dix ans (trait plein) est plus sombre que la matrice neutre (tirets), et l'écart se creuse avec l'horizon, sauf pour la note 7, dont les deux courbes plafonnent.](figures/ch01-pd-cumulee.png)
 
-Trois lectures. **Premièrement**, la PD cumulée croît **plus vite que proportionnellement** au nombre d'années pour les notes **bonnes** (note 3 : 2,7 % à 5 ans pour 0,23 % à un an, soit douze fois plus pour cinq fois plus de temps), parce que ces emprunteurs migrent d'abord vers des notes plus risquées avant de faire défaut ; elle s'**aplatit** pour les notes très mauvaises (saturation). **Deuxièmement**, la matrice estimée donne des PD à 5 ans plus fortes que la matrice neutre (note 5 : 17,0 % contre 13,3 %), puisqu'elle intègre la récession : les erreurs **se cumulent** avec l'horizon. **Troisièmement**, la cohorte de l'année 0, qui traverse les années 0 à 4, donc **avant** la récession, observe moins de défauts que les deux matrices (note 5 : 10,8 %) : la matrice annuelle moyenne n'est ni la cohorte passée ni la cohorte à venir. L'écart n'est pas une erreur de calcul : c'est la différence entre **la moyenne du cycle** et **un morceau particulier du cycle**.
+Trois lectures. **Premièrement**, la PD cumulée croît **plus vite que proportionnellement** au nombre d'années pour les notes **bonnes** (note 3 : 2,7 % à 5 ans pour 0,23 % à un an, soit douze fois plus pour cinq fois plus de temps), parce que ces emprunteurs migrent d'abord vers des notes plus risquées avant de faire défaut ; elle s'**aplatit** pour les notes très mauvaises (saturation). **Deuxièmement**, la matrice estimée donne des PD à 5 ans plus fortes que la matrice neutre dès la note 2 (note 5 : 17,0 % contre 13,3 %), puisqu'elle intègre la récession : les erreurs **se cumulent** avec l'horizon. **Troisièmement**, la cohorte de l'année 0, qui traverse les années 0 à 4, donc **avant** la récession, observe moins de défauts que les deux matrices pour cinq notes sur sept (note 5 : 10,8 %) : la matrice annuelle moyenne n'est ni la cohorte passée ni la cohorte à venir. L'écart n'est pas une erreur de calcul : c'est la différence entre **la moyenne du cycle** et **un morceau particulier du cycle**.
 
 ### 1.6.5 Les hypothèses : Markov, homogénéité
 
@@ -1439,11 +1439,11 @@ Le chapitre a mis des chiffres sur des idées qui restent souvent des slogans :
 | Ancienneté dans l'emploi | IV 0,258 avec le manquant en classe à part, 0,163 après imputation |
 | LGD | moyenne 46 % (61 % sans garantie, 27 % avec caution) ; $R^2$ de 0,22, plafond compris |
 | EAD d'une ligne renouvelable | CCF moyen 0,40 ; EAD sous-estimée de 39 % si l'on ignore les tirages futurs |
-| Perte attendue IFRS 9 | 7,6 M€ (2,5 % de 302 M€) ; 10,8 M€ en pondérant trois scénarios, soit 43 % de plus |
+| Perte attendue IFRS 9 | 7,6 M\$ (2,5 % de 302 M\$) ; 10,8 M\$ en pondérant trois scénarios, soit 43 % de plus |
 | Migration en récession | PD des notes intermédiaires multipliée par 2,5 à 3,9 |
 | PD à 5 ans de la note 5 | 17,0 % (matrice estimée), 13,3 % (matrice neutre), 10,8 % (cohorte observée avant la récession) |
 
-Le fil conducteur du chapitre tient en une phrase : **un score de crédit est une cote écrite en points, et sa valeur se mesure par des indicateurs qui répondent à des questions différentes** (classe-t-il bien, est-il calibré, est-il stable, avec quelle incertitude). Chaque fois que nous avons comparé des modèles, la sophistication a apporté moins que la **forme des effets** et la **qualité des données** ; chaque fois que nous avons traduit un score en euros, l'hypothèse sur la conjoncture a pesé davantage que le modèle.
+Le fil conducteur du chapitre tient en une phrase : **un score de crédit est une cote écrite en points, et sa valeur se mesure par des indicateurs qui répondent à des questions différentes** (classe-t-il bien, est-il calibré, est-il stable, avec quelle incertitude). Chaque fois que nous avons comparé des modèles, la sophistication a apporté moins que la **forme des effets** et la **qualité des données** ; chaque fois que nous avons traduit un score en dollars, l'hypothèse sur la conjoncture a pesé davantage que le modèle.
 
 > 🧭 **En pratique : liste de contrôle d'un score de crédit.**
 > 1. La population, la définition du défaut et les fenêtres sont écrites (1.1.2).
@@ -1490,7 +1490,7 @@ Les sections 2.4 à 2.6 sont **facultatives** : elles approfondissent sans condi
 > - `triangle_rc.csv`, `triangle_dommages.csv`, `triangle_choc.csv` : trois triangles de paiements (dix années de survenance), avec leurs fichiers `*_verite.csv` qui contiennent les paiements **futurs** réels.
 > - `sante_assures.csv` : 39 112 lignes *assuré-année* avec les coûts par poste (section 2.6).
 
-Nous suivrons une règle simple pour la tarification : **on estime sur 2022 et 2023, on juge sur 2024**. Les montants sont **revalorisés en euros de 2024** quand on compare des années entre elles (l'inflation des coûts est de l'ordre de 4 % par an).
+Nous suivrons une règle simple pour la tarification : **on estime sur 2022 et 2023, on juge sur 2024**. Les montants sont **revalorisés en dollars de 2024** quand on compare des années entre elles (l'inflation des coûts est de l'ordre de 4 % par an).
 
 
 ## Une règle de lecture pour tout le chapitre
@@ -1500,7 +1500,7 @@ Dans ce volume, **un chiffre de modèle n'est jamais donné seul** : on l'accomp
 
 ## 2.1 Modèles de fréquence et de sévérité
 
-Un contrat d'assurance automobile produit, sur une année, soit rien (le plus souvent), soit un sinistre, soit rarement plusieurs. Quand il y a sinistre, son montant va de quelques centaines d'euros à plusieurs millions. Cette section **sépare ces deux sources d'aléa**, parce qu'elles n'obéissent ni aux mêmes lois ni aux mêmes facteurs de risque, puis les **recompose** pour décrire ce que le portefeuille coûtera sur une année.
+Un contrat d'assurance automobile produit, sur une année, soit rien (le plus souvent), soit un sinistre, soit rarement plusieurs. Quand il y a sinistre, son montant va de quelques dizaines de dollars à plusieurs millions. Cette section **sépare ces deux sources d'aléa**, parce qu'elles n'obéissent ni aux mêmes lois ni aux mêmes facteurs de risque, puis les **recompose** pour décrire ce que le portefeuille coûtera sur une année.
 
 ### 2.1.1 Le coût d'un contrat : un nombre, puis un montant
 
@@ -1510,7 +1510,7 @@ C'est la structure du **modèle collectif** : $N$ est la *fréquence* (une varia
 
 **Un exemple à la main.** Cinq contrats, une année chacun :
 
-| Contrat | Sinistres $N$ | Montants (€) | Coût $S$ (€) |
+| Contrat | Sinistres $N$ | Montants (\$) | Coût $S$ (\$) |
 |---|---|---|---|
 | 1 | 0 | — | 0 |
 | 2 | 1 | 1 800 | 1 800 |
@@ -1518,7 +1518,7 @@ C'est la structure du **modèle collectif** : $N$ est la *fréquence* (une varia
 | 4 | 2 | 900 ; 2 400 | 3 300 |
 | 5 | 0 | — | 0 |
 
-La fréquence moyenne est $3/5=0{,}6$ sinistre par contrat et par an. La sévérité moyenne est $(1\,800+900+2\,400)/3=1\,700$ €. Le coût moyen par contrat est $5\,100/5=1\,020$ €, et l'on retrouve bien $0{,}6\times1\,700=1\,020$ : **le coût moyen est le produit de la fréquence moyenne par la sévérité moyenne**. Cette égalité, démontrée plus bas, est le fondement de toute la tarification.
+La fréquence moyenne est $3/5=0{,}6$ sinistre par contrat et par an. La sévérité moyenne est $(1\,800+900+2\,400)/3=1\,700$ \$. Le coût moyen par contrat est $5\,100/5=1\,020$ \$, et l'on retrouve bien $0{,}6\times1\,700=1\,020$ : **le coût moyen est le produit de la fréquence moyenne par la sévérité moyenne**. Cette égalité, démontrée plus bas, est le fondement de toute la tarification.
 
 Voyons nos données. Chaque ligne de `pol` est un contrat sur une année, avec son **exposition** (la fraction de l'année pendant laquelle le contrat a été en vigueur : 0,5 pour un contrat résilié en juin).
 
@@ -1583,7 +1583,7 @@ Le tableau compare, parmi 100 000 contrats, le nombre de contrats ayant 0, 1, 
 
 ### 2.1.4 La sévérité : des montants très asymétriques
 
-Passons aux montants. Les sinistres sont ici de deux natures : **matériels** (une carrosserie) et **corporels** (une personne blessée). Le tableau, en euros de 2024, donne l'effectif, la moyenne, la médiane et le maximum de chaque type.
+Passons aux montants. Les sinistres sont ici de deux natures : **matériels** (une carrosserie) et **corporels** (une personne blessée). Le tableau, en dollars de 2024, donne l'effectif, la moyenne, la médiane et le maximum de chaque type.
 
 ```text
           effectif  moyenne  mediane  maximum
@@ -1592,19 +1592,19 @@ corporel       576    55383    10315  2576725
 materiel      5146     2733     2338    16694
 ```
 
-Deux phrases résument le tableau. **Pour les sinistres matériels**, moyenne et médiane sont voisines (2 733 et 2 338 €) : la loi est modérément asymétrique. **Pour les sinistres corporels**, la moyenne (55 383 €) est **plus de cinq fois la médiane** (10 315 €) : quelques sinistres énormes tirent la moyenne vers le haut, jusqu'à 2 576 725 € pour le plus grand. Dans un tel cas, **la moyenne est instable** : retirer le sinistre le plus coûteux d'une année la fait varier de plusieurs points.
+Deux phrases résument le tableau. **Pour les sinistres matériels**, moyenne et médiane sont voisines (2 733 et 2 338 \$) : la loi est modérément asymétrique. **Pour les sinistres corporels**, la moyenne (55 383 \$) est **plus de cinq fois la médiane** (10 315 \$) : quelques sinistres énormes tirent la moyenne vers le haut, jusqu'à 2 576 725 \$ pour le plus grand. Dans un tel cas, **la moyenne est instable** : retirer le sinistre le plus coûteux d'une année la fait varier de plusieurs points.
 
 
 La loi **Gamma** convient bien aux sinistres matériels : elle est positive, asymétrique, et à moyenne $\mu$ et forme $k$ elle a pour variance $\mu^2/k$, donc un **coefficient de variation** constant $1/\sqrt k$. Un Gamma de moyenne dépendant des variables est justement le modèle linéaire généralisé de sévérité (section 2.2). Sur les sinistres matériels, la forme estimée est $\hat k=2{,}34$ (coefficient de variation 0,65) ; la forme programmée est 2,5. Le coefficient de la puissance est 0,050 (valeur programmée : 0,05) et l'inflation estimée atteint 4,4 % par an (valeur programmée : 4 %).
 
 Pour les sinistres corporels, aucune loi usuelle ne tient d'un bout à l'autre : le corps de la distribution ressemble à une lognormale, mais les grands montants s'étirent beaucoup plus que ne le permet une lognormale. Deux outils décrivent ce comportement.
 
-**Le graphique des montants en échelle logarithmique** montre les deux populations : les sinistres matériels se concentrent entre 1 000 et 10 000 €, les corporels s'étalent de quelques dizaines d'euros à plusieurs millions.
+**Le graphique des montants en échelle logarithmique** montre les deux populations : les sinistres matériels se concentrent entre 1 000 et 10 000 \$, les corporels s'étalent de quelques dizaines de dollars à plusieurs millions.
 
-**La fonction d'excès moyen** $e(u)=E[X-u\mid X>u]$ mesure, pour un seuil $u$, ce que l'on perd *en moyenne au-delà du seuil*. Pour une loi **à queue légère** (exponentielle, Gamma), $e(u)$ devient constante ou décroît ; pour une loi **à queue lourde** de type Pareto, $e(u)$ **croît avec $u$**. L'empirique, calculée sur tous les sinistres, croît nettement : à $u=10\,000$ €, un sinistre qui dépasse ce seuil le dépasse en moyenne de 88 264 € ; à $u=100\,000$ €, de 170 057 €.
+**La fonction d'excès moyen** $e(u)=E[X-u\mid X>u]$ mesure, pour un seuil $u$, ce que l'on perd *en moyenne au-delà du seuil*. Pour une loi **à queue légère** (exponentielle, Gamma), $e(u)$ devient constante ou décroît ; pour une loi **à queue lourde** de type Pareto, $e(u)$ **croît avec $u$**. L'empirique, calculée sur tous les sinistres, croît nettement : à $u=10\,000$ \$, un sinistre qui dépasse ce seuil le dépasse en moyenne de 88 264 \$ ; à $u=100\,000$ \$, de 170 057 \$.
 
 
-![À gauche : densité des montants (échelle logarithmique) des sinistres matériels et corporels, en euros de 2024. À droite : fonction d'excès moyen empirique ; sa croissance indique une queue lourde.](figures/ch02-severite.png)
+![À gauche : densité des montants (échelle logarithmique) des sinistres matériels et corporels, en dollars de 2024. À droite : fonction d'excès moyen empirique ; sa croissance indique une queue lourde.](figures/ch02-severite.png)
 
 ### 2.1.5 La queue : seuil, loi de Pareto généralisée et gros sinistres
 
@@ -1627,13 +1627,13 @@ Reste à choisir **le seuil**, compromis classique : trop bas, le modèle GPD es
 
 ![Indice de queue estimé de la loi de Pareto généralisée selon le seuil, avec son intervalle de confiance à 95 % obtenu par rééchantillonnage ; la ligne en pointillé donne la valeur de la queue de Pareto programmée.](figures/ch02-gpd.png)
 
-On lit trois choses. D'abord, $\hat\xi$ varie de 0,27 à 0,66 selon le seuil : **il ne se stabilise pas nettement**. Ensuite, l'intervalle de confiance à 100 000 € (avec seulement 91 excès) va de 0,35 à 0,93 : il contient la valeur programmée de 0,56, mais aussi des valeurs pour lesquelles la moyenne même serait presque infinie. Enfin, la raison de cette instabilité est instructive : la sévérité corporelle programmée est un **mélange** d'une lognormale (à queue modérée) et d'une queue de Pareto, de sorte que les seuils bas mélangent deux comportements. Aucune loi simple ne s'ajuste, et les chiffres de queue sont **incertains** de façon irréductible.
+On lit trois choses. D'abord, $\hat\xi$ varie de 0,27 à 0,66 selon le seuil : **il ne se stabilise pas nettement**. Ensuite, l'intervalle de confiance à 100 000 \$ (avec seulement 91 excès) va de 0,35 à 0,93 : il contient la valeur programmée de 0,56, mais aussi des valeurs pour lesquelles la moyenne même serait presque infinie. Enfin, la raison de cette instabilité est instructive : la sévérité corporelle programmée est un **mélange** d'une lognormale (à queue modérée) et d'une queue de Pareto, de sorte que les seuils bas mélangent deux comportements. Aucune loi simple ne s'ajuste, et les chiffres de queue sont **incertains** de façon irréductible.
 
 > ⚠️ **Se méfier d'un indice de queue précis.** Un $\hat\xi$ à trois décimales est une illusion avec une centaine d'observations dans la queue. Une conclusion tarifaire ne doit pas dépendre de la deuxième décimale : on teste la sensibilité (seuils, intervalles), et l'on reste prudent sur les quantiles extrêmes.
 
-**Pourquoi la queue compte autant.** Les 91 sinistres de plus de 100 000 € ne représentent que 1,6 % des sinistres, mais **53 % du coût total**. Les dix plus grands pèsent à eux seuls 20 % du coût, les cinquante plus grands 43 %. Le coût d'un portefeuille automobile dépend donc d'une poignée de sinistres, dont la sévérité n'est connue qu'avec peine.
+**Pourquoi la queue compte autant.** Les 91 sinistres de plus de 100 000 \$ ne représentent que 1,6 % des sinistres, mais **53 % du coût total**. Les dix plus grands pèsent à eux seuls 20 % du coût, les cinquante plus grands 43 %. Le coût d'un portefeuille automobile dépend donc d'une poignée de sinistres, dont la sévérité n'est connue qu'avec peine.
 
-**L'écrêtement.** La pratique courante est de **ne pas laisser ces sinistres bruiter le tarif** : on plafonne chaque sinistre à un seuil $c$ (ici 100 000 €), on estime les modèles sur les montants écrêtés $\min(X,c)$, et l'on ajoute une **charge pour gros sinistres** commune à tous les contrats :
+**L'écrêtement.** La pratique courante est de **ne pas laisser ces sinistres bruiter le tarif** : on plafonne chaque sinistre à un seuil $c$ (ici 100 000 \$), on estime les modèles sur les montants écrêtés $\min(X,c)$, et l'on ajoute une **charge pour gros sinistres** commune à tous les contrats :
 $$E[X]=E[\min(X,c)]+E[(X-c)_+],\qquad\text{charge}=\frac{\text{somme des excès au-delà de } c}{\text{exposition totale}}.$$
 On répartit uniformément la partie imprévisible (qui est surtout du hasard) et l'on réserve la segmentation à la partie ordinaire. Nous l'utiliserons en section 2.2. La réassurance (chapitre 6) est l'autre réponse : transférer cette queue à un tiers.
 
@@ -1646,25 +1646,25 @@ $$E[S]=E[N]\,E[X],\qquad \mathrm{Var}(S)=E[N]\,\mathrm{Var}(X)+\mathrm{Var}(N)\,
 
 La première relation est **l'égalité de la prime pure** annoncée plus haut : le coût moyen est le produit de la fréquence moyenne par la sévérité moyenne (démontrée ici, utilisée en section 2.2). La seconde dit que **la variance de la charge vient de deux sources** : la variabilité des montants et celle du nombre de sinistres.
 
-**Application à l'année 2024.** L'exposition de 2024 est de 32 081 années. Avec le taux estimé, le nombre de sinistres attendu est de 2 120. Pour la sévérité, on rééchantillonne les montants observés (revalorisés en euros de 2024). On simule 2 000 années : le nombre de sinistres tiré selon Poisson, les montants tirés avec remise.
+**Application à l'année 2024.** L'exposition de 2024 est de 32 081 années. Avec le taux estimé, le nombre de sinistres attendu est de 2 120. Pour la sévérité, on rééchantillonne les montants observés (revalorisés en dollars de 2024). On simule 2 000 années : le nombre de sinistres tiré selon Poisson, les montants tirés avec remise.
 
 
 ![Distribution de la charge annuelle du portefeuille obtenue en simulant 2 000 années (nombre de sinistres de Poisson, montants tirés dans l'historique) ; la ligne rouge est le quantile à 99,5 %, la ligne orange pointillée la charge réellement observée en 2024.](figures/ch02-charge.png)
 
-La simulation donne une charge moyenne de 17,1 M€ et un écart-type de 2,43 M€ ; les formules en forme close donnent 17,0 M€ et 2,43 M€, un accord qui valide les deux. Le **quantile à 99,5 %** de la charge annuelle vaut 23,9 M€, soit 6,8 M€ au-dessus de la moyenne (2,8 écarts-types). C'est exactement le genre de chiffre que la réglementation Solvabilité demande de calculer (chapitre 4, section 4.2).
+La simulation donne une charge moyenne de 17,1 M\$ et un écart-type de 2,43 M\$ ; les formules en forme close donnent 17,0 M\$ et 2,43 M\$, un accord qui valide les deux. Le **quantile à 99,5 %** de la charge annuelle vaut 23,9 M\$, soit 6,8 M\$ au-dessus de la moyenne (2,8 écarts-types). C'est exactement le genre de chiffre que la réglementation Solvabilité demande de calculer (chapitre 4, section 4.2).
 
-La charge réellement observée en 2024 est de 13,7 M€ (en euros courants) : à 1,4 écarts-types **sous** la moyenne simulée. Ce n'est pas nécessairement une erreur du modèle : c'est une année où la queue ne s'est presque pas manifestée. Le tableau compare, année par année, la charge attendue avec le taux moyen et la sévérité moyenne (tout en euros de 2024) et la charge observée.
+La charge réellement observée en 2024 est de 13,7 M\$ (en dollars courants) : à 1,4 écarts-types **sous** la moyenne simulée. Ce n'est pas nécessairement une erreur du modèle : c'est une année où la queue ne s'est presque pas manifestée. Le tableau compare, année par année, la charge attendue avec le taux moyen et la sévérité moyenne (tout en dollars de 2024) et la charge observée.
 
 ```text
- année  attendu (M€ 2024)  observé (M€ 2024)
+ année  attendu (M$ 2024)  observé (M$ 2024)
   2022               13.9               15.3
   2023               15.0               17.0
   2024               17.0               13.7
 ```
 
-Les deux premières années dépassent l'attendu, la dernière est nettement en dessous, et sur les trois années les écarts se compensent presque : 46,0 M€ observés pour 46,0 M€ attendus. C'est le signe d'un modèle **bien centré** et d'une charge annuelle **très variable**, ce que dit déjà l'écart-type de 2,4 M€.
+Les deux premières années dépassent l'attendu, la dernière est nettement en dessous, et sur les trois années les écarts se compensent exactement : 46,0 M\$ observés pour 46,0 M\$ attendus. Cette égalité ne valide rien, elle est vraie **par construction** (le taux moyen et la sévérité moyenne sont calculés sur ces trois mêmes années). Ce que montre le tableau, c'est une charge annuelle **très variable**, ce que dit déjà l'écart-type de 2,4 M\$.
 
-> ⚠️ **Ce que cette simulation suppose.** Trois choses, toutes discutables : (1) les montants sont tirés dans les 5 722 sinistres observés, donc **la queue au-delà du maximum observé n'existe pas** dans la simulation (or c'est là que se trouvent les quantiles extrêmes) ; (2) le nombre de sinistres est de Poisson pur, sans la sur-dispersion de la section 2.1.3 ni la corrélation entre contrats (un orage, une épidémie) ; (3) les montants sont indépendants du nombre. Le quantile à 99,5 % estimé ici est donc un **plancher plausible**, pas un chiffre fiable à l'euro près.
+> ⚠️ **Ce que cette simulation suppose.** Trois choses, toutes discutables : (1) les montants sont tirés dans les 5 722 sinistres observés, donc **la queue au-delà du maximum observé n'existe pas** dans la simulation (or c'est là que se trouvent les quantiles extrêmes) ; (2) le nombre de sinistres est de Poisson pur, sans la sur-dispersion de la section 2.1.3 ni la corrélation entre contrats (un orage, une épidémie) ; (3) les montants sont indépendants du nombre. Le quantile à 99,5 % estimé ici est donc un **plancher plausible**, pas un chiffre fiable au dollar près.
 
 ### 2.1.7 Les paramètres programmés, enfin révélés
 
@@ -1675,7 +1675,7 @@ Les deux premières années dépassent l'attendu, la dernière est nettement en 
 | Forme du Gamma (matériel) | 2,5 | 2,34 |
 | Effet de la puissance sur la sévérité | 0,05 | 0,050 |
 | Inflation annuelle des coûts | 4 % | 4,4 % |
-| Indice de queue corporel | 0,56 | 0,66 à 100 k€ (de 0,35 à 0,93) |
+| Indice de queue corporel | 0,56 | 0,66 à 100 k\$ (de 0,35 à 0,93) |
 
 Tout est retrouvé à l'erreur d'estimation près, **sauf ce qui reste fragile par nature** : l'hétérogénéité et l'indice de queue. C'est une leçon de méthode : les paramètres d'un cœur de distribution se retrouvent bien avec peu de données, ceux d'une queue ou d'une variance non observée demandent beaucoup plus.
 
@@ -1700,7 +1700,7 @@ $$\pi(x)=\underbrace{E[N\mid x]}_{\text{fréquence}}\times\underbrace{E[X\mid x]
 
 **Un exemple à la main.** Deux segments d'exposition égale.
 
-| Segment | Fréquence annuelle | Sévérité moyenne (€) | Prime pure (€) |
+| Segment | Fréquence annuelle | Sévérité moyenne (\$) | Prime pure (\$) |
 |---|---|---|---|
 | Jeunes conducteurs | 10 % | 2 500 | $0{,}10\times2\,500=250$ |
 | Autres conducteurs | 5 % | 2 400 | $0{,}05\times2\,400=120$ |
@@ -1720,7 +1720,7 @@ formule = ("nb_sinistres ~ C(classe_age, Treatment('40-49')) + puissance + C(zon
 freq = smf.glm(formule, tr, family=sm.families.Poisson(), offset=np.log(tr["exposition"])).fit()
 ```
 
-Les coefficients, exponentiés, sont des **relativités** : $e^{\beta}=1{,}35$ pour la zone F signifie que, toutes choses égales par ailleurs, un contrat de la zone F produit 35 % de sinistres de plus qu'un contrat de la zone C (référence). Comme la vérité est connue, comparons-les (l'intervalle est à 95 %) :
+Les coefficients, exponentiés, sont des **relativités** : $e^{\beta}=1{,}35$ pour la zone F, par exemple, signifierait que, toutes choses égales par ailleurs, un contrat de la zone F produit 35 % de sinistres de plus qu'un contrat de la zone C (référence). Comme la vérité est connue, comparons-les (l'intervalle est à 95 %) :
 
 
 ```text
@@ -1738,12 +1738,12 @@ usage professionnel             1.153  1.054  1.261   1.105
 
 Sur 8 relativités comparées, 7 ont leur valeur programmée dans l'intervalle de confiance à 95 %, ce qui est à peu près ce que l'on attend (une sur vingt peut en sortir par hasard). La plus éloignée est la zone E (1,34 estimé pour 1,20 programmé). Mais un tarif n'est pas une collection de coefficients : il est **corrélé** (les jeunes conducteurs ont un bonus-malus plus élevé), et les coefficients ne se lisent qu'ensemble.
 
-**La sévérité.** Les sinistres matériels et corporels n'ont pas les mêmes facteurs : on les sépare. Pour les **matériels**, un GLM Gamma à lien logarithmique ; pour les **corporels**, trop peu nombreux (362 sur 2022-2023) et trop dispersés pour se laisser segmenter, on retient une moyenne unique après écrêtement à 100 000 €. La **sévérité moyenne** d'un contrat est alors le mélange
+**La sévérité.** Les sinistres matériels et corporels n'ont pas les mêmes facteurs : on les sépare. Pour les **matériels**, un GLM Gamma à lien logarithmique ; pour les **corporels**, trop peu nombreux (362 sur 2022-2023) et trop dispersés pour se laisser segmenter, on retient une moyenne unique après écrêtement à 100 000 \$. La **sévérité moyenne** d'un contrat est alors le mélange
 $$E[X\mid x]=(1-q)\,\mu_{\text{mat}}(x)+q\,m_{\text{cor}},$$
-où $q=10{,}1$ % est la part de sinistres corporels et $m_{\text{cor}}=29 686$ € leur moyenne écrêtée. À cela s'ajoute la **charge pour gros sinistres** de la section 2.1.5 : 234 € par année d'exposition, la même pour tous.
+où $q=10{,}1$ % est la part de sinistres corporels et $m_{\text{cor}}=29 686$ \$ leur moyenne écrêtée. À cela s'ajoute la **charge pour gros sinistres** de la section 2.1.5 : 234 \$ par année d'exposition, la même pour tous.
 
 ```python
-mat_tr = st[st["type"] == "materiel"]                     # sinistres matériels de 2022-2023, en euros de 2024
+mat_tr = st[st["type"] == "materiel"]                     # sinistres matériels de 2022-2023, en dollars de 2024
 sev = smf.glm("rev ~ puissance + C(zone, Treatment('Zone C'))", mat_tr,
               family=sm.families.Gamma(sm.families.links.Log())).fit(scale="X2")
 ```
@@ -1751,7 +1751,7 @@ sev = smf.glm("rev ~ puissance + C(zone, Treatment('Zone C'))", mat_tr,
 
 Pour la puissance, le coefficient de sévérité estimé est 0,050 par niveau (0,05 programmé), et les relativités de zone de la sévérité sont, pour les zones chères, **plus faibles** que celles de la fréquence : la zone agit surtout sur la probabilité d'avoir un sinistre, moins sur son coût.
 
-Sur les contrats de 2024, la prime pure annuelle prédite vaut 591 € en moyenne. Elle va de 446 € (5ᵉ centile) à 855 € (95ᵉ centile), un rapport de 1,9 entre les 5 % de contrats les moins chers et les 5 % les plus chers.
+Sur les contrats de 2024, la prime pure annuelle prédite vaut 591 \$ en moyenne. Elle va de 446 \$ (5ᵉ centile) à 855 \$ (95ᵉ centile), un rapport de 1,9 entre les 5 % de contrats les moins chers et les 5 % les plus chers.
 
 
 ### 2.2.3 Un seul modèle : la loi de Tweedie
@@ -1774,22 +1774,22 @@ Les deux approches sont des **modèles différents du même objet** : l'une déc
 
 La prime pure ne paie que les sinistres. Le prix demandé doit aussi couvrir des **frais fixes par contrat** $F$ (gestion, souscription), des **frais proportionnels au prix** (commissions de distribution, taxes, fraction $\tau$ de la prime) et une **marge** pour risque et profit ($m$, aussi proportionnelle). Le prix commercial $P$ vérifie
 $$P=\pi+F+\tau P+mP\quad\Longrightarrow\quad P=\frac{\pi+F}{1-\tau-m}.$$
-Avec une prime pure moyenne $\pi=591$ €, des frais fixes de 45 €, 12 % de commissions et taxes et 4 % de marge, le prix moyen est $P=(591+45)/(1-0{,}16)\approx758$ €. Le **ratio sinistres sur primes** attendu est alors $\pi/P\approx78$ % ; le reste paie les frais et la marge. Un tarif dont ce ratio dérive à la hausse, d'année en année, est un tarif en difficulté, même si le résultat reste positif.
+Avec une prime pure moyenne $\pi=591{,}4$ \$, des frais fixes de 45 \$, 12 % de commissions et taxes et 4 % de marge, le prix moyen est $P=(591{,}4+45)/(1-0{,}16)\approx758$ \$. Le **ratio sinistres sur primes** attendu est alors $\pi/P\approx78$ % ; le reste paie les frais et la marge. Un tarif dont ce ratio dérive à la hausse, d'année en année, est un tarif en difficulté, même si le résultat reste positif.
 
 
 Voici trois profils, du plus risqué au moins risqué, tarifés avec les deux modèles :
 
 ```text
-                  profil  fréquence  sévérité (€)  prime pure (€)  prix (€)
+                  profil  fréquence  sévérité ($)  prime pure ($)  prix ($)
 jeune, zone F, puissante      0.184        5894.0          1319.0      1625
 45 ans, zone C, standard      0.051        5393.0           508.0       660
  72 ans, zone A, hybride      0.046        4901.0           460.0       600
 ```
 
-Le prix du jeune conducteur est de 1 624 €, celui du conducteur de 72 ans en zone A de 601 € : un rapport de 2,7. Ce rapport est **la somme de plusieurs relativités multipliées** : il est l'objet de toutes les discussions commerciales.
+Le prix du jeune conducteur est de 1 624 \$, celui du conducteur de 72 ans en zone A de 601 \$ (avant arrondi) : un rapport de 2,7. Ce rapport vient du **produit de plusieurs relativités** : il est l'objet de toutes les discussions commerciales.
 
 
-**La structure du tarif.** Un tarif commercial n'est pas la sortie brute du modèle : on **arrondit** (au pas de 5 €), on **lisse** les relativités pour qu'elles soient monotones et lisibles, on **plafonne** certaines (un jeune conducteur ne paiera pas officiellement 1,9 fois un conducteur de référence si le marché ne le supporte pas) et l'on **rééquilibre** pour conserver la prime moyenne. Chaque contrainte a un coût, souvent ailleurs que là où on le cherche. Par exemple, plafonner à 1,5 la relativité des 18-24 ans (estimée à 1,92) laisse le pouvoir de classement presque intact (le Gini de tarification passe de 0,178 à 0,177), mais oblige à relever tous les autres prix de 2,0 % pour garder le même chiffre d'affaires. Cette classe ne représente que 8 % de l'exposition : les autres conducteurs **subventionnent** les jeunes. C'est un choix commercial légitime, mais c'est un **choix**, dont le prix est mesurable, et qui expose à l'antisélection (section 2.2.6) : un concurrent qui ne plafonne pas attirera les conducteurs de 45 ans surfacturés.
+**La structure du tarif.** Un tarif commercial n'est pas la sortie brute du modèle : on **arrondit** (au pas de 5 \$), on **lisse** les relativités pour qu'elles soient monotones et lisibles, on **plafonne** certaines (un jeune conducteur ne paiera pas officiellement 1,9 fois un conducteur de référence si le marché ne le supporte pas) et l'on **rééquilibre** pour conserver la prime moyenne. Chaque contrainte a un coût, souvent ailleurs que là où on le cherche. Par exemple, plafonner à 1,5 la relativité des 18-24 ans (estimée à 1,92) laisse le pouvoir de classement presque intact (le Gini de tarification passe de 0,178 à 0,177), mais oblige à relever tous les prix de 2,0 % pour garder le même chiffre d'affaires. Cette classe ne représente que 8 % de l'exposition : les autres conducteurs **subventionnent** les jeunes. C'est un choix commercial légitime, mais c'est un **choix**, dont le prix est mesurable, et qui expose à l'antisélection (section 2.2.6) : un concurrent qui ne plafonne pas attirera les conducteurs de 45 ans surfacturés.
 
 ### 2.2.5 Valider un tarif hors période
 
@@ -1798,17 +1798,17 @@ Un tarif se juge sur des contrats et une année **qu'il n'a pas vus**. On a esti
 **La courbe de Lorenz ordonnée et l'indice de Gini de tarification.** On classe les contrats du moins cher au plus cher selon le tarif, puis l'on trace la part cumulée du **coût réellement observé** en fonction de la part cumulée de l'exposition. Un tarif sans pouvoir de classement donne la diagonale (les 50 % les moins chers coûtent 50 % du total) ; un bon tarif donne une courbe en dessous de la diagonale (les 50 % les moins chers ne coûtent que 35 % du total). L'indice de Gini est le double de l'aire entre la diagonale et la courbe : 0 pour un tarif aveugle, de plus en plus grand quand le tarif classe mieux.
 
 
-![À gauche : courbes de Lorenz ordonnées de quatre tarifs sur 2024 (plus la courbe est basse, mieux le tarif classe les contrats). À droite : coût écrêté prédit et observé par dixième d'exposition, pour le tarif complet.](figures/ch02-lorenz.png)
+![À gauche : courbes de Lorenz ordonnées de trois tarifs sur 2024 (plus la courbe est basse, mieux le tarif classe les contrats). À droite : coût écrêté prédit et observé par dixième d'exposition, pour le tarif complet.](figures/ch02-lorenz.png)
 
-Les indices de Gini de 2024 sont de 0,02 pour le tarif plat, 0,10 pour le tarif sous-segmenté (sans âge ni zone), 0,18 pour le tarif complet et 0,17 pour le Tweedie. Mais **un Gini est une statistique bruitée**, et c'est le point que l'on oublie le plus souvent : un tarif **aléatoire** a un Gini de zéro *en moyenne*, avec un écart-type de 0,036 d'un tirage à l'autre sur ces 37 000 contrats. La différence entre le tarif complet et le tarif plat est de 0,19, avec un intervalle de confiance à 95 % de 0,08 à 0,28 (rééchantillonnage des contrats) : elle est **réelle**. Entre le tarif complet et le Tweedie, en revanche, la différence est inférieure au bruit : on ne peut pas les départager sur une seule année.
+Les indices de Gini de 2024 sont de 0,02 pour le tarif plat, 0,10 pour le tarif sous-segmenté (sans âge ni zone), 0,18 pour le tarif complet et 0,17 pour le Tweedie. Mais **un Gini est une statistique bruitée**, et c'est le point que l'on oublie le plus souvent : un tarif **aléatoire** a un Gini de zéro *en moyenne*, avec un écart-type de 0,036 d'un tirage à l'autre sur ces 37 000 contrats. La différence entre le tarif complet et le tarif plat est de 0,16 (0,19 en moyenne sur les rééchantillons), avec un intervalle de confiance à 95 % de 0,08 à 0,28 (rééchantillonnage des contrats) : elle est **réelle**. Entre le tarif complet et le Tweedie, en revanche, la différence est inférieure au bruit : on ne peut pas les départager sur une seule année.
 
-**La lecture par dixièmes.** Le graphique de droite compare, pour chaque dixième de l'exposition, le coût écrêté prédit et le coût observé. Le dixième le moins cher est prédit à 208 € par année d'exposition pour 247 € observés ; le plus cher à 675 € contre 653 €. Le **classement** est bon (le coût observé croît à peu près avec le coût prédit). Le **niveau** global est bien calibré sur la partie écrêtée : 343 € observés par année d'exposition contre 357 € prédits, soit 4 % d'écart, dans le bruit d'une année. L'écart se trouve ailleurs : les sinistres de plus de 100 000 € n'ont coûté que 85 € par année d'exposition en 2024, pour une charge prévue de 234 €. C'est la même année clémente que celle de la section 2.1.6.
+**La lecture par dixièmes.** Le graphique de droite compare, pour chaque dixième de l'exposition, le coût écrêté prédit et le coût observé. Le dixième le moins cher est prédit à 208 \$ par année d'exposition pour 247 \$ observés ; le plus cher à 675 \$ contre 653 \$. Le **classement** est bon (le coût observé croît à peu près avec le coût prédit). Le **niveau** global est bien calibré sur la partie écrêtée : 343 \$ observés par année d'exposition contre 357 \$ prédits, soit 4 % d'écart, dans le bruit d'une année. L'écart se trouve ailleurs : la part des sinistres au-delà de 100 000 \$ n'a coûté que 85 \$ par année d'exposition en 2024, pour une charge prévue de 234 \$. C'est la même année clémente que celle de la section 2.1.6.
 
 > ⚠️ **Une année ne valide pas un tarif.** Avec une seule année de test, la fréquence a une erreur-type d'environ 2 %, et la sévérité de 10 % à 20 % à cause de la queue. Les actuaires valident donc sur plusieurs années glissantes, regardent le **classement** (Gini, dixièmes) plus que le **niveau** (que l'on recale chaque année par un facteur d'ajustement global), et conservent l'historique des écarts entre prévu et observé.
 
 ### 2.2.6 Antisélection : ce que coûte un tarif trop grossier
 
-Pourquoi chercher un tarif plus fin, si le tarif plat « équilibre » en moyenne ? Parce que **le marché est un concurrent** : si un assureur propose un tarif plus fin, il fait payer moins cher les bons risques, qui partent chez lui, et laisse au premier assureur les mauvais risques, avec une prime moyenne devenue insuffisante. C'est l'**antisélection** (le vocabulaire est celui de Akerlof) : la sélection que l'on subit, parce qu'on ne la fait pas.
+Pourquoi chercher un tarif plus fin, si le tarif plat « équilibre » en moyenne ? Parce que **le marché est un concurrent** : si un assureur propose un tarif plus fin, il fait payer moins cher les bons risques, qui partent chez lui, et laisse au premier assureur les mauvais risques, avec une prime moyenne devenue insuffisante. C'est l'**antisélection** (le vocabulaire est celui d'Akerlof) : la sélection que l'on subit, parce qu'on ne la fait pas.
 
 Simulons-la sur 2024. Un concurrent applique le **tarif complet** ; notre mutuelle applique soit un tarif plat, soit le tarif sous-segmenté. **Un assuré reste chez nous si notre prix est inférieur ou égal à celui du concurrent**, et part sinon (c'est une règle extrême : il n'y a ni inertie ni fidélité). Nous mettons la charge des gros sinistres à son niveau prévu pour ne mesurer que l'effet de la segmentation.
 
@@ -1825,7 +1825,7 @@ Avec le tarif plat, la mutuelle ne conserve que 38 % de son exposition (les cont
 
 ### 2.2.7 Inflation, équité et limites
 
-**La tendance.** On tarife pour l'année *à venir*, avec des données du passé : il faut donc **projeter** la fréquence et la sévérité. L'inflation des coûts, estimée plus haut à 4,4 % par an (programmée : 4 %), signifie qu'un tarif construit sur 2022-2023 sous-estime 2025 d'environ 2 ans de tendance, soit près de 9 % si on ne la corrige pas. D'où la revalorisation systématique des montants et l'ajustement du tarif par un **facteur de tendance** ; pour la fréquence, la tendance se lit aussi sur le temps (ici, stable autour de 6,6 %).
+**La tendance.** On tarife pour l'année *à venir*, avec des données du passé : il faut donc **projeter** la fréquence et la sévérité. L'inflation des coûts, estimée plus haut à 4,4 % par an (programmée : 4 %), signifie qu'un tarif construit sur 2022-2023 sous-estime 2025 d'environ 2,5 ans de tendance (du milieu de la période d'observation au milieu de 2025), soit près de 11 % si on ne la corrige pas. D'où la revalorisation systématique des montants et l'ajustement du tarif par un **facteur de tendance** ; pour la fréquence, la tendance se lit aussi sur le temps (ici, stable autour de 6,6 %).
 
 
 **L'équité.** Une variable de tarification est **justifiée** quand elle explique le risque, mais elle peut aussi *remplacer* une caractéristique que la loi interdit d'utiliser ou que la société juge inacceptable (dans plusieurs pays, des variables comme le sexe ou certaines origines ne peuvent pas servir au tarif). La **zone** peut ainsi cacher un facteur socio-économique ; l'**âge** est parfois limité par la loi. Deux principes à connaître. D'abord, **retirer la variable ne retire pas la discrimination** si d'autres variables corrélées la reconstituent. Ensuite, la différence de prix doit être **fondée sur une différence de risque démontrable et proportionnée**. Le volume III (section 5.4) donne les outils de mesure ; la décision, elle, relève de la mutuelle, de son régulateur et de la loi. Les règles varient d'un pays à l'autre : ce chapitre ne dit pas ce qui est permis, il dit ce qu'il faut vérifier.
@@ -1860,7 +1860,7 @@ La provision couvre les trois. Elle n'est pas un fait comptable que l'on constat
 
 On regroupe les sinistres par **année de survenance** (l'année de l'accident) et l'on suit leurs paiements cumulés année après année : le **délai de développement** $j$ vaut 0 l'année de survenance, 1 l'année suivante, etc. Les données forment un **triangle** : à la fin de 2024, les sinistres de 2015 ont dix années de recul (délais 0 à 9), ceux de 2024 une seule (délai 0). La partie du carré située sous la diagonale est **le futur** : c'est elle qu'il faut estimer.
 
-On note $C_{i,j}$ le **paiement cumulé** de l'année de survenance $i$ au délai $j$. Voici notre triangle de responsabilité civile (garantie à développement lent), en millions d'euros :
+On note $C_{i,j}$ le **paiement cumulé** de l'année de survenance $i$ au délai $j$. Voici notre triangle de responsabilité civile (garantie à développement lent), en millions de dollars :
 
 
 ```text
@@ -1877,7 +1877,7 @@ On note $C_{i,j}$ le **paiement cumulé** de l'année de survenance $i$ au déla
 2024  9.1                                                      
 ```
 
-Chaque ligne se lit de gauche à droite : l'année 2015 a été payée à hauteur de 5,6 M€ la première année, puis 14,2 M€ en cumul au bout de deux ans, et ainsi de suite jusqu'à 47,7 M€. Le **triangle supérieur** est connu ; le **triangle inférieur** est vide, et c'est lui qui constitue la provision à constituer.
+Chaque ligne se lit de gauche à droite : l'année 2015 a été payée à hauteur de 5,6 M\$ la première année, puis 14,2 M\$ en cumul au bout de deux ans, et ainsi de suite jusqu'à 47,7 M\$. Le **triangle supérieur** est connu ; le **triangle inférieur** est vide, et c'est lui qui constitue la provision à constituer.
 
 
 > ⚠️ **Lire les diagonales.** Une diagonale du triangle est une **année calendaire** : la diagonale la plus basse contient les paiements de 2024, toutes années de survenance confondues. Un événement qui touche tous les paiements d'une année (une revalorisation des indemnités, une accélération du règlement) se voit sur **une diagonale**, pas sur une ligne ni sur une colonne. Ce point sera crucial en section 2.5.
@@ -1892,7 +1892,7 @@ Puis l'on **prolonge** chaque ligne en multipliant son dernier cumul connu par l
 
 > 📐 **Pourquoi cette moyenne ?** Mack (1993) formule le chain ladder par trois hypothèses : (1) les années de survenance sont indépendantes ; (2) $E[C_{i,j+1}\mid C_{i,0},\dots,C_{i,j}]=f_j\,C_{i,j}$ ; (3) $\mathrm{Var}(C_{i,j+1}\mid\cdot)=\sigma_j^2\,C_{i,j}$. Sous ces hypothèses, l'estimateur $\hat f_j$ ci-dessus est la solution des **moindres carrés pondérés** : il minimise $\sum_i C_{i,j}\bigl(C_{i,j+1}/C_{i,j}-f\bigr)^2$. En dérivant, $\sum_i C_{i,j}\bigl(C_{i,j+1}/C_{i,j}-f\bigr)=\sum_i C_{i,j+1}-f\sum_iC_{i,j}=0$, d'où $f=\sum_iC_{i,j+1}/\sum_iC_{i,j}$. La moyenne est **pondérée par le volume** : les grandes années comptent plus que les petites.
 
-**Un exemple à la main.** Un triangle de quatre années, en milliers d'euros.
+**Un exemple à la main.** Un triangle de quatre années, en milliers de dollars.
 
 | Année | Délai 0 | Délai 1 | Délai 2 | Délai 3 |
 |---|---|---|---|---|
@@ -1901,7 +1901,7 @@ Puis l'on **prolonge** chaque ligne en multipliant son dernier cumul connu par l
 | 3 | 120 | 185 | | |
 | 4 | 130 | | | |
 
-Facteurs : $\hat f_0=(150+168+185)/(100+110+120)=503/330=1{,}524$ ; $\hat f_1=(165+185)/(150+168)=350/318=1{,}101$ ; $\hat f_2=170/165=1{,}030$. L'année 4, payée à 130 au délai 0, est prolongée en $130\times1{,}524\times1{,}101\times1{,}030=224{,}7$ ; sa provision est donc de $224{,}7-130=94{,}7$. L'année 3 est prolongée de 185 à $209{,}8$ (provision 24,8), l'année 2 de 185 à $190{,}6$ (provision 5,6). La provision totale est de 125,1 milliers d'euros, dont les trois quarts viennent de la dernière année : **les années récentes, peu développées, portent presque toute l'incertitude**.
+Facteurs : $\hat f_0=(150+168+185)/(100+110+120)=503/330=1{,}524$ ; $\hat f_1=(165+185)/(150+168)=350/318=1{,}101$ ; $\hat f_2=170/165=1{,}030$. L'année 4, payée à 130 au délai 0, est prolongée en $130\times1{,}524\times1{,}101\times1{,}030=224{,}7$ ; sa provision est donc de $224{,}7-130=94{,}7$. L'année 3 est prolongée de 185 à $209{,}8$ (provision 24,8), l'année 2 de 185 à $190{,}6$ (provision 5,6). La provision totale est de 125,1 milliers de dollars, dont les trois quarts viennent de la dernière année : **les années récentes, peu développées, portent presque toute l'incertitude**.
 
 
 Appliquons-le au triangle de responsabilité civile. Un appel suffit :
@@ -1912,7 +1912,7 @@ Cp, ult = projeter(C_rc, f)                 # triangle complété, ultime de cha
 ```
 
 
-Les facteurs vont de $\hat f_0=2{,}52$ (entre le premier et le second délai, les paiements sont multipliés par 2,52) à $\hat f_8=1{,}017$ (entre le neuvième et le dixième, ils croissent de moins de 2 %). Leur produit, 8,6, dit qu'une année de survenance n'est payée qu'à environ 12 % de son ultime à la fin de sa première année. L'ultime estimé de la dernière année est donc 8,6 fois son paiement initial. La provision totale estimée est de **230,2 M€**, dont 56 % pour les deux dernières années de survenance : sur un total payé à ce jour de 423,7 M€, la provision en représente 54 %.
+Les facteurs vont de $\hat f_0=2{,}52$ (entre le premier et le second délai, les paiements sont multipliés par 2,52) à $\hat f_8=1{,}017$ (entre le neuvième et le dixième, ils croissent de moins de 2 %). Leur produit, 8,6, dit qu'une année de survenance n'est payée qu'à environ 12 % de son ultime à la fin de sa première année. L'ultime estimé de la dernière année est donc 8,6 fois son paiement initial. La provision totale estimée est de **230,2 M\$**, dont 56 % pour les deux dernières années de survenance : sur un total payé à ce jour de 423,7 M\$, la provision en représente 54 %.
 
 
 ### 2.3.4 La queue de développement
@@ -1922,7 +1922,7 @@ Notre triangle s'arrête au délai 9, mais les sinistres de responsabilité civi
 Trois façons de le faire. (1) **Ne rien ajouter** ($f_{\text{queue}}=1$), valable seulement pour une garantie à développement court. (2) **Extrapoler** la décroissance des facteurs : on observe que $\hat f_j-1$ décroît à peu près géométriquement avec $j$, on ajuste $\ln(\hat f_j-1)=a+bj$ sur les derniers délais et l'on prolonge. (3) **Importer** une valeur d'une source externe (un triangle plus long, un benchmark de marché, une étude sectorielle).
 
 
-L'extrapolation (2) donne ici un facteur de queue de 1,029, c'est-à-dire un taux de décroissance des $\hat f_j-1$ de 0,61 d'un délai à l'autre. Avec ce facteur, la provision passe de 230,2 M€ (sans queue) à 249,3 M€. **La différence, 19,2 M€, est plusieurs fois supérieure à l'erreur d'estimation statistique du triangle** (environ 5,4 M€, section 2.5). Une variation de un point de pourcentage sur le facteur de queue déplace la provision de 6,5 M€ : c'est typiquement l'endroit où se loge le jugement de l'actuaire, et où un « prudent » et un « optimiste » diffèrent le plus.
+L'extrapolation (2) donne ici un facteur de queue de 1,029, c'est-à-dire un taux de décroissance des $\hat f_j-1$ de 0,61 d'un délai à l'autre. Avec ce facteur, la provision passe de 230,2 M\$ (sans queue) à 249,3 M\$. **La différence, 19,2 M\$, est plusieurs fois supérieure à l'erreur d'estimation statistique du triangle** (environ 5,4 M\$, section 2.5). Une variation de un point de pourcentage sur le facteur de queue déplace la provision de 6,5 M\$ : c'est typiquement l'endroit où se loge le jugement de l'actuaire, et où un « prudent » et un « optimiste » diffèrent le plus.
 
 
 ### 2.3.5 Juger les provisions a posteriori
@@ -1942,15 +1942,15 @@ Comme le triangle est simulé, nous disposons de ce que la réalité refuse : **
 2022    32.2          36.2                  38.2          36.2
 2023    24.2          58.6                  61.0          60.3
 2024     9.1          69.6                  71.9          72.1
-total  423.7         230.1                 249.2         242.1
+total  423.7         230.2                 249.3         242.1
 ```
 
 ![À gauche : part de l'ultime déjà payée selon le délai, estimée par chain ladder et programmée. À droite : provision par année de survenance, avec ou sans facteur de queue, comparée aux paiements réellement effectués ensuite.](figures/ch02-provision.png)
 
-Trois constats. **Le chain ladder sans queue sous-estime la provision de 5 %** (230,2 M€ pour 242,1 M€ réellement payés). **Avec la queue extrapolée, il la surestime** de 3 % (249,3 M€), parce que la décroissance estimée sur quelques délais bruités est plus lente que la décroissance réelle. **Avec le bon facteur de queue** (celui que l'on ne peut connaître qu'ici : 1,017), on obtiendrait 241,3 M€, à 0,3 % de la réalité. La leçon est nette : **sur ce triangle, le chain ladder estime très bien la dynamique des délais observés ; ce qui fait la différence est ce qu'il ne voit pas.**
+Trois constats. **Le chain ladder sans queue sous-estime la provision de 5 %** (230,2 M\$ pour 242,1 M\$ réellement payés). **Avec la queue extrapolée, il la surestime** de 3 % (249,3 M\$), parce que la décroissance estimée sur quelques délais bruités est plus lente que la décroissance réelle. **Avec le bon facteur de queue** (celui que l'on ne peut connaître qu'ici : 1,017), on obtiendrait 241,3 M\$, à 0,3 % de la réalité. La leçon est nette : **sur ce triangle, le chain ladder estime très bien la dynamique des délais observés ; ce qui fait la différence est ce qu'il ne voit pas.**
 
 
-**Une garantie à développement court.** Le triangle de dommages aux biens (sinistres réglés presque entièrement en trois ans) se comporte tout autrement. Le chain ladder sans queue donne 31,9 M€ pour 32,3 M€ réellement payés : un écart de −1,2 %. Quand la queue est négligeable, **la méthode fonctionne remarquablement bien**, et le problème de la queue disparaît. C'est pourquoi les actuaires séparent leurs triangles par **garantie** et ne mélangent jamais des développements lents et rapides.
+**Une garantie à développement court.** Le triangle de dommages aux biens (sinistres réglés presque entièrement en trois ans) se comporte tout autrement. Le chain ladder sans queue donne 31,9 M\$ pour 32,3 M\$ réellement payés : un écart de −1,2 %. Quand la queue est négligeable, **la méthode fonctionne remarquablement bien**, et le problème de la queue disparaît. C'est pourquoi les actuaires séparent leurs triangles par **garantie** et ne mélangent jamais des développements lents et rapides.
 
 > ⚠️ **Ce que le chain ladder suppose.** Un schéma de développement **stable** dans le temps, indépendant du niveau de l'année de survenance ; pas de changement de gestion des dossiers, pas de revalorisation soudaine des indemnités, pas de changement de mix de garanties. Chacune de ces hypothèses se casse dans la vraie vie, et chaque cassure donne un biais qui s'applique à *toute* la provision. La section 2.5 donne les outils pour diagnostiquer ces ruptures, estimer l'incertitude, et compléter la méthode par une information a priori.
 
@@ -1989,9 +1989,9 @@ taux global                                           1  20633.5  27555.0
 + puissance, usage, carburant, âge véhicule          18  20256.2  27211.6               63.2  2.6e-12
 ```
 
-Chaque étape fait baisser la déviance (de 20 634 à 20 256), et l'on mesure la contribution : la zone retire 79 (pour 5 paramètres), l'âge 208 (6 paramètres), le bonus-malus 28 (1 paramètre), le reste 63. Toutes ces baisses sont très supérieures à ce que donnerait le hasard (un $\chi^2$ à 5 degrés de liberté dépasse rarement 11). **La déviance est une somme sur 70 000 contrats et ne se lit qu'en comparaison** : sa valeur absolue ne dit rien.
+Chaque étape fait baisser la déviance (de 20 634 à 20 256), et l'on mesure la contribution : la zone retire 79 (pour 5 paramètres), l'âge 208 (6 paramètres), le bonus-malus 28 (1 paramètre), le reste 63. Toutes ces baisses sont très supérieures à ce que donnerait le hasard (un $\chi^2$ à 5 degrés de liberté dépasse rarement 11). **La déviance est une somme sur 63 000 contrats et ne se lit qu'en comparaison** : sa valeur absolue ne dit rien.
 
-> ⚠️ **Les résidus d'un modèle de comptage sont illisibles contrat par contrat.** Avec une moyenne de 0,06 sinistre par contrat, un résidu de déviance ne prend que deux ou trois valeurs distinctes. On vérifie donc l'adéquation en **regroupant** les contrats (par dixièmes du tarif, par classe d'âge, par zone) et en comparant sinistres observés et prédits dans chaque groupe, comme pour la courbe de calibration du volume III (section 5.2).
+> ⚠️ **Les résidus d'un modèle de comptage sont illisibles contrat par contrat.** Avec une moyenne de 0,06 sinistre par contrat, les résidus de déviance se regroupent en deux ou trois paquets séparés, un par nombre de sinistres. On vérifie donc l'adéquation en **regroupant** les contrats (par dixièmes du tarif, par classe d'âge, par zone) et en comparant sinistres observés et prédits dans chaque groupe, comme pour la courbe de calibration du volume III (section 5.2).
 
 ### 2.4.2 Variables continues : classes, splines, interactions
 
@@ -2010,7 +2010,7 @@ La variable **linéaire** est nettement moins bonne (12 111 de déviance en 20
 
 ### 2.4.3 Régularisation : quand les cellules sont trop nombreuses
 
-Imaginons maintenant un tarif plus fin : une relativité par **combinaison** zone × puissance × classe d'âge, soit plus de 300 cellules. Plusieurs sont presque vides, et l'estimateur du maximum de vraisemblance y dit n'importe quoi (une cellule à 8 années d'exposition et un sinistre « a » une fréquence de 12 %). La **régularisation** (volume II, section 1.5) pénalise les coefficients grands. Pour un modèle de Poisson, avec une pénalité de type ridge de force $\alpha$, on minimise $D(\beta)/(2n)+\tfrac{\alpha}{2}\lVert\beta\rVert_2^2$.
+Imaginons maintenant un tarif plus fin : une relativité par **combinaison** zone × puissance × classe d'âge, soit plus de 300 cellules. Plusieurs sont presque vides, et l'estimateur du maximum de vraisemblance y dit n'importe quoi (une cellule à 8 années d'exposition et un sinistre « a » une fréquence de 12,5 %). La **régularisation** (volume II, section 1.5) pénalise les coefficients grands. Pour un modèle de Poisson, avec une pénalité de type ridge de force $\alpha$, on minimise $D(\beta)/(2n)+\tfrac{\alpha}{2}\lVert\beta\rVert_2^2$.
 
 
 ```python
@@ -2056,7 +2056,7 @@ L'estimation donne une moyenne de 6,6 %, un point de crédibilité de $k\approx5
 
 ### 2.4.5 GLM ou boosting ?
 
-Le volume III a montré la supériorité fréquente du **gradient boosting** sur les tableaux de données. Pour la tarification, la question est : à quoi bon un GLM, plus rigide ? Comparons sur la fréquence, avec une objective de Poisson, 200 arbres peu profonds (huit feuilles), validés hors période :
+Le volume III a montré la supériorité fréquente du **gradient boosting** sur les tableaux de données. Pour la tarification, la question est : à quoi bon un GLM, plus rigide ? Comparons sur la fréquence, avec un objectif de Poisson, 200 arbres peu profonds (huit feuilles), validés hors période :
 
 
 ```text
@@ -2077,7 +2077,7 @@ Sur des données réelles, où des interactions et des non-linéarités existent
 > - La forme d'une variable continue (linéaire, classes, spline) se choisit **hors période** ; une interaction se garde seulement si elle améliore nettement la déviance.
 > - La **régularisation** domestique les cellules trop fines ; son intensité se règle hors période.
 > - La **crédibilité** $Z=w/(w+k)$ pèse expérience propre et moyenne ; $k$ est le rapport entre variance de processus et hétérogénéité entre groupes. Elle bat l'expérience brute et la moyenne générale sur des cellules inégales.
-> - Un boosting ne bat pas un GLM quand la structure vraie est multiplicative et additive ; c'est avant tout un étalon, pas un remplaçant.
+> - Un boosting ne bat pas un GLM quand la structure vraie est multiplicative et sans interaction ; c'est avant tout un étalon, pas un remplaçant.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.7 et exercices 2.9 à 2.10 (déviance et test, crédibilité de Bühlmann–Straub, GLM contre boosting).
 
@@ -2098,7 +2098,7 @@ Les deux premiers touchent **une diagonale** (une année calendaire) ; le troisi
 
 ### 2.5.2 Cape Cod et Bornhuetter–Ferguson : ajouter une information a priori
 
-Le chain ladder a un défaut : il **extrapole** le dernier cumul observé de chaque année. Pour la dernière année de survenance (payée à 9 M€ après un seul délai), la provision est $(\prod_j\hat f_j-1)\times9$ M€ : tout repose sur un unique chiffre, bruité, multiplié par 8,6. Si le premier paiement de l'année est exceptionnellement bas ou haut, la provision l'est aussi dans la même proportion.
+Le chain ladder a un défaut : il **extrapole** le dernier cumul observé de chaque année. Pour la dernière année de survenance (payée à 9 M\$ après un seul délai), la provision est $(\prod_j\hat f_j-1)\times9$ M\$ : tout repose sur un unique chiffre, bruité, multiplié par 8,6. Si le premier paiement de l'année est exceptionnellement bas ou haut, la provision l'est aussi dans la même proportion.
 
 La méthode de **Bornhuetter–Ferguson** (BF) remplace cette extrapolation par une **information a priori** : un ratio sinistres sur primes attendu $\rho_i$ (issu de la tarification, de l'expérience, du jugement), appliqué à la prime acquise $P_i$. L'ultime attendu est $P_i\rho_i$, et l'on n'en retient que la **part non encore payée** :
 $$\widehat R_i^{\text{BF}}=P_i\,\rho_i\,\bigl(1-\hat p_i\bigr),\qquad \hat p_i=\frac{1}{\prod_{j\ge I-i}\hat f_j},$$
@@ -2115,14 +2115,14 @@ Prenons un a priori **de plan** de 80 % pour les deux garanties, une valeur rais
 
 Résultat, comparé aux paiements réels :
 
-- **Responsabilité civile** (provision réelle : 242,1 M€) : BF avec l'a priori de 80 % donne 207,4 M€ (−14 %), Cape Cod 238,3 M€ (−2 %). L'a priori trop bas **entraîne BF vers le bas**, surtout sur les années récentes : pour 2024, BF donne 60,6 M€ contre 71,9 M€ pour le chain ladder (et 72,1 M€ réellement payés).
-- **Dommages** (provision réelle : 32,3 M€) : BF avec 80 % donne 41,6 M€ (+29 %), car l'a priori est ici **trop haut** ; Cape Cod, qui apprend le ratio dans les données, donne 32,0 M€ (−1,0 %).
+- **Responsabilité civile** (provision réelle : 242,1 M\$) : BF avec l'a priori de 80 % donne 207,4 M\$ (−14 %), Cape Cod 238,3 M\$ (−2 %). L'a priori trop bas **entraîne BF vers le bas**, surtout sur les années récentes : pour 2024, BF donne 60,6 M\$ contre 71,9 M\$ pour le chain ladder (et 72,1 M\$ réellement payés).
+- **Dommages** (provision réelle : 32,3 M\$) : BF avec 80 % donne 41,6 M\$ (+29 %), car l'a priori est ici **trop haut** ; Cape Cod, qui apprend le ratio dans les données, donne 32,0 M\$ (−1,0 %).
 
-**BF n'est donc pas « meilleur » que le chain ladder : il est meilleur quand l'a priori est bon et les données bruitées, pire quand l'a priori est faux.** Son intérêt est d'être **stable** : une dérive du premier paiement n'emporte pas la provision. Le Cape Cod garde cette stabilité en se débarrassant du risque d'un a priori mal posé, au prix d'une hypothèse (le même ratio pour toutes les années, ce qui est faux ici à cause de l'inflation).
+**BF n'est donc pas « meilleur » que le chain ladder : il est meilleur quand l'a priori est bon et les données bruitées, pire quand l'a priori est faux.** Son intérêt est d'être **stable** : une dérive du premier paiement n'emporte pas la provision. Le Cape Cod garde cette stabilité en se débarrassant du risque d'un a priori mal posé, au prix d'une hypothèse (le même ratio pour toutes les années, ce qui n'est pas tout à fait vrai ici à cause de l'inflation).
 
 ### 2.5.3 L'erreur de prédiction de Mack
 
-Une provision est une **moyenne** d'une distribution ; l'écart-type de cette distribution est ce que mesure l'**erreur quadratique de prédiction** (MSEP). Mack (1993) a obtenu, sous ses hypothèses, une formule explicite pour celle de l'ultime d'une année de survenance $i$ qui a atteint le délai $d_i$ :
+Une provision est une **moyenne** d'une distribution ; son incertitude est ce que mesure l'**erreur quadratique de prédiction** (MSEP), dont la racine carrée est l'erreur-type de la provision. Mack (1993) a obtenu, sous ses hypothèses, une formule explicite pour celle de l'ultime d'une année de survenance $i$ qui a atteint le délai $d_i$ :
 $$\widehat{\mathrm{MSEP}}(\hat U_i)=\hat U_i^{\,2}\sum_{k=d_i}^{J-1}\frac{\hat\sigma_k^2}{\hat f_k^{\,2}}\Bigl(\frac{1}{\hat C_{i,k}}+\frac{1}{\sum_{j}C_{j,k}}\Bigr),\qquad \hat\sigma_k^2=\frac{1}{n_k-1}\sum_jC_{j,k}\Bigl(\frac{C_{j,k+1}}{C_{j,k}}-\hat f_k\Bigr)^2,$$
 où $n_k$ est le nombre d'années disponibles au délai $k$ et la dernière somme porte sur les années utilisées pour estimer $\hat f_k$. Deux termes, deux sources d'incertitude : $1/\hat C_{i,k}$ est la **variance de processus** (le hasard pur des paiements futurs, plus fort quand le montant est petit) et $1/\sum_jC_{j,k}$ la **variance d'estimation** (les facteurs sont estimés avec une précision limitée). Pour le **total** de toutes les années, il faut ajouter les covariances entre années, qui existent parce que **les mêmes facteurs estimés** servent à toutes les lignes.
 
@@ -2140,7 +2140,7 @@ où $n_k$ est le nombre d'années disponibles au délai $k$ et la dernière somm
 total  230.159        5.359                     0.023
 ```
 
-(Les années 2015 et 2016, dont la provision est quasi nulle, sont omises du tableau.) Pour la responsabilité civile, l'erreur-type de la provision totale est de **5,4 M€**, soit 2,3 % de la provision : un chiffre rassurant. Par année, le coefficient de variation va de 3 % à 7 % (années 2017 à 2024) ; la dernière année, à elle seule, contribue pour 3,6 M€ à l'erreur-type. Pour la garantie à développement court, l'erreur-type vaut 1,3 M€ pour une provision de 31,9 M€ (4 %).
+(Les années 2015 et 2016, dont la provision est quasi nulle, sont omises du tableau.) Pour la responsabilité civile, l'erreur-type de la provision totale est de **5,4 M\$**, soit 2,3 % de la provision : un chiffre rassurant. Par année, le coefficient de variation va de 3 % à 7 % (années 2017 à 2024) ; la dernière année a, à elle seule, une erreur-type de 3,6 M\$. Pour la garantie à développement court, l'erreur-type vaut 1,3 M\$ pour une provision de 31,9 M\$ (4 %).
 
 Maintenant, la comparaison avec la réalité, qui donne à ce chiffre sa juste signification : la provision réelle dépasse celle du chain ladder sans queue de **2,2 erreurs-types de Mack**. Autrement dit, **l'erreur réellement commise est sans commune mesure avec l'erreur-type annoncée**, parce que la formule de Mack ne couvre que le hasard des paiements et l'estimation des facteurs **sous l'hypothèse que le schéma observé se prolonge** : elle ne couvre ni la queue ni les ruptures. Avec la queue extrapolée, l'écart tombe à 1,3 erreur-type.
 
@@ -2155,7 +2155,7 @@ L'algorithme tient en cinq étapes : (1) ajuster le GLM sur le triangle observé
 
 ![Distribution de la provision totale de responsabilité civile obtenue par bootstrap de l'overdispersed Poisson (1 000 simulations) ; trait noir : provision du chain ladder ; trait rouge : quantile à 99,5 % ; trait orange pointillé : provision réellement payée ensuite.](figures/ch02-bootstrap.png)
 
-La provision centrale du modèle ODP vaut 230,2 M€, **identique à celle du chain ladder** (écart de 0,000 %), ce qui vérifie l'équivalence annoncée. L'écart-type de la distribution simulée est de 5,6 M€ (contre 5,4 M€ pour Mack : les deux méthodes mesurent la même chose et s'accordent). La dispersion estimée est $\hat\phi\approx17 906$ € (la programmation avait fixé 20 000 €). Les quantiles sont : médiane 230,4 M€, 75ᵉ centile 234,1 M€, 95ᵉ 239,4 M€, 99,5ᵉ 245,3 M€. La **provision réellement payée** (242,1 M€) se place au 98ᵉ centile de cette distribution : elle est dans l'étendue, mais loin du centre, ce qui est cohérent avec ce que nous savons (la queue n'est pas dans le triangle).
+La provision centrale du modèle ODP vaut 230,2 M\$, **identique à celle du chain ladder** (écart de 0,000 %), ce qui vérifie l'équivalence annoncée. L'écart-type de la distribution simulée est de 5,6 M\$ (contre 5,4 M\$ pour Mack : les deux méthodes mesurent la même chose et s'accordent). La dispersion estimée est $\hat\phi\approx17 906$ \$ (la programmation avait fixé 20 000 \$). Les quantiles sont : médiane 230,4 M\$, 75ᵉ centile 234,1 M\$, 95ᵉ 239,4 M\$, 99,5ᵉ 245,3 M\$. La **provision réellement payée** (242,1 M\$) se place au 98ᵉ centile de cette distribution : elle est dans l'étendue, mais loin du centre, ce qui est cohérent avec ce que nous savons (la queue n'est pas dans le triangle).
 
 
 > 🧪 **À quoi servent les quantiles d'une provision ?** À trois choses : (1) fixer une provision **prudente** (au 75ᵉ centile, par exemple) ; (2) mesurer le **risque de provisionnement** que Solvabilité II demande de couvrir par du capital (la différence entre le 99,5ᵉ centile et la moyenne, chapitre 4, section 4.2) ; (3) comparer des garanties ou des méthodes. Un bootstrap bien fait sur un triangle de dix ans reste un outil **grossier** : un seul schéma de résidus, des années supposées indépendantes, une queue fixée.
@@ -2169,14 +2169,14 @@ Le troisième triangle a été fabriqué avec un **choc de +12 %** sur tous les 
 
 ![Résidus de Pearson du modèle ODP, cellule par cellule, pour le triangle stable (à gauche) et pour le triangle avec choc calendaire (à droite) ; rouge : paiement supérieur au modèle, bleu : inférieur. La diagonale du choc (année calendaire 2022, repérée par des points noirs) apparaît comme une bande rougeâtre.](figures/ch02-residus.png)
 
-Sur le triangle stable, le résidu moyen d'une diagonale ne dépasse pas 0,73 en valeur absolue ; sur le triangle « choc », la diagonale 2022 a un résidu moyen de **1,41**, et aucune autre ne dépasse 0,60. **Le choc se voit en une image, bien avant de se voir dans la provision.** Deuxième symptôme : l'erreur de Mack du total passe de 5,4 M€ (triangle stable) à 8,2 M€ (triangle choc) : le modèle perçoit un désordre dans les facteurs sans le localiser.
+Sur le triangle stable, le résidu moyen d'une diagonale ne dépasse pas 0,73 en valeur absolue ; sur le triangle « choc », la diagonale 2022 a un résidu moyen de **1,41**, et aucune autre ne dépasse 0,60. **Le choc se voit en une image, bien avant de se voir dans la provision.** Deuxième symptôme : l'erreur de Mack du total passe de 5,4 M\$ (triangle stable) à 8,2 M\$ (triangle choc) : le modèle perçoit un désordre dans les facteurs sans le localiser.
 
-**Et la provision ?** Sans queue, le chain ladder donne 242,2 M€ pour 243,5 M€ réellement payés : presque juste. C'est un effet de **compensation** : le choc de 2022 a gonflé les facteurs et les paiements cumulés, ce qui pousse la provision vers le haut, tandis que l'absence de queue la tire vers le bas ; les deux effets s'annulent presque. La preuve que ce n'est pas la méthode qui est bonne : dès que l'on ajoute la queue extrapolée, qui amplifie les facteurs gonflés, la provision monte à 262,6 M€, soit 8 % de trop (contre 3 % sur le triangle stable). Et, par année, les écarts atteignent 26 %. Une compensation de ce genre est une **chance**, pas une propriété de la méthode.
+**Et la provision ?** Sans queue, le chain ladder donne 242,2 M\$ pour 243,5 M\$ réellement payés : presque juste. C'est un effet de **compensation** : le choc de 2022 a gonflé les facteurs et les paiements cumulés, ce qui pousse la provision vers le haut, tandis que l'absence de queue la tire vers le bas ; les deux effets s'annulent presque. La preuve que ce n'est pas la méthode qui est bonne : dès que l'on ajoute la queue extrapolée, qui amplifie les facteurs gonflés, la provision monte à 262,6 M\$, soit 8 % de trop (contre 3 % sur le triangle stable). Et, par année, les écarts atteignent 26 %. Une compensation de ce genre est une **chance**, pas une propriété de la méthode.
 
 Pour voir le dommage lorsque la chance disparaît, déplaçons le choc sur **la dernière diagonale** du triangle stable (le paiement de l'année en cours est majoré de 12 %, rien ne se produit ensuite) :
 
 
-La provision du chain ladder passe à 280,0 M€, soit 16 % **de plus** que la provision réellement payée : le modèle a pris un accident calendaire pour une tendance et l'a propagé à toute la provision. Corrigée du choc (si on le connaît et que l'on dégonfle la diagonale), elle revient à 249,3 M€ (3 % d'écart). **L'enjeu n'est pas la méthode mais la connaissance du portefeuille** : savoir qu'une diagonale est anormale vaut plus que n'importe quelle sophistication. Les remèdes sont de la même famille : exclure ou dégonfler la diagonale douteuse des facteurs, ajouter un **effet calendaire** au GLM (en acceptant de le prolonger), ou changer de méthode (BF, qui est moins sensible puisqu'il s'appuie moins sur le dernier cumul).
+La provision du chain ladder passe à 280,0 M\$, soit 16 % **de plus** que la provision réellement payée : le modèle a pris un accident calendaire pour une tendance et l'a propagé à toute la provision. Corrigée du choc (si on le connaît et que l'on dégonfle la diagonale), elle revient à 249,3 M\$ (3 % d'écart). **L'enjeu n'est pas la méthode mais la connaissance du portefeuille** : savoir qu'une diagonale est anormale vaut plus que n'importe quelle sophistication. Les remèdes sont de la même famille : exclure ou dégonfler la diagonale douteuse des facteurs, ajouter un **effet calendaire** au GLM (en acceptant de le prolonger), ou changer de méthode (BF, qui est moins sensible puisqu'il s'appuie moins sur le dernier cumul).
 
 ### 2.5.6 Comparer les méthodes aux paiements réels
 
@@ -2185,7 +2185,7 @@ Résumons ce que chaque méthode donne, pour les trois triangles, avec l'écart 
 
 ```text
                                           RC      dommages           choc
-méthode (M€)                                                             
+méthode (M$)                                                             
 CL sans queue                   230.2 (-5 %)   31.9 (-1 %)   242.2 (-1 %)
 CL avec queue                   249.3 (+3 %)   31.9 (-1 %)   262.6 (+8 %)
 Bornhuetter-Ferguson           207.4 (-14 %)  41.6 (+29 %)  212.2 (-13 %)
@@ -2194,7 +2194,7 @@ médiane du bootstrap ODP (RC)   230.4 (-5 %)
 provision réellement payée             242.1          32.3          243.5
 ```
 
-Trois enseignements. **Cape Cod est ici le plus régulier** (écarts de −2 %, −1 % et +2 %) : son hypothèse (un même ratio sinistres sur primes pour toutes les années) est presque vraie dans ces données, et il intègre la queue sans la deviner ; dans un portefeuille dont le ratio change d'une année à l'autre, il perdrait cet avantage. **Le chain ladder** est excellent quand la queue est courte (dommages : −1 %) et dépend entièrement de la queue quand elle ne l'est pas : de −5 % sans queue à +3 % avec la queue extrapolée en responsabilité civile, et +8 % sur le triangle choc. **BF avec un a priori faux est la pire des méthodes** (−14 %, +29 % et −13 %) : elle est stable, mais elle est stable autour du mauvais chiffre.
+Trois enseignements. **Cape Cod est ici le plus régulier** (écarts de −2 %, −1 % et +2 %) : son hypothèse (un même ratio sinistres sur primes pour toutes les années) est presque vraie dans ces données, et, s'il utilise la même queue extrapolée que le chain ladder, il ne multiplie pas le seul dernier cumul de chaque année ; dans un portefeuille dont le ratio change d'une année à l'autre, il perdrait cet avantage. **Le chain ladder** est excellent quand la queue est courte (dommages : −1 %) et dépend entièrement de la queue quand elle ne l'est pas : de −5 % sans queue à +3 % avec la queue extrapolée en responsabilité civile, et +8 % sur le triangle choc. **BF avec un a priori faux est la pire des méthodes** (−14 %, +29 % et −13 %) : elle est stable, mais elle est stable autour du mauvais chiffre.
 
 La conclusion pratique n'est pas « utilisez Cape Cod » : c'est que **les écarts les plus grands viennent des hypothèses (queue, a priori, stabilité du calendrier), pas des estimateurs**. D'où la discipline : appliquer **plusieurs méthodes**, expliquer leurs écarts, regarder les résidus, puis fixer sa provision avec un jugement documenté. C'est ce que les actuaires appellent un « meilleur estimé » (*best estimate*), et c'est aussi ce que demande Solvabilité II (chapitre 4, section 4.2).
 
@@ -2214,7 +2214,7 @@ La conclusion pratique n'est pas « utilisez Cape Cod » : c'est que **les écar
 
 ### 2.6.1 Que coûte la santé ?
 
-Le fichier compte 39 112 lignes *assuré-année* (2022 à 2024) pour 15 884 personnes différentes, soit 35 792 années d'exposition. Le coût annuel moyen est de 1 412 € par année d'exposition. Quatre postes le composent.
+Le fichier compte 39 112 lignes *assuré-année* (2022 à 2024) pour 15 884 personnes différentes, soit 35 792 années d'exposition. Le coût annuel moyen est de 1 412 \$ par année d'exposition. Quatre postes le composent.
 
 
 ```text
@@ -2228,7 +2228,7 @@ L'**hospitalisation** pèse 59 % du coût, les consultations 22 %, la pharmacie 
 
 ![À gauche : courbe de concentration du coût (plus elle s'éloigne de la diagonale, plus le coût est concentré sur peu d'assurés). À droite : coût annuel par année d'exposition selon la tranche d'âge, avec ou sans affection de longue durée (ALD) ; les points avec ALD aux âges extrêmes reposent sur peu d'assurés.](figures/ch02-sante.png)
 
-Deux facteurs dominent. L'**âge** : de 904 € pour les 18-29 ans à 2 280 € pour les plus de 75 ans. Et l'**affection de longue durée** (ALD, maladie chronique) : elle concerne 17 % des lignes et multiplie le coût par 3,5 environ. Contrairement à l'automobile, **la part des assurés sans aucun coût est quasi nulle** (0,003 % des lignes) : tout le monde consomme au moins de la pharmacie. Les modèles « à excès de zéros » ou « à deux parties » (probabilité d'avoir un coût, puis montant) sont donc inutiles ici.
+Deux facteurs dominent. L'**âge** : de 904 \$ pour les 18-29 ans à 2 280 \$ pour les plus de 75 ans. Et l'**affection de longue durée** (ALD, maladie chronique) : elle concerne 17 % des lignes et multiplie le coût par 3,5 environ. Contrairement à l'automobile, **la part des assurés sans aucun coût est quasi nulle** (0,003 % des lignes) : tout le monde consomme au moins de la pharmacie. Les modèles « à excès de zéros » ou « à deux parties » (probabilité d'avoir un coût, puis montant) sont donc inutiles ici.
 
 ### 2.6.2 Modéliser le coût annuel
 
@@ -2250,7 +2250,7 @@ plat                          -0.002            0.974
 âge + ALD + niveau + sexe      0.321            0.999
 ```
 
-L'indice de Gini passe de −0,00 pour le tarif plat à 0,14 avec l'âge seul, 0,30 en ajoutant l'ALD et 0,32 avec le niveau de garantie et le sexe (bruit d'un tarif aléatoire : 0,011). L'**ALD** est le gain le plus important : c'est une information que l'assureur connaît (par la déclaration, les remboursements précédents) et qui sépare nettement les coûts. Le niveau apporte encore, mais pour une raison qui n'est pas du tout celle que l'on croit : c'est l'objet de la section suivante. Le tarif complet est calibré à 100 % du coût observé en 2024 (prévu sur observé).
+L'indice de Gini passe d'environ 0 pour le tarif plat à 0,14 avec l'âge seul, 0,30 en ajoutant l'ALD et 0,32 avec le niveau de garantie et le sexe (bruit d'un tarif aléatoire : 0,011). L'**ALD** est le gain le plus important : c'est une information que l'assureur connaît (par la déclaration, les remboursements précédents) et qui sépare nettement les coûts. Le niveau apporte encore, mais pour une raison qui n'est pas du tout celle que l'on croit : c'est l'objet de la section suivante. Le tarif complet est calibré à 100 % du coût observé en 2024 (prévu sur observé).
 
 ### 2.6.3 Sélection adverse et aléa moral
 
@@ -2267,7 +2267,7 @@ premium                       2246.0        35.9       46.2
 
 Le niveau « premium » coûte 2,1 fois le niveau « basique » (1,35 pour « confort »). On y verrait, à tort, la conséquence d'une meilleure garantie. Deux mécanismes très différents s'y mélangent :
 
-- la **sélection adverse** : les personnes malades choisissent plus souvent la meilleure garantie (la part d'ALD passe de 10 % en basique à 36 % en premium) ; l'âge moyen, lui, est le même (44,4 et 46,2 ans) ;
+- la **sélection adverse** : les personnes malades choisissent plus souvent la meilleure garantie (la part d'ALD passe de 10 % en basique à 36 % en premium) ; l'âge moyen, lui, est presque le même (44,4 et 46,2 ans) ;
 - l'**aléa moral** : une garantie plus généreuse **change le comportement** (on consulte plus, on prend le dentaire).
 
 Pour les séparer, on ajuste un modèle sur l'âge, l'ALD et le sexe : l'effet « niveau » ajusté vaut alors **1,48** pour premium (intervalle à 95 % de 1,38 à 1,59) et 1,18 pour confort. La décomposition est multiplicative : le rapport de 2,20 (proche du rapport brut, mais calculé avec les valeurs ajustées du modèle) vaut 1,48 de **sélection** (leur coût si on leur donnait le comportement « basique », par rapport au coût des assurés basique) fois 1,48 d'**aléa moral**. Les deux effets pèsent autant l'un que l'autre.
@@ -2280,7 +2280,7 @@ Une **table de morbidité** donne, par âge, la fréquence et le coût moyen des
 
 
 ```text
-         hospitalisations / 1000 ans  coût moyen d'un séjour (€)  consultations / an  coût annuel (€)  exposition (ans)
+         hospitalisations / 1000 ans  coût moyen d'un séjour ($)  consultations / an  coût annuel ($)  exposition (ans)
 tranche                                                                                                                
 0-17                            84.0                      5775.4                 4.1            852.9            1036.3
 18-29                           98.7                      4692.9                 5.2            904.5            6098.4
@@ -2290,9 +2290,9 @@ tranche
 75+                            278.4                      5100.5                11.8           2280.5            2478.7
 ```
 
-Trois régularités. Les hospitalisations croissent avec l'âge : de 84 pour 1 000 années d'exposition chez les 0-17 ans à 278 chez les plus de 75 ans. Les consultations aussi (de 4,1 à 11,8 par an). En revanche, **le coût moyen d'un séjour varie peu et sans tendance nette** (4 693 € à 5 775 € selon la tranche d'âge) : c'est la *fréquence*, pas la gravité, qui augmente avec l'âge. On retrouve la décomposition fréquence × sévérité de la section 2.2.
+Trois régularités. Les hospitalisations croissent avec l'âge : de 84 pour 1 000 années d'exposition chez les 0-17 ans à 278 chez les plus de 75 ans. Les consultations aussi (de 4,1 à 11,8 par an). En revanche, **le coût moyen d'un séjour varie peu et sans tendance nette** (4 693 \$ à 5 775 \$ selon la tranche d'âge) : c'est la *fréquence*, pas la gravité, qui augmente avec l'âge. On retrouve la décomposition fréquence × sévérité de la section 2.2.
 
-**Mutualiser, ou tarifer par âge ?** Une mutuelle peut appliquer une **prime unique** (la mutualisation) ou une prime par âge. Avec une prime unique égale au coût moyen (1 412 €), les assurés de moins de 30 ans (qui représentent 20 % de l'exposition) paient 57 % **de plus** que leur coût (897 € par an), et subventionnent les autres. C'est un choix de solidarité, qui a un prix : si 30 % des moins de 30 ans partent (parce qu'un concurrent leur propose moins cher), la prime d'équilibre des restants passe à 1 445 €, soit **2,3 % de plus**, ce qui incite d'autres bons risques à partir à leur tour. La solidarité n'est tenable que si elle est **encadrée** (obligation d'assurance, règles de tarification communes pour tout le marché) ou compensée (ajustement de risque entre assureurs).
+**Mutualiser, ou tarifer par âge ?** Une mutuelle peut appliquer une **prime unique** (la mutualisation) ou une prime par âge. Avec une prime unique égale au coût moyen (1 412 \$), les assurés de moins de 30 ans (qui représentent 20 % de l'exposition) paient 57 % **de plus** que leur coût (897 \$ par an), et subventionnent les autres. C'est un choix de solidarité, qui a un prix : si 30 % des moins de 30 ans partent (parce qu'un concurrent leur propose moins cher), la prime d'équilibre des restants passe à 1 445 \$, soit **2,3 % de plus**, ce qui incite d'autres bons risques à partir à leur tour. La solidarité n'est tenable que si elle est **encadrée** (obligation d'assurance, règles de tarification communes pour tout le marché) ou compensée (ajustement de risque entre assureurs).
 
 ### 2.6.5 Inflation médicale, grands risques et ajustement de risque
 
@@ -2301,7 +2301,7 @@ Trois régularités. Les hospitalisations croissent avec l'âge : de 84 pour 1 0
 
 L'estimation donne 2,0 % par an (intervalle à 95 % de −1,0 % à 5,2 %). La vérité programmée est une inflation de 3 % sur le coût unitaire des consultations et des hospitalisations, nulle sur les autres postes : le résultat global se situe donc naturellement un peu en dessous de 3 %. **Une tendance se projette pour l'année tarifée** : sans ajustement, un tarif construit sur les années passées est d'avance en retard.
 
-**Grands risques.** Les 899 lignes de plus de 10 000 € de coût annuel ne représentent que 2,3 % des lignes, mais 30 % du coût. Comme en automobile (section 2.1.5), on les traite à part : on **écrête** le coût individuel dans le tarif et l'on met en commun la charge au-delà (une **mutualisation des grands risques** entre assureurs, ou une réassurance : chapitre 6).
+**Grands risques.** Les 899 lignes de plus de 10 000 \$ de coût annuel ne représentent que 2,3 % des lignes, mais 30 % du coût. Comme en automobile (section 2.1.5), on les traite à part : on **écrête** le coût individuel dans le tarif et l'on met en commun la charge au-delà (une **mutualisation des grands risques** entre assureurs, ou une réassurance : chapitre 6).
 
 **Ajustement de risque.** Quand plusieurs assureurs se partagent un même marché obligatoire à prime commune, celui qui attire les malades est pénalisé. On corrige par un **ajustement de risque** : chaque assureur reverse ou reçoit une compensation fonction du profil de ses assurés (âge, sexe, ALD), calculée à partir d'un modèle de coût comme celui de la section 2.6.2. C'est l'application la plus directe de ce que nous avons fait, avec un enjeu politique : ce qu'on compense (l'âge, l'ALD) et ce qu'on ne compense pas (le comportement) se décide par la loi.
 
@@ -2333,14 +2333,14 @@ Le tableau suivant résume **ce que nous avons mesuré**, avec la vérité progr
 |---|---|---|
 | Fréquence annuelle (automobile) | 6,61 % | environ 6,5 % |
 | Hétérogénéité $\alpha$ (binomiale négative) | 0,47 ± 0,09 | 0,4 |
-| Part du coût due aux sinistres > 100 000 € | 53 % pour 1,6 % des sinistres | queue de Pareto programmée |
-| Quantile à 99,5 % de la charge annuelle | 23,9 M€ (moyenne 17,1 M€) | plancher plausible |
+| Part du coût due aux sinistres > 100 000 \$ | 53 % pour 1,6 % des sinistres | queue de Pareto programmée |
+| Quantile à 99,5 % de la charge annuelle | 23,9 M\$ (moyenne 17,1 M\$) | plancher plausible |
 | Gini du tarif complet, 2024 | 0,18 (plat : 0,02) | bruit d'un tarif aléatoire : ± 0,04 |
 | Ratio sinistres/primes d'un tarif plat après antisélection | 114 % | 97 % avant |
-| Provision RC par chain ladder, sans queue | 230,2 M€ | réel : 242,1 M€ |
-| Provision RC par chain ladder, avec queue extrapolée | 249,3 M€ | réel : 242,1 M€ |
-| Erreur de Mack sur la provision totale (RC) | 5,4 M€ | l'erreur réelle est bien plus grande |
-| Provision dommages (développement court) | 31,9 M€ | réel : 32,3 M€ |
+| Provision RC par chain ladder, sans queue | 230,2 M\$ | réel : 242,1 M\$ |
+| Provision RC par chain ladder, avec queue extrapolée | 249,3 M\$ | réel : 242,1 M\$ |
+| Erreur de Mack sur la provision totale (RC) | 5,4 M\$ | l'erreur réelle est bien plus grande |
+| Provision dommages (développement court) | 31,9 M\$ | réel : 32,3 M\$ |
 | Niveau « premium » contre « basique » (santé) | brut ×2,1, ajusté ×1,48 | sélection et aléa moral à parts égales |
 
 Trois idées dépassent ce chapitre. **D'abord, ce qui fait la qualité d'un modèle d'assurance se joue dans les queues et les hypothèses**, pas dans la vraisemblance : la charge annuelle dépend de quelques sinistres, la provision de la queue du triangle. **Ensuite, un chiffre de risque est toujours accompagné de son incertitude et d'une validation hors période** : un Gini sans intervalle, une provision sans erreur de prédiction, un quantile à 99,5 % sans mention de sa fragilité ne sont pas des résultats. **Enfin, un tarif et une provision sont des décisions** : ils engagent de l'argent, créent des subventions entre assurés, exposent à l'antisélection, et leur « juste » valeur ne se connaît que des années plus tard.
@@ -2374,15 +2374,15 @@ Ce chapitre s'appuie sur le volume II (régression logistique, section 2.2 ; mod
 
 > 📦 **Données (simulées, graines fixes).** Quatre jeux, tous fabriqués par `build/donnees5.py`, qui connaît donc la vérité.
 > - `rendements_marche.csv` : 4 000 jours ouvrés de rendements journaliers de cinq actifs (deux paniers d'actions, des obligations, de l'immobilier coté, des matières premières). La volatilité change au fil du temps (modèle GARCH) et le marché alterne entre un régime **calme** et un régime de **stress** (volatilité doublée, corrélations en hausse) ; `marche_verite.csv` donne le régime vrai de chaque jour.
-> - `taux_defaut_macro.csv` : 80 trimestres de variables macroéconomiques (croissance, chômage, variation de l'immobilier) et le taux de défaut annualisé d'un portefeuille de crédit, avec une récession aux trimestres 48 à 54.
+> - `taux_defaut_macro.csv` : 80 trimestres de variables macroéconomiques (croissance, chômage, variation de l'immobilier) et le taux de défaut annualisé d'un portefeuille de crédit, avec une récession aux trimestres 49 à 55.
 > - `courbe_taux.csv` : 120 mois d'une courbe de taux sur neuf maturités, avec un cycle de hausse des taux entre les mois 60 et 90.
 > - `pertes_operationnelles.csv` : dix ans d'incidents opérationnels (fraudes, erreurs de traitement, pannes, pratiques commerciales) avec perte brute, récupération et perte nette.
 >
-> Le portefeuille d'exemple est celui d'un investisseur institutionnel fictif : **100 M€** répartis ainsi : 35 % d'actions A, 15 % d'actions B, 30 % d'obligations, 10 % d'immobilier et 10 % de matières premières. Toutes les pertes sont exprimées en **millions d'euros**, comptées **positivement** (une perte de 2 signifie que le portefeuille a perdu 2 M€).
+> Le portefeuille d'exemple est celui d'un investisseur institutionnel fictif : **100 M\$** répartis ainsi : 35 % d'actions A, 15 % d'actions B, 30 % d'obligations, 10 % d'immobilier et 10 % de matières premières. Toutes les pertes sont exprimées en **millions de dollars**, comptées **positivement** (une perte de 2 signifie que le portefeuille a perdu 2 M\$).
 
 <!--sortie-->
 
-Un premier regard suffit à comprendre l'enjeu : l'écart-type de la perte journalière du portefeuille est de 0,57 M€ en régime calme et de 1,56 M€ en régime de stress, soit 2,7 fois plus, alors que les jours de stress ne représentent que 7,0 % des 4 000 jours observés. Presque toute la difficulté du chapitre tient dans cette asymétrie : **la queue de la distribution est fabriquée par une minorité de jours qui ne ressemblent pas aux autres**.
+Un premier regard suffit à comprendre l'enjeu : l'écart-type de la perte journalière du portefeuille est de 0,57 M\$ en régime calme et de 1,56 M\$ en régime de stress, soit 2,7 fois plus, alors que les jours de stress ne représentent que 7,0 % des 4 000 jours observés. Presque toute la difficulté du chapitre tient dans cette asymétrie : **la queue de la distribution est fabriquée par une minorité de jours qui ne ressemblent pas aux autres**.
 
 
 ## 3.1 VaR et expected shortfall
@@ -2393,17 +2393,17 @@ Cette section répond à une question qui paraît simple : *combien peut-on perd
 
 Un risque de marché ou de portefeuille se mesure sur une **perte** : la variation de valeur, changée de signe pour qu'une perte soit positive. Si la valeur du portefeuille est $V$ et que son rendement sur la période est $R$, la perte est $L=-V\,R$. Un portefeuille de $n$ actifs de poids $w_1,\dots,w_n$ (positifs, de somme 1) a pour rendement $R=\sum_i w_iR_i$ : **la perte du portefeuille est une combinaison linéaire des pertes des actifs**, ce qui donnera plus loin une formule simple pour sa variance.
 
-Notre portefeuille d'exemple vaut 100 M€ et se répartit comme suit.
+Notre portefeuille d'exemple vaut 100 M\$ et se répartit comme suit.
 
 | Actif | Poids | Montant |
 |---|---|---|
-| Actions A | 35 % | 35 M€ |
-| Actions B | 15 % | 15 M€ |
-| Obligations | 30 % | 30 M€ |
-| Immobilier coté | 10 % | 10 M€ |
-| Matières premières | 10 % | 10 M€ |
+| Actions A | 35 % | 35 M\$ |
+| Actions B | 15 % | 15 M\$ |
+| Obligations | 30 % | 30 M\$ |
+| Immobilier coté | 10 % | 10 M\$ |
+| Matières premières | 10 % | 10 M\$ |
 
-Sur les 4 000 jours observés, la perte journalière moyenne est de -0,016 M€ (le portefeuille a plutôt gagné), son écart-type de 0,69 M€, la pire journée a coûté 5,98 M€ et la meilleure a rapporté 10,45 M€. Le coefficient d'aplatissement en excès (*kurtosis*) vaut 20,3, alors qu'il serait nul pour une loi normale : les journées extrêmes sont **beaucoup plus fréquentes** que ne le prévoirait une cloche de Gauss de même écart-type. (Le plus gros mouvement observé est d'ailleurs un *gain* ; il tire le kurtosis vers le haut, mais la VaR ne regarde que le côté des pertes, où la queue est elle aussi épaisse, comme nous allons le voir.)
+Sur les 4 000 jours observés, la perte journalière moyenne est de -0,016 M\$ (le portefeuille a plutôt gagné), son écart-type de 0,69 M\$, la pire journée a coûté 5,98 M\$ et la meilleure a rapporté 10,45 M\$. Le coefficient d'aplatissement en excès (*kurtosis*) vaut 20,3, alors qu'il serait nul pour une loi normale : les journées extrêmes sont **beaucoup plus fréquentes** que ne le prévoirait une cloche de Gauss de même écart-type. (Le plus gros mouvement observé est d'ailleurs un *gain* ; il tire le kurtosis vers le haut, mais la VaR ne regarde que le côté des pertes, où la queue est elle aussi épaisse, comme nous allons le voir.)
 
 <!--sortie-->
 
@@ -2415,9 +2415,9 @@ Comptons les jours où la perte dépasse la moyenne de plus de trois écarts-typ
 > $$\mathrm{VaR}_\alpha(L)=\inf\{x:\ P(L\le x)\ge\alpha\},$$
 > c'est-à-dire le **quantile** d'ordre $\alpha$ de la perte : la perte n'est dépassée qu'avec la probabilité $1-\alpha$.
 
-Une VaR n'a donc de sens qu'accompagnée de **trois précisions** : le niveau $\alpha$, l'**horizon** (un jour, dix jours, un an) et la **convention de signe** (ici : perte positive). « VaR à 99 % sur un jour de 2 M€ » signifie : *sur 99 jours sur 100, la perte du jour ne dépasse pas 2 M€*. Elle ne dit **ni** « la perte maximale » **ni** « ce que l'on perd les mauvais jours » : les jours où la VaR est dépassée peuvent coûter à peine plus ou bien trois fois plus, la VaR ne le saura jamais.
+Une VaR n'a donc de sens qu'accompagnée de **trois précisions** : le niveau $\alpha$, l'**horizon** (un jour, dix jours, un an) et la **convention de signe** (ici : perte positive). « VaR à 99 % sur un jour de 2 M\$ » signifie : *sur 99 jours sur 100, la perte du jour ne dépasse pas 2 M\$*. Elle ne dit **ni** « la perte maximale » **ni** « ce que l'on perd les mauvais jours » : les jours où la VaR est dépassée peuvent coûter à peine plus ou bien trois fois plus, la VaR ne le saura jamais.
 
-Un exemple à la main, sur dix pertes journalières fictives (en M€), classées de la plus petite à la plus grande : $-0{,}7$ ; $-0{,}4$ ; $-0{,}1$ ; $0{,}2$ ; $0{,}3$ ; $0{,}5$ ; $0{,}9$ ; $1{,}4$ ; $2{,}6$ ; $4{,}1$. Pour $\alpha=90\ \%$ et dix observations, le plus petit $x$ tel qu'au moins 90 % des pertes soient inférieures ou égales à $x$ est la **neuvième** valeur : la VaR à 90 % vaut 2,6 M€. Pour $\alpha=80\ \%$, c'est la huitième : 1,4 M€. Retenons la règle : avec $n$ observations, la VaR empirique est la valeur de rang $\lceil\alpha n\rceil$.
+Un exemple à la main, sur dix pertes journalières fictives (en M\$), classées de la plus petite à la plus grande : $-0{,}7$ ; $-0{,}4$ ; $-0{,}1$ ; $0{,}2$ ; $0{,}3$ ; $0{,}5$ ; $0{,}9$ ; $1{,}4$ ; $2{,}6$ ; $4{,}1$. Pour $\alpha=90\ \%$ et dix observations, le plus petit $x$ tel qu'au moins 90 % des pertes soient inférieures ou égales à $x$ est la **neuvième** valeur : la VaR à 90 % vaut 2,6 M\$. Pour $\alpha=80\ \%$, c'est la huitième : 1,4 M\$. Retenons la règle : avec $n$ observations, la VaR empirique est la valeur de rang $\lceil\alpha n\rceil$.
 
 <!--sortie-->
 
@@ -2435,7 +2435,7 @@ print(dict(zip(niveaux, np.quantile(L, niveaux, method="inverted_cdf").round(2).
 
 <!--sortie-->
 
-Le portefeuille de 100 M€ a donc perdu plus de 0,92 M€ un jour sur vingt, plus de 2,04 M€ un jour sur cent et plus de 3,87 M€ un jour sur mille. Ces trois nombres sont des **mesures** : ils dépendent de la période d'observation, du portefeuille et du niveau choisi.
+Le portefeuille de 100 M\$ a donc perdu plus de 0,92 M\$ un jour sur vingt, plus de 2,04 M\$ un jour sur cent et plus de 3,87 M\$ un jour sur mille. Ces trois nombres sont des **mesures** : ils dépendent de la période d'observation, du portefeuille et du niveau choisi.
 
 > 🧭 **En pratique.** Le niveau de confiance est une convention d'usage et non une loi de la nature : les cadres prudentiels retiennent des niveaux élevés (99 %, 99,9 %) parce qu'ils visent la survie, alors que la gestion interne utilise souvent 95 % pour suivre le risque courant. Plus le niveau est élevé, **moins il y a d'observations pour l'estimer** : à 99,9 % sur 4 000 jours, il n'y en a que quatre (section 3.1.9).
 
@@ -2451,7 +2451,7 @@ Si l'on suppose que la perte suit une loi normale $\mathcal N(\mu,\sigma^2)$, la
 
 Pour un portefeuille, $\mu=\sum_iw_i\mu_i\,V$ et la variance est celle d'une combinaison linéaire : $\sigma^2=V^2\,w^\top\Sigma w$, où $\Sigma$ est la matrice de covariance des rendements. C'est la **méthode variance-covariance**, historiquement la première utilisée en salle de marché parce qu'elle ne demande qu'une matrice $n\times n$. Elle met aussi en évidence l'effet de diversification : $\sigma\le V\sum_iw_i\sigma_i$, avec égalité si et seulement si tous les actifs sont parfaitement corrélés.
 
-Appliquons-la à notre portefeuille avec la moyenne et l'écart-type observés (-0,016 et 0,69 M€). À 95 %, on trouve 1,12 M€ (historique : 0,92), à 99 %, 1,59 M€ (historique : 2,04), à 99,9 %, 2,12 M€ (historique : 3,87).
+Appliquons-la à notre portefeuille avec la moyenne et l'écart-type observés (-0,016 et 0,69 M\$). À 95 %, on trouve 1,12 M\$ (historique : 0,92), à 99 %, 1,59 M\$ (historique : 2,04), à 99,9 %, 2,12 M\$ (historique : 3,87).
 
 <!--sortie-->
 
@@ -2461,13 +2461,13 @@ Le constat est net et central pour tout le chapitre : **à 95 %, la loi normale 
 
 ### 3.1.4 La VaR historique et la VaR par simulation
 
-La **VaR historique** n'invente aucune loi : elle prend les $N$ dernières pertes observées, les applique au portefeuille d'aujourd'hui et lit le quantile empirique, comme nous l'avons fait ci-dessus. Ses forces : aucune hypothèse de forme, les corrélations et les queues réelles sont préservées. Ses faiblesses : elle ne connaît que le passé (un type de crise jamais vu n'y figure pas) et elle dépend du **choix de la fenêtre**. Sur nos données, la VaR à 99 % calculée sur les 250 derniers jours vaut 2,04 M€, sur les 500 derniers jours 2,23 M€, sur les 1 000 derniers 1,84 M€ et sur les 4 000 jours 2,04 M€. Une fenêtre courte réagit vite mais oublie les crises ; une fenêtre longue se souvient mais réagit tard.
+La **VaR historique** n'invente aucune loi : elle prend les $N$ dernières pertes observées, les applique au portefeuille d'aujourd'hui et lit le quantile empirique, comme nous l'avons fait ci-dessus. Ses forces : aucune hypothèse de forme, les corrélations et les queues réelles sont préservées. Ses faiblesses : elle ne connaît que le passé (un type de crise jamais vu n'y figure pas) et elle dépend du **choix de la fenêtre**. Sur nos données, la VaR à 99 % calculée sur les 250 derniers jours vaut 2,04 M\$, sur les 500 derniers jours 2,23 M\$, sur les 1 000 derniers 1,84 M\$ et sur les 4 000 jours 2,04 M\$. Une fenêtre courte réagit vite mais oublie les crises ; une fenêtre longue se souvient mais réagit tard.
 
-Elle a aussi un défaut discret, l'**effet fantôme** : lorsqu'une journée extrême quitte la fenêtre, la VaR chute d'un coup sans que le risque ait changé. Sur une fenêtre glissante de 500 jours, la VaR à 99 % a déjà varié de 0,57 M€ d'un jour à l'autre alors que le portefeuille était inchangé.
+Elle a aussi un défaut discret, l'**effet fantôme** : lorsqu'une journée extrême quitte la fenêtre, la VaR chute d'un coup sans que le risque ait changé. Sur une fenêtre glissante de 500 jours, la VaR à 99 % a déjà chuté de 0,52 M\$ d'un jour à l'autre alors que le portefeuille était inchangé.
 
 <!--sortie-->
 
-La **VaR par simulation de Monte-Carlo** choisit un modèle, tire de nombreux scénarios de rendements conformes à ce modèle, revalorise le portefeuille dans chacun et lit le quantile. Elle a l'avantage de s'adapter à des portefeuilles non linéaires (options, produits complexes) que la matrice de covariance ne sait pas traiter. Mais son résultat n'est **jamais meilleur que le modèle** : avec une loi normale multivariée de mêmes moyennes et covariances, nos 200 000 scénarios redonnent la VaR à 99 % de la formule fermée, soit 1,59 M€ ; avec une loi de Student multivariée à 4 degrés de liberté, de même matrice de covariance, on obtient 1,81 M€. L'écart entre les deux ne vient pas de la simulation, il vient du **choix de la loi**.
+La **VaR par simulation de Monte-Carlo** choisit un modèle, tire de nombreux scénarios de rendements conformes à ce modèle, revalorise le portefeuille dans chacun et lit le quantile. Elle a l'avantage de s'adapter à des portefeuilles non linéaires (options, produits complexes) que la matrice de covariance ne sait pas traiter. Mais son résultat n'est **jamais meilleur que le modèle** : avec une loi normale multivariée de mêmes moyennes et covariances, nos 200 000 scénarios redonnent la VaR à 99 % de la formule fermée, soit 1,59 M\$ ; avec une loi de Student multivariée à 4 degrés de liberté, de même matrice de covariance, on obtient 1,81 M\$. L'écart entre les deux ne vient pas de la simulation, il vient du **choix de la loi**.
 
 <!--sortie-->
 
@@ -2479,7 +2479,7 @@ La **VaR par simulation de Monte-Carlo** choisit un modèle, tire de nombreux sc
 
 Jusqu'ici nous avons supposé que l'écart-type était constant. Or l'observation du début de chapitre montrait le contraire : les mauvais jours viennent **par grappes**. Le graphique suivant montre la volatilité glissante sur 60 jours ; les zones grisées sont les périodes de stress du marché (que le simulateur connaît, mais que l'analyste ne voit pas).
 
-![Volatilité glissante de la perte du portefeuille sur 60 jours (M€). Les bandes grisées sont les périodes de régime de stress ; la volatilité s'y envole puis retombe.](figures/ch03-volatilite-regimes.png)
+![Volatilité glissante de la perte du portefeuille sur 60 jours (M\$). Les bandes grisées sont les périodes de régime de stress ; la volatilité s'y envole puis retombe.](figures/ch03-volatilite-regimes.png)
 
 <!--sortie-->
 
@@ -2521,7 +2521,7 @@ On lit $\hat\alpha$ = 0,099 et $\hat\beta$ = 0,870, donc une persistance de 0,96
 
 <!--sortie-->
 
-Les deux méthodes figées dépassent trop souvent, et **presque tous les dépassements surviennent en régime de stress**, où la fréquence monte à plus de 10 % : le jour où l'on a le plus besoin de la VaR, elle est fausse d'un facteur dix. La VaR GARCH, qui s'adapte, reste bien plus proche de 1 %, sans l'atteindre en stress (3,3 % sur 211 jours de stress) : le modèle réagit après coup, il ne **prévoit** pas les basculements de régime. Un modèle de volatilité améliore beaucoup la couverture, il ne la rend pas parfaite.
+Les deux méthodes figées dépassent trop souvent, et **la majorité des dépassements surviennent en régime de stress** (211 jours sur 2 000), où la fréquence monte à plus de 10 % : le jour où l'on a le plus besoin de la VaR, elle est fausse d'un facteur dix. La VaR GARCH, qui s'adapte, reste bien plus proche de 1 %, sans l'atteindre en stress (3,3 % sur 211 jours de stress) : le modèle réagit après coup, il ne **prévoit** pas les basculements de régime. Un modèle de volatilité améliore beaucoup la couverture, il ne la rend pas parfaite.
 
 > ⚠️ **Piège.** Une VaR « historique » sur une fenêtre calme est la VaR d'une époque calme. Calculer sur une période sans crise puis annoncer que « le risque est faible » est l'erreur la plus fréquente, et la plus coûteuse.
 
@@ -2533,7 +2533,7 @@ Les cadres prudentiels demandent souvent un horizon de plusieurs jours (la péri
 
 > 📐 **Démonstration.** Si les pertes journalières $L_1,\dots,L_h$ sont indépendantes, de même loi, de moyenne nulle et d'écart-type $\sigma$, alors $\mathrm{Var}(L_1+\dots+L_h)=h\sigma^2$, donc l'écart-type à $h$ jours est $\sigma\sqrt h$. Si de plus la loi est normale, la somme l'est aussi et $\mathrm{VaR}_\alpha^{(h)}=\sqrt h\ \mathrm{VaR}_\alpha^{(1)}$. Avec une moyenne $\mu$ non nulle, le terme de moyenne croît en $h$ et non en $\sqrt h$.
 
-Pour dix jours, la VaR à 99 % historique journalière de 2,04 M€ donne 6,46 M€. Mesurons maintenant la VaR sur les **sommes de dix pertes consécutives sans chevauchement** (400 observations) : 6,56 M€, soit 2 % d'écart seulement. Sur nos données, **la règle fonctionne remarquablement bien**, et pour une bonne raison : les pertes d'un jour à l'autre sont sans mémoire (leur corrélation est de -0,005), ce qui est la condition centrale de la démonstration. Elle fonctionne aussi à l'intérieur de chaque régime : le rapport entre la VaR à dix jours observée et $\sqrt{10}$ fois la VaR à un jour vaut 0,93 pour les fenêtres qui débutent en régime calme et 1,09 pour celles qui débutent en stress.
+Pour dix jours, la VaR à 99 % historique journalière de 2,04 M\$ donne 6,46 M\$. Mesurons maintenant la VaR sur les **sommes de dix pertes consécutives sans chevauchement** (400 observations) : 6,56 M\$, soit 2 % d'écart seulement. Sur nos données, **la règle fonctionne remarquablement bien**, et pour une bonne raison : les pertes d'un jour à l'autre sont sans mémoire (leur corrélation est de -0,005), ce qui est la condition centrale de la démonstration. Elle fonctionne aussi à l'intérieur de chaque régime : le rapport entre la VaR à dix jours observée et $\sqrt{10}$ fois la VaR à un jour vaut 0,93 pour les fenêtres qui débutent en régime calme et 1,09 pour celles qui débutent en stress.
 
 Ce bon résultat ne doit pas rassurer à l'excès : il tient à notre simulation, où les rendements sont sans autocorrélation. La règle se brise dès que les pertes ont de la **mémoire** : des portefeuilles de produits peu liquides dont les valorisations sont lissées (les pertes se propagent sur plusieurs jours, la corrélation est positive et le risque à dix jours dépasse nettement $\sqrt{10}$ fois celui d'un jour), ou des marchés qui changent de régime *pendant* la fenêtre (la corrélation entre les carrés des pertes de deux jours consécutifs vaut ici 0,11 : c'est la signature des grappes de volatilité).
 
@@ -2551,13 +2551,13 @@ La VaR dit *à partir de quelle perte* on entre dans la queue, mais pas *combien
 > $$\mathrm{ES}_\alpha(L)=\frac{1}{1-\alpha}\int_\alpha^1\mathrm{VaR}_u(L)\,du ,$$
 > et lorsque la loi est continue, $\mathrm{ES}_\alpha=\mathbb E\,[L\mid L\ge\mathrm{VaR}_\alpha]$ : la **perte moyenne les jours où la VaR est dépassée**.
 
-Sur nos dix pertes fictives, à 90 %, la VaR est de 2,6 M€ et l'ES est la moyenne des pertes supérieures ou égales à elle, $(2{,}6+4{,}1)/2$, soit 3,35 M€. Sur le portefeuille réel, l'ES historique à 99 % est de 2,94 M€, contre une VaR de 2,04 M€ : le rapport ES/VaR vaut 1,44. Pour une loi normale, l'ES à 99 % n'est que 1,15 fois la VaR ; un rapport nettement supérieur révèle une **queue épaisse** : lorsque la VaR est franchie, elle l'est de loin.
+Sur nos dix pertes fictives, à 90 %, la VaR est de 2,6 M\$ et l'ES est la moyenne des pertes supérieures ou égales à elle, $(2{,}6+4{,}1)/2$, soit 3,35 M\$. Sur le portefeuille réel, l'ES historique à 99 % est de 2,94 M\$, contre une VaR de 2,04 M\$ : le rapport ES/VaR vaut 1,44. Pour une loi normale, l'ES à 99 % n'est que 1,15 fois la VaR ; un rapport nettement supérieur révèle une **queue épaisse** : lorsque la VaR est franchie, elle l'est de loin.
 
 > 📐 **ES d'une loi normale.** Si $L\sim\mathcal N(\mu,\sigma^2)$, alors $L=\mu+\sigma Z$ avec $Z$ normale centrée réduite et $\mathrm{VaR}_\alpha=\mu+\sigma z_\alpha$. Comme $\int_z^\infty u\,\varphi(u)\,du=\varphi(z)$ (car $\varphi'(u)=-u\varphi(u)$),
 > $$\mathrm{ES}_\alpha=\mu+\sigma\,\mathbb E[Z\mid Z\ge z_\alpha]=\mu+\sigma\,\frac{\varphi(z_\alpha)}{1-\alpha}.$$
 > Pour $\alpha=99\ \%$ : $\varphi(2{,}326)/0{,}01\approx2{,}665$, donc $\mathrm{ES}_{99\%}\approx\mu+2{,}665\,\sigma$, à comparer à $\mu+2{,}326\,\sigma$ pour la VaR.
 
-Avec les paramètres observés, l'ES normale à 99 % vaut 1,82 M€, très en deçà de l'ES historique (2,94 M€) : comme la VaR, elle est trompée par la queue. Notons qu'une propriété utile relie les deux mesures : pour une loi normale, l'ES à **97,5 %** vaut $\mu+2{,}338\,\sigma$, presque la VaR à 99 % ($\mu+2{,}326\,\sigma$). C'est l'une des raisons pour lesquelles certains cadres prudentiels de marché ont remplacé la VaR à 99 % par l'ES à 97,5 % (niveau à vérifier dans les textes en vigueur) : sur des données normales cela ne change presque rien, sur des queues épaisses l'ES prend en compte ce que la VaR ignore.
+Avec les paramètres observés, l'ES normale à 99 % vaut 1,82 M\$, très en deçà de l'ES historique (2,94 M\$) : comme la VaR, elle est trompée par la queue. Notons qu'une propriété utile relie les deux mesures : pour une loi normale, l'ES à **97,5 %** vaut $\mu+2{,}338\,\sigma$, presque la VaR à 99 % ($\mu+2{,}326\,\sigma$). C'est l'une des raisons pour lesquelles certains cadres prudentiels de marché ont remplacé la VaR à 99 % par l'ES à 97,5 % (niveau à vérifier dans les textes en vigueur) : sur des données normales cela ne change presque rien, sur des queues épaisses l'ES prend en compte ce que la VaR ignore.
 
 <!--sortie-->
 
@@ -2567,16 +2567,16 @@ Avec les paramètres observés, l'ES normale à 99 % vaut 1,82 M€, très en de
 
 Artzner, Delbaen, Eber et Heath ont proposé en 1999 quatre propriétés qu'une mesure de risque $\rho$ « raisonnable » devrait avoir, et appelé **cohérentes** les mesures qui les vérifient toutes : la **monotonie** (une position qui perd toujours plus a un risque plus grand), l'**invariance par translation** (ajouter de la trésorerie réduit le risque d'autant), l'**homogénéité positive** (doubler la position double le risque) et la **sous-additivité**, $\rho(L_1+L_2)\le\rho(L_1)+\rho(L_2)$ : *fusionner deux portefeuilles ne crée pas de risque*, c'est la traduction mathématique de la diversification. L'ES vérifie les quatre. La VaR vérifie les trois premières mais **pas la sous-additivité** en général.
 
-Un contre-exemple à la main suffit. Deux prêts indépendants de 1 M€ chacun ont une probabilité de défaut de 4 % et une perte de 1 M€ en cas de défaut (perte nulle sinon). On travaille au niveau de 95 %.
+Un contre-exemple à la main suffit. Deux prêts indépendants de 1 M\$ chacun ont une probabilité de défaut de 4 % et une perte de 1 M\$ en cas de défaut (perte nulle sinon). On travaille au niveau de 95 %.
 
 - **Chaque prêt seul.** La perte vaut 1 avec la probabilité 0,04 et 0 avec la probabilité 0,96. Comme $P(L\le0)=0{,}96\ge0{,}95$, on a $\mathrm{VaR}_{95\%}=0$. La somme des deux VaR est donc **0**.
-- **Les deux prêts ensemble.** La probabilité qu'aucun ne fasse défaut est $0{,}96^2=0{,}9216<0{,}95$. La perte totale vaut donc 1 ou plus avec une probabilité de $1-0{,}9216=7{,}84\ \%>5\ \%$ : $\mathrm{VaR}_{95\%}=1$ M€.
+- **Les deux prêts ensemble.** La probabilité qu'aucun ne fasse défaut est $0{,}96^2=0{,}9216<0{,}95$. La perte totale vaut donc 1 ou plus avec une probabilité de $1-0{,}9216=7{,}84\ \%>5\ \%$ : $\mathrm{VaR}_{95\%}=1$ M\$.
 
-La VaR du portefeuille (1) **dépasse** la somme des VaR (0) : selon la VaR, regrouper deux prêts *augmente* le risque, ce qui contredit toute intuition de diversification. Avec l'ES à 95 % : pour un prêt seul, $\mathrm{VaR}_u=0$ pour $u\le0{,}96$ et 1 au-delà, donc $\mathrm{ES}=(0{,}04\times1)/0{,}05$, soit 0,80 M€ pour chaque prêt, soit 1,60 M€ pour les deux. Pour les deux ensemble, $P(L=0)=0{,}9216$, $P(L=1)=0{,}0768$, $P(L=2)=0{,}0016$ : l'ES vaut $[(0{,}9984-0{,}95)\times1+(1-0{,}9984)\times2]/0{,}05$, soit 1,032 M€, **inférieure** à 1,60 : l'ES respecte la diversification.
+La VaR du portefeuille (1) **dépasse** la somme des VaR (0) : selon la VaR, regrouper deux prêts *augmente* le risque, ce qui contredit toute intuition de diversification. Avec l'ES à 95 % : pour un prêt seul, $\mathrm{VaR}_u=0$ pour $u\le0{,}96$ et 1 au-delà, donc $\mathrm{ES}=(0{,}04\times1)/0{,}05$, soit 0,80 M\$ pour chaque prêt, soit 1,60 M\$ pour les deux. Pour les deux ensemble, $P(L=0)=0{,}9216$, $P(L=1)=0{,}0768$, $P(L=2)=0{,}0016$ : l'ES vaut $[(0{,}9984-0{,}95)\times1+(1-0{,}9984)\times2]/0{,}05$, soit 1,032 M\$, **inférieure** à 1,60 : l'ES respecte la diversification.
 
 <!--sortie-->
 
-> ⚠️ **Piège.** La VaR est parfaitement acceptable pour des pertes de loi normale (elle est alors sous-additive), et c'est précisément ce qui la rend dangereuse : le contre-exemple ne se produit que quand les pertes sont **discontinues et concentrées**, comme dans le crédit, où l'on perd tout ou rien. Dans un portefeuille de prêts, la VaR peut décourager la diversification ; l'ES, non.
+> ⚠️ **Piège.** La VaR est parfaitement acceptable pour des pertes de loi normale (elle est alors sous-additive), et c'est précisément ce qui la rend dangereuse : le contre-exemple se produit surtout quand les pertes sont **discontinues et concentrées**, comme dans le crédit, où l'on perd tout ou rien. Dans un portefeuille de prêts, la VaR peut décourager la diversification ; l'ES, non.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : exercice 3.4.
 
@@ -2586,9 +2586,9 @@ Une VaR à 99 % sur 4 000 jours repose sur les **40 plus mauvais jours** ; à 99
 
 | Mesure | Estimation | Intervalle à 95 % | Largeur relative |
 |---|---|---|---|
-| VaR 99 % | 2,04 M€ | [1,74 ; 2,38] | 31 % |
-| ES 99 % | 2,94 M€ | [2,57 ; 3,33] | 26 % |
-| VaR 99,9 % | 3,87 M€ | [3,36 ; 4,84] | 38 % |
+| VaR 99 % | 2,04 M\$ | [1,74 ; 2,38] | 31 % |
+| ES 99 % | 2,94 M\$ | [2,57 ; 3,33] | 26 % |
+| VaR 99,9 % | 3,87 M\$ | [3,36 ; 4,84] | 38 % |
 
 <!--sortie-->
 
@@ -2602,7 +2602,7 @@ Même avec cet intervalle optimiste, la VaR à 99 % n'est connue qu'à ±15 % pr
 > - La **VaR** de niveau $\alpha$ est le quantile $\alpha$ de la perte ; elle se lit avec son niveau, son horizon et sa convention de signe, et ne dit rien de ce qui se passe au-delà.
 > - La **VaR normale** $\mu+\sigma z_\alpha$ est rapide mais sous-estime les queues épaisses ; la VaR **historique** est honnête mais dépend de la fenêtre ; la simulation n'est jamais meilleure que son modèle.
 > - Une volatilité qui change (EWMA, GARCH) améliore beaucoup la couverture, surtout en stress, sans prévoir les basculements.
-> - La règle de la racine carrée suppose des pertes indépendantes et normales ; elle sous-estime ici le risque à dix jours.
+> - La règle de la racine carrée suppose des pertes indépendantes et normales ; elle tient bien ici, mais sous-estime le risque dès que les pertes ont une mémoire positive.
 > - L'**ES** est la perte moyenne au-delà de la VaR ; elle est **cohérente** (sous-additive), alors que la VaR ne l'est pas en général.
 > - Un chiffre de queue sans intervalle est un chiffre dont on ignore la précision.
 
@@ -2619,26 +2619,26 @@ Un bon scénario obéit à quatre critères : il est **plausible** (on peut raco
 
 ### 3.2.2 Les sensibilités : un choc, un facteur
 
-La forme la plus simple de stress est l'**analyse de sensibilité** : on fait varier **un seul** facteur de risque et l'on mesure la perte. Pour notre portefeuille de 100 M€, la perte pour une baisse de 10 % de chaque actif pris isolément est proportionnelle à son poids : 3,5 M€ pour les actions A, 1,5 M€ pour les actions B, 3 M€ pour les obligations, 1 M€ pour l'immobilier et 1 M€ pour les matières premières. Le résultat se lit en une seconde, ce qui fait son intérêt, mais il est **incohérent** : dans la réalité, les actifs ne bougent pas un par un.
+La forme la plus simple de stress est l'**analyse de sensibilité** : on fait varier **un seul** facteur de risque et l'on mesure la perte. Pour notre portefeuille de 100 M\$, la perte pour une baisse de 10 % de chaque actif pris isolément est proportionnelle à son poids : 3,5 M\$ pour les actions A, 1,5 M\$ pour les actions B, 3 M\$ pour les obligations, 1 M\$ pour l'immobilier et 1 M\$ pour les matières premières. Le résultat se lit en une seconde, ce qui fait son intérêt, mais il est **incohérent** : dans la réalité, les actifs ne bougent pas un par un.
 
 Un scénario *hypothétique* construit à la main fait bouger tous les facteurs ensemble. Prenons un « krach actions » : actions A −30 %, actions B −35 %, immobilier coté −20 %, matières premières −25 %, et des obligations qui **montent** de 3 % (fuite vers la qualité). La perte est la somme pondérée des chocs :
 
-| Actif | Montant | Choc | Perte (M€) |
+| Actif | Montant | Choc | Perte (M\$) |
 |---|---|---|---|
-| Actions A | 35 M€ | −30 % | 10,50 |
-| Actions B | 15 M€ | −35 % | 5,25 |
-| Obligations | 30 M€ | +3 % | −0,90 |
-| Immobilier coté | 10 M€ | −20 % | 2,00 |
-| Matières premières | 10 M€ | −25 % | 2,50 |
-| **Total** | **100 M€** | | **19,35** |
+| Actions A | 35 M\$ | −30 % | 10,50 |
+| Actions B | 15 M\$ | −35 % | 5,25 |
+| Obligations | 30 M\$ | +3 % | −0,90 |
+| Immobilier coté | 10 M\$ | −20 % | 2,00 |
+| Matières premières | 10 M\$ | −25 % | 2,50 |
+| **Total** | **100 M\$** | | **19,35** |
 
-La perte totale est de 19,35 M€, soit 19,4 % du portefeuille : environ 9 fois la VaR historique à 99 % d'un jour (2,04 M€). Ce rapport n'a rien d'alarmant ou de rassurant en soi : il rappelle que la VaR et le scénario ne mesurent pas la même chose, l'une un jour ordinaire sévère, l'autre une crise.
+La perte totale est de 19,35 M\$, soit 19,4 % du portefeuille : environ 9 fois la VaR historique à 99 % d'un jour (2,04 M\$). Ce rapport n'a rien d'alarmant ou de rassurant en soi : il rappelle que la VaR et le scénario ne mesurent pas la même chose, l'une un jour ordinaire sévère, l'autre une crise.
 
 <!--sortie-->
 
 ### 3.2.3 Les scénarios historiques
 
-Un **scénario historique** rejoue un épisode réel sur le portefeuille actuel. Il a l'immense avantage de la cohérence (les chocs se sont réellement produits ensemble) et de la crédibilité (« cela est arrivé »). Dans nos données, l'épisode le pire est la fenêtre de **dix jours consécutifs** dont la perte cumulée est la plus forte : 17,8 M€, atteinte en fenêtre terminée le 30/06/2020. À titre de comparaison, la VaR à 99 % sur dix jours obtenue par la règle de la racine (section 3.1.6) est de 6,46 M€ : le pire épisode observé coûte **2,8 fois** plus. Rien d'anormal : cet épisode se situe en régime de stress, que la VaR calibrée sur toute l'histoire dilue.
+Un **scénario historique** rejoue un épisode réel sur le portefeuille actuel. Il a l'immense avantage de la cohérence (les chocs se sont réellement produits ensemble) et de la crédibilité (« cela est arrivé »). Dans nos données, l'épisode le pire est la fenêtre de **dix jours consécutifs** dont la perte cumulée est la plus forte : 17,8 M\$, atteinte en fenêtre terminée le 30/06/2020. À titre de comparaison, la VaR à 99 % sur dix jours obtenue par la règle de la racine (section 3.1.6) est de 6,46 M\$ : le pire épisode observé coûte **2,8 fois** plus. Rien d'anormal : cet épisode se situe en régime de stress, que la VaR calibrée sur toute l'histoire dilue.
 
 <!--sortie-->
 
@@ -2648,7 +2648,7 @@ Un scénario historique a deux limites. Il suppose que le **portefeuille d'aujou
 
 Pour la banque, le stress test le plus important relie l'**économie** aux **défauts** de son portefeuille de crédits. La démarche standard comporte trois étapes : estimer un modèle statistique entre les variables macroéconomiques et le taux de défaut, construire des trajectoires macroéconomiques (de base, adverse, sévère), puis en déduire des pertes.
 
-Nos données donnent 80 trimestres de croissance du PIB, de chômage, de variation des prix de l'immobilier et de taux de défaut annualisé du portefeuille, avec une récession entre les trimestres 48 et 54. Un taux de défaut est une proportion, comprise entre 0 et 1 : on modélise donc sa **transformation logit**, $\ln\dfrac{p}{1-p}$, par une régression linéaire des trois variables (comme pour la régression logistique, volume II, section 2.2). Un appel suffit.
+Nos données donnent 80 trimestres de croissance du PIB, de chômage, de variation des prix de l'immobilier et de taux de défaut annualisé du portefeuille, avec une récession entre les trimestres 49 et 55. Un taux de défaut est une proportion, comprise entre 0 et 1 : on modélise donc sa **transformation logit**, $\ln\dfrac{p}{1-p}$, par une régression linéaire des trois variables (comme pour la régression logistique, volume II, section 2.2). Un appel suffit.
 
 ```python
 import statsmodels.api as sm
@@ -2678,17 +2678,17 @@ Le modèle appris **avant** la crise en annonce un sommet de 12,0 % contre 12,8 
 
 ### 3.2.5 Du scénario aux pertes de crédit
 
-Reste à définir les scénarios et à traduire les taux de défaut en pertes. Nous prenons un portefeuille de crédits de **500 M€** d'encours (EAD) et une perte en cas de défaut (LGD) égale à la moyenne des pertes observées sur nos défauts passés, soit 45,9 % (fichier `recouvrements.csv`, chapitre 1). La perte annuelle attendue est le taux de défaut moyen de l'année multiplié par l'encours et par la LGD. Trois trajectoires de quatre trimestres sont comparées : le **scénario de base** prolonge la moyenne des quatre derniers trimestres (croissance de 1,3 %, chômage de 8,2 %) ; le **scénario adverse** reproduit une récession comparable à la pire observée (croissance de −1,5 %, chômage montant à 9,5 %, immobilier −3 % par trimestre) ; le **scénario sévère** va au-delà de tout ce que nos 80 trimestres ont connu (croissance de −3 %, chômage à 11 %, immobilier −6 %).
+Reste à définir les scénarios et à traduire les taux de défaut en pertes. Nous prenons un portefeuille de crédits de **500 M\$** d'encours (EAD) et une perte en cas de défaut (LGD) égale à la moyenne des pertes observées sur nos défauts passés, soit 45,9 % (fichier `recouvrements.csv`, chapitre 1). La perte annuelle attendue est le taux de défaut moyen de l'année multiplié par l'encours et par la LGD. Trois trajectoires de quatre trimestres sont comparées : le **scénario de base** prolonge la moyenne des quatre derniers trimestres (croissance de 1,3 %, chômage de 8,2 %) ; le **scénario adverse** reproduit une récession comparable à la pire observée (croissance de −1,5 %, chômage montant à 9,5 %, immobilier −3 % par trimestre) ; le **scénario sévère** va au-delà de tout ce que nos 80 trimestres ont connu (croissance de −3 %, chômage à 11 %, immobilier −6 %).
 
 | Scénario | Croissance | Chômage (fin) | Immobilier | Taux de défaut moyen | Perte annuelle | En % de l'encours |
 |---|---|---|---|---|---|---|
-| Base | 1,3 % | 8,2 % | -0,2 % | 2,8 % | 6,5 M€ | 1,3 % |
-| Adverse | −1,5 % | 9,5 % | −3,0 % | 11,7 % | 26,8 M€ | 5,4 % |
-| Sévère | −3,0 % | 11,0 % | −6,0 % | 27,0 % | 61,8 M€ | 12,4 % |
+| Base | 1,3 % | 8,2 % | -0,2 % | 2,8 % | 6,5 M\$ | 1,3 % |
+| Adverse | −1,5 % | 9,5 % | −3,0 % | 11,7 % | 26,8 M\$ | 5,4 % |
+| Sévère | −3,0 % | 11,0 % | −6,0 % | 27,0 % | 61,8 M\$ | 12,4 % |
 
 <!--sortie-->
 
-La perte annuelle passe de 6,5 M€ en base à 26,8 M€ en scénario adverse (un facteur 4,1) puis à 61,8 M€ en sévère. Deux remarques s'imposent. D'abord, la **non-linéarité** : une récession de l'ampleur de la pire observée multiplie la perte par 4,1, parce que le logit transforme une somme de petits effets en une explosion du taux. Ensuite, le scénario sévère aboutit à un taux de défaut de 27,0 %, plus du double du maximum jamais observé dans l'échantillon (12,8 %) : le modèle **extrapole** loin de ses données, et son résultat n'a plus la même fiabilité que celui du scénario adverse. Un chiffre de stress est d'autant moins sûr qu'il est extrême, ce que les superviseurs savent et c'est pourquoi les résultats sont toujours présentés avec leurs hypothèses.
+La perte annuelle passe de 6,5 M\$ en base à 26,8 M\$ en scénario adverse (un facteur 4,1) puis à 61,8 M\$ en sévère. Deux remarques s'imposent. D'abord, la **non-linéarité** : une récession de l'ampleur de la pire observée multiplie la perte par 4,1, parce que le logit transforme une somme de petits effets en une explosion du taux. Ensuite, le scénario sévère aboutit à un taux de défaut de 27,0 %, plus du double du maximum jamais observé dans l'échantillon (12,8 %) : le modèle **extrapole** loin de ses données, et son résultat n'a plus la même fiabilité que celui du scénario adverse. Un chiffre de stress est d'autant moins sûr qu'il est extrême, ce que les superviseurs savent et c'est pourquoi les résultats sont toujours présentés avec leurs hypothèses.
 
 Enfin, la perte de crédit n'est qu'une partie du tableau. Un vrai stress test fait aussi varier les **marges d'intérêt**, les **valeurs de garantie** (donc la LGD, qui augmente quand l'immobilier baisse), les **provisions** et le **coût du risque**, puis consolide le tout dans une évolution du **ratio de fonds propres** (chapitre 4). Retenons le principe : on enchaîne *scénario macro → variables de risque → pertes → capital*.
 
@@ -2714,7 +2714,7 @@ La duration seule surestime la baisse (elle ne voit pas que la courbe du prix se
 
 <!--sortie-->
 
-Un choc parallèle est trop simple : les courbes réelles **se déforment** (pentification, aplatissement). Un scénario *historique de taux* applique à la courbe actuelle la déformation observée entre deux dates. Entre les mois 60 et 90 de nos données (le cycle de hausse), les taux ont monté de 120 pb à 3 mois, de 127 pb à 1 an et jusqu'à 177 pb à 30 ans. Appliquée à trois obligations de 10 M€ chacune, cette déformation coûte 2,19 M€ (soit 7,3 % du portefeuille obligataire), contre 1,44 M€ pour un choc parallèle de +100 pb : la forme du choc compte autant que son ampleur.
+Un choc parallèle est trop simple : les courbes réelles **se déforment** (pentification, aplatissement). Un scénario *historique de taux* applique à la courbe actuelle la déformation observée entre deux dates. Entre les mois 60 et 90 de nos données (le cycle de hausse), les taux ont monté de 120 pb à 3 mois, de 127 pb à 1 an et jusqu'à 177 pb à 30 ans. Appliquée à trois obligations de 10 M\$ chacune, cette déformation coûte 2,19 M\$ (soit 7,3 % du portefeuille obligataire), contre 1,44 M\$ pour un choc parallèle de +100 pb : le choc est plus ample, et il l'est surtout sur les maturités longues, les plus sensibles. La forme du choc compte, pas seulement son ampleur.
 
 <!--sortie-->
 
@@ -2724,7 +2724,7 @@ Un choc parallèle est trop simple : les courbes réelles **se déforment** (pen
 
 Un stress test classique part d'un scénario et calcule la perte. Le **stress test inversé** (*reverse stress test*) fait le chemin contraire : il part d'un **résultat inacceptable** (le capital est épuisé, le ratio passe sous le seuil) et cherche *quel scénario y conduit*, puis demande s'il est plausible. L'exercice est salutaire parce qu'il oblige à regarder les vulnérabilités que les scénarios « raisonnables » n'effleurent pas.
 
-Supposons que les fonds propres disponibles pour absorber les pertes de crédit s'élèvent à **25 M€** (5 % de l'encours). Paramétrons une famille de scénarios qui va continûment du scénario de base ($s=0$) au scénario sévère ($s=1$), et cherchons l'intensité $s$ pour laquelle la perte annuelle atteint 25 M€. On trouve $s=$ 56 % de la distance entre base et sévère, ce qui correspond à une croissance de -1,1 % et à un chômage de 9,8 % en fin d'année. Ce scénario est **moins sévère que la récession déjà observée** dans l'échantillon (croissance minimale de -1,6 %, chômage maximal de 10,2 %) : le coussin de 25 M€ ne résisterait pas à une récession plus douce que celle que le portefeuille a déjà connue. C'est une conclusion que ni la VaR ni un scénario « raisonnable » n'auraient fait apparaître.
+Supposons que les fonds propres disponibles pour absorber les pertes de crédit s'élèvent à **25 M\$** (5 % de l'encours). Paramétrons une famille de scénarios qui va continûment du scénario de base ($s=0$) au scénario sévère ($s=1$), et cherchons l'intensité $s$ pour laquelle la perte annuelle atteint 25 M\$. On trouve $s=$ 56 % de la distance entre base et sévère, ce qui correspond à une croissance de -1,1 % et à un chômage de 9,8 % en fin d'année. Aucune de ces deux valeurs ne dépasse **les extrêmes déjà observés** dans l'échantillon (croissance minimale de -1,6 %, chômage maximal de 10,2 %). Ce qui rend le scénario plus dur que la récession passée, c'est sa durée : la croissance reste négative quatre trimestres de suite. Les quatre pires trimestres consécutifs de l'échantillon ont un taux de défaut moyen de 10,0 %, soit une perte de 23,0 M\$ : le coussin de 25 M\$ y aurait résisté de justesse, et une récession à peine plus longue l'épuiserait. C'est une conclusion que ni la VaR ni un scénario « raisonnable » n'auraient fait apparaître.
 
 <!--sortie-->
 
@@ -2738,7 +2738,7 @@ Dernier point, essentiel : la diversification **disparaît quand on en a le plus
 
 <!--sortie-->
 
-La corrélation entre les actions A et les actions B passe de 0,57 à 0,89, celle entre les actions A et l'immobilier de 0,43 à 0,87, alors que celle avec les obligations reste proche de zéro (-0,08 puis 0,01). Mesurons l'effet de diversification par le rapport entre l'écart-type du portefeuille et la somme des écarts-types pondérés des actifs (1 = aucune diversification, 0 = diversification totale) : il vaut 0,70 en jours calmes, mais 0,83 en jours de stress. **La diversification a perdu une part importante de son effet au moment où elle devait servir.** La VaR normale à 99 % vaut 1,33 M€ avec les caractéristiques des jours calmes, 3,63 M€ avec celles des jours de stress : le seul changement de régime multiplie le risque par 2,7.
+La corrélation entre les actions A et les actions B passe de 0,57 à 0,89, celle entre les actions A et l'immobilier de 0,43 à 0,87, alors que celle avec les obligations reste proche de zéro (-0,08 puis 0,01). Mesurons l'effet de diversification par le rapport entre l'écart-type du portefeuille et la somme des écarts-types pondérés des actifs (1 = aucune diversification, 0 = diversification totale) : il vaut 0,70 en jours calmes, mais 0,83 en jours de stress. **La diversification a perdu une part importante de son effet au moment où elle devait servir.** La VaR normale à 99 % vaut 1,33 M\$ avec les caractéristiques des jours calmes, 3,63 M\$ avec celles des jours de stress : le seul changement de régime multiplie le risque par 2,7.
 
 <!--sortie-->
 
@@ -2775,7 +2775,7 @@ On modélise donc séparément la **fréquence** $N$ et la **sévérité** $X$, 
 
 Notre fichier contient 1802 incidents sur dix ans. Leur nombre annuel va de 158 à 214, avec une moyenne de 180,2. Pour une loi de Poisson, la variance égale la moyenne ; ici le rapport variance/moyenne vaut 2,4. L'écart vient surtout d'une **tendance** : le nombre d'incidents croît de 3,1 % par an en moyenne. On garde dans la suite une fréquence constante de 180,2 incidents par an pour ne pas surcharger l'exemple, en sachant qu'une estimation sérieuse la ferait croître.
 
-La **sévérité** est le vrai sujet. La perte nette médiane est de 2 358 €, la moyenne de 14 238 € : la moyenne vaut plusieurs fois la médiane, signe d'une queue lourde. Le plus gros incident a coûté 1,8 M€. Un seul modèle ne s'ajuste pas bien à l'ensemble : on coupe en deux. Le **corps** (pertes inférieures à 100 000 €) est ajusté par une loi log-normale. La **queue** (les 53 incidents au-delà de 100 000 €, soit 2,9 % des cas) est ajustée par une **loi de Pareto généralisée** (GPD), que la théorie des valeurs extrêmes (volume II, section 6.5) désigne comme la loi limite des excès au-dessus d'un seuil élevé. Son paramètre $\xi$ décide de tout : il mesure l'épaisseur de la queue. Si $\xi<1$ la perte moyenne est finie ; si $\xi\ge1$, la moyenne **n'existe pas** (infinie), et plus on collecte de données, plus la moyenne observée grossit.
+La **sévérité** est le vrai sujet. La perte nette médiane est de 2 358 \$, la moyenne de 14 238 \$ : la moyenne vaut plusieurs fois la médiane, signe d'une queue lourde. Le plus gros incident a coûté 1,8 M\$. Un seul modèle ne s'ajuste pas bien à l'ensemble : on coupe en deux. Le **corps** (pertes inférieures à 100 000 \$) est ajusté par une loi log-normale. La **queue** (les 53 incidents au-delà de 100 000 \$, soit 2,9 % des cas) est ajustée par une **loi de Pareto généralisée** (GPD), que la théorie des valeurs extrêmes (volume II, section 6.5) désigne comme la loi limite des excès au-dessus d'un seuil élevé. Son paramètre $\xi$ décide de tout : il mesure l'épaisseur de la queue. Si $\xi<1$ la perte moyenne est finie ; si $\xi\ge1$, la moyenne **n'existe pas** (infinie), et plus on collecte de données, plus la moyenne observée grossit.
 
 ```python
 from scipy import stats
@@ -2792,7 +2792,7 @@ print(len(exces), round(xi, 2), round(echelle))
 
 <!--sortie-->
 
-On lit $\hat\xi$ = 0,99 pour une échelle de 58 k€, avec seulement 53 observations. Un $\hat\xi$ proche de 1 signifie une queue extrêmement lourde ; mais **53 points ne permettent pas de trancher** : nous mesurerons plus bas l'incertitude de cette estimation. Notons aussi une subtilité de méthode : les pertes **nettes** (après récupérations, assurances) sont 5,7 % plus faibles que les pertes **brutes** (annuel : 2,57 M€ nets contre 2,72 M€ bruts). Selon les approches, on modélise les pertes brutes ou nettes ; la différence reflète ce que l'assurance et les recours couvrent, qui n'est jamais garanti à l'avance.
+On lit $\hat\xi$ = 0,99 pour une échelle de 58 k\$, avec seulement 53 observations. Un $\hat\xi$ proche de 1 signifie une queue extrêmement lourde ; mais **53 points ne permettent pas de trancher** : nous mesurerons plus bas l'incertitude de cette estimation. Notons aussi une subtilité de méthode : les pertes **nettes** (après récupérations, assurances) sont 5,7 % plus faibles que les pertes **brutes** (annuel : 2,57 M\$ nets contre 2,72 M\$ bruts). Selon les approches, on modélise les pertes brutes ou nettes ; la différence reflète ce que l'assurance et les recours couvrent, qui n'est jamais garanti à l'avance.
 
 ### 3.3.3 La perte agrégée et l'instabilité du 99,9 %
 
@@ -2800,20 +2800,20 @@ On simule 20 000 années : pour chacune, on tire le nombre d'incidents (loi de P
 
 | Graine | Perte annuelle moyenne | VaR 99 % | VaR 99,9 % |
 |---|---|---|---|
-| 1 | 10,6 M€ | 32 M€ | 264 M€ |
-| 2 | 4,8 M€ | 29 M€ | 206 M€ |
-| 3 | 6,6 M€ | 33 M€ | 365 M€ |
-| *Observé sur dix ans* | *2,57 M€* | *max annuel 6,7 M€* | |
+| 1 | 10,6 M\$ | 32 M\$ | 264 M\$ |
+| 2 | 4,8 M\$ | 29 M\$ | 206 M\$ |
+| 3 | 6,6 M\$ | 33 M\$ | 365 M\$ |
+| *Observé sur dix ans* | *2,57 M\$* | *max annuel 6,7 M\$* | |
 
-Trois enseignements, du plus anodin au plus grave. **La VaR à 99 %** est assez stable d'une graine à l'autre (29 à 33 M€) mais reste très supérieure au pire exercice observé en dix ans (6,7 M€) : un modèle ajusté sur dix ans ne peut pas être contredit par dix ans de données au niveau 99 %. **La perte moyenne simulée** est de l'ordre de 5 à 11 M€ selon la graine, contre 2,57 M€ observés : avec $\hat\xi$ proche de 1, la moyenne est instable parce qu'une seule perte colossale fait basculer l'année. **La VaR à 99,9 %** varie de 206 à 365 M€ selon la graine : un facteur 1,8 entre la plus petite et la plus grande, sans que rien n'ait changé que le générateur aléatoire. Ce n'est pas un défaut de la simulation (on a déjà 20 000 années) : c'est la signature d'une queue à variance infinie.
+Trois enseignements, du plus anodin au plus grave. **La VaR à 99 %** est assez stable d'une graine à l'autre (29 à 33 M\$) mais reste très supérieure au pire exercice observé en dix ans (6,7 M\$) : un modèle ajusté sur dix ans ne peut pas être contredit par dix ans de données au niveau 99 %. **La perte moyenne simulée** est de l'ordre de 5 à 11 M\$ selon la graine, contre 2,57 M\$ observés : avec $\hat\xi$ proche de 1, la moyenne est instable parce qu'une seule perte colossale fait basculer l'année. **La VaR à 99,9 %** varie de 206 à 365 M\$ selon la graine : un facteur 1,8 entre la plus petite et la plus grande, sans que rien n'ait changé que le générateur aléatoire. Ce n'est pas un défaut de la simulation (on a déjà 20 000 années) : c'est la signature d'une queue à variance infinie.
 
-Reste l'incertitude sur le **paramètre** lui-même. Rééchantillonnons les 1802 incidents avec remise, ré-ajustons la GPD et recalculons la VaR à 99,9 % (100 rééchantillons, 5 000 années simulées chacun). Le paramètre $\hat\xi$ varie de 0,49 à 1,55 (intervalle à 95 %) et dépasse 1 dans 31 % des cas ; la VaR à 99,9 % médiane vaut 179 M€, et sa borne basse 10 M€. **La borne haute n'a aucun sens économique** (plusieurs milliards d'euros) : quand $\hat\xi$ dépasse 1, le modèle prédit des pertes qu'aucune institution ne subirait sans disparaître.
+Reste l'incertitude sur le **paramètre** lui-même. Rééchantillonnons les 1802 incidents avec remise, ré-ajustons la GPD et recalculons la VaR à 99,9 % (100 rééchantillons, 5 000 années simulées chacun). Le paramètre $\hat\xi$ varie de 0,49 à 1,55 (intervalle à 95 %) et dépasse 1 dans 31 % des cas ; la VaR à 99,9 % médiane vaut 179 M\$, et sa borne basse 10 M\$. **La borne haute n'a aucun sens économique** (plusieurs milliards de dollars) : quand $\hat\xi$ dépasse 1, le modèle prédit des pertes qu'aucune institution ne subirait sans disparaître.
 
-![À gauche : probabilité qu'un incident dépasse un montant (échelles logarithmiques), observée (points) et ajustée par la GPD au-delà de 100 000 € (trait). À droite : VaR à 99,9 % (échelle logarithmique) pour 100 rééchantillonnages des données ; le trait vertical marque le pire exercice annuel observé en dix ans.](figures/ch03-operationnel.png)
+![À gauche : probabilité qu'un incident dépasse un montant (échelles logarithmiques), observée (points) et ajustée par la GPD au-delà de 100 000 \$ (trait). À droite : VaR à 99,9 % (échelle logarithmique) pour 100 rééchantillonnages des données ; le trait vertical marque le pire exercice annuel observé en dix ans.](figures/ch03-operationnel.png)
 
 <!--sortie-->
 
-> ⚠️ **Piège.** Une VaR à 99,9 % calculée sur dix ans de données opérationnelles est une extrapolation à *mille* ans. Elle exige une queue modélisée, un seuil choisi, un paramètre estimé sur quelques dizaines de points : chacun de ces choix peut multiplier le résultat par dix. Les praticiens bornent donc les pertes (une perte maximale plausible par événement), combinent les données internes avec des données externes et des **scénarios d'experts**, et présentent le chiffre avec sa plage d'incertitude. Avec un plafond de 50 M€ par incident, la VaR à 99,9 % du même modèle tombe à 55 M€ : le plafond *est* l'hypothèse qui décide.
+> ⚠️ **Piège.** Une VaR à 99,9 % calculée sur dix ans de données opérationnelles est une extrapolation à *mille* ans. Elle exige une queue modélisée, un seuil choisi, un paramètre estimé sur quelques dizaines de points : chacun de ces choix peut multiplier le résultat par dix. Les praticiens bornent donc les pertes (une perte maximale plausible par événement), combinent les données internes avec des données externes et des **scénarios d'experts**, et présentent le chiffre avec sa plage d'incertitude. Avec un plafond de 50 M\$ par incident, la VaR à 99,9 % du même modèle tombe à 55 M\$ : le plafond *est* l'hypothèse qui décide.
 
 <!--sortie-->
 
@@ -2849,13 +2849,13 @@ Les obligations pèsent 30 % du portefeuille et ne contribuent presque pas au ri
 
 Le **risque de liquidité** est le risque de ne pas pouvoir honorer ses engagements à temps, même en étant solvable. Une banque finance des crédits à long terme avec des dépôts à vue : la **transformation d'échéances** est son métier et sa fragilité. On distingue le risque de **liquidité de financement** (les prêteurs ne renouvellent plus) et de **liquidité de marché** (on ne peut vendre un actif qu'avec une forte décote).
 
-Un exemple chiffré. Une banque fictive a le bilan suivant (en M€) : à l'actif, 60 de réserves auprès de la banque centrale, 90 de titres publics, 700 de crédits, 50 d'autres actifs ; au passif, 540 de dépôts de particuliers, 220 de financements de marché à court terme, 80 de dettes longues, 60 de fonds propres. Un **ratio de liquidité simplifié** compare le coussin d'actifs liquides aux sorties de trésorerie sur trente jours dans un scénario de stress : $\text{ratio}=\dfrac{\text{actifs liquides de haute qualité}}{\text{sorties nettes à 30 jours}}$. (Les ratios réglementaires existent sous cette forme avec des taux de retrait et des décotes fixés par les textes ; les valeurs ci-dessous sont **illustratives**.)
+Un exemple chiffré. Une banque fictive a le bilan suivant (en M\$) : à l'actif, 60 de réserves auprès de la banque centrale, 90 de titres publics, 700 de crédits, 50 d'autres actifs ; au passif, 540 de dépôts de particuliers, 220 de financements de marché à court terme, 80 de dettes longues, 60 de fonds propres. Un **ratio de liquidité simplifié** compare le coussin d'actifs liquides aux sorties de trésorerie sur trente jours dans un scénario de stress : $\text{ratio}=\dfrac{\text{actifs liquides de haute qualité}}{\text{sorties nettes à 30 jours}}$. (Les ratios réglementaires existent sous cette forme avec des taux de retrait et des décotes fixés par les textes ; les valeurs ci-dessous sont **illustratives**.)
 
-- **Coussin** : 60 de réserves plus 90 de titres publics avec une décote de 10 % en cas de vente, soit 141 M€.
-- **Scénario modéré** : 8 % des dépôts de particuliers et 40 % des financements de marché partent. Les sorties valent $540\times8\,\%+220\times40\,\%=131,2$ M€, le ratio 107 % : le coussin couvre tout juste.
-- **Scénario sévère** : 15 % et 70 %. Les sorties atteignent 235 M€ et le ratio tombe à 60 % : il faudrait vendre des crédits (invendables en trente jours) ou s'adresser à la banque centrale.
+- **Coussin** : 60 de réserves plus 90 de titres publics avec une décote de 10 % en cas de vente, soit 141 M\$.
+- **Scénario modéré** : 8 % des dépôts de particuliers et 40 % des financements de marché partent. Les sorties valent $540\times8\,\%+220\times40\,\%=$ 131,2 M\$, le ratio 107 % : le coussin couvre tout juste.
+- **Scénario sévère** : 15 % et 70 %. Les sorties atteignent 235 M\$ et le ratio tombe à 60 % : il faudrait vendre des crédits (invendables en trente jours) ou s'adresser à la banque centrale.
 
-Le raisonnement inversé s'applique encore : si une même fraction $f$ de tous les financements instables ($540+220=760$ M€) s'enfuyait, le coussin serait épuisé pour $f=141/760=18,6$ %. Ce chiffre dit **à quelle vitesse la confiance peut disparaître** avant que la banque ne puisse plus payer : une banque parfaitement solvable peut ainsi faire faillite par manque de liquidité, ce que la VaR de marché ne voit pas.
+Le raisonnement inversé s'applique encore : si une même fraction $f$ de tous les financements instables ($540+220=760$ M\$) s'enfuyait, le coussin serait épuisé pour $f=141/760=$ 18,6 %. Ce chiffre dit **à quelle vitesse la confiance peut disparaître** avant que la banque ne puisse plus payer : une banque parfaitement solvable peut ainsi faire faillite par manque de liquidité, ce que la VaR de marché ne voit pas.
 
 <!--sortie-->
 
@@ -2874,12 +2874,12 @@ Le raisonnement inversé s'applique encore : si une même fraction $f$ de tous l
 
 Un **backtest** compare, jour après jour, la VaR prévue à la perte réalisée. À la date $t$, on connaît la prévision $\mathrm{VaR}_t$ (calculée avec l'information de la veille) et l'on observe la perte $L_t$. Le **dépassement** (*exception* ou *violation*) est l'indicateur $I_t=\mathbf 1\{L_t>\mathrm{VaR}_t\}$. Si le modèle est bon au niveau $\alpha$, la suite des $I_t$ doit avoir deux propriétés :
 
-1. **La couverture inconditionnelle** : la probabilité d'un dépassement est $p=1-\alpha$ (1 % pour une VaR à 99 %). Sur $n$ jours, le nombre de dépassements suit une loi binomiale de paramètres $n$ et $p$.
+1. **La couverture inconditionnelle** : la probabilité d'un dépassement est $p=1-\alpha$ (1 % pour une VaR à 99 %). Si les dépassements sont en outre indépendants, leur nombre sur $n$ jours suit une loi binomiale de paramètres $n$ et $p$.
 2. **L'indépendance** : un dépassement aujourd'hui ne rend pas un dépassement demain plus probable. Des dépassements **groupés** signalent un modèle qui réagit trop lentement aux changements de régime : même si leur nombre total est correct, ils tombent justement les jours où il aurait fallu être prudent.
 
 Les deux tests qui suivent vérifient chacune de ces propriétés. L'ensemble est la **couverture conditionnelle**.
 
-> 💡 **Intuition.** Ce n'est pas un test sur l'ampleur des pertes mais sur la **fréquence et la répartition des surprises**. Une VaR peut passer parfaitement le backtest et être inutile : celle qui annonce toujours une perte immense dépasse rarement, mais coûte du capital pour rien. Le backtest mesure l'honnêteté, pas l'utilité.
+> 💡 **Intuition.** Ce n'est pas un test sur l'ampleur des pertes mais sur la **fréquence et la répartition des surprises**. Une VaR peut n'être presque jamais dépassée et être inutile : celle qui annonce toujours une perte immense coûte du capital pour rien. Le backtest mesure l'honnêteté, pas l'utilité.
 
 ### 3.4.2 Le test de Kupiec
 
@@ -2899,10 +2899,10 @@ Le test d'**indépendance** de Christoffersen regarde les enchaînements : aprè
 
 ### 3.4.4 Le backtest de quatre méthodes
 
-Passons à des données. À chaque jour à partir du 1 001ᵉ, quatre méthodes prévoient la VaR à 99 % du lendemain : la **historique** (fenêtre de 500 jours), la **normale** (moyenne et écart-type de la même fenêtre), l'**EWMA** ($\lambda=0{,}94$) et le **GARCH-Student** (paramètres réestimés tous les 250 jours sur les 1 000 derniers jours). Les 3 000 jours de test donnent, pour chaque méthode, le nombre de dépassements (1 % attendu, soit 30), les probabilités critiques des deux tests, la fréquence de dépassement par régime (invisible à l'analyste mais connue du simulateur) et la **perte d'étalonnage** moyenne (voir plus bas).
+Passons à des données. À chaque jour à partir du 1 001ᵉ, quatre méthodes prévoient la VaR à 99 % du lendemain : la **historique** (fenêtre de 500 jours), la **normale** (moyenne et écart-type de la même fenêtre), l'**EWMA** ($\lambda=0{,}94$) et le **GARCH-Student** (paramètres réestimés tous les 250 jours sur les 1 000 derniers jours). Les 3 000 jours de test donnent, pour chaque méthode, le nombre de dépassements (1 % attendu, soit 30), les probabilités critiques des deux tests, la fréquence de dépassement par régime (invisible à l'analyste mais connue du simulateur) et la **perte d'étalonnage** moyenne (*pinball loss*, multipliée par 100 dans le tableau) : elle note la prévision d'un quantile, et plus elle est faible, meilleure est la prévision.
 
-| Méthode | Dépassements | Fréquence | Kupiec (p) | Christoffersen (p) | Fréquence en calme | Fréquence en stress | Perte d'étalonnage |
-|---|---|---|---|---|---|---|---|
+| Méthode | Dépassements | Taux | Kupiec (p) | Christoffersen (p) | Taux en calme | Taux en stress | Perte d'étalonnage |
+|-----------------|--------------|---------|----------|----------------|----------|----------|-------------|
 | Historique (500 j) | 44 | 1,47 % | 0,016 | 0,029 | 0,7 % | 9,8 % | 3,25 |
 | Normale (500 j) | 62 | 2,07 % | < 0,001 | 0,184 | 1,1 % | 12,1 % | 3,20 |
 | EWMA | 56 | 1,87 % | < 0,001 | 0,144 | 1,6 % | 4,5 % | 2,59 |
@@ -2910,7 +2910,7 @@ Passons à des données. À chaque jour à partir du 1 001ᵉ, quatre méthodes 
 
 ![Perte quotidienne du portefeuille (points gris), VaR à 99 % de la méthode historique (orange) et du GARCH-Student (bleu), avec les dépassements de chaque méthode marqués (croix) sur les 3 000 jours de test. Les bandes grisées sont les périodes de stress.](figures/ch03-backtest.png)
 
-La lecture est instructive. La méthode **normale** et l'**EWMA** dépassent nettement trop souvent (62 et 56 dépassements pour 30 attendus) : le test de Kupiec les rejette sans hésitation. La méthode **historique** est plus proche mais encore rejetée (44 dépassements, probabilité critique de Kupiec 0,016) et elle dépasse presque 15 fois plus souvent en stress qu'en calme. Le **GARCH-Student** est la seule des quatre dont la fréquence globale (1,20 %) est compatible avec 1 % au sens du test (probabilité critique de 0,286), et c'est aussi celle dont la perte d'étalonnage est la plus faible. Mais regardons la colonne du stress : même le meilleur modèle dépasse **3,8 %** du temps en régime de stress (au lieu de 1 %). Les dépassements du GARCH se concentrent dans les basculements : le modèle suit la volatilité, il ne **prévoit** pas qu'elle va changer.
+La lecture est instructive. La méthode **normale** et l'**EWMA** dépassent nettement trop souvent (62 et 56 dépassements pour 30 attendus) : le test de Kupiec les rejette sans hésitation. La méthode **historique** est plus proche mais encore rejetée (44 dépassements, probabilité critique de Kupiec 0,016) et elle dépasse presque 15 fois plus souvent en stress qu'en calme. Le **GARCH-Student** est la seule des quatre dont la fréquence globale (1,20 %) est compatible avec 1 % au sens du test (probabilité critique de 0,286), et c'est aussi celle dont la perte d'étalonnage est la plus faible. Mais regardons la colonne du stress : même le meilleur modèle dépasse **3,8 %** du temps en régime de stress (au lieu de 1 %). En stress, la majorité des dépassements du GARCH tombent au début des épisodes : le modèle suit la volatilité, il ne **prévoit** pas qu'elle va changer.
 
 Quant à l'indépendance, aucune méthode n'est rejetée au seuil de 1 % ; la méthode historique l'est à 5 % (probabilité critique de 0,029) : ses dépassements arrivent en grappes, comme on pouvait s'y attendre d'une fenêtre qui oublie lentement la volatilité récente.
 
@@ -2930,7 +2930,7 @@ Un test statistique a un **niveau** (la probabilité de rejeter à tort un bon m
 | 1 000 jours | 34 % | 78 % |
 | 3 000 jours | 69 % | 99 % |
 
-Sur un an, un modèle dont la fréquence réelle de dépassement est le **double** de celle annoncée n'est détecté que 24 fois sur 100. Même après trois ans de données, une fréquence de 1,5 % n'est repérée qu'environ 69 fois sur 100. **Un backtest de 250 jours ne distingue presque rien** : c'est la raison pour laquelle les cadres prudentiels se contentent de seuils larges (le « feu tricolore » ci-dessous) et pourquoi un modèle ne se valide pas sur le seul backtest.
+Sur un an, un modèle dont la fréquence réelle de dépassement est le **double** de celle annoncée n'est détecté que 24 fois sur 100. Même après 3 000 jours, soit une douzaine d'années, une fréquence de 1,5 % n'est repérée qu'environ 69 fois sur 100. **Un backtest de 250 jours ne distingue presque rien** : c'est la raison pour laquelle les cadres prudentiels se contentent de seuils larges (le « feu tricolore » ci-dessous) et pourquoi un modèle ne se valide pas sur le seul backtest.
 
 <!--sortie-->
 
@@ -2940,7 +2940,7 @@ Plutôt que de tester, on peut **classer**. La zone dans laquelle tombe le nombr
 
 | Dépassements sur 250 jours | 0 | 2 | 4 | 5 | 7 | 9 | 10 |
 |---|---|---|---|---|---|---|---|
-| Probabilité cumulée | 8,11 | 54,32 | 89,22 | 95,88 | 99,60 | 99,97 | 99,99 |
+| Probabilité cumulée (%) | 8,11 | 54,32 | 89,22 | 95,88 | 99,60 | 99,97 | 99,99 |
 | Zone | verte | verte | verte | orange | orange | orange | rouge |
 
 Dans le cadre réglementaire de marché de la fin des années 1990, la zone orange ou rouge entraîne une majoration du facteur multiplicatif appliqué à la VaR pour déterminer le capital (de quelques dixièmes à un point entier, valeurs **à vérifier dans les textes en vigueur**). Sur les 250 derniers jours de notre échantillon, la VaR historique a connu 2 dépassements et la VaR GARCH 4 : toutes deux en zone verte, alors que la VaR historique a été rejetée par le test de Kupiec sur les 3 000 jours. **Sur la fenêtre d'un an, rien ne distingue le bon modèle du mauvais.**
@@ -2951,7 +2951,7 @@ Dans le cadre réglementaire de marché de la fin des années 1990, la zone oran
 
 Un backtest de VaR ne regarde que la **fréquence** des dépassements ; il ignore leur **ampleur**. Or l'ES a pour rôle de dire de combien on dépasse. Contrôler une ES est plus difficile que contrôler une VaR : il y a peu de dépassements (30 attendus sur 3 000 jours), et la grandeur à comparer est une moyenne conditionnelle. Plusieurs tests existent (le principe est dû, entre autres, à Acerbi et Székely) ; nous nous contentons ici d'un **contrôle de bon sens** : sur les jours où la VaR est dépassée, comparer la perte **moyenne réalisée** à l'ES **moyenne prévue** ces jours-là.
 
-| Méthode | ES prévue les jours de dépassement (M€) | Perte moyenne réalisée (M€) | Écart |
+| Méthode | ES prévue les jours de dépassement (M\$) | Perte moyenne réalisée (M\$) | Écart |
 |---|---|---|---|
 | Historique | 2,22 | 2,49 | 11 % |
 | Normale | 1,69 | 2,24 | 25 % |
@@ -2971,8 +2971,8 @@ Le backtest n'est qu'une pièce de la **validation**, c'est-à-dire de l'évalua
 | Question | Ce que l'on vérifie | Exemple dans ce chapitre |
 |---|---|---|
 | **Le concept est-il solide ?** | Les hypothèses sont-elles défendables, la théorie adaptée à l'usage ? | La normalité est-elle raisonnable pour un portefeuille dont le kurtosis vaut 20,3 ? |
-| **Les données sont-elles fiables ?** | Qualité, représentativité, période d'estimation | Une fenêtre calme sous-estime la VaR ; un seul épisode de stress dans l'échantillon |
-| **L'implémentation est-elle correcte ?** | Le code fait-il ce que la documentation annonce ? On réexécute indépendamment. | Convention de signe, définition du quantile (rang $\lceil\alpha n\rceil$), unité (M€) |
+| **Les données sont-elles fiables ?** | Qualité, représentativité, période d'estimation | Une fenêtre calme sous-estime la VaR ; une seule récession dans les données macroéconomiques (3.2.4) |
+| **L'implémentation est-elle correcte ?** | Le code fait-il ce que la documentation annonce ? On réexécute indépendamment. | Convention de signe, définition du quantile (rang $\lceil\alpha n\rceil$), unité (M\$) |
 | **Les résultats tiennent-ils ?** | Backtest, comparaison à un modèle concurrent (*challenger*), analyse de sensibilité | Le tableau de 3.4.4, la puissance de 3.4.5 |
 | **L'usage est-il encadré ?** | Domaine de validité, limites, plan de surveillance, revue périodique | Les chiffres au-delà de 99 % sont des extrapolations (3.1.9, 3.3.3) |
 
@@ -2980,7 +2980,7 @@ Une validation conclut par un **niveau de confiance** et des **limitations** ou 
 
 ### 3.4.9 Le risque de modèle
 
-Tout modèle simplifie, donc se trompe. Le **risque de modèle** est le risque de pertes ou de mauvaises décisions dues à l'utilisation d'un modèle erroné ou mal utilisé. Ce chapitre en a offert quatre visages. **La spécification** : avec les mêmes données, les quatre méthodes donnent des VaR à 99 % moyennes qui diffèrent de 30 % entre la plus basse et la plus haute. **L'estimation** : un chiffre de queue vient avec un intervalle de confiance large (3.1.9), et un paramètre comme $\xi$ peut faire basculer la conclusion (3.3.3). **L'implémentation** : un signe inversé, une unité confondue, une fenêtre mal alignée donnent un chiffre faux mais plausible. **L'usage** : un modèle de défaut estimé sur des périodes calmes utilisé pour un scénario sévère (3.2.4).
+Tout modèle simplifie, donc se trompe. Le **risque de modèle** est le risque de pertes ou de mauvaises décisions dues à l'utilisation d'un modèle erroné ou mal utilisé. Ce chapitre en a offert quatre visages. **La spécification** : avec les mêmes données, les quatre méthodes donnent des VaR à 99 % moyennes qui diffèrent de 30 % entre la plus basse et la plus haute (écart rapporté à leur moyenne). **L'estimation** : un chiffre de queue vient avec un intervalle de confiance large (3.1.9), et un paramètre comme $\xi$ peut faire basculer la conclusion (3.3.3). **L'implémentation** : un signe inversé, une unité confondue, une fenêtre mal alignée donnent un chiffre faux mais plausible. **L'usage** : un modèle de défaut estimé sur des périodes calmes utilisé pour un scénario sévère (3.2.4).
 
 On ne supprime pas le risque de modèle, on le **gère** : par un **inventaire** de tous les modèles avec leur propriétaire, leur finalité et leur niveau d'importance ; par une validation plus approfondie pour les modèles à fort enjeu ; par des modèles **concurrents** (si deux modèles raisonnables divergent, l'écart est une mesure du risque de modèle) ; par des **marges de prudence** explicites ; et par une documentation qui permet à un tiers de refaire le calcul. La première défense contre le risque de modèle reste la lucidité : **un chiffre de risque est toujours conditionnel à un modèle**.
 
@@ -3003,16 +3003,16 @@ Vous savez maintenant :
 - (en option) **chiffrer** un risque opérationnel par fréquence × sévérité, reconnaître l'instabilité d'un quantile à 99,9 %, **allouer** le risque d'un portefeuille (contributions d'Euler), et lire un **coussin de liquidité** ;
 - (en option) **backtester** une VaR (Kupiec, Christoffersen, feu tricolore), connaître la faible puissance de ces tests, contrôler grossièrement une ES, et situer le backtest dans la **validation** et le **risque de modèle**.
 
-Le tableau suivant résume **ce que nous avons mesuré** sur les données simulées de ce chapitre, portefeuille de 100 M€ :
+Le tableau suivant résume **ce que nous avons mesuré** sur les données simulées de ce chapitre, portefeuille de 100 M\$ :
 
 | Question | Résultat | Ce qu'il faut en retenir |
 |---|---|---|
-| VaR à 99 % sur un jour | historique 2,04 M€ ; normale 1,59 M€ ; ES historique 2,94 M€ | la loi normale sous-estime la queue ; l'ES est 1,44 fois la VaR |
+| VaR à 99 % sur un jour | historique 2,04 M\$ ; normale 1,59 M\$ ; ES historique 2,94 M\$ | la loi normale sous-estime la queue ; l'ES est 1,44 fois la VaR |
 | Fréquence de dépassement en stress (méthodes figées) | historique 10,4 %, normale 12,8 % | le jour où l'on a besoin de la VaR, elle est fausse d'un facteur dix |
 | Diversification | corrélation actions A–B 0,57 (calme) puis 0,89 (stress) | elle s'érode quand on en a le plus besoin |
-| Scénario macro adverse | perte de crédit de 26,8 M€ contre 6,5 M€ en base | un facteur 4,1 pour une récession déjà observée |
-| Stress inversé | coussin de 25 M€ épuisé par une croissance de -1,1 % | moins sévère que la pire récession de l'échantillon |
-| Opérationnel (➕) | VaR à 99,9 % de 206 à 365 M€ selon la graine | une queue à $\xi$ proche de 1 rend l'extrême instable |
+| Scénario macro adverse | perte de crédit de 26,8 M\$ contre 6,5 M\$ en base | un facteur 4,1 pour une récession comparable à celle déjà observée |
+| Stress inversé | coussin de 25 M\$ épuisé par une croissance de -1,1 % | à peine plus dur que la pire récession de l'échantillon (23,0 M\$ de perte) |
+| Opérationnel (➕) | VaR à 99,9 % de 206 à 365 M\$ selon la graine | une queue à $\xi$ proche de 1 rend l'extrême instable |
 | Backtest (➕) | seul le GARCH-Student passe Kupiec (36 dépassements pour 30 attendus) | encore 3,8 % de dépassements en stress |
 
 Le fil conducteur du chapitre tient en une phrase : **un nombre de risque est une réponse conditionnelle**, à un niveau, à un horizon, à une méthode, à une période d'estimation, et il vient avec une incertitude qu'il faut lui rattacher. La VaR décrit les jours ordinaires, le stress test les jours qui ne le sont pas, le backtest vérifie que le modèle tient, la validation demande si l'on peut s'y fier ; **aucune de ces quatre démarches ne suffit seule**.
@@ -3070,7 +3070,7 @@ Pour fixer ce matelas, il faut distinguer **deux sortes de pertes**.
 
 > 💡 **Perte attendue, perte inattendue.** Sur un portefeuille de prêts, une partie de la perte est **prévisible** : si 2 % des prêts font défaut chaque année en moyenne, ce coût est un **coût normal du métier**, que la banque facture dans le taux d'intérêt et met en **provision**. C'est la **perte attendue** (*expected loss*, EL). Une année exceptionnelle fait bien pire que la moyenne : l'écart entre la perte de cette année-là et la perte attendue est la **perte inattendue** (*unexpected loss*, UL). Les provisions couvrent l'EL ; **le capital couvre l'UL**, jusqu'à un niveau de confiance fixé.
 
-Un exemple à la main. Une banque détient 1 000 prêts de 1 000 € chacun. Chaque prêt a une probabilité de défaut de 2 % sur l'année, et en cas de défaut on perd en moyenne 50 % de l'exposition. La perte attendue est $1\,000 \times 1\,000 \times 0{,}02 \times 0{,}5 = 10\,000$ €. Mais si l'économie se retourne et que 4 % des prêts font défaut, la perte est de $1\,000 \times 1\,000 \times 0{,}04 \times 0{,}5 = 20\,000$ €. L'excédent de 10 000 € ne peut pas être facturé a posteriori : il faut **l'avoir déjà en réserve**. Le régulateur demande combien : « le capital qui suffit dans 999 années sur 1 000 », ce qui est un quantile de la distribution des pertes, exactement l'objet de la section 3.1. Le capital réglementaire des banques est ainsi une **valeur en risque à 99,9 % sur un an, moins la perte attendue**.
+Un exemple à la main. Une banque détient 1 000 prêts de 1 000 \$ chacun. Chaque prêt a une probabilité de défaut de 2 % sur l'année, et en cas de défaut on perd en moyenne 50 % de l'exposition. La perte attendue est $1\,000 \times 1\,000 \times 0{,}02 \times 0{,}5 = 10\,000$ \$. Mais si l'économie se retourne et que 4 % des prêts font défaut, la perte est de $1\,000 \times 1\,000 \times 0{,}04 \times 0{,}5 = 20\,000$ \$. L'excédent de 10 000 \$ ne peut pas être facturé a posteriori : il faut **l'avoir déjà en réserve**. Le régulateur demande combien : « le capital qui suffit dans 999 années sur 1 000 », ce qui est un quantile de la distribution des pertes, exactement l'objet de la section 3.1. Le capital réglementaire des banques est ainsi une **valeur en risque à 99,9 % sur un an, moins la perte attendue**.
 
 ### 4.1.2 Les trois piliers et les ratios
 
@@ -3093,11 +3093,11 @@ L'exigence se mesure par un **ratio** : fonds propres divisés par **actifs pond
 | Ratio de liquidité à 30 jours (LCR) | au moins 100 % (actifs liquides / sorties nettes de trésorerie sur 30 jours de stress) | survivre un mois de panique |
 | Ratio de financement stable (NSFR) | au moins 100 % (financement stable disponible / requis) | ne pas financer du long avec du court |
 
-Avec le coussin de conservation, la banque doit donc viser un CET1 d'au moins $4{,}5 + 2{,}5 = 7$ % de ses RWA, et un total d'au moins $8 + 2{,}5 = 10{,}5$ %. Pour 100 M€ de RWA, cela fait 10,5 M€ de fonds propres. Tout le travail du modélisateur est donc de **calculer le dénominateur**, les RWA, et de montrer que ce calcul est juste.
+Avec le coussin de conservation, la banque doit donc viser un CET1 d'au moins $4{,}5 + 2{,}5 = 7$ % de ses RWA, et un total d'au moins $8 + 2{,}5 = 10{,}5$ %. Pour 100 M\$ de RWA, cela fait 10,5 M\$ de fonds propres. Tout le travail du modélisateur est donc de **calculer le dénominateur**, les RWA, et de montrer que ce calcul est juste.
 
 ### 4.1.3 Les actifs pondérés par le risque
 
-Une créance de 100 € n'a pas le même risque selon l'emprunteur. Le cadre multiplie l'exposition par un **poids de risque** pour obtenir les RWA. Deux familles de méthodes coexistent.
+Une créance de 100 \$ n'a pas le même risque selon l'emprunteur. Le cadre multiplie l'exposition par un **poids de risque** pour obtenir les RWA. Deux familles de méthodes coexistent.
 
 **L'approche standard.** Les poids sont fixés par le texte, par catégorie d'exposition : par exemple un poids de **75 %** pour la clientèle de détail (valeur d'ordre de grandeur dans l'approche standard historique), 100 % pour une entreprise non notée, un poids plus faible pour l'immobilier résidentiel bien garanti. C'est simple, comparable d'une banque à l'autre, mais **insensible au profil réel du portefeuille** : un prêt à très faible risque et un prêt à haut risque de la même catégorie pèsent autant.
 
@@ -3147,32 +3147,32 @@ La simulation donne un quantile de 0,182 contre 0,180 par la formule : l'écart 
 Reprenons les 20 000 prêts à la consommation du chapitre 1 (une moitié de l'échantillon, sur laquelle une régression logistique estimée sur l'autre moitié a prédit une PD par prêt). L'exposition au défaut est prise à 70 % du montant initial (un encours moyen), et la LGD est la moyenne des pertes réalisées de `recouvrements.csv`, soit 46 %. Un seul appel calcule le capital de chaque prêt :
 
 ```python
-pf["k"] = k_detail(pf["pd"], LGD)             # capital par euro d'exposition, formule « autres expositions de détail »
+pf["k"] = k_detail(pf["pd"], LGD)             # capital par dollar d'exposition, formule « autres expositions de détail »
 pf["rwa"] = 12.5 * pf["k"] * pf["ead"]        # actifs pondérés par le risque
 ```
 
-Le portefeuille compte 135,5 M€ d'exposition, pour une PD moyenne de 5,8 %. Voici ce que disent les trois mesures.
+Le portefeuille compte 135,5 M\$ d'exposition, pour une PD moyenne de 5,8 %. Voici ce que disent les trois mesures.
 
 ```text
-exposition au défaut (M€)            : 135.5
-perte attendue EL (M€ | % EAD)       : 4.47 | 3.3
-perte réellement subie (M€)          : 4.3
-capital IRB K x EAD (M€ | % EAD)     : 7.44 | 5.49
-RWA IRB (M€ | poids moyen)           : 93.0 | 68.6 %
-RWA standard à 75 % (M€)             : 101.6
-capital à 8 % : IRB / standard (M€)  : 7.44 / 8.13
+exposition au défaut (M$)            : 135.5
+perte attendue EL (M$ | % EAD)       : 4.47 | 3.3
+perte réellement subie (M$)          : 4.3
+capital IRB K x EAD (M$ | % EAD)     : 7.44 | 5.49
+RWA IRB (M$ | poids moyen)           : 93.0 | 68.6 %
+RWA standard à 75 % (M$)             : 101.6
+capital à 8 % : IRB / standard (M$)  : 7.44 / 8.13
 ```
 
-La perte attendue est de 4,47 M€ (3,3 % de l'exposition) ; sur ce portefeuille, la perte réellement subie vaut 4,30 M€, tout près de la prévision (la PD du modèle est bien calibrée, point du chapitre 1). **Le capital IRB** est de 7,44 M€, soit 5,5 % de l'exposition : c'est la perte inattendue que la banque doit pouvoir absorber en plus. Le poids de risque moyen est de 68,6 %, **inférieur** aux 75 % de l'approche standard : les RWA sont de 93,0 M€ au lieu de 101,6 M€, et le capital à 8 % de 7,44 M€ au lieu de 8,13 M€. Cet avantage de 8,5 % est le **bénéfice du modèle interne** : la banque a investi dans la mesure du risque, et le régulateur l'en récompense, sous réserve qu'elle prouve que ses PD tiennent (sections 1.3 et 3.4).
+La perte attendue est de 4,47 M\$ (3,3 % de l'exposition) ; sur ce portefeuille, la perte réellement subie vaut 4,30 M\$, tout près de la prévision (la PD du modèle est bien calibrée, point du chapitre 1). **Le capital IRB** est de 7,44 M\$, soit 5,5 % de l'exposition : c'est la perte inattendue que la banque doit pouvoir absorber en plus. Le poids de risque moyen est de 68,6 %, **inférieur** aux 75 % de l'approche standard : les RWA sont de 93,0 M\$ au lieu de 101,6 M\$, et le capital à 8 % de 7,44 M\$ au lieu de 8,13 M\$. Cet avantage de 8,5 % est le **bénéfice du modèle interne** : la banque a investi dans la mesure du risque, et le régulateur l'en récompense, sous réserve qu'elle prouve que ses PD tiennent (sections 1.3 et 3.4).
 
 Trois lectures se dégagent des chiffres.
 
 1. **Perte attendue et capital ne se confondent pas.** La perte attendue (3,3 %) est plus petite que le capital (5,5 %) mais du même ordre. Toutes deux se paient : la première dans le prix du crédit et les provisions, la seconde dans le coût du capital.
-2. **Le capital est une fonction concave de la PD, pas proportionnelle.** Multiplier toutes les PD par 1,5 fait passer la perte attendue de 3,3 % à 4,95 % (+50 %) mais le capital de 5,5 % à 6,0 % (+9 %) ; avec un facteur 2, la perte attendue double (6,5 %) alors que le capital ne gagne que 15 % (6,3 %). C'est la conséquence de la corrélation, qui **décroît** avec la PD : un emprunteur plus risqué est moins corrélé aux autres. En revanche, la somme « perte attendue + capital » monte presque comme la PD : une dégradation du portefeuille se paie surtout en provisions.
+2. **Le capital augmente avec la PD, mais bien moins vite qu'elle.** Multiplier toutes les PD par 1,5 fait passer la perte attendue de 3,3 % à 4,95 % (+50 %) mais le capital de 5,5 % à 6,0 % (+9 %) ; avec un facteur 2, la perte attendue double (6,5 %) alors que le capital ne gagne que 15 % (6,3 %). C'est la conséquence de la corrélation, qui **décroît** avec la PD : un emprunteur plus risqué est moins corrélé aux autres. La somme « perte attendue + capital » monte de 24 % puis de 46 %, et l'essentiel de cette hausse vient de la perte attendue : une dégradation du portefeuille se paie surtout en provisions.
 3. **La LGD est proportionnelle.** Le capital vaut 3,6 % de l'exposition avec une LGD de 30 %, 5,5 % avec 46 % et 7,2 % avec 60 % : une erreur de LGD se répercute telle quelle. D'où l'importance des modèles de recouvrement et de l'**exigence d'une LGD de ralentissement économique** (*downturn LGD*) : les pertes de récupération sont plus fortes **quand** les défauts sont nombreux, ce que la formule ne dit pas.
 
 
-Notre portefeuille hétérogène (5,49 % de capital) est très proche de celui d'un portefeuille « homogène » où tous les prêts auraient la PD moyenne (5,52 %). La concavité de $K$ en PD aurait pu faire croire à un écart plus grand ; ici, les deux effets (prêts très sûrs de forte corrélation, prêts risqués de faible corrélation) se compensent presque.
+Notre portefeuille hétérogène (5,49 % de capital) est très proche de celui d'un portefeuille « homogène » où tous les prêts auraient la PD moyenne (5,52 %). La forme de $K$, qui monte vite aux PD très faibles puis s'aplatit, aurait pu faire croire à un écart plus grand ; ici, les deux effets (prêts très sûrs de forte corrélation, prêts risqués de faible corrélation) se compensent presque.
 
 ![Poids de risque (capital × 12,5) selon la PD, pour une LGD de 45 %. La courbe des entreprises est supérieure à celle du détail : corrélation plus forte, plus l'ajustement d'échéance (M = 2,5 ans).](figures/ch04-poids-risque.png)
 
@@ -3192,14 +3192,14 @@ Le capital IRB est un **chiffre très précis posé sur des hypothèses très fo
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.3 (la procyclicité du capital, mesurée sur 80 trimestres).
 
-> ⚠️ **Piège.** Dire « notre capital est de 7,4 M€, donc nous sommes sûrs à 99,9 % » est faux : cela signifie que **si le modèle à un facteur est exact, avec ces PD, ces LGD et ces corrélations**, la perte dépassera le capital moins d'une année sur mille. Chaque « si » est une source de risque de modèle. Le régulateur le sait ; c'est pourquoi le cadre ajoute des **planchers** (section 4.4), un **ratio de levier** qui ne dépend d'aucun modèle, et le pilier 2.
+> ⚠️ **Piège.** Dire « notre capital est de 7,4 M\$, donc nous sommes sûrs à 99,9 % » est faux : cela signifie que **si le modèle à un facteur est exact, avec ces PD, ces LGD et ces corrélations**, la perte dépassera la somme « perte attendue + capital » une année sur mille seulement. Chaque « si » est une source de risque de modèle. Le régulateur le sait ; c'est pourquoi le cadre ajoute des **planchers** (section 4.4), un **ratio de levier** qui ne dépend d'aucun modèle, et le pilier 2.
 
 > ✅ **À retenir.**
 > - Le capital couvre la **perte inattendue** (quantile à 99,9 % moins perte attendue) ; les provisions couvrent la perte attendue.
 > - $\text{RWA}=12{,}5\,K\,\text{EAD}$ et le capital minimal vaut 8 % des RWA (plus les coussins).
 > - La formule IRB est le quantile d'un portefeuille infiniment granulaire dans un **modèle à un facteur** : $K=\text{LGD}\,[\Phi((\Phi^{-1}(\mathrm{PD})+\sqrt\rho\,\Phi^{-1}(0{,}999))/\sqrt{1-\rho}) - \mathrm{PD}]$ ; elle se démontre et se vérifie par simulation.
 > - Sur notre portefeuille de prêts : perte attendue 3,3 %, capital 5,5 %, poids de risque 68,6 % contre 75 % en approche standard.
-> - Le capital est concave en PD, proportionnel en LGD, et dépend de la corrélation imposée : un chiffre précis, des hypothèses fortes.
+> - Le capital augmente moins vite que la PD, est proportionnel à la LGD, et dépend de la corrélation imposée : un chiffre précis, des hypothèses fortes.
 
 
 ## 4.2 Cadre Solvabilité
@@ -3220,15 +3220,15 @@ Le principe fondamental est celui de l'**évaluation économique** : on valorise
 
 Dans le bilan comptable traditionnel, les actifs et les provisions sont enregistrés à des valeurs prudentes, souvent historiques. Dans le **bilan économique**, les actifs sont à la valeur de marché et les engagements à la **valeur actuelle des flux futurs attendus**, plus une marge pour le risque. Les fonds propres sont ce qui reste :
 
-$$\text{fonds propres} = \text{actifs} - \text{provisions techniques} - \text{autres dettes},\qquad \text{provisions techniques} = \text{meilleure estimation} + \text{marge de risque}.$$
+$$\begin{aligned}\text{fonds propres} &= \text{actifs} - \text{provisions techniques} - \text{autres dettes},\\ \text{provisions techniques} &= \text{meilleure estimation} + \text{marge de risque}.\end{aligned}$$
 
-Pour notre mutuelle fictive, supposons 1 270 M€ d'actifs, une meilleure estimation de 900 M€ et une marge de risque que nous calculons plus bas (36,5 M€) ; sans autre dette, les fonds propres s'élèvent à $1\,270 - 900 - 36{,}5 = 333{,}5$ M€. La question du pilier 1 est de savoir si 333,5 M€ **suffit**.
+Pour notre mutuelle fictive, supposons 1 270 M\$ d'actifs, une meilleure estimation de 900 M\$ et une marge de risque que nous calculons plus bas (36,5 M\$) ; sans autre dette, les fonds propres s'élèvent à $1\,270 - 900 - 36{,}5 = 333{,}5$ M\$. La question du pilier 1 est de savoir si 333,5 M\$ **suffit**.
 
 Tous les fonds propres ne se valent pas. Le régime les classe en trois **niveaux** (*tiers*) selon leur capacité à absorber une perte, y compris en cas de liquidation : le niveau 1 (capital social, réserves : la meilleure qualité), le niveau 2 (dettes subordonnées de longue durée), le niveau 3 (par exemple des impôts différés actifs). Des **limites quantitatives** empêchent de couvrir le SCR avec des éléments de moindre qualité ; nous les ignorons, et nous parlons de « fonds propres éligibles » sans distinguer les niveaux.
 
 ### 4.2.3 Meilleure estimation et marge de risque
 
-La **meilleure estimation** (*best estimate*) est la **moyenne pondérée par les probabilités** des flux de trésorerie futurs, actualisée à une courbe de taux sans risque. Ni le scénario central, ni un scénario prudent : l'**espérance**. Un exemple à la main, sur une branche en extinction. Trois scénarios de paiements de sinistres sur trois ans (en M€) :
+La **meilleure estimation** (*best estimate*) est la **moyenne pondérée par les probabilités** des flux de trésorerie futurs, actualisée à une courbe de taux sans risque. Ni le scénario central, ni un scénario prudent : l'**espérance**. Un exemple à la main, sur une branche en extinction. Trois scénarios de paiements de sinistres sur trois ans (en M\$) :
 
 | Scénario | Probabilité | Année 1 | Année 2 | Année 3 |
 |---|---|---|---|---|
@@ -3237,23 +3237,23 @@ La **meilleure estimation** (*best estimate*) est la **moyenne pondérée par le
 | Défavorable | 20 % | 90 | 60 | 30 |
 | **Flux attendu** | | $0{,}5\cdot60+0{,}3\cdot70+0{,}2\cdot90=69$ | $39$ | $15{,}5$ |
 
-Avec un taux d'actualisation de 2 %, la meilleure estimation vaut $69/1{,}02+39/1{,}02^2+15{,}5/1{,}02^3\approx 119{,}7$ M€, alors que le seul scénario favorable donnerait 97,1 M€. Cette provision est exactement celle que cherchent les méthodes du chapitre 2 (chain ladder, Mack, bootstrap : section 2.5) : le chain ladder fournit une **espérance** des paiements futurs, le bootstrap leur **dispersion**.
+Avec un taux d'actualisation de 2 %, la meilleure estimation vaut $69/1{,}02+39/1{,}02^2+15{,}5/1{,}02^3\approx 119{,}7$ M\$, alors que le seul scénario favorable donnerait 97,1 M\$. Cette provision est exactement celle que cherchent les méthodes du chapitre 2 (chain ladder, Mack, bootstrap : section 2.5) : le chain ladder fournit une **espérance** des paiements futurs, le bootstrap leur **dispersion**.
 
 La **marge de risque** (*risk margin*) rémunère un repreneur hypothétique qui devrait **porter le portefeuille jusqu'à son extinction** : il doit immobiliser du capital, au fur et à mesure de l'écoulement des engagements, et ce capital a un coût. On la calcule par la méthode du **coût du capital** :
 
 $$\text{RM}=c\sum_{t\ge0}\frac{\text{SCR}_t}{(1+r_{t+1})^{t+1}},$$
 
-où $\text{SCR}_t$ est le capital requis pour le portefeuille restant à la date $t$ et $c$ le taux du coût du capital, fixé par le texte (6 % dans la calibration d'origine du régime, une valeur que les révisions ultérieures ont abaissée ; à vérifier dans le texte en vigueur). Si le capital requis du portefeuille de la mutuelle décroît en cinq ans de 100 %, 70 %, 45 %, 25 % et 10 % de son niveau initial (253,8 M€, calculé juste après) et que l'actualisation est à 2 %, la somme actualisée vaut $253{,}8\times2{,}399\approx 608{,}9$, et la marge de risque est $0{,}06\times608{,}9\approx 36{,}5$ M€. Plus le portefeuille s'écoule lentement, plus la marge est grande : **les branches à queue longue coûtent plus cher en marge de risque**.
+où $\text{SCR}_t$ est le capital requis pour le portefeuille restant à la date $t$ et $c$ le taux du coût du capital, fixé par le texte (6 % dans la calibration d'origine du régime, une valeur que les révisions ultérieures ont abaissée ; à vérifier dans le texte en vigueur). Si le capital requis du portefeuille de la mutuelle décroît en cinq ans de 100 %, 70 %, 45 %, 25 % et 10 % de son niveau initial (253,8 M\$, calculé juste après) et que l'actualisation est à 2 %, la somme actualisée vaut $253{,}8\times2{,}399\approx 608{,}9$, et la marge de risque est $0{,}06\times608{,}9\approx 36{,}5$ M\$. Plus le portefeuille s'écoule lentement, plus la marge est grande : **les branches à queue longue coûtent plus cher en marge de risque**.
 
 ### 4.2.4 Le capital de solvabilité requis
 
 Le SCR est calibré pour que l'assureur **survive, avec une probabilité de 99,5 %, à un choc d'une année** : c'est la valeur en risque à 99,5 % sur un an des fonds propres (section 3.1). Calculer un quantile du résultat global exigerait un modèle interne complet ; la **formule standard** procède **par modules** puis les agrège.
 
-Chaque module mesure la perte de fonds propres que provoquerait un choc calibré : **marché** (actions, taux d'intérêt, immobilier, spread de crédit, change), **défaut des contreparties** (réassureurs, banques), **souscription vie**, **souscription santé**, **souscription non-vie** (primes et réserves, catastrophes). Dans notre exemple, les charges sont en M€ : marché 110, défaut 20, vie 30, santé 45, non-vie 140. Leur somme vaut 345 M€, mais les modules ne sont pas **parfaits corrélés** : une tempête n'a rien à voir avec une mauvaise année boursière. On les agrège donc par une **matrice de corrélation** $R$ :
+Chaque module mesure la perte de fonds propres que provoquerait un choc calibré : **marché** (actions, taux d'intérêt, immobilier, spread de crédit, change), **défaut des contreparties** (réassureurs, banques), **souscription vie**, **souscription santé**, **souscription non-vie** (primes et réserves, catastrophes). Dans notre exemple, les charges sont en M\$ : marché 110, défaut 20, vie 30, santé 45, non-vie 140. Leur somme vaut 345 M\$, mais les modules ne sont pas **parfaitement corrélés** : une tempête n'a rien à voir avec une mauvaise année boursière. On les agrège donc par une **matrice de corrélation** $R$ :
 
 $$\text{BSCR}=\sqrt{\sum_{i,j} R_{ij}\,\text{SCR}_i\,\text{SCR}_j}=\sqrt{c^\top R\,c}.$$
 
-Voici la matrice d'exemple (des valeurs de l'ordre de celles de la formule standard, **données à titre d'illustration**) :
+Voici la matrice d'exemple (des valeurs de l'ordre de celles de la formule standard, **données à titre d'illustration** ; par exemple, la formule standard d'origine retient 0, et non 0,5, entre santé et non-vie, à vérifier dans le texte en vigueur) :
 
 | | marché | défaut | vie | santé | non-vie |
 |---|---|---|---|---|---|
@@ -3263,15 +3263,15 @@ Voici la matrice d'exemple (des valeurs de l'ordre de celles de la formule stand
 | santé | 0,25 | 0,25 | 0,25 | 1 | 0,5 |
 | non-vie | 0,25 | 0,5 | 0 | 0,5 | 1 |
 
-Un calcul à la main sur **deux** modules rend la formule concrète : marché (110) et non-vie (140), corrélation 0,25. On obtient $\sqrt{110^2+140^2+2\times0{,}25\times110\times140}=\sqrt{12\,100+19\,600+7\,700}=\sqrt{39\,400}\approx198{,}5$ M€, contre une somme de 250 M€ : la **diversification** retire 51,5 M€. Avec les cinq modules, le calcul se fait en une ligne.
+Un calcul à la main sur **deux** modules rend la formule concrète : marché (110) et non-vie (140), corrélation 0,25. On obtient $\sqrt{110^2+140^2+2\times0{,}25\times110\times140}=\sqrt{12\,100+19\,600+7\,700}=\sqrt{39\,400}\approx198{,}5$ M\$, contre une somme de 250 M\$ : la **diversification** retire 51,5 M\$. Avec les cinq modules, le calcul se fait en une ligne.
 
 
 ```python
-charges = np.array([110, 20, 30, 45, 140.])         # M€ : marché, défaut, vie, santé, non-vie
+charges = np.array([110, 20, 30, 45, 140.])         # M$ : marché, défaut, vie, santé, non-vie
 bscr = agreger(charges, corr)                        # racine de c' R c
 ```
 
-Le résultat est un SCR de base de 241,8 M€ pour une somme de 345 M€ : la diversification retire **103,2 M€**, soit près de 30 %. On ajoute le capital pour le **risque opérationnel** (12 M€ ici) et on obtiendrait, dans le texte complet, un ajustement pour la capacité d'absorption des pertes par les provisions et les impôts différés, que nous omettons : le **SCR vaut 253,8 M€**. Le **ratio de solvabilité** est le rapport des fonds propres éligibles au SCR : $333{,}5/253{,}8 \approx 131{,}4$ %. Au-dessus de 100 %, l'exigence est respectée ; en dessous, l'autorité demande un plan de rétablissement.
+Le résultat est un SCR de base de 241,8 M\$ pour une somme de 345 M\$ : la diversification retire **103,2 M\$**, soit près de 30 %. On ajoute le capital pour le **risque opérationnel** (12 M\$ ici) et on obtiendrait, dans le texte complet, un ajustement pour la capacité d'absorption des pertes par les provisions et les impôts différés, que nous omettons : le **SCR vaut 253,8 M\$**. Le **ratio de solvabilité** est le rapport des fonds propres éligibles au SCR : $333{,}5/253{,}8 \approx 131{,}4$ %. Au-dessus de 100 %, l'exigence est respectée ; en dessous, l'autorité demande un plan de rétablissement.
 
 ![Du total des modules au capital de solvabilité requis : la diversification entre modules retire environ 30 % de la somme des charges ; le risque opérationnel s'y ajoute. La ligne marque les fonds propres éligibles de la mutuelle fictive.](figures/ch04-scr-cascade.png)
 
@@ -3293,7 +3293,7 @@ marginales asymétriques, copule gaussienne    : 220.1
 marginales normales, copule de Student        : 260.9
 ```
 
-Sous l'hypothèse normale, la simulation (242,1 M€) retrouve la formule (241,8 M€), à l'erreur de simulation près. Avec des marginales **asymétriques** (comme le sont les sinistres), la perte totale au quantile 99,5 % est **plus petite** : 220,1 M€. Les grandes pertes de chaque module sont rares et ne se produisent pas en même temps, et la formule serait **prudente**. Mais avec une **dépendance de queue** (une copule de Student à 4 degrés de liberté, qui fait que les modules **s'effondrent ensemble** dans les situations extrêmes), la perte monte à 260,9 M€ : la formule serait **imprudente** de 8 %. La formule d'agrégation n'est **ni prudente ni imprudente par nature** ; elle ne l'est qu'à l'aune des queues et de la dépendance de queue, ce que la corrélation linéaire ne mesure pas (copules : volume II, section 6.6 ; sous-additivité de la valeur en risque : section 3.1).
+Sous l'hypothèse normale, la simulation (242,1 M\$) retrouve la formule (241,8 M\$), à l'erreur de simulation près. Avec des marginales **asymétriques** (comme le sont les sinistres), la perte totale au quantile 99,5 % est **plus petite** : 220,1 M\$. Les grandes pertes de chaque module sont rares et ne se produisent pas en même temps, et la formule serait **prudente**. Mais avec une **dépendance de queue** (une copule de Student à 4 degrés de liberté, qui fait que les modules **s'effondrent ensemble** dans les situations extrêmes), la perte monte à 260,9 M\$ : la formule serait **imprudente** de 8 %. La formule d'agrégation n'est **ni prudente ni imprudente par nature** ; elle ne l'est qu'à l'aune des queues et de la dépendance de queue, ce que la corrélation linéaire ne mesure pas (copules : volume II, section 6.6 ; sous-additivité de la valeur en risque : section 3.1).
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : exercice 4.8 (la perte totale selon le nombre de degrés de liberté de la copule).
 
@@ -3301,7 +3301,7 @@ C'est précisément la raison d'être des **modèles internes** : un assureur qu
 
 ### 4.2.6 MCR, niveaux d'intervention et ORSA
 
-Le **MCR** est un seuil plus bas : sous lui, l'agrément de l'assureur est en jeu. Il se calcule par une formule linéaire plus simple, bornée à un couloir de **25 % à 45 % du SCR** (et à un plancher absolu), ce qui donne ici une plage de 63,5 à 114,2 M€. Les niveaux d'intervention sont graduels :
+Le **MCR** est un seuil plus bas : sous lui, l'agrément de l'assureur est en jeu. Il se calcule par une formule linéaire plus simple, bornée à un couloir de **25 % à 45 % du SCR** (et à un plancher absolu), ce qui donne ici une plage de 63,5 à 114,2 M\$. Les niveaux d'intervention sont graduels :
 
 | Situation | Conséquence typique |
 |---|---|
@@ -3309,7 +3309,7 @@ Le **MCR** est un seuil plus bas : sous lui, l'agrément de l'assureur est en je
 | MCR ≤ fonds propres < SCR | plan de rétablissement à remettre à l'autorité sous un délai court |
 | Fonds propres < MCR | mesures les plus sévères : restriction d'activité, retrait d'agrément si la situation ne se redresse pas |
 
-Reprenons notre mutuelle. Un choc de marché de 100 M€ sur ses actifs ramène les fonds propres à 233,5 M€ et le ratio à **92 %** : le SCR est franchi, le MCR non. Un choc de 150 M€ ramène le ratio à **72 %** (les fonds propres, 183,5 M€, restent au-dessus du couloir du MCR). Le rôle de l'**ORSA** est justement de **ne pas attendre la crise** : la mutuelle calcule ces chocs avant, avec des scénarios propres à son portefeuille (section 3.2), dit à l'autorité ce qu'elle ferait (réduire le risque, lever du capital, se réassurer : chapitre 6), et vérifie que son profil de risque réel est cohérent avec les hypothèses de la formule standard.
+Reprenons notre mutuelle. Un choc de marché de 100 M\$ sur ses actifs ramène les fonds propres à 233,5 M\$ et le ratio à **92 %** : le SCR est franchi, le MCR non. Un choc de 150 M\$ ramène le ratio à **72 %** (les fonds propres, 183,5 M\$, restent au-dessus du couloir du MCR). Le rôle de l'**ORSA** est justement de **ne pas attendre la crise** : la mutuelle calcule ces chocs avant, avec des scénarios propres à son portefeuille (section 3.2), dit à l'autorité ce qu'elle ferait (réduire le risque, lever du capital, se réassurer : chapitre 6), et vérifie que son profil de risque réel est cohérent avec les hypothèses de la formule standard.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.5 (marge de risque selon le rythme d'écoulement, ratio après chocs) et exercice 4.7 (une marge de risque à la main).
 
@@ -3317,7 +3317,7 @@ Reprenons notre mutuelle. Un choc de marché de 100 M€ sur ses actifs ramène 
 
 > ✅ **À retenir.**
 > - Le régime de type Solvabilité II est fondé sur un **bilan économique** : actifs à la valeur de marché, provisions = **meilleure estimation** (espérance actualisée) + **marge de risque** (coût du capital sur le capital futur requis).
-> - Le **SCR** est la perte de fonds propres à **99,5 % sur un an** ; la formule standard calcule des modules et les agrège par $\sqrt{c^\top R\,c}$ (ici : 345 M€ de somme, 241,8 M€ agrégés, 253,8 M€ avec l'opérationnel).
+> - Le **SCR** est la perte de fonds propres à **99,5 % sur un an** ; la formule standard calcule des modules et les agrège par $\sqrt{c^\top R\,c}$ (ici : 345 M\$ de somme, 241,8 M\$ agrégés, 253,8 M\$ avec l'opérationnel).
 > - L'agrégation est exacte pour des pertes **normales** ; pour des pertes asymétriques elle peut être prudente, pour des queues dépendantes elle peut ne pas l'être. Un **modèle interne** ou une marge de jugement répond à cette limite, au prix d'un risque de modèle.
 > - Les ratios ont des **niveaux d'intervention** (SCR, puis MCR) ; l'ORSA oblige à examiner **avant** la crise ce que l'on ferait.
 > - Les chapitres 2 et 3 sont les **entrées** de ce cadre : provisions (2.3, 2.5), mesures de risque (3.1), scénarios (3.2), validation (3.4).
@@ -3387,7 +3387,7 @@ Côté contrôle prudentiel, les opérateurs de Takaful sont généralement soum
 
 ## 4.4 ➕ Pour aller plus loin : IFRS 17, Bâle III finalisé et paysage national
 
-> 🧭 **Section optionnelle.** Elle prolonge les deux sections précédentes par trois pièces du paysage : comment un contrat d'assurance **entre dans les comptes** (IFRS 17, avec son pendant IFRS 9 pour les banques), le **plancher de capital** qui borne les modèles internes (la finalisation de Bâle III, qu'on appelle parfois « Bâle IV »), et la manière de **se repérer dans un cadre national** quand on ne vous en donne pas le texte. Comme partout dans ce chapitre : ordres de grandeur et logique, **à vérifier dans les textes en vigueur**.
+> 🧭 **Section optionnelle.** Elle prolonge les sections 4.1 et 4.2 par trois pièces du paysage : comment un contrat d'assurance **entre dans les comptes** (IFRS 17, avec son pendant IFRS 9 pour les banques), le **plancher de capital** qui borne les modèles internes (la finalisation de Bâle III, qu'on appelle parfois « Bâle IV »), et la manière de **se repérer dans un cadre national** quand on ne vous en donne pas le texte. Comme partout dans ce chapitre : ordres de grandeur et logique, **à vérifier dans les textes en vigueur**.
 
 ### 4.4.1 IFRS 17 en une page
 
@@ -3441,15 +3441,15 @@ Après la crise financière de 2007-2008, le cadre a été renforcé par étapes
 Le plancher est le plus simple à illustrer. Il s'applique à l'ensemble des actifs pondérés de la banque ; pour montrer son mécanisme, imaginons une banque spécialisée dans les **très bons emprunteurs** de notre portefeuille (ceux dont la PD est inférieure à 2 %).
 
 ```text
-prêts à PD < 2 % : 5383 | exposition (M€) : 30.98
-RWA en IRB (M€)        : 14.82 (poids moyen 47.8 %)
-RWA en standard (M€)   : 23.23
-plancher 72,5 % (M€)   : 16.84
-RWA retenus (M€)       : 16.84 | hausse due au plancher : 13.7 %
+prêts à PD < 2 % : 5383 | exposition (M$) : 30.98
+RWA en IRB (M$)        : 14.82 (poids moyen 47.8 %)
+RWA en standard (M$)   : 23.23
+plancher 72,5 % (M$)   : 16.84
+RWA retenus (M$)       : 16.84 | hausse due au plancher : 13.7 %
 portefeuille entier : IRB 93.0 | plancher 73.7 -> plancher non contraignant
 ```
 
-Pour ces 5 383 prêts de très bonne qualité, le modèle interne donne un poids moyen de 47,8 %, contre 75 % en standard ; le plancher à 72,5 % ramène à $0{,}725\times 75\,\% = 54{,}4\,\%$. Les actifs pondérés passent de 14,8 à 16,8 M€ : le plancher **augmente de 13,7 % les actifs pondérés** et annule près d'un quart de l'avantage du modèle interne (2,0 M€ sur 8,4 M€). Sur le portefeuille entier, en revanche, il ne joue pas (93,0 M€ en IRB contre 73,7 M€ de plancher) : le portefeuille mélange des emprunteurs de qualité très différente, et la corrélation décroissante en PD (section 4.1) fait que le modèle interne ne s'éloigne de l'approche standard que sur les **bons** emprunteurs. Le plancher est donc **un choix de politique** : il limite l'écart entre banques qui utilisent des modèles internes et celles qui utilisent l'approche standard, au prix d'un capital moins sensible au risque.
+Pour ces 5 383 prêts de très bonne qualité, le modèle interne donne un poids moyen de 47,8 %, contre 75 % en standard ; le plancher à 72,5 % ramène à $0{,}725\times 75\,\% = 54{,}4\,\%$. Les actifs pondérés passent de 14,8 à 16,8 M\$ : le plancher **augmente de 13,7 % les actifs pondérés** et annule près d'un quart de l'avantage du modèle interne (2,0 M\$ sur 8,4 M\$). Sur le portefeuille entier, en revanche, il ne joue pas (93,0 M\$ en IRB contre 73,7 M\$ de plancher) : le portefeuille mélange des emprunteurs de qualité très différente, et la corrélation décroissante en PD (section 4.1) fait que le modèle interne ne descend nettement sous l'approche standard que sur les **bons** emprunteurs. Le plancher est donc **un choix de politique** : il limite l'écart entre banques qui utilisent des modèles internes et celles qui utilisent l'approche standard, au prix d'un capital moins sensible au risque.
 
 ### 4.4.4 Se repérer dans un cadre national
 
@@ -3475,7 +3475,7 @@ Un cadre national simple (ratios forfaitaires, sans modèle interne) n'enlève p
 
 ## 4.5 ➕ Takaful et finance islamique : l'excédent, les modèles wakala et moudaraba
 
-> 🧭 **Section optionnelle.** La section 4.3 a présenté l'organisation du Takaful. Celle-ci fait les **comptes** : comment l'opérateur est rémunéré, ce que devient l'excédent, comment un déficit est comblé, et ce que cela change pour chacune des deux parties. Les paramètres (20 % de frais, 30 % du profit, 70 % de l'excédent distribué) sont des **valeurs d'illustration** : les contrats réels les fixent autrement et les font valider par leur comité de supervision. Le chapitre se termine par un panorama des contrats usuels de finance islamique.
+> 🧭 **Section optionnelle.** La section 4.3 a présenté l'organisation du Takaful. Celle-ci fait les **comptes** : comment l'opérateur est rémunéré, ce que devient l'excédent, comment un déficit est comblé, et ce que cela change pour chacune des deux parties. Les paramètres (20 % de frais, 30 % du profit, 70 % de l'excédent distribué) sont des **valeurs d'illustration** : les contrats réels les fixent autrement et les font valider par leur comité de supervision. La section se termine par un panorama des contrats usuels de finance islamique.
 
 ### 4.5.1 L'excédent technique
 
@@ -3505,14 +3505,14 @@ Le problème est de **dimension** : le revenu des placements d'un fonds d'assura
 
 Le modèle **hybride** combine les deux : un wakala **modéré** pour la souscription (12 % ici, un peu au-dessus du coût réel) et une moudaraba (30 %) pour les placements. L'opérateur couvre ses frais avec la commission, et participe à la performance financière de ce qu'il gère.
 
-Quand un déficit dépasse la réserve, le **prêt sans intérêt** de l'opérateur (qard hassan) comble le trou, et il est remboursé **en priorité** sur les excédents suivants. Dans le fonds auto en wakala à 20 %, cela se produit **deux fois** : 0,1 M€ en 2010 et 1,5 M€ en 2013 (un déficit de 1,9 M€ pour une réserve de 0,4 M€), remboursé dès 2014. La dette est donc **faible, mais la réserve reste mince** : en 2024, le fonds ne dispose que de 1,3 M€ de réserve, soit moins de 3 % des cotisations annuelles. Ce n'est pas un matelas : c'est une fragilité que le chapitre 2 chiffrerait par un capital ou une réassurance (chapitre 6).
+Quand un déficit dépasse la réserve, le **prêt sans intérêt** de l'opérateur (qard hassan) comble le trou, et il est remboursé **en priorité** sur les excédents suivants. Dans le fonds auto en wakala à 20 %, cela se produit **deux fois** : 0,1 M\$ en 2010 et 1,5 M\$ en 2013 (un déficit de 1,9 M\$ pour une réserve de 0,4 M\$), remboursé dès 2014. La dette est donc **faible, mais la réserve reste mince** : en 2024, le fonds ne dispose que de 1,3 M\$ de réserve, soit moins de 3 % des cotisations annuelles. Ce n'est pas un matelas : c'est une fragilité que le chapitre 2 chiffrerait par un capital ou une réassurance (chapitre 6).
 
 ### 4.5.5 Comparer les trois modèles sur les données
 
 Faisons tourner, pour chacun des trois fonds, les trois modèles avec les paramètres ci-dessus.
 
 ```text
-  fonds              modèle  excédent moyen (M€)  années en déficit  prêts (M€)  distribué (M€)  résultat opérateur (M€)  réserve 2024 (M€)
+  fonds              modèle  excédent moyen (M$)  années en déficit  prêts (M$)  distribué (M$)  résultat opérateur (M$)  réserve 2024 (M$)
 famille         wakala 20 %                  2.0                  1         0.0            22.0                     43.2                8.1
 famille      moudaraba 30 %                  8.1                  0         0.0            85.1                    -40.1               36.5
 famille hybride 12 % + 30 %                  4.4                  0         0.0            46.5                     10.3               19.9
@@ -3527,11 +3527,11 @@ fonds auto, moudaraba : placements / cotisations = 0.0166 | part de l'opérateur
 
 Trois constats se lisent dans ce tableau.
 
-1. **Le wakala à 20 % rémunère l'opérateur** (43 à 76 M€ sur quinze ans) mais **laisse peu aux participants** : sur le fonds auto, 14 M€ distribués au total pour 755 M€ de cotisations (1,9 %), et six années en déficit.
-2. **La moudaraba pure ruine l'opérateur** (−40 à −71 M€ sur quinze ans), car ses revenus ne couvrent pas ses frais ; les participants, eux, en profitent : jusqu'à 123 M€ distribués sur le fonds auto. Un contrat n'est viable que si **les deux parties peuvent y survivre**.
-3. **Le modèle hybride** est un compromis : l'opérateur gagne de 10 à 17 M€, les participants reçoivent 47 à 56 M€, aucune année n'est déficitaire. Mais ce n'est pas « mieux » dans l'absolu : c'est un **partage différent du risque et du profit**.
+1. **Le wakala à 20 % rémunère l'opérateur** (43 à 76 M\$ sur quinze ans) mais **laisse peu aux participants** : sur le fonds auto, 14 M\$ distribués au total pour 755 M\$ de cotisations (1,9 %), et six années en déficit.
+2. **La moudaraba pure ruine l'opérateur** (−40 à −71 M\$ sur quinze ans), car ses revenus ne couvrent pas ses frais ; les participants, eux, en profitent : jusqu'à 123 M\$ distribués sur le fonds auto. Un contrat n'est viable que si **les deux parties peuvent y survivre**.
+3. **Le modèle hybride** est un compromis : l'opérateur gagne de 10 à 17 M\$, les participants reçoivent 47 à 56 M\$, aucune année n'est déficitaire. Mais ce n'est pas « mieux » dans l'absolu : c'est un **partage différent du risque et du profit**.
 
-![Fonds auto, quinze ans : en haut le résultat cumulé de l'opérateur, en bas les sommes distribuées cumulées aux participants, selon le modèle. Le wakala enrichit l'opérateur et laisse peu aux participants ; la moudaraba fait l'inverse ; l'hybride se place entre les deux.](figures/ch04-takaful-modeles.png)
+![Fonds auto, quinze ans : à gauche le résultat cumulé de l'opérateur, à droite les sommes distribuées cumulées aux participants, selon le modèle. Le wakala enrichit l'opérateur et laisse peu aux participants ; la moudaraba fait l'inverse ; l'hybride se place entre les deux.](figures/ch04-takaful-modeles.png)
 
 
 > ⚠️ **Piège : des paramètres d'illustration ne sont pas des prix.** Les trois modèles ont été comparés **à paramètres fixés** (20 %, 30 %, 12 % + 30 %). Changez-les (taux de wakala à 15 % ou 25 %, part de moudaraba à 50 %) et les gagnants changent. Le bon exercice n'est pas de choisir le « meilleur modèle », mais de **trouver les paramètres pour lesquels aucune des deux parties n'est systématiquement perdante** : c'est l'objet de l'application 4.7 du cahier. N'oubliez pas non plus que nous avons simulé quinze ans d'**un seul tirage** : le résultat de l'opérateur est une variable aléatoire.
@@ -3554,7 +3554,7 @@ Une remarque de modélisateur. Un financement en murabaha fixe une **marge**, no
 > ✅ **À retenir.**
 > - L'excédent du Takaful revient aux participants (distribution ou réserve), le déficit est comblé par un **prêt sans intérêt** remboursé sur les excédents ; un **fonds en wakala** doit être doté d'un taux compatible avec son ratio sinistres/cotisations.
 > - **Wakala** : revenu stable pour l'opérateur, prélèvement certain pour les participants. **Moudaraba** : part du profit des placements, insuffisante pour couvrir les frais d'un fonds dommages. **Hybride** : compromis.
-> - Sur nos 15 ans : wakala à 20 % → opérateur +43 à +76 M€, 6 années de déficit sur le fonds auto ; moudaraba pure → opérateur −40 à −71 M€ ; hybride → opérateur +10 à +17 M€, aucun déficit.
+> - Sur nos 15 ans : wakala à 20 % → opérateur +43 à +76 M\$, 6 années de déficit sur le fonds auto ; moudaraba pure → opérateur −40 à −71 M\$ ; hybride → opérateur +10 à +17 M\$, aucun déficit.
 > - Un contrat est viable si **les deux parties** peuvent y survivre ; la technique actuarielle reste celle du chapitre 2.
 > - Les contrats de finance islamique (murabaha, ijara, moudaraba, moucharaka, sukuk) se **modélisent** avec les outils du risque de crédit, mais leur **traitement** (retard, couverture) est propre à leur cadre.
 
@@ -3571,23 +3571,23 @@ Une remarque de modélisateur. Un financement en murabaha fixe une **marge**, no
 2. l'**empilement** (*layering*) : multiplier les opérations pour brouiller l'origine (virements en chaîne, allers-retours, sociétés écrans) ;
 3. l'**intégration** : réinjecter les fonds dans l'économie légale (achats, investissements).
 
-Le cadre international, élaboré notamment par un organisme intergouvernemental de référence, repose sur une **approche par les risques** : l'établissement doit identifier ses risques (clients, pays, produits, canaux), appliquer une **vigilance** proportionnée (connaissance du client, avec une vigilance renforcée pour les personnes politiquement exposées et les pays à risque), **surveiller** les opérations, et **déclarer** à la cellule de renseignement financier celles qu'il **soupçonne** (déclaration de soupçon), sans prévenir le client. Certains pays imposent en outre la déclaration systématique des opérations d'espèces au-delà d'un seuil ; nous prendrons **10 000 €** comme seuil d'illustration. Le point d'ancrage de ce cadre est qu'**on ne juge pas une opération isolée : on juge un comportement dans le temps**.
+Le cadre international, élaboré notamment par un organisme intergouvernemental de référence, repose sur une **approche par les risques** : l'établissement doit identifier ses risques (clients, pays, produits, canaux), appliquer une **vigilance** proportionnée (connaissance du client, avec une vigilance renforcée pour les personnes politiquement exposées et les pays à risque), **surveiller** les opérations, et **déclarer** à la cellule de renseignement financier celles qu'il **soupçonne** (déclaration de soupçon), sans prévenir le client. Certains pays imposent en outre la déclaration systématique des opérations d'espèces au-delà d'un seuil ; nous prendrons **10 000 \$** comme seuil d'illustration. Le point d'ancrage de ce cadre est qu'**on ne juge pas une opération isolée : on juge un comportement dans le temps**.
 
 Notre jeu de données contient 110 223 transactions de 3 000 comptes sur l'année 2024. Parmi ces comptes, **57** (1,9 %) suivent un schéma suspect programmé :
 
 | Schéma | Comptes | Ce qu'on observe |
 |---|---|---|
-| **Fractionnement** (*smurfing*, placement) | 15 | 8 à 15 dépôts d'espèces de 9 000 à 9 900 €, en deux semaines, juste sous le seuil |
+| **Fractionnement** (*smurfing*, placement) | 15 | 8 à 15 dépôts d'espèces de 9 000 à 9 900 \$, en deux semaines, juste sous le seuil |
 | **Relais** (empilement) | 15 | 10 à 19 petits virements entrants en trois jours, puis une sortie d'environ 95 % vers un pays à risque |
-| **Aller-retour** (empilement) | 12 | 4 comptes qui se renvoient en boucle des montants presque identiques (4 000 à 8 000 €) |
-| **Pays à risque** | 15 | 6 à 14 virements de 2 000 à 9 000 € vers deux pays désignés à risque |
+| **Aller-retour** (empilement) | 12 | 4 comptes qui se renvoient en boucle des montants presque identiques (4 000 à 8 000 \$) |
+| **Pays à risque** | 15 | 6 à 13 virements de 2 000 à 9 000 \$ vers deux pays désignés à risque |
 
-S'y ajoutent **40 commerces légitimes** qui déposent beaucoup d'espèces, entre 5 000 et 9 990 € par dépôt, soixante fois dans l'année : ce sont les **faux positifs difficiles**, comme dans la vraie vie, car un commerçant ne se distingue d'un fractionneur que par le **rythme** et la **concentration** de ses dépôts, pas par leur montant.
+S'y ajoutent **40 commerces légitimes** qui déposent beaucoup d'espèces, entre 5 000 et 9 990 \$ par dépôt, soixante fois dans l'année : ce sont les **faux positifs difficiles**, comme dans la vraie vie, car un commerçant ne se distingue d'un fractionneur que par le **rythme** et la **concentration** de ses dépôts, pas par leur montant.
 
 
 ### 4.6.2 Des variables par compte
 
-Une règle de surveillance ne lit pas une transaction : elle lit le **profil d'un compte** sur une période. La première étape est donc de passer de 110 000 lignes de transactions à 3 000 lignes de comptes, avec les mesures qui traduisent les schémas redoutés : nombre de dépôts d'espèces juste sous le seuil (entre 90 % et 100 % de 10 000 €) et leur **concentration en 14 jours**, nombre maximal de virements entrants en 3 jours, sorties vers les pays à risque et leur part dans les entrées.
+Une règle de surveillance ne lit pas une transaction : elle lit le **profil d'un compte** sur une période. La première étape est donc de passer de 110 000 lignes de transactions à 3 000 lignes de comptes, avec les mesures qui traduisent les schémas redoutés : nombre de dépôts d'espèces juste sous le seuil (entre 90 % et 100 % de 10 000 \$) et leur **concentration en 14 jours**, nombre maximal de virements entrants en 3 jours, sorties vers les pays à risque et leur part dans les entrées.
 
 ```python
 F = variables_comptes(tx, comptes).merge(verite, on="id_compte")        # une ligne par compte
@@ -3623,7 +3623,7 @@ Il manque 15 cas : les 12 allers-retours, que **aucune règle à seuil sur un co
 
 ### 4.6.4 Les graphes : voir les relations
 
-Un aller-retour est une **relation entre comptes**, pas une propriété d'un compte. On la voit en construisant un **graphe orienté** : un nœud par compte, une arête de A vers B pour chaque virement de A vers B. Les allers-retours forment des **cycles courts**. Piège classique : sur environ 17 700 virements entre 3 000 comptes, le graphe complet contient **tellement de chemins** qu'il existe presque toujours un cycle quelconque (un graphe aléatoire dense a une grande composante fortement connexe) ; chercher des cycles dans tout le graphe ne désigne personne. Il faut **restreindre** : ne garder que les virements d'au moins 2 000 € et chercher les cycles de longueur au plus 4.
+Un aller-retour est une **relation entre comptes**, pas une propriété d'un compte. On la voit en construisant un **graphe orienté** : un nœud par compte, une arête de A vers B pour chaque virement de A vers B. Les allers-retours forment des **cycles courts**. Piège classique : sur environ 17 700 virements entre 3 000 comptes, le graphe complet contient **tellement de chemins** qu'il existe presque toujours un cycle quelconque (un graphe aléatoire dense a une grande composante fortement connexe) ; chercher des cycles dans tout le graphe ne désigne personne. Il faut **restreindre** : ne garder que les virements d'au moins 2 000 \$ et chercher les cycles de longueur au plus 4.
 
 ```python
 gros = tx[(tx["type"] == "virement") & (tx["sens"] == "debit") & (tx["contrepartie"] > 0) & (tx["montant"] >= 2000)]
@@ -3632,13 +3632,13 @@ cycles = list(nx.simple_cycles(G, length_bound=4))
 ```
 
 ```text
-virements retenus (>= 2 000 €) : 226 | cycles de longueur <= 4 : 3 | comptes concernés : 12
+virements retenus (>= 2 000 $) : 226 | cycles de longueur <= 4 : 3 | comptes concernés : 12
 comptes de vrais anneaux trouvés : 12 sur 12 | faux positifs : 0
 ```
 
 Les trois cycles trouvés réunissent **12 comptes, exactement les 12 des allers-retours programmés**, sans faux positif. Dans la vraie vie, des cycles apparaissent aussi par hasard (un loyer rendu, un remboursement entre amis), et les montants ne sont pas aussi proches ; on affinerait avec un critère de **similarité des montants** et de **proximité dans le temps**, et on examinerait aussi les comptes **voisins** des cycles. Le principe demeure : les **variables de réseau** (appartenance à un cycle, nombre de contreparties distinctes, centralité) enrichissent les variables par compte.
 
-![Les trois cycles de quatre comptes détectés. Chaque flèche est un virement de 2 000 € ou plus, dont le montant est presque le même d'un maillon à l'autre : le signe d'un aller-retour programmé.](figures/ch04-lab-anneaux.png)
+![Les trois cycles de quatre comptes détectés. Chaque flèche est un virement de 2 000 \$ ou plus, dont le montant est presque le même d'un maillon à l'autre : le signe d'un aller-retour programmé.](figures/ch04-lab-anneaux.png)
 
 
 ### 4.6.5 Détecter l'inconnu : les anomalies
@@ -3710,8 +3710,8 @@ Vous savez maintenant :
 
 - **expliquer pourquoi on réglemente** les banques et les assureurs, et distinguer la **perte attendue** (provisionnée, facturée) de la **perte inattendue** (couverte par le capital) ;
 - **lire un cadre prudentiel** : les trois piliers (exigences quantitatives, surveillance, transparence), les **ratios** (fonds propres sur actifs pondérés, levier, liquidité), les **niveaux** de fonds propres et les coussins ;
-- **démontrer la formule IRB** à partir d'un modèle à un facteur ($K=\text{LGD}\,[\Phi((\Phi^{-1}(\mathrm{PD})+\sqrt\rho\,\Phi^{-1}(0{,}999))/\sqrt{1-\rho})-\mathrm{PD}]$), la **vérifier par simulation**, l'**appliquer** à un portefeuille de prêts (capital 5,5 % de l'exposition, poids de risque moyen 68,6 % contre 75 % en approche standard) et dire ce qu'elle suppose ;
-- **construire un bilan économique d'assureur** : meilleure estimation, marge de risque par le coût du capital, **SCR agrégé** par une matrice de corrélation (345 M€ de somme, 241,8 M€ agrégés, 253,8 M€ avec le risque opérationnel), ratio de solvabilité et chocs, en sachant que l'agrégation est **exacte pour des pertes normales** et peut être prudente ou imprudente sinon ;
+- **démontrer la formule IRB** à partir d'un modèle à un facteur (quantile à 99,9 % de la perte, moins la perte attendue), la **vérifier par simulation**, l'**appliquer** à un portefeuille de prêts (capital 5,5 % de l'exposition, poids de risque moyen 68,6 % contre 75 % en approche standard) et dire ce qu'elle suppose ;
+- **construire un bilan économique d'assureur** : meilleure estimation, marge de risque par le coût du capital, **SCR agrégé** par une matrice de corrélation (345 M\$ de somme, 241,8 M\$ agrégés, 253,8 M\$ avec le risque opérationnel), ratio de solvabilité et chocs, en sachant que l'agrégation est **exacte pour des pertes normales** et peut être prudente ou imprudente sinon ;
 - **décrire le Takaful** (contribution à un fonds commun, deux fonds, opérateur rémunéré, prêt sans intérêt, supervision charia) et **ce qu'il change pour le modélisateur** ;
 - (en option) **lire IFRS 17** (CSM libérée avec le service, perte immédiate sur contrat déficitaire, écart futur contre écart passé) et situer IFRS 9, le **plancher de 72,5 %** de Bâle III finalisé, et **aborder un cadre national** par des questions ;
 - (en option) **comparer les modèles wakala, moudaraba et hybride** sur des données (le wakala à 20 % rémunère l'opérateur, la moudaraba pure le ruine, l'hybride équilibre) et situer les contrats de finance islamique ;
@@ -3720,7 +3720,7 @@ Vous savez maintenant :
 Le tableau suivant résume les **cadres** vus dans ce chapitre, avec ce qu'ils mesurent et d'où ils tirent leurs entrées.
 
 | Cadre | Pour qui | Ce qu'il fixe | Mesure de risque | Entrées de vos modèles | Où |
-|---|---|---|---|---|---|
+|---------------|---------------|------------------------|------------------------|--------------------|--------|
 | **Bâle** (IRB) | banques | fonds propres ≥ 8 % des RWA, plus coussins ; levier ; liquidité | perte au quantile 99,9 % sur un an, moins la perte attendue | PD, LGD, EAD (ch. 1) | 4.1 |
 | **Solvabilité** | assureurs | SCR (fonds propres éligibles ≥ SCR), MCR | valeur en risque à 99,5 % sur un an des fonds propres | provisions (ch. 2), mesures de risque (ch. 3) | 4.2 |
 | **Takaful** | opérateurs et participants | structure à deux fonds, prêt sans intérêt, supervision charia | les mêmes que l'assurance (technique identique) | fréquence, sévérité, provisions (ch. 2) | 4.3, 4.5 |
@@ -3729,7 +3729,7 @@ Le tableau suivant résume les **cadres** vus dans ce chapitre, avec ce qu'ils m
 
 Quatre idées dépassent ce chapitre.
 
-**D'abord, un capital réglementaire est un quantile, donc une convention.** Le 99,9 % des banques et le 99,5 % des assureurs ne sont pas des vérités mais des **niveaux de confiance choisis**, que chaque formule entoure d'hypothèses (un seul facteur, des corrélations imposées, une granularité infinie, des modules agrégés linéairement). Lire un ratio de capital, c'est lire ses hypothèses.
+**D'abord, un capital réglementaire est un quantile, donc une convention.** Le 99,9 % des banques et le 99,5 % des assureurs ne sont pas des vérités mais des **niveaux de confiance choisis**, que chaque formule entoure d'hypothèses (un seul facteur, des corrélations imposées, une granularité infinie, des modules agrégés par des corrélations linéaires). Lire un ratio de capital, c'est lire ses hypothèses.
 
 **Ensuite, la mesure est toujours un calcul sur des estimations.** PD, LGD, CCF, meilleure estimation, ajustement pour risque : chacun est estimé avec une incertitude qui se propage au capital (une LGD trop optimiste de 20 % donne un capital trop faible de 20 %). Le cadre répond par des **planchers**, des exigences de **validation** (section 3.4), un **ratio de levier** indépendant des modèles, et la **documentation**.
 
@@ -3752,7 +3752,7 @@ Les chapitres complémentaires suivants prolongent ce chapitre : le chapitre 5 c
 
 > 🧭 **Chapitre complémentaire.** Ce chapitre est facultatif : le reste du volume ne le suppose pas. Il montre comment les outils des chapitres précédents (modèle de comptage de Poisson, vraisemblance, validation hors période, quantiles d'une distribution simulée) servent un autre métier de l'actuariat : celui où l'on promet de payer **dans vingt, quarante ou soixante ans**. Il se lit mieux après le chapitre 2 (fréquence, sévérité, tarification) et le chapitre 3 (mesures de risque).
 
-En assurance dommages (chapitre 2), un contrat dure un an et l'on peut se corriger chaque année : si la sinistralité monte, on augmente le tarif à l'échéance. En assurance **vie**, la promesse est de long terme : une rente versée jusqu'au décès, un capital garanti à un âge lointain, une prime fixée **aujourd'hui** pour des décennies. Le prix d'un tel contrat repose donc sur trois ingrédients : **une table de mortalité** (quelle est la probabilité de décéder à chaque âge ?), **un taux d'actualisation** (que vaut aujourd'hui un euro payé dans trente ans ?) et **une projection** (la mortalité de demain ressemblera-t-elle à celle d'aujourd'hui ?). Ce chapitre suit exactement cet ordre.
+En assurance dommages (chapitre 2), un contrat dure un an et l'on peut se corriger chaque année : si la sinistralité monte, on augmente le tarif à l'échéance. En assurance **vie**, la promesse est de long terme : une rente versée jusqu'au décès, un capital garanti à un âge lointain, une prime fixée **aujourd'hui** pour des décennies. Le prix d'un tel contrat repose donc sur trois ingrédients : **une table de mortalité** (quelle est la probabilité de décéder à chaque âge ?), **un taux d'actualisation** (que vaut aujourd'hui un dollar payé dans trente ans ?) et **une projection** (la mortalité de demain ressemblera-t-elle à celle d'aujourd'hui ?). Ce chapitre suit exactement cet ordre.
 
 ## Le chemin de ce chapitre
 
@@ -3811,11 +3811,11 @@ $$
 q_x = 1 - e^{-m_x}.
 $$
 
-Une autre convention répandue suppose les décès répartis uniformément dans l'année, ce qui donne $q_x = m_x/(1+m_x/2)$. Pour les âges courants, les deux formules sont indiscernables (à 60 ans, $q_{60}\approx0{,}01317$) ; elles ne divergent que là où $m$ est grand : pour $m=0{,}3$, la première donne 0{,}2592 et la seconde 0{,}2609. Le jeu de ce chapitre a été simulé avec la première, que nous adoptons.
+Une autre convention répandue suppose les décès répartis uniformément dans l'année, ce qui donne $q_x = m_x/(1+m_x/2)$. Pour les âges courants, les deux formules sont indiscernables (à 60 ans, $q_{60}\approx0{,}01317$) ; elles ne divergent que là où $m$ est grand : pour $m=0{,}3$, la première donne 0,2592 et la seconde 0,2609. Le jeu de ce chapitre a été simulé avec la première, que nous adoptons.
 
 > 🧪 **Ce que la vérité programmée dit ici.** Le taux vrai de cette cellule est 0,01253, contre 0,01326 observé : l'écart est de l'ordre de l'erreur attendue (5,4 %). Il reste, de cellule en cellule, un bruit de Poisson que les tables lissent et que les petits portefeuilles subissent de plein fouet (section 5.1.5).
 
-La figure suivante montre les taux de mortalité par âge, en 1980 et en 2019, pour les deux sexes. Sur une échelle logarithmique, la partie adulte est presque **une droite** : c'est la loi de Gompertz (section 5.1.4). La bosse du jeune âge et le niveau plus élevé des hommes sont des traits du jeu simulé, inspirés des tables réelles sans les copier.
+La figure suivante montre les taux de mortalité par âge, en 1980 et en 2019, pour les deux sexes. Sur une échelle logarithmique, la partie adulte est presque **une droite** : c'est la loi de Gompertz (section 5.1.4). La mortalité élevée des tout premiers âges et le niveau plus élevé des hommes sont des traits du jeu simulé, inspirés des tables réelles sans les copier.
 
 
 ![Taux de mortalité par âge (échelle logarithmique), femmes en bleu et hommes en orange, en 1980 (tirets) et en 2019 (trait plein). Données simulées.](figures/ch05-taux-mortalite.png)
@@ -3846,9 +3846,9 @@ Un exemple à la main avec des probabilités arrondies, $q_{60}=0{,}013$, $q_{61
 | 63 | 0,016 | 95 858,4 | 1 533,7 |
 | 64 | | 94 324,7 | |
 
-On lit par exemple qu'une cohorte de 100 000 personnes de 60 ans en compte encore 94 325 à 64 ans, soit une probabilité de survie de 4 ans $_4p_{60} = 0{,}013$ → $0{,}987 \times 0{,}986 \times 0{,}985 \times 0{,}984 = 0{,}94325$. La probabilité de survie sur plusieurs années est **le produit** des probabilités annuelles de survie.
+On lit par exemple qu'une cohorte de 100 000 personnes de 60 ans en compte encore 94 325 à 64 ans, soit une probabilité de survie de 4 ans ${}_4p_{60} = 0{,}987 \times 0{,}986 \times 0{,}985 \times 0{,}984 = 0{,}94325$. La probabilité de survie sur plusieurs années est **le produit** des probabilités annuelles de survie.
 
-Avec les 8 000 cellules du jeu, on construit la table des femmes de 2019 en trois étapes : taux, probabilités, table. Au-delà de 99 ans la table est **prolongée jusqu'à 120 ans** par une loi paramétrique (section 5.1.4), et le dernier $q$ vaut 1 : sans cette fermeture, la table s'arrêterait en laissant des survivants sans destin.
+Avec les 100 cellules « femmes, 2019 » du jeu (une par âge), on construit la table en trois étapes : taux, probabilités, table. Au-delà de 99 ans la table est **prolongée jusqu'à 120 ans** par une loi paramétrique (section 5.1.4), et le dernier $q$ vaut 1 : sans cette fermeture, la table s'arrêterait en laissant des survivants sans destin.
 
 ```python
 q = prolonge(q_depuis_m(M["F"][2019].to_numpy()), P_GM)   # probabilités de décès, fermées à 120 ans
@@ -3867,7 +3867,7 @@ print(table.loc[[0, 30, 60, 65, 90], ["age", "q", "l", "e"]].round({"q": 4, "l":
 
 L'espérance de vie à la naissance de cette population fictive est de 74,39 ans pour les femmes de 2019 (71,54 pour les hommes) et l'espérance de vie à 65 ans de 14,45 ans (12,68 pour les hommes). Parmi 100 000 naissances féminines, 81 580 atteignent 65 ans.
 
-> 🧪 **Comparaison à la vérité.** La table construite à partir des taux **vrais** donne 74,37 ans à la naissance et 14,50 ans à 65 ans, soit des écarts de l'ordre de 0,02 an et 0,05 an : à cette échelle (des centaines de milliers de personnes par âge), le bruit de Poisson est négligeable. C'est ce qui changera pour un portefeuille d'assurés (section 5.1.5).
+> 🧪 **Comparaison à la vérité.** La table construite à partir des taux **vrais** donne 74,37 ans à la naissance et 14,50 ans à 65 ans, soit des écarts de l'ordre de 0,02 an et 0,05 an : à cette échelle (des dizaines de milliers de personnes à la plupart des âges), le bruit de Poisson est négligeable. C'est ce qui changera pour un portefeuille d'assurés (section 5.1.5).
 
 > ⚠️ **L'espérance de vie à la naissance est une moyenne de toutes les mortalités.** Elle dépend beaucoup de la mortalité infantile et n'indique rien sur la durée d'un contrat conclu à 40 ans. Pour l'assurance vie, les quantités utiles sont les $q_x$ et les $e_x$ aux âges de souscription, pas $e_0$.
 
@@ -3879,7 +3879,7 @@ La table précédente est une **table de période** : elle combine les taux obse
 
 Une **table de génération** suit au contraire une cohorte de naissance $g$ le long de la diagonale : $q_x^{(g)}$ est la probabilité de décès à l'âge $x$ pendant l'année $g+x$. Quand la mortalité baisse, la table de génération est plus favorable que la table de période de l'année de naissance.
 
-Le jeu de données permet une expérience propre : la cohorte née en 1920 a 60 ans en 1980 et 99 ans en 2019, donc **toute sa vie de 60 à 100 ans est observée** dans la fenêtre 1980–2019. Comparons le nombre moyen d'années vécues entre 60 et 100 ans (une espérance **partielle**, tronquée à 100 ans) selon trois tables : la table de période de 1980, celle de 2019 et la cohorte de 1920.
+Le jeu de données permet une expérience propre : la cohorte née en 1920 a 60 ans en 1980 et 99 ans en 2019, donc **toute sa vie de 60 à 100 ans est observée** dans la fenêtre 1980–2019. Comparons le nombre moyen d'années vécues entre 60 et 100 ans (une espérance **partielle**, tronquée à 100 ans, où toute année commencée compte pour une année entière : environ une demi-année de plus qu'avec la convention de $e_x$) selon trois tables : la table de période de 1980, celle de 2019 et la cohorte de 1920.
 
 
 Les résultats : 15,90 années vécues entre 60 et 100 ans avec la table de période de 1980, 16,71 avec la cohorte réelle de 1920 et 18,71 avec la table de période de 2019. La cohorte a vécu **0,81 an de plus** que la photographie de 1980 ne le promettait, parce que sa mortalité a baissé pendant qu'elle vieillissait ; et elle a vécu **2,00 ans de moins** que la photographie de 2019 ne le laisserait croire, parce qu'elle a traversé des années moins favorables. À 80 ans, 30,9 % des personnes de 60 ans survivent selon la table de 1980, 34,9 % pour la cohorte, 44,0 % selon la table de 2019.
@@ -3954,9 +3954,9 @@ réels 832  attendus 1088.2  A/E = 0.765  [0.713 ; 0.818]
 
 Le rapport réel/attendu est de **0,765**, avec un intervalle à 95 % de [0,713 ; 0,818] : les assurés meurent environ **24 % de moins** que la population, et la valeur programmée (0,75) est bien dans l'intervalle. L'intervalle repose sur l'hypothèse que le nombre de décès suit une loi de Poisson dont l'espérance est $\text{A/E}_{\text{vrai}}\times$ attendu, avec l'attendu supposé connu (la table de référence n'est pas, elle aussi, estimée avec incertitude).
 
-> 📐 **Combien de décès faut-il ?** Pour un rapport estimé à ±10 % près (demi-largeur de l'intervalle à 95 %), il faut $1{,}96/\sqrt{D}\le0{,}10$, c'est-à-dire $D \ge 384$ décès. À ±5 %, il en faut 1 537. Un portefeuille de 20 000 contrats suffit ici (832 décès), mais **pas pour comparer des sous-groupes** : l'analyse par âge ou par contrat se fait avec beaucoup moins de décès par cellule et des intervalles larges.
+> 📐 **Combien de décès faut-il ?** Pour un rapport estimé à ±10 % près (demi-largeur de l'intervalle à 95 %), il faut $1{,}96/\sqrt{D}\le0{,}10$, c'est-à-dire $D \ge 385$ décès. À ±5 %, il en faut 1 537. Un portefeuille de 20 000 contrats suffit ici (832 décès), mais **pas pour comparer des sous-groupes** : l'analyse par âge ou par contrat se fait avec beaucoup moins de décès par cellule et des intervalles larges.
 
-La même mesure, détaillée par tranche d'âge, montre que le rapport n'est pas constant :
+La même mesure, détaillée par tranche d'âge, semble montrer que le rapport n'est pas constant :
 
 ```text
 tranche d'âge  décès  attendus   A/E  borne basse  borne haute
@@ -3991,26 +3991,26 @@ Que faire d'un tel rapport ? Deux usages classiques : **tarifer avec une table d
 Une table de mortalité donne des probabilités ; un contrat d'assurance vie donne des **flux d'argent** subordonnés à la vie ou au décès de l'assuré. Cette section relie les deux : on calcule ce que valent aujourd'hui un capital payé au décès et une rente versée tant que l'assuré vit, on en déduit la **prime** par le principe d'équivalence, puis la **provision** que l'assureur doit garder en cours de contrat, et l'on mesure la sensibilité de ces chiffres à deux hypothèses qui changent d'une année à l'autre : le taux d'actualisation et la table.
 
 
-### 5.2.1 Actualiser : ce que vaut un euro futur
+### 5.2.1 Actualiser : ce que vaut un dollar futur
 
-Un euro payé dans un an vaut aujourd'hui moins qu'un euro payé tout de suite, parce que l'on pourrait placer la somme. Avec un taux d'intérêt annuel $i$, la **valeur actuelle** d'un euro payé dans $n$ ans est $v^n$, où $v = 1/(1+i)$ est le **facteur d'actualisation**. On définit aussi le taux d'escompte $d = 1 - v = i\,v$ et l'intensité d'intérêt $\delta = \ln(1+i)$. Avec $i=2\,\%$, on a $v=0,980392$ et $d=0,019608$ : ce sont des **taux d'illustration**, choisis pour que les calculs soient lisibles, pas des taux de marché (le taux technique d'un vrai contrat est fixé par des règles prudentielles et par l'environnement financier).
+Un dollar payé dans un an vaut aujourd'hui moins qu'un dollar payé tout de suite, parce que l'on pourrait placer la somme. Avec un taux d'intérêt annuel $i$, la **valeur actuelle** d'un dollar payé dans $n$ ans est $v^n$, où $v = 1/(1+i)$ est le **facteur d'actualisation**. On définit aussi le taux d'escompte $d = 1 - v = i\,v$ et l'intensité d'intérêt $\delta = \ln(1+i)$. Avec $i=2\,\%$, on a $v=0,980392$ et $d=0,019608$ : ce sont des **taux d'illustration**, choisis pour que les calculs soient lisibles, pas des taux de marché (le taux technique d'un vrai contrat est fixé par des règles prudentielles et par l'environnement financier).
 
 En assurance vie, un flux est aussi **aléatoire** : on le paie seulement si l'assuré est vivant (rente) ou seulement s'il décède (capital). La **valeur actuelle actuarielle** est l'espérance de la valeur actuelle de ces flux : pour chaque flux possible, on multiplie son montant actualisé par sa probabilité.
 
-Voici le calcul à la main le plus simple : une assurance **temporaire de 3 ans** souscrite à 60 ans, qui verse un capital de 100 000 € à la fin de l'année du décès si celui-ci a lieu dans les 3 ans, avec les probabilités arrondies $q_{60}=0{,}013$, $q_{61}=0{,}014$, $q_{62}=0{,}015$ et $i=2\,\%$. Il y a trois façons de payer : décéder à 60, à 61 ou à 62 ans. Les probabilités de ces trois événements sont $q_{60}$, $p_{60}q_{61}$ et $p_{60}p_{61}q_{62}$ (il faut survivre jusqu'à l'année de décès), et les capitaux sont versés respectivement dans 1, 2 et 3 ans :
+Voici le calcul à la main le plus simple : une assurance **temporaire de 3 ans** souscrite à 60 ans, qui verse un capital de 100 000 \$ à la fin de l'année du décès si celui-ci a lieu dans les 3 ans, avec les probabilités arrondies $q_{60}=0{,}013$, $q_{61}=0{,}014$, $q_{62}=0{,}015$ et $i=2\,\%$. Il y a trois façons de payer : décéder à 60, à 61 ou à 62 ans. Les probabilités de ces trois événements sont $q_{60}$, $p_{60}q_{61}$ et $p_{60}p_{61}q_{62}$ (il faut survivre jusqu'à l'année de décès), et les capitaux sont versés respectivement dans 1, 2 et 3 ans :
 
 $$
 A^{1}_{60:\overline{3}|} = v\,q_{60} + v^2\,p_{60}q_{61} + v^3\,p_{60}p_{61}q_{62}
 = 0{,}012745 + 0{,}013281 + 0{,}013756 = 0{,}039782 .
 $$
 
-Le capital de 100 000 € a donc une valeur actuarielle de **3 978,2 €** : c'est la **prime unique pure** de ce contrat, la somme qui, versée aujourd'hui, suffirait à payer en moyenne les sinistres. Si le client préfère payer chaque année, d'avance et tant qu'il est en vie, on calcule d'abord la valeur actuelle d'une **rente temporaire** de 1 € par an payée en début d'année tant que l'assuré vit :
+Le capital de 100 000 \$ a donc une valeur actuarielle de **3 978,2 \$** : c'est la **prime unique pure** de ce contrat, la somme qui, versée aujourd'hui, suffirait à payer en moyenne les sinistres. Si le client préfère payer chaque année, d'avance et tant qu'il est en vie, on calcule d'abord la valeur actuelle d'une **rente temporaire** de 1 \$ par an payée en début d'année tant que l'assuré vit :
 
 $$
 \ddot a_{60:\overline{3}|} = 1 + v\,p_{60} + v^2\,p_{60}p_{61} = 1 + 0{,}96765 + 0{,}93539 = 2{,}90304 .
 $$
 
-La prime annuelle $P$ doit vérifier l'**équivalence** « valeur actuelle des primes = valeur actuelle des prestations », soit $P\times 2{,}90304 = 3\,978{,}2$ et $P = 3\,978{,}2/2{,}90304 = $ **1 370,4 € par an**. Le calcul est vérifié en code caché. C'est tout le principe : le reste de la section l'applique à des horizons plus longs en remplaçant les trois probabilités à la main par la table.
+La prime annuelle $P$ doit vérifier l'**équivalence** « valeur actuelle des primes = valeur actuelle des prestations », soit $P\times 2{,}90304 = 3\,978{,}2$ et $P = 3\,978{,}2/2{,}90304 = $ **1 370,4 \$ par an**. Le calcul est vérifié en code caché. C'est tout le principe : le reste de la section l'applique à des horizons plus longs en remplaçant les trois probabilités à la main par la table.
 
 > 💡 **Intuition.** Une prime est un **prix moyen**, calculé comme si l'on connaissait les probabilités. Chaque client individuel paiera plus ou moins que son coût réel ; c'est la mutualisation (loi des grands nombres) qui rend l'opération soutenable pour l'assureur. Ce que la loi des grands nombres ne résout pas, c'est l'erreur sur les probabilités elles-mêmes (section 5.3.4).
 
@@ -4018,7 +4018,7 @@ La prime annuelle $P$ doit vérifier l'**équivalence** « valeur actuelle des p
 
 ### 5.2.2 Capital décès et rente viagère
 
-Étendons le calcul de la section précédente à toute la vie de l'assuré. Notons ${}_kp_x$ la probabilité de survivre $k$ ans depuis l'âge $x$ ; le capital de 1 € payé à la fin de l'année du décès (**assurance vie entière**) et la rente de 1 € par an payée d'avance tant que l'assuré vit (**rente viagère**) ont pour valeurs actuarielles
+Étendons le calcul de la section précédente à toute la vie de l'assuré. Notons ${}_kp_x$ la probabilité de survivre $k$ ans depuis l'âge $x$ ; le capital de 1 \$ payé à la fin de l'année du décès (**assurance vie entière**) et la rente de 1 \$ par an payée d'avance tant que l'assuré vit (**rente viagère**) ont pour valeurs actuarielles
 
 $$
 A_x = \sum_{k\ge 0} v^{k+1}\; {}_kp_x\, q_{x+k},
@@ -4057,14 +4057,14 @@ for x in (30, 40, 50, 60, 65):
 âge 65:  A_x = 0.7519   ä_x = 12.653   1 - d·ä_x = 0.7519
 ```
 
-Pour 65 ans, un capital de 1 € payé au décès vaut aujourd'hui 0,7519 € et une rente de 1 € par an payée d'avance vaut 12,653 € : autrement dit, la rente vaut environ douze ans et demi de versements, une fois actualisée et pondérée par la survie. La dernière colonne, calculée à partir de la rente, **retrouve** $A_x$ à l'arrondi près (l'écart est inférieur à $10^{-10}$ sur tous les âges : c'est l'identité démontrée ci-dessus).
+Pour 65 ans, un capital de 1 \$ payé au décès vaut aujourd'hui 0,7519 \$ et une rente de 1 \$ par an payée d'avance vaut 12,653 \$ : autrement dit, la rente vaut environ douze ans et demi de versements, une fois actualisée et pondérée par la survie. La dernière colonne, calculée à partir de la rente, **retrouve** $A_x$ à l'arrondi près (l'écart est inférieur à $10^{-10}$ sur tous les âges : c'est l'identité démontrée ci-dessus).
 
 Les deux quantités évoluent en sens inverse avec l'âge : plus on est âgé, plus le capital décès est proche de 1 (le décès est proche) et moins la rente vaut cher (il reste peu d'années à payer). La figure montre ces deux courbes pour les deux sexes ; l'écart entre hommes et femmes est celui de leurs tables : la rente d'un homme de 65 ans coûte moins cher que celle d'une femme, son capital décès davantage.
 
 
-![Valeur actuarielle d'un capital décès de 1 € (à gauche) et d'une rente viagère d'1 € par an payée d'avance (à droite), selon l'âge, à 2 % et avec la table de 2019 : femmes en bleu, hommes en orange. Données simulées.](figures/ch05-valeurs-actuarielles.png)
+![Valeur actuarielle d'un capital décès de 1 \$ (à gauche) et d'une rente viagère de 1 \$ par an payée d'avance (à droite), selon l'âge, à 2 % et avec la table de 2019 : femmes en bleu, hommes en orange. Données simulées.](figures/ch05-valeurs-actuarielles.png)
 
-À 65 ans, la rente d'une femme vaut 12,653 et celle d'un homme 11,353 (pour 1 € par an) ; le capital décès vaut 0,7519 pour une femme et 0,7774 pour un homme.
+À 65 ans, la rente d'une femme vaut 12,653 et celle d'un homme 11,353 (pour 1 \$ par an) ; le capital décès vaut 0,7519 pour une femme et 0,7774 pour un homme.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 5 : application 5.4, exercice 5.6.
 
@@ -4085,7 +4085,7 @@ $$
 
 La prime ainsi obtenue est la **prime pure** : elle couvre le coût moyen de la mortalité, rien d'autre. La **prime commerciale** y ajoute les chargements (frais d'acquisition, de gestion, marge de sécurité et de profit), souvent exprimés en pourcentage de la prime ou du capital.
 
-Le tableau suivant donne, pour 1 000 € de capital, la prime pure annuelle d'une temporaire de 20 ans et d'une vie entière, aux âges 30, 40, 50 et 60 ans, pour les deux sexes (table de population de 2019, $i=2\,\%$).
+Le tableau suivant donne, pour 1 000 \$ de capital, la prime pure annuelle d'une temporaire de 20 ans et d'une vie entière, aux âges 30, 40, 50 et 60 ans, pour les deux sexes (table de population de 2019, $i=2\,\%$).
 
 ```text
  âge  temp. 20 ans F  temp. 20 ans H  vie entière F  vie entière H
@@ -4093,15 +4093,10 @@ Le tableau suivant donne, pour 1 000 € de capital, la prime pure annuelle d'un
   40            4.59            5.90          19.62          21.58
   50           12.31           16.04          28.97          32.43
   60           32.46           40.82          45.76          52.26
-NUM p30 1.738
-NUM p60 32.462
-NUM pv40 19.617
-NUM pv60 45.763
-NUM rat_p60_p30 18.7
-NUM ratio_hf60 1.26
 ```
 
-La lecture est instructive. La temporaire de 20 ans coûte 1,74 € par an pour 1 000 € à 30 ans et 32,46 € à 60 ans : **19 fois plus**, parce que la mortalité croît exponentiellement. La vie entière, qui paie certainement un jour, est bien plus chère à 30 ans que la temporaire (puisque la prime finance un capital qui sera effectivement versé) mais l'écart se réduit avec l'âge. Les hommes paient plus que les femmes : à 60 ans, la prime de la temporaire est 1,26 fois celle d'une femme.
+
+La lecture est instructive. La temporaire de 20 ans coûte 1,74 \$ par an pour 1 000 \$ à 30 ans et 32,46 \$ à 60 ans : **19 fois plus**, parce que la mortalité croît exponentiellement. La vie entière, qui paie certainement un jour, est bien plus chère à 30 ans que la temporaire (puisque la prime finance un capital qui sera effectivement versé) mais l'écart relatif se réduit avec l'âge. Les hommes paient plus que les femmes : à 60 ans, la prime de la temporaire est 1,26 fois celle d'une femme.
 
 > ⚠️ **Tarifer selon le sexe : un point réglementaire.** Les chiffres ci-dessus tarifent hommes et femmes différemment parce que **leurs tables diffèrent**. Dans certaines juridictions, l'usage du sexe comme critère de tarification est interdit ou encadré : on tarife alors avec une table unique, ce qui déplace un coût entre les deux populations. C'est une question de règle locale, que ce volume ne tranche pas  : vérifiez toujours le droit en vigueur.
 
@@ -4112,7 +4107,7 @@ La lecture est instructive. La temporaire de 20 ans coûte 1,74 € par an pour 
 Avec une prime nivelée, le client paie **trop** au début (puisque la mortalité est encore faible) et **pas assez** à la fin (puisqu'elle est devenue élevée) : l'excédent des premières années est mis de côté pour couvrir le déficit des dernières. Cette réserve, que l'assureur doit constituer et garder à son bilan à tout moment du contrat, est la **provision mathématique**. Par la **méthode prospective**, c'est la différence entre ce qu'il reste à payer à l'assuré et ce qu'il reste à recevoir de lui :
 
 $$
-{}_tV = C\,A^{1}_{x+t:\overline{n-t}|} - P\,\ddot a_{x+t:\overline{n-t}|} \qquad (\text{à l'âge } x+t, \text{ après paiement de la prime } t).
+{}_tV = C\,A^{1}_{x+t:\overline{n-t}|} - P\,\ddot a_{x+t:\overline{n-t}|} \qquad (\text{à l'âge } x+t, \text{ juste avant la prime due en } t).
 $$
 
 Par la **méthode rétrospective**, c'est l'accumulation du passé : les primes encaissées, capitalisées au taux $i$ et à la survie (« tous les assurés qui ont payé sont toujours là »), moins les sinistres payés, capitalisés de même :
@@ -4121,14 +4116,14 @@ $$
 {}_tV = \frac{1}{{}_tp_x}\left[P\sum_{k=0}^{t-1}(1+i)^{t-k}\,{}_kp_x \;-\; C\sum_{k=0}^{t-1}(1+i)^{t-k-1}\,{}_kp_x\,q_{x+k}\right].
 $$
 
-> 📐 **Les deux méthodes coïncident (esquisse).** Par construction (équivalence), la valeur actuarielle des prestations moins celle des primes, sur toute la durée du contrat, est nulle. Coupons cette durée en deux au temps $t$. La partie future, vue de $t$ pour un assuré encore en vie, vaut ${}_tV$ (c'est la définition prospective). La partie passée, vue de $t$ (capitalisée au taux $i$ et à la survie, c'est-à-dire divisée par ${}_tp_x$), vaut « primes encaissées moins sinistres payés », qui est la définition rétrospective ; comme la somme des deux parties est nulle, les deux expressions sont égales. Elles ne le restent que **si la base technique (table, taux) est la même du début à la fin** : si l'on change de table en cours de contrat, les deux méthodes divergent.
+> 📐 **Les deux méthodes coïncident (esquisse).** Par construction (équivalence), la valeur actuarielle des prestations moins celle des primes, sur toute la durée du contrat, est nulle. Coupons cette durée en deux au temps $t$. La partie future, vue de $t$ pour un assuré encore en vie, vaut ${}_tV$ (c'est la définition prospective). La partie passée, vue de $t$ (capitalisée au taux $i$ et à la survie, c'est-à-dire divisée par ${}_tp_x$), vaut « sinistres payés moins primes encaissées », c'est-à-dire l'opposé de l'expression rétrospective ; comme la somme des deux parties est nulle, les deux expressions sont égales. Elles ne le restent que **si la base technique (table, taux) est la même du début à la fin** : si l'on change de table en cours de contrat, les deux méthodes divergent.
 
-Pour une temporaire de 20 ans souscrite à 40 ans pour un capital de 100 000 €, la prime annuelle pure est de 100 × la prime pour mille, soit environ 459,5 €, et la provision suit une courbe en cloche : positive, croissante au début, puis ramenée à zéro à l'échéance (le contrat ne laisse plus rien à payer).
+Pour une temporaire de 20 ans souscrite à 40 ans pour un capital de 100 000 \$, la prime annuelle pure est de 100 × la prime pour mille, soit environ 459,5 \$, et la provision suit une courbe en cloche : positive, croissante au début, puis ramenée à zéro à l'échéance (le contrat ne laisse plus rien à payer).
 
 
-![Provision mathématique d'une temporaire de 20 ans souscrite à 40 ans, capital de 100 000 € et prime nivelée pure, en fonction du nombre d'années écoulées (table de 2019, i = 2 %).](figures/ch05-provision.png)
+![Provision mathématique d'une temporaire de 20 ans souscrite à 40 ans, capital de 100 000 \$ et prime nivelée pure, en fonction du nombre d'années écoulées (table de 2019, i = 2 %).](figures/ch05-provision.png)
 
-La provision atteint 2 214 € à l'année 11, soit environ 2,2 % du capital, puis redescend vers zéro. Ce n'est pas un détail comptable : c'est de l'argent qui, **à chaque instant**, appartient en pratique aux assurés et que l'assureur doit pouvoir représenter par des actifs (chapitre 7 sur l'adossement des actifs). Le code caché vérifie que les deux méthodes donnent les mêmes valeurs (écart maximal de l'ordre de 8,1e-12), que la provision est nulle au début et à la fin, et que la **récurrence de Thiele** en temps discret, $(\,{}_tV+P)(1+i) = q_{x+t}\,C + p_{x+t}\,{}_{t+1}V$, est satisfaite à chaque pas : « ce que je détiens en début d'année, plus la prime, capitalisé, paie le sinistre éventuel et finance la provision de l'année suivante pour les survivants ».
+La provision atteint 2 214 \$ à l'année 11, soit environ 2,2 % du capital, puis redescend vers zéro. Ce n'est pas un détail comptable : c'est de l'argent qui, **à chaque instant**, appartient en pratique aux assurés et que l'assureur doit pouvoir représenter par des actifs (chapitre 7 sur l'adossement des actifs). Le code caché vérifie que les deux méthodes donnent les mêmes valeurs (écart maximal de l'ordre de 8,1e-12), que la provision est nulle au début et à la fin, et que la **récurrence de Thiele** en temps discret, $(\,{}_tV+P)(1+i) = q_{x+t}\,C + p_{x+t}\,{}_{t+1}V$, est satisfaite à chaque pas : « ce que je détiens en début d'année, plus la prime, capitalisé, paie le sinistre éventuel et finance la provision de l'année suivante pour les survivants ».
 
 > 🧭 **Pour aller plus loin : Thiele en temps continu.** En temps continu, la même relation devient l'équation différentielle de Thiele, $\dfrac{d\,{}_tV}{dt} = \delta\,{}_tV + P - \mu_{x+t}\,\big(C - {}_tV\big)$ : la provision croît par les intérêts et les primes et décroît du **capital sous risque** $C - {}_tV$ multiplié par l'intensité de décès. Sa lecture, « la provision est financée par l'écart entre prime et coût du risque », est utile pour comprendre les contrats d'épargne, que nous ne traitons pas.
 
@@ -4141,30 +4136,18 @@ La provision atteint 2 214 € à l'année 11, soit environ 2,2 % du capital, 
 Une prime ou une provision dépend de deux hypothèses **qui vieillissent**. Mesurons leur influence sur deux contrats opposés : une temporaire de 20 ans à 40 ans (le risque est que l'assuré décède) et une rente viagère à 65 ans (le risque est qu'il vive longtemps).
 
 ```text
-                       temporaire 20 ans à 40 ans (€)  rente à 65 ans (€)
+                       temporaire 20 ans à 40 ans ($)  rente à 65 ans ($)
 table 1980                                        8.2             10947.6
 table 2019                                        4.6             12652.9
 assurés (0,75 × 2019)                             3.5             14079.7
-NUM var_temp_abs 44
-NUM var_rente 15.6
-NUM var_temp_ass_abs 25
-NUM var_rente_ass 11.3
-NUM rente_i1 13720
-NUM temp_i1 4.78
-NUM rente_i2 12653
-NUM temp_i2 4.59
-NUM rente_i3 11723
-NUM temp_i3 4.42
-NUM sens_rente 15
-NUM sens_temp 8
-NUM V_pic_pct 2.2
 ```
 
-Le tableau se lit en deux temps. **D'une table à l'autre**, les deux contrats bougent dans **des sens opposés**. Entre 1980 et 2019 la mortalité a baissé : la temporaire est devenue moins chère de 44 %, tandis que la rente coûte 15,6 % de plus, parce qu'elle sera servie plus longtemps. Utiliser la table de 1980 pour tarifer une rente en 2019 aurait donc **sous-estimé** son coût de 15,6 % : c'est le risque de longévité en une phrase.
+
+Le tableau se lit en deux temps. **D'une table à l'autre**, les deux contrats bougent dans **des sens opposés**. Entre 1980 et 2019 la mortalité a baissé : la temporaire est devenue moins chère de 44 %, tandis que la rente coûte 15,6 % de plus, parce qu'elle sera servie plus longtemps. Utiliser la table de 1980 pour tarifer une rente en 2019 aurait donc **sous-estimé** son coût de 13,5 % (1 705 \$ manquants sur 12 653 \$) : c'est le risque de longévité en une phrase.
 
 **De la population aux assurés**, le passage à la mortalité des assurés en cas de décès (0,75 × la table de 2019, section 5.1.5) fait baisser la prime de la temporaire de 25 % et fait **monter** le coût de la rente de 11,3 % : le même contrôle de sélection qui rend l'assurance décès moins chère rend les rentes plus chères. C'est pourquoi les assureurs utilisent des tables **distinctes** pour les deux types de contrats, et pourquoi la sélection médicale n'a pas de sens pour les rentes (on y observe plutôt l'inverse : les clients qui se savent en bonne santé achètent des rentes).
 
-**Le taux technique** agit autrement, parce que les flux sont éloignés. Quand il passe de 1 % à 2 % puis à 3 %, le coût d'une rente de 1 000 € par an à 65 ans passe de 13 720 € à 12 653 € puis à 11 723 €, et la prime annuelle pour mille de la temporaire de 4,78 € à 4,59 € puis à 4,42 €. Entre 1 % et 3 %, la rente baisse de 15 % et la temporaire de 8 % : **plus le flux est lointain, plus l'actualisation compte**.
+**Le taux technique** agit autrement, parce que les flux sont éloignés. Quand il passe de 1 % à 2 % puis à 3 %, le coût d'une rente de 1 000 \$ par an à 65 ans passe de 13 720 \$ à 12 653 \$ puis à 11 723 \$, et la prime annuelle pour mille de la temporaire de 4,78 \$ à 4,59 \$ puis à 4,42 \$. Entre 1 % et 3 %, la rente baisse de 15 % et la temporaire de 8 % : **plus le flux est lointain, plus l'actualisation compte**.
 
 > 🧪 **Un couvert naturel.** Une mutuelle qui détient à la fois des contrats de décès et des rentes bénéficie d'une couverture partielle : si la mortalité baisse plus vite que prévu, elle perd sur les rentes et gagne sur les décès. La couverture reste imparfaite, parce que les âges et les montants ne correspondent pas. Les chapitres 6 (réassurance) et 7 (actif-passif) abordent la gestion d'un tel équilibre.
 
@@ -4198,7 +4181,7 @@ Chaque terme a un rôle précis :
 - $k_t$ est l'**indice du temps** : un nombre par année, qui résume le niveau général de la mortalité. Quand $k_t$ baisse, la mortalité baisse à tous les âges.
 - $b_x$ est la **sensibilité de l'âge $x$** à cet indice. Si $k$ diminue de $\Delta k$, le taux à l'âge $x$ est multiplié par $e^{b_x\Delta k}$.
 
-Un chiffre aide à lire $b_x$ : dans cette population, $b_{20}=0,0129$, $b_{35}=0,0145$, $b_{60}=0,0106$ et $b_{90}=0,0042$ (valeurs vraies). Avec une dérive de $-1{,}2$ par an pour $k_t$, la mortalité baisse chaque année d'environ 1,3 % à 60 ans et de 1,5 % à 20 ans. L'amélioration est donc **inégale** selon l'âge, et c'est précisément ce que le terme $b_x$ permet de représenter (avec un seul $k_t$ et des taux d'amélioration constants, on retrouverait au contraire une baisse identique à tous les âges).
+Un chiffre aide à lire $b_x$ : dans cette population, $b_{20}=0,0129$, $b_{35}=0,0145$, $b_{60}=0,0106$ et $b_{90}=0,0042$ (valeurs vraies). Avec une dérive de $-1{,}2$ par an pour $k_t$, la mortalité baisse chaque année d'environ 1,3 % à 60 ans et de 1,5 % à 20 ans. L'amélioration est donc **inégale** selon l'âge, et c'est précisément ce que le terme $b_x$ permet de représenter (avec un $b_x$ identique à tous les âges, la baisse serait au contraire la même partout).
 
 > 📐 **Identification : pourquoi deux contraintes.** Le modèle n'est pas identifiable tel quel : si $(a_x, b_x, k_t)$ convient, alors $(a_x + c\,b_x,\; b_x,\; k_t - c)$ donne exactement les mêmes taux (on déplace une constante de $k$ vers $a$), et $(a_x,\; \lambda b_x,\; k_t/\lambda)$ aussi (on échange une échelle entre $b$ et $k$). On fixe donc ces deux libertés par
 > $$\sum_t k_t = 0, \qquad \sum_x b_x = 1 .$$
@@ -4267,7 +4250,7 @@ L'espérance de vie à 65 ans passe de 14,47 ans en 2019 (valeur lissée par le 
 
 **Incertitude de paramètre.** L'intervalle ci-dessus ne contient que l'incertitude de **trajectoire** (le bruit $\sigma\eta$). Il ignore que la dérive elle-même est estimée : son écart-type est environ $\sigma/\sqrt{T-1}$, soit 0,25 pour une dérive de -1,286, une imprécision relative d'environ 19 %. On peut la prendre en compte en tirant la dérive de chaque trajectoire dans sa loi d'estimation (5.3.4).
 
-> ⚠️ **Un intervalle de projection n'est qu'un modèle de plus.** L'éventail de la figure repose sur l'hypothèse d'une marche aléatoire à dérive **constante**, des mêmes $b_x$ pour toujours, et d'erreurs gaussiennes indépendantes. Rien ne garantit que la médiocre prévisibilité du passé se prolonge : l'incertitude **de modèle** est hors de l'intervalle.
+> ⚠️ **Un intervalle de projection n'est qu'un modèle de plus.** L'éventail de la figure repose sur l'hypothèse d'une marche aléatoire à dérive **constante**, des mêmes $b_x$ pour toujours, et d'erreurs gaussiennes indépendantes. Rien ne garantit que la régularité du passé se prolonge : l'incertitude **de modèle** est hors de l'intervalle.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 5 : application 5.6, exercice 5.11.
 
@@ -4276,11 +4259,11 @@ L'espérance de vie à 65 ans passe de 14,47 ans en 2019 (valeur lissée par le 
 **Une prévision se juge sur des données qu'elle n'a pas vues.** Refaisons l'exercice en ne montrant au modèle que les années 1980 à 2009, projetons dix ans, et comparons à ce qui s'est réellement passé jusqu'en 2019.
 
 
-Le modèle ajusté sur 1980–2009 prévoit pour 2019 un indice médian de -30,3 (intervalle à 90 % : de -39,3 à -21,7) ; la valeur effectivement estimée sur toutes les données est de -26,5, **dans l'intervalle**. En espérance de vie à 65 ans en 2019, la prévision est de 14,34 ans contre 14,45 réellement, soit une erreur de 0,11 an ; la méthode **naïve** (garder la table de 2009 telle quelle) aurait donné 13,79 ans, soit une erreur de 0,66 an : **6 fois plus**. La projection fait mieux que l'immobilisme, et c'est ce que l'on attendait.
+Le modèle ajusté sur 1980–2009 prévoit pour 2019 un indice médian de -30,3 (intervalle à 90 % : de -39,3 à -21,7) ; la valeur que donnent les décès réellement observés en 2019, calculée avec les mêmes $a_x$, $b_x$ et la même normalisation, est de -32,6, **dans l'intervalle**. En espérance de vie à 65 ans en 2019, la prévision est de 14,34 ans contre 14,45 réellement, soit une erreur de 0,11 an ; la méthode **naïve** (garder la table de 2009 telle quelle) aurait donné 13,79 ans, soit une erreur de 0,66 an : **6 fois plus**. La projection fait mieux que l'immobilisme, et c'est ce que l'on attendait.
 
 > ⚠️ **Une validation flatteuse.** Les données ont été simulées avec exactement le modèle de Lee–Carter : l'ajustement ne peut qu'être bon. Sur des données réelles, on attend un modèle moins bien spécifié (effets de cohorte, ruptures) et des erreurs de prévision plus fortes. Le **protocole** (ajuster sur le passé, projeter, comparer) est ce qu'il faut retenir, pas le score.
 
-**Le risque de longévité d'un portefeuille de rentes.** Un assureur sert des rentes viagères à des personnes qui ont 65 ans en 2019. Le coût d'une rente d'un euro par an payée d'avance, actualisée à 2 %, se calcule de trois manières :
+**Le risque de longévité d'un portefeuille de rentes.** Un assureur sert des rentes viagères à des personnes qui ont 65 ans en 2019. Le coût d'une rente d'un dollar par an payée d'avance, actualisée à 2 %, se calcule de trois manières :
 
 1. **table de période 2019** : on suppose que la mortalité de 2019 ne change plus ;
 2. **table de génération projetée** : on suit la cohorte, la mortalité de chaque année future étant celle que le modèle projette (valeur moyenne des simulations) ;
@@ -4289,13 +4272,13 @@ Le modèle ajusté sur 1980–2009 prévoit pour 2019 un indice médian de -30,3
 Les trajectoires simulées incluent, pour chacune, une dérive tirée dans la loi d'estimation (incertitude de paramètre). Le **99,5 %-quantile** de cette loi, comparé à la moyenne, est le **capital de risque de tendance** : la somme à ajouter aux provisions pour couvrir un scénario de longévité aussi défavorable qu'un cas sur 200 (le seuil de 99,5 % est celui de Solvabilité II, section 4.2 ; il s'agit ici d'un ordre de grandeur pédagogique, non d'un calcul réglementaire).
 
 
-Les résultats : la rente coûte 12,65 € par euro de rente avec la table de période 2019, **13,03 €** avec la table de génération projetée (soit 3,0 % de plus : c'est le prix de l'ignorance de l'amélioration future), et le 99,5 %-quantile de la distribution est de 13,40 €, soit 2,8 % au-dessus de la moyenne. Le coefficient de variation du coût dû à la tendance est de 1,0 %.
+Les résultats : la rente coûte 12,65 \$ par dollar de rente avec la table de période 2019, **13,03 \$** avec la table de génération projetée (soit 3,0 % de plus : c'est le prix de l'ignorance de l'amélioration future), et le 99,5 %-quantile de la distribution est de 13,40 \$, soit 2,8 % au-dessus de la moyenne. Le coefficient de variation du coût dû à la tendance est de 1,0 %.
 
 Ce chiffre de 2,8 % est **petit**, et il faut s'en méfier pour deux raisons. D'abord, il dépend de l'hypothèse de marche aléatoire à dérive constante, qui ne laisse aucune place à une rupture de tendance. Ensuite, il est très inférieur à la secousse que l'on obtiendrait si l'on supposait simplement que les taux de décès sont **20 % plus bas** que prévu pour toujours : cela augmenterait le coût de la rente de 9,1 %. Les cadres prudentiels retiennent des chocs forfaitaires de cet ordre (paramètre à vérifier dans les textes en vigueur) justement parce que la **vraie** incertitude de modèle est supérieure à celle d'un modèle ajusté sur un passé récent : c'est le sens de la prudence réglementaire, qui ne mesure pas le même risque que l'intervalle statistique de la figure.
 
-![Risque de longévité d'un portefeuille de rentes à 65 ans (femmes, 2019, i = 2 %). À gauche : coût d'une rente de 1 € par an selon 2 000 trajectoires de la tendance, avec la table de période (violet), la moyenne (gris) et le quantile à 99,5 % (rouge). À droite : écart-type relatif du coût moyen par rentier selon le nombre de rentiers, risque individuel (bleu) et risque de tendance (rouge). Données simulées.](figures/ch05-longevite.png)
+![Risque de longévité d'un portefeuille de rentes à 65 ans (femmes, 2019, i = 2 %). À gauche : coût d'une rente de 1 \$ par an selon 2 000 trajectoires de la tendance, avec la table de période (violet), la moyenne (gris) et le quantile à 99,5 % (rouge). À droite : écart-type relatif du coût moyen par rentier selon le nombre de rentiers, risque individuel (bleu) et risque de tendance (rouge). Données simulées.](figures/ch05-longevite.png)
 
-La figure de droite montre la différence de nature entre les deux risques. Le **risque individuel** (un rentier vit plus ou moins longtemps) a un coefficient de variation de 45 % pour un seul rentier ; il **se dilue** avec le nombre : 4,5 % pour 100 rentiers, 1,4 % pour 1 000, 0,45 % pour 10 000. Le **risque de tendance** (toute la cohorte vit plus longtemps que prévu) touche tout le portefeuille en même temps : il **ne se mutualise pas**, et plafonne le risque restant à environ 1,0 % quel que soit le nombre de rentiers. Au-delà d'environ 1 900 rentiers, c'est lui qui domine.
+La figure de droite montre la différence de nature entre les deux risques. Le **risque individuel** (un rentier vit plus ou moins longtemps) a un coefficient de variation de 45 % pour un seul rentier ; il **se dilue** avec le nombre : 4,5 % pour 100 rentiers, 1,4 % pour 1 000, 0,45 % pour 10 000. Le **risque de tendance** (toute la cohorte vit plus longtemps que prévu) touche tout le portefeuille en même temps : il **ne se mutualise pas**, et le risque restant ne descend pas sous 1,0 % environ, quel que soit le nombre de rentiers. Au-delà d'environ 1 900 rentiers, c'est lui qui domine.
 
 > 💡 **Intuition.** La loi des grands nombres fait disparaître les **hasards** (qui meurt cette année), pas les **erreurs de modèle ou de tendance** (comment la mortalité évolue pour tous). C'est le même principe qu'au chapitre 3 pour le risque de marché : la diversification protège contre le bruit idiosyncratique, pas contre un facteur commun. La réassurance et le transfert de risque de longévité (chapitre 6) visent précisément ce facteur commun.
 
@@ -4338,15 +4321,15 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les femmes de la po
 | Question | Résultat |
 |---|---|
 | Espérance de vie à la naissance / à 65 ans, table de 2019 | 74,39 ans / 14,45 ans |
-| Années vécues de 60 à 100 ans : période 1980, cohorte 1920, période 2019 | 15,90 / 16,71 / 18,71 |
+| Années vécues de 60 à 100 ans (années commencées) : période 1980, cohorte 1920, période 2019 | 15,90 / 16,71 / 18,71 |
 | Mortalité des assurés par rapport à la population (A/E) | 0,765 |
-| Prime annuelle pour 1 000 € : temporaire de 20 ans à 40 ans | 4,59 € |
-| Coût d'une rente de 1 € par an à 65 ans : période, génération projetée | 12,65 €, 13,03 € |
+| Prime annuelle pour 1 000 \$ : temporaire de 20 ans à 40 ans | 4,59 \$ |
+| Coût d'une rente de 1 \$ par an à 65 ans : période, génération projetée | 12,65 \$, 13,03 \$ |
 | Rente à 65 ans : effet d'une mortalité de 20 % plus basse | + 9,1 % |
 | Dérive de $k_t$ estimée / vraie | -1,286 / −1,2 |
 | Espérance de vie à 65 ans en 2049 (médiane projetée) | 16,17 ans |
 
-Le fil conducteur du chapitre tient en une phrase : **une table de mortalité est une hypothèse sur l'avenir déguisée en tableau de chiffres**. On peut estimer le niveau d'une mortalité avec une précision remarquable (une population de centaines de milliers de personnes), mais le prix d'un contrat à long terme dépend de **la tendance**, qu'aucune observation ne garantit, et le risque qui en résulte ne se diversifie pas. Le chapitre 6 présente le transfert d'un tel risque (la réassurance) et le chapitre 7 la manière dont un assureur ajuste ses placements à ses engagements.
+Le fil conducteur du chapitre tient en une phrase : **une table de mortalité est une hypothèse sur l'avenir déguisée en tableau de chiffres**. On peut estimer le niveau d'une mortalité avec une précision remarquable (une population de plusieurs millions de personnes), mais le prix d'un contrat à long terme dépend de **la tendance**, qu'aucune observation ne garantit, et le risque qui en résulte ne se diversifie pas. Le chapitre 6 présente le transfert d'un tel risque (la réassurance) et le chapitre 7 la manière dont un assureur ajuste ses placements à ses engagements.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 5 : applications 5.1 à 5.8 (table de période, lissage et graduation, rapport réel/attendu, valeurs actuarielles, provisions, Lee–Carter, risque de longévité, validation hors période) et exercices 5.1 à 5.12.
 
@@ -4369,15 +4352,15 @@ Ce chapitre répond à trois questions, dans l'ordre où une cédante se les pos
 |---|---|---|
 | **6.1 Principes et formes** | Comment un traité partage-t-il les sinistres entre cédante et réassureur ? | Distinguer **proportionnel** et **non proportionnel**, calculer à la main ce que cède chaque forme, lire une clause (priorité, portée, réintégration). |
 | **6.2 Tarifer un traité** | Combien vaut une tranche de sinistres gros ? | Estimer une prime pure par le *burning cost*, par une loi de queue (GPD) et par l'exposition ; **chiffrer l'incertitude** ; passer de la prime pure à la prime technique. |
-| **6.3 Choisir une couverture** | Que gagne-t-on à réassurer, et à quel prix ? | Simuler la charge annuelle, comparer des programmes par le **coût d'un euro de capital économisé**, regarder le risque de contrepartie et l'épuisement des garanties. |
+| **6.3 Choisir une couverture** | Que gagne-t-on à réassurer, et à quel prix ? | Simuler la charge annuelle, comparer des programmes par le **coût d'un dollar de capital économisé**, regarder le risque de contrepartie et l'épuisement des garanties. |
 
 Le fil conducteur est celui du volume : **chiffrer un risque, puis prouver que le chiffre tient**. Ici, la preuve est difficile, parce que le risque réassuré est précisément celui dont on a **le moins d'observations** : on parle de sinistres qui arrivent une fois en cinq ans, une fois en vingt ans. Vous verrez qu'une estimation correcte peut se tromper de 10 %, de 30 %, ou de beaucoup plus sur une tranche haute, **sans qu'aucun calcul n'ait été faux**.
 
 ## Les données du chapitre
 
 > 📦 **Données.** Deux fichiers **simulés**, sans lien avec une entreprise réelle.
-> - `sinistres_gros.csv` : 2 898 sinistres « incendie » de la mutuelle sur 15 ans (2010 à 2024), avec l'année de survenance et le montant en €. Le nombre de sinistres croît d'environ 3 % par an, parce que le portefeuille grandit.
-> - `cat_annuel.csv` : la perte annuelle due à des **événements catastrophiques** sur 40 ans (1985 à 2024), en €, avec beaucoup d'années à zéro.
+> - `sinistres_gros.csv` : 2 898 sinistres « incendie » de la mutuelle sur 15 ans (2010 à 2024), avec l'année de survenance et le montant en \$. Le nombre de sinistres croît d'environ 3 % par an, parce que le portefeuille grandit.
+> - `cat_annuel.csv` : la perte annuelle due à des **événements catastrophiques** sur 40 ans (1985 à 2024), en \$, avec beaucoup d'années à zéro.
 >
 > Comme toujours, les données sont fabriquées par un programme : nous **connaissons la vérité** (la loi des sinistres, la loi des catastrophes, le taux de croissance), et nous la révélerons au fil des études pour juger les estimations. En pratique, elle n'est jamais connue.
 
@@ -4401,9 +4384,9 @@ max      4310320.0
 Name: montant, dtype: float64
 ```
 
-Le sinistre médian vaut 30 118 €, le sinistre moyen 115 984 € : **la moyenne vaut près de quatre fois la médiane**, signe d'une distribution très asymétrique. Les 177 sinistres de plus de 500 000 € (6,1 % des sinistres) pèsent 53 % du montant total ; le plus gros atteint 4 310 320 €. Les catastrophes sont encore plus rares : 17 années sur 40 ont connu un événement, et la pire a coûté 35 614 167 €. Ce sont ces queues que la réassurance vient couvrir, et ce sont elles qui rendent leur prix incertain.
+Le sinistre médian vaut 30 118 \$, le sinistre moyen 115 984 \$ : **la moyenne vaut près de quatre fois la médiane**, signe d'une distribution très asymétrique. Les 177 sinistres de plus de 500 000 \$ (6,1 % des sinistres) pèsent 53 % du montant total ; le plus gros atteint 4 310 320 \$. Les catastrophes sont encore plus rares : 17 années sur 40 ont connu un événement, et la pire a coûté 35 614 167 \$. Ce sont ces queues que la réassurance vient couvrir, et ce sont elles qui rendent leur prix incertain.
 
-> ⚠️ **Deux conventions de lecture.** Les tranches s'écrivent « **portée xs priorité** » : « 1 M€ xs 1 M€ » désigne la tranche qui paie la part d'un sinistre comprise **entre 1 M€ et 2 M€**. Et tous les montants « au niveau 2025 » désignent l'**exposition attendue de l'année 2025** (environ 249 sinistres par an, contre 160 en 2010).
+> ⚠️ **Deux conventions de lecture.** Les tranches s'écrivent « **portée xs priorité** » : « 1 M\$ xs 1 M\$ » désigne la tranche qui paie la part d'un sinistre comprise **entre 1 M\$ et 2 M\$**. Et tous les montants « au niveau 2025 » désignent l'**exposition attendue de l'année 2025** (environ 249 sinistres par an, contre 160 en 2010).
 
 
 ## 6.1 Principes et formes de réassurance
@@ -4416,7 +4399,7 @@ Une cédante ne réassure pas pour réduire son coût moyen : en moyenne, la ré
 
 **Stabiliser le résultat.** Un exercice où un seul sinistre pèse un quart de la charge annuelle est un exercice imprévisible. Les dirigeants, les adhérents, le régulateur et les agences de notation préfèrent un résultat qui ne dépend pas d'un coup du sort.
 
-**Gagner de la capacité.** Un assureur ne peut accepter un risque de 50 M€ que si une perte totale ne l'anéantit pas. En cédant la part qui dépasse ce qu'il peut porter, il accepte des risques plus gros, donc gagne des clients.
+**Gagner de la capacité.** Un assureur ne peut accepter un risque de 50 M\$ que si une perte totale ne l'anéantit pas. En cédant la part qui dépasse ce qu'il peut porter, il accepte des risques plus gros, donc gagne des clients.
 
 **Économiser du capital.** Le capital réglementaire (section 4.2) et le capital économique dépendent de la queue de la distribution des pertes. Transférer la queue au réassureur réduit le capital immobilisé. Nous mesurerons cela en 6.3.
 
@@ -4427,13 +4410,13 @@ Le vocabulaire se résume en quelques mots. La **cédante** est l'assureur direc
 Pourquoi la réassurance agit-elle surtout sur les gros sinistres ? Parce que la variance de la charge annuelle vient d'eux. Notons $S=X_1+\dots+X_N$ la charge annuelle, où le nombre de sinistres $N$ suit une loi de Poisson de moyenne $\lambda$ et où les montants $X_i$ sont indépendants, de même loi, de moyenne $\mu$.
 
 > 📐 **Variance de la charge annuelle.** Par la formule de l'espérance totale, $E[S]=\lambda\mu$. Par la formule de la variance totale,
-> $$\operatorname{Var}(S)=E[\operatorname{Var}(S\mid N)]+\operatorname{Var}(E[S\mid N])=E[N]\operatorname{Var}(X)+\operatorname{Var}(N)\,\mu^2=\lambda\bigl(\operatorname{Var}(X)+\mu^2\bigr)=\lambda\,E[X^2],$$
+> $$\begin{aligned}\operatorname{Var}(S)&=E[\operatorname{Var}(S\mid N)]+\operatorname{Var}(E[S\mid N])=E[N]\operatorname{Var}(X)+\operatorname{Var}(N)\,\mu^2\\&=\lambda\bigl(\operatorname{Var}(X)+\mu^2\bigr)=\lambda\,E[X^2],\end{aligned}$$
 > puisque $E[N]=\operatorname{Var}(N)=\lambda$ pour une loi de Poisson. Le **coefficient de variation** de la charge annuelle vaut donc
 > $$\mathrm{CV}(S)=\frac{\sqrt{\lambda E[X^2]}}{\lambda\mu}=\sqrt{\frac{1+\mathrm{CV}(X)^2}{\lambda}}.$$
 
 Deux enseignements. D'abord, avec $\lambda$ sinistres par an, le CV décroît comme $1/\sqrt\lambda$ : **quadrupler** le portefeuille ne fait que **diviser par deux** l'incertitude relative. Ensuite, le CV dépend du **CV d'un sinistre** : une queue lourde (un $E[X^2]$ gigantesque) annule les bénéfices de la mutualisation.
 
-Appliquons-le à nos sinistres. Le CV d'un sinistre vaut 2,51 ; avec 249 sinistres attendus, le CV de la charge annuelle brute est de 17,1 %. Si la cédante **plafonne** chaque sinistre à 500 000 € (c'est ce que fait un excédent de sinistre « 500 xs 500 »), le CV d'un sinistre net tombe à 1,55, et celui de la charge annuelle à 11,7 %. Pour obtenir la même régularité **sans** réassurance, il faudrait un portefeuille **2,1 fois plus gros**.
+Appliquons-le à nos sinistres. Le CV d'un sinistre vaut 2,51 ; avec 249 sinistres attendus, le CV de la charge annuelle brute est de 17,1 %. Si la cédante **plafonne** chaque sinistre à 500 000 \$ (c'est ce que ferait un excédent de sinistre de priorité 500 000 \$ et de portée illimitée), le CV d'un sinistre net tombe à 1,55, et celui de la charge annuelle à 11,7 %. Pour obtenir la même régularité **sans** réassurance, il faudrait un portefeuille **2,1 fois plus gros**.
 
 
 > 💡 **Réassurer, c'est couper la queue.** La loi des grands nombres protège des petits sinistres (ils se compensent), pas des gros (ils dominent la variance). La réassurance est l'outil qui s'attaque exactement à ce que la mutualisation ne sait pas faire.
@@ -4450,7 +4433,7 @@ de ce risque, avec la même fraction de la prime et de chaque sinistre sur ce ri
 
 #### Un exemple à la main
 
-Huit sinistres de l'année (en k€), chacun survenu sur un risque dont le capital assuré est connu :
+Huit sinistres de l'année (en k\$), chacun survenu sur un risque dont le capital assuré est connu :
 
 | Sinistre | Capital assuré | Quote-part 30 % : cédé | Taux de cession (plénitude 1 000) | Plénitude : cédé | 500 xs 500 : cédé |
 |---|---:|---:|---:|---:|---:|
@@ -4469,7 +4452,7 @@ Avec la quote-part de 30 %, la cédante garde 2 817,5 : chaque sinistre est réd
 ![Trois façons de partager les mêmes huit sinistres. En bleu, la part gardée par la cédante ; en orange, la part cédée.](figures/ch06-formes.png)
 
 
-> ⚠️ **La quote-part ne réduit pas le risque relatif.** Elle réduit de 30 % la perte maximale en euros, mais le sinistre de 2 000 reste, à l'échelle de l'année, le sinistre qui domine. Elle sert surtout à **alléger le capital** et à **financer la croissance** (la commission). Pour couper la queue, il faut un traité qui se déclenche **sur les gros montants**.
+> ⚠️ **La quote-part ne réduit pas le risque relatif.** Elle réduit de 30 % la perte maximale en dollars, mais le sinistre de 2 000 reste, à l'échelle de l'année, le sinistre qui domine. Elle sert surtout à **alléger le capital** et à **financer la croissance** (la commission). Pour couper la queue, il faut un traité qui se déclenche **sur les gros montants**.
 
 ### 6.1.3 Les traités non proportionnels
 
@@ -4517,7 +4500,7 @@ Trois précautions à garder en mémoire quand on lit un programme.
 
 ## 6.2 Tarifer un traité
 
-Combien doit coûter la tranche « 1 M€ xs 1 M€ » ? Le réassureur répond par une **prime pure** (la charge annuelle attendue de la tranche), puis par un **chargement** pour le risque et les frais. Cette section estime la prime pure de trois façons (l'expérience, la loi de queue, l'exposition), les compare à la **vérité programmée**, mesure l'incertitude de chacune, traite à part le cas des catastrophes, et passe enfin de la prime pure à la prime technique.
+Combien doit coûter la tranche « 1 M\$ xs 1 M\$ » ? Le réassureur répond par une **prime pure** (la charge annuelle attendue de la tranche), puis par un **chargement** pour le risque et les frais. Cette section estime la prime pure de trois façons (l'expérience, la loi de queue, l'exposition), les compare à la **vérité programmée**, mesure l'incertitude de chacune, traite à part le cas des catastrophes, et passe enfin de la prime pure à la prime technique.
 
 ### 6.2.1 L'expérience : le *burning cost* et le piège de l'exposition
 
@@ -4538,22 +4521,22 @@ Ici, le portefeuille croît de 3 % par an : l'exposition de 2025 vaut $1{,}03^{1
 for a, L in O.COUCHES:
     brut, _ = O.burning_cost(sg, a, L, ajuste=False)
     ajuste, _ = O.burning_cost(sg, a, L)
-    print(f"{L/1e6:g} xs {a/1e6:g} : brut {brut/1e6:.2f} M€  ajusté {ajuste/1e6:.2f} M€  vérité {O.prix_vrai(a, L)/1e6:.2f} M€")
+    print(f"{L/1e6:g} xs {a/1e6:g} : brut {brut/1e6:.2f} M$  ajusté {ajuste/1e6:.2f} M$  vérité {O.prix_vrai(a, L)/1e6:.2f} M$")
 ```
 <!--sortie-->
 ```text
-0.5 xs 0.5 : brut 3.19 M€  ajusté 4.07 M€  vérité 4.47 M€
-1 xs 1 : brut 1.95 M€  ajusté 2.50 M€  vérité 2.63 M€
-2 xs 2 : brut 0.78 M€  ajusté 1.01 M€  vérité 1.42 M€
+0.5 xs 0.5 : brut 3.19 M$  ajusté 4.07 M$  vérité 4.47 M$
+1 xs 1 : brut 1.95 M$  ajusté 2.50 M$  vérité 2.63 M$
+2 xs 2 : brut 0.78 M$  ajusté 1.01 M$  vérité 1.42 M$
 ```
 
 Le *burning cost* brut sous-estime de 29, 26 et 45 % les trois tranches : il traite 2010 et 2024 comme si le portefeuille avait toujours eu la même taille. L'ajustement d'exposition supprime ce **biais** (il reste des écarts de -9 %, -5 % et -29 %, signes compris, qui relèvent du **bruit d'échantillonnage** que nous mesurerons en 6.2.4).
 
 ![Charge annuelle de chaque tranche, brute (gris) et ramenée à l'exposition 2025 (bleu). La ligne orange est la charge annuelle attendue réelle.](figures/ch06-burning.png)
 
-La figure montre ce que cache la moyenne : la tranche haute (« 2 M€ xs 2 M€ ») a coûté **moins de 0,09 M€ par an de 2015 à 2021**, puis jusqu'à 2,1 M€ en 2024. Une tarification fondée sur la seule période calme aurait donné un prix dérisoire.
+La figure montre ce que cache la moyenne : la tranche haute (« 2 M\$ xs 2 M\$ ») a coûté **moins de 0,09 M\$ par an de 2015 à 2021**, puis jusqu'à 2,1 M\$ en 2024. Une tarification fondée sur la seule période calme aurait donné un prix dérisoire.
 
-> ⚠️ **L'indexation est une hypothèse, pas une formalité.** L'inflation des sinistres s'**applique avant la tranche**, et la tranche **l'amplifie** : si tous les sinistres augmentent de 4 % par an, un sinistre de 900 000 € passe en dix ans à environ 1,33 M€, c'est-à-dire qu'il **entre** dans la tranche « 1 M€ xs 1 M€ » qu'il ne touchait pas. C'est l'**effet de levier de l'inflation sur les tranches**. Dans nos données, il n'y a **aucune** inflation de la sévérité : sur les sinistres de plus de 500 000 €, la pente du logarithme du montant selon l'année est de -0,41 % par an (statistiquement nulle). Si l'on avait indexé à 4 % par habitude, les trois tranches auraient été surestimées de 46, 73 et 86 % : une erreur de **+86 %** sur la tranche la plus haute. Le taux d'indexation doit être **estimé et justifié**, pas hérité.
+> ⚠️ **L'indexation est une hypothèse, pas une formalité.** L'inflation des sinistres s'**applique avant la tranche**, et la tranche **l'amplifie** : si tous les sinistres augmentent de 4 % par an, un sinistre de 900 000 \$ passe en dix ans à environ 1,33 M\$, c'est-à-dire qu'il **entre** dans la tranche « 1 M\$ xs 1 M\$ » qu'il ne touchait pas. C'est l'**effet de levier de l'inflation sur les tranches**. Dans nos données, il n'y a **aucune** inflation de la sévérité : sur les sinistres de plus de 500 000 \$, la pente du logarithme du montant selon l'année est de -0,41 % par an (statistiquement nulle). Si l'on avait indexé à 4 % par habitude, les trois tranches auraient été surestimées de 46, 73 et 86 % : une erreur de **+86 %** sur la tranche la plus haute. Le taux d'indexation doit être **estimé et justifié**, pas hérité.
 
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 6 : application 6.3 et exercices 6.6 et 6.7.
@@ -4568,19 +4551,19 @@ la **part de la charge attendue qui se situe sous le plafond $d$**. La charge at
 $$E\bigl[\min(\max(X-a,0),L)\bigr]=E[X]\,\bigl(G(a+L)-G(a)\bigr),$$
 puisque $\min(\max(X-a,0),L)=\min(X,a+L)-\min(X,a)$. Multipliée par le nombre attendu de sinistres $\lambda$, elle donne la prime pure de la tranche. En pratique, on applique la courbe à **chaque risque de capital assuré $V_i$** (le plafond relatif est $d/V_i$), à l'aide de courbes publiées pour chaque type de risque : c'est ce qu'on fait pour les risques industriels, quand l'historique est mince.
 
-Notre jeu de données n'a pas de capitaux assurés ; nous pouvons toutefois **estimer la courbe d'exposition à partir des sinistres eux-mêmes**, en euros.
+Notre jeu de données n'a pas de capitaux assurés ; nous pouvons toutefois **estimer la courbe d'exposition à partir des sinistres eux-mêmes**, en dollars.
 
 | Plafond $d$ | 100 000 | 250 000 | 500 000 | 1 000 000 | 2 000 000 | 3 000 000 |
 |---|---:|---:|---:|---:|---:|---:|
 | $G(d)$ | 37,8 % | 56,9 % | 73,5 % | 87,7 % | 96,4 % | 99,3 % |
 
-Lecture : 73,5 % de la charge attendue se situe sous 500 000 € par sinistre ; les **26,5 % restants** viennent des parties de sinistres au-delà de 500 000 €, et 12,3 % au-delà de 1 M€. La tranche « 1 M€ xs 1 M€ » reçoit donc $G(2\,\mathrm{M€})-G(1\,\mathrm{M€})=8,7$ % de la charge : en multipliant par la charge annuelle attendue (249 sinistres de moyenne 115 984 €), on trouve 2,52 M€, contre 2,63 M€ en vérité. Pour les trois tranches, cette approche « **fréquence × sévérité empirique** » donne 4,11, 2,52 et 1,00 M€.
+Lecture : 73,5 % de la charge attendue se situe sous 500 000 \$ par sinistre ; les **26,5 % restants** viennent des parties de sinistres au-delà de 500 000 \$, et 12,3 % au-delà de 1 M\$. La tranche « 1 M\$ xs 1 M\$ » reçoit donc $G(2\,\mathrm{M\$})-G(1\,\mathrm{M\$})=8{,}7$ % de la charge : en multipliant par la charge annuelle attendue (249 sinistres de moyenne 115 984 \$), on trouve 2,52 M\$, contre 2,63 M\$ en vérité. Pour les trois tranches, cette approche « **fréquence × sévérité empirique** » donne 4,11, 2,52 et 1,00 M\$.
 
 #### Un exemple à la main avec une loi de Pareto
 
-Supposons que les sinistres au-delà de 500 000 € soient au nombre de 15 par an et suivent une loi de Pareto de paramètre 2 : $P(X>x\mid X>u)=(u/x)^2$ avec $u=500\,000$. La charge annuelle attendue de la tranche « 1 M€ xs 1 M€ » est
-$$15\int_{1\,000\,000}^{2\,000\,000}\Bigl(\frac{500\,000}{x}\Bigr)^2dx=15\times(500\,000)^2\Bigl(\frac1{1\,000\,000}-\frac1{2\,000\,000}\Bigr)=15\times125\,000=1\,875\,000\ \text{€}.$$
-On voit le mécanisme : **tout repose sur la forme supposée de la queue**. Avec un exposant de 1,5 (queue plus lourde) la même tranche coûterait 3,11 M€ ; avec 3 (queue plus légère), 0,70 M€.
+Supposons que les sinistres au-delà de 500 000 \$ soient au nombre de 15 par an et suivent une loi de Pareto de paramètre 2 : $P(X>x\mid X>u)=(u/x)^2$ avec $u=500\,000$. La charge annuelle attendue de la tranche « 1 M\$ xs 1 M\$ » est
+$$15\int_{1\,000\,000}^{2\,000\,000}\Bigl(\frac{500\,000}{x}\Bigr)^2dx=15\times(500\,000)^2\Bigl(\frac1{1\,000\,000}-\frac1{2\,000\,000}\Bigr)=15\times125\,000=1\,875\,000\ \text{\$}.$$
+On voit le mécanisme : **tout repose sur la forme supposée de la queue**. Avec un exposant de 1,5 (queue plus lourde) la même tranche coûterait 3,11 M\$ ; avec 3 (queue plus légère), 0,70 M\$.
 
 
 > 💡 **Deux méthodes, deux informations.** Le *burning cost* dit ce que la tranche **a coûté** ; l'exposition dit ce que la tranche **devrait coûter** si les sinistres se répartissent comme le suppose la courbe. Quand l'historique est riche, la première est plus honnête ; quand il est mince, la seconde est la seule disponible, et sa validité dépend de la courbe choisie.
@@ -4596,7 +4579,7 @@ $$\lambda_u\int_a^{a+L}\Bigl(1+\xi\,\frac{x-u}{\beta}\Bigr)^{-1/\xi}dx=\lambda_u
 
 > 📐 **Pourquoi cette formule.** Pour un sinistre $X$, $\min(\max(X-a,0),L)=\int_a^{a+L}\mathbf 1\{X>x\}\,dx$. En prenant l'espérance (échange de l'intégrale et de l'espérance, théorème de Fubini) et en multipliant par le nombre annuel $\lambda$ de sinistres, la charge annuelle attendue vaut $\int_a^{a+L}\lambda P(X>x)\,dx$. Or, pour $x\ge u$, $\lambda P(X>x)=\lambda_u\,P(X>x\mid X>u)$, la survie de la GPD. Une primitive de $\bigl(1+\xi\frac{x-u}{\beta}\bigr)^{-1/\xi}$ est $-\frac{\beta}{1-\xi}\bigl(1+\xi\frac{x-u}{\beta}\bigr)^{1-1/\xi}$, d'où la formule.
 
-Ajustons-la au seuil de 500 000 €, avec le nombre annuel de dépassements ramené à l'exposition de 2025.
+Ajustons-la au seuil de 500 000 \$, avec le nombre annuel de dépassements ramené à l'exposition de 2025.
 
 ```python
 u = 5e5
@@ -4610,26 +4593,26 @@ print(f"n = {len(exces)}  xi = {xi:.3f}  beta = {beta:,.0f}  lambda_u = {lam_u:.
 n = 177  xi = 0.416  beta = 312,975  lambda_u = 15.0 par an
 ```
 
-On obtient $\hat\xi=0,416$ et $\hat\beta=312 975$ € sur 177 dépassements, soit 15,0 par an au niveau 2025. Les prix de la formule sont de 4,11, 2,21 et 1,02 M€ pour les trois tranches.
+On obtient $\hat\xi=0{,}416$ et $\hat\beta=$ 312 975 \$ sur 177 dépassements, soit 15,0 par an au niveau 2025. Les prix de la formule sont de 4,11, 2,21 et 1,02 M\$ pour les trois tranches.
 
-> ⚠️ **Le choix du seuil est un choix de modèle.** Si $u$ est trop bas, la loi ne suit plus la GPD (on y mêle le corps de la distribution) ; trop haut, il reste trop peu de points. On regarde la **stabilité** de $\hat\xi$ quand $u$ varie. La figure ci-dessous le montre : $\hat\xi$ vaut 0,22 au seuil de 300 000 €, 0,42 à 500 000 €, et -0,15 à 1 M€, où il devient **négatif** (une queue qui « s'arrête ») alors que nous savons que la vraie queue est très lourde ($\xi=0{,}55$). À ce seuil, il ne reste que 49 dépassements : la bande d'incertitude de $\hat\xi$ est large, et le résultat n'est pas fiable.
+> ⚠️ **Le choix du seuil est un choix de modèle.** Si $u$ est trop bas, la loi ne suit plus la GPD (on y mêle le corps de la distribution) ; trop haut, il reste trop peu de points. On regarde la **stabilité** de $\hat\xi$ quand $u$ varie. La figure ci-dessous le montre : $\hat\xi$ vaut 0,22 au seuil de 300 000 \$, 0,42 à 500 000 \$, et -0,15 à 1 M\$, où il devient **négatif** (une queue qui « s'arrête ») alors que nous savons que la vraie queue est très lourde ($\xi=0{,}55$). À ce seuil, il ne reste que 49 dépassements : la bande d'incertitude de $\hat\xi$ est large, et le résultat n'est pas fiable.
 
 ![À gauche, l'excès moyen au-delà d'un seuil ; à droite, l'estimation de l'indice de queue selon le seuil, avec sa bande d'incertitude.](figures/ch06-gpd.png)
 
-Le prix de la tranche la plus haute dépend de ce choix. Avec les seuils de 300 000 €, de 500 000 € et de 1 M€, le prix de « 2 M€ xs 2 M€ » vaut respectivement 0,83, 1,02 et 0,93 M€, alors que la vérité est de 1,42 M€. **Aucun** de ces chiffres n'est faux au sens du calcul : ils reflètent l'incertitude du modèle, qu'il faut annoncer plutôt que cacher.
+Le prix de la tranche la plus haute dépend de ce choix. Avec les seuils de 300 000 \$, de 500 000 \$ et de 1 M\$, le prix de « 2 M\$ xs 2 M\$ » vaut respectivement 0,83, 1,02 et 0,93 M\$, alors que la vérité est de 1,42 M\$. **Aucun** de ces chiffres n'est faux au sens du calcul : ils reflètent l'incertitude du modèle, qu'il faut annoncer plutôt que cacher.
 
 
-Mettons toutes les estimations côte à côte, en M€ par an au niveau de 2025.
+Mettons toutes les estimations côte à côte, en M\$ par an au niveau de 2025.
 
 | Tranche | *Burning cost* brut | *Burning cost* ajusté | Fréquence × sévérité | GPD (seuil 500 000) | **Vérité** |
 |---|---:|---:|---:|---:|---:|
-| 0,5 M€ xs 0,5 M€ | 3,19 | 4,07 | 4,11 | 4,11 | **4,47** |
-| 1 M€ xs 1 M€ | 1,95 | 2,50 | 2,52 | 2,21 | **2,63** |
-| 2 M€ xs 2 M€ | 0,78 | 1,01 | 1,00 | 1,02 | **1,42** |
+| 0,5 M\$ xs 0,5 M\$ | 3,19 | 4,07 | 4,11 | 4,11 | **4,47** |
+| 1 M\$ xs 1 M\$ | 1,95 | 2,50 | 2,52 | 2,21 | **2,63** |
+| 2 M\$ xs 2 M\$ | 0,78 | 1,01 | 1,00 | 1,02 | **1,42** |
 
 Trois remarques. La correction d'exposition est **indispensable** : le brut est loin de tout le reste. Les trois estimations corrigées sont **voisines** entre elles : elles utilisent les mêmes données, donc partagent les mêmes aléas. Et elles sont **toutes en dessous** de la vérité sur la tranche haute. Est-ce un biais de méthode ou la malchance de ces quinze années ? C'est la question de la section suivante.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : applications 6.4 et 6.5 et exercices 6.8 à 6.10.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : applications 6.4 et 6.5 et exercices 6.8 et 6.9.
 
 ### 6.2.4 Mesurer l'incertitude : le même tarif aurait pu être très différent
 
@@ -4639,19 +4622,19 @@ Nos quinze années d'observation sont **un tirage parmi beaucoup d'autres possib
 
 | Tranche | Estimation ajustée | Intervalle à 95 % (bootstrap) | Largeur relative |
 |---|---:|---|---:|
-| 0,5 M€ xs 0,5 M€ | 4,07 M€ | de 3,45 à 4,65 | ± 15 % |
-| 1 M€ xs 1 M€ | 2,50 M€ | de 1,77 à 3,20 | ± 29 % |
-| 2 M€ xs 2 M€ | 1,01 M€ | de 0,56 à 1,54 | ± 49 % |
+| 0,5 M\$ xs 0,5 M\$ | 4,07 M\$ | de 3,45 à 4,65 | ± 15 % |
+| 1 M\$ xs 1 M\$ | 2,50 M\$ | de 1,77 à 3,20 | ± 29 % |
+| 2 M\$ xs 2 M\$ | 1,01 M\$ | de 0,56 à 1,54 | ± 49 % |
 
-L'incertitude **grandit à mesure que l'on monte**, parce que la tranche haute est touchée par peu de sinistres : dans l'historique, seuls 15 sinistres dépassent 2 M€. La vérité, qui reste dans les trois intervalles ici, n'y serait pas **forcément** : « 95 % » n'est pas « toujours ».
+L'incertitude **grandit à mesure que l'on monte**, parce que la tranche haute est touchée par peu de sinistres : dans l'historique, seuls 15 sinistres dépassent 2 M\$. La vérité, qui reste dans les trois intervalles ici, n'y serait pas **forcément** : « 95 % » n'est pas « toujours ».
 
 **Rejouer l'expérience sous la vérité.** Puisque nous connaissons la loi qui a produit les données, nous pouvons refaire **300 fois** l'aventure « quinze années d'observation », calculer chaque fois le *burning cost* ajusté, et regarder la dispersion. C'est un luxe de simulation : en vrai, on n'a qu'une histoire.
 
 | Tranche | Moyenne des 300 estimations | Coefficient de variation | Part des estimations sous la vérité |
 |---|---:|---:|---:|
-| 0,5 M€ xs 0,5 M€ | 4,46 M€ | 8 % | 51 % |
-| 1 M€ xs 1 M€ | 2,63 M€ | 16 % | 50 % |
-| 2 M€ xs 2 M€ | 1,42 M€ | 31 % | 51 % |
+| 0,5 M\$ xs 0,5 M\$ | 4,46 M\$ | 8 % | 51 % |
+| 1 M\$ xs 1 M\$ | 2,63 M\$ | 16 % | 50 % |
+| 2 M\$ xs 2 M\$ | 1,42 M\$ | 31 % | 51 % |
 
 La moyenne des estimations est **voisine de la vérité** : la méthode corrigée de l'exposition n'est pas biaisée. Mais son **erreur typique** est de 8 %, 16 % et 31 % : une erreur de -29 % sur la tranche haute (celle de notre échantillon) est donc banale, de l'ordre d'un écart-type. Le réassureur et la cédante qui s'accordent sur le prix de la tranche haute se mettent d'accord sur un chiffre dont l'incertitude est **du même ordre que le chargement qu'ils négocient**.
 
@@ -4664,19 +4647,19 @@ La moyenne des estimations est **voisine de la vérité** : la méthode corrigé
 
 Pour les catastrophes, l'historique est encore plus mince : **17 événements en 40 ans**. Le tarif d'une tranche de catastrophe repose sur le **modèle de queue** presque seul.
 
-Nous ajustons une loi de Pareto $P(X>x)=(x_m/x)^{\alpha}$ aux pertes des années à événement, avec un minimum $x_m=2$ M€ (la plus petite perte observée vaut 2,11 M€). L'estimateur du maximum de vraisemblance de $\alpha$ est $\hat\alpha=n/\sum\ln(x_i/x_m)$, soit ici 1,33, et la fréquence des années à événement vaut 42,5 %. Le tableau compare l'estimation empirique, la loi ajustée et la vérité, pour trois tranches.
+Nous ajustons une loi de Pareto $P(X>x)=(x_m/x)^{\alpha}$ aux pertes des années à événement, avec un minimum $x_m=2$ M\$ (la plus petite perte observée vaut 2,11 M\$). L'estimateur du maximum de vraisemblance de $\alpha$ est $\hat\alpha=n/\sum\ln(x_i/x_m)$, soit ici 1,33, et la fréquence des années à événement vaut 42,5 %. Le tableau compare l'estimation empirique, la loi ajustée et la vérité, pour trois tranches.
 
 | Tranche | Empirique | Pareto ajusté | Vérité | Intervalle bootstrap |
 |---|---:|---:|---:|---|
-| 5 M€ xs 5 M€ | 0,46 | 0,39 | **0,54** | 0,11 à 0,89 |
-| 10 M€ xs 10 M€ | 0,26 | 0,31 | **0,50** | 0,00 à 0,79 |
-| 20 M€ xs 20 M€ | 0,39 | 0,24 | **0,46** | 0,00 à 1,17 |
+| 5 M\$ xs 5 M\$ | 0,46 | 0,39 | **0,54** | 0,11 à 0,89 |
+| 10 M\$ xs 10 M\$ | 0,26 | 0,31 | **0,50** | 0,00 à 0,79 |
+| 20 M\$ xs 20 M\$ | 0,39 | 0,24 | **0,46** | 0,00 à 1,17 |
 
-L'intervalle de la tranche « 10 M€ xs 10 M€ » commence à **zéro** : certains rééchantillonnages de 40 ans n'ont aucune perte dans la tranche. Sur 40 ans, la loi ajustée sous-estime la queue ($\hat\alpha=1,33$ contre une vérité de 1,11) : l'exposant est surestimé, la queue paraît plus légère, les tranches hautes sont sous-tarifées, et la méthode empirique se trompe dans le même sens. Avec 17 points, un écart de cette taille est banal : **les observations de pertes extrêmes sont rares par nature**, et un échantillon court ne contient en général pas la pire perte possible.
+L'intervalle de la tranche « 10 M\$ xs 10 M\$ » commence à **zéro** : certains rééchantillonnages de 40 ans n'ont aucune perte dans la tranche. Sur 40 ans, la loi ajustée sous-estime la queue ($\hat\alpha=1{,}33$ contre une vérité de 1,11) : l'exposant est surestimé, la queue paraît plus légère, les tranches hautes sont sous-tarifées, et la méthode empirique se trompe dans le même sens. Avec 17 points, un écart de cette taille est banal : **les observations de pertes extrêmes sont rares par nature**, et un échantillon court ne contient en général pas la pire perte possible.
 
 ![À gauche, la queue des pertes d'événement (échelle logarithmique) : observations, loi ajustée et vérité. À droite, la charge annuelle de trois tranches de catastrophe selon la méthode.](figures/ch06-cat.png)
 
-Pour une tranche de catastrophe, on parle plutôt en **ROL** qu'en pourcentage de prime. Si la tranche « 10 M€ xs 10 M€ » est vendue à son prix pur de 0,50 M€, son ROL est de 5,0 %, soit une période de retour de 20 ans : pendant ce temps, la cédante paie chaque année, et ne récupère l'équivalent d'une portée entière, en moyenne, qu'une fois en 20 ans. Le réassureur n'a guère plus d'information que nous : il s'appuie sur des **modèles de catastrophe** (physiques ou statistiques), hors du champ de cet ouvrage.
+Pour une tranche de catastrophe, on parle plutôt en **ROL** qu'en pourcentage de prime. Si la tranche « 10 M\$ xs 10 M\$ » est vendue à son prix pur de 0,50 M\$, son ROL est de 5,0 %, soit une période de retour de 20 ans : pendant ce temps, la cédante paie chaque année, et ne récupère l'équivalent d'une portée entière, en moyenne, qu'une fois en 20 ans. Le réassureur n'a guère plus d'information que nous : il s'appuie sur des **modèles de catastrophe** (physiques ou statistiques), hors du champ de cet ouvrage.
 
 
 > ⚠️ **Quand les données manquent, le chargement n'est pas un luxe.** Une tranche de catastrophe dont l'espérance est connue à un facteur deux près se vend nécessairement avec un chargement important : il rémunère l'incertitude du réassureur autant que son risque.
@@ -4692,17 +4675,17 @@ Pour les calculer, il faut la **distribution** de la charge annuelle de la tranc
 
 | Tranche | Espérance | Écart-type | VaR à 99,5 % | Capital $K$ | Prime (écart-type) | Prime (coût du capital) |
 |---|---:|---:|---:|---:|---:|---:|
-| 1 M€ xs 1 M€ | 2,61 M€ | 1,43 M€ | 7,04 M€ | 4,43 M€ | 2,82 M€ (+8 %) | 2,96 M€ (+14 %) |
-| 2 M€ xs 2 M€ | 1,42 M€ | 1,49 M€ | 6,45 M€ | 5,03 M€ | 1,64 M€ (+16 %) | 1,82 M€ (+28 %) |
+| 1 M\$ xs 1 M\$ | 2,61 M\$ | 1,43 M\$ | 7,04 M\$ | 4,43 M\$ | 2,82 M\$ (+8 %) | 2,96 M\$ (+14 %) |
+| 2 M\$ xs 2 M\$ | 1,42 M\$ | 1,49 M\$ | 6,45 M\$ | 5,03 M\$ | 1,64 M\$ (+16 %) | 1,82 M\$ (+28 %) |
 
-Plus la tranche est haute, plus le **risque relatif** est grand (l'écart-type est supérieur à l'espérance pour la tranche « 2 M€ xs 2 M€ »), donc plus le chargement relatif l'est aussi. Un chargement unique, exprimé en pourcentage de la prime pure, ne peut pas convenir aux deux tranches : il faut ajouter 8 % à la première et 16 % à la seconde avec le principe de l'écart-type, ou 14 % et 28 % avec le coût du capital. Le chargement suit le **risque**, pas la prime.
+Plus la tranche est haute, plus le **risque relatif** est grand (l'écart-type est supérieur à l'espérance pour la tranche « 2 M\$ xs 2 M\$ »), donc plus le chargement relatif l'est aussi. Un chargement unique, exprimé en pourcentage de la prime pure, ne peut pas convenir aux deux tranches : il faut ajouter 8 % à la première et 16 % à la seconde avec le principe de l'écart-type, ou 14 % et 28 % avec le coût du capital. Le chargement suit le **risque**, pas la prime.
 
 Reste le coût des **réintégrations** et d'éventuelles **commissions** de courtage, qui s'ajoutent à la prime technique. Le prix final n'est donc pas une simple « moyenne plus dix pour cent » : c'est un compromis entre le modèle du réassureur, son appétit, son capital disponible et la concurrence du moment.
 
 
 > ✅ **À retenir.** La prime pure d'une tranche s'estime par l'expérience (*burning cost*, **à ajuster de l'exposition et de l'inflation**, qui s'amplifie dans les tranches), par une loi de queue (GPD), ou par l'exposition (courbe d'exposition) ; ces méthodes se comparent mais partagent les mêmes données. Pour les tranches hautes et les catastrophes, l'incertitude est **du même ordre que le chargement** : il faut la mesurer (bootstrap) et l'annoncer. La prime technique ajoute un chargement proportionnel au **risque** (écart-type, coût du capital), pas à la prime pure.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : applications 6.3 à 6.8, exercices 6.6 à 6.12.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : applications 6.3 à 6.8, exercices 6.6 à 6.10.
 
 
 ## 6.3 Choisir une couverture
@@ -4718,55 +4701,55 @@ Pour comparer des programmes, il faut un **modèle du résultat annuel** de la c
 - la prime d'origine $P$ est fixée pour que la sinistralité attendue soit de **70 %** de $P$, les frais de **25 %** et la marge attendue de **5 %** ;
 - le résultat annuel brut est $R=0{,}75\,P-S$, où $S$ est la charge annuelle brute.
 
-Nous mesurons un programme par quatre grandeurs : la **moyenne** et l'**écart-type** du résultat, la **probabilité de ruine** (un résultat inférieur à $-C_0$ avec un capital de départ $C_0=8$ M€), et la **perte inattendue** $K=E[R]-q_{0{,}5\,\%}(R)$, le capital qu'il faut détenir pour absorber une année à 1 chance sur 200. $K$ est une version simplifiée du capital réglementaire (VaR à 99,5 % sur un an, section 4.2) ; la VaR et l'*expected shortfall* sont détaillées en section 3.1.
+Nous mesurons un programme par quatre grandeurs : la **moyenne** et l'**écart-type** du résultat, la **probabilité de ruine** (un résultat inférieur à $-C_0$ avec un capital de départ $C_0=8$ M\$), et la **perte inattendue** $K=E[R]-q_{0{,}5\,\%}(R)$, le capital qu'il faut détenir pour absorber une année à 1 chance sur 200. $K$ est une version simplifiée du capital réglementaire (VaR à 99,5 % sur un an, section 4.2) ; la VaR et l'*expected shortfall* sont détaillées en section 3.1.
 
 ```python
 simu = O.simuler(N=20000, seed=2026)          # 20 000 années au niveau d'exposition 2025
 prime = simu["brute"].mean() / 0.70           # sinistres 70 %, frais 25 %, marge 5 %
 resultat_brut = 0.75 * prime - simu["brute"]  # prime nette de frais, moins les sinistres
 K0 = resultat_brut.mean() - np.percentile(resultat_brut, 0.5)
-print(f"prime {prime/1e6:.1f} M€  résultat moyen {resultat_brut.mean()/1e6:.2f}  écart-type {resultat_brut.std()/1e6:.2f}  K {K0/1e6:.1f}")
+print(f"prime {prime/1e6:.1f} M$  résultat moyen {resultat_brut.mean()/1e6:.2f}  écart-type {resultat_brut.std()/1e6:.2f}  K {K0/1e6:.1f}")
 ```
 <!--sortie-->
 ```text
-prime 41.3 M€  résultat moyen 2.06  écart-type 4.95  K 14.3
+prime 41.3 M$  résultat moyen 2.06  écart-type 4.95  K 14.3
 ```
 
-La prime d'origine est de 41,3 M€ ; le résultat moyen est de 2,06 M€ (5 % de la prime), avec un écart-type de 4,95 M€, soit **plus de deux fois le résultat attendu** : une année sur trois environ est déficitaire. Une année sur 200, le résultat tombe à -12,2 M€ : $K=14,3$ M€. Avec un capital de 8 M€, la probabilité de ruine à un an vaut 3,0 %.
+La prime d'origine est de 41,3 M\$ ; le résultat moyen est de 2,06 M\$ (5 % de la prime), avec un écart-type de 4,95 M\$, soit **plus de deux fois le résultat attendu** : une année sur trois environ est déficitaire. Une année sur 200, le résultat tombe à -12,2 M\$ : $K=14{,}3$ M\$. Avec un capital de 8 M\$, la probabilité de ruine à un an vaut 3,0 %.
 
-> ⚠️ **Limites du modèle.** Les sinistres sont tirés **parmi ceux déjà observés** : une année simulée ne peut pas contenir un sinistre plus gros que le plus gros observé (4 310 320 €). La queue est donc **tronquée**, et les capitaux ci-dessous sont des **minima**. Nous ne simulons pas non plus d'événement catastrophique dans cette étape (il fait l'objet de 6.3.3).
+> ⚠️ **Limites du modèle.** Les sinistres sont tirés **parmi ceux déjà observés** : une année simulée ne peut pas contenir un sinistre plus gros que le plus gros observé (4 310 320 \$). La queue est donc **tronquée**, et les capitaux ci-dessous sont des **minima**. Nous ne simulons pas non plus d'événement catastrophique dans cette étape (il fait l'objet de 6.3.3).
 
 ### 6.3.2 Comparer des programmes
 
 Cinq programmes sont comparés au cas sans réassurance. Les prix sont des **hypothèses d'exemple**, pas des cotations : pour les excédents de sinistre, la prime est l'espérance simulée des récupérations multipliée par $1+$ un chargement ; pour la quote-part, la prime cédée est 20 % de $P$ et la commission de cession est de 25 % de la prime cédée (elle couvre les frais, cf. 6.1.2).
 
-| Programme | Chargement | Coût annuel | Écart-type | $K$ | Capital économisé | Coût par € économisé | Ruine à 8 M€ |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Aucun | | | 4,95 M€ | 14,25 M€ | | | 3,0 % |
-| XL 0,5 M€ xs 0,5 M€ | 30 % | 1,23 M€ | 3,89 M€ | 11,35 M€ | 2,90 M€ | 0,42 | 2,0 % |
-| XL 1 M€ xs 1 M€ | 35 % | 0,88 M€ | 3,92 M€ | 11,25 M€ | 3,00 M€ | 0,29 | 1,5 % |
-| XL 2 M€ xs 2 M€ | 50 % | 0,50 M€ | 4,38 M€ | 12,44 M€ | 1,82 M€ | 0,27 | 2,0 % |
-| Quote-part 20 % | commission 25 % | 0,41 M€ | 3,96 M€ | 11,40 M€ | 2,85 M€ | 0,14 | 1,3 % |
-| Stop-loss 10 M€ xs 38 M€ | 40 % | 0,04 M€ | 4,70 M€ | 9,22 M€ | 5,03 M€ | 0,008 | 0,0 % |
+| Programme | Chargement | Coût annuel | Écart-type | $K$ | Capital économisé | Coût par \$ économisé | Ruine à 8 M\$ |
+|------------------------|-------------:|-----------:|-----------:|-----------:|------------:|------------:|---------:|
+| Aucun | | | 4,95 M\$ | 14,25 M\$ | | | 3,0 % |
+| XL 0,5 M\$ xs 0,5 M\$ | 30 % | 1,23 M\$ | 3,89 M\$ | 11,35 M\$ | 2,90 M\$ | 0,42 | 2,0 % |
+| XL 1 M\$ xs 1 M\$ | 35 % | 0,88 M\$ | 3,92 M\$ | 11,25 M\$ | 3,00 M\$ | 0,29 | 1,5 % |
+| XL 2 M\$ xs 2 M\$ | 50 % | 0,50 M\$ | 4,38 M\$ | 12,44 M\$ | 1,82 M\$ | 0,27 | 2,0 % |
+| Quote-part 20 % | commission 25 % | 0,41 M\$ | 3,96 M\$ | 11,40 M\$ | 2,85 M\$ | 0,14 | 1,3 % |
+| Stop-loss 10 M\$ xs 38 M\$ | 40 % | 0,04 M\$ | 4,70 M\$ | 9,22 M\$ | 5,03 M\$ | 0,008 | 0,0 % |
 
-Le **coût annuel** est la prime payée moins les récupérations attendues : c'est la **marge du réassureur**, ce que la cédante abandonne en moyenne pour réduire son risque. Le **coût par euro économisé** divise ce coût par le capital libéré ($K$ sans réassurance moins $K$ avec).
+Le **coût annuel** est la prime payée moins les récupérations attendues : c'est la **marge du réassureur**, ce que la cédante abandonne en moyenne pour réduire son risque. Le **coût par dollar économisé** divise ce coût par le capital libéré ($K$ sans réassurance moins $K$ avec).
 
 ![À gauche, la distribution du résultat annuel sans réassurance et avec trois programmes. À droite, le coût de chaque programme et le capital qu'il économise ; la droite en pointillé marque le point d'équilibre pour un coût du capital de 8 %.](figures/ch06-programmes.png)
 
 La lecture est instructive.
 
-**Les tranches « de travail » coûtent cher pour ce qu'elles font.** « 0,5 M€ xs 0,5 M€ » est touchée une quinzaine de fois par an : la cédante paie une prime de 5,3 M€ pour récupérer 4,1 M€ en moyenne, c'est-à-dire un échange presque certain d'argent contre de l'argent, **moins** un chargement de 1,23 M€. Elle libère 2,9 M€ de capital, soit 0,42 € de coût par euro économisé.
+**Les tranches « de travail » coûtent cher pour ce qu'elles font.** « 0,5 M\$ xs 0,5 M\$ » est touchée une quinzaine de fois par an : la cédante paie une prime de 5,3 M\$ pour récupérer 4,1 M\$ en moyenne, c'est-à-dire un échange presque certain d'argent contre de l'argent, **moins** un chargement de 1,23 M\$. Elle libère 2,9 M\$ de capital, soit 0,42 \$ de coût par dollar économisé.
 
-**La quote-part est la moins chère des protections « générales »**, parce que la commission de cession de 25 % rembourse exactement les frais de la cédante : le coût ne vient que de l'écart entre la marge de la cédante et celle du réassureur. Elle réduit le risque dans la même proportion que la cession (20 %), mais ne cible pas la queue.
+**La quote-part est la moins chère des protections « générales »**, parce que la commission de cession de 25 % rembourse exactement les frais de la cédante : le coût se réduit à la part de la marge attendue que la cédante abandonne au réassureur (20 % de 2,06 M\$, soit 0,41 M\$). Elle réduit le risque dans la même proportion que la cession (20 %), mais ne cible pas la queue.
 
-**Le stop-loss est de loin le plus efficace par euro**, parce qu'il ne protège que l'extrême (il se déclenche dans 4,1 % des années), exactement là où se situe $K$. Mais il est aussi le plus **fragile** : son prix repose sur la queue de la distribution, que nous connaissons le moins bien (6.2.4), et un réassureur le vend rarement à un chargement aussi bas que les 40 % supposés.
+**Le stop-loss est de loin le plus efficace par dollar**, parce qu'il ne protège que l'extrême (il se déclenche dans 4,1 % des années), exactement là où se situe $K$. Mais il est aussi le plus **fragile** : son prix repose sur la queue de la distribution, que nous connaissons le moins bien (6.2.4), et un réassureur le vend rarement à un chargement aussi bas que les 40 % supposés.
 
-Les écarts entre programmes voisins doivent être lus avec prudence. Avec 20 000 années simulées, le quantile à 0,5 % repose sur 100 années ; son erreur-type, estimée par bootstrap, est de 0,30 M€. Une différence de $K$ de quelques dixièmes de M€ n'est pas significative.
+Les écarts entre programmes voisins doivent être lus avec prudence. Avec 20 000 années simulées, le quantile à 0,5 % repose sur 100 années ; son erreur-type, estimée par bootstrap, est de 0,30 M\$. Une différence de $K$ de quelques dixièmes de M\$ n'est pas significative.
 
 
 #### Combien faudrait-il que la protection coûte ?
 
-Si la cédante raisonne **uniquement** en coût du capital (un euro de capital immobilisé lui coûte 8 % par an), une protection vaut son prix quand $\text{coût}\le 8\,\%\times\text{capital libéré}$. Pour les trois excédents de sinistre, cela correspond à des chargements d'**équilibre** de 6 %, 10 % et 15 % de la prime pure, très inférieurs aux chargements supposés (30 %, 35 %, 50 %). **Au seul coût du capital, ces tranches ne se paient pas.** Alors pourquoi en acheter ?
+Si la cédante raisonne **uniquement** en coût du capital (un dollar de capital immobilisé lui coûte 8 % par an), une protection vaut son prix quand $\text{coût}\le 8\,\%\times\text{capital libéré}$. Pour les trois excédents de sinistre, cela correspond à des chargements d'**équilibre** de 6 %, 10 % et 15 % de la prime pure, très inférieurs aux chargements supposés (30 %, 35 %, 50 %). **Au seul coût du capital, ces tranches ne se paient pas.** Alors pourquoi en acheter ?
 
 Parce que le coût du capital n'est pas la seule raison. La cédante achète aussi :
 
@@ -4776,21 +4759,21 @@ Parce que le coût du capital n'est pas la seule raison. La cédante achète aus
 
 > 💡 **Un programme se juge sur un tableau, pas sur un chiffre.** Le coût, la volatilité, le capital, la ruine : on regarde les quatre, et l'on décide selon ce qui contraint réellement la cédante. Un programme qui économise beaucoup de capital pour un coût élevé n'est « bon » que si le capital est effectivement rare.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : application 6.9 et exercices 6.9 à 6.12.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : application 6.9 et exercices 6.11 et 6.12.
 
 ### 6.3.3 Et la catastrophe ?
 
-Ajoutons maintenant la perte annuelle liée aux événements catastrophiques. Nous la tirons de **trois façons**, que nous avons déjà rencontrées en 6.2.5 : par tirage avec remise parmi les 40 années **observées**, par la loi de **Pareto ajustée** ($\hat\alpha=1,33$), et sous la **vérité** ($\alpha=1{,}11$).
+Ajoutons maintenant la perte annuelle liée aux événements catastrophiques. Nous la tirons de **trois façons**, que nous avons déjà rencontrées en 6.2.5 : par tirage avec remise parmi les 40 années **observées**, par la loi de **Pareto ajustée** ($\hat\alpha=1{,}33$), et sous la **vérité** ($\alpha=1{,}11$).
 
-Le réassureur propose une **tour** de trois tranches : 5 M€ xs 5 M€, 10 M€ xs 10 M€ et 20 M€ xs 20 M€, qui couvre les pertes d'événement jusqu'à 40 M€. Nous supposons que son prix vaut **1,5 fois l'espérance sous la vérité** (le réassureur dispose de modèles de catastrophe) : 2,26 M€ par an. La cédante, elle, juge l'intérêt de la tour avec **son** modèle de la catastrophe.
+Le réassureur propose une **tour** de trois tranches : 5 M\$ xs 5 M\$, 10 M\$ xs 10 M\$ et 20 M\$ xs 20 M\$, qui couvre les pertes d'événement jusqu'à 40 M\$. Nous supposons que son prix vaut **1,5 fois l'espérance sous la vérité** (le réassureur dispose de modèles de catastrophe) : 2,26 M\$ par an. La cédante, elle, juge l'intérêt de la tour avec **son** modèle de la catastrophe.
 
-| Vue de la cédante sur la catastrophe | Perte cat. moyenne | Perte cat. à 99,5 % | $K$ sans tour | $K$ avec tour | Capital économisé | Coût par € économisé |
-|---|---:|---:|---:|---:|---:|---:|
-| Années observées (rééchantillonnage) | 2,7 M€ | 35,6 M€ | 37,1 M€ | 15,1 M€ | 22,0 M€ | 0,05 |
-| Pareto ajusté | 2,8 M€ | 47,2 M€ | 44,7 M€ | 18,2 M€ | 26,6 M€ | 0,05 |
-| **Vérité programmée** | 5,7 M€ | 114,2 M€ | 108,0 M€ | 74,5 M€ | 33,5 M€ | 0,02 |
+| Vue de la cédante sur la catastrophe | Perte cat. moyenne | Perte cat. à 99,5 % | $K$ sans tour | $K$ avec tour | Capital économisé | Coût par \$ économisé |
+|------------------------------|-----------:|-----------:|-----------:|-----------:|------------:|------------:|
+| Années observées (rééchantillonnage) | 2,7 M\$ | 35,6 M\$ | 37,1 M\$ | 15,1 M\$ | 22,0 M\$ | 0,05 |
+| Pareto ajusté | 2,8 M\$ | 47,2 M\$ | 44,7 M\$ | 18,2 M\$ | 26,6 M\$ | 0,05 |
+| **Vérité programmée** | 5,7 M\$ | 114,2 M\$ | 108,0 M\$ | 74,5 M\$ | 33,5 M\$ | 0,02 |
 
-Trois constats. D'abord, la **catastrophe domine tout** : avec elle, $K$ passe de 14,3 M€ à 37,1 M€ dès la vue la plus optimiste, soit presque le niveau de la prime (41,3 M€) : la cédante de l'exemple **ne peut pas porter** ce risque sans réassurance. Ensuite, **la vue de la cédante change la valeur de la tour** : avec les seules années observées, la tour semble coûter 0,05 € par euro de capital libéré ; avec la vérité, 0,02 €. Les données courtes rendent la protection **moins attrayante qu'elle ne l'est**, parce qu'elles sous-estiment la queue (6.2.5). Enfin, même avec une tour jusqu'à 40 M€, le capital restant est de 74,5 M€ sous la vérité : **au-delà de 40 M€, la cédante porte tout**, et un seul événement de 100 M€ suffit à ruiner le portefeuille. Une tour se dimensionne sur ce que l'on est prêt à perdre, pas sur ce que les données montrent.
+Trois constats. D'abord, la **catastrophe domine tout** : avec elle, $K$ passe de 14,3 M\$ à 37,1 M\$ dès la vue la plus optimiste, soit presque le niveau de la prime (41,3 M\$) : la cédante de l'exemple **ne peut pas porter** ce risque sans réassurance. Ensuite, **la vue de la cédante change la valeur de la tour** : avec les seules années observées, la tour semble coûter 0,05 \$ par dollar de capital libéré ; avec la vérité, 0,02 \$. Les données courtes rendent la protection **moins attrayante qu'elle ne l'est**, parce qu'elles sous-estiment la queue (6.2.5). Enfin, même avec une tour jusqu'à 40 M\$, le capital restant est de 74,5 M\$ sous la vérité : **au-delà de 40 M\$, la cédante porte tout**, et un seul événement de 100 M\$ suffit à ruiner le portefeuille. Une tour se dimensionne sur ce que l'on est prêt à perdre, pas sur ce que les données montrent.
 
 
 ### 6.3.4 Contrepartie, épuisement et prix trop bas
@@ -4801,7 +4784,7 @@ La réassurance déplace le risque ; elle ne le supprime pas. Trois fragilités 
 
 Une créance sur un réassureur n'a de valeur que si celui-ci paie. Simulons le **stop-loss** du tableau précédent dans trois mondes : un réassureur **toujours solvable** ; un réassureur qui fait défaut avec une probabilité de 0,5 % par an, **indépendamment** des sinistres, et ne paie alors que la moitié des récupérations ; et un réassureur qui fait défaut avec une probabilité de 10 % **précisément les années où la charge brute dépasse son 99ᵉ centile** (un défaut lié à un événement majeur, qui frappe souvent plusieurs cédantes à la fois).
 
-| Monde | Probabilité de ruine à 8 M€ |
+| Monde | Probabilité de ruine à 8 M\$ |
 |---|---:|
 | Aucune réassurance | 2,98 % |
 | Réassureur toujours solvable | 0,04 % |
@@ -4812,14 +4795,14 @@ Un défaut **indépendant** change peu le résultat (la ruine reste proche de 0,
 
 #### L'épuisement de la garantie
 
-Revenons à la tranche « 2 M€ xs 2 M€ ». Si on la vend avec une **réintégration** (plafond annuel de 4 M€, soit deux portées), la charge annuelle de la tranche atteint ce plafond dans 7,7 % des années. Sans réintégration (plafond de 2 M€), la garantie s'épuise dans 36,6 % des années, et **la part des pertes attendues qui n'est pas couverte** vaut 26 % de l'espérance : le plafond annuel retire du prix de la tranche ce qu'il retire de la couverture.
+Revenons à la tranche « 2 M\$ xs 2 M\$ ». Si on la vend avec une **réintégration** (plafond annuel de 4 M\$, soit deux portées), la charge annuelle de la tranche atteint ce plafond dans 7,7 % des années. Sans réintégration (plafond de 2 M\$), la garantie s'épuise dans 36,6 % des années, et **la part des pertes attendues qui n'est pas couverte** vaut 26 % de l'espérance : le plafond annuel retire du prix de la tranche ce qu'il retire de la couverture.
 
 #### Le prix trop bas
 
 Une offre de réassurance moins chère que les autres peut être une bonne affaire ou un risque caché. Les points de contrôle sont toujours les mêmes :
 
 > ⚠️ **Quand le prix est trop beau, cherchez où le risque est passé.**
-> 1. **Un plafond annuel trop bas** : sans réintégration, la tranche « 2 M€ xs 2 M€ » ne couvre que 74 % de l'espérance de pertes ; comparez son prix à celui d'une tranche réintégrable.
+> 1. **Un plafond annuel trop bas** : sans réintégration, la tranche « 2 M\$ xs 2 M\$ » ne couvre que 74 % de l'espérance de pertes ; comparez son prix à celui d'une tranche réintégrable.
 > 2. **Une définition étroite de l'événement** (durée trop courte, zone restreinte) : la tranche ne se déclenche pas quand la cédante en a besoin.
 > 3. **Des exclusions** non chiffrées, qui retirent du champ les scénarios coûteux.
 > 4. **Une notation faible** du réassureur, ou un portefeuille de réassureurs trop concentré : le risque de contrepartie.
@@ -4832,7 +4815,7 @@ Une offre de réassurance moins chère que les autres peut être une bonne affai
 > 🧭 **En pratique : choisir une couverture.**
 > 1. **Formuler ce qui contraint** : ratio de solvabilité, probabilité de ruine acceptable, volatilité du résultat, capacité de souscription. Sans contrainte claire, le coût du capital seul conclut presque toujours « ne pas réassurer ».
 > 2. **Modéliser la charge annuelle brute** (fréquence × sévérité, catastrophes à part) et dire ce que le modèle ne sait pas faire (queue tronquée, peu d'observations).
-> 3. **Chiffrer chaque programme** : coût attendu, écart-type, capital économisé, ruine, **coût par euro de capital économisé**.
+> 3. **Chiffrer chaque programme** : coût attendu, écart-type, capital économisé, ruine, **coût par dollar de capital économisé**.
 > 4. **Éprouver la sensibilité** : à la queue (vue observée contre ajustée), au chargement, au seuil, à l'exposition future.
 > 5. **Regarder la contrepartie** : notation, concentration, corrélation avec les sinistres.
 > 6. **Lire les clauses** : priorité par rapport au capital (si la priorité dépasse ce que le capital peut absorber, la cédante est ruinée avant que la garantie ne joue), plafonds, réintégrations, définitions.
@@ -4840,30 +4823,30 @@ Une offre de réassurance moins chère que les autres peut être une bonne affai
 
 > ✅ **À retenir.** Un programme de réassurance se juge sur **quatre axes** : coût, volatilité, capital, contrainte. Au seul coût du capital, les tranches basses se paient rarement ; la réassurance vaut par la **contrainte** qu'elle permet de tenir. Les données courtes **sous-estiment la queue** : la valeur de la protection catastrophe est plus grande que ne le disent les observations. Un réassureur est une **contrepartie** (surtout si son défaut est corrélé aux sinistres), et un plafond annuel bas retire à la couverture ce qu'il retire au prix.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : applications 6.9 et 6.10, exercices 6.9 à 6.12.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 6 : applications 6.9 et 6.10, exercices 6.11 et 6.12.
 
 
 ## Bilan du chapitre 6
 
 Vous savez maintenant :
 
-- **expliquer** pourquoi une cédante réassure : non pour réduire son coût moyen, mais pour **stabiliser** son résultat, gagner de la **capacité** et **économiser du capital** ; et pourquoi la variance de la charge annuelle vient des gros sinistres, que la mutualisation ne diminue pas (17,1 % de coefficient de variation brut, 11,7 % une fois les sinistres plafonnés à 500 000 €) ;
+- **expliquer** pourquoi une cédante réassure : non pour réduire son coût moyen, mais pour **stabiliser** son résultat, gagner de la **capacité** et **économiser du capital** ; et pourquoi la variance de la charge annuelle vient des gros sinistres, que la mutualisation ne diminue pas (17,1 % de coefficient de variation brut, 11,7 % une fois les sinistres plafonnés à 500 000 \$) ;
 - **distinguer** les traités **proportionnels** (quote-part, excédent de plénitude : mêmes proportions de primes et de sinistres) des traités **non proportionnels** (excédent de sinistre « portée xs priorité », par événement, stop-loss), calculer à la main ce que chacun cède sur huit sinistres (1 207,5, 2 560 et 1 000 sur 4 025), et lire les **réintégrations**, le **plafond annuel**, le **taux de prime** et le **ROL** ;
 - **estimer** la prime pure d'une tranche par le *burning cost* (à **ajuster de l'exposition et de l'inflation**), par une loi de queue **GPD** (avec sa formule fermée) et par l'**exposition** (courbe $G(d)$) ;
 - **mesurer l'incertitude** par le bootstrap par années, et savoir que l'erreur typique d'un tarif à quinze ans d'historique est de 8 %, 16 % et 31 % pour trois tranches de plus en plus hautes ;
 - **traiter** les catastrophes avec peu de données (une loi de Pareto ajustée sur 17 événements, des tranches dont l'espérance est incertaine à un facteur deux), et passer de la prime pure à la **prime technique** (écart-type, coût du capital) ;
-- **comparer** des programmes sur quatre axes (coût, volatilité, capital, ruine) par le **coût d'un euro de capital économisé**, évaluer l'effet d'une tour de catastrophe selon la vue que l'on a de la queue, et chiffrer le **risque de contrepartie** et l'**épuisement** d'une garantie.
+- **comparer** des programmes sur quatre axes (coût, volatilité, capital, ruine) par le **coût d'un dollar de capital économisé**, évaluer l'effet d'une tour de catastrophe selon la vue que l'on a de la queue, et chiffrer le **risque de contrepartie** et l'**épuisement** d'une garantie.
 
 Le chapitre a mis des chiffres sur des idées souvent qualitatives.
 
 | Ce que l'on a vu | Résultat mesuré |
 |---|---|
-| *Burning cost* brut contre ajusté de l'exposition | sous-estimation de 29 à 45 % sans ajustement |
+| *Burning cost* brut contre ajusté de l'exposition | sous-estimation de 26 à 45 % sans ajustement |
 | Indexation de 4 % par habitude, alors que la sévérité est stable | tranches surestimées de 46 à 86 % |
-| GPD sur le seuil de 1 M€ | $\hat\xi=-0,15$ (vérité 0,55) : seuil trop haut, trop peu de points |
-| Bootstrap sur la tranche 2 M€ xs 2 M€ | intervalle à 95 % de 0,56 à 1,54 M€ (vérité 1,42) |
+| GPD sur le seuil de 1 M\$ | $\hat\xi=-0{,}15$ (vérité 0,55) : seuil trop haut, trop peu de points |
+| Bootstrap sur la tranche 2 M\$ xs 2 M\$ | intervalle à 95 % de 0,56 à 1,54 M\$ (vérité 1,42) |
 | Catastrophes : $\hat\alpha$ sur 17 événements | 1,33 contre 1,11 en vérité |
-| Coût par euro de capital économisé | stop-loss 0,008 ; quote-part 0,14 ; excédents de sinistre de 0,27 à 0,42 |
+| Coût par dollar de capital économisé | stop-loss 0,008 ; quote-part 0,14 ; excédents de sinistre de 0,27 à 0,42 |
 | Défaut du réassureur lié aux gros sinistres | probabilité de ruine multipliée par 3,2 |
 
 Le fil conducteur du chapitre tient en une phrase : **le prix d'une protection est une estimation incertaine d'un risque rare, et sa valeur dépend de ce qui contraint la cédante**. L'incertitude du tarif est de l'ordre de grandeur du chargement que l'on négocie ; les données courtes sous-estiment la queue ; la couverture n'est jamais plus solide que le contrat et que le réassureur.
@@ -4891,7 +4874,7 @@ Cette question a deux visages. Le premier est celui de l'**actif-passif** (*asse
 
 - **7.1 Gestion actif-passif** : le bilan comme deux échéanciers, la valeur actuelle, la **duration** et la **convexité** (avec leur démonstration), la construction du **passif d'un portefeuille d'assurance vie** à partir de tables de mortalité, l'**écart de duration**, l'**immunisation** et ses conditions, les chocs de courbe qui ne sont pas parallèles, l'échéancier de refixation d'une banque, et ce que l'histoire (simulée) des taux aurait fait au surplus.
 - **7.2 Théorie du portefeuille** : rendement et risque d'un portefeuille (formules matricielles), la **frontière efficiente** à deux puis à cinq actifs, le portefeuille de variance minimale, le ratio de Sharpe, les **contributions au risque**, l'idée du CAPM, la fragilité des estimations (rendements, covariances, rétrécissement) et ce que devient la diversification **en période de stress**.
-- **7.3 De la frontière efficiente à l'actif-passif** : le **surplus** comme objet à optimiser, l'allocation sous contrainte de duration, la **VaR et l'expected shortfall du surplus**, une simulation sur dix ans du taux de couverture, et les limites de tout ce qui précède.
+- **7.3 De la frontière efficiente à l'actif-passif** : le **surplus** comme objet à optimiser, l'allocation sous contrainte de risque, la **VaR et l'expected shortfall du surplus**, une simulation sur dix ans du taux de couverture, et les limites de tout ce qui précède.
 - **Bilan du chapitre.**
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 7 : huit applications (prix et duration d'une obligation, passif d'un portefeuille vie, appariement, chocs de courbe, frontière efficiente, contributions au risque, estimation et rétrécissement, surplus et simulation) et douze exercices corrigés.
@@ -4904,7 +4887,7 @@ Trois précautions, à garder à l'esprit tout au long du chapitre.
 
 > ⚠️ **Honnêteté.** (1) Les données sont **simulées**, et les deux jeux de marché (`courbe_taux.csv` et `rendements_marche.csv`) ont été simulés **indépendamment** : les taux et les actions n'y sont donc pas corrélés, alors qu'ils le sont dans la réalité (et que cette corrélation compte beaucoup pour un assureur). (2) Le « bilan » construit dans ce chapitre est un **jouet** : passif à prestations fixes, sans rachats, sans amélioration future de la mortalité, sans frais, sans écart de crédit. Il sert à comprendre des mécanismes, pas à calibrer un portefeuille. (3) Ce chapitre n'est **pas un conseil en placement** : les allocations obtenues dépendent d'un historique simulé et d'hypothèses qui sont écrites à chaque fois.
 
-Le bloc caché ci-dessous charge les outils du chapitre (un module écrit à la main, `build/outils_ch07.py`) et construit le **bilan jouet** de la mutuelle : le passif est l'échéancier attendu des prestations de décès des contrats en vigueur au 1er janvier 2020, l'actif vaut 10 % de plus que la valeur actuelle de ce passif.
+Les outils du chapitre tiennent dans un module écrit à la main, `build/outils_ch07.py`. Il construit le **bilan jouet** de la mutuelle : le passif est l'échéancier attendu des prestations de décès des contrats en vigueur au 1er janvier 2020, l'actif vaut 10 % de plus que la valeur actuelle de ce passif.
 
 
 ## 7.1 Gestion actif-passif
@@ -4936,25 +4919,25 @@ Un titre qui verse les flux F₁, F₂, …, F_n aux dates 1, 2, …, n (en ann�
 
 $$P(y)=\sum_{t=1}^{n}\frac{F_t}{(1+y)^t}.$$
 
-**Un exemple calculé à la main.** Une obligation de 100 € à trois ans, qui verse 4 € de coupon par an, quand le taux vaut 3 % :
+**Un exemple calculé à la main.** Une obligation de 100 \$ à trois ans, qui verse 4 \$ de coupon par an, quand le taux vaut 3 % :
 
 | Date t | Flux F_t | Facteur (1,03)^−t | Valeur actuelle | t × valeur actuelle |
 |---|---|---|---|---|
 | 1 | 4 | 0,9709 | 3,883 | 3,883 |
-| 2 | 4 | 0,9426 | 3,770 | 7,540 |
-| 3 | 104 | 0,9151 | 95,173 | 285,519 |
-| **Total** | | | **102,829** | **296,942** |
+| 2 | 4 | 0,9426 | 3,770 | 7,541 |
+| 3 | 104 | 0,9151 | 95,175 | 285,524 |
+| **Total** | | | **102,829** | **296,948** |
 
-Le prix est 102,829 €. La **duration de Macaulay** est la date moyenne des flux, pondérée par leur valeur actuelle : D = 296,942 / 102,829 ≈ 2,888 années. Les trois ans de l'échéance sont tirés vers le bas par les coupons intermédiaires.
+Le prix est 102,829 \$. La **duration de Macaulay** est la date moyenne des flux, pondérée par leur valeur actuelle : D = 296,948 / 102,829 ≈ 2,888 années. Les trois ans de l'échéance sont tirés vers le bas par les coupons intermédiaires.
 
 > 📐 **Démonstration : ce que mesure la duration.** On dérive le prix par rapport au taux :
 > $$\frac{dP}{dy}=-\sum_{t}\frac{t\,F_t}{(1+y)^{t+1}}=-\frac{1}{1+y}\sum_t t\,\mathrm{VA}_t=-\frac{D_{\text{Mac}}}{1+y}\,P .$$
-> On appelle **duration modifiée** D_mod = D_Mac/(1+y). Donc **dP/P = −D_mod · dy** : la duration modifiée est la **variation relative du prix pour une hausse de 1 point de taux, au signe près** (en pourcentage par point). Une dérivée seconde donne
+> On appelle **duration modifiée** $D_{\text{mod}}$ = $D_{\text{Mac}}$/(1+y). Donc **dP/P = −$D_{\text{mod}}$ · dy** : la duration modifiée est la **variation relative du prix pour une hausse de 1 point de taux, au signe près** (en pourcentage par point). Une dérivée seconde donne
 > $$\frac{d^2P}{dy^2}=\sum_t\frac{t(t+1)F_t}{(1+y)^{t+2}},\qquad C=\frac{1}{P}\frac{d^2P}{dy^2}=\frac{1}{P(1+y)^2}\sum_t t(t+1)\,\mathrm{VA}_t ,$$
 > la **convexité** C. Le développement de Taylor à l'ordre deux s'écrit
 > $$\frac{\Delta P}{P}\;\approx\;-D_{\text{mod}}\,\Delta y+\tfrac12\,C\,\Delta y^2 .$$
 
-Pour notre obligation : D_mod = 2,888 / 1,03 ≈ 2,804 et C ≈ 10,75. Si le taux monte de 1 point (de 3 % à 4 %), la duration seule prévoit une variation de −2,804 %, la convexité ajoute +½ × 10,75 × 0,01² ≈ +0,054 %, soit −2,750 % au total. Le prix **exact** à 4 % est 100,000 € (le coupon égale le taux : l'obligation vaut son nominal), donc −2,829 € ou −2,751 %. L'approximation à deux termes est bonne ; celle à un terme **surestime** la baisse d'environ 0,05 point (la convexité, positive, amortit la chute).
+Pour notre obligation : $D_{\text{mod}}$ = 2,888 / 1,03 ≈ 2,804 et C ≈ 10,75. Si le taux monte de 1 point (de 3 % à 4 %), la duration seule prévoit une variation de −2,804 %, la convexité ajoute +½ × 10,75 × 0,01² ≈ +0,054 %, soit −2,750 % au total. Le prix **exact** à 4 % est 100,000 \$ (le coupon égale le taux : l'obligation vaut son nominal), donc −2,829 \$ ou −2,751 %. L'approximation à deux termes est bonne ; celle à un terme **surestime** la baisse d'environ 0,05 point (la convexité, positive, amortit la chute).
 
 
 ![Prix d'une obligation à trois ans (coupon de 4 %) en fonction du taux. La courbe est **convexe** : la tangente en 3 % (la duration) sous-estime le prix, que l'on baisse ou que l'on augmente le taux, et la parabole (duration plus convexité) colle bien à la courbe.](figures/ch07-prix-taux.png)
@@ -4969,7 +4952,7 @@ Trois remarques à retenir. **La duration d'un zéro-coupon de maturité m vaut 
 
 Un contrat d'assurance **décès** promet de verser un capital si l'assuré meurt pendant la durée du contrat (**temporaire**) ou à tout moment (**vie entière**). Le passif de la mutuelle est donc un échéancier **aléatoire** dont on calcule l'**espérance** : à la date t, le flux attendu d'un contrat est le capital multiplié par la probabilité de décéder entre t − 1 et t.
 
-Pour un assuré d'âge x aujourd'hui, notons q_x la probabilité de mourir dans l'année à l'âge x, et _tp_x = ∏ (1 − q_{x+j}) la probabilité de survivre t années. Le flux attendu à la fin de l'année t est
+Pour un assuré d'âge x aujourd'hui, notons q_x la probabilité de mourir dans l'année à l'âge x, et ${}_tp_x=\prod_{j=0}^{t-1}(1-q_{x+j})$ la probabilité de survivre t années. Le flux attendu à la fin de l'année t est
 $$F_t=\text{capital}\times {}_{t-1}p_x\times q_{x+t-1},$$
 tant que le contrat est en vigueur. (Les tables, les probabilités de survie et les calculs sur la durée de vie font l'objet du chapitre 5.)
 
@@ -4982,22 +4965,22 @@ On retient les contrats en vigueur au 1er janvier 2020 : ceux dont l'assuré n'e
 flux, n = O.flux_passif(portefeuille, table, b.ae)   # prestations attendues par année, t = 1 … 45
 taux = O.taux_annuels(derniere_courbe)               # taux zéro-coupon aux maturités 1 … 45
 L0 = O.vp(flux, taux)                                # valeur actuelle du passif
-print(n, "contrats ;", round(L0 / 1e6, 1), "M€")
+print(n, "contrats ;", round(L0 / 1e6, 1), "M$")
 ```
 <!--sortie-->
 ```text
-16908 contrats ; 460.2 M€
+16908 contrats ; 460.2 M$
 ```
 
-La première ligne construit l'échéancier à partir des contrats et de la table, la deuxième interpole la courbe des taux du dernier mois (plate au-delà de 30 ans), la troisième actualise. Les prestations nominales cumulées s'élèvent à 716 M€ ; leur valeur actuelle est **460,2 M€**. Le passif est donc, en valeur, **bien moins** que la somme des paiements : de l'argent versé dans vingt ans vaut moins que de l'argent versé demain.
+La première ligne construit l'échéancier à partir des contrats et de la table, la deuxième interpole la courbe des taux du dernier mois (plate au-delà de 30 ans), la troisième actualise. Les prestations nominales cumulées s'élèvent à 716 M\$ ; leur valeur actuelle est **460,2 M\$**. Le passif est donc, en valeur, **bien moins** que la somme des paiements : de l'argent versé dans vingt ans vaut moins que de l'argent versé demain.
 
 
 ![Prestations de décès attendues du portefeuille par année (barres claires) et leur valeur actuelle sur la courbe de taux du dernier mois (barres foncées). L'échéancier s'étale sur 45 ans, avec une queue de contrats « vie entière ».](figures/ch07-passif-flux.png)
 
-Sur cet échéancier, la duration de Macaulay vaut **16,6 ans**, la duration modifiée 16,2 et la convexité 408. Pour cette mutuelle, une baisse de 1 point de tous les taux gonfle donc le passif d'environ 16 % (plus un peu de convexité), soit de l'ordre de 85 M€ : voilà **le** risque de ce portefeuille.
+Sur cet échéancier, la duration de Macaulay vaut **16,6 ans**, la duration modifiée 16,2 et la convexité 408. Pour cette mutuelle, une baisse de 1 point de tous les taux gonfle donc le passif d'environ 16 % (plus un peu de convexité), soit de l'ordre de 85 M\$ : voilà **le** risque de ce portefeuille.
 
 
-> ⚠️ **Ce que ce passif ignore.** Pas d'amélioration future de la mortalité (la table de 2015–2019 est figée, ce qui retarde ou réduit les décès réels si la longévité progresse), pas de **rachats** (un assuré qui résilie fait disparaître son flux), pas de frais de gestion, pas de participation aux bénéfices, pas d'options cachées dans les contrats (garanties de taux). Chacune de ces simplifications **change la duration**. Les calculs complets relèvent de l'actuariat vie (chapitre 5) et, sur le plan réglementaire, du *best estimate* (section 4.2).
+> ⚠️ **Ce que ce passif ignore.** Pas d'amélioration future de la mortalité (la table de 2015–2019 est figée, alors qu'un progrès de la longévité retarderait ou réduirait les décès réels), pas de **rachats** (un assuré qui résilie fait disparaître son flux), pas de frais de gestion, pas de participation aux bénéfices, pas d'options cachées dans les contrats (garanties de taux). Chacune de ces simplifications **change la duration**. Les calculs complets relèvent de l'actuariat vie (chapitre 5) et, sur le plan réglementaire, du *best estimate* (section 4.2).
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 7 : application 7.2 (construire le passif d'un portefeuille vie), exercice 7.3.
 
@@ -5005,56 +4988,36 @@ Sur cet échéancier, la duration de Macaulay vaut **16,6 ans**, la duration mod
 
 Supposons que la mutuelle place ses actifs en obligations. Combien doit durer le portefeuille obligataire pour que le surplus ne bouge pas quand les taux bougent ?
 
-Pour un déplacement parallèle Δy de la courbe, on a ΔA ≈ −D_A · A · Δy et ΔL ≈ −D_L · L · Δy, donc
+Pour un déplacement parallèle Δy de la courbe, on a ΔA ≈ −$D_A\,A$ · Δy et ΔL ≈ −$D_L\,L$ · Δy, donc
 $$\Delta S=\Delta A-\Delta L\approx-\big(D_A\,A-D_L\,L\big)\,\Delta y .$$
-La quantité **D_A · A − D_L · L** est l'**écart de duration en euros** (la sensibilité du surplus à 1 point de taux). Pour l'annuler, il faut
+La quantité **$D_A\,A$ − $D_L\,L$** est l'**écart de duration en dollars** (la sensibilité du surplus à 1 point de taux). Pour l'annuler, il faut
 $$D_A=D_L\times\frac{L}{A}.$$
 
-> ⚠️ **Le piège de l'appariement naïf.** Beaucoup de débutants égalisent **les durations** (D_A = D_L) et croient le risque supprimé. Il ne l'est que si A = L. Quand l'actif vaut 10 % de plus que le passif, un même D donne à l'actif une sensibilité **en euros** 10 % plus grande. Il faut D_A = D_L × L/A, ici 14,71 ans au lieu de 16,18.
+> ⚠️ **Le piège de l'appariement naïf.** Beaucoup de débutants égalisent **les durations** ($D_A$ = $D_L$) et croient le risque supprimé. Il ne l'est que si A = L. Quand l'actif vaut 10 % de plus que le passif, un même D donne à l'actif une sensibilité **en dollars** 10 % plus grande. Il faut $D_A$ = $D_L$ × L/A, ici 14,71 ans au lieu de 16,18.
 
-Pour le constater, comparons quatre portefeuilles d'obligations zéro-coupon, tous de valeur A₀ : (a) un portefeuille de maturité 5 ans, (b) un portefeuille de maturités 10 et 20 ans de duration égale à celle du passif (appariement **naïf**), (c) le même, de duration D_L × L/A (appariement **en euros**), et (d) un **haltère** de maturités 5 et 30 ans, de même duration que (c). Le tableau donne la variation du surplus, en M€, après un déplacement parallèle des taux de Δy, **revalorisation complète** (on réactualise tous les flux).
+Pour le constater, comparons quatre portefeuilles d'obligations zéro-coupon, tous de valeur A₀ : (a) un portefeuille de maturité 5 ans, (b) un portefeuille de maturités 10 et 20 ans de duration égale à celle du passif (appariement **naïf**), (c) le même, de duration $D_L$ × L/A (appariement **en dollars**), et (d) un **haltère** de maturités 5 et 30 ans, de même duration que (c). Le tableau donne la variation du surplus, en M\$, après un déplacement parallèle des taux de Δy, **revalorisation complète** (on réactualise tous les flux).
 
 ```text
-      (a) 5 ans  (b) naïf  (c) en euros  (d) haltère
--3 %     -261.9     -12.8         -48.3         -1.2
--1 %      -59.5       5.1          -3.6          0.0
-+1 %       41.9      -8.9          -2.5          0.1
-+3 %       91.4     -29.9         -15.6          0.8
-NUM DA_cible 14.705283846271243
-NUM w20_app 0.5065750782328956
-NUM w30_halt 0.40258952096062023
-NUM dS_a_m1 -59.45274921597612
-NUM dS_a_p1 41.94797934972614
-NUM dS_b_m1 5.09714882227844
-NUM dS_b_p1 -8.861178755150915
-NUM dS_c_m1 -3.5732211960722804
-NUM dS_c_p1 -2.4546971838560103
-NUM dS_d_m1 0.039298157275259496
-NUM dS_d_p1 0.08627521427822113
-NUM dS_a_p3 91.43940057928997
-NUM dS_a_m3 -261.87698781017764
-NUM dS_d_m3 -1.2112423181503416
-NUM dS_d_p3 0.7530510789011121
-NUM dS_c_m3 -48.31053162424678
-NUM dS_c_p3 -15.62115986602658
-NUM conv_c 254.41886644709993
-NUM conv_d 373.8392190312863
-NUM conv_c_adj 279.86075309180995
-NUM conv_d_adj 411.2231409344149
+      (a) 5 ans  (b) naïf  (c) en dollars  (d) haltère
+-3 %     -261.9     -12.8           -48.3         -1.2
+-1 %      -59.5       5.1            -3.6          0.0
++1 %       41.9      -8.9            -2.5          0.1
++3 %       91.4     -29.9           -15.6          0.8
 ```
 
-Lecture du tableau. Le portefeuille (a), trop court, **perd** 262 M€ de surplus si les taux baissent de 3 points : il n'a pas assez de sensibilité pour suivre le passif, qui gonfle. L'appariement **naïf** (b) fait mieux, mais il laisse une exposition du premier ordre : le même D avec un actif plus grand que le passif crée une sensibilité **à la hausse des taux** (−8,9 M€ pour +1 point, +5,1 M€ pour −1 point). L'appariement **en euros** (c) réduit ce résidu, mais il reste **négatif dans les deux sens** (−48,3 M€ à −3 points, −15,6 M€ à +3 points) : c'est un défaut de **convexité**. Seul l'**haltère** (d) est presque insensible dans les deux sens (de -1,2 à 0,8 M€ pour ∓ 3 points).
+
+Lecture du tableau. Le portefeuille (a), trop court, **perd** 262 M\$ de surplus si les taux baissent de 3 points : il n'a pas assez de sensibilité pour suivre le passif, qui gonfle. L'appariement **naïf** (b) fait mieux, mais il laisse une exposition du premier ordre : le même D avec un actif plus grand que le passif crée une sensibilité **à la hausse des taux** (−8,9 M\$ pour +1 point, +5,1 M\$ pour −1 point). L'appariement **en dollars** (c) réduit ce résidu, mais il reste **négatif dans les deux sens** (−48,3 M\$ à −3 points, −15,6 M\$ à +3 points) : c'est un défaut de **convexité**. Seul l'**haltère** (d) est presque insensible dans les deux sens (de -1,2 à 0,8 M\$ pour ∓ 3 points).
 
 
-![Variation du surplus (M€) après un déplacement parallèle de la courbe de taux, pour quatre façons de placer l'actif. Le portefeuille de maturité 5 ans suit mal ; l'appariement naïf ne suffit pas ; l'appariement en euros laisse un défaut de convexité (surplus négatif dans les deux sens) ; l'haltère, plus convexe que le passif, reste proche de zéro.](figures/ch07-surplus-chocs.png)
+![Variation du surplus (M\$) après un déplacement parallèle de la courbe de taux, pour quatre façons de placer l'actif. Le portefeuille de maturité 5 ans suit mal ; l'appariement naïf ne suffit pas ; l'appariement en dollars laisse un défaut de convexité (surplus négatif dans les deux sens) ; l'haltère, plus convexe que le passif, reste proche de zéro.](figures/ch07-surplus-chocs.png)
 
-> 📐 **Les conditions de Redington (1952).** Un actif est **immunisé** contre de petits déplacements parallèles de taux si : (i) la valeur actuelle de l'actif égale celle du passif (ou la dépasse), (ii) les **sensibilités en euros** sont égales (D_A · A = D_L · L), et (iii) la **convexité en euros de l'actif dépasse celle du passif** (C_A · A ≥ C_L · L). En effet, à l'ordre deux,
+> 📐 **Les conditions de Redington (1952).** Un actif est **immunisé** contre de petits déplacements parallèles de taux si : (i) la valeur actuelle de l'actif égale celle du passif (ou la dépasse), (ii) les **sensibilités en dollars** sont égales ($D_A\,A$ = $D_L\,L$), et (iii) la **convexité en dollars de l'actif dépasse celle du passif** (C_A · A ≥ C_L · L). En effet, à l'ordre deux,
 > $$\Delta S\approx-\big(D_AA-D_LL\big)\Delta y+\tfrac12\big(C_AA-C_LL\big)\Delta y^2 ,$$
-> et sous (ii) le premier terme disparaît ; sous (iii), le second est positif : le surplus **ne peut qu'augmenter**, quel que soit le sens du choc. Ici, la convexité du passif est 408, par rapport à L. Rapportée à la même base, celle de l'actif vaut C_A · A/L : 280 pour le portefeuille (c), concentré sur les maturités 10 et 20 ans, qui viole (iii) ; 411 pour l'haltère (d), aux maturités 5 et 30 ans, qui la respecte. **La convexité de l'actif doit entourer l'échéancier du passif.**
+> et sous (ii) le premier terme disparaît ; sous (iii), le second est positif : le surplus **ne peut qu'augmenter**, quel que soit le sens du choc. Ici, la convexité du passif est 408, par rapport à L. Rapportée à la même base, celle de l'actif vaut C_A · A/L : 280 pour le portefeuille (c), concentré sur les maturités 10 et 20 ans, qui viole (iii) ; 411 pour l'haltère (d), aux maturités 5 et 30 ans, qui la respecte. **Les échéances de l'actif doivent entourer celles du passif.**
 
 Cette condition est **locale** et **parallèle** : l'immunisation de Redington est la ceinture, pas le parachute.
 
-> ✅ **À retenir.** (1) La sensibilité du surplus s'écrit D_A·A − D_L·L : égaliser les durations ne suffit pas si A ≠ L. (2) Pour éviter un risque de pertes dans les deux sens, l'actif doit être **plus convexe** que le passif (haltère). (3) Cela ne protège que contre des déplacements **parallèles** de la courbe, ce que les deux sous-sections suivantes mettent à l'épreuve.
+> ✅ **À retenir.** (1) La sensibilité du surplus s'écrit $D_A\,A$ − $D_L\,L$ : égaliser les durations ne suffit pas si A ≠ L. (2) Pour éviter un risque de pertes dans les deux sens, l'actif doit être **plus convexe** que le passif (haltère). (3) Cela ne protège que contre des déplacements **parallèles** de la courbe, ce que les deux sous-sections suivantes mettent à l'épreuve.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 7 : application 7.3 (apparier l'actif au passif), exercices 7.4 et 7.5.
 
@@ -5063,7 +5026,7 @@ Cette condition est **locale** et **parallèle** : l'immunisation de Redington e
 Une courbe réelle se **déplace** (niveau), se **pente** (écart entre taux courts et longs) et se **courbe**. Pour mesurer l'exposition à chaque partie de la courbe, on calcule des **durations par maturité** (*key rate durations*) : on déplace un seul nœud de la courbe de 1 point de base (0,01 %), on interpole, et on lit la variation de valeur. Pour notre passif, une hausse de 1 point de base des taux à chaque nœud donne :
 
 ```text
-Variation du passif pour +1 point de base du seul nœud (k€) :
+Variation du passif pour +1 point de base du seul nœud (k$) :
 1      -2
 2      -4
 3      -9
@@ -5072,29 +5035,22 @@ Variation du passif pour +1 point de base du seul nœud (k€) :
 10   -111
 20   -196
 30   -373
-NUM kr_10 110.6460590569973
-NUM kr_20 195.70756137984992
-NUM kr_30 372.71548620176316
-NUM kr_total 743.657776958406
-NUM dv01_L 743.5147876511812
 ```
 
-Le passif est surtout exposé au nœud **30 ans** (373 k€ pour un point de base) : la courbe étant prolongée à plat au-delà de 30 ans, ce nœud porte à lui seul tous les flux au-delà de 20 ans. Viennent ensuite le nœud 20 ans (196 k€) et le nœud 10 ans (111 k€). La somme des nœuds (744 k€) retrouve la sensibilité à un déplacement parallèle de toute la courbe (744 k€ pour un point de base), puisque l'interpolation est linéaire. Un actif apparié « en euros » sur la duration globale peut donc être **mal apparié nœud par nœud**.
+
+Le passif est surtout exposé au nœud **30 ans** (373 k\$ pour un point de base) : la courbe étant prolongée à plat au-delà de 30 ans, ce nœud porte à lui seul tous les flux au-delà de 30 ans, et une part de ceux qui tombent entre 20 et 30 ans. Viennent ensuite le nœud 20 ans (196 k\$) et le nœud 10 ans (111 k\$). La somme des nœuds (744 k\$) retrouve la sensibilité à un déplacement parallèle de toute la courbe (744 k\$ pour un point de base), puisque l'interpolation est linéaire. Un actif apparié « en dollars » sur la duration globale peut donc être **mal apparié nœud par nœud**.
 
 Testons-le sur le portefeuille (c). Trois chocs d'amplitude comparable : parallèle (+1 point), **pentification** (taux courts −0,5 point, taux longs +1 point à partir de dix ans) et **aplatissement** (taux courts +1 point, taux longs −0,5 point). On revalorise.
 
 ```text
-                           passif (M€)  actif (M€)  surplus (M€)
+                           passif (M$)  actif (M$)  surplus (M$)
 parallèle +1 pt                  -65.9       -68.4          -2.5
 pentification (-0,5 / +1)        -61.2       -68.4          -7.2
 aplatissement (+1 / -0,5)         34.7        38.9           4.2
-NUM pent_dS -7.202248812294125
-NUM aplat_dS 4.15834712656635
-NUM para_dS -2.4546971838560103
-NUM pent_dL -61.200204991811454
 ```
 
-Le parallèle donne -2,5 M€ (le défaut de convexité vu plus haut) ; la pentification, qui touche les maturités longues où le passif est concentré, coûte -7,2 M€, soit environ trois fois plus ; l'aplatissement rapporte 4,2 M€. **La duration globale ne dit rien du sens dans lequel la courbe se déforme** : c'est pourquoi les régulateurs et les gestionnaires testent plusieurs scénarios de courbe (section 3.2).
+
+Le parallèle donne -2,5 M\$ (le défaut de convexité vu plus haut) ; la pentification donne -7,2 M\$, soit une perte environ trois fois plus forte : l'actif, placé à 10 et 20 ans, perd autant que sous le choc parallèle, mais le passif baisse moins, parce que ses flux proches gagnent en valeur quand les taux courts baissent ; l'aplatissement rapporte 4,2 M\$. **La duration globale ne dit rien du sens dans lequel la courbe se déforme** : c'est pourquoi les régulateurs et les gestionnaires testent plusieurs scénarios de courbe (section 3.2).
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 7 : application 7.4 (chocs de courbe et durations par maturité), exercice 7.12.
 
@@ -5102,7 +5058,7 @@ Le parallèle donne -2,5 M€ (le défaut de convexité vu plus haut) ; la penti
 
 Une banque de détail se préoccupe d'abord de sa **marge nette d'intérêt** (MNI) de l'année qui vient. On y répond par un **tableau de refixation** (*repricing gap*) : on range actifs et passifs sensibles aux taux selon la date à laquelle leur taux sera révisé, puis on calcule, par tranche, l'écart (actif − passif).
 
-**Un exemple à la main** (montants en M€) :
+**Un exemple à la main** (montants en M\$) :
 
 | Tranche de refixation | Actifs | Passifs | Écart | Part de l'année qui reste après refixation |
 |---|---|---|---|---|
@@ -5112,27 +5068,27 @@ Une banque de détail se préoccupe d'abord de sa **marge nette d'intérêt** (M
 | plus de 5 ans | 250 | 100 | +150 | 0 |
 | **Total sensible** | 1 000 | 950 | +50 | |
 
-(Les 50 M€ restants sont les fonds propres, qui ne portent pas de taux.) Une hausse **parallèle** de 1 point des taux modifie la marge de l'année de
-$$\Delta\text{MNI}\approx\sum_i \text{écart}_i\times\text{part}_i\times\Delta y=\big(-230\times0{,}875-100\times0{,}375\big)\times0{,}01=-2{,}39\ \text{M€},$$
+(Les 50 M\$ restants sont les fonds propres, qui ne portent pas de taux.) Une hausse **parallèle** de 1 point des taux modifie la marge de l'année de
+$$\Delta\text{MNI}\approx\sum_i \text{écart}_i\times\text{part}_i\times\Delta y=\big(-230\times0{,}875-100\times0{,}375\big)\times0{,}01=-2{,}39\ \text{M\$},$$
 puisque seules les tranches qui se refixent **avant la fin de l'année** profitent (ou souffrent) du nouveau taux, et pendant la fraction de l'année qui reste. Cette banque, qui finance des prêts à taux fixe longs avec des dépôts qui se refixent vite, **perd** quand les taux montent, et gagne quand ils baissent : exactement l'inverse de la mutuelle de la section précédente.
 
 
 > ⚠️ **Ce que le tableau de refixation ne voit pas.** Les dépôts à vue n'ont pas d'échéance contractuelle : leur comportement (stabilité, taux servi) est un **modèle** ; les clients remboursent leurs prêts par anticipation quand les taux baissent ; une hausse des taux n'est pas toujours répercutée en totalité sur les taux débiteurs. Les banques complètent le tableau par une simulation de marge et par la valeur économique des fonds propres, calculée comme en 7.1.4 avec les durations de l'actif et du passif.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 7 : application 7.4, exercice 7.12 (échéancier de refixation d'une banque).
+> 📒 **Pour s'entraîner.** Cahier, chapitre 7 : exercice 7.12 (échéancier de refixation d'une banque).
 
 ### 7.1.7 Rejouer l'histoire des taux
 
 Une manière concrète de sentir le risque est de **rejouer** les 120 mois de courbes de `courbe_taux.csv` sur le bilan jouet : à chaque mois, on revalorise le même échéancier de passif et les mêmes portefeuilles zéro-coupon sur la courbe de ce mois (on ignore le temps qui passe et les achats ou ventes : c'est un test de **sensibilité statique** aux courbes passées).
 
 
-![À gauche : taux à 5 ans et à 20 ans sur les 120 mois simulés ; la zone orangée est le cycle de hausse des taux (mois 60 à 90). À droite : surplus, en pourcentage du passif initial, de quatre portefeuilles d'actifs revalorisés à chaque courbe. Le portefeuille court gagne pendant la hausse (le passif perd plus que l'actif) ; les portefeuilles appariés restent proches de 10 %.](figures/ch07-replay-taux.png)
+![À gauche : taux à 5 ans et à 20 ans sur les 120 mois simulés ; la zone orangée est le cycle de hausse des taux (mois 60 à 90). À droite : surplus, en pourcentage du passif initial, de quatre portefeuilles d'actifs revalorisés à chaque courbe. Le portefeuille court gagne pendant la hausse (le passif perd plus que l'actif) ; les portefeuilles appariés restent bien plus proches de 10 %.](figures/ch07-replay-taux.png)
 
-La valeur du passif varie de **325 M€** (mois 85, sommet du cycle de hausse) à **484 M€** (mois 27) : une variation de plus de 30 % pour un portefeuille dont les prestations ne changent pas d'un euro. Le surplus du portefeuille de maturité 5 ans oscille avec un écart-type de 6,1 points de passif, de 7 % à 28 % ; l'appariement naïf ramène l'écart-type à 1,5 point, l'appariement en euros à 0,6 point.
+La valeur du passif varie de **325 M\$** (mois 85, sommet du cycle de hausse) à **484 M\$** (mois 27) : une variation de plus de 30 % pour un portefeuille dont les prestations ne changent pas d'un dollar. Le surplus du portefeuille de maturité 5 ans oscille avec un écart-type de 6,1 points de passif, de 7 % à 28 % ; l'appariement naïf ramène l'écart-type à 1,5 point, l'appariement en dollars à 0,6 point.
 
 Une leçon, qui sera mise en chiffres en 7.3 : **le risque de ce portefeuille est la baisse des taux, pas leur hausse**. Il suffit de lire le graphique : le portefeuille court s'enrichit quand les taux montent, mais voit son surplus passer de 27 % du passif au mois 90 à 10 % au mois 120, quand les taux retombent. Un assureur dont le passif est plus long que l'actif n'est jamais protégé : il est en **pari** sur la direction des taux.
 
-> ✅ **À retenir.** (1) Un échéancier se résume par sa valeur actuelle, sa duration (pente) et sa convexité (courbure). (2) Le surplus bouge de D_A·A − D_L·L par point de taux : l'écart de duration se mesure **en euros**. (3) La convexité de l'actif doit entourer celle du passif. (4) Une courbe qui se déforme (pente, courbure) demande des durations par maturité et des **revalorisations complètes**. (5) Le risque d'un passif long est la **baisse** des taux.
+> ✅ **À retenir.** (1) Un échéancier se résume par sa valeur actuelle, sa duration (pente) et sa convexité (courbure). (2) Le surplus bouge de $D_A\,A$ − $D_L\,L$ par point de taux : l'écart de duration se mesure **en dollars**. (3) La convexité de l'actif (en dollars) doit dépasser celle du passif. (4) Une courbe qui se déforme (pente, courbure) demande des durations par maturité et des **revalorisations complètes**. (5) Le risque d'un passif long est la **baisse** des taux.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 7 : applications 7.1 à 7.4 et exercices 7.1 à 7.5 et 7.12.
 
@@ -5195,20 +5151,8 @@ matieres              -2.9            22.0                      1.9             
 
 portefeuille variance minimale : 4.09 % de volatilité, 4.03 % de rendement
 portefeuille tangent           : 4.19 % de volatilité, 4.29 % de rendement
-NUM vol_min 4.089868238090334
-NUM mu_min 4.026407480941068
-NUM vol_tan 4.188319863573829
-NUM mu_tan 4.287995591581401
-NUM w_obl_min 88.84166102309152
-NUM w_obl_tan 83.98434443296364
-NUM w_imm_tan 12.172675863313193
-NUM sharpe_tan 0.6656596636347749
-NUM vol_eq 11.65583286155107
-NUM mu_eq 3.3624536400000022
-NUM sharpe_eq 0.1597872637779194
-NUM sharpe_obl 0.5772969912342076
-NUM sharpe_actA 0.22116114746699628
 ```
+
 
 Trois constats. **(1)** Le portefeuille de variance minimale est presque entièrement en obligations (89 %) : c'est de loin l'actif le moins volatil. **(2)** Le portefeuille tangent l'est aussi (84 % d'obligations, 12 % d'immobilier) : sur cet historique, le ratio de Sharpe des obligations (0,58) écrase celui des actions (0,22 pour l'indice A). **(3)** Le portefeuille « égal pondéré » (20 % de chaque classe) a une volatilité de 11,7 % pour un rendement de 3,4 %, soit un Sharpe de 0,16 : l'optimisation fait gagner beaucoup, **sur l'historique**. La section 7.2.6 demande si ce gain survit à l'avenir.
 
@@ -5232,12 +5176,8 @@ obligations             0             89                  20
 immobilier             16              6                  20
 matieres               25              2                  20
 volatilité           11.7            4.1                 5.8
-NUM rc_eq_actions 58.894695480984524
-NUM rc_eq_obl 0.13104321161395846
-NUM vol_rp 5.780075085270962
-NUM w_rp_obl 62.29466897961221
-NUM mu_rp 3.783987101618801
 ```
+
 
 Dans le portefeuille égal pondéré, les deux indices d'actions, qui pèsent 40 % du capital, produisent 59 % du risque ; les obligations, 20 % du capital, en produisent 0,1 %. La parité des risques doit pour cela mettre 62 % du capital en obligations, ce qui donne une volatilité de 5,8 % et un rendement de 3,8 % sur l'historique.
 
@@ -5258,12 +5198,8 @@ actions_B    1.12                   4.34                5.40
 obligations -0.02                   4.02                1.44
 immobilier   0.40                   5.71                2.91
 matieres     0.41                  -2.89                2.92
-NUM beta_obl -0.017996729993034907
-NUM beta_imm 0.40409575779034085
-NUM beta_mat 0.4083400104677518
-NUM capm_imm 2.9081799252739544
-NUM obs_imm 5.7071637000000015
 ```
+
 
 Le bêta des obligations est -0,02 (quasi indépendantes des actions), celui de l'immobilier 0,40, celui des matières premières 0,41. Le CAPM prévoit pour l'immobilier un rendement de 2,9 % ; l'historique donne 5,7 %. **L'écart n'est pas une erreur du modèle : c'est une propriété des données**, dont les rendements espérés ont été programmés sans aucune référence au CAPM. Dans la réalité, on observe des écarts (les « alphas ») et on ne sait jamais s'ils sont du bruit d'estimation ou de l'information : voir la section suivante.
 
@@ -5282,15 +5218,8 @@ actions_B            4.3      10.1                5.7                    -1.0
 obligations          4.0       2.5                1.1                     1.4
 immobilier           5.7       5.0                3.3                     0.2
 matieres            -2.9       2.5                5.5                    -1.0
-NUM sd_A 18.687930711775554
-NUM se_A 4.6906333815543295
-NUM mu_A 5.633044200000001
-NUM ic_lo -3.748222563108657
-NUM ic_hi 15.01431096310866
-NUM mu_mat -2.885185799999999
-NUM vrai_mat 2.52
-NUM ecart_max 1.36932999812444
 ```
+
 
 Aucun écart n'est « anormal » (le plus grand est de 1,4 erreur type), et pourtant l'estimation place les matières premières à -2,9 % alors que leur rendement espéré vrai est de 2,5 %, et classe l'immobilier (5,7 %) devant l'indice d'actions B alors que le rendement espéré vrai de l'immobilier (5,0 %) est deux fois plus faible que celui des actions (10,1 %). **L'optimiseur s'appuie donc sur du bruit.**
 
@@ -5304,10 +5233,7 @@ Sur 14 fenêtres, le poids des obligations dans le portefeuille de variance mini
 **Le rétrécissement de la covariance.** Quand le nombre d'actifs n s'approche du nombre d'observations T, la covariance empirique devient instable (elle compte n(n + 1)/2 paramètres). Le remède classique de **Ledoit et Wolf** consiste à la **rétrécir** vers une cible simple (une matrice scalaire) : Σ* = (1 − δ) S + δ · m · I, où m est la variance moyenne et δ ∈ [0, 1] est choisi par une formule de risque quadratique. Testons-le deux fois, en jugeant les portefeuilles de variance minimale sur des données qu'ils n'ont pas vues :
 
 ```text
-NUM oos_emp 4.030384294524111
-NUM oos_rét 4.334113286267227
-NUM oos_poi 11.072743921763355
-5 actifs réels, estimation sur 250 jours, test sur les 250 suivants (volatilité annuelle, %)
+5 actifs du chapitre, estimation sur 250 jours, test sur les 250 suivants (volatilité annuelle, %)
 empirique                  4.03
 rétrécie (Ledoit–Wolf)     4.33
 poids égaux               11.07
@@ -5317,19 +5243,16 @@ empirique                  1.03
 rétrécie (Ledoit–Wolf)     0.90
 poids égaux               10.28
 optimum vrai               0.73
-NUM lw60_emp 1.0305149087762866
-NUM lw60_lw 0.8989668954229215
-NUM lw60_eq 10.275877674205237
-NUM lw60_opt 0.73359987781327
 ```
 
-Avec **5 actifs réels et 250 jours**, le rétrécissement **n'aide pas** : la covariance empirique est déjà bien estimée, et le rétrécissement vers la matrice scalaire relève la variance estimée des actifs peu volatils : le poids moyen des obligations passe de 86 % à 77 %, ce qui rend le portefeuille plus risqué. Avec **60 actifs simulés et 120 jours**, il aide nettement : la volatilité vraie du portefeuille construit sur la covariance rétrécie est 0,90 %, contre 1,03 % avec la covariance empirique ; le minimum possible, avec la vraie covariance, est 0,73 %. Quant aux poids égaux (10,3 %), ils sont dix fois plus risqués : ne rien optimiser n'est pas une solution non plus.
+
+Avec **les 5 actifs du chapitre et 250 jours**, le rétrécissement **n'aide pas** : la covariance empirique est déjà bien estimée, et le rétrécissement vers la matrice scalaire relève la variance estimée des actifs peu volatils : le poids moyen des obligations passe de 86 % à 77 %, ce qui rend le portefeuille plus risqué. Avec **60 actifs simulés et 120 jours**, il aide nettement : la volatilité vraie du portefeuille construit sur la covariance rétrécie est 0,90 %, contre 1,03 % avec la covariance empirique ; le minimum possible, avec la vraie covariance, est 0,73 %. Quant aux poids égaux (10,3 %), ils sont dix fois plus risqués : ne rien optimiser n'est pas une solution non plus.
 
 > ✅ **À retenir.** (1) Un portefeuille de variance minimale ne dépend que de Σ ; un portefeuille tangent dépend de μ, très mal connu. (2) Les poids « optimaux » d'un historique sont un **résultat avec incertitude**, pas une vérité. (3) Le rétrécissement de la covariance est utile quand n s'approche de T, inutile (voire nuisible) quand n est petit. (4) On **contraint** les poids (bornes, pas de vente à découvert) et on **diversifie les méthodes** pour que le portefeuille ne dépende pas d'une estimation fragile.
 
 ### 7.2.7 La diversification en période de stress
 
-La diversification dépend des **corrélations**, et celles-ci ne sont pas constantes. Dans `marche_verite.csv`, chaque jour est étiqueté « calme » ou « stress » ; **on ne connaît pas cette étiquette en réalité**, mais elle permet de mesurer ce que l'on aurait vu si on l'avait connue.
+La diversification dépend des **corrélations**, et celles-ci ne sont pas constantes. Le fichier `marche_verite.csv` étiquette chaque jour « calme » ou « stress » ; **on ne connaît pas cette étiquette en réalité**, mais elle permet de mesurer ce que l'on aurait vu si on l'avait connue.
 
 ```text
                               calme  stress
@@ -5339,24 +5262,15 @@ corrélation A–B                0.57    0.89
 corrélation A–immobilier       0.43    0.87
 volatilité égal pondéré (%)     9.5    27.1
 volatilité variance min. (%)    3.6     7.9
-NUM part_stress 7.049999999999999
-NUM n_stress 282
-NUM volA_calme 16.288569897557117
-NUM volA_stress 38.181025579624006
-NUM vol_min_calme 3.642538879463517
-NUM vol_min_stress 7.905887846449958
-NUM vol_eq_calme 9.511104049729584
-NUM vol_eq_stress 27.10878517551788
-NUM corrAB_stress 0.885792994364173
-NUM corrAB_calme 0.5731072398636516
 ```
 
-Les jours de stress (7 % des jours) doublent la volatilité (indice A : 16 % en calme, 38 % en stress), et les corrélations entre actions et immobilier **s'envolent** (A–B de 0,57 à 0,89). Les actifs qui se diversifiaient hier chutent ensemble aujourd'hui. Le portefeuille de variance minimale, dont la volatilité « moyenne » est 4,1 %, a une volatilité de 3,6 % en calme et de 7,9 % en stress ; le portefeuille égal pondéré passe de 9,5 % à 27,1 %.
+
+Les jours de stress (7 % des jours) font plus que doubler la volatilité (indice A : 16 % en calme, 38 % en stress), et les corrélations entre actions et immobilier **s'envolent** (A–B de 0,57 à 0,89). Les actifs qui se diversifiaient hier chutent ensemble aujourd'hui. Le portefeuille de variance minimale, dont la volatilité « moyenne » est 4,1 %, a une volatilité de 3,6 % en calme et de 7,9 % en stress ; le portefeuille égal pondéré passe de 9,5 % à 27,1 %.
 
 
 ![Matrices de corrélation des cinq actifs dans les jours « calmes » (à gauche) et dans les jours de « stress » (à droite). En stress, les corrélations entre les deux indices d'actions et l'immobilier approchent 0,9 ; les obligations restent indépendantes.](figures/ch07-correlations-regimes.png)
 
-Une autre façon de voir la même chose : les **queues** des rendements. Le rendement journalier d'un portefeuille n'est pas gaussien. La kurtosis en excès (0 pour une loi normale) de l'indice A vaut 19, celle du portefeuille de variance minimale 7 : les extrêmes sont beaucoup plus fréquents que ne le dit la loi normale. Pour le portefeuille de variance minimale, la perte journalière dépassée un jour sur cent est de 0,71 % sur l'historique, mais de 0,58 % si l'on suppose les rendements gaussiens de même moyenne et de même variance : la loi normale **sous-estime** la perte d'environ 21 %. Les mesures de risque (VaR et expected shortfall, section 3.1) dépendent de ce choix.
+Une autre façon de voir la même chose : les **queues** des rendements. Le rendement journalier d'un portefeuille n'est pas gaussien. La kurtosis en excès (0 pour une loi normale) de l'indice A vaut 19, celle du portefeuille de variance minimale 7 : les extrêmes sont beaucoup plus fréquents que ne le dit la loi normale. Pour le portefeuille de variance minimale, la perte journalière dépassée un jour sur cent est de 0,71 % sur l'historique, mais de 0,58 % si l'on suppose les rendements gaussiens de même moyenne et de même variance : la loi normale **sous-estime** la perte d'environ 18 %. Les mesures de risque (VaR et expected shortfall, section 3.1) dépendent de ce choix.
 
 
 > ⚠️ **Piège : la corrélation moyenne ment.** Une matrice de corrélation estimée sur tout l'historique mélange les jours calmes et les jours de stress : elle prédit un risque (4,1 %) qui n'est celui d'aucun des deux régimes, et qui **sous-estime** le risque quand on en a le plus besoin. Les remèdes (modèles à régimes, corrélations de stress, **scénarios**) font l'objet du chapitre 3 (3.2 : stress tests).
@@ -5381,13 +5295,13 @@ Le premier terme est le risque de l'actif seul (celui de Markowitz). Le deuxièm
 
 > 💡 **Intuition.** Pour une famille qui doit payer un loyer fixe dans cinq ans, le placement le moins risqué n'est pas le plus stable d'année en année : c'est celui qui vaudra exactement le loyer dans cinq ans. Le risque se mesure **par rapport à la dette**, pas dans l'absolu.
 
-Pour le vérifier, on tire 5 000 scénarios annuels (courbe des taux et marchés tirés dans l'historique, voir plus bas), on calcule pour chaque scénario le gain en euros de six instruments (zéros-coupons de maturités 5, 10, 20 et 30 ans, actions, immobilier) et la variation du passif, **avec revalorisation complète**. Comparons deux critères :
+Pour le vérifier, on tire 5 000 scénarios annuels (courbe des taux et marchés tirés dans l'historique, voir plus bas), on calcule pour chaque scénario le gain en dollars de six instruments (zéros-coupons de maturités 5, 10, 20 et 30 ans, actions, immobilier) et la variation du passif, **avec revalorisation complète**. Comparons deux critères :
 
 - **Markowitz sans passif** : le portefeuille de variance minimale des **actifs** ;
 - **réplication** : le portefeuille de variance minimale du **surplus**.
 
 ```text
-poids (%) puis écart-type de la variation annuelle du surplus (M€)
+poids (%) puis écart-type de la variation annuelle du surplus (M$)
                        variance min. de l'actif  réplication du passif
 ZC 5 ans                                     99                     48
 ZC 10 ans                                     0                     14
@@ -5396,17 +5310,10 @@ ZC 30 ans                                     0                     38
 actions                                       1                      0
 immobilier                                    1                      0
 écart-type du surplus                      22.2                    0.4
-NUM sd_mk 22.24321548367511
-NUM sd_rep 0.4200616799472272
-NUM sd_liab 30.94542997774432
-NUM w_mk_z5 98.6125162111943
-NUM w_rep_z5 47.827796486785346
-NUM w_rep_z10 14.330419319574442
-NUM w_rep_z30 37.818072975317506
-NUM w_rep_risque 0.02371121832234738
 ```
 
-Le portefeuille de variance minimale **de l'actif** est presque entièrement en zéro-coupon à 5 ans (99 %), l'actif le moins volatil ; il laisse un surplus dont l'écart-type annuel est de **22,2 M€**, soit 72 % du risque du passif lui-même (30,9 M€) : il ne le couvre presque pas. Le portefeuille de **réplication** utilise des maturités 5, 10 et 30 ans (48 %, 14 % et 38 %) et aucun actif risqué (0 %) ; l'écart-type du surplus tombe à **0,4 M€**, soit environ 53 fois moins. Le meilleur actif pour ce passif n'est pas l'actif le moins risqué : c'est celui qui **lui ressemble**.
+
+Le portefeuille de variance minimale **de l'actif** est presque entièrement en zéro-coupon à 5 ans (99 %), l'actif le moins volatil ; il laisse un surplus dont l'écart-type annuel est de **22,2 M\$**, soit 72 % du risque du passif lui-même (30,9 M\$) : il ne le couvre presque pas. Le portefeuille de **réplication** utilise des maturités 5, 10 et 30 ans (48 %, 14 % et 38 %) et aucun actif risqué (0 %) ; l'écart-type du surplus tombe à **0,4 M\$**, soit environ 53 fois moins. Le meilleur actif pour ce passif n'est pas l'actif le moins risqué : c'est celui qui **lui ressemble**.
 
 
 ### 7.3.2 Optimiser sous contrainte de risque
@@ -5416,27 +5323,22 @@ $$\max_{w}\;\mathbb{E}[\Delta S]\quad\text{sous}\quad \sum_j w_j=1,\; w_j\ge0,\;
 On balaie le **budget de risque** σ_budget (l'écart-type annuel du surplus que la direction accepte) et on lit l'allocation qui rapporte le plus.
 
 ```text
-allocation (%) et gain espéré du surplus (M€) selon le budget de risque (écart-type annuel du surplus)
-                  2 M€  5 M€  10 M€  20 M€  40 M€  80 M€
+allocation (%) et gain espéré du surplus (M$) selon le budget de risque (écart-type annuel du surplus)
+                  2 M$  5 M$  10 M$  20 M$  40 M$  80 M$
 ZC 5 ans            56    49     39     19      0      0
 ZC 10 ans            0     0      0      0      0      0
 ZC 20 ans            0     0      0      0      0      0
 ZC 30 ans           42    45     50     59     54     12
 actions              1     2      4      9     16     24
 immobilier           1     3      6     13     31     65
-gain espéré (M€)   1.7   2.5    3.7    6.2   10.6     16
-NUM gain_2 1.7157182791349535
-NUM gain_10 3.7236071707487657
-NUM gain_40 10.560725460418782
-NUM gain_80 16.02227501989792
-NUM risque_10_pct 10.64231843368498
-NUM risque_80_pct 88.18717031210659
+gain espéré (M$)   1.7   2.5    3.7    6.2   10.6     16
 ```
 
-Le tableau se lit de gauche à droite comme un **dial de risque**. À 2 M€ d'écart-type, on retrouve la réplication (gain espéré de 1,7 M€). À 10 M€, la part d'actifs risqués est de 11 % ; à 80 M€, de 88 %, pour un gain espéré de 16 M€. **Le gain espéré croît bien plus lentement que le risque** : multiplier le risque par 40 (de 2 à 80 M€) ne multiplie le gain que par 9. Et ce gain est un **gain historique** : les espérances viennent des mêmes tirages que le risque, avec toutes les réserves de la section 7.2.6.
+
+Le tableau se lit de gauche à droite comme un **dial de risque**. À 2 M\$ d'écart-type, on est proche de la réplication (gain espéré de 1,7 M\$). À 10 M\$, la part d'actifs risqués est de 11 % ; à 80 M\$, de 88 %, pour un gain espéré de 16 M\$. **Le gain espéré croît bien plus lentement que le risque** : multiplier le risque par 40 (de 2 à 80 M\$) ne multiplie le gain que par 9. Et ce gain est un **gain historique** : les espérances viennent des mêmes tirages que le risque, avec toutes les réserves de la section 7.2.6.
 
 
-![Frontière du surplus : gain espéré du surplus (M€) en fonction de son écart-type annuel, pour l'allocation de gain maximal à budget de risque donné (courbe), et pour quatre allocations de référence (points). Les quatre allocations de référence sont **sous** la frontière : pour le même risque, une allocation optimisée rapporte plus. « Markowitz sans passif » est le plus éloigné : il prend du risque de surplus pour un gain espéré négatif.](figures/ch07-frontiere-surplus.png)
+![Frontière du surplus : gain espéré du surplus (M\$) en fonction de son écart-type annuel, pour l'allocation de gain maximal à budget de risque donné (courbe), et pour quatre allocations de référence (points). Les quatre allocations de référence sont **sous** la frontière : pour le même risque, une allocation optimisée rapporte plus. « Markowitz sans passif » est le plus éloigné : il prend du risque de surplus pour un gain espéré négatif.](figures/ch07-frontiere-surplus.png)
 
 > ⚠️ **Piège : une frontière qui dépend du modèle de passif.** Tout ce qui précède suppose le passif connu : prestations fixes, mortalité figée. Si les prestations dépendent des taux (garantie de taux minimum, rachats), le passif est **optionnel** et le meilleur actif change. Le résultat d'une optimisation actif-passif n'est jamais meilleur que le modèle de passif sur lequel il repose.
 
@@ -5445,83 +5347,50 @@ Le tableau se lit de gauche à droite comme un **dial de risque**. À 2 M€ d'�
 La direction ne regarde pas l'écart-type, elle regarde les **pertes extrêmes** : quelle baisse du surplus un an « sur 200 » ? Ce sont la VaR à 99,5 % sur un an (le quantile de la perte, c'est l'idée du capital requis du régime Solvabilité, section 4.2) et l'expected shortfall (la perte moyenne dans la queue, section 3.1). On les calcule sur les scénarios annuels :
 
 ```text
-NUM var_mar 134.1491567818308
-NUM es_mar 138.57008182863942
-NUM cov_mar 0.3430703282995982
-NUM p_neg_mar 17.36
-NUM var_app 5.149561246166238
-NUM es_app 5.858566366294979
-NUM cov_app 8.937187666720154
-NUM p_neg_app 0.0
-NUM var_mix 40.809950530820274
-NUM es_mix 42.072182975024475
-NUM cov_mix 1.1277297487410585
-NUM p_neg_mix 0.13999999999999999
-NUM var_opt 18.499473855705833
-NUM es_opt 19.137203432171088
-NUM cov_opt 2.4877786047986503
-NUM p_neg_opt 0.0
-NUM var_mk 62.57615094648593
-NUM es_mk 66.58164103694848
-NUM cov_mk 0.7354654219243162
-NUM p_neg_mk 3.0
-                       gain espéré (M€)  écart-type (M€)  VaR 99,5 % (M€)  ES 99 % (M€)  surplus initial / VaR
+                       gain espéré (M$)  écart-type (M$)  VaR 99,5 % (M$)  ES 99 % (M$)  surplus initial / VaR
 Marché                              9.5             58.2            134.1         138.6                   0.34
 Apparié                             0.4                2              5.1           5.9                   8.94
 Mixte                               3.7             18.2             40.8          42.1                   1.13
-Optimisé (10 M€)                    3.7               10             18.5          19.1                   2.49
+Optimisé (10 M$)                    3.7               10             18.5          19.1                   2.49
 Markowitz sans passif              -0.8             22.2             62.6          66.6                   0.74
 ```
 
-Le même bilan, avec le même surplus initial de 46 M€, donne des diagnostics opposés :
 
-- avec l'allocation « Marché » (45 % d'actions, 15 % d'immobilier, 40 % d'obligations à 5 ans), la perte à 99,5 % est de **134 M€**, soit 2,9 fois le surplus : un tel assureur est **insolvable** au sens de Solvabilité sur ce modèle jouet (surplus / VaR = 0,34) ;
-- avec l'allocation « Apparié », elle est de **5,1 M€** (surplus / VaR = 8,9) ;
-- avec l'allocation « Mixte » (80 % apparié, 20 % d'actifs risqués), de 41 M€ (1,1 fois couvert) ;
-- le portefeuille « Markowitz sans passif », qui minimise le risque de l'actif, perd jusqu'à 63 M€ pour un gain espéré **négatif** (-0,8 M€) : il est 12 fois plus risqué que l'allocation « Apparié », alors qu'il est le moins risqué **des actifs**.
+Le même bilan, avec le même surplus initial de 46 M\$, donne des diagnostics opposés :
+
+- avec l'allocation « Marché » (45 % d'actions, 15 % d'immobilier, 40 % d'obligations à 5 ans), la perte à 99,5 % est de **134 M\$**, soit 2,9 fois le surplus : un tel assureur **ne couvre pas** son exigence de capital au sens de Solvabilité, sur ce modèle jouet (surplus / VaR = 0,34) ;
+- avec l'allocation « Apparié », elle est de **5,1 M\$** (surplus / VaR = 8,9) ;
+- avec l'allocation « Mixte » (80 % apparié, 20 % d'actifs risqués), de 41 M\$ (1,1 fois couvert) ;
+- le portefeuille « Markowitz sans passif », qui minimise le risque de l'actif, perd jusqu'à 63 M\$ pour un gain espéré **négatif** (-0,8 M\$) : il est 12 fois plus risqué que l'allocation « Apparié », alors qu'il est le moins risqué **des actifs**.
 
 
 Une VaR estimée sur 5 000 tirages repose sur une **queue de 25 observations** à 99,5 % : elle est incertaine. Deux sources d'incertitude se distinguent : l'**erreur de tirage** (on aurait pu tirer d'autres scénarios dans le même historique), qui diminue quand on tire davantage ; et l'**erreur d'historique** (on n'a observé que 119 variations mensuelles de taux), qui ne diminue pas. On les mesure par **rééchantillonnage** (*bootstrap*).
 
 ```text
-VaR 99,5 % de l'allocation Mixte : 40.8 M€
+VaR 99,5 % de l'allocation Mixte : 40.8 M$
 intervalle à 95 %, erreur de tirage seule         : [39.0 ; 42.3]
 intervalle à 95 %, historique des taux rééchantillonné : [34.8 ; 46.8]
-NUM var_mix_lo 39.014770999564675
-NUM var_mix_hi 42.32436470195427
-NUM var_mix_lo2 34.78396059254116
-NUM var_mix_hi2 46.79178291894242
 ```
 
-L'erreur de tirage seule donne un intervalle étroit (de 39 à 42 M€ pour une estimation de 41 M€). Mais si l'on rééchantillonne aussi l'**historique des taux**, l'intervalle s'élargit à [35 ; 47] M€ : la seconde source d'incertitude domine. Et aucun de ces intervalles ne mesure l'**erreur de modèle** (taux et actions indépendants, passif fixe). À 99,5 %, **ne jamais présenter la VaR sans son incertitude**.
+
+L'erreur de tirage seule donne un intervalle étroit (de 39 à 42 M\$ pour une estimation de 41 M\$). Mais si l'on rééchantillonne aussi l'**historique des taux**, l'intervalle s'élargit à [35 ; 47] M\$ : la seconde source d'incertitude domine. Et aucun de ces intervalles ne mesure l'**erreur de modèle** (taux et actions indépendants, passif fixe). À 99,5 %, **ne jamais présenter la VaR sans son incertitude**.
 
 
 ![Distribution de la variation annuelle du surplus (5 000 scénarios) pour trois allocations. Trait pointillé : −VaR à 99,5 % ; trait rouge : le surplus initial, qu'une perte supérieure efface. À gauche (« Marché »), la queue dépasse le surplus ; à droite (« Apparié »), la distribution est étroite autour de zéro.](figures/ch07-var-surplus.png)
 
-> 📐 **Pourquoi la VaR du surplus n'est pas la VaR de l'actif.** La VaR de l'actif dit combien l'on peut perdre sur les placements. Celle du surplus dit combien l'on peut perdre **de marge de manœuvre** : une baisse des taux qui fait perdre 5 % à l'actif obligataire n'est pas un risque si elle fait gagner 5 % au passif. Les cadres réglementaires (chapitre 4) raisonnent sur le surplus, pas sur l'actif.
+> 📐 **Pourquoi la VaR du surplus n'est pas la VaR de l'actif.** La VaR de l'actif dit combien l'on peut perdre sur les placements. Celle du surplus dit combien l'on peut perdre **de marge de manœuvre** : une hausse des taux qui fait perdre 20 M\$ à l'actif obligataire n'est pas un risque si elle allège le passif de 20 M\$. Les cadres réglementaires (chapitre 4) raisonnent sur le surplus, pas sur l'actif.
 
 ### 7.3.4 Une simulation sur dix ans
 
 Le risque sur un an ne dit pas ce qui se passe sur le long terme : le passif se paie, les taux dérivent, les marchés ont des cycles. On simule donc dix années de plus : à chaque année, la courbe des taux évolue (tirage de douze variations mensuelles de l'historique, courbe positive), les actifs gagnent un rendement annuel tiré dans l'historique, la prestation de l'année est payée par les actifs, le passif restant est **revalorisé** sur la nouvelle courbe. On suit le **taux de couverture** A_k/L_k : il passe sous 1 quand l'actif ne suffit plus à couvrir le passif.
 
 ```text
-NUM med_mar 1.3818214774806274
-NUM q05_mar 0.6501620710381487
-NUM pfin_mar 21.8
-NUM pjam_mar 48.449999999999996
-NUM med_app 1.1428602620319577
-NUM q05_app 1.0706587331224326
-NUM pfin_app 0.25
-NUM pjam_app 0.25
-NUM med_mix 1.243340036494016
-NUM q05_mix 0.9766938092546391
-NUM pfin_mix 6.65
-NUM pjam_mix 14.000000000000002
          médiane A/L à 10 ans  5e percentile  P(A/L < 1 à 10 ans) %  P(A/L < 1 un jour) %
 Marché                   1.38           0.65                   21.8                  48.4
 Apparié                  1.14           1.07                    0.2                   0.2
 Mixte                    1.24           0.98                    6.6                    14
 ```
+
 
 Résultats pour un taux de couverture initial de 1,10 :
 
@@ -5535,14 +5404,12 @@ Résultats pour un taux de couverture initial de 1,10 :
 Enfin, **le surplus initial est une assurance**. On refait la simulation de l'allocation « Mixte » avec un surplus initial de 5 %, 10 % et 20 % du passif :
 
 ```text
-NUM pjam_s5 33.95
-NUM pjam_s10 14.000000000000002
-NUM pjam_s20 1.8499999999999999
       P(A/L < 1 un jour) %  médiane A/L à 10 ans
 5 %                     34                  1.16
 10 %                    14                  1.24
 20 %                   1.8                  1.41
 ```
+
 
 La probabilité de passer sous 1 un jour tombe de 34 % (surplus initial de 5 %) à 1,8 % (20 %) : **le capital est le dernier rempart quand la gestion actif-passif n'a pas tout couvert**, ce qui est l'esprit des exigences de fonds propres du chapitre 4.
 
@@ -5551,7 +5418,7 @@ La probabilité de passer sous 1 un jour tombe de 34 % (surplus initial de 5 %) 
 Il faut être aussi précis sur les limites que sur les résultats. Les chiffres de cette section dépendent d'hypothèses qui sont **toutes contestables** :
 
 - **Les taux et les actions sont indépendants** dans les données (simulées séparément). Dans la réalité, ils sont corrélés, et cette corrélation peut changer de signe selon l'époque : elle modifie la VaR du surplus, dans un sens ou dans l'autre.
-- **Les scénarios sont tirés dans un historique de 10 ans pour les taux et de 16 ans pour les marchés.** Un rééchantillonnage ne crée aucun événement qui ne soit déjà dans l'historique. Le cycle de hausse des taux du mois 60 au mois 90 est le pire mouvement du jeu ; un pire existe sans doute (section 3.2).
+- **Les scénarios sont tirés dans un historique de 10 ans pour les taux et de 16 ans pour les marchés.** Un rééchantillonnage ne crée aucun événement qui ne soit déjà dans l'historique. Le cycle des mois 60 à 120 (une hausse, puis une retombée des taux, d'environ 2 points chacune) est le mouvement le plus ample du jeu ; un plus ample existe sans doute (section 3.2).
 - **Le passif est fixe.** Pas de rachats (qui dépendent des taux), pas de garanties de taux, pas d'amélioration de la longévité, pas de frais. Ces ingrédients rendent le passif **optionnel**, et les durations, calculées sur des flux fixes, fausses.
 - **Pas de risque de crédit ni d'écart de crédit** : les obligations sont des zéro-coupons sans défaut.
 - **Pas de coûts de transaction ni de rééquilibrage dynamique** : les portefeuilles sont rééquilibrés sans frais chaque année.
@@ -5570,9 +5437,9 @@ Un modèle ALM réel est calibré sur des scénarios économiques générés (mo
 Vous savez maintenant :
 
 - **lire un bilan comme deux échéanciers** et distinguer la **valeur économique** (A − L) du résultat courant, et expliquer pourquoi le risque dominant d'un assureur vie est la **baisse** des taux et celui d'une banque de détail la **hausse** ;
-- **calculer à la main** la valeur actuelle, la **duration** (Macaulay et modifiée) et la **convexité** d'un échéancier, démontrer ΔP/P ≈ −D_mod Δy + ½ C Δy², et savoir quand l'approximation cesse de valoir (chocs larges, courbe déformée) ;
+- **calculer à la main** la valeur actuelle, la **duration** (Macaulay et modifiée) et la **convexité** d'un échéancier, démontrer ΔP/P ≈ −$D_{\text{mod}}$ Δy + ½ C Δy², et savoir quand l'approximation cesse de valoir (chocs larges, courbe déformée) ;
 - **construire le passif d'un portefeuille d'assurance vie** à partir d'une table de mortalité et d'un rapport décès observés / attendus, l'actualiser sur une courbe de taux et en lire la duration (16,2 ans) ;
-- **apparier un actif à un passif** en euros (D_A · A = D_L · L), voir pourquoi l'égalité des durations seule est un piège quand A ≠ L, énoncer et vérifier les **conditions de Redington** et comprendre le rôle d'un **haltère** ;
+- **apparier un actif à un passif** en dollars ($D_A\,A$ = $D_L\,L$), voir pourquoi l'égalité des durations seule est un piège quand A ≠ L, énoncer et vérifier les **conditions de Redington** et comprendre le rôle d'un **haltère** ;
 - **mesurer l'exposition à la forme de la courbe** (durations par maturité, pentification, aplatissement) et **rejouer** un historique de taux sur un bilan ; **lire un échéancier de refixation** de banque ;
 - **calculer le rendement et le risque d'un portefeuille** (formules matricielles), tracer la **frontière efficiente** à deux puis à cinq actifs, trouver les portefeuilles de **variance minimale** et **tangent**, et décomposer le risque en **contributions d'Euler** ;
 - **expliquer le CAPM** comme un langage (bêta, risque systématique) et **douter des estimations** : erreur type des rendements, instabilité des poids, rétrécissement de la covariance (utile à n grand, inutile à n petit) ;
@@ -5584,14 +5451,14 @@ Quelques chiffres à garder de ce chapitre (bilan jouet de la mutuelle, données
 | Question | Résultat mesuré |
 |---|---|
 | Duration modifiée du passif | 16,2 ans (convexité 408) |
-| Surplus après +1 point de taux, portefeuille de maturité 5 ans | 42 M€ (gain) ; -59 M€ pour −1 point |
-| Surplus après ±3 points, haltère apparié en euros | de -1,2 à 0,8 M€ |
+| Surplus après +1 point de taux, portefeuille de maturité 5 ans | 42 M\$ (gain) ; -59 M\$ pour −1 point |
+| Surplus après ±3 points, haltère apparié en dollars | de -1,2 à 0,8 M\$ |
 | Volatilité du portefeuille de variance minimale (5 actifs) | 4,1 % en moyenne, 3,6 % en calme, 7,9 % en stress |
 | Poids des obligations dans le portefeuille tangent selon l'année | de 0 % à 100 % |
-| VaR à 99,5 % du surplus : allocation « Marché » contre « Apparié » | 134 M€ contre 5,1 M€ |
+| VaR à 99,5 % du surplus : allocation « Marché » contre « Apparié » | 134 M\$ contre 5,1 M\$ |
 | Probabilité de passer sous 1 un jour (10 ans) : « Marché » contre « Apparié » | 48 % contre 0,2 % |
 
-Le fil conducteur du chapitre tient en une phrase : **le risque d'une institution financière est celui de l'écart entre ses promesses et ses placements, et on ne le gère qu'en regardant les deux à la fois**. Un portefeuille « optimal » pour l'actif peut être le pire pour le surplus ; un portefeuille apparié aujourd'hui ne l'est plus quand la courbe se déforme ; une frontière estimée sur dix ans se lit avec ses barres d'erreur. Les mesures de risque du chapitre 3, les exigences de capital du chapitre 4, la mortalité du chapitre 5 et la réassurance du chapitre 6 sont les briques d'un même édifice : ce chapitre en a montré le **plan**.
+Le fil conducteur du chapitre tient en une phrase : **le risque d'une institution financière est celui de l'écart entre ses promesses et ses placements, et on ne le gère qu'en regardant les deux à la fois**. Un portefeuille « optimal » pour l'actif peut être le pire pour le surplus ; un portefeuille apparié aujourd'hui ne l'est plus quand la courbe se déforme ; une frontière estimée sur seize ans se lit avec ses barres d'erreur. Les mesures de risque du chapitre 3, les exigences de capital du chapitre 4, la mortalité du chapitre 5 et la réassurance du chapitre 6 sont les briques d'un même édifice : ce chapitre en a montré le **plan**.
 
 > ⚠️ **Rappel d'honnêteté.** Toutes les données de ce chapitre sont simulées, les taux et les actions sont indépendants par construction, le passif est un échéancier fixe sans option et les scénarios sont tirés dans un historique court. Les résultats illustrent des **mécanismes** ; ils ne calibrent aucun portefeuille réel et ne constituent pas un conseil en placement.
 
@@ -5606,19 +5473,19 @@ Le fil conducteur du chapitre tient en une phrase : **le risque d'une institutio
 
 Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les idées qui les relient. Le **projet du volume** (le tarif d'une assurance automobile, validé hors période, avec ses notes réglementaires) et une **auto-évaluation** de quarante questions se trouvent dans le cahier d'exercices.
 
-> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : neuf étapes, du cahier des charges au rapport, une variante de score de crédit, puis quarante questions avec corrigés.
+> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : huit étapes, de l'audit des données au rapport, une variante de score de crédit, puis quarante questions avec corrigés.
 
 ## Les points clés, chapitre par chapitre
 
 | Chapitre | Ce que vous devez emporter |
-|---|---|
-| **1. Risque de crédit et scoring** | Un score est une **cote écrite en points** : classes, poids de l'évidence, régression logistique, échelle (score de base, PDO). On le juge par le **classement** (AUC, **Gini = 2·AUC − 1**, KS), la **calibration** (la probabilité annoncée est-elle la bonne ?) et la **stabilité** (PSI), **hors période**. Les dossiers refusés biaisent la grille (4,4 % annoncés contre 6,0 % réels). ➕ WOE/IV ; **perte attendue = PD × LGD × EAD**, trois étapes IFRS 9, scénarios ; matrices de migration déformées par la conjoncture. |
+|----------|----------------------------------------|
+| **1. Risque de crédit et scoring** | Un score est une **cote écrite en points** : classes, poids de l'évidence, régression logistique, échelle (score de base, PDO). On le juge par le **classement** (AUC, **Gini = 2·AUC − 1**, KS), la **calibration** (la probabilité annoncée est-elle la bonne ?) et la **stabilité** (PSI), **hors période** dès que les dossiers sont datés. Les dossiers refusés biaisent la grille (4,4 % annoncés contre 6,0 % réels). ➕ WOE/IV ; **perte attendue = PD × LGD × EAD**, trois étapes IFRS 9, scénarios ; matrices de migration déformées par la conjoncture. |
 | **2. Modélisation actuarielle** | Le coût d'un contrat est une **fréquence** (Poisson sur l'**exposition**, sur-dispersion) et une **sévérité** (Gamma, queue de Pareto généralisée) ; **prime pure = fréquence × sévérité**, puis chargements. Un tarif se **valide hors période** (Lorenz, Gini, calibration) et se lit avec le **bruit** : la queue est volatile. Provisionnement : triangle, **chain ladder**, queue, jugement a posteriori. ➕ GLM, crédibilité ; BF, Mack, bootstrap ; santé (sélection adverse, aléa moral). |
 | **3. Mesures de risque et stress tests** | La **VaR** est un quantile, l'**expected shortfall** une moyenne de queue : la VaR n'est pas sous-additive, l'ES l'est. La loi normale **sous-estime** la queue, la règle de la racine suppose des pertes indépendantes. Un **stress test** relie un scénario à des pertes ; le stress **inversé** part de la perte inacceptable ; en crise, les **corrélations montent**. ➕ Un quantile à 99,9 % sur dix ans est **instable** ; backtests (Kupiec, Christoffersen, feu tricolore) de **faible puissance** ; la validation et le **risque de modèle**. |
 | **4. Cadre réglementaire** | Le capital couvre la **perte inattendue**, la perte attendue se provisionne. **Bâle** : trois piliers, ratios, formule **IRB** (démontrée à partir d'un facteur systématique). **Solvabilité** : meilleure estimation, marge de risque, **SCR agrégé par corrélations** (exact pour des pertes normales seulement). **Takaful** : deux fonds, prêt sans intérêt, supervision charia. ➕ IFRS 17 et plancher de Bâle III ; excédent (wakala, moudaraba, hybride) ; **LAB** : règles à fenêtre de temps, graphes, anomalies, apprentissage supervisé. Les textes se **datent** et se vérifient. |
 | **➕ 5. Assurance vie** | Taux de mortalité $m_x=D_x/E_x$, table ($\ell_x$, $d_x$, $e_x$), période ou génération, **Gompertz–Makeham**, rapport **réel/attendu** avec son intervalle. Valeurs actuelles actuarielles : $A_x=1-d\,\ddot a_x$, primes d'équivalence, provisions. **Lee–Carter** : $\ln m_{x,t}=a_x+b_xk_t$, projection de $k_t$ ; la baisse de mortalité **aide** les décès et **pénalise** les rentes ; risque individuel (mutualisable) et de tendance (non). |
 | **➕ 6. Réassurance** | On réassure pour **stabiliser**, gagner de la **capacité** et économiser du **capital**, pas pour réduire le coût moyen. **Proportionnel** (quote-part) ou **non proportionnel** (excédent de sinistre). Tarifer une tranche : *burning cost* (ajusté de l'exposition et de l'inflation), **loi de queue**, tarification par l'exposition, avec une incertitude **élevée** sur les tranches hautes. |
-| **➕ 7. Actif-passif et portefeuille** | Un bilan est deux échéanciers : **duration**, **convexité**, immunisation $D_A\,A=D_L\,L$ (en euros, pas en durations). **Markowitz** : frontière efficiente, contributions au risque, estimation fragile (rétrécissement), diversification qui **s'érode en stress**. Optimiser le **surplus** plutôt que l'actif ; VaR du surplus, simulation sur dix ans. |
+| **➕ 7. Actif-passif et portefeuille** | Un bilan est deux échéanciers : **duration**, **convexité**, immunisation $D_A\,A=D_L\,L$ (en dollars, pas en durations). **Markowitz** : frontière efficiente, contributions au risque, estimation fragile (rétrécissement), diversification qui **s'érode en stress**. Optimiser le **surplus** plutôt que l'actif ; VaR du surplus, simulation sur dix ans. |
 | **Projet (cahier)** | Auditer et découper hors période → fréquence (GLM) → sévérité (écrêtée, mutualisée si le bruit l'emporte) → prime pure validée → tarif → scénarios, capital et réassurance → notes réglementaires → **rapport go / no-go** (critères fixés avant les résultats). |
 
 ## Six idées qui traversent tout le volume

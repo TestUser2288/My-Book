@@ -113,7 +113,7 @@ def vers_woe(df, tables, variables=None):
 class Grille:
     """Grille de score : régression logistique de « bon » sur les WOE, puis mise à l'échelle en points.
 
-    points d'une classe j de la variable k : -(beta_k·WOE_jk + alpha/p)·facteur + decalage/p  (convention : score élevé = sûr)
+    points d'une classe j de la variable k : (beta_k·WOE_jk + alpha/p)·facteur + decalage/p  (convention : score élevé = sûr)
     """
 
     def __init__(self, tr, variables=None, base=600, cotes_base=50, pdo=20, C=1.0):
@@ -200,7 +200,7 @@ def psi(attendu, observe, classes):
 
 # ------------------------------------------------------------------------------------------- migration
 def compter_transitions(panel, annees=None):
-    """Matrice 7×8 des effectifs de transitions (colonne 0 = sortie du portefeuille, retirée ensuite) à partir de `notations_panel.csv`."""
+    """Matrice 7×9 des effectifs de transitions (colonne 0 = sortie du portefeuille, retirée ensuite) à partir de `notations_panel.csv`."""
     p = panel if annees is None else panel[panel["annee"].isin(annees)]
     N = np.zeros((7, 9), dtype=int)
     for i, f in zip(p["note_debut"].values, p["note_fin"].values):

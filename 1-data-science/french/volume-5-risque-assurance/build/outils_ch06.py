@@ -3,8 +3,8 @@
 
 Contenu : lecture des données (`sinistres_gros.csv`, `cat_annuel.csv`), prix de tranches (empirique, GPD, vérité programmée),
 simulation de la charge annuelle, évaluation de programmes de réassurance, et figures du chapitre.
-La « vérité » est celle de `donnees5.py` : sinistres = 96 % lognormale(10,2 ; 1,5) + 4 % GPD (ξ = 0,55, β = 300 000) au-delà de 500 000 € ;
-fréquence 160·1,03^(année−2010) ; catastrophes : 45 % d'années avec événement, Pareto (minimum 2 M€, alpha = 1/0,9).
+La « vérité » est celle de `donnees5.py` : sinistres = 96 % lognormale(10,2 ; 1,5) + 4 % GPD (ξ = 0,55, β = 300 000) au-delà de 500 000 $ ;
+fréquence 160·1,03^(année−2010) ; catastrophes : 45 % d'années avec événement, Pareto (minimum 2 M$, alpha = 1/0,9).
 """
 import os
 import sys
@@ -41,7 +41,7 @@ def tranche(x, a, L):
 
 
 def _fr(x):
-    """nombre de M€ avec virgule décimale : 0,5 ; 1 ; 2"""
+    """nombre de M$ avec virgule décimale : 0,5 ; 1 ; 2"""
     return f"{x / 1e6:g}".replace(".", ",")
 
 
@@ -197,10 +197,10 @@ def fig_formes():
         ax.bar(i, ced, bottom=X - ced, color=ORANGE, label="cédé")
         ax.set_xticks(i)
         ax.set_xticklabels([f"{int(v)}" for v in X], fontsize=8)
-        ax.set_title(f"{titre}\ncédé : {ced.sum():,.0f} k€".replace(",", " "), fontsize=9.5)
-        ax.set_xlabel("sinistre (k€)")
+        ax.set_title(f"{titre}\ncédé : {ced.sum():,.0f} k$".replace(",", " "), fontsize=9.5)
+        ax.set_xlabel("sinistre (k$)")
         ax.grid(axis="x", visible=False)
-    axs[0].set_ylabel("montant (k€)")
+    axs[0].set_ylabel("montant (k$)")
     axs[0].legend(loc="upper left")
     style.save(fig, "ch06-formes.png")
 
@@ -213,10 +213,10 @@ def fig_burning(sg):
         ax.bar(ANNEES - 0.2, brut / 1e6, width=0.4, color="#c3c2b7", label="brut")
         ax.bar(ANNEES + 0.2, adj / 1e6, width=0.4, color=BLEU, label="exposition 2025")
         ax.axhline(prix_vrai(a, L) / 1e6, color=ORANGE, ls="--", lw=1.6, label="vérité programmée")
-        ax.set_title(f"{_fr(L)} M€ xs {_fr(a)} M€", fontsize=10)
+        ax.set_title(f"{_fr(L)} M\\$ xs {_fr(a)} M\\$", fontsize=10)
         ax.set_xticks([2010, 2015, 2020, 2024])
         ax.grid(axis="x", visible=False)
-    axs[0].set_ylabel("charge annuelle de la tranche (M€)")
+    axs[0].set_ylabel("charge annuelle de la tranche (M$)")
     axs[0].set_ylim(0, 8.6)
     axs[0].legend(loc="upper left", fontsize=8, ncol=1)
     style.save(fig, "ch06-burning.png")
@@ -233,21 +233,21 @@ def fig_gpd(sg):
     xis, ses = np.array(xis), np.array(ses)
     fig, axs = plt.subplots(1, 2, figsize=(10, 3.5))
     axs[0].plot(us / 1e6, me / 1e6, color=BLEU)
-    axs[0].set_xlabel("seuil u (M€)")
-    axs[0].set_ylabel("excès moyen au-delà de u (M€)")
-    axs[0].set_title("Excès moyen au-delà de u (pente croissante : queue lourde)", fontsize=9)
+    axs[0].set_xlabel("seuil u (M$)")
+    axs[0].set_ylabel("excès moyen au-delà de u (M$)")
+    axs[0].set_title("Excès moyen au-delà de u (courbe croissante : queue lourde)", fontsize=9)
     axs[1].fill_between(us / 1e6, xis - 1.96 * ses, xis + 1.96 * ses, color=BLEU, alpha=0.18)
     axs[1].plot(us / 1e6, xis, color=BLEU)
     axs[1].axhline(0.55, color=ORANGE, ls="--", lw=1.6)
     axs[1].text(1.6, 0.57, "vérité de la queue : 0,55", color=ORANGE, ha="right", fontsize=8.5)
-    axs[1].set_xlabel("seuil u (M€)")
+    axs[1].set_xlabel("seuil u (M$)")
     axs[1].set_ylabel("indice de queue estimé ξ")
     axs[1].set_title("Stabilité de ξ selon le seuil (bande : ± 1,96 écart-type)", fontsize=9)
     style.save(fig, "ch06-gpd.png")
 
 
 def calcul_tranches(sg):
-    """tableau des estimations (M€) : brut, ajusté, intervalle bootstrap, GPD (seuil 500 000), vérité"""
+    """tableau des estimations (M$) : brut, ajusté, intervalle bootstrap, GPD (seuil 500 000), vérité"""
     xi, beta, _ = ajuster_gpd(sg, 5e5)
     lam = taux_depassement(sg, 5e5)
     lignes = []
@@ -272,9 +272,9 @@ def fig_tranches(sg):
         ax.set_xticklabels(["brut", "ajusté\n(+ intervalle)", "GPD"], fontsize=8.5)
         ax.set_xlim(-0.6, 2.6)
         ax.set_ylim(0, max(r["ic_haut"], r["vrai"]) * 1.25)
-        ax.set_title(f"{r['tranche']} (M€)", fontsize=10)
+        ax.set_title(f"{r['tranche']} (M$)", fontsize=10)
         ax.grid(axis="x", visible=False)
-    axs[0].set_ylabel("charge annuelle attendue (M€)")
+    axs[0].set_ylabel("charge annuelle attendue (M$)")
     axs[2].text(2.55, axs[2].get_ylim()[1] * 0.05, "ligne orange : vérité", color=ORANGE, ha="right", fontsize=8.5)
     style.save(fig, "ch06-tranches.png")
 
@@ -296,7 +296,7 @@ def fig_cat(cat):
     c = cat["perte_cat"].values
     nz = np.sort(c[c > 0])[::-1]
     t, alpha, p = calcul_cat(cat)
-    fig, axs = plt.subplots(1, 2, figsize=(10, 3.5))
+    fig, axs = plt.subplots(1, 2, figsize=(10.5, 3.5), gridspec_kw={"wspace": 0.28})
     rang = np.arange(1, len(nz) + 1) / len(nz)
     axs[0].loglog(nz / 1e6, rang, "o", color=BLEU, ms=5, label="observé (17 événements)")
     xs = np.linspace(2, 40, 100)
@@ -304,7 +304,7 @@ def fig_cat(cat):
     axs[0].loglog(xs, (2 / xs) ** (1 / 0.9), color=ORANGE, ls="--", label="vérité (alpha = 1,11)")
     axs[0].set_xticks([2, 5, 10, 20, 40]); axs[0].set_xticklabels(["2", "5", "10", "20", "40"]); axs[0].minorticks_off()
     axs[0].set_yticks([0.05, 0.1, 0.2, 0.5, 1]); axs[0].set_yticklabels(["5 %", "10 %", "20 %", "50 %", "100 %"])
-    axs[0].set_xlabel("perte d'un événement (M€, échelle log)")
+    axs[0].set_xlabel("perte d'un événement (M$, échelle log)")
     axs[0].set_ylabel("part des événements au-delà")
     axs[0].legend(fontsize=8, loc="lower left")
     axs[0].set_title("Queue des événements : peu de points, beaucoup d'incertitude", fontsize=9)
@@ -316,7 +316,7 @@ def fig_cat(cat):
         axs[1].plot(r["vrai"], i, "D", color=ORANGE)
     axs[1].set_yticks(ypos)
     axs[1].set_yticklabels(list(t["tranche"]))
-    axs[1].set_xlabel("charge annuelle attendue (M€) ; tranches « portée xs priorité » en M€")
+    axs[1].set_xlabel("charge annuelle attendue (M\\$)\ntranches « portée xs priorité » en M\\$")
     axs[1].set_title("Bleu : observé (bande : bootstrap) · violet : Pareto · orange : vérité", fontsize=9)
     axs[1].grid(axis="y", visible=False)
     style.save(fig, "ch06-cat.png")
@@ -331,23 +331,24 @@ def fig_programmes(res0, programmes):
         r = res0 if nom == "aucune" else programmes[nom][0]
         h, e = np.histogram(r, bins=bins, density=True)
         axs[0].plot(0.5 * (e[1:] + e[:-1]) / 1e6, h * 1e6, color=col, label=nom, lw=1.7)
-    axs[0].set_xlabel("résultat annuel (M€)")
+    axs[0].set_xlabel("résultat annuel (M$)")
     axs[0].set_ylabel("densité")
-    axs[0].legend(fontsize=8, loc="upper left")
+    axs[0].set_ylim(0, 0.15)
+    axs[0].legend(fontsize=8, loc="upper right")
     axs[0].set_title("Distribution du résultat annuel selon le programme", fontsize=9.5)
     xs = np.linspace(0, 1.6, 10)
     axs[1].plot(xs, xs / 0.08, color=MUET, ls="--", lw=1)
     axs[1].text(0.62, 7.4, "au-dessus de la droite : la protection\nvaut son coût au taux de 8 % sur le capital", color=MUET, fontsize=8, ha="left", va="top")
-    decal = {"XL 1 M xs 1 M": (6, 9), "XL 0,5 M xs 0,5 M": (6, -16), "quote-part 20 %": (6, 7), "XL 2 M xs 2 M": (6, -12)}
+    decal = {"XL 1 M xs 1 M": (6, 9), "XL 0,5 M xs 0,5 M": (6, -16), "quote-part 20 %": (6, -14), "XL 2 M xs 2 M": (6, -12)}
     for nom, (_, cout, dk) in programmes.items():
         axs[1].plot(cout / 1e6, dk / 1e6, "o", color=BLEU)
         dx, dy = decal.get(nom, (6, 5))
         axs[1].annotate(nom, (cout / 1e6, dk / 1e6), xytext=(dx, dy), textcoords="offset points", fontsize=8.5, ha="right" if dx < 0 else "left")
     axs[1].set_xlim(0, 1.6)
     axs[1].set_ylim(0, 8)
-    axs[1].set_xlabel("coût de la protection (M€ par an)")
-    axs[1].set_ylabel("capital économisé (M€)")
-    axs[1].set_title("Que coûte un euro de capital économisé ?", fontsize=9.5)
+    axs[1].set_xlabel("coût de la protection (M$ par an)")
+    axs[1].set_ylabel("capital économisé (M$)")
+    axs[1].set_title("Que coûte un dollar de capital économisé ?", fontsize=9.5)
     style.save(fig, "ch06-programmes.png")
 
 

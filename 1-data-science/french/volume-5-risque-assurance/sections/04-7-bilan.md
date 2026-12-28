@@ -4,8 +4,8 @@ Vous savez maintenant :
 
 - **expliquer pourquoi on réglemente** les banques et les assureurs, et distinguer la **perte attendue** (provisionnée, facturée) de la **perte inattendue** (couverte par le capital) ;
 - **lire un cadre prudentiel** : les trois piliers (exigences quantitatives, surveillance, transparence), les **ratios** (fonds propres sur actifs pondérés, levier, liquidité), les **niveaux** de fonds propres et les coussins ;
-- **démontrer la formule IRB** à partir d'un modèle à un facteur ($K=\text{LGD}\,[\Phi((\Phi^{-1}(\mathrm{PD})+\sqrt\rho\,\Phi^{-1}(0{,}999))/\sqrt{1-\rho})-\mathrm{PD}]$), la **vérifier par simulation**, l'**appliquer** à un portefeuille de prêts (capital 5,5 % de l'exposition, poids de risque moyen 68,6 % contre 75 % en approche standard) et dire ce qu'elle suppose ;
-- **construire un bilan économique d'assureur** : meilleure estimation, marge de risque par le coût du capital, **SCR agrégé** par une matrice de corrélation (345 M€ de somme, 241,8 M€ agrégés, 253,8 M€ avec le risque opérationnel), ratio de solvabilité et chocs, en sachant que l'agrégation est **exacte pour des pertes normales** et peut être prudente ou imprudente sinon ;
+- **démontrer la formule IRB** à partir d'un modèle à un facteur (quantile à 99,9 % de la perte, moins la perte attendue), la **vérifier par simulation**, l'**appliquer** à un portefeuille de prêts (capital 5,5 % de l'exposition, poids de risque moyen 68,6 % contre 75 % en approche standard) et dire ce qu'elle suppose ;
+- **construire un bilan économique d'assureur** : meilleure estimation, marge de risque par le coût du capital, **SCR agrégé** par une matrice de corrélation (345 M\$ de somme, 241,8 M\$ agrégés, 253,8 M\$ avec le risque opérationnel), ratio de solvabilité et chocs, en sachant que l'agrégation est **exacte pour des pertes normales** et peut être prudente ou imprudente sinon ;
 - **décrire le Takaful** (contribution à un fonds commun, deux fonds, opérateur rémunéré, prêt sans intérêt, supervision charia) et **ce qu'il change pour le modélisateur** ;
 - (en option) **lire IFRS 17** (CSM libérée avec le service, perte immédiate sur contrat déficitaire, écart futur contre écart passé) et situer IFRS 9, le **plancher de 72,5 %** de Bâle III finalisé, et **aborder un cadre national** par des questions ;
 - (en option) **comparer les modèles wakala, moudaraba et hybride** sur des données (le wakala à 20 % rémunère l'opérateur, la moudaraba pure le ruine, l'hybride équilibre) et situer les contrats de finance islamique ;
@@ -14,7 +14,7 @@ Vous savez maintenant :
 Le tableau suivant résume les **cadres** vus dans ce chapitre, avec ce qu'ils mesurent et d'où ils tirent leurs entrées.
 
 | Cadre | Pour qui | Ce qu'il fixe | Mesure de risque | Entrées de vos modèles | Où |
-|---|---|---|---|---|---|
+|---------------|---------------|------------------------|------------------------|--------------------|--------|
 | **Bâle** (IRB) | banques | fonds propres ≥ 8 % des RWA, plus coussins ; levier ; liquidité | perte au quantile 99,9 % sur un an, moins la perte attendue | PD, LGD, EAD (ch. 1) | 4.1 |
 | **Solvabilité** | assureurs | SCR (fonds propres éligibles ≥ SCR), MCR | valeur en risque à 99,5 % sur un an des fonds propres | provisions (ch. 2), mesures de risque (ch. 3) | 4.2 |
 | **Takaful** | opérateurs et participants | structure à deux fonds, prêt sans intérêt, supervision charia | les mêmes que l'assurance (technique identique) | fréquence, sévérité, provisions (ch. 2) | 4.3, 4.5 |
@@ -23,7 +23,7 @@ Le tableau suivant résume les **cadres** vus dans ce chapitre, avec ce qu'ils m
 
 Quatre idées dépassent ce chapitre.
 
-**D'abord, un capital réglementaire est un quantile, donc une convention.** Le 99,9 % des banques et le 99,5 % des assureurs ne sont pas des vérités mais des **niveaux de confiance choisis**, que chaque formule entoure d'hypothèses (un seul facteur, des corrélations imposées, une granularité infinie, des modules agrégés linéairement). Lire un ratio de capital, c'est lire ses hypothèses.
+**D'abord, un capital réglementaire est un quantile, donc une convention.** Le 99,9 % des banques et le 99,5 % des assureurs ne sont pas des vérités mais des **niveaux de confiance choisis**, que chaque formule entoure d'hypothèses (un seul facteur, des corrélations imposées, une granularité infinie, des modules agrégés par des corrélations linéaires). Lire un ratio de capital, c'est lire ses hypothèses.
 
 **Ensuite, la mesure est toujours un calcul sur des estimations.** PD, LGD, CCF, meilleure estimation, ajustement pour risque : chacun est estimé avec une incertitude qui se propage au capital (une LGD trop optimiste de 20 % donne un capital trop faible de 20 %). Le cadre répond par des **planchers**, des exigences de **validation** (section 3.4), un **ratio de levier** indépendant des modèles, et la **documentation**.
 

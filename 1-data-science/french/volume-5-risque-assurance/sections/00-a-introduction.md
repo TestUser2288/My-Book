@@ -8,7 +8,7 @@ Les quatre premiers volumes vous ont donné une boîte à outils complète : des
 
 Ce volume change de **question**. Jusqu'ici, nous demandions : *quelle est la meilleure prédiction ?* Nous demandons maintenant : **combien pouvons-nous perdre, avec quelle probabilité, et que faisons-nous de ce chiffre ?** Une banque qui prête de l'argent ne veut pas seulement savoir quels emprunteurs risquent de ne pas rembourser ; elle doit décider **à quel taux prêter**, **combien mettre de côté** et **combien de fonds propres conserver** pour survivre à une mauvaise année. Une mutuelle d'assurance ne veut pas seulement prédire le nombre de sinistres ; elle doit fixer une **prime**, constituer une **provision** pour des sinistres qui ne sont pas encore payés (voire pas encore déclarés), et prouver à une autorité de contrôle qu'elle pourra tenir ses engagements.
 
-Dans ce volume, le fil conducteur n'est donc plus une boutique mais deux organisations fictives, **une banque** (un établissement de crédit) et **une mutuelle d'assurance**, sans nom et sans pays. Les montants sont en €. Les données sont, comme toujours, **simulées** avec des graines fixes, à une exception près (un jeu réel de défauts de cartes de crédit, déjà rencontré au volume III) : vous obtiendrez exactement les mêmes chiffres que dans le livre.
+Dans ce volume, le fil conducteur n'est donc plus une boutique mais deux organisations fictives, **une banque** (un établissement de crédit) et **une mutuelle d'assurance**, sans nom et sans pays. Les montants sont en \$. Les données sont, comme toujours, **simulées** avec des graines fixes, à une exception près (un jeu réel de défauts de cartes de crédit, déjà rencontré au volume III) : vous obtiendrez exactement les mêmes chiffres que dans le livre.
 
 ## Un risque, c'est une perte possible, chiffrée
 
@@ -22,7 +22,7 @@ $$\text{EL} = \text{PD} \times \text{LGD} \times \text{EAD}.$$
 
 Voici trois prêts, à calculer à la main :
 
-| Prêt | EAD (€) | PD | LGD | Perte attendue (€) |
+| Prêt | EAD (\$) | PD | LGD | Perte attendue (\$) |
 |---|---|---|---|---|
 | A | 10 000 | 1 % | 45 % | 10 000 × 0,01 × 0,45 = 45 |
 | B | 20 000 | 4 % | 40 % | 20 000 × 0,04 × 0,40 = 320 |
@@ -35,7 +35,7 @@ Le prêt B est quatre fois plus risqué que A en probabilité, mais sa perte att
 
 La perte attendue est une **moyenne**. Elle est utile : c'est elle que l'on facture dans le taux d'intérêt ou dans la prime, en considérant que, sur beaucoup de contrats, les pertes moyennes seront couvertes par les revenus. Mais une moyenne ne dit rien de ce qui arrive **une mauvaise année**, et c'est pourtant cette mauvaise année qui fait faire faillite.
 
-Prenons un portefeuille de 10 000 prêts identiques : EAD de 10 000 €, PD de 2 %, LGD de 45 %. La perte attendue est de 10 000 × 10 000 × 0,02 × 0,45, soit 900 000 €. Imaginons deux mondes.
+Prenons un portefeuille de 10 000 prêts identiques : EAD de 10 000 \$, PD de 2 %, LGD de 45 %. La perte attendue est de 10 000 × 10 000 × 0,02 × 0,45, soit 900 000 \$. Imaginons deux mondes.
 
 - **Défauts indépendants.** Chaque emprunteur défait ou non sans rien devoir aux autres. Le nombre de défauts suit alors une loi binomiale : en moyenne 200, avec un écart-type d'environ 14. Il est très improbable d'en observer beaucoup plus : même dans le pire millième des cas, on dépasse à peine 245 défauts.
 - **Défauts corrélés.** Les emprunteurs partagent un **facteur commun** (la conjoncture) : quand l'économie va mal, beaucoup d'entre eux défaillent ensemble. Chacun garde sa probabilité moyenne de 2 %, mais les défauts ne sont plus indépendants.
@@ -62,8 +62,8 @@ for nom, d in (("indépendants", d_ind), ("corrélés", d_cor)):
     perte = d * EAD * LGD
     q = np.quantile(perte, 0.999)
     res[nom] = dict(moy=perte.mean(), sd=perte.std(), q=q, es=perte[perte >= q].mean())
-    print(f"{nom:13s} moyenne {perte.mean()/1e6:6.3f} M€ | écart-type {perte.std()/1e6:6.3f} | quantile 99,9 % {q/1e6:6.3f} | ES 99,9 % {res[nom]['es']/1e6:6.3f} | rapport à la perte attendue {q/EL:5.2f}")
-print("perte attendue (M€) :", EL / 1e6)
+    print(f"{nom:13s} moyenne {perte.mean()/1e6:6.3f} M$ | écart-type {perte.std()/1e6:6.3f} | quantile 99,9 % {q/1e6:6.3f} | ES 99,9 % {res[nom]['es']/1e6:6.3f} | rapport à la perte attendue {q/EL:5.2f}")
+print("perte attendue (M$) :", EL / 1e6)
 print("quantile 99,9 % du nombre de défauts (loi binomiale) :", int(binom.ppf(0.999, N, PD)))
 print("défauts max (indépendants) :", int(d_ind.max()), "| (corrélés) :", int(d_cor.max()))
 print("part de défauts dans la limite d'un grand portefeuille, quantile 99,9 % :", round(norm.cdf((norm.ppf(PD) + np.sqrt(RHO) * norm.ppf(0.999)) / np.sqrt(1 - RHO)), 4))
@@ -76,27 +76,28 @@ for ax, (nom, d), col in zip(axes, (("Défauts indépendants", d_ind), ("Défaut
     ax.axvline(EL / 1e6, color=style.ENCRE, lw=1.2)
     ax.axvline(q, color=style.ROUGE, lw=1.2, ls="--")
     ax.set_title(nom)
-    ax.set_xlabel("perte annuelle du portefeuille (M€)")
+    ax.set_xlabel("perte annuelle du portefeuille (M$)")
     ax.set_xlim(0, 12)
-    ax.text(EL / 1e6 + 0.2, ax.get_ylim()[1] * 0.92, "perte attendue", fontsize=8, color=style.ENCRE, ha="left")
+    x_el = q if q < 2 else EL / 1e6                       # l'étiquette évite la ligne pointillée quand les deux lignes sont proches
+    ax.text(x_el + 0.2, ax.get_ylim()[1] * 0.92, "perte attendue", fontsize=8, color=style.ENCRE, ha="left")
     ax.text(q + 0.2, ax.get_ylim()[1] * 0.70, "quantile 99,9 %", fontsize=8, color=style.ROUGE, ha="left")
 axes[0].set_ylabel("nombre de scénarios")
 style.save(fig, "ch00-perte-queue.png")
 ```
 <!--sortie-->
 ```text
-indépendants  moyenne  0.900 M€ | écart-type  0.063 | quantile 99,9 %  1.098 | ES 99,9 %  1.114 | rapport à la perte attendue  1.22
-corrélés      moyenne  0.899 M€ | écart-type  0.979 | quantile 99,9 %  7.848 | ES 99,9 %  9.304 | rapport à la perte attendue  8.72
-perte attendue (M€) : 0.9
+indépendants  moyenne  0.900 M$ | écart-type  0.063 | quantile 99,9 %  1.098 | ES 99,9 %  1.114 | rapport à la perte attendue  1.22
+corrélés      moyenne  0.899 M$ | écart-type  0.979 | quantile 99,9 %  7.848 | ES 99,9 %  9.304 | rapport à la perte attendue  8.72
+perte attendue (M$) : 0.9
 quantile 99,9 % du nombre de défauts (loi binomiale) : 245
 défauts max (indépendants) : 260 | (corrélés) : 3022
 part de défauts dans la limite d'un grand portefeuille, quantile 99,9 % : 0.1763
 figure : ch00-perte-queue.png
 ```
 
-![Distribution de la perte annuelle d'un même portefeuille de 10 000 prêts (perte attendue : 0,9 M€), dans deux mondes. À gauche, défauts indépendants : tout se concentre autour de la moyenne. À droite, défauts corrélés par un facteur commun : la moyenne est la même, mais la distribution a une longue queue.](figures/ch00-perte-queue.png)
+![Distribution de la perte annuelle d'un même portefeuille de 10 000 prêts (perte attendue : 0,9 M\$), dans deux mondes. À gauche, défauts indépendants : tout se concentre autour de la moyenne. À droite, défauts corrélés par un facteur commun : la moyenne est la même, mais la distribution a une longue queue.](figures/ch00-perte-queue.png)
 
-Les deux portefeuilles ont **la même perte attendue**, 900 000 €. Pourtant, dans le monde indépendant, la perte du pire millième des années est d'environ 1,1 M€, soit 22 % de plus que la moyenne ; dans le monde corrélé, elle est d'environ 7,8 M€, soit près de **neuf fois** la perte attendue. Une banque qui aurait gardé en réserve « un peu plus que la perte attendue » ferait faillite dans le second monde.
+Les deux portefeuilles ont **la même perte attendue**, 900 000 \$. Pourtant, dans le monde indépendant, la perte du pire millième des années est d'environ 1,1 M\$, soit 22 % de plus que la moyenne ; dans le monde corrélé, elle est d'environ 7,8 M\$, soit près de **neuf fois** la perte attendue. Une banque qui aurait gardé en réserve « un peu plus que la perte attendue » ferait faillite dans le second monde.
 
 > 💡 **L'idée centrale du volume.** Ce qui menace une institution financière n'est pas la **moyenne** des pertes, mais leur **queue** : les années rares où tout va mal en même temps. On distingue donc la perte **attendue** (que l'on prévoit et que l'on facture), de la perte **inattendue** (l'écart entre une mauvaise année et la moyenne), pour laquelle on **immobilise du capital**. Mesurer cette queue (VaR, *expected shortfall*, capital réglementaire) est l'objet des chapitres 3 et 4.
 
@@ -130,7 +131,7 @@ Les méthodes sont celles que vous connaissez. Pourtant, quatre caractéristique
 
 ### Des événements rares et des queues lourdes
 
-Les défauts, les grands sinistres, les krachs sont **rares**, et ce sont eux qui comptent. Un modèle excellent sur la grande masse des cas peut être mauvais là où cela coûte cher. L'exactitude moyenne, le critère favori du volume III, devient insuffisante : un modèle qui annonce « aucun défaut » se trompe pour 6 % des prêts de nos données, mais a 94 % d'exactitude. Les lois à queue épaisse (Pareto, lognormale, loi des valeurs extrêmes) remplacent souvent la loi normale, et les quantiles extrêmes (le pire millième) se lisent dans des données qui n'en contiennent presque pas.
+Les défauts, les grands sinistres, les krachs sont **rares**, et ce sont eux qui comptent. Un modèle excellent sur la grande masse des cas peut être mauvais là où cela coûte cher. L'exactitude moyenne devient insuffisante : un modèle qui annonce « aucun défaut » se trompe pour 6 % des prêts de nos données, mais a 94 % d'exactitude. Les lois à queue épaisse (Pareto, lognormale, loi des valeurs extrêmes) remplacent souvent la loi normale, et les quantiles extrêmes (le pire millième) se lisent dans des données qui n'en contiennent presque pas.
 
 ### Des résultats qui arrivent tard
 

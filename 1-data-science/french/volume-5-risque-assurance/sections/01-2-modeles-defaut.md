@@ -6,7 +6,7 @@ La grille de la section 1.1 est un modèle **volontairement contraint** : des cl
 
 - **La régression logistique « brute »** : les variables sont prises telles quelles (âge, taux d'endettement… en nombres), avec des indicateurs pour les manquants et des modalités pour les catégories. C'est la première chose qu'un statisticien essaie (volume II, section 2.2).
 - **La grille de score** de la section 1.1 : classes, WOE, régression, points.
-- **Un modèle de boosting** (LightGBM) : un ensemble d'arbres qui apprend lui-même les seuils et les interactions. On en examine deux versions, libre et **monotone** (nous y revenons en 1.2.3).
+- **Un modèle de boosting** (LightGBM) : un ensemble d'arbres qui apprend lui-même les seuils et les interactions. On en examine deux versions, libre et **monotone** (nous y revenons en 1.2.4).
 
 Les trois sont entraînés sur les mêmes 28 000 prêts et mesurés sur les mêmes 12 000 prêts de test. Aucun réglage n'a été fait en regardant le test ; les paramètres du boosting sont ceux d'un réglage modeste (300 petits arbres de huit feuilles, pas d'apprentissage de 0,03, au moins 200 prêts par feuille), choisis pour éviter le surapprentissage, non pour gagner un dixième de point.
 
@@ -113,7 +113,7 @@ Le tableau raconte une histoire nette :
 Pourquoi les classes aident-elles ? Parce que la vérité n'est **pas linéaire**. Les données ont été simulées avec un risque dont l'effet sur la log-cote est :
 
 - **en U pour l'âge** : $0{,}0012\,(\text{âge}-47)^2$ (multiplié par 1,3 comme tous les effets du jeu), ce qui donne un risque plus élevé chez les jeunes que chez les plus de 65 ans, et minimal vers 47 ans ;
-- **en coude pour le taux d'endettement** : 1,5 par point d'endettement, puis 3 de plus par point **au-delà de 50 %**.
+- **en coude pour le taux d'endettement** : 1,5 par unité de taux d'endettement (soit 0,015 par point de pourcentage), puis 3 de plus par unité **au-delà de 50 %**.
 
 Une régression logistique brute ne peut pas représenter un U avec **un seul coefficient** : elle ajuste la meilleure droite, qui **décroît** lentement avec l'âge : elle dit que les plus âgés sont les plus sûrs, alors qu'ils sont plus risqués que les 40–55 ans. La grille, qui donne à chaque classe son propre niveau, suit la courbe :
 

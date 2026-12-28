@@ -1,6 +1,6 @@
 # Chapitre 3 : Mesures de risque et stress tests — exercices et applications
 
-> 🧭 **Comment utiliser ce chapitre.** Les **applications** sont de petites études guidées sur les données du chapitre (rendements de marché, macroéconomie et défauts, courbe de taux, incidents opérationnels) : lisez l'énoncé, essayez, puis exécutez les blocs. Les **exercices** sont notés ⭐ (direct), ⭐⭐ (demande un raisonnement) ou ⭐⭐⭐ (étude plus longue) ; chacun renvoie à la section du livre qui l'éclaire, et tous sont **corrigés** en fin de chapitre. Les données sont **simulées** (`build/donnees5.py`) ; les montants sont en M€ et les pertes comptées positivement.
+> 🧭 **Comment utiliser ce chapitre.** Les **applications** sont de petites études guidées sur les données du chapitre (rendements de marché, macroéconomie et défauts, courbe de taux, incidents opérationnels) : lisez l'énoncé, essayez, puis exécutez les blocs. Les **exercices** sont notés ⭐ (direct), ⭐⭐ (demande un raisonnement) ou ⭐⭐⭐ (étude plus longue) ; chacun renvoie à la section du livre qui l'éclaire, et tous sont **corrigés** en fin de chapitre. Les données sont **simulées** (`build/donnees5.py`) ; les montants sont en M\$ et les pertes comptées positivement.
 
 Une seule cellule charge ce dont les applications ont besoin.
 
@@ -13,7 +13,7 @@ from scipy import stats
 import outils_ch03 as O
 
 r, regime = O.charger_marche()          # rendements journaliers de cinq actifs, régime vrai (calme / stress)
-L = O.pertes_portefeuille(r)            # perte du portefeuille de 100 M€ (35 % A, 15 % B, 30 % obligations, 10 % immo, 10 % matières)
+L = O.pertes_portefeuille(r)            # perte du portefeuille de 100 M$ (35 % A, 15 % B, 30 % obligations, 10 % immo, 10 % matières)
 rg = regime.values
 print(len(L), "jours ;", round((rg == "stress").mean() * 100, 1), "% de jours de stress")
 ```
@@ -23,7 +23,7 @@ print(len(L), "jours ;", round((rg == "stress").mean() * 100, 1), "% de jours de
 
 ### Application 3.1 — La VaR et l'ES du portefeuille, trois façons (sections 3.1.3 à 3.1.7)
 
-**Objectif.** Calculer la VaR et l'ES à 95 %, 99 % et 99,9 % par la méthode historique, la loi normale et une simulation de Student, et comparer.
+**Objectif.** Calculer la VaR et l'ES à 95 %, 99 % et 99,9 % par la méthode historique et la loi normale, puis la VaR par une loi de Student ajustée, et comparer.
 
 **Étape 1 — Historique.** On lit le quantile empirique et la moyenne des pertes au-delà.
 
@@ -42,7 +42,7 @@ for a in (0.95, 0.99, 0.999):
 ```
 <!--sortie-->
 
-**Étape 3 — Student.** On ajuste une loi de Student à la perte du portefeuille (`stats.t.fit`) et l'on en déduit les mêmes quantités.
+**Étape 3 — Student.** On ajuste une loi de Student à la perte du portefeuille (`stats.t.fit`) et l'on en déduit la VaR.
 
 ```python
 nu, loc, echelle = stats.t.fit(L)
@@ -62,7 +62,7 @@ O.num("a1_n999", O.var_normale(L.mean(), L.std(), 0.999), ".2f")
 ```
 <!--sortie-->
 
-**Lecture.** La loi de Student ajustée a {{a1_nu}} degrés de liberté, c'est-à-dire des queues bien plus lourdes que la normale ; à 99,9 %, elle donne {{a1_t999}} M€ contre {{a1_h999}} M€ pour l'historique et {{a1_n999}} M€ pour la normale. **Pour aller plus loin :** quelle méthode vous paraît la plus fiable à 99,9 % avec 4 000 jours ? Relisez la section 3.1.9 avant de répondre.
+**Lecture.** La loi de Student ajustée a {{a1_nu}} degrés de liberté, c'est-à-dire des queues bien plus lourdes que la normale ; à 99,9 %, elle donne {{a1_t999}} M\$ contre {{a1_h999}} M\$ pour l'historique et {{a1_n999}} M\$ pour la normale. **Pour aller plus loin :** quelle méthode vous paraît la plus fiable à 99,9 % avec 4 000 jours ? Relisez la section 3.1.9 avant de répondre.
 
 ### Application 3.2 — EWMA et GARCH filtré : la couverture selon le régime (section 3.1.5)
 
@@ -172,16 +172,16 @@ print("R2 =", round(macro.rsquared, 3), "| écart-type résiduel du logit :", ro
 ```
 <!--sortie-->
 
-**Étape 2 — Un scénario et sa perte.** On suppose, pendant un an, une croissance de −1 %, un chômage de 9,5 % et une variation de l'immobilier de −3 % par trimestre. La perte est le taux de défaut multiplié par l'encours (300 M€) et la LGD (45 %).
+**Étape 2 — Un scénario et sa perte.** On suppose, pendant un an, une croissance de −1 %, un chômage de 9,5 % et une variation de l'immobilier de −3 % par trimestre. La perte est le taux de défaut multiplié par l'encours (300 M\$) et la LGD (45 %).
 
 ```python
 x_scen = np.array([1.0, -1.0, 9.5, -3.0])                # constante, croissance, chômage, immobilier
 taux = 1 / (1 + np.exp(-x_scen @ macro.params.values))
-print("taux de défaut :", round(100 * taux, 1), "% | perte :", round(taux * 300 * 0.45, 1), "M€")
+print("taux de défaut :", round(100 * taux, 1), "% | perte :", round(taux * 300 * 0.45, 1), "M$")
 ```
 <!--sortie-->
 
-**Étape 3 — Tester la robustesse.** Réestimez le modèle sur les quarts 1 à 40 seulement et comparez la prédiction du même scénario.
+**Étape 3 — Tester la robustesse.** Réestimez le modèle sur les trimestres 1 à 40 seulement et comparez la prédiction du même scénario.
 
 ```python
 tr = t["trimestre"] <= 40
@@ -195,7 +195,7 @@ print("prédiction du scénario avec les 40 premiers trimestres :", round(100 * 
 
 ### Application 3.6 — Un choc de taux sur un petit portefeuille d'obligations (section 3.2.6)
 
-**Objectif.** Comparer un choc parallèle, un choc de pentification et le scénario historique de 3.2.6 sur trois obligations de 10 M€.
+**Objectif.** Comparer un choc parallèle, un choc de pentification et le scénario historique de 3.2.6 sur trois obligations de 10 M\$.
 
 **Étape 1 — Les obligations et la courbe.** Le mois 120 est la courbe « actuelle ».
 
@@ -217,7 +217,7 @@ chocs = {"parallèle +100 pb": lambda tt: 0.01,
          "historique 60→90": lambda tt: np.interp(tt, O.MATS, chg_hist)}
 for nom, choc in chocs.items():
     pertes = [10 * (1 - O.prix_obligation(c, m, f, choc=choc) / p0) for (m, c), p0 in zip(bonds, P0)]
-    print(f"{nom:20s} perte totale : {sum(pertes):.2f} M€ | par obligation :", np.round(pertes, 2))
+    print(f"{nom:20s} perte totale : {sum(pertes):.2f} M$ | par obligation :", np.round(pertes, 2))
 ```
 <!--sortie-->
 
@@ -233,7 +233,7 @@ for nom, choc in chocs.items():
 op = pd.read_csv("donnees/pertes_operationnelles.csv")
 net = op["perte_nette"].values
 lam = len(op) / 10
-print("incidents par an :", round(lam, 1), "| perte nette moyenne :", round(net.mean()), "€")
+print("incidents par an :", round(lam, 1), "| perte nette moyenne :", round(net.mean()), "$")
 ```
 <!--sortie-->
 
@@ -243,21 +243,21 @@ print("incidents par an :", round(lam, 1), "| perte nette moyenne :", round(net.
 mu_l, sg_l = np.log(net).mean(), np.log(net).std()
 sev_ln = lambda rng, k: np.exp(rng.normal(mu_l, sg_l, k))
 tot_ln = O.perte_agregee_mc(lam, sev_ln, n_sim=20000, seed=1)
-print("log-normale seule | moyenne", round(tot_ln.mean() / 1e6, 2), "M€ | VaR 99 %", round(np.quantile(tot_ln, 0.99) / 1e6, 2), "M€")
+print("log-normale seule | moyenne", round(tot_ln.mean() / 1e6, 2), "M$ | VaR 99 %", round(np.quantile(tot_ln, 0.99) / 1e6, 2), "M$")
 ```
 <!--sortie-->
 
-**Étape 3 — Corps log-normal et queue GPD.** On utilise l'ajustement du livre (seuil de 100 000 €).
+**Étape 3 — Corps log-normal et queue GPD.** On utilise l'ajustement du livre (seuil de 100 000 \$).
 
 ```python
 par = O.ajuster_lda(net)
 tot_gpd = O.perte_agregee_mc(lam, lambda rng, k: O.tirer_lda(rng, k, par), n_sim=20000, seed=1)
-print("corps + GPD       | moyenne", round(tot_gpd.mean() / 1e6, 2), "M€ | VaR 99 %", round(np.quantile(tot_gpd, 0.99) / 1e6, 2), "M€")
-print("pire année observée :", round(op.groupby(op["date_evenement"].str[:4])["perte_nette"].sum().max() / 1e6, 2), "M€")
+print("corps + GPD       | moyenne", round(tot_gpd.mean() / 1e6, 2), "M$ | VaR 99 %", round(np.quantile(tot_gpd, 0.99) / 1e6, 2), "M$")
+print("pire année observée :", round(op.groupby(op["date_evenement"].str[:4])["perte_nette"].sum().max() / 1e6, 2), "M$")
 ```
 <!--sortie-->
 
-**Lecture.** La log-normale seule donne une VaR bien plus basse : elle ne voit pas la queue. La GPD la relève fortement, mais au prix d'une forte incertitude (section 3.3.3). **Pour aller plus loin :** plafonnez chaque perte à 20 M€ (`plafond=20e6` dans `O.tirer_lda`) et observez l'effet sur la VaR à 99 %.
+**Lecture.** La log-normale seule donne une VaR bien plus basse : elle ne voit pas la queue. La GPD la relève fortement, mais au prix d'une forte incertitude (section 3.3.3). **Pour aller plus loin :** plafonnez chaque perte à 20 M\$ (`plafond=20e6` dans `O.tirer_lda`) et observez l'effet sur la VaR à 99 %.
 
 ### Application 3.8 — Un backtest complet (sections 3.4.1 à 3.4.6)
 
@@ -269,7 +269,7 @@ print("pire année observée :", round(op.groupby(op["date_evenement"].str[:4])[
 res = O.var_glissantes(L)
 te = L[1000:]
 for nom, (v, es) in res.items():
-    print(f"{nom:14s} VaR moyenne : {v.mean():.2f} M€ | dépassements : {int((te > v).sum())} sur {len(te)}")
+    print(f"{nom:14s} VaR moyenne : {v.mean():.2f} M$ | dépassements : {int((te > v).sum())} sur {len(te)}")
 ```
 <!--sortie-->
 
@@ -299,19 +299,19 @@ for nom, (v, es) in res.items():
 
 ### Exercice 3.1 ⭐ — VaR et ES sur vingt pertes (sections 3.1.2 et 3.1.7)
 
-On observe vingt pertes journalières (en M€) : 0,3 ; −0,5 ; 1,2 ; 0,8 ; −0,2 ; 2,9 ; 0,1 ; 0,6 ; −0,9 ; 1,7 ; 0,4 ; 3,8 ; −0,3 ; 0,9 ; 1,1 ; 0,2 ; −0,6 ; 0,7 ; 5,2 ; 1,5. Calculez à la main la VaR à 90 %, à 95 % et à 99 %, puis l'ES à 90 % et à 95 %.
+On observe vingt pertes journalières (en M\$) : 0,3 ; −0,5 ; 1,2 ; 0,8 ; −0,2 ; 2,9 ; 0,1 ; 0,6 ; −0,9 ; 1,7 ; 0,4 ; 3,8 ; −0,3 ; 0,9 ; 1,1 ; 0,2 ; −0,6 ; 0,7 ; 5,2 ; 1,5. Calculez à la main la VaR à 90 %, à 95 % et à 99 %, puis l'ES à 90 % et à 95 %.
 
 ### Exercice 3.2 ⭐ — VaR normale d'un portefeuille de deux actifs (section 3.1.3)
 
-Un portefeuille de 50 M€ est investi à 60 % dans l'actif 1 (volatilité journalière de 1,2 %) et à 40 % dans l'actif 2 (0,8 %), avec une corrélation de 0,3. En supposant des pertes normales de moyenne nulle, calculez la VaR à 99 % sur un jour, puis la somme des VaR de chaque actif pris seul : quel est le gain de diversification ?
+Un portefeuille de 50 M\$ est investi à 60 % dans l'actif 1 (volatilité journalière de 1,2 %) et à 40 % dans l'actif 2 (0,8 %), avec une corrélation de 0,3. En supposant des pertes normales de moyenne nulle, calculez la VaR à 99 % sur un jour, puis la somme des VaR de chaque actif pris seul : quel est le gain de diversification ?
 
 ### Exercice 3.3 ⭐⭐ — Vérifier numériquement l'ES normale (section 3.1.7)
 
 Pour une loi normale centrée réduite, calculez $\varphi(z_\alpha)/(1-\alpha)$ pour $\alpha=97{,}5\ \%$ et $99\ \%$, vérifiez-le par simulation (deux millions de tirages) et comparez l'ES à 97,5 % avec la VaR à 99 %.
 
-### Exercice 3.4 ⭐⭐ — Sous-additivité avec trois prêts (section 3.1.8)
+### Exercice 3.4 ⭐⭐ — Sous-additivité avec deux prêts (section 3.1.8)
 
-Deux prêts indépendants de 1 M€ ont une probabilité de défaut de 3 % chacun, avec une perte de 1 M€ en cas de défaut. Calculez à la main, au niveau de 95 %, la VaR et l'ES de chaque prêt, puis de leur somme. La VaR est-elle sous-additive ? L'ES l'est-elle ?
+Deux prêts indépendants de 1 M\$ ont une probabilité de défaut de 3 % chacun, avec une perte de 1 M\$ en cas de défaut. Calculez à la main, au niveau de 95 %, la VaR et l'ES de chaque prêt, puis de leur somme. La VaR est-elle sous-additive ? L'ES l'est-elle ?
 
 ### Exercice 3.5 ⭐⭐ — La règle de la racine avec de la mémoire (section 3.1.6)
 
@@ -319,7 +319,7 @@ Des pertes journalières suivent $L_t=\varphi L_{t-1}+\varepsilon_t$ avec $\varp
 
 ### Exercice 3.6 ⭐ — Taux de défaut et perte d'un scénario (section 3.2.5)
 
-Le modèle $\ln\dfrac{p}{1-p}=-5{,}03-0{,}401\,\text{croissance}+0{,}245\,\text{chômage}-0{,}063\,\text{immo}$ est estimé sur nos données. Pour une croissance de −1 %, un chômage de 9 % et une variation de l'immobilier de −2 %, calculez le taux de défaut, puis la perte annuelle sur un encours de 200 M€ avec une LGD de 45 %.
+Le modèle $\ln\dfrac{p}{1-p}=-5{,}03-0{,}401\,\text{croissance}+0{,}245\,\text{chômage}-0{,}063\,\text{immo}$ est estimé sur nos données. Pour une croissance de −1 %, un chômage de 9 % et une variation de l'immobilier de −2 %, calculez le taux de défaut, puis la perte annuelle sur un encours de 200 M\$ avec une LGD de 45 %.
 
 ### Exercice 3.7 ⭐⭐ — Duration et convexité d'une obligation (section 3.2.6)
 
@@ -327,7 +327,7 @@ Une obligation de 5 ans, de coupon annuel de 4 % et de nominal 100, est actualis
 
 ### Exercice 3.8 ⭐⭐⭐ — Stress inversé et sensibilité à la LGD (section 3.2.7)
 
-En reprenant la famille de scénarios de 3.2.7 (de la base $s=0$ au scénario sévère $s=1$), trouvez l'intensité $s^\star$ qui épuise un coussin de 30 M€ sur un encours de 500 M€, pour des LGD de 40 %, 46 % et 55 %. Comment varient la croissance et le chômage du scénario fatal ? Commentez le rôle de la LGD, qui n'est pas observée au moment du stress.
+En reprenant la famille de scénarios de 3.2.7 (de la base $s=0$ au scénario sévère $s=1$), trouvez l'intensité $s^\star$ qui épuise un coussin de 30 M\$ sur un encours de 500 M\$, pour des LGD de 40 %, 46 % et 55 %. Comment varient la croissance et le chômage du scénario fatal ? Commentez le rôle de la LGD, qui n'est pas observée au moment du stress.
 
 ### Exercice 3.9 ⭐⭐ — Contributions au risque (section 3.3.4)
 
@@ -335,7 +335,7 @@ Trois actifs de poids 50 %, 30 % et 20 % ont pour volatilités journalières 1,0
 
 ### Exercice 3.10 ⭐⭐ — Perte agrégée d'un modèle fréquence-sévérité (sections 3.3.1 et 3.3.3)
 
-Les incidents d'une ligne métier arrivent selon une loi de Poisson de paramètre 20 par an, avec des pertes log-normales de paramètres $\mu=9$ et $\sigma=1{,}5$ (en €). Calculez l'espérance et l'écart-type de la perte annuelle par les formules exactes, puis simulez 200 000 années pour estimer la VaR à 99,9 %. Comparez avec l'approximation normale $\mathbb E+z_{99{,}9\%}\,\sigma$.
+Les incidents d'une ligne métier arrivent selon une loi de Poisson de paramètre 20 par an, avec des pertes log-normales de paramètres $\mu=9$ et $\sigma=1{,}5$ (en \$). Calculez l'espérance et l'écart-type de la perte annuelle par les formules exactes, puis simulez 200 000 années pour estimer la VaR à 99,9 %. Comparez avec l'approximation normale $\mathbb E+z_{99{,}9\%}\,\sigma$.
 
 ### Exercice 3.11 ⭐ — Kupiec et feu tricolore (sections 3.4.2 et 3.4.6)
 
@@ -362,7 +362,7 @@ La VaR vaut 2,9 (90 %), 3,8 (95 %) et 5,2 (99 %). L'ES à 90 % est la moyenne de
 
 ### Corrigé 3.2
 
-Avec $w=(0{,}6;0{,}4)$ et $V=50$ : $\sigma_p^2=0{,}36\times1{,}44\times10^{-4}+0{,}16\times0{,}64\times10^{-4}+2\times0{,}6\times0{,}4\times0{,}3\times(0{,}012\times0{,}008)=7{,}59\times10^{-5}$, donc $\sigma_p=0{,}871\ \%$ et la perte journalière a pour écart-type $0{,}871\ \%\times50=0{,}436$ M€. La VaR à 99 % est $2{,}326\times0{,}436\approx1{,}01$ M€.
+Avec $w=(0{,}6;0{,}4)$ et $V=50$ : $\sigma_p^2=0{,}36\times1{,}44\times10^{-4}+0{,}16\times0{,}64\times10^{-4}+2\times0{,}6\times0{,}4\times0{,}3\times(0{,}012\times0{,}008)=7{,}59\times10^{-5}$, donc $\sigma_p=0{,}871\ \%$ et la perte journalière a pour écart-type $0{,}871\ \%\times50=0{,}436$ M\$. La VaR à 99 % est $2{,}326\times0{,}436\approx1{,}01$ M\$.
 
 ```python
 w, vol, rho, V = np.array([0.6, 0.4]), np.array([0.012, 0.008]), 0.3, 50.0
@@ -374,7 +374,7 @@ print("écart-type", round(sp, 4), "| VaR 99 %", round(z * sp, 3), "| somme des 
 ```
 <!--sortie-->
 
-La VaR du portefeuille (1,01 M€) est inférieure à la somme des VaR individuelles (1,21 M€) : le gain de diversification est d'environ 0,2 M€, soit 16 % de la somme. Il disparaîtrait si la corrélation valait 1.
+La VaR du portefeuille (1,01 M\$) est inférieure à la somme des VaR individuelles (1,21 M\$) : le gain de diversification est d'environ 0,2 M\$, soit 16 % de la somme. Il disparaîtrait si la corrélation valait 1.
 
 ### Corrigé 3.3
 
@@ -432,16 +432,16 @@ O.num("c5_ecart", 100 * (np.sqrt(var_L * facteur) / np.sqrt(h * var_L) - 1), ".0
 ```
 <!--sortie-->
 
-L'écart-type exact à dix jours est {{c5_exact}}, contre {{c5_racine}} par la règle de la racine : la règle **sous-estime** le risque de {{c5_ecart}} % et la VaR à dix jours (normale) est donc, elle aussi, sous-estimée dans la même proportion. L'autocorrélation positive fait que les pertes se cumulent. Avec $\varphi<0$ (retour à la moyenne), la règle surestimerait au contraire.
+L'écart-type exact à dix jours est {{c5_exact}}, contre {{c5_racine}} par la règle de la racine : la règle **sous-estime** le risque, qui est en réalité {{c5_ecart}} % plus élevé qu'elle ne le dit, et la VaR à dix jours (normale) est donc, elle aussi, sous-estimée dans la même proportion. L'autocorrélation positive fait que les pertes se cumulent. Avec $\varphi<0$ (retour à la moyenne), la règle surestimerait au contraire.
 
 ### Corrigé 3.6
 
-Logit $=-5{,}03+0{,}401+0{,}245\times9+0{,}063\times2=-2{,}298$ ; le taux vaut $1/(1+e^{2{,}298})\approx9{,}1\ \%$ ; la perte annuelle est $0{,}091\times200\times0{,}45\approx8{,}2$ M€.
+Logit $=-5{,}03+0{,}401+0{,}245\times9+0{,}063\times2=-2{,}298$ ; le taux vaut $1/(1+e^{2{,}298})\approx9{,}1\ \%$ ; la perte annuelle est $0{,}091\times200\times0{,}45\approx8{,}2$ M\$.
 
 ```python
 logit = -5.03 - 0.401 * (-1) + 0.245 * 9 - 0.063 * (-2)
 p = 1 / (1 + np.exp(-logit))
-print("logit", round(logit, 3), "| taux", round(100 * p, 2), "% | perte", round(p * 200 * 0.45, 2), "M€")
+print("logit", round(logit, 3), "| taux", round(100 * p, 2), "% | perte", round(p * 200 * 0.45, 2), "M$")
 ```
 <!--sortie-->
 
@@ -549,8 +549,8 @@ for nom in ("historique", "GARCH-Student"):
     moy = ecart.mean()
     b = [rng.choice(ecart, len(ecart)).mean() for _ in range(2000)]
     lo, hi = np.quantile(b, [0.025, 0.975])
-    print(f"{nom:14s} | {exc.sum()} dépassements | écart moyen {moy:.2f} M€ | intervalle à 95 % [{lo:.2f} ; {hi:.2f}]")
+    print(f"{nom:14s} | {exc.sum()} dépassements | écart moyen {moy:.2f} M$ | intervalle à 95 % [{lo:.2f} ; {hi:.2f}]")
 ```
 <!--sortie-->
 
-Si l'ES était parfaite, l'écart moyen entre la perte réalisée et l'ES prévue les jours de dépassement serait voisin de zéro. Un intervalle qui contient zéro ne permet pas de rejeter la prévision, un intervalle strictement positif indique que l'ES **sous-estime** la perte. Avec une trentaine de dépassements, la précision est faible : on ne peut conclure que sur des écarts importants, ce qui rappelle pourquoi le contrôle d'une ES est plus délicat que celui d'une VaR (section 3.4.7).
+Si l'ES était parfaite, l'écart moyen entre la perte réalisée et l'ES prévue les jours de dépassement serait voisin de zéro. Un intervalle qui contient zéro ne permet pas de rejeter la prévision, un intervalle strictement positif indique que l'ES **sous-estime** la perte. Ici, l'intervalle de la méthode historique ([0,02 ; 0,55]) exclut zéro de justesse : son ES est trop faible ; celui du GARCH-Student contient zéro : son ES reste compatible avec les pertes réalisées. Avec une quarantaine de dépassements, la précision est faible : on ne peut conclure que sur des écarts importants, ce qui rappelle pourquoi le contrôle d'une ES est plus délicat que celui d'une VaR (section 3.4.7).

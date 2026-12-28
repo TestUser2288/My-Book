@@ -16,7 +16,7 @@ La provision couvre les trois. Elle n'est pas un fait comptable que l'on constat
 
 On regroupe les sinistres par **année de survenance** (l'année de l'accident) et l'on suit leurs paiements cumulés année après année : le **délai de développement** $j$ vaut 0 l'année de survenance, 1 l'année suivante, etc. Les données forment un **triangle** : à la fin de 2024, les sinistres de 2015 ont dix années de recul (délais 0 à 9), ceux de 2024 une seule (délai 0). La partie du carré située sous la diagonale est **le futur** : c'est elle qu'il faut estimer.
 
-On note $C_{i,j}$ le **paiement cumulé** de l'année de survenance $i$ au délai $j$. Voici notre triangle de responsabilité civile (garantie à développement lent), en millions d'euros :
+On note $C_{i,j}$ le **paiement cumulé** de l'année de survenance $i$ au délai $j$. Voici notre triangle de responsabilité civile (garantie à développement lent), en millions de dollars :
 
 ```python hide
 tri_rc = pd.read_csv("donnees/triangle_rc.csv"); ver_rc = pd.read_csv("donnees/triangle_rc_verite.csv")
@@ -47,7 +47,7 @@ print(affiche.to_string(na_rep=""))
 2024  9.1                                                      
 ```
 
-Chaque ligne se lit de gauche à droite : l'année 2015 a été payée à hauteur de 5,6 M€ la première année, puis 14,2 M€ en cumul au bout de deux ans, et ainsi de suite jusqu'à 47,7 M€. Le **triangle supérieur** est connu ; le **triangle inférieur** est vide, et c'est lui qui constitue la provision à constituer.
+Chaque ligne se lit de gauche à droite : l'année 2015 a été payée à hauteur de 5,6 M\$ la première année, puis 14,2 M\$ en cumul au bout de deux ans, et ainsi de suite jusqu'à 47,7 M\$. Le **triangle supérieur** est connu ; le **triangle inférieur** est vide, et c'est lui qui constitue la provision à constituer.
 
 ```python hide
 NUM("c2015_0", C_rc[0, 0] / 1e6); NUM("c2015_1", C_rc[0, 1] / 1e6); NUM("c2015_9", C_rc[0, 9] / 1e6)
@@ -73,7 +73,7 @@ Puis l'on **prolonge** chaque ligne en multipliant son dernier cumul connu par l
 
 > 📐 **Pourquoi cette moyenne ?** Mack (1993) formule le chain ladder par trois hypothèses : (1) les années de survenance sont indépendantes ; (2) $E[C_{i,j+1}\mid C_{i,0},\dots,C_{i,j}]=f_j\,C_{i,j}$ ; (3) $\mathrm{Var}(C_{i,j+1}\mid\cdot)=\sigma_j^2\,C_{i,j}$. Sous ces hypothèses, l'estimateur $\hat f_j$ ci-dessus est la solution des **moindres carrés pondérés** : il minimise $\sum_i C_{i,j}\bigl(C_{i,j+1}/C_{i,j}-f\bigr)^2$. En dérivant, $\sum_i C_{i,j}\bigl(C_{i,j+1}/C_{i,j}-f\bigr)=\sum_i C_{i,j+1}-f\sum_iC_{i,j}=0$, d'où $f=\sum_iC_{i,j+1}/\sum_iC_{i,j}$. La moyenne est **pondérée par le volume** : les grandes années comptent plus que les petites.
 
-**Un exemple à la main.** Un triangle de quatre années, en milliers d'euros.
+**Un exemple à la main.** Un triangle de quatre années, en milliers de dollars.
 
 | Année | Délai 0 | Délai 1 | Délai 2 | Délai 3 |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ Puis l'on **prolonge** chaque ligne en multipliant son dernier cumul connu par l
 | 3 | 120 | 185 | | |
 | 4 | 130 | | | |
 
-Facteurs : $\hat f_0=(150+168+185)/(100+110+120)=503/330=1{,}524$ ; $\hat f_1=(165+185)/(150+168)=350/318=1{,}101$ ; $\hat f_2=170/165=1{,}030$. L'année 4, payée à 130 au délai 0, est prolongée en $130\times1{,}524\times1{,}101\times1{,}030=224{,}7$ ; sa provision est donc de $224{,}7-130=94{,}7$. L'année 3 est prolongée de 185 à $209{,}8$ (provision 24,8), l'année 2 de 185 à $190{,}6$ (provision 5,6). La provision totale est de 125,1 milliers d'euros, dont les trois quarts viennent de la dernière année : **les années récentes, peu développées, portent presque toute l'incertitude**.
+Facteurs : $\hat f_0=(150+168+185)/(100+110+120)=503/330=1{,}524$ ; $\hat f_1=(165+185)/(150+168)=350/318=1{,}101$ ; $\hat f_2=170/165=1{,}030$. L'année 4, payée à 130 au délai 0, est prolongée en $130\times1{,}524\times1{,}101\times1{,}030=224{,}7$ ; sa provision est donc de $224{,}7-130=94{,}7$. L'année 3 est prolongée de 185 à $209{,}8$ (provision 24,8), l'année 2 de 185 à $190{,}6$ (provision 5,6). La provision totale est de 125,1 milliers de dollars, dont les trois quarts viennent de la dernière année : **les années récentes, peu développées, portent presque toute l'incertitude**.
 
 ```python hide
 Ch = np.array([[100, 150, 165, 170], [110, 168, 185, np.nan], [120, 185, np.nan, np.nan], [130, np.nan, np.nan, np.nan]])
@@ -132,7 +132,7 @@ NUM part_res_9 0.30235273881428776
 NUM part_res_8_9 0.5568666399256548
 ```
 
-Les facteurs vont de $\hat f_0=2{,}52$ (entre le premier et le second délai, les paiements sont multipliés par 2,52) à $\hat f_8=1{,}017$ (entre le neuvième et le dixième, ils croissent de moins de 2 %). Leur produit, 8,6, dit qu'une année de survenance n'est payée qu'à environ 12 % de son ultime à la fin de sa première année. L'ultime estimé de la dernière année est donc 8,6 fois son paiement initial. La provision totale estimée est de **230,2 M€**, dont 56 % pour les deux dernières années de survenance : sur un total payé à ce jour de 423,7 M€, la provision en représente 54 %.
+Les facteurs vont de $\hat f_0=2{,}52$ (entre le premier et le second délai, les paiements sont multipliés par 2,52) à $\hat f_8=1{,}017$ (entre le neuvième et le dixième, ils croissent de moins de 2 %). Leur produit, 8,6, dit qu'une année de survenance n'est payée qu'à environ 12 % de son ultime à la fin de sa première année. L'ultime estimé de la dernière année est donc 8,6 fois son paiement initial. La provision totale estimée est de **230,2 M\$**, dont 56 % pour les deux dernières années de survenance : sur un total payé à ce jour de 423,7 M\$, la provision en représente 54 %.
 
 ```python hide
 NUM("pc_dev0", 1 / np.prod(f)); NUM("prop_res", res_cl.sum() / paye.sum())
@@ -173,7 +173,7 @@ NUM ecart_sans 0.04940040919572391
 NUM ecart_ft 0.02975716078105693
 ```
 
-L'extrapolation (2) donne ici un facteur de queue de 1,029, c'est-à-dire un taux de décroissance des $\hat f_j-1$ de 0,61 d'un délai à l'autre. Avec ce facteur, la provision passe de 230,2 M€ (sans queue) à 249,3 M€. **La différence, 19,2 M€, est plusieurs fois supérieure à l'erreur d'estimation statistique du triangle** (environ 5,4 M€, section 2.5). Une variation de un point de pourcentage sur le facteur de queue déplace la provision de 6,5 M€ : c'est typiquement l'endroit où se loge le jugement de l'actuaire, et où un « prudent » et un « optimiste » diffèrent le plus.
+L'extrapolation (2) donne ici un facteur de queue de 1,029, c'est-à-dire un taux de décroissance des $\hat f_j-1$ de 0,61 d'un délai à l'autre. Avec ce facteur, la provision passe de 230,2 M\$ (sans queue) à 249,3 M\$. **La différence, 19,2 M\$, est plusieurs fois supérieure à l'erreur d'estimation statistique du triangle** (environ 5,4 M\$, section 2.5). Une variation de un point de pourcentage sur le facteur de queue déplace la provision de 6,5 M\$ : c'est typiquement l'endroit où se loge le jugement de l'actuaire, et où un « prudent » et un « optimiste » diffèrent le plus.
 
 ```python hide
 NUM("diff_queue", (ult_ft - paye).sum() / 1e6 - res_cl.sum() / 1e6)
@@ -190,8 +190,8 @@ NUM un_point 6.538391729255314
 Comme le triangle est simulé, nous disposons de ce que la réalité refuse : **les paiements futurs réels** (le carré complet). On peut donc faire ce que fait chaque assureur, avec dix ans de retard : comparer la provision constituée à ce qui a été payé.
 
 ```python hide
-tab_ay = pd.DataFrame({"payé": paye / 1e6, "provision CL": res_cl / 1e6, "provision CL + queue": (ult_ft - paye) / 1e6, "réel à payer": res_vrai / 1e6}, index=annees).round(1)
-tab_ay.loc["total"] = tab_ay.sum()
+tab_ay = pd.DataFrame({"payé": paye / 1e6, "provision CL": res_cl / 1e6, "provision CL + queue": (ult_ft - paye) / 1e6, "réel à payer": res_vrai / 1e6}, index=annees)
+tab_ay.loc["total"] = tab_ay.sum(); tab_ay = tab_ay.round(1)
 fig, ax = plt.subplots(1, 2, figsize=(10.5, 4.0))
 dev = np.arange(len(f) + 1)
 pc_est = 1 / np.array([np.prod(f[j:]) * ft for j in dev])
@@ -206,7 +206,7 @@ ax[1].bar(ix - w, res_cl / 1e6, w, color=MUET, label="chain ladder sans queue")
 ax[1].bar(ix, (ult_ft - paye) / 1e6, w, color=BLEU, label="avec queue extrapolée")
 ax[1].bar(ix + w, res_vrai / 1e6, w, color=ORANGE, label="réellement payé ensuite")
 ax[1].set_xticks(ix); ax[1].set_xticklabels([str(a)[2:] for a in annees]); ax[1].set_xlabel("année de survenance (20xx)")
-ax[1].set_ylabel("provision (M€)"); ax[1].set_title("Provision par année de survenance"); ax[1].legend(frameon=False, fontsize=8, loc="upper left")
+ax[1].set_ylabel("provision (M$)"); ax[1].set_title("Provision par année de survenance"); ax[1].legend(frameon=False, fontsize=8, loc="upper left")
 fig.tight_layout(); fig.savefig("figures/ch02-provision.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
@@ -226,12 +226,12 @@ print(tab_ay.to_string())
 2022    32.2          36.2                  38.2          36.2
 2023    24.2          58.6                  61.0          60.3
 2024     9.1          69.6                  71.9          72.1
-total  423.7         230.1                 249.2         242.1
+total  423.7         230.2                 249.3         242.1
 ```
 
 ![À gauche : part de l'ultime déjà payée selon le délai, estimée par chain ladder et programmée. À droite : provision par année de survenance, avec ou sans facteur de queue, comparée aux paiements réellement effectués ensuite.](figures/ch02-provision.png)
 
-Trois constats. **Le chain ladder sans queue sous-estime la provision de 5 %** (230,2 M€ pour 242,1 M€ réellement payés). **Avec la queue extrapolée, il la surestime** de 3 % (249,3 M€), parce que la décroissance estimée sur quelques délais bruités est plus lente que la décroissance réelle. **Avec le bon facteur de queue** (celui que l'on ne peut connaître qu'ici : 1,017), on obtiendrait 241,3 M€, à 0,3 % de la réalité. La leçon est nette : **sur ce triangle, le chain ladder estime très bien la dynamique des délais observés ; ce qui fait la différence est ce qu'il ne voit pas.**
+Trois constats. **Le chain ladder sans queue sous-estime la provision de 5 %** (230,2 M\$ pour 242,1 M\$ réellement payés). **Avec la queue extrapolée, il la surestime** de 3 % (249,3 M\$), parce que la décroissance estimée sur quelques délais bruités est plus lente que la décroissance réelle. **Avec le bon facteur de queue** (celui que l'on ne peut connaître qu'ici : 1,017), on obtiendrait 241,3 M\$, à 0,3 % de la réalité. La leçon est nette : **sur ce triangle, le chain ladder estime très bien la dynamique des délais observés ; ce qui fait la différence est ce qu'il ne voit pas.**
 
 ```python hide
 NUM("ecart_ft_abs", abs(((ult_ft - paye).sum() - res_vrai.sum()) / res_vrai.sum()))
@@ -249,7 +249,7 @@ NUM vrai_d 32.3
 NUM ecart_d -0.011846221970939784
 ```
 
-**Une garantie à développement court.** Le triangle de dommages aux biens (sinistres réglés presque entièrement en trois ans) se comporte tout autrement. Le chain ladder sans queue donne 31,9 M€ pour 32,3 M€ réellement payés : un écart de −1,2 %. Quand la queue est négligeable, **la méthode fonctionne remarquablement bien**, et le problème de la queue disparaît. C'est pourquoi les actuaires séparent leurs triangles par **garantie** et ne mélangent jamais des développements lents et rapides.
+**Une garantie à développement court.** Le triangle de dommages aux biens (sinistres réglés presque entièrement en trois ans) se comporte tout autrement. Le chain ladder sans queue donne 31,9 M\$ pour 32,3 M\$ réellement payés : un écart de −1,2 %. Quand la queue est négligeable, **la méthode fonctionne remarquablement bien**, et le problème de la queue disparaît. C'est pourquoi les actuaires séparent leurs triangles par **garantie** et ne mélangent jamais des développements lents et rapides.
 
 > ⚠️ **Ce que le chain ladder suppose.** Un schéma de développement **stable** dans le temps, indépendant du niveau de l'année de survenance ; pas de changement de gestion des dossiers, pas de revalorisation soudaine des indemnités, pas de changement de mix de garanties. Chacune de ces hypothèses se casse dans la vraie vie, et chaque cassure donne un biais qui s'applique à *toute* la provision. La section 2.5 donne les outils pour diagnostiquer ces ruptures, estimer l'incertitude, et compléter la méthode par une information a priori.
 

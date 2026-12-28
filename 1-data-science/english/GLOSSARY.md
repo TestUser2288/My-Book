@@ -325,6 +325,114 @@ Introduction: Statistics or Machine Learning?. 1 The Machine Learning Workflow. 
 ### Chapter titles of Volume IV
 Volume title: Advanced and Modern Topics. Introduction: From Models to Systems. The Volume's Data, Models, and Environment. 1 Deep Learning. 2 NLP and Language Models. 3 Big Data and Distributed Computing. 4 MLOps. 5 Data Engineering. 6 ➕ Cloud Platforms. 7 ➕ Demo Applications. Key Points. Workbook: How to use this workbook; Volume project and self-assessment.
 
+## Volume V: datasets (`build/risk_data5.py`; the data files already exist in `data/`)
+Universe: a fictional **lender** (établissement de crédit) and a fictional **mutual insurer** (mutuelle d'assurance), no name, no country. All 30 files hold the same rows and numbers as the French ones; the English category names keep the French alphabetical order (except `business_line`).
+
+| French | English |
+|---|---|
+| `credits_conso.csv`: id_credit, age, revenu_annuel, anciennete_emploi, logement, objet, montant | `consumer_loans.csv`: loan_id, age, annual_income, job_tenure, housing, purpose, amount |
+| duree_mois, taux_endettement, nb_incidents_12m, anciennete_relation, defaut_12m | term_months, debt_ratio, incidents_12m, relationship_years, default_12m |
+| logement: heberge, locataire, proprietaire ; objet: auto, conso, travaux | housing: free, lease, own ("living rent-free, renting, owner" in prose); purpose: auto, personal, renovation |
+| `recouvrements.csv`: id_credit, garantie, objet, ead, mois_depuis_origine, delai_recouvrement_mois, lgd_realisee | `recoveries.csv`: loan_id, security, purpose, ead, months_since_origination, recovery_months, realized_lgd |
+| garantie: aucune, caution, nantissement | security: none, personal_guarantee, pledge |
+| `revolving_defauts.csv`: id_ligne, limite, tirage_12m_avant, ead, ccf_observe | `revolving_defaults.csv`: line_id, limit, drawn_12m_before, ead, observed_ccf |
+| `portefeuille_ifrs9.csv`: id_pret, ead, pd_origine, pd_actuelle, jours_retard, maturite_residuelle, lgd_estimee, taux_effectif, restructure | `ifrs9_portfolio.csv`: loan_id, ead, origination_pd, current_pd, days_past_due, residual_maturity, estimated_lgd, effective_rate, restructured |
+| `notations_panel.csv`: id_emprunteur, annee, note_debut, note_fin ; `matrice_vraie()` | `ratings_panel.csv`: borrower_id, year, start_rating, end_rating; `true_matrix()` |
+| `taux_defaut_macro.csv`: trimestre, annee, t, croissance_pib, chomage, variation_immo, taux_defaut | `macro_default_rates.csv`: quarter, year, t, gdp_growth, unemployment, housing_change, default_rate |
+| `credit_defaut.csv` (UCI, columns already in English) | `credit_default.csv` (amounts in NT dollars) |
+| `polices_auto.csv`: id_police, annee, exposition, age_conducteur, anciennete_permis, age_vehicule, puissance, zone, bonus_malus, usage, carburant, nb_sinistres | `auto_policies.csv`: policy_id, year, exposure, driver_age, license_years, vehicle_age, power, zone, bonus_malus, use, fuel, n_claims |
+| usage: prive, professionnel ; carburant: diesel, essence, hybride_electrique ; Zone A–F | use: private, professional; fuel: diesel, gasoline, hybrid_electric; Zone A–F |
+| `sinistres_auto.csv`: id_sinistre, id_police, annee, type (corporel, materiel), montant | `auto_claims.csv`: claim_id, policy_id, year, type (bodily, property), amount |
+| `triangle_rc / _dommages / _choc.csv`, `…_verite.csv`: annee_survenance, delai, paiement_incremental, prime_acquise, paiement_cumule | `triangle_liability / _property / _shock.csv`, `…_truth.csv`: accident_year, delay, incremental_payment, earned_premium, cumulative_payment |
+| `sante_assures.csv`: id_assure, annee, age, sexe, niveau, ald, zone, exposition, nb_consultations, nb_hospitalisations, cout_consultations, cout_hospitalisation, cout_pharmacie, cout_dentaire, cout_total | `health_members.csv`: member_id, year, age, sex, level, chronic, zone, exposure, n_consultations, n_hospital_stays, consultation_cost, hospital_cost, pharmacy_cost, dental_cost, total_cost |
+| niveau: basique, confort, premium | level: basic, comfort, premium |
+| `rendements_marche.csv`: date, actions_A, actions_B, obligations, immobilier, matieres | `market_returns.csv`: date, equities_A, equities_B, bonds, real_estate, commodities |
+| `marche_verite.csv`: date, regime (calme, stress) | `market_truth.csv`: date, regime (calm, stress) |
+| `courbe_taux.csv`: mois, taux_0_25a … taux_30_0a | `yield_curve.csv`: month, rate_0_25y … rate_30_0y |
+| `pertes_operationnelles.csv`: date_evenement, categorie, ligne_metier, perte_brute, recuperation, perte_nette | `operational_losses.csv`: event_date, category, business_line, gross_loss, recovery, net_loss |
+| categorie: erreur_traitement, fraude_externe, fraude_interne, panne_systeme, pratiques_commerciales | category: execution_error, external_fraud, internal_fraud, it_failure, sales_practices |
+| ligne_metier: banque_detail, assurance, gestion_actifs, paiements | business_line: retail_banking, insurance, asset_management, payments |
+| `sinistres_gros.csv`: annee_survenance, montant ; `cat_annuel.csv`: annee, perte_cat | `large_claims.csv`: accident_year, amount; `annual_cat.csv`: year, cat_loss |
+| `mortalite_population.csv`: annee, age, sexe, exposition, deces | `population_mortality.csv`: year, age, sex, exposure, deaths |
+| `mortalite_verite.csv` (sexe, age, ax, bx), `mortalite_kt_vrai.csv` (annee, kt_F, kt_M) | `mortality_truth.csv` (sex, age, ax, bx), `mortality_true_kt.csv` (year, kt_F, kt_M) |
+| `portefeuille_vie.csv`: id_contrat, sexe, age_emission, annee_emission, contrat, capital, exposition_2015_2019, deces | `life_portfolio.csv`: contract_id, sex, issue_age, issue_year, contract, sum_insured, exposure_2015_2019, deaths |
+| contrat: temporaire_10, temporaire_20, vie_entiere | contract: term_10, term_20, whole_life |
+| `comptes_lab.csv`: id_compte, profil (association, commerce, particulier), anciennete_ans, pays_residence | `aml_accounts.csv`: account_id, profile (association, business, individual), tenure_years, country_of_residence |
+| `transactions_lab.csv`: id_transaction, date, id_compte, sens (credit, debit), type (carte, especes, virement), montant, contrepartie, pays_contrepartie | `aml_transactions.csv`: transaction_id, date, account_id, direction (credit, debit), type (card, cash, transfer), amount, counterparty, counterparty_country |
+| `verite_lab.csv`: id_compte, schema (aller_retour, aucun, fractionnement, pays_a_risque, relais), suspect | `aml_truth.csv`: account_id, scheme (circular, none, structuring, to_risk_country, transit), suspicious |
+| Pays P1 … P12 | Country P1 … P12 |
+| `takaful_fonds.csv`: fonds (auto, famille, sante), annee, cotisations, sinistres, frais_gestion, rendement, reserve_ouverture | `takaful_funds.csv`: fund (auto, family, health), year, contributions, claims, management_fees, investment_return, opening_reserve |
+
+### Scripts
+| French | English |
+|---|---|
+| `donnees5.py`: function names = names of the files ; mortalite, lab, triangles, generer | `risk_data5.py`: function names = names of the files; mortality, aml, triangles, generate |
+| `outils_ch01.py` … `outils_ch07.py` | `tools_ch01.py` … `tools_ch07.py`, each written by the translator of its chapter |
+
+### Terms: credit
+| French | English |
+|---|---|
+| établissement de crédit, prêteur, emprunteur, octroi | lender, borrower, origination (granting a loan) |
+| grille de score, carte de score, note de score, seuil d'acceptation (cut-off) | scorecard, score, cutoff |
+| bons / mauvais, cote, log-cote | goods / bads, odds, log-odds |
+| poids de l'évidence (WOE), valeur d'information (IV) | weight of evidence (WOE), information value (IV) |
+| découpage en classes, discrétisation, fusion monotone | binning, monotonic binning (merging) |
+| inférence des rejets, dossiers refusés | reject inference, rejected applications |
+| défaut, probabilité de défaut (PD), perte en cas de défaut (LGD), exposition au défaut (EAD), facteur de conversion (CCF) | default, probability of default (PD), loss given default (LGD), exposure at default (EAD), credit conversion factor (CCF) |
+| pertes de crédit attendues (ECL), étape 1/2/3, augmentation significative du risque | expected credit losses (ECL), stage 1/2/3, significant increase in credit risk (SICR) |
+| caution, nantissement, sûreté, recouvrement | personal guarantee, pledge, security (collateral), recovery |
+| retard de paiement, impayé | past due (arrears), missed payment |
+| notation, migration, matrice de transition, cohorte, sorti du portefeuille | rating, migration, transition matrix, cohort, withdrawn |
+| clientèle de détail | retail (exposures) |
+
+### Terms: insurance
+| French | English |
+|---|---|
+| assureur, mutuelle, assuré, preneur, police, contrat | insurer, mutual insurer, insured (health: member), policyholder, policy, contract |
+| sinistre, gros sinistre, sinistralité, charge de sinistres | claim, large claim, claims experience, claims cost (aggregate loss) |
+| ratio sinistres à primes (S/P), prime pure, prime commerciale, chargement | loss ratio, pure premium, gross premium, loading |
+| fréquence, sévérité, exposition, modèle collectif | frequency, severity, exposure, collective risk model |
+| relativité, tarif, tarification, segment, plafonnement | relativity, tariff (rating plan), pricing, segment, capping |
+| antisélection / sélection adverse, aléa moral | adverse selection, moral hazard |
+| dommages (triangle), responsabilité civile (RC), corporel / matériel | property, liability, bodily injury / property damage |
+| assurance dommages (non-vie), assurance vie, assurance santé | non-life (property and casualty) insurance, life insurance, health insurance |
+| affection de longue durée (ALD), ticket modérateur, franchise, plafond | chronic condition, copayment, deductible, limit |
+| provisions, provisionnement, tardifs (IBNR), boni / mali | reserves, reserving, incurred but not reported (IBNR), favorable / adverse development |
+| année de survenance, délai de développement, facteur de développement, queue, diagonale | accident year, development delay, development factor, tail, diagonal |
+| crédibilité, sur-dispersion, binomiale négative | credibility, overdispersion, negative binomial |
+| loi de Pareto généralisée (GPD), indice de queue, seuil, excès moyen | generalized Pareto distribution (GPD), tail index, threshold, mean excess |
+| table de mortalité, taux central, quotient de mortalité, espérance de vie | life table, central death rate, death probability, life expectancy |
+| capital décès, rente viagère, temporaire décès, vie entière, prime nivelée, provision mathématique | death benefit, life annuity, term insurance, whole life insurance, level premium, policy reserve |
+| risque de longévité, rapport A/E (réel sur attendu) | longevity risk, A/E ratio (actual to expected) |
+
+### Terms: risk measures, regulation, reinsurance, asset-liability
+| French | English |
+|---|---|
+| valeur à risque (VaR), expected shortfall (ES), niveau de confiance, dépassement (exception) | value at risk (VaR), expected shortfall (ES), confidence level, exception (breach) |
+| simulation historique, scénario de crise, stress test inversé | historical simulation, stress scenario, reverse stress test |
+| risque de marché / de crédit / opérationnel / de liquidité / de modèle | market / credit / operational / liquidity / model risk |
+| feu tricolore, backtesting, validation indépendante | traffic light, backtesting, independent validation |
+| fonds propres, exigence de capital, actifs pondérés (RWA), pilier 1/2/3 | own funds (insurance), capital (banks), capital requirement, risk-weighted assets (RWA), Pillar 1/2/3 |
+| Bâle III, approche standard, notations internes (IRB), plancher (output floor), ratio de levier | Basel III, standardized approach, internal ratings-based approach (IRB), output floor, leverage ratio |
+| Solvabilité II / Solvabilité 2, SCR, MCR, meilleure estimation, marge de risque, formule standard | Solvency II, SCR, MCR, best estimate, risk margin, standard formula |
+| marge sur services contractuels (CSM), ajustement au titre du risque | contractual service margin (CSM), risk adjustment |
+| Takaful, moudaraba, wakala, qard hassan, fonds des participants, opérateur, excédent, retakaful | Takaful, mudaraba, wakala, qard hasan, participants' fund, operator, surplus, retakaful |
+| lutte contre le blanchiment (LAB, LCB-FT), déclaration de soupçon, fractionnement, compte relais, aller-retour | anti-money laundering (AML, AML/CFT), suspicious activity report, structuring, transit account, circular transfers |
+| superviseur, banque centrale, loi, circulaire, paysage national | supervisor, central bank, law, circular, national landscape |
+| réassurance, cédante, réassureur, traité, facultatif, cession | reinsurance, cedent, reinsurer, treaty, facultative, cession |
+| quote-part, excédent de plein, excédent de sinistre (par risque, par événement), stop-loss | quota share, surplus share, excess of loss (per risk, per event), stop-loss |
+| priorité, portée, tranche, « 2 xs 2 », reconstitution, taux de prime (ROL) | retention (attachment point), limit, layer, "2 xs 2", reinstatement, rate on line (ROL) |
+| ruine, coût du capital, catastrophe naturelle (cat) | ruin, cost of capital, natural catastrophe (cat) |
+| gestion actif-passif (ALM), adossement, écart de duration, immunisation | asset-liability management (ALM), matching, duration gap, immunization |
+| obligation, coupon, zéro-coupon, taux sans risque, courbe des taux, point de base | bond, coupon, zero-coupon bond, risk-free rate, yield curve, basis point |
+| frontière efficiente, portefeuille tangent, ratio de Sharpe, contribution au risque, rétrécissement | efficient frontier, tangency portfolio, Sharpe ratio, risk contribution, shrinkage |
+| k€, M€, Md€ | `\$1,000` or "thousand dollars", `\$13.7M`, `\$2.1bn` |
+
+"state of knowledge 2026; to be checked" renders « état des connaissances 2026 ; à vérifier » everywhere.
+
+### Chapter titles of Volume V
+Volume title: Risk and Insurance. Introduction: Why Risk Modeling Is a Discipline of Its Own. The Volume's Map, Data, and Environment. 1 Credit Risk and Scoring. 2 Actuarial Modeling. 3 Risk Measures and Stress Tests. 4 Regulatory Frameworks. 5 ➕ Life Insurance. 6 ➕ Foundations of Reinsurance and Its Pricing. 7 ➕ Asset-Liability Management and Portfolio Theory. Key Points. Workbook: How to use this workbook; Volume project and self-assessment.
+
 ## Writing rules
 - American English, addressed to "you". Decimal point, comma for thousands.
 - A dollar amount in prose is written `\$45`, because a bare `$` opens a formula.

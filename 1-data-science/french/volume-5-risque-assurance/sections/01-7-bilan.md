@@ -27,11 +27,11 @@ Le chapitre a mis des chiffres sur des idées qui restent souvent des slogans :
 | Ancienneté dans l'emploi | IV 0,258 avec le manquant en classe à part, 0,163 après imputation |
 | LGD | moyenne 46 % (61 % sans garantie, 27 % avec caution) ; $R^2$ de 0,22, plafond compris |
 | EAD d'une ligne renouvelable | CCF moyen 0,40 ; EAD sous-estimée de 39 % si l'on ignore les tirages futurs |
-| Perte attendue IFRS 9 | 7,6 M€ (2,5 % de 302 M€) ; 10,8 M€ en pondérant trois scénarios, soit 43 % de plus |
+| Perte attendue IFRS 9 | 7,6 M\$ (2,5 % de 302 M\$) ; 10,8 M\$ en pondérant trois scénarios, soit 43 % de plus |
 | Migration en récession | PD des notes intermédiaires multipliée par 2,5 à 3,9 |
 | PD à 5 ans de la note 5 | 17,0 % (matrice estimée), 13,3 % (matrice neutre), 10,8 % (cohorte observée avant la récession) |
 
-Le fil conducteur du chapitre tient en une phrase : **un score de crédit est une cote écrite en points, et sa valeur se mesure par des indicateurs qui répondent à des questions différentes** (classe-t-il bien, est-il calibré, est-il stable, avec quelle incertitude). Chaque fois que nous avons comparé des modèles, la sophistication a apporté moins que la **forme des effets** et la **qualité des données** ; chaque fois que nous avons traduit un score en euros, l'hypothèse sur la conjoncture a pesé davantage que le modèle.
+Le fil conducteur du chapitre tient en une phrase : **un score de crédit est une cote écrite en points, et sa valeur se mesure par des indicateurs qui répondent à des questions différentes** (classe-t-il bien, est-il calibré, est-il stable, avec quelle incertitude). Chaque fois que nous avons comparé des modèles, la sophistication a apporté moins que la **forme des effets** et la **qualité des données** ; chaque fois que nous avons traduit un score en dollars, l'hypothèse sur la conjoncture a pesé davantage que le modèle.
 
 > 🧭 **En pratique : liste de contrôle d'un score de crédit.**
 > 1. La population, la définition du défaut et les fenêtres sont écrites (1.1.2).

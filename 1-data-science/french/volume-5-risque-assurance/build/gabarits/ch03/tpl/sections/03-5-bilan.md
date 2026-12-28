@@ -9,16 +9,16 @@ Vous savez maintenant :
 - (en option) **chiffrer** un risque opérationnel par fréquence × sévérité, reconnaître l'instabilité d'un quantile à 99,9 %, **allouer** le risque d'un portefeuille (contributions d'Euler), et lire un **coussin de liquidité** ;
 - (en option) **backtester** une VaR (Kupiec, Christoffersen, feu tricolore), connaître la faible puissance de ces tests, contrôler grossièrement une ES, et situer le backtest dans la **validation** et le **risque de modèle**.
 
-Le tableau suivant résume **ce que nous avons mesuré** sur les données simulées de ce chapitre, portefeuille de 100 M€ :
+Le tableau suivant résume **ce que nous avons mesuré** sur les données simulées de ce chapitre, portefeuille de 100 M\$ :
 
 | Question | Résultat | Ce qu'il faut en retenir |
 |---|---|---|
-| VaR à 99 % sur un jour | historique {{var_h99}} M€ ; normale {{var_n99}} M€ ; ES historique {{es_h99}} M€ | la loi normale sous-estime la queue ; l'ES est {{ratio_es}} fois la VaR |
+| VaR à 99 % sur un jour | historique {{var_h99}} M\$ ; normale {{var_n99}} M\$ ; ES historique {{es_h99}} M\$ | la loi normale sous-estime la queue ; l'ES est {{ratio_es}} fois la VaR |
 | Fréquence de dépassement en stress (méthodes figées) | historique {{exc_hist_stress}} %, normale {{exc_norm_stress}} % | le jour où l'on a besoin de la VaR, elle est fausse d'un facteur dix |
 | Diversification | corrélation actions A–B {{corr_AB_c}} (calme) puis {{corr_AB_s}} (stress) | elle s'érode quand on en a le plus besoin |
-| Scénario macro adverse | perte de crédit de {{sc_adv_perte}} M€ contre {{sc_base_perte}} M€ en base | un facteur {{ratio_adv_base}} pour une récession déjà observée |
-| Stress inversé | coussin de 25 M€ épuisé par une croissance de {{rv_pib}} % | moins sévère que la pire récession de l'échantillon |
-| Opérationnel (➕) | VaR à 99,9 % de {{mc999_lo}} à {{mc999_hi}} M€ selon la graine | une queue à $\xi$ proche de 1 rend l'extrême instable |
+| Scénario macro adverse | perte de crédit de {{sc_adv_perte}} M\$ contre {{sc_base_perte}} M\$ en base | un facteur {{ratio_adv_base}} pour une récession comparable à celle déjà observée |
+| Stress inversé | coussin de 25 M\$ épuisé par une croissance de {{rv_pib}} % | à peine plus dur que la pire récession de l'échantillon ({{pire4_perte}} M\$ de perte) |
+| Opérationnel (➕) | VaR à 99,9 % de {{mc999_lo}} à {{mc999_hi}} M\$ selon la graine | une queue à $\xi$ proche de 1 rend l'extrême instable |
 | Backtest (➕) | seul le GARCH-Student passe Kupiec ({{bt_garch_k}} dépassements pour 30 attendus) | encore {{bt_garch_cs}} % de dépassements en stress |
 
 Le fil conducteur du chapitre tient en une phrase : **un nombre de risque est une réponse conditionnelle**, à un niveau, à un horizon, à une méthode, à une période d'estimation, et il vient avec une incertitude qu'il faut lui rattacher. La VaR décrit les jours ordinaires, le stress test les jours qui ne le sont pas, le backtest vérifie que le modèle tient, la validation demande si l'on peut s'y fier ; **aucune de ces quatre démarches ne suffit seule**.

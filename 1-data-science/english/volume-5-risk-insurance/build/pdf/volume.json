@@ -1,0 +1,49 @@
+{
+ "series": "Series 1 — Volume V",
+ "name": "Risk and Insurance",
+ "lineA": "Credit risk\\,\\textperiodcentered\\ Actuarial modeling\\,\\textperiodcentered\\ Risk measures",
+ "lineB": "Regulatory frameworks\\,\\textperiodcentered\\ Life, reinsurance, asset-liability",
+ "footer": "From data to measured risk,\\\\ with a fictional insurer and a fictional bank.",
+ "title": "DATA SCIENCE",
+ "author": "Series 1: Data Science",
+ "subtitle": "Volume V: Risk and Insurance — Scoring, actuarial science, risk measures, and regulation",
+ "book": {
+  "folder": "sections",
+  "source": "book/volume-5-risk-insurance-complete.md",
+  "out": "book/volume-5-risk-insurance.pdf",
+  "start_heading": "# Introduction",
+  "titles": {
+   "00": "00-introduction",
+   "01": "chapter-1-credit-risk",
+   "02": "chapter-2-actuarial-modeling",
+   "03": "chapter-3-risk-measures",
+   "04": "chapter-4-regulatory-frameworks",
+   "05": "chapter-5-life-insurance",
+   "06": "chapter-6-reinsurance",
+   "07": "chapter-7-asset-liability-portfolio",
+   "10": "closing-key-points"
+  }
+ },
+ "workbook": {
+  "folder": "workbook",
+  "source": "book/workbook-volume-5-complete.md",
+  "out": "book/workbook-volume-5.pdf",
+  "start_heading": "# How to use this workbook",
+  "name": "Exercises and Applications Workbook",
+  "lineA": "Solved exercises\\,\\textperiodcentered\\ Guided applications\\,\\textperiodcentered\\ Project",
+  "lineB": "Companion to Volume V: Risk and Insurance",
+  "footer": "To be used with the book: each chapter points here\\\\ for practice.",
+  "subtitle": "Exercises and applications workbook for Volume V: Risk and Insurance",
+  "titles": {
+   "00": "workbook-00-how-to-use",
+   "01": "workbook-chapter-1",
+   "02": "workbook-chapter-2",
+   "03": "workbook-chapter-3",
+   "04": "workbook-chapter-4",
+   "05": "workbook-chapter-5",
+   "06": "workbook-chapter-6",
+   "07": "workbook-chapter-7",
+   "10": "workbook-project-and-self-assessment"
+  }
+ }
+}

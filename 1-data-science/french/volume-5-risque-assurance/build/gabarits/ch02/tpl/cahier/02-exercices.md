@@ -6,7 +6,7 @@
 
 ### Préparation commune
 
-À exécuter une fois : elle charge les données, revalorise les montants en euros de 2024 et sépare **estimation (2022-2023)** et **test (2024)**.
+À exécuter une fois : elle charge les données, revalorise les montants en dollars de 2024 et sépare **estimation (2022-2023)** et **test (2024)**.
 
 ```python
 import sys, warnings
@@ -20,7 +20,7 @@ from outils_ch02 import *
 
 pol, sin = charger_polices()
 sin = sin.merge(pol[["id_police", "puissance", "zone", "classe_age"]], on="id_police")
-sin["rev"] = sin["montant"] * 1.04 ** (2024 - sin["annee"])          # euros de 2024
+sin["rev"] = sin["montant"] * 1.04 ** (2024 - sin["annee"])          # dollars de 2024
 tr, te = pol[pol["annee"] <= 2023].copy(), pol[pol["annee"] == 2024].copy()
 print(len(pol), "lignes police-année ;", len(sin), "sinistres ; exposition 2024 :", round(te["exposition"].sum()))
 ```
@@ -43,7 +43,7 @@ lam = N / E
 print(f"taux = {lam:.4f} ± {np.sqrt(lam / E):.4f}  (par contrat : {N / len(pol):.4f})")
 ```
 
-**Étape 2 — par année et par zone.** On calcule le taux de chaque année et de chaque zone, avec l'intervalle de confiance exact à 95 % de Garwood pour une moyenne de Poisson, déduit de la loi du $\chi^2$ : de $\chi^2_{0{,}025}(2n)/2$ à $\chi^2_{0{,}975}(2n+2)/2$ pour $n$ sinistres, divisé par l'exposition.
+**Étape 2 — par zone.** On calcule le taux de chaque zone, avec l'intervalle de confiance exact à 95 % de Garwood pour une moyenne de Poisson, déduit de la loi du $\chi^2$ : de $\chi^2_{0{,}025}(2n)/2$ à $\chi^2_{0{,}975}(2n+2)/2$ pour $n$ sinistres, divisé par l'exposition.
 
 ```python
 g = pol.groupby("zone").agg(n=("nb_sinistres", "sum"), e=("exposition", "sum"))
@@ -53,7 +53,7 @@ g["bas %"], g["haut %"] = 100 * bas / g["e"], 100 * haut / g["e"]
 print(g[["e", "n", "taux %", "bas %", "haut %"]].round(2))
 ```
 
-**Lecture.** Le taux global vaut {{a1_lam|pc2}} %, avec une erreur-type de {{a1_se|pc2}} point ; l'estimation « par contrat » ({{a1_par_contrat|pc2}} %) le sous-estime de {{a1_biais|pc0}} %. Les intervalles par zone se recouvrent beaucoup (la zone A va de {{a1_zA_bas|1}} % à {{a1_zA_haut|1}} %, la zone F de {{a1_zF_bas|1}} % à {{a1_zF_haut|1}} %) : les écarts de fréquence entre zones **existent**, mais une comparaison zone par zone, sans modèle, manque de précision.
+**Lecture.** Le taux global vaut {{a1_lam|pc2}} %, avec une erreur-type de {{a1_se|pc2}} point ; l'estimation « par contrat » ({{a1_par_contrat|pc2}} %) le sous-estime de {{a1_biais|pc0}} %. Les intervalles des zones voisines se recouvrent (B, C et D), mais ceux des zones extrêmes sont disjoints (la zone A va de {{a1_zA_bas|1}} % à {{a1_zA_haut|1}} %, la zone F de {{a1_zF_bas|1}} % à {{a1_zF_haut|1}} %) : les écarts de fréquence entre zones **existent**, mais une comparaison zone par zone, sans modèle, manque de précision.
 
 ```python hide
 NUM("a1_lam", lam); NUM("a1_se", np.sqrt(lam / E)); NUM("a1_par_contrat", N / len(pol)); NUM("a1_biais", 1 - (N / len(pol)) / lam)
@@ -97,7 +97,7 @@ NUM("a2_phi", poi.pearson_chi2 / poi.df_resid); NUM("a2_alpha", nbm.params["alph
 
 **Objectif.** Ajuster une loi de Pareto généralisée, écrêter, ajouter une charge pour gros sinistres, puis simuler la charge d'une année.
 
-**Étape 1 — la GPD à 100 000 €.** Les excès au-delà du seuil sont ajustés par `genpareto` avec une position fixée à zéro.
+**Étape 1 — la GPD à 100 000 \$.** Les excès au-delà du seuil sont ajustés par `genpareto` avec une position fixée à zéro.
 
 ```python
 u = 100_000
@@ -107,12 +107,12 @@ print(len(exces), "excès ; xi =", round(xi, 3), "; échelle =", round(echelle))
 print("part du coût au-delà du seuil :", round((sin["rev"] - u).clip(lower=0).sum() / sin["rev"].sum(), 3))
 ```
 
-**Étape 2 — écrêtement et charge.** On plafonne chaque sinistre à 100 000 € et l'on calcule la charge commune des gros sinistres par année d'exposition.
+**Étape 2 — écrêtement et charge.** On plafonne chaque sinistre à 100 000 \$ et l'on calcule la charge commune des gros sinistres par année d'exposition.
 
 ```python
 ecrete = sin["rev"].clip(upper=u)
 charge = (sin["rev"] - u).clip(lower=0).sum() / pol["exposition"].sum()
-print("moyenne écrêtée :", round(ecrete.mean()), "; moyenne brute :", round(sin["rev"].mean()), "; charge :", round(charge, 1), "€ par année d'exposition")
+print("moyenne écrêtée :", round(ecrete.mean()), "; moyenne brute :", round(sin["rev"].mean()), "; charge :", round(charge, 1), "$ par année d'exposition")
 ```
 
 **Étape 3 — la charge annuelle d'un portefeuille de 2024.** Le nombre de sinistres est de Poisson de moyenne $\hat\lambda\times$ exposition 2024 ; les montants sont rééchantillonnés dans l'historique (revalorisé).
@@ -122,10 +122,10 @@ rng = np.random.default_rng(1)
 lam24 = pol["nb_sinistres"].sum() / pol["exposition"].sum() * te["exposition"].sum()
 x = sin["rev"].values
 S = np.array([rng.choice(x, n).sum() for n in rng.poisson(lam24, 2000)])
-print("moyenne", round(S.mean() / 1e6, 2), "M€ ; écart-type", round(S.std() / 1e6, 2), "M€ ; quantile 99,5 %", round(np.quantile(S, 0.995) / 1e6, 2), "M€")
+print("moyenne", round(S.mean() / 1e6, 2), "M$ ; écart-type", round(S.std() / 1e6, 2), "M$ ; quantile 99,5 %", round(np.quantile(S, 0.995) / 1e6, 2), "M$")
 ```
 
-**Lecture.** À 100 000 €, $\hat\xi={{a3_xi|2}}$ sur {{a3_k|int}} excès : une valeur supérieure à 0,5 (variance infinie), mais très incertaine. La part du coût située **au-delà** de 100 000 € (l'excès) représente {{a3_part|pc0}} % du coût total. L'écrêtement ramène la moyenne de {{a3_moy|int}} € à {{a3_moy_e|int}} € et laisse une charge de {{a3_charge|int}} € par année d'exposition. La charge annuelle simulée a pour moyenne {{a3_S|1}} M€, pour écart-type {{a3_Ssd|2}} M€ et pour quantile à 99,5 % {{a3_q|1}} M€.
+**Lecture.** À 100 000 \$, $\hat\xi={{a3_xi|2}}$ sur {{a3_k|int}} excès : une valeur supérieure à 0,5 (variance infinie), mais très incertaine. La part du coût située **au-delà** de 100 000 \$ (l'excès) représente {{a3_part|pc0}} % du coût total. L'écrêtement ramène la moyenne de {{a3_moy|int}} \$ à {{a3_moy_e|int}} \$ et laisse une charge de {{a3_charge|int}} \$ par année d'exposition. La charge annuelle simulée a pour moyenne {{a3_S|1}} M\$, pour écart-type {{a3_Ssd|2}} M\$ et pour quantile à 99,5 % {{a3_q|1}} M\$.
 
 ```python hide
 NUM("a3_xi", xi); NUM("a3_k", len(exces)); NUM("a3_part", (sin["rev"] - u).clip(lower=0).sum() / sin["rev"].sum())
@@ -133,7 +133,7 @@ NUM("a3_moy", sin["rev"].mean()); NUM("a3_moy_e", ecrete.mean()); NUM("a3_charge
 NUM("a3_S", S.mean() / 1e6); NUM("a3_Ssd", S.std() / 1e6); NUM("a3_q", np.quantile(S, 0.995) / 1e6)
 ```
 
-**Pour aller plus loin.** Refaites l'étape 3 en remplaçant le rééchantillonnage par une simulation où les montants dépassant 100 000 € sont tirés dans la GPD ajustée : le quantile à 99,5 % change-t-il ? De combien ?
+**Pour aller plus loin.** Refaites l'étape 3 en remplaçant le rééchantillonnage par une simulation où les montants dépassant 100 000 \$ sont tirés dans la GPD ajustée : le quantile à 99,5 % change-t-il ? De combien ?
 
 ### Application 2.4 — Un tarif par deux GLM (section 2.2.2)
 
@@ -149,7 +149,7 @@ rel = np.exp(freq.params).round(3)
 print(rel[["puissance", "bonus_malus", "C(usage)[T.professionnel]"]])
 ```
 
-**Étape 2 — la sévérité, par type.** Matériel : GLM Gamma ; corporel : moyenne unique après écrêtement à 100 000 € ; plus la charge pour gros sinistres.
+**Étape 2 — la sévérité, par type.** Matériel : GLM Gamma ; corporel : moyenne unique après écrêtement à 100 000 \$ ; plus la charge pour gros sinistres.
 
 ```python
 st = sin[sin["annee"] <= 2023]
@@ -171,7 +171,7 @@ prof["prime pure"] = (lam_p * sev_p + charge).round(0)
 print(prof[["classe_age", "zone", "prime pure"]])
 ```
 
-**Lecture.** Les relativités estimées pour la puissance ({{a4_puiss|3}} par niveau), le bonus-malus ({{a4_bm|3}} par point) et l'usage professionnel ({{a4_pro|3}}) se comparent à leurs valeurs programmées (1,041 ; 1,006 ; 1,105). Les trois profils sont tarifés {{a4_p1|int}} €, {{a4_p2|int}} € et {{a4_p3|int}} € : le premier coûte {{a4_rapport|1}} fois le troisième.
+**Lecture.** Les relativités estimées pour la puissance ({{a4_puiss|3}} par niveau), le bonus-malus ({{a4_bm|3}} par point) et l'usage professionnel ({{a4_pro|3}}) se comparent à leurs valeurs programmées (1,041 ; 1,006 ; 1,105). Les trois profils sont tarifés {{a4_p1|int}} \$, {{a4_p2|int}} \$ et {{a4_p3|int}} \$ : le premier coûte {{a4_rapport|1}} fois le troisième.
 
 ```python hide
 NUM("a4_puiss", rel["puissance"]); NUM("a4_bm", rel["bonus_malus"]); NUM("a4_pro", rel["C(usage)[T.professionnel]"])
@@ -194,7 +194,7 @@ base = st["rev"].clip(upper=100_000).sum() / tr["exposition"].sum() + charge
 print("prime moyenne du tarif :", round((te["pp"] * e24).sum() / e24.sum()), "; tarif plat :", round(base))
 ```
 
-**Étape 2 — le Gini de chaque tarif, avec un intervalle.** Le tarif plat n'a aucun pouvoir de classement ; un tarif aléatoire sert de repère du bruit.
+**Étape 2 — le Gini de chaque tarif, avec un repère de bruit.** Le tarif plat n'a aucun pouvoir de classement ; un tarif aléatoire sert de repère du bruit.
 
 ```python
 tarifs = {"plat": np.full(len(te), base) * e24, "complet": te["pp"].values * e24}
@@ -243,7 +243,7 @@ res["réel"] = (V[:, -1] - paye).sum() / 1e6
 print(round(queue, 4), {k: round(float(v), 1) for k, v in res.items()})
 ```
 
-**Lecture.** Les facteurs vont de {{a6_f0|2}} à {{a6_f8|3}}. Le facteur de queue extrapolé vaut {{a6_queue|3}} (la décroissance des $f_j-1$ est de {{a6_taux|2}} par délai). Les provisions sont de {{a6_sans|1}} M€ sans queue, {{a6_avec|1}} M€ avec la queue extrapolée, pour {{a6_reel|1}} M€ réellement payés ensuite.
+**Lecture.** Les facteurs vont de {{a6_f0|2}} à {{a6_f8|3}}. Le facteur de queue extrapolé vaut {{a6_queue|3}} (la décroissance des $f_j-1$ est de {{a6_taux|2}} par délai). Les provisions sont de {{a6_sans|1}} M\$ sans queue, {{a6_avec|1}} M\$ avec la queue extrapolée, pour {{a6_reel|1}} M\$ réellement payés ensuite.
 
 ```python hide
 NUM("a6_f0", f[0]); NUM("a6_f8", f[8]); NUM("a6_queue", queue); NUM("a6_taux", taux)
@@ -304,14 +304,14 @@ ders = [int(np.max(np.where(~np.isnan(Cum[i]))[0])) for i in range(Cum.shape[0])
 pct = np.array([1 / (np.prod(f[d:]) * queue) for d in ders])             # part déjà payée attendue
 rho_cc = paye.sum() / (prime * pct).sum()                                # Cape Cod : a priori appris dans les données
 bf = bornhuetter_ferguson(Cum, f, prime, 0.80, queue); cc = bornhuetter_ferguson(Cum, f, prime, rho_cc, queue)
-print("a priori Cape Cod :", round(rho_cc, 3), "; provisions BF / CC (M€) :", round((bf - paye).sum() / 1e6, 1), round((cc - paye).sum() / 1e6, 1))
+print("a priori Cape Cod :", round(rho_cc, 3), "; provisions BF / CC (M$) :", round((bf - paye).sum() / 1e6, 1), round((cc - paye).sum() / 1e6, 1))
 ```
 
 **Étape 2 — l'erreur de Mack.**
 
 ```python
 mk, se, sig2 = mack(Cum)
-print("provision CL :", round(mk["reserve"].sum() / 1e6, 1), "M€ ; erreur-type de Mack :", round(se / 1e6, 2), "M€")
+print("provision CL :", round(mk["reserve"].sum() / 1e6, 1), "M$ ; erreur-type de Mack :", round(se / 1e6, 2), "M$")
 ```
 
 **Étape 3 — le bootstrap ODP (500 simulations).**
@@ -322,7 +322,7 @@ sims, centrale, phi = bootstrap_odp(inc, n_boot=500, graine=1)
 print("centrale :", round(centrale / 1e6, 1), "; écart-type :", round(sims.std() / 1e6, 2), "; quantile 99,5 % :", round(np.quantile(sims, 0.995) / 1e6, 1))
 ```
 
-**Lecture.** L'a priori Cape Cod est de {{a8_rho|pc0}} % (le ratio programmé moyen est de l'ordre de {{a8_vrai|pc0}} %) ; BF avec 80 % donne {{a8_bf|1}} M€, Cape Cod {{a8_cc|1}} M€, pour une provision réelle de {{a6_reel|1}} M€. L'erreur de Mack est de {{a8_se|1}} M€ ; le bootstrap donne {{a8_sd|1}} M€ et une provision centrale de {{a8_centrale|1}} M€, **identique** à celle du chain ladder ({{a8_cl|1}} M€).
+**Lecture.** L'a priori Cape Cod est de {{a8_rho|pc0}} % (le ratio programmé moyen est de l'ordre de {{a8_vrai|pc0}} %) ; BF avec 80 % donne {{a8_bf|1}} M\$, Cape Cod {{a8_cc|1}} M\$, pour une provision réelle de {{a6_reel|1}} M\$. L'erreur de Mack est de {{a8_se|1}} M\$ ; le bootstrap donne {{a8_sd|1}} M\$ et une provision centrale de {{a8_centrale|1}} M\$, **identique** à celle du chain ladder ({{a8_cl|1}} M\$).
 
 ```python hide
 NUM("a8_rho", rho_cc); NUM("a8_vrai", V[:, -1].sum() / prime.sum()); NUM("a8_bf", (bf - paye).sum() / 1e6); NUM("a8_cc", (cc - paye).sum() / 1e6)
@@ -331,7 +331,7 @@ NUM("a8_se", se / 1e6); NUM("a8_sd", sims.std() / 1e6); NUM("a8_centrale", centr
 
 ### Application 2.9 — Un portefeuille de santé (section 2.6)
 
-**Objectif.** Mesurer la concentration du coût, séparer sélection adverse et aléa moral, et estimer l'effet d'une prime unique.
+**Objectif.** Mesurer la concentration du coût, repérer ses principaux facteurs, et séparer sélection adverse et aléa moral.
 
 **Étape 1 — concentration et facteurs.**
 
@@ -365,7 +365,7 @@ NUM("a9_ald", alds[1] / alds[0]); NUM("a9_brut", brut["premium"] / brut["basique
 
 ### Exercice 2.1 ⭐ — Moyenne et variance de la charge (section 2.1.6)
 
-Le nombre annuel de sinistres d'un portefeuille suit une loi de Poisson de moyenne 0,5 par contrat, et un sinistre coûte 1 000 € avec la probabilité 0,7 ou 3 000 € avec la probabilité 0,3. Calculez $E[S]$, $\mathrm{Var}(S)$ et l'écart-type de la charge d'un contrat, puis vérifiez par simulation.
+Le nombre annuel de sinistres d'un portefeuille suit une loi de Poisson de moyenne 0,5 par contrat, et un sinistre coûte 1 000 \$ avec la probabilité 0,7 ou 3 000 \$ avec la probabilité 0,3. Calculez $E[S]$, $\mathrm{Var}(S)$ et l'écart-type de la charge d'un contrat, puis vérifiez par simulation.
 
 ### Exercice 2.2 ⭐⭐ — Estimer une fréquence avec exposition (section 2.1.2)
 
@@ -377,7 +377,7 @@ Pour un contrat de moyenne $\mu=0{,}1$ et une sur-dispersion $\alpha=0{,}5$, cal
 
 ### Exercice 2.4 ⭐ — De la prime pure au prix (section 2.2.1 et 2.2.4)
 
-Un segment a une fréquence de 8 % et une sévérité moyenne de 2 500 €. Les frais fixes sont de 40 € par contrat, les frais proportionnels (commissions, taxes) de 14 % du prix, la marge de 5 %. Calculez la prime pure, le prix commercial, et le ratio sinistres sur primes attendu. De combien le prix doit-il augmenter si la sévérité augmente de 4 % ?
+Un segment a une fréquence de 8 % et une sévérité moyenne de 2 500 \$. Les frais fixes sont de 40 \$ par contrat, les frais proportionnels (commissions, taxes) de 14 % du prix, la marge de 5 %. Calculez la prime pure, le prix commercial, et le ratio sinistres sur primes attendu. De combien le prix doit-il augmenter si la sévérité augmente de 4 % ?
 
 ### Exercice 2.5 ⭐⭐ — Lire des relativités (section 2.2.2)
 
@@ -389,7 +389,7 @@ Six contrats d'exposition 1 ont pour primes prédites $(100,\,200,\,150,\,300,\,
 
 ### Exercice 2.7 ⭐ — Chain ladder sur un petit triangle (section 2.3.3)
 
-Soit le triangle cumulé (en k€) : année 1 : 120, 180, 198 ; année 2 : 130, 195 ; année 3 : 140. Calculez les facteurs $\hat f_0$, $\hat f_1$ puis les ultimes et la provision totale. Refaites le calcul avec la **moyenne simple** des rapports individuels au lieu de la moyenne pondérée. Les résultats diffèrent-ils ?
+Soit le triangle cumulé (en k\$) : année 1 : 120, 180, 198 ; année 2 : 130, 195 ; année 3 : 140. Calculez les facteurs $\hat f_0$, $\hat f_1$ puis les ultimes et la provision totale. Refaites le calcul avec la **moyenne simple** des rapports individuels au lieu de la moyenne pondérée. Les résultats diffèrent-ils ?
 
 ### Exercice 2.8 ⭐⭐ — Le facteur de queue (section 2.3.4)
 
@@ -405,7 +405,7 @@ La variance de processus est $s^2=0{,}07$ (pour une fréquence par année d'expo
 
 ### Exercice 2.11 ⭐ — Bornhuetter–Ferguson et chain ladder (section 2.5.2)
 
-Une année de survenance a déjà payé 20 M€, la part payée attendue est de 40 %, la prime acquise est de 100 M€ et le ratio a priori est de 80 %. Calculez l'ultime par chain ladder, l'ultime par BF, et vérifiez la relation de moyenne pondérée entre les deux.
+Une année de survenance a déjà payé 20 M\$, la part payée attendue est de 40 %, la prime acquise est de 100 M\$ et le ratio a priori est de 80 %. Calculez l'ultime par chain ladder, l'ultime par BF, et vérifiez la relation de moyenne pondérée entre les deux.
 
 ### Exercice 2.12 ⭐⭐ — La variance de développement de Mack (section 2.5.3)
 
@@ -417,13 +417,13 @@ Reprenez le diagnostic des résidus de Pearson par année calendaire **sur le tr
 
 ### Exercice 2.14 ⭐⭐ — Sélection et comportement en santé (section 2.6.3)
 
-Dans le niveau « basique », 10 % des assurés ont une ALD (coût annuel moyen 3 000 €) et 90 % n'en ont pas (900 €). Dans le niveau « premium », 36 % ont une ALD et 64 % n'en ont pas, et la garantie premium augmente de 40 % la consommation de tous. Calculez le coût moyen de chaque niveau, le rapport brut, puis décomposez-le en un effet de **sélection** (composition) et un effet de **comportement** (+40 %).
+Dans le niveau « basique », 10 % des assurés ont une ALD (coût annuel moyen 3 000 \$) et 90 % n'en ont pas (900 \$). Dans le niveau « premium », 36 % ont une ALD et 64 % n'en ont pas, et la garantie premium augmente de 40 % la consommation de tous. Calculez le coût moyen de chaque niveau, le rapport brut, puis décomposez-le en un effet de **sélection** (composition) et un effet de **comportement** (+40 %).
 
 ## Corrigés
 
 ### Corrigé 2.1
 
-$E[X]=0{,}7\times1\,000+0{,}3\times3\,000=1\,600$ €, $E[X^2]=0{,}7\times10^6+0{,}3\times9\times10^6=3{,}4\times10^6$. Pour un Poisson de moyenne $\lambda=0{,}5$, $E[S]=\lambda E[X]=800$ € et $\mathrm{Var}(S)=\lambda E[X^2]=1{,}7\times10^6$, soit un écart-type de {{c1_sd|int}} €. La simulation de 1 000 000 de contrats le confirme.
+$E[X]=0{,}7\times1\,000+0{,}3\times3\,000=1\,600$ \$, $E[X^2]=0{,}7\times10^6+0{,}3\times9\times10^6=3{,}4\times10^6$. Pour un Poisson de moyenne $\lambda=0{,}5$, $E[S]=\lambda E[X]=800$ \$ et $\mathrm{Var}(S)=\lambda E[X^2]=1{,}7\times10^6$, soit un écart-type de {{c1_sd|int}} \$. La simulation de 1 000 000 de contrats le confirme.
 
 ```python
 rng = np.random.default_rng(0)
@@ -438,7 +438,7 @@ print(tot.mean().round(1), tot.std().round(1))
 NUM("c1_sd", np.sqrt(0.5 * 3.4e6)); NUM("c1_moy_sim", tot.mean()); NUM("c1_sd_sim", tot.std())
 ```
 
-La moyenne simulée est de {{c1_moy_sim|1}} € et l'écart-type de {{c1_sd_sim|1}} €, en accord avec la théorie.
+La moyenne simulée est de {{c1_moy_sim|1}} \$ et l'écart-type de {{c1_sd_sim|1}} \$, en accord avec la théorie.
 
 ### Corrigé 2.2
 
@@ -472,7 +472,7 @@ NUM("c3_nb0", nb[0]); NUM("c3_p0", po[0]); NUM("c3_nb2", nb[1]); NUM("c3_p2", po
 
 ### Corrigé 2.4
 
-Prime pure : $\pi=0{,}08\times2\,500=200$ €. Prix : $P=(\pi+F)/(1-\tau-m)=(200+40)/(1-0{,}14-0{,}05)=240/0{,}81={{c4_prix|1}}$ €. Ratio sinistres sur primes attendu : $200/{{c4_prix|1}}={{c4_sp|pc1}}$ %. Si la sévérité augmente de 4 %, $\pi'=208$ et $P'=248/0{,}81={{c4_prix2|1}}$ €, soit {{c4_hausse|pc1}} % de hausse : **moins de 4 %**, parce que les frais fixes (40 €) n'augmentent pas avec la sévérité.
+Prime pure : $\pi=0{,}08\times2\,500=200$ \$. Prix : $P=(\pi+F)/(1-\tau-m)=(200+40)/(1-0{,}14-0{,}05)=240/0{,}81={{c4_prix|1}}$ \$. Ratio sinistres sur primes attendu : $200/{{c4_prix|1}}={{c4_sp|pc1}}$ %. Si la sévérité augmente de 4 %, $\pi'=208$ et $P'=248/0{,}81={{c4_prix2|1}}$ \$, soit {{c4_hausse|pc1}} % de hausse : **moins de 4 %**, parce que les frais fixes (40 \$) n'augmentent pas avec la sévérité.
 
 ```python hide
 pi_ = 0.08 * 2500; P = (pi_ + 40) / 0.81; P2 = (pi_ * 1.04 + 40) / 0.81
@@ -481,7 +481,7 @@ NUM("c4_prix", P); NUM("c4_sp", pi_ / P); NUM("c4_prix2", P2); NUM("c4_hausse", 
 
 ### Corrigé 2.5
 
-Conducteur de 20 ans, zone F, professionnel : $\ln\lambda=-3{,}00+0{,}30+0{,}60+0{,}10=-2{,}00$, soit $\lambda=e^{-2}={{c5_lam|4}}$ sinistre par an ; avec une exposition de 0,5 an, $\mu=0{,}5\lambda={{c5_mu|4}}$ (on ajoute $\ln 0{,}5$ au prédicteur). La relativité de la zone F par rapport à C est $e^{0{,}30}={{c5_rel|3}}$. Avec F pour référence, la relativité de C devient $e^{-0{,}30}={{c5_inv|3}}$ ($=1/{{c5_rel|3}}$) : **changer de référence inverse la relativité** mais ne change aucune prime. Les valeurs de la constante changent aussi : la constante est la fréquence de la modalité de référence.
+Conducteur de 20 ans, zone F, professionnel : $\ln\lambda=-3{,}00+0{,}30+0{,}60+0{,}10=-2{,}00$, soit $\lambda=e^{-2}={{c5_lam|4}}$ sinistre par an ; avec une exposition de 0,5 an, $\mu=0{,}5\lambda={{c5_mu|4}}$ (on ajoute $\ln 0{,}5$ au prédicteur). La relativité de la zone F par rapport à C est $e^{0{,}30}={{c5_rel|3}}$. Avec F pour référence, la relativité de C devient $e^{-0{,}30}={{c5_inv|3}}$ ($=1/{{c5_rel|3}}$) : **changer de référence inverse la relativité** mais ne change aucune prime. Les valeurs de la constante changent aussi : l'exponentielle de la constante est la fréquence des modalités de référence.
 
 ```python hide
 NUM("c5_lam", np.exp(-2.0)); NUM("c5_mu", 0.5 * np.exp(-2.0)); NUM("c5_rel", np.exp(0.3)); NUM("c5_inv", np.exp(-0.3))
@@ -504,7 +504,7 @@ Le code redonne {{c6_verif|3}}.
 
 ### Corrigé 2.7
 
-Moyenne pondérée : $\hat f_0=(180+195)/(120+130)=1{,}5$ ; $\hat f_1=198/180=1{,}1$. Ultimes : année 1 = 198 ; année 2 = $195\times1{,}1=214{,}5$ ; année 3 = $140\times1{,}5\times1{,}1=231$. Provision : $0+19{,}5+91={{c7_res|1}}$ k€. Avec la **moyenne simple** : rapports individuels du délai 0 : $180/120=1{,}5$ et $195/130=1{,}5$ ; leur moyenne vaut 1,5 aussi ; pour le délai 1, un seul rapport, $1{,}1$. Les résultats sont **identiques** parce que les deux rapports individuels du délai 0 sont égaux (les deux moyennes ne diffèrent que si les rapports diffèrent). Sur le triangle du livre, où ils diffèrent, la moyenne pondérée donne plus de poids aux grandes années.
+Moyenne pondérée : $\hat f_0=(180+195)/(120+130)=1{,}5$ ; $\hat f_1=198/180=1{,}1$. Ultimes : année 1 = 198 ; année 2 = $195\times1{,}1=214{,}5$ ; année 3 = $140\times1{,}5\times1{,}1=231$. Provision : $0+19{,}5+91={{c7_res|1}}$ k\$. Avec la **moyenne simple** : rapports individuels du délai 0 : $180/120=1{,}5$ et $195/130=1{,}5$ ; leur moyenne vaut 1,5 aussi ; pour le délai 1, un seul rapport, $1{,}1$. Les résultats sont **identiques** parce que les deux rapports individuels du délai 0 sont égaux (les deux moyennes ne diffèrent que si les rapports diffèrent). Sur le triangle du livre, où ils diffèrent, la moyenne pondérée donne plus de poids aux grandes années.
 
 ```python
 Ct = np.array([[120, 180, 198], [130, 195, np.nan], [140, np.nan, np.nan]])
@@ -517,7 +517,7 @@ NUM("c7_res", (u - dernier_cumul(Ct)).sum())
 
 ### Corrigé 2.8
 
-Les écarts à 1 sont $0{,}120$, $0{,}060$, $0{,}030$ : les rapports successifs valent $0{,}5$ et $0{,}5$, donc $r=0{,}5$. Le facteur de queue est $\prod_{k\ge1}\bigl(1+0{,}030\,r^{k}\bigr)\approx\exp\bigl(\sum_k0{,}030\,r^k\bigr)=\exp\bigl(0{,}030\,r/(1-r)\bigr)$ ; pour $r=0{,}5$, $\exp(0{,}030)={{c8_t5|4}}$ (valeur exacte du produit : {{c8_t5e|4}}). Pour $r=0{,}6$, $\exp(0{,}030\times1{,}5)={{c8_t6|4}}$ (exact : {{c8_t6e|4}}). **Passer de 0,5 à 0,6 déplace le facteur de queue de {{c8_diff|pc1}} point, soit environ {{c8_prov|int}} M€ sur une provision d'ultimes de 650 M€** : la queue est à la fois petite et déterminante.
+Les écarts à 1 sont $0{,}120$, $0{,}060$, $0{,}030$ : les rapports successifs valent $0{,}5$ et $0{,}5$, donc $r=0{,}5$. Le facteur de queue est $\prod_{k\ge1}\bigl(1+0{,}030\,r^{k}\bigr)\approx\exp\bigl(\sum_k0{,}030\,r^k\bigr)=\exp\bigl(0{,}030\,r/(1-r)\bigr)$ ; pour $r=0{,}5$, $\exp(0{,}030)={{c8_t5|4}}$ (valeur exacte du produit : {{c8_t5e|4}}). Pour $r=0{,}6$, $\exp(0{,}030\times1{,}5)={{c8_t6|4}}$ (exact : {{c8_t6e|4}}). **Passer de 0,5 à 0,6 déplace le facteur de queue de {{c8_diff|pc1}} point, soit environ {{c8_prov|int}} M\$ sur une provision d'ultimes de 650 M\$** : la queue est à la fois petite et déterminante.
 
 ```python hide
 def q_(r, e0=0.03, n=200): return float(np.prod(1 + e0 * r ** np.arange(1, n)))
@@ -535,7 +535,7 @@ NUM("c9_p", stats.chi2.sf(11.5, 3))
 
 ### Corrigé 2.10
 
-$k=s^2/a=0{,}07/0{,}00014={{c10_k|int}}$ années. Facteurs : $Z_1=100/600={{c10_z1|3}}$, $Z_2=600/1\,100={{c10_z2|3}}$, $Z_3=4\,000/4\,500={{c10_z3|3}}$. Estimations : $0{,}167\times9+0{,}833\times6{,}6={{c10_e1|2}}$ %, $0{,}545\times5+0{,}455\times6{,}6={{c10_e2|2}}$ %, $0{,}889\times6{,}4+0{,}111\times6{,}6={{c10_e3|2}}$ %. Le petit groupe est ramené presque au niveau de la moyenne (de 9 % à {{c10_e1|1}} %), le gros est quasiment cru. Pour l'exactitude Poisson–Gamma, $k=1/(\alpha\lambda)={{c10_kpg|1}}$ ; vérifions que $Z\,(N/e)+(1-Z)\lambda=\lambda(r+N)/(r+\lambda e)$ pour $e=100$ et $N=9$ ($r=1/\alpha=2{,}5$) : les deux membres valent {{c10_pg|4}} (écart de {{c10_ecart|sci}}).
+$k=s^2/a=0{,}07/0{,}00014={{c10_k|int}}$ années. Facteurs : $Z_1=100/600={{c10_z1|3}}$, $Z_2=600/1\,100={{c10_z2|3}}$, $Z_3=4\,000/4\,500={{c10_z3|3}}$. Estimations : $0{,}167\times9+0{,}833\times6{,}6={{c10_e1|2}}$ %, $0{,}545\times5+0{,}455\times6{,}6={{c10_e2|2}}$ %, $0{,}889\times6{,}4+0{,}111\times6{,}6={{c10_e3|2}}$ %. Le petit groupe est ramené presque au niveau de la moyenne (de 9 % à {{c10_e1|1}} %), le gros est quasiment cru. Pour l'exactitude Poisson–Gamma, $k=1/(\alpha\lambda)={{c10_kpg|1}}$ ; vérifions que $Z\,(N/e)+(1-Z)\lambda=\lambda(r+N)/(r+\lambda e)$ pour $e=100$ et $N=9$ ($r=1/\alpha=2{,}5$) : les deux membres valent {{c10_pg|4}} (écart inférieur à $10^{-15}$).
 
 ```python
 r, lam, e, N = 2.5, 0.066, 100, 9
@@ -554,7 +554,7 @@ NUM("c10_pg", a_); NUM("c10_ecart", abs(a_ - b_) + 1e-15)
 
 ### Corrigé 2.11
 
-Chain ladder : ultime $=20/0{,}4={{c11_cl|1}}$ M€. BF : $20+100\times0{,}8\times(1-0{,}4)={{c11_bf|1}}$ M€. Relation : $\hat p\,\hat U^{\text{CL}}+(1-\hat p)P\rho=0{,}4\times50+0{,}6\times80={{c11_mix|1}}$ M€, identique à BF. BF est **plus proche de l'a priori** (80) que de l'extrapolation (50) parce que l'année n'est payée qu'à 40 % : on fait confiance à l'information a priori pour les 60 % restants.
+Chain ladder : ultime $=20/0{,}4={{c11_cl|1}}$ M\$. BF : $20+100\times0{,}8\times(1-0{,}4)={{c11_bf|1}}$ M\$. Relation : $\hat p\,\hat U^{\text{CL}}+(1-\hat p)P\rho=0{,}4\times50+0{,}6\times80={{c11_mix|1}}$ M\$, identique à BF. BF est **plus proche de l'a priori** (80) que de l'extrapolation (50) parce que l'année n'est payée qu'à 40 % : on fait confiance à l'information a priori pour les 60 % restants.
 
 ```python hide
 NUM("c11_cl", 20 / 0.4); NUM("c11_bf", 20 + 100 * 0.8 * 0.6); NUM("c11_mix", 0.4 * 50 + 0.6 * 80)
@@ -601,7 +601,7 @@ Sur le triangle de dommages, la plus grande moyenne de diagonale en valeur absol
 
 ### Corrigé 2.14
 
-Coût moyen en basique : $0{,}10\times3\,000+0{,}90\times900=1\,110$ €. En premium : les coûts de consommation sont majorés de 40 % : $1{,}4\times(0{,}36\times3\,000+0{,}64\times900)=1{,}4\times1\,656={{c14_prem|1}}$ €. Rapport brut : ${{c14_prem|1}}/1\,110={{c14_brut|2}}$. **Sélection** : le coût des assurés premium s'ils avaient le comportement basique, comparé au coût des assurés basique : $1\,656/1\,110={{c14_sel|3}}$. **Comportement** : $1{,}4$. Et ${{c14_sel|3}}\times1{,}4={{c14_brut|2}}$, la décomposition multiplicative du livre. Environ {{c14_part_sel|pc0}} % du log de l'écart brut vient de la sélection et {{c14_part_comp|pc0}} % du comportement : **tarifer sur le rapport brut reviendrait à faire payer à tous un comportement qui, en partie, est une différence de santé.**
+Coût moyen en basique : $0{,}10\times3\,000+0{,}90\times900=1\,110$ \$. En premium : les coûts de consommation sont majorés de 40 % : $1{,}4\times(0{,}36\times3\,000+0{,}64\times900)=1{,}4\times1\,656={{c14_prem|1}}$ \$. Rapport brut : ${{c14_prem|1}}/1\,110={{c14_brut|2}}$. **Sélection** : le coût des assurés premium s'ils avaient le comportement basique, comparé au coût des assurés basique : $1\,656/1\,110={{c14_sel|3}}$. **Comportement** : $1{,}4$. Et ${{c14_sel|3}}\times1{,}4={{c14_brut|2}}$, la décomposition multiplicative du livre. Environ {{c14_part_sel|pc0}} % du log de l'écart brut vient de la sélection et {{c14_part_comp|pc0}} % du comportement : **tarifer sur le rapport brut reviendrait à faire payer à tous un comportement qui, en partie, est une différence de santé.**
 
 ```python hide
 bas = 0.10 * 3000 + 0.90 * 900; prem = 0.36 * 3000 + 0.64 * 900

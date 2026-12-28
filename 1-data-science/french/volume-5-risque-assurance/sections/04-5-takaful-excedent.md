@@ -1,6 +1,6 @@
 ## 4.5 ➕ Takaful et finance islamique : l'excédent, les modèles wakala et moudaraba
 
-> 🧭 **Section optionnelle.** La section 4.3 a présenté l'organisation du Takaful. Celle-ci fait les **comptes** : comment l'opérateur est rémunéré, ce que devient l'excédent, comment un déficit est comblé, et ce que cela change pour chacune des deux parties. Les paramètres (20 % de frais, 30 % du profit, 70 % de l'excédent distribué) sont des **valeurs d'illustration** : les contrats réels les fixent autrement et les font valider par leur comité de supervision. Le chapitre se termine par un panorama des contrats usuels de finance islamique.
+> 🧭 **Section optionnelle.** La section 4.3 a présenté l'organisation du Takaful. Celle-ci fait les **comptes** : comment l'opérateur est rémunéré, ce que devient l'excédent, comment un déficit est comblé, et ce que cela change pour chacune des deux parties. Les paramètres (20 % de frais, 30 % du profit, 70 % de l'excédent distribué) sont des **valeurs d'illustration** : les contrats réels les fixent autrement et les font valider par leur comité de supervision. La section se termine par un panorama des contrats usuels de finance islamique.
 
 ### 4.5.1 L'excédent technique
 
@@ -30,7 +30,7 @@ Le problème est de **dimension** : le revenu des placements d'un fonds d'assura
 
 Le modèle **hybride** combine les deux : un wakala **modéré** pour la souscription (12 % ici, un peu au-dessus du coût réel) et une moudaraba (30 %) pour les placements. L'opérateur couvre ses frais avec la commission, et participe à la performance financière de ce qu'il gère.
 
-Quand un déficit dépasse la réserve, le **prêt sans intérêt** de l'opérateur (qard hassan) comble le trou, et il est remboursé **en priorité** sur les excédents suivants. Dans le fonds auto en wakala à 20 %, cela se produit **deux fois** : 0,1 M€ en 2010 et 1,5 M€ en 2013 (un déficit de 1,9 M€ pour une réserve de 0,4 M€), remboursé dès 2014. La dette est donc **faible, mais la réserve reste mince** : en 2024, le fonds ne dispose que de 1,3 M€ de réserve, soit moins de 3 % des cotisations annuelles. Ce n'est pas un matelas : c'est une fragilité que le chapitre 2 chiffrerait par un capital ou une réassurance (chapitre 6).
+Quand un déficit dépasse la réserve, le **prêt sans intérêt** de l'opérateur (qard hassan) comble le trou, et il est remboursé **en priorité** sur les excédents suivants. Dans le fonds auto en wakala à 20 %, cela se produit **deux fois** : 0,1 M\$ en 2010 et 1,5 M\$ en 2013 (un déficit de 1,9 M\$ pour une réserve de 0,4 M\$), remboursé dès 2014. La dette est donc **faible, mais la réserve reste mince** : en 2024, le fonds ne dispose que de 1,3 M\$ de réserve, soit moins de 3 % des cotisations annuelles. Ce n'est pas un matelas : c'est une fragilité que le chapitre 2 chiffrerait par un capital ou une réassurance (chapitre 6).
 
 ### 4.5.5 Comparer les trois modèles sur les données
 
@@ -45,10 +45,10 @@ for fonds in ("famille", "auto", "sante"):
     d = tk[tk["fonds"] == fonds]
     for nom, mod, kw in modeles:
         r = simuler_fonds(d, mod, **kw)
-        lignes.append({"fonds": fonds, "modèle": nom, "excédent moyen (M€)": round(r["excedent"].mean() / 1e6, 1),
-                       "années en déficit": int((r["excedent"] < 0).sum()), "prêts (M€)": round(r["qard_nouveau"].sum() / 1e6, 1),
-                       "distribué (M€)": round(r["distribue"].sum() / 1e6, 1), "résultat opérateur (M€)": round(r["resultat_operateur"].sum() / 1e6, 1),
-                       "réserve 2024 (M€)": round(r["reserve_fin"].iloc[-1] / 1e6, 1)})
+        lignes.append({"fonds": fonds, "modèle": nom, "excédent moyen (M$)": round(r["excedent"].mean() / 1e6, 1),
+                       "années en déficit": int((r["excedent"] < 0).sum()), "prêts (M$)": round(r["qard_nouveau"].sum() / 1e6, 1),
+                       "distribué (M$)": round(r["distribue"].sum() / 1e6, 1), "résultat opérateur (M$)": round(r["resultat_operateur"].sum() / 1e6, 1),
+                       "réserve 2024 (M$)": round(r["reserve_fin"].iloc[-1] / 1e6, 1)})
 comparaison = pd.DataFrame(lignes)
 print(comparaison.to_string(index=False))
 r_m = simuler_fonds(tk[tk["fonds"] == "auto"], "moudaraba")
@@ -57,7 +57,7 @@ print("fonds auto, moudaraba : placements / cotisations =", round((r_m["placemen
 ```
 <!--sortie-->
 ```text
-  fonds              modèle  excédent moyen (M€)  années en déficit  prêts (M€)  distribué (M€)  résultat opérateur (M€)  réserve 2024 (M€)
+  fonds              modèle  excédent moyen (M$)  années en déficit  prêts (M$)  distribué (M$)  résultat opérateur (M$)  réserve 2024 (M$)
 famille         wakala 20 %                  2.0                  1         0.0            22.0                     43.2                8.1
 famille      moudaraba 30 %                  8.1                  0         0.0            85.1                    -40.1               36.5
 famille hybride 12 % + 30 %                  4.4                  0         0.0            46.5                     10.3               19.9
@@ -72,11 +72,11 @@ fonds auto, moudaraba : placements / cotisations = 0.0166 | part de l'opérateur
 
 Trois constats se lisent dans ce tableau.
 
-1. **Le wakala à 20 % rémunère l'opérateur** (43 à 76 M€ sur quinze ans) mais **laisse peu aux participants** : sur le fonds auto, 14 M€ distribués au total pour 755 M€ de cotisations (1,9 %), et six années en déficit.
-2. **La moudaraba pure ruine l'opérateur** (−40 à −71 M€ sur quinze ans), car ses revenus ne couvrent pas ses frais ; les participants, eux, en profitent : jusqu'à 123 M€ distribués sur le fonds auto. Un contrat n'est viable que si **les deux parties peuvent y survivre**.
-3. **Le modèle hybride** est un compromis : l'opérateur gagne de 10 à 17 M€, les participants reçoivent 47 à 56 M€, aucune année n'est déficitaire. Mais ce n'est pas « mieux » dans l'absolu : c'est un **partage différent du risque et du profit**.
+1. **Le wakala à 20 % rémunère l'opérateur** (43 à 76 M\$ sur quinze ans) mais **laisse peu aux participants** : sur le fonds auto, 14 M\$ distribués au total pour 755 M\$ de cotisations (1,9 %), et six années en déficit.
+2. **La moudaraba pure ruine l'opérateur** (−40 à −71 M\$ sur quinze ans), car ses revenus ne couvrent pas ses frais ; les participants, eux, en profitent : jusqu'à 123 M\$ distribués sur le fonds auto. Un contrat n'est viable que si **les deux parties peuvent y survivre**.
+3. **Le modèle hybride** est un compromis : l'opérateur gagne de 10 à 17 M\$, les participants reçoivent 47 à 56 M\$, aucune année n'est déficitaire. Mais ce n'est pas « mieux » dans l'absolu : c'est un **partage différent du risque et du profit**.
 
-![Fonds auto, quinze ans : en haut le résultat cumulé de l'opérateur, en bas les sommes distribuées cumulées aux participants, selon le modèle. Le wakala enrichit l'opérateur et laisse peu aux participants ; la moudaraba fait l'inverse ; l'hybride se place entre les deux.](figures/ch04-takaful-modeles.png)
+![Fonds auto, quinze ans : à gauche le résultat cumulé de l'opérateur, à droite les sommes distribuées cumulées aux participants, selon le modèle. Le wakala enrichit l'opérateur et laisse peu aux participants ; la moudaraba fait l'inverse ; l'hybride se place entre les deux.](figures/ch04-takaful-modeles.png)
 
 ```python hide
 d_auto = tk[tk["fonds"] == "auto"]
@@ -89,8 +89,8 @@ for nom, mod, kw in modeles:
     axes[0].text(2024.3, r["resultat_operateur"].cumsum().iloc[-1] / 1e6, nom, color=couleurs[nom], fontsize=8, va="center")
     axes[1].text(2024.3, r["distribue"].cumsum().iloc[-1] / 1e6, nom, color=couleurs[nom], fontsize=8, va="center")
 axes[0].axhline(0, color=style.MUET, lw=0.8)
-axes[0].set_title("résultat cumulé de l'opérateur (M€)")
-axes[1].set_title("distribué aux participants, cumulé (M€)")
+axes[0].set_title("résultat cumulé de l'opérateur (M$)")
+axes[1].set_title("distribué aux participants, cumulé (M$)")
 for a_ in axes:
     a_.set_xlim(2010, 2035)
 axes[0].set_xlabel("année"); axes[1].set_xlabel("année")
@@ -118,6 +118,6 @@ Une remarque de modélisateur. Un financement en murabaha fixe une **marge**, no
 > ✅ **À retenir.**
 > - L'excédent du Takaful revient aux participants (distribution ou réserve), le déficit est comblé par un **prêt sans intérêt** remboursé sur les excédents ; un **fonds en wakala** doit être doté d'un taux compatible avec son ratio sinistres/cotisations.
 > - **Wakala** : revenu stable pour l'opérateur, prélèvement certain pour les participants. **Moudaraba** : part du profit des placements, insuffisante pour couvrir les frais d'un fonds dommages. **Hybride** : compromis.
-> - Sur nos 15 ans : wakala à 20 % → opérateur +43 à +76 M€, 6 années de déficit sur le fonds auto ; moudaraba pure → opérateur −40 à −71 M€ ; hybride → opérateur +10 à +17 M€, aucun déficit.
+> - Sur nos 15 ans : wakala à 20 % → opérateur +43 à +76 M\$, 6 années de déficit sur le fonds auto ; moudaraba pure → opérateur −40 à −71 M\$ ; hybride → opérateur +10 à +17 M\$, aucun déficit.
 > - Un contrat est viable si **les deux parties** peuvent y survivre ; la technique actuarielle reste celle du chapitre 2.
 > - Les contrats de finance islamique (murabaha, ijara, moudaraba, moucharaka, sukuk) se **modélisent** avec les outils du risque de crédit, mais leur **traitement** (retard, couverture) est propre à leur cadre.

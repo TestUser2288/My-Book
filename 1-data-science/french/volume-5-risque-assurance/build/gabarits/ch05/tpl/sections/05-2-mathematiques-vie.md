@@ -12,7 +12,7 @@ AM, aM = valeurs(qM19, I)
 
 
 def prime_mille(q, x, n=None):
-    """prime annuelle nivelée pour 1 000 € de capital : temporaire n ans (n donné) ou vie entière (n=None)"""
+    """prime annuelle nivelée pour 1 000 $ de capital : temporaire n ans (n donné) ou vie entière (n=None)"""
     A, a = valeurs(q, I)
     if n is None:
         return 1000 * A[x] / a[x]
@@ -34,26 +34,26 @@ NUM("A30", round(AF[30], 4)); NUM("a30", round(aF[30], 3)); NUM("A50", round(AF[
 NUM("A40", round(AF[40], 4)); NUM("a40", round(aF[40], 3)); NUM("A60", round(AF[60], 4)); NUM("a60", round(aF[60], 3))
 ```
 
-### 5.2.1 Actualiser : ce que vaut un euro futur
+### 5.2.1 Actualiser : ce que vaut un dollar futur
 
-Un euro payé dans un an vaut aujourd'hui moins qu'un euro payé tout de suite, parce que l'on pourrait placer la somme. Avec un taux d'intérêt annuel $i$, la **valeur actuelle** d'un euro payé dans $n$ ans est $v^n$, où $v = 1/(1+i)$ est le **facteur d'actualisation**. On définit aussi le taux d'escompte $d = 1 - v = i\,v$ et l'intensité d'intérêt $\delta = \ln(1+i)$. Avec $i=2\,\%$, on a $v={{v_i}}$ et $d={{d_i}}$ : ce sont des **taux d'illustration**, choisis pour que les calculs soient lisibles, pas des taux de marché (le taux technique d'un vrai contrat est fixé par des règles prudentielles et par l'environnement financier).
+Un dollar payé dans un an vaut aujourd'hui moins qu'un dollar payé tout de suite, parce que l'on pourrait placer la somme. Avec un taux d'intérêt annuel $i$, la **valeur actuelle** d'un dollar payé dans $n$ ans est $v^n$, où $v = 1/(1+i)$ est le **facteur d'actualisation**. On définit aussi le taux d'escompte $d = 1 - v = i\,v$ et l'intensité d'intérêt $\delta = \ln(1+i)$. Avec $i=2\,\%$, on a $v={{v_i}}$ et $d={{d_i}}$ : ce sont des **taux d'illustration**, choisis pour que les calculs soient lisibles, pas des taux de marché (le taux technique d'un vrai contrat est fixé par des règles prudentielles et par l'environnement financier).
 
 En assurance vie, un flux est aussi **aléatoire** : on le paie seulement si l'assuré est vivant (rente) ou seulement s'il décède (capital). La **valeur actuelle actuarielle** est l'espérance de la valeur actuelle de ces flux : pour chaque flux possible, on multiplie son montant actualisé par sa probabilité.
 
-Voici le calcul à la main le plus simple : une assurance **temporaire de 3 ans** souscrite à 60 ans, qui verse un capital de 100 000 € à la fin de l'année du décès si celui-ci a lieu dans les 3 ans, avec les probabilités arrondies $q_{60}=0{,}013$, $q_{61}=0{,}014$, $q_{62}=0{,}015$ et $i=2\,\%$. Il y a trois façons de payer : décéder à 60, à 61 ou à 62 ans. Les probabilités de ces trois événements sont $q_{60}$, $p_{60}q_{61}$ et $p_{60}p_{61}q_{62}$ (il faut survivre jusqu'à l'année de décès), et les capitaux sont versés respectivement dans 1, 2 et 3 ans :
+Voici le calcul à la main le plus simple : une assurance **temporaire de 3 ans** souscrite à 60 ans, qui verse un capital de 100 000 \$ à la fin de l'année du décès si celui-ci a lieu dans les 3 ans, avec les probabilités arrondies $q_{60}=0{,}013$, $q_{61}=0{,}014$, $q_{62}=0{,}015$ et $i=2\,\%$. Il y a trois façons de payer : décéder à 60, à 61 ou à 62 ans. Les probabilités de ces trois événements sont $q_{60}$, $p_{60}q_{61}$ et $p_{60}p_{61}q_{62}$ (il faut survivre jusqu'à l'année de décès), et les capitaux sont versés respectivement dans 1, 2 et 3 ans :
 
 $$
 A^{1}_{60:\overline{3}|} = v\,q_{60} + v^2\,p_{60}q_{61} + v^3\,p_{60}p_{61}q_{62}
 = 0{,}012745 + 0{,}013281 + 0{,}013756 = 0{,}039782 .
 $$
 
-Le capital de 100 000 € a donc une valeur actuarielle de **3 978,2 €** : c'est la **prime unique pure** de ce contrat, la somme qui, versée aujourd'hui, suffirait à payer en moyenne les sinistres. Si le client préfère payer chaque année, d'avance et tant qu'il est en vie, on calcule d'abord la valeur actuelle d'une **rente temporaire** de 1 € par an payée en début d'année tant que l'assuré vit :
+Le capital de 100 000 \$ a donc une valeur actuarielle de **3 978,2 \$** : c'est la **prime unique pure** de ce contrat, la somme qui, versée aujourd'hui, suffirait à payer en moyenne les sinistres. Si le client préfère payer chaque année, d'avance et tant qu'il est en vie, on calcule d'abord la valeur actuelle d'une **rente temporaire** de 1 \$ par an payée en début d'année tant que l'assuré vit :
 
 $$
 \ddot a_{60:\overline{3}|} = 1 + v\,p_{60} + v^2\,p_{60}p_{61} = 1 + 0{,}96765 + 0{,}93539 = 2{,}90304 .
 $$
 
-La prime annuelle $P$ doit vérifier l'**équivalence** « valeur actuelle des primes = valeur actuelle des prestations », soit $P\times 2{,}90304 = 3\,978{,}2$ et $P = 3\,978{,}2/2{,}90304 = $ **1 370,4 € par an**. Le calcul est vérifié en code caché. C'est tout le principe : le reste de la section l'applique à des horizons plus longs en remplaçant les trois probabilités à la main par la table.
+La prime annuelle $P$ doit vérifier l'**équivalence** « valeur actuelle des primes = valeur actuelle des prestations », soit $P\times 2{,}90304 = 3\,978{,}2$ et $P = 3\,978{,}2/2{,}90304 = $ **1 370,4 \$ par an**. Le calcul est vérifié en code caché. C'est tout le principe : le reste de la section l'applique à des horizons plus longs en remplaçant les trois probabilités à la main par la table.
 
 > 💡 **Intuition.** Une prime est un **prix moyen**, calculé comme si l'on connaissait les probabilités. Chaque client individuel paiera plus ou moins que son coût réel ; c'est la mutualisation (loi des grands nombres) qui rend l'opération soutenable pour l'assureur. Ce que la loi des grands nombres ne résout pas, c'est l'erreur sur les probabilités elles-mêmes (section 5.3.4).
 
@@ -61,7 +61,7 @@ La prime annuelle $P$ doit vérifier l'**équivalence** « valeur actuelle des p
 
 ### 5.2.2 Capital décès et rente viagère
 
-Étendons le calcul de la section précédente à toute la vie de l'assuré. Notons ${}_kp_x$ la probabilité de survivre $k$ ans depuis l'âge $x$ ; le capital de 1 € payé à la fin de l'année du décès (**assurance vie entière**) et la rente de 1 € par an payée d'avance tant que l'assuré vit (**rente viagère**) ont pour valeurs actuarielles
+Étendons le calcul de la section précédente à toute la vie de l'assuré. Notons ${}_kp_x$ la probabilité de survivre $k$ ans depuis l'âge $x$ ; le capital de 1 \$ payé à la fin de l'année du décès (**assurance vie entière**) et la rente de 1 \$ par an payée d'avance tant que l'assuré vit (**rente viagère**) ont pour valeurs actuarielles
 
 $$
 A_x = \sum_{k\ge 0} v^{k+1}\; {}_kp_x\, q_{x+k},
@@ -92,7 +92,7 @@ for x in (30, 40, 50, 60, 65):
     print(f"âge {x}:  A_x = {A[x]:.4f}   ä_x = {a[x]:.3f}   1 - d·ä_x = {1 - D_ * a[x]:.4f}")
 ```
 
-Pour 65 ans, un capital de 1 € payé au décès vaut aujourd'hui {{A65}} € et une rente de 1 € par an payée d'avance vaut {{a65}} € : autrement dit, la rente vaut environ douze ans et demi de versements, une fois actualisée et pondérée par la survie. La dernière colonne, calculée à partir de la rente, **retrouve** $A_x$ à l'arrondi près (l'écart est inférieur à $10^{-10}$ sur tous les âges : c'est l'identité démontrée ci-dessus).
+Pour 65 ans, un capital de 1 \$ payé au décès vaut aujourd'hui {{A65}} \$ et une rente de 1 \$ par an payée d'avance vaut {{a65}} \$ : autrement dit, la rente vaut environ douze ans et demi de versements, une fois actualisée et pondérée par la survie. La dernière colonne, calculée à partir de la rente, **retrouve** $A_x$ à l'arrondi près (l'écart est inférieur à $10^{-10}$ sur tous les âges : c'est l'identité démontrée ci-dessus).
 
 Les deux quantités évoluent en sens inverse avec l'âge : plus on est âgé, plus le capital décès est proche de 1 (le décès est proche) et moins la rente vaut cher (il reste peu d'années à payer). La figure montre ces deux courbes pour les deux sexes ; l'écart entre hommes et femmes est celui de leurs tables : la rente d'un homme de 65 ans coûte moins cher que celle d'une femme, son capital décès davantage.
 
@@ -100,18 +100,18 @@ Les deux quantités évoluent en sens inverse avec l'âge : plus on est âgé, p
 fig, ax = plt.subplots(1, 2, figsize=(9.4, 3.8))
 xs = np.arange(20, 100)
 ax[0].plot(xs, AF[xs], color=BLEU, lw=1.8, label="femmes"); ax[0].plot(xs, AM[xs], color=ORANGE, lw=1.8, label="hommes")
-ax[0].set_xlabel("âge"); ax[0].set_ylabel("capital décès $A_x$ (pour 1 €)")
+ax[0].set_xlabel("âge"); ax[0].set_ylabel("capital décès $A_x$ (pour 1 \\$)")
 ax[0].legend(frameon=False, fontsize=9, loc="lower right")
 ax[1].plot(xs, aF[xs], color=BLEU, lw=1.8); ax[1].plot(xs, aM[xs], color=ORANGE, lw=1.8)
-ax[1].set_xlabel("âge"); ax[1].set_ylabel("rente viagère $\\ddot a_x$ (pour 1 € par an)")
+ax[1].set_xlabel("âge"); ax[1].set_ylabel("rente viagère $\\ddot a_x$ (pour 1 \\$ par an)")
 fig.tight_layout(); fig.savefig("figures/ch05-valeurs-actuarielles.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 NUM("a65M", round(aM[65], 3)); NUM("A65M", round(AM[65], 4))
 assert aM[65] < aF[65] and AM[65] > AF[65]
 ```
 
-![Valeur actuarielle d'un capital décès de 1 € (à gauche) et d'une rente viagère d'1 € par an payée d'avance (à droite), selon l'âge, à 2 % et avec la table de 2019 : femmes en bleu, hommes en orange. Données simulées.](figures/ch05-valeurs-actuarielles.png)
+![Valeur actuarielle d'un capital décès de 1 \$ (à gauche) et d'une rente viagère de 1 \$ par an payée d'avance (à droite), selon l'âge, à 2 % et avec la table de 2019 : femmes en bleu, hommes en orange. Données simulées.](figures/ch05-valeurs-actuarielles.png)
 
-À 65 ans, la rente d'une femme vaut {{a65}} et celle d'un homme {{a65M}} (pour 1 € par an) ; le capital décès vaut {{A65}} pour une femme et {{A65M}} pour un homme.
+À 65 ans, la rente d'une femme vaut {{a65}} et celle d'un homme {{a65M}} (pour 1 \$ par an) ; le capital décès vaut {{A65}} pour une femme et {{A65M}} pour un homme.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 5 : application 5.4, exercice 5.6.
 
@@ -132,20 +132,23 @@ $$
 
 La prime ainsi obtenue est la **prime pure** : elle couvre le coût moyen de la mortalité, rien d'autre. La **prime commerciale** y ajoute les chargements (frais d'acquisition, de gestion, marge de sécurité et de profit), souvent exprimés en pourcentage de la prime ou du capital.
 
-Le tableau suivant donne, pour 1 000 € de capital, la prime pure annuelle d'une temporaire de 20 ans et d'une vie entière, aux âges 30, 40, 50 et 60 ans, pour les deux sexes (table de population de 2019, $i=2\,\%$).
+Le tableau suivant donne, pour 1 000 \$ de capital, la prime pure annuelle d'une temporaire de 20 ans et d'une vie entière, aux âges 30, 40, 50 et 60 ans, pour les deux sexes (table de population de 2019, $i=2\,\%$).
 
 ```python hide-code
 lignes = []
 for x in (30, 40, 50, 60):
     lignes.append((x, prime_mille(qF19, x, 20), prime_mille(qM19, x, 20), prime_mille(qF19, x), prime_mille(qM19, x)))
 print(pd.DataFrame(lignes, columns=["âge", "temp. 20 ans F", "temp. 20 ans H", "vie entière F", "vie entière H"]).round(2).to_string(index=False))
+```
+
+```python hide
 NUM("p30", round(prime_mille(qF19, 30, 20), 3)); NUM("p60", round(prime_mille(qF19, 60, 20), 3))
 NUM("pv40", round(prime_mille(qF19, 40), 3)); NUM("pv60", round(prime_mille(qF19, 60), 3))
 NUM("rat_p60_p30", round(prime_mille(qF19, 60, 20) / prime_mille(qF19, 30, 20), 1))
 NUM("ratio_hf60", round(prime_mille(qM19, 60, 20) / prime_mille(qF19, 60, 20), 2))
 ```
 
-La lecture est instructive. La temporaire de 20 ans coûte {{p30:.2f}} € par an pour 1 000 € à 30 ans et {{p60:.2f}} € à 60 ans : **{{rat_p60_p30:.0f}} fois plus**, parce que la mortalité croît exponentiellement. La vie entière, qui paie certainement un jour, est bien plus chère à 30 ans que la temporaire (puisque la prime finance un capital qui sera effectivement versé) mais l'écart se réduit avec l'âge. Les hommes paient plus que les femmes : à 60 ans, la prime de la temporaire est {{ratio_hf60:.2f}} fois celle d'une femme.
+La lecture est instructive. La temporaire de 20 ans coûte {{p30:.2f}} \$ par an pour 1 000 \$ à 30 ans et {{p60:.2f}} \$ à 60 ans : **{{rat_p60_p30:.0f}} fois plus**, parce que la mortalité croît exponentiellement. La vie entière, qui paie certainement un jour, est bien plus chère à 30 ans que la temporaire (puisque la prime finance un capital qui sera effectivement versé) mais l'écart relatif se réduit avec l'âge. Les hommes paient plus que les femmes : à 60 ans, la prime de la temporaire est {{ratio_hf60:.2f}} fois celle d'une femme.
 
 > ⚠️ **Tarifer selon le sexe : un point réglementaire.** Les chiffres ci-dessus tarifent hommes et femmes différemment parce que **leurs tables diffèrent**. Dans certaines juridictions, l'usage du sexe comme critère de tarification est interdit ou encadré : on tarife alors avec une table unique, ce qui déplace un coût entre les deux populations. C'est une question de règle locale, que ce volume ne tranche pas  : vérifiez toujours le droit en vigueur.
 
@@ -156,7 +159,7 @@ La lecture est instructive. La temporaire de 20 ans coûte {{p30:.2f}} € par a
 Avec une prime nivelée, le client paie **trop** au début (puisque la mortalité est encore faible) et **pas assez** à la fin (puisqu'elle est devenue élevée) : l'excédent des premières années est mis de côté pour couvrir le déficit des dernières. Cette réserve, que l'assureur doit constituer et garder à son bilan à tout moment du contrat, est la **provision mathématique**. Par la **méthode prospective**, c'est la différence entre ce qu'il reste à payer à l'assuré et ce qu'il reste à recevoir de lui :
 
 $$
-{}_tV = C\,A^{1}_{x+t:\overline{n-t}|} - P\,\ddot a_{x+t:\overline{n-t}|} \qquad (\text{à l'âge } x+t, \text{ après paiement de la prime } t).
+{}_tV = C\,A^{1}_{x+t:\overline{n-t}|} - P\,\ddot a_{x+t:\overline{n-t}|} \qquad (\text{à l'âge } x+t, \text{ juste avant la prime due en } t).
 $$
 
 Par la **méthode rétrospective**, c'est l'accumulation du passé : les primes encaissées, capitalisées au taux $i$ et à la survie (« tous les assurés qui ont payé sont toujours là »), moins les sinistres payés, capitalisés de même :
@@ -165,9 +168,9 @@ $$
 {}_tV = \frac{1}{{}_tp_x}\left[P\sum_{k=0}^{t-1}(1+i)^{t-k}\,{}_kp_x \;-\; C\sum_{k=0}^{t-1}(1+i)^{t-k-1}\,{}_kp_x\,q_{x+k}\right].
 $$
 
-> 📐 **Les deux méthodes coïncident (esquisse).** Par construction (équivalence), la valeur actuarielle des prestations moins celle des primes, sur toute la durée du contrat, est nulle. Coupons cette durée en deux au temps $t$. La partie future, vue de $t$ pour un assuré encore en vie, vaut ${}_tV$ (c'est la définition prospective). La partie passée, vue de $t$ (capitalisée au taux $i$ et à la survie, c'est-à-dire divisée par ${}_tp_x$), vaut « primes encaissées moins sinistres payés », qui est la définition rétrospective ; comme la somme des deux parties est nulle, les deux expressions sont égales. Elles ne le restent que **si la base technique (table, taux) est la même du début à la fin** : si l'on change de table en cours de contrat, les deux méthodes divergent.
+> 📐 **Les deux méthodes coïncident (esquisse).** Par construction (équivalence), la valeur actuarielle des prestations moins celle des primes, sur toute la durée du contrat, est nulle. Coupons cette durée en deux au temps $t$. La partie future, vue de $t$ pour un assuré encore en vie, vaut ${}_tV$ (c'est la définition prospective). La partie passée, vue de $t$ (capitalisée au taux $i$ et à la survie, c'est-à-dire divisée par ${}_tp_x$), vaut « sinistres payés moins primes encaissées », c'est-à-dire l'opposé de l'expression rétrospective ; comme la somme des deux parties est nulle, les deux expressions sont égales. Elles ne le restent que **si la base technique (table, taux) est la même du début à la fin** : si l'on change de table en cours de contrat, les deux méthodes divergent.
 
-Pour une temporaire de 20 ans souscrite à 40 ans pour un capital de 100 000 €, la prime annuelle pure est de 100 × la prime pour mille, soit environ {{P40:.1f}} €, et la provision suit une courbe en cloche : positive, croissante au début, puis ramenée à zéro à l'échéance (le contrat ne laisse plus rien à payer).
+Pour une temporaire de 20 ans souscrite à 40 ans pour un capital de 100 000 \$, la prime annuelle pure est de 100 × la prime pour mille, soit environ {{P40:.1f}} \$, et la provision suit une courbe en cloche : positive, croissante au début, puis ramenée à zéro à l'échéance (le contrat ne laisse plus rien à payer).
 
 ```python hide
 C_, X_, N_ = 100000.0, 40, 20
@@ -189,14 +192,14 @@ NUM("P40", round(P_, 1)); NUM("p40_mille", round(1000 * A_t / a_t, 2)); t_pic = 
 NUM("ecart_methodes", f"{np.abs(V - V_retro).max():.1e}")
 fig, ax = plt.subplots(figsize=(8.0, 3.8))
 ax.plot(np.arange(N_ + 1), V, color=BLEU, lw=2.0, marker="o", ms=3.5)
-ax.set_xlabel("années écoulées $t$"); ax.set_ylabel("provision mathématique ${}_tV$ (€)")
-ax.set_xticks(range(0, N_ + 1, 5)); ax.text(0.6, V.max() * 0.93, f"maximum : {V.max():,.0f} € à l'année {t_pic}".replace(",", " "), fontsize=9, color=ENCRE2)
+ax.set_xlabel("années écoulées $t$"); ax.set_ylabel("provision mathématique ${}_tV$ (\\$)")
+ax.set_xticks(range(0, N_ + 1, 5)); ax.text(0.6, V.max() * 0.93, f"maximum : {V.max():,.0f} $ à l'année {t_pic}".replace(",", " "), fontsize=9, color=ENCRE2)
 fig.savefig("figures/ch05-provision.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
-![Provision mathématique d'une temporaire de 20 ans souscrite à 40 ans, capital de 100 000 € et prime nivelée pure, en fonction du nombre d'années écoulées (table de 2019, i = 2 %).](figures/ch05-provision.png)
+![Provision mathématique d'une temporaire de 20 ans souscrite à 40 ans, capital de 100 000 \$ et prime nivelée pure, en fonction du nombre d'années écoulées (table de 2019, i = 2 %).](figures/ch05-provision.png)
 
-La provision atteint {{V_pic:,.0f}} € à l'année {{t_pic}}, soit environ {{V_pic_pct:.1f}} % du capital, puis redescend vers zéro. Ce n'est pas un détail comptable : c'est de l'argent qui, **à chaque instant**, appartient en pratique aux assurés et que l'assureur doit pouvoir représenter par des actifs (chapitre 7 sur l'adossement des actifs). Le code caché vérifie que les deux méthodes donnent les mêmes valeurs (écart maximal de l'ordre de {{ecart_methodes}}), que la provision est nulle au début et à la fin, et que la **récurrence de Thiele** en temps discret, $(\,{}_tV+P)(1+i) = q_{x+t}\,C + p_{x+t}\,{}_{t+1}V$, est satisfaite à chaque pas : « ce que je détiens en début d'année, plus la prime, capitalisé, paie le sinistre éventuel et finance la provision de l'année suivante pour les survivants ».
+La provision atteint {{V_pic:,.0f}} \$ à l'année {{t_pic}}, soit environ {{V_pic_pct:.1f}} % du capital, puis redescend vers zéro. Ce n'est pas un détail comptable : c'est de l'argent qui, **à chaque instant**, appartient en pratique aux assurés et que l'assureur doit pouvoir représenter par des actifs (chapitre 7 sur l'adossement des actifs). Le code caché vérifie que les deux méthodes donnent les mêmes valeurs (écart maximal de l'ordre de {{ecart_methodes}}), que la provision est nulle au début et à la fin, et que la **récurrence de Thiele** en temps discret, $(\,{}_tV+P)(1+i) = q_{x+t}\,C + p_{x+t}\,{}_{t+1}V$, est satisfaite à chaque pas : « ce que je détiens en début d'année, plus la prime, capitalisé, paie le sinistre éventuel et finance la provision de l'année suivante pour les survivants ».
 
 > 🧭 **Pour aller plus loin : Thiele en temps continu.** En temps continu, la même relation devient l'équation différentielle de Thiele, $\dfrac{d\,{}_tV}{dt} = \delta\,{}_tV + P - \mu_{x+t}\,\big(C - {}_tV\big)$ : la provision croît par les intérêts et les primes et décroît du **capital sous risque** $C - {}_tV$ multiplié par l'intensité de décès. Sa lecture, « la provision est financée par l'écart entre prime et coût du risque », est utile pour comprendre les contrats d'épargne, que nous ne traitons pas.
 
@@ -210,15 +213,18 @@ Une prime ou une provision dépend de deux hypothèses **qui vieillissent**. Mes
 
 ```python hide-code
 def contrat(q, i=I):
-    """(prime annuelle pour 1 000 € d'une temporaire 20 ans à 40 ans ; coût d'une rente de 1 000 €/an à 65 ans)"""
+    """(prime annuelle pour 1 000 $ d'une temporaire 20 ans à 40 ans ; coût d'une rente de 1 000 $/an à 65 ans)"""
     At, at = temporaire(q, i, 40, 20)
     return 1000 * At / at, 1000 * valeurs(q, i)[1][65]
 res = pd.DataFrame({"table 1980": contrat(qF80), "table 2019": contrat(qF19), "assurés (0,75 × 2019)": contrat(qFass)},
                    index=["prime temporaire", "coût de la rente"]).T
-res.columns = ["temporaire 20 ans à 40 ans : prime annuelle pour 1 000 €", "rente viagère à 65 ans : coût de 1 000 €/an"]
-print(res.round(1).rename(columns=lambda c: c.split(" : ")[0] + " (€)" if "temporaire" in c else "rente à 65 ans (€)").to_string())
+res.columns = ["temporaire 20 ans à 40 ans : prime annuelle pour 1 000 $", "rente viagère à 65 ans : coût de 1 000 $/an"]
+print(res.round(1).rename(columns=lambda c: c.split(" : ")[0] + " ($)" if "temporaire" in c else "rente à 65 ans ($)").to_string())
+```
+
+```python hide
 r80, r19, ra = contrat(qF80), contrat(qF19), contrat(qFass)
-NUM("var_temp_abs", round(100 * (1 - r19[0] / r80[0]))); NUM("var_rente", round(100 * (r19[1] / r80[1] - 1), 1))
+NUM("var_temp_abs", round(100 * (1 - r19[0] / r80[0]))); NUM("var_rente", round(100 * (r19[1] / r80[1] - 1), 1)); NUM("sous_est_rente", round(100 * (1 - r80[1] / r19[1]), 1))
 NUM("var_temp_ass_abs", round(100 * (1 - ra[0] / r19[0]))); NUM("var_rente_ass", round(100 * (ra[1] / r19[1] - 1), 1))
 assert r19[0] < r80[0] and r19[1] > r80[1] and ra[0] < r19[0] and ra[1] > r19[1]
 for ii in (0.01, 0.02, 0.03):
@@ -230,11 +236,11 @@ NUM("sens_rente", round(100 * (1 - c3[1] / c1[1]))); NUM("sens_temp", round(100 
 NUM("V_pic_pct", round(100 * V.max() / C_, 1))
 ```
 
-Le tableau se lit en deux temps. **D'une table à l'autre**, les deux contrats bougent dans **des sens opposés**. Entre 1980 et 2019 la mortalité a baissé : la temporaire est devenue moins chère de {{var_temp_abs:.0f}} %, tandis que la rente coûte {{var_rente:.1f}} % de plus, parce qu'elle sera servie plus longtemps. Utiliser la table de 1980 pour tarifer une rente en 2019 aurait donc **sous-estimé** son coût de {{var_rente:.1f}} % : c'est le risque de longévité en une phrase.
+Le tableau se lit en deux temps. **D'une table à l'autre**, les deux contrats bougent dans **des sens opposés**. Entre 1980 et 2019 la mortalité a baissé : la temporaire est devenue moins chère de {{var_temp_abs:.0f}} %, tandis que la rente coûte {{var_rente:.1f}} % de plus, parce qu'elle sera servie plus longtemps. Utiliser la table de 1980 pour tarifer une rente en 2019 aurait donc **sous-estimé** son coût de {{sous_est_rente:.1f}} % (1 705 \$ manquants sur 12 653 \$) : c'est le risque de longévité en une phrase.
 
 **De la population aux assurés**, le passage à la mortalité des assurés en cas de décès (0,75 × la table de 2019, section 5.1.5) fait baisser la prime de la temporaire de {{var_temp_ass_abs:.0f}} % et fait **monter** le coût de la rente de {{var_rente_ass:.1f}} % : le même contrôle de sélection qui rend l'assurance décès moins chère rend les rentes plus chères. C'est pourquoi les assureurs utilisent des tables **distinctes** pour les deux types de contrats, et pourquoi la sélection médicale n'a pas de sens pour les rentes (on y observe plutôt l'inverse : les clients qui se savent en bonne santé achètent des rentes).
 
-**Le taux technique** agit autrement, parce que les flux sont éloignés. Quand il passe de 1 % à 2 % puis à 3 %, le coût d'une rente de 1 000 € par an à 65 ans passe de {{rente_i1:,.0f}} € à {{rente_i2:,.0f}} € puis à {{rente_i3:,.0f}} €, et la prime annuelle pour mille de la temporaire de {{temp_i1:.2f}} € à {{temp_i2:.2f}} € puis à {{temp_i3:.2f}} €. Entre 1 % et 3 %, la rente baisse de {{sens_rente}} % et la temporaire de {{sens_temp}} % : **plus le flux est lointain, plus l'actualisation compte**.
+**Le taux technique** agit autrement, parce que les flux sont éloignés. Quand il passe de 1 % à 2 % puis à 3 %, le coût d'une rente de 1 000 \$ par an à 65 ans passe de {{rente_i1:,.0f}} \$ à {{rente_i2:,.0f}} \$ puis à {{rente_i3:,.0f}} \$, et la prime annuelle pour mille de la temporaire de {{temp_i1:.2f}} \$ à {{temp_i2:.2f}} \$ puis à {{temp_i3:.2f}} \$. Entre 1 % et 3 %, la rente baisse de {{sens_rente}} % et la temporaire de {{sens_temp}} % : **plus le flux est lointain, plus l'actualisation compte**.
 
 > 🧪 **Un couvert naturel.** Une mutuelle qui détient à la fois des contrats de décès et des rentes bénéficie d'une couverture partielle : si la mortalité baisse plus vite que prévu, elle perd sur les rentes et gagne sur les décès. La couverture reste imparfaite, parce que les âges et les montants ne correspondent pas. Les chapitres 6 (réassurance) et 7 (actif-passif) abordent la gestion d'un tel équilibre.
 

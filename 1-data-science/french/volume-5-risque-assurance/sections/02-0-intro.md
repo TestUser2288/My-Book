@@ -25,7 +25,7 @@ Les sections 2.4 à 2.6 sont **facultatives** : elles approfondissent sans condi
 > - `triangle_rc.csv`, `triangle_dommages.csv`, `triangle_choc.csv` : trois triangles de paiements (dix années de survenance), avec leurs fichiers `*_verite.csv` qui contiennent les paiements **futurs** réels.
 > - `sante_assures.csv` : 39 112 lignes *assuré-année* avec les coûts par poste (section 2.6).
 
-Nous suivrons une règle simple pour la tarification : **on estime sur 2022 et 2023, on juge sur 2024**. Les montants sont **revalorisés en euros de 2024** quand on compare des années entre elles (l'inflation des coûts est de l'ordre de 4 % par an).
+Nous suivrons une règle simple pour la tarification : **on estime sur 2022 et 2023, on juge sur 2024**. Les montants sont **revalorisés en dollars de 2024** quand on compare des années entre elles (l'inflation des coûts est de l'ordre de 4 % par an).
 
 ```python hide
 import os, sys, warnings
@@ -52,7 +52,7 @@ def NUM(cle, valeur):
 pol, sin = charger_polices()
 INFL = 1.04
 sin = sin.merge(pol[["id_police", "puissance", "zone", "classe_age"]], on="id_police")
-sin["rev"] = sin["montant"] * INFL ** (2024 - sin["annee"])      # montants en euros de 2024
+sin["rev"] = sin["montant"] * INFL ** (2024 - sin["annee"])      # montants en dollars de 2024
 sante = pd.read_csv("donnees/sante_assures.csv")
 NUM("n_pol", len(pol)); NUM("n_sin", len(sin)); NUM("n_sante", len(sante))
 ```

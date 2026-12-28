@@ -9,7 +9,7 @@ $$\pi(x)=\underbrace{E[N\mid x]}_{\text{fréquence}}\times\underbrace{E[X\mid x]
 
 **Un exemple à la main.** Deux segments d'exposition égale.
 
-| Segment | Fréquence annuelle | Sévérité moyenne (€) | Prime pure (€) |
+| Segment | Fréquence annuelle | Sévérité moyenne (\$) | Prime pure (\$) |
 |---|---|---|---|
 | Jeunes conducteurs | 10 % | 2 500 | $0{,}10\times2\,500=250$ |
 | Autres conducteurs | 5 % | 2 400 | $0{,}05\times2\,400=120$ |
@@ -21,7 +21,7 @@ Le segment des jeunes coûte plus du double, **presque entièrement à cause de 
 ### 2.2.2 Deux modèles linéaires généralisés, un tarif
 
 ```python hide
-CAP = 100_000                                       # seuil d'écrêtement des sinistres (€)
+CAP = 100_000                                       # seuil d'écrêtement des sinistres ($)
 tr = pol[pol["annee"] <= 2023].copy(); te = pol[pol["annee"] == 2024].copy()
 sin["rev_cap"] = sin["rev"].clip(upper=CAP)
 st = sin[sin["annee"] <= 2023]
@@ -35,7 +35,7 @@ formule = ("nb_sinistres ~ C(classe_age, Treatment('40-49')) + puissance + C(zon
 freq = smf.glm(formule, tr, family=sm.families.Poisson(), offset=np.log(tr["exposition"])).fit()
 ```
 
-Les coefficients, exponentiés, sont des **relativités** : $e^{\beta}=1{,}35$ pour la zone F signifie que, toutes choses égales par ailleurs, un contrat de la zone F produit 35 % de sinistres de plus qu'un contrat de la zone C (référence). Comme la vérité est connue, comparons-les (l'intervalle est à 95 %) :
+Les coefficients, exponentiés, sont des **relativités** : $e^{\beta}=1{,}35$ pour la zone F, par exemple, signifierait que, toutes choses égales par ailleurs, un contrat de la zone F produit 35 % de sinistres de plus qu'un contrat de la zone C (référence). Comme la vérité est connue, comparons-les (l'intervalle est à 95 %) :
 
 ```python hide
 ci = freq.conf_int()
@@ -62,12 +62,12 @@ print(tab_rel.round(3).to_string())
 
 Sur {{rel_total|int}} relativités comparées, {{rel_dans|int}} ont leur valeur programmée dans l'intervalle de confiance à 95 %, ce qui est à peu près ce que l'on attend (une sur vingt peut en sortir par hasard). La plus éloignée est la zone E ({{rel_E|2}} estimé pour {{rel_E_v|2}} programmé). Mais un tarif n'est pas une collection de coefficients : il est **corrélé** (les jeunes conducteurs ont un bonus-malus plus élevé), et les coefficients ne se lisent qu'ensemble.
 
-**La sévérité.** Les sinistres matériels et corporels n'ont pas les mêmes facteurs : on les sépare. Pour les **matériels**, un GLM Gamma à lien logarithmique ; pour les **corporels**, trop peu nombreux ({{n_cor_tr|int}} sur 2022-2023) et trop dispersés pour se laisser segmenter, on retient une moyenne unique après écrêtement à 100 000 €. La **sévérité moyenne** d'un contrat est alors le mélange
+**La sévérité.** Les sinistres matériels et corporels n'ont pas les mêmes facteurs : on les sépare. Pour les **matériels**, un GLM Gamma à lien logarithmique ; pour les **corporels**, trop peu nombreux ({{n_cor_tr|int}} sur 2022-2023) et trop dispersés pour se laisser segmenter, on retient une moyenne unique après écrêtement à 100 000 \$. La **sévérité moyenne** d'un contrat est alors le mélange
 $$E[X\mid x]=(1-q)\,\mu_{\text{mat}}(x)+q\,m_{\text{cor}},$$
-où $q={{q_cor|pc1}}$ % est la part de sinistres corporels et $m_{\text{cor}}={{m_cor|int}}$ € leur moyenne écrêtée. À cela s'ajoute la **charge pour gros sinistres** de la section 2.1.5 : {{charge|int}} € par année d'exposition, la même pour tous.
+où $q={{q_cor|pc1}}$ % est la part de sinistres corporels et $m_{\text{cor}}={{m_cor|int}}$ \$ leur moyenne écrêtée. À cela s'ajoute la **charge pour gros sinistres** de la section 2.1.5 : {{charge|int}} \$ par année d'exposition, la même pour tous.
 
 ```python
-mat_tr = st[st["type"] == "materiel"]                     # sinistres matériels de 2022-2023, en euros de 2024
+mat_tr = st[st["type"] == "materiel"]                     # sinistres matériels de 2022-2023, en dollars de 2024
 sev = smf.glm("rev ~ puissance + C(zone, Treatment('Zone C'))", mat_tr,
               family=sm.families.Gamma(sm.families.links.Log())).fit(scale="X2")
 ```
@@ -88,7 +88,7 @@ NUM("pp_q05", te["pp"].quantile(0.05)); NUM("pp_q95", te["pp"].quantile(0.95))
 
 Pour la puissance, le coefficient de sévérité estimé est {{sev_puiss|3}} par niveau (0,05 programmé), et les relativités de zone de la sévérité sont, pour les zones chères, **plus faibles** que celles de la fréquence : la zone agit surtout sur la probabilité d'avoir un sinistre, moins sur son coût.
 
-Sur les contrats de 2024, la prime pure annuelle prédite vaut {{pp_moy|int}} € en moyenne. Elle va de {{pp_q05|int}} € (5ᵉ centile) à {{pp_q95|int}} € (95ᵉ centile), un rapport de {{rapport_q|1}} entre les 5 % de contrats les moins chers et les 5 % les plus chers.
+Sur les contrats de 2024, la prime pure annuelle prédite vaut {{pp_moy|int}} \$ en moyenne. Elle va de {{pp_q05|int}} \$ (5ᵉ centile) à {{pp_q95|int}} \$ (95ᵉ centile), un rapport de {{rapport_q|1}} entre les 5 % de contrats les moins chers et les 5 % les plus chers.
 
 ```python hide
 NUM("rapport_q", te["pp"].quantile(0.95) / te["pp"].quantile(0.05))
@@ -123,7 +123,7 @@ Les deux approches sont des **modèles différents du même objet** : l'une déc
 
 La prime pure ne paie que les sinistres. Le prix demandé doit aussi couvrir des **frais fixes par contrat** $F$ (gestion, souscription), des **frais proportionnels au prix** (commissions de distribution, taxes, fraction $\tau$ de la prime) et une **marge** pour risque et profit ($m$, aussi proportionnelle). Le prix commercial $P$ vérifie
 $$P=\pi+F+\tau P+mP\quad\Longrightarrow\quad P=\frac{\pi+F}{1-\tau-m}.$$
-Avec une prime pure moyenne $\pi={{pp_moy|int}}$ €, des frais fixes de 45 €, 12 % de commissions et taxes et 4 % de marge, le prix moyen est $P=({{pp_moy|int}}+45)/(1-0{,}16)\approx{{p_comm|int}}$ €. Le **ratio sinistres sur primes** attendu est alors $\pi/P\approx{{ratio_sp|pc0}}$ % ; le reste paie les frais et la marge. Un tarif dont ce ratio dérive à la hausse, d'année en année, est un tarif en difficulté, même si le résultat reste positif.
+Avec une prime pure moyenne $\pi={{pp_moy|1m}}$ \$, des frais fixes de 45 \$, 12 % de commissions et taxes et 4 % de marge, le prix moyen est $P=({{pp_moy|1m}}+45)/(1-0{,}16)\approx{{p_comm|int}}$ \$. Le **ratio sinistres sur primes** attendu est alors $\pi/P\approx{{ratio_sp|pc0}}$ % ; le reste paie les frais et la marge. Un tarif dont ce ratio dérive à la hausse, d'année en année, est un tarif en difficulté, même si le résultat reste positif.
 
 ```python hide
 pm = (te["pp"] * te["exposition"]).sum() / te["exposition"].sum()
@@ -136,8 +136,8 @@ profils["sev"] = (1 - q_cor) * sev.predict(profils) + q_cor * m_cor
 profils["pur"] = profils["lam"] * profils["sev"] + charge
 profils["commercial"] = (profils["pur"] + 45) / (1 - 0.16)
 tab_pf = pd.DataFrame({"profil": ["jeune, zone F, puissante", "45 ans, zone C, standard", "72 ans, zone A, hybride"],
-                       "fréquence": profils["lam"].round(3), "sévérité (€)": profils["sev"].round(0),
-                       "prime pure (€)": profils["pur"].round(0), "prix (€)": (5 * np.round(profils["commercial"] / 5)).astype(int)})
+                       "fréquence": profils["lam"].round(3), "sévérité ($)": profils["sev"].round(0),
+                       "prime pure ($)": profils["pur"].round(0), "prix ($)": (5 * np.round(profils["commercial"] / 5)).astype(int)})
 NUM("prix_jeune", profils.loc[0, "commercial"]); NUM("prix_senior", profils.loc[2, "commercial"])
 ```
 
@@ -147,7 +147,7 @@ Voici trois profils, du plus risqué au moins risqué, tarifés avec les deux mo
 print(tab_pf.to_string(index=False))
 ```
 
-Le prix du jeune conducteur est de {{prix_jeune|int}} €, celui du conducteur de 72 ans en zone A de {{prix_senior|int}} € : un rapport de {{rapport_prix|1}}. Ce rapport est **la somme de plusieurs relativités multipliées** : il est l'objet de toutes les discussions commerciales.
+Le prix du jeune conducteur est de {{prix_jeune|int}} \$, celui du conducteur de 72 ans en zone A de {{prix_senior|int}} \$ (avant arrondi) : un rapport de {{rapport_prix|1}}. Ce rapport vient du **produit de plusieurs relativités** : il est l'objet de toutes les discussions commerciales.
 
 ```python hide
 NUM("rapport_prix", profils.loc[0, "commercial"] / profils.loc[2, "commercial"])
@@ -163,7 +163,7 @@ part_jeunes = float((te["exposition"][te["classe_age"] == "18-24"]).sum() / te["
 NUM("rel_j", rel_j); NUM("reb", reb - 1); NUM("g_plein", g_plein); NUM("g_cap", g_cap); NUM("part_jeunes", part_jeunes)
 ```
 
-**La structure du tarif.** Un tarif commercial n'est pas la sortie brute du modèle : on **arrondit** (au pas de 5 €), on **lisse** les relativités pour qu'elles soient monotones et lisibles, on **plafonne** certaines (un jeune conducteur ne paiera pas officiellement 1,9 fois un conducteur de référence si le marché ne le supporte pas) et l'on **rééquilibre** pour conserver la prime moyenne. Chaque contrainte a un coût, souvent ailleurs que là où on le cherche. Par exemple, plafonner à 1,5 la relativité des 18-24 ans (estimée à {{rel_j|2}}) laisse le pouvoir de classement presque intact (le Gini de tarification passe de {{g_plein|3}} à {{g_cap|3}}), mais oblige à relever tous les autres prix de {{reb|pc1}} % pour garder le même chiffre d'affaires. Cette classe ne représente que {{part_jeunes|pc0}} % de l'exposition : les autres conducteurs **subventionnent** les jeunes. C'est un choix commercial légitime, mais c'est un **choix**, dont le prix est mesurable, et qui expose à l'antisélection (section 2.2.6) : un concurrent qui ne plafonne pas attirera les conducteurs de 45 ans surfacturés.
+**La structure du tarif.** Un tarif commercial n'est pas la sortie brute du modèle : on **arrondit** (au pas de 5 \$), on **lisse** les relativités pour qu'elles soient monotones et lisibles, on **plafonne** certaines (un jeune conducteur ne paiera pas officiellement 1,9 fois un conducteur de référence si le marché ne le supporte pas) et l'on **rééquilibre** pour conserver la prime moyenne. Chaque contrainte a un coût, souvent ailleurs que là où on le cherche. Par exemple, plafonner à 1,5 la relativité des 18-24 ans (estimée à {{rel_j|2}}) laisse le pouvoir de classement presque intact (le Gini de tarification passe de {{g_plein|3}} à {{g_cap|3}}), mais oblige à relever tous les prix de {{reb|pc1}} % pour garder le même chiffre d'affaires. Cette classe ne représente que {{part_jeunes|pc0}} % de l'exposition : les autres conducteurs **subventionnent** les jeunes. C'est un choix commercial légitime, mais c'est un **choix**, dont le prix est mesurable, et qui expose à l'antisélection (section 2.2.6) : un concurrent qui ne plafonne pas attirera les conducteurs de 45 ans surfacturés.
 
 ### 2.2.5 Valider un tarif hors période
 
@@ -207,24 +207,24 @@ idx = np.arange(len(ld)); w = 0.38
 ax[1].bar(idx - w / 2, ld["predit"], w, color=BLEU, label="coût prédit (écrêté)")
 ax[1].bar(idx + w / 2, ld["observe"], w, color=ORANGE, label="coût observé (écrêté)")
 ax[1].set_xticks(idx); ax[1].set_xticklabels([str(i + 1) for i in idx]); ax[1].set_xlabel("dixième de l'exposition (1 = le moins cher)")
-ax[1].set_ylabel("€ par année d'exposition"); ax[1].set_title("Prédit et observé par dixième"); ax[1].legend(frameon=False, fontsize=8, loc="upper left")
+ax[1].set_ylabel("$ par année d'exposition"); ax[1].set_title("Prédit et observé par dixième"); ax[1].legend(frameon=False, fontsize=8, loc="upper left")
 fig.tight_layout(); fig.savefig("figures/ch02-lorenz.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 obs_cap = y24.sum() / e24.sum(); pred_cap = (te["lam"].values * te["sev"].values * e24).sum() / e24.sum()
 obs_exc = (c24_tot["cout"].sum() - c24["cout"].sum()) / e24.sum()
 NUM("obs_cap", obs_cap); NUM("pred_cap", pred_cap); NUM("obs_exc", obs_exc); NUM("rap_cap", obs_cap / pred_cap); NUM("ecart_cap", 1 - obs_cap / pred_cap)
 ```
 
-![À gauche : courbes de Lorenz ordonnées de quatre tarifs sur 2024 (plus la courbe est basse, mieux le tarif classe les contrats). À droite : coût écrêté prédit et observé par dixième d'exposition, pour le tarif complet.](figures/ch02-lorenz.png)
+![À gauche : courbes de Lorenz ordonnées de trois tarifs sur 2024 (plus la courbe est basse, mieux le tarif classe les contrats). À droite : coût écrêté prédit et observé par dixième d'exposition, pour le tarif complet.](figures/ch02-lorenz.png)
 
-Les indices de Gini de 2024 sont de {{g_plat|2}} pour le tarif plat, {{g_ss|2}} pour le tarif sous-segmenté (sans âge ni zone), {{g_complet|2}} pour le tarif complet et {{g_tw|2}} pour le Tweedie. Mais **un Gini est une statistique bruitée**, et c'est le point que l'on oublie le plus souvent : un tarif **aléatoire** a un Gini de zéro *en moyenne*, avec un écart-type de {{g_alea_sd|3}} d'un tirage à l'autre sur ces 37 000 contrats. La différence entre le tarif complet et le tarif plat est de {{dg|2}}, avec un intervalle de confiance à 95 % de {{dg_bas|2}} à {{dg_haut|2}} (rééchantillonnage des contrats) : elle est **réelle**. Entre le tarif complet et le Tweedie, en revanche, la différence est inférieure au bruit : on ne peut pas les départager sur une seule année.
+Les indices de Gini de 2024 sont de {{g_plat|2}} pour le tarif plat, {{g_ss|2}} pour le tarif sous-segmenté (sans âge ni zone), {{g_complet|2}} pour le tarif complet et {{g_tw|2}} pour le Tweedie. Mais **un Gini est une statistique bruitée**, et c'est le point que l'on oublie le plus souvent : un tarif **aléatoire** a un Gini de zéro *en moyenne*, avec un écart-type de {{g_alea_sd|3}} d'un tirage à l'autre sur ces 37 000 contrats. La différence entre le tarif complet et le tarif plat est de 0,16 ({{dg|2}} en moyenne sur les rééchantillons), avec un intervalle de confiance à 95 % de {{dg_bas|2}} à {{dg_haut|2}} (rééchantillonnage des contrats) : elle est **réelle**. Entre le tarif complet et le Tweedie, en revanche, la différence est inférieure au bruit : on ne peut pas les départager sur une seule année.
 
-**La lecture par dixièmes.** Le graphique de droite compare, pour chaque dixième de l'exposition, le coût écrêté prédit et le coût observé. Le dixième le moins cher est prédit à {{lift_bas_pred|int}} € par année d'exposition pour {{lift_bas_obs|int}} € observés ; le plus cher à {{lift_haut_pred|int}} € contre {{lift_haut_obs|int}} €. Le **classement** est bon (le coût observé croît à peu près avec le coût prédit). Le **niveau** global est bien calibré sur la partie écrêtée : {{obs_cap|int}} € observés par année d'exposition contre {{pred_cap|int}} € prédits, soit {{ecart_cap|pc0}} % d'écart, dans le bruit d'une année. L'écart se trouve ailleurs : les sinistres de plus de 100 000 € n'ont coûté que {{obs_exc|int}} € par année d'exposition en 2024, pour une charge prévue de {{charge|int}} €. C'est la même année clémente que celle de la section 2.1.6.
+**La lecture par dixièmes.** Le graphique de droite compare, pour chaque dixième de l'exposition, le coût écrêté prédit et le coût observé. Le dixième le moins cher est prédit à {{lift_bas_pred|int}} \$ par année d'exposition pour {{lift_bas_obs|int}} \$ observés ; le plus cher à {{lift_haut_pred|int}} \$ contre {{lift_haut_obs|int}} \$. Le **classement** est bon (le coût observé croît à peu près avec le coût prédit). Le **niveau** global est bien calibré sur la partie écrêtée : {{obs_cap|int}} \$ observés par année d'exposition contre {{pred_cap|int}} \$ prédits, soit {{ecart_cap|pc0}} % d'écart, dans le bruit d'une année. L'écart se trouve ailleurs : la part des sinistres au-delà de 100 000 \$ n'a coûté que {{obs_exc|int}} \$ par année d'exposition en 2024, pour une charge prévue de {{charge|int}} \$. C'est la même année clémente que celle de la section 2.1.6.
 
 > ⚠️ **Une année ne valide pas un tarif.** Avec une seule année de test, la fréquence a une erreur-type d'environ 2 %, et la sévérité de 10 % à 20 % à cause de la queue. Les actuaires valident donc sur plusieurs années glissantes, regardent le **classement** (Gini, dixièmes) plus que le **niveau** (que l'on recale chaque année par un facteur d'ajustement global), et conservent l'historique des écarts entre prévu et observé.
 
 ### 2.2.6 Antisélection : ce que coûte un tarif trop grossier
 
-Pourquoi chercher un tarif plus fin, si le tarif plat « équilibre » en moyenne ? Parce que **le marché est un concurrent** : si un assureur propose un tarif plus fin, il fait payer moins cher les bons risques, qui partent chez lui, et laisse au premier assureur les mauvais risques, avec une prime moyenne devenue insuffisante. C'est l'**antisélection** (le vocabulaire est celui de Akerlof) : la sélection que l'on subit, parce qu'on ne la fait pas.
+Pourquoi chercher un tarif plus fin, si le tarif plat « équilibre » en moyenne ? Parce que **le marché est un concurrent** : si un assureur propose un tarif plus fin, il fait payer moins cher les bons risques, qui partent chez lui, et laisse au premier assureur les mauvais risques, avec une prime moyenne devenue insuffisante. C'est l'**antisélection** (le vocabulaire est celui d'Akerlof) : la sélection que l'on subit, parce qu'on ne la fait pas.
 
 Simulons-la sur 2024. Un concurrent applique le **tarif complet** ; notre mutuelle applique soit un tarif plat, soit le tarif sous-segmenté. **Un assuré reste chez nous si notre prix est inférieur ou égal à celui du concurrent**, et part sinon (c'est une règle extrême : il n'y a ni inertie ni fidélité). Nous mettons la charge des gros sinistres à son niveau prévu pour ne mesurer que l'effet de la segmentation.
 
@@ -253,10 +253,10 @@ Avec le tarif plat, la mutuelle ne conserve que {{as_plat_part|pc0}} % de son ex
 
 ### 2.2.7 Inflation, équité et limites
 
-**La tendance.** On tarife pour l'année *à venir*, avec des données du passé : il faut donc **projeter** la fréquence et la sévérité. L'inflation des coûts, estimée plus haut à {{infl_est|pc1}} % par an (programmée : 4 %), signifie qu'un tarif construit sur 2022-2023 sous-estime 2025 d'environ 2 ans de tendance, soit près de {{decal2|pc0}} % si on ne la corrige pas. D'où la revalorisation systématique des montants et l'ajustement du tarif par un **facteur de tendance** ; pour la fréquence, la tendance se lit aussi sur le temps (ici, stable autour de 6,6 %).
+**La tendance.** On tarife pour l'année *à venir*, avec des données du passé : il faut donc **projeter** la fréquence et la sévérité. L'inflation des coûts, estimée plus haut à {{infl_est|pc1}} % par an (programmée : 4 %), signifie qu'un tarif construit sur 2022-2023 sous-estime 2025 d'environ 2,5 ans de tendance (du milieu de la période d'observation au milieu de 2025), soit près de {{decal2|pc0}} % si on ne la corrige pas. D'où la revalorisation systématique des montants et l'ajustement du tarif par un **facteur de tendance** ; pour la fréquence, la tendance se lit aussi sur le temps (ici, stable autour de 6,6 %).
 
 ```python hide
-NUM("decal2", np.exp(2 * mg.params["I(annee - 2022)"]) - 1)
+NUM("decal2", np.exp(2.5 * mg.params["I(annee - 2022)"]) - 1)
 ```
 
 **L'équité.** Une variable de tarification est **justifiée** quand elle explique le risque, mais elle peut aussi *remplacer* une caractéristique que la loi interdit d'utiliser ou que la société juge inacceptable (dans plusieurs pays, des variables comme le sexe ou certaines origines ne peuvent pas servir au tarif). La **zone** peut ainsi cacher un facteur socio-économique ; l'**âge** est parfois limité par la loi. Deux principes à connaître. D'abord, **retirer la variable ne retire pas la discrimination** si d'autres variables corrélées la reconstituent. Ensuite, la différence de prix doit être **fondée sur une différence de risque démontrable et proportionnée**. Le volume III (section 5.4) donne les outils de mesure ; la décision, elle, relève de la mutuelle, de son régulateur et de la loi. Les règles varient d'un pays à l'autre : ce chapitre ne dit pas ce qui est permis, il dit ce qu'il faut vérifier.

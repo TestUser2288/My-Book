@@ -8,7 +8,7 @@ Une cédante ne réassure pas pour réduire son coût moyen : en moyenne, la ré
 
 **Stabiliser le résultat.** Un exercice où un seul sinistre pèse un quart de la charge annuelle est un exercice imprévisible. Les dirigeants, les adhérents, le régulateur et les agences de notation préfèrent un résultat qui ne dépend pas d'un coup du sort.
 
-**Gagner de la capacité.** Un assureur ne peut accepter un risque de 50 M€ que si une perte totale ne l'anéantit pas. En cédant la part qui dépasse ce qu'il peut porter, il accepte des risques plus gros, donc gagne des clients.
+**Gagner de la capacité.** Un assureur ne peut accepter un risque de 50 M\$ que si une perte totale ne l'anéantit pas. En cédant la part qui dépasse ce qu'il peut porter, il accepte des risques plus gros, donc gagne des clients.
 
 **Économiser du capital.** Le capital réglementaire (section 4.2) et le capital économique dépendent de la queue de la distribution des pertes. Transférer la queue au réassureur réduit le capital immobilisé. Nous mesurerons cela en 6.3.
 
@@ -19,13 +19,13 @@ Le vocabulaire se résume en quelques mots. La **cédante** est l'assureur direc
 Pourquoi la réassurance agit-elle surtout sur les gros sinistres ? Parce que la variance de la charge annuelle vient d'eux. Notons $S=X_1+\dots+X_N$ la charge annuelle, où le nombre de sinistres $N$ suit une loi de Poisson de moyenne $\lambda$ et où les montants $X_i$ sont indépendants, de même loi, de moyenne $\mu$.
 
 > 📐 **Variance de la charge annuelle.** Par la formule de l'espérance totale, $E[S]=\lambda\mu$. Par la formule de la variance totale,
-> $$\operatorname{Var}(S)=E[\operatorname{Var}(S\mid N)]+\operatorname{Var}(E[S\mid N])=E[N]\operatorname{Var}(X)+\operatorname{Var}(N)\,\mu^2=\lambda\bigl(\operatorname{Var}(X)+\mu^2\bigr)=\lambda\,E[X^2],$$
+> $$\begin{aligned}\operatorname{Var}(S)&=E[\operatorname{Var}(S\mid N)]+\operatorname{Var}(E[S\mid N])=E[N]\operatorname{Var}(X)+\operatorname{Var}(N)\,\mu^2\\&=\lambda\bigl(\operatorname{Var}(X)+\mu^2\bigr)=\lambda\,E[X^2],\end{aligned}$$
 > puisque $E[N]=\operatorname{Var}(N)=\lambda$ pour une loi de Poisson. Le **coefficient de variation** de la charge annuelle vaut donc
 > $$\mathrm{CV}(S)=\frac{\sqrt{\lambda E[X^2]}}{\lambda\mu}=\sqrt{\frac{1+\mathrm{CV}(X)^2}{\lambda}}.$$
 
 Deux enseignements. D'abord, avec $\lambda$ sinistres par an, le CV décroît comme $1/\sqrt\lambda$ : **quadrupler** le portefeuille ne fait que **diviser par deux** l'incertitude relative. Ensuite, le CV dépend du **CV d'un sinistre** : une queue lourde (un $E[X^2]$ gigantesque) annule les bénéfices de la mutualisation.
 
-Appliquons-le à nos sinistres. Le CV d'un sinistre vaut 2,51 ; avec 249 sinistres attendus, le CV de la charge annuelle brute est de 17,1 %. Si la cédante **plafonne** chaque sinistre à 500 000 € (c'est ce que fait un excédent de sinistre « 500 xs 500 »), le CV d'un sinistre net tombe à 1,55, et celui de la charge annuelle à 11,7 %. Pour obtenir la même régularité **sans** réassurance, il faudrait un portefeuille **2,1 fois plus gros**.
+Appliquons-le à nos sinistres. Le CV d'un sinistre vaut 2,51 ; avec 249 sinistres attendus, le CV de la charge annuelle brute est de 17,1 %. Si la cédante **plafonne** chaque sinistre à 500 000 \$ (c'est ce que ferait un excédent de sinistre de priorité 500 000 \$ et de portée illimitée), le CV d'un sinistre net tombe à 1,55, et celui de la charge annuelle à 11,7 %. Pour obtenir la même régularité **sans** réassurance, il faudrait un portefeuille **2,1 fois plus gros**.
 
 ```python hide
 cv_x = x.std() / x.mean()
@@ -66,7 +66,7 @@ de ce risque, avec la même fraction de la prime et de chaque sinistre sur ce ri
 
 #### Un exemple à la main
 
-Huit sinistres de l'année (en k€), chacun survenu sur un risque dont le capital assuré est connu :
+Huit sinistres de l'année (en k\$), chacun survenu sur un risque dont le capital assuré est connu :
 
 | Sinistre | Capital assuré | Quote-part 30 % : cédé | Taux de cession (plénitude 1 000) | Plénitude : cédé | 500 xs 500 : cédé |
 |---|---:|---:|---:|---:|---:|
@@ -99,7 +99,7 @@ O.fig_formes()
 figure : ch06-formes.png
 ```
 
-> ⚠️ **La quote-part ne réduit pas le risque relatif.** Elle réduit de 30 % la perte maximale en euros, mais le sinistre de 2 000 reste, à l'échelle de l'année, le sinistre qui domine. Elle sert surtout à **alléger le capital** et à **financer la croissance** (la commission). Pour couper la queue, il faut un traité qui se déclenche **sur les gros montants**.
+> ⚠️ **La quote-part ne réduit pas le risque relatif.** Elle réduit de 30 % la perte maximale en dollars, mais le sinistre de 2 000 reste, à l'échelle de l'année, le sinistre qui domine. Elle sert surtout à **alléger le capital** et à **financer la croissance** (la commission). Pour couper la queue, il faut un traité qui se déclenche **sur les gros montants**.
 
 ### 6.1.3 Les traités non proportionnels
 

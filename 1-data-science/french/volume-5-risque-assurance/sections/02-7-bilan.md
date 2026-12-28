@@ -16,14 +16,14 @@ Le tableau suivant résume **ce que nous avons mesuré**, avec la vérité progr
 |---|---|---|
 | Fréquence annuelle (automobile) | 6,61 % | environ 6,5 % |
 | Hétérogénéité $\alpha$ (binomiale négative) | 0,47 ± 0,09 | 0,4 |
-| Part du coût due aux sinistres > 100 000 € | 53 % pour 1,6 % des sinistres | queue de Pareto programmée |
-| Quantile à 99,5 % de la charge annuelle | 23,9 M€ (moyenne 17,1 M€) | plancher plausible |
+| Part du coût due aux sinistres > 100 000 \$ | 53 % pour 1,6 % des sinistres | queue de Pareto programmée |
+| Quantile à 99,5 % de la charge annuelle | 23,9 M\$ (moyenne 17,1 M\$) | plancher plausible |
 | Gini du tarif complet, 2024 | 0,18 (plat : 0,02) | bruit d'un tarif aléatoire : ± 0,04 |
 | Ratio sinistres/primes d'un tarif plat après antisélection | 114 % | 97 % avant |
-| Provision RC par chain ladder, sans queue | 230,2 M€ | réel : 242,1 M€ |
-| Provision RC par chain ladder, avec queue extrapolée | 249,3 M€ | réel : 242,1 M€ |
-| Erreur de Mack sur la provision totale (RC) | 5,4 M€ | l'erreur réelle est bien plus grande |
-| Provision dommages (développement court) | 31,9 M€ | réel : 32,3 M€ |
+| Provision RC par chain ladder, sans queue | 230,2 M\$ | réel : 242,1 M\$ |
+| Provision RC par chain ladder, avec queue extrapolée | 249,3 M\$ | réel : 242,1 M\$ |
+| Erreur de Mack sur la provision totale (RC) | 5,4 M\$ | l'erreur réelle est bien plus grande |
+| Provision dommages (développement court) | 31,9 M\$ | réel : 32,3 M\$ |
 | Niveau « premium » contre « basique » (santé) | brut ×2,1, ajusté ×1,48 | sélection et aléa moral à parts égales |
 
 Trois idées dépassent ce chapitre. **D'abord, ce qui fait la qualité d'un modèle d'assurance se joue dans les queues et les hypothèses**, pas dans la vraisemblance : la charge annuelle dépend de quelques sinistres, la provision de la queue du triangle. **Ensuite, un chiffre de risque est toujours accompagné de son incertitude et d'une validation hors période** : un Gini sans intervalle, une provision sans erreur de prédiction, un quantile à 99,5 % sans mention de sa fragilité ne sont pas des résultats. **Enfin, un tarif et une provision sont des décisions** : ils engagent de l'argent, créent des subventions entre assurés, exposent à l'antisélection, et leur « juste » valeur ne se connaît que des années plus tard.

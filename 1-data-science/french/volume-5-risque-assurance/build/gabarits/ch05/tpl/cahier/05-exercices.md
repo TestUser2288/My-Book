@@ -9,9 +9,6 @@ sys.path.insert(0, "build")
 import numpy as np, pandas as pd
 from outils_ch05 import *
 
-def NUM(cle, valeur):
-    print("NUM", cle, valeur)       # nombre cité dans la prose, relu lors de la vérification
-
 pop = charger()                                                   # décès et expositions (sexe, âge, année)
 M = {s: surface(pop, s) for s in "FM"}; E = {s: surface(pop, s, "exposition") for s in "FM"}; D = {s: surface(pop, s, "deces") for s in "FM"}
 AX, BX, KT = verite()                                            # vérité programmée (a_x, b_x, k_t)
@@ -23,6 +20,11 @@ P_GM = {s: gm_ajuste(a30, D[s][2019].loc[a30].to_numpy(), E[s][2019].loc[a30].to
 Q = {s: prolonge(q_depuis_m(M[s][2019].to_numpy()), P_GM[s]) for s in "FM"}                             # q_x 2019 fermés à 120 ans
 T = {s: table_vie(Q[s]) for s in "FM"}
 print({s: (round(float(T[s].e[0]), 2), round(float(T[s].e[65]), 2)) for s in "FM"})
+```
+
+```python hide
+def NUM(cle, valeur):
+    print("NUM", cle, valeur)
 ```
 
 ## Applications
@@ -52,7 +54,7 @@ print(rapports)
 print("écart d'espérance de vie à 65 ans (F − H) :", round(T["F"].e[65] - T["M"].e[65], 2), "ans")
 ```
 
-**À conclure.** Les écarts entre estimé et vrai sont de quelques centièmes d'année (population de centaines de milliers de personnes). Le rapport hommes/femmes est **à peu près constant** autour de 1,3 : c'est une propriété de la simulation (mortalité masculine programmée à 1,35 fois la féminine, atténuée par une tendance plus favorable). Sur des données réelles, il varie nettement avec l'âge, avec un maximum aux âges de jeune adulte.
+**À conclure.** Les écarts entre estimé et vrai sont de quelques centièmes d'année (population de plusieurs millions de personnes). Le rapport hommes/femmes est **à peu près constant** autour de 1,3 : c'est une propriété de la simulation (mortalité masculine programmée à 1,35 fois la féminine, atténuée par une tendance plus favorable). Sur des données réelles, il varie nettement avec l'âge, avec un maximum aux âges de jeune adulte.
 
 ```python hide
 NUM("e0H", round(T["M"].e[0], 2)); NUM("e65H", round(T["M"].e[65], 2)); NUM("e65H_v", round(vrai["M"].e[65], 2))
@@ -178,7 +180,7 @@ NUM("larg_n", round(h_all - b_all, 3)); NUM("larg_c", round(hi - lo, 3))
 
 **Objectif.** Construire une grille de primes pures et mesurer l'effet d'une prime unique pour les deux sexes.
 
-**Étape 1 — la grille.** Pour des temporaires de 10, 20 et 30 ans souscrites à 30, 40, 50 ans, calculez la prime annuelle pure pour 1 000 € de capital, pour chaque sexe (table 2019, 2 %).
+**Étape 1 — la grille.** Pour des temporaires de 10, 20 et 30 ans souscrites à 30, 40, 50 ans, calculez la prime annuelle pure pour 1 000 \$ de capital, pour chaque sexe (table 2019, 2 %).
 
 ```python
 def prime_mille(q, x, n):
@@ -198,7 +200,7 @@ Pf, Pm = prime_mille(Q["F"], x, n), prime_mille(Q["M"], x, n)
 print(f"F {Pf:.2f}  H {Pm:.2f}  unisexe {Pu:.2f}   → les femmes paient {100 * (Pu / Pf - 1):.0f} % de plus, les hommes {100 * (1 - Pu / Pm):.0f} % de moins")
 ```
 
-**À conclure.** Une prime unique **redistribue** : les femmes subventionnent les hommes. Si la composition du portefeuille change (davantage de femmes, car les hommes trouvent l'offre moins chère…), la prime unisexe devient insuffisante : c'est une **anti-sélection**.
+**À conclure.** Une prime unique **redistribue** : les femmes subventionnent les hommes. Si la composition du portefeuille change (davantage d'hommes, qui trouvent l'offre avantageuse, et moins de femmes, qui la trouvent chère), la prime unisexe devient insuffisante : c'est une **anti-sélection**.
 
 ```python hide
 NUM("Pf", round(Pf, 2)); NUM("Pm", round(Pm, 2)); NUM("Pu", round(Pu, 2)); NUM("sub_f", round(100 * (Pu / Pf - 1))); NUM("sub_h", round(100 * (1 - Pu / Pm)))
@@ -209,28 +211,28 @@ assert Pf < Pu < Pm
 
 **Objectif.** Calculer la provision d'une vie entière et mesurer ce qui arrive quand la table change en cours de contrat.
 
-**Étape 1 — vie entière à 40 ans.** Capital 100 000 €, prime annuelle pure payable à vie. Calculez la prime puis la provision aux durées 10, 20 et 30 ans.
+**Étape 1 — vie entière à 40 ans.** Capital 100 000 \$, prime annuelle pure payable à vie. Calculez la prime puis la provision aux durées 10, 20 et 30 ans.
 
 ```python
 A_, a_ = valeurs(Q["F"], I)
 x = 40; C = 100000.0
 P = C * A_[x] / a_[x]
 for t in (10, 20, 30):
-    print(f"t = {t:2d}   provision = {C * A_[x + t] - P * a_[x + t]:9.0f} €   ({100 * (C * A_[x + t] - P * a_[x + t]) / C:.1f} % du capital)")
+    print(f"t = {t:2d}   provision = {C * A_[x + t] - P * a_[x + t]:9.0f} $   ({100 * (C * A_[x + t] - P * a_[x + t]) / C:.1f} % du capital)")
 print("prime annuelle :", round(P, 1))
 ```
 
-**Étape 2 — changement de base.** La prime a été fixée avec la table de **1980** (2 %). Dix ans plus tard, on évalue la provision avec la table de **2019** : c'est le **boni ou mali de changement de base**. Calculez-le pour une temporaire de 20 ans à 40 ans, capital 100 000 €, au bout de 10 ans.
+**Étape 2 — changement de base.** La prime a été fixée avec la table de **1980** (2 %). Dix ans plus tard, on évalue la provision avec la table de **2019** : c'est le **boni ou mali de changement de base**. Calculez-le pour une temporaire de 20 ans à 40 ans, capital 100 000 \$, au bout de 10 ans.
 
 ```python
 q80 = prolonge(q_depuis_m(M["F"][1980].to_numpy()), P_GM["F"])
 At, at = temporaire(q80, I, 40, 20); P80 = 100000 * At / at
 V80 = reserve_prospective(q80, I, 40, 20, 100000, P80, 10)           # provision selon l'ancienne base
 V19 = reserve_prospective(Q["F"], I, 40, 20, 100000, P80, 10)         # même contrat, nouvelle base
-print(f"prime {P80:.1f}   provision ancienne base {V80:.0f}   nouvelle base {V19:.0f}   écart {V19 - V80:.0f} €")
+print(f"prime {P80:.1f}   provision ancienne base {V80:.0f}   nouvelle base {V19:.0f}   écart {V19 - V80:.0f} $")
 ```
 
-**À conclure.** La provision d'une vie entière grimpe jusqu'à {{Vp_10}} %, {{Vp_20}} % puis {{Vp_30}} % du capital aux durées 10, 20 et 30 ans. Pour la temporaire, la mortalité a baissé depuis 1980 : la provision de la même police est de {{V80}} € avec l'ancienne base et de {{V19}} € avec la nouvelle (un montant **négatif** : les primes futures valent plus que les sinistres futurs, la prime de 1980 surpaye le risque de 2019). En pratique, on ne comptabilise pas de provision négative (on plafonne à zéro) et l'on libère un boni ; pour une rente, ce serait l'inverse : un **mali** à financer.
+**À conclure.** La provision d'une vie entière grimpe jusqu'à {{Vp_10}} %, {{Vp_20}} % puis {{Vp_30}} % du capital aux durées 10, 20 et 30 ans. Pour la temporaire, la mortalité a baissé depuis 1980 : la provision de la même police est de {{V80}} \$ avec l'ancienne base et de {{V19}} \$ avec la nouvelle (un montant **négatif** : les primes futures valent plus que les sinistres futurs, la prime de 1980 surpaye le risque de 2019). En pratique, on ne comptabilise pas de provision négative (on plafonne à zéro) et l'on libère un boni ; pour une rente, ce serait l'inverse : un **mali** à financer.
 
 ```python hide
 for t in (10, 20, 30):
@@ -285,7 +287,7 @@ assert abs(dh - (-1.32)) < 0.3
 
 **Objectif.** Chiffrer le risque de longévité d'un portefeuille de rentiers de 65 ans (hommes), avec et sans incertitude de paramètre.
 
-**Étape 1 — le coût d'une rente par trajectoire.** On calcule, pour chaque trajectoire de $k$, le coût d'une rente de 1 € par an payée d'avance à 65 ans (taux 2 %), en suivant la cohorte : la mortalité de l'année $2019+j$ s'applique à l'âge $65+j$.
+**Étape 1 — le coût d'une rente par trajectoire.** On calcule, pour chaque trajectoire de $k$, le coût d'une rente de 1 \$ par an payée d'avance à 65 ans (taux 2 %), en suivant la cohorte : la mortalité de l'année $2019+j$ s'applique à l'âge $65+j$.
 
 ```python
 def cout_rente(chemins):
@@ -383,7 +385,7 @@ Un portefeuille observe 120 décès pour 160 attendus. (1) Donnez le rapport ré
 
 ### Exercice 5.5 ⭐ — Prime d'une temporaire de 3 ans (section 5.2.1)
 
-Refaites à la main le calcul du livre avec $q_{60}=0{,}012$, $q_{61}=0{,}013$, $q_{62}=0{,}015$, $i=3\,\%$ et un capital de 50 000 €. Donnez la prime unique pure puis la prime annuelle nivelée payée d'avance.
+Refaites à la main le calcul du livre avec $q_{60}=0{,}012$, $q_{61}=0{,}013$, $q_{62}=0{,}015$, $i=3\,\%$ et un capital de 50 000 \$. Donnez la prime unique pure puis la prime annuelle nivelée payée d'avance.
 
 ### Exercice 5.6 ⭐⭐ — Capital et rente avec une mortalité constante (section 5.2.2)
 
@@ -391,11 +393,11 @@ On suppose $q_x=q$ constant pour tous les âges. (1) Montrez que $\ddot a=\dfrac
 
 ### Exercice 5.7 ⭐⭐ — Sensibilité de la rente au taux technique (section 5.2.5)
 
-(1) Calculez le coût d'une rente viagère de 1 000 € par an à 65 ans (femmes, table 2019) pour les taux techniques 0 %, 1 %, 2 %, 3 %, 4 %. (2) Quel est le taux d'intérêt pour lequel la rente coûte exactement la durée moyenne restante de vie actualisée à 0 %, et que vaut cette durée ? (3) De combien baisse le coût quand le taux passe de 1 % à 2 % ? Comparez au changement de table de 2019 vers 1980.
+(1) Calculez le coût d'une rente viagère de 1 000 \$ par an à 65 ans (femmes, table 2019) pour les taux techniques 0 %, 1 %, 2 %, 3 %, 4 %. (2) Quel est le taux d'intérêt pour lequel la rente coûte exactement la durée moyenne restante de vie actualisée à 0 %, et que vaut cette durée ? (3) De combien baisse le coût quand le taux passe de 1 % à 2 % ? Comparez au changement de table de 2019 vers 1980.
 
 ### Exercice 5.8 ⭐⭐ — Provision après un an, deux méthodes (section 5.2.4)
 
-Temporaire de 3 ans, 60 ans, $q=(0{,}013;\,0{,}014;\,0{,}015)$, $i=2\,\%$, capital 100 000 € et prime nivelée du livre (1 370,4 €). Calculez ${}_1V$ par la méthode prospective puis par la méthode rétrospective, et vérifiez la récurrence $(\,{}_0V+P)(1+i)=q_{60}C+p_{60}\,{}_1V$.
+Temporaire de 3 ans, 60 ans, $q=(0{,}013;\,0{,}014;\,0{,}015)$, $i=2\,\%$, capital 100 000 \$ et prime nivelée du livre (1 370,4 \$). Calculez ${}_1V$ par la méthode prospective puis par la méthode rétrospective, et vérifiez la récurrence $(\,{}_0V+P)(1+i)=q_{60}C+p_{60}\,{}_1V$.
 
 ### Exercice 5.9 ⭐⭐⭐ — Identifiabilité et contraintes de Lee–Carter (section 5.3.1)
 
@@ -480,7 +482,7 @@ assert int(np.ceil((1.96 / 0.05) ** 2)) == 1537
 
 ### Corrigé 5.5
 
-Avec $i=3\,\%$, $v=0{,}970874$ ; $v^2=0{,}942596$ ; $v^3=0{,}915142$. $p_{60}=0{,}988$, $p_{61}=0{,}987$. Décès : $q_{60}=0{,}012$ ; $p_{60}q_{61}=0{,}988\times0{,}013=0{,}012844$ ; $p_{60}p_{61}q_{62}=0{,}988\times0{,}987\times0{,}015=0{,}014627$. Donc $A^1=0{,}970874\times0{,}012+0{,}942596\times0{,}012844+0{,}915142\times0{,}014627=0{,}011650+0{,}012107+0{,}013386=0{,}037143$ ; **prime unique** $=50\,000\times0{,}037143=1\,857{,}2$ €. Rente temporaire : $\ddot a=1+0{,}970874\times0{,}988+0{,}942596\times0{,}988\times0{,}987=1+0{,}959223+0{,}919178=2{,}878401$ ; **prime annuelle** $=1\,857{,}2/2{,}8784=645{,}2$ €.
+Avec $i=3\,\%$, $v=0{,}970874$ ; $v^2=0{,}942596$ ; $v^3=0{,}915142$. $p_{60}=0{,}988$, $p_{61}=0{,}987$. Décès : $q_{60}=0{,}012$ ; $p_{60}q_{61}=0{,}988\times0{,}013=0{,}012844$ ; $p_{60}p_{61}q_{62}=0{,}988\times0{,}987\times0{,}015=0{,}014627$. Donc $A^1=0{,}970874\times0{,}012+0{,}942596\times0{,}012844+0{,}915142\times0{,}014627=0{,}011650+0{,}012107+0{,}013386=0{,}037143$ ; **prime unique** $=50\,000\times0{,}037143=1\,857{,}2$ \$. Rente temporaire : $\ddot a=1+0{,}970874\times0{,}988+0{,}942596\times0{,}988\times0{,}987=1+0{,}959223+0{,}919178=2{,}878401$ ; **prime annuelle** $=1\,857{,}2/2{,}8784=645{,}2$ \$.
 
 ```python
 qq = np.array([0.012, 0.013, 0.015]); v3 = 1 / 1.03
@@ -515,7 +517,7 @@ q80 = prolonge(q_depuis_m(M["F"][1980].to_numpy()), P_GM["F"])
 print("durée moyenne (ä à 0 %) :", round(a0_, 2), "  1980 vs 2019 à 2 % :", round(valeurs(q80, 0.02)[1][65], 3), round(valeurs(Q["F"], 0.02)[1][65], 3))
 ```
 
-(1) Les coûts sont de {{r0}}, {{r1}}, {{r2}}, {{r3}} et {{r4}} € pour 0, 1, 2, 3 et 4 %. (2) À 0 %, la rente coûte simplement le **nombre moyen de versements** (le premier étant payé d'avance) : {{dur_moy}}, soit $e_{65}+\tfrac12$ environ ; c'est la durée de vie résiduelle moyenne, à une demi-année près. (3) De 1 % à 2 %, le coût baisse de {{bais_12}} % ; passer de la table de 2019 à celle de 1980 à 2 % ferait baisser le coût de {{bais_tab}} % : **une table ancienne d'une quarantaine d'années pèse davantage qu'un point de taux technique**.
+(1) Les coûts sont de {{r0}}, {{r1}}, {{r2}}, {{r3}} et {{r4}} \$ pour 0, 1, 2, 3 et 4 %. (2) À 0 %, la rente coûte simplement le **nombre moyen de versements** (le premier étant payé d'avance) : {{dur_moy}}, soit $e_{65}+\tfrac12$ environ ; c'est la durée de vie résiduelle moyenne, à une demi-année près. (3) De 1 % à 2 %, le coût baisse de {{bais_12}} % ; passer de la table de 2019 à celle de 1980 à 2 % ferait baisser le coût de {{bais_tab}} % : **une table ancienne d'une quarantaine d'années pèse davantage qu'un point de taux technique**.
 
 ```python hide
 cc = {ii: 1000 * valeurs(Q["F"], ii)[1][65] for ii in (0.0, 0.01, 0.02, 0.03, 0.04)}
@@ -528,7 +530,7 @@ assert abs(a0_ - (1 + T["F"].e[65] - 0.5)) < 0.1, (a0_, T["F"].e[65])
 
 ### Corrigé 5.8
 
-Prospective : ${}_1V=C\,A^1_{61:\overline2|}-P\,\ddot a_{61:\overline2|}$ avec $A^1_{61:\overline 2|}=vq_{61}+v^2p_{61}q_{62}=0{,}013725+0{,}014215=0{,}027941$ et $\ddot a_{61:\overline2|}=1+v\,p_{61}=1{,}966667$, donc ${}_1V=2\,794{,}1-1\,370{,}4\times1{,}966667\approx99$ €. Rétrospective : ${}_1V=\dfrac{P(1+i)-C\,q_{60}}{p_{60}}$ (une seule année écoulée). Récurrence de Thiele : $({}_0V+P)(1+i)=q_{60}C+p_{60}\,{}_1V$ avec ${}_0V=0$ : c'est exactement la formule rétrospective.
+Prospective : ${}_1V=C\,A^1_{61:\overline2|}-P\,\ddot a_{61:\overline2|}$ avec $A^1_{61:\overline 2|}=vq_{61}+v^2p_{61}q_{62}=0{,}013725+0{,}014215=0{,}027941$ et $\ddot a_{61:\overline2|}=1+v\,p_{61}=1{,}966667$, donc ${}_1V=2\,794{,}1-1\,370{,}4\times1{,}966667\approx99$ \$. Rétrospective : ${}_1V=\dfrac{P(1+i)-C\,q_{60}}{p_{60}}$ (une seule année écoulée). Récurrence de Thiele : $({}_0V+P)(1+i)=q_{60}C+p_{60}\,{}_1V$ avec ${}_0V=0$ : c'est exactement la formule rétrospective.
 
 ```python
 qq3 = [0.013, 0.014, 0.015]; C3, P3 = 100000, 1370.4
@@ -538,7 +540,7 @@ V1_retro = (P3 * (1 + I) - C3 * qq3[0]) / (1 - qq3[0])
 print(round(V1_pro, 2), round(V1_retro, 2), round((0 + P3) * (1 + I) - (qq3[0] * C3 + (1 - qq3[0]) * V1_pro), 3))
 ```
 
-Les deux méthodes donnent ${}_1V={{V1_pro}}$ € (méthode prospective) et ${{V1_retro}}$ € (méthode rétrospective) ; l'écart de quelques centimes tient à l'arrondi de la prime à 1 370,4 € (la prime exacte est de l'ordre de 1 370,36 €).
+Les deux méthodes donnent ${}_1V={{V1_pro}}$ \$ (méthode prospective) et ${{V1_retro}}$ \$ (méthode rétrospective) ; l'écart d'une dizaine de cents tient à l'arrondi de la prime à 1 370,4 \$ (la prime exacte est de l'ordre de 1 370,36 \$).
 
 ```python hide
 NUM("V1_pro", round(V1_pro, 1)); NUM("V1_retro", round(V1_retro, 1))
@@ -547,7 +549,7 @@ assert abs(V1_pro - V1_retro) < 0.5 and abs(V1_pro - 99.0) < 0.3, V1_pro
 
 ### Corrigé 5.9
 
-(1) Pour la première transformation : $a_x+c\,b_x+b_x(k_t-c)=a_x+b_xk_t$ ; pour la seconde : $a_x+(\lambda b_x)(k_t/\lambda)=a_x+b_xk_t$. (2) La première liberté est supprimée par $\sum k_t=0$ (on ne peut plus déplacer une constante), la seconde par $\sum b_x=1$ (on ne peut plus échanger d'échelle) : **la solution est unique à l'exception d'un signe commun** ($b\to-b$, $k\to-k$, même taux), que l'on fixe en imposant que $b_x$ soit positif. (3) Vérification :
+(1) Pour la première transformation : $a_x+c\,b_x+b_x(k_t-c)=a_x+b_xk_t$ ; pour la seconde : $a_x+(\lambda b_x)(k_t/\lambda)=a_x+b_xk_t$. (2) La première liberté est supprimée par $\sum k_t=0$ (on ne peut plus déplacer une constante), la seconde par $\sum b_x=1$ (on ne peut plus échanger d'échelle) : **la solution est unique**. Même le signe commun ($b\to-b$, $k\to-k$, mêmes taux), que la SVD laisse libre, est fixé : avec $-b_x$, la somme vaudrait $-1$. (3) Vérification :
 
 ```python
 ax_f, bx_f, kt_f, _ = lc_ajuste(M["F"])

@@ -33,7 +33,7 @@ Chaque terme a un rôle précis :
 - $k_t$ est l'**indice du temps** : un nombre par année, qui résume le niveau général de la mortalité. Quand $k_t$ baisse, la mortalité baisse à tous les âges.
 - $b_x$ est la **sensibilité de l'âge $x$** à cet indice. Si $k$ diminue de $\Delta k$, le taux à l'âge $x$ est multiplié par $e^{b_x\Delta k}$.
 
-Un chiffre aide à lire $b_x$ : dans cette population, $b_{20}={{bx20}}$, $b_{35}={{bx35}}$, $b_{60}={{bx60}}$ et $b_{90}={{bx90}}$ (valeurs vraies). Avec une dérive de $-1{,}2$ par an pour $k_t$, la mortalité baisse chaque année d'environ {{bx60_pct_abs}} % à 60 ans et de {{bx20_pct_abs}} % à 20 ans. L'amélioration est donc **inégale** selon l'âge, et c'est précisément ce que le terme $b_x$ permet de représenter (avec un seul $k_t$ et des taux d'amélioration constants, on retrouverait au contraire une baisse identique à tous les âges).
+Un chiffre aide à lire $b_x$ : dans cette population, $b_{20}={{bx20}}$, $b_{35}={{bx35}}$, $b_{60}={{bx60}}$ et $b_{90}={{bx90}}$ (valeurs vraies). Avec une dérive de $-1{,}2$ par an pour $k_t$, la mortalité baisse chaque année d'environ {{bx60_pct_abs}} % à 60 ans et de {{bx20_pct_abs}} % à 20 ans. L'amélioration est donc **inégale** selon l'âge, et c'est précisément ce que le terme $b_x$ permet de représenter (avec un $b_x$ identique à tous les âges, la baisse serait au contraire la même partout).
 
 > 📐 **Identification : pourquoi deux contraintes.** Le modèle n'est pas identifiable tel quel : si $(a_x, b_x, k_t)$ convient, alors $(a_x + c\,b_x,\; b_x,\; k_t - c)$ donne exactement les mêmes taux (on déplace une constante de $k$ vers $a$), et $(a_x,\; \lambda b_x,\; k_t/\lambda)$ aussi (on échange une échelle entre $b$ et $k$). On fixe donc ces deux libertés par
 > $$\sum_t k_t = 0, \qquad \sum_x b_x = 1 .$$
@@ -143,7 +143,7 @@ L'espérance de vie à 65 ans passe de {{e65_2019:.2f}} ans en 2019 (valeur liss
 
 **Incertitude de paramètre.** L'intervalle ci-dessus ne contient que l'incertitude de **trajectoire** (le bruit $\sigma\eta$). Il ignore que la dérive elle-même est estimée : son écart-type est environ $\sigma/\sqrt{T-1}$, soit {{sd_delta}} pour une dérive de {{delta_hat}}, une imprécision relative d'environ {{sd_delta_pct}} %. On peut la prendre en compte en tirant la dérive de chaque trajectoire dans sa loi d'estimation (5.3.4).
 
-> ⚠️ **Un intervalle de projection n'est qu'un modèle de plus.** L'éventail de la figure repose sur l'hypothèse d'une marche aléatoire à dérive **constante**, des mêmes $b_x$ pour toujours, et d'erreurs gaussiennes indépendantes. Rien ne garantit que la médiocre prévisibilité du passé se prolonge : l'incertitude **de modèle** est hors de l'intervalle.
+> ⚠️ **Un intervalle de projection n'est qu'un modèle de plus.** L'éventail de la figure repose sur l'hypothèse d'une marche aléatoire à dérive **constante**, des mêmes $b_x$ pour toujours, et d'erreurs gaussiennes indépendantes. Rien ne garantit que la régularité du passé se prolonge : l'incertitude **de modèle** est hors de l'intervalle.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 5 : application 5.6, exercice 5.11.
 
@@ -162,20 +162,21 @@ simb = lc_projette(axb, bxb, ktb, 10, 4000, db, sb, rng)
 k19 = simb[:, -1]
 lo, med, hi = np.percentile(k19, [5, 50, 95])
 qb = lambda a_, b_, k: prolonge(q_depuis_m(np.exp(a_ + b_ * k)), P_GM)
+k19_obs = lc_recale(axb, bxb, np.array([med]), D["F"][[2019]].to_numpy(), E["F"][[2019]].to_numpy())[0]   # indice de 2019 dans la normalisation 1980–2009
 e65_prev = table_vie(qb(axb, bxb, med)).e[65]
 e65_fige = table_vie(qb(axb, bxb, ktb[-1])).e[65]
 e65_reel = TF19.e[65]                                   # espérance de vie observée en 2019 (table de la section 5.1.2)
-NUM("kbt_med", round(med, 1)); NUM("kbt_lo", round(lo, 1)); NUM("kbt_hi", round(hi, 1)); NUM("k19_reel", round(KTe[-1], 1))
+NUM("kbt_med", round(med, 1)); NUM("kbt_lo", round(lo, 1)); NUM("kbt_hi", round(hi, 1)); NUM("k19_reel", round(k19_obs, 1))
 NUM("e65_prev", round(e65_prev, 2)); NUM("e65_fige", round(e65_fige, 2)); NUM("e65_reel", round(e65_reel, 2))
 NUM("err_prev", round(abs(e65_prev - e65_reel), 2)); NUM("err_fige", round(abs(e65_fige - e65_reel), 2)); NUM("ratio_err", round(abs(e65_fige - e65_reel) / abs(e65_prev - e65_reel)))
-assert lo < KTe[-1] < hi and abs(e65_prev - e65_reel) < abs(e65_fige - e65_reel)
+assert lo < k19_obs < hi and abs(e65_prev - e65_reel) < abs(e65_fige - e65_reel)
 ```
 
-Le modèle ajusté sur 1980–2009 prévoit pour 2019 un indice médian de {{kbt_med}} (intervalle à 90 % : de {{kbt_lo}} à {{kbt_hi}}) ; la valeur effectivement estimée sur toutes les données est de {{k19_reel}}, **dans l'intervalle**. En espérance de vie à 65 ans en 2019, la prévision est de {{e65_prev:.2f}} ans contre {{e65_reel:.2f}} réellement, soit une erreur de {{err_prev:.2f}} an ; la méthode **naïve** (garder la table de 2009 telle quelle) aurait donné {{e65_fige:.2f}} ans, soit une erreur de {{err_fige:.2f}} an : **{{ratio_err}} fois plus**. La projection fait mieux que l'immobilisme, et c'est ce que l'on attendait.
+Le modèle ajusté sur 1980–2009 prévoit pour 2019 un indice médian de {{kbt_med}} (intervalle à 90 % : de {{kbt_lo}} à {{kbt_hi}}) ; la valeur que donnent les décès réellement observés en 2019, calculée avec les mêmes $a_x$, $b_x$ et la même normalisation, est de {{k19_reel}}, **dans l'intervalle**. En espérance de vie à 65 ans en 2019, la prévision est de {{e65_prev:.2f}} ans contre {{e65_reel:.2f}} réellement, soit une erreur de {{err_prev:.2f}} an ; la méthode **naïve** (garder la table de 2009 telle quelle) aurait donné {{e65_fige:.2f}} ans, soit une erreur de {{err_fige:.2f}} an : **{{ratio_err}} fois plus**. La projection fait mieux que l'immobilisme, et c'est ce que l'on attendait.
 
 > ⚠️ **Une validation flatteuse.** Les données ont été simulées avec exactement le modèle de Lee–Carter : l'ajustement ne peut qu'être bon. Sur des données réelles, on attend un modèle moins bien spécifié (effets de cohorte, ruptures) et des erreurs de prévision plus fortes. Le **protocole** (ajuster sur le passé, projeter, comparer) est ce qu'il faut retenir, pas le score.
 
-**Le risque de longévité d'un portefeuille de rentes.** Un assureur sert des rentes viagères à des personnes qui ont 65 ans en 2019. Le coût d'une rente d'un euro par an payée d'avance, actualisée à 2 %, se calcule de trois manières :
+**Le risque de longévité d'un portefeuille de rentes.** Un assureur sert des rentes viagères à des personnes qui ont 65 ans en 2019. Le coût d'une rente d'un dollar par an payée d'avance, actualisée à 2 %, se calcule de trois manières :
 
 1. **table de période 2019** : on suppose que la mortalité de 2019 ne change plus ;
 2. **table de génération projetée** : on suit la cohorte, la mortalité de chaque année future étant celle que le modèle projette (valeur moyenne des simulations) ;
@@ -222,24 +223,24 @@ ymax = ax[0].get_ylim()[1]; ax[0].set_ylim(0, ymax * 1.22)
 ax[0].text(a_per + 0.01, ymax * 1.12, "période 2019", color=VIOLET, fontsize=8.5, ha="left")
 ax[0].text(pv.mean() + 0.01, ymax * 1.12, "moyenne", color=ENCRE2, fontsize=8.5, ha="left")
 ax[0].text(q995 - 0.01, ymax * 1.12, "quantile 99,5 %", color=ROUGE, fontsize=8.5, ha="right")
-ax[0].set_xlabel("coût d'une rente de 1 € par an à 65 ans"); ax[0].set_ylabel("nombre de trajectoires")
+ax[0].set_xlabel("coût d'une rente de 1 $ par an à 65 ans"); ax[0].set_ylabel("nombre de trajectoires")
 Ns = np.logspace(1, 5, 40)
 ax[1].plot(Ns, 100 * cv1 / np.sqrt(Ns), color=BLEU, lw=1.8)
 ax[1].axhline(100 * pv.std() / pv.mean(), color=ROUGE, lw=1.6, ls="--")
 ax[1].set_xscale("log"); ax[1].set_yscale("log")
 ax[1].set_xlabel("nombre de rentiers $N$"); ax[1].set_ylabel("écart-type relatif du coût moyen par rentier (%)")
-ax[1].text(12, 100 * pv.std() / pv.mean() * 1.2, "risque de tendance (non diversifiable)", color=ROUGE, fontsize=8.5)
+ax[1].text(12, 100 * pv.std() / pv.mean() * 0.72, "risque de tendance (non diversifiable)", color=ROUGE, fontsize=8.5)
 ax[1].text(1.3e3, 100 * cv1 / np.sqrt(1.3e3) * 1.6, "risque individuel", color=BLEU, fontsize=8.5)
 fig.tight_layout(); fig.savefig("figures/ch05-longevite.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
-Les résultats : la rente coûte {{a_per:.2f}} € par euro de rente avec la table de période 2019, **{{a_gen:.2f}} €** avec la table de génération projetée (soit {{prime_gen}} % de plus : c'est le prix de l'ignorance de l'amélioration future), et le 99,5 %-quantile de la distribution est de {{a_q995:.2f}} €, soit {{cap_tend}} % au-dessus de la moyenne. Le coefficient de variation du coût dû à la tendance est de {{cv_tend}} %.
+Les résultats : la rente coûte {{a_per:.2f}} \$ par dollar de rente avec la table de période 2019, **{{a_gen:.2f}} \$** avec la table de génération projetée (soit {{prime_gen}} % de plus : c'est le prix de l'ignorance de l'amélioration future), et le 99,5 %-quantile de la distribution est de {{a_q995:.2f}} \$, soit {{cap_tend}} % au-dessus de la moyenne. Le coefficient de variation du coût dû à la tendance est de {{cv_tend}} %.
 
 Ce chiffre de {{cap_tend}} % est **petit**, et il faut s'en méfier pour deux raisons. D'abord, il dépend de l'hypothèse de marche aléatoire à dérive constante, qui ne laisse aucune place à une rupture de tendance. Ensuite, il est très inférieur à la secousse que l'on obtiendrait si l'on supposait simplement que les taux de décès sont **20 % plus bas** que prévu pour toujours : cela augmenterait le coût de la rente de {{choc20}} %. Les cadres prudentiels retiennent des chocs forfaitaires de cet ordre (paramètre à vérifier dans les textes en vigueur) justement parce que la **vraie** incertitude de modèle est supérieure à celle d'un modèle ajusté sur un passé récent : c'est le sens de la prudence réglementaire, qui ne mesure pas le même risque que l'intervalle statistique de la figure.
 
-![Risque de longévité d'un portefeuille de rentes à 65 ans (femmes, 2019, i = 2 %). À gauche : coût d'une rente de 1 € par an selon 2 000 trajectoires de la tendance, avec la table de période (violet), la moyenne (gris) et le quantile à 99,5 % (rouge). À droite : écart-type relatif du coût moyen par rentier selon le nombre de rentiers, risque individuel (bleu) et risque de tendance (rouge). Données simulées.](figures/ch05-longevite.png)
+![Risque de longévité d'un portefeuille de rentes à 65 ans (femmes, 2019, i = 2 %). À gauche : coût d'une rente de 1 \$ par an selon 2 000 trajectoires de la tendance, avec la table de période (violet), la moyenne (gris) et le quantile à 99,5 % (rouge). À droite : écart-type relatif du coût moyen par rentier selon le nombre de rentiers, risque individuel (bleu) et risque de tendance (rouge). Données simulées.](figures/ch05-longevite.png)
 
-La figure de droite montre la différence de nature entre les deux risques. Le **risque individuel** (un rentier vit plus ou moins longtemps) a un coefficient de variation de {{cv_indiv}} % pour un seul rentier ; il **se dilue** avec le nombre : {{cv_100}} % pour 100 rentiers, {{cv_1000}} % pour 1 000, {{cv_10000}} % pour 10 000. Le **risque de tendance** (toute la cohorte vit plus longtemps que prévu) touche tout le portefeuille en même temps : il **ne se mutualise pas**, et plafonne le risque restant à environ {{cv_tend}} % quel que soit le nombre de rentiers. Au-delà d'environ {{n_cross:,.0f}} rentiers, c'est lui qui domine.
+La figure de droite montre la différence de nature entre les deux risques. Le **risque individuel** (un rentier vit plus ou moins longtemps) a un coefficient de variation de {{cv_indiv}} % pour un seul rentier ; il **se dilue** avec le nombre : {{cv_100}} % pour 100 rentiers, {{cv_1000}} % pour 1 000, {{cv_10000}} % pour 10 000. Le **risque de tendance** (toute la cohorte vit plus longtemps que prévu) touche tout le portefeuille en même temps : il **ne se mutualise pas**, et le risque restant ne descend pas sous {{cv_tend}} % environ, quel que soit le nombre de rentiers. Au-delà d'environ {{n_cross:,.0f}} rentiers, c'est lui qui domine.
 
 > 💡 **Intuition.** La loi des grands nombres fait disparaître les **hasards** (qui meurt cette année), pas les **erreurs de modèle ou de tendance** (comment la mortalité évolue pour tous). C'est le même principe qu'au chapitre 3 pour le risque de marché : la diversification protège contre le bruit idiosyncratique, pas contre un facteur commun. La réassurance et le transfert de risque de longévité (chapitre 6) visent précisément ce facteur commun.
 

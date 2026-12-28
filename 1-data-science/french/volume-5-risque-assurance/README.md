@@ -1,6 +1,6 @@
 # Série 1, Volume V : Risque et assurance
 
-*Scoring, modélisation actuarielle, mesures de risque et cadre réglementaire.* **Écrit** : livre (224 p.) et cahier d'exercices et d'applications (135 p.). Voir `/HANDOFF.md` (section 16) et `/CONVENTIONS.md`.
+*Scoring, modélisation actuarielle, mesures de risque et cadre réglementaire.* **Écrit** : livre (221 p.) et cahier d'exercices et d'applications (134 p.). Voir `/HANDOFF.md` (section 16) et `/CONVENTIONS.md`.
 
 | Chapitre | Contenu |
 |---|---|

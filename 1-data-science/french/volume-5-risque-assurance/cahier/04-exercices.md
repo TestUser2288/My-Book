@@ -27,11 +27,11 @@ pd_hat = LogisticRegression(max_iter=3000).fit((Xa - mu_c) / sd_c, ya).predict_p
 LGD = round(recouv["lgd_realisee"].mean(), 2)
 pf = pd.DataFrame({"pd": np.clip(pd_hat, 0.0003, 0.60), "ead": credits.loc[Xb.index, "montant"].values * 0.7, "defaut": yb.values})
 EAD = pf["ead"].sum()
-print("prêts :", len(pf), "| exposition (M€) :", round(EAD / 1e6, 1), "| LGD :", LGD, "| PD moyenne :", round(pf["pd"].mean(), 4))
+print("prêts :", len(pf), "| exposition (M$) :", round(EAD / 1e6, 1), "| LGD :", LGD, "| PD moyenne :", round(pf["pd"].mean(), 4))
 ```
 <!--sortie-->
 ```text
-prêts : 20000 | exposition (M€) : 135.5 | LGD : 0.46 | PD moyenne : 0.0582
+prêts : 20000 | exposition (M$) : 135.5 | LGD : 0.46 | PD moyenne : 0.0582
 ```
 
 ## Applications
@@ -40,22 +40,22 @@ prêts : 20000 | exposition (M€) : 135.5 | LGD : 0.46 | PD moyenne : 0.0582
 
 *Sections du livre : 4.1.4, 4.1.5.* **Objectif :** calculer la perte attendue, le capital et les actifs pondérés d'un portefeuille de prêts, puis regarder **où** se concentre le capital.
 
-**Étape 1 — Le capital de chaque prêt.** `k_detail` applique la formule « autres expositions de détail » : corrélation d'actifs fonction de la PD, pas d'ajustement d'échéance, plancher de PD à 0,03 %.
+**Étape 1 — Le capital de chaque prêt.** `k_detail` applique la formule « autres expositions de détail » : corrélation d'actifs fonction de la PD, pas d'ajustement d'échéance, plancher de PD à 0,03 % (valeur de Bâle II ; Bâle III finalisé l'a relevé, à vérifier dans le texte en vigueur).
 
 ```python
-pf["k"] = k_detail(pf["pd"], LGD)                 # capital par euro d'exposition
+pf["k"] = k_detail(pf["pd"], LGD)                 # capital par dollar d'exposition
 pf["rwa"] = 12.5 * pf["k"] * pf["ead"]            # actifs pondérés
 EL = (pf["pd"] * LGD * pf["ead"]).sum()
-print("perte attendue : %.2f M€ (%.2f %%)" % (EL / 1e6, 100 * EL / EAD))
-print("capital IRB    : %.2f M€ (%.2f %%)" % ((pf["k"] * pf["ead"]).sum() / 1e6, 100 * (pf["k"] * pf["ead"]).sum() / EAD))
-print("RWA IRB        : %.1f M€ (poids moyen %.1f %%) contre %.1f M€ en standard à 75 %%" % (
+print("perte attendue : %.2f M$ (%.2f %%)" % (EL / 1e6, 100 * EL / EAD))
+print("capital IRB    : %.2f M$ (%.2f %%)" % ((pf["k"] * pf["ead"]).sum() / 1e6, 100 * (pf["k"] * pf["ead"]).sum() / EAD))
+print("RWA IRB        : %.1f M$ (poids moyen %.1f %%) contre %.1f M$ en standard à 75 %%" % (
     pf["rwa"].sum() / 1e6, 100 * pf["rwa"].sum() / EAD, 0.75 * EAD / 1e6))
 ```
 <!--sortie-->
 ```text
-perte attendue : 4.47 M€ (3.30 %)
-capital IRB    : 7.44 M€ (5.49 %)
-RWA IRB        : 93.0 M€ (poids moyen 68.6 %) contre 101.6 M€ en standard à 75 %
+perte attendue : 4.47 M$ (3.30 %)
+capital IRB    : 7.44 M$ (5.49 %)
+RWA IRB        : 93.0 M$ (poids moyen 68.6 %) contre 101.6 M$ en standard à 75 %
 ```
 
 **Étape 2 — Où est le capital ?** On découpe le portefeuille en cinq classes de PD de même effectif (quintiles) et on regarde, par classe, la PD moyenne, le poids de risque IRB et la part du capital total.
@@ -63,7 +63,7 @@ RWA IRB        : 93.0 M€ (poids moyen 68.6 %) contre 101.6 M€ en standard à
 ```python
 pf["classe"] = pd.qcut(pf["pd"], 5, labels=["C1 (sûrs)", "C2", "C3", "C4", "C5 (risqués)"])
 g = pf.groupby("classe", observed=True)
-tab = pd.DataFrame({"PD moyenne (%)": 100 * g["pd"].mean(), "exposition (M€)": g["ead"].sum() / 1e6,
+tab = pd.DataFrame({"PD moyenne (%)": 100 * g["pd"].mean(), "exposition (M$)": g["ead"].sum() / 1e6,
                     "poids IRB (%)": 100 * g["rwa"].sum() / g["ead"].sum(),
                     "part du capital (%)": 100 * g["rwa"].sum() / pf["rwa"].sum(),
                     "défauts observés (%)": 100 * g["defaut"].mean()})
@@ -71,7 +71,7 @@ print(tab.round(1).to_string())
 ```
 <!--sortie-->
 ```text
-              PD moyenne (%)  exposition (M€)  poids IRB (%)  part du capital (%)  défauts observés (%)
+              PD moyenne (%)  exposition (M$)  poids IRB (%)  part du capital (%)  défauts observés (%)
 classe                                                                                                 
 C1 (sûrs)                1.0             22.7           44.3                 10.8                   1.0
 C2                       2.2             24.2           60.3                 15.7                   2.7
@@ -97,7 +97,7 @@ C4                     69.4                                     5.6
 C5 (risqués)           91.3                                   -16.3
 ```
 
-**Lecture.** La perte attendue est de 4,47 M€ (3,3 % de l'exposition) et le capital de 7,44 M€ (5,5 %), soit un poids de risque moyen de 68,6 % contre 75 % en standard. **Le capital se concentre sur les mauvais emprunteurs** : la classe la plus risquée (C5, PD moyenne 16 %) ne pèse que 26 % de l'exposition mais porte **35 % du capital** ; son poids de risque (91 %) est le seul à dépasser les 75 % du standard (16 points de plus), alors que la classe la plus sûre (C1, PD 1 %) est à 44 %, soit 31 points de moins. Le modèle interne est donc **plus favorable sur les bons emprunteurs et plus sévère sur les mauvais** : c'est ce que fait un cadre sensible au risque. Les défauts observés par classe (1,0 % ; 2,7 % ; 4,0 % ; 6,2 % ; 16,2 %) suivent la PD moyenne : le modèle de PD est bien calibré, ce que le capital suppose.
+**Lecture.** La perte attendue est de 4,47 M\$ (3,3 % de l'exposition) et le capital de 7,44 M\$ (5,5 %), soit un poids de risque moyen de 68,6 % contre 75 % en standard. **Le capital se concentre sur les mauvais emprunteurs** : la classe la plus risquée (C5, PD moyenne 16 %) ne pèse que 26 % de l'exposition mais porte **35 % du capital** ; son poids de risque (91 %) est le seul à dépasser les 75 % du standard (16 points de plus), alors que la classe la plus sûre (C1, PD 1 %) est à 44 %, soit 31 points de moins. Le modèle interne est donc **plus favorable sur les bons emprunteurs et plus sévère sur les mauvais** : c'est ce que fait un cadre sensible au risque. Les défauts observés par classe (1,0 % ; 2,7 % ; 4,0 % ; 6,2 % ; 16,2 %) suivent la PD moyenne : le modèle de PD est bien calibré, ce que le capital suppose.
 
 **Pour aller plus loin.** (1) Remplacez la LGD moyenne par une LGD par garantie (`recouvrements.csv`) : que devient le capital ? (2) Appliquez la formule « entreprises » (`k_entreprise`, échéance 2,5 ans) au même portefeuille : de combien le capital augmente-t-il ? Est-ce pertinent pour des prêts à des particuliers ? (3) Les PD dépassent 0,5 pour quelques prêts : plafonnez-les à 0,30 et mesurez l'effet.
 
@@ -170,7 +170,7 @@ print("taux de défaut : moyenne %.2f %% | minimum %.2f %% | maximum %.2f %% (tr
 taux de défaut : moyenne 3.06 % | minimum 0.99 % | maximum 12.83 % (trimestre 52)
 ```
 
-**Étape 2 — Le capital selon la PD.** Pour une LGD de 46 %, on calcule le capital par euro d'exposition avec la PD de l'instant, avec la PD moyenne, et avec une PD **lissée** (moyenne mobile sur 16 trimestres).
+**Étape 2 — Le capital selon la PD.** Pour une LGD de 46 %, on calcule le capital par dollar d'exposition avec la PD de l'instant, avec la PD moyenne, et avec une PD **lissée** (moyenne mobile sur 16 trimestres).
 
 ```python
 macro["k_pit"] = k_detail(macro["pd_pit"], LGD)
@@ -210,7 +210,7 @@ k_lisse  : ratio minimum 1.23 (trimestre 65) | trimestres sous 1,00 : 0
 
 *Sections du livre : 4.2.4, 4.2.5.* **Objectif :** calculer le capital de solvabilité requis d'un assureur par agrégation de modules, mesurer la diversification et tester la sensibilité à la matrice de corrélation.
 
-**Étape 1 — Le calcul de référence.** Les modules sont ceux du livre (en M€) : marché 110, défaut des contreparties 20, vie 30, santé 45, non-vie 140.
+**Étape 1 — Le calcul de référence.** Les modules sont ceux du livre (en M\$) : marché 110, défaut des contreparties 20, vie 30, santé 45, non-vie 140.
 
 ```python
 modules = ["marché", "défaut", "vie", "santé", "non-vie"]
@@ -260,18 +260,18 @@ non-vie   140.0         115.8      47.9
 somme des contributions : 241.8 = SCR de base 241.8
 ```
 
-**Lecture.** La diversification est considérable mais **dépend de la matrice** : le SCR de base vaut 345 M€ si tout est parfaitement corrélé, 241,8 M€ avec la matrice de référence, 187,1 M€ si les modules étaient indépendants. Une **seule** corrélation changée (marché–non-vie de 0,25 à 0,5) le fait passer à 257,2 M€ (+15,4 M€, +6 %). Les contributions montrent que **les deux plus gros modules portent 80 % du SCR de base** (non-vie 47,9 %, marché 31,7 %) alors qu'ils représentent 72,5 % de la somme des charges : les petits modules profitent davantage de la diversification, les gros en profitent moins. La somme des contributions redonne exactement le SCR de base (propriété d'homogénéité de degré 1).
+**Lecture.** La diversification est considérable mais **dépend de la matrice** : le SCR de base vaut 345 M\$ si tout est parfaitement corrélé, 241,8 M\$ avec la matrice de référence, 187,1 M\$ si les modules étaient indépendants. Une **seule** corrélation changée (marché–non-vie de 0,25 à 0,5) le fait passer à 257,2 M\$ (+15,4 M\$, +6 %). Les contributions montrent que **les deux plus gros modules portent 80 % du SCR de base** (non-vie 47,9 %, marché 31,7 %) alors qu'ils représentent 72,5 % de la somme des charges : les petits modules profitent davantage de la diversification, les gros en profitent moins. La somme des contributions redonne exactement le SCR de base (propriété d'homogénéité de degré 1).
 
-**Pour aller plus loin.** Le module non-vie lui-même agrège des sous-modules (primes et réserves, catastrophes) : décomposez les 140 M€ en 120 et 60 avec une corrélation de 0,25, et vérifiez que le total d'ensemble reste cohérent.
+**Pour aller plus loin.** Le module non-vie lui-même agrège des sous-modules (primes et réserves, catastrophes) : décomposez les 140 M\$ en 120 et 60 avec une corrélation de 0,25, et vérifiez que le total d'ensemble reste cohérent.
 
 ### Application 4.5 — Marge de risque et résistance aux chocs
 
 *Sections du livre : 4.2.3, 4.2.6.* **Objectif :** calculer la marge de risque par la méthode du coût du capital, voir comment elle dépend du rythme d'écoulement, puis tester le ratio de solvabilité après des chocs de marché.
 
-**Étape 1 — La marge de risque.** On reprend le SCR du livre (253,8 M€), un coût du capital de 6 % et une actualisation à 2 %. Trois profils d'écoulement des engagements : rapide, central, lent.
+**Étape 1 — La marge de risque.** On reprend le SCR du livre (253,8 M\$), un coût du capital de 6 % et une actualisation à 2 %. Trois profils d'écoulement des engagements : rapide, central, lent.
 
 ```python
-scr = bscr + 12.0                                       # avec 12 M€ de risque opérationnel
+scr = bscr + 12.0                                       # avec 12 M$ de risque opérationnel
 def marge_risque(scr0, motif, taux=0.02, c=0.06):
     return c * sum(scr0 * m / (1 + taux) ** (t + 1) for t, m in enumerate(motif))
 profils = {"rapide": [1, .5, .2, .05], "central": [1, .7, .45, .25, .1], "lent": [1, .85, .7, .55, .4, .28, .18, .1, .05]}
@@ -283,7 +283,7 @@ print({nom: round(v, 1) for nom, v in RM.items()})
 {'rapide': 25.8, 'central': 36.5, 'lent': 58.8}
 ```
 
-**Étape 2 — Le ratio après un choc.** Avec 1 270 M€ d'actifs et 900 M€ de meilleure estimation, les fonds propres valent actifs − meilleure estimation − marge de risque. Un choc de marché fait baisser les actifs ; on suppose aussi (hypothèse simple) que le SCR monte de 10 % pour chaque tranche de 50 M€ de choc, car le portefeuille de placements devient plus concentré.
+**Étape 2 — Le ratio après un choc.** Avec 1 270 M\$ d'actifs et 900 M\$ de meilleure estimation, les fonds propres valent actifs − meilleure estimation − marge de risque. Un choc de marché fait baisser les actifs ; on suppose aussi (hypothèse simple) que le SCR monte de 10 % pour chaque tranche de 50 M\$ de choc, car le portefeuille de placements devient plus concentré.
 
 ```python
 FP0 = 1270 - 900 - RM["central"]
@@ -291,13 +291,13 @@ lignes = []
 for choc in (0, 50, 100, 150, 200):
     fp = FP0 - choc
     scr_c = scr * (1 + 0.10 * choc / 50)
-    lignes.append({"choc (M€)": choc, "fonds propres": round(fp, 1), "ratio, SCR fixe (%)": round(100 * fp / scr, 1),
+    lignes.append({"choc (M$)": choc, "fonds propres": round(fp, 1), "ratio, SCR fixe (%)": round(100 * fp / scr, 1),
                    "ratio, SCR en hausse (%)": round(100 * fp / scr_c, 1)})
 print(pd.DataFrame(lignes).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- choc (M€)  fonds propres  ratio, SCR fixe (%)  ratio, SCR en hausse (%)
+ choc (M$)  fonds propres  ratio, SCR fixe (%)  ratio, SCR en hausse (%)
          0          333.5                131.4                     131.4
         50          283.5                111.7                     101.5
        100          233.5                 92.0                      76.7
@@ -305,7 +305,7 @@ print(pd.DataFrame(lignes).to_string(index=False))
        200          133.5                 52.6                      37.6
 ```
 
-**Lecture.** La marge de risque dépend du **rythme d'écoulement** : 25,8 M€ pour un portefeuille qui s'éteint en quatre ans, 36,5 M€ pour le profil central (cinq ans), 58,8 M€ pour un profil lent (neuf ans), soit **2,3 fois** celle du profil rapide : les branches à queue longue immobilisent plus longtemps du capital. Pour le ratio, avec un SCR constant, la mutuelle supporte un choc de 79,7 M€ avant de passer sous 100 % ; si le SCR monte aussi (ici +10 % par tranche de 50 M€), la limite tombe à **environ 53 M€**, et à 100 M€ de choc le ratio est de 76,7 % au lieu de 92 %. **Le ratio baisse par le haut et par le bas à la fois** : les fonds propres diminuent et le capital requis augmente.
+**Lecture.** La marge de risque dépend du **rythme d'écoulement** : 25,8 M\$ pour un portefeuille qui s'éteint en quatre ans, 36,5 M\$ pour le profil central (cinq ans), 58,8 M\$ pour un profil lent (neuf ans), soit **2,3 fois** celle du profil rapide : les branches à queue longue immobilisent plus longtemps du capital. Pour le ratio, avec un SCR constant, la mutuelle supporte un choc de 79,7 M\$ avant de passer sous 100 % ; si le SCR monte aussi (ici +10 % par tranche de 50 M\$), la limite tombe à **environ 53 M\$**, et à 100 M\$ de choc le ratio est de 76,7 % au lieu de 92 %. **Le ratio baisse par le haut et par le bas à la fois** : les fonds propres diminuent et le capital requis augmente.
 
 **Pour aller plus loin.** Quel choc maximal la mutuelle supporte-t-elle sans passer sous 100 % ? Trouvez-le par une recherche (dichotomie) dans les deux hypothèses.
 
@@ -322,7 +322,9 @@ def ifrs17(prime, vp_sin, ra, annees, sin_obs=None, revisions=None):
         return pd.DataFrame([{"année": 0, "CSM ouverture": 0.0, "libération": 0.0, "produit": 0.0, "charge de sinistres": 0.0, "résultat des services": csm}])
     sin_att, ra_ann, lignes = vp_sin / annees, ra / annees, []
     for a in range(1, annees + 1):
-        csm += -(revisions or {}).get(a, 0.0)            # une hausse des sinistres futurs diminue la CSM
+        rev = (revisions or {}).get(a, 0.0)
+        csm -= rev                                       # une hausse des sinistres futurs diminue la CSM...
+        sin_att += rev / (annees - a + 1)                # ... et augmente les sinistres attendus des années restantes
         lib = csm / (annees - a + 1)
         obs = (sin_obs or {}).get(a, sin_att)
         lignes.append({"année": a, "CSM ouverture": round(csm, 2), "libération": round(lib, 2), "produit": round(sin_att + ra_ann + lib, 2),
@@ -348,8 +350,8 @@ print(ifrs17(100, 70, 8, 3, sin_obs={1: 28.0}, revisions={2: 6.0}).to_string(ind
 ```text
  année  CSM ouverture  libération  produit  charge de sinistres  résultat des services
      1          22.00        7.33    33.33                28.00                   5.33
-     2           8.67        4.33    30.33                23.33                   7.00
-     3           4.33        4.33    30.33                23.33                   7.00
+     2           8.67        4.33    33.33                26.33                   7.00
+     3           4.33        4.33    33.33                26.33                   7.00
 ```
 
 **Étape 3 — Contrat déficitaire.** Sinistres attendus de 95.
@@ -363,7 +365,7 @@ print(ifrs17(100, 95, 8, 3).to_string(index=False))
      0            0.0         0.0      0.0                  0.0                     -3
 ```
 
-**Lecture.** Sans surprise, le résultat des services est de 10 par an et le produit de 33,33 (le tiers de la prime). Avec la mauvaise surprise de l'année 1, le résultat de cette année tombe à 5,33 (l'écart d'expérience de 4,67 passe **immédiatement** en résultat) ; la révision de +6 des sinistres futurs, elle, **réduit la CSM** et fait baisser la libération des années 2 et 3 de 7,33 à 4,33 : le résultat de ces deux années est de 7 (10 moins 3) au lieu de 10. Sur trois ans, le résultat cumulé est de $19{,}33=30-4{,}67-6$ : **l'écart passé et l'écart futur sont tous deux payés, mais à des dates différentes**. Le contrat déficitaire, enfin, déclenche une perte de 3 **dès la souscription** et n'a pas de CSM à libérer.
+**Lecture.** Sans surprise, le résultat des services est de 10 par an et le produit de 33,33 (le tiers de la prime). Avec la mauvaise surprise de l'année 1, le résultat de cette année tombe à 5,33 (l'écart d'expérience de 4,67 passe **immédiatement** en résultat) ; la révision de +6 des sinistres futurs, elle, **réduit la CSM** et fait baisser la libération des années 2 et 3 de 7,33 à 4,33. Le produit reste de 33,33 (3 de plus de sinistres attendus, 3 de moins de CSM), mais la charge monte à 26,33 : le résultat de ces deux années est de 7 (10 moins 3) au lieu de 10. Sur trois ans, le résultat cumulé est de $19{,}33=30-4{,}67-6$ : **l'écart passé et l'écart futur sont tous deux payés, mais à des dates différentes**. Le contrat déficitaire, enfin, déclenche une perte de 3 **dès la souscription** et n'a pas de CSM à libérer.
 
 **Pour aller plus loin.** Ajoutez un taux d'actualisation de 3 % sur les flux d'exécution et la **désactualisation** de la CSM au taux fixé à la souscription : de combien la CSM libérée change-t-elle ?
 
@@ -397,10 +399,10 @@ lignes = []
 for w in (0.10, 0.12, 0.14, 0.16, 0.18, 0.20, 0.22):
     for m in (0.0, 0.30, 0.60):
         r = simuler_fonds(auto, "hybride", wakala=w, part_mudaraba=m)
-        lignes.append({"wakala (%)": round(100 * w), "moudaraba (%)": round(100 * m), "opérateur (M€)": r["resultat_operateur"].sum() / 1e6,
-                       "années en déficit": int((r["excedent"] < 0).sum()), "distribué (M€)": r["distribue"].sum() / 1e6})
+        lignes.append({"wakala (%)": round(100 * w), "moudaraba (%)": round(100 * m), "opérateur (M$)": r["resultat_operateur"].sum() / 1e6,
+                       "années en déficit": int((r["excedent"] < 0).sum()), "distribué (M$)": r["distribue"].sum() / 1e6})
 grille = pd.DataFrame(lignes)
-print(grille.pivot(index="wakala (%)", columns="moudaraba (%)", values="opérateur (M€)").round(1).to_string())
+print(grille.pivot(index="wakala (%)", columns="moudaraba (%)", values="opérateur (M$)").round(1).to_string())
 ```
 <!--sortie-->
 ```text
@@ -415,23 +417,23 @@ wakala (%)
 22             90.6  90.6  90.7
 ```
 
-**Étape 3 — La région viable.** On cherche les couples où l'opérateur gagne au moins 5 M€ sur quinze ans, où le fonds a au plus 2 années en déficit et où les participants reçoivent au moins 40 M€.
+**Étape 3 — La région viable.** On cherche les couples où l'opérateur gagne au moins 5 M\$ sur quinze ans, où le fonds a au plus 2 années en déficit et où les participants reçoivent au moins 40 M\$.
 
 ```python
-viable = grille[(grille["opérateur (M€)"] >= 5) & (grille["années en déficit"] <= 2) & (grille["distribué (M€)"] >= 40)]
+viable = grille[(grille["opérateur (M$)"] >= 5) & (grille["années en déficit"] <= 2) & (grille["distribué (M$)"] >= 40)]
 print(viable.round(1).to_string(index=False) if len(viable) else "aucun couple viable")
-print(grille[grille["moudaraba (%)"] == 30][["wakala (%)", "années en déficit", "distribué (M€)"]].round(1).to_string(index=False))
+print(grille[grille["moudaraba (%)"] == 30][["wakala (%)", "années en déficit", "distribué (M$)"]].round(1).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- wakala (%)  moudaraba (%)  opérateur (M€)  années en déficit  distribué (M€)
+ wakala (%)  moudaraba (%)  opérateur (M$)  années en déficit  distribué (M$)
          12              0            15.1                  0            57.1
          12             30            17.0                  0            55.7
          12             60            18.9                  0            54.3
          14              0            30.2                  0            45.6
          14             30            31.7                  0            44.5
          14             60            33.2                  0            43.4
- wakala (%)  années en déficit  distribué (M€)
+ wakala (%)  années en déficit  distribué (M$)
          10                  0            66.9
          12                  0            55.7
          14                  0            44.5
@@ -441,7 +443,7 @@ print(grille[grille["moudaraba (%)"] == 30][["wakala (%)", "années en déficit"
          22                  8             2.4
 ```
 
-**Lecture.** Le résultat de l'opérateur est **presque linéaire** dans le taux de wakala : 15 M€ de plus tous les deux points (de 0 à 10 % de frais, l'opérateur ne fait que couvrir ses frais réels), alors que la part de moudaraba n'ajoute guère (moins de 4,5 M€ pour 60 points). Du côté des participants, la distribution baisse d'environ 11 M€ à chaque hausse de 2 points du wakala (de 67 M€ à 10 % à 2 M€ à 22 %, pour une moudaraba de 30 %), et les années déficitaires apparaissent à partir de 16 % (une année), 18 % (deux), 20 % (six), 22 % (huit). La **région viable** (opérateur ≥ 5 M€, au plus 2 années en déficit, participants ≥ 40 M€) est étroite : elle se réduit à des taux de wakala de **12 % à 14 %** (avec n'importe quelle part de moudaraba testée). Au-delà, la condition sur les participants est violée ; en deçà, l'opérateur ne couvre pas ses frais. **Le taux d'un contrat de Takaful est donc une négociation entre deux contraintes, et le ratio sinistres/cotisations du fonds en fixe la fenêtre.**
+**Lecture.** Le résultat de l'opérateur est **presque linéaire** dans le taux de wakala : 15 M\$ de plus tous les deux points (à 10 %, l'opérateur ne fait que couvrir ses frais réels), alors que la part de moudaraba n'ajoute guère (4,5 M\$ au plus pour 60 points). Du côté des participants, la distribution baisse d'environ 11 M\$ à chaque hausse de 2 points du wakala (de 67 M\$ à 10 % à 2 M\$ à 22 %, pour une moudaraba de 30 %), et les années déficitaires apparaissent à partir de 16 % (une année), 18 % (deux), 20 % (six), 22 % (huit). La **région viable** (opérateur ≥ 5 M\$, au plus 2 années en déficit, participants ≥ 40 M\$) est étroite : elle se réduit à des taux de wakala de **12 % à 14 %** (avec n'importe quelle part de moudaraba testée). Au-delà, la condition sur les participants est violée ; en deçà, l'opérateur gagne trop peu. **Le taux d'un contrat de Takaful est donc une négociation entre deux contraintes, et le ratio sinistres/cotisations du fonds en fixe la fenêtre.**
 
 **Pour aller plus loin.** Ajoutez une commission de performance de 10 % de l'excédent positif pour l'opérateur et regardez si elle élargit la région viable. Ne tirez aucune conclusion d'**un seul** tirage de quinze années : simulez les sinistres (loi gamma de moyenne 78 % des cotisations et d'écart-type 4,5 points) et regardez la **distribution** du résultat de l'opérateur.
 
@@ -463,7 +465,7 @@ print("comptes :", len(F), "| suspects :", int(y.sum()), "| alertes par règles 
 comptes : 3000 | suspects : 57 | alertes par règles : 42 | vrais cas trouvés : 42
 ```
 
-**Étape 2 — Le graphe.** Virements d'au moins 2 000 €, cycles de longueur au plus 4.
+**Étape 2 — Le graphe.** Virements d'au moins 2 000 \$, cycles de longueur au plus 4.
 
 ```python
 import networkx as nx
@@ -490,7 +492,7 @@ gbm = lgb.LGBMClassifier(n_estimators=150, learning_rate=0.05, num_leaves=8, min
 score_gbm = cross_val_predict(gbm, np.column_stack([Xl, F["dans_cycle"]]), y, cv=StratifiedKFold(5, shuffle=True, random_state=0), method="predict_proba")[:, 1]
 ```
 
-**Étape 4 — Choisir le nombre d'alertes.** Un examen coûte 200 € ; un cas manqué coûte 15 000 € (valeurs d'illustration). Le coût total de $k$ alertes examinées est $200k+15\,000\times(\text{cas non trouvés})$.
+**Étape 4 — Choisir le nombre d'alertes.** Un examen coûte 200 \$ ; un cas manqué coûte 15 000 \$ (valeurs d'illustration). Le coût total de $k$ alertes examinées est $200k+15\,000\times(\text{cas non trouvés})$.
 
 ```python
 def cout(score, k):
@@ -499,27 +501,27 @@ def cout(score, k):
 for nom, s in (("forêt d'isolement", score_if), ("boosting + cycle", score_gbm)):
     ks = np.arange(0, 601)
     c = np.array([cout(s, k) for k in ks])
-    print("%-20s k optimal = %3d | coût minimal = %6.0f € | coût sans aucune alerte = %6.0f €" % (nom, ks[c.argmin()], c.min(), c[0]))
+    print("%-20s k optimal = %3d | coût minimal = %6.0f $ | coût sans aucune alerte = %6.0f $" % (nom, ks[c.argmin()], c.min(), c[0]))
 ```
 <!--sortie-->
 ```text
-forêt d'isolement    k optimal = 292 | coût minimal =  58400 € | coût sans aucune alerte = 855000 €
-boosting + cycle     k optimal =  61 | coût minimal =  12200 € | coût sans aucune alerte = 855000 €
+forêt d'isolement    k optimal = 292 | coût minimal =  58400 $ | coût sans aucune alerte = 855000 $
+boosting + cycle     k optimal =  61 | coût minimal =  12200 $ | coût sans aucune alerte = 855000 $
 ```
 
-**Lecture.** Les règles lèvent 42 alertes, toutes exactes (rappel de 74 %), et le graphe désigne 12 comptes dans des cycles, tous suspects : les deux méthodes se complètent. Pour le choix du nombre d'alertes, le **boosting enrichi du graphe** a un coût minimal de 12 200 € en examinant 61 comptes (à peine plus que les 57 cas réels), contre 855 000 € sans aucune alerte (57 cas manqués × 15 000 €). La **forêt d'isolement** a besoin de 292 alertes pour son optimum, et son coût minimal est de 58 400 €, près de cinq fois plus : ses alertes sont moins précises, il faut en examiner davantage pour trouver les mêmes cas. Le **seuil optimal** dépend directement du rapport entre le coût d'un cas manqué et celui d'un examen (ici 75 contre 1) : plus le cas manqué coûte cher, plus on accepte d'alertes inutiles.
+**Lecture.** Les règles lèvent 42 alertes, toutes exactes (rappel de 74 %), et le graphe désigne 12 comptes dans des cycles, tous suspects : les deux méthodes se complètent. Pour le choix du nombre d'alertes, le **boosting enrichi du graphe** a un coût minimal de 12 200 \$ en examinant 61 comptes (à peine plus que les 57 cas réels), contre 855 000 \$ sans aucune alerte (57 cas manqués × 15 000 \$). La **forêt d'isolement** a besoin de 292 alertes pour son optimum, et son coût minimal est de 58 400 \$, près de cinq fois plus : ses alertes sont moins précises, il faut en examiner davantage pour trouver les mêmes cas. Le **seuil optimal** dépend directement du rapport entre le coût d'un cas manqué et celui d'un examen (ici 75 contre 1) : plus le cas manqué coûte cher, plus on accepte d'alertes inutiles.
 
-**Pour aller plus loin.** Faites varier le coût d'un cas manqué (1 000 €, 15 000 €, 150 000 €) : comment le nombre optimal d'alertes évolue-t-il ? Que vous apprend la comparaison avec la capacité réelle de l'équipe ?
+**Pour aller plus loin.** Faites varier le coût d'un cas manqué (1 000 \$, 15 000 \$, 150 000 \$) : comment le nombre optimal d'alertes évolue-t-il ? Que vous apprend la comparaison avec la capacité réelle de l'équipe ?
 
 ## Exercices
 
 ### Exercice 4.1 ⭐ — La formule IRB à la main (section 4.1.4)
 
-Une exposition de détail a une PD de 1 %, une LGD de 45 % et une corrélation d'actifs de 12 %. Calculez le capital par euro d'exposition $K$ et le poids de risque. On donne $\Phi^{-1}(0{,}01)=-2{,}3263$, $\Phi^{-1}(0{,}999)=3{,}0902$ et $\Phi(-1{,}34)\approx 0{,}0901$.
+Une exposition de détail a une PD de 1 %, une LGD de 45 % et une corrélation d'actifs de 12 %. Calculez le capital par dollar d'exposition $K$ et le poids de risque. On donne $\Phi^{-1}(0{,}01)=-2{,}3263$, $\Phi^{-1}(0{,}999)=3{,}0902$ et $\Phi(-1{,}34)\approx 0{,}0901$.
 
 ### Exercice 4.2 ⭐ — Ratios et coussins (section 4.1.2)
 
-Une banque a 200 M€ d'actifs pondérés, 12 M€ de fonds propres de base (CET1), 2 M€ d'instruments hybrides de catégorie 1 et 4 M€ de catégorie 2. Avec les minimums de 4,5 %, 6 % et 8 % et un coussin de conservation de 2,5 %, quelles sont les exigences et le déficit éventuel ? Combien de CET1 faut-il lever pour tout satisfaire ?
+Une banque a 200 M\$ d'actifs pondérés, 12 M\$ de fonds propres de base (CET1), 2 M\$ d'instruments hybrides de catégorie 1 et 4 M\$ de catégorie 2. Avec les minimums de 4,5 %, 6 % et 8 % et un coussin de conservation de 2,5 %, quelles sont les exigences et le déficit éventuel ? Combien de CET1 faut-il lever pour tout satisfaire ?
 
 ### Exercice 4.3 ⭐⭐ — La perte attendue du modèle de Vasicek (section 4.1.4)
 
@@ -531,15 +533,15 @@ Avec une LGD de 46 %, pour quelle PD le poids de risque de la formule « autres 
 
 ### Exercice 4.5 ⭐⭐ — Sensibilités du capital (sections 4.1.5, 4.1.6)
 
-Pour un portefeuille homogène (PD 6 %, LGD 46 %), calculez le capital par euro d'exposition : (a) avec la corrélation de la formule ; (b) avec une corrélation doublée ; (c) avec une LGD de ralentissement de 56 % ; (d) avec les deux changements. Quel paramètre pèse le plus ?
+Pour un portefeuille homogène (PD 6 %, LGD 46 %), calculez le capital par dollar d'exposition : (a) avec la corrélation de la formule ; (b) avec une corrélation doublée ; (c) avec une LGD de ralentissement de 56 % ; (d) avec les deux changements. Quel paramètre pèse le plus ?
 
 ### Exercice 4.6 ⭐⭐ — Un SCR à trois modules, à la main (section 4.2.4)
 
-Modules : marché 100, non-vie 60, vie 40 (M€). Corrélations : marché–non-vie 0,25, marché–vie 0,25, non-vie–vie 0. Calculez le SCR de base et la diversification.
+Modules : marché 100, non-vie 60, vie 40 (M\$). Corrélations : marché–non-vie 0,25, marché–vie 0,25, non-vie–vie 0. Calculez le SCR de base et la diversification.
 
 ### Exercice 4.7 ⭐⭐ — Une marge de risque, à la main (section 4.2.3)
 
-Le capital requis futur d'un portefeuille en extinction est de 60, 30 et 10 M€ aux trois prochaines dates ; le taux d'actualisation est de 3 % et le coût du capital de 6 %. Calculez la marge de risque. Que devient-elle si l'écoulement est deux fois plus lent (60, 60, 30, 30, 10, 10) ?
+Le capital requis futur d'un portefeuille en extinction est de 60, 30 et 10 M\$ aux trois prochaines dates ; le taux d'actualisation est de 3 % et le coût du capital de 6 %. Calculez la marge de risque. Que devient-elle si l'écoulement est deux fois plus lent (60, 60, 30, 30, 10, 10) ?
 
 ### Exercice 4.8 ⭐⭐⭐ — Queues et agrégation (section 4.2.5)
 
@@ -555,17 +557,17 @@ Pour chacun des trois fonds, calculez l'intervalle de taux de wakala compris ent
 
 ### Exercice 4.11 ⭐⭐ — Régler une règle de fractionnement (section 4.6.3)
 
-Pour la règle « au moins $n$ dépôts d'espèces entre 9 000 et 10 000 € dans une fenêtre de $w$ jours », faites varier $n$ (3 à 8) et $w$ (7, 14, 30). Quel couple choisiriez-vous si l'équipe ne peut pas examiner plus de 30 comptes ?
+Pour la règle « au moins $n$ dépôts d'espèces entre 9 000 et 10 000 \$ dans une fenêtre de $w$ jours », faites varier $n$ (3 à 8) et $w$ (7, 14, 30). Quel couple choisiriez-vous si l'équipe ne peut pas examiner plus de 30 comptes ?
 
 ### Exercice 4.12 ⭐⭐⭐ — Le graphe complet ne désigne personne (section 4.6.4)
 
-Construisez le graphe de **tous** les virements entre comptes et mesurez la taille de sa plus grande composante fortement connexe. Puis ne gardez que les virements d'au moins 500, 1 000, 2 000 et 3 000 € et indiquez pour chaque seuil le nombre de cycles de longueur au plus 4 et la part des comptes trouvés qui sont de vrais allers-retours.
+Construisez le graphe de **tous** les virements entre comptes et mesurez la taille de sa plus grande composante fortement connexe. Puis ne gardez que les virements d'au moins 500, 1 000, 2 000 et 3 000 \$ et indiquez pour chaque seuil le nombre de cycles de longueur au plus 4 et la part des comptes trouvés qui sont de vrais allers-retours.
 
 ## Corrigés
 
 ### Corrigé 4.1
 
-On calcule d'abord $\sqrt{\rho}=\sqrt{0{,}12}=0{,}3464$ et $\sqrt{1-\rho}=\sqrt{0{,}88}=0{,}9381$. Le numérateur de l'argument de $\Phi$ est $-2{,}3263+0{,}3464\times3{,}0902=-1{,}2558$ ; divisé par $0{,}9381$, il vaut $-1{,}3386$, et $\Phi(-1{,}3386)\approx0{,}0904$. Donc $K=0{,}45\times(0{,}0904-0{,}01)=0{,}45\times0{,}0804\approx0{,}0362$ : environ **3,6 % de l'exposition** (le calcul exact donne 3,61 %, l'écart venant des arrondis de $\Phi$), soit un poids de risque d'environ **45 %** ($12{,}5\times0{,}0361\approx45{,}2$ %). Vérification :
+On calcule d'abord $\sqrt{\rho}=\sqrt{0{,}12}=0{,}3464$ et $\sqrt{1-\rho}=\sqrt{0{,}88}=0{,}9381$. Le numérateur de l'argument de $\Phi$ est $-2{,}3263+0{,}3464\times3{,}0902=-1{,}2558$ ; divisé par $0{,}9381$, il vaut $-1{,}3386$, et $\Phi(-1{,}3386)\approx0{,}0903$. Donc $K=0{,}45\times(0{,}0903-0{,}01)=0{,}45\times0{,}0803\approx0{,}0361$ : environ **3,6 % de l'exposition** (avec la valeur arrondie de l'énoncé, $\Phi(-1{,}34)\approx0{,}0901$, on trouve 3,60 %), soit un poids de risque d'environ **45 %** ($12{,}5\times0{,}0361\approx45{,}2$ %). Vérification :
 
 ```python
 print(round(float(k_vasicek(0.01, 0.45, 0.12)), 4), "| poids de risque :", round(12.5 * float(k_vasicek(0.01, 0.45, 0.12)), 3))
@@ -577,7 +579,7 @@ print(round(float(k_vasicek(0.01, 0.45, 0.12)), 4), "| poids de risque :", round
 
 ### Corrigé 4.2
 
-Exigences en M€ pour 200 M€ de RWA : CET1 $= (4{,}5+2{,}5)\,\%=7\,\%\to14$ ; catégorie 1 $=(6+2{,}5)\,\%=8{,}5\,\%\to17$ ; total $=(8+2{,}5)\,\%=10{,}5\,\%\to21$. Disponible : CET1 12, catégorie 1 $12+2=14$, total $14+4=18$. Déficits : $14-12=2$, $17-14=3$, $21-18=3$. Lever **3 M€ de CET1** résout tout : CET1 15 (≥ 14), catégorie 1 17 (≥ 17), total 21 (≥ 21). Un déficit en CET1 de 2 M€ ne suffirait pas, car la catégorie 1 et le total restent à 1 M€ du but : une levée de CET1 compte **dans les trois ratios à la fois**.
+Exigences en M\$ pour 200 M\$ de RWA : CET1 $= (4{,}5+2{,}5)\,\%=7\,\%\to14$ ; catégorie 1 $=(6+2{,}5)\,\%=8{,}5\,\%\to17$ ; total $=(8+2{,}5)\,\%=10{,}5\,\%\to21$. Disponible : CET1 12, catégorie 1 $12+2=14$, total $14+4=18$. Déficits : $14-12=2$, $17-14=3$, $21-18=3$. Lever **3 M\$ de CET1** résout tout : CET1 15 (≥ 14), catégorie 1 17 (≥ 17), total 21 (≥ 21). Lever seulement 2 M\$ (le déficit de CET1) ne suffirait pas, car la catégorie 1 et le total restent à 1 M\$ du but : une levée de CET1 compte **dans les trois ratios à la fois**.
 
 ### Corrigé 4.3
 
@@ -625,11 +627,11 @@ LGD de ralentissement 56 %   K = 0.0674
 les deux                     K = 0.1110
 ```
 
-Une LGD relevée de 10 points (+22 %) augmente le capital **dans la même proportion** (+22 %) ; doubler la corrélation l'augmente d'environ **65 %** (de 5,54 % à 9,12 %). Le capital est donc plus sensible à la corrélation qu'à la LGD dans cette plage, ce qui explique que le régulateur **impose** la corrélation : laissée au choix des banques, elle serait la variable d'ajustement la plus tentante. Les deux effets se multiplient (le dernier cas).
+Une LGD relevée de 10 points (+22 %) augmente le capital **dans la même proportion** (+22 %) ; doubler la corrélation l'augmente d'environ **65 %** (de 5,54 % à 9,12 %). De ces deux changements, c'est donc la corrélation doublée qui pèse le plus (à variation relative égale, la LGD pèserait davantage, puisque son effet est proportionnel). On comprend que le régulateur **impose** la corrélation : laissée au choix des banques, elle serait la variable d'ajustement la plus tentante. Les deux effets se multiplient (le dernier cas).
 
 ### Corrigé 4.6
 
-$\text{BSCR}^2=100^2+60^2+40^2+2(0{,}25)(100)(60)+2(0{,}25)(100)(40)+2(0)(60)(40)=10\,000+3\,600+1\,600+3\,000+2\,000=20\,200$ ; $\text{BSCR}=\sqrt{20\,200}\approx142{,}1$ M€. La somme des charges est de 200 : la **diversification** retire $200-142{,}1\approx57{,}9$ M€ (29 %).
+$\text{BSCR}^2=100^2+60^2+40^2+2(0{,}25)(100)(60)+2(0{,}25)(100)(40)+2(0)(60)(40)=10\,000+3\,600+1\,600+3\,000+2\,000=20\,200$ ; $\text{BSCR}=\sqrt{20\,200}\approx142{,}1$ M\$. La somme des charges est de 200 : la **diversification** retire $200-142{,}1\approx57{,}9$ M\$ (29 %).
 
 ```python
 print(round(agreger([100, 60, 40], [[1, .25, .25], [.25, 1, 0], [.25, 0, 1]]), 1))
@@ -641,7 +643,7 @@ print(round(agreger([100, 60, 40], [[1, .25, .25], [.25, 1, 0], [.25, 0, 1]]), 1
 
 ### Corrigé 4.7
 
-$\text{RM}=0{,}06\,(60/1{,}03+30/1{,}03^2+10/1{,}03^3)=0{,}06\,(58{,}25+28{,}28+9{,}15)=0{,}06\times95{,}68\approx5{,}74$ M€. Avec un écoulement deux fois plus lent, la somme actualisée vaut $60/1{,}03+60/1{,}03^2+30/1{,}03^3+30/1{,}03^4+10/1{,}03^5+10/1{,}03^6$ et la marge est de **11,16 M€**, presque le double (×1,9).
+$\text{RM}=0{,}06\,(60/1{,}03+30/1{,}03^2+10/1{,}03^3)=0{,}06\,(58{,}25+28{,}28+9{,}15)=0{,}06\times95{,}68\approx5{,}74$ M\$. Avec un écoulement deux fois plus lent, la somme actualisée vaut $60/1{,}03+60/1{,}03^2+30/1{,}03^3+30/1{,}03^4+10/1{,}03^5+10/1{,}03^6$ et la marge est de **11,16 M\$**, presque le double (×1,9).
 
 ```python
 def rm_(srs, taux=0.03, c=0.06):
@@ -681,7 +683,7 @@ Plus le nombre de degrés de liberté est **faible**, plus la dépendance de que
 
 ### Corrigé 4.9
 
-CSM initiale : $200-(130+20)=50$. Libération annuelle : $50/4=12{,}5$. Produit annuel : sinistres attendus $130/4=32{,}5$, plus ajustement $20/4=5$, plus CSM $12{,}5$ : **50** par an, le quart de la prime. Après l'année 2, la CSM restante est $50-2\times12{,}5=25$ ; la révision de +10 des sinistres futurs la ramène à 15, libérée par moitié sur les années 3 et 4 : **7,5 par an** au lieu de 12,5. Vérification :
+CSM initiale : $200-(130+20)=50$. Libération annuelle : $50/4=12{,}5$. Produit annuel : sinistres attendus $130/4=32{,}5$, plus ajustement $20/4=5$, plus CSM $12{,}5$ : **50** par an, le quart de la prime. Après l'année 2, la CSM restante est $50-2\times12{,}5=25$ ; la révision de +10 des sinistres futurs la ramène à 15, libérée par moitié sur les années 3 et 4 : **7,5 par an** au lieu de 12,5 (le produit reste de 50, car les sinistres attendus montent de 5 par an). Vérification :
 
 ```python
 print(ifrs17(200, 130, 20, 4, revisions={3: 10.0}).to_string(index=False))
@@ -691,8 +693,8 @@ print(ifrs17(200, 130, 20, 4, revisions={3: 10.0}).to_string(index=False))
  année  CSM ouverture  libération  produit  charge de sinistres  résultat des services
      1           50.0        12.5     50.0                 32.5                   17.5
      2           37.5        12.5     50.0                 32.5                   17.5
-     3           15.0         7.5     45.0                 32.5                   12.5
-     4            7.5         7.5     45.0                 32.5                   12.5
+     3           15.0         7.5     50.0                 37.5                   12.5
+     4            7.5         7.5     50.0                 37.5                   12.5
 ```
 
 ### Corrigé 4.10
@@ -743,7 +745,7 @@ print(res[res["n"].isin([3, 5, 8])].to_string(index=False))
           30  8       15         15       1.00
 ```
 
-Pour une capacité de 30 comptes, la règle **(14 jours, au moins 5 dépôts)** lève 15 alertes, toutes de vrais cas (les 15 fractionneurs) : précision et rappel de 100 % **sur ce schéma**. Un seuil plus bas (3 dépôts) lève 40 alertes à précision de 38 % (au-delà de la capacité), une fenêtre plus large (30 jours) fait entrer les commerces légitimes (19 alertes, précision de 79 % pour $n=5$), une fenêtre de 7 jours convient pour $n=5$ (15 cas sur 15) mais perd 6 cas sur 15 pour $n=8$. Le meilleur couple est donc celui qui est **le plus sélectif sans perdre de cas**.
+Pour une capacité de 30 comptes, la règle **(14 jours, au moins 5 dépôts)** lève 15 alertes, toutes de vrais cas (les 15 fractionneurs) : précision et rappel de 100 % **sur ce schéma**. Un seuil plus bas (3 dépôts) lève 40 alertes à précision de 38 % (au-delà de la capacité), une fenêtre plus large (30 jours) fait entrer les commerces légitimes (19 alertes, précision de 79 % pour $n=5$), une fenêtre de 7 jours convient pour $n=5$ (15 cas sur 15) mais perd 6 cas sur 15 pour $n=8$. Le meilleur couple est donc un couple **sélectif qui ne perd aucun cas**.
 
 ### Corrigé 4.12
 
@@ -759,15 +761,15 @@ for seuil in (500, 1000, 2000, 3000):
     Gs = nx.DiGraph(); Gs.add_edges_from(zip(e["id_compte"], e["contrepartie"]))
     cyc = list(nx.simple_cycles(Gs, length_bound=4))
     cs = set(c for cy in cyc for c in cy)
-    print("seuil %4d € : %4d virements | %2d cycles | %3d comptes | part de vrais anneaux %.2f" % (seuil, Gs.number_of_edges(), len(cyc), len(cs), len(cs & anneaux) / max(len(cs), 1)))
+    print("seuil %4d $ : %4d virements | %2d cycles | %3d comptes | part de vrais anneaux %.2f" % (seuil, Gs.number_of_edges(), len(cyc), len(cs), len(cs & anneaux) / max(len(cs), 1)))
 ```
 <!--sortie-->
 ```text
 graphe complet : 17652 virements distincts, plus grande composante fortement connexe : 2969 comptes
-seuil  500 € : 2669 virements |  4 cycles |  13 comptes | part de vrais anneaux 0.92
-seuil 1000 € :  904 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
-seuil 2000 € :  226 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
-seuil 3000 € :   80 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
+seuil  500 $ : 2669 virements |  4 cycles |  13 comptes | part de vrais anneaux 0.92
+seuil 1000 $ :  904 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
+seuil 2000 $ :  226 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
+seuil 3000 $ :   80 virements |  3 cycles |  12 comptes | part de vrais anneaux 1.00
 ```
 
-Le graphe complet compte 17 652 virements distincts et une composante fortement connexe de **2 969 comptes sur 3 000** : presque chaque compte est atteignable depuis tous les autres, et chercher des cycles dans ce graphe n'identifie personne. Avec un seuil de 500 €, on trouve 4 cycles et 13 comptes dont 92 % sont de vrais allers-retours (un cycle fortuit s'ajoute) ; dès 1 000 €, les 12 comptes trouvés sont tous des allers-retours. **Restreindre le graphe** (au montant, à la période, à la longueur des cycles) est la condition pour que la détection de motifs veuille dire quelque chose.
+Le graphe complet compte 17 652 virements distincts et une composante fortement connexe de **2 969 comptes sur 3 000** : presque chaque compte est atteignable depuis tous les autres, et chercher des cycles dans ce graphe n'identifie personne. Avec un seuil de 500 \$, on trouve 4 cycles et 13 comptes dont 92 % sont de vrais allers-retours (un cycle fortuit s'ajoute) ; dès 1 000 \$, les 12 comptes trouvés sont tous des allers-retours. **Restreindre le graphe** (au montant, à la période, à la longueur des cycles) est la condition pour que la détection de motifs veuille dire quelque chose.

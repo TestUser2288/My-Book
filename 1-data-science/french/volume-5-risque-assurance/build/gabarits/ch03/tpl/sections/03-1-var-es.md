@@ -6,17 +6,17 @@ Cette section répond à une question qui paraît simple : *combien peut-on perd
 
 Un risque de marché ou de portefeuille se mesure sur une **perte** : la variation de valeur, changée de signe pour qu'une perte soit positive. Si la valeur du portefeuille est $V$ et que son rendement sur la période est $R$, la perte est $L=-V\,R$. Un portefeuille de $n$ actifs de poids $w_1,\dots,w_n$ (positifs, de somme 1) a pour rendement $R=\sum_i w_iR_i$ : **la perte du portefeuille est une combinaison linéaire des pertes des actifs**, ce qui donnera plus loin une formule simple pour sa variance.
 
-Notre portefeuille d'exemple vaut 100 M€ et se répartit comme suit.
+Notre portefeuille d'exemple vaut 100 M\$ et se répartit comme suit.
 
 | Actif | Poids | Montant |
 |---|---|---|
-| Actions A | 35 % | 35 M€ |
-| Actions B | 15 % | 15 M€ |
-| Obligations | 30 % | 30 M€ |
-| Immobilier coté | 10 % | 10 M€ |
-| Matières premières | 10 % | 10 M€ |
+| Actions A | 35 % | 35 M\$ |
+| Actions B | 15 % | 15 M\$ |
+| Obligations | 30 % | 30 M\$ |
+| Immobilier coté | 10 % | 10 M\$ |
+| Matières premières | 10 % | 10 M\$ |
 
-Sur les 4 000 jours observés, la perte journalière moyenne est de {{mu_L}} M€ (le portefeuille a plutôt gagné), son écart-type de {{sd_L}} M€, la pire journée a coûté {{pire}} M€ et la meilleure a rapporté {{meilleur_gain}} M€. Le coefficient d'aplatissement en excès (*kurtosis*) vaut {{kurt}}, alors qu'il serait nul pour une loi normale : les journées extrêmes sont **beaucoup plus fréquentes** que ne le prévoirait une cloche de Gauss de même écart-type. (Le plus gros mouvement observé est d'ailleurs un *gain* ; il tire le kurtosis vers le haut, mais la VaR ne regarde que le côté des pertes, où la queue est elle aussi épaisse, comme nous allons le voir.)
+Sur les 4 000 jours observés, la perte journalière moyenne est de {{mu_L}} M\$ (le portefeuille a plutôt gagné), son écart-type de {{sd_L}} M\$, la pire journée a coûté {{pire}} M\$ et la meilleure a rapporté {{meilleur_gain}} M\$. Le coefficient d'aplatissement en excès (*kurtosis*) vaut {{kurt}}, alors qu'il serait nul pour une loi normale : les journées extrêmes sont **beaucoup plus fréquentes** que ne le prévoirait une cloche de Gauss de même écart-type. (Le plus gros mouvement observé est d'ailleurs un *gain* ; il tire le kurtosis vers le haut, mais la VaR ne regarde que le côté des pertes, où la queue est elle aussi épaisse, comme nous allons le voir.)
 
 ```python hide
 mu, sd = L.mean(), L.std()
@@ -38,9 +38,9 @@ Comptons les jours où la perte dépasse la moyenne de plus de trois écarts-typ
 > $$\mathrm{VaR}_\alpha(L)=\inf\{x:\ P(L\le x)\ge\alpha\},$$
 > c'est-à-dire le **quantile** d'ordre $\alpha$ de la perte : la perte n'est dépassée qu'avec la probabilité $1-\alpha$.
 
-Une VaR n'a donc de sens qu'accompagnée de **trois précisions** : le niveau $\alpha$, l'**horizon** (un jour, dix jours, un an) et la **convention de signe** (ici : perte positive). « VaR à 99 % sur un jour de 2 M€ » signifie : *sur 99 jours sur 100, la perte du jour ne dépasse pas 2 M€*. Elle ne dit **ni** « la perte maximale » **ni** « ce que l'on perd les mauvais jours » : les jours où la VaR est dépassée peuvent coûter à peine plus ou bien trois fois plus, la VaR ne le saura jamais.
+Une VaR n'a donc de sens qu'accompagnée de **trois précisions** : le niveau $\alpha$, l'**horizon** (un jour, dix jours, un an) et la **convention de signe** (ici : perte positive). « VaR à 99 % sur un jour de 2 M\$ » signifie : *sur 99 jours sur 100, la perte du jour ne dépasse pas 2 M\$*. Elle ne dit **ni** « la perte maximale » **ni** « ce que l'on perd les mauvais jours » : les jours où la VaR est dépassée peuvent coûter à peine plus ou bien trois fois plus, la VaR ne le saura jamais.
 
-Un exemple à la main, sur dix pertes journalières fictives (en M€), classées de la plus petite à la plus grande : $-0{,}7$ ; $-0{,}4$ ; $-0{,}1$ ; $0{,}2$ ; $0{,}3$ ; $0{,}5$ ; $0{,}9$ ; $1{,}4$ ; $2{,}6$ ; $4{,}1$. Pour $\alpha=90\ \%$ et dix observations, le plus petit $x$ tel qu'au moins 90 % des pertes soient inférieures ou égales à $x$ est la **neuvième** valeur : la VaR à 90 % vaut {{ex_var90}} M€. Pour $\alpha=80\ \%$, c'est la huitième : {{ex_var80}} M€. Retenons la règle : avec $n$ observations, la VaR empirique est la valeur de rang $\lceil\alpha n\rceil$.
+Un exemple à la main, sur dix pertes journalières fictives (en M\$), classées de la plus petite à la plus grande : $-0{,}7$ ; $-0{,}4$ ; $-0{,}1$ ; $0{,}2$ ; $0{,}3$ ; $0{,}5$ ; $0{,}9$ ; $1{,}4$ ; $2{,}6$ ; $4{,}1$. Pour $\alpha=90\ \%$ et dix observations, le plus petit $x$ tel qu'au moins 90 % des pertes soient inférieures ou égales à $x$ est la **neuvième** valeur : la VaR à 90 % vaut {{ex_var90}} M\$. Pour $\alpha=80\ \%$, c'est la huitième : {{ex_var80}} M\$. Retenons la règle : avec $n$ observations, la VaR empirique est la valeur de rang $\lceil\alpha n\rceil$.
 
 ```python hide
 x = np.array([-0.4, 0.3, 0.9, -0.1, 1.4, 0.2, -0.7, 2.6, 0.5, 4.1])
@@ -66,7 +66,7 @@ assert abs(O.var_hist(L, 0.99) - np.quantile(L, 0.99, method="inverted_cdf")) < 
 ```
 <!--sortie-->
 
-Le portefeuille de 100 M€ a donc perdu plus de {{var_h95}} M€ un jour sur vingt, plus de {{var_h99}} M€ un jour sur cent et plus de {{var_h999}} M€ un jour sur mille. Ces trois nombres sont des **mesures** : ils dépendent de la période d'observation, du portefeuille et du niveau choisi.
+Le portefeuille de 100 M\$ a donc perdu plus de {{var_h95}} M\$ un jour sur vingt, plus de {{var_h99}} M\$ un jour sur cent et plus de {{var_h999}} M\$ un jour sur mille. Ces trois nombres sont des **mesures** : ils dépendent de la période d'observation, du portefeuille et du niveau choisi.
 
 > 🧭 **En pratique.** Le niveau de confiance est une convention d'usage et non une loi de la nature : les cadres prudentiels retiennent des niveaux élevés (99 %, 99,9 %) parce qu'ils visent la survie, alors que la gestion interne utilise souvent 95 % pour suivre le risque courant. Plus le niveau est élevé, **moins il y a d'observations pour l'estimer** : à 99,9 % sur 4 000 jours, il n'y en a que quatre (section 3.1.9).
 
@@ -82,7 +82,7 @@ Si l'on suppose que la perte suit une loi normale $\mathcal N(\mu,\sigma^2)$, la
 
 Pour un portefeuille, $\mu=\sum_iw_i\mu_i\,V$ et la variance est celle d'une combinaison linéaire : $\sigma^2=V^2\,w^\top\Sigma w$, où $\Sigma$ est la matrice de covariance des rendements. C'est la **méthode variance-covariance**, historiquement la première utilisée en salle de marché parce qu'elle ne demande qu'une matrice $n\times n$. Elle met aussi en évidence l'effet de diversification : $\sigma\le V\sum_iw_i\sigma_i$, avec égalité si et seulement si tous les actifs sont parfaitement corrélés.
 
-Appliquons-la à notre portefeuille avec la moyenne et l'écart-type observés ({{mu_L}} et {{sd_L}} M€). À 95 %, on trouve {{var_n95}} M€ (historique : {{var_h95}}), à 99 %, {{var_n99}} M€ (historique : {{var_h99}}), à 99,9 %, {{var_n999}} M€ (historique : {{var_h999}}).
+Appliquons-la à notre portefeuille avec la moyenne et l'écart-type observés ({{mu_L}} et {{sd_L}} M\$). À 95 %, on trouve {{var_n95}} M\$ (historique : {{var_h95}}), à 99 %, {{var_n99}} M\$ (historique : {{var_h99}}), à 99,9 %, {{var_n999}} M\$ (historique : {{var_h999}}).
 
 ```python hide
 for a, k in ((0.95, "95"), (0.99, "99"), (0.999, "999")):
@@ -96,9 +96,9 @@ Le constat est net et central pour tout le chapitre : **à 95 %, la loi normale 
 
 ### 3.1.4 La VaR historique et la VaR par simulation
 
-La **VaR historique** n'invente aucune loi : elle prend les $N$ dernières pertes observées, les applique au portefeuille d'aujourd'hui et lit le quantile empirique, comme nous l'avons fait ci-dessus. Ses forces : aucune hypothèse de forme, les corrélations et les queues réelles sont préservées. Ses faiblesses : elle ne connaît que le passé (un type de crise jamais vu n'y figure pas) et elle dépend du **choix de la fenêtre**. Sur nos données, la VaR à 99 % calculée sur les {{w_250}} derniers jours vaut {{var_w250}} M€, sur les 500 derniers jours {{var_w500}} M€, sur les 1 000 derniers {{var_w1000}} M€ et sur les 4 000 jours {{var_h99}} M€. Une fenêtre courte réagit vite mais oublie les crises ; une fenêtre longue se souvient mais réagit tard.
+La **VaR historique** n'invente aucune loi : elle prend les $N$ dernières pertes observées, les applique au portefeuille d'aujourd'hui et lit le quantile empirique, comme nous l'avons fait ci-dessus. Ses forces : aucune hypothèse de forme, les corrélations et les queues réelles sont préservées. Ses faiblesses : elle ne connaît que le passé (un type de crise jamais vu n'y figure pas) et elle dépend du **choix de la fenêtre**. Sur nos données, la VaR à 99 % calculée sur les {{w_250}} derniers jours vaut {{var_w250}} M\$, sur les 500 derniers jours {{var_w500}} M\$, sur les 1 000 derniers {{var_w1000}} M\$ et sur les 4 000 jours {{var_h99}} M\$. Une fenêtre courte réagit vite mais oublie les crises ; une fenêtre longue se souvient mais réagit tard.
 
-Elle a aussi un défaut discret, l'**effet fantôme** : lorsqu'une journée extrême quitte la fenêtre, la VaR chute d'un coup sans que le risque ait changé. Sur une fenêtre glissante de 500 jours, la VaR à 99 % a déjà varié de {{saut_max}} M€ d'un jour à l'autre alors que le portefeuille était inchangé.
+Elle a aussi un défaut discret, l'**effet fantôme** : lorsqu'une journée extrême quitte la fenêtre, la VaR chute d'un coup sans que le risque ait changé. Sur une fenêtre glissante de 500 jours, la VaR à 99 % a déjà chuté de {{saut_max}} M\$ d'un jour à l'autre alors que le portefeuille était inchangé.
 
 ```python hide
 v = {}
@@ -109,11 +109,11 @@ O.num("var_w250", v[250], ".2f")
 O.num("var_w500", v[500], ".2f")
 O.num("var_w1000", v[1000], ".2f")
 roll = np.array([O.var_hist(L[t - 500:t], 0.99) for t in range(500, len(L))])
-O.num("saut_max", np.abs(np.diff(roll)).max(), ".2f")
+O.num("saut_max", -np.diff(roll).min(), ".2f")
 ```
 <!--sortie-->
 
-La **VaR par simulation de Monte-Carlo** choisit un modèle, tire de nombreux scénarios de rendements conformes à ce modèle, revalorise le portefeuille dans chacun et lit le quantile. Elle a l'avantage de s'adapter à des portefeuilles non linéaires (options, produits complexes) que la matrice de covariance ne sait pas traiter. Mais son résultat n'est **jamais meilleur que le modèle** : avec une loi normale multivariée de mêmes moyennes et covariances, nos 200 000 scénarios redonnent la VaR à 99 % de la formule fermée, soit {{mc_n99}} M€ ; avec une loi de Student multivariée à {{nu_mc}} degrés de liberté, de même matrice de covariance, on obtient {{mc_t99}} M€. L'écart entre les deux ne vient pas de la simulation, il vient du **choix de la loi**.
+La **VaR par simulation de Monte-Carlo** choisit un modèle, tire de nombreux scénarios de rendements conformes à ce modèle, revalorise le portefeuille dans chacun et lit le quantile. Elle a l'avantage de s'adapter à des portefeuilles non linéaires (options, produits complexes) que la matrice de covariance ne sait pas traiter. Mais son résultat n'est **jamais meilleur que le modèle** : avec une loi normale multivariée de mêmes moyennes et covariances, nos 200 000 scénarios redonnent la VaR à 99 % de la formule fermée, soit {{mc_n99}} M\$ ; avec une loi de Student multivariée à {{nu_mc}} degrés de liberté, de même matrice de covariance, on obtient {{mc_t99}} M\$. L'écart entre les deux ne vient pas de la simulation, il vient du **choix de la loi**.
 
 ```python hide
 Sigma = np.cov(r[O.ACTIFS].values.T)
@@ -141,7 +141,7 @@ O.num("mc_t999", O.var_hist(perte_t, 0.999), ".2f")
 
 Jusqu'ici nous avons supposé que l'écart-type était constant. Or l'observation du début de chapitre montrait le contraire : les mauvais jours viennent **par grappes**. Le graphique suivant montre la volatilité glissante sur 60 jours ; les zones grisées sont les périodes de stress du marché (que le simulateur connaît, mais que l'analyste ne voit pas).
 
-![Volatilité glissante de la perte du portefeuille sur 60 jours (M€). Les bandes grisées sont les périodes de régime de stress ; la volatilité s'y envole puis retombe.](figures/ch03-volatilite-regimes.png)
+![Volatilité glissante de la perte du portefeuille sur 60 jours (M\$). Les bandes grisées sont les périodes de régime de stress ; la volatilité s'y envole puis retombe.](figures/ch03-volatilite-regimes.png)
 
 ```python hide
 sig60 = pd.Series(L, index=r.index).rolling(60).std()
@@ -152,7 +152,7 @@ debut = np.where(np.diff(np.r_[0, st]) == 1)[0]
 fin = np.where(np.diff(np.r_[st, 0]) == -1)[0]
 for a, b in zip(debut, fin):
     ax.axvspan(r.index[a], r.index[b], color=MUET, alpha=0.25, lw=0)
-ax.set_ylabel("écart-type sur 60 jours (M€)")
+ax.set_ylabel("écart-type sur 60 jours (M$)")
 ax.set_xlabel("date")
 style.save(fig, "ch03-volatilite-regimes.png")
 O.num("nb_episodes", len(debut), "d")
@@ -209,7 +209,7 @@ O.num("n_stress_test", int((rt == "stress").sum()), "d")
 ```
 <!--sortie-->
 
-Les deux méthodes figées dépassent trop souvent, et **presque tous les dépassements surviennent en régime de stress**, où la fréquence monte à plus de 10 % : le jour où l'on a le plus besoin de la VaR, elle est fausse d'un facteur dix. La VaR GARCH, qui s'adapte, reste bien plus proche de 1 %, sans l'atteindre en stress ({{exc_garch_stress}} % sur {{n_stress_test}} jours de stress) : le modèle réagit après coup, il ne **prévoit** pas les basculements de régime. Un modèle de volatilité améliore beaucoup la couverture, il ne la rend pas parfaite.
+Les deux méthodes figées dépassent trop souvent, et **la majorité des dépassements surviennent en régime de stress** ({{n_stress_test}} jours sur 2 000), où la fréquence monte à plus de 10 % : le jour où l'on a le plus besoin de la VaR, elle est fausse d'un facteur dix. La VaR GARCH, qui s'adapte, reste bien plus proche de 1 %, sans l'atteindre en stress ({{exc_garch_stress}} % sur {{n_stress_test}} jours de stress) : le modèle réagit après coup, il ne **prévoit** pas les basculements de régime. Un modèle de volatilité améliore beaucoup la couverture, il ne la rend pas parfaite.
 
 > ⚠️ **Piège.** Une VaR « historique » sur une fenêtre calme est la VaR d'une époque calme. Calculer sur une période sans crise puis annoncer que « le risque est faible » est l'erreur la plus fréquente, et la plus coûteuse.
 
@@ -221,7 +221,7 @@ Les cadres prudentiels demandent souvent un horizon de plusieurs jours (la péri
 
 > 📐 **Démonstration.** Si les pertes journalières $L_1,\dots,L_h$ sont indépendantes, de même loi, de moyenne nulle et d'écart-type $\sigma$, alors $\mathrm{Var}(L_1+\dots+L_h)=h\sigma^2$, donc l'écart-type à $h$ jours est $\sigma\sqrt h$. Si de plus la loi est normale, la somme l'est aussi et $\mathrm{VaR}_\alpha^{(h)}=\sqrt h\ \mathrm{VaR}_\alpha^{(1)}$. Avec une moyenne $\mu$ non nulle, le terme de moyenne croît en $h$ et non en $\sqrt h$.
 
-Pour dix jours, la VaR à 99 % historique journalière de {{var_h99}} M€ donne {{var10_racine}} M€. Mesurons maintenant la VaR sur les **sommes de dix pertes consécutives sans chevauchement** (400 observations) : {{var10_emp}} M€, soit {{ecart10}} % d'écart seulement. Sur nos données, **la règle fonctionne remarquablement bien**, et pour une bonne raison : les pertes d'un jour à l'autre sont sans mémoire (leur corrélation est de {{acf_L}}), ce qui est la condition centrale de la démonstration. Elle fonctionne aussi à l'intérieur de chaque régime : le rapport entre la VaR à dix jours observée et $\sqrt{10}$ fois la VaR à un jour vaut {{ratio_calme10}} pour les fenêtres qui débutent en régime calme et {{ratio_stress10}} pour celles qui débutent en stress.
+Pour dix jours, la VaR à 99 % historique journalière de {{var_h99}} M\$ donne {{var10_racine}} M\$. Mesurons maintenant la VaR sur les **sommes de dix pertes consécutives sans chevauchement** (400 observations) : {{var10_emp}} M\$, soit {{ecart10}} % d'écart seulement. Sur nos données, **la règle fonctionne remarquablement bien**, et pour une bonne raison : les pertes d'un jour à l'autre sont sans mémoire (leur corrélation est de {{acf_L}}), ce qui est la condition centrale de la démonstration. Elle fonctionne aussi à l'intérieur de chaque régime : le rapport entre la VaR à dix jours observée et $\sqrt{10}$ fois la VaR à un jour vaut {{ratio_calme10}} pour les fenêtres qui débutent en régime calme et {{ratio_stress10}} pour celles qui débutent en stress.
 
 Ce bon résultat ne doit pas rassurer à l'excès : il tient à notre simulation, où les rendements sont sans autocorrélation. La règle se brise dès que les pertes ont de la **mémoire** : des portefeuilles de produits peu liquides dont les valorisations sont lissées (les pertes se propagent sur plusieurs jours, la corrélation est positive et le risque à dix jours dépasse nettement $\sqrt{10}$ fois celui d'un jour), ou des marchés qui changent de régime *pendant* la fenêtre (la corrélation entre les carrés des pertes de deux jours consécutifs vaut ici {{acf_sq}} : c'est la signature des grappes de volatilité).
 
@@ -255,13 +255,13 @@ La VaR dit *à partir de quelle perte* on entre dans la queue, mais pas *combien
 > $$\mathrm{ES}_\alpha(L)=\frac{1}{1-\alpha}\int_\alpha^1\mathrm{VaR}_u(L)\,du ,$$
 > et lorsque la loi est continue, $\mathrm{ES}_\alpha=\mathbb E\,[L\mid L\ge\mathrm{VaR}_\alpha]$ : la **perte moyenne les jours où la VaR est dépassée**.
 
-Sur nos dix pertes fictives, à 90 %, la VaR est de {{ex_var90}} M€ et l'ES est la moyenne des pertes supérieures ou égales à elle, $(2{,}6+4{,}1)/2$, soit {{ex_es90}} M€. Sur le portefeuille réel, l'ES historique à 99 % est de {{es_h99}} M€, contre une VaR de {{var_h99}} M€ : le rapport ES/VaR vaut {{ratio_es}}. Pour une loi normale, l'ES à 99 % n'est que 1,15 fois la VaR ; un rapport nettement supérieur révèle une **queue épaisse** : lorsque la VaR est franchie, elle l'est de loin.
+Sur nos dix pertes fictives, à 90 %, la VaR est de {{ex_var90}} M\$ et l'ES est la moyenne des pertes supérieures ou égales à elle, $(2{,}6+4{,}1)/2$, soit {{ex_es90}} M\$. Sur le portefeuille réel, l'ES historique à 99 % est de {{es_h99}} M\$, contre une VaR de {{var_h99}} M\$ : le rapport ES/VaR vaut {{ratio_es}}. Pour une loi normale, l'ES à 99 % n'est que 1,15 fois la VaR ; un rapport nettement supérieur révèle une **queue épaisse** : lorsque la VaR est franchie, elle l'est de loin.
 
 > 📐 **ES d'une loi normale.** Si $L\sim\mathcal N(\mu,\sigma^2)$, alors $L=\mu+\sigma Z$ avec $Z$ normale centrée réduite et $\mathrm{VaR}_\alpha=\mu+\sigma z_\alpha$. Comme $\int_z^\infty u\,\varphi(u)\,du=\varphi(z)$ (car $\varphi'(u)=-u\varphi(u)$),
 > $$\mathrm{ES}_\alpha=\mu+\sigma\,\mathbb E[Z\mid Z\ge z_\alpha]=\mu+\sigma\,\frac{\varphi(z_\alpha)}{1-\alpha}.$$
 > Pour $\alpha=99\ \%$ : $\varphi(2{,}326)/0{,}01\approx2{,}665$, donc $\mathrm{ES}_{99\%}\approx\mu+2{,}665\,\sigma$, à comparer à $\mu+2{,}326\,\sigma$ pour la VaR.
 
-Avec les paramètres observés, l'ES normale à 99 % vaut {{es_n99}} M€, très en deçà de l'ES historique ({{es_h99}} M€) : comme la VaR, elle est trompée par la queue. Notons qu'une propriété utile relie les deux mesures : pour une loi normale, l'ES à **97,5 %** vaut $\mu+2{,}338\,\sigma$, presque la VaR à 99 % ($\mu+2{,}326\,\sigma$). C'est l'une des raisons pour lesquelles certains cadres prudentiels de marché ont remplacé la VaR à 99 % par l'ES à 97,5 % (niveau à vérifier dans les textes en vigueur) : sur des données normales cela ne change presque rien, sur des queues épaisses l'ES prend en compte ce que la VaR ignore.
+Avec les paramètres observés, l'ES normale à 99 % vaut {{es_n99}} M\$, très en deçà de l'ES historique ({{es_h99}} M\$) : comme la VaR, elle est trompée par la queue. Notons qu'une propriété utile relie les deux mesures : pour une loi normale, l'ES à **97,5 %** vaut $\mu+2{,}338\,\sigma$, presque la VaR à 99 % ($\mu+2{,}326\,\sigma$). C'est l'une des raisons pour lesquelles certains cadres prudentiels de marché ont remplacé la VaR à 99 % par l'ES à 97,5 % (niveau à vérifier dans les textes en vigueur) : sur des données normales cela ne change presque rien, sur des queues épaisses l'ES prend en compte ce que la VaR ignore.
 
 ```python hide
 for a, k in ((0.95, "95"), (0.99, "99"), (0.999, "999")):
@@ -279,12 +279,12 @@ assert abs(stats.norm.pdf(stats.norm.ppf(0.99)) / 0.01 - 2.665) < 0.001
 
 Artzner, Delbaen, Eber et Heath ont proposé en 1999 quatre propriétés qu'une mesure de risque $\rho$ « raisonnable » devrait avoir, et appelé **cohérentes** les mesures qui les vérifient toutes : la **monotonie** (une position qui perd toujours plus a un risque plus grand), l'**invariance par translation** (ajouter de la trésorerie réduit le risque d'autant), l'**homogénéité positive** (doubler la position double le risque) et la **sous-additivité**, $\rho(L_1+L_2)\le\rho(L_1)+\rho(L_2)$ : *fusionner deux portefeuilles ne crée pas de risque*, c'est la traduction mathématique de la diversification. L'ES vérifie les quatre. La VaR vérifie les trois premières mais **pas la sous-additivité** en général.
 
-Un contre-exemple à la main suffit. Deux prêts indépendants de 1 M€ chacun ont une probabilité de défaut de 4 % et une perte de 1 M€ en cas de défaut (perte nulle sinon). On travaille au niveau de 95 %.
+Un contre-exemple à la main suffit. Deux prêts indépendants de 1 M\$ chacun ont une probabilité de défaut de 4 % et une perte de 1 M\$ en cas de défaut (perte nulle sinon). On travaille au niveau de 95 %.
 
 - **Chaque prêt seul.** La perte vaut 1 avec la probabilité 0,04 et 0 avec la probabilité 0,96. Comme $P(L\le0)=0{,}96\ge0{,}95$, on a $\mathrm{VaR}_{95\%}=0$. La somme des deux VaR est donc **0**.
-- **Les deux prêts ensemble.** La probabilité qu'aucun ne fasse défaut est $0{,}96^2=0{,}9216<0{,}95$. La perte totale vaut donc 1 ou plus avec une probabilité de $1-0{,}9216=7{,}84\ \%>5\ \%$ : $\mathrm{VaR}_{95\%}=1$ M€.
+- **Les deux prêts ensemble.** La probabilité qu'aucun ne fasse défaut est $0{,}96^2=0{,}9216<0{,}95$. La perte totale vaut donc 1 ou plus avec une probabilité de $1-0{,}9216=7{,}84\ \%>5\ \%$ : $\mathrm{VaR}_{95\%}=1$ M\$.
 
-La VaR du portefeuille (1) **dépasse** la somme des VaR (0) : selon la VaR, regrouper deux prêts *augmente* le risque, ce qui contredit toute intuition de diversification. Avec l'ES à 95 % : pour un prêt seul, $\mathrm{VaR}_u=0$ pour $u\le0{,}96$ et 1 au-delà, donc $\mathrm{ES}=(0{,}04\times1)/0{,}05$, soit {{es_each}} M€ pour chaque prêt, soit {{es_sum}} M€ pour les deux. Pour les deux ensemble, $P(L=0)=0{,}9216$, $P(L=1)=0{,}0768$, $P(L=2)=0{,}0016$ : l'ES vaut $[(0{,}9984-0{,}95)\times1+(1-0{,}9984)\times2]/0{,}05$, soit {{es_comb}} M€, **inférieure** à {{es_sum}} : l'ES respecte la diversification.
+La VaR du portefeuille (1) **dépasse** la somme des VaR (0) : selon la VaR, regrouper deux prêts *augmente* le risque, ce qui contredit toute intuition de diversification. Avec l'ES à 95 % : pour un prêt seul, $\mathrm{VaR}_u=0$ pour $u\le0{,}96$ et 1 au-delà, donc $\mathrm{ES}=(0{,}04\times1)/0{,}05$, soit {{es_each}} M\$ pour chaque prêt, soit {{es_sum}} M\$ pour les deux. Pour les deux ensemble, $P(L=0)=0{,}9216$, $P(L=1)=0{,}0768$, $P(L=2)=0{,}0016$ : l'ES vaut $[(0{,}9984-0{,}95)\times1+(1-0{,}9984)\times2]/0{,}05$, soit {{es_comb}} M\$, **inférieure** à {{es_sum}} : l'ES respecte la diversification.
 
 ```python hide
 p = 0.04
@@ -302,7 +302,7 @@ assert abs(O.es_hist(Ls, 0.95) - 1.032) < 0.02
 ```
 <!--sortie-->
 
-> ⚠️ **Piège.** La VaR est parfaitement acceptable pour des pertes de loi normale (elle est alors sous-additive), et c'est précisément ce qui la rend dangereuse : le contre-exemple ne se produit que quand les pertes sont **discontinues et concentrées**, comme dans le crédit, où l'on perd tout ou rien. Dans un portefeuille de prêts, la VaR peut décourager la diversification ; l'ES, non.
+> ⚠️ **Piège.** La VaR est parfaitement acceptable pour des pertes de loi normale (elle est alors sous-additive), et c'est précisément ce qui la rend dangereuse : le contre-exemple se produit surtout quand les pertes sont **discontinues et concentrées**, comme dans le crédit, où l'on perd tout ou rien. Dans un portefeuille de prêts, la VaR peut décourager la diversification ; l'ES, non.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : exercice 3.4.
 
@@ -312,9 +312,9 @@ Une VaR à 99 % sur 4 000 jours repose sur les **40 plus mauvais jours** ; à 99
 
 | Mesure | Estimation | Intervalle à 95 % | Largeur relative |
 |---|---|---|---|
-| VaR 99 % | {{var_h99}} M€ | [{{b_var99_lo}} ; {{b_var99_hi}}] | {{b_var99_w}} % |
-| ES 99 % | {{es_h99}} M€ | [{{b_es99_lo}} ; {{b_es99_hi}}] | {{b_es99_w}} % |
-| VaR 99,9 % | {{var_h999}} M€ | [{{b_var999_lo}} ; {{b_var999_hi}}] | {{b_var999_w}} % |
+| VaR 99 % | {{var_h99}} M\$ | [{{b_var99_lo}} ; {{b_var99_hi}}] | {{b_var99_w}} % |
+| ES 99 % | {{es_h99}} M\$ | [{{b_es99_lo}} ; {{b_es99_hi}}] | {{b_es99_w}} % |
+| VaR 99,9 % | {{var_h999}} M\$ | [{{b_var999_lo}} ; {{b_var999_hi}}] | {{b_var999_w}} % |
 
 ```python hide
 rng3 = np.random.default_rng(11)
@@ -348,6 +348,6 @@ O.num("b_var999_half", 50 * w999 / O.var_hist(L, 0.999), ".0f")
 > - La **VaR** de niveau $\alpha$ est le quantile $\alpha$ de la perte ; elle se lit avec son niveau, son horizon et sa convention de signe, et ne dit rien de ce qui se passe au-delà.
 > - La **VaR normale** $\mu+\sigma z_\alpha$ est rapide mais sous-estime les queues épaisses ; la VaR **historique** est honnête mais dépend de la fenêtre ; la simulation n'est jamais meilleure que son modèle.
 > - Une volatilité qui change (EWMA, GARCH) améliore beaucoup la couverture, surtout en stress, sans prévoir les basculements.
-> - La règle de la racine carrée suppose des pertes indépendantes et normales ; elle sous-estime ici le risque à dix jours.
+> - La règle de la racine carrée suppose des pertes indépendantes et normales ; elle tient bien ici, mais sous-estime le risque dès que les pertes ont une mémoire positive.
 > - L'**ES** est la perte moyenne au-delà de la VaR ; elle est **cohérente** (sous-additive), alors que la VaR ne l'est pas en général.
 > - Un chiffre de queue sans intervalle est un chiffre dont on ignore la précision.

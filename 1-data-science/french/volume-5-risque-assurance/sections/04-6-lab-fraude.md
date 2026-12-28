@@ -10,18 +10,18 @@
 2. l'**empilement** (*layering*) : multiplier les opérations pour brouiller l'origine (virements en chaîne, allers-retours, sociétés écrans) ;
 3. l'**intégration** : réinjecter les fonds dans l'économie légale (achats, investissements).
 
-Le cadre international, élaboré notamment par un organisme intergouvernemental de référence, repose sur une **approche par les risques** : l'établissement doit identifier ses risques (clients, pays, produits, canaux), appliquer une **vigilance** proportionnée (connaissance du client, avec une vigilance renforcée pour les personnes politiquement exposées et les pays à risque), **surveiller** les opérations, et **déclarer** à la cellule de renseignement financier celles qu'il **soupçonne** (déclaration de soupçon), sans prévenir le client. Certains pays imposent en outre la déclaration systématique des opérations d'espèces au-delà d'un seuil ; nous prendrons **10 000 €** comme seuil d'illustration. Le point d'ancrage de ce cadre est qu'**on ne juge pas une opération isolée : on juge un comportement dans le temps**.
+Le cadre international, élaboré notamment par un organisme intergouvernemental de référence, repose sur une **approche par les risques** : l'établissement doit identifier ses risques (clients, pays, produits, canaux), appliquer une **vigilance** proportionnée (connaissance du client, avec une vigilance renforcée pour les personnes politiquement exposées et les pays à risque), **surveiller** les opérations, et **déclarer** à la cellule de renseignement financier celles qu'il **soupçonne** (déclaration de soupçon), sans prévenir le client. Certains pays imposent en outre la déclaration systématique des opérations d'espèces au-delà d'un seuil ; nous prendrons **10 000 \$** comme seuil d'illustration. Le point d'ancrage de ce cadre est qu'**on ne juge pas une opération isolée : on juge un comportement dans le temps**.
 
 Notre jeu de données contient 110 223 transactions de 3 000 comptes sur l'année 2024. Parmi ces comptes, **57** (1,9 %) suivent un schéma suspect programmé :
 
 | Schéma | Comptes | Ce qu'on observe |
 |---|---|---|
-| **Fractionnement** (*smurfing*, placement) | 15 | 8 à 15 dépôts d'espèces de 9 000 à 9 900 €, en deux semaines, juste sous le seuil |
+| **Fractionnement** (*smurfing*, placement) | 15 | 8 à 15 dépôts d'espèces de 9 000 à 9 900 \$, en deux semaines, juste sous le seuil |
 | **Relais** (empilement) | 15 | 10 à 19 petits virements entrants en trois jours, puis une sortie d'environ 95 % vers un pays à risque |
-| **Aller-retour** (empilement) | 12 | 4 comptes qui se renvoient en boucle des montants presque identiques (4 000 à 8 000 €) |
-| **Pays à risque** | 15 | 6 à 14 virements de 2 000 à 9 000 € vers deux pays désignés à risque |
+| **Aller-retour** (empilement) | 12 | 4 comptes qui se renvoient en boucle des montants presque identiques (4 000 à 8 000 \$) |
+| **Pays à risque** | 15 | 6 à 13 virements de 2 000 à 9 000 \$ vers deux pays désignés à risque |
 
-S'y ajoutent **40 commerces légitimes** qui déposent beaucoup d'espèces, entre 5 000 et 9 990 € par dépôt, soixante fois dans l'année : ce sont les **faux positifs difficiles**, comme dans la vraie vie, car un commerçant ne se distingue d'un fractionneur que par le **rythme** et la **concentration** de ses dépôts, pas par leur montant.
+S'y ajoutent **40 commerces légitimes** qui déposent beaucoup d'espèces, entre 5 000 et 9 990 \$ par dépôt, soixante fois dans l'année : ce sont les **faux positifs difficiles**, comme dans la vraie vie, car un commerçant ne se distingue d'un fractionneur que par le **rythme** et la **concentration** de ses dépôts, pas par leur montant.
 
 ```python hide
 import warnings
@@ -46,7 +46,7 @@ transactions : 110223 | comptes : 3000 | comptes suspects : 57
 
 ### 4.6.2 Des variables par compte
 
-Une règle de surveillance ne lit pas une transaction : elle lit le **profil d'un compte** sur une période. La première étape est donc de passer de 110 000 lignes de transactions à 3 000 lignes de comptes, avec les mesures qui traduisent les schémas redoutés : nombre de dépôts d'espèces juste sous le seuil (entre 90 % et 100 % de 10 000 €) et leur **concentration en 14 jours**, nombre maximal de virements entrants en 3 jours, sorties vers les pays à risque et leur part dans les entrées.
+Une règle de surveillance ne lit pas une transaction : elle lit le **profil d'un compte** sur une période. La première étape est donc de passer de 110 000 lignes de transactions à 3 000 lignes de comptes, avec les mesures qui traduisent les schémas redoutés : nombre de dépôts d'espèces juste sous le seuil (entre 90 % et 100 % de 10 000 \$) et leur **concentration en 14 jours**, nombre maximal de virements entrants en 3 jours, sorties vers les pays à risque et leur part dans les entrées.
 
 ```python
 F = variables_comptes(tx, comptes).merge(verite, on="id_compte")        # une ligne par compte
@@ -97,7 +97,7 @@ Il manque 15 cas : les 12 allers-retours, que **aucune règle à seuil sur un co
 
 ### 4.6.4 Les graphes : voir les relations
 
-Un aller-retour est une **relation entre comptes**, pas une propriété d'un compte. On la voit en construisant un **graphe orienté** : un nœud par compte, une arête de A vers B pour chaque virement de A vers B. Les allers-retours forment des **cycles courts**. Piège classique : sur environ 17 700 virements entre 3 000 comptes, le graphe complet contient **tellement de chemins** qu'il existe presque toujours un cycle quelconque (un graphe aléatoire dense a une grande composante fortement connexe) ; chercher des cycles dans tout le graphe ne désigne personne. Il faut **restreindre** : ne garder que les virements d'au moins 2 000 € et chercher les cycles de longueur au plus 4.
+Un aller-retour est une **relation entre comptes**, pas une propriété d'un compte. On la voit en construisant un **graphe orienté** : un nœud par compte, une arête de A vers B pour chaque virement de A vers B. Les allers-retours forment des **cycles courts**. Piège classique : sur environ 17 700 virements entre 3 000 comptes, le graphe complet contient **tellement de chemins** qu'il existe presque toujours un cycle quelconque (un graphe aléatoire dense a une grande composante fortement connexe) ; chercher des cycles dans tout le graphe ne désigne personne. Il faut **restreindre** : ne garder que les virements d'au moins 2 000 \$ et chercher les cycles de longueur au plus 4.
 
 ```python
 gros = tx[(tx["type"] == "virement") & (tx["sens"] == "debit") & (tx["contrepartie"] > 0) & (tx["montant"] >= 2000)]
@@ -108,18 +108,18 @@ cycles = list(nx.simple_cycles(G, length_bound=4))
 ```python hide-code
 comptes_cycle = set(c for cyc in cycles for c in cyc)
 anneaux = set(verite.loc[verite["schema"] == "aller_retour", "id_compte"])
-print("virements retenus (>= 2 000 €) :", G.number_of_edges(), "| cycles de longueur <= 4 :", len(cycles), "| comptes concernés :", len(comptes_cycle))
+print("virements retenus (>= 2 000 $) :", G.number_of_edges(), "| cycles de longueur <= 4 :", len(cycles), "| comptes concernés :", len(comptes_cycle))
 print("comptes de vrais anneaux trouvés :", len(comptes_cycle & anneaux), "sur", len(anneaux), "| faux positifs :", len(comptes_cycle - anneaux))
 ```
 <!--sortie-->
 ```text
-virements retenus (>= 2 000 €) : 226 | cycles de longueur <= 4 : 3 | comptes concernés : 12
+virements retenus (>= 2 000 $) : 226 | cycles de longueur <= 4 : 3 | comptes concernés : 12
 comptes de vrais anneaux trouvés : 12 sur 12 | faux positifs : 0
 ```
 
 Les trois cycles trouvés réunissent **12 comptes, exactement les 12 des allers-retours programmés**, sans faux positif. Dans la vraie vie, des cycles apparaissent aussi par hasard (un loyer rendu, un remboursement entre amis), et les montants ne sont pas aussi proches ; on affinerait avec un critère de **similarité des montants** et de **proximité dans le temps**, et on examinerait aussi les comptes **voisins** des cycles. Le principe demeure : les **variables de réseau** (appartenance à un cycle, nombre de contreparties distinctes, centralité) enrichissent les variables par compte.
 
-![Les trois cycles de quatre comptes détectés. Chaque flèche est un virement de 2 000 € ou plus, dont le montant est presque le même d'un maillon à l'autre : le signe d'un aller-retour programmé.](figures/ch04-lab-anneaux.png)
+![Les trois cycles de quatre comptes détectés. Chaque flèche est un virement de 2 000 \$ ou plus, dont le montant est presque le même d'un maillon à l'autre : le signe d'un aller-retour programmé.](figures/ch04-lab-anneaux.png)
 
 ```python hide
 fig, ax = plt.subplots(figsize=(7.4, 2.8))

@@ -22,11 +22,11 @@ import outils_ch07 as O
 pd.set_option("display.width", 200)
 b = O.Bilan(surplus=0.10)          # bilan jouet : passif d'un portefeuille vie, actif = 110 % du passif
 c, rend, regimes, pv, mo = O.charger()
-print(f"passif : {b.L0/1e6:.1f} M€ ; actif : {b.A0/1e6:.1f} M€ ; {b.nb_contrats} contrats")
+print(f"passif : {b.L0/1e6:.1f} M$ ; actif : {b.A0/1e6:.1f} M$ ; {b.nb_contrats} contrats")
 ```
 <!--sortie-->
 ```text
-passif : 460.2 M€ ; actif : 506.2 M€ ; 16908 contrats
+passif : 460.2 M$ ; actif : 506.2 M$ ; 16908 contrats
 ```
 
 
@@ -95,9 +95,9 @@ print(pd.DataFrame(lignes, columns=["choc (pt)", "exact (%)", "duration (%)", "a
 **Lecture.** Pour ±0,5 point, la duration seule est presque exacte ; à 3 points, elle se trompe de plusieurs points de pourcentage, et la convexité corrige l'essentiel. L'erreur de la duration seule est **toujours dans le même sens** (elle sous-estime le prix) : c'est le signe de la convexité positive.
 
 
-Ici P = 117,06, D_mod = 8,03 et C = 80,0 ; à +3 points, l'écart entre le prix exact et l'approximation de la duration seule est de 3,23 point de pourcentage, ramené à -0,37 avec la convexité.
+Ici P = 117,06, $D_{\text{mod}}$ = 8,03 et C = 80,0 ; à +3 points, l'écart entre le prix exact et l'approximation de la duration seule est de 3,23 points de pourcentage, ramené à -0,37 avec la convexité.
 
-**Pour aller plus loin.** Refaites le calcul pour un zéro-coupon à 10 ans (D_mod = 10/1,03) : sa convexité est plus grande que celle de l'obligation à coupons de même échéance, pourquoi ?
+**Pour aller plus loin.** Refaites le calcul pour un zéro-coupon à 10 ans ($D_{\text{mod}}$ = 10/1,03) : sa convexité est plus grande que celle de l'obligation à coupons de même échéance, pourquoi ?
 
 ### Application 7.2 — Construire le passif d'un portefeuille d'assurance vie
 
@@ -140,12 +140,12 @@ print(pv["deces"].sum(), "décès observés ;", round(att.sum(), 1), "attendus ;
 ```python
 flux, n = O.flux_passif(pv, tab, ae)
 y = O.taux_annuels(b.c0)
-print(n, "contrats ; flux total", round(flux.sum() / 1e6, 1), "M€ ; VA", round(O.vp(flux, y) / 1e6, 1), "M€")
+print(n, "contrats ; flux total", round(flux.sum() / 1e6, 1), "M$ ; VA", round(O.vp(flux, y) / 1e6, 1), "M$")
 print("duration de Macaulay", round(O.duration_macaulay(flux, y), 2), "; modifiée", round(O.duration_modifiee(flux, y), 2))
 ```
 <!--sortie-->
 ```text
-16908 contrats ; flux total 716.4 M€ ; VA 460.2 M€
+16908 contrats ; flux total 716.4 M$ ; VA 460.2 M$
 duration de Macaulay 16.57 ; modifiée 16.18
 ```
 
@@ -157,11 +157,11 @@ def passif(ratio, rachat=0.0):
     f = f * (1 - rachat) ** np.arange(len(f))           # survie du contrat au rachat
     return f, O.vp(f, y), O.duration_modifiee(f, y)
 lignes = {f"A/E = {r:.2f}, rachat {100*k:.0f} %": (passif(r, k)[1] / 1e6, passif(r, k)[2]) for r, k in ((ae, 0), (0.6, 0), (1.0, 0), (ae, 0.03))}
-print(pd.DataFrame(lignes, index=["VA (M€)", "duration modifiée"]).T.round(2).to_string())
+print(pd.DataFrame(lignes, index=["VA (M$)", "duration modifiée"]).T.round(2).to_string())
 ```
 <!--sortie-->
 ```text
-                        VA (M€)  duration modifiée
+                        VA (M$)  duration modifiée
 A/E = 0.78, rachat 0 %   460.23              16.18
 A/E = 0.60, rachat 0 %   412.18              17.51
 A/E = 1.00, rachat 0 %   507.14              14.96
@@ -171,11 +171,11 @@ A/E = 0.78, rachat 3 %   303.70              12.58
 **Lecture.** Une mortalité plus forte avance les décès : la valeur actuelle monte et la duration baisse. Les rachats retirent les flux lointains : la duration baisse beaucoup. Une duration calculée sur un passif sans rachats **surestime** donc la sensibilité aux taux.
 
 
-Ici, A/E = 0,783 et D_mod = 16,2 ; avec A/E = 0,6 elle vaut 17,5, avec A/E = 1 15,0, et avec des rachats de 3 % par an 12,6.
+Ici, A/E = 0,783 et $D_{\text{mod}}$ = 16,2 ; avec A/E = 0,6 elle vaut 17,5, avec A/E = 1 15,0, et avec des rachats de 3 % par an 12,6.
 
 ### Application 7.3 — Apparier l'actif au passif
 
-*Sections du livre : 7.1.4.* **Objectif** : calculer l'écart de duration en euros, bâtir un portefeuille de zéro-coupons apparié, tester les conditions de Redington par revalorisation complète.
+*Sections du livre : 7.1.4.* **Objectif** : calculer l'écart de duration en dollars, bâtir un portefeuille de zéro-coupons apparié, tester les conditions de Redington par revalorisation complète.
 
 **Étape 1 — Fonctions de revalorisation.** On revalorise le passif et un portefeuille de zéro-coupons (poids par maturité, valeur initiale A₀) après un déplacement parallèle.
 
@@ -226,31 +226,31 @@ for m1 in (2, 3, 5, 7, 10):
             w = {m1: 1 - w2, m2: w2}
             res.append((m1, m2, min(dS(w, dy) for dy in chocs)))
 res = sorted(res, key=lambda r: -r[2])
-print(pd.DataFrame(res[:5], columns=["m1", "m2", "pire variation du surplus (M€)"]).round(2).to_string(index=False))
-print(pd.DataFrame(res[-3:], columns=["m1", "m2", "pire variation du surplus (M€)"]).round(2).to_string(index=False))
+print(pd.DataFrame(res[:5], columns=["m1", "m2", "pire variation du surplus (M$)"]).round(2).to_string(index=False))
+print(pd.DataFrame(res[-3:], columns=["m1", "m2", "pire variation du surplus (M$)"]).round(2).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- m1  m2  pire variation du surplus (M€)
+ m1  m2  pire variation du surplus (M$)
   2  30                             0.0
   2  40                             0.0
   3  40                             0.0
   5  40                             0.0
   7  40                             0.0
- m1  m2  pire variation du surplus (M€)
+ m1  m2  pire variation du surplus (M$)
   5  20                          -40.47
   7  20                          -43.52
  10  20                          -48.31
 ```
 
-**Lecture.** Les meilleures paires sont les plus **éloignées** (un haltère très court et très long) : c'est la condition de convexité de Redington (la convexité de l'actif doit entourer celle du passif). Les paires proches du passif (par exemple 10 et 20 ans, celle de l'étape 2) laissent une perte de plusieurs dizaines de M€ pour un choc de 3 points.
+**Lecture.** Les meilleures paires sont les plus **éloignées** (un haltère très court et très long) : c'est la condition de convexité de Redington (la convexité de l'actif doit dépasser celle du passif). Les paires proches du passif (par exemple 10 et 20 ans, celle de l'étape 2) laissent une perte de plusieurs dizaines de M\$ pour un choc de 3 points.
 
 
-Ici, la meilleure paire est (2 ; 30) ans, avec une pire variation de 0,00 M€ ; la moins bonne est (10 ; 20) ans, avec -48,3 M€.
+Ici, la paire (2 ; 30) ans arrive en tête, à égalité avec les quatre autres paires affichées : leur pire variation, 0,00 M\$, est celle du choc nul, donc le surplus ne baisse pour aucun des chocs essayés. La moins bonne est (10 ; 20) ans, avec -48,3 M\$.
 
 ### Application 7.4 — Chocs de courbe et durations par maturité
 
-*Sections du livre : 7.1.5, 7.1.6.* **Objectif** : lire l'exposition du passif nœud par nœud et la tester sur des chocs non parallèles, puis sur les pires mouvements de l'historique.
+*Sections du livre : 7.1.5, 7.1.7.* **Objectif** : lire l'exposition du passif nœud par nœud et la tester sur des chocs non parallèles, puis sur les pires mouvements de l'historique.
 
 **Étape 1 — Durations par maturité.** On déplace un nœud de la courbe à neuf points de 1 point de base et on mesure la variation de valeur du passif.
 
@@ -260,7 +260,7 @@ kr = {}
 for k, m in enumerate(noeuds):
     cc = b.c0.copy(); cc[k] += 0.0001
     kr[m] = (O.vp(b.flux, O.taux_annuels(cc)) - b.L0) / 1e3
-print(pd.Series(kr, name="Δ passif (k€) pour +1 pb").round(0).to_string())
+print(pd.Series(kr, name="Δ passif (k$) pour +1 pb").round(0).to_string())
 ```
 <!--sortie-->
 ```text
@@ -282,13 +282,13 @@ def dS_courbe(w, ys):
     return (val_actif(w, ys) - b.A0 - (O.vp(b.flux, ys) - b.L0)) / 1e6
 for nom, ys in (("parallèle +1", y0 + 0.01), ("pentification", O.choc_pente(y0, -0.005, 0.01)),
                 ("aplatissement", O.choc_pente(y0, 0.01, -0.005))):
-    print(f"{nom:15s} Δ surplus = {dS_courbe(w_app, ys):6.1f} M€")
+    print(f"{nom:15s} Δ surplus = {dS_courbe(w_app, ys):6.1f} M$")
 ```
 <!--sortie-->
 ```text
-parallèle +1    Δ surplus =   -2.5 M€
-pentification   Δ surplus =   -7.2 M€
-aplatissement   Δ surplus =    4.2 M€
+parallèle +1    Δ surplus =   -2.5 M$
+pentification   Δ surplus =   -7.2 M$
+aplatissement   Δ surplus =    4.2 M$
 ```
 
 **Étape 3 — Les pires mouvements de l'historique.** À partir de `courbe_taux.csv`, on calcule les variations de la courbe sur 12 mois glissants, puis on revalorise le bilan avec la variation la **pire** pour le surplus.
@@ -301,17 +301,17 @@ for v in var12:
     ys = O.taux_annuels(np.maximum(b.c0 + v, 0.0))
     pertes.append(dS_courbe(w_app, ys))
 i = int(np.argmin(pertes))
-print("pire variation sur 12 mois :", round(pertes[i], 1), "M€ ; variation du taux à 5 ans :", round(100 * var12[i][4], 2), "pt")
+print("pire variation sur 12 mois :", round(pertes[i], 1), "M$ ; variation du taux à 5 ans :", round(100 * var12[i][4], 2), "pt")
 ```
 <!--sortie-->
 ```text
-pire variation sur 12 mois : -11.2 M€ ; variation du taux à 5 ans : -1.28 pt
+pire variation sur 12 mois : -11.2 M$ ; variation du taux à 5 ans : -1.28 pt
 ```
 
-**Lecture.** La pentification coûte plusieurs fois plus que le parallèle de même amplitude, parce qu'elle frappe les maturités longues où le passif est concentré. Le pire mouvement sur 12 mois est une **baisse** des taux : c'est le risque identifié en 7.1.7.
+**Lecture.** La pentification coûte environ trois fois plus que le choc parallèle : l'actif (10 et 20 ans) perd autant dans les deux cas, mais le passif baisse moins, parce que ses flux proches **gagnent** en valeur quand les taux courts baissent. Le pire mouvement sur 12 mois est une **baisse** des taux : c'est le risque identifié en 7.1.7.
 
 
-Ici, le nœud 30 ans porte 373 k€ par point de base contre 111 k€ pour le nœud 10 ans ; la pentification coûte -7,2 M€ contre -2,5 M€ pour le choc parallèle ; le pire mouvement sur 12 mois coûte -11,2 M€ (taux à 5 ans : -1,28 point).
+Ici, le nœud 30 ans porte 373 k\$ par point de base contre 111 k\$ pour le nœud 10 ans ; la pentification coûte -7,2 M\$ contre -2,5 M\$ pour le choc parallèle ; le pire mouvement sur 12 mois coûte -11,2 M\$ (taux à 5 ans : -1,28 point).
 
 ### Application 7.5 — La frontière efficiente sur cinq actifs
 
@@ -393,7 +393,7 @@ matieres              0.000           -0.099
 Sharpe : 0.666 (positifs), 0.734 (sans contrainte)
 ```
 
-**Lecture.** Sans contrainte de signe, l'optimiseur vend à découvert des actifs au rendement estimé faible et lève de l'effet de levier sur ceux qu'il juge attractifs ; le Sharpe augmente, **sur l'historique**, au prix de poids extrêmes que personne ne tiendrait. L'interdiction de la vente à découvert est une **régularisation**.
+**Lecture.** Sans contrainte de signe, l'optimiseur vend à découvert des actifs au rendement estimé faible et lève de l'effet de levier sur ceux qu'il juge attractifs ; le Sharpe augmente, **sur l'historique**, au prix de positions à découvert (ici sur les matières premières) que beaucoup de gestionnaires n'ont pas le droit de prendre. L'interdiction de la vente à découvert est une **régularisation**.
 
 
 Ici, la variance minimale est **la même** avec ou sans contrainte de signe (4,09 % de volatilité), parce que tous les poids de la formule fermée sont positifs (1 % à 89 %). Le portefeuille tangent sans contrainte a un Sharpe de 0,73 contre 0,67 avec poids positifs, mais des poids de -10 % à 88 %.
@@ -466,7 +466,7 @@ Ici, la parité demande 62 % d'obligations pour une volatilité de 5,8 %, en 18 
 
 *Sections du livre : 7.2.6.* **Objectif** : mesurer l'incertitude des poids optimaux par rééchantillonnage, puis l'effet du rétrécissement selon le nombre d'actifs.
 
-**Étape 1 — Rééchantillonnage par blocs d'un an.** On tire 16 blocs de 250 jours (avec remise), on recalcule le portefeuille tangent, et on répète 100 fois.
+**Étape 1 — Rééchantillonnage par blocs d'un an.** On tire 15 blocs de 250 jours (avec remise), on recalcule le portefeuille tangent, et on répète 100 fois.
 
 ```python
 rng = np.random.default_rng(0)
@@ -517,7 +517,7 @@ print(pd.DataFrame(lignes, index=["empirique", "Ledoit–Wolf", "poids égaux", 
 100       1.60         0.80        11.25     0.64
 ```
 
-**Lecture.** Les poids du portefeuille tangent varient énormément d'un rééchantillon à l'autre ; ceux de la variance minimale beaucoup moins. Quand n grandit avec T = 120 fixé, la covariance empirique se dégrade (au-delà de n = T elle n'est même plus inversible) et le rétrécissement devient très utile.
+**Lecture.** Les poids du portefeuille tangent varient énormément d'un rééchantillon à l'autre ; ceux de la variance minimale beaucoup moins. Quand n grandit avec T = 120 fixé, la covariance empirique se dégrade (dès n = T, elle n'est même plus inversible) et le rétrécissement devient très utile.
 
 
 Ici, l'écart-type du poids des obligations est de 0,12 pour le tangent et de 0,01 pour la variance minimale. À n = 10, la covariance empirique et la covariance rétrécie sont proches (1,98 % et 1,98 %) ; à n = 100, l'écart est net (1,60 % contre 0,80 %).
@@ -526,7 +526,7 @@ Ici, l'écart-type du poids des obligations est de 0,12 pour le tangent et de 0,
 
 *Sections du livre : 7.3.* **Objectif** : mesurer le risque du surplus de plusieurs allocations, optimiser sous un budget de risque, simuler le taux de couverture, puis tester l'effet d'une corrélation entre taux et actions.
 
-**Étape 1 — Scénarios annuels.** Courbe et marchés tirés dans l'historique ; gain en euros de six instruments et variation du passif.
+**Étape 1 — Scénarios annuels.** Courbe et marchés tirés dans l'historique ; gain en dollars de six instruments et variation du passif.
 
 ```python
 dY, ann = O.tirages_annuels(b, 5000, 21)
@@ -545,18 +545,18 @@ apparié  sd    2.0  VaR 99,5 %    5.1  ES 99 %    5.9  S0/VaR  8.94
 marché   sd   58.2  VaR 99,5 %  134.1  ES 99 %  138.6  S0/VaR  0.34
 ```
 
-**Étape 2 — Allocation optimale sous un budget de risque.** On cherche l'allocation de gain espéré maximal dont l'écart-type du surplus est de 15 M€.
+**Étape 2 — Allocation optimale sous un budget de risque.** On cherche l'allocation de gain espéré maximal dont l'écart-type du surplus est de 15 M\$.
 
 ```python
 w_opt = O.surplus_frontiere(X, dliab, [15e6])[0]
 d_opt = X @ w_opt - dliab
 print({k: round(float(v), 2) for k, v in zip(O.NOMS_INSTR, w_opt)})
-print("gain espéré", round(d_opt.mean() / 1e6, 1), "M€ ; sd", round(d_opt.std() / 1e6, 1), "M€ ; VaR", round(O.var_es(d_opt)[0] / 1e6, 1), "M€")
+print("gain espéré", round(d_opt.mean() / 1e6, 1), "M$ ; sd", round(d_opt.std() / 1e6, 1), "M$ ; VaR", round(O.var_es(d_opt)[0] / 1e6, 1), "M$")
 ```
 <!--sortie-->
 ```text
 {'ZC 5 ans': 0.29, 'ZC 10 ans': 0.0, 'ZC 20 ans': 0.0, 'ZC 30 ans': 0.55, 'actions': 0.07, 'immobilier': 0.09}
-gain espéré 5.0 M€ ; sd 15.0 M€ ; VaR 28.4 M€
+gain espéré 5.0 M$ ; sd 15.0 M$ ; VaR 28.4 M$
 ```
 
 **Étape 3 — Taux de couverture sur dix ans.** 1 000 trajectoires, trois allocations.
@@ -578,7 +578,7 @@ apparié                   1.14                   0.2
 optimisé                  1.26                   6.0
 ```
 
-**Étape 4 — Et si les taux et les actions étaient corrélés ?** Les tirages sont indépendants. On impose une corrélation de rang ρ entre la variation du **niveau** de la courbe (taux à 10 ans) et le rendement des actions, en réordonnant les scénarios d'actions (copule gaussienne), puis on recalcule la VaR de l'allocation « marché ».
+**Étape 4 — Et si les taux et les actions étaient corrélés ?** Les tirages sont indépendants. On impose une corrélation ρ entre la variation du **niveau** de la courbe (taux à 10 ans) et le rendement des actions et de l'immobilier, en réordonnant leurs scénarios (copule gaussienne), puis on recalcule la VaR de l'allocation « marché ».
 
 ```python
 from scipy.stats import norm, rankdata
@@ -593,25 +593,25 @@ def avec_correlation(rho, seed=0):
     return O.pnl_instruments(b, dY, ann2)
 for rho in (-0.5, 0.0, 0.5):
     X2, dl2 = avec_correlation(rho)
-    print(f"corrélation {rho:+.1f} : VaR 99,5 % du portefeuille marché = {O.var_es(X2 @ w_marche - dl2)[0] / 1e6:6.1f} M€")
+    print(f"corrélation {rho:+.1f} : VaR 99,5 % du portefeuille marché = {O.var_es(X2 @ w_marche - dl2)[0] / 1e6:6.1f} M$")
 ```
 <!--sortie-->
 ```text
-corrélation -0.5 : VaR 99,5 % du portefeuille marché =  110.0 M€
-corrélation +0.0 : VaR 99,5 % du portefeuille marché =  144.8 M€
-corrélation +0.5 : VaR 99,5 % du portefeuille marché =  166.5 M€
+corrélation -0.5 : VaR 99,5 % du portefeuille marché =  110.0 M$
+corrélation +0.0 : VaR 99,5 % du portefeuille marché =  144.8 M$
+corrélation +0.5 : VaR 99,5 % du portefeuille marché =  166.5 M$
 ```
 
-**Lecture.** L'allocation « apparié » a un risque de surplus minime, la « marché » un risque très supérieur au surplus initial. Dans l'étape 4, la corrélation entre les taux et les actions change la VaR : quand elle est **positive**, les baisses de taux (qui gonflent le passif) coïncident avec des baisses d'actions, ce qui cumule les mauvaises nouvelles du passif et de l'actif ; quand elle est négative, elles se compensent. L'hypothèse d'indépendance du livre n'est donc pas neutre.
+**Lecture.** L'allocation « apparié » a un risque de surplus minime, la « marché » un risque très supérieur au surplus initial. Dans l'étape 4, la corrélation entre les taux et les actions change la VaR : quand elle est **positive**, les baisses de taux (qui gonflent le passif) coïncident avec des baisses d'actions, ce qui cumule les mauvaises nouvelles du passif et de l'actif ; quand elle est négative, elles se compensent. L'hypothèse d'indépendance du livre n'est donc pas neutre. (À ρ = 0, on ne retrouve pas exactement la VaR de l'étape 1 : le réordonnancement range actions et immobilier dans le même ordre, donc supprime la diversification entre eux.)
 
 
-Ici, le surplus initial est de 46 M€ ; la VaR de l'allocation apparié est 5,1 M€, celle de l'allocation marché 134 M€. L'allocation optimisée à 15 M€ de risque a un gain espéré de 5,0 M€ et une VaR de 28 M€. Avec une corrélation de −0,5 la VaR « marché » vaut 110 M€, avec +0,5 167 M€.
+Ici, le surplus initial est de 46 M\$ ; la VaR de l'allocation apparié est 5,1 M\$, celle de l'allocation marché 134 M\$. L'allocation optimisée à 15 M\$ de risque a un gain espéré de 5,0 M\$ et une VaR de 28 M\$. Avec une corrélation de −0,5 la VaR « marché » vaut 110 M\$, avec +0,5 167 M\$.
 
 ## Exercices
 
 ### Exercice 7.1 ⭐ — Prix et duration à la main (section 7.1.2 du livre)
 
-Une obligation de nominal 100 € à deux ans verse un coupon de 5 € par an. Le taux est 4 %. Calculez à la main son prix, sa duration de Macaulay et sa duration modifiée.
+Une obligation de nominal 100 \$ à deux ans verse un coupon de 5 \$ par an. Le taux est 4 %. Calculez à la main son prix, sa duration de Macaulay et sa duration modifiée.
 
 ### Exercice 7.2 ⭐ — Variation du prix : duration et convexité (7.1.2)
 
@@ -621,13 +621,13 @@ Pour l'obligation de l'exercice 7.1, calculez la convexité, puis la variation r
 
 (a) Montrez que la duration de Macaulay d'un zéro-coupon de maturité m vaut m. (b) Montrez que celle d'une perpétuité de coupon annuel c, au taux y, vaut (1 + y)/y. (c) Que vaut-elle à 2 % ? Qu'en concluez-vous pour un passif de très longue durée ?
 
-### Exercice 7.4 ⭐⭐ — L'écart de duration en euros (7.1.4)
+### Exercice 7.4 ⭐⭐ — L'écart de duration en dollars (7.1.4)
 
-Un assureur a un actif de 110 M€ et un passif de 100 M€, de duration modifiée 8 ans. (a) Quelle duration modifiée doit avoir l'actif pour que le surplus soit insensible à un déplacement parallèle des taux ? (b) Si l'on égalise les durations (8 et 8), de combien varie le surplus pour une hausse de 1 point ? Pour une baisse de 1 point ?
+Un assureur a un actif de 110 M\$ et un passif de 100 M\$, de duration modifiée 8 ans. (a) Quelle duration modifiée doit avoir l'actif pour que le surplus soit insensible à un déplacement parallèle des taux ? (b) Si l'on égalise les durations (8 et 8), de combien varie le surplus pour une hausse de 1 point ? Pour une baisse de 1 point ?
 
 ### Exercice 7.5 ⭐⭐ — Les conditions de Redington en chiffres (7.1.4)
 
-Le passif est un paiement unique de 1 000 € dans 5 ans ; le taux plat est de 5 %. On le couvre avec des zéros-coupons de maturités 3 et 7 ans. (a) Quelles valeurs investir dans chacun pour égaler la valeur actuelle **et** la duration ? (b) Vérifiez la condition de convexité. (c) Calculez à la main la variation du surplus après un déplacement du taux de +2 points et de −2 points. Interprétez.
+Le passif est un paiement unique de 1 000 \$ dans 5 ans ; le taux plat est de 5 %. On le couvre avec des zéros-coupons de maturités 3 et 7 ans. (a) Quelles valeurs investir dans chacun pour égaler la valeur actuelle **et** la duration ? (b) Vérifiez la condition de convexité. (c) Calculez à la main la variation du surplus après un déplacement du taux de +2 points et de −2 points. Interprétez.
 
 ### Exercice 7.6 ⭐ — Rendement et risque d'un portefeuille (7.2.1)
 
@@ -655,13 +655,13 @@ Pour l'allocation « Mixte » (80 % apparié, 14 % d'actions, 6 % d'immobilier),
 
 ### Exercice 7.12 ⭐⭐ — Échéancier de refixation d'une banque (7.1.5, 7.1.6)
 
-Reprenez l'échéancier du livre (actifs 200, 150, 400, 250 M€ ; passifs 430, 250, 170, 100 M€ ; parts de l'année restante 0,875, 0,375, 0, 0). (a) Calculez la variation de marge nette d'intérêt pour −1 point et +1 point. (b) Quel montant supplémentaire d'actif à taux variable (tranche « moins de 3 mois ») annule la sensibilité à un déplacement parallèle ? (c) Quel est l'effet, pour cette banque, d'une pentification (taux courts +0,5 point, longs +1,5 point, la tranche « 3 à 12 mois » à +1 point) ?
+Reprenez l'échéancier du livre (actifs 200, 150, 400, 250 M\$ ; passifs 430, 250, 170, 100 M\$ ; parts de l'année restante 0,875, 0,375, 0, 0). (a) Calculez la variation de marge nette d'intérêt pour −1 point et +1 point. (b) Quel montant supplémentaire d'actif à taux variable (tranche « moins de 3 mois ») annule la sensibilité à un déplacement parallèle ? (c) Quel est l'effet, pour cette banque, d'une pentification (taux courts +0,5 point, longs +1,5 point, la tranche « 3 à 12 mois » à +1 point) ?
 
 ## Corrigés
 
 ### Corrigé 7.1
 
-Flux : 5 à t = 1, 105 à t = 2. Valeurs actuelles : 5/1,04 = 4,8077 et 105/1,04² = 97,0784, donc **P = 101,8861 €**. Duration de Macaulay : (1 × 4,8077 + 2 × 97,0784)/101,8861 = 198,9645/101,8861 ≈ **1,953 an**. Duration modifiée : 1,953/1,04 ≈ **1,878**.
+Flux : 5 à t = 1, 105 à t = 2. Valeurs actuelles : 5/1,04 = 4,8077 et 105/1,04² = 97,0784, donc **P = 101,8861 \$**. Duration de Macaulay : (1 × 4,8077 + 2 × 97,0784)/101,8861 = 198,9645/101,8861 ≈ **1,953 an**. Duration modifiée : 1,953/1,04 ≈ **1,878**.
 
 ```python
 f = np.array([5.0, 105.0]); t = np.array([1, 2]); va = f / 1.04 ** t
@@ -679,7 +679,7 @@ Convexité : C = Σ t(t+1)·VA / ((1+y)² P) = (2 × 4,8077 + 6 × 97,0784)/(1,0
 
 - **duration seule** : −1,878 × 0,01 = −1,878 % ;
 - **avec la convexité** : −1,878 % + ½ × 5,373 × 0,0001 = −1,851 % ;
-- **exact** : à 5 %, le prix vaut 5/1,05 + 105/1,05² = 100 €, soit 100/101,8861 − 1 = **−1,851 %**.
+- **exact** : à 5 %, le prix vaut 5/1,05 + 105/1,05² = 100 \$, soit 100/101,8861 − 1 = **−1,851 %**.
 
 À deux ans, la convexité suffit à retrouver le résultat exact au millième de point.
 
@@ -696,7 +696,7 @@ print(round(C, 3), round(-D_mod * 0.01, 5), round(-D_mod * 0.01 + 0.5 * C * 0.01
 
 ### Corrigé 7.3
 
-(a) Un seul flux F à la date m : D = m · F v^m / (F v^m) = m. (b) Avec v = 1/(1+y), P = c Σ v^t = c/y et Σ t v^t = v/(1−v)² = (1+y)/y². Donc D = c (1+y)/y² ÷ (c/y) = **(1+y)/y**. (c) À 2 % : 1,02/0,02 = **51 ans**. Un engagement qui n'a pas de terme (rente viagère, contrat vie entière) a une duration de plusieurs dizaines d'années quand les taux sont bas : une variation d'un point des taux modifie sa valeur de plus de 50 %. C'est ce qui rend le risque de taux des assureurs vie si sensible.
+(a) Un seul flux F à la date m : D = m · F v^m / (F v^m) = m. (b) Avec v = 1/(1+y), P = c Σ v^t = c/y et Σ t v^t = v/(1−v)² = (1+y)/y². Donc D = c (1+y)/y² ÷ (c/y) = **(1+y)/y**. (c) À 2 % : 1,02/0,02 = **51 ans**. Un engagement qui n'a pas de terme (rente viagère, contrat vie entière) peut avoir une duration très longue quand les taux sont bas : pour la perpétuité, une baisse d'un point (de 2 % à 1 %) **double** la valeur, une hausse d'un point lui en fait perdre un tiers. C'est ce qui rend le risque de taux des assureurs vie si sensible.
 
 ```python
 y = 0.02
@@ -711,7 +711,7 @@ print(round((t * va).sum() / va.sum(), 3), round((1 + y) / y, 3))
 
 ### Corrigé 7.4
 
-(a) D_A = D_L × L/A = 8 × 100/110 = **7,27 ans**. (b) Avec D_A = D_L = 8 : ΔA ≈ −8 × 110 × 0,01 = −8,8 M€ et ΔL ≈ −8 × 100 × 0,01 = −8,0 M€, donc ΔS ≈ **−0,8 M€** pour +1 point, et **+0,8 M€** pour −1 point (à l'ordre un). L'égalité des durations laisse une sensibilité de 0,8 M€ par point, soit 10 % de la sensibilité du passif.
+(a) $D_A$ = $D_L$ × L/A = 8 × 100/110 = **7,27 ans**. (b) Avec $D_A$ = $D_L$ = 8 : ΔA ≈ −8 × 110 × 0,01 = −8,8 M\$ et ΔL ≈ −8 × 100 × 0,01 = −8,0 M\$, donc ΔS ≈ **−0,8 M\$** pour +1 point, et **+0,8 M\$** pour −1 point (à l'ordre un). L'égalité des durations laisse une sensibilité de 0,8 M\$ par point, soit 10 % de la sensibilité du passif.
 
 ```python
 A, L, D = 110.0, 100.0, 8.0
@@ -724,7 +724,7 @@ print(round(D * L / A, 3), round(-D * A * 0.01 + D * L * 0.01, 3))
 
 ### Corrigé 7.5
 
-(a) VA du passif : 1 000/1,05⁵ = 783,53 €. Duration modifiée du passif : 5/1,05 = 4,762. Pour des zéros-coupons, la duration modifiée d'un titre de maturité m vaut m/1,05 : avec des valeurs x₃ et x₇, x₃ + x₇ = 783,53 et (3x₃ + 7x₇)/1,05 = 4,762 × 783,53, d'où 3x₃ + 7x₇ = 3 917,6 ; avec x₃ = 783,53 − x₇ : 2 350,6 + 4x₇ = 3 917,6, soit x₇ = 391,76 et x₃ = 391,76 : **moitié-moitié**. (b) Convexité : zéro-coupon de maturité m : m(m+1)/1,05² ; pour 3 et 7 ans : 10,884 et 50,794, moyenne à poids égaux 30,839 ; pour le passif, 5 × 6/1,05² = 27,211. L'actif est **plus convexe** : la condition (iii) est satisfaite. (c) Valeur de l'actif : x₃ (1,05/(1,05+Δy))³ + x₇ (1,05/(1,05+Δy))⁷, valeur du passif : 1 000/(1,05+Δy)⁵ — voir le code. Le surplus **augmente** dans les deux sens (+0,51 € pour +2 points et +0,64 € pour −2 points sur un passif de 783 €) : c'est exactement ce que promet Redington.
+(a) VA du passif : 1 000/1,05⁵ = 783,53 \$. Duration modifiée du passif : 5/1,05 = 4,762. Pour des zéros-coupons, la duration modifiée d'un titre de maturité m vaut m/1,05 : avec des valeurs x₃ et x₇, x₃ + x₇ = 783,53 et (3x₃ + 7x₇)/1,05 = 4,762 × 783,53, d'où 3x₃ + 7x₇ = 3 917,6 ; avec x₃ = 783,53 − x₇ : 2 350,6 + 4x₇ = 3 917,6, soit x₇ = 391,76 et x₃ = 391,76 : **moitié-moitié**. (b) Convexité : zéro-coupon de maturité m : m(m+1)/1,05² ; pour 3 et 7 ans : 10,884 et 50,794, moyenne à poids égaux 30,839 ; pour le passif, 5 × 6/1,05² = 27,211. L'actif est **plus convexe** : la condition (iii) est satisfaite. (c) Valeur de l'actif : x₃ (1,05/(1,05+Δy))³ + x₇ (1,05/(1,05+Δy))⁷, valeur du passif : 1 000/(1,05+Δy)⁵ — voir le code. Le surplus **augmente** dans les deux sens (+0,51 \$ pour +2 points et +0,64 \$ pour −2 points sur un passif de 784 \$) : c'est exactement ce que promet Redington.
 
 ```python
 y, dy = 0.05, 0.02
@@ -733,12 +733,12 @@ x3 = x7 = L0 / 2
 for d_ in (-dy, dy):
     A1 = x3 * ((1 + y) / (1 + y + d_)) ** 3 + x7 * ((1 + y) / (1 + y + d_)) ** 7
     L1 = 1000 / (1 + y + d_) ** 5
-    print(f"Δy = {d_:+.2f} : ΔS = {A1 - L1:+.3f} €")
+    print(f"Δy = {d_:+.2f} : ΔS = {A1 - L1:+.3f} $")
 ```
 <!--sortie-->
 ```text
-Δy = -0.02 : ΔS = +0.638 €
-Δy = +0.02 : ΔS = +0.508 €
+Δy = -0.02 : ΔS = +0.638 $
+Δy = +0.02 : ΔS = +0.508 $
 ```
 
 
@@ -836,22 +836,22 @@ for N in (500, 2000, 8000):
         X_, dl_ = O.pnl_instruments(b, dY_, ann_)
         v.append(O.var_es(X_ @ w_mix - dl_)[0] / 1e6)
     lignes[N] = [np.mean(v), np.std(v)]
-print(pd.DataFrame(lignes, index=["VaR moyenne (M€)", "écart-type (M€)"]).T.round(2).to_string())
+print(pd.DataFrame(lignes, index=["VaR moyenne (M$)", "écart-type (M$)"]).T.round(2).to_string())
 ```
 <!--sortie-->
 ```text
-      VaR moyenne (M€)  écart-type (M€)
+      VaR moyenne (M$)  écart-type (M$)
 500              38.87             3.65
 2000             39.81             1.74
 8000             40.33             0.59
 ```
 
 
-Résultat : l'écart-type de l'estimation passe de 3,65 M€ (N = 500) à 0,59 M€ (N = 8 000) pour une VaR de l'ordre de 40 M€.
+Résultat : l'écart-type de l'estimation passe de 3,65 M\$ (N = 500) à 0,59 M\$ (N = 8 000) pour une VaR de l'ordre de 40 M\$.
 
 ### Corrigé 7.12
 
-(a) ΔMNI = Σ écart_i × part_i × Δy : pour +1 point, (−230 × 0,875 − 100 × 0,375) × 0,01 = **−2,39 M€** ; pour −1 point, **+2,39 M€**. (b) Un actif à taux variable de montant x dans la tranche « moins de 3 mois » ajoute x × 0,875 × 0,01 : pour annuler −2,39, x = 2,3875/(0,875 × 0,01) = **272,9 M€**. (Dans la pratique, on utilise un swap de taux plutôt qu'un actif au bilan.) (c) Chocs par tranche : +0,5 point (moins de 3 mois), +1 point (3 à 12 mois) : ΔMNI = −230 × 0,875 × 0,005 − 100 × 0,375 × 0,01 = −1,006 − 0,375 = **−1,38 M€** ; les taux longs (+1,5 point) n'affectent pas la marge de l'année (ils concernent des tranches qui ne se refixent pas dans l'année) mais affecteraient la valeur économique.
+(a) ΔMNI = Σ écart_i × part_i × Δy : pour +1 point, (−230 × 0,875 − 100 × 0,375) × 0,01 = **−2,39 M\$** ; pour −1 point, **+2,39 M\$**. (b) Un actif à taux variable de montant x dans la tranche « moins de 3 mois » ajoute x × 0,875 × 0,01 : pour annuler −2,39, x = 2,3875/(0,875 × 0,01) = **272,9 M\$**. (Dans la pratique, on utilise un swap de taux plutôt qu'un actif au bilan.) (c) Chocs par tranche : +0,5 point (moins de 3 mois), +1 point (3 à 12 mois) : ΔMNI = −230 × 0,875 × 0,005 − 100 × 0,375 × 0,01 = −1,006 − 0,375 = **−1,38 M\$** ; les taux longs (+1,5 point) n'affectent pas la marge de l'année (ils concernent des tranches qui ne se refixent pas dans l'année) mais affecteraient la valeur économique.
 
 ```python
 ecart = np.array([200 - 430, 150 - 250, 400 - 170, 250 - 100]); part = np.array([0.875, 0.375, 0, 0])

@@ -124,7 +124,7 @@ for ax, mat, titre, cmap, vm in [(axs[0], 100 * M_hat, "Matrice estimée (%)", s
         im = ax.imshow(np.sqrt(mat), cmap=cmap, aspect="auto")
     else:
         im = ax.imshow(mat, cmap=cmap, vmin=-vm, vmax=vm, aspect="auto")
-    ax.set_xticks(range(8)); ax.set_xticklabels(lab); ax.set_yticks(range(7)); ax.set_yticklabels(range(1, 8))
+    ax.grid(False); ax.set_xticks(range(8)); ax.set_xticklabels(lab); ax.set_yticks(range(7)); ax.set_yticklabels(range(1, 8))
     ax.set_xlabel("note en fin d'année"); ax.set_ylabel("note en début d'année"); ax.set_title(titre)
     for i in range(7):
         for j in range(8):
@@ -271,9 +271,9 @@ fig.tight_layout(); fig.savefig("figures/ch01-pd-cumulee.png", dpi=200, bbox_inc
 NUM pd5 {'est': [0.004, 0.012, 0.027, 0.065, 0.17, 0.393, 0.765], 'vrai': [0.006, 0.01, 0.02, 0.05, 0.133, 0.317, 0.695], 'obs': [0.005, 0.008, 0.011, 0.052, 0.108, 0.281, 0.63]}
 ```
 
-![Probabilité de défaut cumulée selon l'horizon, pour quatre notes de départ : la matrice estimée sur dix ans (trait plein) est plus sombre que la matrice neutre (tirets), et l'écart se creuse avec l'horizon.](figures/ch01-pd-cumulee.png)
+![Probabilité de défaut cumulée selon l'horizon, pour quatre notes de départ : la matrice estimée sur dix ans (trait plein) est plus sombre que la matrice neutre (tirets), et l'écart se creuse avec l'horizon, sauf pour la note 7, dont les deux courbes plafonnent.](figures/ch01-pd-cumulee.png)
 
-Trois lectures. **Premièrement**, la PD cumulée croît **plus vite que proportionnellement** au nombre d'années pour les notes **bonnes** (note 3 : 2,7 % à 5 ans pour 0,23 % à un an, soit douze fois plus pour cinq fois plus de temps), parce que ces emprunteurs migrent d'abord vers des notes plus risquées avant de faire défaut ; elle s'**aplatit** pour les notes très mauvaises (saturation). **Deuxièmement**, la matrice estimée donne des PD à 5 ans plus fortes que la matrice neutre (note 5 : 17,0 % contre 13,3 %), puisqu'elle intègre la récession : les erreurs **se cumulent** avec l'horizon. **Troisièmement**, la cohorte de l'année 0, qui traverse les années 0 à 4, donc **avant** la récession, observe moins de défauts que les deux matrices (note 5 : 10,8 %) : la matrice annuelle moyenne n'est ni la cohorte passée ni la cohorte à venir. L'écart n'est pas une erreur de calcul : c'est la différence entre **la moyenne du cycle** et **un morceau particulier du cycle**.
+Trois lectures. **Premièrement**, la PD cumulée croît **plus vite que proportionnellement** au nombre d'années pour les notes **bonnes** (note 3 : 2,7 % à 5 ans pour 0,23 % à un an, soit douze fois plus pour cinq fois plus de temps), parce que ces emprunteurs migrent d'abord vers des notes plus risquées avant de faire défaut ; elle s'**aplatit** pour les notes très mauvaises (saturation). **Deuxièmement**, la matrice estimée donne des PD à 5 ans plus fortes que la matrice neutre dès la note 2 (note 5 : 17,0 % contre 13,3 %), puisqu'elle intègre la récession : les erreurs **se cumulent** avec l'horizon. **Troisièmement**, la cohorte de l'année 0, qui traverse les années 0 à 4, donc **avant** la récession, observe moins de défauts que les deux matrices pour cinq notes sur sept (note 5 : 10,8 %) : la matrice annuelle moyenne n'est ni la cohorte passée ni la cohorte à venir. L'écart n'est pas une erreur de calcul : c'est la différence entre **la moyenne du cycle** et **un morceau particulier du cycle**.
 
 ### 1.6.5 Les hypothèses : Markov, homogénéité
 

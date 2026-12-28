@@ -20,11 +20,11 @@ Ce chapitre s'appuie sur le volume II (régression logistique, section 2.2 ; mod
 
 > 📦 **Données (simulées, graines fixes).** Quatre jeux, tous fabriqués par `build/donnees5.py`, qui connaît donc la vérité.
 > - `rendements_marche.csv` : 4 000 jours ouvrés de rendements journaliers de cinq actifs (deux paniers d'actions, des obligations, de l'immobilier coté, des matières premières). La volatilité change au fil du temps (modèle GARCH) et le marché alterne entre un régime **calme** et un régime de **stress** (volatilité doublée, corrélations en hausse) ; `marche_verite.csv` donne le régime vrai de chaque jour.
-> - `taux_defaut_macro.csv` : 80 trimestres de variables macroéconomiques (croissance, chômage, variation de l'immobilier) et le taux de défaut annualisé d'un portefeuille de crédit, avec une récession aux trimestres 48 à 54.
+> - `taux_defaut_macro.csv` : 80 trimestres de variables macroéconomiques (croissance, chômage, variation de l'immobilier) et le taux de défaut annualisé d'un portefeuille de crédit, avec une récession aux trimestres 49 à 55.
 > - `courbe_taux.csv` : 120 mois d'une courbe de taux sur neuf maturités, avec un cycle de hausse des taux entre les mois 60 et 90.
 > - `pertes_operationnelles.csv` : dix ans d'incidents opérationnels (fraudes, erreurs de traitement, pannes, pratiques commerciales) avec perte brute, récupération et perte nette.
 >
-> Le portefeuille d'exemple est celui d'un investisseur institutionnel fictif : **100 M€** répartis ainsi : 35 % d'actions A, 15 % d'actions B, 30 % d'obligations, 10 % d'immobilier et 10 % de matières premières. Toutes les pertes sont exprimées en **millions d'euros**, comptées **positivement** (une perte de 2 signifie que le portefeuille a perdu 2 M€).
+> Le portefeuille d'exemple est celui d'un investisseur institutionnel fictif : **100 M\$** répartis ainsi : 35 % d'actions A, 15 % d'actions B, 30 % d'obligations, 10 % d'immobilier et 10 % de matières premières. Toutes les pertes sont exprimées en **millions de dollars**, comptées **positivement** (une perte de 2 signifie que le portefeuille a perdu 2 M\$).
 
 ```python hide
 import sys
@@ -49,4 +49,4 @@ O.num("ratio_sd", L[rg == "stress"].std() / L[rg == "calme"].std(), ".1f")
 ```
 <!--sortie-->
 
-Un premier regard suffit à comprendre l'enjeu : l'écart-type de la perte journalière du portefeuille est de {{sd_calme}} M€ en régime calme et de {{sd_stress}} M€ en régime de stress, soit {{ratio_sd}} fois plus, alors que les jours de stress ne représentent que {{part_stress}} % des {{n_jours:,d}} jours observés. Presque toute la difficulté du chapitre tient dans cette asymétrie : **la queue de la distribution est fabriquée par une minorité de jours qui ne ressemblent pas aux autres**.
+Un premier regard suffit à comprendre l'enjeu : l'écart-type de la perte journalière du portefeuille est de {{sd_calme}} M\$ en régime calme et de {{sd_stress}} M\$ en régime de stress, soit {{ratio_sd}} fois plus, alors que les jours de stress ne représentent que {{part_stress}} % des {{n_jours:,d}} jours observés. Presque toute la difficulté du chapitre tient dans cette asymétrie : **la queue de la distribution est fabriquée par une minorité de jours qui ne ressemblent pas aux autres**.

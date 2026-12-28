@@ -61,9 +61,9 @@ taux global                                           1  20633.5  27555.0
 + puissance, usage, carburant, âge véhicule          18  20256.2  27211.6               63.2  2.6e-12
 ```
 
-Chaque étape fait baisser la déviance (de 20 634 à 20 256), et l'on mesure la contribution : la zone retire 79 (pour 5 paramètres), l'âge 208 (6 paramètres), le bonus-malus 28 (1 paramètre), le reste 63. Toutes ces baisses sont très supérieures à ce que donnerait le hasard (un $\chi^2$ à 5 degrés de liberté dépasse rarement 11). **La déviance est une somme sur 70 000 contrats et ne se lit qu'en comparaison** : sa valeur absolue ne dit rien.
+Chaque étape fait baisser la déviance (de 20 634 à 20 256), et l'on mesure la contribution : la zone retire 79 (pour 5 paramètres), l'âge 208 (6 paramètres), le bonus-malus 28 (1 paramètre), le reste 63. Toutes ces baisses sont très supérieures à ce que donnerait le hasard (un $\chi^2$ à 5 degrés de liberté dépasse rarement 11). **La déviance est une somme sur 63 000 contrats et ne se lit qu'en comparaison** : sa valeur absolue ne dit rien.
 
-> ⚠️ **Les résidus d'un modèle de comptage sont illisibles contrat par contrat.** Avec une moyenne de 0,06 sinistre par contrat, un résidu de déviance ne prend que deux ou trois valeurs distinctes. On vérifie donc l'adéquation en **regroupant** les contrats (par dixièmes du tarif, par classe d'âge, par zone) et en comparant sinistres observés et prédits dans chaque groupe, comme pour la courbe de calibration du volume III (section 5.2).
+> ⚠️ **Les résidus d'un modèle de comptage sont illisibles contrat par contrat.** Avec une moyenne de 0,06 sinistre par contrat, les résidus de déviance se regroupent en deux ou trois paquets séparés, un par nombre de sinistres. On vérifie donc l'adéquation en **regroupant** les contrats (par dixièmes du tarif, par classe d'âge, par zone) et en comparant sinistres observés et prédits dans chaque groupe, comme pour la courbe de calibration du volume III (section 5.2).
 
 ### 2.4.2 Variables continues : classes, splines, interactions
 
@@ -119,7 +119,7 @@ La variable **linéaire** est nettement moins bonne (12 111 de déviance en 20
 
 ### 2.4.3 Régularisation : quand les cellules sont trop nombreuses
 
-Imaginons maintenant un tarif plus fin : une relativité par **combinaison** zone × puissance × classe d'âge, soit plus de 300 cellules. Plusieurs sont presque vides, et l'estimateur du maximum de vraisemblance y dit n'importe quoi (une cellule à 8 années d'exposition et un sinistre « a » une fréquence de 12 %). La **régularisation** (volume II, section 1.5) pénalise les coefficients grands. Pour un modèle de Poisson, avec une pénalité de type ridge de force $\alpha$, on minimise $D(\beta)/(2n)+\tfrac{\alpha}{2}\lVert\beta\rVert_2^2$.
+Imaginons maintenant un tarif plus fin : une relativité par **combinaison** zone × puissance × classe d'âge, soit plus de 300 cellules. Plusieurs sont presque vides, et l'estimateur du maximum de vraisemblance y dit n'importe quoi (une cellule à 8 années d'exposition et un sinistre « a » une fréquence de 12,5 %). La **régularisation** (volume II, section 1.5) pénalise les coefficients grands. Pour un modèle de Poisson, avec une pénalité de type ridge de force $\alpha$, on minimise $D(\beta)/(2n)+\tfrac{\alpha}{2}\lVert\beta\rVert_2^2$.
 
 ```python hide
 from sklearn.linear_model import PoissonRegressor
@@ -228,7 +228,7 @@ L'estimation donne une moyenne de 6,6 %, un point de crédibilité de $k\approx5
 
 ### 2.4.5 GLM ou boosting ?
 
-Le volume III a montré la supériorité fréquente du **gradient boosting** sur les tableaux de données. Pour la tarification, la question est : à quoi bon un GLM, plus rigide ? Comparons sur la fréquence, avec une objective de Poisson, 200 arbres peu profonds (huit feuilles), validés hors période :
+Le volume III a montré la supériorité fréquente du **gradient boosting** sur les tableaux de données. Pour la tarification, la question est : à quoi bon un GLM, plus rigide ? Comparons sur la fréquence, avec un objectif de Poisson, 200 arbres peu profonds (huit feuilles), validés hors période :
 
 ```python hide
 import lightgbm as lgb
@@ -279,6 +279,6 @@ Sur des données réelles, où des interactions et des non-linéarités existent
 > - La forme d'une variable continue (linéaire, classes, spline) se choisit **hors période** ; une interaction se garde seulement si elle améliore nettement la déviance.
 > - La **régularisation** domestique les cellules trop fines ; son intensité se règle hors période.
 > - La **crédibilité** $Z=w/(w+k)$ pèse expérience propre et moyenne ; $k$ est le rapport entre variance de processus et hétérogénéité entre groupes. Elle bat l'expérience brute et la moyenne générale sur des cellules inégales.
-> - Un boosting ne bat pas un GLM quand la structure vraie est multiplicative et additive ; c'est avant tout un étalon, pas un remplaçant.
+> - Un boosting ne bat pas un GLM quand la structure vraie est multiplicative et sans interaction ; c'est avant tout un étalon, pas un remplaçant.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.7 et exercices 2.9 à 2.10 (déviance et test, crédibilité de Bühlmann–Straub, GLM contre boosting).

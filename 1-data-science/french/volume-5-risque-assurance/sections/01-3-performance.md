@@ -25,13 +25,13 @@ Sept paires sur neuf : $\text{AUC}=7/9\approx0{,}778$.
 
 ### 1.3.2 Le Gini et la courbe CAP
 
-Les risquologues préfèrent souvent le **Gini** (ou *accuracy ratio*) : $\text{Gini}=2\,\text{AUC}-1$. Il vaut 0 pour un score aléatoire et 1 pour un score parfait. Dans l'exemple, $2\times\frac79-1=\frac49\approx0{,}444$. D'où vient cette formule ? D'une autre courbe, la **CAP** (*cumulative accuracy profile*), qui classe les dossiers du plus risqué au moins risqué et trace, en fonction de la part de la population examinée, la part des mauvais **capturés**.
+Les risquologues préfèrent souvent le **Gini** (ou *accuracy ratio*) : $\text{Gini}=2\,\text{AUC}-1$. Il vaut 0 pour un score aléatoire et 1 pour un score parfait. Dans l'exemple, $2\times\frac79-1=\frac59\approx0{,}556$. D'où vient cette formule ? D'une autre courbe, la **CAP** (*cumulative accuracy profile*), qui classe les dossiers du plus risqué au moins risqué et trace, en fonction de la part de la population examinée, la part des mauvais **capturés**.
 
 > 📐 **Démonstration : Gini = 2·AUC − 1.** Notons $\pi$ la proportion de mauvais dans la population. Quand on examine les dossiers dont le score dépasse un seuil, la part de la population examinée est $x=\pi\,\text{TPR}+(1-\pi)\,\text{FPR}$ et la part des mauvais capturés est $y=\text{TPR}$. L'aire sous la CAP vaut donc
 > $$A_{\text{CAP}}=\int \text{TPR}\;d\bigl[\pi\,\text{TPR}+(1-\pi)\,\text{FPR}\bigr]=\pi\int \text{TPR}\,d\text{TPR}+(1-\pi)\int\text{TPR}\,d\text{FPR}=\frac\pi2+(1-\pi)\,\text{AUC}.$$
 > Le score aléatoire a une aire de $\frac12$ ; le score parfait capture tous les mauvais dans les premiers $\pi$ de la population, soit une aire de $1-\frac\pi2$. Le **rapport de précision** est le rapport des aires entre le score étudié et l'aléatoire, et entre le parfait et l'aléatoire :
 > $$\text{AR}=\frac{A_{\text{CAP}}-\frac12}{(1-\frac\pi2)-\frac12}=\frac{\frac\pi2+(1-\pi)\text{AUC}-\frac12}{\frac{1-\pi}{2}}=\frac{(1-\pi)(\text{AUC}-\frac12)}{\frac{1-\pi}{2}}=2\,\text{AUC}-1.$$
-> Le résultat **ne dépend pas de $\pi$** : c'est ce qui permet de comparer des Gini d'un portefeuille à l'autre... sous réserve des précautions de 1.3.7.
+> Le résultat **ne dépend pas de $\pi$** : c'est ce qui permet de comparer des Gini d'un portefeuille à l'autre... sous réserve des précautions de 1.3.9.
 
 Sur nos données, voici le Gini de la grille et les deux courbes :
 
@@ -60,7 +60,7 @@ ax.plot(x, yc, color=BLEU, lw=2, label="grille")
 ax.plot([0, pi_, 1], [0, 1, 1], color=VIOLET, lw=1.3, ls="--", label="score parfait")
 ax.plot([0, 1], [0, 1], color=MUET, lw=1, label="score aléatoire")
 for q in (0.1, 0.2):
-    k = int(q * len(yy)); ax.plot([q], [yc[k]], "o", color=ROUGE, ms=4.5); ax.annotate(f"{q:.0%} les plus risqués\n→ {yc[k]:.0%} des mauvais", (q, yc[k]), xytext=(q + 0.12, yc[k] - 0.16), fontsize=8.5, color=ENCRE, arrowprops=dict(arrowstyle="-", color=MUET, lw=0.8))
+    k = int(q * len(yy)); ax.plot([q], [yc[k]], "o", color=ROUGE, ms=4.5); ax.annotate(f"{q:.0%} les plus risqués\n→ {yc[k]:.0%} des mauvais", (q, yc[k]), xytext=(q + 0.12, yc[k] - 0.16), fontsize=8.5, color=ENCRE, bbox=dict(facecolor=ax.get_facecolor(), edgecolor="none", pad=1.5), arrowprops=dict(arrowstyle="-", color=MUET, lw=0.8))
 ax.set_xlabel("part de la population examinée (du plus risqué au moins risqué)"); ax.set_ylabel("part des mauvais capturés"); ax.set_title("Courbe CAP"); ax.legend(frameon=False, fontsize=8.5, loc="lower right")
 fig.tight_layout(); fig.savefig("figures/ch01-roc-cap.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 c10 = float(yc[int(0.1 * len(yy))]); c20 = float(yc[int(0.2 * len(yy))])
@@ -101,7 +101,7 @@ Fg = np.searchsorted(g_, grid) / len(g_); Fm = np.searchsorted(m_, grid) / len(m
 k = int(np.argmax(np.abs(Fm - Fg)))
 ax.plot(grid, Fg, color=BLEU, lw=1.8, label="bons"); ax.plot(grid, Fm, color=ROUGE, lw=1.8, label="mauvais")
 ax.plot([grid[k]] * 2, [Fg[k], Fm[k]], color=ENCRE, lw=1.6)
-ax.annotate(f"KS = {abs(Fm[k] - Fg[k]):.2f}\nau score {grid[k]:.0f}", (grid[k], (Fg[k] + Fm[k]) / 2), xytext=(grid[k] + 18, 0.30), fontsize=9, arrowprops=dict(arrowstyle="-", color=MUET, lw=0.8))
+ax.annotate(f"KS = {O.ks(y_te, -s_te):.2f}\nau score {grid[k]:.0f}", (grid[k], (Fg[k] + Fm[k]) / 2), xytext=(grid[k] + 18, 0.30), fontsize=9, arrowprops=dict(arrowstyle="-", color=MUET, lw=0.8))
 ax.set_xlabel("score (points)"); ax.set_ylabel("part cumulée"); ax.set_title("Fonctions de répartition et KS"); ax.legend(frameon=False, fontsize=9, loc="upper left")
 fig.tight_layout(); fig.savefig("figures/ch01-ks.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 print("NUM ks_score", round(float(grid[k]), 0))
@@ -161,7 +161,7 @@ NUM boot_hi 0.791
 NUM nb_mauvais_te 716
 ```
 
-Une AUC est une **estimation** à partir de 12 000 prêts dont 716 mauvais (volume III, section 5.1 : c'est le nombre de mauvais qui compte). Quelle est sa marge d'erreur ? Un **bootstrap** (volume III, section 1.2) rééchantillonne les lignes du test avec remise et recalcule l'AUC : l'intervalle à 95 % de la grille est **[0,752 ; 0,791]**. L'incertitude est de près de **deux points d'AUC** de chaque côté, alors que les écarts entre modèles de la section 1.2 sont d'un point. C'est pourquoi l'on compare deux modèles par un **intervalle de la différence** sur des rééchantillons **appariés** (les mêmes lignes pour les deux modèles), plus étroit que chaque intervalle pris isolément.
+Une AUC est une **estimation** à partir de 12 000 prêts dont 716 mauvais (volume III, section 5.1 : c'est le nombre de mauvais qui compte). Quelle est sa marge d'erreur ? Un **bootstrap** (volume III, section 1.4) rééchantillonne les lignes du test avec remise et recalcule l'AUC : l'intervalle à 95 % de la grille est **[0,752 ; 0,791]**. L'incertitude est de près de **deux points d'AUC** de chaque côté, alors que les écarts entre modèles de la section 1.2 sont d'un point. C'est pourquoi l'on compare deux modèles par un **intervalle de la différence** sur des rééchantillons **appariés** (les mêmes lignes pour les deux modèles), plus étroit que chaque intervalle pris isolément.
 
 ⚠️ Il y a trois sources distinctes d'incertitude : l'**échantillon de test** (ce que mesure le bootstrap), l'**échantillon de développement** (un autre échantillon donnerait une autre grille ; on le mesure en refaisant tout le processus sur des rééchantillons de développement) et la **dérive** future de la population. Seule la première est facile à chiffrer, ce qui explique que les performances réelles soient généralement inférieures à celles du test.
 
@@ -225,8 +225,8 @@ for k in range(1, 8):
 tn = pd.DataFrame(lignes, columns=["note", "dossiers", "PD annoncée", "défaut observé", "p-valeur"]).round(4)
 print(tn.to_string(index=False))
 dd = pd.DataFrame({"p": pp, "y": y_te, "g": pd.qcut(pp, 10, labels=False)}).groupby("g").agg(n=("y", "size"), o=("y", "sum"), e=("p", "sum"))
-hl = float((((dd.o - dd.e) ** 2) / (dd.e * (1 - dd.e / dd.n))).sum()); p_hl = float(1 - chi2.cdf(hl, 8))
-print(f"Hosmer-Lemeshow (10 groupes, 8 degrés de liberté) : {hl:.2f}   p-valeur {p_hl:.3f}")
+hl = float((((dd.o - dd.e) ** 2) / (dd.e * (1 - dd.e / dd.n))).sum()); p_hl = float(1 - chi2.cdf(hl, 10))
+print(f"Hosmer-Lemeshow (10 groupes, 10 degrés de liberté) : {hl:.2f}   p-valeur {p_hl:.3f}")
 ```
 <!--sortie-->
 ```text
@@ -238,7 +238,7 @@ print(f"Hosmer-Lemeshow (10 groupes, 8 degrés de liberté) : {hl:.2f}   p-valeu
     5      1647       0.0766          0.0826    0.3542
     6      1200       0.1367          0.1300    0.5285
     7       546       0.3299          0.3352    0.7850
-Hosmer-Lemeshow (10 groupes, 8 degrés de liberté) : 10.50   p-valeur 0.232
+Hosmer-Lemeshow (10 groupes, 10 degrés de liberté) : 10.50   p-valeur 0.398
 ```
 
 ```python hide
@@ -247,11 +247,11 @@ print("NUM hl", round(hl, 2)); print("NUM p_hl", round(p_hl, 3)); print("NUM min
 <!--sortie-->
 ```text
 NUM hl 10.5
-NUM p_hl 0.232
+NUM p_hl 0.398
 NUM min_p 0.078
 ```
 
-Les p-valeurs sont élevées (aucune note n'est rejetée au seuil de 5 %), et le test de **Hosmer–Lemeshow**, qui regroupe les dossiers en dix groupes et additionne les écarts $(O_g-E_g)^2/[E_g(1-E_g/n_g)]$ (loi du $\chi^2$ à 8 degrés de liberté), ne rejette pas non plus la calibration. La grille est calibrée **sur cet échantillon**. Le test n'a pourtant qu'une portée limitée, et nous allons voir pourquoi.
+Les p-valeurs sont élevées (aucune note n'est rejetée au seuil de 5 %), et le test de **Hosmer–Lemeshow**, qui regroupe les dossiers en dix groupes et additionne les écarts $(O_g-E_g)^2/[E_g(1-E_g/n_g)]$ (loi du $\chi^2$ à 10 degrés de liberté, puisque la grille n'a pas été ajustée sur ces dossiers ; on en compte 8 sur l'échantillon de développement), ne rejette pas non plus la calibration. La grille est calibrée **sur cet échantillon**. Le test n'a pourtant qu'une portée limitée, et nous allons voir pourquoi.
 
 #### La conjoncture ruine le test binomial
 
@@ -272,7 +272,7 @@ fig, ax = plt.subplots(figsize=(8.6, 3.4))
 ax.plot(mac["trimestre"], mac["taux_defaut"] * 100, color=BLEU, lw=1.8, label="taux de défaut observé")
 band = 1.96 * np.sqrt(pd_cycle * (1 - pd_cycle) / n_p) * 100
 ax.axhline(pd_cycle * 100, color=ENCRE, lw=1.2); ax.fill_between([1, 80], pd_cycle * 100 - band, pd_cycle * 100 + band, color=ORANGE, alpha=0.45, label="intervalle du test binomial (95 %)")
-ax.axvspan(48, 55, color=ROUGE, alpha=0.10); ax.text(51.5, 12.3, "récession", ha="center", color=ROUGE, fontsize=9)
+ax.axvspan(48, 55, color=ROUGE, alpha=0.10); ax.text(55.6, 12.3, "récession", ha="left", color=ROUGE, fontsize=9)
 ax.set_xlabel("trimestre"); ax.set_ylabel("défaut (%)"); ax.legend(frameon=False, fontsize=9, loc="upper left")
 fig.tight_layout(); fig.savefig("figures/ch01-cycle-binomial.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 print("NUM pd_cycle", round(float(pd_cycle), 4)); print("NUM rej", int(rej.sum())); print("NUM taille_test", round(taille, 3))
@@ -295,11 +295,11 @@ Le test **rejette 65 trimestres sur 80** : la bande de confiance du test binomia
 Deux enseignements à retenir :
 
 - une **PD « sur le cycle »** (*through the cycle*, la moyenne des années) et une **PD « à la date »** (*point in time*, qui suit la conjoncture) répondent à deux questions différentes ; la première sert au capital, la seconde aux provisions (section 1.5) ;
-- le **test binomial** est **trop sévère** pour un portefeuille agrégé : les validateurs utilisent des variantes qui intègrent une corrélation (tests de Blochwitz, de Vasicek, test de Jeffreys) ou simplement des seuils de tolérance fixés d'avance. Les noms des variantes varient selon les pratiques ; le point à retenir est l'indépendance supposée.
+- le **test binomial** est **trop sévère** pour un portefeuille agrégé : les validateurs utilisent des variantes qui intègrent une corrélation (tests de Blochwitz, de Vasicek) ou simplement des seuils de tolérance fixés d'avance. Les noms des variantes varient selon les pratiques ; le point à retenir est l'indépendance supposée.
 
 ### 1.3.8 Un détour par des données réelles
 
-Pour ne pas conclure sur des données que nous avons nous-mêmes fabriquées, voici les mêmes mesures sur un **jeu réel** : 30 000 titulaires d'une carte de crédit (source UCI, licence CC0, Yeh et Lien, 2009 ; 22 % de défaut le mois suivant). Les variables sont la limite de crédit, l'âge, le niveau d'études, six mois de **statuts de paiement** (`pay_1` à `pay_6` : −2 = pas de consommation, −1 = payé en totalité, 0 = paiement minimal, 1 à 8 = mois de retard), les montants de facture et de paiement. Deux modèles, entraînés sur 70 % et mesurés sur 30 % :
+Pour ne pas conclure sur des données que nous avons nous-mêmes fabriquées, voici les mêmes mesures sur un **jeu réel** : 30 000 titulaires d'une carte de crédit (source UCI, licence CC0, Yeh et Lien, 2009 ; 22 % de défaut le mois suivant). Les variables sont la limite de crédit, l'âge, le niveau d'études, six mois de **statuts de paiement** (`pay_1` à `pay_6` : −2 = pas de consommation, −1 = payé en totalité, 0 = paiement minimal, 1 à 8 = mois de retard), les montants de facture et de paiement. Les modèles sont entraînés sur 70 % et mesurés sur 30 % :
 
 ```python hide-code
 rr = pd.read_csv("donnees/credit_defaut.csv")
@@ -358,4 +358,4 @@ Les chiffres sont d'un autre ordre que ceux de nos prêts simulés (le défaut e
 > - Le **test binomial** de calibration suppose des défauts indépendants et rejette à tort un portefeuille soumis à la conjoncture ; il faut le compléter par des variantes qui tiennent compte de la corrélation.
 > - Sur des données réelles aussi, **les formes des effets** décident de la performance : mesurez, regardez les effets, ne supposez pas.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.4, exercices 1.6 à 1.8.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.4, exercices 1.6 à 1.8.

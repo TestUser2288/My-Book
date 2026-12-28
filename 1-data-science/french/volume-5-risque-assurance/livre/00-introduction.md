@@ -8,7 +8,7 @@ Les quatre premiers volumes vous ont donné une boîte à outils complète : des
 
 Ce volume change de **question**. Jusqu'ici, nous demandions : *quelle est la meilleure prédiction ?* Nous demandons maintenant : **combien pouvons-nous perdre, avec quelle probabilité, et que faisons-nous de ce chiffre ?** Une banque qui prête de l'argent ne veut pas seulement savoir quels emprunteurs risquent de ne pas rembourser ; elle doit décider **à quel taux prêter**, **combien mettre de côté** et **combien de fonds propres conserver** pour survivre à une mauvaise année. Une mutuelle d'assurance ne veut pas seulement prédire le nombre de sinistres ; elle doit fixer une **prime**, constituer une **provision** pour des sinistres qui ne sont pas encore payés (voire pas encore déclarés), et prouver à une autorité de contrôle qu'elle pourra tenir ses engagements.
 
-Dans ce volume, le fil conducteur n'est donc plus une boutique mais deux organisations fictives, **une banque** (un établissement de crédit) et **une mutuelle d'assurance**, sans nom et sans pays. Les montants sont en €. Les données sont, comme toujours, **simulées** avec des graines fixes, à une exception près (un jeu réel de défauts de cartes de crédit, déjà rencontré au volume III) : vous obtiendrez exactement les mêmes chiffres que dans le livre.
+Dans ce volume, le fil conducteur n'est donc plus une boutique mais deux organisations fictives, **une banque** (un établissement de crédit) et **une mutuelle d'assurance**, sans nom et sans pays. Les montants sont en \$. Les données sont, comme toujours, **simulées** avec des graines fixes, à une exception près (un jeu réel de défauts de cartes de crédit, déjà rencontré au volume III) : vous obtiendrez exactement les mêmes chiffres que dans le livre.
 
 ## Un risque, c'est une perte possible, chiffrée
 
@@ -22,7 +22,7 @@ $$\text{EL} = \text{PD} \times \text{LGD} \times \text{EAD}.$$
 
 Voici trois prêts, à calculer à la main :
 
-| Prêt | EAD (€) | PD | LGD | Perte attendue (€) |
+| Prêt | EAD (\$) | PD | LGD | Perte attendue (\$) |
 |---|---|---|---|---|
 | A | 10 000 | 1 % | 45 % | 10 000 × 0,01 × 0,45 = 45 |
 | B | 20 000 | 4 % | 40 % | 20 000 × 0,04 × 0,40 = 320 |
@@ -35,15 +35,15 @@ Le prêt B est quatre fois plus risqué que A en probabilité, mais sa perte att
 
 La perte attendue est une **moyenne**. Elle est utile : c'est elle que l'on facture dans le taux d'intérêt ou dans la prime, en considérant que, sur beaucoup de contrats, les pertes moyennes seront couvertes par les revenus. Mais une moyenne ne dit rien de ce qui arrive **une mauvaise année**, et c'est pourtant cette mauvaise année qui fait faire faillite.
 
-Prenons un portefeuille de 10 000 prêts identiques : EAD de 10 000 €, PD de 2 %, LGD de 45 %. La perte attendue est de 10 000 × 10 000 × 0,02 × 0,45, soit 900 000 €. Imaginons deux mondes.
+Prenons un portefeuille de 10 000 prêts identiques : EAD de 10 000 \$, PD de 2 %, LGD de 45 %. La perte attendue est de 10 000 × 10 000 × 0,02 × 0,45, soit 900 000 \$. Imaginons deux mondes.
 
 - **Défauts indépendants.** Chaque emprunteur défait ou non sans rien devoir aux autres. Le nombre de défauts suit alors une loi binomiale : en moyenne 200, avec un écart-type d'environ 14. Il est très improbable d'en observer beaucoup plus : même dans le pire millième des cas, on dépasse à peine 245 défauts.
 - **Défauts corrélés.** Les emprunteurs partagent un **facteur commun** (la conjoncture) : quand l'économie va mal, beaucoup d'entre eux défaillent ensemble. Chacun garde sa probabilité moyenne de 2 %, mais les défauts ne sont plus indépendants.
 
 
-![Distribution de la perte annuelle d'un même portefeuille de 10 000 prêts (perte attendue : 0,9 M€), dans deux mondes. À gauche, défauts indépendants : tout se concentre autour de la moyenne. À droite, défauts corrélés par un facteur commun : la moyenne est la même, mais la distribution a une longue queue.](figures/ch00-perte-queue.png)
+![Distribution de la perte annuelle d'un même portefeuille de 10 000 prêts (perte attendue : 0,9 M\$), dans deux mondes. À gauche, défauts indépendants : tout se concentre autour de la moyenne. À droite, défauts corrélés par un facteur commun : la moyenne est la même, mais la distribution a une longue queue.](figures/ch00-perte-queue.png)
 
-Les deux portefeuilles ont **la même perte attendue**, 900 000 €. Pourtant, dans le monde indépendant, la perte du pire millième des années est d'environ 1,1 M€, soit 22 % de plus que la moyenne ; dans le monde corrélé, elle est d'environ 7,8 M€, soit près de **neuf fois** la perte attendue. Une banque qui aurait gardé en réserve « un peu plus que la perte attendue » ferait faillite dans le second monde.
+Les deux portefeuilles ont **la même perte attendue**, 900 000 \$. Pourtant, dans le monde indépendant, la perte du pire millième des années est d'environ 1,1 M\$, soit 22 % de plus que la moyenne ; dans le monde corrélé, elle est d'environ 7,8 M\$, soit près de **neuf fois** la perte attendue. Une banque qui aurait gardé en réserve « un peu plus que la perte attendue » ferait faillite dans le second monde.
 
 > 💡 **L'idée centrale du volume.** Ce qui menace une institution financière n'est pas la **moyenne** des pertes, mais leur **queue** : les années rares où tout va mal en même temps. On distingue donc la perte **attendue** (que l'on prévoit et que l'on facture), de la perte **inattendue** (l'écart entre une mauvaise année et la moyenne), pour laquelle on **immobilise du capital**. Mesurer cette queue (VaR, *expected shortfall*, capital réglementaire) est l'objet des chapitres 3 et 4.
 
@@ -77,7 +77,7 @@ Les méthodes sont celles que vous connaissez. Pourtant, quatre caractéristique
 
 ### Des événements rares et des queues lourdes
 
-Les défauts, les grands sinistres, les krachs sont **rares**, et ce sont eux qui comptent. Un modèle excellent sur la grande masse des cas peut être mauvais là où cela coûte cher. L'exactitude moyenne, le critère favori du volume III, devient insuffisante : un modèle qui annonce « aucun défaut » se trompe pour 6 % des prêts de nos données, mais a 94 % d'exactitude. Les lois à queue épaisse (Pareto, lognormale, loi des valeurs extrêmes) remplacent souvent la loi normale, et les quantiles extrêmes (le pire millième) se lisent dans des données qui n'en contiennent presque pas.
+Les défauts, les grands sinistres, les krachs sont **rares**, et ce sont eux qui comptent. Un modèle excellent sur la grande masse des cas peut être mauvais là où cela coûte cher. L'exactitude moyenne devient insuffisante : un modèle qui annonce « aucun défaut » se trompe pour 6 % des prêts de nos données, mais a 94 % d'exactitude. Les lois à queue épaisse (Pareto, lognormale, loi des valeurs extrêmes) remplacent souvent la loi normale, et les quantiles extrêmes (le pire millième) se lisent dans des données qui n'en contiennent presque pas.
 
 ### Des résultats qui arrivent tard
 
@@ -206,15 +206,15 @@ takaful_fonds                 45 lignes   7 colonnes      0 manquants
 Les seules valeurs manquantes sont celles de `credits_conso` : elles sont **voulues**, nous y revenons plus bas. Voici maintenant le catalogue, avec les chapitres qui utilisent chaque jeu.
 
 | Jeu | Contenu | Nature | Chapitres |
-|---|---|---|---|
-| `credit_defaut.csv` | 30 000 clients de cartes de crédit, défaut au mois suivant | **réel** (UCI, CC0) | 1, 3, projet (variante) |
-| `credits_conso.csv` | 40 000 prêts à la souscription, défaut à 12 mois | simulé | 1, 3, 4 |
+|----------------------------------|------------------------------------------|----------------|----------------|
+| `credit_defaut.csv` | 30 000 clients de cartes de crédit, défaut au mois suivant | **réel** (UCI, CC0) | 1 |
+| `credits_conso.csv` | 40 000 prêts à la souscription, défaut à 12 mois | simulé | 1, 4, projet (variante) |
 | `recouvrements.csv`, `revolving_defauts.csv` | pertes réalisées après défaut ; crédit renouvelable en défaut | simulé | 1 |
-| `portefeuille_ifrs9.csv` | 20 000 prêts en vie, avec retards et probabilités de défaut | simulé | 1, 4 |
+| `portefeuille_ifrs9.csv` | 20 000 prêts en vie, avec retards et probabilités de défaut | simulé | 1 |
 | `notations_panel.csv` | 5 000 emprunteurs notés pendant dix ans | simulé | 1 |
-| `taux_defaut_macro.csv` | 80 trimestres de conjoncture et de taux de défaut | simulé | 1, 3 |
+| `taux_defaut_macro.csv` | 80 trimestres de conjoncture et de taux de défaut | simulé | 1, 3, 4 |
 | `polices_auto.csv`, `sinistres_auto.csv` | 100 000 contrats-années d'assurance automobile ; leurs sinistres | simulé | 2, projet |
-| `triangle_*.csv` et `triangle_*_verite.csv` | triangles de paiements (3 branches) ; paiements futurs réels | simulé | 2 |
+| `triangle_*.csv` et `triangle_*_verite.csv` | trois triangles de paiements ; paiements futurs réels | simulé | 2 |
 | `sante_assures.csv` | assurés d'une complémentaire santé, trois années | simulé | 2 |
 | `sinistres_gros.csv`, `cat_annuel.csv` | grands sinistres incendie ; pertes catastrophes annuelles | simulé | 6 |
 | `rendements_marche.csv`, `marche_verite.csv` | rendements journaliers de cinq actifs ; régime vrai | simulé | 3, 7 |
@@ -233,7 +233,7 @@ Le jeu principal du chapitre 1 est `credits_conso.csv`, un portefeuille de prêt
 | `age`, `revenu_annuel`, `anciennete_emploi` | caractéristiques de l'emprunteur (ancienneté en années) |
 | `logement` | `locataire`, `proprietaire`, `heberge` |
 | `objet` | `auto`, `travaux`, `conso` |
-| `montant`, `duree_mois` | caractéristiques du prêt (en €, en mois) |
+| `montant`, `duree_mois` | caractéristiques du prêt (en \$, en mois) |
 | `taux_endettement` | charges mensuelles rapportées au revenu mensuel, après le nouveau prêt |
 | `nb_incidents_12m`, `anciennete_relation` | incidents de paiement récents ; ancienneté de la relation avec la banque |
 | `defaut_12m` | **cible** : défaut dans les douze mois |
@@ -245,7 +245,7 @@ Le jeu **réel** est `credit_defaut.csv` : 30 000 clients de cartes de crédit d
 
 ### Les pertes en cas de défaut, les expositions, les provisions
 
-Cinq jeux complètent le crédit pour le chapitre 1 (➕ sections 1.4 à 1.6) :
+Cinq jeux complètent le crédit pour le chapitre 1 (➕ sections 1.5 et 1.6) :
 
 | Jeu | Colonnes principales |
 |---|---|
@@ -256,7 +256,7 @@ Cinq jeux complètent le crédit pour le chapitre 1 (➕ sections 1.4 à 1.6) :
 | `taux_defaut_macro.csv` (80 trimestres) | `croissance_pib`, `chomage`, `variation_immo`, `taux_defaut` |
 
 
-Les pertes réalisées après défaut ont une allure caractéristique : la **LGD moyenne est de 45,9 %**, mais 12 % des défauts se soldent par une perte **nulle** (tout est récupéré), et la garantie compte énormément (61 % de perte moyenne sans garantie, 27 % avec caution, 37 % avec nantissement). Pour le crédit renouvelable, le **CCF** moyen est de 40,2 % : en moyenne, un emprunteur qui fait défaut a tiré 40 % de ce qui lui restait disponible avant la rupture. Le portefeuille `portefeuille_ifrs9.csv` totalise 302,4 M€ d'encours, dont 5,9 % de prêts en retard d'au moins 30 jours et 2,4 % d'au moins 90 jours ; c'est à vous de calculer les « étapes » de la norme (section 1.5). Le panel de notations compte 39 102 observations annuelles de 5 000 emprunteurs, avec 767 défauts et 1 537 sorties du portefeuille (retraits que l'on ne doit pas confondre avec des défauts, section 1.6). Les taux de défaut trimestriels vont de 1,0 % à 12,8 %, avec un pic au trimestre 52 : une **récession** programmée que le chapitre 3 utilisera pour les tests de crise.
+Les pertes réalisées après défaut ont une allure caractéristique : la **LGD moyenne est de 45,9 %**, mais 12 % des défauts se soldent par une perte **nulle** (tout est récupéré), et la garantie compte énormément (61 % de perte moyenne sans garantie, 27 % avec caution, 37 % avec nantissement). Pour le crédit renouvelable, le **CCF** moyen est de 40,2 % : en moyenne, un emprunteur qui fait défaut a tiré 40 % de ce qui lui restait disponible avant la rupture. Le portefeuille `portefeuille_ifrs9.csv` totalise 302,4 M\$ d'encours, dont 5,9 % de prêts en retard d'au moins 30 jours et 2,4 % d'au moins 90 jours ; c'est à vous de calculer les « étapes » de la norme (section 1.5). Le panel de notations compte 39 102 observations annuelles de 5 000 emprunteurs, avec 767 défauts et 1 537 sorties du portefeuille (retraits que l'on ne doit pas confondre avec des défauts, section 1.6). Les taux de défaut trimestriels vont de 1,0 % à 12,8 %, avec un pic au trimestre 52 : une **récession** programmée que le chapitre 3 utilisera pour les tests de crise.
 
 ### L'assurance automobile, les triangles, la santé
 
@@ -271,17 +271,17 @@ Le chapitre 2 repose sur l'assurance automobile de la mutuelle.
 | `bonus_malus`, `usage`, `carburant` | coefficient de bonus-malus (50 à 150), usage, motorisation |
 | `nb_sinistres` | **cible de fréquence** : nombre de sinistres déclarés pendant l'exposition |
 
-`sinistres_auto.csv` détaille chaque sinistre : `id_police`, `annee`, `type` (`materiel` ou `corporel`) et `montant` (en €). Les **triangles** (`triangle_rc.csv`, `triangle_dommages.csv`, `triangle_choc.csv`) donnent, pour dix années de survenance (2015 à 2024) et pour chaque **délai** de règlement, le paiement incrémental, le cumul, et la prime acquise de l'année ; les fichiers `*_verite.csv` contiennent le carré **complet**, c'est-à-dire aussi les paiements qui n'ont pas encore été faits à fin 2024, ce qui permet de juger une provision **a posteriori**. Enfin `sante_assures.csv` suit des assurés d'une complémentaire santé (`age`, `sexe`, `niveau` de garantie, `ald` pour une affection de longue durée, `exposition`, les coûts par poste et `cout_total`).
+`sinistres_auto.csv` détaille chaque sinistre : `id_police`, `annee`, `type` (`materiel` ou `corporel`) et `montant` (en \$). Les **triangles** (`triangle_rc.csv`, `triangle_dommages.csv`, `triangle_choc.csv`) donnent, pour dix années de survenance (2015 à 2024) et pour chaque **délai** de règlement, le paiement incrémental, le cumul, et la prime acquise de l'année ; les fichiers `*_verite.csv` contiennent le carré **complet**, c'est-à-dire aussi les paiements qui n'ont pas encore été faits à fin 2024, ce qui permet de juger une provision **a posteriori**. Enfin `sante_assures.csv` suit des assurés d'une complémentaire santé (`age`, `sexe`, `niveau` de garantie, `ald` pour une affection de longue durée, `exposition`, les coûts par poste et `cout_total`).
 
 
-Le portefeuille automobile compte 100 000 contrats-années (86 602 années-véhicule d'exposition) et **5 722 sinistres**, soit une fréquence annuelle de 6,6 %. La plupart sont matériels (5 146, coût moyen de 2 638 €) ; 576 sont corporels, avec un coût moyen de 53 099 € et un maximum de plus de 2,4 M€ : **un faible nombre de sinistres porte l'essentiel du coût**, d'où l'intérêt d'une loi à queue lourde (section 2.1). Les triangles révèlent l'écart des branches : à fin 2024, il reste à payer **242,1 M€** sur la branche de responsabilité civile (queue longue, treize délais) contre **32,3 M€** sur les dommages (queue courte, six délais), pour des paiements déjà effectués du même ordre (environ 424 M€ et 410 M€). Dans le troisième triangle (`choc`), un choc d'inflation a frappé la diagonale de 2022 : le reste à payer réel (243,5 M€) est du même ordre, mais la méthode du *chain ladder* s'y trompera (section 2.5).
+Le portefeuille automobile compte 100 000 contrats-années (86 602 années-véhicule d'exposition) et **5 722 sinistres**, soit une fréquence annuelle de 6,6 %. La plupart sont matériels (5 146, coût moyen de 2 638 \$) ; 576 sont corporels, avec un coût moyen de 53 099 \$ et un maximum de plus de 2,4 M\$ : **un faible nombre de sinistres porte l'essentiel du coût**, d'où l'intérêt d'une loi à queue lourde (section 2.1). Les triangles révèlent l'écart des branches : à fin 2024, il reste à payer **242,1 M\$** sur la branche de responsabilité civile (queue longue, treize délais) contre **32,3 M\$** sur les dommages (queue courte, six délais), pour des paiements déjà effectués du même ordre (environ 424 M\$ et 410 M\$). Dans le troisième triangle (`choc`), un choc d'inflation a frappé la diagonale de 2022 : le reste à payer réel (243,5 M\$) est du même ordre, mais la méthode du *chain ladder* s'y trompera (section 2.5).
 
 ### Les marchés, la conjoncture et les pertes opérationnelles
 
 Pour les mesures de risque (chapitre 3), `rendements_marche.csv` donne les rendements journaliers de cinq actifs (`actions_A`, `actions_B`, `obligations`, `immobilier`, `matieres`) sur 4 000 jours ouvrés à partir du 4 janvier 2010. Le générateur y a programmé des **régimes** (calme, stress) ; `marche_verite.csv` donne le régime vrai de chaque jour. `courbe_taux.csv` donne, mois par mois (120 mois), les taux de neuf maturités de 3 mois à 30 ans. `pertes_operationnelles.csv` liste les événements de risque opérationnel de dix ans (`categorie`, `ligne_metier`, `perte_brute`, `recuperation`, `perte_nette`).
 
 
-Les rendements portent les défauts classiques des marchés : volatilité qui se regroupe, queues épaisses, corrélations qui montent en crise. Les jours de stress représentent 7 % de l'échantillon, et le pire jour atteint −10,9 % pour la seconde action et −13,9 % pour les matières premières. Le taux à dix ans de la courbe passe de 2,3 % au premier mois à 2,7 % au mois 60, monte à 4,35 % au mois 90 (le cycle de hausse programmé) puis revient à 2,5 %. Les pertes opérationnelles comptent 1 802 événements, de 2015 à 2024, pour 25,7 M€ au total : la perte nette moyenne est de 14 238 €, mais le maximum atteint près de 1,8 M€, ce qui est typique d'une distribution à queue lourde.
+Les rendements portent les défauts classiques des marchés : volatilité qui se regroupe, queues épaisses, corrélations qui montent en crise. Les jours de stress représentent 7 % de l'échantillon, et le pire jour atteint −10,9 % pour la seconde action et −13,9 % pour les matières premières. Le taux à dix ans de la courbe passe de 2,3 % au premier mois à 2,7 % au mois 60, monte à 4,35 % au mois 90 (le cycle de hausse programmé) puis revient à 2,5 %. Les pertes opérationnelles comptent 1 802 événements, de 2015 à 2024, pour 25,7 M\$ au total : la perte nette moyenne est de 14 238 \$, mais le maximum atteint près de 1,8 M\$, ce qui est typique d'une distribution à queue lourde.
 
 ### La vie, la réassurance, la lutte contre le blanchiment, le Takaful
 
@@ -298,7 +298,7 @@ Les chapitres suivants utilisent des jeux plus spécialisés :
 | `takaful_fonds.csv` | pour trois fonds (`famille`, `auto`, `sante`) et quinze années : `cotisations`, `sinistres`, `frais_gestion`, `rendement`, `reserve_ouverture` |
 
 
-Le portefeuille d'assurance vie compte 20 000 contrats pour 84 909 années d'exposition et 832 décès ; la mortalité de la population porte sur plus de 6,5 millions de décès. Les grands sinistres incendie sont au nombre de 2 898 sur quinze ans et vont jusqu'à plus de 4,3 M€ ; parmi les 40 années de catastrophes, 17 ont connu un événement (le maximum atteint 35,6 M€). Côté lutte contre le blanchiment, 57 comptes sur 3 000 (1,9 %) portent un schéma suspect planté (fractionnement, relais, aller-retour, flux vers des pays à risque), noyés dans 110 223 transactions, avec en plus des commerces légitimes qui déposent beaucoup d'espèces et qui seront des **faux positifs** difficiles.
+Le portefeuille d'assurance vie compte 20 000 contrats pour 84 909 années d'exposition et 832 décès ; la mortalité de la population porte sur plus de 6,5 millions de décès. Les grands sinistres incendie sont au nombre de 2 898 sur quinze ans et vont jusqu'à plus de 4,3 M\$ ; parmi les 40 années de catastrophes, 17 ont connu un événement (le maximum atteint 35,6 M\$). Côté lutte contre le blanchiment, 57 comptes sur 3 000 (1,9 %) portent un schéma suspect planté (fractionnement, relais, aller-retour, flux vers des pays à risque), noyés dans 110 223 transactions, avec en plus des commerces légitimes qui déposent beaucoup d'espèces et qui seront des **faux positifs** difficiles.
 
 > 📦 **Régénérer les données.** Les fichiers sont versionnés avec le volume, mais la commande `python build/donnees5.py` les régénère à l'identique (une dizaine de secondes). La docstring de ce script contient toute la vérité programmée ; `donnees5.matrice_vraie()` donne la matrice de transition de notations qui a produit `notations_panel.csv`.
 
@@ -331,19 +331,19 @@ pyarrow       : 25.0.1
 | Bibliothèque | Pour quoi faire | Chapitres |
 |---|---|---|
 | `numpy`, `pandas`, `scipy` | calcul, tableaux, lois de probabilité, optimisation | tous |
-| `statsmodels` | régressions logistiques, GLM (Poisson, binomiale négative, Gamma, Tweedie) | 1, 2 |
-| `scikit-learn`, `lightgbm`, `xgboost`, `shap` | modèles d'apprentissage, explications | 1, 2, projet |
+| `statsmodels` | régressions logistiques, GLM (Poisson, binomiale négative, Gamma, Tweedie) | 1, 2, 3, projet |
+| `scikit-learn`, `lightgbm` | modèles d'apprentissage | 1, 2, 4, 7, projet |
 | `arch` | modèles GARCH pour les rendements | 3 |
-| `lifelines` | durées et survie | 5 |
 | `matplotlib` | figures | tous |
+| `lifelines`, `xgboost`, `shap` | installés avec la pile commune des volumes précédents | non utilisés ici |
 
-> ⚠️ **Ce qui n'est pas installé, et que l'on écrit à la main.** Il existe des bibliothèques spécialisées pour la construction de grilles de score, le provisionnement par triangles, l'optimisation de portefeuille ou les calculs actuariels. Elles ne sont **pas** utilisées ici : les méthodes principales (discrétisation, *chain ladder*, frontière efficiente, commutations) sont écrites en quelques lignes de NumPy, parce que c'est le meilleur moyen de savoir ce que l'outil calcule, y compris ses hypothèses. Aucun outil n'est présenté comme « le standard ».
+> ⚠️ **Ce qui n'est pas installé, et que l'on écrit à la main.** Il existe des bibliothèques spécialisées pour la construction de grilles de score, le provisionnement par triangles, l'optimisation de portefeuille ou les calculs actuariels. Elles ne sont **pas** utilisées ici : les méthodes principales (discrétisation, *chain ladder*, frontière efficiente, valeurs actuarielles) sont écrites en quelques lignes de NumPy, parce que c'est le meilleur moyen de savoir ce que l'outil calcule, y compris ses hypothèses. Aucun outil n'est présenté comme « le standard ».
 
 ## Conventions du volume
 
 - **Validation hors période.** Quand les données sont datées, on **entraîne sur le passé et on valide sur la période suivante** : par exemple 2022 et 2023 pour apprendre, 2024 pour juger. Un découpage aléatoire mélange le futur et le passé et donne des résultats trop optimistes ; la réalité ne nous offre jamais de futur en entraînement (volume III, section 1.1).
 - **Nommer pareil.** La cible de défaut s'appelle `defaut_12m` ; les ensembles sont « jeu d'entraînement », « jeu de validation », « jeu de test » ; le « modèle de référence » est le modèle simple à battre.
-- **Monnaie et unités.** Les montants sont en €, les durées en mois ou en années (précisé dans chaque colonne), les taux sont des fractions (0,02 pour 2 %) dans les tableaux et des pourcentages dans la prose.
+- **Monnaie et unités.** Les montants sont en \$, les durées en mois ou en années (précisé dans chaque colonne), les taux sont des fractions (0,02 pour 2 %) dans les tableaux et des pourcentages dans la prose.
 - **Anonymat.** La banque et la mutuelle n'ont pas de nom ; les zones sont « Zone A… Zone F », les pays « Pays P1… Pays P12 ». Aucune autorité nationale n'est citée : on parle de « l'autorité de contrôle » ou de « la banque centrale ». Les textes **internationaux** sont nommés.
 - **Graines fixes.** Chaque simulation fixe sa graine : `np.random.default_rng(graine)`. Aucun résultat du livre ne dépend du temps de calcul.
 - **Une vérité programmée à comparer.** Quand une étude se termine par la comparaison à la vérité, c'est une particularité des données simulées, qu'on signale à chaque fois ; en pratique, on ne dispose que de la réalité qui se réalise, et trop tard.

@@ -1,6 +1,6 @@
 ## 4.4 ➕ Pour aller plus loin : IFRS 17, Bâle III finalisé et paysage national
 
-> 🧭 **Section optionnelle.** Elle prolonge les deux sections précédentes par trois pièces du paysage : comment un contrat d'assurance **entre dans les comptes** (IFRS 17, avec son pendant IFRS 9 pour les banques), le **plancher de capital** qui borne les modèles internes (la finalisation de Bâle III, qu'on appelle parfois « Bâle IV »), et la manière de **se repérer dans un cadre national** quand on ne vous en donne pas le texte. Comme partout dans ce chapitre : ordres de grandeur et logique, **à vérifier dans les textes en vigueur**.
+> 🧭 **Section optionnelle.** Elle prolonge les sections 4.1 et 4.2 par trois pièces du paysage : comment un contrat d'assurance **entre dans les comptes** (IFRS 17, avec son pendant IFRS 9 pour les banques), le **plancher de capital** qui borne les modèles internes (la finalisation de Bâle III, qu'on appelle parfois « Bâle IV »), et la manière de **se repérer dans un cadre national** quand on ne vous en donne pas le texte. Comme partout dans ce chapitre : ordres de grandeur et logique, **à vérifier dans les textes en vigueur**.
 
 ### 4.4.1 IFRS 17 en une page
 
@@ -81,24 +81,24 @@ bons = pf[pf["pd"] < 0.02]
 rwa_bons = bons["rwa"].sum()
 rwa_std_bons = 0.75 * bons["ead"].sum()
 plancher = 0.725 * rwa_std_bons
-print("prêts à PD < 2 % :", len(bons), "| exposition (M€) :", round(bons["ead"].sum() / 1e6, 2))
-print("RWA en IRB (M€)        :", round(rwa_bons / 1e6, 2), "(poids moyen", round(100 * rwa_bons / bons["ead"].sum(), 1), "%)")
-print("RWA en standard (M€)   :", round(rwa_std_bons / 1e6, 2))
-print("plancher 72,5 % (M€)   :", round(plancher / 1e6, 2))
-print("RWA retenus (M€)       :", round(max(rwa_bons, plancher) / 1e6, 2), "| hausse due au plancher :", round(100 * (max(rwa_bons, plancher) / rwa_bons - 1), 1), "%")
+print("prêts à PD < 2 % :", len(bons), "| exposition (M$) :", round(bons["ead"].sum() / 1e6, 2))
+print("RWA en IRB (M$)        :", round(rwa_bons / 1e6, 2), "(poids moyen", round(100 * rwa_bons / bons["ead"].sum(), 1), "%)")
+print("RWA en standard (M$)   :", round(rwa_std_bons / 1e6, 2))
+print("plancher 72,5 % (M$)   :", round(plancher / 1e6, 2))
+print("RWA retenus (M$)       :", round(max(rwa_bons, plancher) / 1e6, 2), "| hausse due au plancher :", round(100 * (max(rwa_bons, plancher) / rwa_bons - 1), 1), "%")
 print("portefeuille entier : IRB", round(pf["rwa"].sum() / 1e6, 1), "| plancher", round(0.725 * 0.75 * EAD / 1e6, 1), "-> plancher non contraignant")
 ```
 <!--sortie-->
 ```text
-prêts à PD < 2 % : 5383 | exposition (M€) : 30.98
-RWA en IRB (M€)        : 14.82 (poids moyen 47.8 %)
-RWA en standard (M€)   : 23.23
-plancher 72,5 % (M€)   : 16.84
-RWA retenus (M€)       : 16.84 | hausse due au plancher : 13.7 %
+prêts à PD < 2 % : 5383 | exposition (M$) : 30.98
+RWA en IRB (M$)        : 14.82 (poids moyen 47.8 %)
+RWA en standard (M$)   : 23.23
+plancher 72,5 % (M$)   : 16.84
+RWA retenus (M$)       : 16.84 | hausse due au plancher : 13.7 %
 portefeuille entier : IRB 93.0 | plancher 73.7 -> plancher non contraignant
 ```
 
-Pour ces 5 383 prêts de très bonne qualité, le modèle interne donne un poids moyen de 47,8 %, contre 75 % en standard ; le plancher à 72,5 % ramène à $0{,}725\times 75\,\% = 54{,}4\,\%$. Les actifs pondérés passent de 14,8 à 16,8 M€ : le plancher **augmente de 13,7 % les actifs pondérés** et annule près d'un quart de l'avantage du modèle interne (2,0 M€ sur 8,4 M€). Sur le portefeuille entier, en revanche, il ne joue pas (93,0 M€ en IRB contre 73,7 M€ de plancher) : le portefeuille mélange des emprunteurs de qualité très différente, et la corrélation décroissante en PD (section 4.1) fait que le modèle interne ne s'éloigne de l'approche standard que sur les **bons** emprunteurs. Le plancher est donc **un choix de politique** : il limite l'écart entre banques qui utilisent des modèles internes et celles qui utilisent l'approche standard, au prix d'un capital moins sensible au risque.
+Pour ces 5 383 prêts de très bonne qualité, le modèle interne donne un poids moyen de 47,8 %, contre 75 % en standard ; le plancher à 72,5 % ramène à $0{,}725\times 75\,\% = 54{,}4\,\%$. Les actifs pondérés passent de 14,8 à 16,8 M\$ : le plancher **augmente de 13,7 % les actifs pondérés** et annule près d'un quart de l'avantage du modèle interne (2,0 M\$ sur 8,4 M\$). Sur le portefeuille entier, en revanche, il ne joue pas (93,0 M\$ en IRB contre 73,7 M\$ de plancher) : le portefeuille mélange des emprunteurs de qualité très différente, et la corrélation décroissante en PD (section 4.1) fait que le modèle interne ne descend nettement sous l'approche standard que sur les **bons** emprunteurs. Le plancher est donc **un choix de politique** : il limite l'écart entre banques qui utilisent des modèles internes et celles qui utilisent l'approche standard, au prix d'un capital moins sensible au risque.
 
 ### 4.4.4 Se repérer dans un cadre national
 

@@ -14,7 +14,7 @@ On modélise donc séparément la **fréquence** $N$ et la **sévérité** $X$, 
 
 Notre fichier contient {{op_n}} incidents sur dix ans. Leur nombre annuel va de {{op_nmin}} à {{op_nmax}}, avec une moyenne de {{op_lam}}. Pour une loi de Poisson, la variance égale la moyenne ; ici le rapport variance/moyenne vaut {{op_disp}}. L'écart vient surtout d'une **tendance** : le nombre d'incidents croît de {{op_growth}} % par an en moyenne. On garde dans la suite une fréquence constante de {{op_lam}} incidents par an pour ne pas surcharger l'exemple, en sachant qu'une estimation sérieuse la ferait croître.
 
-La **sévérité** est le vrai sujet. La perte nette médiane est de {{op_med}} €, la moyenne de {{op_mean}} € : la moyenne vaut plusieurs fois la médiane, signe d'une queue lourde. Le plus gros incident a coûté {{op_max}} M€. Un seul modèle ne s'ajuste pas bien à l'ensemble : on coupe en deux. Le **corps** (pertes inférieures à 100 000 €) est ajusté par une loi log-normale. La **queue** (les {{op_exc}} incidents au-delà de 100 000 €, soit {{op_pexc}} % des cas) est ajustée par une **loi de Pareto généralisée** (GPD), que la théorie des valeurs extrêmes (volume II, section 6.5) désigne comme la loi limite des excès au-dessus d'un seuil élevé. Son paramètre $\xi$ décide de tout : il mesure l'épaisseur de la queue. Si $\xi<1$ la perte moyenne est finie ; si $\xi\ge1$, la moyenne **n'existe pas** (infinie), et plus on collecte de données, plus la moyenne observée grossit.
+La **sévérité** est le vrai sujet. La perte nette médiane est de {{op_med}} \$, la moyenne de {{op_mean}} \$ : la moyenne vaut plusieurs fois la médiane, signe d'une queue lourde. Le plus gros incident a coûté {{op_max}} M\$. Un seul modèle ne s'ajuste pas bien à l'ensemble : on coupe en deux. Le **corps** (pertes inférieures à 100 000 \$) est ajusté par une loi log-normale. La **queue** (les {{op_exc}} incidents au-delà de 100 000 \$, soit {{op_pexc}} % des cas) est ajustée par une **loi de Pareto généralisée** (GPD), que la théorie des valeurs extrêmes (volume II, section 6.5) désigne comme la loi limite des excès au-dessus d'un seuil élevé. Son paramètre $\xi$ décide de tout : il mesure l'épaisseur de la queue. Si $\xi<1$ la perte moyenne est finie ; si $\xi\ge1$, la moyenne **n'existe pas** (infinie), et plus on collecte de données, plus la moyenne observée grossit.
 
 ```python
 from scipy import stats
@@ -48,7 +48,7 @@ O.num("recup_pct", 100 * (1 - op["perte_nette"].sum() / op["perte_brute"].sum())
 ```
 <!--sortie-->
 
-On lit $\hat\xi$ = {{xi_hat}} pour une échelle de {{sc_hat}} k€, avec seulement {{op_exc}} observations. Un $\hat\xi$ proche de 1 signifie une queue extrêmement lourde ; mais **{{op_exc}} points ne permettent pas de trancher** : nous mesurerons plus bas l'incertitude de cette estimation. Notons aussi une subtilité de méthode : les pertes **nettes** (après récupérations, assurances) sont {{recup_pct}} % plus faibles que les pertes **brutes** (annuel : {{op_net}} M€ nets contre {{op_gross}} M€ bruts). Selon les approches, on modélise les pertes brutes ou nettes ; la différence reflète ce que l'assurance et les recours couvrent, qui n'est jamais garanti à l'avance.
+On lit $\hat\xi$ = {{xi_hat}} pour une échelle de {{sc_hat}} k\$, avec seulement {{op_exc}} observations. Un $\hat\xi$ proche de 1 signifie une queue extrêmement lourde ; mais **{{op_exc}} points ne permettent pas de trancher** : nous mesurerons plus bas l'incertitude de cette estimation. Notons aussi une subtilité de méthode : les pertes **nettes** (après récupérations, assurances) sont {{recup_pct}} % plus faibles que les pertes **brutes** (annuel : {{op_net}} M\$ nets contre {{op_gross}} M\$ bruts). Selon les approches, on modélise les pertes brutes ou nettes ; la différence reflète ce que l'assurance et les recours couvrent, qui n'est jamais garanti à l'avance.
 
 ### 3.3.3 La perte agrégée et l'instabilité du 99,9 %
 
@@ -56,16 +56,16 @@ On simule 20 000 années : pour chacune, on tire le nombre d'incidents (loi de P
 
 | Graine | Perte annuelle moyenne | VaR 99 % | VaR 99,9 % |
 |---|---|---|---|
-| 1 | {{mc1_mean}} M€ | {{mc1_99}} M€ | {{mc1_999}} M€ |
-| 2 | {{mc2_mean}} M€ | {{mc2_99}} M€ | {{mc2_999}} M€ |
-| 3 | {{mc3_mean}} M€ | {{mc3_99}} M€ | {{mc3_999}} M€ |
-| *Observé sur dix ans* | *{{op_net}} M€* | *max annuel {{emp_max}} M€* | |
+| 1 | {{mc1_mean}} M\$ | {{mc1_99}} M\$ | {{mc1_999}} M\$ |
+| 2 | {{mc2_mean}} M\$ | {{mc2_99}} M\$ | {{mc2_999}} M\$ |
+| 3 | {{mc3_mean}} M\$ | {{mc3_99}} M\$ | {{mc3_999}} M\$ |
+| *Observé sur dix ans* | *{{op_net}} M\$* | *max annuel {{emp_max}} M\$* | |
 
-Trois enseignements, du plus anodin au plus grave. **La VaR à 99 %** est assez stable d'une graine à l'autre ({{mc99_lo}} à {{mc99_hi}} M€) mais reste très supérieure au pire exercice observé en dix ans ({{emp_max}} M€) : un modèle ajusté sur dix ans ne peut pas être contredit par dix ans de données au niveau 99 %. **La perte moyenne simulée** est de l'ordre de {{mc_mean_lo}} à {{mc_mean_hi}} M€ selon la graine, contre {{op_net}} M€ observés : avec $\hat\xi$ proche de 1, la moyenne est instable parce qu'une seule perte colossale fait basculer l'année. **La VaR à 99,9 %** varie de {{mc999_lo}} à {{mc999_hi}} M€ selon la graine : un facteur {{mc999_ratio}} entre la plus petite et la plus grande, sans que rien n'ait changé que le générateur aléatoire. Ce n'est pas un défaut de la simulation (on a déjà 20 000 années) : c'est la signature d'une queue à variance infinie.
+Trois enseignements, du plus anodin au plus grave. **La VaR à 99 %** est assez stable d'une graine à l'autre ({{mc99_lo}} à {{mc99_hi}} M\$) mais reste très supérieure au pire exercice observé en dix ans ({{emp_max}} M\$) : un modèle ajusté sur dix ans ne peut pas être contredit par dix ans de données au niveau 99 %. **La perte moyenne simulée** est de l'ordre de {{mc_mean_lo}} à {{mc_mean_hi}} M\$ selon la graine, contre {{op_net}} M\$ observés : avec $\hat\xi$ proche de 1, la moyenne est instable parce qu'une seule perte colossale fait basculer l'année. **La VaR à 99,9 %** varie de {{mc999_lo}} à {{mc999_hi}} M\$ selon la graine : un facteur {{mc999_ratio}} entre la plus petite et la plus grande, sans que rien n'ait changé que le générateur aléatoire. Ce n'est pas un défaut de la simulation (on a déjà 20 000 années) : c'est la signature d'une queue à variance infinie.
 
-Reste l'incertitude sur le **paramètre** lui-même. Rééchantillonnons les {{op_n}} incidents avec remise, ré-ajustons la GPD et recalculons la VaR à 99,9 % (100 rééchantillons, 5 000 années simulées chacun). Le paramètre $\hat\xi$ varie de {{boot_xi_lo}} à {{boot_xi_hi}} (intervalle à 95 %) et dépasse 1 dans {{boot_over}} % des cas ; la VaR à 99,9 % médiane vaut {{boot_med}} M€, et sa borne basse {{boot_lo}} M€. **La borne haute n'a aucun sens économique** (plusieurs milliards d'euros) : quand $\hat\xi$ dépasse 1, le modèle prédit des pertes qu'aucune institution ne subirait sans disparaître.
+Reste l'incertitude sur le **paramètre** lui-même. Rééchantillonnons les {{op_n}} incidents avec remise, ré-ajustons la GPD et recalculons la VaR à 99,9 % (100 rééchantillons, 5 000 années simulées chacun). Le paramètre $\hat\xi$ varie de {{boot_xi_lo}} à {{boot_xi_hi}} (intervalle à 95 %) et dépasse 1 dans {{boot_over}} % des cas ; la VaR à 99,9 % médiane vaut {{boot_med}} M\$, et sa borne basse {{boot_lo}} M\$. **La borne haute n'a aucun sens économique** (plusieurs milliards de dollars) : quand $\hat\xi$ dépasse 1, le modèle prédit des pertes qu'aucune institution ne subirait sans disparaître.
 
-![À gauche : probabilité qu'un incident dépasse un montant (échelles logarithmiques), observée (points) et ajustée par la GPD au-delà de 100 000 € (trait). À droite : VaR à 99,9 % (échelle logarithmique) pour 100 rééchantillonnages des données ; le trait vertical marque le pire exercice annuel observé en dix ans.](figures/ch03-operationnel.png)
+![À gauche : probabilité qu'un incident dépasse un montant (échelles logarithmiques), observée (points) et ajustée par la GPD au-delà de 100 000 \$ (trait). À droite : VaR à 99,9 % (échelle logarithmique) pour 100 rééchantillonnages des données ; le trait vertical marque le pire exercice annuel observé en dix ans.](figures/ch03-operationnel.png)
 
 ```python hide
 par = O.ajuster_lda(net)
@@ -109,20 +109,20 @@ u = 100000
 grille = np.logspace(np.log10(u), np.log10(xs.max() * 2), 100)
 surv = par[4] * (1 + par[2] * (grille - u) / par[3]) ** (-1 / par[2])
 axes[0].loglog(grille, surv, color=ORANGE, label=f"GPD ($\\xi$ = {par[2]:.2f})".replace(".", ","))
-axes[0].set_xlabel("perte nette d'un incident (€)")
+axes[0].set_xlabel("perte nette d'un incident ($)")
 axes[0].set_ylabel("probabilité de dépasser ce montant")
 axes[0].legend()
 axes[1].hist(np.log10(bv), bins=22, color=BLEU, alpha=0.85)
 axes[1].axvline(np.log10(emp_max), color=ROUGE, lw=1.5)
 axes[1].set_xticks([1, 2, 3, 4], ["10", "100", "1 000", "10 000"])
-axes[1].set_xlabel("VaR à 99,9 % (M€, échelle logarithmique)")
+axes[1].set_xlabel("VaR à 99,9 % (M$, échelle logarithmique)")
 axes[1].set_ylabel("nombre de rééchantillonnages")
 axes[1].text(np.log10(emp_max) + 0.05, axes[1].get_ylim()[1] * 0.9, "pire année\nobservée", color=ROUGE, fontsize=8.5)
 style.save(fig, "ch03-operationnel.png")
 ```
 <!--sortie-->
 
-> ⚠️ **Piège.** Une VaR à 99,9 % calculée sur dix ans de données opérationnelles est une extrapolation à *mille* ans. Elle exige une queue modélisée, un seuil choisi, un paramètre estimé sur quelques dizaines de points : chacun de ces choix peut multiplier le résultat par dix. Les praticiens bornent donc les pertes (une perte maximale plausible par événement), combinent les données internes avec des données externes et des **scénarios d'experts**, et présentent le chiffre avec sa plage d'incertitude. Avec un plafond de 50 M€ par incident, la VaR à 99,9 % du même modèle tombe à {{cap_999}} M€ : le plafond *est* l'hypothèse qui décide.
+> ⚠️ **Piège.** Une VaR à 99,9 % calculée sur dix ans de données opérationnelles est une extrapolation à *mille* ans. Elle exige une queue modélisée, un seuil choisi, un paramètre estimé sur quelques dizaines de points : chacun de ces choix peut multiplier le résultat par dix. Les praticiens bornent donc les pertes (une perte maximale plausible par événement), combinent les données internes avec des données externes et des **scénarios d'experts**, et présentent le chiffre avec sa plage d'incertitude. Avec un plafond de 50 M\$ par incident, la VaR à 99,9 % du même modèle tombe à {{cap_999}} M\$ : le plafond *est* l'hypothèse qui décide.
 
 ```python hide
 tot_c = O.perte_agregee_mc(lam, lambda rng, k: O.tirer_lda(rng, k, par, plafond=50e6), n_sim=20000, seed=1)
@@ -172,13 +172,13 @@ assert abs(ec.sum() - 1) < 1e-9 and abs(es_.sum() - 1) < 1e-9
 
 Le **risque de liquidité** est le risque de ne pas pouvoir honorer ses engagements à temps, même en étant solvable. Une banque finance des crédits à long terme avec des dépôts à vue : la **transformation d'échéances** est son métier et sa fragilité. On distingue le risque de **liquidité de financement** (les prêteurs ne renouvellent plus) et de **liquidité de marché** (on ne peut vendre un actif qu'avec une forte décote).
 
-Un exemple chiffré. Une banque fictive a le bilan suivant (en M€) : à l'actif, 60 de réserves auprès de la banque centrale, 90 de titres publics, 700 de crédits, 50 d'autres actifs ; au passif, 540 de dépôts de particuliers, 220 de financements de marché à court terme, 80 de dettes longues, 60 de fonds propres. Un **ratio de liquidité simplifié** compare le coussin d'actifs liquides aux sorties de trésorerie sur trente jours dans un scénario de stress : $\text{ratio}=\dfrac{\text{actifs liquides de haute qualité}}{\text{sorties nettes à 30 jours}}$. (Les ratios réglementaires existent sous cette forme avec des taux de retrait et des décotes fixés par les textes ; les valeurs ci-dessous sont **illustratives**.)
+Un exemple chiffré. Une banque fictive a le bilan suivant (en M\$) : à l'actif, 60 de réserves auprès de la banque centrale, 90 de titres publics, 700 de crédits, 50 d'autres actifs ; au passif, 540 de dépôts de particuliers, 220 de financements de marché à court terme, 80 de dettes longues, 60 de fonds propres. Un **ratio de liquidité simplifié** compare le coussin d'actifs liquides aux sorties de trésorerie sur trente jours dans un scénario de stress : $\text{ratio}=\dfrac{\text{actifs liquides de haute qualité}}{\text{sorties nettes à 30 jours}}$. (Les ratios réglementaires existent sous cette forme avec des taux de retrait et des décotes fixés par les textes ; les valeurs ci-dessous sont **illustratives**.)
 
-- **Coussin** : 60 de réserves plus 90 de titres publics avec une décote de 10 % en cas de vente, soit {{liq_hqla}} M€.
-- **Scénario modéré** : 8 % des dépôts de particuliers et 40 % des financements de marché partent. Les sorties valent $540\times8\,\%+220\times40\,\%={{liq_out_base}}$ M€, le ratio {{liq_ratio_base}} % : le coussin couvre tout juste.
-- **Scénario sévère** : 15 % et 70 %. Les sorties atteignent {{liq_out_sev}} M€ et le ratio tombe à {{liq_ratio_sev}} % : il faudrait vendre des crédits (invendables en trente jours) ou s'adresser à la banque centrale.
+- **Coussin** : 60 de réserves plus 90 de titres publics avec une décote de 10 % en cas de vente, soit {{liq_hqla}} M\$.
+- **Scénario modéré** : 8 % des dépôts de particuliers et 40 % des financements de marché partent. Les sorties valent $540\times8\,\%+220\times40\,\%=$ {{liq_out_base}} M\$, le ratio {{liq_ratio_base}} % : le coussin couvre tout juste.
+- **Scénario sévère** : 15 % et 70 %. Les sorties atteignent {{liq_out_sev}} M\$ et le ratio tombe à {{liq_ratio_sev}} % : il faudrait vendre des crédits (invendables en trente jours) ou s'adresser à la banque centrale.
 
-Le raisonnement inversé s'applique encore : si une même fraction $f$ de tous les financements instables ($540+220=760$ M€) s'enfuyait, le coussin serait épuisé pour $f=141/760={{liq_fstar}}$ %. Ce chiffre dit **à quelle vitesse la confiance peut disparaître** avant que la banque ne puisse plus payer : une banque parfaitement solvable peut ainsi faire faillite par manque de liquidité, ce que la VaR de marché ne voit pas.
+Le raisonnement inversé s'applique encore : si une même fraction $f$ de tous les financements instables ($540+220=760$ M\$) s'enfuyait, le coussin serait épuisé pour $f=141/760=$ {{liq_fstar}} %. Ce chiffre dit **à quelle vitesse la confiance peut disparaître** avant que la banque ne puisse plus payer : une banque parfaitement solvable peut ainsi faire faillite par manque de liquidité, ce que la VaR de marché ne voit pas.
 
 ```python hide
 reserves, titres, decote = 60.0, 90.0, 0.10

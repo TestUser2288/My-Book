@@ -73,15 +73,15 @@ takaful_fonds                 45 lignes   7 colonnes      0 manquants
 Les seules valeurs manquantes sont celles de `credits_conso` : elles sont **voulues**, nous y revenons plus bas. Voici maintenant le catalogue, avec les chapitres qui utilisent chaque jeu.
 
 | Jeu | Contenu | Nature | Chapitres |
-|---|---|---|---|
-| `credit_defaut.csv` | 30 000 clients de cartes de crédit, défaut au mois suivant | **réel** (UCI, CC0) | 1, 3, projet (variante) |
-| `credits_conso.csv` | 40 000 prêts à la souscription, défaut à 12 mois | simulé | 1, 3, 4 |
+|----------------------------------|------------------------------------------|----------------|----------------|
+| `credit_defaut.csv` | 30 000 clients de cartes de crédit, défaut au mois suivant | **réel** (UCI, CC0) | 1 |
+| `credits_conso.csv` | 40 000 prêts à la souscription, défaut à 12 mois | simulé | 1, 4, projet (variante) |
 | `recouvrements.csv`, `revolving_defauts.csv` | pertes réalisées après défaut ; crédit renouvelable en défaut | simulé | 1 |
-| `portefeuille_ifrs9.csv` | 20 000 prêts en vie, avec retards et probabilités de défaut | simulé | 1, 4 |
+| `portefeuille_ifrs9.csv` | 20 000 prêts en vie, avec retards et probabilités de défaut | simulé | 1 |
 | `notations_panel.csv` | 5 000 emprunteurs notés pendant dix ans | simulé | 1 |
-| `taux_defaut_macro.csv` | 80 trimestres de conjoncture et de taux de défaut | simulé | 1, 3 |
+| `taux_defaut_macro.csv` | 80 trimestres de conjoncture et de taux de défaut | simulé | 1, 3, 4 |
 | `polices_auto.csv`, `sinistres_auto.csv` | 100 000 contrats-années d'assurance automobile ; leurs sinistres | simulé | 2, projet |
-| `triangle_*.csv` et `triangle_*_verite.csv` | triangles de paiements (3 branches) ; paiements futurs réels | simulé | 2 |
+| `triangle_*.csv` et `triangle_*_verite.csv` | trois triangles de paiements ; paiements futurs réels | simulé | 2 |
 | `sante_assures.csv` | assurés d'une complémentaire santé, trois années | simulé | 2 |
 | `sinistres_gros.csv`, `cat_annuel.csv` | grands sinistres incendie ; pertes catastrophes annuelles | simulé | 6 |
 | `rendements_marche.csv`, `marche_verite.csv` | rendements journaliers de cinq actifs ; régime vrai | simulé | 3, 7 |
@@ -100,7 +100,7 @@ Le jeu principal du chapitre 1 est `credits_conso.csv`, un portefeuille de prêt
 | `age`, `revenu_annuel`, `anciennete_emploi` | caractéristiques de l'emprunteur (ancienneté en années) |
 | `logement` | `locataire`, `proprietaire`, `heberge` |
 | `objet` | `auto`, `travaux`, `conso` |
-| `montant`, `duree_mois` | caractéristiques du prêt (en €, en mois) |
+| `montant`, `duree_mois` | caractéristiques du prêt (en \$, en mois) |
 | `taux_endettement` | charges mensuelles rapportées au revenu mensuel, après le nouveau prêt |
 | `nb_incidents_12m`, `anciennete_relation` | incidents de paiement récents ; ancienneté de la relation avec la banque |
 | `defaut_12m` | **cible** : défaut dans les douze mois |
@@ -133,7 +133,7 @@ Le jeu **réel** est `credit_defaut.csv` : 30 000 clients de cartes de crédit d
 
 ### Les pertes en cas de défaut, les expositions, les provisions
 
-Cinq jeux complètent le crédit pour le chapitre 1 (➕ sections 1.4 à 1.6) :
+Cinq jeux complètent le crédit pour le chapitre 1 (➕ sections 1.5 et 1.6) :
 
 | Jeu | Colonnes principales |
 |---|---|
@@ -147,7 +147,7 @@ Cinq jeux complètent le crédit pour le chapitre 1 (➕ sections 1.4 à 1.6) :
 r = D["recouvrements"]; rv = D["revolving_defauts"]; p = D["portefeuille_ifrs9"]; n = D["notations_panel"]; m = D["taux_defaut_macro"]
 print("recouvrements : LGD moyenne", round(r["lgd_realisee"].mean(), 3), "| part de LGD nulle", round((r["lgd_realisee"] == 0).mean(), 3), "| par garantie", r.groupby("garantie")["lgd_realisee"].mean().round(2).to_dict())
 print("revolving : CCF moyen", round(rv["ccf_observe"].mean(), 3))
-print("ifrs9 : retard >= 30 j", round((p["jours_retard"] >= 30).mean(), 3), "| retard >= 90 j", round((p["jours_retard"] >= 90).mean(), 3), "| encours M€", round(p["ead"].sum() / 1e6, 1), "| restructurés", round(p["restructure"].mean(), 3), "| PD d'origine médiane", round(p["pd_origine"].median(), 4))
+print("ifrs9 : retard >= 30 j", round((p["jours_retard"] >= 30).mean(), 3), "| retard >= 90 j", round((p["jours_retard"] >= 90).mean(), 3), "| encours M$", round(p["ead"].sum() / 1e6, 1), "| restructurés", round(p["restructure"].mean(), 3), "| PD d'origine médiane", round(p["pd_origine"].median(), 4))
 print("notations : lignes", len(n), "| emprunteurs", n["id_emprunteur"].nunique(), "| défauts", int((n["note_fin"] == 8).sum()), "| sorties", int((n["note_fin"] == 0).sum()), "| années", int(n["annee"].min()), "à", int(n["annee"].max()))
 print("macro : trimestres", len(m), "| taux de défaut : min", m["taux_defaut"].min(), "max", m["taux_defaut"].max(), "moyen", round(m["taux_defaut"].mean(), 4), "| pic au trimestre", int(m.loc[m["taux_defaut"].idxmax(), "trimestre"]))
 print("matrice vraie : somme des lignes", donnees5.matrice_vraie().sum(axis=1).round(6).tolist(), "| PD à un an de la note 7 :", round(float(donnees5.matrice_vraie()[6, 7]), 3))
@@ -156,13 +156,13 @@ print("matrice vraie : somme des lignes", donnees5.matrice_vraie().sum(axis=1).r
 ```text
 recouvrements : LGD moyenne 0.459 | part de LGD nulle 0.12 | par garantie {'aucune': 0.61, 'caution': 0.27, 'nantissement': 0.37}
 revolving : CCF moyen 0.402
-ifrs9 : retard >= 30 j 0.059 | retard >= 90 j 0.024 | encours M€ 302.4 | restructurés 0.026 | PD d'origine médiane 0.0199
+ifrs9 : retard >= 30 j 0.059 | retard >= 90 j 0.024 | encours M$ 302.4 | restructurés 0.026 | PD d'origine médiane 0.0199
 notations : lignes 39102 | emprunteurs 5000 | défauts 767 | sorties 1537 | années 0 à 9
 macro : trimestres 80 | taux de défaut : min 0.00992 max 0.1283 moyen 0.0306 | pic au trimestre 52
 matrice vraie : somme des lignes [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0] | PD à un an de la note 7 : 0.283
 ```
 
-Les pertes réalisées après défaut ont une allure caractéristique : la **LGD moyenne est de 45,9 %**, mais 12 % des défauts se soldent par une perte **nulle** (tout est récupéré), et la garantie compte énormément (61 % de perte moyenne sans garantie, 27 % avec caution, 37 % avec nantissement). Pour le crédit renouvelable, le **CCF** moyen est de 40,2 % : en moyenne, un emprunteur qui fait défaut a tiré 40 % de ce qui lui restait disponible avant la rupture. Le portefeuille `portefeuille_ifrs9.csv` totalise 302,4 M€ d'encours, dont 5,9 % de prêts en retard d'au moins 30 jours et 2,4 % d'au moins 90 jours ; c'est à vous de calculer les « étapes » de la norme (section 1.5). Le panel de notations compte 39 102 observations annuelles de 5 000 emprunteurs, avec 767 défauts et 1 537 sorties du portefeuille (retraits que l'on ne doit pas confondre avec des défauts, section 1.6). Les taux de défaut trimestriels vont de 1,0 % à 12,8 %, avec un pic au trimestre 52 : une **récession** programmée que le chapitre 3 utilisera pour les tests de crise.
+Les pertes réalisées après défaut ont une allure caractéristique : la **LGD moyenne est de 45,9 %**, mais 12 % des défauts se soldent par une perte **nulle** (tout est récupéré), et la garantie compte énormément (61 % de perte moyenne sans garantie, 27 % avec caution, 37 % avec nantissement). Pour le crédit renouvelable, le **CCF** moyen est de 40,2 % : en moyenne, un emprunteur qui fait défaut a tiré 40 % de ce qui lui restait disponible avant la rupture. Le portefeuille `portefeuille_ifrs9.csv` totalise 302,4 M\$ d'encours, dont 5,9 % de prêts en retard d'au moins 30 jours et 2,4 % d'au moins 90 jours ; c'est à vous de calculer les « étapes » de la norme (section 1.5). Le panel de notations compte 39 102 observations annuelles de 5 000 emprunteurs, avec 767 défauts et 1 537 sorties du portefeuille (retraits que l'on ne doit pas confondre avec des défauts, section 1.6). Les taux de défaut trimestriels vont de 1,0 % à 12,8 %, avec un pic au trimestre 52 : une **récession** programmée que le chapitre 3 utilisera pour les tests de crise.
 
 ### L'assurance automobile, les triangles, la santé
 
@@ -177,7 +177,7 @@ Le chapitre 2 repose sur l'assurance automobile de la mutuelle.
 | `bonus_malus`, `usage`, `carburant` | coefficient de bonus-malus (50 à 150), usage, motorisation |
 | `nb_sinistres` | **cible de fréquence** : nombre de sinistres déclarés pendant l'exposition |
 
-`sinistres_auto.csv` détaille chaque sinistre : `id_police`, `annee`, `type` (`materiel` ou `corporel`) et `montant` (en €). Les **triangles** (`triangle_rc.csv`, `triangle_dommages.csv`, `triangle_choc.csv`) donnent, pour dix années de survenance (2015 à 2024) et pour chaque **délai** de règlement, le paiement incrémental, le cumul, et la prime acquise de l'année ; les fichiers `*_verite.csv` contiennent le carré **complet**, c'est-à-dire aussi les paiements qui n'ont pas encore été faits à fin 2024, ce qui permet de juger une provision **a posteriori**. Enfin `sante_assures.csv` suit des assurés d'une complémentaire santé (`age`, `sexe`, `niveau` de garantie, `ald` pour une affection de longue durée, `exposition`, les coûts par poste et `cout_total`).
+`sinistres_auto.csv` détaille chaque sinistre : `id_police`, `annee`, `type` (`materiel` ou `corporel`) et `montant` (en \$). Les **triangles** (`triangle_rc.csv`, `triangle_dommages.csv`, `triangle_choc.csv`) donnent, pour dix années de survenance (2015 à 2024) et pour chaque **délai** de règlement, le paiement incrémental, le cumul, et la prime acquise de l'année ; les fichiers `*_verite.csv` contiennent le carré **complet**, c'est-à-dire aussi les paiements qui n'ont pas encore été faits à fin 2024, ce qui permet de juger une provision **a posteriori**. Enfin `sante_assures.csv` suit des assurés d'une complémentaire santé (`age`, `sexe`, `niveau` de garantie, `ald` pour une affection de longue durée, `exposition`, les coûts par poste et `cout_total`).
 
 ```python hide
 po = D["polices_auto"]; s = lire("sinistres_auto"); sa = D["sante_assures"]
@@ -186,20 +186,20 @@ print("sinistres : n", len(s), "| répartition", s["type"].value_counts().to_dic
 for k in ["rc", "dommages", "choc"]:
     o = lire("triangle_" + k); v = lire("triangle_" + k + "_verite")
     reste = v.groupby("annee_survenance")["paiement_incremental"].sum() - o.groupby("annee_survenance")["paiement_incremental"].sum()
-    print(f"triangle {k:9s}: cellules observées {len(o):3d} | carré complet {len(v):3d} | délais {int(v['delai'].max()) + 1:2d} | payé à fin 2024 {o['paiement_incremental'].sum() / 1e6:6.1f} M€ | reste à payer réel {reste.sum() / 1e6:6.1f} M€")
+    print(f"triangle {k:9s}: cellules observées {len(o):3d} | carré complet {len(v):3d} | délais {int(v['delai'].max()) + 1:2d} | payé à fin 2024 {o['paiement_incremental'].sum() / 1e6:6.1f} M$ | reste à payer réel {reste.sum() / 1e6:6.1f} M$")
 print("sante : lignes", len(sa), "| assurés", sa["id_assure"].nunique(), "| coût moyen", round(sa["cout_total"].mean()), "| part d'ALD", round(sa["ald"].mean(), 3), "| coût moyen par niveau", sa.groupby("niveau")["cout_total"].mean().round(0).to_dict())
 ```
 <!--sortie-->
 ```text
 polices : lignes 100000 | exposition totale 86602 | sinistres 5722 | fréquence annuelle 0.0661 | lignes par année {2022: 30244, 2023: 32741, 2024: 37015}
 sinistres : n 5722 | répartition {'materiel': 5146, 'corporel': 576} | coût moyen {'corporel': 53099.0, 'materiel': 2638.0} | maximum 2477620 | médiane 2399.5
-triangle rc       : cellules observées  55 | carré complet 130 | délais 13 | payé à fin 2024  423.7 M€ | reste à payer réel  242.1 M€
-triangle dommages : cellules observées  45 | carré complet  60 | délais  6 | payé à fin 2024  410.4 M€ | reste à payer réel   32.3 M€
-triangle choc     : cellules observées  55 | carré complet 130 | délais 13 | payé à fin 2024  427.9 M€ | reste à payer réel  243.5 M€
+triangle rc       : cellules observées  55 | carré complet 130 | délais 13 | payé à fin 2024  423.7 M$ | reste à payer réel  242.1 M$
+triangle dommages : cellules observées  45 | carré complet  60 | délais  6 | payé à fin 2024  410.4 M$ | reste à payer réel   32.3 M$
+triangle choc     : cellules observées  55 | carré complet 130 | délais 13 | payé à fin 2024  427.9 M$ | reste à payer réel  243.5 M$
 sante : lignes 39112 | assurés 15884 | coût moyen 1292 | part d'ALD 0.173 | coût moyen par niveau {'basique': 962.0, 'confort': 1304.0, 'premium': 2051.0}
 ```
 
-Le portefeuille automobile compte 100 000 contrats-années (86 602 années-véhicule d'exposition) et **5 722 sinistres**, soit une fréquence annuelle de 6,6 %. La plupart sont matériels (5 146, coût moyen de 2 638 €) ; 576 sont corporels, avec un coût moyen de 53 099 € et un maximum de plus de 2,4 M€ : **un faible nombre de sinistres porte l'essentiel du coût**, d'où l'intérêt d'une loi à queue lourde (section 2.1). Les triangles révèlent l'écart des branches : à fin 2024, il reste à payer **242,1 M€** sur la branche de responsabilité civile (queue longue, treize délais) contre **32,3 M€** sur les dommages (queue courte, six délais), pour des paiements déjà effectués du même ordre (environ 424 M€ et 410 M€). Dans le troisième triangle (`choc`), un choc d'inflation a frappé la diagonale de 2022 : le reste à payer réel (243,5 M€) est du même ordre, mais la méthode du *chain ladder* s'y trompera (section 2.5).
+Le portefeuille automobile compte 100 000 contrats-années (86 602 années-véhicule d'exposition) et **5 722 sinistres**, soit une fréquence annuelle de 6,6 %. La plupart sont matériels (5 146, coût moyen de 2 638 \$) ; 576 sont corporels, avec un coût moyen de 53 099 \$ et un maximum de plus de 2,4 M\$ : **un faible nombre de sinistres porte l'essentiel du coût**, d'où l'intérêt d'une loi à queue lourde (section 2.1). Les triangles révèlent l'écart des branches : à fin 2024, il reste à payer **242,1 M\$** sur la branche de responsabilité civile (queue longue, treize délais) contre **32,3 M\$** sur les dommages (queue courte, six délais), pour des paiements déjà effectués du même ordre (environ 424 M\$ et 410 M\$). Dans le troisième triangle (`choc`), un choc d'inflation a frappé la diagonale de 2022 : le reste à payer réel (243,5 M\$) est du même ordre, mais la méthode du *chain ladder* s'y trompera (section 2.5).
 
 ### Les marchés, la conjoncture et les pertes opérationnelles
 
@@ -211,7 +211,7 @@ print("marché : jours", len(rm), "|", rm["date"].iloc[0], "à", rm["date"].iloc
 print("  écart-type journalier :", rm.iloc[:, 1:].std().round(4).to_dict())
 print("  pire jour :", rm.iloc[:, 1:].min().round(3).to_dict())
 print("courbe : lignes", len(ct), "| maturités", ct.shape[1] - 1, "| taux 10 ans au mois 1, 60, 90, 120 :", ct["taux_10_0a"].iloc[[0, 59, 89, 119]].round(4).tolist())
-print("opérationnel : événements", len(po2), "| de", po2["date_evenement"].min(), "à", po2["date_evenement"].max(), "| perte nette moyenne", round(po2["perte_nette"].mean()), "| maximum", int(po2["perte_nette"].max()), "| total M€", round(po2["perte_nette"].sum() / 1e6, 1))
+print("opérationnel : événements", len(po2), "| de", po2["date_evenement"].min(), "à", po2["date_evenement"].max(), "| perte nette moyenne", round(po2["perte_nette"].mean()), "| maximum", int(po2["perte_nette"].max()), "| total M$", round(po2["perte_nette"].sum() / 1e6, 1))
 ```
 <!--sortie-->
 ```text
@@ -219,10 +219,10 @@ marché : jours 4000 | 2010-01-04 à 2025-05-02 | part de jours de stress 0.07
   écart-type journalier : {'actions_A': 0.0118, 'actions_B': 0.0143, 'obligations': 0.0028, 'immobilier': 0.0083, 'matieres': 0.0139}
   pire jour : {'actions_A': -0.089, 'actions_B': -0.109, 'obligations': -0.025, 'immobilier': -0.057, 'matieres': -0.139}
 courbe : lignes 120 | maturités 9 | taux 10 ans au mois 1, 60, 90, 120 : [0.0234, 0.027, 0.0435, 0.0246]
-opérationnel : événements 1802 | de 2015-01-02 à 2024-12-29 | perte nette moyenne 14238 | maximum 1798860 | total M€ 25.7
+opérationnel : événements 1802 | de 2015-01-02 à 2024-12-29 | perte nette moyenne 14238 | maximum 1798860 | total M$ 25.7
 ```
 
-Les rendements portent les défauts classiques des marchés : volatilité qui se regroupe, queues épaisses, corrélations qui montent en crise. Les jours de stress représentent 7 % de l'échantillon, et le pire jour atteint −10,9 % pour la seconde action et −13,9 % pour les matières premières. Le taux à dix ans de la courbe passe de 2,3 % au premier mois à 2,7 % au mois 60, monte à 4,35 % au mois 90 (le cycle de hausse programmé) puis revient à 2,5 %. Les pertes opérationnelles comptent 1 802 événements, de 2015 à 2024, pour 25,7 M€ au total : la perte nette moyenne est de 14 238 €, mais le maximum atteint près de 1,8 M€, ce qui est typique d'une distribution à queue lourde.
+Les rendements portent les défauts classiques des marchés : volatilité qui se regroupe, queues épaisses, corrélations qui montent en crise. Les jours de stress représentent 7 % de l'échantillon, et le pire jour atteint −10,9 % pour la seconde action et −13,9 % pour les matières premières. Le taux à dix ans de la courbe passe de 2,3 % au premier mois à 2,7 % au mois 60, monte à 4,35 % au mois 90 (le cycle de hausse programmé) puis revient à 2,5 %. Les pertes opérationnelles comptent 1 802 événements, de 2015 à 2024, pour 25,7 M\$ au total : la perte nette moyenne est de 14 238 \$, mais le maximum atteint près de 1,8 M\$, ce qui est typique d'une distribution à queue lourde.
 
 ### La vie, la réassurance, la lutte contre le blanchiment, le Takaful
 
@@ -256,7 +256,7 @@ LAB : transactions 110223 | comptes 3000 | suspects 57 0.019 | schémas {'aucun'
 takaful : lignes 45 | fonds ['famille', 'auto', 'sante'] | années 2010 à 2024
 ```
 
-Le portefeuille d'assurance vie compte 20 000 contrats pour 84 909 années d'exposition et 832 décès ; la mortalité de la population porte sur plus de 6,5 millions de décès. Les grands sinistres incendie sont au nombre de 2 898 sur quinze ans et vont jusqu'à plus de 4,3 M€ ; parmi les 40 années de catastrophes, 17 ont connu un événement (le maximum atteint 35,6 M€). Côté lutte contre le blanchiment, 57 comptes sur 3 000 (1,9 %) portent un schéma suspect planté (fractionnement, relais, aller-retour, flux vers des pays à risque), noyés dans 110 223 transactions, avec en plus des commerces légitimes qui déposent beaucoup d'espèces et qui seront des **faux positifs** difficiles.
+Le portefeuille d'assurance vie compte 20 000 contrats pour 84 909 années d'exposition et 832 décès ; la mortalité de la population porte sur plus de 6,5 millions de décès. Les grands sinistres incendie sont au nombre de 2 898 sur quinze ans et vont jusqu'à plus de 4,3 M\$ ; parmi les 40 années de catastrophes, 17 ont connu un événement (le maximum atteint 35,6 M\$). Côté lutte contre le blanchiment, 57 comptes sur 3 000 (1,9 %) portent un schéma suspect planté (fractionnement, relais, aller-retour, flux vers des pays à risque), noyés dans 110 223 transactions, avec en plus des commerces légitimes qui déposent beaucoup d'espèces et qui seront des **faux positifs** difficiles.
 
 > 📦 **Régénérer les données.** Les fichiers sont versionnés avec le volume, mais la commande `python build/donnees5.py` les régénère à l'identique (une dizaine de secondes). La docstring de ce script contient toute la vérité programmée ; `donnees5.matrice_vraie()` donne la matrice de transition de notations qui a produit `notations_panel.csv`.
 
@@ -297,19 +297,19 @@ pyarrow       : 25.0.1
 | Bibliothèque | Pour quoi faire | Chapitres |
 |---|---|---|
 | `numpy`, `pandas`, `scipy` | calcul, tableaux, lois de probabilité, optimisation | tous |
-| `statsmodels` | régressions logistiques, GLM (Poisson, binomiale négative, Gamma, Tweedie) | 1, 2 |
-| `scikit-learn`, `lightgbm`, `xgboost`, `shap` | modèles d'apprentissage, explications | 1, 2, projet |
+| `statsmodels` | régressions logistiques, GLM (Poisson, binomiale négative, Gamma, Tweedie) | 1, 2, 3, projet |
+| `scikit-learn`, `lightgbm` | modèles d'apprentissage | 1, 2, 4, 7, projet |
 | `arch` | modèles GARCH pour les rendements | 3 |
-| `lifelines` | durées et survie | 5 |
 | `matplotlib` | figures | tous |
+| `lifelines`, `xgboost`, `shap` | installés avec la pile commune des volumes précédents | non utilisés ici |
 
-> ⚠️ **Ce qui n'est pas installé, et que l'on écrit à la main.** Il existe des bibliothèques spécialisées pour la construction de grilles de score, le provisionnement par triangles, l'optimisation de portefeuille ou les calculs actuariels. Elles ne sont **pas** utilisées ici : les méthodes principales (discrétisation, *chain ladder*, frontière efficiente, commutations) sont écrites en quelques lignes de NumPy, parce que c'est le meilleur moyen de savoir ce que l'outil calcule, y compris ses hypothèses. Aucun outil n'est présenté comme « le standard ».
+> ⚠️ **Ce qui n'est pas installé, et que l'on écrit à la main.** Il existe des bibliothèques spécialisées pour la construction de grilles de score, le provisionnement par triangles, l'optimisation de portefeuille ou les calculs actuariels. Elles ne sont **pas** utilisées ici : les méthodes principales (discrétisation, *chain ladder*, frontière efficiente, valeurs actuarielles) sont écrites en quelques lignes de NumPy, parce que c'est le meilleur moyen de savoir ce que l'outil calcule, y compris ses hypothèses. Aucun outil n'est présenté comme « le standard ».
 
 ## Conventions du volume
 
 - **Validation hors période.** Quand les données sont datées, on **entraîne sur le passé et on valide sur la période suivante** : par exemple 2022 et 2023 pour apprendre, 2024 pour juger. Un découpage aléatoire mélange le futur et le passé et donne des résultats trop optimistes ; la réalité ne nous offre jamais de futur en entraînement (volume III, section 1.1).
 - **Nommer pareil.** La cible de défaut s'appelle `defaut_12m` ; les ensembles sont « jeu d'entraînement », « jeu de validation », « jeu de test » ; le « modèle de référence » est le modèle simple à battre.
-- **Monnaie et unités.** Les montants sont en €, les durées en mois ou en années (précisé dans chaque colonne), les taux sont des fractions (0,02 pour 2 %) dans les tableaux et des pourcentages dans la prose.
+- **Monnaie et unités.** Les montants sont en \$, les durées en mois ou en années (précisé dans chaque colonne), les taux sont des fractions (0,02 pour 2 %) dans les tableaux et des pourcentages dans la prose.
 - **Anonymat.** La banque et la mutuelle n'ont pas de nom ; les zones sont « Zone A… Zone F », les pays « Pays P1… Pays P12 ». Aucune autorité nationale n'est citée : on parle de « l'autorité de contrôle » ou de « la banque centrale ». Les textes **internationaux** sont nommés.
 - **Graines fixes.** Chaque simulation fixe sa graine : `np.random.default_rng(graine)`. Aucun résultat du livre ne dépend du temps de calcul.
 - **Une vérité programmée à comparer.** Quand une étude se termine par la comparaison à la vérité, c'est une particularité des données simulées, qu'on signale à chaque fois ; en pratique, on ne dispose que de la réalité qui se réalise, et trop tard.
