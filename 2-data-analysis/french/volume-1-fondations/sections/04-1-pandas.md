@@ -197,7 +197,7 @@ print((l2["brut"] - l2["remise_usd"] - l2["montant"]).abs().max().round(2))
 0.01
 ```
 
-La notation `lambda d: …` se lit « pour une table `d`, calculer … » : elle permet à la seconde colonne d'utiliser la première, tout juste créée. Le plus grand écart vaut un centime : `montant = quantité × prix × (1 − remise)` pour **toutes** les lignes, à l'arrondi du montant au centime près. Le fichier est cohérent, et nous pourrons nous fier à `montant`.
+La notation `lambda d: …` se lit « pour une table `d`, calculer … » : elle permet à la seconde colonne d'utiliser la première, tout juste créée. Le plus grand écart ne dépasse pas un centime (un demi-centime en réalité, affiché `0.01` après l'arrondi) : `montant = quantité × prix × (1 − remise)` pour **toutes** les lignes, à l'arrondi du montant au centime près. Le fichier est cohérent, et nous pourrons nous fier à `montant`.
 
 Trier se fait par `sort_values`, en précisant la colonne et le sens. Les cinq lignes les plus chères :
 
@@ -276,10 +276,10 @@ Name: avec_code, dtype: float64
 
 La part est d'environ 15 % dans les trois canaux : les codes ne sont pas l'affaire d'un canal en particulier. Chaque ligne du programme est une étape : on garde 2025, on ajoute un indicateur « a un code », on regroupe par canal, on prend la moyenne de l'indicateur (la moyenne de vrais et de faux est la proportion de vrais), on exprime en pourcentage. Ce style est précisément celui que le tidyverse rend plus naturel encore, comme on le voit en 4.2.
 
-Une dernière propriété mérite d'être connue : dans pandas 3, un extrait de table est toujours **une copie indépendante**. Modifier l'extrait ne touche jamais la table d'origine, ce qui supprime une classe entière d'erreurs qui hantait les versions précédentes.
+Une dernière propriété mérite d'être connue : dans pandas 3, un extrait de table se comporte toujours comme **une copie indépendante**. Modifier l'extrait ne touche jamais la table d'origine, ce qui supprime une classe entière d'erreurs qui hantait les versions précédentes.
 
 ```python
-extrait = commandes.loc[commandes["canal"] == "Site"].copy()
+extrait = commandes.loc[commandes["canal"] == "Site"]      # pas besoin de .copy() avec pandas 3
 extrait["canal"] = "X"
 print(commandes["canal"].unique().tolist())
 ```

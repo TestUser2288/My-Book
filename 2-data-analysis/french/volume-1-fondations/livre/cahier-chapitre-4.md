@@ -55,7 +55,7 @@ print(commandes.loc[commandes["canal"] == "Site", ["id_commande", "date_commande
 
 ### Application 4.2 — Les retours (sections 4.1.5 à 4.1.7)
 
-**Objectif.** Filtrer, compter, repérer les manquants. **Question.** Quels sont les motifs de retour, et combien de retours dépassent 100 € ?
+**Objectif.** Filtrer, compter, repérer les manquants. **Question.** Quels sont les motifs de retour, et combien de retours atteignent 100 \$ ?
 
 **Étape 1 — Lire et résumer.** `describe` donne les statistiques de la colonne des montants remboursés.
 
@@ -94,7 +94,7 @@ Autre                 8.0
 Name: proportion, dtype: float64
 ```
 
-**Étape 3 — Filtrer.** Les retours de 100 € ou plus, puis ceux de 100 € ou plus **et** motivés par un défaut.
+**Étape 3 — Filtrer.** Les retours de 100 \$ ou plus, puis ceux de 100 \$ ou plus **et** motivés par un défaut.
 
 ```python
 gros = retours[retours["montant_rembourse"] >= 100]
@@ -105,7 +105,7 @@ print(len(gros), len(gros[gros["motif"] == "Défaut"]))
 437 83
 ```
 
-**Lecture.** Les 5 002 retours n'ont aucune valeur manquante. Un retour rembourse en moyenne 44,2 €, mais la **médiane** est de 32,9 € et le maximum de 472,5 € : quelques gros remboursements tirent la moyenne vers le haut (c'est le signe d'une distribution asymétrique, vue en 1.1). « Mauvais choix » (31,4 %) et « Changement d'avis » (30,3 %) représentent six retours sur dix ; les défauts de produit n'en sont que 18,2 %. Au total, 437 retours dépassent 100 €, dont 83 pour un défaut.
+**Lecture.** Les 5 002 retours n'ont aucune valeur manquante. Un retour rembourse en moyenne 44,2 \$, mais la **médiane** est de 32,9 \$ et le maximum de 472,5 \$ : quelques gros remboursements tirent la moyenne vers le haut (c'est le signe d'une distribution asymétrique, vue en 1.1). « Mauvais choix » (31,4 %) et « Changement d'avis » (30,3 %) représentent six retours sur dix ; les défauts de produit n'en sont que 18,2 %. Au total, 437 retours atteignent ou dépassent 100 \$, dont 83 pour un défaut.
 
 ### Application 4.3 — Le même travail en R (section 4.2)
 
@@ -128,7 +128,7 @@ par_annee
 3  2025 12946
 ```
 
-**Étape 2 — Les retours.** Les motifs en pourcentage, et le nombre de retours d'au moins 100 €.
+**Étape 2 — Les retours.** Les motifs en pourcentage, et le nombre de retours d'au moins 100 \$.
 
 ```r
 retours <- read_csv("donnees/retours.csv", show_col_types = FALSE)
@@ -157,7 +157,7 @@ identique au résultat de pandas : TRUE
 identique au résultat de pandas : TRUE 
 ```
 
-**Lecture.** Les deux langages donnent les mêmes comptes (36 395 lignes, 4 806 clients, les mêmes effectifs par année, 437 retours d'au moins 100 €). Notez deux différences de forme : `count(annee = year(date_commande))` crée la variable **à l'intérieur** de `count`, et R appelle `n` la colonne des effectifs.
+**Lecture.** Les deux langages donnent les mêmes comptes (36 395 lignes, 4 806 clients, les mêmes effectifs par année, 437 retours d'au moins 100 \$). Notez deux différences de forme : `count(annee = year(date_commande))` crée la variable **à l'intérieur** de `count`, et R appelle `n` la colonne des effectifs.
 
 ### Application 4.4 — Remettre en état l'export de caisse (section 4.3.1)
 
@@ -216,7 +216,7 @@ Lampe design       11
 Name: Qté, dtype: int64
 ```
 
-**Étape 4 — Réconcilier.** Le total du fichier est de 11 561,47 € : où se situe l'écart ?
+**Étape 4 — Réconcilier.** Le total du fichier est de 11 561,47 \$ : où se situe l'écart ?
 
 ```python
 total_fichier = float(brut.iloc[-1]["Montant"].replace(",", "."))
@@ -227,11 +227,11 @@ print(round(caisse["Montant"].sum() - total_fichier, 2))
 2.62
 ```
 
-**Lecture.** Sur les 280 ventes retenues, le chiffre d'affaires reconstitué est de 11 564,09 €, soit 2,62 € de plus que le total du fichier : c'est la remise de 5 % d'une ligne dont le montant manquait (voir 4.3.1). Par catégorie, la maison arrive en tête (3 033,93 €), devant la décoration (2 882,50 €) et la cuisine (2 441,00 €) ; la papeterie ferme la marche (610,30 €). L'article le plus vendu est la bougie nordique (16 pièces), devant l'huile mat (15).
+**Lecture.** Sur les 280 ventes retenues, le chiffre d'affaires reconstitué est de 11 564,09 \$, soit 2,62 \$ de plus que le total du fichier : c'est la remise de 5 % d'une ligne dont le montant manquait (voir 4.3.1). Par catégorie, la maison arrive en tête (3 033,93 \$), devant la décoration (2 882,50 \$) et la cuisine (2 441,00 \$) ; la papeterie ferme la marche (610,30 \$). L'article le plus vendu est la bougie nordique (16 pièces), devant l'huile mat (15).
 
 ### Application 4.5 — Jointures et marge par produit (sections 4.3.2 et 4.3.3)
 
-**Objectif.** Relier trois tables et calculer des marges. **Question.** Quels sont les cinq produits qui rapportent la plus grande **marge** totale, et la marge dépend-elle du canal ?
+**Objectif.** Relier trois tables et calculer des marges. **Question.** Quels sont les cinq noms de produit qui rapportent la plus grande **marge** totale, et le taux de marque dépend-elle du canal ?
 
 **Étape 1 — Construire la table de ventes.** Lignes, commandes et produits, avec `validate` pour garantir qu'aucune ligne n'est multipliée.
 
@@ -280,7 +280,7 @@ Site        47.4
 dtype: float64
 ```
 
-**Lecture.** La jointure garde les 83 905 lignes : aucune n'a été multipliée. Les cinq produits à la plus grande marge totale sont le transat nordique (96 041 €), la jardinière design (73 806 €), la statuette rustique (68 237 €), la lanterne mat (59 265 €) et la lampe design (58 435 €) ; trois d'entre eux sont des articles de jardin. Le **taux** de marge est le même dans les trois canaux (47,3 à 47,4 %) : le canal change le volume, pas la marge unitaire.
+**Lecture.** La jointure garde les 83 905 lignes : aucune n'a été multipliée. Les cinq noms de produit à la plus grande marge totale sont le transat nordique (96 041 \$), la jardinière design (73 806 \$), la statuette rustique (68 237 \$), la lanterne mat (59 265 \$) et la lampe design (58 435 \$) ; trois d'entre eux sont des articles de jardin. Attention : le catalogue compte 120 produits pour 60 noms, et chaque total réunit donc **deux** produits de même nom ; pour classer les produits eux-mêmes, on regrouperait par `id_produit`. Le **taux de marque** (marge divisée par le montant) est le même dans les trois canaux (47,3 à 47,4 %) : le canal change le volume, pas le taux.
 
 ### Application 4.6 — Restructurer : le chiffre d'affaires de chaque canal, mois par mois (section 4.3.4)
 
@@ -317,11 +317,13 @@ print(part_site.idxmax(), part_site.max(), part_site.idxmin(), part_site.min())
 
 ```python
 long = large.reset_index().melt(id_vars="mois", var_name="canal", value_name="ca")
-print(long.shape, long.head(2))
+print(long.shape)
+print(long.head(2))
 ```
 <!--sortie-->
 ```text
-(36, 3)    mois     canal       ca
+(36, 3)
+   mois     canal       ca
 0     1  Boutique  38882.0
 1     2  Boutique  33079.0
 ```
@@ -346,7 +348,7 @@ cat(dim(long_r), "\n")
 identique au résultat de pandas : TRUE 
 ```
 
-**Lecture.** En janvier 2025, la boutique réalise 38 882 €, les réseaux 8 938 € et le Site 41 358 €. La part du Site est la plus élevée en septembre (49,0 %) et la plus basse en août (41,5 %). Le format long compte 36 lignes (12 mois × 3 canaux), et la version R, avec `pivot_wider` puis `pivot_longer`, donne un tableau identique.
+**Lecture.** En janvier 2025, la boutique réalise 38 882 \$, les réseaux 8 938 \$ et le Site 41 358 \$. La part du Site est la plus élevée en septembre (49,0 %) et la plus basse en août (41,5 %). Le format long compte 36 lignes (12 mois × 3 canaux), et la version R, avec `pivot_wider` puis `pivot_longer`, donne un tableau identique.
 
 ### Application 4.7 — Le tableau du lundi, en fonction (sections 4.3.5 et 4.3.6)
 
@@ -457,7 +459,7 @@ NameError: name 'coefficient' is not defined
 
 ### Application 4.9 — Un graphique avec ggplot2 (section 4.5)
 
-**Objectif.** Produire un graphique lisible avec trois couches. **Question.** Comment les commandes hebdomadaires de 2025 se comparent-elles à celles de 2024, canal par canal ?
+**Objectif.** Produire un graphique lisible avec trois couches. **Question.** Comment le chiffre d'affaires hebdomadaire de 2025 se compare-t-il à celui de 2024, canal par canal ?
 
 **Étape 1 — Préparer les données (format long).**
 
@@ -479,12 +481,12 @@ g <- ggplot(hebdo, aes(x = semaine, y = ca, colour = factor(annee_iso))) +
   geom_line(linewidth = 0.8) +
   facet_wrap(~canal, ncol = 1, scales = "free_y") +
   scale_colour_manual(values = c("2024" = "#898781", "2025" = "#2a78d6")) +
-  labs(x = "semaine ISO", y = "milliers d'€", colour = NULL) +
+  labs(x = "semaine ISO", y = "milliers de $", colour = NULL) +
   theme_minimal(base_size = 10) + theme(legend.position = "top")
 ggsave("figures/ch04-c-hebdo.png", g, width = 7.5, height = 5.2, dpi = 200)
 ```
 
-![Chiffre d'affaires hebdomadaire par canal (milliers d'€), 2025 contre 2024. Attention : l'échelle verticale diffère d'une facette à l'autre.](figures/ch04-c-hebdo.png)
+![Chiffre d'affaires hebdomadaire par canal (milliers de \$), 2025 contre 2024. Attention : l'échelle verticale diffère d'une facette à l'autre.](figures/ch04-c-hebdo.png)
 
 **Étape 3 — Compter les semaines gagnantes.** Dans combien de semaines sur 52 l'année 2025 devance-t-elle 2024, canal par canal ?
 
@@ -502,11 +504,11 @@ hebdo |> pivot_wider(names_from = annee_iso, values_from = ca) |>
 3 Site                       44
 ```
 
-**Lecture.** L'année 2025 devance 2024 pendant 44 semaines sur 52 sur le Site, 28 sur les réseaux et seulement 22 en boutique : on retrouve, semaine par semaine, le diagnostic annuel de 4.3.2 (le Site gagne, la boutique recule). L'échelle verticale est libre (`scales = "free_y"`) : elle laisse voir la forme de chaque courbe, mais interdit de comparer la hauteur d'une facette à celle d'une autre.
+**Lecture.** L'année 2025 devance 2024 pendant 44 semaines sur 52 sur le Site, 28 sur les réseaux et seulement 22 en boutique : on retrouve, semaine par semaine, le diagnostic annuel de 4.3.2 (la part du Site monte, celle de la boutique baisse). L'échelle verticale est libre (`scales = "free_y"`) : elle laisse voir la forme de chaque courbe, mais interdit de comparer la hauteur d'une facette à celle d'une autre.
 
 ### Application 4.10 — polars et NumPy (section 4.6)
 
-**Objectif.** Refaire un calcul avec polars (en mode paresseux) et un autre avec NumPy, et les confronter à pandas. **Question.** Combien de commandes tombent dans chaque tranche de montant (moins de 50 €, de 50 à 150 €, plus de 150 €) ?
+**Objectif.** Refaire un calcul avec polars (en mode paresseux) et un autre avec NumPy, et les confronter à pandas. **Question.** Combien de commandes tombent dans chaque tranche de montant (moins de 50 \$, de 50 à 150 \$, plus de 150 \$) ?
 
 **Étape 1 — Avec polars, en mode paresseux.**
 
@@ -515,8 +517,8 @@ import polars as pl
 pl.Config.set_tbl_formatting("MARKDOWN")
 pl.Config.set_tbl_hide_dataframe_shape(True)
 paniers_pl = (pl.scan_csv("donnees/lignes_commande.csv").group_by("id_commande").agg(panier=pl.col("montant").sum())
-              .with_columns(tranche=pl.when(pl.col("panier") < 50).then(pl.lit("1 : moins de 50 €"))
-                            .when(pl.col("panier") <= 150).then(pl.lit("2 : de 50 à 150 €")).otherwise(pl.lit("3 : plus de 150 €")))
+              .with_columns(tranche=pl.when(pl.col("panier") < 50).then(pl.lit("1 : moins de 50 $"))
+                            .when(pl.col("panier") <= 150).then(pl.lit("2 : de 50 à 150 $")).otherwise(pl.lit("3 : plus de 150 $")))
               .group_by("tranche").agg(commandes=pl.len()).sort("tranche").collect())
 print(paniers_pl)
 ```
@@ -526,9 +528,9 @@ print(paniers_pl)
 | ---               | ---       |
 | str               | u32       |
 |-------------------|-----------|
-| 1 : moins de 50 € | 10874     |
-| 2 : de 50 à 150 € | 17990     |
-| 3 : plus de 150 € | 7531      |
+| 1 : moins de 50 $ | 10874     |
+| 2 : de 50 à 150 $ | 17990     |
+| 3 : plus de 150 $ | 7531      |
 ```
 
 **Étape 2 — Avec NumPy et pandas**, par le « si » vectorisé.
@@ -544,7 +546,7 @@ print(comptes.to_dict(), (comptes.to_numpy() == paniers_pl["commandes"].to_numpy
 {'1': 10874, '2': 17990, '3': 7531} True
 ```
 
-**Lecture.** Les deux calculs donnent les mêmes effectifs : 10 874 commandes de moins de 50 € (30 %), 17 990 de 50 à 150 € (49 %) et 7 531 de plus de 150 € (21 %). Le mode paresseux de polars n'a rien exécuté avant `collect()` ; le « si » vectorisé de NumPy remplace une boucle sur 36 395 commandes.
+**Lecture.** Les deux calculs donnent les mêmes effectifs : 10 874 commandes de moins de 50 \$ (30 %), 17 990 de 50 à 150 \$ (49 %) et 7 531 de plus de 150 \$ (21 %). Le mode paresseux de polars n'a rien exécuté avant `collect()` ; le « si » vectorisé de NumPy remplace une boucle sur 36 395 commandes.
 
 ## Exercices
 
@@ -554,7 +556,7 @@ Lisez `clients.csv` **sans** puis **avec** l'argument `parse_dates=["date_inscri
 
 ### Exercice 4.2 ⭐ — `.loc` contre `.iloc` (section 4.1.4)
 
-Sur la table `commandes`, combien de lignes renvoient `commandes.loc[0:4]` et `commandes.iloc[0:4]` ? Expliquez la différence. Que renvoie `commandes.loc[commandes["canal"] == "Site"].iloc[0]["id_commande"]` ?
+Sur la table `commandes`, combien de lignes renvoient `commandes.loc[0:4]` et `commandes.iloc[0:4]` ? Expliquez la différence. On filtre ensuite avec `site = commandes.loc[commandes["canal"] == "Site"]` : que renvoie `site.iloc[0]["id_commande"]` ?
 
 ### Exercice 4.3 ⭐ — Filtres combinés (section 4.1.5)
 
@@ -562,7 +564,7 @@ Combien de commandes ont été passées **sur le Site**, **en 2024**, avec une l
 
 ### Exercice 4.4 ⭐⭐ — Colonnes calculées (section 4.1.6)
 
-Dans `lignes_commande.csv`, ajoutez la colonne `remise_eur` (le montant de la remise de chaque ligne, en euros). Quelle part des lignes a une remise ? Quel est le montant total des remises accordées sur trois ans ?
+Dans `lignes_commande.csv`, ajoutez la colonne `remise_usd` (le montant de la remise de chaque ligne, en dollars). Quelle part des lignes a une remise ? Quel est le montant total des remises accordées sur trois ans ?
 
 ### Exercice 4.5 ⭐ — Manquants et comptages (section 4.1.7)
 
@@ -590,7 +592,7 @@ Dans `jours_exploitation.csv`, calculez une moyenne glissante du nombre de comma
 
 ### Exercice 4.11 ⭐⭐⭐ — L'état caché (section 4.4)
 
-Un notebook contient trois cellules : (1) `x = 10`, (2) `y = x * 2`, (3) `x = 100` suivie de `print(y)`. Quelle valeur affiche la dernière cellule quand le notebook est exécuté **de haut en bas** ? Et si l'on exécute (1), (2), (3), puis qu'on **réexécute (2) seule** avant de relire l'écran ? Vérifiez avec `executer_notebook`.
+Un notebook contient quatre cellules : (1) `x = 10`, (2) `y = x * 2`, (3) `x = 100`, (4) `print(y)`. Quelle valeur affiche la dernière cellule quand le notebook est exécuté **de haut en bas** ? Et si l'on exécute (1), (2), (3), puis qu'on **réexécute (2)** avant d'exécuter (4) ? Vérifiez avec `executer_notebook`.
 
 ### Exercice 4.12 ⭐⭐⭐ — Année du calendrier contre année ISO (sections 4.3.5 et 4.3.6)
 
@@ -652,15 +654,15 @@ Les deux écritures donnent 463 commandes. La version booléenne est plus verbeu
 
 ```python
 lg = pd.read_csv("donnees/lignes_commande.csv")
-lg["remise_eur"] = lg["quantite"] * lg["prix_unitaire"] * lg["remise_pct"] / 100
-print(round((lg["remise_eur"] > 0).mean() * 100, 1), round(lg["remise_eur"].sum(), 2))
+lg["remise_usd"] = lg["quantite"] * lg["prix_unitaire"] * lg["remise_pct"] / 100
+print(round((lg["remise_usd"] > 0).mean() * 100, 1), round(lg["remise_usd"].sum(), 2))
 ```
 <!--sortie-->
 ```text
 15.8 78316.07
 ```
 
-15,8 % des lignes ont une remise, pour un total de 78 316,07 € sur trois ans, soit un peu plus de 2 % du chiffre d'affaires (3 653 157 €, vu en 4.6.1).
+15,8 % des lignes ont une remise, pour un total de 78 316,07 \$ sur trois ans, soit un peu plus de 2 % du chiffre d'affaires (3 653 157 \$, vu en 4.6.1).
 
 ### Corrigé 4.5
 
@@ -733,7 +735,7 @@ Site       98.9  98.3  101.6
 {'Boutique': 2.8, 'Réseaux': 2.5, 'Site': 2.7}
 ```
 
-Le panier moyen est d'environ 98 à 100 € dans les trois canaux en 2023 et 2024, et de 101,6 à 103,1 € en 2025 : +2,8 % en boutique, +2,5 % sur les réseaux, +2,7 % sur le Site. La variation est modeste, et correspond à la hausse de prix de 3 % du 1er janvier 2025 (vérité programmée) : le panier n'a pas changé de nature, les prix ont monté.
+Le panier moyen est d'environ 98 à 100 \$ dans les trois canaux en 2023 et 2024, et de 101,6 à 103,1 \$ en 2025 : +2,8 % en boutique, +2,5 % sur les réseaux, +2,7 % sur le Site. La variation est modeste, et correspond à la hausse de prix de 3 % du 1er janvier 2025 (vérité programmée) : le panier n'a pas changé de nature, les prix ont monté.
 
 ### Corrigé 4.8
 
@@ -743,6 +745,7 @@ w = lg2.merge(cm[["id_commande", "mode_livraison", "canal"]], on="id_commande", 
 print(len(lg2) == len(w))
 print((w.groupby("mode_livraison")["retourne"].mean() * 100).round(1).to_dict())
 print(pd.crosstab(w["mode_livraison"], w["canal"]).to_string())
+print((w.pivot_table(index="mode_livraison", columns="canal", values="retourne") * 100).round(1).to_string())
 ```
 <!--sortie-->
 ```text
@@ -753,9 +756,14 @@ mode_livraison
 Domicile                0     4949  19728
 Point relais            0     3483  13249
 Retrait magasin     39362      639   2495
+canal            Boutique  Réseaux  Site
+mode_livraison                          
+Domicile              NaN      6.5   9.0
+Point relais          NaN      6.9   9.2
+Retrait magasin       3.1      6.9   8.0
 ```
 
-Le nombre de lignes est inchangé (`True`). Le taux de retour est de 8,5 % pour la livraison à domicile, 8,7 % en point relais et 3,4 % en retrait magasin. Attention à ne pas conclure que le retrait magasin « évite » les retours : le retrait magasin est presque exclusivement un achat **en boutique** (39 362 lignes sur 42 496), et c'est le **canal** qui explique l'écart (3,1 % en boutique, voir 4.3.3). À canal égal, les modes de livraison se ressemblent. C'est un exemple d'effet de **composition**.
+Le nombre de lignes est inchangé (`True`). Le taux de retour est de 8,5 % pour la livraison à domicile, 8,7 % en point relais et 3,4 % en retrait magasin. Attention à ne pas conclure que le retrait magasin « évite » les retours : le retrait magasin est presque exclusivement un achat **en boutique** (39 362 lignes sur 42 496), et c'est le **canal** qui explique l'écart (3,1 % en boutique, voir 4.3.3). À canal égal (dernier tableau), les modes de livraison se ressemblent : de 6,5 à 6,9 % sur les réseaux, de 8,0 à 9,2 % sur le Site. C'est un exemple d'effet de **composition**.
 
 ### Corrigé 4.9
 
@@ -790,7 +798,7 @@ print(long9.shape, long9.groupby("trimestre")["ca"].sum().round(0).to_dict())
 (24, 3) {1: 251609.0, 2: 310783.0, 3: 314572.0, 4: 447800.0}
 ```
 
-La décoration est la catégorie la plus concentrée sur le quatrième trimestre (42,0 % de son chiffre d'affaires annuel), contre 35 à 37 % pour les autres catégories hors jardin ; le jardin fait exception : 40,5 % au troisième trimestre et seulement 22,0 % au quatrième. Le format long compte 24 lignes (6 catégories × 4 trimestres) et les totaux par trimestre sont de 251 609 €, 310 783 €, 314 572 € et 447 800 €.
+La décoration est la catégorie la plus concentrée sur le quatrième trimestre (42,0 % de son chiffre d'affaires annuel), contre 35 à 37 % pour les autres catégories hors jardin ; le jardin fait exception : 40,5 % au troisième trimestre et seulement 22,0 % au quatrième. Le format long compte 24 lignes (6 catégories × 4 trimestres) et les totaux par trimestre sont de 251 609 \$, 310 783 \$, 314 572 \$ et 447 800 \$.
 
 ### Corrigé 4.10
 
@@ -839,7 +847,7 @@ print(round(ca_ecart, 2))
 22186.07
 ```
 
-254 commandes ont une année ISO différente de leur année du calendrier : celles du 1er janvier 2023 (un dimanche, qui appartient à la semaine 52 de 2022), des 30 et 31 décembre 2024 (semaine 1 de 2025) et des 29, 30 et 31 décembre 2025 (semaine 1 de 2026), pour 22 186,07 € de chiffre d'affaires. Si l'on regroupait par (année du calendrier, semaine ISO), les 30 et 31 décembre 2024 seraient rangés dans « 2024, semaine 1 » avec les premiers jours de janvier **2024** : un même groupe réunirait des jours distants d'un an, et le tableau du lundi de la semaine 1 serait faux.
+254 commandes ont une année ISO différente de leur année du calendrier : celles du 1er janvier 2023 (un dimanche, qui appartient à la semaine 52 de 2022), des 30 et 31 décembre 2024 (semaine 1 de 2025) et des 29, 30 et 31 décembre 2025 (semaine 1 de 2026), pour 22 186,07 \$ de chiffre d'affaires. Si l'on regroupait par (année du calendrier, semaine ISO), les 30 et 31 décembre 2024 seraient rangés dans « 2024, semaine 1 » avec les premiers jours de janvier **2024** : un même groupe réunirait des jours distants d'un an, et le tableau du lundi de la semaine 1 serait faux.
 
 ### Corrigé 4.13
 

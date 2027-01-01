@@ -17,7 +17,7 @@ local subst = {
   ["💡"] = "{\\symfont\\color{blue}■}", ["📐"] = "{\\symfont\\color{violet}■}",
   ["🛠"] = "{\\symfont\\color{aqua}■}", ["🧪"] = "{\\symfont\\color{gray}■}",
   ["🧭"] = "{\\symfont\\color{gray}■}", ["📦"] = "{\\symfont\\color{gray}■}",
-  ["📒"] = "{\\symfont\\color{star}■}", ["🏋"] = "", ["\u{FE0F}"] = "", ["₀"] = "\\textsubscript{0}", ["₁"] = "\\textsubscript{1}", ["₂"] = "\\textsubscript{2}", ["⁴"] = "\\textsuperscript{4}", ["ʳ"] = "\\textsuperscript{r}", ["ᵉ"] = "\\textsuperscript{e}",
+  ["📒"] = "{\\symfont\\color{star}■}", ["🏋"] = "", ["\u{FE0F}"] = "", ["₀"] = "\\textsubscript{0}", ["₁"] = "\\textsubscript{1}", ["₂"] = "\\textsubscript{2}", ["₃"] = "\\textsubscript{3}", ["₄"] = "\\textsubscript{4}", ["₅"] = "\\textsubscript{5}", ["₆"] = "\\textsubscript{6}", ["₇"] = "\\textsubscript{7}", ["₈"] = "\\textsubscript{8}", ["₉"] = "\\textsubscript{9}", ["⁰"] = "\\textsuperscript{0}", ["⁴"] = "\\textsuperscript{4}", ["⁵"] = "\\textsuperscript{5}", ["⁶"] = "\\textsuperscript{6}", ["⁷"] = "\\textsuperscript{7}", ["⁸"] = "\\textsuperscript{8}", ["⁹"] = "\\textsuperscript{9}", ["ʳ"] = "\\textsuperscript{r}", ["ᵉ"] = "\\textsuperscript{e}", ["ᵀ"] = "\\textsuperscript{T}", ["⁻"] = "\\textsuperscript{−}",
 }
 
 local function fix_str(s)
@@ -92,9 +92,19 @@ local function CodeBlock(cb)
   if ch then cb.text = t; return cb end
 end
 local function Code(c)
-  local t, ch = fix_code(c.text)
-  if ch then c.text = t; return c end
+  -- in a table, `a \|\| b` is the Markdown way to write a || b
+  local raw = c.text:gsub("\\|", "|")
+  local t, ch = fix_code(raw)
+  if ch or raw ~= c.text then c.text = t; return c end
+end
+
+-- Arabic script (Volume IV, section 2.4.4): [text]{.arabic} -> DejaVu Sans, right to left
+local function Span(sp)
+  if sp.classes:includes("arabic") then
+    local inner = pandoc.write(pandoc.Pandoc({ pandoc.Plain(sp.content) }), "plain"):gsub("%s+$", "")
+    return pandoc.RawInline("latex", "\\ar{" .. inner .. "}")
+  end
 end
 
 -- order: callouts first (before emojis are replaced), then characters
-return { { BlockQuote = BlockQuote, Blocks = Blocks, CodeBlock = CodeBlock, Code = Code }, { Str = fix_str } }
+return { { Span = Span, BlockQuote = BlockQuote, Blocks = Blocks, CodeBlock = CodeBlock, Code = Code }, { Str = fix_str } }

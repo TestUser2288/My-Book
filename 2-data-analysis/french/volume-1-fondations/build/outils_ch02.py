@@ -129,10 +129,18 @@ def fr(v, nd=2):
     return str(v)
 
 
+def couper(texte, sep=";", largeur=88):
+    """coupe une formule longue après un séparateur, pour qu'elle reste dans la page imprimée"""
+    if len(texte) <= largeur:
+        return texte
+    c = texte.rfind(sep, 0, largeur) + 1
+    return texte if c <= 0 else texte[:c] + "\n      " + texte[c:]
+
+
 def montrer(res, lignes, nd=2):
     """imprime « formule française  →  résultat » ; lignes = liste de (clé du dict `res`, formule anglaise)"""
     for cle, f in lignes:
-        print(f"{X.en_fr(f).replace('_xlpm.', '')}  →  {fr(res[cle], nd)}")
+        print(couper(f"{X.en_fr(f).replace('_xlpm.', '')}  →  {fr(res[cle], nd)}"))
 
 
 def _fabrique_maquette():
@@ -145,6 +153,7 @@ def _fabrique_maquette():
     src = src.replace("        return s\n\n    def ref(a):", "        return s if not lettres else lettres[jj]\n\n    def ref(a):", 1)
     src = src.replace("        return int(m.group(2)) - 1, c - 1", "        return int(m.group(2)) - 1, (lettres.index(m.group(1)) if lettres else c - 1)", 1)
     src = src.replace('if abs(v - round(v)) > 1e-9 else f"{int(round(v)):,}".replace(",", " ")', '')   # un nombre décimal garde toujours ses deux décimales
+    src = src.replace("1.28, 0.16, formule,", "1.28, 0.16, formule.replace('$', '\\\\$'),", 1)   # deux « $ » dans une formule ne sont pas une formule LaTeX
     ns = {}
     exec(src, ns)
     return ns["maquette_l"]

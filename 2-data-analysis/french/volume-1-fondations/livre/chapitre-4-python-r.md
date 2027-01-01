@@ -79,7 +79,7 @@ cat(sprintf("%.2f", ca), "\n")
 identique au résultat de pandas : TRUE 
 ```
 
-Les deux langages donnent le même chiffre d'affaires pour 2025, à l'euro et au centime près. Ce petit programme contient déjà l'essentiel de ce chapitre : lire, relier, filtrer, additionner. Il suffit maintenant de **comprendre chaque pas** et de savoir l'enchaîner.
+Les deux langages donnent le même chiffre d'affaires pour 2025, au dollar et au centime près. Ce petit programme contient déjà l'essentiel de ce chapitre : lire, relier, filtrer, additionner. Il suffit maintenant de **comprendre chaque pas** et de savoir l'enchaîner.
 
 > 📦 **Les données du chapitre.** Elles viennent de la boutique, **simulée** (les données sont fictives, générées avec des graines fixes) : `clients.csv` (6 000 clients), `produits.csv` (120 produits), `commandes.csv` (36 395 commandes de 2023 à 2025), `lignes_commande.csv` (une ligne par produit commandé, avec la quantité, le prix et la remise), `retours.csv`, `jours_exploitation.csv` (un jour par ligne : commandes, chiffre d'affaires, météo, promotion) et `export_caisse_brut.csv`, un export de caisse **désordonné** que nous remettrons en état en 4.3. Les fichiers sont dans le dossier `donnees/` ; la description complète est en tête du volume.
 
@@ -269,21 +269,21 @@ On retrouve les 495 commandes du premier filtre (par une autre écriture), puis 
 
 ### 4.1.6 Colonnes calculées et tri
 
-Créer une colonne, c'est lui donner un nom et un calcul qui porte sur d'autres colonnes, ligne par ligne. La méthode `assign` le fait sans modifier la table d'origine : elle renvoie une **nouvelle** table. Sur les lignes de commande, calculons le montant avant remise, la remise en euros, puis vérifions que le fichier est cohérent.
+Créer une colonne, c'est lui donner un nom et un calcul qui porte sur d'autres colonnes, ligne par ligne. La méthode `assign` le fait sans modifier la table d'origine : elle renvoie une **nouvelle** table. Sur les lignes de commande, calculons le montant avant remise, la remise en dollars, puis vérifions que le fichier est cohérent.
 
 ```python
 l2 = lignes.assign(
     brut=lambda d: d["quantite"] * d["prix_unitaire"],
-    remise_eur=lambda d: d["brut"] * d["remise_pct"] / 100,
+    remise_usd=lambda d: d["brut"] * d["remise_pct"] / 100,
 )
-print((l2["brut"] - l2["remise_eur"] - l2["montant"]).abs().max().round(2))
+print((l2["brut"] - l2["remise_usd"] - l2["montant"]).abs().max().round(2))
 ```
 <!--sortie-->
 ```text
 0.01
 ```
 
-La notation `lambda d: …` se lit « pour une table `d`, calculer … » : elle permet à la seconde colonne d'utiliser la première, tout juste créée. Le plus grand écart vaut un centime : `montant = quantité × prix × (1 − remise)` pour **toutes** les lignes, à l'arrondi du montant au centime près. Le fichier est cohérent, et nous pourrons nous fier à `montant`.
+La notation `lambda d: …` se lit « pour une table `d`, calculer … » : elle permet à la seconde colonne d'utiliser la première, tout juste créée. Le plus grand écart ne dépasse pas un centime (un demi-centime en réalité, affiché `0.01` après l'arrondi) : `montant = quantité × prix × (1 − remise)` pour **toutes** les lignes, à l'arrondi du montant au centime près. Le fichier est cohérent, et nous pourrons nous fier à `montant`.
 
 Trier se fait par `sort_values`, en précisant la colonne et le sens. Les cinq lignes les plus chères :
 
@@ -362,10 +362,10 @@ Name: avec_code, dtype: float64
 
 La part est d'environ 15 % dans les trois canaux : les codes ne sont pas l'affaire d'un canal en particulier. Chaque ligne du programme est une étape : on garde 2025, on ajoute un indicateur « a un code », on regroupe par canal, on prend la moyenne de l'indicateur (la moyenne de vrais et de faux est la proportion de vrais), on exprime en pourcentage. Ce style est précisément celui que le tidyverse rend plus naturel encore, comme on le voit en 4.2.
 
-Une dernière propriété mérite d'être connue : dans pandas 3, un extrait de table est toujours **une copie indépendante**. Modifier l'extrait ne touche jamais la table d'origine, ce qui supprime une classe entière d'erreurs qui hantait les versions précédentes.
+Une dernière propriété mérite d'être connue : dans pandas 3, un extrait de table se comporte toujours comme **une copie indépendante**. Modifier l'extrait ne touche jamais la table d'origine, ce qui supprime une classe entière d'erreurs qui hantait les versions précédentes.
 
 ```python
-extrait = commandes.loc[commandes["canal"] == "Site"].copy()
+extrait = commandes.loc[commandes["canal"] == "Site"]      # pas besoin de .copy() avec pandas 3
 extrait["canal"] = "X"
 print(commandes["canal"].unique().tolist())
 ```
@@ -417,7 +417,7 @@ commandes |> head(3)
 3           3 2023-01-01    18:07       3490 Boutique Retrait magasin <NA>      
 ```
 
-(Les messages de chargement des paquets ne sont pas reproduits dans ce livre.) Une table R s'appelle un **tibble** : un data frame dont l'affichage est plus lisible, qui indique le type de chaque colonne sous son nom (`<dbl>` pour un décimal, `<chr>` pour un texte, `<date>` pour une date) et qui n'imprime que ce qui tient à l'écran. Deux remarques sur ce résultat. D'abord, **`readr` reconnaît les dates au format ISO** (`2023-01-01`) dès la lecture, alors que pandas demande `parse_dates`. Ensuite, un tibble n'a pas de numéros de ligne : la table n'a pas d'« index » comme celle de pandas.
+(Les messages de chargement des paquets ne sont pas reproduits dans ce livre.) Une table R s'appelle un **tibble** : un data frame dont l'affichage est plus lisible, qui indique le type de chaque colonne sous son nom (`<dbl>` pour un décimal, `<chr>` pour un texte, `<date>` pour une date) et qui n'imprime que ce qui tient à l'écran. Deux remarques sur ce résultat. D'abord, **`readr` reconnaît les dates au format ISO** (`2023-01-01`) dès la lecture, alors que pandas demande `parse_dates`. Ensuite, les numéros de ligne d'un tibble ne sont qu'un affichage : la table n'a pas d'« index » comme celle de pandas.
 
 Le **tube** `|>` est l'outil central de R pour l'analyse. Il prend ce qui est à sa gauche et le donne comme premier argument à la fonction de droite : `commandes |> head(3)` équivaut à `head(commandes, 3)`. Un enchaînement de verbes se lit alors du haut vers le bas, **« et ensuite »** : « prends les commandes, **et ensuite** garde celles de 2025, **et ensuite** regroupe par canal… ».
 
@@ -489,8 +489,8 @@ identique au résultat de pandas : TRUE
 Trois nombres identiques à ceux de pandas (495, 20 932 et 1 509). Notez deux différences d'écriture. R sait qu'une valeur manquante dans une condition donne ni vrai ni faux et **écarte** la ligne, tandis que pandas traite `NaN == "SOLDES"` comme faux : le résultat est le même. Et `mutate` permet à une colonne d'utiliser **immédiatement** celle qui vient d'être créée, sans la notation `lambda` de pandas.
 
 ```r
-l2 <- lignes |> mutate(brut = quantite * prix_unitaire, remise_eur = brut * remise_pct / 100)
-cat(round(max(abs(l2$brut - l2$remise_eur - l2$montant)), 2), "\n")
+l2 <- lignes |> mutate(brut = quantite * prix_unitaire, remise_usd = brut * remise_pct / 100)
+cat(round(max(abs(l2$brut - l2$remise_usd - l2$montant)), 2), "\n")
 l2 |> arrange(desc(montant)) |> select(id_ligne, quantite, prix_unitaire, remise_pct, montant) |> head(5)
 ```
 <!--sortie-->
@@ -506,7 +506,7 @@ l2 |> arrange(desc(montant)) |> select(id_ligne, quantite, prix_unitaire, remise
 5    10446        4          153.          0    612.
 ```
 
-Le tri décroissant s'écrit `desc()`, et `select` choisit les colonnes à afficher : on retrouve les cinq lignes les plus chères de 4.1.6 (le tibble n'affiche que trois chiffres significatifs, d'où `157.` pour 157,49 : l'**affichage** est arrondi, pas la valeur). Reste le couple `group_by` et `summarise`, qui reproduit le groupement de 4.1.8 : la part des commandes de 2025 passées avec un code promotionnel, par canal.
+Le tri décroissant s'écrit `desc()`, et `select` choisit les colonnes à afficher : on retrouve les montants de 4.1.6, mais pas exactement les mêmes lignes : quatre lignes sont **ex æquo** à 629,96 \$ et trois à 611,60 \$, et chaque outil les range à sa façon ; la cinquième place n'a donc rien d'unique (le tibble n'affiche que trois chiffres significatifs, d'où `157.` pour 157,49 : l'**affichage** est arrondi, pas la valeur). Reste le couple `group_by` et `summarise`, qui reproduit le groupement de 4.1.8 : la part des commandes de 2025 passées avec un code promotionnel, par canal.
 
 ```r
 part_promo_r <- commandes |>
@@ -588,7 +588,7 @@ Une fois la logique comprise, passer d'un langage à l'autre revient à traduire
 
 ### 4.2.6 Ce qui surprend quand on passe de l'un à l'autre
 
-Trois différences causent la plupart des erreurs de traduction. La première, déjà vue : Python compte les positions **à partir de zéro**, R **à partir de un**. La deuxième : l'**égalité** se teste par `==` dans les deux langages, mais `=` n'est pas la même chose partout (affectation en R et en Python, argument nommé dans un appel de fonction). La troisième est plus sournoise : le traitement **par défaut** des valeurs manquantes.
+Trois différences causent la plupart des erreurs de traduction. La première, déjà vue : Python compte les positions **à partir de zéro**, R **à partir de un**. La deuxième : l'**affectation** s'écrit `=` en Python et `<-` en R, où `=` sert surtout à nommer les arguments d'une fonction ; le test d'**égalité**, lui, s'écrit `==` dans les deux langages. La troisième est plus sournoise : le traitement **par défaut** des valeurs manquantes.
 
 ```python
 x = pd.Series([1.0, 2.0, np.nan])
@@ -670,7 +670,7 @@ print(brut["Qté"].dtype, brut["Montant"].dtype)
 str str
 ```
 
-Il y a 285 lignes, mais le résultat est décevant : même la quantité est lue comme **du texte**. La cause est que la colonne contient des mots (la ligne d'en-tête répétée, et le mot « Total ») : une seule cellule non numérique suffit à faire lire toute la colonne comme du texte. Il faut donc écarter ces lignes parasites **avant** de convertir. On garde les lignes dont le numéro de ticket est renseigné et n'est pas le mot « N° ticket », puis on convertit les dates (au format `%d/%m/%Y`) et les nombres (en remplaçant la virgule décimale par un point).
+Il y a 285 lignes, mais le résultat est décevant : même la quantité est lue comme **du texte**. La cause est que la colonne contient des mots (la ligne d'en-tête répétée) : une seule cellule non numérique suffit à faire lire toute la colonne comme du texte. Les prix et les montants ont en plus leur virgule décimale, et le mot « Total » s'est glissé dans la colonne des prix. Il faut donc écarter ces lignes parasites **avant** de convertir. On garde les lignes dont le numéro de ticket est renseigné et n'est pas le mot « N° ticket », puis on convertit les dates (au format `%d/%m/%Y`) et les nombres (en remplaçant la virgule décimale par un point).
 
 ```python
 caisse = brut[brut["N° ticket"].notna() & (brut["N° ticket"] != "N° ticket")].copy()
@@ -712,7 +712,7 @@ print(round(caisse["Montant"].sum(), 2), total_fichier, round(caisse["Montant"].
 11564.09 11561.47 2.62
 ```
 
-Le total reconstitué est de 11 564,09 €, et le fichier annonce 11 561,47 € : **2,62 € d'écart**. D'où vient-il ? L'un des huit tickets sans montant (le numéro 33353) a été payé avec le code `FIDELITE`, qui accorde 5 % de remise ; or le calcul « quantité × prix » ignore les remises. Cinq pour cent de 52,43 €, le prix de la ligne concernée, font 2,62 €. L'écart est expliqué au centime : on **sait** que les 280 lignes restantes sont fiables, et que la reconstitution surestime d'une remise que la caisse ne nous donne pas. En pratique, on garderait la reconstitution en la documentant (le chapitre 4 du volume II traite de la documentation des transformations).
+Le total reconstitué est de 11 564,09 \$, et le fichier annonce 11 561,47 \$ : **2,62 \$ d'écart**. D'où vient-il ? Le numéro d'un ticket est celui de la commande dans nos tables (le ticket `T33353` est la commande 33353), ce qui nous a permis de chercher les codes promotionnels. L'un des huit tickets sans montant (le numéro 33353) a été payé avec le code `FIDELITE`, qui accorde 5 % de remise ; or le calcul « quantité × prix » ignore les remises. Cinq pour cent de 52,43 \$, le prix de la ligne concernée, font 2,62 \$. L'écart est expliqué au centime : on **sait** que les 280 lignes restantes sont fiables, et que la reconstitution surestime d'une remise que la caisse ne nous donne pas. En pratique, on garderait la reconstitution en la documentant (le chapitre 4 du volume II traite de la documentation des transformations).
 
 Dernier défaut : le **texte**. Des articles sont en majuscules (`BOÎTE RUSTIQUE`) et des catégories en minuscules (`bien-être`), ce qui crée de faux doublons : pour pandas, `Maison` et `maison` sont deux catégories.
 
@@ -777,7 +777,7 @@ Réseaux    397741.7       3957                 43.8         100.5
 Site      1542686.8      15463                 43.5          99.8
 ```
 
-`groupby("canal")` découpe par canal ; `agg` calcule **plusieurs** résumés en une fois, chacun avec le nom de la colonne résultat (`ca=("montant", "sum")` se lit « `ca` est la somme de `montant` »). `nunique` compte les valeurs **distinctes** : une commande compte plusieurs lignes, il faut compter chaque numéro de commande une fois. Ce petit tableau contient une leçon importante : la gérante a demandé le « panier moyen », mais **de quoi** la moyenne ? Le montant moyen **d'une ligne** est d'environ 43,5 € dans les trois canaux ; le montant moyen **d'une commande** (le panier) est d'environ 100 €. Les deux sont corrects, ils répondent à deux questions différentes, et confondre l'un avec l'autre fausse la décision. Le panier est ici de 100,9 € en boutique, 100,5 € sur les réseaux et 99,8 € sur le Site : presque identique, malgré des chiffres d'affaires très différents.
+`groupby("canal")` découpe par canal ; `agg` calcule **plusieurs** résumés en une fois, chacun avec le nom de la colonne résultat (`ca=("montant", "sum")` se lit « `ca` est la somme de `montant` »). `nunique` compte les valeurs **distinctes** : une commande compte plusieurs lignes, il faut compter chaque numéro de commande une fois. Ce petit tableau contient une leçon importante : la gérante a demandé le « panier moyen », mais **de quoi** la moyenne ? Le montant moyen **d'une ligne** est d'environ 43,5 \$ dans les trois canaux ; le montant moyen **d'une commande** (le panier) est d'environ 100 \$. Les deux sont corrects, ils répondent à deux questions différentes, et confondre l'un avec l'autre fausse la décision. Le panier est ici de 100,9 \$ en boutique, 100,5 \$ sur les réseaux et 99,8 \$ sur le Site : presque identique, malgré des chiffres d'affaires très différents.
 
 Le regroupement sert aussi à calculer des **parts**. La méthode `transform` renvoie, pour chaque ligne, le résultat du groupe auquel elle appartient (ici, le chiffre d'affaires total de l'année) : on peut alors calculer la part de chaque canal sans perdre le détail des lignes.
 
@@ -796,7 +796,7 @@ annee
 2025       42.3     11.0  46.6
 ```
 
-La lecture est immédiate : en 2023, la boutique réalise 52,1 % du chiffre d'affaires et le Site 37,1 % ; en 2025, le Site (46,6 %) a dépassé la boutique (42,3 %), tandis que les réseaux restent stables, autour de 11 %. La gérante demandait si le Site faisait « perdre des clients à la boutique » : la question est plus fine (le chiffre d'affaires de la boutique a baissé de 2023 à 2024 puis s'est stabilisé), mais la **tendance** de fond est là, et elle vient de ce premier regroupement.
+La lecture est immédiate : en 2023, la boutique réalise 52,1 % du chiffre d'affaires et le Site 37,1 % ; en 2025, le Site (46,6 %) a dépassé la boutique (42,3 %), tandis que les réseaux restent stables, autour de 11 %. La gérante demandait si le Site faisait « perdre des clients à la boutique » : la question est plus fine (le chiffre d'affaires de la boutique a baissé de 2023 à 2024 puis s'est stabilisé), mais la **tendance** de fond est là, et elle vient de ce premier regroupement. Une part qui baisse ne prouve pas pour autant que des clients sont passés d'un canal à l'autre : il faudrait suivre les clients eux-mêmes.
 
 Voici le même travail en R. Le `group_by` suivi de `summarise` calcule les résumés ; `n_distinct` est l'équivalent de `nunique`.
 
@@ -842,7 +842,7 @@ ventes_r |> group_by(annee, canal) |> summarise(ca = sum(montant), .groups = "dr
 3  2025     42.3    11    46.6
 ```
 
-Les parts sont celles de pandas (et, ici encore, l'affichage d'un tibble arrondit : `101.` pour un panier de 100,9 € dans le tableau précédent, alors que la valeur n'est pas arrondie). Le résultat s'affiche avec une mention « Groups: annee » : la table est restée **groupée** par année après le `summarise`, ce qui change le comportement des verbes suivants. L'argument `.groups = "drop"` ou la fonction `ungroup()` retire ce regroupement : c'est un piège classique de dplyr, qui explique des résultats surprenants quand on oublie de dégrouper.
+Les parts sont celles de pandas (et, ici encore, l'affichage d'un tibble arrondit : `101.` pour un panier de 100,9 \$ dans le tableau précédent, alors que la valeur enregistrée est bien 100,9). Le résultat s'affiche avec une mention « Groups: annee » : la table est restée **groupée** par année après le `summarise`, ce qui change le comportement des verbes suivants. L'argument `.groups = "drop"` ou la fonction `ungroup()` retire ce regroupement : c'est un piège classique de dplyr, qui explique des résultats surprenants quand on oublie de dégrouper.
 
 ### 4.3.3 Joindre : relier deux tables par une clé
 
@@ -854,7 +854,7 @@ Une **jointure** relie les lignes de deux tables qui partagent une valeur, la **
 | **interne** | seulement celles qui ont une correspondance des deux côtés | `how="inner"` | `inner_join` |
 | **complète** | toutes celles des deux tables | `how="outer"` | `full_join` |
 
-La jointure **gauche** est la plus utile : on part de la table qui nous intéresse (les lignes de vente) et on lui **ajoute** des informations, sans en perdre. Le danger principal est la **multiplication des lignes** : si la clé n'est pas unique dans la table de droite, chaque ligne de gauche est dupliquée autant de fois qu'elle a de correspondances, et tous les totaux sont faussés **sans qu'aucune erreur n'apparaisse**. Simulons-le en ajoutant au catalogue de produits un doublon du produit numéro 1.
+Sans argument `how`, `merge` fait une jointure **interne** : c'est ce que nous avons fait jusqu'ici, sans rien perdre, parce que chaque ligne a sa commande et son produit. La jointure **gauche** est la plus utile : on part de la table qui nous intéresse (les lignes de vente) et on lui **ajoute** des informations, sans en perdre. Le danger principal est la **multiplication des lignes** : si la clé n'est pas unique dans la table de droite, chaque ligne de gauche est dupliquée autant de fois qu'elle a de correspondances, et tous les totaux sont faussés **sans qu'aucune erreur n'apparaisse**. Simulons-le en ajoutant au catalogue de produits un doublon du produit numéro 1.
 
 ```python
 doublon = pd.concat([produits, produits.head(1)])
@@ -893,41 +893,41 @@ Mêmes nombres, même refus. (Par défaut, dplyr se contente d'un **avertissemen
 retourne = lignes[["id_ligne"]].assign(retourne=lignes["id_ligne"].isin(retours["id_ligne"]))
 taux_retour = (ventes.merge(retourne, on="id_ligne").groupby("categorie")["retourne"].mean() * 100).round(1)
 marge = ventes.assign(marge=lambda d: d["montant"] - d["quantite"] * d["cout_achat"]).groupby("categorie")[["marge", "montant"]].sum()
-cat_tab = pd.DataFrame({"taux_retour_pct": taux_retour, "taux_marge_pct": (marge["marge"] / marge["montant"] * 100).round(1)})
+cat_tab = pd.DataFrame({"taux_retour_pct": taux_retour, "taux_marque_pct": (marge["marge"] / marge["montant"] * 100).round(1)})
 print(cat_tab)
 ```
 <!--sortie-->
 ```text
-            taux_retour_pct  taux_marge_pct
-categorie                                  
-Bien-être               6.1            45.0
-Cuisine                 6.1            46.9
-Décoration              6.0            49.0
-Jardin                  6.2            47.5
-Maison                  5.9            47.4
-Papeterie               5.4            46.3
+            taux_retour_pct  taux_marque_pct
+categorie                                   
+Bien-être               6.1             45.0
+Cuisine                 6.1             46.9
+Décoration              6.0             49.0
+Jardin                  6.2             47.5
+Maison                  5.9             47.4
+Papeterie               5.4             46.3
 ```
 
-Les taux de retour sont presque identiques d'une catégorie à l'autre (entre 5,4 % et 6,2 %), et le taux de marge varie de 45,0 % pour le bien-être à 49,0 % pour la décoration. Voici le même calcul en R.
+Les taux de retour sont presque identiques d'une catégorie à l'autre (entre 5,4 % et 6,2 %), et le taux de marque (marge divisée par le prix de vente, voir 1.5) varie de 45,0 % pour le bien-être à 49,0 % pour la décoration. Attention : ce taux rapide compare un montant TTC à un coût HT, il est donc flatteur ; le calcul hors taxe de la section 1.5 donne des taux plus bas, mais le même classement en tête et en queue. Voici le même calcul en R.
 
 ```r
 retourne_r <- lignes |> mutate(retourne = id_ligne %in% retours$id_ligne) |> select(id_ligne, retourne)
 cat_tab_r <- ventes_r |> left_join(retourne_r, by = "id_ligne") |> group_by(categorie) |>
   summarise(taux_retour_pct = round(100 * mean(retourne), 1),
-            taux_marge_pct = round(100 * sum(montant - quantite * cout_achat) / sum(montant), 1))
+            taux_marque_pct = round(100 * sum(montant - quantite * cout_achat) / sum(montant), 1))
 cat_tab_r
 ```
 <!--sortie-->
 ```text
 # A tibble: 6 × 3
-  categorie  taux_retour_pct taux_marge_pct
-  <chr>                <dbl>          <dbl>
-1 Bien-être              6.1           45  
-2 Cuisine                6.1           46.9
-3 Décoration             6             49  
-4 Jardin                 6.2           47.5
-5 Maison                 5.9           47.4
-6 Papeterie              5.4           46.3
+  categorie  taux_retour_pct taux_marque_pct
+  <chr>                <dbl>           <dbl>
+1 Bien-être              6.1            45  
+2 Cuisine                6.1            46.9
+3 Décoration             6              49  
+4 Jardin                 6.2            47.5
+5 Maison                 5.9            47.4
+6 Papeterie              5.4            46.3
 ```
 
 
@@ -939,21 +939,21 @@ Le taux de retour, presque uniforme **par catégorie**, ne l'est pas du tout **p
 
 ```python
 tx_canal = ventes.merge(retourne, on="id_ligne").groupby("canal")["retourne"].mean().mul(100).round(1)
-print(tx_canal.to_dict(), "| remboursé :", round(retours["montant_rembourse"].sum()), "€")
+print(tx_canal.to_dict(), "| remboursé :", round(retours["montant_rembourse"].sum()), "$")
 ```
 <!--sortie-->
 ```text
-{'Boutique': 3.1, 'Réseaux': 6.7, 'Site': 9.0} | remboursé : 221010 €
+{'Boutique': 3.1, 'Réseaux': 6.7, 'Site': 9.0} | remboursé : 221010 $
 ```
 
-Un retour sur 11 lignes vendues sur le Site (9,0 %), contre une sur 32 en boutique (3,1 %) et 6,7 % sur les réseaux. Le montant total remboursé sur trois ans est de 221 010 €, soit 6,05 % du chiffre d'affaires : voilà la réponse à la question « combien nous coûtent les retours ? », et l'indication que le **canal**, bien plus que la catégorie, est le levier à examiner.
+Un retour sur 11 lignes vendues sur le Site (9,0 %), contre une sur 32 en boutique (3,1 %) et 6,7 % sur les réseaux. Le montant total remboursé sur trois ans est de 221 010 \$, soit 6,05 % du chiffre d'affaires : voilà une première réponse à la question « combien nous coûtent les retours ? » (le montant **remboursé** ; le coût complet tiendrait compte des articles remis en rayon et du temps de traitement), et l'indication que le **canal**, bien plus que la catégorie, est le levier à examiner.
 
 ### 4.3.4 Restructurer : le format large et le format long
 
 Un même tableau peut s'écrire de deux façons. Le **format large** a une colonne par modalité : une colonne `Boutique`, une `Réseaux`, une `Site`. C'est le format de lecture, celui d'un tableau de synthèse. Le **format long** a une ligne par observation : une ligne par couple (année, canal), avec une colonne `canal` et une colonne `ca`. C'est le format de calcul, celui que les graphiques, les modèles et les regroupements préfèrent.
 
 
-![Le même tableau en format large (à gauche) et en format long (à droite) : les noms de colonnes `Boutique`, `Réseaux`, `Site` deviennent des valeurs d'une colonne `canal`. Chiffres d'affaires en milliers d'€.](figures/ch04-large-long.png)
+![Le même tableau en format large (à gauche) et en format long (à droite) : les noms de colonnes `Boutique`, `Réseaux`, `Site` deviennent des valeurs d'une colonne `canal`. Chiffres d'affaires en milliers de \$.](figures/ch04-large-long.png)
 
 On passe de l'un à l'autre avec deux opérations : **pivoter** vers le large (`pivot_table` dans pandas, `pivot_wider` dans tidyr) et **dépivoter** vers le long (`melt` dans pandas, `pivot_longer` dans tidyr).
 
@@ -1006,7 +1006,7 @@ head(long_r, 3)
 
 ### 4.3.5 Fenêtres glissantes et comparaisons dans le temps
 
-Un chiffre quotidien est bruité : un samedi de pluie, un jour de soldes. Pour voir la tendance, on le **lisse** par une **moyenne glissante** : à chaque jour, la moyenne des sept derniers jours. En pandas, `rolling(7).mean()` la calcule ; avec `center=True`, la fenêtre est centrée sur le jour au lieu de le suivre.
+Un chiffre quotidien est bruité : un samedi de pluie, un jour de soldes. Pour voir la tendance, on le **lisse** par une **moyenne glissante** : à chaque jour, la moyenne des sept derniers jours. En pandas, `rolling(7).mean()` la calcule ; avec `center=True`, la fenêtre est centrée sur le jour au lieu de se terminer ce jour-là.
 
 ```python
 jours = jours.assign(ca_7j=jours["chiffre_affaires"].rolling(7).mean(),
@@ -1024,7 +1024,7 @@ print(pd.Timestamp("2025-12-31").isocalendar())
 datetime.IsoCalendarDate(year=2026, week=1, weekday=3)
 ```
 
-Les six premiers jours n'ont **pas** de moyenne glissante « suivante » : il faut sept jours d'historique pour la calculer (d'où le `NaN` du 6 janvier), alors que la version centrée existe dès le quatrième jour mais nécessite trois jours de **futur**, ce qui l'exclut pour une prévision. Le 7 janvier 2023, le chiffre d'affaires du jour était de 2 391 € alors que la moyenne des sept derniers jours était de 2 027 € : le lissage change la lecture.
+Les six premiers jours n'ont **pas** de moyenne glissante : il faut sept jours d'historique pour la calculer (d'où le `NaN` du 6 janvier), alors que la version centrée existe dès le quatrième jour mais nécessite trois jours de **futur**, ce qui l'exclut pour une prévision. Le 7 janvier 2023, le chiffre d'affaires du jour était de 2 391 \$ alors que la moyenne des sept derniers jours était de 2 027 \$ : le lissage change la lecture.
 
 Pour comparer une semaine à la même semaine de l'an dernier, il faut une définition de la « semaine ». On utilise la **semaine ISO** : elle commence le lundi et appartient à l'année qui contient son jeudi. La conséquence est surprenante : le **31 décembre 2025** appartient à la **semaine 1 de 2026**. Pour cette raison, une comparaison d'année à année doit utiliser **l'année ISO** (et non l'année du calendrier), faute de quoi les premiers et derniers jours de l'année seraient rangés dans la mauvaise semaine. Calculons le chiffre d'affaires par semaine ISO et par canal.
 
@@ -1047,7 +1047,7 @@ print(sem[(sem["semaine"] == 45) & (sem["annee_iso"] >= 2024)])
 
 Deux lignes par canal pour la semaine 45 : celle de 2024 et celle de 2025. On a les ingrédients du tableau du lundi.
 
-> ⚠️ **Piège : décaler de 52 semaines.** Pour « la même semaine l'an dernier », on pourrait décaler la série hebdomadaire de 52 lignes. Mais certaines années ISO ont **53** semaines : le décalage dérive alors d'une semaine. Joindre sur le couple (année ISO moins un, numéro de semaine), comme nous allons le faire, est plus sûr.
+> ⚠️ **Piège : décaler de 52 semaines.** Pour « la même semaine l'an dernier », on pourrait décaler la série hebdomadaire de 52 lignes. Mais certaines années ISO ont **53** semaines : le décalage dérive alors d'une semaine. Joindre sur le couple (année ISO moins un, numéro de semaine), comme nous allons le faire, est plus sûr. Une semaine 53 (il y en a une en 2026) n'aura simplement pas de vis-à-vis l'année précédente : il faudra le dire, pas inventer un chiffre.
 
 ### 4.3.6 Le tableau du lundi
 
@@ -1075,7 +1075,7 @@ Site            14096.7                  12089.2           16.6
 Total           30240.0                  27729.4            9.1
 ```
 
-La semaine du 3 au 9 novembre 2025 a rapporté 30 240,0 € au total, contre 27 729,4 € la semaine correspondante de 2024 : **+9,1 %**. Mais la moyenne cache des mouvements opposés : la boutique recule de 9,6 % (11 561,5 € contre 12 783,9 €), le Site progresse de 16,6 % et les réseaux de 60,4 %. Ce dernier chiffre impressionne, mais il part d'une **petite base** (2 856,3 € l'an dernier) : +1 725,6 € suffisent, soit quelques commandes de plus. Un analyste ne livre jamais un pourcentage sans le montant qui le porte. Écrivons la même fonction en R.
+La semaine du 3 au 9 novembre 2025 a rapporté 30 240,0 \$ au total, contre 27 729,4 \$ la semaine correspondante de 2024 : **+9,1 %**. Mais le total cache des mouvements opposés : la boutique recule de 9,6 % (11 561,5 \$ contre 12 783,9 \$), le Site progresse de 16,6 % et les réseaux de 60,4 %. Ce dernier chiffre impressionne, mais il part d'une **petite base** (2 856,3 \$ l'an dernier) : +1 725,6 \$ suffisent, soit 14 commandes de plus (39 contre 25). Un analyste ne livre jamais un pourcentage sans le montant qui le porte. Écrivons la même fonction en R.
 
 ```r
 sem_r <- ventes_r |> mutate(annee_iso = isoyear(date_commande), semaine = isoweek(date_commande)) |>
@@ -1107,10 +1107,10 @@ lundi_r
 identique au résultat de pandas : TRUE 
 ```
 
-Les deux langages produisent le même tableau. Une dernière vérification croisée, d'une autre nature : le chiffre d'affaires de la boutique en semaine 45 de 2025 est de **11 561,47 €** dans la table `sem`, et c'est **exactement** le total que l'export de caisse de la section 4.3.1 annonçait. Le fichier désordonné, remis en état à la main, et les données de la base racontent la même histoire : les chiffres sont fiables.
+Les deux langages produisent le même tableau. Une dernière vérification croisée, d'une autre nature : le chiffre d'affaires de la boutique en semaine 45 de 2025 est de **11 561,47 \$** dans la table `sem`, et c'est **exactement** le total que l'export de caisse de la section 4.3.1 annonçait. Le fichier désordonné, remis en état étape par étape, et les données de la base racontent la même histoire : les chiffres sont fiables.
 
 
-![Chiffre d'affaires hebdomadaire total (milliers d'€) par semaine ISO, 2025 contre 2024. Le point orange est la semaine 45, celle du tableau du lundi.](figures/ch04-semaines.png)
+![Chiffre d'affaires hebdomadaire total (milliers de \$) par semaine ISO, 2025 contre 2024. Le point orange est la semaine 45, celle du tableau du lundi.](figures/ch04-semaines.png)
 
 Il reste à « automatiser » : rendre la fonction capable de produire, sans intervention, le tableau de la **semaine qui vient de s'achever**. À partir de la date du jour, `isocalendar()` donne l'année et le numéro de la semaine ISO ; on retranche une semaine pour avoir la semaine **terminée**, puis on appelle la fonction. Le programme complet tient dans un fichier de script, que l'ordinateur lance de lui-même chaque lundi matin grâce à un planificateur de tâches (`cron` sur Linux, le Planificateur de tâches de Windows).
 
@@ -1155,7 +1155,7 @@ print(O.sorties_texte(nb)[-1], erreur)
 1324763.72 None
 ```
 
-Exécuté **de haut en bas** dans un noyau neuf, le notebook donne le chiffre d'affaires de 2025 que nous avions calculé en 4.0, au centime près : c'est le test de reproductibilité de base. Voyons maintenant ce que donne l'ordre d'exécution. Trois cellules : A fixe une remise de 10 %, B calcule le prix après remise, C change la remise à 20 %.
+Exécuté **de haut en bas** dans un noyau neuf, le notebook donne le chiffre d'affaires de 2025 que nous avions calculé au début du chapitre, au centime près : c'est le test de reproductibilité de base. Voyons maintenant ce que donne l'ordre d'exécution. Trois cellules : A fixe une remise de 10 %, B calcule le prix après remise, C change la remise à 20 %.
 
 ```python
 A, B, C = ("code", "remise = 0.10"), ("code", "print(round(100 * (1 - remise), 2))"), ("code", "remise = 0.20")
@@ -1179,7 +1179,7 @@ print(erreur)
 NameError: name 'taux_tva' is not defined
 ```
 
-> ⚠️ **Piège : un notebook n'est reproductible que s'il s'exécute de haut en bas, dans un noyau neuf.** C'est le seul test qui compte. Avant de partager ou d'utiliser un notebook, faites toujours **« Redémarrer le noyau et tout exécuter »** (*Restart and Run All*). Si une erreur apparaît, ou si un chiffre change, c'est qu'un état caché vous cachait un défaut.
+> ⚠️ **Piège : un notebook n'est reproductible que s'il s'exécute de haut en bas, dans un noyau neuf.** C'est le seul test qui compte. Avant de partager ou d'utiliser un notebook, faites toujours **« Redémarrer le noyau et tout exécuter »** (*Restart Kernel and Run All Cells* dans JupyterLab). Si une erreur apparaît, ou si un chiffre change, c'est qu'un état caché vous cachait un défaut.
 
 ### 4.4.3 Les habitudes d'un notebook fiable
 
@@ -1199,22 +1199,22 @@ Un dernier point pratique : un notebook est, en dessous, un fichier au format JS
 
 ### 4.4.4 R Markdown et Quarto : écrire le rapport comme un programme
 
-Côté R, la tradition est différente : on écrit un **document texte** (Markdown) où l'on insère des morceaux de code R, et un programme (`knitr`, ou Quarto qui le généralise) **exécute** le document et fabrique le rapport final : le code est exécuté, ses résultats sont inclus. Le document est **toujours** exécuté de haut en bas dans une session neuve : le piège de l'état caché disparaît. Voici à quoi ressemble un tel document (le texte entre accolades, `{r}`, ouvre un bloc de code R) :
+Côté R, la tradition est différente : on écrit un **document texte** (Markdown) où l'on insère des morceaux de code R, et un programme (`knitr`, ou Quarto qui le généralise) **exécute** le document et fabrique le rapport final : le code est exécuté, ses résultats sont inclus. Lancé par le bouton *Knit* de RStudio ou par la commande `quarto render`, le document est exécuté de haut en bas dans une session neuve : le piège de l'état caché disparaît. Voici à quoi ressemble un tel document (le texte entre accolades, `{r}`, ouvre un bloc de code R) :
 
     ---
     title: "Ventes 2025"
     ---
-    Le chiffre d'affaires de 2025 vaut `r round(ca, 2)` €.
+    Le chiffre d'affaires de 2025 vaut `r sprintf("%.2f", ca)` $.
 
     ```{r}
     ventes |> filter(year(date_commande) == 2025) |> count(canal)
     ```
 
-Nous pouvons faire fabriquer un tel rapport par `knitr`. Le bloc suivant construit le document dans un dossier temporaire, le fait « tricoter », et nous montre le texte obtenu.
+(Un premier bloc, omis ici, lit les données et calcule `ca` ; `sprintf` évite que R écrive ce grand nombre en notation scientifique.) Nous pouvons faire fabriquer un tel rapport par `knitr`. Le bloc suivant construit le document dans un dossier temporaire, le fait « tricoter », et nous montre le texte obtenu.
 
 
 ```text
-Le chiffre d'affaires de 2025 vaut 1324763.72 €.
+Le chiffre d'affaires de 2025 vaut 1324763.72 $.
 ## # A tibble: 3 × 2
 ##   canal        n
 ##   <chr>    <int>
@@ -1223,7 +1223,7 @@ Le chiffre d'affaires de 2025 vaut 1324763.72 €.
 ## 3 Site     13928
 ```
 
-Le texte est devenu un rapport (nous n'en montrons que les lignes utiles : la mise en forme du code et des tableaux a été retirée) : la phrase d'ouverture contient le chiffre d'affaires **calculé**, 1 324 763,72 €, et le tableau des commandes de 2025 par canal est celui que produit le code (12 611 commandes en boutique, 3 288 sur les réseaux, 13 928 sur le Site). Si les données changent, il suffit de relancer : le rapport se met à jour tout seul, sans recopier un seul nombre. C'est la forme la plus aboutie de la **reproductibilité** : le rapport **est** le programme. **Quarto** (`quarto render rapport.qmd`) offre le même principe pour Python, R et d'autres langages, avec des sorties en HTML, PDF ou Word ; il n'est pas installé sur la machine qui a produit ce livre, et la commande n'est donc pas exécutée ici.
+Le texte est devenu un rapport (nous n'en montrons que les lignes utiles : la mise en forme du code et des tableaux a été retirée) : la phrase d'ouverture contient le chiffre d'affaires **calculé**, 1 324 763,72 \$, et le tableau des **lignes** de commande de 2025 par canal est celui que produit le code (12 611 lignes en boutique, 3 288 sur les réseaux, 13 928 sur le Site ; `count` compte les lignes de la table, et une commande en a plusieurs). Si les données changent, il suffit de relancer : le rapport se met à jour tout seul, sans recopier un seul nombre. C'est la forme la plus aboutie de la **reproductibilité** : le rapport **est** le programme. **Quarto** (`quarto render rapport.qmd`) offre le même principe pour Python, R et d'autres langages, avec des sorties en HTML, PDF ou Word ; il n'est pas installé sur la machine qui a produit ce livre, et la commande n'est donc pas exécutée ici.
 
 ```bash
 quarto render rapport.qmd --to html      # non exécuté ici : Quarto n'est pas installé
@@ -1264,12 +1264,12 @@ palette <- c(Boutique = "#2a78d6", Réseaux = "#4a3aa7", Site = "#eb6834")
 g <- ggplot(mensuel, aes(x = mois, y = ca, colour = canal)) +
   geom_line(linewidth = 1) +
   scale_colour_manual(values = palette) +
-  labs(x = NULL, y = "chiffre d'affaires (milliers d'€)", colour = NULL) +
+  labs(x = NULL, y = "chiffre d'affaires (milliers de $)", colour = NULL) +
   theme_minimal(base_size = 11) + theme(legend.position = "top")
 ggsave("figures/ch04-ggplot-mensuel.png", g, width = 8, height = 3.6, dpi = 200)
 ```
 
-![Chiffre d'affaires mensuel (milliers d'€) par canal, de 2023 à 2025, tracé avec ggplot2. Le pic de fin d'année est visible chaque année ; le Site rattrape puis dépasse la boutique.](figures/ch04-ggplot-mensuel.png)
+![Chiffre d'affaires mensuel (milliers de \$) par canal, de 2023 à 2025, tracé avec ggplot2. Le pic de fin d'année est visible chaque année ; le Site rattrape puis dépasse la boutique.](figures/ch04-ggplot-mensuel.png)
 
 Chaque ligne du code correspond à une décision lisible : `aes` relie le mois à l'axe horizontal, le montant à l'axe vertical, le canal à la couleur ; `geom_line` dessine des lignes ; `scale_colour_manual` impose notre palette ; `labs` nomme les axes ; `theme_minimal` allège le fond. Le graphique se lit en quelques secondes : une saison très marquée, avec un pic chaque fin d'année, et un Site qui rejoint la boutique. Vérifions ce dernier point par le calcul plutôt que par l'œil : en quel mois le Site a-t-il dépassé la boutique pour la première fois, et combien de mois sur 36 est-il devant ?
 
@@ -1295,12 +1295,12 @@ g2 <- ggplot(par_cat, aes(x = mois, y = ca)) +
   geom_col(fill = "#2a78d6", width = 0.8) +
   facet_wrap(~categorie, ncol = 3) +
   scale_x_continuous(breaks = c(1, 4, 7, 10)) +
-  labs(x = "mois de 2025", y = "milliers d'€") +
+  labs(x = "mois de 2025", y = "milliers de $") +
   theme_minimal(base_size = 10)
 ggsave("figures/ch04-ggplot-facettes.png", g2, width = 8, height = 4.2, dpi = 200)
 ```
 
-![Chiffre d'affaires mensuel de 2025 par catégorie (milliers d'€), une facette par catégorie, tracé avec ggplot2.](figures/ch04-ggplot-facettes.png)
+![Chiffre d'affaires mensuel de 2025 par catégorie (milliers de \$), une facette par catégorie, tracé avec ggplot2.](figures/ch04-ggplot-facettes.png)
 
 On voit, d'un coup d'œil, des profils différents : le jardin culmine en été (juillet), toutes les autres catégories culminent en décembre, et la décoration avec un pic particulièrement marqué. Cette comparaison par petits multiples est l'un des gestes les plus utiles de la visualisation : elle garde la même échelle partout, et évite à l'œil de comparer des couleurs.
 
@@ -1316,7 +1316,7 @@ app <- shinyApp(
   ui = fluidPage(selectInput("canal", "Canal", c("Boutique", "Site", "Réseaux")), textOutput("ca")),
   server = function(input, output, session) {
     ca <- reactive(sum(ventes_r$montant[ventes_r$canal == input$canal & ventes_r$annee == 2025]))
-    output$ca <- renderText(paste0("CA 2025 : ", format(round(ca()), big.mark = " "), " €"))
+    output$ca <- renderText(paste0("CA 2025 : ", format(round(ca()), big.mark = " "), " $"))
   })
 class(app)
 ```
@@ -1335,11 +1335,11 @@ testServer(app, {
 ```
 <!--sortie-->
 ```text
-CA 2025 : 617 715 € 
-CA 2025 : 560 974 € 
+CA 2025 : 617 715 $ 
+CA 2025 : 560 974 $ 
 ```
 
-Les deux chiffres sont ceux de 4.3.4 : 617 715 € pour le Site et 560 974 € pour la boutique. Tester la logique d'une application sans l'ouvrir est une bonne habitude : on y vérifie les **calculs**, qui sont l'essentiel de la responsabilité de l'analyste. Ce test ne voit pas l'**aspect** de l'application ni sa rapidité perçue, qui se jugent à l'œil.
+Les deux chiffres sont ceux de 4.3.4 : 617 715 \$ pour le Site et 560 974 \$ pour la boutique. Tester la logique d'une application sans l'ouvrir est une bonne habitude : on y vérifie les **calculs**, qui sont l'essentiel de la responsabilité de l'analyste. Ce test ne voit pas l'**aspect** de l'application ni sa rapidité perçue, qui se jugent à l'œil.
 
 > 🧭 **En pratique.** Pour partager une application Shiny, il faut l'héberger sur un serveur (service payant ou serveur de l'entreprise : à vérifier selon votre organisation). Si le besoin est seulement de **montrer** des résultats, un rapport HTML (section 4.4.4) ou un tableau de bord (volume IV) suffit souvent. Pour une application en Python, des outils comme Streamlit jouent le même rôle ; le volume IV de la série 1 (chapitre 7) en détaille le fonctionnement.
 
@@ -1354,7 +1354,7 @@ Les deux chiffres sont ceux de 4.3.4 : 617 715 € pour le Site et 560 974 € p
 
 ### 4.6.1 NumPy : les tableaux et la vectorisation
 
-Chaque colonne d'un DataFrame pandas repose sur un **tableau NumPy** : une suite de nombres de même type, rangée de façon compacte en mémoire. NumPy est la bibliothèque de base du calcul scientifique en Python, et on l'utilise directement pour des calculs numériques purs. Son idée-clé est la **vectorisation** : une opération s'applique à **tout le tableau d'un coup**, sans écrire de boucle.
+Chaque colonne numérique d'un DataFrame pandas repose sur un **tableau NumPy** : une suite de nombres de même type, rangée de façon compacte en mémoire. NumPy est la bibliothèque de base du calcul scientifique en Python, et on l'utilise directement pour des calculs numériques purs. Son idée-clé est la **vectorisation** : une opération s'applique à **tout le tableau d'un coup**, sans écrire de boucle.
 
 ```python
 q = lignes["quantite"].to_numpy()
@@ -1368,7 +1368,7 @@ print(montants.shape, round(montants.sum(), 2), round(lignes["montant"].sum(), 2
 (83905,) 3653161.35 3653157.28
 ```
 
-Les trois colonnes sont multipliées **ligne par ligne** en une seule expression, et le résultat est un nouveau tableau de 83 905 valeurs. La somme obtenue (3 653 161,35 €) est celle des montants du fichier (3 653 157,28 €) à 4 € près, soit un millionième : l'effet cumulé de l'arrondi au centime de chaque montant dans le fichier. Pourquoi la vectorisation compte-t-elle ? Parce qu'une boucle Python traite les nombres **un par un**, alors qu'une opération vectorisée délègue le travail à du code compilé, beaucoup plus rapide. Comparons, sur un million de nombres, une boucle et son équivalent vectorisé ; nous ne citons pas de durées (elles dépendent de la machine), seulement un test.
+Les trois colonnes sont multipliées **ligne par ligne** en une seule expression, et le résultat est un nouveau tableau de 83 905 valeurs. La somme obtenue (3 653 161,35 \$) est celle des montants du fichier (3 653 157,28 \$) à 4 \$ près, soit un millionième : l'effet cumulé de l'arrondi au centime de chaque montant dans le fichier. Pourquoi la vectorisation compte-t-elle ? Parce qu'une boucle Python traite les nombres **un par un**, alors qu'une opération vectorisée délègue le travail à du code compilé, beaucoup plus rapide. Comparons, sur un million de nombres, une boucle et son équivalent vectorisé ; nous ne citons pas de durées (elles dépendent de la machine), seulement un test.
 
 ```python
 import time
@@ -1403,7 +1403,7 @@ print(round(jours.loc[fort == "fort", "date"].dt.month.isin([11, 12]).mean() * 1
 58
 ```
 
-Le chiffre d'affaires moyen d'un jour est de 3 333,2 €, avec un écart-type de 1 329,2 € ; 172 jours sur 1 096 dépassent 4 662,4 €. Plus de la moitié d'entre eux (58 %) tombent en novembre et en décembre : c'est la saison de fin d'année que la courbe hebdomadaire de la section 4.3.6 faisait déjà apparaître. (Le volume suivant de cette série, sur la préparation des données, reprend la question : un jour « exceptionnel » est-il une **erreur** ou un **événement** ?)
+Le chiffre d'affaires moyen d'un jour est de 3 333,2 \$, avec un écart-type de 1 329,2 \$ ; 172 jours sur 1 096 dépassent 4 662,4 \$. Plus de la moitié d'entre eux (58 %) tombent en novembre et en décembre : c'est la saison de fin d'année que la courbe hebdomadaire de la section 4.3.6 faisait déjà apparaître. (Le volume suivant de cette série, sur la préparation des données, reprend la question : un jour « exceptionnel » est-il une **erreur** ou un **événement** ?)
 
 > ⚠️ **Piège : `random` sans graine.** Tout calcul qui tire des nombres au hasard doit fixer une **graine** (`np.random.default_rng(0)`) si l'on veut retrouver le même résultat à la prochaine exécution. Sans graine, deux exécutions du même notebook donneraient deux chiffres différents, et personne ne saurait lequel croire.
 
@@ -1515,16 +1515,16 @@ Vous savez maintenant :
 - **ranger** une analyse dans un notebook **reproductible** (état caché, « tout exécuter »), produire un rapport avec R Markdown ou Quarto, et reconnaître le moment où passer du notebook au script ;
 - (en option) **dessiner** avec `ggplot2` (couches, facettes), tester la logique d'une application Shiny, **vectoriser** un calcul avec NumPy, lire un fichier avec polars, convertir un notebook en rapport HTML.
 
-Le chapitre a mis des chiffres sur la boutique, et chacun a été **obtenu de deux façons** :
+Le chapitre a mis des chiffres sur la boutique, et les principaux ont été **obtenus de deux façons** :
 
 | Question | Ce que nous avons mesuré |
 |---|---|
-| Chiffre d'affaires de 2025 | 1 324 763,72 €, identique en pandas et en R |
-| Export de caisse | 285 lignes lues, 280 ventes retenues, 8 montants à reconstituer ; écart de 2,62 € avec le total, expliqué par une remise de 5 % |
-| Panier moyen par canal | 100,9 € (boutique), 100,5 € (réseaux), 99,8 € (Site) ; le montant moyen **d'une ligne** est de 43,5 € |
+| Chiffre d'affaires de 2025 | 1 324 763,72 \$, identique en pandas et en R |
+| Export de caisse | 285 lignes lues, 280 ventes retenues, 8 montants à reconstituer ; écart de 2,62 \$ avec le total, expliqué par une remise de 5 % |
+| Panier moyen par canal | 100,9 \$ (boutique), 100,5 \$ (réseaux), 99,8 \$ (Site) ; le montant moyen **d'une ligne** est de 43,5 \$ |
 | Part du Site dans le chiffre d'affaires | de 37,1 % en 2023 à 46,6 % en 2025 ; le Site passe devant la boutique en septembre 2024 |
-| Taux de retour par canal | 3,1 % (boutique), 6,7 % (réseaux), 9,0 % (Site) ; 221 010 € remboursés, soit 6,05 % du chiffre d'affaires |
-| Tableau du lundi, semaine 45 de 2025 | 30 240,0 € contre 27 729,4 € (+9,1 %) ; boutique −9,6 %, Site +16,6 %, réseaux +60,4 % sur une petite base |
+| Taux de retour par canal | 3,1 % (boutique), 6,7 % (réseaux), 9,0 % (Site) ; 221 010 \$ remboursés, soit 6,05 % du chiffre d'affaires |
+| Tableau du lundi, semaine 45 de 2025 | 30 240,0 \$ contre 27 729,4 \$ (+9,1 %) ; boutique −9,6 %, Site +16,6 %, réseaux +60,4 % sur une petite base |
 | Notebook | le même code donne 90 ou 80 selon l'ordre d'exécution des cellules |
 
 Trois idées dépassent ce chapitre. **D'abord, écrire une analyse comme un programme la rend refaisable** : la gérante obtient son tableau chaque lundi, vous gagnez une heure, et l'erreur de ligne de la collègue disparaît. **Ensuite, la vérification croisée est un réflexe** : un chiffre obtenu par deux outils indépendants (pandas et R, la base et l'export de caisse) mérite confiance ; un écart est une information. **Enfin, un pourcentage sans le montant qui le porte, ou une moyenne sans la précision de ce qui est moyenné, trompe** : la moyenne d'une ligne n'est pas celle d'une commande, et +60 % sur une petite base n'est pas une tendance.

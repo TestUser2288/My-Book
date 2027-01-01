@@ -17,7 +17,7 @@ Le chapitre a mis des chiffres sur des idées que l'on répète volontiers sans 
 |---|---|
 | Moyenne de satisfaction, 958 réponses brutes | 3,64 sur 5 ; après nettoyage, 3,58 |
 | Taux de réponse | 24,0 % (931 réponses distinctes pour 3 875 invités) |
-| Biais de non-réponse **programmé** | environ 0,01 point (vérité : 3,61 ; répondants attendus : 3,61) |
+| Biais de non-réponse **programmé** | environ 0,01 point (vérité : 3,607 ; répondants attendus : 3,615) |
 | Bornes de la satisfaction **sans hypothèse** | de 1,63 à 4,67 : inutilisables |
 | NPS après nettoyage | −21,1 points, intervalle de −26,5 à −15,7 |
 | Clients uniques sur ville + année de naissance | 3,4 % : une pseudonymisation n'est pas une anonymisation |

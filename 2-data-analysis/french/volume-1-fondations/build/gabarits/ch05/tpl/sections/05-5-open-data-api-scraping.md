@@ -54,14 +54,14 @@ print(par_ville.sort_values("clients_pour_1000_hab", ascending=False).iloc[[0, 1
 ```
 <!--sortie-->
 
-La boutique compte entre {{pen_min|1}} et {{pen_max|1}} clients pour mille habitants selon les villes : la **pénétration** varie d'un facteur {{pen_ratio|1}} entre la meilleure et la moins bonne. Voilà une information que ni les ventes ni la population ne donnaient seules, et qui dit où la boutique est installée, où elle est absente, et donc où une campagne a du potentiel. La jointure se fait sur le **nom de la ville** : dans la pratique, elle exige de vérifier que les deux fichiers écrivent les noms de la même façon (accents, majuscules, tirets), problème que le volume II traite en détail.
+La boutique compte entre {{pen_min|1}} et {{pen_max|1}} clients pour mille habitants selon les villes : la **pénétration** varie d'un facteur {{pen_ratio|1}} entre la meilleure et la moins bonne. Voilà une information que ni les ventes ni la population ne donnaient seules, et qui dit où la boutique est bien implantée, où elle l'est moins, et donc où une campagne a peut-être du potentiel. La jointure se fait sur le **nom de la ville** : dans la pratique, elle exige de vérifier que les deux fichiers écrivent les noms de la même façon (accents, majuscules, tirets), problème que le volume II traite en détail.
 
 ### 5.5.2 Interroger une API
 
 Une **API** (*application programming interface*) est une porte d'entrée **prévue pour les programmes** : au lieu de décrire une page pour un humain, un site expose des données dans un format régulier. Une API **REST** repose sur quelques conventions.
 
 - Chaque **ressource** (les produits, les commandes) a une **adresse** (URL), par exemple `/api/v1/produits`.
-- On la lit avec la méthode **GET**, accompagnée de **paramètres** dans l'adresse (`?page=2&par_page=25`).
+- On la lit avec la méthode **GET**. Des **paramètres** s'ajoutent à la fin de l'adresse : `?page=2&per_page=25`.
 - La réponse est un **code de statut** et un **corps**, en général du JSON.
 - Les codes à connaître : **200** (succès), **400** (requête mal formée), **401** (non autorisé : clé absente ou invalide), **404** (ressource introuvable), **429** (trop de requêtes), **500** (erreur du serveur).
 - Une **clé d'API**, envoyée dans un en-tête, identifie le demandeur ; une **limite de débit** protège le serveur en refusant les requêtes trop fréquentes ; la **pagination** découpe les gros résultats en pages.
@@ -77,7 +77,7 @@ echanges = [("GET /produits (sans clé)", "401 clé invalide", ROUGE), ("GET /pr
 for i, (req, rep, col) in enumerate(echanges):
     y = 4.7 - i * 0.95
     ax.annotate("", xy=(8.5, y), xytext=(1.5, y), arrowprops=dict(arrowstyle="->", color=ENCRE2, lw=1.3)); ax.text(5.0, y + 0.1, req, ha="center", fontsize=8.5, color=ENCRE2)
-    ax.annotate("", xy=(1.5, y - 0.42), xytext=(8.5, y - 0.42), arrowprops=dict(arrowstyle="->", color=col, lw=1.3, ls="--")); ax.text(5.0, y - 0.35, rep, ha="center", fontsize=8.5, color=col)
+    ax.annotate("", xy=(1.5, y - 0.42), xytext=(8.5, y - 0.42), arrowprops=dict(arrowstyle="->", color=col, lw=1.3, ls="--")); ax.text(5.0, y - 0.31, rep, ha="center", fontsize=8.5, color=col)
 fig.savefig("figures/ch05-api.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
@@ -95,7 +95,7 @@ print(r2.status_code, {k: corps[k] for k in ("page", "par_page", "total", "pages
 ```
 <!--sortie-->
 
-Sans clé, le serveur répond **401** et un message d'erreur en JSON ; avec la clé, **200** et un corps qui contient la première page : {{par_page|int}} produits sur {{total|int}} au total, répartis sur {{pages|int}} pages, avec l'adresse de la page suivante. Pour tout récupérer, il faut **parcourir les pages**. Le serveur limite le débit : il accepte trois requêtes par seconde, puis répond **429** avec l'en-tête `Retry-After` (le nombre de secondes à attendre). Un client correct **obéit** ; un client qui insiste ou qui contourne la limite risque d'être banni.
+Sans clé, le serveur répond **401** et un message d'erreur en JSON ; avec la clé, **200** et un corps qui contient la première page : {{par_page|int}} produits sur {{total|int}} au total, répartis sur {{pages|int}} pages, avec l'adresse de la page suivante. Pour tout récupérer, il faut **parcourir les pages**. Le serveur limite le débit : il accepte trois requêtes par seconde, puis répond **429** avec l'en-tête `Retry-After` (ici, le nombre de secondes à attendre ; certains serveurs y écrivent une date). Un client correct **obéit** ; un client qui insiste ou qui contourne la limite risque d'être banni.
 
 ```python
 def toutes_les_pages(chemin, entetes, par_page=25):
@@ -165,13 +165,14 @@ print(lire_page(html)[:2])
 ```
 <!--sortie-->
 
-On parcourt ensuite les pages **en respectant le délai demandé**, puis on contrôle le résultat contre l'API.
+On parcourt ensuite les pages **en s'identifiant et en respectant le délai demandé**, puis on contrôle le résultat contre l'API.
 
 ```python
+qui = {"User-Agent": "robot-analyse-boutique (contact : data@boutique.example)"}      # dit qui demande, et comment vous joindre
 def moissonner(chemin, pages=12, delai=1.0):
     lignes_ = []
     for p in range(1, pages + 1):
-        lignes_ += lire_page(requests.get(url + chemin, params={"page": p}).text); time.sleep(delai)
+        lignes_ += lire_page(requests.get(url + chemin, params={"page": p}, headers=qui).text); time.sleep(delai)
     return pd.DataFrame(lignes_)
 df_web = moissonner("/catalogue")
 print(len(df_web), "produits lus sur la page |", "identiques à l'API :", bool(df_web.sort_values("id_produit").reset_index(drop=True)[["id_produit", "prix_vente"]].equals(df_api.sort_values("id_produit").reset_index(drop=True)[["id_produit", "prix_vente"]])))

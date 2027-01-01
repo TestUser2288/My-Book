@@ -20,13 +20,13 @@ Le chapitre a mis des chiffres sur les questions que la gérante posait en passa
 | Que pèsent nos dix meilleurs clients ? | 24 886 \$, soit **1,88 %** du chiffre d'affaires de 2025 |
 | La clientèle est-elle concentrée ? | les 10 % de clients qui dépensent le plus : 32,9 % du chiffre d'affaires ; les 20 % premiers : 51,9 % |
 | Combien de clients n'ont jamais commandé ? | 1 194 sur 6 000 (un sur cinq) |
-| Fidélité en 2025 | 3 133 clients fidèles, 742 nouveaux, 931 perdus depuis 2024 |
-| Quel est l'écart typique entre deux commandes d'un client ? | 86,4 jours en moyenne |
-| D'où viennent les retours ? | site : 8,8 % des lignes ; boutique : 3,3 % |
+| Fidélité en 2025 | 3 133 clients fidèles, 742 nouveaux, 931 perdus (aucune commande en 2025) |
+| Quel est l'écart typique entre deux commandes d'un client ? | 86,4 jours en moyenne, sur l'ensemble des écarts |
+| D'où viennent les retours ? (2025) | site : 8,8 % des lignes ; boutique : 3,3 % |
 | Quand vend-on le plus ? | décembre (+27,8 % sur novembre) ; le samedi |
 | Que coûte une jointure mal écrite ? | le budget publicitaire de 75 995 \$ devient 2 991 731 \$ après jointure sur la date : près de **quarante fois** trop |
 
-Le fil conducteur du chapitre tient en une phrase : **une requête est une description précise du tableau que l'on veut, et la précision commence par le grain**. Toutes les erreurs sérieuses vues ici (doubles comptages, filtres qui disparaissent, divisions entières, jours manquants) sont des erreurs de grain : on croyait compter des commandes, on comptait des lignes ; on croyait garder tous les clients, on les filtrait ; on croyait moyenner des paniers, on moyennait des moyennes. Avant chaque requête, écrivez en une phrase ce que représentera **une ligne du résultat** ; après chaque requête, **vérifiez un total** par un autre chemin.
+Le fil conducteur du chapitre tient en une phrase : **une requête est une description précise du tableau que l'on veut, et la précision commence par le grain**. La plupart des erreurs sérieuses vues ici (doubles comptages, clients filtrés par mégarde, moyennes de moyennes, jours manquants) sont des erreurs de grain : on croyait compter des commandes, on comptait des lignes ; on croyait garder tous les clients, on les filtrait ; on croyait moyenner des paniers, on moyennait des moyennes. Avant chaque requête, écrivez en une phrase ce que représentera **une ligne du résultat** ; après chaque requête, **vérifiez un total** par un autre chemin.
 
 Le chapitre 4 reprend ces mêmes questions avec deux autres langages d'analyse, **Python (pandas)** et **R (tidyverse)**. Vous y retrouverez, sous une autre écriture, les filtres, les regroupements, les jointures et les fenêtres de ce chapitre ; le SQL reste l'outil de choix pour **extraire et résumer** les données à la source, et pandas ou R prennent le relais pour **explorer, modéliser et dessiner**.
 

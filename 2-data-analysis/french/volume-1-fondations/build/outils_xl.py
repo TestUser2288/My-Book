@@ -188,7 +188,7 @@ def maquette(png, lignes, largeurs=None, active=None, formule=None, onglets=("Fe
     ax.add_patch(Rectangle((0, yb), W, 0.28, color="#f3f2ee"))
     xo = 0.1
     for k, nom in enumerate(onglets):
-        w = 0.1 + 0.075 * len(nom)
+        w = 0.18 + 0.09 * len(nom)
         ax.add_patch(Rectangle((xo, yb + 0.03), w, 0.22, fc="white" if k == onglet_actif else "#e7e6e0", ec="#c3c2b7", lw=0.5))
         ax.text(xo + w / 2, yb + 0.14, nom, ha="center", va="center", fontsize=7.5, weight="bold" if k == onglet_actif else "normal")
         xo += w + 0.05

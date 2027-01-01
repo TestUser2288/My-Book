@@ -41,12 +41,12 @@ Les données sont celles du livre, dans le dossier `donnees/`. Elles sont toutes
 | Fichier | Contenu | Chapitres |
 |---|---|---|
 | `clients.csv`, `produits.csv` | 6 000 clients ; 120 produits en six catégories | tous |
-| `commandes.csv`, `lignes_commande.csv`, `retours.csv` | commandes 2023-2025, leurs lignes, les retours | 1 à 4 |
-| `jours_exploitation.csv` | un jour par ligne : commandes, chiffre d'affaires, météo, promotion, publicité | 1, 2, 4 |
-| `enquete_satisfaction.csv` | enquête de satisfaction (958 réponses) | 1, 5, projet |
+| `commandes.csv`, `lignes_commande.csv`, `retours.csv` | commandes 2023-2025, leurs lignes, les retours | tous |
+| `jours_exploitation.csv` | un jour par ligne : commandes, chiffre d'affaires, météo, promotion, publicité | 1, 3, 4 |
+| `enquete_satisfaction.csv` | enquête de satisfaction (958 réponses) | 5, projet |
 | `ventes_2025.xlsx` | classeur Excel de 2025 (feuilles `Lignes`, `Produits`, `Clients`) | 2 |
 | `export_caisse_brut.csv` | export de caisse désordonné (une semaine) | 2, 4, projet |
-| `boutique.db` | base SQLite avec les six premières tables | 3, 4 |
+| `boutique.db` | base SQLite avec les six premières tables | 2, 3, projet |
 
 > ⚠️ **Les chiffres sont fictifs.** La boutique, ses clients et ses ventes sont inventés. Ne tirez de ces données aucune conclusion sur le monde réel : elles servent à apprendre une méthode.
 
@@ -171,7 +171,7 @@ Total               4150          2823             5973  12946
 ```
 
 7. Le chiffre d'affaires de la boutique est de 1 138 932 \$ en 2023 et de 1 324 764 \$ en 2025. Quelle est la croissance sur les deux ans ? Quel est le taux de croissance **annuel moyen** ?
-8. L'enquête de satisfaction a été envoyée à 3 875 clients ; 958 ont répondu, et 55 % des répondants donnent une note de 4 ou 5. La gérante en conclut : « 55 % de nos clients sont satisfaits ». Cette conclusion est-elle justifiée ?
+8. L'enquête de satisfaction a été envoyée à 3 875 clients ; 958 réponses sont revenues, et 55 % des répondants donnent une note de 4 ou 5. La gérante en conclut : « 55 % de nos clients sont satisfaits ». Cette conclusion est-elle justifiée ?
 
 ## Corrigés du mini-diagnostic
 
@@ -229,7 +229,7 @@ print(round(100 * (ca25 / ca23 - 1), 1), "% en deux ans |", round(100 * ((ca25 /
 16.3 % en deux ans | 7.85 % par an
 ```
 
-**8.** **Non, pas sans précaution.** Deux raisons. D'abord, seulement **24,7 %** des clients invités ont répondu (958 sur 3 875) : on ne sait rien des trois quarts restants. Ensuite, ceux qui répondent **ne ressemblent pas** à ceux qui ne répondent pas ; par exemple, les clients avec carte de fidélité y sont surreprésentés (35,6 % des invités, 40,1 % des répondants identifiés) :
+**8.** **Non, pas sans précaution.** Deux raisons. D'abord, un quart seulement des clients invités ont répondu (958 réponses pour 3 875 invitations, et même 931, soit **24,0 %**, une fois retirés les doublons que le chapitre 5 apprend à repérer) : on ne sait rien des trois quarts restants. Ensuite, ceux qui répondent **ne ressemblent pas** à ceux qui ne répondent pas ; par exemple, les clients avec carte de fidélité y sont surreprésentés (35,6 % des invités, 40,1 % des répondants identifiés) :
 
 ```python
 enq = lire("enquete_satisfaction")

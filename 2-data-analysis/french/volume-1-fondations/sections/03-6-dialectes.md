@@ -6,14 +6,14 @@
 
 ### 3.6.1 Un standard, plusieurs dialectes
 
-Le langage SQL est normalisé par l'ISO depuis 1986, et la norme s'est enrichie par étapes (jointures explicites, requêtes récursives, fonctions fenêtres, types temporels…). En pratique, chaque système suit la norme **à sa façon** : il ne l'implémente jamais en entier, et il ajoute ses propres fonctions. Ce que vous avez appris dans ce chapitre (`SELECT … FROM … WHERE … GROUP BY`, les jointures, `CASE`, `COALESCE`, les fonctions fenêtres, les CTE) fonctionne, **à quelques détails près**, dans les quatre systèmes ; c'est tout ce qui touche aux **dates**, au **texte**, à la **limitation des lignes** et aux **types** qui diffère.
+Le langage SQL est normalisé depuis 1986 (par l'ANSI, puis par l'ISO en 1987), et la norme s'est enrichie par étapes (jointures explicites, requêtes récursives, fonctions fenêtres, types temporels…). En pratique, chaque système suit la norme **à sa façon** : il ne l'implémente jamais en entier, et il ajoute ses propres fonctions. Ce que vous avez appris dans ce chapitre (`SELECT … FROM … WHERE … GROUP BY`, les jointures, `CASE`, `COALESCE`, les fonctions fenêtres, les CTE) fonctionne, **à quelques détails près**, dans les quatre systèmes ; ce qui diffère, c'est surtout tout ce qui touche aux **dates**, au **texte**, à la **limitation des lignes** et aux **types**.
 
 | Système | Où on le rencontre | Particularités à connaître |
-|---|---|---|
+|----------|----------------|------------------------------|
 | **PostgreSQL** | base libre, très répandue pour l'analyse et les entrepôts | proche de la norme ; types riches (dates, tableaux, JSON) ; `ILIKE` ; `DISTINCT ON` ; `GENERATE_SERIES` |
-| **MySQL** (et MariaDB) | sites web, applications | fonctions fenêtres et CTE seulement depuis la version 8 ; pas de `FULL JOIN` ; comportements historiquement permissifs |
+| **MySQL** (et MariaDB) | sites web, applications | fonctions fenêtres et CTE seulement depuis la version 8 (10.2 pour MariaDB) ; pas de `FULL JOIN` ; comportements historiquement permissifs |
 | **SQL Server** | entreprises utilisant l'écosystème Microsoft | dialecte **T-SQL** : `TOP n`, crochets pour les noms, `+` pour concaténer, `GETDATE()`, `DATEADD` |
-| **Oracle** | grandes entreprises, banques, assurances | `FETCH FIRST`, table fictive `DUAL`, `NVL`, `SYSDATE` ; une chaîne vide y est traitée comme `NULL` |
+| **Oracle** | grandes entreprises, banques, assurances | `FETCH FIRST`, table fictive `DUAL` (facultative depuis 23ai), `NVL`, `SYSDATE` ; une chaîne vide y est traitée comme `NULL` |
 | **SQLite** | applications embarquées, fichiers de travail (ce chapitre) | typage souple ; pas de procédures stockées ; une seule écriture à la fois |
 
 ### 3.6.2 La table de correspondance
@@ -21,21 +21,24 @@ Le langage SQL est normalisé par l'ISO depuis 1986, et la norme s'est enrichie 
 Voici les différences que l'analyste rencontre le plus souvent, une ligne par besoin. Elles sont données **de mémoire, à vérifier** pour votre version.
 
 | Besoin | SQLite | PostgreSQL | MySQL | SQL Server | Oracle |
-|---|---|---|---|---|---|
+|------------|----------------|----------------------|-----------------|------------------|----------------|
 | Limiter à n lignes | `LIMIT n` | `LIMIT n` | `LIMIT n` | `SELECT TOP n …` | `FETCH FIRST n ROWS ONLY` |
-| Concaténer du texte | `a \|\| b` | `a \|\| b` | `CONCAT(a, b)` | `a + b` ou `CONCAT` | `a \|\| b` |
+| Concaténer du texte | `a \|\| b` | `a \|\| b` | `CONCAT(a, b)` | `a + b` ou `CONCAT` (`\|\|` depuis 2025) | `a \|\| b` |
 | Date du jour | `date('now')` | `CURRENT_DATE` | `CURDATE()` | `CAST(GETDATE() AS date)` | `TRUNC(SYSDATE)` |
-| Année d'une date | `strftime('%Y', d)` | `EXTRACT(YEAR FROM d)` | `YEAR(d)` | `YEAR(d)` | `EXTRACT(YEAR FROM d)` |
-| Premier jour du mois | `strftime('%Y-%m-01', d)` | `DATE_TRUNC('month', d)` | `DATE_FORMAT(d, '%Y-%m-01')` | `DATEFROMPARTS(YEAR(d), MONTH(d), 1)` | `TRUNC(d, 'MM')` |
+| Année d'une date | `strftime('%Y', d)` (texte) | `EXTRACT(YEAR FROM d)` | `YEAR(d)` | `YEAR(d)` | `EXTRACT(YEAR FROM d)` |
+| Premier jour du mois | `strftime('%Y-%m-01', d)` | `DATE_TRUNC('month', d)` | `DATE_FORMAT(d, '%Y-%m-01')` | `DATETRUNC(month, d)` (depuis 2022) | `TRUNC(d, 'MM')` |
 | Ajouter 7 jours | `date(d, '+7 day')` | `d + INTERVAL '7 days'` | `DATE_ADD(d, INTERVAL 7 DAY)` | `DATEADD(day, 7, d)` | `d + 7` |
-| Texte sans casse | `LIKE` (insensible pour l'ASCII) | `ILIKE` | `LIKE` (selon le jeu de caractères) | `LIKE` (selon la collation) | `LIKE` (sensible) |
+| Texte sans casse | `LIKE` (insensible pour l'ASCII) | `ILIKE` | `LIKE` (par défaut ; selon la collation) | `LIKE` (selon la collation) | `LOWER(a) LIKE …` (`LIKE` est sensible à la casse) |
 | Nom entre guillemets | `"nom"` | `"nom"` | `` `nom` `` | `[nom]` ou `"nom"` | `"nom"` |
 | `7 / 2` | `3` | `3` | `3,5` | `3` | `3,5` |
 | `FULL JOIN` | oui (≥ 3.39) | oui | **non** | oui | oui |
-| Série de nombres ou de dates | CTE récursive | `GENERATE_SERIES` | CTE récursive | CTE récursive (ou `GENERATE_SERIES` récent) | `CONNECT BY LEVEL` |
-| Colonne non agrégée dans `GROUP BY` | tolérée | refusée | selon la configuration | refusée | refusée |
+| `JOIN … USING` | oui | oui | oui | **non** (écrire `ON`) | oui (sans alias devant la colonne) |
+| `EXCEPT` | oui | oui | oui (≥ 8.0.31) | oui | `MINUS` (`EXCEPT` depuis 21c) |
+| CTE récursive | `WITH RECURSIVE` | `WITH RECURSIVE` | `WITH RECURSIVE` | `WITH` seul | `WITH` seul |
+| Série de nombres ou de dates | CTE récursive | `GENERATE_SERIES` | CTE récursive | CTE récursive (`GENERATE_SERIES` depuis 2022, nombres seulement) | `CONNECT BY LEVEL` |
+| Colonne ni regroupée ni agrégée | tolérée | refusée (sauf si elle dépend d'une clé primaire déclarée) | refusée par défaut | refusée | refusée |
 
-Deux lignes méritent un commentaire. La **division entière** d'abord : le même `7 / 2` vaut 3 ou 3,5 selon le système, ce qui est exactement le piège de la section 3.1.9, avec une raison de plus de **forcer le type décimal** (`7 / 2.0`) pour être portable. Ensuite la **chaîne vide** d'Oracle, qui la traite comme `NULL` : `code_promo = ''` n'y a pas de sens, et la différence entre « vide » et « absent » que nous avons vue en 3.1.8 y disparaît.
+(La *collation* est le réglage qui décide de la façon dont une base compare et trie les textes.) Trois points méritent un commentaire. La **division entière** d'abord : le même `7 / 2` vaut 3 ou 3,5 selon le système, ce qui est exactement le piège de la section 3.1.9, avec une raison de plus de **forcer le type décimal** (`7 / 2.0`) pour être portable. Ensuite la **chaîne vide** d'Oracle, qui la traite comme `NULL` : `code_promo = ''` n'y est jamais vrai, et la différence entre « vide » et « absent » que nous avons vue en 3.1.8 y disparaît. Enfin, les **sous-requêtes dans le `FROM`** (sections 3.2.7 et 3.3.3) : SQLite et Oracle les acceptent sans nom, mais MySQL, SQL Server et PostgreSQL avant la version 16 exigent un alias après la parenthèse, `FROM (SELECT …) AS t`.
 
 ### 3.6.3 Les mêmes requêtes, ailleurs
 
@@ -59,7 +62,7 @@ SELECT DATE_TRUNC('month', date_commande) AS mois, COUNT(*) AS nb_commandes
 FROM commandes WHERE date_commande >= DATE '2025-07-01' GROUP BY 1 ORDER BY 1;
 ```
 
-Dans SQL Server, il faudrait remplacer `DATE_TRUNC` par `DATEFROMPARTS(YEAR(date_commande), MONTH(date_commande), 1)` et **répéter cette expression** dans le `GROUP BY` : ce système n'accepte pas l'alias à cet endroit, conséquence de l'ordre d'exécution étudié en 3.1.7 (l'alias n'existe pas encore à l'étape du regroupement) ; PostgreSQL et MySQL, eux, l'acceptent par tolérance. Enfin, une même logique de **jointure à gauche avec recherche d'absence** s'écrit identiquement dans les quatre systèmes : c'est le cœur portable du langage.
+Dans SQL Server, il faudrait remplacer `DATE_TRUNC` par `DATEFROMPARTS(YEAR(date_commande), MONTH(date_commande), 1)` (ou, depuis la version 2022, par `DATETRUNC(month, date_commande)`) et **répéter cette expression** dans le `GROUP BY` : ce système n'accepte pas l'alias à cet endroit, conséquence de l'ordre d'exécution étudié en 3.1.7 (l'alias n'existe pas encore à l'étape du regroupement) ; PostgreSQL et MySQL, ainsi qu'Oracle depuis 23ai, l'acceptent par tolérance. Enfin, une même logique de **jointure à gauche avec recherche d'absence** s'écrit identiquement dans les quatre systèmes : c'est le cœur portable du langage.
 
 ### 3.6.4 DuckDB : un dialecte voisin de PostgreSQL, que l'on peut exécuter
 
@@ -103,7 +106,7 @@ Bougie parfumée compact        27.9
 2025-01-03
 ```
 
-`DATE_TRUNC('month', …)` ramène chaque date au premier jour de son mois (on retrouve 1 509 commandes en novembre et 1 853 en décembre) ; `ILIKE` retrouve les bougies **sans se soucier de la casse** (alors que `LIKE` n'y suffirait pas dans PostgreSQL) ; `GENERATE_SERIES` produit en une ligne le calendrier que nous avions fabriqué avec une CTE récursive en 3.4.5. DuckDB offre même des raccourcis que PostgreSQL n'a pas, comme `QUALIFY`, qui filtre sur le résultat d'une fonction fenêtre sans passer par une requête extérieure :
+`DATE_TRUNC('month', …)` ramène chaque date au premier jour de son mois (on retrouve 1 509 commandes en novembre et 1 853 en décembre) ; `ILIKE` retrouve les bougies **sans se soucier de la casse** (alors que `LIKE 'bougie%'`, sans la majuscule, ne trouverait rien dans PostgreSQL ni dans DuckDB) ; `GENERATE_SERIES` produit en une ligne le calendrier que nous avions fabriqué avec une CTE récursive en 3.4.5. DuckDB offre même des raccourcis que PostgreSQL n'a pas, comme `QUALIFY`, qui filtre sur le résultat d'une fonction fenêtre sans passer par une requête extérieure :
 
 ```python
 print(dk.sql("""SELECT categorie, nom_produit, prix_vente FROM produits
@@ -133,7 +136,7 @@ Si votre requête doit tourner sur plusieurs systèmes, ou si vous changerez de 
 - **Rester dans le cœur du langage** : `CASE`, `COALESCE`, `CAST`, jointures explicites, `GROUP BY`, CTE, fonctions fenêtres. Ces constructions sont partout.
 - **Isoler les fonctions de dialecte** (dates, texte) dans **une seule étape** (une CTE ou une vue) : le jour où l'on change de système, on ne corrige qu'à un endroit.
 - **Forcer les types** : `CAST(x AS DECIMAL(12, 2))`, `100.0 * a / b`, pour que les divisions donnent partout le même résultat.
-- **Écrire les dates au format ISO** `AAAA-MM-JJ`, que tous les systèmes comprennent, avec le mot-clé `DATE` quand le type existe.
+- **Écrire les dates au format ISO** `AAAA-MM-JJ`, le moins ambigu, avec le mot-clé `DATE` là où il existe (PostgreSQL, MySQL, Oracle) ; SQL Server ne l'a pas : écrivez `CAST('2025-07-01' AS date)`.
 - **Tester sur le système cible** avec un jeu de données connu, puis comparer les totaux avec ceux de l'ancien système avant de faire confiance au résultat.
 
 > ✅ **À retenir.**

@@ -15,7 +15,7 @@ On oppose aussi les données **primaires**, collectées **pour répondre à votr
 Voici les fichiers de ce volume rangés ainsi.
 
 | Fichier | Origine | Mode | Question à laquelle il répond le mieux |
-|---|---|---|---|
+|-------------------------|--------------------|----------------|------------------------------|
 | `commandes`, `lignes_commande` | interne, transactionnel | passif, secondaire | que vend-on, quand, à qui, par quel canal ? |
 | `clients` | interne, CRM | passif (inscription) | qui sont nos clients ? |
 | `retours` | interne | passif | que renvoie-t-on, pourquoi ? |
@@ -39,7 +39,7 @@ print(pd.DataFrame(fiches).to_string(index=False))
 ```
 <!--sortie-->
 
-On lit sur ce tableau que chaque table a une clé unique (aucun doublon d'identifiant), que `commandes` couvre trois années pleines, que `retours` se prolonge de quelques jours après la fin des commandes (un retour a lieu après l'achat) et que la table des clients commence en 2018 alors que les commandes ne commencent qu'en 2023 : la boutique a des clients **inscrits avant** la période couverte par les commandes. Un client sans commande n'est pas une erreur : c'est un client dormant. Retenez cette dernière remarque : **la population d'un fichier n'est pas toujours celle que son nom annonce**.
+On lit sur ce tableau que chaque table a une clé unique (ce qui n'exclut pas les doublons : un formulaire envoyé deux fois reçoit deux numéros, voir 5.3.5), que `commandes` couvre trois années pleines, que `retours` se prolonge de quelques jours après la fin des commandes (un retour a lieu après l'achat) et que la table des clients commence en 2018 alors que les commandes ne commencent qu'en 2023 : la boutique a des clients **inscrits avant** la période couverte par les commandes. Un client sans commande n'est pas une erreur : c'est un client dormant, ou un inscrit qui n'a jamais acheté. Retenez cette dernière remarque : **la population d'un fichier n'est pas toujours celle que son nom annonce**.
 
 On vérifie ensuite les **relations** entre les tables : chaque ligne doit appartenir à une commande, chaque commande à un client connu.
 
@@ -60,16 +60,16 @@ Pouvoir lire une donnée ne donne pas le droit de s'en servir. Quatre questions 
 
 1. **À qui appartient la donnée ?** Une donnée collectée par un partenaire n'est pas la vôtre ; une donnée achetée est soumise à un contrat.
 2. **Quelle licence ?** Une donnée ouverte est publiée sous une licence qui fixe ce qu'on peut en faire (la réutiliser, la modifier, l'utiliser commercialement) et ce qu'on doit mentionner (la source, la date). Une donnée sans licence n'est pas libre de droits par défaut.
-3. **S'agit-il de données personnelles ?** Un fichier de clients en contient : nom, adresse électronique, historique d'achats. Dans de nombreux pays, un texte de protection des données impose alors une **finalité** (on collecte pour un usage précis), la **minimisation** (on ne garde que le nécessaire), une **durée de conservation** limitée et le respect du **consentement**.
+3. **S'agit-il de données personnelles ?** Un fichier de clients en contient : nom, adresse électronique, historique d'achats. Dans de nombreux pays, un texte de protection des données impose alors une **finalité** (on collecte pour un usage précis), la **minimisation** (on ne garde que le nécessaire), une **durée de conservation** limitée et, selon les cas, le **consentement** de la personne.
 4. **Que fait-on de l'information sensible ?** L'état de santé, les opinions, l'origine appellent des précautions renforcées.
 
-Le fichier de la boutique donne un exemple concret du consentement : `consentement_marketing` vaut 1 pour {{pc_consent|pc0}} % des clients seulement, et {{pc_email|pc0}} % des clients ont une adresse valide. L'ensemble des clients **joignables** pour une campagne est donc l'intersection des deux : {{n_joignables|int}} clients sur {{n_clients|int}}, soit {{pc_joignables|pc0}} %. Une enquête envoyée par courriel n'atteint que ceux-là : nous retrouverons ce fait en 5.3.
+Le fichier de la boutique donne un exemple concret du consentement : `consentement_marketing` vaut 1 pour {{pc_consent|pc1}} % des clients seulement, et {{pc_email|pc0}} % des clients ont une adresse valide. L'ensemble des clients **joignables** pour une campagne est donc l'intersection des deux : {{n_joignables|int}} clients sur {{n_clients|int}}, soit {{pc_joignables|pc0}} %. Une enquête envoyée par courriel n'atteint que ceux-là : nous retrouverons ce fait en 5.3.
 
 #### Pseudonymiser n'est pas anonymiser
 
-Remplacer le nom d'un client par son numéro (`id_client`) est une **pseudonymisation** : la personne n'apparaît plus en clair, mais elle reste identifiable par recoupement. Une table **anonymisée** ne permet plus, même avec d'autres informations, de retrouver une personne. La différence compte, parce que la loi traite souvent différemment les deux.
+Remplacer le nom d'un client par son numéro (`id_client`) est une **pseudonymisation** : la personne n'apparaît plus en clair, mais elle reste identifiable par recoupement, et la donnée reste en général une donnée personnelle. Une table **anonymisée** ne permet plus, même avec d'autres informations, de retrouver une personne. La différence compte, parce que la loi traite souvent différemment les deux.
 
-Un exemple le montre. Sur les {{n_clients|int}} clients de la boutique, retirons les noms et gardons trois informations de pure routine : la ville, l'année de naissance, le canal d'acquisition.
+Un exemple le montre. Sur les {{n_clients|int}} clients de la boutique, retirons les noms et gardons quatre informations de pure routine : la ville, l'année de naissance, le canal d'acquisition, la carte de fidélité.
 
 ```python
 for cols in (["ville"], ["ville", "annee_naissance"], ["ville", "annee_naissance", "canal_acquisition", "fidelite"]):

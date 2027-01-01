@@ -13,7 +13,7 @@ On distingue d'abord les grandes familles de variables, dont le nom doit vous de
 - Un **texte libre** (un commentaire) n'a pas de modalités fixes ; il demande un traitement particulier.
 - Un **identifiant** (numéro de client, de commande) est un nom, écrit avec des chiffres. Il ne mesure rien.
 
-Voici les tables de la boutique, lues par pandas, avec le type que celui-ci a reconnu.
+Voici la table des clients, lue par pandas, avec le type technique de chaque colonne.
 
 ```python
 print(cli.dtypes)
@@ -30,12 +30,11 @@ email_valide                       int64
 consentement_marketing             int64
 dtype: object
 ```
-<!--sortie-->
 
 Le tableau suivant range quelques colonnes de la boutique dans ces familles. La dernière colonne est le niveau de mesure, que nous définissons en 5.1.2.
 
 | Colonne | Exemple | Famille | Niveau de mesure |
-|---|---|---|---|
+|--------------------------------|-------------------|-------------------------|----------------------|
 | `clients.id_client` | 2482 | identifiant | nominal (un nom) |
 | `clients.ville` | « Ville K » | qualitative nominale | nominal |
 | `clients.annee_naissance` | 1992 | quantitative discrète (date) | intervalle |
@@ -95,7 +94,6 @@ satisfaction_globale
 5    0.285
 moyenne 3.64 | médiane 4.0 | part de 4 ou 5 : 0.552
 ```
-<!--sortie-->
 
 Sur les 958 réponses brutes, la distribution penche vers les notes favorables : 2,8 % de réponses « 1 », 14,2 % de « 2 », 27,8 % de « 3 », 26,7 % de « 4 » et 28,5 % de « 5 ». La moyenne (3,64), la médiane (4) et la part de réponses favorables (55,2 %) racontent la même histoire sous trois angles. La figure suivante montre la distribution.
 
@@ -104,7 +102,7 @@ fig, ax = plt.subplots(figsize=(6.2, 3.3))
 p = s.value_counts(normalize=True).sort_index() * 100
 ax.bar(p.index, p.values, color=[ROUGE, ORANGE, MUET, AQUA, BLEU], width=0.7)
 for k, v in p.items():
-    ax.text(k, v + 0.7, f"{v:.1f} %".replace(".", ","), ha="center", fontsize=9, color=ENCRE2)
+    ax.text(k, v + 0.7, f"{v:.1f} %".replace(".", ","), ha="center", fontsize=9, color=ENCRE2, bbox=dict(fc="#fcfcfb", ec="none", pad=0.8))
 ax.axvline(s.mean(), color=VIOLET, lw=1.4, ls="--"); ax.text(s.mean() - 0.05, p.max() * 1.27, f"moyenne {s.mean():.2f}".replace(".", ","), color=VIOLET, fontsize=8.5, ha="right")
 ax.axvline(s.median(), color=ENCRE2, lw=1.2, ls=":"); ax.text(s.median() + 0.05, p.max() * 1.27, f"médiane {s.median():.0f}", color=ENCRE2, fontsize=8.5, ha="left")
 ax.set_xlabel("satisfaction globale (1 = très insatisfait, 5 = très satisfait)"); ax.set_ylabel("part des réponses (%)"); ax.set_ylim(0, p.max() * 1.38); ax.grid(axis="x", visible=False)
@@ -133,7 +131,7 @@ NUM med_sat 4.0
 NUM top2 0.5522
 ```
 
-![Distribution de la satisfaction globale (958 réponses brutes). La moyenne et la médiane ne disent pas la même chose d'une distribution étalée.](figures/ch05-likert.png)
+![Distribution de la satisfaction globale (958 réponses brutes). La moyenne tombe entre deux réponses possibles, la médiane sur l'une d'elles.](figures/ch05-likert.png)
 
 > ⚠️ **Piège.** Deux distributions très différentes peuvent avoir la même moyenne : tout le monde à 3, ou la moitié à 1 et la moitié à 5. Ne résumez jamais une échelle d'opinion par sa seule moyenne.
 
@@ -159,7 +157,6 @@ date         str
 actif        str
 ['1200', '1 234,50', '03/11/2025', 'oui']
 ```
-<!--sortie-->
 
 Lue sans précaution, la table perd presque tout : le code postal est devenu l'entier 1200 (le zéro initial a disparu, le code ne désigne plus la même commune), le montant est resté du texte (à cause de l'espace et de la virgule), la date aussi, et la colonne `actif` est du texte au lieu d'un booléen. Il faut dire à `read_csv` ce que l'on sait.
 
@@ -176,7 +173,6 @@ date       datetime64[us]
 actif                bool
 ['01200', '1234.5', '2025-11-03 00:00:00', 'True']
 ```
-<!--sortie-->
 
 Trois règles pratiques en découlent.
 
@@ -195,13 +191,13 @@ Les tables de la boutique contiennent des cases vides. Toutes ne veulent pas dir
 - Dans `enquete.id_client`, **20,3 % des réponses n'ont pas d'identifiant** : ce sont des réponses anonymes. La valeur existe mais on ne la connaît pas, et le manque est volontaire.
 - Une case vide peut aussi être une vraie lacune : une information que l'on aurait dû recevoir. C'est le seul cas où l'on parle de valeur **manquante** au sens strict, et c'est celui du volume suivant.
 
-Les statisticiens distinguent trois mécanismes de lacune véritable. Les données sont **manquantes complètement au hasard** quand la probabilité qu'une valeur manque ne dépend de rien ; **manquantes au hasard** quand elle dépend d'autres variables observées (les jeunes remplissent moins souvent le champ « revenu ») ; **manquantes non au hasard** quand elle dépend de la valeur elle-même (les personnes à hauts revenus refusent de les déclarer). Le troisième cas est le plus dangereux : aucune information du fichier ne permet de le détecter, et l'on ne peut que **raisonner sur le processus de collecte**. Le volume II traite le sujet en détail.
+Les statisticiens distinguent trois mécanismes de lacune véritable. Les données sont **manquantes complètement au hasard** quand la probabilité qu'une valeur manque ne dépend de rien ; **manquantes au hasard** quand elle ne dépend que d'autres variables, observées (les jeunes remplissent moins souvent le champ « revenu ») ; **manquantes non au hasard** quand elle dépend de la valeur elle-même (les personnes à hauts revenus refusent de les déclarer). Le troisième cas est le plus dangereux : aucune information du fichier ne permet de le détecter, et l'on ne peut que **raisonner sur le processus de collecte**. Le volume II traite le sujet en détail.
 
 ### 5.1.4 Un tableau propre, et son grain
 
 Un tableau est dit **propre** (*tidy*, en anglais) quand chaque **variable** forme une colonne, chaque **observation** forme une ligne et chaque **type d'unité observée** forme une table. Les tables de la boutique respectent cette règle. Mais une même information peut s'écrire de deux façons.
 
-La table de l'enquête est **large** : une ligne par réponse, trois colonnes pour les trois notes de satisfaction. Pour tracer une figure qui compare les trois notes, il est plus commode d'avoir une table **longue** : une ligne par couple (réponse, thème).
+La table de l'enquête est **large** : une ligne par réponse, une colonne par note de satisfaction (nous en gardons trois ici). Pour tracer une figure qui compare les trois notes, il est plus commode d'avoir une table **longue** : une ligne par couple (réponse, thème).
 
 ```python
 large = enq[["id_reponse", "satisfaction_globale", "satisfaction_livraison", "satisfaction_prix"]].head(2)
@@ -218,7 +214,6 @@ print(long.to_string(index=False))
           2 satisfaction_livraison     1
           2      satisfaction_prix     3
 ```
-<!--sortie-->
 
 Aucune des deux formes n'est la bonne : le format long convient aux graphiques groupés et aux calculs par thème, le format large aux calculs entre colonnes (la différence entre la satisfaction de livraison et celle du prix). On passe de l'une à l'autre dans les deux sens ; le chapitre 4 en donne les outils.
 
@@ -228,7 +223,7 @@ Le **grain** d'une table est ce que représente une ligne. C'est la propriété 
 
 - `clients` : une ligne par **client**.
 - `commandes` : une ligne par **commande**.
-- `lignes_commande` : une ligne par **produit dans une commande**.
+- `lignes_commande` : une ligne par **produit dans une commande**. (Parfois, le même produit occupe deux lignes d'une commande : la clé est `id_ligne`, pas le couple commande-produit.)
 
 ```python hide
 fig, ax = plt.subplots(figsize=(8.2, 2.7)); ax.axis("off"); ax.set_xlim(0, 10.6); ax.set_ylim(0, 3.2)
@@ -258,7 +253,6 @@ print("montant moyen d'une ligne :", round(m["montant"].mean(), 2), "| panier mo
 lignes : 83905 | commandes distinctes : 36395
 montant moyen d'une ligne : 43.54 | panier moyen (par commande) : 100.38
 ```
-<!--sortie-->
 
 Un `count` sur la table jointe renvoie 83 905, le nombre de **lignes**, alors que la question portait sur les **commandes** (36 395). Et le « montant moyen » de 43,54 \$ est celui d'une ligne, pas celui d'une commande : le **panier moyen** de la boutique est de 100,38 \$, plus de deux fois plus. Aucun des deux calculs n'est faux ; l'un répond à une autre question que celle que l'on croyait poser.
 

@@ -29,7 +29,7 @@ La commande contient deux lignes du même article, une lanterne vendue 121,44 \$
 
 ### 3.2.2 INNER JOIN : ne garder que les correspondances
 
-`JOIN` seul est un raccourci de **`INNER JOIN`** : on ne garde que les lignes qui ont une correspondance **des deux côtés**. Pour voir ce que cela implique, utilisons de minuscules tables inventées, deux clients (Ana, Bao, Chloé) et quatre commandes :
+`JOIN` seul est un raccourci de **`INNER JOIN`** : on ne garde que les lignes qui ont une correspondance **des deux côtés**. Pour voir ce que cela implique, utilisons de minuscules tables inventées, trois clients (Ana, Bao, Chloé) et quatre commandes :
 
 ```sql
 WITH clients_mini(id, nom) AS (VALUES (1, 'Ana'), (2, 'Bao'), (3, 'Chloé')),
@@ -47,7 +47,7 @@ JOIN cmd_mini m ON m.id_client = c.id
 Chloé      12     50.0
 ```
 
-Le résultat compte trois lignes : Ana avec ses deux commandes, Chloé avec la sienne. **Bao a disparu** (elle n'a passé aucune commande) et **la commande 13 aussi** (son client, le numéro 4, n'existe pas dans la table des clients). C'est l'effet d'une jointure interne : toute ligne sans partenaire est écartée, silencieusement. La figure de la page suivante résume les quatre grandes jointures sur deux tables de trois lignes.
+Le résultat compte trois lignes : Ana avec ses deux commandes, Chloé avec la sienne. **Bao a disparu** (elle n'a passé aucune commande) et **la commande 13 aussi** (son client, le numéro 4, n'existe pas dans la table des clients). C'est l'effet d'une jointure interne : toute ligne sans partenaire est écartée, silencieusement. La figure ci-dessous résume les quatre grandes jointures sur deux tables de trois lignes.
 
 ```python hide
 F3.jointures()
@@ -131,7 +131,7 @@ WHERE o.date_commande >= '2025-01-01' AND o.id_commande IS NULL
                                0
 ```
 
-Elle renvoie **0 ligne**, ce qui est absurde : la condition `o.date_commande >= …` est fausse quand `o` est absente (`NULL`), donc le `WHERE` **élimine** précisément les lignes que le `LEFT JOIN` voulait garder, et la jointure à gauche se comporte comme une jointure interne. La bonne écriture met le filtre **dans le `ON`** :
+Elle compte **0 client**, ce qui est absurde : la condition `o.date_commande >= …` est inconnue, donc pas vraie, quand `o` est absente (`NULL`), donc le `WHERE` **élimine** précisément les lignes que le `LEFT JOIN` voulait garder, et la jointure à gauche se comporte comme une jointure interne. La bonne écriture met le filtre **dans le `ON`** :
 
 ```sql
 SELECT COUNT(*) AS clients_sans_commande_2025
@@ -145,7 +145,7 @@ WHERE o.id_commande IS NULL
                        2125
 ```
 
-On obtient **2 125 clients** sans commande en 2025 (6 000 clients au total, 3 875 actifs en 2025 : 6 000 − 3 875 = 2 125). La règle : **une condition qui décrit *quelles lignes de droite peuvent correspondre* va dans le `ON` ; une condition qui décrit *quelles lignes finales on garde* va dans le `WHERE`.**
+On obtient **2 125 clients** sans commande en 2025 (6 000 clients au total, dont 3 875 actifs en 2025, comme on le verra en 3.2.7 : 6 000 − 3 875 = 2 125). La règle : **une condition qui décrit *quelles lignes de droite peuvent correspondre* va dans le `ON` ; une condition qui décrit *quelles lignes finales on garde* va dans le `WHERE`.**
 
 Les anti-jointures servent aussi à **contrôler l'intégrité** d'une base dont les clés ne sont pas déclarées, comme la nôtre. Combien de lignes de commande désignent un produit inexistant, de commandes sans aucune ligne, de commandes dont le client est inconnu ?
 
@@ -225,7 +225,7 @@ Boutique Retrait magasin         16975
     Site Retrait magasin          1099
 ```
 
-Sans la grille, un simple `GROUP BY canal, mode_livraison` aurait renvoyé sept lignes seulement et **n'aurait jamais montré** que la boutique n'offre ni livraison à domicile ni point relais (deux lignes à 0). Avec elle, les combinaisons impossibles apparaissent explicitement. Notez le `COUNT(c.id_commande)`, et non `COUNT(*)` : il compte les commandes **réellement présentes** (zéro pour les lignes complétées), alors que `COUNT(*)` compterait la ligne de la grille elle-même et donnerait 1.
+Sans la grille, un simple `GROUP BY canal, mode_livraison` aurait renvoyé sept lignes seulement et **n'aurait jamais montré** qu'aucune commande de la boutique n'utilise la livraison à domicile ni le point relais (deux lignes à 0). Avec elle, les combinaisons absentes apparaissent explicitement. Notez le `COUNT(c.id_commande)`, et non `COUNT(*)` : il compte les commandes **réellement présentes** (zéro pour les lignes complétées), alors que `COUNT(*)` compterait la ligne de la grille elle-même et donnerait 1.
 
 Une **auto-jointure** joint une table **avec elle-même**, sous deux alias différents. Elle sert à comparer des lignes entre elles. Un client a-t-il passé deux commandes le même jour (doublon de saisie, ou commande oubliée complétée après coup) ?
 
@@ -236,6 +236,7 @@ JOIN commandes b ON a.id_client = b.id_client
                 AND a.date_commande = b.date_commande
                 AND a.id_commande < b.id_commande
 WHERE a.date_commande >= '2025-12-01'
+ORDER BY a.date_commande, a.id_commande
 LIMIT 5
 ```
 <!--sortie-->
@@ -265,7 +266,7 @@ On compte **321 paires** de ce type : à étudier avant de conclure à une erreu
 
 ### 3.2.6 Le piège de la multiplication des lignes
 
-C'est **la** source d'erreurs de chiffres du métier. Rappelons la règle : une jointure « un à plusieurs » **recopie** chaque ligne du côté « un » autant de fois qu'elle a de correspondances du côté « plusieurs ». Les colonnes du côté « un » se retrouvent alors **multipliées**, et toute somme sur ces colonnes est fausse.
+C'est **la** source d'erreurs de chiffres du métier. Rappelons la règle : une jointure « un à plusieurs » **recopie** chaque ligne du côté « un » autant de fois qu'elle a de correspondances du côté « plusieurs » (on parle aussi de *fan-out*). Les colonnes du côté « un » se retrouvent alors **multipliées**, et toute somme sur ces colonnes est fausse.
 
 Un exemple concret avec le budget publicitaire. La table `jours_exploitation` contient la dépense publicitaire de chaque **jour** ; la table `commandes` contient plusieurs commandes par jour. Si l'on joint les deux sur la date, la dépense d'un jour est recopiée **une fois par commande** de ce jour-là :
 
@@ -299,7 +300,7 @@ WHERE j.date >= '2025-01-01'
           2991731.0
 ```
 
-Le budget réel est de **75 995 \$**. La jointure en affiche **2 991 731 \$**, soit près de **quarante fois trop** : chaque jour a été compté autant de fois qu'il comptait de commandes (une trentaine en moyenne). Ce genre d'erreur se produit **sans message d'erreur**, et le résultat n'a rien d'absurde au premier regard : un directeur marketing qui lirait trois millions de dollars de publicité aurait d'abord un doute sur les données, pas sur la requête.
+Le budget réel est de **75 995 \$**. La jointure en affiche **2 991 731 \$**, soit près de **quarante fois trop** : chaque jour a été compté autant de fois qu'il comptait de commandes (environ 35 en moyenne en 2025, et davantage les jours de forte dépense). Ce genre d'erreur se produit **sans message d'erreur**, et rien dans le résultat ne désigne le coupable : un directeur marketing qui lirait trois millions de dollars de publicité, plus de deux fois le chiffre d'affaires, douterait d'abord des données, pas de la requête.
 
 Même phénomène, plus discret, pour un simple comptage. Combien de commandes y a-t-il après jointure avec leurs lignes ?
 
@@ -342,7 +343,7 @@ On retrouve les **75 995 \$** : la jointure à un seul partenaire par jour ne mu
 
 ### 3.2.7 Empiler et comparer des ensembles
 
-Une jointure **élargit** une table en largeur ; les opérations ensemblistes **empilent** ou **comparent** des résultats de même forme (même nombre de colonnes, types compatibles).
+Une jointure **élargit** une table ; les opérations ensemblistes **empilent** ou **comparent** des résultats de même forme (même nombre de colonnes, types compatibles).
 
 | Opérateur | Résultat |
 |---|---|
@@ -372,7 +373,7 @@ UNION ALL SELECT 'perdus (avant, pas en 2025)', COUNT(*) FROM (
 perdus (avant, pas en 2025)         931
 ```
 
-On compte **3 133 clients fidèles**, **742 nouveaux** et **931 perdus**. Les deux premiers font **3 875** clients actifs en 2025, le chiffre de la section 3.1 : les groupes se recoupent, la requête est cohérente. Notez enfin que `INTERSECT` et `EXCEPT` **éliminent les doublons** d'eux-mêmes, ce qui évite d'avoir à écrire `DISTINCT` : un client est compté une fois, qu'il ait passé une ou vingt commandes.
+On compte **3 133 clients fidèles**, **742 nouveaux** et **931 perdus**. Les deux premiers font **3 875** clients actifs en 2025, le chiffre utilisé dans la section 3.2.3 : les groupes se recoupent, la requête est cohérente. Notez enfin que `INTERSECT` et `EXCEPT` **éliminent les doublons** d'eux-mêmes, ce qui évite d'avoir à écrire `DISTINCT` : un client est compté une fois, qu'il ait passé une ou vingt commandes.
 
 > ⚠️ **Piège : `UNION` ou `UNION ALL` ?** `UNION` supprime les doublons, ce qui peut **effacer des lignes légitimes** (deux ventes identiques le même jour). Si vous empilez deux périodes sans chevauchement, utilisez `UNION ALL` : c'est plus rapide et ça ne perd rien.
 
@@ -400,7 +401,7 @@ annee    canal  objectif     reel  atteinte_pct
  2025     Site    650000 617715.0          95.0
 ```
 
-Le site dépasse de peu son objectif de 2024 (100,5 %), mais manque celui de 2025 de cinq points (95,0 %) ; la boutique reste sous les siens (93,0 % en 2024, 96,7 % en 2025). Oublier **une** des deux colonnes de la clé (joindre seulement sur `canal`) aurait associé chaque objectif aux chiffres de **toutes** les années, et multiplié les lignes (retour au piège précédent). Une jointure sur clé composite se vérifie donc, elle aussi, par le **nombre de lignes** : ici, quatre lignes en entrée, quatre lignes en sortie.
+(`GROUP BY 1, 2` et `ORDER BY 1, 2` désignent la première et la deuxième colonne du `SELECT`, par leur position.) Le site dépasse de peu son objectif de 2024 (100,5 %), mais manque celui de 2025 de cinq points (95,0 %) ; la boutique reste sous les siens (93,0 % en 2024, 96,7 % en 2025). Oublier **une** des deux colonnes de la clé (joindre seulement sur `canal`) aurait associé chaque objectif aux chiffres de **toutes** les années, et multiplié les lignes (retour au piège précédent). Une jointure sur clé composite se vérifie donc, elle aussi, par le **nombre de lignes** : ici, quatre lignes en entrée, quatre lignes en sortie.
 
 > ✅ **À retenir.**
 > - Une jointure recolle des tables sur une **clé** ; `INNER` garde les correspondances, `LEFT` garde tout le côté gauche, `FULL` garde les deux, `CROSS` fait toutes les combinaisons.

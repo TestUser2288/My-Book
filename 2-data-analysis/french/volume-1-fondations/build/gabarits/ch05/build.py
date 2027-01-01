@@ -33,7 +33,7 @@ def rendre(d):
                 if k not in d: manques.add(k); return "⟦" + k + "⟧"
                 return fmt(d[k], spec)
             t = re.sub(r"\{\{([A-Za-z0-9_]+)(?:\|([^}]*))?\}\}", rep, t)
-            t = re.sub(r"\$\$.*?\$\$|\$[^$\n]+\$", lambda m: re.sub(r"(?<=\d),(?=\d)", "{,}", m.group(0)), t, flags=re.S)   # virgule décimale en mode mathématique
+            t = re.sub(r"(?<!\\)\$\$.*?(?<!\\)\$\$|(?<!\\)\$(?:\\.|[^$\\\n])+(?<!\\)\$", lambda m: re.sub(r"(?<=\d),(?=\d)", "{,}", m.group(0)), t, flags=re.S)   # virgule décimale en mode mathématique
             open(os.path.join(RACINE, sous, os.path.basename(f)), "w", encoding="utf-8").write(t)
     return manques
 def remplir(cible):

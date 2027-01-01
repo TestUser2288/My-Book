@@ -9,7 +9,7 @@ Vous savez maintenant :
 - **ranger** une analyse dans un notebook **reproductible** (état caché, « tout exécuter »), produire un rapport avec R Markdown ou Quarto, et reconnaître le moment où passer du notebook au script ;
 - (en option) **dessiner** avec `ggplot2` (couches, facettes), tester la logique d'une application Shiny, **vectoriser** un calcul avec NumPy, lire un fichier avec polars, convertir un notebook en rapport HTML.
 
-Le chapitre a mis des chiffres sur la boutique, et chacun a été **obtenu de deux façons** :
+Le chapitre a mis des chiffres sur la boutique, et les principaux ont été **obtenus de deux façons** :
 
 | Question | Ce que nous avons mesuré |
 |---|---|

@@ -9,7 +9,7 @@ Chaque chapitre répond à l'une des questions de la gérante, ou à une questio
 | Chapitre | Question posée | Contenu |
 |---|---|---|
 | **1. Les essentiels de la statistique** | Comment résumer 36 000 commandes ? Peut-on croire un échantillon ? Ce lien est-il une cause ? | statistique descriptive, distributions et courbe normale, échantillonnage, corrélation et causalité ; ➕ pourcentages, taux de croissance, moyennes pondérées |
-| **2. Excel** | Comment construire un suivi des ventes que d'autres comprennent ? | formules et fonctions, tableaux croisés dynamiques, Power Query, bonnes pratiques ; ➕ Power Pivot et DAX, macros, Google Sheets et Looker Studio |
+| **2. Excel** | Comment construire un suivi des ventes que d'autres comprennent ? | formules et fonctions, tableaux croisés dynamiques, Power Query, bonnes pratiques ; ➕ Power Pivot et DAX, macros, Google Sheets et Data Studio |
 | **3. SQL** | Comment interroger la base de la boutique ? | `SELECT`, jointures, fonctions fenêtres, requêtes structurées (CTE) ; ➕ optimisation, différences entre moteurs |
 | **4. Python et R pour l'analyse** | Comment automatiser et reproduire un calcul ? | pandas, tidyverse, lecture et restructuration, notebooks ; ➕ ggplot2 et Shiny, NumPy, polars |
 | **5. Types de données, collecte et enquêtes** | D'où viennent les données, et comment en produire de fiables ? | types et niveaux de mesure, sources, conception d'enquêtes ; ➕ questionnaires, plans de sondage, API et web scraping |
@@ -50,17 +50,17 @@ enquete_satisfaction      958 lignes  12 colonnes   1295 manquants
 Les valeurs manquantes sont **voulues** : un code promo absent signifie « pas de promotion » (30 652 commandes sur 36 395), et l'enquête a des questions sans réponse (le conseil ne concerne que la boutique, certains clients restent anonymes, beaucoup ne laissent pas de commentaire).
 
 | Jeu | Contenu | Nature | Chapitres |
-|---|---|---|---|
+|--------------------|---------------------------------|-----------|----------|
 | `clients.csv` | 6 000 clients : ville, canal d'acquisition, carte de fidélité | simulé | tous |
-| `produits.csv` | 120 produits : catégorie, prix de vente, coût d'achat, fournisseur | simulé | 1 à 4 |
-| `commandes.csv` | 36 395 commandes (2023-2025) : date, heure, client, canal, livraison, code promo | simulé | 1 à 4 |
-| `lignes_commande.csv` | 83 905 lignes : produit, quantité, prix unitaire, remise, montant | simulé | 1 à 4 |
-| `retours.csv` | 5 002 retours : ligne, date, motif, montant remboursé | simulé | 3, 4, projet |
-| `jours_exploitation.csv` | 1 096 jours : commandes, chiffre d'affaires, météo, promotion, publicité | simulé | 1, 2, 4 |
-| `enquete_satisfaction.csv` | 958 réponses d'une enquête de satisfaction | simulé | 1, 5, projet |
+| `produits.csv` | 120 produits : catégorie, prix de vente, coût d'achat, fournisseur | simulé | tous |
+| `commandes.csv` | 36 395 commandes (2023-2025) : date, heure, client, canal, livraison, code promo | simulé | tous |
+| `lignes_commande.csv` | 83 905 lignes : produit, quantité, prix unitaire, remise, montant | simulé | tous |
+| `retours.csv` | 5 002 retours : ligne, date, motif, montant remboursé | simulé | 1, 3, 4, 5, projet |
+| `jours_exploitation.csv` | 1 096 jours : commandes, chiffre d'affaires, météo, promotion, publicité | simulé | 1, 3, 4 |
+| `enquete_satisfaction.csv` | 958 réponses d'une enquête de satisfaction | simulé | 5, projet |
 | `ventes_2025.xlsx` | classeur Excel de 2025 : feuilles `Lignes`, `Produits`, `Clients` | simulé | 2 |
 | `export_caisse_brut.csv` | export de caisse désordonné (une semaine, boutique) | simulé | 2, 4, projet |
-| `boutique.db` | base SQLite contenant les six premières tables | simulé | 3, 4 |
+| `boutique.db` | base SQLite contenant les six premières tables | simulé | 2, 3, projet |
 
 ### Les clients et les produits
 
@@ -78,11 +78,11 @@ La table `clients` décrit les 6 000 clients de la boutique ; la table `produits
 
 | Colonne | Signification |
 |---|---|
-| `id_produit`, `nom_produit` | identifiant et nom (« Bougie classique », « Plaid nordique »…) |
+| `id_produit`, `nom_produit` | identifiant et nom (« Bougie nordique », « Plaid nordique »…) |
 | `categorie` | `Cuisine`, `Maison`, `Décoration`, `Papeterie`, `Jardin`, `Bien-être` (20 produits chacune) |
-| `prix_vente`, `cout_achat` | prix de vente TTC et coût d'achat, en \$ |
+| `prix_vente`, `cout_achat` | prix de vente TTC et coût d'achat, en \$ (prix du catalogue 2023-2024 ; les lignes de 2025 sont facturées 3 % plus cher) |
 | `fournisseur` | un des huit fournisseurs (« Fournisseur A » à « Fournisseur H ») |
-| `date_lancement` | date de mise au catalogue |
+| `date_lancement` | date de mise au catalogue ; non utilisée dans ce volume : 1 831 lignes de commande lui sont antérieures, le genre d'incohérence qu'un contrôle des données doit repérer (volume II) |
 
 ```python hide-code
 cli["date_inscription"] = pd.to_datetime(cli["date_inscription"])
@@ -104,7 +104,7 @@ produits : prix de 2.9 à 152.9 $ | marge moyenne 0.478 | de 0.352 à 0.6
   prix moyen par catégorie : {'Bien-être': 27.5, 'Cuisine': 34.8, 'Décoration': 38.0, 'Jardin': 51.8, 'Maison': 51.8, 'Papeterie': 11.4}
 ```
 
-Les deux tiers des clients (4 000 sur 6 000) étaient déjà inscrits au 1er janvier 2023 ; les 2 000 autres se sont inscrits pendant la période. L'âge moyen est d'environ 43 ans, et la ville la plus fréquente, la Ville A, regroupe 14 % des clients. Près de la moitié (49 %) sont arrivés par la boutique, 39 % par le Site, 12 % par les réseaux. Un client sur trois (35 %) a la carte de fidélité. La marge moyenne des produits est de 48 % du prix de vente (de 35 % à 60 %), et le prix va de 2,90 \$ à 152,90 \$ : les catégories `Jardin` et `Maison` contiennent les articles les plus chers (prix moyen de 51,80 \$ chacune, contre 11,40 \$ en papeterie).
+Les deux tiers des clients (4 000 sur 6 000) étaient déjà inscrits au 1er janvier 2023 ; les 2 000 autres se sont inscrits pendant la période. L'âge moyen est d'environ 43 ans, et la ville la plus fréquente, la Ville A, regroupe 14 % des clients. Près de la moitié (49 %) sont arrivés par la boutique, 39 % par le Site, 12 % par les réseaux. Un client sur trois (35 %) a la carte de fidélité. La marge moyenne des produits est de 48 % du prix de vente TTC (de 35 % à 60 %) ; elle est plus faible une fois la taxe retirée (section 1.5). Quant au prix, il va de 2,90 \$ à 152,90 \$ : les catégories `Jardin` et `Maison` contiennent les articles les plus chers (prix moyen de 51,80 \$ chacune, contre 11,40 \$ en papeterie).
 
 ### Les commandes, les lignes et les retours
 
@@ -144,7 +144,7 @@ retours par canal (part des lignes) : {'Boutique': 0.031, 'Réseaux': 0.067, 'Si
   remboursé : 221010.01 | chiffre d'affaires : 3653157.28
 ```
 
-Les commandes s'étalent du 1er janvier 2023 au 31 décembre 2025. Elles sont réparties entre la boutique (16 975), le Site (15 463) et les réseaux (3 957). Un panier compte en moyenne 2,3 lignes (jusqu'à 8), et la quantité vaut presque toujours 1 (85 % des lignes). Les remises existent sur 16 % des lignes. Les **retours** concernent 3,1 % des lignes de la boutique, 6,7 % de celles des réseaux et 9,0 % de celles du Site ; les motifs les plus fréquents sont le « mauvais choix » (31 %) et le « changement d'avis » (30 %), loin devant le défaut du produit (18 %). Le total remboursé (221 010 \$) représente un peu plus de 6 % du chiffre d'affaires de trois ans (3 653 157,28 \$).
+Les commandes s'étalent du 1er janvier 2023 au 31 décembre 2025. Elles sont réparties entre la boutique (16 975), le Site (15 463) et les réseaux (3 957). Un panier compte en moyenne 2,3 lignes (jusqu'à 8), et la quantité vaut presque toujours 1 (85 % des lignes). Les remises existent sur 16 % des lignes ; elles viennent des codes promo : 20 % avec `SOLDES` (périodes de promotion), 10 % avec `BIENVENUE` (commandes passées dans les 30 jours qui suivent l'inscription, la première ou une autre), 5 % avec `FIDELITE` (clients qui ont la carte). Les **retours** concernent 3,1 % des lignes de la boutique, 6,7 % de celles des réseaux et 9,0 % de celles du Site ; les motifs les plus fréquents sont le « mauvais choix » (31 %) et le « changement d'avis » (30 %), loin devant le défaut du produit (18 %). Le total remboursé (221 010 \$) représente un peu plus de 6 % du chiffre d'affaires de trois ans (3 653 157,28 \$).
 
 ### Les jours d'exploitation
 
@@ -156,7 +156,7 @@ La table `jours_exploitation` résume chaque jour : le nombre de commandes et le
 | `nb_commandes`, `chiffre_affaires` | commandes et chiffre d'affaires du jour (\$) |
 | `temperature_moy`, `pluie_mm` | température moyenne (°C) et pluie (mm) |
 | `promo_active` | 1 les jours de soldes ou de « Vendredi noir » (153 jours en tout) |
-| `depense_pub` | dépense publicitaire quotidienne moyenne (\$) |
+| `depense_pub` | dépense publicitaire du jour (\$) |
 
 ```python hide-code
 jour["mois"] = jour["date"].str[5:7].astype(int)
@@ -181,7 +181,7 @@ Le chiffre d'affaires moyen d'un jour passe de 2 488 \$ en janvier à 5 357 \$ e
 
 ### L'enquête de satisfaction
 
-L'enquête a été envoyée en fin d'année 2025 aux clients qui avaient commandé dans l'année : 3 875 invitations et 958 réponses (soit 24,7 %). Chaque ligne est une réponse.
+L'enquête a été envoyée à tous les clients qui avaient commandé en 2025, après leur dernière commande de l'année : 3 875 invitations et 958 réponses dans le fichier, soit 931 réponses distinctes une fois les doublons retirés (un taux de réponse de 24,0 %). Chaque ligne est une réponse.
 
 | Colonne | Signification |
 |---|---|
@@ -215,14 +215,14 @@ réponses : 958 | invitations (clients ayant commandé en 2025) : 3875
   taux de réponse selon que la dernière commande date d'octobre-décembre : {False: 0.167, True: 0.205}
 ```
 
-Les trois quarts des clients ne répondent pas, et ceux qui répondent **ne ressemblent pas** à ceux qui ne répondent pas : les clients avec carte répondent davantage (21 % contre 18 %), de même que ceux dont la dernière commande est récente (21 % contre 17 %). Le fichier contient aussi des **doublons** (27 réponses identiques en tout), des réponses « 5-5-5 » remplies en quelques secondes, et un cinquième de réponses anonymes. Ces défauts sont **programmés** : ils servent à apprendre à se méfier d'une enquête (sections 1.3 et 5.3).
+Les trois quarts des clients ne répondent pas, et ceux qui répondent **ne ressemblent pas** à ceux qui ne répondent pas : les clients avec carte répondent davantage (21 % contre 18 %), de même que ceux dont la dernière commande est récente (21 % contre 17 %). Ces taux ne comptent que les réponses identifiées, puisqu'une réponse anonyme ne se rattache à aucun client : ils sont donc tous un peu sous-estimés. Le fichier contient aussi des **doublons** (27 réponses identiques en tout), des réponses « 5-5-5 » remplies en quelques secondes, et un cinquième de réponses anonymes. Ces défauts sont **programmés** : ils servent à apprendre à se méfier d'une enquête (sections 1.3 et 5.3).
 
 ### Les fichiers « de bureau » : un classeur et un export de caisse
 
 Deux fichiers imitent ce que l'on reçoit dans la vraie vie.
 
 - **`ventes_2025.xlsx`** est un classeur Excel de l'année 2025 avec trois feuilles : `Lignes` (une ligne de commande par ligne du tableau, avec la date, le client, le canal, le produit, la catégorie, la quantité, le prix, la remise et le montant), `Produits` (le catalogue) et `Clients`. Il sert de base au chapitre 2.
-- **`export_caisse_brut.csv`** est un export de la caisse de la boutique pour la semaine du 3 au 9 novembre 2025, **volontairement désordonné** : deux lignes de titre, séparateur point-virgule, virgule décimale, dates `jj/mm/aaaa`, encodage Windows (`cp1252`), un en-tête répété à chaque « page », quelques montants absents, des majuscules incohérentes et une ligne de total en bas. Il servira à apprendre à lire un fichier tel qu'il arrive (chapitres 2 et 4, puis le projet).
+- **`export_caisse_brut.csv`** est un export de la caisse de la boutique pour la semaine du 3 au 9 novembre 2025, **volontairement désordonné** : deux lignes de titre et une ligne vide, séparateur point-virgule, virgule décimale, dates `jj/mm/aaaa`, encodage Windows (`cp1252`), un en-tête répété à chaque « page », quelques montants absents, des majuscules incohérentes et une ligne de total en bas. Il servira à apprendre à lire un fichier tel qu'il arrive (chapitres 2 et 4, puis le projet).
 
 ```python hide-code
 xl = pd.read_excel("donnees/ventes_2025.xlsx", sheet_name=None)
@@ -278,7 +278,7 @@ lien((2.9, 3.7), (3.6, 3.7)); etiquette(3.25, 3.85, "1—n")
 lien((6.3, 3.7), (7.1, 3.7)); etiquette(6.7, 3.85, "1—n")
 lien((8.45, 2.9), (8.45, 1.75)); etiquette(8.7, 2.3, "n—1", ha="left")
 lien((7.6, 2.9), (5.0, 1.75)); etiquette(6.0, 2.55, "1—0..1")
-ax.text(1.55, 2.3, "(résume l'activité de\nchaque date)", ha="center", fontsize=7.6, color=style.MUET, style="italic")
+ax.text(1.55, 1.88, "(résume l'activité de\nchaque date)", ha="center", fontsize=7.6, color=style.MUET, style="italic")
 style.save(fig, "ch00-schema-base.png")
 ```
 <!--sortie-->
@@ -304,7 +304,7 @@ index  : ['idx_cmd_client', 'idx_cmd_date', 'idx_lig_cmd', 'idx_lig_prod']
 lignes : {'clients': 6000, 'produits': 120, 'commandes': 36395, 'lignes_commande': 83905, 'retours': 5002, 'jours_exploitation': 1096}
 ```
 
-Les quatre **index** accélèrent les recherches par client, par date et par commande (section 3.5).
+Les quatre **index** accélèrent les recherches par client, par date, par commande et par produit (section 3.5).
 
 ### La vérité programmée
 
@@ -312,16 +312,16 @@ Le script qui fabrique les données y a inscrit des mécanismes connus. Les voic
 
 | Ce qui est programmé | Ce que l'on observe | Où on le retrouve |
 |---|---|---|
-| tendance de +6 % par an | 11 418 commandes en 2023, 12 946 en 2025 (+13,4 %) | 1.1, 1.5 |
-| saison (creux de janvier-février et d'été, pic de novembre-décembre) | CA moyen par jour de 2 488 \$ en janvier, 5 357 \$ en décembre | 1.1, 2.2 |
-| jour de la semaine (samedi +40 %, dimanche −35 %) | 4 634 \$ le samedi, 2 192 \$ le dimanche | 1.1 |
+| tendance de +6 % par an | 11 418 commandes en 2023, 12 946 en 2025 (+13,4 %) | 1.5 |
+| saison (creux de janvier-février et d'été, pic de novembre-décembre) | CA moyen par jour de 2 488 \$ en janvier, 5 357 \$ en décembre | 1.5, 2.2 |
+| jour de la semaine (samedi +40 %, dimanche −35 %) | 4 634 \$ le samedi, 2 192 \$ le dimanche | 3.1 |
 | part du Site : de 35 % à 48 % en trois ans | 37,4 % en 2023, 46,9 % en 2025 | introduction, 1.5 |
-| retours : Site 9 %, réseaux 7 %, boutique 3 % | 9,0 %, 6,7 %, 3,1 % | 3.1, 4.3 |
+| retours : Site 9 %, réseaux 7 %, boutique 3 % | 9,0 %, 6,7 %, 3,1 % | 1.2, 3.4, 4.3 |
 | dépense publicitaire liée à la saison, avec un vrai effet faible | corrélation de 0,42 avec le chiffre d'affaires | 1.4 |
 | promotions : +18 % de commandes les jours de promotion | masqué par la saison et la remise (corrélation brute de −0,01 avec le CA) | 1.4, volume III |
-| enquête : biais de réponse, doublons, réponses anonymes, « 5-5-5 » | 24,7 % de réponses, 27 doublons, 20 % d'anonymes | 1.3, 5.3 |
+| enquête : biais de réponse, doublons, réponses anonymes, « 5-5-5 » | 24,0 % de réponses distinctes, 27 doublons, 20 % d'anonymes | 1.3, 5.3 |
 
-Un exemple de piège : la corrélation brute entre jour de promotion et chiffre d'affaires est **quasi nulle** (−0,01), alors que la promotion augmente bien les commandes de 18 %. Les promotions tombent en hiver et en été, saisons où les ventes sont plus faibles, et la remise réduit le montant de chaque commande : les effets se masquent. C'est exactement le genre de situation dont l'analyste doit se méfier, et nous la retrouverons au chapitre 1 et au volume III.
+Un exemple de piège : la corrélation brute entre jour de promotion et chiffre d'affaires est **quasi nulle** (−0,01), alors que la promotion augmente bien les commandes de 18 %. La plupart des jours de promotion tombent en janvier et en début d'été, périodes où les ventes sont plus faibles (les neuf jours de fin novembre font exception), et la remise réduit le montant des commandes qui en profitent : les effets se masquent. C'est exactement le genre de situation dont l'analyste doit se méfier, et nous la retrouverons au chapitre 1 et au volume III.
 
 ## L'environnement de travail
 
@@ -352,7 +352,7 @@ Une précision d'honnêteté. **Excel n'est pas installé** sur la machine qui a
 
 - les **copies d'écran** sont des **maquettes dessinées** avec matplotlib, pas des captures d'Excel ;
 - les noms de menus et de fonctions varient avec la **version** et la **langue** d'Excel : nous écrivons les formules avec les noms français (`SOMME.SI.ENS`), les noms anglais figurant dans un tableau de correspondance ; à vérifier dans votre version ;
-- ce qui n'est pas exécutable ici (tableaux croisés dynamiques réels, Power Query, Power Pivot, macros, Google Sheets, Looker Studio) est signalé **« non exécuté »**, avec un équivalent calculé quand c'est possible.
+- ce qui n'est pas exécutable ici (tableaux croisés dynamiques réels, Power Query, Power Pivot, macros, Google Sheets, Data Studio) est signalé **« non exécuté »**, avec un équivalent calculé quand c'est possible.
 
 ### Régénérer les données et refaire les calculs
 

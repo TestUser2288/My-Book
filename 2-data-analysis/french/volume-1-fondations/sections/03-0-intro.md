@@ -43,7 +43,7 @@ Deux sections facultatives prolongent ce parcours : **➕ 3.5 SQL avancé** (sou
 Les requêtes de ce chapitre sont **réellement exécutées** : les tableaux que vous verrez sous chaque bloc sont les résultats produits par SQLite (version 3.46) au moment où le livre a été fabriqué, pas des résultats imaginés. Deux précautions de lecture :
 
 - le chapitre travaille sur une **copie jetable** de la base, ce qui nous autorise à créer des index ou des vues sans rien abîmer ;
-- le SQL est un langage normalisé, mais **chaque produit a son dialecte**. Ce que vous lirez ici est du SQL courant, qui fonctionne tel quel sur la plupart des bases ; ce qui est propre à SQLite est signalé, et la section 3.6 dresse la liste des différences.
+- le SQL est un langage normalisé, mais **chaque produit a son dialecte**. Ce que vous lirez ici est du SQL courant, dont l'essentiel fonctionne tel quel sur la plupart des bases ; ce qui est propre à SQLite est signalé, et la section 3.6 dresse la liste des différences.
 
 > 🧭 **En pratique : lire les résultats avec un œil d'analyste.** Après chaque requête, posez-vous toujours trois questions : *combien de lignes attendais-je ? quelle est la signification d'une ligne du résultat ? ce chiffre est-il plausible ?* Le chapitre vous y entraîne en comparant systématiquement les résultats à des ordres de grandeur connus (36 395 commandes, un chiffre d'affaires annuel de l'ordre du million de dollars…) et, quand c'est possible, à un second outil.
 

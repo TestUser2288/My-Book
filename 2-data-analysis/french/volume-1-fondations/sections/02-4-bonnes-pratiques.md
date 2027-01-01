@@ -43,7 +43,7 @@ extra = {"Hyp": [["", "valeur"], ["CA 2025", ca], ["volume", 0.05], ["prix", 0.0
 res = O.evaluer(F, {"Lignes": L, "Dup": dup}, extra=extra)
 ```
 
-### 2.4.1 Une structure en trois étages
+### 2.4.1 Une structure en étages
 
 La règle d'or est de **séparer ce qui entre, ce qui se calcule et ce qui se montre**. Un bon classeur comporte au moins quatre types de feuilles :
 
@@ -69,7 +69,7 @@ Les outils d'analyse (tableaux croisés, Power Query, pandas, SQL) attendent des
 5. **une information par cellule** (pas de « Boutique / Ville A » dans la même cellule) ;
 6. **des catégories écrites toujours de la même façon** (une liste de valeurs autorisées).
 
-Comparons deux manières de présenter les mêmes ventes. À gauche, la présentation « pour être lue », qu'un humain aime ; à droite, la présentation « pour être analysée ».
+Comparons deux manières de présenter les mêmes ventes. D'abord la présentation « pour être lue », qu'un humain aime ; ensuite la présentation « pour être analysée ».
 
 ```python hide
 mois_fr = ["Janvier", "Février", "Mars", "Avril"]
@@ -81,7 +81,7 @@ for m in (1, 2, 3):
     mal.append([mois_fr[m - 1], round(c), round(h), round(c + h)])
 mal.append(["Sous-total T1", round(tot_t1[0]), round(tot_t1[1]), round(sum(tot_t1))])
 mal.append(["Avril", round(float(mp.loc[4, "Cuisine"])), round(float(mp.loc[4, "Maison"])), round(float(mp.loc[4, "Cuisine"] + mp.loc[4, "Maison"]))])
-O.maquette("figures/ch02-mal-range.png", mal, lettres=["A", "B", "C", "D"], largeurs=[22, 10, 10, 10], active="A1", onglets=("Synthèse",), surligne=["A4:D4"], formule="Ventes 2025 - Cuisine et Maison (en $)")
+O.maquette("figures/ch02-mal-range.png", mal, lettres=["A", "B", "C", "D"], largeurs=[22, 10, 10, 10], active="A1", onglets=("Synthèse",), surligne=["A3:D3"], formule="Ventes 2025 - Cuisine et Maison (en $)")
 v = L.head(7)[["date_commande", "categorie", "canal", "montant"]]
 bien = [["date", "categorie", "canal", "montant"]] + [[r.date_commande, r.categorie, r.canal, float(r.montant)] for r in v.itertuples(index=False)]
 O.maquette("figures/ch02-bien-range.png", bien, lettres=["A", "B", "C", "D"], largeurs=[12, 12, 10, 10], active="A2", onglets=("Données",), surligne=["A1:D1"])
@@ -129,11 +129,11 @@ Avec ces hypothèses, la marge passe de **639 810,88 \$** à **699 147,47 \$** (
 
 On ne corrige bien que ce que l'on voit. Trois outils d'Excel aident à **rendre les erreurs visibles** :
 
-- la **validation de données** (*Données → Validation*) restreint ce qu'une cellule accepte : une liste de valeurs (les trois canaux), un nombre entre deux bornes, une date dans la période. Une saisie `Sit` au lieu de `Site` est refusée à l'entrée plutôt que détectée dans un total faux ;
+- la **validation de données** (*Données → Validation*) restreint ce qu'une cellule accepte : une liste de valeurs (les trois canaux), un nombre entre deux bornes, une date dans la période. Une saisie `Sit` au lieu de `Site` est refusée à l'entrée plutôt que détectée dans un total faux. Attention : la validation contrôle la saisie, pas le collage ; des valeurs collées sur ces cellules passent sans contrôle ;
 - la **mise en forme conditionnelle** colore les cellules qui remplissent une condition (valeurs négatives, doublons, écarts supérieurs à un seuil) ;
 - une **feuille de contrôles** réunit des formules qui répondent à la question « ce classeur est-il intact ? ».
 
-Voici notre feuille de contrôles, calculée par LibreOffice sur les données de la gérante, puis sur une copie où **500 lignes sont comptées deux fois** (un accident de copier-coller, l'erreur de la section 2.2.5). Les contrôles sont : nombre de lignes, nombre de doublons (lignes moins valeurs distinctes de l'identifiant), cellules vides dans une colonne clé, plage de dates, montants négatifs, total, et un verdict qui compare le nombre de lignes et le total à leurs **valeurs attendues**.
+Voici notre feuille de contrôles, calculée par LibreOffice sur les données de la gérante, puis sur une copie où **500 lignes sont comptées deux fois** (un accident de copier-coller, l'erreur de la section 2.2.5). Les contrôles sont : nombre de lignes, nombre de doublons (lignes moins valeurs distinctes de l'identifiant), cellules vides dans une colonne clé, plage de dates, montants négatifs ou nuls, total, et un verdict qui compare le nombre de lignes et le total à leurs **valeurs attendues**.
 
 ```python hide-code
 lignes_c = [("lignes", "nombre de lignes"), ("doublons", "doublons d'identifiant"), ("vides_canal", "canaux vides"), ("dmin", "date minimale"), ("dmax", "date maximale"),
@@ -155,15 +155,15 @@ total des montants              1 324 763,72        1 345 630,05
 verdict                                   OK               ÉCART
 ```
 
-Le classeur sain passe tous les contrôles (29 827 lignes, aucun doublon, aucune valeur manquante, dates du 01/01/2025 au 31/12/2025, aucun montant négatif, verdict **OK**). La copie abîmée est détectée immédiatement : 30 327 lignes, **500 doublons**, un total de 1 345 630,05 \$ au lieu de 1 324 763,72 \$, et un verdict **ÉCART**. **Les valeurs attendues** (29 827 lignes, 1 324 763,72 \$) viennent d'une **autre source** que le classeur (par exemple la compta, ou la base de données) : c'est ce qui rend le contrôle utile, car un contrôle qui compare le classeur à lui-même ne prouve rien.
+Le classeur sain passe tous les contrôles (29 827 lignes, aucun doublon, aucun canal manquant, dates du 01/01/2025 au 31/12/2025, aucun montant négatif, verdict **OK**). La copie abîmée est détectée immédiatement : 30 327 lignes, **500 doublons**, un total de 1 345 630,05 \$ au lieu de 1 324 763,72 \$, et un verdict **ÉCART**. **Les valeurs attendues** (29 827 lignes, 1 324 763,72 \$) viennent d'une **autre source** que le classeur (par exemple la compta, ou la base de données) : c'est ce qui rend le contrôle utile, car un contrôle qui compare le classeur à lui-même ne prouve rien.
 
 ### 2.4.5 Les erreurs de tableur que tout le monde commet
 
 Les erreurs spectaculaires de tableur ont des **mécanismes** simples et récurrents. Les reconnaître vaut mieux que mémoriser des anecdotes.
 
-**1. La conversion automatique.** Excel interprète ce que l'on saisit ou importe : `1-2` devient une date, `007` devient 7, un nom qui ressemble à une date devient une date. Les chercheurs en génétique en ont fait l'amère expérience : des noms de gènes comme `SEPT2` ou `MARCH1` étaient convertis en dates dans des listes publiées, au point que les organismes de nomenclature ont fini par **renommer** des gènes (à vérifier, mais le cas est documenté). Pour éviter la conversion, importez en **texte** (Power Query, section 2.3) ou mettez la colonne au format texte **avant** de coller.
+**1. La conversion automatique.** Excel interprète ce que l'on saisit ou importe : `1-2` devient une date, `007` devient 7, un nom qui ressemble à une date devient une date. Les chercheurs en génétique en ont fait l'amère expérience : des noms de gènes comme `SEPT2` ou `MARCH1` étaient convertis en dates dans des listes publiées, au point que le comité de nomenclature a fini par **renommer** ces gènes (ils s'appellent aujourd'hui `SEPTIN2` et `MARCHF1`). Pour éviter la conversion, importez en **texte** (Power Query, section 2.3) ou mettez la colonne au format texte **avant** de coller ; les versions récentes d'Excel permettent aussi de désactiver certaines conversions (*Fichier → Options → Données*).
 
-**2. L'arrondi et la précision.** Un tableur affiche un nombre arrondi mais calcule avec le nombre complet, et inversement. Deux illustrations sur nos données :
+**2. L'arrondi et la précision.** Un tableur affiche un nombre arrondi mais calcule avec le nombre complet. Illustrations sur nos données et sur quelques nombres célèbres :
 
 ```python hide-code
 print("somme des montants arrondis au dixième, 29 premières lignes :", O.fr(res["somme_arrondis"]), "| arrondi de la somme :", O.fr(res["arrondi_somme"]))
@@ -185,9 +185,9 @@ ARRONDI(2,675 ; 2) dans le tableur : 2,68 | round(2.675, 2) en Python : 2.67
 
 Pour des montants, la règle est de **choisir où l'on arrondit** (à la ligne ? au total ?) et de s'y tenir : un écart de quelques centimes entre deux documents est presque toujours une affaire d'arrondi, pas d'erreur de calcul.
 
-**3. La plage oubliée.** `=SOMME(M2:M29028)` oublie les 800 dernières lignes (33 638,83 \$ de moins, section 2.1.4). Un grand article d'économie très cité a, dit-on, subi une erreur de ce type (une plage qui omettait quelques pays) ; le détail est à vérifier, le mécanisme est certain. Contre cela : tableaux structurés, contrôle de total.
+**3. La plage oubliée.** `=SOMME(M2:M29028)` oublie les 800 dernières lignes (33 638,83 \$ de moins, section 2.1.4). Un article d'économie très cité a subi une erreur de ce type, révélée en 2013 : une moyenne dont la plage omettait cinq pays. Contre cela : tableaux structurés, contrôle de total.
 
-**4. Les limites du format.** Un fichier `.xlsx` est limité à **1 048 576 lignes** et 16 384 colonnes ; l'ancien format `.xls` s'arrêtait à **65 536 lignes**. Un service de santé publique a, en 2020, perdu plusieurs milliers de cas déclarés parce qu'un fichier de résultats était enregistré dans l'ancien format (à vérifier : l'incident est largement rapporté). Des données au-delà du million de lignes **n'ont rien à faire dans un tableur** : base de données, SQL, Python.
+**4. Les limites du format.** Un fichier `.xlsx` est limité à **1 048 576 lignes** et 16 384 colonnes ; l'ancien format `.xls` s'arrêtait à **65 536 lignes**. En 2020, un service de santé publique a perdu la trace, pendant plusieurs jours, de près de 16 000 cas déclarés, parce qu'un fichier de résultats était enregistré dans l'ancien format (selon des comptes rendus largement publiés). Des données au-delà du million de lignes **n'ont rien à faire dans un tableur** : base de données, SQL, Python.
 
 **5. Les liens et les valeurs figées.** Un classeur qui lit un autre classeur par un lien externe affiche l'ancienne valeur si le fichier source a bougé ; un « copier / collage spécial valeurs » fige un chiffre qui ne se mettra plus jamais à jour. Les deux sont légitimes, **à condition de les documenter**.
 
@@ -197,7 +197,7 @@ Pour des montants, la règle est de **choisir où l'on arrondit** (à la ligne ?
 
 **Nommer et versionner.** Un fichier s'appelle `ventes_2025_v03_2025-12-31.xlsx` plutôt que `ventes_final_vraiment_final.xlsx` : un numéro de version, une date ISO (année-mois-jour, qui se range correctement par ordre alphabétique). Si le classeur est partagé dans un espace en ligne, l'**historique des versions** permet de revenir en arrière ; si le travail est important, un **journal des modifications** (une feuille de plus) note qui a changé quoi.
 
-**Protéger.** La protection d'une feuille ou de cellules verrouille les formules et laisse libres les cellules de saisie : c'est un **garde-fou contre les fausses manœuvres**, pas une mesure de sécurité (les mots de passe de protection d'un classeur sont faciles à contourner). Pour des données confidentielles, le contrôle d'accès se fait au niveau du **dossier ou du fichier**, pas de la feuille. Les classeurs qui contiennent des **données personnelles** (noms, adresses, téléphones de clients) sont soumis à des règles de confidentialité, et circulent mal par courrier électronique : le volume II y consacre un chapitre complémentaire.
+**Protéger.** La protection d'une feuille ou de cellules verrouille les formules et laisse libres les cellules de saisie : c'est un **garde-fou contre les fausses manœuvres**, pas une mesure de sécurité (les mots de passe qui protègent une feuille sont faciles à contourner). Pour des données confidentielles, le contrôle d'accès se fait au niveau du **dossier ou du fichier**, pas de la feuille. Les classeurs qui contiennent des **données personnelles** (noms, adresses, téléphones de clients) sont soumis à des règles de confidentialité, et circulent mal par courrier électronique : le volume II y consacre un chapitre complémentaire.
 
 **Partager.** Pour diffuser un chiffre, mieux vaut un **PDF** ou une feuille de présentation en lecture seule que le classeur de travail ; pour échanger des données, un **CSV** (simple, universel) plutôt qu'un classeur plein de formules et de liens.
 

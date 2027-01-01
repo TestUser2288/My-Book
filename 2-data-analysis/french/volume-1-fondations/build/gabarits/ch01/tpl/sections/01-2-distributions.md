@@ -1,6 +1,6 @@
 ## 1.2 Distributions et courbe normale
 
-Dire qu'un panier moyen est de 100 \$ ne dit pas **quelle proportion** de clients dépense plus de 200 \$. Pour répondre à ce genre de question, il faut connaître la **forme** de la répartition des valeurs, c'est-à-dire une **distribution**. Cette section présente les quelques distributions qui suffisent à décrire la plupart des phénomènes que l'on rencontre en entreprise : des **comptages** (retours, commandes), des **mesures** (âges) et des **montants**. Elle apprend aussi à reconnaître quand aucune de ces lois ne convient, ce qui arrive plus souvent qu'on ne le croit.
+Dire qu'un panier moyen est de 100 \$ ne dit pas **quelle proportion** des commandes dépasse 200 \$. Pour répondre à ce genre de question, il faut connaître la **forme** de la répartition des valeurs, c'est-à-dire une **distribution**. Cette section présente les quelques distributions qui suffisent à décrire la plupart des phénomènes que l'on rencontre en entreprise : des **comptages** (retours, commandes), des **mesures** (âges) et des **montants**. Elle apprend aussi à reconnaître quand aucune de ces lois ne convient, ce qui arrive plus souvent qu'on ne le croit.
 
 ### 1.2.1 Qu'est-ce qu'une distribution ?
 
@@ -38,7 +38,7 @@ print("P(0 retour) :", round(binom.pmf(0, 50, 0.0898), 4))
 print("P(10 retours ou plus) :", round(binom.sf(9, 50, 0.0898), 4))      # sf(9) = P(K > 9)
 ```
 
-Pour **vérifier** que le modèle décrit bien les données, on tire 20 000 fois 50 lignes du Site au hasard dans les données réelles et l'on compte les retours. La figure de gauche ci-dessous compare les fréquences observées aux probabilités de la loi : elles se superposent presque parfaitement. La fréquence observée de « 10 retours ou plus » est de {{emp_10:.2f}} % pour {{theo_10:.2f}} % attendus.
+Pour **vérifier** que le modèle décrit bien les données, on tire 20 000 fois 50 lignes du Site au hasard dans les données de la boutique et l'on compte les retours. La figure de gauche ci-dessous compare les fréquences observées aux probabilités de la loi : elles se superposent presque parfaitement. La fréquence observée de « 10 retours ou plus » est de {{emp_10:.2f}} % pour {{theo_10:.2f}} % attendus.
 
 ```python hide
 p_site = ls.loc["Site", "r"] / ls.loc["Site", "n"]
@@ -56,13 +56,13 @@ assert abs(p_site - 0.0898) < 5e-5 and abs(50 * p_site - 4.49) < 0.01
 assert abs((tirages >= 10).mean() - stats.binom.sf(9, 50, p_site)) < 0.004
 ```
 
-#### La loi de Poisson : combien d'articles de plus dans un panier ?
+#### La loi de Poisson : combien de lignes de plus dans une commande ?
 
 Quand on **compte des événements dans un intervalle** (une journée, une commande, une heure) et que ces événements surviennent **indépendamment** et à un rythme moyen constant $\lambda$, on obtient la loi de **Poisson** :
 
 $$P(N=k)=e^{-\lambda}\,\frac{\lambda^k}{k!},\qquad E(N)=\text{Var}(N)=\lambda.$$
 
-Sa signature est que **la variance est égale à la moyenne**. Vérifions sur un cas simple : le nombre d'articles **en plus du premier** dans une commande (nombre de lignes moins un). Sa moyenne vaut {{lam_lignes:.2f}} et sa variance {{var_lignes:.2f}} : deux nombres voisins, ce qui est bon signe. À la main, avec $\lambda=1{,}3$ : $P(N=0)=e^{-1{,}3}\approx0{,}273$, $P(N=1)=1{,}3\,e^{-1{,}3}\approx0{,}354$, $P(N=2)=\frac{1{,}3^2}{2}e^{-1{,}3}\approx0{,}230$. La figure de droite compare fréquences observées et loi de Poisson : l'accord est excellent.
+Sa signature est que **la variance est égale à la moyenne**. Vérifions sur un cas simple : le nombre de lignes **en plus de la première** dans une commande (nombre de lignes moins un). Sa moyenne vaut {{lam_lignes:.2f}} et sa variance {{var_lignes:.2f}} : deux nombres voisins, ce qui est bon signe. À la main, avec $\lambda=1{,}3$ : $P(N=0)=e^{-1{,}3}\approx0{,}273$, $P(N=1)=1{,}3\,e^{-1{,}3}\approx0{,}354$, $P(N=2)=\frac{1{,}3^2}{2}e^{-1{,}3}\approx0{,}230$. La figure de droite compare fréquences observées et loi de Poisson : l'accord est excellent.
 
 ```python hide
 nl = lig.groupby("id_commande").size()
@@ -84,16 +84,16 @@ ax = axs[1]
 ax.bar(kk, emp_p * 100, color=BLEU, alpha=0.75, width=0.8, label="observé (toutes les commandes)")
 ax.plot(kk, theo_p * 100, "o", color=ORANGE, ms=5, label=f"loi de Poisson (λ = {lam:.2f})".replace(".", ","))
 ax.set_ylim(0, 44)
-ax.set_xlabel("articles en plus du premier dans une commande"); ax.set_ylabel("fréquence (%)"); ax.set_title("Poisson : les articles supplémentaires")
+ax.set_xlabel("lignes en plus de la première dans une commande"); ax.set_ylabel("fréquence (%)"); ax.set_title("Poisson : les lignes supplémentaires")
 ax.legend(fontsize=8, loc="upper right")
 style.save(fig, "ch01-comptage.png")
 ```
 
-![Deux lois de comptage face aux données de la boutique. À gauche : le nombre de retours dans un lot de 50 lignes du Site (barres bleues : 20 000 tirages dans les données ; points orange : loi binomiale). À droite : le nombre d'articles supplémentaires dans une commande (barres : fréquences observées ; points : loi de Poisson de même moyenne).](figures/ch01-comptage.png)
+![Deux lois de comptage face aux données de la boutique. À gauche : le nombre de retours dans un lot de 50 lignes du Site (barres bleues : 20 000 tirages dans les données ; points orange : loi binomiale). À droite : le nombre de lignes supplémentaires dans une commande (barres : fréquences observées ; points : loi de Poisson de même moyenne).](figures/ch01-comptage.png)
 
 #### Quand la loi de Poisson ne convient plus
 
-Appliquons maintenant la même loi à une quantité voisine, le **nombre de commandes par jour**. La moyenne est de {{moy_jour:.1f}} commandes, mais la variance vaut {{var_jour:.0f}} : **{{ratio_jour:.1f}} fois** la moyenne. Ce n'est plus du Poisson. La raison est que les journées ne sont pas comparables : un samedi de décembre en période de soldes n'a rien à voir avec un mardi d'août. La loi de Poisson suppose un **rythme constant** ; ici, le rythme change tous les jours, et mélanger des rythmes différents **gonfle la variance**.
+Appliquons maintenant la même loi à une quantité voisine, le **nombre de commandes par jour**. La moyenne est de {{moy_jour:.1f}} commandes, mais la variance vaut {{var_jour:.0f}} : **{{ratio_jour:.1f}} fois** la moyenne. Ce n'est plus du Poisson. La raison est que les journées ne sont pas comparables : un samedi de décembre, juste avant les fêtes, n'a rien à voir avec un mardi d'août. La loi de Poisson suppose un **rythme constant** ; ici, le rythme change tous les jours, et mélanger des rythmes différents **gonfle la variance**.
 
 Si l'on se restreint à des journées **comparables** (les mardis hors promotion de septembre et octobre, sur trois ans), le rapport variance/moyenne tombe à {{ratio_mardi:.1f}}, beaucoup plus près de 1 (il reste un peu au-dessus, car l'activité croît d'une année sur l'autre ; avec 27 journées seulement, l'estimation est elle-même bruitée). La leçon est générale : **un modèle n'est valable que dans les conditions où ses hypothèses tiennent**, et la comparaison variance/moyenne est un test rapide pour la loi de Poisson.
 
@@ -144,7 +144,7 @@ ax.set_xlim(0, 95); ax.set_xlabel("âge des clients (ans)"); ax.set_ylabel("dens
 style.save(fig, "ch01-normale.png")
 ```
 
-![L'âge des clients (histogramme, contour gris) et la courbe normale de même moyenne et de même écart-type (orange). Les trois zones bleues correspondent à ±1, ±2 et ±3 écarts-types : elles contiennent environ 68 %, 95 % et 99,7 % des valeurs.](figures/ch01-normale.png)
+![L'âge des clients (histogramme, contour gris) et la courbe normale de même moyenne et de même écart-type (orange). Les trois zones bleues correspondent à ±1, ±2 et ±3 écarts-types : sous la courbe normale, elles contiennent environ 68 %, 95 % et 99,7 % des valeurs.](figures/ch01-normale.png)
 
 #### Le score $z$ : mesurer en écarts-types
 
@@ -154,9 +154,9 @@ $$z=\frac{x-\mu}{\sigma}.$$
 
 Pour 70 ans : z = (70 − {{age_moy:.1f}}) / {{age_sd:.1f}} ≈ {{z70:.2f}}.
 
-Un score de 1,95 signifie que la cliente se situe à presque deux écarts-types **au-dessus** de la moyenne. Les tables de la loi normale (ou la fonction `LOI.NORMALE.STANDARD.N` d'Excel, avec l'option cumulative à `VRAI` : à vérifier dans votre version) donnent la probabilité d'être en dessous d'un score $z$ : pour $z=1{,}95$, **97,4 %** (c'est le **centile** de la cliente). Environ **{{th70:.1f}} %** des clients devraient donc avoir 70 ans ou plus si l'âge était exactement normal ; on en observe **{{emp70:.1f}} %**. Le score $z$ a un avantage précieux : il permet de **comparer des grandeurs d'unités différentes** (un panier de 250 \$ et un âge de 70 ans) en les ramenant à la même échelle.
+Un score de 1,95 signifie que la cliente se situe à presque deux écarts-types **au-dessus** de la moyenne. Les tables de la loi normale (ou la formule Excel `=LOI.NORMALE.STANDARD.N(1,95;VRAI)`, où `VRAI` demande la probabilité cumulée) donnent la probabilité d'être en dessous d'un score $z$ : pour $z=1{,}95$, **97,4 %** (c'est le **centile** de la cliente). Environ **{{th70:.1f}} %** des clients devraient donc avoir 70 ans ou plus si l'âge était exactement normal ; on en observe **{{emp70:.1f}} %**. Le score $z$ a un avantage précieux : il permet de **comparer des grandeurs d'unités différentes** (un panier de 250 \$ et un âge de 70 ans) en les ramenant à la même échelle.
 
-> 💡 **Pourquoi la normale est-elle partout ?** Quand on **additionne** (ou moyenne) beaucoup de petites influences indépendantes, le résultat est approximativement normal, même si chaque influence ne l'est pas. C'est ce qu'établit le **théorème central limite**, que la section 1.3 illustre. Voilà pourquoi la taille ou l'âge d'une population suivent souvent une cloche, et pourquoi les **moyennes** d'échantillons sont presque toujours normales, quelle que soit la forme des données d'origine.
+> 💡 **Pourquoi la normale est-elle partout ?** Quand on **additionne** (ou moyenne) beaucoup de petites influences indépendantes, le résultat est approximativement normal, même si chaque influence ne l'est pas. C'est ce qu'établit le **théorème central limite**, que la section 1.3 illustre. Voilà pourquoi des erreurs de mesure répétées, ou la taille des adultes de même sexe, suivent souvent une cloche, et pourquoi les **moyennes** d'échantillons assez grands sont à peu près normales, presque quelle que soit la forme des données d'origine. (L'âge de nos clients forme une cloche parce que la simulation l'a voulu ; dans une population réelle, ce n'est souvent pas le cas.)
 
 ### 1.2.4 Quand la normale ne convient pas
 
@@ -176,11 +176,13 @@ r_pan = stats.probplot(xv, dist="norm")[1][2]; r_log = stats.probplot(np.log(xv)
 NUM("qq_pan", r_pan); NUM("qq_log", r_log)
 NUM("skew_log", pd.Series(np.log(xv)).skew())
 NUM("part_neg", stats.norm.cdf(0, xv.mean(), xv.std()) * 100)
+lx = np.log(xv)
+NUM("obs_moins5", (xv < 5).mean() * 100); NUM("ln_moins5", stats.norm.cdf((np.log(5) - lx.mean()) / lx.std()) * 100)
 ```
 
-![Diagrammes quantile-quantile. À gauche, les paniers : les points s'écartent nettement de la droite (la traîne droite est bien plus longue que celle d'une normale). À droite, leur logarithme : l'alignement est bien meilleur, mais pas parfait (les petits paniers sont plus rares que ne le prévoit une normale).](figures/ch01-qq.png)
+![Diagrammes quantile-quantile. À gauche, les paniers : les points s'écartent nettement de la droite (la traîne droite est bien plus longue que celle d'une normale). À droite, leur logarithme : l'alignement est bien meilleur, mais pas parfait (aux deux bouts, les points passent sous la droite : il y a plus de très petits paniers, et moins de très gros, que ne le prévoit une normale du logarithme).](figures/ch01-qq.png)
 
-Les paniers forment une courbe très nette (corrélation avec la droite de {{qq_pan:.3f}}) ; leur **logarithme** s'aligne bien mieux ({{qq_log:.3f}}). Quand le logarithme d'une variable est à peu près normal, la variable est dite **log-normale** : c'est le cas typique des montants, des revenus, des tailles d'entreprises, qui résultent de **multiplications** d'effets (un prix multiplié par une quantité, multiplié par une remise…) plutôt que d'additions. Le modèle normal prévoirait {{part_neg:.0f}} % de paniers négatifs, ce qui est absurde ; le modèle log-normal ne le peut pas. Le diagramme montre pourtant que la log-normale n'est elle non plus **qu'une approximation** (asymétrie résiduelle de {{skew_log:.2f}}) : les paniers très petits sont moins nombreux que le modèle ne le prévoit.
+Les paniers forment une courbe très nette (corrélation avec la droite de {{qq_pan:.3f}}) ; leur **logarithme** s'aligne bien mieux ({{qq_log:.3f}}). Quand le logarithme d'une variable est à peu près normal, la variable est dite **log-normale** : c'est le cas typique des montants, des revenus, des tailles d'entreprises, qui résultent de **multiplications** d'effets (un prix multiplié par une quantité, multiplié par une remise…) plutôt que d'additions. Le modèle normal prévoirait {{part_neg:.0f}} % de paniers négatifs, ce qui est absurde ; le modèle log-normal ne le peut pas. Le diagramme montre pourtant que la log-normale n'est elle non plus **qu'une approximation** (asymétrie résiduelle de {{skew_log:.2f}}) : les paniers très petits sont plus nombreux que le modèle ne le prévoit ({{obs_moins5:.1f}} % des paniers sont inférieurs à 5 \$, contre {{ln_moins5:.1f}} % prévus), et les très gros moins nombreux.
 
 Que faire d'une variable qui n'est pas normale ? Trois attitudes sont courantes. On peut **transformer** (le logarithme) pour se ramener à une cloche. On peut **changer de résumé** : médiane et centiles au lieu de moyenne et écart-type, ce qui ne suppose aucune forme. Ou l'on peut **ne rien supposer** et laisser les données parler (simulation, méthodes dites « non paramétriques »). L'important est de **ne pas appliquer par réflexe** une règle 68-95-99,7 à une variable qui n'est pas en cloche.
 
@@ -190,11 +192,11 @@ Que faire d'une variable qui n'est pas normale ? Trois attitudes sont courantes.
 |---|---|---|---|
 | Minute d'une commande | uniforme | aucun | fréquences égales |
 | Retours parmi $n$ lignes | binomiale | $n$, $p$ ({{t_site:.1f}} % pour le Site) | indépendance, $p$ constant |
-| Articles supplémentaires par commande | Poisson | $\lambda$ ({{lam_lignes:.1f}}) | variance ≈ moyenne |
+| Lignes supplémentaires par commande | Poisson | $\lambda$ ({{lam_lignes:.1f}}) | variance ≈ moyenne |
 | Commandes par jour | Poisson **par tranche homogène** | $\lambda$ qui varie | variance ≈ moyenne dans la tranche |
 | Âge des clients | normale | $\mu$ ({{age_moy:.0f}} ans), $\sigma$ ({{age_sd:.0f}} ans) | Q-Q plot, symétrie |
 | Panier d'une commande | asymétrique ; log-normale en première approximation | moyenne et écart-type du logarithme | Q-Q plot du logarithme |
 
-> ✅ **À retenir.** (1) Une distribution est un modèle de la forme des données ; elle permet de calculer des probabilités, **si ses hypothèses tiennent**. (2) Binomiale pour compter des succès sur $n$ essais, Poisson pour compter des événements dans un intervalle (variance = moyenne). (3) La normale est décrite par $\mu$ et $\sigma$ ; le score $z$ mesure en écarts-types ; la règle 68-95-99,7 n'a de sens que pour une variable en cloche. (4) Les montants sont asymétriques : prenez le logarithme, ou résumez par la médiane et les centiles ; vérifiez par un Q-Q plot.
+> ✅ **À retenir.** (1) Une loi théorique est un modèle de la forme des données ; elle permet de calculer des probabilités, **si ses hypothèses tiennent**. (2) Binomiale pour compter des succès sur $n$ essais, Poisson pour compter des événements dans un intervalle (variance = moyenne). (3) La normale est décrite par $\mu$ et $\sigma$ ; le score $z$ mesure en écarts-types ; la règle 68-95-99,7 n'a de sens que pour une variable en cloche. (4) Les montants sont asymétriques : prenez le logarithme, ou résumez par la médiane et les centiles ; vérifiez par un Q-Q plot.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.4, exercices 1.6 et 1.7.

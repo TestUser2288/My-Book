@@ -13,7 +13,7 @@ On distingue d'abord les grandes familles de variables, dont le nom doit vous de
 - Un **texte libre** (un commentaire) n'a pas de modalités fixes ; il demande un traitement particulier.
 - Un **identifiant** (numéro de client, de commande) est un nom, écrit avec des chiffres. Il ne mesure rien.
 
-Voici les tables de la boutique, lues par pandas, avec le type que celui-ci a reconnu.
+Voici la table des clients, lue par pandas, avec le type technique de chaque colonne.
 
 ```python
 print(cli.dtypes)
@@ -23,7 +23,7 @@ print(cli.dtypes)
 Le tableau suivant range quelques colonnes de la boutique dans ces familles. La dernière colonne est le niveau de mesure, que nous définissons en 5.1.2.
 
 | Colonne | Exemple | Famille | Niveau de mesure |
-|---|---|---|---|
+|--------------------------------|-------------------|-------------------------|----------------------|
 | `clients.id_client` | 2482 | identifiant | nominal (un nom) |
 | `clients.ville` | « Ville K » | qualitative nominale | nominal |
 | `clients.annee_naissance` | 1992 | quantitative discrète (date) | intervalle |
@@ -82,7 +82,7 @@ fig, ax = plt.subplots(figsize=(6.2, 3.3))
 p = s.value_counts(normalize=True).sort_index() * 100
 ax.bar(p.index, p.values, color=[ROUGE, ORANGE, MUET, AQUA, BLEU], width=0.7)
 for k, v in p.items():
-    ax.text(k, v + 0.7, f"{v:.1f} %".replace(".", ","), ha="center", fontsize=9, color=ENCRE2)
+    ax.text(k, v + 0.7, f"{v:.1f} %".replace(".", ","), ha="center", fontsize=9, color=ENCRE2, bbox=dict(fc="#fcfcfb", ec="none", pad=0.8))
 ax.axvline(s.mean(), color=VIOLET, lw=1.4, ls="--"); ax.text(s.mean() - 0.05, p.max() * 1.27, f"moyenne {s.mean():.2f}".replace(".", ","), color=VIOLET, fontsize=8.5, ha="right")
 ax.axvline(s.median(), color=ENCRE2, lw=1.2, ls=":"); ax.text(s.median() + 0.05, p.max() * 1.27, f"médiane {s.median():.0f}", color=ENCRE2, fontsize=8.5, ha="left")
 ax.set_xlabel("satisfaction globale (1 = très insatisfait, 5 = très satisfait)"); ax.set_ylabel("part des réponses (%)"); ax.set_ylim(0, p.max() * 1.38); ax.grid(axis="x", visible=False)
@@ -97,7 +97,7 @@ for k in range(1, 6):
 print("NUM med_sat", float(s.median())); print("NUM top2", round(float((s >= 4).mean()), 4))
 ```
 
-![Distribution de la satisfaction globale (958 réponses brutes). La moyenne et la médiane ne disent pas la même chose d'une distribution étalée.](figures/ch05-likert.png)
+![Distribution de la satisfaction globale (958 réponses brutes). La moyenne tombe entre deux réponses possibles, la médiane sur l'une d'elles.](figures/ch05-likert.png)
 
 > ⚠️ **Piège.** Deux distributions très différentes peuvent avoir la même moyenne : tout le monde à 3, ou la moitié à 1 et la moitié à 5. Ne résumez jamais une échelle d'opinion par sa seule moyenne.
 
@@ -143,13 +143,13 @@ Les tables de la boutique contiennent des cases vides. Toutes ne veulent pas dir
 - Dans `enquete.id_client`, **{{pc_anon|pc1}} % des réponses n'ont pas d'identifiant** : ce sont des réponses anonymes. La valeur existe mais on ne la connaît pas, et le manque est volontaire.
 - Une case vide peut aussi être une vraie lacune : une information que l'on aurait dû recevoir. C'est le seul cas où l'on parle de valeur **manquante** au sens strict, et c'est celui du volume suivant.
 
-Les statisticiens distinguent trois mécanismes de lacune véritable. Les données sont **manquantes complètement au hasard** quand la probabilité qu'une valeur manque ne dépend de rien ; **manquantes au hasard** quand elle dépend d'autres variables observées (les jeunes remplissent moins souvent le champ « revenu ») ; **manquantes non au hasard** quand elle dépend de la valeur elle-même (les personnes à hauts revenus refusent de les déclarer). Le troisième cas est le plus dangereux : aucune information du fichier ne permet de le détecter, et l'on ne peut que **raisonner sur le processus de collecte**. Le volume II traite le sujet en détail.
+Les statisticiens distinguent trois mécanismes de lacune véritable. Les données sont **manquantes complètement au hasard** quand la probabilité qu'une valeur manque ne dépend de rien ; **manquantes au hasard** quand elle ne dépend que d'autres variables, observées (les jeunes remplissent moins souvent le champ « revenu ») ; **manquantes non au hasard** quand elle dépend de la valeur elle-même (les personnes à hauts revenus refusent de les déclarer). Le troisième cas est le plus dangereux : aucune information du fichier ne permet de le détecter, et l'on ne peut que **raisonner sur le processus de collecte**. Le volume II traite le sujet en détail.
 
 ### 5.1.4 Un tableau propre, et son grain
 
 Un tableau est dit **propre** (*tidy*, en anglais) quand chaque **variable** forme une colonne, chaque **observation** forme une ligne et chaque **type d'unité observée** forme une table. Les tables de la boutique respectent cette règle. Mais une même information peut s'écrire de deux façons.
 
-La table de l'enquête est **large** : une ligne par réponse, trois colonnes pour les trois notes de satisfaction. Pour tracer une figure qui compare les trois notes, il est plus commode d'avoir une table **longue** : une ligne par couple (réponse, thème).
+La table de l'enquête est **large** : une ligne par réponse, une colonne par note de satisfaction (nous en gardons trois ici). Pour tracer une figure qui compare les trois notes, il est plus commode d'avoir une table **longue** : une ligne par couple (réponse, thème).
 
 ```python
 large = enq[["id_reponse", "satisfaction_globale", "satisfaction_livraison", "satisfaction_prix"]].head(2)
@@ -166,7 +166,7 @@ Le **grain** d'une table est ce que représente une ligne. C'est la propriété 
 
 - `clients` : une ligne par **client**.
 - `commandes` : une ligne par **commande**.
-- `lignes_commande` : une ligne par **produit dans une commande**.
+- `lignes_commande` : une ligne par **produit dans une commande**. (Parfois, le même produit occupe deux lignes d'une commande : la clé est `id_ligne`, pas le couple commande-produit.)
 
 ```python hide
 fig, ax = plt.subplots(figsize=(8.2, 2.7)); ax.axis("off"); ax.set_xlim(0, 10.6); ax.set_ylim(0, 3.2)

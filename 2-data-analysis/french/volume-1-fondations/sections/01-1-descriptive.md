@@ -24,20 +24,20 @@ Les deux résumés diffèrent de **36 \$**, et cet écart est une information : 
 
 > 💡 **Moyenne et médiane, en une image.** La moyenne est le **centre de gravité** de la distribution : elle tient compte de la distance de chaque valeur. La médiane est le **centre de position** : elle ne tient compte que de l'ordre. Quand la distribution est étirée d'un côté, la moyenne se laisse entraîner de ce côté ; la médiane reste au milieu des observations.
 
-Deux autres résumés du centre servent régulièrement. **Le mode** est la valeur la plus fréquente : il a un sens pour une variable qui prend peu de valeurs (le nombre d'articles par commande), pas pour un montant en dollars où presque toutes les valeurs sont distinctes (on le remplace alors par la **classe modale** d'un histogramme). **La moyenne tronquée** retire un pourcentage de valeurs de chaque extrémité avant de moyenner : c'est un compromis entre la moyenne (sensible aux extrêmes) et la médiane (qui les ignore toutes).
+Deux autres résumés du centre servent régulièrement. **Le mode** est la valeur la plus fréquente : il a un sens pour une variable qui prend peu de valeurs (le nombre de lignes par commande), pas pour un montant en dollars où presque toutes les valeurs sont distinctes (on le remplace alors par la **classe modale** d'un histogramme). **La moyenne tronquée** retire un pourcentage de valeurs de chaque extrémité avant de moyenner : c'est un compromis entre la moyenne (sensible aux extrêmes) et la médiane (qui les ignore toutes).
 
 Voyons ces quatre résumés sur les 36 395 commandes de la boutique.
 
 ```python
 from scipy.stats import trim_mean
 print(panier.agg(["mean", "median"]).round(2).to_dict())
-print("moyenne tronquée à 5 % :", round(trim_mean(panier, 0.05), 2))
+print("moyenne tronquée (5 % retirés à chaque bout) :", round(trim_mean(panier, 0.05), 2))
 print("mode du nombre de lignes par commande :", lignes.groupby("id_commande").size().mode()[0])
 ```
 <!--sortie-->
 ```text
 {'mean': 100.38, 'median': 79.8}
-moyenne tronquée à 5 % : 92.44
+moyenne tronquée (5 % retirés à chaque bout) : 92.44
 mode du nombre de lignes par commande : 2
 ```
 
@@ -84,9 +84,9 @@ Il n'y a pas de bon résumé en soi : il y a un résumé adapté à la **questio
 | Question | Résumé adapté | Pourquoi |
 |---|---|---|
 | Combien une commande rapporte-t-elle **en moyenne**, pour prévoir le chiffre d'affaires d'un mois ? | la **moyenne** | total = moyenne × nombre de commandes ; la moyenne conserve le total |
-| Que dépense un client **typique** ? | la **médiane** | elle n'est pas tirée par les grosses commandes |
+| Que dépense un client **typique** par commande ? | la **médiane** | elle n'est pas tirée par les grosses commandes |
 | À partir de quel montant une commande est-elle « grosse » ? | un **centile** (par exemple le 95ᵉ : 254 \$) | on cherche un seuil, pas un centre |
-| Quel est le nombre d'articles le plus courant ? | le **mode** | variable à peu de valeurs |
+| Quel est le nombre de lignes le plus courant par commande ? | le **mode** | variable à peu de valeurs |
 
 Pour la gérante, la réponse honnête est donc : « le panier moyen est de 100 \$ ; **mais** une commande sur deux est inférieure à 80 \$, et les 10 % de commandes les plus importantes représentent à elles seules **28 %** du chiffre d'affaires ». La moyenne sert à prévoir, la médiane à décrire. Les deux ensemble disent quelque chose que ni l'une ni l'autre ne dit seule.
 
@@ -121,9 +121,9 @@ Le calcul sur nos neuf commandes, moyenne 102,78 \$ :
 
 La somme des écarts vaut 0 par construction (c'est ce qui définit la moyenne). La variance vaut $58\,931{,}5/8\approx7\,366{,}4$ \$² et l'écart-type $s=\sqrt{7\,366{,}4}\approx\mathbf{85{,}83}$ \$. L'écart-type s'exprime dans **la même unité** que les données, ce qui le rend interprétable : un panier s'écarte typiquement de 86 \$ de la moyenne.
 
-> 💡 **Pourquoi diviser par $n-1$ et pas par $n$ ?** Les écarts sont mesurés par rapport à la moyenne **de l'échantillon**, qui est précisément la valeur la plus proche des observations : ils sont mécaniquement un peu plus petits que les écarts à la vraie moyenne (inconnue). Diviser par $n-1$ corrige ce biais. On dit aussi que, la moyenne étant connue, **seuls $n-1$ écarts sont libres** : le dernier se déduit des autres, puisque leur somme vaut zéro. Pour des milliers d'observations, la différence entre $n$ et $n-1$ disparaît ; pour neuf observations, elle compte.
+> 💡 **Pourquoi diviser par $n-1$ et pas par $n$ ?** Les écarts sont mesurés par rapport à la moyenne **de l'échantillon**, qui est précisément la valeur qui rend la somme des carrés des écarts la plus petite possible : ils sont mécaniquement un peu plus petits que les écarts à la vraie moyenne (inconnue). Diviser par $n-1$ corrige ce biais de la variance. On dit aussi que, la moyenne étant connue, **seuls $n-1$ écarts sont libres** : le dernier se déduit des autres, puisque leur somme vaut zéro. Pour des milliers d'observations, la différence entre $n$ et $n-1$ disparaît ; pour neuf observations, elle compte.
 
-Enfin, **le coefficient de variation** $\text{CV}=s/\bar x$ exprime la dispersion **relativement** au centre. Il permet de comparer des grandeurs d'unités différentes (des paniers en dollars et des délais en jours) : ici $85{,}83/102{,}78\approx0{,}84$.
+Enfin, **le coefficient de variation** $\text{CV}=s/\bar x$ exprime la dispersion **relativement** au centre. Il permet de comparer des grandeurs d'unités différentes (des paniers en dollars et des délais en jours), à condition qu'elles soient positives et mesurées à partir d'un vrai zéro : ici $85{,}83/102{,}78\approx0{,}84$.
 
 Sur l'ensemble des commandes :
 
@@ -161,7 +161,7 @@ NUM panier_min 2.32
 NUM panier_max 987.9
 ```
 
-Les paniers de la boutique ont un écart-type de **81 \$** pour une moyenne de 100 \$ : un coefficient de variation de **0,80**, très élevé. Les 50 % de commandes centrales vont de 43 \$ à 135 \$ (EIQ de 92 \$), alors que la plus petite vaut 2,32 \$ et la plus grande 988 \$. Il y a de tout, et c'est pourquoi **la moyenne seule est un mauvais portrait** de la clientèle.
+Les paniers de la boutique ont un écart-type de **81 \$** pour une moyenne de 100 \$ : un coefficient de variation de **0,80**, très élevé. Les 50 % de commandes centrales vont de 43 \$ à 135 \$ (EIQ de 92,50 \$), alors que la plus petite vaut 2,32 \$ et la plus grande 988 \$. Il y a de tout, et c'est pourquoi **la moyenne seule est un mauvais portrait** des commandes.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.1, exercice 1.2.
 
@@ -176,7 +176,7 @@ ax.hist(x, bins=np.arange(0, 1001, 20), color=BLEU, alpha=0.75, edgecolor="white
 ax.axvline(x.mean(), color=ORANGE, lw=2); ax.axvline(x.median(), color=VIOLET, lw=2, ls="--")
 ax.set_ylim(0, 6700)
 ax.text(x.mean() + 8, 6500, f"moyenne {x.mean():.0f} $", color=ORANGE, fontsize=9, va="top")
-ax.text(x.median() - 8, 6500, f"médiane {x.median():.0f} $", color=VIOLET, fontsize=9, va="top", ha="right")
+ax.text(x.mean() + 8, 6050, f"médiane {x.median():.0f} $", color=VIOLET, fontsize=9, va="top")
 ax.set_xlim(0, 700); ax.set_xlabel("panier d'une commande ($)"); ax.set_ylabel("nombre de commandes"); ax.set_title("Histogramme des paniers")
 ax = axs[1]
 ax.boxplot(x, vert=True, widths=0.5, patch_artist=True, showfliers=True, flierprops=dict(marker="o", markersize=2, markerfacecolor=MUET, markeredgecolor="none", alpha=0.5),
@@ -189,7 +189,7 @@ style.save(fig, "ch01-paniers.png")
 figure : ch01-paniers.png
 ```
 
-![Les paniers des commandes de la boutique. À gauche, l'histogramme (classes de 20 \$) : la distribution est étirée vers la droite, la moyenne (orange) est plus grande que la médiane (violet). À droite, la boîte à moustaches : la boîte va du premier au troisième quartile, le trait central est la médiane, les points au-dessus de la moustache sont les valeurs jugées « aberrantes » par la règle de 1,5 écart interquartile.](figures/ch01-paniers.png)
+![Les paniers des commandes de la boutique. À gauche, l'histogramme (classes de 20 \$) : la distribution est étirée vers la droite, la moyenne (orange) est plus grande que la médiane (violet). À droite, la boîte à moustaches : la boîte va du premier au troisième quartile, le trait intérieur est la médiane, les points au-dessus de la moustache sont les valeurs jugées « aberrantes » par la règle de 1,5 écart interquartile.](figures/ch01-paniers.png)
 
 L'histogramme a une allure typique des montants : un **pic à gauche** (beaucoup de petits paniers) et une **longue traîne à droite** (quelques paniers très gros). On dit que la distribution est **asymétrique à droite** (ou « étalée à droite »). La **boîte à moustaches** résume la même information : la boîte contient la moitié centrale des commandes ($Q_1$ à $Q_3$), le trait épais est la médiane, les moustaches s'étendent jusqu'aux valeurs les plus éloignées qui ne sont pas jugées extrêmes, et les points isolés sont les extrêmes.
 
@@ -197,7 +197,7 @@ On mesure l'asymétrie par le **coefficient d'asymétrie** (*skewness*), la moye
 
 $$g_1=\frac{1}{n}\sum_{i=1}^{n}\left(\frac{x_i-\bar x}{s}\right)^3.$$
 
-Il vaut 0 pour une distribution symétrique, est positif quand la traîne est à droite et négatif quand elle est à gauche. Le **coefficient d'aplatissement** (*kurtosis*, ici en « excès » : 0 pour une courbe normale) mesure le poids des **queues** : il est grand quand il y a plus de valeurs extrêmes que ne le prévoirait une courbe normale. Excel (`COEFFICIENT.ASYMETRIE`, `KURTOSIS`) et pandas utilisent la même version corrigée pour les petits échantillons.
+(Dans cette version de base, $s$ se calcule en divisant par $n$.) Il vaut 0 pour une distribution symétrique, est positif quand la traîne est à droite et négatif quand elle est à gauche. Le **coefficient d'aplatissement** (*kurtosis*, ici en « excès » : 0 pour une courbe normale) mesure le poids des **queues** : il est grand quand il y a plus de valeurs extrêmes que ne le prévoirait une courbe normale. Excel (`COEFFICIENT.ASYMETRIE`, `KURTOSIS`) et pandas utilisent la même version corrigée pour les petits échantillons.
 
 ```python
 print("asymétrie :", round(panier.skew(), 2), "| aplatissement (excès) :", round(panier.kurt(), 2))
@@ -296,7 +296,7 @@ Le second piège est plus troublant : **une tendance observée sur l'ensemble pe
 | Nouveaux clients | 300 | 15 (5 %) | 1 200 | 78 (6,5 %) |
 | **Ensemble** | 1 500 | 255 (**17,0 %**) | 1 500 | 144 (**9,6 %**) |
 
-Dans **chaque** groupe, la campagne B convertit mieux (22 % contre 20 % chez les fidèles, 6,5 % contre 5 % chez les nouveaux). Et pourtant, **sur l'ensemble**, A l'emporte nettement (17,0 % contre 9,6 %). Il n'y a pas d'erreur de calcul : la campagne B a été envoyée surtout à des nouveaux clients, qui achètent beaucoup moins par nature. Le **type de client** est un **facteur de confusion** : il influence à la fois la campagne reçue et le résultat.
+Dans **chaque** groupe, la campagne B convertit mieux (22 % contre 20 % chez les fidèles, 6,5 % contre 5 % chez les nouveaux). Et pourtant, **sur l'ensemble**, A l'emporte nettement (17,0 % contre 9,6 %). Il n'y a pas d'erreur de calcul : la campagne B a été envoyée surtout à des nouveaux clients, qui achètent beaucoup moins par nature. Le **type de client** est un **facteur de confusion** : il est lié à la fois à la campagne reçue et au résultat. Pour comparer équitablement, donnons aux deux campagnes la même composition, moitié fidèles et moitié nouveaux : A atteindrait $(20+5)/2=12{,}5\ \%$ et B $(22+6{,}5)/2=14{,}25\ \%$. B est devant, comme dans chaque groupe. (Savoir si des écarts aussi petits peuvent venir du hasard est une autre question, celle de la section 1.3.)
 
 ```python hide
 a_f, a_n, b_f, b_n = (1200, 240), (300, 15), (300, 66), (1200, 78)
@@ -351,7 +351,7 @@ NUM tm_excel 93.7857142857143
 
 Les résultats concordent avec le calcul à la main : 102,78 \$ ; 66,75 \$ ; 48,74 \$ ; 132,37 \$ ; 85,83 \$. Trois remarques de lecture :
 
-- `QUARTILE.INCLURE` utilise l'interpolation « inclusive » vue plus haut (position $1+p(n-1)$) ; il existe aussi `QUARTILE.EXCLURE`, qui donne **d'autres quartiles** sur de petits jeux de données. Précisez toujours la version que vous utilisez.
+- `QUARTILE.INCLURE` utilise l'interpolation « inclusive » vue plus haut (position $1+p(n-1)$) ; il existe aussi `QUARTILE.EXCLURE` (position $p(n+1)$), qui donne **d'autres quartiles** sur de petits jeux de données. Précisez toujours la version que vous utilisez.
 - `ECARTYPE.STANDARD` divise par $n-1$ (écart-type d'échantillon) ; `ECARTYPE.PEARSON` divise par $n$. Sur un échantillon, c'est le premier qu'il faut.
 - `MOYENNE.REDUITE(plage ; proportion)` retire la proportion indiquée **au total** (moitié de chaque côté) et arrondit le nombre de valeurs retirées vers le bas, à un nombre pair : avec 9 valeurs et 0,25, on retire 2,25 → 2 valeurs (la plus petite et la plus grande) ; la moyenne tronquée de la feuille porte donc sur 7 valeurs.
 

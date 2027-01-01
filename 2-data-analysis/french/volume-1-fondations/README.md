@@ -1,12 +1,12 @@
 # Série 2 (Data Analyst), Volume I : Fondations
 
-*Statistique, Excel, SQL, Python et R, collecte de données.* **Écrit** : livre (210 p.) et cahier d'exercices et d'applications (105 p.). Voir `/HANDOFF.md` (section 17) et `/CONVENTIONS.md`.
+*Statistique, Excel, SQL, Python et R, collecte de données.* **Écrit** : livre (213 p.) et cahier d'exercices et d'applications (108 p.). Voir `/HANDOFF.md` (section 17) et `/CONVENTIONS.md`.
 
 | Chapitre | Contenu |
 |---|---|
 | Introduction | le métier de data analyst, mode d'emploi de la série, carte du volume, données et environnement |
 | 1. Les essentiels de la statistique | description, distributions et courbe normale, échantillonnage, corrélation et causalité ; ➕ mathématiques du quotidien |
-| 2. Excel | formules, tableaux croisés dynamiques, Power Query, bonnes pratiques ; ➕ Excel avancé, Google Sheets et Looker Studio |
+| 2. Excel | formules, tableaux croisés dynamiques, Power Query, bonnes pratiques ; ➕ Excel avancé, Google Sheets et Data Studio |
 | 3. SQL | SELECT et agrégation, jointures, fonctions fenêtres, CTE ; ➕ SQL avancé, dialectes |
 | 4. Python et R pour l'analyse | pandas, tidyverse, lire/regrouper/restructurer, notebooks ; ➕ ggplot2 et Shiny, NumPy/polars/Jupyter |
 | 5. Types de données, collecte et enquêtes | types et niveaux de mesure, sources, conception d'enquêtes ; ➕ questionnaires et plans de sondage, API et web scraping |

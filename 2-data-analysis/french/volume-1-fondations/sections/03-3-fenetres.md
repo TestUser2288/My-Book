@@ -40,7 +40,7 @@ Une fonction fenêtre a toujours la même forme : `fonction(…) OVER (PARTITION
 | `ORDER BY` | **ordonne** les lignes à l'intérieur du paquet (indispensable pour un classement ou un cumul) | `ORDER BY date_commande` |
 | **cadre** (*frame*) | précise **quelles lignes** autour de la ligne courante entrent dans le calcul | `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` |
 
-Trois familles de fonctions s'utilisent après `OVER` : les fonctions d'**agrégation** vues en 3.1 (`SUM`, `AVG`, `COUNT`, `MIN`, `MAX`), les fonctions de **classement** (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`) et les fonctions de **décalage** (`LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE`).
+Trois familles de fonctions s'utilisent devant `OVER` : les fonctions d'**agrégation** vues en 3.1 (`SUM`, `AVG`, `COUNT`, `MIN`, `MAX`), les fonctions de **classement** (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`) et les fonctions de **décalage** (`LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE`).
 
 Un point technique décide de la correction de vos requêtes : **les fonctions fenêtres sont calculées après `WHERE`, `GROUP BY` et `HAVING`**, à l'étape du `SELECT` (la figure de la section 3.1.7). Conséquence : un `WHERE` **supprime des lignes avant** que la fenêtre ne les voie. Prenons l'évolution mensuelle du chiffre d'affaires, calculée avec `LAG`, qui renvoie la valeur de la ligne précédente. Si l'on filtre sur 2025 dans le même niveau de requête que le `LAG`, le mois de décembre 2024 n'existe plus et janvier n'a pas de « mois précédent » :
 
@@ -126,6 +126,8 @@ Classeur rustique  402   5     5           4
 
 « Cahier nordique » et « Stylo design » ont vendu **506** unités chacun : `ROW_NUMBER` les départage arbitrairement (1 puis 2), `RANK` leur donne le rang 1 à tous les deux puis saute au rang 3, `DENSE_RANK` passe au rang 2 sans trou. Le choix dépend de la question : pour **garder exactement les n premiers**, utilisez `ROW_NUMBER` (et un critère de départage explicite) ; pour **garder tous les gagnants**, `RANK`.
 
+(Nous regroupons par `id_produit`, la vraie clé, et nous affichons le nom, unique pour chaque identifiant : la règle d'or de 3.1.6 est ici contournée sans danger. SQL Server et Oracle exigeraient `GROUP BY p.id_produit, p.nom_produit`, qui donne le même résultat ; c'est l'écriture à retenir si votre requête doit voyager.)
+
 L'usage le plus fréquent est le **top-N par groupe** : « *le produit le plus vendu de chaque catégorie* ». `PARTITION BY` recommence le classement à chaque catégorie. Comme on ne peut pas filtrer directement sur le résultat d'une fonction fenêtre (elle est calculée après le `WHERE`), on filtre dans une requête extérieure :
 
 ```sql
@@ -179,7 +181,7 @@ ORDER BY date_commande
          2    2025-12-16          2025-12-09          7.0
 ```
 
-Pour le client 2, les écarts successifs sont de 83, 169, 313, 61, 273, 27, 130 et 7 jours : un rythme très irrégulier. La première commande n'a pas de précédente (valeur absente). Remarquez `PARTITION BY id_client` : sans lui, `LAG` comparerait la commande d'un client à celle du **client précédent** dans la table. Étendons maintenant le calcul à **tous** les clients, pour résumer ces écarts :
+Pour le client 2, les écarts successifs sont de 83, 169, 313, 61, 273, 27, 130 et 7 jours : un rythme très irrégulier. (`julianday` est une fonction de SQLite qui transforme une date en nombre de jours, ce qui permet de soustraire deux dates.) La première commande n'a pas de précédente (valeur absente). Remarquez `PARTITION BY id_client` : sans lui, `LAG` comparerait la commande d'un client à celle d'un **autre client**. Étendons maintenant le calcul à **tous** les clients, pour résumer ces écarts :
 
 ```sql
 WITH ecarts AS (
@@ -195,13 +197,13 @@ FROM ecarts
      31589     86.4      0.0   1014.0
 ```
 
-On dispose de **31 589 écarts**, d'une moyenne de **86,4 jours** (un client recommande en moyenne tous les trois mois), avec un minimum de 0 (deux commandes le même jour, que nous avons repérées en 3.2.5) et un maximum de plus de mille jours. `COUNT(jours)` ignore les valeurs absentes (la première commande de chaque client), ce qui est exactement ce qu'on veut.
+On dispose de **31 589 écarts**, d'une moyenne de **86,4 jours** (environ trois mois entre deux commandes), avec un minimum de 0 (deux commandes le même jour, que nous avons repérées en 3.2.5) et un maximum de plus de mille jours. `COUNT(jours)` ignore les valeurs absentes (la première commande de chaque client), ce qui est exactement ce qu'on veut. Une prudence : c'est une moyenne **sur les écarts**, non sur les clients ; ceux qui commandent souvent fournissent la plupart des écarts et tirent la moyenne vers le bas.
 
 ### 3.3.5 Cumuls, moyennes mobiles et cadres
 
 Quand on ajoute un `ORDER BY` à une fonction d'agrégation fenêtre, elle devient **cumulative** : `SUM(ca) OVER (ORDER BY mois)` additionne le mois courant et tous les précédents, c'est-à-dire le **cumul depuis le début**. Pour une **moyenne mobile**, on précise le **cadre** : `AVG(ca) OVER (ORDER BY mois ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)` moyenne la ligne courante et les deux précédentes, donc trois mois glissants. Enfin `SUM(ca) OVER ()`, sans rien dans la parenthèse, est le total général, utile pour calculer des parts.
 
-Voici ces quatre indicateurs pour le second semestre de 2025. Les fenêtres sont calculées sur **toute l'année**, le filtre sur le semestre n'intervient qu'à l'extérieur (le piège de la section 3.3.2) :
+Voici ces indicateurs pour le second semestre de 2025. Les fenêtres sont calculées sur **toute l'année**, le filtre sur le semestre n'intervient qu'à l'extérieur (le piège de la section 3.3.2) :
 
 ```sql
 WITH mensuel AS (
@@ -216,6 +218,7 @@ calc AS (
 SELECT mois, ROUND(ca) AS ca, ROUND(cumul) AS cumul,
        ROUND(moy3) AS moyenne_mobile_3_mois, ROUND(part, 1) AS part_annee_pct
 FROM calc WHERE mois >= '2025-07'
+ORDER BY mois
 ```
 <!--sortie-->
 ```text
@@ -247,7 +250,7 @@ figure : ch03-fenetres.png
 
 > ⚠️ **Piège : les premières lignes d'une moyenne mobile.** Pour janvier, il n'y a pas deux mois précédents : la moyenne mobile sur trois mois s'appuie sur **une** seule valeur (puis deux en février). Les premiers points ne sont pas comparables aux suivants ; en pratique, on supprime ou l'on signale les mois incomplets.
 
-> 🧪 **Remarque : `ROWS` ou `RANGE` ?** Le cadre `ROWS` compte des **lignes** ; le cadre `RANGE` raisonne sur des **valeurs** (toutes les lignes dont la valeur de tri est égale à celle de la ligne courante forment un seul « pair »). Quand `ORDER BY` est présent et qu'aucun cadre n'est précisé, le cadre par défaut est `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` : les ex æquo sont cumulés **ensemble**, ce qui surprend. Pour un cumul, précisez `ROWS` dès que votre ordre peut contenir des ex æquo.
+> 🧪 **Remarque : `ROWS` ou `RANGE` ?** Le cadre `ROWS` compte des **lignes** ; le cadre `RANGE` raisonne sur des **valeurs** (toutes les lignes dont la valeur de tri est égale à celle de la ligne courante, ses « pairs » ou *peers*, entrent dans le cadre ou en sortent ensemble). Quand `ORDER BY` est présent et qu'aucun cadre n'est précisé, le cadre par défaut est `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` : les ex æquo sont cumulés **ensemble**, ce qui surprend. Pour un cumul, précisez `ROWS` dès que votre ordre peut contenir des ex æquo.
 
 ### 3.3.6 Découper en tranches et mesurer la concentration : NTILE
 
@@ -295,7 +298,7 @@ figure : ch03-deciles.png
 
 ### 3.3.7 Les clients qui ne reviennent plus
 
-Un dernier exemple rassemble plusieurs idées. La gérante veut la liste des clients **dont la dernière commande date d'avant 2025** (donc inactifs depuis plus d'un an à la fin de 2025). La **dernière** commande de chaque client est celle de rang 1 quand on classe ses commandes de la plus récente à la plus ancienne :
+Un dernier exemple rassemble plusieurs idées. La gérante veut savoir combien de clients ont **passé leur dernière commande avant 2025** (donc inactifs depuis un an ou plus à la fin de 2025). La **dernière** commande de chaque client est celle de rang 1 quand on classe ses commandes de la plus récente à la plus ancienne :
 
 ```sql
 WITH derniere AS (
@@ -312,7 +315,7 @@ WHERE rn = 1 AND date_commande < '2025-01-01'
                           931
 ```
 
-**931 clients** n'ont plus commandé depuis la fin de 2024. Ce chiffre n'est pas nouveau : en 3.2.7, la requête `EXCEPT` des « clients perdus » (clients d'avant 2025 absents en 2025) renvoyait **931** aussi. **Deux méthodes très différentes, le même résultat** : une jointure ensembliste d'un côté, une fonction fenêtre de l'autre. C'est le meilleur des contrôles : quand deux écritures indépendantes s'accordent, la probabilité que les deux soient fausses de la même façon est faible. Prenez l'habitude de le faire pour les chiffres que vous livrez.
+**931 clients** n'ont plus commandé depuis la fin de 2024. Ce chiffre n'est pas nouveau : en 3.2.7, la requête `EXCEPT` des « clients perdus » (clients d'avant 2025 absents en 2025) renvoyait **931** aussi. **Deux méthodes très différentes, le même résultat** : une opération ensembliste d'un côté, une fonction fenêtre de l'autre. C'est le meilleur des contrôles : quand deux écritures indépendantes s'accordent, la probabilité que les deux soient fausses de la même façon est faible. Prenez l'habitude de le faire pour les chiffres que vous livrez.
 
 > ✅ **À retenir.**
 > - Une fonction fenêtre calcule un résultat **sur un groupe de lignes** mais **conserve chaque ligne** ; `PARTITION BY` définit les groupes, `ORDER BY` l'ordre, le **cadre** les lignes voisines retenues.

@@ -29,7 +29,7 @@ print(O.sorties_texte(nb)[-1], erreur)
 1324763.72 None
 ```
 
-Exécuté **de haut en bas** dans un noyau neuf, le notebook donne le chiffre d'affaires de 2025 que nous avions calculé en 4.0, au centime près : c'est le test de reproductibilité de base. Voyons maintenant ce que donne l'ordre d'exécution. Trois cellules : A fixe une remise de 10 %, B calcule le prix après remise, C change la remise à 20 %.
+Exécuté **de haut en bas** dans un noyau neuf, le notebook donne le chiffre d'affaires de 2025 que nous avions calculé au début du chapitre, au centime près : c'est le test de reproductibilité de base. Voyons maintenant ce que donne l'ordre d'exécution. Trois cellules : A fixe une remise de 10 %, B calcule le prix après remise, C change la remise à 20 %.
 
 ```python
 A, B, C = ("code", "remise = 0.10"), ("code", "print(round(100 * (1 - remise), 2))"), ("code", "remise = 0.20")
@@ -53,7 +53,7 @@ print(erreur)
 NameError: name 'taux_tva' is not defined
 ```
 
-> ⚠️ **Piège : un notebook n'est reproductible que s'il s'exécute de haut en bas, dans un noyau neuf.** C'est le seul test qui compte. Avant de partager ou d'utiliser un notebook, faites toujours **« Redémarrer le noyau et tout exécuter »** (*Restart and Run All*). Si une erreur apparaît, ou si un chiffre change, c'est qu'un état caché vous cachait un défaut.
+> ⚠️ **Piège : un notebook n'est reproductible que s'il s'exécute de haut en bas, dans un noyau neuf.** C'est le seul test qui compte. Avant de partager ou d'utiliser un notebook, faites toujours **« Redémarrer le noyau et tout exécuter »** (*Restart Kernel and Run All Cells* dans JupyterLab). Si une erreur apparaît, ou si un chiffre change, c'est qu'un état caché vous cachait un défaut.
 
 ### 4.4.3 Les habitudes d'un notebook fiable
 
@@ -73,18 +73,18 @@ Un dernier point pratique : un notebook est, en dessous, un fichier au format JS
 
 ### 4.4.4 R Markdown et Quarto : écrire le rapport comme un programme
 
-Côté R, la tradition est différente : on écrit un **document texte** (Markdown) où l'on insère des morceaux de code R, et un programme (`knitr`, ou Quarto qui le généralise) **exécute** le document et fabrique le rapport final : le code est exécuté, ses résultats sont inclus. Le document est **toujours** exécuté de haut en bas dans une session neuve : le piège de l'état caché disparaît. Voici à quoi ressemble un tel document (le texte entre accolades, `{r}`, ouvre un bloc de code R) :
+Côté R, la tradition est différente : on écrit un **document texte** (Markdown) où l'on insère des morceaux de code R, et un programme (`knitr`, ou Quarto qui le généralise) **exécute** le document et fabrique le rapport final : le code est exécuté, ses résultats sont inclus. Lancé par le bouton *Knit* de RStudio ou par la commande `quarto render`, le document est exécuté de haut en bas dans une session neuve : le piège de l'état caché disparaît. Voici à quoi ressemble un tel document (le texte entre accolades, `{r}`, ouvre un bloc de code R) :
 
     ---
     title: "Ventes 2025"
     ---
-    Le chiffre d'affaires de 2025 vaut `r round(ca, 2)` \$.
+    Le chiffre d'affaires de 2025 vaut `r sprintf("%.2f", ca)` $.
 
     ```{r}
     ventes |> filter(year(date_commande) == 2025) |> count(canal)
     ```
 
-Nous pouvons faire fabriquer un tel rapport par `knitr`. Le bloc suivant construit le document dans un dossier temporaire, le fait « tricoter », et nous montre le texte obtenu.
+(Un premier bloc, omis ici, lit les données et calcule `ca` ; `sprintf` évite que R écrive ce grand nombre en notation scientifique.) Nous pouvons faire fabriquer un tel rapport par `knitr`. Le bloc suivant construit le document dans un dossier temporaire, le fait « tricoter », et nous montre le texte obtenu.
 
 ```r hide
 options(knitr.table.format = "markdown")
@@ -112,7 +112,7 @@ Le chiffre d'affaires de 2025 vaut 1324763.72 $.
 ## 3 Site     13928
 ```
 
-Le texte est devenu un rapport (nous n'en montrons que les lignes utiles : la mise en forme du code et des tableaux a été retirée) : la phrase d'ouverture contient le chiffre d'affaires **calculé**, 1 324 763,72 \$, et le tableau des commandes de 2025 par canal est celui que produit le code (12 611 commandes en boutique, 3 288 sur les réseaux, 13 928 sur le Site). Si les données changent, il suffit de relancer : le rapport se met à jour tout seul, sans recopier un seul nombre. C'est la forme la plus aboutie de la **reproductibilité** : le rapport **est** le programme. **Quarto** (`quarto render rapport.qmd`) offre le même principe pour Python, R et d'autres langages, avec des sorties en HTML, PDF ou Word ; il n'est pas installé sur la machine qui a produit ce livre, et la commande n'est donc pas exécutée ici.
+Le texte est devenu un rapport (nous n'en montrons que les lignes utiles : la mise en forme du code et des tableaux a été retirée) : la phrase d'ouverture contient le chiffre d'affaires **calculé**, 1 324 763,72 \$, et le tableau des **lignes** de commande de 2025 par canal est celui que produit le code (12 611 lignes en boutique, 3 288 sur les réseaux, 13 928 sur le Site ; `count` compte les lignes de la table, et une commande en a plusieurs). Si les données changent, il suffit de relancer : le rapport se met à jour tout seul, sans recopier un seul nombre. C'est la forme la plus aboutie de la **reproductibilité** : le rapport **est** le programme. **Quarto** (`quarto render rapport.qmd`) offre le même principe pour Python, R et d'autres langages, avec des sorties en HTML, PDF ou Word ; il n'est pas installé sur la machine qui a produit ce livre, et la commande n'est donc pas exécutée ici.
 
 ```bash noexec
 quarto render rapport.qmd --to html      # non exécuté ici : Quarto n'est pas installé

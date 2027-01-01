@@ -39,7 +39,7 @@ relation Lignes → Clients  : identifiants clients uniques : True | lignes sans
 lignes de ventes : 29 827 | produits : 120 | clients : 6 000
 ```
 
-Les deux relations sont **saines** : les identifiants du côté « un » sont uniques, et aucune ligne de vente ne renvoie à un produit ou à un client inconnu (pas de ligne « orpheline »). C'est le **contrôle d'intégrité** que l'on fait avant de déclarer une relation : une clé en double ou une ligne orpheline faussent tous les résultats sans message.
+Les deux relations sont **saines** : les identifiants du côté « un » sont uniques, et aucune ligne de vente ne renvoie à un produit ou à un client inconnu (pas de ligne « orpheline »). C'est le **contrôle d'intégrité** que l'on fait avant de déclarer une relation : Excel refuse une relation dont la clé est en double des deux côtés, mais des lignes orphelines ne donnent aucun message, et leurs ventes se rangent sous « (vide) ».
 
 ```python hide
 fig, ax = plt.subplots(figsize=(6.6, 3.6))
@@ -67,9 +67,9 @@ S.save(fig, "ch02-modele.png")
 figure : ch02-modele.png
 ```
 
-![Un modèle de données en étoile : au centre la table des faits (`Lignes`), autour d'elle les dimensions (`Produits`, `Clients`, `Calendrier`). Chaque flèche est une relation « plusieurs à un » (∞ côté faits, 1 côté dimension). Schéma dessiné avec matplotlib.](figures/ch02-modele.png)
+![Un modèle de données en étoile : au centre la table des faits (`Lignes`), autour d'elle les dimensions (`Produits`, `Clients`, `Calendrier`). Chaque flèche est une relation (∞ côté faits, 1 côté dimension) et indique le sens dans lequel les filtres se propagent : de la dimension vers les faits. Schéma dessiné avec matplotlib.](figures/ch02-modele.png)
 
-Ce dessin s'appelle un **schéma en étoile**. Il a quatre avantages décisifs sur la table unique avec colonnes collées : le **catalogue n'est stocké qu'une fois** (on change un prix à un seul endroit) ; le modèle gère **bien plus de lignes** que la grille d'Excel, car il les stocke en mémoire de façon compressée ; il permet de **compter des valeurs distinctes** (le nombre de clients différents), ce qu'un champ calculé de tableau croisé ne sait pas faire (2.2.4) ; et il prépare le terrain aux **mesures** de la sous-section suivante. La table `Calendrier` est une dimension particulière : une ligne par jour, avec le mois, le trimestre et l'année, indispensable pour comparer des périodes.
+Ce dessin s'appelle un **schéma en étoile**. Il a quatre avantages décisifs sur la table unique avec colonnes collées : le **catalogue n'est stocké qu'une fois** (on corrige un nom ou une catégorie à un seul endroit) ; le modèle gère **bien plus de lignes** que la grille d'Excel, car il les stocke en mémoire de façon compressée ; il permet de **compter des valeurs distinctes** (le nombre de clients différents), ce qu'un champ calculé de tableau croisé ne sait pas faire (2.2.4) ; et il prépare le terrain aux **mesures** de la sous-section suivante. La table `Calendrier` est une dimension particulière : une ligne par jour, avec le mois, le trimestre et l'année, indispensable pour comparer des périodes.
 
 ### 2.5.2 Les mesures DAX
 
@@ -90,7 +90,7 @@ CA N-1 := CALCULATE ( [CA], SAMEPERIODLASTYEAR ( Calendrier[date] ) )
 Croissance := DIVIDE ( [CA] - [CA N-1], [CA N-1] )
 ```
 
-Quelques lignes méritent une explication. `CALCULATE` **modifie le contexte de filtre** avant d'évaluer sa première expression : `CALCULATE([CA]; canal = "Site")` calcule le chiffre d'affaires **comme si** le tableau était filtré sur le Site, quelle que soit la case où on le place. `SUMX` **itère** sur chaque ligne de la table, calcule une expression (`RELATED` va chercher le coût dans la table `Produits` grâce à la relation), puis additionne : c'est le même calcul que le `SOMMEPROD` de la section 2.1.6. `DIVIDE` renvoie un résultat vide, au lieu d'une erreur, quand le dénominateur est nul. `SAMEPERIODLASTYEAR` décale le contexte de dates d'un an : c'est l'une des fonctions d'**intelligence temporelle**, qui exigent une table `Calendrier` complète, sans trou.
+Quelques lignes méritent une explication. `CALCULATE` **modifie le contexte de filtre** avant d'évaluer sa première expression : `CALCULATE ( [CA], Lignes[canal] = "Site" )` calcule le chiffre d'affaires **comme si** le tableau était filtré sur le Site, quelle que soit la case où on le place. `SUMX` **itère** sur chaque ligne de la table, calcule une expression (`RELATED` va chercher le coût dans la table `Produits` grâce à la relation), puis additionne : c'est le calcul de la marge de la section 2.1.6, sans la colonne supplémentaire. `DIVIDE` renvoie un résultat vide, au lieu d'une erreur, quand le dénominateur est nul. `SAMEPERIODLASTYEAR` décale le contexte de dates d'un an : c'est l'une des fonctions d'**intelligence temporelle**, qui exigent une table `Calendrier` complète, sans trou, et bien sûr les ventes des deux années dans le modèle.
 
 Les résultats attendus, calculés en pandas sur le même classeur (et sur toutes les années pour la comparaison avec 2024) :
 
@@ -139,7 +139,7 @@ Sub PublierRapport()
 End Sub
 ```
 
-Les **Office Scripts** (Excel pour le web, scénarios automatisés par Power Automate) jouent le même rôle avec un langage différent, TypeScript :
+Les **Office Scripts** (Excel pour le web et versions de bureau récentes, avec un abonnement Microsoft 365 professionnel ou éducation ; Power Automate peut les déclencher) jouent le même rôle avec un langage différent, TypeScript :
 
 ```text
 function main(workbook: ExcelScript.Workbook) {
@@ -149,7 +149,9 @@ function main(workbook: ExcelScript.Workbook) {
 }
 ```
 
-Le premier script (VBA) tourne sur le poste, le second dans le nuage. Retenez trois principes. **Une macro ne remplace pas une formule** : tout ce qu'une formule fait, elle le fait de façon visible et recalculable, une macro non. **Toute macro doit être documentée**, car personne ne peut la relire dans l'interface d'Excel. Et **ne faites pas confiance aux macros reçues** : désactivez-les par défaut.
+Le premier script (VBA) tourne sur le poste ; le second est enregistré en ligne et peut tourner sans votre poste. Retenez trois principes. **Une macro ne remplace pas une formule** : tout ce qu'une formule fait, elle le fait de façon visible et recalculable, une macro non. **Toute macro doit être documentée**, car rien, dans la feuille, ne montre ce qu'elle fait. Et **ne faites pas confiance aux macros reçues** : désactivez-les par défaut.
+
+Microsoft 365 (abonnements professionnels) permet aussi d'écrire du **Python** dans une cellule, avec `=PY(…)` : le calcul s'exécute sur les serveurs de Microsoft, pas sur votre poste ; vérifiez donc ce que votre organisation autorise avant d'y envoyer des données de clients.
 
 ### 2.5.4 Quand quitter Excel : SQL ou Python ?
 

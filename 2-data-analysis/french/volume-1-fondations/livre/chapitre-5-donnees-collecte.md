@@ -2,9 +2,9 @@
 
 > « Avant de demander ce que disent les données, demandez ce qu'elles mesurent, d'où elles viennent, et qui a décidé qu'elles existeraient. »
 
-La gérante de la boutique vous tend une feuille. En 2025, l'équipe a invité par courriel les clients qui avaient commandé dans l'année à répondre à une enquête de satisfaction. Environ un client sur quatre a répondu, et la note moyenne est de **3,64 sur 5**. « C'est un beau chiffre, dit-elle. Est-ce que je peux le croire ? Est-ce que je peux le montrer à mon banquier ? »
+La gérante de la boutique vous tend une feuille. En 2025, l'équipe a invité tous les clients qui avaient commandé dans l'année à répondre à une enquête de satisfaction. Environ un client sur quatre a répondu, et la note moyenne est de **3,64 sur 5**. « C'est un beau chiffre, dit-elle. Est-ce que je peux le croire ? Est-ce que je peux le montrer à mon banquier ? »
 
-Cette question n'est pas une question de statistique au sens des chapitres précédents : il ne s'agit ni de calculer une moyenne ni de tracer une courbe, mais de savoir **ce que ce chiffre représente**. Que veut dire « satisfait » quand on répond en cochant une case de 1 à 5 ? Peut-on calculer une moyenne de cases cochées ? Les clients qui ont répondu ressemblent-ils à ceux qui n'ont pas répondu ? Qui a rempli deux fois le formulaire, et qui a coché cinq fois « 5 » en huit secondes pour en finir ? Comment aurait-on dû poser les questions, et à qui ?
+Cette question n'est pas une question de statistique au sens des chapitres précédents : il ne s'agit ni de calculer une moyenne ni de tracer une courbe, mais de savoir **ce que ce chiffre représente**. Que veut dire « satisfait » quand on répond en cochant une case de 1 à 5 ? Peut-on calculer une moyenne de cases cochées ? Les clients qui ont répondu ressemblent-ils à ceux qui n'ont pas répondu ? Qui a rempli deux fois le formulaire, et qui a coché « 5 » partout en huit secondes pour en finir ? Comment aurait-on dû poser les questions, et à qui ?
 
 Tout le reste du volume suppose que l'on sache répondre à ces questions. Les chapitres de statistique, d'Excel, de SQL et de programmation vous donnent des outils pour **calculer** ; ce chapitre vous apprend à **regarder ce que l'on calcule**. Il est volontairement le dernier du volume : vous avez désormais assez de pratique pour que des exemples chiffrés, tirés des tables de la boutique, éclairent chaque idée.
 
@@ -13,7 +13,7 @@ Tout le reste du volume suppose que l'on sache répondre à ces questions. Les c
 ## Le chemin de ce chapitre
 
 | Section | Question | Idée centrale |
-|---|---|---|
+|--------|------------------------------|----------------------------------------|
 | 5.1 | Que contient une colonne, et que peut-on calculer dessus ? | Un type statistique n'est pas un type informatique ; un tableau a un **grain** |
 | 5.2 | D'où viennent les données, et que valent-elles ? | Chaque source a une population, une fraîcheur, un propriétaire, des droits… et un biais |
 | 5.3 | Peut-on croire une enquête ? | Le chiffre dépend de qui répond : la non-réponse se mesure, se corrige un peu, se borne |
@@ -24,11 +24,11 @@ Tout le reste du volume suppose que l'on sache répondre à ces questions. Les c
 
 > 📦 **Données simulées.** Tous les fichiers sont **simulés** (graines fixes, générateur `build/donnees_a1.py`) : la boutique est fictive, ses clients aussi. Comme nous avons écrit le simulateur, nous connaissons la **vérité programmée** et la révélons quand elle éclaire une analyse : c'est un luxe que la vie réelle n'offre jamais.
 
-- `clients.csv` : 6 000 clients, avec leur ville, leur année de naissance, leur canal d'acquisition, leur carte de fidélité (sections 5.1, 5.2, 5.4).
+- `clients.csv` : 6 000 clients, avec leur ville, leur année de naissance, leur canal d'acquisition, leur carte de fidélité (sections 5.1 à 5.5).
 - `commandes.csv` et `lignes_commande.csv` : 36 395 commandes et 83 905 lignes de commande de 2023 à 2025 (sections 5.1 à 5.4).
-- `produits.csv` : le catalogue de 120 produits (section 5.5).
-- `retours.csv` : les lignes de commande retournées (section 5.4).
-- `enquete_satisfaction.csv` : les **958 réponses** reçues à l'enquête de 2025 (sections 5.1 et 5.3). L'enquête a été envoyée à **3 875 clients invités**, soit tous ceux qui avaient commandé en 2025.
+- `produits.csv` : le catalogue de 120 produits (sections 5.2 et 5.5).
+- `retours.csv` : les lignes de commande retournées (sections 5.2 et 5.4).
+- `enquete_satisfaction.csv` : les **958 réponses** reçues à l'enquête de 2025 (sections 5.1 à 5.3). L'enquête a été envoyée à **3 875 clients invités**, soit tous ceux qui avaient commandé en 2025.
 - Pour la section 5.5, un **mini-serveur local** (écrit dans `build/outils_ch05.py`) joue le rôle d'un site et d'une API : aucun accès réseau externe n'est nécessaire, et rien de ce qui est collecté ne sort de votre machine.
 
 
@@ -47,7 +47,7 @@ On distingue d'abord les grandes familles de variables, dont le nom doit vous de
 - Un **texte libre** (un commentaire) n'a pas de modalités fixes ; il demande un traitement particulier.
 - Un **identifiant** (numéro de client, de commande) est un nom, écrit avec des chiffres. Il ne mesure rien.
 
-Voici les tables de la boutique, lues par pandas, avec le type que celui-ci a reconnu.
+Voici la table des clients, lue par pandas, avec le type technique de chaque colonne.
 
 ```python
 print(cli.dtypes)
@@ -64,12 +64,11 @@ email_valide                       int64
 consentement_marketing             int64
 dtype: object
 ```
-<!--sortie-->
 
 Le tableau suivant range quelques colonnes de la boutique dans ces familles. La dernière colonne est le niveau de mesure, que nous définissons en 5.1.2.
 
 | Colonne | Exemple | Famille | Niveau de mesure |
-|---|---|---|---|
+|--------------------------------|-------------------|-------------------------|----------------------|
 | `clients.id_client` | 2482 | identifiant | nominal (un nom) |
 | `clients.ville` | « Ville K » | qualitative nominale | nominal |
 | `clients.annee_naissance` | 1992 | quantitative discrète (date) | intervalle |
@@ -97,7 +96,7 @@ Le psychologue Stanley Stevens a proposé, au milieu du XXᵉ siècle, de ranger
 | **Intervalle** | différences (mais zéro arbitraire) | température en °C, année, date | + moyenne, écart-type |
 | **Rapport** | différences et rapports (zéro absolu) | montant, durée, quantité | + rapports, coefficient de variation |
 
-Les deux derniers niveaux se distinguent par le zéro. Une température de 20 °C n'est pas « deux fois plus chaude » qu'une température de 10 °C : en kelvins, ces températures valent 293,15 K et 283,15 K, et leur rapport est de 1,035. Le zéro de l'échelle Celsius est une convention. De même, 2024 n'est pas « deux fois » 1012. Au contraire, 60 € est bien deux fois 30 €, parce que le zéro euro signifie qu'il n'y a pas de montant.
+Les deux derniers niveaux se distinguent par le zéro. Une température de 20 °C n'est pas « deux fois plus chaude » qu'une température de 10 °C : en kelvins, ces températures valent 293,15 K et 283,15 K, et leur rapport est de 1,035. Le zéro de l'échelle Celsius est une convention. De même, 2024 n'est pas « deux fois » 1012. Au contraire, 60 \$ est bien deux fois 30 \$, parce que le zéro dollar signifie qu'il n'y a pas de montant.
 
 Une erreur fréquente est de calculer une moyenne là où elle n'a pas de sens. La moyenne des numéros de client de la boutique vaut 3000,5 : le calcul est correct, le résultat ne veut rien dire, parce qu'un identifiant est un nom. Dans le même esprit, la moyenne des codes postaux d'un fichier de clients n'est pas un code postal.
 
@@ -129,12 +128,11 @@ satisfaction_globale
 5    0.285
 moyenne 3.64 | médiane 4.0 | part de 4 ou 5 : 0.552
 ```
-<!--sortie-->
 
 Sur les 958 réponses brutes, la distribution penche vers les notes favorables : 2,8 % de réponses « 1 », 14,2 % de « 2 », 27,8 % de « 3 », 26,7 % de « 4 » et 28,5 % de « 5 ». La moyenne (3,64), la médiane (4) et la part de réponses favorables (55,2 %) racontent la même histoire sous trois angles. La figure suivante montre la distribution.
 
 
-![Distribution de la satisfaction globale (958 réponses brutes). La moyenne et la médiane ne disent pas la même chose d'une distribution étalée.](figures/ch05-likert.png)
+![Distribution de la satisfaction globale (958 réponses brutes). La moyenne tombe entre deux réponses possibles, la médiane sur l'une d'elles.](figures/ch05-likert.png)
 
 > ⚠️ **Piège.** Deux distributions très différentes peuvent avoir la même moyenne : tout le monde à 3, ou la moitié à 1 et la moitié à 5. Ne résumez jamais une échelle d'opinion par sa seule moyenne.
 
@@ -160,7 +158,6 @@ date         str
 actif        str
 ['1200', '1 234,50', '03/11/2025', 'oui']
 ```
-<!--sortie-->
 
 Lue sans précaution, la table perd presque tout : le code postal est devenu l'entier 1200 (le zéro initial a disparu, le code ne désigne plus la même commune), le montant est resté du texte (à cause de l'espace et de la virgule), la date aussi, et la colonne `actif` est du texte au lieu d'un booléen. Il faut dire à `read_csv` ce que l'on sait.
 
@@ -177,13 +174,12 @@ date       datetime64[us]
 actif                bool
 ['01200', '1234.5', '2025-11-03 00:00:00', 'True']
 ```
-<!--sortie-->
 
 Trois règles pratiques en découlent.
 
 1. **Les identifiants se lisent en texte**, même quand ils ne contiennent que des chiffres. On ne les additionne jamais ; on les compare, on les joint, et on ne veut pas perdre un zéro.
 2. **Les dates se déclarent** avec leur format (jour/mois ou mois/jour ?) : `03/11/2025` est le 3 novembre pour un lecteur français et le 11 mars pour un lecteur américain, et le logiciel ne peut pas le deviner pour les jours inférieurs ou égaux à 12.
-3. **Les nombres se lisent avec leur convention** (séparateur décimal, séparateur de milliers) et leur **unité** : un montant en euros, en centimes ou en milliers d'euros ne se lit pas de la même façon.
+3. **Les nombres se lisent avec leur convention** (séparateur décimal, séparateur de milliers) et leur **unité** : un montant en dollars, en centimes ou en milliers de dollars ne se lit pas de la même façon.
 
 > 🧭 **En pratique.** Après toute lecture, imprimez les types, les valeurs minimale et maximale de chaque colonne numérique et le nombre de valeurs distinctes de chaque colonne texte. Cela prend trois lignes et évite la moitié des erreurs d'analyse.
 
@@ -196,13 +192,13 @@ Les tables de la boutique contiennent des cases vides. Toutes ne veulent pas dir
 - Dans `enquete.id_client`, **20,3 % des réponses n'ont pas d'identifiant** : ce sont des réponses anonymes. La valeur existe mais on ne la connaît pas, et le manque est volontaire.
 - Une case vide peut aussi être une vraie lacune : une information que l'on aurait dû recevoir. C'est le seul cas où l'on parle de valeur **manquante** au sens strict, et c'est celui du volume suivant.
 
-Les statisticiens distinguent trois mécanismes de lacune véritable. Les données sont **manquantes complètement au hasard** quand la probabilité qu'une valeur manque ne dépend de rien ; **manquantes au hasard** quand elle dépend d'autres variables observées (les jeunes remplissent moins souvent le champ « revenu ») ; **manquantes non au hasard** quand elle dépend de la valeur elle-même (les personnes à hauts revenus refusent de les déclarer). Le troisième cas est le plus dangereux : aucune information du fichier ne permet de le détecter, et l'on ne peut que **raisonner sur le processus de collecte**. Le volume II traite le sujet en détail.
+Les statisticiens distinguent trois mécanismes de lacune véritable. Les données sont **manquantes complètement au hasard** quand la probabilité qu'une valeur manque ne dépend de rien ; **manquantes au hasard** quand elle ne dépend que d'autres variables, observées (les jeunes remplissent moins souvent le champ « revenu ») ; **manquantes non au hasard** quand elle dépend de la valeur elle-même (les personnes à hauts revenus refusent de les déclarer). Le troisième cas est le plus dangereux : aucune information du fichier ne permet de le détecter, et l'on ne peut que **raisonner sur le processus de collecte**. Le volume II traite le sujet en détail.
 
 ### 5.1.4 Un tableau propre, et son grain
 
 Un tableau est dit **propre** (*tidy*, en anglais) quand chaque **variable** forme une colonne, chaque **observation** forme une ligne et chaque **type d'unité observée** forme une table. Les tables de la boutique respectent cette règle. Mais une même information peut s'écrire de deux façons.
 
-La table de l'enquête est **large** : une ligne par réponse, trois colonnes pour les trois notes de satisfaction. Pour tracer une figure qui compare les trois notes, il est plus commode d'avoir une table **longue** : une ligne par couple (réponse, thème).
+La table de l'enquête est **large** : une ligne par réponse, une colonne par note de satisfaction (nous en gardons trois ici). Pour tracer une figure qui compare les trois notes, il est plus commode d'avoir une table **longue** : une ligne par couple (réponse, thème).
 
 ```python
 large = enq[["id_reponse", "satisfaction_globale", "satisfaction_livraison", "satisfaction_prix"]].head(2)
@@ -219,7 +215,6 @@ print(long.to_string(index=False))
           2 satisfaction_livraison     1
           2      satisfaction_prix     3
 ```
-<!--sortie-->
 
 Aucune des deux formes n'est la bonne : le format long convient aux graphiques groupés et aux calculs par thème, le format large aux calculs entre colonnes (la différence entre la satisfaction de livraison et celle du prix). On passe de l'une à l'autre dans les deux sens ; le chapitre 4 en donne les outils.
 
@@ -229,7 +224,7 @@ Le **grain** d'une table est ce que représente une ligne. C'est la propriété 
 
 - `clients` : une ligne par **client**.
 - `commandes` : une ligne par **commande**.
-- `lignes_commande` : une ligne par **produit dans une commande**.
+- `lignes_commande` : une ligne par **produit dans une commande**. (Parfois, le même produit occupe deux lignes d'une commande : la clé est `id_ligne`, pas le couple commande-produit.)
 
 
 ![Les trois grains des tables de la boutique : un client a plusieurs commandes, une commande a plusieurs lignes. La flèche se lit « un … a plusieurs … ».](figures/ch05-grain.png)
@@ -246,9 +241,8 @@ print("montant moyen d'une ligne :", round(m["montant"].mean(), 2), "| panier mo
 lignes : 83905 | commandes distinctes : 36395
 montant moyen d'une ligne : 43.54 | panier moyen (par commande) : 100.38
 ```
-<!--sortie-->
 
-Un `count` sur la table jointe renvoie 83 905, le nombre de **lignes**, alors que la question portait sur les **commandes** (36 395). Et le « montant moyen » de 43,54 € est celui d'une ligne, pas celui d'une commande : le **panier moyen** de la boutique est de 100,38 €, plus de deux fois plus. Aucun des deux calculs n'est faux ; l'un répond à une autre question que celle que l'on croyait poser.
+Un `count` sur la table jointe renvoie 83 905, le nombre de **lignes**, alors que la question portait sur les **commandes** (36 395). Et le « montant moyen » de 43,54 \$ est celui d'une ligne, pas celui d'une commande : le **panier moyen** de la boutique est de 100,38 \$, plus de deux fois plus. Aucun des deux calculs n'est faux ; l'un répond à une autre question que celle que l'on croyait poser.
 
 > ✅ **À retenir.**
 > - Rangez chaque colonne dans une **famille** (nominale, ordinale, quantitative, binaire, date, texte, identifiant) et un **niveau de mesure** : ils déterminent les résumés légitimes.
@@ -277,7 +271,7 @@ On oppose aussi les données **primaires**, collectées **pour répondre à votr
 Voici les fichiers de ce volume rangés ainsi.
 
 | Fichier | Origine | Mode | Question à laquelle il répond le mieux |
-|---|---|---|---|
+|-------------------------|--------------------|----------------|------------------------------|
 | `commandes`, `lignes_commande` | interne, transactionnel | passif, secondaire | que vend-on, quand, à qui, par quel canal ? |
 | `clients` | interne, CRM | passif (inscription) | qui sont nos clients ? |
 | `retours` | interne | passif | que renvoie-t-on, pourquoi ? |
@@ -309,9 +303,8 @@ commandes   36395         7        True      12.0 2023-01-01 2025-12-31
  produits     120         7        True       0.0                      
   enquête     958        12        True      11.3 2025-01-06 2026-01-14
 ```
-<!--sortie-->
 
-On lit sur ce tableau que chaque table a une clé unique (aucun doublon d'identifiant), que `commandes` couvre trois années pleines, que `retours` se prolonge de quelques jours après la fin des commandes (un retour a lieu après l'achat) et que la table des clients commence en 2018 alors que les commandes ne commencent qu'en 2023 : la boutique a des clients **inscrits avant** la période couverte par les commandes. Un client sans commande n'est pas une erreur : c'est un client dormant. Retenez cette dernière remarque : **la population d'un fichier n'est pas toujours celle que son nom annonce**.
+On lit sur ce tableau que chaque table a une clé unique (ce qui n'exclut pas les doublons : un formulaire envoyé deux fois reçoit deux numéros, voir 5.3.5), que `commandes` couvre trois années pleines, que `retours` se prolonge de quelques jours après la fin des commandes (un retour a lieu après l'achat) et que la table des clients commence en 2018 alors que les commandes ne commencent qu'en 2023 : la boutique a des clients **inscrits avant** la période couverte par les commandes. Un client sans commande n'est pas une erreur : c'est un client dormant, ou un inscrit qui n'a jamais acheté. Retenez cette dernière remarque : **la population d'un fichier n'est pas toujours celle que son nom annonce**.
 
 On vérifie ensuite les **relations** entre les tables : chaque ligne doit appartenir à une commande, chaque commande à un client connu.
 
@@ -329,7 +322,6 @@ commandes d'un client inconnu : 0
 retours sans ligne : 0
 commandes antérieures à l'inscription du client : 0
 ```
-<!--sortie-->
 
 Aucune anomalie : ces tables ont été fabriquées sans erreur de relation. Dans une vraie entreprise, ce n'est presque jamais le cas, et ce contrôle des **clés étrangères** révèle souvent des commandes dont le client a été supprimé, des retours dont la ligne est introuvable, ou des dates incohérentes. Le volume II consacre un chapitre à ces contrôles de qualité.
 
@@ -339,16 +331,16 @@ Pouvoir lire une donnée ne donne pas le droit de s'en servir. Quatre questions 
 
 1. **À qui appartient la donnée ?** Une donnée collectée par un partenaire n'est pas la vôtre ; une donnée achetée est soumise à un contrat.
 2. **Quelle licence ?** Une donnée ouverte est publiée sous une licence qui fixe ce qu'on peut en faire (la réutiliser, la modifier, l'utiliser commercialement) et ce qu'on doit mentionner (la source, la date). Une donnée sans licence n'est pas libre de droits par défaut.
-3. **S'agit-il de données personnelles ?** Un fichier de clients en contient : nom, adresse électronique, historique d'achats. Dans de nombreux pays, un texte de protection des données impose alors une **finalité** (on collecte pour un usage précis), la **minimisation** (on ne garde que le nécessaire), une **durée de conservation** limitée et le respect du **consentement**.
+3. **S'agit-il de données personnelles ?** Un fichier de clients en contient : nom, adresse électronique, historique d'achats. Dans de nombreux pays, un texte de protection des données impose alors une **finalité** (on collecte pour un usage précis), la **minimisation** (on ne garde que le nécessaire), une **durée de conservation** limitée et, selon les cas, le **consentement** de la personne.
 4. **Que fait-on de l'information sensible ?** L'état de santé, les opinions, l'origine appellent des précautions renforcées.
 
-Le fichier de la boutique donne un exemple concret du consentement : `consentement_marketing` vaut 1 pour 60 % des clients seulement, et 92 % des clients ont une adresse valide. L'ensemble des clients **joignables** pour une campagne est donc l'intersection des deux : 3 353 clients sur 6 000, soit 56 %. Une enquête envoyée par courriel n'atteint que ceux-là : nous retrouverons ce fait en 5.3.
+Le fichier de la boutique donne un exemple concret du consentement : `consentement_marketing` vaut 1 pour 60,5 % des clients seulement, et 92 % des clients ont une adresse valide. L'ensemble des clients **joignables** pour une campagne est donc l'intersection des deux : 3 353 clients sur 6 000, soit 56 %. Une enquête envoyée par courriel n'atteint que ceux-là : nous retrouverons ce fait en 5.3.
 
 #### Pseudonymiser n'est pas anonymiser
 
-Remplacer le nom d'un client par son numéro (`id_client`) est une **pseudonymisation** : la personne n'apparaît plus en clair, mais elle reste identifiable par recoupement. Une table **anonymisée** ne permet plus, même avec d'autres informations, de retrouver une personne. La différence compte, parce que la loi traite souvent différemment les deux.
+Remplacer le nom d'un client par son numéro (`id_client`) est une **pseudonymisation** : la personne n'apparaît plus en clair, mais elle reste identifiable par recoupement, et la donnée reste en général une donnée personnelle. Une table **anonymisée** ne permet plus, même avec d'autres informations, de retrouver une personne. La différence compte, parce que la loi traite souvent différemment les deux.
 
-Un exemple le montre. Sur les 6 000 clients de la boutique, retirons les noms et gardons trois informations de pure routine : la ville, l'année de naissance, le canal d'acquisition.
+Un exemple le montre. Sur les 6 000 clients de la boutique, retirons les noms et gardons quatre informations de pure routine : la ville, l'année de naissance, le canal d'acquisition, la carte de fidélité.
 
 ```python
 for cols in (["ville"], ["ville", "annee_naissance"], ["ville", "annee_naissance", "canal_acquisition", "fidelite"]):
@@ -361,7 +353,6 @@ for cols in (["ville"], ["ville", "annee_naissance"], ["ville", "annee_naissance
 2 variable(s) : 3.4 % des clients sont uniques ; plus petit groupe : 1
 4 variable(s) : 26.4 % des clients sont uniques ; plus petit groupe : 1
 ```
-<!--sortie-->
 
 Avec la seule ville, aucun client n'est unique. Avec la ville et l'année de naissance, 3,4 % des clients sont seuls dans leur groupe ; avec quatre variables, ils sont 26,4 %, soit **un client sur quatre environ**. Pour ceux-là, quiconque connaît la ville, l'année de naissance, le canal et la carte de la personne retrouve sa ligne, et son historique d'achats. Ces variables sont des **quasi-identifiants**. La parade classique est la ***k*-anonymat** : n'autoriser une publication que si chaque combinaison de quasi-identifiants compte au moins *k* personnes (par exemple cinq), quitte à regrouper les âges en tranches.
 
@@ -393,11 +384,10 @@ Réseaux     9071         605   6.7
 Site       35472        3186   9.0
 taux de retour, tous canaux : 6.0 %
 ```
-<!--sortie-->
 
 Le Site compte pour 42 % des commandes, et son taux de retour est de **9,0 %** contre 3,1 % à la Boutique et 6,0 % toutes lignes confondues. Estimer le taux de retour de l'entreprise à partir du Site seul le **surestime** de 3,0 points, soit de 51 % en valeur relative : une erreur qui coûterait cher à une décision (revoir la politique de retour, renégocier avec un fournisseur).
 
-Le même raisonnement appliqué au **panier moyen** ne produit presque aucun biais : il vaut 99,8 € sur le Site, 100,9 € à la Boutique et 100,4 € toutes commandes confondues, parce que les paniers sont très proches d'un canal à l'autre. La leçon est importante : **la sélection ne fausse un chiffre que si elle est liée à ce que l'on mesure**. On ne le sait qu'en **comparant à une source plus complète**, quand on en a une, et en **disant quelle population la source observe** quand on n'en a pas.
+Le même raisonnement appliqué au **panier moyen** ne produit presque aucun biais : il vaut 99,8 \$ sur le Site, 100,9 \$ à la Boutique et 100,4 \$ toutes commandes confondues, parce que les paniers sont très proches d'un canal à l'autre. La leçon est importante : **la sélection ne fausse un chiffre que si elle est liée à ce que l'on mesure**. On ne le sait qu'en **comparant à une source plus complète**, quand on en a une, et en **disant quelle population la source observe** quand on n'en a pas.
 
 ### 5.2.5 Choisir une source
 
@@ -433,14 +423,14 @@ Une enquête sérieuse se déroule dans cet ordre, et l'ordre compte : chaque é
 1. **L'objectif** : quelle décision l'enquête doit-elle éclairer ? Une enquête « pour mieux connaître nos clients » ne produit rien d'utilisable ; une enquête « pour décider s'il faut garder ou arrêter le service de retrait en magasin » oui.
 2. **Les questions de recherche** : ce que l'on veut savoir, en phrases (« les clients livrés à domicile sont-ils moins satisfaits que ceux qui retirent en magasin ? »).
 3. **La population cible** : de qui parle-t-on ? Ici, les clients qui ont commandé en 2025.
-4. **La base de sondage** : la liste dont on dispose pour joindre la population cible. L'écart entre la population cible et la base de sondage est une première source de biais : on l'appelle l'**erreur de couverture** (un client sans adresse valide n'est jamais invité).
+4. **La base de sondage** : la liste dont on dispose pour joindre la population cible. L'écart entre la population cible et la base de sondage est une première source de biais : on l'appelle l'**erreur de couverture** (dans une enquête par courriel, un client sans adresse valide n'est jamais invité).
 5. **L'échantillon** : tous les clients de la base, ou une partie tirée selon un plan (section 5.4).
 6. **Le questionnaire** : les questions et leur ordre (5.3.2).
 7. **Le test pilote** : on fait remplir le questionnaire par dix ou vingt personnes, en les écoutant. On repère les mots ambigus, les questions qui n'ont pas de réponse possible, la durée réelle. Un pilote évite presque toujours une catastrophe.
 8. **La collecte** et le suivi des réponses (relances, taux de réponse).
 9. **L'analyse**, qui commence par le **nettoyage** (5.3.5) et la **mesure de la non-réponse** (5.3.3).
 
-Pour la boutique, l'objectif était de mesurer la satisfaction des clients de 2025 et de savoir si elle diffère selon le canal. La population cible compte **3 875 clients**, et l'enquête leur a été proposée à tous. Chaque invité est donc connu par ses commandes et son fichier client : c'est ce qui va nous permettre, en 5.3.3, de **comparer ceux qui ont répondu à ceux qui n'ont pas répondu**, un luxe que l'on n'a pas quand la base de sondage est anonyme.
+Pour la boutique, l'objectif était de mesurer la satisfaction des clients de 2025 et de savoir si elle diffère selon le canal. La population cible compte **3 875 clients**, et l'enquête leur a été proposée à tous : par courriel quand l'adresse était utilisable, sinon par un mot glissé dans le colis ou remis en caisse. Chaque invité est donc connu par ses commandes et son fichier client : c'est ce qui va nous permettre, en 5.3.3, de **comparer ceux qui ont répondu à ceux qui n'ont pas répondu**, un luxe que l'on n'a pas quand la base de sondage est anonyme.
 
 ### 5.3.2 Les types de questions
 
@@ -465,9 +455,8 @@ passif (7-8)        0.275
 promoteur (9-10)    0.256
 NPS : -21.4 points
 ```
-<!--sortie-->
 
-Sur les 931 réponses distinctes, il y a 46,9 % de détracteurs, 27,5 % de passifs et 25,6 % de promoteurs : le NPS vaut **−21,4** points. Un NPS négatif ne signifie pas que les clients sont mécontents (la satisfaction moyenne est de 3,64 sur 5), mais que les détracteurs, qui répondent de 0 à 6 sur une échelle où 6 reste un score moyen, sont plus nombreux que les promoteurs, qui exigent 9 ou 10. Le NPS est un indicateur **sévère** et conventionnel : on le suit dans le temps, on le compare à ses concurrents s'ils publient le leur, mais on ne l'interprète pas comme une opinion.
+Sur les 931 réponses distinctes, il y a 46,9 % de détracteurs, 27,5 % de passifs et 25,6 % de promoteurs : le NPS vaut **−21,4** points. Un NPS négatif ne signifie pas que les clients sont mécontents (la satisfaction moyenne est de 3,64 sur 5), mais que les détracteurs, qui répondent de 0 à 6 sur une échelle où 6 reste un score moyen, sont plus nombreux que les promoteurs, qui exigent 9 ou 10. Le NPS est un indicateur **sévère** et conventionnel : on le suit dans le temps, on le compare à ses concurrents s'ils publient le leur, mais on ne le lit pas comme un taux de satisfaction.
 
 > ⚠️ **Piège.** Le NPS est une différence de deux proportions, donc il est **incertain** comme n'importe quelle estimation. Annoncer « le NPS est passé de −21 à −19 » sans intervalle de confiance, c'est annoncer du bruit : nous calculerons l'intervalle en 5.3.6.
 
@@ -491,14 +480,13 @@ avec carte de fidélité                  35.6        39.8
 dernière commande il y a ≤ 60 jours     54.0        59.0
 dernière commande sur le Site           47.3        46.2
 ```
-<!--sortie-->
 
-Les répondants identifiés (741 sur 931) comptent plus de clients avec carte (39,8 % contre 35,6 % chez les invités) et plus de clients récents (59,0 % contre 54,0 %). Ils se répartissent à peu près comme les invités entre canaux (le Site compte pour 46,2 % des répondants et 47,2 % des invités). La figure suivante donne le même constat pour les trois grandeurs ; ces écarts, d'ordre de quelques points, sont ceux que l'on attend d'un échantillon de cette taille **et** d'un effet réel, que nous ne pouvons pas départager sans test : le chapitre 1 donne les outils de comparaison, nous nous en tenons ici à l'ordre de grandeur.
+Les répondants identifiés (741 sur 931) comptent plus de clients avec carte (39,8 % contre 35,6 % chez les invités) et plus de clients récents (59,0 % contre 54,0 %). Ils se répartissent à peu près comme les invités entre canaux (le Site compte pour 46,2 % des répondants et 47,3 % des invités). L'erreur type d'une telle part (chapitre 1) est d'environ 1,8 point : les écarts sur la carte (4,2 points) et sur la récence (5,0 points) dépassent deux erreurs types, et le hasard seul les explique mal ; l'écart sur le Site (1,1 point) reste dans le bruit. La figure suivante montre les trois comparaisons.
 
 
 ![Ce que l'on sait des clients invités à l'enquête et de ceux qui ont répondu : les répondants sont un peu plus souvent des clients récents et des clients avec carte.](figures/ch05-repondants-invites.png)
 
-Une **composition** différente n'entraîne pas forcément un **biais** sur le chiffre mesuré. Pour qu'il y ait biais, il faut que ce qui rend les répondants différents soit **lié à ce que l'on mesure** : si les clients avec carte sont plus souvent répondants mais n'ont pas la même satisfaction que les autres, la moyenne des répondants est faussée ; sinon elle ne l'est pas. Voilà pourquoi les praticiens parlent de **mécanisme de réponse**.
+Une **composition** différente n'entraîne pas forcément un **biais** sur le chiffre mesuré. Pour qu'il y ait biais, il faut que ce qui rend les répondants différents soit **lié à ce que l'on mesure** : si les clients avec carte sont plus souvent répondants et n'ont pas la même satisfaction que les autres, la moyenne des répondants est faussée ; sinon elle ne l'est pas. Voilà pourquoi les praticiens parlent de **mécanisme de réponse**.
 
 > 💡 **Intuition.** Imaginez que seuls les clients qui ont reçu leur colis un jour de pluie répondent. La composition des répondants est très particulière, mais si la pluie n'a aucun rapport avec la satisfaction, la moyenne reste juste. Le biais naît du **lien** entre la décision de répondre et la grandeur mesurée.
 
@@ -521,9 +509,8 @@ print("moyenne pondérée (canal × âge) :", round(np.average(enq_u["satisfacti
 moyenne brute : 3.636
 moyenne pondérée (canal × âge) : 3.633
 ```
-<!--sortie-->
 
-La pondération déplace la moyenne de 3,636 à 3,633 : presque rien. Ce résultat n'est pas un échec, c'est une information : **le canal et l'âge ne sont pas ce qui distingue les répondants des non-répondants**, ou bien cela n'a pas de lien avec la satisfaction. Il faut garder à l'esprit la limite du procédé : on ne corrige que la différence **qu'expliquent les variables que l'on connaît**.
+La pondération déplace la moyenne de 3,636 à 3,633 : presque rien. Ce résultat n'est pas un échec, c'est une information : **le canal et l'âge ne sont pas ce qui distingue les répondants des non-répondants**, ou bien cela n'a pas de lien avec la satisfaction. Il faut garder à l'esprit la limite du procédé : on ne corrige que la différence **qu'expliquent les variables que l'on connaît**. Et des poids très inégaux, ou des cellules de quelques répondants, rendent la moyenne pondérée instable : on regroupe alors des cellules.
 
 Et la vérité ? Comme les données sont simulées, nous avons programmé la satisfaction de **tous** les invités, répondants ou non, et nous pouvons la recalculer.
 
@@ -535,11 +522,10 @@ print({k: round(x, 3) for k, x in v.items()})
 ```text
 {'sat_population': 3.607, 'sat_repondants': 3.615, 'nps_population': -19.701, 'nps_repondants': -17.859, 'taux_reponse': 0.243}
 ```
-<!--sortie-->
 
-Si **tous** les invités avaient répondu, la satisfaction moyenne attendue serait de **3,607**. Les répondants, eux, donneraient en moyenne **3,615** : le biais de non-réponse programmé est d'environ **0,01** point, négligeable. La moyenne observée dans le fichier, 3,636, s'écarte de la vérité de 0,029, ce qui est de l'ordre de l'erreur d'échantillonnage (l'erreur-type de la moyenne est d'environ 0,037). Autrement dit : **dans cette enquête, la réponse de la gérante est « oui, vous pouvez croire ce chiffre, à quelques centièmes près »**.
+Si **tous** les invités avaient répondu, la satisfaction moyenne attendue serait de **3,607**. Les répondants, eux, donneraient en moyenne **3,615** : le biais de non-réponse programmé est d'environ **0,01** point, négligeable. La moyenne observée dans le fichier, 3,636, s'écarte de la vérité de 0,029, ce qui est de l'ordre de l'erreur d'échantillonnage (l'erreur-type de la moyenne est d'environ 0,037). Autrement dit : **dans cette enquête, la réponse à la gérante est « oui, vous pouvez croire ce chiffre, à un dixième de point près »**. Le NPS, plus sensible aux réponses extrêmes, est un peu plus touché : le biais programmé y est de 1,8 point (−17,9 contre −19,7), bien moins que la marge d'erreur d'environ 5 points que nous calculerons en 5.3.6.
 
-Pourquoi le biais est-il si faible ? Parce que, dans le mécanisme programmé, la probabilité de répondre augmente avec la **récence** et avec la **fidélité** (qui n'ont pas de lien avec la satisfaction) et avec le fait d'être **très** satisfait **ou très** mécontent (deux effets qui se compensent presque). Le jour où seuls les mécontents ou seuls les satisfaits répondent, le biais est grand : nous le simulerons en 5.4.3.
+Pourquoi le biais est-il si faible ? Parce que, dans le mécanisme programmé, la probabilité de répondre augmente avec la **récence** et avec la **fidélité** (qui n'ont pas de lien avec la satisfaction) et avec le fait d'être **très** satisfait **ou très** mécontent (deux effets qui se compensent presque). Le jour où seuls les mécontents ou seuls les satisfaits répondent, le biais est grand : nous le simulerons en 5.4.4.
 
 #### Ce que l'on peut dire sans aucune hypothèse
 
@@ -553,7 +539,6 @@ print("bornes sans hypothèse :", round(r_ * m_ + (1 - r_) * 1, 2), "à", round(
 ```text
 bornes sans hypothèse : 1.63 à 4.67
 ```
-<!--sortie-->
 
 Les bornes vont de 1,63 à 4,67 : **inutilisables**. Ce résultat est instructif : avec 24 % de réponses, **aucune** conclusion sur la satisfaction de la population n'est possible sans une **hypothèse sur les non-répondants**. L'analyse de la non-réponse consiste à rendre cette hypothèse explicite (les non-répondants ressemblent aux répondants, à canal, âge et fidélité donnés) et à la **tester sur ce que l'on sait**, comme nous venons de le faire.
 
@@ -582,9 +567,8 @@ brut                                958                  3.64 -21.71
 sans doublons                       931                  3.64 -21.37
 sans doublons ni ligne droite       897                  3.58 -21.07
 ```
-<!--sortie-->
 
-On retire 27 doublons (2,8 % des lignes) puis 34 réponses en ligne droite. L'effet sur les chiffres est **faible** : la satisfaction passe de 3,64 à 3,58 et le NPS de −21,7 à −21,1. Le nettoyage n'a pas changé la conclusion ; il a changé la **confiance** que l'on peut avoir dans le fichier (un doublon ou une ligne droite ne mesurent rien), et il aurait pesé davantage si ces réponses avaient été plus nombreuses ou plus extrêmes. Si les réponses en ligne droite avaient donné toutes 5, elles auraient poussé la moyenne vers le haut : c'est le cas ici, et c'est pourquoi la moyenne **baisse** légèrement après nettoyage.
+On retire 27 doublons (2,8 % des lignes) puis 34 réponses en ligne droite. L'effet sur les chiffres est **faible** : la satisfaction passe de 3,64 à 3,58 et le NPS de −21,7 à −21,1. Le nettoyage n'a pas changé la conclusion ; il a changé la **confiance** que l'on peut avoir dans le fichier (un doublon ou une ligne droite ne mesurent rien), et il aurait pesé davantage si ces réponses avaient été plus nombreuses ou plus extrêmes. Les réponses en ligne droite valent toutes 5 : elles poussaient la moyenne vers le haut, et c'est pourquoi la moyenne **baisse** légèrement après nettoyage.
 
 > 🧭 **En pratique.** Notez dans le rapport ce qui a été retiré et pourquoi : « 27 doublons exacts et 34 réponses en ligne droite rapide écartés (6 % du fichier) ». Un lecteur doit pouvoir refaire votre nettoyage, et pouvoir le contester.
 
@@ -611,9 +595,8 @@ Boutique 369  -0.5         -9.0          7.9
     Site 416 -38.7        -46.2        -31.2
  Réseaux 112 -23.2        -38.1         -8.4
 ```
-<!--sortie-->
 
-Pour l'ensemble, le NPS est de **−21,1** avec un intervalle de −26,5 à −15,7. Les intervalles de la Boutique (−0,5) et du Site (−38,7) **ne se chevauchent pas** : l'écart de près de quarante points est réel, la Boutique est bien mieux placée. L'intervalle des Réseaux (−23,2, sur 112 réponses seulement) chevauche les deux autres : ce canal est trop incertain pour être distingué de l'un ou de l'autre. Un intervalle large n'est pas une mauvaise nouvelle : c'est le chiffre qui dit **combien on sait**.
+Pour l'ensemble, le NPS est de **−21,1** avec un intervalle de −26,5 à −15,7. Les intervalles de la Boutique (−0,5) et du Site (−38,7) **ne se chevauchent pas** : l'écart de près de quarante points est réel, la Boutique est bien mieux placée. L'intervalle des Réseaux (−23,2, sur 112 réponses seulement) chevauche les deux autres, mais **un chevauchement ne prouve pas l'absence d'écart** : il faut l'intervalle de la différence, dont la demi-largeur est la racine carrée de la somme des carrés des deux demi-largeurs. Face à la Boutique, l'écart est de 22,7 ± 17,1 points : il est réel. Face au Site, il est de 15,5 ± 16,6 points : zéro est dans l'intervalle, on ne peut pas conclure. Un intervalle large n'est pas une mauvaise nouvelle : c'est le chiffre qui dit **combien on sait**.
 
 
 ![NPS de la boutique et par canal, après nettoyage, avec intervalle de confiance à 95 %. Le canal Réseaux compte peu de réponses : son intervalle est large.](figures/ch05-nps.png)
@@ -662,20 +645,19 @@ print(f"écart B - A : {diff:.2f} point, intervalle à 95 % : [{diff - 1.96 * se
 ```text
 écart B - A : 0.27 point, intervalle à 95 % : [0.14 ; 0.41]
 ```
-<!--sortie-->
 
-Avec 400 répondants par version, l'écart observé est de 0,27 point et l'intervalle de confiance, de 0,14 à 0,41, exclut zéro : on détecte l'effet. Mais la puissance dépend de l'effectif. En répétant l'expérience mille fois, on détecte un effet de 0,25 point dans **91 %** des cas avec 400 répondants par version, et dans **40 %** seulement avec 100. Un petit test pilote ne verra donc pas une formulation légèrement orientée : l'absence d'écart observé n'est pas la preuve de l'absence d'effet.
+Avec 400 répondants par version, l'écart observé est de 0,27 point et l'intervalle de confiance, de 0,14 à 0,41, exclut zéro : on détecte l'effet. Mais la puissance dépend de l'effectif. En répétant l'expérience mille fois, on détecte un effet de 0,25 point dans **91 %** des cas avec 400 répondants par version, et dans **40 %** seulement avec 100. Un petit test pilote passera donc plus d'une fois sur deux à côté d'une formulation légèrement orientée : l'absence d'écart observé n'est pas la preuve de l'absence d'effet.
 
 ### 5.4.2 Plans de sondage : qui interroger ?
 
 Quand on ne peut pas (ou ne veut pas) interroger tout le monde, on **tire un échantillon**. La manière de le tirer, ou **plan de sondage**, détermine à la fois la **précision** de l'estimation et son éventuel biais. On en distingue quatre.
 
-- Le **tirage aléatoire simple** : chaque personne a la même chance d'être tirée. C'est la référence.
+- Le **tirage aléatoire simple** : on tire au hasard dans la liste ; tous les échantillons de même taille ont la même chance d'être tirés, et donc chaque personne aussi. C'est la référence.
 - Le tirage **stratifié** : on divise d'abord la population en **strates** (par exemple, selon les achats de l'année précédente) et on tire dans chaque strate, proportionnellement à sa taille. Il améliore la précision **si les strates diffèrent entre elles sur la grandeur mesurée**.
 - Le tirage **en grappes** : on tire des groupes (une ville, un magasin) et on interroge tout le groupe, ce qui coûte moins cher sur le terrain, au prix d'une précision souvent moindre quand les membres d'un groupe se ressemblent.
 - Les **quotas** et les échantillons de **commodité** : on interroge les personnes les plus faciles à joindre jusqu'à remplir des quotas (autant d'hommes que de femmes, par exemple). Il n'y a pas de tirage au sort : **on ne peut pas calculer de marge d'erreur honnête**.
 
-Comparons ces plans sur la boutique. La grandeur à estimer est la **dépense moyenne de 2025** des 3 875 clients actifs, que nous connaissons ici (c'est la vérité : 341,9 €). On tire des échantillons de 300 clients selon chaque plan, 500 fois, et l'on regarde la moyenne et la dispersion des estimations. La commodité reprend les clients les plus actifs de 2024, et que l'on peut joindre (adresse valide et consentement).
+Comparons ces plans sur la boutique. La grandeur à estimer est la **dépense moyenne de 2025** des 3 875 clients actifs, que nous connaissons ici (c'est la vérité : 341,9 \$). On tire des échantillons de 300 clients selon chaque plan, 500 fois, et l'on regarde la moyenne et la dispersion des estimations. La commodité reprend les clients les plus actifs de 2024, et que l'on peut joindre (adresse valide et consentement).
 
 ```python
 pop = O.depense_2025(cmd, lig, cli)
@@ -691,9 +673,8 @@ stratifie                           341.0        16.9   -0.9
 grappes                             344.5        20.6    2.6
 commodite                           488.3        19.4  146.5
 ```
-<!--sortie-->
 
-Le tirage aléatoire simple est **sans biais** (sa moyenne est la vérité à moins d'un euro) avec une dispersion de 19,3 €. Le tirage **stratifié** par la dépense 2024 est aussi sans biais et un peu plus précis (16,9 €, soit 13 % de moins) : la dépense passée prédit modérément la dépense de l'année, donc les strates ne séparent pas beaucoup les gros des petits clients. Le tirage **en grappes** (quatre villes tirées avec la même probabilité) est un peu plus dispersé (20,6 €) et **légèrement biaisé** (2,6 € de plus que la vérité, moins de 1 %) : donner la même chance à une petite et à une grande ville avantage les clients des petites, qui dépensent un peu plus dans ce fichier. Un tirage des villes proportionnel à leur taille corrigerait ce défaut ; en pratique, les grappes réelles se ressemblent davantage, et la perte de précision est plus forte. Enfin l'échantillon de **commodité** est **massivement biaisé** : il estime 488 € au lieu de 342 €, parce qu'il ne retient que les clients actifs et joignables, et sa dispersion est faible : **il se trompe avec beaucoup d'assurance**.
+Le tirage aléatoire simple est **sans biais** (sa moyenne est la vérité à moins d'un dollar) avec une dispersion de 19,3 \$. Le tirage **stratifié** par la dépense 2024 est aussi sans biais et un peu plus précis (16,9 \$, soit 13 % de moins) : la dépense passée prédit modérément la dépense de l'année, donc les strates ne séparent pas beaucoup les gros des petits clients. Le tirage **en grappes** (quatre villes tirées avec la même probabilité, puis jusqu'à 300 de leurs clients) est un peu plus dispersé (20,6 \$) et **légèrement biaisé** (2,6 \$ de plus que la vérité, moins de 1 %) : donner la même chance à une petite et à une grande ville avantage les clients des petites, qui dépensent un peu plus dans ce fichier. Un tirage des villes proportionnel à leur taille corrigerait ce défaut ; en pratique, les grappes réelles se ressemblent davantage, et la perte de précision est plus forte. Enfin l'échantillon de **commodité** est **massivement biaisé** : il estime 488 \$ au lieu de 342 \$, parce qu'il ne retient que les clients actifs et joignables, et sa dispersion est la même que celle du tirage aléatoire simple : rien, dans ses résultats, ne signale l'erreur. **Il se trompe avec beaucoup d'assurance**.
 
 
 ![Quatre plans de sondage comparés par simulation : les trois plans aléatoires encadrent la vérité, l'échantillon de commodité s'en écarte et ne le sait pas.](figures/ch05-plans-sondage.png)
@@ -706,15 +687,15 @@ Pour estimer une **proportion** $p$ avec une marge d'erreur $e$ (la demi-largeur
 
 $$n_0=\frac{z^2\,p(1-p)}{e^2},\qquad z=1{,}96.$$
 
-Le produit $p(1-p)$ est maximal pour $p=0{,}5$, qui donne la formule prudente $n_0\approx 0{,}96/e^2$. Pour une marge de ±5 points, il faut 384 réponses ; pour ±3 points, 1 067 ; pour ±2 points, 2 401 ; pour ±1 point, 9 604. L'effectif augmente comme **l'inverse du carré** de la marge : diviser la marge par deux demande quatre fois plus de réponses.
+Le produit $p(1-p)$ est maximal pour $p=0{,}5$, qui donne la formule prudente $n_0\approx 0{,}96/e^2$. Pour une marge de ±5 points, il faut 385 réponses ; pour ±3 points, 1 068 ; pour ±2 points, 2 401 ; pour ±1 point, 9 604. (On arrondit toujours à l'entier supérieur : 1 067,1 devient 1 068, car en dessous la marge ne serait pas tout à fait tenue.) L'effectif augmente comme **l'inverse du carré** de la marge : diviser la marge par deux demande quatre fois plus de réponses.
 
-Quand la population est de taille $N$ connue et que l'échantillon en représente une part sensible, on **corrige** : $n=n_0/(1+(n_0-1)/N)$, c'est la correction de **population finie**. Pour les 3 875 clients de la boutique, une marge de ±3 points demande 837 réponses au lieu de 1 067, et une marge de ±5 points, 350. Avec un taux de réponse de 24 %, il faudrait **inviter** 3 483 clients pour la première marge (presque toute la population) et 1 455 pour la seconde.
+Quand la population est de taille $N$ connue et que l'échantillon en représente une part sensible, on **corrige** : $n=n_0/(1+(n_0-1)/N)$, c'est la correction de **population finie** (on y met le $n_0$ non arrondi, et l'on arrondit à la fin, toujours vers le haut). Pour les 3 875 clients de la boutique, une marge de ±3 points demande 837 réponses au lieu de 1 068, et une marge de ±5 points, 350. Avec un taux de réponse de 24 %, il faudrait **inviter** 3 484 clients pour la première marge (presque toute la population) et 1 457 pour la seconde.
 
 Vérifions la formule : nous tirons 2 000 échantillons de 837 clients et nous regardons dans quelle proportion des cas l'intervalle de confiance contient la vraie part de clients avec carte de fidélité (35,6 %).
 
 ```python
 rng = np.random.default_rng(4)
-N, n, vraie = len(inv), int(O.n_corr(0.03, len(inv))), inv["fidelite"].mean()
+N, n, vraie = len(inv), int(np.ceil(O.n_corr(0.03, len(inv)))), inv["fidelite"].mean()
 couvert = 0
 for _ in range(2000):
     ph = inv["fidelite"].values[rng.choice(N, n, replace=False)].mean()
@@ -723,11 +704,10 @@ print("couverture de l'intervalle :", couvert / 2000)
 ```
 <!--sortie-->
 ```text
-couverture de l'intervalle : 0.9525
+couverture de l'intervalle : 0.947
 ```
-<!--sortie-->
 
-L'intervalle contient la vérité dans **95,2 %** des cas, très près des 95 % annoncés : la formule tient, **à condition que le tirage soit aléatoire et que tous les invités répondent**. Si seuls 24 % répondent, la formule donne la précision **statistique** mais ne dit rien du **biais** de non-réponse (5.3.3).
+L'intervalle contient la vérité dans **94,7 %** des cas, très près des 95 % annoncés : la formule tient, **à condition que le tirage soit aléatoire et que tous les invités répondent**. Si seuls 24 % répondent, la formule donne la précision **statistique** mais ne dit rien du **biais** de non-réponse (5.3.3).
 
 
 ![Nombre de réponses nécessaires pour une proportion, selon la marge d'erreur souhaitée : diviser la marge par deux coûte quatre fois plus de réponses.](figures/ch05-taille-echantillon.png)
@@ -766,13 +746,12 @@ print("biais observé :", round(sat[repond].mean() - sat.mean(), 2), "| (1 - r) 
 taux de réponse 0.20 | moyenne population 3.62 | répondants 3.24 | non-répondants 3.72
 biais observé : -0.39 | (1 - r) × (écart répondants - non-répondants) : -0.39
 ```
-<!--sortie-->
 
-Le taux de réponse n'est que de 20 %, du même ordre que dans l'enquête réelle, mais la moyenne des répondants (3,24) est **0,39 point sous** celle de la population (3,62) : le biais est environ 52 fois celui de la section 5.3. La seconde ligne vérifie la formule $(1-r)(\bar y_r-\bar y_n)$ donnée en 5.3.4, qui retrouve exactement le biais. Le taux de réponse, voisin dans les deux situations, ne les distingue pas : **c'est le mécanisme qui compte, pas le taux**.
+Le taux de réponse n'est que de 20 %, du même ordre que dans l'enquête réelle, mais la moyenne des répondants (3,24) est **0,39 point sous** celle de la population (3,62 ; écart calculé avant arrondi) : le biais est environ 52 fois celui de la section 5.3. La seconde ligne vérifie la formule $(1-r)(\bar y_r-\bar y_n)$ donnée en 5.3.4, qui retrouve exactement le biais. Le taux de réponse, voisin dans les deux situations, ne les distingue pas : **c'est le mécanisme qui compte, pas le taux**.
 
 #### La désirabilité sociale
 
-Prenons la question « Avez-vous retourné un article en 2025 ? ». La vérité se lit dans le fichier des retours : 34,0 % des clients actifs en ont retourné au moins un. Supposons qu'**une personne sur trois** qui a retourné un article répond « non » par gêne ou par oubli (c'est un paramètre de la simulation, pas une mesure).
+Prenons la question « Avez-vous retourné un article acheté en 2025 ? ». La vérité se lit dans le fichier des retours : 34,0 % des clients actifs en ont retourné au moins un. Supposons qu'**une personne sur trois** qui a retourné un article répond « non » par gêne ou par oubli (c'est un paramètre de la simulation, pas une mesure).
 
 ```python
 l25 = lig.merge(cmd[["id_commande", "id_client", "date_commande"]], on="id_commande").query("date_commande >= '2025-01-01'")
@@ -785,7 +764,6 @@ print("part réelle :", round(vrai_ret.mean(), 3), "| dans l'échantillon :", ro
 ```text
 part réelle : 0.34 | dans l'échantillon : 0.336 | déclarée : 0.226
 ```
-<!--sortie-->
 
 La part réelle est de 34,0 % ; l'échantillon de 800 en contient 33,6 %, et **22,6 %** le déclarent. L'enquête **sous-estime** d'un tiers un comportement qui est dans les fichiers de la boutique. La leçon n'est pas de renoncer aux enquêtes, mais de **réserver l'enquête à ce que les données de gestion ne donnent pas** (les opinions, les raisons) et de lire le comportement dans les fichiers de gestion.
 
@@ -830,7 +808,6 @@ Ville B       82500          23000
 Ville C       59600          21300
 même contenu en CSV et en JSON : True
 ```
-<!--sortie-->
 
 Les trois formats courants se distinguent ainsi.
 
@@ -850,7 +827,6 @@ print("même contenu en XML :", xml_.equals(csv_))
 ```text
 même contenu en XML : True
 ```
-<!--sortie-->
 
 Enrichissons maintenant les clients de la boutique avec ces données : combien de clients la boutique compte-t-elle pour mille habitants dans chaque ville ?
 
@@ -869,16 +845,15 @@ Ville R       71       11300                    6.3
 Ville T       50        8000                    6.2
 Ville S       59       10600                    5.6
 ```
-<!--sortie-->
 
-La boutique compte entre 5,6 et 13,4 clients pour mille habitants selon les villes : la **pénétration** varie d'un facteur 2,4 entre la meilleure et la moins bonne. Voilà une information que ni les ventes ni la population ne donnaient seules, et qui dit où la boutique est installée, où elle est absente, et donc où une campagne a du potentiel. La jointure se fait sur le **nom de la ville** : dans la pratique, elle exige de vérifier que les deux fichiers écrivent les noms de la même façon (accents, majuscules, tirets), problème que le volume II traite en détail.
+La boutique compte entre 5,6 et 13,4 clients pour mille habitants selon les villes : la **pénétration** varie d'un facteur 2,4 entre la meilleure et la moins bonne. Voilà une information que ni les ventes ni la population ne donnaient seules, et qui dit où la boutique est bien implantée, où elle l'est moins, et donc où une campagne a peut-être du potentiel. La jointure se fait sur le **nom de la ville** : dans la pratique, elle exige de vérifier que les deux fichiers écrivent les noms de la même façon (accents, majuscules, tirets), problème que le volume II traite en détail.
 
 ### 5.5.2 Interroger une API
 
 Une **API** (*application programming interface*) est une porte d'entrée **prévue pour les programmes** : au lieu de décrire une page pour un humain, un site expose des données dans un format régulier. Une API **REST** repose sur quelques conventions.
 
 - Chaque **ressource** (les produits, les commandes) a une **adresse** (URL), par exemple `/api/v1/produits`.
-- On la lit avec la méthode **GET**, accompagnée de **paramètres** dans l'adresse (`?page=2&par_page=25`).
+- On la lit avec la méthode **GET**. Des **paramètres** s'ajoutent à la fin de l'adresse : `?page=2&per_page=25`.
 - La réponse est un **code de statut** et un **corps**, en général du JSON.
 - Les codes à connaître : **200** (succès), **400** (requête mal formée), **401** (non autorisé : clé absente ou invalide), **404** (ressource introuvable), **429** (trop de requêtes), **500** (erreur du serveur).
 - Une **clé d'API**, envoyée dans un en-tête, identifie le demandeur ; une **limite de débit** protège le serveur en refusant les requêtes trop fréquentes ; la **pagination** découpe les gros résultats en pages.
@@ -904,9 +879,8 @@ print(r2.status_code, {k: corps[k] for k in ("page", "par_page", "total", "pages
 200 {'page': 1, 'par_page': 25, 'total': 120, 'pages': 5, 'suivant': '/api/v1/produits?page=2&per_page=25'}
 {'id_produit': 1, 'nom': 'Casserole nordique', 'categorie': 'Cuisine', 'prix_vente': 42.9}
 ```
-<!--sortie-->
 
-Sans clé, le serveur répond **401** et un message d'erreur en JSON ; avec la clé, **200** et un corps qui contient la première page : 25 produits sur 120 au total, répartis sur 5 pages, avec l'adresse de la page suivante. Pour tout récupérer, il faut **parcourir les pages**. Le serveur limite le débit : il accepte trois requêtes par seconde, puis répond **429** avec l'en-tête `Retry-After` (le nombre de secondes à attendre). Un client correct **obéit** ; un client qui insiste ou qui contourne la limite risque d'être banni.
+Sans clé, le serveur répond **401** et un message d'erreur en JSON ; avec la clé, **200** et un corps qui contient la première page : 25 produits sur 120 au total, répartis sur 5 pages, avec l'adresse de la page suivante. Pour tout récupérer, il faut **parcourir les pages**. Le serveur limite le débit : il accepte trois requêtes par seconde, puis répond **429** avec l'en-tête `Retry-After` (ici, le nombre de secondes à attendre ; certains serveurs y écrivent une date). Un client correct **obéit** ; un client qui insiste ou qui contourne la limite risque d'être banni.
 
 ```python
 def toutes_les_pages(chemin, entetes, par_page=25):
@@ -927,7 +901,6 @@ print(len(df_api), "produits en", Counter(s for _, s in serveur.journal[avant:])
 ```text
 120 produits en 12 requêtes réussies ; au moins un refus 429 rencontré : True
 ```
-<!--sortie-->
 
 Avec dix produits par page, il faut 12 requêtes réussies pour récupérer les 120 produits, et le serveur nous a opposé **au moins un refus 429** en chemin (le nombre exact dépend du moment où l'on commence, puisque la limite se mesure en secondes) : à chaque refus, le programme a attendu le délai annoncé, puis il a repris à la même page. La boucle fait aussi deux choses importantes : elle **arrête** la pagination quand le champ `suivant` est vide, et elle **lève une erreur** (`raise_for_status`) devant tout code inattendu, au lieu de continuer en silence sur des données incomplètes.
 
@@ -941,7 +914,6 @@ print("lignes :", len(df_api), "| identifiants uniques :", df_api["id_produit"].
 ```text
 lignes : 120 | identifiants uniques : True | prix identiques au fichier : True
 ```
-<!--sortie-->
 
 > 🧭 **En pratique.** Quatre habitudes évitent la plupart des incidents : **lire la documentation** de l'API (limites, authentification, versions) ; **ne jamais écrire la clé dans le code partagé** (la lire dans une variable d'environnement) ; **enregistrer la date et la version** de ce que l'on a collecté ; **conserver les réponses brutes** avant de les transformer, pour pouvoir refaire l'analyse si l'API change.
 
@@ -962,7 +934,6 @@ print("catalogue autorisé :", rp.can_fetch("*", url + "/catalogue"), "| stock i
 ```text
 catalogue autorisé : True | stock interne autorisé : False | délai demandé : 1 s
 ```
-<!--sortie-->
 
 Le catalogue est autorisé, le chemin `/prive/stock` est interdit, et le site demande une seconde entre deux requêtes. Nous respecterons ces règles. Les **conditions d'utilisation** d'un site (qui ne se lisent pas dans `robots.txt`) peuvent interdire la collecte automatique ou la réutilisation commerciale : on les lit **avant**, et l'on garde une trace de cette lecture.
 
@@ -976,9 +947,8 @@ print(html.split("\n")[2])
 ```
 <!--sortie-->
 ```text
-<div class="produit" data-id="1"><h2 class="nom">Casserole nordique</h2><span class="categorie">Cuisine</span><span class="prix">42,90 €</span></div>
+<div class="produit" data-id="1"><h2 class="nom">Casserole nordique</h2><span class="categorie">Cuisine</span><span class="prix">42,90 $</span></div>
 ```
-<!--sortie-->
 
 La bibliothèque **BeautifulSoup** analyse le HTML et permet de chercher des balises par leur nom ou leur **classe**. L'extraction de la page tient en quelques lignes.
 
@@ -987,22 +957,22 @@ from bs4 import BeautifulSoup
 def lire_page(html):
     soupe = BeautifulSoup(html, "html.parser")
     return [{"id_produit": int(c["data-id"]), "nom": c.select_one(".nom").text, "categorie": c.select_one(".categorie").text,
-             "prix_vente": float(c.select_one(".prix").text.replace("€", "").replace(",", ".").strip())} for c in soupe.select("div.produit")]
+             "prix_vente": float(c.select_one(".prix").text.replace("$", "").replace(",", ".").strip())} for c in soupe.select("div.produit")]
 print(lire_page(html)[:2])
 ```
 <!--sortie-->
 ```text
 [{'id_produit': 1, 'nom': 'Casserole nordique', 'categorie': 'Cuisine', 'prix_vente': 42.9}, {'id_produit': 2, 'nom': 'Poêle mat', 'categorie': 'Cuisine', 'prix_vente': 38.9}]
 ```
-<!--sortie-->
 
-On parcourt ensuite les pages **en respectant le délai demandé**, puis on contrôle le résultat contre l'API.
+On parcourt ensuite les pages **en s'identifiant et en respectant le délai demandé**, puis on contrôle le résultat contre l'API.
 
 ```python
+qui = {"User-Agent": "robot-analyse-boutique (contact : data@boutique.example)"}      # dit qui demande, et comment vous joindre
 def moissonner(chemin, pages=12, delai=1.0):
     lignes_ = []
     for p in range(1, pages + 1):
-        lignes_ += lire_page(requests.get(url + chemin, params={"page": p}).text); time.sleep(delai)
+        lignes_ += lire_page(requests.get(url + chemin, params={"page": p}, headers=qui).text); time.sleep(delai)
     return pd.DataFrame(lignes_)
 df_web = moissonner("/catalogue")
 print(len(df_web), "produits lus sur la page |", "identiques à l'API :", bool(df_web.sort_values("id_produit").reset_index(drop=True)[["id_produit", "prix_vente"]].equals(df_api.sort_values("id_produit").reset_index(drop=True)[["id_produit", "prix_vente"]])))
@@ -1011,7 +981,6 @@ print(len(df_web), "produits lus sur la page |", "identiques à l'API :", bool(d
 ```text
 120 produits lus sur la page | identiques à l'API : True
 ```
-<!--sortie-->
 
 Les 120 produits lus sur les pages sont identiques à ceux de l'API (mêmes identifiants, mêmes prix) : la collecte est **vérifiée**. Dans cet exemple, l'API est plus simple, plus rapide et plus stable que la lecture des pages : **quand une API existe, c'est elle qu'il faut utiliser**.
 
@@ -1027,7 +996,6 @@ print("produits trouvés par le même code sur la nouvelle version :", len(lire_
 ```text
 produits trouvés par le même code sur la nouvelle version : 0
 ```
-<!--sortie-->
 
 Le programme ne plante pas : il trouve **0 produit** et continue. C'est le pire cas, un échec **silencieux** : une analyse construite sur ce résultat serait vide, et personne ne s'en apercevrait. D'où la règle d'or : **tout moissonnage s'accompagne de contrôles** (nombre de lignes attendu, valeurs plausibles, comparaison à la collecte précédente) qui arrêtent le programme quand quelque chose a changé.
 
@@ -1046,7 +1014,6 @@ except ValueError as e:
 ```text
 Alerte : structure de page modifiée ? 0 produits trouvés, 10 attendus
 ```
-<!--sortie-->
 
 ### 5.5.4 Éthique et droit
 
@@ -1088,11 +1055,11 @@ Le chapitre a mis des chiffres sur des idées que l'on répète volontiers sans 
 |---|---|
 | Moyenne de satisfaction, 958 réponses brutes | 3,64 sur 5 ; après nettoyage, 3,58 |
 | Taux de réponse | 24,0 % (931 réponses distinctes pour 3 875 invités) |
-| Biais de non-réponse **programmé** | environ 0,01 point (vérité : 3,61 ; répondants attendus : 3,61) |
+| Biais de non-réponse **programmé** | environ 0,01 point (vérité : 3,607 ; répondants attendus : 3,615) |
 | Bornes de la satisfaction **sans hypothèse** | de 1,63 à 4,67 : inutilisables |
 | NPS après nettoyage | −21,1 points, intervalle de −26,5 à −15,7 |
 | Clients uniques sur ville + année de naissance | 3,4 % : une pseudonymisation n'est pas une anonymisation |
-| Échantillon de commodité contre vérité | 488 € estimés au lieu de 342 € |
+| Échantillon de commodité contre vérité | 488 \$ estimés au lieu de 342 \$ |
 | Réponses pour une marge de ±3 points (population de 3 875) | 837 |
 | Part déclarée de clients ayant retourné un article, avec une sous-déclaration d'un tiers | 22,6 % pour 34,0 % réels |
 

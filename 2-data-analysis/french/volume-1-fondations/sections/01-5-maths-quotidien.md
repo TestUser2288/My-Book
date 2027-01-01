@@ -14,7 +14,7 @@ La confusion classique concerne les **points** et les **pour cent**. La part des
 - « la part du Site a augmenté de **9,5 points** » : c'est la différence entre deux pourcentages, exprimée en **points de pourcentage** ;
 - « la part du Site a augmenté de **25 %** » : c'est la variation **relative** ((46,9 − 37,4) / 37,4).
 
-Les deux sont exacts, et ils ne disent pas la même chose. Dans un rapport, écrivez toujours **l'unité** (« points » ou « % ») : écrire « +9 % » pour 9 points est l'erreur la plus fréquente des tableaux de bord.
+Les deux sont exacts, et ils ne disent pas la même chose. Dans un rapport, écrivez toujours **l'unité** (« points » ou « % ») : écrire « +9,5 % » pour 9,5 points est l'une des erreurs les plus fréquentes des tableaux de bord.
 
 Trois pièges de calcul reviennent sans cesse.
 
@@ -57,7 +57,7 @@ Une **échelle en indice** (base 100) facilite la lecture : on fixe la valeur de
 
 #### Comparer avec le bon mois
 
-Peut-on dire « les ventes de décembre ont augmenté de 28 % : excellent mois » ? Seulement par rapport à novembre, et c'est trompeur : **la saisonnalité** rend tout mois de décembre supérieur à novembre. La figure montre le chiffre d'affaires mensuel de chaque année (à gauche), puis, pour 2025, la variation par rapport **au mois précédent** (barres bleues) et par rapport **au même mois de l'année précédente** (barres orange).
+Peut-on dire « les ventes de décembre ont augmenté de 28 % : excellent mois » ? Seulement par rapport à novembre, et c'est trompeur : **la saisonnalité** rend chaque année décembre supérieur à novembre. La figure montre le chiffre d'affaires mensuel de chaque année (à gauche), puis, pour 2025, la variation par rapport **au mois précédent** (barres bleues) et par rapport **au même mois de l'année précédente** (barres orange).
 
 ```python hide
 ca_m = lig.assign(mois=lig["date_commande"].dt.month).groupby(["annee", "mois"])["montant"].sum().unstack(0)
@@ -70,7 +70,7 @@ assert abs((1 + g24) * (1 + g25) - ca_an[2025] / ca_an[2023]) < 1e-12
 tc = (ca_an[2025] / ca_an[2023]) ** 0.5 - 1
 NUM("tcam", tc * 100); NUM("moy_g", (g24 + g25) / 2 * 100)
 NUM("idx24", ca_an[2024] / ca_an[2023] * 100); NUM("idx25", ca_an[2025] / ca_an[2023] * 100)
-assert abs(1.21 ** 0.5 - 1.10) < 1e-12
+assert abs(1.21 ** 0.5 - 1.10) < 1e-12 and (ca_m.loc[12] > ca_m.loc[11]).all()
 mom = ca_m[2025].pct_change() * 100; yoy = (ca_m[2025] / ca_m[2024] - 1) * 100
 NUM("mom_dec", mom[12]); NUM("yoy_dec", yoy[12]); NUM("mom_min", mom.min()); NUM("mom_max", mom.max()); NUM("yoy_min", yoy.min()); NUM("yoy_max", yoy.max())
 mois_noms = ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"]
@@ -79,14 +79,14 @@ ax = axs[0]
 for an, col in ((2023, MUET), (2024, BLEU), (2025, ORANGE)):
     ax.plot(range(1, 13), ca_m[an] / 1000, "o-", color=col, ms=3.5, label=str(an))
 ax.set_xticks(range(1, 13)); ax.set_xticklabels([m[0].upper() for m in mois_noms], fontsize=8)
-ax.set_ylabel("chiffre d'affaires mensuel (k$)"); ax.set_title("Une saison très marquée"); ax.legend(fontsize=8.5, loc="upper left")
+ax.set_ylabel("chiffre d'affaires mensuel (milliers de $)"); ax.set_title("Une saison très marquée"); ax.legend(fontsize=8.5, loc="upper left")
 ax = axs[1]
 xs_ = np.arange(1, 13); w = 0.38
 ax.bar(xs_[1:] - w / 2, mom.values[1:], w, color=BLEU, label="par rapport au mois précédent")
 ax.bar(xs_ + w / 2, yoy.values, w, color=ORANGE, label="par rapport au même mois de 2024")
 ax.axhline(0, color=ENCRE2, lw=0.8)
 ax.set_xticks(xs_); ax.set_xticklabels([m[0].upper() for m in mois_noms], fontsize=8)
-ax.set_ylabel("variation (%)"); ax.set_title("2025 : deux façons de comparer"); ax.legend(fontsize=8.5, loc="upper left")
+ax.set_ylim(-22, 38); ax.set_ylabel("variation (%)"); ax.set_title("2025 : deux façons de comparer"); ax.legend(fontsize=8.5, loc="upper left")
 style.save(fig, "ch01-croissance.png")
 ```
 <!--sortie-->
@@ -113,7 +113,7 @@ figure : ch01-croissance.png
 
 ![À gauche, le chiffre d'affaires mensuel de chaque année : la saison (creux d'été, pic de novembre-décembre) est la même d'une année à l'autre, avec un niveau qui monte. À droite, pour 2025, la variation par rapport au mois précédent (bleu) oscille fortement à cause de la saison ; la variation par rapport au même mois de l'année précédente (orange) reste dans une fourchette plus étroite, autour de la croissance annuelle.](figures/ch01-croissance.png)
 
-Les variations « par rapport au mois précédent » vont de -19 % à +28 % : elles décrivent le **calendrier**, pas la santé de l'entreprise. Les variations « par rapport au même mois de 2024 » vont de -1 % à +19 %, une fourchette moitié moins large, centrée sur la croissance annuelle de 11 % : c'est la comparaison qui **neutralise la saison**, et celle qu'il faut privilégier dans un rapport mensuel. Décembre 2025, par exemple, est à **+16,9 %** de décembre 2024.
+Les variations « par rapport au mois précédent » vont de -19 % à +28 % : elles décrivent le **calendrier**, pas la santé de l'entreprise. Les variations « par rapport au même mois de 2024 » vont de -1 % à +19 %, une fourchette moins de moitié aussi large, autour de la croissance annuelle de 11 % : c'est la comparaison qui **neutralise la saison**, et celle qu'il faut privilégier dans un rapport mensuel. Décembre 2025, par exemple, est à **+16,9 %** de décembre 2024.
 
 ### 1.5.3 Moyennes pondérées et décomposition prix-volume
 
@@ -133,7 +133,7 @@ Sur la boutique en 2025, les trois canaux ont les paniers moyens suivants :
 | Réseaux | 1 426 | 102,44 \$ |
 | Site | 6 078 | 101,63 \$ |
 
-La moyenne simple des trois est de 102,38 \$ ; la moyenne pondérée par les commandes est de **102,33 \$**, qui est exactement le panier moyen de 2025 (102,33 \$). Le poids est la **bonne** quantité à utiliser, et la règle générale demeure : **pour recomposer un total, pondérez**.
+La moyenne simple des trois est de 102,38 \$ ; la moyenne pondérée par les commandes est de **102,33 \$**, qui est exactement le panier moyen de 2025 (102,33 \$). L'écart est minuscule ici parce que les trois moyennes sont presque égales, mais la règle générale demeure : **pour recomposer un total, pondérez**, et choisissez le **bon** poids (ici, le nombre de commandes).
 
 ```python hide
 c25 = cmd[cmd["annee"] == 2025]
@@ -164,7 +164,7 @@ La gérante demande : « Le chiffre d'affaires 2025 est en hausse de 11,4 % : es
 
 $$1+g_{\text{CA}}=\underbrace{(1+g_{\text{volume}})}_{\text{unités vendues}}\times\underbrace{(1+g_{\text{prix-mix}})}_{\text{CA moyen par unité}}.$$
 
-En 2025, le nombre d'unités vendues a augmenté de **7,4 %** (de 33 323 à 35 801 unités), et le chiffre d'affaires moyen par unité de **3,7 %** (de 35,69 \$ à 37,00 \$). Vérification : 1,0744 × 1,0367 = 1,1138, soit bien 1 + 11,4 %. Le catalogue a en effet été augmenté de **3 %** le 1ᵉʳ janvier 2025 ; l'écart avec les 3,7 % constatés vient du **mix** (la part de chaque produit dans les ventes) et des **remises** (la part des ventes sous promotion). Moralité : en proportion (logarithmique) de la croissance de 2025, environ **67 %** vient du **volume** et le reste du prix et du mix : une décomposition qu'aucun des deux chiffres, pris seuls, ne révèle.
+En 2025, le nombre d'unités vendues a augmenté de **7,4 %** (de 33 323 à 35 801 unités), et le chiffre d'affaires moyen par unité de **3,7 %** (de 35,69 \$ à 37,00 \$). Vérification : 1,0744 × 1,0367 = 1,1138, soit bien 1 + 11,4 %. Le catalogue a en effet été augmenté de **3 %** le 1ᵉʳ janvier 2025 ; l'écart avec les 3,7 % constatés vient du **mix** (la part de chaque produit dans les ventes) et des **remises** (la part des ventes sous promotion). Moralité : mesurée en logarithmes, qui transforment le produit en somme, environ **67 %** de la croissance de 2025 vient du **volume** et le reste du prix et du mix : une décomposition qu'aucun des deux chiffres, pris seuls, ne révèle.
 
 ```python hide
 u = lig.groupby("annee")["quantite"].sum()
@@ -198,7 +198,7 @@ Trois notions se ressemblent et ne se confondent pas :
 
 - la **marge brute** (en dollars) : prix de vente HT − coût d'achat HT ;
 - le **taux de marque** : marge brute / **prix de vente HT** (c'est la part du prix qui reste) ;
-- le **taux de marge** : marge brute / **coût d'achat** (c'est le « coefficient » ajouté au coût).
+- le **taux de marge** : marge brute / **coût d'achat** (c'est le pourcentage ajouté au coût).
 
 **À la main.** Un produit vendu 30,00 \$ TTC, acheté 15,00 \$ HT. Prix HT : $30/1{,}2=25{,}00$ \$. Marge brute : $25-15=10$ \$. Taux de marque : $10/25=\mathbf{40\ \%}$. Taux de marge : $10/15\approx\mathbf{66{,}7\ \%}$. Les deux sont reliés par :
 
@@ -254,7 +254,7 @@ Les taux de marque vont de **35,1 %** (Bien-être) à **39,7 %** (Décoration) ;
 
 Les arrondis semblent anodins, jusqu'à ce qu'un total ne tombe pas juste. Deux difficultés.
 
-**La somme des arrondis n'est pas l'arrondi de la somme.** Une commande de trois articles à 1,04 \$ HT chacun. Si l'on calcule la TVA ligne par ligne, chaque ligne donne $1{,}04\times0{,}20=0{,}208$ \$, arrondi à **0,21** \$, soit **0,63 \$** au total ; si on la calcule sur le total, $3{,}12\times0{,}20=0{,}624$, arrondi à **0,62 \$**. Un centime d'écart, qui devient **des milliers de dollars** à l'échelle de millions de lignes. La règle : **arrondissez le plus tard possible** (à l'affichage), conservez les décimales dans les calculs, et quand la règle comptable impose un arrondi par ligne, **écrivez-le dans la documentation**.
+**La somme des arrondis n'est pas l'arrondi de la somme.** Une commande de trois articles à 1,04 \$ HT chacun. Si l'on calcule la TVA ligne par ligne, chaque ligne donne $1{,}04\times0{,}20=0{,}208$ \$, arrondi à **0,21** \$, soit **0,63 \$** au total ; si on la calcule sur le total, $3{,}12\times0{,}20=0{,}624$, arrondi à **0,62 \$**. Un centime d'écart. Sur beaucoup de lignes différentes, les écarts se compensent en grande partie ; mais quand l'arrondi va toujours dans le même sens (un prix très fréquent, par exemple), ils peuvent atteindre **des milliers de dollars** sur quelques millions de lignes. La règle : **arrondissez le plus tard possible** (à l'affichage), conservez les décimales dans les calculs, et quand la règle comptable impose un arrondi par ligne, **écrivez-le dans la documentation**.
 
 **Les outils n'arrondissent pas tous de la même manière.** Excel arrondit les cas « à égalité » (le chiffre 5 exactement) **à l'écart de zéro** (2,5 → 3 ; −2,5 → −3). Python (la fonction `round`) et pandas arrondissent **au pair le plus proche** (2,5 → 2 ; 3,5 → 4), et à cela s'ajoute la représentation binaire des décimaux (2,675 n'est pas exactement représentable). Comparons, avec les formules vérifiées par LibreOffice Calc :
 
@@ -310,6 +310,6 @@ Excel, sur la ligne « 0,125 à 2 décimales », renvoie 0,13 (arrondi « commer
 
 > ⚠️ **Deux outils, deux arrondis.** Quand un total Excel et un total Python diffèrent d'un centime, cherchez d'abord **la règle d'arrondi** avant de chercher une erreur de données. Dans un rapport financier, la règle (à l'écart de zéro, au pair, par ligne, sur le total) fait partie de la méthode.
 
-> ✅ **À retenir.** (1) Distinguez **points** et **pour cent**, **part** et **variation** ; retrouvez une base en **divisant**. (2) Les variations se **multiplient** ; le TCAM est la racine $n$-ième du rapport final sur initial ; comparez au **même mois** de l'an passé. (3) Pour recomposer un total, **pondérez** ; CA = unités × CA moyen par unité, et la croissance se décompose en volume et prix-mix. (4) Marque (sur le prix) et marge (sur le coût) ne sont pas interchangeables : précisez laquelle vous annoncez ; passez en HT avant de parler de rentabilité. (5) Arrondissez le plus tard possible et notez la règle.
+> ✅ **À retenir.** (1) Distinguez **points** et **pour cent**, **part** et **variation** ; retrouvez une base en **divisant**. (2) Les variations se **multiplient** ; le TCAM est la racine $n$-ième du rapport final sur initial, moins 1 ; comparez au **même mois** de l'an passé. (3) Pour recomposer un total, **pondérez** ; CA = unités × CA moyen par unité, et la croissance se décompose en volume et prix-mix. (4) Marque (sur le prix) et marge (sur le coût) ne sont pas interchangeables : précisez laquelle vous annoncez ; passez en HT avant de parler de rentabilité. (5) Arrondissez le plus tard possible et notez la règle.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.8, exercices 1.13 et 1.14.

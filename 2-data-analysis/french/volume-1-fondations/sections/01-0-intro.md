@@ -27,7 +27,7 @@ Une section facultative (➕) complète le tout : **1.5 Mathématiques du quotid
 
 > 📦 **Les données.** Tout le volume s'appuie sur les données **simulées** de la boutique (le générateur est dans `build/donnees_a1.py`) : une petite enseigne de maison et de décoration, avec **6 catégories** et **120 produits**, trois canaux de vente (`Boutique`, `Site`, `Réseaux`) et des clients répartis dans vingt villes fictives (« Ville A » à « Ville T »). Dans ce chapitre, nous utilisons :
 >
-> - `commandes.csv` et `lignes_commande.csv` : environ 36 395 commandes et 83 905 lignes de commande entre janvier 2023 et décembre 2025 ;
+> - `commandes.csv` et `lignes_commande.csv` : 36 395 commandes et 83 905 lignes de commande entre janvier 2023 et décembre 2025 ;
 > - `clients.csv` : 6 000 clients inscrits ;
 > - `retours.csv` : les lignes que les clients ont renvoyées ;
 > - `jours_exploitation.csv` : une ligne par jour (commandes, chiffre d'affaires, météo, promotion, dépense publicitaire).

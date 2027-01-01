@@ -51,7 +51,7 @@ print(brut["Qté"].dtype, brut["Montant"].dtype)
 str str
 ```
 
-Il y a 285 lignes, mais le résultat est décevant : même la quantité est lue comme **du texte**. La cause est que la colonne contient des mots (la ligne d'en-tête répétée, et le mot « Total ») : une seule cellule non numérique suffit à faire lire toute la colonne comme du texte. Il faut donc écarter ces lignes parasites **avant** de convertir. On garde les lignes dont le numéro de ticket est renseigné et n'est pas le mot « N° ticket », puis on convertit les dates (au format `%d/%m/%Y`) et les nombres (en remplaçant la virgule décimale par un point).
+Il y a 285 lignes, mais le résultat est décevant : même la quantité est lue comme **du texte**. La cause est que la colonne contient des mots (la ligne d'en-tête répétée) : une seule cellule non numérique suffit à faire lire toute la colonne comme du texte. Les prix et les montants ont en plus leur virgule décimale, et le mot « Total » s'est glissé dans la colonne des prix. Il faut donc écarter ces lignes parasites **avant** de convertir. On garde les lignes dont le numéro de ticket est renseigné et n'est pas le mot « N° ticket », puis on convertit les dates (au format `%d/%m/%Y`) et les nombres (en remplaçant la virgule décimale par un point).
 
 ```python
 caisse = brut[brut["N° ticket"].notna() & (brut["N° ticket"] != "N° ticket")].copy()
@@ -93,7 +93,7 @@ print(round(caisse["Montant"].sum(), 2), total_fichier, round(caisse["Montant"].
 11564.09 11561.47 2.62
 ```
 
-Le total reconstitué est de 11 564,09 \$, et le fichier annonce 11 561,47 \$ : **2,62 \$ d'écart**. D'où vient-il ? L'un des huit tickets sans montant (le numéro 33353) a été payé avec le code `FIDELITE`, qui accorde 5 % de remise ; or le calcul « quantité × prix » ignore les remises. Cinq pour cent de 52,43 \$, le prix de la ligne concernée, font 2,62 \$. L'écart est expliqué au centime : on **sait** que les 280 lignes restantes sont fiables, et que la reconstitution surestime d'une remise que la caisse ne nous donne pas. En pratique, on garderait la reconstitution en la documentant (le chapitre 4 du volume II traite de la documentation des transformations).
+Le total reconstitué est de 11 564,09 \$, et le fichier annonce 11 561,47 \$ : **2,62 \$ d'écart**. D'où vient-il ? Le numéro d'un ticket est celui de la commande dans nos tables (le ticket `T33353` est la commande 33353), ce qui nous a permis de chercher les codes promotionnels. L'un des huit tickets sans montant (le numéro 33353) a été payé avec le code `FIDELITE`, qui accorde 5 % de remise ; or le calcul « quantité × prix » ignore les remises. Cinq pour cent de 52,43 \$, le prix de la ligne concernée, font 2,62 \$. L'écart est expliqué au centime : on **sait** que les 280 lignes restantes sont fiables, et que la reconstitution surestime d'une remise que la caisse ne nous donne pas. En pratique, on garderait la reconstitution en la documentant (le chapitre 4 du volume II traite de la documentation des transformations).
 
 Dernier défaut : le **texte**. Des articles sont en majuscules (`BOÎTE RUSTIQUE`) et des catégories en minuscules (`bien-être`), ce qui crée de faux doublons : pour pandas, `Maison` et `maison` sont deux catégories.
 
@@ -184,7 +184,7 @@ annee
 2025       42.3     11.0  46.6
 ```
 
-La lecture est immédiate : en 2023, la boutique réalise 52,1 % du chiffre d'affaires et le Site 37,1 % ; en 2025, le Site (46,6 %) a dépassé la boutique (42,3 %), tandis que les réseaux restent stables, autour de 11 %. La gérante demandait si le Site faisait « perdre des clients à la boutique » : la question est plus fine (le chiffre d'affaires de la boutique a baissé de 2023 à 2024 puis s'est stabilisé), mais la **tendance** de fond est là, et elle vient de ce premier regroupement.
+La lecture est immédiate : en 2023, la boutique réalise 52,1 % du chiffre d'affaires et le Site 37,1 % ; en 2025, le Site (46,6 %) a dépassé la boutique (42,3 %), tandis que les réseaux restent stables, autour de 11 %. La gérante demandait si le Site faisait « perdre des clients à la boutique » : la question est plus fine (le chiffre d'affaires de la boutique a baissé de 2023 à 2024 puis s'est stabilisé), mais la **tendance** de fond est là, et elle vient de ce premier regroupement. Une part qui baisse ne prouve pas pour autant que des clients sont passés d'un canal à l'autre : il faudrait suivre les clients eux-mêmes.
 
 Voici le même travail en R. Le `group_by` suivi de `summarise` calcule les résumés ; `n_distinct` est l'équivalent de `nunique`.
 
@@ -237,7 +237,7 @@ ventes_r |> group_by(annee, canal) |> summarise(ca = sum(montant), .groups = "dr
 3  2025     42.3    11    46.6
 ```
 
-Les parts sont celles de pandas (et, ici encore, l'affichage d'un tibble arrondit : `101.` pour un panier de 100,9 \$ dans le tableau précédent, alors que la valeur n'est pas arrondie). Le résultat s'affiche avec une mention « Groups: annee » : la table est restée **groupée** par année après le `summarise`, ce qui change le comportement des verbes suivants. L'argument `.groups = "drop"` ou la fonction `ungroup()` retire ce regroupement : c'est un piège classique de dplyr, qui explique des résultats surprenants quand on oublie de dégrouper.
+Les parts sont celles de pandas (et, ici encore, l'affichage d'un tibble arrondit : `101.` pour un panier de 100,9 \$ dans le tableau précédent, alors que la valeur enregistrée est bien 100,9). Le résultat s'affiche avec une mention « Groups: annee » : la table est restée **groupée** par année après le `summarise`, ce qui change le comportement des verbes suivants. L'argument `.groups = "drop"` ou la fonction `ungroup()` retire ce regroupement : c'est un piège classique de dplyr, qui explique des résultats surprenants quand on oublie de dégrouper.
 
 ### 4.3.3 Joindre : relier deux tables par une clé
 
@@ -249,7 +249,7 @@ Une **jointure** relie les lignes de deux tables qui partagent une valeur, la **
 | **interne** | seulement celles qui ont une correspondance des deux côtés | `how="inner"` | `inner_join` |
 | **complète** | toutes celles des deux tables | `how="outer"` | `full_join` |
 
-La jointure **gauche** est la plus utile : on part de la table qui nous intéresse (les lignes de vente) et on lui **ajoute** des informations, sans en perdre. Le danger principal est la **multiplication des lignes** : si la clé n'est pas unique dans la table de droite, chaque ligne de gauche est dupliquée autant de fois qu'elle a de correspondances, et tous les totaux sont faussés **sans qu'aucune erreur n'apparaisse**. Simulons-le en ajoutant au catalogue de produits un doublon du produit numéro 1.
+Sans argument `how`, `merge` fait une jointure **interne** : c'est ce que nous avons fait jusqu'ici, sans rien perdre, parce que chaque ligne a sa commande et son produit. La jointure **gauche** est la plus utile : on part de la table qui nous intéresse (les lignes de vente) et on lui **ajoute** des informations, sans en perdre. Le danger principal est la **multiplication des lignes** : si la clé n'est pas unique dans la table de droite, chaque ligne de gauche est dupliquée autant de fois qu'elle a de correspondances, et tous les totaux sont faussés **sans qu'aucune erreur n'apparaisse**. Simulons-le en ajoutant au catalogue de produits un doublon du produit numéro 1.
 
 ```python
 doublon = pd.concat([produits, produits.head(1)])
@@ -288,41 +288,41 @@ Mêmes nombres, même refus. (Par défaut, dplyr se contente d'un **avertissemen
 retourne = lignes[["id_ligne"]].assign(retourne=lignes["id_ligne"].isin(retours["id_ligne"]))
 taux_retour = (ventes.merge(retourne, on="id_ligne").groupby("categorie")["retourne"].mean() * 100).round(1)
 marge = ventes.assign(marge=lambda d: d["montant"] - d["quantite"] * d["cout_achat"]).groupby("categorie")[["marge", "montant"]].sum()
-cat_tab = pd.DataFrame({"taux_retour_pct": taux_retour, "taux_marge_pct": (marge["marge"] / marge["montant"] * 100).round(1)})
+cat_tab = pd.DataFrame({"taux_retour_pct": taux_retour, "taux_marque_pct": (marge["marge"] / marge["montant"] * 100).round(1)})
 print(cat_tab)
 ```
 <!--sortie-->
 ```text
-            taux_retour_pct  taux_marge_pct
-categorie                                  
-Bien-être               6.1            45.0
-Cuisine                 6.1            46.9
-Décoration              6.0            49.0
-Jardin                  6.2            47.5
-Maison                  5.9            47.4
-Papeterie               5.4            46.3
+            taux_retour_pct  taux_marque_pct
+categorie                                   
+Bien-être               6.1             45.0
+Cuisine                 6.1             46.9
+Décoration              6.0             49.0
+Jardin                  6.2             47.5
+Maison                  5.9             47.4
+Papeterie               5.4             46.3
 ```
 
-Les taux de retour sont presque identiques d'une catégorie à l'autre (entre 5,4 % et 6,2 %), et le taux de marge varie de 45,0 % pour le bien-être à 49,0 % pour la décoration. Voici le même calcul en R.
+Les taux de retour sont presque identiques d'une catégorie à l'autre (entre 5,4 % et 6,2 %), et le taux de marque (marge divisée par le prix de vente, voir 1.5) varie de 45,0 % pour le bien-être à 49,0 % pour la décoration. Attention : ce taux rapide compare un montant TTC à un coût HT, il est donc flatteur ; le calcul hors taxe de la section 1.5 donne des taux plus bas, mais le même classement en tête et en queue. Voici le même calcul en R.
 
 ```r
 retourne_r <- lignes |> mutate(retourne = id_ligne %in% retours$id_ligne) |> select(id_ligne, retourne)
 cat_tab_r <- ventes_r |> left_join(retourne_r, by = "id_ligne") |> group_by(categorie) |>
   summarise(taux_retour_pct = round(100 * mean(retourne), 1),
-            taux_marge_pct = round(100 * sum(montant - quantite * cout_achat) / sum(montant), 1))
+            taux_marque_pct = round(100 * sum(montant - quantite * cout_achat) / sum(montant), 1))
 cat_tab_r
 ```
 <!--sortie-->
 ```text
 # A tibble: 6 × 3
-  categorie  taux_retour_pct taux_marge_pct
-  <chr>                <dbl>          <dbl>
-1 Bien-être              6.1           45  
-2 Cuisine                6.1           46.9
-3 Décoration             6             49  
-4 Jardin                 6.2           47.5
-5 Maison                 5.9           47.4
-6 Papeterie              5.4           46.3
+  categorie  taux_retour_pct taux_marque_pct
+  <chr>                <dbl>           <dbl>
+1 Bien-être              6.1            45  
+2 Cuisine                6.1            46.9
+3 Décoration             6              49  
+4 Jardin                 6.2            47.5
+5 Maison                 5.9            47.4
+6 Papeterie              5.4            46.3
 ```
 
 ```python hide
@@ -348,7 +348,7 @@ print(tx_canal.to_dict(), "| remboursé :", round(retours["montant_rembourse"].s
 {'Boutique': 3.1, 'Réseaux': 6.7, 'Site': 9.0} | remboursé : 221010 $
 ```
 
-Un retour sur 11 lignes vendues sur le Site (9,0 %), contre une sur 32 en boutique (3,1 %) et 6,7 % sur les réseaux. Le montant total remboursé sur trois ans est de 221 010 \$, soit 6,05 % du chiffre d'affaires : voilà la réponse à la question « combien nous coûtent les retours ? », et l'indication que le **canal**, bien plus que la catégorie, est le levier à examiner.
+Un retour sur 11 lignes vendues sur le Site (9,0 %), contre une sur 32 en boutique (3,1 %) et 6,7 % sur les réseaux. Le montant total remboursé sur trois ans est de 221 010 \$, soit 6,05 % du chiffre d'affaires : voilà une première réponse à la question « combien nous coûtent les retours ? » (le montant **remboursé** ; le coût complet tiendrait compte des articles remis en rayon et du temps de traitement), et l'indication que le **canal**, bien plus que la catégorie, est le levier à examiner.
 
 ### 4.3.4 Restructurer : le format large et le format long
 
@@ -416,7 +416,7 @@ head(long_r, 3)
 
 ### 4.3.5 Fenêtres glissantes et comparaisons dans le temps
 
-Un chiffre quotidien est bruité : un samedi de pluie, un jour de soldes. Pour voir la tendance, on le **lisse** par une **moyenne glissante** : à chaque jour, la moyenne des sept derniers jours. En pandas, `rolling(7).mean()` la calcule ; avec `center=True`, la fenêtre est centrée sur le jour au lieu de le suivre.
+Un chiffre quotidien est bruité : un samedi de pluie, un jour de soldes. Pour voir la tendance, on le **lisse** par une **moyenne glissante** : à chaque jour, la moyenne des sept derniers jours. En pandas, `rolling(7).mean()` la calcule ; avec `center=True`, la fenêtre est centrée sur le jour au lieu de se terminer ce jour-là.
 
 ```python
 jours = jours.assign(ca_7j=jours["chiffre_affaires"].rolling(7).mean(),
@@ -434,7 +434,7 @@ print(pd.Timestamp("2025-12-31").isocalendar())
 datetime.IsoCalendarDate(year=2026, week=1, weekday=3)
 ```
 
-Les six premiers jours n'ont **pas** de moyenne glissante « suivante » : il faut sept jours d'historique pour la calculer (d'où le `NaN` du 6 janvier), alors que la version centrée existe dès le quatrième jour mais nécessite trois jours de **futur**, ce qui l'exclut pour une prévision. Le 7 janvier 2023, le chiffre d'affaires du jour était de 2 391 \$ alors que la moyenne des sept derniers jours était de 2 027 \$ : le lissage change la lecture.
+Les six premiers jours n'ont **pas** de moyenne glissante : il faut sept jours d'historique pour la calculer (d'où le `NaN` du 6 janvier), alors que la version centrée existe dès le quatrième jour mais nécessite trois jours de **futur**, ce qui l'exclut pour une prévision. Le 7 janvier 2023, le chiffre d'affaires du jour était de 2 391 \$ alors que la moyenne des sept derniers jours était de 2 027 \$ : le lissage change la lecture.
 
 Pour comparer une semaine à la même semaine de l'an dernier, il faut une définition de la « semaine ». On utilise la **semaine ISO** : elle commence le lundi et appartient à l'année qui contient son jeudi. La conséquence est surprenante : le **31 décembre 2025** appartient à la **semaine 1 de 2026**. Pour cette raison, une comparaison d'année à année doit utiliser **l'année ISO** (et non l'année du calendrier), faute de quoi les premiers et derniers jours de l'année seraient rangés dans la mauvaise semaine. Calculons le chiffre d'affaires par semaine ISO et par canal.
 
@@ -457,7 +457,7 @@ print(sem[(sem["semaine"] == 45) & (sem["annee_iso"] >= 2024)])
 
 Deux lignes par canal pour la semaine 45 : celle de 2024 et celle de 2025. On a les ingrédients du tableau du lundi.
 
-> ⚠️ **Piège : décaler de 52 semaines.** Pour « la même semaine l'an dernier », on pourrait décaler la série hebdomadaire de 52 lignes. Mais certaines années ISO ont **53** semaines : le décalage dérive alors d'une semaine. Joindre sur le couple (année ISO moins un, numéro de semaine), comme nous allons le faire, est plus sûr.
+> ⚠️ **Piège : décaler de 52 semaines.** Pour « la même semaine l'an dernier », on pourrait décaler la série hebdomadaire de 52 lignes. Mais certaines années ISO ont **53** semaines : le décalage dérive alors d'une semaine. Joindre sur le couple (année ISO moins un, numéro de semaine), comme nous allons le faire, est plus sûr. Une semaine 53 (il y en a une en 2026) n'aura simplement pas de vis-à-vis l'année précédente : il faudra le dire, pas inventer un chiffre.
 
 ### 4.3.6 Le tableau du lundi
 
@@ -485,7 +485,7 @@ Site            14096.7                  12089.2           16.6
 Total           30240.0                  27729.4            9.1
 ```
 
-La semaine du 3 au 9 novembre 2025 a rapporté 30 240,0 \$ au total, contre 27 729,4 \$ la semaine correspondante de 2024 : **+9,1 %**. Mais la moyenne cache des mouvements opposés : la boutique recule de 9,6 % (11 561,5 \$ contre 12 783,9 \$), le Site progresse de 16,6 % et les réseaux de 60,4 %. Ce dernier chiffre impressionne, mais il part d'une **petite base** (2 856,3 \$ l'an dernier) : +1 725,6 \$ suffisent, soit quelques commandes de plus. Un analyste ne livre jamais un pourcentage sans le montant qui le porte. Écrivons la même fonction en R.
+La semaine du 3 au 9 novembre 2025 a rapporté 30 240,0 \$ au total, contre 27 729,4 \$ la semaine correspondante de 2024 : **+9,1 %**. Mais le total cache des mouvements opposés : la boutique recule de 9,6 % (11 561,5 \$ contre 12 783,9 \$), le Site progresse de 16,6 % et les réseaux de 60,4 %. Ce dernier chiffre impressionne, mais il part d'une **petite base** (2 856,3 \$ l'an dernier) : +1 725,6 \$ suffisent, soit 14 commandes de plus (39 contre 25). Un analyste ne livre jamais un pourcentage sans le montant qui le porte. Écrivons la même fonction en R.
 
 ```r
 sem_r <- ventes_r |> mutate(annee_iso = isoyear(date_commande), semaine = isoweek(date_commande)) |>
@@ -524,7 +524,7 @@ verifier(lundi_r, "lundi", nd = 1)
 identique au résultat de pandas : TRUE 
 ```
 
-Les deux langages produisent le même tableau. Une dernière vérification croisée, d'une autre nature : le chiffre d'affaires de la boutique en semaine 45 de 2025 est de **11 561,47 \$** dans la table `sem`, et c'est **exactement** le total que l'export de caisse de la section 4.3.1 annonçait. Le fichier désordonné, remis en état à la main, et les données de la base racontent la même histoire : les chiffres sont fiables.
+Les deux langages produisent le même tableau. Une dernière vérification croisée, d'une autre nature : le chiffre d'affaires de la boutique en semaine 45 de 2025 est de **11 561,47 \$** dans la table `sem`, et c'est **exactement** le total que l'export de caisse de la section 4.3.1 annonçait. Le fichier désordonné, remis en état étape par étape, et les données de la base racontent la même histoire : les chiffres sont fiables.
 
 ```python hide
 import fig_ch04 as F

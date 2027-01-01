@@ -36,7 +36,6 @@ Ville B       82500          23000
 Ville C       59600          21300
 même contenu en CSV et en JSON : True
 ```
-<!--sortie-->
 
 Les trois formats courants se distinguent ainsi.
 
@@ -56,7 +55,6 @@ print("même contenu en XML :", xml_.equals(csv_))
 ```text
 même contenu en XML : True
 ```
-<!--sortie-->
 
 Enrichissons maintenant les clients de la boutique avec ces données : combien de clients la boutique compte-t-elle pour mille habitants dans chaque ville ?
 
@@ -75,16 +73,15 @@ Ville R       71       11300                    6.3
 Ville T       50        8000                    6.2
 Ville S       59       10600                    5.6
 ```
-<!--sortie-->
 
-La boutique compte entre 5,6 et 13,4 clients pour mille habitants selon les villes : la **pénétration** varie d'un facteur 2,4 entre la meilleure et la moins bonne. Voilà une information que ni les ventes ni la population ne donnaient seules, et qui dit où la boutique est installée, où elle est absente, et donc où une campagne a du potentiel. La jointure se fait sur le **nom de la ville** : dans la pratique, elle exige de vérifier que les deux fichiers écrivent les noms de la même façon (accents, majuscules, tirets), problème que le volume II traite en détail.
+La boutique compte entre 5,6 et 13,4 clients pour mille habitants selon les villes : la **pénétration** varie d'un facteur 2,4 entre la meilleure et la moins bonne. Voilà une information que ni les ventes ni la population ne donnaient seules, et qui dit où la boutique est bien implantée, où elle l'est moins, et donc où une campagne a peut-être du potentiel. La jointure se fait sur le **nom de la ville** : dans la pratique, elle exige de vérifier que les deux fichiers écrivent les noms de la même façon (accents, majuscules, tirets), problème que le volume II traite en détail.
 
 ### 5.5.2 Interroger une API
 
 Une **API** (*application programming interface*) est une porte d'entrée **prévue pour les programmes** : au lieu de décrire une page pour un humain, un site expose des données dans un format régulier. Une API **REST** repose sur quelques conventions.
 
 - Chaque **ressource** (les produits, les commandes) a une **adresse** (URL), par exemple `/api/v1/produits`.
-- On la lit avec la méthode **GET**, accompagnée de **paramètres** dans l'adresse (`?page=2&par_page=25`).
+- On la lit avec la méthode **GET**. Des **paramètres** s'ajoutent à la fin de l'adresse : `?page=2&per_page=25`.
 - La réponse est un **code de statut** et un **corps**, en général du JSON.
 - Les codes à connaître : **200** (succès), **400** (requête mal formée), **401** (non autorisé : clé absente ou invalide), **404** (ressource introuvable), **429** (trop de requêtes), **500** (erreur du serveur).
 - Une **clé d'API**, envoyée dans un en-tête, identifie le demandeur ; une **limite de débit** protège le serveur en refusant les requêtes trop fréquentes ; la **pagination** découpe les gros résultats en pages.
@@ -100,7 +97,7 @@ echanges = [("GET /produits (sans clé)", "401 clé invalide", ROUGE), ("GET /pr
 for i, (req, rep, col) in enumerate(echanges):
     y = 4.7 - i * 0.95
     ax.annotate("", xy=(8.5, y), xytext=(1.5, y), arrowprops=dict(arrowstyle="->", color=ENCRE2, lw=1.3)); ax.text(5.0, y + 0.1, req, ha="center", fontsize=8.5, color=ENCRE2)
-    ax.annotate("", xy=(1.5, y - 0.42), xytext=(8.5, y - 0.42), arrowprops=dict(arrowstyle="->", color=col, lw=1.3, ls="--")); ax.text(5.0, y - 0.35, rep, ha="center", fontsize=8.5, color=col)
+    ax.annotate("", xy=(1.5, y - 0.42), xytext=(8.5, y - 0.42), arrowprops=dict(arrowstyle="->", color=col, lw=1.3, ls="--")); ax.text(5.0, y - 0.31, rep, ha="center", fontsize=8.5, color=col)
 fig.savefig("figures/ch05-api.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
@@ -122,9 +119,8 @@ print(r2.status_code, {k: corps[k] for k in ("page", "par_page", "total", "pages
 200 {'page': 1, 'par_page': 25, 'total': 120, 'pages': 5, 'suivant': '/api/v1/produits?page=2&per_page=25'}
 {'id_produit': 1, 'nom': 'Casserole nordique', 'categorie': 'Cuisine', 'prix_vente': 42.9}
 ```
-<!--sortie-->
 
-Sans clé, le serveur répond **401** et un message d'erreur en JSON ; avec la clé, **200** et un corps qui contient la première page : 25 produits sur 120 au total, répartis sur 5 pages, avec l'adresse de la page suivante. Pour tout récupérer, il faut **parcourir les pages**. Le serveur limite le débit : il accepte trois requêtes par seconde, puis répond **429** avec l'en-tête `Retry-After` (le nombre de secondes à attendre). Un client correct **obéit** ; un client qui insiste ou qui contourne la limite risque d'être banni.
+Sans clé, le serveur répond **401** et un message d'erreur en JSON ; avec la clé, **200** et un corps qui contient la première page : 25 produits sur 120 au total, répartis sur 5 pages, avec l'adresse de la page suivante. Pour tout récupérer, il faut **parcourir les pages**. Le serveur limite le débit : il accepte trois requêtes par seconde, puis répond **429** avec l'en-tête `Retry-After` (ici, le nombre de secondes à attendre ; certains serveurs y écrivent une date). Un client correct **obéit** ; un client qui insiste ou qui contourne la limite risque d'être banni.
 
 ```python
 def toutes_les_pages(chemin, entetes, par_page=25):
@@ -145,7 +141,6 @@ print(len(df_api), "produits en", Counter(s for _, s in serveur.journal[avant:])
 ```text
 120 produits en 12 requêtes réussies ; au moins un refus 429 rencontré : True
 ```
-<!--sortie-->
 
 Avec dix produits par page, il faut 12 requêtes réussies pour récupérer les 120 produits, et le serveur nous a opposé **au moins un refus 429** en chemin (le nombre exact dépend du moment où l'on commence, puisque la limite se mesure en secondes) : à chaque refus, le programme a attendu le délai annoncé, puis il a repris à la même page. La boucle fait aussi deux choses importantes : elle **arrête** la pagination quand le champ `suivant` est vide, et elle **lève une erreur** (`raise_for_status`) devant tout code inattendu, au lieu de continuer en silence sur des données incomplètes.
 
@@ -159,7 +154,6 @@ print("lignes :", len(df_api), "| identifiants uniques :", df_api["id_produit"].
 ```text
 lignes : 120 | identifiants uniques : True | prix identiques au fichier : True
 ```
-<!--sortie-->
 
 > 🧭 **En pratique.** Quatre habitudes évitent la plupart des incidents : **lire la documentation** de l'API (limites, authentification, versions) ; **ne jamais écrire la clé dans le code partagé** (la lire dans une variable d'environnement) ; **enregistrer la date et la version** de ce que l'on a collecté ; **conserver les réponses brutes** avant de les transformer, pour pouvoir refaire l'analyse si l'API change.
 
@@ -180,7 +174,6 @@ print("catalogue autorisé :", rp.can_fetch("*", url + "/catalogue"), "| stock i
 ```text
 catalogue autorisé : True | stock interne autorisé : False | délai demandé : 1 s
 ```
-<!--sortie-->
 
 Le catalogue est autorisé, le chemin `/prive/stock` est interdit, et le site demande une seconde entre deux requêtes. Nous respecterons ces règles. Les **conditions d'utilisation** d'un site (qui ne se lisent pas dans `robots.txt`) peuvent interdire la collecte automatique ou la réutilisation commerciale : on les lit **avant**, et l'on garde une trace de cette lecture.
 
@@ -196,7 +189,6 @@ print(html.split("\n")[2])
 ```text
 <div class="produit" data-id="1"><h2 class="nom">Casserole nordique</h2><span class="categorie">Cuisine</span><span class="prix">42,90 $</span></div>
 ```
-<!--sortie-->
 
 La bibliothèque **BeautifulSoup** analyse le HTML et permet de chercher des balises par leur nom ou leur **classe**. L'extraction de la page tient en quelques lignes.
 
@@ -212,15 +204,15 @@ print(lire_page(html)[:2])
 ```text
 [{'id_produit': 1, 'nom': 'Casserole nordique', 'categorie': 'Cuisine', 'prix_vente': 42.9}, {'id_produit': 2, 'nom': 'Poêle mat', 'categorie': 'Cuisine', 'prix_vente': 38.9}]
 ```
-<!--sortie-->
 
-On parcourt ensuite les pages **en respectant le délai demandé**, puis on contrôle le résultat contre l'API.
+On parcourt ensuite les pages **en s'identifiant et en respectant le délai demandé**, puis on contrôle le résultat contre l'API.
 
 ```python
+qui = {"User-Agent": "robot-analyse-boutique (contact : data@boutique.example)"}      # dit qui demande, et comment vous joindre
 def moissonner(chemin, pages=12, delai=1.0):
     lignes_ = []
     for p in range(1, pages + 1):
-        lignes_ += lire_page(requests.get(url + chemin, params={"page": p}).text); time.sleep(delai)
+        lignes_ += lire_page(requests.get(url + chemin, params={"page": p}, headers=qui).text); time.sleep(delai)
     return pd.DataFrame(lignes_)
 df_web = moissonner("/catalogue")
 print(len(df_web), "produits lus sur la page |", "identiques à l'API :", bool(df_web.sort_values("id_produit").reset_index(drop=True)[["id_produit", "prix_vente"]].equals(df_api.sort_values("id_produit").reset_index(drop=True)[["id_produit", "prix_vente"]])))
@@ -229,7 +221,6 @@ print(len(df_web), "produits lus sur la page |", "identiques à l'API :", bool(d
 ```text
 120 produits lus sur la page | identiques à l'API : True
 ```
-<!--sortie-->
 
 Les 120 produits lus sur les pages sont identiques à ceux de l'API (mêmes identifiants, mêmes prix) : la collecte est **vérifiée**. Dans cet exemple, l'API est plus simple, plus rapide et plus stable que la lecture des pages : **quand une API existe, c'est elle qu'il faut utiliser**.
 
@@ -245,7 +236,6 @@ print("produits trouvés par le même code sur la nouvelle version :", len(lire_
 ```text
 produits trouvés par le même code sur la nouvelle version : 0
 ```
-<!--sortie-->
 
 Le programme ne plante pas : il trouve **0 produit** et continue. C'est le pire cas, un échec **silencieux** : une analyse construite sur ce résultat serait vide, et personne ne s'en apercevrait. D'où la règle d'or : **tout moissonnage s'accompagne de contrôles** (nombre de lignes attendu, valeurs plausibles, comparaison à la collecte précédente) qui arrêtent le programme quand quelque chose a changé.
 
@@ -264,7 +254,6 @@ except ValueError as e:
 ```text
 Alerte : structure de page modifiée ? 0 produits trouvés, 10 attendus
 ```
-<!--sortie-->
 
 ### 5.5.4 Éthique et droit
 

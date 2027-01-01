@@ -15,7 +15,7 @@ On oppose aussi les données **primaires**, collectées **pour répondre à votr
 Voici les fichiers de ce volume rangés ainsi.
 
 | Fichier | Origine | Mode | Question à laquelle il répond le mieux |
-|---|---|---|---|
+|-------------------------|--------------------|----------------|------------------------------|
 | `commandes`, `lignes_commande` | interne, transactionnel | passif, secondaire | que vend-on, quand, à qui, par quel canal ? |
 | `clients` | interne, CRM | passif (inscription) | qui sont nos clients ? |
 | `retours` | interne | passif | que renvoie-t-on, pourquoi ? |
@@ -47,9 +47,8 @@ commandes   36395         7        True      12.0 2023-01-01 2025-12-31
  produits     120         7        True       0.0                      
   enquête     958        12        True      11.3 2025-01-06 2026-01-14
 ```
-<!--sortie-->
 
-On lit sur ce tableau que chaque table a une clé unique (aucun doublon d'identifiant), que `commandes` couvre trois années pleines, que `retours` se prolonge de quelques jours après la fin des commandes (un retour a lieu après l'achat) et que la table des clients commence en 2018 alors que les commandes ne commencent qu'en 2023 : la boutique a des clients **inscrits avant** la période couverte par les commandes. Un client sans commande n'est pas une erreur : c'est un client dormant. Retenez cette dernière remarque : **la population d'un fichier n'est pas toujours celle que son nom annonce**.
+On lit sur ce tableau que chaque table a une clé unique (ce qui n'exclut pas les doublons : un formulaire envoyé deux fois reçoit deux numéros, voir 5.3.5), que `commandes` couvre trois années pleines, que `retours` se prolonge de quelques jours après la fin des commandes (un retour a lieu après l'achat) et que la table des clients commence en 2018 alors que les commandes ne commencent qu'en 2023 : la boutique a des clients **inscrits avant** la période couverte par les commandes. Un client sans commande n'est pas une erreur : c'est un client dormant, ou un inscrit qui n'a jamais acheté. Retenez cette dernière remarque : **la population d'un fichier n'est pas toujours celle que son nom annonce**.
 
 On vérifie ensuite les **relations** entre les tables : chaque ligne doit appartenir à une commande, chaque commande à un client connu.
 
@@ -67,7 +66,6 @@ commandes d'un client inconnu : 0
 retours sans ligne : 0
 commandes antérieures à l'inscription du client : 0
 ```
-<!--sortie-->
 
 Aucune anomalie : ces tables ont été fabriquées sans erreur de relation. Dans une vraie entreprise, ce n'est presque jamais le cas, et ce contrôle des **clés étrangères** révèle souvent des commandes dont le client a été supprimé, des retours dont la ligne est introuvable, ou des dates incohérentes. Le volume II consacre un chapitre à ces contrôles de qualité.
 
@@ -77,16 +75,16 @@ Pouvoir lire une donnée ne donne pas le droit de s'en servir. Quatre questions 
 
 1. **À qui appartient la donnée ?** Une donnée collectée par un partenaire n'est pas la vôtre ; une donnée achetée est soumise à un contrat.
 2. **Quelle licence ?** Une donnée ouverte est publiée sous une licence qui fixe ce qu'on peut en faire (la réutiliser, la modifier, l'utiliser commercialement) et ce qu'on doit mentionner (la source, la date). Une donnée sans licence n'est pas libre de droits par défaut.
-3. **S'agit-il de données personnelles ?** Un fichier de clients en contient : nom, adresse électronique, historique d'achats. Dans de nombreux pays, un texte de protection des données impose alors une **finalité** (on collecte pour un usage précis), la **minimisation** (on ne garde que le nécessaire), une **durée de conservation** limitée et le respect du **consentement**.
+3. **S'agit-il de données personnelles ?** Un fichier de clients en contient : nom, adresse électronique, historique d'achats. Dans de nombreux pays, un texte de protection des données impose alors une **finalité** (on collecte pour un usage précis), la **minimisation** (on ne garde que le nécessaire), une **durée de conservation** limitée et, selon les cas, le **consentement** de la personne.
 4. **Que fait-on de l'information sensible ?** L'état de santé, les opinions, l'origine appellent des précautions renforcées.
 
-Le fichier de la boutique donne un exemple concret du consentement : `consentement_marketing` vaut 1 pour 60 % des clients seulement, et 92 % des clients ont une adresse valide. L'ensemble des clients **joignables** pour une campagne est donc l'intersection des deux : 3 353 clients sur 6 000, soit 56 %. Une enquête envoyée par courriel n'atteint que ceux-là : nous retrouverons ce fait en 5.3.
+Le fichier de la boutique donne un exemple concret du consentement : `consentement_marketing` vaut 1 pour 60,5 % des clients seulement, et 92 % des clients ont une adresse valide. L'ensemble des clients **joignables** pour une campagne est donc l'intersection des deux : 3 353 clients sur 6 000, soit 56 %. Une enquête envoyée par courriel n'atteint que ceux-là : nous retrouverons ce fait en 5.3.
 
 #### Pseudonymiser n'est pas anonymiser
 
-Remplacer le nom d'un client par son numéro (`id_client`) est une **pseudonymisation** : la personne n'apparaît plus en clair, mais elle reste identifiable par recoupement. Une table **anonymisée** ne permet plus, même avec d'autres informations, de retrouver une personne. La différence compte, parce que la loi traite souvent différemment les deux.
+Remplacer le nom d'un client par son numéro (`id_client`) est une **pseudonymisation** : la personne n'apparaît plus en clair, mais elle reste identifiable par recoupement, et la donnée reste en général une donnée personnelle. Une table **anonymisée** ne permet plus, même avec d'autres informations, de retrouver une personne. La différence compte, parce que la loi traite souvent différemment les deux.
 
-Un exemple le montre. Sur les 6 000 clients de la boutique, retirons les noms et gardons trois informations de pure routine : la ville, l'année de naissance, le canal d'acquisition.
+Un exemple le montre. Sur les 6 000 clients de la boutique, retirons les noms et gardons quatre informations de pure routine : la ville, l'année de naissance, le canal d'acquisition, la carte de fidélité.
 
 ```python
 for cols in (["ville"], ["ville", "annee_naissance"], ["ville", "annee_naissance", "canal_acquisition", "fidelite"]):
@@ -99,7 +97,6 @@ for cols in (["ville"], ["ville", "annee_naissance"], ["ville", "annee_naissance
 2 variable(s) : 3.4 % des clients sont uniques ; plus petit groupe : 1
 4 variable(s) : 26.4 % des clients sont uniques ; plus petit groupe : 1
 ```
-<!--sortie-->
 
 Avec la seule ville, aucun client n'est unique. Avec la ville et l'année de naissance, 3,4 % des clients sont seuls dans leur groupe ; avec quatre variables, ils sont 26,4 %, soit **un client sur quatre environ**. Pour ceux-là, quiconque connaît la ville, l'année de naissance, le canal et la carte de la personne retrouve sa ligne, et son historique d'achats. Ces variables sont des **quasi-identifiants**. La parade classique est la ***k*-anonymat** : n'autoriser une publication que si chaque combinaison de quasi-identifiants compte au moins *k* personnes (par exemple cinq), quitte à regrouper les âges en tranches.
 
@@ -131,7 +128,6 @@ Réseaux     9071         605   6.7
 Site       35472        3186   9.0
 taux de retour, tous canaux : 6.0 %
 ```
-<!--sortie-->
 
 Le Site compte pour 42 % des commandes, et son taux de retour est de **9,0 %** contre 3,1 % à la Boutique et 6,0 % toutes lignes confondues. Estimer le taux de retour de l'entreprise à partir du Site seul le **surestime** de 3,0 points, soit de 51 % en valeur relative : une erreur qui coûterait cher à une décision (revoir la politique de retour, renégocier avec un fournisseur).
 

@@ -77,7 +77,7 @@ Deux erreurs d'import illustrent les réglages. Avec le **mauvais encodage**, 16
 Voici la recette pour l'export de caisse. Pour chaque étape, nous donnons l'opération de Power Query (son nom français dans l'interface, **à vérifier** selon la version) et l'équivalent pandas, avec le **nombre de lignes** après l'étape.
 
 | # | Étape Power Query | Équivalent pandas | Lignes après |
-|---|---|---|---|
+|---|--------------------------|-------------------------------|---------|
 | 1 | Supprimer les premières lignes (3) | `.iloc[3:]` | 286 |
 | 2 | Utiliser la première ligne comme en-têtes | `.columns = …` | 285 |
 | 3 | Supprimer les lignes d'en-tête répétées (filtrer `N° ticket` ≠ `N° ticket`) | `[t["N° ticket"] != "N° ticket"]` | 281 |
@@ -99,7 +99,7 @@ print(len(brut), "→", n_apres_entete, "→", n_sans_repetes, "→", n_sans_tot
 289 → 285 → 281 → 280 lignes
 ```
 
-On passe de 289 lignes à **280 lignes de vente** : trois lignes de titre, l'en-tête réel, quatre en-têtes répétés (l'export les a reproduits à chaque « page ») et une ligne de total. La ligne de total est précieuse : nous la conservons de côté, elle servira de **total de contrôle**.
+On passe de 289 lignes à **280 lignes de vente**, en retirant trois lignes en haut du fichier, l'en-tête réel, quatre en-têtes répétés (l'export les a reproduits à chaque « page ») et une ligne de total. La ligne de total est précieuse : nous la conservons de côté, elle servira de **total de contrôle**.
 
 Viennent les types et le texte :
 
@@ -135,13 +135,13 @@ print("total annoncé par l'export :", O.fr(total_fichier), "| somme après rép
 total annoncé par l'export : 11 561,47 | somme après réparation : 11 564,09 | écart : 2,62
 ```
 
-La somme réparée vaut **11 564,09 \$** contre **11 561,47 \$** : un écart de **2,62 \$**. La réparation est donc **un peu trop généreuse** : les huit lignes concernées appartiennent à des tickets qui avaient une **remise** (code promo), et `Qté × Prix` l'ignore. Le contrôle ne dit pas *quelle* ligne est fausse, mais il **prouve** qu'il y a un écart, ce qu'une réparation silencieuse n'aurait jamais révélé. Deux attitudes sont défendables : signaler l'écart et laisser un indicateur « montant estimé » dans une colonne, ou aller chercher la remise dans la source (ici la table des commandes). **Ne jamais réparer sans contrôler.**
+La somme réparée vaut **11 564,09 \$** contre **11 561,47 \$** : un écart de **2,62 \$**. La réparation est donc **un peu trop généreuse** : l'une des huit lignes avait une **remise** (un code promo de 5 % sur une boîte à 52,43 \$), et `Qté × Prix` l'ignore. Nous le savons parce que nous avons la source ; le contrôle, lui, ne dit pas *quelle* ligne est fausse, mais il **prouve** qu'il y a un écart, ce qu'une réparation silencieuse n'aurait jamais révélé. Deux attitudes sont défendables : signaler l'écart et laisser un indicateur « montant estimé » dans une colonne, ou aller chercher la remise dans la source (ici la table des commandes). **Ne jamais réparer sans contrôler.**
 
-Voici la requête complète en langage M (non exécutée) ; les étapes portent les noms de l'éditeur.
+Voici la requête complète en langage M (non exécutée) ; remplacez le chemin par le vôtre, car Power Query exige le chemin complet du fichier.
 
 ```text
 let
-    Source = Csv.Document(File.Contents("export_caisse_brut.csv"), [Delimiter=";", Columns=8, Encoding=1252]),
+    Source = Csv.Document(File.Contents("C:\donnees\export_caisse_brut.csv"), [Delimiter=";", Columns=8, Encoding=1252]),
     SansTitre = Table.Skip(Source, 3),
     EnTetes = Table.PromoteHeaders(SansTitre, [PromoteAllScalars=true]),
     SansRepetes = Table.SelectRows(EnTetes, each [#"N° ticket"] <> "N° ticket"),
@@ -185,7 +185,7 @@ S.save(fig, "ch02-power-query.png")
 figure : ch02-power-query.png
 ```
 
-![L'éditeur de Power Query : à gauche, les étapes appliquées (chacune rejouable) ; à droite, l'aperçu du résultat. Schéma dessiné avec matplotlib, avec les vraies valeurs de l'export, pas une capture d'écran.](figures/ch02-power-query.png)
+![L'éditeur de Power Query : d'un côté, les étapes appliquées (chacune rejouable) ; de l'autre, l'aperçu du résultat. Schéma dessiné avec matplotlib, avec les vraies valeurs de l'export, pas une capture d'écran.](figures/ch02-power-query.png)
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.6, exercice 2.8.
 
@@ -213,7 +213,7 @@ Les 6 × 12 cases deviennent **72 lignes**, et le total (1 324 763,72 \$) est **
 
 ### 2.3.5 Fusionner et ajouter des requêtes
 
-**Ajouter** des requêtes (*Append*) empile des tables de même structure : les exports de chaque semaine de l'année, par exemple. Avec l'option **Dossier**, Power Query lit tous les fichiers d'un répertoire et les empile : déposer le fichier de la semaine suivante dans le dossier suffit, un clic sur *Actualiser* met tout à jour. Notez que les fichiers doivent avoir **la même structure** (mêmes colonnes, même ordre) : un export dont une colonne a changé de nom fait échouer toute la requête, ce qui est **un bon signe** (l'erreur est visible).
+**Ajouter** des requêtes (*Append*) empile des tables de même structure : les exports de chaque semaine de l'année, par exemple. Avec l'option **Dossier**, Power Query lit tous les fichiers d'un répertoire et les empile : déposer le fichier de la semaine suivante dans le dossier suffit, un clic sur *Actualiser* met tout à jour. Les fichiers doivent avoir **les mêmes noms de colonnes**, car Power Query rapproche les colonnes par leur nom, pas par leur position. Si une colonne a changé de nom dans un fichier, la requête échoue dès qu'une étape cite cette colonne, ce qui est **un bon signe** (l'erreur est visible) ; mais si aucune étape ne la cite, la colonne peut disparaître sans bruit ou se remplir à moitié de `null` : après l'empilement, comptez les lignes et les cellules vides.
 
 **Fusionner** des requêtes (*Merge*) est une **jointure** : on rattache à chaque ligne d'une table des colonnes d'une autre, à partir d'une clé commune. Les types de jointure de Power Query ont leur équivalent pandas et SQL (chapitre 3) :
 
@@ -237,7 +237,7 @@ print(len(t), "lignes avant,", len(m1), "après la jointure sur le seul nom | to
 280 lignes avant, 560 après la jointure sur le seul nom | total 23 128,18
 ```
 
-**Le nombre de lignes a doublé** (280 → 560) et le total aussi (23 128,18 \$ au lieu de 11 564,09 \$) : le nom d'article **n'est pas une clé**. Le catalogue compte 120 produits mais seulement **60 noms distincts** : chaque nom désigne deux produits, à des prix différents. La jointure rattache chaque ligne de vente à **chacun** des deux produits, et personne ne reçoit de message d'erreur. C'est l'erreur de fusion la plus coûteuse : **toujours vérifier le nombre de lignes avant et après une jointure**.
+**Le nombre de lignes a doublé** (280 → 560) et le total aussi (23 128,18 \$ au lieu de 11 564,09 \$) : le nom d'article **n'est pas une clé**. Le catalogue compte 120 produits mais seulement **60 noms distincts** : chaque nom désigne deux produits, presque toujours à des prix différents. La jointure rattache chaque ligne de vente à **chacun** des deux produits, et personne ne reçoit de message d'erreur. C'est l'erreur de fusion la plus coûteuse : **toujours vérifier le nombre de lignes avant et après une jointure**.
 
 Pour lever l'ambiguïté, ajoutons le **prix** à la clé : le prix de caisse de novembre 2025 est le prix du catalogue majoré de 3 % (hausse du 1ᵉʳ janvier 2025, arrondie au centime).
 
@@ -274,12 +274,12 @@ marge de la semaine : 5 715,57 $ sur 11 564,09 $ de ventes
 recoupement avec la base : lignes 280 | montant 11 561,47 | total de contrôle du fichier 11 561,47
 ```
 
-Après dédoublonnage, la jointure rend bien **280 lignes**, toutes appariées. La marge de la semaine est de **5 715,57 \$** sur 11 564,09 \$ de ventes (avec le montant réparé) ; et le recoupement avec la base des ventes confirme le **total de contrôle** : 280 lignes, 11 561,47 \$, exactement la valeur de la ligne de total de l'export. Les 2,62 \$ de l'écart de réparation sont donc bien des remises que `Qté × Prix` ignorait.
+Après dédoublonnage, la jointure rend bien **280 lignes**, toutes appariées. La marge de la semaine est de **5 715,57 \$** sur 11 564,09 \$ de ventes (avec le montant réparé) ; et le recoupement avec la base des ventes confirme le **total de contrôle** : 280 lignes, 11 561,47 \$, exactement la valeur de la ligne de total de l'export. Les 2,62 \$ de l'écart de réparation sont donc bien la remise (5 % de 52,43 \$) que `Qté × Prix` ignorait.
 
-Voici la fusion en langage M (non exécutée) :
+Voici la fusion en langage M (non exécutée) ; `Catalogue` est une requête sur la feuille `Produits`, à laquelle on a ajouté une colonne `PrixCaisse` :
 
 ```text
-Fusion = Table.NestedJoin(Corrige, {"Article", "Prix unitaire"}, Catalogue, {"Nom", "PrixCaisse"}, "Cat", JoinKind.LeftOuter),
+Fusion = Table.NestedJoin(Corrige, {"Article", "Prix unitaire"}, Catalogue, {"nom_produit", "PrixCaisse"}, "Cat", JoinKind.LeftOuter),
 Colonnes = Table.ExpandTableColumn(Fusion, "Cat", {"cout_achat"})
 ```
 
@@ -296,7 +296,7 @@ Colonnes = Table.ExpandTableColumn(Fusion, "Cat", {"cout_achat"})
 > ✅ **À retenir.**
 > - Une requête Power Query est une **liste d'étapes rejouables** ; elle ne modifie pas la source.
 > - Trois réglages d'import décident de tout : **délimiteur, encodage, paramètres régionaux** (sur notre export : 169 caractères illisibles avec le mauvais encodage ; toutes les dates décalées avec les mauvais paramètres).
-> - **Compter les lignes à chaque étape** (289 → 280 sur l'export) et **contrôler un total** (11 561,47 \$) : l'écart de 2,62 \$ a révélé que la réparation ignorait des remises.
+> - **Compter les lignes à chaque étape** (289 → 280 sur l'export) et **contrôler un total** (11 561,47 \$) : l'écart de 2,62 \$ a révélé que la réparation ignorait une remise.
 > - Une jointure sur une clé **non unique** multiplie les lignes (280 → 560) sans erreur : vérifiez l'unicité des clés et le nombre de lignes avant/après.
 > - Dépivoter conserve le total (72 lignes, 1 324 763,72 \$) : la restructuration se contrôle comme le reste.
 

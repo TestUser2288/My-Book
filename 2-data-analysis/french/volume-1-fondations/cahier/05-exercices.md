@@ -20,13 +20,12 @@ print(len(cli), len(cmd), len(lig), len(inv), len(enq), len(enq_u))
 ```text
 6000 36395 83905 3875 958 931
 ```
-<!--sortie-->
 
 ## Applications
 
 ### Application 5.1 — La fiche d'identité d'une table (sections 5.1 et 5.2)
 
-**Objectif.** Écrire une fonction qui décrit n'importe quelle table : lignes, colonnes, type, nombre de valeurs distinctes, part de vides, minimum et maximum. C'est la première chose à faire avec un fichier inconnu.
+**Objectif.** Écrire une fonction qui décrit n'importe quelle table : lignes, colonnes, type, nombre de valeurs distinctes, part de vides. C'est la première chose à faire avec un fichier inconnu.
 
 **Étape 1 — la fonction.** Pour chaque colonne : type, nombre de valeurs distinctes et part de cases vides.
 
@@ -46,7 +45,6 @@ canal                      str         3     0.0
 mode_livraison             str         3     0.0
 code_promo                 str         3    84.2
 ```
-<!--sortie-->
 
 **Étape 2 — repérer le grain et la clé.** Une colonne dont toutes les valeurs sont distinctes est une **clé candidate**. Vérifiez-le pour chaque table.
 
@@ -63,7 +61,6 @@ lignes      83905 lignes ; colonnes à valeurs uniques : ['id_ligne']
 retours      5002 lignes ; colonnes à valeurs uniques : ['id_retour', 'id_ligne']
 produits      120 lignes ; colonnes à valeurs uniques : ['id_produit']
 ```
-<!--sortie-->
 
 **Étape 3 — candidates au type catégoriel.** Les colonnes texte avec peu de modalités gagnent à être converties : on gagne de la mémoire et on évite les fautes de frappe.
 
@@ -78,9 +75,8 @@ commandes -> ['canal', 'mode_livraison', 'code_promo']
 clients -> ['ville', 'canal_acquisition']
 enquête -> ['canal', 'tranche_age', 'commentaire']
 ```
-<!--sortie-->
 
-**Lecture.** Les tables de la boutique ont une clé unique chacune (`id_client`, `id_commande`, `id_ligne`, `id_retour`, `id_produit`) ; la colonne `code_promo` est vide à 84 % (ce sont les commandes sans code, voir 5.1.3) et `satisfaction_conseil` à 59 % (non applicable hors boutique). Une fiche produite à la lecture, mise à jour après chaque nettoyage, vaut mieux que cent commentaires.
+**Lecture.** Les tables de la boutique ont une clé unique chacune (`id_client`, `id_commande`, `id_ligne`, `id_retour`, `id_produit`) ; dans `retours`, `id_ligne` est unique aussi, parce qu'une ligne n'est retournée qu'une fois ; la colonne `code_promo` est vide à 84 % (ce sont les commandes sans code, voir 5.1.3) et `satisfaction_conseil` à 59 % (non applicable hors boutique). À l'étape 3, `commentaire` ne figure parmi les candidates que parce que nos textes simulés se répètent : un vrai texte libre n'est pas une catégorie. Une fiche produite à la lecture, mise à jour après chaque nettoyage, vaut mieux que cent commentaires.
 
 **Pour aller plus loin.** Ajoutez à la fiche le minimum et le maximum des colonnes numériques et des dates, et détectez les valeurs inattendues (une quantité négative, une date dans le futur).
 
@@ -100,7 +96,6 @@ print(brut.dtypes.astype(str).to_dict()); print(net.dtypes.astype(str).to_dict()
 {'id_commande': 'int64', 'date_commande': 'str', 'heure': 'str', 'id_client': 'int64', 'canal': 'str', 'mode_livraison': 'str', 'code_promo': 'str'}
 {'id_commande': 'int64', 'date_commande': 'datetime64[us]', 'heure': 'str', 'id_client': 'int64', 'canal': 'category', 'mode_livraison': 'category', 'code_promo': 'category'}
 ```
-<!--sortie-->
 
 **Étape 2 — mémoire occupée.**
 
@@ -113,9 +108,8 @@ for nom, d in [("brut", brut), ("déclaré", net)]:
 brut 3.31 Mo
 déclaré 1.46 Mo
 ```
-<!--sortie-->
 
-**Étape 3 — ce que permet une vraie date.** On ne peut pas extraire le mois d'une chaîne ; avec une date, c'est immédiat. Comptez les commandes par mois en 2025.
+**Étape 3 — ce que permet une vraie date.** D'une chaîne, on n'extrait le mois qu'en la découpant à la main ; avec une date, c'est immédiat. Comptez les commandes par mois en 2025.
 
 ```python
 print(net[net["date_commande"].dt.year == 2025].groupby(net["date_commande"].dt.month).size().to_string())
@@ -136,7 +130,6 @@ date_commande
 11    1509
 12    1853
 ```
-<!--sortie-->
 
 **Étape 4 — un identifiant ne se calcule pas.** Montrez qu'une moyenne d'identifiants « fonctionne » et ne signifie rien.
 
@@ -147,7 +140,6 @@ print("moyenne des id_client :", round(cli["id_client"].mean(), 1), "| milieu de
 ```text
 moyenne des id_client : 3000.5 | milieu de la plage : 3000.5
 ```
-<!--sortie-->
 
 **Lecture.** La déclaration des types réduit la mémoire de 3,3 à 1,5 Mo, rend les dates utilisables (12 946 commandes en 2025, de 741 en février à 1 853 en décembre) et protège des opérations absurdes. Le gain de mémoire ne compte que pour de grandes tables ; le gain de **sens** compte toujours.
 
@@ -167,7 +159,6 @@ print("montant moyen par ligne :", round(j["montant"].mean(), 2))
 83905 lignes ; commandes distinctes : 36395 ; clients distincts : 4806
 montant moyen par ligne : 43.54
 ```
-<!--sortie-->
 
 **Étape 2 — remonter au bon grain avant de calculer.** On agrège d'abord par commande, puis on calcule la moyenne.
 
@@ -183,7 +174,6 @@ Boutique      16975         100.9
 Réseaux        3957         100.5
 Site          15463          99.8
 ```
-<!--sortie-->
 
 **Étape 3 — le client est un autre grain.** Le chiffre d'affaires moyen **par client** n'est ni le panier ni le montant d'une ligne : agrégez par client.
 
@@ -195,7 +185,6 @@ print(round(par_client.mean(), 1), "$ par client (sur 3 ans) ; médiane :", roun
 ```text
 760.1 $ par client (sur 3 ans) ; médiane : 474.0
 ```
-<!--sortie-->
 
 **Lecture.** Le même fichier donne un « montant moyen » de 43,5 \$ (par ligne), un panier moyen de 100,4 \$ (par commande) et 760 \$ de chiffre d'affaires moyen par client sur trois ans : trois réponses justes à trois questions différentes. La moyenne est supérieure à la médiane (474 \$) : quelques gros clients tirent la moyenne vers le haut, ce que le chapitre 1 explique.
 
@@ -214,7 +203,6 @@ print("doublons :", int(doubles.sum()), "| trois notes de 5 :", int(sl.sum()), "
 ```text
 doublons : 27 | trois notes de 5 : 105 | dont en moins de 25 s : 35
 ```
-<!--sortie-->
 
 **Étape 2 — NPS par canal, avec intervalle.**
 
@@ -234,7 +222,6 @@ Boutique 369  -0.5    [-9.0 ; 7.9]
     Site 416 -38.7 [-46.2 ; -31.2]
  Réseaux 112 -23.2  [-38.1 ; -8.4]
 ```
-<!--sortie-->
 
 **Étape 3 — sensibilité au seuil de rapidité.** Faites varier le seuil (15, 25, 40 secondes) et regardez le nombre de réponses retirées et le NPS d'ensemble.
 
@@ -249,11 +236,10 @@ seuil 15 s :  19 retirées ; NPS -21.6 ; satisfaction 3.607
 seuil 25 s :  34 retirées ; NPS -21.1 ; satisfaction 3.584
 seuil 40 s :  43 retirées ; NPS -22.2 ; satisfaction 3.570
 ```
-<!--sortie-->
 
 **Lecture.** Les trois seuils retirent 19, 34 et 43 réponses ; le NPS d'ensemble varie de −22,2 à −21,1, sans changer la conclusion. Le canal Boutique se distingue du canal Site par son NPS, alors que l'intervalle du canal Réseaux, fondé sur peu de réponses, est large. Quand un résultat ne dépend pas du seuil que l'on choisit, on peut l'écrire sans scrupule ; quand il en dépend, il faut le dire.
 
-### Application 5.5 — Répondants contre invités : pondérer (section 5.3.3 et 5.3.4)
+### Application 5.5 — Répondants contre invités : pondérer (sections 5.3.3 et 5.3.4)
 
 **Objectif.** Comparer les répondants à la population invitée sur plusieurs variables, puis tester l'effet de **plusieurs** pondérations sur la satisfaction moyenne.
 
@@ -269,7 +255,6 @@ print("récents (≤ 60 j) : invités", round(100 * (inv["jours"] <= 60).mean(),
 carte de fidélité : invités 35.6 % | répondants 39.8 %
 récents (≤ 60 j) : invités 54.0 % | répondants 59.0 %
 ```
-<!--sortie-->
 
 **Étape 2 — pondération par canal et âge, puis par fidélité et récence.** Pour la seconde, on se limite aux répondants identifiés.
 
@@ -288,7 +273,6 @@ print("pondérée canal × âge (tous) :", round(moyenne_ponderee(enq_u, inv, ["
 moyenne brute : tous 3.636 | identifiés 3.622
 pondérée canal × âge (tous) : 3.633 | fidélité × récence (identifiés) : 3.611
 ```
-<!--sortie-->
 
 **Étape 3 — la vérité programmée.**
 
@@ -300,7 +284,6 @@ print({k: round(x, 3) for k, x in v.items() if k.startswith("sat")})
 ```text
 {'sat_population': 3.607, 'sat_repondants': 3.615}
 ```
-<!--sortie-->
 
 **Lecture.** Les deux pondérations déplacent la moyenne de très peu : de 3,636 à 3,633 pour canal × âge, de 3,622 à 3,611 pour fidélité × récence ; les deux restent proches de la vérité (3,607). La recette n'a aucun intérêt à produire des écarts spectaculaires : elle sert à **vérifier que la conclusion n'en dépend pas**.
 
@@ -318,19 +301,17 @@ print(len(pop), "clients actifs ; dépense moyenne 2025 :", round(pop["depense_2
 ```text
 3875 clients actifs ; dépense moyenne 2025 : 341.9 $
 ```
-<!--sortie-->
 
 **Étape 2 — la précision selon la taille.** On compare le tirage aléatoire simple pour trois tailles d'échantillon, 300 répétitions chacune.
 
 ```python
 res = {n: O.simuler_plans(pop, n=n, repetitions=300, seed=2)["aleatoire_simple"].std() for n in (100, 300, 900)}
-print({n: round(s, 1) for n, s in res.items()}, "| rapport 100 → 900 :", round(res[100] / res[900], 2))
+print({n: round(float(s), 1) for n, s in res.items()}, "| rapport 100 → 900 :", round(res[100] / res[900], 2))
 ```
 <!--sortie-->
 ```text
-{100: np.float64(33.4), 300: np.float64(18.6), 900: np.float64(10.6)} | rapport 100 → 900 : 3.14
+{100: 33.4, 300: 18.6, 900: 10.6} | rapport 100 → 900 : 3.14
 ```
-<!--sortie-->
 
 **Étape 3 — les quatre plans à taille égale.**
 
@@ -346,9 +327,8 @@ stratifie           342.0        16.9
 grappes             344.1        21.7
 commodite           487.4        18.4
 ```
-<!--sortie-->
 
-**Lecture.** Multiplier l'échantillon par neuf divise l'écart-type par 3,14, proche de $\sqrt 9=3$ : la précision croît comme la **racine** de la taille, donc le **coût** de la précision croît comme son carré. Le tirage stratifié est le plus précis, la commodité est biaisée de 145 \$ : plus d'effectif ne la corrigerait pas.
+**Lecture.** Multiplier l'échantillon par neuf divise l'écart-type par 3,14, proche de $\sqrt 9=3$ (un peu plus que 3 est normal : 900 clients sur 3 875, c'est une part sensible de la population, et la correction de population finie joue) : la précision croît comme la **racine** de la taille, donc le **coût** de la précision croît comme son carré. Le tirage stratifié est le plus précis, la commodité est biaisée de 145 \$ : plus d'effectif ne la corrigerait pas.
 
 ### Application 5.7 — Une API paginée et limitée en débit (section 5.5.2)
 
@@ -365,7 +345,6 @@ print(requests.get(url + "/api/v1/produits").status_code, requests.get(url + "/a
 ```text
 401 200
 ```
-<!--sortie-->
 
 **Étape 2 — le client avec reprise après un 429.** On attend le délai indiqué, puis on réessaie la même page, avec une limite de tentatives pour ne pas boucler indéfiniment.
 
@@ -388,7 +367,6 @@ print(len(api), "produits ; au moins un refus 429 rencontré :", refus > 0)
 ```text
 120 produits ; au moins un refus 429 rencontré : True
 ```
-<!--sortie-->
 
 **Étape 3 — utiliser et contrôler.** Calculez le prix moyen par catégorie à partir de l'API et comparez-le au fichier.
 
@@ -409,9 +387,8 @@ Maison      51.85    51.85
 Papeterie   11.35    11.35
 identiques : True
 ```
-<!--sortie-->
 
-**Lecture.** Le client récupère 120 produits en rencontrant au moins un refus 429 (leur nombre exact dépend du moment de l'appel, car la limite se mesure en secondes) ; les prix moyens par catégorie sont identiques à ceux du fichier. Sans la boucle de reprise, le programme aurait renvoyé une erreur à la quatrième requête ; sans `raise_for_status`, il aurait traité en silence un message d'erreur comme des données.
+**Lecture.** Le client récupère 120 produits en rencontrant au moins un refus 429 (leur nombre exact dépend du moment de l'appel, car la limite se mesure en secondes) ; les prix moyens par catégorie sont identiques à ceux du fichier. Sans la boucle de reprise, le programme se serait arrêté au premier refus ; sans `raise_for_status`, il aurait échoué plus loin, avec un message obscur, ou pris un message d'erreur pour des données.
 
 ### Application 5.8 — Moissonner un catalogue poliment (section 5.5.3)
 
@@ -430,7 +407,6 @@ print("catalogue :", rp.can_fetch("*", url + "/catalogue"), "| stock :", rp.can_
 ```text
 catalogue : True | stock : False | délai : 1
 ```
-<!--sortie-->
 
 **Étape 2 — un lecteur qui connaît deux structures.** La version 1 utilise `div.produit` ; la version 2 utilise `article.item`.
 
@@ -448,7 +424,6 @@ print(len(lire(requests.get(url + "/catalogue?page=1").text)), len(lire(requests
 ```text
 10 10
 ```
-<!--sortie-->
 
 **Étape 3 — trois pages de chaque version, avec le délai demandé, puis comparaison.**
 
@@ -466,7 +441,6 @@ serveur.arreter()
 ```text
 30 30 | mêmes produits et prix dans les deux versions : True
 ```
-<!--sortie-->
 
 **Lecture.** Le lecteur tolérant lit les deux structures et retrouve les mêmes 30 produits et les mêmes prix. Il reste fragile : une troisième structure renverrait zéro ligne. La bonne protection est un **contrôle d'effectif** (comparer au nombre attendu) qui arrête la collecte au lieu de laisser passer une table vide.
 
@@ -557,9 +531,8 @@ Boutique    3.951      4.0     0.681
 Réseaux     3.517      4.0     0.509
 Site        3.386      3.0     0.447
 ```
-<!--sortie-->
 
-La Boutique est la mieux placée sur les trois résumés (3,95 de moyenne, 68 % de réponses favorables). La **part de 4 ou 5** est le résumé le plus parlant pour la gérante (« 68 % des clients de la boutique sont satisfaits ») et ne suppose rien sur l'écart entre les modalités. On y ajoute la distribution complète en annexe.
+La Boutique est la mieux placée par la moyenne (3,95) et par la part de réponses favorables (68 %) ; la médiane, trop grossière, ne la distingue pas des Réseaux. La **part de 4 ou 5** est le résumé le plus parlant pour la gérante (« 68 % des répondants de la Boutique se disent satisfaits ») et ne suppose rien sur l'écart entre les modalités. On y ajoute la distribution complète en annexe.
 
 ### Corrigé 5.3
 
@@ -575,7 +548,6 @@ print(d.dtypes.astype(str).to_dict()); print([str(x) for x in d.iloc[0]])
 {'ref': 'string', 'prix': 'float64', 'date': 'datetime64[us]', 'ok': 'bool'}
 ['A007', '1299.9', '2025-11-04 00:00:00', 'True']
 ```
-<!--sortie-->
 
 ### Corrigé 5.4
 
@@ -592,7 +564,6 @@ print(round(faux, 2), round(juste, 2), round(par_ligne, 1)); print(panier.round(
 17.46 7.57 43.5
 {'Boutique': 100.9, 'Réseaux': 100.5, 'Site': 99.8}
 ```
-<!--sortie-->
 
 Compter les lignes donne 17,5 « commandes » par client au lieu de 7,6. Le panier moyen par canal est de 100,9 \$ (Boutique), 99,8 \$ (Site) et 100,5 \$ (Réseaux) ; la moyenne par ligne (43,5 \$) est celle d'un objet vendu, pas d'un achat : une commande compte en moyenne 2,31 lignes.
 
@@ -611,7 +582,6 @@ print("nombre par jour égal :", bool((nb.values == jr["nb_commandes"].values).a
 total des commandes : True | CA par jour égal : True
 nombre par jour égal : True | une ligne par jour : True
 ```
-<!--sortie-->
 
 Les quatre contrôles sont vrais : la table de synthèse est **cohérente** avec le détail. En pratique, une table de synthèse maintenue à la main s'écarte du détail ; le contrôle croisé est le moyen le plus rapide de le voir.
 
@@ -632,9 +602,8 @@ décennie, avec la ville           :  2.1 % uniques ; plus petit groupe : 1
 décennie, sans la ville           :  0.0 % uniques ; plus petit groupe : 3
 tranches élargies, sans la ville  :  0.0 % uniques ; plus petit groupe : 16
 ```
-<!--sortie-->
 
-Avec l'année exacte, 26,4 % des clients sont uniques ; avec la **décennie**, 2,1 % ; en retirant aussi la ville, plus personne n'est unique mais le plus petit groupe compte encore 3 personnes seulement (les nés avant 1960 sont rares). En **regroupant tous les nés avant 1960**, le plus petit groupe passe à 16 personnes : le seuil de 5 est atteint. On a réglé l'anonymat en **perdant la ville** et en grossissant l'âge : une analyse géographique n'est plus possible sur le fichier partagé. Le compromis entre utilité et protection est un choix à documenter.
+Avec l'année exacte, 26,4 % des clients sont uniques ; avec la **décennie**, 2,1 % ; en retirant aussi la ville, plus personne n'est unique mais le plus petit groupe compte encore 3 personnes seulement (les nés avant 1950 sont rares). En **regroupant tous les nés avant 1960**, le plus petit groupe passe à 16 personnes : le seuil de 5 est atteint. On a réglé l'anonymat en **perdant la ville** et en grossissant l'âge : une analyse géographique n'est plus possible sur le fichier partagé. Le compromis entre utilité et protection est un choix à documenter.
 
 ### Corrigé 5.7
 
@@ -654,7 +623,6 @@ print("moyenne brute", round(rep7["satisfaction_globale"].mean(), 3), "| pondér
 part avec carte : invités 0.356 | répondants 0.398
 moyenne brute 3.622 | pondérée 3.616
 ```
-<!--sortie-->
 
 La pondération déplace la moyenne de 3,622 à 3,616 : la fidélité ne distingue pas assez les répondants pour changer la conclusion.
 
@@ -675,9 +643,8 @@ Boutique     1591       385  0.242    3.951        1.714        4.746
 Réseaux       453       116  0.256    3.517        1.645        4.620
 Site         1831       430  0.235    3.386        1.560        4.621
 ```
-<!--sortie-->
 
-Le canal Site a le taux de réponse le plus élevé (23,5 %) et donc les bornes les plus étroites, mais elles couvrent encore 3,1 points sur une échelle qui en compte 4 : aucune conclusion sans hypothèse. Plus le taux de réponse est faible, plus l'incertitude est grande : la largeur des bornes est $4(1-r)$.
+Le canal Réseaux a le taux de réponse le plus élevé (25,6 %) et donc les bornes les plus étroites, mais elles couvrent encore 3,0 points sur une échelle qui en compte 4 : aucune conclusion sans hypothèse. Plus le taux de réponse est faible, plus l'incertitude est grande : la largeur des bornes est $4(1-r)$.
 
 ### Corrigé 5.9
 
@@ -688,19 +655,23 @@ Le canal Site a le taux de réponse le plus élevé (23,5 %) et donc les bornes 
 (3) Sur le fichier :
 
 ```python
-nett = enq_u[~ligne_droite]
+nett = enq_u[~ligne_droite]; nps_age = {}
 for t in ["55-64 ans", "moins de 25 ans"]:
     d = nett[nett["tranche_age"] == t]["recommandation_0_10"]; v_, m_ = O.nps(d)
+    nps_age[t] = (v_, m_)
     print(f"{t:16s} n = {len(d):>3d}  NPS {v_:6.1f}  IC95 [{v_ - m_:.1f} ; {v_ + m_:.1f}]")
+(v1, m1), (v2, m2) = nps_age.values()
+d_age, m_age = v2 - v1, np.sqrt(m1 ** 2 + m2 ** 2)
+print(f"différence : {d_age:.1f} ± {m_age:.1f} points")
 ```
 <!--sortie-->
 ```text
 55-64 ans        n = 119  NPS  -31.9  IC95 [-46.5 ; -17.4]
 moins de 25 ans  n =  87  NPS  -11.5  IC95 [-28.8 ; 5.8]
+différence : 20.4 ± 22.6 points
 ```
-<!--sortie-->
 
-Les deux intervalles sont très larges (peu de réponses par tranche) et se chevauchent : **on ne peut pas distinguer** les deux tranches. Voilà ce que coûte un découpage trop fin.
+Les deux intervalles sont très larges (peu de réponses par tranche). C'est l'intervalle de la **différence** qui tranche (5.3.6) : 20,4 ± 22,6 points, il contient zéro, donc **on ne peut pas distinguer** les deux tranches. Voilà ce que coûte un découpage trop fin.
 
 ### Corrigé 5.10
 
@@ -711,33 +682,31 @@ def puissance(n, effet=0.2, rep=500):
     for _ in range(rep):
         a = np.clip(np.round(rng.normal(3.5, 1, n)), 1, 5); b = np.clip(np.round(rng.normal(3.5 + effet, 1, n)), 1, 5)
         ok += abs(b.mean() - a.mean()) > 1.96 * np.sqrt(a.var(ddof=1) / n + b.var(ddof=1) / n)
-    return ok / rep
+    return float(ok / rep)
 pw = {n: puissance(n) for n in (100, 200, 400, 800)}
 print(pw)
 ```
 <!--sortie-->
 ```text
-{100: np.float64(0.268), 200: np.float64(0.514), 400: np.float64(0.748), 800: np.float64(0.964)}
+{100: 0.268, 200: 0.514, 400: 0.748, 800: 0.964}
 ```
-<!--sortie-->
 
-La puissance passe de 27 % (100 par version) à 96 % (800 par version) : pour détecter un effet de 0,2 point avec une chance sur deux, il faut environ 200 répondants par version ; pour être presque sûr, plus de 800. Un petit pilote ne peut pas conclure sur une formulation légèrement orientée.
+La puissance passe de 27 % (100 par version) à 96 % (800 par version) : pour détecter un effet de 0,2 point avec une chance sur deux, il faut environ 200 répondants par version ; pour en être presque sûr, environ 800. Un petit pilote ne peut pas conclure sur une formulation légèrement orientée.
 
 ### Corrigé 5.11
 
-(1) $n_0=1{,}96^2\times0{,}25/0{,}04^2=600{,}25$, soit **601** réponses. (2) $n_0=1{,}96^2\times0{,}2\times0{,}8/0{,}04^2=384{,}16$, soit **385** : une proportion éloignée de 0,5 demande moins de réponses. (3) Correction de population finie : $601/(1+600/3\,875)\approx 520$ et $385/(1+384/3\,875)\approx 350$. (4) Avec un taux de réponse de 24 % : $520/0{,}24\approx 2\,167$ invitations pour le cas prudent.
+(1) $n_0=1{,}96^2\times0{,}25/0{,}04^2=600{,}25$, soit **601** réponses. (2) $n_0=1{,}96^2\times0{,}2\times0{,}8/0{,}04^2=384{,}16$, soit **385** : une proportion éloignée de 0,5 demande moins de réponses. (3) Correction de population finie : $600{,}25/(1+599{,}25/3\,875)=519{,}9$, soit **520**, et $384{,}16/(1+383{,}16/3\,875)=349{,}6$, soit **350** (on arrondit à la fin, vers le haut). (4) Avec un taux de réponse de 24 % : $520/0{,}24\approx 2\,167$ invitations pour le cas prudent.
 
 ```python
 for p in (0.5, 0.2):
-    n0 = O.n_corr(0.04, p=p); n1 = O.n_corr(0.04, N=3875, p=p)
-    print(f"p = {p} : {n0:.0f} réponses ; population finie : {n1:.0f} ; invitations à 24 % : {n1 / 0.24:.0f}")
+    n0, n1 = np.ceil(O.n_corr(0.04, p=p)), np.ceil(O.n_corr(0.04, N=3875, p=p))      # toujours arrondi au-dessus
+    print(f"p = {p} : {n0:.0f} réponses ; population finie : {n1:.0f} ; invitations à 24 % : {np.ceil(n1 / 0.24):.0f}")
 ```
 <!--sortie-->
 ```text
-p = 0.5 : 600 réponses ; population finie : 520 ; invitations à 24 % : 2166
-p = 0.2 : 384 réponses ; population finie : 350 ; invitations à 24 % : 1457
+p = 0.5 : 601 réponses ; population finie : 520 ; invitations à 24 % : 2167
+p = 0.2 : 385 réponses ; population finie : 350 ; invitations à 24 % : 1459
 ```
-<!--sortie-->
 
 ### Corrigé 5.12
 
@@ -771,7 +740,6 @@ s2.arreter()
 serveur normal : 120 produits
 serveur dégradé : collecte douteuse : 100 produits (attendu 120)
 ```
-<!--sortie-->
 
 La fonction signale l'écart au lieu de livrer une table incomplète. Retenez la structure : **collecter, contrôler, ne rendre la main qu'après les contrôles**. La même fonction, lancée chaque semaine, devient un **test de la source** : si un jour le catalogue change de forme, c'est elle qui sonne l'alarme avant les analyses.
 
@@ -797,7 +765,8 @@ for k_, cols_ in (("u4", ["ville", "annee_naissance", "canal_acquisition", "fide
     print(f"NUM c_{k_}", round(float((cli.groupby(cols_)["id_client"].transform("size") == 1).mean()), 4))
 print("NUM c_kmin3", int(cli.groupby(["decennie", "canal_acquisition", "fidelite"])["id_client"].transform("size").min())); print("NUM c_kmin4", int(cli.groupby(["tranche", "canal_acquisition", "fidelite"])["id_client"].transform("size").min()))
 print("NUM c_ex7_brute", round(float(rep7["satisfaction_globale"].mean()), 4)); print("NUM c_ex7_pond", round(float(np.average(rep7["satisfaction_globale"], weights=w)), 4))
-print("NUM c_tx_site", round(float(tab.loc["Site", "taux"]), 4)); print("NUM c_larg_site", round(float(tab.loc["Site", "borne haute"] - tab.loc["Site", "borne basse"]), 3))
+assert tab["taux"].idxmax() == "Réseaux"; print("NUM c_tx_res", round(float(tab.loc["Réseaux", "taux"]), 4)); print("NUM c_larg_res", round(float(tab.loc["Réseaux", "borne haute"] - tab.loc["Réseaux", "borne basse"]), 3))
+print("NUM c_d_age", round(float(d_age), 2)); print("NUM c_m_age", round(float(m_age), 2))
 print("NUM c_pw100", pw[100]); print("NUM c_pw800", pw[800]); print("NUM c_pw_demi", min(pw, key=lambda n: abs(pw[n] - 0.5)))
 ```
 <!--sortie-->
@@ -843,8 +812,10 @@ NUM c_kmin3 3
 NUM c_kmin4 16
 NUM c_ex7_brute 3.6221
 NUM c_ex7_pond 3.6161
-NUM c_tx_site 0.2348
-NUM c_larg_site 3.061
+NUM c_tx_res 0.2561
+NUM c_larg_res 2.976
+NUM c_d_age 20.44
+NUM c_m_age 22.58
 NUM c_pw100 0.268
 NUM c_pw800 0.964
 NUM c_pw_demi 200

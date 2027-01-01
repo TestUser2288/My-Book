@@ -12,7 +12,7 @@ La seconde phrase compte autant que la première. Un tableur est un outil extrao
 > - **Les formules sont vérifiées**, mais avec **LibreOffice Calc**, un tableur libre qui lit les fichiers Excel (`.xlsx`) et calcule les mêmes fonctions. Chaque résultat chiffré du chapitre a été calculé ainsi, puis **recoupé par un second outil** (pandas ou SQL). LibreOffice et Excel peuvent différer sur des fonctions récentes ou des détails d'affichage : les cas connus sont signalés.
 > - **Les formules sont écrites comme dans l'Excel en français** (`SOMME.SI.ENS`, séparateur `;`, virgule décimale). Un tableau de correspondance avec les noms anglais figure en section 2.1.10.
 > - **Les « copies d'écran » sont des maquettes dessinées** avec un programme de dessin : elles montrent ce que vous verrez à l'écran, avec des valeurs réellement calculées, mais ce **ne sont pas des captures d'Excel**. Les menus, les libellés et les icônes varient selon la **version** d'Excel et la **langue** : traitez nos descriptions de menus comme des repères, **à vérifier** sur votre poste.
-> - **Ce qui n'a pas pu être exécuté** : les tableaux croisés dynamiques réels, Power Query, Power Pivot et le langage DAX, VBA, Office Scripts, Google Sheets et Looker Studio. Ces blocs sont signalés « non exécuté » ; quand c'est possible, le même résultat est **recalculé en pandas ou en SQL** pour que vous puissiez vérifier ce que l'outil devrait donner.
+> - **Ce qui n'a pas pu être exécuté** : les tableaux croisés dynamiques réels, Power Query, Power Pivot et le langage DAX, VBA, Office Scripts, Google Sheets et Data Studio (anciennement Looker Studio). Ces blocs sont signalés « non exécuté » ; quand c'est possible, le même résultat est **recalculé en pandas ou en SQL** pour que vous puissiez vérifier ce que l'outil devrait donner.
 
 ## Le chemin de ce chapitre
 
@@ -23,7 +23,7 @@ La seconde phrase compte autant que la première. Un tableur est un outil extrao
 | 2.3 | Comment importer et nettoyer un export désordonné ? | Power Query : des étapes enregistrées et rejouables |
 | 2.4 | Comment ne pas se tromper ? | Structure, données propres, contrôles, erreurs célèbres |
 | ➕ 2.5 | Que fait Excel au-delà du tableur ? | Modèle de données, DAX, macros, et quand passer à SQL ou Python |
-| ➕ 2.6 | Et dans le nuage ? | Google Sheets, Looker Studio, équivalences |
+| ➕ 2.6 | Et dans le nuage ? | Google Sheets, Data Studio, équivalences |
 
 ## Les données du chapitre
 

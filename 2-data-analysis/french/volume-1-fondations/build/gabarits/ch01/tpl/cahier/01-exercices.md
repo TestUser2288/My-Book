@@ -2,7 +2,7 @@
 
 > 🧭 **Ce chapitre du cahier** accompagne le chapitre 1 du livre. Il contient **huit applications guidées** (de petites études que vous refaites sur les données de la boutique) et **quatorze exercices** de difficulté croissante (⭐ calcul à la main, ⭐⭐ calcul et interprétation, ⭐⭐⭐ réflexion de méthode), tous **corrigés**. Les applications se font devant l'ordinateur, étape par étape ; les exercices se font d'abord **sur papier**. Chaque exercice renvoie à la section du livre qui donne les outils.
 
-Une seule cellule charge les bibliothèques et les données. Elle est reprise telle quelle au début de chaque application : si vous travaillez sur un notebook, exécutez-la une fois.
+Une seule cellule charge les bibliothèques et les données. Toutes les applications s'en servent : si vous travaillez sur un notebook, exécutez-la une fois, avant tout le reste.
 
 ```python
 import sys, warnings
@@ -75,7 +75,7 @@ NUM("max_lignes", int(cmd.nlargest(5, "panier")["id_commande"].map(nl).min()))
 assert round(x9.mean(), 2) == 102.78 and x9.median() == 66.75 and round(x9.std(), 2) == 85.83
 ```
 
-**Lecture.** Les trois canaux se ressemblent beaucoup (même moyenne, même médiane, même dispersion, coefficient de variation voisin de {{cv_B:.2f}}) : le canal ne différencie pas les paniers. Au total, {{n_ab_tot:,.0f}} commandes dépassent la borne de Tukey de leur canal ; les cinq plus grosses comptent au moins {{max_lignes:.0f}} lignes chacune : elles sont **légitimes** (de grosses commandes), pas des erreurs. Les 10 % de commandes les plus importantes pèsent {{part10:.0f}} % du chiffre d'affaires.
+**Lecture.** Les trois canaux se ressemblent beaucoup (même moyenne, même médiane, même dispersion, coefficient de variation voisin de {{cv_B:.2f}}) : le canal ne différencie pas les paniers. Au total, {{n_ab_tot:,.0f}} commandes dépassent la borne de Tukey de leur canal ; les cinq plus grosses comptent au moins {{max_lignes:.0f}} lignes chacune : cela évoque de grosses commandes **légitimes** plutôt que des erreurs. Les 10 % de commandes les plus importantes pèsent {{part10:.0f}} % du chiffre d'affaires.
 
 **À vous.** Refaites l'étape 2 avec la règle de 3 écarts-types autour de la moyenne au lieu de 1,5 EIQ : combien de commandes sont signalées, et pourquoi la règle est-elle moins adaptée ici ? *Piste : la moyenne et l'écart-type sont eux-mêmes tirés par les grosses commandes ; la règle de Tukey s'appuie sur les quartiles, qui ne le sont pas.*
 
@@ -101,7 +101,7 @@ mens = cmd.groupby(["annee", "mois"])["panier"].agg(["mean", "size"])
 print("moyenne des moyennes mensuelles :", round(mens["mean"].mean(), 2), "| moyenne pondérée :", round((mens["mean"] * mens["size"]).sum() / mens["size"].sum(), 2), "| global :", round(panier.mean(), 2))
 ```
 
-**Étape 3 — Fabriquer un paradoxe de Simpson.** Dans le fichier réel, on ne trouve pas de renversement. On le fabrique : deux offres P et Q, deux groupes de clients, des envois répartis différemment.
+**Étape 3 — Fabriquer un paradoxe de Simpson.** Plutôt que de chercher un renversement dans le fichier de la boutique, on le fabrique : deux offres P et Q, deux groupes de clients, des envois répartis différemment.
 
 ```python
 env = pd.DataFrame({"offre": ["P", "P", "Q", "Q"], "groupe": ["facile", "difficile"] * 2, "envois": [300, 100, 100, 300], "achats": [180, 20, 65, 75]})
@@ -116,7 +116,7 @@ NUM("tm_canal", res["canal"]); NUM("tm_cat", res["categorie"]); NUM("tm_global",
 NUM("sim_P", tot.loc["P", "taux"] * 100); NUM("sim_Q", tot.loc["Q", "taux"] * 100)
 ```
 
-**Lecture.** Sur les retours par catégorie, la moyenne simple ({{tm_cat:.2f}} %) et le taux global ({{tm_global:.2f}} %) sont voisins parce que les catégories ont des poids et des taux proches ; par canal, ils diffèrent ({{tm_canal:.2f}} % contre {{tm_global:.2f}} %), parce que les canaux ont des poids très inégaux et des taux très différents. La moyenne simple des paniers mensuels s'écarte légèrement de la moyenne pondérée, qui retrouve exactement le panier moyen global. Enfin, l'offre Q convertit mieux dans les **deux** groupes (65 % contre 60 %, 25 % contre 20 %) mais moins bien **au total** ({{sim_Q:.0f}} % contre {{sim_P:.0f}} %), parce qu'elle a été envoyée surtout au groupe difficile.
+**Lecture.** Sur les retours par catégorie, la moyenne simple ({{tm_cat:.2f}} %) et le taux global ({{tm_global:.2f}} %) sont voisins parce que les catégories ont des taux proches et des poids assez voisins ; par canal, ils diffèrent ({{tm_canal:.2f}} % contre {{tm_global:.2f}} %), parce que les canaux ont des poids très inégaux et des taux très différents. La moyenne simple des paniers mensuels s'écarte légèrement de la moyenne pondérée, qui retrouve exactement le panier moyen global. Enfin, l'offre Q convertit mieux dans les **deux** groupes (65 % contre 60 %, 25 % contre 20 %) mais moins bien **au total** ({{sim_Q:.0f}} % contre {{sim_P:.0f}} %), parce qu'elle a été envoyée surtout au groupe difficile.
 
 **À vous.** Choisissez d'autres effectifs pour qu'un renversement apparaisse avec **trois** groupes. *Piste : un renversement exige que la répartition des envois entre groupes diffère fortement d'une offre à l'autre, et que les groupes aient des taux de base très différents.*
 
@@ -262,7 +262,7 @@ NUM("se_med", np.std(med)); NUM("se_moy", np.std(moy))
 NUM("se_corr_obs", np.std(mm)); NUM("se_corr_f", pop.std() / np.sqrt(5000) * np.sqrt((N - 5000) / (N - 1))); NUM("se_corr_nc", pop.std() / np.sqrt(5000))
 ```
 
-**Lecture.** L'erreur type observée colle à $\sigma/\sqrt n$ pour les trois tailles (étape 1). L'asymétrie des moyennes s'efface avec $n$ : le théorème central limite est à l'œuvre (étape 2). Quand l'échantillon est une grande fraction de la population, l'erreur observée ({{se_corr_obs:.2f}}) est plus proche de la formule corrigée ({{se_corr_f:.2f}}) que de $\sigma/\sqrt n$ ({{se_corr_nc:.2f}}). Enfin, la médiane est à peine **moins précise** que la moyenne pour estimer un centre sur ces données ({{se_med:.2f}} contre {{se_moy:.2f}}) : la robustesse aux valeurs extrêmes coûte ici très peu.
+**Lecture.** L'erreur type observée colle à $\sigma/\sqrt n$ pour les trois tailles (étape 1). L'asymétrie des moyennes s'efface avec $n$ : le théorème central limite est à l'œuvre (étape 2). Quand l'échantillon est une grande fraction de la population, l'erreur observée ({{se_corr_obs:.2f}}) est plus proche de la formule corrigée ({{se_corr_f:.2f}}) que de $\sigma/\sqrt n$ ({{se_corr_nc:.2f}}). Enfin, la médiane est à peine **moins précise** que la moyenne pour estimer un centre sur ces données ({{se_med:.2f}} contre {{se_moy:.2f}}) : la robustesse aux valeurs extrêmes coûte ici très peu. (Les deux n'estiment pourtant pas le même centre : 81,6 \$ pour la médiane, 102,3 \$ pour la moyenne.)
 
 **À vous.** Répétez l'étape 1 avec la population des **clients** (dépense annuelle par client) au lieu des commandes. *Piste : la distribution est encore plus asymétrique ; il faut davantage d'observations pour que la moyenne soit proche d'une normale.*
 
@@ -321,7 +321,7 @@ NUM("n_site1", np.ceil(1.96 ** 2 * p_s * (1 - p_s) / 0.01 ** 2)); NUM("n_site05"
 NUM("brut", brut); NUM("corrige", corrige); NUM("vrai_actifs", cpt.mean())
 ```
 
-**Lecture.** Avec 30 observations, l'intervalle de Student couvre {{cov_t:.1f}} % des fois, contre {{cov_z:.1f}} % pour 1,96 : le coefficient de Student corrige, un peu, le petit échantillon (et l'asymétrie des paniers empêche d'atteindre 95 %). Pour un taux de 3 % mesuré sur 50 lignes, l'intervalle de Wald couvre {{cov_w:.1f}} % des fois seulement, celui de Wilson {{cov_wi:.1f}} % : Wilson est nettement meilleur. Pour connaître le taux de retour du Site à ±1 point, il faut {{n_site1:,.0f}} lignes, et {{n_site05:,.0f}} à ±0,5 point (quatre fois plus). Enfin, la pondération par l'inverse du nombre de commandes ramène l'estimation à {{corrige:.1f}}, tout près de la vérité des clients ayant commandé ({{vrai_actifs:.1f}}) alors que l'estimation brute valait {{brut:.1f}} ; mais elle ne peut rien pour les clients **qui n'ont jamais commandé** : une fois exclus du tirage, ils ne reviennent pas.
+**Lecture.** Avec 30 observations, l'intervalle de Student couvre {{cov_t:.1f}} % des fois, contre {{cov_z:.1f}} % pour 1,96 : le coefficient de Student corrige, un peu, le petit échantillon (et l'asymétrie des paniers empêche d'atteindre 95 %). Pour un taux de 3 % mesuré sur 50 lignes, l'intervalle de Wald couvre {{cov_w:.1f}} % des fois seulement, celui de Wilson {{cov_wi:.1f}} % : Wilson est nettement meilleur. (Environ un échantillon sur cinq ne contient aucun retour : Wald donne alors l'intervalle absurde [0 % ; 0 %].) Pour connaître le taux de retour du Site à ±1 point, il faut {{n_site1:,.0f}} lignes, et {{n_site05:,.0f}} à ±0,5 point (quatre fois plus). Enfin, la pondération par l'inverse du nombre de commandes ramène l'estimation à {{corrige:.1f}}, tout près de la vérité des clients ayant commandé ({{vrai_actifs:.1f}}) alors que l'estimation brute valait {{brut:.1f}} ; mais elle ne peut rien pour les clients **qui n'ont jamais commandé** : une fois exclus du tirage, ils ne reviennent pas.
 
 **À vous.** Refaites l'étape 4 avec 3 000 commandes : le biais brut change-t-il ? *Piste : non, c'est l'intérêt de l'exemple : un biais de sélection ne diminue pas avec la taille de l'échantillon.*
 
@@ -374,7 +374,7 @@ NUM("a_promo", (np.exp(m1.params["promo_active"]) - 1) * 100); NUM("a_fortuit", 
 
 **Lecture.** La corrélation brute ({{a_pearson:.2f}}) tombe à {{a_intra:.2f}} une fois comparés des jours du **même mois**. L'effet « naïf » de 1 000 \$ de dépense hebdomadaire est de +{{a_naif:.0f}} % des commandes, l'effet ajusté de {{a_adj:+.1f}} % (vérité programmée : +1,5 %, mais l'intervalle est trop large pour conclure). L'effet de la promotion, lui, est retrouvé : {{a_promo:+.0f}} % (vérité : +18 %). Enfin, sur {{a_pairs:,.0f}} paires de variables sans lien, {{a_fortuit:.0f}} dépassent 0,36.
 
-**À vous.** Estimez l'effet de la **pluie** sur les commandes du canal Boutique seul (comptez les commandes de la Boutique par jour). *Piste : la vérité programmée est −8 % pour la Boutique et +5 % pour le Site ; sur le total les deux effets se compensent presque.*
+**À vous.** Estimez l'effet de la **pluie** sur les commandes du canal Boutique seul (comptez les commandes de la Boutique par jour). *Piste : la vérité programmée est −8 % pour la Boutique et +5 % pour le Site ; sur le total les deux effets se compensent en partie.*
 
 ### Application 1.8 — Mathématiques du quotidien (section 1.5)
 
@@ -399,7 +399,7 @@ dec = pd.DataFrame({"volume %": (g["u"][2025] / g["u"][2024] - 1) * 100,
 print(dec)
 ```
 
-**Étape 3 — Marque par canal.** Taux de marque 2025 (CA HT = montant / 1,2) de chaque canal : moyenne pondérée et moyenne simple des catégories.
+**Étape 3 — Marque par canal.** Taux de marque 2025 (CA HT = montant / 1,2) de chaque canal, calculé à partir des totaux.
 
 ```python
 l25 = lig[lig["annee"] == 2025].assign(ca_ht=lambda t: t["montant"] / 1.2, cout=lambda t: t["quantite"] * t["cout_achat"])
@@ -423,7 +423,7 @@ NUM("marque_c_min", ((par["ca_ht"] - par["cout"]) / par["ca_ht"] * 100).min()); 
 NUM("ecart_tva", ligne - total); NUM("nl25", len(l25))
 ```
 
-**Lecture.** Le Site croît de {{tcam_site:.1f}} % par an, la Boutique de {{tcam_bout:.1f}} % (elle recule) : le déplacement vers le Site se lit dans les TCAM. Par catégorie, la croissance en volume va de {{vol_min:.1f}} % à {{vol_max:.1f}} % et l'effet prix-mix de {{pm_min:.1f}} % à {{pm_max:.1f}} % : la hausse de 3 % du catalogue est partout, mais le mix et les remises la modulent. Les taux de marque des canaux ne diffèrent presque pas ({{marque_c_min:.1f}} à {{marque_c_max:.1f}} %). Enfin, la règle d'arrondi ligne par ligne produit un écart de {{ecart_tva:+.2f}} \$ sur {{nl25:,.0f}} lignes : faible en valeur relative, mais **à documenter**.
+**Lecture.** Le Site croît de {{tcam_site:.1f}} % par an, la Boutique de {{tcam_bout:.1f}} % (elle recule) : le déplacement vers le Site se lit dans les TCAM. Par catégorie, la croissance en volume va de {{vol_min:.1f}} % à {{vol_max:.1f}} % et l'effet prix-mix de {{pm_min:.1f}} % à {{pm_max:.1f}} % : la hausse de 3 % du catalogue est partout, mais le mix et les remises la modulent. Les taux de marque des canaux ne diffèrent presque pas ({{marque_c_min:.1f}} à {{marque_c_max:.1f}} %). Enfin, la règle d'arrondi ligne par ligne produit un écart de {{ecart_tva:+.2f}} \$ sur {{nl25:,.0f}} lignes : faible en valeur relative, car la plupart des écarts d'arrondi se compensent, mais **à documenter**.
 
 **À vous.** Refaites l'étape 4 en arrondissant **par commande** (somme des montants de chaque commande, puis TVA arrondie). *Piste : trois règles, trois totaux ; aucune n'est « fausse », mais il faut en choisir une et la noter.*
 
@@ -455,7 +455,7 @@ L'âge des clients a une moyenne de 43,3 ans et un écart-type de 13,7 ans. Calc
 
 ### Exercice 1.7 ⭐⭐ — Binomiale et Poisson à la main (section 1.2.2)
 
-(a) En Boutique, le taux de retour est de 3 %. Sur un lot de 30 lignes, quelle est la probabilité qu'aucune ne soit retournée ? Qu'au moins deux le soient ? (b) La Boutique reçoit en moyenne 4 commandes par heure creuse. Quelle est la probabilité de n'en recevoir **aucune** pendant une heure ? D'en recevoir 8 ou plus ?
+(a) En Boutique, le taux de retour est de 3 %. Sur un lot de 30 lignes, quelle est la probabilité qu'aucune ne soit retournée ? Qu'au moins deux le soient ? (b) Aux heures de pointe, la Boutique reçoit en moyenne 4 commandes par heure. Quelle est la probabilité de n'en recevoir **aucune** pendant une de ces heures ? D'en recevoir 8 ou plus ?
 
 ### Exercice 1.8 ⭐ — Erreur type (section 1.3.2)
 
@@ -475,7 +475,7 @@ Cinq jours : dépense publicitaire (centaines de dollars) $x=1;2;3;4;5$ et nombr
 
 ### Exercice 1.12 ⭐⭐⭐ — Concevoir une expérience (section 1.4.6)
 
-La gérante constate que les clients qui **ouvrent** les e-mails de la boutique achètent plus que ceux qui ne les ouvrent pas, et conclut : « les e-mails font vendre ». (a) Donnez trois explications **non causales** de cette corrélation. (b) Décrivez une expérience aléatoire qui permettrait de trancher. (c) Si le taux d'achat de référence est de 10 % et que vous voulez détecter une hausse de 2 points, la formule indicative $n=2\,(1{,}96+0{,}84)^2\,\bar p(1-\bar p)/\delta^2$ (avec $\bar p$ proche de 0,11 et $\delta=0{,}02$) donne combien de clients **par groupe** ?
+La gérante constate que les clients qui **ouvrent** les e-mails de la boutique achètent plus que ceux qui ne les ouvrent pas, et conclut : « les e-mails font vendre ». (a) Donnez trois explications de cette corrélation dans lesquelles les e-mails **ne causent pas** les achats. (b) Décrivez une expérience aléatoire qui permettrait de trancher. (c) Si le taux d'achat de référence est de 10 % et que vous voulez détecter une hausse de 2 points, la formule indicative $n=2\,(1{,}96+0{,}84)^2\,\bar p(1-\bar p)/\delta^2$ (avec $\bar p$ proche de 0,11 et $\delta=0{,}02$ ; 1,96 pour le niveau de confiance de 95 %, 0,84 pour 80 % de chances de détecter la hausse si elle existe) donne combien de clients **par groupe** ?
 
 ### Exercice 1.13 ⭐ — Pourcentages en cascade (section 1.5.1)
 
@@ -522,7 +522,7 @@ print((0.85 * 400 + 0.6 * 100 + 0.7 * 500) / 1000, np.mean([0.85, 0.6, 0.7]))
 
 ### Corrigé 1.5
 
-Offre P : groupe facile $180/300=60\ \%$, difficile $20/100=20\ \%$, total $200/400=50\ \%$. Offre Q : facile $65/100=65\ \%$, difficile $75/300=25\ \%$, total $140/400=35\ \%$. Q est meilleure **dans chaque groupe** (65 > 60 et 25 > 20) mais P l'est **au total** (50 > 35) : c'est le paradoxe de Simpson, dû à la composition différente des envois (P a visé surtout le groupe facile, Q surtout le groupe difficile). Conseil : comparer les offres **à groupe égal** (ou envoyer les deux offres, au hasard, à la même population), et conclure que Q est la meilleure offre.
+Offre P : groupe facile $180/300=60\ \%$, difficile $20/100=20\ \%$, total $200/400=50\ \%$. Offre Q : facile $65/100=65\ \%$, difficile $75/300=25\ \%$, total $140/400=35\ \%$. Q est meilleure **dans chaque groupe** (65 > 60 et 25 > 20) mais P l'est **au total** (50 > 35) : c'est le paradoxe de Simpson, dû à la composition différente des envois (P a visé surtout le groupe facile, Q surtout le groupe difficile). Conseil : comparer les offres **à groupe égal**, où Q l'emporte ; et, pour le confirmer, envoyer les deux offres au hasard à la même population.
 
 ```python
 print(180 / 300, 20 / 100, 200 / 400, 65 / 100, 75 / 300, 140 / 400)
@@ -530,7 +530,7 @@ print(180 / 300, 20 / 100, 200 / 400, 65 / 100, 75 / 300, 140 / 400)
 
 ### Corrigé 1.6
 
-$z_{25}=(25-43{,}3)/13{,}7\approx-1{,}34$ ; $z_{65}=(65-43{,}3)/13{,}7\approx+1{,}58$. Entre 30 et 56 ans : $z$ de $-0{,}97$ à $+0{,}93$ ; la part vaut $\Phi(0{,}93)-\Phi(-0{,}97)\approx0{,}824-0{,}166=0{,}658$, soit environ **66 %** (proche des 68 % de la règle à ±1 écart-type, puisque 30 et 56 ans sont à peu près à ±1 écart-type).
+$z_{25}=(25-43{,}3)/13{,}7\approx-1{,}34$ ; $z_{65}=(65-43{,}3)/13{,}7\approx+1{,}58$. Entre 30 et 56 ans : $z$ de $-0{,}97$ à $+0{,}93$ ; la part vaut $\Phi(0{,}93)-\Phi(-0{,}97)\approx0{,}824-0{,}166=0{,}658$, où $\Phi(z)$ est la probabilité d'être en dessous de $z$ (`LOI.NORMALE.STANDARD.N` dans Excel), soit environ **66 %** (proche des 68 % de la règle à ±1 écart-type, puisque 30 et 56 ans sont à peu près à ±1 écart-type). (Le code, qui n'arrondit pas les scores $z$, donne 0,657.)
 
 ```python
 print(round((25 - 43.3) / 13.7, 2), round((65 - 43.3) / 13.7, 2), round(stats.norm.cdf((56 - 43.3) / 13.7) - stats.norm.cdf((30 - 43.3) / 13.7), 3))
@@ -563,10 +563,10 @@ print(np.round(O.ic_proportion(120, 400), 4), np.round(O.ic_proportion(120, 400,
 
 ### Corrigé 1.10
 
-(a) $n=(1{,}96\times80/4)^2=39{,}2^2\approx1\,536{,}6$, soit **1 537** paniers (on arrondit à l'entier supérieur). (b) $n=1{,}96^2\times0{,}3\times0{,}7/0{,}03^2\approx896{,}4$, soit **897** répondants. (c) $n'=897/(1+896/2000)=897/1{,}448\approx619$ : la population finie réduit l'effectif nécessaire d'environ 30 %.
+(a) $n=(1{,}96\times80/4)^2=39{,}2^2\approx1\,536{,}6$, soit **1 537** paniers (on arrondit à l'entier supérieur). (b) $n=1{,}96^2\times0{,}3\times0{,}7/0{,}03^2\approx896{,}4$, soit **897** répondants. (c) $n'=897/(1+896/2000)=897/1{,}448\approx619{,}5$, soit **620** répondants : la population finie réduit l'effectif nécessaire d'environ 30 %.
 
 ```python
-print(int(np.ceil((1.96 * 80 / 4) ** 2)), int(np.ceil(1.96 ** 2 * 0.21 / 0.03 ** 2)), round(897 / (1 + 896 / 2000)))
+print(int(np.ceil((1.96 * 80 / 4) ** 2)), int(np.ceil(1.96 ** 2 * 0.21 / 0.03 ** 2)), int(np.ceil(897 / (1 + 896 / 2000))))
 ```
 
 ### Corrigé 1.11
@@ -579,7 +579,7 @@ x = np.array([1, 2, 3, 4, 5]); y = np.array([2, 4, 5, 4, 5]); print(round(np.cor
 
 ### Corrigé 1.12
 
-(a) Explications non causales : (1) les clients qui ouvrent les e-mails sont déjà **plus engagés** (ils aiment la boutique, ils achetaient déjà beaucoup) : confusion ; (2) un client qui vient d'acheter **ouvre** davantage les e-mails de suivi (causalité inverse) ; (3) ouvrir est plus fréquent chez les clients avec carte et adresse valide, qui achètent plus (confusion par le profil). (b) Tirer **au hasard** la moitié des clients (parmi ceux qui ont consenti) qui recevront l'e-mail, l'autre moitié ne le recevant pas, et comparer le taux d'achat sur une période fixée à l'avance. (c) $n=2\times2{,}8^2\times0{,}11\times0{,}89/0{,}02^2\approx\mathbf{3\,838}$ clients par groupe.
+(a) Trois explications : (1) les clients qui ouvrent les e-mails sont déjà **plus engagés** (ils aiment la boutique, ils achetaient déjà beaucoup) : confusion ; (2) un client qui vient d'acheter **ouvre** davantage les e-mails de suivi (causalité inverse) ; (3) ouvrir est plus fréquent chez les clients avec carte et adresse valide, qui achètent plus (confusion par le profil). (b) Tirer **au hasard** la moitié des clients (parmi ceux qui ont consenti) qui recevront l'e-mail, l'autre moitié ne le recevant pas, et comparer le taux d'achat sur une période fixée à l'avance. On compare **tous** les clients de chaque groupe, qu'ils aient ouvert l'e-mail ou non : ne garder que les ouvreurs ramènerait la confusion. (c) $n=2\times2{,}8^2\times0{,}11\times0{,}89/0{,}02^2\approx\mathbf{3\,838}$ clients par groupe.
 
 ```python
 print(round(2 * (1.96 + 0.84) ** 2 * 0.11 * 0.89 / 0.02 ** 2))

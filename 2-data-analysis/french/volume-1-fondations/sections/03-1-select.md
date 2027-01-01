@@ -81,7 +81,7 @@ INSERT INTO demo_clients VALUES (1, 'Ville A'), (2, 'Ville B');
 INSERT INTO demo_commandes VALUES (10, 1, 25.0);
 ```
 
-La clause `REFERENCES` déclare la clé étrangère, `CHECK` impose une règle sur la valeur, `NOT NULL` interdit l'absence. Essayons maintenant d'insérer deux lignes incohérentes :
+La clause `REFERENCES` déclare la clé étrangère, `CHECK` impose une règle sur la valeur, `NOT NULL` interdit l'absence. (`PRAGMA foreign_keys = ON` est propre à SQLite, qui ne contrôle les clés étrangères que si on le lui demande.) Essayons maintenant d'insérer deux lignes incohérentes :
 
 ```python
 for requete in ("INSERT INTO demo_commandes VALUES (11, 99, 10.0)", "INSERT INTO demo_commandes VALUES (12, 1, -5.0)"):
@@ -122,29 +122,29 @@ LIMIT 5
            5    2023-01-01 Boutique
 ```
 
-`LIMIT 5` borne le nombre de lignes renvoyées : c'est le bon réflexe pour **regarder** une table sans en afficher soixante mille lignes. On peut écrire `SELECT *` pour obtenir toutes les colonnes ; c'est pratique en exploration, mais à éviter dans une requête que l'on garde : si la table gagne une colonne demain, le résultat change à votre insu, et la base transporte inutilement des données.
+`LIMIT 5` borne le nombre de lignes renvoyées : c'est le bon réflexe pour **regarder** une table sans en afficher des dizaines de milliers de lignes. On peut écrire `SELECT *` pour obtenir toutes les colonnes ; c'est pratique en exploration, mais à éviter dans une requête que l'on garde : si la table gagne une colonne demain, le résultat change à votre insu, et la base transporte inutilement des données.
 
-Une requête ne se contente pas de **recopier** des colonnes : elle peut en **calculer**. On donne alors un nom au résultat avec `AS` (un **alias**). La marge d'un produit est la différence entre son prix de vente et son coût d'achat ; le taux de marge la rapporte au prix :
+Une requête ne se contente pas de **recopier** des colonnes : elle peut en **calculer**. On donne alors un nom au résultat avec `AS` (un **alias**). La marge d'un produit est la différence entre son prix de vente et son coût d'achat ; le taux de marque (souvent appelé « taux de marge » dans le langage courant) la rapporte au prix :
 
 ```sql
 SELECT nom_produit, prix_vente, cout_achat,
        ROUND(prix_vente - cout_achat, 2) AS marge,
-       ROUND(100 * (prix_vente - cout_achat) / prix_vente, 1) AS taux_marge
+       ROUND(100 * (prix_vente - cout_achat) / prix_vente, 1) AS taux_marque
 FROM produits
-ORDER BY taux_marge DESC
+ORDER BY taux_marque DESC
 LIMIT 5
 ```
 <!--sortie-->
 ```text
-      nom_produit  prix_vente  cout_achat  marge  taux_marge
- Pochette compact         7.9        3.16   4.74        60.0
- Transat nordique        11.9        4.76   7.14        60.0
-  Tablier compact        29.9       12.01  17.89        59.8
-    Rideau design        31.9       12.84  19.06        59.7
-Guirlande compact        54.9       22.17  32.73        59.6
+      nom_produit  prix_vente  cout_achat  marge  taux_marque
+ Pochette compact         7.9        3.16   4.74         60.0
+ Transat nordique        11.9        4.76   7.14         60.0
+  Tablier compact        29.9       12.01  17.89         59.8
+    Rideau design        31.9       12.84  19.06         59.7
+Guirlande compact        54.9       22.17  32.73         59.6
 ```
 
-Nous avons ajouté `ORDER BY` (section suivante) pour afficher les cinq produits au taux de marge le plus élevé : ils se situent autour de **60 %**, ce qui est cohérent avec la façon dont les coûts d'achat de la boutique ont été fixés (entre 40 et 65 % du prix). **Tout calcul dans un `SELECT` se fait ligne par ligne** : la marge de chaque produit est calculée indépendamment des autres. Nous verrons en 3.1.6 comment calculer à l'échelle de **groupes** de lignes.
+Nous avons ajouté `ORDER BY` (section 3.1.4) pour afficher les cinq produits au taux de marque le plus élevé : ils se situent autour de **60 %**, ce qui est cohérent avec la façon dont les coûts d'achat de la boutique ont été fixés (entre 40 et 65 % du prix). C'est un calcul simplifié, sur le prix TTC ; le vrai taux de marque, hors taxes (section 1.5), est plus bas. **Tout calcul dans un `SELECT` se fait ligne par ligne** : la marge de chaque produit est calculée indépendamment des autres. Nous verrons en 3.1.6 comment calculer à l'échelle de **groupes** de lignes.
 
 ### 3.1.3 WHERE : ne garder que les lignes utiles
 
@@ -200,7 +200,7 @@ ORDER BY prix_vente
         119 Bougie parfumée compact  Bien-être        56.9
 ```
 
-Le résultat compte quatre lignes, et un détail doit vous alerter : **« Bougie nordique » apparaît deux fois**, avec deux identifiants et deux prix différents. Dans cette base, **le nom d'un produit n'est pas une clé** ; c'est `id_produit` qui l'est. Regrouper par nom dans une analyse fusionnerait à tort deux articles distincts. Un analyste se méfie toujours des colonnes « qui ressemblent » à une clé.
+Le résultat compte quatre lignes, et un détail doit vous alerter : **« Bougie nordique » apparaît deux fois** (et « Bougie parfumée compact » aussi), avec deux identifiants et deux prix différents. Dans cette base, **le nom d'un produit n'est pas une clé** ; c'est `id_produit` qui l'est. Regrouper par nom dans une analyse fusionnerait à tort deux articles distincts. Un analyste se méfie toujours des colonnes « qui ressemblent » à une clé. (Autre prudence : dans SQLite, `LIKE` ignore la casse des lettres sans accent, `'bougie%'` donnerait donc les mêmes lignes ; dans PostgreSQL ou DuckDB, il ne trouverait rien : voir 3.6.)
 
 > ⚠️ **Piège : `AND` passe avant `OR`.** Comme en arithmétique où la multiplication précède l'addition, `AND` est évalué **avant** `OR`. La condition `canal = 'Site' OR canal = 'Réseaux' AND code_promo = 'SOLDES'` signifie « toutes les commandes du site, **plus** celles des réseaux avec un code `SOLDES` ». Écrivez toujours des **parenthèses** pour dire ce que vous pensez : `(canal = 'Site' OR canal = 'Réseaux') AND code_promo = 'SOLDES'`. Sur les données de la boutique, la première lecture renvoie 15 810 commandes, la seconde 1 593 : le même texte, écrit sans parenthèses, change le résultat d'un facteur dix.
 
@@ -242,7 +242,7 @@ Transat nordique    Jardin       152.9
       Panier mat    Maison       104.9
 ```
 
-> ⚠️ **Piège : `LIMIT` sans `ORDER BY`.** Sans tri, « les cinq premières lignes » n'ont aucune signification : l'ordre dans lequel une base renvoie ses lignes **n'est pas garanti**, et il peut changer d'un jour à l'autre (après la création d'un index, par exemple). Tout `LIMIT` qui compte doit être précédé d'un `ORDER BY`, et d'un critère de départage si des ex æquo sont possibles.
+> ⚠️ **Piège : `LIMIT` sans `ORDER BY`.** Sans tri, « les cinq premières lignes » n'ont aucune signification : l'ordre dans lequel une base renvoie ses lignes **n'est pas garanti**, et il peut changer d'un jour à l'autre (après la création d'un index, par exemple). Tout `LIMIT` qui compte doit être accompagné d'un `ORDER BY`, et d'un critère de départage si des ex æquo sont possibles.
 
 `DISTINCT` élimine les doublons du résultat. Quels canaux de vente apparaissent dans les commandes ?
 
@@ -328,13 +328,13 @@ Avec `0` pour le dimanche et `6` pour le samedi, on lit que **le samedi est le j
 
 ### 3.1.6 Agréger : COUNT, SUM, AVG, MIN, MAX et GROUP BY
 
-Jusqu'ici, chaque ligne du résultat correspondait à une ligne de la table. L'**agrégation** change le grain : elle **résume** plusieurs lignes en une seule. Les cinq fonctions d'agrégation de base sont :
+Jusqu'ici, chaque ligne du résultat correspondait à une ligne de la table. L'**agrégation** change le grain : elle **résume** plusieurs lignes en une seule. Les fonctions d'agrégation de base sont :
 
 | Fonction | Rôle |
 |---|---|
 | `COUNT(*)` | nombre de lignes |
 | `COUNT(colonne)` | nombre de lignes où la colonne **n'est pas absente** |
-| `COUNT(DISTINCT colonne)` | nombre de valeurs **différentes** |
+| `COUNT(DISTINCT colonne)` | nombre de valeurs **différentes** (sans les absentes) |
 | `SUM(colonne)`, `AVG(colonne)` | somme, moyenne |
 | `MIN(colonne)`, `MAX(colonne)` | plus petite, plus grande valeur |
 
@@ -400,7 +400,7 @@ annee    canal  nb_commandes
 
 On lit deux tendances en même temps : le **Site** progresse chaque année (4 272, 5 113 puis 6 078 commandes) tandis que la **Boutique** recule (5 916, 5 617 puis 5 442). Voilà de quoi alimenter la question que la gérante se pose depuis longtemps : *le site fait-il perdre des clients à la boutique ?* Ce tableau ne prouve rien (les clients du site sont-ils les mêmes ?), mais il oriente l'analyse, et c'est ce qu'on attend d'un premier regard.
 
-> 💡 **Règle d'or du `GROUP BY`.** Dans un `SELECT` qui regroupe, chaque colonne est soit **dans le `GROUP BY`**, soit **à l'intérieur d'une fonction d'agrégation**. Il n'y a pas de troisième possibilité raisonnable : si vous affichiez une autre colonne, la base ne saurait pas laquelle des lignes du paquet choisir. (SQLite tolère l'écart et choisit une ligne au hasard ; la plupart des autres bases refusent la requête. Ne vous appuyez jamais dessus.)
+> 💡 **Règle d'or du `GROUP BY`.** Dans un `SELECT` qui regroupe, chaque colonne est soit **dans le `GROUP BY`**, soit **à l'intérieur d'une fonction d'agrégation**. Il n'y a pas de troisième possibilité raisonnable : si vous affichiez une autre colonne, la base ne saurait pas laquelle des lignes du paquet choisir. (SQLite tolère l'écart et choisit une ligne arbitraire ; la plupart des autres bases refusent la requête. Ne vous appuyez jamais dessus.)
 
 ### 3.1.7 HAVING et l'ordre logique d'exécution
 
@@ -412,7 +412,7 @@ FROM commandes
 WHERE date_commande >= '2025-01-01'
 GROUP BY id_client
 HAVING COUNT(*) >= 15
-ORDER BY nb_commandes DESC
+ORDER BY nb_commandes DESC, id_client
 LIMIT 5
 ```
 <!--sortie-->
@@ -425,7 +425,7 @@ LIMIT 5
         90            19
 ```
 
-Le client numéro 1360 a passé 25 commandes en 2025, le 2987 en a passé 23. Ces deux conditions ne sont pas interchangeables : `WHERE date_commande >= …` agit sur chaque commande **avant** de les compter ; `HAVING COUNT(*) >= 15` agit sur le compte **une fois les paquets formés**. Pour ne pas se tromper, il faut connaître l'ordre dans lequel le moteur **exécute** une requête, qui n'est **pas** l'ordre dans lequel on l'écrit :
+Le client numéro 1360 a passé 25 commandes en 2025, le 2987 en a passé 23. (Le client 3737 a lui aussi 19 commandes, comme le client 90 : le second critère de tri, `id_client`, décide de celui qu'on affiche.) Les deux conditions ne sont pas interchangeables : `WHERE date_commande >= …` agit sur chaque commande **avant** de les compter ; `HAVING COUNT(*) >= 15` agit sur le compte **une fois les paquets formés**. Pour ne pas se tromper, il faut connaître l'ordre dans lequel le moteur **exécute** une requête, qui n'est **pas** l'ordre dans lequel on l'écrit :
 
 ```python hide
 F3.ordre()
@@ -476,7 +476,7 @@ egal  est_nul somme  avec_defaut
 None        1  None            0
 ```
 
-Le résultat est parlant : `NULL = NULL` n'est **pas vrai** (on ne peut pas affirmer que deux inconnues sont égales : le résultat est lui-même inconnu), il faut écrire `IS NULL` ; `1 + NULL` donne `NULL` ; et `COALESCE(x, y)` renvoie la première valeur qui n'est pas absente, ce qui permet de **remplacer** une absence par une valeur par défaut. On dit que le SQL a une **logique à trois valeurs** : vrai, faux, inconnu. Une condition `WHERE` ne garde que les lignes **vraies** : les lignes dont la condition est « inconnue » sont éliminées comme les fausses.
+(pandas, qui affiche les tableaux de ce chapitre, écrit un `NULL` sous la forme `None` ou `NaN` selon la colonne, et une condition vraie sous la forme `1`.) Le résultat est parlant : `NULL = NULL` n'est **pas vrai** (on ne peut pas affirmer que deux inconnues sont égales : le résultat est lui-même inconnu), il faut écrire `IS NULL` ; `1 + NULL` donne `NULL` ; et `COALESCE(x, y)` renvoie la première valeur qui n'est pas absente, ce qui permet de **remplacer** une absence par une valeur par défaut. On dit que le SQL a une **logique à trois valeurs** : vrai, faux, inconnu. Une condition `WHERE` ne garde que les lignes **vraies** : les lignes dont la condition est « inconnue » sont éliminées comme les fausses.
 
 Les fonctions d'agrégation **ignorent** les valeurs absentes, ce qui provoque des erreurs silencieuses si l'on n'y prend garde. Prenons une petite table à trois lignes, `1`, `NULL` et `3` :
 
@@ -513,7 +513,7 @@ FROM commandes
 
 Nous avons croisé plusieurs pièges ; en voici quatre autres, que tout analyste rencontre un jour.
 
-**1. La division entière.** Dans la plupart des bases (dont SQLite), diviser un entier par un entier renvoie un **entier** : `7 / 2` donne 3. Pour calculer une part, on force une division décimale en multipliant par `100.0` ou en divisant par `2.0`. Voici la part de lignes vendues avec une remise, calculée de façon naïve puis correcte :
+**1. La division entière.** Dans plusieurs bases (SQLite, PostgreSQL, SQL Server), diviser un entier par un entier renvoie un **entier** : `7 / 2` donne 3. Pour calculer une part, on force une division décimale en multipliant par `100.0` ou en divisant par `2.0`. Voici la part de lignes vendues avec une remise, calculée de façon naïve puis correcte :
 
 ```sql
 SELECT SUM(CASE WHEN remise_pct > 0 THEN 1 ELSE 0 END) / COUNT(*) AS part_naive,

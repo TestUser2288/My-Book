@@ -54,7 +54,7 @@ retours : 5002 | part des lignes : 0.0596 | remboursé : 221010
 clients actifs 2025 : 3875 | réponses à l'enquête : 958
 ```
 
-La boutique compte **6 000 clients** inscrits, **120 produits** répartis en six catégories, et a enregistré **36 395 commandes** sur trois ans, soit **84 000 lignes de commande** et environ **3,65 millions de dollars** de chiffre d'affaires. Le **panier moyen** (le montant moyen d'une commande) est d'environ 100 \$. Les ventes progressent : 1,14 million de dollars en 2023, 1,19 en 2024, 1,32 en 2025. Un peu moins de 6 % des lignes ont donné lieu à un retour, pour 221 000 \$ remboursés. Enfin, 958 clients ont répondu à l'enquête de satisfaction, parmi les 3 875 qui avaient commandé en 2025.
+La boutique compte **6 000 clients** inscrits, **120 produits** répartis en six catégories, et a enregistré **36 395 commandes** sur trois ans, soit près de **84 000 lignes de commande** et environ **3,65 millions de dollars** de chiffre d'affaires. Le **panier moyen** (le montant moyen d'une commande) est d'environ 100 \$. Les ventes progressent : 1,14 million de dollars en 2023, 1,19 en 2024, 1,32 en 2025. Un peu moins de 6 % des lignes ont donné lieu à un retour, pour 221 000 \$ remboursés. Enfin, l'enquête de satisfaction, adressée aux 3 875 clients qui avaient commandé en 2025, a recueilli 958 réponses (931 une fois les doublons retirés).
 
 > 📦 **Les données sont simulées.** Aucune de ces données n'est réelle : elles ont été fabriquées par un programme, avec un mécanisme connu et des graines fixes (la section suivante les décrit). C'est un atout pédagogique : nous pourrons comparer ce que l'analyse trouve à ce que nous avons programmé. Dans la vie réelle, on ne connaît jamais la vérité, et c'est ce qui rend le métier à la fois difficile et passionnant.
 
@@ -145,7 +145,7 @@ for c, col in zip(canaux, cols):
     bas += vals
 ax.set_ylabel("commandes")
 ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{int(v):,}".replace(",", " ")))
-ax.grid(axis="x", visible=False)
+ax.grid(axis="x", visible=False); ax.set_axisbelow(True)
 ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.12))
 style.save(fig, "ch00-commandes-canal.png")
 ```
@@ -177,7 +177,7 @@ Voici, concrètement, les gestes d'un analyste, du plus fréquent au plus rare.
 Il y a aussi ce qu'un analyste **ne fait pas** seul, ou ne devrait pas prétendre faire :
 
 - **décider à la place de l'organisation** : il éclaire, il ne tranche pas ;
-- **prouver une causalité** à partir de simples observations : il sait la suggérer, et dire quelle expérience la prouverait (chapitres 1.4 et, plus tard, volume III) ;
+- **prouver une causalité** à partir de simples observations : il sait la suggérer, et dire quelle expérience la prouverait (section 1.4 et, plus tard, volume III) ;
 - **construire seul des systèmes de production** (entrepôts, flux de données robustes) ou **des modèles prédictifs complexes** : ce sont d'autres métiers, voisins, avec lesquels il travaille.
 
 ### Analyste, data scientist, ingénieur de données

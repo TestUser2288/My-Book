@@ -16,7 +16,7 @@ On utilise la statistique $\bar x$ pour **estimer** le paramètre $\mu$. L'**err
 Cette boutique a un luxe que vous aurez rarement : les {{n25:,.0f}} commandes de 2025 sont toutes dans le fichier, et leur panier moyen vaut **{{mu25:.2f}} \$**. Ici, pour une question sur 2025, il n'y a donc pas d'échantillonnage à faire. Nous allons pourtant **faire comme si** nous ne pouvions voir que 100 commandes, parce que c'est le meilleur moyen de voir la méthode fonctionner : on connaît la réponse exacte, on peut juger l'estimation. Deux remarques de fond avant de commencer :
 
 - **Un recensement n'est pas la fin de l'incertitude.** Les commandes de 2025 sont une population complète pour décrire 2025 ; elles sont **un échantillon** de ce que sera 2026. Dès que l'on généralise à l'avenir (« le panier moyen sera de… »), on est de nouveau en situation d'échantillonnage.
-- **« Population » est un choix de l'analyste**, pas une donnée : si la question porte sur les clients actifs, les clients inscrits depuis dix ans ne font pas partie de la population.
+- **« Population » est un choix de l'analyste**, pas une donnée : si la question porte sur les clients actifs, les inscrits d'il y a plusieurs années qui ne sont jamais revenus ne font pas partie de la population.
 
 ### 1.3.2 L'erreur d'échantillonnage en action
 
@@ -60,7 +60,7 @@ for n in (10, 30, 100, 400):
     NUM(f"se_obs_{n}", np.std(mm)); NUM(f"se_th_{n}", sig25 / np.sqrt(n))
 ```
 
-> 💡 **La loi des grands nombres.** Quand $n$ augmente, $\bar x$ se rapproche de $\mu$. C'est ce que dit l'erreur type : elle tend vers zéro. En pratique : la moyenne de 10 commandes tirées au hasard vaut {{lgn_10:.1f}} \$, celle de 100 commandes {{lgn_100:.1f}} \$, celle de 1 000 commandes {{lgn_1000:.1f}} \$ et celle des {{n25:,.0f}} commandes {{mu25:.1f}} \$. Mais la loi ne dit pas **à quelle vitesse** : c'est le rôle de l'erreur type. Et elle suppose un **tirage au hasard** : les 1 000 *premières* commandes de l'année (en janvier, pendant les soldes) ont un panier moyen de {{lgn_chrono:.1f}} \$, loin de la vérité. Ce n'est pas un échantillon, c'est un morceau de calendrier.
+> 💡 **La loi des grands nombres.** Quand $n$ augmente, $\bar x$ se rapproche de $\mu$. C'est ce que dit l'erreur type : elle tend vers zéro. En pratique : la moyenne de 10 commandes tirées au hasard vaut {{lgn_10:.1f}} \$, celle de 100 commandes {{lgn_100:.1f}} \$, celle de 1 000 commandes {{lgn_1000:.1f}} \$ et celle des {{n25:,.0f}} commandes {{mu25:.1f}} \$. (Le rapprochement n'est pas régulier : un recul passager est normal.) Mais la loi ne dit pas **à quelle vitesse** : c'est le rôle de l'erreur type. Et elle suppose un **tirage au hasard** : les 1 000 *premières* commandes de l'année (en janvier, pendant les soldes) ont un panier moyen de {{lgn_chrono:.1f}} \$, loin de la vérité. Ce n'est pas un échantillon, c'est un morceau de calendrier.
 
 ```python hide
 rng_l = np.random.default_rng(4)
@@ -93,7 +93,7 @@ style.save(fig, "ch01-tcl.png")
 
 ![Le théorème central limite sur les paniers de 2025. À gauche, la distribution d'un panier (très asymétrique). Ensuite, la distribution de la moyenne de 5, de 30 puis de 200 paniers, sur 2 000 tirages chacune : elle devient de plus en plus symétrique et se rapproche de la courbe normale (orange) de moyenne μ et d'écart-type σ/√n.](figures/ch01-tcl.png)
 
-Avec 5 paniers, la distribution de la moyenne reste étirée à droite (asymétrie {{skew_moy_5:.2f}}) ; avec 30, elle est déjà presque symétrique ({{skew_moy_30:.2f}}) ; avec 200, elle épouse la courbe normale ({{skew_moy_200:.2f}}). C'est le **théorème central limite** : **la moyenne d'un grand nombre d'observations indépendantes suit approximativement une loi normale, quelle que soit la forme des données d'origine**, de moyenne $\mu$ et d'écart-type $\sigma/\sqrt n$. C'est lui qui justifie tous les intervalles de confiance et tous les tests des chapitres suivants. Il demande, en contrepartie, que $n$ soit assez grand : plus la distribution d'origine est asymétrique, plus il faut d'observations (quelques dizaines suffisent ici ; pour des montants très concentrés sur quelques gros clients, il en faudrait bien davantage).
+Avec 5 paniers, la distribution de la moyenne reste étirée à droite (asymétrie {{skew_moy_5:.2f}}) ; avec 30, elle l'est déjà beaucoup moins ({{skew_moy_30:.2f}}) ; avec 200, elle épouse la courbe normale ({{skew_moy_200:.2f}}). C'est le **théorème central limite** : **la moyenne d'un grand nombre d'observations indépendantes suit approximativement une loi normale, quelle que soit la forme des données d'origine**, de moyenne $\mu$ et d'écart-type $\sigma/\sqrt n$. C'est lui qui justifie la plupart des intervalles de confiance et des tests des chapitres suivants. Il demande, en contrepartie, que $n$ soit assez grand : plus la distribution d'origine est asymétrique, plus il faut d'observations (quelques dizaines donnent déjà ici une approximation convenable ; pour des montants très concentrés sur quelques gros clients, il en faudrait bien davantage).
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.5, exercice 1.8.
 
@@ -105,7 +105,7 @@ $$\bar x\;\pm\;t\,\frac{s}{\sqrt n},$$
 
 où $s$ est l'écart-type de l'échantillon (on ne connaît pas $\sigma$) et $t$ un coefficient (1,96 pour un grand $n$ ; un peu plus pour un petit $n$, d'après la **loi de Student** : 2,306 pour $n=9$).
 
-**À la main, sur nos neuf commandes** (moyenne 102,78 \$, écart-type 85,83 \$) : l'erreur type vaut $85{,}83/\sqrt9=28{,}61$ \$, la marge $2{,}306\times28{,}61\approx65{,}98$ \$, d'où l'intervalle **[36,8 \$ ; 168,8 \$]**. Il est **immense**, et c'est normal : avec neuf commandes très dispersées, on ne sait presque rien du vrai panier moyen.
+**À la main, sur nos neuf commandes** (moyenne 102,78 \$, écart-type 85,83 \$) : l'erreur type vaut $85{,}83/\sqrt9=28{,}61$ \$, la marge $2{,}306\times28{,}61\approx65{,}97$ \$, d'où l'intervalle **[36,8 \$ ; 168,8 \$]**. Il est **immense**, et c'est normal : avec neuf commandes très dispersées, on ne sait presque rien du vrai panier moyen. (Avec si peu d'observations, et aussi asymétriques, le niveau de 95 % n'est lui-même qu'approximatif.)
 
 Avec un échantillon de **100 commandes** de 2025, tiré au hasard :
 
@@ -118,8 +118,8 @@ print("moyenne :", round(echantillon.mean(), 2), "| IC à 95 % : [", round(bas, 
 
 ```python hide
 t9 = stats.t.ppf(0.975, 8)
-assert abs(t9 - 2.306) < 5e-4 and abs(85.83 / 3 - 28.61) < 5e-3 and abs(t9 * 28.61 - 65.98) < 0.05
-assert abs(102.78 - 65.98 - 36.8) < 0.05 and abs(102.78 + 65.98 - 168.76) < 0.05
+assert abs(t9 - 2.306) < 5e-4 and abs(85.83 / 3 - 28.61) < 5e-3 and round(2.306 * 28.61, 2) == 65.97
+assert round(102.78 - 65.97, 1) == 36.8 and abs(102.78 + 65.97 - 168.75) < 1e-9 and round(ic_moyenne(x9)[1], 1) == 168.8
 b_, h_ = ic_moyenne(echantillon)
 NUM("x100", echantillon.mean()); NUM("s100", echantillon.std(ddof=1)); NUM("ic_bas", b_); NUM("ic_haut", h_)
 NUM("marge100", (h_ - b_) / 2); NUM("marge_rel", (h_ - b_) / 2 / echantillon.mean() * 100)
@@ -151,7 +151,7 @@ style.save(fig, "ch01-ic.png")
 
 ![Quarante intervalles de confiance à 95 %, chacun construit sur un échantillon différent de 100 commandes. La ligne verticale est la vraie moyenne ; les intervalles bleus la contiennent, les intervalles rouges la manquent.](figures/ch01-ic.png)
 
-Sur les 1 000 intervalles, **{{couverture:.1f}} %** contiennent la vraie moyenne : {{n_rates:.0f}} la manquent, soit un peu plus que les 5 % annoncés (le théorème central limite n'est qu'une approximation pour des paniers aussi asymétriques). Sur les 40 premiers de la figure, quelques-uns, en rouge, la manquent : c'est le **prix** d'un niveau de confiance de 95 % et non de 100 %. Pour viser 99 %, on élargit l'intervalle (coefficient 2,58 au lieu de 1,96) ; pour un intervalle plus étroit, on paie par un niveau de confiance plus faible.
+Sur les 1 000 intervalles, **{{couverture:.1f}} %** contiennent la vraie moyenne : {{n_rates:.0f}} la manquent, soit un peu plus que les 50 attendus. Sur 1 000 tirages, un écart de cette taille peut venir du seul hasard ; l'asymétrie des paniers peut aussi y contribuer, puisque le théorème central limite n'est qu'une approximation. Parmi les 40 premiers, ceux de la figure, les rouges la manquent : c'est le **prix** d'un niveau de confiance de 95 % et non de 100 %. Pour viser 99 %, on élargit l'intervalle (coefficient 2,58 au lieu de 1,96) ; pour un intervalle plus étroit, on paie par un niveau de confiance plus faible, ou par un échantillon plus grand.
 
 > ⚠️ **Trois lectures fausses à éviter.** (1) « Il y a 95 % de chances que $\mu$ soit dans l'intervalle » : le hasard est dans l'échantillon, pas dans $\mu$. (2) « 95 % des commandes sont dans l'intervalle » : l'intervalle concerne la **moyenne**, pas les commandes individuelles ; les paniers vont de 2 à 988 \$. (3) « Deux intervalles qui se chevauchent prouvent qu'il n'y a pas de différence » : c'est plus subtil, et c'est l'objet des tests du volume III.
 
@@ -192,17 +192,18 @@ Avant une enquête, une question domine : **quelle taille d'échantillon** pour 
 
 $$n=\left(\frac{1{,}96\,\sigma}{e}\right)^2.$$
 
-Pour connaître le panier moyen à plus ou moins 5 \$ près, avec un écart-type de {{sig25:.1f}} \$, il faut $n=(1{,}96\times{{sig25:.1f}}/5)^2\approx$ **{{n_moy5:,.0f}} commandes**. À ±10 \$, il en faut le quart : {{n_moy10:,.0f}}. Pour une **proportion** $p$ et une marge $e$ :
+On arrondit toujours à l'entier supérieur. Pour connaître le panier moyen à plus ou moins 5 \$ près, avec un écart-type de {{sig25:.1f}} \$, il faut $n=(1{,}96\times82{,}3/5)^2$, soit **1 041 commandes**. À ±10 \$, il en faut le quart : 261. Pour une **proportion** $p$ et une marge $e$ :
 
 $$n=\frac{1{,}96^2\;p\,(1-p)}{e^2}.$$
 
-Pour un taux de retour d'environ 9 %, connu à ±2 points, il faut $n=1{,}96^2\times0{,}09\times0{,}91/0{,}02^2\approx$ **{{n_prop2:,.0f}} lignes** ; à ±1 point, **{{n_prop1:,.0f}}**. Si l'on ne sait rien de $p$, on prend le cas le plus défavorable $p=0{,}5$ (le produit $p(1-p)$ est maximal) : $\pm3$ points demandent alors {{n_prop_pire:,.0f}} répondants, le chiffre classique des sondages.
+Pour un taux de retour d'environ 9 %, connu à ±2 points, il faut $n=1{,}96^2\times0{,}09\times0{,}91/0{,}02^2$, soit **787 lignes** ; à ±1 point, **3 147**. Si l'on ne sait rien de $p$, on prend le cas le plus défavorable $p=0{,}5$ (le produit $p(1-p)$ est maximal) : $\pm3$ points demandent alors 1 068 répondants (1 067,1 avant l'arrondi), le chiffre classique des sondages.
 
 ```python hide
 NUM("n_moy5", (1.96 * sig25 / 5) ** 2); NUM("n_moy10", (1.96 * sig25 / 10) ** 2)
 NUM("n_prop2", 1.96 ** 2 * 0.09 * 0.91 / 0.02 ** 2); NUM("n_prop1", 1.96 ** 2 * 0.09 * 0.91 / 0.01 ** 2)
 NUM("n_prop_pire", 1.96 ** 2 * 0.25 / 0.03 ** 2)
-assert round(1.96 ** 2 * 0.09 * 0.91 / 0.02 ** 2) in (786, 787)
+assert [int(np.ceil((1.96 * 82.3 / e) ** 2)) for e in (5, 10)] == [1041, 261]
+assert [int(np.ceil(1.96 ** 2 * a / e ** 2)) for a, e in ((0.09 * 0.91, 0.02), (0.09 * 0.91, 0.01), (0.25, 0.03))] == [787, 3147, 1068]
 ```
 
 Deux points de méthode. D'abord, **les formules supposent un échantillon tiré au hasard dans une population très grande** devant lui. Quand l'échantillon représente une fraction notable de la population (disons plus de 5 %), l'erreur est plus petite : on la multiplie par le **facteur de correction de population finie** $\sqrt{(N-n)/(N-1)}$. Pour 400 commandes tirées sur {{n25:,.0f}}, il vaut {{fpc400:.3f}} (négligeable) ; pour 5 000 commandes, {{fpc5000:.2f}}. Ensuite, la **précision a un coût qui croît très vite** : passer de ±10 \$ à ±5 \$ demande quatre fois plus de commandes, de ±5 \$ à ±2,5 \$ encore quatre fois plus. Il est souvent plus rentable de **mieux tirer** un petit échantillon que d'en agrandir un mauvais, ce qui nous amène à la dernière question.
@@ -249,12 +250,12 @@ style.save(fig, "ch01-biais.png")
 
 ![Deux façons d'estimer le nombre moyen de commandes par client, avec 1 000 échantillons de 300 chacune. La méthode A (bleu), qui tire des clients dans la liste, est centrée sur la vérité (trait noir). La méthode B (orange), qui tire des commandes, est centrée très au-dessus : le biais ne dépend pas de la taille de l'échantillon.](figures/ch01-biais.png)
 
-La vérité est de **{{vrai_moy:.2f}} commandes par client** (en comptant les {{n_sans:,.0f}} clients inscrits qui n'ont jamais commandé). La méthode A donne en moyenne {{est_a:.2f}}, avec une erreur type de {{sd_a:.2f}} : sans biais. La méthode B donne en moyenne **{{est_b:.2f}}**, plus de deux fois trop. Et ce n'est pas une question de taille : avec 3 000 commandes tirées par la méthode B, l'intervalle de confiance à 95 % devient [{{bb_bas:.1f}} ; {{bb_haut:.1f}}], **très étroit et très faux**. C'est l'image de ce que l'on appelle être « précisément à côté de la plaque ».
+La vérité est de **{{vrai_moy:.2f}} commandes par client** (en comptant les {{n_sans:,.0f}} clients inscrits qui n'ont jamais commandé). La méthode A donne en moyenne {{est_a:.2f}}, avec une erreur type de {{sd_a:.2f}} : sans biais. La méthode B donne en moyenne **{{est_b:.2f}}**, plus de deux fois et demie la vérité. Et ce n'est pas une question de taille : avec 3 000 commandes tirées par la méthode B, l'intervalle de confiance à 95 % devient [{{bb_bas:.1f}} ; {{bb_haut:.1f}}], **très étroit et très faux**. C'est l'image de ce que l'on appelle être « précisément à côté de la plaque ».
 
 On retrouve ce mécanisme partout : l'enquête auprès des clients qui ont **accepté** de répondre (les mécontents et les enthousiastes répondent plus que les indifférents), l'analyse des clients **encore actifs** (on a oublié ceux qui sont partis), l'étude des seules **réussites**. La section 5.3 y revient dans le cadre des enquêtes.
 
-> ⚠️ **Erreur d'échantillonnage, biais, erreur de mesure : trois choses différentes.** L'**erreur d'échantillonnage** vient du hasard du tirage ; elle diminue en $1/\sqrt n$ et se quantifie par l'intervalle de confiance. Le **biais de sélection** vient de la façon de constituer l'échantillon ; il ne diminue pas avec $n$ et ne se voit **pas** dans l'intervalle de confiance. L'**erreur de mesure** vient de la façon d'observer (une saisie fausse, une question mal posée, un capteur déréglé) ; elle aussi persiste quand $n$ augmente. Un intervalle étroit ne garantit que l'absence de hasard, **jamais** l'absence d'erreur.
+> ⚠️ **Erreur d'échantillonnage, biais, erreur de mesure : trois choses différentes.** L'**erreur d'échantillonnage** vient du hasard du tirage ; elle diminue en $1/\sqrt n$ et se quantifie par l'intervalle de confiance. Le **biais de sélection** vient de la façon de constituer l'échantillon ; il ne diminue pas avec $n$ et ne se voit **pas** dans l'intervalle de confiance. L'**erreur de mesure** vient de la façon d'observer (une saisie fausse, une question mal posée, un capteur déréglé) ; quand elle va toujours dans le même sens, elle aussi persiste quand $n$ augmente. Un intervalle étroit garantit seulement que le hasard joue peu, **jamais** l'absence d'erreur.
 
-> ✅ **À retenir.** (1) Une statistique d'échantillon varie d'un tirage à l'autre ; son écart-type est l'erreur type $\sigma/\sqrt n$ (division par deux : quadrupler $n$). (2) Le théorème central limite rend la moyenne approximativement normale, d'où l'intervalle $\bar x\pm t\,s/\sqrt n$ ; « 95 % » décrit la méthode, pas une probabilité sur $\mu$. (3) Une proportion a une erreur type $\sqrt{\hat p(1-\hat p)/n}$ ; $n$ se calcule en inversant la formule. (4) Aucune taille d'échantillon ne corrige un biais de sélection : posez toujours la question « **comment ces observations sont-elles arrivées dans mon fichier ?** ».
+> ✅ **À retenir.** (1) Une statistique d'échantillon varie d'un tirage à l'autre ; son écart-type est l'erreur type, $\sigma/\sqrt n$ pour une moyenne (pour la diviser par deux, quadrupler $n$). (2) Le théorème central limite rend la moyenne approximativement normale, d'où l'intervalle $\bar x\pm t\,s/\sqrt n$ ; « 95 % » décrit la méthode, pas une probabilité sur $\mu$. (3) Une proportion a une erreur type $\sqrt{\hat p(1-\hat p)/n}$ ; $n$ se calcule en inversant la formule. (4) Aucune taille d'échantillon ne corrige un biais de sélection : posez toujours la question « **comment ces observations sont-elles arrivées dans mon fichier ?** ».
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.5 et 1.6, exercices 1.9 et 1.10.

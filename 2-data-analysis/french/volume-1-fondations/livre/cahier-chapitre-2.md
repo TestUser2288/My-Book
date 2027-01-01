@@ -1,6 +1,6 @@
 # Chapitre 2 : Excel — exercices et applications
 
-> 🧭 **Ce chapitre du cahier** accompagne le chapitre 2 du livre. Il contient **huit applications guidées** (de petites études sur le classeur de la gérante, à refaire pas à pas) et **douze exercices** de difficulté croissante (⭐ à la main, ⭐⭐ avec un peu de code, ⭐⭐⭐ à construire), tous **corrigés** à la fin. Rappel : Excel n'est pas installé sur la machine qui produit le livre ; **toutes les formules sont calculées avec LibreOffice** par `O.evaluer` (formules écrites avec les **noms anglais** du fichier `.xlsx`), puis **recoupées avec pandas**. Pour les voir comme dans votre Excel, `X.en_fr(formule)` les convertit en français. Les tableaux croisés dynamiques, Power Query, DAX, VBA, Google Sheets et Looker Studio ne sont pas exécutables ici : nous recalculons les résultats attendus en pandas ou en SQL.
+> 🧭 **Ce chapitre du cahier** accompagne le chapitre 2 du livre. Il contient **huit applications guidées** (de petites études sur le classeur de la gérante, à refaire pas à pas) et **douze exercices** de difficulté croissante (⭐ à la main, ⭐⭐ avec un peu de code, ⭐⭐⭐ à construire), tous **corrigés** à la fin. Rappel : Excel n'est pas installé sur la machine qui produit le livre ; **toutes les formules sont calculées avec LibreOffice** par `O.evaluer` (formules écrites avec les **noms anglais** du fichier `.xlsx`), puis **recoupées avec pandas**. Pour les voir comme dans votre Excel, `X.en_fr(formule)` les convertit en français. Les tableaux croisés dynamiques, Power Query, DAX, VBA, Google Sheets et Data Studio (anciennement Looker Studio) ne sont pas exécutables ici : nous recalculons les résultats attendus en pandas ou en SQL.
 
 ```python
 import os, sys, sqlite3, warnings
@@ -48,13 +48,13 @@ lg = x["Lignes"]
 print("identifiants de ligne uniques :", lg["id_ligne"].is_unique, "| montants ≤ 0 :", int((lg["montant"] <= 0).sum()))
 print("période :", lg["date_commande"].min().date(), "→", lg["date_commande"].max().date())
 ecart = (lg["quantite"] * lg["prix_unitaire"] * (1 - lg["remise_pct"] / 100) - lg["montant"]).abs()
-print("écart maximal sur une ligne :", round(float(ecart.max()), 4), "€ (arrondi au centime) | lignes avec un écart > 1 centime :", int((ecart > 0.0101).sum()))
+print("écart maximal sur une ligne :", round(float(ecart.max()), 4), "$ (arrondi au centime) | lignes avec un écart > 1 centime :", int((ecart > 0.0101).sum()))
 ```
 <!--sortie-->
 ```text
 identifiants de ligne uniques : True | montants ≤ 0 : 0
 période : 2025-01-01 → 2025-12-31
-écart maximal sur une ligne : 0.005 € (arrondi au centime) | lignes avec un écart > 1 centime : 0
+écart maximal sur une ligne : 0.005 $ (arrondi au centime) | lignes avec un écart > 1 centime : 0
 ```
 
 **Étape 3 — recoupement avec la base.** Le classeur est un extrait de la base `boutique.db` ; leurs totaux doivent être identiques.
@@ -161,7 +161,7 @@ print(r)
 {'exacte': 'Cadre design', 'approchée': '#N/A'}
 ```
 
-**À vous.** Calculez le **taux de marge** (marge / chiffre d'affaires) de chaque catégorie par formules, puis comparez à celui du TCD de la section 2.2.4 (ratio de sommes).
+**À vous.** Calculez le **taux de marque** (marge / chiffre d'affaires) de chaque catégorie par formules, puis comparez à celui de la section 2.2.4 (ratio de sommes).
 
 ### Application 2.4 — Nettoyer du texte et des dates (sections 2.1.7 et 2.1.8)
 
@@ -322,7 +322,7 @@ shutil.rmtree(dossier)
 560 lignes | du 2025-11-03 au 2025-11-16 | total de contrôle cumulé 23 122,94
 ```
 
-**À vous.** Que se passe-t-il si un fichier du dossier a une colonne de plus ? Quelle étape échoue, et pourquoi est-ce « un bon signe » ?
+**À vous.** Dans l'un des fichiers du dossier, renommez la colonne `Qté` en `Quantité`, dans tous les en-têtes. Quelle étape échoue, et pourquoi est-ce « un bon signe » ? Remettez ensuite `Qté` et renommez plutôt `Heure` : quelque chose échoue-t-il ? Que trouvez-vous dans le tableau empilé ?
 
 ### Application 2.7 — Auditer un classeur abîmé (section 2.4)
 
@@ -401,12 +401,12 @@ sql = pd.read_sql("""SELECT CAST(strftime('%m', c.date_commande) AS INTEGER) AS 
                      JOIN commandes c ON c.id_commande = l.id_commande WHERE c.canal = 'Site' AND c.date_commande >= '2025-01-01' GROUP BY mois""", con).set_index("mois")["ca"]
 pdp = L[L["canal"] == "Site"].groupby(L["date_commande"].dt.month)["montant"].sum()
 print("écart Excel–SQL :", round(float((excel - sql).abs().max()), 6), "| écart Excel–pandas :", round(float((excel - pdp).abs().max()), 6))
-print("meilleur mois :", int(excel.idxmax()), "→", O.fr(excel.max()), "€ | total :", O.fr(excel.sum()), "€")
+print("meilleur mois :", int(excel.idxmax()), "→", O.fr(excel.max()), "$ | total :", O.fr(excel.sum()), "$")
 ```
 <!--sortie-->
 ```text
 écart Excel–SQL : 0.0 | écart Excel–pandas : 0.0
-meilleur mois : 12 → 90 048,47 € | total : 617 715,45 €
+meilleur mois : 12 → 90 048,47 $ | total : 617 715,45 $
 ```
 
 **Étape 3 — une mesure DAX en pandas.** `CA N-1` et `Croissance` pour le Site, 2025 contre 2024 : pandas sur toutes les années.
@@ -415,11 +415,11 @@ meilleur mois : 12 → 90 048,47 € | total : 617 715,45 €
 cmd = pd.read_csv("donnees/commandes.csv", parse_dates=["date_commande"]); lig = pd.read_csv("donnees/lignes_commande.csv")
 tt = lig.merge(cmd[["id_commande", "date_commande", "canal"]], on="id_commande"); tt = tt[tt["canal"] == "Site"]
 ca_an = tt.groupby(tt["date_commande"].dt.year)["montant"].sum()
-print({int(k): O.fr(v) for k, v in ca_an.items()}, "| croissance du Site 2025/2024 :", O.fr((ca_an[2025] / ca_an[2024] - 1) * 100), "%")
+print(" | ".join(f"{k} : {O.fr(v)}" for k, v in ca_an.items()), "| croissance du Site 2025/2024 :", O.fr((ca_an[2025] / ca_an[2024] - 1) * 100), "%")
 ```
 <!--sortie-->
 ```text
-{2023: '422\u202f440,34', 2024: '502\u202f531', 2025: '617\u202f715,45'} | croissance du Site 2025/2024 : 22,92 %
+2023 : 422 440,34 | 2024 : 502 531 | 2025 : 617 715,45 | croissance du Site 2025/2024 : 22,92 %
 ```
 
 **À vous.** Écrivez la formule `QUERY` de Google Sheets qui donnerait le CA du Site par mois, et la requête SQL équivalente.
@@ -449,15 +449,15 @@ Sans ordinateur, calculez : (a) la somme des montants du Jardin en Boutique ; (b
 
 ### Exercice 2.3 ⭐⭐ — Trois tailles de ligne (section 2.1.5)
 
-On range une ligne de vente de 2025 en « petit » (moins de 40 €), « moyen » (de 40 € inclus à 100 € exclus) ou « gros » (100 € et plus). Écrivez les 9 formules `NB.SI.ENS` qui comptent les lignes de chaque taille pour chaque canal, puis recoupez avec `pd.crosstab` et `pd.cut`. Quel canal a la plus grande **part de gros** ?
+On range une ligne de vente de 2025 en « petit » (moins de 40 \$), « moyen » (de 40 \$ inclus à 100 \$ exclus) ou « gros » (100 \$ et plus). Écrivez les 9 formules `NB.SI.ENS` qui comptent les lignes de chaque taille pour chaque canal, puis recoupez avec `pd.crosstab` et `pd.cut`. Quel canal a la plus grande **part de gros** ?
 
 ### Exercice 2.4 ⭐⭐ — Un barème de remise par palier (section 2.1.6)
 
-Une remise de fidélité dépend de la quantité : 0 % pour 1 article, 3 % pour 2, 5 % pour 3 ou 4, 8 % à partir de 5 (barème `1 → 0 ; 2 → 0,03 ; 3 → 0,05 ; 5 → 0,08`). (a) Appliquez-le à chaque ligne de 2025 par `RECHERCHEV` en correspondance approchée et calculez la **remise moyenne** ; recoupez avec pandas. (b) Que se passe-t-il si le barème n'est plus trié (5, 1, 3, 2) ? Testez la quantité 3.
+Une remise de fidélité dépend de la quantité : 0 % pour 1 article, 3 % pour 2, 5 % pour 3 ou 4, 8 % à partir de 5 (barème `1 → 0 ; 2 → 0,03 ; 3 → 0,05 ; 5 → 0,08`). (a) Appliquez-le à chaque ligne de 2025 par `RECHERCHEV` en correspondance approchée et calculez la **remise moyenne** ; recoupez avec pandas. (b) Que se passe-t-il si le barème n'est plus trié (5, 1, 3, 2) ? Testez les quantités 3 et 4.
 
 ### Exercice 2.5 ⭐ — Dates (section 2.1.8)
 
-Calculez par formules, puis par Python : (a) le jour de la semaine du 25/12/2025 ; (b) le dernier jour de février 2024 ; (c) le nombre de jours ouvrés de décembre 2025 ; (d) l'âge en années entières, au 31/12/2025, d'une personne née le 12/05/1990.
+Calculez par formules, puis par Python : (a) le jour de la semaine du 25/12/2025 ; (b) le dernier jour de février 2024 ; (c) le nombre de jours ouvrés de décembre 2025 (du lundi au vendredi, sans retirer les jours fériés) ; (d) l'âge en années entières, au 31/12/2025, d'une personne née le 12/05/1990.
 
 ### Exercice 2.6 ⭐⭐ — Un tableau croisé à la main (section 2.2)
 
@@ -465,7 +465,7 @@ Avec les huit lignes de l'exercice 2.2 : construisez à la main le tableau crois
 
 ### Exercice 2.7 ⭐⭐ — Moyenne des ratios ou ratio des sommes ? (section 2.2.4)
 
-Trois lignes de vente ont pour (montant, marge) : (10 ; 5), (100 ; 30), (200 ; 60). Calculez le taux de marge **moyen des lignes** et le taux de marge **global** (somme des marges sur somme des montants). Lequel donnerait un champ calculé de tableau croisé ? Faites ensuite le même calcul par canal sur les ventes de 2025.
+Trois lignes de vente ont pour (montant, marge) : (10 ; 5), (100 ; 30), (200 ; 60). Calculez le taux de marque **moyen des lignes** et le taux de marque **global** (somme des marges sur somme des montants). Lequel donnerait un champ calculé de tableau croisé ? Faites ensuite le même calcul par canal sur les ventes de 2025.
 
 ### Exercice 2.8 ⭐⭐ — L'ordre des étapes compte (section 2.3)
 
@@ -477,7 +477,7 @@ Construisez le tableau **large** du chiffre d'affaires 2025 par canal (en lignes
 
 ### Exercice 2.10 ⭐⭐ — Remettre un tableau en forme (section 2.4.2)
 
-Le tableau ci-dessous (construit dans le corrigé) est présenté « pour être lu » : un titre, un blanc, des mois en lignes, des catégories en colonnes, des lignes de sous-total par trimestre. Écrivez le code qui le transforme en tableau ordonné (une ligne par mois et catégorie, sans total), puis vérifiez que le total général est conservé.
+Le tableau ci-dessous (construit dans le corrigé) est présenté « pour être lu » : un titre, un blanc, des mois en lignes, des catégories en colonnes, une ligne de sous-total pour le trimestre. Écrivez le code qui le transforme en tableau ordonné (une ligne par mois et catégorie, sans total), puis vérifiez que le total général est conservé.
 
 ### Exercice 2.11 ⭐⭐⭐ — Cinq contrôles (section 2.4.4)
 
@@ -582,7 +582,7 @@ Ici le tableur renvoie `#N/A` ; dans Excel, le résultat sur une table non trié
 
 ### Corrigé 2.5
 
-(a) Le 25 décembre 2025 est un **jeudi**. (b) Le dernier jour de février 2024 est le **29 février** (année bissextile), numéro de série 45 351. (c) Décembre 2025 compte **23 jours ouvrés** (31 jours moins 8 jours de week-end). (d) **35 ans** (le 12 mai 1990 est antérieur au 31 décembre 2025 de 35 ans, 7 mois et 19 jours).
+(a) Le 25 décembre 2025 est un **jeudi**. (b) Le dernier jour de février 2024 est le **29 février** (année bissextile), numéro de série 45 351. (c) Décembre 2025 compte **23 jours ouvrés** (31 jours moins 8 jours de week-end) ; `NB.JOURS.OUVRES` ne retire un jour férié comme le 25 décembre que si on lui donne la liste des jours fériés en troisième argument. (d) **35 ans** (le 12 mai 1990 est antérieur au 31 décembre 2025 de 35 ans, 7 mois et 19 jours).
 
 ```python
 F = {"jour": '=TEXT(DATE(2025,12,25),"dddd")', "fin_fev": "=EOMONTH(DATE(2024,2,15),0)", "ouvres": "=NETWORKDAYS(DATE(2025,12,1),DATE(2025,12,31))",
@@ -622,7 +622,7 @@ Total          53.6  46.4  100.0
 
 ### Corrigé 2.7
 
-Taux par ligne : 50 %, 30 % et 30 % ; **moyenne** des taux = (50 + 30 + 30) / 3 = **36,7 %**. Taux **global** = (5 + 30 + 60) / (10 + 100 + 200) = 95 / 310 = **30,6 %**. Les deux diffèrent parce que la ligne à 10 € (taux élevé) compte autant que les lignes à 100 et 200 € dans la moyenne, et presque rien dans le ratio des sommes. Un champ calculé de tableau croisé donne le **ratio des sommes** (30,6 %). Sur les ventes 2025, les deux mesures sont presque identiques par canal (de 48,1 % à 48,4 %), car les lignes ont des taux de marge voisins : l'écart de l'exemple à la main est pédagogique, il est plus faible sur nos données.
+Taux par ligne : 50 %, 30 % et 30 % ; **moyenne** des taux = (50 + 30 + 30) / 3 = **36,7 %**. Taux **global** = (5 + 30 + 60) / (10 + 100 + 200) = 95 / 310 = **30,6 %**. Les deux diffèrent parce que la ligne à 10 \$ (taux élevé) compte autant que les lignes à 100 et 200 \$ dans la moyenne, et presque rien dans le ratio des sommes. Un champ calculé de tableau croisé donne le **ratio des sommes** (30,6 %). Sur les ventes 2025, les deux mesures sont presque identiques par canal (de 48,1 % à 48,4 %), car, dans un canal, le taux de marque ne dépend guère du montant de la ligne : l'écart de l'exemple à la main est pédagogique, il est plus faible sur nos données.
 
 ```python
 print("moyenne des taux :", round(np.mean([5 / 10, 30 / 100, 60 / 200]) * 100, 1), "% | ratio des sommes :", round(95 / 310 * 100, 1), "%")
@@ -660,7 +660,7 @@ avant le nettoyage : ValueError — cannot convert float NaN to integer
 après le nettoyage : 338 articles
 ```
 
-L'erreur est **visible** : la requête s'arrête au lieu de produire un résultat faux. C'est un bon signe : une conversion de type qui échoue est le moyen le plus simple de découvrir qu'une ligne parasite traîne dans les données. Dans Power Query, l'étape « Type modifié » afficherait des cellules `Error` ; il ne faut pas les remplacer mécaniquement par des valeurs vides.
+L'erreur est **visible** : pandas s'arrête au lieu de produire un résultat faux. C'est un bon signe : une conversion de type qui échoue est le moyen le plus simple de découvrir qu'une ligne parasite traîne dans les données. Power Query, lui, ne s'arrête pas : l'étape « Type modifié » afficherait des cellules `Error`, et le chargement indiquerait le nombre d'erreurs ; il ne faut pas les remplacer mécaniquement par des valeurs vides.
 
 ### Corrigé 2.9
 
@@ -676,19 +676,31 @@ print(large.shape, "→", long.shape, "| identique après repivot :", bool(np.al
 (3, 12) → (36, 3) | identique après repivot : True | total : 1324763.72
 ```
 
-Les 3 × 12 cases deviennent 36 lignes ; le repivot redonne le tableau de départ, et le total (1 324 763,72 €) est conservé.
+Les 3 × 12 cases deviennent 36 lignes ; le repivot redonne le tableau de départ, et le total (1 324 763,72 \$) est conservé.
 
 ### Corrigé 2.10
 
 ```python
 mp = L.assign(mois=L["date_commande"].dt.month).pivot_table(index="mois", columns="categorie", values="montant", aggfunc="sum").round(0)
 cats = ["Cuisine", "Maison"]; noms = ["Janvier", "Février", "Mars", "Avril"]
-lignes = [["Ventes 2025 (en €)", None, None], [None, None, None], ["Mois", *cats]]
+lignes = [["Ventes 2025 (en $)", None, None], [None, None, None], ["Mois", *cats]]
 for m in (1, 2, 3):
     lignes.append([noms[m - 1], *[float(mp.loc[m, c]) for c in cats]])
 lignes.append(["Sous-total T1", *[float(sum(mp.loc[m, c] for m in (1, 2, 3))) for c in cats]])
 lignes.append([noms[3], *[float(mp.loc[4, c]) for c in cats]])
 sale = pd.DataFrame(lignes)
+print(sale.fillna("").to_string(header=False, index=False))
+```
+<!--sortie-->
+```text
+Ventes 2025 (en $)                  
+                                    
+              Mois  Cuisine   Maison
+           Janvier  19475.0  27648.0
+           Février  15519.0  20964.0
+              Mars  18695.0  24579.0
+     Sous-total T1  53689.0  73191.0
+             Avril  20196.0  23997.0
 ```
 
 ```python
@@ -703,7 +715,7 @@ print(propre.shape, "| total conservé :", float(propre["montant"].sum()) == tot
 (8, 3) | total conservé : True
 ```
 
-Les étapes sont celles que fait Power Query : sauter les trois premières lignes, promouvoir l'en-tête, **supprimer les lignes de sous-total** (sinon le total est compté deux fois), dépivoter. Le contrôle compare le total du tableau ordonné au total des lignes de détail.
+Les étapes sont celles que fait Power Query : sauter les deux premières lignes, promouvoir l'en-tête, **supprimer les lignes de sous-total** (sinon le total est compté deux fois), dépivoter. Le contrôle compare le total du tableau ordonné au total des lignes de détail.
 
 ### Corrigé 2.11
 
@@ -733,7 +745,7 @@ canaux hors liste             5
 total (écart à la référence)  84,16
 ```
 
-Le tableau « défaut → contrôle » : **clients inconnus** → contrôle 1 (7) ; **dates de 2024** → contrôle 2 (4) ; **doublons** → contrôle 3 (3 lignes ; ils font aussi monter le total de 84,16 €, donc le contrôle 5 les voit) ; **canaux mal écrits** → contrôle 4 (5). Le contrôle du **total** ne voit que les défauts qui changent la somme (ici, les doublons) : il est nécessaire, mais **insuffisant** à lui seul.
+Le tableau « défaut → contrôle » : **clients inconnus** → contrôle 1 (7) ; **dates de 2024** → contrôle 2 (4) ; **doublons** → contrôle 3 (3 lignes ; ils font aussi monter le total de 84,16 \$, donc le contrôle 5 les voit) ; **canaux mal écrits** → contrôle 4 (5). Le contrôle du **total** ne voit que les défauts qui changent la somme (ici, les doublons) : il est nécessaire, mais **insuffisant** à lui seul.
 
 ### Corrigé 2.12
 
@@ -757,4 +769,15 @@ print({c: round(exc[c], 2) for c in canaux}); print("écarts maximaux : SQL", ro
 écarts maximaux : SQL 0.0 | pandas 0.0
 ```
 
-Les trois outils donnent les mêmes paniers moyens : **103,08 €** en Boutique, **101,63 €** sur le Site, **102,44 €** pour les Réseaux. La mesure DAX équivalente est `Panier moyen := DIVIDE ( SUM ( Lignes[montant] ), DISTINCTCOUNT ( Lignes[id_commande] ) )` : placée dans un tableau croisé par canal, elle s'évalue canal par canal (non exécuté). La formule `QUERY` de Google Sheets est `=QUERY(Lignes!A1:M ; "select E, sum(M) group by E" ; 1)` pour le chiffre d'affaires, à diviser par le nombre de commandes distinctes (par exemple `=COUNTUNIQUE(FILTER(Lignes!B:B ; Lignes!E:E = "Site"))`) : non exécuté, syntaxe à vérifier.
+Les trois outils donnent les mêmes paniers moyens : **103,08 \$** en Boutique, **101,63 \$** sur le Site, **102,44 \$** pour les Réseaux. La mesure DAX équivalente, placée dans un tableau croisé par canal, s'évalue canal par canal (non exécuté) :
+
+```text
+Panier moyen := DIVIDE ( SUM ( Lignes[montant] ), DISTINCTCOUNT ( Lignes[id_commande] ) )
+```
+
+Dans Google Sheets, `QUERY` donne le chiffre d'affaires ; il faut ensuite le diviser par le nombre de commandes distinctes, que fournit une autre formule (non exécuté, syntaxe à vérifier) :
+
+```text
+=QUERY(Lignes!A1:M ; "select E, sum(M) where E is not null group by E" ; 1)
+=COUNTUNIQUE(FILTER(Lignes!B2:B ; Lignes!E2:E = "Site"))
+```

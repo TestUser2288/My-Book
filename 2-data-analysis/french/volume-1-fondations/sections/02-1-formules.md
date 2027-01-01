@@ -109,11 +109,11 @@ tableau structuré = plage :  True | plage nommée = plage : True
 
 Un **classeur** (le fichier `.xlsx`) contient des **feuilles** ; une feuille est une grille de **cellules** repérées par une lettre (la colonne) et un numéro (la ligne) : `M2` est la cellule de la colonne M, ligne 2. Une **plage** désigne un rectangle de cellules : `M2:M29828` est la colonne des montants, de la ligne 2 à la ligne 29828. Pour parler d'une cellule d'une autre feuille, on préfixe : `Lignes!M2`.
 
-Une cellule contient soit une **valeur** (un nombre, un texte, une date), soit une **formule**. Pour calculer le montant d'une ligne de vente, la formule est `=J2*K2*(1-L2/100)` : le prix unitaire, multiplié par la quantité, multiplié par un moins la remise exprimée en pourcentage. Excel applique les règles de priorité de l'arithmétique : d'abord les parenthèses, puis les pourcentages et les puissances, puis les multiplications et divisions, puis les additions et soustractions, puis la concaténation de texte (`&`), enfin les comparaisons (`=`, `<>`, `<`, `>=`…). **Dans le doute, mettez des parenthèses** : elles ne coûtent rien et se lisent mieux.
+Une cellule contient soit une **valeur** (un nombre, un texte, une date), soit une **formule**. Pour calculer le montant d'une ligne de vente, la formule est `=J2*K2*(1-L2/100)` : la quantité, multipliée par le prix unitaire, multipliée par un moins la remise exprimée en pourcentage. Excel applique les règles de priorité de l'arithmétique : d'abord les parenthèses, puis les pourcentages et les puissances, puis les multiplications et divisions, puis les additions et soustractions, puis la concaténation de texte (`&`), enfin les comparaisons (`=`, `<>`, `<`, `>=`…). Une surprise : le signe moins placé devant un nombre passe avant la puissance, donc `=-2^2` vaut 4, et non −4. **Dans le doute, mettez des parenthèses** : elles ne coûtent rien et se lisent mieux.
 
 Quand vous modifiez une cellule, Excel **recalcule** toutes les formules qui en dépendent (le mode par défaut est le calcul automatique ; la touche `F9` force un recalcul en mode manuel). C'est ce qui fait la force du tableur, et c'est aussi ce qui le rend dangereux : un changement oublié se propage sans bruit.
 
-Faisons le calcul sur toute l'année. Si l'on recalcule chaque ligne par `prix × quantité × (1 − remise)` puis que l'on additionne, on trouve un total **légèrement différent** de la somme de la colonne `montant` :
+Faisons le calcul sur toute l'année. Si l'on recalcule chaque ligne par `quantité × prix × (1 − remise)` puis que l'on additionne, on trouve un total **légèrement différent** de la somme de la colonne `montant` :
 
 ```python hide-code
 O.montrer(res, [("total", F["total"]), ("recalc", F["recalc"])], nd=4)
@@ -210,13 +210,15 @@ O.montrer(res, [("site", F["site"]), ("boutique", F["boutique"]), ("reseaux", F[
 =SOMME.SI.ENS(Lignes!M2:M29828;Lignes!E2:E29828;"Réseaux")  →  146 074,36
 =NB.SI.ENS(Lignes!L2:L29828;">0")  →  4 606
 =MOYENNE.SI.ENS(Lignes!M2:M29828;Lignes!I2:I29828;"Jardin")  →  65,63
-=SOMME.SI.ENS(Lignes!M2:M29828;Lignes!I2:I29828;"Jardin";Lignes!C2:C29828;">="&DATE(2025;3;1);Lignes!C2:C29828;"<"&DATE(2025;4;1))  →  14 788,58
+=SOMME.SI.ENS(Lignes!M2:M29828;Lignes!I2:I29828;"Jardin";Lignes!C2:C29828;
+      ">="&DATE(2025;3;1);Lignes!C2:C29828;"<"&DATE(2025;4;1))  →  14 788,58
 =SOMME.SI(Lignes!H2:H29828;"Bougie*";Lignes!M2:M29828)  →  36 833,11
-=NB.SI.ENS(Lignes!E2:E29828;"Site";Lignes!I2:I29828;"Décoration";Lignes!C2:C29828;">="&DATE(2025;11;1))  →  971
+=NB.SI.ENS(Lignes!E2:E29828;"Site";Lignes!I2:I29828;"Décoration";Lignes!C2:C29828;
+      ">="&DATE(2025;11;1))  →  971
 =NB.SI.ENS(Lignes!M2:M29828;">=100")  →  2 482
 ```
 
-Lisons-les : le canal **Site** a rapporté 617 715,45 \$, la **Boutique** 560 973,91 \$ et les **Réseaux** 146 074,36 \$ (ces trois montants s'additionnent bien en 1 324 763,72 \$ : c'est le premier **contrôle de cohérence** à toujours faire). Sur 29 827 lignes, 4 606 portent une remise ; une ligne de la catégorie Jardin pèse en moyenne 65,63 \$ ; les ventes de Jardin de mars 2025 valent 14 788,58 \$ ; les produits dont le nom commence par « Bougie » 36 833,11 \$ ; le Site a vendu 971 articles de décoration depuis le 1ᵉʳ novembre ; et 2 482 lignes valent 100 \$ ou plus.
+Lisons-les : le canal **Site** a rapporté 617 715,45 \$, la **Boutique** 560 973,91 \$ et les **Réseaux** 146 074,36 \$ (ces trois montants s'additionnent bien en 1 324 763,72 \$ : c'est le premier **contrôle de cohérence** à toujours faire). Sur 29 827 lignes, 4 606 portent une remise ; une ligne de la catégorie Jardin pèse en moyenne 65,63 \$ ; les ventes de Jardin de mars 2025 valent 14 788,58 \$ ; les produits dont le nom commence par « Bougie » 36 833,11 \$ ; le Site a vendu 971 lignes d'articles de décoration depuis le 1ᵉʳ novembre ; et 2 482 lignes valent 100 \$ ou plus.
 
 Chacun de ces chiffres a été recoupé par pandas (`groupby`, `sum`, `mean`) : les écarts maximaux sont nuls au centime près. C'est l'habitude à prendre : **un chiffre obtenu par deux chemins indépendants est un chiffre auquel on peut se fier**.
 
@@ -261,7 +263,7 @@ Les fonctions `ET(…)`, `OU(…)` et `NON(…)` combinent des tests : elles ren
 
 ### 2.1.6 Chercher : RECHERCHEV, INDEX+EQUIV, RECHERCHEX
 
-Presque toutes les analyses croisent deux tables : ici, les lignes de vente ne contiennent que l'identifiant du produit, et le prix d'achat est dans la feuille `Produits`. Retrouver une information d'une table à partir d'une clé s'appelle une **recherche** (en base de données, une **jointure**, chapitre 3).
+Presque toutes les analyses croisent deux tables : ici, les lignes de vente contiennent l'identifiant et le nom du produit, mais son coût d'achat est dans la feuille `Produits`. Retrouver une information d'une table à partir d'une clé s'appelle une **recherche** (en base de données, une **jointure**, chapitre 3).
 
 **`RECHERCHEV(clé ; table ; n° de colonne ; FAUX)`** cherche la clé dans la **première colonne** de la table et renvoie la valeur de la colonne numéro n. Son quatrième argument est le piège principal : `FAUX` (ou 0) demande la correspondance **exacte** ; `VRAI` (ou omis !) demande la correspondance **approchée**, qui suppose la première colonne **triée** et renvoie la plus grande valeur inférieure ou égale à la clé.
 
@@ -310,7 +312,7 @@ print("catalogue :", len(P), "produits,", P["nom_produit"].nunique(), "noms dist
 catalogue : 120 produits, 60 noms distincts, 120 produits dont le nom est partagé
 ```
 
-Le catalogue compte **120 produits mais seulement 60 noms distincts** : chaque nom est porté par deux produits (de prix différents). Une recherche par nom renvoie donc l'un des deux, silencieusement. Une **clé de recherche doit être unique** : ici l'identifiant du produit. Nous retrouverons cette anomalie, avec ses conséquences sur une jointure, en section 2.3.5.
+Le catalogue compte **120 produits mais seulement 60 noms distincts** : chaque nom est porté par deux produits (presque toujours de prix différents). Une recherche par nom renvoie donc l'un des deux, silencieusement. Une **clé de recherche doit être unique** : ici l'identifiant du produit. Nous retrouverons cette anomalie, avec ses conséquences sur une jointure, en section 2.3.5.
 
 #### Enrichir les lignes : le coût d'achat et la marge
 
@@ -341,7 +343,7 @@ marge de l'année : 639 810,88 $ (CA 1 324 763,72 $)
 dont catégorie Jardin : 171 875,43 $
 ```
 
-La **marge de 2025** s'élève à **639 810,88 \$**, dont **171 875,43 \$** pour la seule catégorie Jardin ; les deux chiffres sont recoupés par pandas (fusion des tables, puis somme). La marge est ici calculée sur le prix de vente tel quel : nous ignorons la TVA, simplification que nous reprendrons en section 2.2.4.
+La **marge de 2025** s'élève à **639 810,88 \$**, dont **171 875,43 \$** pour la seule catégorie Jardin ; les deux chiffres sont recoupés par pandas (fusion des tables, puis somme). La marge est ici calculée sur le prix de vente tel quel, TVA comprise : cette simplification, qui surestime la marge, est conservée dans tout le chapitre (la section 1.5 montre le calcul hors taxe).
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.3, exercices 2.3 et 2.4.
 
@@ -357,7 +359,7 @@ Les données réelles sont sales : espaces en trop, majuscules incohérentes, no
 | Mesurer, repérer | `NBCAR`, `TROUVE`, `CHERCHE` | `TROUVE("-" ; F2)` |
 | Remplacer | `SUBSTITUE` | `SUBSTITUE(E2 ; "," ; ".")` |
 | Assembler | `CONCAT`, `JOINDRE.TEXTE`, opérateur `&` | `CONCAT(A2 ; "-" ; D2)` |
-| Convertir en nombre | `CNUM` | `CNUM(E2)` |
+| Convertir en nombre | `CNUM`, `VALEURNOMBRE` | `CNUM(E2)` |
 
 ```python hide-code
 O.montrer(res, [("t_prop", F["t_prop"]), ("t_gauche", F["t_gauche"]), ("t_droite", F["t_droite"]), ("t_len", F["t_len"]), ("t_stxt", F["t_stxt"]),
@@ -371,14 +373,15 @@ O.montrer(res, [("t_prop", F["t_prop"]), ("t_gauche", F["t_gauche"]), ("t_droite
 =NBCAR(Texte!B2)  →  17
 =STXT(Texte!C2;1;3)  →  abc
 =CONCAT(Texte!A2;"-";Texte!D2)  →  T33133-77
-=JOINDRE.TEXTE(" | ";VRAI;SUPPRESPACE(Texte!B2);SUPPRESPACE(Texte!B3);SUPPRESPACE(Texte!B4))  →  bOÎTE rustique | moule MAT | Plaid NORDIQUE
+=JOINDRE.TEXTE(" | ";VRAI;SUPPRESPACE(Texte!B2);SUPPRESPACE(Texte!B3);
+      SUPPRESPACE(Texte!B4))  →  bOÎTE rustique | moule MAT | Plaid NORDIQUE
 =TROUVE("-";Texte!F2)  →  2
 =CNUM(Texte!E2)  →  12,50
 ```
 
-L'exemple le plus courant est le **numéro de ticket** de l'export de caisse : `T33133`, un code qui commence par une lettre. Pour obtenir le numéro seul, on enlève le premier caractère et on convertit : `=CNUM(DROITE(A2 ; NBCAR(A2)-1))` donne 33 133. De même, le nom d'article ` bOÎTE rustique  ` devient `Boîte Rustique` avec `NOMPROPRE(SUPPRESPACE(…))` : l'espace en tête et les doubles espaces disparaissent, et la casse est homogène. `TROUVE` est sensible à la casse et renvoie `#VALEUR!` si le texte n'existe pas ; `CHERCHE` ne l'est pas et accepte des jokers.
+L'exemple le plus courant est le **numéro de ticket** de l'export de caisse : `T33133`, un code qui commence par une lettre. Pour obtenir le numéro seul, on enlève le premier caractère et on convertit : `=CNUM(DROITE(A2 ; NBCAR(A2)-1))` donne 33 133. De même, le nom d'article ` bOÎTE rustique  ` devient `Boîte Rustique` avec `NOMPROPRE(SUPPRESPACE(…))` : les espaces en tête et en fin disparaissent (comme le feraient des espaces doubles entre deux mots), et la casse est homogène. `TROUVE` est sensible à la casse et renvoie `#VALEUR!` si le texte n'existe pas ; `CHERCHE` ne l'est pas et accepte des jokers.
 
-⚠️ **Piège.** `SUPPRESPACE` ne supprime pas l'**espace insécable** (code 160) que l'on obtient en copiant des données depuis une page web ou un PDF. Il faut alors `SUBSTITUE(A2 ; CAR(160) ; " ")` avant. Les décimales posent un autre piège : `"12,5"` est un nombre en Excel français, mais un texte qui **ne se convertit pas** en Excel anglais, où le séparateur décimal est le point. Quand vous échangez des fichiers entre langues, **testez**.
+⚠️ **Piège.** `SUPPRESPACE` ne supprime pas l'**espace insécable** (code 160) que l'on obtient en copiant des données depuis une page web ou un PDF. Il faut alors `SUBSTITUE(A2 ; CAR(160) ; " ")` avant. Les décimales posent un autre piège : `"12,5"` est un nombre en Excel français, mais un texte qui **ne se convertit pas** en Excel anglais, où le séparateur décimal est le point. `VALEURNOMBRE(E2 ; "," ; " ")` règle le problème : on lui indique le séparateur décimal et celui des milliers, et elle donne 12,5 quels que soient les réglages du poste. Quand vous échangez des fichiers entre langues, **testez**.
 
 ### 2.1.8 Manipuler des dates
 
@@ -394,7 +397,7 @@ Pour Excel, une date est un **numéro de série** : le nombre de jours écoulés
 | Décaler de n mois | `MOIS.DECALER(date ; n)` | `MOIS.DECALER(31/01/2025 ; 1)` = 28/02/2025 |
 | Jour de la semaine | `JOURSEM(date ; 2)` | lundi = 1 |
 | Écart | `DATEDIF(début ; fin ; "M")` | mois entiers écoulés |
-| Jours ouvrés | `NB.JOURS.OUVRES(début ; fin)` | exclut samedis et dimanches |
+| Jours ouvrés | `NB.JOURS.OUVRES(début ; fin ; fériés)` | exclut samedis et dimanches, et les jours fériés seulement si on les liste |
 | Afficher | `TEXTE(date ; "mmmm")` | « mars » |
 
 ```python hide-code
@@ -416,11 +419,11 @@ O.montrer(res, [("serial_n", F["serial_n"]), ("fin_mois", F["fin_mois"]), ("deca
 
 Les résultats sont des numéros de série, que l'on met en forme de date pour les lire (`FIN.MOIS` donne 45 716, c'est-à-dire le 28 février 2025) ; le 3 novembre 2025 est un **lundi** (`JOURSEM(…;2)` renvoie 1), il y a **9 mois entiers** et **292 jours** entre le 15 janvier et le 3 novembre, et la semaine du 3 au 9 novembre compte **5 jours ouvrés**. Les numéros de série sont recoupés par pandas (écart de dates).
 
-`DATEDIF` est une fonction **non documentée dans l'aide** d'Excel mais qui fonctionne ; évitez son argument `"MD"`, dont les résultats sont réputés incohérents.
+`DATEDIF` est héritée d'un ancien tableur : Excel ne la propose pas pendant la saisie, et l'aide de Microsoft avertit qu'elle peut se tromper dans certains cas. Évitez en particulier son argument `"MD"`, dont les résultats ne sont pas fiables.
 
 #### Dates en texte : le piège du format régional
 
-Quand un export écrit les dates comme `03/11/2025`, Excel les reconnaît comme des dates **si** le format correspond à la langue du poste : en français, jour/mois/année ; en anglais américain, mois/jour/année. La chaîne `11/03/2025` est donc le **11 mars** dans un Excel français et le **3 novembre** dans un Excel américain. Si Excel ne la reconnaît pas, elle reste du **texte** : une `SOMME` de ces cellules vaut 0, mais `DATEVALUE` les convertit.
+Quand un export écrit les dates comme `03/11/2025`, Excel les reconnaît comme des dates **si** le format correspond à la langue du poste : en français, jour/mois/année ; en anglais américain, mois/jour/année. La chaîne `11/03/2025` est donc le **11 mars** dans un Excel français et le **3 novembre** dans un Excel américain. Pire, `13/11/2025` ne peut pas être une date américaine (il n'y a pas de mois 13) : elle y reste du texte, et la même colonne mélange alors des dates fausses et du texte. Si Excel ne reconnaît pas une date, elle reste du **texte** : une `SOMME` de ces cellules vaut 0, mais `DATEVALUE` les convertit.
 
 ```python hide-code
 print("somme de deux dates stockées en texte :", O.fr(res["texte_date_somme"]))
@@ -442,7 +445,7 @@ Notre classeur est en français : `11/03/2025` donne 45 727, le 11 mars. **Véri
 
 ### 2.1.9 Les formules à résultats multiples : FILTRE, TRIER, UNIQUE, LET
 
-Dans Excel 2021 et Microsoft 365, certaines fonctions renvoient **plusieurs valeurs** qui « débordent » (*spill*) dans les cellules voisines : `UNIQUE(plage)` liste les valeurs distinctes, `TRIER(plage)` les range, `FILTRE(plage ; condition)` extrait les lignes qui vérifient une condition, `SEQUENCE(n)` génère une suite de nombres. Avant ces fonctions, il fallait des astuces (formules matricielles, `Ctrl+Maj+Entrée`).
+Dans Excel 2021 et Microsoft 365, certaines fonctions renvoient **plusieurs valeurs** qui « débordent » (*spill*) dans les cellules voisines : `UNIQUE(plage)` liste les valeurs distinctes, `TRIER(plage)` les range, `FILTRE(plage ; condition)` extrait les lignes qui vérifient une condition, `SEQUENCE(n)` génère une suite de nombres. Avant ces fonctions, il fallait des astuces (formules matricielles, `Ctrl+Maj+Entrée`). Microsoft 365 propose aussi les fonctions que l'Excel anglais nomme `GROUPBY` et `PIVOTBY`, qui construisent tout un tableau de synthèse en une formule ; la section suivante le fait avec un tableau croisé dynamique, présent dans toutes les versions.
 
 La fonction `LET` donne un **nom** à un résultat intermédiaire à l'intérieur d'une formule, ce qui la rend lisible et évite de recalculer deux fois la même chose : `=LET(somme ; SOMME(Montant) ; nb ; NBVAL(A:A)-1 ; somme/nb)` calcule le montant moyen par ligne.
 

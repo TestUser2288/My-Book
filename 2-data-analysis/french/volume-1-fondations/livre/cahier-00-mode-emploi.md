@@ -41,12 +41,12 @@ Les données sont celles du livre, dans le dossier `donnees/`. Elles sont toutes
 | Fichier | Contenu | Chapitres |
 |---|---|---|
 | `clients.csv`, `produits.csv` | 6 000 clients ; 120 produits en six catégories | tous |
-| `commandes.csv`, `lignes_commande.csv`, `retours.csv` | commandes 2023-2025, leurs lignes, les retours | 1 à 4 |
-| `jours_exploitation.csv` | un jour par ligne : commandes, chiffre d'affaires, météo, promotion, publicité | 1, 2, 4 |
-| `enquete_satisfaction.csv` | enquête de satisfaction (958 réponses) | 1, 5, projet |
+| `commandes.csv`, `lignes_commande.csv`, `retours.csv` | commandes 2023-2025, leurs lignes, les retours | tous |
+| `jours_exploitation.csv` | un jour par ligne : commandes, chiffre d'affaires, météo, promotion, publicité | 1, 3, 4 |
+| `enquete_satisfaction.csv` | enquête de satisfaction (958 réponses) | 5, projet |
 | `ventes_2025.xlsx` | classeur Excel de 2025 (feuilles `Lignes`, `Produits`, `Clients`) | 2 |
 | `export_caisse_brut.csv` | export de caisse désordonné (une semaine) | 2, 4, projet |
-| `boutique.db` | base SQLite avec les six premières tables | 3, 4 |
+| `boutique.db` | base SQLite avec les six premières tables | 2, 3, projet |
 
 > ⚠️ **Les chiffres sont fictifs.** La boutique, ses clients et ses ventes sont inventés. Ne tirez de ces données aucune conclusion sur le monde réel : elles servent à apprendre une méthode.
 
@@ -144,11 +144,11 @@ Vous devez lire une version pour chaque bibliothèque, **36 395 commandes** pour
 
 Huit questions pour vérifier que les gestes de base sont en place. Répondez par écrit, puis comparez avec les corrigés plus bas ; chaque corrigé indique le chapitre à lire en cas d'hésitation. Il n'y a pas de note : l'objectif est de savoir **où revenir** avant de commencer.
 
-1. Un article à 40 € est soldé de 20 %. Une carte de fidélité accorde ensuite 10 % de remise **sur le prix déjà soldé**. Quel est le prix final, et quelle est la remise totale en pourcentage du prix de départ ?
+1. Un article à 40 \$ est soldé de 20 %. Une carte de fidélité accorde ensuite 10 % de remise **sur le prix déjà soldé**. Quel est le prix final, et quelle est la remise totale en pourcentage du prix de départ ?
 2. Cinq jours de commandes : 12, 15, 23, 11 et 19. Calculez la moyenne et la médiane. Le sixième jour, jour de promotion, compte 60 commandes : que deviennent la moyenne et la médiane ?
-3. La boutique a reçu 100 commandes au panier moyen de 80 € et 300 commandes au panier moyen de 120 €. Quel est le panier moyen de l'ensemble ?
+3. La boutique a reçu 100 commandes au panier moyen de 80 \$ et 300 commandes au panier moyen de 120 \$. Quel est le panier moyen de l'ensemble ?
 4. Dans `commandes.csv`, combien de commandes du canal `Site` passées en **2025** portent un code promo ? Quelle part cela représente-t-il des commandes du Site de 2025 ?
-5. Trois tableaux. **Produits** : P1 « Bougie » (Décoration, 10 €), P2 « Plaid » (Maison, 30 €), P3 « Cahier » (Papeterie, 5 €). **Lignes** : (L1, P1, quantité 2), (L2, P2, 1), (L3, P1, 1), (L4, P3, 3). Quel est le chiffre d'affaires de chaque catégorie ? De quelle opération avez-vous eu besoin ?
+5. Trois tableaux. **Produits** : P1 « Bougie » (Décoration, 10 \$), P2 « Plaid » (Maison, 30 \$), P3 « Cahier » (Papeterie, 5 \$). **Lignes** : (L1, P1, quantité 2), (L2, P2, 1), (L3, P1, 1), (L4, P3, 3). Quel est le chiffre d'affaires de chaque catégorie ? De quelle opération avez-vous eu besoin ?
 6. Le tableau ci-dessous donne les commandes de 2025 selon le canal et le mode de livraison. Quelle part des commandes du Site est livrée à domicile ?
 
 ```text
@@ -160,16 +160,16 @@ Site                3374          2272              432   6078
 Total               4150          2823             5973  12946
 ```
 
-7. Le chiffre d'affaires de la boutique est de 1 138 932 € en 2023 et de 1 324 764 € en 2025. Quelle est la croissance sur les deux ans ? Quel est le taux de croissance **annuel moyen** ?
-8. L'enquête de satisfaction a été envoyée à 3 875 clients ; 958 ont répondu, et 55 % des répondants donnent une note de 4 ou 5. La gérante en conclut : « 55 % de nos clients sont satisfaits ». Cette conclusion est-elle justifiée ?
+7. Le chiffre d'affaires de la boutique est de 1 138 932 \$ en 2023 et de 1 324 764 \$ en 2025. Quelle est la croissance sur les deux ans ? Quel est le taux de croissance **annuel moyen** ?
+8. L'enquête de satisfaction a été envoyée à 3 875 clients ; 958 réponses sont revenues, et 55 % des répondants donnent une note de 4 ou 5. La gérante en conclut : « 55 % de nos clients sont satisfaits ». Cette conclusion est-elle justifiée ?
 
 ## Corrigés du mini-diagnostic
 
-**1.** La remise de 20 % ramène le prix à $40\times0{,}80=32$ €. Les 10 % s'appliquent à 32 € : $32\times0{,}90=28{,}80$ €. La remise totale est $(40-28{,}80)/40=28\ \%$, et **non 30 %** : les pourcentages de remises successives ne s'additionnent pas, ils se **multiplient** ($0{,}80\times0{,}90=0{,}72$). À relire : section 1.5 (pourcentages).
+**1.** La remise de 20 % ramène le prix à $40\times0{,}80=32$ \$. Les 10 % s'appliquent à 32 \$ : $32\times0{,}90=28{,}80$ \$. La remise totale est $(40-28{,}80)/40=28\ \%$, et **non 30 %** : les pourcentages de remises successives ne s'additionnent pas, ils se **multiplient** ($0{,}80\times0{,}90=0{,}72$). À relire : section 1.5 (pourcentages).
 
 **2.** Moyenne : $(12+15+23+11+19)/5=80/5=16$ ; médiane : on trie (11, 12, 15, 19, 23), la valeur du milieu est **15**. Avec 60 commandes le sixième jour : la moyenne devient $140/6\approx23{,}3$, la médiane (11, 12, 15, 19, 23, 60 : moyenne des deux valeurs du milieu) $(15+19)/2=17$. La moyenne a bondi de 46 %, la médiane de 13 % : la **médiane résiste aux valeurs extrêmes**. À relire : section 1.1.
 
-**3.** Il ne faut pas faire $(80+120)/2=100$ : les deux canaux n'ont pas le même poids. La **moyenne pondérée** donne $(100\times80+300\times120)/400=44\,000/400=110$ €. À relire : section 1.5 (moyennes pondérées).
+**3.** Il ne faut pas faire $(80+120)/2=100$ : les deux canaux n'ont pas le même poids. La **moyenne pondérée** donne $(100\times80+300\times120)/400=44\,000/400=110$ \$. À relire : section 1.5 (moyennes pondérées).
 
 **4.** On filtre sur l'année, le canal et la présence d'un code promo. Les valeurs vides de `code_promo` signifient « pas de promotion » :
 
@@ -185,7 +185,7 @@ print(avec_code, "sur", len(site25), "soit", round(100 * avec_code / len(site25)
 
 **960 commandes sur 6 078, soit 15,8 %**. Le même calcul en SQL serait `SELECT COUNT(code_promo) FROM commandes WHERE canal = 'Site' AND date_commande >= '2025-01-01'` (le comptage d'une colonne ignore les valeurs vides). À relire : sections 3.1 et 4.3.
 
-**5.** Il faut **joindre** les lignes aux produits (par `id_produit`), calculer le montant de chaque ligne (quantité × prix), puis **agréger** par catégorie : L1 et L3 donnent $2\times10+1\times10=30$ € pour la Décoration ; L2 donne $1\times30=30$ € pour la Maison ; L4 donne $3\times5=15$ € pour la Papeterie. L'opération clé est la **jointure** (sans elle, on ne connaît pas la catégorie des lignes). À relire : section 3.2.
+**5.** Il faut **joindre** les lignes aux produits (par `id_produit`), calculer le montant de chaque ligne (quantité × prix), puis **agréger** par catégorie : L1 et L3 donnent $2\times10+1\times10=30$ \$ pour la Décoration ; L2 donne $1\times30=30$ \$ pour la Maison ; L4 donne $3\times5=15$ \$ pour la Papeterie. L'opération clé est la **jointure** (sans elle, on ne connaît pas la catégorie des lignes). À relire : section 3.2.
 
 **6.** Les commandes du Site en 2025 sont au nombre de 6 078 (colonne `Total`). Le tableau ci-dessus donne le nombre de commandes livrées à domicile ; la part s'obtient en divisant cette cellule par le total de la ligne `Site` :
 
@@ -212,7 +212,7 @@ print(round(100 * (ca25 / ca23 - 1), 1), "% en deux ans |", round(100 * ((ca25 /
 16.3 % en deux ans | 7.85 % par an
 ```
 
-**8.** **Non, pas sans précaution.** Deux raisons. D'abord, seulement **24,7 %** des clients invités ont répondu (958 sur 3 875) : on ne sait rien des trois quarts restants. Ensuite, ceux qui répondent **ne ressemblent pas** à ceux qui ne répondent pas ; par exemple, les clients avec carte de fidélité y sont surreprésentés (35,6 % des invités, 40,1 % des répondants identifiés) :
+**8.** **Non, pas sans précaution.** Deux raisons. D'abord, un quart seulement des clients invités ont répondu (958 réponses pour 3 875 invitations, et même 931, soit **24,0 %**, une fois retirés les doublons que le chapitre 5 apprend à repérer) : on ne sait rien des trois quarts restants. Ensuite, ceux qui répondent **ne ressemblent pas** à ceux qui ne répondent pas ; par exemple, les clients avec carte de fidélité y sont surreprésentés (35,6 % des invités, 40,1 % des répondants identifiés) :
 
 ```python
 enq = lire("enquete_satisfaction")

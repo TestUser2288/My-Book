@@ -1,6 +1,6 @@
 # Projet du volume et auto-évaluation — exercices et applications
 
-> 🧭 Ce chapitre du cahier clôt le volume I. Il contient **le projet du volume** : une **première analyse complète**, du fichier brut au tableau de synthèse, que vous remettrez à la gérante ; puis l'**auto-évaluation** (quarante questions). Il ne demande aucune notion nouvelle : chaque étape s'appuie sur un chapitre du livre, et chaque chiffre est **recoupé par au moins deux outils** (SQL, Python, R, tableur).
+> 🧭 Ce chapitre du cahier clôt le volume I. Il contient **le projet du volume** : une **première analyse complète**, du fichier brut au tableau de synthèse, que vous remettrez à la gérante ; puis l'**auto-évaluation** (quarante questions). Il ne demande aucune notion nouvelle : chaque étape s'appuie sur un chapitre du livre, et les totaux sont **recoupés par au moins deux outils** (SQL, Python, R, tableur).
 
 ## Projet du volume
 
@@ -16,7 +16,7 @@ Vous traduisez en **cinq exigences** :
 4. **Un classeur lisible** que la gérante peut ouvrir et dont les formules sont visibles.
 5. **Un message** de cinq lignes, un graphique, et la liste de ce que l'analyse **ne dit pas**.
 
-La méthode suit neuf étapes, chacune appuyée sur un chapitre du livre :
+La méthode suit huit étapes, chacune appuyée sur un chapitre du livre :
 
 | Étape | Question | Chapitre du livre |
 |---|---|---|
@@ -244,21 +244,21 @@ syn = t4.groupby(["canal", "annee"]).agg(ca=("montant", "sum"), commandes=("id_c
                                          retours=("retourne", "sum"), marge=("marge_ht", "sum")).reset_index()
 syn["panier_moyen"] = syn["ca"] / syn["commandes"]
 syn["taux_retour"] = syn["retours"] / syn["lignes"]
-syn["taux_marge"] = syn["marge"] / (syn["ca"] / (1 + TVA))
+syn["taux_marque"] = syn["marge"] / (syn["ca"] / (1 + TVA))
 print(syn.round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-   canal  annee        ca  commandes  lignes  retours     marge  panier_moyen  taux_retour  taux_marge
-Boutique   2024 175280.54       1834    4154      107 53517.907        95.573        0.026       0.366
-Boutique   2025 185292.97       1846    4266      150 58902.348       100.375        0.035       0.381
- Réseaux   2024  39807.02        433    1003       81 11998.227        91.933        0.081       0.362
- Réseaux   2025  51073.62        511    1185       90 16315.470        99.948        0.076       0.383
-    Site   2024 175635.46       1846    4261      371 53514.863        95.144        0.087       0.366
-    Site   2025 211433.79       2155    4911      419 67718.105        98.113        0.085       0.384
+   canal  annee        ca  commandes  lignes  retours     marge  panier_moyen  taux_retour  taux_marque
+Boutique   2024 175280.54       1834    4154      107 53517.907        95.573        0.026        0.366
+Boutique   2025 185292.97       1846    4266      150 58902.348       100.375        0.035        0.381
+ Réseaux   2024  39807.02        433    1003       81 11998.227        91.933        0.081        0.362
+ Réseaux   2025  51073.62        511    1185       90 16315.470        99.948        0.076        0.383
+    Site   2024 175635.46       1846    4261      371 53514.863        95.144        0.087        0.366
+    Site   2025 211433.79       2155    4911      419 67718.105        98.113        0.085        0.384
 ```
 
-**Lecture.** Le Site a le taux de retour le plus élevé (8,5 % des lignes en 2025, contre 3,5 % pour la Boutique et 7,6 % pour les Réseaux). Le taux de marge brute, hors taxe, est voisin de 38 % pour les trois canaux en 2025, et de 36–37 % en 2024.
+**Lecture.** Le Site a le taux de retour le plus élevé (8,5 % des lignes en 2025, contre 3,5 % pour la Boutique et 7,6 % pour les Réseaux). Le taux de marque (marge brute sur prix de vente), hors taxe, est voisin de 38 % pour les trois canaux en 2025, et de 36–37 % en 2024.
 
 ```python
 tot = t4.groupby("annee").agg(ca=("montant", "sum"), commandes=("id_commande", "nunique"), retours=("retourne", "sum"), lignes=("id_ligne", "size"))
@@ -329,7 +329,7 @@ X.maquette("figures/ch10-classeur-synthese.png", lignes_aff, largeurs=[10, 11, 1
 
 ![Maquette du classeur de synthèse : la cellule active contient la formule du chiffre d'affaires 2025 de la Boutique. Maquette dessinée avec matplotlib à partir des valeurs recalculées par LibreOffice, pas une capture d'Excel.](figures/ch10-classeur-synthese.png)
 
-> ⚠️ **Attention.** Un classeur n'est fiable que si les **entrées** sont séparées des **calculs** et si le résultat est recoupé. Ici, les chiffres affichés par les formules sont comparés à ceux de pandas : sans cette comparaison, une erreur de plage ou un `2024` en dur passe inaperçu.
+> ⚠️ **Attention.** Un classeur n'est fiable que si les **entrées** sont séparées des **calculs** et si le résultat est recoupé. Ici, les chiffres affichés par les formules sont comparés à ceux de pandas : sans cette comparaison, une erreur de plage ou une année mal tapée dans une formule passerait inaperçue.
 
 ### P.8 Étape 7 : le graphique
 
@@ -347,7 +347,7 @@ ax.bar(l - w / 2, a24, w, color=MUET, label="T4 2024"); ax.bar(l + w / 2, a25, w
 for i, c in enumerate(canaux):
     ax.text(i + w / 2, a25[i] + 3, f"{(a25[i] / a24[i] - 1) * 100:+.0f} %".replace(".", ","), ha="center", fontsize=9, color=BLEU)
 ax.set_xticks(l); ax.set_xticklabels(canaux); ax.set_ylabel("Chiffre d'affaires (k$)"); ax.set_ylim(0, 250); ax.legend(frameon=False, loc="upper center", ncol=2)
-ax.set_title("Quatrième trimestre : 2025 contre 2024, par canal", loc="left")
+ax.set_title("Quatrième trimestre : 2025 contre 2024, par canal", loc="left"); ax.grid(axis="x", visible=False); ax.set_axisbelow(True)
 fig.savefig("figures/ch10-synthese-t4.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 print("figure écrite")
 ```
@@ -365,7 +365,7 @@ Le message tient en cinq lignes, chacune avec **un chiffre et sa base de compara
 > **Objet : synthèse du quatrième trimestre 2025.**
 > 1. Le chiffre d'affaires du trimestre est de *X* \$, en hausse de *a* % sur le même trimestre de 2024 ; la plus forte hausse en dollars vient du canal *Y*.
 > 2. Le nombre de commandes progresse de *b* % ; le panier moyen est de *Z* \$ (calculé sur le total, pas sur la moyenne des canaux).
-> 3. Le taux de retour est de *r* % ; il est plus élevé sur le Site.
+> 3. Le taux de retour est de *r* % des lignes, soit *R* \$ remboursés ; il est plus élevé sur le Site.
 > 4. La marge brute (hors taxe) représente *m* % du chiffre d'affaires hors taxe.
 > 5. Les totaux ont été recoupés par SQL, pandas et R, et le classeur par LibreOffice : aucun écart.
 >
@@ -378,25 +378,26 @@ t25, t24 = tot.loc[2025], tot.loc[2024]
 site = syn[(syn["annee"] == 2025)].set_index("canal")
 fr = lambda x, nd=1: f"{x:,.{nd}f}".replace(",", " ").replace(".", ",")
 gain = (evo[2025] - evo[2024])
+rembourse = t4.loc[t4["annee"] == 2025, "montant_rembourse"].sum()
 print(f"1) CA : {fr(t25['ca'], 0)} $ ({fr((t25['ca'] / t24['ca'] - 1) * 100)} %) ; plus forte hausse en dollars : {gain.idxmax()} (+{fr(gain.max(), 0)} $)")
 print(f"2) Commandes : {fr((t25['commandes'] / t24['commandes'] - 1) * 100)} % ; panier moyen : {fr(t25['panier_moyen'], 2)} $")
-print(f"3) Taux de retour : {fr(t25['retours'] / t25['lignes'] * 100)} % ; le plus élevé : {site['taux_retour'].idxmax()} ({fr(site['taux_retour'].max() * 100)} %)")
-print(f"4) Taux de marge brute (HT) : {fr(syn[syn['annee'] == 2025]['marge'].sum() / (t25['ca'] / (1 + TVA)) * 100)} %")
+print(f"3) Taux de retour : {fr(t25['retours'] / t25['lignes'] * 100)} %, soit {fr(rembourse, 0)} $ remboursés ; le plus élevé : {site['taux_retour'].idxmax()} ({fr(site['taux_retour'].max() * 100)} %)")
+print(f"4) Taux de marque (HT) : {fr(syn[syn['annee'] == 2025]['marge'].sum() / (t25['ca'] / (1 + TVA)) * 100)} %")
 ```
 <!--sortie-->
 ```text
 1) CA : 447 800 $ (14,6 %) ; plus forte hausse en dollars : Site (+35 798 $)
 2) Commandes : 9,7 % ; panier moyen : 99,25 $
-3) Taux de retour : 6,4 % ; le plus élevé : Site (8,5 %)
-4) Taux de marge brute (HT) : 38,3 %
+3) Taux de retour : 6,4 %, soit 28 829 $ remboursés ; le plus élevé : Site (8,5 %)
+4) Taux de marque (HT) : 38,3 %
 ```
 
 ### P.10 Les limites de l'étude
 
 - **Une description, pas une explication.** Le tableau dit *ce qui s'est passé*, pas *pourquoi* ; la promotion, la saison et la publicité jouent ensemble (volume III).
 - **Deux trimestres seulement.** Une évolution de quelques pour cent sur un trimestre peut être de la variation ordinaire ; on ne la compare pas à une tendance sur plusieurs années.
-- **Hypothèses de marge.** La TVA est fictive et le coût d'achat est supposé constant ; les frais de livraison et de personnel ne sont pas comptés.
-- **Taux de retour mesuré sur les lignes vendues** dans le trimestre, retours **comptés à la date de vente** ; les retours de décembre arrivent en janvier et sont **sous-estimés** pour les dernières semaines.
+- **Hypothèses de marge.** La TVA est fictive et le coût d'achat est supposé constant ; les frais de livraison et de personnel ne sont pas comptés. Le chiffre d'affaires et la marge sont calculés **avant** remboursement des retours.
+- **Taux de retour mesuré sur les lignes vendues** dans le trimestre, retours **rattachés à la date de vente**. Un retour arrive jusqu'à vingt jours après la vente : ici le fichier va jusqu'au 19 janvier 2026, il est donc complet ; le jour d'une vraie réunion de début janvier, les retours des dernières ventes manqueraient et le taux serait **sous-estimé**.
 - **Données simulées.** La réalité apporte des cas que ce jeu ne contient pas (remboursements partiels, annulations, doublons de commandes).
 
 ### P.11 Variante : l'enquête de satisfaction
@@ -414,16 +415,16 @@ reco = enq["recommandation_0_10"]
 nps = ((reco >= 9).mean() - (reco <= 6).mean()) * 100
 print("satisfaction moyenne :", round(enq["satisfaction_globale"].mean(), 2), "| NPS :", round(nps, 1))
 inv = pd.read_sql("select distinct id_client from commandes where date_commande >= '2025-01-01'", con)
-print("clients invités :", len(inv), "| taux de réponse :", round(len(enq) / len(inv) * 100, 1), "%")
+print("clients invités :", len(inv), "| taux de réponses exploitables :", round(len(enq) / len(inv) * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
 réponses brutes : 958 | après doublons : 931 | après réponses trop rapides : 897
 satisfaction moyenne : 3.58 | NPS : -21.1
-clients invités : 3875 | taux de réponse : 23.1 %
+clients invités : 3875 | taux de réponses exploitables : 23.1 %
 ```
 
-**Lecture.** Sur 958 lignes brutes, on retire 27 doublons puis 34 réponses remplies en moins de 20 secondes : il reste 897 réponses, pour 3 875 clients invités, soit un taux de réponse de 23,1 %. La satisfaction moyenne est de 3,58 sur 5 et le NPS de −21 points. **Attention** : ces chiffres décrivent les **répondants**, et rien ne garantit qu'ils ressemblent aux clients (chapitre 5, section 5.3) ; on ne les annonce pas comme « la satisfaction des clients ».
+**Lecture.** Sur 958 lignes brutes, on retire 27 doublons puis 34 réponses remplies en moins de 20 secondes : il reste 897 réponses, pour 3 875 clients invités, soit un taux de réponses exploitables de 23,1 % (24,0 % avant le retrait des réponses trop rapides). La satisfaction moyenne est de 3,58 sur 5 et le NPS de −21 points. **Attention** : ces chiffres décrivent les **répondants**, et rien ne garantit qu'ils ressemblent aux clients (chapitre 5, section 5.3) ; on ne les annonce pas comme « la satisfaction des clients ».
 
 ## Auto-évaluation
 
@@ -499,10 +500,10 @@ print("Q3  z =", (180 - 100) / 40, "| P(> 180) si normal :", round(1 - norm.cdf(
 print("Q4  retours attendus :", 200 * 0.06, "| écart-type :", round(np.sqrt(200 * 0.06 * 0.94), 2))
 se = 85 / np.sqrt(400)
 print("Q5  erreur type :", round(se, 2), "| IC 95 % :", round(100.4 - 1.96 * se, 1), "à", round(100.4 + 1.96 * se, 1))
-print("Q6  n =", round(1.96 ** 2 * 0.25 / 0.03 ** 2))
+print("Q6  n =", int(np.ceil(round(1.96 ** 2 * 0.25 / 0.03 ** 2, 6))))
 print("Q8  1,2 x 0,8 =", round(1.2 * 0.8, 2), "| 6 % -> 8 % :", 2, "points,", round((8 / 6 - 1) * 100, 1), "% | croissance annuelle :", round((1.21 ** 0.5 - 1) * 100, 1), "%")
 print("Q36 bornes :", round(0.24 * 3.64 + 0.76 * 1, 2), "à", round(0.24 * 3.64 + 0.76 * 5, 2))
-print("Q37 NPS :", (20 - 15) / 50 * 100, "points | Q38 n pour 3 points :", round(1.96 ** 2 * 0.25 / 0.03 ** 2), ", pour 2 points :", round(1.96 ** 2 * 0.25 / 0.02 ** 2))
+print("Q37 NPS :", (20 - 15) / 50 * 100, "points | Q38 n pour 3 points :", int(np.ceil(round(1.96 ** 2 * 0.25 / 0.03 ** 2, 6))), ", pour 2 points :", int(np.ceil(round(1.96 ** 2 * 0.25 / 0.02 ** 2, 6))))
 ```
 <!--sortie-->
 ```text
@@ -511,10 +512,10 @@ Q2  seuils : -10.0 et 70.0
 Q3  z = 2.0 | P(> 180) si normal : 0.0228
 Q4  retours attendus : 12.0 | écart-type : 3.36
 Q5  erreur type : 4.25 | IC 95 % : 92.1 à 108.7
-Q6  n = 1067
+Q6  n = 1068
 Q8  1,2 x 0,8 = 0.96 | 6 % -> 8 % : 2 points, 33.3 % | croissance annuelle : 10.0 %
 Q36 bornes : 1.63 à 4.67
-Q37 NPS : 10.0 points | Q38 n pour 3 points : 1067 , pour 2 points : 2401
+Q37 NPS : 10.0 points | Q38 n pour 3 points : 1068 , pour 2 points : 2401
 ```
 
 ```python
@@ -571,7 +572,7 @@ Q12 STXT(...) : 33133 | Q13 FIN.MOIS : 2025-11-30 | +30 jours : 2025-12-15
 
 **5.** Erreur type $=85/\sqrt{400}=4{,}25$ \$ ; intervalle à 95 % $\approx100{,}4\pm1{,}96\times4{,}25$, soit de **92,1 à 108,7 \$** (1.3.3).
 
-**6.** $n=1{,}96^2\times0{,}25/0{,}03^2\approx1\,067$ répondants (le pire cas est $p=0{,}5$) (1.3.5).
+**6.** $n=1{,}96^2\times0{,}25/0{,}03^2\approx1\,067{,}1$, soit **1 068** répondants, car on arrondit toujours au-dessus (le pire cas est $p=0{,}5$) (1.3.5).
 
 **7.** La dépense publicitaire et les ventes montent **ensemble en novembre-décembre** : la **saison** est une variable de confusion. À mois égal, la corrélation devient presque nulle : le chiffre brut ne prouve pas que la publicité augmente les ventes, et il ne prouve pas non plus qu'elle n'a aucun effet. Pour le savoir, il faut une comparaison contrôlée ou une expérience (1.4.3, 1.4.6).
 
@@ -579,13 +580,19 @@ Q12 STXT(...) : 33133 | Q13 FIN.MOIS : 2025-11-30 | +30 jours : 2025-12-15
 
 **9.** Elle devient `=B3*$F$1` : la référence `B2` est **relative** (elle suit la copie), `$F$1` est **absolue** (le taux reste ancré sur la même cellule) (2.1.2).
 
-**10.** En français : `=SOMME.SI.ENS(Lignes!M:M;Lignes!E:E;"Site";Lignes!C:C;">="&DATE(2025;10;1))`. Résultat recalculé par LibreOffice : 211 433,79 \$, identique à pandas (code ci-dessus) (2.1.4).
+**10.** En français :
 
-**11.** (1) La colonne cherchée doit être la **première à gauche** de la table ; (2) le numéro de colonne est écrit en dur et **casse** quand on insère une colonne ; (3) si l'on oublie le dernier argument, la correspondance est **approchée** et le résultat peut être faux sans erreur. `RECHERCHEX` (ou `INDEX` + `EQUIV`) évite ces pièges (2.1.6).
+```text
+=SOMME.SI.ENS(Lignes!M:M;Lignes!E:E;"Site";Lignes!C:C;">="&DATE(2025;10;1))
+```
+
+Résultat recalculé par LibreOffice : 211 433,79 \$, identique à pandas (code ci-dessus) (2.1.4).
+
+**11.** (1) La colonne cherchée doit être la **première à gauche** de la table ; (2) le numéro de colonne est écrit en dur et **casse** quand on insère une colonne ; (3) si l'on oublie le dernier argument, la correspondance est **approchée** et le résultat peut être faux sans erreur. `RECHERCHEX` évite ces pièges ; `INDEX` + `EQUIV` aussi, à condition d'écrire le 0 final de `EQUIV` (2.1.6).
 
 **12.** `=CNUM(STXT(A2;2;10))` : `STXT` extrait le texte à partir du deuxième caractère, `CNUM` le convertit en nombre. Résultat : 33133 (code ci-dessus) (2.1.7).
 
-**13.** `FIN.MOIS` renvoie le **30/11/2025** ; ajouter 30 à une date donne le **15/12/2025** : une date est un nombre de jours (2.1.8).
+**13.** `FIN.MOIS` renvoie le **30/11/2025** ; ajouter 30 à une date donne le **15/12/2025** : une date est un nombre de jours (si la cellule affiche 45991, donnez-lui un format de date) (2.1.8).
 
 **14.** (1) Le tableau croisé **n'a pas été actualisé** (il garde une copie des données) ; (2) sa **source** est une plage fixe qui n'inclut pas les nouvelles lignes, alors qu'un tableau structuré s'étendrait seul (2.2.5).
 
@@ -601,7 +608,7 @@ Q12 STXT(...) : 33133 | Q13 FIN.MOIS : 2025-11-30 | +30 jours : 2025-12-15
 
 **20.** La jointure de « un jour » avec « plusieurs commandes » **répète** la ligne du jour autant de fois qu'il y a de commandes ce jour-là ; la somme de la dépense est donc multipliée. Sur 2025 : 75 995 \$ devient 2 991 731 \$, soit près de **39 fois** trop. On agrège **avant** de joindre, ou l'on joint des tables de même grain (3.2.6).
 
-**21.** `ROW_NUMBER` : 1, 2, 3, 4 ; `RANK` : 1, 2, 2, 4 ; `DENSE_RANK` : 1, 2, 2, 3 (3.3.3).
+**21.** `ROW_NUMBER` : 1, 2, 3, 4 (l'ordre des deux ex æquo est arbitraire) ; `RANK` : 1, 2, 2, 4 ; `DENSE_RANK` : 1, 2, 2, 3 (3.3.3).
 
 **22.** `LAG` : $v/\text{LAG}(v)-1$ donne **+10 %** pour le deuxième mois et **−10 %** pour le troisième (code ci-dessus) (3.3.4).
 
@@ -617,7 +624,7 @@ Q12 STXT(...) : 33133 | Q13 FIN.MOIS : 2025-11-30 | +30 jours : 2025-12-15
 
 **28.** Avec `merge(..., validate="m:1")` : pandas lève une erreur si la clé de droite n'est pas unique. On peut aussi contrôler avant : `table["cle"].is_unique` ou `table.duplicated("cle").sum()` (4.3.3).
 
-**29.** `cmd |> filter(canal == "Site") |> mutate(ca_ht = montant / 1.2) |> group_by(mois) |> summarise(ca = sum(ca_ht))` (4.2.3).
+**29.** `cmd |> filter(canal == "Site") |> mutate(ca_ht = montant / 1.2) |> group_by(mois) |> summarise(ca = sum(ca_ht))`, si la table `cmd` contient déjà le montant et le mois de chaque commande (4.2.3).
 
 **30.** Le format **large** se lit bien (une colonne par mois) et convient aux tableaux de présentation ; le format **long** (une ligne par observation) convient au calcul, au filtrage et aux graphiques. En pandas : `melt` (large vers long), `pivot` ou `pivot_table` (long vers large) ; en R : `pivot_longer`, `pivot_wider` (4.3.4).
 
@@ -635,7 +642,7 @@ Q12 STXT(...) : 33133 | Q13 FIN.MOIS : 2025-11-30 | +30 jours : 2025-12-15
 
 **37.** Promoteurs (9–10) : $20/50=40\ \%$ ; détracteurs (0–6) : $15/50=30\ \%$ ; **NPS $=+10$ points** (les 7–8 sont « passifs » et ne comptent pas) (5.3.6).
 
-**38.** **1 067** répondants pour ±3 points et **2 401** pour ±2 points, dans le pire cas : diviser la marge d'erreur par 1,5 coûte 2,25 fois plus de réponses (5.4.3).
+**38.** **1 068** répondants pour ±3 points et **2 401** pour ±2 points, dans le pire cas : diviser la marge d'erreur par 1,5 coûte 2,25 fois plus de réponses (5.4.3).
 
 **39.** Par exemple : **biais de sélection** (tirer au hasard dans la population) ; **non-réponse** (relancer, comparer répondants et invités, pondérer) ; **désirabilité sociale** (anonymat, formulation neutre) ; **formulation et ordre des questions** (test pilote, rotation de l'ordre). Aucune de ces corrections n'est parfaite (5.4.4).
 

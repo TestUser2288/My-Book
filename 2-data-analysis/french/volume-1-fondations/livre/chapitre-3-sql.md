@@ -35,9 +35,9 @@ Deux sections facultatives prolongent ce parcours : **➕ 3.5 SQL avancé** (sou
 Les requêtes de ce chapitre sont **réellement exécutées** : les tableaux que vous verrez sous chaque bloc sont les résultats produits par SQLite (version 3.46) au moment où le livre a été fabriqué, pas des résultats imaginés. Deux précautions de lecture :
 
 - le chapitre travaille sur une **copie jetable** de la base, ce qui nous autorise à créer des index ou des vues sans rien abîmer ;
-- le SQL est un langage normalisé, mais **chaque produit a son dialecte**. Ce que vous lirez ici est du SQL courant, qui fonctionne tel quel sur la plupart des bases ; ce qui est propre à SQLite est signalé, et la section 3.6 dresse la liste des différences.
+- le SQL est un langage normalisé, mais **chaque produit a son dialecte**. Ce que vous lirez ici est du SQL courant, dont l'essentiel fonctionne tel quel sur la plupart des bases ; ce qui est propre à SQLite est signalé, et la section 3.6 dresse la liste des différences.
 
-> 🧭 **En pratique : lire les résultats avec un œil d'analyste.** Après chaque requête, posez-vous toujours trois questions : *combien de lignes attendais-je ? quelle est la signification d'une ligne du résultat ? ce chiffre est-il plausible ?* Le chapitre vous y entraîne en comparant systématiquement les résultats à des ordres de grandeur connus (36 395 commandes, un chiffre d'affaires annuel de l'ordre du million d'euros…) et, quand c'est possible, à un second outil.
+> 🧭 **En pratique : lire les résultats avec un œil d'analyste.** Après chaque requête, posez-vous toujours trois questions : *combien de lignes attendais-je ? quelle est la signification d'une ligne du résultat ? ce chiffre est-il plausible ?* Le chapitre vous y entraîne en comparant systématiquement les résultats à des ordres de grandeur connus (36 395 commandes, un chiffre d'affaires annuel de l'ordre du million de dollars…) et, quand c'est possible, à un second outil.
 
 Les applications guidées et les exercices de ce chapitre sont dans le cahier : vous y trouverez une base prête à l'emploi et une trentaine de requêtes à écrire, corrigées.
 
@@ -119,7 +119,7 @@ INSERT INTO demo_clients VALUES (1, 'Ville A'), (2, 'Ville B');
 INSERT INTO demo_commandes VALUES (10, 1, 25.0);
 ```
 
-La clause `REFERENCES` déclare la clé étrangère, `CHECK` impose une règle sur la valeur, `NOT NULL` interdit l'absence. Essayons maintenant d'insérer deux lignes incohérentes :
+La clause `REFERENCES` déclare la clé étrangère, `CHECK` impose une règle sur la valeur, `NOT NULL` interdit l'absence. (`PRAGMA foreign_keys = ON` est propre à SQLite, qui ne contrôle les clés étrangères que si on le lui demande.) Essayons maintenant d'insérer deux lignes incohérentes :
 
 ```python
 for requete in ("INSERT INTO demo_commandes VALUES (11, 99, 10.0)", "INSERT INTO demo_commandes VALUES (12, 1, -5.0)"):
@@ -156,29 +156,29 @@ LIMIT 5
            5    2023-01-01 Boutique
 ```
 
-`LIMIT 5` borne le nombre de lignes renvoyées : c'est le bon réflexe pour **regarder** une table sans en afficher soixante mille lignes. On peut écrire `SELECT *` pour obtenir toutes les colonnes ; c'est pratique en exploration, mais à éviter dans une requête que l'on garde : si la table gagne une colonne demain, le résultat change à votre insu, et la base transporte inutilement des données.
+`LIMIT 5` borne le nombre de lignes renvoyées : c'est le bon réflexe pour **regarder** une table sans en afficher des dizaines de milliers de lignes. On peut écrire `SELECT *` pour obtenir toutes les colonnes ; c'est pratique en exploration, mais à éviter dans une requête que l'on garde : si la table gagne une colonne demain, le résultat change à votre insu, et la base transporte inutilement des données.
 
-Une requête ne se contente pas de **recopier** des colonnes : elle peut en **calculer**. On donne alors un nom au résultat avec `AS` (un **alias**). La marge d'un produit est la différence entre son prix de vente et son coût d'achat ; le taux de marge la rapporte au prix :
+Une requête ne se contente pas de **recopier** des colonnes : elle peut en **calculer**. On donne alors un nom au résultat avec `AS` (un **alias**). La marge d'un produit est la différence entre son prix de vente et son coût d'achat ; le taux de marque (souvent appelé « taux de marge » dans le langage courant) la rapporte au prix :
 
 ```sql
 SELECT nom_produit, prix_vente, cout_achat,
        ROUND(prix_vente - cout_achat, 2) AS marge,
-       ROUND(100 * (prix_vente - cout_achat) / prix_vente, 1) AS taux_marge
+       ROUND(100 * (prix_vente - cout_achat) / prix_vente, 1) AS taux_marque
 FROM produits
-ORDER BY taux_marge DESC
+ORDER BY taux_marque DESC
 LIMIT 5
 ```
 <!--sortie-->
 ```text
-      nom_produit  prix_vente  cout_achat  marge  taux_marge
- Pochette compact         7.9        3.16   4.74        60.0
- Transat nordique        11.9        4.76   7.14        60.0
-  Tablier compact        29.9       12.01  17.89        59.8
-    Rideau design        31.9       12.84  19.06        59.7
-Guirlande compact        54.9       22.17  32.73        59.6
+      nom_produit  prix_vente  cout_achat  marge  taux_marque
+ Pochette compact         7.9        3.16   4.74         60.0
+ Transat nordique        11.9        4.76   7.14         60.0
+  Tablier compact        29.9       12.01  17.89         59.8
+    Rideau design        31.9       12.84  19.06         59.7
+Guirlande compact        54.9       22.17  32.73         59.6
 ```
 
-Nous avons ajouté `ORDER BY` (section suivante) pour afficher les cinq produits au taux de marge le plus élevé : ils se situent autour de **60 %**, ce qui est cohérent avec la façon dont les coûts d'achat de la boutique ont été fixés (entre 40 et 65 % du prix). **Tout calcul dans un `SELECT` se fait ligne par ligne** : la marge de chaque produit est calculée indépendamment des autres. Nous verrons en 3.1.6 comment calculer à l'échelle de **groupes** de lignes.
+Nous avons ajouté `ORDER BY` (section 3.1.4) pour afficher les cinq produits au taux de marque le plus élevé : ils se situent autour de **60 %**, ce qui est cohérent avec la façon dont les coûts d'achat de la boutique ont été fixés (entre 40 et 65 % du prix). C'est un calcul simplifié, sur le prix TTC ; le vrai taux de marque, hors taxes (section 1.5), est plus bas. **Tout calcul dans un `SELECT` se fait ligne par ligne** : la marge de chaque produit est calculée indépendamment des autres. Nous verrons en 3.1.6 comment calculer à l'échelle de **groupes** de lignes.
 
 ### 3.1.3 WHERE : ne garder que les lignes utiles
 
@@ -234,7 +234,7 @@ ORDER BY prix_vente
         119 Bougie parfumée compact  Bien-être        56.9
 ```
 
-Le résultat compte quatre lignes, et un détail doit vous alerter : **« Bougie nordique » apparaît deux fois**, avec deux identifiants et deux prix différents. Dans cette base, **le nom d'un produit n'est pas une clé** ; c'est `id_produit` qui l'est. Regrouper par nom dans une analyse fusionnerait à tort deux articles distincts. Un analyste se méfie toujours des colonnes « qui ressemblent » à une clé.
+Le résultat compte quatre lignes, et un détail doit vous alerter : **« Bougie nordique » apparaît deux fois** (et « Bougie parfumée compact » aussi), avec deux identifiants et deux prix différents. Dans cette base, **le nom d'un produit n'est pas une clé** ; c'est `id_produit` qui l'est. Regrouper par nom dans une analyse fusionnerait à tort deux articles distincts. Un analyste se méfie toujours des colonnes « qui ressemblent » à une clé. (Autre prudence : dans SQLite, `LIKE` ignore la casse des lettres sans accent, `'bougie%'` donnerait donc les mêmes lignes ; dans PostgreSQL ou DuckDB, il ne trouverait rien : voir 3.6.)
 
 > ⚠️ **Piège : `AND` passe avant `OR`.** Comme en arithmétique où la multiplication précède l'addition, `AND` est évalué **avant** `OR`. La condition `canal = 'Site' OR canal = 'Réseaux' AND code_promo = 'SOLDES'` signifie « toutes les commandes du site, **plus** celles des réseaux avec un code `SOLDES` ». Écrivez toujours des **parenthèses** pour dire ce que vous pensez : `(canal = 'Site' OR canal = 'Réseaux') AND code_promo = 'SOLDES'`. Sur les données de la boutique, la première lecture renvoie 15 810 commandes, la seconde 1 593 : le même texte, écrit sans parenthèses, change le résultat d'un facteur dix.
 
@@ -276,7 +276,7 @@ Transat nordique    Jardin       152.9
       Panier mat    Maison       104.9
 ```
 
-> ⚠️ **Piège : `LIMIT` sans `ORDER BY`.** Sans tri, « les cinq premières lignes » n'ont aucune signification : l'ordre dans lequel une base renvoie ses lignes **n'est pas garanti**, et il peut changer d'un jour à l'autre (après la création d'un index, par exemple). Tout `LIMIT` qui compte doit être précédé d'un `ORDER BY`, et d'un critère de départage si des ex æquo sont possibles.
+> ⚠️ **Piège : `LIMIT` sans `ORDER BY`.** Sans tri, « les cinq premières lignes » n'ont aucune signification : l'ordre dans lequel une base renvoie ses lignes **n'est pas garanti**, et il peut changer d'un jour à l'autre (après la création d'un index, par exemple). Tout `LIMIT` qui compte doit être accompagné d'un `ORDER BY`, et d'un critère de départage si des ex æquo sont possibles.
 
 `DISTINCT` élimine les doublons du résultat. Quels canaux de vente apparaissent dans les commandes ?
 
@@ -362,13 +362,13 @@ Avec `0` pour le dimanche et `6` pour le samedi, on lit que **le samedi est le j
 
 ### 3.1.6 Agréger : COUNT, SUM, AVG, MIN, MAX et GROUP BY
 
-Jusqu'ici, chaque ligne du résultat correspondait à une ligne de la table. L'**agrégation** change le grain : elle **résume** plusieurs lignes en une seule. Les cinq fonctions d'agrégation de base sont :
+Jusqu'ici, chaque ligne du résultat correspondait à une ligne de la table. L'**agrégation** change le grain : elle **résume** plusieurs lignes en une seule. Les fonctions d'agrégation de base sont :
 
 | Fonction | Rôle |
 |---|---|
 | `COUNT(*)` | nombre de lignes |
 | `COUNT(colonne)` | nombre de lignes où la colonne **n'est pas absente** |
-| `COUNT(DISTINCT colonne)` | nombre de valeurs **différentes** |
+| `COUNT(DISTINCT colonne)` | nombre de valeurs **différentes** (sans les absentes) |
 | `SUM(colonne)`, `AVG(colonne)` | somme, moyenne |
 | `MIN(colonne)`, `MAX(colonne)` | plus petite, plus grande valeur |
 
@@ -388,7 +388,7 @@ FROM lignes_commande
      83905 3653157.28                    43.54         36395        100.38
 ```
 
-Le chiffre d'affaires cumulé des trois ans est de **3 653 157,28 €**. Remarquez la différence entre deux moyennes que l'on confond souvent : le **montant moyen par ligne** (43,54 €) et le **panier moyen** (100,38 €), c'est-à-dire le montant moyen **par commande**. Le panier moyen se calcule en divisant la somme par le nombre de **commandes distinctes** ; `AVG(montant)` moyenne, lui, des **lignes**. Les deux sont corrects, ils répondent à des questions différentes, et c'est à vous de choisir celle que la gérante pose.
+Le chiffre d'affaires cumulé des trois ans est de **3 653 157,28 \$**. Remarquez la différence entre deux moyennes que l'on confond souvent : le **montant moyen par ligne** (43,54 \$) et le **panier moyen** (100,38 \$), c'est-à-dire le montant moyen **par commande**. Le panier moyen se calcule en divisant la somme par le nombre de **commandes distinctes** ; `AVG(montant)` moyenne, lui, des **lignes**. Les deux sont corrects, ils répondent à des questions différentes, et c'est à vous de choisir celle que la gérante pose.
 
 Avec `GROUP BY`, la table est d'abord découpée en **paquets** (un par valeur de la colonne de regroupement), puis chaque agrégat est calculé **paquet par paquet**. Le résultat compte une ligne par paquet. Les statistiques du catalogue par catégorie :
 
@@ -410,7 +410,7 @@ Décoration           20       38.05      11.9      96.9
  Papeterie           20       11.35       2.9      21.9
 ```
 
-Chaque catégorie compte 20 produits ; la papeterie a le prix moyen le plus bas (11,35 €), la maison (51,85 €) et le jardin (51,75 €) les plus hauts. On peut regrouper par **plusieurs** colonnes : un paquet par combinaison. Les commandes par année et par canal :
+Chaque catégorie compte 20 produits ; la papeterie a le prix moyen le plus bas (11,35 \$), la maison (51,85 \$) et le jardin (51,75 \$) les plus hauts. On peut regrouper par **plusieurs** colonnes : un paquet par combinaison. Les commandes par année et par canal :
 
 ```sql
 SELECT strftime('%Y', date_commande) AS annee, canal, COUNT(*) AS nb_commandes
@@ -434,7 +434,7 @@ annee    canal  nb_commandes
 
 On lit deux tendances en même temps : le **Site** progresse chaque année (4 272, 5 113 puis 6 078 commandes) tandis que la **Boutique** recule (5 916, 5 617 puis 5 442). Voilà de quoi alimenter la question que la gérante se pose depuis longtemps : *le site fait-il perdre des clients à la boutique ?* Ce tableau ne prouve rien (les clients du site sont-ils les mêmes ?), mais il oriente l'analyse, et c'est ce qu'on attend d'un premier regard.
 
-> 💡 **Règle d'or du `GROUP BY`.** Dans un `SELECT` qui regroupe, chaque colonne est soit **dans le `GROUP BY`**, soit **à l'intérieur d'une fonction d'agrégation**. Il n'y a pas de troisième possibilité raisonnable : si vous affichiez une autre colonne, la base ne saurait pas laquelle des lignes du paquet choisir. (SQLite tolère l'écart et choisit une ligne au hasard ; la plupart des autres bases refusent la requête. Ne vous appuyez jamais dessus.)
+> 💡 **Règle d'or du `GROUP BY`.** Dans un `SELECT` qui regroupe, chaque colonne est soit **dans le `GROUP BY`**, soit **à l'intérieur d'une fonction d'agrégation**. Il n'y a pas de troisième possibilité raisonnable : si vous affichiez une autre colonne, la base ne saurait pas laquelle des lignes du paquet choisir. (SQLite tolère l'écart et choisit une ligne arbitraire ; la plupart des autres bases refusent la requête. Ne vous appuyez jamais dessus.)
 
 ### 3.1.7 HAVING et l'ordre logique d'exécution
 
@@ -446,7 +446,7 @@ FROM commandes
 WHERE date_commande >= '2025-01-01'
 GROUP BY id_client
 HAVING COUNT(*) >= 15
-ORDER BY nb_commandes DESC
+ORDER BY nb_commandes DESC, id_client
 LIMIT 5
 ```
 <!--sortie-->
@@ -459,7 +459,7 @@ LIMIT 5
         90            19
 ```
 
-Le client numéro 1360 a passé 25 commandes en 2025, le 2987 en a passé 23. Ces deux conditions ne sont pas interchangeables : `WHERE date_commande >= …` agit sur chaque commande **avant** de les compter ; `HAVING COUNT(*) >= 15` agit sur le compte **une fois les paquets formés**. Pour ne pas se tromper, il faut connaître l'ordre dans lequel le moteur **exécute** une requête, qui n'est **pas** l'ordre dans lequel on l'écrit :
+Le client numéro 1360 a passé 25 commandes en 2025, le 2987 en a passé 23. (Le client 3737 a lui aussi 19 commandes, comme le client 90 : le second critère de tri, `id_client`, décide de celui qu'on affiche.) Les deux conditions ne sont pas interchangeables : `WHERE date_commande >= …` agit sur chaque commande **avant** de les compter ; `HAVING COUNT(*) >= 15` agit sur le compte **une fois les paquets formés**. Pour ne pas se tromper, il faut connaître l'ordre dans lequel le moteur **exécute** une requête, qui n'est **pas** l'ordre dans lequel on l'écrit :
 
 
 ![L'ordre d'écriture d'une requête SQL (en haut) n'est pas l'ordre de son exécution (en bas) : le moteur commence par FROM et les jointures, filtre, regroupe, filtre les groupes, et seulement alors calcule les colonnes du SELECT, trie et limite.](figures/ch03-ordre-execution.png)
@@ -503,7 +503,7 @@ egal  est_nul somme  avec_defaut
 None        1  None            0
 ```
 
-Le résultat est parlant : `NULL = NULL` n'est **pas vrai** (on ne peut pas affirmer que deux inconnues sont égales : le résultat est lui-même inconnu), il faut écrire `IS NULL` ; `1 + NULL` donne `NULL` ; et `COALESCE(x, y)` renvoie la première valeur qui n'est pas absente, ce qui permet de **remplacer** une absence par une valeur par défaut. On dit que le SQL a une **logique à trois valeurs** : vrai, faux, inconnu. Une condition `WHERE` ne garde que les lignes **vraies** : les lignes dont la condition est « inconnue » sont éliminées comme les fausses.
+(pandas, qui affiche les tableaux de ce chapitre, écrit un `NULL` sous la forme `None` ou `NaN` selon la colonne, et une condition vraie sous la forme `1`.) Le résultat est parlant : `NULL = NULL` n'est **pas vrai** (on ne peut pas affirmer que deux inconnues sont égales : le résultat est lui-même inconnu), il faut écrire `IS NULL` ; `1 + NULL` donne `NULL` ; et `COALESCE(x, y)` renvoie la première valeur qui n'est pas absente, ce qui permet de **remplacer** une absence par une valeur par défaut. On dit que le SQL a une **logique à trois valeurs** : vrai, faux, inconnu. Une condition `WHERE` ne garde que les lignes **vraies** : les lignes dont la condition est « inconnue » sont éliminées comme les fausses.
 
 Les fonctions d'agrégation **ignorent** les valeurs absentes, ce qui provoque des erreurs silencieuses si l'on n'y prend garde. Prenons une petite table à trois lignes, `1`, `NULL` et `3` :
 
@@ -540,7 +540,7 @@ FROM commandes
 
 Nous avons croisé plusieurs pièges ; en voici quatre autres, que tout analyste rencontre un jour.
 
-**1. La division entière.** Dans la plupart des bases (dont SQLite), diviser un entier par un entier renvoie un **entier** : `7 / 2` donne 3. Pour calculer une part, on force une division décimale en multipliant par `100.0` ou en divisant par `2.0`. Voici la part de lignes vendues avec une remise, calculée de façon naïve puis correcte :
+**1. La division entière.** Dans plusieurs bases (SQLite, PostgreSQL, SQL Server), diviser un entier par un entier renvoie un **entier** : `7 / 2` donne 3. Pour calculer une part, on force une division décimale en multipliant par `100.0` ou en divisant par `2.0`. Voici la part de lignes vendues avec une remise, calculée de façon naïve puis correcte :
 
 ```sql
 SELECT SUM(CASE WHEN remise_pct > 0 THEN 1 ELSE 0 END) / COUNT(*) AS part_naive,
@@ -555,7 +555,7 @@ FROM lignes_commande
 
 La version naïve donne **0** ; la bonne, 15,8 %. Ce piège est vicieux parce qu'**aucune erreur ne s'affiche** : on lirait « 0 % de remises » sans sourciller.
 
-**2. La moyenne des moyennes.** La moyenne de deux moyennes n'est la moyenne de l'ensemble que si les groupes ont **la même taille**. Prenons deux canaux fictifs : A, avec 2 commandes de panier moyen 100 €, et B, avec 8 commandes de panier moyen 50 € :
+**2. La moyenne des moyennes.** La moyenne de deux moyennes n'est la moyenne de l'ensemble que si les groupes ont **la même taille**. Prenons deux canaux fictifs : A, avec 2 commandes de panier moyen 100 \$, et B, avec 8 commandes de panier moyen 50 \$ :
 
 ```sql
 WITH paniers(canal, nb_commandes, panier_moyen) AS (VALUES ('A', 2, 100.0), ('B', 8, 50.0))
@@ -569,7 +569,7 @@ FROM paniers
                  75.0              60.0
 ```
 
-La moyenne naïve donne 75 €, la bonne (pondérée par le nombre de commandes) **60 €**. Sur les trois vrais canaux de la boutique l'écart est minuscule (nous le verrons en 3.4) parce que les paniers y sont très semblables ; la règle, elle, ne change pas : **on agrège toujours à partir du détail**, jamais à partir de résumés.
+La moyenne naïve donne 75 \$, la bonne (pondérée par le nombre de commandes) **60 \$**. Sur les trois vrais canaux de la boutique l'écart est minuscule (nous le verrons en 3.4) parce que les paniers y sont très semblables ; la règle, elle, ne change pas : **on agrège toujours à partir du détail**, jamais à partir de résumés.
 
 **3. `BETWEEN` et les heures.** `BETWEEN '2025-11-01' AND '2025-11-30'` inclut le 30 novembre **si la colonne ne contient que des dates**. Si elle contient aussi l'heure, `'2025-11-30 14:20'` est plus grand que `'2025-11-30'` et la dernière journée disparaît. Reconstituons un horodatage en collant la date et l'heure :
 
@@ -621,7 +621,7 @@ WHERE c.id_commande = 34177
        34177  Site Lanterne mat         1         121.44          20    97.15
 ```
 
-La commande contient deux lignes du même article, une lanterne vendue 121,44 € l'unité avec 20 % de remise : 194,30 € pour deux, 97,15 € pour une seule. Trois tables, deux jointures, un seul `SELECT`. Quelques conventions de lecture :
+La commande contient deux lignes du même article, une lanterne vendue 121,44 \$ l'unité avec 20 % de remise : 194,30 \$ pour deux, 97,15 \$ pour une seule. Trois tables, deux jointures, un seul `SELECT`. Quelques conventions de lecture :
 
 - `commandes c` donne à la table un **alias court** (`c`) pour ne pas avoir à écrire son nom en entier ; `c.id_commande` se lit « la colonne `id_commande` de `c` ».
 - **Préfixer chaque colonne par son alias** évite l'ambiguïté (deux tables ont une colonne `id_commande`) et rend la requête lisible : on voit d'où vient chaque information.
@@ -629,7 +629,7 @@ La commande contient deux lignes du même article, une lanterne vendue 121,44 �
 
 ### 3.2.2 INNER JOIN : ne garder que les correspondances
 
-`JOIN` seul est un raccourci de **`INNER JOIN`** : on ne garde que les lignes qui ont une correspondance **des deux côtés**. Pour voir ce que cela implique, utilisons de minuscules tables inventées, deux clients (Ana, Bao, Chloé) et quatre commandes :
+`JOIN` seul est un raccourci de **`INNER JOIN`** : on ne garde que les lignes qui ont une correspondance **des deux côtés**. Pour voir ce que cela implique, utilisons de minuscules tables inventées, trois clients (Ana, Bao, Chloé) et quatre commandes :
 
 ```sql
 WITH clients_mini(id, nom) AS (VALUES (1, 'Ana'), (2, 'Bao'), (3, 'Chloé')),
@@ -647,7 +647,7 @@ JOIN cmd_mini m ON m.id_client = c.id
 Chloé      12     50.0
 ```
 
-Le résultat compte trois lignes : Ana avec ses deux commandes, Chloé avec la sienne. **Bao a disparu** (elle n'a passé aucune commande) et **la commande 13 aussi** (son client, le numéro 4, n'existe pas dans la table des clients). C'est l'effet d'une jointure interne : toute ligne sans partenaire est écartée, silencieusement. La figure de la page suivante résume les quatre grandes jointures sur deux tables de trois lignes.
+Le résultat compte trois lignes : Ana avec ses deux commandes, Chloé avec la sienne. **Bao a disparu** (elle n'a passé aucune commande) et **la commande 13 aussi** (son client, le numéro 4, n'existe pas dans la table des clients). C'est l'effet d'une jointure interne : toute ligne sans partenaire est écartée, silencieusement. La figure ci-dessous résume les quatre grandes jointures sur deux tables de trois lignes.
 
 
 ![Deux tables de trois lignes jointes sur leur clé : la jointure interne garde les correspondances, la jointure à gauche garde toutes les lignes de la première table, la jointure à droite toutes celles de la seconde, la jointure complète les deux ; les lignes sans correspondance sont complétées par des valeurs absentes.](figures/ch03-jointures.png)
@@ -674,7 +674,7 @@ Décoration       5897 258742.0
  Papeterie       4421  56629.0
 ```
 
-Le **jardin** arrive en tête (353 955 €), devant la maison (304 614 €) et la décoration (258 742 €) ; la papeterie ferme la marche (56 629 €). Pour vérifier le résultat, additionnez les six chiffres d'affaires : on retrouve **1 324 764 €**, le chiffre d'affaires total de 2025 que nous obtiendrons de façon indépendante en 3.4. Quand une jointure ne perd ni ne duplique de lignes, **les sous-totaux se recoupent avec le total**. Faire ce contrôle est un réflexe d'analyste.
+Le **jardin** arrive en tête (353 955 \$), devant la maison (304 614 \$) et la décoration (258 742 \$) ; la papeterie ferme la marche (56 629 \$). Pour vérifier le résultat, additionnez les six chiffres d'affaires : on retrouve **1 324 764 \$**, le chiffre d'affaires total de 2025 que nous obtiendrons de façon indépendante en 3.4. Quand une jointure ne perd ni ne duplique de lignes, **les sous-totaux se recoupent avec le total**. Faire ce contrôle est un réflexe d'analyste.
 
 ### 3.2.3 LEFT JOIN : garder tout le monde
 
@@ -724,7 +724,7 @@ WHERE o.date_commande >= '2025-01-01' AND o.id_commande IS NULL
                                0
 ```
 
-Elle renvoie **0 ligne**, ce qui est absurde : la condition `o.date_commande >= …` est fausse quand `o` est absente (`NULL`), donc le `WHERE` **élimine** précisément les lignes que le `LEFT JOIN` voulait garder, et la jointure à gauche se comporte comme une jointure interne. La bonne écriture met le filtre **dans le `ON`** :
+Elle compte **0 client**, ce qui est absurde : la condition `o.date_commande >= …` est inconnue, donc pas vraie, quand `o` est absente (`NULL`), donc le `WHERE` **élimine** précisément les lignes que le `LEFT JOIN` voulait garder, et la jointure à gauche se comporte comme une jointure interne. La bonne écriture met le filtre **dans le `ON`** :
 
 ```sql
 SELECT COUNT(*) AS clients_sans_commande_2025
@@ -738,7 +738,7 @@ WHERE o.id_commande IS NULL
                        2125
 ```
 
-On obtient **2 125 clients** sans commande en 2025 (6 000 clients au total, 3 875 actifs en 2025 : 6 000 − 3 875 = 2 125). La règle : **une condition qui décrit *quelles lignes de droite peuvent correspondre* va dans le `ON` ; une condition qui décrit *quelles lignes finales on garde* va dans le `WHERE`.**
+On obtient **2 125 clients** sans commande en 2025 (6 000 clients au total, dont 3 875 actifs en 2025, comme on le verra en 3.2.7 : 6 000 − 3 875 = 2 125). La règle : **une condition qui décrit *quelles lignes de droite peuvent correspondre* va dans le `ON` ; une condition qui décrit *quelles lignes finales on garde* va dans le `WHERE`.**
 
 Les anti-jointures servent aussi à **contrôler l'intégrité** d'une base dont les clés ne sont pas déclarées, comme la nôtre. Combien de lignes de commande désignent un produit inexistant, de commandes sans aucune ligne, de commandes dont le client est inconnu ?
 
@@ -818,7 +818,7 @@ Boutique Retrait magasin         16975
     Site Retrait magasin          1099
 ```
 
-Sans la grille, un simple `GROUP BY canal, mode_livraison` aurait renvoyé sept lignes seulement et **n'aurait jamais montré** que la boutique n'offre ni livraison à domicile ni point relais (deux lignes à 0). Avec elle, les combinaisons impossibles apparaissent explicitement. Notez le `COUNT(c.id_commande)`, et non `COUNT(*)` : il compte les commandes **réellement présentes** (zéro pour les lignes complétées), alors que `COUNT(*)` compterait la ligne de la grille elle-même et donnerait 1.
+Sans la grille, un simple `GROUP BY canal, mode_livraison` aurait renvoyé sept lignes seulement et **n'aurait jamais montré** qu'aucune commande de la boutique n'utilise la livraison à domicile ni le point relais (deux lignes à 0). Avec elle, les combinaisons absentes apparaissent explicitement. Notez le `COUNT(c.id_commande)`, et non `COUNT(*)` : il compte les commandes **réellement présentes** (zéro pour les lignes complétées), alors que `COUNT(*)` compterait la ligne de la grille elle-même et donnerait 1.
 
 Une **auto-jointure** joint une table **avec elle-même**, sous deux alias différents. Elle sert à comparer des lignes entre elles. Un client a-t-il passé deux commandes le même jour (doublon de saisie, ou commande oubliée complétée après coup) ?
 
@@ -829,6 +829,7 @@ JOIN commandes b ON a.id_client = b.id_client
                 AND a.date_commande = b.date_commande
                 AND a.id_commande < b.id_commande
 WHERE a.date_commande >= '2025-12-01'
+ORDER BY a.date_commande, a.id_commande
 LIMIT 5
 ```
 <!--sortie-->
@@ -852,12 +853,12 @@ On compte **321 paires** de ce type : à étudier avant de conclure à une erreu
 
 ### 3.2.6 Le piège de la multiplication des lignes
 
-C'est **la** source d'erreurs de chiffres du métier. Rappelons la règle : une jointure « un à plusieurs » **recopie** chaque ligne du côté « un » autant de fois qu'elle a de correspondances du côté « plusieurs ». Les colonnes du côté « un » se retrouvent alors **multipliées**, et toute somme sur ces colonnes est fausse.
+C'est **la** source d'erreurs de chiffres du métier. Rappelons la règle : une jointure « un à plusieurs » **recopie** chaque ligne du côté « un » autant de fois qu'elle a de correspondances du côté « plusieurs » (on parle aussi de *fan-out*). Les colonnes du côté « un » se retrouvent alors **multipliées**, et toute somme sur ces colonnes est fausse.
 
 Un exemple concret avec le budget publicitaire. La table `jours_exploitation` contient la dépense publicitaire de chaque **jour** ; la table `commandes` contient plusieurs commandes par jour. Si l'on joint les deux sur la date, la dépense d'un jour est recopiée **une fois par commande** de ce jour-là :
 
 
-![Un jour de dépense publicitaire de 150 € joint aux trois commandes de ce jour : la dépense apparaît trois fois dans le résultat, et la somme passe de 150 € à 450 €.](figures/ch03-multiplication.png)
+![Un jour de dépense publicitaire de 150 \$ joint aux trois commandes de ce jour : la dépense apparaît trois fois dans le résultat, et la somme passe de 150 \$ à 450 \$.](figures/ch03-multiplication.png)
 
 Voyons l'effet sur les vraies données. La dépense publicitaire de 2025, sommée directement, puis après la jointure :
 
@@ -879,7 +880,7 @@ WHERE j.date >= '2025-01-01'
           2991731.0
 ```
 
-Le budget réel est de **75 995 €**. La jointure en affiche **2 991 731 €**, soit près de **quarante fois trop** : chaque jour a été compté autant de fois qu'il comptait de commandes (une trentaine en moyenne). Ce genre d'erreur se produit **sans message d'erreur**, et le résultat n'a rien d'absurde au premier regard : un directeur marketing qui lirait trois millions d'euros de publicité aurait d'abord un doute sur les données, pas sur la requête.
+Le budget réel est de **75 995 \$**. La jointure en affiche **2 991 731 \$**, soit près de **quarante fois trop** : chaque jour a été compté autant de fois qu'il comptait de commandes (environ 35 en moyenne en 2025, et davantage les jours de forte dépense). Ce genre d'erreur se produit **sans message d'erreur**, et rien dans le résultat ne désigne le coupable : un directeur marketing qui lirait trois millions de dollars de publicité, plus de deux fois le chiffre d'affaires, douterait d'abord des données, pas de la requête.
 
 Même phénomène, plus discret, pour un simple comptage. Combien de commandes y a-t-il après jointure avec leurs lignes ?
 
@@ -913,7 +914,7 @@ WHERE j.date >= '2025-01-01'
   75995.0
 ```
 
-On retrouve les **75 995 €** : la jointure à un seul partenaire par jour ne multiplie rien.
+On retrouve les **75 995 \$** : la jointure à un seul partenaire par jour ne multiplie rien.
 
 2. **Compter des éléments distincts** (`COUNT(DISTINCT …)`) quand on ne peut pas éviter la jointure.
 3. **Contrôler**, avant et après chaque jointure, **le nombre de lignes** et **une somme connue**. Si `SUM(montant)` change, ou si le nombre de lignes dépasse celui de la table « un », c'est qu'une multiplication a eu lieu.
@@ -922,7 +923,7 @@ On retrouve les **75 995 €** : la jointure à un seul partenaire par jour ne m
 
 ### 3.2.7 Empiler et comparer des ensembles
 
-Une jointure **élargit** une table en largeur ; les opérations ensemblistes **empilent** ou **comparent** des résultats de même forme (même nombre de colonnes, types compatibles).
+Une jointure **élargit** une table ; les opérations ensemblistes **empilent** ou **comparent** des résultats de même forme (même nombre de colonnes, types compatibles).
 
 | Opérateur | Résultat |
 |---|---|
@@ -952,7 +953,7 @@ UNION ALL SELECT 'perdus (avant, pas en 2025)', COUNT(*) FROM (
 perdus (avant, pas en 2025)         931
 ```
 
-On compte **3 133 clients fidèles**, **742 nouveaux** et **931 perdus**. Les deux premiers font **3 875** clients actifs en 2025, le chiffre de la section 3.1 : les groupes se recoupent, la requête est cohérente. Notez enfin que `INTERSECT` et `EXCEPT` **éliminent les doublons** d'eux-mêmes, ce qui évite d'avoir à écrire `DISTINCT` : un client est compté une fois, qu'il ait passé une ou vingt commandes.
+On compte **3 133 clients fidèles**, **742 nouveaux** et **931 perdus**. Les deux premiers font **3 875** clients actifs en 2025, le chiffre utilisé dans la section 3.2.3 : les groupes se recoupent, la requête est cohérente. Notez enfin que `INTERSECT` et `EXCEPT` **éliminent les doublons** d'eux-mêmes, ce qui évite d'avoir à écrire `DISTINCT` : un client est compté une fois, qu'il ait passé une ou vingt commandes.
 
 > ⚠️ **Piège : `UNION` ou `UNION ALL` ?** `UNION` supprime les doublons, ce qui peut **effacer des lignes légitimes** (deux ventes identiques le même jour). Si vous empilez deux périodes sans chevauchement, utilisez `UNION ALL` : c'est plus rapide et ça ne perd rien.
 
@@ -980,7 +981,7 @@ annee    canal  objectif     reel  atteinte_pct
  2025     Site    650000 617715.0          95.0
 ```
 
-Le site dépasse de peu son objectif de 2024 (100,5 %), mais manque celui de 2025 de cinq points (95,0 %) ; la boutique reste sous les siens (93,0 % en 2024, 96,7 % en 2025). Oublier **une** des deux colonnes de la clé (joindre seulement sur `canal`) aurait associé chaque objectif aux chiffres de **toutes** les années, et multiplié les lignes (retour au piège précédent). Une jointure sur clé composite se vérifie donc, elle aussi, par le **nombre de lignes** : ici, quatre lignes en entrée, quatre lignes en sortie.
+(`GROUP BY 1, 2` et `ORDER BY 1, 2` désignent la première et la deuxième colonne du `SELECT`, par leur position.) Le site dépasse de peu son objectif de 2024 (100,5 %), mais manque celui de 2025 de cinq points (95,0 %) ; la boutique reste sous les siens (93,0 % en 2024, 96,7 % en 2025). Oublier **une** des deux colonnes de la clé (joindre seulement sur `canal`) aurait associé chaque objectif aux chiffres de **toutes** les années, et multiplié les lignes (retour au piège précédent). Une jointure sur clé composite se vérifie donc, elle aussi, par le **nombre de lignes** : ici, quatre lignes en entrée, quatre lignes en sortie.
 
 > ✅ **À retenir.**
 > - Une jointure recolle des tables sur une **clé** ; `INNER` garde les correspondances, `LEFT` garde tout le côté gauche, `FULL` garde les deux, `CROSS` fait toutes les combinaisons.
@@ -1020,7 +1021,7 @@ LIMIT 5
        35090          2    21.43        211.18      10.1
 ```
 
-Chaque ligne d'achat est conservée, et deux colonnes nouvelles apparaissent : le **total du client** (211,18 €, répété sur chaque ligne) et la **part** de la ligne dans ce total (de 10,1 % à 13,6 % ici). L'expression `SUM(l.montant) OVER (PARTITION BY c.id_client)` se lit : « *la somme de `montant`, calculée sur la fenêtre formée par toutes les lignes du même client* ». La somme n'est **pas** un `GROUP BY` : aucune ligne n'a été réduite. Avec un `GROUP BY id_client`, le résultat aurait compté une seule ligne par client et la part de chaque ligne aurait été impossible à calculer.
+Chaque ligne d'achat est conservée, et deux colonnes nouvelles apparaissent : le **total du client** (211,18 \$, répété sur chaque ligne) et la **part** de la ligne dans ce total (de 10,1 % à 13,6 % ici). L'expression `SUM(l.montant) OVER (PARTITION BY c.id_client)` se lit : « *la somme de `montant`, calculée sur la fenêtre formée par toutes les lignes du même client* ». La somme n'est **pas** un `GROUP BY` : aucune ligne n'a été réduite. Avec un `GROUP BY id_client`, le résultat aurait compté une seule ligne par client et la part de chaque ligne aurait été impossible à calculer.
 
 > 💡 **Intuition.** Une fonction fenêtre fait deux choses. Pour **chaque ligne**, elle regarde un ensemble de lignes voisines (la **fenêtre**) et calcule un résultat sur cet ensemble, puis elle **attache** ce résultat à la ligne. La fenêtre est définie par la clause `OVER (…)`.
 
@@ -1034,7 +1035,7 @@ Une fonction fenêtre a toujours la même forme : `fonction(…) OVER (PARTITION
 | `ORDER BY` | **ordonne** les lignes à l'intérieur du paquet (indispensable pour un classement ou un cumul) | `ORDER BY date_commande` |
 | **cadre** (*frame*) | précise **quelles lignes** autour de la ligne courante entrent dans le calcul | `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` |
 
-Trois familles de fonctions s'utilisent après `OVER` : les fonctions d'**agrégation** vues en 3.1 (`SUM`, `AVG`, `COUNT`, `MIN`, `MAX`), les fonctions de **classement** (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`) et les fonctions de **décalage** (`LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE`).
+Trois familles de fonctions s'utilisent devant `OVER` : les fonctions d'**agrégation** vues en 3.1 (`SUM`, `AVG`, `COUNT`, `MIN`, `MAX`), les fonctions de **classement** (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`) et les fonctions de **décalage** (`LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE`).
 
 Un point technique décide de la correction de vos requêtes : **les fonctions fenêtres sont calculées après `WHERE`, `GROUP BY` et `HAVING`**, à l'étape du `SELECT` (la figure de la section 3.1.7). Conséquence : un `WHERE` **supprime des lignes avant** que la fenêtre ne les voie. Prenons l'évolution mensuelle du chiffre d'affaires, calculée avec `LAG`, qui renvoie la valeur de la ligne précédente. Si l'on filtre sur 2025 dans le même niveau de requête que le `LAG`, le mois de décembre 2024 n'existe plus et janvier n'a pas de « mois précédent » :
 
@@ -1057,7 +1058,7 @@ LIMIT 3
 2025-03 89787.0       72642.0
 ```
 
-Le chiffre d'affaires de janvier 2025 (89 179 €) n'a pas de mois précédent (`NaN`, une valeur absente), alors que décembre 2024 existe bel et bien. **Le filtre a été appliqué avant la fenêtre.** La parade consiste à calculer la fenêtre dans une étape, puis à filtrer dans l'étape suivante (ici, deux niveaux avec `WITH`) :
+Le chiffre d'affaires de janvier 2025 (89 179 \$) n'a pas de mois précédent (`NaN`, une valeur absente), alors que décembre 2024 existe bel et bien. **Le filtre a été appliqué avant la fenêtre.** La parade consiste à calculer la fenêtre dans une étape, puis à filtrer dans l'étape suivante (ici, deux niveaux avec `WITH`) :
 
 ```sql
 WITH mensuel AS (
@@ -1120,6 +1121,8 @@ Classeur rustique  402   5     5           4
 
 « Cahier nordique » et « Stylo design » ont vendu **506** unités chacun : `ROW_NUMBER` les départage arbitrairement (1 puis 2), `RANK` leur donne le rang 1 à tous les deux puis saute au rang 3, `DENSE_RANK` passe au rang 2 sans trou. Le choix dépend de la question : pour **garder exactement les n premiers**, utilisez `ROW_NUMBER` (et un critère de départage explicite) ; pour **garder tous les gagnants**, `RANK`.
 
+(Nous regroupons par `id_produit`, la vraie clé, et nous affichons le nom, unique pour chaque identifiant : la règle d'or de 3.1.6 est ici contournée sans danger. SQL Server et Oracle exigeraient `GROUP BY p.id_produit, p.nom_produit`, qui donne le même résultat ; c'est l'écriture à retenir si votre requête doit voyager.)
+
 L'usage le plus fréquent est le **top-N par groupe** : « *le produit le plus vendu de chaque catégorie* ». `PARTITION BY` recommence le classement à chaque catégorie. Comme on ne peut pas filtrer directement sur le résultat d'une fonction fenêtre (elle est calculée après le `WHERE`), on filtre dans une requête extérieure :
 
 ```sql
@@ -1173,7 +1176,7 @@ ORDER BY date_commande
          2    2025-12-16          2025-12-09          7.0
 ```
 
-Pour le client 2, les écarts successifs sont de 83, 169, 313, 61, 273, 27, 130 et 7 jours : un rythme très irrégulier. La première commande n'a pas de précédente (valeur absente). Remarquez `PARTITION BY id_client` : sans lui, `LAG` comparerait la commande d'un client à celle du **client précédent** dans la table. Étendons maintenant le calcul à **tous** les clients, pour résumer ces écarts :
+Pour le client 2, les écarts successifs sont de 83, 169, 313, 61, 273, 27, 130 et 7 jours : un rythme très irrégulier. (`julianday` est une fonction de SQLite qui transforme une date en nombre de jours, ce qui permet de soustraire deux dates.) La première commande n'a pas de précédente (valeur absente). Remarquez `PARTITION BY id_client` : sans lui, `LAG` comparerait la commande d'un client à celle d'un **autre client**. Étendons maintenant le calcul à **tous** les clients, pour résumer ces écarts :
 
 ```sql
 WITH ecarts AS (
@@ -1189,13 +1192,13 @@ FROM ecarts
      31589     86.4      0.0   1014.0
 ```
 
-On dispose de **31 589 écarts**, d'une moyenne de **86,4 jours** (un client recommande en moyenne tous les trois mois), avec un minimum de 0 (deux commandes le même jour, que nous avons repérées en 3.2.5) et un maximum de plus de mille jours. `COUNT(jours)` ignore les valeurs absentes (la première commande de chaque client), ce qui est exactement ce qu'on veut.
+On dispose de **31 589 écarts**, d'une moyenne de **86,4 jours** (environ trois mois entre deux commandes), avec un minimum de 0 (deux commandes le même jour, que nous avons repérées en 3.2.5) et un maximum de plus de mille jours. `COUNT(jours)` ignore les valeurs absentes (la première commande de chaque client), ce qui est exactement ce qu'on veut. Une prudence : c'est une moyenne **sur les écarts**, non sur les clients ; ceux qui commandent souvent fournissent la plupart des écarts et tirent la moyenne vers le bas.
 
 ### 3.3.5 Cumuls, moyennes mobiles et cadres
 
 Quand on ajoute un `ORDER BY` à une fonction d'agrégation fenêtre, elle devient **cumulative** : `SUM(ca) OVER (ORDER BY mois)` additionne le mois courant et tous les précédents, c'est-à-dire le **cumul depuis le début**. Pour une **moyenne mobile**, on précise le **cadre** : `AVG(ca) OVER (ORDER BY mois ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)` moyenne la ligne courante et les deux précédentes, donc trois mois glissants. Enfin `SUM(ca) OVER ()`, sans rien dans la parenthèse, est le total général, utile pour calculer des parts.
 
-Voici ces quatre indicateurs pour le second semestre de 2025. Les fenêtres sont calculées sur **toute l'année**, le filtre sur le semestre n'intervient qu'à l'extérieur (le piège de la section 3.3.2) :
+Voici ces indicateurs pour le second semestre de 2025. Les fenêtres sont calculées sur **toute l'année**, le filtre sur le semestre n'intervient qu'à l'extérieur (le piège de la section 3.3.2) :
 
 ```sql
 WITH mensuel AS (
@@ -1210,6 +1213,7 @@ calc AS (
 SELECT mois, ROUND(ca) AS ca, ROUND(cumul) AS cumul,
        ROUND(moy3) AS moyenne_mobile_3_mois, ROUND(part, 1) AS part_annee_pct
 FROM calc WHERE mois >= '2025-07'
+ORDER BY mois
 ```
 <!--sortie-->
 ```text
@@ -1222,14 +1226,14 @@ FROM calc WHERE mois >= '2025-07'
 2025-12 183845.0 1324764.0               149267.0            13.9
 ```
 
-Le cumul de décembre (**1 324 764 €**) est le chiffre d'affaires de l'année 2025 : on retrouve exactement le total de la section 3.2.2. La moyenne mobile lisse les accidents : en août, le chiffre d'affaires chute à 89 898 €, mais la moyenne des trois derniers mois ne baisse que de 107 808 € à 102 683 €. Enfin, décembre représente à lui seul **13,9 %** de l'année. La figure présente ces résultats sur l'année entière.
+Le cumul de décembre (**1 324 764 \$**) est le chiffre d'affaires de l'année 2025 : on retrouve exactement le total de la section 3.2.2. La moyenne mobile lisse les accidents : en août, le chiffre d'affaires chute à 89 898 \$, mais la moyenne des trois derniers mois ne baisse que de 107 808 \$ à 102 683 \$. Enfin, décembre représente à lui seul **13,9 %** de l'année. La figure présente ces résultats sur l'année entière.
 
 
-![Chiffre d'affaires mensuel de 2025 avec sa moyenne mobile sur trois mois (à gauche) et cumul depuis janvier (à droite) : la moyenne mobile atténue le creux d'août ; le cumul finit à 1,32 million d'euros.](figures/ch03-fenetres.png)
+![Chiffre d'affaires mensuel de 2025 avec sa moyenne mobile sur trois mois (à gauche) et cumul depuis janvier (à droite) : la moyenne mobile atténue le creux d'août ; le cumul finit à 1,32 million de dollars.](figures/ch03-fenetres.png)
 
 > ⚠️ **Piège : les premières lignes d'une moyenne mobile.** Pour janvier, il n'y a pas deux mois précédents : la moyenne mobile sur trois mois s'appuie sur **une** seule valeur (puis deux en février). Les premiers points ne sont pas comparables aux suivants ; en pratique, on supprime ou l'on signale les mois incomplets.
 
-> 🧪 **Remarque : `ROWS` ou `RANGE` ?** Le cadre `ROWS` compte des **lignes** ; le cadre `RANGE` raisonne sur des **valeurs** (toutes les lignes dont la valeur de tri est égale à celle de la ligne courante forment un seul « pair »). Quand `ORDER BY` est présent et qu'aucun cadre n'est précisé, le cadre par défaut est `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` : les ex æquo sont cumulés **ensemble**, ce qui surprend. Pour un cumul, précisez `ROWS` dès que votre ordre peut contenir des ex æquo.
+> 🧪 **Remarque : `ROWS` ou `RANGE` ?** Le cadre `ROWS` compte des **lignes** ; le cadre `RANGE` raisonne sur des **valeurs** (toutes les lignes dont la valeur de tri est égale à celle de la ligne courante, ses « pairs » ou *peers*, entrent dans le cadre ou en sortent ensemble). Quand `ORDER BY` est présent et qu'aucun cadre n'est précisé, le cadre par défaut est `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` : les ex æquo sont cumulés **ensemble**, ce qui surprend. Pour un cumul, précisez `ROWS` dès que votre ordre peut contenir des ex æquo.
 
 ### 3.3.6 Découper en tranches et mesurer la concentration : NTILE
 
@@ -1267,7 +1271,7 @@ Les 3 875 clients actifs en 2025 sont répartis en dix tranches de 387 ou 388 cl
 
 ### 3.3.7 Les clients qui ne reviennent plus
 
-Un dernier exemple rassemble plusieurs idées. La gérante veut la liste des clients **dont la dernière commande date d'avant 2025** (donc inactifs depuis plus d'un an à la fin de 2025). La **dernière** commande de chaque client est celle de rang 1 quand on classe ses commandes de la plus récente à la plus ancienne :
+Un dernier exemple rassemble plusieurs idées. La gérante veut savoir combien de clients ont **passé leur dernière commande avant 2025** (donc inactifs depuis un an ou plus à la fin de 2025). La **dernière** commande de chaque client est celle de rang 1 quand on classe ses commandes de la plus récente à la plus ancienne :
 
 ```sql
 WITH derniere AS (
@@ -1284,7 +1288,7 @@ WHERE rn = 1 AND date_commande < '2025-01-01'
                           931
 ```
 
-**931 clients** n'ont plus commandé depuis la fin de 2024. Ce chiffre n'est pas nouveau : en 3.2.7, la requête `EXCEPT` des « clients perdus » (clients d'avant 2025 absents en 2025) renvoyait **931** aussi. **Deux méthodes très différentes, le même résultat** : une jointure ensembliste d'un côté, une fonction fenêtre de l'autre. C'est le meilleur des contrôles : quand deux écritures indépendantes s'accordent, la probabilité que les deux soient fausses de la même façon est faible. Prenez l'habitude de le faire pour les chiffres que vous livrez.
+**931 clients** n'ont plus commandé depuis la fin de 2024. Ce chiffre n'est pas nouveau : en 3.2.7, la requête `EXCEPT` des « clients perdus » (clients d'avant 2025 absents en 2025) renvoyait **931** aussi. **Deux méthodes très différentes, le même résultat** : une opération ensembliste d'un côté, une fonction fenêtre de l'autre. C'est le meilleur des contrôles : quand deux écritures indépendantes s'accordent, la probabilité que les deux soient fausses de la même façon est faible. Prenez l'habitude de le faire pour les chiffres que vous livrez.
 
 > ✅ **À retenir.**
 > - Une fonction fenêtre calcule un résultat **sur un groupe de lignes** mais **conserve chaque ligne** ; `PARTITION BY` définit les groupes, `ORDER BY` l'ordre, le **cadre** les lignes voisines retenues.
@@ -1326,7 +1330,7 @@ SELECT (SELECT COUNT(*) FROM ca_client) AS nb_clients,
        3875   24886.0 1324764.0      1.88
 ```
 
-**La réponse :** parmi **3 875 clients actifs** en 2025, les dix meilleurs ont dépensé **24 886 €** sur un chiffre d'affaires total de **1 324 764 €**, soit **1,88 %**. Les dix premiers clients de la boutique ne pèsent donc même pas 2 % de l'activité. C'est une information utile pour la gérante : la boutique **ne dépend pas de quelques gros clients** (une perte de dix clients serait indolore), mais d'une large clientèle. Ce résultat est cohérent avec ce que nous avons vu en 3.3.6 : dix clients, c'est 0,26 % de la clientèle, loin du premier décile qui, lui, pèse 32,9 %. Regardons maintenant les dix clients eux-mêmes, en réutilisant la même CTE :
+**La réponse :** parmi **3 875 clients actifs** en 2025, les dix meilleurs ont dépensé **24 886 \$** sur un chiffre d'affaires total de **1 324 764 \$**, soit **1,88 %**. Les dix premiers clients de la boutique ne pèsent donc même pas 2 % de l'activité. C'est une information utile pour la gérante : la boutique **ne dépend pas de quelques gros clients** (une perte de dix clients serait indolore), mais d'une large clientèle. Ce résultat est cohérent avec ce que nous avons vu en 3.3.6 : dix clients, c'est 0,26 % de la clientèle, loin du premier décile qui, lui, pèse 32,9 %. Regardons maintenant les dix clients eux-mêmes, en réutilisant la même CTE :
 
 ```sql
 WITH ca_client AS (
@@ -1355,9 +1359,9 @@ LIMIT 10
       5095  2065.63      0.16
 ```
 
-Le meilleur client (le numéro 1360) a dépensé 3 382 € en 2025, soit 0,26 % du chiffre d'affaires ; le dixième, 2 066 €. L'écart entre le premier et le dixième est modeste : il n'y a **pas de « super-client »** dans cette clientèle. On notera une propriété de la CTE : dans la première requête, `ca_client` est utilisée **quatre fois** (dans `top10`, puis dans trois sous-requêtes du `SELECT` final), alors qu'on ne l'a écrite qu'une fois. Avec des sous-requêtes imbriquées, il aurait fallu copier quatre fois le même texte.
+Le meilleur client (le numéro 1360) a dépensé 3 382 \$ en 2025, soit 0,26 % du chiffre d'affaires ; le dixième, 2 066 \$. L'écart entre le premier et le dixième est modeste : il n'y a **pas de « super-client »** dans cette clientèle. On notera une propriété de la CTE : dans la première requête, `ca_client` est utilisée **quatre fois** (dans `top10`, puis dans trois sous-requêtes du `SELECT` final), alors qu'on ne l'a écrite qu'une fois. Avec des sous-requêtes imbriquées, il aurait fallu recopier sans cesse le même texte (cinq fois ici, puisque `top10` est elle-même utilisée deux fois).
 
-> 💡 **Intuition.** Une CTE n'est ni plus rapide ni plus lente qu'une sous-requête : c'est **la même requête, mieux écrite**. Son seul rôle est de rendre la lecture linéaire, étape après étape, et de **donner un nom à chaque idée** (`ca_client`, `top10`). Une requête que l'on comprend est une requête que l'on peut vérifier.
+> 💡 **Intuition.** En principe, une CTE n'est ni plus rapide ni plus lente qu'une sous-requête : c'est **la même requête, mieux écrite**. Son rôle est de rendre la lecture linéaire, étape après étape, et de **donner un nom à chaque idée** (`ca_client`, `top10`). Une requête que l'on comprend est une requête que l'on peut vérifier.
 
 ### 3.4.2 Vérifier par un autre outil
 
@@ -1374,7 +1378,7 @@ print(len(ca), round(ca.head(10).sum()), round(ca.sum()), round(100 * ca.head(10
 3875 24886 1324764 1.88
 ```
 
-pandas renvoie **3 875 clients, 24 886 €, 1 324 764 € et 1,88 %** : exactement les mêmes chiffres. Le résultat vient donc de deux implémentations indépendantes (un moteur SQL, une bibliothèque Python), et la jointure n'a ni perdu ni dupliqué de lignes. Dans le chapitre 2, vous retrouverez le même chiffre d'affaires par un tableau croisé dynamique ; l'idée est la même : **un chiffre important se calcule au moins deux fois, par deux chemins**.
+pandas renvoie **3 875 clients, 24 886 \$, 1 324 764 \$ et 1,88 %** : exactement les mêmes chiffres. Le résultat vient donc de deux implémentations indépendantes (un moteur SQL, une bibliothèque Python), et la jointure n'a ni perdu ni dupliqué de lignes. Au chapitre 2, vous avez obtenu le même chiffre d'affaires par un tableau croisé dynamique ; l'idée est la même : **un chiffre important se calcule au moins deux fois, par deux chemins**.
 
 ### 3.4.3 Enchaîner plusieurs étapes : le taux de retour
 
@@ -1402,14 +1406,14 @@ ORDER BY taux_retour_pct DESC
 Boutique      12611         419              3.3    18456.0
 ```
 
-Les retours se concentrent sur le **site** : 8,8 % des lignes y sont retournées, contre 6,9 % pour les réseaux et seulement **3,3 % en boutique**, et le site rembourse près de **56 600 €** contre 18 500 € en boutique. Plusieurs choix de construction méritent d'être soulignés, car ils illustrent des idées du chapitre :
+Les retours se concentrent sur le **site** : 8,8 % des lignes y sont retournées, contre 6,9 % pour les réseaux et seulement **3,3 % en boutique**, et le site rembourse près de **56 600 \$** contre 18 500 \$ en boutique. Plusieurs choix de construction méritent d'être soulignés, car ils illustrent des idées du chapitre :
 
-- La CTE `retournees` **agrège avant de joindre** : on ramène la table des retours au grain « une ligne par ligne vendue » (`GROUP BY id_ligne`). Si une ligne avait fait l'objet de deux retours, la jointure aurait sinon dupliqué la ligne vendue, et les montants avec elle (le piège de la section 3.2.6).
+- La CTE `retournees` **agrège avant de joindre** : on ramène la table des retours au grain « une ligne par ligne vendue » (`GROUP BY id_ligne`). Sinon, si une ligne avait été retournée en deux fois, la jointure aurait dupliqué la ligne vendue, et les montants avec elle (le piège de la section 3.2.6).
 - La jointure est une jointure **à gauche** : sans elle, les lignes sans retour disparaîtraient et le taux serait de 100 %.
 - `COUNT(r.id_ligne)` compte les retours **réels** (les absences ne comptent pas), alors que `COUNT(*)` compte toutes les lignes vendues : le rapport des deux est le taux de retour.
 - `COALESCE(SUM(r.rembourse), 0)` remplace par zéro la somme d'un groupe sans aucun retour.
 
-Ce tableau déclenche une vraie discussion de gestion : le site vend plus, mais **il rend près de trois fois plus que la boutique**. Faut-il revoir les fiches produits, les tailles, les délais de livraison ? Les motifs de retour (table `retours`) permettront d'aller plus loin ; c'est l'objet d'une application du cahier.
+Ce tableau déclenche une vraie discussion de gestion : le site vend plus, mais **son taux de retour est près de trois fois celui de la boutique**. Faut-il revoir les fiches produits, les dimensions annoncées, les délais de livraison ? Les motifs de retour (table `retours`) permettront d'aller plus loin ; c'est l'objet d'une application du cahier.
 
 ### 3.4.4 Une méthode pour construire une requête complexe
 
@@ -1441,7 +1445,7 @@ FROM par_canal
         100.38                100.39
 ```
 
-Le **panier moyen global** vaut 100,38 € ; la **moyenne des trois paniers moyens de canal** vaut 100,39 €. L'écart est minuscule parce que les trois canaux ont des paniers presque identiques (autour de 100 €) ; il serait considérable si un petit groupe avait un panier très différent. La règle ne change pas pour autant : **on agrège toujours à partir du détail**, jamais à partir de résumés. Remarquez aussi le grain de `par_commande` : **une ligne par commande**, ce qui fait que le panier moyen est bien une moyenne **par commande** et non par ligne (la confusion de 3.1.6).
+Le **panier moyen global** vaut 100,38 \$ ; la **moyenne des trois paniers moyens de canal** vaut 100,39 \$. L'écart est minuscule parce que les trois canaux ont des paniers presque identiques (autour de 100 \$) ; il serait considérable si un petit groupe avait un panier très différent. La règle ne change pas pour autant : **on agrège toujours à partir du détail**, jamais à partir de résumés. Remarquez aussi le grain de `par_commande` : **une ligne par commande**, ce qui fait que le panier moyen est bien une moyenne **par commande** et non par ligne (la confusion de 3.1.6).
 
 ### 3.4.5 CTE récursives : fabriquer un calendrier
 
@@ -1456,6 +1460,7 @@ reseaux AS (
   SELECT date_commande AS j, COUNT(*) AS nb FROM commandes WHERE canal = 'Réseaux' GROUP BY date_commande)
 SELECT jours.j, COALESCE(reseaux.nb, 0) AS commandes_reseaux
 FROM jours LEFT JOIN reseaux ON reseaux.j = jours.j
+ORDER BY jours.j
 ```
 <!--sortie-->
 ```text
@@ -1472,7 +1477,7 @@ FROM jours LEFT JOIN reseaux ON reseaux.j = jours.j
 2025-01-10                  5
 ```
 
-La première ligne de `jours` est le 1er janvier ; à chaque tour, la partie récursive ajoute le jour suivant, tant que la date reste inférieure au 10 janvier. En joignant ce calendrier **à gauche** avec les commandes des réseaux sociaux, on obtient une ligne par jour, y compris les jours sans commande (0). Étendu à l'année entière, le même calendrier révèle :
+La première ligne de `jours` est le 1er janvier ; à chaque tour, la partie récursive ajoute le jour suivant, tant que la date reste inférieure au 10 janvier. En joignant ce calendrier **à gauche** avec les commandes des réseaux sociaux, on obtient une ligne par jour, et un jour sans commande apparaîtrait avec un 0 (il n'y en a pas dans ces dix jours). Étendu à l'année entière, le même calendrier révèle :
 
 ```sql
 WITH RECURSIVE jours(j) AS (
@@ -1487,9 +1492,9 @@ FROM jours LEFT JOIN reseaux ON reseaux.j = jours.j
          365                   13
 ```
 
-**13 jours sur 365** n'ont enregistré aucune commande par les réseaux sociaux en 2025. Sans calendrier, ces jours n'existeraient tout simplement pas dans le résultat d'un `GROUP BY` : une moyenne par jour calculée sur les seuls jours « présents » serait **trop haute**. C'est l'une des erreurs les plus fréquentes dans les analyses de séries temporelles : les zéros qui manquent.
+**13 jours sur 365** n'ont enregistré aucune commande par les réseaux sociaux en 2025. (`SUM(condition)` compte les lignes où la condition est vraie, dans SQLite et dans MySQL ; ailleurs, écrivez `SUM(CASE WHEN … THEN 1 ELSE 0 END)`.) Sans calendrier, ces jours n'existeraient tout simplement pas dans le résultat d'un `GROUP BY` : une moyenne par jour calculée sur les seuls jours « présents » serait **trop haute**. C'est l'une des erreurs les plus fréquentes dans les analyses de séries temporelles : les zéros qui manquent.
 
-Les CTE récursives servent aussi à parcourir des **hiérarchies** (un organigramme où chaque ligne désigne son chef, des catégories à plusieurs niveaux). La ligne de départ est la **racine** (la personne sans chef) ; à chaque tour, la partie récursive ajoute les personnes dont le chef vient d'être trouvé, en incrémentant un compteur de niveau. Le cahier propose de l'écrire sur une équipe de six personnes (exercice 3.12). Une récursion s'arrête quand la partie récursive ne produit plus de ligne nouvelle ; **si l'on oublie la condition d'arrêt, la requête tourne indéfiniment**, ce qui fait de la CTE récursive l'un des rares endroits où le SQL peut « geler » votre session.
+Les CTE récursives servent aussi à parcourir des **hiérarchies** (un organigramme où chaque ligne désigne son chef, des catégories à plusieurs niveaux). La ligne de départ est la **racine** (la personne sans chef) ; à chaque tour, la partie récursive ajoute les personnes dont le chef vient d'être trouvé, en incrémentant un compteur de niveau. Le cahier propose de l'écrire sur une équipe de six personnes (exercice 3.12). Une récursion s'arrête quand la partie récursive ne produit plus de ligne nouvelle ; **si l'on oublie la condition d'arrêt, la requête peut tourner indéfiniment**, ce qui fait de la CTE récursive l'un des rares endroits où le SQL peut « geler » votre session. Certains systèmes fixent une limite : par défaut, SQL Server s'arrête avec une erreur après 100 tours et MySQL après 1 000, si bien qu'un calendrier de 365 jours oblige à relever la limite dans SQL Server (`OPTION (MAXRECURSION 366)`).
 
 ### 3.4.6 Écrire des requêtes que l'on relit
 
@@ -1502,12 +1507,12 @@ Une requête est lue bien plus souvent qu'elle n'est écrite : par vous dans six
 - **Garder les requêtes sous contrôle de version** (Git) à côté des résultats : c'est ce qui rend l'analyse reproductible.
 - **Éviter `SELECT *`** et les nombres « magiques » (un taux de TVA, une date) répétés dans la requête : mettez-les dans une CTE `parametres` ou dans un commentaire.
 
-> ⚠️ **Piège : une CTE n'est pas un cache.** Selon la base, une CTE référencée plusieurs fois peut être **recalculée** à chaque référence (c'est le cas de `ca_client` dans la première requête de cette section). Si une étape est coûteuse et utilisée plusieurs fois, on peut la matérialiser dans une table temporaire. Pour l'analyste, la règle pratique est de **mesurer** avant de s'inquiéter : sur les volumes de la boutique, rien de tout cela ne se voit ; sur des centaines de millions de lignes, cela se voit tout de suite (la section 3.5 donne les outils).
+> ⚠️ **Piège : une CTE n'est pas toujours un cache.** Selon la base, une CTE référencée plusieurs fois peut être **recalculée** à chaque référence (c'est ce que fait SQL Server) ou calculée une fois et gardée le temps de la requête (c'est ce que font les versions récentes de SQLite et de PostgreSQL, comme pour `ca_client` dans la première requête de cette section). Si une étape est coûteuse et utilisée plusieurs fois, on peut la stocker dans une table temporaire. Pour l'analyste, la règle pratique est de **mesurer** avant de s'inquiéter : sur les volumes de la boutique, rien de tout cela ne se voit ; sur des centaines de millions de lignes, cela se voit tout de suite (la section 3.5 donne les outils).
 
 > ✅ **À retenir.**
 > - Une **CTE** (`WITH nom AS (…)`) donne un nom à une étape ; on enchaîne les étapes de haut en bas, chacune pouvant utiliser les précédentes.
 > - Pour une requête complexe : **question → grain du résultat → tables sources → jointures une à une → filtres et agrégats → vérification**.
-> - **Un chiffre important se vérifie par un second outil** : ici, SQL et pandas donnent 24 886 € pour les dix meilleurs clients, soit 1,88 % de 1 324 764 €.
+> - **Un chiffre important se vérifie par un second outil** : ici, SQL et pandas donnent 24 886 \$ pour les dix meilleurs clients, soit 1,88 % de 1 324 764 \$.
 > - Une **CTE récursive** fabrique un calendrier (pour ne pas oublier les jours vides) ou parcourt une hiérarchie.
 > - Agrégez toujours **depuis le détail** ; commentez, nommez, testez étape par étape.
 
@@ -1536,9 +1541,9 @@ WHERE prix_vente > (SELECT AVG(prix_vente) FROM produits)
                                   47       35.88
 ```
 
-La sous-requête `(SELECT AVG(prix_vente) FROM produits)` est évaluée une fois et remplacée par son résultat : **47 produits sur 120** dépassent le prix moyen de 35,88 €. On ne pourrait pas écrire `WHERE prix_vente > AVG(prix_vente)` : un agrégat n'est pas autorisé dans le `WHERE` (l'ordre d'exécution de la section 3.1.7).
+La sous-requête `(SELECT AVG(prix_vente) FROM produits)` est évaluée une fois et remplacée par son résultat : **47 produits sur 120** dépassent le prix moyen de 35,88 \$. On ne pourrait pas écrire `WHERE prix_vente > AVG(prix_vente)` : un agrégat n'est pas autorisé dans le `WHERE` (l'ordre d'exécution de la section 3.1.7).
 
-**Une liste de valeurs** (sous-requête de liste), avec `IN`. Combien de produits ont donné lieu à au moins un retour de plus de 100 € ?
+**Une liste de valeurs** (sous-requête de liste), avec `IN`. Combien de produits ont donné lieu à au moins un retour de plus de 100 \$ ?
 
 ```sql
 SELECT COUNT(*) AS produits_concernes
@@ -1553,7 +1558,7 @@ WHERE id_produit IN (SELECT l.id_produit
                  55
 ```
 
-La sous-requête renvoie la liste des identifiants de produits concernés, et la requête extérieure ne garde que ces produits : **55 produits** (près de la moitié du catalogue) ont déjà fait l'objet d'un remboursement de plus de 100 €, ce qui invite à regarder de près les articles chers.
+La sous-requête renvoie la liste des identifiants de produits concernés, et la requête extérieure ne garde que ces produits : **55 produits** (près de la moitié du catalogue) ont déjà fait l'objet d'un remboursement de plus de 100 \$, ce qui invite à regarder de près les articles chers.
 
 **Une sous-requête corrélée** est une sous-requête qui **dépend de la ligne courante** de la requête extérieure : elle est « réévaluée » pour chaque ligne. Elle sert aux comparaisons avec le groupe de la ligne. Quel est, dans chaque catégorie, le produit le plus cher ?
 
@@ -1574,7 +1579,7 @@ Décoration   Horloge nordique        96.9
  Papeterie        Trousse mat        21.9
 ```
 
-Pour chaque produit `p`, la sous-requête cherche le prix maximal des produits `q` **de la même catégorie** (`q.categorie = p.categorie`), et la condition ne garde que les produits qui atteignent ce maximum. Le résultat compte six lignes, une par catégorie, du transat à 152,90 € pour le jardin à la trousse à 21,90 € pour la papeterie. Cette écriture est correcte, mais un **classement avec fonction fenêtre** (section 3.3.3) fait la même chose plus lisiblement et, sur de gros volumes, bien plus vite : les sous-requêtes corrélées sont des **candidates à la réécriture**.
+Pour chaque produit `p`, la sous-requête cherche le prix maximal des produits `q` **de la même catégorie** (`q.categorie = p.categorie`), et la condition ne garde que les produits qui atteignent ce maximum. Le résultat compte six lignes, une par catégorie, du transat à 152,90 \$ pour le jardin à la trousse à 21,90 \$ pour la papeterie. Cette écriture est correcte, mais un **classement avec fonction fenêtre** (section 3.3.3) fait la même chose plus lisiblement et, sur de gros volumes, souvent bien plus vite : les sous-requêtes corrélées sont des **candidates à la réécriture**.
 
 Enfin, `EXISTS (sous-requête)` ne demande pas **quoi**, seulement **s'il existe** au moins une ligne. C'est la forme préférée pour les tests de présence : elle s'arrête à la première correspondance trouvée. Combien de clients ont déjà fait au moins un retour ?
 
@@ -1593,15 +1598,15 @@ WHERE EXISTS (SELECT 1
                 2443
 ```
 
-**2 443 clients** (sur 6 000) ont déjà renvoyé un article : un client sur quatre environ, une proportion qui pèsera sur la politique de reprise. Le `SELECT 1` de la sous-requête n'a pas d'importance : seule compte l'existence d'une ligne. `NOT EXISTS` en est le contraire, et c'est une anti-jointure (section 3.2.3).
+**2 443 clients** (sur 6 000) ont déjà renvoyé un article : environ deux clients sur cinq, et même un sur deux parmi les 4 806 qui ont commandé au moins une fois. Cette proportion pèsera sur la politique de reprise. Le `SELECT 1` de la sous-requête n'a pas d'importance : seule compte l'existence d'une ligne. `NOT EXISTS` en est le contraire, et c'est une anti-jointure (section 3.2.3).
 
-> ⚠️ **Piège : `NOT IN` et les valeurs absentes.** `x NOT IN (liste)` renvoie un résultat **inconnu** dès que la liste contient une valeur absente (`NULL`), et donc **aucune ligne**. La même requête écrite avec `NOT EXISTS` ne souffre pas de ce défaut. Dans le doute, préférez `NOT EXISTS`.
+> ⚠️ **Piège : `NOT IN` et les valeurs absentes.** Dès que la liste contient une valeur absente (`NULL`), `x NOT IN (liste)` n'est jamais vrai (son résultat est faux ou **inconnu**), et la requête ne renvoie donc **aucune ligne**. La même requête écrite avec `NOT EXISTS` ne souffre pas de ce défaut. Dans le doute, préférez `NOT EXISTS`.
 
 ### 3.5.2 Index et plans d'exécution
 
 Quand on demande à la base les commandes d'un client, elle peut lire la table **ligne par ligne** jusqu'à la fin (un **balayage complet**, *full scan*), ou consulter un **index**, comme le fait un lecteur qui cherche un mot dans l'index d'un livre au lieu de relire tout l'ouvrage. Un index est une structure triée, maintenue par la base, qui permet de **retrouver des lignes sans tout lire**. En contrepartie, il occupe de la place et ralentit un peu les écritures, puisqu'il faut le mettre à jour.
 
-La base propose d'**expliquer** le plan qu'elle a choisi : `EXPLAIN QUERY PLAN` en SQLite, `EXPLAIN` ailleurs. Le mot `SCAN` signale une lecture complète, `SEARCH` une recherche par index. Écrivons une petite fonction qui renvoie le plan d'une requête, et interrogeons trois requêtes :
+La base propose d'**expliquer** le plan qu'elle a choisi : `EXPLAIN QUERY PLAN` en SQLite, `EXPLAIN` dans PostgreSQL et MySQL. Le mot `SCAN` signale une lecture complète, `SEARCH` une recherche par index. Écrivons une petite fonction qui renvoie le plan d'une requête, et examinons quatre requêtes :
 
 ```python
 def plan(requete):
@@ -1620,7 +1625,7 @@ print(plan("SELECT COUNT(*) FROM commandes WHERE date_commande >= '2025-01-01' A
 ['SEARCH commandes USING COVERING INDEX idx_cmd_date (date_commande>? AND date_commande<?)']
 ```
 
-Les quatre plans sont instructifs. Aucun index n'existe sur `canal` : la première requête fait un **balayage complet** de `commandes`. La deuxième utilise l'index de `id_client` (`SEARCH … USING INDEX`). La troisième et la quatrième portent sur la date, qui est indexée, **mais pas de la même façon** : quand on applique une **fonction** à la colonne (`strftime('%Y', date_commande)`), la base ne peut plus se servir de l'ordre de l'index et doit le **parcourir en entier** (`SCAN`) ; quand on exprime la même condition par un **intervalle** (`>= … AND < …`), elle fait une **recherche** directe (`SEARCH`). Les deux écritures donnent le même résultat, mais **pas le même effort**. Créons maintenant un index sur `canal` pour voir le plan changer :
+Les quatre plans sont instructifs. Aucun index n'existe sur `canal` : la première requête fait un **balayage complet** de `commandes`. La deuxième utilise l'index de `id_client` (`SEARCH … INDEX` ; le mot `COVERING` signifie que l'index suffit à lui seul, sans lire la table). La troisième et la quatrième portent sur la date, qui est indexée, **mais pas de la même façon** : quand on applique une **fonction** à la colonne (`strftime('%Y', date_commande)`), la base ne peut plus se servir de l'ordre de l'index et doit le **parcourir en entier** (`SCAN`) ; quand on exprime la même condition par un **intervalle** (`>= … AND < …`), elle fait une **recherche** directe (`SEARCH`). Les deux écritures donnent le même résultat, mais **pas le même effort**. Créons maintenant un index sur `canal` pour voir le plan changer :
 
 ```python
 con.execute("CREATE INDEX idx_cmd_canal ON commandes(canal)")
@@ -1631,7 +1636,7 @@ print(plan("SELECT COUNT(*) FROM commandes WHERE canal = 'Site'"))
 ['SEARCH commandes USING COVERING INDEX idx_cmd_canal (canal=?)']
 ```
 
-Le plan passe de `SCAN` à `SEARCH … USING COVERING INDEX idx_cmd_canal (canal=?)`. Un index n'est pourtant **pas toujours utile** : ici, la colonne ne contient que trois valeurs, et un index ne rend de grands services que si la condition **isole peu de lignes** (on dit qu'elle est *sélective*). Chercher les commandes d'un seul client sur 6 000 (sélectif) en profite largement ; chercher « toutes celles du site » (42 % de la table) beaucoup moins.
+Le plan passe de `SCAN` à `SEARCH`, par le nouvel index `idx_cmd_canal`. Un index n'est pourtant **pas toujours utile** : ici, la colonne ne contient que trois valeurs, et un index ne rend de grands services que si la condition **isole peu de lignes** (on dit qu'elle est *sélective*). Chercher les commandes d'un seul client sur 6 000 (sélectif) en profite largement ; chercher « toutes celles du site » (42 % de la table) beaucoup moins.
 
 ### 3.5.3 Quelques règles d'optimisation
 
@@ -1641,7 +1646,7 @@ Sur les volumes de la boutique, toutes les requêtes de ce chapitre répondent i
 - **Ne sélectionner que les colonnes utiles** : éviter `SELECT *`, qui transporte des colonnes inutiles et empêche certains accès rapides par index.
 - **Ne pas appliquer de fonction à une colonne indexée** dans un `WHERE` (le plan de 3.5.2) : exprimer la condition sur la colonne brute.
 - **Agréger avant de joindre** quand on le peut : c'est plus rapide **et** cela évite la multiplication des lignes (section 3.2.6).
-- **Éviter `LIKE '%mot'`** (joker en tête) : aucun index ne sait chercher « se termine par ». `LIKE 'mot%'` est, lui, efficace.
+- **Éviter `LIKE '%mot'`** (joker en tête) : un index ordinaire ne sait pas chercher « se termine par ». `LIKE 'mot%'`, lui, peut s'en servir, selon la base et ses réglages (par défaut, SQLite ne le fait pas : voir l'application 3.9 du cahier).
 - **Lire le plan** avant d'accuser la base : un `SCAN` sur une grosse table dans une requête lente indique souvent l'index manquant.
 
 > 🧭 **En pratique.** Un analyste ne crée pas, en général, les index d'une base de production : c'est le rôle de l'équipe qui la gère. Savoir **lire un plan** vous permet en revanche de lui faire une demande précise (« la requête X lit toute la table `commandes` ; un index sur `canal, date_commande` l'accélérerait »), ce que les administrateurs de bases apprécient.
@@ -1676,9 +1681,9 @@ Boutique 560974.0     2731
  Réseaux 146074.0     1139
 ```
 
-Le **site** réalise 617 715 € de chiffre d'affaires en 2025, devant la **boutique** (560 974 €) et les **réseaux** (146 074 €) ; les trois montants totalisent 1 324 763 €, soit les 1 324 764 € de la section 3.3 à l'arrondi près. Les nombres de clients (2 844, 2 731 et 1 139) **ne s'additionnent pas** : un même client peut acheter par plusieurs canaux, et `COUNT(DISTINCT id_client)` ne compte chacun qu'une fois **par canal**. L'intérêt de la vue est **organisationnel** : si l'on décide demain d'exclure les commandes de test, on corrige **la vue**, et tous les rapports sont corrigés d'un coup. Dans certaines bases (PostgreSQL, Oracle), une **vue matérialisée** stocke le résultat et le rafraîchit à la demande : on gagne en vitesse, on perd en fraîcheur.
+Le **site** réalise 617 715 \$ de chiffre d'affaires en 2025, devant la **boutique** (560 974 \$) et les **réseaux** (146 074 \$) ; les trois montants totalisent 1 324 763 \$, soit les 1 324 764 \$ de la section 3.3 à l'arrondi près. Les nombres de clients (2 844, 2 731 et 1 139) **ne s'additionnent pas** : un même client peut acheter par plusieurs canaux, et `COUNT(DISTINCT id_client)` ne compte chacun qu'une fois **par canal**. L'intérêt de la vue est **organisationnel** : si l'on décide demain d'exclure les commandes de test, on corrige **la vue**, et tous les rapports sont corrigés d'un coup. Dans certaines bases (PostgreSQL, Oracle), une **vue matérialisée** stocke le résultat et le rafraîchit à la demande : on gagne en vitesse, on perd en fraîcheur.
 
-> ⚠️ **Piège : une vue fige un grain.** `v_ventes` a le grain « une ligne de commande » : calculer un nombre de commandes dessus exige `COUNT(DISTINCT id_commande)`, comme dans l'exemple (`COUNT(DISTINCT id_client)` pour les clients). Documentez le grain de chaque vue en commentaire.
+> ⚠️ **Piège : une vue fige un grain.** `v_ventes` a le grain « une ligne de commande » : calculer un nombre de commandes dessus exige `COUNT(DISTINCT id_commande)`, de même que l'exemple compte les clients avec `COUNT(DISTINCT id_client)`. Documentez le grain de chaque vue en commentaire.
 
 ### 3.5.5 Transactions : tout ou rien
 
@@ -1753,7 +1758,7 @@ collé dans le texte : 36395
 paramètre           : 0
 ```
 
-La saisie piégée transforme la condition en `canal = 'Site' OR '1'='1'`, **toujours vraie** : la requête renvoie **toutes** les commandes (36 395), alors que le canal demandé n'existe pas. Avec un **paramètre** (`?`), la base traite la saisie comme une **valeur** et non comme du SQL, et renvoie 0 ligne, ce qui est la bonne réponse. La règle est absolue : **ne jamais assembler une requête par concaténation avec une donnée extérieure** ; utiliser des requêtes paramétrées. Dans le même esprit, on donne à un analyste un compte en **lecture seule** et limité aux tables dont il a besoin (principe du moindre privilège) : une erreur de frappe ne doit pas pouvoir effacer une table.
+La saisie piégée transforme la condition en `canal = 'Site' OR '1'='1'`, **toujours vraie** : la requête compte **toutes** les commandes (36 395), alors que le canal demandé n'existe pas. Avec un **paramètre** (`?`), la base traite la saisie comme une **valeur** et non comme du SQL, et trouve 0 commande, ce qui est la bonne réponse. La règle est absolue : **ne jamais assembler une requête par concaténation avec une donnée extérieure** ; utiliser des requêtes paramétrées. Dans le même esprit, on donne à un analyste un compte en **lecture seule** et limité aux tables dont il a besoin (principe du moindre privilège) : une erreur de frappe ne doit pas pouvoir effacer une table.
 
 
 > ✅ **À retenir.**
@@ -1773,14 +1778,14 @@ La saisie piégée transforme la condition en `canal = 'Site' OR '1'='1'`, **tou
 
 ### 3.6.1 Un standard, plusieurs dialectes
 
-Le langage SQL est normalisé par l'ISO depuis 1986, et la norme s'est enrichie par étapes (jointures explicites, requêtes récursives, fonctions fenêtres, types temporels…). En pratique, chaque système suit la norme **à sa façon** : il ne l'implémente jamais en entier, et il ajoute ses propres fonctions. Ce que vous avez appris dans ce chapitre (`SELECT … FROM … WHERE … GROUP BY`, les jointures, `CASE`, `COALESCE`, les fonctions fenêtres, les CTE) fonctionne, **à quelques détails près**, dans les quatre systèmes ; c'est tout ce qui touche aux **dates**, au **texte**, à la **limitation des lignes** et aux **types** qui diffère.
+Le langage SQL est normalisé depuis 1986 (par l'ANSI, puis par l'ISO en 1987), et la norme s'est enrichie par étapes (jointures explicites, requêtes récursives, fonctions fenêtres, types temporels…). En pratique, chaque système suit la norme **à sa façon** : il ne l'implémente jamais en entier, et il ajoute ses propres fonctions. Ce que vous avez appris dans ce chapitre (`SELECT … FROM … WHERE … GROUP BY`, les jointures, `CASE`, `COALESCE`, les fonctions fenêtres, les CTE) fonctionne, **à quelques détails près**, dans les quatre systèmes ; ce qui diffère, c'est surtout tout ce qui touche aux **dates**, au **texte**, à la **limitation des lignes** et aux **types**.
 
 | Système | Où on le rencontre | Particularités à connaître |
-|---|---|---|
+|----------|----------------|------------------------------|
 | **PostgreSQL** | base libre, très répandue pour l'analyse et les entrepôts | proche de la norme ; types riches (dates, tableaux, JSON) ; `ILIKE` ; `DISTINCT ON` ; `GENERATE_SERIES` |
-| **MySQL** (et MariaDB) | sites web, applications | fonctions fenêtres et CTE seulement depuis la version 8 ; pas de `FULL JOIN` ; comportements historiquement permissifs |
+| **MySQL** (et MariaDB) | sites web, applications | fonctions fenêtres et CTE seulement depuis la version 8 (10.2 pour MariaDB) ; pas de `FULL JOIN` ; comportements historiquement permissifs |
 | **SQL Server** | entreprises utilisant l'écosystème Microsoft | dialecte **T-SQL** : `TOP n`, crochets pour les noms, `+` pour concaténer, `GETDATE()`, `DATEADD` |
-| **Oracle** | grandes entreprises, banques, assurances | `FETCH FIRST`, table fictive `DUAL`, `NVL`, `SYSDATE` ; une chaîne vide y est traitée comme `NULL` |
+| **Oracle** | grandes entreprises, banques, assurances | `FETCH FIRST`, table fictive `DUAL` (facultative depuis 23ai), `NVL`, `SYSDATE` ; une chaîne vide y est traitée comme `NULL` |
 | **SQLite** | applications embarquées, fichiers de travail (ce chapitre) | typage souple ; pas de procédures stockées ; une seule écriture à la fois |
 
 ### 3.6.2 La table de correspondance
@@ -1788,21 +1793,24 @@ Le langage SQL est normalisé par l'ISO depuis 1986, et la norme s'est enrichie 
 Voici les différences que l'analyste rencontre le plus souvent, une ligne par besoin. Elles sont données **de mémoire, à vérifier** pour votre version.
 
 | Besoin | SQLite | PostgreSQL | MySQL | SQL Server | Oracle |
-|---|---|---|---|---|---|
+|------------|----------------|----------------------|-----------------|------------------|----------------|
 | Limiter à n lignes | `LIMIT n` | `LIMIT n` | `LIMIT n` | `SELECT TOP n …` | `FETCH FIRST n ROWS ONLY` |
-| Concaténer du texte | `a \|\| b` | `a \|\| b` | `CONCAT(a, b)` | `a + b` ou `CONCAT` | `a \|\| b` |
+| Concaténer du texte | `a \|\| b` | `a \|\| b` | `CONCAT(a, b)` | `a + b` ou `CONCAT` (`\|\|` depuis 2025) | `a \|\| b` |
 | Date du jour | `date('now')` | `CURRENT_DATE` | `CURDATE()` | `CAST(GETDATE() AS date)` | `TRUNC(SYSDATE)` |
-| Année d'une date | `strftime('%Y', d)` | `EXTRACT(YEAR FROM d)` | `YEAR(d)` | `YEAR(d)` | `EXTRACT(YEAR FROM d)` |
-| Premier jour du mois | `strftime('%Y-%m-01', d)` | `DATE_TRUNC('month', d)` | `DATE_FORMAT(d, '%Y-%m-01')` | `DATEFROMPARTS(YEAR(d), MONTH(d), 1)` | `TRUNC(d, 'MM')` |
+| Année d'une date | `strftime('%Y', d)` (texte) | `EXTRACT(YEAR FROM d)` | `YEAR(d)` | `YEAR(d)` | `EXTRACT(YEAR FROM d)` |
+| Premier jour du mois | `strftime('%Y-%m-01', d)` | `DATE_TRUNC('month', d)` | `DATE_FORMAT(d, '%Y-%m-01')` | `DATETRUNC(month, d)` (depuis 2022) | `TRUNC(d, 'MM')` |
 | Ajouter 7 jours | `date(d, '+7 day')` | `d + INTERVAL '7 days'` | `DATE_ADD(d, INTERVAL 7 DAY)` | `DATEADD(day, 7, d)` | `d + 7` |
-| Texte sans casse | `LIKE` (insensible pour l'ASCII) | `ILIKE` | `LIKE` (selon le jeu de caractères) | `LIKE` (selon la collation) | `LIKE` (sensible) |
+| Texte sans casse | `LIKE` (insensible pour l'ASCII) | `ILIKE` | `LIKE` (par défaut ; selon la collation) | `LIKE` (selon la collation) | `LOWER(a) LIKE …` (`LIKE` est sensible à la casse) |
 | Nom entre guillemets | `"nom"` | `"nom"` | `` `nom` `` | `[nom]` ou `"nom"` | `"nom"` |
 | `7 / 2` | `3` | `3` | `3,5` | `3` | `3,5` |
 | `FULL JOIN` | oui (≥ 3.39) | oui | **non** | oui | oui |
-| Série de nombres ou de dates | CTE récursive | `GENERATE_SERIES` | CTE récursive | CTE récursive (ou `GENERATE_SERIES` récent) | `CONNECT BY LEVEL` |
-| Colonne non agrégée dans `GROUP BY` | tolérée | refusée | selon la configuration | refusée | refusée |
+| `JOIN … USING` | oui | oui | oui | **non** (écrire `ON`) | oui (sans alias devant la colonne) |
+| `EXCEPT` | oui | oui | oui (≥ 8.0.31) | oui | `MINUS` (`EXCEPT` depuis 21c) |
+| CTE récursive | `WITH RECURSIVE` | `WITH RECURSIVE` | `WITH RECURSIVE` | `WITH` seul | `WITH` seul |
+| Série de nombres ou de dates | CTE récursive | `GENERATE_SERIES` | CTE récursive | CTE récursive (`GENERATE_SERIES` depuis 2022, nombres seulement) | `CONNECT BY LEVEL` |
+| Colonne ni regroupée ni agrégée | tolérée | refusée (sauf si elle dépend d'une clé primaire déclarée) | refusée par défaut | refusée | refusée |
 
-Deux lignes méritent un commentaire. La **division entière** d'abord : le même `7 / 2` vaut 3 ou 3,5 selon le système, ce qui est exactement le piège de la section 3.1.9, avec une raison de plus de **forcer le type décimal** (`7 / 2.0`) pour être portable. Ensuite la **chaîne vide** d'Oracle, qui la traite comme `NULL` : `code_promo = ''` n'y a pas de sens, et la différence entre « vide » et « absent » que nous avons vue en 3.1.8 y disparaît.
+(La *collation* est le réglage qui décide de la façon dont une base compare et trie les textes.) Trois points méritent un commentaire. La **division entière** d'abord : le même `7 / 2` vaut 3 ou 3,5 selon le système, ce qui est exactement le piège de la section 3.1.9, avec une raison de plus de **forcer le type décimal** (`7 / 2.0`) pour être portable. Ensuite la **chaîne vide** d'Oracle, qui la traite comme `NULL` : `code_promo = ''` n'y est jamais vrai, et la différence entre « vide » et « absent » que nous avons vue en 3.1.8 y disparaît. Enfin, les **sous-requêtes dans le `FROM`** (sections 3.2.7 et 3.3.3) : SQLite et Oracle les acceptent sans nom, mais MySQL, SQL Server et PostgreSQL avant la version 16 exigent un alias après la parenthèse, `FROM (SELECT …) AS t`.
 
 ### 3.6.3 Les mêmes requêtes, ailleurs
 
@@ -1826,7 +1834,7 @@ SELECT DATE_TRUNC('month', date_commande) AS mois, COUNT(*) AS nb_commandes
 FROM commandes WHERE date_commande >= DATE '2025-07-01' GROUP BY 1 ORDER BY 1;
 ```
 
-Dans SQL Server, il faudrait remplacer `DATE_TRUNC` par `DATEFROMPARTS(YEAR(date_commande), MONTH(date_commande), 1)` et **répéter cette expression** dans le `GROUP BY` : ce système n'accepte pas l'alias à cet endroit, conséquence de l'ordre d'exécution étudié en 3.1.7 (l'alias n'existe pas encore à l'étape du regroupement) ; PostgreSQL et MySQL, eux, l'acceptent par tolérance. Enfin, une même logique de **jointure à gauche avec recherche d'absence** s'écrit identiquement dans les quatre systèmes : c'est le cœur portable du langage.
+Dans SQL Server, il faudrait remplacer `DATE_TRUNC` par `DATEFROMPARTS(YEAR(date_commande), MONTH(date_commande), 1)` (ou, depuis la version 2022, par `DATETRUNC(month, date_commande)`) et **répéter cette expression** dans le `GROUP BY` : ce système n'accepte pas l'alias à cet endroit, conséquence de l'ordre d'exécution étudié en 3.1.7 (l'alias n'existe pas encore à l'étape du regroupement) ; PostgreSQL et MySQL, ainsi qu'Oracle depuis 23ai, l'acceptent par tolérance. Enfin, une même logique de **jointure à gauche avec recherche d'absence** s'écrit identiquement dans les quatre systèmes : c'est le cœur portable du langage.
 
 ### 3.6.4 DuckDB : un dialecte voisin de PostgreSQL, que l'on peut exécuter
 
@@ -1870,7 +1878,7 @@ Bougie parfumée compact        27.9
 2025-01-03
 ```
 
-`DATE_TRUNC('month', …)` ramène chaque date au premier jour de son mois (on retrouve 1 509 commandes en novembre et 1 853 en décembre) ; `ILIKE` retrouve les bougies **sans se soucier de la casse** (alors que `LIKE` n'y suffirait pas dans PostgreSQL) ; `GENERATE_SERIES` produit en une ligne le calendrier que nous avions fabriqué avec une CTE récursive en 3.4.5. DuckDB offre même des raccourcis que PostgreSQL n'a pas, comme `QUALIFY`, qui filtre sur le résultat d'une fonction fenêtre sans passer par une requête extérieure :
+`DATE_TRUNC('month', …)` ramène chaque date au premier jour de son mois (on retrouve 1 509 commandes en novembre et 1 853 en décembre) ; `ILIKE` retrouve les bougies **sans se soucier de la casse** (alors que `LIKE 'bougie%'`, sans la majuscule, ne trouverait rien dans PostgreSQL ni dans DuckDB) ; `GENERATE_SERIES` produit en une ligne le calendrier que nous avions fabriqué avec une CTE récursive en 3.4.5. DuckDB offre même des raccourcis que PostgreSQL n'a pas, comme `QUALIFY`, qui filtre sur le résultat d'une fonction fenêtre sans passer par une requête extérieure :
 
 ```python
 print(dk.sql("""SELECT categorie, nom_produit, prix_vente FROM produits
@@ -1900,7 +1908,7 @@ Si votre requête doit tourner sur plusieurs systèmes, ou si vous changerez de 
 - **Rester dans le cœur du langage** : `CASE`, `COALESCE`, `CAST`, jointures explicites, `GROUP BY`, CTE, fonctions fenêtres. Ces constructions sont partout.
 - **Isoler les fonctions de dialecte** (dates, texte) dans **une seule étape** (une CTE ou une vue) : le jour où l'on change de système, on ne corrige qu'à un endroit.
 - **Forcer les types** : `CAST(x AS DECIMAL(12, 2))`, `100.0 * a / b`, pour que les divisions donnent partout le même résultat.
-- **Écrire les dates au format ISO** `AAAA-MM-JJ`, que tous les systèmes comprennent, avec le mot-clé `DATE` quand le type existe.
+- **Écrire les dates au format ISO** `AAAA-MM-JJ`, le moins ambigu, avec le mot-clé `DATE` là où il existe (PostgreSQL, MySQL, Oracle) ; SQL Server ne l'a pas : écrivez `CAST('2025-07-01' AS date)`.
 - **Tester sur le système cible** avec un jeu de données connu, puis comparer les totaux avec ceux de l'ancien système avant de faire confiance au résultat.
 
 > ✅ **À retenir.**
@@ -1929,17 +1937,17 @@ Le chapitre a mis des chiffres sur les questions que la gérante posait en passa
 
 | Question | Résultat mesuré |
 |---|---|
-| Quel chiffre d'affaires en 2025 ? | 1 324 764 € (retrouvé par quatre chemins : somme par catégorie, cumul d'une fenêtre, CTE, pandas) |
-| Que pèsent nos dix meilleurs clients ? | 24 886 €, soit **1,88 %** du chiffre d'affaires de 2025 |
+| Quel chiffre d'affaires en 2025 ? | 1 324 764 \$ (retrouvé par quatre chemins : somme par catégorie, cumul d'une fenêtre, CTE, pandas) |
+| Que pèsent nos dix meilleurs clients ? | 24 886 \$, soit **1,88 %** du chiffre d'affaires de 2025 |
 | La clientèle est-elle concentrée ? | les 10 % de clients qui dépensent le plus : 32,9 % du chiffre d'affaires ; les 20 % premiers : 51,9 % |
 | Combien de clients n'ont jamais commandé ? | 1 194 sur 6 000 (un sur cinq) |
-| Fidélité en 2025 | 3 133 clients fidèles, 742 nouveaux, 931 perdus depuis 2024 |
-| Quel est l'écart typique entre deux commandes d'un client ? | 86,4 jours en moyenne |
-| D'où viennent les retours ? | site : 8,8 % des lignes ; boutique : 3,3 % |
+| Fidélité en 2025 | 3 133 clients fidèles, 742 nouveaux, 931 perdus (aucune commande en 2025) |
+| Quel est l'écart typique entre deux commandes d'un client ? | 86,4 jours en moyenne, sur l'ensemble des écarts |
+| D'où viennent les retours ? (2025) | site : 8,8 % des lignes ; boutique : 3,3 % |
 | Quand vend-on le plus ? | décembre (+27,8 % sur novembre) ; le samedi |
-| Que coûte une jointure mal écrite ? | le budget publicitaire de 75 995 € devient 2 991 731 € après jointure sur la date : près de **quarante fois** trop |
+| Que coûte une jointure mal écrite ? | le budget publicitaire de 75 995 \$ devient 2 991 731 \$ après jointure sur la date : près de **quarante fois** trop |
 
-Le fil conducteur du chapitre tient en une phrase : **une requête est une description précise du tableau que l'on veut, et la précision commence par le grain**. Toutes les erreurs sérieuses vues ici (doubles comptages, filtres qui disparaissent, divisions entières, jours manquants) sont des erreurs de grain : on croyait compter des commandes, on comptait des lignes ; on croyait garder tous les clients, on les filtrait ; on croyait moyenner des paniers, on moyennait des moyennes. Avant chaque requête, écrivez en une phrase ce que représentera **une ligne du résultat** ; après chaque requête, **vérifiez un total** par un autre chemin.
+Le fil conducteur du chapitre tient en une phrase : **une requête est une description précise du tableau que l'on veut, et la précision commence par le grain**. La plupart des erreurs sérieuses vues ici (doubles comptages, clients filtrés par mégarde, moyennes de moyennes, jours manquants) sont des erreurs de grain : on croyait compter des commandes, on comptait des lignes ; on croyait garder tous les clients, on les filtrait ; on croyait moyenner des paniers, on moyennait des moyennes. Avant chaque requête, écrivez en une phrase ce que représentera **une ligne du résultat** ; après chaque requête, **vérifiez un total** par un autre chemin.
 
 Le chapitre 4 reprend ces mêmes questions avec deux autres langages d'analyse, **Python (pandas)** et **R (tidyverse)**. Vous y retrouverez, sous une autre écriture, les filtres, les regroupements, les jointures et les fenêtres de ce chapitre ; le SQL reste l'outil de choix pour **extraire et résumer** les données à la source, et pandas ou R prennent le relais pour **explorer, modéliser et dessiner**.
 

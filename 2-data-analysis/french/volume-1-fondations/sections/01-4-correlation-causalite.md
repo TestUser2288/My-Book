@@ -14,7 +14,7 @@ $$r=\frac{\text{cov}(x,y)}{s_x\,s_y}=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sqrt{\
 
 $r=+1$ : les points sont exactement alignés sur une droite croissante ; $r=-1$ : sur une droite décroissante ; $r=0$ : aucune **liaison linéaire**. Le carré $r^2$ s'interprète comme la part de la variation de $y$ « partagée » avec celle de $x$ le long de la droite.
 
-**À la main sur six jours.** Prenons les six premiers jours de novembre 2025 à partir du lundi 3 : dépense publicitaire (en dollars arrondis) et nombre de commandes.
+**À la main sur six jours.** Prenons six jours de novembre 2025, à partir du lundi 3 : dépense publicitaire (en dollars arrondis) et nombre de commandes.
 
 | Jour | $x$ (pub, \$) | $y$ (commandes) | $x-\bar x$ | $y-\bar y$ | produit |
 |---|---:|---:|---:|---:|---:|
@@ -26,11 +26,11 @@ $r=+1$ : les points sont exactement alignés sur une droite croissante ; $r=-1$ 
 | 6 | 489 | 70 | 93,8 | 23,7 | 2 220,7 |
 | **Somme** | | | 0 | 0 | **2 948,7** |
 
-Avec $\bar x=395{,}2$ \$, $\bar y=46{,}3$, $\sum(x-\bar x)^2=74\,298{,}8$ et $\sum(y-\bar y)^2=1\,137{,}3$ :
+(Les produits sont calculés avant d'arrondir les écarts.) Avec $\bar x=395{,}2$ \$, $\bar y=46{,}3$, $\sum(x-\bar x)^2=74\,298{,}8$ et $\sum(y-\bar y)^2=1\,137{,}3$ :
 
 $$r=\frac{2\,948{,}7}{\sqrt{74\,298{,}8\times1\,137{,}3}}=\frac{2\,948{,}7}{9\,192{,}4}\approx0{,}32.$$
 
-Une corrélation modérée et positive. Mais **six jours, c'est très peu**. En prenant d'autres semaines de six jours, on obtient des coefficients de -0,81, -0,24, 0,32 et 0,45 : de fortement négatif à modérément positif, pour la **même** relation sous-jacente. Un coefficient de corrélation calculé sur peu d'observations est **très instable** ; l'intervalle de confiance de la section 1.3 s'applique aussi à $r$.
+Une corrélation modérée et positive. Mais **six jours, c'est très peu**. Sur quatre périodes de six jours de 2025 (celle-ci comprise), on obtient des coefficients de -0,81, -0,24, 0,32 et 0,45 : de fortement négatif à modérément positif, pour la **même** relation sous-jacente. Un coefficient de corrélation calculé sur peu d'observations est **très instable** ; l'idée d'intervalle de confiance de la section 1.3 s'applique aussi à $r$ (avec une autre formule).
 
 ```python hide
 xs6 = np.array([242, 358, 374, 583, 325, 489.]); ys6 = np.array([32, 45, 32, 41, 58, 70.])
@@ -54,13 +54,13 @@ NUM r6_a -0.23998599781895685
 NUM r6_b 0.3219213746915459
 ```
 
-Le coefficient de Pearson mesure une relation **linéaire**. Quand la relation est monotone sans être linéaire, ou en présence de valeurs extrêmes, on préfère le coefficient de **Spearman**, qui n'est autre que le coefficient de Pearson calculé sur les **rangs** (on remplace chaque valeur par sa position dans l'ordre croissant) : il ne dépend que de l'ordre, pas de l'échelle, et résiste aux valeurs aberrantes.
+Le coefficient de Pearson mesure une relation **linéaire**. Quand la relation est monotone (toujours croissante, ou toujours décroissante) sans être linéaire, ou en présence de valeurs extrêmes, on préfère le coefficient de **Spearman**, qui n'est autre que le coefficient de Pearson calculé sur les **rangs** (on remplace chaque valeur par sa position dans l'ordre croissant) : il ne dépend que de l'ordre, pas de l'échelle, et résiste aux valeurs aberrantes.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : exercice 1.11.
 
 ### 1.4.2 Toujours regarder le nuage de points
 
-Un seul nombre ne peut pas résumer une relation. L'exemple classique est celui du statisticien Francis Anscombe (1973) : **quatre jeux de onze points** qui ont exactement les mêmes moyennes, les mêmes variances et **le même coefficient de corrélation** ($r=0{,}816$), mais des formes très différentes.
+Un seul nombre ne peut pas résumer une relation. L'exemple classique est celui du statisticien Francis Anscombe (1973) : **quatre jeux de onze points** qui ont pratiquement les mêmes moyennes, les mêmes variances et **le même coefficient de corrélation** ($r=0{,}816$), mais des formes très différentes.
 
 ```python hide
 ax1 = np.array([10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5.])
@@ -151,7 +151,7 @@ figure : ch01-pub.png
 
 ![À gauche, chaque point est un jour : la dépense publicitaire (horizontal) et le chiffre d'affaires (vertical), colorés selon la période de l'année. Les points de novembre-décembre (orange) sont en haut à droite : forte dépense et fortes ventes. À droite, les mêmes données après avoir retiré, pour chaque mois, la moyenne du mois : à mois égal, la relation disparaît presque.](figures/ch01-pub.png)
 
-Le nuage de gauche a une structure : les jours de **novembre-décembre** (orange) ont à la fois les plus fortes dépenses (en moyenne 400 \$ par jour, contre 141 \$ les autres mois) et les plus fortes ventes (4 895 \$ par jour contre 3 006 \$). La **saison** pousse **en même temps** la dépense (la boutique fait plus de publicité avant Noël) et les ventes (les clients achètent plus avant Noël). La publicité et les ventes sont corrélées parce qu'elles **ont une cause commune**, la saison.
+Le nuage de gauche a une structure : les jours de **novembre-décembre** (orange) ont à la fois les plus fortes dépenses (en moyenne 400 \$ par jour, contre 141 \$ les autres mois, hors printemps) et les plus fortes ventes (4 895 \$ par jour contre 3 006 \$). La **saison** pousse **en même temps** la dépense (la boutique fait plus de publicité avant Noël) et les ventes (les clients achètent plus avant Noël). La publicité et les ventes sont corrélées parce qu'elles **ont une cause commune**, la saison.
 
 Pour tester cette explication, on compare des jours **du même mois** : on retire à chaque jour la moyenne de son mois, pour la dépense et pour le chiffre d'affaires, et l'on regarde la corrélation entre les **écarts**. Elle tombe de 0,42 à **0,05** (graphique de droite) : à mois égal, un jour de forte dépense n'est pas sensiblement meilleur qu'un jour de faible dépense. Le coefficient initial mesurait surtout l'**effet du calendrier**.
 
@@ -161,19 +161,20 @@ Peut-on aller plus loin, et chiffrer le **vrai** effet de la publicité ? On com
 
 | Effet de 1 000 \$ de dépense hebdomadaire sur le nombre de commandes | Estimation | Intervalle à 95 % |
 |---|---:|---:|
-| **Naïf** : sans rien neutraliser | +32 % | |
-| **Ajusté** : à mois, jour, promotion, pluie et tendance égaux | +0,7 % | de -3,7 % à +5,3 % |
+| **Naïf** : sans rien neutraliser | +32 % | de +28 % à +36 % |
+| **Ajusté** : à mois, jour, promotion, pluie et tendance égaux | +0,7 % | de -3,7 % à +5,4 % |
 | **Vérité programmée** | +1,5 % | |
 
-L'estimation naïve annonce que 1 000 \$ de plus par semaine augmentent les commandes de **32 %** : un résultat énorme, qui est un artefact de la saison. L'estimation ajustée est de l'ordre de **0,7 %**, avec un intervalle qui contient à la fois **zéro** et la vérité (+1,5 %). Honnêtement : avec trois ans de données et un effet aussi petit, on **ne sait pas distinguer** une publicité utile d'une publicité inutile. C'est une conclusion modeste, et c'est la bonne : pour la trancher, il faudrait **faire varier la dépense exprès** (une expérience), pas attendre que le calendrier la fasse varier à notre place.
+L'estimation naïve annonce que 1 000 \$ de plus par semaine augmentent les commandes de **32 %** : un résultat énorme, qui est un artefact de la saison. Son intervalle est étroit et loin de la vérité : un intervalle ne dit rien d'un facteur de confusion. L'estimation ajustée est de l'ordre de **0,7 %**, avec un intervalle qui contient à la fois **zéro** et la vérité (+1,5 %). Honnêtement : avec trois ans de données et un effet aussi petit, on **ne sait pas distinguer** une publicité utile d'une publicité inutile. C'est une conclusion modeste, et c'est la bonne : pour la trancher, il faudrait **faire varier la dépense exprès** (une expérience), pas attendre que le calendrier la fasse varier à notre place.
 
 ```python hide
 m_naif = smf.ols("lc ~ pub7k", data=jj).fit()
 m_adj = smf.ols("lc ~ pub7k + C(mois) + C(jour_sem) + promo_active + t + pluvieux", data=jj).fit()
-b_adj = m_adj.params["pub7k"]; se_adj = m_adj.bse["pub7k"]
+ic_naif, ic_adj = (np.exp(m.conf_int().loc["pub7k"]) - 1 for m in (m_naif, m_adj))
 NUM("pub_naif", (np.exp(m_naif.params["pub7k"]) - 1) * 100)
-NUM("pub_adj", (np.exp(b_adj) - 1) * 100)
-NUM("pub_adj_bas", (np.exp(b_adj - 1.96 * se_adj) - 1) * 100); NUM("pub_adj_haut", (np.exp(b_adj + 1.96 * se_adj) - 1) * 100)
+NUM("pub_naif_bas", ic_naif[0] * 100); NUM("pub_naif_haut", ic_naif[1] * 100)
+NUM("pub_adj", (np.exp(m_adj.params["pub7k"]) - 1) * 100)
+NUM("pub_adj_bas", ic_adj[0] * 100); NUM("pub_adj_haut", ic_adj[1] * 100)
 NUM("promo_adj", (np.exp(m_adj.params["promo_active"]) - 1) * 100)
 NUM("promo_bas", (np.exp(m_adj.conf_int().loc["promo_active", 0]) - 1) * 100); NUM("promo_haut", (np.exp(m_adj.conf_int().loc["promo_active", 1]) - 1) * 100)
 NUM("tend_adj", (np.exp(m_adj.params["t"]) - 1) * 100)
@@ -182,9 +183,11 @@ assert m_adj.conf_int().loc["pub7k", 0] < 0.015 < m_adj.conf_int().loc["pub7k", 
 <!--sortie-->
 ```text
 NUM pub_naif 31.908406760730635
+NUM pub_naif_bas 28.245184475928898
+NUM pub_naif_haut 35.67626609340833
 NUM pub_adj 0.7315144144337093
-NUM pub_adj_bas -3.682223368086346
-NUM pub_adj_haut 5.347510615846618
+NUM pub_adj_bas -3.68701279435798
+NUM pub_adj_haut 5.352749308463611
 NUM promo_adj 19.175378725848002
 NUM promo_bas 14.270542134151022
 NUM promo_haut 24.290745709209773
@@ -197,7 +200,7 @@ NUM tend_adj 6.526876583838548
 
 Un second exemple, plus subtil. La boutique vend, dans sa catégorie « Jardin », des arrosoirs, des parasols, des transats. Sur les 1 096 jours, le nombre de lignes « Jardin » vendues dans la journée est corrélé à la température moyenne du jour (coefficient de corrélation de 0,69). Le froid ou la chaleur du jour pilotent-ils les achats de jardin ?
 
-On refait le test précédent : comparer des jours **du même mois**. À mois égal, la corrélation entre l'écart de température et l'écart de lignes « Jardin » vaut **-0,00** : rien. C'est **la saison**, une fois de plus, qui produit la liaison : en été il fait chaud *et* l'on achète des transats ; mais un jour de juillet plus frais que la moyenne ne fait pas vendre moins. (Dans cette simulation, la température intervient dans le *choix des catégories* selon le mois, jamais selon le temps du jour. Dans la réalité, la météo du jour peut avoir un effet réel : on ne le saurait qu'en le mesurant à saison égale, comme on vient de le faire.)
+On refait le test précédent : comparer des jours **du même mois**. À mois égal, la corrélation entre l'écart de température et l'écart de lignes « Jardin » vaut **0,00** à deux décimales : rien. C'est **la saison**, une fois de plus, qui produit la liaison : en été il fait chaud *et* l'on achète des transats ; mais un jour de juillet plus frais que la moyenne ne fait pas vendre moins. (Dans cette simulation, la température intervient dans le *choix des catégories* par le climat typique du mois, jamais par le temps du jour. Dans la réalité, la météo du jour peut avoir un effet réel : on ne le saurait qu'en le mesurant à saison égale, comme on vient de le faire.)
 
 ```python hide
 lj = lig.assign(jardin=(lig["categorie"] == "Jardin").astype(int)).groupby("date_commande")["jardin"].sum()
@@ -276,17 +279,17 @@ figure : ch01-confusion.png
 
 ![Le schéma du facteur de confusion dans la boutique. La saison influence fortement la dépense publicitaire et les ventes (flèches grises) ; l'effet direct de la dépense sur les ventes (flèche rouge pointillée) est petit. La corrélation observée entre dépense et ventes mélange les deux chemins.](figures/ch01-confusion.png)
 
-Comment établir qu'une relation est **causale** ? La méthode la plus solide est l'**expérience aléatoire** : on **décide au hasard** quels clients (ou quels jours) reçoivent le « traitement » (la publicité, la promotion, l'e-mail) et l'on compare les groupes. Le tirage au sort garantit que tous les facteurs de confusion, connus ou inconnus, se répartissent également entre les groupes ; la différence qui reste ne peut venir que du traitement. C'est le **test A/B**, que le volume III détaille. Quand l'expérience est impossible (on ne peut pas tirer au sort la saison), on **ajuste** par des facteurs mesurés, comme nous l'avons fait ; mais l'ajustement ne neutralise que ce que l'on a **pensé** à mesurer.
+Comment établir qu'une relation est **causale** ? La méthode la plus solide est l'**expérience aléatoire** : on **décide au hasard** quels clients (ou quels jours) reçoivent le « traitement » (la publicité, la promotion, l'e-mail) et l'on compare les groupes. Le tirage au sort assure que tous les facteurs de confusion, connus ou inconnus, se répartissent en moyenne également entre les groupes ; une différence plus grande que ce que le hasard explique ne peut alors venir que du traitement. C'est le **test A/B**, que le volume III détaille. Quand l'expérience est impossible (on ne peut pas tirer au sort la saison), on **ajuste** par des facteurs mesurés, comme nous l'avons fait ; mais l'ajustement ne neutralise que ce que l'on a **pensé** à mesurer.
 
 Les données de la boutique, parce qu'elles sont simulées, permettent un contrôle rare : comparer ce que l'on estime à ce qui a **réellement** été programmé.
 
 | Effet | Estimation naïve | Estimation ajustée | Vérité programmée |
 |---|---:|---:|---|
 | Promotion sur le nombre de commandes du jour | +8 % | +19 % (de +14 à +24 %) | +18 % |
-| Dépense hebdomadaire (+1 000 \$) sur les commandes | +32 % | +0,7 % (de -3,7 à +5,3 %) | +1,5 % |
+| Dépense hebdomadaire (+1 000 \$) sur les commandes | +32 % | +0,7 % (de -3,7 à +5,4 %) | +1,5 % |
 | Tendance annuelle des commandes | | +6,5 % | +6 % |
 
-Pour la **promotion**, la comparaison naïve (nombre moyen de commandes les jours de promotion et les autres) donne +8 % : la plupart des jours de promotion tombent **en creux saisonnier** (soldes de janvier et d'été), ce qui réduit l'écart apparent. En comparant à mois, jour de semaine et tendance égaux, on retrouve +19 %, tout près des +18 % programmés. Même méthode que pour la publicité, même facteur de confusion (le calendrier), mais **ici** l'effet est assez grand pour émerger du bruit, **là** il ne l'est pas. Le contrôle par les facteurs mesurés a donc **fonctionné pour la promotion** et **révélé un effet minuscule pour la publicité** : deux conclusions honnêtes à partir des mêmes outils.
+Pour la **promotion**, la comparaison naïve (nombre moyen de commandes les jours de promotion et les autres) donne +8 % : la plupart des jours de promotion tombent **en creux saisonnier** (soldes de janvier et d'été), ce qui réduit l'écart apparent. En comparant à mois, jour de semaine et tendance égaux, on retrouve +19 %, tout près des +18 % programmés. Même méthode que pour la publicité, même facteur de confusion (le calendrier), mais **ici** l'effet est assez grand pour émerger du bruit, **là** il ne l'est pas. L'ajustement par les facteurs mesurés a donc **retrouvé l'effet de la promotion** et **dégonflé celui de la publicité**, sans parvenir à le mesurer : deux conclusions honnêtes à partir des mêmes outils.
 
 ```python hide
 jj["promo_active"] = jj["promo_active"].astype(int)

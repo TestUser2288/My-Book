@@ -177,7 +177,7 @@ def mockup(png, rows, widths=None, active=None, formula=None, tabs=("Sheet1",), 
     ax.add_patch(Rectangle((0, yb), W, 0.28, color="#f3f2ee"))
     xo = 0.1
     for k, name in enumerate(tabs):
-        w = 0.16 + 0.078 * len(name)
+        w = 0.18 + 0.09 * len(name)
         ax.add_patch(Rectangle((xo, yb + 0.03), w, 0.22, fc="white" if k == active_tab else "#e7e6e0", ec="#c3c2b7", lw=0.5))
         ax.text(xo + w / 2, yb + 0.14, name, ha="center", va="center", fontsize=7.5, weight="bold" if k == active_tab else "normal")
         xo += w + 0.05

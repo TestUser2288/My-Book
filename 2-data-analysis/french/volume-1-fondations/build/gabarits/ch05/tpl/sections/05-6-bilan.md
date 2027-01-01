@@ -17,7 +17,7 @@ Le chapitre a mis des chiffres sur des idées que l'on répète volontiers sans 
 |---|---|
 | Moyenne de satisfaction, {{n_rep_brut|int}} réponses brutes | {{moy_brute|2}} sur 5 ; après nettoyage, {{moy_net|2}} |
 | Taux de réponse | {{taux_rep|pc1}} % ({{n_rep_unique|int}} réponses distinctes pour {{n_inv|int}} invités) |
-| Biais de non-réponse **programmé** | environ {{v_biais|2}} point (vérité : {{v_pop|2}} ; répondants attendus : {{v_rep|2}}) |
+| Biais de non-réponse **programmé** | environ {{v_biais|2}} point (vérité : {{v_pop|3}} ; répondants attendus : {{v_rep|3}}) |
 | Bornes de la satisfaction **sans hypothèse** | de {{borne_bas|2}} à {{borne_haut|2}} : inutilisables |
 | NPS après nettoyage | {{nps_net|1}} points, intervalle de {{nps_ic_bas|1}} à {{nps_ic_haut|1}} |
 | Clients uniques sur ville + année de naissance | {{pc_unique2|pc1}} % : une pseudonymisation n'est pas une anonymisation |

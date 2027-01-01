@@ -80,7 +80,7 @@ print(commandes.loc[commandes["canal"] == "Site", ["id_commande", "date_commande
 
 ### Application 4.2 — Les retours (sections 4.1.5 à 4.1.7)
 
-**Objectif.** Filtrer, compter, repérer les manquants. **Question.** Quels sont les motifs de retour, et combien de retours dépassent 100 \$ ?
+**Objectif.** Filtrer, compter, repérer les manquants. **Question.** Quels sont les motifs de retour, et combien de retours atteignent 100 \$ ?
 
 **Étape 1 — Lire et résumer.** `describe` donne les statistiques de la colonne des montants remboursés.
 
@@ -130,7 +130,7 @@ print(len(gros), len(gros[gros["motif"] == "Défaut"]))
 437 83
 ```
 
-**Lecture.** Les 5 002 retours n'ont aucune valeur manquante. Un retour rembourse en moyenne 44,2 \$, mais la **médiane** est de 32,9 \$ et le maximum de 472,5 \$ : quelques gros remboursements tirent la moyenne vers le haut (c'est le signe d'une distribution asymétrique, vue en 1.1). « Mauvais choix » (31,4 %) et « Changement d'avis » (30,3 %) représentent six retours sur dix ; les défauts de produit n'en sont que 18,2 %. Au total, 437 retours dépassent 100 \$, dont 83 pour un défaut.
+**Lecture.** Les 5 002 retours n'ont aucune valeur manquante. Un retour rembourse en moyenne 44,2 \$, mais la **médiane** est de 32,9 \$ et le maximum de 472,5 \$ : quelques gros remboursements tirent la moyenne vers le haut (c'est le signe d'une distribution asymétrique, vue en 1.1). « Mauvais choix » (31,4 %) et « Changement d'avis » (30,3 %) représentent six retours sur dix ; les défauts de produit n'en sont que 18,2 %. Au total, 437 retours atteignent ou dépassent 100 \$, dont 83 pour un défaut.
 
 ### Application 4.3 — Le même travail en R (section 4.2)
 
@@ -265,7 +265,7 @@ print(round(caisse["Montant"].sum() - total_fichier, 2))
 
 ### Application 4.5 — Jointures et marge par produit (sections 4.3.2 et 4.3.3)
 
-**Objectif.** Relier trois tables et calculer des marges. **Question.** Quels sont les cinq produits qui rapportent la plus grande **marge** totale, et la marge dépend-elle du canal ?
+**Objectif.** Relier trois tables et calculer des marges. **Question.** Quels sont les cinq noms de produit qui rapportent la plus grande **marge** totale, et le taux de marque dépend-elle du canal ?
 
 **Étape 1 — Construire la table de ventes.** Lignes, commandes et produits, avec `validate` pour garantir qu'aucune ligne n'est multipliée.
 
@@ -314,7 +314,7 @@ Site        47.4
 dtype: float64
 ```
 
-**Lecture.** La jointure garde les 83 905 lignes : aucune n'a été multipliée. Les cinq produits à la plus grande marge totale sont le transat nordique (96 041 \$), la jardinière design (73 806 \$), la statuette rustique (68 237 \$), la lanterne mat (59 265 \$) et la lampe design (58 435 \$) ; trois d'entre eux sont des articles de jardin. Le **taux** de marge est le même dans les trois canaux (47,3 à 47,4 %) : le canal change le volume, pas la marge unitaire.
+**Lecture.** La jointure garde les 83 905 lignes : aucune n'a été multipliée. Les cinq noms de produit à la plus grande marge totale sont le transat nordique (96 041 \$), la jardinière design (73 806 \$), la statuette rustique (68 237 \$), la lanterne mat (59 265 \$) et la lampe design (58 435 \$) ; trois d'entre eux sont des articles de jardin. Attention : le catalogue compte 120 produits pour 60 noms, et chaque total réunit donc **deux** produits de même nom ; pour classer les produits eux-mêmes, on regrouperait par `id_produit`. Le **taux de marque** (marge divisée par le montant) est le même dans les trois canaux (47,3 à 47,4 %) : le canal change le volume, pas le taux.
 
 ### Application 4.6 — Restructurer : le chiffre d'affaires de chaque canal, mois par mois (section 4.3.4)
 
@@ -351,11 +351,13 @@ print(part_site.idxmax(), part_site.max(), part_site.idxmin(), part_site.min())
 
 ```python
 long = large.reset_index().melt(id_vars="mois", var_name="canal", value_name="ca")
-print(long.shape, long.head(2))
+print(long.shape)
+print(long.head(2))
 ```
 <!--sortie-->
 ```text
-(36, 3)    mois     canal       ca
+(36, 3)
+   mois     canal       ca
 0     1  Boutique  38882.0
 1     2  Boutique  33079.0
 ```
@@ -498,7 +500,7 @@ NameError: name 'coefficient' is not defined
 
 ### Application 4.9 — Un graphique avec ggplot2 (section 4.5)
 
-**Objectif.** Produire un graphique lisible avec trois couches. **Question.** Comment les commandes hebdomadaires de 2025 se comparent-elles à celles de 2024, canal par canal ?
+**Objectif.** Produire un graphique lisible avec trois couches. **Question.** Comment le chiffre d'affaires hebdomadaire de 2025 se compare-t-il à celui de 2024, canal par canal ?
 
 **Étape 1 — Préparer les données (format long).**
 
@@ -543,7 +545,7 @@ hebdo |> pivot_wider(names_from = annee_iso, values_from = ca) |>
 3 Site                       44
 ```
 
-**Lecture.** L'année 2025 devance 2024 pendant 44 semaines sur 52 sur le Site, 28 sur les réseaux et seulement 22 en boutique : on retrouve, semaine par semaine, le diagnostic annuel de 4.3.2 (le Site gagne, la boutique recule). L'échelle verticale est libre (`scales = "free_y"`) : elle laisse voir la forme de chaque courbe, mais interdit de comparer la hauteur d'une facette à celle d'une autre.
+**Lecture.** L'année 2025 devance 2024 pendant 44 semaines sur 52 sur le Site, 28 sur les réseaux et seulement 22 en boutique : on retrouve, semaine par semaine, le diagnostic annuel de 4.3.2 (la part du Site monte, celle de la boutique baisse). L'échelle verticale est libre (`scales = "free_y"`) : elle laisse voir la forme de chaque courbe, mais interdit de comparer la hauteur d'une facette à celle d'une autre.
 
 ### Application 4.10 — polars et NumPy (section 4.6)
 
@@ -595,7 +597,7 @@ Lisez `clients.csv` **sans** puis **avec** l'argument `parse_dates=["date_inscri
 
 ### Exercice 4.2 ⭐ — `.loc` contre `.iloc` (section 4.1.4)
 
-Sur la table `commandes`, combien de lignes renvoient `commandes.loc[0:4]` et `commandes.iloc[0:4]` ? Expliquez la différence. Que renvoie `commandes.loc[commandes["canal"] == "Site"].iloc[0]["id_commande"]` ?
+Sur la table `commandes`, combien de lignes renvoient `commandes.loc[0:4]` et `commandes.iloc[0:4]` ? Expliquez la différence. On filtre ensuite avec `site = commandes.loc[commandes["canal"] == "Site"]` : que renvoie `site.iloc[0]["id_commande"]` ?
 
 ### Exercice 4.3 ⭐ — Filtres combinés (section 4.1.5)
 
@@ -631,7 +633,7 @@ Dans `jours_exploitation.csv`, calculez une moyenne glissante du nombre de comma
 
 ### Exercice 4.11 ⭐⭐⭐ — L'état caché (section 4.4)
 
-Un notebook contient trois cellules : (1) `x = 10`, (2) `y = x * 2`, (3) `x = 100` suivie de `print(y)`. Quelle valeur affiche la dernière cellule quand le notebook est exécuté **de haut en bas** ? Et si l'on exécute (1), (2), (3), puis qu'on **réexécute (2) seule** avant de relire l'écran ? Vérifiez avec `executer_notebook`.
+Un notebook contient quatre cellules : (1) `x = 10`, (2) `y = x * 2`, (3) `x = 100`, (4) `print(y)`. Quelle valeur affiche la dernière cellule quand le notebook est exécuté **de haut en bas** ? Et si l'on exécute (1), (2), (3), puis qu'on **réexécute (2)** avant d'exécuter (4) ? Vérifiez avec `executer_notebook`.
 
 ### Exercice 4.12 ⭐⭐⭐ — Année du calendrier contre année ISO (sections 4.3.5 et 4.3.6)
 
@@ -791,6 +793,7 @@ w = lg2.merge(cm[["id_commande", "mode_livraison", "canal"]], on="id_commande", 
 print(len(lg2) == len(w))
 print((w.groupby("mode_livraison")["retourne"].mean() * 100).round(1).to_dict())
 print(pd.crosstab(w["mode_livraison"], w["canal"]).to_string())
+print((w.pivot_table(index="mode_livraison", columns="canal", values="retourne") * 100).round(1).to_string())
 ```
 <!--sortie-->
 ```text
@@ -801,9 +804,14 @@ mode_livraison
 Domicile                0     4949  19728
 Point relais            0     3483  13249
 Retrait magasin     39362      639   2495
+canal            Boutique  Réseaux  Site
+mode_livraison                          
+Domicile              NaN      6.5   9.0
+Point relais          NaN      6.9   9.2
+Retrait magasin       3.1      6.9   8.0
 ```
 
-Le nombre de lignes est inchangé (`True`). Le taux de retour est de 8,5 % pour la livraison à domicile, 8,7 % en point relais et 3,4 % en retrait magasin. Attention à ne pas conclure que le retrait magasin « évite » les retours : le retrait magasin est presque exclusivement un achat **en boutique** (39 362 lignes sur 42 496), et c'est le **canal** qui explique l'écart (3,1 % en boutique, voir 4.3.3). À canal égal, les modes de livraison se ressemblent. C'est un exemple d'effet de **composition**.
+Le nombre de lignes est inchangé (`True`). Le taux de retour est de 8,5 % pour la livraison à domicile, 8,7 % en point relais et 3,4 % en retrait magasin. Attention à ne pas conclure que le retrait magasin « évite » les retours : le retrait magasin est presque exclusivement un achat **en boutique** (39 362 lignes sur 42 496), et c'est le **canal** qui explique l'écart (3,1 % en boutique, voir 4.3.3). À canal égal (dernier tableau), les modes de livraison se ressemblent : de 6,5 à 6,9 % sur les réseaux, de 8,0 à 9,2 % sur le Site. C'est un exemple d'effet de **composition**.
 
 ### Corrigé 4.9
 

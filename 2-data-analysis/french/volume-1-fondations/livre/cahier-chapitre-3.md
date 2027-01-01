@@ -35,7 +35,7 @@ retours               5002 lignes, 5 colonnes : id_retour, id_ligne, date_retour
 jours_exploitation    1096 lignes, 8 colonnes : date, jour_semaine, nb_commandes, chiffre_affaires…
 ```
 
-**Étape 2 — La période couverte.** Les trois dates à connaître : première et dernière commande, première et dernière inscription.
+**Étape 2 — La période couverte.** Les dates à connaître : première et dernière commande, première et dernière inscription.
 
 ```sql
 SELECT (SELECT MIN(date_commande) FROM commandes) AS premiere_commande,
@@ -91,7 +91,7 @@ lignes avec quantité ou montant <= 0          0
            retours avant la commande          0
 ```
 
-> **Lecture.** La base couvre les commandes du **1er janvier 2023 au 31 décembre 2025**, et les inscriptions de 2018 à 2025 (4 000 clients étaient déjà inscrits en 2023). Les canaux sont bien trois, sans variante d'écriture ; **84 % des commandes n'ont aucun code promo** (enregistré par un texte vide : voir 3.1.8). Les trois contrôles renvoient 0 : on peut travailler. Sur une vraie base, un contrôle non nul n'est pas un échec mais une **découverte** à documenter.
+> **Lecture.** La base couvre les commandes du **1er janvier 2023 au 31 décembre 2025**, et les inscriptions de 2018 à 2025 (4 000 clients étaient déjà inscrits avant 2023). Les canaux sont bien trois, sans variante d'écriture ; **84 % des commandes n'ont aucun code promo** (enregistré par un texte vide : voir 3.1.8). Les trois contrôles renvoient 0 : on peut travailler. Sur une vraie base, un contrôle non nul n'est pas un échec mais une **découverte** à documenter.
 >
 > **À vous.** Ajoutez deux contrôles de votre choix (une date de commande postérieure à la date du jour, un prix de vente inférieur au coût d'achat).
 
@@ -138,7 +138,7 @@ annee  part_site_pct  croissance_totale_pct
  2025           46.6                   11.4
 ```
 
-> **Lecture.** Le chiffre d'affaires passe de 1,14 million d'euros en 2023 à **1,32 million en 2025**. La **boutique** recule légèrement (593 612 € puis 558 143 €, 560 974 €) tandis que le **site** progresse très fortement (422 440 € puis 502 531 €, 617 715 €) : sa part passe de 37,1 % à 46,6 %, et il dépasse la boutique en 2025. Le site ne « mange » pas (seulement) la boutique : la croissance totale est positive chaque année (+4,4 % puis +11,4 %). C'est l'élément de réponse à la question que la gérante se pose ; il ne la tranche pas (les clients du site sont-ils les mêmes ?), ce que l'application 3.7 permet d'examiner.
+> **Lecture.** Le chiffre d'affaires passe de 1,14 million de dollars en 2023 à **1,32 million en 2025**. La **boutique** recule légèrement (593 612 \$ puis 558 143 \$, 560 974 \$) tandis que le **site** progresse très fortement (422 440 \$ puis 502 531 \$, 617 715 \$) : sa part passe de 37,1 % à 46,6 %, et il dépasse la boutique en 2025. Le site ne « mange » pas (seulement) la boutique : la croissance totale est positive chaque année (+4,4 % puis +11,4 %). C'est l'élément de réponse à la question que la gérante se pose ; il ne la tranche pas (les clients du site sont-ils les mêmes ?). Pour le savoir, il faudrait suivre les mêmes clients d'un canal à l'autre.
 >
 > **À vous.** Ajoutez une colonne « part des réseaux » et reproduisez le tableau par **catégorie de produit** au lieu du canal (il faudra joindre `produits`).
 
@@ -184,7 +184,7 @@ SELECT COUNT(*) AS dans_les_deux_top100 FROM (SELECT id_client FROM ca25 INTERSE
                    28
 ```
 
-> **Lecture.** Les villes A et B concentrent à elles deux un quart du chiffre d'affaires de 2025 (184 324 € et 164 880 €), avec un chiffre d'affaires moyen par client voisin de 350 € ; les autres villes tournent autour de 300 €. Et **28 clients seulement** sur 100 figurent dans le top 100 des deux années : le « meilleur client » d'une année **n'est pas** celui de l'année suivante. Un top de clients est donc une photographie, pas une caste : **72 clients sur 100 changent** d'une année à l'autre, et bâtir un programme de fidélité sur la liste d'une seule année serait coûteux et peu efficace (c'est ce que l'on appelle la **régression vers la moyenne** : un client exceptionnel une année l'est moins l'année suivante).
+> **Lecture.** Les villes A et B concentrent à elles deux un quart du chiffre d'affaires de 2025 (184 324 \$ et 164 880 \$), avec un chiffre d'affaires moyen par client voisin de 350 \$ ; les trois suivantes se situent entre 303 et 321 \$. Et **28 clients seulement** sur 100 figurent dans le top 100 des deux années. C'est bien plus que ce que donnerait le hasard seul (environ 3), il existe donc de bons clients durables ; mais le « meilleur client » d'une année **n'est le plus souvent pas** celui de l'année suivante. Un top de clients est donc une photographie, pas une caste : **72 clients sur 100 changent** d'une année à l'autre, et bâtir un programme de fidélité sur la liste d'une seule année serait coûteux et peu efficace (c'est ce que l'on appelle la **régression vers la moyenne** : un client exceptionnel une année l'est moins l'année suivante).
 >
 > **À vous.** Calculez la part de chaque ville dans le chiffre d'affaires **total** avec une fonction fenêtre (`SUM(ca) OVER ()`).
 
@@ -192,7 +192,7 @@ SELECT COUNT(*) AS dans_les_deux_top100 FROM (SELECT id_client FROM ca25 INTERSE
 
 **Objectif.** Mettre en pratique le **test des trois comptes** et mesurer précisément les dégâts d'un grain mal compris.
 
-**Étape 1 — Combien de commandes ?** Trois façons de « compter les commandes » donnent trois résultats différents :
+**Étape 1 — Combien de commandes ?** Trois façons de « compter les commandes » ne donnent pas toutes le même résultat :
 
 ```sql
 SELECT (SELECT COUNT(*) FROM commandes) AS dans_commandes,
@@ -241,9 +241,9 @@ FROM commandes c JOIN lignes_commande l USING (id_commande)
                    43.54        100.38
 ```
 
-> **Lecture.** Les trois comptes sont **36 395** (commandes), **83 905** (après jointure : des lignes) et **36 395** (après jointure, en comptant des commandes distinctes) : la jointure multiplie par 2,3 le nombre de lignes, et seul le `DISTINCT` rend le bon résultat. Le panier moyen est remarquablement **stable** : entre 98 € et 103 € dans les neuf combinaisons année × canal. Le seul saut visible est celui de 2025 (environ +3 %, de 99 € à 102 € en moyenne), qui correspond à la **hausse de prix de 3 % du 1er janvier 2025** (une vérité programmée dans les données) : hors hausse de prix, la croissance du chiffre d'affaires vient du **nombre de commandes**, pas du panier. L'étape 3 oppose le **montant moyen par ligne** (43,54 €) au panier moyen (100,38 €) : la première moyenne répond à « combien coûte un article acheté », la seconde à « combien dépense un client à chaque passage ». Les deux sont justes, à condition de savoir laquelle on cite.
+> **Lecture.** Les trois comptes sont **36 395** (commandes), **83 905** (après jointure : des lignes) et **36 395** (après jointure, en comptant des commandes distinctes) : la jointure multiplie par 2,3 le nombre de lignes, et seul le `DISTINCT` rend le bon résultat. Le panier moyen est remarquablement **stable** : entre 98 \$ et 103 \$ dans les neuf combinaisons année × canal. Le seul saut visible est celui de 2025 (environ +3 %, de 99 \$ à 102 \$ en moyenne), qui correspond à la **hausse de prix de 3 % du 1er janvier 2025** (une vérité programmée dans les données) : hors hausse de prix, la croissance du chiffre d'affaires vient du **nombre de commandes**, pas du panier. L'étape 3 oppose le **montant moyen par ligne** (43,54 \$) au panier moyen (100,38 \$) : la première moyenne répond à « combien rapporte une ligne de ticket », la seconde à « combien dépense un client à chaque passage ». Les deux sont justes, à condition de savoir laquelle on cite.
 >
-> **À vous.** Pourquoi le panier moyen par ligne est-il plus faible que le prix catalogue moyen ? (Indice : regardez `remise_pct` et le poids des petits prix.)
+> **À vous.** Pourquoi le montant moyen par ligne (43,54 \$) est-il plus élevé que le prix catalogue moyen (35,88 \$) ? (Indice : regardez `quantite` et `prix_unitaire`, puis `remise_pct`, qui tire dans l'autre sens.)
 
 ### Application 3.5 — Les retours : combien, d'où, pourquoi (sections 3.2 et 3.4)
 
@@ -293,7 +293,7 @@ catégorie     Maison   14596      855       5.9
 catégorie  Papeterie   12660      688       5.4
 ```
 
-> **Lecture.** Les trois premiers motifs sont tous sur le **site** : « mauvais choix » (1 000 retours), « changement d'avis » (970) et « défaut » (572). Le taux de retour **varie très peu d'une catégorie à l'autre** (de 5,4 % pour la papeterie à 6,2 % pour le jardin) mais **beaucoup d'un canal à l'autre** (3,1 % pour la boutique, 6,7 % pour les réseaux, **9,0 % pour le site**, sur les trois années). Le problème des retours est donc un problème de **canal** (vente à distance, impossibilité d'essayer), non de produit. Le tableau le montre avec des chiffres, ce qui évite d'accuser à tort les fournisseurs.
+> **Lecture.** Les trois premières combinaisons sont toutes sur le **site** : « mauvais choix » (1 000 retours), « changement d'avis » (970) et « défaut » (572). Le taux de retour **varie très peu d'une catégorie à l'autre** (de 5,4 % pour la papeterie à 6,2 % pour le jardin) mais **beaucoup d'un canal à l'autre** (3,1 % pour la boutique, 6,7 % pour les réseaux, **9,0 % pour le site**, sur les trois années). Le problème des retours est donc un problème de **canal** (vente à distance, impossibilité de voir l'article avant), non de produit. Le tableau le montre avec des chiffres, ce qui évite d'accuser trop vite les fournisseurs.
 >
 > **À vous.** Calculez le montant remboursé par catégorie et le rapport entre ce montant et le chiffre d'affaires de la catégorie.
 
@@ -343,7 +343,7 @@ annee mois       ca     cumul
  2025   12 183845.0 1324764.0
 ```
 
-> **Lecture.** Sur les six derniers mois de 2025, le chiffre d'affaires est **supérieur à celui de l'année précédente de 9,2 % à 18,5 %** selon le mois (+16,9 % en décembre). Le cumul à fin juin et à fin décembre de chaque année (le cumul de décembre est le total annuel : 1 138 932 €, 1 189 461 € puis 1 324 764 €) montre que le **second semestre pèse plus que le premier** (en 2025, 562 391 € à fin juin contre 762 373 € pour les six mois suivants), en raison de la saisonnalité. Comparer des mois à l'an dernier (et non au mois précédent) est la bonne façon de **neutraliser la saisonnalité**.
+> **Lecture.** Sur les six derniers mois de 2025, le chiffre d'affaires est **supérieur à celui de l'année précédente de 9,2 % à 18,5 %** selon le mois (+16,9 % en décembre). Le cumul à fin juin et à fin décembre de chaque année (le cumul de décembre est le total annuel : 1 138 932 \$, 1 189 461 \$ puis 1 324 764 \$) montre que le **second semestre pèse plus que le premier** (en 2025, 562 391 \$ à fin juin contre 762 373 \$ pour les six mois suivants), en raison de la saisonnalité. Comparer des mois à l'an dernier (et non au mois précédent) est la bonne façon de **neutraliser la saisonnalité**.
 >
 > **À vous.** Ajoutez une colonne « rang du mois dans l'année » avec `RANK()` et repérez le meilleur mois de chaque année.
 
@@ -367,7 +367,7 @@ cohorte  clients  actifs_2023  actifs_2024  actifs_2025
    2025      742            0            0          742
 ```
 
-> **Lecture.** La cohorte « 2023 » (3 112 clients dont la première commande tombe en 2023) compte **2 527 clients actifs en 2024** et **2 502 en 2025** : environ **81 % et 80 %** de rétention, remarquablement stable d'une année à l'autre. La cohorte 2024 (952 clients) en garde 631 en 2025, soit **66 %**. Deux précautions : (1) la cohorte « 2023 » contient aussi les clients **déjà inscrits avant 2023**, dont la vraie première commande est antérieure à la base : on parle de **troncature à gauche**, et leur fidélité est probablement surestimée ; (2) la cohorte 2025 n'a pas encore pu être revue. Ces limites sont la règle en analyse de cohortes : **toujours se demander depuis quand on observe**.
+> **Lecture.** La cohorte « 2023 » (3 112 clients dont la première commande tombe en 2023) compte **2 527 clients actifs en 2024** et **2 502 en 2025** : environ **81 % et 80 %** de rétention, remarquablement stable d'une année à l'autre. La cohorte 2024 (952 clients) en garde 631 en 2025, soit **66 %**. Deux précautions : (1) la cohorte « 2023 » contient aussi les clients **déjà inscrits avant 2023**, dont la vraie première commande peut être antérieure à la base : on parle de **troncature à gauche**, et leur fidélité est probablement surestimée ; (2) la cohorte 2025 n'a pas encore pu être revue. Ces limites sont la règle en analyse de cohortes : **toujours se demander depuis quand on observe**.
 >
 > **À vous.** Exprimez les taux de rétention en pourcentage de la taille de la cohorte, et ajoutez le canal d'acquisition comme deuxième axe.
 
@@ -375,7 +375,7 @@ cohorte  clients  actifs_2023  actifs_2024  actifs_2025
 
 **Objectif.** La segmentation **RFM** note chaque client sur la **R**écence (jours depuis la dernière commande), la **F**réquence (nombre de commandes) et le **M**ontant (chiffre d'affaires cumulé), puis regroupe les clients dans des segments parlants. Nous la calculons sur toute la période, au 31 décembre 2025.
 
-**Étape 1 — Les trois mesures par client**, dans une CTE :
+**Étape 1 — Les trois mesures par client**, dans une vue :
 
 ```sql
 CREATE VIEW v_rfm AS
@@ -407,7 +407,7 @@ FROM v_rfm GROUP BY segment ORDER BY segment
 ```
 
 
-> **Lecture.** Les **1 326 « champions »** (28 % des clients) réalisent **2,24 millions d'euros**, soit **61 %** du chiffre d'affaires cumulé des trois ans ; les **925 « dormants »** (sans commande depuis plus d'un an) n'en représentent que 6 %. La **vérification** est ici très simple : les quatre segments totalisent **4 806 clients** (tous ceux de la vue) et **3 653 157 €**, c'est-à-dire exactement le chiffre d'affaires de la base : aucun client n'est perdu ni compté deux fois. Les seuils sont des choix : un autre découpage (par exemple des quantiles avec `NTILE`) donnerait de seuils d'autres segments : une segmentation est un **outil de décision**, pas une vérité.
+> **Lecture.** Les **1 326 « champions »** (28 % des clients) réalisent **2,24 millions de dollars**, soit **61 %** du chiffre d'affaires cumulé des trois ans ; les **925 « dormants »** (sans commande depuis plus d'un an) n'en représentent que 6 %. La **vérification** est ici très simple : les quatre segments totalisent **4 806 clients** (tous ceux de la vue) et **3 653 157 \$**, c'est-à-dire exactement le chiffre d'affaires de la base : aucun client n'est perdu ni compté deux fois. Les seuils sont des choix : un autre découpage (par exemple des quantiles avec `NTILE`) donnerait d'autres segments. Une segmentation est un **outil de décision**, pas une vérité.
 >
 > **À vous.** Remplacez les seuils par `NTILE(3)` sur chaque mesure, et observez pourquoi `NTILE` appliqué à la fréquence (très peu de valeurs distinctes) coupe des clients **identiques** dans des tranches différentes.
 
@@ -434,7 +434,7 @@ avec une fonction : ['SCAN clients USING COVERING INDEX idx_clients_ville']
 recherche en tête de motif : ['SCAN clients USING COVERING INDEX idx_clients_ville']
 ```
 
-> **Lecture.** Avant l'index, la base lit toute la table `clients` (`SCAN`). Après, elle fait une **recherche par l'index** (`SEARCH … USING COVERING INDEX`). En revanche, appliquer `UPPER()` à la colonne indexée **empêche** l'index de servir : on retombe sur un balayage complet, même si l'index existe. Pour `LIKE 'Ville C%'`, SQLite ne fait pas non plus de recherche directe dans l'index : son `LIKE` ignore la casse alors que l'index la respecte, ce qui l'empêche de s'en servir pour une recherche par préfixe. **Lisez toujours le plan**, ne le supposez pas.
+> **Lecture.** Avant l'index, la base lit toute la table `clients` (`SCAN`). Après, elle fait une **recherche par l'index** (`SEARCH … USING COVERING INDEX`). En revanche, appliquer `UPPER()` à la colonne indexée **empêche** l'index de servir : on retombe sur un balayage complet (ici, de l'index), même si l'index existe. Pour `LIKE 'Ville C%'`, SQLite ne fait pas non plus de recherche directe dans l'index : son `LIKE` ignore la casse alors que l'index la respecte, ce qui l'empêche de s'en servir pour une recherche par préfixe. **Lisez toujours le plan**, ne le supposez pas.
 >
 > **À vous.** Créez un index sur `commandes(canal, date_commande)` et comparez le plan de la requête « commandes du site en décembre 2025 » avant et après.
 
@@ -442,7 +442,7 @@ recherche en tête de motif : ['SCAN clients USING COVERING INDEX idx_clients_vi
 
 ### Exercice 3.1 ⭐ — Les produits à forte marge (section 3.1.2)
 
-Listez les produits de la catégorie « Maison » dont le **taux de marge** (marge divisée par le prix de vente) dépasse 55 %, triés par taux décroissant, avec leur prix, leur coût et leur taux arrondi à un chiffre après la virgule. Combien y en a-t-il ?
+Listez les produits de la catégorie « Maison » dont le **taux de marque** (marge divisée par le prix de vente, comme dans le livre) dépasse 55 %, triés par taux décroissant, avec leur prix, leur coût et leur taux arrondi à un chiffre après la virgule. Combien y en a-t-il ?
 
 ### Exercice 3.2 ⭐ — Une condition composée (section 3.1.3)
 
@@ -458,7 +458,7 @@ Un collègue écrit, pour calculer la part des commandes avec un code promo, `SE
 
 ### Exercice 3.5 ⭐ — Le chiffre d'affaires par ville (section 3.2.2)
 
-Calculez le chiffre d'affaires **2025** des cinq villes les plus rentables (il faut recoller `clients`, `commandes` et `lignes_commande`). Vérifiez que la somme des chiffres d'affaires de **toutes** les villes retombe sur le total de 2025.
+Calculez le chiffre d'affaires **2025** des cinq villes qui rapportent le plus (il faut recoller `clients`, `commandes` et `lignes_commande`). Vérifiez que la somme des chiffres d'affaires de **toutes** les villes retombe sur le total de 2025.
 
 ### Exercice 3.6 ⭐⭐ — Les inscrits sans commande (section 3.2.3)
 
@@ -502,22 +502,22 @@ Pour chaque catégorie, listez le produit le plus cher avec une **sous-requête 
 
 ```sql
 SELECT nom_produit, prix_vente, cout_achat,
-       ROUND(100.0 * (prix_vente - cout_achat) / prix_vente, 1) AS taux_marge
+       ROUND(100.0 * (prix_vente - cout_achat) / prix_vente, 1) AS taux_marque
 FROM produits
 WHERE categorie = 'Maison' AND 100.0 * (prix_vente - cout_achat) / prix_vente > 55
-ORDER BY taux_marge DESC
+ORDER BY taux_marque DESC
 ```
 <!--sortie-->
 ```text
-    nom_produit  prix_vente  cout_achat  taux_marge
-  Rideau design        31.9       12.84        59.7
- Boîte rustique        50.9       21.14        58.5
-   Lampe design       126.9       53.39        57.9
-    Coussin mat        50.9       21.55        57.7
-Étagère compact        33.9       15.21        55.1
+    nom_produit  prix_vente  cout_achat  taux_marque
+  Rideau design        31.9       12.84         59.7
+ Boîte rustique        50.9       21.14         58.5
+   Lampe design       126.9       53.39         57.9
+    Coussin mat        50.9       21.55         57.7
+Étagère compact        33.9       15.21         55.1
 ```
 
-Cinq produits de la maison dépassent 55 % de marge. Comme SQLite tolère l'alias dans le `WHERE`, on aurait pu écrire `taux_marge > 55`, mais c'est **non portable** (section 3.1.7) : on répète l'expression. La division par `100.0` (et non `100`) n'est pas nécessaire ici, car `prix_vente` est décimal ; c'est un réflexe de prudence.
+Cinq produits de la maison dépassent 55 % de taux de marque. Comme SQLite tolère l'alias dans le `WHERE`, on aurait pu écrire `taux_marque > 55`, mais c'est **non portable** (section 3.1.7) : on répète l'expression. La multiplication par `100.0` (et non `100`) n'est pas nécessaire ici, car `prix_vente` est décimal ; c'est un réflexe de prudence.
 
 ### Corrigé 3.2
 
@@ -553,7 +553,7 @@ FROM commandes GROUP BY tranche ORDER BY tranche
       4 soir  9734
 ```
 
-L'**après-midi** concentre le plus de commandes (17 012 sur 36 395, soit 47 %), devant le soir (9 734) ; le matin est la tranche la plus creuse (3 830). On a numéroté les tranches (« 1 matin », « 2 midi »…) pour que l'`ORDER BY` alphabétique donne l'ordre de la journée. Attention : les tranches n'ont pas la même durée (quatre heures d'après-midi, deux heures de midi), la comparaison brute surévalue donc les tranches longues.
+L'**après-midi** concentre le plus de commandes (17 012 sur 36 395, soit 47 %), devant le soir (9 734) ; le matin est la tranche la plus creuse (3 830). On a numéroté les tranches (« 1 matin », « 2 midi »…) pour que l'`ORDER BY` alphabétique donne l'ordre de la journée. Attention : les tranches n'ont pas la même durée (quatre heures d'après-midi, deux heures de midi), la comparaison brute avantage donc les tranches longues. Par heure, l'après-midi reste en tête (environ 4 250 commandes pour chaque heure de la journée), mais le midi (environ 2 900) passe devant le soir (environ 2 400 par heure, de 18 h à 22 h).
 
 ### Corrigé 3.4
 
@@ -591,7 +591,7 @@ Ville D 116870.0            1324764.0
 Ville E 102757.0            1324764.0
 ```
 
-Les cinq villes sont A, B, C, D et E (184 324 €, 164 880 €, 121 696 €, 116 870 € et 102 757 €), et le total de toutes les villes est de **1 324 764 €**, c'est-à-dire exactement le chiffre d'affaires 2025 des autres sections : la jointure n'a ni perdu ni dupliqué de lignes.
+Les cinq villes sont A, B, C, D et E (184 324 \$, 164 880 \$, 121 696 \$, 116 870 \$ et 102 757 \$), et le total de toutes les villes est de **1 324 764 \$**, c'est-à-dire exactement le chiffre d'affaires 2025 des autres sections : la jointure n'a ni perdu ni dupliqué de lignes.
 
 ### Corrigé 3.6
 
@@ -630,7 +630,7 @@ SELECT (SELECT ROUND(SUM(chiffre_affaires)) FROM jours_exploitation) AS ca_reel,
 3653157.0        138730005.0
 ```
 
-Le chiffre d'affaires réel est de 3 653 157 € ; la jointure en annonce **138 730 005 €**, soit **38 fois** trop, puisque chaque jour compte plus de trente commandes en moyenne. Pour rapprocher correctement les deux sources, on **agrège avant de joindre**, au grain du jour :
+Le chiffre d'affaires réel est de 3 653 157 \$ ; la jointure en annonce **138 730 005 \$**, soit **38 fois** trop, puisque chaque jour compte plus de trente commandes en moyenne (et davantage les jours de fort chiffre d'affaires). Pour rapprocher correctement les deux sources, on **agrège avant de joindre**, au grain du jour :
 
 ```sql
 WITH calcule AS (
@@ -645,7 +645,7 @@ FROM jours_exploitation j JOIN calcule ON calcule.jour = j.date
   1096        0.0
 ```
 
-L'écart maximal est **nul** (0,0 €) sur les 1 096 jours : la table de synthèse `jours_exploitation` est parfaitement cohérente avec le détail des lignes. C'est exactement le contrôle de réconciliation que l'on fait entre un tableau de bord et ses sources.
+L'écart maximal est **nul** (0,0 \$) sur les 1 096 jours : la table de synthèse `jours_exploitation` est parfaitement cohérente avec le détail des lignes. C'est exactement le contrôle de réconciliation que l'on fait entre un tableau de bord et ses sources.
 
 ### Corrigé 3.8
 
@@ -666,7 +666,7 @@ canal_acquisition  actifs_2024  perdus  taux_perte_pct
              Site         1347     257            19.1
 ```
 
-Les clients acquis par les **réseaux** sont les mieux fidélisés : **16,0 %** d'entre eux (66 sur 412) n'ont pas recommandé en 2025, contre **19,1 %** pour la boutique (328 sur 1 720) et pour le site (257 sur 1 347). L'écart est de trois points ; or, sur 412 clients, l'incertitude statistique d'un taux d'environ 17 % est de l'ordre de **± 3,6 points** (à 95 %) : la différence n'est donc **pas démontrée**. Une conclusion prudente : le canal d'acquisition ne prédit guère la fidélité (les tests statistiques du volume III de cette série donnent le moyen de trancher). Remarquez l'astuce `SUM(p.id_client IS NOT NULL)` : après une jointure à gauche, un `id_client` non nul signifie « client perdu ».
+Dans cet échantillon, les clients acquis par les **réseaux** sont les mieux fidélisés : **16,0 %** d'entre eux (66 sur 412) n'ont pas recommandé en 2025, contre **19,1 %** pour la boutique (328 sur 1 720) et pour le site (257 sur 1 347). L'écart est de trois points ; or, sur 412 clients, l'incertitude statistique d'un taux d'environ 17 % est de l'ordre de **± 3,6 points** (à 95 %) : la différence n'est donc **pas démontrée**. Une conclusion prudente : le canal d'acquisition ne prédit guère la fidélité (les tests statistiques du volume III de cette série donnent le moyen de trancher). Remarquez l'astuce `SUM(p.id_client IS NOT NULL)` : après une jointure à gauche, un `id_client` non nul signifie « client perdu ».
 
 ### Corrigé 3.9
 
@@ -701,7 +701,7 @@ Décoration           Vase mat 20436.0     3
  Papeterie    Cahier nordique  5595.0     3
 ```
 
-Le résultat compte autant de lignes que de produits classés dans les trois premiers rangs : **plus de trois** si deux produits ont **exactement** le même chiffre d'affaires (c'est le propre de `RANK`, qui garde les ex æquo). Ici, les chiffres d'affaires en euros sont des nombres décimaux quasi uniques et l'on obtient **trois lignes par catégorie**, soit 18 au total (la situation de la section 3.3.3, où des ex æquo apparaissaient pour des **quantités entières**, ne se reproduit pas). Avec `ROW_NUMBER()`, on aurait **toujours** trois lignes par catégorie, en départageant arbitrairement les ex æquo éventuels : bon pour « exactement trois », mauvais pour « tous les gagnants ». Les classements en euros et en quantités ne coïncident pas toujours : le meilleur produit en quantités n'est pas forcément celui qui rapporte le plus (un article cher se vend moins).
+Le résultat compte autant de lignes que de produits classés dans les trois premiers rangs : **plus de trois** si deux produits ont **exactement** le même chiffre d'affaires (c'est le propre de `RANK`, qui garde les ex æquo). Ici, les chiffres d'affaires en dollars sont des nombres décimaux presque toujours différents et l'on obtient **trois lignes par catégorie**, soit 18 au total (la situation de la section 3.3.3, où des ex æquo apparaissaient pour des **quantités entières**, ne se reproduit pas). Avec `ROW_NUMBER()`, on aurait **toujours** trois lignes par catégorie, en départageant arbitrairement les ex æquo éventuels : bon pour « exactement trois », mauvais pour « tous les gagnants ». Les classements en dollars et en quantités ne coïncident pas toujours : le meilleur produit en quantités n'est pas forcément celui qui rapporte le plus (un article cher se vend souvent moins).
 
 ### Corrigé 3.10
 
@@ -724,7 +724,7 @@ canal_acquisition  clients  delai_moyen_jours
              Site     1555              151.1
 ```
 
-Les clients acquis par la boutique recommandent après **146 jours** en moyenne, ceux des réseaux après 146 jours, ceux du site après **151 jours** : l'écart est faible (cinq jours sur près de cinq mois). On a numéroté les commandes de chaque client par `ROW_NUMBER`, puis **auto-joint** le rang 1 au rang 2. Ce délai est calculé uniquement sur les clients qui ont **recommandé** (3 973 clients sur 4 806) : les autres, qui n'ont pas recommandé, sont exclus (**biais de survie** : le vrai délai moyen est plus long).
+Les clients acquis par la boutique recommandent après **146 jours** en moyenne, ceux des réseaux après 146 jours, ceux du site après **151 jours** : l'écart est faible (cinq jours sur près de cinq mois), donc non, les clients de la boutique ne recommandent pas nettement plus vite. On a numéroté les commandes de chaque client par `ROW_NUMBER`, puis **auto-joint** le rang 1 au rang 2. Ce délai est calculé uniquement sur les clients qui ont **recommandé** (3 973 clients sur 4 806) : les autres, qui n'ont pas (encore) recommandé, sont exclus (**biais de survie** : le vrai délai moyen est plus long).
 
 ### Corrigé 3.11
 
@@ -743,7 +743,7 @@ fin_de_la_fenetre  sur_7_jours
        2025-12-26          446
 ```
 
-Les trois fenêtres de sept jours les plus chargées se terminent **les 4 et 2 décembre et le 26 décembre 2025** (451, 450 et 446 commandes) : toutes en **décembre**, au pic des fêtes de fin d'année et des promotions. Le filtre `rn >= 7` écarte les six premiers jours, pour lesquels la fenêtre est incomplète (piège de la section 3.3.5).
+Les trois fenêtres de sept jours les plus chargées se terminent **les 4 et 2 décembre et le 26 décembre 2025** (451, 450 et 446 commandes). Les deux premières se chevauchent : elles décrivent un seul et même pic, du « Vendredi noir » (28 novembre) au début de décembre. La troisième est la semaine de Noël. Toutes se situent donc en **fin d'année**, la saison des promotions et des fêtes. Le filtre `rn >= 7` écarte les six premiers jours, pour lesquels la fenêtre est incomplète (piège de la section 3.3.5).
 
 ### Corrigé 3.12
 
@@ -768,7 +768,7 @@ SELECT niveau, chemin FROM chaine ORDER BY chemin
       2    Gérante > Responsable site > Préparateur
 ```
 
-La partie initiale sélectionne la racine (la gérante, au niveau 0) ; la partie récursive ajoute à chaque tour les personnes dont le chef vient d'être trouvé, en augmentant le niveau et en prolongeant le chemin par une concaténation (`||`). On trie par `chemin` pour obtenir l'ordre de lecture de l'organigramme. La récursion s'arrête d'elle-même, quand plus personne n'a pour chef une personne déjà trouvée.
+La partie initiale sélectionne la racine (la gérante, au niveau 0) ; la partie récursive ajoute à chaque tour les personnes dont le chef vient d'être trouvé, en augmentant le niveau et en prolongeant le chemin par une concaténation (`||`). On trie par `chemin` pour obtenir l'ordre de lecture de l'organigramme. La récursion s'arrête d'elle-même, quand il ne reste plus personne dont le chef vient d'être trouvé.
 
 ### Corrigé 3.13
 
@@ -799,7 +799,7 @@ Transat nordique       152.9
       Panier mat       104.9
 ```
 
-DuckDB renvoie les mêmes cinq produits que la requête SQLite de la section 3.1.4 (le transat à 152,90 € en tête). Les écritures SQL Server et Oracle sont données **de mémoire** : à vérifier dans la documentation de votre version.
+DuckDB renvoie les mêmes cinq produits que la requête SQLite de la section 3.1.4 (le transat à 152,90 \$ en tête). Les écritures SQL Server et Oracle sont données **de mémoire** : à vérifier dans la documentation de votre version.
 
 ### Corrigé 3.14
 
@@ -845,5 +845,5 @@ corrélée ['SCAN p', 'CORRELATED SCALAR SUBQUERY 1', 'SEARCH q']
 fenêtre ['CO-ROUTINE (subquery-1)', 'CO-ROUTINE (subquery-3)', 'SCAN produits', 'USE TEMP B-TREE FOR ORDER BY', 'SCAN (subquery-3)', 'SCAN (subquery-1)']
 ```
 
-La version corrélée **relit** la table `produits` pour chaque produit (on voit une sous-requête `CORRELATED SCALAR SUBQUERY` dans le plan) ; la version fenêtre fait **un seul passage** avec un tri. Sur 120 produits la différence est invisible ; sur des millions de lignes, elle est considérable. Je préfère la fenêtre : elle est plus **lisible** (la logique « classer dans la catégorie, garder le rang 1 » se lit), plus **rapide** à grande échelle, et plus **souple** (garder les trois premiers, comparer à la médiane, etc.).
+La version corrélée **retourne dans** la table `produits` pour chaque produit (on voit une sous-requête `CORRELATED SCALAR SUBQUERY` dans le plan) ; la version fenêtre fait **un seul passage** avec un tri. Sur 120 produits la différence est invisible ; sur des millions de lignes, elle peut être considérable. Je préfère la fenêtre : elle est plus **lisible** (la logique « classer dans la catégorie, garder le rang 1 » se lit), en général plus **rapide** à grande échelle, et plus **souple** (garder les trois premiers, comparer à la médiane, etc.).
 

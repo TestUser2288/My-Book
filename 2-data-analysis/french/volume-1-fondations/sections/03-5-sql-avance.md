@@ -58,7 +58,7 @@ Décoration   Horloge nordique        96.9
  Papeterie        Trousse mat        21.9
 ```
 
-Pour chaque produit `p`, la sous-requête cherche le prix maximal des produits `q` **de la même catégorie** (`q.categorie = p.categorie`), et la condition ne garde que les produits qui atteignent ce maximum. Le résultat compte six lignes, une par catégorie, du transat à 152,90 \$ pour le jardin à la trousse à 21,90 \$ pour la papeterie. Cette écriture est correcte, mais un **classement avec fonction fenêtre** (section 3.3.3) fait la même chose plus lisiblement et, sur de gros volumes, bien plus vite : les sous-requêtes corrélées sont des **candidates à la réécriture**.
+Pour chaque produit `p`, la sous-requête cherche le prix maximal des produits `q` **de la même catégorie** (`q.categorie = p.categorie`), et la condition ne garde que les produits qui atteignent ce maximum. Le résultat compte six lignes, une par catégorie, du transat à 152,90 \$ pour le jardin à la trousse à 21,90 \$ pour la papeterie. Cette écriture est correcte, mais un **classement avec fonction fenêtre** (section 3.3.3) fait la même chose plus lisiblement et, sur de gros volumes, souvent bien plus vite : les sous-requêtes corrélées sont des **candidates à la réécriture**.
 
 Enfin, `EXISTS (sous-requête)` ne demande pas **quoi**, seulement **s'il existe** au moins une ligne. C'est la forme préférée pour les tests de présence : elle s'arrête à la première correspondance trouvée. Combien de clients ont déjà fait au moins un retour ?
 
@@ -77,15 +77,15 @@ WHERE EXISTS (SELECT 1
                 2443
 ```
 
-**2 443 clients** (sur 6 000) ont déjà renvoyé un article : un client sur quatre environ, une proportion qui pèsera sur la politique de reprise. Le `SELECT 1` de la sous-requête n'a pas d'importance : seule compte l'existence d'une ligne. `NOT EXISTS` en est le contraire, et c'est une anti-jointure (section 3.2.3).
+**2 443 clients** (sur 6 000) ont déjà renvoyé un article : environ deux clients sur cinq, et même un sur deux parmi les 4 806 qui ont commandé au moins une fois. Cette proportion pèsera sur la politique de reprise. Le `SELECT 1` de la sous-requête n'a pas d'importance : seule compte l'existence d'une ligne. `NOT EXISTS` en est le contraire, et c'est une anti-jointure (section 3.2.3).
 
-> ⚠️ **Piège : `NOT IN` et les valeurs absentes.** `x NOT IN (liste)` renvoie un résultat **inconnu** dès que la liste contient une valeur absente (`NULL`), et donc **aucune ligne**. La même requête écrite avec `NOT EXISTS` ne souffre pas de ce défaut. Dans le doute, préférez `NOT EXISTS`.
+> ⚠️ **Piège : `NOT IN` et les valeurs absentes.** Dès que la liste contient une valeur absente (`NULL`), `x NOT IN (liste)` n'est jamais vrai (son résultat est faux ou **inconnu**), et la requête ne renvoie donc **aucune ligne**. La même requête écrite avec `NOT EXISTS` ne souffre pas de ce défaut. Dans le doute, préférez `NOT EXISTS`.
 
 ### 3.5.2 Index et plans d'exécution
 
 Quand on demande à la base les commandes d'un client, elle peut lire la table **ligne par ligne** jusqu'à la fin (un **balayage complet**, *full scan*), ou consulter un **index**, comme le fait un lecteur qui cherche un mot dans l'index d'un livre au lieu de relire tout l'ouvrage. Un index est une structure triée, maintenue par la base, qui permet de **retrouver des lignes sans tout lire**. En contrepartie, il occupe de la place et ralentit un peu les écritures, puisqu'il faut le mettre à jour.
 
-La base propose d'**expliquer** le plan qu'elle a choisi : `EXPLAIN QUERY PLAN` en SQLite, `EXPLAIN` ailleurs. Le mot `SCAN` signale une lecture complète, `SEARCH` une recherche par index. Écrivons une petite fonction qui renvoie le plan d'une requête, et interrogeons trois requêtes :
+La base propose d'**expliquer** le plan qu'elle a choisi : `EXPLAIN QUERY PLAN` en SQLite, `EXPLAIN` dans PostgreSQL et MySQL. Le mot `SCAN` signale une lecture complète, `SEARCH` une recherche par index. Écrivons une petite fonction qui renvoie le plan d'une requête, et examinons quatre requêtes :
 
 ```python
 def plan(requete):
@@ -104,7 +104,7 @@ print(plan("SELECT COUNT(*) FROM commandes WHERE date_commande >= '2025-01-01' A
 ['SEARCH commandes USING COVERING INDEX idx_cmd_date (date_commande>? AND date_commande<?)']
 ```
 
-Les quatre plans sont instructifs. Aucun index n'existe sur `canal` : la première requête fait un **balayage complet** de `commandes`. La deuxième utilise l'index de `id_client` (`SEARCH … USING INDEX`). La troisième et la quatrième portent sur la date, qui est indexée, **mais pas de la même façon** : quand on applique une **fonction** à la colonne (`strftime('%Y', date_commande)`), la base ne peut plus se servir de l'ordre de l'index et doit le **parcourir en entier** (`SCAN`) ; quand on exprime la même condition par un **intervalle** (`>= … AND < …`), elle fait une **recherche** directe (`SEARCH`). Les deux écritures donnent le même résultat, mais **pas le même effort**. Créons maintenant un index sur `canal` pour voir le plan changer :
+Les quatre plans sont instructifs. Aucun index n'existe sur `canal` : la première requête fait un **balayage complet** de `commandes`. La deuxième utilise l'index de `id_client` (`SEARCH … INDEX` ; le mot `COVERING` signifie que l'index suffit à lui seul, sans lire la table). La troisième et la quatrième portent sur la date, qui est indexée, **mais pas de la même façon** : quand on applique une **fonction** à la colonne (`strftime('%Y', date_commande)`), la base ne peut plus se servir de l'ordre de l'index et doit le **parcourir en entier** (`SCAN`) ; quand on exprime la même condition par un **intervalle** (`>= … AND < …`), elle fait une **recherche** directe (`SEARCH`). Les deux écritures donnent le même résultat, mais **pas le même effort**. Créons maintenant un index sur `canal` pour voir le plan changer :
 
 ```python
 con.execute("CREATE INDEX idx_cmd_canal ON commandes(canal)")
@@ -115,7 +115,7 @@ print(plan("SELECT COUNT(*) FROM commandes WHERE canal = 'Site'"))
 ['SEARCH commandes USING COVERING INDEX idx_cmd_canal (canal=?)']
 ```
 
-Le plan passe de `SCAN` à `SEARCH … USING COVERING INDEX idx_cmd_canal (canal=?)`. Un index n'est pourtant **pas toujours utile** : ici, la colonne ne contient que trois valeurs, et un index ne rend de grands services que si la condition **isole peu de lignes** (on dit qu'elle est *sélective*). Chercher les commandes d'un seul client sur 6 000 (sélectif) en profite largement ; chercher « toutes celles du site » (42 % de la table) beaucoup moins.
+Le plan passe de `SCAN` à `SEARCH`, par le nouvel index `idx_cmd_canal`. Un index n'est pourtant **pas toujours utile** : ici, la colonne ne contient que trois valeurs, et un index ne rend de grands services que si la condition **isole peu de lignes** (on dit qu'elle est *sélective*). Chercher les commandes d'un seul client sur 6 000 (sélectif) en profite largement ; chercher « toutes celles du site » (42 % de la table) beaucoup moins.
 
 ### 3.5.3 Quelques règles d'optimisation
 
@@ -125,7 +125,7 @@ Sur les volumes de la boutique, toutes les requêtes de ce chapitre répondent i
 - **Ne sélectionner que les colonnes utiles** : éviter `SELECT *`, qui transporte des colonnes inutiles et empêche certains accès rapides par index.
 - **Ne pas appliquer de fonction à une colonne indexée** dans un `WHERE` (le plan de 3.5.2) : exprimer la condition sur la colonne brute.
 - **Agréger avant de joindre** quand on le peut : c'est plus rapide **et** cela évite la multiplication des lignes (section 3.2.6).
-- **Éviter `LIKE '%mot'`** (joker en tête) : aucun index ne sait chercher « se termine par ». `LIKE 'mot%'` est, lui, efficace.
+- **Éviter `LIKE '%mot'`** (joker en tête) : un index ordinaire ne sait pas chercher « se termine par ». `LIKE 'mot%'`, lui, peut s'en servir, selon la base et ses réglages (par défaut, SQLite ne le fait pas : voir l'application 3.9 du cahier).
 - **Lire le plan** avant d'accuser la base : un `SCAN` sur une grosse table dans une requête lente indique souvent l'index manquant.
 
 > 🧭 **En pratique.** Un analyste ne crée pas, en général, les index d'une base de production : c'est le rôle de l'équipe qui la gère. Savoir **lire un plan** vous permet en revanche de lui faire une demande précise (« la requête X lit toute la table `commandes` ; un index sur `canal, date_commande` l'accélérerait »), ce que les administrateurs de bases apprécient.
@@ -162,7 +162,7 @@ Boutique 560974.0     2731
 
 Le **site** réalise 617 715 \$ de chiffre d'affaires en 2025, devant la **boutique** (560 974 \$) et les **réseaux** (146 074 \$) ; les trois montants totalisent 1 324 763 \$, soit les 1 324 764 \$ de la section 3.3 à l'arrondi près. Les nombres de clients (2 844, 2 731 et 1 139) **ne s'additionnent pas** : un même client peut acheter par plusieurs canaux, et `COUNT(DISTINCT id_client)` ne compte chacun qu'une fois **par canal**. L'intérêt de la vue est **organisationnel** : si l'on décide demain d'exclure les commandes de test, on corrige **la vue**, et tous les rapports sont corrigés d'un coup. Dans certaines bases (PostgreSQL, Oracle), une **vue matérialisée** stocke le résultat et le rafraîchit à la demande : on gagne en vitesse, on perd en fraîcheur.
 
-> ⚠️ **Piège : une vue fige un grain.** `v_ventes` a le grain « une ligne de commande » : calculer un nombre de commandes dessus exige `COUNT(DISTINCT id_commande)`, comme dans l'exemple (`COUNT(DISTINCT id_client)` pour les clients). Documentez le grain de chaque vue en commentaire.
+> ⚠️ **Piège : une vue fige un grain.** `v_ventes` a le grain « une ligne de commande » : calculer un nombre de commandes dessus exige `COUNT(DISTINCT id_commande)`, de même que l'exemple compte les clients avec `COUNT(DISTINCT id_client)`. Documentez le grain de chaque vue en commentaire.
 
 ### 3.5.5 Transactions : tout ou rien
 
@@ -237,7 +237,7 @@ collé dans le texte : 36395
 paramètre           : 0
 ```
 
-La saisie piégée transforme la condition en `canal = 'Site' OR '1'='1'`, **toujours vraie** : la requête renvoie **toutes** les commandes (36 395), alors que le canal demandé n'existe pas. Avec un **paramètre** (`?`), la base traite la saisie comme une **valeur** et non comme du SQL, et renvoie 0 ligne, ce qui est la bonne réponse. La règle est absolue : **ne jamais assembler une requête par concaténation avec une donnée extérieure** ; utiliser des requêtes paramétrées. Dans le même esprit, on donne à un analyste un compte en **lecture seule** et limité aux tables dont il a besoin (principe du moindre privilège) : une erreur de frappe ne doit pas pouvoir effacer une table.
+La saisie piégée transforme la condition en `canal = 'Site' OR '1'='1'`, **toujours vraie** : la requête compte **toutes** les commandes (36 395), alors que le canal demandé n'existe pas. Avec un **paramètre** (`?`), la base traite la saisie comme une **valeur** et non comme du SQL, et trouve 0 commande, ce qui est la bonne réponse. La règle est absolue : **ne jamais assembler une requête par concaténation avec une donnée extérieure** ; utiliser des requêtes paramétrées. Dans le même esprit, on donne à un analyste un compte en **lecture seule** et limité aux tables dont il a besoin (principe du moindre privilège) : une erreur de frappe ne doit pas pouvoir effacer une table.
 
 ```sql hide
 DROP VIEW v_ventes;

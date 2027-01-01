@@ -36,20 +36,20 @@ def schema(png="figures/ch03-schema.png"):
     _boite(ax, 0.1, 5.3, 2.1, 2.3, "clients", cl, AQUA, ("id_client",))
     _boite(ax, 3.0, 5.3, 2.1, 2.3, "commandes", cm, BLEU, ("id_commande", "id_client"))
     _boite(ax, 5.7, 5.3, 2.1, 2.3, "lignes_commande", li, VIOLET, ("id_ligne", "id_commande", "id_produit"))
-    _boite(ax, 5.7, 2.4, 2.1, 1.9, "produits", pr, ORANGE, ("id_produit",))
-    _boite(ax, 8.45, 5.3, 1.52, 1.9, "retours", re_, ROUGE, ("id_retour", "id_ligne"))
+    _boite(ax, 5.7, 2.4, 2.1, 2.15, "produits", pr, ORANGE, ("id_produit",))
+    _boite(ax, 8.33, 5.3, 1.65, 1.9, "retours", re_, ROUGE, ("id_retour", "id_ligne"))
     _boite(ax, 3.0, 2.4, 2.1, 2.3, "jours_exploitation", jo, MUET, ("date",))
-    def lien(a, b, txt_a, txt_b, ls="-", rad=0.0):
+    def lien(a, b, txt_a, txt_b, ls="-", rad=0.0, dy=0.12):
         ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-", color=ENCRE2, lw=1.2, linestyle=ls, connectionstyle=f"arc3,rad={rad}"))
-        ax.text(a[0] + (0.1 if a[0] < b[0] else -0.1), a[1] + 0.12, txt_a, fontsize=8.5, color=ROUGE, ha="center", weight="bold")
-        ax.text(b[0] + (-0.1 if a[0] < b[0] else 0.1), b[1] + 0.12, txt_b, fontsize=8.5, color=ROUGE, ha="center", weight="bold")
+        ax.text(a[0] + 0.05, a[1] + 0.12, txt_a, fontsize=8.5, color=ROUGE, ha="left", weight="bold")
+        ax.text(b[0] - 0.05, b[1] + dy, txt_b, fontsize=8.5, color=ROUGE, ha="right", weight="bold")
     lien((2.2, 4.0), (3.0, 4.0), "1", "n")                       # clients - commandes
     lien((5.1, 4.0), (5.7, 4.0), "1", "n")                       # commandes - lignes
     ax.annotate("", xy=(6.75, 3.0), xytext=(6.75, 2.45), arrowprops=dict(arrowstyle="-", color=ENCRE2, lw=1.2))
-    ax.text(6.85, 2.55, "1", fontsize=8.5, color=ROUGE, weight="bold"); ax.text(6.85, 2.88, "n", fontsize=8.5, color=ROUGE, weight="bold")
-    lien((7.8, 4.0), (8.45, 4.0), "1", "0-1")                     # lignes - retours
-    ax.annotate("", xy=(4.05, 3.15), xytext=(4.05, 2.55), arrowprops=dict(arrowstyle="-", color=ENCRE2, lw=1.2, linestyle=":"))
-    ax.text(4.15, 2.72, "même date\n(pas de clé déclarée)", fontsize=7.5, color=ENCRE2, va="center")
+    ax.text(6.85, 2.5, "1", fontsize=8.5, color=ROUGE, weight="bold"); ax.text(6.85, 2.8, "n", fontsize=8.5, color=ROUGE, weight="bold")
+    lien((7.8, 4.0), (8.33, 4.0), "1", "0-1", dy=-0.24)                     # lignes - retours
+    ax.annotate("", xy=(4.05, 3.0), xytext=(4.05, 2.45), arrowprops=dict(arrowstyle="-", color=ENCRE2, lw=1.2, linestyle=":"))
+    ax.text(4.15, 2.72, "même date\n(1 jour, n commandes)", fontsize=7.5, color=ENCRE2, va="center")
     ax.set_title("Les six tables de la base boutique.db : un trait relie une clé à la colonne qui la référence (1 = un, n = plusieurs)", fontsize=9.5)
     style.save(fig, os.path.basename(png))
 
@@ -155,10 +155,10 @@ def fenetres(mois, ca, cumul, moy3, png="figures/ch03-fenetres.png"):
     ax.bar(range(len(mois)), [c / 1000 for c in ca], color="#9fc3f0", width=0.7, label="CA du mois")
     ax.plot(range(len(mois)), [m / 1000 for m in moy3], color=ORANGE, marker="o", ms=3.5, label="moyenne mobile sur 3 mois")
     ax.set_xticks(range(len(mois))); ax.set_xticklabels([m[5:] for m in mois], fontsize=8)
-    ax.set_xlabel("mois de 2025"); ax.set_ylabel("k$"); ax.legend(fontsize=8, loc="upper left"); ax.set_title("Mois par mois et lissé")
+    ax.set_xlabel("mois de 2025"); ax.set_ylabel("milliers de $"); ax.legend(fontsize=8, loc="upper left"); ax.set_title("Mois par mois et lissé")
     ax = axs[1]
     ax.plot(range(len(mois)), [c / 1000 for c in cumul], color=BLEU, marker="o", ms=3.5)
     ax.set_xticks(range(len(mois))); ax.set_xticklabels([m[5:] for m in mois], fontsize=8)
-    ax.set_xlabel("mois de 2025"); ax.set_ylabel("k$ cumulés"); ax.set_title("Cumul depuis janvier")
+    ax.set_xlabel("mois de 2025"); ax.set_ylabel("cumul, milliers de $"); ax.set_ylim(0); ax.set_title("Cumul depuis janvier")
     fig.tight_layout()
     style.save(fig, os.path.basename(png))

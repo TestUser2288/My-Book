@@ -23,7 +23,7 @@ Tout au long de la série, un même cadre : **la boutique**, une petite enseigne
 Pour y répondre, vous disposez de trois années de données (2023 à 2025). Voici de quoi il s'agit, en chiffres.
 
 
-La boutique compte **6 000 clients** inscrits, **120 produits** répartis en six catégories, et a enregistré **36 395 commandes** sur trois ans, soit **84 000 lignes de commande** et environ **3,65 millions d'euros** de chiffre d'affaires. Le **panier moyen** (le montant moyen d'une commande) est d'environ 100 €. Les ventes progressent : 1,14 million d'euros en 2023, 1,19 en 2024, 1,32 en 2025. Un peu moins de 6 % des lignes ont donné lieu à un retour, pour 221 000 € remboursés. Enfin, 958 clients ont répondu à l'enquête de satisfaction, parmi les 3 875 qui avaient commandé en 2025.
+La boutique compte **6 000 clients** inscrits, **120 produits** répartis en six catégories, et a enregistré **36 395 commandes** sur trois ans, soit près de **84 000 lignes de commande** et environ **3,65 millions de dollars** de chiffre d'affaires. Le **panier moyen** (le montant moyen d'une commande) est d'environ 100 \$. Les ventes progressent : 1,14 million de dollars en 2023, 1,19 en 2024, 1,32 en 2025. Un peu moins de 6 % des lignes ont donné lieu à un retour, pour 221 000 \$ remboursés. Enfin, l'enquête de satisfaction, adressée aux 3 875 clients qui avaient commandé en 2025, a recueilli 958 réponses (931 une fois les doublons retirés).
 
 > 📦 **Les données sont simulées.** Aucune de ces données n'est réelle : elles ont été fabriquées par un programme, avec un mécanisme connu et des graines fixes (la section suivante les décrit). C'est un atout pédagogique : nous pourrons comparer ce que l'analyse trouve à ce que nous avons programmé. Dans la vie réelle, on ne connaît jamais la vérité, et c'est ce qui rend le métier à la fois difficile et passionnant.
 
@@ -86,7 +86,7 @@ Voici, concrètement, les gestes d'un analyste, du plus fréquent au plus rare.
 Il y a aussi ce qu'un analyste **ne fait pas** seul, ou ne devrait pas prétendre faire :
 
 - **décider à la place de l'organisation** : il éclaire, il ne tranche pas ;
-- **prouver une causalité** à partir de simples observations : il sait la suggérer, et dire quelle expérience la prouverait (chapitres 1.4 et, plus tard, volume III) ;
+- **prouver une causalité** à partir de simples observations : il sait la suggérer, et dire quelle expérience la prouverait (section 1.4 et, plus tard, volume III) ;
 - **construire seul des systèmes de production** (entrepôts, flux de données robustes) ou **des modèles prédictifs complexes** : ce sont d'autres métiers, voisins, avec lesquels il travaille.
 
 ### Analyste, data scientist, ingénieur de données
@@ -191,7 +191,7 @@ pandas : 1324763.72
 SQL    : 1324763.72
 ```
 
-Les deux chemins donnent le même chiffre d'affaires, **1 324 763,72 €**. Et si l'on compare au chiffre de la table `jours_exploitation`, qui contient les totaux journaliers, on retrouve encore la même somme sur trois ans (3 653 157,28 €) : un troisième chemin, qui confirme.
+Les deux chemins donnent le même chiffre d'affaires, **1 324 763,72 \$**. Et si l'on compare au chiffre de la table `jours_exploitation`, qui contient les totaux journaliers, on retrouve encore la même somme sur trois ans (3 653 157,28 \$) : un troisième chemin, qui confirme.
 
 
 > ✅ **À retenir.** Un analyste traduit une **question d'activité** en question mesurable, trouve et vérifie les **données**, **analyse**, puis **recommande** en disant les **limites**. Il fait des chiffres **reproductibles, sourcés et bornés**, et il les vérifie par **deux chemins**. Les trois questions de la gérante (le Site contre la boutique, le coût des retours, la fiabilité de l'enquête) guideront les chapitres de ce volume ; la section suivante décrit les données et l'environnement.
@@ -210,7 +210,7 @@ Chaque chapitre répond à l'une des questions de la gérante, ou à une questio
 | Chapitre | Question posée | Contenu |
 |---|---|---|
 | **1. Les essentiels de la statistique** | Comment résumer 36 000 commandes ? Peut-on croire un échantillon ? Ce lien est-il une cause ? | statistique descriptive, distributions et courbe normale, échantillonnage, corrélation et causalité ; ➕ pourcentages, taux de croissance, moyennes pondérées |
-| **2. Excel** | Comment construire un suivi des ventes que d'autres comprennent ? | formules et fonctions, tableaux croisés dynamiques, Power Query, bonnes pratiques ; ➕ Power Pivot et DAX, macros, Google Sheets et Looker Studio |
+| **2. Excel** | Comment construire un suivi des ventes que d'autres comprennent ? | formules et fonctions, tableaux croisés dynamiques, Power Query, bonnes pratiques ; ➕ Power Pivot et DAX, macros, Google Sheets et Data Studio |
 | **3. SQL** | Comment interroger la base de la boutique ? | `SELECT`, jointures, fonctions fenêtres, requêtes structurées (CTE) ; ➕ optimisation, différences entre moteurs |
 | **4. Python et R pour l'analyse** | Comment automatiser et reproduire un calcul ? | pandas, tidyverse, lecture et restructuration, notebooks ; ➕ ggplot2 et Shiny, NumPy, polars |
 | **5. Types de données, collecte et enquêtes** | D'où viennent les données, et comment en produire de fiables ? | types et niveaux de mesure, sources, conception d'enquêtes ; ➕ questionnaires, plans de sondage, API et web scraping |
@@ -235,17 +235,17 @@ enquete_satisfaction      958 lignes  12 colonnes   1295 manquants
 Les valeurs manquantes sont **voulues** : un code promo absent signifie « pas de promotion » (30 652 commandes sur 36 395), et l'enquête a des questions sans réponse (le conseil ne concerne que la boutique, certains clients restent anonymes, beaucoup ne laissent pas de commentaire).
 
 | Jeu | Contenu | Nature | Chapitres |
-|---|---|---|---|
+|--------------------|---------------------------------|-----------|----------|
 | `clients.csv` | 6 000 clients : ville, canal d'acquisition, carte de fidélité | simulé | tous |
-| `produits.csv` | 120 produits : catégorie, prix de vente, coût d'achat, fournisseur | simulé | 1 à 4 |
-| `commandes.csv` | 36 395 commandes (2023-2025) : date, heure, client, canal, livraison, code promo | simulé | 1 à 4 |
-| `lignes_commande.csv` | 83 905 lignes : produit, quantité, prix unitaire, remise, montant | simulé | 1 à 4 |
-| `retours.csv` | 5 002 retours : ligne, date, motif, montant remboursé | simulé | 3, 4, projet |
-| `jours_exploitation.csv` | 1 096 jours : commandes, chiffre d'affaires, météo, promotion, publicité | simulé | 1, 2, 4 |
-| `enquete_satisfaction.csv` | 958 réponses d'une enquête de satisfaction | simulé | 1, 5, projet |
+| `produits.csv` | 120 produits : catégorie, prix de vente, coût d'achat, fournisseur | simulé | tous |
+| `commandes.csv` | 36 395 commandes (2023-2025) : date, heure, client, canal, livraison, code promo | simulé | tous |
+| `lignes_commande.csv` | 83 905 lignes : produit, quantité, prix unitaire, remise, montant | simulé | tous |
+| `retours.csv` | 5 002 retours : ligne, date, motif, montant remboursé | simulé | 1, 3, 4, 5, projet |
+| `jours_exploitation.csv` | 1 096 jours : commandes, chiffre d'affaires, météo, promotion, publicité | simulé | 1, 3, 4 |
+| `enquete_satisfaction.csv` | 958 réponses d'une enquête de satisfaction | simulé | 5, projet |
 | `ventes_2025.xlsx` | classeur Excel de 2025 : feuilles `Lignes`, `Produits`, `Clients` | simulé | 2 |
 | `export_caisse_brut.csv` | export de caisse désordonné (une semaine, boutique) | simulé | 2, 4, projet |
-| `boutique.db` | base SQLite contenant les six premières tables | simulé | 3, 4 |
+| `boutique.db` | base SQLite contenant les six premières tables | simulé | 2, 3, projet |
 
 ### Les clients et les produits
 
@@ -263,22 +263,22 @@ La table `clients` décrit les 6 000 clients de la boutique ; la table `produits
 
 | Colonne | Signification |
 |---|---|
-| `id_produit`, `nom_produit` | identifiant et nom (« Bougie classique », « Plaid nordique »…) |
+| `id_produit`, `nom_produit` | identifiant et nom (« Bougie nordique », « Plaid nordique »…) |
 | `categorie` | `Cuisine`, `Maison`, `Décoration`, `Papeterie`, `Jardin`, `Bien-être` (20 produits chacune) |
-| `prix_vente`, `cout_achat` | prix de vente TTC et coût d'achat, en € |
+| `prix_vente`, `cout_achat` | prix de vente TTC et coût d'achat, en \$ (prix du catalogue 2023-2024 ; les lignes de 2025 sont facturées 3 % plus cher) |
 | `fournisseur` | un des huit fournisseurs (« Fournisseur A » à « Fournisseur H ») |
-| `date_lancement` | date de mise au catalogue |
+| `date_lancement` | date de mise au catalogue ; non utilisée dans ce volume : 1 831 lignes de commande lui sont antérieures, le genre d'incohérence qu'un contrôle des données doit repérer (volume II) |
 
 ```text
 clients : inscrits avant 2023 : 4000 | depuis : 2000
   âge moyen en 2025 : 43.3 | ville la plus fréquente : Ville A 0.144
   canal d'acquisition : {'Boutique': 0.493, 'Site': 0.388, 'Réseaux': 0.119}
   carte de fidélité : 0.351 | email valide : 0.921 | consentement : 0.605
-produits : prix de 2.9 à 152.9 € | marge moyenne 0.478 | de 0.352 à 0.6
+produits : prix de 2.9 à 152.9 $ | marge moyenne 0.478 | de 0.352 à 0.6
   prix moyen par catégorie : {'Bien-être': 27.5, 'Cuisine': 34.8, 'Décoration': 38.0, 'Jardin': 51.8, 'Maison': 51.8, 'Papeterie': 11.4}
 ```
 
-Les deux tiers des clients (4 000 sur 6 000) étaient déjà inscrits au 1er janvier 2023 ; les 2 000 autres se sont inscrits pendant la période. L'âge moyen est d'environ 43 ans, et la ville la plus fréquente, la Ville A, regroupe 14 % des clients. Près de la moitié (49 %) sont arrivés par la boutique, 39 % par le Site, 12 % par les réseaux. Un client sur trois (35 %) a la carte de fidélité. La marge moyenne des produits est de 48 % du prix de vente (de 35 % à 60 %), et le prix va de 2,90 € à 152,90 € : les catégories `Jardin` et `Maison` contiennent les articles les plus chers (prix moyen de 51,80 € chacune, contre 11,40 € en papeterie).
+Les deux tiers des clients (4 000 sur 6 000) étaient déjà inscrits au 1er janvier 2023 ; les 2 000 autres se sont inscrits pendant la période. L'âge moyen est d'environ 43 ans, et la ville la plus fréquente, la Ville A, regroupe 14 % des clients. Près de la moitié (49 %) sont arrivés par la boutique, 39 % par le Site, 12 % par les réseaux. Un client sur trois (35 %) a la carte de fidélité. La marge moyenne des produits est de 48 % du prix de vente TTC (de 35 % à 60 %) ; elle est plus faible une fois la taxe retirée (section 1.5). Quant au prix, il va de 2,90 \$ à 152,90 \$ : les catégories `Jardin` et `Maison` contiennent les articles les plus chers (prix moyen de 51,80 \$ chacune, contre 11,40 \$ en papeterie).
 
 ### Les commandes, les lignes et les retours
 
@@ -287,7 +287,7 @@ Une **commande** est un achat d'un client, à une date et par un canal ; elle co
 | Table | Colonnes principales |
 |---|---|
 | `commandes` | `id_commande`, `date_commande` (jj, texte `aaaa-mm-jj`), `heure`, `id_client`, `canal`, `mode_livraison` (`Domicile`, `Point relais`, `Retrait magasin`), `code_promo` (`SOLDES`, `BIENVENUE`, `FIDELITE`, ou vide) |
-| `lignes_commande` | `id_ligne`, `id_commande`, `id_produit`, `quantite`, `prix_unitaire` (€), `remise_pct` (0, 5, 10 ou 20), `montant` = quantité × prix unitaire × (1 − remise) |
+| `lignes_commande` | `id_ligne`, `id_commande`, `id_produit`, `quantite`, `prix_unitaire` (\$), `remise_pct` (0, 5, 10 ou 20), `montant` = quantité × prix unitaire × (1 − remise) |
 | `retours` | `id_retour`, `id_ligne`, `date_retour`, `motif`, `montant_rembourse` |
 
 ```text
@@ -302,7 +302,7 @@ retours par canal (part des lignes) : {'Boutique': 0.031, 'Réseaux': 0.067, 'Si
   remboursé : 221010.01 | chiffre d'affaires : 3653157.28
 ```
 
-Les commandes s'étalent du 1er janvier 2023 au 31 décembre 2025. Elles sont réparties entre la boutique (16 975), le Site (15 463) et les réseaux (3 957). Un panier compte en moyenne 2,3 lignes (jusqu'à 8), et la quantité vaut presque toujours 1 (85 % des lignes). Les remises existent sur 16 % des lignes. Les **retours** concernent 3,1 % des lignes de la boutique, 6,7 % de celles des réseaux et 9,0 % de celles du Site ; les motifs les plus fréquents sont le « mauvais choix » (31 %) et le « changement d'avis » (30 %), loin devant le défaut du produit (18 %). Le total remboursé (221 010 €) représente un peu plus de 6 % du chiffre d'affaires de trois ans (3 653 157,28 €).
+Les commandes s'étalent du 1er janvier 2023 au 31 décembre 2025. Elles sont réparties entre la boutique (16 975), le Site (15 463) et les réseaux (3 957). Un panier compte en moyenne 2,3 lignes (jusqu'à 8), et la quantité vaut presque toujours 1 (85 % des lignes). Les remises existent sur 16 % des lignes ; elles viennent des codes promo : 20 % avec `SOLDES` (périodes de promotion), 10 % avec `BIENVENUE` (commandes passées dans les 30 jours qui suivent l'inscription, la première ou une autre), 5 % avec `FIDELITE` (clients qui ont la carte). Les **retours** concernent 3,1 % des lignes de la boutique, 6,7 % de celles des réseaux et 9,0 % de celles du Site ; les motifs les plus fréquents sont le « mauvais choix » (31 %) et le « changement d'avis » (30 %), loin devant le défaut du produit (18 %). Le total remboursé (221 010 \$) représente un peu plus de 6 % du chiffre d'affaires de trois ans (3 653 157,28 \$).
 
 ### Les jours d'exploitation
 
@@ -311,10 +311,10 @@ La table `jours_exploitation` résume chaque jour : le nombre de commandes et le
 | Colonne | Signification |
 |---|---|
 | `date`, `jour_semaine` | date et jour (1 = lundi … 7 = dimanche) |
-| `nb_commandes`, `chiffre_affaires` | commandes et chiffre d'affaires du jour (€) |
+| `nb_commandes`, `chiffre_affaires` | commandes et chiffre d'affaires du jour (\$) |
 | `temperature_moy`, `pluie_mm` | température moyenne (°C) et pluie (mm) |
 | `promo_active` | 1 les jours de soldes ou de « Vendredi noir » (153 jours en tout) |
-| `depense_pub` | dépense publicitaire quotidienne moyenne (€) |
+| `depense_pub` | dépense publicitaire du jour (\$) |
 
 ```text
 jours : 1096 | jours de promotion : 153 | jours de pluie (> 1 mm) : 290
@@ -325,11 +325,11 @@ jours : 1096 | jours de promotion : 153 | jours de pluie (> 1 mm) : 290
   somme des commandes : 36395 | somme du CA : 3653157.28
 ```
 
-Le chiffre d'affaires moyen d'un jour passe de 2 488 € en janvier à 5 357 € en décembre : la **saisonnalité** est forte. Le samedi est le meilleur jour (4 634 € en moyenne) et le dimanche le plus faible (2 192 €). Les sommes de cette table redonnent exactement celles des commandes (36 395 commandes, 3 653 157,28 €), ce qui est un bon contrôle. La corrélation de 0,42 entre le chiffre d'affaires et la dépense publicitaire est un piège que le chapitre 1 (section 1.4) démontera.
+Le chiffre d'affaires moyen d'un jour passe de 2 488 \$ en janvier à 5 357 \$ en décembre : la **saisonnalité** est forte. Le samedi est le meilleur jour (4 634 \$ en moyenne) et le dimanche le plus faible (2 192 \$). Les sommes de cette table redonnent exactement celles des commandes (36 395 commandes, 3 653 157,28 \$), ce qui est un bon contrôle. La corrélation de 0,42 entre le chiffre d'affaires et la dépense publicitaire est un piège que le chapitre 1 (section 1.4) démontera.
 
 ### L'enquête de satisfaction
 
-L'enquête a été envoyée en fin d'année 2025 aux clients qui avaient commandé dans l'année : 3 875 invitations et 958 réponses (soit 24,7 %). Chaque ligne est une réponse.
+L'enquête a été envoyée à tous les clients qui avaient commandé en 2025, après leur dernière commande de l'année : 3 875 invitations et 958 réponses dans le fichier, soit 931 réponses distinctes une fois les doublons retirés (un taux de réponse de 24,0 %). Chaque ligne est une réponse.
 
 | Colonne | Signification |
 |---|---|
@@ -350,21 +350,21 @@ réponses : 958 | invitations (clients ayant commandé en 2025) : 3875
   taux de réponse selon que la dernière commande date d'octobre-décembre : {False: 0.167, True: 0.205}
 ```
 
-Les trois quarts des clients ne répondent pas, et ceux qui répondent **ne ressemblent pas** à ceux qui ne répondent pas : les clients avec carte répondent davantage (21 % contre 18 %), de même que ceux dont la dernière commande est récente (21 % contre 17 %). Le fichier contient aussi des **doublons** (27 réponses identiques en tout), des réponses « 5-5-5 » remplies en quelques secondes, et un cinquième de réponses anonymes. Ces défauts sont **programmés** : ils servent à apprendre à se méfier d'une enquête (sections 1.3 et 5.3).
+Les trois quarts des clients ne répondent pas, et ceux qui répondent **ne ressemblent pas** à ceux qui ne répondent pas : les clients avec carte répondent davantage (21 % contre 18 %), de même que ceux dont la dernière commande est récente (21 % contre 17 %). Ces taux ne comptent que les réponses identifiées, puisqu'une réponse anonyme ne se rattache à aucun client : ils sont donc tous un peu sous-estimés. Le fichier contient aussi des **doublons** (27 réponses identiques en tout), des réponses « 5-5-5 » remplies en quelques secondes, et un cinquième de réponses anonymes. Ces défauts sont **programmés** : ils servent à apprendre à se méfier d'une enquête (sections 1.3 et 5.3).
 
 ### Les fichiers « de bureau » : un classeur et un export de caisse
 
 Deux fichiers imitent ce que l'on reçoit dans la vraie vie.
 
 - **`ventes_2025.xlsx`** est un classeur Excel de l'année 2025 avec trois feuilles : `Lignes` (une ligne de commande par ligne du tableau, avec la date, le client, le canal, le produit, la catégorie, la quantité, le prix, la remise et le montant), `Produits` (le catalogue) et `Clients`. Il sert de base au chapitre 2.
-- **`export_caisse_brut.csv`** est un export de la caisse de la boutique pour la semaine du 3 au 9 novembre 2025, **volontairement désordonné** : deux lignes de titre, séparateur point-virgule, virgule décimale, dates `jj/mm/aaaa`, encodage Windows (`cp1252`), un en-tête répété à chaque « page », quelques montants absents, des majuscules incohérentes et une ligne de total en bas. Il servira à apprendre à lire un fichier tel qu'il arrive (chapitres 2 et 4, puis le projet).
+- **`export_caisse_brut.csv`** est un export de la caisse de la boutique pour la semaine du 3 au 9 novembre 2025, **volontairement désordonné** : deux lignes de titre et une ligne vide, séparateur point-virgule, virgule décimale, dates `jj/mm/aaaa`, encodage Windows (`cp1252`), un en-tête répété à chaque « page », quelques montants absents, des majuscules incohérentes et une ligne de total en bas. Il servira à apprendre à lire un fichier tel qu'il arrive (chapitres 2 et 4, puis le projet).
 
 ```text
 ventes_2025.xlsx : {'Lignes': (29827, 13), 'Produits': (120, 6), 'Clients': (6000, 5)} | somme des montants : 1324763.72
 export brut : 289 lignes | 5 en-têtes | montants vides : 8
 ```
 
-Le classeur compte 29 827 lignes de commande pour l'année 2025 et un montant total de 1 324 763,72 €, qui est celui que nous avons obtenu en introduction par deux autres chemins. L'export contient 289 lignes dont 5 en-têtes (le premier et quatre répétés) et 8 montants absents.
+Le classeur compte 29 827 lignes de commande pour l'année 2025 et un montant total de 1 324 763,72 \$, qui est celui que nous avons obtenu en introduction par deux autres chemins. L'export contient 289 lignes dont 5 en-têtes (le premier et quatre répétés) et 8 montants absents.
 
 ### La base de données `boutique.db`
 
@@ -381,7 +381,7 @@ index  : ['idx_cmd_client', 'idx_cmd_date', 'idx_lig_cmd', 'idx_lig_prod']
 lignes : {'clients': 6000, 'produits': 120, 'commandes': 36395, 'lignes_commande': 83905, 'retours': 5002, 'jours_exploitation': 1096}
 ```
 
-Les quatre **index** accélèrent les recherches par client, par date et par commande (section 3.5).
+Les quatre **index** accélèrent les recherches par client, par date, par commande et par produit (section 3.5).
 
 ### La vérité programmée
 
@@ -389,16 +389,16 @@ Le script qui fabrique les données y a inscrit des mécanismes connus. Les voic
 
 | Ce qui est programmé | Ce que l'on observe | Où on le retrouve |
 |---|---|---|
-| tendance de +6 % par an | 11 418 commandes en 2023, 12 946 en 2025 (+13,4 %) | 1.1, 1.5 |
-| saison (creux de janvier-février et d'été, pic de novembre-décembre) | CA moyen par jour de 2 488 € en janvier, 5 357 € en décembre | 1.1, 2.2 |
-| jour de la semaine (samedi +40 %, dimanche −35 %) | 4 634 € le samedi, 2 192 € le dimanche | 1.1 |
+| tendance de +6 % par an | 11 418 commandes en 2023, 12 946 en 2025 (+13,4 %) | 1.5 |
+| saison (creux de janvier-février et d'été, pic de novembre-décembre) | CA moyen par jour de 2 488 \$ en janvier, 5 357 \$ en décembre | 1.5, 2.2 |
+| jour de la semaine (samedi +40 %, dimanche −35 %) | 4 634 \$ le samedi, 2 192 \$ le dimanche | 3.1 |
 | part du Site : de 35 % à 48 % en trois ans | 37,4 % en 2023, 46,9 % en 2025 | introduction, 1.5 |
-| retours : Site 9 %, réseaux 7 %, boutique 3 % | 9,0 %, 6,7 %, 3,1 % | 3.1, 4.3 |
+| retours : Site 9 %, réseaux 7 %, boutique 3 % | 9,0 %, 6,7 %, 3,1 % | 1.2, 3.4, 4.3 |
 | dépense publicitaire liée à la saison, avec un vrai effet faible | corrélation de 0,42 avec le chiffre d'affaires | 1.4 |
 | promotions : +18 % de commandes les jours de promotion | masqué par la saison et la remise (corrélation brute de −0,01 avec le CA) | 1.4, volume III |
-| enquête : biais de réponse, doublons, réponses anonymes, « 5-5-5 » | 24,7 % de réponses, 27 doublons, 20 % d'anonymes | 1.3, 5.3 |
+| enquête : biais de réponse, doublons, réponses anonymes, « 5-5-5 » | 24,0 % de réponses distinctes, 27 doublons, 20 % d'anonymes | 1.3, 5.3 |
 
-Un exemple de piège : la corrélation brute entre jour de promotion et chiffre d'affaires est **quasi nulle** (−0,01), alors que la promotion augmente bien les commandes de 18 %. Les promotions tombent en hiver et en été, saisons où les ventes sont plus faibles, et la remise réduit le montant de chaque commande : les effets se masquent. C'est exactement le genre de situation dont l'analyste doit se méfier, et nous la retrouverons au chapitre 1 et au volume III.
+Un exemple de piège : la corrélation brute entre jour de promotion et chiffre d'affaires est **quasi nulle** (−0,01), alors que la promotion augmente bien les commandes de 18 %. La plupart des jours de promotion tombent en janvier et en début d'été, périodes où les ventes sont plus faibles (les neuf jours de fin novembre font exception), et la remise réduit le montant des commandes qui en profitent : les effets se masquent. C'est exactement le genre de situation dont l'analyste doit se méfier, et nous la retrouverons au chapitre 1 et au volume III.
 
 ## L'environnement de travail
 
@@ -420,7 +420,7 @@ Une précision d'honnêteté. **Excel n'est pas installé** sur la machine qui a
 
 - les **copies d'écran** sont des **maquettes dessinées** avec matplotlib, pas des captures d'Excel ;
 - les noms de menus et de fonctions varient avec la **version** et la **langue** d'Excel : nous écrivons les formules avec les noms français (`SOMME.SI.ENS`), les noms anglais figurant dans un tableau de correspondance ; à vérifier dans votre version ;
-- ce qui n'est pas exécutable ici (tableaux croisés dynamiques réels, Power Query, Power Pivot, macros, Google Sheets, Looker Studio) est signalé **« non exécuté »**, avec un équivalent calculé quand c'est possible.
+- ce qui n'est pas exécutable ici (tableaux croisés dynamiques réels, Power Query, Power Pivot, macros, Google Sheets, Data Studio) est signalé **« non exécuté »**, avec un équivalent calculé quand c'est possible.
 
 ### Régénérer les données et refaire les calculs
 
@@ -434,7 +434,7 @@ make pdf                          # reconstruit le livre et le cahier en PDF
 
 ## Conventions du volume
 
-- **Monnaie et villes** : montants en **€** ; villes « Ville A » à « Ville T » ; canaux `Boutique`, `Site`, `Réseaux` (écrits ainsi, entre accents graves, quand ce sont des valeurs de données).
+- **Monnaie et villes** : montants en **\$** ; villes « Ville A » à « Ville T » ; canaux `Boutique`, `Site`, `Réseaux` (écrits ainsi, entre accents graves, quand ce sont des valeurs de données).
 - **Nombres** : nous écrivons à la française (espace pour les milliers, virgule décimale) dans le texte, et à l'anglaise (point décimal) dans les sorties de programme.
 - **Dates** : `aaaa-mm-jj` dans les données et les requêtes (sans ambiguïté) ; `jj/mm/aaaa` dans les exports « à la française ».
 - **Aléatoire** : toute simulation fixe sa **graine** (`np.random.default_rng(42)`, par exemple), donc vos résultats sont identiques aux nôtres.
@@ -452,9 +452,9 @@ make pdf                          # reconstruit le livre et le cahier en PDF
 
 C'est votre deuxième semaine à la boutique. La gérante passe la tête dans la porte de votre bureau, un tableau imprimé à la main :
 
-— Notre panier moyen est de **100 €**. C'est un bon chiffre ?
+— Notre panier moyen est de **100 \$**. C'est un bon chiffre ?
 
-Vous ouvrez la bouche pour répondre « oui » ou « non », et vous vous arrêtez. Bon **par rapport à quoi** ? À l'an dernier, à ce que fait la concurrence, à ce qu'il faudrait pour couvrir les frais ? Et surtout : ce « 100 € » est-il un montant que **beaucoup de clients dépensent vraiment**, ou le résultat de quelques grosses commandes qui tirent la moyenne vers le haut ? Les deux situations donnent le même chiffre, et pourtant elles appellent des décisions très différentes.
+Vous ouvrez la bouche pour répondre « oui » ou « non », et vous vous arrêtez. Bon **par rapport à quoi** ? À l'an dernier, à ce que fait la concurrence, à ce qu'il faudrait pour couvrir les frais ? Et surtout : ce « 100 \$ » est-il un montant que **beaucoup de clients dépensent vraiment**, ou le résultat de quelques grosses commandes qui tirent la moyenne vers le haut ? Les deux situations donnent le même chiffre, et pourtant elles appellent des décisions très différentes.
 
 Ce chapitre vous donne le **vocabulaire** pour répondre à ce genre de question. La statistique que vous allez y rencontrer n'est pas de la « grosse mathématique » : c'est un petit nombre d'idées, que l'on retrouve à chaque analyse, et qu'il faut avoir **dans les doigts** avant d'ouvrir Excel, d'écrire une requête SQL ou de lancer un notebook.
 
@@ -475,7 +475,7 @@ Une section facultative (➕) complète le tout : **1.5 Mathématiques du quotid
 
 > 📦 **Les données.** Tout le volume s'appuie sur les données **simulées** de la boutique (le générateur est dans `build/donnees_a1.py`) : une petite enseigne de maison et de décoration, avec **6 catégories** et **120 produits**, trois canaux de vente (`Boutique`, `Site`, `Réseaux`) et des clients répartis dans vingt villes fictives (« Ville A » à « Ville T »). Dans ce chapitre, nous utilisons :
 >
-> - `commandes.csv` et `lignes_commande.csv` : environ 36 395 commandes et 83 905 lignes de commande entre janvier 2023 et décembre 2025 ;
+> - `commandes.csv` et `lignes_commande.csv` : 36 395 commandes et 83 905 lignes de commande entre janvier 2023 et décembre 2025 ;
 > - `clients.csv` : 6 000 clients inscrits ;
 > - `retours.csv` : les lignes que les clients ont renvoyées ;
 > - `jours_exploitation.csv` : une ligne par jour (commandes, chiffre d'affaires, météo, promotion, dépense publicitaire).
@@ -490,12 +490,12 @@ commandes = pd.read_csv("donnees/commandes.csv")
 lignes = pd.read_csv("donnees/lignes_commande.csv")
 panier = lignes.groupby("id_commande")["montant"].sum()     # une commande = une ou plusieurs lignes
 print(len(commandes), "commandes,", len(lignes), "lignes")
-print("panier moyen :", round(panier.mean(), 2), "€")
+print("panier moyen :", round(panier.mean(), 2), "$")
 ```
 <!--sortie-->
 ```text
 36395 commandes, 83905 lignes
-panier moyen : 100.38 €
+panier moyen : 100.38 $
 ```
 
 
@@ -508,45 +508,45 @@ Décrire un jeu de données, c'est répondre à trois questions : **autour de qu
 
 ### 1.1.1 Résumer un panier : le centre
 
-Pour garder les calculs lisibles, partons de **neuf commandes seulement** : les neuf premières enregistrées en boutique le 15 avril 2025. Leurs paniers, en euros, dans l'ordre où elles sont arrivées :
+Pour garder les calculs lisibles, partons de **neuf commandes seulement** : les neuf premières enregistrées en boutique le 15 avril 2025. Leurs paniers, en dollars, dans l'ordre où elles sont arrivées :
 
 $$9{,}69\;;\;207{,}56\;;\;132{,}37\;;\;258{,}83\;;\;66{,}75\;;\;22{,}56\;;\;50{,}27\;;\;48{,}74\;;\;128{,}25.$$
 
 **La moyenne** est le total divisé par le nombre d'observations :
 
-$$\bar x=\frac{1}{n}\sum_{i=1}^{n}x_i=\frac{925{,}02}{9}=102{,}78\ €.$$
+$$\bar x=\frac{1}{n}\sum_{i=1}^{n}x_i=\frac{925{,}02}{9}=102{,}78\ \$.$$
 
-C'est le montant que chaque commande aurait si l'on **répartissait le total à parts égales**. C'est aussi le point d'équilibre : si l'on posait les neuf montants sur une règle, la règle tiendrait en équilibre sur 102,78 €.
+C'est le montant que chaque commande aurait si l'on **répartissait le total à parts égales**. C'est aussi le point d'équilibre : si l'on posait les neuf montants sur une règle, la règle tiendrait en équilibre sur 102,78 \$.
 
 **La médiane** est la valeur du milieu quand on range les observations par ordre croissant : la moitié des commandes est en dessous, la moitié au-dessus. Rangeons :
 
 $$9{,}69\;;\;22{,}56\;;\;48{,}74\;;\;50{,}27\;;\;\mathbf{66{,}75}\;;\;128{,}25\;;\;132{,}37\;;\;207{,}56\;;\;258{,}83.$$
 
-Avec neuf valeurs, c'est la cinquième : **66,75 €**. (Avec un nombre pair de valeurs, on fait la moyenne des deux valeurs centrales.)
+Avec neuf valeurs, c'est la cinquième : **66,75 \$**. (Avec un nombre pair de valeurs, on fait la moyenne des deux valeurs centrales.)
 
-Les deux résumés diffèrent de **36 €**, et cet écart est une information : quelques grosses commandes (207,56 € et 258,83 €) **tirent la moyenne vers le haut** sans toucher la médiane. Si l'on retirait la commande de 258,83 €, la moyenne tomberait à 83,3 € et la médiane à 58,5 € ; si on la remplaçait par 2 588,30 € (une erreur de virgule), la moyenne exploserait à 361,6 €, alors que la médiane ne bougerait pas. La médiane est **robuste** aux valeurs extrêmes ; la moyenne ne l'est pas.
+Les deux résumés diffèrent de **36 \$**, et cet écart est une information : quelques grosses commandes (207,56 \$ et 258,83 \$) **tirent la moyenne vers le haut** sans toucher la médiane. Si l'on retirait la commande de 258,83 \$, la moyenne tomberait à 83,3 \$ et la médiane à 58,5 \$ ; si on la remplaçait par 2 588,30 \$ (une erreur de virgule), la moyenne exploserait à 361,6 \$, alors que la médiane ne bougerait pas. La médiane est **robuste** aux valeurs extrêmes ; la moyenne ne l'est pas.
 
 > 💡 **Moyenne et médiane, en une image.** La moyenne est le **centre de gravité** de la distribution : elle tient compte de la distance de chaque valeur. La médiane est le **centre de position** : elle ne tient compte que de l'ordre. Quand la distribution est étirée d'un côté, la moyenne se laisse entraîner de ce côté ; la médiane reste au milieu des observations.
 
-Deux autres résumés du centre servent régulièrement. **Le mode** est la valeur la plus fréquente : il a un sens pour une variable qui prend peu de valeurs (le nombre d'articles par commande), pas pour un montant en euros où presque toutes les valeurs sont distinctes (on le remplace alors par la **classe modale** d'un histogramme). **La moyenne tronquée** retire un pourcentage de valeurs de chaque extrémité avant de moyenner : c'est un compromis entre la moyenne (sensible aux extrêmes) et la médiane (qui les ignore toutes).
+Deux autres résumés du centre servent régulièrement. **Le mode** est la valeur la plus fréquente : il a un sens pour une variable qui prend peu de valeurs (le nombre de lignes par commande), pas pour un montant en dollars où presque toutes les valeurs sont distinctes (on le remplace alors par la **classe modale** d'un histogramme). **La moyenne tronquée** retire un pourcentage de valeurs de chaque extrémité avant de moyenner : c'est un compromis entre la moyenne (sensible aux extrêmes) et la médiane (qui les ignore toutes).
 
 Voyons ces quatre résumés sur les 36 395 commandes de la boutique.
 
 ```python
 from scipy.stats import trim_mean
 print(panier.agg(["mean", "median"]).round(2).to_dict())
-print("moyenne tronquée à 5 % :", round(trim_mean(panier, 0.05), 2))
+print("moyenne tronquée (5 % retirés à chaque bout) :", round(trim_mean(panier, 0.05), 2))
 print("mode du nombre de lignes par commande :", lignes.groupby("id_commande").size().mode()[0])
 ```
 <!--sortie-->
 ```text
 {'mean': 100.38, 'median': 79.8}
-moyenne tronquée à 5 % : 92.44
+moyenne tronquée (5 % retirés à chaque bout) : 92.44
 mode du nombre de lignes par commande : 2
 ```
 
 
-L'écart entre moyenne et médiane se retrouve à grande échelle : **100,38 €** contre **79,80 €**, soit 21 € d'écart. La moyenne tronquée (92,44 €) tombe entre les deux. Et le fait le plus parlant est que **61 % des commandes sont en dessous de la moyenne** : la gérante voit passer une majorité de paniers inférieurs au « panier moyen » de la boutique. Par ailleurs, le nombre de lignes par commande est le plus souvent de **2** (c'est le mode, atteint par 35 % des commandes).
+L'écart entre moyenne et médiane se retrouve à grande échelle : **100,38 \$** contre **79,80 \$**, soit 21 \$ d'écart. La moyenne tronquée (92,44 \$) tombe entre les deux. Et le fait le plus parlant est que **61 % des commandes sont en dessous de la moyenne** : la gérante voit passer une majorité de paniers inférieurs au « panier moyen » de la boutique. Par ailleurs, le nombre de lignes par commande est le plus souvent de **2** (c'est le mode, atteint par 35 % des commandes).
 
 #### Quel résumé annoncer ?
 
@@ -555,27 +555,27 @@ Il n'y a pas de bon résumé en soi : il y a un résumé adapté à la **questio
 | Question | Résumé adapté | Pourquoi |
 |---|---|---|
 | Combien une commande rapporte-t-elle **en moyenne**, pour prévoir le chiffre d'affaires d'un mois ? | la **moyenne** | total = moyenne × nombre de commandes ; la moyenne conserve le total |
-| Que dépense un client **typique** ? | la **médiane** | elle n'est pas tirée par les grosses commandes |
-| À partir de quel montant une commande est-elle « grosse » ? | un **centile** (par exemple le 95ᵉ : 254 €) | on cherche un seuil, pas un centre |
-| Quel est le nombre d'articles le plus courant ? | le **mode** | variable à peu de valeurs |
+| Que dépense un client **typique** par commande ? | la **médiane** | elle n'est pas tirée par les grosses commandes |
+| À partir de quel montant une commande est-elle « grosse » ? | un **centile** (par exemple le 95ᵉ : 254 \$) | on cherche un seuil, pas un centre |
+| Quel est le nombre de lignes le plus courant par commande ? | le **mode** | variable à peu de valeurs |
 
-Pour la gérante, la réponse honnête est donc : « le panier moyen est de 100 € ; **mais** une commande sur deux est inférieure à 80 €, et les 10 % de commandes les plus importantes représentent à elles seules **28 %** du chiffre d'affaires ». La moyenne sert à prévoir, la médiane à décrire. Les deux ensemble disent quelque chose que ni l'une ni l'autre ne dit seule.
+Pour la gérante, la réponse honnête est donc : « le panier moyen est de 100 \$ ; **mais** une commande sur deux est inférieure à 80 \$, et les 10 % de commandes les plus importantes représentent à elles seules **28 %** du chiffre d'affaires ». La moyenne sert à prévoir, la médiane à décrire. Les deux ensemble disent quelque chose que ni l'une ni l'autre ne dit seule.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.1, exercice 1.1.
 
 ### 1.1.2 Mesurer la dispersion
 
-Deux boutiques peuvent avoir le même panier moyen de 100 € : l'une avec des paniers tous compris entre 90 € et 110 €, l'autre avec des paniers de 5 € à 900 €. Le centre ne les distingue pas. La **dispersion** mesure l'écart entre les observations.
+Deux boutiques peuvent avoir le même panier moyen de 100 \$ : l'une avec des paniers tous compris entre 90 \$ et 110 \$, l'autre avec des paniers de 5 \$ à 900 \$. Le centre ne les distingue pas. La **dispersion** mesure l'écart entre les observations.
 
-**L'étendue** est la différence entre la plus grande et la plus petite valeur : $258{,}83-9{,}69=249{,}14$ € pour nos neuf commandes. Simple, mais fragile : elle ne dépend que de deux observations.
+**L'étendue** est la différence entre la plus grande et la plus petite valeur : $258{,}83-9{,}69=249{,}14$ \$ pour nos neuf commandes. Simple, mais fragile : elle ne dépend que de deux observations.
 
-**Les quartiles** coupent les observations rangées en quatre parts égales. Le premier quartile $Q_1$ laisse 25 % des valeurs en dessous, le troisième $Q_3$ en laisse 75 %. Avec $n$ valeurs rangées, la méthode la plus courante (celle d'Excel avec `QUARTILE.INCLURE`, de R et de pandas par défaut) cherche la valeur à la position $1+p\,(n-1)$, en interpolant entre deux observations voisines si la position n'est pas entière. Pour $n=9$ : $Q_1$ est à la position $1+0{,}25\times8=3$, soit **48,74 €**, et $Q_3$ à la position $1+0{,}75\times8=7$, soit **132,37 €**. **L'écart interquartile** (EIQ) est $Q_3-Q_1=83{,}63$ € : c'est l'étendue des 50 % de valeurs centrales, insensible aux extrêmes.
+**Les quartiles** coupent les observations rangées en quatre parts égales. Le premier quartile $Q_1$ laisse 25 % des valeurs en dessous, le troisième $Q_3$ en laisse 75 %. Avec $n$ valeurs rangées, la méthode la plus courante (celle d'Excel avec `QUARTILE.INCLURE`, de R et de pandas par défaut) cherche la valeur à la position $1+p\,(n-1)$, en interpolant entre deux observations voisines si la position n'est pas entière. Pour $n=9$ : $Q_1$ est à la position $1+0{,}25\times8=3$, soit **48,74 \$**, et $Q_3$ à la position $1+0{,}75\times8=7$, soit **132,37 \$**. **L'écart interquartile** (EIQ) est $Q_3-Q_1=83{,}63$ \$ : c'est l'étendue des 50 % de valeurs centrales, insensible aux extrêmes.
 
 **La variance et l'écart-type** mesurent la distance **typique** des observations à la moyenne. On part des écarts $x_i-\bar x$, on les élève au carré (pour que les écarts positifs et négatifs ne s'annulent pas), on les additionne, et l'on divise par $n-1$ :
 
 $$s^2=\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar x)^2,\qquad s=\sqrt{s^2}.$$
 
-Le calcul sur nos neuf commandes, moyenne 102,78 € :
+Le calcul sur nos neuf commandes, moyenne 102,78 \$ :
 
 | Commande $x_i$ | Écart $x_i-\bar x$ | Écart au carré |
 |---:|---:|---:|
@@ -590,11 +590,11 @@ Le calcul sur nos neuf commandes, moyenne 102,78 € :
 | 258,83 | 156,05 | 24 351,6 |
 | **Somme** | 0 | **58 931,5** |
 
-La somme des écarts vaut 0 par construction (c'est ce qui définit la moyenne). La variance vaut $58\,931{,}5/8\approx7\,366{,}4$ €² et l'écart-type $s=\sqrt{7\,366{,}4}\approx\mathbf{85{,}83}$ €. L'écart-type s'exprime dans **la même unité** que les données, ce qui le rend interprétable : un panier s'écarte typiquement de 86 € de la moyenne.
+La somme des écarts vaut 0 par construction (c'est ce qui définit la moyenne). La variance vaut $58\,931{,}5/8\approx7\,366{,}4$ \$² et l'écart-type $s=\sqrt{7\,366{,}4}\approx\mathbf{85{,}83}$ \$. L'écart-type s'exprime dans **la même unité** que les données, ce qui le rend interprétable : un panier s'écarte typiquement de 86 \$ de la moyenne.
 
-> 💡 **Pourquoi diviser par $n-1$ et pas par $n$ ?** Les écarts sont mesurés par rapport à la moyenne **de l'échantillon**, qui est précisément la valeur la plus proche des observations : ils sont mécaniquement un peu plus petits que les écarts à la vraie moyenne (inconnue). Diviser par $n-1$ corrige ce biais. On dit aussi que, la moyenne étant connue, **seuls $n-1$ écarts sont libres** : le dernier se déduit des autres, puisque leur somme vaut zéro. Pour des milliers d'observations, la différence entre $n$ et $n-1$ disparaît ; pour neuf observations, elle compte.
+> 💡 **Pourquoi diviser par $n-1$ et pas par $n$ ?** Les écarts sont mesurés par rapport à la moyenne **de l'échantillon**, qui est précisément la valeur qui rend la somme des carrés des écarts la plus petite possible : ils sont mécaniquement un peu plus petits que les écarts à la vraie moyenne (inconnue). Diviser par $n-1$ corrige ce biais de la variance. On dit aussi que, la moyenne étant connue, **seuls $n-1$ écarts sont libres** : le dernier se déduit des autres, puisque leur somme vaut zéro. Pour des milliers d'observations, la différence entre $n$ et $n-1$ disparaît ; pour neuf observations, elle compte.
 
-Enfin, **le coefficient de variation** $\text{CV}=s/\bar x$ exprime la dispersion **relativement** au centre. Il permet de comparer des grandeurs d'unités différentes (des paniers en euros et des délais en jours) : ici $85{,}83/102{,}78\approx0{,}84$.
+Enfin, **le coefficient de variation** $\text{CV}=s/\bar x$ exprime la dispersion **relativement** au centre. Il permet de comparer des grandeurs d'unités différentes (des paniers en dollars et des délais en jours), à condition qu'elles soient positives et mesurées à partir d'un vrai zéro : ici $85{,}83/102{,}78\approx0{,}84$.
 
 Sur l'ensemble des commandes :
 
@@ -612,7 +612,7 @@ min et max : 2.32 987.9
 ```
 
 
-Les paniers de la boutique ont un écart-type de **81 €** pour une moyenne de 100 € : un coefficient de variation de **0,80**, très élevé. Les 50 % de commandes centrales vont de 43 € à 135 € (EIQ de 92 €), alors que la plus petite vaut 2,32 € et la plus grande 988 €. Il y a de tout, et c'est pourquoi **la moyenne seule est un mauvais portrait** de la clientèle.
+Les paniers de la boutique ont un écart-type de **81 \$** pour une moyenne de 100 \$ : un coefficient de variation de **0,80**, très élevé. Les 50 % de commandes centrales vont de 43 \$ à 135 \$ (EIQ de 92,50 \$), alors que la plus petite vaut 2,32 \$ et la plus grande 988 \$. Il y a de tout, et c'est pourquoi **la moyenne seule est un mauvais portrait** des commandes.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.1, exercice 1.2.
 
@@ -621,7 +621,7 @@ Les paniers de la boutique ont un écart-type de **81 €** pour une moyenne de 
 Le troisième aspect d'une distribution est sa **forme**. Dessinons les paniers.
 
 
-![Les paniers des commandes de la boutique. À gauche, l'histogramme (classes de 20 €) : la distribution est étirée vers la droite, la moyenne (orange) est plus grande que la médiane (violet). À droite, la boîte à moustaches : la boîte va du premier au troisième quartile, le trait central est la médiane, les points au-dessus de la moustache sont les valeurs jugées « aberrantes » par la règle de 1,5 écart interquartile.](figures/ch01-paniers.png)
+![Les paniers des commandes de la boutique. À gauche, l'histogramme (classes de 20 \$) : la distribution est étirée vers la droite, la moyenne (orange) est plus grande que la médiane (violet). À droite, la boîte à moustaches : la boîte va du premier au troisième quartile, le trait intérieur est la médiane, les points au-dessus de la moustache sont les valeurs jugées « aberrantes » par la règle de 1,5 écart interquartile.](figures/ch01-paniers.png)
 
 L'histogramme a une allure typique des montants : un **pic à gauche** (beaucoup de petits paniers) et une **longue traîne à droite** (quelques paniers très gros). On dit que la distribution est **asymétrique à droite** (ou « étalée à droite »). La **boîte à moustaches** résume la même information : la boîte contient la moitié centrale des commandes ($Q_1$ à $Q_3$), le trait épais est la médiane, les moustaches s'étendent jusqu'aux valeurs les plus éloignées qui ne sont pas jugées extrêmes, et les points isolés sont les extrêmes.
 
@@ -629,7 +629,7 @@ On mesure l'asymétrie par le **coefficient d'asymétrie** (*skewness*), la moye
 
 $$g_1=\frac{1}{n}\sum_{i=1}^{n}\left(\frac{x_i-\bar x}{s}\right)^3.$$
 
-Il vaut 0 pour une distribution symétrique, est positif quand la traîne est à droite et négatif quand elle est à gauche. Le **coefficient d'aplatissement** (*kurtosis*, ici en « excès » : 0 pour une courbe normale) mesure le poids des **queues** : il est grand quand il y a plus de valeurs extrêmes que ne le prévoirait une courbe normale. Excel (`COEFFICIENT.ASYMETRIE`, `KURTOSIS`) et pandas utilisent la même version corrigée pour les petits échantillons.
+(Dans cette version de base, $s$ se calcule en divisant par $n$.) Il vaut 0 pour une distribution symétrique, est positif quand la traîne est à droite et négatif quand elle est à gauche. Le **coefficient d'aplatissement** (*kurtosis*, ici en « excès » : 0 pour une courbe normale) mesure le poids des **queues** : il est grand quand il y a plus de valeurs extrêmes que ne le prévoirait une courbe normale. Excel (`COEFFICIENT.ASYMETRIE`, `KURTOSIS`) et pandas utilisent la même version corrigée pour les petits échantillons.
 
 ```python
 print("asymétrie :", round(panier.skew(), 2), "| aplatissement (excès) :", round(panier.kurt(), 2))
@@ -645,12 +645,12 @@ Quand une valeur est-elle « aberrante » ? La règle de **Tukey** (celle qui de
 
 $$x<Q_1-1{,}5\times\text{EIQ}\qquad\text{ou}\qquad x>Q_3+1{,}5\times\text{EIQ}.$$
 
-Pour nos neuf commandes, la borne supérieure est $132{,}37+1{,}5\times83{,}63\approx257{,}8$ € : la commande de 258,83 € la dépasse **d'un euro**. Pour l'ensemble des commandes, la borne inférieure est négative (aucun panier ne peut être « trop petit ») et la borne supérieure vaut :
+Pour nos neuf commandes, la borne supérieure est $132{,}37+1{,}5\times83{,}63\approx257{,}8$ \$ : la commande de 258,83 \$ la dépasse **d'un dollar**. Pour l'ensemble des commandes, la borne inférieure est négative (aucun panier ne peut être « trop petit ») et la borne supérieure vaut :
 
 
-135,40 + 1,5 × 92,50 = **274,15 €**. Au-delà, la règle signale **1 400 commandes**, soit 3,8 % du total ; l'asymétrie vaut **1,85** et l'aplatissement **5,8**, confirmant une traîne droite lourde.
+135,40 + 1,5 × 92,50 = **274,15 \$**. Au-delà, la règle signale **1 400 commandes**, soit 3,8 % du total ; l'asymétrie vaut **1,85** et l'aplatissement **5,8**, confirmant une traîne droite lourde.
 
-> ⚠️ **« Aberrant » ne veut pas dire « faux ».** La règle de Tukey signale des valeurs **inhabituelles**, pas des erreurs. Une commande de 700 € passée par un client qui meuble son salon est parfaitement valide ; une commande de 2 588,30 € parce que la virgule a glissé est une erreur de saisie. Devant une valeur extrême, on se pose **trois questions dans cet ordre** : est-ce une *erreur* (à corriger ou à retirer) ? est-ce un cas *légitime mais rare* (à garder, en le sachant) ? ou est-ce un cas d'un **autre type** (une commande de professionnel, une revente) qui mérite une analyse à part ? On **ne supprime jamais** une valeur au seul motif qu'elle est grande, et l'on dit toujours ce que l'on a fait.
+> ⚠️ **« Aberrant » ne veut pas dire « faux ».** La règle de Tukey signale des valeurs **inhabituelles**, pas des erreurs. Une commande de 700 \$ passée par un client qui meuble son salon est parfaitement valide ; une commande de 2 588,30 \$ parce que la virgule a glissé est une erreur de saisie. Devant une valeur extrême, on se pose **trois questions dans cet ordre** : est-ce une *erreur* (à corriger ou à retirer) ? est-ce un cas *légitime mais rare* (à garder, en le sachant) ? ou est-ce un cas d'un **autre type** (une commande de professionnel, une revente) qui mérite une analyse à part ? On **ne supprime jamais** une valeur au seul motif qu'elle est grande, et l'on dit toujours ce que l'on a fait.
 
 Le **résumé des cinq nombres** (minimum, $Q_1$, médiane, $Q_3$, maximum) est le portrait le plus économique d'une distribution : 2,32 ; 42,90 ; 79,80 ; 135,40 ; 987,90. Il montre l'asymétrie d'un coup d'œil : la médiane est plus proche de $Q_1$ que de $Q_3$, et le maximum est très loin de $Q_3$.
 
@@ -684,7 +684,7 @@ Le second piège est plus troublant : **une tendance observée sur l'ensemble pe
 | Nouveaux clients | 300 | 15 (5 %) | 1 200 | 78 (6,5 %) |
 | **Ensemble** | 1 500 | 255 (**17,0 %**) | 1 500 | 144 (**9,6 %**) |
 
-Dans **chaque** groupe, la campagne B convertit mieux (22 % contre 20 % chez les fidèles, 6,5 % contre 5 % chez les nouveaux). Et pourtant, **sur l'ensemble**, A l'emporte nettement (17,0 % contre 9,6 %). Il n'y a pas d'erreur de calcul : la campagne B a été envoyée surtout à des nouveaux clients, qui achètent beaucoup moins par nature. Le **type de client** est un **facteur de confusion** : il influence à la fois la campagne reçue et le résultat.
+Dans **chaque** groupe, la campagne B convertit mieux (22 % contre 20 % chez les fidèles, 6,5 % contre 5 % chez les nouveaux). Et pourtant, **sur l'ensemble**, A l'emporte nettement (17,0 % contre 9,6 %). Il n'y a pas d'erreur de calcul : la campagne B a été envoyée surtout à des nouveaux clients, qui achètent beaucoup moins par nature. Le **type de client** est un **facteur de confusion** : il est lié à la fois à la campagne reçue et au résultat. Pour comparer équitablement, donnons aux deux campagnes la même composition, moitié fidèles et moitié nouveaux : A atteindrait $(20+5)/2=12{,}5\ \%$ et B $(22+6{,}5)/2=14{,}25\ \%$. B est devant, comme dans chaque groupe. (Savoir si des écarts aussi petits peuvent venir du hasard est une autre question, celle de la section 1.3.)
 
 
 La leçon n'est pas « il faut toujours découper » (on peut découper à l'infini et trouver n'importe quoi), mais : **avant de comparer des groupes, demandez-vous s'ils sont comparables**. Les sections 1.3 et 1.4 reviendront sur cette question, qui est au cœur de l'analyse de données.
@@ -702,9 +702,9 @@ Dans Excel, on écrit les neuf paniers dans une colonne, puis chaque résumé es
 
 ![Maquette d'une feuille Excel : les neuf paniers en colonne A, et les résumés calculés par des formules (colonnes C à E). La maquette est dessinée à partir des valeurs calculées par LibreOffice Calc : ce n'est pas une capture d'écran d'Excel.](figures/ch01-excel-resume.png)
 
-Les résultats concordent avec le calcul à la main : 102,78 € ; 66,75 € ; 48,74 € ; 132,37 € ; 85,83 €. Trois remarques de lecture :
+Les résultats concordent avec le calcul à la main : 102,78 \$ ; 66,75 \$ ; 48,74 \$ ; 132,37 \$ ; 85,83 \$. Trois remarques de lecture :
 
-- `QUARTILE.INCLURE` utilise l'interpolation « inclusive » vue plus haut (position $1+p(n-1)$) ; il existe aussi `QUARTILE.EXCLURE`, qui donne **d'autres quartiles** sur de petits jeux de données. Précisez toujours la version que vous utilisez.
+- `QUARTILE.INCLURE` utilise l'interpolation « inclusive » vue plus haut (position $1+p(n-1)$) ; il existe aussi `QUARTILE.EXCLURE` (position $p(n+1)$), qui donne **d'autres quartiles** sur de petits jeux de données. Précisez toujours la version que vous utilisez.
 - `ECARTYPE.STANDARD` divise par $n-1$ (écart-type d'échantillon) ; `ECARTYPE.PEARSON` divise par $n$. Sur un échantillon, c'est le premier qu'il faut.
 - `MOYENNE.REDUITE(plage ; proportion)` retire la proportion indiquée **au total** (moitié de chaque côté) et arrondit le nombre de valeurs retirées vers le bas, à un nombre pair : avec 9 valeurs et 0,25, on retire 2,25 → 2 valeurs (la plus petite et la plus grande) ; la moyenne tronquée de la feuille porte donc sur 7 valeurs.
 
@@ -735,14 +735,14 @@ En pandas sur les mêmes 12 946 commandes de 2025 : moyenne **102,33**, média
 
 ## 1.2 Distributions et courbe normale
 
-Dire qu'un panier moyen est de 100 € ne dit pas **quelle proportion** de clients dépense plus de 200 €. Pour répondre à ce genre de question, il faut connaître la **forme** de la répartition des valeurs, c'est-à-dire une **distribution**. Cette section présente les quelques distributions qui suffisent à décrire la plupart des phénomènes que l'on rencontre en entreprise : des **comptages** (retours, commandes), des **mesures** (âges) et des **montants**. Elle apprend aussi à reconnaître quand aucune de ces lois ne convient, ce qui arrive plus souvent qu'on ne le croit.
+Dire qu'un panier moyen est de 100 \$ ne dit pas **quelle proportion** des commandes dépasse 200 \$. Pour répondre à ce genre de question, il faut connaître la **forme** de la répartition des valeurs, c'est-à-dire une **distribution**. Cette section présente les quelques distributions qui suffisent à décrire la plupart des phénomènes que l'on rencontre en entreprise : des **comptages** (retours, commandes), des **mesures** (âges) et des **montants**. Elle apprend aussi à reconnaître quand aucune de ces lois ne convient, ce qui arrive plus souvent qu'on ne le croit.
 
 ### 1.2.1 Qu'est-ce qu'une distribution ?
 
 Une **distribution** décrit **à quelle fréquence** chaque valeur (ou chaque intervalle de valeurs) apparaît. On en distingue deux grandes familles :
 
 - une variable **discrète** ne prend que des valeurs isolées (le nombre de lignes d'une commande : 1, 2, 3…) ; sa distribution est la liste des probabilités $P(X=k)$ ;
-- une variable **continue** prend toutes les valeurs d'un intervalle (le panier en euros, une température) ; on ne parle plus de la probabilité d'une valeur exacte (nulle) mais de la probabilité de tomber **dans un intervalle**, qui est l'**aire** sous une courbe appelée **densité**.
+- une variable **continue** prend toutes les valeurs d'un intervalle (le panier en dollars, une température) ; on ne parle plus de la probabilité d'une valeur exacte (nulle) mais de la probabilité de tomber **dans un intervalle**, qui est l'**aire** sous une courbe appelée **densité**.
 
 L'histogramme est l'image **observée** d'une distribution ; une loi théorique (binomiale, de Poisson, normale…) en est un **modèle**, c'est-à-dire une formule à un ou deux paramètres qui reproduit la forme. Le modèle est pratique : il permet de calculer des probabilités qu'on ne peut pas lire directement sur les données (la probabilité d'un événement rare, par exemple), à condition que **ses hypothèses tiennent**.
 
@@ -772,23 +772,23 @@ P(0 retour) : 0.0091
 P(10 retours ou plus) : 0.0123
 ```
 
-Pour **vérifier** que le modèle décrit bien les données, on tire 20 000 fois 50 lignes du Site au hasard dans les données réelles et l'on compte les retours. La figure de gauche ci-dessous compare les fréquences observées aux probabilités de la loi : elles se superposent presque parfaitement. La fréquence observée de « 10 retours ou plus » est de 1,24 % pour 1,23 % attendus.
+Pour **vérifier** que le modèle décrit bien les données, on tire 20 000 fois 50 lignes du Site au hasard dans les données de la boutique et l'on compte les retours. La figure de gauche ci-dessous compare les fréquences observées aux probabilités de la loi : elles se superposent presque parfaitement. La fréquence observée de « 10 retours ou plus » est de 1,24 % pour 1,23 % attendus.
 
 
-#### La loi de Poisson : combien d'articles de plus dans un panier ?
+#### La loi de Poisson : combien de lignes de plus dans une commande ?
 
 Quand on **compte des événements dans un intervalle** (une journée, une commande, une heure) et que ces événements surviennent **indépendamment** et à un rythme moyen constant $\lambda$, on obtient la loi de **Poisson** :
 
 $$P(N=k)=e^{-\lambda}\,\frac{\lambda^k}{k!},\qquad E(N)=\text{Var}(N)=\lambda.$$
 
-Sa signature est que **la variance est égale à la moyenne**. Vérifions sur un cas simple : le nombre d'articles **en plus du premier** dans une commande (nombre de lignes moins un). Sa moyenne vaut 1,31 et sa variance 1,31 : deux nombres voisins, ce qui est bon signe. À la main, avec $\lambda=1{,}3$ : $P(N=0)=e^{-1{,}3}\approx0{,}273$, $P(N=1)=1{,}3\,e^{-1{,}3}\approx0{,}354$, $P(N=2)=\frac{1{,}3^2}{2}e^{-1{,}3}\approx0{,}230$. La figure de droite compare fréquences observées et loi de Poisson : l'accord est excellent.
+Sa signature est que **la variance est égale à la moyenne**. Vérifions sur un cas simple : le nombre de lignes **en plus de la première** dans une commande (nombre de lignes moins un). Sa moyenne vaut 1,31 et sa variance 1,31 : deux nombres voisins, ce qui est bon signe. À la main, avec $\lambda=1{,}3$ : $P(N=0)=e^{-1{,}3}\approx0{,}273$, $P(N=1)=1{,}3\,e^{-1{,}3}\approx0{,}354$, $P(N=2)=\frac{1{,}3^2}{2}e^{-1{,}3}\approx0{,}230$. La figure de droite compare fréquences observées et loi de Poisson : l'accord est excellent.
 
 
-![Deux lois de comptage face aux données de la boutique. À gauche : le nombre de retours dans un lot de 50 lignes du Site (barres bleues : 20 000 tirages dans les données ; points orange : loi binomiale). À droite : le nombre d'articles supplémentaires dans une commande (barres : fréquences observées ; points : loi de Poisson de même moyenne).](figures/ch01-comptage.png)
+![Deux lois de comptage face aux données de la boutique. À gauche : le nombre de retours dans un lot de 50 lignes du Site (barres bleues : 20 000 tirages dans les données ; points orange : loi binomiale). À droite : le nombre de lignes supplémentaires dans une commande (barres : fréquences observées ; points : loi de Poisson de même moyenne).](figures/ch01-comptage.png)
 
 #### Quand la loi de Poisson ne convient plus
 
-Appliquons maintenant la même loi à une quantité voisine, le **nombre de commandes par jour**. La moyenne est de 33,2 commandes, mais la variance vaut 169 : **5,1 fois** la moyenne. Ce n'est plus du Poisson. La raison est que les journées ne sont pas comparables : un samedi de décembre en période de soldes n'a rien à voir avec un mardi d'août. La loi de Poisson suppose un **rythme constant** ; ici, le rythme change tous les jours, et mélanger des rythmes différents **gonfle la variance**.
+Appliquons maintenant la même loi à une quantité voisine, le **nombre de commandes par jour**. La moyenne est de 33,2 commandes, mais la variance vaut 169 : **5,1 fois** la moyenne. Ce n'est plus du Poisson. La raison est que les journées ne sont pas comparables : un samedi de décembre, juste avant les fêtes, n'a rien à voir avec un mardi d'août. La loi de Poisson suppose un **rythme constant** ; ici, le rythme change tous les jours, et mélanger des rythmes différents **gonfle la variance**.
 
 Si l'on se restreint à des journées **comparables** (les mardis hors promotion de septembre et octobre, sur trois ans), le rapport variance/moyenne tombe à 1,3, beaucoup plus près de 1 (il reste un peu au-dessus, car l'activité croît d'une année sur l'autre ; avec 27 journées seulement, l'estimation est elle-même bruitée). La leçon est générale : **un modèle n'est valable que dans les conditions où ses hypothèses tiennent**, et la comparaison variance/moyenne est un test rapide pour la loi de Poisson.
 
@@ -808,7 +808,7 @@ Il n'est pas nécessaire de retenir la formule. Il faut retenir **trois proprié
 L'âge des clients de la boutique en offre un exemple. Sur les 6 000 clients, l'âge moyen est de 43,3 ans et l'écart-type de 13,7 ans. La règle prédit 68 % des clients entre 30 et 57 ans ; on observe **66,3 %**. À deux écarts-types (de 16 à 71 ans) on observe **97,4 %** (prédit : 95 %), et à trois écarts-types **99,8 %** (prédit : 99,7 %). L'accord est bon : l'âge est une grandeur à peu près normale. (Le pic isolé à 18 ans, visible sur la figure, est un artefact de la simulation : les clients « plus jeunes » ont été ramenés à 18 ans. Dans des données réelles, un tel pic signale une **coupure** ou une valeur par défaut, et mérite une vérification.)
 
 
-![L'âge des clients (histogramme, contour gris) et la courbe normale de même moyenne et de même écart-type (orange). Les trois zones bleues correspondent à ±1, ±2 et ±3 écarts-types : elles contiennent environ 68 %, 95 % et 99,7 % des valeurs.](figures/ch01-normale.png)
+![L'âge des clients (histogramme, contour gris) et la courbe normale de même moyenne et de même écart-type (orange). Les trois zones bleues correspondent à ±1, ±2 et ±3 écarts-types : sous la courbe normale, elles contiennent environ 68 %, 95 % et 99,7 % des valeurs.](figures/ch01-normale.png)
 
 #### Le score $z$ : mesurer en écarts-types
 
@@ -818,18 +818,18 @@ $$z=\frac{x-\mu}{\sigma}.$$
 
 Pour 70 ans : z = (70 − 43,3) / 13,7 ≈ 1,95.
 
-Un score de 1,95 signifie que la cliente se situe à presque deux écarts-types **au-dessus** de la moyenne. Les tables de la loi normale (ou la fonction `LOI.NORMALE.STANDARD.N` d'Excel, avec l'option cumulative à `VRAI` : à vérifier dans votre version) donnent la probabilité d'être en dessous d'un score $z$ : pour $z=1{,}95$, **97,4 %** (c'est le **centile** de la cliente). Environ **2,5 %** des clients devraient donc avoir 70 ans ou plus si l'âge était exactement normal ; on en observe **3,1 %**. Le score $z$ a un avantage précieux : il permet de **comparer des grandeurs d'unités différentes** (un panier de 250 € et un âge de 70 ans) en les ramenant à la même échelle.
+Un score de 1,95 signifie que la cliente se situe à presque deux écarts-types **au-dessus** de la moyenne. Les tables de la loi normale (ou la formule Excel `=LOI.NORMALE.STANDARD.N(1,95;VRAI)`, où `VRAI` demande la probabilité cumulée) donnent la probabilité d'être en dessous d'un score $z$ : pour $z=1{,}95$, **97,4 %** (c'est le **centile** de la cliente). Environ **2,5 %** des clients devraient donc avoir 70 ans ou plus si l'âge était exactement normal ; on en observe **3,1 %**. Le score $z$ a un avantage précieux : il permet de **comparer des grandeurs d'unités différentes** (un panier de 250 \$ et un âge de 70 ans) en les ramenant à la même échelle.
 
-> 💡 **Pourquoi la normale est-elle partout ?** Quand on **additionne** (ou moyenne) beaucoup de petites influences indépendantes, le résultat est approximativement normal, même si chaque influence ne l'est pas. C'est ce qu'établit le **théorème central limite**, que la section 1.3 illustre. Voilà pourquoi la taille ou l'âge d'une population suivent souvent une cloche, et pourquoi les **moyennes** d'échantillons sont presque toujours normales, quelle que soit la forme des données d'origine.
+> 💡 **Pourquoi la normale est-elle partout ?** Quand on **additionne** (ou moyenne) beaucoup de petites influences indépendantes, le résultat est approximativement normal, même si chaque influence ne l'est pas. C'est ce qu'établit le **théorème central limite**, que la section 1.3 illustre. Voilà pourquoi des erreurs de mesure répétées, ou la taille des adultes de même sexe, suivent souvent une cloche, et pourquoi les **moyennes** d'échantillons assez grands sont à peu près normales, presque quelle que soit la forme des données d'origine. (L'âge de nos clients forme une cloche parce que la simulation l'a voulu ; dans une population réelle, ce n'est souvent pas le cas.)
 
 ### 1.2.4 Quand la normale ne convient pas
 
 Les montants des paniers, eux, ne sont **pas** normaux : nous l'avons vu, leur histogramme est étiré à droite (asymétrie 1,85). Un modèle normal ajusté à ces paniers prévoirait des paniers **négatifs**. Comment le **vérifier** autrement qu'« à l'œil » ? Avec un **diagramme quantile-quantile** (*Q-Q plot*). On compare chaque quantile des données au quantile correspondant de la loi normale : si les données sont normales, les points s'alignent sur une droite ; une courbure révèle l'écart.
 
 
-![Diagrammes quantile-quantile. À gauche, les paniers : les points s'écartent nettement de la droite (la traîne droite est bien plus longue que celle d'une normale). À droite, leur logarithme : l'alignement est bien meilleur, mais pas parfait (les petits paniers sont plus rares que ne le prévoit une normale).](figures/ch01-qq.png)
+![Diagrammes quantile-quantile. À gauche, les paniers : les points s'écartent nettement de la droite (la traîne droite est bien plus longue que celle d'une normale). À droite, leur logarithme : l'alignement est bien meilleur, mais pas parfait (aux deux bouts, les points passent sous la droite : il y a plus de très petits paniers, et moins de très gros, que ne le prévoit une normale du logarithme).](figures/ch01-qq.png)
 
-Les paniers forment une courbe très nette (corrélation avec la droite de 0,925) ; leur **logarithme** s'aligne bien mieux (0,986). Quand le logarithme d'une variable est à peu près normal, la variable est dite **log-normale** : c'est le cas typique des montants, des revenus, des tailles d'entreprises, qui résultent de **multiplications** d'effets (un prix multiplié par une quantité, multiplié par une remise…) plutôt que d'additions. Le modèle normal prévoirait 11 % de paniers négatifs, ce qui est absurde ; le modèle log-normal ne le peut pas. Le diagramme montre pourtant que la log-normale n'est elle non plus **qu'une approximation** (asymétrie résiduelle de -0,71) : les paniers très petits sont moins nombreux que le modèle ne le prévoit.
+Les paniers forment une courbe très nette (corrélation avec la droite de 0,925) ; leur **logarithme** s'aligne bien mieux (0,986). Quand le logarithme d'une variable est à peu près normal, la variable est dite **log-normale** : c'est le cas typique des montants, des revenus, des tailles d'entreprises, qui résultent de **multiplications** d'effets (un prix multiplié par une quantité, multiplié par une remise…) plutôt que d'additions. Le modèle normal prévoirait 11 % de paniers négatifs, ce qui est absurde ; le modèle log-normal ne le peut pas. Le diagramme montre pourtant que la log-normale n'est elle non plus **qu'une approximation** (asymétrie résiduelle de -0,71) : les paniers très petits sont plus nombreux que le modèle ne le prévoit (1,2 % des paniers sont inférieurs à 5 \$, contre 0,1 % prévus), et les très gros moins nombreux.
 
 Que faire d'une variable qui n'est pas normale ? Trois attitudes sont courantes. On peut **transformer** (le logarithme) pour se ramener à une cloche. On peut **changer de résumé** : médiane et centiles au lieu de moyenne et écart-type, ce qui ne suppose aucune forme. Ou l'on peut **ne rien supposer** et laisser les données parler (simulation, méthodes dites « non paramétriques »). L'important est de **ne pas appliquer par réflexe** une règle 68-95-99,7 à une variable qui n'est pas en cloche.
 
@@ -839,19 +839,19 @@ Que faire d'une variable qui n'est pas normale ? Trois attitudes sont courantes.
 |---|---|---|---|
 | Minute d'une commande | uniforme | aucun | fréquences égales |
 | Retours parmi $n$ lignes | binomiale | $n$, $p$ (9,0 % pour le Site) | indépendance, $p$ constant |
-| Articles supplémentaires par commande | Poisson | $\lambda$ (1,3) | variance ≈ moyenne |
+| Lignes supplémentaires par commande | Poisson | $\lambda$ (1,3) | variance ≈ moyenne |
 | Commandes par jour | Poisson **par tranche homogène** | $\lambda$ qui varie | variance ≈ moyenne dans la tranche |
 | Âge des clients | normale | $\mu$ (43 ans), $\sigma$ (14 ans) | Q-Q plot, symétrie |
 | Panier d'une commande | asymétrique ; log-normale en première approximation | moyenne et écart-type du logarithme | Q-Q plot du logarithme |
 
-> ✅ **À retenir.** (1) Une distribution est un modèle de la forme des données ; elle permet de calculer des probabilités, **si ses hypothèses tiennent**. (2) Binomiale pour compter des succès sur $n$ essais, Poisson pour compter des événements dans un intervalle (variance = moyenne). (3) La normale est décrite par $\mu$ et $\sigma$ ; le score $z$ mesure en écarts-types ; la règle 68-95-99,7 n'a de sens que pour une variable en cloche. (4) Les montants sont asymétriques : prenez le logarithme, ou résumez par la médiane et les centiles ; vérifiez par un Q-Q plot.
+> ✅ **À retenir.** (1) Une loi théorique est un modèle de la forme des données ; elle permet de calculer des probabilités, **si ses hypothèses tiennent**. (2) Binomiale pour compter des succès sur $n$ essais, Poisson pour compter des événements dans un intervalle (variance = moyenne). (3) La normale est décrite par $\mu$ et $\sigma$ ; le score $z$ mesure en écarts-types ; la règle 68-95-99,7 n'a de sens que pour une variable en cloche. (4) Les montants sont asymétriques : prenez le logarithme, ou résumez par la médiane et les centiles ; vérifiez par un Q-Q plot.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.4, exercices 1.6 et 1.7.
 
 
 ## 1.3 Échantillonnage et erreur d'échantillonnage
 
-Presque toute analyse repose sur un **échantillon** : une partie des clients, des commandes, des réponses à une enquête, dont on veut tirer une conclusion sur **l'ensemble**. La gérante demande : « Vous avez regardé 100 commandes et trouvé un panier moyen de 98 € : est-ce que le vrai chiffre peut être de 110 € ? » Pour répondre, il faut savoir de combien un chiffre calculé sur une partie peut s'écarter du chiffre « vrai ». C'est le sujet de cette section : **quantifier l'erreur due au hasard du tirage**, puis reconnaître les erreurs que le hasard n'explique pas.
+Presque toute analyse repose sur un **échantillon** : une partie des clients, des commandes, des réponses à une enquête, dont on veut tirer une conclusion sur **l'ensemble**. La gérante demande : « Vous avez regardé 100 commandes et trouvé un panier moyen de 98 \$ : est-ce que le vrai chiffre peut être de 110 \$ ? » Pour répondre, il faut savoir de combien un chiffre calculé sur une partie peut s'écarter du chiffre « vrai ». C'est le sujet de cette section : **quantifier l'erreur due au hasard du tirage**, puis reconnaître les erreurs que le hasard n'explique pas.
 
 ### 1.3.1 Population, échantillon, paramètre, statistique
 
@@ -864,10 +864,10 @@ Quatre mots suffisent pour tout ce qui suit.
 
 On utilise la statistique $\bar x$ pour **estimer** le paramètre $\mu$. L'**erreur d'échantillonnage** est l'écart $\bar x-\mu$ dû uniquement au fait que l'on n'a pas vu toute la population : un autre tirage de 100 commandes aurait donné un autre $\bar x$.
 
-Cette boutique a un luxe que vous aurez rarement : les 12 946 commandes de 2025 sont toutes dans le fichier, et leur panier moyen vaut **102,33 €**. Ici, pour une question sur 2025, il n'y a donc pas d'échantillonnage à faire. Nous allons pourtant **faire comme si** nous ne pouvions voir que 100 commandes, parce que c'est le meilleur moyen de voir la méthode fonctionner : on connaît la réponse exacte, on peut juger l'estimation. Deux remarques de fond avant de commencer :
+Cette boutique a un luxe que vous aurez rarement : les 12 946 commandes de 2025 sont toutes dans le fichier, et leur panier moyen vaut **102,33 \$**. Ici, pour une question sur 2025, il n'y a donc pas d'échantillonnage à faire. Nous allons pourtant **faire comme si** nous ne pouvions voir que 100 commandes, parce que c'est le meilleur moyen de voir la méthode fonctionner : on connaît la réponse exacte, on peut juger l'estimation. Deux remarques de fond avant de commencer :
 
 - **Un recensement n'est pas la fin de l'incertitude.** Les commandes de 2025 sont une population complète pour décrire 2025 ; elles sont **un échantillon** de ce que sera 2026. Dès que l'on généralise à l'avenir (« le panier moyen sera de… »), on est de nouveau en situation d'échantillonnage.
-- **« Population » est un choix de l'analyste**, pas une donnée : si la question porte sur les clients actifs, les clients inscrits depuis dix ans ne font pas partie de la population.
+- **« Population » est un choix de l'analyste**, pas une donnée : si la question porte sur les clients actifs, les inscrits d'il y a plusieurs années qui ne sont jamais revenus ne font pas partie de la population.
 
 ### 1.3.2 L'erreur d'échantillonnage en action
 
@@ -889,7 +889,7 @@ moyenne des moyennes : 102.17 | vraie moyenne : 102.33
 ```
 
 
-Trois constats. D'abord, **les 1 000 moyennes sont toutes différentes** : de 79,5 € à 132,1 €, alors que la vraie moyenne est 102,3 €. Ensuite, elles sont **centrées sur la vraie valeur** (leur moyenne vaut 102,17 €) : tirer au hasard ne crée pas de biais. Enfin, leur dispersion, l'**erreur type** (*standard error*), vaut 8,11 € : elle est très proche de $\sigma/\sqrt n$ (8,23 €). C'est la formule centrale de cette section :
+Trois constats. D'abord, **les 1 000 moyennes sont toutes différentes** : de 79,5 \$ à 132,1 \$, alors que la vraie moyenne est 102,3 \$. Ensuite, elles sont **centrées sur la vraie valeur** (leur moyenne vaut 102,17 \$) : tirer au hasard ne crée pas de biais. Enfin, leur dispersion, l'**erreur type** (*standard error*), vaut 8,11 \$ : elle est très proche de $\sigma/\sqrt n$ (8,23 \$). C'est la formule centrale de cette section :
 
 $$\text{erreur type de }\bar x=\frac{\sigma}{\sqrt n}.$$
 
@@ -897,13 +897,13 @@ L'erreur type dit **de combien la moyenne d'un échantillon s'écarte typiquemen
 
 | Taille $n$ | Erreur type observée (1 000 tirages) | $\sigma/\sqrt n$ |
 |---:|---:|---:|
-| 10 | 25,4 € | 26,0 € |
-| 30 | 14,8 € | 15,0 € |
-| 100 | 8,3 € | 8,2 € |
-| 400 | 4,1 € | 4,1 € |
+| 10 | 25,4 \$ | 26,0 \$ |
+| 30 | 14,8 \$ | 15,0 \$ |
+| 100 | 8,3 \$ | 8,2 \$ |
+| 400 | 4,1 \$ | 4,1 \$ |
 
 
-> 💡 **La loi des grands nombres.** Quand $n$ augmente, $\bar x$ se rapproche de $\mu$. C'est ce que dit l'erreur type : elle tend vers zéro. En pratique : la moyenne de 10 commandes tirées au hasard vaut 68,3 €, celle de 100 commandes 98,1 €, celle de 1 000 commandes 97,2 € et celle des 12 946 commandes 102,3 €. Mais la loi ne dit pas **à quelle vitesse** : c'est le rôle de l'erreur type. Et elle suppose un **tirage au hasard** : les 1 000 *premières* commandes de l'année (en janvier, pendant les soldes) ont un panier moyen de 92,6 €, loin de la vérité. Ce n'est pas un échantillon, c'est un morceau de calendrier.
+> 💡 **La loi des grands nombres.** Quand $n$ augmente, $\bar x$ se rapproche de $\mu$. C'est ce que dit l'erreur type : elle tend vers zéro. En pratique : la moyenne de 10 commandes tirées au hasard vaut 68,3 \$, celle de 100 commandes 98,1 \$, celle de 1 000 commandes 97,2 \$ et celle des 12 946 commandes 102,3 \$. (Le rapprochement n'est pas régulier : un recul passager est normal.) Mais la loi ne dit pas **à quelle vitesse** : c'est le rôle de l'erreur type. Et elle suppose un **tirage au hasard** : les 1 000 *premières* commandes de l'année (en janvier, pendant les soldes) ont un panier moyen de 92,6 \$, loin de la vérité. Ce n'est pas un échantillon, c'est un morceau de calendrier.
 
 
 #### La forme de la distribution des moyennes : le théorème central limite
@@ -913,7 +913,7 @@ Les paniers eux-mêmes ont une distribution très asymétrique. Mais regardons l
 
 ![Le théorème central limite sur les paniers de 2025. À gauche, la distribution d'un panier (très asymétrique). Ensuite, la distribution de la moyenne de 5, de 30 puis de 200 paniers, sur 2 000 tirages chacune : elle devient de plus en plus symétrique et se rapproche de la courbe normale (orange) de moyenne μ et d'écart-type σ/√n.](figures/ch01-tcl.png)
 
-Avec 5 paniers, la distribution de la moyenne reste étirée à droite (asymétrie 0,88) ; avec 30, elle est déjà presque symétrique (0,43) ; avec 200, elle épouse la courbe normale (0,04). C'est le **théorème central limite** : **la moyenne d'un grand nombre d'observations indépendantes suit approximativement une loi normale, quelle que soit la forme des données d'origine**, de moyenne $\mu$ et d'écart-type $\sigma/\sqrt n$. C'est lui qui justifie tous les intervalles de confiance et tous les tests des chapitres suivants. Il demande, en contrepartie, que $n$ soit assez grand : plus la distribution d'origine est asymétrique, plus il faut d'observations (quelques dizaines suffisent ici ; pour des montants très concentrés sur quelques gros clients, il en faudrait bien davantage).
+Avec 5 paniers, la distribution de la moyenne reste étirée à droite (asymétrie 0,88) ; avec 30, elle l'est déjà beaucoup moins (0,43) ; avec 200, elle épouse la courbe normale (0,04). C'est le **théorème central limite** : **la moyenne d'un grand nombre d'observations indépendantes suit approximativement une loi normale, quelle que soit la forme des données d'origine**, de moyenne $\mu$ et d'écart-type $\sigma/\sqrt n$. C'est lui qui justifie la plupart des intervalles de confiance et des tests des chapitres suivants. Il demande, en contrepartie, que $n$ soit assez grand : plus la distribution d'origine est asymétrique, plus il faut d'observations (quelques dizaines donnent déjà ici une approximation convenable ; pour des montants très concentrés sur quelques gros clients, il en faudrait bien davantage).
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.5, exercice 1.8.
 
@@ -925,7 +925,7 @@ $$\bar x\;\pm\;t\,\frac{s}{\sqrt n},$$
 
 où $s$ est l'écart-type de l'échantillon (on ne connaît pas $\sigma$) et $t$ un coefficient (1,96 pour un grand $n$ ; un peu plus pour un petit $n$, d'après la **loi de Student** : 2,306 pour $n=9$).
 
-**À la main, sur nos neuf commandes** (moyenne 102,78 €, écart-type 85,83 €) : l'erreur type vaut $85{,}83/\sqrt9=28{,}61$ €, la marge $2{,}306\times28{,}61\approx65{,}98$ €, d'où l'intervalle **[36,8 € ; 168,8 €]**. Il est **immense**, et c'est normal : avec neuf commandes très dispersées, on ne sait presque rien du vrai panier moyen.
+**À la main, sur nos neuf commandes** (moyenne 102,78 \$, écart-type 85,83 \$) : l'erreur type vaut $85{,}83/\sqrt9=28{,}61$ \$, la marge $2{,}306\times28{,}61\approx65{,}97$ \$, d'où l'intervalle **[36,8 \$ ; 168,8 \$]**. Il est **immense**, et c'est normal : avec neuf commandes très dispersées, on ne sait presque rien du vrai panier moyen. (Avec si peu d'observations, et aussi asymétriques, le niveau de 95 % n'est lui-même qu'approximatif.)
 
 Avec un échantillon de **100 commandes** de 2025, tiré au hasard :
 
@@ -941,7 +941,7 @@ moyenne : 110.94 | IC à 95 % : [ 92.9 ; 129.0 ]
 ```
 
 
-On a trouvé 110,9 € avec un écart-type de 91,1 € ; l'intervalle à 95 % est [92,9 € ; 129,0 €], de **demi-largeur 18,1 €**. La vraie moyenne (102,3 €) se trouve bien dans l'intervalle. La gérante peut donc être informée : avec 100 commandes, le panier moyen est connu à environ **plus ou moins 18 €**, soit 16 %. Avec un panier observé de 98 € et la même précision, « 110 € » ne serait donc pas exclu : il se trouverait à l'intérieur de l'intervalle.
+On a trouvé 110,9 \$ avec un écart-type de 91,1 \$ ; l'intervalle à 95 % est [92,9 \$ ; 129,0 \$], de **demi-largeur 18,1 \$**. La vraie moyenne (102,3 \$) se trouve bien dans l'intervalle. La gérante peut donc être informée : avec 100 commandes, le panier moyen est connu à environ **plus ou moins 18 \$**, soit 16 %. Avec un panier observé de 98 \$ et la même précision, « 110 \$ » ne serait donc pas exclu : il se trouverait à l'intérieur de l'intervalle.
 
 #### Que signifie « 95 % » ?
 
@@ -950,9 +950,9 @@ Le « 95 % » **ne** décrit **pas** la probabilité que $\mu$ soit dans *cet* i
 
 ![Quarante intervalles de confiance à 95 %, chacun construit sur un échantillon différent de 100 commandes. La ligne verticale est la vraie moyenne ; les intervalles bleus la contiennent, les intervalles rouges la manquent.](figures/ch01-ic.png)
 
-Sur les 1 000 intervalles, **94,2 %** contiennent la vraie moyenne : 58 la manquent, soit un peu plus que les 5 % annoncés (le théorème central limite n'est qu'une approximation pour des paniers aussi asymétriques). Sur les 40 premiers de la figure, quelques-uns, en rouge, la manquent : c'est le **prix** d'un niveau de confiance de 95 % et non de 100 %. Pour viser 99 %, on élargit l'intervalle (coefficient 2,58 au lieu de 1,96) ; pour un intervalle plus étroit, on paie par un niveau de confiance plus faible.
+Sur les 1 000 intervalles, **94,2 %** contiennent la vraie moyenne : 58 la manquent, soit un peu plus que les 50 attendus. Sur 1 000 tirages, un écart de cette taille peut venir du seul hasard ; l'asymétrie des paniers peut aussi y contribuer, puisque le théorème central limite n'est qu'une approximation. Parmi les 40 premiers, ceux de la figure, les rouges la manquent : c'est le **prix** d'un niveau de confiance de 95 % et non de 100 %. Pour viser 99 %, on élargit l'intervalle (coefficient 2,58 au lieu de 1,96) ; pour un intervalle plus étroit, on paie par un niveau de confiance plus faible, ou par un échantillon plus grand.
 
-> ⚠️ **Trois lectures fausses à éviter.** (1) « Il y a 95 % de chances que $\mu$ soit dans l'intervalle » : le hasard est dans l'échantillon, pas dans $\mu$. (2) « 95 % des commandes sont dans l'intervalle » : l'intervalle concerne la **moyenne**, pas les commandes individuelles ; les paniers vont de 2 à 988 €. (3) « Deux intervalles qui se chevauchent prouvent qu'il n'y a pas de différence » : c'est plus subtil, et c'est l'objet des tests du volume III.
+> ⚠️ **Trois lectures fausses à éviter.** (1) « Il y a 95 % de chances que $\mu$ soit dans l'intervalle » : le hasard est dans l'échantillon, pas dans $\mu$. (2) « 95 % des commandes sont dans l'intervalle » : l'intervalle concerne la **moyenne**, pas les commandes individuelles ; les paniers vont de 2 à 988 \$. (3) « Deux intervalles qui se chevauchent prouvent qu'il n'y a pas de différence » : c'est plus subtil, et c'est l'objet des tests du volume III.
 
 ### 1.3.4 L'intervalle de confiance d'une proportion
 
@@ -984,14 +984,14 @@ Avant une enquête, une question domine : **quelle taille d'échantillon** pour 
 
 $$n=\left(\frac{1{,}96\,\sigma}{e}\right)^2.$$
 
-Pour connaître le panier moyen à plus ou moins 5 € près, avec un écart-type de 82,3 €, il faut $n=(1{,}96\times82,3/5)^2\approx$ **1 041 commandes**. À ±10 €, il en faut le quart : 260. Pour une **proportion** $p$ et une marge $e$ :
+On arrondit toujours à l'entier supérieur. Pour connaître le panier moyen à plus ou moins 5 \$ près, avec un écart-type de 82,3 \$, il faut $n=(1{,}96\times82{,}3/5)^2$, soit **1 041 commandes**. À ±10 \$, il en faut le quart : 261. Pour une **proportion** $p$ et une marge $e$ :
 
 $$n=\frac{1{,}96^2\;p\,(1-p)}{e^2}.$$
 
-Pour un taux de retour d'environ 9 %, connu à ±2 points, il faut $n=1{,}96^2\times0{,}09\times0{,}91/0{,}02^2\approx$ **787 lignes** ; à ±1 point, **3 146**. Si l'on ne sait rien de $p$, on prend le cas le plus défavorable $p=0{,}5$ (le produit $p(1-p)$ est maximal) : $\pm3$ points demandent alors 1 067 répondants, le chiffre classique des sondages.
+Pour un taux de retour d'environ 9 %, connu à ±2 points, il faut $n=1{,}96^2\times0{,}09\times0{,}91/0{,}02^2$, soit **787 lignes** ; à ±1 point, **3 147**. Si l'on ne sait rien de $p$, on prend le cas le plus défavorable $p=0{,}5$ (le produit $p(1-p)$ est maximal) : $\pm3$ points demandent alors 1 068 répondants (1 067,1 avant l'arrondi), le chiffre classique des sondages.
 
 
-Deux points de méthode. D'abord, **les formules supposent un échantillon tiré au hasard dans une population très grande** devant lui. Quand l'échantillon représente une fraction notable de la population (disons plus de 5 %), l'erreur est plus petite : on la multiplie par le **facteur de correction de population finie** $\sqrt{(N-n)/(N-1)}$. Pour 400 commandes tirées sur 12 946, il vaut 0,984 (négligeable) ; pour 5 000 commandes, 0,78. Ensuite, la **précision a un coût qui croît très vite** : passer de ±10 € à ±5 € demande quatre fois plus de commandes, de ±5 € à ±2,5 € encore quatre fois plus. Il est souvent plus rentable de **mieux tirer** un petit échantillon que d'en agrandir un mauvais, ce qui nous amène à la dernière question.
+Deux points de méthode. D'abord, **les formules supposent un échantillon tiré au hasard dans une population très grande** devant lui. Quand l'échantillon représente une fraction notable de la population (disons plus de 5 %), l'erreur est plus petite : on la multiplie par le **facteur de correction de population finie** $\sqrt{(N-n)/(N-1)}$. Pour 400 commandes tirées sur 12 946, il vaut 0,984 (négligeable) ; pour 5 000 commandes, 0,78. Ensuite, la **précision a un coût qui croît très vite** : passer de ±10 \$ à ±5 \$ demande quatre fois plus de commandes, de ±5 \$ à ±2,5 \$ encore quatre fois plus. Il est souvent plus rentable de **mieux tirer** un petit échantillon que d'en agrandir un mauvais, ce qui nous amène à la dernière question.
 
 
 ### 1.3.6 Les biais, que la taille ne corrige pas
@@ -1008,13 +1008,13 @@ La méthode B paraît naturelle (« on prend des gens qui achètent ») ; mais u
 
 ![Deux façons d'estimer le nombre moyen de commandes par client, avec 1 000 échantillons de 300 chacune. La méthode A (bleu), qui tire des clients dans la liste, est centrée sur la vérité (trait noir). La méthode B (orange), qui tire des commandes, est centrée très au-dessus : le biais ne dépend pas de la taille de l'échantillon.](figures/ch01-biais.png)
 
-La vérité est de **6,07 commandes par client** (en comptant les 1 194 clients inscrits qui n'ont jamais commandé). La méthode A donne en moyenne 6,06, avec une erreur type de 0,44 : sans biais. La méthode B donne en moyenne **15,88**, plus de deux fois trop. Et ce n'est pas une question de taille : avec 3 000 commandes tirées par la méthode B, l'intervalle de confiance à 95 % devient [15,6 ; 16,5], **très étroit et très faux**. C'est l'image de ce que l'on appelle être « précisément à côté de la plaque ».
+La vérité est de **6,07 commandes par client** (en comptant les 1 194 clients inscrits qui n'ont jamais commandé). La méthode A donne en moyenne 6,06, avec une erreur type de 0,44 : sans biais. La méthode B donne en moyenne **15,88**, plus de deux fois et demie la vérité. Et ce n'est pas une question de taille : avec 3 000 commandes tirées par la méthode B, l'intervalle de confiance à 95 % devient [15,6 ; 16,5], **très étroit et très faux**. C'est l'image de ce que l'on appelle être « précisément à côté de la plaque ».
 
 On retrouve ce mécanisme partout : l'enquête auprès des clients qui ont **accepté** de répondre (les mécontents et les enthousiastes répondent plus que les indifférents), l'analyse des clients **encore actifs** (on a oublié ceux qui sont partis), l'étude des seules **réussites**. La section 5.3 y revient dans le cadre des enquêtes.
 
-> ⚠️ **Erreur d'échantillonnage, biais, erreur de mesure : trois choses différentes.** L'**erreur d'échantillonnage** vient du hasard du tirage ; elle diminue en $1/\sqrt n$ et se quantifie par l'intervalle de confiance. Le **biais de sélection** vient de la façon de constituer l'échantillon ; il ne diminue pas avec $n$ et ne se voit **pas** dans l'intervalle de confiance. L'**erreur de mesure** vient de la façon d'observer (une saisie fausse, une question mal posée, un capteur déréglé) ; elle aussi persiste quand $n$ augmente. Un intervalle étroit ne garantit que l'absence de hasard, **jamais** l'absence d'erreur.
+> ⚠️ **Erreur d'échantillonnage, biais, erreur de mesure : trois choses différentes.** L'**erreur d'échantillonnage** vient du hasard du tirage ; elle diminue en $1/\sqrt n$ et se quantifie par l'intervalle de confiance. Le **biais de sélection** vient de la façon de constituer l'échantillon ; il ne diminue pas avec $n$ et ne se voit **pas** dans l'intervalle de confiance. L'**erreur de mesure** vient de la façon d'observer (une saisie fausse, une question mal posée, un capteur déréglé) ; quand elle va toujours dans le même sens, elle aussi persiste quand $n$ augmente. Un intervalle étroit garantit seulement que le hasard joue peu, **jamais** l'absence d'erreur.
 
-> ✅ **À retenir.** (1) Une statistique d'échantillon varie d'un tirage à l'autre ; son écart-type est l'erreur type $\sigma/\sqrt n$ (division par deux : quadrupler $n$). (2) Le théorème central limite rend la moyenne approximativement normale, d'où l'intervalle $\bar x\pm t\,s/\sqrt n$ ; « 95 % » décrit la méthode, pas une probabilité sur $\mu$. (3) Une proportion a une erreur type $\sqrt{\hat p(1-\hat p)/n}$ ; $n$ se calcule en inversant la formule. (4) Aucune taille d'échantillon ne corrige un biais de sélection : posez toujours la question « **comment ces observations sont-elles arrivées dans mon fichier ?** ».
+> ✅ **À retenir.** (1) Une statistique d'échantillon varie d'un tirage à l'autre ; son écart-type est l'erreur type, $\sigma/\sqrt n$ pour une moyenne (pour la diviser par deux, quadrupler $n$). (2) Le théorème central limite rend la moyenne approximativement normale, d'où l'intervalle $\bar x\pm t\,s/\sqrt n$ ; « 95 % » décrit la méthode, pas une probabilité sur $\mu$. (3) Une proportion a une erreur type $\sqrt{\hat p(1-\hat p)/n}$ ; $n$ se calcule en inversant la formule. (4) Aucune taille d'échantillon ne corrige un biais de sélection : posez toujours la question « **comment ces observations sont-elles arrivées dans mon fichier ?** ».
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.5 et 1.6, exercices 1.9 et 1.10.
 
@@ -1029,15 +1029,15 @@ Pour deux grandeurs mesurées sur les mêmes jours (la dépense publicitaire $x$
 
 $$\text{cov}(x,y)=\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar x)(y_i-\bar y).$$
 
-Elle est positive quand $x$ et $y$ sont **ensemble** au-dessus ou au-dessous de leur moyenne, négative quand l'un est haut quand l'autre est bas. Mais son échelle dépend des unités (euros × commandes). On la divise donc par les deux écarts-types pour obtenir le **coefficient de corrélation de Pearson**, sans unité, compris entre $-1$ et $+1$ :
+Elle est positive quand $x$ et $y$ sont **ensemble** au-dessus ou au-dessous de leur moyenne, négative quand l'un est haut quand l'autre est bas. Mais son échelle dépend des unités (dollars × commandes). On la divise donc par les deux écarts-types pour obtenir le **coefficient de corrélation de Pearson**, sans unité, compris entre $-1$ et $+1$ :
 
 $$r=\frac{\text{cov}(x,y)}{s_x\,s_y}=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum(x_i-\bar x)^2\;\sum(y_i-\bar y)^2}}.$$
 
 $r=+1$ : les points sont exactement alignés sur une droite croissante ; $r=-1$ : sur une droite décroissante ; $r=0$ : aucune **liaison linéaire**. Le carré $r^2$ s'interprète comme la part de la variation de $y$ « partagée » avec celle de $x$ le long de la droite.
 
-**À la main sur six jours.** Prenons les six premiers jours de novembre 2025 à partir du lundi 3 : dépense publicitaire (en euros arrondis) et nombre de commandes.
+**À la main sur six jours.** Prenons six jours de novembre 2025, à partir du lundi 3 : dépense publicitaire (en dollars arrondis) et nombre de commandes.
 
-| Jour | $x$ (pub, €) | $y$ (commandes) | $x-\bar x$ | $y-\bar y$ | produit |
+| Jour | $x$ (pub, \$) | $y$ (commandes) | $x-\bar x$ | $y-\bar y$ | produit |
 |---|---:|---:|---:|---:|---:|
 | 1 | 242 | 32 | −153,2 | −14,3 | 2 195,4 |
 | 2 | 358 | 45 | −37,2 | −1,3 | 49,6 |
@@ -1047,20 +1047,20 @@ $r=+1$ : les points sont exactement alignés sur une droite croissante ; $r=-1$ 
 | 6 | 489 | 70 | 93,8 | 23,7 | 2 220,7 |
 | **Somme** | | | 0 | 0 | **2 948,7** |
 
-Avec $\bar x=395{,}2$ €, $\bar y=46{,}3$, $\sum(x-\bar x)^2=74\,298{,}8$ et $\sum(y-\bar y)^2=1\,137{,}3$ :
+(Les produits sont calculés avant d'arrondir les écarts.) Avec $\bar x=395{,}2$ \$, $\bar y=46{,}3$, $\sum(x-\bar x)^2=74\,298{,}8$ et $\sum(y-\bar y)^2=1\,137{,}3$ :
 
 $$r=\frac{2\,948{,}7}{\sqrt{74\,298{,}8\times1\,137{,}3}}=\frac{2\,948{,}7}{9\,192{,}4}\approx0{,}32.$$
 
-Une corrélation modérée et positive. Mais **six jours, c'est très peu**. En prenant d'autres semaines de six jours, on obtient des coefficients de -0,81, -0,24, 0,32 et 0,45 : de fortement négatif à modérément positif, pour la **même** relation sous-jacente. Un coefficient de corrélation calculé sur peu d'observations est **très instable** ; l'intervalle de confiance de la section 1.3 s'applique aussi à $r$.
+Une corrélation modérée et positive. Mais **six jours, c'est très peu**. Sur quatre périodes de six jours de 2025 (celle-ci comprise), on obtient des coefficients de -0,81, -0,24, 0,32 et 0,45 : de fortement négatif à modérément positif, pour la **même** relation sous-jacente. Un coefficient de corrélation calculé sur peu d'observations est **très instable** ; l'idée d'intervalle de confiance de la section 1.3 s'applique aussi à $r$ (avec une autre formule).
 
 
-Le coefficient de Pearson mesure une relation **linéaire**. Quand la relation est monotone sans être linéaire, ou en présence de valeurs extrêmes, on préfère le coefficient de **Spearman**, qui n'est autre que le coefficient de Pearson calculé sur les **rangs** (on remplace chaque valeur par sa position dans l'ordre croissant) : il ne dépend que de l'ordre, pas de l'échelle, et résiste aux valeurs aberrantes.
+Le coefficient de Pearson mesure une relation **linéaire**. Quand la relation est monotone (toujours croissante, ou toujours décroissante) sans être linéaire, ou en présence de valeurs extrêmes, on préfère le coefficient de **Spearman**, qui n'est autre que le coefficient de Pearson calculé sur les **rangs** (on remplace chaque valeur par sa position dans l'ordre croissant) : il ne dépend que de l'ordre, pas de l'échelle, et résiste aux valeurs aberrantes.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : exercice 1.11.
 
 ### 1.4.2 Toujours regarder le nuage de points
 
-Un seul nombre ne peut pas résumer une relation. L'exemple classique est celui du statisticien Francis Anscombe (1973) : **quatre jeux de onze points** qui ont exactement les mêmes moyennes, les mêmes variances et **le même coefficient de corrélation** ($r=0{,}816$), mais des formes très différentes.
+Un seul nombre ne peut pas résumer une relation. L'exemple classique est celui du statisticien Francis Anscombe (1973) : **quatre jeux de onze points** qui ont pratiquement les mêmes moyennes, les mêmes variances et **le même coefficient de corrélation** ($r=0{,}816$), mais des formes très différentes.
 
 
 ![Les quatre jeux d'Anscombe : mêmes moyennes, mêmes écarts-types, même droite de régression et même corrélation (0,816). A : une vraie relation linéaire. B : une relation courbe, que la droite décrit mal. C : une relation parfaitement linéaire, déformée par un point isolé. D : aucune relation, sauf un point extrême qui, à lui seul, crée la corrélation.](figures/ch01-anscombe.png)
@@ -1079,21 +1079,21 @@ Revenons à la gérante. Sur les 1 096 jours de la boutique, la corrélation d
 
 ![À gauche, chaque point est un jour : la dépense publicitaire (horizontal) et le chiffre d'affaires (vertical), colorés selon la période de l'année. Les points de novembre-décembre (orange) sont en haut à droite : forte dépense et fortes ventes. À droite, les mêmes données après avoir retiré, pour chaque mois, la moyenne du mois : à mois égal, la relation disparaît presque.](figures/ch01-pub.png)
 
-Le nuage de gauche a une structure : les jours de **novembre-décembre** (orange) ont à la fois les plus fortes dépenses (en moyenne 400 € par jour, contre 141 € les autres mois) et les plus fortes ventes (4 895 € par jour contre 3 006 €). La **saison** pousse **en même temps** la dépense (la boutique fait plus de publicité avant Noël) et les ventes (les clients achètent plus avant Noël). La publicité et les ventes sont corrélées parce qu'elles **ont une cause commune**, la saison.
+Le nuage de gauche a une structure : les jours de **novembre-décembre** (orange) ont à la fois les plus fortes dépenses (en moyenne 400 \$ par jour, contre 141 \$ les autres mois, hors printemps) et les plus fortes ventes (4 895 \$ par jour contre 3 006 \$). La **saison** pousse **en même temps** la dépense (la boutique fait plus de publicité avant Noël) et les ventes (les clients achètent plus avant Noël). La publicité et les ventes sont corrélées parce qu'elles **ont une cause commune**, la saison.
 
 Pour tester cette explication, on compare des jours **du même mois** : on retire à chaque jour la moyenne de son mois, pour la dépense et pour le chiffre d'affaires, et l'on regarde la corrélation entre les **écarts**. Elle tombe de 0,42 à **0,05** (graphique de droite) : à mois égal, un jour de forte dépense n'est pas sensiblement meilleur qu'un jour de faible dépense. Le coefficient initial mesurait surtout l'**effet du calendrier**.
 
 > 💡 **Le facteur de confusion.** Quand une troisième grandeur $Z$ (ici la saison) influence à la fois $X$ (la dépense) et $Y$ (les ventes), $X$ et $Y$ sont corrélées **même si $X$ n'a aucun effet sur $Y$**. On dit que $Z$ est un **facteur de confusion**. C'est la raison de principe pour laquelle une corrélation observée ne prouve pas une causalité.
 
-Peut-on aller plus loin, et chiffrer le **vrai** effet de la publicité ? On compare des journées qui ne diffèrent que par la dépense, en neutralisant simultanément le mois, le jour de la semaine, la promotion, la pluie et la tendance (une **régression multiple**, que le volume III de cette série détaille). Voici le résultat pour la dépense cumulée sur les sept derniers jours, en milliers d'euros, et la variation relative du nombre de commandes :
+Peut-on aller plus loin, et chiffrer le **vrai** effet de la publicité ? On compare des journées qui ne diffèrent que par la dépense, en neutralisant simultanément le mois, le jour de la semaine, la promotion, la pluie et la tendance (une **régression multiple**, que le volume III de cette série détaille). Voici le résultat pour la dépense cumulée sur les sept derniers jours, en milliers de dollars, et la variation relative du nombre de commandes :
 
-| Effet de 1 000 € de dépense hebdomadaire sur le nombre de commandes | Estimation | Intervalle à 95 % |
+| Effet de 1 000 \$ de dépense hebdomadaire sur le nombre de commandes | Estimation | Intervalle à 95 % |
 |---|---:|---:|
-| **Naïf** : sans rien neutraliser | +32 % | |
-| **Ajusté** : à mois, jour, promotion, pluie et tendance égaux | +0,7 % | de -3,7 % à +5,3 % |
+| **Naïf** : sans rien neutraliser | +32 % | de +28 % à +36 % |
+| **Ajusté** : à mois, jour, promotion, pluie et tendance égaux | +0,7 % | de -3,7 % à +5,4 % |
 | **Vérité programmée** | +1,5 % | |
 
-L'estimation naïve annonce que 1 000 € de plus par semaine augmentent les commandes de **32 %** : un résultat énorme, qui est un artefact de la saison. L'estimation ajustée est de l'ordre de **0,7 %**, avec un intervalle qui contient à la fois **zéro** et la vérité (+1,5 %). Honnêtement : avec trois ans de données et un effet aussi petit, on **ne sait pas distinguer** une publicité utile d'une publicité inutile. C'est une conclusion modeste, et c'est la bonne : pour la trancher, il faudrait **faire varier la dépense exprès** (une expérience), pas attendre que le calendrier la fasse varier à notre place.
+L'estimation naïve annonce que 1 000 \$ de plus par semaine augmentent les commandes de **32 %** : un résultat énorme, qui est un artefact de la saison. Son intervalle est étroit et loin de la vérité : un intervalle ne dit rien d'un facteur de confusion. L'estimation ajustée est de l'ordre de **0,7 %**, avec un intervalle qui contient à la fois **zéro** et la vérité (+1,5 %). Honnêtement : avec trois ans de données et un effet aussi petit, on **ne sait pas distinguer** une publicité utile d'une publicité inutile. C'est une conclusion modeste, et c'est la bonne : pour la trancher, il faudrait **faire varier la dépense exprès** (une expérience), pas attendre que le calendrier la fasse varier à notre place.
 
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.7.
@@ -1102,7 +1102,7 @@ L'estimation naïve annonce que 1 000 € de plus par semaine augmentent les com
 
 Un second exemple, plus subtil. La boutique vend, dans sa catégorie « Jardin », des arrosoirs, des parasols, des transats. Sur les 1 096 jours, le nombre de lignes « Jardin » vendues dans la journée est corrélé à la température moyenne du jour (coefficient de corrélation de 0,69). Le froid ou la chaleur du jour pilotent-ils les achats de jardin ?
 
-On refait le test précédent : comparer des jours **du même mois**. À mois égal, la corrélation entre l'écart de température et l'écart de lignes « Jardin » vaut **-0,00** : rien. C'est **la saison**, une fois de plus, qui produit la liaison : en été il fait chaud *et* l'on achète des transats ; mais un jour de juillet plus frais que la moyenne ne fait pas vendre moins. (Dans cette simulation, la température intervient dans le *choix des catégories* selon le mois, jamais selon le temps du jour. Dans la réalité, la météo du jour peut avoir un effet réel : on ne le saurait qu'en le mesurant à saison égale, comme on vient de le faire.)
+On refait le test précédent : comparer des jours **du même mois**. À mois égal, la corrélation entre l'écart de température et l'écart de lignes « Jardin » vaut **0,00** à deux décimales : rien. C'est **la saison**, une fois de plus, qui produit la liaison : en été il fait chaud *et* l'on achète des transats ; mais un jour de juillet plus frais que la moyenne ne fait pas vendre moins. (Dans cette simulation, la température intervient dans le *choix des catégories* par le climat typique du mois, jamais par le temps du jour. Dans la réalité, la météo du jour peut avoir un effet réel : on ne le saurait qu'en le mesurant à saison égale, comme on vient de le faire.)
 
 
 ### 1.4.5 Les corrélations fortuites
@@ -1138,17 +1138,17 @@ Les explications se combinent, et les données seules ne disent pas laquelle est
 
 ![Le schéma du facteur de confusion dans la boutique. La saison influence fortement la dépense publicitaire et les ventes (flèches grises) ; l'effet direct de la dépense sur les ventes (flèche rouge pointillée) est petit. La corrélation observée entre dépense et ventes mélange les deux chemins.](figures/ch01-confusion.png)
 
-Comment établir qu'une relation est **causale** ? La méthode la plus solide est l'**expérience aléatoire** : on **décide au hasard** quels clients (ou quels jours) reçoivent le « traitement » (la publicité, la promotion, l'e-mail) et l'on compare les groupes. Le tirage au sort garantit que tous les facteurs de confusion, connus ou inconnus, se répartissent également entre les groupes ; la différence qui reste ne peut venir que du traitement. C'est le **test A/B**, que le volume III détaille. Quand l'expérience est impossible (on ne peut pas tirer au sort la saison), on **ajuste** par des facteurs mesurés, comme nous l'avons fait ; mais l'ajustement ne neutralise que ce que l'on a **pensé** à mesurer.
+Comment établir qu'une relation est **causale** ? La méthode la plus solide est l'**expérience aléatoire** : on **décide au hasard** quels clients (ou quels jours) reçoivent le « traitement » (la publicité, la promotion, l'e-mail) et l'on compare les groupes. Le tirage au sort assure que tous les facteurs de confusion, connus ou inconnus, se répartissent en moyenne également entre les groupes ; une différence plus grande que ce que le hasard explique ne peut alors venir que du traitement. C'est le **test A/B**, que le volume III détaille. Quand l'expérience est impossible (on ne peut pas tirer au sort la saison), on **ajuste** par des facteurs mesurés, comme nous l'avons fait ; mais l'ajustement ne neutralise que ce que l'on a **pensé** à mesurer.
 
 Les données de la boutique, parce qu'elles sont simulées, permettent un contrôle rare : comparer ce que l'on estime à ce qui a **réellement** été programmé.
 
 | Effet | Estimation naïve | Estimation ajustée | Vérité programmée |
 |---|---:|---:|---|
 | Promotion sur le nombre de commandes du jour | +8 % | +19 % (de +14 à +24 %) | +18 % |
-| Dépense hebdomadaire (+1 000 €) sur les commandes | +32 % | +0,7 % (de -3,7 à +5,3 %) | +1,5 % |
+| Dépense hebdomadaire (+1 000 \$) sur les commandes | +32 % | +0,7 % (de -3,7 à +5,4 %) | +1,5 % |
 | Tendance annuelle des commandes | | +6,5 % | +6 % |
 
-Pour la **promotion**, la comparaison naïve (nombre moyen de commandes les jours de promotion et les autres) donne +8 % : la plupart des jours de promotion tombent **en creux saisonnier** (soldes de janvier et d'été), ce qui réduit l'écart apparent. En comparant à mois, jour de semaine et tendance égaux, on retrouve +19 %, tout près des +18 % programmés. Même méthode que pour la publicité, même facteur de confusion (le calendrier), mais **ici** l'effet est assez grand pour émerger du bruit, **là** il ne l'est pas. Le contrôle par les facteurs mesurés a donc **fonctionné pour la promotion** et **révélé un effet minuscule pour la publicité** : deux conclusions honnêtes à partir des mêmes outils.
+Pour la **promotion**, la comparaison naïve (nombre moyen de commandes les jours de promotion et les autres) donne +8 % : la plupart des jours de promotion tombent **en creux saisonnier** (soldes de janvier et d'été), ce qui réduit l'écart apparent. En comparant à mois, jour de semaine et tendance égaux, on retrouve +19 %, tout près des +18 % programmés. Même méthode que pour la publicité, même facteur de confusion (le calendrier), mais **ici** l'effet est assez grand pour émerger du bruit, **là** il ne l'est pas. L'ajustement par les facteurs mesurés a donc **retrouvé l'effet de la promotion** et **dégonflé celui de la publicité**, sans parvenir à le mesurer : deux conclusions honnêtes à partir des mêmes outils.
 
 
 > ⚠️ **Le vocabulaire compte.** « La publicité **augmente** les ventes » est une affirmation causale ; « les ventes sont **plus élevées** les jours de forte publicité » est un constat. Dans un rapport, écrivez le constat sauf si votre méthode (expérience, ajustement soigneux, argument de mécanisme) justifie l'affirmation, et **dites laquelle**.
@@ -1174,18 +1174,18 @@ La confusion classique concerne les **points** et les **pour cent**. La part des
 - « la part du Site a augmenté de **9,5 points** » : c'est la différence entre deux pourcentages, exprimée en **points de pourcentage** ;
 - « la part du Site a augmenté de **25 %** » : c'est la variation **relative** ((46,9 − 37,4) / 37,4).
 
-Les deux sont exacts, et ils ne disent pas la même chose. Dans un rapport, écrivez toujours **l'unité** (« points » ou « % ») : écrire « +9 % » pour 9 points est l'erreur la plus fréquente des tableaux de bord.
+Les deux sont exacts, et ils ne disent pas la même chose. Dans un rapport, écrivez toujours **l'unité** (« points » ou « % ») : écrire « +9,5 % » pour 9,5 points est l'une des erreurs les plus fréquentes des tableaux de bord.
 
 Trois pièges de calcul reviennent sans cesse.
 
 - **Les variations ne s'additionnent pas.** Une hausse de 10 % suivie d'une baisse de 10 % ne ramène pas au point de départ : $100\times1{,}10\times0{,}90=99$, soit **−1 %**. De même, pour revenir au point de départ après une baisse de 20 %, il faut une hausse de **25 %** ($0{,}80\times1{,}25=1$), pas de 20 %.
-- **Une réduction ne se défait pas avec le même pourcentage.** Un prix de 60 € réduit de 20 % vaut 48 € ; pour retrouver 60 €, on ajoute 12 € à 48 €, soit 25 %.
-- **Retrouver la base : on divise, on ne retranche pas.** Un prix TTC de 120 € avec une TVA de 20 % (taux d'exemple) correspond à un prix HT de $120/1{,}20=100$ €, **pas** de $120-20\,\%\times120=96$ €. Le pourcentage s'applique à la **base**, c'est-à-dire au prix HT, non au prix TTC.
+- **Une réduction ne se défait pas avec le même pourcentage.** Un prix de 60 \$ réduit de 20 % vaut 48 \$ ; pour retrouver 60 \$, on ajoute 12 \$ à 48 \$, soit 25 %.
+- **Retrouver la base : on divise, on ne retranche pas.** Un prix TTC de 120 \$ avec une TVA de 20 % (taux d'exemple) correspond à un prix HT de $120/1{,}20=100$ \$, **pas** de $120-20\,\%\times120=96$ \$. Le pourcentage s'applique à la **base**, c'est-à-dire au prix HT, non au prix TTC.
 
 
 ### 1.5.2 Taux de croissance
 
-Le chiffre d'affaires de la boutique était de **1 138 932 €** en 2023, **1 189 461 €** en 2024 et **1 324 764 €** en 2025. Comment résumer cette évolution ?
+Le chiffre d'affaires de la boutique était de **1 138 932 \$** en 2023, **1 189 461 \$** en 2024 et **1 324 764 \$** en 2025. Comment résumer cette évolution ?
 
 **Le taux de croissance** entre deux périodes est la variation relative : +4,4 % de 2023 à 2024 et +11,4 % de 2024 à 2025. Mais sur deux ans, la hausse totale n'est **pas** la somme des deux taux. Les taux **se composent** (on les multiplie) :
 
@@ -1203,12 +1203,12 @@ Une **échelle en indice** (base 100) facilite la lecture : on fixe la valeur de
 
 #### Comparer avec le bon mois
 
-Peut-on dire « les ventes de décembre ont augmenté de 28 % : excellent mois » ? Seulement par rapport à novembre, et c'est trompeur : **la saisonnalité** rend tout mois de décembre supérieur à novembre. La figure montre le chiffre d'affaires mensuel de chaque année (à gauche), puis, pour 2025, la variation par rapport **au mois précédent** (barres bleues) et par rapport **au même mois de l'année précédente** (barres orange).
+Peut-on dire « les ventes de décembre ont augmenté de 28 % : excellent mois » ? Seulement par rapport à novembre, et c'est trompeur : **la saisonnalité** rend chaque année décembre supérieur à novembre. La figure montre le chiffre d'affaires mensuel de chaque année (à gauche), puis, pour 2025, la variation par rapport **au mois précédent** (barres bleues) et par rapport **au même mois de l'année précédente** (barres orange).
 
 
 ![À gauche, le chiffre d'affaires mensuel de chaque année : la saison (creux d'été, pic de novembre-décembre) est la même d'une année à l'autre, avec un niveau qui monte. À droite, pour 2025, la variation par rapport au mois précédent (bleu) oscille fortement à cause de la saison ; la variation par rapport au même mois de l'année précédente (orange) reste dans une fourchette plus étroite, autour de la croissance annuelle.](figures/ch01-croissance.png)
 
-Les variations « par rapport au mois précédent » vont de -19 % à +28 % : elles décrivent le **calendrier**, pas la santé de l'entreprise. Les variations « par rapport au même mois de 2024 » vont de -1 % à +19 %, une fourchette moitié moins large, centrée sur la croissance annuelle de 11 % : c'est la comparaison qui **neutralise la saison**, et celle qu'il faut privilégier dans un rapport mensuel. Décembre 2025, par exemple, est à **+16,9 %** de décembre 2024.
+Les variations « par rapport au mois précédent » vont de -19 % à +28 % : elles décrivent le **calendrier**, pas la santé de l'entreprise. Les variations « par rapport au même mois de 2024 » vont de -1 % à +19 %, une fourchette moins de moitié aussi large, autour de la croissance annuelle de 11 % : c'est la comparaison qui **neutralise la saison**, et celle qu'il faut privilégier dans un rapport mensuel. Décembre 2025, par exemple, est à **+16,9 %** de décembre 2024.
 
 ### 1.5.3 Moyennes pondérées et décomposition prix-volume
 
@@ -1218,17 +1218,17 @@ Quand on moyenne des groupes de **tailles différentes**, chaque groupe doit com
 
 $$\bar x_w=\frac{\sum_i w_i\,x_i}{\sum_i w_i},$$
 
-où $w_i$ est le poids du groupe $i$ (le nombre de commandes, le chiffre d'affaires…). **À la main.** Deux canaux : le Site, avec 300 commandes à un panier moyen de 90 €, et la Boutique, avec 100 commandes à 130 € : la moyenne simple des deux paniers moyens est de 110 €, mais la moyenne **pondérée** est $(300\times90+100\times130)/400=100$ €. C'est le panier moyen de l'ensemble.
+où $w_i$ est le poids du groupe $i$ (le nombre de commandes, le chiffre d'affaires…). **À la main.** Deux canaux : le Site, avec 300 commandes à un panier moyen de 90 \$, et la Boutique, avec 100 commandes à 130 \$ : la moyenne simple des deux paniers moyens est de 110 \$, mais la moyenne **pondérée** est $(300\times90+100\times130)/400=100$ \$. C'est le panier moyen de l'ensemble.
 
 Sur la boutique en 2025, les trois canaux ont les paniers moyens suivants :
 
 | Canal | Commandes 2025 | Panier moyen |
 |---|---:|---:|
-| Boutique | 5 442 | 103,08 € |
-| Réseaux | 1 426 | 102,44 € |
-| Site | 6 078 | 101,63 € |
+| Boutique | 5 442 | 103,08 \$ |
+| Réseaux | 1 426 | 102,44 \$ |
+| Site | 6 078 | 101,63 \$ |
 
-La moyenne simple des trois est de 102,38 € ; la moyenne pondérée par les commandes est de **102,33 €**, qui est exactement le panier moyen de 2025 (102,33 €). Le poids est la **bonne** quantité à utiliser, et la règle générale demeure : **pour recomposer un total, pondérez**.
+La moyenne simple des trois est de 102,38 \$ ; la moyenne pondérée par les commandes est de **102,33 \$**, qui est exactement le panier moyen de 2025 (102,33 \$). L'écart est minuscule ici parce que les trois moyennes sont presque égales, mais la règle générale demeure : **pour recomposer un total, pondérez**, et choisissez le **bon** poids (ici, le nombre de commandes).
 
 
 #### Prix, volume, mix : pourquoi le chiffre d'affaires a-t-il augmenté ?
@@ -1237,7 +1237,7 @@ La gérante demande : « Le chiffre d'affaires 2025 est en hausse de 11,4 % : es
 
 $$1+g_{\text{CA}}=\underbrace{(1+g_{\text{volume}})}_{\text{unités vendues}}\times\underbrace{(1+g_{\text{prix-mix}})}_{\text{CA moyen par unité}}.$$
 
-En 2025, le nombre d'unités vendues a augmenté de **7,4 %** (de 33 323 à 35 801 unités), et le chiffre d'affaires moyen par unité de **3,7 %** (de 35,69 € à 37,00 €). Vérification : 1,0744 × 1,0367 = 1,1138, soit bien 1 + 11,4 %. Le catalogue a en effet été augmenté de **3 %** le 1ᵉʳ janvier 2025 ; l'écart avec les 3,7 % constatés vient du **mix** (la part de chaque produit dans les ventes) et des **remises** (la part des ventes sous promotion). Moralité : en proportion (logarithmique) de la croissance de 2025, environ **67 %** vient du **volume** et le reste du prix et du mix : une décomposition qu'aucun des deux chiffres, pris seuls, ne révèle.
+En 2025, le nombre d'unités vendues a augmenté de **7,4 %** (de 33 323 à 35 801 unités), et le chiffre d'affaires moyen par unité de **3,7 %** (de 35,69 \$ à 37,00 \$). Vérification : 1,0744 × 1,0367 = 1,1138, soit bien 1 + 11,4 %. Le catalogue a en effet été augmenté de **3 %** le 1ᵉʳ janvier 2025 ; l'écart avec les 3,7 % constatés vient du **mix** (la part de chaque produit dans les ventes) et des **remises** (la part des ventes sous promotion). Moralité : mesurée en logarithmes, qui transforment le produit en somme, environ **67 %** de la croissance de 2025 vient du **volume** et le reste du prix et du mix : une décomposition qu'aucun des deux chiffres, pris seuls, ne révèle.
 
 
 ### 1.5.4 Marge, marque et TVA
@@ -1246,15 +1246,15 @@ Le prix affiché en rayon est **TTC** (toutes taxes comprises) ; le chiffre d'af
 
 Trois notions se ressemblent et ne se confondent pas :
 
-- la **marge brute** (en euros) : prix de vente HT − coût d'achat HT ;
+- la **marge brute** (en dollars) : prix de vente HT − coût d'achat HT ;
 - le **taux de marque** : marge brute / **prix de vente HT** (c'est la part du prix qui reste) ;
-- le **taux de marge** : marge brute / **coût d'achat** (c'est le « coefficient » ajouté au coût).
+- le **taux de marge** : marge brute / **coût d'achat** (c'est le pourcentage ajouté au coût).
 
-**À la main.** Un produit vendu 30,00 € TTC, acheté 15,00 € HT. Prix HT : $30/1{,}2=25{,}00$ €. Marge brute : $25-15=10$ €. Taux de marque : $10/25=\mathbf{40\ \%}$. Taux de marge : $10/15\approx\mathbf{66{,}7\ \%}$. Les deux sont reliés par :
+**À la main.** Un produit vendu 30,00 \$ TTC, acheté 15,00 \$ HT. Prix HT : $30/1{,}2=25{,}00$ \$. Marge brute : $25-15=10$ \$. Taux de marque : $10/25=\mathbf{40\ \%}$. Taux de marge : $10/15\approx\mathbf{66{,}7\ \%}$. Les deux sont reliés par :
 
 $$\text{taux de marque}=\frac{\text{taux de marge}}{1+\text{taux de marge}}\qquad\Longleftrightarrow\qquad\text{taux de marge}=\frac{\text{taux de marque}}{1-\text{taux de marque}}.$$
 
-> ⚠️ **L'erreur de coefficient.** On veut un taux de marque de 40 % sur un produit acheté 15 € HT. Appliquer « +40 % » au coût donne un prix HT de $15\times1{,}4=21$ €, soit une marque de $6/21\approx28{,}6\ \%$ seulement. Le bon prix HT est $15/(1-0{,}40)=25$ €. **Précisez toujours** quelle marge vous annoncez : selon les entreprises et les pays, « taux de marge » et « taux de marque » sont employés l'un pour l'autre.
+> ⚠️ **L'erreur de coefficient.** On veut un taux de marque de 40 % sur un produit acheté 15 \$ HT. Appliquer « +40 % » au coût donne un prix HT de $15\times1{,}4=21$ \$, soit une marque de $6/21\approx28{,}6\ \%$ seulement. Le bon prix HT est $15/(1-0{,}40)=25$ \$. **Précisez toujours** quelle marge vous annoncez : selon les entreprises et les pays, « taux de marge » et « taux de marque » sont employés l'un pour l'autre.
 
 Sur la boutique, calculons le taux de marque de l'année 2025, par catégorie (chiffre d'affaires HT = montant / 1,2 ; coût = quantité × coût d'achat HT).
 
@@ -1276,13 +1276,13 @@ ensemble : 38.0 %
 ```
 
 
-Les taux de marque vont de **35,1 %** (Bien-être) à **39,7 %** (Décoration) ; celui de l'**ensemble** est de **38,0 %** (soit un taux de marge de 61 %), sur un chiffre d'affaires HT de 1 103 970 €. La moyenne **simple** des taux par catégorie (37,5 %) ne coïncide pas avec le taux de l'ensemble : c'est, une fois de plus, la moyenne de ratios qu'il faut pondérer par le chiffre d'affaires. (Cette marge est « brute » : elle ignore les retours remboursés, les frais de livraison, de personnel et de loyer.)
+Les taux de marque vont de **35,1 %** (Bien-être) à **39,7 %** (Décoration) ; celui de l'**ensemble** est de **38,0 %** (soit un taux de marge de 61 %), sur un chiffre d'affaires HT de 1 103 970 \$. La moyenne **simple** des taux par catégorie (37,5 %) ne coïncide pas avec le taux de l'ensemble : c'est, une fois de plus, la moyenne de ratios qu'il faut pondérer par le chiffre d'affaires. (Cette marge est « brute » : elle ignore les retours remboursés, les frais de livraison, de personnel et de loyer.)
 
 ### 1.5.5 Arrondis : où et quand
 
 Les arrondis semblent anodins, jusqu'à ce qu'un total ne tombe pas juste. Deux difficultés.
 
-**La somme des arrondis n'est pas l'arrondi de la somme.** Une commande de trois articles à 1,04 € HT chacun. Si l'on calcule la TVA ligne par ligne, chaque ligne donne $1{,}04\times0{,}20=0{,}208$ €, arrondi à **0,21** €, soit **0,63 €** au total ; si on la calcule sur le total, $3{,}12\times0{,}20=0{,}624$, arrondi à **0,62 €**. Un centime d'écart, qui devient **des milliers d'euros** à l'échelle de millions de lignes. La règle : **arrondissez le plus tard possible** (à l'affichage), conservez les décimales dans les calculs, et quand la règle comptable impose un arrondi par ligne, **écrivez-le dans la documentation**.
+**La somme des arrondis n'est pas l'arrondi de la somme.** Une commande de trois articles à 1,04 \$ HT chacun. Si l'on calcule la TVA ligne par ligne, chaque ligne donne $1{,}04\times0{,}20=0{,}208$ \$, arrondi à **0,21** \$, soit **0,63 \$** au total ; si on la calcule sur le total, $3{,}12\times0{,}20=0{,}624$, arrondi à **0,62 \$**. Un centime d'écart. Sur beaucoup de lignes différentes, les écarts se compensent en grande partie ; mais quand l'arrondi va toujours dans le même sens (un prix très fréquent, par exemple), ils peuvent atteindre **des milliers de dollars** sur quelques millions de lignes. La règle : **arrondissez le plus tard possible** (à l'affichage), conservez les décimales dans les calculs, et quand la règle comptable impose un arrondi par ligne, **écrivez-le dans la documentation**.
 
 **Les outils n'arrondissent pas tous de la même manière.** Excel arrondit les cas « à égalité » (le chiffre 5 exactement) **à l'écart de zéro** (2,5 → 3 ; −2,5 → −3). Python (la fonction `round`) et pandas arrondissent **au pair le plus proche** (2,5 → 2 ; 3,5 → 4), et à cela s'ajoute la représentation binaire des décimaux (2,675 n'est pas exactement représentable). Comparons, avec les formules vérifiées par LibreOffice Calc :
 
@@ -1299,7 +1299,7 @@ Excel, sur la ligne « 0,125 à 2 décimales », renvoie 0,13 (arrondi « commer
 
 > ⚠️ **Deux outils, deux arrondis.** Quand un total Excel et un total Python diffèrent d'un centime, cherchez d'abord **la règle d'arrondi** avant de chercher une erreur de données. Dans un rapport financier, la règle (à l'écart de zéro, au pair, par ligne, sur le total) fait partie de la méthode.
 
-> ✅ **À retenir.** (1) Distinguez **points** et **pour cent**, **part** et **variation** ; retrouvez une base en **divisant**. (2) Les variations se **multiplient** ; le TCAM est la racine $n$-ième du rapport final sur initial ; comparez au **même mois** de l'an passé. (3) Pour recomposer un total, **pondérez** ; CA = unités × CA moyen par unité, et la croissance se décompose en volume et prix-mix. (4) Marque (sur le prix) et marge (sur le coût) ne sont pas interchangeables : précisez laquelle vous annoncez ; passez en HT avant de parler de rentabilité. (5) Arrondissez le plus tard possible et notez la règle.
+> ✅ **À retenir.** (1) Distinguez **points** et **pour cent**, **part** et **variation** ; retrouvez une base en **divisant**. (2) Les variations se **multiplient** ; le TCAM est la racine $n$-ième du rapport final sur initial, moins 1 ; comparez au **même mois** de l'an passé. (3) Pour recomposer un total, **pondérez** ; CA = unités × CA moyen par unité, et la croissance se décompose en volume et prix-mix. (4) Marque (sur le prix) et marge (sur le coût) ne sont pas interchangeables : précisez laquelle vous annoncez ; passez en HT avant de parler de rentabilité. (5) Arrondissez le plus tard possible et notez la règle.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.8, exercices 1.13 et 1.14.
 
@@ -1320,15 +1320,15 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les données de la 
 
 | Question | Résultat mesuré | Ce qu'il faut en retenir |
 |---|---|---|
-| Panier moyen et panier médian | 100,4 € et 79,8 € | 61 % des commandes sont sous la moyenne : annoncer les deux |
-| Dispersion des paniers | écart-type 81 €, CV 0,80 ; asymétrie 1,85 | la moyenne seule est un mauvais portrait |
+| Panier moyen et panier médian | 100,4 \$ et 79,8 \$ | 61 % des commandes sont sous la moyenne : annoncer les deux |
+| Dispersion des paniers | écart-type 81 \$, CV 0,80 ; asymétrie 1,85 | la moyenne seule est un mauvais portrait |
 | Taux de retour : moyenne des canaux ou taux global | 6,24 % contre 5,96 % | repartir des totaux |
 | L'âge des clients et la règle 68-95-99,7 | 66 %, 97 %, 99,8 % | l'âge est à peu près normal ; les paniers ne le sont pas |
-| Erreur type de la moyenne de 100 paniers | 8,1 € (formule : 8,2 €) | quadrupler $n$ divise l'erreur par 2 |
+| Erreur type de la moyenne de 100 paniers | 8,1 \$ (formule : 8,2 \$) | quadrupler $n$ divise l'erreur par 2 |
 | Intervalle à 95 % : couverture réelle | 94,2 % des 1 000 intervalles contiennent la vérité | « 95 % » décrit la méthode |
 | Commandes par client : tirer des clients ou des commandes | 6,1 contre 15,9 (vérité : 6,1) | un biais de sélection ne se corrige pas par la taille |
 | Corrélation dépense publicitaire – chiffre d'affaires | 0,42 au total, 0,05 à mois égal | la saison est un facteur de confusion |
-| Effet de la dépense publicitaire (par 1 000 € par semaine) | +32 % naïf, +0,7 % ajusté (vérité +1,5 %) | l'effet est trop petit pour être mesuré avec ces données |
+| Effet de la dépense publicitaire (par 1 000 \$ par semaine) | +32 % naïf, +0,7 % ajusté (vérité +1,5 %) | l'effet est trop petit pour être mesuré avec ces données |
 | Effet de la promotion sur les commandes | +8 % naïf, +19 % ajusté (vérité +18 %) | ajuster sur le calendrier retrouve la vérité |
 | Croissance du chiffre d'affaires 2023-2025 | TCAM 7,85 % par an ; en 2025, 67 % portée par le volume | décomposer prix et volume |
 
@@ -1362,7 +1362,7 @@ La seconde phrase compte autant que la première. Un tableur est un outil extrao
 > - **Les formules sont vérifiées**, mais avec **LibreOffice Calc**, un tableur libre qui lit les fichiers Excel (`.xlsx`) et calcule les mêmes fonctions. Chaque résultat chiffré du chapitre a été calculé ainsi, puis **recoupé par un second outil** (pandas ou SQL). LibreOffice et Excel peuvent différer sur des fonctions récentes ou des détails d'affichage : les cas connus sont signalés.
 > - **Les formules sont écrites comme dans l'Excel en français** (`SOMME.SI.ENS`, séparateur `;`, virgule décimale). Un tableau de correspondance avec les noms anglais figure en section 2.1.10.
 > - **Les « copies d'écran » sont des maquettes dessinées** avec un programme de dessin : elles montrent ce que vous verrez à l'écran, avec des valeurs réellement calculées, mais ce **ne sont pas des captures d'Excel**. Les menus, les libellés et les icônes varient selon la **version** d'Excel et la **langue** : traitez nos descriptions de menus comme des repères, **à vérifier** sur votre poste.
-> - **Ce qui n'a pas pu être exécuté** : les tableaux croisés dynamiques réels, Power Query, Power Pivot et le langage DAX, VBA, Office Scripts, Google Sheets et Looker Studio. Ces blocs sont signalés « non exécuté » ; quand c'est possible, le même résultat est **recalculé en pandas ou en SQL** pour que vous puissiez vérifier ce que l'outil devrait donner.
+> - **Ce qui n'a pas pu être exécuté** : les tableaux croisés dynamiques réels, Power Query, Power Pivot et le langage DAX, VBA, Office Scripts, Google Sheets et Data Studio (anciennement Looker Studio). Ces blocs sont signalés « non exécuté » ; quand c'est possible, le même résultat est **recalculé en pandas ou en SQL** pour que vous puissiez vérifier ce que l'outil devrait donner.
 
 ## Le chemin de ce chapitre
 
@@ -1373,7 +1373,7 @@ La seconde phrase compte autant que la première. Un tableur est un outil extrao
 | 2.3 | Comment importer et nettoyer un export désordonné ? | Power Query : des étapes enregistrées et rejouables |
 | 2.4 | Comment ne pas se tromper ? | Structure, données propres, contrôles, erreurs célèbres |
 | ➕ 2.5 | Que fait Excel au-delà du tableur ? | Modèle de données, DAX, macros, et quand passer à SQL ou Python |
-| ➕ 2.6 | Et dans le nuage ? | Google Sheets, Looker Studio, équivalences |
+| ➕ 2.6 | Et dans le nuage ? | Google Sheets, Data Studio, équivalences |
 
 ## Les données du chapitre
 
@@ -1384,7 +1384,7 @@ La seconde phrase compte autant que la première. Un tableur est un outil extrao
 - Les autres fichiers du volume (`commandes.csv`, `boutique.db`…) servent dans les chapitres suivants ; nous les utilisons ici pour **recouper** les résultats.
 
 
-Le classeur de la gérante compte **29 827 lignes** de ventes, réparties en 12 946 commandes passées par 3 875 clients, du 1ᵉʳ janvier au 31 décembre 2025, pour un montant total de **1 324 763,72 €**. La figure suivante montre ce que la gérante voit en ouvrant la feuille `Lignes`.
+Le classeur de la gérante compte **29 827 lignes** de ventes, réparties en 12 946 commandes passées par 3 875 clients, du 1ᵉʳ janvier au 31 décembre 2025, pour un montant total de **1 324 763,72 \$**. La figure suivante montre ce que la gérante voit en ouvrant la feuille `Lignes`.
 
 
 ![La feuille `Lignes` de `ventes_2025.xlsx` : une ligne par article vendu, une colonne par caractéristique (les colonnes D, G, K et L sont masquées pour que la figure reste lisible). Maquette dessinée avec matplotlib, pas une capture d'Excel.](figures/ch02-classeur.png)
@@ -1403,16 +1403,16 @@ Une formule Excel est un **petit programme** que l'on écrit dans une cellule : 
 
 Un **classeur** (le fichier `.xlsx`) contient des **feuilles** ; une feuille est une grille de **cellules** repérées par une lettre (la colonne) et un numéro (la ligne) : `M2` est la cellule de la colonne M, ligne 2. Une **plage** désigne un rectangle de cellules : `M2:M29828` est la colonne des montants, de la ligne 2 à la ligne 29828. Pour parler d'une cellule d'une autre feuille, on préfixe : `Lignes!M2`.
 
-Une cellule contient soit une **valeur** (un nombre, un texte, une date), soit une **formule**. Pour calculer le montant d'une ligne de vente, la formule est `=J2*K2*(1-L2/100)` : le prix unitaire, multiplié par la quantité, multiplié par un moins la remise exprimée en pourcentage. Excel applique les règles de priorité de l'arithmétique : d'abord les parenthèses, puis les pourcentages et les puissances, puis les multiplications et divisions, puis les additions et soustractions, puis la concaténation de texte (`&`), enfin les comparaisons (`=`, `<>`, `<`, `>=`…). **Dans le doute, mettez des parenthèses** : elles ne coûtent rien et se lisent mieux.
+Une cellule contient soit une **valeur** (un nombre, un texte, une date), soit une **formule**. Pour calculer le montant d'une ligne de vente, la formule est `=J2*K2*(1-L2/100)` : la quantité, multipliée par le prix unitaire, multipliée par un moins la remise exprimée en pourcentage. Excel applique les règles de priorité de l'arithmétique : d'abord les parenthèses, puis les pourcentages et les puissances, puis les multiplications et divisions, puis les additions et soustractions, puis la concaténation de texte (`&`), enfin les comparaisons (`=`, `<>`, `<`, `>=`…). Une surprise : le signe moins placé devant un nombre passe avant la puissance, donc `=-2^2` vaut 4, et non −4. **Dans le doute, mettez des parenthèses** : elles ne coûtent rien et se lisent mieux.
 
 Quand vous modifiez une cellule, Excel **recalcule** toutes les formules qui en dépendent (le mode par défaut est le calcul automatique ; la touche `F9` force un recalcul en mode manuel). C'est ce qui fait la force du tableur, et c'est aussi ce qui le rend dangereux : un changement oublié se propage sans bruit.
 
-Faisons le calcul sur toute l'année. Si l'on recalcule chaque ligne par `prix × quantité × (1 − remise)` puis que l'on additionne, on trouve un total **légèrement différent** de la somme de la colonne `montant` :
+Faisons le calcul sur toute l'année. Si l'on recalcule chaque ligne par `quantité × prix × (1 − remise)` puis que l'on additionne, on trouve un total **légèrement différent** de la somme de la colonne `montant` :
 
 ```text
 =SOMME(Lignes!M2:M29828)  →  1 324 763,7200
 =SOMMEPROD(Lignes!J2:J29828;Lignes!K2:K29828;1-Lignes!L2:L29828/100)  →  1 324 763,6395
-écart : 0,0805 € sur 29 827 lignes
+écart : 0,0805 $ sur 29 827 lignes
 ```
 
 L'écart est de **8 centimes** pour 29 827 lignes : la colonne `montant` est arrondie au centime **ligne par ligne** (c'est ce que fait une caisse), alors que le recalcul additionne des produits non arrondis. Ce n'est pas une erreur, mais c'est la première leçon de rigueur : **une somme de valeurs arrondies n'est pas l'arrondi de la somme**. Nous retrouverons ce phénomène en section 2.4.5.
@@ -1454,7 +1454,7 @@ Le **tableau structuré** (*Insertion → Tableau*, ou `Ctrl+T`) transforme la p
 trois écritures, un même total : True
 ```
 
-Les trois écritures donnent le même total, **1 324 763,72 €**. La différence est ailleurs : elle apparaît le jour où le classeur change. Les tableaux structurés sont la première des bonnes pratiques de la section 2.4.
+Les trois écritures donnent le même total, **1 324 763,72 \$**. La différence est ailleurs : elle apparaît le jour où le classeur change. Les tableaux structurés sont la première des bonnes pratiques de la section 2.4.
 
 ### 2.1.4 Agréger sous conditions : SOMME.SI.ENS, NB.SI.ENS, MOYENNE.SI.ENS
 
@@ -1462,7 +1462,7 @@ La plupart des questions d'un analyste commencent par « combien … **pour** �
 
 | Question | Fonction | Syntaxe |
 |---|---|---|
-| Combien d'euros ? | `SOMME.SI.ENS` | `(plage_à_sommer ; plage_critère1 ; critère1 ; …)` |
+| Combien de dollars ? | `SOMME.SI.ENS` | `(plage_à_sommer ; plage_critère1 ; critère1 ; …)` |
 | Combien de lignes ? | `NB.SI.ENS` | `(plage_critère1 ; critère1 ; …)` |
 | Quelle moyenne ? | `MOYENNE.SI.ENS` | `(plage_à_moyenner ; plage_critère1 ; critère1 ; …)` |
 
@@ -1478,20 +1478,22 @@ Voici les réponses à quelques questions de la gérante, calculées par LibreOf
 =SOMME.SI.ENS(Lignes!M2:M29828;Lignes!E2:E29828;"Réseaux")  →  146 074,36
 =NB.SI.ENS(Lignes!L2:L29828;">0")  →  4 606
 =MOYENNE.SI.ENS(Lignes!M2:M29828;Lignes!I2:I29828;"Jardin")  →  65,63
-=SOMME.SI.ENS(Lignes!M2:M29828;Lignes!I2:I29828;"Jardin";Lignes!C2:C29828;">="&DATE(2025;3;1);Lignes!C2:C29828;"<"&DATE(2025;4;1))  →  14 788,58
+=SOMME.SI.ENS(Lignes!M2:M29828;Lignes!I2:I29828;"Jardin";Lignes!C2:C29828;
+      ">="&DATE(2025;3;1);Lignes!C2:C29828;"<"&DATE(2025;4;1))  →  14 788,58
 =SOMME.SI(Lignes!H2:H29828;"Bougie*";Lignes!M2:M29828)  →  36 833,11
-=NB.SI.ENS(Lignes!E2:E29828;"Site";Lignes!I2:I29828;"Décoration";Lignes!C2:C29828;">="&DATE(2025;11;1))  →  971
+=NB.SI.ENS(Lignes!E2:E29828;"Site";Lignes!I2:I29828;"Décoration";Lignes!C2:C29828;
+      ">="&DATE(2025;11;1))  →  971
 =NB.SI.ENS(Lignes!M2:M29828;">=100")  →  2 482
 ```
 
-Lisons-les : le canal **Site** a rapporté 617 715,45 €, la **Boutique** 560 973,91 € et les **Réseaux** 146 074,36 € (ces trois montants s'additionnent bien en 1 324 763,72 € : c'est le premier **contrôle de cohérence** à toujours faire). Sur 29 827 lignes, 4 606 portent une remise ; une ligne de la catégorie Jardin pèse en moyenne 65,63 € ; les ventes de Jardin de mars 2025 valent 14 788,58 € ; les produits dont le nom commence par « Bougie » 36 833,11 € ; le Site a vendu 971 articles de décoration depuis le 1ᵉʳ novembre ; et 2 482 lignes valent 100 € ou plus.
+Lisons-les : le canal **Site** a rapporté 617 715,45 \$, la **Boutique** 560 973,91 \$ et les **Réseaux** 146 074,36 \$ (ces trois montants s'additionnent bien en 1 324 763,72 \$ : c'est le premier **contrôle de cohérence** à toujours faire). Sur 29 827 lignes, 4 606 portent une remise ; une ligne de la catégorie Jardin pèse en moyenne 65,63 \$ ; les ventes de Jardin de mars 2025 valent 14 788,58 \$ ; les produits dont le nom commence par « Bougie » 36 833,11 \$ ; le Site a vendu 971 lignes d'articles de décoration depuis le 1ᵉʳ novembre ; et 2 482 lignes valent 100 \$ ou plus.
 
 Chacun de ces chiffres a été recoupé par pandas (`groupby`, `sum`, `mean`) : les écarts maximaux sont nuls au centime près. C'est l'habitude à prendre : **un chiffre obtenu par deux chemins indépendants est un chiffre auquel on peut se fier**.
 
 #### Les pièges de l'agrégation conditionnelle
 
 - **Les plages doivent avoir exactement la même taille.** Si l'on écrit `=SOMME.SI.ENS(M2:M29828 ; E2:E29818 ; "Site")` (dix lignes de moins pour le critère), Excel renvoie `#VALEUR!` : ici, LibreOffice l'a confirmé (`#VALEUR!`). C'est un bon signe : l'erreur est **visible**.
-- **Une plage trop courte, au contraire, ne dit rien.** `=SOMME(M2:M29028)` oublie les 800 dernières lignes et renvoie 1 291 124,89 € au lieu de 1 324 763,72 € : **33 638,83 € disparus** sans le moindre message. C'est l'erreur la plus courante des classeurs réels, et la raison pour laquelle on préfère les tableaux structurés.
+- **Une plage trop courte, au contraire, ne dit rien.** `=SOMME(M2:M29028)` oublie les 800 dernières lignes et renvoie 1 291 124,89 \$ au lieu de 1 324 763,72 \$ : **33 638,83 \$ disparus** sans le moindre message. C'est l'erreur la plus courante des classeurs réels, et la raison pour laquelle on préfère les tableaux structurés.
 - **Les critères sont sensibles aux détails** : `"Site"` ne trouve pas `"site "` (avec une espace à la fin). Nous verrons comment nettoyer en 2.1.7.
 - **Les dates doivent être de vraies dates** : une date stockée comme du texte (`"03/11/2025"`) n'est pas comparée comme une date (2.1.8).
 
@@ -1499,7 +1501,7 @@ Chacun de ces chiffres a été recoupé par pandas (`groupby`, `sum`, `mean`) : 
 
 ### 2.1.5 Décider : SI, SI.CONDITIONS, ET, OU, SIERREUR
 
-La fonction `SI(test ; valeur_si_vrai ; valeur_si_faux)` renvoie une valeur ou une autre selon un test. Pour ranger un panier dans une taille — « petit » en dessous de 40 €, « moyen » de 40 à 100 €, « gros » à partir de 100 € — on imbrique deux `SI` :
+La fonction `SI(test ; valeur_si_vrai ; valeur_si_faux)` renvoie une valeur ou une autre selon un test. Pour ranger un panier dans une taille — « petit » en dessous de 40 \$, « moyen » de 40 à 100 \$, « gros » à partir de 100 \$ — on imbrique deux `SI` :
 
 ```text
 =SI(A2>=100 ; "gros" ; SI(A2>=40 ; "moyen" ; "petit"))
@@ -1508,11 +1510,11 @@ La fonction `SI(test ; valeur_si_vrai ; valeur_si_faux)` renvoie une valeur ou u
 La fonction `SI.CONDITIONS` (Excel 2019 et suivants, **à vérifier** selon votre version) évite l'imbrication : `=SI.CONDITIONS(A2>=100 ; "gros" ; A2>=40 ; "moyen" ; VRAI ; "petit")`. Le dernier couple `VRAI ; "petit"` joue le rôle de la valeur par défaut : sans lui, un montant qui ne remplit aucune condition produit `#N/A`.
 
 ```text
-panier de 12 €     → petit
-panier de 45 €     → moyen
-panier de 99,90 €  → moyen
-panier de 150 €    → gros
-SI.CONDITIONS sur 99,90 € → moyen | ET(99,90 ≥ 40 ; 99,90 < 100) → VRAI | OU(12 ≥ 100 ; 150 ≥ 100) → VRAI
+panier de 12 $     → petit
+panier de 45 $     → moyen
+panier de 99,90 $  → moyen
+panier de 150 $    → gros
+SI.CONDITIONS sur 99,90 $ → moyen | ET(99,90 ≥ 40 ; 99,90 < 100) → VRAI | OU(12 ≥ 100 ; 150 ≥ 100) → VRAI
 ```
 
 Les fonctions `ET(…)`, `OU(…)` et `NON(…)` combinent des tests : elles renvoient `VRAI` ou `FAUX`, et se placent à l'intérieur d'un `SI`. L'erreur classique est d'écrire `=SI(40<=A2<100 ; …)`, qui n'est **pas** un test d'intervalle en Excel : il faut `=SI(ET(A2>=40 ; A2<100) ; …)`.
@@ -1523,7 +1525,7 @@ Les fonctions `ET(…)`, `OU(…)` et `NON(…)` combinent des tests : elles ren
 
 ### 2.1.6 Chercher : RECHERCHEV, INDEX+EQUIV, RECHERCHEX
 
-Presque toutes les analyses croisent deux tables : ici, les lignes de vente ne contiennent que l'identifiant du produit, et le prix d'achat est dans la feuille `Produits`. Retrouver une information d'une table à partir d'une clé s'appelle une **recherche** (en base de données, une **jointure**, chapitre 3).
+Presque toutes les analyses croisent deux tables : ici, les lignes de vente contiennent l'identifiant et le nom du produit, mais son coût d'achat est dans la feuille `Produits`. Retrouver une information d'une table à partir d'une clé s'appelle une **recherche** (en base de données, une **jointure**, chapitre 3).
 
 **`RECHERCHEV(clé ; table ; n° de colonne ; FAUX)`** cherche la clé dans la **première colonne** de la table et renvoie la valeur de la colonne numéro n. Son quatrième argument est le piège principal : `FAUX` (ou 0) demande la correspondance **exacte** ; `VRAI` (ou omis !) demande la correspondance **approchée**, qui suppose la première colonne **triée** et renvoie la plus grande valeur inférieure ou égale à la clé.
 
@@ -1559,7 +1561,7 @@ La dernière ligne illustre la recherche « à l'envers » : retrouver l'identif
 catalogue : 120 produits, 60 noms distincts, 120 produits dont le nom est partagé
 ```
 
-Le catalogue compte **120 produits mais seulement 60 noms distincts** : chaque nom est porté par deux produits (de prix différents). Une recherche par nom renvoie donc l'un des deux, silencieusement. Une **clé de recherche doit être unique** : ici l'identifiant du produit. Nous retrouverons cette anomalie, avec ses conséquences sur une jointure, en section 2.3.5.
+Le catalogue compte **120 produits mais seulement 60 noms distincts** : chaque nom est porté par deux produits (presque toujours de prix différents). Une recherche par nom renvoie donc l'un des deux, silencieusement. Une **clé de recherche doit être unique** : ici l'identifiant du produit. Nous retrouverons cette anomalie, avec ses conséquences sur une jointure, en section 2.3.5.
 
 #### Enrichir les lignes : le coût d'achat et la marge
 
@@ -1569,11 +1571,11 @@ Ajoutons à chaque ligne de vente le **coût d'achat unitaire** du produit, par 
 ![Une colonne ajoutée par recherche : le coût d'achat unitaire de chaque ligne, retrouvé dans la feuille `Produits` à partir de l'identifiant du produit. Extrait : seules quelques colonnes de la feuille sont affichées. Maquette dessinée avec matplotlib, valeurs issues du classeur.](figures/ch02-recherche.png)
 
 ```text
-marge de l'année : 639 810,88 € (CA 1 324 763,72 €)
-dont catégorie Jardin : 171 875,43 €
+marge de l'année : 639 810,88 $ (CA 1 324 763,72 $)
+dont catégorie Jardin : 171 875,43 $
 ```
 
-La **marge de 2025** s'élève à **639 810,88 €**, dont **171 875,43 €** pour la seule catégorie Jardin ; les deux chiffres sont recoupés par pandas (fusion des tables, puis somme). La marge est ici calculée sur le prix de vente tel quel : nous ignorons la TVA, simplification que nous reprendrons en section 2.2.4.
+La **marge de 2025** s'élève à **639 810,88 \$**, dont **171 875,43 \$** pour la seule catégorie Jardin ; les deux chiffres sont recoupés par pandas (fusion des tables, puis somme). La marge est ici calculée sur le prix de vente tel quel, TVA comprise : cette simplification, qui surestime la marge, est conservée dans tout le chapitre (la section 1.5 montre le calcul hors taxe).
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.3, exercices 2.3 et 2.4.
 
@@ -1589,7 +1591,7 @@ Les données réelles sont sales : espaces en trop, majuscules incohérentes, no
 | Mesurer, repérer | `NBCAR`, `TROUVE`, `CHERCHE` | `TROUVE("-" ; F2)` |
 | Remplacer | `SUBSTITUE` | `SUBSTITUE(E2 ; "," ; ".")` |
 | Assembler | `CONCAT`, `JOINDRE.TEXTE`, opérateur `&` | `CONCAT(A2 ; "-" ; D2)` |
-| Convertir en nombre | `CNUM` | `CNUM(E2)` |
+| Convertir en nombre | `CNUM`, `VALEURNOMBRE` | `CNUM(E2)` |
 
 ```text
 =NOMPROPRE(SUPPRESPACE(Texte!B2))  →  Boîte Rustique
@@ -1598,14 +1600,15 @@ Les données réelles sont sales : espaces en trop, majuscules incohérentes, no
 =NBCAR(Texte!B2)  →  17
 =STXT(Texte!C2;1;3)  →  abc
 =CONCAT(Texte!A2;"-";Texte!D2)  →  T33133-77
-=JOINDRE.TEXTE(" | ";VRAI;SUPPRESPACE(Texte!B2);SUPPRESPACE(Texte!B3);SUPPRESPACE(Texte!B4))  →  bOÎTE rustique | moule MAT | Plaid NORDIQUE
+=JOINDRE.TEXTE(" | ";VRAI;SUPPRESPACE(Texte!B2);SUPPRESPACE(Texte!B3);
+      SUPPRESPACE(Texte!B4))  →  bOÎTE rustique | moule MAT | Plaid NORDIQUE
 =TROUVE("-";Texte!F2)  →  2
 =CNUM(Texte!E2)  →  12,50
 ```
 
-L'exemple le plus courant est le **numéro de ticket** de l'export de caisse : `T33133`, un code qui commence par une lettre. Pour obtenir le numéro seul, on enlève le premier caractère et on convertit : `=CNUM(DROITE(A2 ; NBCAR(A2)-1))` donne 33 133. De même, le nom d'article ` bOÎTE rustique  ` devient `Boîte Rustique` avec `NOMPROPRE(SUPPRESPACE(…))` : l'espace en tête et les doubles espaces disparaissent, et la casse est homogène. `TROUVE` est sensible à la casse et renvoie `#VALEUR!` si le texte n'existe pas ; `CHERCHE` ne l'est pas et accepte des jokers.
+L'exemple le plus courant est le **numéro de ticket** de l'export de caisse : `T33133`, un code qui commence par une lettre. Pour obtenir le numéro seul, on enlève le premier caractère et on convertit : `=CNUM(DROITE(A2 ; NBCAR(A2)-1))` donne 33 133. De même, le nom d'article ` bOÎTE rustique  ` devient `Boîte Rustique` avec `NOMPROPRE(SUPPRESPACE(…))` : les espaces en tête et en fin disparaissent (comme le feraient des espaces doubles entre deux mots), et la casse est homogène. `TROUVE` est sensible à la casse et renvoie `#VALEUR!` si le texte n'existe pas ; `CHERCHE` ne l'est pas et accepte des jokers.
 
-⚠️ **Piège.** `SUPPRESPACE` ne supprime pas l'**espace insécable** (code 160) que l'on obtient en copiant des données depuis une page web ou un PDF. Il faut alors `SUBSTITUE(A2 ; CAR(160) ; " ")` avant. Les décimales posent un autre piège : `"12,5"` est un nombre en Excel français, mais un texte qui **ne se convertit pas** en Excel anglais, où le séparateur décimal est le point. Quand vous échangez des fichiers entre langues, **testez**.
+⚠️ **Piège.** `SUPPRESPACE` ne supprime pas l'**espace insécable** (code 160) que l'on obtient en copiant des données depuis une page web ou un PDF. Il faut alors `SUBSTITUE(A2 ; CAR(160) ; " ")` avant. Les décimales posent un autre piège : `"12,5"` est un nombre en Excel français, mais un texte qui **ne se convertit pas** en Excel anglais, où le séparateur décimal est le point. `VALEURNOMBRE(E2 ; "," ; " ")` règle le problème : on lui indique le séparateur décimal et celui des milliers, et elle donne 12,5 quels que soient les réglages du poste. Quand vous échangez des fichiers entre langues, **testez**.
 
 ### 2.1.8 Manipuler des dates
 
@@ -1621,7 +1624,7 @@ Pour Excel, une date est un **numéro de série** : le nombre de jours écoulés
 | Décaler de n mois | `MOIS.DECALER(date ; n)` | `MOIS.DECALER(31/01/2025 ; 1)` = 28/02/2025 |
 | Jour de la semaine | `JOURSEM(date ; 2)` | lundi = 1 |
 | Écart | `DATEDIF(début ; fin ; "M")` | mois entiers écoulés |
-| Jours ouvrés | `NB.JOURS.OUVRES(début ; fin)` | exclut samedis et dimanches |
+| Jours ouvrés | `NB.JOURS.OUVRES(début ; fin ; fériés)` | exclut samedis et dimanches, et les jours fériés seulement si on les liste |
 | Afficher | `TEXTE(date ; "mmmm")` | « mars » |
 
 ```text
@@ -1638,11 +1641,11 @@ Pour Excel, une date est un **numéro de série** : le nombre de jours écoulés
 
 Les résultats sont des numéros de série, que l'on met en forme de date pour les lire (`FIN.MOIS` donne 45 716, c'est-à-dire le 28 février 2025) ; le 3 novembre 2025 est un **lundi** (`JOURSEM(…;2)` renvoie 1), il y a **9 mois entiers** et **292 jours** entre le 15 janvier et le 3 novembre, et la semaine du 3 au 9 novembre compte **5 jours ouvrés**. Les numéros de série sont recoupés par pandas (écart de dates).
 
-`DATEDIF` est une fonction **non documentée dans l'aide** d'Excel mais qui fonctionne ; évitez son argument `"MD"`, dont les résultats sont réputés incohérents.
+`DATEDIF` est héritée d'un ancien tableur : Excel ne la propose pas pendant la saisie, et l'aide de Microsoft avertit qu'elle peut se tromper dans certains cas. Évitez en particulier son argument `"MD"`, dont les résultats ne sont pas fiables.
 
 #### Dates en texte : le piège du format régional
 
-Quand un export écrit les dates comme `03/11/2025`, Excel les reconnaît comme des dates **si** le format correspond à la langue du poste : en français, jour/mois/année ; en anglais américain, mois/jour/année. La chaîne `11/03/2025` est donc le **11 mars** dans un Excel français et le **3 novembre** dans un Excel américain. Si Excel ne la reconnaît pas, elle reste du **texte** : une `SOMME` de ces cellules vaut 0, mais `DATEVALUE` les convertit.
+Quand un export écrit les dates comme `03/11/2025`, Excel les reconnaît comme des dates **si** le format correspond à la langue du poste : en français, jour/mois/année ; en anglais américain, mois/jour/année. La chaîne `11/03/2025` est donc le **11 mars** dans un Excel français et le **3 novembre** dans un Excel américain. Pire, `13/11/2025` ne peut pas être une date américaine (il n'y a pas de mois 13) : elle y reste du texte, et la même colonne mélange alors des dates fausses et du texte. Si Excel ne reconnaît pas une date, elle reste du **texte** : une `SOMME` de ces cellules vaut 0, mais `DATEVALUE` les convertit.
 
 ```text
 somme de deux dates stockées en texte : 0
@@ -1658,7 +1661,7 @@ Notre classeur est en français : `11/03/2025` donne 45 727, le 11 mars. **Véri
 
 ### 2.1.9 Les formules à résultats multiples : FILTRE, TRIER, UNIQUE, LET
 
-Dans Excel 2021 et Microsoft 365, certaines fonctions renvoient **plusieurs valeurs** qui « débordent » (*spill*) dans les cellules voisines : `UNIQUE(plage)` liste les valeurs distinctes, `TRIER(plage)` les range, `FILTRE(plage ; condition)` extrait les lignes qui vérifient une condition, `SEQUENCE(n)` génère une suite de nombres. Avant ces fonctions, il fallait des astuces (formules matricielles, `Ctrl+Maj+Entrée`).
+Dans Excel 2021 et Microsoft 365, certaines fonctions renvoient **plusieurs valeurs** qui « débordent » (*spill*) dans les cellules voisines : `UNIQUE(plage)` liste les valeurs distinctes, `TRIER(plage)` les range, `FILTRE(plage ; condition)` extrait les lignes qui vérifient une condition, `SEQUENCE(n)` génère une suite de nombres. Avant ces fonctions, il fallait des astuces (formules matricielles, `Ctrl+Maj+Entrée`). Microsoft 365 propose aussi les fonctions que l'Excel anglais nomme `GROUPBY` et `PIVOTBY`, qui construisent tout un tableau de synthèse en une formule ; la section suivante le fait avec un tableau croisé dynamique, présent dans toutes les versions.
 
 La fonction `LET` donne un **nom** à un résultat intermédiaire à l'intérieur d'une formule, ce qui la rend lisible et évite de recalculer deux fois la même chose : `=LET(somme ; SOMME(Montant) ; nb ; NBVAL(A:A)-1 ; somme/nb)` calcule le montant moyen par ligne.
 
@@ -1668,7 +1671,7 @@ La fonction `LET` donne un **nom** à un résultat intermédiaire à l'intérieu
 =LET(a;SOMME(Lignes!M2:M29828);b;NBVAL(Lignes!A2:A29828);ARRONDI(a/b;2))  →  44,41
 ```
 
-Les résultats scalaires ont été vérifiés : il y a **6 catégories** distinctes, le total des lignes du **Site** est de 617 715,45 € (le même que `SOMME.SI.ENS`, trouvé par un autre chemin), et le **montant moyen d'une ligne** est de **44,41 €**. En revanche, **le débordement lui-même** (la liste affichée sur plusieurs cellules) n'est pas vérifiable avec notre outil : nous l'avons recoupé par pandas (`unique`, `sort_values`, filtre booléen), qui donne les mêmes lignes. Ces fonctions sont absentes des versions anciennes d'Excel : un classeur qui les utilise **ne se recalcule pas** chez un collègue qui en possède une (⚠️ à vérifier avant de partager).
+Les résultats scalaires ont été vérifiés : il y a **6 catégories** distinctes, le total des lignes du **Site** est de 617 715,45 \$ (le même que `SOMME.SI.ENS`, trouvé par un autre chemin), et le **montant moyen d'une ligne** est de **44,41 \$**. En revanche, **le débordement lui-même** (la liste affichée sur plusieurs cellules) n'est pas vérifiable avec notre outil : nous l'avons recoupé par pandas (`unique`, `sort_values`, filtre booléen), qui donne les mêmes lignes. Ces fonctions sont absentes des versions anciennes d'Excel : un classeur qui les utilise **ne se recalcule pas** chez un collègue qui en possède une (⚠️ à vérifier avant de partager).
 
 ### 2.1.10 Les erreurs, et la correspondance anglais–français
 
@@ -1720,7 +1723,7 @@ Un fichier `.xlsx` stocke les **noms anglais** des fonctions et le séparateur `
 > - `RECHERCHEV` : toujours `FAUX` pour l'exacte ; elle regarde à droite et casse si l'on insère une colonne ; préférez `INDEX+EQUIV` ou `RECHERCHEX`.
 > - `SIERREUR` masque **toutes** les erreurs : utilisez-la avec parcimonie.
 > - Une date est un **numéro de série** ; vérifiez le format jour/mois après un import.
-> - **Chaque chiffre important se recoupe par un second chemin** (ici pandas) : sur le classeur, 29 827 lignes, 1 324 763,72 €, un écart nul sur toutes les formules vérifiées.
+> - **Chaque chiffre important se recoupe par un second chemin** (ici pandas) : sur le classeur, 29 827 lignes, 1 324 763,72 \$, un écart nul sur toutes les formules vérifiées.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.2 à 2.4, exercices 2.1 à 2.5.
 
@@ -1739,7 +1742,7 @@ Un tableau croisé dynamique prend une **table de données** (une ligne par obse
 - **Lignes** : les champs dont chaque valeur distincte devient une ligne du tableau (par exemple `categorie`) ;
 - **Colonnes** : les champs dont chaque valeur distincte devient une colonne (par exemple `canal`) ;
 - **Valeurs** : le champ que l'on agrège (par exemple `montant`) et la **manière** de l'agréger : somme, nombre, moyenne, minimum, maximum… ;
-- **Filtres** : des champs qui restreignent les lignes prises en compte (par exemple `annee`), sans apparaître dans le tableau.
+- **Filtres** : des champs qui restreignent les lignes prises en compte (par exemple `code_promo`), sans apparaître dans le tableau.
 
 Pour chaque combinaison (ligne, colonne), le TCD prend les lignes de la table qui ont ces valeurs et leur applique l'agrégation. C'est exactement l'opération que `SOMME.SI.ENS` fait cellule par cellule ; le TCD la fait **pour toutes les cellules à la fois**.
 
@@ -1794,11 +1797,11 @@ Total       560973.91  146074.36  617715.45  1324763.72
 La question qui compte : **peut-on se fier à ce tableau ?** Recoupons-le avec 18 formules `SOMME.SI.ENS` (une par case), calculées par LibreOffice :
 
 ```text
-18 cases SOMME.SI.ENS contre le tableau croisé : écart maximal 0.0 €
+18 cases SOMME.SI.ENS contre le tableau croisé : écart maximal 0.0 $
 somme des 18 cases : 1 324 763,72 | total de la source : 1 324 763,72
 ```
 
-Les 18 cases sont identiques au centime près, et leur somme retombe sur le total de la source, **1 324 763,72 €**. La lecture est immédiate : le Jardin est la première catégorie (353 954,64 €), devant la Maison (304 614,00 €) et la Décoration (258 742,33 €) ; le Site pèse 617 715,45 €, devant la Boutique (560 973,91 €).
+Les 18 cases sont identiques au centime près, et leur somme retombe sur le total de la source, **1 324 763,72 \$**. La lecture est immédiate : le Jardin est la première catégorie (353 954,64 \$), devant la Maison (304 614,00 \$) et la Décoration (258 742,33 \$) ; le Site pèse 617 715,45 \$, devant la Boutique (560 973,91 \$).
 
 
 ![Le tableau croisé dynamique attendu : catégories en lignes, canaux en colonnes, somme du montant, totaux généraux. Maquette dessinée avec matplotlib à partir de valeurs calculées (pas une capture d'Excel).](figures/ch02-tcd.png)
@@ -1811,7 +1814,7 @@ La gérante voulait un tableau **par mois**. Mettre `date_commande` en lignes pr
 
 ```python
 mp = L.assign(mois=L["date_commande"].dt.to_period("M")).pivot_table(index="mois", columns="categorie", values="montant", aggfunc="sum", margins=True, margins_name="Total")
-print(mp.round(0).astype(int).iloc[[0, 1, 5, 6, 11, 12]].to_string())
+print(mp.round(0).astype(int).iloc[[0, 1, 5, 6, 10, 11, 12]].to_string())
 ```
 <!--sortie-->
 ```text
@@ -1821,18 +1824,19 @@ mois
 2025-02         7990    15519       16774    7649   20964       3746    72642
 2025-06         6972    14775       13858   48204   19339       3782   106930
 2025-07         6597    13837       13555   56711   17619       2902   111221
+2025-11        15088    30688       27247   25807   38046       7016   143892
 2025-12        17997    33689       60891   18763   44688       7817   183845
 Total         117511   233313      258742  353955  304614      56629  1324764
 ```
 
-On lit trois histoires dans ce tableau. La catégorie **Jardin** est saisonnière : 7 455 € en janvier, 56 711 € en juillet, puis 18 763 € en décembre. La **Décoration** a un pic en décembre (60 891 €, plus du double de novembre, 27 247 €). Et le **total** culmine en décembre à 183 845 €, soit plus du double de février (72 642 €).
+On lit trois histoires dans ce tableau (un extrait : sept lignes sur treize). La catégorie **Jardin** est saisonnière : 7 455 \$ en janvier, 56 711 \$ en juillet, puis 18 763 \$ en décembre. La **Décoration** a un pic en décembre (60 891 \$, plus du double de novembre, 27 247 \$). Et le **total** culmine en décembre à 183 845 \$, soit plus du double de février (72 642 \$).
 
 ```text
-72 cases (6 catégories × 12 mois) SOMME.SI.ENS contre le tableau croisé : écart maximal 0.0 €
+72 cases (6 catégories × 12 mois) SOMME.SI.ENS contre le tableau croisé : écart maximal 0.0 $
 somme des 72 cases : 1 324 763,72
 ```
 
-Les 72 formules (une par case, avec des bornes de dates `">="&DATE(…)` et `"<"&DATE(…)`) donnent les mêmes valeurs que le regroupement. Si l'on souhaite un résumé par trimestre : 251 609 € au premier trimestre, 310 783 € au deuxième, 314 572 € au troisième et 447 800 € au quatrième.
+Les 72 formules (une par case, avec des bornes de dates `">="&DATE(…)` et `"<"&DATE(…)`) donnent les mêmes valeurs que le regroupement. Si l'on souhaite un résumé par trimestre : 251 609 \$ au premier trimestre, 310 783 \$ au deuxième, 314 572 \$ au troisième et 447 800 \$ au quatrième.
 
 ```text
 par trimestre : {1: 251609, 2: 310783, 3: 314572, 4: 447800}
@@ -1840,7 +1844,7 @@ part de la Boutique selon la catégorie : de 41.4 à 43.2 % | du Site : de 45.9 
 ```
 
 
-![Un graphique croisé dynamique : le chiffre d'affaires de 2025 par mois et par catégorie (empilé). Le même tableau que ci-dessus, dessiné avec matplotlib.](figures/ch02-gcd.png)
+![Un graphique croisé dynamique : le chiffre d'affaires de 2025 par mois et par catégorie (empilé). Le même tableau que ci-dessus, avec les douze mois, dessiné avec matplotlib.](figures/ch02-gcd.png)
 
 Le **graphique croisé dynamique** est simplement le graphique d'un TCD : il en suit les lignes, les colonnes et les filtres, et se met à jour avec lui. C'est un bon outil d'exploration, moins bon pour la présentation finale (volume IV de la série (visualisation et communication)).
 
@@ -1873,7 +1877,7 @@ Maison                           48.8                48.2
 Papeterie                        48.2                47.4
 ```
 
-Pour la **Décoration**, la moyenne des taux de marge par ligne est de 48,6 % ; le rapport des sommes (ce que calcule un champ calculé) est de 49,8 %. La différence vient de ce que les lignes chères ont une marge relative plus forte et pèsent plus dans le rapport des sommes que dans la moyenne simple. **Aucun des deux n'est « faux »** : ils répondent à des questions différentes (« le taux de marge d'une ligne type » ou « la marge de la catégorie »). Il faut savoir lequel on affiche.
+Pour la **Décoration**, la moyenne des taux de marque par ligne (marge / montant ; section 1.5, souvent appelé « taux de marge » dans le langage courant) est de 48,6 % ; le rapport des sommes (ce que calcule un champ calculé) est de 49,8 %. La différence vient de ce que les lignes chères ont, dans cette catégorie, une marge relative plus forte et pèsent plus dans le rapport des sommes que dans la moyenne simple. **Aucun des deux n'est « faux »** : ils répondent à des questions différentes (« le taux de marque d'une ligne type » ou « le taux de marque de la catégorie »). Il faut savoir lequel on affiche.
 
 Autre limite : un champ calculé ne peut pas compter des **valeurs distinctes** (le nombre de clients différents, par exemple). Pour cela il faut le modèle de données de Power Pivot (section 2.5) ou un autre outil.
 
@@ -1883,9 +1887,9 @@ Les **segments** (*slicers*) sont des boutons de filtre posés à côté du TCD 
 
 Les erreurs les plus fréquentes avec un TCD ne viennent pas du TCD, mais de sa **source** :
 
-- **Le TCD ne s'actualise pas tout seul.** Si les données changent, il faut cliquer sur *Actualiser* (`Alt+F5`) ; un TCD daté de la semaine dernière sur des données de cette semaine est un grand classique. On peut demander l'actualisation à l'ouverture du fichier.
+- **Ne comptez pas sur une actualisation automatique du TCD.** Si les données changent, il faut cliquer sur *Actualiser* (`Alt+F5`) ; un TCD daté de la semaine dernière sur des données de cette semaine est un grand classique. On peut demander l'actualisation à l'ouverture du fichier. (Microsoft introduit une actualisation automatique dans Microsoft 365, pour des données du même classeur : **à vérifier** dans votre version.)
 - **Une source en plage fixe** n'inclut pas les nouvelles lignes ; un **tableau structuré** (2.1.3) règle le problème.
-- **Les doublons gonflent les totaux sans bruit.** Si 500 lignes sont copiées deux fois dans la source, le total passe de 1 324 763,72 € à 1 345 630,05 € (+ 20 866,33 €) et personne ne reçoit de message. Le contrôle du **nombre de lignes** (29 827 attendu) et de l'**unicité** de l'identifiant de ligne les détecte.
+- **Les doublons gonflent les totaux sans bruit.** Si 500 lignes sont copiées deux fois dans la source, le total passe de 1 324 763,72 \$ à 1 345 630,05 \$ (+ 20 866,33 \$) et personne ne reçoit de message. Le contrôle du **nombre de lignes** (29 827 attendu) et de l'**unicité** de l'identifiant de ligne les détecte.
 - **Les cellules vides** de la source comptent comme « (vide) » dans les lignes et colonnes, et faussent les moyennes si on les confond avec des zéros.
 - **Les nombres stockés comme du texte** ne se somment pas : un TCD affichera alors **Nombre de** (un compte) au lieu de **Somme de**, ce qui doit vous alerter.
 
@@ -1898,7 +1902,7 @@ La dernière ligne reproduit ce piège : trois valeurs écrites comme du texte (
 
 > ✅ **À retenir.**
 > - Un TCD **regroupe** une table selon des champs en lignes, colonnes et filtres, et **agrège** un champ de valeurs ; chaque case est un `SOMME.SI.ENS`.
-> - Vérifiez toujours : **total du TCD = total de la source**, et **nombre de lignes** attendu ; sur nos données, 18 cases et 72 cases recoupées, écart nul, total 1 324 763,72 €.
+> - Vérifiez toujours : **total du TCD = total de la source**, et **nombre de lignes** attendu ; sur nos données, 18 cases et 72 cases recoupées, écart nul, total 1 324 763,72 \$.
 > - Une **proportion** n'a de sens qu'avec le bon dénominateur ; un **champ calculé** donne un rapport de sommes, pas une moyenne de rapports.
 > - Les pièges viennent de la **source** : actualisation oubliée, plage fixe, doublons, vides, nombres en texte.
 
@@ -1962,7 +1966,7 @@ Deux erreurs d'import illustrent les réglages. Avec le **mauvais encodage**, 16
 Voici la recette pour l'export de caisse. Pour chaque étape, nous donnons l'opération de Power Query (son nom français dans l'interface, **à vérifier** selon la version) et l'équivalent pandas, avec le **nombre de lignes** après l'étape.
 
 | # | Étape Power Query | Équivalent pandas | Lignes après |
-|---|---|---|---|
+|---|--------------------------|-------------------------------|---------|
 | 1 | Supprimer les premières lignes (3) | `.iloc[3:]` | 286 |
 | 2 | Utiliser la première ligne comme en-têtes | `.columns = …` | 285 |
 | 3 | Supprimer les lignes d'en-tête répétées (filtrer `N° ticket` ≠ `N° ticket`) | `[t["N° ticket"] != "N° ticket"]` | 281 |
@@ -1984,7 +1988,7 @@ print(len(brut), "→", n_apres_entete, "→", n_sans_repetes, "→", n_sans_tot
 289 → 285 → 281 → 280 lignes
 ```
 
-On passe de 289 lignes à **280 lignes de vente** : trois lignes de titre, l'en-tête réel, quatre en-têtes répétés (l'export les a reproduits à chaque « page ») et une ligne de total. La ligne de total est précieuse : nous la conservons de côté, elle servira de **total de contrôle**.
+On passe de 289 lignes à **280 lignes de vente**, en retirant trois lignes en haut du fichier, l'en-tête réel, quatre en-têtes répétés (l'export les a reproduits à chaque « page ») et une ligne de total. La ligne de total est précieuse : nous la conservons de côté, elle servira de **total de contrôle**.
 
 Viennent les types et le texte :
 
@@ -2008,19 +2012,19 @@ Deux choix méritent l'attention. D'abord la **casse** : la fonction « Premièr
 
 #### Combler les montants manquants, et se contrôler
 
-Une solution naturelle est de recalculer `Qté × Prix unitaire`. Mais la ligne de total du fichier permet de **vérifier** cette réparation : elle annonce 11 561,47 €.
+Une solution naturelle est de recalculer `Qté × Prix unitaire`. Mais la ligne de total du fichier permet de **vérifier** cette réparation : elle annonce 11 561,47 \$.
 
 ```text
 total annoncé par l'export : 11 561,47 | somme après réparation : 11 564,09 | écart : 2,62
 ```
 
-La somme réparée vaut **11 564,09 €** contre **11 561,47 €** : un écart de **2,62 €**. La réparation est donc **un peu trop généreuse** : les huit lignes concernées appartiennent à des tickets qui avaient une **remise** (code promo), et `Qté × Prix` l'ignore. Le contrôle ne dit pas *quelle* ligne est fausse, mais il **prouve** qu'il y a un écart, ce qu'une réparation silencieuse n'aurait jamais révélé. Deux attitudes sont défendables : signaler l'écart et laisser un indicateur « montant estimé » dans une colonne, ou aller chercher la remise dans la source (ici la table des commandes). **Ne jamais réparer sans contrôler.**
+La somme réparée vaut **11 564,09 \$** contre **11 561,47 \$** : un écart de **2,62 \$**. La réparation est donc **un peu trop généreuse** : l'une des huit lignes avait une **remise** (un code promo de 5 % sur une boîte à 52,43 \$), et `Qté × Prix` l'ignore. Nous le savons parce que nous avons la source ; le contrôle, lui, ne dit pas *quelle* ligne est fausse, mais il **prouve** qu'il y a un écart, ce qu'une réparation silencieuse n'aurait jamais révélé. Deux attitudes sont défendables : signaler l'écart et laisser un indicateur « montant estimé » dans une colonne, ou aller chercher la remise dans la source (ici la table des commandes). **Ne jamais réparer sans contrôler.**
 
-Voici la requête complète en langage M (non exécutée) ; les étapes portent les noms de l'éditeur.
+Voici la requête complète en langage M (non exécutée) ; remplacez le chemin par le vôtre, car Power Query exige le chemin complet du fichier.
 
 ```text
 let
-    Source = Csv.Document(File.Contents("export_caisse_brut.csv"), [Delimiter=";", Columns=8, Encoding=1252]),
+    Source = Csv.Document(File.Contents("C:\donnees\export_caisse_brut.csv"), [Delimiter=";", Columns=8, Encoding=1252]),
     SansTitre = Table.Skip(Source, 3),
     EnTetes = Table.PromoteHeaders(SansTitre, [PromoteAllScalars=true]),
     SansRepetes = Table.SelectRows(EnTetes, each [#"N° ticket"] <> "N° ticket"),
@@ -2037,7 +2041,7 @@ in
 *Syntaxe à vérifier dans votre version de Power Query, en particulier les noms de colonnes entre `#"…"` et le traitement de la colonne `Qté` vide.*
 
 
-![L'éditeur de Power Query : à gauche, les étapes appliquées (chacune rejouable) ; à droite, l'aperçu du résultat. Schéma dessiné avec matplotlib, avec les vraies valeurs de l'export, pas une capture d'écran.](figures/ch02-power-query.png)
+![L'éditeur de Power Query : d'un côté, les étapes appliquées (chacune rejouable) ; de l'autre, l'aperçu du résultat. Schéma dessiné avec matplotlib, avec les vraies valeurs de l'export, pas une capture d'écran.](figures/ch02-power-query.png)
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.6, exercice 2.8.
 
@@ -2061,11 +2065,11 @@ print(large.shape, "→", long.shape, "| total conservé :", round(long["montant
 (6, 12) → (72, 3) | total conservé : 1324763.72
 ```
 
-Les 6 × 12 cases deviennent **72 lignes**, et le total (1 324 763,72 €) est **conservé** : c'est le contrôle de toute restructuration. Le format long est celui que les outils d'analyse attendent (chapitre 4 du volume) : une colonne par variable, une ligne par observation.
+Les 6 × 12 cases deviennent **72 lignes**, et le total (1 324 763,72 \$) est **conservé** : c'est le contrôle de toute restructuration. Le format long est celui que les outils d'analyse attendent (chapitre 4 du volume) : une colonne par variable, une ligne par observation.
 
 ### 2.3.5 Fusionner et ajouter des requêtes
 
-**Ajouter** des requêtes (*Append*) empile des tables de même structure : les exports de chaque semaine de l'année, par exemple. Avec l'option **Dossier**, Power Query lit tous les fichiers d'un répertoire et les empile : déposer le fichier de la semaine suivante dans le dossier suffit, un clic sur *Actualiser* met tout à jour. Notez que les fichiers doivent avoir **la même structure** (mêmes colonnes, même ordre) : un export dont une colonne a changé de nom fait échouer toute la requête, ce qui est **un bon signe** (l'erreur est visible).
+**Ajouter** des requêtes (*Append*) empile des tables de même structure : les exports de chaque semaine de l'année, par exemple. Avec l'option **Dossier**, Power Query lit tous les fichiers d'un répertoire et les empile : déposer le fichier de la semaine suivante dans le dossier suffit, un clic sur *Actualiser* met tout à jour. Les fichiers doivent avoir **les mêmes noms de colonnes**, car Power Query rapproche les colonnes par leur nom, pas par leur position. Si une colonne a changé de nom dans un fichier, la requête échoue dès qu'une étape cite cette colonne, ce qui est **un bon signe** (l'erreur est visible) ; mais si aucune étape ne la cite, la colonne peut disparaître sans bruit ou se remplir à moitié de `null` : après l'empilement, comptez les lignes et les cellules vides.
 
 **Fusionner** des requêtes (*Merge*) est une **jointure** : on rattache à chaque ligne d'une table des colonnes d'une autre, à partir d'une clé commune. Les types de jointure de Power Query ont leur équivalent pandas et SQL (chapitre 3) :
 
@@ -2089,7 +2093,7 @@ print(len(t), "lignes avant,", len(m1), "après la jointure sur le seul nom | to
 280 lignes avant, 560 après la jointure sur le seul nom | total 23 128,18
 ```
 
-**Le nombre de lignes a doublé** (280 → 560) et le total aussi (23 128,18 € au lieu de 11 564,09 €) : le nom d'article **n'est pas une clé**. Le catalogue compte 120 produits mais seulement **60 noms distincts** : chaque nom désigne deux produits, à des prix différents. La jointure rattache chaque ligne de vente à **chacun** des deux produits, et personne ne reçoit de message d'erreur. C'est l'erreur de fusion la plus coûteuse : **toujours vérifier le nombre de lignes avant et après une jointure**.
+**Le nombre de lignes a doublé** (280 → 560) et le total aussi (23 128,18 \$ au lieu de 11 564,09 \$) : le nom d'article **n'est pas une clé**. Le catalogue compte 120 produits mais seulement **60 noms distincts** : chaque nom désigne deux produits, presque toujours à des prix différents. La jointure rattache chaque ligne de vente à **chacun** des deux produits, et personne ne reçoit de message d'erreur. C'est l'erreur de fusion la plus coûteuse : **toujours vérifier le nombre de lignes avant et après une jointure**.
 
 Pour lever l'ambiguïté, ajoutons le **prix** à la clé : le prix de caisse de novembre 2025 est le prix du catalogue majoré de 3 % (hausse du 1ᵉʳ janvier 2025, arrondie au centime).
 
@@ -2112,16 +2116,16 @@ Le résultat compte 285 lignes pour 280 attendues : **cinq lignes sont encore do
 
 ```text
 après dédoublonnage du catalogue : 280 lignes | sans correspondance : 0
-marge de la semaine : 5 715,57 € sur 11 564,09 € de ventes
+marge de la semaine : 5 715,57 $ sur 11 564,09 $ de ventes
 recoupement avec la base : lignes 280 | montant 11 561,47 | total de contrôle du fichier 11 561,47
 ```
 
-Après dédoublonnage, la jointure rend bien **280 lignes**, toutes appariées. La marge de la semaine est de **5 715,57 €** sur 11 564,09 € de ventes (avec le montant réparé) ; et le recoupement avec la base des ventes confirme le **total de contrôle** : 280 lignes, 11 561,47 €, exactement la valeur de la ligne de total de l'export. Les 2,62 € de l'écart de réparation sont donc bien des remises que `Qté × Prix` ignorait.
+Après dédoublonnage, la jointure rend bien **280 lignes**, toutes appariées. La marge de la semaine est de **5 715,57 \$** sur 11 564,09 \$ de ventes (avec le montant réparé) ; et le recoupement avec la base des ventes confirme le **total de contrôle** : 280 lignes, 11 561,47 \$, exactement la valeur de la ligne de total de l'export. Les 2,62 \$ de l'écart de réparation sont donc bien la remise (5 % de 52,43 \$) que `Qté × Prix` ignorait.
 
-Voici la fusion en langage M (non exécutée) :
+Voici la fusion en langage M (non exécutée) ; `Catalogue` est une requête sur la feuille `Produits`, à laquelle on a ajouté une colonne `PrixCaisse` :
 
 ```text
-Fusion = Table.NestedJoin(Corrige, {"Article", "Prix unitaire"}, Catalogue, {"Nom", "PrixCaisse"}, "Cat", JoinKind.LeftOuter),
+Fusion = Table.NestedJoin(Corrige, {"Article", "Prix unitaire"}, Catalogue, {"nom_produit", "PrixCaisse"}, "Cat", JoinKind.LeftOuter),
 Colonnes = Table.ExpandTableColumn(Fusion, "Cat", {"cout_achat"})
 ```
 
@@ -2138,9 +2142,9 @@ Colonnes = Table.ExpandTableColumn(Fusion, "Cat", {"cout_achat"})
 > ✅ **À retenir.**
 > - Une requête Power Query est une **liste d'étapes rejouables** ; elle ne modifie pas la source.
 > - Trois réglages d'import décident de tout : **délimiteur, encodage, paramètres régionaux** (sur notre export : 169 caractères illisibles avec le mauvais encodage ; toutes les dates décalées avec les mauvais paramètres).
-> - **Compter les lignes à chaque étape** (289 → 280 sur l'export) et **contrôler un total** (11 561,47 €) : l'écart de 2,62 € a révélé que la réparation ignorait des remises.
+> - **Compter les lignes à chaque étape** (289 → 280 sur l'export) et **contrôler un total** (11 561,47 \$) : l'écart de 2,62 \$ a révélé que la réparation ignorait une remise.
 > - Une jointure sur une clé **non unique** multiplie les lignes (280 → 560) sans erreur : vérifiez l'unicité des clés et le nombre de lignes avant/après.
-> - Dépivoter conserve le total (72 lignes, 1 324 763,72 €) : la restructuration se contrôle comme le reste.
+> - Dépivoter conserve le total (72 lignes, 1 324 763,72 \$) : la restructuration se contrôle comme le reste.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.6, exercices 2.8 et 2.9.
 
@@ -2150,7 +2154,7 @@ Colonnes = Table.ExpandTableColumn(Fusion, "Cat", {"cout_achat"})
 Un classeur n'est pas seulement un calcul : c'est un **document que quelqu'un d'autre ouvrira**, souvent des mois plus tard, souvent la personne qui l'a écrit et qui ne se souvient plus de rien. Les erreurs de tableur ne viennent presque jamais d'une formule mal comprise ; elles viennent d'une **structure** qui les cache. Cette section rassemble les pratiques qui rendent un classeur **lisible, vérifiable et durable**.
 
 
-### 2.4.1 Une structure en trois étages
+### 2.4.1 Une structure en étages
 
 La règle d'or est de **séparer ce qui entre, ce qui se calcule et ce qui se montre**. Un bon classeur comporte au moins quatre types de feuilles :
 
@@ -2176,7 +2180,7 @@ Les outils d'analyse (tableaux croisés, Power Query, pandas, SQL) attendent des
 5. **une information par cellule** (pas de « Boutique / Ville A » dans la même cellule) ;
 6. **des catégories écrites toujours de la même façon** (une liste de valeurs autorisées).
 
-Comparons deux manières de présenter les mêmes ventes. À gauche, la présentation « pour être lue », qu'un humain aime ; à droite, la présentation « pour être analysée ».
+Comparons deux manières de présenter les mêmes ventes. D'abord la présentation « pour être lue », qu'un humain aime ; ensuite la présentation « pour être analysée ».
 
 
 ![À éviter : un titre sur la première ligne, une ligne blanche, une colonne de total et, surtout, une ligne de sous-total au milieu des données. Agréable à lire, impossible à analyser. Maquette dessinée avec matplotlib.](figures/ch02-mal-range.png)
@@ -2200,7 +2204,7 @@ marge 2026 si le volume reste stable : 665 854,73
 marge 2026 par rapport à 2025 : 9.3 % (volume +5 %) et 4.1 % (volume stable)
 ```
 
-Avec ces hypothèses, la marge passe de **639 810,88 €** à **699 147,47 €** (+ 9,3 %) ; si le volume reste stable, elle s'élève à **665 854,73 €** (+ 4,1 %). Le **changement d'une seule cellule** (le volume) suffit à passer de l'un à l'autre : c'est ce qu'on appelle une **analyse de sensibilité**, et elle n'est possible que parce que l'hypothèse n'est écrite **qu'à un seul endroit**.
+Avec ces hypothèses, la marge passe de **639 810,88 \$** à **699 147,47 \$** (+ 9,3 %) ; si le volume reste stable, elle s'élève à **665 854,73 \$** (+ 4,1 %). Le **changement d'une seule cellule** (le volume) suffit à passer de l'un à l'autre : c'est ce qu'on appelle une **analyse de sensibilité**, et elle n'est possible que parce que l'hypothèse n'est écrite **qu'à un seul endroit**.
 
 > 🧭 **En pratique.** Donnez une **couleur** aux cellules de saisie (par exemple un fond jaune pâle) et **une seule** couleur : tout le reste est calculé et ne se modifie pas. Ajoutez une colonne « source » ou « commentaire » à côté de chaque hypothèse : d'où vient ce 3 % ?
 
@@ -2208,11 +2212,11 @@ Avec ces hypothèses, la marge passe de **639 810,88 €** à **699 147,47 €**
 
 On ne corrige bien que ce que l'on voit. Trois outils d'Excel aident à **rendre les erreurs visibles** :
 
-- la **validation de données** (*Données → Validation*) restreint ce qu'une cellule accepte : une liste de valeurs (les trois canaux), un nombre entre deux bornes, une date dans la période. Une saisie `Sit` au lieu de `Site` est refusée à l'entrée plutôt que détectée dans un total faux ;
+- la **validation de données** (*Données → Validation*) restreint ce qu'une cellule accepte : une liste de valeurs (les trois canaux), un nombre entre deux bornes, une date dans la période. Une saisie `Sit` au lieu de `Site` est refusée à l'entrée plutôt que détectée dans un total faux. Attention : la validation contrôle la saisie, pas le collage ; des valeurs collées sur ces cellules passent sans contrôle ;
 - la **mise en forme conditionnelle** colore les cellules qui remplissent une condition (valeurs négatives, doublons, écarts supérieurs à un seuil) ;
 - une **feuille de contrôles** réunit des formules qui répondent à la question « ce classeur est-il intact ? ».
 
-Voici notre feuille de contrôles, calculée par LibreOffice sur les données de la gérante, puis sur une copie où **500 lignes sont comptées deux fois** (un accident de copier-coller, l'erreur de la section 2.2.5). Les contrôles sont : nombre de lignes, nombre de doublons (lignes moins valeurs distinctes de l'identifiant), cellules vides dans une colonne clé, plage de dates, montants négatifs, total, et un verdict qui compare le nombre de lignes et le total à leurs **valeurs attendues**.
+Voici notre feuille de contrôles, calculée par LibreOffice sur les données de la gérante, puis sur une copie où **500 lignes sont comptées deux fois** (un accident de copier-coller, l'erreur de la section 2.2.5). Les contrôles sont : nombre de lignes, nombre de doublons (lignes moins valeurs distinctes de l'identifiant), cellules vides dans une colonne clé, plage de dates, montants négatifs ou nuls, total, et un verdict qui compare le nombre de lignes et le total à leurs **valeurs attendues**.
 
 ```text
 contrôle                      données saines   avec 500 doublons
@@ -2226,15 +2230,15 @@ total des montants              1 324 763,72        1 345 630,05
 verdict                                   OK               ÉCART
 ```
 
-Le classeur sain passe tous les contrôles (29 827 lignes, aucun doublon, aucune valeur manquante, dates du 01/01/2025 au 31/12/2025, aucun montant négatif, verdict **OK**). La copie abîmée est détectée immédiatement : 30 327 lignes, **500 doublons**, un total de 1 345 630,05 € au lieu de 1 324 763,72 €, et un verdict **ÉCART**. **Les valeurs attendues** (29 827 lignes, 1 324 763,72 €) viennent d'une **autre source** que le classeur (par exemple la compta, ou la base de données) : c'est ce qui rend le contrôle utile, car un contrôle qui compare le classeur à lui-même ne prouve rien.
+Le classeur sain passe tous les contrôles (29 827 lignes, aucun doublon, aucun canal manquant, dates du 01/01/2025 au 31/12/2025, aucun montant négatif, verdict **OK**). La copie abîmée est détectée immédiatement : 30 327 lignes, **500 doublons**, un total de 1 345 630,05 \$ au lieu de 1 324 763,72 \$, et un verdict **ÉCART**. **Les valeurs attendues** (29 827 lignes, 1 324 763,72 \$) viennent d'une **autre source** que le classeur (par exemple la compta, ou la base de données) : c'est ce qui rend le contrôle utile, car un contrôle qui compare le classeur à lui-même ne prouve rien.
 
 ### 2.4.5 Les erreurs de tableur que tout le monde commet
 
 Les erreurs spectaculaires de tableur ont des **mécanismes** simples et récurrents. Les reconnaître vaut mieux que mémoriser des anecdotes.
 
-**1. La conversion automatique.** Excel interprète ce que l'on saisit ou importe : `1-2` devient une date, `007` devient 7, un nom qui ressemble à une date devient une date. Les chercheurs en génétique en ont fait l'amère expérience : des noms de gènes comme `SEPT2` ou `MARCH1` étaient convertis en dates dans des listes publiées, au point que les organismes de nomenclature ont fini par **renommer** des gènes (à vérifier, mais le cas est documenté). Pour éviter la conversion, importez en **texte** (Power Query, section 2.3) ou mettez la colonne au format texte **avant** de coller.
+**1. La conversion automatique.** Excel interprète ce que l'on saisit ou importe : `1-2` devient une date, `007` devient 7, un nom qui ressemble à une date devient une date. Les chercheurs en génétique en ont fait l'amère expérience : des noms de gènes comme `SEPT2` ou `MARCH1` étaient convertis en dates dans des listes publiées, au point que le comité de nomenclature a fini par **renommer** ces gènes (ils s'appellent aujourd'hui `SEPTIN2` et `MARCHF1`). Pour éviter la conversion, importez en **texte** (Power Query, section 2.3) ou mettez la colonne au format texte **avant** de coller ; les versions récentes d'Excel permettent aussi de désactiver certaines conversions (*Fichier → Options → Données*).
 
-**2. L'arrondi et la précision.** Un tableur affiche un nombre arrondi mais calcule avec le nombre complet, et inversement. Deux illustrations sur nos données :
+**2. L'arrondi et la précision.** Un tableur affiche un nombre arrondi mais calcule avec le nombre complet. Illustrations sur nos données et sur quelques nombres célèbres :
 
 ```text
 somme des montants arrondis au dixième, 29 premières lignes : 1 281,90 | arrondi de la somme : 1 281,70
@@ -2243,15 +2247,15 @@ ARRONDI(2,675 ; 2) dans le tableur : 2,68 | round(2.675, 2) en Python : 2.67
 12345678901234567 dans le tableur : 12 345 678 901 234 600
 ```
 
-- **La somme des arrondis n'est pas l'arrondi de la somme** : 1 281,90 € contre 1 281,70 € sur seulement 29 lignes.
+- **La somme des arrondis n'est pas l'arrondi de la somme** : 1 281,90 \$ contre 1 281,70 \$ sur seulement 29 lignes.
 - **Outils différents, arrondis différents** : le tableur arrondit 2,675 à 2,68 (convention « 5 vers le haut » appliquée au nombre décimal), alors que Python donne 2,67, parce que 2,675 n'est **pas représentable exactement** en binaire (il est stocké un peu en dessous) ; de même, `(0,1 + 0,2) − 0,3` vaut 0 dans le tableur et 5,55 × 10⁻¹⁷ en Python : le tableur « nettoie » certains petits résidus, ce qui peut masquer un problème de précision.
 - **La précision est limitée à 15 chiffres significatifs** : un identifiant de 17 chiffres (`12345678901234567`) perd ses derniers chiffres (LibreOffice affiche ici 12 345 678 901 234 600). **Les identifiants longs (numéros de carte, de compte) doivent être stockés comme du texte.**
 
 Pour des montants, la règle est de **choisir où l'on arrondit** (à la ligne ? au total ?) et de s'y tenir : un écart de quelques centimes entre deux documents est presque toujours une affaire d'arrondi, pas d'erreur de calcul.
 
-**3. La plage oubliée.** `=SOMME(M2:M29028)` oublie les 800 dernières lignes (33 638,83 € de moins, section 2.1.4). Un grand article d'économie très cité a, dit-on, subi une erreur de ce type (une plage qui omettait quelques pays) ; le détail est à vérifier, le mécanisme est certain. Contre cela : tableaux structurés, contrôle de total.
+**3. La plage oubliée.** `=SOMME(M2:M29028)` oublie les 800 dernières lignes (33 638,83 \$ de moins, section 2.1.4). Un article d'économie très cité a subi une erreur de ce type, révélée en 2013 : une moyenne dont la plage omettait cinq pays. Contre cela : tableaux structurés, contrôle de total.
 
-**4. Les limites du format.** Un fichier `.xlsx` est limité à **1 048 576 lignes** et 16 384 colonnes ; l'ancien format `.xls` s'arrêtait à **65 536 lignes**. Un service de santé publique a, en 2020, perdu plusieurs milliers de cas déclarés parce qu'un fichier de résultats était enregistré dans l'ancien format (à vérifier : l'incident est largement rapporté). Des données au-delà du million de lignes **n'ont rien à faire dans un tableur** : base de données, SQL, Python.
+**4. Les limites du format.** Un fichier `.xlsx` est limité à **1 048 576 lignes** et 16 384 colonnes ; l'ancien format `.xls` s'arrêtait à **65 536 lignes**. En 2020, un service de santé publique a perdu la trace, pendant plusieurs jours, de près de 16 000 cas déclarés, parce qu'un fichier de résultats était enregistré dans l'ancien format (selon des comptes rendus largement publiés). Des données au-delà du million de lignes **n'ont rien à faire dans un tableur** : base de données, SQL, Python.
 
 **5. Les liens et les valeurs figées.** Un classeur qui lit un autre classeur par un lien externe affiche l'ancienne valeur si le fichier source a bougé ; un « copier / collage spécial valeurs » fige un chiffre qui ne se mettra plus jamais à jour. Les deux sont légitimes, **à condition de les documenter**.
 
@@ -2261,7 +2265,7 @@ Pour des montants, la règle est de **choisir où l'on arrondit** (à la ligne ?
 
 **Nommer et versionner.** Un fichier s'appelle `ventes_2025_v03_2025-12-31.xlsx` plutôt que `ventes_final_vraiment_final.xlsx` : un numéro de version, une date ISO (année-mois-jour, qui se range correctement par ordre alphabétique). Si le classeur est partagé dans un espace en ligne, l'**historique des versions** permet de revenir en arrière ; si le travail est important, un **journal des modifications** (une feuille de plus) note qui a changé quoi.
 
-**Protéger.** La protection d'une feuille ou de cellules verrouille les formules et laisse libres les cellules de saisie : c'est un **garde-fou contre les fausses manœuvres**, pas une mesure de sécurité (les mots de passe de protection d'un classeur sont faciles à contourner). Pour des données confidentielles, le contrôle d'accès se fait au niveau du **dossier ou du fichier**, pas de la feuille. Les classeurs qui contiennent des **données personnelles** (noms, adresses, téléphones de clients) sont soumis à des règles de confidentialité, et circulent mal par courrier électronique : le volume II y consacre un chapitre complémentaire.
+**Protéger.** La protection d'une feuille ou de cellules verrouille les formules et laisse libres les cellules de saisie : c'est un **garde-fou contre les fausses manœuvres**, pas une mesure de sécurité (les mots de passe qui protègent une feuille sont faciles à contourner). Pour des données confidentielles, le contrôle d'accès se fait au niveau du **dossier ou du fichier**, pas de la feuille. Les classeurs qui contiennent des **données personnelles** (noms, adresses, téléphones de clients) sont soumis à des règles de confidentialité, et circulent mal par courrier électronique : le volume II y consacre un chapitre complémentaire.
 
 **Partager.** Pour diffuser un chiffre, mieux vaut un **PDF** ou une feuille de présentation en lecture seule que le classeur de travail ; pour échanger des données, un **CSV** (simple, universel) plutôt qu'un classeur plein de formules et de liens.
 
@@ -2276,7 +2280,7 @@ Pour des montants, la règle est de **choisir où l'on arrondit** (à la ligne ?
 > ✅ **À retenir.**
 > - Séparez ce qui **entre** (données, hypothèses), ce qui se **calcule** et ce qui se **montre**.
 > - Des données **ordonnées** (une ligne, une observation) font fonctionner tous les outils ; un tableau « pour l'œil » les met en échec.
-> - Un paramètre écrit en dur est une erreur future : une cellule, un nom, une analyse de sensibilité (ici : marge 2026 de 699 147,47 € ou 665 854,73 € selon le volume).
+> - Un paramètre écrit en dur est une erreur future : une cellule, un nom, une analyse de sensibilité (ici : marge 2026 de 699 147,47 \$ ou 665 854,73 \$ selon le volume).
 > - **Contrôlez** : lignes, doublons, vides, dates, total comparé à une **source indépendante** (500 doublons détectés, verdict ÉCART).
 > - Les erreurs célèbres ont des mécanismes simples : conversion automatique, arrondis, plage oubliée, limites du format, liens et valeurs figées.
 
@@ -2300,12 +2304,12 @@ relation Lignes → Clients  : identifiants clients uniques : True | lignes sans
 lignes de ventes : 29 827 | produits : 120 | clients : 6 000
 ```
 
-Les deux relations sont **saines** : les identifiants du côté « un » sont uniques, et aucune ligne de vente ne renvoie à un produit ou à un client inconnu (pas de ligne « orpheline »). C'est le **contrôle d'intégrité** que l'on fait avant de déclarer une relation : une clé en double ou une ligne orpheline faussent tous les résultats sans message.
+Les deux relations sont **saines** : les identifiants du côté « un » sont uniques, et aucune ligne de vente ne renvoie à un produit ou à un client inconnu (pas de ligne « orpheline »). C'est le **contrôle d'intégrité** que l'on fait avant de déclarer une relation : Excel refuse une relation dont la clé est en double des deux côtés, mais des lignes orphelines ne donnent aucun message, et leurs ventes se rangent sous « (vide) ».
 
 
-![Un modèle de données en étoile : au centre la table des faits (`Lignes`), autour d'elle les dimensions (`Produits`, `Clients`, `Calendrier`). Chaque flèche est une relation « plusieurs à un » (∞ côté faits, 1 côté dimension). Schéma dessiné avec matplotlib.](figures/ch02-modele.png)
+![Un modèle de données en étoile : au centre la table des faits (`Lignes`), autour d'elle les dimensions (`Produits`, `Clients`, `Calendrier`). Chaque flèche est une relation (∞ côté faits, 1 côté dimension) et indique le sens dans lequel les filtres se propagent : de la dimension vers les faits. Schéma dessiné avec matplotlib.](figures/ch02-modele.png)
 
-Ce dessin s'appelle un **schéma en étoile**. Il a quatre avantages décisifs sur la table unique avec colonnes collées : le **catalogue n'est stocké qu'une fois** (on change un prix à un seul endroit) ; le modèle gère **bien plus de lignes** que la grille d'Excel, car il les stocke en mémoire de façon compressée ; il permet de **compter des valeurs distinctes** (le nombre de clients différents), ce qu'un champ calculé de tableau croisé ne sait pas faire (2.2.4) ; et il prépare le terrain aux **mesures** de la sous-section suivante. La table `Calendrier` est une dimension particulière : une ligne par jour, avec le mois, le trimestre et l'année, indispensable pour comparer des périodes.
+Ce dessin s'appelle un **schéma en étoile**. Il a quatre avantages décisifs sur la table unique avec colonnes collées : le **catalogue n'est stocké qu'une fois** (on corrige un nom ou une catégorie à un seul endroit) ; le modèle gère **bien plus de lignes** que la grille d'Excel, car il les stocke en mémoire de façon compressée ; il permet de **compter des valeurs distinctes** (le nombre de clients différents), ce qu'un champ calculé de tableau croisé ne sait pas faire (2.2.4) ; et il prépare le terrain aux **mesures** de la sous-section suivante. La table `Calendrier` est une dimension particulière : une ligne par jour, avec le mois, le trimestre et l'année, indispensable pour comparer des périodes.
 
 ### 2.5.2 Les mesures DAX
 
@@ -2326,7 +2330,7 @@ CA N-1 := CALCULATE ( [CA], SAMEPERIODLASTYEAR ( Calendrier[date] ) )
 Croissance := DIVIDE ( [CA] - [CA N-1], [CA N-1] )
 ```
 
-Quelques lignes méritent une explication. `CALCULATE` **modifie le contexte de filtre** avant d'évaluer sa première expression : `CALCULATE([CA]; canal = "Site")` calcule le chiffre d'affaires **comme si** le tableau était filtré sur le Site, quelle que soit la case où on le place. `SUMX` **itère** sur chaque ligne de la table, calcule une expression (`RELATED` va chercher le coût dans la table `Produits` grâce à la relation), puis additionne : c'est le même calcul que le `SOMMEPROD` de la section 2.1.6. `DIVIDE` renvoie un résultat vide, au lieu d'une erreur, quand le dénominateur est nul. `SAMEPERIODLASTYEAR` décale le contexte de dates d'un an : c'est l'une des fonctions d'**intelligence temporelle**, qui exigent une table `Calendrier` complète, sans trou.
+Quelques lignes méritent une explication. `CALCULATE` **modifie le contexte de filtre** avant d'évaluer sa première expression : `CALCULATE ( [CA], Lignes[canal] = "Site" )` calcule le chiffre d'affaires **comme si** le tableau était filtré sur le Site, quelle que soit la case où on le place. `SUMX` **itère** sur chaque ligne de la table, calcule une expression (`RELATED` va chercher le coût dans la table `Produits` grâce à la relation), puis additionne : c'est le calcul de la marge de la section 2.1.6, sans la colonne supplémentaire. `DIVIDE` renvoie un résultat vide, au lieu d'une erreur, quand le dénominateur est nul. `SAMEPERIODLASTYEAR` décale le contexte de dates d'un an : c'est l'une des fonctions d'**intelligence temporelle**, qui exigent une table `Calendrier` complète, sans trou, et bien sûr les ventes des deux années dans le modèle.
 
 Les résultats attendus, calculés en pandas sur le même classeur (et sur toutes les années pour la comparaison avec 2024) :
 
@@ -2336,12 +2340,12 @@ CA Site           : 617 715,45
 Marge             : 639 810,88
 Marge %           : 48,30 %
 Clients distincts : 3 875
-Panier moyen      : 102,33 € ( 12 946 commandes)
+Panier moyen      : 102,33 $ ( 12 946 commandes)
 CA N-1 (2024)     : 1 189 461,17
 Croissance        : 11,38 %
 ```
 
-On lit : un chiffre d'affaires de 1 324 763,72 €, dont 617 715,45 € sur le Site ; une marge de 639 810,88 €, soit **48,30 %** du chiffre d'affaires ; **3 875** clients distincts ; un **panier moyen de 102,33 €** sur 12 946 commandes ; et une **croissance de 11,4 %** par rapport à 2024 (1 189 461,17 €). Remarquez que `Marge %` est un **ratio de sommes**, par construction (2.2.4) : c'est le comportement voulu d'une mesure, et c'est ce qui la distingue d'une moyenne de ratios. Chaque mesure s'adapte ensuite **au contexte du tableau** : placée dans un tableau croisé par catégorie, `Marge %` donne le taux de chaque catégorie, avec une seule définition.
+On lit : un chiffre d'affaires de 1 324 763,72 \$, dont 617 715,45 \$ sur le Site ; une marge de 639 810,88 \$, soit **48,30 %** du chiffre d'affaires ; **3 875** clients distincts ; un **panier moyen de 102,33 \$** sur 12 946 commandes ; et une **croissance de 11,4 %** par rapport à 2024 (1 189 461,17 \$). Remarquez que `Marge %` est un **ratio de sommes**, par construction (2.2.4) : c'est le comportement voulu d'une mesure, et c'est ce qui la distingue d'une moyenne de ratios. Chaque mesure s'adapte ensuite **au contexte du tableau** : placée dans un tableau croisé par catégorie, `Marge %` donne le taux de chaque catégorie, avec une seule définition.
 
 > ⚠️ **Piège.** Le contexte de filtre est la notion la plus difficile de DAX, et la source des erreurs : une mesure qui donne un bon résultat dans le total peut en donner un faux dans une case, parce qu'un filtre d'une autre table s'y propage (ou ne s'y propage pas). **Testez chaque mesure sur un cas que vous savez calculer à la main**, comme nous l'avons fait ici avec pandas.
 
@@ -2360,7 +2364,7 @@ Sub PublierRapport()
 End Sub
 ```
 
-Les **Office Scripts** (Excel pour le web, scénarios automatisés par Power Automate) jouent le même rôle avec un langage différent, TypeScript :
+Les **Office Scripts** (Excel pour le web et versions de bureau récentes, avec un abonnement Microsoft 365 professionnel ou éducation ; Power Automate peut les déclencher) jouent le même rôle avec un langage différent, TypeScript :
 
 ```text
 function main(workbook: ExcelScript.Workbook) {
@@ -2370,7 +2374,9 @@ function main(workbook: ExcelScript.Workbook) {
 }
 ```
 
-Le premier script (VBA) tourne sur le poste, le second dans le nuage. Retenez trois principes. **Une macro ne remplace pas une formule** : tout ce qu'une formule fait, elle le fait de façon visible et recalculable, une macro non. **Toute macro doit être documentée**, car personne ne peut la relire dans l'interface d'Excel. Et **ne faites pas confiance aux macros reçues** : désactivez-les par défaut.
+Le premier script (VBA) tourne sur le poste ; le second est enregistré en ligne et peut tourner sans votre poste. Retenez trois principes. **Une macro ne remplace pas une formule** : tout ce qu'une formule fait, elle le fait de façon visible et recalculable, une macro non. **Toute macro doit être documentée**, car rien, dans la feuille, ne montre ce qu'elle fait. Et **ne faites pas confiance aux macros reçues** : désactivez-les par défaut.
+
+Microsoft 365 (abonnements professionnels) permet aussi d'écrire du **Python** dans une cellule, avec `=PY(…)` : le calcul s'exécute sur les serveurs de Microsoft, pas sur votre poste ; vérifiez donc ce que votre organisation autorise avant d'y envoyer des données de clients.
 
 ### 2.5.4 Quand quitter Excel : SQL ou Python ?
 
@@ -2399,21 +2405,21 @@ SQL : 617715.45
 pandas : 617715.45
 ```
 
-Les deux donnent **617 715,45 €**, exactement le résultat de `SOMME.SI.ENS` de la section 2.1.4. Trois outils, un seul chiffre : c'est ce qui permet de s'y fier. Le chapitre suivant apprend à écrire cette requête SQL de zéro.
+Les deux donnent **617 715,45 \$**, exactement le résultat de `SOMME.SI.ENS` de la section 2.1.4. Trois outils, un seul chiffre : c'est ce qui permet de s'y fier. Le chapitre suivant apprend à écrire cette requête SQL de zéro.
 
 > ✅ **À retenir.**
 > - Un **modèle de données** relie des tables par des clés **uniques** côté « un » ; contrôlez l'intégrité (clés uniques, pas de lignes orphelines) avant de déclarer une relation.
 > - Une **mesure DAX** s'évalue dans chaque case selon son contexte de filtre ; une colonne calculée est évaluée ligne par ligne. `CALCULATE` modifie le contexte ; un ratio de mesures est un **ratio de sommes**.
 > - Une **macro** automatise mais ne se lit pas comme une formule : documentez-la, méfiez-vous de celles qu'on vous envoie.
 > - **Changez d'outil** quand les données dépassent la grille, quand le traitement doit être rejoué sans personne, ou quand il faut le prouver : SQL, Python, Power Query.
-> - **Triangulez** : un même chiffre obtenu par trois outils (ici 617 715,45 €) est un chiffre fiable.
+> - **Triangulez** : un même chiffre obtenu par trois outils (ici 617 715,45 \$) est un chiffre fiable.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.8, exercice 2.12.
 
 
-## 2.6 ➕ Pour aller plus loin : Google Sheets et Looker Studio
+## 2.6 ➕ Pour aller plus loin : Google Sheets et Data Studio (anciennement Looker Studio)
 
-> 🧭 **Section complémentaire.** Beaucoup d'équipes travaillent dans le nuage plutôt que dans un fichier : **Google Sheets** pour le tableur, **Looker Studio** pour les tableaux de bord. Cette section en présente l'esprit, les fonctions qui n'existent pas dans Excel, et les équivalences avec ce que vous avez appris. **Rien ici n'a pu être exécuté** (nous n'avons pas de compte ni d'accès à ces services) : tous les exemples de formules sont **non exécutés** et à vérifier dans votre environnement ; nous recalculons en SQL ou en pandas les résultats qu'ils doivent donner.
+> 🧭 **Section complémentaire.** Beaucoup d'équipes travaillent dans le nuage plutôt que dans un fichier : **Google Sheets** pour le tableur, **Data Studio** pour les tableaux de bord (l'outil s'est appelé Looker Studio de 2022 à 2026, et vous rencontrerez encore ce nom). Cette section en présente l'esprit, les fonctions qui n'existent pas dans Excel, et les équivalences avec ce que vous avez appris. **Rien ici n'a pu être exécuté** (nous n'avons pas de compte ni d'accès à ces services) : tous les exemples de formules sont **non exécutés** et à vérifier dans votre environnement ; nous recalculons en SQL ou en pandas les résultats qu'ils doivent donner.
 
 
 ### 2.6.1 Google Sheets : ce qui ressemble, ce qui diffère
@@ -2425,9 +2431,9 @@ Les différences qui comptent pour un analyste :
 - **La collaboration en temps réel** est native : plusieurs personnes éditent le même document, avec commentaires, suggestions, historique des versions. C'est le grand avantage, et le risque (modifications non contrôlées : section 2.4).
 - **Les formules sur toute une colonne** s'écrivent avec `ARRAYFORMULA` : `=ARRAYFORMULA(J2:J * K2:K * (1 - L2:L / 100))` applique le calcul à chaque ligne sans recopier la formule.
 - **`QUERY`** interroge une plage avec un langage proche de SQL (voir ci-dessous) : c'est la fonction la plus puissante de Sheets, et elle n'a pas d'équivalent direct dans Excel.
-- **`IMPORTRANGE`** lit une plage d'**un autre document** Sheets : `=IMPORTRANGE("adresse_du_document" ; "Lignes!A1:M")`, après autorisation d'accès. Pratique, mais fragile (le document source peut être déplacé, supprimé, ou son accès retiré).
-- Des fonctions utiles propres à Sheets : `SPLIT` (découper un texte), `IMAGE`, `GOOGLEFINANCE` (cours de bourse), `REGEXEXTRACT` (expressions régulières).
-- **La puissance de calcul est limitée** : un document Sheets accepte un nombre maximal de cellules (de l'ordre de dix millions, **à vérifier**), et devient lent bien avant. Pour des volumes importants, la même conclusion qu'avec Excel s'impose (2.5.4).
+- **`IMPORTRANGE`** lit une plage d'**un autre document** Sheets : `=IMPORTRANGE("adresse" ; "Lignes!A1:M")`, après autorisation d'accès. Pratique, mais fragile (le document source peut être déplacé, supprimé, ou son accès retiré).
+- D'autres fonctions utiles : `SPLIT` (découper un texte) et `GOOGLEFINANCE` (cours de bourse), propres à Sheets ; `REGEXEXTRACT` (expressions régulières) et `IMAGE`, qui existent désormais aussi dans Excel pour Microsoft 365.
+- **La puissance de calcul est limitée** : un document Sheets accepte un nombre maximal de cellules (20 millions depuis 2026, 10 millions auparavant), et devient lent bien avant. Pour des volumes importants, la même conclusion qu'avec Excel s'impose (2.5.4).
 - L'automatisation se fait avec **Google Apps Script**, un langage dérivé de JavaScript, comparable aux macros VBA (non exécuté ici).
 
 #### QUERY : du SQL dans une cellule
@@ -2461,21 +2467,21 @@ Décoration 118835.74
 total des six catégories : 617 715,45
 ```
 
-La requête SQL, et donc la fonction `QUERY` qui en est le miroir, donne le **Jardin en tête (166 201,16 €)**, devant la Maison (140 788,49 €), la Décoration (118 835,74 €) et la Cuisine (109 609,91 €). Elle retombe exactement sur la colonne « Site » du tableau croisé de la section 2.2, et le total des six catégories (617 715,45 €) est le chiffre d'affaires du Site. Apprendre SQL (chapitre 3) est donc aussi la meilleure façon d'apprendre `QUERY`.
+La requête SQL, et donc la fonction `QUERY` qui en est le miroir, donne le **Jardin en tête (166 201,16 \$)**, devant la Maison (140 788,49 \$), la Décoration (118 835,74 \$) et la Cuisine (109 609,91 \$). Elle retombe exactement sur la colonne « Site » du tableau croisé de la section 2.2, et le total des six catégories (617 715,45 \$) est le chiffre d'affaires du Site. Apprendre SQL (chapitre 3) est donc aussi la meilleure façon d'apprendre `QUERY`.
 
-### 2.6.2 Looker Studio : des tableaux de bord reliés à des sources
+### 2.6.2 Data Studio : des tableaux de bord reliés à des sources
 
-**Looker Studio** est un outil de tableaux de bord en ligne (anciennement « Data Studio »). Il ne stocke pas les données : il se **connecte** à des sources (feuilles Google Sheets, fichiers CSV, bases de données, services d'analyse du web…) et affiche des graphiques, des tableaux et des indicateurs qui se mettent à jour quand la source change. Trois notions suffisent pour démarrer :
+**Data Studio** est un outil de tableaux de bord en ligne (c'est son premier nom ; il est ensuite devenu « Looker Studio », puis a repris son nom d'origine en 2026). Il ne stocke pas lui-même vos données, à part un cache ou un extrait : il se **connecte** à des sources (feuilles Google Sheets, fichiers CSV, bases de données, services d'analyse du web…) et affiche des graphiques, des tableaux et des indicateurs qui se mettent à jour quand la source change. Trois notions suffisent pour démarrer :
 
 - une **dimension** est un champ qui décrit (catégorie, canal, mois) ; une **métrique** est un champ que l'on agrège (montant, quantité). C'est la distinction « lignes et colonnes » contre « valeurs » d'un tableau croisé ;
-- un **champ calculé** se définit par une formule sur les champs de la source : `SUM(montant) / COUNT_DISTINCT(id_commande)` donne le **panier moyen**, un ratio de sommes (2.2.4), dont nous avons calculé la valeur attendue en 2.5.2 : 102,33 € ;
+- un **champ calculé** se définit par une formule sur les champs de la source : `SUM(montant) / COUNT_DISTINCT(id_commande)` donne le **panier moyen**, un ratio de sommes (2.2.4), dont nous avons calculé la valeur attendue en 2.5.2 : 102,33 \$ ;
 - les **filtres** et **contrôles** (liste déroulante, sélecteur de dates) laissent le lecteur explorer le tableau de bord seul.
 
 Les points de vigilance sont ceux de tout tableau de bord relié à des données vivantes. **La fraîcheur** : le tableau de bord peut afficher des données mises en cache (une actualisation manuelle ou programmée peut être nécessaire). **L'accès** : celui qui voit le tableau de bord voit-il les données de la source ? Les identifiants de connexion et les droits sont à régler. **La responsabilité** : si la source change (une colonne renommée), le tableau de bord casse, et le lecteur ne le sait pas toujours. **La confidentialité** : relier des données personnelles de clients à un service en ligne demande de savoir où elles sont hébergées et qui y a accès (volume II, chapitre complémentaire sur la confidentialité). Le volume IV de la série (visualisation et communication) reviendra sur la conception de tableaux de bord.
 
 ### 2.6.3 Tableau d'équivalences
 
-Ce tableau rassemble les opérations du chapitre dans les cinq outils que vous rencontrerez. Il sert de **pense-bête** quand vous passez de l'un à l'autre.
+Ce tableau rassemble les opérations du chapitre dans les quatre outils que vous rencontrerez. Il sert de **pense-bête** quand vous passez de l'un à l'autre.
 
 | Opération | Excel | Google Sheets | SQL | pandas |
 |---|---|---|---|---|
@@ -2488,13 +2494,13 @@ Ce tableau rassemble les opérations du chapitre dans les cinq outils que vous r
 | Regrouper et agréger | tableau croisé dynamique | tableau croisé, `QUERY` | `GROUP BY` | `groupby`, `pivot_table` |
 | Requête dans une cellule | — | `QUERY` | — | — |
 | Découper un texte | `FRACTIONNER.TEXTE`, assistant | `SPLIT` | `SUBSTR`, `INSTR` | `str.split` |
-| Dépivoter | Power Query | formules, `QUERY` | `UNION ALL` | `melt` |
+| Dépivoter | Power Query | formules (`FLATTEN`, `SPLIT`) | `UNION ALL` | `melt` |
 | Calcul sur toute une colonne | formule recopiée, tableaux dynamiques | `ARRAYFORMULA` | expression dans `SELECT` | vectorisation |
 
 > ✅ **À retenir.**
-> - **Google Sheets** ressemble à Excel pour les fonctions et les tableaux croisés ; il se distingue par la **collaboration**, `QUERY`, `IMPORTRANGE` et `ARRAYFORMULA`. Ses limites de volume sont les mêmes qu'Excel, en plus strictes.
-> - **`QUERY` est du SQL** : le résultat attendu se vérifie par une requête SQL (ici, 617 715,45 € répartis sur 6 catégories, Jardin en tête).
-> - **Looker Studio** relie des tableaux de bord à des sources vivantes : pensez **fraîcheur, droits d'accès, confidentialité**.
+> - **Google Sheets** ressemble à Excel pour les fonctions et les tableaux croisés ; il se distingue par la **collaboration**, `QUERY`, `IMPORTRANGE` et `ARRAYFORMULA`. Comme Excel, il n'est pas fait pour les gros volumes : sa limite compte les cellules, pas les lignes.
+> - **`QUERY` est un cousin de SQL** : le résultat attendu se vérifie par une requête SQL (ici, 617 715,45 \$ répartis sur 6 catégories, Jardin en tête).
+> - **Data Studio** (anciennement Looker Studio) relie des tableaux de bord à des sources vivantes : pensez **fraîcheur, droits d'accès, confidentialité**.
 > - Un **tableau d'équivalences** entre Excel, Sheets, SQL et pandas évite de réapprendre chaque fois.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.8, exercice 2.12.
@@ -2512,28 +2518,28 @@ Vous savez maintenant :
 - **construire un tableau croisé dynamique**, regrouper des dates, afficher des proportions, comprendre qu'un champ calculé donne un **ratio de sommes**, et **recouper** le tableau par un autre chemin ;
 - **importer et nettoyer un export désordonné** avec Power Query (étapes rejouables), en réglant le délimiteur, l'**encodage** et les **paramètres régionaux**, en comptant les lignes à chaque étape et en **contrôlant un total** ;
 - **structurer un classeur** (README, données, calculs, présentation), tenir des **données ordonnées**, séparer les **hypothèses** des formules, tenir une **feuille de contrôles** et reconnaître les erreurs classiques de tableur ;
-- (en option) décrire un **modèle de données** en étoile, écrire des **mesures DAX**, situer les **macros** et les **scripts Office**, décider **quand quitter Excel** ; situer **Google Sheets** (`QUERY`, `IMPORTRANGE`, `ARRAYFORMULA`) et **Looker Studio**.
+- (en option) décrire un **modèle de données** en étoile, écrire des **mesures DAX**, situer les **macros** et les **scripts Office**, décider **quand quitter Excel** ; situer **Google Sheets** (`QUERY`, `IMPORTRANGE`, `ARRAYFORMULA`) et **Data Studio** (anciennement Looker Studio).
 
 Le chapitre a mis des chiffres sur des habitudes qui restent souvent des slogans. Tous ces chiffres ont été **recoupés par un second outil** (pandas ou SQL).
 
 | Ce que nous avons mesuré | Résultat |
 |---|---|
-| Le classeur de la gérante | 29 827 lignes, 12 946 commandes, 3 875 clients, **1 324 763,72 €** |
+| Le classeur de la gérante | 29 827 lignes, 12 946 commandes, 3 875 clients, **1 324 763,72 \$** |
 | 25 formules vérifiées (LibreOffice) contre pandas | écart maximal nul au centime |
 | Recalcul ligne par ligne contre colonne `montant` | **8 centimes** d'écart (arrondi à la ligne) |
-| `SOMME` sur une plage trop courte de 800 lignes | **33 638,83 €** disparus, aucun message |
-| Marge brute 2025 | 639 810,88 € (**48,30 %** du chiffre d'affaires) |
+| `SOMME` sur une plage trop courte de 800 lignes | **33 638,83 \$** disparus, aucun message |
+| Marge brute 2025 | 639 810,88 \$ (**48,30 %** du chiffre d'affaires) |
 | Tableau croisé : 18 cases (catégorie × canal), 72 cases (catégorie × mois) | écart nul contre `SOMME.SI.ENS` |
-| 500 lignes copiées deux fois | total gonflé de **20 866,33 €**, doublons détectés par les contrôles |
-| Export de caisse : 289 lignes brutes → lignes de vente | **280** (3 de titre, 1 en-tête, 4 en-têtes répétés, 1 total) |
-| Réparation des montants manquants contre le total de l'export | **2,62 €** d'écart : des remises ignorées |
+| 500 lignes copiées deux fois | total gonflé de **20 866,33 \$**, doublons détectés par les contrôles |
+| Export de caisse : 289 lignes brutes → lignes de vente | **280** (retirées : 3 en haut, 1 en-tête, 4 en-têtes répétés, 1 total) |
+| Réparation des montants manquants contre le total de l'export | **2,62 \$** d'écart : une remise ignorée |
 | Jointure sur le nom d'article (non unique) | 280 lignes → **560**, total doublé |
-| Marge 2026 selon l'hypothèse de volume | 699 147,47 € (+ 5 %) ou 665 854,73 € (stable) |
-| Chiffre d'affaires du Site, trois outils (formule, SQL, pandas) | **617 715,45 €** partout |
+| Marge 2026 selon l'hypothèse de volume | 699 147,47 \$ (+ 5 %) ou 665 854,73 \$ (stable) |
+| Chiffre d'affaires du Site, trois outils (formule, SQL, pandas) | **617 715,45 \$** partout |
 
 Le fil conducteur du chapitre tient en une phrase : **un chiffre de tableur n'est fiable que s'il peut être recoupé**. Le recoupement prend plusieurs formes : un total comparé à une source indépendante, le nombre de lignes avant et après chaque transformation, la même requête dans deux outils, une feuille de contrôles. Quelles que soient les fonctions que vous maîtrisez, la discipline reste la même.
 
-> ⚠️ **Ce que ce chapitre n'a pas pu vérifier.** Excel n'était pas installé : les formules ont été calculées avec LibreOffice, qui peut différer d'Excel (dans un cas, une racine carrée d'un nombre négatif donne `#VALEUR!` au lieu de `#NOMBRE!`, et une clé numérique est comparée à du texte avec plus d'indulgence). Les codes de format de `TEXTE` dépendent de la langue d'Excel. Les **tableaux croisés dynamiques réels**, **Power Query**, **Power Pivot et DAX**, **VBA**, **Office Scripts**, **Google Sheets** et **Looker Studio** n'ont pas été exécutés : les scripts correspondants sont signalés « non exécutés », avec le résultat attendu recalculé en pandas ou en SQL. Les menus et les libellés des « copies d'écran » (des maquettes dessinées) sont **à vérifier** dans votre version.
+> ⚠️ **Ce que ce chapitre n'a pas pu vérifier.** Excel n'était pas installé : les formules ont été calculées avec LibreOffice, qui peut différer d'Excel (dans un cas, une racine carrée d'un nombre négatif donne `#VALEUR!` au lieu de `#NOMBRE!`, et une clé numérique est comparée à du texte avec plus d'indulgence). Les codes de format de `TEXTE` dépendent de la langue d'Excel. Les **tableaux croisés dynamiques réels**, **Power Query**, **Power Pivot et DAX**, **VBA**, **Office Scripts**, **Google Sheets** et **Data Studio** n'ont pas été exécutés : les scripts correspondants sont signalés « non exécutés », avec le résultat attendu recalculé en pandas ou en SQL. Les menus et les libellés des « copies d'écran » (des maquettes dessinées) sont **à vérifier** dans votre version.
 
 Le chapitre 3 apprend le **SQL**, le langage des bases de données. Vous y retrouverez la plupart des questions de ce chapitre (« combien, pour quelle catégorie, quel mois ? »), écrites cette fois dans un langage qui traite sans difficulté des millions de lignes, qui se **rejoue** exactement et qui ne dépend d'aucun menu.
 
@@ -2579,9 +2585,9 @@ Deux sections facultatives prolongent ce parcours : **➕ 3.5 SQL avancé** (sou
 Les requêtes de ce chapitre sont **réellement exécutées** : les tableaux que vous verrez sous chaque bloc sont les résultats produits par SQLite (version 3.46) au moment où le livre a été fabriqué, pas des résultats imaginés. Deux précautions de lecture :
 
 - le chapitre travaille sur une **copie jetable** de la base, ce qui nous autorise à créer des index ou des vues sans rien abîmer ;
-- le SQL est un langage normalisé, mais **chaque produit a son dialecte**. Ce que vous lirez ici est du SQL courant, qui fonctionne tel quel sur la plupart des bases ; ce qui est propre à SQLite est signalé, et la section 3.6 dresse la liste des différences.
+- le SQL est un langage normalisé, mais **chaque produit a son dialecte**. Ce que vous lirez ici est du SQL courant, dont l'essentiel fonctionne tel quel sur la plupart des bases ; ce qui est propre à SQLite est signalé, et la section 3.6 dresse la liste des différences.
 
-> 🧭 **En pratique : lire les résultats avec un œil d'analyste.** Après chaque requête, posez-vous toujours trois questions : *combien de lignes attendais-je ? quelle est la signification d'une ligne du résultat ? ce chiffre est-il plausible ?* Le chapitre vous y entraîne en comparant systématiquement les résultats à des ordres de grandeur connus (36 395 commandes, un chiffre d'affaires annuel de l'ordre du million d'euros…) et, quand c'est possible, à un second outil.
+> 🧭 **En pratique : lire les résultats avec un œil d'analyste.** Après chaque requête, posez-vous toujours trois questions : *combien de lignes attendais-je ? quelle est la signification d'une ligne du résultat ? ce chiffre est-il plausible ?* Le chapitre vous y entraîne en comparant systématiquement les résultats à des ordres de grandeur connus (36 395 commandes, un chiffre d'affaires annuel de l'ordre du million de dollars…) et, quand c'est possible, à un second outil.
 
 Les applications guidées et les exercices de ce chapitre sont dans le cahier : vous y trouverez une base prête à l'emploi et une trentaine de requêtes à écrire, corrigées.
 
@@ -2663,7 +2669,7 @@ INSERT INTO demo_clients VALUES (1, 'Ville A'), (2, 'Ville B');
 INSERT INTO demo_commandes VALUES (10, 1, 25.0);
 ```
 
-La clause `REFERENCES` déclare la clé étrangère, `CHECK` impose une règle sur la valeur, `NOT NULL` interdit l'absence. Essayons maintenant d'insérer deux lignes incohérentes :
+La clause `REFERENCES` déclare la clé étrangère, `CHECK` impose une règle sur la valeur, `NOT NULL` interdit l'absence. (`PRAGMA foreign_keys = ON` est propre à SQLite, qui ne contrôle les clés étrangères que si on le lui demande.) Essayons maintenant d'insérer deux lignes incohérentes :
 
 ```python
 for requete in ("INSERT INTO demo_commandes VALUES (11, 99, 10.0)", "INSERT INTO demo_commandes VALUES (12, 1, -5.0)"):
@@ -2700,29 +2706,29 @@ LIMIT 5
            5    2023-01-01 Boutique
 ```
 
-`LIMIT 5` borne le nombre de lignes renvoyées : c'est le bon réflexe pour **regarder** une table sans en afficher soixante mille lignes. On peut écrire `SELECT *` pour obtenir toutes les colonnes ; c'est pratique en exploration, mais à éviter dans une requête que l'on garde : si la table gagne une colonne demain, le résultat change à votre insu, et la base transporte inutilement des données.
+`LIMIT 5` borne le nombre de lignes renvoyées : c'est le bon réflexe pour **regarder** une table sans en afficher des dizaines de milliers de lignes. On peut écrire `SELECT *` pour obtenir toutes les colonnes ; c'est pratique en exploration, mais à éviter dans une requête que l'on garde : si la table gagne une colonne demain, le résultat change à votre insu, et la base transporte inutilement des données.
 
-Une requête ne se contente pas de **recopier** des colonnes : elle peut en **calculer**. On donne alors un nom au résultat avec `AS` (un **alias**). La marge d'un produit est la différence entre son prix de vente et son coût d'achat ; le taux de marge la rapporte au prix :
+Une requête ne se contente pas de **recopier** des colonnes : elle peut en **calculer**. On donne alors un nom au résultat avec `AS` (un **alias**). La marge d'un produit est la différence entre son prix de vente et son coût d'achat ; le taux de marque (souvent appelé « taux de marge » dans le langage courant) la rapporte au prix :
 
 ```sql
 SELECT nom_produit, prix_vente, cout_achat,
        ROUND(prix_vente - cout_achat, 2) AS marge,
-       ROUND(100 * (prix_vente - cout_achat) / prix_vente, 1) AS taux_marge
+       ROUND(100 * (prix_vente - cout_achat) / prix_vente, 1) AS taux_marque
 FROM produits
-ORDER BY taux_marge DESC
+ORDER BY taux_marque DESC
 LIMIT 5
 ```
 <!--sortie-->
 ```text
-      nom_produit  prix_vente  cout_achat  marge  taux_marge
- Pochette compact         7.9        3.16   4.74        60.0
- Transat nordique        11.9        4.76   7.14        60.0
-  Tablier compact        29.9       12.01  17.89        59.8
-    Rideau design        31.9       12.84  19.06        59.7
-Guirlande compact        54.9       22.17  32.73        59.6
+      nom_produit  prix_vente  cout_achat  marge  taux_marque
+ Pochette compact         7.9        3.16   4.74         60.0
+ Transat nordique        11.9        4.76   7.14         60.0
+  Tablier compact        29.9       12.01  17.89         59.8
+    Rideau design        31.9       12.84  19.06         59.7
+Guirlande compact        54.9       22.17  32.73         59.6
 ```
 
-Nous avons ajouté `ORDER BY` (section suivante) pour afficher les cinq produits au taux de marge le plus élevé : ils se situent autour de **60 %**, ce qui est cohérent avec la façon dont les coûts d'achat de la boutique ont été fixés (entre 40 et 65 % du prix). **Tout calcul dans un `SELECT` se fait ligne par ligne** : la marge de chaque produit est calculée indépendamment des autres. Nous verrons en 3.1.6 comment calculer à l'échelle de **groupes** de lignes.
+Nous avons ajouté `ORDER BY` (section 3.1.4) pour afficher les cinq produits au taux de marque le plus élevé : ils se situent autour de **60 %**, ce qui est cohérent avec la façon dont les coûts d'achat de la boutique ont été fixés (entre 40 et 65 % du prix). C'est un calcul simplifié, sur le prix TTC ; le vrai taux de marque, hors taxes (section 1.5), est plus bas. **Tout calcul dans un `SELECT` se fait ligne par ligne** : la marge de chaque produit est calculée indépendamment des autres. Nous verrons en 3.1.6 comment calculer à l'échelle de **groupes** de lignes.
 
 ### 3.1.3 WHERE : ne garder que les lignes utiles
 
@@ -2778,7 +2784,7 @@ ORDER BY prix_vente
         119 Bougie parfumée compact  Bien-être        56.9
 ```
 
-Le résultat compte quatre lignes, et un détail doit vous alerter : **« Bougie nordique » apparaît deux fois**, avec deux identifiants et deux prix différents. Dans cette base, **le nom d'un produit n'est pas une clé** ; c'est `id_produit` qui l'est. Regrouper par nom dans une analyse fusionnerait à tort deux articles distincts. Un analyste se méfie toujours des colonnes « qui ressemblent » à une clé.
+Le résultat compte quatre lignes, et un détail doit vous alerter : **« Bougie nordique » apparaît deux fois** (et « Bougie parfumée compact » aussi), avec deux identifiants et deux prix différents. Dans cette base, **le nom d'un produit n'est pas une clé** ; c'est `id_produit` qui l'est. Regrouper par nom dans une analyse fusionnerait à tort deux articles distincts. Un analyste se méfie toujours des colonnes « qui ressemblent » à une clé. (Autre prudence : dans SQLite, `LIKE` ignore la casse des lettres sans accent, `'bougie%'` donnerait donc les mêmes lignes ; dans PostgreSQL ou DuckDB, il ne trouverait rien : voir 3.6.)
 
 > ⚠️ **Piège : `AND` passe avant `OR`.** Comme en arithmétique où la multiplication précède l'addition, `AND` est évalué **avant** `OR`. La condition `canal = 'Site' OR canal = 'Réseaux' AND code_promo = 'SOLDES'` signifie « toutes les commandes du site, **plus** celles des réseaux avec un code `SOLDES` ». Écrivez toujours des **parenthèses** pour dire ce que vous pensez : `(canal = 'Site' OR canal = 'Réseaux') AND code_promo = 'SOLDES'`. Sur les données de la boutique, la première lecture renvoie 15 810 commandes, la seconde 1 593 : le même texte, écrit sans parenthèses, change le résultat d'un facteur dix.
 
@@ -2820,7 +2826,7 @@ Transat nordique    Jardin       152.9
       Panier mat    Maison       104.9
 ```
 
-> ⚠️ **Piège : `LIMIT` sans `ORDER BY`.** Sans tri, « les cinq premières lignes » n'ont aucune signification : l'ordre dans lequel une base renvoie ses lignes **n'est pas garanti**, et il peut changer d'un jour à l'autre (après la création d'un index, par exemple). Tout `LIMIT` qui compte doit être précédé d'un `ORDER BY`, et d'un critère de départage si des ex æquo sont possibles.
+> ⚠️ **Piège : `LIMIT` sans `ORDER BY`.** Sans tri, « les cinq premières lignes » n'ont aucune signification : l'ordre dans lequel une base renvoie ses lignes **n'est pas garanti**, et il peut changer d'un jour à l'autre (après la création d'un index, par exemple). Tout `LIMIT` qui compte doit être accompagné d'un `ORDER BY`, et d'un critère de départage si des ex æquo sont possibles.
 
 `DISTINCT` élimine les doublons du résultat. Quels canaux de vente apparaissent dans les commandes ?
 
@@ -2906,13 +2912,13 @@ Avec `0` pour le dimanche et `6` pour le samedi, on lit que **le samedi est le j
 
 ### 3.1.6 Agréger : COUNT, SUM, AVG, MIN, MAX et GROUP BY
 
-Jusqu'ici, chaque ligne du résultat correspondait à une ligne de la table. L'**agrégation** change le grain : elle **résume** plusieurs lignes en une seule. Les cinq fonctions d'agrégation de base sont :
+Jusqu'ici, chaque ligne du résultat correspondait à une ligne de la table. L'**agrégation** change le grain : elle **résume** plusieurs lignes en une seule. Les fonctions d'agrégation de base sont :
 
 | Fonction | Rôle |
 |---|---|
 | `COUNT(*)` | nombre de lignes |
 | `COUNT(colonne)` | nombre de lignes où la colonne **n'est pas absente** |
-| `COUNT(DISTINCT colonne)` | nombre de valeurs **différentes** |
+| `COUNT(DISTINCT colonne)` | nombre de valeurs **différentes** (sans les absentes) |
 | `SUM(colonne)`, `AVG(colonne)` | somme, moyenne |
 | `MIN(colonne)`, `MAX(colonne)` | plus petite, plus grande valeur |
 
@@ -2932,7 +2938,7 @@ FROM lignes_commande
      83905 3653157.28                    43.54         36395        100.38
 ```
 
-Le chiffre d'affaires cumulé des trois ans est de **3 653 157,28 €**. Remarquez la différence entre deux moyennes que l'on confond souvent : le **montant moyen par ligne** (43,54 €) et le **panier moyen** (100,38 €), c'est-à-dire le montant moyen **par commande**. Le panier moyen se calcule en divisant la somme par le nombre de **commandes distinctes** ; `AVG(montant)` moyenne, lui, des **lignes**. Les deux sont corrects, ils répondent à des questions différentes, et c'est à vous de choisir celle que la gérante pose.
+Le chiffre d'affaires cumulé des trois ans est de **3 653 157,28 \$**. Remarquez la différence entre deux moyennes que l'on confond souvent : le **montant moyen par ligne** (43,54 \$) et le **panier moyen** (100,38 \$), c'est-à-dire le montant moyen **par commande**. Le panier moyen se calcule en divisant la somme par le nombre de **commandes distinctes** ; `AVG(montant)` moyenne, lui, des **lignes**. Les deux sont corrects, ils répondent à des questions différentes, et c'est à vous de choisir celle que la gérante pose.
 
 Avec `GROUP BY`, la table est d'abord découpée en **paquets** (un par valeur de la colonne de regroupement), puis chaque agrégat est calculé **paquet par paquet**. Le résultat compte une ligne par paquet. Les statistiques du catalogue par catégorie :
 
@@ -2954,7 +2960,7 @@ Décoration           20       38.05      11.9      96.9
  Papeterie           20       11.35       2.9      21.9
 ```
 
-Chaque catégorie compte 20 produits ; la papeterie a le prix moyen le plus bas (11,35 €), la maison (51,85 €) et le jardin (51,75 €) les plus hauts. On peut regrouper par **plusieurs** colonnes : un paquet par combinaison. Les commandes par année et par canal :
+Chaque catégorie compte 20 produits ; la papeterie a le prix moyen le plus bas (11,35 \$), la maison (51,85 \$) et le jardin (51,75 \$) les plus hauts. On peut regrouper par **plusieurs** colonnes : un paquet par combinaison. Les commandes par année et par canal :
 
 ```sql
 SELECT strftime('%Y', date_commande) AS annee, canal, COUNT(*) AS nb_commandes
@@ -2978,7 +2984,7 @@ annee    canal  nb_commandes
 
 On lit deux tendances en même temps : le **Site** progresse chaque année (4 272, 5 113 puis 6 078 commandes) tandis que la **Boutique** recule (5 916, 5 617 puis 5 442). Voilà de quoi alimenter la question que la gérante se pose depuis longtemps : *le site fait-il perdre des clients à la boutique ?* Ce tableau ne prouve rien (les clients du site sont-ils les mêmes ?), mais il oriente l'analyse, et c'est ce qu'on attend d'un premier regard.
 
-> 💡 **Règle d'or du `GROUP BY`.** Dans un `SELECT` qui regroupe, chaque colonne est soit **dans le `GROUP BY`**, soit **à l'intérieur d'une fonction d'agrégation**. Il n'y a pas de troisième possibilité raisonnable : si vous affichiez une autre colonne, la base ne saurait pas laquelle des lignes du paquet choisir. (SQLite tolère l'écart et choisit une ligne au hasard ; la plupart des autres bases refusent la requête. Ne vous appuyez jamais dessus.)
+> 💡 **Règle d'or du `GROUP BY`.** Dans un `SELECT` qui regroupe, chaque colonne est soit **dans le `GROUP BY`**, soit **à l'intérieur d'une fonction d'agrégation**. Il n'y a pas de troisième possibilité raisonnable : si vous affichiez une autre colonne, la base ne saurait pas laquelle des lignes du paquet choisir. (SQLite tolère l'écart et choisit une ligne arbitraire ; la plupart des autres bases refusent la requête. Ne vous appuyez jamais dessus.)
 
 ### 3.1.7 HAVING et l'ordre logique d'exécution
 
@@ -2990,7 +2996,7 @@ FROM commandes
 WHERE date_commande >= '2025-01-01'
 GROUP BY id_client
 HAVING COUNT(*) >= 15
-ORDER BY nb_commandes DESC
+ORDER BY nb_commandes DESC, id_client
 LIMIT 5
 ```
 <!--sortie-->
@@ -3003,7 +3009,7 @@ LIMIT 5
         90            19
 ```
 
-Le client numéro 1360 a passé 25 commandes en 2025, le 2987 en a passé 23. Ces deux conditions ne sont pas interchangeables : `WHERE date_commande >= …` agit sur chaque commande **avant** de les compter ; `HAVING COUNT(*) >= 15` agit sur le compte **une fois les paquets formés**. Pour ne pas se tromper, il faut connaître l'ordre dans lequel le moteur **exécute** une requête, qui n'est **pas** l'ordre dans lequel on l'écrit :
+Le client numéro 1360 a passé 25 commandes en 2025, le 2987 en a passé 23. (Le client 3737 a lui aussi 19 commandes, comme le client 90 : le second critère de tri, `id_client`, décide de celui qu'on affiche.) Les deux conditions ne sont pas interchangeables : `WHERE date_commande >= …` agit sur chaque commande **avant** de les compter ; `HAVING COUNT(*) >= 15` agit sur le compte **une fois les paquets formés**. Pour ne pas se tromper, il faut connaître l'ordre dans lequel le moteur **exécute** une requête, qui n'est **pas** l'ordre dans lequel on l'écrit :
 
 
 ![L'ordre d'écriture d'une requête SQL (en haut) n'est pas l'ordre de son exécution (en bas) : le moteur commence par FROM et les jointures, filtre, regroupe, filtre les groupes, et seulement alors calcule les colonnes du SELECT, trie et limite.](figures/ch03-ordre-execution.png)
@@ -3047,7 +3053,7 @@ egal  est_nul somme  avec_defaut
 None        1  None            0
 ```
 
-Le résultat est parlant : `NULL = NULL` n'est **pas vrai** (on ne peut pas affirmer que deux inconnues sont égales : le résultat est lui-même inconnu), il faut écrire `IS NULL` ; `1 + NULL` donne `NULL` ; et `COALESCE(x, y)` renvoie la première valeur qui n'est pas absente, ce qui permet de **remplacer** une absence par une valeur par défaut. On dit que le SQL a une **logique à trois valeurs** : vrai, faux, inconnu. Une condition `WHERE` ne garde que les lignes **vraies** : les lignes dont la condition est « inconnue » sont éliminées comme les fausses.
+(pandas, qui affiche les tableaux de ce chapitre, écrit un `NULL` sous la forme `None` ou `NaN` selon la colonne, et une condition vraie sous la forme `1`.) Le résultat est parlant : `NULL = NULL` n'est **pas vrai** (on ne peut pas affirmer que deux inconnues sont égales : le résultat est lui-même inconnu), il faut écrire `IS NULL` ; `1 + NULL` donne `NULL` ; et `COALESCE(x, y)` renvoie la première valeur qui n'est pas absente, ce qui permet de **remplacer** une absence par une valeur par défaut. On dit que le SQL a une **logique à trois valeurs** : vrai, faux, inconnu. Une condition `WHERE` ne garde que les lignes **vraies** : les lignes dont la condition est « inconnue » sont éliminées comme les fausses.
 
 Les fonctions d'agrégation **ignorent** les valeurs absentes, ce qui provoque des erreurs silencieuses si l'on n'y prend garde. Prenons une petite table à trois lignes, `1`, `NULL` et `3` :
 
@@ -3084,7 +3090,7 @@ FROM commandes
 
 Nous avons croisé plusieurs pièges ; en voici quatre autres, que tout analyste rencontre un jour.
 
-**1. La division entière.** Dans la plupart des bases (dont SQLite), diviser un entier par un entier renvoie un **entier** : `7 / 2` donne 3. Pour calculer une part, on force une division décimale en multipliant par `100.0` ou en divisant par `2.0`. Voici la part de lignes vendues avec une remise, calculée de façon naïve puis correcte :
+**1. La division entière.** Dans plusieurs bases (SQLite, PostgreSQL, SQL Server), diviser un entier par un entier renvoie un **entier** : `7 / 2` donne 3. Pour calculer une part, on force une division décimale en multipliant par `100.0` ou en divisant par `2.0`. Voici la part de lignes vendues avec une remise, calculée de façon naïve puis correcte :
 
 ```sql
 SELECT SUM(CASE WHEN remise_pct > 0 THEN 1 ELSE 0 END) / COUNT(*) AS part_naive,
@@ -3099,7 +3105,7 @@ FROM lignes_commande
 
 La version naïve donne **0** ; la bonne, 15,8 %. Ce piège est vicieux parce qu'**aucune erreur ne s'affiche** : on lirait « 0 % de remises » sans sourciller.
 
-**2. La moyenne des moyennes.** La moyenne de deux moyennes n'est la moyenne de l'ensemble que si les groupes ont **la même taille**. Prenons deux canaux fictifs : A, avec 2 commandes de panier moyen 100 €, et B, avec 8 commandes de panier moyen 50 € :
+**2. La moyenne des moyennes.** La moyenne de deux moyennes n'est la moyenne de l'ensemble que si les groupes ont **la même taille**. Prenons deux canaux fictifs : A, avec 2 commandes de panier moyen 100 \$, et B, avec 8 commandes de panier moyen 50 \$ :
 
 ```sql
 WITH paniers(canal, nb_commandes, panier_moyen) AS (VALUES ('A', 2, 100.0), ('B', 8, 50.0))
@@ -3113,7 +3119,7 @@ FROM paniers
                  75.0              60.0
 ```
 
-La moyenne naïve donne 75 €, la bonne (pondérée par le nombre de commandes) **60 €**. Sur les trois vrais canaux de la boutique l'écart est minuscule (nous le verrons en 3.4) parce que les paniers y sont très semblables ; la règle, elle, ne change pas : **on agrège toujours à partir du détail**, jamais à partir de résumés.
+La moyenne naïve donne 75 \$, la bonne (pondérée par le nombre de commandes) **60 \$**. Sur les trois vrais canaux de la boutique l'écart est minuscule (nous le verrons en 3.4) parce que les paniers y sont très semblables ; la règle, elle, ne change pas : **on agrège toujours à partir du détail**, jamais à partir de résumés.
 
 **3. `BETWEEN` et les heures.** `BETWEEN '2025-11-01' AND '2025-11-30'` inclut le 30 novembre **si la colonne ne contient que des dates**. Si elle contient aussi l'heure, `'2025-11-30 14:20'` est plus grand que `'2025-11-30'` et la dernière journée disparaît. Reconstituons un horodatage en collant la date et l'heure :
 
@@ -3165,7 +3171,7 @@ WHERE c.id_commande = 34177
        34177  Site Lanterne mat         1         121.44          20    97.15
 ```
 
-La commande contient deux lignes du même article, une lanterne vendue 121,44 € l'unité avec 20 % de remise : 194,30 € pour deux, 97,15 € pour une seule. Trois tables, deux jointures, un seul `SELECT`. Quelques conventions de lecture :
+La commande contient deux lignes du même article, une lanterne vendue 121,44 \$ l'unité avec 20 % de remise : 194,30 \$ pour deux, 97,15 \$ pour une seule. Trois tables, deux jointures, un seul `SELECT`. Quelques conventions de lecture :
 
 - `commandes c` donne à la table un **alias court** (`c`) pour ne pas avoir à écrire son nom en entier ; `c.id_commande` se lit « la colonne `id_commande` de `c` ».
 - **Préfixer chaque colonne par son alias** évite l'ambiguïté (deux tables ont une colonne `id_commande`) et rend la requête lisible : on voit d'où vient chaque information.
@@ -3173,7 +3179,7 @@ La commande contient deux lignes du même article, une lanterne vendue 121,44 �
 
 ### 3.2.2 INNER JOIN : ne garder que les correspondances
 
-`JOIN` seul est un raccourci de **`INNER JOIN`** : on ne garde que les lignes qui ont une correspondance **des deux côtés**. Pour voir ce que cela implique, utilisons de minuscules tables inventées, deux clients (Ana, Bao, Chloé) et quatre commandes :
+`JOIN` seul est un raccourci de **`INNER JOIN`** : on ne garde que les lignes qui ont une correspondance **des deux côtés**. Pour voir ce que cela implique, utilisons de minuscules tables inventées, trois clients (Ana, Bao, Chloé) et quatre commandes :
 
 ```sql
 WITH clients_mini(id, nom) AS (VALUES (1, 'Ana'), (2, 'Bao'), (3, 'Chloé')),
@@ -3191,7 +3197,7 @@ JOIN cmd_mini m ON m.id_client = c.id
 Chloé      12     50.0
 ```
 
-Le résultat compte trois lignes : Ana avec ses deux commandes, Chloé avec la sienne. **Bao a disparu** (elle n'a passé aucune commande) et **la commande 13 aussi** (son client, le numéro 4, n'existe pas dans la table des clients). C'est l'effet d'une jointure interne : toute ligne sans partenaire est écartée, silencieusement. La figure de la page suivante résume les quatre grandes jointures sur deux tables de trois lignes.
+Le résultat compte trois lignes : Ana avec ses deux commandes, Chloé avec la sienne. **Bao a disparu** (elle n'a passé aucune commande) et **la commande 13 aussi** (son client, le numéro 4, n'existe pas dans la table des clients). C'est l'effet d'une jointure interne : toute ligne sans partenaire est écartée, silencieusement. La figure ci-dessous résume les quatre grandes jointures sur deux tables de trois lignes.
 
 
 ![Deux tables de trois lignes jointes sur leur clé : la jointure interne garde les correspondances, la jointure à gauche garde toutes les lignes de la première table, la jointure à droite toutes celles de la seconde, la jointure complète les deux ; les lignes sans correspondance sont complétées par des valeurs absentes.](figures/ch03-jointures.png)
@@ -3218,7 +3224,7 @@ Décoration       5897 258742.0
  Papeterie       4421  56629.0
 ```
 
-Le **jardin** arrive en tête (353 955 €), devant la maison (304 614 €) et la décoration (258 742 €) ; la papeterie ferme la marche (56 629 €). Pour vérifier le résultat, additionnez les six chiffres d'affaires : on retrouve **1 324 764 €**, le chiffre d'affaires total de 2025 que nous obtiendrons de façon indépendante en 3.4. Quand une jointure ne perd ni ne duplique de lignes, **les sous-totaux se recoupent avec le total**. Faire ce contrôle est un réflexe d'analyste.
+Le **jardin** arrive en tête (353 955 \$), devant la maison (304 614 \$) et la décoration (258 742 \$) ; la papeterie ferme la marche (56 629 \$). Pour vérifier le résultat, additionnez les six chiffres d'affaires : on retrouve **1 324 764 \$**, le chiffre d'affaires total de 2025 que nous obtiendrons de façon indépendante en 3.4. Quand une jointure ne perd ni ne duplique de lignes, **les sous-totaux se recoupent avec le total**. Faire ce contrôle est un réflexe d'analyste.
 
 ### 3.2.3 LEFT JOIN : garder tout le monde
 
@@ -3268,7 +3274,7 @@ WHERE o.date_commande >= '2025-01-01' AND o.id_commande IS NULL
                                0
 ```
 
-Elle renvoie **0 ligne**, ce qui est absurde : la condition `o.date_commande >= …` est fausse quand `o` est absente (`NULL`), donc le `WHERE` **élimine** précisément les lignes que le `LEFT JOIN` voulait garder, et la jointure à gauche se comporte comme une jointure interne. La bonne écriture met le filtre **dans le `ON`** :
+Elle compte **0 client**, ce qui est absurde : la condition `o.date_commande >= …` est inconnue, donc pas vraie, quand `o` est absente (`NULL`), donc le `WHERE` **élimine** précisément les lignes que le `LEFT JOIN` voulait garder, et la jointure à gauche se comporte comme une jointure interne. La bonne écriture met le filtre **dans le `ON`** :
 
 ```sql
 SELECT COUNT(*) AS clients_sans_commande_2025
@@ -3282,7 +3288,7 @@ WHERE o.id_commande IS NULL
                        2125
 ```
 
-On obtient **2 125 clients** sans commande en 2025 (6 000 clients au total, 3 875 actifs en 2025 : 6 000 − 3 875 = 2 125). La règle : **une condition qui décrit *quelles lignes de droite peuvent correspondre* va dans le `ON` ; une condition qui décrit *quelles lignes finales on garde* va dans le `WHERE`.**
+On obtient **2 125 clients** sans commande en 2025 (6 000 clients au total, dont 3 875 actifs en 2025, comme on le verra en 3.2.7 : 6 000 − 3 875 = 2 125). La règle : **une condition qui décrit *quelles lignes de droite peuvent correspondre* va dans le `ON` ; une condition qui décrit *quelles lignes finales on garde* va dans le `WHERE`.**
 
 Les anti-jointures servent aussi à **contrôler l'intégrité** d'une base dont les clés ne sont pas déclarées, comme la nôtre. Combien de lignes de commande désignent un produit inexistant, de commandes sans aucune ligne, de commandes dont le client est inconnu ?
 
@@ -3362,7 +3368,7 @@ Boutique Retrait magasin         16975
     Site Retrait magasin          1099
 ```
 
-Sans la grille, un simple `GROUP BY canal, mode_livraison` aurait renvoyé sept lignes seulement et **n'aurait jamais montré** que la boutique n'offre ni livraison à domicile ni point relais (deux lignes à 0). Avec elle, les combinaisons impossibles apparaissent explicitement. Notez le `COUNT(c.id_commande)`, et non `COUNT(*)` : il compte les commandes **réellement présentes** (zéro pour les lignes complétées), alors que `COUNT(*)` compterait la ligne de la grille elle-même et donnerait 1.
+Sans la grille, un simple `GROUP BY canal, mode_livraison` aurait renvoyé sept lignes seulement et **n'aurait jamais montré** qu'aucune commande de la boutique n'utilise la livraison à domicile ni le point relais (deux lignes à 0). Avec elle, les combinaisons absentes apparaissent explicitement. Notez le `COUNT(c.id_commande)`, et non `COUNT(*)` : il compte les commandes **réellement présentes** (zéro pour les lignes complétées), alors que `COUNT(*)` compterait la ligne de la grille elle-même et donnerait 1.
 
 Une **auto-jointure** joint une table **avec elle-même**, sous deux alias différents. Elle sert à comparer des lignes entre elles. Un client a-t-il passé deux commandes le même jour (doublon de saisie, ou commande oubliée complétée après coup) ?
 
@@ -3373,6 +3379,7 @@ JOIN commandes b ON a.id_client = b.id_client
                 AND a.date_commande = b.date_commande
                 AND a.id_commande < b.id_commande
 WHERE a.date_commande >= '2025-12-01'
+ORDER BY a.date_commande, a.id_commande
 LIMIT 5
 ```
 <!--sortie-->
@@ -3396,12 +3403,12 @@ On compte **321 paires** de ce type : à étudier avant de conclure à une erreu
 
 ### 3.2.6 Le piège de la multiplication des lignes
 
-C'est **la** source d'erreurs de chiffres du métier. Rappelons la règle : une jointure « un à plusieurs » **recopie** chaque ligne du côté « un » autant de fois qu'elle a de correspondances du côté « plusieurs ». Les colonnes du côté « un » se retrouvent alors **multipliées**, et toute somme sur ces colonnes est fausse.
+C'est **la** source d'erreurs de chiffres du métier. Rappelons la règle : une jointure « un à plusieurs » **recopie** chaque ligne du côté « un » autant de fois qu'elle a de correspondances du côté « plusieurs » (on parle aussi de *fan-out*). Les colonnes du côté « un » se retrouvent alors **multipliées**, et toute somme sur ces colonnes est fausse.
 
 Un exemple concret avec le budget publicitaire. La table `jours_exploitation` contient la dépense publicitaire de chaque **jour** ; la table `commandes` contient plusieurs commandes par jour. Si l'on joint les deux sur la date, la dépense d'un jour est recopiée **une fois par commande** de ce jour-là :
 
 
-![Un jour de dépense publicitaire de 150 € joint aux trois commandes de ce jour : la dépense apparaît trois fois dans le résultat, et la somme passe de 150 € à 450 €.](figures/ch03-multiplication.png)
+![Un jour de dépense publicitaire de 150 \$ joint aux trois commandes de ce jour : la dépense apparaît trois fois dans le résultat, et la somme passe de 150 \$ à 450 \$.](figures/ch03-multiplication.png)
 
 Voyons l'effet sur les vraies données. La dépense publicitaire de 2025, sommée directement, puis après la jointure :
 
@@ -3423,7 +3430,7 @@ WHERE j.date >= '2025-01-01'
           2991731.0
 ```
 
-Le budget réel est de **75 995 €**. La jointure en affiche **2 991 731 €**, soit près de **quarante fois trop** : chaque jour a été compté autant de fois qu'il comptait de commandes (une trentaine en moyenne). Ce genre d'erreur se produit **sans message d'erreur**, et le résultat n'a rien d'absurde au premier regard : un directeur marketing qui lirait trois millions d'euros de publicité aurait d'abord un doute sur les données, pas sur la requête.
+Le budget réel est de **75 995 \$**. La jointure en affiche **2 991 731 \$**, soit près de **quarante fois trop** : chaque jour a été compté autant de fois qu'il comptait de commandes (environ 35 en moyenne en 2025, et davantage les jours de forte dépense). Ce genre d'erreur se produit **sans message d'erreur**, et rien dans le résultat ne désigne le coupable : un directeur marketing qui lirait trois millions de dollars de publicité, plus de deux fois le chiffre d'affaires, douterait d'abord des données, pas de la requête.
 
 Même phénomène, plus discret, pour un simple comptage. Combien de commandes y a-t-il après jointure avec leurs lignes ?
 
@@ -3457,7 +3464,7 @@ WHERE j.date >= '2025-01-01'
   75995.0
 ```
 
-On retrouve les **75 995 €** : la jointure à un seul partenaire par jour ne multiplie rien.
+On retrouve les **75 995 \$** : la jointure à un seul partenaire par jour ne multiplie rien.
 
 2. **Compter des éléments distincts** (`COUNT(DISTINCT …)`) quand on ne peut pas éviter la jointure.
 3. **Contrôler**, avant et après chaque jointure, **le nombre de lignes** et **une somme connue**. Si `SUM(montant)` change, ou si le nombre de lignes dépasse celui de la table « un », c'est qu'une multiplication a eu lieu.
@@ -3466,7 +3473,7 @@ On retrouve les **75 995 €** : la jointure à un seul partenaire par jour ne m
 
 ### 3.2.7 Empiler et comparer des ensembles
 
-Une jointure **élargit** une table en largeur ; les opérations ensemblistes **empilent** ou **comparent** des résultats de même forme (même nombre de colonnes, types compatibles).
+Une jointure **élargit** une table ; les opérations ensemblistes **empilent** ou **comparent** des résultats de même forme (même nombre de colonnes, types compatibles).
 
 | Opérateur | Résultat |
 |---|---|
@@ -3496,7 +3503,7 @@ UNION ALL SELECT 'perdus (avant, pas en 2025)', COUNT(*) FROM (
 perdus (avant, pas en 2025)         931
 ```
 
-On compte **3 133 clients fidèles**, **742 nouveaux** et **931 perdus**. Les deux premiers font **3 875** clients actifs en 2025, le chiffre de la section 3.1 : les groupes se recoupent, la requête est cohérente. Notez enfin que `INTERSECT` et `EXCEPT` **éliminent les doublons** d'eux-mêmes, ce qui évite d'avoir à écrire `DISTINCT` : un client est compté une fois, qu'il ait passé une ou vingt commandes.
+On compte **3 133 clients fidèles**, **742 nouveaux** et **931 perdus**. Les deux premiers font **3 875** clients actifs en 2025, le chiffre utilisé dans la section 3.2.3 : les groupes se recoupent, la requête est cohérente. Notez enfin que `INTERSECT` et `EXCEPT` **éliminent les doublons** d'eux-mêmes, ce qui évite d'avoir à écrire `DISTINCT` : un client est compté une fois, qu'il ait passé une ou vingt commandes.
 
 > ⚠️ **Piège : `UNION` ou `UNION ALL` ?** `UNION` supprime les doublons, ce qui peut **effacer des lignes légitimes** (deux ventes identiques le même jour). Si vous empilez deux périodes sans chevauchement, utilisez `UNION ALL` : c'est plus rapide et ça ne perd rien.
 
@@ -3524,7 +3531,7 @@ annee    canal  objectif     reel  atteinte_pct
  2025     Site    650000 617715.0          95.0
 ```
 
-Le site dépasse de peu son objectif de 2024 (100,5 %), mais manque celui de 2025 de cinq points (95,0 %) ; la boutique reste sous les siens (93,0 % en 2024, 96,7 % en 2025). Oublier **une** des deux colonnes de la clé (joindre seulement sur `canal`) aurait associé chaque objectif aux chiffres de **toutes** les années, et multiplié les lignes (retour au piège précédent). Une jointure sur clé composite se vérifie donc, elle aussi, par le **nombre de lignes** : ici, quatre lignes en entrée, quatre lignes en sortie.
+(`GROUP BY 1, 2` et `ORDER BY 1, 2` désignent la première et la deuxième colonne du `SELECT`, par leur position.) Le site dépasse de peu son objectif de 2024 (100,5 %), mais manque celui de 2025 de cinq points (95,0 %) ; la boutique reste sous les siens (93,0 % en 2024, 96,7 % en 2025). Oublier **une** des deux colonnes de la clé (joindre seulement sur `canal`) aurait associé chaque objectif aux chiffres de **toutes** les années, et multiplié les lignes (retour au piège précédent). Une jointure sur clé composite se vérifie donc, elle aussi, par le **nombre de lignes** : ici, quatre lignes en entrée, quatre lignes en sortie.
 
 > ✅ **À retenir.**
 > - Une jointure recolle des tables sur une **clé** ; `INNER` garde les correspondances, `LEFT` garde tout le côté gauche, `FULL` garde les deux, `CROSS` fait toutes les combinaisons.
@@ -3564,7 +3571,7 @@ LIMIT 5
        35090          2    21.43        211.18      10.1
 ```
 
-Chaque ligne d'achat est conservée, et deux colonnes nouvelles apparaissent : le **total du client** (211,18 €, répété sur chaque ligne) et la **part** de la ligne dans ce total (de 10,1 % à 13,6 % ici). L'expression `SUM(l.montant) OVER (PARTITION BY c.id_client)` se lit : « *la somme de `montant`, calculée sur la fenêtre formée par toutes les lignes du même client* ». La somme n'est **pas** un `GROUP BY` : aucune ligne n'a été réduite. Avec un `GROUP BY id_client`, le résultat aurait compté une seule ligne par client et la part de chaque ligne aurait été impossible à calculer.
+Chaque ligne d'achat est conservée, et deux colonnes nouvelles apparaissent : le **total du client** (211,18 \$, répété sur chaque ligne) et la **part** de la ligne dans ce total (de 10,1 % à 13,6 % ici). L'expression `SUM(l.montant) OVER (PARTITION BY c.id_client)` se lit : « *la somme de `montant`, calculée sur la fenêtre formée par toutes les lignes du même client* ». La somme n'est **pas** un `GROUP BY` : aucune ligne n'a été réduite. Avec un `GROUP BY id_client`, le résultat aurait compté une seule ligne par client et la part de chaque ligne aurait été impossible à calculer.
 
 > 💡 **Intuition.** Une fonction fenêtre fait deux choses. Pour **chaque ligne**, elle regarde un ensemble de lignes voisines (la **fenêtre**) et calcule un résultat sur cet ensemble, puis elle **attache** ce résultat à la ligne. La fenêtre est définie par la clause `OVER (…)`.
 
@@ -3578,7 +3585,7 @@ Une fonction fenêtre a toujours la même forme : `fonction(…) OVER (PARTITION
 | `ORDER BY` | **ordonne** les lignes à l'intérieur du paquet (indispensable pour un classement ou un cumul) | `ORDER BY date_commande` |
 | **cadre** (*frame*) | précise **quelles lignes** autour de la ligne courante entrent dans le calcul | `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` |
 
-Trois familles de fonctions s'utilisent après `OVER` : les fonctions d'**agrégation** vues en 3.1 (`SUM`, `AVG`, `COUNT`, `MIN`, `MAX`), les fonctions de **classement** (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`) et les fonctions de **décalage** (`LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE`).
+Trois familles de fonctions s'utilisent devant `OVER` : les fonctions d'**agrégation** vues en 3.1 (`SUM`, `AVG`, `COUNT`, `MIN`, `MAX`), les fonctions de **classement** (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`) et les fonctions de **décalage** (`LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE`).
 
 Un point technique décide de la correction de vos requêtes : **les fonctions fenêtres sont calculées après `WHERE`, `GROUP BY` et `HAVING`**, à l'étape du `SELECT` (la figure de la section 3.1.7). Conséquence : un `WHERE` **supprime des lignes avant** que la fenêtre ne les voie. Prenons l'évolution mensuelle du chiffre d'affaires, calculée avec `LAG`, qui renvoie la valeur de la ligne précédente. Si l'on filtre sur 2025 dans le même niveau de requête que le `LAG`, le mois de décembre 2024 n'existe plus et janvier n'a pas de « mois précédent » :
 
@@ -3601,7 +3608,7 @@ LIMIT 3
 2025-03 89787.0       72642.0
 ```
 
-Le chiffre d'affaires de janvier 2025 (89 179 €) n'a pas de mois précédent (`NaN`, une valeur absente), alors que décembre 2024 existe bel et bien. **Le filtre a été appliqué avant la fenêtre.** La parade consiste à calculer la fenêtre dans une étape, puis à filtrer dans l'étape suivante (ici, deux niveaux avec `WITH`) :
+Le chiffre d'affaires de janvier 2025 (89 179 \$) n'a pas de mois précédent (`NaN`, une valeur absente), alors que décembre 2024 existe bel et bien. **Le filtre a été appliqué avant la fenêtre.** La parade consiste à calculer la fenêtre dans une étape, puis à filtrer dans l'étape suivante (ici, deux niveaux avec `WITH`) :
 
 ```sql
 WITH mensuel AS (
@@ -3664,6 +3671,8 @@ Classeur rustique  402   5     5           4
 
 « Cahier nordique » et « Stylo design » ont vendu **506** unités chacun : `ROW_NUMBER` les départage arbitrairement (1 puis 2), `RANK` leur donne le rang 1 à tous les deux puis saute au rang 3, `DENSE_RANK` passe au rang 2 sans trou. Le choix dépend de la question : pour **garder exactement les n premiers**, utilisez `ROW_NUMBER` (et un critère de départage explicite) ; pour **garder tous les gagnants**, `RANK`.
 
+(Nous regroupons par `id_produit`, la vraie clé, et nous affichons le nom, unique pour chaque identifiant : la règle d'or de 3.1.6 est ici contournée sans danger. SQL Server et Oracle exigeraient `GROUP BY p.id_produit, p.nom_produit`, qui donne le même résultat ; c'est l'écriture à retenir si votre requête doit voyager.)
+
 L'usage le plus fréquent est le **top-N par groupe** : « *le produit le plus vendu de chaque catégorie* ». `PARTITION BY` recommence le classement à chaque catégorie. Comme on ne peut pas filtrer directement sur le résultat d'une fonction fenêtre (elle est calculée après le `WHERE`), on filtre dans une requête extérieure :
 
 ```sql
@@ -3717,7 +3726,7 @@ ORDER BY date_commande
          2    2025-12-16          2025-12-09          7.0
 ```
 
-Pour le client 2, les écarts successifs sont de 83, 169, 313, 61, 273, 27, 130 et 7 jours : un rythme très irrégulier. La première commande n'a pas de précédente (valeur absente). Remarquez `PARTITION BY id_client` : sans lui, `LAG` comparerait la commande d'un client à celle du **client précédent** dans la table. Étendons maintenant le calcul à **tous** les clients, pour résumer ces écarts :
+Pour le client 2, les écarts successifs sont de 83, 169, 313, 61, 273, 27, 130 et 7 jours : un rythme très irrégulier. (`julianday` est une fonction de SQLite qui transforme une date en nombre de jours, ce qui permet de soustraire deux dates.) La première commande n'a pas de précédente (valeur absente). Remarquez `PARTITION BY id_client` : sans lui, `LAG` comparerait la commande d'un client à celle d'un **autre client**. Étendons maintenant le calcul à **tous** les clients, pour résumer ces écarts :
 
 ```sql
 WITH ecarts AS (
@@ -3733,13 +3742,13 @@ FROM ecarts
      31589     86.4      0.0   1014.0
 ```
 
-On dispose de **31 589 écarts**, d'une moyenne de **86,4 jours** (un client recommande en moyenne tous les trois mois), avec un minimum de 0 (deux commandes le même jour, que nous avons repérées en 3.2.5) et un maximum de plus de mille jours. `COUNT(jours)` ignore les valeurs absentes (la première commande de chaque client), ce qui est exactement ce qu'on veut.
+On dispose de **31 589 écarts**, d'une moyenne de **86,4 jours** (environ trois mois entre deux commandes), avec un minimum de 0 (deux commandes le même jour, que nous avons repérées en 3.2.5) et un maximum de plus de mille jours. `COUNT(jours)` ignore les valeurs absentes (la première commande de chaque client), ce qui est exactement ce qu'on veut. Une prudence : c'est une moyenne **sur les écarts**, non sur les clients ; ceux qui commandent souvent fournissent la plupart des écarts et tirent la moyenne vers le bas.
 
 ### 3.3.5 Cumuls, moyennes mobiles et cadres
 
 Quand on ajoute un `ORDER BY` à une fonction d'agrégation fenêtre, elle devient **cumulative** : `SUM(ca) OVER (ORDER BY mois)` additionne le mois courant et tous les précédents, c'est-à-dire le **cumul depuis le début**. Pour une **moyenne mobile**, on précise le **cadre** : `AVG(ca) OVER (ORDER BY mois ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)` moyenne la ligne courante et les deux précédentes, donc trois mois glissants. Enfin `SUM(ca) OVER ()`, sans rien dans la parenthèse, est le total général, utile pour calculer des parts.
 
-Voici ces quatre indicateurs pour le second semestre de 2025. Les fenêtres sont calculées sur **toute l'année**, le filtre sur le semestre n'intervient qu'à l'extérieur (le piège de la section 3.3.2) :
+Voici ces indicateurs pour le second semestre de 2025. Les fenêtres sont calculées sur **toute l'année**, le filtre sur le semestre n'intervient qu'à l'extérieur (le piège de la section 3.3.2) :
 
 ```sql
 WITH mensuel AS (
@@ -3754,6 +3763,7 @@ calc AS (
 SELECT mois, ROUND(ca) AS ca, ROUND(cumul) AS cumul,
        ROUND(moy3) AS moyenne_mobile_3_mois, ROUND(part, 1) AS part_annee_pct
 FROM calc WHERE mois >= '2025-07'
+ORDER BY mois
 ```
 <!--sortie-->
 ```text
@@ -3766,14 +3776,14 @@ FROM calc WHERE mois >= '2025-07'
 2025-12 183845.0 1324764.0               149267.0            13.9
 ```
 
-Le cumul de décembre (**1 324 764 €**) est le chiffre d'affaires de l'année 2025 : on retrouve exactement le total de la section 3.2.2. La moyenne mobile lisse les accidents : en août, le chiffre d'affaires chute à 89 898 €, mais la moyenne des trois derniers mois ne baisse que de 107 808 € à 102 683 €. Enfin, décembre représente à lui seul **13,9 %** de l'année. La figure présente ces résultats sur l'année entière.
+Le cumul de décembre (**1 324 764 \$**) est le chiffre d'affaires de l'année 2025 : on retrouve exactement le total de la section 3.2.2. La moyenne mobile lisse les accidents : en août, le chiffre d'affaires chute à 89 898 \$, mais la moyenne des trois derniers mois ne baisse que de 107 808 \$ à 102 683 \$. Enfin, décembre représente à lui seul **13,9 %** de l'année. La figure présente ces résultats sur l'année entière.
 
 
-![Chiffre d'affaires mensuel de 2025 avec sa moyenne mobile sur trois mois (à gauche) et cumul depuis janvier (à droite) : la moyenne mobile atténue le creux d'août ; le cumul finit à 1,32 million d'euros.](figures/ch03-fenetres.png)
+![Chiffre d'affaires mensuel de 2025 avec sa moyenne mobile sur trois mois (à gauche) et cumul depuis janvier (à droite) : la moyenne mobile atténue le creux d'août ; le cumul finit à 1,32 million de dollars.](figures/ch03-fenetres.png)
 
 > ⚠️ **Piège : les premières lignes d'une moyenne mobile.** Pour janvier, il n'y a pas deux mois précédents : la moyenne mobile sur trois mois s'appuie sur **une** seule valeur (puis deux en février). Les premiers points ne sont pas comparables aux suivants ; en pratique, on supprime ou l'on signale les mois incomplets.
 
-> 🧪 **Remarque : `ROWS` ou `RANGE` ?** Le cadre `ROWS` compte des **lignes** ; le cadre `RANGE` raisonne sur des **valeurs** (toutes les lignes dont la valeur de tri est égale à celle de la ligne courante forment un seul « pair »). Quand `ORDER BY` est présent et qu'aucun cadre n'est précisé, le cadre par défaut est `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` : les ex æquo sont cumulés **ensemble**, ce qui surprend. Pour un cumul, précisez `ROWS` dès que votre ordre peut contenir des ex æquo.
+> 🧪 **Remarque : `ROWS` ou `RANGE` ?** Le cadre `ROWS` compte des **lignes** ; le cadre `RANGE` raisonne sur des **valeurs** (toutes les lignes dont la valeur de tri est égale à celle de la ligne courante, ses « pairs » ou *peers*, entrent dans le cadre ou en sortent ensemble). Quand `ORDER BY` est présent et qu'aucun cadre n'est précisé, le cadre par défaut est `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` : les ex æquo sont cumulés **ensemble**, ce qui surprend. Pour un cumul, précisez `ROWS` dès que votre ordre peut contenir des ex æquo.
 
 ### 3.3.6 Découper en tranches et mesurer la concentration : NTILE
 
@@ -3811,7 +3821,7 @@ Les 3 875 clients actifs en 2025 sont répartis en dix tranches de 387 ou 388 cl
 
 ### 3.3.7 Les clients qui ne reviennent plus
 
-Un dernier exemple rassemble plusieurs idées. La gérante veut la liste des clients **dont la dernière commande date d'avant 2025** (donc inactifs depuis plus d'un an à la fin de 2025). La **dernière** commande de chaque client est celle de rang 1 quand on classe ses commandes de la plus récente à la plus ancienne :
+Un dernier exemple rassemble plusieurs idées. La gérante veut savoir combien de clients ont **passé leur dernière commande avant 2025** (donc inactifs depuis un an ou plus à la fin de 2025). La **dernière** commande de chaque client est celle de rang 1 quand on classe ses commandes de la plus récente à la plus ancienne :
 
 ```sql
 WITH derniere AS (
@@ -3828,7 +3838,7 @@ WHERE rn = 1 AND date_commande < '2025-01-01'
                           931
 ```
 
-**931 clients** n'ont plus commandé depuis la fin de 2024. Ce chiffre n'est pas nouveau : en 3.2.7, la requête `EXCEPT` des « clients perdus » (clients d'avant 2025 absents en 2025) renvoyait **931** aussi. **Deux méthodes très différentes, le même résultat** : une jointure ensembliste d'un côté, une fonction fenêtre de l'autre. C'est le meilleur des contrôles : quand deux écritures indépendantes s'accordent, la probabilité que les deux soient fausses de la même façon est faible. Prenez l'habitude de le faire pour les chiffres que vous livrez.
+**931 clients** n'ont plus commandé depuis la fin de 2024. Ce chiffre n'est pas nouveau : en 3.2.7, la requête `EXCEPT` des « clients perdus » (clients d'avant 2025 absents en 2025) renvoyait **931** aussi. **Deux méthodes très différentes, le même résultat** : une opération ensembliste d'un côté, une fonction fenêtre de l'autre. C'est le meilleur des contrôles : quand deux écritures indépendantes s'accordent, la probabilité que les deux soient fausses de la même façon est faible. Prenez l'habitude de le faire pour les chiffres que vous livrez.
 
 > ✅ **À retenir.**
 > - Une fonction fenêtre calcule un résultat **sur un groupe de lignes** mais **conserve chaque ligne** ; `PARTITION BY` définit les groupes, `ORDER BY` l'ordre, le **cadre** les lignes voisines retenues.
@@ -3870,7 +3880,7 @@ SELECT (SELECT COUNT(*) FROM ca_client) AS nb_clients,
        3875   24886.0 1324764.0      1.88
 ```
 
-**La réponse :** parmi **3 875 clients actifs** en 2025, les dix meilleurs ont dépensé **24 886 €** sur un chiffre d'affaires total de **1 324 764 €**, soit **1,88 %**. Les dix premiers clients de la boutique ne pèsent donc même pas 2 % de l'activité. C'est une information utile pour la gérante : la boutique **ne dépend pas de quelques gros clients** (une perte de dix clients serait indolore), mais d'une large clientèle. Ce résultat est cohérent avec ce que nous avons vu en 3.3.6 : dix clients, c'est 0,26 % de la clientèle, loin du premier décile qui, lui, pèse 32,9 %. Regardons maintenant les dix clients eux-mêmes, en réutilisant la même CTE :
+**La réponse :** parmi **3 875 clients actifs** en 2025, les dix meilleurs ont dépensé **24 886 \$** sur un chiffre d'affaires total de **1 324 764 \$**, soit **1,88 %**. Les dix premiers clients de la boutique ne pèsent donc même pas 2 % de l'activité. C'est une information utile pour la gérante : la boutique **ne dépend pas de quelques gros clients** (une perte de dix clients serait indolore), mais d'une large clientèle. Ce résultat est cohérent avec ce que nous avons vu en 3.3.6 : dix clients, c'est 0,26 % de la clientèle, loin du premier décile qui, lui, pèse 32,9 %. Regardons maintenant les dix clients eux-mêmes, en réutilisant la même CTE :
 
 ```sql
 WITH ca_client AS (
@@ -3899,9 +3909,9 @@ LIMIT 10
       5095  2065.63      0.16
 ```
 
-Le meilleur client (le numéro 1360) a dépensé 3 382 € en 2025, soit 0,26 % du chiffre d'affaires ; le dixième, 2 066 €. L'écart entre le premier et le dixième est modeste : il n'y a **pas de « super-client »** dans cette clientèle. On notera une propriété de la CTE : dans la première requête, `ca_client` est utilisée **quatre fois** (dans `top10`, puis dans trois sous-requêtes du `SELECT` final), alors qu'on ne l'a écrite qu'une fois. Avec des sous-requêtes imbriquées, il aurait fallu copier quatre fois le même texte.
+Le meilleur client (le numéro 1360) a dépensé 3 382 \$ en 2025, soit 0,26 % du chiffre d'affaires ; le dixième, 2 066 \$. L'écart entre le premier et le dixième est modeste : il n'y a **pas de « super-client »** dans cette clientèle. On notera une propriété de la CTE : dans la première requête, `ca_client` est utilisée **quatre fois** (dans `top10`, puis dans trois sous-requêtes du `SELECT` final), alors qu'on ne l'a écrite qu'une fois. Avec des sous-requêtes imbriquées, il aurait fallu recopier sans cesse le même texte (cinq fois ici, puisque `top10` est elle-même utilisée deux fois).
 
-> 💡 **Intuition.** Une CTE n'est ni plus rapide ni plus lente qu'une sous-requête : c'est **la même requête, mieux écrite**. Son seul rôle est de rendre la lecture linéaire, étape après étape, et de **donner un nom à chaque idée** (`ca_client`, `top10`). Une requête que l'on comprend est une requête que l'on peut vérifier.
+> 💡 **Intuition.** En principe, une CTE n'est ni plus rapide ni plus lente qu'une sous-requête : c'est **la même requête, mieux écrite**. Son rôle est de rendre la lecture linéaire, étape après étape, et de **donner un nom à chaque idée** (`ca_client`, `top10`). Une requête que l'on comprend est une requête que l'on peut vérifier.
 
 ### 3.4.2 Vérifier par un autre outil
 
@@ -3918,7 +3928,7 @@ print(len(ca), round(ca.head(10).sum()), round(ca.sum()), round(100 * ca.head(10
 3875 24886 1324764 1.88
 ```
 
-pandas renvoie **3 875 clients, 24 886 €, 1 324 764 € et 1,88 %** : exactement les mêmes chiffres. Le résultat vient donc de deux implémentations indépendantes (un moteur SQL, une bibliothèque Python), et la jointure n'a ni perdu ni dupliqué de lignes. Dans le chapitre 2, vous retrouverez le même chiffre d'affaires par un tableau croisé dynamique ; l'idée est la même : **un chiffre important se calcule au moins deux fois, par deux chemins**.
+pandas renvoie **3 875 clients, 24 886 \$, 1 324 764 \$ et 1,88 %** : exactement les mêmes chiffres. Le résultat vient donc de deux implémentations indépendantes (un moteur SQL, une bibliothèque Python), et la jointure n'a ni perdu ni dupliqué de lignes. Au chapitre 2, vous avez obtenu le même chiffre d'affaires par un tableau croisé dynamique ; l'idée est la même : **un chiffre important se calcule au moins deux fois, par deux chemins**.
 
 ### 3.4.3 Enchaîner plusieurs étapes : le taux de retour
 
@@ -3946,14 +3956,14 @@ ORDER BY taux_retour_pct DESC
 Boutique      12611         419              3.3    18456.0
 ```
 
-Les retours se concentrent sur le **site** : 8,8 % des lignes y sont retournées, contre 6,9 % pour les réseaux et seulement **3,3 % en boutique**, et le site rembourse près de **56 600 €** contre 18 500 € en boutique. Plusieurs choix de construction méritent d'être soulignés, car ils illustrent des idées du chapitre :
+Les retours se concentrent sur le **site** : 8,8 % des lignes y sont retournées, contre 6,9 % pour les réseaux et seulement **3,3 % en boutique**, et le site rembourse près de **56 600 \$** contre 18 500 \$ en boutique. Plusieurs choix de construction méritent d'être soulignés, car ils illustrent des idées du chapitre :
 
-- La CTE `retournees` **agrège avant de joindre** : on ramène la table des retours au grain « une ligne par ligne vendue » (`GROUP BY id_ligne`). Si une ligne avait fait l'objet de deux retours, la jointure aurait sinon dupliqué la ligne vendue, et les montants avec elle (le piège de la section 3.2.6).
+- La CTE `retournees` **agrège avant de joindre** : on ramène la table des retours au grain « une ligne par ligne vendue » (`GROUP BY id_ligne`). Sinon, si une ligne avait été retournée en deux fois, la jointure aurait dupliqué la ligne vendue, et les montants avec elle (le piège de la section 3.2.6).
 - La jointure est une jointure **à gauche** : sans elle, les lignes sans retour disparaîtraient et le taux serait de 100 %.
 - `COUNT(r.id_ligne)` compte les retours **réels** (les absences ne comptent pas), alors que `COUNT(*)` compte toutes les lignes vendues : le rapport des deux est le taux de retour.
 - `COALESCE(SUM(r.rembourse), 0)` remplace par zéro la somme d'un groupe sans aucun retour.
 
-Ce tableau déclenche une vraie discussion de gestion : le site vend plus, mais **il rend près de trois fois plus que la boutique**. Faut-il revoir les fiches produits, les tailles, les délais de livraison ? Les motifs de retour (table `retours`) permettront d'aller plus loin ; c'est l'objet d'une application du cahier.
+Ce tableau déclenche une vraie discussion de gestion : le site vend plus, mais **son taux de retour est près de trois fois celui de la boutique**. Faut-il revoir les fiches produits, les dimensions annoncées, les délais de livraison ? Les motifs de retour (table `retours`) permettront d'aller plus loin ; c'est l'objet d'une application du cahier.
 
 ### 3.4.4 Une méthode pour construire une requête complexe
 
@@ -3985,7 +3995,7 @@ FROM par_canal
         100.38                100.39
 ```
 
-Le **panier moyen global** vaut 100,38 € ; la **moyenne des trois paniers moyens de canal** vaut 100,39 €. L'écart est minuscule parce que les trois canaux ont des paniers presque identiques (autour de 100 €) ; il serait considérable si un petit groupe avait un panier très différent. La règle ne change pas pour autant : **on agrège toujours à partir du détail**, jamais à partir de résumés. Remarquez aussi le grain de `par_commande` : **une ligne par commande**, ce qui fait que le panier moyen est bien une moyenne **par commande** et non par ligne (la confusion de 3.1.6).
+Le **panier moyen global** vaut 100,38 \$ ; la **moyenne des trois paniers moyens de canal** vaut 100,39 \$. L'écart est minuscule parce que les trois canaux ont des paniers presque identiques (autour de 100 \$) ; il serait considérable si un petit groupe avait un panier très différent. La règle ne change pas pour autant : **on agrège toujours à partir du détail**, jamais à partir de résumés. Remarquez aussi le grain de `par_commande` : **une ligne par commande**, ce qui fait que le panier moyen est bien une moyenne **par commande** et non par ligne (la confusion de 3.1.6).
 
 ### 3.4.5 CTE récursives : fabriquer un calendrier
 
@@ -4000,6 +4010,7 @@ reseaux AS (
   SELECT date_commande AS j, COUNT(*) AS nb FROM commandes WHERE canal = 'Réseaux' GROUP BY date_commande)
 SELECT jours.j, COALESCE(reseaux.nb, 0) AS commandes_reseaux
 FROM jours LEFT JOIN reseaux ON reseaux.j = jours.j
+ORDER BY jours.j
 ```
 <!--sortie-->
 ```text
@@ -4016,7 +4027,7 @@ FROM jours LEFT JOIN reseaux ON reseaux.j = jours.j
 2025-01-10                  5
 ```
 
-La première ligne de `jours` est le 1er janvier ; à chaque tour, la partie récursive ajoute le jour suivant, tant que la date reste inférieure au 10 janvier. En joignant ce calendrier **à gauche** avec les commandes des réseaux sociaux, on obtient une ligne par jour, y compris les jours sans commande (0). Étendu à l'année entière, le même calendrier révèle :
+La première ligne de `jours` est le 1er janvier ; à chaque tour, la partie récursive ajoute le jour suivant, tant que la date reste inférieure au 10 janvier. En joignant ce calendrier **à gauche** avec les commandes des réseaux sociaux, on obtient une ligne par jour, et un jour sans commande apparaîtrait avec un 0 (il n'y en a pas dans ces dix jours). Étendu à l'année entière, le même calendrier révèle :
 
 ```sql
 WITH RECURSIVE jours(j) AS (
@@ -4031,9 +4042,9 @@ FROM jours LEFT JOIN reseaux ON reseaux.j = jours.j
          365                   13
 ```
 
-**13 jours sur 365** n'ont enregistré aucune commande par les réseaux sociaux en 2025. Sans calendrier, ces jours n'existeraient tout simplement pas dans le résultat d'un `GROUP BY` : une moyenne par jour calculée sur les seuls jours « présents » serait **trop haute**. C'est l'une des erreurs les plus fréquentes dans les analyses de séries temporelles : les zéros qui manquent.
+**13 jours sur 365** n'ont enregistré aucune commande par les réseaux sociaux en 2025. (`SUM(condition)` compte les lignes où la condition est vraie, dans SQLite et dans MySQL ; ailleurs, écrivez `SUM(CASE WHEN … THEN 1 ELSE 0 END)`.) Sans calendrier, ces jours n'existeraient tout simplement pas dans le résultat d'un `GROUP BY` : une moyenne par jour calculée sur les seuls jours « présents » serait **trop haute**. C'est l'une des erreurs les plus fréquentes dans les analyses de séries temporelles : les zéros qui manquent.
 
-Les CTE récursives servent aussi à parcourir des **hiérarchies** (un organigramme où chaque ligne désigne son chef, des catégories à plusieurs niveaux). La ligne de départ est la **racine** (la personne sans chef) ; à chaque tour, la partie récursive ajoute les personnes dont le chef vient d'être trouvé, en incrémentant un compteur de niveau. Le cahier propose de l'écrire sur une équipe de six personnes (exercice 3.12). Une récursion s'arrête quand la partie récursive ne produit plus de ligne nouvelle ; **si l'on oublie la condition d'arrêt, la requête tourne indéfiniment**, ce qui fait de la CTE récursive l'un des rares endroits où le SQL peut « geler » votre session.
+Les CTE récursives servent aussi à parcourir des **hiérarchies** (un organigramme où chaque ligne désigne son chef, des catégories à plusieurs niveaux). La ligne de départ est la **racine** (la personne sans chef) ; à chaque tour, la partie récursive ajoute les personnes dont le chef vient d'être trouvé, en incrémentant un compteur de niveau. Le cahier propose de l'écrire sur une équipe de six personnes (exercice 3.12). Une récursion s'arrête quand la partie récursive ne produit plus de ligne nouvelle ; **si l'on oublie la condition d'arrêt, la requête peut tourner indéfiniment**, ce qui fait de la CTE récursive l'un des rares endroits où le SQL peut « geler » votre session. Certains systèmes fixent une limite : par défaut, SQL Server s'arrête avec une erreur après 100 tours et MySQL après 1 000, si bien qu'un calendrier de 365 jours oblige à relever la limite dans SQL Server (`OPTION (MAXRECURSION 366)`).
 
 ### 3.4.6 Écrire des requêtes que l'on relit
 
@@ -4046,12 +4057,12 @@ Une requête est lue bien plus souvent qu'elle n'est écrite : par vous dans six
 - **Garder les requêtes sous contrôle de version** (Git) à côté des résultats : c'est ce qui rend l'analyse reproductible.
 - **Éviter `SELECT *`** et les nombres « magiques » (un taux de TVA, une date) répétés dans la requête : mettez-les dans une CTE `parametres` ou dans un commentaire.
 
-> ⚠️ **Piège : une CTE n'est pas un cache.** Selon la base, une CTE référencée plusieurs fois peut être **recalculée** à chaque référence (c'est le cas de `ca_client` dans la première requête de cette section). Si une étape est coûteuse et utilisée plusieurs fois, on peut la matérialiser dans une table temporaire. Pour l'analyste, la règle pratique est de **mesurer** avant de s'inquiéter : sur les volumes de la boutique, rien de tout cela ne se voit ; sur des centaines de millions de lignes, cela se voit tout de suite (la section 3.5 donne les outils).
+> ⚠️ **Piège : une CTE n'est pas toujours un cache.** Selon la base, une CTE référencée plusieurs fois peut être **recalculée** à chaque référence (c'est ce que fait SQL Server) ou calculée une fois et gardée le temps de la requête (c'est ce que font les versions récentes de SQLite et de PostgreSQL, comme pour `ca_client` dans la première requête de cette section). Si une étape est coûteuse et utilisée plusieurs fois, on peut la stocker dans une table temporaire. Pour l'analyste, la règle pratique est de **mesurer** avant de s'inquiéter : sur les volumes de la boutique, rien de tout cela ne se voit ; sur des centaines de millions de lignes, cela se voit tout de suite (la section 3.5 donne les outils).
 
 > ✅ **À retenir.**
 > - Une **CTE** (`WITH nom AS (…)`) donne un nom à une étape ; on enchaîne les étapes de haut en bas, chacune pouvant utiliser les précédentes.
 > - Pour une requête complexe : **question → grain du résultat → tables sources → jointures une à une → filtres et agrégats → vérification**.
-> - **Un chiffre important se vérifie par un second outil** : ici, SQL et pandas donnent 24 886 € pour les dix meilleurs clients, soit 1,88 % de 1 324 764 €.
+> - **Un chiffre important se vérifie par un second outil** : ici, SQL et pandas donnent 24 886 \$ pour les dix meilleurs clients, soit 1,88 % de 1 324 764 \$.
 > - Une **CTE récursive** fabrique un calendrier (pour ne pas oublier les jours vides) ou parcourt une hiérarchie.
 > - Agrégez toujours **depuis le détail** ; commentez, nommez, testez étape par étape.
 
@@ -4080,9 +4091,9 @@ WHERE prix_vente > (SELECT AVG(prix_vente) FROM produits)
                                   47       35.88
 ```
 
-La sous-requête `(SELECT AVG(prix_vente) FROM produits)` est évaluée une fois et remplacée par son résultat : **47 produits sur 120** dépassent le prix moyen de 35,88 €. On ne pourrait pas écrire `WHERE prix_vente > AVG(prix_vente)` : un agrégat n'est pas autorisé dans le `WHERE` (l'ordre d'exécution de la section 3.1.7).
+La sous-requête `(SELECT AVG(prix_vente) FROM produits)` est évaluée une fois et remplacée par son résultat : **47 produits sur 120** dépassent le prix moyen de 35,88 \$. On ne pourrait pas écrire `WHERE prix_vente > AVG(prix_vente)` : un agrégat n'est pas autorisé dans le `WHERE` (l'ordre d'exécution de la section 3.1.7).
 
-**Une liste de valeurs** (sous-requête de liste), avec `IN`. Combien de produits ont donné lieu à au moins un retour de plus de 100 € ?
+**Une liste de valeurs** (sous-requête de liste), avec `IN`. Combien de produits ont donné lieu à au moins un retour de plus de 100 \$ ?
 
 ```sql
 SELECT COUNT(*) AS produits_concernes
@@ -4097,7 +4108,7 @@ WHERE id_produit IN (SELECT l.id_produit
                  55
 ```
 
-La sous-requête renvoie la liste des identifiants de produits concernés, et la requête extérieure ne garde que ces produits : **55 produits** (près de la moitié du catalogue) ont déjà fait l'objet d'un remboursement de plus de 100 €, ce qui invite à regarder de près les articles chers.
+La sous-requête renvoie la liste des identifiants de produits concernés, et la requête extérieure ne garde que ces produits : **55 produits** (près de la moitié du catalogue) ont déjà fait l'objet d'un remboursement de plus de 100 \$, ce qui invite à regarder de près les articles chers.
 
 **Une sous-requête corrélée** est une sous-requête qui **dépend de la ligne courante** de la requête extérieure : elle est « réévaluée » pour chaque ligne. Elle sert aux comparaisons avec le groupe de la ligne. Quel est, dans chaque catégorie, le produit le plus cher ?
 
@@ -4118,7 +4129,7 @@ Décoration   Horloge nordique        96.9
  Papeterie        Trousse mat        21.9
 ```
 
-Pour chaque produit `p`, la sous-requête cherche le prix maximal des produits `q` **de la même catégorie** (`q.categorie = p.categorie`), et la condition ne garde que les produits qui atteignent ce maximum. Le résultat compte six lignes, une par catégorie, du transat à 152,90 € pour le jardin à la trousse à 21,90 € pour la papeterie. Cette écriture est correcte, mais un **classement avec fonction fenêtre** (section 3.3.3) fait la même chose plus lisiblement et, sur de gros volumes, bien plus vite : les sous-requêtes corrélées sont des **candidates à la réécriture**.
+Pour chaque produit `p`, la sous-requête cherche le prix maximal des produits `q` **de la même catégorie** (`q.categorie = p.categorie`), et la condition ne garde que les produits qui atteignent ce maximum. Le résultat compte six lignes, une par catégorie, du transat à 152,90 \$ pour le jardin à la trousse à 21,90 \$ pour la papeterie. Cette écriture est correcte, mais un **classement avec fonction fenêtre** (section 3.3.3) fait la même chose plus lisiblement et, sur de gros volumes, souvent bien plus vite : les sous-requêtes corrélées sont des **candidates à la réécriture**.
 
 Enfin, `EXISTS (sous-requête)` ne demande pas **quoi**, seulement **s'il existe** au moins une ligne. C'est la forme préférée pour les tests de présence : elle s'arrête à la première correspondance trouvée. Combien de clients ont déjà fait au moins un retour ?
 
@@ -4137,15 +4148,15 @@ WHERE EXISTS (SELECT 1
                 2443
 ```
 
-**2 443 clients** (sur 6 000) ont déjà renvoyé un article : un client sur quatre environ, une proportion qui pèsera sur la politique de reprise. Le `SELECT 1` de la sous-requête n'a pas d'importance : seule compte l'existence d'une ligne. `NOT EXISTS` en est le contraire, et c'est une anti-jointure (section 3.2.3).
+**2 443 clients** (sur 6 000) ont déjà renvoyé un article : environ deux clients sur cinq, et même un sur deux parmi les 4 806 qui ont commandé au moins une fois. Cette proportion pèsera sur la politique de reprise. Le `SELECT 1` de la sous-requête n'a pas d'importance : seule compte l'existence d'une ligne. `NOT EXISTS` en est le contraire, et c'est une anti-jointure (section 3.2.3).
 
-> ⚠️ **Piège : `NOT IN` et les valeurs absentes.** `x NOT IN (liste)` renvoie un résultat **inconnu** dès que la liste contient une valeur absente (`NULL`), et donc **aucune ligne**. La même requête écrite avec `NOT EXISTS` ne souffre pas de ce défaut. Dans le doute, préférez `NOT EXISTS`.
+> ⚠️ **Piège : `NOT IN` et les valeurs absentes.** Dès que la liste contient une valeur absente (`NULL`), `x NOT IN (liste)` n'est jamais vrai (son résultat est faux ou **inconnu**), et la requête ne renvoie donc **aucune ligne**. La même requête écrite avec `NOT EXISTS` ne souffre pas de ce défaut. Dans le doute, préférez `NOT EXISTS`.
 
 ### 3.5.2 Index et plans d'exécution
 
 Quand on demande à la base les commandes d'un client, elle peut lire la table **ligne par ligne** jusqu'à la fin (un **balayage complet**, *full scan*), ou consulter un **index**, comme le fait un lecteur qui cherche un mot dans l'index d'un livre au lieu de relire tout l'ouvrage. Un index est une structure triée, maintenue par la base, qui permet de **retrouver des lignes sans tout lire**. En contrepartie, il occupe de la place et ralentit un peu les écritures, puisqu'il faut le mettre à jour.
 
-La base propose d'**expliquer** le plan qu'elle a choisi : `EXPLAIN QUERY PLAN` en SQLite, `EXPLAIN` ailleurs. Le mot `SCAN` signale une lecture complète, `SEARCH` une recherche par index. Écrivons une petite fonction qui renvoie le plan d'une requête, et interrogeons trois requêtes :
+La base propose d'**expliquer** le plan qu'elle a choisi : `EXPLAIN QUERY PLAN` en SQLite, `EXPLAIN` dans PostgreSQL et MySQL. Le mot `SCAN` signale une lecture complète, `SEARCH` une recherche par index. Écrivons une petite fonction qui renvoie le plan d'une requête, et examinons quatre requêtes :
 
 ```python
 def plan(requete):
@@ -4164,7 +4175,7 @@ print(plan("SELECT COUNT(*) FROM commandes WHERE date_commande >= '2025-01-01' A
 ['SEARCH commandes USING COVERING INDEX idx_cmd_date (date_commande>? AND date_commande<?)']
 ```
 
-Les quatre plans sont instructifs. Aucun index n'existe sur `canal` : la première requête fait un **balayage complet** de `commandes`. La deuxième utilise l'index de `id_client` (`SEARCH … USING INDEX`). La troisième et la quatrième portent sur la date, qui est indexée, **mais pas de la même façon** : quand on applique une **fonction** à la colonne (`strftime('%Y', date_commande)`), la base ne peut plus se servir de l'ordre de l'index et doit le **parcourir en entier** (`SCAN`) ; quand on exprime la même condition par un **intervalle** (`>= … AND < …`), elle fait une **recherche** directe (`SEARCH`). Les deux écritures donnent le même résultat, mais **pas le même effort**. Créons maintenant un index sur `canal` pour voir le plan changer :
+Les quatre plans sont instructifs. Aucun index n'existe sur `canal` : la première requête fait un **balayage complet** de `commandes`. La deuxième utilise l'index de `id_client` (`SEARCH … INDEX` ; le mot `COVERING` signifie que l'index suffit à lui seul, sans lire la table). La troisième et la quatrième portent sur la date, qui est indexée, **mais pas de la même façon** : quand on applique une **fonction** à la colonne (`strftime('%Y', date_commande)`), la base ne peut plus se servir de l'ordre de l'index et doit le **parcourir en entier** (`SCAN`) ; quand on exprime la même condition par un **intervalle** (`>= … AND < …`), elle fait une **recherche** directe (`SEARCH`). Les deux écritures donnent le même résultat, mais **pas le même effort**. Créons maintenant un index sur `canal` pour voir le plan changer :
 
 ```python
 con.execute("CREATE INDEX idx_cmd_canal ON commandes(canal)")
@@ -4175,7 +4186,7 @@ print(plan("SELECT COUNT(*) FROM commandes WHERE canal = 'Site'"))
 ['SEARCH commandes USING COVERING INDEX idx_cmd_canal (canal=?)']
 ```
 
-Le plan passe de `SCAN` à `SEARCH … USING COVERING INDEX idx_cmd_canal (canal=?)`. Un index n'est pourtant **pas toujours utile** : ici, la colonne ne contient que trois valeurs, et un index ne rend de grands services que si la condition **isole peu de lignes** (on dit qu'elle est *sélective*). Chercher les commandes d'un seul client sur 6 000 (sélectif) en profite largement ; chercher « toutes celles du site » (42 % de la table) beaucoup moins.
+Le plan passe de `SCAN` à `SEARCH`, par le nouvel index `idx_cmd_canal`. Un index n'est pourtant **pas toujours utile** : ici, la colonne ne contient que trois valeurs, et un index ne rend de grands services que si la condition **isole peu de lignes** (on dit qu'elle est *sélective*). Chercher les commandes d'un seul client sur 6 000 (sélectif) en profite largement ; chercher « toutes celles du site » (42 % de la table) beaucoup moins.
 
 ### 3.5.3 Quelques règles d'optimisation
 
@@ -4185,7 +4196,7 @@ Sur les volumes de la boutique, toutes les requêtes de ce chapitre répondent i
 - **Ne sélectionner que les colonnes utiles** : éviter `SELECT *`, qui transporte des colonnes inutiles et empêche certains accès rapides par index.
 - **Ne pas appliquer de fonction à une colonne indexée** dans un `WHERE` (le plan de 3.5.2) : exprimer la condition sur la colonne brute.
 - **Agréger avant de joindre** quand on le peut : c'est plus rapide **et** cela évite la multiplication des lignes (section 3.2.6).
-- **Éviter `LIKE '%mot'`** (joker en tête) : aucun index ne sait chercher « se termine par ». `LIKE 'mot%'` est, lui, efficace.
+- **Éviter `LIKE '%mot'`** (joker en tête) : un index ordinaire ne sait pas chercher « se termine par ». `LIKE 'mot%'`, lui, peut s'en servir, selon la base et ses réglages (par défaut, SQLite ne le fait pas : voir l'application 3.9 du cahier).
 - **Lire le plan** avant d'accuser la base : un `SCAN` sur une grosse table dans une requête lente indique souvent l'index manquant.
 
 > 🧭 **En pratique.** Un analyste ne crée pas, en général, les index d'une base de production : c'est le rôle de l'équipe qui la gère. Savoir **lire un plan** vous permet en revanche de lui faire une demande précise (« la requête X lit toute la table `commandes` ; un index sur `canal, date_commande` l'accélérerait »), ce que les administrateurs de bases apprécient.
@@ -4220,9 +4231,9 @@ Boutique 560974.0     2731
  Réseaux 146074.0     1139
 ```
 
-Le **site** réalise 617 715 € de chiffre d'affaires en 2025, devant la **boutique** (560 974 €) et les **réseaux** (146 074 €) ; les trois montants totalisent 1 324 763 €, soit les 1 324 764 € de la section 3.3 à l'arrondi près. Les nombres de clients (2 844, 2 731 et 1 139) **ne s'additionnent pas** : un même client peut acheter par plusieurs canaux, et `COUNT(DISTINCT id_client)` ne compte chacun qu'une fois **par canal**. L'intérêt de la vue est **organisationnel** : si l'on décide demain d'exclure les commandes de test, on corrige **la vue**, et tous les rapports sont corrigés d'un coup. Dans certaines bases (PostgreSQL, Oracle), une **vue matérialisée** stocke le résultat et le rafraîchit à la demande : on gagne en vitesse, on perd en fraîcheur.
+Le **site** réalise 617 715 \$ de chiffre d'affaires en 2025, devant la **boutique** (560 974 \$) et les **réseaux** (146 074 \$) ; les trois montants totalisent 1 324 763 \$, soit les 1 324 764 \$ de la section 3.3 à l'arrondi près. Les nombres de clients (2 844, 2 731 et 1 139) **ne s'additionnent pas** : un même client peut acheter par plusieurs canaux, et `COUNT(DISTINCT id_client)` ne compte chacun qu'une fois **par canal**. L'intérêt de la vue est **organisationnel** : si l'on décide demain d'exclure les commandes de test, on corrige **la vue**, et tous les rapports sont corrigés d'un coup. Dans certaines bases (PostgreSQL, Oracle), une **vue matérialisée** stocke le résultat et le rafraîchit à la demande : on gagne en vitesse, on perd en fraîcheur.
 
-> ⚠️ **Piège : une vue fige un grain.** `v_ventes` a le grain « une ligne de commande » : calculer un nombre de commandes dessus exige `COUNT(DISTINCT id_commande)`, comme dans l'exemple (`COUNT(DISTINCT id_client)` pour les clients). Documentez le grain de chaque vue en commentaire.
+> ⚠️ **Piège : une vue fige un grain.** `v_ventes` a le grain « une ligne de commande » : calculer un nombre de commandes dessus exige `COUNT(DISTINCT id_commande)`, de même que l'exemple compte les clients avec `COUNT(DISTINCT id_client)`. Documentez le grain de chaque vue en commentaire.
 
 ### 3.5.5 Transactions : tout ou rien
 
@@ -4297,7 +4308,7 @@ collé dans le texte : 36395
 paramètre           : 0
 ```
 
-La saisie piégée transforme la condition en `canal = 'Site' OR '1'='1'`, **toujours vraie** : la requête renvoie **toutes** les commandes (36 395), alors que le canal demandé n'existe pas. Avec un **paramètre** (`?`), la base traite la saisie comme une **valeur** et non comme du SQL, et renvoie 0 ligne, ce qui est la bonne réponse. La règle est absolue : **ne jamais assembler une requête par concaténation avec une donnée extérieure** ; utiliser des requêtes paramétrées. Dans le même esprit, on donne à un analyste un compte en **lecture seule** et limité aux tables dont il a besoin (principe du moindre privilège) : une erreur de frappe ne doit pas pouvoir effacer une table.
+La saisie piégée transforme la condition en `canal = 'Site' OR '1'='1'`, **toujours vraie** : la requête compte **toutes** les commandes (36 395), alors que le canal demandé n'existe pas. Avec un **paramètre** (`?`), la base traite la saisie comme une **valeur** et non comme du SQL, et trouve 0 commande, ce qui est la bonne réponse. La règle est absolue : **ne jamais assembler une requête par concaténation avec une donnée extérieure** ; utiliser des requêtes paramétrées. Dans le même esprit, on donne à un analyste un compte en **lecture seule** et limité aux tables dont il a besoin (principe du moindre privilège) : une erreur de frappe ne doit pas pouvoir effacer une table.
 
 
 > ✅ **À retenir.**
@@ -4317,14 +4328,14 @@ La saisie piégée transforme la condition en `canal = 'Site' OR '1'='1'`, **tou
 
 ### 3.6.1 Un standard, plusieurs dialectes
 
-Le langage SQL est normalisé par l'ISO depuis 1986, et la norme s'est enrichie par étapes (jointures explicites, requêtes récursives, fonctions fenêtres, types temporels…). En pratique, chaque système suit la norme **à sa façon** : il ne l'implémente jamais en entier, et il ajoute ses propres fonctions. Ce que vous avez appris dans ce chapitre (`SELECT … FROM … WHERE … GROUP BY`, les jointures, `CASE`, `COALESCE`, les fonctions fenêtres, les CTE) fonctionne, **à quelques détails près**, dans les quatre systèmes ; c'est tout ce qui touche aux **dates**, au **texte**, à la **limitation des lignes** et aux **types** qui diffère.
+Le langage SQL est normalisé depuis 1986 (par l'ANSI, puis par l'ISO en 1987), et la norme s'est enrichie par étapes (jointures explicites, requêtes récursives, fonctions fenêtres, types temporels…). En pratique, chaque système suit la norme **à sa façon** : il ne l'implémente jamais en entier, et il ajoute ses propres fonctions. Ce que vous avez appris dans ce chapitre (`SELECT … FROM … WHERE … GROUP BY`, les jointures, `CASE`, `COALESCE`, les fonctions fenêtres, les CTE) fonctionne, **à quelques détails près**, dans les quatre systèmes ; ce qui diffère, c'est surtout tout ce qui touche aux **dates**, au **texte**, à la **limitation des lignes** et aux **types**.
 
 | Système | Où on le rencontre | Particularités à connaître |
-|---|---|---|
+|----------|----------------|------------------------------|
 | **PostgreSQL** | base libre, très répandue pour l'analyse et les entrepôts | proche de la norme ; types riches (dates, tableaux, JSON) ; `ILIKE` ; `DISTINCT ON` ; `GENERATE_SERIES` |
-| **MySQL** (et MariaDB) | sites web, applications | fonctions fenêtres et CTE seulement depuis la version 8 ; pas de `FULL JOIN` ; comportements historiquement permissifs |
+| **MySQL** (et MariaDB) | sites web, applications | fonctions fenêtres et CTE seulement depuis la version 8 (10.2 pour MariaDB) ; pas de `FULL JOIN` ; comportements historiquement permissifs |
 | **SQL Server** | entreprises utilisant l'écosystème Microsoft | dialecte **T-SQL** : `TOP n`, crochets pour les noms, `+` pour concaténer, `GETDATE()`, `DATEADD` |
-| **Oracle** | grandes entreprises, banques, assurances | `FETCH FIRST`, table fictive `DUAL`, `NVL`, `SYSDATE` ; une chaîne vide y est traitée comme `NULL` |
+| **Oracle** | grandes entreprises, banques, assurances | `FETCH FIRST`, table fictive `DUAL` (facultative depuis 23ai), `NVL`, `SYSDATE` ; une chaîne vide y est traitée comme `NULL` |
 | **SQLite** | applications embarquées, fichiers de travail (ce chapitre) | typage souple ; pas de procédures stockées ; une seule écriture à la fois |
 
 ### 3.6.2 La table de correspondance
@@ -4332,21 +4343,24 @@ Le langage SQL est normalisé par l'ISO depuis 1986, et la norme s'est enrichie 
 Voici les différences que l'analyste rencontre le plus souvent, une ligne par besoin. Elles sont données **de mémoire, à vérifier** pour votre version.
 
 | Besoin | SQLite | PostgreSQL | MySQL | SQL Server | Oracle |
-|---|---|---|---|---|---|
+|------------|----------------|----------------------|-----------------|------------------|----------------|
 | Limiter à n lignes | `LIMIT n` | `LIMIT n` | `LIMIT n` | `SELECT TOP n …` | `FETCH FIRST n ROWS ONLY` |
-| Concaténer du texte | `a \|\| b` | `a \|\| b` | `CONCAT(a, b)` | `a + b` ou `CONCAT` | `a \|\| b` |
+| Concaténer du texte | `a \|\| b` | `a \|\| b` | `CONCAT(a, b)` | `a + b` ou `CONCAT` (`\|\|` depuis 2025) | `a \|\| b` |
 | Date du jour | `date('now')` | `CURRENT_DATE` | `CURDATE()` | `CAST(GETDATE() AS date)` | `TRUNC(SYSDATE)` |
-| Année d'une date | `strftime('%Y', d)` | `EXTRACT(YEAR FROM d)` | `YEAR(d)` | `YEAR(d)` | `EXTRACT(YEAR FROM d)` |
-| Premier jour du mois | `strftime('%Y-%m-01', d)` | `DATE_TRUNC('month', d)` | `DATE_FORMAT(d, '%Y-%m-01')` | `DATEFROMPARTS(YEAR(d), MONTH(d), 1)` | `TRUNC(d, 'MM')` |
+| Année d'une date | `strftime('%Y', d)` (texte) | `EXTRACT(YEAR FROM d)` | `YEAR(d)` | `YEAR(d)` | `EXTRACT(YEAR FROM d)` |
+| Premier jour du mois | `strftime('%Y-%m-01', d)` | `DATE_TRUNC('month', d)` | `DATE_FORMAT(d, '%Y-%m-01')` | `DATETRUNC(month, d)` (depuis 2022) | `TRUNC(d, 'MM')` |
 | Ajouter 7 jours | `date(d, '+7 day')` | `d + INTERVAL '7 days'` | `DATE_ADD(d, INTERVAL 7 DAY)` | `DATEADD(day, 7, d)` | `d + 7` |
-| Texte sans casse | `LIKE` (insensible pour l'ASCII) | `ILIKE` | `LIKE` (selon le jeu de caractères) | `LIKE` (selon la collation) | `LIKE` (sensible) |
+| Texte sans casse | `LIKE` (insensible pour l'ASCII) | `ILIKE` | `LIKE` (par défaut ; selon la collation) | `LIKE` (selon la collation) | `LOWER(a) LIKE …` (`LIKE` est sensible à la casse) |
 | Nom entre guillemets | `"nom"` | `"nom"` | `` `nom` `` | `[nom]` ou `"nom"` | `"nom"` |
 | `7 / 2` | `3` | `3` | `3,5` | `3` | `3,5` |
 | `FULL JOIN` | oui (≥ 3.39) | oui | **non** | oui | oui |
-| Série de nombres ou de dates | CTE récursive | `GENERATE_SERIES` | CTE récursive | CTE récursive (ou `GENERATE_SERIES` récent) | `CONNECT BY LEVEL` |
-| Colonne non agrégée dans `GROUP BY` | tolérée | refusée | selon la configuration | refusée | refusée |
+| `JOIN … USING` | oui | oui | oui | **non** (écrire `ON`) | oui (sans alias devant la colonne) |
+| `EXCEPT` | oui | oui | oui (≥ 8.0.31) | oui | `MINUS` (`EXCEPT` depuis 21c) |
+| CTE récursive | `WITH RECURSIVE` | `WITH RECURSIVE` | `WITH RECURSIVE` | `WITH` seul | `WITH` seul |
+| Série de nombres ou de dates | CTE récursive | `GENERATE_SERIES` | CTE récursive | CTE récursive (`GENERATE_SERIES` depuis 2022, nombres seulement) | `CONNECT BY LEVEL` |
+| Colonne ni regroupée ni agrégée | tolérée | refusée (sauf si elle dépend d'une clé primaire déclarée) | refusée par défaut | refusée | refusée |
 
-Deux lignes méritent un commentaire. La **division entière** d'abord : le même `7 / 2` vaut 3 ou 3,5 selon le système, ce qui est exactement le piège de la section 3.1.9, avec une raison de plus de **forcer le type décimal** (`7 / 2.0`) pour être portable. Ensuite la **chaîne vide** d'Oracle, qui la traite comme `NULL` : `code_promo = ''` n'y a pas de sens, et la différence entre « vide » et « absent » que nous avons vue en 3.1.8 y disparaît.
+(La *collation* est le réglage qui décide de la façon dont une base compare et trie les textes.) Trois points méritent un commentaire. La **division entière** d'abord : le même `7 / 2` vaut 3 ou 3,5 selon le système, ce qui est exactement le piège de la section 3.1.9, avec une raison de plus de **forcer le type décimal** (`7 / 2.0`) pour être portable. Ensuite la **chaîne vide** d'Oracle, qui la traite comme `NULL` : `code_promo = ''` n'y est jamais vrai, et la différence entre « vide » et « absent » que nous avons vue en 3.1.8 y disparaît. Enfin, les **sous-requêtes dans le `FROM`** (sections 3.2.7 et 3.3.3) : SQLite et Oracle les acceptent sans nom, mais MySQL, SQL Server et PostgreSQL avant la version 16 exigent un alias après la parenthèse, `FROM (SELECT …) AS t`.
 
 ### 3.6.3 Les mêmes requêtes, ailleurs
 
@@ -4370,7 +4384,7 @@ SELECT DATE_TRUNC('month', date_commande) AS mois, COUNT(*) AS nb_commandes
 FROM commandes WHERE date_commande >= DATE '2025-07-01' GROUP BY 1 ORDER BY 1;
 ```
 
-Dans SQL Server, il faudrait remplacer `DATE_TRUNC` par `DATEFROMPARTS(YEAR(date_commande), MONTH(date_commande), 1)` et **répéter cette expression** dans le `GROUP BY` : ce système n'accepte pas l'alias à cet endroit, conséquence de l'ordre d'exécution étudié en 3.1.7 (l'alias n'existe pas encore à l'étape du regroupement) ; PostgreSQL et MySQL, eux, l'acceptent par tolérance. Enfin, une même logique de **jointure à gauche avec recherche d'absence** s'écrit identiquement dans les quatre systèmes : c'est le cœur portable du langage.
+Dans SQL Server, il faudrait remplacer `DATE_TRUNC` par `DATEFROMPARTS(YEAR(date_commande), MONTH(date_commande), 1)` (ou, depuis la version 2022, par `DATETRUNC(month, date_commande)`) et **répéter cette expression** dans le `GROUP BY` : ce système n'accepte pas l'alias à cet endroit, conséquence de l'ordre d'exécution étudié en 3.1.7 (l'alias n'existe pas encore à l'étape du regroupement) ; PostgreSQL et MySQL, ainsi qu'Oracle depuis 23ai, l'acceptent par tolérance. Enfin, une même logique de **jointure à gauche avec recherche d'absence** s'écrit identiquement dans les quatre systèmes : c'est le cœur portable du langage.
 
 ### 3.6.4 DuckDB : un dialecte voisin de PostgreSQL, que l'on peut exécuter
 
@@ -4414,7 +4428,7 @@ Bougie parfumée compact        27.9
 2025-01-03
 ```
 
-`DATE_TRUNC('month', …)` ramène chaque date au premier jour de son mois (on retrouve 1 509 commandes en novembre et 1 853 en décembre) ; `ILIKE` retrouve les bougies **sans se soucier de la casse** (alors que `LIKE` n'y suffirait pas dans PostgreSQL) ; `GENERATE_SERIES` produit en une ligne le calendrier que nous avions fabriqué avec une CTE récursive en 3.4.5. DuckDB offre même des raccourcis que PostgreSQL n'a pas, comme `QUALIFY`, qui filtre sur le résultat d'une fonction fenêtre sans passer par une requête extérieure :
+`DATE_TRUNC('month', …)` ramène chaque date au premier jour de son mois (on retrouve 1 509 commandes en novembre et 1 853 en décembre) ; `ILIKE` retrouve les bougies **sans se soucier de la casse** (alors que `LIKE 'bougie%'`, sans la majuscule, ne trouverait rien dans PostgreSQL ni dans DuckDB) ; `GENERATE_SERIES` produit en une ligne le calendrier que nous avions fabriqué avec une CTE récursive en 3.4.5. DuckDB offre même des raccourcis que PostgreSQL n'a pas, comme `QUALIFY`, qui filtre sur le résultat d'une fonction fenêtre sans passer par une requête extérieure :
 
 ```python
 print(dk.sql("""SELECT categorie, nom_produit, prix_vente FROM produits
@@ -4444,7 +4458,7 @@ Si votre requête doit tourner sur plusieurs systèmes, ou si vous changerez de 
 - **Rester dans le cœur du langage** : `CASE`, `COALESCE`, `CAST`, jointures explicites, `GROUP BY`, CTE, fonctions fenêtres. Ces constructions sont partout.
 - **Isoler les fonctions de dialecte** (dates, texte) dans **une seule étape** (une CTE ou une vue) : le jour où l'on change de système, on ne corrige qu'à un endroit.
 - **Forcer les types** : `CAST(x AS DECIMAL(12, 2))`, `100.0 * a / b`, pour que les divisions donnent partout le même résultat.
-- **Écrire les dates au format ISO** `AAAA-MM-JJ`, que tous les systèmes comprennent, avec le mot-clé `DATE` quand le type existe.
+- **Écrire les dates au format ISO** `AAAA-MM-JJ`, le moins ambigu, avec le mot-clé `DATE` là où il existe (PostgreSQL, MySQL, Oracle) ; SQL Server ne l'a pas : écrivez `CAST('2025-07-01' AS date)`.
 - **Tester sur le système cible** avec un jeu de données connu, puis comparer les totaux avec ceux de l'ancien système avant de faire confiance au résultat.
 
 > ✅ **À retenir.**
@@ -4473,17 +4487,17 @@ Le chapitre a mis des chiffres sur les questions que la gérante posait en passa
 
 | Question | Résultat mesuré |
 |---|---|
-| Quel chiffre d'affaires en 2025 ? | 1 324 764 € (retrouvé par quatre chemins : somme par catégorie, cumul d'une fenêtre, CTE, pandas) |
-| Que pèsent nos dix meilleurs clients ? | 24 886 €, soit **1,88 %** du chiffre d'affaires de 2025 |
+| Quel chiffre d'affaires en 2025 ? | 1 324 764 \$ (retrouvé par quatre chemins : somme par catégorie, cumul d'une fenêtre, CTE, pandas) |
+| Que pèsent nos dix meilleurs clients ? | 24 886 \$, soit **1,88 %** du chiffre d'affaires de 2025 |
 | La clientèle est-elle concentrée ? | les 10 % de clients qui dépensent le plus : 32,9 % du chiffre d'affaires ; les 20 % premiers : 51,9 % |
 | Combien de clients n'ont jamais commandé ? | 1 194 sur 6 000 (un sur cinq) |
-| Fidélité en 2025 | 3 133 clients fidèles, 742 nouveaux, 931 perdus depuis 2024 |
-| Quel est l'écart typique entre deux commandes d'un client ? | 86,4 jours en moyenne |
-| D'où viennent les retours ? | site : 8,8 % des lignes ; boutique : 3,3 % |
+| Fidélité en 2025 | 3 133 clients fidèles, 742 nouveaux, 931 perdus (aucune commande en 2025) |
+| Quel est l'écart typique entre deux commandes d'un client ? | 86,4 jours en moyenne, sur l'ensemble des écarts |
+| D'où viennent les retours ? (2025) | site : 8,8 % des lignes ; boutique : 3,3 % |
 | Quand vend-on le plus ? | décembre (+27,8 % sur novembre) ; le samedi |
-| Que coûte une jointure mal écrite ? | le budget publicitaire de 75 995 € devient 2 991 731 € après jointure sur la date : près de **quarante fois** trop |
+| Que coûte une jointure mal écrite ? | le budget publicitaire de 75 995 \$ devient 2 991 731 \$ après jointure sur la date : près de **quarante fois** trop |
 
-Le fil conducteur du chapitre tient en une phrase : **une requête est une description précise du tableau que l'on veut, et la précision commence par le grain**. Toutes les erreurs sérieuses vues ici (doubles comptages, filtres qui disparaissent, divisions entières, jours manquants) sont des erreurs de grain : on croyait compter des commandes, on comptait des lignes ; on croyait garder tous les clients, on les filtrait ; on croyait moyenner des paniers, on moyennait des moyennes. Avant chaque requête, écrivez en une phrase ce que représentera **une ligne du résultat** ; après chaque requête, **vérifiez un total** par un autre chemin.
+Le fil conducteur du chapitre tient en une phrase : **une requête est une description précise du tableau que l'on veut, et la précision commence par le grain**. La plupart des erreurs sérieuses vues ici (doubles comptages, clients filtrés par mégarde, moyennes de moyennes, jours manquants) sont des erreurs de grain : on croyait compter des commandes, on comptait des lignes ; on croyait garder tous les clients, on les filtrait ; on croyait moyenner des paniers, on moyennait des moyennes. Avant chaque requête, écrivez en une phrase ce que représentera **une ligne du résultat** ; après chaque requête, **vérifiez un total** par un autre chemin.
 
 Le chapitre 4 reprend ces mêmes questions avec deux autres langages d'analyse, **Python (pandas)** et **R (tidyverse)**. Vous y retrouverez, sous une autre écriture, les filtres, les regroupements, les jointures et les fenêtres de ce chapitre ; le SQL reste l'outil de choix pour **extraire et résumer** les données à la source, et pandas ou R prennent le relais pour **explorer, modéliser et dessiner**.
 
@@ -4574,7 +4588,7 @@ cat(sprintf("%.2f", ca), "\n")
 identique au résultat de pandas : TRUE 
 ```
 
-Les deux langages donnent le même chiffre d'affaires pour 2025, à l'euro et au centime près. Ce petit programme contient déjà l'essentiel de ce chapitre : lire, relier, filtrer, additionner. Il suffit maintenant de **comprendre chaque pas** et de savoir l'enchaîner.
+Les deux langages donnent le même chiffre d'affaires pour 2025, au dollar et au centime près. Ce petit programme contient déjà l'essentiel de ce chapitre : lire, relier, filtrer, additionner. Il suffit maintenant de **comprendre chaque pas** et de savoir l'enchaîner.
 
 > 📦 **Les données du chapitre.** Elles viennent de la boutique, **simulée** (les données sont fictives, générées avec des graines fixes) : `clients.csv` (6 000 clients), `produits.csv` (120 produits), `commandes.csv` (36 395 commandes de 2023 à 2025), `lignes_commande.csv` (une ligne par produit commandé, avec la quantité, le prix et la remise), `retours.csv`, `jours_exploitation.csv` (un jour par ligne : commandes, chiffre d'affaires, météo, promotion) et `export_caisse_brut.csv`, un export de caisse **désordonné** que nous remettrons en état en 4.3. Les fichiers sont dans le dossier `donnees/` ; la description complète est en tête du volume.
 
@@ -4764,21 +4778,21 @@ On retrouve les 495 commandes du premier filtre (par une autre écriture), puis 
 
 ### 4.1.6 Colonnes calculées et tri
 
-Créer une colonne, c'est lui donner un nom et un calcul qui porte sur d'autres colonnes, ligne par ligne. La méthode `assign` le fait sans modifier la table d'origine : elle renvoie une **nouvelle** table. Sur les lignes de commande, calculons le montant avant remise, la remise en euros, puis vérifions que le fichier est cohérent.
+Créer une colonne, c'est lui donner un nom et un calcul qui porte sur d'autres colonnes, ligne par ligne. La méthode `assign` le fait sans modifier la table d'origine : elle renvoie une **nouvelle** table. Sur les lignes de commande, calculons le montant avant remise, la remise en dollars, puis vérifions que le fichier est cohérent.
 
 ```python
 l2 = lignes.assign(
     brut=lambda d: d["quantite"] * d["prix_unitaire"],
-    remise_eur=lambda d: d["brut"] * d["remise_pct"] / 100,
+    remise_usd=lambda d: d["brut"] * d["remise_pct"] / 100,
 )
-print((l2["brut"] - l2["remise_eur"] - l2["montant"]).abs().max().round(2))
+print((l2["brut"] - l2["remise_usd"] - l2["montant"]).abs().max().round(2))
 ```
 <!--sortie-->
 ```text
 0.01
 ```
 
-La notation `lambda d: …` se lit « pour une table `d`, calculer … » : elle permet à la seconde colonne d'utiliser la première, tout juste créée. Le plus grand écart vaut un centime : `montant = quantité × prix × (1 − remise)` pour **toutes** les lignes, à l'arrondi du montant au centime près. Le fichier est cohérent, et nous pourrons nous fier à `montant`.
+La notation `lambda d: …` se lit « pour une table `d`, calculer … » : elle permet à la seconde colonne d'utiliser la première, tout juste créée. Le plus grand écart ne dépasse pas un centime (un demi-centime en réalité, affiché `0.01` après l'arrondi) : `montant = quantité × prix × (1 − remise)` pour **toutes** les lignes, à l'arrondi du montant au centime près. Le fichier est cohérent, et nous pourrons nous fier à `montant`.
 
 Trier se fait par `sort_values`, en précisant la colonne et le sens. Les cinq lignes les plus chères :
 
@@ -4857,10 +4871,10 @@ Name: avec_code, dtype: float64
 
 La part est d'environ 15 % dans les trois canaux : les codes ne sont pas l'affaire d'un canal en particulier. Chaque ligne du programme est une étape : on garde 2025, on ajoute un indicateur « a un code », on regroupe par canal, on prend la moyenne de l'indicateur (la moyenne de vrais et de faux est la proportion de vrais), on exprime en pourcentage. Ce style est précisément celui que le tidyverse rend plus naturel encore, comme on le voit en 4.2.
 
-Une dernière propriété mérite d'être connue : dans pandas 3, un extrait de table est toujours **une copie indépendante**. Modifier l'extrait ne touche jamais la table d'origine, ce qui supprime une classe entière d'erreurs qui hantait les versions précédentes.
+Une dernière propriété mérite d'être connue : dans pandas 3, un extrait de table se comporte toujours comme **une copie indépendante**. Modifier l'extrait ne touche jamais la table d'origine, ce qui supprime une classe entière d'erreurs qui hantait les versions précédentes.
 
 ```python
-extrait = commandes.loc[commandes["canal"] == "Site"].copy()
+extrait = commandes.loc[commandes["canal"] == "Site"]      # pas besoin de .copy() avec pandas 3
 extrait["canal"] = "X"
 print(commandes["canal"].unique().tolist())
 ```
@@ -4912,7 +4926,7 @@ commandes |> head(3)
 3           3 2023-01-01    18:07       3490 Boutique Retrait magasin <NA>      
 ```
 
-(Les messages de chargement des paquets ne sont pas reproduits dans ce livre.) Une table R s'appelle un **tibble** : un data frame dont l'affichage est plus lisible, qui indique le type de chaque colonne sous son nom (`<dbl>` pour un décimal, `<chr>` pour un texte, `<date>` pour une date) et qui n'imprime que ce qui tient à l'écran. Deux remarques sur ce résultat. D'abord, **`readr` reconnaît les dates au format ISO** (`2023-01-01`) dès la lecture, alors que pandas demande `parse_dates`. Ensuite, un tibble n'a pas de numéros de ligne : la table n'a pas d'« index » comme celle de pandas.
+(Les messages de chargement des paquets ne sont pas reproduits dans ce livre.) Une table R s'appelle un **tibble** : un data frame dont l'affichage est plus lisible, qui indique le type de chaque colonne sous son nom (`<dbl>` pour un décimal, `<chr>` pour un texte, `<date>` pour une date) et qui n'imprime que ce qui tient à l'écran. Deux remarques sur ce résultat. D'abord, **`readr` reconnaît les dates au format ISO** (`2023-01-01`) dès la lecture, alors que pandas demande `parse_dates`. Ensuite, les numéros de ligne d'un tibble ne sont qu'un affichage : la table n'a pas d'« index » comme celle de pandas.
 
 Le **tube** `|>` est l'outil central de R pour l'analyse. Il prend ce qui est à sa gauche et le donne comme premier argument à la fonction de droite : `commandes |> head(3)` équivaut à `head(commandes, 3)`. Un enchaînement de verbes se lit alors du haut vers le bas, **« et ensuite »** : « prends les commandes, **et ensuite** garde celles de 2025, **et ensuite** regroupe par canal… ».
 
@@ -4984,8 +4998,8 @@ identique au résultat de pandas : TRUE
 Trois nombres identiques à ceux de pandas (495, 20 932 et 1 509). Notez deux différences d'écriture. R sait qu'une valeur manquante dans une condition donne ni vrai ni faux et **écarte** la ligne, tandis que pandas traite `NaN == "SOLDES"` comme faux : le résultat est le même. Et `mutate` permet à une colonne d'utiliser **immédiatement** celle qui vient d'être créée, sans la notation `lambda` de pandas.
 
 ```r
-l2 <- lignes |> mutate(brut = quantite * prix_unitaire, remise_eur = brut * remise_pct / 100)
-cat(round(max(abs(l2$brut - l2$remise_eur - l2$montant)), 2), "\n")
+l2 <- lignes |> mutate(brut = quantite * prix_unitaire, remise_usd = brut * remise_pct / 100)
+cat(round(max(abs(l2$brut - l2$remise_usd - l2$montant)), 2), "\n")
 l2 |> arrange(desc(montant)) |> select(id_ligne, quantite, prix_unitaire, remise_pct, montant) |> head(5)
 ```
 <!--sortie-->
@@ -5001,7 +5015,7 @@ l2 |> arrange(desc(montant)) |> select(id_ligne, quantite, prix_unitaire, remise
 5    10446        4          153.          0    612.
 ```
 
-Le tri décroissant s'écrit `desc()`, et `select` choisit les colonnes à afficher : on retrouve les cinq lignes les plus chères de 4.1.6 (le tibble n'affiche que trois chiffres significatifs, d'où `157.` pour 157,49 : l'**affichage** est arrondi, pas la valeur). Reste le couple `group_by` et `summarise`, qui reproduit le groupement de 4.1.8 : la part des commandes de 2025 passées avec un code promotionnel, par canal.
+Le tri décroissant s'écrit `desc()`, et `select` choisit les colonnes à afficher : on retrouve les montants de 4.1.6, mais pas exactement les mêmes lignes : quatre lignes sont **ex æquo** à 629,96 \$ et trois à 611,60 \$, et chaque outil les range à sa façon ; la cinquième place n'a donc rien d'unique (le tibble n'affiche que trois chiffres significatifs, d'où `157.` pour 157,49 : l'**affichage** est arrondi, pas la valeur). Reste le couple `group_by` et `summarise`, qui reproduit le groupement de 4.1.8 : la part des commandes de 2025 passées avec un code promotionnel, par canal.
 
 ```r
 part_promo_r <- commandes |>
@@ -5083,7 +5097,7 @@ Une fois la logique comprise, passer d'un langage à l'autre revient à traduire
 
 ### 4.2.6 Ce qui surprend quand on passe de l'un à l'autre
 
-Trois différences causent la plupart des erreurs de traduction. La première, déjà vue : Python compte les positions **à partir de zéro**, R **à partir de un**. La deuxième : l'**égalité** se teste par `==` dans les deux langages, mais `=` n'est pas la même chose partout (affectation en R et en Python, argument nommé dans un appel de fonction). La troisième est plus sournoise : le traitement **par défaut** des valeurs manquantes.
+Trois différences causent la plupart des erreurs de traduction. La première, déjà vue : Python compte les positions **à partir de zéro**, R **à partir de un**. La deuxième : l'**affectation** s'écrit `=` en Python et `<-` en R, où `=` sert surtout à nommer les arguments d'une fonction ; le test d'**égalité**, lui, s'écrit `==` dans les deux langages. La troisième est plus sournoise : le traitement **par défaut** des valeurs manquantes.
 
 ```python
 x = pd.Series([1.0, 2.0, np.nan])
@@ -5165,7 +5179,7 @@ print(brut["Qté"].dtype, brut["Montant"].dtype)
 str str
 ```
 
-Il y a 285 lignes, mais le résultat est décevant : même la quantité est lue comme **du texte**. La cause est que la colonne contient des mots (la ligne d'en-tête répétée, et le mot « Total ») : une seule cellule non numérique suffit à faire lire toute la colonne comme du texte. Il faut donc écarter ces lignes parasites **avant** de convertir. On garde les lignes dont le numéro de ticket est renseigné et n'est pas le mot « N° ticket », puis on convertit les dates (au format `%d/%m/%Y`) et les nombres (en remplaçant la virgule décimale par un point).
+Il y a 285 lignes, mais le résultat est décevant : même la quantité est lue comme **du texte**. La cause est que la colonne contient des mots (la ligne d'en-tête répétée) : une seule cellule non numérique suffit à faire lire toute la colonne comme du texte. Les prix et les montants ont en plus leur virgule décimale, et le mot « Total » s'est glissé dans la colonne des prix. Il faut donc écarter ces lignes parasites **avant** de convertir. On garde les lignes dont le numéro de ticket est renseigné et n'est pas le mot « N° ticket », puis on convertit les dates (au format `%d/%m/%Y`) et les nombres (en remplaçant la virgule décimale par un point).
 
 ```python
 caisse = brut[brut["N° ticket"].notna() & (brut["N° ticket"] != "N° ticket")].copy()
@@ -5207,7 +5221,7 @@ print(round(caisse["Montant"].sum(), 2), total_fichier, round(caisse["Montant"].
 11564.09 11561.47 2.62
 ```
 
-Le total reconstitué est de 11 564,09 €, et le fichier annonce 11 561,47 € : **2,62 € d'écart**. D'où vient-il ? L'un des huit tickets sans montant (le numéro 33353) a été payé avec le code `FIDELITE`, qui accorde 5 % de remise ; or le calcul « quantité × prix » ignore les remises. Cinq pour cent de 52,43 €, le prix de la ligne concernée, font 2,62 €. L'écart est expliqué au centime : on **sait** que les 280 lignes restantes sont fiables, et que la reconstitution surestime d'une remise que la caisse ne nous donne pas. En pratique, on garderait la reconstitution en la documentant (le chapitre 4 du volume II traite de la documentation des transformations).
+Le total reconstitué est de 11 564,09 \$, et le fichier annonce 11 561,47 \$ : **2,62 \$ d'écart**. D'où vient-il ? Le numéro d'un ticket est celui de la commande dans nos tables (le ticket `T33353` est la commande 33353), ce qui nous a permis de chercher les codes promotionnels. L'un des huit tickets sans montant (le numéro 33353) a été payé avec le code `FIDELITE`, qui accorde 5 % de remise ; or le calcul « quantité × prix » ignore les remises. Cinq pour cent de 52,43 \$, le prix de la ligne concernée, font 2,62 \$. L'écart est expliqué au centime : on **sait** que les 280 lignes restantes sont fiables, et que la reconstitution surestime d'une remise que la caisse ne nous donne pas. En pratique, on garderait la reconstitution en la documentant (le chapitre 4 du volume II traite de la documentation des transformations).
 
 Dernier défaut : le **texte**. Des articles sont en majuscules (`BOÎTE RUSTIQUE`) et des catégories en minuscules (`bien-être`), ce qui crée de faux doublons : pour pandas, `Maison` et `maison` sont deux catégories.
 
@@ -5272,7 +5286,7 @@ Réseaux    397741.7       3957                 43.8         100.5
 Site      1542686.8      15463                 43.5          99.8
 ```
 
-`groupby("canal")` découpe par canal ; `agg` calcule **plusieurs** résumés en une fois, chacun avec le nom de la colonne résultat (`ca=("montant", "sum")` se lit « `ca` est la somme de `montant` »). `nunique` compte les valeurs **distinctes** : une commande compte plusieurs lignes, il faut compter chaque numéro de commande une fois. Ce petit tableau contient une leçon importante : la gérante a demandé le « panier moyen », mais **de quoi** la moyenne ? Le montant moyen **d'une ligne** est d'environ 43,5 € dans les trois canaux ; le montant moyen **d'une commande** (le panier) est d'environ 100 €. Les deux sont corrects, ils répondent à deux questions différentes, et confondre l'un avec l'autre fausse la décision. Le panier est ici de 100,9 € en boutique, 100,5 € sur les réseaux et 99,8 € sur le Site : presque identique, malgré des chiffres d'affaires très différents.
+`groupby("canal")` découpe par canal ; `agg` calcule **plusieurs** résumés en une fois, chacun avec le nom de la colonne résultat (`ca=("montant", "sum")` se lit « `ca` est la somme de `montant` »). `nunique` compte les valeurs **distinctes** : une commande compte plusieurs lignes, il faut compter chaque numéro de commande une fois. Ce petit tableau contient une leçon importante : la gérante a demandé le « panier moyen », mais **de quoi** la moyenne ? Le montant moyen **d'une ligne** est d'environ 43,5 \$ dans les trois canaux ; le montant moyen **d'une commande** (le panier) est d'environ 100 \$. Les deux sont corrects, ils répondent à deux questions différentes, et confondre l'un avec l'autre fausse la décision. Le panier est ici de 100,9 \$ en boutique, 100,5 \$ sur les réseaux et 99,8 \$ sur le Site : presque identique, malgré des chiffres d'affaires très différents.
 
 Le regroupement sert aussi à calculer des **parts**. La méthode `transform` renvoie, pour chaque ligne, le résultat du groupe auquel elle appartient (ici, le chiffre d'affaires total de l'année) : on peut alors calculer la part de chaque canal sans perdre le détail des lignes.
 
@@ -5291,7 +5305,7 @@ annee
 2025       42.3     11.0  46.6
 ```
 
-La lecture est immédiate : en 2023, la boutique réalise 52,1 % du chiffre d'affaires et le Site 37,1 % ; en 2025, le Site (46,6 %) a dépassé la boutique (42,3 %), tandis que les réseaux restent stables, autour de 11 %. La gérante demandait si le Site faisait « perdre des clients à la boutique » : la question est plus fine (le chiffre d'affaires de la boutique a baissé de 2023 à 2024 puis s'est stabilisé), mais la **tendance** de fond est là, et elle vient de ce premier regroupement.
+La lecture est immédiate : en 2023, la boutique réalise 52,1 % du chiffre d'affaires et le Site 37,1 % ; en 2025, le Site (46,6 %) a dépassé la boutique (42,3 %), tandis que les réseaux restent stables, autour de 11 %. La gérante demandait si le Site faisait « perdre des clients à la boutique » : la question est plus fine (le chiffre d'affaires de la boutique a baissé de 2023 à 2024 puis s'est stabilisé), mais la **tendance** de fond est là, et elle vient de ce premier regroupement. Une part qui baisse ne prouve pas pour autant que des clients sont passés d'un canal à l'autre : il faudrait suivre les clients eux-mêmes.
 
 Voici le même travail en R. Le `group_by` suivi de `summarise` calcule les résumés ; `n_distinct` est l'équivalent de `nunique`.
 
@@ -5337,7 +5351,7 @@ ventes_r |> group_by(annee, canal) |> summarise(ca = sum(montant), .groups = "dr
 3  2025     42.3    11    46.6
 ```
 
-Les parts sont celles de pandas (et, ici encore, l'affichage d'un tibble arrondit : `101.` pour un panier de 100,9 € dans le tableau précédent, alors que la valeur n'est pas arrondie). Le résultat s'affiche avec une mention « Groups: annee » : la table est restée **groupée** par année après le `summarise`, ce qui change le comportement des verbes suivants. L'argument `.groups = "drop"` ou la fonction `ungroup()` retire ce regroupement : c'est un piège classique de dplyr, qui explique des résultats surprenants quand on oublie de dégrouper.
+Les parts sont celles de pandas (et, ici encore, l'affichage d'un tibble arrondit : `101.` pour un panier de 100,9 \$ dans le tableau précédent, alors que la valeur enregistrée est bien 100,9). Le résultat s'affiche avec une mention « Groups: annee » : la table est restée **groupée** par année après le `summarise`, ce qui change le comportement des verbes suivants. L'argument `.groups = "drop"` ou la fonction `ungroup()` retire ce regroupement : c'est un piège classique de dplyr, qui explique des résultats surprenants quand on oublie de dégrouper.
 
 ### 4.3.3 Joindre : relier deux tables par une clé
 
@@ -5349,7 +5363,7 @@ Une **jointure** relie les lignes de deux tables qui partagent une valeur, la **
 | **interne** | seulement celles qui ont une correspondance des deux côtés | `how="inner"` | `inner_join` |
 | **complète** | toutes celles des deux tables | `how="outer"` | `full_join` |
 
-La jointure **gauche** est la plus utile : on part de la table qui nous intéresse (les lignes de vente) et on lui **ajoute** des informations, sans en perdre. Le danger principal est la **multiplication des lignes** : si la clé n'est pas unique dans la table de droite, chaque ligne de gauche est dupliquée autant de fois qu'elle a de correspondances, et tous les totaux sont faussés **sans qu'aucune erreur n'apparaisse**. Simulons-le en ajoutant au catalogue de produits un doublon du produit numéro 1.
+Sans argument `how`, `merge` fait une jointure **interne** : c'est ce que nous avons fait jusqu'ici, sans rien perdre, parce que chaque ligne a sa commande et son produit. La jointure **gauche** est la plus utile : on part de la table qui nous intéresse (les lignes de vente) et on lui **ajoute** des informations, sans en perdre. Le danger principal est la **multiplication des lignes** : si la clé n'est pas unique dans la table de droite, chaque ligne de gauche est dupliquée autant de fois qu'elle a de correspondances, et tous les totaux sont faussés **sans qu'aucune erreur n'apparaisse**. Simulons-le en ajoutant au catalogue de produits un doublon du produit numéro 1.
 
 ```python
 doublon = pd.concat([produits, produits.head(1)])
@@ -5388,41 +5402,41 @@ Mêmes nombres, même refus. (Par défaut, dplyr se contente d'un **avertissemen
 retourne = lignes[["id_ligne"]].assign(retourne=lignes["id_ligne"].isin(retours["id_ligne"]))
 taux_retour = (ventes.merge(retourne, on="id_ligne").groupby("categorie")["retourne"].mean() * 100).round(1)
 marge = ventes.assign(marge=lambda d: d["montant"] - d["quantite"] * d["cout_achat"]).groupby("categorie")[["marge", "montant"]].sum()
-cat_tab = pd.DataFrame({"taux_retour_pct": taux_retour, "taux_marge_pct": (marge["marge"] / marge["montant"] * 100).round(1)})
+cat_tab = pd.DataFrame({"taux_retour_pct": taux_retour, "taux_marque_pct": (marge["marge"] / marge["montant"] * 100).round(1)})
 print(cat_tab)
 ```
 <!--sortie-->
 ```text
-            taux_retour_pct  taux_marge_pct
-categorie                                  
-Bien-être               6.1            45.0
-Cuisine                 6.1            46.9
-Décoration              6.0            49.0
-Jardin                  6.2            47.5
-Maison                  5.9            47.4
-Papeterie               5.4            46.3
+            taux_retour_pct  taux_marque_pct
+categorie                                   
+Bien-être               6.1             45.0
+Cuisine                 6.1             46.9
+Décoration              6.0             49.0
+Jardin                  6.2             47.5
+Maison                  5.9             47.4
+Papeterie               5.4             46.3
 ```
 
-Les taux de retour sont presque identiques d'une catégorie à l'autre (entre 5,4 % et 6,2 %), et le taux de marge varie de 45,0 % pour le bien-être à 49,0 % pour la décoration. Voici le même calcul en R.
+Les taux de retour sont presque identiques d'une catégorie à l'autre (entre 5,4 % et 6,2 %), et le taux de marque (marge divisée par le prix de vente, voir 1.5) varie de 45,0 % pour le bien-être à 49,0 % pour la décoration. Attention : ce taux rapide compare un montant TTC à un coût HT, il est donc flatteur ; le calcul hors taxe de la section 1.5 donne des taux plus bas, mais le même classement en tête et en queue. Voici le même calcul en R.
 
 ```r
 retourne_r <- lignes |> mutate(retourne = id_ligne %in% retours$id_ligne) |> select(id_ligne, retourne)
 cat_tab_r <- ventes_r |> left_join(retourne_r, by = "id_ligne") |> group_by(categorie) |>
   summarise(taux_retour_pct = round(100 * mean(retourne), 1),
-            taux_marge_pct = round(100 * sum(montant - quantite * cout_achat) / sum(montant), 1))
+            taux_marque_pct = round(100 * sum(montant - quantite * cout_achat) / sum(montant), 1))
 cat_tab_r
 ```
 <!--sortie-->
 ```text
 # A tibble: 6 × 3
-  categorie  taux_retour_pct taux_marge_pct
-  <chr>                <dbl>          <dbl>
-1 Bien-être              6.1           45  
-2 Cuisine                6.1           46.9
-3 Décoration             6             49  
-4 Jardin                 6.2           47.5
-5 Maison                 5.9           47.4
-6 Papeterie              5.4           46.3
+  categorie  taux_retour_pct taux_marque_pct
+  <chr>                <dbl>           <dbl>
+1 Bien-être              6.1            45  
+2 Cuisine                6.1            46.9
+3 Décoration             6              49  
+4 Jardin                 6.2            47.5
+5 Maison                 5.9            47.4
+6 Papeterie              5.4            46.3
 ```
 
 
@@ -5434,21 +5448,21 @@ Le taux de retour, presque uniforme **par catégorie**, ne l'est pas du tout **p
 
 ```python
 tx_canal = ventes.merge(retourne, on="id_ligne").groupby("canal")["retourne"].mean().mul(100).round(1)
-print(tx_canal.to_dict(), "| remboursé :", round(retours["montant_rembourse"].sum()), "€")
+print(tx_canal.to_dict(), "| remboursé :", round(retours["montant_rembourse"].sum()), "$")
 ```
 <!--sortie-->
 ```text
-{'Boutique': 3.1, 'Réseaux': 6.7, 'Site': 9.0} | remboursé : 221010 €
+{'Boutique': 3.1, 'Réseaux': 6.7, 'Site': 9.0} | remboursé : 221010 $
 ```
 
-Un retour sur 11 lignes vendues sur le Site (9,0 %), contre une sur 32 en boutique (3,1 %) et 6,7 % sur les réseaux. Le montant total remboursé sur trois ans est de 221 010 €, soit 6,05 % du chiffre d'affaires : voilà la réponse à la question « combien nous coûtent les retours ? », et l'indication que le **canal**, bien plus que la catégorie, est le levier à examiner.
+Un retour sur 11 lignes vendues sur le Site (9,0 %), contre une sur 32 en boutique (3,1 %) et 6,7 % sur les réseaux. Le montant total remboursé sur trois ans est de 221 010 \$, soit 6,05 % du chiffre d'affaires : voilà une première réponse à la question « combien nous coûtent les retours ? » (le montant **remboursé** ; le coût complet tiendrait compte des articles remis en rayon et du temps de traitement), et l'indication que le **canal**, bien plus que la catégorie, est le levier à examiner.
 
 ### 4.3.4 Restructurer : le format large et le format long
 
 Un même tableau peut s'écrire de deux façons. Le **format large** a une colonne par modalité : une colonne `Boutique`, une `Réseaux`, une `Site`. C'est le format de lecture, celui d'un tableau de synthèse. Le **format long** a une ligne par observation : une ligne par couple (année, canal), avec une colonne `canal` et une colonne `ca`. C'est le format de calcul, celui que les graphiques, les modèles et les regroupements préfèrent.
 
 
-![Le même tableau en format large (à gauche) et en format long (à droite) : les noms de colonnes `Boutique`, `Réseaux`, `Site` deviennent des valeurs d'une colonne `canal`. Chiffres d'affaires en milliers d'€.](figures/ch04-large-long.png)
+![Le même tableau en format large (à gauche) et en format long (à droite) : les noms de colonnes `Boutique`, `Réseaux`, `Site` deviennent des valeurs d'une colonne `canal`. Chiffres d'affaires en milliers de \$.](figures/ch04-large-long.png)
 
 On passe de l'un à l'autre avec deux opérations : **pivoter** vers le large (`pivot_table` dans pandas, `pivot_wider` dans tidyr) et **dépivoter** vers le long (`melt` dans pandas, `pivot_longer` dans tidyr).
 
@@ -5501,7 +5515,7 @@ head(long_r, 3)
 
 ### 4.3.5 Fenêtres glissantes et comparaisons dans le temps
 
-Un chiffre quotidien est bruité : un samedi de pluie, un jour de soldes. Pour voir la tendance, on le **lisse** par une **moyenne glissante** : à chaque jour, la moyenne des sept derniers jours. En pandas, `rolling(7).mean()` la calcule ; avec `center=True`, la fenêtre est centrée sur le jour au lieu de le suivre.
+Un chiffre quotidien est bruité : un samedi de pluie, un jour de soldes. Pour voir la tendance, on le **lisse** par une **moyenne glissante** : à chaque jour, la moyenne des sept derniers jours. En pandas, `rolling(7).mean()` la calcule ; avec `center=True`, la fenêtre est centrée sur le jour au lieu de se terminer ce jour-là.
 
 ```python
 jours = jours.assign(ca_7j=jours["chiffre_affaires"].rolling(7).mean(),
@@ -5519,7 +5533,7 @@ print(pd.Timestamp("2025-12-31").isocalendar())
 datetime.IsoCalendarDate(year=2026, week=1, weekday=3)
 ```
 
-Les six premiers jours n'ont **pas** de moyenne glissante « suivante » : il faut sept jours d'historique pour la calculer (d'où le `NaN` du 6 janvier), alors que la version centrée existe dès le quatrième jour mais nécessite trois jours de **futur**, ce qui l'exclut pour une prévision. Le 7 janvier 2023, le chiffre d'affaires du jour était de 2 391 € alors que la moyenne des sept derniers jours était de 2 027 € : le lissage change la lecture.
+Les six premiers jours n'ont **pas** de moyenne glissante : il faut sept jours d'historique pour la calculer (d'où le `NaN` du 6 janvier), alors que la version centrée existe dès le quatrième jour mais nécessite trois jours de **futur**, ce qui l'exclut pour une prévision. Le 7 janvier 2023, le chiffre d'affaires du jour était de 2 391 \$ alors que la moyenne des sept derniers jours était de 2 027 \$ : le lissage change la lecture.
 
 Pour comparer une semaine à la même semaine de l'an dernier, il faut une définition de la « semaine ». On utilise la **semaine ISO** : elle commence le lundi et appartient à l'année qui contient son jeudi. La conséquence est surprenante : le **31 décembre 2025** appartient à la **semaine 1 de 2026**. Pour cette raison, une comparaison d'année à année doit utiliser **l'année ISO** (et non l'année du calendrier), faute de quoi les premiers et derniers jours de l'année seraient rangés dans la mauvaise semaine. Calculons le chiffre d'affaires par semaine ISO et par canal.
 
@@ -5542,7 +5556,7 @@ print(sem[(sem["semaine"] == 45) & (sem["annee_iso"] >= 2024)])
 
 Deux lignes par canal pour la semaine 45 : celle de 2024 et celle de 2025. On a les ingrédients du tableau du lundi.
 
-> ⚠️ **Piège : décaler de 52 semaines.** Pour « la même semaine l'an dernier », on pourrait décaler la série hebdomadaire de 52 lignes. Mais certaines années ISO ont **53** semaines : le décalage dérive alors d'une semaine. Joindre sur le couple (année ISO moins un, numéro de semaine), comme nous allons le faire, est plus sûr.
+> ⚠️ **Piège : décaler de 52 semaines.** Pour « la même semaine l'an dernier », on pourrait décaler la série hebdomadaire de 52 lignes. Mais certaines années ISO ont **53** semaines : le décalage dérive alors d'une semaine. Joindre sur le couple (année ISO moins un, numéro de semaine), comme nous allons le faire, est plus sûr. Une semaine 53 (il y en a une en 2026) n'aura simplement pas de vis-à-vis l'année précédente : il faudra le dire, pas inventer un chiffre.
 
 ### 4.3.6 Le tableau du lundi
 
@@ -5570,7 +5584,7 @@ Site            14096.7                  12089.2           16.6
 Total           30240.0                  27729.4            9.1
 ```
 
-La semaine du 3 au 9 novembre 2025 a rapporté 30 240,0 € au total, contre 27 729,4 € la semaine correspondante de 2024 : **+9,1 %**. Mais la moyenne cache des mouvements opposés : la boutique recule de 9,6 % (11 561,5 € contre 12 783,9 €), le Site progresse de 16,6 % et les réseaux de 60,4 %. Ce dernier chiffre impressionne, mais il part d'une **petite base** (2 856,3 € l'an dernier) : +1 725,6 € suffisent, soit quelques commandes de plus. Un analyste ne livre jamais un pourcentage sans le montant qui le porte. Écrivons la même fonction en R.
+La semaine du 3 au 9 novembre 2025 a rapporté 30 240,0 \$ au total, contre 27 729,4 \$ la semaine correspondante de 2024 : **+9,1 %**. Mais le total cache des mouvements opposés : la boutique recule de 9,6 % (11 561,5 \$ contre 12 783,9 \$), le Site progresse de 16,6 % et les réseaux de 60,4 %. Ce dernier chiffre impressionne, mais il part d'une **petite base** (2 856,3 \$ l'an dernier) : +1 725,6 \$ suffisent, soit 14 commandes de plus (39 contre 25). Un analyste ne livre jamais un pourcentage sans le montant qui le porte. Écrivons la même fonction en R.
 
 ```r
 sem_r <- ventes_r |> mutate(annee_iso = isoyear(date_commande), semaine = isoweek(date_commande)) |>
@@ -5602,10 +5616,10 @@ lundi_r
 identique au résultat de pandas : TRUE 
 ```
 
-Les deux langages produisent le même tableau. Une dernière vérification croisée, d'une autre nature : le chiffre d'affaires de la boutique en semaine 45 de 2025 est de **11 561,47 €** dans la table `sem`, et c'est **exactement** le total que l'export de caisse de la section 4.3.1 annonçait. Le fichier désordonné, remis en état à la main, et les données de la base racontent la même histoire : les chiffres sont fiables.
+Les deux langages produisent le même tableau. Une dernière vérification croisée, d'une autre nature : le chiffre d'affaires de la boutique en semaine 45 de 2025 est de **11 561,47 \$** dans la table `sem`, et c'est **exactement** le total que l'export de caisse de la section 4.3.1 annonçait. Le fichier désordonné, remis en état étape par étape, et les données de la base racontent la même histoire : les chiffres sont fiables.
 
 
-![Chiffre d'affaires hebdomadaire total (milliers d'€) par semaine ISO, 2025 contre 2024. Le point orange est la semaine 45, celle du tableau du lundi.](figures/ch04-semaines.png)
+![Chiffre d'affaires hebdomadaire total (milliers de \$) par semaine ISO, 2025 contre 2024. Le point orange est la semaine 45, celle du tableau du lundi.](figures/ch04-semaines.png)
 
 Il reste à « automatiser » : rendre la fonction capable de produire, sans intervention, le tableau de la **semaine qui vient de s'achever**. À partir de la date du jour, `isocalendar()` donne l'année et le numéro de la semaine ISO ; on retranche une semaine pour avoir la semaine **terminée**, puis on appelle la fonction. Le programme complet tient dans un fichier de script, que l'ordinateur lance de lui-même chaque lundi matin grâce à un planificateur de tâches (`cron` sur Linux, le Planificateur de tâches de Windows).
 
@@ -5650,7 +5664,7 @@ print(O.sorties_texte(nb)[-1], erreur)
 1324763.72 None
 ```
 
-Exécuté **de haut en bas** dans un noyau neuf, le notebook donne le chiffre d'affaires de 2025 que nous avions calculé en 4.0, au centime près : c'est le test de reproductibilité de base. Voyons maintenant ce que donne l'ordre d'exécution. Trois cellules : A fixe une remise de 10 %, B calcule le prix après remise, C change la remise à 20 %.
+Exécuté **de haut en bas** dans un noyau neuf, le notebook donne le chiffre d'affaires de 2025 que nous avions calculé au début du chapitre, au centime près : c'est le test de reproductibilité de base. Voyons maintenant ce que donne l'ordre d'exécution. Trois cellules : A fixe une remise de 10 %, B calcule le prix après remise, C change la remise à 20 %.
 
 ```python
 A, B, C = ("code", "remise = 0.10"), ("code", "print(round(100 * (1 - remise), 2))"), ("code", "remise = 0.20")
@@ -5674,7 +5688,7 @@ print(erreur)
 NameError: name 'taux_tva' is not defined
 ```
 
-> ⚠️ **Piège : un notebook n'est reproductible que s'il s'exécute de haut en bas, dans un noyau neuf.** C'est le seul test qui compte. Avant de partager ou d'utiliser un notebook, faites toujours **« Redémarrer le noyau et tout exécuter »** (*Restart and Run All*). Si une erreur apparaît, ou si un chiffre change, c'est qu'un état caché vous cachait un défaut.
+> ⚠️ **Piège : un notebook n'est reproductible que s'il s'exécute de haut en bas, dans un noyau neuf.** C'est le seul test qui compte. Avant de partager ou d'utiliser un notebook, faites toujours **« Redémarrer le noyau et tout exécuter »** (*Restart Kernel and Run All Cells* dans JupyterLab). Si une erreur apparaît, ou si un chiffre change, c'est qu'un état caché vous cachait un défaut.
 
 ### 4.4.3 Les habitudes d'un notebook fiable
 
@@ -5694,22 +5708,22 @@ Un dernier point pratique : un notebook est, en dessous, un fichier au format JS
 
 ### 4.4.4 R Markdown et Quarto : écrire le rapport comme un programme
 
-Côté R, la tradition est différente : on écrit un **document texte** (Markdown) où l'on insère des morceaux de code R, et un programme (`knitr`, ou Quarto qui le généralise) **exécute** le document et fabrique le rapport final : le code est exécuté, ses résultats sont inclus. Le document est **toujours** exécuté de haut en bas dans une session neuve : le piège de l'état caché disparaît. Voici à quoi ressemble un tel document (le texte entre accolades, `{r}`, ouvre un bloc de code R) :
+Côté R, la tradition est différente : on écrit un **document texte** (Markdown) où l'on insère des morceaux de code R, et un programme (`knitr`, ou Quarto qui le généralise) **exécute** le document et fabrique le rapport final : le code est exécuté, ses résultats sont inclus. Lancé par le bouton *Knit* de RStudio ou par la commande `quarto render`, le document est exécuté de haut en bas dans une session neuve : le piège de l'état caché disparaît. Voici à quoi ressemble un tel document (le texte entre accolades, `{r}`, ouvre un bloc de code R) :
 
     ---
     title: "Ventes 2025"
     ---
-    Le chiffre d'affaires de 2025 vaut `r round(ca, 2)` €.
+    Le chiffre d'affaires de 2025 vaut `r sprintf("%.2f", ca)` $.
 
     ```{r}
     ventes |> filter(year(date_commande) == 2025) |> count(canal)
     ```
 
-Nous pouvons faire fabriquer un tel rapport par `knitr`. Le bloc suivant construit le document dans un dossier temporaire, le fait « tricoter », et nous montre le texte obtenu.
+(Un premier bloc, omis ici, lit les données et calcule `ca` ; `sprintf` évite que R écrive ce grand nombre en notation scientifique.) Nous pouvons faire fabriquer un tel rapport par `knitr`. Le bloc suivant construit le document dans un dossier temporaire, le fait « tricoter », et nous montre le texte obtenu.
 
 
 ```text
-Le chiffre d'affaires de 2025 vaut 1324763.72 €.
+Le chiffre d'affaires de 2025 vaut 1324763.72 $.
 ## # A tibble: 3 × 2
 ##   canal        n
 ##   <chr>    <int>
@@ -5718,7 +5732,7 @@ Le chiffre d'affaires de 2025 vaut 1324763.72 €.
 ## 3 Site     13928
 ```
 
-Le texte est devenu un rapport (nous n'en montrons que les lignes utiles : la mise en forme du code et des tableaux a été retirée) : la phrase d'ouverture contient le chiffre d'affaires **calculé**, 1 324 763,72 €, et le tableau des commandes de 2025 par canal est celui que produit le code (12 611 commandes en boutique, 3 288 sur les réseaux, 13 928 sur le Site). Si les données changent, il suffit de relancer : le rapport se met à jour tout seul, sans recopier un seul nombre. C'est la forme la plus aboutie de la **reproductibilité** : le rapport **est** le programme. **Quarto** (`quarto render rapport.qmd`) offre le même principe pour Python, R et d'autres langages, avec des sorties en HTML, PDF ou Word ; il n'est pas installé sur la machine qui a produit ce livre, et la commande n'est donc pas exécutée ici.
+Le texte est devenu un rapport (nous n'en montrons que les lignes utiles : la mise en forme du code et des tableaux a été retirée) : la phrase d'ouverture contient le chiffre d'affaires **calculé**, 1 324 763,72 \$, et le tableau des **lignes** de commande de 2025 par canal est celui que produit le code (12 611 lignes en boutique, 3 288 sur les réseaux, 13 928 sur le Site ; `count` compte les lignes de la table, et une commande en a plusieurs). Si les données changent, il suffit de relancer : le rapport se met à jour tout seul, sans recopier un seul nombre. C'est la forme la plus aboutie de la **reproductibilité** : le rapport **est** le programme. **Quarto** (`quarto render rapport.qmd`) offre le même principe pour Python, R et d'autres langages, avec des sorties en HTML, PDF ou Word ; il n'est pas installé sur la machine qui a produit ce livre, et la commande n'est donc pas exécutée ici.
 
 ```bash
 quarto render rapport.qmd --to html      # non exécuté ici : Quarto n'est pas installé
@@ -5759,12 +5773,12 @@ palette <- c(Boutique = "#2a78d6", Réseaux = "#4a3aa7", Site = "#eb6834")
 g <- ggplot(mensuel, aes(x = mois, y = ca, colour = canal)) +
   geom_line(linewidth = 1) +
   scale_colour_manual(values = palette) +
-  labs(x = NULL, y = "chiffre d'affaires (milliers d'€)", colour = NULL) +
+  labs(x = NULL, y = "chiffre d'affaires (milliers de $)", colour = NULL) +
   theme_minimal(base_size = 11) + theme(legend.position = "top")
 ggsave("figures/ch04-ggplot-mensuel.png", g, width = 8, height = 3.6, dpi = 200)
 ```
 
-![Chiffre d'affaires mensuel (milliers d'€) par canal, de 2023 à 2025, tracé avec ggplot2. Le pic de fin d'année est visible chaque année ; le Site rattrape puis dépasse la boutique.](figures/ch04-ggplot-mensuel.png)
+![Chiffre d'affaires mensuel (milliers de \$) par canal, de 2023 à 2025, tracé avec ggplot2. Le pic de fin d'année est visible chaque année ; le Site rattrape puis dépasse la boutique.](figures/ch04-ggplot-mensuel.png)
 
 Chaque ligne du code correspond à une décision lisible : `aes` relie le mois à l'axe horizontal, le montant à l'axe vertical, le canal à la couleur ; `geom_line` dessine des lignes ; `scale_colour_manual` impose notre palette ; `labs` nomme les axes ; `theme_minimal` allège le fond. Le graphique se lit en quelques secondes : une saison très marquée, avec un pic chaque fin d'année, et un Site qui rejoint la boutique. Vérifions ce dernier point par le calcul plutôt que par l'œil : en quel mois le Site a-t-il dépassé la boutique pour la première fois, et combien de mois sur 36 est-il devant ?
 
@@ -5790,12 +5804,12 @@ g2 <- ggplot(par_cat, aes(x = mois, y = ca)) +
   geom_col(fill = "#2a78d6", width = 0.8) +
   facet_wrap(~categorie, ncol = 3) +
   scale_x_continuous(breaks = c(1, 4, 7, 10)) +
-  labs(x = "mois de 2025", y = "milliers d'€") +
+  labs(x = "mois de 2025", y = "milliers de $") +
   theme_minimal(base_size = 10)
 ggsave("figures/ch04-ggplot-facettes.png", g2, width = 8, height = 4.2, dpi = 200)
 ```
 
-![Chiffre d'affaires mensuel de 2025 par catégorie (milliers d'€), une facette par catégorie, tracé avec ggplot2.](figures/ch04-ggplot-facettes.png)
+![Chiffre d'affaires mensuel de 2025 par catégorie (milliers de \$), une facette par catégorie, tracé avec ggplot2.](figures/ch04-ggplot-facettes.png)
 
 On voit, d'un coup d'œil, des profils différents : le jardin culmine en été (juillet), toutes les autres catégories culminent en décembre, et la décoration avec un pic particulièrement marqué. Cette comparaison par petits multiples est l'un des gestes les plus utiles de la visualisation : elle garde la même échelle partout, et évite à l'œil de comparer des couleurs.
 
@@ -5811,7 +5825,7 @@ app <- shinyApp(
   ui = fluidPage(selectInput("canal", "Canal", c("Boutique", "Site", "Réseaux")), textOutput("ca")),
   server = function(input, output, session) {
     ca <- reactive(sum(ventes_r$montant[ventes_r$canal == input$canal & ventes_r$annee == 2025]))
-    output$ca <- renderText(paste0("CA 2025 : ", format(round(ca()), big.mark = " "), " €"))
+    output$ca <- renderText(paste0("CA 2025 : ", format(round(ca()), big.mark = " "), " $"))
   })
 class(app)
 ```
@@ -5830,11 +5844,11 @@ testServer(app, {
 ```
 <!--sortie-->
 ```text
-CA 2025 : 617 715 € 
-CA 2025 : 560 974 € 
+CA 2025 : 617 715 $ 
+CA 2025 : 560 974 $ 
 ```
 
-Les deux chiffres sont ceux de 4.3.4 : 617 715 € pour le Site et 560 974 € pour la boutique. Tester la logique d'une application sans l'ouvrir est une bonne habitude : on y vérifie les **calculs**, qui sont l'essentiel de la responsabilité de l'analyste. Ce test ne voit pas l'**aspect** de l'application ni sa rapidité perçue, qui se jugent à l'œil.
+Les deux chiffres sont ceux de 4.3.4 : 617 715 \$ pour le Site et 560 974 \$ pour la boutique. Tester la logique d'une application sans l'ouvrir est une bonne habitude : on y vérifie les **calculs**, qui sont l'essentiel de la responsabilité de l'analyste. Ce test ne voit pas l'**aspect** de l'application ni sa rapidité perçue, qui se jugent à l'œil.
 
 > 🧭 **En pratique.** Pour partager une application Shiny, il faut l'héberger sur un serveur (service payant ou serveur de l'entreprise : à vérifier selon votre organisation). Si le besoin est seulement de **montrer** des résultats, un rapport HTML (section 4.4.4) ou un tableau de bord (volume IV) suffit souvent. Pour une application en Python, des outils comme Streamlit jouent le même rôle ; le volume IV de la série 1 (chapitre 7) en détaille le fonctionnement.
 
@@ -5849,7 +5863,7 @@ Les deux chiffres sont ceux de 4.3.4 : 617 715 € pour le Site et 560 974 € p
 
 ### 4.6.1 NumPy : les tableaux et la vectorisation
 
-Chaque colonne d'un DataFrame pandas repose sur un **tableau NumPy** : une suite de nombres de même type, rangée de façon compacte en mémoire. NumPy est la bibliothèque de base du calcul scientifique en Python, et on l'utilise directement pour des calculs numériques purs. Son idée-clé est la **vectorisation** : une opération s'applique à **tout le tableau d'un coup**, sans écrire de boucle.
+Chaque colonne numérique d'un DataFrame pandas repose sur un **tableau NumPy** : une suite de nombres de même type, rangée de façon compacte en mémoire. NumPy est la bibliothèque de base du calcul scientifique en Python, et on l'utilise directement pour des calculs numériques purs. Son idée-clé est la **vectorisation** : une opération s'applique à **tout le tableau d'un coup**, sans écrire de boucle.
 
 ```python
 q = lignes["quantite"].to_numpy()
@@ -5863,7 +5877,7 @@ print(montants.shape, round(montants.sum(), 2), round(lignes["montant"].sum(), 2
 (83905,) 3653161.35 3653157.28
 ```
 
-Les trois colonnes sont multipliées **ligne par ligne** en une seule expression, et le résultat est un nouveau tableau de 83 905 valeurs. La somme obtenue (3 653 161,35 €) est celle des montants du fichier (3 653 157,28 €) à 4 € près, soit un millionième : l'effet cumulé de l'arrondi au centime de chaque montant dans le fichier. Pourquoi la vectorisation compte-t-elle ? Parce qu'une boucle Python traite les nombres **un par un**, alors qu'une opération vectorisée délègue le travail à du code compilé, beaucoup plus rapide. Comparons, sur un million de nombres, une boucle et son équivalent vectorisé ; nous ne citons pas de durées (elles dépendent de la machine), seulement un test.
+Les trois colonnes sont multipliées **ligne par ligne** en une seule expression, et le résultat est un nouveau tableau de 83 905 valeurs. La somme obtenue (3 653 161,35 \$) est celle des montants du fichier (3 653 157,28 \$) à 4 \$ près, soit un millionième : l'effet cumulé de l'arrondi au centime de chaque montant dans le fichier. Pourquoi la vectorisation compte-t-elle ? Parce qu'une boucle Python traite les nombres **un par un**, alors qu'une opération vectorisée délègue le travail à du code compilé, beaucoup plus rapide. Comparons, sur un million de nombres, une boucle et son équivalent vectorisé ; nous ne citons pas de durées (elles dépendent de la machine), seulement un test.
 
 ```python
 import time
@@ -5898,7 +5912,7 @@ print(round(jours.loc[fort == "fort", "date"].dt.month.isin([11, 12]).mean() * 1
 58
 ```
 
-Le chiffre d'affaires moyen d'un jour est de 3 333,2 €, avec un écart-type de 1 329,2 € ; 172 jours sur 1 096 dépassent 4 662,4 €. Plus de la moitié d'entre eux (58 %) tombent en novembre et en décembre : c'est la saison de fin d'année que la courbe hebdomadaire de la section 4.3.6 faisait déjà apparaître. (Le volume suivant de cette série, sur la préparation des données, reprend la question : un jour « exceptionnel » est-il une **erreur** ou un **événement** ?)
+Le chiffre d'affaires moyen d'un jour est de 3 333,2 \$, avec un écart-type de 1 329,2 \$ ; 172 jours sur 1 096 dépassent 4 662,4 \$. Plus de la moitié d'entre eux (58 %) tombent en novembre et en décembre : c'est la saison de fin d'année que la courbe hebdomadaire de la section 4.3.6 faisait déjà apparaître. (Le volume suivant de cette série, sur la préparation des données, reprend la question : un jour « exceptionnel » est-il une **erreur** ou un **événement** ?)
 
 > ⚠️ **Piège : `random` sans graine.** Tout calcul qui tire des nombres au hasard doit fixer une **graine** (`np.random.default_rng(0)`) si l'on veut retrouver le même résultat à la prochaine exécution. Sans graine, deux exécutions du même notebook donneraient deux chiffres différents, et personne ne saurait lequel croire.
 
@@ -6010,16 +6024,16 @@ Vous savez maintenant :
 - **ranger** une analyse dans un notebook **reproductible** (état caché, « tout exécuter »), produire un rapport avec R Markdown ou Quarto, et reconnaître le moment où passer du notebook au script ;
 - (en option) **dessiner** avec `ggplot2` (couches, facettes), tester la logique d'une application Shiny, **vectoriser** un calcul avec NumPy, lire un fichier avec polars, convertir un notebook en rapport HTML.
 
-Le chapitre a mis des chiffres sur la boutique, et chacun a été **obtenu de deux façons** :
+Le chapitre a mis des chiffres sur la boutique, et les principaux ont été **obtenus de deux façons** :
 
 | Question | Ce que nous avons mesuré |
 |---|---|
-| Chiffre d'affaires de 2025 | 1 324 763,72 €, identique en pandas et en R |
-| Export de caisse | 285 lignes lues, 280 ventes retenues, 8 montants à reconstituer ; écart de 2,62 € avec le total, expliqué par une remise de 5 % |
-| Panier moyen par canal | 100,9 € (boutique), 100,5 € (réseaux), 99,8 € (Site) ; le montant moyen **d'une ligne** est de 43,5 € |
+| Chiffre d'affaires de 2025 | 1 324 763,72 \$, identique en pandas et en R |
+| Export de caisse | 285 lignes lues, 280 ventes retenues, 8 montants à reconstituer ; écart de 2,62 \$ avec le total, expliqué par une remise de 5 % |
+| Panier moyen par canal | 100,9 \$ (boutique), 100,5 \$ (réseaux), 99,8 \$ (Site) ; le montant moyen **d'une ligne** est de 43,5 \$ |
 | Part du Site dans le chiffre d'affaires | de 37,1 % en 2023 à 46,6 % en 2025 ; le Site passe devant la boutique en septembre 2024 |
-| Taux de retour par canal | 3,1 % (boutique), 6,7 % (réseaux), 9,0 % (Site) ; 221 010 € remboursés, soit 6,05 % du chiffre d'affaires |
-| Tableau du lundi, semaine 45 de 2025 | 30 240,0 € contre 27 729,4 € (+9,1 %) ; boutique −9,6 %, Site +16,6 %, réseaux +60,4 % sur une petite base |
+| Taux de retour par canal | 3,1 % (boutique), 6,7 % (réseaux), 9,0 % (Site) ; 221 010 \$ remboursés, soit 6,05 % du chiffre d'affaires |
+| Tableau du lundi, semaine 45 de 2025 | 30 240,0 \$ contre 27 729,4 \$ (+9,1 %) ; boutique −9,6 %, Site +16,6 %, réseaux +60,4 % sur une petite base |
 | Notebook | le même code donne 90 ou 80 selon l'ordre d'exécution des cellules |
 
 Trois idées dépassent ce chapitre. **D'abord, écrire une analyse comme un programme la rend refaisable** : la gérante obtient son tableau chaque lundi, vous gagnez une heure, et l'erreur de ligne de la collègue disparaît. **Ensuite, la vérification croisée est un réflexe** : un chiffre obtenu par deux outils indépendants (pandas et R, la base et l'export de caisse) mérite confiance ; un écart est une information. **Enfin, un pourcentage sans le montant qui le porte, ou une moyenne sans la précision de ce qui est moyenné, trompe** : la moyenne d'une ligne n'est pas celle d'une commande, et +60 % sur une petite base n'est pas une tendance.
@@ -6044,9 +6058,9 @@ Le chapitre 5 clôt ce volume en remontant à la source : **d'où viennent les d
 
 > « Avant de demander ce que disent les données, demandez ce qu'elles mesurent, d'où elles viennent, et qui a décidé qu'elles existeraient. »
 
-La gérante de la boutique vous tend une feuille. En 2025, l'équipe a invité par courriel les clients qui avaient commandé dans l'année à répondre à une enquête de satisfaction. Environ un client sur quatre a répondu, et la note moyenne est de **3,64 sur 5**. « C'est un beau chiffre, dit-elle. Est-ce que je peux le croire ? Est-ce que je peux le montrer à mon banquier ? »
+La gérante de la boutique vous tend une feuille. En 2025, l'équipe a invité tous les clients qui avaient commandé dans l'année à répondre à une enquête de satisfaction. Environ un client sur quatre a répondu, et la note moyenne est de **3,64 sur 5**. « C'est un beau chiffre, dit-elle. Est-ce que je peux le croire ? Est-ce que je peux le montrer à mon banquier ? »
 
-Cette question n'est pas une question de statistique au sens des chapitres précédents : il ne s'agit ni de calculer une moyenne ni de tracer une courbe, mais de savoir **ce que ce chiffre représente**. Que veut dire « satisfait » quand on répond en cochant une case de 1 à 5 ? Peut-on calculer une moyenne de cases cochées ? Les clients qui ont répondu ressemblent-ils à ceux qui n'ont pas répondu ? Qui a rempli deux fois le formulaire, et qui a coché cinq fois « 5 » en huit secondes pour en finir ? Comment aurait-on dû poser les questions, et à qui ?
+Cette question n'est pas une question de statistique au sens des chapitres précédents : il ne s'agit ni de calculer une moyenne ni de tracer une courbe, mais de savoir **ce que ce chiffre représente**. Que veut dire « satisfait » quand on répond en cochant une case de 1 à 5 ? Peut-on calculer une moyenne de cases cochées ? Les clients qui ont répondu ressemblent-ils à ceux qui n'ont pas répondu ? Qui a rempli deux fois le formulaire, et qui a coché « 5 » partout en huit secondes pour en finir ? Comment aurait-on dû poser les questions, et à qui ?
 
 Tout le reste du volume suppose que l'on sache répondre à ces questions. Les chapitres de statistique, d'Excel, de SQL et de programmation vous donnent des outils pour **calculer** ; ce chapitre vous apprend à **regarder ce que l'on calcule**. Il est volontairement le dernier du volume : vous avez désormais assez de pratique pour que des exemples chiffrés, tirés des tables de la boutique, éclairent chaque idée.
 
@@ -6055,7 +6069,7 @@ Tout le reste du volume suppose que l'on sache répondre à ces questions. Les c
 ## Le chemin de ce chapitre
 
 | Section | Question | Idée centrale |
-|---|---|---|
+|--------|------------------------------|----------------------------------------|
 | 5.1 | Que contient une colonne, et que peut-on calculer dessus ? | Un type statistique n'est pas un type informatique ; un tableau a un **grain** |
 | 5.2 | D'où viennent les données, et que valent-elles ? | Chaque source a une population, une fraîcheur, un propriétaire, des droits… et un biais |
 | 5.3 | Peut-on croire une enquête ? | Le chiffre dépend de qui répond : la non-réponse se mesure, se corrige un peu, se borne |
@@ -6066,11 +6080,11 @@ Tout le reste du volume suppose que l'on sache répondre à ces questions. Les c
 
 > 📦 **Données simulées.** Tous les fichiers sont **simulés** (graines fixes, générateur `build/donnees_a1.py`) : la boutique est fictive, ses clients aussi. Comme nous avons écrit le simulateur, nous connaissons la **vérité programmée** et la révélons quand elle éclaire une analyse : c'est un luxe que la vie réelle n'offre jamais.
 
-- `clients.csv` : 6 000 clients, avec leur ville, leur année de naissance, leur canal d'acquisition, leur carte de fidélité (sections 5.1, 5.2, 5.4).
+- `clients.csv` : 6 000 clients, avec leur ville, leur année de naissance, leur canal d'acquisition, leur carte de fidélité (sections 5.1 à 5.5).
 - `commandes.csv` et `lignes_commande.csv` : 36 395 commandes et 83 905 lignes de commande de 2023 à 2025 (sections 5.1 à 5.4).
-- `produits.csv` : le catalogue de 120 produits (section 5.5).
-- `retours.csv` : les lignes de commande retournées (section 5.4).
-- `enquete_satisfaction.csv` : les **958 réponses** reçues à l'enquête de 2025 (sections 5.1 et 5.3). L'enquête a été envoyée à **3 875 clients invités**, soit tous ceux qui avaient commandé en 2025.
+- `produits.csv` : le catalogue de 120 produits (sections 5.2 et 5.5).
+- `retours.csv` : les lignes de commande retournées (sections 5.2 et 5.4).
+- `enquete_satisfaction.csv` : les **958 réponses** reçues à l'enquête de 2025 (sections 5.1 à 5.3). L'enquête a été envoyée à **3 875 clients invités**, soit tous ceux qui avaient commandé en 2025.
 - Pour la section 5.5, un **mini-serveur local** (écrit dans `build/outils_ch05.py`) joue le rôle d'un site et d'une API : aucun accès réseau externe n'est nécessaire, et rien de ce qui est collecté ne sort de votre machine.
 
 
@@ -6089,7 +6103,7 @@ On distingue d'abord les grandes familles de variables, dont le nom doit vous de
 - Un **texte libre** (un commentaire) n'a pas de modalités fixes ; il demande un traitement particulier.
 - Un **identifiant** (numéro de client, de commande) est un nom, écrit avec des chiffres. Il ne mesure rien.
 
-Voici les tables de la boutique, lues par pandas, avec le type que celui-ci a reconnu.
+Voici la table des clients, lue par pandas, avec le type technique de chaque colonne.
 
 ```python
 print(cli.dtypes)
@@ -6106,12 +6120,11 @@ email_valide                       int64
 consentement_marketing             int64
 dtype: object
 ```
-<!--sortie-->
 
 Le tableau suivant range quelques colonnes de la boutique dans ces familles. La dernière colonne est le niveau de mesure, que nous définissons en 5.1.2.
 
 | Colonne | Exemple | Famille | Niveau de mesure |
-|---|---|---|---|
+|--------------------------------|-------------------|-------------------------|----------------------|
 | `clients.id_client` | 2482 | identifiant | nominal (un nom) |
 | `clients.ville` | « Ville K » | qualitative nominale | nominal |
 | `clients.annee_naissance` | 1992 | quantitative discrète (date) | intervalle |
@@ -6139,7 +6152,7 @@ Le psychologue Stanley Stevens a proposé, au milieu du XXᵉ siècle, de ranger
 | **Intervalle** | différences (mais zéro arbitraire) | température en °C, année, date | + moyenne, écart-type |
 | **Rapport** | différences et rapports (zéro absolu) | montant, durée, quantité | + rapports, coefficient de variation |
 
-Les deux derniers niveaux se distinguent par le zéro. Une température de 20 °C n'est pas « deux fois plus chaude » qu'une température de 10 °C : en kelvins, ces températures valent 293,15 K et 283,15 K, et leur rapport est de 1,035. Le zéro de l'échelle Celsius est une convention. De même, 2024 n'est pas « deux fois » 1012. Au contraire, 60 € est bien deux fois 30 €, parce que le zéro euro signifie qu'il n'y a pas de montant.
+Les deux derniers niveaux se distinguent par le zéro. Une température de 20 °C n'est pas « deux fois plus chaude » qu'une température de 10 °C : en kelvins, ces températures valent 293,15 K et 283,15 K, et leur rapport est de 1,035. Le zéro de l'échelle Celsius est une convention. De même, 2024 n'est pas « deux fois » 1012. Au contraire, 60 \$ est bien deux fois 30 \$, parce que le zéro dollar signifie qu'il n'y a pas de montant.
 
 Une erreur fréquente est de calculer une moyenne là où elle n'a pas de sens. La moyenne des numéros de client de la boutique vaut 3000,5 : le calcul est correct, le résultat ne veut rien dire, parce qu'un identifiant est un nom. Dans le même esprit, la moyenne des codes postaux d'un fichier de clients n'est pas un code postal.
 
@@ -6171,12 +6184,11 @@ satisfaction_globale
 5    0.285
 moyenne 3.64 | médiane 4.0 | part de 4 ou 5 : 0.552
 ```
-<!--sortie-->
 
 Sur les 958 réponses brutes, la distribution penche vers les notes favorables : 2,8 % de réponses « 1 », 14,2 % de « 2 », 27,8 % de « 3 », 26,7 % de « 4 » et 28,5 % de « 5 ». La moyenne (3,64), la médiane (4) et la part de réponses favorables (55,2 %) racontent la même histoire sous trois angles. La figure suivante montre la distribution.
 
 
-![Distribution de la satisfaction globale (958 réponses brutes). La moyenne et la médiane ne disent pas la même chose d'une distribution étalée.](figures/ch05-likert.png)
+![Distribution de la satisfaction globale (958 réponses brutes). La moyenne tombe entre deux réponses possibles, la médiane sur l'une d'elles.](figures/ch05-likert.png)
 
 > ⚠️ **Piège.** Deux distributions très différentes peuvent avoir la même moyenne : tout le monde à 3, ou la moitié à 1 et la moitié à 5. Ne résumez jamais une échelle d'opinion par sa seule moyenne.
 
@@ -6202,7 +6214,6 @@ date         str
 actif        str
 ['1200', '1 234,50', '03/11/2025', 'oui']
 ```
-<!--sortie-->
 
 Lue sans précaution, la table perd presque tout : le code postal est devenu l'entier 1200 (le zéro initial a disparu, le code ne désigne plus la même commune), le montant est resté du texte (à cause de l'espace et de la virgule), la date aussi, et la colonne `actif` est du texte au lieu d'un booléen. Il faut dire à `read_csv` ce que l'on sait.
 
@@ -6219,13 +6230,12 @@ date       datetime64[us]
 actif                bool
 ['01200', '1234.5', '2025-11-03 00:00:00', 'True']
 ```
-<!--sortie-->
 
 Trois règles pratiques en découlent.
 
 1. **Les identifiants se lisent en texte**, même quand ils ne contiennent que des chiffres. On ne les additionne jamais ; on les compare, on les joint, et on ne veut pas perdre un zéro.
 2. **Les dates se déclarent** avec leur format (jour/mois ou mois/jour ?) : `03/11/2025` est le 3 novembre pour un lecteur français et le 11 mars pour un lecteur américain, et le logiciel ne peut pas le deviner pour les jours inférieurs ou égaux à 12.
-3. **Les nombres se lisent avec leur convention** (séparateur décimal, séparateur de milliers) et leur **unité** : un montant en euros, en centimes ou en milliers d'euros ne se lit pas de la même façon.
+3. **Les nombres se lisent avec leur convention** (séparateur décimal, séparateur de milliers) et leur **unité** : un montant en dollars, en centimes ou en milliers de dollars ne se lit pas de la même façon.
 
 > 🧭 **En pratique.** Après toute lecture, imprimez les types, les valeurs minimale et maximale de chaque colonne numérique et le nombre de valeurs distinctes de chaque colonne texte. Cela prend trois lignes et évite la moitié des erreurs d'analyse.
 
@@ -6238,13 +6248,13 @@ Les tables de la boutique contiennent des cases vides. Toutes ne veulent pas dir
 - Dans `enquete.id_client`, **20,3 % des réponses n'ont pas d'identifiant** : ce sont des réponses anonymes. La valeur existe mais on ne la connaît pas, et le manque est volontaire.
 - Une case vide peut aussi être une vraie lacune : une information que l'on aurait dû recevoir. C'est le seul cas où l'on parle de valeur **manquante** au sens strict, et c'est celui du volume suivant.
 
-Les statisticiens distinguent trois mécanismes de lacune véritable. Les données sont **manquantes complètement au hasard** quand la probabilité qu'une valeur manque ne dépend de rien ; **manquantes au hasard** quand elle dépend d'autres variables observées (les jeunes remplissent moins souvent le champ « revenu ») ; **manquantes non au hasard** quand elle dépend de la valeur elle-même (les personnes à hauts revenus refusent de les déclarer). Le troisième cas est le plus dangereux : aucune information du fichier ne permet de le détecter, et l'on ne peut que **raisonner sur le processus de collecte**. Le volume II traite le sujet en détail.
+Les statisticiens distinguent trois mécanismes de lacune véritable. Les données sont **manquantes complètement au hasard** quand la probabilité qu'une valeur manque ne dépend de rien ; **manquantes au hasard** quand elle ne dépend que d'autres variables, observées (les jeunes remplissent moins souvent le champ « revenu ») ; **manquantes non au hasard** quand elle dépend de la valeur elle-même (les personnes à hauts revenus refusent de les déclarer). Le troisième cas est le plus dangereux : aucune information du fichier ne permet de le détecter, et l'on ne peut que **raisonner sur le processus de collecte**. Le volume II traite le sujet en détail.
 
 ### 5.1.4 Un tableau propre, et son grain
 
 Un tableau est dit **propre** (*tidy*, en anglais) quand chaque **variable** forme une colonne, chaque **observation** forme une ligne et chaque **type d'unité observée** forme une table. Les tables de la boutique respectent cette règle. Mais une même information peut s'écrire de deux façons.
 
-La table de l'enquête est **large** : une ligne par réponse, trois colonnes pour les trois notes de satisfaction. Pour tracer une figure qui compare les trois notes, il est plus commode d'avoir une table **longue** : une ligne par couple (réponse, thème).
+La table de l'enquête est **large** : une ligne par réponse, une colonne par note de satisfaction (nous en gardons trois ici). Pour tracer une figure qui compare les trois notes, il est plus commode d'avoir une table **longue** : une ligne par couple (réponse, thème).
 
 ```python
 large = enq[["id_reponse", "satisfaction_globale", "satisfaction_livraison", "satisfaction_prix"]].head(2)
@@ -6261,7 +6271,6 @@ print(long.to_string(index=False))
           2 satisfaction_livraison     1
           2      satisfaction_prix     3
 ```
-<!--sortie-->
 
 Aucune des deux formes n'est la bonne : le format long convient aux graphiques groupés et aux calculs par thème, le format large aux calculs entre colonnes (la différence entre la satisfaction de livraison et celle du prix). On passe de l'une à l'autre dans les deux sens ; le chapitre 4 en donne les outils.
 
@@ -6271,7 +6280,7 @@ Le **grain** d'une table est ce que représente une ligne. C'est la propriété 
 
 - `clients` : une ligne par **client**.
 - `commandes` : une ligne par **commande**.
-- `lignes_commande` : une ligne par **produit dans une commande**.
+- `lignes_commande` : une ligne par **produit dans une commande**. (Parfois, le même produit occupe deux lignes d'une commande : la clé est `id_ligne`, pas le couple commande-produit.)
 
 
 ![Les trois grains des tables de la boutique : un client a plusieurs commandes, une commande a plusieurs lignes. La flèche se lit « un … a plusieurs … ».](figures/ch05-grain.png)
@@ -6288,9 +6297,8 @@ print("montant moyen d'une ligne :", round(m["montant"].mean(), 2), "| panier mo
 lignes : 83905 | commandes distinctes : 36395
 montant moyen d'une ligne : 43.54 | panier moyen (par commande) : 100.38
 ```
-<!--sortie-->
 
-Un `count` sur la table jointe renvoie 83 905, le nombre de **lignes**, alors que la question portait sur les **commandes** (36 395). Et le « montant moyen » de 43,54 € est celui d'une ligne, pas celui d'une commande : le **panier moyen** de la boutique est de 100,38 €, plus de deux fois plus. Aucun des deux calculs n'est faux ; l'un répond à une autre question que celle que l'on croyait poser.
+Un `count` sur la table jointe renvoie 83 905, le nombre de **lignes**, alors que la question portait sur les **commandes** (36 395). Et le « montant moyen » de 43,54 \$ est celui d'une ligne, pas celui d'une commande : le **panier moyen** de la boutique est de 100,38 \$, plus de deux fois plus. Aucun des deux calculs n'est faux ; l'un répond à une autre question que celle que l'on croyait poser.
 
 > ✅ **À retenir.**
 > - Rangez chaque colonne dans une **famille** (nominale, ordinale, quantitative, binaire, date, texte, identifiant) et un **niveau de mesure** : ils déterminent les résumés légitimes.
@@ -6319,7 +6327,7 @@ On oppose aussi les données **primaires**, collectées **pour répondre à votr
 Voici les fichiers de ce volume rangés ainsi.
 
 | Fichier | Origine | Mode | Question à laquelle il répond le mieux |
-|---|---|---|---|
+|-------------------------|--------------------|----------------|------------------------------|
 | `commandes`, `lignes_commande` | interne, transactionnel | passif, secondaire | que vend-on, quand, à qui, par quel canal ? |
 | `clients` | interne, CRM | passif (inscription) | qui sont nos clients ? |
 | `retours` | interne | passif | que renvoie-t-on, pourquoi ? |
@@ -6351,9 +6359,8 @@ commandes   36395         7        True      12.0 2023-01-01 2025-12-31
  produits     120         7        True       0.0                      
   enquête     958        12        True      11.3 2025-01-06 2026-01-14
 ```
-<!--sortie-->
 
-On lit sur ce tableau que chaque table a une clé unique (aucun doublon d'identifiant), que `commandes` couvre trois années pleines, que `retours` se prolonge de quelques jours après la fin des commandes (un retour a lieu après l'achat) et que la table des clients commence en 2018 alors que les commandes ne commencent qu'en 2023 : la boutique a des clients **inscrits avant** la période couverte par les commandes. Un client sans commande n'est pas une erreur : c'est un client dormant. Retenez cette dernière remarque : **la population d'un fichier n'est pas toujours celle que son nom annonce**.
+On lit sur ce tableau que chaque table a une clé unique (ce qui n'exclut pas les doublons : un formulaire envoyé deux fois reçoit deux numéros, voir 5.3.5), que `commandes` couvre trois années pleines, que `retours` se prolonge de quelques jours après la fin des commandes (un retour a lieu après l'achat) et que la table des clients commence en 2018 alors que les commandes ne commencent qu'en 2023 : la boutique a des clients **inscrits avant** la période couverte par les commandes. Un client sans commande n'est pas une erreur : c'est un client dormant, ou un inscrit qui n'a jamais acheté. Retenez cette dernière remarque : **la population d'un fichier n'est pas toujours celle que son nom annonce**.
 
 On vérifie ensuite les **relations** entre les tables : chaque ligne doit appartenir à une commande, chaque commande à un client connu.
 
@@ -6371,7 +6378,6 @@ commandes d'un client inconnu : 0
 retours sans ligne : 0
 commandes antérieures à l'inscription du client : 0
 ```
-<!--sortie-->
 
 Aucune anomalie : ces tables ont été fabriquées sans erreur de relation. Dans une vraie entreprise, ce n'est presque jamais le cas, et ce contrôle des **clés étrangères** révèle souvent des commandes dont le client a été supprimé, des retours dont la ligne est introuvable, ou des dates incohérentes. Le volume II consacre un chapitre à ces contrôles de qualité.
 
@@ -6381,16 +6387,16 @@ Pouvoir lire une donnée ne donne pas le droit de s'en servir. Quatre questions 
 
 1. **À qui appartient la donnée ?** Une donnée collectée par un partenaire n'est pas la vôtre ; une donnée achetée est soumise à un contrat.
 2. **Quelle licence ?** Une donnée ouverte est publiée sous une licence qui fixe ce qu'on peut en faire (la réutiliser, la modifier, l'utiliser commercialement) et ce qu'on doit mentionner (la source, la date). Une donnée sans licence n'est pas libre de droits par défaut.
-3. **S'agit-il de données personnelles ?** Un fichier de clients en contient : nom, adresse électronique, historique d'achats. Dans de nombreux pays, un texte de protection des données impose alors une **finalité** (on collecte pour un usage précis), la **minimisation** (on ne garde que le nécessaire), une **durée de conservation** limitée et le respect du **consentement**.
+3. **S'agit-il de données personnelles ?** Un fichier de clients en contient : nom, adresse électronique, historique d'achats. Dans de nombreux pays, un texte de protection des données impose alors une **finalité** (on collecte pour un usage précis), la **minimisation** (on ne garde que le nécessaire), une **durée de conservation** limitée et, selon les cas, le **consentement** de la personne.
 4. **Que fait-on de l'information sensible ?** L'état de santé, les opinions, l'origine appellent des précautions renforcées.
 
-Le fichier de la boutique donne un exemple concret du consentement : `consentement_marketing` vaut 1 pour 60 % des clients seulement, et 92 % des clients ont une adresse valide. L'ensemble des clients **joignables** pour une campagne est donc l'intersection des deux : 3 353 clients sur 6 000, soit 56 %. Une enquête envoyée par courriel n'atteint que ceux-là : nous retrouverons ce fait en 5.3.
+Le fichier de la boutique donne un exemple concret du consentement : `consentement_marketing` vaut 1 pour 60,5 % des clients seulement, et 92 % des clients ont une adresse valide. L'ensemble des clients **joignables** pour une campagne est donc l'intersection des deux : 3 353 clients sur 6 000, soit 56 %. Une enquête envoyée par courriel n'atteint que ceux-là : nous retrouverons ce fait en 5.3.
 
 #### Pseudonymiser n'est pas anonymiser
 
-Remplacer le nom d'un client par son numéro (`id_client`) est une **pseudonymisation** : la personne n'apparaît plus en clair, mais elle reste identifiable par recoupement. Une table **anonymisée** ne permet plus, même avec d'autres informations, de retrouver une personne. La différence compte, parce que la loi traite souvent différemment les deux.
+Remplacer le nom d'un client par son numéro (`id_client`) est une **pseudonymisation** : la personne n'apparaît plus en clair, mais elle reste identifiable par recoupement, et la donnée reste en général une donnée personnelle. Une table **anonymisée** ne permet plus, même avec d'autres informations, de retrouver une personne. La différence compte, parce que la loi traite souvent différemment les deux.
 
-Un exemple le montre. Sur les 6 000 clients de la boutique, retirons les noms et gardons trois informations de pure routine : la ville, l'année de naissance, le canal d'acquisition.
+Un exemple le montre. Sur les 6 000 clients de la boutique, retirons les noms et gardons quatre informations de pure routine : la ville, l'année de naissance, le canal d'acquisition, la carte de fidélité.
 
 ```python
 for cols in (["ville"], ["ville", "annee_naissance"], ["ville", "annee_naissance", "canal_acquisition", "fidelite"]):
@@ -6403,7 +6409,6 @@ for cols in (["ville"], ["ville", "annee_naissance"], ["ville", "annee_naissance
 2 variable(s) : 3.4 % des clients sont uniques ; plus petit groupe : 1
 4 variable(s) : 26.4 % des clients sont uniques ; plus petit groupe : 1
 ```
-<!--sortie-->
 
 Avec la seule ville, aucun client n'est unique. Avec la ville et l'année de naissance, 3,4 % des clients sont seuls dans leur groupe ; avec quatre variables, ils sont 26,4 %, soit **un client sur quatre environ**. Pour ceux-là, quiconque connaît la ville, l'année de naissance, le canal et la carte de la personne retrouve sa ligne, et son historique d'achats. Ces variables sont des **quasi-identifiants**. La parade classique est la ***k*-anonymat** : n'autoriser une publication que si chaque combinaison de quasi-identifiants compte au moins *k* personnes (par exemple cinq), quitte à regrouper les âges en tranches.
 
@@ -6435,11 +6440,10 @@ Réseaux     9071         605   6.7
 Site       35472        3186   9.0
 taux de retour, tous canaux : 6.0 %
 ```
-<!--sortie-->
 
 Le Site compte pour 42 % des commandes, et son taux de retour est de **9,0 %** contre 3,1 % à la Boutique et 6,0 % toutes lignes confondues. Estimer le taux de retour de l'entreprise à partir du Site seul le **surestime** de 3,0 points, soit de 51 % en valeur relative : une erreur qui coûterait cher à une décision (revoir la politique de retour, renégocier avec un fournisseur).
 
-Le même raisonnement appliqué au **panier moyen** ne produit presque aucun biais : il vaut 99,8 € sur le Site, 100,9 € à la Boutique et 100,4 € toutes commandes confondues, parce que les paniers sont très proches d'un canal à l'autre. La leçon est importante : **la sélection ne fausse un chiffre que si elle est liée à ce que l'on mesure**. On ne le sait qu'en **comparant à une source plus complète**, quand on en a une, et en **disant quelle population la source observe** quand on n'en a pas.
+Le même raisonnement appliqué au **panier moyen** ne produit presque aucun biais : il vaut 99,8 \$ sur le Site, 100,9 \$ à la Boutique et 100,4 \$ toutes commandes confondues, parce que les paniers sont très proches d'un canal à l'autre. La leçon est importante : **la sélection ne fausse un chiffre que si elle est liée à ce que l'on mesure**. On ne le sait qu'en **comparant à une source plus complète**, quand on en a une, et en **disant quelle population la source observe** quand on n'en a pas.
 
 ### 5.2.5 Choisir une source
 
@@ -6475,14 +6479,14 @@ Une enquête sérieuse se déroule dans cet ordre, et l'ordre compte : chaque é
 1. **L'objectif** : quelle décision l'enquête doit-elle éclairer ? Une enquête « pour mieux connaître nos clients » ne produit rien d'utilisable ; une enquête « pour décider s'il faut garder ou arrêter le service de retrait en magasin » oui.
 2. **Les questions de recherche** : ce que l'on veut savoir, en phrases (« les clients livrés à domicile sont-ils moins satisfaits que ceux qui retirent en magasin ? »).
 3. **La population cible** : de qui parle-t-on ? Ici, les clients qui ont commandé en 2025.
-4. **La base de sondage** : la liste dont on dispose pour joindre la population cible. L'écart entre la population cible et la base de sondage est une première source de biais : on l'appelle l'**erreur de couverture** (un client sans adresse valide n'est jamais invité).
+4. **La base de sondage** : la liste dont on dispose pour joindre la population cible. L'écart entre la population cible et la base de sondage est une première source de biais : on l'appelle l'**erreur de couverture** (dans une enquête par courriel, un client sans adresse valide n'est jamais invité).
 5. **L'échantillon** : tous les clients de la base, ou une partie tirée selon un plan (section 5.4).
 6. **Le questionnaire** : les questions et leur ordre (5.3.2).
 7. **Le test pilote** : on fait remplir le questionnaire par dix ou vingt personnes, en les écoutant. On repère les mots ambigus, les questions qui n'ont pas de réponse possible, la durée réelle. Un pilote évite presque toujours une catastrophe.
 8. **La collecte** et le suivi des réponses (relances, taux de réponse).
 9. **L'analyse**, qui commence par le **nettoyage** (5.3.5) et la **mesure de la non-réponse** (5.3.3).
 
-Pour la boutique, l'objectif était de mesurer la satisfaction des clients de 2025 et de savoir si elle diffère selon le canal. La population cible compte **3 875 clients**, et l'enquête leur a été proposée à tous. Chaque invité est donc connu par ses commandes et son fichier client : c'est ce qui va nous permettre, en 5.3.3, de **comparer ceux qui ont répondu à ceux qui n'ont pas répondu**, un luxe que l'on n'a pas quand la base de sondage est anonyme.
+Pour la boutique, l'objectif était de mesurer la satisfaction des clients de 2025 et de savoir si elle diffère selon le canal. La population cible compte **3 875 clients**, et l'enquête leur a été proposée à tous : par courriel quand l'adresse était utilisable, sinon par un mot glissé dans le colis ou remis en caisse. Chaque invité est donc connu par ses commandes et son fichier client : c'est ce qui va nous permettre, en 5.3.3, de **comparer ceux qui ont répondu à ceux qui n'ont pas répondu**, un luxe que l'on n'a pas quand la base de sondage est anonyme.
 
 ### 5.3.2 Les types de questions
 
@@ -6507,9 +6511,8 @@ passif (7-8)        0.275
 promoteur (9-10)    0.256
 NPS : -21.4 points
 ```
-<!--sortie-->
 
-Sur les 931 réponses distinctes, il y a 46,9 % de détracteurs, 27,5 % de passifs et 25,6 % de promoteurs : le NPS vaut **−21,4** points. Un NPS négatif ne signifie pas que les clients sont mécontents (la satisfaction moyenne est de 3,64 sur 5), mais que les détracteurs, qui répondent de 0 à 6 sur une échelle où 6 reste un score moyen, sont plus nombreux que les promoteurs, qui exigent 9 ou 10. Le NPS est un indicateur **sévère** et conventionnel : on le suit dans le temps, on le compare à ses concurrents s'ils publient le leur, mais on ne l'interprète pas comme une opinion.
+Sur les 931 réponses distinctes, il y a 46,9 % de détracteurs, 27,5 % de passifs et 25,6 % de promoteurs : le NPS vaut **−21,4** points. Un NPS négatif ne signifie pas que les clients sont mécontents (la satisfaction moyenne est de 3,64 sur 5), mais que les détracteurs, qui répondent de 0 à 6 sur une échelle où 6 reste un score moyen, sont plus nombreux que les promoteurs, qui exigent 9 ou 10. Le NPS est un indicateur **sévère** et conventionnel : on le suit dans le temps, on le compare à ses concurrents s'ils publient le leur, mais on ne le lit pas comme un taux de satisfaction.
 
 > ⚠️ **Piège.** Le NPS est une différence de deux proportions, donc il est **incertain** comme n'importe quelle estimation. Annoncer « le NPS est passé de −21 à −19 » sans intervalle de confiance, c'est annoncer du bruit : nous calculerons l'intervalle en 5.3.6.
 
@@ -6533,14 +6536,13 @@ avec carte de fidélité                  35.6        39.8
 dernière commande il y a ≤ 60 jours     54.0        59.0
 dernière commande sur le Site           47.3        46.2
 ```
-<!--sortie-->
 
-Les répondants identifiés (741 sur 931) comptent plus de clients avec carte (39,8 % contre 35,6 % chez les invités) et plus de clients récents (59,0 % contre 54,0 %). Ils se répartissent à peu près comme les invités entre canaux (le Site compte pour 46,2 % des répondants et 47,2 % des invités). La figure suivante donne le même constat pour les trois grandeurs ; ces écarts, d'ordre de quelques points, sont ceux que l'on attend d'un échantillon de cette taille **et** d'un effet réel, que nous ne pouvons pas départager sans test : le chapitre 1 donne les outils de comparaison, nous nous en tenons ici à l'ordre de grandeur.
+Les répondants identifiés (741 sur 931) comptent plus de clients avec carte (39,8 % contre 35,6 % chez les invités) et plus de clients récents (59,0 % contre 54,0 %). Ils se répartissent à peu près comme les invités entre canaux (le Site compte pour 46,2 % des répondants et 47,3 % des invités). L'erreur type d'une telle part (chapitre 1) est d'environ 1,8 point : les écarts sur la carte (4,2 points) et sur la récence (5,0 points) dépassent deux erreurs types, et le hasard seul les explique mal ; l'écart sur le Site (1,1 point) reste dans le bruit. La figure suivante montre les trois comparaisons.
 
 
 ![Ce que l'on sait des clients invités à l'enquête et de ceux qui ont répondu : les répondants sont un peu plus souvent des clients récents et des clients avec carte.](figures/ch05-repondants-invites.png)
 
-Une **composition** différente n'entraîne pas forcément un **biais** sur le chiffre mesuré. Pour qu'il y ait biais, il faut que ce qui rend les répondants différents soit **lié à ce que l'on mesure** : si les clients avec carte sont plus souvent répondants mais n'ont pas la même satisfaction que les autres, la moyenne des répondants est faussée ; sinon elle ne l'est pas. Voilà pourquoi les praticiens parlent de **mécanisme de réponse**.
+Une **composition** différente n'entraîne pas forcément un **biais** sur le chiffre mesuré. Pour qu'il y ait biais, il faut que ce qui rend les répondants différents soit **lié à ce que l'on mesure** : si les clients avec carte sont plus souvent répondants et n'ont pas la même satisfaction que les autres, la moyenne des répondants est faussée ; sinon elle ne l'est pas. Voilà pourquoi les praticiens parlent de **mécanisme de réponse**.
 
 > 💡 **Intuition.** Imaginez que seuls les clients qui ont reçu leur colis un jour de pluie répondent. La composition des répondants est très particulière, mais si la pluie n'a aucun rapport avec la satisfaction, la moyenne reste juste. Le biais naît du **lien** entre la décision de répondre et la grandeur mesurée.
 
@@ -6563,9 +6565,8 @@ print("moyenne pondérée (canal × âge) :", round(np.average(enq_u["satisfacti
 moyenne brute : 3.636
 moyenne pondérée (canal × âge) : 3.633
 ```
-<!--sortie-->
 
-La pondération déplace la moyenne de 3,636 à 3,633 : presque rien. Ce résultat n'est pas un échec, c'est une information : **le canal et l'âge ne sont pas ce qui distingue les répondants des non-répondants**, ou bien cela n'a pas de lien avec la satisfaction. Il faut garder à l'esprit la limite du procédé : on ne corrige que la différence **qu'expliquent les variables que l'on connaît**.
+La pondération déplace la moyenne de 3,636 à 3,633 : presque rien. Ce résultat n'est pas un échec, c'est une information : **le canal et l'âge ne sont pas ce qui distingue les répondants des non-répondants**, ou bien cela n'a pas de lien avec la satisfaction. Il faut garder à l'esprit la limite du procédé : on ne corrige que la différence **qu'expliquent les variables que l'on connaît**. Et des poids très inégaux, ou des cellules de quelques répondants, rendent la moyenne pondérée instable : on regroupe alors des cellules.
 
 Et la vérité ? Comme les données sont simulées, nous avons programmé la satisfaction de **tous** les invités, répondants ou non, et nous pouvons la recalculer.
 
@@ -6577,11 +6578,10 @@ print({k: round(x, 3) for k, x in v.items()})
 ```text
 {'sat_population': 3.607, 'sat_repondants': 3.615, 'nps_population': -19.701, 'nps_repondants': -17.859, 'taux_reponse': 0.243}
 ```
-<!--sortie-->
 
-Si **tous** les invités avaient répondu, la satisfaction moyenne attendue serait de **3,607**. Les répondants, eux, donneraient en moyenne **3,615** : le biais de non-réponse programmé est d'environ **0,01** point, négligeable. La moyenne observée dans le fichier, 3,636, s'écarte de la vérité de 0,029, ce qui est de l'ordre de l'erreur d'échantillonnage (l'erreur-type de la moyenne est d'environ 0,037). Autrement dit : **dans cette enquête, la réponse de la gérante est « oui, vous pouvez croire ce chiffre, à quelques centièmes près »**.
+Si **tous** les invités avaient répondu, la satisfaction moyenne attendue serait de **3,607**. Les répondants, eux, donneraient en moyenne **3,615** : le biais de non-réponse programmé est d'environ **0,01** point, négligeable. La moyenne observée dans le fichier, 3,636, s'écarte de la vérité de 0,029, ce qui est de l'ordre de l'erreur d'échantillonnage (l'erreur-type de la moyenne est d'environ 0,037). Autrement dit : **dans cette enquête, la réponse à la gérante est « oui, vous pouvez croire ce chiffre, à un dixième de point près »**. Le NPS, plus sensible aux réponses extrêmes, est un peu plus touché : le biais programmé y est de 1,8 point (−17,9 contre −19,7), bien moins que la marge d'erreur d'environ 5 points que nous calculerons en 5.3.6.
 
-Pourquoi le biais est-il si faible ? Parce que, dans le mécanisme programmé, la probabilité de répondre augmente avec la **récence** et avec la **fidélité** (qui n'ont pas de lien avec la satisfaction) et avec le fait d'être **très** satisfait **ou très** mécontent (deux effets qui se compensent presque). Le jour où seuls les mécontents ou seuls les satisfaits répondent, le biais est grand : nous le simulerons en 5.4.3.
+Pourquoi le biais est-il si faible ? Parce que, dans le mécanisme programmé, la probabilité de répondre augmente avec la **récence** et avec la **fidélité** (qui n'ont pas de lien avec la satisfaction) et avec le fait d'être **très** satisfait **ou très** mécontent (deux effets qui se compensent presque). Le jour où seuls les mécontents ou seuls les satisfaits répondent, le biais est grand : nous le simulerons en 5.4.4.
 
 #### Ce que l'on peut dire sans aucune hypothèse
 
@@ -6595,7 +6595,6 @@ print("bornes sans hypothèse :", round(r_ * m_ + (1 - r_) * 1, 2), "à", round(
 ```text
 bornes sans hypothèse : 1.63 à 4.67
 ```
-<!--sortie-->
 
 Les bornes vont de 1,63 à 4,67 : **inutilisables**. Ce résultat est instructif : avec 24 % de réponses, **aucune** conclusion sur la satisfaction de la population n'est possible sans une **hypothèse sur les non-répondants**. L'analyse de la non-réponse consiste à rendre cette hypothèse explicite (les non-répondants ressemblent aux répondants, à canal, âge et fidélité donnés) et à la **tester sur ce que l'on sait**, comme nous venons de le faire.
 
@@ -6624,9 +6623,8 @@ brut                                958                  3.64 -21.71
 sans doublons                       931                  3.64 -21.37
 sans doublons ni ligne droite       897                  3.58 -21.07
 ```
-<!--sortie-->
 
-On retire 27 doublons (2,8 % des lignes) puis 34 réponses en ligne droite. L'effet sur les chiffres est **faible** : la satisfaction passe de 3,64 à 3,58 et le NPS de −21,7 à −21,1. Le nettoyage n'a pas changé la conclusion ; il a changé la **confiance** que l'on peut avoir dans le fichier (un doublon ou une ligne droite ne mesurent rien), et il aurait pesé davantage si ces réponses avaient été plus nombreuses ou plus extrêmes. Si les réponses en ligne droite avaient donné toutes 5, elles auraient poussé la moyenne vers le haut : c'est le cas ici, et c'est pourquoi la moyenne **baisse** légèrement après nettoyage.
+On retire 27 doublons (2,8 % des lignes) puis 34 réponses en ligne droite. L'effet sur les chiffres est **faible** : la satisfaction passe de 3,64 à 3,58 et le NPS de −21,7 à −21,1. Le nettoyage n'a pas changé la conclusion ; il a changé la **confiance** que l'on peut avoir dans le fichier (un doublon ou une ligne droite ne mesurent rien), et il aurait pesé davantage si ces réponses avaient été plus nombreuses ou plus extrêmes. Les réponses en ligne droite valent toutes 5 : elles poussaient la moyenne vers le haut, et c'est pourquoi la moyenne **baisse** légèrement après nettoyage.
 
 > 🧭 **En pratique.** Notez dans le rapport ce qui a été retiré et pourquoi : « 27 doublons exacts et 34 réponses en ligne droite rapide écartés (6 % du fichier) ». Un lecteur doit pouvoir refaire votre nettoyage, et pouvoir le contester.
 
@@ -6653,9 +6651,8 @@ Boutique 369  -0.5         -9.0          7.9
     Site 416 -38.7        -46.2        -31.2
  Réseaux 112 -23.2        -38.1         -8.4
 ```
-<!--sortie-->
 
-Pour l'ensemble, le NPS est de **−21,1** avec un intervalle de −26,5 à −15,7. Les intervalles de la Boutique (−0,5) et du Site (−38,7) **ne se chevauchent pas** : l'écart de près de quarante points est réel, la Boutique est bien mieux placée. L'intervalle des Réseaux (−23,2, sur 112 réponses seulement) chevauche les deux autres : ce canal est trop incertain pour être distingué de l'un ou de l'autre. Un intervalle large n'est pas une mauvaise nouvelle : c'est le chiffre qui dit **combien on sait**.
+Pour l'ensemble, le NPS est de **−21,1** avec un intervalle de −26,5 à −15,7. Les intervalles de la Boutique (−0,5) et du Site (−38,7) **ne se chevauchent pas** : l'écart de près de quarante points est réel, la Boutique est bien mieux placée. L'intervalle des Réseaux (−23,2, sur 112 réponses seulement) chevauche les deux autres, mais **un chevauchement ne prouve pas l'absence d'écart** : il faut l'intervalle de la différence, dont la demi-largeur est la racine carrée de la somme des carrés des deux demi-largeurs. Face à la Boutique, l'écart est de 22,7 ± 17,1 points : il est réel. Face au Site, il est de 15,5 ± 16,6 points : zéro est dans l'intervalle, on ne peut pas conclure. Un intervalle large n'est pas une mauvaise nouvelle : c'est le chiffre qui dit **combien on sait**.
 
 
 ![NPS de la boutique et par canal, après nettoyage, avec intervalle de confiance à 95 %. Le canal Réseaux compte peu de réponses : son intervalle est large.](figures/ch05-nps.png)
@@ -6704,20 +6701,19 @@ print(f"écart B - A : {diff:.2f} point, intervalle à 95 % : [{diff - 1.96 * se
 ```text
 écart B - A : 0.27 point, intervalle à 95 % : [0.14 ; 0.41]
 ```
-<!--sortie-->
 
-Avec 400 répondants par version, l'écart observé est de 0,27 point et l'intervalle de confiance, de 0,14 à 0,41, exclut zéro : on détecte l'effet. Mais la puissance dépend de l'effectif. En répétant l'expérience mille fois, on détecte un effet de 0,25 point dans **91 %** des cas avec 400 répondants par version, et dans **40 %** seulement avec 100. Un petit test pilote ne verra donc pas une formulation légèrement orientée : l'absence d'écart observé n'est pas la preuve de l'absence d'effet.
+Avec 400 répondants par version, l'écart observé est de 0,27 point et l'intervalle de confiance, de 0,14 à 0,41, exclut zéro : on détecte l'effet. Mais la puissance dépend de l'effectif. En répétant l'expérience mille fois, on détecte un effet de 0,25 point dans **91 %** des cas avec 400 répondants par version, et dans **40 %** seulement avec 100. Un petit test pilote passera donc plus d'une fois sur deux à côté d'une formulation légèrement orientée : l'absence d'écart observé n'est pas la preuve de l'absence d'effet.
 
 ### 5.4.2 Plans de sondage : qui interroger ?
 
 Quand on ne peut pas (ou ne veut pas) interroger tout le monde, on **tire un échantillon**. La manière de le tirer, ou **plan de sondage**, détermine à la fois la **précision** de l'estimation et son éventuel biais. On en distingue quatre.
 
-- Le **tirage aléatoire simple** : chaque personne a la même chance d'être tirée. C'est la référence.
+- Le **tirage aléatoire simple** : on tire au hasard dans la liste ; tous les échantillons de même taille ont la même chance d'être tirés, et donc chaque personne aussi. C'est la référence.
 - Le tirage **stratifié** : on divise d'abord la population en **strates** (par exemple, selon les achats de l'année précédente) et on tire dans chaque strate, proportionnellement à sa taille. Il améliore la précision **si les strates diffèrent entre elles sur la grandeur mesurée**.
 - Le tirage **en grappes** : on tire des groupes (une ville, un magasin) et on interroge tout le groupe, ce qui coûte moins cher sur le terrain, au prix d'une précision souvent moindre quand les membres d'un groupe se ressemblent.
 - Les **quotas** et les échantillons de **commodité** : on interroge les personnes les plus faciles à joindre jusqu'à remplir des quotas (autant d'hommes que de femmes, par exemple). Il n'y a pas de tirage au sort : **on ne peut pas calculer de marge d'erreur honnête**.
 
-Comparons ces plans sur la boutique. La grandeur à estimer est la **dépense moyenne de 2025** des 3 875 clients actifs, que nous connaissons ici (c'est la vérité : 341,9 €). On tire des échantillons de 300 clients selon chaque plan, 500 fois, et l'on regarde la moyenne et la dispersion des estimations. La commodité reprend les clients les plus actifs de 2024, et que l'on peut joindre (adresse valide et consentement).
+Comparons ces plans sur la boutique. La grandeur à estimer est la **dépense moyenne de 2025** des 3 875 clients actifs, que nous connaissons ici (c'est la vérité : 341,9 \$). On tire des échantillons de 300 clients selon chaque plan, 500 fois, et l'on regarde la moyenne et la dispersion des estimations. La commodité reprend les clients les plus actifs de 2024, et que l'on peut joindre (adresse valide et consentement).
 
 ```python
 pop = O.depense_2025(cmd, lig, cli)
@@ -6733,9 +6729,8 @@ stratifie                           341.0        16.9   -0.9
 grappes                             344.5        20.6    2.6
 commodite                           488.3        19.4  146.5
 ```
-<!--sortie-->
 
-Le tirage aléatoire simple est **sans biais** (sa moyenne est la vérité à moins d'un euro) avec une dispersion de 19,3 €. Le tirage **stratifié** par la dépense 2024 est aussi sans biais et un peu plus précis (16,9 €, soit 13 % de moins) : la dépense passée prédit modérément la dépense de l'année, donc les strates ne séparent pas beaucoup les gros des petits clients. Le tirage **en grappes** (quatre villes tirées avec la même probabilité) est un peu plus dispersé (20,6 €) et **légèrement biaisé** (2,6 € de plus que la vérité, moins de 1 %) : donner la même chance à une petite et à une grande ville avantage les clients des petites, qui dépensent un peu plus dans ce fichier. Un tirage des villes proportionnel à leur taille corrigerait ce défaut ; en pratique, les grappes réelles se ressemblent davantage, et la perte de précision est plus forte. Enfin l'échantillon de **commodité** est **massivement biaisé** : il estime 488 € au lieu de 342 €, parce qu'il ne retient que les clients actifs et joignables, et sa dispersion est faible : **il se trompe avec beaucoup d'assurance**.
+Le tirage aléatoire simple est **sans biais** (sa moyenne est la vérité à moins d'un dollar) avec une dispersion de 19,3 \$. Le tirage **stratifié** par la dépense 2024 est aussi sans biais et un peu plus précis (16,9 \$, soit 13 % de moins) : la dépense passée prédit modérément la dépense de l'année, donc les strates ne séparent pas beaucoup les gros des petits clients. Le tirage **en grappes** (quatre villes tirées avec la même probabilité, puis jusqu'à 300 de leurs clients) est un peu plus dispersé (20,6 \$) et **légèrement biaisé** (2,6 \$ de plus que la vérité, moins de 1 %) : donner la même chance à une petite et à une grande ville avantage les clients des petites, qui dépensent un peu plus dans ce fichier. Un tirage des villes proportionnel à leur taille corrigerait ce défaut ; en pratique, les grappes réelles se ressemblent davantage, et la perte de précision est plus forte. Enfin l'échantillon de **commodité** est **massivement biaisé** : il estime 488 \$ au lieu de 342 \$, parce qu'il ne retient que les clients actifs et joignables, et sa dispersion est la même que celle du tirage aléatoire simple : rien, dans ses résultats, ne signale l'erreur. **Il se trompe avec beaucoup d'assurance**.
 
 
 ![Quatre plans de sondage comparés par simulation : les trois plans aléatoires encadrent la vérité, l'échantillon de commodité s'en écarte et ne le sait pas.](figures/ch05-plans-sondage.png)
@@ -6748,15 +6743,15 @@ Pour estimer une **proportion** $p$ avec une marge d'erreur $e$ (la demi-largeur
 
 $$n_0=\frac{z^2\,p(1-p)}{e^2},\qquad z=1{,}96.$$
 
-Le produit $p(1-p)$ est maximal pour $p=0{,}5$, qui donne la formule prudente $n_0\approx 0{,}96/e^2$. Pour une marge de ±5 points, il faut 384 réponses ; pour ±3 points, 1 067 ; pour ±2 points, 2 401 ; pour ±1 point, 9 604. L'effectif augmente comme **l'inverse du carré** de la marge : diviser la marge par deux demande quatre fois plus de réponses.
+Le produit $p(1-p)$ est maximal pour $p=0{,}5$, qui donne la formule prudente $n_0\approx 0{,}96/e^2$. Pour une marge de ±5 points, il faut 385 réponses ; pour ±3 points, 1 068 ; pour ±2 points, 2 401 ; pour ±1 point, 9 604. (On arrondit toujours à l'entier supérieur : 1 067,1 devient 1 068, car en dessous la marge ne serait pas tout à fait tenue.) L'effectif augmente comme **l'inverse du carré** de la marge : diviser la marge par deux demande quatre fois plus de réponses.
 
-Quand la population est de taille $N$ connue et que l'échantillon en représente une part sensible, on **corrige** : $n=n_0/(1+(n_0-1)/N)$, c'est la correction de **population finie**. Pour les 3 875 clients de la boutique, une marge de ±3 points demande 837 réponses au lieu de 1 067, et une marge de ±5 points, 350. Avec un taux de réponse de 24 %, il faudrait **inviter** 3 483 clients pour la première marge (presque toute la population) et 1 455 pour la seconde.
+Quand la population est de taille $N$ connue et que l'échantillon en représente une part sensible, on **corrige** : $n=n_0/(1+(n_0-1)/N)$, c'est la correction de **population finie** (on y met le $n_0$ non arrondi, et l'on arrondit à la fin, toujours vers le haut). Pour les 3 875 clients de la boutique, une marge de ±3 points demande 837 réponses au lieu de 1 068, et une marge de ±5 points, 350. Avec un taux de réponse de 24 %, il faudrait **inviter** 3 484 clients pour la première marge (presque toute la population) et 1 457 pour la seconde.
 
 Vérifions la formule : nous tirons 2 000 échantillons de 837 clients et nous regardons dans quelle proportion des cas l'intervalle de confiance contient la vraie part de clients avec carte de fidélité (35,6 %).
 
 ```python
 rng = np.random.default_rng(4)
-N, n, vraie = len(inv), int(O.n_corr(0.03, len(inv))), inv["fidelite"].mean()
+N, n, vraie = len(inv), int(np.ceil(O.n_corr(0.03, len(inv)))), inv["fidelite"].mean()
 couvert = 0
 for _ in range(2000):
     ph = inv["fidelite"].values[rng.choice(N, n, replace=False)].mean()
@@ -6765,11 +6760,10 @@ print("couverture de l'intervalle :", couvert / 2000)
 ```
 <!--sortie-->
 ```text
-couverture de l'intervalle : 0.9525
+couverture de l'intervalle : 0.947
 ```
-<!--sortie-->
 
-L'intervalle contient la vérité dans **95,2 %** des cas, très près des 95 % annoncés : la formule tient, **à condition que le tirage soit aléatoire et que tous les invités répondent**. Si seuls 24 % répondent, la formule donne la précision **statistique** mais ne dit rien du **biais** de non-réponse (5.3.3).
+L'intervalle contient la vérité dans **94,7 %** des cas, très près des 95 % annoncés : la formule tient, **à condition que le tirage soit aléatoire et que tous les invités répondent**. Si seuls 24 % répondent, la formule donne la précision **statistique** mais ne dit rien du **biais** de non-réponse (5.3.3).
 
 
 ![Nombre de réponses nécessaires pour une proportion, selon la marge d'erreur souhaitée : diviser la marge par deux coûte quatre fois plus de réponses.](figures/ch05-taille-echantillon.png)
@@ -6808,13 +6802,12 @@ print("biais observé :", round(sat[repond].mean() - sat.mean(), 2), "| (1 - r) 
 taux de réponse 0.20 | moyenne population 3.62 | répondants 3.24 | non-répondants 3.72
 biais observé : -0.39 | (1 - r) × (écart répondants - non-répondants) : -0.39
 ```
-<!--sortie-->
 
-Le taux de réponse n'est que de 20 %, du même ordre que dans l'enquête réelle, mais la moyenne des répondants (3,24) est **0,39 point sous** celle de la population (3,62) : le biais est environ 52 fois celui de la section 5.3. La seconde ligne vérifie la formule $(1-r)(\bar y_r-\bar y_n)$ donnée en 5.3.4, qui retrouve exactement le biais. Le taux de réponse, voisin dans les deux situations, ne les distingue pas : **c'est le mécanisme qui compte, pas le taux**.
+Le taux de réponse n'est que de 20 %, du même ordre que dans l'enquête réelle, mais la moyenne des répondants (3,24) est **0,39 point sous** celle de la population (3,62 ; écart calculé avant arrondi) : le biais est environ 52 fois celui de la section 5.3. La seconde ligne vérifie la formule $(1-r)(\bar y_r-\bar y_n)$ donnée en 5.3.4, qui retrouve exactement le biais. Le taux de réponse, voisin dans les deux situations, ne les distingue pas : **c'est le mécanisme qui compte, pas le taux**.
 
 #### La désirabilité sociale
 
-Prenons la question « Avez-vous retourné un article en 2025 ? ». La vérité se lit dans le fichier des retours : 34,0 % des clients actifs en ont retourné au moins un. Supposons qu'**une personne sur trois** qui a retourné un article répond « non » par gêne ou par oubli (c'est un paramètre de la simulation, pas une mesure).
+Prenons la question « Avez-vous retourné un article acheté en 2025 ? ». La vérité se lit dans le fichier des retours : 34,0 % des clients actifs en ont retourné au moins un. Supposons qu'**une personne sur trois** qui a retourné un article répond « non » par gêne ou par oubli (c'est un paramètre de la simulation, pas une mesure).
 
 ```python
 l25 = lig.merge(cmd[["id_commande", "id_client", "date_commande"]], on="id_commande").query("date_commande >= '2025-01-01'")
@@ -6827,7 +6820,6 @@ print("part réelle :", round(vrai_ret.mean(), 3), "| dans l'échantillon :", ro
 ```text
 part réelle : 0.34 | dans l'échantillon : 0.336 | déclarée : 0.226
 ```
-<!--sortie-->
 
 La part réelle est de 34,0 % ; l'échantillon de 800 en contient 33,6 %, et **22,6 %** le déclarent. L'enquête **sous-estime** d'un tiers un comportement qui est dans les fichiers de la boutique. La leçon n'est pas de renoncer aux enquêtes, mais de **réserver l'enquête à ce que les données de gestion ne donnent pas** (les opinions, les raisons) et de lire le comportement dans les fichiers de gestion.
 
@@ -6872,7 +6864,6 @@ Ville B       82500          23000
 Ville C       59600          21300
 même contenu en CSV et en JSON : True
 ```
-<!--sortie-->
 
 Les trois formats courants se distinguent ainsi.
 
@@ -6892,7 +6883,6 @@ print("même contenu en XML :", xml_.equals(csv_))
 ```text
 même contenu en XML : True
 ```
-<!--sortie-->
 
 Enrichissons maintenant les clients de la boutique avec ces données : combien de clients la boutique compte-t-elle pour mille habitants dans chaque ville ?
 
@@ -6911,16 +6901,15 @@ Ville R       71       11300                    6.3
 Ville T       50        8000                    6.2
 Ville S       59       10600                    5.6
 ```
-<!--sortie-->
 
-La boutique compte entre 5,6 et 13,4 clients pour mille habitants selon les villes : la **pénétration** varie d'un facteur 2,4 entre la meilleure et la moins bonne. Voilà une information que ni les ventes ni la population ne donnaient seules, et qui dit où la boutique est installée, où elle est absente, et donc où une campagne a du potentiel. La jointure se fait sur le **nom de la ville** : dans la pratique, elle exige de vérifier que les deux fichiers écrivent les noms de la même façon (accents, majuscules, tirets), problème que le volume II traite en détail.
+La boutique compte entre 5,6 et 13,4 clients pour mille habitants selon les villes : la **pénétration** varie d'un facteur 2,4 entre la meilleure et la moins bonne. Voilà une information que ni les ventes ni la population ne donnaient seules, et qui dit où la boutique est bien implantée, où elle l'est moins, et donc où une campagne a peut-être du potentiel. La jointure se fait sur le **nom de la ville** : dans la pratique, elle exige de vérifier que les deux fichiers écrivent les noms de la même façon (accents, majuscules, tirets), problème que le volume II traite en détail.
 
 ### 5.5.2 Interroger une API
 
 Une **API** (*application programming interface*) est une porte d'entrée **prévue pour les programmes** : au lieu de décrire une page pour un humain, un site expose des données dans un format régulier. Une API **REST** repose sur quelques conventions.
 
 - Chaque **ressource** (les produits, les commandes) a une **adresse** (URL), par exemple `/api/v1/produits`.
-- On la lit avec la méthode **GET**, accompagnée de **paramètres** dans l'adresse (`?page=2&par_page=25`).
+- On la lit avec la méthode **GET**. Des **paramètres** s'ajoutent à la fin de l'adresse : `?page=2&per_page=25`.
 - La réponse est un **code de statut** et un **corps**, en général du JSON.
 - Les codes à connaître : **200** (succès), **400** (requête mal formée), **401** (non autorisé : clé absente ou invalide), **404** (ressource introuvable), **429** (trop de requêtes), **500** (erreur du serveur).
 - Une **clé d'API**, envoyée dans un en-tête, identifie le demandeur ; une **limite de débit** protège le serveur en refusant les requêtes trop fréquentes ; la **pagination** découpe les gros résultats en pages.
@@ -6946,9 +6935,8 @@ print(r2.status_code, {k: corps[k] for k in ("page", "par_page", "total", "pages
 200 {'page': 1, 'par_page': 25, 'total': 120, 'pages': 5, 'suivant': '/api/v1/produits?page=2&per_page=25'}
 {'id_produit': 1, 'nom': 'Casserole nordique', 'categorie': 'Cuisine', 'prix_vente': 42.9}
 ```
-<!--sortie-->
 
-Sans clé, le serveur répond **401** et un message d'erreur en JSON ; avec la clé, **200** et un corps qui contient la première page : 25 produits sur 120 au total, répartis sur 5 pages, avec l'adresse de la page suivante. Pour tout récupérer, il faut **parcourir les pages**. Le serveur limite le débit : il accepte trois requêtes par seconde, puis répond **429** avec l'en-tête `Retry-After` (le nombre de secondes à attendre). Un client correct **obéit** ; un client qui insiste ou qui contourne la limite risque d'être banni.
+Sans clé, le serveur répond **401** et un message d'erreur en JSON ; avec la clé, **200** et un corps qui contient la première page : 25 produits sur 120 au total, répartis sur 5 pages, avec l'adresse de la page suivante. Pour tout récupérer, il faut **parcourir les pages**. Le serveur limite le débit : il accepte trois requêtes par seconde, puis répond **429** avec l'en-tête `Retry-After` (ici, le nombre de secondes à attendre ; certains serveurs y écrivent une date). Un client correct **obéit** ; un client qui insiste ou qui contourne la limite risque d'être banni.
 
 ```python
 def toutes_les_pages(chemin, entetes, par_page=25):
@@ -6969,7 +6957,6 @@ print(len(df_api), "produits en", Counter(s for _, s in serveur.journal[avant:])
 ```text
 120 produits en 12 requêtes réussies ; au moins un refus 429 rencontré : True
 ```
-<!--sortie-->
 
 Avec dix produits par page, il faut 12 requêtes réussies pour récupérer les 120 produits, et le serveur nous a opposé **au moins un refus 429** en chemin (le nombre exact dépend du moment où l'on commence, puisque la limite se mesure en secondes) : à chaque refus, le programme a attendu le délai annoncé, puis il a repris à la même page. La boucle fait aussi deux choses importantes : elle **arrête** la pagination quand le champ `suivant` est vide, et elle **lève une erreur** (`raise_for_status`) devant tout code inattendu, au lieu de continuer en silence sur des données incomplètes.
 
@@ -6983,7 +6970,6 @@ print("lignes :", len(df_api), "| identifiants uniques :", df_api["id_produit"].
 ```text
 lignes : 120 | identifiants uniques : True | prix identiques au fichier : True
 ```
-<!--sortie-->
 
 > 🧭 **En pratique.** Quatre habitudes évitent la plupart des incidents : **lire la documentation** de l'API (limites, authentification, versions) ; **ne jamais écrire la clé dans le code partagé** (la lire dans une variable d'environnement) ; **enregistrer la date et la version** de ce que l'on a collecté ; **conserver les réponses brutes** avant de les transformer, pour pouvoir refaire l'analyse si l'API change.
 
@@ -7004,7 +6990,6 @@ print("catalogue autorisé :", rp.can_fetch("*", url + "/catalogue"), "| stock i
 ```text
 catalogue autorisé : True | stock interne autorisé : False | délai demandé : 1 s
 ```
-<!--sortie-->
 
 Le catalogue est autorisé, le chemin `/prive/stock` est interdit, et le site demande une seconde entre deux requêtes. Nous respecterons ces règles. Les **conditions d'utilisation** d'un site (qui ne se lisent pas dans `robots.txt`) peuvent interdire la collecte automatique ou la réutilisation commerciale : on les lit **avant**, et l'on garde une trace de cette lecture.
 
@@ -7018,9 +7003,8 @@ print(html.split("\n")[2])
 ```
 <!--sortie-->
 ```text
-<div class="produit" data-id="1"><h2 class="nom">Casserole nordique</h2><span class="categorie">Cuisine</span><span class="prix">42,90 €</span></div>
+<div class="produit" data-id="1"><h2 class="nom">Casserole nordique</h2><span class="categorie">Cuisine</span><span class="prix">42,90 $</span></div>
 ```
-<!--sortie-->
 
 La bibliothèque **BeautifulSoup** analyse le HTML et permet de chercher des balises par leur nom ou leur **classe**. L'extraction de la page tient en quelques lignes.
 
@@ -7029,22 +7013,22 @@ from bs4 import BeautifulSoup
 def lire_page(html):
     soupe = BeautifulSoup(html, "html.parser")
     return [{"id_produit": int(c["data-id"]), "nom": c.select_one(".nom").text, "categorie": c.select_one(".categorie").text,
-             "prix_vente": float(c.select_one(".prix").text.replace("€", "").replace(",", ".").strip())} for c in soupe.select("div.produit")]
+             "prix_vente": float(c.select_one(".prix").text.replace("$", "").replace(",", ".").strip())} for c in soupe.select("div.produit")]
 print(lire_page(html)[:2])
 ```
 <!--sortie-->
 ```text
 [{'id_produit': 1, 'nom': 'Casserole nordique', 'categorie': 'Cuisine', 'prix_vente': 42.9}, {'id_produit': 2, 'nom': 'Poêle mat', 'categorie': 'Cuisine', 'prix_vente': 38.9}]
 ```
-<!--sortie-->
 
-On parcourt ensuite les pages **en respectant le délai demandé**, puis on contrôle le résultat contre l'API.
+On parcourt ensuite les pages **en s'identifiant et en respectant le délai demandé**, puis on contrôle le résultat contre l'API.
 
 ```python
+qui = {"User-Agent": "robot-analyse-boutique (contact : data@boutique.example)"}      # dit qui demande, et comment vous joindre
 def moissonner(chemin, pages=12, delai=1.0):
     lignes_ = []
     for p in range(1, pages + 1):
-        lignes_ += lire_page(requests.get(url + chemin, params={"page": p}).text); time.sleep(delai)
+        lignes_ += lire_page(requests.get(url + chemin, params={"page": p}, headers=qui).text); time.sleep(delai)
     return pd.DataFrame(lignes_)
 df_web = moissonner("/catalogue")
 print(len(df_web), "produits lus sur la page |", "identiques à l'API :", bool(df_web.sort_values("id_produit").reset_index(drop=True)[["id_produit", "prix_vente"]].equals(df_api.sort_values("id_produit").reset_index(drop=True)[["id_produit", "prix_vente"]])))
@@ -7053,7 +7037,6 @@ print(len(df_web), "produits lus sur la page |", "identiques à l'API :", bool(d
 ```text
 120 produits lus sur la page | identiques à l'API : True
 ```
-<!--sortie-->
 
 Les 120 produits lus sur les pages sont identiques à ceux de l'API (mêmes identifiants, mêmes prix) : la collecte est **vérifiée**. Dans cet exemple, l'API est plus simple, plus rapide et plus stable que la lecture des pages : **quand une API existe, c'est elle qu'il faut utiliser**.
 
@@ -7069,7 +7052,6 @@ print("produits trouvés par le même code sur la nouvelle version :", len(lire_
 ```text
 produits trouvés par le même code sur la nouvelle version : 0
 ```
-<!--sortie-->
 
 Le programme ne plante pas : il trouve **0 produit** et continue. C'est le pire cas, un échec **silencieux** : une analyse construite sur ce résultat serait vide, et personne ne s'en apercevrait. D'où la règle d'or : **tout moissonnage s'accompagne de contrôles** (nombre de lignes attendu, valeurs plausibles, comparaison à la collecte précédente) qui arrêtent le programme quand quelque chose a changé.
 
@@ -7088,7 +7070,6 @@ except ValueError as e:
 ```text
 Alerte : structure de page modifiée ? 0 produits trouvés, 10 attendus
 ```
-<!--sortie-->
 
 ### 5.5.4 Éthique et droit
 
@@ -7130,11 +7111,11 @@ Le chapitre a mis des chiffres sur des idées que l'on répète volontiers sans 
 |---|---|
 | Moyenne de satisfaction, 958 réponses brutes | 3,64 sur 5 ; après nettoyage, 3,58 |
 | Taux de réponse | 24,0 % (931 réponses distinctes pour 3 875 invités) |
-| Biais de non-réponse **programmé** | environ 0,01 point (vérité : 3,61 ; répondants attendus : 3,61) |
+| Biais de non-réponse **programmé** | environ 0,01 point (vérité : 3,607 ; répondants attendus : 3,615) |
 | Bornes de la satisfaction **sans hypothèse** | de 1,63 à 4,67 : inutilisables |
 | NPS après nettoyage | −21,1 points, intervalle de −26,5 à −15,7 |
 | Clients uniques sur ville + année de naissance | 3,4 % : une pseudonymisation n'est pas une anonymisation |
-| Échantillon de commodité contre vérité | 488 € estimés au lieu de 342 € |
+| Échantillon de commodité contre vérité | 488 \$ estimés au lieu de 342 \$ |
 | Réponses pour une marge de ±3 points (population de 3 875) | 837 |
 | Part déclarée de clients ayant retourné un article, avec une sous-déclaration d'un tiers | 22,6 % pour 34,0 % réels |
 
@@ -7160,7 +7141,7 @@ Ce chapitre clôt les fondations. Le volume II, *Préparation des données*, pre
 
 Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les idées qui les relient. Le **projet du volume** (une première analyse, du fichier brut au tableau de synthèse) et une **auto-évaluation** de quarante questions se trouvent dans le cahier d'exercices.
 
-> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : neuf étapes, de la lecture d'un export désordonné au message pour la gérante, une variante sur l'enquête de satisfaction, puis quarante questions avec corrigés.
+> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : huit étapes, de la lecture d'un export désordonné au message pour la gérante, une variante sur l'enquête de satisfaction, puis quarante questions avec corrigés.
 
 ## Les points clés, chapitre par chapitre
 

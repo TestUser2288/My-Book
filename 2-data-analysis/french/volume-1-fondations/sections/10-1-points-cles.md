@@ -4,7 +4,7 @@
 
 Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les idées qui les relient. Le **projet du volume** (une première analyse, du fichier brut au tableau de synthèse) et une **auto-évaluation** de quarante questions se trouvent dans le cahier d'exercices.
 
-> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : neuf étapes, de la lecture d'un export désordonné au message pour la gérante, une variante sur l'enquête de satisfaction, puis quarante questions avec corrigés.
+> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : huit étapes, de la lecture d'un export désordonné au message pour la gérante, une variante sur l'enquête de satisfaction, puis quarante questions avec corrigés.
 
 ## Les points clés, chapitre par chapitre
 

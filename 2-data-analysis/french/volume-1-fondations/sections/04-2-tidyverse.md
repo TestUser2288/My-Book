@@ -36,7 +36,7 @@ commandes |> head(3)
 3           3 2023-01-01    18:07       3490 Boutique Retrait magasin <NA>      
 ```
 
-(Les messages de chargement des paquets ne sont pas reproduits dans ce livre.) Une table R s'appelle un **tibble** : un data frame dont l'affichage est plus lisible, qui indique le type de chaque colonne sous son nom (`<dbl>` pour un décimal, `<chr>` pour un texte, `<date>` pour une date) et qui n'imprime que ce qui tient à l'écran. Deux remarques sur ce résultat. D'abord, **`readr` reconnaît les dates au format ISO** (`2023-01-01`) dès la lecture, alors que pandas demande `parse_dates`. Ensuite, un tibble n'a pas de numéros de ligne : la table n'a pas d'« index » comme celle de pandas.
+(Les messages de chargement des paquets ne sont pas reproduits dans ce livre.) Une table R s'appelle un **tibble** : un data frame dont l'affichage est plus lisible, qui indique le type de chaque colonne sous son nom (`<dbl>` pour un décimal, `<chr>` pour un texte, `<date>` pour une date) et qui n'imprime que ce qui tient à l'écran. Deux remarques sur ce résultat. D'abord, **`readr` reconnaît les dates au format ISO** (`2023-01-01`) dès la lecture, alors que pandas demande `parse_dates`. Ensuite, les numéros de ligne d'un tibble ne sont qu'un affichage : la table n'a pas d'« index » comme celle de pandas.
 
 Le **tube** `|>` est l'outil central de R pour l'analyse. Il prend ce qui est à sa gauche et le donne comme premier argument à la fonction de droite : `commandes |> head(3)` équivaut à `head(commandes, 3)`. Un enchaînement de verbes se lit alors du haut vers le bas, **« et ensuite »** : « prends les commandes, **et ensuite** garde celles de 2025, **et ensuite** regroupe par canal… ».
 
@@ -138,7 +138,7 @@ l2 |> arrange(desc(montant)) |> select(id_ligne, quantite, prix_unitaire, remise
 5    10446        4          153.          0    612.
 ```
 
-Le tri décroissant s'écrit `desc()`, et `select` choisit les colonnes à afficher : on retrouve les cinq lignes les plus chères de 4.1.6 (le tibble n'affiche que trois chiffres significatifs, d'où `157.` pour 157,49 : l'**affichage** est arrondi, pas la valeur). Reste le couple `group_by` et `summarise`, qui reproduit le groupement de 4.1.8 : la part des commandes de 2025 passées avec un code promotionnel, par canal.
+Le tri décroissant s'écrit `desc()`, et `select` choisit les colonnes à afficher : on retrouve les montants de 4.1.6, mais pas exactement les mêmes lignes : quatre lignes sont **ex æquo** à 629,96 \$ et trois à 611,60 \$, et chaque outil les range à sa façon ; la cinquième place n'a donc rien d'unique (le tibble n'affiche que trois chiffres significatifs, d'où `157.` pour 157,49 : l'**affichage** est arrondi, pas la valeur). Reste le couple `group_by` et `summarise`, qui reproduit le groupement de 4.1.8 : la part des commandes de 2025 passées avec un code promotionnel, par canal.
 
 ```r
 part_promo_r <- commandes |>
@@ -224,7 +224,7 @@ Une fois la logique comprise, passer d'un langage à l'autre revient à traduire
 
 ### 4.2.6 Ce qui surprend quand on passe de l'un à l'autre
 
-Trois différences causent la plupart des erreurs de traduction. La première, déjà vue : Python compte les positions **à partir de zéro**, R **à partir de un**. La deuxième : l'**égalité** se teste par `==` dans les deux langages, mais `=` n'est pas la même chose partout (affectation en R et en Python, argument nommé dans un appel de fonction). La troisième est plus sournoise : le traitement **par défaut** des valeurs manquantes.
+Trois différences causent la plupart des erreurs de traduction. La première, déjà vue : Python compte les positions **à partir de zéro**, R **à partir de un**. La deuxième : l'**affectation** s'écrit `=` en Python et `<-` en R, où `=` sert surtout à nommer les arguments d'une fonction ; le test d'**égalité**, lui, s'écrit `==` dans les deux langages. La troisième est plus sournoise : le traitement **par défaut** des valeurs manquantes.
 
 ```python
 x = pd.Series([1.0, 2.0, np.nan])
