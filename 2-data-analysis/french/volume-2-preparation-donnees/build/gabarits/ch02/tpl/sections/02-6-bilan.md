@@ -16,10 +16,10 @@ Le chapitre a mis des chiffres sur des idées que l'on retient souvent comme des
 
 | Ce que l'on a vu | Ce que l'on a mesuré |
 |---|---|
-| Fichiers de la caisse lus sans reconstitution | {{bil_ecart_total:,.0f}} € de moins que le total affiché en pied de fichier |
-| Après reconstitution des montants vides | {{bil_ecart_restant:,.0f}} € de plus ({{bil_ecart_restant_pct:.2f}} %) : les lignes identiques |
+| Fichiers de la caisse lus sans reconstitution | {{bil_ecart_total:,.0f}} \$ de moins que le total affiché en pied de fichier |
+| Après reconstitution des montants vides | {{bil_ecart_restant:,.0f}} \$ de plus ({{bil_ecart_restant_pct:.2f}} %) : les lignes identiques |
 | Jointure sur le nom seul | de {{bil_n_avant:,.0f}} à {{bil_n_apres:,.0f}} lignes, chiffre d'affaires doublé |
-| Montants du site | médiane de {{bil_med_aout:.0f}} € en août, {{bil_med_oct:,.0f}} € en octobre : changement d'unité |
+| Montants du site | médiane de {{bil_med_aout:.0f}} \$ en août, {{bil_med_oct:,.0f}} \$ en octobre : changement d'unité |
 | Canal absent des deux sources | {{bil_part_reseaux:.0f}} % du chiffre d'affaires de l'année |
 | Comptage de clients mois par mois, sommé | {{bil_cli_ratio:.1f}} fois le nombre réel de clients |
 | Clés exactes sur le CRM, e-mail brut | {{bil_rap_mail:.0f}} % des doublons retrouvés ; téléphone normalisé : {{bil_rap_tel:.0f}} % |

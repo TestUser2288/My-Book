@@ -128,7 +128,7 @@ retrouvés après hachage à clé : 0
 
 **Objectif.** Mesurer ce que coûtent trois protections du revenu : le bruit, l'arrondi, la synthèse.
 
-**Étape 1 — Le bruit.** Ajoutez un bruit gaussien d'écart-type 2 000, 5 000, puis 10 000 € au revenu et suivez la corrélation avec l'âge et l'écart-type.
+**Étape 1 — Le bruit.** Ajoutez un bruit gaussien d'écart-type 2 000, 5 000, puis 10 000 \$ au revenu et suivez la corrélation avec l'âge et l'écart-type.
 
 ```python
 rng = np.random.default_rng(1)
@@ -235,21 +235,21 @@ print("commandes :", len(cb), "| uniques (date, montant exact) :", uniq(["date_c
 commandes : 5442 | uniques (date, montant exact) : 96.6 % | (montant seul) : 17.9 %
 ```
 
-**Étape 2 — Les parades.** Retirez la date exacte (on garde la semaine), arrondissez le montant à 10 €, ou les deux.
+**Étape 2 — Les parades.** Retirez la date exacte (on garde la semaine), arrondissez le montant à 10 \$, ou les deux.
 
 ```python
 cb["semaine"] = pd.to_datetime(cb["date_commande"]).dt.strftime("%G-S%V")
 cb["total_10"] = (cb["total"] / 10).round() * 10
 for nom, cols in {"date + montant exact": ["date_commande", "total"], "semaine + montant exact": ["semaine", "total"],
-                  "date + montant à 10 €": ["date_commande", "total_10"], "semaine + montant à 10 €": ["semaine", "total_10"]}.items():
+                  "date + montant à 10 $": ["date_commande", "total_10"], "semaine + montant à 10 $": ["semaine", "total_10"]}.items():
     print(f"{nom:28s} uniques : {uniq(cols)} %")
 ```
 <!--sortie-->
 ```text
 date + montant exact         uniques : 96.6 %
 semaine + montant exact      uniques : 82.5 %
-date + montant à 10 €        uniques : 50.4 %
-semaine + montant à 10 €     uniques : 7.8 %
+date + montant à 10 $        uniques : 50.4 %
+semaine + montant à 10 $     uniques : 7.8 %
 ```
 
 **À vous.** Quelle parade fait le plus baisser l'unicité ? La date retirée, ou le montant arrondi ? À partir de quel niveau d'unicité accepteriez-vous d'envoyer le fichier, et que feriez-vous des commandes encore uniques ?
@@ -537,19 +537,19 @@ mois          t0             71.3  54.3
               t50             1.0   0.3
 ```
 
-Avec la **date et le montant exact**, presque toutes les commandes sont uniques (98,4 % avec le mode de livraison) ; passer au **mois** et arrondir le montant à 20 € ou 50 € fait tomber l'unicité à 2,4 % et 1,0 % (avec le mode de livraison), alors que l'arrondi à 5 € ne suffit pas (9,5 %). Le prix pour l'analyse du panier moyen par mois se mesure en comparant les moyennes mensuelles exactes et arrondies.
+Avec la **date et le montant exact**, presque toutes les commandes sont uniques (98,4 % avec le mode de livraison) ; passer au **mois** et arrondir le montant à 20 \$ ou 50 \$ fait tomber l'unicité à 2,4 % et 1,0 % (avec le mode de livraison), alors que l'arrondi à 5 \$ ne suffit pas (9,5 %). Le prix pour l'analyse du panier moyen par mois se mesure en comparant les moyennes mensuelles exactes et arrondies.
 
 ```python
 exact = cs.groupby("mois")["total"].mean()
 arrondi = cs.groupby("mois")["t20"].mean()
-print("écart maximal entre moyennes mensuelles exactes et arrondies à 20 € :", round(float((exact - arrondi).abs().max()), 2), "€ | panier moyen annuel :", round(float(cs["total"].mean()), 2), "€")
+print("écart maximal entre moyennes mensuelles exactes et arrondies à 20 $ :", round(float((exact - arrondi).abs().max()), 2), "$ | panier moyen annuel :", round(float(cs["total"].mean()), 2), "$")
 ```
 <!--sortie-->
 ```text
-écart maximal entre moyennes mensuelles exactes et arrondies à 20 € : 0.38 € | panier moyen annuel : 101.63 €
+écart maximal entre moyennes mensuelles exactes et arrondies à 20 $ : 0.38 $ | panier moyen annuel : 101.63 $
 ```
 
-L'arrondi se compense en moyenne : le panier moyen par mois est quasiment inchangé (au plus 0,38 € d'écart pour un panier moyen annuel de 101,63 €). Ce qu'on perd, c'est toute analyse **individuelle** (une commande précise, l'effet d'une promotion un jour donné).
+L'arrondi se compense en moyenne : le panier moyen par mois est quasiment inchangé (au plus 0,38 \$ d'écart pour un panier moyen annuel de 101,63 \$). Ce qu'on perd, c'est toute analyse **individuelle** (une commande précise, l'effet d'une promotion un jour donné).
 
 ### Corrigé 5.10
 
@@ -621,11 +621,11 @@ Les pistes ci-dessous donnent les ordres de grandeur attendus pour les questions
 
 **Application 5.2.** Le dictionnaire riche contient 1 798 500 empreintes (17 985 adresses sans numéro, plus 99 variantes numérotées de chacune) : il retrouve **les 6 000 adresses**, contre 5 142 (85,7 %) avec le dictionnaire simple, et aucune après hachage à clé. Si l'attaquant connaissait la clé, le hachage à clé n'offrirait pas plus de protection que le hachage nu : la clé **est** le secret.
 
-**Application 5.3.** Le bruit de 2 000 € ramène la corrélation de 0,360 à 0,355 ; celui de 10 000 € à 0,250 (et l'écart-type passe de 11 212 à 15 049 €). La synthèse normale reproduit la corrélation (0,362) mais pas la **forme** : le revenu réel est asymétrique (queue vers les hauts revenus) alors que la loi normale est symétrique ; elle produit même 41 revenus négatifs.
+**Application 5.3.** Le bruit de 2 000 \$ ramène la corrélation de 0,360 à 0,355 ; celui de 10 000 \$ à 0,250 (et l'écart-type passe de 11 212 à 15 049 \$). La synthèse normale reproduit la corrélation (0,362) mais pas la **forme** : le revenu réel est asymétrique (queue vers les hauts revenus) alors que la loi normale est symétrique ; elle produit même 41 revenus négatifs.
 
 **Application 5.4.** La paire (ville, année de naissance) isole le plus de clients (203 uniques, 1 293 clients dans un groupe de moins de 5). Les recettes aux tranches larges et aux grandes régions suppriment le moins de lignes (0,1 % pour 20 ans et régions de 10 villes) mais perdent le plus de résolution ; si l'on s'intéresse à l'effet de l'âge, on préfère une **tranche étroite** et une **région large** (tranche de 5 ans, régions de 10 villes : 1,1 % de lignes à supprimer ; l'âge est conservé, la géographie sacrifiée).
 
-**Application 5.5.** Sur les 5 442 commandes de la boutique, la date et le montant exact en désignent 96,6 % de façon unique. L'arrondi du montant à 10 € fait davantage baisser l'unicité (50,4 %) que le passage de la date à la semaine (82,5 %) ; combiner les deux est le plus efficace (7,8 %). Les commandes qui restent uniques après transformation se **suppriment** du fichier ou se **regroupent** dans une catégorie « autres ».
+**Application 5.5.** Sur les 5 442 commandes de la boutique, la date et le montant exact en désignent 96,6 % de façon unique. L'arrondi du montant à 10 \$ fait davantage baisser l'unicité (50,4 %) que le passage de la date à la semaine (82,5 %) ; combiner les deux est le plus efficace (7,8 %). Les commandes qui restent uniques après transformation se **suppriment** du fichier ou se **regroupent** dans une catégorie « autres ».
 
 **Application 5.6.** La part de clients très insatisfaits est de 4,1 % ; 52 groupes sur 136 n'en comptent aucun, et le groupe le plus exposé en compte 28,6 % (2 sur 7). Avec ε = 1, l'erreur absolue moyenne des 28 comptages publiés est de 0,71 ; 5 cellules ont un vrai comptage nul et une est publiée avec une valeur positive : pour des cellules dont le vrai comptage vaut 0, 1 ou 2, c'est une erreur du même ordre que le comptage lui-même, ce qui illustre la règle « les petits groupes se masquent, ils ne se bruitent pas ».
 

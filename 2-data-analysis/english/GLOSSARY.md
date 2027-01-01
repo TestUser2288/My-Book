@@ -110,3 +110,64 @@ Pour s'entraîner: **Practice.** Workbook, chapter N. / À retenir: **Key takeaw
 Volume title: Foundations. Introduction to the Series and How to Use It. The Volume's Map, Data, and Environment. 1 Statistics Essentials. 2 Excel. 3 SQL. 4 Python and R for Analysis. 5 Data Types, Data Collection, and Survey Design. Key Points. Workbook: How to use this workbook; Volume project and self-assessment.
 
 Series: I Foundations, II Data Preparation, III Analysis, IV Visualization and Communication, V Advanced Analytics and Automation.
+
+
+# Volume II: Data Preparation
+
+Volume title: **Data Preparation** (Cleaning, transforming, and making your data reliable). Introduction: Why Most of the Work Happens Before the Analysis. The Volume's Map, Data, and Environment. 1 Data Cleaning. 2 Transforming and Merging Data. 3 Data Quality and Reconciliation. 4 Documentation and Data Dictionaries. 5 ➕ Data Privacy and Anonymization. Key Points. Workbook: How to use this workbook; Volume project and self-assessment (titles end in "— exercises and applications", as in Volume I).
+
+## Messy datasets (`build/messy_data_a2.py`; files in `data/`)
+| French | English |
+|---|---|
+| `crm_clients.csv`: id_crm, prenom, nom, email, telephone, ville, code_postal, date_naissance, date_inscription, consentement_marketing, source_saisie | `crm_customers.csv`: crm_id, first_name, last_name, email, phone, city, postal_code, birth_date, signup_date, marketing_consent, entry_source |
+| source_saisie: caisse, site, import | `checkout`, `website`, `import` |
+| consentement: oui, Oui, OUI, O, 1, TRUE, (vide), non | `yes`, `Yes`, `YES`, `Y`, `1`, `TRUE`, (empty), `no` |
+| « Vile A » (faute), « 12 mars 1985 » | `Cty A` (typo), `12 March 1985` |
+| `verite_crm.csv`: id_crm, id_client, est_doublon, defauts | `truth_crm.csv`: crm_id, customer_id, is_duplicate, defects |
+| défauts: casse, nom_identique, faute, initiale, inversion, espaces, email_absent, email_majuscules, email_invalide, cp_absent, cp_zero_perdu, ville_variante, naissance_impossible, naissance_format_americain, mojibake, test | case, same_name, typo, initial, swapped, spaces, email_missing, email_uppercase, email_invalid, postal_missing, postal_zero_lost, city_variant, birth_impossible, birth_us_format, mojibake, test |
+| `site_commandes.csv`, `site_lignes.csv` (columns already in English) | `site_orders.csv`, `site_lines.csv` |
+| `verite_site.csv`: order_ref, id_commande, id_client, total_vrai, defaut (annulee, doublon_export, test) | `truth_site.csv`: order_ref, order_id, customer_id, true_total, defect (cancelled, export_duplicate, test) |
+| `caisse/caisse_2025-MM.csv`; `verite_caisse.csv`: fichier, numero_ligne_fichier, id_ligne, est_doublon | `register/register_2025-MM.csv`; `truth_register.csv`: file, file_line_number, line_id, is_duplicate |
+| en-têtes: N° ticket (Ticket), Date, Heure, Article, Catégorie, Qté (Quantité), Prix unitaire, Remise (%), Montant | Ticket no. (Ticket), Date, Time, Item, Category, Qty (Quantity), Unit price, Discount (%), Amount |
+| `catalogue_fournisseur.csv`: code_fournisseur, designation, famille, prix_achat_ht, fournisseur | `supplier_catalog.csv`: supplier_code, description, family, purchase_price_before_tax, supplier |
+| quelques désignations en anglais (Bowl, Throw) | some descriptions in **French** (Bol, Plaid): the supplier is foreign |
+| `verite_produits.csv`: code_fournisseur, id_produit | `truth_products.csv`: supplier_code, product_id |
+| `stocks_tableur.xlsx` (feuille Stock 2025; Réf., Désignation, Janv. ...; ND, —, rupture, Sous-total); `verite_stocks.csv`: id_produit, mois, stock | `stock_spreadsheet.xlsx` (sheet Stock 2025; Ref., Description, Jan. ...; `ND` for "no data", `—`, `out`, Subtotal); `truth_stock.csv`: product_id, month, stock |
+| `profil_clients.csv` (and `_verite`): age, canal_acquisition, revenu_annuel, nb_commandes_2025, depense_2025, satisfaction_moy, minutes_site | `customer_profiles.csv` (and `customer_profiles_truth.csv`): age, acquisition_channel, annual_income, orders_2025, spend_2025, avg_satisfaction, site_minutes |
+| `montants_saisis.csv`; `verite_montants.csv`: id_ligne, anomalie, montant_vrai (decimale_x10, decimale_x100, signe_inverse, zero, placeholder_9999) | `entered_amounts.csv`; `truth_amounts.csv`: line_id, anomaly, true_amount (decimal_x10, decimal_x100, sign_flipped, zero, placeholder_9999) |
+| `verite_identites.csv` | `truth_identities.csv`: customer_id, first_name, last_name, email |
+| e-mails @exemple.org, @courrier.test, @mail.example | @example.org, @courier.test, @mail.example |
+
+**European settings.** As in Volume I, the cash register, the CRM and the website's export were set up with European settings: days first (dd/mm/yyyy), decimal commas and the dollar sign after the amount (`34,92 $`, `1 245,00`) in part of the files. The data are therefore the same as in the French edition; the prose itself writes \$1,245.00.
+
+## Terms of Volume II
+| French | English |
+|---|---|
+| nettoyage, préparation, fiabiliser | cleaning, preparation, make reliable |
+| la vérité, fichiers de vérité | the truth, truth files |
+| doublon, doublon flou / approché, double scan, copie d'export | duplicate, fuzzy duplicate, double scan, export duplicate |
+| valeur manquante, imputation (par la moyenne, multiple) | missing value, (mean, multiple) imputation |
+| mécanisme MCAR, MAR, MNAR | MCAR, MAR, MNAR mechanism |
+| plafonner (au 99e centile) | cap (winsorize) at the 99th percentile |
+| règle métier | business rule |
+| lignes de test, commandes annulées | test rows, canceled orders (the status value stays `cancelled`) |
+| dérive de schéma | schema drift |
+| en centimes | in cents |
+| clé, clé naturelle, clé technique, clé de comparaison | key, natural key, surrogate key, comparison key |
+| empiler, fusionner, joindre, anti-jointure | stack, merge, join, anti-join |
+| cardinalité, effectifs | cardinality, row counts |
+| table de faits, dimension, schéma en étoile | fact table, dimension, star schema |
+| pivot, dépivot | pivot, unpivot (melt) |
+| appariement approximatif, rapprochement d'enregistrements, blocage | fuzzy matching, record linkage, blocking |
+| précision, rappel | precision, recall |
+| exactitude, complétude, cohérence, actualité, validité, unicité | accuracy, completeness, consistency, timeliness, validity, uniqueness |
+| contrôle, total de contrôle, rapport de contrôles, rupture (d'une série) | check, control total, check report, break (in a series) |
+| réconciliation, écart, cascade, équation de conservation | reconciliation, gap, waterfall, conservation equation |
+| seuil de tolérance, rapport d'exceptions, au dollar près | tolerance threshold, exception report, to the dollar |
+| cadre de validation, attente, suite d'attentes | validation framework, expectation, expectation suite |
+| fiche de jeu de données, journal des décisions, dictionnaire de données, glossaire métier | dataset sheet, decision log, data dictionary, business glossary |
+| lignage, piste d'audit, empreinte | lineage, audit trail, fingerprint (hash) |
+| donnée personnelle, sensible; quasi-identifiant | personal data, sensitive data; quasi-identifier |
+| pseudonymisation, anonymisation, hachage à clé, sel, table de correspondance | pseudonymization, anonymization, keyed hash, salt, lookup table |
+| réidentification, k-anonymat, l-diversité, confidentialité différentielle, généraliser, supprimer | re-identification, k-anonymity, l-diversity, differential privacy, generalize, suppress |
+| petits effectifs, prestataire, personne chargée de la protection des données | small counts, service provider, data protection officer |

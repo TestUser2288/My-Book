@@ -1,6 +1,6 @@
 ## 3.3 Réconciliation de sources
 
-Les contrôles de la section précédente jugent **une** source contre ses propres règles. La **réconciliation** compare **deux** sources qui prétendent décrire la même réalité (les ventes de décembre, la liste des produits) et cherche à **expliquer chaque écart**. C'est le geste du comptable qui rapproche le relevé de banque du journal : on ne s'arrête pas à « les deux totaux sont proches », on s'arrête à « l'écart de 17 551,32 € est exactement ces 181 commandes annulées ».
+Les contrôles de la section précédente jugent **une** source contre ses propres règles. La **réconciliation** compare **deux** sources qui prétendent décrire la même réalité (les ventes de décembre, la liste des produits) et cherche à **expliquer chaque écart**. C'est le geste du comptable qui rapproche le relevé de banque du journal : on ne s'arrête pas à « les deux totaux sont proches », on s'arrête à « l'écart de 17 551,32 \$ est exactement ces 181 commandes annulées ».
 
 ### 3.3.1 Deux sources, une mesure
 
@@ -39,12 +39,12 @@ t_export = site["total"].map(O.montant_site_en_nombre)
 base_site = cmd[(cmd["canal"] == "Site") & (cmd["date_commande"] >= "2025-01-01")]
 ca_base = base_site["id_commande"].map(lig.groupby("id_commande")["montant"].sum()).sum()
 print("compter :", len(site), "lignes d'export contre", len(base_site), "commandes en base")
-print("sommer  :", f"{t_export.sum():,.2f}".replace(",", " "), "€ contre", f"{ca_base:,.2f}".replace(",", " "), "€")
+print("sommer  :", f"{t_export.sum():,.2f}".replace(",", " "), "$ contre", f"{ca_base:,.2f}".replace(",", " "), "$")
 ```
 <!--sortie-->
 ```text
 compter : 6259 lignes d'export contre 6078 commandes en base
-sommer  : 25 012 599.35 € contre 617 715.45 €
+sommer  : 25 012 599.35 $ contre 617 715.45 $
 ```
 
 ```python hide
@@ -76,7 +76,7 @@ True     9781.2
 ```
 
 ```python hide
-t_eur = t_export.where(~apres, t_export / 100)
+t_usd = t_export.where(~apres, t_export / 100)
 num("moy_avant", round(float(t_export[~apres].mean()), 1)); num("moy_apres", round(float(t_export[apres].mean()), 1)); num("n_apres", int(apres.sum()))
 ```
 <!--sortie-->
@@ -86,15 +86,15 @@ NUM moy_apres 9781.2
 NUM n_apres 2518
 ```
 
-Le montant moyen vaut 102,5 € avant (la ligne `False`) et 9781,2 après (la ligne `True`) : cent fois plus, pour des commandes qui n'ont pas changé. On divise par cent les montants des 2 518 lignes du nouveau format. Notez que nous **déduisons** le changement d'unité de l'observation, nous ne l'avons lu nulle part : il faudra le **faire confirmer** par l'équipe du site.
+Le montant moyen vaut 102,5 \$ avant (la ligne `False`) et 9781,2 après (la ligne `True`) : cent fois plus, pour des commandes qui n'ont pas changé. On divise par cent les montants des 2 518 lignes du nouveau format. Notez que nous **déduisons** le changement d'unité de l'observation, nous ne l'avons lu nulle part : il faudra le **faire confirmer** par l'équipe du site.
 
 **Deuxième et troisième causes : les tests et les copies.** Les commandes de test se reconnaissent à leur adresse, les copies à leur numéro répété (la plateforme a réexporté certaines commandes). On les met de côté et l'on construit la cascade :
 
 ```python
 test = site["customer_email"].eq("test@example.com")
 copie = site["order_ref"].duplicated(keep="first") & ~test
-etapes = [("Somme brute de l'export", t_export.sum()), ("montants en centimes (÷ 100)", t_eur.sum() - t_export.sum()),
-          ("commandes de test", -t_eur[test].sum()), ("copies d'export", -t_eur[copie].sum())]
+etapes = [("Somme brute de l'export", t_export.sum()), ("montants en centimes (÷ 100)", t_usd.sum() - t_export.sum()),
+          ("commandes de test", -t_usd[test].sum()), ("copies d'export", -t_usd[copie].sum())]
 tab = pd.DataFrame(etapes, columns=["étape", "montant"]); tab["cumul"] = tab["montant"].cumsum()
 print(tab.round(2).to_string(index=False))
 print("base :", round(ca_base, 2), "| écart restant :", abs(round(tab["cumul"].iloc[-1] - ca_base, 2)))
@@ -110,13 +110,13 @@ base : 617715.45 | écart restant : 0.0
 ```
 
 ```python hide
-propre = site[~test & ~copie].assign(eur=t_eur[~test & ~copie])
-num("unite_site", round(abs(float(t_eur.sum() - t_export.sum())), 2)); num("tests_site", round(float(t_eur[test].sum()), 2)); num("copies_site", round(float(t_eur[copie].sum()), 2))
+propre = site[~test & ~copie].assign(usd=t_usd[~test & ~copie])
+num("unite_site", round(abs(float(t_usd.sum() - t_export.sum())), 2)); num("tests_site", round(float(t_usd[test].sum()), 2)); num("copies_site", round(float(t_usd[copie].sum()), 2))
 num("n_test_site", int(test.sum())); num("n_copie_site", int(copie.sum())); num("n_propre_site", len(propre)); num("restant_site", round(float(tab["cumul"].iloc[-1] - ca_base), 2) + 0.0)
 fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.4), gridspec_kw={"width_ratios": [1.1, 1.0]})
-O.cascade(axes[0], [("Export\nbrut", t_export.sum() / 1e6, "total"), ("centimes", (t_eur.sum() - t_export.sum()) / 1e6, "delta"), ("tests +\ncopies", -(t_eur[test].sum() + t_eur[copie].sum()) / 1e6, "delta"), ("Base", ca_base / 1e6, "total")], fmt=lambda v: f"{v:,.3f}".replace(",", " ").replace(".", ","))
-axes[0].set_ylabel("Millions d'euros"); axes[0].set_title("Vue d'ensemble", loc="left", fontsize=9)
-O.cascade(axes[1], [("Après\ncentimes", t_eur.sum(), "total"), ("tests", -t_eur[test].sum(), "delta"), ("copies", -t_eur[copie].sum(), "delta"), ("Base", ca_base, "total")])
+O.cascade(axes[0], [("Export\nbrut", t_export.sum() / 1e6, "total"), ("centimes", (t_usd.sum() - t_export.sum()) / 1e6, "delta"), ("tests +\ncopies", -(t_usd[test].sum() + t_usd[copie].sum()) / 1e6, "delta"), ("Base", ca_base / 1e6, "total")], fmt=lambda v: f"{v:,.3f}".replace(",", " ").replace(".", ","))
+axes[0].set_ylabel("Millions de dollars"); axes[0].set_title("Vue d'ensemble", loc="left", fontsize=9)
+O.cascade(axes[1], [("Après\ncentimes", t_usd.sum(), "total"), ("tests", -t_usd[test].sum(), "delta"), ("copies", -t_usd[copie].sum(), "delta"), ("Base", ca_base, "total")])
 axes[1].set_ylim(605000, 635000); axes[1].set_title("Zoom (axe tronqué)", loc="left", fontsize=9); axes[1].set_ylabel("Euros")
 fig.tight_layout(); fig.savefig("figures/ch03-cascade-site.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
@@ -131,9 +131,9 @@ NUM n_propre_site 6078
 NUM restant_site 0.0
 ```
 
-![Cascade de réconciliation du canal Site : de la somme brute de l'export (25 millions d'euros) au chiffre d'affaires de la base (618 000 euros). À gauche, la vue d'ensemble ; à droite, un zoom sur les deux petites causes (axe tronqué : les barres de départ et d'arrivée sont coupées).](figures/ch03-cascade-site.png)
+![Cascade de réconciliation du canal Site : de la somme brute de l'export (25 millions de dollars) au chiffre d'affaires de la base (618 000 dollars). À gauche, la vue d'ensemble ; à droite, un zoom sur les deux petites causes (axe tronqué : les barres de départ et d'arrivée sont coupées).](figures/ch03-cascade-site.png)
 
-La cascade est exacte : **l'écart restant est de 0,0 €**. Le changement d'unité explique à lui seul 24 382 796 €, les 121 copies d'export 12 051,53 € et les 60 commandes de test 36,24 €. Ce qui reste, 6 078 commandes pour 617 715,45 €, **égale** la base, centime pour centime. Notez deux détails : les commandes de test pèsent presque rien en euros (1 € l'une) mais elles ne sont pas anodines dans un **comptage** (60 commandes qui n'existent pas), et si l'on n'avait corrigé que l'unité, on aurait gardé 12 000 € de copies.
+La cascade est exacte : **l'écart restant est de 0,0 \$**. Le changement d'unité explique à lui seul 24 382 796 \$, les 121 copies d'export 12 051,53 \$ et les 60 commandes de test 36,24 \$. Ce qui reste, 6 078 commandes pour 617 715,45 \$, **égale** la base, centime pour centime. Notez deux détails : les commandes de test pèsent presque rien en dollars (1 \$ l'une) mais elles ne sont pas anodines dans un **comptage** (60 commandes qui n'existent pas), et si l'on n'avait corrigé que l'unité, on aurait gardé 12 000 \$ de copies.
 
 > ⚠️ **Piège : corriger dans le mauvais ordre.** Si l'on retire les copies **avant** d'avoir converti l'unité, on retire des montants dont la taille dépend de la date : l'écart calculé pour chaque étape change, même si le total final reste juste. On décide d'un ordre, et l'on s'y tient : ici, d'abord les **formats** (unité), puis les **lignes parasites** (tests, copies).
 
@@ -143,16 +143,16 @@ Il reste à traiter trois points qui ne sont pas des écarts, mais des **défini
 
 ```python
 annule = propre["status"].str.lower().eq("cancelled")
-print("commandes annulées :", int(annule.sum()), "| montant :", round(propre.loc[annule, "eur"].sum(), 2), "€")
+print("commandes annulées :", int(annule.sum()), "| montant :", round(propre.loc[annule, "usd"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
-commandes annulées : 181 | montant : 17551.32 €
+commandes annulées : 181 | montant : 17551.32 $
 ```
 
 ```python hide
-num("n_annule", int(annule.sum())); num("montant_annule", round(float(propre.loc[annule, "eur"].sum()), 2)); num("pct_annule", round(100 * float(propre.loc[annule, "eur"].sum() / ca_base), 1))
-num("ca_hors_annule", round(float(ca_base - propre.loc[annule, "eur"].sum()), 2))
+num("n_annule", int(annule.sum())); num("montant_annule", round(float(propre.loc[annule, "usd"].sum()), 2)); num("pct_annule", round(100 * float(propre.loc[annule, "usd"].sum() / ca_base), 1))
+num("ca_hors_annule", round(float(ca_base - propre.loc[annule, "usd"].sum()), 2))
 ```
 <!--sortie-->
 ```text
@@ -162,18 +162,18 @@ NUM pct_annule 2.8
 NUM ca_hors_annule 600164.13
 ```
 
-181 commandes sont annulées, pour 17 551,32 € (2,8 % du chiffre d'affaires). Ce montant n'explique **aucun écart entre les sources**, mais il explique l'écart entre deux **définitions** du chiffre d'affaires : 617 715,45 € toutes commandes, 600 164,13 € hors annulations. Quand une direction dit « le site m'annonce un chiffre, la comptabilité un autre », la première chose à demander est : *avec ou sans annulations ?*
+181 commandes sont annulées, pour 17 551,32 \$ (2,8 % du chiffre d'affaires). Ce montant n'explique **aucun écart entre les sources**, mais il explique l'écart entre deux **définitions** du chiffre d'affaires : 617 715,45 \$ toutes commandes, 600 164,13 \$ hors annulations. Quand une direction dit « le site m'annonce un chiffre, la comptabilité un autre », la première chose à demander est : *avec ou sans annulations ?*
 
 **Les arrondis.** Le total d'en-tête d'une commande est-il la somme de ses lignes ? Chaque ligne est arrondie au centime, et le total est arrondi lui aussi : de petits écarts apparaissent.
 
 ```python
 somme_l = site_l.assign(m=site_l["qty"] * site_l["unit_price"] * (1 - site_l["discount_pct"] / 100)).groupby("order_ref")["m"].sum()
-diff = propre["eur"].values - propre["order_ref"].map(somme_l).values
-print("somme des écarts :", round(float(diff.sum()), 3), "€ | écart maximal :", round(float(np.abs(diff).max()), 3), "€ | commandes à plus d'un demi-centime :", int((np.abs(diff) > 0.005).sum()))
+diff = propre["usd"].values - propre["order_ref"].map(somme_l).values
+print("somme des écarts :", round(float(diff.sum()), 3), "$ | écart maximal :", round(float(np.abs(diff).max()), 3), "$ | commandes à plus d'un demi-centime :", int((np.abs(diff) > 0.005).sum()))
 ```
 <!--sortie-->
 ```text
-somme des écarts : 0.078 € | écart maximal : 0.016 € | commandes à plus d'un demi-centime : 172
+somme des écarts : 0.078 $ | écart maximal : 0.016 $ | commandes à plus d'un demi-centime : 172
 ```
 
 ```python hide
@@ -186,7 +186,7 @@ NUM arrondi_max 0.016
 NUM arrondi_n 172
 ```
 
-Les écarts d'arrondi sont bien réels (172 commandes), mais leur somme est de 0,078 € sur plus de six mille commandes : ils se compensent. On ne les **explique** pas un par un ; on fixe une **tolérance** (par exemple un centime par ligne) et l'on vérifie qu'ils restent en dessous (3.4.2).
+Les écarts d'arrondi sont bien réels (172 commandes), mais leur somme est de 0,078 \$ sur plus de six mille commandes : ils se compensent. On ne les **explique** pas un par un ; on fixe une **tolérance** (par exemple un centime par ligne) et l'on vérifie qu'ils restent en dessous (3.4.2).
 
 **Le fuseau horaire.** Le nouveau format se termine par `Z`, qui veut dire « heure UTC ». Si c'était vrai, une commande passée à 23 h 30 à l'heure locale serait datée du lendemain, et les totaux **journaliers** du site ne tomberaient plus sur ceux de la base. Vérifions, commande par commande, ce que dit la base :
 
@@ -261,7 +261,7 @@ NUM ecart_effectif_caisse 67
 NUM ecart_somme_caisse 13077.49
 ```
 
-Deux enseignements. La caisse a 67 lignes **de plus** que la base, et la somme des montants lus est inférieure de 13077,49 € : deux défauts de sens opposé (des lignes en trop, des montants manquants). Et le **total affiché** par la caisse (560 973,91 €) est **égal** à celui de la base (560 973,91 €) : ce total est juste, ce sont les lignes que nous avons lues qui sont fautives.
+Deux enseignements. La caisse a 67 lignes **de plus** que la base, et la somme des montants lus est inférieure de 13077,49 \$ : deux défauts de sens opposé (des lignes en trop, des montants manquants). Et le **total affiché** par la caisse (560 973,91 \$) est **égal** à celui de la base (560 973,91 \$) : ce total est juste, ce sont les lignes que nous avons lues qui sont fautives.
 
 Pour le troisième temps, il faut descendre à la **ligne**. Il n'y a pas d'identifiant de ligne dans la caisse ; on fabrique une clé avec le numéro de ticket, l'article (en minuscules), la quantité, le prix et un **rang** qui départage deux lignes identiques d'un même ticket (le rang vaut 0 pour la première, 1 pour la deuxième, etc.). Le rapprochement se fait par une **fusion externe**, qui garde les lignes des deux côtés et indique d'où elles viennent :
 
@@ -337,7 +337,7 @@ NUM n_vides_total 399
 
 ![Cascade de réconciliation de la caisse : de la somme des montants lus dans les douze fichiers au total affiché par la caisse, égal à celui de la base. Axe vertical tronqué.](figures/ch03-cascade-caisse.png)
 
-L'écart restant est de 0,0 € : l'explication est **complète**. Les 398 montants vides retrouvés dans la base valent 16 518,59 € au prix catalogue ; les remises que la caisse n'imprime pas avant octobre les ramènent à leur valeur exacte, soit 314,81 € de moins. Retenez la mécanique : **chaque étape de la cascade est un nombre que l'on a calculé, pas un reste que l'on a « mis dans une case »**. Un écart qu'on ne sait expliquer que par un « divers » n'est pas expliqué.
+L'écart restant est de 0,0 \$ : l'explication est **complète**. Les 398 montants vides retrouvés dans la base valent 16 518,59 \$ au prix catalogue ; les remises que la caisse n'imprime pas avant octobre les ramènent à leur valeur exacte, soit 314,81 \$ de moins. Retenez la mécanique : **chaque étape de la cascade est un nombre que l'on a calculé, pas un reste que l'on a « mis dans une case »**. Un écart qu'on ne sait expliquer que par un « divers » n'est pas expliqué.
 
 Un dernier contrôle de la réconciliation : les copies que nous avons trouvées sont-elles bien les doublons du double scan ? La vérité programmée donne, pour chaque fichier, le nombre de lignes doublées : les douze comptes **coïncident** avec ceux de notre rapprochement (vérifié : oui). Dans une étude réelle, on ne dispose pas de cette vérité : on l'aurait remplacée par une question à l'équipe de la caisse (« avez-vous un double scan ? ») et par le fait que le total affiché retombe.
 

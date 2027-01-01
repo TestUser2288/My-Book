@@ -16,10 +16,10 @@ Le chapitre a mis des chiffres sur des idées que l'on retient souvent comme des
 
 | Ce que l'on a vu | Ce que l'on a mesuré |
 |---|---|
-| Fichiers de la caisse lus sans reconstitution | 13 077 € de moins que le total affiché en pied de fichier |
-| Après reconstitution des montants vides | 3 499 € de plus (0,62 %) : les lignes identiques |
+| Fichiers de la caisse lus sans reconstitution | 13 077 \$ de moins que le total affiché en pied de fichier |
+| Après reconstitution des montants vides | 3 499 \$ de plus (0,62 %) : les lignes identiques |
 | Jointure sur le nom seul | de 12 678 à 25 356 lignes, chiffre d'affaires doublé |
-| Montants du site | médiane de 87 € en août, 8 426 € en octobre : changement d'unité |
+| Montants du site | médiane de 87 \$ en août, 8 426 \$ en octobre : changement d'unité |
 | Canal absent des deux sources | 11 % du chiffre d'affaires de l'année |
 | Comptage de clients mois par mois, sommé | 2,7 fois le nombre réel de clients |
 | Clés exactes sur le CRM, e-mail brut | 40 % des doublons retrouvés ; téléphone normalisé : 100 % |

@@ -99,21 +99,21 @@ La plateforme exporte une ligne par commande (`site_commandes.csv`) et une ligne
 | `created_at` | date et heure | `2025-03-04 14:22:05` (sans fuseau) jusqu'au 14 septembre, `2025-09-16T14:22:05Z` (en UTC) ensuite |
 | `status` | statut | `paid`, `PAID`, `Paid`, `cancelled` |
 | `customer_email`, `customer_name` | client | en majuscules, avec espaces, ou `test@example.com` |
-| `total`, `currency` | montant et devise | texte (`34,92 €`, `195.40`, `1 245,00`), **en centimes** depuis le 15 septembre ; `EUR`, `eur`, `€` |
+| `total`, `currency` | montant et devise | texte (`34,92 $`, `195.40`, `1 245,00`), **en centimes** depuis le 15 septembre ; `USD`, `usd`, `$` |
 | `promo_code`, `shipping_mode` | code promotionnel, livraison | vides pour « aucun » |
 | (lignes) `sku`, `qty`, `unit_price`, `discount_pct` | article, quantité, prix, remise | le `sku` s'écrit `P043` : le code produit de la boutique, sans le zéro de gauche |
 
 ```python hide-code
 print("commandes (lignes d'export) :", len(site), "| références distinctes :", site["order_ref"].nunique(), "| lignes d'articles :", len(site_l))
 print("statuts :", site["status"].value_counts().to_dict(), "| devises :", site["currency"].value_counts().to_dict())
-form = site["total"].map(lambda x: "euro" if "€" in x else ("espace" if " " in x else ("point" if "." in x else ("virgule" if "," in x else "entier"))))
+form = site["total"].map(lambda x: "dollar" if "$" in x else ("espace" if " " in x else ("point" if "." in x else ("virgule" if "," in x else "entier"))))
 print("présentations du total :", form.value_counts().to_dict(), "| promo absente :", f"{site['promo_code'].isna().mean():.1%}")
 ```
 <!--sortie-->
 ```text
 commandes (lignes d'export) : 6259 | références distinctes : 6138 | lignes d'articles : 13928
-statuts : {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186} | devises : {'EUR': 4987, 'eur': 643, '€': 629}
-présentations du total : {'entier': 2494, 'point': 1510, 'euro': 1476, 'virgule': 779} | promo absente : 84.2%
+statuts : {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186} | devises : {'USD': 4987, 'usd': 643, '$': 629}
+présentations du total : {'entier': 2494, 'point': 1510, 'dollar': 1476, 'virgule': 779} | promo absente : 84.2%
 ```
 
 ### Les exports de caisse : douze fichiers, trois réglages
@@ -265,7 +265,7 @@ make pdf                          # reconstruit le livre et le cahier en PDF
 
 ## Conventions du volume
 
-- **Monnaie, villes, canaux** : montants en **€** ; villes « Ville A » à « Ville T » ; canaux `Boutique`, `Site`, `Réseaux`.
+- **Monnaie, villes, canaux** : montants en **\$** ; villes « Ville A » à « Ville T » ; canaux `Boutique`, `Site`, `Réseaux`.
 - **Personnes** : tous les noms sont **inventés** ; les adresses de messagerie utilisent des domaines réservés aux exemples (`exemple.org`, `courrier.test`, `mail.example`).
 - **Nombres** : à la française dans le texte (espace pour les milliers, virgule décimale), à l'anglaise dans les sorties de programme.
 - **Dates** : `aaaa-mm-jj` dans les programmes ; les formats `jj/mm/aaaa` ou `mm/jj/aaaa` sont ceux des fichiers reçus.

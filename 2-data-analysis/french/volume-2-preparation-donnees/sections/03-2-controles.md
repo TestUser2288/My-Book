@@ -121,9 +121,9 @@ NUM n_cross_fp 0
 NUM seuil_plage 109.32
 ```
 
-La règle de plage, qui ne regarde que le montant, signale 403 lignes au-dessus de 109,32 € mais n'en trouve que 52 vraies ; les 351 autres sont de grosses commandes parfaitement légitimes. La règle de dépendance en signale 85, **toutes** vraies (85), avec 0 fausse alerte. Elle repère même les montants **négatifs** et **nuls**, que la règle statistique, tournée vers le haut, ne voit pas.
+La règle de plage, qui ne regarde que le montant, signale 403 lignes au-dessus de 109,32 \$ mais n'en trouve que 52 vraies ; les 351 autres sont de grosses commandes parfaitement légitimes. La règle de dépendance en signale 85, **toutes** vraies (85), avec 0 fausse alerte. Elle repère même les montants **négatifs** et **nuls**, que la règle statistique, tournée vers le haut, ne voit pas.
 
-> 💡 **Intuition.** Une valeur n'est pas aberrante seule : elle l'est **par rapport à autre chose**. Un montant de 400 € est banal pour dix chaises et absurde pour un stylo à 2 €. Les contrôles les plus précis comparent **des colonnes entre elles** (montant et prix, date de commande et date de livraison, ville et code postal).
+> 💡 **Intuition.** Une valeur n'est pas aberrante seule : elle l'est **par rapport à autre chose**. Un montant de 400 \$ est banal pour dix chaises et absurde pour un stylo à 2 \$. Les contrôles les plus précis comparent **des colonnes entre elles** (montant et prix, date de commande et date de livraison, ville et code postal).
 
 ### 3.2.4 Les contrôles d'unicité et de comptage : totaux de contrôle
 
@@ -236,11 +236,11 @@ NUM n_futur 0
 NUM n_site_ref_dup 121
 ```
 
-Le 15/09/2025, le rapport est de 147 : le montant médian des commandes passe d'une centaine d'euros à plus d'une dizaine de milliers. Aucune ligne, prise seule, n'est invalide ; c'est la **série** qui casse.
+Le 15/09/2025, le rapport est de 147 : le montant médian des commandes passe d'une centaine de dollars à plus d'une dizaine de milliers. Aucune ligne, prise seule, n'est invalide ; c'est la **série** qui casse.
 
-![Montant médian des commandes du site par mois, lu sans précaution (échelle logarithmique). Il vaut environ 80 € de janvier à août, puis des milliers à partir de septembre : la plateforme exporte ses montants en centimes depuis le 15 septembre.](figures/ch03-rupture-site.png)
+![Montant médian des commandes du site par mois, lu sans précaution (échelle logarithmique). Il vaut environ 80 \$ de janvier à août, puis des milliers à partir de septembre : la plateforme exporte ses montants en centimes depuis le 15 septembre.](figures/ch03-rupture-site.png)
 
-La médiane mensuelle vaut 85,7 € en août et 8396,0 € en octobre, soit 98 fois plus. Une analyste qui n'aurait fait que sommer les montants du site aurait annoncé un chiffre d'affaires de quarante fois la réalité (3.3.3). Le contrôle temporel coûte cinq lignes et épargne cette erreur.
+La médiane mensuelle vaut 85,7 \$ en août et 8396,0 \$ en octobre, soit 98 fois plus. Une analyste qui n'aurait fait que sommer les montants du site aurait annoncé un chiffre d'affaires de quarante fois la réalité (3.3.3). Le contrôle temporel coûte cinq lignes et épargne cette erreur.
 
 > ⚠️ **Piège : le contrôle ligne à ligne est aveugle aux ruptures.** Les contrôles de forme, de plage et d'unicité jugent chaque ligne isolément. Pour voir une rupture, il faut comparer des **périodes** : un niveau, une moyenne, une répartition de valeurs. La règle générale est de vérifier chaque colonne quantitative **dans le temps**, avant de l'agréger.
 

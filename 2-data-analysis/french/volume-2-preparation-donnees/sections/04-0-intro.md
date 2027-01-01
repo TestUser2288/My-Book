@@ -15,7 +15,7 @@ lig = O.charger("lignes_commande")
 x = lig.merge(cmd, on="id_commande")
 ```
 
-La gérante vous arrête devant la machine à café, un dossier à la main. « Ma collègue de la comptabilité a repris ton analyse du quatrième trimestre pour le bilan. **Elle ne retrouve pas ton chiffre.** Tu m'avais dit 211 434 € pour le Site, elle m'en annonce un autre. Qu'est-ce qui manque ? »
+La gérante vous arrête devant la machine à café, un dossier à la main. « Ma collègue de la comptabilité a repris ton analyse du quatrième trimestre pour le bilan. **Elle ne retrouve pas ton chiffre.** Tu m'avais dit 211 434 \$ pour le Site, elle m'en annonce un autre. Qu'est-ce qui manque ? »
 
 Vous reprenez la question avec calme, parce que vous savez qu'il y a deux réponses possibles. Ou bien l'un de vous deux s'est trompé, ou bien — c'est le cas le plus fréquent — **vous avez tous deux raison**, mais vous ne parlez pas du même chiffre. Faisons l'expérience sur les données de la boutique : quatre calculs honnêtes du « chiffre d'affaires du quatrième trimestre pour le canal Site », qui ne diffèrent que par un choix que personne n'a écrit.
 
@@ -28,17 +28,17 @@ variantes = {
     "extraction arrêtée au 15/12": site_t4[site_t4["date_commande"] <= "2025-12-15"]["montant"].sum(),
 }
 for nom, v in variantes.items():
-    print(f"{O.eur(v):>14}  {nom}")
+    print(f"{O.usd(v):>14}  {nom}")
 ```
 <!--sortie-->
 ```text
-  211 433,79 €  TTC, remises déduites, jusqu'au 31/12
-  176 194,83 €  hors taxe (TVA fictive de 20 %)
-  214 992,95 €  avant remises
-  166 108,12 €  extraction arrêtée au 15/12
+  211 433,79 $  TTC, remises déduites, jusqu'au 31/12
+  176 194,83 $  hors taxe (TVA fictive de 20 %)
+  214 992,95 $  avant remises
+  166 108,12 $  extraction arrêtée au 15/12
 ```
 
-Quatre chiffres, tous **exacts**, séparés de près de 49 000 € entre le plus bas et le plus haut : la **taxe**, les **remises**, la **date** de l'extraction. Aucune erreur de calcul là-dedans ; ce qui manque, c'est la **phrase** qui dit lequel on a calculé. Voici ce que votre collègue aurait voulu trouver à côté du chiffre.
+Quatre chiffres, tous **exacts**, séparés de près de 49 000 \$ entre le plus bas et le plus haut : la **taxe**, les **remises**, la **date** de l'extraction. Aucune erreur de calcul là-dedans ; ce qui manque, c'est la **phrase** qui dit lequel on a calculé. Voici ce que votre collègue aurait voulu trouver à côté du chiffre.
 
 ```python hide
 F4.manque()
@@ -48,7 +48,7 @@ F4.manque()
 figure : ch04-ce-qui-manque.png
 ```
 
-![Le chiffre de 211 434 € et les six questions que se pose quelqu'un qui doit le refaire : de quelle source, extraite quand, TTC ou HT, quelles lignes écartées, quelle définition du trimestre, avec quelle version du code.](figures/ch04-ce-qui-manque.png)
+![Le chiffre de 211 434 \$ et les six questions que se pose quelqu'un qui doit le refaire : de quelle source, extraite quand, TTC ou HT, quelles lignes écartées, quelle définition du trimestre, avec quelle version du code.](figures/ch04-ce-qui-manque.png)
 
 Ce chapitre vous apprend à répondre à ces six questions **avant** qu'on vous les pose : en **documentant** ce que l'on a reçu (les jeux de données), ce que l'on en a fait (les transformations), ce que veulent dire les colonnes (le dictionnaire) et, pour aller plus loin, **d'où vient chaque chiffre** (le lignage).
 

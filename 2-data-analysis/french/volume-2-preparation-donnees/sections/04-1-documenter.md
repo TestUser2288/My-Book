@@ -246,7 +246,7 @@ Terminons par un portrait-robot. Une documentation est bonne quand elle est **co
 |---|---|---|
 | « Données nettoyées. » | « 7 140 lignes lues, 140 lignes de test et 677 doublons d'e-mail retirés, 6 323 lignes finales. » | des effectifs vérifiables |
 | « Export du CRM. » | « Export du CRM du 31/12/2025, tous clients saisis depuis 2018, v1, empreinte `dc4918622cc0`. » | une date, un périmètre, une version |
-| « Les montants sont en euros. » | « `total` : euros jusqu'au 14/09/2025, **centimes** à partir du 15/09 (changement du site). » | l'unité et sa limite |
+| « Les montants sont en dollars. » | « `total` : dollars jusqu'au 14/09/2025, **centimes** à partir du 15/09 (changement du site). » | l'unité et sa limite |
 | « Voir le notebook. » | « `python run.py` refait tout depuis `entree/` ; résultat attendu : empreinte `a4c09a3fa175`. » | une commande et un résultat attendu |
 | « Ancien dictionnaire, peut-être encore valable. » | « Dictionnaire v3, vérifié automatiquement contre le fichier le 05/01/2026. » | un contrôle daté |
 

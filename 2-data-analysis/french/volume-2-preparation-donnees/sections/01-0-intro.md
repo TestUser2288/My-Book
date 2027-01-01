@@ -12,14 +12,14 @@ site_brut = pd.read_csv(os.path.join(D, "site_commandes.csv"), dtype=str)
 site_total_brut = site_brut["total"].map(C.nombre).sum()
 base = pd.read_csv(os.path.join(D, "lignes_commande.csv")).merge(pd.read_csv(os.path.join(D, "commandes.csv"))[["id_commande", "canal", "date_commande"]], on="id_commande")
 ca_site_2025 = base[(base["canal"] == "Site") & (base["date_commande"] >= "2025-01-01")]["montant"].sum()
-print(f"somme brute des totaux du site : {site_total_brut:,.0f} € ; chiffre d'affaires du site en 2025 dans la base : {ca_site_2025:,.0f} €")
+print(f"somme brute des totaux du site : {site_total_brut:,.0f} $ ; chiffre d'affaires du site en 2025 dans la base : {ca_site_2025:,.0f} $")
 ```
 <!--sortie-->
 ```text
-somme brute des totaux du site : 25,012,599 € ; chiffre d'affaires du site en 2025 dans la base : 617,715 €
+somme brute des totaux du site : 25,012,599 $ ; chiffre d'affaires du site en 2025 dans la base : 617,715 $
 ```
 
-La gérante vous attend avec trois dossiers sous le bras. « Dans le fichier clients, **le revenu manque pour 17 % des personnes** : je les supprime, ou je mets la moyenne à la place ? Dans l'export du site, la somme des commandes de l'année donne **plus de 25 millions d'euros**, alors que le site n'en vend pas un million. Et le logiciel de caisse m'envoie douze fichiers par an qui ne se lisent pas tous de la même façon. Peux-tu me dire ce que je peux croire ? »
+La gérante vous attend avec trois dossiers sous le bras. « Dans le fichier clients, **le revenu manque pour 17 % des personnes** : je les supprime, ou je mets la moyenne à la place ? Dans l'export du site, la somme des commandes de l'année donne **plus de 25 millions de dollars**, alors que le site n'en vend pas un million. Et le logiciel de caisse m'envoie douze fichiers par an qui ne se lisent pas tous de la même façon. Peux-tu me dire ce que je peux croire ? »
 
 Ces trois questions sont le **nettoyage des données** : transformer des fichiers tels que la vie les produit (saisis à la main, exportés par des logiciels qui changent de version, fusionnés sans précaution) en un tableau sur lequel on peut calculer sans se tromper. Les chiffres ci-dessus donnent une idée de l'enjeu : une somme **quarante fois trop grande** n'a rien de subtil, mais d'autres erreurs sont discrètes (un doublon sur quarante, un revenu absent plus souvent chez les jeunes) et faussent un résultat de quelques pour cent **sans que rien ne le signale**.
 

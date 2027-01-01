@@ -48,17 +48,17 @@ minutes_site       float64          0     0.0         533     0.2      86.4
 ```python
 saisis = pd.read_csv(os.path.join(D, "montants_saisis.csv"))
 print("montants nuls :", int((saisis["montant"] == 0).sum()), "| négatifs :", int((saisis["montant"] < 0).sum()), "| égaux à 9999 :", int((saisis["montant"] == 9999).sum()))
-print("montants au-dessus de 1 000 € :", int((saisis["montant"] > 1000).sum()))
+print("montants au-dessus de 1 000 $ :", int((saisis["montant"] > 1000).sum()))
 ```
 <!--sortie-->
 ```text
 montants nuls : 10 | négatifs : 22 | égaux à 9999 : 9
-montants au-dessus de 1 000 € : 28
+montants au-dessus de 1 000 $ : 28
 ```
 
-**Lecture.** Les zéros, les négatifs et les « 9999 » ne sont pas des montants plausibles pour une boutique dont la ligne moyenne vaut une quarantaine d'euros : ce sont des **suspects** à examiner (section 1.2), non des manquants. On les **liste**, on ne les remplace pas encore.
+**Lecture.** Les zéros, les négatifs et les « 9999 » ne sont pas des montants plausibles pour une boutique dont la ligne moyenne vaut une quarantaine de dollars : ce sont des **suspects** à examiner (section 1.2), non des manquants. On les **liste**, on ne les remplace pas encore.
 
-**Étape 3 — Ce qui se déduit.** Les clients sans commande ont forcément dépensé 0 €.
+**Étape 3 — Ce qui se déduit.** Les clients sans commande ont forcément dépensé 0 \$.
 
 ```python
 sans_commande = profil["nb_commandes_2025"] == 0
@@ -264,7 +264,7 @@ commandes sans e-mail : 0 | statuts : ['cancelled', 'paid']
 
 ```python
 def nombre(texte):
-    return float(texte.replace("€", "").replace(" ", "").replace(",", ".").strip())
+    return float(texte.replace("$", "").replace(" ", "").replace(",", ".").strip())
 site["total_n"] = site["total"].map(nombre)
 site["dt"] = pd.to_datetime(site["created_at"].str.replace("Z", "", regex=False), format="mixed")
 quotidien = site.set_index("dt")["total_n"].resample("D").median()
@@ -297,7 +297,7 @@ premier jour où le montant médian dépasse 20 fois celui des 14 jours précéd
 rapport ce jour-là : 149.7 | rapports de plus de 20 : 7
 ```
 
-**Lecture.** La rupture est détectée **par un calcul**, et non à l'œil : le 15 septembre, le montant médian est près de 150 fois celui des quatorze jours précédents (un facteur de l'ordre de 100, bruité par la variabilité d'une médiane quotidienne), ce qui désigne le passage de l'euro au centime. Sept jours dépassent le seuil de 20 : les premiers jours après la rupture, tant que la médiane glissante est encore dominée par les anciens montants en euros.
+**Lecture.** La rupture est détectée **par un calcul**, et non à l'œil : le 15 septembre, le montant médian est près de 150 fois celui des quatorze jours précédents (un facteur de l'ordre de 100, bruité par la variabilité d'une médiane quotidienne), ce qui désigne le passage de le dollar au centime. Sept jours dépassent le seuil de 20 : les premiers jours après la rupture, tant que la médiane glissante est encore dominée par les anciens montants en dollars.
 
 **Étape 3 — Corriger et vérifier.**
 
@@ -305,11 +305,11 @@ rapport ce jour-là : 149.7 | rapports de plus de 20 : 7
 site["total_corrige"] = np.where(site["dt"] >= jour_rupture, site["total_n"] / 100, site["total_n"])
 verite_site = pd.read_csv(os.path.join(D, "verite_site.csv")).drop_duplicates("order_ref")
 x = site.merge(verite_site[verite_site["defaut"] != "test"], on="order_ref")
-print("écart maximal avec la vérité :", round((x["total_corrige"] - x["total_vrai"]).abs().max(), 4), "€ sur", len(x), "commandes")
+print("écart maximal avec la vérité :", round((x["total_corrige"] - x["total_vrai"]).abs().max(), 4), "$ sur", len(x), "commandes")
 ```
 <!--sortie-->
 ```text
-écart maximal avec la vérité : 0.0 € sur 6199 commandes
+écart maximal avec la vérité : 0.0 $ sur 6199 commandes
 ```
 
 **Étape 4 — Le chiffre d'affaires mensuel du site, avant et après.**
@@ -338,7 +338,7 @@ mois
 2025-12  8749607          87496
 ```
 
-**À vous.** Que se passe-t-il si l'on corrige « à l'œil », en divisant par cent toutes les valeurs supérieures à 1 000 € ? (exercice 1.8)
+**À vous.** Que se passe-t-il si l'on corrige « à l'œil », en divisant par cent toutes les valeurs supérieures à 1 000 \$ ? (exercice 1.8)
 
 ### Application 1.6 — Lire les douze fichiers de caisse et les réconcilier (sections 1.3.3 et 1.4.6)
 
@@ -528,11 +528,11 @@ for meca, masque in masques.items():
     for nom, imp in imputer(masque).items():
         complet = rev.where(~masque, imp)
         lignes.append((meca, nom, round(complet.mean() - rev.mean()), round(np.sqrt(((imp[masque] - rev[masque]) ** 2).mean()))))
-print(pd.DataFrame(lignes, columns=["mécanisme", "méthode", "biais_moyenne_€", "erreur_typique_€"]).to_string(index=False))
+print(pd.DataFrame(lignes, columns=["mécanisme", "méthode", "biais_moyenne_$", "erreur_typique_$"]).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-mécanisme         méthode  biais_moyenne_€  erreur_typique_€
+mécanisme         méthode  biais_moyenne_$  erreur_typique_$
      MCAR         moyenne                4             11397
      MCAR moyenne par âge               28             10843
      MCAR      régression               48             10839
@@ -585,7 +585,7 @@ Sur le CRM (sans les lignes de test), regroupez les lignes par e-mail normalisé
 
 ### Exercice 1.8 ⭐⭐ — Corriger « à l'œil » (section 1.4.2)
 
-Dans l'export du site, corrigez le changement d'unité en divisant par 100 **toutes** les valeurs supérieures à 1 000 € (et rien d'autre). Comparez le résultat à la vérité : combien de commandes sont mal corrigées, dans quel sens ? Pourquoi une correction **datée** est-elle meilleure ?
+Dans l'export du site, corrigez le changement d'unité en divisant par 100 **toutes** les valeurs supérieures à 1 000 \$ (et rien d'autre). Comparez le résultat à la vérité : combien de commandes sont mal corrigées, dans quel sens ? Pourquoi une correction **datée** est-elle meilleure ?
 
 ### Exercice 1.9 ⭐⭐⭐ — Un treizième fichier (section 1.4.6)
 
@@ -693,17 +693,17 @@ print(f"vérité : moyenne {dep.mean():.1f}, écart-type {dep.std():.1f}")
 for q in (0.95, 0.99, 0.999):
     plafond = dep.quantile(q)
     coupe = (dep - dep.clip(upper=plafond)).sum() / dep.sum()
-    print(f"plafond au centile {q * 100:g} ({plafond:7.1f} €) : moyenne {dep.clip(upper=plafond).mean():6.1f} | écart-type {dep.clip(upper=plafond).std():6.1f} | part du CA coupée {coupe * 100:4.1f} %")
+    print(f"plafond au centile {q * 100:g} ({plafond:7.1f} $) : moyenne {dep.clip(upper=plafond).mean():6.1f} | écart-type {dep.clip(upper=plafond).std():6.1f} | part du CA coupée {coupe * 100:4.1f} %")
 ```
 <!--sortie-->
 ```text
 vérité : moyenne 220.8, écart-type 318.0
-plafond au centile 95 (  842.9 €) : moyenne  202.0 | écart-type  252.1 | part du CA coupée  8.5 %
-plafond au centile 99 ( 1452.0 €) : moyenne  217.3 | écart-type  300.0 | part du CA coupée  1.6 %
-plafond au centile 99.9 ( 2230.8 €) : moyenne  220.3 | écart-type  314.4 | part du CA coupée  0.2 %
+plafond au centile 95 (  842.9 $) : moyenne  202.0 | écart-type  252.1 | part du CA coupée  8.5 %
+plafond au centile 99 ( 1452.0 $) : moyenne  217.3 | écart-type  300.0 | part du CA coupée  1.6 %
+plafond au centile 99.9 ( 2230.8 $) : moyenne  220.3 | écart-type  314.4 | part du CA coupée  0.2 %
 ```
 
-Plus le plafond est bas, plus la moyenne et surtout l'écart-type diminuent, et plus la part du chiffre d'affaires « coupée » augmente : plafonner au 95ᵉ centile (843 €) retire 8,5 % du chiffre d'affaires et ramène l'écart-type de 318 € à 252 €, plafonner au 99ᵉ (1 452 €) en retire 1,6 %, plafonner au 99,9ᵉ seulement 0,2 %. Le plafond est un **curseur** entre « une moyenne stable » et « la vérité des gros clients » : on le choisit en fonction de la question (une moyenne de pilotage tolère le plafond, un calcul de chiffre d'affaires non).
+Plus le plafond est bas, plus la moyenne et surtout l'écart-type diminuent, et plus la part du chiffre d'affaires « coupée » augmente : plafonner au 95ᵉ centile (843 \$) retire 8,5 % du chiffre d'affaires et ramène l'écart-type de 318 \$ à 252 \$, plafonner au 99ᵉ (1 452 \$) en retire 1,6 %, plafonner au 99,9ᵉ seulement 0,2 %. Le plafond est un **curseur** entre « une moyenne stable » et « la vérité des gros clients » : on le choisit en fonction de la question (une moyenne de pilotage tolère le plafond, un calcul de chiffre d'affaires non).
 
 ### Corrigé 1.6
 
@@ -717,7 +717,7 @@ doublons exacts : 1 | sur (ticket, article) : 2
 [0, 1, 4, 5] | keep=False marque toutes les copies, première comprise
 ```
 
-Il y a **1 doublon exact** (la ligne T1, Vase, 1, 20 € répétée). Sur `(ticket, article)` seulement, il y en a **2** : T1/Vase, mais aussi T3/Bol (la quantité diffère : 1 et 2). Ce n'est **pas** un doublon, mais deux lignes d'un même ticket pour un même article (deux achats, ou une erreur de saisie) : la clé était trop **large**. `keep=False` marque **toutes** les copies, première comprise, ce qui sert à les afficher et à les examiner (alors que `keep="first"` ne marque que les suivantes).
+Il y a **1 doublon exact** (la ligne T1, Vase, 1, 20 \$ répétée). Sur `(ticket, article)` seulement, il y en a **2** : T1/Vase, mais aussi T3/Bol (la quantité diffère : 1 et 2). Ce n'est **pas** un doublon, mais deux lignes d'un même ticket pour un même article (deux achats, ou une erreur de saisie) : la clé était trop **large**. `keep=False` marque **toutes** les copies, première comprise, ce qui sert à les afficher et à les examiner (alors que `keep="first"` ne marque que les suivantes).
 
 ### Corrigé 1.7
 
@@ -757,7 +757,7 @@ commandes mal corrigées : 49 sur 6199 | trop petites : 0 | trop grandes : 49
 total en centimes le plus bas parmi les commandes mal corrigées : 239 | plus haut : 917 | date minimale : 2025-09-17
 ```
 
-La correction « à l'œil » rate 49 commandes, **toutes cent fois trop grandes** : ce sont des commandes **postérieures au 15 septembre** dont le total, **en centimes**, est inférieur à 1 000 (donc moins de 10 €) : le seuil sur la valeur ne les divise pas. Elles sont peu nombreuses parce que les petites commandes sont rares, mais elles faussent la moyenne et surtout les valeurs extrêmes. Le seuil confond **le niveau d'une valeur** et **son unité**. La correction **datée** s'appuie sur la seule information fiable : la date où le système a changé, que l'on a détectée (application 1.5) et vérifiée.
+La correction « à l'œil » rate 49 commandes, **toutes cent fois trop grandes** : ce sont des commandes **postérieures au 15 septembre** dont le total, **en centimes**, est inférieur à 1 000 (donc moins de 10 \$) : le seuil sur la valeur ne les divise pas. Elles sont peu nombreuses parce que les petites commandes sont rares, mais elles faussent la moyenne et surtout les valeurs extrêmes. Le seuil confond **le niveau d'une valeur** et **son unité**. La correction **datée** s'appuie sur la seule information fiable : la date où le système a changé, que l'on a détectée (application 1.5) et vérifiée.
 
 ### Corrigé 1.9
 
@@ -798,7 +798,7 @@ utf-8, séparateur '\t' | lignes : 2 | somme lue : 52.36 | total affiché : 52.3
 l'ancienne fonction sur le même fichier : ValueError
 ```
 
-Deux changements suffisent : le séparateur est choisi par **le caractère le plus fréquent** dans l'en-tête (parmi trois candidats), et le format de date est **déduit de la forme** de la première date. La somme lue (52,36 €) retrouve le total affiché. La généralisation a un coût : chaque nouvelle variante de format demande de reprendre la fonction. Raison de plus pour obtenir de l'équipe qui produit l'export un **format stable et documenté** (CSV en UTF-8, point-virgule, dates ISO).
+Deux changements suffisent : le séparateur est choisi par **le caractère le plus fréquent** dans l'en-tête (parmi trois candidats), et le format de date est **déduit de la forme** de la première date. La somme lue (52,36 \$) retrouve le total affiché. La généralisation a un coût : chaque nouvelle variante de format demande de reprendre la fonction. Raison de plus pour obtenir de l'équipe qui produit l'export un **format stable et documenté** (CSV en UTF-8, point-virgule, dates ISO).
 
 ### Corrigé 1.10
 
@@ -840,7 +840,7 @@ median par groupe : erreur typique    10352 | biais de la moyenne   -320 | écar
 mean   par groupe : erreur typique    10180 | biais de la moyenne    -24 | écart-type    10365
 ```
 
-La **moyenne** de groupe fait légèrement mieux ici : erreur individuelle de 10 180 € contre 10 352 €, et surtout **biais de la moyenne de −24 € contre −320 €**. La raison est simple : la distribution des revenus est asymétrique (la médiane d'un groupe est inférieure à sa moyenne), donc imputer la médiane **tire la moyenne vers le bas**. La différence d'erreur individuelle est faible parce que **le groupe explique peu le revenu** : peu importe la valeur centrale, l'incertitude individuelle domine. On choisit la médiane si l'on veut être robuste aux extrêmes, la moyenne si l'on veut **préserver la moyenne**.
+La **moyenne** de groupe fait légèrement mieux ici : erreur individuelle de 10 180 \$ contre 10 352 \$, et surtout **biais de la moyenne de −24 \$ contre −320 \$**. La raison est simple : la distribution des revenus est asymétrique (la médiane d'un groupe est inférieure à sa moyenne), donc imputer la médiane **tire la moyenne vers le bas**. La différence d'erreur individuelle est faible parce que **le groupe explique peu le revenu** : peu importe la valeur centrale, l'incertitude individuelle domine. On choisit la médiane si l'on veut être robuste aux extrêmes, la moyenne si l'on veut **préserver la moyenne**.
 
 ### Corrigé 1.12
 

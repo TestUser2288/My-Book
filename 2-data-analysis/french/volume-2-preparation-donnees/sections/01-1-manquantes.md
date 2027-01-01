@@ -64,7 +64,7 @@ C.fig_manquants(profil, "figures/ch01-manquants.png")
 Toutes les cases vides ne se ressemblent pas, et toutes les valeurs « bizarres » ne sont pas des trous. Trois situations se confondent facilement.
 
 - **Une vraie absence** : on ne connaît pas la valeur (le revenu d'un client qui ne l'a pas donné).
-- **Un zéro** : on connaît la valeur, et elle vaut zéro (un client qui n'a rien acheté a dépensé 0 €, et non « une dépense inconnue »).
+- **Un zéro** : on connaît la valeur, et elle vaut zéro (un client qui n'a rien acheté a dépensé 0 \$, et non « une dépense inconnue »).
 - **Un code spécial** : un logiciel écrit `ND`, `-`, `999`, `9999` ou `-1` à la place d'un trou. Lu comme un nombre, ce code fausse tout ; lu comme du texte, il empêche le calcul.
 
 Le tableau suivant donne l'interprétation à retenir pour quelques écritures rencontrées dans les fichiers de la boutique.
@@ -77,7 +77,7 @@ Le tableau suivant donne l'interprétation à retenir pour quelques écritures r
 | `rupture` dans un stock | il n'y a plus de produit | **zéro**, pas un manquant |
 | `9999` dans un montant | valeur de remplissage du logiciel | manquant (ou erreur, section 1.2) |
 
-Le profil des clients contient justement un cas instructif. Les clients **sans commande en 2025** ont forcément dépensé 0 € : leur dépense n'est pas « inconnue », elle est **déductible**. Vérifions si le fichier le sait.
+Le profil des clients contient justement un cas instructif. Les clients **sans commande en 2025** ont forcément dépensé 0 \$ : leur dépense n'est pas « inconnue », elle est **déductible**. Vérifions si le fichier le sait.
 
 ```python
 sans_commande = profil["nb_commandes_2025"] == 0
@@ -93,7 +93,7 @@ dont dépense à 0 : 2024 | dont dépense manquante : 101
 Sur les 2 125 clients sans commande, 2 024 ont bien une dépense de 0 et **101 ont une dépense manquante** : ces 101 trous (sur 297) ne sont pas de vrais manquants, on peut les **remplir avec certitude**. Aucune imputation statistique n'égale une règle logique : avant de sortir un modèle, cherchez ce qui se **déduit**.
 
 ```python
-depense_deduite = profil["depense_2025"].where(~sans_commande, 0.0)        # 0 € pour qui n'a rien acheté
+depense_deduite = profil["depense_2025"].where(~sans_commande, 0.0)        # 0 $ pour qui n'a rien acheté
 print("dépenses encore manquantes après déduction :", int(depense_deduite.isna().sum()))
 ```
 <!--sortie-->
@@ -101,7 +101,7 @@ print("dépenses encore manquantes après déduction :", int(depense_deduite.isn
 dépenses encore manquantes après déduction : 196
 ```
 
-> ⚠️ **Piège.** Remplacer **tous** les trous par 0 est une erreur fréquente : on transforme une absence d'information en information (« ce client a dépensé 0 € »), ce qui tire les moyennes vers le bas. À l'inverse, laisser le mot `rupture` ou le code `9999` dans une colonne numérique casse la lecture. Pour chaque colonne, écrivez **ce que signifie chaque valeur spéciale** avant de la traiter.
+> ⚠️ **Piège.** Remplacer **tous** les trous par 0 est une erreur fréquente : on transforme une absence d'information en information (« ce client a dépensé 0 \$ »), ce qui tire les moyennes vers le bas. À l'inverse, laisser le mot `rupture` ou le code `9999` dans une colonne numérique casse la lecture. Pour chaque colonne, écrivez **ce que signifie chaque valeur spéciale** avant de la traiter.
 
 ### 1.1.3 Pourquoi une valeur manque : trois mécanismes
 
@@ -244,7 +244,7 @@ sans_na_rm avec_na_rm
         NA   28540.66 
 ```
 
-La moyenne de 28 540,66 € est la même que celle de pandas : le chiffre ne dépend pas de l'outil, seule la **demande explicite** (`na.rm = TRUE`) diffère.
+La moyenne de 28 540,66 \$ est la même que celle de pandas : le chiffre ne dépend pas de l'outil, seule la **demande explicite** (`na.rm = TRUE`) diffère.
 
 > 🧭 **En pratique : comment décider.** Posez dans l'ordre quatre questions. (1) *Peut-on déduire la valeur ?* (un zéro logique, une autre colonne) : alors on déduit. (2) *Combien manque-t-il, et selon quel mécanisme probable ?* Moins de 5 % au hasard : supprimer est défendable ; plus, ou dépendant d'une autre variable : évitez. (3) *Que veut-on calculer ?* Une moyenne par groupe supporte les trous ; un modèle ne les supporte pas. (4) *Peut-on le dire ?* Quel que soit le choix, **écrivez-le** : « revenu manquant pour 17,3 % des clients, ignoré dans les moyennes ».
 

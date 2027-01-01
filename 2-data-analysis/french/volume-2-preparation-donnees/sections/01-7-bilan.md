@@ -18,15 +18,15 @@ Le chapitre a mis des chiffres sur des défauts que l'on sous-estime d'ordinaire
 | Suppression des lignes incomplètes | moins de 30 ans : 16,7 % → 13,4 % ; clients très mécontents : 4,08 % → 2,81 % |
 | Valeurs aberrantes | 85 lignes fausses sur 6 000 (1,4 %) gonflent le total de **75 %** |
 | Détection par la statistique | écart interquartile : précision 14,8 % ; score z : rappel 28,2 % ; règle métier : 100 % et 100 % |
-| Doublons du site, tests, annulées | chiffre d'affaires de janvier à août surestimé de 5,2 % (358 030 € contre 340 260 €) |
-| Doublons de caisse | 67 lignes en trop ; sans référence on en retirerait 163 et 4 450 € de vraies ventes |
+| Doublons du site, tests, annulées | chiffre d'affaires de janvier à août surestimé de 5,2 % (358 030 \$ contre 340 260 \$) |
+| Doublons de caisse | 67 lignes en trop ; sans référence on en retirerait 163 et 4 450 \$ de vraies ventes |
 | Doublons approchés du CRM | l'e-mail normalisé en retrouve 674 sur 1 000, avec 3 fausses alertes |
-| Changement d'unité (centimes) | somme brute du site : 25,0 M€ ; chiffre d'affaires propre : 600 164 € (identique à la vérité) |
+| Changement d'unité (centimes) | somme brute du site : 25,0 M\$ ; chiffre d'affaires propre : 600 164 \$ (identique à la vérité) |
 | Dates ambiguës | 398 dates de naissance faussement lues, sans le moindre message d'erreur |
 | Catégories | 119 écritures de la ville pour 20 villes réelles |
-| Douze fichiers de caisse | écart de 13 077 € entre la somme lue et le total affiché, expliqué au centime près |
-| Imputation d'une variable peu prévisible (revenu) | erreur individuelle d'environ 10 000 € quelle que soit la méthode ; écart-type écrasé de 9 % par la moyenne |
-| Imputation d'une variable prévisible (dépense) | erreur de 107 € par régression contre 287 € par la moyenne |
+| Douze fichiers de caisse | écart de 13 077 \$ entre la somme lue et le total affiché, expliqué au centime près |
+| Imputation d'une variable peu prévisible (revenu) | erreur individuelle d'environ 10 000 \$ quelle que soit la méthode ; écart-type écrasé de 9 % par la moyenne |
+| Imputation d'une variable prévisible (dépense) | erreur de 107 \$ par régression contre 287 \$ par la moyenne |
 | Imputation d'un MNAR (satisfaction) | 2,55 % de clients très mécontents après imputation, contre 4,08 % en vérité : pire que de ne rien faire |
 
 Le fil conducteur du chapitre tient en une phrase : **un nettoyage est une suite de décisions que l'on mesure, que l'on écrit et que l'on vérifie contre une source indépendante**. Compter avant et après, garder le brut intact, écrire des fonctions plutôt que des clics, et préférer la règle métier à la formule : ces habitudes rendent un nettoyage défendable, c'est-à-dire refaisable et discutable.

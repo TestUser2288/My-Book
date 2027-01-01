@@ -65,38 +65,38 @@ doublons exacts (toutes colonnes sauf l'identifiant, hors lignes de test) : 0
 
 La réponse « 7 140 clients » est **fausse**, et compter les adresses de messagerie différentes (6 353) ne la corrige pas : une même personne apparaît parfois **deux ou trois fois**, avec son nom en majuscules, sans accents, avec une faute de frappe, son prénom réduit à une initiale, ou son nom et son prénom inversés ; son e-mail est tantôt présent, tantôt en majuscules, tantôt absent. S'y ajoutent des **lignes de test** laissées par l'équipe du site. La vérité (que nous avons programmée et que nous n'ouvrirons qu'à la fin des études, comme le fait un correcteur) est de **6 000 clients réels** : le fichier compte donc 19 % de lignes en trop. Et aucune des lignes en double n'est **identique** à l'originale : une recherche de doublons exacts n'en trouve aucun parmi les lignes réelles. Il faudra un travail plus fin, celui du chapitre 1 (section 1.3) puis du chapitre 2 (section 2.5).
 
-### Combien le Site a-t-il vendu ? L'export répond 25 millions d'euros
+### Combien le Site a-t-il vendu ? L'export répond 25 millions de dollars
 
-L'export de la plateforme web contient une ligne par commande, avec un montant total écrit en texte (`« 34,92 € »`, `« 195.40 »`, `« 1 245,00 »`). On le convertit en nombre et on additionne.
+L'export de la plateforme web contient une ligne par commande, avec un montant total écrit en texte (`« 34,92 $ »`, `« 195.40 »`, `« 1 245,00 »`). On le convertit en nombre et on additionne.
 
 ```python
 site = pd.read_csv("donnees/site_commandes.csv", dtype=str)
-site["montant"] = (site["total"].str.replace("€", "").str.replace(" ", "").str.replace(",", ".")).astype(float)
-print(len(site), "commandes ;", round(site["montant"].sum(), 2), "€")
+site["montant"] = (site["total"].str.replace("$", "").str.replace(" ", "").str.replace(",", ".")).astype(float)
+print(len(site), "commandes ;", round(site["montant"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
-6259 commandes ; 25012599.35 €
+6259 commandes ; 25012599.35 $
 ```
 
-Voilà **25 millions d'euros** de chiffre d'affaires pour le Site en 2025. Or toute l'enseigne, tous canaux confondus, a réalisé environ 1,3 million d'euros cette année-là. Le chiffre est absurde, et c'est heureux : une erreur qui saute aux yeux se corrige. Pour la comprendre, regardons le total mensuel.
+Voilà **25 millions de dollars** de chiffre d'affaires pour le Site en 2025. Or toute l'enseigne, tous canaux confondus, a réalisé environ 1,3 million de dollars cette année-là. Le chiffre est absurde, et c'est heureux : une erreur qui saute aux yeux se corrige. Pour la comprendre, regardons le total mensuel.
 
 ```python hide-code
 site["date"] = pd.to_datetime(site["created_at"].str.replace("T", " ").str.replace("Z", ""))
 site["mois"] = site["date"].dt.month
 brut_mois = site.groupby("mois")["montant"].sum()
-print("avant le 15 septembre : médiane d'une commande", float(site.loc[site["date"] < "2025-09-15", "montant"].median()), "€ | après :", float(site.loc[site["date"] >= "2025-09-15", "montant"].median()))
-print("CA brut par mois (k€) :", (brut_mois / 1000).round(0).astype(int).to_dict())
+print("avant le 15 septembre : médiane d'une commande", float(site.loc[site["date"] < "2025-09-15", "montant"].median()), "$ | après :", float(site.loc[site["date"] >= "2025-09-15", "montant"].median()))
+print("CA brut par mois (k$) :", (brut_mois / 1000).round(0).astype(int).to_dict())
 print("lignes d'export à partir du 15 septembre :", int((site["date"] >= "2025-09-15").sum()), "sur", len(site))
 ```
 <!--sortie-->
 ```text
-avant le 15 septembre : médiane d'une commande 82.93 € | après : 7808.0
-CA brut par mois (k€) : {1: 42, 2: 35, 3: 43, 4: 44, 5: 49, 6: 51, 7: 55, 8: 38, 9: 3138, 10: 5781, 11: 6581, 12: 9156}
+avant le 15 septembre : médiane d'une commande 82.93 $ | après : 7808.0
+CA brut par mois (k$) : {1: 42, 2: 35, 3: 43, 4: 44, 5: 49, 6: 51, 7: 55, 8: 38, 9: 3138, 10: 5781, 11: 6581, 12: 9156}
 lignes d'export à partir du 15 septembre : 2518 sur 6259
 ```
 
-À partir du **15 septembre**, la plateforme exprime le total **en centimes** (le fichier ne le dit pas et personne ne l'a annoncé) : une commande de 78 € devient `7800`. Avant cette date, la médiane d'une commande est de 82,93 € ; après, elle est de 7 808, soit près de cent fois plus. En divisant par cent les montants postérieurs au 15 septembre, on retrouve des ordres de grandeur sensés, mais l'histoire n'est pas finie : le fichier contient aussi des **commandes de test**, des **commandes en double** (l'export a été relancé après une panne) et des commandes **annulées**. Rien de tout cela ne ressemble à un défaut d'ordre technique : ce sont des décisions à prendre.
+À partir du **15 septembre**, la plateforme exprime le total **en centimes** (le fichier ne le dit pas et personne ne l'a annoncé) : une commande de 78 \$ devient `7800`. Avant cette date, la médiane d'une commande est de 82,93 \$ ; après, elle est de 7 808, soit près de cent fois plus. En divisant par cent les montants postérieurs au 15 septembre, on retrouve des ordres de grandeur sensés, mais l'histoire n'est pas finie : le fichier contient aussi des **commandes de test**, des **commandes en double** (l'export a été relancé après une panne) et des commandes **annulées**. Rien de tout cela ne ressemble à un défaut d'ordre technique : ce sont des décisions à prendre.
 
 ```python hide
 site["montant_corrige"] = np.where(site["date"] >= "2025-09-15", site["montant"] / 100, site["montant"])
@@ -106,25 +106,25 @@ n_dup = int(site["order_ref"].duplicated().sum())
 annulees = propre[propre["status"] == "cancelled"]
 print("lignes :", len(site), "| tests :", n_test, "| doublons d'export :", n_dup, "| commandes :", len(propre))
 print("CA après conversion et nettoyage :", round(float(propre["montant_corrige"].sum()), 2))
-print("annulées :", len(annulees), "pour", round(float(annulees["montant_corrige"].sum()), 2), "€ | hors annulées :", round(float(propre.loc[propre["status"] != "cancelled", "montant_corrige"].sum()), 2))
+print("annulées :", len(annulees), "pour", round(float(annulees["montant_corrige"].sum()), 2), "$ | hors annulées :", round(float(propre.loc[propre["status"] != "cancelled", "montant_corrige"].sum()), 2))
 vrai = lire("commandes.csv").merge(lire("lignes_commande.csv").groupby("id_commande")["montant"].sum().reset_index(), on="id_commande")
 vrai25 = vrai[(vrai["canal"] == "Site") & (vrai["date_commande"] >= "2025-01-01")]
-print("vérité (base du volume I) :", len(vrai25), "commandes,", round(float(vrai25["montant"].sum()), 2), "€")
+print("vérité (base du volume I) :", len(vrai25), "commandes,", round(float(vrai25["montant"].sum()), 2), "$")
 mois_net = propre.groupby("mois")["montant_corrige"].sum()
-print("CA net par mois (k€) :", (mois_net / 1000).round(0).astype(int).to_dict())
+print("CA net par mois (k$) :", (mois_net / 1000).round(0).astype(int).to_dict())
 ```
 <!--sortie-->
 ```text
 lignes : 6259 | tests : 60 | doublons d'export : 121 | commandes : 6078
 CA après conversion et nettoyage : 617715.45
-annulées : 181 pour 17551.32 € | hors annulées : 600164.13
-vérité (base du volume I) : 6078 commandes, 617715.45 €
-CA net par mois (k€) : {1: 41, 2: 34, 3: 42, 4: 43, 5: 49, 6: 50, 7: 54, 8: 37, 9: 56, 10: 57, 11: 65, 12: 90}
+annulées : 181 pour 17551.32 $ | hors annulées : 600164.13
+vérité (base du volume I) : 6078 commandes, 617715.45 $
+CA net par mois (k$) : {1: 41, 2: 34, 3: 42, 4: 43, 5: 49, 6: 50, 7: 54, 8: 37, 9: 56, 10: 57, 11: 65, 12: 90}
 ```
 
-Après avoir converti les centimes, retiré les 60 commandes de test et les 121 lignes d'export en double, il reste **6 078 commandes** pour **617 715,45 €** : très exactement ce que contient la base du volume I pour le Site en 2025. Le chiffre est juste, et on le sait parce qu'on dispose d'une vérité ; dans la vie réelle, on n'en a pas, et c'est pourquoi nous apprendrons à **contrôler** un résultat par recoupement (chapitre 3) plutôt que par la vérité.
+Après avoir converti les centimes, retiré les 60 commandes de test et les 121 lignes d'export en double, il reste **6 078 commandes** pour **617 715,45 \$** : très exactement ce que contient la base du volume I pour le Site en 2025. Le chiffre est juste, et on le sait parce qu'on dispose d'une vérité ; dans la vie réelle, on n'en a pas, et c'est pourquoi nous apprendrons à **contrôler** un résultat par recoupement (chapitre 3) plutôt que par la vérité.
 
-Reste une décision : parmi ces 6 078 commandes, **181 sont annulées** (17 551,32 €). Faut-il les compter dans le chiffre d'affaires ? Cela dépend de la question : « ce que les clients ont commandé » (on les garde), « ce que nous avons encaissé » (on les retire : 600 164,13 €). Aucune des deux réponses n'est fausse, et **le chiffre n'a de sens qu'avec sa définition**.
+Reste une décision : parmi ces 6 078 commandes, **181 sont annulées** (17 551,32 \$). Faut-il les compter dans le chiffre d'affaires ? Cela dépend de la question : « ce que les clients ont commandé » (on les garde), « ce que nous avons encaissé » (on les retire : 600 164,13 \$). Aucune des deux réponses n'est fausse, et **le chiffre n'a de sens qu'avec sa définition**.
 
 ![Chiffre d'affaires mensuel du Site en 2025, en échelle logarithmique : la courbe brute (orange) bondit d'un facteur cent à partir de septembre à cause du changement d'unité ; la courbe corrigée (bleue) suit la saison.](figures/ch00-site-unite.png)
 
@@ -142,7 +142,7 @@ ax.plot(mois, mois_net.reindex(mois).values / 1000, color=style.BLEU, marker="o"
 ax.set_yscale("log")
 ax.axvline(8.5, color=style.MUET, lw=1, ls="--")
 ax.text(8.35, 250, "15 septembre :\nmontants en centimes", fontsize=8, color=style.MUET, ha="right")
-ax.set_xticks(mois); ax.set_xlabel("mois de 2025"); ax.set_ylabel("chiffre d'affaires (k€, échelle log)")
+ax.set_xticks(mois); ax.set_xlabel("mois de 2025"); ax.set_ylabel("chiffre d'affaires (k$, échelle log)")
 ax.legend(loc="upper left")
 style.save(fig, "ch00-site-unite.png")
 ```
@@ -228,7 +228,7 @@ Voici à quoi ressemble, pour notre exemple, un début de journal.
 
 Une dernière précaution, qui tient de l'honnêteté plus que de la technique. **Nettoyer n'est pas embellir.** On corrige ce qui est manifestement une erreur de saisie ou de format ; on **n'efface pas** une valeur parce qu'elle gêne la conclusion. Trois situations demandent de la vigilance.
 
-- **Les valeurs extrêmes.** Un montant de 9 999 € est probablement un placeholder de saisie ; une grosse commande réelle ne l'est pas. On vérifie auprès de la source avant de retirer quoi que ce soit (section 1.2).
+- **Les valeurs extrêmes.** Un montant de 9 999 \$ est probablement un placeholder de saisie ; une grosse commande réelle ne l'est pas. On vérifie auprès de la source avant de retirer quoi que ce soit (section 1.2).
 - **Les manques.** Si les clients mécontents répondent moins à l'enquête, en retirer les non-réponses rend le résultat plus flatteur que la réalité (section 1.1).
 - **Les personnes.** Fusionner deux fiches clients à tort, c'est attribuer l'historique de quelqu'un à quelqu'un d'autre ; mal anonymiser un fichier, c'est exposer des personnes (chapitre 5).
 

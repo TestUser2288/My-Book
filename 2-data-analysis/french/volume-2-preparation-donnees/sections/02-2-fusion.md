@@ -193,7 +193,7 @@ NUM ecart_min 406.43
 NUM ecart_max 2460.53
 ```
 
-Les douze fichiers, empilés, donnent 12 678 lignes de vente. Mais le tableau de contrôle est **net** : pour chaque fichier, la somme des montants lus est **inférieure** au total affiché par la caisse, d'un écart qui va de 406 € à 2 461 € selon les mois. Sur l'année, la caisse annonce 560 973,91 €, et notre table n'en contient que 547 896,42 €, soit **13 077,49 € de moins**. Une jointure ou une lecture qui « marche » sans erreur peut ainsi perdre de l'argent, et c'est la **ligne de total du fichier**, que l'on aurait pu jeter avec les titres, qui l'a révélé.
+Les douze fichiers, empilés, donnent 12 678 lignes de vente. Mais le tableau de contrôle est **net** : pour chaque fichier, la somme des montants lus est **inférieure** au total affiché par la caisse, d'un écart qui va de 406 \$ à 2 461 \$ selon les mois. Sur l'année, la caisse annonce 560 973,91 \$, et notre table n'en contient que 547 896,42 \$, soit **13 077,49 \$ de moins**. Une jointure ou une lecture qui « marche » sans erreur peut ainsi perdre de l'argent, et c'est la **ligne de total du fichier**, que l'on aurait pu jeter avec les titres, qui l'a révélé.
 
 D'où vient l'écart ? La colonne `montants_vides` donne la piste : **399 lignes (3,1 %) n'ont pas de montant** (cellule vide dans l'export). Une ligne de caisse contient pourtant de quoi **reconstituer** son montant : quantité × prix unitaire, moins la remise. La remise n'est écrite que dans les fichiers d'octobre à décembre ; avant, on ne la connaît pas, et l'on suppose zéro (c'est une **hypothèse** à documenter, que nous testerons plus loin). Les montants reconstitués sont **marqués**, jamais mélangés en silence avec les montants lus.
 
@@ -203,12 +203,12 @@ remise = caisse["remise_pct"].fillna(0)
 caisse["montant_corrige"] = caisse["montant"].fillna((caisse["quantite"] * caisse["prix_unitaire"] * (1 - remise / 100)).round(2))
 caisse["identique_precedente"] = caisse.duplicated(["ticket", "date", "heure", "article", "categorie", "quantite", "prix_unitaire", "montant"])
 par_fichier = caisse.groupby("fichier")["montant_corrige"].sum().round(2).values
-print("écart restant sur l'année :", round(par_fichier.sum() - ctrl["total_affiche"].sum(), 2), "€")
+print("écart restant sur l'année :", round(par_fichier.sum() - ctrl["total_affiche"].sum(), 2), "$")
 print("lignes strictement identiques à une ligne précédente :", int(caisse["identique_precedente"].sum()))
 ```
 <!--sortie-->
 ```text
-écart restant sur l'année : 3498.68 €
+écart restant sur l'année : 3498.68 $
 lignes strictement identiques à une ligne précédente : 154
 ```
 <!--sortie-->
@@ -230,14 +230,14 @@ NUM ecart_sans_ident -3510.5999999999767
 NUM ecart_sans_ident_pct -0.6258045048832978
 ```
 
-Après reconstitution, l'écart ne disparaît pas : il **change de signe**. Au lieu de 13 077 € **manquants**, il y a maintenant 3 499 € **en trop** (0,62 % du total). La cause est la seconde anomalie du fichier : des lignes **strictement identiques** à une ligne précédente, au nombre de 154, pour 7 009 € : probablement des **doubles scans** à la caisse.
+Après reconstitution, l'écart ne disparaît pas : il **change de signe**. Au lieu de 13 077 \$ **manquants**, il y a maintenant 3 499 \$ **en trop** (0,62 % du total). La cause est la seconde anomalie du fichier : des lignes **strictement identiques** à une ligne précédente, au nombre de 154, pour 7 009 \$ : probablement des **doubles scans** à la caisse.
 
-Faut-il les supprimer ? Le total de contrôle dit **combien** d'euros sont en trop, pas **lesquelles** des lignes le sont, car deux lignes identiques peuvent aussi être **légitimes** : un client qui achète deux fois le même article, enregistré en deux passages. Voici l'arithmétique des deux décisions possibles.
+Faut-il les supprimer ? Le total de contrôle dit **combien** de dollars sont en trop, pas **lesquelles** des lignes le sont, car deux lignes identiques peuvent aussi être **légitimes** : un client qui achète deux fois le même article, enregistré en deux passages. Voici l'arithmétique des deux décisions possibles.
 
 | Décision | Écart au total de la caisse |
 |---|---|
-| garder toutes les lignes (et les signaler) | +3 499 € (+0,62 %) |
-| supprimer toutes les lignes identiques | -3 511 € (-0,63 %) |
+| garder toutes les lignes (et les signaler) | +3 499 \$ (+0,62 %) |
+| supprimer toutes les lignes identiques | -3 511 \$ (-0,63 %) |
 
 Les deux erreurs sont du même ordre de grandeur et de signe opposé : aucune décision n'est exacte, et la bonne réponse est de **ne rien supprimer sans preuve** : on **garde** les lignes, on les **marque** (`identique_precedente`), et l'on **écrit** l'incertitude résiduelle (de l'ordre de 0,6 % du chiffre d'affaires de la caisse). En fin de section, nous ouvrirons le fichier de vérité pour savoir ce qu'il en était vraiment.
 
@@ -251,7 +251,7 @@ ax.bar(mois - 0.2, ctrl["ecart"].values, 0.4, color=ORANGE, label="avant : total
 ax.bar(mois + 0.2, ctrl["total_affiche"].values - par_fichier, 0.4, color=BLEU, label="après reconstitution des montants vides")
 ax.axhline(0, color=MUET, lw=0.8)
 ax.set_xticks(mois); ax.set_xticklabels(["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."], fontsize=8)
-ax.set_ylabel("euros"); ax.set_ylim(-900, 3300); ax.legend(loc="upper left", fontsize=8)
+ax.set_ylabel("dollars"); ax.set_ylim(-900, 3300); ax.legend(loc="upper left", fontsize=8)
 ax.set_title("Écart entre le total affiché par la caisse et la somme des lignes", loc="left")
 save(fig, "ch02-ecarts-caisse.png")
 ```
@@ -276,19 +276,19 @@ print(site["currency"].value_counts().to_dict())
 <!--sortie-->
 ```text
  order_ref          created_at status    total currency
-WEB-023473 2025-01-01 09:27:00   PAID  34,92 €      EUR
-WEB-023450 2025-01-01 11:44:00   paid  63,66 €      eur
-WEB-023464 2025-01-01 13:14:00   paid 195,40 €      EUR
-WEB-023465 2025-01-01 14:22:00   paid  81,07 €      EUR
+WEB-023473 2025-01-01 09:27:00   PAID  34,92 $      USD
+WEB-023450 2025-01-01 11:44:00   paid  63,66 $      usd
+WEB-023464 2025-01-01 13:14:00   paid 195,40 $      USD
+WEB-023465 2025-01-01 14:22:00   paid  81,07 $      USD
 {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186}
-{'EUR': 4987, 'eur': 643, '€': 629}
+{'USD': 4987, 'usd': 643, '$': 629}
 ```
 <!--sortie-->
 
-Trois remarques s'imposent. Le **statut** est écrit de trois façons (`paid`, `PAID`, `Paid`) : une comparaison avec `== "paid"` laisserait de côté 40 % des commandes payées. La **devise** est écrite de trois façons aussi (`EUR`, `eur`, `€`) : une seule devise en réalité, mais un `groupby` sur la colonne brute en ferait trois groupes. Et le **montant** est un texte, avec un symbole, une virgule ou un point selon la ligne : `"34,92 €"`, `"158.42"`. Le plus sournois est ailleurs : regardons l'ordre de grandeur du montant mois par mois, après une conversion qui ignore pour l'instant tout format exotique.
+Trois remarques s'imposent. Le **statut** est écrit de trois façons (`paid`, `PAID`, `Paid`) : une comparaison avec `== "paid"` laisserait de côté 40 % des commandes payées. La **devise** est écrite de trois façons aussi (`USD`, `usd`, `$`) : une seule devise en réalité, mais un `groupby` sur la colonne brute en ferait trois groupes. Et le **montant** est un texte, avec un symbole, une virgule ou un point selon la ligne : `"34,92 $"`, `"158.42"`. Le plus sournois est ailleurs : regardons l'ordre de grandeur du montant mois par mois, après une conversion qui ignore pour l'instant tout format exotique.
 
 ```python
-site["brut"] = pd.to_numeric(site["total"].str.replace("€", "").str.replace(" ", "").str.replace(",", "."), errors="coerce")
+site["brut"] = pd.to_numeric(site["total"].str.replace("$", "").str.replace(" ", "").str.replace(",", "."), errors="coerce")
 site["date_heure"] = pd.to_datetime(site["created_at"].str.replace("Z", "", regex=False), format="ISO8601")
 site["mois"] = site["date_heure"].dt.month
 mediane = site[site["customer_email"].str.lower() != "test@example.com"].groupby("mois")["brut"].median().round(0)
@@ -325,7 +325,7 @@ NUM med_utc 7901.0
 NUM premier_utc 15
 ```
 
-Voilà une anomalie que **seul un contrôle d'ordre de grandeur** détecte : la **médiane du montant** vaut 87 € en août, 1 741 € en septembre et 8 426 € en octobre. Personne n'a vendu pour 8 000 € de bougies : à partir d'une certaine date, la plateforme exporte les montants **en centimes**. La rupture coïncide avec un autre changement, discret : à partir du 15 septembre, le texte de la date se termine par un `Z` (ISO 8601, heure UTC), alors qu'il n'en avait pas auparavant. Une mise à jour du site a changé **deux choses à la fois**, et n'en a annoncé aucune. L'hypothèse à tester : *les montants sont en centimes exactement quand la date porte le `Z`*. La médiane brute vaut 83 € sans `Z` et 7 901 € avec `Z`.
+Voilà une anomalie que **seul un contrôle d'ordre de grandeur** détecte : la **médiane du montant** vaut 87 \$ en août, 1 741 \$ en septembre et 8 426 \$ en octobre. Personne n'a vendu pour 8 000 \$ de bougies : à partir d'une certaine date, la plateforme exporte les montants **en centimes**. La rupture coïncide avec un autre changement, discret : à partir du 15 septembre, le texte de la date se termine par un `Z` (ISO 8601, heure UTC), alors qu'il n'en avait pas auparavant. Une mise à jour du site a changé **deux choses à la fois**, et n'en a annoncé aucune. L'hypothèse à tester : *les montants sont en centimes exactement quand la date porte le `Z`*. La médiane brute vaut 83 \$ sans `Z` et 7 901 \$ avec `Z`.
 
 On **teste l'hypothèse** de la seule manière convaincante : on corrige, puis on **compare avec une autre source**, ici la somme des lignes de détail de chaque commande, qui est indépendante du montant total de l'en-tête.
 
@@ -409,7 +409,7 @@ NUM ca_annulees 17551.32
 NUM ca_site_net 600164.1299999999
 ```
 
-L'export contient 6 259 lignes ; on en retire 60 de test, 121 doublons et 181 annulées, pour **5 897 commandes** (600 164,13 € de chiffre d'affaires). Les commandes annulées pesaient 17 551,32 € : elles n'ont pas été vendues, et les compter gonflerait le chiffre d'affaires.
+L'export contient 6 259 lignes ; on en retire 60 de test, 121 doublons et 181 annulées, pour **5 897 commandes** (600 164,13 \$ de chiffre d'affaires). Les commandes annulées pesaient 17 551,32 \$ : elles n'ont pas été vendues, et les compter gonflerait le chiffre d'affaires.
 
 > 💡 **Intuition.** Un export n'est pas un fait, c'est un **document** produit par un logiciel, avec ses conventions et ses accidents. Avant de calculer avec lui, on le **lit comme on lirait un rapport** : que contient-il, que signifie chaque ligne, qu'est-ce qui a changé ? Les deux accidents de cet export (les centimes, les doublons) se détectent par **l'ordre de grandeur** et par le **comptage**, pas par la lecture ligne à ligne.
 
@@ -446,7 +446,7 @@ NUM ca_par_nom 1095792.8399999999
 NUM ca_sans_nom 547896.4199999999
 ```
 
-Le nombre de lignes **double** : de 12 678 à 25 356. La cause, vue en 2.1.6 : **chaque nom de produit est porté par deux produits**, donc chaque ligne de caisse se retrouve associée aux deux. Le chiffre d'affaires, recalculé sur cette table, passerait de 547 896 € à 1 095 793 €. C'est le piège classique de la jointure **n–n** : aucune erreur, un résultat **doublement faux**. Le paramètre `validate="m:1"` l'attrape, avec un message clair (le dernier affichage ci-dessus) ; c'est pourquoi il faut **toujours** le déclarer.
+Le nombre de lignes **double** : de 12 678 à 25 356. La cause, vue en 2.1.6 : **chaque nom de produit est porté par deux produits**, donc chaque ligne de caisse se retrouve associée aux deux. Le chiffre d'affaires, recalculé sur cette table, passerait de 547 896 \$ à 1 095 793 \$. C'est le piège classique de la jointure **n–n** : aucune erreur, un résultat **doublement faux**. Le paramètre `validate="m:1"` l'attrape, avec un message clair (le dernier affichage ci-dessus) ; c'est pourquoi il faut **toujours** le déclarer.
 
 Que faire ? Chercher un **second élément de clé**. Les deux produits qui partagent un nom ont des **prix différents** (sauf exception, voir ci-dessous) : le prix de la ligne de caisse doit égaler le prix du catalogue majoré de la hausse de 3 % du 1er janvier 2025, ce qui permet de départager. Joindre sur un **prix** pose un problème technique : des nombres décimaux ne s'égalent pas toujours exactement (arrondis). On joint donc sur le nom, puis l'on **filtre** les candidats dont le prix est « assez proche » (à un demi-centime près).
 
@@ -482,7 +482,7 @@ NUM cout_jumeaux 1.53
 NUM cout_jumeaux_2 1.53
 ```
 
-Avec le prix, **12 452 lignes** trouvent un produit **unique**, aucune n'est sans candidat, et 226 restent **ambiguës**. Ces dernières correspondent à une seule paire de produits, les numéros 62 et 72 (le même nom), qui ont **exactement le même prix** (2,90 €) **et le même coût d'achat** (1,53 € et 1,53 €) : **aucun** élément de la ligne de caisse ne permet de dire de quel produit il s'agit. Deux conséquences :
+Avec le prix, **12 452 lignes** trouvent un produit **unique**, aucune n'est sans candidat, et 226 restent **ambiguës**. Ces dernières correspondent à une seule paire de produits, les numéros 62 et 72 (le même nom), qui ont **exactement le même prix** (2,90 \$) **et le même coût d'achat** (1,53 \$ et 1,53 \$) : **aucun** élément de la ligne de caisse ne permet de dire de quel produit il s'agit. Deux conséquences :
 
 - l'identité du produit reste **inconnue** pour ces 226 lignes : on laisse `id_produit` **vide** plutôt que de tirer au sort ;
 - mais la **marge n'est pas affectée**, puisque les deux produits ont le même coût : on peut y mettre la moyenne des coûts candidats. C'est une **ambiguïté sans conséquence pour la question posée**, et c'est ce qu'il faut écrire (elle en aurait pour une question sur le stock par produit).
@@ -545,7 +545,7 @@ Les deux sources sont maintenant propres. Pour les empiler, il faut qu'elles aie
 | `date` | jour de la vente | date du ticket | date de l'horodatage |
 | `id_produit`, `nom_produit`, `categorie` | produit, en écriture normalisée | reconstitués (2.2.5) ; nom et catégorie pris dans le catalogue | `sku` converti ; nom et catégorie pris dans le catalogue |
 | `quantite`, `prix_unitaire`, `remise_pct` | comme dans la source | remise connue seulement au dernier trimestre | `qty`, `unit_price`, `discount_pct` |
-| `montant` | montant TTC payé, **en euros** | lu, ou reconstitué | quantité × prix × (1 − remise) |
+| `montant` | montant TTC payé, **en dollars** | lu, ou reconstitué | quantité × prix × (1 − remise) |
 | `cout_achat` | coût d'achat unitaire | du catalogue | du catalogue |
 | `montant_reconstitue`, `identique_precedente` | **indicateurs de qualité** | oui / ligne identique à la précédente | non |
 
@@ -623,7 +623,7 @@ NUM n_lignes_site 13510
 NUM n_lignes_caisse_v 12678
 ```
 
-**La table demandée par la gérante existe** : 26 188 lignes de vente pour l'année 2025, avec le produit, la catégorie, le montant, le coût d'achat et la marge (37,9 % du chiffre d'affaires hors taxe sur l'ensemble). La caisse a 5 442 commandes pour 564 473 € et le site 5 897 commandes pour 600 164 €. Mais **une table n'est pas fiable parce qu'elle a été construite sans erreur** : il faut maintenant la contrôler.
+**La table demandée par la gérante existe** : 26 188 lignes de vente pour l'année 2025, avec le produit, la catégorie, le montant, le coût d'achat et la marge (37,9 % du chiffre d'affaires hors taxe sur l'ensemble). La caisse a 5 442 commandes pour 564 473 \$ et le site 5 897 commandes pour 600 164 \$. Mais **une table n'est pas fiable parce qu'elle a été construite sans erreur** : il faut maintenant la contrôler.
 
 ![Chaîne de préparation des ventes de 2025.](figures/ch02-chaine.png)
 
@@ -693,7 +693,7 @@ NUM base_boutique 560973.91
 NUM base_site 617715.45
 ```
 
-Deux écarts, **deux explications** à produire. Pour la **Boutique**, la table dépasse la base de 3 498,68 € (+0,62 %) : on retrouve exactement l'écart du total de contrôle de 2.2.3, c'est-à-dire les lignes identiques **et** la reconstitution approximative des montants. Pour le **Site**, la table est **inférieure** à la base de 17 551,32 € (2,8 %) : c'est la somme des commandes annulées retirées en 2.2.4 (17 551,32 €), qui existent dans la base mais ne sont pas des ventes. Un écart n'est « bon » ou « mauvais » que **s'il est expliqué**.
+Deux écarts, **deux explications** à produire. Pour la **Boutique**, la table dépasse la base de 3 498,68 \$ (+0,62 %) : on retrouve exactement l'écart du total de contrôle de 2.2.3, c'est-à-dire les lignes identiques **et** la reconstitution approximative des montants. Pour le **Site**, la table est **inférieure** à la base de 17 551,32 \$ (2,8 %) : c'est la somme des commandes annulées retirées en 2.2.4 (17 551,32 \$), qui existent dans la base mais ne sont pas des ventes. Un écart n'est « bon » ou « mauvais » que **s'il est expliqué**.
 
 Ouvrons maintenant la **vérité**. Le fichier `verite_caisse.csv` indique, pour chaque ligne de chaque fichier, le numéro de la ligne de commande d'origine et si c'est un vrai double scan. Cela permet de savoir **ce que valaient nos décisions**, une chose impossible dans la vie réelle.
 
@@ -705,19 +705,19 @@ cv["montant_vrai"] = cv["id_ligne"].map(lig.set_index("id_ligne")["montant"])
 ident = cv[cv["identique_precedente"]]
 print("lignes identiques :", len(ident), "| vrais doubles scans :", int(ident["est_doublon"].sum()), "| répétitions légitimes :", int((ident["est_doublon"] == 0).sum()))
 vides = cv[cv["montant_vide"] & (cv["est_doublon"] == 0)]
-print("montants vides : reconstitués", round(vides["montant_corrige"].sum(), 2), "€ | vrais", round(vides["montant_vrai"].sum(), 2), "€")
+print("montants vides : reconstitués", round(vides["montant_corrige"].sum(), 2), "$ | vrais", round(vides["montant_vrai"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
 lignes identiques : 154 | vrais doubles scans : 67 | répétitions légitimes : 87
-montants vides : reconstitués 16445.46 € | vrais 16203.78 €
+montants vides : reconstitués 16445.46 $ | vrais 16203.78 $
 ```
 <!--sortie-->
 
 ```python hide
 NUM("ident_total", len(ident)); NUM("ident_vrais", ident["est_doublon"].sum()); NUM("ident_legit", (ident["est_doublon"] == 0).sum())
 NUM("vides_rec", vides["montant_corrige"].sum()); NUM("vides_vrai", vides["montant_vrai"].sum())
-NUM("dup_euros", cv.loc[cv["est_doublon"] == 1, "montant_corrige"].sum()); NUM("rec_err", vides["montant_corrige"].sum() - vides["montant_vrai"].sum())
+NUM("dup_dollars", cv.loc[cv["est_doublon"] == 1, "montant_corrige"].sum()); NUM("rec_err", vides["montant_corrige"].sum() - vides["montant_vrai"].sum())
 NUM("n_doublons_vrais", cv["est_doublon"].sum())
 assert abs(cv.loc[cv["est_doublon"] == 1, "montant_corrige"].sum() + (vides["montant_corrige"].sum() - vides["montant_vrai"].sum()) - comp.loc["Boutique", "ecart"]) < 0.01
 ```
@@ -728,12 +728,12 @@ NUM ident_vrais 67
 NUM ident_legit 87
 NUM vides_rec 16445.46
 NUM vides_vrai 16203.779999999999
-NUM dup_euros 3257.0
+NUM dup_dollars 3257.0
 NUM rec_err 241.6800000000003
 NUM n_doublons_vrais 67
 ```
 
-La vérité éclaire notre choix. Sur les 154 lignes identiques, **67** seulement sont de vrais doubles scans ; **87** sont des répétitions légitimes. Supprimer toutes les lignes identiques aurait donc retiré 87 ventes réelles. En ne supprimant rien, nous avons conservé 67 lignes en trop, pour 3 257 € : c'est le gros de l'écart de 3 499 € de la Boutique. Le reste, 242 €, vient de la reconstitution des montants vides : nous avons supposé une remise nulle avant octobre, et le montant reconstitué (16 445,46 €) dépasse un peu le vrai (16 203,78 €), parce que des remises existaient. **Aucune de nos deux hypothèses n'était parfaite, et l'erreur totale reste à 0,62 %** : c'est ce que l'on écrit dans la note de méthode, et c'est suffisant pour la question de la gérante (la marge par catégorie), mais ce ne serait pas acceptable pour un rapprochement comptable au centime (chapitre 3).
+La vérité éclaire notre choix. Sur les 154 lignes identiques, **67** seulement sont de vrais doubles scans ; **87** sont des répétitions légitimes. Supprimer toutes les lignes identiques aurait donc retiré 87 ventes réelles. En ne supprimant rien, nous avons conservé 67 lignes en trop, pour 3 257 \$ : c'est le gros de l'écart de 3 499 \$ de la Boutique. Le reste, 242 \$, vient de la reconstitution des montants vides : nous avons supposé une remise nulle avant octobre, et le montant reconstitué (16 445,46 \$) dépasse un peu le vrai (16 203,78 \$), parce que des remises existaient. **Aucune de nos deux hypothèses n'était parfaite, et l'erreur totale reste à 0,62 %** : c'est ce que l'on écrit dans la note de méthode, et c'est suffisant pour la question de la gérante (la marge par catégorie), mais ce ne serait pas acceptable pour un rapprochement comptable au centime (chapitre 3).
 
 ### 2.2.8 Chercher ce qui manque : les anti-jointures
 
@@ -771,12 +771,12 @@ Les 60 références absentes de la base sont des **commandes de test** (leur num
 ca_canaux = base.groupby("canal")["montant"].sum()
 couvert = ca_canaux[["Boutique", "Site"]].sum()
 print("part du chiffre d'affaires 2025 couverte par la caisse et le site :", round(couvert / ca_canaux.sum() * 100, 1), "%")
-print("chiffre d'affaires du canal Réseaux, absent des deux sources :", round(ca_canaux["Réseaux"], 0), "€")
+print("chiffre d'affaires du canal Réseaux, absent des deux sources :", round(ca_canaux["Réseaux"], 0), "$")
 ```
 <!--sortie-->
 ```text
 part du chiffre d'affaires 2025 couverte par la caisse et le site : 89.0 %
-chiffre d'affaires du canal Réseaux, absent des deux sources : 146074.0 €
+chiffre d'affaires du canal Réseaux, absent des deux sources : 146074.0 $
 ```
 <!--sortie-->
 
@@ -790,7 +790,7 @@ NUM ca_reseaux 146074.36
 NUM part_reseaux 11.026446285832767
 ```
 
-La table construite couvre **89 %** du chiffre d'affaires de 2025 : le canal Réseaux, soit 146 074 € (11 %), n'a **aucune source** dans les fichiers que l'on nous a remis. C'est une information à **rendre à la gérante** avant qu'elle ne présente la table comme « toutes les ventes ».
+La table construite couvre **89 %** du chiffre d'affaires de 2025 : le canal Réseaux, soit 146 074 \$ (11 %), n'a **aucune source** dans les fichiers que l'on nous a remis. C'est une information à **rendre à la gérante** avant qu'elle ne présente la table comme « toutes les ventes ».
 
 **Les adresses électroniques du site retrouvent-elles les clients du CRM ?** Joindre les commandes du site aux clients du CRM se fait par l'adresse électronique. Essayons d'abord sur l'écriture **brute**, puis sur une écriture **normalisée** (espaces retirés, minuscules).
 
@@ -872,7 +872,7 @@ R = pandas : True
 assert (sql["lignes"].values == pdm["lignes"].values).all() and (r["lignes"].values == pdm["lignes"].values).all()
 ```
 
-Trois outils, un même résultat à l'euro près. Si DuckDB ou R avaient donné un écart, la première hypothèse n'aurait pas été « l'outil se trompe », mais « *je n'ai pas demandé la même chose aux deux* » : un filtre de dates différent, une jointure qui duplique, un arrondi. C'est cette recherche de la **différence de question** qui fait la valeur de la vérification croisée.
+Trois outils, un même résultat au dollar près. Si DuckDB ou R avaient donné un écart, la première hypothèse n'aurait pas été « l'outil se trompe », mais « *je n'ai pas demandé la même chose aux deux* » : un filtre de dates différent, une jointure qui duplique, un arrondi. C'est cette recherche de la **différence de question** qui fait la valeur de la vérification croisée.
 
 > ✅ **À retenir.**
 > - **Joindre** ajoute des colonnes, **empiler** ajoute des lignes ; le **type** de jointure est un choix d'analyse, et `indicator=True` en est le diagnostic.

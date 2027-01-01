@@ -390,7 +390,7 @@ for tol in (0.01, 0.035, 0.10, 0.50):
 
 ### Exercice 2.1 ⭐ — La marge à la main (section 2.1.2)
 
-Trois lignes de vente toutes taxes comprises, TVA à 20 % : (1) 59,90 € pour 2 articles, coût d'achat unitaire 18,40 € ; (2) 24,00 € pour 1 article, coût 14,50 € ; (3) 120,00 € pour 4 articles avec 20 % de remise **déjà déduits** du montant, coût unitaire 18,00 €. Calculez à la main la marge hors taxe de chaque ligne et son taux, puis le taux de marge **global** des trois lignes. Est-ce la moyenne des trois taux ?
+Trois lignes de vente toutes taxes comprises, TVA à 20 % : (1) 59,90 \$ pour 2 articles, coût d'achat unitaire 18,40 \$ ; (2) 24,00 \$ pour 1 article, coût 14,50 \$ ; (3) 120,00 \$ pour 4 articles avec 20 % de remise **déjà déduits** du montant, coût unitaire 18,00 \$. Calculez à la main la marge hors taxe de chaque ligne et son taux, puis le taux de marge **global** des trois lignes. Est-ce la moyenne des trois taux ?
 
 ### Exercice 2.2 ⭐ — Les semaines ISO (section 2.1.3)
 
@@ -398,7 +398,7 @@ Donnez l'année ISO et la semaine ISO des dates suivantes : 30 décembre 2024, 1
 
 ### Exercice 2.3 ⭐⭐ — Les bornes d'une classe (section 2.1.4)
 
-Avec `pd.cut(paniers, [0, 50, 100, 200, np.inf], right=False)`, dans quelle classe tombent des paniers de 50,00 €, 99,99 €, 100,00 € et 200,00 € ? Même question avec `right=True`. Combien de commandes de la base ont un panier **exactement** égal à une borne ?
+Avec `pd.cut(paniers, [0, 50, 100, 200, np.inf], right=False)`, dans quelle classe tombent des paniers de 50,00 \$, 99,99 \$, 100,00 \$ et 200,00 \$ ? Même question avec `right=True`. Combien de commandes de la base ont un panier **exactement** égal à une borne ?
 
 ### Exercice 2.4 ⭐⭐ — Zéro ou vide ? (section 2.1.7)
 
@@ -460,7 +460,7 @@ print("taux le plus bas :", (pire[0], int(pire[1])), round(ct.min(), 4), "| moye
 NUM("pire_taux", ct.min() * 100); NUM("pire_moy", (sel["marge_ht"] / sel["ca_ht"]).mean() * 100); NUM("pire_trim", pire[1]); NUM("pire_canal", pire[0])
 ```
 
-Le couple (**{{pire_canal}}**, trimestre {{pire_trim:.0f}}) a le taux le plus bas, {{pire_taux:.1f}} % ; la moyenne des taux de ses lignes est de {{pire_moy:.1f}} %. Les deux ne sont pas égales : la moyenne donne le même poids à une ligne de 5 € et à une ligne de 150 €, alors que le **rapport des sommes** pèse chaque ligne par son chiffre d'affaires. On prend toujours le rapport des sommes pour un ratio d'agrégat.
+Le couple (**{{pire_canal}}**, trimestre {{pire_trim:.0f}}) a le taux le plus bas, {{pire_taux:.1f}} % ; la moyenne des taux de ses lignes est de {{pire_moy:.1f}} %. Les deux ne sont pas égales : la moyenne donne le même poids à une ligne de 5 \$ et à une ligne de 150 \$, alors que le **rapport des sommes** pèse chaque ligne par son chiffre d'affaires. On prend toujours le rapport des sommes pour un ratio d'agrégat.
 
 ### Piste de l'application 2.2
 
@@ -500,7 +500,7 @@ for nom, d, t_ in [("janvier", d1, t1), ("décembre", d12, t12)]:
     rec = d["montant"].fillna((d["quantite"] * d["prix_unitaire"] * (1 - d["remise_pct"].fillna(0) / 100)).round(2))
     ident = d.duplicated(["ticket", "date", "heure", "article", "categorie", "quantite", "prix_unitaire", "montant"])
     resume[nom] = (rec.sum() - t_, rec[ident].sum())
-    print(nom, "| écart restant :", round(rec.sum() - t_, 2), "€ (", round((rec.sum() - t_) / t_ * 100, 2), "%) | montant des lignes identiques :", round(rec[ident].sum(), 2), "€ | nombre :", int(ident.sum()))
+    print(nom, "| écart restant :", round(rec.sum() - t_, 2), "$ (", round((rec.sum() - t_) / t_ * 100, 2), "%) | montant des lignes identiques :", round(rec[ident].sum(), 2), "$ | nombre :", int(ident.sum()))
 ```
 <!--sortie-->
 
@@ -508,7 +508,7 @@ for nom, d, t_ in [("janvier", d1, t1), ("décembre", d12, t12)]:
 NUM("ecart_jan", resume["janvier"][0]); NUM("ident_jan", resume["janvier"][1]); NUM("ecart_dec", resume["décembre"][0]); NUM("ident_dec", resume["décembre"][1])
 ```
 
-En décembre, la remise est **écrite** dans le fichier : la reconstitution des montants vides est exacte, et l'écart restant ({{ecart_dec:.2f}} €) ne peut venir que des lignes en trop. Il est **inférieur** au montant de toutes les lignes identiques ({{ident_dec:.2f}} €) : certaines de ces lignes sont des répétitions **légitimes** (section 2.2.3), seules les autres sont de vrais doubles scans. En janvier, la remise n'est pas écrite : la reconstitution suppose une remise nulle (faux pour les lignes remisées pendant les soldes), et l'écart ({{ecart_jan:.2f}} €) combine cette hypothèse **et** les lignes en trop. Les deux fichiers portent le même nom de colonne « Montant » mais n'ont pas **la même qualité d'information**.
+En décembre, la remise est **écrite** dans le fichier : la reconstitution des montants vides est exacte, et l'écart restant ({{ecart_dec:.2f}} \$) ne peut venir que des lignes en trop. Il est **inférieur** au montant de toutes les lignes identiques ({{ident_dec:.2f}} \$) : certaines de ces lignes sont des répétitions **légitimes** (section 2.2.3), seules les autres sont de vrais doubles scans. En janvier, la remise n'est pas écrite : la reconstitution suppose une remise nulle (faux pour les lignes remisées pendant les soldes), et l'écart ({{ecart_jan:.2f}} \$) combine cette hypothèse **et** les lignes en trop. Les deux fichiers portent le même nom de colonne « Montant » mais n'ont pas **la même qualité d'information**.
 
 ### Piste de l'application 2.5
 
@@ -600,7 +600,7 @@ La tolérance de **1 %** manque des produits légitimes (le catalogue a ±3 % d'
 
 ### Corrigé 2.1
 
-Ligne 1 : 59,90 / 1,20 = 49,92 € hors taxe ; coût 2 × 18,40 = 36,80 € ; marge 13,12 € ; taux 26,3 %. Ligne 2 : 24,00 / 1,20 = 20,00 € ; coût 14,50 € ; marge 5,50 € ; taux 27,5 %. Ligne 3 : 120,00 / 1,20 = 100,00 € ; coût 4 × 18,00 = 72,00 € ; marge 28,00 € ; taux 28,0 % (la remise de 20 % est **déjà** dans le montant : on ne la retire pas une seconde fois). Global : marge 46,62 € sur 169,92 € de chiffre d'affaires hors taxe, soit 27,4 % ; la moyenne des trois taux vaut 27,3 %, légèrement différente, parce que les trois lignes n'ont pas le même poids.
+Ligne 1 : 59,90 / 1,20 = 49,92 \$ hors taxe ; coût 2 × 18,40 = 36,80 \$ ; marge 13,12 \$ ; taux 26,3 %. Ligne 2 : 24,00 / 1,20 = 20,00 \$ ; coût 14,50 \$ ; marge 5,50 \$ ; taux 27,5 %. Ligne 3 : 120,00 / 1,20 = 100,00 \$ ; coût 4 × 18,00 = 72,00 \$ ; marge 28,00 \$ ; taux 28,0 % (la remise de 20 % est **déjà** dans le montant : on ne la retire pas une seconde fois). Global : marge 46,62 \$ sur 169,92 \$ de chiffre d'affaires hors taxe, soit 27,4 % ; la moyenne des trois taux vaut 27,3 %, légèrement différente, parce que les trois lignes n'ont pas le même poids.
 
 ```python
 l3 = pd.DataFrame({"ttc": [59.90, 24.00, 120.00], "cout": [2 * 18.40, 14.50, 4 * 18.00]})
@@ -683,7 +683,7 @@ La réparation inverse (réencoder en `cp1252` puis décoder en UTF-8) ne marche
 
 ```python
 s = site[~site["est_test"]].assign(jour=lambda d: d["date_heure"].dt.date)
-s["brut"] = pd.to_numeric(s["total"].str.replace("€", "").str.replace(" ", "").str.replace(",", "."))
+s["brut"] = pd.to_numeric(s["total"].str.replace("$", "").str.replace(" ", "").str.replace(",", "."))
 med = s.groupby("jour")["brut"].median()
 premier = med[med > 500].index.min()
 print("premier jour dont la médiane dépasse 500 :", premier, "| premier jour avec Z :", s.loc[s["en_utc"], "jour"].min())
@@ -695,7 +695,7 @@ print("lignes avec Z et montant < 500 :", int((s["en_utc"] & (s["brut"] < 500)).
 NUM("n_z_petit", (s["en_utc"] & (s["brut"] < 500)).sum()); NUM("n_noz_gros", (~s["en_utc"] & (s["brut"] >= 500)).sum()); NUM("n_z", s["en_utc"].sum())
 ```
 
-La rupture de la médiane **commence le jour** de l'apparition du `Z` (affichage ci-dessus). Les deux conditions ne coïncident pas ligne à ligne : {{n_z_petit:.0f}} lignes à `Z` ont un montant brut inférieur à 500 (de **petites** commandes : 5 € en centimes font 500) et {{n_noz_gros:.0f}} lignes sans `Z` dépassent 500 (de **grosses** commandes en euros) : un seuil sur le montant n'est **pas** un test de format. Et la coïncidence des dates ne **prouve** pas que les montants sont en centimes : elle montre que **deux changements arrivent le même jour**. Ce qui le prouve, c'est l'**autre source** : le total de chaque commande égale la somme de ses lignes (en euros) après division par cent (section 2.2.4), pour les {{n_z:,.0f}} lignes à `Z` comme pour les autres.
+La rupture de la médiane **commence le jour** de l'apparition du `Z` (affichage ci-dessus). Les deux conditions ne coïncident pas ligne à ligne : {{n_z_petit:.0f}} lignes à `Z` ont un montant brut inférieur à 500 (de **petites** commandes : 5 \$ en centimes font 500) et {{n_noz_gros:.0f}} lignes sans `Z` dépassent 500 (de **grosses** commandes en dollars) : un seuil sur le montant n'est **pas** un test de format. Et la coïncidence des dates ne **prouve** pas que les montants sont en centimes : elle montre que **deux changements arrivent le même jour**. Ce qui le prouve, c'est l'**autre source** : le total de chaque commande égale la somme de ses lignes (en dollars) après division par cent (section 2.2.4), pour les {{n_z:,.0f}} lignes à `Z` comme pour les autres.
 
 ### Corrigé 2.9
 

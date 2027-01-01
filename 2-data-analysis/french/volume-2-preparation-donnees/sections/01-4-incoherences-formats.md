@@ -23,15 +23,15 @@ print("exemples de montants qui résistent :", site.loc[direct.isna(), "total"].
 <!--sortie-->
 ```text
 montants convertis directement : 4004 sur 6259
-exemples de montants qui résistent : ['34,92 €', '63,66 €', '195,40 €', '81,07 €']
+exemples de montants qui résistent : ['34,92 $', '63,66 $', '195,40 $', '81,07 $']
 ```
 
-Seuls 4 004 totaux sur 6 259 se convertissent tels quels : les autres portent un symbole « € », une virgule décimale ou un espace de milliers (« 1 245,00 »). Ils ne sont pas faux, ils sont **écrits pour des humains**. On écrit une petite fonction de conversion, et l'on **vérifie** qu'aucune valeur ne lui échappe.
+Seuls 4 004 totaux sur 6 259 se convertissent tels quels : les autres portent un symbole « \$ », une virgule décimale ou un espace de milliers (« 1 245,00 »). Ils ne sont pas faux, ils sont **écrits pour des humains**. On écrit une petite fonction de conversion, et l'on **vérifie** qu'aucune valeur ne lui échappe.
 
 ```python
 def nombre(texte):
-    """« 1 245,00 € » -> 1245.0 ; « 45.9 » -> 45.9"""
-    return float(texte.replace("€", "").replace(" ", "").replace(",", ".").strip())
+    """« 1 245,00 $ » -> 1245.0 ; « 45.9 » -> 45.9"""
+    return float(texte.replace("$", "").replace(" ", "").replace(",", ".").strip())
 site["total_n"] = site["total"].map(nombre)
 print(site["total_n"].describe().round(1).to_string())
 ```
@@ -47,7 +47,7 @@ min          1.0
 max      62883.0
 ```
 
-Aucune erreur de conversion, mais **ce résumé est suspect** : une commande médiane de 171 € tandis que le troisième quartile vaut 5 954 € et le maximum 62 883 € ? La boutique ne vend pas de commandes à 66 000 €. La conversion a réussi sur le plan technique ; il reste un défaut d'**unité**, que la section suivante traque.
+Aucune erreur de conversion, mais **ce résumé est suspect** : une commande médiane de 171 \$ tandis que le troisième quartile vaut 5 954 \$ et le maximum 62 883 \$ ? La boutique ne vend pas de commandes à 66 000 \$. La conversion a réussi sur le plan technique ; il reste un défaut d'**unité**, que la section suivante traque.
 
 > ⚠️ **Piège.** Deux erreurs de type sont particulièrement coûteuses. **Les identifiants lus comme des nombres** : le code postal `01601` devient `1601.0` (le zéro de tête disparaît, et la colonne passe en nombre décimal si elle contient des trous). **Les dates lues comme du texte** : le tri alphabétique range « 10/02/2025 » avant « 2/03/2025 ». Les identifiants se lisent en **texte**, les dates se **convertissent explicitement avec un format**.
 
@@ -86,7 +86,7 @@ print(site.groupby("mois")["total_n"].median().round(0).rename_axis(None).to_str
 2025-12    7808.0
 ```
 
-De janvier à août, la commande médiane vaut entre 74 € et 90 €. En septembre elle bondit à 1 641 €, puis oscille autour de 7 000 à 8 400 € jusqu'en décembre : un facteur de **près de cent**. Septembre est un mois « de transition », avec une médiane intermédiaire : cela signale un changement **en cours de mois**. On cherche le jour exact.
+De janvier à août, la commande médiane vaut entre 74 \$ et 90 \$. En septembre elle bondit à 1 641 \$, puis oscille autour de 7 000 à 8 400 \$ jusqu'en décembre : un facteur de **près de cent**. Septembre est un mois « de transition », avec une médiane intermédiaire : cela signale un changement **en cours de mois**. On cherche le jour exact.
 
 ```python
 quotidien = site.set_index("dt")["total_n"].resample("D").median()
@@ -113,27 +113,27 @@ Pour corriger, on applique la division par cent **à partir de la date de ruptur
 site["total_corrige"] = np.where(site["dt"] >= "2025-09-15", site["total_n"] / 100, site["total_n"])
 verite_site = pd.read_csv(os.path.join(D, "verite_site.csv")).drop_duplicates("order_ref")
 verifie = site.merge(verite_site[verite_site["defaut"] != "test"], on="order_ref")
-print("lignes comparées à la vérité :", len(verifie), "| écart maximal :", round((verifie["total_corrige"] - verifie["total_vrai"]).abs().max(), 2), "€")
+print("lignes comparées à la vérité :", len(verifie), "| écart maximal :", round((verifie["total_corrige"] - verifie["total_vrai"]).abs().max(), 2), "$")
 ```
 <!--sortie-->
 ```text
-lignes comparées à la vérité : 6199 | écart maximal : 0.0 €
+lignes comparées à la vérité : 6199 | écart maximal : 0.0 $
 ```
 
-Sur les 6 199 commandes comparables, l'écart maximal est de **0,00 €** : la correction retrouve exactement les montants d'origine. Reprenons maintenant le chiffre d'affaires du site, en appliquant dans l'ordre les corrections vues depuis 1.3 : doublons, tests, annulées, unité.
+Sur les 6 199 commandes comparables, l'écart maximal est de **0,00 \$** : la correction retrouve exactement les montants d'origine. Reprenons maintenant le chiffre d'affaires du site, en appliquant dans l'ordre les corrections vues depuis 1.3 : doublons, tests, annulées, unité.
 
 ```python
 propre = site.drop_duplicates("order_ref")
 propre = propre[~propre["customer_email"].str.strip().str.lower().eq("test@example.com") & (propre["status"].str.lower() != "cancelled")]
 vraie = verite_site[verite_site["defaut"].isna()]
-print("chiffre d'affaires propre :", f"{propre['total_corrige'].sum():,.2f}".replace(",", " "), "€ sur", len(propre), "commandes | vérité :", f"{vraie['total_vrai'].sum():,.2f}".replace(",", " "), "€ sur", len(vraie))
+print("chiffre d'affaires propre :", f"{propre['total_corrige'].sum():,.2f}".replace(",", " "), "$ sur", len(propre), "commandes | vérité :", f"{vraie['total_vrai'].sum():,.2f}".replace(",", " "), "$ sur", len(vraie))
 ```
 <!--sortie-->
 ```text
-chiffre d'affaires propre : 600 164.13 € sur 5897 commandes | vérité : 600 164.13 € sur 5897
+chiffre d'affaires propre : 600 164.13 $ sur 5897 commandes | vérité : 600 164.13 $ sur 5897
 ```
 
-Après les quatre corrections, le chiffre d'affaires du site est de **600 164,13 € sur 5 897 commandes**, **identique** à la vérité, alors que la somme brute valait plus de 25 millions : un facteur quarante.
+Après les quatre corrections, le chiffre d'affaires du site est de **600 164,13 \$ sur 5 897 commandes**, **identique** à la vérité, alors que la somme brute valait plus de 25 millions : un facteur quarante.
 
 ```python hide
 C.fig_unite(site.assign(total_brut=site["total_n"]), "figures/ch01-unite.png")
@@ -403,16 +403,16 @@ lue = rapproche["montant"].sum()
 vides_retrouves = rapproche.loc[rapproche["montant"].isna() & ~en_trop, "montant_base"].sum()
 doubles = rapproche.loc[en_trop, "montant"].sum()
 affiche = sum(lire_caisse(f)[1] for f in fichiers)
-print(f"somme lue {lue:,.2f} − lignes en double {doubles:,.2f} + montants vides retrouvés dans la base {vides_retrouves:,.2f} = {lue - doubles + vides_retrouves:,.2f} €".replace(",", " "))
-print("total affiché par la caisse (somme des douze fichiers) :", f"{affiche:,.2f} €".replace(",", " "))
+print(f"somme lue {lue:,.2f} − lignes en double {doubles:,.2f} + montants vides retrouvés dans la base {vides_retrouves:,.2f} = {lue - doubles + vides_retrouves:,.2f} $".replace(",", " "))
+print("total affiché par la caisse (somme des douze fichiers) :", f"{affiche:,.2f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-somme lue 547 896.42 − lignes en double 3 126.29 + montants vides retrouvés dans la base 16 203.78 = 560 973.91 €
-total affiché par la caisse (somme des douze fichiers) : 560 973.91 €
+somme lue 547 896.42 − lignes en double 3 126.29 + montants vides retrouvés dans la base 16 203.78 = 560 973.91 $
+total affiché par la caisse (somme des douze fichiers) : 560 973.91 $
 ```
 
-L'écart global (13 077,49 €) s'explique **au centime près** : les montants vides en retranchent 16 203,78 €, les lignes en double en ajoutent 3 126,29 €. C'est la forme la plus satisfaisante du contrôle : non pas « ça a l'air bon », mais « l'écart est expliqué, ligne à ligne ».
+L'écart global (13 077,49 \$) s'explique **au centime près** : les montants vides en retranchent 16 203,78 \$, les lignes en double en ajoutent 3 126,29 \$. C'est la forme la plus satisfaisante du contrôle : non pas « ça a l'air bon », mais « l'écart est expliqué, ligne à ligne ».
 
 > ✅ **À retenir.** Une lecture robuste d'un fichier qui évolue suit quatre principes : **détecter** (encodage, séparateur, en-tête) plutôt que supposer ; **tout lire en texte** puis convertir explicitement ; **uniformiser** les noms de colonnes dans une table de correspondance ; **contrôler** chaque fichier à l'aide d'un point fixe (le total affiché) et expliquer les écarts. Et gardez le **fichier d'origine** intact.
 

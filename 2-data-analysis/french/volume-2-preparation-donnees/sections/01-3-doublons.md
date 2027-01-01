@@ -75,7 +75,7 @@ Le site de la boutique exporte ses commandes dans `site_commandes.csv`. Un expor
 site = pd.read_csv(os.path.join(D, "site_commandes.csv"), dtype=str)
 print("lignes :", len(site), "| commandes distinctes :", site["order_ref"].nunique(), "| lignes strictement identiques :", int(site.duplicated().sum()))
 av = site[site["created_at"] < "2025-09-01"].copy()
-av["total_n"] = av["total"].str.replace("€", "", regex=False).str.replace(" ", "", regex=False).str.replace(",", ".", regex=False).astype(float)
+av["total_n"] = av["total"].str.replace("$", "", regex=False).str.replace(" ", "", regex=False).str.replace(",", ".", regex=False).astype(float)
 ```
 <!--sortie-->
 ```text
@@ -89,27 +89,27 @@ a = av.drop_duplicates("order_ref")
 b = a[~a["customer_email"].str.strip().str.lower().eq("test@example.com")]
 c = b[b["status"].str.lower() != "cancelled"]
 for nom, t in [("lignes brutes", av), ("sans doublons d'export", a), ("sans commandes de test", b), ("sans commandes annulées", c)]:
-    print(f"{nom:26s} {len(t):5d} commandes {t['total_n'].sum():12,.2f} €".replace(",", " "))
+    print(f"{nom:26s} {len(t):5d} commandes {t['total_n'].sum():12,.2f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-lignes brutes               3493 commandes   358 029.54 €
-sans doublons d'export      3431 commandes   350 778.16 €
-sans commandes de test      3397 commandes   350 744.16 €
-sans commandes annulées     3295 commandes   340 260.31 €
+lignes brutes               3493 commandes   358 029.54 $
+sans doublons d'export      3431 commandes   350 778.16 $
+sans commandes de test      3397 commandes   350 744.16 $
+sans commandes annulées     3295 commandes   340 260.31 $
 ```
 
-De janvier à août, le total brut est de 358 029,54 € pour 3 493 lignes. Les doublons en gonflent le nombre de 62 (1,8 %) et le montant de 7 251,38 € (2,1 %), les commandes de test de 34 €, et les commandes annulées de 10 484 € supplémentaires (3,1 %). Au total, **le chiffre d'affaires brut surestime le vrai de 5,2 %**. Le contrôle ultime, c'est la vérité : les commandes valides sont exactement 3 295, pour 340 260,31 €, comme l'enchaînement des trois filtres.
+De janvier à août, le total brut est de 358 029,54 \$ pour 3 493 lignes. Les doublons en gonflent le nombre de 62 (1,8 %) et le montant de 7 251,38 \$ (2,1 %), les commandes de test de 34 \$, et les commandes annulées de 10 484 \$ supplémentaires (3,1 %). Au total, **le chiffre d'affaires brut surestime le vrai de 5,2 %**. Le contrôle ultime, c'est la vérité : les commandes valides sont exactement 3 295, pour 340 260,31 \$, comme l'enchaînement des trois filtres.
 
 ```python
 vs = pd.read_csv(os.path.join(D, "verite_site.csv"))
 dates = site.drop_duplicates("order_ref").set_index("order_ref")["created_at"]
 vs = vs[vs["defaut"].isna() & (vs["order_ref"].map(dates) < "2025-09-01")]
-print("vérité : ", len(vs), "commandes valides,", f"{vs['total_vrai'].sum():,.2f} €".replace(",", " "))
+print("vérité : ", len(vs), "commandes valides,", f"{vs['total_vrai'].sum():,.2f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-vérité :  3295 commandes valides, 340 260.31 €
+vérité :  3295 commandes valides, 340 260.31 $
 ```
 
 Retenez la **méthode** : trois filtres, appliqués dans un ordre explicite, chacun accompagné de son compte. C'est ce qui permet de répondre à la question « d'où vient la différence entre mon chiffre et celui du site ? ».
@@ -129,7 +129,7 @@ print("lignes dans les fichiers :", len(cais), "| lignes identiques à une préc
 lignes dans les fichiers : 12678 | lignes identiques à une précédente : 163
 ```
 
-163 lignes sont identiques à une ligne précédente du même ticket. Faut-il toutes les retirer ? Pour trancher, il faut une **référence** : la base de données de la boutique sait, elle, ce que contient chaque ticket. On rapproche chaque ligne de la caisse d'une ligne de la base, avec une clé (ticket, article, quantité, prix) complétée d'un **rang** : la première ligne « Plaid, 1, 22,56 € » d'un ticket correspond à la première de la base, la deuxième à la deuxième, et ainsi de suite. Une ligne de la caisse **sans correspondance** est une ligne en trop.
+163 lignes sont identiques à une ligne précédente du même ticket. Faut-il toutes les retirer ? Pour trancher, il faut une **référence** : la base de données de la boutique sait, elle, ce que contient chaque ticket. On rapproche chaque ligne de la caisse d'une ligne de la base, avec une clé (ticket, article, quantité, prix) complétée d'un **rang** : la première ligne « Plaid, 1, 22,56 \$ » d'un ticket correspond à la première de la base, la deuxième à la deuxième, et ainsi de suite. Une ligne de la caisse **sans correspondance** est une ligne en trop.
 
 ```python
 produits = pd.read_csv(os.path.join(D, "produits.csv"))[["id_produit", "nom_produit"]]
@@ -151,19 +151,19 @@ lignes dans la base : 12611 | lignes de la caisse sans correspondance : 67
 La base compte 12 611 lignes pour les mêmes tickets : il y a **67 lignes en trop**, et non 163. Les **96 autres lignes « identiques »** sont de vraies ventes de deux exemplaires d'un même article. Mesurons ce que serait l'erreur d'un dédoublonnage sans référence.
 
 ```python
-fr = lambda x: f"{x:,.2f} €".replace(",", " ")
+fr = lambda x: f"{x:,.2f} $".replace(",", " ")
 print("avec la référence : ", int(en_trop.sum()), "lignes retirées, montant", fr(rapproche.loc[en_trop, "montant"].sum()))
 print("sans la référence :", int(identiques.sum()), "lignes retirées, montant", fr(cais.loc[identiques, "montant"].sum()))
 ```
 <!--sortie-->
 ```text
-avec la référence :  67 lignes retirées, montant 3 126.29 €
-sans la référence : 163 lignes retirées, montant 7 576.01 €
+avec la référence :  67 lignes retirées, montant 3 126.29 $
+sans la référence : 163 lignes retirées, montant 7 576.01 $
 ```
 
-Avec la référence, on retire exactement 67 lignes (3 126,29 €). Sans elle, on en retire 163 (7 576,01 €) : **4 449,72 € de vraies ventes** auraient disparu. La réconciliation (chapitre 3) est la généralisation de cette idée : un doublon se prouve contre une **source indépendante**.
+Avec la référence, on retire exactement 67 lignes (3 126,29 \$). Sans elle, on en retire 163 (7 576,01 \$) : **4 449,72 \$ de vraies ventes** auraient disparu. La réconciliation (chapitre 3) est la généralisation de cette idée : un doublon se prouve contre une **source indépendante**.
 
-> 🧪 **Remarque.** Le fichier de caisse contient, à la dernière ligne de chaque mois, un **total**. La somme de ces douze totaux (560 973,91 €) est **exactement** le chiffre d'affaires de la base pour ces tickets : la caisse avait raison, c'est l'export qui a perdu des montants et ajouté des doublons (section 1.4.6). Un total affiché est un excellent point de contrôle à conserver.
+> 🧪 **Remarque.** Le fichier de caisse contient, à la dernière ligne de chaque mois, un **total**. La somme de ces douze totaux (560 973,91 \$) est **exactement** le chiffre d'affaires de la base pour ces tickets : la caisse avait raison, c'est l'export qui a perdu des montants et ajouté des doublons (section 1.4.6). Un total affiché est un excellent point de contrôle à conserver.
 
 ### 1.3.4 Quel enregistrement garder ?
 

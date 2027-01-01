@@ -92,8 +92,10 @@ local function CodeBlock(cb)
   if ch then cb.text = t; return cb end
 end
 local function Code(c)
-  local t, ch = fix_code(c.text)
-  if ch then c.text = t; return c end
+  -- dans un tableau, `a \|\| b` est l'écriture Markdown de a || b
+  local raw = c.text:gsub("\\|", "|")
+  local t, ch = fix_code(raw)
+  if ch or raw ~= c.text then c.text = t; return c end
 end
 
 -- Écriture arabe (volume IV, section 2.4.4) : [texte]{.arabe} -> police DejaVu Sans, droite à gauche

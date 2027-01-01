@@ -281,9 +281,9 @@ META = {
         "id_client": ("Identifiant du client", "", "", "oui", "jamais vide", "clé du client, identique à clients.id_client", "indirecte"),
         "age": ("Âge au 31/12/2025", "années", "", "oui", "jamais vide", "2025 - année de naissance", "personnelle"),
         "canal_acquisition": ("Canal par lequel le client est arrivé", "", "Boutique|Site|Réseaux", "oui", "jamais vide", "CRM, première commande", ""),
-        "revenu_annuel": ("Revenu annuel estimé du foyer", "€", "", "non", "vide = non estimé", "modèle d'estimation externe (voir limites)", "personnelle"),
+        "revenu_annuel": ("Revenu annuel estimé du foyer", "$", "", "non", "vide = non estimé", "modèle d'estimation externe (voir limites)", "personnelle"),
         "nb_commandes_2025": ("Nombre de commandes passées en 2025", "commandes", "", "oui", "0 si aucune", "COUNT des commandes de 2025", ""),
-        "depense_2025": ("Dépense totale en 2025, TTC, remises déduites", "€", "", "non", "vide = non calculée", "SUM(lignes_commande.montant) de 2025", ""),
+        "depense_2025": ("Dépense totale en 2025, TTC, remises déduites", "$", "", "non", "vide = non calculée", "SUM(lignes_commande.montant) de 2025", ""),
         "satisfaction_moy": ("Satisfaction moyenne déclarée", "note de 1 à 5", "", "non", "vide = aucune réponse", "moyenne des réponses à l'enquête", ""),
         "minutes_site": ("Temps passé sur le site", "minutes", "", "oui", "jamais vide", "journal de navigation, cumul 2025", "personnelle"),
     },
@@ -301,8 +301,8 @@ META = {
         "id_produit": ("Identifiant du produit", "", "", "oui", "jamais vide", "clé primaire", ""),
         "nom_produit": ("Désignation commerciale", "", "", "oui", "jamais vide", "catalogue ; NON unique (voir limites)", ""),
         "categorie": ("Catégorie", "", "Cuisine|Maison|Décoration|Papeterie|Jardin|Bien-être", "oui", "jamais vide", "catalogue", ""),
-        "prix_vente": ("Prix de vente catalogue TTC", "€", "", "oui", "jamais vide", "tarif en vigueur au 31/12/2025", ""),
-        "cout_achat": ("Coût d'achat unitaire HT", "€", "", "oui", "jamais vide", "dernière facture fournisseur", "confidentielle"),
+        "prix_vente": ("Prix de vente catalogue TTC", "$", "", "oui", "jamais vide", "tarif en vigueur au 31/12/2025", ""),
+        "cout_achat": ("Coût d'achat unitaire HT", "$", "", "oui", "jamais vide", "dernière facture fournisseur", "confidentielle"),
         "fournisseur": ("Fournisseur", "", "", "oui", "jamais vide", "Fournisseur A à H", ""),
         "date_lancement": ("Date de mise au catalogue", "date (aaaa-mm-jj)", "", "oui", "jamais vide", "catalogue", ""),
     },
@@ -332,9 +332,9 @@ def dico_complet(df, nom_jeu):
     return out.sort_values("ordre").drop(columns="ordre").reset_index(drop=True)
 
 
-def eur(v, nd=2):
-    """formatage français d'un montant : 211 433,79 €"""
-    return f"{v:,.{nd}f}".replace(",", " ").replace(".", ",") + " €"
+def usd(v, nd=2):
+    """formatage français d'un montant : 211 433,79 $"""
+    return f"{v:,.{nd}f}".replace(",", " ").replace(".", ",") + " $"
 
 
 def nombre(v, nd=0):

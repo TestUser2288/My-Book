@@ -8,7 +8,7 @@ profil = O.charger("profil_clients")
 
 ### 4.2.1 À quoi sert un dictionnaire, et ce qu'il contient
 
-Imaginez que vous receviez le fichier `profil_clients.csv` sans autre explication. Vous voyez une colonne `satisfaction_moy` : est-elle sur 5 ? sur 10 ? calculée sur combien de réponses ? Une colonne `revenu_annuel` : en euros ? du client ou de son foyer ? réel ou estimé ? Un dictionnaire répond à ces questions **une fois pour toutes**, au lieu que chaque lecteur les pose à chaque analyse.
+Imaginez que vous receviez le fichier `profil_clients.csv` sans autre explication. Vous voyez une colonne `satisfaction_moy` : est-elle sur 5 ? sur 10 ? calculée sur combien de réponses ? Une colonne `revenu_annuel` : en dollars ? du client ou de son foyer ? réel ou estimé ? Un dictionnaire répond à ces questions **une fois pour toutes**, au lieu que chaque lecteur les pose à chaque analyse.
 
 Pour chaque colonne, on documente onze attributs. Les premiers décrivent la colonne, les suivants disent quelles valeurs on peut y rencontrer, les derniers d'où elle vient.
 
@@ -17,7 +17,7 @@ Pour chaque colonne, on documente onze attributs. Les premiers décrivent la col
 | **Nom** | Comment s'appelle-t-elle dans le fichier ? | `revenu_annuel` |
 | **Libellé** | Que représente-t-elle, en une phrase ? | revenu annuel estimé du foyer |
 | **Type** | Quel type de valeur, technique et logique ? | décimal (`float64`) |
-| **Unité** | En quelle unité ? | € |
+| **Unité** | En quelle unité ? | \$ |
 | **Valeurs permises** | Quel domaine, quelles bornes ? | positif ; modalités listées pour les catégories |
 | **Obligatoire** | Peut-elle être vide ? | non |
 | **Codage des manquants** | Que veut dire une cellule vide ? | « non estimé » |
@@ -73,7 +73,7 @@ print(yaml.safe_dump({k: (v.item() if hasattr(v, "item") else v) for k, v in ent
 ```text
 colonne: revenu_annuel
 libelle: Revenu annuel estimé du foyer
-unite: €
+unite: $
 type: float64
 manquants_pct: 17.3
 codage_manquant: vide = non estimé
@@ -92,9 +92,9 @@ print(dico[["colonne", "libelle", "unite", "manquants_pct", "sensibilite"]].to_s
         id_client                         Identifiant du client                          0.0   indirecte
               age                             Âge au 31/12/2025        années            0.0 personnelle
 canal_acquisition         Canal par lequel le client est arrivé                          0.0            
-    revenu_annuel                 Revenu annuel estimé du foyer             €           17.3 personnelle
+    revenu_annuel                 Revenu annuel estimé du foyer             $           17.3 personnelle
 nb_commandes_2025           Nombre de commandes passées en 2025     commandes            0.0            
-     depense_2025 Dépense totale en 2025, TTC, remises déduites             €            5.0            
+     depense_2025 Dépense totale en 2025, TTC, remises déduites             $            5.0            
  satisfaction_moy                 Satisfaction moyenne déclarée note de 1 à 5            9.4            
      minutes_site                       Temps passé sur le site       minutes            0.0 personnelle
 ```
@@ -264,7 +264,7 @@ Le CRM est de loin le jeu le plus **sensible** : 9 colonnes sur 11 sont des donn
 
 Un dictionnaire n'est jamais « terminé » : les colonnes évoluent, les unités changent, des modalités apparaissent. Ce qui compte est de **suivre** ces changements au lieu de les subir. Deux habitudes suffisent.
 
-**Un journal des changements** (*change log*) en tête du dictionnaire : à chaque modification, la date, le changement, la raison et le nom de la personne. Par exemple : « 2025-09-15 : `total` passe de l'euro au centime (changement de la plateforme du site) ; ancienne valeur : euros ». C'est ce qui permet, six mois plus tard, de comprendre pourquoi une série **saute** à une date précise.
+**Un journal des changements** (*change log*) en tête du dictionnaire : à chaque modification, la date, le changement, la raison et le nom de la personne. Par exemple : « 2025-09-15 : `total` passe de le dollar au centime (changement de la plateforme du site) ; ancienne valeur : dollars ». C'est ce qui permet, six mois plus tard, de comprendre pourquoi une série **saute** à une date précise.
 
 **Un numéro de version qui dit la gravité du changement.** On distingue deux sortes de modifications.
 

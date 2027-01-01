@@ -52,7 +52,7 @@ médiane du total avant le 15/09 : 82.93 | après : 7808.0
 rapport : 94.2
 ```
 
-**Lecture.** Le total médian passe de 82,93 € avant le 15 septembre à 7 808 après : un rapport de l'ordre de **100** (94 ici, la différence tenant à la variation normale du panier d'une période à l'autre). Le changement d'unité est **confirmé par les données** : la rubrique de la fiche n'est plus une rumeur.
+**Lecture.** Le total médian passe de 82,93 \$ avant le 15 septembre à 7 808 après : un rapport de l'ordre de **100** (94 ici, la différence tenant à la variation normale du panier d'une période à l'autre). Le changement d'unité est **confirmé par les données** : la rubrique de la fiche n'est plus une rumeur.
 
 **Étape 3 — La fiche.** On consigne ce que l'on sait, y compris les défauts découverts.
 
@@ -76,7 +76,7 @@ limite n° 2           : total en texte ; en centimes à partir du 15/09
 droits                : adresses e-mail : données personnelles
 lignes                : 6 259
 colonnes              : 9
-empreinte du contenu  : 37254f3f50e0
+empreinte du contenu  : 5db1f9165df2
 ```
 
 **À vous.** Ajoutez la rubrique « version » et le propriétaire du jeu. Que diriez-vous à la personne qui vous a livré l'export, pour obtenir la date d'extraction exacte ?
@@ -85,7 +85,7 @@ empreinte du contenu  : 37254f3f50e0
 
 **Objectif.** Nettoyer l'export du site en consignant **chaque** décision dans un journal, vérifier l'équation de conservation, puis juger le nettoyage avec la vérité.
 
-**Étape 1 — La fonction de nettoyage.** Cinq étapes : commandes de test, doublons d'export, annulées (selon la définition du glossaire), puis conversion du total en euros.
+**Étape 1 — La fonction de nettoyage.** Cinq étapes : commandes de test, doublons d'export, annulées (selon la définition du glossaire), puis conversion du total en dollars.
 
 ```python
 def nettoyer_site(brut):
@@ -98,8 +98,8 @@ def nettoyer_site(brut):
     df = j.etape(df, df[df["status"] != "cancelled"].copy(), "retirer les commandes annulées", "exclues du chiffre d'affaires (glossaire)")
     nb = pd.to_numeric(df["total"].str.replace(r"[^\d,.]", "", regex=True).str.replace(",", "."), errors="coerce")
     cent = df["created_at"] >= "2025-09-15"
-    df["total_eur"] = np.where(cent, nb / 100, nb)
-    df = j.etape(df, df, "total : texte vers nombre ; centimes vers euros dès le 15/09", "l'unité dépend de la date", modifiees=int(cent.sum()))
+    df["total_usd"] = np.where(cent, nb / 100, nb)
+    df = j.etape(df, df, "total : texte vers nombre ; centimes vers dollars dès le 15/09", "l'unité dépend de la date", modifiees=int(cent.sum()))
     return df, j
 
 site_propre, jn = nettoyer_site(so)
@@ -117,7 +117,7 @@ lecture   6259   6259         0          0
 lues, retirées, finales : (6259, 362, 5897)
 ```
 
-**Lecture.** 6 259 lignes lues, 60 + 121 + 181 retirées, 5 897 lignes finales : l'équation de conservation tombe juste. L'étape 4 ne retire rien mais **modifie 2 367 lignes** (les 2 367 commandes d'après le 15 septembre, dont le total passe des centimes aux euros).
+**Lecture.** 6 259 lignes lues, 60 + 121 + 181 retirées, 5 897 lignes finales : l'équation de conservation tombe juste. L'étape 4 ne retire rien mais **modifie 2 367 lignes** (les 2 367 commandes d'après le 15 septembre, dont le total passe des centimes aux dollars).
 
 **Étape 2 — Juger avec la vérité.** Le fichier de vérité dit quelles lignes étaient de test, des doublons d'export ou des annulées, et quel était le vrai total.
 
@@ -127,17 +127,17 @@ base = ver[~ver["defaut"].isin(["test", "doublon_export"])].drop_duplicates("ord
 print("vérité : tests", int((ver["defaut"] == "test").sum()), "| doublons", int((ver["defaut"] == "doublon_export").sum()),
       "| annulées", int((base["defaut"] == "annulee").sum()))
 chk = site_propre.merge(ver.drop_duplicates("order_ref")[["order_ref", "total_vrai"]], on="order_ref")
-print("écart maximal entre total_eur et le vrai total :", round((chk["total_eur"] - chk["total_vrai"]).abs().max(), 2), "€")
-print("commandes restantes :", len(site_propre), "| chiffre d'affaires :", O.eur(site_propre["total_eur"].sum()))
+print("écart maximal entre total_usd et le vrai total :", round((chk["total_usd"] - chk["total_vrai"]).abs().max(), 2), "$")
+print("commandes restantes :", len(site_propre), "| chiffre d'affaires :", O.usd(site_propre["total_usd"].sum()))
 ```
 <!--sortie-->
 ```text
 vérité : tests 60 | doublons 121 | annulées 181
-écart maximal entre total_eur et le vrai total : 0.0 €
-commandes restantes : 5897 | chiffre d'affaires : 600 164,13 €
+écart maximal entre total_usd et le vrai total : 0.0 $
+commandes restantes : 5897 | chiffre d'affaires : 600 164,13 $
 ```
 
-**Lecture.** Le nettoyage retire **exactement** ce que la vérité dit : 60 tests, 121 doublons, 181 annulées, et le total converti coïncide avec le vrai total à zéro euro près. Le chiffre d'affaires nettoyé est de 600 164,13 €. Ce résultat parfait n'a rien de normal : les règles sont **exactes** parce que les défauts ont été fabriqués pour l'être ; sur une vraie donnée, le journal montrerait aussi ses fausses fusions, comme au livre (section 4.1.5).
+**Lecture.** Le nettoyage retire **exactement** ce que la vérité dit : 60 tests, 121 doublons, 181 annulées, et le total converti coïncide avec le vrai total à zéro dollar près. Le chiffre d'affaires nettoyé est de 600 164,13 \$. Ce résultat parfait n'a rien de normal : les règles sont **exactes** parce que les défauts ont été fabriqués pour l'être ; sur une vraie donnée, le journal montrerait aussi ses fausses fusions, comme au livre (section 4.1.5).
 
 **À vous.** Que se passerait-il si l'on oubliait la conversion des centimes ? Calculez le chiffre d'affaires **sans** la conversion et comparez.
 
@@ -193,8 +193,8 @@ relu : (7, 11) | colonnes du dictionnaire : ['colonne', 'type', 'manquants_pct',
     id_produit      Identifiant du produit                                                                                      
    nom_produit     Désignation commerciale                                                                                      
      categorie                   Catégorie                   Cuisine|Maison|Décoration|Papeterie|Jardin|Bien-être               
-    prix_vente Prix de vente catalogue TTC                 €                                                                    
-    cout_achat    Coût d'achat unitaire HT                 €                                                      confidentielle
+    prix_vente Prix de vente catalogue TTC                 $                                                                    
+    cout_achat    Coût d'achat unitaire HT                 $                                                      confidentielle
    fournisseur                 Fournisseur                                                                                      
 date_lancement   Date de mise au catalogue date (aaaa-mm-jj)                                                                    
 ```
@@ -305,14 +305,14 @@ x25 = x[x["date_commande"] >= "2025-01-01"]
 ttc = x25["montant"].sum() / x25["id_commande"].nunique()
 ht = ttc / 1.2
 par_canal = (x25.groupby("canal")["montant"].sum() / x25.groupby("canal")["id_commande"].nunique())
-print("TTC remises déduites :", O.eur(ttc), "| HT :", O.eur(ht), "| moyenne des paniers moyens des canaux :", O.eur(par_canal.mean()))
+print("TTC remises déduites :", O.usd(ttc), "| HT :", O.usd(ht), "| moyenne des paniers moyens des canaux :", O.usd(par_canal.mean()))
 ```
 <!--sortie-->
 ```text
-TTC remises déduites : 102,33 € | HT : 85,27 € | moyenne des paniers moyens des canaux : 102,38 €
+TTC remises déduites : 102,33 $ | HT : 85,27 $ | moyenne des paniers moyens des canaux : 102,38 $
 ```
 
-**Lecture.** Le panier moyen 2025 est de 102,33 € TTC, remises déduites, et de 85,27 € hors taxe. La moyenne des paniers moyens des canaux (102,38 €) en est proche **ici**, mais rien ne l'y oblige : si les canaux avaient des tailles très différentes, l'écart serait plus grand. La règle du glossaire (calculer sur le total) protège de ce risque, même quand il est faible.
+**Lecture.** Le panier moyen 2025 est de 102,33 \$ TTC, remises déduites, et de 85,27 \$ hors taxe. La moyenne des paniers moyens des canaux (102,38 \$) en est proche **ici**, mais rien ne l'y oblige : si les canaux avaient des tailles très différentes, l'écart serait plus grand. La règle du glossaire (calculer sur le total) protège de ce risque, même quand il est faible.
 
 **Étape 3 — Le glossaire, en YAML.** On écrit les définitions retenues sous une forme qu'un programme peut lire, puis on la relit.
 
@@ -470,7 +470,7 @@ print("recoupement :", round(y["montant"].sum(), 2), "| lignes :", len(y), "| id
 recoupement : 30903.86 | lignes : 657 | identique : True
 ```
 
-**Lecture.** Le rejeu donne 30 903,86 € sur 657 lignes, et le calcul indépendant (une jointure écrite à la main) le confirme.
+**Lecture.** Le rejeu donne 30 903,86 \$ sur 657 lignes, et le calcul indépendant (une jointure écrite à la main) le confirme.
 
 **Étape 3 — Le fichier remplacé.** On rejoue la documentation sur la copie modifiée de l'application 4.7 : les chiffres sortent, mais l'empreinte ne correspond plus.
 
@@ -491,7 +491,7 @@ sur la copie dont produits.csv a changé : {'empreintes_ok': True, 'valeur': 309
 
 ### Exercice 4.1 ⭐ — Qu'est-ce qui manque ? (section 4.1.1)
 
-Une collègue vous transmet un fichier avec ce seul mot d'accompagnement : « `ventes_final2.xlsx` : ventes nettoyées, chiffres en euros, voir mon notebook. » Listez **six** informations qui manquent pour que vous puissiez refaire son travail et défendre ses chiffres.
+Une collègue vous transmet un fichier avec ce seul mot d'accompagnement : « `ventes_final2.xlsx` : ventes nettoyées, chiffres en dollars, voir mon notebook. » Listez **six** informations qui manquent pour que vous puissiez refaire son travail et défendre ses chiffres.
 
 ### Exercice 4.2 ⭐ — La fiche du catalogue fournisseur (section 4.1.2)
 
@@ -535,13 +535,13 @@ Une campagne d'e-mails suit cette chaîne : `rapprochement.py` lit `crm.csv` et 
 
 ### Exercice 4.12 ⭐⭐⭐ — Une documentation qui se trompe (section 4.3.8)
 
-Une collègue vous a laissé cette documentation : « CA TTC du canal Site, T4 2025 = 211 433,79 € ; filtres : `canal == 'Site'`, `date_commande >= '2025-10-01'`, `date_commande <= '2025-12-30'`. » Rejouez-la. Le chiffre annoncé est-il retrouvé ? Trouvez la cause de l'écart, corrigez la documentation et chiffrez l'effet de l'erreur.
+Une collègue vous a laissé cette documentation : « CA TTC du canal Site, T4 2025 = 211 433,79 \$ ; filtres : `canal == 'Site'`, `date_commande >= '2025-10-01'`, `date_commande <= '2025-12-30'`. » Rejouez-la. Le chiffre annoncé est-il retrouvé ? Trouvez la cause de l'écart, corrigez la documentation et chiffrez l'effet de l'erreur.
 
 ## Corrigés
 
 ### Corrigé 4.1
 
-Il manque, au minimum : (1) la **source** (d'où viennent les données brutes, quel système) ; (2) la **date d'extraction** ; (3) le **périmètre** (quelles années, quels canaux, quelles lignes exclues) ; (4) le **grain** (une ligne = une commande, une ligne de commande, un client ?) ; (5) les **règles de nettoyage** avec leurs effectifs (« nettoyées » ne dit pas ce qui a été retiré) ; (6) la **définition** des chiffres : TTC ou HT, remises déduites ou non, périodes. Et aussi : la **version** du fichier, l'**unité** réelle (« euros » sans date de validité est suspect), le **lieu du notebook** et la façon de le relancer. La phrase de la collègue est une affirmation, pas une documentation.
+Il manque, au minimum : (1) la **source** (d'où viennent les données brutes, quel système) ; (2) la **date d'extraction** ; (3) le **périmètre** (quelles années, quels canaux, quelles lignes exclues) ; (4) le **grain** (une ligne = une commande, une ligne de commande, un client ?) ; (5) les **règles de nettoyage** avec leurs effectifs (« nettoyées » ne dit pas ce qui a été retiré) ; (6) la **définition** des chiffres : TTC ou HT, remises déduites ou non, périodes. Et aussi : la **version** du fichier, l'**unité** réelle (« dollars » sans date de validité est suspect), le **lieu du notebook** et la façon de le relancer. La phrase de la collègue est une affirmation, pas une documentation.
 
 ### Corrigé 4.2
 
@@ -587,7 +587,7 @@ Lignes finales attendues : $5\,000-120-480-35=4\,365$ (l'étape 2 ne retire rien
 O.squelette(O.charger("site_commandes", dtype=str))
 ```
 
-Le squelette **apprend** : (1) toutes les colonnes sont du texte, y compris `total` et `created_at` (donc rien n'est typé) ; (2) `promo_code` est vide pour environ 84 % des lignes (l'absence de code est un cas normal, pas une erreur) ; (3) `order_ref` a **moins de valeurs distinctes que de lignes** (des doublons d'export). Il **ne peut pas** dire : (1) que `total` est en euros avant le 15 septembre et en **centimes** après ; (2) que `paid`, `PAID` et `Paid` sont le **même** statut ; (3) que `test@example.com` désigne des commandes de test à écarter. Aucune de ces trois informations n'est dans les valeurs : elles viennent de la source ou de l'enquête.
+Le squelette **apprend** : (1) toutes les colonnes sont du texte, y compris `total` et `created_at` (donc rien n'est typé) ; (2) `promo_code` est vide pour environ 84 % des lignes (l'absence de code est un cas normal, pas une erreur) ; (3) `order_ref` a **moins de valeurs distinctes que de lignes** (des doublons d'export). Il **ne peut pas** dire : (1) que `total` est en dollars avant le 15 septembre et en **centimes** après ; (2) que `paid`, `PAID` et `Paid` sont le **même** statut ; (3) que `test@example.com` désigne des commandes de test à écarter. Aucune de ces trois informations n'est dans les valeurs : elles viennent de la source ou de l'enquête.
 
 ### Corrigé 4.7
 
@@ -596,8 +596,8 @@ Le squelette **apprend** : (1) toutes les colonnes sont du texte, y compris `tot
 | `order_ref` | Référence de la commande | `str` → identifiant | | `WEB-` + 6 chiffres (ou `WEB-T` pour un test) | oui | jamais vide | plateforme du site ; **non unique** (doublons d'export) |
 | `created_at` | Date et heure de création | `str` → date-heure | | ISO ; **sans fuseau** avant le 15/09, en **UTC** (`Z`) après | oui | jamais vide | plateforme |
 | `status` | Statut de la commande | `str` → catégorie | | `paid`, `cancelled` après mise en minuscules ; écrit `paid`, `PAID` ou `Paid` | oui | jamais vide | plateforme |
-| `total` | Total de la commande TTC, remises déduites | `str` → montant | € jusqu'au 14/09/2025, **centimes** à partir du 15/09 | positif | oui | jamais vide | somme des lignes ; **texte** avec `€`, virgule ou point |
-| `currency` | Devise | `str` → catégorie | | `EUR` ; écrit `EUR`, `eur` ou `€` | oui | jamais vide | plateforme |
+| `total` | Total de la commande TTC, remises déduites | `str` → montant | \$ jusqu'au 14/09/2025, **centimes** à partir du 15/09 | positif | oui | jamais vide | somme des lignes ; **texte** avec `$`, virgule ou point |
+| `currency` | Devise | `str` → catégorie | | `USD` ; écrit `USD`, `usd` ou `$` | oui | jamais vide | plateforme |
 
 Le dictionnaire écrit **les pièges** que le squelette ne voit pas : l'unité qui change à une date, la casse du statut, le format du total.
 
@@ -701,12 +701,12 @@ print("avec <= 2025-12-30 :", faux["valeur"], "| avec <= 2025-12-31 :", juste["v
 avec <= 2025-12-30 : 210063.78 | avec <= 2025-12-31 : 211433.79 | écart : 1370.01
 ```
 
-Le chiffre annoncé (211 433,79 €) n'est **pas** retrouvé : la borne haute du filtre est le **30 décembre** au lieu du **31**, de sorte que le dernier jour du trimestre est oublié. La documentation corrigée (`<= '2025-12-31'`) redonne 211 433,79 €. L'effet de l'erreur est l'écart affiché : le chiffre d'affaires **d'une seule journée** (le 31 décembre), que personne n'aurait vu sans rejouer. C'est l'intérêt d'une documentation **exécutable** : une erreur de rédaction devient une erreur détectable.
+Le chiffre annoncé (211 433,79 \$) n'est **pas** retrouvé : la borne haute du filtre est le **30 décembre** au lieu du **31**, de sorte que le dernier jour du trimestre est oublié. La documentation corrigée (`<= '2025-12-31'`) redonne 211 433,79 \$. L'effet de l'erreur est l'écart affiché : le chiffre d'affaires **d'une seule journée** (le 31 décembre), que personne n'aurait vu sans rejouer. C'est l'intérêt d'une documentation **exécutable** : une erreur de rédaction devient une erreur détectable.
 
 ## Pistes pour les « À vous » des applications
 
 - **4.1.** La fiche gagne `version : v1` et `propriétaire : équipe du site (à confirmer)`. À la personne qui a fait l'export, on demande par écrit : « à quelle date et à quelle heure l'export a-t-il été lancé, et avec quel filtre de période ? ».
-- **4.2.** Sans la conversion, le chiffre d'affaires nettoyé serait de **23 891 020,95 €** au lieu de 600 164,13 €, soit près de **quarante fois** trop : les 2 367 commandes d'après le 15 septembre pèseraient cent fois leur valeur.
+- **4.2.** Sans la conversion, le chiffre d'affaires nettoyé serait de **23 891 020,95 \$** au lieu de 600 164,13 \$, soit près de **quarante fois** trop : les 2 367 commandes d'après le 15 septembre pèseraient cent fois leur valeur.
 - **4.3.** Dans `clients`, cinq colonnes sont marquées sensibles : l'identifiant (indirecte), l'année de naissance, la ville et le consentement (personnelles), et la validité de l'e-mail (indirecte). Le canal d'acquisition, la carte de fidélité et la date d'inscription ne le sont pas, mais **croisés** avec la ville et l'année de naissance ils peuvent aider à retrouver une personne : c'est l'objet du chapitre 5.
 - **4.4.** Un consentement vide est d'abord un défaut **de saisie** (ou d'absence de recueil) : le dictionnaire a raison de dire « obligatoire ». On peut décider de le traiter comme « non » par prudence, **à écrire** dans le dictionnaire (`vide = non renseigné, traité comme refus`) et dans le journal des changements, avec la date et la raison.
 - **4.5.** « Commande annulée » : statut `cancelled` après mise en minuscules, exclue du chiffre d'affaires ; contre-exemple : une commande retournée. « Trimestre » : trimestre civil, du 1er janvier, avril, juillet ou octobre au dernier jour du troisième mois, bornes **incluses** ; contre-exemple : une extraction arrêtée au 15 du dernier mois.

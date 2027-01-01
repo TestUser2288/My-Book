@@ -70,8 +70,8 @@ def lire_caisse(dossier=None):
 
 
 def montant_site_en_nombre(texte):
-    """« 1 245,00 € », « 45.9 », « 4590 » -> nombre (SANS deviner l'unité : le texte « 4590 » devient 4590.0)"""
-    t = str(texte).replace("€", "").replace(" ", "").replace(" ", "").strip().replace(",", ".")
+    """« 1 245,00 $ », « 45.9 », « 4590 » -> nombre (SANS deviner l'unité : le texte « 4590 » devient 4590.0)"""
+    t = str(texte).replace("$", "").replace(" ", "").replace(" ", "").strip().replace(",", ".")
     return float(t)
 
 
@@ -204,7 +204,7 @@ def indicateurs_qualite(crm, site, site_l, caisse, fichiers, cmd, lig, prod, ref
     # --- Site
     ajoute("Site", "Complétude", "champs obligatoires renseignés", 100 * site[["order_ref", "created_at", "status", "customer_email", "total"]].notna().all(axis=1).mean())
     ajoute("Site", "Validité", "statut en minuscules (liste stricte)", 100 * site["status"].isin(["paid", "cancelled"]).mean())
-    ajoute("Site", "Validité", "devise = EUR", 100 * site["currency"].eq("EUR").mean())
+    ajoute("Site", "Validité", "devise = USD", 100 * site["currency"].eq("USD").mean())
     ajoute("Site", "Validité", "pas une commande de test", 100 * site["customer_email"].ne("test@example.com").mean())
     ajoute("Site", "Unicité", "numéro de commande unique", 100 * (1 - site["order_ref"].duplicated().sum() / len(site)))
     t = site["total"].map(montant_site_en_nombre)

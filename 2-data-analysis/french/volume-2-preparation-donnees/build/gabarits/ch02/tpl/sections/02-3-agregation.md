@@ -43,7 +43,7 @@ NUM("ca_site_dec", dec_s["ca"]); NUM("cmd_site_dec", dec_s["commandes"]); NUM("l
 NUM("ca_site_oct", par_mois.loc[("Site", "2025-10"), "ca"]); NUM("pm_site_nov", par_mois.loc[("Site", "2025-11"), "panier_moyen"])
 ```
 
-Trois définitions à ne pas confondre. Le **nombre de lignes** (`size`) est un comptage d'articles : {{lignes_site_dec:,.0f}} en décembre pour le site. Le **nombre de commandes** (`nunique` sur `id_commande`) est un comptage de paniers : {{cmd_site_dec:,.0f}}. Le **panier moyen** est le **chiffre d'affaires divisé par le nombre de commandes** ({{ca_site_dec:,.0f}} € / {{cmd_site_dec:,.0f}} = {{pm_site_dec:.2f}} €), et **non** le montant moyen d'une ligne, qui serait environ deux fois plus petit. Le taux de marge de décembre ({{tm_site_dec:.1f}} %) est, comme en 2.1.2, un rapport de sommes.
+Trois définitions à ne pas confondre. Le **nombre de lignes** (`size`) est un comptage d'articles : {{lignes_site_dec:,.0f}} en décembre pour le site. Le **nombre de commandes** (`nunique` sur `id_commande`) est un comptage de paniers : {{cmd_site_dec:,.0f}}. Le **panier moyen** est le **chiffre d'affaires divisé par le nombre de commandes** ({{ca_site_dec:,.0f}} \$ / {{cmd_site_dec:,.0f}} = {{pm_site_dec:.2f}} \$), et **non** le montant moyen d'une ligne, qui serait environ deux fois plus petit. Le taux de marge de décembre ({{tm_site_dec:.1f}} %) est, comme en 2.1.2, un rapport de sommes.
 
 Il y a pourtant un piège plus subtil que le choix de la fonction : certains comptages **ne s'additionnent pas**. Une commande appartient à **un seul** mois, donc le nombre de commandes distinctes d'une année est bien la somme des nombres mensuels. Un client, lui, peut acheter plusieurs mois. Comparons, avec la base, la somme des clients distincts mois par mois et le nombre de clients distincts de l'année.
 
@@ -109,7 +109,7 @@ NUM("part_unique", (clients_2025["nb_commandes"] == 1).mean() * 100)
 cp = clients_2025["canal_principal"].value_counts(); NUM("cp_boutique", cp["Boutique"]); NUM("cp_site", cp["Site"]); NUM("cp_reseaux", cp["Réseaux"])
 ```
 
-La moyenne du nombre de commandes ({{nb_cmd_moy:.1f}}) est supérieure à la médiane ({{nb_cmd_med:.0f}}) : quelques gros clients (jusqu'à {{nb_cmd_max:.0f}} commandes) tirent la moyenne, et {{part_unique:.0f}} % des clients n'ont acheté **qu'une fois** en 2025. Le client médian a dépensé {{ca_cli_med:.0f}} € et sa dernière commande date de {{rec_med:.0f}} jours : tout ce qu'une **segmentation** de clientèle (volume III de cette série) saura exploiter.
+La moyenne du nombre de commandes ({{nb_cmd_moy:.1f}}) est supérieure à la médiane ({{nb_cmd_med:.0f}}) : quelques gros clients (jusqu'à {{nb_cmd_max:.0f}} commandes) tirent la moyenne, et {{part_unique:.0f}} % des clients n'ont acheté **qu'une fois** en 2025. Le client médian a dépensé {{ca_cli_med:.0f}} \$ et sa dernière commande date de {{rec_med:.0f}} jours : tout ce qu'une **segmentation** de clientèle (volume III de cette série) saura exploiter.
 
 Chaque changement de grain se **contrôle**. Les trois tables doivent porter le **même chiffre d'affaires** et le **même nombre de commandes**.
 
@@ -163,7 +163,7 @@ NUM("ca_t4", f.groupby("trimestre")["montant"].sum().loc[4]); NUM("ca_t1", f.gro
 NUM("jours_vente_boutique", ventes.loc[ventes["canal"] == "Boutique", "date"].nunique()); NUM("jours_vente_site", ventes.loc[ventes["canal"] == "Site", "date"].nunique())
 ```
 
-La jointure conserve les {{n_ventes_g:,.0f}} lignes, sans date orpheline : le trimestre est ajouté à chaque ligne en un seul geste (le quatrième trimestre pèse {{ca_t4:,.0f}} € contre {{ca_t1:,.0f}} € pour le premier). Le **calendrier** offre autre chose : il liste **tous** les jours, y compris ceux où rien ne s'est vendu. Ici la Boutique a des ventes sur {{jours_vente_boutique:.0f}} jours sur {{n_jours:.0f}}, et le Site sur {{jours_vente_site:.0f}} : aucune journée creuse. Mais dans une série où un jour manquerait, c'est **la dimension de date qui le ferait voir**, alors qu'un `groupby` sur la table de faits ne produirait simplement **pas de ligne** pour ce jour (et un graphique le raccorderait sans rien dire).
+La jointure conserve les {{n_ventes_g:,.0f}} lignes, sans date orpheline : le trimestre est ajouté à chaque ligne en un seul geste (le quatrième trimestre pèse {{ca_t4:,.0f}} \$ contre {{ca_t1:,.0f}} \$ pour le premier). Le **calendrier** offre autre chose : il liste **tous** les jours, y compris ceux où rien ne s'est vendu. Ici la Boutique a des ventes sur {{jours_vente_boutique:.0f}} jours sur {{n_jours:.0f}}, et le Site sur {{jours_vente_site:.0f}} : aucune journée creuse. Mais dans une série où un jour manquerait, c'est **la dimension de date qui le ferait voir**, alors qu'un `groupby` sur la table de faits ne produirait simplement **pas de ligne** pour ce jour (et un graphique le raccorderait sans rien dire).
 
 > 💡 **Intuition.** Une table de faits répond à « *combien ?* », une dimension à « *selon quoi ?* ». Quand une question commence par « par… » (par mois, par catégorie, par canal), elle désigne une dimension.
 
@@ -188,13 +188,13 @@ cum_sql = duckdb.sql(q).df()
 assert np.allclose(cum_sql["cumul"].values, jour["cumul"].values)
 ```
 
-Le chiffre d'affaires cumulé atteint {{cumul_fin:,.0f}} € au 31 décembre (c'est exactement la somme de la table : un cumul **se termine par le total**, autre contrôle). La moyenne mobile ne commence qu'au septième jour : les six premières valeurs sont **vides** ({{moy7_vide:.0f}} jours), parce que `min_periods=7` refuse de calculer sur une fenêtre incomplète ; on préfère un vide à une valeur trompeuse. Elle vaut {{moy7_juin:,.0f}} € par jour à la mi-juin et {{moy7_dec:,.0f}} € à la mi-décembre. Le même cumul s'écrit en SQL par une **fonction fenêtre** (`sum(...) over (order by date)`, volume I, section 3.3.5) ; calculé avec DuckDB sur le fichier écrit en 2.2.9, il donne la même série.
+Le chiffre d'affaires cumulé atteint {{cumul_fin:,.0f}} \$ au 31 décembre (c'est exactement la somme de la table : un cumul **se termine par le total**, autre contrôle). La moyenne mobile ne commence qu'au septième jour : les six premières valeurs sont **vides** ({{moy7_vide:.0f}} jours), parce que `min_periods=7` refuse de calculer sur une fenêtre incomplète ; on préfère un vide à une valeur trompeuse. Elle vaut {{moy7_juin:,.0f}} \$ par jour à la mi-juin et {{moy7_dec:,.0f}} \$ à la mi-décembre. Le même cumul s'écrit en SQL par une **fonction fenêtre** (`sum(...) over (order by date)`, volume I, section 3.3.5) ; calculé avec DuckDB sur le fichier écrit en 2.2.9, il donne la même série.
 
 ```python hide
 fig, ax = plt.subplots(1, 2, figsize=(8.2, 3.0))
-ax[0].plot(jour.index, jour["cumul"] / 1000, color=BLEU); ax[0].set_title("Chiffre d'affaires cumulé (k€)", loc="left"); ax[0].tick_params(axis="x", labelsize=7)
+ax[0].plot(jour.index, jour["cumul"] / 1000, color=BLEU); ax[0].set_title("Chiffre d'affaires cumulé (k$)", loc="left"); ax[0].tick_params(axis="x", labelsize=7)
 ax[1].plot(jour.index, jour["total"] / 1000, color=MUET, lw=0.8, label="par jour"); ax[1].plot(jour.index, jour["moy7"] / 1000, color=ORANGE, label="moyenne sur 7 jours")
-ax[1].set_title("CA quotidien (k€)", loc="left"); ax[1].legend(fontsize=7); ax[1].tick_params(axis="x", labelsize=7)
+ax[1].set_title("CA quotidien (k$)", loc="left"); ax[1].legend(fontsize=7); ax[1].tick_params(axis="x", labelsize=7)
 save(fig, "ch02-cumul.png")
 ```
 
@@ -230,7 +230,7 @@ NUM("n_faute", len(fautive)); NUM("ca_faute", fautive["montant"].sum()); NUM("ca
 assert controles(ventes)["CA par mois = CA total"]
 ```
 
-Les contrôles de **cohérence interne** (ligne, mois, canal) passent même sur la table fautive : ils comparent la table **à elle-même**, et une jointure qui duplique des lignes duplique aussi ses totaux. Ce que la faute change, c'est la **comparaison à l'extérieur** : le chiffre d'affaires est multiplié par {{ratio_faute_ca:.1f}} ({{ca_faute:,.0f}} € au lieu de {{ca_juste:,.0f}} €), ce que révélerait la comparaison avec la base ou avec le total des fichiers de la caisse. **Il faut donc les deux** : des contrôles internes (les invariants entre niveaux de détail) et des contrôles **externes** (un total qui vient d'ailleurs). C'est ce que le chapitre 3 systématise.
+Les contrôles de **cohérence interne** (ligne, mois, canal) passent même sur la table fautive : ils comparent la table **à elle-même**, et une jointure qui duplique des lignes duplique aussi ses totaux. Ce que la faute change, c'est la **comparaison à l'extérieur** : le chiffre d'affaires est multiplié par {{ratio_faute_ca:.1f}} ({{ca_faute:,.0f}} \$ au lieu de {{ca_juste:,.0f}} \$), ce que révélerait la comparaison avec la base ou avec le total des fichiers de la caisse. **Il faut donc les deux** : des contrôles internes (les invariants entre niveaux de détail) et des contrôles **externes** (un total qui vient d'ailleurs). C'est ce que le chapitre 3 systématise.
 
 > ✅ **À retenir.**
 > - Le **grain** dit ce que représente une ligne ; on **garde la table la plus fine** et l'on en dérive les autres, jamais l'inverse.

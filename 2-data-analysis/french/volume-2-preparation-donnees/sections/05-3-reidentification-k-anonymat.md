@@ -153,17 +153,17 @@ mid = 2025 - (g["annee_naissance"] // 10 * 10 + 4.5)                     # âge 
 print("corrélation âge-revenu : exacte", round(float(np.corrcoef(g["age"], g["revenu_annuel"])[0, 1]), 3), "| avec la tranche", round(float(np.corrcoef(mid, g["revenu_annuel"])[0, 1]), 3))
 print("revenu moyen : avant", round(g["revenu_annuel"].mean()), "| après suppression des lignes rares", round(k5["revenu_annuel"].mean()))
 vm, rm = g.groupby("ville")["revenu_annuel"].mean(), g.groupby("region")["revenu_annuel"].mean()
-print("écart entre la ville la plus riche et la plus pauvre :", round(vm.max() - vm.min()), "€ | entre régions :", round(rm.max() - rm.min()), "€")
+print("écart entre la ville la plus riche et la plus pauvre :", round(vm.max() - vm.min()), "$ | entre régions :", round(rm.max() - rm.min()), "$")
 ```
 <!--sortie-->
 ```text
 corrélation âge-revenu : exacte 0.36 | avec la tranche 0.354
 revenu moyen : avant 28322 | après suppression des lignes rares 28281
-écart entre la ville la plus riche et la plus pauvre : 7638 € | entre régions : 3854 €
+écart entre la ville la plus riche et la plus pauvre : 7638 $ | entre régions : 3854 $
 ```
 <!--sortie-->
 
-Trois résultats. La **corrélation** âge-revenu est presque intacte (0,360 contre 0,354) : la tranche de dix ans suffit pour étudier la relation globale. La **moyenne** du revenu bouge à peine (28 322 € puis 28 281 €) : supprimer 1,3 % de lignes ne change pas le portrait d'ensemble. En revanche, la **géographie** se perd : l'écart de revenu moyen entre la ville la plus riche et la plus pauvre est de 7 638 €, alors que l'écart entre régions n'est que de 3 854 €. Si le prestataire voulait savoir quelles villes ont les revenus les plus élevés, la généralisation lui a **retiré la réponse**.
+Trois résultats. La **corrélation** âge-revenu est presque intacte (0,360 contre 0,354) : la tranche de dix ans suffit pour étudier la relation globale. La **moyenne** du revenu bouge à peine (28 322 \$ puis 28 281 \$) : supprimer 1,3 % de lignes ne change pas le portrait d'ensemble. En revanche, la **géographie** se perd : l'écart de revenu moyen entre la ville la plus riche et la plus pauvre est de 7 638 \$, alors que l'écart entre régions n'est que de 3 854 \$. Si le prestataire voulait savoir quelles villes ont les revenus les plus élevés, la généralisation lui a **retiré la réponse**.
 
 > 💡 **Intuition.** La protection se paie en **résolution** : on voit moins fin. Le bon réglage dépend de la question que se pose le destinataire : si elle porte sur des tendances globales (âge, canal), la généralisation coûte peu ; si elle porte sur les cas particuliers (un quartier, une ville), elle coûte cher et il faut soit renoncer à l'envoi, soit accepter un niveau de risque, soit organiser un **accès contrôlé** plutôt qu'un envoi (5.4).
 
@@ -174,36 +174,36 @@ L'unicité ne concerne pas que les profils. Les **données de transactions** son
 ```python
 cs = cmd[(cmd["canal"] == "Site") & (cmd["date_commande"] >= "2025-01-01")].copy()
 cs["total"] = cs["id_commande"].map(lig.groupby("id_commande")["montant"].sum().round(2))
-cs["mois"], cs["euro"] = cs["date_commande"].str[:7], cs["total"].round(0)
-savoir = {"le montant seul": ["total"], "le mois et le montant": ["mois", "total"], "la date et le montant arrondi à l'euro": ["date_commande", "euro"], "la date et le montant exact": ["date_commande", "total"]}
+cs["mois"], cs["dollar"] = cs["date_commande"].str[:7], cs["total"].round(0)
+savoir = {"le montant seul": ["total"], "le mois et le montant": ["mois", "total"], "la date et le montant arrondi au dollar": ["date_commande", "dollar"], "la date et le montant exact": ["date_commande", "total"]}
 print(pd.Series({k: round((cs.groupby(c)["total"].transform("size") == 1).mean() * 100, 1) for k, c in savoir.items()}, name="% de commandes uniques").to_string())
 ```
 <!--sortie-->
 ```text
-le montant seul                           17.1
-le mois et le montant                     54.3
-la date et le montant arrondi à l'euro    90.5
-la date et le montant exact               97.2
+le montant seul                            17.1
+le mois et le montant                      54.3
+la date et le montant arrondi au dollar    90.5
+la date et le montant exact                97.2
 ```
 <!--sortie-->
 
-Sur les 6 078 commandes du site en 2025, la **date et le montant exact** désignent **97,2 %** d'entre elles de façon unique ; avec le montant arrondi à l'euro, 90,5 % ; le mois et le montant, 54,3 % ; le montant seul, déjà 17,1 %. Et une fois la commande retrouvée, on apprend **tout le reste de l'historique** du client sous son pseudonyme.
+Sur les 6 078 commandes du site en 2025, la **date et le montant exact** désignent **97,2 %** d'entre elles de façon unique ; avec le montant arrondi au dollar, 90,5 % ; le mois et le montant, 54,3 % ; le montant seul, déjà 17,1 %. Et une fois la commande retrouvée, on apprend **tout le reste de l'historique** du client sous son pseudonyme.
 
 ```python
 connue = cs.iloc[100]
 trouvee = cs[(cs["date_commande"] == connue["date_commande"]) & (cs["total"] == connue["total"])]
 histo = cs[cs["id_client"] == trouvee["id_client"].iloc[0]]
-print("commande connue :", connue["date_commande"], connue["total"], "€ | commandes correspondantes :", len(trouvee))
-print("autres commandes du client :", len(histo) - 1, "| dépense totale du client :", round(histo["total"].sum(), 2), "€")
+print("commande connue :", connue["date_commande"], connue["total"], "$ | commandes correspondantes :", len(trouvee))
+print("autres commandes du client :", len(histo) - 1, "| dépense totale du client :", round(histo["total"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
-commande connue : 2025-01-07 99.81 € | commandes correspondantes : 1
-autres commandes du client : 3 | dépense totale du client : 439.73 €
+commande connue : 2025-01-07 99.81 $ | commandes correspondantes : 1
+autres commandes du client : 3 | dépense totale du client : 439.73 $
 ```
 <!--sortie-->
 
-Une seule commande connue (le 7 janvier, 99,81 €) correspond à **une seule ligne** du fichier ; en la retrouvant, l'attaquant découvre que ce client a passé 3 autres commandes et dépensé 439,73 € en tout. Aucun nom n'était dans le fichier : le motif « date, montant » a suffi à relier la ligne à une personne connue par une autre source. C'est l'attaque par **recoupement**.
+Une seule commande connue (le 7 janvier, 99,81 \$) correspond à **une seule ligne** du fichier ; en la retrouvant, l'attaquant découvre que ce client a passé 3 autres commandes et dépensé 439,73 \$ en tout. Aucun nom n'était dans le fichier : le motif « date, montant » a suffi à relier la ligne à une personne connue par une autre source. C'est l'attaque par **recoupement**.
 
 ![Part des commandes du site retrouvées de façon unique selon ce que l'attaquant connaît : un montant et une date identifient presque toute commande.](figures/ch05-recoupement.png)
 

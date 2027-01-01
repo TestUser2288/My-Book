@@ -82,7 +82,7 @@ def charger_caisse(dossier=None):
 
 # ------------------------------------------------------------------------------------------------ site
 def montant_site(texte, en_centimes):
-    s = texte.replace("€", "").strip()
+    s = texte.replace("$", "").strip()
     if en_centimes:
         return int(s) / 100
     return float(s.replace(" ", "").replace(",", "."))

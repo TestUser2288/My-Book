@@ -85,9 +85,9 @@ num("n_cross_signal", int(croisee.sum())); num("n_cross_vrai", int((croisee & vr
 num("seuil_plage", round(q3 + 1.5 * (q3 - q1), 2))
 ```
 
-La règle de plage, qui ne regarde que le montant, signale {{n_plage_signal}} lignes au-dessus de {{seuil_plage}} € mais n'en trouve que {{n_plage_vrai}} vraies ; les {{n_plage_fp}} autres sont de grosses commandes parfaitement légitimes. La règle de dépendance en signale {{n_cross_signal}}, **toutes** vraies ({{n_cross_vrai}}), avec {{n_cross_fp}} fausse alerte. Elle repère même les montants **négatifs** et **nuls**, que la règle statistique, tournée vers le haut, ne voit pas.
+La règle de plage, qui ne regarde que le montant, signale {{n_plage_signal}} lignes au-dessus de {{seuil_plage}} \$ mais n'en trouve que {{n_plage_vrai}} vraies ; les {{n_plage_fp}} autres sont de grosses commandes parfaitement légitimes. La règle de dépendance en signale {{n_cross_signal}}, **toutes** vraies ({{n_cross_vrai}}), avec {{n_cross_fp}} fausse alerte. Elle repère même les montants **négatifs** et **nuls**, que la règle statistique, tournée vers le haut, ne voit pas.
 
-> 💡 **Intuition.** Une valeur n'est pas aberrante seule : elle l'est **par rapport à autre chose**. Un montant de 400 € est banal pour dix chaises et absurde pour un stylo à 2 €. Les contrôles les plus précis comparent **des colonnes entre elles** (montant et prix, date de commande et date de livraison, ville et code postal).
+> 💡 **Intuition.** Une valeur n'est pas aberrante seule : elle l'est **par rapport à autre chose**. Un montant de 400 \$ est banal pour dix chaises et absurde pour un stylo à 2 \$. Les contrôles les plus précis comparent **des colonnes entre elles** (montant et prix, date de commande et date de livraison, ville et code postal).
 
 ### 3.2.4 Les contrôles d'unicité et de comptage : totaux de contrôle
 
@@ -159,11 +159,11 @@ ax.set_title("Montant médian des commandes du site, lu sans précaution", loc="
 fig.savefig("figures/ch03-rupture-site.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
-Le {{date_saut}}, le rapport est de {{rapport_saut}} : le montant médian des commandes passe d'une centaine d'euros à plus d'une dizaine de milliers. Aucune ligne, prise seule, n'est invalide ; c'est la **série** qui casse.
+Le {{date_saut}}, le rapport est de {{rapport_saut}} : le montant médian des commandes passe d'une centaine de dollars à plus d'une dizaine de milliers. Aucune ligne, prise seule, n'est invalide ; c'est la **série** qui casse.
 
-![Montant médian des commandes du site par mois, lu sans précaution (échelle logarithmique). Il vaut environ 80 € de janvier à août, puis des milliers à partir de septembre : la plateforme exporte ses montants en centimes depuis le 15 septembre.](figures/ch03-rupture-site.png)
+![Montant médian des commandes du site par mois, lu sans précaution (échelle logarithmique). Il vaut environ 80 \$ de janvier à août, puis des milliers à partir de septembre : la plateforme exporte ses montants en centimes depuis le 15 septembre.](figures/ch03-rupture-site.png)
 
-La médiane mensuelle vaut {{med_aout}} € en août et {{med_oct}} € en octobre, soit {{ratio_oct_aout}} fois plus. Une analyste qui n'aurait fait que sommer les montants du site aurait annoncé un chiffre d'affaires de quarante fois la réalité (3.3.3). Le contrôle temporel coûte cinq lignes et épargne cette erreur.
+La médiane mensuelle vaut {{med_aout}} \$ en août et {{med_oct}} \$ en octobre, soit {{ratio_oct_aout}} fois plus. Une analyste qui n'aurait fait que sommer les montants du site aurait annoncé un chiffre d'affaires de quarante fois la réalité (3.3.3). Le contrôle temporel coûte cinq lignes et épargne cette erreur.
 
 > ⚠️ **Piège : le contrôle ligne à ligne est aveugle aux ruptures.** Les contrôles de forme, de plage et d'unicité jugent chaque ligne isolément. Pour voir une rupture, il faut comparer des **périodes** : un niveau, une moyenne, une répartition de valeurs. La règle générale est de vérifier chaque colonne quantitative **dans le temps**, avant de l'agréger.
 

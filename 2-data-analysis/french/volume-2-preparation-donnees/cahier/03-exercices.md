@@ -176,12 +176,12 @@ r_iqr = mont["montant"] > q3 + 1.5 * (q3 - q1)
 r_dep = (mont["montant"] <= 0) | (mont["montant"] > mont["quantite"] * mont["prix_unitaire"] + 0.01)
 verite = lire("verite_montants.csv")
 vrai = mont.merge(verite, on="id_ligne")["anomalie"].notna()
-for nom, r in {"borne fixe > 1000 €": r_fixe, "1,5 écart interquartile": r_iqr, "dépendance": r_dep}.items():
+for nom, r in {"borne fixe > 1000 $": r_fixe, "1,5 écart interquartile": r_iqr, "dépendance": r_dep}.items():
     print(f"{nom:26s} signalées {int(r.sum()):4d} | vraies {int((r & vrai).sum()):3d} | fausses alertes {int((r & ~vrai).sum()):3d}")
 ```
 <!--sortie-->
 ```text
-borne fixe > 1000 €        signalées   28 | vraies  28 | fausses alertes   0
+borne fixe > 1000 $        signalées   28 | vraies  28 | fausses alertes   0
 1,5 écart interquartile    signalées  403 | vraies  52 | fausses alertes 351
 dépendance                 signalées   85 | vraies  85 | fausses alertes   0
 ```
@@ -257,7 +257,7 @@ min    0.85
 max    1.12
 ```
 
-**À vous.** Que se passerait-il si la rupture était une division par dix (des euros devenus des dizaines d'euros) ? Votre seuil de 10 la détecterait-il ? Comment le choisir ?
+**À vous.** Que se passerait-il si la rupture était une division par dix (des dollars devenus des dizaines de dollars) ? Votre seuil de 10 la détecterait-il ? Comment le choisir ?
 
 ### Application 3.5 — Réconcilier le site avec la base (section 3.3.3)
 
@@ -280,10 +280,10 @@ lignes : 6259 contre 6078 | somme : 25012599.35 contre 617715.45
 
 ```python
 apres = site["created_at"].str.endswith("Z")
-t_eur = t_export.where(~apres, t_export / 100)
+t_usd = t_export.where(~apres, t_export / 100)
 test = site["customer_email"].eq("test@example.com")
 copie = site["order_ref"].duplicated(keep="first") & ~test
-etapes = {"unité": t_eur.sum() - t_export.sum(), "tests": -t_eur[test].sum(), "copies": -t_eur[copie].sum()}
+etapes = {"unité": t_usd.sum() - t_export.sum(), "tests": -t_usd[test].sum(), "copies": -t_usd[copie].sum()}
 print({k: round(float(v), 2) for k, v in etapes.items()})
 print("écart restant :", abs(round(t_export.sum() + sum(etapes.values()) - ca_base, 2)))
 ```
@@ -296,14 +296,14 @@ print("écart restant :", abs(round(t_export.sum() + sum(etapes.values()) - ca_b
 **Étape 3 — Les totaux journaliers.** On vérifie que, jour par jour, l'export nettoyé et la base donnent la même chose (et pas seulement l'année) :
 
 ```python
-propre = site[~test & ~copie].assign(eur=t_eur[~test & ~copie])
-par_jour_site = propre.groupby("date")["eur"].sum()
+propre = site[~test & ~copie].assign(usd=t_usd[~test & ~copie])
+par_jour_site = propre.groupby("date")["usd"].sum()
 base_j = base_site.assign(m=base_site["id_commande"].map(lig.groupby("id_commande")["montant"].sum())).groupby(pd.to_datetime(base_site["date_commande"]))["m"].sum()
-print("jours comparés :", len(base_j), "| écart journalier maximal :", round(float((par_jour_site - base_j).abs().max()), 4), "€")
+print("jours comparés :", len(base_j), "| écart journalier maximal :", round(float((par_jour_site - base_j).abs().max()), 4), "$")
 ```
 <!--sortie-->
 ```text
-jours comparés : 365 | écart journalier maximal : 0.0 €
+jours comparés : 365 | écart journalier maximal : 0.0 $
 ```
 
 **À vous.** Retirez de l'export les commandes annulées et dites quel chiffre vous annonceriez à la gérante, avec quelle phrase de définition.
@@ -431,7 +431,7 @@ appariements sans ambiguïté : 76 | exacts : 76
 def dans_la_tolerance(a, b, abs_tol=0.01, rel_tol=0.0):
     return abs(a - b) <= max(abs_tol, rel_tol * abs(b))
 
-regles_r = [("R1", "CA du site", t_export.sum(), ca_base, propre["eur"].sum()), ("R2", "Commandes du site", len(site), len(base_site), len(propre)),
+regles_r = [("R1", "CA du site", t_export.sum(), ca_base, propre["usd"].sum()), ("R2", "Commandes du site", len(site), len(base_site), len(propre)),
             ("R3", "CA de la caisse", caisse["montant"].sum(), base_b["montant"].sum(), sum(etapes)), ("R4", "Lignes de la caisse", len(caisse), len(base_b), len(caisse) - len(copies))]
 for i, n, a, b, ap in regles_r:
     print(i, f"{n:20s}", "avant :", "OK " if dans_la_tolerance(a, b, 1.0) else "ÉCART", "| après :", "OK" if dans_la_tolerance(ap, b, 1.0) else "ÉCART")
@@ -452,8 +452,8 @@ def exceptions(source, nature, ref, montant, proprietaire):
 
 exc = pd.concat([exceptions("Caisse", "copie de scan", copies["fichier"] + " / " + copies["ticket"], copies["montant"], "équipe caisse"),
                  exceptions("Caisse", "montant vide", vides["fichier"] + " / " + vides["ticket"], vides["montant_base"], "équipe caisse"),
-                 exceptions("Site", "copie d'export", site.loc[copie, "order_ref"], t_eur[copie], "équipe web"),
-                 exceptions("Site", "commande de test", site.loc[test, "order_ref"], t_eur[test], "équipe web")], ignore_index=True)
+                 exceptions("Site", "copie d'export", site.loc[copie, "order_ref"], t_usd[copie], "équipe web"),
+                 exceptions("Site", "commande de test", site.loc[test, "order_ref"], t_usd[test], "équipe web")], ignore_index=True)
 print(exc.groupby("proprietaire").agg(exceptions=("reference", "count"), montant=("montant", "sum")).round(2).to_string())
 ```
 <!--sortie-->
@@ -477,7 +477,7 @@ import pandera.pandas as pa
 schema_site = pa.DataFrameSchema({
     "order_ref": pa.Column(str, unique=True),
     "status": pa.Column(str, pa.Check.isin(["paid", "cancelled"])),
-    "currency": pa.Column(str, pa.Check.isin(["EUR"])),
+    "currency": pa.Column(str, pa.Check.isin(["USD"])),
     "customer_email": pa.Column(str, pa.Check(lambda s: s != "test@example.com", name="pas un e-mail de test")),
 })
 try:
@@ -489,7 +489,7 @@ print(echecs.groupby(["column", "check"])["index"].nunique().to_string())
 <!--sortie-->
 ```text
 column          check                      
-currency        isin(['EUR'])                  1272
+currency        isin(['USD'])                  1272
 customer_email  pas un e-mail de test            60
 order_ref       field_uniqueness                242
 status          isin(['paid', 'cancelled'])    2444
@@ -505,7 +505,7 @@ with O.silencieux():
     lot_def = ctx.data_sources.add_pandas("boutique").add_dataframe_asset("site").add_batch_definition_whole_dataframe("tout")
     suite = ctx.suites.add(gx.ExpectationSuite(name="site"))
     for e in [E.ExpectColumnValuesToBeUnique(column="order_ref"), E.ExpectColumnValuesToBeInSet(column="status", value_set=["paid", "cancelled"]),
-              E.ExpectColumnValuesToBeInSet(column="currency", value_set=["EUR"])]:
+              E.ExpectColumnValuesToBeInSet(column="currency", value_set=["USD"])]:
         suite.add_expectation(e)
     res = ctx.validation_definitions.add(gx.ValidationDefinition(name="site", data=lot_def, suite=suite)).run(batch_parameters={"dataframe": site})
 for x in res.results:
@@ -559,7 +559,7 @@ Pour chaque source, comparez la **moyenne** des indicateurs de validité et le *
 
 ### Exercice 3.6 ⭐ — Trop strict ou normalisable ? (section 3.2.2)
 
-La règle « la devise du site vaut `EUR` » échoue pour une partie des lignes. Combien ? Montrez que ces échecs sont de simples écritures différentes (`eur`, `€`) en normalisant avant de contrôler, et dites quel contrôle vous garderiez en production.
+La règle « la devise du site vaut `USD` » échoue pour une partie des lignes. Combien ? Montrez que ces échecs sont de simples écritures différentes (`usd`, `$`) en normalisant avant de contrôler, et dites quel contrôle vous garderiez en production.
 
 ### Exercice 3.7 ⭐⭐ — Un contrôle de dépendance (section 3.2.3)
 
@@ -662,11 +662,11 @@ La vérité compte 1 000 lignes redondantes. Le **téléphone** en trouve 1 
 ```python
 t_export = site["total"].map(O.montant_site_en_nombre)
 apres = site["created_at"].str.endswith("Z")
-t_eur = t_export.where(~apres, t_export / 100)
+t_usd = t_export.where(~apres, t_export / 100)
 idc = site["order_ref"].str.extract(r"WEB-(\d{6})")[0].astype(float)
 base_t = idc.map(lig.groupby("id_commande")["montant"].sum())
 garde = ~site["customer_email"].eq("test@example.com") & ~site["order_ref"].duplicated()
-for nom, serie in {"lecture brute": t_export, "unité corrigée": t_eur}.items():
+for nom, serie in {"lecture brute": t_export, "unité corrigée": t_usd}.items():
     ok = ((serie - base_t).abs() <= 0.01)[garde & base_t.notna()]
     print(f"{nom:16s} commandes exactes : {100 * ok.mean():.1f} %")
 ```
@@ -698,16 +698,16 @@ Pour le site, la moyenne des indicateurs de validité (autour de 80 %) cache un 
 ### Corrigé 3.6
 
 ```python
-ecart = ~site["currency"].eq("EUR")
-norm = site["currency"].str.upper().replace({"€": "EUR"})
-print("devises ≠ EUR :", int(ecart.sum()), "| après normalisation :", int((~norm.eq("EUR")).sum()))
+ecart = ~site["currency"].eq("USD")
+norm = site["currency"].str.upper().replace({"$": "USD"})
+print("devises ≠ USD :", int(ecart.sum()), "| après normalisation :", int((~norm.eq("USD")).sum()))
 ```
 <!--sortie-->
 ```text
-devises ≠ EUR : 1272 | après normalisation : 0
+devises ≠ USD : 1272 | après normalisation : 0
 ```
 
-La règle stricte échoue pour environ un cinquième des lignes, mais **aucune** n'est une vraie erreur : `eur` et `€` sont deux écritures d'euros. En production, on garde le contrôle **après** normalisation (« la devise normalisée vaut EUR »), ce qui échoue seulement si une autre devise apparaît.
+La règle stricte échoue pour environ un cinquième des lignes, mais **aucune** n'est une vraie erreur : `usd` et `$` sont deux écritures de dollars. En production, on garde le contrôle **après** normalisation (« la devise normalisée vaut USD »), ce qui échoue seulement si une autre devise apparaît.
 
 ### Corrigé 3.7
 
@@ -746,7 +746,7 @@ num("rmax_caisse", round(float(max(r_.max(), 1 / r_.min())), 2))
 NUM rmax_caisse 1.21
 ```
 
-Le rapport maximal est de 1,21 (de l'ordre de vingt pour cent, les variations de saison et de mix de produits) : **aucune rupture** comparable à celle du site (un rapport de l'ordre de 100). C'est cohérent avec ce que nous avons vu : les trois formats de la caisse changent la **forme** (séparateur, décimale) mais pas le **sens** des montants, qui restent en euros.
+Le rapport maximal est de 1,21 (de l'ordre de vingt pour cent, les variations de saison et de mix de produits) : **aucune rupture** comparable à celle du site (un rapport de l'ordre de 100). C'est cohérent avec ce que nous avons vu : les trois formats de la caisse changent la **forme** (séparateur, décimale) mais pas le **sens** des montants, qui restent en dollars.
 
 ### Corrigé 3.9
 
@@ -790,15 +790,15 @@ L'écart restant est nul : le mois de décembre se réconcilie comme l'année en
 ```python
 t_export = site["total"].map(O.montant_site_en_nombre)
 apres = site["created_at"].str.endswith("Z")
-t_eur = t_export.where(~apres, t_export / 100)
+t_usd = t_export.where(~apres, t_export / 100)
 mois = pd.to_datetime(site["created_at"].str.replace("Z", ""), format="ISO8601").dt.month
 sept = mois.eq(9)
 test = site["customer_email"].eq("test@example.com"); copie = site["order_ref"].duplicated() & ~test
 base_s = cmd[(cmd["canal"] == "Site") & cmd["date_commande"].str.startswith("2025-09")]
 ca_base = base_s["id_commande"].map(lig.groupby("id_commande")["montant"].sum()).sum()
 print("commandes avant/après le 15 :", int((sept & ~apres).sum()), "/", int((sept & apres).sum()))
-print("somme brute :", round(t_export[sept].sum(), 2), "| erreur d'unité :", round((t_export[sept] - t_eur[sept]).sum(), 2), "| base :", round(ca_base, 2))
-print("écart restant :", abs(round(t_eur[sept & ~test & ~copie].sum() - ca_base, 2)))
+print("somme brute :", round(t_export[sept].sum(), 2), "| erreur d'unité :", round((t_export[sept] - t_usd[sept]).sum(), 2), "| base :", round(ca_base, 2))
+print("écart restant :", abs(round(t_usd[sept & ~test & ~copie].sum() - ca_base, 2)))
 ```
 <!--sortie-->
 ```text
@@ -808,7 +808,7 @@ somme brute : 3137730.81 | erreur d'unité : 3081125.52 | base : 55537.5
 ```
 
 ```python hide
-num("s_avant", int((sept & ~apres).sum())); num("s_apres", int((sept & apres).sum())); num("s_brut", round(float(t_export[sept].sum()), 0)); num("s_unite", round(float((t_export[sept] - t_eur[sept]).sum()), 0)); num("s_base", round(float(ca_base), 0))
+num("s_avant", int((sept & ~apres).sum())); num("s_apres", int((sept & apres).sum())); num("s_brut", round(float(t_export[sept].sum()), 0)); num("s_unite", round(float((t_export[sept] - t_usd[sept]).sum()), 0)); num("s_base", round(float(ca_base), 0))
 num("s_ratio", round(float(t_export[sept].sum() / ca_base), 0))
 ```
 <!--sortie-->
@@ -821,7 +821,7 @@ NUM s_base 55538.0
 NUM s_ratio 56.0
 ```
 
-Septembre compte 248 commandes en euros (avant le 15) et 294 en centimes (à partir du 15). La somme brute du mois vaut 3 137 731 € alors que la base en donne 55 538 € : **56 fois** trop, parce que l'erreur d'unité ajoute 3 081 126 € à la somme. Une fois l'unité, les tests et les copies traités, l'écart restant est **nul**.
+Septembre compte 248 commandes en dollars (avant le 15) et 294 en centimes (à partir du 15). La somme brute du mois vaut 3 137 731 \$ alors que la base en donne 55 538 \$ : **56 fois** trop, parce que l'erreur d'unité ajoute 3 081 126 \$ à la somme. Une fois l'unité, les tests et les copies traités, l'écart restant est **nul**.
 
 ### Corrigé 3.12
 

@@ -14,7 +14,7 @@ import outils_ch04 as O
 S.setup()
 
 
-def manque(valeur="211 434 €"):
+def manque(valeur="211 434 $"):
     """le chiffre au centre, les questions que la collègue se pose autour"""
     fig, ax = plt.subplots(figsize=(8.4, 4.0))
     ax.axis("off"); ax.set_xlim(-5.6, 5.6); ax.set_ylim(-2.4, 2.4)

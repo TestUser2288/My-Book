@@ -4,19 +4,19 @@
 Même univers que le volume I (la boutique : `donnees_a1.py`, copié ici sans modification) ; on en tire des **sources désordonnées**, avec une
 **vérité** (fichiers `verite_*.csv`) qui permet de juger un nettoyage. Les noms de personnes sont **inventés** (syllabes), sans origine particulière.
 
-Usage : python build/donnees_a2.py → écrit donnees/ (≈ 40 s).
+Usage : python build/donnees_a2.py → écrit donnees/ (≈ 10 s).
 
 VÉRITÉ PROGRAMMÉE
 =================
-crm_clients.csv (7 140 lignes pour 6 000 clients (+ 140 lignes de test)) : le CRM de la boutique ; 900 clients apparaissent 2 fois et 50 clients 3 fois (doublons « flous » : casse, accents retirés,
-    espaces, fautes de frappe, prénom abrégé, nom et prénom inversés, e-mail différent ou absent) ; 2 % de lignes de test ; téléphones en 5 formats ; codes postaux sans zéro initial (≈ 9 %)
-    ou absents (6 %) ; dates de naissance en 4 formats (jj/mm/aaaa, aaaa-mm-jj, « 12 mars 1985 », mm/jj/aaaa pour une partie des lignes issues de la saisie « site »), dont ≈ 1 % impossibles
-    (31/02, année 1900 ou 2030) ; ville écrite de 6 façons (« Ville A », « VILLE A », « ville a », « Vile A » (faute), « Ville A. », et en arabe « المدينة أ » pour 2 %) ; consentement écrit en 7 façons ;
-    ≈ 3 % des textes en « mojibake » (UTF-8 lu en cp1252). Vérité : `verite_crm.csv` (id_crm → id_client, indicateur de doublon, défauts injectés).
+crm_clients.csv (7 140 lignes pour 6 000 clients (+ 140 lignes de test)) : le CRM de la boutique ; 900 clients apparaissent 2 fois et 50 clients 3 fois (doublons « flous » : casse,
+    espaces, fautes de frappe, prénom abrégé, nom et prénom inversés, e-mail différent ou absent) ; 2 % de lignes de test ; téléphones en 5 formats ; codes postaux sans zéro initial (≈ 3 %)
+    ou absents (6 %) ; dates de naissance en 4 formats (jj/mm/aaaa, aaaa-mm-jj, « 12 mars 1985 », mm/jj/aaaa pour 15 % des lignes), dont ≈ 1 % impossibles
+    (31/02, année 1900 ou 2030) ; ville écrite de 6 façons (« Ville A », « VILLE A », « ville a », « Vile A » (faute), « Ville A. », et en arabe « المدينة أ » pour 3 %) ; consentement écrit en 7 façons ;
+    ≈ 3 % des noms en « mojibake » (UTF-8 lu en cp1252). Vérité : `verite_crm.csv` (id_crm → id_client, indicateur de doublon, défauts injectés).
 site_commandes.csv / site_lignes.csv (commandes du canal Site en 2025, ≈ 6 000) : export de la plateforme web ; 2 % de commandes en double (nouvelle tentative d'export), 1 % de commandes de test
-    (e-mail `test@example.com`), 3 % annulées, statut écrit de 3 façons, montants texte (« 45,90 € », « 45.9 », « 1 245,00 »), dates ISO sans fuseau jusqu'au 14 septembre 2025 puis en UTC (`Z`) à partir du 15 septembre,
+    (e-mail `test@example.com`), 3 % annulées, statut écrit de 3 façons, montants texte (« 45,90 $ », « 45.9 », « 1 245,00 »), dates ISO sans fuseau jusqu'au 14 septembre 2025 puis en UTC (`Z`) à partir du 15 septembre,
     et à partir du 15 septembre `total` exprimé **en centimes** (changement d'unité de la plateforme, non annoncé). Vérité : `verite_site.csv`.
-caisse/caisse_2025-MM.csv (12 fichiers, canal Boutique, ≈ 12 500 lignes) : dérive de schéma : janvier–juin en `cp1252`, `;`, virgule décimale, en-tête « Qté », dates jj/mm/aaaa ; juillet–septembre
+caisse/caisse_2025-MM.csv (12 fichiers, canal Boutique, ≈ 12 700 lignes) : dérive de schéma : janvier–juin en `cp1252`, `;`, virgule décimale, en-tête « Qté », dates jj/mm/aaaa ; juillet–septembre
     en UTF-8 avec BOM, en-tête « Quantité », dates jj/mm/aa ; octobre–décembre séparateur `,`, point décimal, champs entre guillemets, colonne supplémentaire « Remise (%) » ; 3 lignes de titre, en-têtes répétés,
     ligne de total, ≈ 3 % de montants vides, 0,5 % de lignes doublées (double scan). Vérité : `verite_caisse.csv`.
 catalogue_fournisseur.csv (118 lignes) : catalogue d'un fournisseur ; codes `F-xxxx`, désignations réécrites (casse, accents, abréviations, ordre des mots, 5 % en anglais), prix d'achat HT = coût d'achat ± 3 %,
@@ -132,7 +132,7 @@ def crm(cli, ident, seed=7002):
                 if m < 0.25:
                     nom, prenom = nom.upper(), prenom.upper(); defauts.append("casse")
                 elif m < 0.45:
-                    nom, prenom = _nettoyer(nom), _nettoyer(prenom); defauts.append("accents")
+                    nom, prenom = _nettoyer(nom), _nettoyer(prenom); defauts.append("nom_identique")
                 elif m < 0.65:
                     nom = _typo(nom, rng); defauts.append("faute")
                 elif m < 0.80:
@@ -211,12 +211,12 @@ def site(commandes, lignes, ident, seed=7003):
             total_txt[i] = str(int(round(t * 100)))
         else:
             m = rng.random()
-            total_txt[i] = (f"{t:,.2f}".replace(",", " ").replace(".", ",") + " €") if m < 0.4 else (f"{t:.2f}" if m < 0.8 else f"{t:,.2f}".replace(",", " ").replace(".", ","))
+            total_txt[i] = (f"{t:,.2f}".replace(",", " ").replace(".", ",") + " $") if m < 0.4 else (f"{t:.2f}" if m < 0.8 else f"{t:,.2f}".replace(",", " ").replace(".", ","))
     email = [ident_i.loc[x, "email"] for x in c["id_client"].values]
     email = [e.upper() if rng.random() < 0.1 else (" " + e if rng.random() < 0.03 else e) for e in email]
     nom = [f"{ident_i.loc[x, 'prenom']} {ident_i.loc[x, 'nom']}" for x in c["id_client"].values]
     out = pd.DataFrame({"order_ref": ref, "created_at": created, "status": statut, "customer_email": email, "customer_name": nom,
-                        "total": total_txt, "currency": rng.choice(["EUR", "eur", "€"], n, p=[0.8, 0.1, 0.1]), "promo_code": c["code_promo"].replace("", np.nan).values,
+                        "total": total_txt, "currency": rng.choice(["USD", "usd", "$"], n, p=[0.8, 0.1, 0.1]), "promo_code": c["code_promo"].replace("", np.nan).values,
                         "shipping_mode": c["mode_livraison"].values})
     ver = pd.DataFrame({"order_ref": ref, "id_commande": c["id_commande"].values, "id_client": c["id_client"].values, "total_vrai": c["total"].values, "defaut": defaut})
     # commandes de test

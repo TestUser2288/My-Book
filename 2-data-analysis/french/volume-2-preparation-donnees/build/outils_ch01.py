@@ -46,8 +46,8 @@ def lire_caisse(fichier):
 
 
 def nombre(texte):
-    """« 1 245,00 € » -> 1245.0 ; « 45.9 » -> 45.9"""
-    s = str(texte).replace("€", "").replace(" ", "").replace(" ", "").strip().replace(",", ".")
+    """« 1 245,00 $ » -> 1245.0 ; « 45.9 » -> 45.9"""
+    s = str(texte).replace("$", "").replace(" ", "").replace(" ", "").strip().replace(",", ".")
     return float(s)
 
 
@@ -148,7 +148,7 @@ def fig_aberrantes(m, png):
     xs = np.linspace(att.min(), att.max(), 50)
     ax.fill_between(xs, 0.8 * xs, xs, color=st.BLEU, alpha=0.10, label="montant plausible : de 80 % à 100 % de qté × prix")
     ax.set_xscale("log"); ax.set_yscale("symlog", linthresh=10)
-    ax.set_xlabel("Quantité × prix unitaire (€)"); ax.set_ylabel("Montant saisi (€)")
+    ax.set_xlabel("Quantité × prix unitaire ($)"); ax.set_ylabel("Montant saisi ($)")
     ax.legend(frameon=False, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
     fig.tight_layout(); fig.savefig(png, dpi=200, bbox_inches="tight"); plt.close(fig)
 
@@ -161,9 +161,9 @@ def fig_unite(site, png):
     g = site.groupby("mois")[["total_brut", "total_corrige"]].median()
     x = np.arange(len(g)); lab = [str(p)[5:] for p in g.index]
     ax.plot(x, g["total_brut"], marker="o", color=st.ROUGE, label="montant lu tel quel")
-    ax.plot(x, g["total_corrige"], marker="o", color=st.BLEU, label="après correction (centimes -> euros)")
+    ax.plot(x, g["total_corrige"], marker="o", color=st.BLEU, label="après correction (centimes -> dollars)")
     ax.set_yscale("log"); ax.set_xticks(x); ax.set_xticklabels(lab)
-    ax.set_xlabel("Mois de 2025"); ax.set_ylabel("Montant médian d'une commande (€, échelle log)")
+    ax.set_xlabel("Mois de 2025"); ax.set_ylabel("Montant médian d'une commande ($, échelle log)")
     ax.axvline(7.5, color=st.MUET, lw=0.8, ls="--"); ax.text(7.6, 2000, "15 septembre :\nchangement d'unité", fontsize=8, color=st.ENCRE2)
     ax.legend(frameon=False, fontsize=8, loc="center left")
     fig.tight_layout(); fig.savefig(png, dpi=200, bbox_inches="tight"); plt.close(fig)
@@ -176,7 +176,7 @@ def fig_imputation(vrai, mean_imp, reg_imp, png):
     bins = np.linspace(0, 70000, 36)
     for a, (s, titre, c) in zip(ax, [(vrai, "Vérité (jamais connue)", st.MUET), (mean_imp, "Imputation par la moyenne", st.ORANGE), (reg_imp, "Imputation par régression", st.BLEU)]):
         a.hist(s, bins=bins, color=c)
-        a.set_title(f"{titre}\nécart-type : {s.std():,.0f} €".replace(",", " "), loc="left", fontsize=9.5)
-        a.set_xlabel("Revenu annuel (€)")
+        a.set_title(f"{titre}\nécart-type : {s.std():,.0f} $".replace(",", " "), loc="left", fontsize=9.5)
+        a.set_xlabel("Revenu annuel ($)")
     ax[0].set_ylabel("Nombre de clients")
     fig.tight_layout(); fig.savefig(png, dpi=200, bbox_inches="tight"); plt.close(fig)

@@ -308,11 +308,11 @@ UnicodeDecodeError - 'utf-8' codec can't decode byte 0xe9 in position
 
 La règle : **ne jamais deviner**. On essaie UTF-8, on regarde le résultat, et l'on traite chaque fichier selon son encodage (section 1.5). Un bon réflexe est de **noter l'encodage** de chaque source dans la documentation (chapitre 4). À relire : sections 1.4 et 1.5.
 
-**8.** À partir du 15 septembre, la plateforme exprime le total **en centimes** (une commande de 78 € est écrite `7800`). La médiane est multipliée par près de cent. On le vérifie en regardant la **distribution par période** et en la comparant à une source indépendante :
+**8.** À partir du 15 septembre, la plateforme exprime le total **en centimes** (une commande de 78 \$ est écrite `7800`). La médiane est multipliée par près de cent. On le vérifie en regardant la **distribution par période** et en la comparant à une source indépendante :
 
 ```python
 site = pd.read_csv("donnees/site_commandes.csv", dtype=str)
-site["montant"] = site["total"].str.replace("€", "").str.replace(" ", "").str.replace(",", ".").astype(float)
+site["montant"] = site["total"].str.replace("$", "").str.replace(" ", "").str.replace(",", ".").astype(float)
 site["date"] = pd.to_datetime(site["created_at"].str.replace("T", " ").str.replace("Z", ""))
 print("médiane avant le 15 septembre :", float(site.loc[site["date"] < "2025-09-15", "montant"].median()), "| après :", float(site.loc[site["date"] >= "2025-09-15", "montant"].median()))
 ```

@@ -18,19 +18,19 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les fichiers de la 
 | CRM : lignes utilisables pour une lettre d'information, pour une répartition par âge | {{pct_usage_mail}} % ; {{pct_usage_age}} % |
 | Montants saisis : règle de plage (1,5 écart interquartile) contre règle de dépendance | {{n_plage_vrai}} vraies et {{n_plage_fp}} fausses alertes ; {{n_cross_vrai}} vraies et {{n_cross_fp}} fausse alerte |
 | Site : rupture d'unité détectée | le {{date_saut}}, montant médian multiplié par {{rapport_saut}} |
-| Site : somme brute de l'export contre base, écart expliqué par une cascade | {{brut_site:,.0f}} € contre {{ca_base_site:,.2f}} € ; écart restant {{restant_site}} € |
-| Caisse : somme lue contre total affiché, écart expliqué par une cascade | {{lu_caisse:,.2f}} € contre {{aff_caisse:,.2f}} € ; écart restant {{restant_caisse}} € |
+| Site : somme brute de l'export contre base, écart expliqué par une cascade | {{brut_site:,.0f}} \$ contre {{ca_base_site:,.2f}} \$ ; écart restant {{restant_site}} \$ |
+| Caisse : somme lue contre total affiché, écart expliqué par une cascade | {{lu_caisse:,.2f}} \$ contre {{aff_caisse:,.2f}} \$ ; écart restant {{restant_caisse}} \$ |
 | Caisse : copies de scan trouvées par rapprochement ligne à ligne | {{n_left}} lignes, retrouvées fichier par fichier |
 | Catalogue : codes appariés par nom + prix, ambigus, non appariés | {{n_apparies}} ; {{n_ambigus}} ; {{n_reste}} |
 
-Le fil conducteur du chapitre tient en une phrase : **la qualité se mesure, se contrôle et se réconcilie, et chaque écart doit pouvoir s'expliquer à l'euro près**. Trois habitudes à retenir :
+Le fil conducteur du chapitre tient en une phrase : **la qualité se mesure, se contrôle et se réconcilie, et chaque écart doit pouvoir s'expliquer au dollar près**. Trois habitudes à retenir :
 
 > 🧭 **En pratique : trois habitudes.**
 > 1. **Mesurez avant de corriger.** Un tableau de bord par source et par dimension dit quoi réparer en premier ; un indicateur est un instrument, pas la vérité.
 > 2. **Écrivez le contrôle, pas seulement la correction.** Un contrôle qui renvoie ses lignes en échec, rejoué à chaque livraison, détecte la rupture du 15 septembre ; une correction faite à la main, non.
 > 3. **Ne vous arrêtez pas à « à peu près ».** Une réconciliation est finie quand l'écart est expliqué par des causes chiffrées ou inférieur à une tolérance fixée d'avance, et qu'une note le consigne.
 
-> ⚠️ **Rappel d'honnêteté.** Les fichiers sont **simulés** et leur « vérité » est connue : c'est ce qui nous a permis de dire que les doublons étaient au nombre de {{n_extra_vrai:,d}} et que les copies de la caisse étaient bien celles-là. Dans une étude réelle, vous n'aurez pas cette vérité : vous aurez des questions à poser aux équipes qui produisent les données, et des écarts que l'on explique ou que l'on **déclare inexpliqués**. Les seuils (98 %, 0,5 %, 1 €) sont des **exemples** à fixer avec les utilisateurs.
+> ⚠️ **Rappel d'honnêteté.** Les fichiers sont **simulés** et leur « vérité » est connue : c'est ce qui nous a permis de dire que les doublons étaient au nombre de {{n_extra_vrai:,d}} et que les copies de la caisse étaient bien celles-là. Dans une étude réelle, vous n'aurez pas cette vérité : vous aurez des questions à poser aux équipes qui produisent les données, et des écarts que l'on explique ou que l'on **déclare inexpliqués**. Les seuils (98 %, 0,5 %, 1 \$) sont des **exemples** à fixer avec les utilisateurs.
 
 Le chapitre 4 prolonge cette réflexion : tout ce que nous avons décidé (les règles, les seuils, les corrections, les exceptions) doit être **écrit** pour que quelqu'un d'autre puisse le comprendre et le refaire. C'est l'objet de la **documentation des données** et des **dictionnaires de données**.
 

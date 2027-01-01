@@ -13,7 +13,7 @@ Une règle de réconciliation est un **contrat** entre deux sources. Elle se dé
 | **Source A, source B** | qui est la référence ? | A : fichiers de la caisse ; B : base (référence) |
 | **Périmètre** | quelles lignes ? | canal Boutique, année 2025 |
 | **Clé** | comment apparier ? | ticket + article + quantité + prix + rang |
-| **Tolérance** | quel écart accepte-t-on ? | 1 € sur le total, 0,01 € par ligne |
+| **Tolérance** | quel écart accepte-t-on ? | 1 \$ sur le total, 0,01 \$ par ligne |
 | **Gravité** | que se passe-t-il en cas d'écart ? | erreur : on ne publie pas le chiffre du mois |
 | **Propriétaire** | qui traite l'écart ? | équipe caisse |
 
@@ -23,9 +23,9 @@ Une règle de réconciliation est un **contrat** entre deux sources. Elle se dé
 
 Un écart nul est rare dès que les sources n'appliquent pas les mêmes arrondis ; il faut donc décider **à partir de quel écart on s'inquiète**. Trois façons de fixer un seuil.
 
-- **Absolu** : un écart de plus de 1 € sur le total, de plus d'un centime sur une ligne. Adapté aux montants en euros et aux totaux d'un ordre de grandeur connu.
+- **Absolu** : un écart de plus de 1 \$ sur le total, de plus d'un centime sur une ligne. Adapté aux montants en dollars et aux totaux d'un ordre de grandeur connu.
 - **Relatif** : un écart de plus de 0,5 % du total de référence. Adapté quand l'ordre de grandeur varie (un mois de décembre pèse deux fois un mois de février).
-- **Combiné** : on accepte l'écart s'il est inférieur au **plus grand** des deux seuils (un euro **ou** 0,01 %), ce qui évite qu'un seuil relatif devienne ridiculement petit pour un tout petit total.
+- **Combiné** : on accepte l'écart s'il est inférieur au **plus grand** des deux seuils (un dollar **ou** 0,01 %), ce qui évite qu'un seuil relatif devienne ridiculement petit pour un tout petit total.
 
 On distingue aussi la tolérance **par ligne** (chaque montant concorde au centime) et la tolérance **sur le total** (la somme concorde). Les deux ne disent pas la même chose : un total peut concorder parce que les erreurs de signes opposés **se compensent**. La règle d'or est de vérifier les deux, et de regarder aussi la somme des écarts **en valeur absolue** : si elle est bien plus grande que la somme algébrique, des erreurs se compensent et méritent un regard.
 
@@ -54,7 +54,7 @@ NUM arrondi_alg 0.078
 NUM arrondi_abs 3.09
 ```
 
-La somme brute de la caisse ne passe **aucun** des deux seuils : l'écart est de 2,33 % du total, plus de quatre fois la tolérance de 0,5 %. Reprenons l'exemple du site (3.3.3) : les écarts d'arrondi entre le total d'en-tête et la somme des lignes valent 0,078 € en somme algébrique et 3,09 € en valeur absolue. Cet écart entre les deux sommes (la somme algébrique est bien plus petite que la somme des valeurs absolues) dit que les erreurs sont de signes opposés et se compensent, comme pour des arrondis : c'est le comportement d'un **bruit**, pas d'un biais. Si les deux sommes avaient été égales, tous les écarts auraient eu le même signe, et il aurait fallu chercher une cause **systématique** (une règle d'arrondi différente d'une source à l'autre, par exemple).
+La somme brute de la caisse ne passe **aucun** des deux seuils : l'écart est de 2,33 % du total, plus de quatre fois la tolérance de 0,5 %. Reprenons l'exemple du site (3.3.3) : les écarts d'arrondi entre le total d'en-tête et la somme des lignes valent 0,078 \$ en somme algébrique et 3,09 \$ en valeur absolue. Cet écart entre les deux sommes (la somme algébrique est bien plus petite que la somme des valeurs absolues) dit que les erreurs sont de signes opposés et se compensent, comme pour des arrondis : c'est le comportement d'un **bruit**, pas d'un biais. Si les deux sommes avaient été égales, tous les écarts auraient eu le même signe, et il aurait fallu chercher une cause **systématique** (une règle d'arrondi différente d'une source à l'autre, par exemple).
 
 > ⚠️ **Piège : une tolérance qui avale un biais.** Un seuil large rend la réconciliation facile et inutile. Fixez les seuils **avant** de voir les écarts, **justifiez-les** (par exemple : un demi-centime d'arrondi par ligne, multiplié par la racine du nombre de lignes) et gardez un œil sur la **tendance** : un écart de 0,3 % chaque mois, toujours dans le même sens, est un biais même s'il est sous le seuil.
 
@@ -63,7 +63,7 @@ La somme brute de la caisse ne passe **aucun** des deux seuils : l'écart est de
 Mettons les règles au travail sur les trois paires de la section précédente. Chaque règle est évaluée **avant** puis **après** les corrections de 3.3, ce qui donne un tableau de bord de réconciliation :
 
 ```python
-regles = [("R1", "CA du site (toutes commandes)", t_export.sum(), ca_base, 1.0, 0.0, propre["eur"].sum()),
+regles = [("R1", "CA du site (toutes commandes)", t_export.sum(), ca_base, 1.0, 0.0, propre["usd"].sum()),
           ("R2", "Commandes du site", len(site), len(base_site), 0, 0.0, len(propre)),
           ("R3", "CA de la caisse", lu_t, ref_t, 1.0, 0.0, tab_c["cumul"].iloc[-1]),
           ("R4", "Lignes de la caisse", len(caisse), len(base_b), 0, 0.0, int((r["_merge"] == "both").sum())),
@@ -137,8 +137,8 @@ def exceptions(source, nature, ref, montant, proprietaire):
 rapport_exc = pd.concat([
     exceptions("Caisse", "copie de scan", copies["fichier"] + " / " + copies["ticket"], copies["montant"], "équipe caisse"),
     exceptions("Caisse", "montant vide", vides["fichier"] + " / " + vides["ticket"], vides["montant_base"], "équipe caisse"),
-    exceptions("Site", "copie d'export", site.loc[copie, "order_ref"], t_eur[copie], "équipe web"),
-    exceptions("Site", "commande de test", site.loc[test, "order_ref"], t_eur[test], "équipe web"),
+    exceptions("Site", "copie d'export", site.loc[copie, "order_ref"], t_usd[copie], "équipe web"),
+    exceptions("Site", "commande de test", site.loc[test, "order_ref"], t_usd[test], "équipe web"),
     exceptions("Catalogue", "désignation non reconnue", reste["code_fournisseur"], np.nan, "achats")], ignore_index=True)
 print(rapport_exc.sort_values("montant", ascending=False).head(5).to_string(index=False))
 ```
@@ -162,7 +162,7 @@ NUM n_exceptions 686
 NUM n_exc_montant 645
 ```
 
-Le rapport compte 686 exceptions, dont 645 ont un montant. Chacune est **actionnable** : un propriétaire et une référence suffisent pour que quelqu'un d'autre que vous la traite. Notez ce que le rapport **ne contient pas** : les montants en centimes du site. Ce n'est pas une exception ligne à ligne mais un **défaut de lot** (2 518 lignes d'un coup), qui se traite en une fois, à la source, par une seule décision (« exporter en euros »). Un bon rapport sépare les **défauts systémiques**, qui se corrigent en amont, des **exceptions individuelles**, qui se traitent une à une.
+Le rapport compte 686 exceptions, dont 645 ont un montant. Chacune est **actionnable** : un propriétaire et une référence suffisent pour que quelqu'un d'autre que vous la traite. Notez ce que le rapport **ne contient pas** : les montants en centimes du site. Ce n'est pas une exception ligne à ligne mais un **défaut de lot** (2 518 lignes d'un coup), qui se traite en une fois, à la source, par une seule décision (« exporter en dollars »). Un bon rapport sépare les **défauts systémiques**, qui se corrigent en amont, des **exceptions individuelles**, qui se traitent une à une.
 
 ### 3.4.5 Trier : où est l'argent ?
 
@@ -189,8 +189,8 @@ d = par_nature[par_nature["montant"] > 0].sort_values("montant")
 fig, ax = plt.subplots(figsize=(6.4, 2.8))
 ax.barh(d["source"] + " : " + d["nature"], d["montant"], color=BLEU, height=0.6)
 for i, (v, n) in enumerate(zip(d["montant"], d["lignes"])):
-    ax.text(v + 150, i, f"{v:,.0f} € ({n} lignes)".replace(",", " "), va="center", fontsize=8)
-ax.set_xlim(0, d["montant"].max() * 1.45); ax.set_xlabel("Montant en jeu (€)")
+    ax.text(v + 150, i, f"{v:,.0f} $ ({n} lignes)".replace(",", " "), va="center", fontsize=8)
+ax.set_xlim(0, d["montant"].max() * 1.45); ax.set_xlabel("Montant en jeu ($)")
 fig.savefig("figures/ch03-exceptions.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 <!--sortie-->
@@ -202,9 +202,9 @@ NUM n_cat_exc 40
 
 ![Exceptions de réconciliation par nature : montant en jeu et nombre de lignes. Les exceptions du catalogue n'ont pas de montant et ne figurent pas.](figures/ch03-exceptions.png)
 
-Les montants vides représentent 52 % du montant des exceptions chiffrées, les copies d'export du site 38 % : deux natures pèsent presque tout, et traiter ces deux-là épuise l'essentiel de l'enjeu financier. Les 40 désignations du catalogue sans correspondant n'ont **pas** de montant, mais elles bloquent un autre usage (le suivi des coûts d'achat) : le critère de priorité ne se réduit pas aux euros.
+Les montants vides représentent 52 % du montant des exceptions chiffrées, les copies d'export du site 38 % : deux natures pèsent presque tout, et traiter ces deux-là épuise l'essentiel de l'enjeu financier. Les 40 désignations du catalogue sans correspondant n'ont **pas** de montant, mais elles bloquent un autre usage (le suivi des coûts d'achat) : le critère de priorité ne se réduit pas aux dollars.
 
-> 💡 **Intuition.** On retrouve la règle de Pareto : une ou deux natures d'exception portent la plus grande part de l'enjeu. Cherchez-les d'abord, mais n'oubliez pas qu'une exception peu coûteuse **aujourd'hui** peut être le signal avant-coureur d'un défaut plus large (les commandes de test, anodines en euros, révélaient des orphelins en 3.2.4).
+> 💡 **Intuition.** On retrouve la règle de Pareto : une ou deux natures d'exception portent la plus grande part de l'enjeu. Cherchez-les d'abord, mais n'oubliez pas qu'une exception peu coûteuse **aujourd'hui** peut être le signal avant-coureur d'un défaut plus large (les commandes de test, anodines en dollars, révélaient des orphelins en 3.2.4).
 
 ### 3.4.6 Résoudre et suivre
 

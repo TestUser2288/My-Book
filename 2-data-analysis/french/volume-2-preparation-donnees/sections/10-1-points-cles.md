@@ -22,7 +22,7 @@ Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les id
 > 💡 **Les six idées.**
 > 1. **Une donnée est propre pour un usage.** Aucun nettoyage n'est neutre : chaque règle (supprimer, corriger, imputer, fusionner) répond à une question et s'écrit.
 > 2. **Compter avant et après.** Une jointure, un filtre, un dédoublonnage : si l'on ne sait pas combien de lignes ont bougé, on ne sait pas ce qu'on a fait.
-> 3. **Le total de contrôle est le meilleur ami de l'analyste.** Une source de référence (une base, un total imprimé) transforme « ça a l'air juste » en « l'écart est de 0,00 € ».
+> 3. **Le total de contrôle est le meilleur ami de l'analyste.** Une source de référence (une base, un total imprimé) transforme « ça a l'air juste » en « l'écart est de 0,00 \$ ».
 > 4. **Ne jamais supprimer ce qu'on ne peut pas prouver.** Un `drop_duplicates` aveugle a supprimé 87 vraies ventes ; la règle prudente a retiré 67 doubles sur 68.
 > 5. **Une décision de définition n'est pas un écart de données.** Les commandes annulées, le TTC et le HT, le « client actif » : on tranche, on écrit, on s'y tient.
 > 6. **Tout se rejoue et tout se documente.** Un script depuis le brut, un journal, un dictionnaire à jour : la transmission fait partie du travail.
