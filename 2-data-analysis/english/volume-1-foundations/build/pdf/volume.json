@@ -1,0 +1,46 @@
+{
+ "series": "Series 2 — Volume I",
+ "name": "Foundations",
+ "lineA": "Statistics\\,\\textperiodcentered\\ Excel\\,\\textperiodcentered\\ SQL",
+ "lineB": "Python and R\\,\\textperiodcentered\\ Data collection",
+ "footer": "From the question to the data,\\\\ with a small shop as the running example.",
+ "title": "DATA ANALYST",
+ "author": "Series 2: Data Analyst",
+ "subtitle": "Volume I: Foundations — Statistics, Excel, SQL, Python and R, data collection",
+ "book": {
+  "folder": "sections",
+  "source": "book/volume-1-foundations-complete.md",
+  "out": "book/volume-1-foundations.pdf",
+  "start_heading": "# Introduction",
+  "titles": {
+   "00": "00-introduction",
+   "01": "chapter-1-statistics",
+   "02": "chapter-2-excel",
+   "03": "chapter-3-sql",
+   "04": "chapter-4-python-r",
+   "05": "chapter-5-data-collection",
+   "10": "closing-key-points"
+  }
+ },
+ "workbook": {
+  "folder": "workbook",
+  "source": "book/workbook-volume-1-complete.md",
+  "out": "book/workbook-volume-1.pdf",
+  "start_heading": "# How to use this workbook",
+  "series": "Series 2 — Volume I",
+  "name": "Exercises and Applications Workbook",
+  "lineA": "Solved exercises\\,\\textperiodcentered\\ Guided applications\\,\\textperiodcentered\\ Project",
+  "lineB": "Companion to Volume I: Foundations",
+  "footer": "To be used with the book: each chapter points here\\\\ for practice.",
+  "subtitle": "Exercises and applications workbook for Volume I: Foundations",
+  "titles": {
+   "00": "workbook-00-how-to-use",
+   "01": "workbook-chapter-1",
+   "02": "workbook-chapter-2",
+   "03": "workbook-chapter-3",
+   "04": "workbook-chapter-4",
+   "05": "workbook-chapter-5",
+   "10": "workbook-project-and-self-assessment"
+  }
+ }
+}
