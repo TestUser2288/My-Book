@@ -33,7 +33,6 @@ print(a.merge(b, on="id_produit", how="outer", indicator=True).to_string(index=F
           3 Plaid    0.0       both
           4   NaN    7.0 right_only
 ```
-<!--sortie-->
 
 Le produit 1 n'a pas de stock (`left_only`), le produit 4 n'a pas de nom (`right_only`), les produits 2 et 3 sont présents des deux côtés (`both`). Une jointure `inner` n'aurait gardé que ces deux derniers ; une jointure `left`, les produits 1, 2 et 3. **Le choix du type de jointure est un choix d'analyse** : si l'on veut le chiffre d'affaires de **tous** les produits du catalogue, y compris ceux qui n'ont rien vendu, il faut un `left` depuis le catalogue ; un `inner` ferait **disparaître** ces produits sans le moindre message.
 
@@ -47,9 +46,9 @@ La **cardinalité** d'une jointure dit combien de lignes de droite correspondent
 - **1–n** (ou **n–1** vu de l'autre côté) : une clé de la table « un » correspond à plusieurs lignes de l'autre (un produit, ses lignes de vente). C'est le cas le plus courant, et le plus sain : on **ajoute des colonnes** sans changer le nombre de lignes de la table « n ».
 - **n–n** : la clé est répétée **des deux côtés**. Chaque ligne de gauche est associée à **toutes** les lignes de droite de même clé : le nombre de lignes **se multiplie**. C'est presque toujours un accident.
 
-On teste la cardinalité avec le paramètre `validate` (`"1:1"`, `"1:m"`, `"m:1"`, `"m:m"`) : pandas lève une erreur si la réalité ne correspond pas à ce que l'on a **déclaré**. C'est la façon la plus simple de transformer une hypothèse tacite en vérification. Et quatre contrôles, à faire après **chaque** jointure, résument la méthode du chapitre :
+On teste la cardinalité avec le paramètre `validate` (`"1:1"`, `"1:m"`, `"m:1"`, `"m:m"`) : pandas lève une erreur si la réalité ne correspond pas à ce que l'on a **déclaré** (`"m:m"` est accepté, mais ne vérifie rien). C'est la façon la plus simple de transformer une hypothèse tacite en vérification. Et quatre contrôles, à faire après **chaque** jointure, résument la méthode du chapitre :
 
-1. le **nombre de lignes** avant et après (un 1–n ne doit rien changer) ;
+1. le **nombre de lignes** avant et après (une jointure `left` qui part de la table « n » ne doit rien changer) ;
 2. la **somme** d'une colonne de la table « n » avant et après ;
 3. le **nombre de lignes sans correspondance** (`indicator`) ;
 4. l'**unicité** de la clé du côté « un ».
@@ -66,7 +65,6 @@ print(controler(lig, prod[["id_produit", "cout_achat"]], "id_produit"))
 ```text
 {'lignes avant': 83905, 'lignes après': 83905, 'clé dupliquée à droite': 0, 'sans correspondance': 0}
 ```
-<!--sortie-->
 
 ```python hide
 c0 = controler(lig, prod[["id_produit", "cout_achat"]], "id_produit")
@@ -80,7 +78,7 @@ NUM ctrl_dup 0
 NUM ctrl_sans 0
 ```
 
-Pour la jointure des lignes de vente avec les produits, les quatre contrôles passent : 83 905 lignes avant et 83 905 après, aucune clé dupliquée du côté des produits (0), aucune ligne sans correspondance (0). **On peut avancer.** Gardez cette petite fonction : vous allez voir, dans la suite, des jointures qui ne passent pas.
+Pour la jointure des lignes de vente avec les produits, les contrôles de cette fonction passent : 83 905 lignes avant et 83 905 après, aucune clé dupliquée du côté des produits (0), aucune ligne sans correspondance (0). Le quatrième contrôle, la somme, en découle : si aucune ligne n'est ajoutée ni perdue, la somme d'une colonne ne peut pas bouger. **On peut avancer.** Gardez cette petite fonction : vous allez voir, dans la suite, des jointures qui ne passent pas.
 
 ### 2.2.3 Empiler les douze fichiers de la caisse
 
@@ -92,7 +90,7 @@ La caisse de la boutique envoie **un fichier par mois**. Pour répondre à la g�
 | juillet à septembre | UTF-8 avec « BOM » | `;` | `,` | « Quantité » | `jj/mm/aa` (année sur 2 chiffres) | |
 | octobre à décembre | UTF-8 avec « BOM » | `,` | `.` | « Qté » | `jj/mm/aaaa` | colonne « Remise (%) » en plus, champs entre guillemets |
 
-Chaque fichier commence par **trois lignes de titre** (dont une vide), répète son **en-tête** toutes les soixante lignes environ (comme à chaque « page » imprimée), et se termine par une **ligne de total**. Aucune de ces particularités n'est une erreur ; ce sont des **conventions d'édition** qu'un programme doit connaître. L'approche la plus robuste est de ne **rien deviner à la main** : on **détecte** le format de chaque fichier, puis on applique les mêmes étapes. D'abord, ouvrir le fichier en octets et choisir le codage : on essaie UTF-8, et l'on retombe sur `cp1252` si le décodage échoue.
+(Le BOM, *byte order mark*, est une signature invisible que certains logiciels placent au début d'un fichier UTF-8.) Chaque fichier commence par **trois lignes de titre** (dont une vide), répète son **en-tête** toutes les soixante lignes environ (comme à chaque « page » imprimée), et se termine par une **ligne de total**. Aucune de ces particularités n'est une erreur ; ce sont des **conventions d'édition** qu'un programme doit connaître. L'approche la plus robuste est de ne **rien deviner à la main** : on **détecte** le format de chaque fichier, puis on applique les mêmes étapes. D'abord, ouvrir le fichier en octets et choisir le codage : on essaie UTF-8, et l'on retombe sur `cp1252` si le décodage échoue.
 
 ```python
 import io, glob, os
@@ -158,7 +156,6 @@ caisse_2025-07.csv     877       41595.82   41035.68              21  560.14
 caisse_2025-10.csv    1138       51321.48   49839.95              38 1481.53
 caisse_2025-12.csv    1694       73384.87   70924.34              63 2460.53
 ```
-<!--sortie-->
 
 ```python hide
 # le format décrit dans le tableau est bien celui des fichiers (la prose affirme, le code vérifie)
@@ -211,7 +208,6 @@ print("lignes strictement identiques à une ligne précédente :", int(caisse["i
 écart restant sur l'année : 3498.68 $
 lignes strictement identiques à une ligne précédente : 154
 ```
-<!--sortie-->
 
 ```python hide
 ecart_restant = par_fichier.sum() - ctrl["total_affiche"].sum()
@@ -264,7 +260,7 @@ figure : ch02-ecarts-caisse.png
 
 ### 2.2.4 Lire l'export du site
 
-L'export du site est d'une autre nature : un seul fichier d'en-têtes de commande (`site_commandes.csv`), un fichier de lignes (`site_lignes.csv`), liés par la référence `order_ref`. Tout est écrit **en texte**, et la méthode est la même : ne rien convertir automatiquement, **regarder** d'abord.
+L'export du site est d'une autre nature : un fichier de commandes (`site_commandes.csv`) et un fichier de lignes (`site_lignes.csv`), liés par la référence `order_ref`. Tout est écrit **en texte**, et la méthode est la même : ne rien convertir automatiquement, **regarder** d'abord.
 
 ```python
 site = pd.read_csv("donnees/site_commandes.csv", dtype=str, keep_default_na=False)
@@ -283,7 +279,6 @@ WEB-023465 2025-01-01 14:22:00   paid  81,07 $      USD
 {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186}
 {'USD': 4987, 'usd': 643, '$': 629}
 ```
-<!--sortie-->
 
 Trois remarques s'imposent. Le **statut** est écrit de trois façons (`paid`, `PAID`, `Paid`) : une comparaison avec `== "paid"` laisserait de côté 40 % des commandes payées. La **devise** est écrite de trois façons aussi (`USD`, `usd`, `$`) : une seule devise en réalité, mais un `groupby` sur la colonne brute en ferait trois groupes. Et le **montant** est un texte, avec un symbole, une virgule ou un point selon la ligne : `"34,92 $"`, `"158.42"`. Le plus sournois est ailleurs : regardons l'ordre de grandeur du montant mois par mois, après une conversion qui ignore pour l'instant tout format exotique.
 
@@ -303,7 +298,6 @@ mois
 10    8426.0
 11    7190.0
 ```
-<!--sortie-->
 
 ```python hide
 st = site["status"].value_counts(); payees = st[st.index.str.lower() == "paid"]
@@ -341,7 +335,6 @@ print("commandes dont le total égale la somme des lignes :", round(((test["tota
 ```text
 commandes dont le total égale la somme des lignes : 100.0 %
 ```
-<!--sortie-->
 
 ```python hide
 NUM("part_total_egal", ((test["total_num"] - test["somme_lignes"]).abs() < 0.011).mean() * 100); NUM("n_test_ctrl", len(test))
@@ -362,7 +355,6 @@ print(heure_moyenne.to_dict())
 ```text
 {False: 15.45, True: 15.37}
 ```
-<!--sortie-->
 
 ```python hide
 NUM("h_avant", heure_moyenne.loc[False]); NUM("h_apres", heure_moyenne.loc[True])
@@ -373,7 +365,7 @@ NUM h_avant 15.45
 NUM h_apres 15.37
 ```
 
-L'heure moyenne est de 15,45 avant et de 15,37 après : **aucun décalage**. Le `Z` est donc une étiquette sans effet sur les heures, ou les horodatages sont restés locaux malgré l'étiquette : nous les traiterons comme des heures locales, en **documentant** l'hypothèse (et en la signalant au responsable du site). Ce raisonnement, tester une hypothèse sur la distribution plutôt que de la croire, vaut mieux que n'importe quelle conversion de fuseau faite « au cas où ».
+L'heure moyenne (en heures décimales) est de 15,45 avant et de 15,37 après : **aucun décalage**. Le `Z` est donc une étiquette sans effet sur les heures, ou les horodatages sont restés locaux malgré l'étiquette : nous les traiterons comme des heures locales, en **documentant** l'hypothèse (et en la signalant au responsable du site). Ce raisonnement, tester une hypothèse sur la distribution plutôt que de la croire, vaut mieux que n'importe quelle conversion de fuseau faite « au cas où ».
 
 Il reste à **filtrer**. Trois catégories de lignes ne sont pas des ventes : les **commandes de test** (adresse `test@example.com`), les **doublons d'export** (même référence deux fois : l'export a été relancé) et les **commandes annulées**. On les retire **dans cet ordre, en comptant ce que l'on retire**, pour pouvoir en rendre compte.
 
@@ -390,7 +382,6 @@ cmd_site = site.assign(est_test=site["email_norm"] == "test@example.com", est_do
 ```text
 export brut : 6259 | sans tests : 6199 | sans doublons : 6078 | sans annulées : 5897
 ```
-<!--sortie-->
 
 ```python hide
 NUM("site_brut", n0); NUM("site_tests", n0 - len(s1)); NUM("site_doubles", len(s1) - len(s2)); NUM("site_annulees", len(s2) - len(s3)); NUM("site_net", len(s3))
@@ -433,7 +424,6 @@ except Exception as e:
 lignes avant : 12678 | après la jointure sur le nom : 25356
 MergeError : Merge keys are not unique in right dataset; not a many-to-one merge
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_avant_nom", len(caisse)); NUM("n_apres_nom", len(par_nom)); NUM("ca_par_nom", par_nom["montant"].fillna(0).sum()); NUM("ca_sans_nom", caisse["montant"].fillna(0).sum())
@@ -448,7 +438,7 @@ NUM ca_sans_nom 547896.4199999999
 
 Le nombre de lignes **double** : de 12 678 à 25 356. La cause, vue en 2.1.6 : **chaque nom de produit est porté par deux produits**, donc chaque ligne de caisse se retrouve associée aux deux. Le chiffre d'affaires, recalculé sur cette table, passerait de 547 896 \$ à 1 095 793 \$. C'est le piège classique de la jointure **n–n** : aucune erreur, un résultat **doublement faux**. Le paramètre `validate="m:1"` l'attrape, avec un message clair (le dernier affichage ci-dessus) ; c'est pourquoi il faut **toujours** le déclarer.
 
-Que faire ? Chercher un **second élément de clé**. Les deux produits qui partagent un nom ont des **prix différents** (sauf exception, voir ci-dessous) : le prix de la ligne de caisse doit égaler le prix du catalogue majoré de la hausse de 3 % du 1er janvier 2025, ce qui permet de départager. Joindre sur un **prix** pose un problème technique : des nombres décimaux ne s'égalent pas toujours exactement (arrondis). On joint donc sur le nom, puis l'on **filtre** les candidats dont le prix est « assez proche » (à un demi-centime près).
+Que faire ? Chercher un **second élément de clé**. Les deux produits qui partagent un nom ont des **prix différents** (sauf exception, voir ci-dessous) : le prix de la ligne de caisse doit égaler le prix du catalogue majoré de la hausse de 3 % du 1er janvier 2025, ce qui permet de départager. Joindre sur un **prix** pose un problème technique : des nombres décimaux ne s'égalent pas toujours exactement (arrondis). On joint donc sur le nom, puis l'on **filtre** les candidats dont le prix est « assez proche » (à un centime près).
 
 ```python
 produits["prix_2025"] = (produits["prix_vente"] * 1.03).round(2)
@@ -461,7 +451,6 @@ print("lignes appariées de façon unique :", int((n == 1).sum()), "| ambiguës 
 ```text
 lignes appariées de façon unique : 12452 | ambiguës : 226 | sans candidat : 0
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_unique", (n == 1).sum()); NUM("n_ambigu", (n > 1).sum()); NUM("n_sans_cand", len(caisse) - len(n))
@@ -505,7 +494,6 @@ print("lignes sans id_produit :", int(caisse["id_produit"].isna().sum()), "| san
 Théière rustique          52.43         5.0       24.65
 lignes sans id_produit : 226 | sans coût : 0
 ```
-<!--sortie-->
 
 ```python hide
 ref_prod = O.apparier_produit_caisse(cai_ref, O.charger_produits())
@@ -539,7 +527,7 @@ figure : ch02-jointure-effectifs.png
 Les deux sources sont maintenant propres. Pour les empiler, il faut qu'elles aient le **même schéma** : mêmes noms de colonnes, mêmes types, mêmes unités. On le **conçoit d'abord**, comme un contrat.
 
 | Colonne commune | Définition | Caisse | Site |
-|---|---|---|---|
+|------------------------------|---------------------|------------------------------|------------------------------|
 | `source`, `canal` | d'où vient la ligne | `caisse`, `Boutique` | `site`, `Site` |
 | `id_commande` | numéro de commande | numéro du ticket sans le `T` | référence sans `WEB-` |
 | `date` | jour de la vente | date du ticket | date de l'horodatage |
@@ -547,9 +535,9 @@ Les deux sources sont maintenant propres. Pour les empiler, il faut qu'elles aie
 | `quantite`, `prix_unitaire`, `remise_pct` | comme dans la source | remise connue seulement au dernier trimestre | `qty`, `unit_price`, `discount_pct` |
 | `montant` | montant TTC payé, **en dollars** | lu, ou reconstitué | quantité × prix × (1 − remise) |
 | `cout_achat` | coût d'achat unitaire | du catalogue | du catalogue |
-| `montant_reconstitue`, `identique_precedente` | **indicateurs de qualité** | oui / ligne identique à la précédente | non |
+| `montant_reconstitue`, `identique_precedente` | **indicateurs de qualité** | oui / ligne identique à une précédente | non |
 
-Le schéma est le **contrat** entre les sources et l'analyse : si une colonne ne peut pas être alimentée honnêtement, on la laisse **vide** plutôt que de lui donner une valeur plausible. Construisons d'abord la partie caisse. Le nom et la catégorie viennent du **catalogue** (une seule écriture normalisée au lieu des cinq de la caisse).
+Le schéma est le **contrat** entre les sources et l'analyse : si une colonne ne peut pas être alimentée honnêtement, on la laisse **vide** plutôt que de lui donner une valeur plausible. Construisons d'abord la partie caisse. Le nom et la catégorie viennent du **catalogue** (une seule écriture par produit, alors que la caisse passe parfois en majuscules).
 
 ```python
 ref_nom = produits.drop_duplicates("nom_cle").set_index("nom_cle")[["nom_produit", "categorie"]]
@@ -564,7 +552,6 @@ print(v_caisse[["id_commande", "nom_produit", "categorie", "quantite", "montant"
        23468   Tapis nordique    Maison         1    64.79                False
        23458 Théière rustique   Cuisine         1    52.43                False
 ```
-<!--sortie-->
 
 Puis la partie site : on ne garde que les commandes valides, on relie les lignes à leur commande, on convertit la référence produit, on calcule le montant, et l'on ajoute le nom, la catégorie et le coût du catalogue par une jointure **m:1** (vérifiée).
 
@@ -580,7 +567,6 @@ print("lignes de commandes valides :", len(ls), "| lignes après jointure produi
 ```text
 lignes de commandes valides : 13510 | lignes après jointure produits : 13510
 ```
-<!--sortie-->
 
 Il ne reste qu'à **empiler** les deux parties, en ne gardant que les colonnes du contrat et dans le même ordre, puis à calculer la marge (2.1.2).
 
@@ -599,14 +585,13 @@ canal
 Boutique   12678       5442  564473.0  178813.0
 Site       13510       5897  600164.0  189431.0
 ```
-<!--sortie-->
 
 ```python hide
 ref_v, _ = O.ventes_2025()
 assert len(ref_v) == len(ventes) and abs(ref_v["montant"].sum() - ventes["montant"].sum()) < 0.01 and abs(ref_v["marge_ht"].sum() - ventes["marge_ht"].sum()) < 0.01
 NUM("n_ventes", len(ventes)); NUM("n_cmd_boutique", resume.loc["Boutique", "commandes"]); NUM("n_cmd_site", resume.loc["Site", "commandes"])
 NUM("ca_boutique", resume.loc["Boutique", "ca"]); NUM("ca_site", resume.loc["Site", "ca"]); NUM("marge_boutique", resume.loc["Boutique", "marge"]); NUM("marge_site", resume.loc["Site", "marge"])
-NUM("taux_marge_ventes", ventes["marge_ht"].sum() / (ventes["montant"].sum() / 1.2) * 100)
+NUM("taux_marque_ventes", ventes["marge_ht"].sum() / (ventes["montant"].sum() / 1.2) * 100)
 NUM("n_lignes_site", len(v_site)); NUM("n_lignes_caisse_v", len(v_caisse))
 ```
 <!--sortie-->
@@ -618,7 +603,7 @@ NUM ca_boutique 564472.59
 NUM ca_site 600164.13
 NUM marge_boutique 178813.49500000002
 NUM marge_site 189431.14500000002
-NUM taux_marge_ventes 37.94260994965023
+NUM taux_marque_ventes 37.94260994965023
 NUM n_lignes_site 13510
 NUM n_lignes_caisse_v 12678
 ```
@@ -674,7 +659,6 @@ canal
 Boutique     564472.59  560973.91   3498.68       0.62
 Site         600164.13  617715.45 -17551.32      -2.84
 ```
-<!--sortie-->
 
 ```python hide
 NUM("ecart_b", comp.loc["Boutique", "ecart"]); NUM("ecart_b_pct", comp.loc["Boutique", "ecart_pct"])
@@ -712,7 +696,6 @@ print("montants vides : reconstitués", round(vides["montant_corrige"].sum(), 2)
 lignes identiques : 154 | vrais doubles scans : 67 | répétitions légitimes : 87
 montants vides : reconstitués 16445.46 $ | vrais 16203.78 $
 ```
-<!--sortie-->
 
 ```python hide
 NUM("ident_total", len(ident)); NUM("ident_vrais", ident["est_doublon"].sum()); NUM("ident_legit", (ident["est_doublon"] == 0).sum())
@@ -737,7 +720,7 @@ La vérité éclaire notre choix. Sur les 154 lignes identiques, **67** seulemen
 
 ### 2.2.8 Chercher ce qui manque : les anti-jointures
 
-Une jointure ne dit pas seulement ce qui se **retrouve**, mais aussi ce qui **ne se retrouve pas**. L'**anti-jointure** (les lignes d'une table qui n'ont **aucune** correspondance dans l'autre) est l'outil de recherche des manques. On l'obtient avec `indicator=True` puis un filtre sur `left_only`. Quatre questions, quatre anti-jointures.
+Une jointure ne dit pas seulement ce qui se **retrouve**, mais aussi ce qui **ne se retrouve pas**. L'**anti-jointure** (les lignes d'une table qui n'ont **aucune** correspondance dans l'autre) est l'outil de recherche des manques. On l'obtient avec `indicator=True` puis un filtre sur `left_only`. La négation de `isin` fait le même travail sur une seule colonne. Trois questions, dans cet esprit.
 
 **Les références du site existent-elles toutes dans la base ?** On joint les références de l'export à celles de la base (qui s'écrivent `WEB-` suivi du numéro sur six chiffres).
 
@@ -753,7 +736,6 @@ print("commandes Site 2025 de la base absentes de l'export :", int((~("WEB-" + s
 références de l'export absentes de la base : 60 | exemples : ['WEB-T0011', 'WEB-T0015', 'WEB-T0014']
 commandes Site 2025 de la base absentes de l'export : 0
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_refs_absentes", (anti["_merge"] == "left_only").sum())
@@ -778,7 +760,6 @@ print("chiffre d'affaires du canal Réseaux, absent des deux sources :", round(c
 part du chiffre d'affaires 2025 couverte par la caisse et le site : 89.0 %
 chiffre d'affaires du canal Réseaux, absent des deux sources : 146074.0 $
 ```
-<!--sortie-->
 
 ```python hide
 NUM("part_couverte", couvert / ca_canaux.sum() * 100); NUM("ca_reseaux", ca_canaux["Réseaux"]); NUM("part_reseaux", ca_canaux["Réseaux"] / ca_canaux.sum() * 100)
@@ -805,7 +786,6 @@ print("e-mails retrouvés dans le CRM : brut", round(brut_ok.mean() * 100, 1), "
 ```text
 e-mails retrouvés dans le CRM : brut 87.7 % | normalisé 100.0 %
 ```
-<!--sortie-->
 
 ```python hide
 NUM("part_brut_ok", brut_ok.mean() * 100); NUM("n_brut_ko", (~brut_ok).sum()); NUM("part_norm_ok", norm_ok.mean() * 100); NUM("n_valides", len(valides))
@@ -818,9 +798,9 @@ NUM part_norm_ok 100.0
 NUM n_valides 6078
 ```
 
-Sur l'écriture brute, **750 commandes** sur 6 078 ne retrouvent pas leur client (87,7 % de succès) : des majuscules, des espaces superflus. Après une normalisation de deux lignes, tout se retrouve (100 %). Cette différence illustre le principe de toute jointure sur du texte : **normaliser avant de joindre**, puis mesurer le taux de correspondance.
+Sur l'écriture brute, **750 commandes** sur 6 078 ne retrouvent pas leur client (87,7 % de succès) : des majuscules, des espaces superflus. Après une normalisation en deux opérations, tout se retrouve (100 %). Cette différence illustre le principe de toute jointure sur du texte : **normaliser avant de joindre**, puis mesurer le taux de correspondance.
 
-> ✅ **À retenir.** Une **anti-jointure** n'est pas un accessoire : c'est le moyen de répondre à « *qu'est-ce qui manque ?* », celui que la gérante n'a pas pensé à poser (le canal Réseaux), et à « *qu'est-ce qui ne devrait pas être là ?* » (les commandes de test).
+> ✅ **À retenir.** La recherche des absents, par une **anti-jointure** ou une comparaison par groupe, n'est pas un accessoire : c'est le moyen de répondre à « *qu'est-ce qui manque ?* », la question que la gérante n'a pas pensé à poser (le canal Réseaux), et à « *qu'est-ce qui ne devrait pas être là ?* » (les commandes de test).
 
 ### 2.2.9 Le même résultat avec trois outils
 
@@ -839,7 +819,6 @@ print("DuckDB = pandas :", bool((sql["lignes"].values == pdm["lignes"].values).a
 ```text
 DuckDB = pandas : True
 ```
-<!--sortie-->
 
 Et le même calcul en **R**, avec `dplyr` (la jointure ou le regroupement s'écrivent à peu près comme en pandas : volume I, section 4.2) ; R écrit son résultat dans un fichier, que Python relit pour le comparer.
 
@@ -856,7 +835,6 @@ print(as.data.frame(r |> group_by(canal) |> summarise(lignes = sum(lignes), ca =
 1 Boutique  12678 564473
 2     Site  13510 600164
 ```
-<!--sortie-->
 
 ```python
 r = pd.read_csv(os.path.join(TMP2, "ventes_r.csv"))
@@ -866,7 +844,6 @@ print("R = pandas :", bool((r["lignes"].values == pdm["lignes"].values).all() an
 ```text
 R = pandas : True
 ```
-<!--sortie-->
 
 ```python hide
 assert (sql["lignes"].values == pdm["lignes"].values).all() and (r["lignes"].values == pdm["lignes"].values).all()
@@ -880,7 +857,7 @@ Trois outils, un même résultat au dollar près. Si DuckDB ou R avaient donné 
 > - Une jointure **n–n** multiplie les lignes **sans erreur** : un nom n'est jamais une clé ; on ajoute un critère et l'on **compte** les ambiguïtés restantes.
 > - Une source qui **dérive** (codage, séparateur, décimale, unité) se lit en **détectant** son format, pas en le devinant ; la **ligne de total** d'un fichier est une somme de contrôle gratuite.
 > - On **ne supprime rien sans preuve** : on garde, on marque, on documente l'incertitude résiduelle (ici moins de 1 %).
-> - Un écart n'est acceptable que **expliqué** ; une **anti-jointure** cherche ce qui manque (un canal entier, des commandes de test).
+> - Un écart n'est acceptable que **expliqué** ; une **anti-jointure** cherche ce qui manque ou ce qui est en trop (des commandes perdues, des commandes de test).
 > - Deux outils valent mieux qu'un : DuckDB et R ont retrouvé les chiffres de pandas.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.3 à 2.6, exercices 2.5 à 2.8.

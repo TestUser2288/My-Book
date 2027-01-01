@@ -1,7 +1,8 @@
 """Outils du chapitre 2 (série 2, volume II) : lire et harmoniser les sources désordonnées de la boutique, puis les empiler.
 
 Le LIVRE montre ces étapes pas à pas dans de petits blocs ; ce module les regroupe pour que le CAHIER (et les sections qui repartent d'une table déjà
-construite) n'aient pas à les réécrire. Rien ici ne lit les fichiers `verite_*` : la vérité sert seulement à juger, dans le texte.
+construite) n'aient pas à les réécrire. Aucun nettoyage ne lit les fichiers `verite_*` : la vérité sert seulement à
+juger (`charger_crm` lit `verite_crm.csv` uniquement pour rendre les paires vraies).
 
     import sys; sys.path.insert(0, "build")
     import outils_ch02 as O

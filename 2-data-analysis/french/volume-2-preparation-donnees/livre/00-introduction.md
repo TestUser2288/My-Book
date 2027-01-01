@@ -2,7 +2,7 @@
 
 > « Une analyse juste sur des données fausses est une erreur bien rédigée. »
 
-## Trois fichiers, trois questions
+## Cinq fichiers, trois questions
 
 Le volume I s'est terminé sur une première analyse : un trimestre comparé à un autre, par canal. Nous avions, pour cela, une base propre : une table de commandes, une table de lignes, une table de clients, tout cela cohérent, typé, relié par des identifiants. **La gérante vous annonce un lundi matin que ce n'est pas la situation ordinaire.** Elle pose sur votre bureau l'essentiel de ce que l'entreprise sait vraiment d'elle-même, et ce sont des fichiers qui ne se parlent pas :
 
@@ -42,38 +42,38 @@ part de lignes en trop : 19.0 %
 doublons exacts (toutes colonnes sauf l'identifiant, hors lignes de test) : 0
 ```
 
-La réponse « 7 140 clients » est **fausse**, et compter les adresses de messagerie différentes (6 353) ne la corrige pas : une même personne apparaît parfois **deux ou trois fois**, avec son nom en majuscules, sans accents, avec une faute de frappe, son prénom réduit à une initiale, ou son nom et son prénom inversés ; son e-mail est tantôt présent, tantôt en majuscules, tantôt absent. S'y ajoutent des **lignes de test** laissées par l'équipe du site. La vérité (que nous avons programmée et que nous n'ouvrirons qu'à la fin des études, comme le fait un correcteur) est de **6 000 clients réels** : le fichier compte donc 19 % de lignes en trop. Et aucune des lignes en double n'est **identique** à l'originale : une recherche de doublons exacts n'en trouve aucun parmi les lignes réelles. Il faudra un travail plus fin, celui du chapitre 1 (section 1.3) puis du chapitre 2 (section 2.5).
+La réponse « 7 140 clients » est **fausse**, et compter les adresses de messagerie différentes (6 353) ne la corrige pas : une même personne apparaît parfois **deux ou trois fois**, avec son nom en majuscules, avec une faute de frappe, son prénom réduit à une initiale, ou son nom et son prénom inversés ; son e-mail est tantôt présent, tantôt en majuscules, tantôt absent. S'y ajoutent des **lignes de test** laissées par l'équipe du site. La vérité (que nous avons programmée et que nous n'ouvrirons qu'à la fin des études, comme le fait un correcteur) est de **6 000 clients réels** : le fichier compte donc 19 % de lignes en trop. Et aucune des lignes en double n'est **identique** à l'originale : une recherche de doublons exacts n'en trouve aucun parmi les lignes réelles. Il faudra un travail plus fin, celui du chapitre 1 (section 1.3) puis du chapitre 2 (section 2.5).
 
-### Combien le Site a-t-il vendu ? L'export répond 25 millions d'euros
+### Combien le Site a-t-il vendu ? L'export répond 25 millions de dollars
 
-L'export de la plateforme web contient une ligne par commande, avec un montant total écrit en texte (`« 34,92 € »`, `« 195.40 »`, `« 1 245,00 »`). On le convertit en nombre et on additionne.
+L'export de la plateforme web contient une ligne par commande, avec un montant total écrit en texte (`« 34,92 $ »`, `« 195.40 »`, `« 1 245,00 »`). On le convertit en nombre et on additionne.
 
 ```python
 site = pd.read_csv("donnees/site_commandes.csv", dtype=str)
-site["montant"] = (site["total"].str.replace("€", "").str.replace(" ", "").str.replace(",", ".")).astype(float)
-print(len(site), "commandes ;", round(site["montant"].sum(), 2), "€")
+site["montant"] = (site["total"].str.replace("$", "").str.replace(" ", "").str.replace(",", ".")).astype(float)
+print(len(site), "commandes ;", round(site["montant"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
-6259 commandes ; 25012599.35 €
+6259 commandes ; 25012599.35 $
 ```
 
-Voilà **25 millions d'euros** de chiffre d'affaires pour le Site en 2025. Or toute l'enseigne, tous canaux confondus, a réalisé environ 1,3 million d'euros cette année-là. Le chiffre est absurde, et c'est heureux : une erreur qui saute aux yeux se corrige. Pour la comprendre, regardons le total mensuel.
+Voilà **25 millions de dollars** de chiffre d'affaires pour le Site en 2025. Or toute l'enseigne, tous canaux confondus, a réalisé environ 1,3 million de dollars cette année-là. Le chiffre est absurde, et c'est heureux : une erreur qui saute aux yeux se corrige. Pour la comprendre, regardons le total mensuel.
 
 ```text
-avant le 15 septembre : médiane d'une commande 82.93 € | après : 7808.0
-CA brut par mois (k€) : {1: 42, 2: 35, 3: 43, 4: 44, 5: 49, 6: 51, 7: 55, 8: 38, 9: 3138, 10: 5781, 11: 6581, 12: 9156}
+avant le 15 septembre : médiane d'une commande 82.93 $ | après : 7808.0
+CA brut par mois (k$) : {1: 42, 2: 35, 3: 43, 4: 44, 5: 49, 6: 51, 7: 55, 8: 38, 9: 3138, 10: 5781, 11: 6581, 12: 9156}
 lignes d'export à partir du 15 septembre : 2518 sur 6259
 ```
 
-À partir du **15 septembre**, la plateforme exprime le total **en centimes** (le fichier ne le dit pas et personne ne l'a annoncé) : une commande de 78 € devient `7800`. Avant cette date, la médiane d'une commande est de 82,93 € ; après, elle est de 7 808, soit près de cent fois plus. En divisant par cent les montants postérieurs au 15 septembre, on retrouve des ordres de grandeur sensés, mais l'histoire n'est pas finie : le fichier contient aussi des **commandes de test**, des **commandes en double** (l'export a été relancé après une panne) et des commandes **annulées**. Rien de tout cela ne ressemble à un défaut d'ordre technique : ce sont des décisions à prendre.
+À partir du **15 septembre**, la plateforme exprime le total **en centimes** (le fichier ne le dit pas et personne ne l'a annoncé) : une commande de 78 \$ devient `7800`. Avant cette date, la médiane d'une commande est de 82,93 \$ ; après, elle est de 7 808, soit près de cent fois plus. En divisant par cent les montants à partir du 15 septembre, on retrouve des ordres de grandeur sensés, mais l'histoire n'est pas finie : le fichier contient aussi des **commandes de test**, des **commandes en double** (l'export a été relancé après une panne) et des commandes **annulées**. Rien de tout cela ne ressemble à un défaut d'ordre technique : ce sont des décisions à prendre.
 
 
-Après avoir converti les centimes, retiré les 60 commandes de test et les 121 lignes d'export en double, il reste **6 078 commandes** pour **617 715,45 €** : très exactement ce que contient la base du volume I pour le Site en 2025. Le chiffre est juste, et on le sait parce qu'on dispose d'une vérité ; dans la vie réelle, on n'en a pas, et c'est pourquoi nous apprendrons à **contrôler** un résultat par recoupement (chapitre 3) plutôt que par la vérité.
+Après avoir converti les centimes, retiré les 60 commandes de test et les 121 lignes d'export en double, il reste **6 078 commandes** pour **617 715,45 \$** : très exactement ce que contient la base du volume I pour le Site en 2025. Le chiffre est juste, et on le sait parce qu'on dispose d'une vérité ; dans la vie réelle, on n'en a pas, et c'est pourquoi nous apprendrons à **contrôler** un résultat par recoupement (chapitre 3) plutôt que par la vérité.
 
-Reste une décision : parmi ces 6 078 commandes, **181 sont annulées** (17 551,32 €). Faut-il les compter dans le chiffre d'affaires ? Cela dépend de la question : « ce que les clients ont commandé » (on les garde), « ce que nous avons encaissé » (on les retire : 600 164,13 €). Aucune des deux réponses n'est fausse, et **le chiffre n'a de sens qu'avec sa définition**.
+Reste une décision : parmi ces 6 078 commandes, **181 sont annulées** (17 551,32 \$). Faut-il les compter dans le chiffre d'affaires ? Cela dépend de la question : « ce que les clients ont commandé » (on les garde), « ce que nous avons encaissé » (on les retire : 600 164,13 \$). Aucune des deux réponses n'est fausse, et **le chiffre n'a de sens qu'avec sa définition**.
 
-![Chiffre d'affaires mensuel du Site en 2025, en échelle logarithmique : la courbe brute (orange) bondit d'un facteur cent à partir de septembre à cause du changement d'unité ; la courbe corrigée (bleue) suit la saison.](figures/ch00-site-unite.png)
+![Chiffre d'affaires mensuel du Site en 2025, en échelle logarithmique : la courbe brute (orange) monte jusqu'à cent fois trop haut à partir de septembre, à cause du changement d'unité ; la courbe corrigée (bleue) suit la saison.](figures/ch00-site-unite.png)
 
 
 > 💡 **Intuition.** Les deux erreurs de cette section ne viennent ni d'un calcul faux ni d'une mauvaise fonction : le programme a fait exactement ce qu'on lui demandait. Elles viennent de **données qui ne veulent pas dire ce qu'on croit**. C'est pour cela que la préparation des données n'est pas une corvée qui précède le « vrai » travail : c'est du travail d'analyse, et c'est celui où l'on se trompe le plus facilement sans le voir.
@@ -118,7 +118,7 @@ Voici à quoi ressemble, pour notre exemple, un début de journal.
 
 | Règle | Pourquoi | Lignes touchées |
 |---|---|---|
-| Diviser par 100 les totaux postérieurs au 15 septembre | la plateforme est passée en centimes | 2 518 |
+| Diviser par 100 les totaux à partir du 15 septembre | la plateforme est passée en centimes | 2 518 |
 | Retirer les commandes dont l'e-mail est `test@example.com` | ce sont des essais | 60 |
 | Retirer les lignes d'export qui répètent une référence déjà vue | l'export a été relancé | 121 |
 | Garder les commandes annulées dans le « chiffre d'affaires commandé », les retirer dans le « chiffre d'affaires encaissé » | deux définitions, deux indicateurs | 181 |
@@ -129,7 +129,7 @@ Voici à quoi ressemble, pour notre exemple, un début de journal.
 
 Une dernière précaution, qui tient de l'honnêteté plus que de la technique. **Nettoyer n'est pas embellir.** On corrige ce qui est manifestement une erreur de saisie ou de format ; on **n'efface pas** une valeur parce qu'elle gêne la conclusion. Trois situations demandent de la vigilance.
 
-- **Les valeurs extrêmes.** Un montant de 9 999 € est probablement un placeholder de saisie ; une grosse commande réelle ne l'est pas. On vérifie auprès de la source avant de retirer quoi que ce soit (section 1.2).
+- **Les valeurs extrêmes.** Un montant de 9 999 \$ est probablement un placeholder de saisie ; une grosse commande réelle ne l'est pas. On vérifie auprès de la source avant de retirer quoi que ce soit (section 1.2).
 - **Les manques.** Si les clients mécontents répondent moins à l'enquête, en retirer les non-réponses rend le résultat plus flatteur que la réalité (section 1.1).
 - **Les personnes.** Fusionner deux fiches clients à tort, c'est attribuer l'historique de quelqu'un à quelqu'un d'autre ; mal anonymiser un fichier, c'est exposer des personnes (chapitre 5).
 
@@ -176,13 +176,13 @@ Tout est **simulé**, avec des graines fixes, par le script `build/donnees_a2.py
 
 
 | Fichier | D'où il vient | Ce qui cloche | Lignes | Chapitres |
-|---|---|---|---|---|
-| `crm_clients.csv` | le fichier clients, alimenté par la caisse, le site et des imports | doublons flous, lignes de test, formats de date et de téléphone mêlés, codes postaux amputés, villes écrites de six façons, texte abîmé | 7 140 | 1, 2, 3, 5, projet |
-| `site_commandes.csv`, `site_lignes.csv` | export de la plateforme web (Site, 2025) | commandes en double, de test, annulées ; montants en texte ; changement de format de date et **d'unité** | 6 259 ; 13 928 | 1, 2, 3, projet |
-| `caisse/caisse_2025-01.csv` … `-12.csv` | export mensuel de la caisse de la boutique | **dérive de schéma** : encodage, séparateur, décimale, noms de colonnes, format de date ; titres, en-têtes répétés, total, montants vides, lignes doublées | 12 fichiers | 1, 2, 3, projet |
-| `catalogue_fournisseur.csv` | catalogue d'un fournisseur | autres codes, désignations réécrites, produits en plus et en moins | 118 | 2, 3 |
+|------------------------------|----------------------|----------------------------------|-----------|------------|
+| `crm_clients.csv` | le fichier clients, alimenté par la caisse, le site et des imports | doublons flous, lignes de test, formats de date et de téléphone mêlés, codes postaux amputés, villes écrites de six façons, texte abîmé | 7 140 | 1, 2, 3, 4, 5, projet |
+| `site_commandes.csv`, `site_lignes.csv` | export de la plateforme web (Site, 2025) | commandes en double, de test, annulées ; montants en texte ; changement de format de date et **d'unité** | 6 259 ; 13 928 | 1, 2, 3, 4, 5, projet |
+| dossier `caisse/` : `caisse_2025-01.csv` … `-12.csv` | export mensuel de la caisse de la boutique | **dérive de schéma** : encodage, séparateur, décimale, noms de colonnes, format de date ; titres, en-têtes répétés, total, montants vides, lignes doublées | 12 fichiers | 1, 2, 3, 4, projet |
+| `catalogue_fournisseur.csv` | catalogue d'un fournisseur | autres codes, désignations réécrites, produits en plus et en moins | 118 | 1, 2, 3, 4 |
 | `stocks_tableur.xlsx` | tableur saisi à la main | titres, cellules fusionnées, sous-totaux, mois en colonnes, « ND », « rupture », nombres en texte | 1 feuille | 2 |
-| `profil_clients.csv` | fichier de profils (âge, revenu estimé, dépenses, satisfaction) | valeurs **manquantes** de trois natures différentes | 6 000 | 1 |
+| `profil_clients.csv` | fichier de profils (âge, revenu estimé, dépenses, satisfaction) | valeurs **manquantes** de trois natures différentes | 6 000 | 1, 4, 5 |
 | `montants_saisis.csv` | saisie de montants de lignes de commande | valeurs aberrantes : décimale décalée, signe, zéro, 9 999 | 6 000 | 1, 3 |
 | `clients.csv`, `produits.csv`, `commandes.csv`, `lignes_commande.csv` | la base propre du volume I | (copies, pour recouper) | 6 000 ; 120 ; 36 395 ; 83 905 | tous |
 
@@ -193,13 +193,13 @@ Le CRM (*customer relationship management*, la base des contacts) compte 7 140 l
 | Colonne | Contenu | Ce qu'on y trouve |
 |---|---|---|
 | `id_crm` | numéro de ligne du CRM | **pas** un identifiant de client : un client peut avoir plusieurs lignes |
-| `prenom`, `nom` | identité | majuscules, accents retirés, fautes, initiales, inversions, espaces |
+| `prenom`, `nom` | identité | majuscules, fautes, initiales, inversions, espaces |
 | `email` | adresse | absente, en majuscules, malformée |
 | `telephone` | numéro | cinq présentations |
 | `ville`, `code_postal` | adresse | variantes d'orthographe, ville en arabe, code sans son zéro initial, absent |
 | `date_naissance`, `date_inscription` | dates | quatre formats de naissance, dont des dates impossibles ; inscription en `jj/mm/aaaa` |
 | `consentement_marketing` | accord pour les messages commerciaux | sept façons de l'écrire |
-| `source_saisie` | `caisse`, `site` ou `import` | peut expliquer la façon d'écrire |
+| `source_saisie` | `caisse`, `site` ou `import` | on espère qu'elle explique la façon d'écrire ; pour les dates, ce n'est pas le cas (section 1.4.3) |
 
 ```text
 lignes : 7140 | e-mails absents : 231 (3.2%) | codes postaux absents : 424 | de moins de 5 chiffres : 199
@@ -210,7 +210,7 @@ présentations du téléphone : 5 | noms abîmés (« Ã ») : 213
 source de saisie : {'caisse': 3507, 'site': 2965, 'import': 668}
 ```
 
-Les 119 graphies de ville pour 20 villes, les cinq formats de téléphone et les sept écritures du consentement donnent une idée de ce qu'est un champ saisi par plusieurs mains. Notez le nombre de dates écrites `xx/xx/aaaa` : pour la plupart, on lit « jour/mois », mais **pas pour toutes** (certaines lignes saisies sur le site écrivent « mois/jour »), et c'est un piège que nous rencontrerons à la section 1.4.
+Les 119 graphies de ville pour 20 villes, les cinq formats de téléphone et les sept écritures du consentement donnent une idée de ce qu'est un champ saisi par plusieurs mains. Notez le nombre de dates écrites `xx/xx/aaaa` : pour la plupart, on lit « jour/mois », mais **pas pour toutes** (une partie des lignes, quelle que soit la source de saisie, écrit « mois/jour »), et c'est un piège que nous rencontrerons à la section 1.4.
 
 ### L'export du site web
 
@@ -222,14 +222,14 @@ La plateforme exporte une ligne par commande (`site_commandes.csv`) et une ligne
 | `created_at` | date et heure | `2025-03-04 14:22:05` (sans fuseau) jusqu'au 14 septembre, `2025-09-16T14:22:05Z` (en UTC) ensuite |
 | `status` | statut | `paid`, `PAID`, `Paid`, `cancelled` |
 | `customer_email`, `customer_name` | client | en majuscules, avec espaces, ou `test@example.com` |
-| `total`, `currency` | montant et devise | texte (`34,92 €`, `195.40`, `1 245,00`), **en centimes** depuis le 15 septembre ; `EUR`, `eur`, `€` |
+| `total`, `currency` | montant et devise | texte (`34,92 $`, `195.40`, `1 245,00`), **en centimes** depuis le 15 septembre ; `USD`, `usd`, `$` |
 | `promo_code`, `shipping_mode` | code promotionnel, livraison | vides pour « aucun » |
-| (lignes) `sku`, `qty`, `unit_price`, `discount_pct` | article, quantité, prix, remise | le `sku` s'écrit `P043` : le code produit de la boutique, sans le zéro de gauche |
+| (lignes) `sku`, `qty`, `unit_price`, `discount_pct` | article, quantité, prix, remise | le `sku` s'écrit `P043` pour le produit 43 de la boutique : il faut retirer le `P` et les zéros de gauche |
 
 ```text
 commandes (lignes d'export) : 6259 | références distinctes : 6138 | lignes d'articles : 13928
-statuts : {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186} | devises : {'EUR': 4987, 'eur': 643, '€': 629}
-présentations du total : {'entier': 2494, 'point': 1510, 'euro': 1476, 'virgule': 779} | promo absente : 84.2%
+statuts : {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186} | devises : {'USD': 4987, 'usd': 643, '$': 629}
+présentations du total : {'entier': 2494, 'point': 1510, 'dollar': 1476, 'virgule': 779} | promo absente : 84.2%
 ```
 
 ### Les exports de caisse : douze fichiers, trois réglages
@@ -242,7 +242,7 @@ L'export de la caisse est produit chaque mois, mais **le logiciel a changé de r
 | juillet à septembre | UTF-8 avec marque BOM | `;` | virgule | `Quantité` | `jj/mm/aa` | 8 |
 | octobre à décembre | UTF-8 avec marque BOM | `,` | point | `Qté` | `jj/mm/aaaa` | 9 (une colonne `Remise (%)` en plus) |
 
-Chaque fichier commence par trois lignes de titre, répète son en-tête toutes les soixante lignes (le « changement de page »), se termine par une ligne de total, comporte quelques montants vides et, parfois, une ligne répétée par un double passage en caisse.
+(La marque BOM, ou marque d'ordre des octets, est un signe invisible que certains logiciels placent au début d'un fichier UTF-8 ; la section 1.5 y revient.) Chaque fichier commence par trois lignes de titre, répète son en-tête toutes les soixante lignes (le « changement de page »), se termine par une ligne de total, comporte quelques montants vides et, parfois, une ligne répétée par un double passage en caisse.
 
 ```text
 réglages distincts : 3
@@ -267,7 +267,7 @@ feuille : A1:N141 | cellules fusionnées : 6 | cellules de données : 1512
 
 ### Les profils clients et les montants saisis
 
-Deux petits jeux servent aux chapitres de nettoyage proprement dit. **`profil_clients.csv`** donne, pour 6 000 clients, l'âge, le revenu annuel estimé, le nombre de commandes et la dépense de 2025, la satisfaction moyenne et le temps passé sur le site ; trois colonnes ont des **trous**, et ils n'ont pas la même origine, ce qui change tout (section 1.1). **`montants_saisis.csv`** reprend 6 000 lignes de commande de 2024 dans lesquelles ont été glissées des anomalies de saisie, que le chapitre 1 apprend à repérer (section 1.2).
+Deux petits jeux servent aux chapitres de nettoyage proprement dit. **`profil_clients.csv`** donne, pour 6 000 clients, l'âge, le revenu annuel estimé, le nombre de commandes et la dépense de 2025, la satisfaction moyenne et le temps passé sur le site ; trois colonnes ont des **trous**, et ils n'ont pas la même origine, ce qui change tout (section 1.1). **`montants_saisis.csv`** reprend 6 000 lignes de commande de 2023 et du début de 2024, dans lesquelles ont été glissées des anomalies de saisie, que le chapitre 1 apprend à repérer (section 1.2).
 
 ```text
 profils : manquants par colonne : {'revenu_annuel': 1039, 'depense_2025': 297, 'satisfaction_moy': 562}
@@ -323,7 +323,7 @@ Les copies d'écran ne sont pas toutes de la même nature, et le livre le dit ch
 
 - les **maquettes** sont dessinées avec matplotlib (comme celles de Power Query ou d'un classeur) ;
 - les **captures réelles** sont faites sur des outils libres que l'on exécute ici, avec un navigateur sans interface (par exemple un rapport HTML de Great Expectations) ;
-- les **images empruntées** à Internet ne le sont que si leur licence autorise la réutilisation ; elles sont alors créditées dans la légende et dans le fichier `figures/credits.md`. Nous n'utilisons pas de captures prises dans la documentation ou le site d'un éditeur de logiciel commercial.
+- **aucune image n'est empruntée** à Internet dans ce volume, et nous n'utilisons pas de captures prises dans la documentation ou le site d'un éditeur de logiciel commercial.
 
 ### Régénérer les données et refaire les calculs
 
@@ -337,11 +337,11 @@ make pdf                          # reconstruit le livre et le cahier en PDF
 
 ## Conventions du volume
 
-- **Monnaie, villes, canaux** : montants en **€** ; villes « Ville A » à « Ville T » ; canaux `Boutique`, `Site`, `Réseaux`.
-- **Personnes** : tous les noms sont **inventés** ; les adresses de messagerie utilisent des domaines réservés aux exemples (`exemple.org`, `courrier.test`, `mail.example`).
+- **Monnaie, villes, canaux** : montants en **\$** ; villes « Ville A » à « Ville T » ; canaux `Boutique`, `Site`, `Réseaux`.
+- **Personnes** : tous les noms sont **inventés** ; les adresses de messagerie utilisent des domaines réservés aux exemples (`example.org`, `courrier.test`, `mail.example`).
 - **Nombres** : à la française dans le texte (espace pour les milliers, virgule décimale), à l'anglaise dans les sorties de programme.
 - **Dates** : `aaaa-mm-jj` dans les programmes ; les formats `jj/mm/aaaa` ou `mm/jj/aaaa` sont ceux des fichiers reçus.
 - **Aléatoire** : toute simulation fixe sa **graine**.
 - **Encadrés** : 💡 intuition · 📐 formule · 🧪 expérience · ⚠️ piège · ✅ à retenir · 🧭 repère ou section facultative · 📒 pour s'entraîner · 📦 données.
 
-> ✅ **À retenir.** Les sources du volume sont **simulées et volontairement désordonnées** : un CRM de 7 140 lignes pour 6 000 clients, un export web qui change d'unité en septembre, douze exports de caisse sous trois réglages, un catalogue fournisseur, un tableur saisi à la main, des profils à trous et des montants à anomalies. Les fichiers `verite_*` sont des **corrigés** à n'ouvrir qu'à la fin. Les formules Excel sont vérifiées avec LibreOffice ; les captures d'écran sont des maquettes, des captures d'outils libres ou des images sous licence libre créditées.
+> ✅ **À retenir.** Les sources du volume sont **simulées et volontairement désordonnées** : un CRM de 7 140 lignes pour 6 000 clients, un export web qui change d'unité en septembre, douze exports de caisse sous trois réglages, un catalogue fournisseur, un tableur saisi à la main, des profils à trous et des montants à anomalies. Les fichiers `verite_*` sont des **corrigés** à n'ouvrir qu'à la fin. Les formules Excel sont vérifiées avec LibreOffice ; les copies d'écran sont des maquettes ou des captures d'outils libres.

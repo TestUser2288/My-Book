@@ -26,7 +26,7 @@ stocks_tableur.xlsx : stock mensuel 2025 saisi dans un tableur « à la main » 
 profil_clients.csv / profil_clients_verite.csv (6 000 clients) : âge, revenu annuel estimé, nombre de commandes et dépense 2025, satisfaction moyenne, minutes sur le site. Valeurs manquantes :
     `depense_2025` MCAR (5 % au hasard) ; `revenu_annuel` MAR (la probabilité de manquer vaut 35 % avant 30 ans, 12 % ensuite, plus 10 points pour le canal Réseaux) ; `satisfaction_moy` MNAR (manque d'autant plus que
     la vraie satisfaction est basse : 40 % de manquants pour une satisfaction ≤ 2,5, 8 % au-delà). La vérité complète est dans `profil_clients_verite.csv`.
-montants_saisis.csv / verite_montants.csv (6 000 lignes de commande de 2024) : montants avec ≈ 1,5 % d'anomalies injectées : décimale décalée (×10, ×100), signe inversé, zéro, placeholder 9999. Vérité : type d'anomalie et montant réel.
+montants_saisis.csv / verite_montants.csv (6 000 lignes de commande, 2023-2024) : montants avec ≈ 1,5 % d'anomalies injectées : décimale décalée (×10, ×100), signe inversé, zéro, placeholder 9999. Vérité : type d'anomalie et montant réel.
 """
 import os
 import re
@@ -68,7 +68,7 @@ def identites(cli, seed=7001):
     ident = pd.DataFrame({"id_client": cli["id_client"].values, "prenom": pren, "nom": nom, "ville": cli["ville"].values,
                           "code_postal": cp_cli, "telephone": tel, "date_naissance": naiss})
     base = (ident["prenom"].map(_nettoyer).str.lower() + "." + ident["nom"].map(_nettoyer).str.lower())
-    dom = rng.choice(["exemple.org", "courrier.test", "mail.example"], n, p=[0.5, 0.3, 0.2])
+    dom = rng.choice(["example.org", "courrier.test", "mail.example"], n, p=[0.5, 0.3, 0.2])
     num = rng.integers(1, 99, n)
     ident["email"] = [f"{b}{x if (i % 7 == 0) else ''}@{d}" for i, (b, d, x) in enumerate(zip(base, dom, num))]
     return ident

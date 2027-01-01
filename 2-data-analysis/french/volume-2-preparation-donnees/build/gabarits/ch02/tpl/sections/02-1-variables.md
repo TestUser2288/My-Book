@@ -7,11 +7,11 @@ Les tables que l'on reçoit contiennent rarement **les colonnes dont on a besoin
 Calculer « la marge d'une ligne de vente » paraît mécanique. Pourtant, avant d'écrire la première formule, **quatre décisions** sont déjà prises, et elles changent le chiffre :
 
 1. **Quelle définition ?** La marge est-elle calculée avant ou après remise ? Sur le prix toutes taxes comprises, ou hors taxe ? Avec le coût d'achat seul, ou avec les frais de transport ?
-2. **Quelle unité ?** Des dollars, un pourcentage du prix de vente (le **taux de marge**) ou du coût d'achat (le **taux de marque**) ? Les trois se confondent souvent à l'oral, et ne valent pas la même chose (volume I, section 1.5.4).
+2. **Quelle unité ?** Des dollars, un pourcentage du prix de vente (le **taux de marque**) ou du coût d'achat (le **taux de marge**) ? Les trois se confondent souvent à l'oral, et ne valent pas la même chose (volume I, section 1.5.4).
 3. **Quelle date de référence ?** Le coût d'achat d'aujourd'hui, ou celui de la date de la vente ?
 4. **Que faire des cas limites ?** Une vente à zéro dollar, un produit sans coût d'achat, un retour.
 
-Chacune de ces décisions est un **choix de métier**, pas de technique. C'est pourquoi on **écrit** la définition de chaque variable créée (nous y reviendrons en 2.1.7), et pourquoi deux analystes qui calculent « la marge » sans s'être parlé obtiennent deux chiffres. Par convention, dans ce chapitre : la **marge brute** d'une ligne est son **chiffre d'affaires hors taxe** moins sa **quantité multipliée par le coût d'achat** ; la **TVA** est fixée à 20 % **pour l'illustration**, et le **taux de marge** est la marge divisée par le chiffre d'affaires hors taxe.
+Chacune de ces décisions est un **choix de métier**, pas de technique. C'est pourquoi on **écrit** la définition de chaque variable créée (nous y reviendrons en 2.1.7), et pourquoi deux analystes qui calculent « la marge » sans s'être parlé obtiennent deux chiffres. Par convention, dans ce chapitre : la **marge brute** d'une ligne est son **chiffre d'affaires hors taxe** moins sa **quantité multipliée par le coût d'achat** ; la **TVA** est fixée à 20 % **pour l'illustration**, et le **taux de marque** est la marge divisée par le chiffre d'affaires hors taxe (dans le langage courant, on l'appelle souvent, à tort, « taux de marge »).
 
 > 💡 **Intuition.** Une variable dérivée est une **phrase** qu'on a figée dans une colonne. Si la phrase est ambiguë (« la marge »), la colonne l'est aussi, et personne ne s'en apercevra avant qu'un chiffre ne soit contesté en réunion.
 
@@ -25,40 +25,38 @@ prod = pd.read_csv("donnees/produits.csv")
 x = lig.merge(prod[["id_produit", "nom_produit", "categorie", "cout_achat"]], on="id_produit", validate="m:1")
 x["ca_ht"] = x["montant"] / 1.20
 x["marge_ht"] = x["ca_ht"] - x["quantite"] * x["cout_achat"]
-x["taux_marge"] = x["marge_ht"] / x["ca_ht"]
-cols = ["id_ligne", "nom_produit", "quantite", "montant", "marge_ht", "taux_marge"]
+x["taux_marque"] = x["marge_ht"] / x["ca_ht"]
+cols = ["id_ligne", "nom_produit", "quantite", "montant", "marge_ht", "taux_marque"]
 print(x[cols].head(4).round(3).to_string(index=False))
 ```
-<!--sortie-->
 
 Vérifions la première ligne **à la main**, comme on le ferait avant de faire confiance à une colonne. Un article payé {{l1_montant:.2f}} \$ toutes taxes comprises vaut {{l1_montant:.2f}} / 1,20 = {{l1_ca_ht:.2f}} \$ hors taxe ; son coût d'achat est de {{l1_cout:.2f}} \$ ; la marge est donc {{l1_ca_ht:.2f}} − {{l1_cout:.2f}} = {{l1_marge:.2f}} \$, soit {{l1_taux:.1f}} % du chiffre d'affaires hors taxe. Le code a donné la même valeur : on peut généraliser.
 
 ```python hide
 l1 = x.iloc[0]
 NUM("l1_montant", l1["montant"]); NUM("l1_ca_ht", l1["ca_ht"]); NUM("l1_cout", l1["quantite"] * l1["cout_achat"])
-NUM("l1_marge", l1["marge_ht"]); NUM("l1_taux", l1["taux_marge"] * 100)
+NUM("l1_marge", l1["marge_ht"]); NUM("l1_taux", l1["taux_marque"] * 100)
 NUM("n_lignes_x", len(x)); NUM("n_lignes_lig", len(lig))
 ```
 
 Le contrôle essentiel d'une jointure est visible dans ce que **le code vérifie lui-même** : `validate="m:1"` demande à pandas de s'arrêter si un produit apparaissait deux fois dans la table des produits, ce qui multiplierait les lignes. Ici la jointure est sans histoire : on part de {{n_lignes_lig:,.0f}} lignes et l'on en retrouve {{n_lignes_x:,.0f}}. Passons à ce que la gérante demande vraiment, une vue par catégorie.
 
 ```python
-par_cat = x.groupby("categorie").agg(ca_ht=("ca_ht", "sum"), marge=("marge_ht", "sum"), taux_moyen_des_lignes=("taux_marge", "mean"))
-par_cat["taux_marge"] = par_cat["marge"] / par_cat["ca_ht"]
+par_cat = x.groupby("categorie").agg(ca_ht=("ca_ht", "sum"), marge=("marge_ht", "sum"), taux_moyen_des_lignes=("taux_marque", "mean"))
+par_cat["taux_marque"] = par_cat["marge"] / par_cat["ca_ht"]
 print(par_cat.round(3).to_string())
 ```
-<!--sortie-->
 
 ```python hide
 dec = par_cat.loc["Décoration"]
-NUM("dec_taux", dec["taux_marge"] * 100); NUM("dec_taux_moyen", dec["taux_moyen_des_lignes"] * 100)
-NUM("taux_bien_etre", par_cat.loc["Bien-être", "taux_marge"] * 100); NUM("taux_deco", dec["taux_marge"] * 100)
+NUM("dec_taux", dec["taux_marque"] * 100); NUM("dec_taux_moyen", dec["taux_moyen_des_lignes"] * 100)
+NUM("taux_bien_etre", par_cat.loc["Bien-être", "taux_marque"] * 100); NUM("taux_deco", dec["taux_marque"] * 100)
 NUM("taux_global", x["marge_ht"].sum() / x["ca_ht"].sum() * 100)
 ```
 
-Deux colonnes se ressemblent mais ne disent pas la même chose. Le **taux de marge** d'un groupe est le rapport des **sommes** (la marge totale divisée par le chiffre d'affaires hors taxe total) ; la **moyenne des taux** des lignes donne à une ligne de 5 \$ le même poids qu'une ligne de 150 \$. Pour la décoration, la première vaut {{dec_taux:.1f}} % et la seconde {{dec_taux_moyen:.1f}} %. **Un ratio d'agrégat se calcule toujours à partir des sommes**, jamais en faisant la moyenne de ratios ; c'est la même règle que pour le panier moyen du volume I. Sur l'ensemble des ventes, le taux de marge brute est de {{taux_global:.1f}} %, avec des écarts d'une catégorie à l'autre : de {{taux_bien_etre:.1f}} % pour le bien-être à {{taux_deco:.1f}} % pour la décoration.
+Deux colonnes se ressemblent mais ne disent pas la même chose. Le **taux de marque** d'un groupe est le rapport des **sommes** (la marge totale divisée par le chiffre d'affaires hors taxe total) ; la **moyenne des taux** des lignes donne à une ligne de 5 \$ le même poids qu'une ligne de 150 \$. Pour la décoration, la première vaut {{dec_taux:.1f}} % et la seconde {{dec_taux_moyen:.1f}} %. **Un ratio d'agrégat se calcule toujours à partir des sommes**, jamais en faisant la moyenne de ratios ; c'est la même règle que pour le panier moyen du volume I. Sur l'ensemble des ventes, le taux de marque est de {{taux_global:.1f}} %, avec des écarts d'une catégorie à l'autre : de {{taux_bien_etre:.1f}} % pour le bien-être à {{taux_deco:.1f}} % pour la décoration.
 
-> ⚠️ **Piège : la remise grignote la marge.** Une remise de 20 % ne coûte pas 20 % **de marge**, mais 20 % **du prix**, c'est-à-dire une part bien plus grande de la marge. Sur nos données, le taux de marge tombe de {{tm_0:.1f}} % pour les lignes sans remise à {{tm_20:.1f}} % pour celles qui bénéficient de 20 % de remise. Une variable `marge` calculée **avant** remise aurait caché cette érosion.
+> ⚠️ **Piège : la remise grignote la marge.** Une remise de 20 % ne coûte pas 20 % **de marge**, mais 20 % **du prix**, c'est-à-dire une part bien plus grande de la marge. Sur nos données, le taux de marque tombe de {{tm_0:.1f}} % pour les lignes sans remise à {{tm_20:.1f}} % pour celles qui bénéficient de 20 % de remise. Une variable `marge` calculée **avant** remise aurait caché cette érosion.
 
 ```python hide
 t = x.groupby("remise_pct")["marge_ht"].sum() / x.groupby("remise_pct")["ca_ht"].sum()
@@ -78,7 +76,6 @@ cmd["week_end"] = d.dayofweek >= 5
 cols = ["id_commande", "date_commande", "annee", "trimestre", "semaine_iso", "jour_semaine", "week_end"]
 print(cmd[cols].head(4).to_string(index=False))
 ```
-<!--sortie-->
 
 Regardez la première ligne du tableau ci-dessus : le 1er janvier 2023 est rangé dans la **semaine 52**, alors que l'année civile affiche 2023 (c'est la semaine 52 de l'année ISO 2022). Deux conventions méritent d'être **écrites** : `dayofweek` numérote les jours de 0 (lundi) à 6 (dimanche), d'où le `+ 1` pour obtenir 1 à 7 ; et la **semaine ISO** commence le lundi, la semaine 1 étant celle qui contient le premier jeudi de l'année. Cette dernière règle crée un piège redoutable : **les derniers jours de décembre peuvent appartenir à la semaine 1 de l'année suivante**. Le 29 décembre 2025 est un lundi ; il est dans la semaine {{iso_sem:.0f}} de l'année **{{iso_an:.0f}}**.
 
@@ -86,7 +83,6 @@ Regardez la première ligne du tableau ci-dessus : le 1er janvier 2023 est rang�
 jour = pd.Timestamp("2025-12-29")
 print(jour.year, jour.isocalendar().year, jour.isocalendar().week)
 ```
-<!--sortie-->
 
 ```python hide
 j = pd.Timestamp("2025-12-29").isocalendar()
@@ -94,7 +90,7 @@ NUM("iso_an", j.year); NUM("iso_sem", j.week)
 NUM("n_cmd_an_iso_diff", (d.isocalendar().year != d.year).sum()); NUM("n_cmd", len(cmd))
 ```
 
-Sur nos {{n_cmd:,.0f}} commandes, {{n_cmd_an_iso_diff:,.0f}} ont une année ISO différente de leur année civile. Un tableau « chiffre d'affaires par année et par semaine » construit avec `semaine_iso` et `annee` mettrait donc les derniers jours de décembre dans la semaine 1 de **l'année précédente** si l'on n'y prend garde. **Règle** : quand on parle de semaines, on garde **l'année ISO avec la semaine ISO** (`isocalendar().year`), jamais l'année civile.
+Sur nos {{n_cmd:,.0f}} commandes, {{n_cmd_an_iso_diff:,.0f}} ont une année ISO différente de leur année civile. Un tableau « chiffre d'affaires par année et par semaine » construit avec `semaine_iso` et `annee` rangerait donc, si l'on n'y prend garde, le 29 décembre 2025 dans la « semaine 1 de 2025 », avec les ventes du début de janvier, douze mois plus tôt. **Règle** : quand on parle de semaines, on garde **l'année ISO avec la semaine ISO** (`isocalendar().year`), jamais l'année civile.
 
 Les morceaux de date servent ensuite à regrouper. Voici le chiffre d'affaires par jour de la semaine : il suffit de relier les lignes à leur date, puis de regrouper.
 
@@ -103,7 +99,6 @@ x = x.merge(cmd[["id_commande", "date_commande", "id_client", "canal", "jour_sem
 ca_jour = x.groupby("jour_semaine")["montant"].sum().round(0)
 print(ca_jour.to_string())
 ```
-<!--sortie-->
 
 ```python hide
 NUM("ca_samedi", ca_jour.loc[6] / 1000); NUM("ca_dimanche", ca_jour.loc[7] / 1000); NUM("ca_mardi", ca_jour.loc[2] / 1000)
@@ -121,7 +116,6 @@ n_sql = duckdb.sql(q).df().set_index("jour")["n"]
 n_pd = cmd["jour_semaine"].value_counts().sort_index()
 print("même résultat que pandas :", (n_sql.values == n_pd.values).all())
 ```
-<!--sortie-->
 
 ### 2.1.4 Les classes : découper une variable continue
 
@@ -138,7 +132,6 @@ paniers["decile"] = pd.qcut(paniers["panier"], 10, labels=False) + 1
 print(paniers["classe"].value_counts().sort_index().to_string())
 print(paniers.groupby("decile")["panier"].agg(["min", "max"]).round(0).head(3).to_string())
 ```
-<!--sortie-->
 
 ```python hide
 NUM("taille_decile", len(paniers) / 10)
@@ -157,7 +150,6 @@ q = "select case when panier < 50 then '< 50' when panier < 100 then '50 à 100'
 n_case = con.sql(q).df().set_index("classe")["n"]
 print("CASE = cut :", (n_case.reindex(vc.index.astype(str)).values == vc.values).all())
 ```
-<!--sortie-->
 
 > 🧭 **En pratique : choisir les bornes.** Partez de l'usage : si les classes servent à une décision (« remise à partir de 200 \$ »), les bornes viennent du métier. Si elles servent à comparer des groupes de taille comparable, prenez des quantiles. Dans les deux cas, **gardez la variable continue d'origine** à côté de la classe : on peut toujours reclasser, on ne peut pas « déclasser ».
 
@@ -176,7 +168,6 @@ paniers["dormant_180"] = paniers["delai_jours"] > 180
 un = paniers[paniers["id_client"] == 2]
 print(un[["id_commande", "date", "panier", "rang_commande", "delai_jours", "dormant_180"]].to_string(index=False))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_clients_cmd", paniers["id_client"].nunique()); NUM("n_delai_nan", paniers["delai_jours"].isna().sum())
@@ -187,13 +178,13 @@ NUM("d2_a", un.iloc[1]["delai_jours"]); NUM("d2_b", un.iloc[2]["delai_jours"]); 
 
 La première commande du client n°2 a un délai **vide** (`NaN`), et c'est exact : elle n'a pas de précédente. Une erreur fréquente consisterait à remplacer ce vide par zéro, ce qui dirait « ce client a recommandé le jour même ». Sur nos {{n_clients_cmd:,.0f}} clients, {{n_delai_nan:,.0f}} commandes n'ont pas de précédente (une par client), et le délai **médian** entre deux commandes consécutives d'un même client est de {{delai_median:.0f}} jours. L'indicateur `dormant_180` marque les commandes passées plus de six mois après la précédente : {{part_dormant_hors_premiere:.1f}} % des commandes qui **ont** une précédente. Notez que `NaN > 180` vaut `False` : l'indicateur, calculé sur toutes les lignes, dilue cette proportion à {{part_dormant:.1f}} %. **Le choix du dénominateur est une décision** : on documente « sur les commandes qui ont une précédente ».
 
-Le décalage fait aussi apparaître la forme du comportement d'achat. Un client qui revient {{d2_a:.0f}} jours, puis {{d2_b:.0f}} jours, puis {{d2_c:.0f}} jours après sa commande précédente s'éloigne ; la variable `delai_jours`, que la colonne `date` ne contenait pas, le rend **visible** et **mesurable**.
+Le décalage fait aussi apparaître la forme du comportement d'achat. Ici, le client revient {{d2_a:.0f}} jours, puis {{d2_b:.0f}} jours, puis {{d2_c:.0f}} jours après sa commande précédente : il semble s'éloigner. Mais le délai suivant n'est que de 61 jours, et le dernier de 7 : quelques délais longs sont un signal à surveiller, pas encore un départ. La variable `delai_jours`, que la colonne `date` ne montrait pas, rend ce comportement **visible** et **mesurable**.
 
 > 🧪 **Expérience : le même délai en SQL.** En SQL, la fonction fenêtre `LAG(date) OVER (PARTITION BY id_client ORDER BY date)` joue le rôle de `groupby` + `shift` (volume I, section 3.3.4). Retenez l'équivalence : `partition by` ↔ `groupby`, `order by` ↔ `sort_values`, `lag` ↔ `shift`.
 
 ### 2.1.6 Du texte à la clé
 
-Pour relier deux sources, il faut une **clé** qui s'écrive de la même façon des deux côtés. Or le texte est la matière la moins fiable : la caisse écrit « BOÎTE RUSTIQUE », le catalogue « Boîte rustique », le CRM « boite rustique ». Trois écritures, un seul objet. La première transformation, avant toute jointure sur du texte, est de **normaliser** : tout passer en minuscules, retirer les accents, remplacer la ponctuation par des espaces, compresser les espaces multiples.
+Pour relier deux sources, il faut une **clé** qui s'écrive de la même façon des deux côtés. Or le texte est la matière la moins fiable : la caisse écrit « BOÎTE RUSTIQUE », le catalogue « Boîte rustique », un fournisseur « boite rustique ». Trois écritures, un seul objet. La première transformation, avant toute jointure sur du texte, est de **normaliser** : tout passer en minuscules, retirer les accents, remplacer la ponctuation par des espaces, compresser les espaces multiples.
 
 ```python
 import unicodedata, re
@@ -203,7 +194,6 @@ def cle_texte(s):
 exemples = ["BOÎTE RUSTIQUE", "Boîte rustique", " boite  rustique ", "Boîte-rustique."]
 print([cle_texte(e) for e in exemples])
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_cles_distinctes", len({cle_texte(e) for e in exemples}))
@@ -225,7 +215,6 @@ cl["panier_moyen"] = cl["ca"] / cl["nb"]
 print("clients sans commande en 2025 :", int(cl["nb"].isna().sum()), "| paniers moyens indéfinis :", int(cl["panier_moyen"].isna().sum()))
 print("moyenne des paniers moyens (acheteurs) :", round(cl["panier_moyen"].mean(), 2), "| avec des zéros :", round(cl["panier_moyen"].fillna(0).mean(), 2))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_sans_cmd", cl["nb"].isna().sum()); NUM("pm_acheteurs", cl["panier_moyen"].mean()); NUM("pm_zeros", cl["panier_moyen"].fillna(0).mean())
@@ -242,7 +231,6 @@ mauvais = par_canal["Boutique"] + par_canal["Site"] + par_canal["Réseaux"]
 bon = par_canal.sum(axis=1)
 print("totaux vides avec + :", int(mauvais.isna().sum()), "sur", len(par_canal), "| avec sum(axis=1) :", int(bon.isna().sum()))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("tot_vides_plus", mauvais.isna().sum()); NUM("n_acheteurs", len(par_canal)); NUM("part_vides_plus", mauvais.isna().mean() * 100)
@@ -262,7 +250,6 @@ from sklearn.metrics import roc_auc_score
 y = (t["s2"] > 0).astype(int)
 print("AUC avec 'avant' :", round(roc_auc_score(y, t["avant"]), 3), "| avec 'total' :", round(roc_auc_score(y, t["total"]), 3))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("auc_avant", roc_auc_score(y, t["avant"])); NUM("auc_total", roc_auc_score(y, t["total"])); NUM("n_t", len(t)); NUM("part_y", y.mean() * 100)

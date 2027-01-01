@@ -1,6 +1,6 @@
 ## 5.2 Pseudonymisation et anonymisation
 
-On croit souvent qu'il suffit de « rendre le fichier anonyme » en remplaçant les noms par des codes. Cette section montre pourquoi cette croyance est fausse, ce que la **pseudonymisation** protège réellement, comment la faire correctement (une clé secrète, une table de correspondance gardée à part), et ce qu'il faut de plus pour parler d'**anonymisation**. Elle passe en revue les techniques usuelles (suppression, masquage, généralisation, bruit, données synthétiques) en mesurant, à chaque fois, **ce qu'elles font perdre**.
+On croit souvent qu'il suffit de « rendre le fichier anonyme » en remplaçant les noms par des codes. Cette section montre pourquoi cette croyance est fausse, ce que la **pseudonymisation** protège réellement, comment la faire correctement (une clé secrète, une table de correspondance gardée à part), et ce qu'il faut de plus pour parler d'**anonymisation**. Elle passe en revue les techniques usuelles (suppression, masquage, généralisation, bruit, données synthétiques) en mesurant, pour plusieurs d'entre elles, **ce qu'elles font perdre**.
 
 ### 5.2.1 Pseudonymiser : remplacer l'identifiant par un code
 
@@ -12,19 +12,18 @@ La bonne façon de procéder tient en trois règles. On **tire des pseudonymes a
 rng = np.random.default_rng(42)
 pseudo = pd.Series([f"c_{v:08d}" for v in rng.choice(10**8, size=len(x), replace=False)], index=x["id_client"])
 correspondance = pseudo.rename("pseudonyme").reset_index()               # à conserver à part, sous clé
-envoi = x.assign(pseudonyme=x["id_client"].map(pseudo)).drop(columns=["id_client"])
+envoi = x.assign(pseudonyme=x["id_client"].map(pseudo)).drop(columns=["id_client"]).sort_values("pseudonyme")
 print(envoi[["pseudonyme", "ville", "annee_naissance", "canal_acquisition"]].head(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
 pseudonyme   ville  annee_naissance canal_acquisition
-c_37077585 Ville K             1992          Boutique
-c_53823529 Ville B             1991          Boutique
-c_71344719 Ville Q             1985          Boutique
+c_00051872 Ville I             1993              Site
+c_00056811 Ville J             2002          Boutique
+c_00106742 Ville L             1980          Boutique
 ```
-<!--sortie-->
 
-Le fichier d'envoi ne contient plus d'`id_client`. Mais gardez deux idées en tête pour la suite. D'abord, la table de correspondance est **le point faible** : celui qui la possède défait la pseudonymisation d'un geste, donc elle se protège comme un secret. Ensuite, et surtout, les colonnes restantes (`ville`, `annee_naissance`, `canal_acquisition`…) sont des **quasi-identifiants** : le pseudonyme ne les protège pas (section 5.3).
+Le fichier d'envoi ne contient plus d'`id_client`. Deux détails comptent. Nous avons **trié par pseudonyme** : dans l'ordre d'origine, la première ligne serait celle du client 1, la deuxième celle du client 2, et l'ordre des lignes suffirait à défaire le travail. Et la graine fixe (`42`) ne sert ici qu'à rendre le livre reproductible : en situation réelle, on tire les pseudonymes **sans graine connue** (par exemple avec le module `secrets`), sinon n'importe qui peut refaire le tirage. Pour la suite, gardez deux idées en tête. D'abord, la table de correspondance est **le point faible** : celui qui la possède défait la pseudonymisation d'un geste, donc elle se protège comme un secret. Ensuite, et surtout, les colonnes restantes (`ville`, `annee_naissance`, `canal_acquisition`…) sont des **quasi-identifiants** : le pseudonyme ne les protège pas (section 5.3).
 
 ### 5.2.2 Le hachage sans clé ne protège pas
 
@@ -42,11 +41,10 @@ print("adresses candidates :", len(dico), "| empreintes retrouvées :", int(retr
 ```text
 adresses candidates : 17985 | empreintes retrouvées : 5142 sur 6000 (85.7 %)
 ```
-<!--sortie-->
 
 L'attaque retrouve **plus de 85 %** des adresses. Les autres portent un numéro (`prenom.nom63@…`) que le dictionnaire n'avait pas prévu ; un dictionnaire plus riche les retrouverait aussi. Le calcul est **instantané** : on teste 17 985 adresses en une fraction de seconde.
 
-Le cas des **identifiants numériques** est pire encore. Si le pseudonyme est le hachage du numéro de client (1, 2, 3…), l'espace à explorer est minuscule : on essaie tous les entiers jusqu'à un million.
+Le cas des **identifiants numériques** est pire encore. Si le pseudonyme est le hachage du numéro de client (1, 2, 3…), l'espace à explorer est minuscule : on essaie tous les entiers jusqu'à 100 000.
 
 ```python
 table_ids = {O.sha256(i): i for i in range(1, 100_001)}
@@ -57,7 +55,6 @@ print("identifiants retrouvés :", int(trouves.sum()), "sur", len(ident), "avec"
 ```text
 identifiants retrouvés : 6000 sur 6000 avec 100000 essais
 ```
-<!--sortie-->
 
 Tous les identifiants sont retrouvés. La leçon est générale : **un hachage protège un secret imprévisible, pas un identifiant prévisible**. Dès que l'ensemble des entrées possibles est petit (des numéros), structuré (prénom.nom@domaine) ou devinable (dates de naissance, numéros de téléphone), le hachage nu n'est qu'un déguisement.
 
@@ -76,7 +73,6 @@ print("empreintes à clé retrouvées par le même dictionnaire :", int(a_cle.is
 ```text
 empreintes à clé retrouvées par le même dictionnaire : 0 sur 6000
 ```
-<!--sortie-->
 
 Aucune. Le hachage à clé conserve par ailleurs la propriété utile du hachage : **le même e-mail donne toujours la même empreinte**, donc deux fichiers pseudonymisés avec la même clé peuvent être **rapprochés** sans que personne ne voie l'adresse. Vérifions-le en rapprochant le CRM et l'export du site par leurs adresses (après normalisation en minuscules, sans espaces).
 
@@ -90,7 +86,6 @@ print("adresses communes, vues par clé :", len(pc & ps), "| vues en clair :", l
 ```text
 adresses communes, vues par clé : 2845 | vues en clair : 2845
 ```
-<!--sortie-->
 
 Le rapprochement par empreintes à clé donne exactement le même résultat que le rapprochement en clair : la pseudonymisation a **préservé l'utilité** (on peut relier les sources) tout en retirant l'adresse du fichier. Trois précautions : la clé est **longue, aléatoire et rangée hors du fichier** (un coffre ou un gestionnaire de secrets, jamais dans le code partagé) ; on **normalise avant de hacher** (sinon `Jean@…` et `jean@…` donnent deux pseudonymes) ; on **change la clé** d'un projet à l'autre si l'on ne veut pas qu'un prestataire puisse relier ses fichiers entre eux.
 
@@ -101,7 +96,7 @@ Le rapprochement par empreintes à clé donne exactement le même résultat que 
 La pseudonymisation ne traite que les **identifiants**. Pour les quasi-identifiants et les valeurs, on dispose d'autres techniques, qui retirent de l'information en échange de protection. Chaque ligne du tableau suivant est un choix.
 
 | Technique | Exemple | Ce qu'elle protège | Ce qu'elle coûte |
-|---|---|---|---|
+|----------------------|------------------------------|------------------------|------------------------|
 | **Suppression** | retirer `prenom`, `nom`, `telephone` | l'identité directe | l'information de la colonne |
 | **Masquage** | `z***@courrier.test` | la lecture à l'œil | peu : le domaine reste utile |
 | **Généralisation** | année de naissance → tranche de dix ans ; ville → région | la reconnaissance par recoupement | la finesse de l'analyse (5.3) |
@@ -126,7 +121,6 @@ print("moyenne : brut", round(x["revenu_annuel"].mean()), "| bruité", round(bru
 corrélation âge-revenu : brut 0.36 | bruité 0.332 | arrondi à 1 000 0.36
 moyenne : brut 28322 | bruité 28280 | écart-type brut 11212 | bruité 12305
 ```
-<!--sortie-->
 
 Un bruit gaussien d'écart-type 5 000 \$ **ne change presque pas la moyenne** (le bruit se compense en moyenne), mais il **gonfle l'écart-type** et **affaiblit la corrélation** (de 0,36 à environ 0,33) : c'est le compromis typique, d'autant plus visible que l'on regarde de petits groupes. L'arrondi à 1 000 \$ est beaucoup moins coûteux pour l'analyse, mais il protège aussi beaucoup moins : le revenu reste connu à 500 \$ près.
 
@@ -140,7 +134,6 @@ print("corrélation âge-revenu : vraie", r(x["revenu_annuel"]), "| synthétique
 ```text
 corrélation âge-revenu : vraie 0.36 | synthétique (colonnes tirées indépendamment) -0.003
 ```
-<!--sortie-->
 
 La corrélation de 0,36 est devenue nulle : le jeu synthétique **ne permettrait plus de retrouver la relation entre l'âge et le revenu**, qui est justement ce que le prestataire voulait étudier. Des méthodes plus fines (modèles génératifs) reproduisent mieux les liens, mais plus elles reproduisent fidèlement les lignes réelles, plus elles risquent de **recopier** des individus : un jeu synthétique n'est pas automatiquement anonyme et se teste comme les autres (5.3).
 
@@ -154,7 +147,7 @@ Pour juger si un jeu de données est vraiment anonyme, on se pose trois question
 2. **Le recoupement.** Peut-on relier cette ligne à une autre source (un autre fichier, un registre public, la mémoire de quelqu'un) ?
 3. **L'inférence.** Peut-on déduire une information sur une personne **sans même l'identifier**, parce que son groupe est homogène ?
 
-Si l'on répond « oui » à l'une des trois, le fichier n'est pas anonyme. Ces questions sont exactement celles que la section 5.3 transforme en **mesures** : l'unicité (individualisation), le k-anonymat et l'attaque par recoupement (recoupement), la l-diversité (inférence).
+Si l'on répond « oui » à l'une des trois, le fichier n'est pas anonyme. Ces questions sont exactement celles que la section 5.3 transforme en **mesures** : l'unicité et le k-anonymat (individualisation), l'attaque par recoupement (recoupement), la l-diversité (inférence).
 
 | | Pseudonymisé | Anonymisé |
 |---|---|---|

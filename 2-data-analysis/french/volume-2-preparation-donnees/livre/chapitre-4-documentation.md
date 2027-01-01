@@ -3,7 +3,7 @@
 > « Un chiffre que personne ne peut refaire est un chiffre que personne ne peut défendre. »
 
 
-La gérante vous arrête devant la machine à café, un dossier à la main. « Ma collègue de la comptabilité a repris ton analyse du quatrième trimestre pour le bilan. **Elle ne retrouve pas ton chiffre.** Tu m'avais dit 211 434 € pour le Site, elle m'en annonce un autre. Qu'est-ce qui manque ? »
+La gérante vous arrête devant la machine à café, un dossier à la main. « Ma collègue de la comptabilité a repris ton analyse du quatrième trimestre pour le bilan. **Elle ne retrouve pas ton chiffre.** Tu m'avais dit 211 434 \$ pour le Site, elle m'en annonce un autre. Qu'est-ce qui manque ? »
 
 Vous reprenez la question avec calme, parce que vous savez qu'il y a deux réponses possibles. Ou bien l'un de vous deux s'est trompé, ou bien — c'est le cas le plus fréquent — **vous avez tous deux raison**, mais vous ne parlez pas du même chiffre. Faisons l'expérience sur les données de la boutique : quatre calculs honnêtes du « chiffre d'affaires du quatrième trimestre pour le canal Site », qui ne diffèrent que par un choix que personne n'a écrit.
 
@@ -16,20 +16,20 @@ variantes = {
     "extraction arrêtée au 15/12": site_t4[site_t4["date_commande"] <= "2025-12-15"]["montant"].sum(),
 }
 for nom, v in variantes.items():
-    print(f"{O.eur(v):>14}  {nom}")
+    print(f"{O.usd(v):>14}  {nom}")
 ```
 <!--sortie-->
 ```text
-  211 433,79 €  TTC, remises déduites, jusqu'au 31/12
-  176 194,83 €  hors taxe (TVA fictive de 20 %)
-  214 992,95 €  avant remises
-  166 108,12 €  extraction arrêtée au 15/12
+  211 433,79 $  TTC, remises déduites, jusqu'au 31/12
+  176 194,83 $  hors taxe (TVA fictive de 20 %)
+  214 992,95 $  avant remises
+  166 108,12 $  extraction arrêtée au 15/12
 ```
 
-Quatre chiffres, tous **exacts**, séparés de près de 49 000 € entre le plus bas et le plus haut : la **taxe**, les **remises**, la **date** de l'extraction. Aucune erreur de calcul là-dedans ; ce qui manque, c'est la **phrase** qui dit lequel on a calculé. Voici ce que votre collègue aurait voulu trouver à côté du chiffre.
+Quatre chiffres, tous **exacts**, séparés de près de 49 000 \$ entre le plus bas et le plus haut : la **taxe**, les **remises**, la **date** de l'extraction. Aucune erreur de calcul là-dedans ; ce qui manque, c'est la **phrase** qui dit lequel on a calculé. Voici ce que votre collègue aurait voulu trouver à côté du chiffre.
 
 
-![Le chiffre de 211 434 € et les six questions que se pose quelqu'un qui doit le refaire : de quelle source, extraite quand, TTC ou HT, quelles lignes écartées, quelle définition du trimestre, avec quelle version du code.](figures/ch04-ce-qui-manque.png)
+![Le chiffre de 211 434 \$ et les six questions que se pose quelqu'un qui doit le refaire : de quelle source, extraite quand, TTC ou HT, quelles lignes écartées, quelle définition du trimestre, avec quelle version du code.](figures/ch04-ce-qui-manque.png)
 
 Ce chapitre vous apprend à répondre à ces six questions **avant** qu'on vous les pose : en **documentant** ce que l'on a reçu (les jeux de données), ce que l'on en a fait (les transformations), ce que veulent dire les colonnes (le dictionnaire) et, pour aller plus loin, **d'où vient chaque chiffre** (le lignage).
 
@@ -72,7 +72,7 @@ Documenter deux choses distinctes : **ce que l'on a reçu** (un jeu de données,
 Un jeu de données n'est pas seulement un tableau : c'est un tableau **avec une histoire**. Deux fichiers identiques en apparence peuvent ne pas vouloir dire la même chose, selon qui les a produits, quand, et avec quel périmètre. La fiche d'un jeu de données (on dit aussi *datasheet*, ou « carte d'identité ») consigne dix informations.
 
 | Rubrique | Question à laquelle elle répond | Exemple pour le CRM |
-|---|---|---|
+|----------------|------------------------------|------------------------------|
 | **Source** | Qui l'a produit, avec quel outil ? | export du CRM de la boutique |
 | **Date d'extraction** | À quelle date l'a-t-on obtenu ? | 31 décembre 2025 |
 | **Périmètre** | Qu'est-ce qui est dedans, et qu'est-ce qui n'y est pas ? | clients saisis depuis 2018, doublons compris |
@@ -112,7 +112,7 @@ limites connues       : doublons, formats mixtes, lignes de test
 droits                : données personnelles, usage interne
 lignes                : 7 140
 colonnes              : 11
-empreinte du contenu  : 84f642145769
+empreinte du contenu  : 90871fef510d
 ```
 
 Le CRM compte **7 140 lignes** pour **11 colonnes**. L'**empreinte** est un code de douze caractères calculé sur tout le contenu : la même fiche, appliquée plus tard au même fichier, donnera la même empreinte ; si quelqu'un modifie une seule cellule, elle changera (nous y reviendrons en 4.3). C'est un moyen simple de **prouver** qu'on parle du même fichier.
@@ -171,27 +171,29 @@ print("lues, retirées, finales :", journal.conservation())
 <!--sortie-->
 ```text
   etape  avant  apres  retirees  modifiees    empreinte
-lecture   7140   7140         0          0 84f642145769
-      1   7140   7000       140          0 2cf9dc57b1dd
-      2   7000   7000         0        357 a8e64c9664db
-      3   7000   7000         0       5624 2eeca19cf76d
-      4   7000   6323       677          0 e729855c52a1
+lecture   7140   7140         0          0 90871fef510d
+      1   7140   7000       140          0 cb77c70f41aa
+      2   7000   7000         0        357 41a735122a35
+      3   7000   7000         0       5624 a9c8b0a36f4f
+      4   7000   6323       677          0 9b4d38e927d8
 lues, retirées, finales : (7140, 817, 6323)
 ```
 
 La dernière ligne est l'équation de conservation : **7 140 lignes lues, 817 retirées (140 + 677), 6 323 lignes finales**. Elle tombe juste. Les quatre étapes sont les suivantes.
 
 | Étape | Règle | Justification |
-|---|---|---|
+|------|--------------------------------|------------------------------|
 | 1 | retirer les lignes de test (adresse `test@example.com`) | ce ne sont pas des clients |
 | 2 | adresses e-mail : retirer les espaces, passer en minuscules ; mettre à vide celles qui n'ont pas exactement un `@` ou qui contiennent deux points de suite | une adresse n'est comparable que normalisée ; une adresse invalide n'est pas une information |
-| 3 | téléphones : ne garder que les chiffres | un seul format, pour pouvoir comparer |
+| 3 | téléphones : ne garder que les chiffres | un format commun, pour pouvoir comparer |
 | 4 | doublons : une seule ligne par adresse normalisée, en gardant le plus petit `id_crm` | deux saisies de la même adresse sont le même client |
 
 
 ![Effectif du CRM après chaque étape : 7 140 lignes lues, 140 lignes de test retirées, 357 adresses et 5 624 téléphones normalisés, puis 677 doublons retirés. Les barres orange sont les étapes qui retirent des lignes, les barres bleues celles qui modifient sans retirer.](figures/ch04-journal-crm.png)
 
-Deux colonnes demandent un mot. **« modifiées »** compte les lignes dont au moins la valeur d'une cellule a changé : 357 adresses ont été corrigées ou mises à vide (espaces, majuscules, adresse invalide), 5 624 téléphones ont changé de format. Aucune ligne n'a disparu à ces étapes : l'effectif ne bouge pas, mais le journal montre l'**ampleur** de la transformation. **« empreinte »** est celle du tableau obtenu à la fin de l'étape ; deux personnes qui appliquent les mêmes règles au même fichier obtiendront les mêmes empreintes, étape par étape. Si elles divergent à l'étape 3, le désaccord se **localise** immédiatement.
+Deux colonnes demandent un mot. **« modifiées »** compte les lignes dont au moins la valeur d'une cellule a changé : 357 adresses ont été corrigées ou mises à vide (espaces, majuscules, adresse invalide), 5 624 téléphones ont changé de format. Aucune ligne n'a disparu à ces étapes : l'effectif ne bouge pas, mais le journal montre l'**ampleur** de la transformation. **« empreinte »** est celle du tableau obtenu à la fin de l'étape ; deux personnes qui appliquent les mêmes règles au même fichier obtiendront les mêmes empreintes, étape par étape (à condition de garder les lignes dans le même ordre et les colonnes dans les mêmes types). Si elles divergent à l'étape 3, le désaccord se **localise** immédiatement.
+
+Le journal permet aussi de discuter une règle. Ne garder que les chiffres ne ramène pas tous les téléphones à un seul format : les 1 420 numéros écrits avec l'indicatif `+99` conservent ces deux chiffres à la place du 0 initial. Avant de **comparer** des téléphones, il faudrait traiter aussi cet indicatif, et le journal gagnerait une ligne.
 
 > 💡 **Intuition.** Le journal est un **relevé de compte** : chaque débit est justifié, le solde final est vérifié. On ne demande pas à une banque de nous croire sur parole, on ne devrait pas non plus demander à un analyste de croire son propre chiffre sans relevé.
 
@@ -202,7 +204,7 @@ Deux colonnes demandent un mot. **« modifiées »** compte les lignes dont au m
 Le journal consigne **ce que l'on a fait**. Il ne dit pas si c'était **juste**. Comme le CRM est simulé, nous pouvons ouvrir le fichier de vérité (`verite_crm.csv`) pour savoir ce que nos quatre étapes ont réellement accompli. C'est un luxe que l'on n'a jamais en vrai ; il nous permet de mesurer la différence entre « j'ai appliqué la règle » et « la règle avait raison ».
 
 ```text
-lignes de test retirées à l'étape 1        : 140 sur 140
+lignes de test retirées à l'étape 1        : 140 sur 140 (autres lignes retirées : 0)
 lignes retirées à l'étape 4                : 677 dont 674 vrais doublons et 3 fusions à tort
 lignes finales                             : 6323 pour 5997 clients distincts (vérité : 6 000)
 vrais doublons qui restent                 : 326
@@ -215,7 +217,7 @@ Quatre enseignements.
 3. **Il reste 326 doublons**, puisque la règle ne voit que les adresses **identiques** : les doublons dont l'adresse est absente ou différente passent au travers. Les 6 323 lignes finales décrivent 5 997 clients distincts, alors qu'il y en a 6 000 : **trois clients ont disparu** et 326 lignes sont en trop. Retrouver le reste exige un rapprochement approché des noms, ce que nous verrons en section 2.5.
 4. **Le journal n'a rien caché** : c'est précisément parce que la règle, la justification et les effectifs sont écrits que l'on peut, après coup, mesurer ses défauts. Un nettoyage sans journal laisse le même résultat, sans moyen de le discuter.
 
-> ⚠️ **Piège.** Un journal bien tenu ne rend pas un nettoyage correct ; il le rend **contestable**, et c'est mieux. Ne jamais écrire dans le journal « données nettoyées » sans les effectifs : ce n'est pas une documentation, c'est une affirmation.
+> ⚠️ **Piège.** Un journal bien tenu ne rend pas un nettoyage correct ; il le rend **contestable**, ce qui vaut mieux qu'un nettoyage que personne ne peut examiner. Ne jamais écrire dans le journal « données nettoyées » sans les effectifs : ce n'est pas une documentation, c'est une affirmation.
 
 ### 4.1.6 README, commentaires, noms de fichiers : le reste de la documentation
 
@@ -243,18 +245,21 @@ La fiche et le journal sont le cœur. Autour d'eux, trois habitudes complètent 
 **Des commentaires qui disent *pourquoi*.** Un commentaire qui répète le code est du bruit ; un commentaire qui explique une **décision** est une documentation. Comparez.
 
 ```python
-df = df[df["total"] < 1000]   # on garde les totaux inférieurs à 1000          <- inutile : le code le dit déjà
-df = df[df["total"] < 1000]   # au-delà : montants en centimes (changement d'unité du site au 15/09)   <- utile : il dit POURQUOI
+# inutile : le code le dit déjà
+df = df[df["total"] < 1000]   # on garde les totaux inférieurs à 1000
+
+# utile : il dit POURQUOI
+df = df[df["total"] < 1000]   # au-delà : sans doute en centimes (le site a changé d'unité le 15/09), mis de côté pour être convertis
 ```
 
-**Des noms de fichiers qui portent la date et la version.** Pas de `donnees_final.csv`, `donnees_final2.csv` ni `donnees_VRAI_final.csv`. Une convention simple suffit : `nom_AAAA-MM-JJ_vN.ext`, avec la **date de l'extraction** (pas celle où l'on a ouvert le fichier) et un numéro de version qui monte à chaque modification de contenu.
+**Des noms de fichiers qui portent la date et la version.** Pas de `donnees_final.csv`, `donnees_final2.csv` ni `donnees_VRAI_final.csv`. Une convention simple suffit : `nom_AAAA-MM-JJ_vN.ext`, avec la **date de l'extraction** (pas celle où l'on a ouvert le fichier) et un numéro de version qui monte à chaque modification de contenu. Quand un fichier couvre une période et non un jour, la période prend la place de la date, l'année d'abord là aussi.
 
 | À éviter | À préférer | Pourquoi |
-|---|---|---|
+|------------------------|------------------------------------|------------------------------|
 | `clients_final.csv` | `crm_clients_2025-12-31_v1.csv` | la date de l'extraction se lit, et le fichier se retrouve |
 | `clients_final2.csv`, `clients_VRAI.csv` | `crm_clients_2025-12-31_v2.csv` | une version = un numéro, pas un adjectif |
-| `Copie de ventes (3).xlsx` | `ventes_t4_2025_v3.xlsx` | pas de copie sans nom |
-| `export 05-12.csv` | `export_caisse_2025-12-05.csv` | dates en ISO (année d'abord) : l'ordre alphabétique est l'ordre chronologique |
+| `Copie de ventes (3).xlsx` | `ventes_2025-T4_v3.xlsx` | pas de copie sans nom |
+| `export 05-12.csv` | `export_caisse_2025-12-05_v1.csv` | dates en ISO (année d'abord) : pas de doute entre le 5 décembre et le 12 mai, et l'ordre alphabétique est l'ordre chronologique |
 
 > 🧭 **En pratique.** On ne modifie **jamais** un fichier brut : on le copie dans `travail/` et l'on travaille sur la copie. Le brut dans `entree/` reste ce qu'il était le jour de la livraison, accompagné de sa fiche et de son empreinte ; c'est lui qui permet de **tout rejouer**.
 
@@ -285,18 +290,18 @@ Les deux exécutions produisent exactement le même résultat, étape par étape
 Terminons par un portrait-robot. Une documentation est bonne quand elle est **courte, vérifiable et à jour**. Elle est mauvaise quand elle est vague, invérifiable, ou périmée.
 
 | Mauvaise documentation | Bonne documentation | Ce qui change |
-|---|---|---|
+|----------------------|------------------------------------|----------------------|
 | « Données nettoyées. » | « 7 140 lignes lues, 140 lignes de test et 677 doublons d'e-mail retirés, 6 323 lignes finales. » | des effectifs vérifiables |
-| « Export du CRM. » | « Export du CRM du 31/12/2025, tous clients saisis depuis 2018, v1, empreinte `dc4918622cc0`. » | une date, un périmètre, une version |
-| « Les montants sont en euros. » | « `total` : euros jusqu'au 14/09/2025, **centimes** à partir du 15/09 (changement du site). » | l'unité et sa limite |
-| « Voir le notebook. » | « `python run.py` refait tout depuis `entree/` ; résultat attendu : empreinte `a4c09a3fa175`. » | une commande et un résultat attendu |
+| « Export du CRM. » | « Export du CRM du 31/12/2025, tous clients saisis depuis 2018, v1, empreinte `90871fef510d`. » | une date, un périmètre, une version |
+| « Les montants sont en dollars. » | « `total` : dollars jusqu'au 14/09/2025, **centimes** à partir du 15/09 (changement du site). » | l'unité et sa limite |
+| « Voir le notebook. » | « `python run.py` refait tout depuis `entree/` ; résultat attendu : empreinte `9b4d38e927d8`. » | une commande et un résultat attendu |
 | « Ancien dictionnaire, peut-être encore valable. » | « Dictionnaire v3, vérifié automatiquement contre le fichier le 05/01/2026. » | un contrôle daté |
 
 La dernière ligne annonce la section suivante : un dictionnaire de données qui ne se vérifie pas finit toujours par mentir.
 
 ### 4.1.9 Combien documenter ? Proportionner à l'enjeu
 
-Tout documenter autant serait absurde : on ne rédige pas une fiche de six rubriques pour un calcul que l'on jette dans l'heure. La règle est de **proportionner la documentation à l'enjeu** et à la **durée de vie** du travail. Trois niveaux couvrent presque tous les cas.
+Tout documenter autant serait absurde : on ne rédige pas une fiche de dix rubriques pour un calcul que l'on jette dans l'heure. La règle est de **proportionner la documentation à l'enjeu** et à la **durée de vie** du travail. Trois niveaux couvrent presque tous les cas.
 
 | Niveau | Exemple | Ce que l'on écrit |
 |---|---|---|
@@ -308,7 +313,7 @@ Un travail change de niveau sans prévenir : l'exploration jetable de lundi devi
 
 > 🧭 **En pratique.** Documentez **en travaillant**, pas à la fin. Une règle de nettoyage écrite au moment où on la décide prend dix secondes ; la reconstituer trois semaines plus tard prend une heure et se fait de travers.
 
-> ✅ **À retenir.** Une **fiche** par jeu de données (source, extraction, périmètre, grain, clé, limites, version, propriétaire, droits) ; un **journal** par transformation (règle, justification, effectifs avant et après, lignes touchées, empreinte) **écrit par le code** ; l'**équation de conservation** (lignes lues − lignes retirées = lignes finales) comme contrôle de base ; le **brut intact**, une commande qui **refait tout**, et des empreintes identiques d'une exécution à l'autre. Sur le CRM : 7 140 lignes lues, 817 retirées, 6 323 restantes, dont 326 doublons que seul un rapprochement approché trouvera.
+> ✅ **À retenir.** Une **fiche** par jeu de données (source, extraction, périmètre, grain, clé, contenu, limites, version, propriétaire, droits) ; un **journal** par transformation (règle, justification, effectifs avant et après, lignes touchées, empreinte) **écrit par le code** ; l'**équation de conservation** (lignes lues − lignes retirées = lignes finales) comme contrôle de base ; le **brut intact**, une commande qui **refait tout**, et des empreintes identiques d'une exécution à l'autre. Sur le CRM : 7 140 lignes lues, 817 retirées, 6 323 restantes, dont 326 doublons que seul un rapprochement approché trouvera.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : applications 4.1 et 4.2, exercices 4.1 à 4.5.
 
@@ -320,7 +325,7 @@ La fiche décrit un fichier ; le **dictionnaire de données** décrit ses **colo
 
 ### 4.2.1 À quoi sert un dictionnaire, et ce qu'il contient
 
-Imaginez que vous receviez le fichier `profil_clients.csv` sans autre explication. Vous voyez une colonne `satisfaction_moy` : est-elle sur 5 ? sur 10 ? calculée sur combien de réponses ? Une colonne `revenu_annuel` : en euros ? du client ou de son foyer ? réel ou estimé ? Un dictionnaire répond à ces questions **une fois pour toutes**, au lieu que chaque lecteur les pose à chaque analyse.
+Imaginez que vous receviez le fichier `profil_clients.csv` sans autre explication. Vous voyez une colonne `satisfaction_moy` : est-elle sur 5 ? sur 10 ? calculée sur combien de réponses ? Une colonne `revenu_annuel` : en dollars ? du client ou de son foyer ? réel ou estimé ? Un dictionnaire répond à ces questions **une fois pour toutes**, au lieu que chaque lecteur les pose à chaque analyse.
 
 Pour chaque colonne, on documente onze attributs. Les premiers décrivent la colonne, les suivants disent quelles valeurs on peut y rencontrer, les derniers d'où elle vient.
 
@@ -328,10 +333,10 @@ Pour chaque colonne, on documente onze attributs. Les premiers décrivent la col
 |---|---|---|
 | **Nom** | Comment s'appelle-t-elle dans le fichier ? | `revenu_annuel` |
 | **Libellé** | Que représente-t-elle, en une phrase ? | revenu annuel estimé du foyer |
-| **Type** | Quel type de valeur, technique et logique ? | décimal (`float64`) |
-| **Unité** | En quelle unité ? | € |
-| **Valeurs permises** | Quel domaine, quelles bornes ? | positif ; modalités listées pour les catégories |
-| **Obligatoire** | Peut-elle être vide ? | non |
+| **Type** | Quel type de valeur, technique et logique ? | décimal (`float64`), un montant |
+| **Unité** | En quelle unité ? | \$ |
+| **Valeurs permises** | Quel domaine, quelles bornes ? | positif ; pour une catégorie, la liste de ses modalités |
+| **Obligatoire** | Peut-elle être vide ? | non obligatoire : elle peut être vide |
 | **Codage des manquants** | Que veut dire une cellule vide ? | « non estimé » |
 | **Exemple** | À quoi ressemble une valeur ? | 54 000 |
 | **Règle de calcul ou source** | D'où vient-elle ? | modèle d'estimation externe |
@@ -371,7 +376,7 @@ Mais ce squelette ne sait **pas** dire l'essentiel. Il ne sait pas que `revenu_a
 
 ### 4.2.3 L'enrichir à la main
 
-On complète le squelette avec ce que seule une personne du métier sait : le libellé, l'unité, les valeurs permises, le caractère obligatoire, le codage des manquants, la règle de calcul, la sensibilité. Le plus simple est de saisir ces informations dans un fichier texte structuré, puis de les **fusionner** avec le squelette : la partie automatique reste toujours à jour, la partie humaine est saisie une fois. Voici, au format YAML, l'entrée complète d'une colonne.
+On complète le squelette avec ce que seule une personne du métier sait : le libellé, l'unité, les valeurs permises, le caractère obligatoire, le codage des manquants, la règle de calcul, la sensibilité. Le plus simple est de saisir ces informations dans un fichier texte structuré, puis de les **fusionner** avec le squelette : la partie automatique reste toujours à jour, la partie humaine est saisie une fois. Voici, au format YAML, les principaux attributs d'une colonne.
 
 ```python
 import yaml
@@ -385,7 +390,7 @@ print(yaml.safe_dump({k: (v.item() if hasattr(v, "item") else v) for k, v in ent
 ```text
 colonne: revenu_annuel
 libelle: Revenu annuel estimé du foyer
-unite: €
+unite: $
 type: float64
 manquants_pct: 17.3
 codage_manquant: vide = non estimé
@@ -404,14 +409,14 @@ print(dico[["colonne", "libelle", "unite", "manquants_pct", "sensibilite"]].to_s
         id_client                         Identifiant du client                          0.0   indirecte
               age                             Âge au 31/12/2025        années            0.0 personnelle
 canal_acquisition         Canal par lequel le client est arrivé                          0.0            
-    revenu_annuel                 Revenu annuel estimé du foyer             €           17.3 personnelle
+    revenu_annuel                 Revenu annuel estimé du foyer             $           17.3 personnelle
 nb_commandes_2025           Nombre de commandes passées en 2025     commandes            0.0            
-     depense_2025 Dépense totale en 2025, TTC, remises déduites             €            5.0            
+     depense_2025 Dépense totale en 2025, TTC, remises déduites             $            5.0            
  satisfaction_moy                 Satisfaction moyenne déclarée note de 1 à 5            9.4            
      minutes_site                       Temps passé sur le site       minutes            0.0 personnelle
 ```
 
-La colonne **« sensibilité »** mérite un mot : elle ne sert pas à l'analyse, elle sert à la **protection**. Elle distingue les colonnes qui identifient directement une personne (nom, adresse), celles qui permettent de la retrouver en les croisant (âge, ville, identifiant) et celles qui sont confidentielles pour l'entreprise (le coût d'achat). On la remplit dès maintenant, parce que le chapitre 5 en aura besoin.
+La colonne **« sensibilité »** mérite un mot : elle ne sert pas à l'analyse, elle sert à la **protection**. Elle emploie trois étiquettes : **personnelle** pour les colonnes qui décrivent ou nomment une personne (nom, adresse, âge, ville), **indirecte** pour celles qui ramènent à une personne par une autre table (l'identifiant du client) et **confidentielle** pour celles que l'entreprise ne veut pas divulguer (le coût d'achat). On la remplit dès maintenant, parce que le chapitre 5 en aura besoin.
 
 > 🧭 **En pratique.** Faites remplir le dictionnaire par **deux personnes** : celle qui connaît les données (l'analyste) pour les types et les manquants, celle qui connaît le métier (la gérante, un responsable) pour les libellés, les unités et les règles. Une colonne que personne ne sait décrire est une colonne qu'il ne faut pas utiliser.
 
@@ -422,7 +427,7 @@ La colonne **« sensibilité »** mérite un mot : elle ne sert pas à l'analyse
 Un dictionnaire ne sert que s'il est **trouvable, lisible et exploitable par un programme**. Cinq formats courants, aucun n'est le meilleur partout.
 
 | Format | Les + | Les − | Quand l'utiliser |
-|---|---|---|---|
+|------------------|--------------------------|--------------------------|--------------------------|
 | **Tableur** (`.xlsx`) | tout le monde sait l'ouvrir, saisie facile pour les non-techniciens | peu lisible par un programme, se périme en silence | dictionnaire rédigé par des métiers |
 | **CSV** | simple, versionnable, lisible par un programme | pas de mise en forme, pas de structure imbriquée | dictionnaire d'un seul jeu, en entrée d'un contrôle automatique |
 | **YAML** (ou JSON) | structuré, imbriqué, lisible par un humain et un programme | demande un peu de rigueur de syntaxe | dictionnaire pilotant un traitement |
@@ -459,7 +464,7 @@ profil_clients : aucune anomalie
 - colonne du dictionnaire absente du fichier : minutes_site
 ```
 
-Les quatre dégradations ont été détectées : une colonne apparue, une colonne disparue, un type qui a glissé et une valeur inconnue. Aucune de ces anomalies ne fait planter un calcul, et toutes peuvent fausser un résultat sans qu'on s'en aperçoive. Le même test, appliqué au CRM brut, vérifie son dictionnaire cette fois-ci contre **de vrais défauts**.
+Les quatre dégradations ont été détectées : une colonne apparue, une colonne disparue, un type qui a glissé et une valeur inconnue. Aucune de ces anomalies ne fait forcément planter un calcul, et toutes peuvent fausser un résultat sans qu'on s'en aperçoive. Le même test, appliqué au CRM brut, vérifie son dictionnaire cette fois-ci contre **de vrais défauts**.
 
 ```python
 crm_dico = O.dico_complet(crm, "crm_clients")
@@ -473,7 +478,7 @@ for a in O.verifier_dictionnaire(crm, crm_dico):
 - consentement_marketing : 2161 valeurs vides alors que la colonne est obligatoire
 ```
 
-Ici, le dictionnaire est **juste** (ce qu'on attend d'une ville, d'un consentement), et c'est **le fichier** qui ne le respecte pas : 2 808 villes écrites autrement que « Ville A » à « Ville T » (casse, faute, arabe), 2 428 consentements écrits autrement que « oui » ou « non » (`O`, `1`, `TRUE`, `OUI`…), et 2 161 consentements vides. Le test n'est pas un reproche fait aux données, c'est le **cahier des charges du nettoyage** : exactement ce que le chapitre 1 va corriger.
+Ici, le dictionnaire est **juste** (ce qu'on attend d'une ville, d'un consentement), et c'est **le fichier** qui ne le respecte pas : 2 808 villes écrites autrement que « Ville A » à « Ville T » (casse, faute, point final, arabe), 2 428 consentements écrits autrement que « oui » ou « non » (`O`, `1`, `TRUE`, `OUI`…), et 2 161 consentements vides. Le test n'est pas un reproche fait aux données, c'est le **cahier des charges du nettoyage** : exactement le genre de travail que le chapitre 1 vous a appris à faire.
 
 On branche ce test à la chaîne de traitement de façon qu'il l'arrête quand le fichier ne respecte plus son contrat.
 
@@ -511,16 +516,16 @@ au moins 2 commandes sur 12 mois: 2654
 clients inscrits                : 6000
 ```
 
-Selon la définition, la boutique a **2 654, 3 148 ou 3 875 clients actifs**, sans compter les 6 000 inscrits. L'écart entre la première et la dernière est de **plus de 1 200 clients**, soit près d'un tiers. Une campagne budgétée « par client actif » coûterait près de moitié plus cher (3 875 contre 2 654 clients) selon qui a rédigé la définition. D'où le **glossaire métier** : un document court qui donne **une définition par mot**, avec son calcul exact.
+Selon la définition, la boutique a **2 654, 3 148 ou 3 875 clients actifs**, sans compter les 6 000 inscrits. L'écart entre la plus petite et la plus grande est de **plus de 1 200 clients**, soit près d'un tiers de la plus grande valeur. Une campagne budgétée « par client actif » coûterait près de moitié plus cher (3 875 contre 2 654 clients) selon qui a rédigé la définition. D'où le **glossaire métier** : un document court qui donne **une définition par mot**, avec son calcul exact.
 
 | Terme | Définition retenue | Calcul | Contre-exemple |
-|---|---|---|---|
+|--------------|--------------------------|------------------------------|------------------------|
 | **Client actif** | client ayant passé au moins une commande payée au cours des 12 derniers mois | `id_client` distincts dans les commandes du 01/01 au 31/12 | un client inscrit sans commande n'est pas actif |
 | **Commande annulée** | commande dont le statut est `cancelled` après normalisation de la casse ; **exclue** du chiffre d'affaires et du nombre de commandes | `lower(status) = 'cancelled'` | une commande retournée n'est pas annulée : elle a été livrée |
 | **Panier moyen** | chiffre d'affaires **TTC remises déduites** divisé par le nombre de commandes **distinctes**, calculé sur le total | `SUM(montant) / COUNT(DISTINCT id_commande)` | la moyenne des paniers moyens des canaux n'est pas le panier moyen |
-| **Trimestre** | trimestre civil : T4 = du 1er octobre au 31 décembre inclus | `date >= '2025-10-01' AND date <= '2025-12-31'` | une extraction arrêtée le 15/12 n'est pas un trimestre |
+| **Trimestre** | trimestre civil : T4 = du 1er octobre au 31 décembre inclus | `date >= '2025-10-01' AND date < '2026-01-01'` (juste aussi quand la colonne contient l'heure) | une extraction arrêtée le 15/12 n'est pas un trimestre |
 
-On voit la même chose avec la **commande annulée** : dans l'export brut du site, le statut s'écrit de **trois manières** selon l'origine de la ligne.
+On voit la même chose avec la **commande annulée** : dans l'export brut du site, le statut « payée » s'écrit de **trois manières**.
 
 ```python
 so = O.charger("site_commandes")
@@ -531,7 +536,7 @@ print(so["status"].value_counts().to_dict())
 {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186}
 ```
 
-Trois écritures du même mot « payée » (`paid`, `PAID`, `Paid`) et 186 lignes `cancelled`. Une règle qui compterait « les commandes dont le statut vaut `paid` » ne verrait que 3 629 commandes sur 6 073 payées, soit **60 %** : près de **40 %** des commandes payées disparaîtraient du chiffre d'affaires. C'est le dictionnaire qui doit dire que le statut a deux modalités **après normalisation**, et le glossaire qui dit que l'annulée est exclue.
+Trois écritures du même mot « payée » (`paid`, `PAID`, `Paid`) et 186 lignes `cancelled`. Une règle qui compterait « les lignes dont le statut vaut `paid` » ne verrait que 3 629 lignes sur 6 073 payées, soit **60 %** : environ **40 %** des lignes payées disparaîtraient du chiffre d'affaires. C'est le dictionnaire qui doit dire que le statut a deux modalités **après normalisation**, et le glossaire qui dit que l'annulée est exclue.
 
 > 💡 **Intuition.** Le dictionnaire dit **ce qu'il y a dans le fichier** ; le glossaire dit **ce que veulent dire les mots de l'entreprise**. Sans le second, deux analystes qui lisent parfaitement le premier peuvent encore annoncer deux chiffres différents.
 
@@ -558,16 +563,16 @@ Le CRM est de loin le jeu le plus **sensible** : 9 colonnes sur 11 sont des donn
 
 Un dictionnaire n'est jamais « terminé » : les colonnes évoluent, les unités changent, des modalités apparaissent. Ce qui compte est de **suivre** ces changements au lieu de les subir. Deux habitudes suffisent.
 
-**Un journal des changements** (*change log*) en tête du dictionnaire : à chaque modification, la date, le changement, la raison et le nom de la personne. Par exemple : « 2025-09-15 : `total` passe de l'euro au centime (changement de la plateforme du site) ; ancienne valeur : euros ». C'est ce qui permet, six mois plus tard, de comprendre pourquoi une série **saute** à une date précise.
+**Un journal des changements** (*change log*) en tête du dictionnaire : à chaque modification, la date, le changement, la raison et le nom de la personne. Par exemple : « 2025-09-15 : `total` passe du dollar au centime (changement de la plateforme du site) ; ancienne unité : dollars ». C'est ce qui permet, six mois plus tard, de comprendre pourquoi une série **saute** à une date précise.
 
 **Un numéro de version qui dit la gravité du changement.** On distingue deux sortes de modifications.
 
 | Type de changement | Exemple | Effet sur les analyses existantes | Version |
-|---|---|---|---|
-| **Compatible** | ajouter une colonne, préciser un libellé, ajouter une modalité à une catégorie | aucun : les analyses d'hier tournent toujours | 1.1 → 1.2 |
+|------------------|--------------------------------|--------------------------------|------------|
+| **Compatible** | ajouter une colonne, préciser un libellé, ajouter une modalité à une catégorie | aucun en principe : les analyses d'hier tournent toujours (revoir celles qui listent les modalités) | 1.1 → 1.2 |
 | **Incompatible** | changer l'unité d'une colonne, renommer ou supprimer une colonne, redéfinir un mot du glossaire | les analyses d'hier peuvent donner un résultat **faux** sans erreur visible | 1.2 → **2.0** |
 
-Un changement **incompatible** se **prévient**, avant qu'il n'arrive : qui lit cette colonne ? (le lignage de colonnes de la section 4.3 répond), qui doit adapter son calcul ? À partir de quand ? Le test automatique de la section 4.2.5 attrape les changements incompatibles **après** coup ; le journal des changements et le lignage permettent de les **anticiper**.
+Un changement **incompatible** se **prévient**, avant qu'il n'arrive : qui lit cette colonne ? (le lignage de colonnes de la section 4.3 répond), qui doit adapter son calcul ? À partir de quand ? Le test automatique de la section 4.2.5 attrape certains changements incompatibles **après** coup : une colonne renommée ou supprimée, toujours ; un changement d'unité, seulement si le dictionnaire fixe des bornes (`min_permis` et `max_permis`, que `verifier_dictionnaire` sait lire) ; une nouvelle définition, jamais. Le journal des changements et le lignage permettent de les **anticiper**.
 
 > 💡 **Intuition.** Un dictionnaire est comme la notice d'un appareil : utile surtout quand l'appareil change. Sa valeur se mesure à la facilité avec laquelle on retrouve **ce qui a changé et quand**.
 
@@ -642,7 +647,7 @@ colonnes sources du panier moyen : ['canal', 'date_commande', 'id_commande', 'pr
 ce qui dépend de `remise_pct` : ['ca_t4_canal', 'montant', 'panier_moyen']
 ```
 
-Le panier moyen dépend de **six colonnes sources**. Si la plateforme change l'unité de `prix_unitaire` (centimes au lieu d'euros), le graphe montre en un coup d'œil que `montant`, `ca_t4_canal` et `panier_moyen` sont touchés, alors que `nb_commandes_t4` ne l'est pas. C'est exactement le cas du changement d'unité du total dans l'export du site, en septembre (voir les données du volume) : un lignage de colonnes aurait indiqué les calculs à vérifier.
+Le panier moyen dépend de **six colonnes sources**. Si la plateforme change l'unité de `prix_unitaire` (centimes au lieu de dollars), le graphe montre en un coup d'œil que `montant`, `ca_t4_canal` et `panier_moyen` sont touchés, alors que `nb_commandes_t4` ne l'est pas. C'est exactement le cas du changement d'unité du total dans l'export du site, en septembre (voir les données du volume) : un lignage de colonnes aurait indiqué les calculs à vérifier.
 
 
 ![Lignage des colonnes du panier moyen : six colonnes sources (gris), trois colonnes calculées (vert), l'indicateur final (orange). En couleur pleine : ce qui dépend de la remise.](figures/ch04-lignage-colonnes.png)
@@ -653,7 +658,7 @@ Le panier moyen dépend de **six colonnes sources**. Si la plateforme change l'u
 
 ### 4.3.4 Prouver qu'une entrée n'a pas changé : les empreintes
 
-Le lignage dit **quel fichier** alimente un chiffre. Il ne dit pas si ce fichier est **le même** que celui de l'an dernier. Quelqu'un a pu le remplacer, le corriger, le ré-exporter. Pour le **prouver**, on calcule une **empreinte** : une chaîne de caractères, de longueur fixe, calculée à partir de **tout le contenu** du fichier par une fonction de hachage (ici SHA-256). Propriété essentielle : le même contenu donne **toujours** la même empreinte ; un contenu qui diffère, même d'un seul caractère, en donne une **tout autre**.
+Le lignage dit **quel fichier** alimente un chiffre. Il ne dit pas si ce fichier est **le même** que celui de l'an dernier. Quelqu'un a pu le remplacer, le corriger, le ré-exporter. Pour le **prouver**, on calcule une **empreinte** : une chaîne de caractères, de longueur fixe, calculée à partir de **tout le contenu** du fichier par une fonction de hachage (ici SHA-256). Propriété essentielle : le même contenu donne **toujours** la même empreinte ; un contenu qui diffère, même d'un seul caractère, en donne en pratique une **tout autre**.
 
 ```python
 for nom in ["commandes.csv", "lignes_commande.csv", "clients.csv"]:
@@ -672,9 +677,9 @@ clients.csv            7c3ef5cbc42f6e5f
 copie modifiée         92fe621230c2173d
 ```
 
-Un fichier de 36 395 commandes dont **un seul mot** a changé a une empreinte entièrement différente. On garde cette empreinte avec la fiche du fichier : le jour où l'on rejoue l'analyse, on recalcule l'empreinte, et l'on sait **sans rien ouvrir** si l'on part du même fichier.
+Un fichier de 36 395 commandes dont **un seul caractère** a changé a une empreinte entièrement différente. On garde cette empreinte avec la fiche du fichier : le jour où l'on rejoue l'analyse, on recalcule l'empreinte, et l'on sait **sans rien ouvrir** si l'on part du même fichier.
 
-> ⚠️ **Piège.** Une empreinte prouve que le fichier est **identique**, pas qu'il est **juste**. Deux fichiers faux de la même façon ont la même empreinte. L'empreinte répond à « est-ce bien le fichier que j'ai documenté ? », jamais à « ce fichier est-il correct ? ». La seconde question relève du dictionnaire et des contrôles de qualité (chapitre 3).
+> ⚠️ **Piège.** Une empreinte prouve que le fichier est **identique**, pas qu'il est **juste**. Un fichier faux, recopié tel quel, garde la même empreinte. L'empreinte répond à « est-ce bien le fichier que j'ai documenté ? », jamais à « ce fichier est-il correct ? ». La seconde question relève du dictionnaire et des contrôles de qualité (chapitre 3).
 
 ### 4.3.5 Le journal d'audit : qui, quand, quoi
 
@@ -690,16 +695,16 @@ print(O.lire_audit(audit).to_string(index=False))
 <!--sortie-->
 ```text
            quand      qui     action              objet    empreinte
-2026-01-05 09:12 analyste  réception crm_clients_v1.csv 84f642145769
-2026-01-05 09:40 analyste  nettoyage  crm_propre_v1.csv e729855c52a1
-2026-01-06 14:05  gérante validation  crm_propre_v1.csv e729855c52a1
+2026-01-05 09:12 analyste  réception crm_clients_v1.csv 90871fef510d
+2026-01-05 09:40 analyste  nettoyage  crm_propre_v1.csv 9b4d38e927d8
+2026-01-06 14:05  gérante validation  crm_propre_v1.csv 9b4d38e927d8
 ```
 
-On lit l'histoire d'un coup d'œil : l'analyste a reçu le CRM brut (empreinte `dc49…`), l'a transformé en un fichier propre (empreinte `a4c0…`), et la gérante a **validé exactement ce fichier-là**, puisque son empreinte est la même. Si, le lendemain, quelqu'un modifie le fichier propre, son empreinte changera et la validation ne portera plus sur le fichier en circulation. Cette phrase simple est ce qu'un audit demande.
+On lit l'histoire d'un coup d'œil : l'analyste a reçu le CRM brut (empreinte `9087…`), l'a transformé en un fichier propre (empreinte `9b4d…`), et la gérante a **validé exactement ce fichier-là**, puisque son empreinte est la même. Si, le lendemain, quelqu'un modifie le fichier propre, son empreinte changera et la validation ne portera plus sur le fichier en circulation. Cette phrase simple est ce qu'un audit demande.
 
 Quatre règles pour un journal d'audit utile : **ajouter seulement** ; consigner **qui, quand, quoi, sur quel objet, avec quelle empreinte** ; noter **les validations** autant que les modifications ; ne jamais y mettre de données personnelles (on y met des **noms de fichiers** et des empreintes, pas leur contenu).
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 4 : applications 4.7, exercice 4.11.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.7, exercice 4.11.
 
 ### 4.3.6 Versionner des données, sans outil lourd
 
@@ -733,7 +738,7 @@ Tout ce que nous venons de faire à la main, des outils le font à l'échelle d'
 - **Les outils de transformation par fichiers SQL** (dbt est le plus connu) déclarent les dépendances entre tables dans les requêtes elles-mêmes, en **déduisent** le graphe de lignage et **publient** un site de documentation. Ils permettent aussi d'écrire les tests (valeurs permises, absence de vide, unicité) à côté de la description de la colonne.
 - **Des standards ouverts de lignage** (OpenLineage, par exemple) décrivent comment un outil de traitement signale « j'ai lu ceci, j'ai produit cela », pour que les graphes de plusieurs outils s'assemblent.
 
-À titre d'exemple de ce qu'on y écrit, voici le dictionnaire d'une colonne avec ses tests, dans la syntaxe de l'un de ces outils (non exécuté ; la syntaxe varie selon l'outil et la version, **à vérifier dans sa documentation**).
+À titre d'exemple de ce qu'on y écrit, voici le dictionnaire d'une colonne avec ses tests, dans la syntaxe de dbt (non exécuté ; c'est la forme des versions 1.10.5 et suivantes : les projets plus anciens écrivent `tests:`, sans le niveau `arguments`, donc **vérifiez la documentation de votre version**).
 
 ```yaml
 version: 2
@@ -743,16 +748,18 @@ models:
     columns:
       - name: canal
         description: Canal de vente
-        tests:
+        data_tests:
           - not_null
-          - accepted_values: {values: [Boutique, Site, Réseaux]}
+          - accepted_values:
+              arguments:
+                values: [Boutique, Site, Réseaux]
 ```
 
 > 🧭 **En pratique.** Un outil de lignage ne vaut que s'il est **tenu à jour** par ceux qui produisent les données. Avant d'en adopter un, commencez par un dictionnaire Python et un manifeste : s'ils restent à jour chez vous pendant six mois, vous saurez ce que vous attendez d'un outil.
 
 ### 4.3.8 Mini-projet : rejouer un chiffre depuis le brut
 
-Réunissons tout. La question de l'introduction était : *comment refaire le chiffre de 211 434 € du Site au quatrième trimestre ?* Si la documentation est bonne, la réponse tient dans un dictionnaire qui dit **quelles sources** (avec leur empreinte), **quels filtres** et **quelle mesure**, et dans une fonction `rejouer` qui exécute cette description.
+Réunissons tout. La question de l'introduction était : *comment refaire le chiffre de 211 434 \$ du Site au quatrième trimestre ?* Si la documentation est bonne, la réponse tient dans un dictionnaire qui dit **quelles sources** (avec leur empreinte), **quels filtres** et **quelle mesure**, et dans une fonction `rejouer` qui exécute cette description.
 
 ```python
 doc = {
@@ -769,7 +776,7 @@ print(res)
 {'empreintes_ok': True, 'valeur': 211433.79, 'lignes': 4911}
 ```
 
-La documentation redonne **211 433,79 €**, calculé sur les 4 911 lignes de commande du canal Site du 1er octobre au 31 décembre, et confirme que les fichiers lus sont ceux de la livraison documentée (`empreintes_ok`). Un collègue qui lit ce dictionnaire sait **quoi** calculer, **sur quoi**, et **comment vérifier** qu'il part des mêmes fichiers. Les quatre chiffres de l'introduction (211 434, 176 195, 214 993, 166 108) se distinguent désormais par une ligne du dictionnaire : le filtre, le taux de taxe, l'étendue des dates.
+La documentation redonne **211 433,79 \$**, calculé sur les 4 911 lignes de commande du canal Site du 1er octobre au 31 décembre, et confirme que les fichiers lus sont ceux de la livraison documentée (`empreintes_ok`). Un collègue qui lit ce dictionnaire sait **quoi** calculer, **sur quoi**, et **comment vérifier** qu'il part des mêmes fichiers. Les quatre chiffres de l'introduction (211 434, 176 195, 214 993, 166 108) se distinguent désormais par une ligne du dictionnaire : la mesure (TTC ou HT, avant ou après remises) ou le filtre des dates.
 
 Reste à voir ce que fait la fonction quand la documentation et la réalité **divergent** : on modifie l'empreinte attendue du fichier des commandes, comme si quelqu'un avait remplacé le fichier.
 
@@ -784,7 +791,7 @@ False
 
 Le calcul se fait toujours, mais le drapeau passe à `False` : on **sait** que l'on n'est plus sur la livraison documentée. C'est exactement ce qu'on attend d'une documentation vivante : elle ne garantit pas que tout est juste, elle garantit qu'**on saura** quand quelque chose a changé.
 
-> ✅ **À retenir.** Le **lignage** donne la carte des dépendances, dans les deux sens (**amont** : d'où vient ce chiffre ; **aval** : qu'est-ce qui est touché si ceci change), au niveau des fichiers et des colonnes. Les **empreintes** prouvent qu'un fichier n'a pas changé (pas qu'il est juste). Le **journal d'audit** consigne qui, quand, quoi et avec quelle empreinte, en **ajoutant** seulement. Un **manifeste** versionne une livraison. Avec ces quatre outils légers, un chiffre se **rejoue** depuis le brut : celui du Site au quatrième trimestre, 211 433,79 €, se retrouve à partir d'une documentation d'une dizaine de lignes.
+> ✅ **À retenir.** Le **lignage** donne la carte des dépendances, dans les deux sens (**amont** : d'où vient ce chiffre ; **aval** : qu'est-ce qui est touché si ceci change), au niveau des fichiers et des colonnes. Les **empreintes** prouvent qu'un fichier n'a pas changé (pas qu'il est juste). Le **journal d'audit** consigne qui, quand, quoi et avec quelle empreinte, en **ajoutant** seulement. Un **manifeste** versionne une livraison. Avec ces quatre outils légers, un chiffre se **rejoue** depuis le brut : celui du Site au quatrième trimestre, 211 433,79 \$, se retrouve à partir d'une documentation d'une dizaine de lignes.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : applications 4.6 à 4.8, exercices 4.10 à 4.12.
 
@@ -805,17 +812,17 @@ Vous savez maintenant :
 Le chapitre a mis des chiffres sur des idées qui restent souvent abstraites. Tous viennent de calculs réellement exécutés sur les données de la boutique :
 
 | Question | Résultat mesuré |
-|---|---|
-| Un même « chiffre d'affaires du T4 pour le Site », quatre calculs honnêtes | 211 434 € (TTC), 176 195 € (HT), 214 993 € (avant remises), 166 108 € (extraction arrêtée au 15/12) |
+|------------------------|----------------------------------------|
+| Un même « chiffre d'affaires du T4 pour le Site », quatre calculs honnêtes | 211 434 \$ (TTC), 176 195 \$ (HT), 214 993 \$ (avant remises), 166 108 \$ (extraction arrêtée au 15/12) |
 | Journal du nettoyage du CRM | 7 140 lignes lues, 140 de test et 677 doublons d'e-mail retirés, **6 323** lignes finales (équation de conservation vérifiée) |
 | Ce que ce nettoyage a réellement accompli (vérité) | les 140 lignes de test sont toutes bien retirées ; sur 677 doublons retirés, 674 sont vrais et **3** sont des fusions à tort ; **326** vrais doublons restent ; 5 997 clients distincts sur 6 000 |
 | Reproductibilité | deux exécutions depuis le brut : mêmes empreintes à chaque étape |
 | Le dictionnaire de `profil_clients` face à un fichier dégradé | 4 anomalies détectées sur 4 (colonne ajoutée, colonne disparue, type glissé, valeur hors domaine) |
 | Le dictionnaire du CRM face au CRM brut | 2 808 villes hors domaine, 2 428 consentements hors domaine, 2 161 consentements vides alors qu'ils sont obligatoires |
 | Combien de « clients actifs » ? | **2 654**, **3 148** ou **3 875** selon la définition (sur 6 000 inscrits) |
-| Statut des commandes du site, avant normalisation | `paid` : 3 629 ; `PAID` : 1 537 ; `Paid` : 907 ; `cancelled` : 186 : filtrer sur `paid` ferait perdre 40 % des commandes payées |
+| Statut des commandes du site, avant normalisation | `paid` : 3 629 ; `PAID` : 1 537 ; `Paid` : 907 ; `cancelled` : 186 : filtrer sur `paid` ferait perdre 40 % des lignes payées |
 | Lignage de la synthèse du T4 | 9 éléments en amont du message, 4 sources ; modifier `produits` touche 4 éléments |
-| Rejouer le chiffre du Site depuis le brut | 211 433,79 € sur 4 911 lignes, avec contrôle des empreintes |
+| Rejouer le chiffre du Site depuis le brut | 211 433,79 \$ sur 4 911 lignes, avec contrôle des empreintes |
 
 Le fil conducteur du chapitre tient en une phrase : **un chiffre est une conclusion, sa documentation est la preuve**. Presque tous les désaccords d'analyse — « elle ne retrouve pas mon chiffre » — viennent de ce qui n'a pas été écrit : une taxe, un filtre, une définition, une date. On ne documente pas par scrupule, on documente pour que le chiffre **survive** à celui qui l'a produit.
 

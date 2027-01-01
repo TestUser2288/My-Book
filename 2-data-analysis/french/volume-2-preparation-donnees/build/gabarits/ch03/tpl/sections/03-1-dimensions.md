@@ -43,7 +43,7 @@ num("pct_fiche_complete", round(100 * complet.mean(), 1)); num("n_fiche_complete
 
 Trois colonnes manquent de valeurs : le consentement est absent dans {{pct_consent_abs}} % des lignes, le code postal dans {{pct_cp_abs}} % et l'e-mail dans {{pct_email_abs}} %. Mais attention au **sens** de l'absence. Une cellule vide peut signifier « non demandé », « refusé », « oublié », ou « n'existe pas ». Pour un consentement, l'absence ne veut **pas** dire « oui » : elle veut dire « on ne sait pas », et la règle prudente est de ne pas écrire à la personne. À l'échelle de la ligne, seules {{pct_fiche_complete}} % des lignes ({{n_fiche_complete:,d}}) ont à la fois un e-mail, un code postal et un consentement.
 
-> ⚠️ **Piège : l'absence déguisée.** Une valeur « manquante » n'est pas toujours vide. Dans un autre fichier de la boutique (le tableur des stocks), l'absence s'écrit « ND », « — » ou « rupture » ; dans un formulaire, on trouve « 0000000000 » ou « inconnu ». Ces valeurs comptent comme **présentes** pour un indicateur naïf, alors qu'elles sont absentes pour l'usage. Avant de mesurer la complétude, il faut lister les valeurs « bidon » de chaque colonne (le chapitre 1 de ce volume en traite le nettoyage).
+> ⚠️ **Piège : l'absence déguisée.** Une valeur « manquante » n'est pas toujours vide. Dans un autre fichier de la boutique (le tableur des stocks), l'absence s'écrit « ND » ou « — », et un produit épuisé est noté « rupture » au lieu de 0 ; dans un formulaire, on trouve « 0000000000 » ou « inconnu ». Ces valeurs comptent comme **présentes** pour un indicateur naïf, alors qu'elles ne sont pas utilisables telles quelles. Avant de mesurer la complétude, il faut lister les valeurs « bidon » de chaque colonne (le chapitre 1 de ce volume en traite le nettoyage).
 
 Les manquants ne sont pas tous équivalents pour l'analyse : tout dépend de **pourquoi** ils manquent (au hasard, selon une autre variable, ou à cause de la valeur elle-même) ; la section 1.1 de ce volume en donne la typologie. Ici, nous mesurons seulement leur **ampleur**.
 
@@ -101,7 +101,7 @@ Le test trouve {{n_redondantes}} lignes redondantes, soit {{pct_redondantes}} % 
 
 La **cohérence** demande que les données ne se contredisent pas. On la regarde à trois niveaux.
 
-- **Entre colonnes d'une même ligne.** Un client ne peut pas s'être inscrit avant sa naissance, ni à six ans ; un code postal appartient à une ville ; la quantité multipliée par le prix donne (au plus) le montant.
+- **Entre colonnes d'une même ligne.** Un client ne peut pas s'être inscrit avant sa naissance, ni à six ans ; un code postal appartient à une ville ; le montant ne peut pas dépasser la quantité multipliée par le prix.
 - **Entre lignes d'une même table.** Deux lignes qui décrivent le même client ne doivent pas lui donner deux dates de naissance.
 - **Entre sources.** Le total que la caisse imprime en bas de son fichier doit égaler la somme de ses lignes ; l'export du site doit retrouver, commande par commande, ce que la base enregistre. Cette cohérence-là est celle de la **réconciliation** (3.3).
 
@@ -119,11 +119,14 @@ num("n_avant16", int((age_insc < 16).sum())); num("n_naiss_illisible", int(naiss
 impos = vcrm["defauts"].str.contains("naissance_impossible").sum()
 num("n_naiss_impossible", int(impos))
 ame = vcrm[vcrm["defauts"].str.contains("naissance_format_americain")]["id_crm"]
-nam = O.parse_naissance(crm[crm["id_crm"].astype(int).isin(ame)]["date_naissance"])
+brut_ame = crm[crm["id_crm"].astype(int).isin(ame)]["date_naissance"]
+nam = O.parse_naissance(brut_ame)
 num("n_americain", int(len(ame))); num("n_americain_illisible", int(nam.isna().sum())); num("n_americain_silencieux", int(nam.notna().sum()))
+meme = brut_ame.str[:2] == brut_ame.str[3:5]
+num("n_americain_meme", int(meme.sum())); num("n_americain_faux", int((nam.notna() & ~meme).sum())); num("n_impossible_illisible", int(naiss.isna().sum() - nam.isna().sum()))
 ```
 
-Deux observations. Premièrement, {{n_naiss_illisible}} dates de naissance ({{pct_naiss_illisible}} %) ne se lisent pas du tout : {{n_naiss_impossible}} sont impossibles (le 31 février, l'année 2030…), les autres viennent d'une saisie à l'américaine (`mois/jour/année`) dont le « mois » dépasse 12 quand on la lit à la française. Deuxièmement, et c'est plus inquiétant, ces mêmes saisies à l'américaine ({{n_americain}} lignes) donnent dans {{n_americain_silencieux}} cas une date **parfaitement lisible mais fausse** (le 3 avril devenu le 4 mars) : le contrôle de cohérence ne les voit pas. Un contrôle n'attrape que ce qu'il sait voir. Le contrôle d'âge signale aussi {{n_avant16}} clients « inscrits avant 16 ans » : sans enquête, on ne sait pas si c'est la date de naissance ou la date d'inscription qui est fausse, et l'on **signale** la ligne au lieu de la corriger.
+Deux observations. Premièrement, {{n_naiss_illisible}} dates de naissance ({{pct_naiss_illisible}} %) ne se lisent pas du tout : {{n_impossible_illisible}} n'existent pas au calendrier (le 31 février, le mois 13…), les {{n_americain_illisible}} autres viennent d'une saisie à l'américaine (`mois/jour/année`) dont le « mois » dépasse 12 quand on la lit à la française. Deuxièmement, et c'est plus inquiétant, ces saisies à l'américaine sont {{n_americain:,d}} en tout, et les {{n_americain_silencieux}} restantes donnent une date **parfaitement lisible** : elle est juste dans les {{n_americain_meme}} cas où le jour et le mois portent le même numéro, et **fausse** dans les {{n_americain_faux}} autres (le 4 mars devenu le 3 avril). Le contrôle de cohérence n'en voit presque aucune. Un contrôle n'attrape que ce qu'il sait voir. Le contrôle d'âge signale aussi {{n_avant16}} clients « inscrits avant 16 ans » : sans enquête, on ne sait pas si c'est la date de naissance ou la date d'inscription qui est fausse, et l'on **signale** la ligne au lieu de la corriger.
 
 > ⚠️ **Piège : lire sans deviner.** Quand le format d'une date est ambigu, ne choisissez pas silencieusement : comptez les lignes ambiguës, signalez-les, et demandez à la source quel format elle emploie. Convertir 1 051 dates « au pif » vous donne un fichier qui a l'air propre et qui ment.
 
@@ -151,7 +154,7 @@ plaus = (mont["montant"] > 0) & (mont["montant"] <= maxi + 0.01)
 num("pct_mont_plausible", round(100 * plaus.mean(), 1)); num("n_mont_anomalies", int((mont["anomalie"].notna()).sum()))
 ```
 
-Seules {{pct_site_exact}} % des commandes sont exactes. En séparant l'export en deux périodes, la réponse devient limpide : {{pct_site_exact_avant}} % d'exactitude **avant** le 15 septembre, {{pct_site_exact_apres}} % **après**. Ce n'est pas une panne progressive : c'est un événement ponctuel (la plateforme a changé l'unité de ses montants, qui sont devenus des centimes), que 3.2.5 et 3.3.3 sauront détecter et expliquer.
+Seules {{pct_site_exact}} % des commandes sont exactes. En séparant l'export en deux périodes, la réponse devient limpide : {{pct_site_exact_avant}} % d'exactitude **avant** le 15 septembre, {{pct_site_exact_apres}} % **à partir de ce jour**. Ce n'est pas une panne progressive : c'est un événement ponctuel (la plateforme a changé l'unité de ses montants, qui sont devenus des centimes), que 3.2.5 et 3.3.3 sauront détecter et expliquer.
 
 L'exactitude se mesure aussi sans référence externe, par des **bornes de plausibilité**. Pour les 6 000 lignes de commande saisies à la main, un montant doit être strictement positif et ne pas dépasser la quantité multipliée par le prix : {{pct_mont_plausible}} % des lignes respectent cette règle, et les {{n_mont_anomalies}} autres sont les erreurs de saisie injectées dans le fichier (décimale décalée, signe inversé, zéro, valeur 9999). Cette règle de **plausibilité** ne prouve pas l'exactitude d'une valeur, mais elle prouve l'**inexactitude** de celles qui l'enfreignent.
 
@@ -221,11 +224,11 @@ fig.savefig("figures/ch03-tableau-bord.png", dpi=200, bbox_inches="tight"); plt.
 
 La première ligne de code calcule les indicateurs, la deuxième moyenne ceux qui sont des pourcentages (l'actualité est un retard en jours, qu'on lit à part) ; le tableau suivant donne le score de chaque dimension pour chaque source.
 
-![Tableau de bord de qualité des trois sources de la boutique : score par dimension (pourcentage de conformité, retard en jours pour l'actualité), coloré selon des seuils d'exemple (vert à partir de 98 %, orange de 90 à 98 %, rouge en dessous). « n.d. » : dimension non mesurable avec les données dont nous disposons.](figures/ch03-tableau-bord.png)
+![Tableau de bord de qualité des trois sources de la boutique : score par dimension (pourcentage de conformité, retard en jours pour l'actualité), coloré selon des seuils d'exemple (vert à partir de 98 %, orange de 90 à 98 %, rouge en dessous ; pour l'actualité, vert jusqu'à 7 jours). « n.d. » : dimension non mesurée avec les données dont nous disposons.](figures/ch03-tableau-bord.png)
 
-Les seuils (98 % et 90 %) sont des **conventions d'exemple** : ils doivent être fixés avec ceux qui utilisent les données, pour chaque usage. Le tableau compte {{n_rouge}} cases rouges, {{n_orange}} orange et {{n_vert}} vertes. Trois lectures :
+Les seuils (98 % et 90 %) sont des **conventions d'exemple** : ils doivent être fixés avec ceux qui utilisent les données, pour chaque usage. Actualité mise à part, le tableau compte {{n_rouge}} cases rouges, {{n_orange}} orange et {{n_vert}} vertes. Trois lectures :
 
-- le **CRM** est rouge ou orange sur l'unicité ({{sc_CRM_Unicite}} %) et sur la validité ({{sc_CRM_Validite}} %), et la complétude moyenne ({{sc_CRM_Completude}} %) est tirée vers le bas par le consentement ;
+- le **CRM** est orange sur l'unicité ({{sc_CRM_Unicite}} %), la validité ({{sc_CRM_Validite}} %) et la cohérence ({{sc_CRM_Coherence}} %), et sa complétude moyenne ({{sc_CRM_Completude}} %, en rouge) est tirée vers le bas par le consentement ;
 - le **site** a une exactitude de {{sc_Site_Exactitude}} % : c'est le changement d'unité du 15 septembre ;
 - la **caisse** est exacte ligne à ligne ({{sc_Caisse_Exactitude}} % des lignes se retrouvent dans la base) mais peu **cohérente** ({{sc_Caisse_Coherence}} % en moyenne) : ses fichiers n'ont pas tous le même format et aucun de ses totaux de contrôle n'est respecté.
 
@@ -251,7 +254,7 @@ num("n_copies_flaggees", int(dupl.sum())); num("n_copies_vraies", int(vc["est_do
 
 **Troisième piège : cent pour cent ne prouve rien.** Une colonne « téléphone » remplie à 100 % de `0000000000` est complète et valide. Une moyenne de scores peut aussi cacher un désastre : un tableau de bord à 97 % de conformité moyenne peut contenir une colonne vitale à 60 %. On regarde les **indicateurs**, pas seulement leur moyenne.
 
-**Quatrième piège : mesurer ce qui est facile.** On mesure volontiers la complétude et la validité, qui ne demandent aucune référence, et l'on néglige l'exactitude, qui en demande une. Or les erreurs les plus coûteuses sont des erreurs d'exactitude (une unité qui change, un montant décalé) que ni la complétude ni la validité ne voient.
+**Quatrième piège : mesurer ce qui est facile.** On mesure volontiers la complétude et la validité, qui ne demandent aucune référence, et l'on néglige l'exactitude, qui en demande une. Or les erreurs les plus coûteuses sont souvent des erreurs d'exactitude (une unité qui change, un montant décalé) que ni la complétude ni la validité ne voient.
 
 > ✅ **À retenir de la section 3.1.**
 > - Une donnée est de qualité **pour un usage** ; on mesure des **dimensions** : complétude, validité, unicité, cohérence, exactitude, actualité.

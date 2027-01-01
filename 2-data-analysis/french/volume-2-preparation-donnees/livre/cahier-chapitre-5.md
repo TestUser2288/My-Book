@@ -26,7 +26,7 @@ print(len(crm), "lignes de CRM |", len(x), "clients |", len(cmd), "commandes")
 
 **Objectif.** Classer chaque colonne du CRM, puis lire le consentement comme le ferait une campagne prudente.
 
-**Étape 1 — Un classement à écrire.** Complétez le dictionnaire suivant (famille et conduite), puis comptez les colonnes de chaque famille.
+**Étape 1 — Un classement à écrire.** Faites votre propre classement (famille et conduite), comparez-le au dictionnaire suivant, puis comptez les colonnes de chaque famille.
 
 ```python
 classement = {"id_crm": ("identifiant interne", "pseudonyme"), "prenom": ("direct", "retirer"), "nom": ("direct", "retirer"),
@@ -47,7 +47,7 @@ technique              1
 colonnes du CRM non classées : []
 ```
 
-**À vous.** Quelle colonne de `crm_clients.csv` ne figure pas dans votre classement ? Pourquoi est-elle utile à l'analyste mais sans risque ?
+**À vous.** Votre classement oublie-t-il une colonne de `crm_clients.csv` ? Quelle colonne est utile à l'analyste tout en ne présentant presque aucun risque ?
 
 **Étape 2 — Lire le consentement.** On normalise en trois états : accord (`oui`, `Oui`, `OUI`, `O`, `1`, `TRUE`), refus explicite (`non`) et **absence d'information** (vide).
 
@@ -126,9 +126,9 @@ retrouvés après hachage à clé : 0
 
 ### Application 5.3 — Le coût du bruit et de la synthèse (section 5.2.4 du livre)
 
-**Objectif.** Mesurer ce que coûtent trois protections du revenu : le bruit, l'arrondi, la synthèse.
+**Objectif.** Mesurer ce que coûtent des protections du revenu : le bruit, puis la synthèse.
 
-**Étape 1 — Le bruit.** Ajoutez un bruit gaussien d'écart-type 2 000, 5 000, puis 10 000 € au revenu et suivez la corrélation avec l'âge et l'écart-type.
+**Étape 1 — Le bruit.** Ajoutez un bruit gaussien d'écart-type 2 000, 5 000, puis 10 000 \$ au revenu et suivez la corrélation avec l'âge et l'écart-type.
 
 ```python
 rng = np.random.default_rng(1)
@@ -235,21 +235,21 @@ print("commandes :", len(cb), "| uniques (date, montant exact) :", uniq(["date_c
 commandes : 5442 | uniques (date, montant exact) : 96.6 % | (montant seul) : 17.9 %
 ```
 
-**Étape 2 — Les parades.** Retirez la date exacte (on garde la semaine), arrondissez le montant à 10 €, ou les deux.
+**Étape 2 — Les parades.** Retirez la date exacte (on garde la semaine), arrondissez le montant à 10 \$, ou les deux.
 
 ```python
 cb["semaine"] = pd.to_datetime(cb["date_commande"]).dt.strftime("%G-S%V")
 cb["total_10"] = (cb["total"] / 10).round() * 10
 for nom, cols in {"date + montant exact": ["date_commande", "total"], "semaine + montant exact": ["semaine", "total"],
-                  "date + montant à 10 €": ["date_commande", "total_10"], "semaine + montant à 10 €": ["semaine", "total_10"]}.items():
+                  "date + montant à 10 $": ["date_commande", "total_10"], "semaine + montant à 10 $": ["semaine", "total_10"]}.items():
     print(f"{nom:28s} uniques : {uniq(cols)} %")
 ```
 <!--sortie-->
 ```text
 date + montant exact         uniques : 96.6 %
 semaine + montant exact      uniques : 82.5 %
-date + montant à 10 €        uniques : 50.4 %
-semaine + montant à 10 €     uniques : 7.8 %
+date + montant à 10 $        uniques : 50.4 %
+semaine + montant à 10 $     uniques : 7.8 %
 ```
 
 **À vous.** Quelle parade fait le plus baisser l'unicité ? La date retirée, ou le montant arrondi ? À partir de quel niveau d'unicité accepteriez-vous d'envoyer le fichier, et que feriez-vous des commandes encore uniques ?
@@ -298,7 +298,7 @@ cellules : 28 | erreur absolue moyenne : 0.71 | cellules à vrai comptage nul : 
 
 **Objectif.** Fabriquer le fichier d'envoi, appliquer la règle des petits effectifs sur un tableau et passer la liste de contrôle automatique.
 
-**Étape 1 — Le fichier d'envoi pour deux valeurs de k.**
+**Étape 1 — Le fichier d'envoi pour trois valeurs de k.**
 
 ```python
 cle = b"cle-du-projet-prestataire"
@@ -344,7 +344,7 @@ Classez en identifiant direct, quasi-identifiant ou donnée sensible (et dites p
 
 ### Exercice 5.2 ⭐ — Un consentement contradictoire (section 5.1.4 du livre)
 
-Un client a trois lignes dans le CRM : `oui`, `` (vide) et `non`. Quelle règle de lecture retenez-vous pour une campagne ? Et pour une statistique sur la part de clients qui acceptent ? Justifiez.
+Un client a trois lignes dans le CRM : `oui`, une valeur vide et `non`. Quelle règle de lecture retenez-vous pour une campagne ? Et pour une statistique sur la part de clients qui acceptent ? Justifiez.
 
 ### Exercice 5.3 ⭐⭐ — Combien de lignes manque-t-on ? (section 5.1.5 du livre)
 
@@ -356,7 +356,7 @@ Un numéro de téléphone compte 10 chiffres. Combien de numéros doit-on essaye
 
 ### Exercice 5.5 ⭐⭐ — Un sel par ligne (section 5.2.3 du livre)
 
-On pseudonymise les e-mails du CRM et du site avec un hachage où **chaque ligne reçoit un sel aléatoire différent** (sel stocké dans le fichier). Peut-on encore relier le CRM et le site par ces empreintes ? Vérifiez par le calcul et expliquez la différence avec le hachage à clé.
+On pseudonymise les e-mails du CRM et du site avec un hachage où **chaque ligne reçoit un sel aléatoire différent** (un sel est un texte ajouté avant le hachage, ici stocké dans le fichier). Peut-on encore relier le CRM et le site par ces empreintes ? Vérifiez par le calcul et expliquez la différence avec le hachage à clé.
 
 ### Exercice 5.6 ⭐⭐ — Rééchantillonner des lignes n'est pas anonymiser (section 5.2.4 du livre)
 
@@ -370,7 +370,7 @@ Voici dix clients (région, tranche, carte) : (R1, 1980-89, oui), (R1, 1980-89, 
 
 Pour des tranches de 5, 10, 15, 20 ans (régions de 5 villes, canal et carte conservés), calculez la part des lignes à supprimer pour k = 5, puis la corrélation âge-revenu obtenue avec le milieu de la tranche. Quelle largeur choisissez-vous, et pourquoi ?
 
-### Exercice 5.9 ⭐⭐⭐ — Rendre un fichier de commandes inattaquable (section 5.3.5 du livre)
+### Exercice 5.9 ⭐⭐⭐ — Rendre un fichier de commandes plus difficile à attaquer (section 5.3.5 du livre)
 
 On veut publier les commandes du site en 2025 (pseudonyme, date, montant, mode de livraison). Cherchez une combinaison de transformations (date → mois, montant → arrondi, suppression du mode de livraison…) pour que **moins de 5 %** des commandes soient uniques sur (date ou mois, montant ou arrondi, mode de livraison). Quel est le prix de cette protection pour une analyse du panier moyen par mois ?
 
@@ -438,7 +438,7 @@ plus de 100 000 hachages par seconde : True | temps estimé pour 10^10 numéros 
 import hashlib
 site = pd.read_csv(os.path.join(O.D, "site_commandes.csv"))
 nm = lambda s: s.dropna().str.strip().str.lower()
-avec_sel = lambda source, i, e: hashlib.sha256(f"{source}-sel{i}-{e}".encode()).hexdigest()           # un sel différent par ligne
+avec_sel = lambda source, i, e: hashlib.sha256(f"{source}-sel{i}-{e}".encode()).hexdigest()           # un sel par ligne (simplifié : un vrai sel est aléatoire)
 crm_sel = {avec_sel("crm", i, e) for i, e in enumerate(nm(crm["email"]))}
 site_sel = {avec_sel("site", i, e) for i, e in enumerate(nm(site["customer_email"]))}
 cle_unique = lambda s: {O.hmac256(e, b"cle") for e in nm(s)}
@@ -449,7 +449,7 @@ print("empreintes communes avec un sel par ligne :", len(crm_sel & site_sel), "|
 empreintes communes avec un sel par ligne : 0 | avec une clé unique : 2845
 ```
 
-Avec un sel **différent pour chaque ligne**, deux lignes qui portent la même adresse reçoivent des empreintes différentes : plus aucun rapprochement n'est possible. C'est parfois **voulu** (interdire de relier les fichiers d'un prestataire) mais cela détruit l'utilité du lien. Le hachage à **clé unique** conserve le lien (même adresse, même empreinte) tout en interdisant l'attaque par dictionnaire à qui n'a pas la clé.
+Avec un sel **différent pour chaque ligne**, deux lignes qui portent la même adresse reçoivent des empreintes différentes : plus aucun rapprochement n'est possible. C'est parfois **voulu** (interdire de relier les fichiers d'un prestataire) mais cela détruit l'utilité du lien. Et cela ne remplace pas la clé : comme le sel est dans le fichier, un attaquant peut refaire l'attaque par dictionnaire ligne par ligne ; c'est plus long, pas impossible. Le hachage à **clé unique** conserve le lien (même adresse, même empreinte) tout en interdisant l'attaque par dictionnaire à qui n'a pas la clé.
 
 ### Corrigé 5.6
 
@@ -505,7 +505,7 @@ print(pd.DataFrame(rows, columns=["largeur (ans)", "lignes < 5", "% à supprimer
             20          25            0.4                       0.337
 ```
 
-Plus la tranche est large, moins il faut supprimer de lignes (2,9 %, 1,3 %, 0,9 % puis 0,4 % pour 5, 10, 15 et 20 ans), et plus la corrélation s'affaiblit (0,360, 0,354, 0,340 puis 0,337). Le choix est un **compromis** : la tranche de 10 ans supprime peu de lignes tout en gardant presque toute la corrélation ; la tranche de 5 ans impose de supprimer plus de deux fois plus de clients ; au-delà de 15 ans la perte d'information devient visible sans gain de protection important. Le chiffre définitif dépend de la question que le prestataire se pose.
+Plus la tranche est large, moins il faut supprimer de lignes (2,9 %, 1,3 %, 0,9 % puis 0,4 % pour 5, 10, 15 et 20 ans), et plus la corrélation s'affaiblit (0,360, 0,354, 0,340 puis 0,337). Le choix est un **compromis** : la tranche de 10 ans supprime peu de lignes tout en gardant presque toute la corrélation ; la tranche de 5 ans impose de supprimer plus de deux fois plus de clients ; à partir de 15 ans la perte d'information devient visible sans gain de protection important. Le chiffre définitif dépend de la question que le prestataire se pose. (On trouve ici 76 lignes, et non 79 comme dans le livre, parce que les tranches commencent en 1980 ou 1990 et non en 1985 ou 1995.)
 
 ### Corrigé 5.9
 
@@ -537,19 +537,19 @@ mois          t0             71.3  54.3
               t50             1.0   0.3
 ```
 
-Avec la **date et le montant exact**, presque toutes les commandes sont uniques (98,4 % avec le mode de livraison) ; passer au **mois** et arrondir le montant à 20 € ou 50 € fait tomber l'unicité à 2,4 % et 1,0 % (avec le mode de livraison), alors que l'arrondi à 5 € ne suffit pas (9,5 %). Le prix pour l'analyse du panier moyen par mois se mesure en comparant les moyennes mensuelles exactes et arrondies.
+Avec la **date et le montant exact** (`t0`), presque toutes les commandes sont uniques (98,4 % avec le mode de livraison) ; passer au **mois** et arrondir le montant à 20 \$ ou 50 \$ fait tomber l'unicité à 2,4 % et 1,0 % (avec le mode de livraison), alors que l'arrondi à 5 \$ ne suffit pas (9,5 %), sauf si l'on retire aussi le mode de livraison (3,0 %). Le prix pour l'analyse du panier moyen par mois se mesure en comparant les moyennes mensuelles exactes et arrondies.
 
 ```python
 exact = cs.groupby("mois")["total"].mean()
 arrondi = cs.groupby("mois")["t20"].mean()
-print("écart maximal entre moyennes mensuelles exactes et arrondies à 20 € :", round(float((exact - arrondi).abs().max()), 2), "€ | panier moyen annuel :", round(float(cs["total"].mean()), 2), "€")
+print("écart maximal entre moyennes mensuelles exactes et arrondies à 20 $ :", round(float((exact - arrondi).abs().max()), 2), "$ | panier moyen annuel :", round(float(cs["total"].mean()), 2), "$")
 ```
 <!--sortie-->
 ```text
-écart maximal entre moyennes mensuelles exactes et arrondies à 20 € : 0.38 € | panier moyen annuel : 101.63 €
+écart maximal entre moyennes mensuelles exactes et arrondies à 20 $ : 0.38 $ | panier moyen annuel : 101.63 $
 ```
 
-L'arrondi se compense en moyenne : le panier moyen par mois est quasiment inchangé (au plus 0,38 € d'écart pour un panier moyen annuel de 101,63 €). Ce qu'on perd, c'est toute analyse **individuelle** (une commande précise, l'effet d'une promotion un jour donné).
+L'arrondi se compense en moyenne : le panier moyen par mois est quasiment inchangé (au plus 0,38 \$ d'écart pour un panier moyen annuel de 101,63 \$). Ce qu'on perd, c'est toute analyse **individuelle** (une commande précise, l'effet d'une promotion un jour donné).
 
 ### Corrigé 5.10
 
@@ -566,7 +566,7 @@ print("groupes :", len(div), "| à moins de 3 valeurs distinctes :", int((div < 
 groupes : 136 | à moins de 3 valeurs distinctes : 10 | taille médiane de ces groupes : 7 | taille médiane des autres : 26
 ```
 
-Dix groupes sur 136 ont moins de 3 valeurs distinctes, et ce sont **les plus petits** (taille médiane 7, contre 26 pour les autres) : cinq ou six personnes ont rarement cinq niveaux de satisfaction différents. Pour les réparer : **fusionner** ces groupes avec un groupe voisin (tranche élargie, canaux regroupés), ce qui augmente k et la diversité ; **généraliser** la valeur sensible (trois classes plutôt que cinq) ; ou **retirer** la colonne sensible si elle n'est pas nécessaire à l'analyse.
+Dix groupes sur 136 ont moins de 3 valeurs distinctes, et ils sont **parmi les plus petits** (taille médiane 7, contre 26 pour les autres) : une poignée de personnes a rarement cinq niveaux de satisfaction différents. Pour les réparer : **fusionner** ces groupes avec un groupe voisin (tranche élargie, canaux regroupés), ce qui augmente k et la diversité ; **généraliser** la valeur sensible (trois classes plutôt que cinq) ; ou **retirer** la colonne sensible si elle n'est pas nécessaire à l'analyse.
 
 ### Corrigé 5.11
 
@@ -590,7 +590,7 @@ for k in range(0, 7):
 suppressions complémentaires minimales : 3 | exemple : [(0, 0), (1, 1), (2, 1)] | ensemble masqué : [(0, 0), (0, 2), (1, 0), (1, 1), (2, 1), (2, 2)]
 ```
 
-Il faut masquer **trois cellules de plus**, soit six cellules en tout (par exemple (A, colonne 1), (B, colonne 2) et (C, colonne 2), ce qui masque deux cellules par ligne) : avec deux cellules masquées dans chaque ligne et chaque colonne, les totaux ne donnent plus que la **somme** des cellules masquées, jamais leur valeur. Une alternative plus simple est de **fusionner** des colonnes jusqu'à ce que toutes les cellules dépassent le seuil.
+Il faut masquer **trois cellules de plus**, soit six cellules en tout (par exemple (A, colonne 1), (B, colonne 2) et (C, colonne 2), ce qui masque deux cellules par ligne ; Python numérote lignes et colonnes à partir de 0) : avec deux cellules masquées dans chaque ligne et chaque colonne, les totaux ne donnent plus que la **somme** des cellules masquées, jamais leur valeur exacte. Une alternative plus simple est de **fusionner** des colonnes jusqu'à ce que toutes les cellules dépassent le seuil.
 
 ### Corrigé 5.12
 
@@ -611,22 +611,22 @@ lignes envoyées : 5921 sur 6000 | retirées : 79 | k = 5 | lignes uniques : 0 |
 
 Voici la note, que les chiffres ci-dessus permettent de remplir.
 
-> **Note de transmission.** *Finalité* : étudier la relation entre l'âge, le revenu, le canal et la satisfaction (étude commandée par la gérante, sans contact avec les clients). *Colonnes transmises* : pseudonyme, région, tranche de dix ans, canal d'acquisition, carte de fidélité, revenu arrondi au millier, satisfaction moyenne. *Colonnes retirées* : identifiant interne, ville, année de naissance exacte, revenu exact, dépense, âge exact. *Transformations* : pseudonyme à clé (HMAC-SHA-256), généralisation (ville → région, année → tranche), arrondi du revenu, suppression des groupes de moins de 5 personnes. *Valeur de k* : 5 pour les quatre quasi-identifiants ; aucune ligne unique ; 79 lignes retirées sur 6 000. *Contrôle automatique* : aucune colonne suspecte, k = 5 (voir ci-dessus). *Destinataire et canal* : le prestataire, par un espace de partage sécurisé à accès nominatif. *Conservation* : destruction du fichier à la fin de l'étude, au plus tard six mois après l'envoi, attestée par écrit. *Clé* : conservée par la gérante dans un coffre de mots de passe, hors du dossier d'envoi ; le prestataire ne la reçoit pas. *Limites* : le fichier est pseudonymisé, pas anonymisé ; l'inférence sur les valeurs de satisfaction n'est pas éliminée (section 5.3.6).
+> **Note de transmission.** *Finalité* : étudier la relation entre l'âge, la région, le canal, la carte de fidélité, le revenu et la satisfaction (étude commandée par la gérante, sans contact avec les clients). *Colonnes transmises* : pseudonyme, région, tranche de dix ans, canal d'acquisition, carte de fidélité, revenu arrondi au millier, satisfaction moyenne. *Colonnes retirées* : identifiant interne, ville, année de naissance exacte, revenu exact, dépense, âge exact. *Transformations* : pseudonyme à clé (HMAC-SHA-256), généralisation (ville → région, année → tranche), arrondi du revenu, suppression des groupes de moins de 5 personnes. *Valeur de k* : 5 pour les quatre quasi-identifiants ; aucune ligne unique ; 79 lignes retirées sur 6 000. *Contrôle automatique* : aucune colonne suspecte, k = 5 (voir ci-dessus). *Destinataire et canal* : le prestataire, par un espace de partage sécurisé à accès nominatif. *Conservation* : destruction du fichier à la fin de l'étude, au plus tard six mois après l'envoi, attestée par écrit. *Clé* : conservée par la gérante dans un coffre de mots de passe, hors du dossier d'envoi ; le prestataire ne la reçoit pas. *Limites* : le fichier est pseudonymisé, pas anonymisé ; l'inférence sur les valeurs de satisfaction n'est pas éliminée (section 5.3.6).
 
 ## Pistes des applications
 
 Les pistes ci-dessous donnent les ordres de grandeur attendus pour les questions « À vous » ; les chiffres exacts sortent du code des applications.
 
-**Application 5.1.** Le classement compte 4 identifiants directs, 4 quasi-identifiants et une colonne de chacune des trois autres familles ; aucune colonne n'est oubliée. Le consentement est absent pour 30,9 % des lignes réelles : 31,0 % pour la caisse, 31,7 % pour les imports, 30,5 % pour le site : l'écart est faible et dans ce jeu le vide est simulé indépendamment de la source. Dans une situation réelle, une source dont le vide est nettement supérieur désignerait un formulaire ou un import à corriger en amont. Le `non` n'apparaît que sur les lignes de test (volontairement écartées ici).
+**Application 5.1.** Le classement compte 4 identifiants directs, 4 quasi-identifiants et une colonne de chacune des trois autres familles ; aucune colonne n'est oubliée. La colonne `source_saisie` ne dit presque rien de la personne, mais aide à trouver l'origine des défauts. Le consentement est absent pour 30,9 % des lignes réelles : 31,0 % pour la caisse, 31,7 % pour les imports, 30,5 % pour le site : l'écart est faible et dans ce jeu le vide est simulé indépendamment de la source. Dans une situation réelle, une source dont le vide est nettement supérieur désignerait un formulaire ou un import à corriger en amont. Le `non` n'apparaît que sur les lignes de test (volontairement écartées ici).
 
 **Application 5.2.** Le dictionnaire riche contient 1 798 500 empreintes (17 985 adresses sans numéro, plus 99 variantes numérotées de chacune) : il retrouve **les 6 000 adresses**, contre 5 142 (85,7 %) avec le dictionnaire simple, et aucune après hachage à clé. Si l'attaquant connaissait la clé, le hachage à clé n'offrirait pas plus de protection que le hachage nu : la clé **est** le secret.
 
-**Application 5.3.** Le bruit de 2 000 € ramène la corrélation de 0,360 à 0,355 ; celui de 10 000 € à 0,250 (et l'écart-type passe de 11 212 à 15 049 €). La synthèse normale reproduit la corrélation (0,362) mais pas la **forme** : le revenu réel est asymétrique (queue vers les hauts revenus) alors que la loi normale est symétrique ; elle produit même 41 revenus négatifs.
+**Application 5.3.** Le bruit de 2 000 \$ ramène la corrélation de 0,360 à 0,355 ; celui de 10 000 \$ à 0,250 (et l'écart-type passe de 11 212 à 15 049 \$). La synthèse normale reproduit la corrélation (0,362) mais pas la **forme** : le revenu réel est asymétrique (asymétrie de 1,17, queue vers les hauts revenus) alors que la loi normale est symétrique (−0,02 pour le revenu synthétique) ; elle produit même 41 revenus négatifs.
 
 **Application 5.4.** La paire (ville, année de naissance) isole le plus de clients (203 uniques, 1 293 clients dans un groupe de moins de 5). Les recettes aux tranches larges et aux grandes régions suppriment le moins de lignes (0,1 % pour 20 ans et régions de 10 villes) mais perdent le plus de résolution ; si l'on s'intéresse à l'effet de l'âge, on préfère une **tranche étroite** et une **région large** (tranche de 5 ans, régions de 10 villes : 1,1 % de lignes à supprimer ; l'âge est conservé, la géographie sacrifiée).
 
-**Application 5.5.** Sur les 5 442 commandes de la boutique, la date et le montant exact en désignent 96,6 % de façon unique. L'arrondi du montant à 10 € fait davantage baisser l'unicité (50,4 %) que le passage de la date à la semaine (82,5 %) ; combiner les deux est le plus efficace (7,8 %). Les commandes qui restent uniques après transformation se **suppriment** du fichier ou se **regroupent** dans une catégorie « autres ».
+**Application 5.5.** Sur les 5 442 commandes de la boutique, la date et le montant exact en désignent 96,6 % de façon unique. L'arrondi du montant à 10 \$ fait davantage baisser l'unicité (50,4 %) que le passage de la date à la semaine (82,5 %) ; combiner les deux est le plus efficace (7,8 %). Les commandes qui restent uniques après transformation se **suppriment** du fichier ou se **regroupent** dans une catégorie « autres ». Il n'existe pas de niveau d'unicité acceptable dans l'absolu : il dépend du destinataire et de la sensibilité des données, et le seuil retenu s'écrit.
 
 **Application 5.6.** La part de clients très insatisfaits est de 4,1 % ; 52 groupes sur 136 n'en comptent aucun, et le groupe le plus exposé en compte 28,6 % (2 sur 7). Avec ε = 1, l'erreur absolue moyenne des 28 comptages publiés est de 0,71 ; 5 cellules ont un vrai comptage nul et une est publiée avec une valeur positive : pour des cellules dont le vrai comptage vaut 0, 1 ou 2, c'est une erreur du même ordre que le comptage lui-même, ce qui illustre la règle « les petits groupes se masquent, ils ne se bruitent pas ».
 
-**Application 5.7.** Plus k est élevé, plus on retire de lignes : 40 pour k = 3, 79 pour k = 5, 262 pour k = 10. Le tableau masqué avec le seuil de 10 comporte 4 cellules `<10` : trois dans la ligne « 1935-1944 » et une (Réseaux, 1945-1954). Si l'on publie aussi les totaux de ligne et de colonne, tout se retrouve : la cellule (1945-1954, Réseaux) se déduit du total de sa ligne, puis la cellule (1935-1944, Réseaux) du total de sa colonne, et les deux autres cellules de la ligne « 1935-1944 » des totaux de leurs colonnes. Il faut donc une suppression complémentaire, ou fusionner les trois premières tranches.
+**Application 5.7.** Plus k est élevé, plus on retire de lignes : 40 pour k = 3, 79 pour k = 5, 262 pour k = 10. Le tableau masqué avec le seuil de 10 comporte 4 cellules `<10` : trois dans la ligne « 1935-1944 » et une (Réseaux, 1945-1954). Avec les seuls totaux de ligne, une seule cellule se retrouve : (1945-1954, Réseaux). Si l'on publie aussi les totaux de colonne, tout se retrouve : la cellule (1945-1954, Réseaux) se déduit du total de sa ligne, puis la cellule (1935-1944, Réseaux) du total de sa colonne, et les deux autres cellules de la ligne « 1935-1944 » des totaux de leurs colonnes. Il faut donc une suppression complémentaire, ou fusionner les trois premières tranches.

@@ -89,7 +89,7 @@ figure : ch04-lignage-colonnes.png
 
 ### 4.3.4 Prouver qu'une entrée n'a pas changé : les empreintes
 
-Le lignage dit **quel fichier** alimente un chiffre. Il ne dit pas si ce fichier est **le même** que celui de l'an dernier. Quelqu'un a pu le remplacer, le corriger, le ré-exporter. Pour le **prouver**, on calcule une **empreinte** : une chaîne de caractères, de longueur fixe, calculée à partir de **tout le contenu** du fichier par une fonction de hachage (ici SHA-256). Propriété essentielle : le même contenu donne **toujours** la même empreinte ; un contenu qui diffère, même d'un seul caractère, en donne une **tout autre**.
+Le lignage dit **quel fichier** alimente un chiffre. Il ne dit pas si ce fichier est **le même** que celui de l'an dernier. Quelqu'un a pu le remplacer, le corriger, le ré-exporter. Pour le **prouver**, on calcule une **empreinte** : une chaîne de caractères, de longueur fixe, calculée à partir de **tout le contenu** du fichier par une fonction de hachage (ici SHA-256). Propriété essentielle : le même contenu donne **toujours** la même empreinte ; un contenu qui diffère, même d'un seul caractère, en donne en pratique une **tout autre**.
 
 ```python
 for nom in ["commandes.csv", "lignes_commande.csv", "clients.csv"]:
@@ -108,9 +108,9 @@ clients.csv            7c3ef5cbc42f6e5f
 copie modifiée         92fe621230c2173d
 ```
 
-Un fichier de 36 395 commandes dont **un seul mot** a changé a une empreinte entièrement différente. On garde cette empreinte avec la fiche du fichier : le jour où l'on rejoue l'analyse, on recalcule l'empreinte, et l'on sait **sans rien ouvrir** si l'on part du même fichier.
+Un fichier de 36 395 commandes dont **un seul caractère** a changé a une empreinte entièrement différente. On garde cette empreinte avec la fiche du fichier : le jour où l'on rejoue l'analyse, on recalcule l'empreinte, et l'on sait **sans rien ouvrir** si l'on part du même fichier.
 
-> ⚠️ **Piège.** Une empreinte prouve que le fichier est **identique**, pas qu'il est **juste**. Deux fichiers faux de la même façon ont la même empreinte. L'empreinte répond à « est-ce bien le fichier que j'ai documenté ? », jamais à « ce fichier est-il correct ? ». La seconde question relève du dictionnaire et des contrôles de qualité (chapitre 3).
+> ⚠️ **Piège.** Une empreinte prouve que le fichier est **identique**, pas qu'il est **juste**. Un fichier faux, recopié tel quel, garde la même empreinte. L'empreinte répond à « est-ce bien le fichier que j'ai documenté ? », jamais à « ce fichier est-il correct ? ». La seconde question relève du dictionnaire et des contrôles de qualité (chapitre 3).
 
 ### 4.3.5 Le journal d'audit : qui, quand, quoi
 
@@ -126,16 +126,16 @@ print(O.lire_audit(audit).to_string(index=False))
 <!--sortie-->
 ```text
            quand      qui     action              objet    empreinte
-2026-01-05 09:12 analyste  réception crm_clients_v1.csv 84f642145769
-2026-01-05 09:40 analyste  nettoyage  crm_propre_v1.csv e729855c52a1
-2026-01-06 14:05  gérante validation  crm_propre_v1.csv e729855c52a1
+2026-01-05 09:12 analyste  réception crm_clients_v1.csv 90871fef510d
+2026-01-05 09:40 analyste  nettoyage  crm_propre_v1.csv 9b4d38e927d8
+2026-01-06 14:05  gérante validation  crm_propre_v1.csv 9b4d38e927d8
 ```
 
-On lit l'histoire d'un coup d'œil : l'analyste a reçu le CRM brut (empreinte `dc49…`), l'a transformé en un fichier propre (empreinte `a4c0…`), et la gérante a **validé exactement ce fichier-là**, puisque son empreinte est la même. Si, le lendemain, quelqu'un modifie le fichier propre, son empreinte changera et la validation ne portera plus sur le fichier en circulation. Cette phrase simple est ce qu'un audit demande.
+On lit l'histoire d'un coup d'œil : l'analyste a reçu le CRM brut (empreinte `9087…`), l'a transformé en un fichier propre (empreinte `9b4d…`), et la gérante a **validé exactement ce fichier-là**, puisque son empreinte est la même. Si, le lendemain, quelqu'un modifie le fichier propre, son empreinte changera et la validation ne portera plus sur le fichier en circulation. Cette phrase simple est ce qu'un audit demande.
 
 Quatre règles pour un journal d'audit utile : **ajouter seulement** ; consigner **qui, quand, quoi, sur quel objet, avec quelle empreinte** ; noter **les validations** autant que les modifications ; ne jamais y mettre de données personnelles (on y met des **noms de fichiers** et des empreintes, pas leur contenu).
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 4 : applications 4.7, exercice 4.11.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.7, exercice 4.11.
 
 ### 4.3.6 Versionner des données, sans outil lourd
 
@@ -169,7 +169,7 @@ Tout ce que nous venons de faire à la main, des outils le font à l'échelle d'
 - **Les outils de transformation par fichiers SQL** (dbt est le plus connu) déclarent les dépendances entre tables dans les requêtes elles-mêmes, en **déduisent** le graphe de lignage et **publient** un site de documentation. Ils permettent aussi d'écrire les tests (valeurs permises, absence de vide, unicité) à côté de la description de la colonne.
 - **Des standards ouverts de lignage** (OpenLineage, par exemple) décrivent comment un outil de traitement signale « j'ai lu ceci, j'ai produit cela », pour que les graphes de plusieurs outils s'assemblent.
 
-À titre d'exemple de ce qu'on y écrit, voici le dictionnaire d'une colonne avec ses tests, dans la syntaxe de l'un de ces outils (non exécuté ; la syntaxe varie selon l'outil et la version, **à vérifier dans sa documentation**).
+À titre d'exemple de ce qu'on y écrit, voici le dictionnaire d'une colonne avec ses tests, dans la syntaxe de dbt (non exécuté ; c'est la forme des versions 1.10.5 et suivantes : les projets plus anciens écrivent `tests:`, sans le niveau `arguments`, donc **vérifiez la documentation de votre version**).
 
 ```yaml noexec
 version: 2
@@ -179,9 +179,11 @@ models:
     columns:
       - name: canal
         description: Canal de vente
-        tests:
+        data_tests:
           - not_null
-          - accepted_values: {values: [Boutique, Site, Réseaux]}
+          - accepted_values:
+              arguments:
+                values: [Boutique, Site, Réseaux]
 ```
 
 > 🧭 **En pratique.** Un outil de lignage ne vaut que s'il est **tenu à jour** par ceux qui produisent les données. Avant d'en adopter un, commencez par un dictionnaire Python et un manifeste : s'ils restent à jour chez vous pendant six mois, vous saurez ce que vous attendez d'un outil.
@@ -205,7 +207,7 @@ print(res)
 {'empreintes_ok': True, 'valeur': 211433.79, 'lignes': 4911}
 ```
 
-La documentation redonne **211 433,79 \$**, calculé sur les 4 911 lignes de commande du canal Site du 1er octobre au 31 décembre, et confirme que les fichiers lus sont ceux de la livraison documentée (`empreintes_ok`). Un collègue qui lit ce dictionnaire sait **quoi** calculer, **sur quoi**, et **comment vérifier** qu'il part des mêmes fichiers. Les quatre chiffres de l'introduction (211 434, 176 195, 214 993, 166 108) se distinguent désormais par une ligne du dictionnaire : le filtre, le taux de taxe, l'étendue des dates.
+La documentation redonne **211 433,79 \$**, calculé sur les 4 911 lignes de commande du canal Site du 1er octobre au 31 décembre, et confirme que les fichiers lus sont ceux de la livraison documentée (`empreintes_ok`). Un collègue qui lit ce dictionnaire sait **quoi** calculer, **sur quoi**, et **comment vérifier** qu'il part des mêmes fichiers. Les quatre chiffres de l'introduction (211 434, 176 195, 214 993, 166 108) se distinguent désormais par une ligne du dictionnaire : la mesure (TTC ou HT, avant ou après remises) ou le filtre des dates.
 
 Reste à voir ce que fait la fonction quand la documentation et la réalité **divergent** : on modifie l'empreinte attendue du fichier des commandes, comme si quelqu'un avait remplacé le fichier.
 

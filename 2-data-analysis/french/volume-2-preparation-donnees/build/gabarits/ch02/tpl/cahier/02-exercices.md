@@ -35,16 +35,14 @@ x["marge_ht"] = x["ca_ht"] - x["quantite"] * x["cout_achat"]
 x["annee"], x["trimestre"] = x["date_commande"].dt.year, x["date_commande"].dt.quarter
 print(len(lig), "->", len(x), "lignes | TVA fictive :", O.TVA)
 ```
-<!--sortie-->
 
-**Étape 2 : le tableau.** Taux de marge par canal (en lignes) et par trimestre (en colonnes), pour 2025.
+**Étape 2 : le tableau.** Taux de marque (marge / prix de vente hors taxe ; volume I, section 1.5.4) par canal (en lignes) et par trimestre (en colonnes), pour 2025.
 
 ```python
 tab_marge = x[x["annee"] == 2025].groupby(["canal", "trimestre"]).agg(ca_ht=("ca_ht", "sum"), marge=("marge_ht", "sum"))
 tab_marge["taux"] = tab_marge["marge"] / tab_marge["ca_ht"]
 print(tab_marge["taux"].unstack("trimestre").round(3).to_string())
 ```
-<!--sortie-->
 
 **Étape 3 : le contrôle.** La somme des marges des groupes doit retrouver la marge totale de 2025.
 
@@ -52,9 +50,8 @@ print(tab_marge["taux"].unstack("trimestre").round(3).to_string())
 total_2025 = x.loc[x["annee"] == 2025, "marge_ht"].sum()
 print("somme des groupes :", round(tab_marge["marge"].sum(), 2), "| marge totale :", round(total_2025, 2), "| égalité :", bool(np.isclose(tab_marge["marge"].sum(), total_2025)))
 ```
-<!--sortie-->
 
-> **À vous.** Quel couple (canal, trimestre) a le taux de marge le plus bas ? Calculez aussi, pour ce couple, la moyenne **des taux des lignes** : est-elle égale au taux de marge ? Pourquoi ? *(Piste en fin de chapitre.)*
+> **À vous.** Quel couple (canal, trimestre) a le taux de marque le plus bas ? Calculez aussi, pour ce couple, la moyenne **des taux des lignes** : est-elle égale au taux de marque ? Pourquoi ? *(Piste en fin de chapitre.)*
 
 ### Application 2.2 — Délais, clients dormants et fuite d'information (sections 2.1.5 et 2.1.7)
 
@@ -70,7 +67,6 @@ g = paniers.groupby("id_client")["date_commande"]
 paniers["delai_jours"] = (paniers["date_commande"] - g.shift()).dt.days
 print(paniers["delai_jours"].describe().round(1).to_string())
 ```
-<!--sortie-->
 
 **Étape 2 : des classes de clients.** Le délai **moyen** de chaque client, découpé avec des bornes que l'on écrit : moins de 30 jours, 30 à 90, 90 à 180, 180 et plus. Les clients à une seule commande n'ont **pas** de délai : ils restent à part.
 
@@ -80,7 +76,6 @@ classes = pd.cut(moyen, [0, 30, 90, 180, np.inf], right=False, labels=["< 30 j",
 print(classes.value_counts(dropna=False).sort_index().to_string())
 print("clients sans délai (une seule commande) :", int(moyen.isna().sum()))
 ```
-<!--sortie-->
 
 **Étape 3 : la fuite.** Au 31 mars 2025, on veut prévoir qui commandera **encore en 2025**. Deux versions du nombre de commandes : avant la coupure, et au total.
 
@@ -96,7 +91,6 @@ def auc_fuite(coupure):
     return round(roc_auc_score(y, t["avant"]), 3), round(roc_auc_score(y, t["total"]), 3), len(t)
 print("coupure au 31 mars : AUC 'avant', AUC 'total', clients ->", auc_fuite("2025-03-31"))
 ```
-<!--sortie-->
 
 > **À vous.** Relancez `auc_fuite("2025-09-30")`. L'écart entre les deux AUC augmente-t-il ou diminue-t-il ? Pourquoi ? *(Piste en fin de chapitre.)*
 
@@ -113,7 +107,6 @@ def controler(gauche, droite, cle, how="left"):
             "sans correspondance": int((r["_merge"] == "left_only").sum())}
 print("lignes x produits, sur l'identifiant :", controler(lig, prod[["id_produit", "cout_achat"]], "id_produit"))
 ```
-<!--sortie-->
 
 **Étape 2 : la jointure fautive.** Les lignes de la caisse, jointes aux produits sur le **nom** normalisé.
 
@@ -123,9 +116,8 @@ produits = O.charger_produits()
 caisse["nom_norm"] = caisse["article"].map(O.norm_texte)
 print("caisse x produits, sur le nom :", controler(caisse, produits[["nom_norm", "cout_achat"]], "nom_norm"))
 ```
-<!--sortie-->
 
-**Étape 3 : la réparation.** On ajoute le prix de 2025 à la clé, avec une tolérance d'un demi-centime, et l'on compte les lignes uniques, ambiguës et sans candidat.
+**Étape 3 : la réparation.** On ajoute le prix de 2025 à la clé, avec une tolérance d'un centime (le code écrit 0,011 pour absorber les arrondis binaires), et l'on compte les lignes uniques, ambiguës et sans candidat.
 
 ```python
 c = caisse.reset_index().merge(produits[["nom_norm", "id_produit", "prix_2025"]], on="nom_norm")
@@ -133,7 +125,6 @@ c = c[(c["prix_unitaire"] - c["prix_2025"]).abs() < 0.011]
 n = c.groupby("index").size()
 print("uniques :", int((n == 1).sum()), "| ambiguës :", int((n > 1).sum()), "| sans candidat :", len(caisse) - len(n))
 ```
-<!--sortie-->
 
 > **À vous.** Pourquoi la clé `(nom, prix)` ne départage-t-elle pas toutes les lignes ? Que faut-il faire des lignes restantes ? *(Piste en fin de chapitre.)*
 
@@ -149,7 +140,6 @@ for f in ["caisse_2025-01.csv", "caisse_2025-12.csv"]:
     entete = brut.decode("utf-8-sig" if brut.startswith(b"\xef\xbb\xbf") else "cp1252").splitlines()[3]
     print(f, "| BOM UTF-8 :", brut.startswith(b"\xef\xbb\xbf"), "| en-tête :", entete[:70])
 ```
-<!--sortie-->
 
 **Étape 2 : lire les deux avec la même fonction.** `O.lire_caisse_fichier` détecte le codage, le séparateur, la décimale et le format de date.
 
@@ -160,7 +150,6 @@ for nom, d, t in [("janvier", d1, t1), ("décembre", d12, t12)]:
     print(f"{nom:9s} lignes : {len(d):5d} | total affiché : {t:10.2f} | somme lue : {d['montant'].sum():10.2f} | vides : {int(d['montant'].isna().sum())}")
 print("remise renseignée en janvier :", bool(d1["remise_pct"].notna().any()), "| en décembre :", bool(d12["remise_pct"].notna().any()))
 ```
-<!--sortie-->
 
 **Étape 3 : reconstituer.** Quantité × prix × (1 − remise), la remise étant supposée nulle quand elle n'est pas écrite. Quel écart reste-t-il ?
 
@@ -169,7 +158,6 @@ for nom, d, t in [("janvier", d1, t1), ("décembre", d12, t12)]:
     rec = d["montant"].fillna((d["quantite"] * d["prix_unitaire"] * (1 - d["remise_pct"].fillna(0) / 100)).round(2))
     print(nom, "écart au total affiché après reconstitution :", round(rec.sum() - t, 2))
 ```
-<!--sortie-->
 
 > **À vous.** Pourquoi l'écart de décembre est-il plus petit que celui de janvier, proportionnellement ? Qu'est-ce qui reste, dans chaque cas ? *(Piste en fin de chapitre.)*
 
@@ -185,7 +173,6 @@ print("lignes :", len(site), "| tests :", int(site["est_test"].sum()), "| doublo
 valides = site[~site["est_test"] & ~site["est_double"]]
 print("commandes valides (annulées comprises) :", len(valides))
 ```
-<!--sortie-->
 
 **Étape 2 : le chiffre d'affaires mensuel.** Avec et sans les commandes annulées.
 
@@ -195,7 +182,6 @@ ca_avec = valides.groupby("mois")["total_num"].sum()
 ca_sans = valides[valides["statut"] != "cancelled"].groupby("mois")["total_num"].sum()
 print(pd.DataFrame({"avec annulées": ca_avec, "sans annulées": ca_sans}).round(0).T.to_string())
 ```
-<!--sortie-->
 
 **Étape 3 : la comparaison avec la base.**
 
@@ -205,7 +191,6 @@ b = cmd[(cmd["canal"] == "Site") & (cmd["date_commande"].dt.year == 2025)].assig
 base_mois = b.groupby(b["date_commande"].dt.month)["ca"].sum()
 print("écart max entre la base et « avec annulées » :", round((base_mois - ca_avec).abs().max(), 2), "| écart max avec « sans annulées » :", round((base_mois - ca_sans).abs().max(), 2))
 ```
-<!--sortie-->
 
 > **À vous.** Que valent exactement, chaque mois, les écarts entre la base et « sans annulées » ? À quoi correspondent-ils ? *(Piste en fin de chapitre.)*
 
@@ -220,7 +205,6 @@ ventes, ctrl_caisse = O.ventes_2025()
 ventes["mois"] = ventes["date"].dt.month
 print(len(ventes), "lignes |", ventes.groupby("canal")["montant"].sum().round(2).to_dict())
 ```
-<!--sortie-->
 
 **Étape 2 : le contrôle par canal et par mois.**
 
@@ -231,7 +215,6 @@ comp = pd.DataFrame({"table": ventes.groupby(["canal", "mois"])["montant"].sum()
 comp["ecart_pct"] = (comp["table"] / comp["base"] - 1) * 100
 print(comp["ecart_pct"].unstack("canal").round(2).to_string())
 ```
-<!--sortie-->
 
 **Étape 3 : anti-jointures dans les deux sens.**
 
@@ -240,7 +223,6 @@ base_bs = set(v25.loc[v25["canal"].isin(["Boutique", "Site"]), "id_commande"])
 ids = set(ventes["id_commande"])
 print("commandes de la base absentes de la table :", len(base_bs - ids), "| de la table absentes de la base :", len(ids - base_bs))
 ```
-<!--sortie-->
 
 > **À vous.** Quels mois ont l'écart le plus grand pour chaque canal, et pourquoi ? Que sont les commandes de la base absentes de la table ? Pourquoi, pour la Boutique, aucune commande ne manque-t-elle alors que les totaux diffèrent ? *(Piste en fin de chapitre.)*
 
@@ -255,7 +237,6 @@ cmd_v = ventes.groupby(["canal", "id_commande"], as_index=False).agg(ca=("montan
 print(len(ventes), "lignes ->", len(cmd_v), "commandes | CA :", round(ventes["montant"].sum(), 2), "=", round(cmd_v["ca"].sum(), 2))
 print("panier moyen par canal :", cmd_v.groupby("canal")["ca"].mean().round(2).to_dict())
 ```
-<!--sortie-->
 
 **Étape 2 : la part de chaque catégorie dans son mois.**
 
@@ -265,7 +246,6 @@ cat_mois["part"] = cat_mois["montant"] / cat_mois.groupby("mois")["montant"].tra
 print(cat_mois[cat_mois["mois"] == 12].sort_values("part", ascending=False).round(3).head(3).to_string(index=False))
 print("somme des parts par mois (min, max) :", round(cat_mois.groupby("mois")["part"].sum().min(), 6), round(cat_mois.groupby("mois")["part"].sum().max(), 6))
 ```
-<!--sortie-->
 
 **Étape 3 : quel contrôle voit quoi ?** On fabrique deux erreurs : 100 lignes dupliquées, et 100 montants multipliés par dix.
 
@@ -276,9 +256,8 @@ for nom, t in fautes.items():
     interne = np.isclose(t.groupby("canal")["montant"].sum().sum(), t.groupby("mois")["montant"].sum().sum())
     print(f"{nom:24s} | contrôle interne (canal = mois) : {bool(interne)} | contrôle externe (= total de référence) : {bool(np.isclose(t['montant'].sum(), total_ref))}")
 ```
-<!--sortie-->
 
-> **À vous.** Quel type d'erreur le contrôle **externe** voit-il, et pas l'interne ? Que ferait-il falloir pour détecter une erreur qui laisse le total inchangé (deux lignes échangées) ? *(Piste en fin de chapitre.)*
+> **À vous.** Quel type d'erreur le contrôle **externe** voit-il, et pas l'interne ? Que faudrait-il pour détecter une erreur qui laisse le total inchangé (deux lignes échangées) ? *(Piste en fin de chapitre.)*
 
 ### Application 2.8 — Le tableur de stocks (section 2.4)
 
@@ -294,7 +273,6 @@ brut.columns = ["ref", "designation"] + list(range(1, 13))
 est_produit = brut["ref"].astype(str).str.fullmatch(r"P\d{3}")
 print(len(brut), "lignes lues |", int(est_produit.sum()), "lignes de produits")
 ```
-<!--sortie-->
 
 **Étape 2 : convertir et dépivoter.** « rupture » vaut 0, « ND » et « — » sont des inconnus.
 
@@ -310,7 +288,6 @@ stock["id_produit"] = stock["ref"].str[1:].astype(int)
 stock = stock.merge(prod[["id_produit", "categorie"]], on="id_produit", validate="m:1")
 print(len(stock), "lignes |", int(stock["stock"].isna().sum()), "inconnus |", int((stock["stock"] == 0).sum()), "ruptures")
 ```
-<!--sortie-->
 
 **Étape 3 : analyse et aller-retour.**
 
@@ -321,7 +298,6 @@ large2 = stock.pivot(index="id_produit", columns="mois", values="stock")
 ref = stock_large.assign(id_produit=stock_large["ref"].str[1:].astype(int)).set_index("id_produit")[list(range(1, 13))].astype(float)
 print("aller-retour identique :", bool(large2.astype(float).equals(ref.astype(float))))
 ```
-<!--sortie-->
 
 > **À vous.** Quelle catégorie compte le plus de ruptures, et quelle part de ses cellules cela représente-t-il ? Que se passerait-il sur la moyenne du stock si l'on remplaçait « ND » et « — » par zéro ? *(Piste en fin de chapitre.)*
 
@@ -335,7 +311,6 @@ print("aller-retour identique :", bool(large2.astype(float).equals(ref.astype(fl
 crm, vraies = O.charger_crm()
 print(len(crm), "lignes |", len(vraies), "paires vraies |", crm["ville_norm"].nunique(), "villes normalisées")
 ```
-<!--sortie-->
 
 **Étape 2 : trois blocages.** Le rappel du blocage borne celui de tout ce qui suit.
 
@@ -345,7 +320,6 @@ for cles in (["ville_norm"], ["ville_norm", "annee_naiss"], ["annee_naiss", "deb
     b = O.paires(crm, cles, taille_max=10_000)       # on accepte aussi les gros groupes, pour voir le vrai nombre de paires
     print(f"{' + '.join(cles):26s}", O.juger(b, vraies))
 ```
-<!--sortie-->
 
 **Étape 3 : le score sur le blocage retenu, et trois seuils.**
 
@@ -356,7 +330,6 @@ for seuil in (70, 80, 90):
     sel = S["score"] >= seuil
     print(f"seuil {seuil} | paires : {int(sel.sum()):5d} | précision : {S.loc[sel, 'vrai'].mean():.3f} | rappel : {S.loc[sel, 'vrai'].sum() / len(vraies):.3f}")
 ```
-<!--sortie-->
 
 > **À vous.** Quel blocage a le meilleur compromis entre nombre de paires et rappel ? Pourquoi la clé « début du nom » est-elle fragile ici ? *(Piste en fin de chapitre.)*
 
@@ -372,7 +345,6 @@ vp = pd.read_csv("donnees/verite_produits.csv").rename(columns={"id_produit": "i
 J = R.merge(vp, on="code_fournisseur", validate="1:1")
 print("lignes :", len(J), "| acceptées :", int(J["accepte"].sum()), "| nouveautés (sans équivalent) :", int((J["id_vrai"] == -1).sum()))
 ```
-<!--sortie-->
 
 **Étape 2 : varier la tolérance de prix.**
 
@@ -382,7 +354,6 @@ for tol in (0.01, 0.035, 0.10, 0.50):
     acc = A[A["accepte"]]
     print(f"tolérance {tol:.3f} | acceptées : {len(acc):3d} | nouveautés acceptées à tort : {int((acc['id_vrai'] == -1).sum())} | bons produits manqués : {int((~A['accepte'] & (A['id_vrai'] != -1)).sum())}")
 ```
-<!--sortie-->
 
 > **À vous.** Quelle tolérance choisiriez-vous pour la boutique, et à quelle condition accepterait-on une tolérance plus large ? *(Piste en fin de chapitre.)*
 
@@ -390,7 +361,7 @@ for tol in (0.01, 0.035, 0.10, 0.50):
 
 ### Exercice 2.1 ⭐ — La marge à la main (section 2.1.2)
 
-Trois lignes de vente toutes taxes comprises, TVA à 20 % : (1) 59,90 \$ pour 2 articles, coût d'achat unitaire 18,40 \$ ; (2) 24,00 \$ pour 1 article, coût 14,50 \$ ; (3) 120,00 \$ pour 4 articles avec 20 % de remise **déjà déduits** du montant, coût unitaire 18,00 \$. Calculez à la main la marge hors taxe de chaque ligne et son taux, puis le taux de marge **global** des trois lignes. Est-ce la moyenne des trois taux ?
+Trois lignes de vente toutes taxes comprises, TVA à 20 % : (1) 59,90 \$ pour 2 articles, coût d'achat unitaire 18,40 \$ ; (2) 24,00 \$ pour 1 article, coût 14,50 \$ ; (3) 120,00 \$ pour 4 articles avec 20 % de remise **déjà déduits** du montant, coût unitaire 18,00 \$. Calculez à la main la marge hors taxe de chaque ligne et son taux, puis le taux de marque **global** des trois lignes. Est-ce la moyenne des trois taux ?
 
 ### Exercice 2.2 ⭐ — Les semaines ISO (section 2.1.3)
 
@@ -414,7 +385,7 @@ Sans l'exécuter, prévoyez le nombre de lignes de : (a) `lig` joint à `cmd` su
 
 ### Exercice 2.7 ⭐⭐ — Le mojibake et le codage (section 2.2.3)
 
-Le texte « Théière » encodé en UTF-8 puis lu à tort en `cp1252` donne « ThÃ©iÃ¨re ». Écrivez les deux lignes de Python qui fabriquent ce texte abîmé, puis celles qui le réparent. Pourquoi la réparation inverse ne marche-t-elle pas toujours ?
+Le texte « Théière » encodé en UTF-8 puis lu à tort en `cp1252` donne « ThÃ©iÃ¨re ». Écrivez la ligne de Python qui fabrique ce texte abîmé, puis celle qui le répare. Pourquoi la réparation inverse ne marche-t-elle pas toujours ?
 
 ### Exercice 2.8 ⭐⭐⭐ — Chercher une rupture d'unité (section 2.2.4)
 
@@ -454,7 +425,6 @@ pire = ct.idxmin()
 sel = x[(x["annee"] == 2025) & (x["canal"] == pire[0]) & (x["trimestre"] == pire[1])]
 print("taux le plus bas :", (pire[0], int(pire[1])), round(ct.min(), 4), "| moyenne des taux des lignes de ce couple :", round((sel["marge_ht"] / sel["ca_ht"]).mean(), 4))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("pire_taux", ct.min() * 100); NUM("pire_moy", (sel["marge_ht"] / sel["ca_ht"]).mean() * 100); NUM("pire_trim", pire[1]); NUM("pire_canal", pire[0])
@@ -469,14 +439,13 @@ for coupure in ("2025-03-31", "2025-09-30"):
     a_, t_, n_cl = auc_fuite(coupure)
     print(coupure, "| AUC honnête :", a_, "| AUC avec fuite :", t_, "| écart :", round(t_ - a_, 3), "| clients :", n_cl)
 ```
-<!--sortie-->
 
 ```python hide
 a1, t1_, _ = auc_fuite("2025-03-31"); a2, t2_, _ = auc_fuite("2025-09-30")
 NUM("ecart_mars", t1_ - a1); NUM("ecart_sept", t2_ - a2); NUM("auc_h_mars", a1); NUM("auc_h_sept", a2)
 ```
 
-L'écart entre les deux AUC passe de {{ecart_mars:.3f}} (coupure de mars) à {{ecart_sept:.3f}} (coupure de septembre), et l'AUC « honnête » de {{auc_h_mars:.3f}} à {{auc_h_sept:.3f}}. La variable qui regarde le futur **paraît** toujours meilleure que la variable honnête ; ce que l'on peut dire de l'évolution des écarts vient des chiffres, pas d'une règle générale, et la bonne conclusion ne change pas : **un prédicteur se calcule avec les seules données antérieures à la date de prévision**.
+L'écart entre les deux AUC passe de {{ecart_mars:.3f}} (coupure de mars) à {{ecart_sept:.3f}} (coupure de septembre), et l'AUC « honnête » de {{auc_h_mars:.3f}} à {{auc_h_sept:.3f}}. Une explication plausible : en septembre, il ne reste que trois mois de futur au lieu de neuf, donc le total contient moins de commandes à venir et la triche rapporte moins. Dans les deux cas, la variable qui regarde le futur **paraît** meilleure que la variable honnête ; l'évolution de l'écart est un constat sur ces deux dates, pas une règle générale, et la bonne conclusion ne change pas : **un prédicteur se calcule avec les seules données antérieures à la date de prévision**.
 
 ### Piste de l'application 2.3
 
@@ -484,7 +453,6 @@ L'écart entre les deux AUC passe de {{ecart_mars:.3f}} (coupure de mars) à {{e
 amb = c[c["index"].isin(n[n > 1].index)]
 print("noms concernés :", sorted(amb["nom_norm"].unique()), "| produits candidats :", sorted(amb["id_produit"].astype(int).unique().tolist()), "| prix de 2025 :", sorted(amb["prix_2025"].unique().tolist()))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_amb_c", (n > 1).sum()); NUM("n_noms_amb", amb["nom_norm"].nunique())
@@ -502,7 +470,6 @@ for nom, d, t_ in [("janvier", d1, t1), ("décembre", d12, t12)]:
     resume[nom] = (rec.sum() - t_, rec[ident].sum())
     print(nom, "| écart restant :", round(rec.sum() - t_, 2), "$ (", round((rec.sum() - t_) / t_ * 100, 2), "%) | montant des lignes identiques :", round(rec[ident].sum(), 2), "$ | nombre :", int(ident.sum()))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("ecart_jan", resume["janvier"][0]); NUM("ident_jan", resume["janvier"][1]); NUM("ecart_dec", resume["décembre"][0]); NUM("ident_dec", resume["décembre"][1])
@@ -517,7 +484,6 @@ ecarts = (base_mois - ca_sans).round(2)
 annul = valides[valides["statut"] == "cancelled"].groupby("mois")["total_num"].sum().round(2)
 print(pd.DataFrame({"base - sans annulées": ecarts, "annulées du mois": annul}).T.to_string())
 ```
-<!--sortie-->
 
 ```python hide
 assert np.allclose(ecarts.values, annul.reindex(ecarts.index).fillna(0).values)
@@ -535,9 +501,8 @@ site_, _ = O.lire_site()
 annulees = set(site_.loc[site_["statut"] == "cancelled", "id_commande"].dropna().astype(int))
 print("commandes de la base absentes de la table = commandes annulées du site :", (base_bs - ids) == annulees)
 ```
-<!--sortie-->
 
-Pour le **Site**, l'écart de chaque mois est le montant des commandes annulées (la base les compte, la table des ventes les écarte) : l'anti-jointure le confirme, car les 181 commandes de la base absentes de la table sont **exactement** les commandes annulées du site. Pour la **Boutique**, l'écart vient des lignes identiques conservées et de la reconstitution des montants vides ; aucune commande ne manque ni n'est inventée, et pourtant le total diffère : les **identifiants** concordent, les **montants** non. Il faut donc **les deux** contrôles.
+Pour le **Site**, l'écart de chaque mois est le montant des commandes annulées (la base les compte, la table des ventes les écarte) : l'anti-jointure le confirme, car les 181 commandes de la base absentes de la table sont **exactement** les commandes annulées du site (l'export brut en compte 186, dont 5 sont des doublons d'export). Pour la **Boutique**, l'écart vient des lignes identiques conservées et de la reconstitution des montants vides ; aucune commande ne manque ni n'est inventée, et pourtant le total diffère : les **identifiants** concordent, les **montants** non. Il faut donc **les deux** contrôles.
 
 ### Piste de l'application 2.7
 
@@ -548,13 +513,12 @@ attendu = ventes["quantite"] * ventes["prix_unitaire"] * (1 - ventes["remise_pct
 ecart_ligne = (ventes["montant"] - attendu).abs()
 print("lignes où montant ≠ quantité × prix × (1 − remise) :", int((ecart_ligne > 0.011).sum()), "sur", len(ventes), "| dont lignes de la caisse :", int(((ecart_ligne > 0.011) & (ventes["source"] == "caisse")).sum()))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_incoh", (ecart_ligne > 0.011).sum()); NUM("n_ventes_c", len(ventes)); NUM("n_incoh_caisse", ((ecart_ligne > 0.011) & (ventes["source"] == "caisse")).sum())
 ```
 
-Ce test de plausibilité signale {{n_incoh:,.0f}} lignes sur {{n_ventes_c:,.0f}}, dont {{n_incoh_caisse:,.0f}} de la caisse : ce sont celles dont le montant lu inclut une remise que le calcul ignore (la remise n'est écrite que de façon partielle). Un contrôle qui signale quelque chose n'est utile que si l'on **sait expliquer** ce qu'il signale.
+Ce test de plausibilité signale {{n_incoh:,.0f}} lignes sur {{n_ventes_c:,.0f}}, dont {{n_incoh_caisse:,.0f}} de la caisse (donc toutes) : ce sont celles dont le montant lu inclut une remise que le calcul ignore (la caisse n'écrit la remise que dans les fichiers d'octobre à décembre). Un contrôle qui signale quelque chose n'est utile que si l'on **sait expliquer** ce qu'il signale.
 
 ### Piste de l'application 2.8
 
@@ -565,13 +529,12 @@ m_ignore = stock.loc[stock["mois"] == 10, "stock"].mean()
 m_zero = stock.loc[stock["mois"] == 10, "stock"].fillna(0).mean()
 print("stock moyen d'octobre : inconnus ignorés", round(m_ignore, 2), "| inconnus à zéro", round(m_zero, 2))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("sous_est", (m_ignore - m_zero) / m_ignore * 100); NUM("n_inconnus_oct", stock.loc[stock["mois"] == 10, "stock"].isna().sum())
 ```
 
-Remplacer les inconnus par zéro **sous-estime** le stock moyen d'octobre de {{sous_est:.1f}} % (il y a {{n_inconnus_oct:.0f}} inconnus ce mois-là) : on traite comme « vide » ce que l'on ne sait pas. Pour « rupture », au contraire, le zéro est la **vraie** valeur : le stock est nul, ce qui est une information.
+La **Décoration** compte le plus de ruptures : 27 sur ses 240 cellules (20 produits × 12 mois), soit environ 11 %. Remplacer les inconnus par zéro **sous-estime** le stock moyen d'octobre de {{sous_est:.1f}} % (il y a {{n_inconnus_oct:.0f}} inconnus ce mois-là) : on traite comme « vide » ce que l'on ne sait pas. Pour « rupture », au contraire, le zéro est la **vraie** valeur : le stock est nul, ce qui est une information.
 
 ### Piste de l'application 2.9
 
@@ -580,9 +543,8 @@ for cles in (["ville_norm"], ["ville_norm", "annee_naiss"], ["annee_naiss", "deb
     r = O.juger(O.paires(crm, cles, taille_max=10_000), vraies)
     print(f"{' + '.join(cles):26s} | paires {r['paires']:>9,d} | rappel {r['rappel']}".replace(",", " "))
 ```
-<!--sortie-->
 
-Le meilleur compromis entre nombre de paires et rappel est donné par les chiffres ci-dessus : la **ville seule** compare beaucoup plus de paires ; la clé `année + début du nom` compare peu de paires mais son rappel est le plus faible, parce que le **début du nom** est justement ce que les fautes de frappe, les initiales et les inversions abîment. Une clé de blocage doit être **fiable** (peu abîmée) et **grossière** (assez large pour ne pas séparer les vrais doublons).
+Le meilleur compromis est **ville + année de naissance** : 47 fois moins de paires que la ville seule, pour un rappel de 98,4 %. La **ville seule** ne rate rien, mais compare près de deux millions de paires ; la clé `année + début du nom` compare peu de paires mais son rappel est le plus faible, parce que le **début du nom** est justement ce que les fautes de frappe et surtout les initiales abîment (les inversions ne gênent pas ici, car `nom_tri` range les mots par ordre alphabétique). Une clé de blocage doit être **fiable** (peu abîmée) et **grossière** (assez large pour ne pas séparer les vrais doublons).
 
 ### Piste de l'application 2.10
 
@@ -592,9 +554,8 @@ for tol in (0.01, 0.035, 0.10, 0.50):
     acc = A[A["accepte"]]
     print(f"{tol:.3f} acceptées {len(acc):3d} | à tort {int((acc['id_vrai'] == -1).sum())} | manquées {int((~A['accepte'] & (A['id_vrai'] != -1)).sum())}")
 ```
-<!--sortie-->
 
-La tolérance de **1 %** manque des produits légitimes (le catalogue a ±3 % d'écart sur les coûts) ; à 3,5 % tous les bons produits sont acceptés et toutes les nouveautés rejetées. Au-delà, la tolérance devient inutile ici, car les nouveautés se rejettent déjà par leur **nom** (similarité trop basse). On n'élargirait la tolérance que si l'on **savait** les écarts de prix plus grands (variation de tarif), en gardant un seuil de nom exigeant : la tolérance doit refléter ce que l'on sait du **fournisseur**, pas être choisie sur les résultats.
+La tolérance de **1 %** manque des produits légitimes (le catalogue a ±3 % d'écart sur les coûts) ; à 3,5 % tous les bons produits sont acceptés et toutes les nouveautés rejetées. Au-delà, élargir la tolérance ne change plus rien ici, car les nouveautés sont déjà rejetées par leur **nom** (similarité trop basse). On n'élargirait la tolérance que si l'on **savait** les écarts de prix plus grands (variation de tarif), en gardant un seuil de nom exigeant : la tolérance doit refléter ce que l'on sait du **fournisseur**, pas être choisie sur les résultats. Attention aussi aux mots : « acceptée » ne veut pas dire « juste ». Sur les 108 lignes acceptées, 107 désignent le bon produit ; la dernière choisit le produit 62 au lieu du 72, son jumeau indiscernable (section 2.5.7).
 
 ## Corrigés des exercices
 
@@ -607,7 +568,6 @@ l3 = pd.DataFrame({"ttc": [59.90, 24.00, 120.00], "cout": [2 * 18.40, 14.50, 4 *
 l3["ht"] = l3["ttc"] / 1.2; l3["marge"] = l3["ht"] - l3["cout"]; l3["taux"] = l3["marge"] / l3["ht"]
 print(l3.round(3).to_string(index=False)); print("global :", round(l3["marge"].sum() / l3["ht"].sum(), 4), "| moyenne des taux :", round(l3["taux"].mean(), 4))
 ```
-<!--sortie-->
 
 ### Corrigé 2.2
 
@@ -617,7 +577,6 @@ print(l3.round(3).to_string(index=False)); print("global :", round(l3["marge"].s
 for j in ["2024-12-30", "2025-01-01", "2025-12-29", "2026-01-01"]:
     i = pd.Timestamp(j).isocalendar(); print(j, "-> année ISO", i.year, "semaine", i.week)
 ```
-<!--sortie-->
 
 ### Corrigé 2.3
 
@@ -630,7 +589,8 @@ test = pd.Series([50.00, 99.99, 100.00, 200.00])
 print(pd.cut(test, bornes, right=False, labels=lab).tolist()); print(pd.cut(test, bornes, right=True, labels=lab).tolist())
 print("paniers exactement égaux à une borne :", int(pan.round(2).isin([50, 100, 200]).sum()), "sur", len(pan))
 ```
-<!--sortie-->
+
+Aucun panier ne tombe exactement sur une borne : ici, le choix de `right` ne change aucun effectif. On l'écrit quand même, car d'autres données (des prix ronds, des âges entiers) tomberaient sur les bornes.
 
 ### Corrigé 2.4
 
@@ -641,7 +601,6 @@ tous = pd.read_csv("donnees/clients.csv")[["id_client"]].merge(cl_we, on="id_cli
 print("clients sans commande en 2025 :", int(tous["n"].isna().sum()), "| moyenne en laissant les vides :", round(tous["part"].mean(), 3), "| avec des zéros :", round(tous["part"].fillna(0).mean(), 3))
 print("part des commandes passées le week-end (toutes les commandes) :", round(w["we"].mean(), 3))
 ```
-<!--sortie-->
 
 Pour un client sans commande, la part est **indéfinie** (zéro divisé par zéro) : elle n'est pas nulle. Laisser les vides donne une moyenne **par client** ; remplacer par zéro l'écrase. Aucune des deux ne répond à « quelle part des commandes se passe le week-end ? » : cette question se pose **au niveau des commandes** (dernière ligne affichée), pas des clients. Le niveau d'agrégation doit correspondre à la question.
 
@@ -653,7 +612,6 @@ Pour un client sans commande, la part est **indéfinie** (zéro divisé par zér
 a = pd.DataFrame({"id": [1, 2, 3, 5], "nom": list("wxyz")}); b = pd.DataFrame({"id": [2, 3, 4, 5, 6], "stock": [10, 0, 7, 3, 9]})
 print({how: len(a.merge(b, on="id", how=how)) for how in ["inner", "left", "right", "outer"]})
 ```
-<!--sortie-->
 
 ### Corrigé 2.6
 
@@ -665,7 +623,6 @@ print("(a)", len(lig), "->", len(lig.merge(cmd, on="id_commande", validate="m:1"
 print("(b)", len(ventes), "->", len(ventes.merge(prod[["nom_produit", "prix_vente"]], on="nom_produit")))
 print("(c)", len(cmd), "->", len(cmd.merge(cli[["id_client"]], on="id_client", validate="m:1")))
 ```
-<!--sortie-->
 
 ### Corrigé 2.7
 
@@ -675,7 +632,6 @@ repare = abime.encode("cp1252").decode("utf-8")
 import ftfy
 print(abime, "->", repare, "| ftfy :", ftfy.fix_text(abime))
 ```
-<!--sortie-->
 
 La réparation inverse (réencoder en `cp1252` puis décoder en UTF-8) ne marche que si **tous** les caractères abîmés existent dans `cp1252` : certaines séquences UTF-8 produisent des octets que `cp1252` ne sait pas représenter, et l'information est alors **perdue**. `ftfy` essaie plusieurs réparations et retient celle qui donne du texte plausible.
 
@@ -689,7 +645,6 @@ premier = med[med > 500].index.min()
 print("premier jour dont la médiane dépasse 500 :", premier, "| premier jour avec Z :", s.loc[s["en_utc"], "jour"].min())
 print("lignes avec Z et montant < 500 :", int((s["en_utc"] & (s["brut"] < 500)).sum()), "| lignes sans Z et montant ≥ 500 :", int((~s["en_utc"] & (s["brut"] >= 500)).sum()))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_z_petit", (s["en_utc"] & (s["brut"] < 500)).sum()); NUM("n_noz_gros", (~s["en_utc"] & (s["brut"] >= 500)).sum()); NUM("n_z", s["en_utc"].sum())
@@ -706,9 +661,8 @@ pan_c = m.groupby(["canal", "id_commande"])["montant"].sum().groupby("canal").me
 lg = m.groupby("canal")["montant"].mean()
 print(pd.DataFrame({"panier moyen (a)": pan_c, "montant moyen d'une ligne (b)": lg}).round(2).to_string())
 ```
-<!--sortie-->
 
-La moyenne des **lignes** (b) mesure le prix moyen d'un article vendu ; le **panier moyen** (a) est le chiffre d'affaires par commande. Une commande compte plusieurs lignes : (b) est plus petit, d'un facteur proche du nombre moyen de lignes par commande.
+La moyenne des **lignes** (b) mesure le montant moyen d'une ligne (un article, en une ou plusieurs unités) ; le **panier moyen** (a) est le chiffre d'affaires par commande. Une commande compte plusieurs lignes : (b) est plus petit, d'un facteur égal au nombre moyen de lignes par commande.
 
 ### Corrigé 2.10
 
@@ -719,7 +673,6 @@ print("valeurs vides :", int(v7.isna().sum()), int(v1.isna().sum()), int(vc.isna
 d15 = pd.Timestamp("2025-06-15")
 print("15 juin :", round(v7[d15]), round(v1[d15]), round(vc[d15]))
 ```
-<!--sortie-->
 
 `min_periods=7` : 6 vides au début ; `min_periods=1` : aucun vide, mais les six premières valeurs reposent sur **moins** de sept jours (donc plus bruitées) ; centrée : 3 vides au début **et** 3 à la fin. Pour **décrire** le niveau du 15 juin, la moyenne **centrée** est la plus juste (elle regarde autant avant qu'après) ; pour **prévoir** le 16, on ne peut utiliser que la moyenne **arrière** (`min_periods=7`) : la centrée utiliserait des jours futurs, c'est une fuite d'information.
 
@@ -736,7 +689,6 @@ try:
 except ValueError as e:
     print("pivot direct :", e)
 ```
-<!--sortie-->
 
 `pivot` refuse parce que la table des ventes a **plusieurs lignes** par couple (catégorie, mois) : il ne sait pas **agréger**. `pivot_table` exige de dire comment (`aggfunc`), ce que fait aussi un tableau croisé dynamique de tableur, mais sans le dire.
 
@@ -746,9 +698,8 @@ except ValueError as e:
 n_nd = int(brut.loc[est_produit].iloc[:, 2:].map(lambda v: str(v).strip() in ("ND", "—")).sum().sum())
 print("cellules ND ou — :", n_nd, "| stock moyen d'octobre, inconnus ignorés / à zéro :", round(m_ignore, 2), "/", round(m_zero, 2))
 ```
-<!--sortie-->
 
-Le remplacement par zéro **sous-estime** le stock moyen (voir la piste de l'application 2.8) : un inconnu n'est pas un zéro. Pour « rupture », le zéro est exact : on sait que le stock est nul, ce que la mention signifie.
+Le remplacement par zéro **sous-estime** le stock moyen de 2,77 unités, soit 5,8 % (voir la piste de l'application 2.8) : un inconnu n'est pas un zéro. Pour « rupture », le zéro est exact : on sait que le stock est nul, ce que la mention signifie.
 
 ### Corrigé 2.13
 
@@ -761,7 +712,8 @@ dist = Levenshtein.distance("bougie", "bougeoir")
 print("distance :", dist, "| similarité :", round(100 * (1 - dist / max(len("bougie"), len("bougeoir"))), 1), "| ratio rapidfuzz :", round(fuzz.ratio("bougie", "bougeoir"), 1))
 print("token_set_ratio « bougie nordique » / « nordique bougie » :", round(fuzz.token_set_ratio("bougie nordique", "nordique bougie")), "| ratio simple :", round(fuzz.ratio("bougie nordique", "nordique bougie"), 1))
 ```
-<!--sortie-->
+
+Deux lectures. `bougie` et `bougeoir` sont deux produits **différents**, et pourtant leurs lettres se ressemblent : une similarité de lettres moyenne ne suffit pas à conclure. À l'inverse, « bougie nordique » et « nordique bougie » désignent le même produit : le ratio simple le manque (53,3), `token_set_ratio` le voit (100), parce qu'il ignore l'ordre des mots. Enfin, le `ratio` de `rapidfuzz` (71,4) n'est pas notre similarité (62,5) : il compte un remplacement pour deux opérations et rapporte la distance à la somme des deux longueurs.
 
 ### Corrigé 2.14
 
@@ -774,7 +726,6 @@ hypotheses = {"5 pour 1": (5, 1), "1 pour 1": (1, 1)}
 opt = {nom: min(range(50, 101), key=lambda t: cout_total(t, *h)) for nom, h in hypotheses.items()}
 print("seuil optimal :", opt, "| coûts :", {nom: cout_total(t, *hypotheses[nom]) for nom, t in opt.items()})
 ```
-<!--sortie-->
 
 ```python hide
 NUM("seuil_5", opt["5 pour 1"]); NUM("seuil_1", opt["1 pour 1"])

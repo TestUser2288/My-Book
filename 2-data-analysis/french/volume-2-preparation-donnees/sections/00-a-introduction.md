@@ -2,7 +2,7 @@
 
 > « Une analyse juste sur des données fausses est une erreur bien rédigée. »
 
-## Trois fichiers, trois questions
+## Cinq fichiers, trois questions
 
 Le volume I s'est terminé sur une première analyse : un trimestre comparé à un autre, par canal. Nous avions, pour cela, une base propre : une table de commandes, une table de lignes, une table de clients, tout cela cohérent, typé, relié par des identifiants. **La gérante vous annonce un lundi matin que ce n'est pas la situation ordinaire.** Elle pose sur votre bureau l'essentiel de ce que l'entreprise sait vraiment d'elle-même, et ce sont des fichiers qui ne se parlent pas :
 
@@ -63,7 +63,7 @@ part de lignes en trop : 19.0 %
 doublons exacts (toutes colonnes sauf l'identifiant, hors lignes de test) : 0
 ```
 
-La réponse « 7 140 clients » est **fausse**, et compter les adresses de messagerie différentes (6 353) ne la corrige pas : une même personne apparaît parfois **deux ou trois fois**, avec son nom en majuscules, sans accents, avec une faute de frappe, son prénom réduit à une initiale, ou son nom et son prénom inversés ; son e-mail est tantôt présent, tantôt en majuscules, tantôt absent. S'y ajoutent des **lignes de test** laissées par l'équipe du site. La vérité (que nous avons programmée et que nous n'ouvrirons qu'à la fin des études, comme le fait un correcteur) est de **6 000 clients réels** : le fichier compte donc 19 % de lignes en trop. Et aucune des lignes en double n'est **identique** à l'originale : une recherche de doublons exacts n'en trouve aucun parmi les lignes réelles. Il faudra un travail plus fin, celui du chapitre 1 (section 1.3) puis du chapitre 2 (section 2.5).
+La réponse « 7 140 clients » est **fausse**, et compter les adresses de messagerie différentes (6 353) ne la corrige pas : une même personne apparaît parfois **deux ou trois fois**, avec son nom en majuscules, avec une faute de frappe, son prénom réduit à une initiale, ou son nom et son prénom inversés ; son e-mail est tantôt présent, tantôt en majuscules, tantôt absent. S'y ajoutent des **lignes de test** laissées par l'équipe du site. La vérité (que nous avons programmée et que nous n'ouvrirons qu'à la fin des études, comme le fait un correcteur) est de **6 000 clients réels** : le fichier compte donc 19 % de lignes en trop. Et aucune des lignes en double n'est **identique** à l'originale : une recherche de doublons exacts n'en trouve aucun parmi les lignes réelles. Il faudra un travail plus fin, celui du chapitre 1 (section 1.3) puis du chapitre 2 (section 2.5).
 
 ### Combien le Site a-t-il vendu ? L'export répond 25 millions de dollars
 
@@ -96,7 +96,7 @@ CA brut par mois (k$) : {1: 42, 2: 35, 3: 43, 4: 44, 5: 49, 6: 51, 7: 55, 8: 38,
 lignes d'export à partir du 15 septembre : 2518 sur 6259
 ```
 
-À partir du **15 septembre**, la plateforme exprime le total **en centimes** (le fichier ne le dit pas et personne ne l'a annoncé) : une commande de 78 \$ devient `7800`. Avant cette date, la médiane d'une commande est de 82,93 \$ ; après, elle est de 7 808, soit près de cent fois plus. En divisant par cent les montants postérieurs au 15 septembre, on retrouve des ordres de grandeur sensés, mais l'histoire n'est pas finie : le fichier contient aussi des **commandes de test**, des **commandes en double** (l'export a été relancé après une panne) et des commandes **annulées**. Rien de tout cela ne ressemble à un défaut d'ordre technique : ce sont des décisions à prendre.
+À partir du **15 septembre**, la plateforme exprime le total **en centimes** (le fichier ne le dit pas et personne ne l'a annoncé) : une commande de 78 \$ devient `7800`. Avant cette date, la médiane d'une commande est de 82,93 \$ ; après, elle est de 7 808, soit près de cent fois plus. En divisant par cent les montants à partir du 15 septembre, on retrouve des ordres de grandeur sensés, mais l'histoire n'est pas finie : le fichier contient aussi des **commandes de test**, des **commandes en double** (l'export a été relancé après une panne) et des commandes **annulées**. Rien de tout cela ne ressemble à un défaut d'ordre technique : ce sont des décisions à prendre.
 
 ```python hide
 site["montant_corrige"] = np.where(site["date"] >= "2025-09-15", site["montant"] / 100, site["montant"])
@@ -126,7 +126,7 @@ Après avoir converti les centimes, retiré les 60 commandes de test et les 121 
 
 Reste une décision : parmi ces 6 078 commandes, **181 sont annulées** (17 551,32 \$). Faut-il les compter dans le chiffre d'affaires ? Cela dépend de la question : « ce que les clients ont commandé » (on les garde), « ce que nous avons encaissé » (on les retire : 600 164,13 \$). Aucune des deux réponses n'est fausse, et **le chiffre n'a de sens qu'avec sa définition**.
 
-![Chiffre d'affaires mensuel du Site en 2025, en échelle logarithmique : la courbe brute (orange) bondit d'un facteur cent à partir de septembre à cause du changement d'unité ; la courbe corrigée (bleue) suit la saison.](figures/ch00-site-unite.png)
+![Chiffre d'affaires mensuel du Site en 2025, en échelle logarithmique : la courbe brute (orange) monte jusqu'à cent fois trop haut à partir de septembre, à cause du changement d'unité ; la courbe corrigée (bleue) suit la saison.](figures/ch00-site-unite.png)
 
 ```python hide
 import sys
@@ -141,7 +141,7 @@ ax.plot(mois, brut_mois.reindex(mois).values / 1000, color=style.ORANGE, marker=
 ax.plot(mois, mois_net.reindex(mois).values / 1000, color=style.BLEU, marker="o", label="après conversion et nettoyage")
 ax.set_yscale("log")
 ax.axvline(8.5, color=style.MUET, lw=1, ls="--")
-ax.text(8.35, 250, "15 septembre :\nmontants en centimes", fontsize=8, color=style.MUET, ha="right")
+ax.text(8.35, 250, "en septembre (le 15) :\npassage aux centimes", fontsize=8, color=style.MUET, ha="right")
 ax.set_xticks(mois); ax.set_xlabel("mois de 2025"); ax.set_ylabel("chiffre d'affaires (k$, échelle log)")
 ax.legend(loc="upper left")
 style.save(fig, "ch00-site-unite.png")
@@ -217,7 +217,7 @@ Voici à quoi ressemble, pour notre exemple, un début de journal.
 
 | Règle | Pourquoi | Lignes touchées |
 |---|---|---|
-| Diviser par 100 les totaux postérieurs au 15 septembre | la plateforme est passée en centimes | 2 518 |
+| Diviser par 100 les totaux à partir du 15 septembre | la plateforme est passée en centimes | 2 518 |
 | Retirer les commandes dont l'e-mail est `test@example.com` | ce sont des essais | 60 |
 | Retirer les lignes d'export qui répètent une référence déjà vue | l'export a été relancé | 121 |
 | Garder les commandes annulées dans le « chiffre d'affaires commandé », les retirer dans le « chiffre d'affaires encaissé » | deux définitions, deux indicateurs | 181 |

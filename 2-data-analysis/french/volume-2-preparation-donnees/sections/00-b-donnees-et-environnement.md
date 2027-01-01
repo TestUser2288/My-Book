@@ -38,13 +38,13 @@ fichiers = sorted(glob.glob("donnees/caisse/*.csv"))
 ```
 
 | Fichier | D'où il vient | Ce qui cloche | Lignes | Chapitres |
-|---|---|---|---|---|
-| `crm_clients.csv` | le fichier clients, alimenté par la caisse, le site et des imports | doublons flous, lignes de test, formats de date et de téléphone mêlés, codes postaux amputés, villes écrites de six façons, texte abîmé | 7 140 | 1, 2, 3, 5, projet |
-| `site_commandes.csv`, `site_lignes.csv` | export de la plateforme web (Site, 2025) | commandes en double, de test, annulées ; montants en texte ; changement de format de date et **d'unité** | 6 259 ; 13 928 | 1, 2, 3, projet |
-| `caisse/caisse_2025-01.csv` … `-12.csv` | export mensuel de la caisse de la boutique | **dérive de schéma** : encodage, séparateur, décimale, noms de colonnes, format de date ; titres, en-têtes répétés, total, montants vides, lignes doublées | 12 fichiers | 1, 2, 3, projet |
-| `catalogue_fournisseur.csv` | catalogue d'un fournisseur | autres codes, désignations réécrites, produits en plus et en moins | 118 | 2, 3 |
+|------------------------------|----------------------|----------------------------------|-----------|------------|
+| `crm_clients.csv` | le fichier clients, alimenté par la caisse, le site et des imports | doublons flous, lignes de test, formats de date et de téléphone mêlés, codes postaux amputés, villes écrites de six façons, texte abîmé | 7 140 | 1, 2, 3, 4, 5, projet |
+| `site_commandes.csv`, `site_lignes.csv` | export de la plateforme web (Site, 2025) | commandes en double, de test, annulées ; montants en texte ; changement de format de date et **d'unité** | 6 259 ; 13 928 | 1, 2, 3, 4, 5, projet |
+| dossier `caisse/` : `caisse_2025-01.csv` … `-12.csv` | export mensuel de la caisse de la boutique | **dérive de schéma** : encodage, séparateur, décimale, noms de colonnes, format de date ; titres, en-têtes répétés, total, montants vides, lignes doublées | 12 fichiers | 1, 2, 3, 4, projet |
+| `catalogue_fournisseur.csv` | catalogue d'un fournisseur | autres codes, désignations réécrites, produits en plus et en moins | 118 | 1, 2, 3, 4 |
 | `stocks_tableur.xlsx` | tableur saisi à la main | titres, cellules fusionnées, sous-totaux, mois en colonnes, « ND », « rupture », nombres en texte | 1 feuille | 2 |
-| `profil_clients.csv` | fichier de profils (âge, revenu estimé, dépenses, satisfaction) | valeurs **manquantes** de trois natures différentes | 6 000 | 1 |
+| `profil_clients.csv` | fichier de profils (âge, revenu estimé, dépenses, satisfaction) | valeurs **manquantes** de trois natures différentes | 6 000 | 1, 4, 5 |
 | `montants_saisis.csv` | saisie de montants de lignes de commande | valeurs aberrantes : décimale décalée, signe, zéro, 9 999 | 6 000 | 1, 3 |
 | `clients.csv`, `produits.csv`, `commandes.csv`, `lignes_commande.csv` | la base propre du volume I | (copies, pour recouper) | 6 000 ; 120 ; 36 395 ; 83 905 | tous |
 
@@ -55,13 +55,13 @@ Le CRM (*customer relationship management*, la base des contacts) compte 7 140 l
 | Colonne | Contenu | Ce qu'on y trouve |
 |---|---|---|
 | `id_crm` | numéro de ligne du CRM | **pas** un identifiant de client : un client peut avoir plusieurs lignes |
-| `prenom`, `nom` | identité | majuscules, accents retirés, fautes, initiales, inversions, espaces |
+| `prenom`, `nom` | identité | majuscules, fautes, initiales, inversions, espaces |
 | `email` | adresse | absente, en majuscules, malformée |
 | `telephone` | numéro | cinq présentations |
 | `ville`, `code_postal` | adresse | variantes d'orthographe, ville en arabe, code sans son zéro initial, absent |
 | `date_naissance`, `date_inscription` | dates | quatre formats de naissance, dont des dates impossibles ; inscription en `jj/mm/aaaa` |
 | `consentement_marketing` | accord pour les messages commerciaux | sept façons de l'écrire |
-| `source_saisie` | `caisse`, `site` ou `import` | peut expliquer la façon d'écrire |
+| `source_saisie` | `caisse`, `site` ou `import` | on espère qu'elle explique la façon d'écrire ; pour les dates, ce n'est pas le cas (section 1.4.3) |
 
 ```python hide-code
 print("lignes :", len(crm), "| e-mails absents :", int(crm["email"].isna().sum()), f"({crm['email'].isna().mean():.1%})", "| codes postaux absents :", int(crm["code_postal"].isna().sum()), "| de moins de 5 chiffres :", int((crm["code_postal"].str.len() < 5).sum()))
@@ -87,7 +87,7 @@ présentations du téléphone : 5 | noms abîmés (« Ã ») : 213
 source de saisie : {'caisse': 3507, 'site': 2965, 'import': 668}
 ```
 
-Les 119 graphies de ville pour 20 villes, les cinq formats de téléphone et les sept écritures du consentement donnent une idée de ce qu'est un champ saisi par plusieurs mains. Notez le nombre de dates écrites `xx/xx/aaaa` : pour la plupart, on lit « jour/mois », mais **pas pour toutes** (certaines lignes saisies sur le site écrivent « mois/jour »), et c'est un piège que nous rencontrerons à la section 1.4.
+Les 119 graphies de ville pour 20 villes, les cinq formats de téléphone et les sept écritures du consentement donnent une idée de ce qu'est un champ saisi par plusieurs mains. Notez le nombre de dates écrites `xx/xx/aaaa` : pour la plupart, on lit « jour/mois », mais **pas pour toutes** (une partie des lignes, quelle que soit la source de saisie, écrit « mois/jour »), et c'est un piège que nous rencontrerons à la section 1.4.
 
 ### L'export du site web
 
@@ -101,7 +101,7 @@ La plateforme exporte une ligne par commande (`site_commandes.csv`) et une ligne
 | `customer_email`, `customer_name` | client | en majuscules, avec espaces, ou `test@example.com` |
 | `total`, `currency` | montant et devise | texte (`34,92 $`, `195.40`, `1 245,00`), **en centimes** depuis le 15 septembre ; `USD`, `usd`, `$` |
 | `promo_code`, `shipping_mode` | code promotionnel, livraison | vides pour « aucun » |
-| (lignes) `sku`, `qty`, `unit_price`, `discount_pct` | article, quantité, prix, remise | le `sku` s'écrit `P043` : le code produit de la boutique, sans le zéro de gauche |
+| (lignes) `sku`, `qty`, `unit_price`, `discount_pct` | article, quantité, prix, remise | le `sku` s'écrit `P043` pour le produit 43 de la boutique : il faut retirer le `P` et les zéros de gauche |
 
 ```python hide-code
 print("commandes (lignes d'export) :", len(site), "| références distinctes :", site["order_ref"].nunique(), "| lignes d'articles :", len(site_l))
@@ -126,7 +126,7 @@ L'export de la caisse est produit chaque mois, mais **le logiciel a changé de r
 | juillet à septembre | UTF-8 avec marque BOM | `;` | virgule | `Quantité` | `jj/mm/aa` | 8 |
 | octobre à décembre | UTF-8 avec marque BOM | `,` | point | `Qté` | `jj/mm/aaaa` | 9 (une colonne `Remise (%)` en plus) |
 
-Chaque fichier commence par trois lignes de titre, répète son en-tête toutes les soixante lignes (le « changement de page »), se termine par une ligne de total, comporte quelques montants vides et, parfois, une ligne répétée par un double passage en caisse.
+(La marque BOM, ou marque d'ordre des octets, est un signe invisible que certains logiciels placent au début d'un fichier UTF-8 ; la section 1.5 y revient.) Chaque fichier commence par trois lignes de titre, répète son en-tête toutes les soixante lignes (le « changement de page »), se termine par une ligne de total, comporte quelques montants vides et, parfois, une ligne répétée par un double passage en caisse.
 
 ```python hide-code
 regimes = {}
@@ -180,7 +180,7 @@ feuille : A1:N141 | cellules fusionnées : 6 | cellules de données : 1512
 
 ### Les profils clients et les montants saisis
 
-Deux petits jeux servent aux chapitres de nettoyage proprement dit. **`profil_clients.csv`** donne, pour 6 000 clients, l'âge, le revenu annuel estimé, le nombre de commandes et la dépense de 2025, la satisfaction moyenne et le temps passé sur le site ; trois colonnes ont des **trous**, et ils n'ont pas la même origine, ce qui change tout (section 1.1). **`montants_saisis.csv`** reprend 6 000 lignes de commande de 2024 dans lesquelles ont été glissées des anomalies de saisie, que le chapitre 1 apprend à repérer (section 1.2).
+Deux petits jeux servent aux chapitres de nettoyage proprement dit. **`profil_clients.csv`** donne, pour 6 000 clients, l'âge, le revenu annuel estimé, le nombre de commandes et la dépense de 2025, la satisfaction moyenne et le temps passé sur le site ; trois colonnes ont des **trous**, et ils n'ont pas la même origine, ce qui change tout (section 1.1). **`montants_saisis.csv`** reprend 6 000 lignes de commande de 2023 et du début de 2024, dans lesquelles ont été glissées des anomalies de saisie, que le chapitre 1 apprend à repérer (section 1.2).
 
 ```python hide-code
 print("profils : manquants par colonne :", {c: int(n) for c, n in prof.isna().sum().items() if n})
@@ -251,7 +251,7 @@ Les copies d'écran ne sont pas toutes de la même nature, et le livre le dit ch
 
 - les **maquettes** sont dessinées avec matplotlib (comme celles de Power Query ou d'un classeur) ;
 - les **captures réelles** sont faites sur des outils libres que l'on exécute ici, avec un navigateur sans interface (par exemple un rapport HTML de Great Expectations) ;
-- les **images empruntées** à Internet ne le sont que si leur licence autorise la réutilisation ; elles sont alors créditées dans la légende et dans le fichier `figures/credits.md`. Nous n'utilisons pas de captures prises dans la documentation ou le site d'un éditeur de logiciel commercial.
+- **aucune image n'est empruntée** à Internet dans ce volume, et nous n'utilisons pas de captures prises dans la documentation ou le site d'un éditeur de logiciel commercial.
 
 ### Régénérer les données et refaire les calculs
 
@@ -266,10 +266,10 @@ make pdf                          # reconstruit le livre et le cahier en PDF
 ## Conventions du volume
 
 - **Monnaie, villes, canaux** : montants en **\$** ; villes « Ville A » à « Ville T » ; canaux `Boutique`, `Site`, `Réseaux`.
-- **Personnes** : tous les noms sont **inventés** ; les adresses de messagerie utilisent des domaines réservés aux exemples (`exemple.org`, `courrier.test`, `mail.example`).
+- **Personnes** : tous les noms sont **inventés** ; les adresses de messagerie utilisent des domaines réservés aux exemples (`example.org`, `courrier.test`, `mail.example`).
 - **Nombres** : à la française dans le texte (espace pour les milliers, virgule décimale), à l'anglaise dans les sorties de programme.
 - **Dates** : `aaaa-mm-jj` dans les programmes ; les formats `jj/mm/aaaa` ou `mm/jj/aaaa` sont ceux des fichiers reçus.
 - **Aléatoire** : toute simulation fixe sa **graine**.
 - **Encadrés** : 💡 intuition · 📐 formule · 🧪 expérience · ⚠️ piège · ✅ à retenir · 🧭 repère ou section facultative · 📒 pour s'entraîner · 📦 données.
 
-> ✅ **À retenir.** Les sources du volume sont **simulées et volontairement désordonnées** : un CRM de 7 140 lignes pour 6 000 clients, un export web qui change d'unité en septembre, douze exports de caisse sous trois réglages, un catalogue fournisseur, un tableur saisi à la main, des profils à trous et des montants à anomalies. Les fichiers `verite_*` sont des **corrigés** à n'ouvrir qu'à la fin. Les formules Excel sont vérifiées avec LibreOffice ; les captures d'écran sont des maquettes, des captures d'outils libres ou des images sous licence libre créditées.
+> ✅ **À retenir.** Les sources du volume sont **simulées et volontairement désordonnées** : un CRM de 7 140 lignes pour 6 000 clients, un export web qui change d'unité en septembre, douze exports de caisse sous trois réglages, un catalogue fournisseur, un tableur saisi à la main, des profils à trous et des montants à anomalies. Les fichiers `verite_*` sont des **corrigés** à n'ouvrir qu'à la fin. Les formules Excel sont vérifiées avec LibreOffice ; les copies d'écran sont des maquettes ou des captures d'outils libres.

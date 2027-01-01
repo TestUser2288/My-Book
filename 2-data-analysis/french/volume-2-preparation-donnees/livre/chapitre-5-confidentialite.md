@@ -15,7 +15,7 @@ Deux idées le traversent. La première est que **retirer les noms ne suffit pre
 ## Le chemin de ce chapitre
 
 | Section | Question | Idée centrale |
-|---|---|---|
+|---------|------------------------------|----------------------------------------|
 | 5.1 | Qu'est-ce qu'une donnée personnelle, et que doit-on en faire ? | Un identifiant direct n'est que la partie visible : les quasi-identifiants identifient aussi ; des principes simples guident l'analyste |
 | 5.2 | Comment remplacer un identifiant sans le perdre ni le trahir ? | Pseudonymiser n'est pas anonymiser ; un hachage sans clé se retrouve par dictionnaire |
 | 5.3 | Comment mesurer le risque de reconnaître une personne ? | Unicité, k-anonymat, recoupement, l-diversité ; la confidentialité différentielle en une page |
@@ -54,7 +54,7 @@ On range habituellement les colonnes d'un fichier en trois familles, qui n'appel
 Voici le classement des colonnes du CRM de la boutique, tel que vous le feriez avant d'envoyer quoi que ce soit.
 
 | Colonne | Famille | Risque | Conduite habituelle |
-|---|---|---|---|
+|------------------------------|--------------------|------------|------------------------------------|
 | `prenom`, `nom` | identifiant direct | élevé | retirer, ou remplacer par un pseudonyme |
 | `email`, `telephone` | identifiant direct | élevé | retirer, ou pseudonymiser avec une clé secrète (5.2) |
 | `id_crm` | identifiant interne | moyen | remplacer par un pseudonyme qui ne se déduit pas |
@@ -72,7 +72,7 @@ Les textes qui protègent les données personnelles varient d'un pays à l'autre
 
 1. **Finalité.** On collecte des données pour un but **précis et annoncé** (livrer une commande, envoyer une offre), et on ne les réutilise pas pour un but incompatible. Envoyer le CRM à un prestataire pour une analyse est un **nouvel usage** : il faut se demander si les clients s'y attendaient.
 2. **Minimisation.** On ne garde et on ne transmet que les données **nécessaires** au but. C'est le principe qui compte le plus pour un analyste : la question « ai-je besoin de cette colonne ? » vaut mieux que n'importe quel outil de masquage.
-3. **Base légale.** Chaque traitement repose sur une justification admise : le contrat (livrer la commande), l'obligation légale (conserver une facture), l'intérêt légitime, ou le **consentement** de la personne (envoyer des offres commerciales, dans beaucoup de cadres).
+3. **Base légale.** Chaque traitement repose sur une justification admise, par exemple : le contrat (livrer la commande), l'obligation légale (conserver une facture), l'intérêt légitime, ou le **consentement** de la personne (envoyer des offres commerciales, dans beaucoup de cadres).
 4. **Exactitude.** Les données doivent être justes et tenues à jour : un doublon, une adresse périmée, un consentement contradictoire sont des **défauts de qualité qui deviennent des défauts de conformité**.
 5. **Limitation de la conservation.** On ne garde pas indéfiniment : une durée est fixée, et les données sont supprimées ou anonymisées ensuite.
 6. **Sécurité.** Accès restreint, chiffrement, journaux : les données sont protégées contre la perte et la divulgation.
@@ -102,7 +102,6 @@ TRUE       338
 OUI        331
 non        140
 ```
-<!--sortie-->
 
 Sept façons d'écrire « oui » ou « rien » (et « non » pour les lignes de test). Pour une campagne d'envoi, la règle de lecture à retenir est celle de la **précaution** : seules les valeurs qui expriment clairement un accord comptent comme un consentement ; **le vide n'est pas un oui**. Normalisons, puis comptons sur les 7 000 lignes qui ne sont pas des lignes de test. (Pour savoir quelles lignes sont des tests et lesquelles appartiennent à quel client, nous utilisons ici le fichier de **vérité** ; dans une situation réelle, c'est le dédoublonnage du chapitre 1 et de la section 2.5 qui fournirait ce regroupement.)
 
@@ -115,7 +114,6 @@ print("lignes avec consentement :", round(reelles["consent"].mean() * 100, 1), "
 ```text
 lignes avec consentement : 69.1 % | lignes vides : 30.9 %
 ```
-<!--sortie-->
 
 Reste un piège que seuls les doublons révèlent. Quand un client apparaît sur plusieurs lignes (le chapitre 1, section 1.3, et la section 2.5 en ont montré l'origine), ses lignes peuvent **se contredire** : une ligne dit oui, l'autre est vide. Combien de clients sont concernés, et que change la règle que l'on choisit pour trancher ?
 
@@ -129,9 +127,8 @@ print("consentement si 'au moins une ligne' :", round((par_client["max"] == 1).m
 clients sur plusieurs lignes : 950 | clients aux lignes contradictoires : 397
 consentement si 'au moins une ligne' : 72.4 % | si 'toutes les lignes' : 65.8 %
 ```
-<!--sortie-->
 
-Les deux règles donnent des résultats différents : 72,4 % des clients seraient joignables avec la règle « au moins une ligne » (qui **peut** contacter une personne qui a refusé ailleurs), 65,8 % avec la règle de précaution « toutes les lignes ». L'écart de **6,6 points** représente des clients que l'on contacterait **sans être sûr de leur accord**. Le choix n'est pas statistique mais éthique et juridique ; l'analyste doit en revanche **le faire apparaître**, documenter la règle retenue (chapitre 4) et mesurer son effet.
+Les deux règles donnent des résultats différents : 72,4 % des clients seraient joignables avec la règle « au moins une ligne » (qui **peut** contacter une personne dont une autre ligne ne porte aucun accord), 65,8 % avec la règle de précaution « toutes les lignes ». L'écart de **6,6 points** représente des clients que l'on contacterait **sans être sûr de leur accord**. Le choix n'est pas statistique mais éthique et juridique ; l'analyste doit en revanche **le faire apparaître**, documenter la règle retenue (chapitre 4) et mesurer son effet.
 
 > ⚠️ **Piège.** Un vide n'est pas un accord, mais ce n'est pas non plus forcément un refus : c'est une **absence d'information**. Pour l'envoi, on le traite comme un non ; pour l'analyse (« quelle part des clients accepte ? »), on le traite comme une **valeur manquante** que l'on signale.
 
@@ -156,9 +153,8 @@ print("clients dont TOUTES les lignes sont retrouvées : exact", int((resume["n"
 lignes concernées : 1950 | retrouvées par e-mail exact : 1362 | après normalisation : 1624
 clients dont TOUTES les lignes sont retrouvées : exact 371 | normalisé 628 sur 950
 ```
-<!--sortie-->
 
-Avec la recherche exacte, seuls 371 clients sur 950 sont **entièrement** effacés ; la normalisation en retrouve 628. Les autres lignes (e-mail absent, invalide ou différent) ne se retrouvent qu'avec les méthodes de **rapprochement approximatif** de la section 2.5, ou avec une clé interne commune. Moralité : **le dédoublonnage est aussi une obligation de conformité**. Une organisation qui efface « la ligne » d'une personne en laissant deux copies de son nom dans le fichier n'a pas honoré sa demande.
+Avec la recherche exacte, seuls 371 clients sur 950 sont **entièrement** effacés ; la normalisation en retrouve 628. Les autres lignes (e-mail absent, invalide ou différent) ne se retrouvent qu'avec les méthodes de **rapprochement approximatif** de la section 2.5, ou avec une clé interne commune. Moralité : **le dédoublonnage est aussi une obligation de conformité**. Une organisation qui efface « la ligne » d'une personne en laissant deux copies de son nom dans le fichier n'a pas honoré sa demande. C'est aussi la réponse à la gérante : supprimer des lignes prend une seconde, c'est les **retrouver toutes** qui prend du temps. Ce droit a d'ailleurs des limites dans la plupart des cadres : une facture que la loi oblige à conserver, par exemple, ne s'efface pas à la demande.
 
 > 🧭 **En pratique.** Pour pouvoir répondre à une demande d'accès ou d'effacement, tenez une **cartographie** : quelles tables contiennent des données personnelles, comment elles se relient (une clé commune, de préférence), où se trouvent les **copies** (exports Excel, sauvegardes, fichiers envoyés à des prestataires). Une donnée que l'on ne sait pas localiser est une donnée que l'on ne sait pas protéger.
 
@@ -170,7 +166,7 @@ Avec la recherche exacte, seuls 371 clients sur 950 sont **entièrement** effac�
 
 ## 5.2 Pseudonymisation et anonymisation
 
-On croit souvent qu'il suffit de « rendre le fichier anonyme » en remplaçant les noms par des codes. Cette section montre pourquoi cette croyance est fausse, ce que la **pseudonymisation** protège réellement, comment la faire correctement (une clé secrète, une table de correspondance gardée à part), et ce qu'il faut de plus pour parler d'**anonymisation**. Elle passe en revue les techniques usuelles (suppression, masquage, généralisation, bruit, données synthétiques) en mesurant, à chaque fois, **ce qu'elles font perdre**.
+On croit souvent qu'il suffit de « rendre le fichier anonyme » en remplaçant les noms par des codes. Cette section montre pourquoi cette croyance est fausse, ce que la **pseudonymisation** protège réellement, comment la faire correctement (une clé secrète, une table de correspondance gardée à part), et ce qu'il faut de plus pour parler d'**anonymisation**. Elle passe en revue les techniques usuelles (suppression, masquage, généralisation, bruit, données synthétiques) en mesurant, pour plusieurs d'entre elles, **ce qu'elles font perdre**.
 
 ### 5.2.1 Pseudonymiser : remplacer l'identifiant par un code
 
@@ -182,19 +178,18 @@ La bonne façon de procéder tient en trois règles. On **tire des pseudonymes a
 rng = np.random.default_rng(42)
 pseudo = pd.Series([f"c_{v:08d}" for v in rng.choice(10**8, size=len(x), replace=False)], index=x["id_client"])
 correspondance = pseudo.rename("pseudonyme").reset_index()               # à conserver à part, sous clé
-envoi = x.assign(pseudonyme=x["id_client"].map(pseudo)).drop(columns=["id_client"])
+envoi = x.assign(pseudonyme=x["id_client"].map(pseudo)).drop(columns=["id_client"]).sort_values("pseudonyme")
 print(envoi[["pseudonyme", "ville", "annee_naissance", "canal_acquisition"]].head(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
 pseudonyme   ville  annee_naissance canal_acquisition
-c_37077585 Ville K             1992          Boutique
-c_53823529 Ville B             1991          Boutique
-c_71344719 Ville Q             1985          Boutique
+c_00051872 Ville I             1993              Site
+c_00056811 Ville J             2002          Boutique
+c_00106742 Ville L             1980          Boutique
 ```
-<!--sortie-->
 
-Le fichier d'envoi ne contient plus d'`id_client`. Mais gardez deux idées en tête pour la suite. D'abord, la table de correspondance est **le point faible** : celui qui la possède défait la pseudonymisation d'un geste, donc elle se protège comme un secret. Ensuite, et surtout, les colonnes restantes (`ville`, `annee_naissance`, `canal_acquisition`…) sont des **quasi-identifiants** : le pseudonyme ne les protège pas (section 5.3).
+Le fichier d'envoi ne contient plus d'`id_client`. Deux détails comptent. Nous avons **trié par pseudonyme** : dans l'ordre d'origine, la première ligne serait celle du client 1, la deuxième celle du client 2, et l'ordre des lignes suffirait à défaire le travail. Et la graine fixe (`42`) ne sert ici qu'à rendre le livre reproductible : en situation réelle, on tire les pseudonymes **sans graine connue** (par exemple avec le module `secrets`), sinon n'importe qui peut refaire le tirage. Pour la suite, gardez deux idées en tête. D'abord, la table de correspondance est **le point faible** : celui qui la possède défait la pseudonymisation d'un geste, donc elle se protège comme un secret. Ensuite, et surtout, les colonnes restantes (`ville`, `annee_naissance`, `canal_acquisition`…) sont des **quasi-identifiants** : le pseudonyme ne les protège pas (section 5.3).
 
 ### 5.2.2 Le hachage sans clé ne protège pas
 
@@ -212,11 +207,10 @@ print("adresses candidates :", len(dico), "| empreintes retrouvées :", int(retr
 ```text
 adresses candidates : 17985 | empreintes retrouvées : 5142 sur 6000 (85.7 %)
 ```
-<!--sortie-->
 
 L'attaque retrouve **plus de 85 %** des adresses. Les autres portent un numéro (`prenom.nom63@…`) que le dictionnaire n'avait pas prévu ; un dictionnaire plus riche les retrouverait aussi. Le calcul est **instantané** : on teste 17 985 adresses en une fraction de seconde.
 
-Le cas des **identifiants numériques** est pire encore. Si le pseudonyme est le hachage du numéro de client (1, 2, 3…), l'espace à explorer est minuscule : on essaie tous les entiers jusqu'à un million.
+Le cas des **identifiants numériques** est pire encore. Si le pseudonyme est le hachage du numéro de client (1, 2, 3…), l'espace à explorer est minuscule : on essaie tous les entiers jusqu'à 100 000.
 
 ```python
 table_ids = {O.sha256(i): i for i in range(1, 100_001)}
@@ -227,7 +221,6 @@ print("identifiants retrouvés :", int(trouves.sum()), "sur", len(ident), "avec"
 ```text
 identifiants retrouvés : 6000 sur 6000 avec 100000 essais
 ```
-<!--sortie-->
 
 Tous les identifiants sont retrouvés. La leçon est générale : **un hachage protège un secret imprévisible, pas un identifiant prévisible**. Dès que l'ensemble des entrées possibles est petit (des numéros), structuré (prénom.nom@domaine) ou devinable (dates de naissance, numéros de téléphone), le hachage nu n'est qu'un déguisement.
 
@@ -246,7 +239,6 @@ print("empreintes à clé retrouvées par le même dictionnaire :", int(a_cle.is
 ```text
 empreintes à clé retrouvées par le même dictionnaire : 0 sur 6000
 ```
-<!--sortie-->
 
 Aucune. Le hachage à clé conserve par ailleurs la propriété utile du hachage : **le même e-mail donne toujours la même empreinte**, donc deux fichiers pseudonymisés avec la même clé peuvent être **rapprochés** sans que personne ne voie l'adresse. Vérifions-le en rapprochant le CRM et l'export du site par leurs adresses (après normalisation en minuscules, sans espaces).
 
@@ -260,7 +252,6 @@ print("adresses communes, vues par clé :", len(pc & ps), "| vues en clair :", l
 ```text
 adresses communes, vues par clé : 2845 | vues en clair : 2845
 ```
-<!--sortie-->
 
 Le rapprochement par empreintes à clé donne exactement le même résultat que le rapprochement en clair : la pseudonymisation a **préservé l'utilité** (on peut relier les sources) tout en retirant l'adresse du fichier. Trois précautions : la clé est **longue, aléatoire et rangée hors du fichier** (un coffre ou un gestionnaire de secrets, jamais dans le code partagé) ; on **normalise avant de hacher** (sinon `Jean@…` et `jean@…` donnent deux pseudonymes) ; on **change la clé** d'un projet à l'autre si l'on ne veut pas qu'un prestataire puisse relier ses fichiers entre eux.
 
@@ -271,7 +262,7 @@ Le rapprochement par empreintes à clé donne exactement le même résultat que 
 La pseudonymisation ne traite que les **identifiants**. Pour les quasi-identifiants et les valeurs, on dispose d'autres techniques, qui retirent de l'information en échange de protection. Chaque ligne du tableau suivant est un choix.
 
 | Technique | Exemple | Ce qu'elle protège | Ce qu'elle coûte |
-|---|---|---|---|
+|----------------------|------------------------------|------------------------|------------------------|
 | **Suppression** | retirer `prenom`, `nom`, `telephone` | l'identité directe | l'information de la colonne |
 | **Masquage** | `z***@courrier.test` | la lecture à l'œil | peu : le domaine reste utile |
 | **Généralisation** | année de naissance → tranche de dix ans ; ville → région | la reconnaissance par recoupement | la finesse de l'analyse (5.3) |
@@ -296,9 +287,8 @@ print("moyenne : brut", round(x["revenu_annuel"].mean()), "| bruité", round(bru
 corrélation âge-revenu : brut 0.36 | bruité 0.332 | arrondi à 1 000 0.36
 moyenne : brut 28322 | bruité 28280 | écart-type brut 11212 | bruité 12305
 ```
-<!--sortie-->
 
-Un bruit gaussien d'écart-type 5 000 € **ne change presque pas la moyenne** (le bruit se compense en moyenne), mais il **gonfle l'écart-type** et **affaiblit la corrélation** (de 0,36 à environ 0,33) : c'est le compromis typique, d'autant plus visible que l'on regarde de petits groupes. L'arrondi à 1 000 € est beaucoup moins coûteux pour l'analyse, mais il protège aussi beaucoup moins : le revenu reste connu à 500 € près.
+Un bruit gaussien d'écart-type 5 000 \$ **ne change presque pas la moyenne** (le bruit se compense en moyenne), mais il **gonfle l'écart-type** et **affaiblit la corrélation** (de 0,36 à environ 0,33) : c'est le compromis typique, d'autant plus visible que l'on regarde de petits groupes. L'arrondi à 1 000 \$ est beaucoup moins coûteux pour l'analyse, mais il protège aussi beaucoup moins : le revenu reste connu à 500 \$ près.
 
 Reste la tentation des **données synthétiques** : puisqu'on ne peut pas partager les vraies lignes, on en fabrique de fausses. La méthode la plus simple consiste à tirer chaque colonne séparément selon sa distribution. Les moyennes sont alors préservées, mais **les liens entre colonnes disparaissent**.
 
@@ -310,7 +300,6 @@ print("corrélation âge-revenu : vraie", r(x["revenu_annuel"]), "| synthétique
 ```text
 corrélation âge-revenu : vraie 0.36 | synthétique (colonnes tirées indépendamment) -0.003
 ```
-<!--sortie-->
 
 La corrélation de 0,36 est devenue nulle : le jeu synthétique **ne permettrait plus de retrouver la relation entre l'âge et le revenu**, qui est justement ce que le prestataire voulait étudier. Des méthodes plus fines (modèles génératifs) reproduisent mieux les liens, mais plus elles reproduisent fidèlement les lignes réelles, plus elles risquent de **recopier** des individus : un jeu synthétique n'est pas automatiquement anonyme et se teste comme les autres (5.3).
 
@@ -324,7 +313,7 @@ Pour juger si un jeu de données est vraiment anonyme, on se pose trois question
 2. **Le recoupement.** Peut-on relier cette ligne à une autre source (un autre fichier, un registre public, la mémoire de quelqu'un) ?
 3. **L'inférence.** Peut-on déduire une information sur une personne **sans même l'identifier**, parce que son groupe est homogène ?
 
-Si l'on répond « oui » à l'une des trois, le fichier n'est pas anonyme. Ces questions sont exactement celles que la section 5.3 transforme en **mesures** : l'unicité (individualisation), le k-anonymat et l'attaque par recoupement (recoupement), la l-diversité (inférence).
+Si l'on répond « oui » à l'une des trois, le fichier n'est pas anonyme. Ces questions sont exactement celles que la section 5.3 transforme en **mesures** : l'unicité et le k-anonymat (individualisation), l'attaque par recoupement (recoupement), la l-diversité (inférence).
 
 | | Pseudonymisé | Anonymisé |
 |---|---|---|
@@ -366,7 +355,6 @@ print(pd.DataFrame(lignes, columns=["colonnes connues", "groupes", "clients uniq
           ville, annee_naissance, canal_acquisition     2088              830       13.8
 ville, annee_naissance, canal_acquisition, fidelite     2968             1581       26.4
 ```
-<!--sortie-->
 
 Le résultat est brutal. La **ville seule** ne désigne personne (aucun client unique) ; la ville et l'année de naissance isolent déjà 3,4 % des clients ; en ajoutant le canal, 13,8 % ; avec la carte de fidélité, **plus d'un client sur quatre (26,4 %)** est unique. Quatre informations que n'importe quel proche, voisin ou collègue peut connaître suffisent à désigner un client sur quatre.
 
@@ -382,7 +370,6 @@ print(len(cible), "ligne trouvée\n" + cible[["revenu_annuel", "depense_2025", "
  revenu_annuel  depense_2025  satisfaction_moy
        54000.0           0.0              4.61
 ```
-<!--sortie-->
 
 Une seule ligne correspond : il vient d'apprendre le **revenu estimé**, la **dépense** et la **satisfaction** de la personne, sans que son nom ait jamais figuré dans le fichier. C'est la définition d'une **réidentification** : les valeurs sensibles se sont raccrochées à une personne connue, par le seul jeu des quasi-identifiants.
 
@@ -399,22 +386,21 @@ Le calcul est un simple comptage de groupes : on regroupe par quasi-identifiants
 
 ```python
 tg = O.taille_groupes(x, QI)
-classes = pd.cut(tg, [0, 1, 2, 4, 9, 100], labels=["1", "2", "3-4", "5-9", "10 et +"]).value_counts().sort_index()
+classes = pd.cut(tg, [0, 1, 2, 4, 9, 100], labels=["1", "2", "3-4", "5-9", "10 et +"]).value_counts().sort_index().rename_axis("taille du groupe")
 print(pd.DataFrame({"clients": classes, "%": (classes / len(x) * 100).round(1)}).to_string())
 print("clients dans un groupe de moins de 5 :", int((tg < 5).sum()), f"({(tg < 5).mean() * 100:.1f} %)")
 ```
 <!--sortie-->
 ```text
-         clients     %
-ville                 
-1           1581  26.4
-2           1366  22.8
-3-4         1567  26.1
-5-9         1293  21.6
-10 et +      193   3.2
+                  clients     %
+taille du groupe               
+1                    1581  26.4
+2                    1366  22.8
+3-4                  1567  26.1
+5-9                  1293  21.6
+10 et +               193   3.2
 clients dans un groupe de moins de 5 : 4514 (75.2 %)
 ```
-<!--sortie-->
 
 Pour un seuil usuel de k = 5, **plus de trois clients sur quatre** (75,2 %) sont dans un groupe de moins de 5 personnes. Le seuil de 5 n'a rien de sacré : plus k est grand, plus la protection est forte et plus l'information se dégrade. On le choisit selon la sensibilité des données et l'environnement (qui recevra le fichier ?), et on le **note** dans la documentation du jeu de données.
 
@@ -440,7 +426,6 @@ ville, tranche de 10 ans, canal, carte      710      1      142     741         
 région, tranche, canal, carte               176      1       16      79                       1.3
 région, tranche                              31      4        0       4                       0.1
 ```
-<!--sortie-->
 
 La généralisation fait tomber très vite le risque. En passant de la ville à la région et de l'année à la tranche, les clients uniques passent de 1 581 à 16, et les clients dans un petit groupe de 4 514 à 79. En dehors de la recette la plus généralisée (région et tranche seulement, qui n'a aucun client unique mais renonce au canal et à la carte), la recette « région, tranche, canal, carte » **garde les quatre colonnes** et ne laisse que 79 clients à supprimer pour atteindre k = 5, soit **1,3 %**.
 
@@ -453,7 +438,6 @@ print("lignes conservées :", len(k5), "| supprimées :", len(g) - len(k5), "| k
 ```text
 lignes conservées : 5921 | supprimées : 79 | k obtenu : 5
 ```
-<!--sortie-->
 
 Après suppression, le plus petit groupe compte 5 personnes : le fichier est **5-anonyme** pour ces quatre colonnes. Remarquez que la suppression a retiré des clients **rares**, donc potentiellement atypiques : elle n'est pas neutre, et il faut dire combien de lignes on a retirées et lesquelles (par exemple, les très jeunes ou les très âgés d'une région peu peuplée).
 
@@ -462,21 +446,20 @@ Après suppression, le plus petit groupe compte 5 personnes : le fichier est **5
 Aucune protection n'est gratuite. Mesurons ce qu'a coûté la généralisation sur trois usages de la table : la corrélation entre l'âge et le revenu, la moyenne du revenu, et la **géographie** du revenu.
 
 ```python
-mid = 2025 - (g["annee_naissance"] // 10 * 10 + 4.5)                     # âge approché par le milieu de la tranche
+mid = 2025 - (g["tranche"].str[:4].astype(int) + 4.5)                    # âge approché par le milieu de la tranche
 print("corrélation âge-revenu : exacte", round(float(np.corrcoef(g["age"], g["revenu_annuel"])[0, 1]), 3), "| avec la tranche", round(float(np.corrcoef(mid, g["revenu_annuel"])[0, 1]), 3))
 print("revenu moyen : avant", round(g["revenu_annuel"].mean()), "| après suppression des lignes rares", round(k5["revenu_annuel"].mean()))
 vm, rm = g.groupby("ville")["revenu_annuel"].mean(), g.groupby("region")["revenu_annuel"].mean()
-print("écart entre la ville la plus riche et la plus pauvre :", round(vm.max() - vm.min()), "€ | entre régions :", round(rm.max() - rm.min()), "€")
+print("écart entre la ville la plus riche et la plus pauvre :", round(vm.max() - vm.min()), "$ | entre régions :", round(rm.max() - rm.min()), "$")
 ```
 <!--sortie-->
 ```text
 corrélation âge-revenu : exacte 0.36 | avec la tranche 0.354
 revenu moyen : avant 28322 | après suppression des lignes rares 28281
-écart entre la ville la plus riche et la plus pauvre : 7638 € | entre régions : 3854 €
+écart entre la ville la plus riche et la plus pauvre : 7638 $ | entre régions : 3854 $
 ```
-<!--sortie-->
 
-Trois résultats. La **corrélation** âge-revenu est presque intacte (0,360 contre 0,354) : la tranche de dix ans suffit pour étudier la relation globale. La **moyenne** du revenu bouge à peine (28 322 € puis 28 281 €) : supprimer 1,3 % de lignes ne change pas le portrait d'ensemble. En revanche, la **géographie** se perd : l'écart de revenu moyen entre la ville la plus riche et la plus pauvre est de 7 638 €, alors que l'écart entre régions n'est que de 3 854 €. Si le prestataire voulait savoir quelles villes ont les revenus les plus élevés, la généralisation lui a **retiré la réponse**.
+Trois résultats. La **corrélation** âge-revenu est presque intacte (0,360 contre 0,354) : la tranche de dix ans suffit pour étudier la relation globale. La **moyenne** du revenu bouge à peine (28 322 \$ puis 28 281 \$) : supprimer 1,3 % de lignes ne change pas le portrait d'ensemble. En revanche, la **géographie** se perd : l'écart de revenu moyen entre la ville la plus riche et la plus pauvre est de 7 638 \$, alors que l'écart entre régions n'est que de 3 854 \$. Si le prestataire voulait savoir quelles villes ont les revenus les plus élevés, la généralisation lui a **retiré la réponse**.
 
 > 💡 **Intuition.** La protection se paie en **résolution** : on voit moins fin. Le bon réglage dépend de la question que se pose le destinataire : si elle porte sur des tendances globales (âge, canal), la généralisation coûte peu ; si elle porte sur les cas particuliers (un quartier, une ville), elle coûte cher et il faut soit renoncer à l'envoi, soit accepter un niveau de risque, soit organiser un **accès contrôlé** plutôt qu'un envoi (5.4).
 
@@ -487,36 +470,34 @@ L'unicité ne concerne pas que les profils. Les **données de transactions** son
 ```python
 cs = cmd[(cmd["canal"] == "Site") & (cmd["date_commande"] >= "2025-01-01")].copy()
 cs["total"] = cs["id_commande"].map(lig.groupby("id_commande")["montant"].sum().round(2))
-cs["mois"], cs["euro"] = cs["date_commande"].str[:7], cs["total"].round(0)
-savoir = {"le montant seul": ["total"], "le mois et le montant": ["mois", "total"], "la date et le montant arrondi à l'euro": ["date_commande", "euro"], "la date et le montant exact": ["date_commande", "total"]}
+cs["mois"], cs["dollar"] = cs["date_commande"].str[:7], cs["total"].round(0)
+savoir = {"le montant seul": ["total"], "le mois et le montant": ["mois", "total"], "la date et le montant arrondi au dollar": ["date_commande", "dollar"], "la date et le montant exact": ["date_commande", "total"]}
 print(pd.Series({k: round((cs.groupby(c)["total"].transform("size") == 1).mean() * 100, 1) for k, c in savoir.items()}, name="% de commandes uniques").to_string())
 ```
 <!--sortie-->
 ```text
-le montant seul                           17.1
-le mois et le montant                     54.3
-la date et le montant arrondi à l'euro    90.5
-la date et le montant exact               97.2
+le montant seul                            17.1
+le mois et le montant                      54.3
+la date et le montant arrondi au dollar    90.5
+la date et le montant exact                97.2
 ```
-<!--sortie-->
 
-Sur les 6 078 commandes du site en 2025, la **date et le montant exact** désignent **97,2 %** d'entre elles de façon unique ; avec le montant arrondi à l'euro, 90,5 % ; le mois et le montant, 54,3 % ; le montant seul, déjà 17,1 %. Et une fois la commande retrouvée, on apprend **tout le reste de l'historique** du client sous son pseudonyme.
+Sur les 6 078 commandes du site en 2025, la **date et le montant exact** désignent **97,2 %** d'entre elles de façon unique ; avec le montant arrondi au dollar, 90,5 % ; le mois et le montant, 54,3 % ; le montant seul, déjà 17,1 %. Et une fois la commande retrouvée, on apprend **tout le reste de l'historique** du client sous son pseudonyme.
 
 ```python
 connue = cs.iloc[100]
 trouvee = cs[(cs["date_commande"] == connue["date_commande"]) & (cs["total"] == connue["total"])]
 histo = cs[cs["id_client"] == trouvee["id_client"].iloc[0]]
-print("commande connue :", connue["date_commande"], connue["total"], "€ | commandes correspondantes :", len(trouvee))
-print("autres commandes du client :", len(histo) - 1, "| dépense totale du client :", round(histo["total"].sum(), 2), "€")
+print("commande connue :", connue["date_commande"], connue["total"], "$ | commandes correspondantes :", len(trouvee))
+print("autres commandes du client :", len(histo) - 1, "| dépense totale du client :", round(histo["total"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
-commande connue : 2025-01-07 99.81 € | commandes correspondantes : 1
-autres commandes du client : 3 | dépense totale du client : 439.73 €
+commande connue : 2025-01-07 99.81 $ | commandes correspondantes : 1
+autres commandes du client : 3 | dépense totale du client : 439.73 $
 ```
-<!--sortie-->
 
-Une seule commande connue (le 7 janvier, 99,81 €) correspond à **une seule ligne** du fichier ; en la retrouvant, l'attaquant découvre que ce client a passé 3 autres commandes et dépensé 439,73 € en tout. Aucun nom n'était dans le fichier : le motif « date, montant » a suffi à relier la ligne à une personne connue par une autre source. C'est l'attaque par **recoupement**.
+Une seule commande connue (le 7 janvier, 99,81 \$) correspond à **une seule ligne** du fichier ; en la retrouvant, l'attaquant découvre que ce client a passé 3 autres commandes sur le site en 2025 et dépensé 439,73 \$ en tout. Aucun nom n'était dans le fichier : le motif « date, montant » a suffi à relier la ligne à une personne connue par une autre source. C'est l'attaque par **recoupement**.
 
 ![Part des commandes du site retrouvées de façon unique selon ce que l'attaquant connaît : un montant et une date identifient presque toute commande.](figures/ch05-recoupement.png)
 
@@ -540,9 +521,8 @@ print("groupe le plus exposé :", grp.sort_values("part").iloc[-1].round(3).to_d
 taux d'insatisfaits : 14.9 % | groupes : 136 | groupes sans aucun insatisfait : 13 | clients concernés : 114
 groupe le plus exposé : {'n': 7.0, 'part': 0.429}
 ```
-<!--sortie-->
 
-Sur les 136 groupes, **13** ne comptent aucun client insatisfait, et leurs 114 membres sont donc connus pour **ne pas** l'être, rien qu'en connaissant leur groupe. À l'inverse, dans le groupe le plus exposé (7 personnes), 43 % sont insatisfaits, alors que la proportion générale est de 15 % : appartenir à ce groupe **triple** la probabilité d'être mécontent. Ici l'attribut n'est pas vraiment sensible ; remplacez-le par une information sur la santé ou les finances et la fuite devient sérieuse. Le k-anonymat est donc **nécessaire mais pas suffisant** : on vérifie aussi la **diversité** des valeurs sensibles dans les groupes, et l'on fusionne les groupes homogènes.
+Sur les 136 groupes, **13** ne comptent aucun client insatisfait, et leurs 114 membres sont donc connus pour **ne pas** l'être, rien qu'en connaissant leur groupe. À l'inverse, dans le groupe le plus exposé (7 personnes), 43 % sont insatisfaits, alors que la proportion générale est de 15 % : appartenir à ce groupe **triple presque** la probabilité d'être mécontent. Ici l'attribut n'est pas vraiment sensible ; remplacez-le par une information sur la santé ou les finances et la fuite devient sérieuse. Le k-anonymat est donc **nécessaire mais pas suffisant** : on vérifie aussi la **diversité** des valeurs sensibles dans les groupes, et l'on fusionne les groupes homogènes.
 
 ### 5.3.7 La confidentialité différentielle, en une page
 
@@ -564,7 +544,6 @@ print(tab.to_string())
 ε = 1     0.70 (13.9 %)   0.70 (1.4 %)    0.70 (0.1 %)
 ε = 5      0.14 (2.8 %)   0.14 (0.3 %)    0.14 (0.0 %)
 ```
-<!--sortie-->
 
 L'erreur absolue ne dépend que de ε (environ 7 pour ε = 0,1, 0,7 pour ε = 1) ; **l'erreur relative**, elle, dépend de la taille du groupe : pour un comptage de 5, un bruit de ε = 1 représente environ 14 % ; pour ε = 0,1, il dépasse 100 %, et le résultat est inutilisable. C'est la leçon centrale : **les petits groupes ne se protègent pas par le bruit, ils se masquent** (section 5.4).
 
@@ -583,9 +562,8 @@ for e in (0.1, 1, 5):
 ε = 1 : devine « insatisfait » dans 62 % des cas si elle l'est, 38 % si elle ne l'est pas
 ε = 5 : devine « insatisfait » dans 91 % des cas si elle l'est, 9 % si elle ne l'est pas
 ```
-<!--sortie-->
 
-Pour ε = 0,1, l'attaquant devine « insatisfait » dans 51 % des cas quand la personne l'est et dans 48 % quand elle ne l'est pas : **autant pile ou face**, il n'apprend rien. Pour ε = 5, il a raison 91 % du temps pour 9 % de fausses alertes : la protection est faible. Avec des comptages exacts, la réussite serait de 100 % pour 0 % de fausses alertes. Le paramètre ε est donc une **quantité de protection**, que l'on dépense à chaque résultat publié : publier dix fois le même comptage bruité revient à publier un comptage moyen très précis, d'où la notion de **budget**.
+Pour ε = 0,1, l'attaquant devine « insatisfait » dans 51 % des cas quand la personne l'est et dans 48 % quand elle ne l'est pas : **autant jouer à pile ou face**, il n'apprend presque rien. Pour ε = 5, il a raison 91 % du temps pour 9 % de fausses alertes : la protection est faible. Avec des comptages exacts, la réussite serait de 100 % pour 0 % de fausses alertes. Le paramètre ε est donc une **quantité de protection**, que l'on dépense à chaque résultat publié : publier dix fois le même comptage bruité permet d'en faire la moyenne, environ trois fois plus précise, d'où la notion de **budget**.
 
 
 ![Erreur relative médiane d'un comptage bruité selon ε, pour trois tailles de groupes (échelles logarithmiques) : pour un comptage de 5, l'erreur dépasse 10 % dès que ε est inférieur à environ 1,4.](figures/ch05-bruit.png)
@@ -603,7 +581,7 @@ Les trois sections précédentes ont donné les notions et les mesures. Celle-ci
 
 ### 5.4.1 Minimiser et séparer : préparer le fichier du prestataire
 
-La gérante voulait envoyer « le CRM tel quel ». Voici, pas à pas, ce qu'un analyste fait à la place. Le prestataire veut comprendre la relation entre l'âge, le revenu, le canal d'achat et la satisfaction : il n'a besoin ni des noms, ni des e-mails, ni des adresses, ni de la date de naissance exacte, ni de la ville précise.
+La gérante voulait envoyer « le CRM tel quel ». Voici, pas à pas, ce qu'un analyste fait à la place. Le prestataire veut comprendre la relation entre l'âge, la région, le canal d'acquisition, la carte de fidélité, le revenu et la satisfaction : il n'a besoin ni des noms, ni des e-mails, ni des adresses, ni de la date de naissance exacte, ni de la ville précise.
 
 1. **Minimiser** : on ne garde que les colonnes utiles à la question (ici : région, tranche d'âge, canal, carte, revenu, satisfaction).
 2. **Séparer** : l'identité (nom, e-mail) reste dans le CRM de la boutique ; le fichier d'analyse n'a qu'un **pseudonyme** à clé (5.2.3).
@@ -620,14 +598,13 @@ print("lignes envoyées :", len(envoi), "sur", len(x), "| lignes retirées (grou
 <!--sortie-->
 ```text
   pseudonyme   region   tranche canal_acquisition  fidelite  revenu_arrondi  satisfaction_moy
-c_5690fc60ba Région 3 1985-1994          Boutique         1         54000.0              4.61
-c_df00f34023 Région 1 1985-1994          Boutique         1         30000.0              3.94
-c_4f1efe30da Région 4 1985-1994          Boutique         0         42000.0              3.92
+c_08e8c73fde Région 1 1935-1944          Boutique         1         16000.0              2.89
+c_3f0b898d92 Région 1 1935-1944          Boutique         1         22000.0              3.99
+c_8e7bc0fe86 Région 1 1935-1944          Boutique         1         27000.0              4.05
 lignes envoyées : 5921 sur 6000 | lignes retirées (groupes de moins de 5) : 79
 ```
-<!--sortie-->
 
-Le fichier d'envoi compte 5 921 lignes sur 6 000 : les 79 clients des groupes trop petits ont été retirés. Il n'a plus ni nom, ni e-mail, ni identifiant interne, ni ville, ni année de naissance ; les quatre quasi-identifiants restants sont généralisés. Relisez-le avec les trois questions de 5.2.5 : on **ne peut plus isoler** un client (le plus petit groupe compte 5 personnes) ; on ne peut **recouper** qu'avec des informations déjà très générales ; reste l'**inférence**, qu'on a mesurée en 5.3.6. Ce n'est pas un fichier anonyme au sens strict (une personne qui connaîtrait la clé retrouverait les pseudonymes), mais le risque est **fortement réduit** et la démarche est **documentée**.
+Le fichier d'envoi compte 5 921 lignes sur 6 000 : les 79 clients des groupes trop petits ont été retirés. Les lignes affichées ont les mêmes quasi-identifiants : rien, dans ces colonnes, ne les distingue (la fonction trie les lignes par valeurs, pour que l'ordre des numéros de client ne se devine pas). Le fichier n'a plus ni nom, ni e-mail, ni identifiant interne, ni ville, ni année de naissance ; les quatre quasi-identifiants restants sont généralisés. Relisez-le avec les trois questions de 5.2.5 : on **ne peut plus isoler** un client par ces quatre colonnes (le plus petit groupe compte 5 personnes) ; on ne peut **recouper** qu'avec des informations déjà très générales ; reste l'**inférence**, qu'on a mesurée en 5.3.6. Ce n'est pas un fichier anonyme au sens strict (une personne qui connaîtrait la clé retrouverait les pseudonymes, et le revenu arrondi et la satisfaction restent des valeurs individuelles), mais le risque est **fortement réduit** et la démarche est **documentée**.
 
 > 🧭 **En pratique.** Gardez le **code** qui prépare le fichier d'envoi (comme la fonction ci-dessus) plutôt que le fichier lui-même : si les données changent, on refait l'envoi à l'identique, et la façon dont il a été fabriqué fait partie de la documentation du chapitre 4. Notez la valeur de k, la clé utilisée (son nom, pas sa valeur), la date, le destinataire et la finalité.
 
@@ -653,7 +630,6 @@ Ville L                 55  30      17  <5   41  20
 Ville N                 47  19      10  <5   41  24
 Ville O                 34  22       9  <5   32  13
 ```
-<!--sortie-->
 
 Sept cellules sont masquées, avec des effectifs aussi bas que 2. Mais **masquer ne suffit pas** si l'on publie aussi les totaux : une ligne dont on masque une seule cellule se retrouve par **soustraction**. C'est le problème de la **divulgation complémentaire**.
 
@@ -668,7 +644,6 @@ print("lignes avec exactement une cellule masquée :", len(retrouve), "| valeurs
 ```text
 lignes avec exactement une cellule masquée : 7 | valeurs retrouvées par soustraction : 7
 ```
-<!--sortie-->
 
 Les sept valeurs masquées se retrouvent exactement. La parade est la **suppression complémentaire** (masquer aussi une autre cellule de la ligne et de la colonne) ou, plus simplement, le **regroupement** : fusionner des modalités (deux villes voisines, deux canaux) jusqu'à ce qu'aucune cellule ne soit trop petite. Retenez la règle d'or : **ne publiez que des groupes assez gros pour que personne ne s'y reconnaisse, et vérifiez que les totaux ne trahissent pas ce que vous masquez**.
 
@@ -708,7 +683,7 @@ Et si, malgré tout, **un fichier est parti à la mauvaise adresse** ou qu'un cl
 Voici la liste que nous vous conseillons de recopier. Elle est volontairement courte : on s'en sert vraiment si elle tient sur une page.
 
 | # | Question | Comment vérifier |
-|---|---|---|
+|----|----------------------------------------|------------------------------------|
 | 1 | Quelle est la **finalité** ? Est-elle compatible avec la collecte ? | une phrase écrite, validée par le responsable |
 | 2 | Chaque colonne est-elle **nécessaire** ? | classement des colonnes (5.1.2), retrait des autres |
 | 3 | Reste-t-il un **identifiant direct** (nom, e-mail, téléphone, identifiant interne) ? | relecture des noms **et des contenus** de colonnes |
@@ -736,9 +711,8 @@ CRM brut                 suspectes : ['id_crm', 'prenom', 'nom', 'email', 'telep
 table clients + profil   suspectes : ['id_client'] | k = 1 | lignes uniques : 1581 | prêt à envoyer : False
 fichier d'envoi          suspectes : aucune | k = 5 | lignes uniques : 0 | prêt à envoyer : True
 ```
-<!--sortie-->
 
-Le CRM brut échoue avec six colonnes suspectes et 6 308 lignes uniques ; la table clients + profil échoue à cause de l'identifiant interne et de ses 1 581 lignes uniques ; seul le fichier d'envoi passe. Ce contrôle automatique est un **filet**, pas un **juge** : il ne voit ni la finalité, ni le recoupement avec une source qu'il ne connaît pas, ni un identifiant déguisé sous un nom de colonne anodin. La relecture par une personne reste obligatoire.
+Le CRM brut échoue avec six colonnes suspectes et 6 308 lignes uniques (sans compter les 424 lignes où l'une des trois colonnes est vide, que le calcul ignore) ; la table clients + profil échoue à cause de l'identifiant interne et de ses 1 581 lignes uniques ; seul le fichier d'envoi passe. Ce contrôle automatique est un **filet**, pas un **juge** : il ne voit ni la finalité, ni le recoupement avec une source qu'il ne connaît pas, ni un identifiant déguisé sous un nom de colonne anodin. La relecture par une personne reste obligatoire.
 
 ### 5.4.6 La personne chargée de la protection des données
 
@@ -768,13 +742,13 @@ Vous savez maintenant :
 Le chapitre a mis des chiffres sur des craintes que l'on garde d'habitude vagues :
 
 | Question | Ce que nous avons mesuré |
-|---|---|
+|----------------------------------------|--------------------------------------------------|
 | Combien de clients sont uniques sur ville, année de naissance, canal et carte ? | 1 581 sur 6 000 (26,4 %) ; k = 1 |
 | Combien de clients sont dans un groupe de moins de 5 ? | 4 514 (75,2 %) |
-| Que coûte le passage à k = 5 (région, tranche de dix ans, canal, carte) ? | 79 lignes supprimées (1,3 %) ; corrélation âge-revenu 0,360 → 0,354 ; écart géographique de revenu 7 638 € → 3 854 € |
+| Que coûte le passage à k = 5 (région, tranche de dix ans, canal, carte) ? | 79 lignes supprimées (1,3 %) ; corrélation âge-revenu 0,360 → 0,354 ; écart géographique de revenu 7 638 \$ → 3 854 \$ |
 | Un hachage sans clé protège-t-il les e-mails ? | 5 142 sur 6 000 retrouvés (85,7 %) ; avec une clé : 0 |
-| Une date et un montant d'une commande du site suffisent-ils ? | 97,2 % des commandes sont uniques ; 90,5 % avec le montant arrondi à l'euro |
-| Un groupe de 5 peut-il trahir ? | 13 groupes sur 136 sans aucun insatisfait ; un groupe de 7 avec 43 % d'insatisfaits (15 % en général) |
+| Une date et un montant d'une commande du site suffisent-ils ? | 97,2 % des commandes sont uniques ; 90,5 % avec le montant arrondi au dollar |
+| Un groupe d'au moins 5 personnes peut-il trahir ? | 13 groupes sur 136 sans aucun insatisfait ; un groupe de 7 avec 43 % d'insatisfaits (15 % en général) |
 | Que fait un bruit de Laplace sur un comptage de 5 ? | environ 14 % d'erreur pour ε = 1, plus de 100 % pour ε = 0,1 |
 | Masquer les petites cellules suffit-il ? | non : 7 valeurs masquées sur 7 retrouvées par soustraction des totaux |
 

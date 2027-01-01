@@ -14,7 +14,7 @@ Vous savez maintenant :
 Le chapitre a mis des chiffres sur des idées qui restent souvent abstraites. Tous viennent de calculs réellement exécutés sur les données de la boutique :
 
 | Question | Résultat mesuré |
-|---|---|
+|------------------------|----------------------------------------|
 | Un même « chiffre d'affaires du T4 pour le Site », quatre calculs honnêtes | 211 434 \$ (TTC), 176 195 \$ (HT), 214 993 \$ (avant remises), 166 108 \$ (extraction arrêtée au 15/12) |
 | Journal du nettoyage du CRM | 7 140 lignes lues, 140 de test et 677 doublons d'e-mail retirés, **6 323** lignes finales (équation de conservation vérifiée) |
 | Ce que ce nettoyage a réellement accompli (vérité) | les 140 lignes de test sont toutes bien retirées ; sur 677 doublons retirés, 674 sont vrais et **3** sont des fusions à tort ; **326** vrais doublons restent ; 5 997 clients distincts sur 6 000 |
@@ -22,7 +22,7 @@ Le chapitre a mis des chiffres sur des idées qui restent souvent abstraites. To
 | Le dictionnaire de `profil_clients` face à un fichier dégradé | 4 anomalies détectées sur 4 (colonne ajoutée, colonne disparue, type glissé, valeur hors domaine) |
 | Le dictionnaire du CRM face au CRM brut | 2 808 villes hors domaine, 2 428 consentements hors domaine, 2 161 consentements vides alors qu'ils sont obligatoires |
 | Combien de « clients actifs » ? | **2 654**, **3 148** ou **3 875** selon la définition (sur 6 000 inscrits) |
-| Statut des commandes du site, avant normalisation | `paid` : 3 629 ; `PAID` : 1 537 ; `Paid` : 907 ; `cancelled` : 186 : filtrer sur `paid` ferait perdre 40 % des commandes payées |
+| Statut des commandes du site, avant normalisation | `paid` : 3 629 ; `PAID` : 1 537 ; `Paid` : 907 ; `cancelled` : 186 : filtrer sur `paid` ferait perdre 40 % des lignes payées |
 | Lignage de la synthèse du T4 | 9 éléments en amont du message, 4 sources ; modifier `produits` touche 4 éléments |
 | Rejouer le chiffre du Site depuis le brut | 211 433,79 \$ sur 4 911 lignes, avec contrôle des empreintes |
 

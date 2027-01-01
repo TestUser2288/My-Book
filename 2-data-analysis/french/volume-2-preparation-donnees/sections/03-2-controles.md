@@ -19,7 +19,7 @@ En pandas, la forme la plus simple d'un contrôle est une fonction qui reçoit u
 
 Les contrôles les plus courants regardent la **forme** d'une valeur. Trois familles couvrent presque tous les besoins.
 
-- **Le type** : la valeur est-elle un nombre, une date, un texte ? On le teste en essayant de convertir : `pd.to_numeric(colonne, errors="coerce")` renvoie une absence là où la conversion échoue, et c'est cette absence que l'on compte.
+- **Le type** : la valeur est-elle un nombre, une date, un texte ? On le teste en essayant de convertir : `pd.to_numeric(colonne, errors="coerce")` renvoie une absence là où la conversion échoue, et ce sont ces absences que l'on compte (à part des cellules déjà vides).
 - **Le format** : la valeur respecte-t-elle un motif ? On utilise une **expression régulière** (un petit langage de motifs : `\d{5}` veut dire « cinq chiffres », `[^@\s]+` « un ou plusieurs caractères qui ne sont ni `@` ni un espace »).
 - **La liste de valeurs** : la valeur appartient-elle à un ensemble autorisé (`oui`, `non`) ?
 
@@ -37,7 +37,7 @@ def echecs_liste(serie, permises):
 
 Les deux fonctions ignorent volontairement les valeurs **absentes** : une absence relève de la complétude (3.1.2), pas du format. Mélanger les deux produirait un rapport illisible, où chaque cellule vide compterait comme une « erreur de format ».
 
-Appliquons-les au CRM, avec les contrôles de lecture du chapitre précédent :
+Appliquons-les au CRM, avec les fonctions de lecture des villes et des dates de naissance :
 
 ```python
 regles_crm = {
@@ -81,7 +81,7 @@ NUM n_consent_norm 2428
 NUM n_consent_non 140
 ```
 
-Le contrôle de consentement est le plus bruyant : 2428 lignes échouent, parce que « Oui », « OUI », « O », « 1 » et « TRUE » ne sont pas des « oui » au sens strict. C'est un excellent exemple de **règle trop stricte** : le contrôle est juste (la forme n'est pas normée), mais la bonne réponse est de **normaliser** (les quatre écritures veulent dire « oui »), pas de rejeter. À l'inverse, les 95 e-mails mal formés et les 199 codes postaux à quatre chiffres appellent une correction ou une enquête.
+Les taux sont ici calculés sur **toutes** les lignes (95 e-mails sur 7 140 font 1,3 %), alors qu'en 3.1.3 on divisait par les valeurs renseignées (1,4 %) : dites toujours quel dénominateur vous employez. Le contrôle de consentement est le plus bruyant : 2 428 lignes échouent, parce que « Oui », « OUI », « O », « 1 » et « TRUE » ne sont pas des « oui » au sens strict. C'est un excellent exemple de **règle trop stricte** : le contrôle est juste (la forme n'est pas normée), mais la bonne réponse est de **normaliser** (les cinq écritures veulent dire « oui »), pas de rejeter. À l'inverse, les 95 e-mails mal formés et les 199 codes postaux à quatre chiffres appellent une correction ou une enquête.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.2, exercice 3.6.
 
@@ -89,7 +89,7 @@ Le contrôle de consentement est le plus bruyant : 2428 lignes échouent, parce 
 
 Un **contrôle de plage** vérifie qu'une valeur reste dans des bornes (un montant positif, un âge entre 16 et 100). Une borne fixe se choisit avec le métier ; une borne statistique se déduit des données, comme la règle des 1,5 écart interquartile (voir le volume I, section 1.1.3).
 
-Un **contrôle de dépendance** compare plusieurs colonnes d'une même ligne : le montant d'une ligne de commande ne peut pas dépasser la quantité multipliée par le prix, et ne peut pas être négatif ni nul. Ce second type de règle utilise de l'information que la première ignore. Comparons-les sur les 6 000 lignes de commande saisies à la main, dont 85 contiennent une erreur de saisie connue (nous les révélerons à la fin) :
+Un **contrôle de dépendance** compare plusieurs colonnes d'une même ligne : le montant d'une ligne de commande ne peut pas dépasser la quantité multipliée par le prix, et ne peut pas être négatif ni nul. Ce second type de règle utilise de l'information que la première ignore. Comparons-les sur les 6 000 lignes de commande saisies à la main, dont 85 contiennent une erreur de saisie connue (la vérité ne sert ici qu'à juger les deux règles) :
 
 ```python
 q1, q3 = mont["montant"].quantile([0.25, 0.75])
@@ -121,15 +121,15 @@ NUM n_cross_fp 0
 NUM seuil_plage 109.32
 ```
 
-La règle de plage, qui ne regarde que le montant, signale 403 lignes au-dessus de 109,32 \$ mais n'en trouve que 52 vraies ; les 351 autres sont de grosses commandes parfaitement légitimes. La règle de dépendance en signale 85, **toutes** vraies (85), avec 0 fausse alerte. Elle repère même les montants **négatifs** et **nuls**, que la règle statistique, tournée vers le haut, ne voit pas.
+La règle de plage, qui ne regarde que le montant, signale 403 lignes au-dessus de 109,32 \$ mais n'en trouve que 52 vraies ; les 351 autres sont de grosses commandes parfaitement légitimes. La règle de dépendance en signale 85, **toutes** vraies (85), avec 0 fausse alerte. Elle repère même les montants **négatifs** et **nuls**, que la règle statistique, tournée vers le haut, ne voit pas. N'attendez pas un score aussi parfait dans la vraie vie : un montant saisi trop bas resterait positif et inférieur à quantité × prix, et passerait au travers.
 
-> 💡 **Intuition.** Une valeur n'est pas aberrante seule : elle l'est **par rapport à autre chose**. Un montant de 400 \$ est banal pour dix chaises et absurde pour un stylo à 2 \$. Les contrôles les plus précis comparent **des colonnes entre elles** (montant et prix, date de commande et date de livraison, ville et code postal).
+> 💡 **Intuition.** Une valeur n'est pas aberrante seule : elle l'est **par rapport à autre chose**. Un montant de 400 \$ est banal pour dix chaises et absurde pour un seul stylo à 2 \$. Les contrôles les plus précis comparent **des colonnes entre elles** (montant et prix, date de commande et date de livraison, ville et code postal).
 
 ### 3.2.4 Les contrôles d'unicité et de comptage : totaux de contrôle
 
 Trois contrôles très rentables n'ont rien de sophistiqué.
 
-- **L'unicité d'une clé** : un numéro de commande ne doit apparaître qu'une fois (`serie.duplicated()`). Sur l'export du site, le test trouve 121 numéros répétés.
+- **L'unicité d'une clé** : un numéro de commande ne doit apparaître qu'une fois (test : `serie.duplicated()`). Sur l'export du site, le test trouve 121 numéros répétés.
 - **Les totaux de contrôle** : quand une source donne un total, on le **recalcule** à partir du détail. La caisse en imprime un au bas de chaque fichier ; la comparaison avec la somme des lignes est un contrôle de bout en bout.
 - **Les comptages entre tables** : chaque en-tête doit avoir ses lignes, chaque ligne son en-tête.
 
@@ -211,6 +211,7 @@ premier jour dont le montant médian est plus de 10 fois celui de la semaine d'a
 
 ```python hide
 num("rapport_saut", round(float(premier.iloc[0]))); num("date_saut", premier.index[0].strftime("%d/%m/%Y"))
+num("med_jour_saut", float(jour[premier.index[0]])); num("med_semaine_avant", round(float(jour.rolling(7).median().shift(1)[premier.index[0]]), 2))
 mois = site.groupby(site["date"].dt.to_period("M"))["t"].median()
 num("med_aout", round(float(mois[pd.Period("2025-08")]), 1)); num("med_oct", round(float(mois[pd.Period("2025-10")]), 0)); num("ratio_oct_aout", round(float(mois[pd.Period("2025-10")] / mois[pd.Period("2025-08")])))
 num("n_jours_sans", int(len(pd.date_range("2025-01-01", "2025-12-31").difference(site["date"].unique())))); num("n_futur", int((site["date"] > REF).sum()))
@@ -228,6 +229,8 @@ fig.savefig("figures/ch03-rupture-site.png", dpi=200, bbox_inches="tight"); plt.
 ```text
 NUM rapport_saut 147
 NUM date_saut 15/09/2025
+NUM med_jour_saut 11676.5
+NUM med_semaine_avant 79.25
 NUM med_aout 85.7
 NUM med_oct 8396.0
 NUM ratio_oct_aout 98
@@ -236,11 +239,11 @@ NUM n_futur 0
 NUM n_site_ref_dup 121
 ```
 
-Le 15/09/2025, le rapport est de 147 : le montant médian des commandes passe d'une centaine de dollars à plus d'une dizaine de milliers. Aucune ligne, prise seule, n'est invalide ; c'est la **série** qui casse.
+Le 15/09/2025, le rapport est de 147 : le montant médian d'une commande passe d'environ 80 \$ la semaine d'avant à plus de 11 600. Aucune ligne, prise seule, n'est invalide ; c'est la **série** qui casse. (Un changement d'unité multiplie par 100 ; le reste vient de la variation ordinaire d'un jour à l'autre, avec environ dix-sept commandes par jour.)
 
 ![Montant médian des commandes du site par mois, lu sans précaution (échelle logarithmique). Il vaut environ 80 \$ de janvier à août, puis des milliers à partir de septembre : la plateforme exporte ses montants en centimes depuis le 15 septembre.](figures/ch03-rupture-site.png)
 
-La médiane mensuelle vaut 85,7 \$ en août et 8396,0 \$ en octobre, soit 98 fois plus. Une analyste qui n'aurait fait que sommer les montants du site aurait annoncé un chiffre d'affaires de quarante fois la réalité (3.3.3). Le contrôle temporel coûte cinq lignes et épargne cette erreur.
+La médiane mensuelle vaut 85,7 \$ en août et 8396 en octobre, soit 98 fois plus. Une analyste qui n'aurait fait que sommer les montants du site aurait annoncé un chiffre d'affaires de quarante fois la réalité (3.3.3). Le contrôle temporel coûte cinq lignes et épargne cette erreur.
 
 > ⚠️ **Piège : le contrôle ligne à ligne est aveugle aux ruptures.** Les contrôles de forme, de plage et d'unicité jugent chaque ligne isolément. Pour voir une rupture, il faut comparer des **périodes** : un niveau, une moyenne, une répartition de valeurs. La règle générale est de vérifier chaque colonne quantitative **dans le temps**, avant de l'agréger.
 
@@ -311,10 +314,10 @@ print(crm.loc[regles_crm["e-mail mal formé"], ["id_crm", "email"]].head(3).to_s
 id_crm                         email
   6450  vemonea..ostlin@mail.example
   2108 fevinia..valvane@mail.example
-  2106   orlonel..kelkan@exemple.org
+  2106   orlonel..kelkan@example.org
 ```
 
-On y reconnaît à l'œil un `@` doublé ou un point doublé : l'exemple dit la cause plus vite que le compteur.
+Le point doublé saute aux yeux (sur d'autres lignes, c'est l'`@` qui est doublé) : l'exemple dit la cause plus vite que le compteur.
 
 ### 3.2.7 Les mêmes contrôles en SQL
 
@@ -340,6 +343,8 @@ except sqlite3.IntegrityError as e:
 ligne refusée : CHECK constraint failed: code_postal IS NULL OR length(code_postal) = 5
 ```
 
+Remarquez le `IS NULL OR` du code postal. Il est là pour le lecteur : en SQL, une contrainte `CHECK` ne refuse une ligne que si sa condition est **fausse**, et une condition sur une valeur vide n'est ni vraie ni fausse. Un consentement vide serait donc accepté lui aussi ; pour l'interdire, on ajoute `NOT NULL`.
+
 La seconde est **détective** : on interroge des données déjà là, avec des requêtes de contrôle qui renvoient les lignes en échec. Le contrôle de format du code postal :
 
 ```sql
@@ -361,7 +366,7 @@ GROUP BY lower(trim(email)) HAVING COUNT(*) > 1 ORDER BY lignes DESC LIMIT 3;
 <!--sortie-->
 ```text
                 email_normalise  lignes
-    zomonin.valgren@exemple.org       3
+    zomonin.valgren@example.org       3
      yulono.wenmer@mail.example       3
 tamonia.nevtier21@courrier.test       3
 ```
@@ -377,7 +382,7 @@ SELECT COUNT(*) AS en_tetes_sans_ligne FROM site s LEFT JOIN site_lignes l ON l.
                   60
 ```
 
-Les trois requêtes retrouvent les chiffres de pandas. Les deux approches se complètent : la contrainte protège la porte, la requête de contrôle inspecte la maison. Une base bien conçue déclare ses contraintes, mais les fichiers (CSV, exports, tableurs) n'ont **aucune** contrainte : c'est là que les contrôles en code sont indispensables.
+La première et la troisième requête retrouvent les chiffres de pandas (199 et 60) ; la deuxième liste les adresses les plus répétées. Les deux approches se complètent : la contrainte protège la porte, la requête de contrôle inspecte la maison. Une base bien conçue déclare ses contraintes, mais les fichiers (CSV, exports, tableurs) n'ont **aucune** contrainte : c'est là que les contrôles en code sont indispensables.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.2, exercice 3.9.
 

@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 D = os.environ.get("DONNEES") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "donnees")
-DOMAINES = ["exemple.org", "courrier.test", "mail.example"]
+DOMAINES = ["example.org", "courrier.test", "mail.example"]
 OUI = ["oui", "Oui", "OUI", "O", "1", "TRUE"]
 
 
@@ -93,12 +93,14 @@ QI_ENVOI = ["region", "tranche", "canal_acquisition", "fidelite"]
 
 def preparer_envoi(x, cle, k=5):
     """fichier à confier à un prestataire : identifiant remplacé par un pseudonyme à clé, quasi-identifiants généralisés, revenu arrondi au millier,
-    lignes des groupes de moins de k personnes supprimées. Retourne (fichier, nombre de lignes supprimées)."""
+    lignes des groupes de moins de k personnes supprimées, lignes triées par valeurs (l'ordre d'origine suit les numéros de client : il trahirait les personnes).
+    Retourne (fichier, nombre de lignes supprimées)."""
     g = generaliser(x)
     g["pseudonyme"] = ["c_" + hmac256(i, cle)[:10] for i in g["id_client"]]
     g["revenu_arrondi"] = (g["revenu_annuel"] / 1000).round() * 1000
     garde = taille_groupes(g, QI_ENVOI) >= k
-    sortie = g.loc[garde, ["pseudonyme", "region", "tranche", "canal_acquisition", "fidelite", "revenu_arrondi", "satisfaction_moy"]].reset_index(drop=True)
+    sortie = g.loc[garde, ["pseudonyme", "region", "tranche", "canal_acquisition", "fidelite", "revenu_arrondi", "satisfaction_moy"]]
+    sortie = sortie.sort_values(QI_ENVOI + ["revenu_arrondi", "satisfaction_moy", "pseudonyme"]).reset_index(drop=True)
     return sortie, int((~garde).sum())
 
 

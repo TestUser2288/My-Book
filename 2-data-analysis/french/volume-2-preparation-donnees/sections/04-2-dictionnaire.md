@@ -16,10 +16,10 @@ Pour chaque colonne, on documente onze attributs. Les premiers décrivent la col
 |---|---|---|
 | **Nom** | Comment s'appelle-t-elle dans le fichier ? | `revenu_annuel` |
 | **Libellé** | Que représente-t-elle, en une phrase ? | revenu annuel estimé du foyer |
-| **Type** | Quel type de valeur, technique et logique ? | décimal (`float64`) |
+| **Type** | Quel type de valeur, technique et logique ? | décimal (`float64`), un montant |
 | **Unité** | En quelle unité ? | \$ |
-| **Valeurs permises** | Quel domaine, quelles bornes ? | positif ; modalités listées pour les catégories |
-| **Obligatoire** | Peut-elle être vide ? | non |
+| **Valeurs permises** | Quel domaine, quelles bornes ? | positif ; pour une catégorie, la liste de ses modalités |
+| **Obligatoire** | Peut-elle être vide ? | non obligatoire : elle peut être vide |
 | **Codage des manquants** | Que veut dire une cellule vide ? | « non estimé » |
 | **Exemple** | À quoi ressemble une valeur ? | 54 000 |
 | **Règle de calcul ou source** | D'où vient-elle ? | modèle d'estimation externe |
@@ -59,7 +59,7 @@ Mais ce squelette ne sait **pas** dire l'essentiel. Il ne sait pas que `revenu_a
 
 ### 4.2.3 L'enrichir à la main
 
-On complète le squelette avec ce que seule une personne du métier sait : le libellé, l'unité, les valeurs permises, le caractère obligatoire, le codage des manquants, la règle de calcul, la sensibilité. Le plus simple est de saisir ces informations dans un fichier texte structuré, puis de les **fusionner** avec le squelette : la partie automatique reste toujours à jour, la partie humaine est saisie une fois. Voici, au format YAML, l'entrée complète d'une colonne.
+On complète le squelette avec ce que seule une personne du métier sait : le libellé, l'unité, les valeurs permises, le caractère obligatoire, le codage des manquants, la règle de calcul, la sensibilité. Le plus simple est de saisir ces informations dans un fichier texte structuré, puis de les **fusionner** avec le squelette : la partie automatique reste toujours à jour, la partie humaine est saisie une fois. Voici, au format YAML, les principaux attributs d'une colonne.
 
 ```python
 import yaml
@@ -99,7 +99,7 @@ nb_commandes_2025           Nombre de commandes passées en 2025     commandes  
      minutes_site                       Temps passé sur le site       minutes            0.0 personnelle
 ```
 
-La colonne **« sensibilité »** mérite un mot : elle ne sert pas à l'analyse, elle sert à la **protection**. Elle distingue les colonnes qui identifient directement une personne (nom, adresse), celles qui permettent de la retrouver en les croisant (âge, ville, identifiant) et celles qui sont confidentielles pour l'entreprise (le coût d'achat). On la remplit dès maintenant, parce que le chapitre 5 en aura besoin.
+La colonne **« sensibilité »** mérite un mot : elle ne sert pas à l'analyse, elle sert à la **protection**. Elle emploie trois étiquettes : **personnelle** pour les colonnes qui décrivent ou nomment une personne (nom, adresse, âge, ville), **indirecte** pour celles qui ramènent à une personne par une autre table (l'identifiant du client) et **confidentielle** pour celles que l'entreprise ne veut pas divulguer (le coût d'achat). On la remplit dès maintenant, parce que le chapitre 5 en aura besoin.
 
 > 🧭 **En pratique.** Faites remplir le dictionnaire par **deux personnes** : celle qui connaît les données (l'analyste) pour les types et les manquants, celle qui connaît le métier (la gérante, un responsable) pour les libellés, les unités et les règles. Une colonne que personne ne sait décrire est une colonne qu'il ne faut pas utiliser.
 
@@ -110,7 +110,7 @@ La colonne **« sensibilité »** mérite un mot : elle ne sert pas à l'analyse
 Un dictionnaire ne sert que s'il est **trouvable, lisible et exploitable par un programme**. Cinq formats courants, aucun n'est le meilleur partout.
 
 | Format | Les + | Les − | Quand l'utiliser |
-|---|---|---|---|
+|------------------|--------------------------|--------------------------|--------------------------|
 | **Tableur** (`.xlsx`) | tout le monde sait l'ouvrir, saisie facile pour les non-techniciens | peu lisible par un programme, se périme en silence | dictionnaire rédigé par des métiers |
 | **CSV** | simple, versionnable, lisible par un programme | pas de mise en forme, pas de structure imbriquée | dictionnaire d'un seul jeu, en entrée d'un contrôle automatique |
 | **YAML** (ou JSON) | structuré, imbriqué, lisible par un humain et un programme | demande un peu de rigueur de syntaxe | dictionnaire pilotant un traitement |
@@ -154,7 +154,7 @@ profil_clients : aucune anomalie
 - colonne du dictionnaire absente du fichier : minutes_site
 ```
 
-Les quatre dégradations ont été détectées : une colonne apparue, une colonne disparue, un type qui a glissé et une valeur inconnue. Aucune de ces anomalies ne fait planter un calcul, et toutes peuvent fausser un résultat sans qu'on s'en aperçoive. Le même test, appliqué au CRM brut, vérifie son dictionnaire cette fois-ci contre **de vrais défauts**.
+Les quatre dégradations ont été détectées : une colonne apparue, une colonne disparue, un type qui a glissé et une valeur inconnue. Aucune de ces anomalies ne fait forcément planter un calcul, et toutes peuvent fausser un résultat sans qu'on s'en aperçoive. Le même test, appliqué au CRM brut, vérifie son dictionnaire cette fois-ci contre **de vrais défauts**.
 
 ```python
 crm_dico = O.dico_complet(crm, "crm_clients")
@@ -168,7 +168,7 @@ for a in O.verifier_dictionnaire(crm, crm_dico):
 - consentement_marketing : 2161 valeurs vides alors que la colonne est obligatoire
 ```
 
-Ici, le dictionnaire est **juste** (ce qu'on attend d'une ville, d'un consentement), et c'est **le fichier** qui ne le respecte pas : 2 808 villes écrites autrement que « Ville A » à « Ville T » (casse, faute, arabe), 2 428 consentements écrits autrement que « oui » ou « non » (`O`, `1`, `TRUE`, `OUI`…), et 2 161 consentements vides. Le test n'est pas un reproche fait aux données, c'est le **cahier des charges du nettoyage** : exactement ce que le chapitre 1 va corriger.
+Ici, le dictionnaire est **juste** (ce qu'on attend d'une ville, d'un consentement), et c'est **le fichier** qui ne le respecte pas : 2 808 villes écrites autrement que « Ville A » à « Ville T » (casse, faute, point final, arabe), 2 428 consentements écrits autrement que « oui » ou « non » (`O`, `1`, `TRUE`, `OUI`…), et 2 161 consentements vides. Le test n'est pas un reproche fait aux données, c'est le **cahier des charges du nettoyage** : exactement le genre de travail que le chapitre 1 vous a appris à faire.
 
 On branche ce test à la chaîne de traitement de façon qu'il l'arrête quand le fichier ne respecte plus son contrat.
 
@@ -206,16 +206,16 @@ au moins 2 commandes sur 12 mois: 2654
 clients inscrits                : 6000
 ```
 
-Selon la définition, la boutique a **2 654, 3 148 ou 3 875 clients actifs**, sans compter les 6 000 inscrits. L'écart entre la première et la dernière est de **plus de 1 200 clients**, soit près d'un tiers. Une campagne budgétée « par client actif » coûterait près de moitié plus cher (3 875 contre 2 654 clients) selon qui a rédigé la définition. D'où le **glossaire métier** : un document court qui donne **une définition par mot**, avec son calcul exact.
+Selon la définition, la boutique a **2 654, 3 148 ou 3 875 clients actifs**, sans compter les 6 000 inscrits. L'écart entre la plus petite et la plus grande est de **plus de 1 200 clients**, soit près d'un tiers de la plus grande valeur. Une campagne budgétée « par client actif » coûterait près de moitié plus cher (3 875 contre 2 654 clients) selon qui a rédigé la définition. D'où le **glossaire métier** : un document court qui donne **une définition par mot**, avec son calcul exact.
 
 | Terme | Définition retenue | Calcul | Contre-exemple |
-|---|---|---|---|
+|--------------|--------------------------|------------------------------|------------------------|
 | **Client actif** | client ayant passé au moins une commande payée au cours des 12 derniers mois | `id_client` distincts dans les commandes du 01/01 au 31/12 | un client inscrit sans commande n'est pas actif |
 | **Commande annulée** | commande dont le statut est `cancelled` après normalisation de la casse ; **exclue** du chiffre d'affaires et du nombre de commandes | `lower(status) = 'cancelled'` | une commande retournée n'est pas annulée : elle a été livrée |
 | **Panier moyen** | chiffre d'affaires **TTC remises déduites** divisé par le nombre de commandes **distinctes**, calculé sur le total | `SUM(montant) / COUNT(DISTINCT id_commande)` | la moyenne des paniers moyens des canaux n'est pas le panier moyen |
-| **Trimestre** | trimestre civil : T4 = du 1er octobre au 31 décembre inclus | `date >= '2025-10-01' AND date <= '2025-12-31'` | une extraction arrêtée le 15/12 n'est pas un trimestre |
+| **Trimestre** | trimestre civil : T4 = du 1er octobre au 31 décembre inclus | `date >= '2025-10-01' AND date < '2026-01-01'` (juste aussi quand la colonne contient l'heure) | une extraction arrêtée le 15/12 n'est pas un trimestre |
 
-On voit la même chose avec la **commande annulée** : dans l'export brut du site, le statut s'écrit de **trois manières** selon l'origine de la ligne.
+On voit la même chose avec la **commande annulée** : dans l'export brut du site, le statut « payée » s'écrit de **trois manières**.
 
 ```python
 so = O.charger("site_commandes")
@@ -226,7 +226,7 @@ print(so["status"].value_counts().to_dict())
 {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186}
 ```
 
-Trois écritures du même mot « payée » (`paid`, `PAID`, `Paid`) et 186 lignes `cancelled`. Une règle qui compterait « les commandes dont le statut vaut `paid` » ne verrait que 3 629 commandes sur 6 073 payées, soit **60 %** : près de **40 %** des commandes payées disparaîtraient du chiffre d'affaires. C'est le dictionnaire qui doit dire que le statut a deux modalités **après normalisation**, et le glossaire qui dit que l'annulée est exclue.
+Trois écritures du même mot « payée » (`paid`, `PAID`, `Paid`) et 186 lignes `cancelled`. Une règle qui compterait « les lignes dont le statut vaut `paid` » ne verrait que 3 629 lignes sur 6 073 payées, soit **60 %** : environ **40 %** des lignes payées disparaîtraient du chiffre d'affaires. C'est le dictionnaire qui doit dire que le statut a deux modalités **après normalisation**, et le glossaire qui dit que l'annulée est exclue.
 
 > 💡 **Intuition.** Le dictionnaire dit **ce qu'il y a dans le fichier** ; le glossaire dit **ce que veulent dire les mots de l'entreprise**. Sans le second, deux analystes qui lisent parfaitement le premier peuvent encore annoncer deux chiffres différents.
 
@@ -264,16 +264,16 @@ Le CRM est de loin le jeu le plus **sensible** : 9 colonnes sur 11 sont des donn
 
 Un dictionnaire n'est jamais « terminé » : les colonnes évoluent, les unités changent, des modalités apparaissent. Ce qui compte est de **suivre** ces changements au lieu de les subir. Deux habitudes suffisent.
 
-**Un journal des changements** (*change log*) en tête du dictionnaire : à chaque modification, la date, le changement, la raison et le nom de la personne. Par exemple : « 2025-09-15 : `total` passe de le dollar au centime (changement de la plateforme du site) ; ancienne valeur : dollars ». C'est ce qui permet, six mois plus tard, de comprendre pourquoi une série **saute** à une date précise.
+**Un journal des changements** (*change log*) en tête du dictionnaire : à chaque modification, la date, le changement, la raison et le nom de la personne. Par exemple : « 2025-09-15 : `total` passe du dollar au centime (changement de la plateforme du site) ; ancienne unité : dollars ». C'est ce qui permet, six mois plus tard, de comprendre pourquoi une série **saute** à une date précise.
 
 **Un numéro de version qui dit la gravité du changement.** On distingue deux sortes de modifications.
 
 | Type de changement | Exemple | Effet sur les analyses existantes | Version |
-|---|---|---|---|
-| **Compatible** | ajouter une colonne, préciser un libellé, ajouter une modalité à une catégorie | aucun : les analyses d'hier tournent toujours | 1.1 → 1.2 |
+|------------------|--------------------------------|--------------------------------|------------|
+| **Compatible** | ajouter une colonne, préciser un libellé, ajouter une modalité à une catégorie | aucun en principe : les analyses d'hier tournent toujours (revoir celles qui listent les modalités) | 1.1 → 1.2 |
 | **Incompatible** | changer l'unité d'une colonne, renommer ou supprimer une colonne, redéfinir un mot du glossaire | les analyses d'hier peuvent donner un résultat **faux** sans erreur visible | 1.2 → **2.0** |
 
-Un changement **incompatible** se **prévient**, avant qu'il n'arrive : qui lit cette colonne ? (le lignage de colonnes de la section 4.3 répond), qui doit adapter son calcul ? À partir de quand ? Le test automatique de la section 4.2.5 attrape les changements incompatibles **après** coup ; le journal des changements et le lignage permettent de les **anticiper**.
+Un changement **incompatible** se **prévient**, avant qu'il n'arrive : qui lit cette colonne ? (le lignage de colonnes de la section 4.3 répond), qui doit adapter son calcul ? À partir de quand ? Le test automatique de la section 4.2.5 attrape certains changements incompatibles **après** coup : une colonne renommée ou supprimée, toujours ; un changement d'unité, seulement si le dictionnaire fixe des bornes (`min_permis` et `max_permis`, que `verifier_dictionnaire` sait lire) ; une nouvelle définition, jamais. Le journal des changements et le lignage permettent de les **anticiper**.
 
 > 💡 **Intuition.** Un dictionnaire est comme la notice d'un appareil : utile surtout quand l'appareil change. Sa valeur se mesure à la facilité avec laquelle on retrouve **ce qui a changé et quand**.
 

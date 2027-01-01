@@ -11,9 +11,9 @@ Vous avez les moyens de répondre. Les chapitres 1 et 2 de ce volume vous ont ap
 
 Une erreur de données coûte rarement de l'argent le jour où elle se produit. Elle en coûte **plus tard**, quand quelqu'un prend une décision sur un chiffre faux : commander trop de stock, relancer deux fois la même cliente, croire qu'une campagne a doublé les ventes alors qu'une plateforme a changé d'unité. Trois idées guident le chapitre.
 
-- **La qualité se mesure.** « Les données sont sales » n'est pas un diagnostic. « 3,2 % des e-mails sont absents, 1,4 % de ceux qui sont renseignés sont mal formés et 14,3 % des lignes sont des copies d'une autre ligne » en est un, que l'on peut suivre dans le temps et comparer à un seuil.
+- **La qualité se mesure.** « Les données sont sales » n'est pas un diagnostic. « 3,2 % des e-mails sont absents, 1,4 % de ceux qui sont renseignés sont mal formés et 14,3 % des lignes (hors lignes de test) sont des copies d'une autre ligne » en est un, que l'on peut suivre dans le temps et comparer à un seuil.
 - **La qualité est relative à un usage.** Un fichier de clients peut être excellent pour calculer le chiffre d'affaires par ville et inutilisable pour envoyer des e-mails. On ne dit pas « propre » ou « sale » : on dit « assez bon pour *quoi* ».
-- **Un chiffre ne vaut que par son recoupement.** Une source seule ne prouve rien ; deux sources qui s'accordent, ou dont on **explique** le désaccord à l'euro près, valent beaucoup. C'est la réconciliation.
+- **Un chiffre ne vaut que par son recoupement.** Une source seule ne prouve rien ; deux sources qui s'accordent, ou dont on **explique** le désaccord au dollar près, valent beaucoup. C'est la réconciliation.
 
 > 💡 **Intuition.** Le comptable et le pilote ont le même réflexe : ils **recoupent**. Le comptable rapproche le relevé de la banque et le journal des écritures ; le pilote vérifie l'altimètre contre le vario et la carte. Aucun des deux ne se fie à un instrument unique, et aucun n'accepte un écart qu'il ne sait pas expliquer.
 
@@ -29,7 +29,7 @@ Deux sections facultatives prolongent ce parcours : **➕ 3.4 Règles de réconc
 
 ## Les données du chapitre
 
-> 📦 **Cinq fichiers désordonnés, une base de référence.** Les fichiers de la boutique ont été **fabriqués** à partir d'une base propre, avec des défauts connus ; la « vérité » est conservée à part, ce qui permet de **juger** un contrôle ou un rapprochement. Les fichiers `verite_*` ne sont jamais des entrées d'un traitement : nous ne les ouvrirons qu'à la fin d'une étude, pour savoir si nous avions raison.
+> 📦 **Cinq sources désordonnées, une base de référence.** Les fichiers de la boutique ont été **fabriqués** à partir d'une base propre, avec des défauts connus ; la « vérité » est conservée à part, ce qui permet de **juger** un contrôle ou un rapprochement. Les fichiers `verite_*` ne sont jamais des entrées d'un traitement : nous ne les ouvrons que pour juger un résultat, c'est-à-dire pour savoir si nous avions raison.
 > - **`crm_clients.csv`** : le CRM, 7 140 lignes pour 6 000 clients (des clients en double, des lignes de test, des formats mêlés) ;
 > - **`site_commandes.csv`** et **`site_lignes.csv`** : l'export de la plateforme web pour le canal Site en 2025, 6 259 lignes d'en-tête ;
 > - **`caisse/caisse_2025-01.csv` … `caisse_2025-12.csv`** : 12 fichiers de la caisse de la boutique, 12 678 lignes en tout, dont le format a changé deux fois dans l'année ;
@@ -93,7 +93,7 @@ prenom                    100.0
 
 Trois colonnes manquent de valeurs : le consentement est absent dans 30,3 % des lignes, le code postal dans 5,9 % et l'e-mail dans 3,2 %. Mais attention au **sens** de l'absence. Une cellule vide peut signifier « non demandé », « refusé », « oublié », ou « n'existe pas ». Pour un consentement, l'absence ne veut **pas** dire « oui » : elle veut dire « on ne sait pas », et la règle prudente est de ne pas écrire à la personne. À l'échelle de la ligne, seules 63,8 % des lignes (4 557) ont à la fois un e-mail, un code postal et un consentement.
 
-> ⚠️ **Piège : l'absence déguisée.** Une valeur « manquante » n'est pas toujours vide. Dans un autre fichier de la boutique (le tableur des stocks), l'absence s'écrit « ND », « — » ou « rupture » ; dans un formulaire, on trouve « 0000000000 » ou « inconnu ». Ces valeurs comptent comme **présentes** pour un indicateur naïf, alors qu'elles sont absentes pour l'usage. Avant de mesurer la complétude, il faut lister les valeurs « bidon » de chaque colonne (le chapitre 1 de ce volume en traite le nettoyage).
+> ⚠️ **Piège : l'absence déguisée.** Une valeur « manquante » n'est pas toujours vide. Dans un autre fichier de la boutique (le tableur des stocks), l'absence s'écrit « ND » ou « — », et un produit épuisé est noté « rupture » au lieu de 0 ; dans un formulaire, on trouve « 0000000000 » ou « inconnu ». Ces valeurs comptent comme **présentes** pour un indicateur naïf, alors qu'elles ne sont pas utilisables telles quelles. Avant de mesurer la complétude, il faut lister les valeurs « bidon » de chaque colonne (le chapitre 1 de ce volume en traite le nettoyage).
 
 Les manquants ne sont pas tous équivalents pour l'analyse : tout dépend de **pourquoi** ils manquent (au hasard, selon une autre variable, ou à cause de la valeur elle-même) ; la section 1.1 de ce volume en donne la typologie. Ici, nous mesurons seulement leur **ampleur**.
 
@@ -140,7 +140,7 @@ Le test trouve 677 lignes redondantes, soit 9,7 % du fichier hors tests. Garde-f
 
 La **cohérence** demande que les données ne se contredisent pas. On la regarde à trois niveaux.
 
-- **Entre colonnes d'une même ligne.** Un client ne peut pas s'être inscrit avant sa naissance, ni à six ans ; un code postal appartient à une ville ; la quantité multipliée par le prix donne (au plus) le montant.
+- **Entre colonnes d'une même ligne.** Un client ne peut pas s'être inscrit avant sa naissance, ni à six ans ; un code postal appartient à une ville ; le montant ne peut pas dépasser la quantité multipliée par le prix.
 - **Entre lignes d'une même table.** Deux lignes qui décrivent le même client ne doivent pas lui donner deux dates de naissance.
 - **Entre sources.** Le total que la caisse imprime en bas de son fichier doit égaler la somme de ses lignes ; l'export du site doit retrouver, commande par commande, ce que la base enregistre. Cette cohérence-là est celle de la **réconciliation** (3.3).
 
@@ -158,7 +158,7 @@ inscrits avant 16 ans : 277 | dates de naissance illisibles : 666
 ```
 
 
-Deux observations. Premièrement, 666 dates de naissance (9,3 %) ne se lisent pas du tout : 68 sont impossibles (le 31 février, l'année 2030…), les autres viennent d'une saisie à l'américaine (`mois/jour/année`) dont le « mois » dépasse 12 quand on la lit à la française. Deuxièmement, et c'est plus inquiétant, ces mêmes saisies à l'américaine (1051 lignes) donnent dans 429 cas une date **parfaitement lisible mais fausse** (le 3 avril devenu le 4 mars) : le contrôle de cohérence ne les voit pas. Un contrôle n'attrape que ce qu'il sait voir. Le contrôle d'âge signale aussi 277 clients « inscrits avant 16 ans » : sans enquête, on ne sait pas si c'est la date de naissance ou la date d'inscription qui est fausse, et l'on **signale** la ligne au lieu de la corriger.
+Deux observations. Premièrement, 666 dates de naissance (9,3 %) ne se lisent pas du tout : 44 n'existent pas au calendrier (le 31 février, le mois 13…), les 622 autres viennent d'une saisie à l'américaine (`mois/jour/année`) dont le « mois » dépasse 12 quand on la lit à la française. Deuxièmement, et c'est plus inquiétant, ces saisies à l'américaine sont 1 051 en tout, et les 429 restantes donnent une date **parfaitement lisible** : elle est juste dans les 31 cas où le jour et le mois portent le même numéro, et **fausse** dans les 398 autres (le 4 mars devenu le 3 avril). Le contrôle de cohérence n'en voit presque aucune. Un contrôle n'attrape que ce qu'il sait voir. Le contrôle d'âge signale aussi 277 clients « inscrits avant 16 ans » : sans enquête, on ne sait pas si c'est la date de naissance ou la date d'inscription qui est fausse, et l'on **signale** la ligne au lieu de la corriger.
 
 > ⚠️ **Piège : lire sans deviner.** Quand le format d'une date est ambigu, ne choisissez pas silencieusement : comptez les lignes ambiguës, signalez-les, et demandez à la source quel format elle emploie. Convertir 1 051 dates « au pif » vous donne un fichier qui a l'air propre et qui ment.
 
@@ -181,7 +181,7 @@ commandes dont le total lu est exact : 59.8 %
 ```
 
 
-Seules 59,8 % des commandes sont exactes. En séparant l'export en deux périodes, la réponse devient limpide : 100,0 % d'exactitude **avant** le 15 septembre, 0,0 % **après**. Ce n'est pas une panne progressive : c'est un événement ponctuel (la plateforme a changé l'unité de ses montants, qui sont devenus des centimes), que 3.2.5 et 3.3.3 sauront détecter et expliquer.
+Seules 59,8 % des commandes sont exactes. En séparant l'export en deux périodes, la réponse devient limpide : 100,0 % d'exactitude **avant** le 15 septembre, 0,0 % **à partir de ce jour**. Ce n'est pas une panne progressive : c'est un événement ponctuel (la plateforme a changé l'unité de ses montants, qui sont devenus des centimes), que 3.2.5 et 3.3.3 sauront détecter et expliquer.
 
 L'exactitude se mesure aussi sans référence externe, par des **bornes de plausibilité**. Pour les 6 000 lignes de commande saisies à la main, un montant doit être strictement positif et ne pas dépasser la quantité multipliée par le prix : 98,6 % des lignes respectent cette règle, et les 85 autres sont les erreurs de saisie injectées dans le fichier (décimale décalée, signe inversé, zéro, valeur 9999). Cette règle de **plausibilité** ne prouve pas l'exactitude d'une valeur, mais elle prouve l'**inexactitude** de celles qui l'enfreignent.
 
@@ -235,11 +235,11 @@ Site            100.0      79.9     98.1       59.8        59.8
 
 La première ligne de code calcule les indicateurs, la deuxième moyenne ceux qui sont des pourcentages (l'actualité est un retard en jours, qu'on lit à part) ; le tableau suivant donne le score de chaque dimension pour chaque source.
 
-![Tableau de bord de qualité des trois sources de la boutique : score par dimension (pourcentage de conformité, retard en jours pour l'actualité), coloré selon des seuils d'exemple (vert à partir de 98 %, orange de 90 à 98 %, rouge en dessous). « n.d. » : dimension non mesurable avec les données dont nous disposons.](figures/ch03-tableau-bord.png)
+![Tableau de bord de qualité des trois sources de la boutique : score par dimension (pourcentage de conformité, retard en jours pour l'actualité), coloré selon des seuils d'exemple (vert à partir de 98 %, orange de 90 à 98 %, rouge en dessous ; pour l'actualité, vert jusqu'à 7 jours). « n.d. » : dimension non mesurée avec les données dont nous disposons.](figures/ch03-tableau-bord.png)
 
-Les seuils (98 % et 90 %) sont des **conventions d'exemple** : ils doivent être fixés avec ceux qui utilisent les données, pour chaque usage. Le tableau compte 5 cases rouges, 4 orange et 4 vertes. Trois lectures :
+Les seuils (98 % et 90 %) sont des **conventions d'exemple** : ils doivent être fixés avec ceux qui utilisent les données, pour chaque usage. Actualité mise à part, le tableau compte 5 cases rouges, 4 orange et 4 vertes. Trois lectures :
 
-- le **CRM** est rouge ou orange sur l'unicité (90,3 %) et sur la validité (95,0 %), et la complétude moyenne (86,9 %) est tirée vers le bas par le consentement ;
+- le **CRM** est orange sur l'unicité (90,3 %), la validité (95,0 %) et la cohérence (95,2 %), et sa complétude moyenne (86,9 %, en rouge) est tirée vers le bas par le consentement ;
 - le **site** a une exactitude de 59,8 % : c'est le changement d'unité du 15 septembre ;
 - la **caisse** est exacte ligne à ligne (99,5 % des lignes se retrouvent dans la base) mais peu **cohérente** (25,0 % en moyenne) : ses fichiers n'ont pas tous le même format et aucun de ses totaux de contrôle n'est respecté.
 
@@ -260,7 +260,7 @@ Un indicateur est un **instrument**, avec ses limites. Quatre erreurs fréquente
 
 **Troisième piège : cent pour cent ne prouve rien.** Une colonne « téléphone » remplie à 100 % de `0000000000` est complète et valide. Une moyenne de scores peut aussi cacher un désastre : un tableau de bord à 97 % de conformité moyenne peut contenir une colonne vitale à 60 %. On regarde les **indicateurs**, pas seulement leur moyenne.
 
-**Quatrième piège : mesurer ce qui est facile.** On mesure volontiers la complétude et la validité, qui ne demandent aucune référence, et l'on néglige l'exactitude, qui en demande une. Or les erreurs les plus coûteuses sont des erreurs d'exactitude (une unité qui change, un montant décalé) que ni la complétude ni la validité ne voient.
+**Quatrième piège : mesurer ce qui est facile.** On mesure volontiers la complétude et la validité, qui ne demandent aucune référence, et l'on néglige l'exactitude, qui en demande une. Or les erreurs les plus coûteuses sont souvent des erreurs d'exactitude (une unité qui change, un montant décalé) que ni la complétude ni la validité ne voient.
 
 > ✅ **À retenir de la section 3.1.**
 > - Une donnée est de qualité **pour un usage** ; on mesure des **dimensions** : complétude, validité, unicité, cohérence, exactitude, actualité.
@@ -292,7 +292,7 @@ En pandas, la forme la plus simple d'un contrôle est une fonction qui reçoit u
 
 Les contrôles les plus courants regardent la **forme** d'une valeur. Trois familles couvrent presque tous les besoins.
 
-- **Le type** : la valeur est-elle un nombre, une date, un texte ? On le teste en essayant de convertir : `pd.to_numeric(colonne, errors="coerce")` renvoie une absence là où la conversion échoue, et c'est cette absence que l'on compte.
+- **Le type** : la valeur est-elle un nombre, une date, un texte ? On le teste en essayant de convertir : `pd.to_numeric(colonne, errors="coerce")` renvoie une absence là où la conversion échoue, et ce sont ces absences que l'on compte (à part des cellules déjà vides).
 - **Le format** : la valeur respecte-t-elle un motif ? On utilise une **expression régulière** (un petit langage de motifs : `\d{5}` veut dire « cinq chiffres », `[^@\s]+` « un ou plusieurs caractères qui ne sont ni `@` ni un espace »).
 - **La liste de valeurs** : la valeur appartient-elle à un ensemble autorisé (`oui`, `non`) ?
 
@@ -310,7 +310,7 @@ def echecs_liste(serie, permises):
 
 Les deux fonctions ignorent volontairement les valeurs **absentes** : une absence relève de la complétude (3.1.2), pas du format. Mélanger les deux produirait un rapport illisible, où chaque cellule vide compterait comme une « erreur de format ».
 
-Appliquons-les au CRM, avec les contrôles de lecture du chapitre précédent :
+Appliquons-les au CRM, avec les fonctions de lecture des villes et des dates de naissance :
 
 ```python
 regles_crm = {
@@ -335,7 +335,7 @@ consentement hors {oui, non}    2428      34.0
 ```
 
 
-Le contrôle de consentement est le plus bruyant : 2428 lignes échouent, parce que « Oui », « OUI », « O », « 1 » et « TRUE » ne sont pas des « oui » au sens strict. C'est un excellent exemple de **règle trop stricte** : le contrôle est juste (la forme n'est pas normée), mais la bonne réponse est de **normaliser** (les quatre écritures veulent dire « oui »), pas de rejeter. À l'inverse, les 95 e-mails mal formés et les 199 codes postaux à quatre chiffres appellent une correction ou une enquête.
+Les taux sont ici calculés sur **toutes** les lignes (95 e-mails sur 7 140 font 1,3 %), alors qu'en 3.1.3 on divisait par les valeurs renseignées (1,4 %) : dites toujours quel dénominateur vous employez. Le contrôle de consentement est le plus bruyant : 2 428 lignes échouent, parce que « Oui », « OUI », « O », « 1 » et « TRUE » ne sont pas des « oui » au sens strict. C'est un excellent exemple de **règle trop stricte** : le contrôle est juste (la forme n'est pas normée), mais la bonne réponse est de **normaliser** (les cinq écritures veulent dire « oui »), pas de rejeter. À l'inverse, les 95 e-mails mal formés et les 199 codes postaux à quatre chiffres appellent une correction ou une enquête.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.2, exercice 3.6.
 
@@ -343,7 +343,7 @@ Le contrôle de consentement est le plus bruyant : 2428 lignes échouent, parce 
 
 Un **contrôle de plage** vérifie qu'une valeur reste dans des bornes (un montant positif, un âge entre 16 et 100). Une borne fixe se choisit avec le métier ; une borne statistique se déduit des données, comme la règle des 1,5 écart interquartile (voir le volume I, section 1.1.3).
 
-Un **contrôle de dépendance** compare plusieurs colonnes d'une même ligne : le montant d'une ligne de commande ne peut pas dépasser la quantité multipliée par le prix, et ne peut pas être négatif ni nul. Ce second type de règle utilise de l'information que la première ignore. Comparons-les sur les 6 000 lignes de commande saisies à la main, dont 85 contiennent une erreur de saisie connue (nous les révélerons à la fin) :
+Un **contrôle de dépendance** compare plusieurs colonnes d'une même ligne : le montant d'une ligne de commande ne peut pas dépasser la quantité multipliée par le prix, et ne peut pas être négatif ni nul. Ce second type de règle utilise de l'information que la première ignore. Comparons-les sur les 6 000 lignes de commande saisies à la main, dont 85 contiennent une erreur de saisie connue (la vérité ne sert ici qu'à juger les deux règles) :
 
 ```python
 q1, q3 = mont["montant"].quantile([0.25, 0.75])
@@ -360,15 +360,15 @@ dépendance (0 < montant ≤ qté × prix)  signalées   85 | vraies  85 | fauss
 ```
 
 
-La règle de plage, qui ne regarde que le montant, signale 403 lignes au-dessus de 109,32 € mais n'en trouve que 52 vraies ; les 351 autres sont de grosses commandes parfaitement légitimes. La règle de dépendance en signale 85, **toutes** vraies (85), avec 0 fausse alerte. Elle repère même les montants **négatifs** et **nuls**, que la règle statistique, tournée vers le haut, ne voit pas.
+La règle de plage, qui ne regarde que le montant, signale 403 lignes au-dessus de 109,32 \$ mais n'en trouve que 52 vraies ; les 351 autres sont de grosses commandes parfaitement légitimes. La règle de dépendance en signale 85, **toutes** vraies (85), avec 0 fausse alerte. Elle repère même les montants **négatifs** et **nuls**, que la règle statistique, tournée vers le haut, ne voit pas. N'attendez pas un score aussi parfait dans la vraie vie : un montant saisi trop bas resterait positif et inférieur à quantité × prix, et passerait au travers.
 
-> 💡 **Intuition.** Une valeur n'est pas aberrante seule : elle l'est **par rapport à autre chose**. Un montant de 400 € est banal pour dix chaises et absurde pour un stylo à 2 €. Les contrôles les plus précis comparent **des colonnes entre elles** (montant et prix, date de commande et date de livraison, ville et code postal).
+> 💡 **Intuition.** Une valeur n'est pas aberrante seule : elle l'est **par rapport à autre chose**. Un montant de 400 \$ est banal pour dix chaises et absurde pour un seul stylo à 2 \$. Les contrôles les plus précis comparent **des colonnes entre elles** (montant et prix, date de commande et date de livraison, ville et code postal).
 
 ### 3.2.4 Les contrôles d'unicité et de comptage : totaux de contrôle
 
 Trois contrôles très rentables n'ont rien de sophistiqué.
 
-- **L'unicité d'une clé** : un numéro de commande ne doit apparaître qu'une fois (`serie.duplicated()`). Sur l'export du site, le test trouve 121 numéros répétés.
+- **L'unicité d'une clé** : un numéro de commande ne doit apparaître qu'une fois (test : `serie.duplicated()`). Sur l'export du site, le test trouve 121 numéros répétés.
 - **Les totaux de contrôle** : quand une source donne un total, on le **recalcule** à partir du détail. La caisse en imprime un au bas de chaque fichier ; la comparaison avec la somme des lignes est un contrôle de bout en bout.
 - **Les comptages entre tables** : chaque en-tête doit avoir ses lignes, chaque ligne son en-tête.
 
@@ -434,11 +434,11 @@ premier jour dont le montant médian est plus de 10 fois celui de la semaine d'a
 ```
 
 
-Le 15/09/2025, le rapport est de 147 : le montant médian des commandes passe d'une centaine d'euros à plus d'une dizaine de milliers. Aucune ligne, prise seule, n'est invalide ; c'est la **série** qui casse.
+Le 15/09/2025, le rapport est de 147 : le montant médian d'une commande passe d'environ 80 \$ la semaine d'avant à plus de 11 600. Aucune ligne, prise seule, n'est invalide ; c'est la **série** qui casse. (Un changement d'unité multiplie par 100 ; le reste vient de la variation ordinaire d'un jour à l'autre, avec environ dix-sept commandes par jour.)
 
-![Montant médian des commandes du site par mois, lu sans précaution (échelle logarithmique). Il vaut environ 80 € de janvier à août, puis des milliers à partir de septembre : la plateforme exporte ses montants en centimes depuis le 15 septembre.](figures/ch03-rupture-site.png)
+![Montant médian des commandes du site par mois, lu sans précaution (échelle logarithmique). Il vaut environ 80 \$ de janvier à août, puis des milliers à partir de septembre : la plateforme exporte ses montants en centimes depuis le 15 septembre.](figures/ch03-rupture-site.png)
 
-La médiane mensuelle vaut 85,7 € en août et 8396,0 € en octobre, soit 98 fois plus. Une analyste qui n'aurait fait que sommer les montants du site aurait annoncé un chiffre d'affaires de quarante fois la réalité (3.3.3). Le contrôle temporel coûte cinq lignes et épargne cette erreur.
+La médiane mensuelle vaut 85,7 \$ en août et 8396 en octobre, soit 98 fois plus. Une analyste qui n'aurait fait que sommer les montants du site aurait annoncé un chiffre d'affaires de quarante fois la réalité (3.3.3). Le contrôle temporel coûte cinq lignes et épargne cette erreur.
 
 > ⚠️ **Piège : le contrôle ligne à ligne est aveugle aux ruptures.** Les contrôles de forme, de plage et d'unicité jugent chaque ligne isolément. Pour voir une rupture, il faut comparer des **périodes** : un niveau, une moyenne, une répartition de valeurs. La règle générale est de vérifier chaque colonne quantitative **dans le temps**, avant de l'agréger.
 
@@ -478,10 +478,10 @@ print(crm.loc[regles_crm["e-mail mal formé"], ["id_crm", "email"]].head(3).to_s
 id_crm                         email
   6450  vemonea..ostlin@mail.example
   2108 fevinia..valvane@mail.example
-  2106   orlonel..kelkan@exemple.org
+  2106   orlonel..kelkan@example.org
 ```
 
-On y reconnaît à l'œil un `@` doublé ou un point doublé : l'exemple dit la cause plus vite que le compteur.
+Le point doublé saute aux yeux (sur d'autres lignes, c'est l'`@` qui est doublé) : l'exemple dit la cause plus vite que le compteur.
 
 ### 3.2.7 Les mêmes contrôles en SQL
 
@@ -502,6 +502,8 @@ except sqlite3.IntegrityError as e:
 ```text
 ligne refusée : CHECK constraint failed: code_postal IS NULL OR length(code_postal) = 5
 ```
+
+Remarquez le `IS NULL OR` du code postal. Il est là pour le lecteur : en SQL, une contrainte `CHECK` ne refuse une ligne que si sa condition est **fausse**, et une condition sur une valeur vide n'est ni vraie ni fausse. Un consentement vide serait donc accepté lui aussi ; pour l'interdire, on ajoute `NOT NULL`.
 
 La seconde est **détective** : on interroge des données déjà là, avec des requêtes de contrôle qui renvoient les lignes en échec. Le contrôle de format du code postal :
 
@@ -524,7 +526,7 @@ GROUP BY lower(trim(email)) HAVING COUNT(*) > 1 ORDER BY lignes DESC LIMIT 3;
 <!--sortie-->
 ```text
                 email_normalise  lignes
-    zomonin.valgren@exemple.org       3
+    zomonin.valgren@example.org       3
      yulono.wenmer@mail.example       3
 tamonia.nevtier21@courrier.test       3
 ```
@@ -540,7 +542,7 @@ SELECT COUNT(*) AS en_tetes_sans_ligne FROM site s LEFT JOIN site_lignes l ON l.
                   60
 ```
 
-Les trois requêtes retrouvent les chiffres de pandas. Les deux approches se complètent : la contrainte protège la porte, la requête de contrôle inspecte la maison. Une base bien conçue déclare ses contraintes, mais les fichiers (CSV, exports, tableurs) n'ont **aucune** contrainte : c'est là que les contrôles en code sont indispensables.
+La première et la troisième requête retrouvent les chiffres de pandas (199 et 60) ; la deuxième liste les adresses les plus répétées. Les deux approches se complètent : la contrainte protège la porte, la requête de contrôle inspecte la maison. Une base bien conçue déclare ses contraintes, mais les fichiers (CSV, exports, tableurs) n'ont **aucune** contrainte : c'est là que les contrôles en code sont indispensables.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.2, exercice 3.9.
 
@@ -573,7 +575,7 @@ Trois règles de bon sens.
 
 ## 3.3 Réconciliation de sources
 
-Les contrôles de la section précédente jugent **une** source contre ses propres règles. La **réconciliation** compare **deux** sources qui prétendent décrire la même réalité (les ventes de décembre, la liste des produits) et cherche à **expliquer chaque écart**. C'est le geste du comptable qui rapproche le relevé de banque du journal : on ne s'arrête pas à « les deux totaux sont proches », on s'arrête à « l'écart de 17 551,32 € est exactement ces 181 commandes annulées ».
+Les contrôles de la section précédente jugent **une** source contre ses propres règles. La **réconciliation** compare **deux** sources qui prétendent décrire la même réalité (les ventes de décembre, la liste des produits) et cherche à **expliquer chaque écart**. C'est le geste du comptable qui rapproche le relevé de banque du journal : on ne s'arrête pas à « les deux totaux sont proches », on s'arrête à « l'écart de 12 051,53 \$ est exactement ces 121 commandes exportées deux fois ».
 
 ### 3.3.1 Deux sources, une mesure
 
@@ -612,16 +614,16 @@ t_export = site["total"].map(O.montant_site_en_nombre)
 base_site = cmd[(cmd["canal"] == "Site") & (cmd["date_commande"] >= "2025-01-01")]
 ca_base = base_site["id_commande"].map(lig.groupby("id_commande")["montant"].sum()).sum()
 print("compter :", len(site), "lignes d'export contre", len(base_site), "commandes en base")
-print("sommer  :", f"{t_export.sum():,.2f}".replace(",", " "), "€ contre", f"{ca_base:,.2f}".replace(",", " "), "€")
+print("sommer  :", f"{t_export.sum():,.2f}".replace(",", " "), "$ contre", f"{ca_base:,.2f}".replace(",", " "), "$")
 ```
 <!--sortie-->
 ```text
 compter : 6259 lignes d'export contre 6078 commandes en base
-sommer  : 25 012 599.35 € contre 617 715.45 €
+sommer  : 25 012 599.35 $ contre 617 715.45 $
 ```
 
 
-L'export compte 181 lignes de plus que la base (6 259 contre 6 078), et son total vaut **40,5 fois** celui de la base. Cet écart n'est pas un arrondi : il se cache plusieurs causes, que la section 3.2 nous a appris à reconnaître. Allons-y dans l'ordre de leur poids.
+L'export compte 181 lignes de plus que la base (6 259 contre 6 078), et son total vaut **40,5 fois** celui de la base. Cet écart n'est pas un arrondi : il cache plusieurs causes, que la section 3.2 nous a appris à reconnaître. Allons-y dans l'ordre de leur poids.
 
 **Première cause : l'unité.** À partir du 15 septembre, la date change de format (elle se termine par `Z`) et, en même temps, les montants sont exprimés en **centimes**. On le voit en comparant les montants moyens avant et après :
 
@@ -637,15 +639,15 @@ True     9781.2
 ```
 
 
-Le montant moyen vaut 102,5 € avant (la ligne `False`) et 9781,2 après (la ligne `True`) : cent fois plus, pour des commandes qui n'ont pas changé. On divise par cent les montants des 2 518 lignes du nouveau format. Notez que nous **déduisons** le changement d'unité de l'observation, nous ne l'avons lu nulle part : il faudra le **faire confirmer** par l'équipe du site.
+Le montant moyen vaut 102,5 \$ avant (la ligne `False`) et 9781,2 après (la ligne `True`) : cent fois plus, pour des commandes qui n'ont pas changé. On divise par cent les montants des 2 518 lignes du nouveau format (le résultat s'appelle `t_usd` ci-dessous). Notez que nous **déduisons** le changement d'unité de l'observation, nous ne l'avons lu nulle part : il faudra le **faire confirmer** par l'équipe du site.
 
 **Deuxième et troisième causes : les tests et les copies.** Les commandes de test se reconnaissent à leur adresse, les copies à leur numéro répété (la plateforme a réexporté certaines commandes). On les met de côté et l'on construit la cascade :
 
 ```python
 test = site["customer_email"].eq("test@example.com")
 copie = site["order_ref"].duplicated(keep="first") & ~test
-etapes = [("Somme brute de l'export", t_export.sum()), ("montants en centimes (÷ 100)", t_eur.sum() - t_export.sum()),
-          ("commandes de test", -t_eur[test].sum()), ("copies d'export", -t_eur[copie].sum())]
+etapes = [("Somme brute de l'export", t_export.sum()), ("montants en centimes (÷ 100)", t_usd.sum() - t_export.sum()),
+          ("commandes de test", -t_usd[test].sum()), ("copies d'export", -t_usd[copie].sum())]
 tab = pd.DataFrame(etapes, columns=["étape", "montant"]); tab["cumul"] = tab["montant"].cumsum()
 print(tab.round(2).to_string(index=False))
 print("base :", round(ca_base, 2), "| écart restant :", abs(round(tab["cumul"].iloc[-1] - ca_base, 2)))
@@ -661,9 +663,9 @@ base : 617715.45 | écart restant : 0.0
 ```
 
 
-![Cascade de réconciliation du canal Site : de la somme brute de l'export (25 millions d'euros) au chiffre d'affaires de la base (618 000 euros). À gauche, la vue d'ensemble ; à droite, un zoom sur les deux petites causes (axe tronqué : les barres de départ et d'arrivée sont coupées).](figures/ch03-cascade-site.png)
+![Cascade de réconciliation du canal Site : de la somme brute de l'export (25 millions de dollars) au chiffre d'affaires de la base (618 000 dollars). À gauche, la vue d'ensemble ; à droite, un zoom sur les deux petites causes (axe tronqué : les barres de départ et d'arrivée sont coupées).](figures/ch03-cascade-site.png)
 
-La cascade est exacte : **l'écart restant est de 0,0 €**. Le changement d'unité explique à lui seul 24 382 796 €, les 121 copies d'export 12 051,53 € et les 60 commandes de test 36,24 €. Ce qui reste, 6 078 commandes pour 617 715,45 €, **égale** la base, centime pour centime. Notez deux détails : les commandes de test pèsent presque rien en euros (1 € l'une) mais elles ne sont pas anodines dans un **comptage** (60 commandes qui n'existent pas), et si l'on n'avait corrigé que l'unité, on aurait gardé 12 000 € de copies.
+La cascade est exacte : **l'écart restant est de 0,0 \$**. Le changement d'unité explique à lui seul 24 382 796 \$, les 121 copies d'export 12 051,53 \$ et les 60 commandes de test 36,24 \$. Ce qui reste, 6 078 commandes pour 617 715,45 \$, **égale** la base, centime pour centime. Notez deux détails : les commandes de test ne pèsent presque rien en dollars (chacune est saisie `1,00`, que notre division par cent ramène à un centime pour les 24 datées d'après le changement) mais elles ne sont pas anodines dans un **comptage** (60 commandes qui n'existent pas), et si l'on n'avait corrigé que l'unité, on aurait gardé 12 000 \$ de copies.
 
 > ⚠️ **Piège : corriger dans le mauvais ordre.** Si l'on retire les copies **avant** d'avoir converti l'unité, on retire des montants dont la taille dépend de la date : l'écart calculé pour chaque étape change, même si le total final reste juste. On décide d'un ordre, et l'on s'y tient : ici, d'abord les **formats** (unité), puis les **lignes parasites** (tests, copies).
 
@@ -673,32 +675,32 @@ Il reste à traiter trois points qui ne sont pas des écarts, mais des **défini
 
 ```python
 annule = propre["status"].str.lower().eq("cancelled")
-print("commandes annulées :", int(annule.sum()), "| montant :", round(propre.loc[annule, "eur"].sum(), 2), "€")
+print("commandes annulées :", int(annule.sum()), "| montant :", round(propre.loc[annule, "usd"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
-commandes annulées : 181 | montant : 17551.32 €
+commandes annulées : 181 | montant : 17551.32 $
 ```
 
 
-181 commandes sont annulées, pour 17 551,32 € (2,8 % du chiffre d'affaires). Ce montant n'explique **aucun écart entre les sources**, mais il explique l'écart entre deux **définitions** du chiffre d'affaires : 617 715,45 € toutes commandes, 600 164,13 € hors annulations. Quand une direction dit « le site m'annonce un chiffre, la comptabilité un autre », la première chose à demander est : *avec ou sans annulations ?*
+181 commandes sont annulées, pour 17 551,32 \$ (2,8 % du chiffre d'affaires). Ce montant n'explique **aucun écart entre les sources**, mais il explique l'écart entre deux **définitions** du chiffre d'affaires : 617 715,45 \$ toutes commandes, 600 164,13 \$ hors annulations. Quand une direction dit « le site m'annonce un chiffre, la comptabilité un autre », la première chose à demander est : *avec ou sans annulations ?* (Attention à une coïncidence : l'export avait aussi 181 lignes de trop, mais ce sont 60 tests et 121 copies, pas les commandes annulées. Deux effectifs égaux ne prouvent pas que l'on parle des mêmes lignes.)
 
-**Les arrondis.** Le total d'en-tête d'une commande est-il la somme de ses lignes ? Chaque ligne est arrondie au centime, et le total est arrondi lui aussi : de petits écarts apparaissent.
+**Les arrondis.** Le total d'en-tête d'une commande est-il la somme de ses lignes ? Chaque ligne est arrondie au centime, et le total additionne ces montants arrondis ; si l'on recalcule les lignes sans arrondir, de petits écarts apparaissent.
 
 ```python
 somme_l = site_l.assign(m=site_l["qty"] * site_l["unit_price"] * (1 - site_l["discount_pct"] / 100)).groupby("order_ref")["m"].sum()
-diff = propre["eur"].values - propre["order_ref"].map(somme_l).values
-print("somme des écarts :", round(float(diff.sum()), 3), "€ | écart maximal :", round(float(np.abs(diff).max()), 3), "€ | commandes à plus d'un demi-centime :", int((np.abs(diff) > 0.005).sum()))
+diff = propre["usd"].values - propre["order_ref"].map(somme_l).values
+print("somme des écarts :", round(float(diff.sum()), 3), "$ | écart maximal :", round(float(np.abs(diff).max()), 3), "$ | commandes à plus d'un demi-centime :", int((np.abs(diff) > 0.005).sum()))
 ```
 <!--sortie-->
 ```text
-somme des écarts : 0.078 € | écart maximal : 0.016 € | commandes à plus d'un demi-centime : 172
+somme des écarts : 0.078 $ | écart maximal : 0.016 $ | commandes à plus d'un demi-centime : 172
 ```
 
 
-Les écarts d'arrondi sont bien réels (172 commandes), mais leur somme est de 0,078 € sur plus de six mille commandes : ils se compensent. On ne les **explique** pas un par un ; on fixe une **tolérance** (par exemple un centime par ligne) et l'on vérifie qu'ils restent en dessous (3.4.2).
+Les écarts d'arrondi sont bien réels (172 commandes), mais leur somme est de 0,078 \$ sur plus de six mille commandes : ils se compensent. On ne les **explique** pas un par un ; on fixe une **tolérance** (par exemple un centime par ligne) et l'on vérifie qu'ils restent en dessous (3.4.2).
 
-**Le fuseau horaire.** Le nouveau format se termine par `Z`, qui veut dire « heure UTC ». Si c'était vrai, une commande passée à 23 h 30 à l'heure locale serait datée du lendemain, et les totaux **journaliers** du site ne tomberaient plus sur ceux de la base. Vérifions, commande par commande, ce que dit la base :
+**Le fuseau horaire.** Le nouveau format se termine par `Z`, qui veut dire « heure UTC ». Si les heures avaient vraiment été converties en UTC, certaines commandes changeraient de date : à Paris, une commande passée à 0 h 30 serait datée de la veille ; à New York, une commande passée à 23 h 30 serait datée du lendemain. Les totaux **journaliers** du site ne tomberaient plus sur ceux de la base. Vérifions, commande par commande, ce que dit la base :
 
 ```python
 cl = propre.assign(id_commande=propre["order_ref"].str.extract(r"WEB-(\d{6})")[0].astype(int)).merge(cmd[["id_commande", "date_commande", "heure"]], on="id_commande")
@@ -712,7 +714,7 @@ même jour que la base : 100.0 % | même heure que la base : 100.0 %
 ```
 
 
-Les dates et les heures sont **identiques** à celles de la base, y compris après le 15 septembre : le `Z` est une étiquette trompeuse (l'heure écrite est l'heure locale), ou la base est elle aussi en UTC ; dans les deux cas, **aucune commande ne change de jour**. La dernière commande de la base est à 21:59 : même avec un décalage de deux heures, personne ne passerait minuit. Le fuseau n'a donc rien changé à nos totaux journaliers ; il changerait une analyse **par heure**. Ce qui compte est de l'avoir **vérifié** au lieu de le supposer.
+Les dates et les heures sont **identiques** à celles de la base, y compris après le 15 septembre. Ou bien le `Z` est une étiquette trompeuse (l'heure écrite est l'heure locale), ou bien la base est elle aussi en UTC ; dans les deux cas, **les deux sources sont d'accord sur le jour de chaque commande**, et le fuseau ne crée aucun écart dans nos totaux journaliers. Il pourrait encore fausser une analyse **par heure**, et même par jour si les deux sources étaient en UTC : les commandes du site vont de 08:00 à 21:59, donc un décalage de deux heures n'en ferait passer aucune de l'autre côté de minuit, mais les quatre ou cinq heures de New York, si. Ce qui compte est de l'avoir **vérifié** au lieu de le supposer, et de poser la question à l'équipe du site.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.5, exercice 3.11.
 
@@ -732,7 +734,7 @@ utf-8-sig ,          .        9                3  caisse_2025-10.csv  caisse_202
           ;          ,        8                3  caisse_2025-07.csv  caisse_2025-09.csv
 ```
 
-Trois formats : de janvier à juin, un fichier en `cp1252` avec `;` et virgule décimale ; de juillet à septembre, le même mais en UTF-8 (et l'en-tête de la colonne des quantités devient « Quantité », la date prend deux chiffres d'année) ; d'octobre à décembre, une virgule comme séparateur, un point décimal, des champs entre guillemets et une **neuvième colonne** (la remise). La fonction `lire_caisse` de `build/outils_ch03.py` absorbe ces différences ; l'écrire est un exercice de nettoyage du chapitre 1, ce qui nous intéresse ici est ce qu'elle rend : une table unique de 12 678 lignes.
+Trois formats : de janvier à juin, un fichier en `cp1252` avec `;` et virgule décimale ; de juillet à septembre, le même mais en UTF-8 (et l'en-tête de la colonne des quantités devient « Quantité », la date prend deux chiffres d'année) ; d'octobre à décembre, une virgule comme séparateur, un point décimal, des champs entre guillemets et une **neuvième colonne** (la remise). La fonction `lire_caisse` de `build/outils_ch03.py` absorbe ces différences ; l'écrire est un travail de nettoyage, traité aux sections 1.4.6 et 2.2.3 ; ce qui nous intéresse ici est ce qu'elle rend : une table unique de 12 678 lignes.
 
 Premier et deuxième temps :
 
@@ -749,7 +751,7 @@ sommer  : lu 547896.42 | total affiché 560973.91 | base 560973.91
 ```
 
 
-Deux enseignements. La caisse a 67 lignes **de plus** que la base, et la somme des montants lus est inférieure de 13077,49 € : deux défauts de sens opposé (des lignes en trop, des montants manquants). Et le **total affiché** par la caisse (560 973,91 €) est **égal** à celui de la base (560 973,91 €) : ce total est juste, ce sont les lignes que nous avons lues qui sont fautives.
+Deux enseignements. La caisse a 67 lignes **de plus** que la base, et la somme des montants lus est inférieure de 13077,49 \$ : deux défauts de sens opposé (des lignes en trop, des montants manquants). Et le **total affiché** par la caisse (560 973,91 \$) est **égal** à celui de la base (560 973,91 \$) : ce total est juste, ce sont les lignes que nous avons lues qui sont fautives.
 
 Pour le troisième temps, il faut descendre à la **ligne**. Il n'y a pas d'identifiant de ligne dans la caisse ; on fabrique une clé avec le numéro de ticket, l'article (en minuscules), la quantité, le prix et un **rang** qui départage deux lignes identiques d'un même ticket (le rang vaut 0 pour la première, 1 pour la deuxième, etc.). Le rapprochement se fait par une **fusion externe**, qui garde les lignes des deux côtés et indique d'où elles viennent :
 
@@ -766,7 +768,7 @@ right_only        0
 ```
 
 
-12 611 lignes se retrouvent des deux côtés, **67** n'existent qu'en caisse et **0** qu'en base. Aucune ligne de la base ne manque à la caisse (rien n'est perdu), mais 67 lignes de la caisse n'ont pas d'équivalent : ce sont des **copies**, c'est-à-dire des lignes scannées deux fois. Le rang le montre : la copie a le rang 1 et la base n'a pas de ligne de rang 1 pour ce ticket.
+12 611 lignes se retrouvent des deux côtés, **67** n'existent qu'en caisse et **0** qu'en base. Aucune ligne de la base ne manque à la caisse (rien n'est perdu), mais 67 lignes de la caisse n'ont pas d'équivalent : ce sont des **copies**, c'est-à-dire des lignes scannées deux fois. Le rang le montre : la copie prend le rang 1 (ou 2, si l'article avait vraiment été acheté sur deux lignes), et la base n'a pas de ligne de ce rang pour ce ticket.
 
 > 💡 **Intuition.** Sans le rang, la fusion aurait associé les deux copies à la **même** ligne de la base, et nous n'aurions rien vu : les doublons auraient simplement doublé les lignes après jointure (le piège du volume I, section 3.2.6). La clé doit être **assez fine pour que chaque ligne n'ait qu'une correspondance possible**.
 
@@ -793,7 +795,7 @@ montants vides complétés (qté × prix)  16518.59 561288.72
 
 ![Cascade de réconciliation de la caisse : de la somme des montants lus dans les douze fichiers au total affiché par la caisse, égal à celui de la base. Axe vertical tronqué.](figures/ch03-cascade-caisse.png)
 
-L'écart restant est de 0,0 € : l'explication est **complète**. Les 398 montants vides retrouvés dans la base valent 16 518,59 € au prix catalogue ; les remises que la caisse n'imprime pas avant octobre les ramènent à leur valeur exacte, soit 314,81 € de moins. Retenez la mécanique : **chaque étape de la cascade est un nombre que l'on a calculé, pas un reste que l'on a « mis dans une case »**. Un écart qu'on ne sait expliquer que par un « divers » n'est pas expliqué.
+L'écart restant est de 0,0 \$ : l'explication est **complète**. Les 398 montants vides retrouvés dans la base valent 16 518,59 \$ au prix plein ; les remises (que la caisse n'imprime qu'à partir d'octobre) les ramènent à leur valeur exacte, soit 314,81 \$ de moins. Retenez la mécanique : **chaque étape de la cascade est un nombre que l'on a calculé, pas un reste que l'on a « mis dans une case »**. Un écart qu'on ne sait expliquer que par un « divers » n'est pas expliqué.
 
 Un dernier contrôle de la réconciliation : les copies que nous avons trouvées sont-elles bien les doublons du double scan ? La vérité programmée donne, pour chaque fichier, le nombre de lignes doublées : les douze comptes **coïncident** avec ceux de notre rapprochement (vérifié : oui). Dans une étude réelle, on ne dispose pas de cette vérité : on l'aurait remplacée par une question à l'équipe de la caisse (« avez-vous un double scan ? ») et par le fait que le total affiché retombe.
 
@@ -818,9 +820,9 @@ lignes après jointure sur le nom : 196 pour 118 lignes de catalogue | sans corr
 ```
 
 
-Deux surprises. D'abord la jointure a produit 196 lignes pour 118 lignes de catalogue : les produits de la boutique n'ont que 60 noms distincts pour 120 produits (deux produits portent chacun le même nom, à des prix différents), donc chaque ligne de catalogue se multiplie : c'est **le piège du volume I** (section 3.2.6). Ensuite 40 lignes de catalogue n'ont aucun correspondant.
+Deux surprises. D'abord la jointure a produit 196 lignes pour 118 lignes de catalogue : les produits de la boutique n'ont que 60 noms distincts pour 120 produits (chaque nom est porté par deux produits, à des prix différents), donc chaque ligne de catalogue qui retrouve son nom est doublée : c'est **le piège du volume I** (section 3.2.6). Ensuite 40 lignes de catalogue n'ont aucun correspondant.
 
-Pour départager les homonymes, on ajoute une **seconde clé** : le **prix**. Le prix d'achat du catalogue doit être proche du coût d'achat de la boutique, à quelques pour cent près ; on retient les paires dont l'écart relatif est inférieur à 3,5 % :
+Pour départager les homonymes, on ajoute une **seconde clé** : le **prix**. Le prix d'achat du catalogue doit être proche du coût d'achat de la boutique, à quelques pour cent près ; on retient les paires dont l'écart relatif ne dépasse pas 3,5 % (un seuil d'exemple, dont l'application 3.7 du cahier mesure l'effet) :
 
 ```python
 m["ecart_prix"] = (m["prix_achat_ht"] / m["cout_achat"] - 1).abs()
@@ -843,15 +845,15 @@ code_fournisseur          designation  prix_achat_ht
 
 La clé « nom + prix » rapproche 78 codes du catalogue, dont 2 désignent encore **deux** produits (deux produits de même nom dont les coûts sont trop proches pour être départagés) ; ces cas sont des **exceptions**, à confier à quelqu'un, pas à deviner. Il reste 40 lignes sans correspondant : la liste de tête montre pourquoi (« Diffu. design » est une abréviation, « compact Étagère » a l'ordre des mots inversé).
 
-Que dit la vérité programmée ? Parmi les codes appariés sans ambiguïté, **76** sont exacts et 0 faux : la clé est fiable quand elle tranche. Parmi les 40 lignes restantes, 10 sont de vrais produits nouveaux du fournisseur (qui n'existent pas à la boutique : ils ne **doivent pas** s'apparier), et 30 sont des produits que nous **avons** et que la normalisation simple n'a pas su reconnaître. Côté boutique, 41 produits n'ont pas de ligne de catalogue : 12 sont absents du catalogue du fournisseur, les autres font partie des lignes non reconnues. Les 30 cas difficiles relèvent de l'**appariement approximatif** (*fuzzy matching*, section 2.5 de ce volume) : des mesures de ressemblance entre textes plutôt qu'une égalité stricte.
+Que dit la vérité programmée ? Parmi les codes appariés sans ambiguïté, **76** sont exacts et 0 faux : la clé est fiable quand elle tranche. Parmi les 40 lignes restantes, 10 sont de vrais produits nouveaux du fournisseur (qui n'existent pas à la boutique : ils ne **doivent pas** s'apparier), et 30 sont des produits que nous **avons** et que la normalisation simple n'a pas su reconnaître. Côté boutique, 41 produits n'ont pas de ligne de catalogue appariée : 12 sont absents du catalogue du fournisseur, les autres se cachent parmi les lignes non reconnues. Les 30 cas difficiles relèvent de l'**appariement approximatif** (*fuzzy matching*, section 2.5 de ce volume) : des mesures de ressemblance entre textes plutôt qu'une égalité stricte.
 
-> ⚠️ **Piège : une clé fabriquée n'est pas une clé.** Une clé fabriquée (nom normalisé + prix) apparie des choses qui se ressemblent, pas des choses identiques. Elle peut se tromper, et l'erreur est silencieuse : deux produits de même nom et de même coût seraient confondus sans alerte. On mesure donc **trois nombres** : combien d'appariements certains, combien d'ambigus, combien de non-appariés, et l'on traite chaque catégorie séparément.
+> ⚠️ **Piège : une clé fabriquée n'est pas une clé.** Une clé fabriquée (nom normalisé + prix) apparie des choses qui se ressemblent, pas des choses identiques. Elle peut se tromper, et l'erreur est silencieuse : si l'un de deux produits de même nom et de coûts voisins manque dans notre liste, la ligne du catalogue sera rattachée à l'autre sans alerte. On mesure donc **trois nombres** : combien d'appariements certains, combien d'ambigus, combien de non-appariés, et l'on traite chaque catégorie séparément.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.7.
 
 ### 3.3.6 Un catalogue des causes d'écart
 
-Les trois exemples ont montré les causes d'écart les plus fréquentes. Les connaître d'avance fait gagner du temps : on les passe en revue **dans cet ordre**, du plus fréquent au plus rare.
+Les trois exemples ont montré les causes d'écart les plus fréquentes. Les connaître d'avance fait gagner du temps : on les passe en revue **dans cet ordre**, de celles qui pèsent sur tout le total à celles qui touchent quelques lignes.
 
 | Cause | Symptôme | Où nous l'avons vue |
 |---|---|---|
@@ -902,7 +904,7 @@ Une règle de réconciliation est un **contrat** entre deux sources. Elle se dé
 | **Source A, source B** | qui est la référence ? | A : fichiers de la caisse ; B : base (référence) |
 | **Périmètre** | quelles lignes ? | canal Boutique, année 2025 |
 | **Clé** | comment apparier ? | ticket + article + quantité + prix + rang |
-| **Tolérance** | quel écart accepte-t-on ? | 1 € sur le total, 0,01 € par ligne |
+| **Tolérance** | quel écart accepte-t-on ? | 1 \$ sur le total, 0,01 \$ par ligne |
 | **Gravité** | que se passe-t-il en cas d'écart ? | erreur : on ne publie pas le chiffre du mois |
 | **Propriétaire** | qui traite l'écart ? | équipe caisse |
 
@@ -912,9 +914,9 @@ Une règle de réconciliation est un **contrat** entre deux sources. Elle se dé
 
 Un écart nul est rare dès que les sources n'appliquent pas les mêmes arrondis ; il faut donc décider **à partir de quel écart on s'inquiète**. Trois façons de fixer un seuil.
 
-- **Absolu** : un écart de plus de 1 € sur le total, de plus d'un centime sur une ligne. Adapté aux montants en euros et aux totaux d'un ordre de grandeur connu.
+- **Absolu** : un écart de plus de 1 \$ sur le total, de plus d'un centime sur une ligne. Adapté aux montants en dollars et aux totaux d'un ordre de grandeur connu.
 - **Relatif** : un écart de plus de 0,5 % du total de référence. Adapté quand l'ordre de grandeur varie (un mois de décembre pèse deux fois un mois de février).
-- **Combiné** : on accepte l'écart s'il est inférieur au **plus grand** des deux seuils (un euro **ou** 0,01 %), ce qui évite qu'un seuil relatif devienne ridiculement petit pour un tout petit total.
+- **Combiné** : on accepte l'écart s'il est inférieur au **plus grand** des deux seuils (un dollar **ou** 0,01 %), ce qui évite qu'un seuil relatif devienne ridiculement petit pour un tout petit total.
 
 On distingue aussi la tolérance **par ligne** (chaque montant concorde au centime) et la tolérance **sur le total** (la somme concorde). Les deux ne disent pas la même chose : un total peut concorder parce que les erreurs de signes opposés **se compensent**. La règle d'or est de vérifier les deux, et de regarder aussi la somme des écarts **en valeur absolue** : si elle est bien plus grande que la somme algébrique, des erreurs se compensent et méritent un regard.
 
@@ -932,16 +934,16 @@ somme brute : False | à 0,5 % près : False
 ```
 
 
-La somme brute de la caisse ne passe **aucun** des deux seuils : l'écart est de 2,33 % du total, plus de quatre fois la tolérance de 0,5 %. Reprenons l'exemple du site (3.3.3) : les écarts d'arrondi entre le total d'en-tête et la somme des lignes valent 0,078 € en somme algébrique et 3,09 € en valeur absolue. Cet écart entre les deux sommes (la somme algébrique est bien plus petite que la somme des valeurs absolues) dit que les erreurs sont de signes opposés et se compensent, comme pour des arrondis : c'est le comportement d'un **bruit**, pas d'un biais. Si les deux sommes avaient été égales, tous les écarts auraient eu le même signe, et il aurait fallu chercher une cause **systématique** (une règle d'arrondi différente d'une source à l'autre, par exemple).
+La somme brute de la caisse ne passe **aucun** des deux seuils : l'écart est de 2,33 % du total, plus de quatre fois la tolérance de 0,5 %. Reprenons l'exemple du site (3.3.3) : les écarts d'arrondi entre le total d'en-tête et la somme des lignes valent 0,078 \$ en somme algébrique et 3,09 \$ en valeur absolue. Cet écart entre les deux sommes (la somme algébrique est bien plus petite que la somme des valeurs absolues) dit que les erreurs sont de signes opposés et se compensent, comme pour des arrondis : c'est le comportement d'un **bruit**, pas d'un biais. Si les deux sommes avaient été égales, tous les écarts auraient eu le même signe, et il aurait fallu chercher une cause **systématique** (une règle d'arrondi différente d'une source à l'autre, par exemple).
 
 > ⚠️ **Piège : une tolérance qui avale un biais.** Un seuil large rend la réconciliation facile et inutile. Fixez les seuils **avant** de voir les écarts, **justifiez-les** (par exemple : un demi-centime d'arrondi par ligne, multiplié par la racine du nombre de lignes) et gardez un œil sur la **tendance** : un écart de 0,3 % chaque mois, toujours dans le même sens, est un biais même s'il est sous le seuil.
 
 ### 3.4.3 Appliquer les règles : avant et après nettoyage
 
-Mettons les règles au travail sur les trois paires de la section précédente. Chaque règle est évaluée **avant** puis **après** les corrections de 3.3, ce qui donne un tableau de bord de réconciliation :
+Mettons les règles au travail sur le site et sur la caisse. Chaque règle est évaluée **avant** puis **après** les corrections de 3.3, ce qui donne un tableau de bord de réconciliation (A est la source, B la référence) :
 
 ```python
-regles = [("R1", "CA du site (toutes commandes)", t_export.sum(), ca_base, 1.0, 0.0, propre["eur"].sum()),
+regles = [("R1", "CA du site (toutes commandes)", t_export.sum(), ca_base, 1.0, 0.0, propre["usd"].sum()),
           ("R2", "Commandes du site", len(site), len(base_site), 0, 0.0, len(propre)),
           ("R3", "CA de la caisse", lu_t, ref_t, 1.0, 0.0, tab_c["cumul"].iloc[-1]),
           ("R4", "Lignes de la caisse", len(caisse), len(base_b), 0, 0.0, int((r["_merge"] == "both").sum())),
@@ -961,7 +963,7 @@ règle                             libellé           A         B avant après
 ```
 
 
-Avant nettoyage, 1 règle sur 5 est respectée (l'arrondi, qui n'a rien à nettoyer) ; après, les 5 le sont. C'est le résultat attendu : le nettoyage de 3.3 a **résolu** les écarts de comptage et de total. La règle R5 du catalogue (taux d'appariement) n'est pas dans ce tableau parce qu'elle n'a pas d'écart numérique : elle mesure un **taux** que la normalisation simple ne suffit pas à amener au seuil, et reste ouverte jusqu'à l'appariement approximatif (section 2.5).
+Avant nettoyage, 1 règle sur 5 est respectée (l'arrondi, qui n'a rien à nettoyer) ; après, les 5 le sont. C'est le résultat attendu : le nettoyage de 3.3 a **résolu** les écarts de comptage et de total. La règle R5 du catalogue (taux d'appariement) n'est pas dans ce tableau parce qu'elle ne compare pas deux totaux : elle mesure un **taux** (ici 78 codes sur 118, soit 66 %) que la normalisation simple ne suffit pas à amener au seuil, et reste ouverte jusqu'à l'appariement approximatif (section 2.5).
 
 Pour la tolérance par ligne, on contrôle que chaque montant lu en caisse coïncide, au centime, avec la base :
 
@@ -989,7 +991,7 @@ Une réconciliation industrielle produit deux livrables : le **tableau de bord**
 - **qui** : le propriétaire, la personne qui peut corriger **à la source** ;
 - **où en est-on** : le statut (à traiter, en cours, corrigée à la source, acceptée).
 
-On assemble les exceptions de nos trois paires dans une table commune :
+On assemble les exceptions de nos trois paires dans une table commune. Pour qu'elle reste étroite, on n'y met pas la cause probable, qui est la même pour toutes les exceptions d'une nature :
 
 ```python
 def exceptions(source, nature, ref, montant, proprietaire):
@@ -998,8 +1000,8 @@ def exceptions(source, nature, ref, montant, proprietaire):
 rapport_exc = pd.concat([
     exceptions("Caisse", "copie de scan", copies["fichier"] + " / " + copies["ticket"], copies["montant"], "équipe caisse"),
     exceptions("Caisse", "montant vide", vides["fichier"] + " / " + vides["ticket"], vides["montant_base"], "équipe caisse"),
-    exceptions("Site", "copie d'export", site.loc[copie, "order_ref"], t_eur[copie], "équipe web"),
-    exceptions("Site", "commande de test", site.loc[test, "order_ref"], t_eur[test], "équipe web"),
+    exceptions("Site", "copie d'export", site.loc[copie, "order_ref"], t_usd[copie], "équipe web"),
+    exceptions("Site", "commande de test", site.loc[test, "order_ref"], t_usd[test], "équipe web"),
     exceptions("Catalogue", "désignation non reconnue", reste["code_fournisseur"], np.nan, "achats")], ignore_index=True)
 print(rapport_exc.sort_values("montant", ascending=False).head(5).to_string(index=False))
 ```
@@ -1014,7 +1016,7 @@ Caisse   montant vide caisse_2025-05.csv / T27879   364.32 équipe caisse à tra
 ```
 
 
-Le rapport compte 686 exceptions, dont 645 ont un montant. Chacune est **actionnable** : un propriétaire et une référence suffisent pour que quelqu'un d'autre que vous la traite. Notez ce que le rapport **ne contient pas** : les montants en centimes du site. Ce n'est pas une exception ligne à ligne mais un **défaut de lot** (2 518 lignes d'un coup), qui se traite en une fois, à la source, par une seule décision (« exporter en euros »). Un bon rapport sépare les **défauts systémiques**, qui se corrigent en amont, des **exceptions individuelles**, qui se traitent une à une.
+Le rapport compte 686 exceptions, dont 645 ont un montant. Chacune est **actionnable** : un propriétaire et une référence suffisent pour que quelqu'un d'autre que vous la traite. (Il faudrait y ajouter les 2 codes ambigus du catalogue vus en 3.3.5.) Notez ce que le rapport **ne contient pas** : les montants en centimes du site. Ce n'est pas une exception ligne à ligne mais un **défaut de lot** (2 518 lignes d'un coup), qui se traite en une fois, à la source, par une seule décision (« exporter en dollars »). Un bon rapport sépare les **défauts systémiques**, qui se corrigent en amont, des **exceptions individuelles**, qui se traitent une à une.
 
 ### 3.4.5 Trier : où est l'argent ?
 
@@ -1036,9 +1038,9 @@ Catalogue désignation non reconnue      40      NaN
 
 ![Exceptions de réconciliation par nature : montant en jeu et nombre de lignes. Les exceptions du catalogue n'ont pas de montant et ne figurent pas.](figures/ch03-exceptions.png)
 
-Les montants vides représentent 52 % du montant des exceptions chiffrées, les copies d'export du site 38 % : deux natures pèsent presque tout, et traiter ces deux-là épuise l'essentiel de l'enjeu financier. Les 40 désignations du catalogue sans correspondant n'ont **pas** de montant, mais elles bloquent un autre usage (le suivi des coûts d'achat) : le critère de priorité ne se réduit pas aux euros.
+Les montants vides représentent 52 % du montant des exceptions chiffrées, les copies d'export du site 38 % : deux natures pèsent presque tout, et traiter ces deux-là épuise l'essentiel de l'enjeu financier. Les 40 désignations du catalogue sans correspondant n'ont **pas** de montant, mais elles bloquent un autre usage (le suivi des coûts d'achat) : le critère de priorité ne se réduit pas aux dollars.
 
-> 💡 **Intuition.** On retrouve la règle de Pareto : une ou deux natures d'exception portent la plus grande part de l'enjeu. Cherchez-les d'abord, mais n'oubliez pas qu'une exception peu coûteuse **aujourd'hui** peut être le signal avant-coureur d'un défaut plus large (les commandes de test, anodines en euros, révélaient des orphelins en 3.2.4).
+> 💡 **Intuition.** On retrouve la règle de Pareto : une ou deux natures d'exception portent la plus grande part de l'enjeu. Cherchez-les d'abord, mais n'oubliez pas qu'une exception peu coûteuse **aujourd'hui** peut être le signal avant-coureur d'un défaut plus large (les commandes de test, anodines en dollars, apparaissaient comme des orphelins en 3.2.4).
 
 ### 3.4.6 Résoudre et suivre
 
@@ -1058,7 +1060,7 @@ Trois habitudes rendent le suivi durable.
 3. **Rejouer à chaque livraison.** Les règles tournent à chaque nouvel export, et les résultats s'archivent : on voit si un écart revient, et l'on peut prouver, trois mois plus tard, qu'il était connu.
 
 > ✅ **À retenir de la section 3.4.**
-> - Une règle de réconciliation s'écrit en **huit champs** (mesure, sources, périmètre, clé, tolérance, gravité, propriétaire) **avant** d'être exécutée.
+> - Une règle de réconciliation s'écrit en **huit champs** (identifiant, mesure, sources, périmètre, clé, tolérance, gravité, propriétaire) **avant** d'être exécutée.
 > - Une tolérance se fixe **à l'avance** : absolue, relative ou combinée, par ligne **et** sur le total ; comparer la somme des écarts et la somme de leurs valeurs absolues distingue un bruit d'un biais.
 > - Un rapport d'exceptions donne pour chaque exception **où, quoi, combien, pourquoi, qui, où en est-on** ; on sépare les **défauts de lot**, traités à la source, des exceptions individuelles.
 > - On trie par poids (montant et effectif) et l'on remonte à la **cause racine** pour que l'exception ne revienne pas.
@@ -1077,13 +1079,13 @@ Des fonctions maison présentent trois faiblesses à mesure que les contrôles s
 - un **langage déclaratif** : on décrit ce que les données doivent être (« le code postal a cinq chiffres »), pas comment le vérifier ;
 - un **schéma réutilisable** : la même description sert pour chaque livraison, chaque mois, chaque fichier ;
 - un **rapport standard** : combien de règles tenues, lesquelles ont échoué, avec quels exemples ;
-- une **intégration** dans les chaînes de traitement : un contrôle qui échoue arrête le traitement.
+- une **intégration** dans les chaînes de traitement : un contrôle qui échoue peut arrêter le traitement.
 
 > 💡 **Intuition.** Passer de fonctions maison à un cadre, c'est passer d'une **liste de courses griffonnée** à un **cahier des charges**. La liste suffit tant qu'on est seul et que les courses sont rares ; le cahier des charges permet de déléguer et de répéter.
 
 ### 3.5.2 pandera : un schéma de DataFrame
 
-**pandera** est la plus légère des deux : une bibliothèque Python qui décrit le **schéma** attendu d'un DataFrame (colonnes, types, contrôles) et le valide. Voici le schéma des quatre colonnes du CRM que nous avons contrôlées à la main :
+**pandera** est la plus légère des deux : une bibliothèque Python qui décrit le **schéma** attendu d'un DataFrame (colonnes, types, contrôles) et le valide. Voici le schéma de quatre colonnes du CRM, dont les trois dont nous avons contrôlé la forme à la main :
 
 ```python
 import pandera.pandas as pa
@@ -1179,7 +1181,7 @@ succès : False | valeurs anormales : 199 sur 7140 lignes
 
 Le contexte `ephemeral` vit en mémoire et ne laisse aucun fichier ; c'est le mode des expérimentations. L'attente échoue (199 valeurs anormales : les codes à quatre chiffres), et le résultat dit combien.
 
-> ⚠️ **Piège : un compte qui n'a pas le même dénominateur.** Great Expectations rapporte le pourcentage d'anormales **parmi les valeurs renseignées**, pas parmi toutes les lignes : 199 anormales donnent 3,0 % des codes postaux renseignés, et 2,8 % de l'ensemble des lignes. Quand on compare avec nos propres indicateurs, il faut s'assurer qu'on divise par la même chose.
+> ⚠️ **Piège : un compte qui n'a pas le même dénominateur.** Pour cette attente, Great Expectations rapporte le pourcentage d'anormales **parmi les valeurs renseignées**, pas parmi toutes les lignes : 199 anormales donnent 3,0 % des codes postaux renseignés, et 2,8 % de l'ensemble des lignes. Quand on compare avec nos propres indicateurs, il faut s'assurer qu'on divise par la même chose.
 
 Une **suite** regroupe les attentes que l'on veut vérifier ensemble ; l'option `mostly` fixe la **proportion minimale** de valeurs conformes pour que l'attente soit tenue (par exemple 99 %), ce qui traduit les seuils de tolérance de 3.4.2 :
 
@@ -1214,16 +1216,18 @@ L'intérêt principal de Great Expectations est de produire un **rapport HTML** 
 
 ![Page de résultat de validation de Great Expectations (Data Docs) pour le CRM de la boutique : quatre attentes évaluées, deux tenues, deux échouées ; pour la première attente en échec (le code postal), le nombre de valeurs anormales et un échantillon. Capture réelle d'un logiciel libre (licence Apache 2.0) exécuté pour ce livre ; le logo, qui se charge depuis Internet, a été masqué.](figures/ch03-gx-datadocs.png)
 
-On y lit en haut le **statut** global et les statistiques de la suite ; en dessous, **chaque attente**, avec sa description en langage naturel, le nombre et le pourcentage de valeurs anormales, et un **échantillon** de ces valeurs. À gauche, un sommaire par colonne. C'est le format que l'on peut déposer sur un espace partagé pour que la gérante, ou l'équipe du site, consulte l'état des données **sans vous**.
+On y lit en haut le **statut** global et les statistiques de la suite ; en dessous, **chaque attente**, avec sa description en langage naturel, le nombre et le pourcentage de valeurs anormales, et un **échantillon** de ces valeurs. À gauche, un sommaire par colonne. Attention à la formule « 2.963% of 7140 total rows » : comme l'explique le piège ci-dessus, ce pourcentage est en réalité calculé sur les codes postaux renseignés. C'est le format que l'on peut déposer sur un espace partagé pour que la gérante, ou l'équipe du site, consulte l'état des données **sans vous**. Attention toutefois : un échantillon de valeurs anormales peut contenir des données personnelles (un e-mail, un nom) ; décidez qui peut voir la page (chapitre 5).
 
 ### 3.5.5 Choisir : fonctions maison, pandera ou Great Expectations ?
+
+Les trois approches font le même travail ; elles diffèrent par l'effort demandé et par ce qu'elles rendent.
 
 | | Fonctions maison | pandera | Great Expectations |
 |---|---|---|---|
 | **Mise en route** | immédiate | une dépendance, quelques minutes | plusieurs objets à configurer, plus lourd |
 | **Lisibilité des règles** | dépend de l'auteur | **schéma déclaratif**, très lisible | attentes nommées, très lisibles |
 | **Rapport** | à écrire | tableau d'échecs détaillé | **rapport HTML partageable** |
-| **Seuils (« au moins 99 % »)** | à écrire | possible | natif (`mostly`) |
+| **Seuils (« au moins 99 % »)** | à écrire | possible, avec un contrôle sur mesure | natif (`mostly`) |
 | **Intégration à un pipeline** | libre | tests dans le code | jalons, actions, orchestrateurs |
 | **Quand l'adopter** | explorations, un seul fichier | **chaîne récurrente en Python**, validation de schéma en entrée | plusieurs équipes, rapports à partager, nombreuses sources |
 
@@ -1244,7 +1248,7 @@ Quelques repères de bon sens. Pour **explorer** un fichier inconnu, les fonctio
 Vous savez maintenant :
 
 - **mesurer la qualité d'un fichier** selon six dimensions (complétude, validité, unicité, cohérence, exactitude, actualité), chacune par un **pourcentage de lignes conformes** (ou un retard en jours), et les assembler en un **tableau de bord** par source et par usage ;
-- **juger un indicateur** : il ne mesure que ce qu'il sait voir (les doublons reconnus par l'e-mail ne sont que 677 sur 1 000), et il peut s'exciter à tort (les copies exactes en caisse : 154 signalées pour 67 vraies) ;
+- **juger un indicateur** : il ne mesure que ce qu'il sait voir (les doublons reconnus par l'e-mail ne sont que 677 sur 1 000), et il peut donner de fausses alertes (les copies exactes en caisse : 154 signalées pour 67 vraies) ;
 - **écrire des contrôles de validation** comme de petites fonctions qui renvoient les lignes en échec : forme (type, format, liste), plage, **dépendance entre colonnes**, unicité, **totaux de contrôle**, comptages entre tables, **contrôles dans le temps** ; en rassembler les résultats en un rapport, les écrire aussi en **SQL** (contraintes et requêtes de contrôle) ;
 - **décider quoi faire d'un échec** : bloquer, mettre en quarantaine, corriger ou avertir, sans jamais corriger en silence ;
 - **réconcilier deux sources** en trois temps (compter, sommer, expliquer), construire une **cascade** qui tombe exactement sur la référence, fabriquer une clé quand il n'y en a pas, et distinguer appariements certains, ambigus et non appariés ;
@@ -1259,19 +1263,19 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les fichiers de la 
 | CRM : lignes utilisables pour une lettre d'information, pour une répartition par âge | 58,1 % ; 88,4 % |
 | Montants saisis : règle de plage (1,5 écart interquartile) contre règle de dépendance | 52 vraies et 351 fausses alertes ; 85 vraies et 0 fausse alerte |
 | Site : rupture d'unité détectée | le 15/09/2025, montant médian multiplié par 147 |
-| Site : somme brute de l'export contre base, écart expliqué par une cascade | 25 012 599 € contre 617 715,45 € ; écart restant 0,0 € |
-| Caisse : somme lue contre total affiché, écart expliqué par une cascade | 547 896,42 € contre 560 973,91 € ; écart restant 0,0 € |
+| Site : somme brute de l'export contre base, écart expliqué par une cascade | 25 012 599 \$ contre 617 715,45 \$ ; écart restant 0,0 \$ |
+| Caisse : somme lue contre total affiché, écart expliqué par une cascade | 547 896,42 \$ contre 560 973,91 \$ ; écart restant 0,0 \$ |
 | Caisse : copies de scan trouvées par rapprochement ligne à ligne | 67 lignes, retrouvées fichier par fichier |
 | Catalogue : codes appariés par nom + prix, ambigus, non appariés | 78 ; 2 ; 40 |
 
-Le fil conducteur du chapitre tient en une phrase : **la qualité se mesure, se contrôle et se réconcilie, et chaque écart doit pouvoir s'expliquer à l'euro près**. Trois habitudes à retenir :
+Le fil conducteur du chapitre tient en une phrase : **la qualité se mesure, se contrôle et se réconcilie, et chaque écart doit pouvoir s'expliquer au dollar près**. Trois habitudes à retenir :
 
 > 🧭 **En pratique : trois habitudes.**
 > 1. **Mesurez avant de corriger.** Un tableau de bord par source et par dimension dit quoi réparer en premier ; un indicateur est un instrument, pas la vérité.
 > 2. **Écrivez le contrôle, pas seulement la correction.** Un contrôle qui renvoie ses lignes en échec, rejoué à chaque livraison, détecte la rupture du 15 septembre ; une correction faite à la main, non.
 > 3. **Ne vous arrêtez pas à « à peu près ».** Une réconciliation est finie quand l'écart est expliqué par des causes chiffrées ou inférieur à une tolérance fixée d'avance, et qu'une note le consigne.
 
-> ⚠️ **Rappel d'honnêteté.** Les fichiers sont **simulés** et leur « vérité » est connue : c'est ce qui nous a permis de dire que les doublons étaient au nombre de 1 000 et que les copies de la caisse étaient bien celles-là. Dans une étude réelle, vous n'aurez pas cette vérité : vous aurez des questions à poser aux équipes qui produisent les données, et des écarts que l'on explique ou que l'on **déclare inexpliqués**. Les seuils (98 %, 0,5 %, 1 €) sont des **exemples** à fixer avec les utilisateurs.
+> ⚠️ **Rappel d'honnêteté.** Les fichiers sont **simulés** et leur « vérité » est connue : c'est ce qui nous a permis de dire que les doublons étaient au nombre de 1 000 et que les copies de la caisse étaient bien celles-là. Dans une étude réelle, vous n'aurez pas cette vérité : vous aurez des questions à poser aux équipes qui produisent les données, et des écarts que l'on explique ou que l'on **déclare inexpliqués**. Les seuils (98 %, 0,5 %, 1 \$) sont des **exemples** à fixer avec les utilisateurs.
 
 Le chapitre 4 prolonge cette réflexion : tout ce que nous avons décidé (les règles, les seuils, les corrections, les exceptions) doit être **écrit** pour que quelqu'un d'autre puisse le comprendre et le refaire. C'est l'objet de la **documentation des données** et des **dictionnaires de données**.
 

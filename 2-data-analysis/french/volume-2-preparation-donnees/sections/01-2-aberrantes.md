@@ -24,7 +24,7 @@ Trois situations très différentes produisent la même impression de « valeur 
 
 ### 1.2.2 Trois méthodes statistiques
 
-Nous disposons de 6 000 lignes de commande de 2024 saisies à la main, dont **85 anomalies ont été injectées** (décimale décalée de ×10 ou ×100, signe inversé, zéro, valeur de remplissage 9999). Chargeons-les avec leur vérité, que nous n'utiliserons que pour **juger** les méthodes.
+Nous disposons de 6 000 lignes de commande, de janvier 2023 à février 2024, aux montants saisis à la main, dans lesquelles **85 anomalies ont été injectées** (décimale décalée de ×10 ou ×100, signe inversé, zéro, valeur de remplissage 9999). Chargeons-les avec leur vérité, que nous n'utiliserons que pour **juger** les méthodes.
 
 ```python
 saisis = pd.read_csv(os.path.join(D, "montants_saisis.csv"))
@@ -68,7 +68,7 @@ score z robuste (MAD) > 3,5        signalées  324 | vraies  55 | précision  17
 
 Les trois méthodes se trompent, **chacune à sa façon**.
 
-- **La règle de l'écart interquartile** (une valeur est suspecte au-delà de $Q_3+1{,}5\,(Q_3-Q_1)$, soit ici 109 \$) signale 412 lignes, dont **351 sont de vrais montants élevés** (deux ou trois articles, un produit cher) : précision de 14,8 %. Elle retrouve 72 % des anomalies, mais au prix d'un tri fastidieux.
+- **La règle de l'écart interquartile** (une valeur est suspecte au-delà de $Q_3+1{,}5\,(Q_3-Q_1)$, soit ici 109 \$, ou en deçà de $Q_1-1{,}5\,(Q_3-Q_1)$) signale 412 lignes, dont **351 sont de vrais montants élevés** (deux ou trois articles, un produit cher) : précision de 14,8 %. Elle retrouve 72 % des anomalies, mais au prix d'un tri fastidieux.
 - **Le score z** (distance à la moyenne en écarts-types) ne signale que 24 lignes, **toutes de vraies anomalies**, mais ne retrouve que 28 % d'entre elles : les anomalies **gonflent l'écart-type** (570 \$ au lieu de 41 \$ sans elles) et fixent un seuil de 1 785 \$ que les petites erreurs n'atteignent pas. C'est l'effet de **masquage** : les erreurs cachent les erreurs.
 - **Le score z robuste**, qui remplace la moyenne par la médiane et l'écart-type par la déviation absolue médiane (MAD), n'est pas gonflé par les anomalies, mais comme la distribution des montants est **très asymétrique** (beaucoup de petits montants, quelques grands, tous légitimes), il signale lui aussi des centaines de lignes valables.
 
@@ -82,7 +82,7 @@ C.fig_aberrantes(saisis, "figures/ch01-aberrantes.png")
 
 ### 1.2.3 Les règles métier : regarder la relation, pas la valeur
 
-La figure ci-dessus donne l'idée qui change tout : on ne regarde plus le montant **seul**, mais sa **relation** avec les autres colonnes. Un montant n'est pas plausible ou non en soi ; il l'est **par rapport à la quantité et au prix**. À la boutique, une ligne vaut quantité × prix unitaire, moins une remise de 0 à 20 % : le montant doit donc se situer entre 80 % et 100 % de ce produit.
+La figure ci-dessus donne l'idée qui change tout : on ne regarde plus le montant **seul**, mais sa **relation** avec les autres colonnes. Un montant n'est pas plausible ou non en soi ; il l'est **par rapport à la quantité et au prix**. À la boutique, une ligne vaut quantité × prix unitaire, moins une remise de 0 à 20 % : le montant doit donc se situer entre 80 % et 100 % de ce produit (le code tolère un demi-point de plus de chaque côté, pour les arrondis).
 
 ```python
 attendu = saisis["quantite"] * saisis["prix_unitaire"]
@@ -95,7 +95,7 @@ bilan("règle métier : 80 % à 100 % de qté × prix", suspect)
 règle métier : 80 % à 100 % de qté × prix signalées   85 | vraies  85 | précision 100.0 % | rappel 100.0 %
 ```
 
-La règle signale **85 lignes, qui sont exactement les 85 anomalies**. Aucune méthode statistique, même fine, n'a cette précision, parce que la règle utilise une **connaissance du métier** (la remise maximale) que la formule ignore. Les règles métier sont les meilleurs détecteurs d'erreurs, à condition de les connaître et de les écrire.
+La règle signale **85 lignes, qui sont exactement les 85 anomalies**. Aucune des trois méthodes statistiques n'atteint à la fois une précision et un rappel complets, parce que la règle utilise une **connaissance du métier** (la remise maximale) que la formule ignore. Les règles métier sont les meilleurs détecteurs d'erreurs, à condition de les connaître et de les écrire.
 
 | Type de règle | Exemple | Ce qu'elle détecte |
 |---|---|---|
@@ -136,7 +136,7 @@ remplacer par qté × prix              255 711 $  (  +0.0 %)
 reprendre le montant de la source     255 631 $  (  +0.0 %)
 ```
 
-Laisser les 85 anomalies **gonfle le total de 75 %** : 85 lignes fausses sur 6 000 (1,4 %) suffisent à faire presque doubler le chiffre d'affaires. Supprimer les lignes suspectes **sous-estime** le total de 1,5 % (on retire de vraies ventes avec elles). Remplacer par quantité × prix (en supposant l'absence de remise) donne un écart de 0,03 % seulement : c'est la bonne correction **quand aucune source n'existe**, à condition de la décrire.
+Laisser les 85 anomalies **gonfle le total de 75 %** : 85 lignes fausses sur 6 000 (1,4 %) suffisent à ajouter les trois quarts du chiffre d'affaires. Supprimer les lignes suspectes **sous-estime** le total de 1,5 % (on retire de vraies ventes avec elles). Remplacer par quantité × prix (en supposant l'absence de remise) donne un écart de 0,03 % seulement : c'est la bonne correction **quand aucune source n'existe**, à condition de la décrire.
 
 Terminons par le piège le plus coûteux. Voici les dépenses annuelles de nos 6 000 clients. Que se passe-t-il si l'on retire les « aberrants » au sens du score z ?
 

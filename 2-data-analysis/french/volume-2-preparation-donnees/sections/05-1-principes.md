@@ -21,7 +21,7 @@ On range habituellement les colonnes d'un fichier en trois familles, qui n'appel
 Voici le classement des colonnes du CRM de la boutique, tel que vous le feriez avant d'envoyer quoi que ce soit.
 
 | Colonne | Famille | Risque | Conduite habituelle |
-|---|---|---|---|
+|------------------------------|--------------------|------------|------------------------------------|
 | `prenom`, `nom` | identifiant direct | élevé | retirer, ou remplacer par un pseudonyme |
 | `email`, `telephone` | identifiant direct | élevé | retirer, ou pseudonymiser avec une clé secrète (5.2) |
 | `id_crm` | identifiant interne | moyen | remplacer par un pseudonyme qui ne se déduit pas |
@@ -39,7 +39,7 @@ Les textes qui protègent les données personnelles varient d'un pays à l'autre
 
 1. **Finalité.** On collecte des données pour un but **précis et annoncé** (livrer une commande, envoyer une offre), et on ne les réutilise pas pour un but incompatible. Envoyer le CRM à un prestataire pour une analyse est un **nouvel usage** : il faut se demander si les clients s'y attendaient.
 2. **Minimisation.** On ne garde et on ne transmet que les données **nécessaires** au but. C'est le principe qui compte le plus pour un analyste : la question « ai-je besoin de cette colonne ? » vaut mieux que n'importe quel outil de masquage.
-3. **Base légale.** Chaque traitement repose sur une justification admise : le contrat (livrer la commande), l'obligation légale (conserver une facture), l'intérêt légitime, ou le **consentement** de la personne (envoyer des offres commerciales, dans beaucoup de cadres).
+3. **Base légale.** Chaque traitement repose sur une justification admise, par exemple : le contrat (livrer la commande), l'obligation légale (conserver une facture), l'intérêt légitime, ou le **consentement** de la personne (envoyer des offres commerciales, dans beaucoup de cadres).
 4. **Exactitude.** Les données doivent être justes et tenues à jour : un doublon, une adresse périmée, un consentement contradictoire sont des **défauts de qualité qui deviennent des défauts de conformité**.
 5. **Limitation de la conservation.** On ne garde pas indéfiniment : une durée est fixée, et les données sont supprimées ou anonymisées ensuite.
 6. **Sécurité.** Accès restreint, chiffrement, journaux : les données sont protégées contre la perte et la divulgation.
@@ -69,7 +69,6 @@ TRUE       338
 OUI        331
 non        140
 ```
-<!--sortie-->
 
 Sept façons d'écrire « oui » ou « rien » (et « non » pour les lignes de test). Pour une campagne d'envoi, la règle de lecture à retenir est celle de la **précaution** : seules les valeurs qui expriment clairement un accord comptent comme un consentement ; **le vide n'est pas un oui**. Normalisons, puis comptons sur les 7 000 lignes qui ne sont pas des lignes de test. (Pour savoir quelles lignes sont des tests et lesquelles appartiennent à quel client, nous utilisons ici le fichier de **vérité** ; dans une situation réelle, c'est le dédoublonnage du chapitre 1 et de la section 2.5 qui fournirait ce regroupement.)
 
@@ -82,7 +81,6 @@ print("lignes avec consentement :", round(reelles["consent"].mean() * 100, 1), "
 ```text
 lignes avec consentement : 69.1 % | lignes vides : 30.9 %
 ```
-<!--sortie-->
 
 Reste un piège que seuls les doublons révèlent. Quand un client apparaît sur plusieurs lignes (le chapitre 1, section 1.3, et la section 2.5 en ont montré l'origine), ses lignes peuvent **se contredire** : une ligne dit oui, l'autre est vide. Combien de clients sont concernés, et que change la règle que l'on choisit pour trancher ?
 
@@ -96,9 +94,8 @@ print("consentement si 'au moins une ligne' :", round((par_client["max"] == 1).m
 clients sur plusieurs lignes : 950 | clients aux lignes contradictoires : 397
 consentement si 'au moins une ligne' : 72.4 % | si 'toutes les lignes' : 65.8 %
 ```
-<!--sortie-->
 
-Les deux règles donnent des résultats différents : 72,4 % des clients seraient joignables avec la règle « au moins une ligne » (qui **peut** contacter une personne qui a refusé ailleurs), 65,8 % avec la règle de précaution « toutes les lignes ». L'écart de **6,6 points** représente des clients que l'on contacterait **sans être sûr de leur accord**. Le choix n'est pas statistique mais éthique et juridique ; l'analyste doit en revanche **le faire apparaître**, documenter la règle retenue (chapitre 4) et mesurer son effet.
+Les deux règles donnent des résultats différents : 72,4 % des clients seraient joignables avec la règle « au moins une ligne » (qui **peut** contacter une personne dont une autre ligne ne porte aucun accord), 65,8 % avec la règle de précaution « toutes les lignes ». L'écart de **6,6 points** représente des clients que l'on contacterait **sans être sûr de leur accord**. Le choix n'est pas statistique mais éthique et juridique ; l'analyste doit en revanche **le faire apparaître**, documenter la règle retenue (chapitre 4) et mesurer son effet.
 
 > ⚠️ **Piège.** Un vide n'est pas un accord, mais ce n'est pas non plus forcément un refus : c'est une **absence d'information**. Pour l'envoi, on le traite comme un non ; pour l'analyse (« quelle part des clients accepte ? »), on le traite comme une **valeur manquante** que l'on signale.
 
@@ -123,9 +120,8 @@ print("clients dont TOUTES les lignes sont retrouvées : exact", int((resume["n"
 lignes concernées : 1950 | retrouvées par e-mail exact : 1362 | après normalisation : 1624
 clients dont TOUTES les lignes sont retrouvées : exact 371 | normalisé 628 sur 950
 ```
-<!--sortie-->
 
-Avec la recherche exacte, seuls 371 clients sur 950 sont **entièrement** effacés ; la normalisation en retrouve 628. Les autres lignes (e-mail absent, invalide ou différent) ne se retrouvent qu'avec les méthodes de **rapprochement approximatif** de la section 2.5, ou avec une clé interne commune. Moralité : **le dédoublonnage est aussi une obligation de conformité**. Une organisation qui efface « la ligne » d'une personne en laissant deux copies de son nom dans le fichier n'a pas honoré sa demande.
+Avec la recherche exacte, seuls 371 clients sur 950 sont **entièrement** effacés ; la normalisation en retrouve 628. Les autres lignes (e-mail absent, invalide ou différent) ne se retrouvent qu'avec les méthodes de **rapprochement approximatif** de la section 2.5, ou avec une clé interne commune. Moralité : **le dédoublonnage est aussi une obligation de conformité**. Une organisation qui efface « la ligne » d'une personne en laissant deux copies de son nom dans le fichier n'a pas honoré sa demande. C'est aussi la réponse à la gérante : supprimer des lignes prend une seconde, c'est les **retrouver toutes** qui prend du temps. Ce droit a d'ailleurs des limites dans la plupart des cadres : une facture que la loi oblige à conserver, par exemple, ne s'efface pas à la demande.
 
 > 🧭 **En pratique.** Pour pouvoir répondre à une demande d'accès ou d'effacement, tenez une **cartographie** : quelles tables contiennent des données personnelles, comment elles se relient (une clé commune, de préférence), où se trouvent les **copies** (exports Excel, sauvegardes, fichiers envoyés à des prestataires). Une donnée que l'on ne sait pas localiser est une donnée que l'on ne sait pas protéger.
 

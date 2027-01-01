@@ -9,13 +9,13 @@ Des fonctions maison présentent trois faiblesses à mesure que les contrôles s
 - un **langage déclaratif** : on décrit ce que les données doivent être (« le code postal a cinq chiffres »), pas comment le vérifier ;
 - un **schéma réutilisable** : la même description sert pour chaque livraison, chaque mois, chaque fichier ;
 - un **rapport standard** : combien de règles tenues, lesquelles ont échoué, avec quels exemples ;
-- une **intégration** dans les chaînes de traitement : un contrôle qui échoue arrête le traitement.
+- une **intégration** dans les chaînes de traitement : un contrôle qui échoue peut arrêter le traitement.
 
 > 💡 **Intuition.** Passer de fonctions maison à un cadre, c'est passer d'une **liste de courses griffonnée** à un **cahier des charges**. La liste suffit tant qu'on est seul et que les courses sont rares ; le cahier des charges permet de déléguer et de répéter.
 
 ### 3.5.2 pandera : un schéma de DataFrame
 
-**pandera** est la plus légère des deux : une bibliothèque Python qui décrit le **schéma** attendu d'un DataFrame (colonnes, types, contrôles) et le valide. Voici le schéma des quatre colonnes du CRM que nous avons contrôlées à la main :
+**pandera** est la plus légère des deux : une bibliothèque Python qui décrit le **schéma** attendu d'un DataFrame (colonnes, types, contrôles) et le valide. Voici le schéma de quatre colonnes du CRM, dont les trois dont nous avons contrôlé la forme à la main :
 
 ```python
 import pandera.pandas as pa
@@ -140,7 +140,7 @@ succès : False | valeurs anormales : 199 sur 7140 lignes
 
 Le contexte `ephemeral` vit en mémoire et ne laisse aucun fichier ; c'est le mode des expérimentations. L'attente échoue (199 valeurs anormales : les codes à quatre chiffres), et le résultat dit combien.
 
-> ⚠️ **Piège : un compte qui n'a pas le même dénominateur.** Great Expectations rapporte le pourcentage d'anormales **parmi les valeurs renseignées**, pas parmi toutes les lignes : 199 anormales donnent 3,0 % des codes postaux renseignés, et 2,8 % de l'ensemble des lignes. Quand on compare avec nos propres indicateurs, il faut s'assurer qu'on divise par la même chose.
+> ⚠️ **Piège : un compte qui n'a pas le même dénominateur.** Pour cette attente, Great Expectations rapporte le pourcentage d'anormales **parmi les valeurs renseignées**, pas parmi toutes les lignes : 199 anormales donnent 3,0 % des codes postaux renseignés, et 2,8 % de l'ensemble des lignes. Quand on compare avec nos propres indicateurs, il faut s'assurer qu'on divise par la même chose.
 
 Une **suite** regroupe les attentes que l'on veut vérifier ensemble ; l'option `mostly` fixe la **proportion minimale** de valeurs conformes pour que l'attente soit tenue (par exemple 99 %), ce qui traduit les seuils de tolérance de 3.4.2 :
 
@@ -189,16 +189,18 @@ L'intérêt principal de Great Expectations est de produire un **rapport HTML** 
 
 ![Page de résultat de validation de Great Expectations (Data Docs) pour le CRM de la boutique : quatre attentes évaluées, deux tenues, deux échouées ; pour la première attente en échec (le code postal), le nombre de valeurs anormales et un échantillon. Capture réelle d'un logiciel libre (licence Apache 2.0) exécuté pour ce livre ; le logo, qui se charge depuis Internet, a été masqué.](figures/ch03-gx-datadocs.png)
 
-On y lit en haut le **statut** global et les statistiques de la suite ; en dessous, **chaque attente**, avec sa description en langage naturel, le nombre et le pourcentage de valeurs anormales, et un **échantillon** de ces valeurs. À gauche, un sommaire par colonne. C'est le format que l'on peut déposer sur un espace partagé pour que la gérante, ou l'équipe du site, consulte l'état des données **sans vous**.
+On y lit en haut le **statut** global et les statistiques de la suite ; en dessous, **chaque attente**, avec sa description en langage naturel, le nombre et le pourcentage de valeurs anormales, et un **échantillon** de ces valeurs. À gauche, un sommaire par colonne. Attention à la formule « 2.963% of 7140 total rows » : comme l'explique le piège ci-dessus, ce pourcentage est en réalité calculé sur les codes postaux renseignés. C'est le format que l'on peut déposer sur un espace partagé pour que la gérante, ou l'équipe du site, consulte l'état des données **sans vous**. Attention toutefois : un échantillon de valeurs anormales peut contenir des données personnelles (un e-mail, un nom) ; décidez qui peut voir la page (chapitre 5).
 
 ### 3.5.5 Choisir : fonctions maison, pandera ou Great Expectations ?
+
+Les trois approches font le même travail ; elles diffèrent par l'effort demandé et par ce qu'elles rendent.
 
 | | Fonctions maison | pandera | Great Expectations |
 |---|---|---|---|
 | **Mise en route** | immédiate | une dépendance, quelques minutes | plusieurs objets à configurer, plus lourd |
 | **Lisibilité des règles** | dépend de l'auteur | **schéma déclaratif**, très lisible | attentes nommées, très lisibles |
 | **Rapport** | à écrire | tableau d'échecs détaillé | **rapport HTML partageable** |
-| **Seuils (« au moins 99 % »)** | à écrire | possible | natif (`mostly`) |
+| **Seuils (« au moins 99 % »)** | à écrire | possible, avec un contrôle sur mesure | natif (`mostly`) |
 | **Intégration à un pipeline** | libre | tests dans le code | jalons, actions, orchestrateurs |
 | **Quand l'adopter** | explorations, un seul fichier | **chaîne récurrente en Python**, validation de schéma en entrée | plusieurs équipes, rapports à partager, nombreuses sources |
 

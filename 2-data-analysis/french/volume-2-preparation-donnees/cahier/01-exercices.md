@@ -93,7 +93,7 @@ revenu_annuel     {'classe_age': 7.2e-49, 'canal_acquisition': 1.4e-09, 'classe_
 satisfaction_moy  {'classe_age': 0.76, 'canal_acquisition': 0.36, 'classe_commandes': 0.28}
 ```
 
-**Lecture.** Le revenu dépend de l'âge et du canal (probabilités critiques minuscules). La **dépense** ne dépend ni de l'âge, ni du canal, ni du nombre de commandes (0,72 ; 0,53 ; 0,54) : l'absence est compatible avec le hasard, y compris chez les clients sans commande (101 sur 2 125, soit 4,8 %, contre 5,1 % ailleurs), et c'est pourquoi 101 des 297 trous sont **déductibles** sans rien changer au mécanisme. La **satisfaction** ne dépend de rien de visible.
+**Lecture.** Le revenu dépend de l'âge et du canal (probabilités critiques minuscules). La **dépense** ne dépend ni de l'âge, ni du canal, ni du nombre de commandes (0,72 ; 0,53 ; 0,54) : l'absence est compatible avec le hasard, y compris chez les clients sans commande (101 sur 2 125, soit 4,8 %, contre 5,1 % ailleurs). Ces 101 trous, sur 297, sont tout de même **déductibles** : la déduction repose sur une règle logique, pas sur le mécanisme. La **satisfaction** ne dépend de rien de visible.
 
 **Étape 2 — Prédire l'absence.** Une autre façon de tester MAR : essayer de **prédire** l'absence à partir des colonnes connues. Une aire sous la courbe ROC (la probabilité qu'un client dont la valeur manque reçoive un score plus élevé qu'un client dont elle est connue) proche de 0,5 signifie « on ne fait pas mieux que le hasard ».
 
@@ -115,7 +115,7 @@ satisfaction_moy  aire sous la courbe ROC pour prédire l'absence : 0.521
 
 **Lecture.** Une valeur de 0,62 pour le revenu, nettement supérieure à 0,5, confirme que l'absence est **prévisible** par l'âge et le canal (MAR). Les valeurs proches de 0,5 pour la dépense (0,52) et pour la satisfaction (0,52) ne prouvent **pas** que le mécanisme est aléatoire : pour la satisfaction, il dépend de la valeur manquante elle-même (MNAR), invisible ici.
 
-**Étape 3 — La vérité (réservée au cahier).**
+**Étape 3 — La vérité (seulement pour juger, à la fin).**
 
 ```python
 vraie = pd.cut(verite["satisfaction_moy"], [0, 2.5, 3.5, 4.5, 5.01], labels=["≤ 2,5", "2,5-3,5", "3,5-4,5", "> 4,5"])
@@ -297,7 +297,7 @@ premier jour où le montant médian dépasse 20 fois celui des 14 jours précéd
 rapport ce jour-là : 149.7 | rapports de plus de 20 : 7
 ```
 
-**Lecture.** La rupture est détectée **par un calcul**, et non à l'œil : le 15 septembre, le montant médian est près de 150 fois celui des quatorze jours précédents (un facteur de l'ordre de 100, bruité par la variabilité d'une médiane quotidienne), ce qui désigne le passage de le dollar au centime. Sept jours dépassent le seuil de 20 : les premiers jours après la rupture, tant que la médiane glissante est encore dominée par les anciens montants en dollars.
+**Lecture.** La rupture est détectée **par un calcul**, et non à l'œil : le 15 septembre, le montant médian est près de 150 fois celui des quatorze jours précédents (un facteur de l'ordre de 100, bruité par la variabilité d'une médiane quotidienne), ce qui désigne le passage du dollar au centime. Sept jours dépassent le seuil de 20 : les premiers jours après la rupture, tant que la médiane glissante est encore dominée par les anciens montants en dollars.
 
 **Étape 3 — Corriger et vérifier.**
 
@@ -305,11 +305,11 @@ rapport ce jour-là : 149.7 | rapports de plus de 20 : 7
 site["total_corrige"] = np.where(site["dt"] >= jour_rupture, site["total_n"] / 100, site["total_n"])
 verite_site = pd.read_csv(os.path.join(D, "verite_site.csv")).drop_duplicates("order_ref")
 x = site.merge(verite_site[verite_site["defaut"] != "test"], on="order_ref")
-print("écart maximal avec la vérité :", round((x["total_corrige"] - x["total_vrai"]).abs().max(), 4), "$ sur", len(x), "commandes")
+print("écart maximal avec la vérité :", round((x["total_corrige"] - x["total_vrai"]).abs().max(), 4), "$ sur", len(x), "lignes")
 ```
 <!--sortie-->
 ```text
-écart maximal avec la vérité : 0.0 $ sur 6199 commandes
+écart maximal avec la vérité : 0.0 $ sur 6199 lignes
 ```
 
 **Étape 4 — Le chiffre d'affaires mensuel du site, avant et après.**
@@ -589,7 +589,7 @@ Dans l'export du site, corrigez le changement d'unité en divisant par 100 **tou
 
 ### Exercice 1.9 ⭐⭐⭐ — Un treizième fichier (section 1.4.6)
 
-Le logiciel de caisse envoie, en janvier 2026, un fichier au format encore différent : séparateur tabulation, dates `AAAA-MM-JJ`, colonnes dans un autre ordre. Voici son contenu (écrit dans un fichier temporaire par le code ci-dessous). `C.lire_caisse` ne sait pas le lire. Écrivez une version **plus générale** de la fonction, qui détecte le séparateur parmi `;`, `,` et tabulation, et le format de date, puis vérifiez le total affiché.
+Le logiciel de caisse envoie, en janvier 2026, un fichier au format encore différent : séparateur tabulation, dates `AAAA-MM-JJ`. Voici son contenu (écrit dans un fichier temporaire par le code ci-dessous). `C.lire_caisse` ne sait pas le lire. Écrivez une version **plus générale** de la fonction, qui détecte le séparateur parmi `;`, `,` et tabulation, et le format de date, puis vérifiez le total affiché.
 
 ```python
 contenu = "Export caisse - Boutique\t\t\t\t\t\t\nPériode : janvier 2026\t\t\t\t\t\t\n\t\t\t\t\t\t\nTicket\tDate\tHeure\tArticle\tCatégorie\tQté\tPrix unitaire\tMontant\nT90001\t2026-01-02\t10:05\tPlaid nordique\tMaison\t1\t22.56\t22.56\nT90001\t2026-01-02\t10:05\tVase mat\tDécoration\t2\t14.90\t29.80\n\t\t\t\t\t\tTotal\t52.36\n"
@@ -600,7 +600,7 @@ open(fichier13, "w", encoding="utf-8").write(contenu)
 
 ### Exercice 1.10 ⭐⭐ — Normaliser des téléphones (section 1.5.3)
 
-Appliquez une normalisation en dix chiffres commençant par 0 aux numéros ci-dessous (formats mélangés, dont un invalide). Quels sont ceux que l'on **rejette** et pourquoi ?
+Appliquez une normalisation en dix chiffres commençant par 0 aux numéros ci-dessous (formats mélangés, dont deux invalides). Quels sont ceux que l'on **rejette** et pourquoi ?
 
 ```python
 numeros = ["01 23 45 67 89", "01.23.45.67.89", "0123456789", "(0)1 23456789", "+99 1 23 45 67 89", "12 34 56", "01 23 45 67 8A"]
@@ -608,9 +608,9 @@ numeros = ["01 23 45 67 89", "01.23.45.67.89", "0123456789", "(0)1 23456789", "+
 
 ### Exercice 1.11 ⭐⭐ — Médiane de groupe contre moyenne de groupe (section 1.6.2)
 
-Sur le revenu manquant de `profil_clients.csv`, imputez par la **médiane** de chaque groupe (classe d'âge × canal) puis par la **moyenne** de chaque groupe. Comparez l'erreur individuelle, le biais de la moyenne et l'écart-type final à la vérité. Laquelle choisir, et pourquoi la différence est-elle faible ?
+Sur le revenu manquant de `profil_clients.csv`, imputez par la **médiane** de chaque groupe (classe d'âge × canal) puis par la **moyenne** de chaque groupe. Comparez l'erreur individuelle, le biais de la moyenne et l'écart-type final à la vérité. Laquelle choisir, et pourquoi la différence d'erreur individuelle est-elle faible ?
 
-### Exercice 1.12 ⭐⭐⭐ — Un MNAR que vous fabriquez, et un δ à choisir (section 1.6.6)
+### Exercice 1.12 ⭐⭐⭐ — Un MNAR que vous fabriquez, et un δ à choisir (section 1.6.4)
 
 À partir de la satisfaction **vraie**, supprimez avec la probabilité 0,5 les valeurs inférieures à 3 (et 0,05 les autres). Calculez la moyenne observée et le biais. Cherchez, par un balayage, le décalage δ qui, soustrait aux valeurs imputées par la moyenne, retrouve la vraie moyenne. Dans la vraie vie, comment choisiriez-vous δ sans connaître la vérité ?
 
@@ -683,7 +683,7 @@ Q1 = 30.0 | Q3 = 50.0 | EIQ = 20.0 | seuils : 0.0 et 80.0
 z classique de 260 : 2.63 | z robuste de 260 : 14.84 | MAD = 10.0
 ```
 
-À la main : les valeurs triées occupent les rangs 0 à 8 ; avec l'interpolation linéaire, $Q_1$ est au rang 2 (30) et $Q_3$ au rang 6 (50), donc l'EIQ vaut 20 et les seuils sont $30-30=0$ et $50+30=80$ : **260 est signalée**. Le **score z classique** de 260 vaut environ 2,6 (la moyenne, 62,8, et l'écart-type, 75, sont tous deux tirés par 260 elle-même) : sous le seuil de 3, **260 n'est pas signalée**, c'est le masquage. Le **score z robuste** vaut 14,8 (la MAD vaut 10) : **260 est signalée**. Deux méthodes sur trois la repèrent ; sur un petit échantillon, le score z classique est le moins fiable.
+À la main : les valeurs triées occupent les rangs 0 à 8 ; avec l'interpolation linéaire, $Q_1$ est au rang 2 (30) et $Q_3$ au rang 6 (50), donc l'EIQ vaut 20 et les seuils sont $30-30=0$ et $50+30=80$ : **260 est signalée**. (Avec la médiane de chaque moitié, sans compter le 40 central, $Q_1=27{,}5$ et $Q_3=55$ : les seuils deviennent −13,75 et 96,25, et la conclusion est la même.) Le **score z classique** de 260 vaut environ 2,6 (la moyenne, 62,8, et l'écart-type, 75, sont tous deux tirés par 260 elle-même) : sous le seuil de 3, **260 n'est pas signalée**, c'est le masquage. Elle ne pouvait d'ailleurs pas l'être : avec $n$ valeurs, un score z ne dépasse jamais $(n-1)/\sqrt{n}$, soit 2,67 pour $n=9$, si extrême que soit la valeur. Le **score z robuste** vaut 14,8 (la MAD vaut 10) : **260 est signalée**. Deux méthodes sur trois la repèrent ; sur un petit échantillon, le score z classique est le moins fiable.
 
 ### Corrigé 1.5
 
@@ -717,7 +717,7 @@ doublons exacts : 1 | sur (ticket, article) : 2
 [0, 1, 4, 5] | keep=False marque toutes les copies, première comprise
 ```
 
-Il y a **1 doublon exact** (la ligne T1, Vase, 1, 20 \$ répétée). Sur `(ticket, article)` seulement, il y en a **2** : T1/Vase, mais aussi T3/Bol (la quantité diffère : 1 et 2). Ce n'est **pas** un doublon, mais deux lignes d'un même ticket pour un même article (deux achats, ou une erreur de saisie) : la clé était trop **large**. `keep=False` marque **toutes** les copies, première comprise, ce qui sert à les afficher et à les examiner (alors que `keep="first"` ne marque que les suivantes).
+Il y a **1 doublon exact** (la ligne T1, Vase, 1, 20 \$ répétée). Sur `(ticket, article)` seulement, il y en a **2** : T1/Vase, mais aussi T3/Bol (la quantité diffère : 1 et 2). Ce dernier n'est **pas** un doublon, mais deux lignes d'un même ticket pour un même article (deux achats, ou une erreur de saisie) : la clé était trop **large**. `keep=False` marque **toutes** les copies, première comprise, ce qui sert à les afficher et à les examiner (alors que `keep="first"` ne marque que les suivantes).
 
 ### Corrigé 1.7
 
@@ -739,7 +739,7 @@ lignes : 6769 | fiches : 6092 | égalité des dates d'inscription dans les group
 codes postaux manquants : ligne la plus récente 368 | ligne la plus complète 328 | fusion colonne par colonne 328
 ```
 
-Choisir **la ligne la plus récente** laisse **368** codes postaux manquants ; choisir **la ligne la plus complète** en laisse **328**, et la **fusion colonne par colonne** (`groupby(...).first()` prend, pour chaque colonne, la première valeur **non vide**) aussi : ici, la ligne la plus complète contient déjà tout ce que les autres copies savent, de sorte que la fusion ne gagne rien de plus. Le critère « le plus récent » n'a presque aucun pouvoir de discrimination : les copies d'un même client recopient la **même date d'inscription** (les seuls groupes aux dates différentes sont les trois e-mails partagés par deux clients distincts), et la ligne retenue dépend alors de l'ordre du fichier. Le critère se choisit d'après ce qui **distingue** réellement les copies.
+Choisir **la ligne la plus récente** laisse **368** codes postaux manquants ; choisir **la ligne la plus complète** en laisse **328**, et la **fusion colonne par colonne** (`groupby(...).first()` prend, pour chaque colonne, la première valeur **non vide**) aussi : pour le code postal, la ligne la plus complète contient déjà ce que les autres copies savent, de sorte que la fusion ne gagne rien de plus. Le critère « le plus récent » n'a presque aucun pouvoir de discrimination : les copies d'un même client recopient la **même date d'inscription** (les seuls groupes aux dates différentes sont les trois e-mails partagés par deux clients distincts), et la ligne retenue dépend alors de l'ordre du fichier. Le critère se choisit d'après ce qui **distingue** réellement les copies.
 
 ### Corrigé 1.8
 
@@ -750,14 +750,16 @@ ecart = x["a_l_oeil"] - x["total_vrai"]
 mal = ecart.abs() > 0.01
 print("commandes mal corrigées :", int(mal.sum()), "sur", len(x), "| trop petites :", int((ecart < -0.01).sum()), "| trop grandes :", int((ecart > 0.01).sum()))
 print("total en centimes le plus bas parmi les commandes mal corrigées :", int(x.loc[mal, "total_n"].min()), "| plus haut :", int(x.loc[mal, "total_n"].max()), "| date minimale :", x.loc[mal, "dt"].min().date())
+print(f"erreur sur la somme des totaux : {ecart.sum() / x['total_vrai'].sum() * 100:+.1f} %")
 ```
 <!--sortie-->
 ```text
 commandes mal corrigées : 49 sur 6199 | trop petites : 0 | trop grandes : 49
 total en centimes le plus bas parmi les commandes mal corrigées : 239 | plus haut : 917 | date minimale : 2025-09-17
+erreur sur la somme des totaux : +4.4 %
 ```
 
-La correction « à l'œil » rate 49 commandes, **toutes cent fois trop grandes** : ce sont des commandes **postérieures au 15 septembre** dont le total, **en centimes**, est inférieur à 1 000 (donc moins de 10 \$) : le seuil sur la valeur ne les divise pas. Elles sont peu nombreuses parce que les petites commandes sont rares, mais elles faussent la moyenne et surtout les valeurs extrêmes. Le seuil confond **le niveau d'une valeur** et **son unité**. La correction **datée** s'appuie sur la seule information fiable : la date où le système a changé, que l'on a détectée (application 1.5) et vérifiée.
+La correction « à l'œil » rate 49 commandes, **toutes cent fois trop grandes** : ce sont des commandes **postérieures au 15 septembre** dont le total, **en centimes**, est inférieur à 1 000 (donc moins de 10 \$) : le seuil sur la valeur ne les divise pas. Elles sont peu nombreuses parce que les petites commandes sont rares, mais elles suffisent à gonfler la somme de 4,4 %. Le seuil confond **le niveau d'une valeur** et **son unité**. La correction **datée** s'appuie sur la seule information fiable : la date où le système a changé, que l'on a détectée (application 1.5) et vérifiée.
 
 ### Corrigé 1.9
 
@@ -798,7 +800,7 @@ utf-8, séparateur '\t' | lignes : 2 | somme lue : 52.36 | total affiché : 52.3
 l'ancienne fonction sur le même fichier : ValueError
 ```
 
-Deux changements suffisent : le séparateur est choisi par **le caractère le plus fréquent** dans l'en-tête (parmi trois candidats), et le format de date est **déduit de la forme** de la première date. La somme lue (52,36 \$) retrouve le total affiché. La généralisation a un coût : chaque nouvelle variante de format demande de reprendre la fonction. Raison de plus pour obtenir de l'équipe qui produit l'export un **format stable et documenté** (CSV en UTF-8, point-virgule, dates ISO).
+Deux changements suffisent : le séparateur est choisi par **le caractère le plus fréquent** dans l'en-tête (parmi trois candidats), et le format de date est **déduit de la forme** de la première date. La somme lue (52,36 \$) retrouve le total affiché. La généralisation a un coût : chaque nouvelle variante de format demande de reprendre la fonction. Raison de plus pour obtenir de l'équipe qui produit l'export un **format stable et documenté** (CSV en UTF-8, toujours le même séparateur, dates ISO).
 
 ### Corrigé 1.10
 
@@ -850,7 +852,7 @@ sat = verite["satisfaction_moy"]
 manque = rng.random(len(sat)) < np.where(sat < 3, 0.5, 0.05)
 obs = sat.where(~manque)
 print("part de manquants :", round(manque.mean() * 100, 1), "% | moyenne vraie :", round(sat.mean(), 3), "| moyenne observée :", round(obs.mean(), 3), "| biais :", round(obs.mean() - sat.mean(), 3))
-for delta in (0, 0.1, 0.2, 0.3, 0.4, 0.5):
+for delta in (0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7):
     print(f"delta {delta:.1f} : moyenne après imputation {obs.where(~manque, obs.mean() - delta).mean():.3f}")
 print("décalage réel entre répondants et non-répondants :", round(obs.mean() - sat[manque].mean(), 3))
 ```
@@ -863,7 +865,9 @@ delta 0.2 : moyenne après imputation 3.784
 delta 0.3 : moyenne après imputation 3.772
 delta 0.4 : moyenne après imputation 3.760
 delta 0.5 : moyenne après imputation 3.748
+delta 0.6 : moyenne après imputation 3.735
+delta 0.7 : moyenne après imputation 3.723
 décalage réel entre répondants et non-répondants : 0.653
 ```
 
-L'absence supprime surtout les clients peu satisfaits : la moyenne observée (3,81) est supérieure à la vérité (3,73) : le biais est positif, de 0,08 point. Le balayage montre que la moyenne retrouvée dépend **linéairement** de δ, et que le δ qui rétablit la vraie moyenne est celui que l'on lit dans la dernière ligne, l'écart réel entre répondants et non-répondants (0,65 point) : avec 12 % de manquants, il faut soustraire 0,65 aux valeurs imputées pour compenser un biais de 0,08. Cet écart ne s'obtient **qu'avec la vérité**. Dans la vraie vie, on choisit δ **à partir d'une source externe** (une enquête de relance auprès d'un échantillon de non-répondants, qui mesure l'écart réel) ou on présente **plusieurs valeurs** de δ en disant comment la conclusion change : c'est une analyse de sensibilité, pas une correction.
+L'absence supprime surtout les clients peu satisfaits : la moyenne observée (3,81) est supérieure à la vérité (3,73), avec un biais positif de 0,08 point. Le balayage montre que la moyenne retrouvée dépend **linéairement** de δ, et qu'elle passe par la vraie moyenne entre δ = 0,6 et δ = 0,7. La valeur exacte se lit dans la dernière ligne : c'est l'écart réel entre répondants et non-répondants (0,65 point) : avec 12 % de manquants, il faut soustraire 0,65 aux valeurs imputées pour compenser un biais de 0,08. Cet écart ne s'obtient **qu'avec la vérité**. Dans la vraie vie, on choisit δ **à partir d'une source externe** (une enquête de relance auprès d'un échantillon de non-répondants, qui mesure l'écart réel) ou on présente **plusieurs valeurs** de δ en disant comment la conclusion change : c'est une analyse de sensibilité, pas une correction.

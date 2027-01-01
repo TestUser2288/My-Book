@@ -14,13 +14,13 @@ Vous savez maintenant :
 Le chapitre a mis des chiffres sur des craintes que l'on garde d'habitude vagues :
 
 | Question | Ce que nous avons mesuré |
-|---|---|
+|----------------------------------------|--------------------------------------------------|
 | Combien de clients sont uniques sur ville, année de naissance, canal et carte ? | 1 581 sur 6 000 (26,4 %) ; k = 1 |
 | Combien de clients sont dans un groupe de moins de 5 ? | 4 514 (75,2 %) |
 | Que coûte le passage à k = 5 (région, tranche de dix ans, canal, carte) ? | 79 lignes supprimées (1,3 %) ; corrélation âge-revenu 0,360 → 0,354 ; écart géographique de revenu 7 638 \$ → 3 854 \$ |
 | Un hachage sans clé protège-t-il les e-mails ? | 5 142 sur 6 000 retrouvés (85,7 %) ; avec une clé : 0 |
 | Une date et un montant d'une commande du site suffisent-ils ? | 97,2 % des commandes sont uniques ; 90,5 % avec le montant arrondi au dollar |
-| Un groupe de 5 peut-il trahir ? | 13 groupes sur 136 sans aucun insatisfait ; un groupe de 7 avec 43 % d'insatisfaits (15 % en général) |
+| Un groupe d'au moins 5 personnes peut-il trahir ? | 13 groupes sur 136 sans aucun insatisfait ; un groupe de 7 avec 43 % d'insatisfaits (15 % en général) |
 | Que fait un bruit de Laplace sur un comptage de 5 ? | environ 14 % d'erreur pour ε = 1, plus de 100 % pour ε = 0,1 |
 | Masquer les petites cellules suffit-il ? | non : 7 valeurs masquées sur 7 retrouvées par soustraction des totaux |
 

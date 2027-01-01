@@ -25,7 +25,7 @@ save(fig, "ch02-large-long.png")
 
 ### 2.4.1 Trois fonctions à connaître
 
-- **`melt`** (en R : `pivot_longer`) **dépivote** : il garde quelques colonnes d'identifiant et transforme **toutes les autres colonnes** en deux colonnes, `variable` et `valeur`. Il ne **calcule** rien.
+- **`melt`** (en R : `pivot_longer`) **dépivote** : il garde quelques colonnes d'identifiant et transforme **toutes les autres colonnes** en deux colonnes, appelées par défaut `variable` et `value`. Il ne **calcule** rien.
 - **`pivot`** (en R : `pivot_wider`) fait l'inverse, mais **ne sait pas agréger** : si deux lignes ont la même combinaison d'identifiants, il s'arrête.
 - **`pivot_table`** pivote **et** agrège (`aggfunc`) : c'est l'équivalent d'un tableau croisé dynamique de tableur, avec des totaux optionnels (`margins=True`).
 
@@ -35,7 +35,6 @@ Reprenons la table des ventes. Un `pivot_table` donne le chiffre d'affaires par 
 large = ventes.pivot_table(index="canal", columns="mois", values="montant", aggfunc="sum", margins=True, margins_name="Total").round(0)
 print(large.iloc[:, [0, 1, -2, -1]].to_string())
 ```
-<!--sortie-->
 
 On le **redresse** en format long avec `melt` (après avoir retiré la ligne et la colonne de totaux, qui sont des **résumés**, pas des observations), puis on retourne au format large avec `pivot` : si tout va bien, on retombe sur le tableau de départ.
 
@@ -46,7 +45,6 @@ retour = long.pivot(index="canal", columns="mois", values="ca")
 print(len(long), "lignes en format long | aller-retour identique :", bool(retour.equals(corps)))
 print(long.head(3).to_string(index=False))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_long", len(long)); NUM("ca_bout_janv", corps.loc["Boutique", "2025-01"]); NUM("ca_total_large", large.loc["Total", "Total"])
@@ -60,15 +58,14 @@ try:
 except ValueError as e:
     print(e)
 ```
-<!--sortie-->
 
-Le message est clair : la table des ventes compte des milliers de lignes par couple (canal, mois) ; `pivot` ne sait pas **choisir** laquelle garder, donc il refuse. C'est une **protection** : `pivot_table` accepte, mais **à condition de dire comment agréger** (`aggfunc="sum"`), et l'on est obligé d'y penser. Dans un tableur, un tableau croisé dynamique fait la même chose sans prévenir : il somme par défaut, ce qui est faux si la colonne contient des prix unitaires ou des moyennes.
+Le message est clair : la table des ventes compte des centaines de lignes par couple (canal, mois), souvent plus de mille ; `pivot` ne sait pas **choisir** laquelle garder, donc il refuse. C'est une **protection** : `pivot_table` accepte, mais c'est à vous de **dire comment agréger** (`aggfunc="sum"` ; sans cet argument, il prend la moyenne, sans prévenir). Dans un tableur, un tableau croisé dynamique fait la même chose sans prévenir : il somme par défaut, ce qui est faux si la colonne contient des prix unitaires ou des moyennes.
 
 > 💡 **Intuition.** `melt` et `pivot` **déplacent** de l'information sans la changer (comme tourner un tableau d'un quart de tour) ; `pivot_table` **résume**. Un aller-retour qui ne retombe pas sur ses pieds trahit une clé en double ou une perte de lignes.
 
 ### 2.4.2 Le tableur de stocks : lire, nettoyer, dépivoter
 
-Le fichier `stocks_tableur.xlsx` ressemble à ce que l'on trouve dans toutes les entreprises : saisi à la main, lisible pour un humain, **hostile à une machine**. Ouvrons-le sans rien présumer, en lisant les cellules telles quelles avec `openpyxl` (la lecture d'un tableur avec pandas est vue au volume I, chapitre 4).
+Le fichier `stocks_tableur.xlsx` ressemble à ce que l'on trouve dans toutes les entreprises : saisi à la main, lisible pour un humain, **hostile à une machine**. Ouvrons-le sans rien présumer, en lisant les cellules telles quelles avec `openpyxl`, une bibliothèque qui lit les fichiers Excel cellule par cellule.
 
 ```python
 import openpyxl
@@ -77,7 +74,6 @@ brut = pd.DataFrame(list(ws.iter_rows(min_row=5, values_only=True))).iloc[:, :14
 brut.columns = ["ref", "designation"] + list(range(1, 13))
 print(brut.iloc[[0, 1, 2, 21, 22]].iloc[:, :6].to_string(index=False))
 ```
-<!--sortie-->
 
 On y voit, en quelques lignes, les obstacles : une ligne **de catégorie** (`CUISINE`, cellule fusionnée, seule la première cellule porte la valeur), des lignes **de produits**, une ligne de **sous-total** (dont les cellules contiennent des **formules** ; le fichier n'ayant jamais été recalculé, `openpyxl` donne le texte de la formule et non son résultat), des lignes **vides**, et des **valeurs en texte**. Les lignes de produits se repèrent par un critère **sûr** : la référence suit le motif `P` suivi de trois chiffres. Les autres lignes (catégories, sous-totaux, vides) ne sont pas des observations et sont **écartées** (un sous-total lu comme une donnée ferait compter deux fois le stock). Regardons maintenant ce que contiennent les cellules textuelles.
 
@@ -87,7 +83,6 @@ cellules = brut.loc[est_produit].iloc[:, 2:].stack()
 textes = cellules[cellules.map(lambda v: isinstance(v, str))].str.strip().str.replace(r"^\d+$", "<nombre>", regex=True)
 print(textes.value_counts().to_string())
 ```
-<!--sortie-->
 
 ```python hide
 vc_t = textes.value_counts()
@@ -116,7 +111,6 @@ stock = produits_stock.melt(id_vars=["ref", "designation"], var_name="mois", val
 stock["id_produit"] = stock["ref"].str[1:].astype(int)
 print(len(stock), "lignes | vides :", int(stock["stock"].isna().sum()), "| ruptures :", int((stock["stock"] == 0).sum()))
 ```
-<!--sortie-->
 
 Cent vingt produits et douze mois font **1 440 lignes** en format long, ce que l'on attendait : le nombre de cellules est conservé, aucune n'a été perdue. Comme pour la caisse, on peut maintenant **juger le travail** avec le fichier de vérité, ce qui n'est possible qu'ici.
 
@@ -126,7 +120,6 @@ m = stock.merge(verite_stock, on=["id_produit", "mois"], suffixes=("", "_vrai"),
 egal = (m["stock"] == m["stock_vrai"]) | (m["stock"].isna() & m["stock_vrai"].isna())
 print("cellules identiques à la vérité :", int(egal.sum()), "sur", len(m))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_egal_stock", egal.sum()); NUM("n_m_stock", len(m)); NUM("n_stock_vides", stock["stock"].isna().sum()); NUM("n_stock_ruptures", (stock["stock"] == 0).sum())
@@ -148,7 +141,6 @@ couv["vendu"] = couv["vendu"].fillna(0)
 couv["stock_inferieur_aux_ventes"] = couv["stock"] < couv["vendu"]
 print(len(couv), "lignes produit-mois | stock < ventes du mois :", int(couv["stock_inferieur_aux_ventes"].sum()))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_couv", len(couv)); NUM("n_stock_lt", couv["stock_inferieur_aux_ventes"].sum()); NUM("part_stock_lt", couv["stock_inferieur_aux_ventes"].mean() * 100)
@@ -163,16 +155,24 @@ Deux précautions de méthode s'imposent : les ventes de la caisse dont le produ
 
 ### 2.4.4 Le même geste dans les autres outils
 
-Dans **DuckDB**, `UNPIVOT` fait ce que fait `melt` ; on vérifie qu'il donne le même nombre de lignes.
+Dans **DuckDB**, `UNPIVOT` fait ce que fait `melt`. Comptons les lignes qu'il donne, avec son comportement par défaut puis avec l'option `INCLUDE NULLS`.
 
 ```python
 con2 = duckdb.connect(); con2.register("stock_large", produits_stock.rename(columns=str))
-n_sql = con2.sql("select count(*) from (unpivot stock_large on columns(* exclude (ref, designation)) into name mois value stock)").fetchone()[0]
+n_sql = {}
+for option in ["", "include nulls"]:
+    q = f"select count(*) from (from stock_large unpivot {option} (stock for mois in (columns(* exclude (ref, designation)))))"
+    n_sql[option or "défaut"] = con2.sql(q).fetchone()[0]
 print("lignes après UNPIVOT en SQL :", n_sql)
 ```
-<!--sortie-->
 
-Dans **Power Query** (Excel), la même opération s'appelle « dépivoter les autres colonnes » ; on la lit dans le langage M de l'éditeur avancé. Ce qui suit n'est **pas exécuté** ici (Power Query n'est pas disponible sur la machine qui a produit ce livre) ; le résultat attendu est celui que pandas vient de donner : 1 440 lignes. Les noms des étapes et des fonctions sont à vérifier dans la documentation de votre version.
+```python hide
+assert n_sql == {"défaut": len(stock) - int(stock["stock"].isna().sum()), "include nulls": len(stock)}
+```
+
+Par défaut, `UNPIVOT` **écarte sans le dire les cellules vides** : 1 369 lignes, soit les 1 440 cellules moins les 71 stocks inconnus. Avec `INCLUDE NULLS`, on retrouve les 1 440 lignes de `melt`. Les deux outils font la même chose, mais pas par défaut : c'est le comptage des lignes qui le montre.
+
+Dans **Power Query** (Excel), la même opération s'appelle « dépivoter les autres colonnes » ; on la lit dans le langage M de l'éditeur avancé. Ce qui suit n'est **pas exécuté** ici (Power Query n'est pas disponible sur la machine qui a produit ce livre) ; le résultat attendu est celui de `melt` sur les cellules brutes : 1 440 lignes, où « rupture », « ND » et « — » restent à convertir. (Power Query écarte lui aussi les cellules vides quand il dépivote, mais cette feuille n'en a aucune dans les lignes de produits.) Les noms des étapes et des fonctions sont à vérifier dans la documentation de votre version.
 
 ```python noexec
 // Power Query (langage M), non exécuté
@@ -180,7 +180,8 @@ let
     Source   = Excel.Workbook(File.Contents("stocks_tableur.xlsx"), null, true),
     Feuille  = Source{[Item = "Stock 2025", Kind = "Sheet"]}[Data],
     Entetes  = Table.PromoteHeaders(Table.Skip(Feuille, 3)),
-    Produits = Table.SelectRows(Entetes, each Text.StartsWith([#"Réf."], "P")),
+    Produits = Table.SelectRows(Entetes, each [#"Réf."] <> null and
+                   Text.StartsWith([#"Réf."], "P") and Text.Length([#"Réf."]) = 4),   // « PAPETERIE » commence aussi par P
     Long     = Table.UnpivotOtherColumns(Produits, {"Réf.", "Désignation"}, "Mois", "Stock")
 in
     Long
@@ -190,7 +191,7 @@ En R, ce serait `pivot_longer(cols = -c(ref, designation), names_to = "mois", va
 
 > ✅ **À retenir.**
 > - **Large** pour lire, **long** pour calculer, tracer et joindre ; `melt` et `pivot` déplacent sans modifier, `pivot_table` **résume**.
-> - Un **aller-retour** large → long → large qui ne retombe pas sur ses pieds trahit un doublon ou une perte ; le **nombre de cellules** est conservé.
+> - Un **aller-retour** large → long → large qui ne retombe pas sur ses pieds trahit un doublon ou une perte ; le **nombre de cellules** est conservé (attention aux outils qui écartent les cellules vides).
 > - Un tableur « fait main » se lit en **cellules brutes** : repérer les lignes utiles par un motif sûr, écarter titres et sous-totaux, **classer** les valeurs textuelles et décider **par catégorie** (nombre, zéro, inconnu).
 > - **« Inconnu » n'est pas zéro** : un `NaN` dit « on ne sait pas », un zéro dit « rupture ».
 > - Avant de joindre, on ramène les deux tables au **même grain** (produit × mois), clé unique des deux côtés.

@@ -8,7 +8,7 @@ Ce cahier est le **compagnon du livre** du volume II (*Préparation des données
 
 1. **Lisez d'abord la section du livre.** Chaque section qui a un prolongement ici se termine par une ligne de ce genre :
    > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.1, exercices 1.1 à 1.4.
-2. **Regardez les données avant de les corriger.** Ouvrez le fichier, comptez les lignes, listez les valeurs distinctes d'une colonne, regardez les premières et les dernières lignes. Un tiers des erreurs se voit à cette étape.
+2. **Regardez les données avant de les corriger.** Ouvrez le fichier, comptez les lignes, listez les valeurs distinctes d'une colonne, regardez les premières et les dernières lignes. Beaucoup d'erreurs se voient déjà à cette étape.
 3. **Essayez avant de regarder le corrigé.** Les énoncés sont regroupés dans la partie *Exercices*, les corrigés dans la partie *Corrigés* du même chapitre.
 4. **Écrivez ce que vous décidez.** Pour chaque règle de nettoyage, notez ce qu'elle fait, pourquoi, et **combien de lignes** elle touche. C'est l'habitude centrale du volume.
 5. **Vérifiez par un second chemin.** Un total obtenu par pandas se recoupe par SQL ou par une autre source ; un écart est un signal, pas un détail.
@@ -39,13 +39,13 @@ Un exercice cite la section du livre qu'il exerce, par exemple « (section 1.2) 
 Les données sont celles du livre, dans le dossier `donnees/`. Elles sont toutes **simulées**, avec des graines fixes (script `build/donnees_a2.py`) : vos résultats seront identiques à ceux du livre. Le catalogue complet figure dans la section « Carte du volume, données et environnement » du livre ; en voici l'essentiel.
 
 | Fichier | Contenu | Chapitres |
-|---|---|---|
-| `crm_clients.csv` | le fichier clients : doublons, formats mêlés, lignes de test | 1, 2, 3, 5, projet |
-| `site_commandes.csv`, `site_lignes.csv` | export de la plateforme web (Site, 2025) | 1, 2, 3, projet |
-| `caisse/caisse_2025-01.csv` … `-12.csv` | exports mensuels de la caisse, trois réglages différents | 1, 2, 3, projet |
-| `catalogue_fournisseur.csv` | catalogue d'un fournisseur | 2, 3 |
+|------------------------------|------------------------------|------------|
+| `crm_clients.csv` | le fichier clients : doublons, formats mêlés, lignes de test | 1, 2, 3, 4, 5, projet |
+| `site_commandes.csv`, `site_lignes.csv` | export de la plateforme web (Site, 2025) | 1, 2, 3, 4, 5, projet |
+| dossier `caisse/` : `caisse_2025-01.csv` … `-12.csv` | exports mensuels de la caisse, trois réglages différents | 1, 2, 3, 4, projet |
+| `catalogue_fournisseur.csv` | catalogue d'un fournisseur | 1, 2, 3, 4 |
 | `stocks_tableur.xlsx` | stocks saisis dans un tableur | 2 |
-| `profil_clients.csv` | profils avec des valeurs manquantes | 1 |
+| `profil_clients.csv` | profils avec des valeurs manquantes | 1, 4, 5 |
 | `montants_saisis.csv` | montants avec anomalies de saisie | 1, 3 |
 | `clients.csv`, `produits.csv`, `commandes.csv`, `lignes_commande.csv` | la base propre du volume I | tous |
 | `verite_*.csv`, `profil_clients_verite.csv` | **corrigés** de chaque source | à la fin |
@@ -134,7 +134,7 @@ source_saisie  lignes
 
 ```r
 suppressPackageStartupMessages({library(readr); library(dplyr)})
-crm <- read_csv(file.path(Sys.getenv("DONNEES"), "crm_clients.csv"), col_types = cols(.default = col_character()))
+crm <- read_csv("donnees/crm_clients.csv", col_types = cols(.default = col_character()))
 print(count(crm, source_saisie, sort = TRUE))
 ```
 <!--sortie-->
@@ -162,7 +162,7 @@ extrait = pd.DataFrame({
     "id": [1, 2, 3, 4, 5, 6],
     "prenom": ["Mirela", "MIRELA", "Tavin", "Tavin", "Test", "Solena"],
     "nom": ["Dorvane", "DORVANE", "Kelmar", "Kelmar", "TEST", "Barvert"],
-    "email": ["mirela.dorvane@exemple.org", "MIRELA.DORVANE@EXEMPLE.ORG", "tavin.kelmar@courrier.test", None, "test@example.com", "solena.barvert@mail.example"],
+    "email": ["mirela.dorvane@example.org", "MIRELA.DORVANE@EXEMPLE.ORG", "tavin.kelmar@courrier.test", None, "test@example.com", "solena.barvert@mail.example"],
     "ville": ["Ville A", "ville a", "Ville B", "Vile B", "Ville A", "المدينة ج"],
     "code_postal": ["01234", "1234", "05100", None, "01000", "12345"],
     "naissance": ["12/03/1985", "1985-03-12", "31/02/1990", "03/04/1990", "01/01/2000", "5 mai 1971"],
@@ -172,7 +172,7 @@ print(extrait.to_string(index=False))
 <!--sortie-->
 ```text
  id prenom     nom                       email     ville code_postal  naissance
-  1 Mirela Dorvane  mirela.dorvane@exemple.org   Ville A       01234 12/03/1985
+  1 Mirela Dorvane  mirela.dorvane@example.org   Ville A       01234 12/03/1985
   2 MIRELA DORVANE  MIRELA.DORVANE@EXEMPLE.ORG   ville a        1234 1985-03-12
   3  Tavin  Kelmar  tavin.kelmar@courrier.test   Ville B       05100 31/02/1990
   4  Tavin  Kelmar                         NaN    Vile B         NaN 03/04/1990
@@ -185,7 +185,7 @@ print(extrait.to_string(index=False))
 4. On joint les 120 produits de la boutique au catalogue du fournisseur en comparant le nom en minuscules. Combien de lignes attendez-vous ? Combien obtenez-vous, et pourquoi ?
 5. Un fichier contient la date `03/04/2025`. S'agit-il du 3 avril ou du 4 mars ? Comment trancher, et que montrent les dates de naissance du CRM écrites `xx/xx/aaaa` ?
 6. Dans `montants_saisis.csv`, combien de lignes ont un montant qui diffère de « quantité × prix unitaire » ? Que faut-il savoir avant de les déclarer fausses ?
-7. Le fichier `caisse/caisse_2025-01.csv` provoque une `UnicodeDecodeError` quand on le lit avec les réglages par défaut de Python (UTF-8). Que se passe-t-il, et comment lire correctement le fichier de janvier puis celui de juillet ?
+7. Le fichier `caisse/caisse_2025-01.csv` provoque une `UnicodeDecodeError` quand on le lit avec les réglages par défaut de pandas (UTF-8). Que se passe-t-il, et comment lire correctement le fichier de janvier puis celui de juillet ?
 8. Dans l'export du site, le total d'une commande vaut en médiane 82,93 avant le 15 septembre et 7 808 après. Que s'est-il passé et comment le vérifier ?
 
 ## Corrigés du mini-diagnostic
@@ -219,7 +219,7 @@ clients à dépense nulle ayant commandé : 0
 
 Il y a **297 manquants** et **2 024 zéros**. Un manquant n'est pas un zéro : le zéro est une **information** (« n'a rien dépensé »), le manquant est une **absence** d'information. La colonne `nb_commandes_2025` permet de **reconstituer** une partie des manquants : 101 des 297 clients n'ont passé aucune commande, leur dépense est donc **forcément nulle** ; pour les 196 autres (au moins une commande), elle est strictement positive mais **inconnue**. Aucun client qui a commandé n'a une dépense nulle : une dépense de zéro avec des commandes serait une incohérence. À relire : section 1.1.
 
-**3.** Parmi les lignes réelles, il n'y a **aucune** ligne exactement identique : une recherche de doublons exacts ne trouve rien, alors que le fichier en contient bel et bien. Avec une adresse normalisée, c'est différent :
+**3.** Parmi les lignes réelles, il n'y a **aucune** ligne exactement identique : une recherche de doublons exacts ne trouve rien, alors que le fichier contient bel et bien des doublons. Avec une adresse normalisée, c'est différent :
 
 ```python
 crm = pd.read_csv("donnees/crm_clients.csv", dtype=str)
@@ -235,7 +235,7 @@ lignes identiques (hors id_crm, lignes de test exclues) : 0
 adresses partagées par plusieurs lignes : 656 | lignes concernées : 1333
 ```
 
-Après normalisation, **656 adresses** sont partagées par **1 333 lignes**. Le doublon exact ne trouve rien parce que les doublons sont **flous** (casse, accents, fautes) : il faut **normaliser** avant de comparer, puis comparer des textes qui se ressemblent (chapitre 2, section 2.5). Et l'adresse seule ne suffit pas : certaines lignes en double n'ont pas d'adresse. À relire : section 1.3.
+Après normalisation, **656 adresses** sont partagées par **1 333 lignes**. Le doublon exact ne trouve rien parce que les doublons sont **flous** (casse, fautes, initiales) : il faut **normaliser** avant de comparer, puis comparer des textes qui se ressemblent (chapitre 2, section 2.5). Et l'adresse seule ne suffit pas : certaines lignes en double n'ont pas d'adresse. À relire : section 1.3.
 
 **4.** On attend **120 lignes** (une par produit, en joignant « un à un »). On en obtient davantage :
 
@@ -252,7 +252,7 @@ print(len(produits), "produits ->", len(j), "lignes après jointure |", int(j["c
 120 produits -> 160 lignes après jointure | 12 produits sans correspondance
 ```
 
-On obtient **160 lignes** : la jointure **multiplie** les lignes parce que le **nom n'est pas une clé**. La boutique compte 120 produits mais seulement 60 noms distincts (chaque nom est porté par deux produits à prix différents) : un nom qui apparaît deux fois à gauche et deux fois à droite produit quatre lignes. Douze produits restent sans correspondance (absents du catalogue, ou désignation trop réécrite). La parade : vérifier l'unicité de la clé **avant** de joindre, ajouter un second critère (le prix), ou rapprocher autrement. À relire : sections 2.2 et 2.5.
+On obtient **160 lignes** : la jointure **multiplie** les lignes parce que le **nom n'est pas une clé**. La boutique compte 120 produits mais seulement 60 noms distincts (chaque nom est porté par deux produits à prix différents) : un nom qui apparaît deux fois à gauche et deux fois à droite produit quatre lignes. Douze produits restent sans correspondance (absents du catalogue, ou désignation trop réécrite) ; d'autres, absents eux aussi, se retrouvent reliés à tort à leur homonyme. La parade : vérifier l'unicité de la clé **avant** de joindre, ajouter un second critère (le prix), ou rapprocher autrement. À relire : sections 2.2 et 2.5.
 
 **5.** Rien dans `03/04/2025` ne permet de trancher : c'est le **3 avril** en ordre jour-mois, le **4 mars** en ordre mois-jour. On tranche en regardant les **autres valeurs de la même colonne** : si l'on trouve `25/04/2025`, le premier nombre est un jour ; si l'on trouve `04/25/2025`, c'est un mois. À défaut, on demande à la source, ou on lit la documentation du logiciel. Dans le CRM :
 
@@ -266,7 +266,7 @@ print("dates xx/xx/aaaa :", len(x), "| premier nombre > 12 (jour sûr) :", int((
 dates xx/xx/aaaa : 4674 | premier nombre > 12 (jour sûr) : 2083 | second nombre > 12 (mois en premier) : 634 | ambiguës : 1969
 ```
 
-La colonne mélange **les deux ordres** : 2 083 dates ont un premier nombre supérieur à 12 (ordre jour-mois), 634 ont un second nombre supérieur à 12 (ordre mois-jour), et **1 969 sont ambiguës**. On n'applique donc pas un seul format à toute la colonne ; on se sert de la source de saisie, et l'on accepte de laisser certaines dates **non résolues** plutôt que de les inventer. À relire : section 1.4.
+La colonne mélange **les deux ordres** : 2 083 dates ont un premier nombre supérieur à 12 (ordre jour-mois), 634 ont un second nombre supérieur à 12 (ordre mois-jour), et **1 969 sont ambiguës** (dont les 140 lignes de test, toutes datées du `01/01/2000`). On n'applique donc pas un seul format à toute la colonne ; on lit chaque date certaine dans son ordre, et l'on signale les autres comme **non résolues** plutôt que de les inventer (aucune colonne du CRM, pas même la source de saisie, ne permet de trancher). À relire : section 1.4.
 
 **6.** On compare le montant à la quantité multipliée par le prix :
 
@@ -287,7 +287,7 @@ lignes remisées : 1030 | valeurs 9999 : 9 | négatives : 22 | nulles : 10
 
 Sans précaution, **1 103** lignes diffèrent ; mais **1 030** lignes ont une remise, qui explique la plupart des écarts. En tenant compte de la remise, il n'en reste que **85**, qui sont les vraies anomalies (décimale décalée, signe inversé, zéro, valeur 9999). Avant de déclarer une valeur fausse, il faut donc connaître la **règle** qui relie les colonnes. On recoupe **à l'intérieur** du fichier. À relire : section 1.2.
 
-**7.** Python lit par défaut en UTF-8, or le fichier de janvier est encodé en `cp1252` : un octet comme `é` n'y a pas la même forme et la lecture échoue. En forçant `cp1252`, on lit correctement. Le fichier de juillet est en UTF-8 avec **marque BOM** : lu avec le mauvais encodage, il donne des symboles étranges au début de la première ligne ; lu en `utf-8-sig`, il est propre.
+**7.** pandas lit par défaut en UTF-8, or le fichier de janvier est encodé en `cp1252` : la lettre `é` n'y est pas écrite avec les mêmes octets, et la lecture échoue. En forçant `cp1252`, on lit correctement. Le fichier de juillet est en UTF-8 avec **marque BOM** : lu avec le mauvais encodage, il donne des symboles étranges au début de la première ligne ; lu en `utf-8-sig`, il est propre.
 
 ```python
 brut = open("donnees/caisse/caisse_2025-01.csv", "rb").read()
@@ -323,4 +323,4 @@ médiane avant le 15 septembre : 82.93 | après : 7808.0
 
 Le contrôle qui l'aurait révélé : **comparer un total à un ordre de grandeur connu** (le chiffre d'affaires d'un mois ne peut pas être cent fois celui du précédent), ou au total d'une autre source (la base de commandes). La correction (diviser par 100 après la date de bascule) est une **décision** à noter dans le journal. À relire : sections 1.4 et 3.2.
 
-> ✅ **À retenir.** Si vous avez repéré la plupart des défauts des questions 1 à 3, votre œil de nettoyeur est en place ; les questions 4 à 6 testent des réflexes de **vérification** (unicité d'une clé, ambiguïté d'un format, règle interne qui relie les colonnes) ; les questions 7 et 8 testent la **méthode** (ne jamais deviner un encodage, contrôler un ordre de grandeur). Le chapitre 1 détaille les cinq premiers, les chapitres 2 et 3 les trois autres.
+> ✅ **À retenir.** Si vous avez repéré la plupart des défauts des questions 1 à 3, votre œil de nettoyeur est en place ; les questions 4 à 6 testent des réflexes de **vérification** (unicité d'une clé, ambiguïté d'un format, règle interne qui relie les colonnes) ; les questions 7 et 8 testent la **méthode** (ne jamais deviner un encodage, contrôler un ordre de grandeur). Le chapitre 1 reprend presque tous ces points ; le chapitre 2 détaille la question 4, et le chapitre 3 les contrôles de la question 8.

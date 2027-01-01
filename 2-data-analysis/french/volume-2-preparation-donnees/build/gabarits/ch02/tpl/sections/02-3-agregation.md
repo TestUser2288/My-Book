@@ -26,24 +26,23 @@ Une remarque honnête : la table `ventes` (caisse et site) **ne contient pas le 
 
 ### 2.3.2 `groupby` et `agg` : compter sans compter deux fois
 
-L'outil est `groupby` suivi de `agg`, avec des **agrégats nommés** : `nom_de_la_colonne_résultat=("colonne_source", "fonction")`. Voici, par canal et par mois, le chiffre d'affaires, le nombre de lignes, le nombre de **commandes distinctes**, le panier moyen et le taux de marge.
+L'outil est `groupby` suivi de `agg`, avec des **agrégats nommés** : le nom de la colonne résultat, puis la colonne source et la fonction, comme `ca=("montant", "sum")`. Voici, par canal et par mois, le chiffre d'affaires, le nombre de lignes, le nombre de **commandes distinctes**, le panier moyen et le taux de marque.
 
 ```python
 par_mois = ventes.groupby(["canal", "mois"]).agg(ca=("montant", "sum"), lignes=("montant", "size"),
                                                 commandes=("id_commande", "nunique"), marge=("marge_ht", "sum"))
 par_mois["panier_moyen"] = par_mois["ca"] / par_mois["commandes"]
-par_mois["taux_marge"] = par_mois["marge"] / (par_mois["ca"] / 1.20)
+par_mois["taux_marque"] = par_mois["marge"] / (par_mois["ca"] / 1.20)
 print(par_mois.loc["Site"].tail(3).round(2).to_string())
 ```
-<!--sortie-->
 
 ```python hide
 dec_s = par_mois.loc[("Site", "2025-12")]
-NUM("ca_site_dec", dec_s["ca"]); NUM("cmd_site_dec", dec_s["commandes"]); NUM("lignes_site_dec", dec_s["lignes"]); NUM("pm_site_dec", dec_s["panier_moyen"]); NUM("tm_site_dec", dec_s["taux_marge"] * 100)
+NUM("ca_site_dec", dec_s["ca"]); NUM("cmd_site_dec", dec_s["commandes"]); NUM("lignes_site_dec", dec_s["lignes"]); NUM("pm_site_dec", dec_s["panier_moyen"]); NUM("tm_site_dec", dec_s["taux_marque"] * 100)
 NUM("ca_site_oct", par_mois.loc[("Site", "2025-10"), "ca"]); NUM("pm_site_nov", par_mois.loc[("Site", "2025-11"), "panier_moyen"])
 ```
 
-Trois définitions à ne pas confondre. Le **nombre de lignes** (`size`) est un comptage d'articles : {{lignes_site_dec:,.0f}} en décembre pour le site. Le **nombre de commandes** (`nunique` sur `id_commande`) est un comptage de paniers : {{cmd_site_dec:,.0f}}. Le **panier moyen** est le **chiffre d'affaires divisé par le nombre de commandes** ({{ca_site_dec:,.0f}} \$ / {{cmd_site_dec:,.0f}} = {{pm_site_dec:.2f}} \$), et **non** le montant moyen d'une ligne, qui serait environ deux fois plus petit. Le taux de marge de décembre ({{tm_site_dec:.1f}} %) est, comme en 2.1.2, un rapport de sommes.
+Trois définitions à ne pas confondre. Le **nombre de lignes** (`size`) est un comptage de lignes de vente : {{lignes_site_dec:,.0f}} en décembre pour le site. Le **nombre de commandes** (`nunique` sur `id_commande`) est un comptage de paniers : {{cmd_site_dec:,.0f}}. Le **panier moyen** est le **chiffre d'affaires divisé par le nombre de commandes** ({{ca_site_dec:,.0f}} \$ / {{cmd_site_dec:,.0f}} = {{pm_site_dec:.2f}} \$), et **non** le montant moyen d'une ligne, qui serait environ deux fois plus petit. Le taux de marque de décembre ({{tm_site_dec:.1f}} %) est, comme en 2.1.2, un rapport de sommes.
 
 Il y a pourtant un piège plus subtil que le choix de la fonction : certains comptages **ne s'additionnent pas**. Une commande appartient à **un seul** mois, donc le nombre de commandes distinctes d'une année est bien la somme des nombres mensuels. Un client, lui, peut acheter plusieurs mois. Comparons, avec la base, la somme des clients distincts mois par mois et le nombre de clients distincts de l'année.
 
@@ -54,7 +53,6 @@ print("somme des clients distincts de chaque mois :", int(mensuel.sum()))
 print("clients distincts de l'année :", v25["id_client"].nunique())
 print("somme des commandes distinctes par mois :", int(v25.groupby("mois")["id_commande"].nunique().sum()), "| commandes distinctes de l'année :", v25["id_commande"].nunique())
 ```
-<!--sortie-->
 
 ```python hide
 NUM("cli_somme_mois", mensuel.sum()); NUM("cli_annee", v25["id_client"].nunique()); NUM("cli_ratio", mensuel.sum() / v25["id_client"].nunique())
@@ -77,7 +75,6 @@ t = ventes.groupby(["mois", "canal"])["part_du_mois"].sum().unstack()
 print(t.tail(3).round(3).to_string())
 print("lignes avant / après transform :", n_avant, len(ventes))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("part_site_dec", t.loc["2025-12", "Site"] * 100); NUM("part_bout_dec", t.loc["2025-12", "Boutique"] * 100)
@@ -90,7 +87,7 @@ Le **rang** (`rank`) réclame une décision de présentation : `method="dense"` 
 
 ### 2.3.4 Du grain ligne au grain commande, puis au grain client
 
-Fabriquer la table des commandes, puis celle des clients, se fait par deux agrégations successives. Chaque ligne de la table des clients **résume** ce que le client a fait : combien de commandes, quel chiffre d'affaires, quand pour la dernière fois (la **récence**), dans quel canal il achète le plus souvent.
+Fabriquer la table des commandes, puis celle des clients, se fait par deux agrégations successives. Chaque ligne de la table des clients **résume** ce que le client a fait : combien de commandes, quel chiffre d'affaires, quand pour la dernière fois (la **récence**), dans quel canal il achète le plus souvent (compté ici en lignes de vente ; en cas d'égalité, le premier canal dans l'ordre alphabétique).
 
 ```python
 fin = pd.Timestamp("2025-12-31")
@@ -100,7 +97,6 @@ clients_2025["recence_jours"] = (fin - clients_2025["derniere"]).dt.days
 clients_2025["canal_principal"] = v25.groupby("id_client")["canal"].agg(lambda s: s.mode().iloc[0])
 print(clients_2025.describe().loc[["mean", "50%", "max"], ["nb_commandes", "ca", "recence_jours"]].round(1).to_string())
 ```
-<!--sortie-->
 
 ```python hide
 NUM("nb_cmd_moy", clients_2025["nb_commandes"].mean()); NUM("nb_cmd_med", clients_2025["nb_commandes"].median()); NUM("nb_cmd_max", clients_2025["nb_commandes"].max())
@@ -118,7 +114,6 @@ v25_cmd = v25.groupby("id_commande", as_index=False).agg(ca=("montant", "sum"), 
 print("CA des lignes :", round(v25["montant"].sum(), 2), "| des commandes :", round(v25_cmd["ca"].sum(), 2), "| des clients :", round(clients_2025["ca"].sum(), 2))
 print("commandes :", v25["id_commande"].nunique(), "=", len(v25_cmd), "=", int(clients_2025["nb_commandes"].sum()))
 ```
-<!--sortie-->
 
 Un dernier point : la table des clients ne contient que les **acheteurs de 2025**. Si l'on veut parler **de tous** les clients (par exemple « quelle part est inactive ? »), il faut partir de la table complète des clients et faire une jointure **à gauche** : les clients sans achat auront des vides, qu'il faudra **remplacer par zéro pour les compteurs** (nombre de commandes, chiffre d'affaires), mais **pas** pour la récence (un client qui n'a jamais acheté n'a pas une récence de zéro jour). Cela rejoint le piège de 2.1.7 : le sens d'un vide dépend de la colonne.
 
@@ -155,7 +150,6 @@ f = ventes.merge(dim_date, on="date", how="left", validate="m:1")
 print("lignes avant / après :", len(ventes), len(f), "| dates sans correspondance :", int(f["trimestre"].isna().sum()))
 print(f.groupby("trimestre")["montant"].sum().round(0).to_dict())
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_dates_sans", f["trimestre"].isna().sum()); NUM("n_jours", len(dim_date))
@@ -178,7 +172,6 @@ jour["cumul"] = jour["total"].cumsum()
 jour["moy7"] = jour["total"].rolling(7, min_periods=7).mean()
 print(jour[["total", "cumul", "moy7"]].iloc[[0, 6, 7, -1]].round(0).to_string())
 ```
-<!--sortie-->
 
 ```python hide
 NUM("cumul_fin", jour["cumul"].iloc[-1]); NUM("moy7_juin", jour.loc["2025-06-15", "moy7"]); NUM("moy7_dec", jour.loc["2025-12-15", "moy7"])
@@ -202,7 +195,7 @@ save(fig, "ch02-cumul.png")
 
 ### 2.3.7 La somme de contrôle : rien n'a bougé
 
-Agréger, c'est résumer, donc **perdre** du détail ; mais il ne faut perdre **ni argent ni lignes**. Un jeu de **contrôles d'invariants** vérifie que les quantités qui doivent se conserver se conservent : le chiffre d'affaires est le même à tous les niveaux (ligne, mois, canal, commande), le nombre de commandes aussi, et les cumuls finissent sur le total. On en fait une petite fonction, que l'on **relance à chaque modification** de la chaîne.
+Agréger, c'est résumer, donc **perdre** du détail ; mais il ne faut perdre **ni argent ni lignes**. Un jeu de **contrôles d'invariants** vérifie que les quantités qui doivent se conserver se conservent : le chiffre d'affaires est le même à tous les niveaux (ligne, mois, canal, commande), aucun montant n'est vide, aucune ligne n'est sans date. On en fait une petite fonction, que l'on **relance à chaque modification** de la chaîne.
 
 ```python
 def controles(table):
@@ -214,7 +207,6 @@ def controles(table):
             "aucune commande sans date": table["date"].notna().all()}
 print(pd.Series(controles(ventes)).to_string())
 ```
-<!--sortie-->
 
 Tous les contrôles passent. Leur valeur apparaît quand quelque chose **casse**. Refaisons, volontairement, la faute de 2.2.5 : joindre les ventes aux produits **sur le nom seul**, puis relancer les contrôles sur la table obtenue.
 
@@ -223,7 +215,6 @@ fautive = ventes.merge(prod[["nom_produit", "cout_achat"]], on="nom_produit", su
 print("lignes :", len(ventes), "->", len(fautive), "| CA :", round(ventes["montant"].sum()), "->", round(fautive["montant"].sum()))
 print("contrôle « CA par canal = CA total » sur la table fautive : ", bool(controles(fautive)["CA par canal = CA total"]))
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_faute", len(fautive)); NUM("ca_faute", fautive["montant"].sum()); NUM("ca_juste", ventes["montant"].sum()); NUM("ratio_faute_ca", fautive["montant"].sum() / ventes["montant"].sum())

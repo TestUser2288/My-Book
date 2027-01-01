@@ -14,7 +14,7 @@ Un doublon est un même fait enregistré deux fois : une commande exportée en d
 
 Un doublon **exact** est une ligne identique, caractère pour caractère, à une autre. Un doublon **approché** (ou « flou ») désigne la même réalité écrite autrement : « Mirela Dorvane » et « MIRELA DORVANE », « Mirela » et « M. ». Pour savoir si deux lignes se ressemblent *assez*, il faut d'abord décider **ce qui identifie** un enregistrement : sa **clé**.
 
-- Une **clé technique** est un numéro attribué par le système (`id_crm`, `order_ref`). Elle est unique **par construction**… et donc inutile pour détecter un doublon : deux saisies du même client reçoivent deux numéros différents.
+- Une **clé technique** est un numéro attribué par le système (`id_crm`, `order_ref`). Elle est unique **par construction**… et donc inutile pour détecter un client saisi deux fois : deux saisies du même client reçoivent deux numéros différents.
 - Une **clé naturelle** est une propriété du monde réel qui identifie la chose : l'e-mail d'un client, le couple (ticket, produit) d'une ligne de caisse. Elle n'est unique que **si le monde le veut bien**.
 
 pandas offre `duplicated()` (qui marque les lignes répétées) et `drop_duplicates()` (qui les retire). Leurs deux arguments à connaître sont `subset` (les colonnes qui forment la clé) et `keep` (garder la première occurrence, la dernière, ou aucune). Appliquons-les au fichier clients du CRM : 7 140 lignes pour 6 000 clients.
@@ -32,7 +32,7 @@ prenom  nom            email
   Test TEST test@example.com
 ```
 
-Il y a 139 doublons exacts, et ce sont tous des **lignes de test** (« Test TEST », adresse `test@example.com`) : 140 lignes identiques qu'il faut écarter, mais qui ne sont pas des clients. Les vrais doublons du CRM sont **approchés** : les chercher avec `duplicated()` sur l'ensemble des colonnes ne trouve rien. Prenons une clé naturelle, l'e-mail, normalisée (sans espaces ni majuscules).
+Il y a 139 doublons exacts, et ce sont tous des **lignes de test** (« Test TEST », adresse `test@example.com`) : 140 lignes identiques (la première et ses 139 copies) qu'il faut écarter, mais qui ne sont pas des clients. Les vrais doublons du CRM sont **approchés** : les chercher avec `duplicated()` sur l'ensemble des colonnes ne trouve rien. Prenons une clé naturelle, l'e-mail, normalisée (sans espaces ni majuscules).
 
 ```python
 crm["email_cle"] = crm["email"].str.strip().str.lower()
@@ -63,7 +63,7 @@ marquées à tort (deux clients différents, même e-mail) : 3
 doublons réels dans le fichier (hors test) : 1000 | retrouvés par l'e-mail : 674
 ```
 
-Le bilan de cette clé : **674 vrais doublons retrouvés sur 1 000** (rappel de 67 %), **3 fausses alertes** (précision de 99,6 %). Deux enseignements. D'abord, une clé naturelle n'est jamais parfaite : ici, deux personnes différentes ont reçu la même adresse (des homonymes), et un tiers des doublons échappe à l'e-mail parce que leur e-mail est absent ou mal écrit. Ensuite, aucune clé unique ne suffit : on en **combine plusieurs** (e-mail, puis nom et date de naissance, puis téléphone) ou l'on passe à un **rapprochement approché**, objet de la section 2.5 du chapitre suivant.
+Le bilan de cette clé : **674 vrais doublons retrouvés sur 1 000** (rappel de 67 %), **3 fausses alertes** (précision de 99,6 %). Deux enseignements. D'abord, une clé naturelle n'est jamais parfaite : ici, des personnes différentes ont reçu la même adresse (des homonymes), et un tiers des doublons échappe à l'e-mail parce que leur e-mail est absent ou mal écrit. Ensuite, aucune clé unique ne suffit : on en **combine plusieurs** (e-mail, puis nom et date de naissance, puis téléphone) ou l'on passe à un **rapprochement approché**, objet de la section 2.5 du chapitre suivant.
 
 > ⚠️ **Piège.** Retirer les doublons sur **toutes** les colonnes ne retire que les copies parfaites. Retirer sur une clé **trop large** (le nom de famille seul) fusionne des personnes différentes. Dans les deux cas, on se trompe sans le voir : mesurez toujours le nombre de lignes retirées, et regardez-en un échantillon.
 
@@ -82,7 +82,7 @@ av["total_n"] = av["total"].str.replace("$", "", regex=False).str.replace(" ", "
 lignes : 6259 | commandes distinctes : 6138 | lignes strictement identiques : 121
 ```
 
-On compte 121 lignes de trop : toutes les lignes en double sont des **copies exactes**, faciles à retirer. Mais il y a **deux autres types de lignes qui ne doivent pas compter** dans le chiffre d'affaires : les commandes de test (adresse `test@example.com`) et les commandes annulées (statut `cancelled`, écrit aussi `paid` ou `PAID` pour les autres, en trois casses différentes, ce qu'il faudra normaliser). On enchaîne les trois filtres, en comptant à chaque étape.
+On compte 121 lignes de trop : toutes les lignes en double sont des **copies exactes**, faciles à retirer. Mais il y a **deux autres types de lignes qui ne doivent pas compter** dans le chiffre d'affaires : les commandes de test (adresse `test@example.com`) et les commandes annulées (statut `cancelled` ; les autres commandes sont payées, ce qui s'écrit `paid`, `Paid` ou `PAID` : il faut donc normaliser la casse). On enchaîne les trois filtres, en comptant à chaque étape.
 
 ```python
 a = av.drop_duplicates("order_ref")
@@ -176,7 +176,7 @@ Une fois les doublons identifiés, il faut en garder **un**. Quatre critères so
 | **La source la plus fiable** | on garde l'enregistrement du système de référence | une source fait autorité (le logiciel de caisse plutôt que le tableur) |
 | **La fusion** | on garde, colonne par colonne, la première valeur renseignée | chaque copie a des morceaux utiles |
 
-Regardons une paire du CRM, retrouvée par l'e-mail normalisé : les clients 3921 et 3922.
+Regardons une paire du CRM, retrouvée par l'e-mail normalisé : les fiches 3921 et 3922.
 
 ```python
 paire = reel[reel["id_crm"].isin([3921, 3922])].sort_values("id_crm")[["id_crm", "prenom", "nom", "ville", "code_postal", "date_naissance"]]
@@ -189,7 +189,7 @@ print(paire.to_string(index=False))
    3922 ARDARE BRENTIER Ville A       01601     1960-05-02
 ```
 
-Les deux lignes décrivent la même personne. La première a une faute dans la ville (« Vile A ») et pas de code postal ; la seconde a tout, mais le nom en majuscules ; les dates de naissance ne sont pas écrites de la même façon (jour/mois/année et année-mois-jour). Garder **la plus complète** et combler ses trous avec l'autre est ce qui donne le meilleur enregistrement. En pandas, `groupby(...).first()` fait exactement cela : il prend, colonne par colonne, la première valeur **non vide**.
+Les deux lignes décrivent la même personne. La première a une faute dans la ville (« Vile A ») et pas de code postal ; la seconde a tout, mais le nom en majuscules. Les dates de naissance ne sont pas écrites de la même façon : la seconde, `1960-05-02`, est sans aucun doute le 2 mai 1960, et elle révèle que la première, `05/02/1960`, a été saisie à l'américaine, le mois d'abord (la section 1.4.3 revient sur ce piège). Garder **la plus complète** et combler ses trous avec l'autre est ce qui donne le meilleur enregistrement. En pandas, `groupby(...).first()` fait exactement cela : il prend, colonne par colonne, la première valeur **non vide**.
 
 ```python
 reel["manquants"] = reel.isna().sum(axis=1)
@@ -203,7 +203,7 @@ lignes avant : 6769 | après fusion par e-mail : 6092
 codes postaux manquants avant : 408 | après : 328
 ```
 
-On passe de 6 769 lignes à 6 092 fiches, et le nombre de codes postaux manquants de 408 à 328 : la fusion a **comblé 80 trous** que chaque copie, prise seule, ne comblait pas. Les 231 lignes sans e-mail ne sont pas fusionnées (elles échappent à cette clé) : elles seront rapprochées autrement, au chapitre suivant (section 2.5).
+On passe de 6 769 lignes à 6 092 fiches, et le nombre de codes postaux manquants de 408 à 328 : **80 trous de moins**, parce que le code absent d'une copie figurait presque toujours dans une autre. Deux précautions. Trois de ces fusions réunissent deux clients différents (les trois fausses alertes ci-dessus) : avant de fusionner pour de bon, on exigerait aussi un nom ou une date de naissance semblable. Et les 231 lignes sans e-mail ne sont pas fusionnées (elles échappent à cette clé) : elles seront rapprochées autrement, au chapitre suivant (section 2.5).
 
 > ✅ **À retenir.** Un traitement de doublons comprend **quatre actes** : (1) définir la clé, (2) repérer, **en mesurant** ce qui est retrouvé et ce qui est faussement signalé, (3) choisir l'enregistrement à garder, (4) **journaliser** ce que l'on a retiré (garder une table des lignes écartées avec la raison). Un total qui change après dédoublonnage doit pouvoir s'expliquer ligne à ligne.
 

@@ -2,11 +2,11 @@
 
 > 🧭 **Section complémentaire.** Elle traite d'un problème qui fait suite à tout ce qui précède : **relier deux enregistrements qui désignent la même chose sans être écrits de la même façon**. La gérante a un fichier clients (le CRM) où **les mêmes personnes apparaissent plusieurs fois**, et un catalogue de fournisseur qui nomme ses produits à sa manière. Rien de ce qui suit n'est nécessaire à la suite du volume ; le chapitre 3 reprend la **réconciliation** de sources avec ses seuils et ses rapports d'exceptions.
 
-Jusqu'ici, nous avons joint des tables par des clés **exactes** : un numéro de produit, une référence de commande. Mais beaucoup de données n'ont **pas de clé commune**. Le CRM a enregistré la même cliente trois fois, une fois en majuscules, une fois sans accent, une fois avec une faute de frappe ; le fournisseur écrit « CASSEROLE NORDIQUE » là où la boutique écrit « Casserole nordique ». On parle de **rapprochement d'enregistrements** (*record linkage*) ou de **dédoublonnage** (*deduplication*) quand les deux fichiers sont le même. La méthode combine quatre idées : **normaliser**, **mesurer une ressemblance**, **limiter les comparaisons** (le *blocage*) et **décider** avec un seuil.
+Jusqu'ici, nous avons joint des tables par des clés **exactes** : un numéro de produit, une référence de commande. Mais beaucoup de données n'ont **pas de clé commune**. Le CRM a enregistré la même cliente trois fois, une fois en majuscules, une fois avec le nom et le prénom inversés, une fois avec une faute de frappe ; le fournisseur écrit « CASSEROLE NORDIQUE » là où la boutique écrit « Casserole nordique ». On parle de **rapprochement d'enregistrements** (*record linkage*) ou de **dédoublonnage** (*deduplication*) quand les deux fichiers sont le même. La méthode combine quatre idées : **normaliser**, **mesurer une ressemblance**, **limiter les comparaisons** (le *blocage*) et **décider** avec un seuil.
 
 ### 2.5.1 Pourquoi les clés exactes échouent
 
-Le CRM contient 7 000 lignes une fois retirées les 140 lignes de test, pour 6 000 clients distincts : près de **mille lignes sont des doublons**. Pour **juger** les méthodes de cette section, nous avons besoin de savoir quelles lignes désignent la même personne. Dans la vie réelle, on étiquette à la main un **échantillon** et l'on évalue sur lui ; ici, le fichier de vérité nous donne **toutes** les paires, ce qui permet de mesurer exactement. Une **paire vraie** est un couple de lignes du CRM qui désignent le même client.
+Le CRM contient 7 000 lignes une fois retirées les 140 lignes de test, pour 6 000 clients distincts : **mille lignes sont des doublons**. Pour **juger** les méthodes de cette section, nous avons besoin de savoir quelles lignes désignent la même personne. Dans la vie réelle, on étiquette à la main un **échantillon** et l'on évalue sur lui ; ici, le fichier de vérité nous donne **toutes** les paires, ce qui permet de mesurer exactement. Une **paire vraie** est un couple de lignes du CRM qui désignent le même client.
 
 ```python
 import itertools
@@ -23,7 +23,6 @@ print(len(crm), "lignes |", len(vraies), "paires de lignes qui désignent le mê
 ```text
 7000 lignes | 1050 paires de lignes qui désignent le même client
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_crm", len(crm)); NUM("n_tests_crm", n_total - len(crm)); NUM("n_vraies", len(vraies)); NUM("n_cli_crm", groupes.size)
@@ -36,7 +35,7 @@ NUM n_vraies 1050
 NUM n_cli_crm 6000
 ```
 
-Il y a donc 1 050 paires vraies à retrouver. Les deux fonctions suivantes sont l'outil de mesure de toute la section : `paires` construit toutes les paires de lignes qui partagent une valeur de clé, et `juger` compare cet ensemble aux paires vraies. Deux mesures s'y lisent : la **précision** (parmi les paires proposées, quelle part est vraie ?) et le **rappel** (parmi les paires vraies, quelle part a été trouvée ?).
+Il y a donc 1 050 paires vraies à retrouver (un client enregistré trois fois fait trois paires). Les deux fonctions suivantes sont l'outil de mesure de toute la section : `paires` construit toutes les paires de lignes qui partagent une valeur de clé, et `juger` compare cet ensemble aux paires vraies. Deux mesures s'y lisent : la **précision** (parmi les paires proposées, quelle part est vraie ?) et le **rappel** (parmi les paires vraies, quelle part a été trouvée ?).
 
 ```python
 def paires(df, cles):
@@ -65,7 +64,6 @@ mail_brut  {'paires': 425, 'précision': 0.993, 'rappel': 0.402}
 telephone  {'paires': 211, 'précision': 1.0, 'rappel': 0.201}
 nom_brut   {'paires': 192, 'précision': 0.979, 'rappel': 0.179}
 ```
-<!--sortie-->
 
 ```python hide
 r_mail = juger(paires(crm, ["mail_brut"])); r_tel = juger(paires(crm, ["telephone"])); r_nom = juger(paires(crm, ["nom_brut"]))
@@ -106,7 +104,6 @@ print("villes distinctes :", crm["ville"].nunique(), "->", crm["ville_norm"].nun
 ```text
 villes distinctes : 119 -> 20 | années de naissance utilisables : 6960
 ```
-<!--sortie-->
 
 ```python hide
 n_ville_avant = crm["ville"].nunique(); n_ville_apres = crm["ville_norm"].nunique()
@@ -137,7 +134,6 @@ for cle in ["mail_norm", "tel_norm"]:
 mail_norm  {'paires': 698, 'précision': 0.994, 'rappel': 0.661}
 tel_norm   {'paires': 1050, 'précision': 1.0, 'rappel': 1.0}
 ```
-<!--sortie-->
 
 Le gain est spectaculaire pour le téléphone : une fois réduit à neuf chiffres, il retrouve **100 %** des paires vraies avec une précision de 100 %, alors que l'e-mail normalisé n'en retrouve que 66 % (les lignes dont l'e-mail est absent, ou mal écrit, lui échappent). Voilà un cas où la **normalisation suffit** et où l'appariement approximatif serait superflu : c'est même la première chose à essayer. Notre téléphone a été fabriqué intact (il n'a subi que des changements de **forme**) ; **dans la vie réelle, un numéro change, manque ou est partagé par un foyer**, et l'on ne s'y fie pas à lui seul.
 
@@ -171,7 +167,6 @@ v  3  2  1  0  1  2
 e  4  3  2  1  1  1
 l  5  4  3  2  1  2
 ```
-<!--sortie-->
 
 ```python hide
 assert d[-1, -1] == Levenshtein.distance(a, b)
@@ -190,6 +185,8 @@ Trois autres mesures complètent la boîte à outils, car aucune ne convient à 
 - le **`token_set_ratio`** de `rapidfuzz` : compare des **ensembles de mots**, **sans tenir compte de l'ordre** ni des mots en plus : adapté aux noms inversés et aux désignations qui ajoutent un mot ;
 - la comparaison d'**initiales** : « M. Dormar » désigne probablement « Mirelo Dormar ».
 
+Le simple `ratio` de `rapidfuzz`, proche parent de la similarité de Levenshtein (il ne compte que les insertions et les suppressions), sert de point de comparaison.
+
 ```python
 from rapidfuzz import fuzz
 import jellyfish
@@ -206,7 +203,6 @@ mirelo dormar dormar mirelo     46            62        100
 mirelo dormar      m dormar     76            77         86
 mirelo dormar talina kelmar     46            55         38
 ```
-<!--sortie-->
 
 ```python hide
 NUM("tok_inversion", tab.loc[1, "token_set"]); NUM("ratio_inversion", tab.loc[1, "ratio"]); NUM("tok_autre", tab.loc[3, "token_set"]); NUM("tok_initiale", tab.loc[2, "token_set"]); NUM("ratio_faute", tab.loc[0, "ratio"])
@@ -220,11 +216,11 @@ NUM tok_initiale 86
 NUM ratio_faute 92
 ```
 
-Le tableau montre pourquoi on choisit la mesure **selon le défaut que l'on attend** : une faute de frappe garde une similarité élevée avec toutes les mesures (92 pour le simple ratio) ; l'**inversion** du nom et du prénom est invisible pour le ratio (46) mais **parfaite** pour `token_set_ratio` (100) ; l'initiale donne 86, un peu moins ; deux personnes différentes sont à 38. Pour nos données, où les défauts sont de ces quatre sortes, nous prendrons `token_set_ratio` sur les mots **triés** du nom.
+Le tableau montre pourquoi on choisit la mesure **selon le défaut que l'on attend** : une faute de frappe garde une similarité élevée avec toutes les mesures (92 pour le simple ratio) ; l'**inversion** du nom et du prénom est invisible pour le ratio (46) mais **parfaite** pour `token_set_ratio` (100) ; l'initiale donne 86, un peu moins ; deux personnes différentes sont à 38. Pour nos données, où les défauts sont de ces trois sortes, nous prendrons `token_set_ratio` sur les mots **triés** du nom.
 
 ### 2.5.4 Limiter les comparaisons : le blocage
 
-Comparer toutes les lignes du CRM deux à deux est impossible à grande échelle : pour 7 000 lignes, il y a **24 496 500 paires**. Même à un millier de comparaisons par seconde, c'est une journée entière. Le **blocage** consiste à ne comparer que des paires **plausibles** : celles qui partagent une valeur **grossière** et **fiable** (une clé de blocage). Ici, la **ville normalisée** et l'**année de naissance** : deux lignes qui désignent la même personne ont presque toujours ces deux valeurs identiques.
+Comparer toutes les lignes du CRM deux à deux est impossible à grande échelle : pour 7 000 lignes, il y a **24 496 500 paires**. Même à un millier de comparaisons par seconde, il faudrait près de sept heures. Le **blocage** consiste à ne comparer que des paires **plausibles** : celles qui partagent une valeur **grossière** et **fiable** (une clé de blocage). Ici, la **ville normalisée** et l'**année de naissance** : deux lignes qui désignent la même personne ont presque toujours ces deux valeurs identiques.
 
 ```python
 bloc = paires(crm, ["ville_norm", "annee_naiss"])
@@ -237,7 +233,6 @@ print("blocage :", juger(bloc))
 paires à comparer : 42538 sur 24496500 | part gardée : 0.17 %
 blocage : {'paires': 42538, 'précision': 0.024, 'rappel': 0.984}
 ```
-<!--sortie-->
 
 ```python hide
 n_paires_tot = len(crm) * (len(crm) - 1) // 2
@@ -254,11 +249,11 @@ NUM rap_bloc 98.4
 NUM reduction 575.8733367812309
 ```
 
-Le blocage réduit le nombre de comparaisons de **576 fois** : de 24 496 500 à 42 538 paires (0,17 % du total). Il y a un prix : le **rappel** du blocage, 98,4 %, est une **limite supérieure** de tout ce qui suivra ; une paire vraie qui ne partage ni ville ni année de naissance n'est jamais comparée (par exemple si l'année est absente ou impossible). Le choix de la clé est un arbitrage entre vitesse et rappel ; on le **mesure**, on ne le devine pas. Dans la pratique, on fait souvent **plusieurs passes** avec des clés de blocage différentes (ville et année ; puis e-mail ; puis premières lettres du nom) et l'on réunit les paires trouvées.
+Le blocage réduit le nombre de comparaisons de **576 fois** : de 24 496 500 à 42 538 paires (0,17 % du total). Il y a un prix : le **rappel** du blocage, 98,4 %, est une **limite supérieure** de tout ce qui suivra ; une paire vraie qui ne partage pas **à la fois** la ville et l'année de naissance n'est jamais comparée (par exemple si l'année est absente ou impossible). Le choix de la clé est un arbitrage entre vitesse et rappel ; on le **mesure**, on ne le devine pas. Dans la pratique, on fait souvent **plusieurs passes** avec des clés de blocage différentes (ville et année ; puis e-mail ; puis premières lettres du nom) et l'on réunit les paires trouvées.
 
 ### 2.5.5 Un score, trois zones
 
-Pour chaque paire du blocage, on calcule un **score** qui combine les indices disponibles : la ressemblance des noms (pondérée 60 %) et celle de la partie locale de l'e-mail, avant le `@` (40 %), quand les deux e-mails sont présents. Si l'un des deux manque, on ne peut s'appuyer que sur le nom, et l'on **pénalise** légèrement le score (90 % de la similarité du nom) : moins d'indices, moins de certitude. Ces poids sont des **choix**, que l'on réglera sur les résultats.
+Pour chaque paire du blocage, on calcule un **score** qui combine les indices disponibles : la ressemblance des noms (pondérée 60 %) et celle de la partie locale de l'e-mail, avant le `@` (40 %), quand les deux e-mails sont présents. Si l'un des deux manque, on ne peut s'appuyer que sur le nom, et l'on **pénalise** légèrement le score (90 % de la similarité du nom) : moins d'indices, moins de certitude. Ces poids sont des **choix**, que l'on pourrait régler sur un échantillon étiqueté.
 
 ```python
 rec = crm.set_index("id_crm")[["nom_tri", "mail_norm"]].to_dict("index")
@@ -281,7 +276,6 @@ vrai
 False  41505.0  36.5   6.9  35.7   92.9
 True    1033.0  95.3  60.0  97.9  100.0
 ```
-<!--sortie-->
 
 ```python hide
 sv = S[S["vrai"]]["score"]; sf = S[~S["vrai"]]["score"]
@@ -304,7 +298,7 @@ fig, ax = plt.subplots(1, 2, figsize=(8.4, 3.0))
 ax[0].hist(sf, bins=np.arange(0, 101, 5), color=MUET, alpha=0.8, label="fausses paires")
 ax[0].hist(sv, bins=np.arange(0, 101, 5), color=BLEU, alpha=0.85, label="paires vraies")
 ax[0].set_yscale("log"); ax[0].axvline(70, color=ORANGE, lw=1.2); ax[0].axvline(85, color=ROUGE, lw=1.2)
-ax[0].set_xlabel("score"); ax[0].set_ylabel("nombre de paires (échelle log)"); ax[0].legend(fontsize=7); ax[0].set_title("Distribution du score", loc="left")
+ax[0].set_xlabel("score"); ax[0].set_ylabel("nombre de paires (échelle log)"); ax[0].set_ylim(0.6, 5e5); ax[0].legend(fontsize=7, loc="upper left"); ax[0].set_title("Distribution du score", loc="left")
 ts = np.arange(50, 101, 2)
 pr = [((S["score"] >= t) & S["vrai"]).sum() / max(1, (S["score"] >= t).sum()) for t in ts]
 rp = [((S["score"] >= t) & S["vrai"]).sum() / len(vraies) for t in ts]
@@ -335,12 +329,12 @@ acceptées : 975 | précision : 0.998 | rappel global : 0.927
 à revoir  : 136 | part de vraies paires : 0.397
 rappel si la revue manuelle tranche juste : 0.978
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_auto", len(auto)); NUM("pre_auto", auto["vrai"].mean() * 100); NUM("rap_auto", auto["vrai"].sum() / len(vraies) * 100); NUM("n_grise", len(grise)); NUM("part_grise_vrai", grise["vrai"].mean() * 100)
 NUM("rap_revue", (auto["vrai"].sum() + grise["vrai"].sum()) / len(vraies) * 100); NUM("n_faux_auto", (~auto["vrai"]).sum())
 NUM("n_grise_vraies", grise["vrai"].sum()); NUM("n_grise_fausses", (~grise["vrai"]).sum())
+NUM("n_vraies_non_comparees", len(vraies - bloc)); NUM("n_vraies_sous_70", (S["vrai"] & (S["score"] < 70)).sum())
 ```
 <!--sortie-->
 ```text
@@ -353,11 +347,13 @@ NUM rap_revue 97.80952380952381
 NUM n_faux_auto 2
 NUM n_grise_vraies 54
 NUM n_grise_fausses 82
+NUM n_vraies_non_comparees 17
+NUM n_vraies_sous_70 6
 ```
 
-La zone **automatique** ne propose que 975 paires, dont **99,8 %** sont vraies (seulement 2 fausses) : on peut fusionner sans relire. Elle retrouve 93 % des paires vraies. La **zone grise** compte 136 paires dont 54 sont vraies et 82 fausses : à la limite du jugement humain, et c'est justement pour cela qu'on les **soumet à un humain** plutôt qu'à un seuil. Si la revue manuelle tranche juste, le rappel monte à 98 % : le reste est hors de portée du blocage.
+La zone **automatique** ne propose que 975 paires, dont **99,8 %** sont vraies (seulement 2 fausses) : on peut fusionner sans relire. Elle retrouve 93 % des paires vraies. La **zone grise** compte 136 paires dont 54 sont vraies et 82 fausses : à la limite du jugement humain, et c'est justement pour cela qu'on les **soumet à un humain** plutôt qu'à un seuil. Si la revue manuelle tranche juste, le rappel monte à 98 % : sur les 23 paires qui manquent encore, 17 n'ont jamais été comparées (le blocage les a écartées) et 6 ont un score inférieur à 70.
 
-Dans la vie réelle, on ne dispose pas des paires vraies. Mais on peut **auditer** avec un **second indice indépendant**, ici le téléphone que nous avons gardé de côté : parmi les paires acceptées, combien partagent aussi le même numéro ?
+Dans la vie réelle, on ne dispose pas des paires vraies. Mais on peut **auditer** avec un **second indice indépendant**, ici le téléphone que nous avons gardé de côté : parmi les paires de score élevé (80 et plus, un seuil pris au milieu de la zone grise), combien partagent aussi le même numéro ?
 
 ```python
 tel = crm.set_index("id_crm")["tel_norm"]
@@ -371,7 +367,6 @@ score ≥ 80
 False           41496     39
 True                9    994
 ```
-<!--sortie-->
 
 ```python hide
 ct = pd.crosstab(S["score"] >= 80, S["meme_tel"])
@@ -414,7 +409,6 @@ coûts égaux                         seuil optimal : 75 (coût 55)
 fusion erronée 10 fois plus grave   seuil optimal : 85 (coût 97)
 doublon raté 10 fois plus grave     seuil optimal : 75 (coût 262)
 ```
-<!--sortie-->
 
 ```python hide
 cc = {}
@@ -456,7 +450,6 @@ print("lignes du catalogue :", len(R), "| acceptées :", int(R["accepte"].sum())
 ```text
 lignes du catalogue : 118 | acceptées : 108 | rejetées : 10
 ```
-<!--sortie-->
 
 On accepte un appariement si la similarité de nom est d'**au moins 70** **et** si l'écart de prix ne dépasse pas **3,5 %** (le catalogue a été fabriqué avec ±3 % d'écart sur le coût d'achat : le seuil a été choisi **avec** cette information, comme on choisit une tolérance avec le fournisseur). Jugeons le résultat avec la vérité.
 
@@ -474,7 +467,6 @@ produits du catalogue qui existent à la boutique : 108 | nouveautés : 10
 nouveautés correctement rejetées : 10
 bons appariements avec le nom et le prix : 107 | avec le nom seul : 58
 ```
-<!--sortie-->
 
 ```python hide
 NUM("n_cat", len(R)); NUM("n_cat_acc", R["accepte"].sum()); NUM("n_cat_vrais", len(vrais_produits)); NUM("n_cat_new", (J["id_vrai"] == -1).sum())

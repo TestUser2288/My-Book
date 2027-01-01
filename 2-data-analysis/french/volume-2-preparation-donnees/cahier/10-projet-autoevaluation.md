@@ -17,7 +17,7 @@ Vous traduisez en **six exigences** :
 5. **Une réconciliation** avec la base de données de l'entreprise : chaque écart est **expliqué**, ou signalé.
 6. **Un dictionnaire de données** de la table finale.
 
-La méthode suit dix étapes, chacune appuyée sur un chapitre du livre :
+La méthode suit neuf étapes, chacune appuyée sur un chapitre du livre :
 
 | Étape | Question | Chapitre du livre |
 |---|---|---|
@@ -182,7 +182,7 @@ lignes retirées : 68 | écart restant avec le total affiché : 180.78
 
 ### P.5 Étape 4 : nettoyer l'export du site
 
-L'export du site cumule cinq problèmes : doublons d'export, commandes de test, annulations, statuts écrits de trois façons, montants en texte et **unité qui change en cours d'année** (livre, 1.3 et 1.4). On les traite un par un, en notant chaque effectif.
+L'export du site cumule six problèmes : doublons d'export, commandes de test, annulations, statuts écrits de trois façons, montants en texte et **unité qui change en cours d'année** (livre, 1.3 et 1.4). On les traite un par un, en notant chaque effectif.
 
 ```python
 site = pd.read_csv("donnees/site_commandes.csv", dtype=str)
@@ -220,7 +220,7 @@ total moyen avant le 15/09 : 103.3 | après : 9913.89 | rapport : 96.0
 
 
 
-Le montant moyen **est multiplié par cent** à partir du 15 septembre : ce n'est pas un miracle commercial, c'est un **changement d'unité** (centimes) non annoncé. On le corrige **à partir de la date de rupture**, puis on vérifie que la distribution redevient continue.
+Le montant moyen **est multiplié par près de cent** à partir du 15 septembre : ce n'est pas un miracle commercial, c'est un **changement d'unité** (centimes) non annoncé. On le corrige **à partir de la date de rupture**, puis on vérifie que la distribution redevient continue.
 
 ```python
 site.loc[site["date"] >= "2025-09-15", "total_num"] /= 100
@@ -258,7 +258,7 @@ commandes en base : 6078 | dans l'export nettoyé : 6078 | clés communes : 6078
 CA base : 617715.45 | export nettoyé : 617715.45 | dont annulations : 17551.32 | export hors annulations : 600164.13
 ```
 
-**Lecture.** Les 6 078 commandes du site se retrouvent dans la base, **au dollar près** (écart maximal par commande nul). La différence de 17 551,32 \$ entre la base et le chiffre d'affaires « hors annulations » (600 164,13 \$) n'est pas une erreur : c'est la valeur des 181 commandes annulées, que la base compte et que la plateforme exclut.
+**Lecture.** Les 6 078 commandes du site se retrouvent dans la base, **au centime près** (écart maximal par commande nul). La différence de 17 551,32 \$ entre la base et le chiffre d'affaires « hors annulations » (600 164,13 \$) n'est pas une erreur : c'est la valeur des 181 commandes annulées, que la base compte et que la plateforme exclut.
 
 ```python
 ca_canal = base.groupby("canal")["montant"].sum()
@@ -395,18 +395,18 @@ vrai_site = vs[vs["defaut"].fillna("") == ""].drop_duplicates("order_ref")
 ca_vrai_boutique = base_boutique.sum()
 ca_boutique = ventes.loc[ventes["canal"] == "Boutique", "montant"].sum()
 retirees = caisse.loc[caisse["doublon_scan"], ["fichier", "numero_ligne"]].merge(vc, left_on=["fichier", "numero_ligne"], right_on=["fichier", "numero_ligne_fichier"], how="left")
-print("doublons de scan réels :", int(vc["est_doublon"].sum()), "| lignes retirées :", len(retirees), "| dont vraies doublons :", int(retirees["est_doublon"].sum()))
+print("doublons de scan réels :", int(vc["est_doublon"].sum()), "| lignes retirées :", len(retirees), "| dont vrais doublons :", int(retirees["est_doublon"].sum()))
 print("CA Boutique : table", round(ca_boutique, 2), "| vérité", round(ca_vrai_boutique, 2), "| écart", round(ca_boutique - ca_vrai_boutique, 2))
 print("CA Site : table", round(ventes.loc[ventes["canal"] == "Site", "montant"].sum(), 2), "| vérité hors annulations", round(vrai_site["total_vrai"].sum(), 2))
 ```
 <!--sortie-->
 ```text
-doublons de scan réels : 67 | lignes retirées : 68 | dont vraies doublons : 67
+doublons de scan réels : 67 | lignes retirées : 68 | dont vrais doublons : 67
 CA Boutique : table 561154.69 | vérité 560973.91 | écart 180.78
 CA Site : table 600164.13 | vérité hors annulations 600164.13
 ```
 
-**Lecture.** Le chiffre d'affaires du Site est **exact** (écart nul). Celui de la Boutique est supérieur de 180,78 \$ (0,03 %) à la vérité. Deux causes, que l'on peut chiffrer : les 398 montants reconstitués par quantité × prix ignorent les remises de janvier à septembre (+241,68 \$ au total), et une ligne de 60,90 \$ (une « Jardinière design » du ticket 34537) a été retirée à tort, car elle ressemblait à un doublon (−60,90 \$) : $241{,}68-60{,}90=180{,}78$. Sur 67 doublons de scan réels, la règle en a retiré 67 (et une de trop).
+**Lecture.** Le chiffre d'affaires du Site est **exact** (écart nul). Celui de la Boutique est supérieur de 180,78 \$ (0,03 %) à la vérité. Deux causes, que l'on peut chiffrer : les 398 montants reconstitués par quantité × prix ignorent les remises de janvier à septembre (+241,68 \$ au total), et une ligne de 60,90 \$ (une « Jardinière design » du ticket 34537) a été retirée à tort : le ticket en contient trois identiques, deux vrais achats et un double scan, et la règle en a retiré deux (−60,90 \$) : $241{,}68-60{,}90=180{,}78$. Sur 67 doublons de scan réels, la règle en a retiré 67 (et une de trop).
 
 ```python
 criteres = {"clés uniques": verif["clés uniques"], "Site égal à la base hors annulations": verif["Site = base hors annulations (à 1 centime)"],
@@ -428,6 +428,8 @@ OK   journal et dictionnaire produits
 Décision : LIVRER la table, avec le rapport d'écarts
 ```
 
+Un de ces critères n'est mesurable qu'ici : la part de vrais doublons parmi les lignes retirées vient du fichier de vérité. Dans la vie réelle, on la remplace par la vérification à la main d'un échantillon des lignes retirées.
+
 > ✅ **À retenir.** Une table propre n'est pas une table « corrigée » : c'est une table dont on connaît **chaque transformation**, dont les **totaux** s'accordent avec une source de référence, et dont les **écarts résiduels** sont écrits. Le nettoyage est fini quand on peut **expliquer** les chiffres, pas quand ils « ont l'air bons ».
 
 ### P.11 Les limites de l'étude
@@ -441,7 +443,7 @@ Décision : LIVRER la table, avec le rapport d'écarts
 
 ### P.12 Variante : dédoublonner le CRM
 
-La même démarche s'applique au CRM (`donnees/crm_clients.csv`, 140 lignes de test, 1 000 doublons) : **normaliser**, **rapprocher**, **juger** par précision et rappel. Version courte avec `rapidfuzz` (livre, 2.5).
+La même démarche s'applique au CRM (`donnees/crm_clients.csv`, 140 lignes de test, 1 000 doublons) : **normaliser**, **rapprocher**, **juger** par la précision (la part des paires trouvées qui sont justes) et le rappel (la part des vraies paires qui sont trouvées). Version courte, avec des clés exactes sur un texte normalisé (livre, 2.5).
 
 ```python
 from unidecode import unidecode
@@ -451,7 +453,7 @@ crm = crm[crm["email"].fillna("") != "test@example.com"].copy()
 simple = lambda s: re.sub(r"[^a-z]", "", unidecode(str(s)).lower())
 valide = crm["email"].str.contains(r"^[^@\s]+@[^@\s]+\.[a-z]+$", na=False, case=False)
 cles = {"e-mail": crm["email"].str.strip().str.lower().where(valide),
-        "nom + initiale + année": crm["nom"].map(simple) + "|" + crm["prenom"].map(lambda s: simple(s)[:1]) + "|" + crm["date_naissance"].fillna("").str[-4:]}
+        "nom + initiale + année": crm["nom"].map(simple) + "|" + crm["prenom"].map(lambda s: simple(s)[:1]) + "|" + crm["date_naissance"].str.extract(r"(\d{4})")[0]}
 def paires(cle):
     g = crm.assign(k=cle).dropna(subset=["k"]).groupby("k")["id_crm"].apply(list)
     return {(a, b) for liste in g if len(liste) > 1 for i, a in enumerate(liste) for b in liste[i + 1:]}
@@ -460,18 +462,20 @@ vrai = vcrm.set_index("id_crm")["id_client"]
 n_vraies = int(vcrm.groupby("id_client").size().pipe(lambda s: (s * (s - 1) / 2).sum()))
 resultats = {nom: paires(c) for nom, c in cles.items()}
 resultats["union"] = resultats["e-mail"] | resultats["nom + initiale + année"]
+print("vraies paires de doublons :", n_vraies)
 for nom, p in resultats.items():
     bons = sum(vrai[a] == vrai[b] for a, b in p)
     print(f"{nom:24s} paires {len(p):4d} | précision {bons / len(p):.3f} | rappel {bons / n_vraies:.3f}")
 ```
 <!--sortie-->
 ```text
+vraies paires de doublons : 1050
 e-mail                   paires  698 | précision 0.994 | rappel 0.661
-nom + initiale + année   paires  462 | précision 0.916 | rappel 0.403
-union                    paires  878 | précision 0.951 | rappel 0.795
+nom + initiale + année   paires  757 | précision 0.906 | rappel 0.653
+union                    paires  992 | précision 0.924 | rappel 0.873
 ```
 
-**Lecture.** Il existe 1 050 paires réelles de doublons. L'**e-mail** est très précis (99,4 %) mais ne retrouve que 66 % des paires, car l'adresse est parfois absente ou modifiée ; la clé « nom + initiale + année » en retrouve 40 % avec 92 % de précision. Leur **union** gagne en rappel (79,5 %) en perdant un peu de précision (95,1 %). Pour aller plus loin (fautes de frappe, inversion du nom et du prénom), il faut une mesure de similarité et des seuils : c'est le sujet de la section 2.5.
+**Lecture.** Il existe 1 050 paires réelles de doublons. L'**e-mail** est très précis (99,4 %) mais ne retrouve que 66 % des paires, car l'adresse est parfois absente ou modifiée ; la clé « nom + initiale + année » en retrouve 65 % avec 91 % de précision (l'année est cherchée n'importe où dans la date, parce que la colonne mélange plusieurs formats). Leur **union** gagne nettement en rappel (87,3 %) et perd en précision (92,4 %). Pour aller plus loin (fautes de frappe, inversion du nom et du prénom), il faut une mesure de similarité et des seuils : c'est le sujet de la section 2.5.
 
 
 
@@ -496,7 +500,7 @@ union                    paires  878 | précision 0.951 | rappel 0.795
 10. Joindre 12 678 lignes de caisse à un catalogue de produits **sur le nom** donne 25 356 lignes. Que s'est-il passé, comment le détecter avant de sommer, et comment corriger ?
 11. Citez deux contrôles à faire **avant** et **après** une jointure.
 12. Douze fichiers de caisse n'ont pas le même format. Comment les empiler sans erreur ?
-13. Un article à 50 \$ TTC (TVA à 20 %) coûte 22 \$ à l'achat. Quelle est sa marge brute hors taxe, et le taux de marge ?
+13. Un article à 50 \$ TTC (TVA à 20 %) coûte 22 \$ à l'achat. Quelle est sa marge brute hors taxe, et son taux de marque (marge divisée par le prix de vente hors taxe) ?
 14. Quelle est la différence entre `cut` et `qcut` ?
 15. On passe du grain « ligne de commande » au grain « commande ». Quelle vérification garantit que rien n'a été perdu ?
 16. Dans le tableur de stocks, les cellules contiennent `ND`, `—`, `rupture` et `28 ` (avec un espace). Comment passer à un tableau propre (une ligne, un produit, un mois) ?
@@ -547,7 +551,7 @@ from rapidfuzz.distance import Levenshtein
 
 print("Q2  moyenne de 20, 30, 9999 :", round(np.mean([20, 30, 9999]), 1), "| sans le placeholder :", np.mean([20, 30]))
 print("Q8  réparation du mojibake :", ftfy.fix_text("Ã©tÃ©"), "|", "été".encode("utf-8").decode("cp1252"))
-print("Q13 marge hors taxe :", round(50 / 1.2 - 22, 2), "| taux de marge :", round((50 / 1.2 - 22) / (50 / 1.2) * 100, 1), "%")
+print("Q13 marge hors taxe :", round(50 / 1.2 - 22, 2), "| taux de marque :", round((50 / 1.2 - 22) / (50 / 1.2) * 100, 1), "%")
 print("Q17 Levenshtein :", Levenshtein.distance("Dormar", "Dorrmar"), "| fuzz.ratio :", round(fuzz.ratio("Dormar", "Dorrmar"), 1))
 print("Q22 seuil de tolérance :", round(0.001 * 560973.91, 2), "$ | 180,78 $ toléré :", 180.78 < 0.001 * 560973.91)
 print("Q28 TTC -> HT :", round(211433.79 / 1.2, 2))
@@ -559,7 +563,7 @@ print("Q40 erreur médiane de Laplace : eps = 0,1 ->", round(np.log(2) / 0.1, 2)
 ```text
 Q2  moyenne de 20, 30, 9999 : 3349.7 | sans le placeholder : 25.0
 Q8  réparation du mojibake : été | Ã©tÃ©
-Q13 marge hors taxe : 19.67 | taux de marge : 47.2 %
+Q13 marge hors taxe : 19.67 | taux de marque : 47.2 %
 Q17 Levenshtein : 1 | fuzz.ratio : 92.3
 Q22 seuil de tolérance : 560.97 $ | 180,78 $ toléré : True
 Q28 TTC -> HT : 176194.83
@@ -567,13 +571,13 @@ Q37 k-anonymat : 2 | groupes à supprimer ou fusionner pour k = 5 : ['A', 'B', '
 Q40 erreur médiane de Laplace : eps = 0,1 -> 6.93 | eps = 1 -> 0.69
 ```
 
-**1.** Revenu manquant selon l'âge : **MAR** (l'absence dépend d'une variable observée). Satisfaction manquante quand elle est basse : **MNAR** (l'absence dépend de la valeur elle-même). Dépense manquante au hasard : **MCAR**. Supprimer les lignes incomplètes ne biaise que dans le cas MCAR ; en MAR et MNAR, la suppression **déforme** la population (par exemple moins de jeunes, moins de clients mécontents) (1.1.3, 1.1.4).
+**1.** Revenu manquant selon l'âge : **MAR** (l'absence dépend d'une variable observée). Satisfaction manquante quand elle est basse : **MNAR** (l'absence dépend de la valeur elle-même). Dépense manquante au hasard : **MCAR**. Supprimer les lignes incomplètes n'est sans biais que dans le cas MCAR ; en MAR et MNAR, la suppression **déforme** la population (par exemple moins de jeunes, moins de clients mécontents) (1.1.3, 1.1.4).
 
 **2.** 9999 est un **code spécial** (un « placeholder » de saisie), pas un montant. La moyenne de 20, 30 et 9999 vaut 3 349,7 contre 25 sans le code : un seul placeholder ruine la moyenne. On le remplace par une valeur manquante avant tout calcul (1.1.2).
 
-**3.** Une valeur extrême peut être **réelle** (un très gros achat) : l'erreur se juge par la **règle métier** (un montant doit valoir quantité × prix), pas seulement par la distance à la moyenne. Trois façons de la repérer : la règle des **1,5 écart interquartile**, le **score z robuste** (médiane et MAD), et une **règle métier** ou un contrôle croisé avec une table de référence (1.2.1 à 1.2.3).
+**3.** Une valeur extrême peut être **réelle** (un très gros achat) : l'erreur se juge par la **règle métier** (un montant doit valoir quantité × prix, remise déduite), pas seulement par la distance à la moyenne. Trois façons de la repérer : la règle des **1,5 écart interquartile**, le **score z robuste** (médiane et MAD), et une **règle métier** ou un contrôle croisé avec une table de référence (1.2.1 à 1.2.3).
 
-**4.** Non. Parmi ces 154 lignes identiques, la vérité en désigne 67 comme de vrais doubles scans et 87 comme des répétitions **légitimes** (deux articles identiques achetés ensemble). Un `drop_duplicates` aveugle supprimerait 87 vraies ventes. On compare avec une source de référence (le total du ticket) et l'on ne retire que ce que l'on peut prouver (1.3.3).
+**4.** Non. Parmi ces 154 lignes identiques, la vérité en désigne 67 comme de vrais doubles scans et 87 comme des répétitions **légitimes** (deux articles identiques achetés ensemble). Un `drop_duplicates` aveugle supprimerait 87 vraies ventes. On compare avec une source de référence (le total du ticket) et l'on ne retire que ce que l'on peut prouver (1.3.3, qui ignore la casse et compte donc 163 lignes identiques ; 2.2.7).
 
 **5.** Un montant moyen multiplié par 96 d'un jour à l'autre n'est pas un miracle commercial : c'est un **changement d'unité** (centimes). On le confirme par la **rupture temporelle** (le saut est net au 15 septembre) et par le contrôle contre une source de référence ; on corrige en divisant par cent **à partir de la date de rupture**, ce qui ramène la moyenne à 99,14 \$ (1.4.2).
 
@@ -583,7 +587,7 @@ Q40 erreur médiane de Laplace : eps = 0,1 -> 6.93 | eps = 1 -> 0.69
 
 **8.** Le texte a été écrit en **UTF-8** puis lu comme du **cp1252** : chaque caractère accentué devient deux caractères (c'est le « mojibake »). On le répare en relisant avec le bon encodage, ou avec une bibliothèque comme `ftfy` (code ci-dessus : `ftfy.fix_text("Ã©tÃ©")` rend « été ») (1.5.2, 1.5.5).
 
-**9.** La moyenne reste inchangée, mais la **dispersion diminue** (on ajoute des valeurs toutes égales) et les corrélations sont atténuées. Une imputation ne répare pas un MNAR : si l'absence dépend de la valeur, aucune information des autres colonnes ne la contient. Dans nos données, après imputation, la part de clients très insatisfaits reste à 2,55 % contre 4,08 % en vérité (1.6.1, 1.6.4).
+**9.** La moyenne reste inchangée, mais la **dispersion diminue** (on ajoute des valeurs toutes égales) et les corrélations sont atténuées. Une imputation ne répare pas un MNAR : si l'absence dépend de la valeur, les autres colonnes ne permettent pas de la retrouver. Dans nos données, la part de clients très insatisfaits est de 4,08 % en vérité, de 2,81 % parmi les valeurs observées, et de 2,55 % après imputation (1.6.1, 1.6.4).
 
 **10.** Deux produits portent le même nom : la jointure sur le nom **multiplie** les lignes (12 678 devient 25 356). On le détecte **avant de sommer** par le contrôle des effectifs (lignes avant et après) et par `validate="m:1"` ; on corrige en ajoutant une clé qui distingue les homonymes (ici le prix), puis en vérifiant les effectifs (2.2.2, 2.2.5).
 
@@ -591,7 +595,7 @@ Q40 erreur médiane de Laplace : eps = 0,1 -> 6.93 | eps = 1 -> 0.69
 
 **12.** Avec **une fonction de lecture paramétrée** par fichier (encodage, séparateur, décimale, noms de colonnes, format de date), appliquée aux douze fichiers, puis un `concat` ; chaque fichier est contrôlé contre sa propre ligne de total (2.2.3).
 
-**13.** Prix hors taxe $=50/1{,}2\approx41{,}67$ \$ ; marge brute $=41{,}67-22=19{,}67$ \$ ; taux de marge $=19{,}67/41{,}67\approx47{,}2\ \%$ (code ci-dessus). On compare des montants hors taxe aux coûts hors taxe (2.1.2).
+**13.** Prix hors taxe $=50/1{,}2\approx41{,}67$ \$ ; marge brute $=41{,}67-22=19{,}67$ \$ ; taux de marque $=19{,}67/41{,}67\approx47{,}2\ \%$ (code ci-dessus). On compare des montants hors taxe aux coûts hors taxe (2.1.2).
 
 **14.** `cut` découpe selon des **bornes fixées** (classes de largeur choisie, par exemple des tranches d'âge) ; `qcut` découpe selon des **quantiles** (classes d'effectifs à peu près égaux) (2.1.4).
 
@@ -601,7 +605,7 @@ Q40 erreur médiane de Laplace : eps = 0,1 -> 6.93 | eps = 1 -> 0.69
 
 **17.** La distance de Levenshtein vaut **1** (un caractère à ajouter) et `fuzz.ratio` donne 92,3 (code ci-dessus). Un seuil unique mélange deux erreurs de coût différent : fusionner deux personnes distinctes ne se rattrape pas, rater un doublon se corrige plus tard. On utilise donc **trois zones** : accepter, revoir à la main, rejeter (2.5.3, 2.5.5, 2.5.6).
 
-**18.** Par exemple : **exactitude** : écart entre le total de la source et celui d'une référence ; **complétude** : part de cellules renseignées ; **cohérence** : part des lignes qui respectent une règle entre colonnes (inscription avant naissance) ; **actualité** : âge de la dernière donnée (jours depuis l'extraction) (3.1.2 à 3.1.6).
+**18.** Par exemple : **exactitude** : écart entre le total de la source et celui d'une référence ; **complétude** : part de cellules renseignées ; **cohérence** : part des lignes qui respectent une règle entre colonnes (naissance avant inscription) ; **actualité** : âge de la dernière donnée (jours depuis l'extraction) (3.1.2 à 3.1.6).
 
 **19.** C'est une règle qui **renvoie les lignes en échec** (et non un simple booléen) : on voit **quoi** corriger et combien, on peut trier, compter et joindre les exceptions à un rapport (3.2.1, 3.2.6).
 
@@ -643,7 +647,7 @@ Q40 erreur médiane de Laplace : eps = 0,1 -> 6.93 | eps = 1 -> 0.69
 
 **38.** Une personne **unique** sur ces quatre colonnes est identifiable par quiconque connaît ces quatre informations (par recoupement avec une autre source). Un quart de clients uniques signifie que la table, malgré l'absence de nom, **n'est pas anonyme** (5.3.1, 5.3.5).
 
-**39.** Non, pas sans précaution : si l'on publie aussi les totaux de lignes et de colonnes, on peut **retrouver les cases masquées par soustraction** (dans notre exemple, toutes les valeurs masquées sont retrouvées). Il faut un masquage complémentaire ou ne pas publier les totaux détaillés (5.4.2).
+**39.** Non, pas sans précaution : si l'on publie aussi les totaux de lignes et de colonnes, on peut **retrouver les cases masquées par soustraction** (dans notre exemple, les sept valeurs masquées seules sur leur ligne sont toutes retrouvées). Il faut un masquage complémentaire ou ne pas publier les totaux détaillés (5.4.2).
 
 **40.** L'erreur médiane vaut $\ln 2/\varepsilon$ : environ **6,93** pour $\varepsilon=0{,}1$ et **0,69** pour $\varepsilon=1$ (code ci-dessus) : plus la protection est forte (ε petit), plus le comptage est bruité (5.3.7).
 

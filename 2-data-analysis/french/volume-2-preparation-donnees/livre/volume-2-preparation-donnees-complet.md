@@ -2,7 +2,7 @@
 
 > « Une analyse juste sur des données fausses est une erreur bien rédigée. »
 
-## Trois fichiers, trois questions
+## Cinq fichiers, trois questions
 
 Le volume I s'est terminé sur une première analyse : un trimestre comparé à un autre, par canal. Nous avions, pour cela, une base propre : une table de commandes, une table de lignes, une table de clients, tout cela cohérent, typé, relié par des identifiants. **La gérante vous annonce un lundi matin que ce n'est pas la situation ordinaire.** Elle pose sur votre bureau l'essentiel de ce que l'entreprise sait vraiment d'elle-même, et ce sont des fichiers qui ne se parlent pas :
 
@@ -42,38 +42,38 @@ part de lignes en trop : 19.0 %
 doublons exacts (toutes colonnes sauf l'identifiant, hors lignes de test) : 0
 ```
 
-La réponse « 7 140 clients » est **fausse**, et compter les adresses de messagerie différentes (6 353) ne la corrige pas : une même personne apparaît parfois **deux ou trois fois**, avec son nom en majuscules, sans accents, avec une faute de frappe, son prénom réduit à une initiale, ou son nom et son prénom inversés ; son e-mail est tantôt présent, tantôt en majuscules, tantôt absent. S'y ajoutent des **lignes de test** laissées par l'équipe du site. La vérité (que nous avons programmée et que nous n'ouvrirons qu'à la fin des études, comme le fait un correcteur) est de **6 000 clients réels** : le fichier compte donc 19 % de lignes en trop. Et aucune des lignes en double n'est **identique** à l'originale : une recherche de doublons exacts n'en trouve aucun parmi les lignes réelles. Il faudra un travail plus fin, celui du chapitre 1 (section 1.3) puis du chapitre 2 (section 2.5).
+La réponse « 7 140 clients » est **fausse**, et compter les adresses de messagerie différentes (6 353) ne la corrige pas : une même personne apparaît parfois **deux ou trois fois**, avec son nom en majuscules, avec une faute de frappe, son prénom réduit à une initiale, ou son nom et son prénom inversés ; son e-mail est tantôt présent, tantôt en majuscules, tantôt absent. S'y ajoutent des **lignes de test** laissées par l'équipe du site. La vérité (que nous avons programmée et que nous n'ouvrirons qu'à la fin des études, comme le fait un correcteur) est de **6 000 clients réels** : le fichier compte donc 19 % de lignes en trop. Et aucune des lignes en double n'est **identique** à l'originale : une recherche de doublons exacts n'en trouve aucun parmi les lignes réelles. Il faudra un travail plus fin, celui du chapitre 1 (section 1.3) puis du chapitre 2 (section 2.5).
 
-### Combien le Site a-t-il vendu ? L'export répond 25 millions d'euros
+### Combien le Site a-t-il vendu ? L'export répond 25 millions de dollars
 
-L'export de la plateforme web contient une ligne par commande, avec un montant total écrit en texte (`« 34,92 € »`, `« 195.40 »`, `« 1 245,00 »`). On le convertit en nombre et on additionne.
+L'export de la plateforme web contient une ligne par commande, avec un montant total écrit en texte (`« 34,92 $ »`, `« 195.40 »`, `« 1 245,00 »`). On le convertit en nombre et on additionne.
 
 ```python
 site = pd.read_csv("donnees/site_commandes.csv", dtype=str)
-site["montant"] = (site["total"].str.replace("€", "").str.replace(" ", "").str.replace(",", ".")).astype(float)
-print(len(site), "commandes ;", round(site["montant"].sum(), 2), "€")
+site["montant"] = (site["total"].str.replace("$", "").str.replace(" ", "").str.replace(",", ".")).astype(float)
+print(len(site), "commandes ;", round(site["montant"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
-6259 commandes ; 25012599.35 €
+6259 commandes ; 25012599.35 $
 ```
 
-Voilà **25 millions d'euros** de chiffre d'affaires pour le Site en 2025. Or toute l'enseigne, tous canaux confondus, a réalisé environ 1,3 million d'euros cette année-là. Le chiffre est absurde, et c'est heureux : une erreur qui saute aux yeux se corrige. Pour la comprendre, regardons le total mensuel.
+Voilà **25 millions de dollars** de chiffre d'affaires pour le Site en 2025. Or toute l'enseigne, tous canaux confondus, a réalisé environ 1,3 million de dollars cette année-là. Le chiffre est absurde, et c'est heureux : une erreur qui saute aux yeux se corrige. Pour la comprendre, regardons le total mensuel.
 
 ```text
-avant le 15 septembre : médiane d'une commande 82.93 € | après : 7808.0
-CA brut par mois (k€) : {1: 42, 2: 35, 3: 43, 4: 44, 5: 49, 6: 51, 7: 55, 8: 38, 9: 3138, 10: 5781, 11: 6581, 12: 9156}
+avant le 15 septembre : médiane d'une commande 82.93 $ | après : 7808.0
+CA brut par mois (k$) : {1: 42, 2: 35, 3: 43, 4: 44, 5: 49, 6: 51, 7: 55, 8: 38, 9: 3138, 10: 5781, 11: 6581, 12: 9156}
 lignes d'export à partir du 15 septembre : 2518 sur 6259
 ```
 
-À partir du **15 septembre**, la plateforme exprime le total **en centimes** (le fichier ne le dit pas et personne ne l'a annoncé) : une commande de 78 € devient `7800`. Avant cette date, la médiane d'une commande est de 82,93 € ; après, elle est de 7 808, soit près de cent fois plus. En divisant par cent les montants postérieurs au 15 septembre, on retrouve des ordres de grandeur sensés, mais l'histoire n'est pas finie : le fichier contient aussi des **commandes de test**, des **commandes en double** (l'export a été relancé après une panne) et des commandes **annulées**. Rien de tout cela ne ressemble à un défaut d'ordre technique : ce sont des décisions à prendre.
+À partir du **15 septembre**, la plateforme exprime le total **en centimes** (le fichier ne le dit pas et personne ne l'a annoncé) : une commande de 78 \$ devient `7800`. Avant cette date, la médiane d'une commande est de 82,93 \$ ; après, elle est de 7 808, soit près de cent fois plus. En divisant par cent les montants à partir du 15 septembre, on retrouve des ordres de grandeur sensés, mais l'histoire n'est pas finie : le fichier contient aussi des **commandes de test**, des **commandes en double** (l'export a été relancé après une panne) et des commandes **annulées**. Rien de tout cela ne ressemble à un défaut d'ordre technique : ce sont des décisions à prendre.
 
 
-Après avoir converti les centimes, retiré les 60 commandes de test et les 121 lignes d'export en double, il reste **6 078 commandes** pour **617 715,45 €** : très exactement ce que contient la base du volume I pour le Site en 2025. Le chiffre est juste, et on le sait parce qu'on dispose d'une vérité ; dans la vie réelle, on n'en a pas, et c'est pourquoi nous apprendrons à **contrôler** un résultat par recoupement (chapitre 3) plutôt que par la vérité.
+Après avoir converti les centimes, retiré les 60 commandes de test et les 121 lignes d'export en double, il reste **6 078 commandes** pour **617 715,45 \$** : très exactement ce que contient la base du volume I pour le Site en 2025. Le chiffre est juste, et on le sait parce qu'on dispose d'une vérité ; dans la vie réelle, on n'en a pas, et c'est pourquoi nous apprendrons à **contrôler** un résultat par recoupement (chapitre 3) plutôt que par la vérité.
 
-Reste une décision : parmi ces 6 078 commandes, **181 sont annulées** (17 551,32 €). Faut-il les compter dans le chiffre d'affaires ? Cela dépend de la question : « ce que les clients ont commandé » (on les garde), « ce que nous avons encaissé » (on les retire : 600 164,13 €). Aucune des deux réponses n'est fausse, et **le chiffre n'a de sens qu'avec sa définition**.
+Reste une décision : parmi ces 6 078 commandes, **181 sont annulées** (17 551,32 \$). Faut-il les compter dans le chiffre d'affaires ? Cela dépend de la question : « ce que les clients ont commandé » (on les garde), « ce que nous avons encaissé » (on les retire : 600 164,13 \$). Aucune des deux réponses n'est fausse, et **le chiffre n'a de sens qu'avec sa définition**.
 
-![Chiffre d'affaires mensuel du Site en 2025, en échelle logarithmique : la courbe brute (orange) bondit d'un facteur cent à partir de septembre à cause du changement d'unité ; la courbe corrigée (bleue) suit la saison.](figures/ch00-site-unite.png)
+![Chiffre d'affaires mensuel du Site en 2025, en échelle logarithmique : la courbe brute (orange) monte jusqu'à cent fois trop haut à partir de septembre, à cause du changement d'unité ; la courbe corrigée (bleue) suit la saison.](figures/ch00-site-unite.png)
 
 
 > 💡 **Intuition.** Les deux erreurs de cette section ne viennent ni d'un calcul faux ni d'une mauvaise fonction : le programme a fait exactement ce qu'on lui demandait. Elles viennent de **données qui ne veulent pas dire ce qu'on croit**. C'est pour cela que la préparation des données n'est pas une corvée qui précède le « vrai » travail : c'est du travail d'analyse, et c'est celui où l'on se trompe le plus facilement sans le voir.
@@ -118,7 +118,7 @@ Voici à quoi ressemble, pour notre exemple, un début de journal.
 
 | Règle | Pourquoi | Lignes touchées |
 |---|---|---|
-| Diviser par 100 les totaux postérieurs au 15 septembre | la plateforme est passée en centimes | 2 518 |
+| Diviser par 100 les totaux à partir du 15 septembre | la plateforme est passée en centimes | 2 518 |
 | Retirer les commandes dont l'e-mail est `test@example.com` | ce sont des essais | 60 |
 | Retirer les lignes d'export qui répètent une référence déjà vue | l'export a été relancé | 121 |
 | Garder les commandes annulées dans le « chiffre d'affaires commandé », les retirer dans le « chiffre d'affaires encaissé » | deux définitions, deux indicateurs | 181 |
@@ -129,7 +129,7 @@ Voici à quoi ressemble, pour notre exemple, un début de journal.
 
 Une dernière précaution, qui tient de l'honnêteté plus que de la technique. **Nettoyer n'est pas embellir.** On corrige ce qui est manifestement une erreur de saisie ou de format ; on **n'efface pas** une valeur parce qu'elle gêne la conclusion. Trois situations demandent de la vigilance.
 
-- **Les valeurs extrêmes.** Un montant de 9 999 € est probablement un placeholder de saisie ; une grosse commande réelle ne l'est pas. On vérifie auprès de la source avant de retirer quoi que ce soit (section 1.2).
+- **Les valeurs extrêmes.** Un montant de 9 999 \$ est probablement un placeholder de saisie ; une grosse commande réelle ne l'est pas. On vérifie auprès de la source avant de retirer quoi que ce soit (section 1.2).
 - **Les manques.** Si les clients mécontents répondent moins à l'enquête, en retirer les non-réponses rend le résultat plus flatteur que la réalité (section 1.1).
 - **Les personnes.** Fusionner deux fiches clients à tort, c'est attribuer l'historique de quelqu'un à quelqu'un d'autre ; mal anonymiser un fichier, c'est exposer des personnes (chapitre 5).
 
@@ -176,13 +176,13 @@ Tout est **simulé**, avec des graines fixes, par le script `build/donnees_a2.py
 
 
 | Fichier | D'où il vient | Ce qui cloche | Lignes | Chapitres |
-|---|---|---|---|---|
-| `crm_clients.csv` | le fichier clients, alimenté par la caisse, le site et des imports | doublons flous, lignes de test, formats de date et de téléphone mêlés, codes postaux amputés, villes écrites de six façons, texte abîmé | 7 140 | 1, 2, 3, 5, projet |
-| `site_commandes.csv`, `site_lignes.csv` | export de la plateforme web (Site, 2025) | commandes en double, de test, annulées ; montants en texte ; changement de format de date et **d'unité** | 6 259 ; 13 928 | 1, 2, 3, projet |
-| `caisse/caisse_2025-01.csv` … `-12.csv` | export mensuel de la caisse de la boutique | **dérive de schéma** : encodage, séparateur, décimale, noms de colonnes, format de date ; titres, en-têtes répétés, total, montants vides, lignes doublées | 12 fichiers | 1, 2, 3, projet |
-| `catalogue_fournisseur.csv` | catalogue d'un fournisseur | autres codes, désignations réécrites, produits en plus et en moins | 118 | 2, 3 |
+|------------------------------|----------------------|----------------------------------|-----------|------------|
+| `crm_clients.csv` | le fichier clients, alimenté par la caisse, le site et des imports | doublons flous, lignes de test, formats de date et de téléphone mêlés, codes postaux amputés, villes écrites de six façons, texte abîmé | 7 140 | 1, 2, 3, 4, 5, projet |
+| `site_commandes.csv`, `site_lignes.csv` | export de la plateforme web (Site, 2025) | commandes en double, de test, annulées ; montants en texte ; changement de format de date et **d'unité** | 6 259 ; 13 928 | 1, 2, 3, 4, 5, projet |
+| dossier `caisse/` : `caisse_2025-01.csv` … `-12.csv` | export mensuel de la caisse de la boutique | **dérive de schéma** : encodage, séparateur, décimale, noms de colonnes, format de date ; titres, en-têtes répétés, total, montants vides, lignes doublées | 12 fichiers | 1, 2, 3, 4, projet |
+| `catalogue_fournisseur.csv` | catalogue d'un fournisseur | autres codes, désignations réécrites, produits en plus et en moins | 118 | 1, 2, 3, 4 |
 | `stocks_tableur.xlsx` | tableur saisi à la main | titres, cellules fusionnées, sous-totaux, mois en colonnes, « ND », « rupture », nombres en texte | 1 feuille | 2 |
-| `profil_clients.csv` | fichier de profils (âge, revenu estimé, dépenses, satisfaction) | valeurs **manquantes** de trois natures différentes | 6 000 | 1 |
+| `profil_clients.csv` | fichier de profils (âge, revenu estimé, dépenses, satisfaction) | valeurs **manquantes** de trois natures différentes | 6 000 | 1, 4, 5 |
 | `montants_saisis.csv` | saisie de montants de lignes de commande | valeurs aberrantes : décimale décalée, signe, zéro, 9 999 | 6 000 | 1, 3 |
 | `clients.csv`, `produits.csv`, `commandes.csv`, `lignes_commande.csv` | la base propre du volume I | (copies, pour recouper) | 6 000 ; 120 ; 36 395 ; 83 905 | tous |
 
@@ -193,13 +193,13 @@ Le CRM (*customer relationship management*, la base des contacts) compte 7 140 l
 | Colonne | Contenu | Ce qu'on y trouve |
 |---|---|---|
 | `id_crm` | numéro de ligne du CRM | **pas** un identifiant de client : un client peut avoir plusieurs lignes |
-| `prenom`, `nom` | identité | majuscules, accents retirés, fautes, initiales, inversions, espaces |
+| `prenom`, `nom` | identité | majuscules, fautes, initiales, inversions, espaces |
 | `email` | adresse | absente, en majuscules, malformée |
 | `telephone` | numéro | cinq présentations |
 | `ville`, `code_postal` | adresse | variantes d'orthographe, ville en arabe, code sans son zéro initial, absent |
 | `date_naissance`, `date_inscription` | dates | quatre formats de naissance, dont des dates impossibles ; inscription en `jj/mm/aaaa` |
 | `consentement_marketing` | accord pour les messages commerciaux | sept façons de l'écrire |
-| `source_saisie` | `caisse`, `site` ou `import` | peut expliquer la façon d'écrire |
+| `source_saisie` | `caisse`, `site` ou `import` | on espère qu'elle explique la façon d'écrire ; pour les dates, ce n'est pas le cas (section 1.4.3) |
 
 ```text
 lignes : 7140 | e-mails absents : 231 (3.2%) | codes postaux absents : 424 | de moins de 5 chiffres : 199
@@ -210,7 +210,7 @@ présentations du téléphone : 5 | noms abîmés (« Ã ») : 213
 source de saisie : {'caisse': 3507, 'site': 2965, 'import': 668}
 ```
 
-Les 119 graphies de ville pour 20 villes, les cinq formats de téléphone et les sept écritures du consentement donnent une idée de ce qu'est un champ saisi par plusieurs mains. Notez le nombre de dates écrites `xx/xx/aaaa` : pour la plupart, on lit « jour/mois », mais **pas pour toutes** (certaines lignes saisies sur le site écrivent « mois/jour »), et c'est un piège que nous rencontrerons à la section 1.4.
+Les 119 graphies de ville pour 20 villes, les cinq formats de téléphone et les sept écritures du consentement donnent une idée de ce qu'est un champ saisi par plusieurs mains. Notez le nombre de dates écrites `xx/xx/aaaa` : pour la plupart, on lit « jour/mois », mais **pas pour toutes** (une partie des lignes, quelle que soit la source de saisie, écrit « mois/jour »), et c'est un piège que nous rencontrerons à la section 1.4.
 
 ### L'export du site web
 
@@ -222,14 +222,14 @@ La plateforme exporte une ligne par commande (`site_commandes.csv`) et une ligne
 | `created_at` | date et heure | `2025-03-04 14:22:05` (sans fuseau) jusqu'au 14 septembre, `2025-09-16T14:22:05Z` (en UTC) ensuite |
 | `status` | statut | `paid`, `PAID`, `Paid`, `cancelled` |
 | `customer_email`, `customer_name` | client | en majuscules, avec espaces, ou `test@example.com` |
-| `total`, `currency` | montant et devise | texte (`34,92 €`, `195.40`, `1 245,00`), **en centimes** depuis le 15 septembre ; `EUR`, `eur`, `€` |
+| `total`, `currency` | montant et devise | texte (`34,92 $`, `195.40`, `1 245,00`), **en centimes** depuis le 15 septembre ; `USD`, `usd`, `$` |
 | `promo_code`, `shipping_mode` | code promotionnel, livraison | vides pour « aucun » |
-| (lignes) `sku`, `qty`, `unit_price`, `discount_pct` | article, quantité, prix, remise | le `sku` s'écrit `P043` : le code produit de la boutique, sans le zéro de gauche |
+| (lignes) `sku`, `qty`, `unit_price`, `discount_pct` | article, quantité, prix, remise | le `sku` s'écrit `P043` pour le produit 43 de la boutique : il faut retirer le `P` et les zéros de gauche |
 
 ```text
 commandes (lignes d'export) : 6259 | références distinctes : 6138 | lignes d'articles : 13928
-statuts : {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186} | devises : {'EUR': 4987, 'eur': 643, '€': 629}
-présentations du total : {'entier': 2494, 'point': 1510, 'euro': 1476, 'virgule': 779} | promo absente : 84.2%
+statuts : {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186} | devises : {'USD': 4987, 'usd': 643, '$': 629}
+présentations du total : {'entier': 2494, 'point': 1510, 'dollar': 1476, 'virgule': 779} | promo absente : 84.2%
 ```
 
 ### Les exports de caisse : douze fichiers, trois réglages
@@ -242,7 +242,7 @@ L'export de la caisse est produit chaque mois, mais **le logiciel a changé de r
 | juillet à septembre | UTF-8 avec marque BOM | `;` | virgule | `Quantité` | `jj/mm/aa` | 8 |
 | octobre à décembre | UTF-8 avec marque BOM | `,` | point | `Qté` | `jj/mm/aaaa` | 9 (une colonne `Remise (%)` en plus) |
 
-Chaque fichier commence par trois lignes de titre, répète son en-tête toutes les soixante lignes (le « changement de page »), se termine par une ligne de total, comporte quelques montants vides et, parfois, une ligne répétée par un double passage en caisse.
+(La marque BOM, ou marque d'ordre des octets, est un signe invisible que certains logiciels placent au début d'un fichier UTF-8 ; la section 1.5 y revient.) Chaque fichier commence par trois lignes de titre, répète son en-tête toutes les soixante lignes (le « changement de page »), se termine par une ligne de total, comporte quelques montants vides et, parfois, une ligne répétée par un double passage en caisse.
 
 ```text
 réglages distincts : 3
@@ -267,7 +267,7 @@ feuille : A1:N141 | cellules fusionnées : 6 | cellules de données : 1512
 
 ### Les profils clients et les montants saisis
 
-Deux petits jeux servent aux chapitres de nettoyage proprement dit. **`profil_clients.csv`** donne, pour 6 000 clients, l'âge, le revenu annuel estimé, le nombre de commandes et la dépense de 2025, la satisfaction moyenne et le temps passé sur le site ; trois colonnes ont des **trous**, et ils n'ont pas la même origine, ce qui change tout (section 1.1). **`montants_saisis.csv`** reprend 6 000 lignes de commande de 2024 dans lesquelles ont été glissées des anomalies de saisie, que le chapitre 1 apprend à repérer (section 1.2).
+Deux petits jeux servent aux chapitres de nettoyage proprement dit. **`profil_clients.csv`** donne, pour 6 000 clients, l'âge, le revenu annuel estimé, le nombre de commandes et la dépense de 2025, la satisfaction moyenne et le temps passé sur le site ; trois colonnes ont des **trous**, et ils n'ont pas la même origine, ce qui change tout (section 1.1). **`montants_saisis.csv`** reprend 6 000 lignes de commande de 2023 et du début de 2024, dans lesquelles ont été glissées des anomalies de saisie, que le chapitre 1 apprend à repérer (section 1.2).
 
 ```text
 profils : manquants par colonne : {'revenu_annuel': 1039, 'depense_2025': 297, 'satisfaction_moy': 562}
@@ -323,7 +323,7 @@ Les copies d'écran ne sont pas toutes de la même nature, et le livre le dit ch
 
 - les **maquettes** sont dessinées avec matplotlib (comme celles de Power Query ou d'un classeur) ;
 - les **captures réelles** sont faites sur des outils libres que l'on exécute ici, avec un navigateur sans interface (par exemple un rapport HTML de Great Expectations) ;
-- les **images empruntées** à Internet ne le sont que si leur licence autorise la réutilisation ; elles sont alors créditées dans la légende et dans le fichier `figures/credits.md`. Nous n'utilisons pas de captures prises dans la documentation ou le site d'un éditeur de logiciel commercial.
+- **aucune image n'est empruntée** à Internet dans ce volume, et nous n'utilisons pas de captures prises dans la documentation ou le site d'un éditeur de logiciel commercial.
 
 ### Régénérer les données et refaire les calculs
 
@@ -337,14 +337,14 @@ make pdf                          # reconstruit le livre et le cahier en PDF
 
 ## Conventions du volume
 
-- **Monnaie, villes, canaux** : montants en **€** ; villes « Ville A » à « Ville T » ; canaux `Boutique`, `Site`, `Réseaux`.
-- **Personnes** : tous les noms sont **inventés** ; les adresses de messagerie utilisent des domaines réservés aux exemples (`exemple.org`, `courrier.test`, `mail.example`).
+- **Monnaie, villes, canaux** : montants en **\$** ; villes « Ville A » à « Ville T » ; canaux `Boutique`, `Site`, `Réseaux`.
+- **Personnes** : tous les noms sont **inventés** ; les adresses de messagerie utilisent des domaines réservés aux exemples (`example.org`, `courrier.test`, `mail.example`).
 - **Nombres** : à la française dans le texte (espace pour les milliers, virgule décimale), à l'anglaise dans les sorties de programme.
 - **Dates** : `aaaa-mm-jj` dans les programmes ; les formats `jj/mm/aaaa` ou `mm/jj/aaaa` sont ceux des fichiers reçus.
 - **Aléatoire** : toute simulation fixe sa **graine**.
 - **Encadrés** : 💡 intuition · 📐 formule · 🧪 expérience · ⚠️ piège · ✅ à retenir · 🧭 repère ou section facultative · 📒 pour s'entraîner · 📦 données.
 
-> ✅ **À retenir.** Les sources du volume sont **simulées et volontairement désordonnées** : un CRM de 7 140 lignes pour 6 000 clients, un export web qui change d'unité en septembre, douze exports de caisse sous trois réglages, un catalogue fournisseur, un tableur saisi à la main, des profils à trous et des montants à anomalies. Les fichiers `verite_*` sont des **corrigés** à n'ouvrir qu'à la fin. Les formules Excel sont vérifiées avec LibreOffice ; les captures d'écran sont des maquettes, des captures d'outils libres ou des images sous licence libre créditées.
+> ✅ **À retenir.** Les sources du volume sont **simulées et volontairement désordonnées** : un CRM de 7 140 lignes pour 6 000 clients, un export web qui change d'unité en septembre, douze exports de caisse sous trois réglages, un catalogue fournisseur, un tableur saisi à la main, des profils à trous et des montants à anomalies. Les fichiers `verite_*` sont des **corrigés** à n'ouvrir qu'à la fin. Les formules Excel sont vérifiées avec LibreOffice ; les copies d'écran sont des maquettes ou des captures d'outils libres.
 
 
 ---
@@ -354,9 +354,9 @@ make pdf                          # reconstruit le livre et le cahier en PDF
 > « Les données ne sont jamais sales en elles-mêmes : elles sont sales *pour une question donnée*. »
 
 
-La gérante vous attend avec trois dossiers sous le bras. « Dans le fichier clients, **le revenu manque pour 17 % des personnes** : je les supprime, ou je mets la moyenne à la place ? Dans l'export du site, la somme des commandes de l'année donne **plus de 25 millions d'euros**, alors que le site n'en vend pas un million. Et le logiciel de caisse m'envoie douze fichiers par an qui ne se lisent pas tous de la même façon. Peux-tu me dire ce que je peux croire ? »
+La gérante vous attend avec trois dossiers sous le bras. « Dans le fichier clients, **le revenu manque pour 17 % des personnes** : je les supprime, ou je mets la moyenne à la place ? Dans l'export du site, la somme des commandes de l'année donne **plus de 25 millions de dollars**, alors que le site n'en vend pas un million. Et le logiciel de caisse m'envoie douze fichiers par an qui ne se lisent pas tous de la même façon. Peux-tu me dire ce que je peux croire ? »
 
-Ces trois questions sont le **nettoyage des données** : transformer des fichiers tels que la vie les produit (saisis à la main, exportés par des logiciels qui changent de version, fusionnés sans précaution) en un tableau sur lequel on peut calculer sans se tromper. Les chiffres ci-dessus donnent une idée de l'enjeu : une somme **quarante fois trop grande** n'a rien de subtil, mais d'autres erreurs sont discrètes (un doublon sur quarante, un revenu absent plus souvent chez les jeunes) et faussent un résultat de quelques pour cent **sans que rien ne le signale**.
+Ces trois questions sont le **nettoyage des données** : transformer des fichiers tels que la vie les produit (saisis à la main, exportés par des logiciels qui changent de version, fusionnés sans précaution) en un tableau sur lequel on peut calculer sans se tromper. Les chiffres ci-dessus donnent une idée de l'enjeu : une somme **quarante fois trop grande** n'a rien de subtil, mais d'autres erreurs sont discrètes (une ligne sur cinquante en double, un revenu absent plus souvent chez les jeunes) et faussent un résultat de quelques pour cent **sans que rien ne le signale**.
 
 ## Pourquoi le nettoyage prend tant de temps
 
@@ -387,13 +387,14 @@ Deux sections facultatives prolongent ce parcours : **➕ 1.5 Nettoyage de texte
 Toutes les données sont **simulées** à partir de la base propre du volume I, puis salies de façon contrôlée : nous savons exactement ce qui a été abîmé, ce qui nous permet de **juger** chaque nettoyage (ce que l'on ne peut pas faire dans la vraie vie !). Les fichiers dont le nom commence par `verite_` ou se termine par `_verite` sont cette vérité : on ne s'en sert **qu'à la fin d'une étude**, pour mesurer l'erreur, comme un corrigé.
 
 | Fichier | Contenu | Lignes | Sections |
-|---|---|---|---|
+|--------------------------------|------------------------------------------|--------|------------|
 | `profil_clients.csv` | profil de 6 000 clients, avec des **trous** (`revenu_annuel`, `depense_2025`, `satisfaction_moy`) | 6 000 | 1.1, 1.6 |
-| `profil_clients_verite.csv` | les mêmes clients, **sans trou** | 6 000 | 1.1, 1.6 |
-| `montants_saisis.csv` | montants de lignes de commande de 2024, avec des **anomalies** injectées | 6 000 | 1.2 |
-| `site_commandes.csv` | export de la plateforme web (commandes du site en 2025) | 6 259 | 1.3, 1.4 |
+| `profil_clients_verite.csv` | les mêmes clients, **sans trou** | 6 000 | 1.1, 1.2, 1.6 |
+| `montants_saisis.csv` | montants de lignes de commande de 2023 et du début de 2024, avec des **anomalies** injectées | 6 000 | 1.2 |
+| `site_commandes.csv` | export de la plateforme web (commandes du site en 2025) | 6 259 | 1.3, 1.4, 1.5 |
 | `crm_clients.csv` | le fichier clients du CRM, avec **doublons** et saisies disparates | 7 140 | 1.3, 1.4, 1.5 |
-| `caisse/caisse_2025-MM.csv` | 12 exports mensuels de la caisse de la boutique | 12 678 | 1.3, 1.4 |
+| `caisse/caisse_2025-MM.csv` | 12 exports mensuels de la caisse de la boutique | 12 678 | 1.3, 1.4, 1.5 |
+| `catalogue_fournisseur.csv` | catalogue d'un fournisseur, aux désignations écrites à sa façon | 118 | 1.5 |
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.1 à 1.8 (rapport de manquants, mécanismes d'absence, détection d'aberrantes, doublons du site, changement d'unité, douze fichiers de caisse, nettoyage du CRM, imputations comparées à la vérité) et exercices 1.1 à 1.12.
 
@@ -453,7 +454,7 @@ Sur 6 000 clients, **4 277 sont complets** ; 1 723 (28,7 %) ont au moins un trou
 Toutes les cases vides ne se ressemblent pas, et toutes les valeurs « bizarres » ne sont pas des trous. Trois situations se confondent facilement.
 
 - **Une vraie absence** : on ne connaît pas la valeur (le revenu d'un client qui ne l'a pas donné).
-- **Un zéro** : on connaît la valeur, et elle vaut zéro (un client qui n'a rien acheté a dépensé 0 €, et non « une dépense inconnue »).
+- **Un zéro** : on connaît la valeur, et elle vaut zéro (un client qui n'a rien acheté a dépensé 0 \$, et non « une dépense inconnue »).
 - **Un code spécial** : un logiciel écrit `ND`, `-`, `999`, `9999` ou `-1` à la place d'un trou. Lu comme un nombre, ce code fausse tout ; lu comme du texte, il empêche le calcul.
 
 Le tableau suivant donne l'interprétation à retenir pour quelques écritures rencontrées dans les fichiers de la boutique.
@@ -466,7 +467,7 @@ Le tableau suivant donne l'interprétation à retenir pour quelques écritures r
 | `rupture` dans un stock | il n'y a plus de produit | **zéro**, pas un manquant |
 | `9999` dans un montant | valeur de remplissage du logiciel | manquant (ou erreur, section 1.2) |
 
-Le profil des clients contient justement un cas instructif. Les clients **sans commande en 2025** ont forcément dépensé 0 € : leur dépense n'est pas « inconnue », elle est **déductible**. Vérifions si le fichier le sait.
+Le profil des clients contient justement un cas instructif. Les clients **sans commande en 2025** ont forcément dépensé 0 \$ : leur dépense n'est pas « inconnue », elle est **déductible**. Vérifions si le fichier le sait.
 
 ```python
 sans_commande = profil["nb_commandes_2025"] == 0
@@ -482,7 +483,7 @@ dont dépense à 0 : 2024 | dont dépense manquante : 101
 Sur les 2 125 clients sans commande, 2 024 ont bien une dépense de 0 et **101 ont une dépense manquante** : ces 101 trous (sur 297) ne sont pas de vrais manquants, on peut les **remplir avec certitude**. Aucune imputation statistique n'égale une règle logique : avant de sortir un modèle, cherchez ce qui se **déduit**.
 
 ```python
-depense_deduite = profil["depense_2025"].where(~sans_commande, 0.0)        # 0 € pour qui n'a rien acheté
+depense_deduite = profil["depense_2025"].where(~sans_commande, 0.0)        # 0 $ pour qui n'a rien acheté
 print("dépenses encore manquantes après déduction :", int(depense_deduite.isna().sum()))
 ```
 <!--sortie-->
@@ -490,7 +491,7 @@ print("dépenses encore manquantes après déduction :", int(depense_deduite.isn
 dépenses encore manquantes après déduction : 196
 ```
 
-> ⚠️ **Piège.** Remplacer **tous** les trous par 0 est une erreur fréquente : on transforme une absence d'information en information (« ce client a dépensé 0 € »), ce qui tire les moyennes vers le bas. À l'inverse, laisser le mot `rupture` ou le code `9999` dans une colonne numérique casse la lecture. Pour chaque colonne, écrivez **ce que signifie chaque valeur spéciale** avant de la traiter.
+> ⚠️ **Piège.** Remplacer **tous** les trous par 0 est une erreur fréquente : on transforme une absence d'information en information (« ce client a dépensé 0 \$ »), ce qui tire les moyennes vers le bas. À l'inverse, laisser le mot `rupture` ou le code `9999` dans une colonne numérique casse la lecture. Pour chaque colonne, écrivez **ce que signifie chaque valeur spéciale** avant de la traiter.
 
 ### 1.1.3 Pourquoi une valeur manque : trois mécanismes
 
@@ -543,7 +544,7 @@ Réseaux     25.8
 Site        15.8
 ```
 
-Le revenu manque pour **33,7 % des moins de 30 ans** contre environ 14 % ensuite, et pour 25,8 % des clients venus des réseaux contre 16 % ailleurs : c'est un mécanisme **MAR**, qui dépend de deux variables que l'on connaît.
+Le revenu manque pour **33,7 % des moins de 30 ans** contre environ 14 % ensuite, et pour 25,8 % des clients venus des réseaux contre 16 % ailleurs : c'est le profil d'un mécanisme **MAR**, qui dépend de deux variables que l'on connaît (et la simulation a bien été construite ainsi).
 
 Reste la satisfaction. Les tests ne trouvent **aucune** dépendance à l'âge ni au canal (0,76 et 0,36) : elle ressemble à une absence au hasard. Or ce n'est pas le cas, et nous pouvons le montrer parce que nous avons, exceptionnellement, **la vérité**.
 
@@ -561,7 +562,7 @@ satisfaction_moy
 > 4,5       7.1
 ```
 
-Les clients dont la vraie satisfaction est inférieure ou égale à 2,5 laissent leur case vide **cinq fois plus souvent** (37,6 %) que les autres (autour de 8 %). Le trou dépend de la valeur qui manque : c'est un **MNAR**. Remarquez ce que cela implique : **aucun test sur les données observées ne pouvait le révéler**, puisque la dépendance passe par la valeur que l'on n'a pas.
+Les clients dont la vraie satisfaction est inférieure ou égale à 2,5 laissent leur case vide **près de cinq fois plus souvent** (37,6 %) que les autres (autour de 8 %). Le trou dépend de la valeur qui manque : c'est un **MNAR**. Remarquez ce que cela implique : **aucun test sur les données observées ne pouvait le révéler**, puisque la dépendance passe par la valeur que l'on n'a pas.
 
 ![Trois mécanismes d'absence : la dépense manque au hasard, le revenu manque selon l'âge, la satisfaction manque selon sa propre valeur.](figures/ch01-mecanismes.png)
 
@@ -585,7 +586,7 @@ part des moins de 30 ans : vérité 16.7 % | cas complets 13.4 %
 âge moyen : vérité 43.29 | cas complets 44.08
 ```
 
-On perd 28,7 % des clients, et ceux qui restent sont **plus âgés** : la part des moins de 30 ans passe de 16,7 % à 13,4 %. Cela s'explique : les jeunes manquent plus souvent (c'est le mécanisme MAR vu plus haut), donc ils sont sous-représentés parmi les cas complets. Quel est l'effet sur les indicateurs eux-mêmes ?
+On perd 28,7 % des clients, et ceux qui restent sont **plus âgés** : la part des moins de 30 ans passe de 16,7 % à 13,4 %. Cela s'explique : le revenu des jeunes manque plus souvent (c'est le mécanisme MAR vu plus haut), donc ils sont sous-représentés parmi les cas complets. Quel est l'effet sur les indicateurs eux-mêmes ?
 
 ```python
 for col in ["revenu_annuel", "depense_2025", "satisfaction_moy"]:
@@ -601,7 +602,7 @@ satisfaction_moy  vérité       3.73 | valeurs observées       3.75 | cas comp
 part de satisfactions ≤ 2,5 (%) : vérité 4.08 | observée 2.81
 ```
 
-La leçon est **nuancée** : sur les **moyennes**, l'écart reste modeste (+0,8 % pour le revenu, +0,3 % pour la dépense, +0,5 % pour la satisfaction), parce que, dans ces données, le revenu dépend peu de l'âge et que la satisfaction manquante ne représente que 9 % des clients. Mais, sur la **queue** de la distribution, l'erreur est lourde : la part de clients très mécontents est de 4,1 % en réalité et de 2,8 % dans les réponses observées, soit **près d'un tiers de moins**. La suppression donne une image **trop rose**, et personne ne le voit dans la moyenne.
+La leçon est **nuancée** : sur les **moyennes** des valeurs observées, l'écart reste modeste (+0,8 % pour le revenu, +0,3 % pour la dépense, +0,5 % pour la satisfaction), parce que, dans ces données, le revenu dépend peu de l'âge et que la satisfaction manquante ne représente que 9 % des clients. Mais, sur la **queue** de la distribution, l'erreur est lourde : la part de clients très mécontents est de 4,1 % en réalité et de 2,8 % dans les réponses observées, soit **près d'un tiers de moins**. Laisser ces clients de côté donne une image **trop rose**, et personne ne le voit dans la moyenne.
 
 > ⚠️ **Piège.** « La moyenne ne bouge presque pas, donc supprimer est sans risque » est un raisonnement faux. Une moyenne peut rester stable pendant que la composition de l'échantillon change (moins de jeunes) et que la queue de la distribution disparaît (moins de mécontents). Mesurez **ce qui vous intéresse**, pas seulement la moyenne.
 
@@ -630,16 +631,16 @@ sans_na_rm avec_na_rm
         NA   28540.66 
 ```
 
-La moyenne de 28 540,66 € est la même que celle de pandas : le chiffre ne dépend pas de l'outil, seule la **demande explicite** (`na.rm = TRUE`) diffère.
+La moyenne de 28 540,66 \$ est la même que celle de pandas : le chiffre ne dépend pas de l'outil, seule la **demande explicite** (`na.rm = TRUE`) diffère.
 
-> 🧭 **En pratique : comment décider.** Posez dans l'ordre quatre questions. (1) *Peut-on déduire la valeur ?* (un zéro logique, une autre colonne) : alors on déduit. (2) *Combien manque-t-il, et selon quel mécanisme probable ?* Moins de 5 % au hasard : supprimer est défendable ; plus, ou dépendant d'une autre variable : évitez. (3) *Que veut-on calculer ?* Une moyenne par groupe supporte les trous ; un modèle ne les supporte pas. (4) *Peut-on le dire ?* Quel que soit le choix, **écrivez-le** : « revenu manquant pour 17,3 % des clients, ignoré dans les moyennes ».
+> 🧭 **En pratique : comment décider.** Posez dans l'ordre quatre questions. (1) *Peut-on déduire la valeur ?* (un zéro logique, une autre colonne) : alors on déduit. (2) *Combien manque-t-il, et selon quel mécanisme probable ?* Moins de 5 % au hasard : supprimer est défendable ; plus, ou dépendant d'une autre variable : évitez. (3) *Que veut-on calculer ?* Une moyenne par groupe supporte les trous ; beaucoup de modèles ne les supportent pas. (4) *Peut-on le dire ?* Quel que soit le choix, **écrivez-le** : « revenu manquant pour 17,3 % des clients, ignoré dans les moyennes ».
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.1 et 1.2, exercices 1.1 à 1.3.
 
 
 ## 1.2 Valeurs aberrantes
 
-Une valeur aberrante est une valeur qui **détonne** : un montant de 10 180 € pour deux articles à 50,90 €, un client à 3 400 € de dépense annuelle dans une clientèle où la médiane est de 98 €. La réaction instinctive, « c'est une erreur, j'enlève », est précisément ce qu'il faut se garder de faire. Cette section apprend à **distinguer** les cas, à comparer des méthodes de détection, et à choisir un traitement.
+Une valeur aberrante est une valeur qui **détonne** : un montant de 10 180 \$ pour deux articles à 50,90 \$, un client à 3 400 \$ de dépense annuelle dans une clientèle où la médiane est de 98 \$. La réaction instinctive, « c'est une erreur, j'enlève », est précisément ce qu'il faut se garder de faire. Cette section apprend à **distinguer** les cas, à comparer des méthodes de détection, et à choisir un traitement.
 
 ### 1.2.1 Erreur, extrême réel ou cas rare ?
 
@@ -647,15 +648,15 @@ Trois situations très différentes produisent la même impression de « valeur 
 
 | Situation | Exemple dans la boutique | Que faire |
 |---|---|---|
-| **Erreur** | une décimale décalée : 10 180 € au lieu de 101,80 € | corriger ou écarter, **si l'on sait que c'est une erreur** |
-| **Extrême réel** | un client qui dépense 3 382 € en un an | **garder** : c'est une information vraie, souvent la plus précieuse |
+| **Erreur** | une décimale décalée : 10 180 \$ au lieu de 101,80 \$ | corriger ou écarter, **si l'on sait que c'est une erreur** |
+| **Extrême réel** | un client qui dépense 3 382 \$ en un an | **garder** : c'est une information vraie, souvent la plus précieuse |
 | **Cas rare** | un retour massif après une livraison défectueuse | garder, mais le **signaler** ; l'analyser à part |
 
 > 💡 **Intuition.** Une méthode statistique ne détecte pas des *erreurs* : elle détecte des valeurs **éloignées des autres**. Que l'éloignement vienne d'une faute de frappe ou d'un très bon client, la formule n'en sait rien. Une valeur aberrante est un **suspect**, pas un coupable : c'est la connaissance du métier qui tranche.
 
 ### 1.2.2 Trois méthodes statistiques
 
-Nous disposons de 6 000 lignes de commande de 2024 saisies à la main, dont **85 anomalies ont été injectées** (décimale décalée de ×10 ou ×100, signe inversé, zéro, valeur de remplissage 9999). Chargeons-les avec leur vérité, que nous n'utiliserons que pour **juger** les méthodes.
+Nous disposons de 6 000 lignes de commande, de janvier 2023 à février 2024, aux montants saisis à la main, dans lesquelles **85 anomalies ont été injectées** (décimale décalée de ×10 ou ×100, signe inversé, zéro, valeur de remplissage 9999). Chargeons-les avec leur vérité, que nous n'utiliserons que pour **juger** les méthodes.
 
 ```python
 saisis = pd.read_csv(os.path.join(D, "montants_saisis.csv"))
@@ -677,7 +678,7 @@ min       -153.8
 max      26070.0
 ```
 
-La médiane vaut 31,4 € et le troisième quartile 54,2 €, mais le maximum atteint 26 070 € : l'écart-type (570 €) est lui-même gonflé par les anomalies. Testons trois méthodes classiques, en mesurant pour chacune combien de lignes elle **signale**, combien sont **de vraies anomalies** (précision) et combien d'anomalies elle **retrouve** (rappel).
+La médiane vaut 31,4 \$ et le troisième quartile 54,2 \$, mais le maximum atteint 26 070 \$ : l'écart-type (570 \$) est lui-même gonflé par les anomalies. Testons trois méthodes classiques, en mesurant pour chacune combien de lignes elle **signale**, combien sont **de vraies anomalies** (précision) et combien d'anomalies elle **retrouve** (rappel).
 
 ```python
 def bilan(nom, signal):
@@ -699,8 +700,8 @@ score z robuste (MAD) > 3,5        signalées  324 | vraies  55 | précision  17
 
 Les trois méthodes se trompent, **chacune à sa façon**.
 
-- **La règle de l'écart interquartile** (une valeur est suspecte au-delà de $Q_3+1{,}5\,(Q_3-Q_1)$, soit ici 109 €) signale 412 lignes, dont **351 sont de vrais montants élevés** (deux ou trois articles, un produit cher) : précision de 14,8 %. Elle retrouve 72 % des anomalies, mais au prix d'un tri fastidieux.
-- **Le score z** (distance à la moyenne en écarts-types) ne signale que 24 lignes, **toutes de vraies anomalies**, mais ne retrouve que 28 % d'entre elles : les anomalies **gonflent l'écart-type** (570 € au lieu de 41 € sans elles) et fixent un seuil de 1 785 € que les petites erreurs n'atteignent pas. C'est l'effet de **masquage** : les erreurs cachent les erreurs.
+- **La règle de l'écart interquartile** (une valeur est suspecte au-delà de $Q_3+1{,}5\,(Q_3-Q_1)$, soit ici 109 \$, ou en deçà de $Q_1-1{,}5\,(Q_3-Q_1)$) signale 412 lignes, dont **351 sont de vrais montants élevés** (deux ou trois articles, un produit cher) : précision de 14,8 %. Elle retrouve 72 % des anomalies, mais au prix d'un tri fastidieux.
+- **Le score z** (distance à la moyenne en écarts-types) ne signale que 24 lignes, **toutes de vraies anomalies**, mais ne retrouve que 28 % d'entre elles : les anomalies **gonflent l'écart-type** (570 \$ au lieu de 41 \$ sans elles) et fixent un seuil de 1 785 \$ que les petites erreurs n'atteignent pas. C'est l'effet de **masquage** : les erreurs cachent les erreurs.
 - **Le score z robuste**, qui remplace la moyenne par la médiane et l'écart-type par la déviation absolue médiane (MAD), n'est pas gonflé par les anomalies, mais comme la distribution des montants est **très asymétrique** (beaucoup de petits montants, quelques grands, tous légitimes), il signale lui aussi des centaines de lignes valables.
 
 > 📐 **Pour qui veut la formule.** Le score z robuste vaut $0{,}6745\,(x-\text{médiane})/\text{MAD}$, où $\text{MAD}=\text{médiane}(|x_i-\text{médiane}|)$ ; le facteur 0,6745 le rend comparable au score z usuel quand la loi est normale. On le compare à un seuil de 3,5 (règle de Iglewicz et Hoaglin).
@@ -710,7 +711,7 @@ Les trois méthodes se trompent, **chacune à sa façon**.
 
 ### 1.2.3 Les règles métier : regarder la relation, pas la valeur
 
-La figure ci-dessus donne l'idée qui change tout : on ne regarde plus le montant **seul**, mais sa **relation** avec les autres colonnes. Un montant n'est pas plausible ou non en soi ; il l'est **par rapport à la quantité et au prix**. À la boutique, une ligne vaut quantité × prix unitaire, moins une remise de 0 à 20 % : le montant doit donc se situer entre 80 % et 100 % de ce produit.
+La figure ci-dessus donne l'idée qui change tout : on ne regarde plus le montant **seul**, mais sa **relation** avec les autres colonnes. Un montant n'est pas plausible ou non en soi ; il l'est **par rapport à la quantité et au prix**. À la boutique, une ligne vaut quantité × prix unitaire, moins une remise de 0 à 20 % : le montant doit donc se situer entre 80 % et 100 % de ce produit (le code tolère un demi-point de plus de chaque côté, pour les arrondis).
 
 ```python
 attendu = saisis["quantite"] * saisis["prix_unitaire"]
@@ -723,7 +724,7 @@ bilan("règle métier : 80 % à 100 % de qté × prix", suspect)
 règle métier : 80 % à 100 % de qté × prix signalées   85 | vraies  85 | précision 100.0 % | rappel 100.0 %
 ```
 
-La règle signale **85 lignes, qui sont exactement les 85 anomalies**. Aucune méthode statistique, même fine, n'a cette précision, parce que la règle utilise une **connaissance du métier** (la remise maximale) que la formule ignore. Les règles métier sont les meilleurs détecteurs d'erreurs, à condition de les connaître et de les écrire.
+La règle signale **85 lignes, qui sont exactement les 85 anomalies**. Aucune des trois méthodes statistiques n'atteint à la fois une précision et un rappel complets, parce que la règle utilise une **connaissance du métier** (la remise maximale) que la formule ignore. Les règles métier sont les meilleurs détecteurs d'erreurs, à condition de les connaître et de les écrire.
 
 | Type de règle | Exemple | Ce qu'elle détecte |
 |---|---|---|
@@ -745,7 +746,7 @@ Quatre actions sont possibles. Le choix dépend de ce que l'on **sait** de la va
 | **Plafonner** (*winsoriser*) | ramener les valeurs extrêmes à un seuil (par exemple le 99ᵉ centile) | on veut une moyenne moins sensible aux extrêmes, sans perdre de lignes |
 | **Supprimer** | retirer la ligne | on est sûr que c'est une erreur et qu'aucune correction n'est possible |
 
-Mesurons ce que chaque choix fait à un total : celui des 6 000 lignes, dont nous connaissons la vraie valeur (255 631 €).
+Mesurons ce que chaque choix fait à un total : celui des 6 000 lignes, dont nous connaissons la vraie valeur (255 631 \$).
 
 ```python
 vrai_total = saisis["montant_vrai"].sum()
@@ -754,17 +755,17 @@ options = {"laisser tel quel": saisis["montant"].sum(),
            "remplacer par qté × prix": np.where(suspect, attendu, saisis["montant"]).sum(),
            "reprendre le montant de la source": saisis["montant_vrai"].sum()}
 for nom, total in options.items():
-    print(f"{nom:34s} {total:10,.0f} €  ({(total / vrai_total - 1) * 100:+6.1f} %)".replace(",", " "))
+    print(f"{nom:34s} {total:10,.0f} $  ({(total / vrai_total - 1) * 100:+6.1f} %)".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-laisser tel quel                      447 950 €  ( +75.2 %)
-supprimer les lignes suspectes        251 897 €  (  -1.5 %)
-remplacer par qté × prix              255 711 €  (  +0.0 %)
-reprendre le montant de la source     255 631 €  (  +0.0 %)
+laisser tel quel                      447 950 $  ( +75.2 %)
+supprimer les lignes suspectes        251 897 $  (  -1.5 %)
+remplacer par qté × prix              255 711 $  (  +0.0 %)
+reprendre le montant de la source     255 631 $  (  +0.0 %)
 ```
 
-Laisser les 85 anomalies **gonfle le total de 75 %** : 85 lignes fausses sur 6 000 (1,4 %) suffisent à faire presque doubler le chiffre d'affaires. Supprimer les lignes suspectes **sous-estime** le total de 1,5 % (on retire de vraies ventes avec elles). Remplacer par quantité × prix (en supposant l'absence de remise) donne un écart de 0,03 % seulement : c'est la bonne correction **quand aucune source n'existe**, à condition de la décrire.
+Laisser les 85 anomalies **gonfle le total de 75 %** : 85 lignes fausses sur 6 000 (1,4 %) suffisent à ajouter les trois quarts du chiffre d'affaires. Supprimer les lignes suspectes **sous-estime** le total de 1,5 % (on retire de vraies ventes avec elles). Remplacer par quantité × prix (en supposant l'absence de remise) donne un écart de 0,03 % seulement : c'est la bonne correction **quand aucune source n'existe**, à condition de la décrire.
 
 Terminons par le piège le plus coûteux. Voici les dépenses annuelles de nos 6 000 clients. Que se passe-t-il si l'on retire les « aberrants » au sens du score z ?
 
@@ -773,16 +774,16 @@ depense = pd.read_csv(os.path.join(D, "profil_clients_verite.csv"))["depense_202
 gros = (depense - depense.mean()) / depense.std() > 3
 print(f"clients à plus de 3 écarts-types : {int(gros.sum())} ({gros.mean() * 100:.1f} %), ils font {depense[gros].sum() / depense.sum() * 100:.1f} % du chiffre d'affaires")
 print("moyenne :", round(depense.mean(), 1), "->", round(depense[~gros].mean(), 1), "| médiane :", round(depense.median(), 1), "->", round(depense[~gros].median(), 1))
-print("moyenne après plafonnement au 99e centile (", round(depense.quantile(0.99)), "€ ) :", round(depense.clip(upper=depense.quantile(0.99)).mean(), 1))
+print("moyenne après plafonnement au 99e centile (", round(depense.quantile(0.99)), "$ ) :", round(depense.clip(upper=depense.quantile(0.99)).mean(), 1))
 ```
 <!--sortie-->
 ```text
 clients à plus de 3 écarts-types : 126 (2.1 %), ils font 14.6 % du chiffre d'affaires
 moyenne : 220.8 -> 192.5 | médiane : 98.5 -> 91.2
-moyenne après plafonnement au 99e centile ( 1452 € ) : 217.3
+moyenne après plafonnement au 99e centile ( 1452 $ ) : 217.3
 ```
 
-Ces 126 « aberrants » sont **les meilleurs clients de la boutique** : 2,1 % des clients, 14,6 % du chiffre d'affaires. Les supprimer fait chuter la dépense moyenne de 220,8 € à 192,5 € (−13 %) et ferait croire à la gérante que ses clients dépensent moins qu'ils ne le font. Le plafonnement au 99ᵉ centile (1 452 €) garde tous les clients et ne déplace la moyenne que de 1,6 % : c'est une option raisonnable quand on veut une moyenne stable **sans nier l'existence** des gros clients.
+Ces 126 « aberrants » sont **les meilleurs clients de la boutique** : 2,1 % des clients, 14,6 % du chiffre d'affaires. Les supprimer fait chuter la dépense moyenne de 220,8 \$ à 192,5 \$ (−13 %) et ferait croire à la gérante que ses clients dépensent moins qu'ils ne le font. Le plafonnement au 99ᵉ centile (1 452 \$) garde tous les clients et ne déplace la moyenne que de 1,6 % : c'est une option raisonnable quand on veut une moyenne stable **sans nier l'existence** des gros clients.
 
 > ⚠️ **Piège.** Ne supprimez jamais une valeur **parce qu'elle est aberrante**, mais parce que vous **savez** qu'elle est fausse. Une valeur extrême vraie raconte la partie la plus intéressante de l'histoire : un gros client, une grosse commande, un incident. Si vous la retirez, écrivez-le (« 126 clients à plus de 3 écarts-types retirés, 14,6 % du CA ») et montrez le résultat avec et sans.
 
@@ -797,7 +798,7 @@ Un doublon est un même fait enregistré deux fois : une commande exportée en d
 
 Un doublon **exact** est une ligne identique, caractère pour caractère, à une autre. Un doublon **approché** (ou « flou ») désigne la même réalité écrite autrement : « Mirela Dorvane » et « MIRELA DORVANE », « Mirela » et « M. ». Pour savoir si deux lignes se ressemblent *assez*, il faut d'abord décider **ce qui identifie** un enregistrement : sa **clé**.
 
-- Une **clé technique** est un numéro attribué par le système (`id_crm`, `order_ref`). Elle est unique **par construction**… et donc inutile pour détecter un doublon : deux saisies du même client reçoivent deux numéros différents.
+- Une **clé technique** est un numéro attribué par le système (`id_crm`, `order_ref`). Elle est unique **par construction**… et donc inutile pour détecter un client saisi deux fois : deux saisies du même client reçoivent deux numéros différents.
 - Une **clé naturelle** est une propriété du monde réel qui identifie la chose : l'e-mail d'un client, le couple (ticket, produit) d'une ligne de caisse. Elle n'est unique que **si le monde le veut bien**.
 
 pandas offre `duplicated()` (qui marque les lignes répétées) et `drop_duplicates()` (qui les retire). Leurs deux arguments à connaître sont `subset` (les colonnes qui forment la clé) et `keep` (garder la première occurrence, la dernière, ou aucune). Appliquons-les au fichier clients du CRM : 7 140 lignes pour 6 000 clients.
@@ -815,7 +816,7 @@ prenom  nom            email
   Test TEST test@example.com
 ```
 
-Il y a 139 doublons exacts, et ce sont tous des **lignes de test** (« Test TEST », adresse `test@example.com`) : 140 lignes identiques qu'il faut écarter, mais qui ne sont pas des clients. Les vrais doublons du CRM sont **approchés** : les chercher avec `duplicated()` sur l'ensemble des colonnes ne trouve rien. Prenons une clé naturelle, l'e-mail, normalisée (sans espaces ni majuscules).
+Il y a 139 doublons exacts, et ce sont tous des **lignes de test** (« Test TEST », adresse `test@example.com`) : 140 lignes identiques (la première et ses 139 copies) qu'il faut écarter, mais qui ne sont pas des clients. Les vrais doublons du CRM sont **approchés** : les chercher avec `duplicated()` sur l'ensemble des colonnes ne trouve rien. Prenons une clé naturelle, l'e-mail, normalisée (sans espaces ni majuscules).
 
 ```python
 crm["email_cle"] = crm["email"].str.strip().str.lower()
@@ -846,7 +847,7 @@ marquées à tort (deux clients différents, même e-mail) : 3
 doublons réels dans le fichier (hors test) : 1000 | retrouvés par l'e-mail : 674
 ```
 
-Le bilan de cette clé : **674 vrais doublons retrouvés sur 1 000** (rappel de 67 %), **3 fausses alertes** (précision de 99,6 %). Deux enseignements. D'abord, une clé naturelle n'est jamais parfaite : ici, deux personnes différentes ont reçu la même adresse (des homonymes), et un tiers des doublons échappe à l'e-mail parce que leur e-mail est absent ou mal écrit. Ensuite, aucune clé unique ne suffit : on en **combine plusieurs** (e-mail, puis nom et date de naissance, puis téléphone) ou l'on passe à un **rapprochement approché**, objet de la section 2.5 du chapitre suivant.
+Le bilan de cette clé : **674 vrais doublons retrouvés sur 1 000** (rappel de 67 %), **3 fausses alertes** (précision de 99,6 %). Deux enseignements. D'abord, une clé naturelle n'est jamais parfaite : ici, des personnes différentes ont reçu la même adresse (des homonymes), et un tiers des doublons échappe à l'e-mail parce que leur e-mail est absent ou mal écrit. Ensuite, aucune clé unique ne suffit : on en **combine plusieurs** (e-mail, puis nom et date de naissance, puis téléphone) ou l'on passe à un **rapprochement approché**, objet de la section 2.5 du chapitre suivant.
 
 > ⚠️ **Piège.** Retirer les doublons sur **toutes** les colonnes ne retire que les copies parfaites. Retirer sur une clé **trop large** (le nom de famille seul) fusionne des personnes différentes. Dans les deux cas, on se trompe sans le voir : mesurez toujours le nombre de lignes retirées, et regardez-en un échantillon.
 
@@ -858,41 +859,41 @@ Le site de la boutique exporte ses commandes dans `site_commandes.csv`. Un expor
 site = pd.read_csv(os.path.join(D, "site_commandes.csv"), dtype=str)
 print("lignes :", len(site), "| commandes distinctes :", site["order_ref"].nunique(), "| lignes strictement identiques :", int(site.duplicated().sum()))
 av = site[site["created_at"] < "2025-09-01"].copy()
-av["total_n"] = av["total"].str.replace("€", "", regex=False).str.replace(" ", "", regex=False).str.replace(",", ".", regex=False).astype(float)
+av["total_n"] = av["total"].str.replace("$", "", regex=False).str.replace(" ", "", regex=False).str.replace(",", ".", regex=False).astype(float)
 ```
 <!--sortie-->
 ```text
 lignes : 6259 | commandes distinctes : 6138 | lignes strictement identiques : 121
 ```
 
-On compte 121 lignes de trop : toutes les lignes en double sont des **copies exactes**, faciles à retirer. Mais il y a **deux autres types de lignes qui ne doivent pas compter** dans le chiffre d'affaires : les commandes de test (adresse `test@example.com`) et les commandes annulées (statut `cancelled`, écrit aussi `paid` ou `PAID` pour les autres, en trois casses différentes, ce qu'il faudra normaliser). On enchaîne les trois filtres, en comptant à chaque étape.
+On compte 121 lignes de trop : toutes les lignes en double sont des **copies exactes**, faciles à retirer. Mais il y a **deux autres types de lignes qui ne doivent pas compter** dans le chiffre d'affaires : les commandes de test (adresse `test@example.com`) et les commandes annulées (statut `cancelled` ; les autres commandes sont payées, ce qui s'écrit `paid`, `Paid` ou `PAID` : il faut donc normaliser la casse). On enchaîne les trois filtres, en comptant à chaque étape.
 
 ```python
 a = av.drop_duplicates("order_ref")
 b = a[~a["customer_email"].str.strip().str.lower().eq("test@example.com")]
 c = b[b["status"].str.lower() != "cancelled"]
 for nom, t in [("lignes brutes", av), ("sans doublons d'export", a), ("sans commandes de test", b), ("sans commandes annulées", c)]:
-    print(f"{nom:26s} {len(t):5d} commandes {t['total_n'].sum():12,.2f} €".replace(",", " "))
+    print(f"{nom:26s} {len(t):5d} commandes {t['total_n'].sum():12,.2f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-lignes brutes               3493 commandes   358 029.54 €
-sans doublons d'export      3431 commandes   350 778.16 €
-sans commandes de test      3397 commandes   350 744.16 €
-sans commandes annulées     3295 commandes   340 260.31 €
+lignes brutes               3493 commandes   358 029.54 $
+sans doublons d'export      3431 commandes   350 778.16 $
+sans commandes de test      3397 commandes   350 744.16 $
+sans commandes annulées     3295 commandes   340 260.31 $
 ```
 
-De janvier à août, le total brut est de 358 029,54 € pour 3 493 lignes. Les doublons en gonflent le nombre de 62 (1,8 %) et le montant de 7 251,38 € (2,1 %), les commandes de test de 34 €, et les commandes annulées de 10 484 € supplémentaires (3,1 %). Au total, **le chiffre d'affaires brut surestime le vrai de 5,2 %**. Le contrôle ultime, c'est la vérité : les commandes valides sont exactement 3 295, pour 340 260,31 €, comme l'enchaînement des trois filtres.
+De janvier à août, le total brut est de 358 029,54 \$ pour 3 493 lignes. Les doublons en gonflent le nombre de 62 (1,8 %) et le montant de 7 251,38 \$ (2,1 %), les commandes de test de 34 \$, et les commandes annulées de 10 484 \$ supplémentaires (3,1 %). Au total, **le chiffre d'affaires brut surestime le vrai de 5,2 %**. Le contrôle ultime, c'est la vérité : les commandes valides sont exactement 3 295, pour 340 260,31 \$, comme l'enchaînement des trois filtres.
 
 ```python
 vs = pd.read_csv(os.path.join(D, "verite_site.csv"))
 dates = site.drop_duplicates("order_ref").set_index("order_ref")["created_at"]
 vs = vs[vs["defaut"].isna() & (vs["order_ref"].map(dates) < "2025-09-01")]
-print("vérité : ", len(vs), "commandes valides,", f"{vs['total_vrai'].sum():,.2f} €".replace(",", " "))
+print("vérité : ", len(vs), "commandes valides,", f"{vs['total_vrai'].sum():,.2f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-vérité :  3295 commandes valides, 340 260.31 €
+vérité :  3295 commandes valides, 340 260.31 $
 ```
 
 Retenez la **méthode** : trois filtres, appliqués dans un ordre explicite, chacun accompagné de son compte. C'est ce qui permet de répondre à la question « d'où vient la différence entre mon chiffre et celui du site ? ».
@@ -912,7 +913,7 @@ print("lignes dans les fichiers :", len(cais), "| lignes identiques à une préc
 lignes dans les fichiers : 12678 | lignes identiques à une précédente : 163
 ```
 
-163 lignes sont identiques à une ligne précédente du même ticket. Faut-il toutes les retirer ? Pour trancher, il faut une **référence** : la base de données de la boutique sait, elle, ce que contient chaque ticket. On rapproche chaque ligne de la caisse d'une ligne de la base, avec une clé (ticket, article, quantité, prix) complétée d'un **rang** : la première ligne « Plaid, 1, 22,56 € » d'un ticket correspond à la première de la base, la deuxième à la deuxième, et ainsi de suite. Une ligne de la caisse **sans correspondance** est une ligne en trop.
+163 lignes sont identiques à une ligne précédente du même ticket. Faut-il toutes les retirer ? Pour trancher, il faut une **référence** : la base de données de la boutique sait, elle, ce que contient chaque ticket. On rapproche chaque ligne de la caisse d'une ligne de la base, avec une clé (ticket, article, quantité, prix) complétée d'un **rang** : la première ligne « Plaid, 1, 22,56 \$ » d'un ticket correspond à la première de la base, la deuxième à la deuxième, et ainsi de suite. Une ligne de la caisse **sans correspondance** est une ligne en trop.
 
 ```python
 produits = pd.read_csv(os.path.join(D, "produits.csv"))[["id_produit", "nom_produit"]]
@@ -934,19 +935,19 @@ lignes dans la base : 12611 | lignes de la caisse sans correspondance : 67
 La base compte 12 611 lignes pour les mêmes tickets : il y a **67 lignes en trop**, et non 163. Les **96 autres lignes « identiques »** sont de vraies ventes de deux exemplaires d'un même article. Mesurons ce que serait l'erreur d'un dédoublonnage sans référence.
 
 ```python
-fr = lambda x: f"{x:,.2f} €".replace(",", " ")
+fr = lambda x: f"{x:,.2f} $".replace(",", " ")
 print("avec la référence : ", int(en_trop.sum()), "lignes retirées, montant", fr(rapproche.loc[en_trop, "montant"].sum()))
 print("sans la référence :", int(identiques.sum()), "lignes retirées, montant", fr(cais.loc[identiques, "montant"].sum()))
 ```
 <!--sortie-->
 ```text
-avec la référence :  67 lignes retirées, montant 3 126.29 €
-sans la référence : 163 lignes retirées, montant 7 576.01 €
+avec la référence :  67 lignes retirées, montant 3 126.29 $
+sans la référence : 163 lignes retirées, montant 7 576.01 $
 ```
 
-Avec la référence, on retire exactement 67 lignes (3 126,29 €). Sans elle, on en retire 163 (7 576,01 €) : **4 449,72 € de vraies ventes** auraient disparu. La réconciliation (chapitre 3) est la généralisation de cette idée : un doublon se prouve contre une **source indépendante**.
+Avec la référence, on retire exactement 67 lignes (3 126,29 \$). Sans elle, on en retire 163 (7 576,01 \$) : **4 449,72 \$ de vraies ventes** auraient disparu. La réconciliation (chapitre 3) est la généralisation de cette idée : un doublon se prouve contre une **source indépendante**.
 
-> 🧪 **Remarque.** Le fichier de caisse contient, à la dernière ligne de chaque mois, un **total**. La somme de ces douze totaux (560 973,91 €) est **exactement** le chiffre d'affaires de la base pour ces tickets : la caisse avait raison, c'est l'export qui a perdu des montants et ajouté des doublons (section 1.4.6). Un total affiché est un excellent point de contrôle à conserver.
+> 🧪 **Remarque.** Le fichier de caisse contient, à la dernière ligne de chaque mois, un **total**. La somme de ces douze totaux (560 973,91 \$) est **exactement** le chiffre d'affaires de la base pour ces tickets : la caisse avait raison, c'est l'export qui a perdu des montants et ajouté des doublons (section 1.4.6). Un total affiché est un excellent point de contrôle à conserver.
 
 ### 1.3.4 Quel enregistrement garder ?
 
@@ -959,7 +960,7 @@ Une fois les doublons identifiés, il faut en garder **un**. Quatre critères so
 | **La source la plus fiable** | on garde l'enregistrement du système de référence | une source fait autorité (le logiciel de caisse plutôt que le tableur) |
 | **La fusion** | on garde, colonne par colonne, la première valeur renseignée | chaque copie a des morceaux utiles |
 
-Regardons une paire du CRM, retrouvée par l'e-mail normalisé : les clients 3921 et 3922.
+Regardons une paire du CRM, retrouvée par l'e-mail normalisé : les fiches 3921 et 3922.
 
 ```python
 paire = reel[reel["id_crm"].isin([3921, 3922])].sort_values("id_crm")[["id_crm", "prenom", "nom", "ville", "code_postal", "date_naissance"]]
@@ -972,7 +973,7 @@ print(paire.to_string(index=False))
    3922 ARDARE BRENTIER Ville A       01601     1960-05-02
 ```
 
-Les deux lignes décrivent la même personne. La première a une faute dans la ville (« Vile A ») et pas de code postal ; la seconde a tout, mais le nom en majuscules ; les dates de naissance ne sont pas écrites de la même façon (jour/mois/année et année-mois-jour). Garder **la plus complète** et combler ses trous avec l'autre est ce qui donne le meilleur enregistrement. En pandas, `groupby(...).first()` fait exactement cela : il prend, colonne par colonne, la première valeur **non vide**.
+Les deux lignes décrivent la même personne. La première a une faute dans la ville (« Vile A ») et pas de code postal ; la seconde a tout, mais le nom en majuscules. Les dates de naissance ne sont pas écrites de la même façon : la seconde, `1960-05-02`, est sans aucun doute le 2 mai 1960, et elle révèle que la première, `05/02/1960`, a été saisie à l'américaine, le mois d'abord (la section 1.4.3 revient sur ce piège). Garder **la plus complète** et combler ses trous avec l'autre est ce qui donne le meilleur enregistrement. En pandas, `groupby(...).first()` fait exactement cela : il prend, colonne par colonne, la première valeur **non vide**.
 
 ```python
 reel["manquants"] = reel.isna().sum(axis=1)
@@ -986,7 +987,7 @@ lignes avant : 6769 | après fusion par e-mail : 6092
 codes postaux manquants avant : 408 | après : 328
 ```
 
-On passe de 6 769 lignes à 6 092 fiches, et le nombre de codes postaux manquants de 408 à 328 : la fusion a **comblé 80 trous** que chaque copie, prise seule, ne comblait pas. Les 231 lignes sans e-mail ne sont pas fusionnées (elles échappent à cette clé) : elles seront rapprochées autrement, au chapitre suivant (section 2.5).
+On passe de 6 769 lignes à 6 092 fiches, et le nombre de codes postaux manquants de 408 à 328 : **80 trous de moins**, parce que le code absent d'une copie figurait presque toujours dans une autre. Deux précautions. Trois de ces fusions réunissent deux clients différents (les trois fausses alertes ci-dessus) : avant de fusionner pour de bon, on exigerait aussi un nom ou une date de naissance semblable. Et les 231 lignes sans e-mail ne sont pas fusionnées (elles échappent à cette clé) : elles seront rapprochées autrement, au chapitre suivant (section 2.5).
 
 > ✅ **À retenir.** Un traitement de doublons comprend **quatre actes** : (1) définir la clé, (2) repérer, **en mesurant** ce qui est retrouvé et ce qui est faussement signalé, (3) choisir l'enregistrement à garder, (4) **journaliser** ce que l'on a retiré (garder une table des lignes écartées avec la raison). Un total qui change après dédoublonnage doit pouvoir s'expliquer ligne à ligne.
 
@@ -1010,15 +1011,15 @@ print("exemples de montants qui résistent :", site.loc[direct.isna(), "total"].
 <!--sortie-->
 ```text
 montants convertis directement : 4004 sur 6259
-exemples de montants qui résistent : ['34,92 €', '63,66 €', '195,40 €', '81,07 €']
+exemples de montants qui résistent : ['34,92 $', '63,66 $', '195,40 $', '81,07 $']
 ```
 
-Seuls 4 004 totaux sur 6 259 se convertissent tels quels : les autres portent un symbole « € », une virgule décimale ou un espace de milliers (« 1 245,00 »). Ils ne sont pas faux, ils sont **écrits pour des humains**. On écrit une petite fonction de conversion, et l'on **vérifie** qu'aucune valeur ne lui échappe.
+Seuls 4 004 totaux sur 6 259 se convertissent tels quels : les autres portent un symbole « \$ », une virgule décimale ou un espace de milliers (« 1 245,00 »). Ils ne sont pas faux, ils sont **écrits pour des humains**. On écrit une petite fonction de conversion, et l'on **vérifie** qu'aucune valeur ne lui échappe. Elle traite toute virgule comme une virgule décimale : c'est juste pour ce fichier, et faux pour un fichier américain, où « 1,245 » (mille deux cent quarante-cinq) deviendrait 1,245 sans aucune erreur. On regarde les valeurs avant de choisir la règle.
 
 ```python
 def nombre(texte):
-    """« 1 245,00 € » -> 1245.0 ; « 45.9 » -> 45.9"""
-    return float(texte.replace("€", "").replace(" ", "").replace(",", ".").strip())
+    """« 1 245,00 $ » -> 1245.0 ; « 45.9 » -> 45.9"""
+    return float(texte.replace("$", "").replace(" ", "").replace(",", ".").strip())
 site["total_n"] = site["total"].map(nombre)
 print(site["total_n"].describe().round(1).to_string())
 ```
@@ -1034,9 +1035,9 @@ min          1.0
 max      62883.0
 ```
 
-Aucune erreur de conversion, mais **ce résumé est suspect** : une commande médiane de 171 € tandis que le troisième quartile vaut 5 954 € et le maximum 62 883 € ? La boutique ne vend pas de commandes à 66 000 €. La conversion a réussi sur le plan technique ; il reste un défaut d'**unité**, que la section suivante traque.
+Aucune erreur de conversion, mais **ce résumé est suspect** : une commande médiane de 171 \$ tandis que le troisième quartile vaut 5 954 \$ et le maximum 62 883 \$ ? La boutique ne vend pas de commandes à 60 000 \$. La conversion a réussi sur le plan technique ; il reste un défaut d'**unité**, que la section suivante traque.
 
-> ⚠️ **Piège.** Deux erreurs de type sont particulièrement coûteuses. **Les identifiants lus comme des nombres** : le code postal `01601` devient `1601.0` (le zéro de tête disparaît, et la colonne passe en nombre décimal si elle contient des trous). **Les dates lues comme du texte** : le tri alphabétique range « 10/02/2025 » avant « 2/03/2025 ». Les identifiants se lisent en **texte**, les dates se **convertissent explicitement avec un format**.
+> ⚠️ **Piège.** Deux erreurs de type sont particulièrement coûteuses. **Les identifiants lus comme des nombres** : le code postal `01601` devient `1601.0` (le zéro de tête disparaît, et la colonne passe en nombre décimal si elle contient des trous). **Les dates lues comme du texte** : le tri alphabétique range « 10/03/2025 » avant « 2/03/2025 ». Les identifiants se lisent en **texte**, les dates se **convertissent explicitement avec un format**.
 
 ```python
 crm_defaut = pd.read_csv(os.path.join(D, "crm_clients.csv"))
@@ -1050,7 +1051,7 @@ type deviné : float64 | codes commençant par 0 lus ainsi : [5723.0, 9321.0, 57
 
 ### 1.4.2 Les unités mélangées : le changement de septembre
 
-Revenons à la médiane suspecte. Une unité qui change **au milieu** d'un fichier se détecte en regardant le chiffre **dans le temps**. Calculons, mois par mois, le montant médian d'une commande du site.
+Revenons à ce résumé suspect. Une unité qui change **au milieu** d'un fichier se détecte en regardant le chiffre **dans le temps**. Calculons, mois par mois, le montant médian d'une commande du site.
 
 ```python
 site["dt"] = pd.to_datetime(site["created_at"].str.replace("Z", "", regex=False), format="mixed")
@@ -1073,7 +1074,7 @@ print(site.groupby("mois")["total_n"].median().round(0).rename_axis(None).to_str
 2025-12    7808.0
 ```
 
-De janvier à août, la commande médiane vaut entre 74 € et 90 €. En septembre elle bondit à 1 641 €, puis oscille autour de 7 000 à 8 400 € jusqu'en décembre : un facteur de **près de cent**. Septembre est un mois « de transition », avec une médiane intermédiaire : cela signale un changement **en cours de mois**. On cherche le jour exact.
+De janvier à août, la commande médiane vaut entre 74 \$ et 90 \$. En septembre elle bondit à 1 641 \$, puis oscille autour de 7 000 à 8 400 \$ jusqu'en décembre : un facteur de **près de cent**. Septembre est un mois « de transition », avec une médiane intermédiaire : cela signale un changement **en cours de mois**. On cherche le jour exact.
 
 ```python
 quotidien = site.set_index("dt")["total_n"].resample("D").median()
@@ -1090,37 +1091,37 @@ for jour, valeur in quotidien["2025-09-12":"2025-09-17"].items():
 2025-09-17 4419
 ```
 
-La rupture est nette : **le 15 septembre**, le montant d'une commande est multiplié par cent environ. La plateforme a commencé à exporter les totaux **en centimes**, sans que personne l'annonce. Cette erreur est la plus dangereuse de toutes : aucune valeur n'est invalide, aucun contrôle de plage simple ne sonne, et la somme annuelle du site (plus de 25 millions) est fausse d'un facteur quarante.
+La rupture est nette : **le 15 septembre**, le montant d'une commande est multiplié par cent environ. La plateforme a commencé à exporter les totaux **en centimes**, sans que personne l'annonce. Ce genre d'erreur est le plus dangereux de tous : aucune valeur n'est invalide en elle-même, un contrôle du type « le montant est positif » ne sonne pas, et la somme annuelle du site (plus de 25 millions) est fausse d'un facteur quarante.
 
 ![Montant médian d'une commande du site, par mois, avant et après correction de l'unité (échelle logarithmique).](figures/ch01-unite.png)
 
-Pour corriger, on applique la division par cent **à partir de la date de rupture**, puis on vérifie. La correction est justifiée par trois indices : la rupture est datée, son rapport est de cent, et elle touche **toutes** les lignes après le 15 septembre.
+Pour corriger, on applique la division par cent **à partir de la date de rupture**, puis on vérifie. La correction est justifiée par trois indices : la rupture est datée, son rapport est de cent, et elle touche **toutes** les lignes à partir du 15 septembre.
 
 ```python
 site["total_corrige"] = np.where(site["dt"] >= "2025-09-15", site["total_n"] / 100, site["total_n"])
 verite_site = pd.read_csv(os.path.join(D, "verite_site.csv")).drop_duplicates("order_ref")
 verifie = site.merge(verite_site[verite_site["defaut"] != "test"], on="order_ref")
-print("lignes comparées à la vérité :", len(verifie), "| écart maximal :", round((verifie["total_corrige"] - verifie["total_vrai"]).abs().max(), 2), "€")
+print("lignes comparées à la vérité :", len(verifie), "| écart maximal :", round((verifie["total_corrige"] - verifie["total_vrai"]).abs().max(), 2), "$")
 ```
 <!--sortie-->
 ```text
-lignes comparées à la vérité : 6199 | écart maximal : 0.0 €
+lignes comparées à la vérité : 6199 | écart maximal : 0.0 $
 ```
 
-Sur les 6 199 commandes comparables, l'écart maximal est de **0,00 €** : la correction retrouve exactement les montants d'origine. Reprenons maintenant le chiffre d'affaires du site, en appliquant dans l'ordre les corrections vues depuis 1.3 : doublons, tests, annulées, unité.
+Sur les 6 199 lignes comparables (toutes, sauf les commandes de test), l'écart maximal est de **0,00 \$** : la correction retrouve exactement les montants d'origine. Reprenons maintenant le chiffre d'affaires du site, en appliquant dans l'ordre les corrections vues depuis 1.3 : doublons, tests, annulées, unité.
 
 ```python
 propre = site.drop_duplicates("order_ref")
 propre = propre[~propre["customer_email"].str.strip().str.lower().eq("test@example.com") & (propre["status"].str.lower() != "cancelled")]
 vraie = verite_site[verite_site["defaut"].isna()]
-print("chiffre d'affaires propre :", f"{propre['total_corrige'].sum():,.2f}".replace(",", " "), "€ sur", len(propre), "commandes | vérité :", f"{vraie['total_vrai'].sum():,.2f}".replace(",", " "), "€ sur", len(vraie))
+print("chiffre d'affaires propre :", f"{propre['total_corrige'].sum():,.2f}".replace(",", " "), "$ sur", len(propre), "commandes | vérité :", f"{vraie['total_vrai'].sum():,.2f}".replace(",", " "), "$ sur", len(vraie))
 ```
 <!--sortie-->
 ```text
-chiffre d'affaires propre : 600 164.13 € sur 5897 commandes | vérité : 600 164.13 € sur 5897
+chiffre d'affaires propre : 600 164.13 $ sur 5897 commandes | vérité : 600 164.13 $ sur 5897
 ```
 
-Après les quatre corrections, le chiffre d'affaires du site est de **600 164,13 € sur 5 897 commandes**, **identique** à la vérité, alors que la somme brute valait plus de 25 millions : un facteur quarante.
+Après les quatre corrections, le chiffre d'affaires du site est de **600 164,13 \$ sur 5 897 commandes**, **identique** à la vérité, alors que la somme brute valait plus de 25 millions : un facteur quarante.
 
 
 > ✅ **À retenir.** Pour détecter un changement d'unité ou de format : (1) **regardez la distribution dans le temps** (médiane par mois ou par jour) ; (2) cherchez une **rupture datée** et un **rapport simple** (100, 1 000, 1,2 pour une TVA) ; (3) corrigez **à partir de la date**, jamais « là où la valeur est grande » ; (4) **vérifiez** par une source indépendante. Et prévenez l'équipe qui exploite la plateforme : l'erreur se reproduira.
@@ -1145,7 +1146,7 @@ dates avec des « / » : 4534 sur 7000
 jour/mois certain (1er champ > 12) : 2083 | mois/jour certain (2e champ > 12) : 634 | ambiguës : 1829
 ```
 
-Sur 4 534 dates avec des « / », 2 083 sont **certainement** écrites jour/mois (le premier nombre dépasse 12), 634 **certainement** mois/jour (le deuxième dépasse 12), et **1 829 sont ambiguës**. Une partie de la saisie du CRM a donc été faite à l'américaine, et rien dans le fichier ne l'annonce. Peut-on s'aider d'une autre colonne ? Regardons si la source de saisie (caisse, site, import) explique le format, **en utilisant la vérité** pour savoir quelles lignes sont vraiment américaines.
+Sur 4 534 dates avec des « / », 2 083 sont **certainement** écrites jour/mois (le premier nombre dépasse 12), 634 **certainement** mois/jour (le deuxième dépasse 12), et **1 829 sont ambiguës**. (Les trois comptes dépassent le total de 12 : la date impossible « 15/13/1990 », présente 12 fois, figure dans les deux premiers.) Une partie de la saisie du CRM a donc été faite à l'américaine, et rien dans le fichier ne l'annonce. Peut-on s'aider d'une autre colonne ? Regardons si la source de saisie (caisse, site, import) explique le format, **en utilisant la vérité** pour savoir quelles lignes sont vraiment américaines.
 
 ```python
 americaine = crm["defauts"].fillna("").str.contains("americain")
@@ -1166,7 +1167,7 @@ La part de dates à l'américaine est la même (environ 15 %) quelle que soit la
 
 > 💡 **Intuition.** Une date ambiguë n'est pas un défaut de la donnée, c'est un défaut de **l'information** : le format n'a pas été transmis. Il se règle à la source (demander au service qui a saisi, imposer le format ISO `AAAA-MM-JJ` dans les exports), pas par un algorithme. L'algorithme ne peut que **mesurer** le risque : combien de lignes sont indécidables ?
 
-Un choix défendable consiste à lire en jour/mois (hypothèse majoritaire : plus des trois quarts des dates certaines le sont), à **basculer** en mois/jour quand le jour est impossible, et à **signaler** le risque pour les dates ambiguës.
+Un choix défendable consiste à lire en jour/mois (hypothèse majoritaire : plus des trois quarts des dates certaines le sont), à **basculer** en mois/jour quand le mois serait impossible, et à **signaler** le risque pour les dates ambiguës.
 
 ```python
 def lire_naissance(s):
@@ -1261,7 +1262,7 @@ Parmi les 7 000 lignes, 4 839 expriment un consentement ; **2 161 sont vides**. 
 
 ### 1.4.5 Les règles de cohérence entre colonnes
 
-Une valeur peut être correcte **seule** et absurde **avec une autre** : une date d'inscription antérieure à la naissance, un code postal de quatre chiffres, une adresse électronique sans arobase. Ces **règles de cohérence** s'écrivent comme de petites expressions logiques ; on compte les lignes en infraction.
+Une valeur peut être correcte **seule** et absurde **avec une autre**, comme une date d'inscription antérieure à la naissance. D'autres règles portent sur la forme d'une seule valeur : un code postal de quatre chiffres, une adresse électronique sans arobase. Ces **règles de cohérence** s'écrivent comme de petites expressions logiques ; on compte les lignes en infraction.
 
 ```python
 ins = pd.to_datetime(crm["date_inscription"], format="%d/%m/%Y")
@@ -1316,7 +1317,7 @@ for mois in ("01", "07", "10"):
    | "T31901","01/10/2025","10:05","Jardinière design","Jardin","3","51.40","0","15
 ```
 
-Les trois mois ont **trois formats** : encodage `cp1252` puis UTF-8, séparateur `;` puis `,`, virgule puis point décimal, « Qté » puis « Quantité », date `01/07/25` à deux chiffres pour l'année, une colonne « Remise (%) » ajoutée, des champs entre guillemets. On ne lit pas douze fichiers avec douze scripts : on écrit **une fonction de lecture qui détecte** le format, en trois petites étapes. La première **ouvre** le fichier en essayant UTF-8 puis l'ancien encodage Windows.
+Les trois mois ont **trois formats** : encodage `cp1252` puis UTF-8 (un encodage est le code qui transforme des octets en caractères, voir 1.5.5), séparateur `;` puis `,`, virgule puis point décimal, « Qté », puis « Quantité », puis de nouveau « Qté », date `01/07/25` à deux chiffres pour l'année, une colonne « Remise (%) » ajoutée, des champs entre guillemets. On ne lit pas douze fichiers avec douze scripts : on écrit **une fonction de lecture qui détecte** le format, en trois petites étapes. La première **ouvre** le fichier en essayant UTF-8 puis l'ancien encodage Windows.
 
 ```python
 def ouvrir(fichier):
@@ -1387,16 +1388,16 @@ lue = rapproche["montant"].sum()
 vides_retrouves = rapproche.loc[rapproche["montant"].isna() & ~en_trop, "montant_base"].sum()
 doubles = rapproche.loc[en_trop, "montant"].sum()
 affiche = sum(lire_caisse(f)[1] for f in fichiers)
-print(f"somme lue {lue:,.2f} − lignes en double {doubles:,.2f} + montants vides retrouvés dans la base {vides_retrouves:,.2f} = {lue - doubles + vides_retrouves:,.2f} €".replace(",", " "))
-print("total affiché par la caisse (somme des douze fichiers) :", f"{affiche:,.2f} €".replace(",", " "))
+print(f"somme lue {lue:,.2f} − lignes en double {doubles:,.2f} + montants vides retrouvés dans la base {vides_retrouves:,.2f} = {lue - doubles + vides_retrouves:,.2f} $".replace(",", " "))
+print("total affiché par la caisse (somme des douze fichiers) :", f"{affiche:,.2f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-somme lue 547 896.42 − lignes en double 3 126.29 + montants vides retrouvés dans la base 16 203.78 = 560 973.91 €
-total affiché par la caisse (somme des douze fichiers) : 560 973.91 €
+somme lue 547 896.42 − lignes en double 3 126.29 + montants vides retrouvés dans la base 16 203.78 = 560 973.91 $
+total affiché par la caisse (somme des douze fichiers) : 560 973.91 $
 ```
 
-L'écart global (13 077,49 €) s'explique **au centime près** : les montants vides en retranchent 16 203,78 €, les lignes en double en ajoutent 3 126,29 €. C'est la forme la plus satisfaisante du contrôle : non pas « ça a l'air bon », mais « l'écart est expliqué, ligne à ligne ».
+L'écart global (13 077,49 \$) s'explique **au centime près** : les montants vides en retranchent 16 203,78 \$, les lignes en double en ajoutent 3 126,29 \$. C'est la forme la plus satisfaisante du contrôle : non pas « ça a l'air bon », mais « l'écart est expliqué, ligne à ligne ».
 
 > ✅ **À retenir.** Une lecture robuste d'un fichier qui évolue suit quatre principes : **détecter** (encodage, séparateur, en-tête) plutôt que supposer ; **tout lire en texte** puis convertir explicitement ; **uniformiser** les noms de colonnes dans une table de correspondance ; **contrôler** chaque fichier à l'aide d'un point fixe (le total affiché) et expliquer les écarts. Et gardez le **fichier d'origine** intact.
 
@@ -1407,7 +1408,7 @@ L'écart global (13 077,49 €) s'explique **au centime près** : les montants v
 
 > 🧭 **Section complémentaire.** Elle prolonge la section 1.4 par les défauts propres au **texte** : espaces, casse, accents, caractères invisibles, encodage, et l'arabe qui s'invite dans une colonne de villes. Le reste du chapitre ne la suppose pas.
 
-Un tableau de nombres se nettoie avec des comparaisons ; un tableau de **texte** se nettoie avec des conventions, parce que deux chaînes qui paraissent identiques à l'écran peuvent être différentes pour l'ordinateur. Cette section en donne les quelques règles qui évitent 90 % des mauvaises surprises.
+Un tableau de nombres se nettoie avec des comparaisons ; un tableau de **texte** se nettoie avec des conventions, parce que deux chaînes qui paraissent identiques à l'écran peuvent être différentes pour l'ordinateur. Cette section en donne les quelques règles qui évitent la plupart des mauvaises surprises.
 
 ### 1.5.1 Espaces, casse et accents : comparer sans se tromper
 
@@ -1427,7 +1428,7 @@ correspondance exacte : 34
 [' Pochette compact ', 'PLANCHE COMPACT', 'COUSSIN MAT', 'Diffu. design']
 ```
 
-Sur 118 désignations, seules 34 correspondent exactement à un nom de la boutique. Les exemples montrent pourquoi : des espaces superflus (`'  Pochette compact '`), des majuscules (`'PLANCHE COMPACT'`), des abréviations (`'Diffu. design'`). Les deux premiers défauts se corrigent par **normalisation** ; le troisième exige un rapprochement approché (section 2.5).
+Sur 118 désignations, seules 34 correspondent exactement à un nom de la boutique. Les exemples montrent pourquoi : des espaces superflus (`' Pochette compact '`), des majuscules (`'PLANCHE COMPACT'`), des abréviations (`'Diffu. design'`). Les deux premiers défauts se corrigent par **normalisation** ; le troisième exige un rapprochement approché (section 2.5).
 
 On construit une **clé de comparaison** : on retire les espaces aux extrémités, on réduit les espaces multiples, on passe en minuscules et on supprime les accents. Cette clé ne remplace pas le texte d'origine (on garde l'original pour l'affichage) : elle sert uniquement à **comparer**.
 
@@ -1443,7 +1444,7 @@ print("après strip et minuscules :", int(cat["designation"].str.strip().str.low
 après strip et minuscules : 74 | après clé complète (accents et espaces) : 78
 ```
 
-On passe de 34 à 74 correspondances en retirant espaces et majuscules, puis à 78 en supprimant les accents (`Étagère` devient `etagere`). Les 40 désignations restantes sont des abréviations, des mots dans un autre ordre ou des produits absents de la boutique : un problème de rapprochement, non de normalisation.
+On passe de 34 à 74 correspondances en retirant espaces et majuscules, puis à 78 en supprimant les accents (`Étagère` devient `etagere`). Les 40 désignations restantes sont des abréviations, des mots dans un autre ordre ou dans une autre langue, ou des produits absents de la boutique : un problème de rapprochement, non de normalisation.
 
 > ⚠️ **Piège.** Supprimer les accents est **une opération destructrice** : `cote` et `côté`, `ou` et `où`, deviennent identiques. Faites-le pour **comparer**, jamais pour **stocker**. Même précaution pour la casse : `str.title()` transforme « d'Alembert » en « D'Alembert » et « McDonald » en « Mcdonald ». Normalisez dans une colonne clé, gardez l'original à côté.
 
@@ -1505,7 +1506,7 @@ print(v1 == v2, "|", repr(v2), "| avec \\s dans une expression régulière :", r
 False | 'Ville\xa0A' | avec \s dans une expression régulière : True
 ```
 
-Dans une **expression régulière**, `\s` désigne toute espace (y compris l'insécable) : `re.sub(r"\s+", " ", texte)` est donc un bon réflexe de nettoyage. Les expressions régulières sont l'outil naturel de tout ce qui a une **forme** : téléphone, code postal, adresse électronique, référence produit. Voici les motifs les plus utiles.
+Dans une **expression régulière**, `\s` désigne toute espace (y compris l'insécable) : `re.sub(r"\s+", " ", texte)` est donc un bon réflexe de nettoyage. Il ne retire pas les caractères de largeur nulle, qui ne sont pas des espaces : on les supprime nommément, par exemple avec `texte.replace("\u200b", "")`. Les expressions régulières sont l'outil naturel de tout ce qui a une **forme** : téléphone, code postal, adresse électronique, référence produit. Voici les motifs les plus utiles.
 
 | Besoin | Motif | Exemple |
 |---|---|---|
@@ -1534,7 +1535,7 @@ parenthèses              1408
 espaces                  1327
 ```
 
-Cinq formes, à peu près également réparties. La normalisation retient les **chiffres** et traite à part le préfixe international (dont on remplace l'indicatif par le zéro initial, dans la convention locale). On accepte le résultat s'il a la forme attendue (dix chiffres commençant par 0), sinon on **rejette** : une valeur invalide vaut mieux qu'une valeur inventée.
+Cinq formes, à peu près également réparties. Dans ce pays fictif, un numéro local a dix chiffres et commence par 0, et l'indicatif est `+99`. La normalisation retient les **chiffres** et traite à part le préfixe international (dont on remplace l'indicatif par le zéro initial, dans la convention locale). On accepte le résultat s'il a la forme attendue (dix chiffres commençant par 0), sinon on **rejette** : une valeur invalide vaut mieux qu'une valeur inventée.
 
 ```python
 def telephone_propre(s):
@@ -1543,11 +1544,11 @@ def telephone_propre(s):
         chiffres = "0" + chiffres[2:]
     return chiffres if re.fullmatch(r"0\d{9}", chiffres) else None
 crm["tel"] = crm["telephone"].map(telephone_propre)
-print("numéros invalides :", int(crm["tel"].isna().sum()), "| formes distinctes après nettoyage :", int(crm["tel"].str.len().nunique()))
+print("numéros invalides :", int(crm["tel"].isna().sum()), "| longueurs distinctes après nettoyage :", int(crm["tel"].str.len().nunique()))
 ```
 <!--sortie-->
 ```text
-numéros invalides : 0 | formes distinctes après nettoyage : 1
+numéros invalides : 0 | longueurs distinctes après nettoyage : 1
 ```
 
 Les 7 140 numéros se ramènent à une forme unique. Reste à **vérifier** que la normalisation n'invente rien : si deux lignes décrivent le même client, elles doivent avoir **le même numéro normalisé**.
@@ -1568,7 +1569,7 @@ clients dont les lignes ont plusieurs numéros normalisés différents : 0 sur 6
 
 ### 1.5.4 Dates et heures : fuseaux et heure d'été
 
-Une heure sans fuseau est ambiguë. L'export du site écrit les dates de deux façons : `2025-03-04 14:22:05` jusqu'au 14 septembre (heure sans indication) et `2025-09-15T14:22:05Z` à partir du 15 (le `Z` signifie « heure UTC », l'heure du méridien de référence). Si ce `Z` était vrai, les commandes du jour se répartiraient autrement : une boutique située à une heure ou deux de UTC verrait ses heures de commande **décalées d'autant**. Regardons.
+Une heure sans fuseau est ambiguë. L'export du site écrit les dates de deux façons : `2025-03-04 14:22:05` jusqu'au 14 septembre (heure sans indication) et `2025-09-15T14:22:05Z` à partir du 15 (le `Z` signifie « heure UTC », l'heure du méridien de référence). Si les heures étaient locales et étaient réellement passées en UTC ce jour-là, les commandes se répartiraient autrement dans la journée : une boutique située à une heure ou deux de UTC verrait ses heures de commande **décalées d'autant**. Regardons.
 
 ```python
 site = pd.read_csv(os.path.join(D, "site_commandes.csv"), dtype=str)
@@ -1584,9 +1585,9 @@ sans indication  3741  15.45
 avec Z           2518  15.37
 ```
 
-L'heure moyenne d'une commande est de 15,45 avant le 15 septembre et de 15,37 après : **aucun décalage** d'une ou deux heures. Le `Z` n'a donc **pas** accompagné un changement réel de fuseau : soit la plateforme étiquette « UTC » des heures locales (le plus probable), soit les clients ont brusquement changé d'habitude. On ne tranche pas par un calcul : on **pose la question** à l'équipe qui gère la plateforme. Retenez le raisonnement : **comparer une distribution avant et après un changement de format** est un bon test de cohérence.
+L'heure moyenne d'une commande est de 15,45 avant le 15 septembre et de 15,37 après (en heures décimales, donc au milieu de l'après-midi) : **aucun décalage** d'une ou deux heures. Le `Z` n'a donc **pas** accompagné un changement réel de fuseau : soit la plateforme étiquette « UTC » des heures locales, soit les heures d'avant étaient déjà en UTC sans que personne le dise. On ne tranche pas par un calcul : on **pose la question** à l'équipe qui gère la plateforme. Retenez le raisonnement : **comparer une distribution avant et après un changement de format** est un bon test de cohérence.
 
-Le passage à l'heure d'été ajoute une difficulté. Quand l'horloge avance (au printemps), une heure locale **n'existe pas** ; quand elle recule (en automne), une heure locale existe **deux fois**. Le même texte `02:30` désigne alors deux instants différents, ce que seul le décalage par rapport à UTC distingue.
+Le passage à l'heure d'été ajoute une difficulté. Quand l'horloge avance (au printemps), une heure locale **n'existe pas** ; quand elle recule (en automne), une heure locale existe **deux fois**. Le même texte `02:30` désigne alors deux instants différents, ce que seul le décalage par rapport à UTC distingue. Voici l'exemple du 26 octobre 2025 en Europe centrale.
 
 ```python
 avant = pd.Timestamp("2025-10-26 02:30:00+02:00").tz_convert("UTC")
@@ -1602,7 +1603,7 @@ print("02:30 locale, première fois :", avant, "| deuxième fois :", apres, "| �
 
 ### 1.5.5 Encodage : cp1252, UTF-8 et la marque d'ordre des octets
 
-Un fichier texte n'est qu'une suite d'octets ; l'**encodage** dit comment les transformer en caractères. Les deux que vous rencontrerez : **cp1252** (ancien encodage de Windows pour l'Europe occidentale) et **UTF-8** (le standard actuel, qui sait tout écrire, de l'accent au caractère arabe). Un fichier UTF-8 peut commencer par trois octets invisibles, la **marque d'ordre des octets** (*BOM*), ajoutée par certains logiciels. Les douze fichiers de caisse en fournissent une démonstration.
+Un fichier texte n'est qu'une suite d'octets ; l'**encodage** dit comment les transformer en caractères. Les deux que vous rencontrerez : **cp1252** (ancien encodage de Windows pour l'anglais et les langues d'Europe occidentale) et **UTF-8** (le standard actuel, qui sait tout écrire, de l'accent au caractère arabe). Un fichier UTF-8 peut commencer par trois octets invisibles, la **marque d'ordre des octets** (*BOM*), ajoutée par certains logiciels. Les douze fichiers de caisse en fournissent une démonstration.
 
 ```python
 janvier = open(os.path.join(D, "caisse", "caisse_2025-01.csv"), "rb").read()
@@ -1621,9 +1622,9 @@ juillet lu en cp1252 : 'ï»¿Export caisse - Boutique'
 janvier lu en UTF-8 : 'utf-8' codec can't decode byte 0xe9 in position 33: invalid continuation byte
 ```
 
-Le fichier de juillet commence par les trois octets `ef bb bf` du BOM : lu comme du cp1252, ils s'affichent `ï»¿` devant le premier mot (c'est ce « ï»¿ » que l'on voit parfois en tête d'une colonne mal lue). Le fichier de janvier, lui, n'est **pas** de l'UTF-8 : le `é` est codé par un seul octet (`0xe9`), ce qui est interdit en UTF-8, d'où l'erreur. La règle de lecture est celle de la fonction écrite en 1.4.6 : **essayer UTF-8 d'abord** (qui échoue bruyamment sur un fichier qui n'en est pas), puis cp1252 ; avec `utf-8-sig`, le BOM est avalé.
+Le fichier de juillet commence par les trois octets `ef bb bf` du BOM : lu comme du cp1252, ils s'affichent `ï»¿` devant le premier mot (c'est ce « ï»¿ » que l'on voit parfois en tête d'une colonne mal lue). Le fichier de janvier, lui, n'est **pas** de l'UTF-8 : le `é` est codé par un seul octet (`0xe9`). En UTF-8, cet octet annonce un caractère de trois octets, et les lettres qui suivent ne conviennent pas : d'où l'erreur. La règle de lecture est celle de la fonction écrite en 1.4.6 : **essayer UTF-8 d'abord** (qui échoue bruyamment sur un fichier qui n'en est pas), puis cp1252 ; avec `utf-8-sig`, le BOM est avalé.
 
-> ⚠️ **Piège.** Lire un fichier cp1252 en UTF-8 plante (bruyant, donc tant mieux) ; lire un fichier UTF-8 en cp1252 ne plante **jamais** et produit du mojibake (silencieux, donc dangereux). Quand vous voyez `Ã©` dans vos données, c'est un UTF-8 lu en cp1252 : relisez le fichier avec le bon encodage plutôt que de réparer le texte après coup.
+> ⚠️ **Piège.** Lire un fichier cp1252 en UTF-8 plante au premier accent (bruyant, donc tant mieux) ; lire un fichier UTF-8 en cp1252 ne plante **presque jamais** et produit du mojibake (silencieux, donc dangereux). Quand vous voyez `Ã©` dans vos données, c'est un UTF-8 lu en cp1252 : relisez le fichier avec le bon encodage plutôt que de réparer le texte après coup.
 
 ### 1.5.6 Données multilingues : l'arabe dans une colonne de villes
 
@@ -1652,9 +1653,9 @@ print("caractères avant :", len(vocalise), "| après :", len(simple), "| résul
 caractères avant : 11 | après : 7 | résultat : المدينة
 ```
 
-**Une normalisation qui détruit.** Ici, le piège est subtil : la lettre qui distingue les villes (`أ`, alef avec hamza) a des variantes proches (`ا`, `إ`, `آ`) que beaucoup de recettes de normalisation **fusionnent**. Appliquée à `المدينة أ`, une telle recette donnerait `المدينة ا` : la ville A et d'éventuelles autres lettres se confondraient, ce qui casserait notre table de correspondance. Notre fonction `ville_propre` (section 1.4.4) s'appuie sur la lettre **exacte**, et la **table de correspondance** garde la trace de chaque substitution.
+**Une normalisation qui détruit.** Ici, le piège est subtil : la lettre qui distingue les villes (`أ`, alef avec hamza) a des variantes proches (`ا`, `إ`, `آ`) que beaucoup de recettes de normalisation **fusionnent**. Appliquée à `المدينة أ`, une telle recette donnerait `المدينة ا` : la ville A ne serait plus reconnue, et des villes distinguées par deux de ces lettres se confondraient, ce qui casserait notre table de correspondance. Notre fonction `ville_propre` (section 1.4.4) s'appuie sur la lettre **exacte**, et la **table de correspondance** garde la trace de chaque substitution.
 
-> 🧪 **Remarque.** Il n'existe pas de recette universelle pour le texte multilingue. Trois habitudes simples : **conserver l'original** et ajouter une colonne normalisée ; **ne normaliser que ce que l'on sait** (retirer les voyelles brèves est sûr, fusionner des lettres ne l'est pas) ; **faire valider** par un lecteur de la langue les correspondances qui comptent. Un français tiré de l'arabe, ou l'inverse, ne se « transcrit » pas par une simple substitution de caractères.
+> 🧪 **Remarque.** Il n'existe pas de recette universelle pour le texte multilingue. Trois habitudes simples : **conserver l'original** et ajouter une colonne normalisée ; **ne normaliser que ce que l'on sait** (retirer les voyelles brèves est sûr pour comparer des noms de villes, fusionner des lettres ne l'est pas) ; **faire valider** par un lecteur de la langue les correspondances qui comptent. Passer un nom de l'arabe à l'alphabet latin, ou l'inverse, n'est pas une simple substitution de caractères.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 1 : application 1.7, exercice 1.10.
 
@@ -1675,7 +1676,7 @@ Une imputation est une **prédiction** de la valeur manquante à partir de ce qu
 | **la dispersion** | un intervalle de confiance, un écart-type, une part de cas extrêmes | remplacer par la moyenne : les valeurs imputées sont toutes **identiques** |
 | **les liaisons entre variables** | un modèle, une corrélation, un tableau croisé | remplacer par la moyenne : le lien est **atténué** |
 
-Quatre méthodes simples couvrent l'essentiel. La **moyenne** (ou la **médiane**, moins sensible aux extrêmes) remplace par une valeur centrale unique. La **moyenne par groupe** remplace par la moyenne d'un groupe proche (âge et canal). La **régression** prédit la valeur par un modèle linéaire des autres colonnes. Les **k plus proches voisins** (en anglais *k-nearest neighbours*) prennent la moyenne des dix clients les plus semblables, d'après leurs autres colonnes. On les écrit en une fonction.
+Quelques méthodes simples couvrent l'essentiel. La **moyenne** (ou la **médiane**, moins sensible aux extrêmes) remplace par une valeur centrale unique. La **moyenne par groupe** remplace par la moyenne d'un groupe proche (âge et canal). La **régression** prédit la valeur par un modèle linéaire des autres colonnes. Les **k plus proches voisins** (en anglais *k-nearest neighbours*) prennent la moyenne des dix clients les plus semblables, d'après leurs autres colonnes. On les écrit en une fonction.
 
 ```python
 from sklearn.linear_model import LinearRegression
@@ -1694,7 +1695,7 @@ def imputations(col):
     return res
 ```
 
-Pour **juger** chaque méthode, on compare les valeurs imputées aux vraies valeurs : l'erreur typique (racine de l'erreur quadratique moyenne, sur les seules cases imputées), le **biais** de la moyenne obtenue après imputation, et l'écart-type du tableau complété. La dernière ligne rappelle la **suppression** des lignes incomplètes (on garde les valeurs observées, on ignore le reste).
+Pour **juger** chaque méthode, on compare les valeurs imputées aux vraies valeurs : l'erreur typique (racine de l'erreur quadratique moyenne, sur les seules cases imputées), le **biais** de la moyenne obtenue après imputation, et l'écart-type de la colonne complétée. La dernière ligne rappelle la **suppression** des valeurs manquantes (on garde les valeurs observées, on ignore le reste).
 
 ```python
 def tableau(col):
@@ -1726,7 +1727,7 @@ vérité : moyenne 28321.77, écart-type 11212.22
 suppression des manquants             NaN         218.89    11219.76
 ```
 
-Trois enseignements. **Premier : la moyenne est bien retrouvée par les méthodes qui tiennent compte de l'âge et du canal** (biais d'environ −20 à −24 €, contre +219 € pour la moyenne simple et pour la suppression). Les premières corrigent le mécanisme MAR, les secondes **l'ignorent**. **Deuxième : l'erreur individuelle reste énorme** (environ 10 000 € sur une valeur moyenne de 28 000 €), parce que l'âge, le canal et le comportement d'achat disent peu de chose sur le revenu : aucune méthode ne retrouve la valeur d'un client, elles ne font que respecter la moyenne d'un groupe. **Troisième : la moyenne simple écrase la dispersion** : l'écart-type tombe à 10 202 € au lieu de 11 212 € (−9 %), parce que 1 039 clients reçoivent exactement la même valeur.
+Trois enseignements. **Premier : la moyenne est bien retrouvée par les méthodes qui tiennent compte de l'âge et du canal** (biais d'environ −20 à −24 \$, contre +219 \$ pour la moyenne simple et pour la suppression). Les premières corrigent le mécanisme MAR, les secondes **l'ignorent**. **Deuxième : l'erreur individuelle reste énorme** (environ 10 000 \$ sur une valeur moyenne de 28 000 \$), parce que l'âge, le canal et le comportement d'achat disent peu de chose sur le revenu : aucune méthode ne retrouve la valeur d'un client, elles ne font que respecter la moyenne d'un groupe. **Troisième : l'imputation écrase la dispersion**. Avec la moyenne simple, l'écart-type tombe à 10 202 \$ au lieu de 11 212 \$ (−9 %), parce que 1 039 clients reçoivent exactement la même valeur ; les autres méthodes ne font guère mieux ici (de 10 228 à 10 433 \$), car chacune remplit avec une valeur du milieu d'un groupe, jamais avec un extrême.
 
 ![Distribution du revenu : la vérité, puis après imputation par la moyenne (un pic artificiel) et par la régression (une distribution plus étroite).](figures/ch01-imputation.png)
 
@@ -1752,7 +1753,7 @@ vérité : moyenne 220.79, écart-type 317.98
 suppression des manquants             NaN           0.68      319.54
 ```
 
-Le contraste avec le revenu est frappant. Les méthodes qui exploitent le nombre de commandes **divisent l'erreur par près de trois** (107 € pour la régression, 119 € pour les voisins, contre 287 € pour la moyenne) et conservent l'écart-type (317 € et 316 €, contre 318 € en vérité). Quand une autre colonne **sait** quelque chose, l'imputation par modèle est précieuse ; quand aucune ne sait rien, elle n'apporte presque rien. Une imputation ne crée jamais d'information : elle **redistribue** celle qui existe.
+Le contraste avec le revenu est frappant. Les méthodes qui exploitent le nombre de commandes **divisent l'erreur par près de trois** (107 \$ pour la régression, 119 \$ pour les voisins, contre 287 \$ pour la moyenne) et conservent l'écart-type (317 \$ et 316 \$, contre 318 \$ en vérité). Quand une autre colonne **sait** quelque chose, l'imputation par modèle est précieuse ; quand aucune ne sait rien, elle n'apporte presque rien. Une imputation ne crée jamais d'information : elle **redistribue** celle qui existe.
 
 Regardons enfin ce que l'imputation fait aux **liaisons** : la corrélation entre dépense et nombre de commandes vaut 0,923 en vérité.
 
@@ -1859,7 +1860,7 @@ print("moyenne combinée :", round(estim.mean(), 1), "| erreur type totale :", r
 moyenne combinée : 28303.9 | erreur type totale : 159.3 (intra 145.4 , inter 63.4 )
 ```
 
-Comparons à ce qu'aurait donné l'imputation par la moyenne : le calcul naïf trouve une **erreur type de 131,7 €**, soit 17 % **de moins** que les 159,3 € de l'imputation multiple. Le calcul naïf **se croit plus précis qu'il ne l'est**. L'estimation combinée (28 304 €) est aussi plus proche de la vérité (28 322 €) que la suppression des lignes (28 541 €). L'imputation multiple est la méthode de référence quand on a besoin d'intervalles honnêtes ; elle est plus lourde, et rarement nécessaire pour une simple moyenne par groupe.
+Comparons à ce qu'aurait donné l'imputation par la moyenne, et aux valeurs observées seules.
 
 ```python
 complet = profil["revenu_annuel"].fillna(profil["revenu_annuel"].mean())
@@ -1869,6 +1870,8 @@ print("erreur type après imputation par la moyenne :", round(complet.std() / np
 ```text
 erreur type après imputation par la moyenne : 131.7 | avec les seules valeurs observées : 159.3
 ```
+
+Après imputation par la moyenne, le calcul naïf trouve une **erreur type de 131,7 \$**, soit 17 % **de moins** que les 159,3 \$ de l'imputation multiple. Le calcul naïf **se croit plus précis qu'il ne l'est**. L'imputation multiple, elle, n'est pas plus précise que les valeurs observées seules (159,3 \$ aussi) : les autres colonnes disent peu de chose du revenu, il n'y avait donc pas de précision à gagner. Ce qu'elle gagne, c'est une estimation mieux placée : 28 304 \$, plus proche de la vérité (28 322 \$) que les 28 541 \$ obtenus en supprimant les lignes. L'imputation multiple est la méthode de référence quand on a besoin d'intervalles honnêtes ; elle est plus lourde, et rarement nécessaire pour une simple moyenne par groupe.
 
 ### 1.6.6 L'indicateur de manquant et la décision finale
 
@@ -1904,7 +1907,7 @@ Voici le tableau de décision que l'on peut retenir pour la préparation d'une c
 Vous savez maintenant :
 
 - **repérer** les valeurs manquantes par colonne **et par combinaison**, distinguer une vraie absence d'un zéro logique ou d'un code spécial (`ND`, `9999`, `rupture`), **déduire** ce qui peut l'être (101 dépenses sur 297), et comprendre les trois mécanismes d'absence (**MCAR, MAR, MNAR**) en sachant que seul le premier se teste et que le dernier ne se voit pas dans les données observées ;
-- **mesurer ce que coûte une suppression** : 28,7 % de clients perdus, des jeunes sous-représentés (16,7 % → 13,4 %), une part de clients très mécontents qui passe de 4,1 % à 2,8 % alors que la moyenne ne bouge presque pas ;
+- **mesurer ce que coûte une suppression** : 28,7 % de clients perdus, des jeunes sous-représentés (16,7 % → 13,4 %), et, si l'on ignore les réponses absentes, une part de clients très mécontents qui passe de 4,1 % à 2,8 % alors que la moyenne ne bouge presque pas ;
 - **séparer** l'erreur, l'extrême réel et le cas rare ; comparer les méthodes statistiques (écart interquartile, score z, score z robuste) **aux règles métier**, et ne jamais supprimer une valeur parce qu'elle est extrême (126 clients à plus de trois écarts-types font 14,6 % du chiffre d'affaires) ;
 - **définir une clé** pour détecter les doublons, exacts ou approchés, mesurer ce qu'une clé retrouve et ce qu'elle signale à tort, **choisir l'enregistrement à garder** (le plus récent, le plus complet, le plus fiable, la fusion) et **journaliser** ce qu'on retire ;
 - **détecter** un changement d'unité par la distribution dans le temps (les centimes du 15 septembre), une date ambiguë (jour/mois contre mois/jour), une catégorie écrite de six façons, une règle de cohérence enfreinte, et **lire une série de fichiers dont le format change** avec une fonction qui détecte au lieu de supposer ;
@@ -1914,20 +1917,21 @@ Vous savez maintenant :
 Le chapitre a mis des chiffres sur des défauts que l'on sous-estime d'ordinaire :
 
 | Défaut | Ce que nous avons mesuré |
-|---|---|
+|------------------------------|----------------------------------------------------|
 | Valeurs manquantes | 17,3 % de revenus manquants ; 1 723 clients (28,7 %) avec au moins un trou |
-| Suppression des lignes incomplètes | moins de 30 ans : 16,7 % → 13,4 % ; clients très mécontents : 4,08 % → 2,81 % |
+| Suppression des lignes incomplètes | moins de 30 ans : 16,7 % → 13,4 % |
+| Réponses absentes ignorées | clients très mécontents : 4,08 % → 2,81 % |
 | Valeurs aberrantes | 85 lignes fausses sur 6 000 (1,4 %) gonflent le total de **75 %** |
 | Détection par la statistique | écart interquartile : précision 14,8 % ; score z : rappel 28,2 % ; règle métier : 100 % et 100 % |
-| Doublons du site, tests, annulées | chiffre d'affaires de janvier à août surestimé de 5,2 % (358 030 € contre 340 260 €) |
-| Doublons de caisse | 67 lignes en trop ; sans référence on en retirerait 163 et 4 450 € de vraies ventes |
+| Doublons du site, tests, annulées | chiffre d'affaires de janvier à août surestimé de 5,2 % (358 030 \$ contre 340 260 \$) |
+| Doublons de caisse | 67 lignes en trop ; sans référence on en retirerait 163, dont 4 450 \$ de vraies ventes |
 | Doublons approchés du CRM | l'e-mail normalisé en retrouve 674 sur 1 000, avec 3 fausses alertes |
-| Changement d'unité (centimes) | somme brute du site : 25,0 M€ ; chiffre d'affaires propre : 600 164 € (identique à la vérité) |
+| Changement d'unité (centimes) | somme brute du site : 25,0 M\$ ; chiffre d'affaires propre : 600 164 \$ (identique à la vérité) |
 | Dates ambiguës | 398 dates de naissance faussement lues, sans le moindre message d'erreur |
 | Catégories | 119 écritures de la ville pour 20 villes réelles |
-| Douze fichiers de caisse | écart de 13 077 € entre la somme lue et le total affiché, expliqué au centime près |
-| Imputation d'une variable peu prévisible (revenu) | erreur individuelle d'environ 10 000 € quelle que soit la méthode ; écart-type écrasé de 9 % par la moyenne |
-| Imputation d'une variable prévisible (dépense) | erreur de 107 € par régression contre 287 € par la moyenne |
+| Douze fichiers de caisse | écart de 13 077 \$ entre la somme lue et le total affiché, expliqué au centime près |
+| Imputation d'une variable peu prévisible (revenu) | erreur individuelle de 10 000 à 11 000 \$ quelle que soit la méthode ; écart-type écrasé de 9 % par la moyenne |
+| Imputation d'une variable prévisible (dépense) | erreur de 107 \$ par régression contre 287 \$ par la moyenne |
 | Imputation d'un MNAR (satisfaction) | 2,55 % de clients très mécontents après imputation, contre 4,08 % en vérité : pire que de ne rien faire |
 
 Le fil conducteur du chapitre tient en une phrase : **un nettoyage est une suite de décisions que l'on mesure, que l'on écrit et que l'on vérifie contre une source indépendante**. Compter avant et après, garder le brut intact, écrire des fonctions plutôt que des clics, et préférer la règle métier à la formule : ces habitudes rendent un nettoyage défendable, c'est-à-dire refaisable et discutable.
@@ -1948,7 +1952,7 @@ Un matin, la gérante de la boutique vous apporte une demande qui a l'air simple
 
 Vous ouvrez les fichiers. Les douze exports de la caisse n'ont pas tous les mêmes colonnes ni le même codage ; l'export du site exprime ses montants en texte, avec un symbole monétaire, et, à partir de la mi-septembre, **en centimes** ; aucun des deux ne contient le coût d'achat des produits, qui est dans une autre table, ni de numéro de produit utilisable pour la caisse. Tout est là pour répondre à la gérante, mais **rien n'est prêt** : avant l'analyse, il faut **transformer** (créer des variables), **fusionner** (relier des tables), **empiler** (mettre des fichiers bout à bout) et **agréger** (changer le niveau de détail).
 
-Ce chapitre vous apprend ces quatre gestes, et surtout **comment s'assurer qu'on ne s'est pas trompé**. Car chacun de ces gestes peut faire perdre des lignes, en inventer, ou fausser un total **sans qu'aucune erreur ne s'affiche**. Une jointure qui double les lignes donne un chiffre d'affaires deux fois trop grand ; un fichier lu avec la mauvaise décimale divise les montants par cent ; une agrégation faite au mauvais niveau compte deux fois la même commande. La méthode qui traverse tout le chapitre tient en une phrase : **à chaque étape, comparer les effectifs et les totaux avant et après, et expliquer chaque écart**.
+Ce chapitre vous apprend ces quatre gestes, et surtout **comment s'assurer qu'on ne s'est pas trompé**. Car chacun de ces gestes peut faire perdre des lignes, en inventer, ou fausser un total **sans qu'aucune erreur ne s'affiche**. Une jointure qui double les lignes donne un chiffre d'affaires deux fois trop grand ; un fichier lu avec la mauvaise décimale multiplie les montants par cent ; une agrégation faite au mauvais niveau compte deux fois la même commande. La méthode qui traverse tout le chapitre tient en une phrase : **à chaque étape, comparer les effectifs et les totaux avant et après, et expliquer chaque écart**.
 
 > 💡 **Intuition.** Préparer des données, c'est comme **monter un meuble** à partir de plusieurs cartons : chaque pièce est correcte, mais l'ensemble n'est utilisable qu'une fois les pièces assemblées dans le bon ordre. Et, comme pour un meuble, il vaut mieux **vérifier à chaque vissage** que la pièce est bien droite plutôt que de s'en apercevoir à la fin, quand l'étagère penche.
 
@@ -1967,7 +1971,7 @@ Un cinquième geste, le **pivot** (passer d'un tableau « large » à un tableau
 
 ## Le chemin de ce chapitre
 
-Le parcours essentiel suit les trois premiers gestes, dans l'ordre où la gérante en a besoin.
+Le parcours essentiel suit ces gestes, dans l'ordre où la gérante en a besoin.
 
 - **2.1 Création et dérivation de variables** : calculer une marge, extraire des morceaux de date, fabriquer des classes et des indicateurs, mesurer un délai entre deux commandes, normaliser du texte pour en faire une clé ; et repérer les pièges (division par zéro, valeurs manquantes qui se propagent, fuite d'information).
 - **2.2 Fusion et jointure de jeux de données** : comprendre les types de jointure et la **cardinalité**, contrôler les effectifs avant et après, empiler les douze fichiers de la caisse, lire l'export du site, **harmoniser** les deux sources en une table de ventes unique, et chercher ce qui manque.
@@ -1981,7 +1985,7 @@ Les fichiers de ce chapitre sont **simulés** : ils ont été fabriqués à part
 
 | Fichier | Contenu | Particularités |
 |---|---|---|
-| `caisse/caisse_2025-01.csv` … `caisse_2025-12.csv` | ventes du canal **Boutique** en 2025, un fichier par mois | le format change trois fois dans l'année (codage, séparateur, décimale, noms de colonnes, format des dates) ; lignes de titre, en-têtes répétés, ligne de total, montants vides, lignes doublées |
+| `caisse/caisse_2025-01.csv` … `caisse_2025-12.csv` | ventes du canal **Boutique** en 2025, un fichier par mois | trois formats se succèdent dans l'année (codage, séparateur, décimale, noms de colonnes, format des dates) ; lignes de titre, en-têtes répétés, ligne de total, montants vides, lignes doublées |
 | `site_commandes.csv`, `site_lignes.csv` | commandes du canal **Site** en 2025 (en-têtes puis lignes) | montants en texte, statuts écrits de plusieurs façons, doublons d'export, commandes de test, commandes annulées, changement de format et d'unité à la mi-septembre |
 | `catalogue_fournisseur.csv` | catalogue d'un fournisseur : code, désignation, prix d'achat | désignations réécrites ; certains produits manquent ; d'autres n'existent pas à la boutique |
 | `crm_clients.csv` | le fichier clients du CRM | plusieurs lignes pour un même client, noms et e-mails mal écrits |
@@ -2003,11 +2007,11 @@ Les tables que l'on reçoit contiennent rarement **les colonnes dont on a besoin
 Calculer « la marge d'une ligne de vente » paraît mécanique. Pourtant, avant d'écrire la première formule, **quatre décisions** sont déjà prises, et elles changent le chiffre :
 
 1. **Quelle définition ?** La marge est-elle calculée avant ou après remise ? Sur le prix toutes taxes comprises, ou hors taxe ? Avec le coût d'achat seul, ou avec les frais de transport ?
-2. **Quelle unité ?** Des euros, un pourcentage du prix de vente (le **taux de marge**) ou du coût d'achat (le **taux de marque**) ? Les trois se confondent souvent à l'oral, et ne valent pas la même chose (volume I, section 1.5.4).
+2. **Quelle unité ?** Des dollars, un pourcentage du prix de vente (le **taux de marque**) ou du coût d'achat (le **taux de marge**) ? Les trois se confondent souvent à l'oral, et ne valent pas la même chose (volume I, section 1.5.4).
 3. **Quelle date de référence ?** Le coût d'achat d'aujourd'hui, ou celui de la date de la vente ?
-4. **Que faire des cas limites ?** Une vente à zéro euro, un produit sans coût d'achat, un retour.
+4. **Que faire des cas limites ?** Une vente à zéro dollar, un produit sans coût d'achat, un retour.
 
-Chacune de ces décisions est un **choix de métier**, pas de technique. C'est pourquoi on **écrit** la définition de chaque variable créée (nous y reviendrons en 2.1.7), et pourquoi deux analystes qui calculent « la marge » sans s'être parlé obtiennent deux chiffres. Par convention, dans ce chapitre : la **marge brute** d'une ligne est son **chiffre d'affaires hors taxe** moins sa **quantité multipliée par le coût d'achat** ; la **TVA** est fixée à 20 % **pour l'illustration**, et le **taux de marge** est la marge divisée par le chiffre d'affaires hors taxe.
+Chacune de ces décisions est un **choix de métier**, pas de technique. C'est pourquoi on **écrit** la définition de chaque variable créée (nous y reviendrons en 2.1.7), et pourquoi deux analystes qui calculent « la marge » sans s'être parlé obtiennent deux chiffres. Par convention, dans ce chapitre : la **marge brute** d'une ligne est son **chiffre d'affaires hors taxe** moins sa **quantité multipliée par le coût d'achat** ; la **TVA** est fixée à 20 % **pour l'illustration**, et le **taux de marque** est la marge divisée par le chiffre d'affaires hors taxe (dans le langage courant, on l'appelle souvent, à tort, « taux de marge »).
 
 > 💡 **Intuition.** Une variable dérivée est une **phrase** qu'on a figée dans une colonne. Si la phrase est ambiguë (« la marge »), la colonne l'est aussi, et personne ne s'en apercevra avant qu'un chiffre ne soit contesté en réunion.
 
@@ -2021,47 +2025,45 @@ prod = pd.read_csv("donnees/produits.csv")
 x = lig.merge(prod[["id_produit", "nom_produit", "categorie", "cout_achat"]], on="id_produit", validate="m:1")
 x["ca_ht"] = x["montant"] / 1.20
 x["marge_ht"] = x["ca_ht"] - x["quantite"] * x["cout_achat"]
-x["taux_marge"] = x["marge_ht"] / x["ca_ht"]
-cols = ["id_ligne", "nom_produit", "quantite", "montant", "marge_ht", "taux_marge"]
+x["taux_marque"] = x["marge_ht"] / x["ca_ht"]
+cols = ["id_ligne", "nom_produit", "quantite", "montant", "marge_ht", "taux_marque"]
 print(x[cols].head(4).round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
- id_ligne           nom_produit  quantite  montant  marge_ht  taux_marge
-        1       Étagère compact         1     33.9    13.040       0.462
-        2 Set de table rustique         1     49.9    18.523       0.445
-        3       Bougie nordique         1     28.9    11.203       0.465
-        4       Miroir rustique         2     51.8    18.627       0.432
+ id_ligne           nom_produit  quantite  montant  marge_ht  taux_marque
+        1       Étagère compact         1     33.9    13.040        0.462
+        2 Set de table rustique         1     49.9    18.523        0.445
+        3       Bougie nordique         1     28.9    11.203        0.465
+        4       Miroir rustique         2     51.8    18.627        0.432
 ```
-<!--sortie-->
 
-Vérifions la première ligne **à la main**, comme on le ferait avant de faire confiance à une colonne. Un article payé 33,90 € toutes taxes comprises vaut 33,90 / 1,20 = 28,25 € hors taxe ; son coût d'achat est de 15,21 € ; la marge est donc 28,25 − 15,21 = 13,04 €, soit 46,2 % du chiffre d'affaires hors taxe. Le code a donné la même valeur : on peut généraliser.
+Vérifions la première ligne **à la main**, comme on le ferait avant de faire confiance à une colonne. Un article payé 33,90 \$ toutes taxes comprises vaut 33,90 / 1,20 = 28,25 \$ hors taxe ; son coût d'achat est de 15,21 \$ ; la marge est donc 28,25 − 15,21 = 13,04 \$, soit 46,2 % du chiffre d'affaires hors taxe. Le code a donné la même valeur : on peut généraliser.
 
 
 Le contrôle essentiel d'une jointure est visible dans ce que **le code vérifie lui-même** : `validate="m:1"` demande à pandas de s'arrêter si un produit apparaissait deux fois dans la table des produits, ce qui multiplierait les lignes. Ici la jointure est sans histoire : on part de 83 905 lignes et l'on en retrouve 83 905. Passons à ce que la gérante demande vraiment, une vue par catégorie.
 
 ```python
-par_cat = x.groupby("categorie").agg(ca_ht=("ca_ht", "sum"), marge=("marge_ht", "sum"), taux_moyen_des_lignes=("taux_marge", "mean"))
-par_cat["taux_marge"] = par_cat["marge"] / par_cat["ca_ht"]
+par_cat = x.groupby("categorie").agg(ca_ht=("ca_ht", "sum"), marge=("marge_ht", "sum"), taux_moyen_des_lignes=("taux_marque", "mean"))
+par_cat["taux_marque"] = par_cat["marge"] / par_cat["ca_ht"]
 print(par_cat.round(3).to_string())
 ```
 <!--sortie-->
 ```text
-                 ca_ht       marge  taux_moyen_des_lignes  taux_marge
-categorie                                                            
-Bien-être   270031.033   91815.643                  0.344       0.340
-Cuisine     549163.400  199010.450                  0.359       0.362
-Décoration  593853.075  230078.385                  0.374       0.387
-Jardin      808649.508  299547.988                  0.375       0.370
-Maison      690389.717  254326.397                  0.373       0.368
-Papeterie   132211.000   47060.550                  0.364       0.356
+                 ca_ht       marge  taux_moyen_des_lignes  taux_marque
+categorie                                                             
+Bien-être   270031.033   91815.643                  0.344        0.340
+Cuisine     549163.400  199010.450                  0.359        0.362
+Décoration  593853.075  230078.385                  0.374        0.387
+Jardin      808649.508  299547.988                  0.375        0.370
+Maison      690389.717  254326.397                  0.373        0.368
+Papeterie   132211.000   47060.550                  0.364        0.356
 ```
-<!--sortie-->
 
 
-Deux colonnes se ressemblent mais ne disent pas la même chose. Le **taux de marge** d'un groupe est le rapport des **sommes** (la marge totale divisée par le chiffre d'affaires hors taxe total) ; la **moyenne des taux** des lignes donne à une ligne de 5 € le même poids qu'une ligne de 150 €. Pour la décoration, la première vaut 38,7 % et la seconde 37,4 %. **Un ratio d'agrégat se calcule toujours à partir des sommes**, jamais en faisant la moyenne de ratios ; c'est la même règle que pour le panier moyen du volume I. Sur l'ensemble des ventes, le taux de marge brute est de 36,9 %, avec des écarts d'une catégorie à l'autre : de 34,0 % pour le bien-être à 38,7 % pour la décoration.
+Deux colonnes se ressemblent mais ne disent pas la même chose. Le **taux de marque** d'un groupe est le rapport des **sommes** (la marge totale divisée par le chiffre d'affaires hors taxe total) ; la **moyenne des taux** des lignes donne à une ligne de 5 \$ le même poids qu'une ligne de 150 \$. Pour la décoration, la première vaut 38,7 % et la seconde 37,4 %. **Un ratio d'agrégat se calcule toujours à partir des sommes**, jamais en faisant la moyenne de ratios ; c'est la même règle que pour le panier moyen du volume I. Sur l'ensemble des ventes, le taux de marque est de 36,9 %, avec des écarts d'une catégorie à l'autre : de 34,0 % pour le bien-être à 38,7 % pour la décoration.
 
-> ⚠️ **Piège : la remise grignote la marge.** Une remise de 20 % ne coûte pas 20 % **de marge**, mais 20 % **du prix**, c'est-à-dire une part bien plus grande de la marge. Sur nos données, le taux de marge tombe de 38,2 % pour les lignes sans remise à 22,7 % pour celles qui bénéficient de 20 % de remise. Une variable `marge` calculée **avant** remise aurait caché cette érosion.
+> ⚠️ **Piège : la remise grignote la marge.** Une remise de 20 % ne coûte pas 20 % **de marge**, mais 20 % **du prix**, c'est-à-dire une part bien plus grande de la marge. Sur nos données, le taux de marque tombe de 38,2 % pour les lignes sans remise à 22,7 % pour celles qui bénéficient de 20 % de remise. Une variable `marge` calculée **avant** remise aurait caché cette érosion.
 
 
 ### 2.1.3 Les dates : en extraire des morceaux
@@ -2085,7 +2087,6 @@ print(cmd[cols].head(4).to_string(index=False))
            3    2023-01-01   2023          1           52             7      True
            4    2023-01-01   2023          1           52             7      True
 ```
-<!--sortie-->
 
 Regardez la première ligne du tableau ci-dessus : le 1er janvier 2023 est rangé dans la **semaine 52**, alors que l'année civile affiche 2023 (c'est la semaine 52 de l'année ISO 2022). Deux conventions méritent d'être **écrites** : `dayofweek` numérote les jours de 0 (lundi) à 6 (dimanche), d'où le `+ 1` pour obtenir 1 à 7 ; et la **semaine ISO** commence le lundi, la semaine 1 étant celle qui contient le premier jeudi de l'année. Cette dernière règle crée un piège redoutable : **les derniers jours de décembre peuvent appartenir à la semaine 1 de l'année suivante**. Le 29 décembre 2025 est un lundi ; il est dans la semaine 1 de l'année **2026**.
 
@@ -2097,10 +2098,9 @@ print(jour.year, jour.isocalendar().year, jour.isocalendar().week)
 ```text
 2025 2026 1
 ```
-<!--sortie-->
 
 
-Sur nos 36 395 commandes, 254 ont une année ISO différente de leur année civile. Un tableau « chiffre d'affaires par année et par semaine » construit avec `semaine_iso` et `annee` mettrait donc les derniers jours de décembre dans la semaine 1 de **l'année précédente** si l'on n'y prend garde. **Règle** : quand on parle de semaines, on garde **l'année ISO avec la semaine ISO** (`isocalendar().year`), jamais l'année civile.
+Sur nos 36 395 commandes, 254 ont une année ISO différente de leur année civile. Un tableau « chiffre d'affaires par année et par semaine » construit avec `semaine_iso` et `annee` rangerait donc, si l'on n'y prend garde, le 29 décembre 2025 dans la « semaine 1 de 2025 », avec les ventes du début de janvier, douze mois plus tôt. **Règle** : quand on parle de semaines, on garde **l'année ISO avec la semaine ISO** (`isocalendar().year`), jamais l'année civile.
 
 Les morceaux de date servent ensuite à regrouper. Voici le chiffre d'affaires par jour de la semaine : il suffit de relier les lignes à leur date, puis de regrouper.
 
@@ -2120,10 +2120,9 @@ jour_semaine
 6    722969.0
 7    344146.0
 ```
-<!--sortie-->
 
 
-Le samedi (jour 6) est le jour le plus fort (723 k€ sur trois ans) et le dimanche (jour 7) le plus faible (344 k€) : un rapport de 2,1 entre les deux. Ce motif de semaine, invisible dans la colonne de dates, apparaît dès que l'on a dérivé le jour.
+Le samedi (jour 6) est le jour le plus fort (723 k\$ sur trois ans) et le dimanche (jour 7) le plus faible (344 k\$) : un rapport de 2,1 entre les deux. Ce motif de semaine, invisible dans la colonne de dates, apparaît dès que l'on a dérivé le jour.
 
 On obtient les mêmes morceaux de date en **SQL**, ce qui est utile quand les données restent dans une base. Voici le comptage des commandes par jour de la semaine avec **DuckDB**, un moteur SQL qui lit directement les fichiers CSV et qui parle un dialecte très proche de PostgreSQL ; on vérifie ensuite qu'il donne le même résultat que pandas.
 
@@ -2138,7 +2137,6 @@ print("même résultat que pandas :", (n_sql.values == n_pd.values).all())
 ```text
 même résultat que pandas : True
 ```
-<!--sortie-->
 
 ### 2.1.4 Les classes : découper une variable continue
 
@@ -2168,10 +2166,9 @@ decile
 2       22.0  36.0
 3       36.0  50.0
 ```
-<!--sortie-->
 
 
-Le paramètre `right=False` mérite attention : il rend chaque classe **fermée à gauche et ouverte à droite** (`[50 ; 100[`). Sans lui, un panier de **exactement** 100 € irait dans la classe « 50 à 100 » ; avec lui, dans « 100 à 200 ». Les deux conventions sont défendables ; l'important est **d'en choisir une et de l'écrire**, sinon deux tableaux du même fichier ne tombent pas d'accord pour quelques lignes. Les classes obtenues donnent 10 874 paniers de moins de 50 € et 3 815 de 200 € et plus, soit 10 % des commandes. Quant aux déciles, le premier décile s'arrête à 22 € et le cinquième à 80 € : la médiane des paniers.
+Le paramètre `right=False` mérite attention : il rend chaque classe **fermée à gauche et ouverte à droite** (`[50 ; 100[`). Sans lui, un panier de **exactement** 100 \$ irait dans la classe « 50 à 100 » ; avec lui, dans « 100 à 200 ». Les deux conventions sont défendables ; l'important est **d'en choisir une et de l'écrire**, sinon deux tableaux du même fichier ne tombent pas d'accord pour quelques lignes. Les classes obtenues donnent 10 874 paniers de moins de 50 \$ et 3 815 de 200 \$ et plus, soit 10 % des commandes. Quant aux déciles, le premier décile s'arrête à 22 \$ et le cinquième à 80 \$ : la médiane des paniers.
 
 L'équivalent en SQL s'écrit avec `CASE`, qui évalue les conditions **dans l'ordre** et s'arrête à la première vraie. On vérifie que les deux méthodes classent les paniers de la même façon.
 
@@ -2185,13 +2182,12 @@ print("CASE = cut :", (n_case.reindex(vc.index.astype(str)).values == vc.values)
 ```text
 CASE = cut : True
 ```
-<!--sortie-->
 
-> 🧭 **En pratique : choisir les bornes.** Partez de l'usage : si les classes servent à une décision (« remise à partir de 200 € »), les bornes viennent du métier. Si elles servent à comparer des groupes de taille comparable, prenez des quantiles. Dans les deux cas, **gardez la variable continue d'origine** à côté de la classe : on peut toujours reclasser, on ne peut pas « déclasser ».
+> 🧭 **En pratique : choisir les bornes.** Partez de l'usage : si les classes servent à une décision (« remise à partir de 200 \$ »), les bornes viennent du métier. Si elles servent à comparer des groupes de taille comparable, prenez des quantiles. Dans les deux cas, **gardez la variable continue d'origine** à côté de la classe : on peut toujours reclasser, on ne peut pas « déclasser ».
 
 ### 2.1.5 Indicateurs, rangs et variables retardées
 
-Un **indicateur** (ou variable binaire) vaut vrai ou faux : « la commande a eu lieu un week-end », « le panier dépasse 200 € », « la ligne a bénéficié d'une remise ». C'est la variable dérivée la plus simple, et l'une des plus utiles, parce qu'une moyenne d'indicateur **est une proportion** : la moyenne de `week_end` est la part des commandes passées le week-end.
+Un **indicateur** (ou variable binaire) vaut vrai ou faux : « la commande a eu lieu un week-end », « le panier dépasse 200 \$ », « la ligne a bénéficié d'une remise ». C'est la variable dérivée la plus simple, et l'une des plus utiles, parce qu'une moyenne d'indicateur **est une proportion** : la moyenne de `week_end` est la part des commandes passées le week-end.
 
 Les variables les plus délicates sont celles qui **regardent une autre ligne** : « le délai depuis la commande précédente du même client », « le rang de la commande dans la vie du client ». Elles demandent deux gestes : **trier** (le « précédent » n'a de sens que dans un ordre) et **regrouper** (le précédent d'une commande est une commande **du même client**). En pandas, `groupby` puis `shift` décale chaque groupe d'une ligne ; `cumcount` numérote les lignes d'un groupe.
 
@@ -2217,18 +2213,17 @@ print(un[["id_commande", "date", "panier", "rang_commande", "delai_jours", "dorm
        35090 2025-12-09   21.43              8        130.0        False
        35460 2025-12-16   89.31              9          7.0        False
 ```
-<!--sortie-->
 
 
 La première commande du client n°2 a un délai **vide** (`NaN`), et c'est exact : elle n'a pas de précédente. Une erreur fréquente consisterait à remplacer ce vide par zéro, ce qui dirait « ce client a recommandé le jour même ». Sur nos 4 806 clients, 4 806 commandes n'ont pas de précédente (une par client), et le délai **médian** entre deux commandes consécutives d'un même client est de 47 jours. L'indicateur `dormant_180` marque les commandes passées plus de six mois après la précédente : 13,2 % des commandes qui **ont** une précédente. Notez que `NaN > 180` vaut `False` : l'indicateur, calculé sur toutes les lignes, dilue cette proportion à 11,4 %. **Le choix du dénominateur est une décision** : on documente « sur les commandes qui ont une précédente ».
 
-Le décalage fait aussi apparaître la forme du comportement d'achat. Un client qui revient 83 jours, puis 169 jours, puis 313 jours après sa commande précédente s'éloigne ; la variable `delai_jours`, que la colonne `date` ne contenait pas, le rend **visible** et **mesurable**.
+Le décalage fait aussi apparaître la forme du comportement d'achat. Ici, le client revient 83 jours, puis 169 jours, puis 313 jours après sa commande précédente : il semble s'éloigner. Mais le délai suivant n'est que de 61 jours, et le dernier de 7 : quelques délais longs sont un signal à surveiller, pas encore un départ. La variable `delai_jours`, que la colonne `date` ne montrait pas, rend ce comportement **visible** et **mesurable**.
 
 > 🧪 **Expérience : le même délai en SQL.** En SQL, la fonction fenêtre `LAG(date) OVER (PARTITION BY id_client ORDER BY date)` joue le rôle de `groupby` + `shift` (volume I, section 3.3.4). Retenez l'équivalence : `partition by` ↔ `groupby`, `order by` ↔ `sort_values`, `lag` ↔ `shift`.
 
 ### 2.1.6 Du texte à la clé
 
-Pour relier deux sources, il faut une **clé** qui s'écrive de la même façon des deux côtés. Or le texte est la matière la moins fiable : la caisse écrit « BOÎTE RUSTIQUE », le catalogue « Boîte rustique », le CRM « boite rustique ». Trois écritures, un seul objet. La première transformation, avant toute jointure sur du texte, est de **normaliser** : tout passer en minuscules, retirer les accents, remplacer la ponctuation par des espaces, compresser les espaces multiples.
+Pour relier deux sources, il faut une **clé** qui s'écrive de la même façon des deux côtés. Or le texte est la matière la moins fiable : la caisse écrit « BOÎTE RUSTIQUE », le catalogue « Boîte rustique », un fournisseur « boite rustique ». Trois écritures, un seul objet. La première transformation, avant toute jointure sur du texte, est de **normaliser** : tout passer en minuscules, retirer les accents, remplacer la ponctuation par des espaces, compresser les espaces multiples.
 
 ```python
 import unicodedata, re
@@ -2242,7 +2237,6 @@ print([cle_texte(e) for e in exemples])
 ```text
 ['boite rustique', 'boite rustique', 'boite rustique', 'boite rustique']
 ```
-<!--sortie-->
 
 
 La décomposition en Unicode « NFD » sépare chaque lettre accentuée en une lettre et un **accent combinant** ; on supprime ensuite les accents. Les quatre écritures donnent 1 seule clé. Mais attention : **normaliser n'est pas dédoublonner**. Dans notre catalogue de 120 produits, il n'y a que 60 noms distincts, et la normalisation n'en retire aucun (60 clés) : **chaque nom est porté par deux produits** différents. Une clé de texte rend deux écritures comparables ; elle ne dit pas si deux objets distincts portent le même nom. Cette ambiguïté est l'un des fils de la section suivante.
@@ -2264,10 +2258,9 @@ print("moyenne des paniers moyens (acheteurs) :", round(cl["panier_moyen"].mean(
 clients sans commande en 2025 : 2125 | paniers moyens indéfinis : 2125
 moyenne des paniers moyens (acheteurs) : 101.14 | avec des zéros : 65.32
 ```
-<!--sortie-->
 
 
-Sur 6 000 clients, 2 125 n'ont rien acheté en 2025. Les laisser en `NaN` donne un panier moyen de **101,14 €** (celui des acheteurs) ; les remplacer par zéro l'écrase à 65,32 €. Aucun des deux calculs n'est « faux » : ils répondent à deux questions différentes. Ce qui serait faux serait de **ne pas savoir lequel on a fait**.
+Sur 6 000 clients, 2 125 n'ont rien acheté en 2025. Les laisser en `NaN` donne un panier moyen de **101,14 \$** (celui des acheteurs) ; les remplacer par zéro l'écrase à 65,32 \$. Aucun des deux calculs n'est « faux » : ils répondent à deux questions différentes. Ce qui serait faux serait de **ne pas savoir lequel on a fait**.
 
 **Piège 2 : la valeur manquante qui se propage.** Une opération arithmétique avec un `NaN` donne un `NaN`. Si l'on calcule le chiffre d'affaires total d'un client en **additionnant** ses chiffres par canal, tous ceux qui n'ont pas acheté dans l'un des trois canaux ont un total vide.
 
@@ -2281,7 +2274,6 @@ print("totaux vides avec + :", int(mauvais.isna().sum()), "sur", len(par_canal),
 ```text
 totaux vides avec + : 3224 sur 3875 | avec sum(axis=1) : 0
 ```
-<!--sortie-->
 
 
 Avec l'opérateur `+`, 3 224 totaux sur 3 875 (soit 83 %) sont perdus, alors qu'`axis=1` avec `sum` **ignore** les vides. Retenez la règle : **`sum` ignore les manquants, `+` les propage**. L'une n'est pas meilleure que l'autre, mais il faut choisir en connaissance de cause.
@@ -2302,7 +2294,6 @@ print("AUC avec 'avant' :", round(roc_auc_score(y, t["avant"]), 3), "| avec 'tot
 ```text
 AUC avec 'avant' : 0.776 | avec 'total' : 0.875
 ```
-<!--sortie-->
 
 
 Sur 4 409 clients ayant déjà commandé au 30 juin, 63 % commandent au second semestre. La variable honnête (`avant`) a un pouvoir de classement modeste (une AUC de 0,78 : 0,5 correspondrait au hasard, 1 à un classement parfait), alors que la version qui regarde le futur (`total`, qui **contient** les commandes du second semestre) paraît bien meilleure : 0,87. Cette différence n'a aucune valeur : c'est la **cible** qui se glisse dans la prédiction. Règle : **toute variable qui sert à prévoir doit être calculée avec les seules données antérieures à la date de prévision**. Quand on dérive une variable, on se demande donc : « *à quelle date aurais-je pu la calculer ?* ». (Le volume III revient en détail sur la fuite d'information et l'évaluation des modèles.)
@@ -2313,7 +2304,7 @@ Sur 4 409 clients ayant déjà commandé au 30 juin, 63 % commandent au second
 |---|---|
 | Nom | `marge_ht` |
 | Définition | chiffre d'affaires hors taxe de la ligne moins quantité × coût d'achat |
-| Unité | euros |
+| Unité | dollars |
 | Formule | `montant / 1,20 − quantite × cout_achat` |
 | Hypothèses | TVA de 20 % (fictive) ; coût d'achat actuel du catalogue, sans frais de transport |
 | Cas particuliers | un produit sans coût d'achat donne une marge vide (jamais zéro) |
@@ -2365,7 +2356,6 @@ print(a.merge(b, on="id_produit", how="outer", indicator=True).to_string(index=F
           3 Plaid    0.0       both
           4   NaN    7.0 right_only
 ```
-<!--sortie-->
 
 Le produit 1 n'a pas de stock (`left_only`), le produit 4 n'a pas de nom (`right_only`), les produits 2 et 3 sont présents des deux côtés (`both`). Une jointure `inner` n'aurait gardé que ces deux derniers ; une jointure `left`, les produits 1, 2 et 3. **Le choix du type de jointure est un choix d'analyse** : si l'on veut le chiffre d'affaires de **tous** les produits du catalogue, y compris ceux qui n'ont rien vendu, il faut un `left` depuis le catalogue ; un `inner` ferait **disparaître** ces produits sans le moindre message.
 
@@ -2379,9 +2369,9 @@ La **cardinalité** d'une jointure dit combien de lignes de droite correspondent
 - **1–n** (ou **n–1** vu de l'autre côté) : une clé de la table « un » correspond à plusieurs lignes de l'autre (un produit, ses lignes de vente). C'est le cas le plus courant, et le plus sain : on **ajoute des colonnes** sans changer le nombre de lignes de la table « n ».
 - **n–n** : la clé est répétée **des deux côtés**. Chaque ligne de gauche est associée à **toutes** les lignes de droite de même clé : le nombre de lignes **se multiplie**. C'est presque toujours un accident.
 
-On teste la cardinalité avec le paramètre `validate` (`"1:1"`, `"1:m"`, `"m:1"`, `"m:m"`) : pandas lève une erreur si la réalité ne correspond pas à ce que l'on a **déclaré**. C'est la façon la plus simple de transformer une hypothèse tacite en vérification. Et quatre contrôles, à faire après **chaque** jointure, résument la méthode du chapitre :
+On teste la cardinalité avec le paramètre `validate` (`"1:1"`, `"1:m"`, `"m:1"`, `"m:m"`) : pandas lève une erreur si la réalité ne correspond pas à ce que l'on a **déclaré** (`"m:m"` est accepté, mais ne vérifie rien). C'est la façon la plus simple de transformer une hypothèse tacite en vérification. Et quatre contrôles, à faire après **chaque** jointure, résument la méthode du chapitre :
 
-1. le **nombre de lignes** avant et après (un 1–n ne doit rien changer) ;
+1. le **nombre de lignes** avant et après (une jointure `left` qui part de la table « n » ne doit rien changer) ;
 2. la **somme** d'une colonne de la table « n » avant et après ;
 3. le **nombre de lignes sans correspondance** (`indicator`) ;
 4. l'**unicité** de la clé du côté « un ».
@@ -2398,10 +2388,9 @@ print(controler(lig, prod[["id_produit", "cout_achat"]], "id_produit"))
 ```text
 {'lignes avant': 83905, 'lignes après': 83905, 'clé dupliquée à droite': 0, 'sans correspondance': 0}
 ```
-<!--sortie-->
 
 
-Pour la jointure des lignes de vente avec les produits, les quatre contrôles passent : 83 905 lignes avant et 83 905 après, aucune clé dupliquée du côté des produits (0), aucune ligne sans correspondance (0). **On peut avancer.** Gardez cette petite fonction : vous allez voir, dans la suite, des jointures qui ne passent pas.
+Pour la jointure des lignes de vente avec les produits, les contrôles de cette fonction passent : 83 905 lignes avant et 83 905 après, aucune clé dupliquée du côté des produits (0), aucune ligne sans correspondance (0). Le quatrième contrôle, la somme, en découle : si aucune ligne n'est ajoutée ni perdue, la somme d'une colonne ne peut pas bouger. **On peut avancer.** Gardez cette petite fonction : vous allez voir, dans la suite, des jointures qui ne passent pas.
 
 ### 2.2.3 Empiler les douze fichiers de la caisse
 
@@ -2413,7 +2402,7 @@ La caisse de la boutique envoie **un fichier par mois**. Pour répondre à la g�
 | juillet à septembre | UTF-8 avec « BOM » | `;` | `,` | « Quantité » | `jj/mm/aa` (année sur 2 chiffres) | |
 | octobre à décembre | UTF-8 avec « BOM » | `,` | `.` | « Qté » | `jj/mm/aaaa` | colonne « Remise (%) » en plus, champs entre guillemets |
 
-Chaque fichier commence par **trois lignes de titre** (dont une vide), répète son **en-tête** toutes les soixante lignes environ (comme à chaque « page » imprimée), et se termine par une **ligne de total**. Aucune de ces particularités n'est une erreur ; ce sont des **conventions d'édition** qu'un programme doit connaître. L'approche la plus robuste est de ne **rien deviner à la main** : on **détecte** le format de chaque fichier, puis on applique les mêmes étapes. D'abord, ouvrir le fichier en octets et choisir le codage : on essaie UTF-8, et l'on retombe sur `cp1252` si le décodage échoue.
+(Le BOM, *byte order mark*, est une signature invisible que certains logiciels placent au début d'un fichier UTF-8.) Chaque fichier commence par **trois lignes de titre** (dont une vide), répète son **en-tête** toutes les soixante lignes environ (comme à chaque « page » imprimée), et se termine par une **ligne de total**. Aucune de ces particularités n'est une erreur ; ce sont des **conventions d'édition** qu'un programme doit connaître. L'approche la plus robuste est de ne **rien deviner à la main** : on **détecte** le format de chaque fichier, puis on applique les mêmes étapes. D'abord, ouvrir le fichier en octets et choisir le codage : on essaie UTF-8, et l'on retombe sur `cp1252` si le décodage échoue.
 
 ```python
 import io, glob, os
@@ -2479,10 +2468,9 @@ caisse_2025-07.csv     877       41595.82   41035.68              21  560.14
 caisse_2025-10.csv    1138       51321.48   49839.95              38 1481.53
 caisse_2025-12.csv    1694       73384.87   70924.34              63 2460.53
 ```
-<!--sortie-->
 
 
-Les douze fichiers, empilés, donnent 12 678 lignes de vente. Mais le tableau de contrôle est **net** : pour chaque fichier, la somme des montants lus est **inférieure** au total affiché par la caisse, d'un écart qui va de 406 € à 2 461 € selon les mois. Sur l'année, la caisse annonce 560 973,91 €, et notre table n'en contient que 547 896,42 €, soit **13 077,49 € de moins**. Une jointure ou une lecture qui « marche » sans erreur peut ainsi perdre de l'argent, et c'est la **ligne de total du fichier**, que l'on aurait pu jeter avec les titres, qui l'a révélé.
+Les douze fichiers, empilés, donnent 12 678 lignes de vente. Mais le tableau de contrôle est **net** : pour chaque fichier, la somme des montants lus est **inférieure** au total affiché par la caisse, d'un écart qui va de 406 \$ à 2 461 \$ selon les mois. Sur l'année, la caisse annonce 560 973,91 \$, et notre table n'en contient que 547 896,42 \$, soit **13 077,49 \$ de moins**. Une jointure ou une lecture qui « marche » sans erreur peut ainsi perdre de l'argent, et c'est la **ligne de total du fichier**, que l'on aurait pu jeter avec les titres, qui l'a révélé.
 
 D'où vient l'écart ? La colonne `montants_vides` donne la piste : **399 lignes (3,1 %) n'ont pas de montant** (cellule vide dans l'export). Une ligne de caisse contient pourtant de quoi **reconstituer** son montant : quantité × prix unitaire, moins la remise. La remise n'est écrite que dans les fichiers d'octobre à décembre ; avant, on ne la connaît pas, et l'on suppose zéro (c'est une **hypothèse** à documenter, que nous testerons plus loin). Les montants reconstitués sont **marqués**, jamais mélangés en silence avec les montants lus.
 
@@ -2492,25 +2480,24 @@ remise = caisse["remise_pct"].fillna(0)
 caisse["montant_corrige"] = caisse["montant"].fillna((caisse["quantite"] * caisse["prix_unitaire"] * (1 - remise / 100)).round(2))
 caisse["identique_precedente"] = caisse.duplicated(["ticket", "date", "heure", "article", "categorie", "quantite", "prix_unitaire", "montant"])
 par_fichier = caisse.groupby("fichier")["montant_corrige"].sum().round(2).values
-print("écart restant sur l'année :", round(par_fichier.sum() - ctrl["total_affiche"].sum(), 2), "€")
+print("écart restant sur l'année :", round(par_fichier.sum() - ctrl["total_affiche"].sum(), 2), "$")
 print("lignes strictement identiques à une ligne précédente :", int(caisse["identique_precedente"].sum()))
 ```
 <!--sortie-->
 ```text
-écart restant sur l'année : 3498.68 €
+écart restant sur l'année : 3498.68 $
 lignes strictement identiques à une ligne précédente : 154
 ```
-<!--sortie-->
 
 
-Après reconstitution, l'écart ne disparaît pas : il **change de signe**. Au lieu de 13 077 € **manquants**, il y a maintenant 3 499 € **en trop** (0,62 % du total). La cause est la seconde anomalie du fichier : des lignes **strictement identiques** à une ligne précédente, au nombre de 154, pour 7 009 € : probablement des **doubles scans** à la caisse.
+Après reconstitution, l'écart ne disparaît pas : il **change de signe**. Au lieu de 13 077 \$ **manquants**, il y a maintenant 3 499 \$ **en trop** (0,62 % du total). La cause est la seconde anomalie du fichier : des lignes **strictement identiques** à une ligne précédente, au nombre de 154, pour 7 009 \$ : probablement des **doubles scans** à la caisse.
 
-Faut-il les supprimer ? Le total de contrôle dit **combien** d'euros sont en trop, pas **lesquelles** des lignes le sont, car deux lignes identiques peuvent aussi être **légitimes** : un client qui achète deux fois le même article, enregistré en deux passages. Voici l'arithmétique des deux décisions possibles.
+Faut-il les supprimer ? Le total de contrôle dit **combien** de dollars sont en trop, pas **lesquelles** des lignes le sont, car deux lignes identiques peuvent aussi être **légitimes** : un client qui achète deux fois le même article, enregistré en deux passages. Voici l'arithmétique des deux décisions possibles.
 
 | Décision | Écart au total de la caisse |
 |---|---|
-| garder toutes les lignes (et les signaler) | +3 499 € (+0,62 %) |
-| supprimer toutes les lignes identiques | -3 511 € (-0,63 %) |
+| garder toutes les lignes (et les signaler) | +3 499 \$ (+0,62 %) |
+| supprimer toutes les lignes identiques | -3 511 \$ (-0,63 %) |
 
 Les deux erreurs sont du même ordre de grandeur et de signe opposé : aucune décision n'est exacte, et la bonne réponse est de **ne rien supprimer sans preuve** : on **garde** les lignes, on les **marque** (`identique_precedente`), et l'on **écrit** l'incertitude résiduelle (de l'ordre de 0,6 % du chiffre d'affaires de la caisse). En fin de section, nous ouvrirons le fichier de vérité pour savoir ce qu'il en était vraiment.
 
@@ -2519,7 +2506,7 @@ Les deux erreurs sont du même ordre de grandeur et de signe opposé : aucune d�
 
 ### 2.2.4 Lire l'export du site
 
-L'export du site est d'une autre nature : un seul fichier d'en-têtes de commande (`site_commandes.csv`), un fichier de lignes (`site_lignes.csv`), liés par la référence `order_ref`. Tout est écrit **en texte**, et la méthode est la même : ne rien convertir automatiquement, **regarder** d'abord.
+L'export du site est d'une autre nature : un fichier de commandes (`site_commandes.csv`) et un fichier de lignes (`site_lignes.csv`), liés par la référence `order_ref`. Tout est écrit **en texte**, et la méthode est la même : ne rien convertir automatiquement, **regarder** d'abord.
 
 ```python
 site = pd.read_csv("donnees/site_commandes.csv", dtype=str, keep_default_na=False)
@@ -2531,19 +2518,18 @@ print(site["currency"].value_counts().to_dict())
 <!--sortie-->
 ```text
  order_ref          created_at status    total currency
-WEB-023473 2025-01-01 09:27:00   PAID  34,92 €      EUR
-WEB-023450 2025-01-01 11:44:00   paid  63,66 €      eur
-WEB-023464 2025-01-01 13:14:00   paid 195,40 €      EUR
-WEB-023465 2025-01-01 14:22:00   paid  81,07 €      EUR
+WEB-023473 2025-01-01 09:27:00   PAID  34,92 $      USD
+WEB-023450 2025-01-01 11:44:00   paid  63,66 $      usd
+WEB-023464 2025-01-01 13:14:00   paid 195,40 $      USD
+WEB-023465 2025-01-01 14:22:00   paid  81,07 $      USD
 {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186}
-{'EUR': 4987, 'eur': 643, '€': 629}
+{'USD': 4987, 'usd': 643, '$': 629}
 ```
-<!--sortie-->
 
-Trois remarques s'imposent. Le **statut** est écrit de trois façons (`paid`, `PAID`, `Paid`) : une comparaison avec `== "paid"` laisserait de côté 40 % des commandes payées. La **devise** est écrite de trois façons aussi (`EUR`, `eur`, `€`) : une seule devise en réalité, mais un `groupby` sur la colonne brute en ferait trois groupes. Et le **montant** est un texte, avec un symbole, une virgule ou un point selon la ligne : `"34,92 €"`, `"158.42"`. Le plus sournois est ailleurs : regardons l'ordre de grandeur du montant mois par mois, après une conversion qui ignore pour l'instant tout format exotique.
+Trois remarques s'imposent. Le **statut** est écrit de trois façons (`paid`, `PAID`, `Paid`) : une comparaison avec `== "paid"` laisserait de côté 40 % des commandes payées. La **devise** est écrite de trois façons aussi (`USD`, `usd`, `$`) : une seule devise en réalité, mais un `groupby` sur la colonne brute en ferait trois groupes. Et le **montant** est un texte, avec un symbole, une virgule ou un point selon la ligne : `"34,92 $"`, `"158.42"`. Le plus sournois est ailleurs : regardons l'ordre de grandeur du montant mois par mois, après une conversion qui ignore pour l'instant tout format exotique.
 
 ```python
-site["brut"] = pd.to_numeric(site["total"].str.replace("€", "").str.replace(" ", "").str.replace(",", "."), errors="coerce")
+site["brut"] = pd.to_numeric(site["total"].str.replace("$", "").str.replace(" ", "").str.replace(",", "."), errors="coerce")
 site["date_heure"] = pd.to_datetime(site["created_at"].str.replace("Z", "", regex=False), format="ISO8601")
 site["mois"] = site["date_heure"].dt.month
 mediane = site[site["customer_email"].str.lower() != "test@example.com"].groupby("mois")["brut"].median().round(0)
@@ -2558,10 +2544,9 @@ mois
 10    8426.0
 11    7190.0
 ```
-<!--sortie-->
 
 
-Voilà une anomalie que **seul un contrôle d'ordre de grandeur** détecte : la **médiane du montant** vaut 87 € en août, 1 741 € en septembre et 8 426 € en octobre. Personne n'a vendu pour 8 000 € de bougies : à partir d'une certaine date, la plateforme exporte les montants **en centimes**. La rupture coïncide avec un autre changement, discret : à partir du 15 septembre, le texte de la date se termine par un `Z` (ISO 8601, heure UTC), alors qu'il n'en avait pas auparavant. Une mise à jour du site a changé **deux choses à la fois**, et n'en a annoncé aucune. L'hypothèse à tester : *les montants sont en centimes exactement quand la date porte le `Z`*. La médiane brute vaut 83 € sans `Z` et 7 901 € avec `Z`.
+Voilà une anomalie que **seul un contrôle d'ordre de grandeur** détecte : la **médiane du montant** vaut 87 \$ en août, 1 741 \$ en septembre et 8 426 \$ en octobre. Personne n'a vendu pour 8 000 \$ de bougies : à partir d'une certaine date, la plateforme exporte les montants **en centimes**. La rupture coïncide avec un autre changement, discret : à partir du 15 septembre, le texte de la date se termine par un `Z` (ISO 8601, heure UTC), alors qu'il n'en avait pas auparavant. Une mise à jour du site a changé **deux choses à la fois**, et n'en a annoncé aucune. L'hypothèse à tester : *les montants sont en centimes exactement quand la date porte le `Z`*. La médiane brute vaut 83 \$ sans `Z` et 7 901 \$ avec `Z`.
 
 On **teste l'hypothèse** de la seule manière convaincante : on corrige, puis on **compare avec une autre source**, ici la somme des lignes de détail de chaque commande, qui est indépendante du montant total de l'en-tête.
 
@@ -2577,7 +2562,6 @@ print("commandes dont le total égale la somme des lignes :", round(((test["tota
 ```text
 commandes dont le total égale la somme des lignes : 100.0 %
 ```
-<!--sortie-->
 
 
 Sur 6 078 commandes, **100 %** ont un total égal à la somme de leurs lignes : l'hypothèse « centimes si et seulement si `Z` » est confirmée, au centime près. Reste à regarder la **date** elle-même. Un `Z` signifie « heure UTC » : si elle l'était vraiment, les heures de commande devraient se décaler d'une ou deux heures par rapport à celles d'avant la mise à jour, puisque la boutique n'est pas à l'heure UTC. Comparons l'heure moyenne de commande avant et après.
@@ -2590,10 +2574,9 @@ print(heure_moyenne.to_dict())
 ```text
 {False: 15.45, True: 15.37}
 ```
-<!--sortie-->
 
 
-L'heure moyenne est de 15,45 avant et de 15,37 après : **aucun décalage**. Le `Z` est donc une étiquette sans effet sur les heures, ou les horodatages sont restés locaux malgré l'étiquette : nous les traiterons comme des heures locales, en **documentant** l'hypothèse (et en la signalant au responsable du site). Ce raisonnement, tester une hypothèse sur la distribution plutôt que de la croire, vaut mieux que n'importe quelle conversion de fuseau faite « au cas où ».
+L'heure moyenne (en heures décimales) est de 15,45 avant et de 15,37 après : **aucun décalage**. Le `Z` est donc une étiquette sans effet sur les heures, ou les horodatages sont restés locaux malgré l'étiquette : nous les traiterons comme des heures locales, en **documentant** l'hypothèse (et en la signalant au responsable du site). Ce raisonnement, tester une hypothèse sur la distribution plutôt que de la croire, vaut mieux que n'importe quelle conversion de fuseau faite « au cas où ».
 
 Il reste à **filtrer**. Trois catégories de lignes ne sont pas des ventes : les **commandes de test** (adresse `test@example.com`), les **doublons d'export** (même référence deux fois : l'export a été relancé) et les **commandes annulées**. On les retire **dans cet ordre, en comptant ce que l'on retire**, pour pouvoir en rendre compte.
 
@@ -2610,10 +2593,9 @@ cmd_site = site.assign(est_test=site["email_norm"] == "test@example.com", est_do
 ```text
 export brut : 6259 | sans tests : 6199 | sans doublons : 6078 | sans annulées : 5897
 ```
-<!--sortie-->
 
 
-L'export contient 6 259 lignes ; on en retire 60 de test, 121 doublons et 181 annulées, pour **5 897 commandes** (600 164,13 € de chiffre d'affaires). Les commandes annulées pesaient 17 551,32 € : elles n'ont pas été vendues, et les compter gonflerait le chiffre d'affaires.
+L'export contient 6 259 lignes ; on en retire 60 de test, 121 doublons et 181 annulées, pour **5 897 commandes** (600 164,13 \$ de chiffre d'affaires). Les commandes annulées pesaient 17 551,32 \$ : elles n'ont pas été vendues, et les compter gonflerait le chiffre d'affaires.
 
 > 💡 **Intuition.** Un export n'est pas un fait, c'est un **document** produit par un logiciel, avec ses conventions et ses accidents. Avant de calculer avec lui, on le **lit comme on lirait un rapport** : que contient-il, que signifie chaque ligne, qu'est-ce qui a changé ? Les deux accidents de cet export (les centimes, les doublons) se détectent par **l'ordre de grandeur** et par le **comptage**, pas par la lecture ligne à ligne.
 
@@ -2637,12 +2619,11 @@ except Exception as e:
 lignes avant : 12678 | après la jointure sur le nom : 25356
 MergeError : Merge keys are not unique in right dataset; not a many-to-one merge
 ```
-<!--sortie-->
 
 
-Le nombre de lignes **double** : de 12 678 à 25 356. La cause, vue en 2.1.6 : **chaque nom de produit est porté par deux produits**, donc chaque ligne de caisse se retrouve associée aux deux. Le chiffre d'affaires, recalculé sur cette table, passerait de 547 896 € à 1 095 793 €. C'est le piège classique de la jointure **n–n** : aucune erreur, un résultat **doublement faux**. Le paramètre `validate="m:1"` l'attrape, avec un message clair (le dernier affichage ci-dessus) ; c'est pourquoi il faut **toujours** le déclarer.
+Le nombre de lignes **double** : de 12 678 à 25 356. La cause, vue en 2.1.6 : **chaque nom de produit est porté par deux produits**, donc chaque ligne de caisse se retrouve associée aux deux. Le chiffre d'affaires, recalculé sur cette table, passerait de 547 896 \$ à 1 095 793 \$. C'est le piège classique de la jointure **n–n** : aucune erreur, un résultat **doublement faux**. Le paramètre `validate="m:1"` l'attrape, avec un message clair (le dernier affichage ci-dessus) ; c'est pourquoi il faut **toujours** le déclarer.
 
-Que faire ? Chercher un **second élément de clé**. Les deux produits qui partagent un nom ont des **prix différents** (sauf exception, voir ci-dessous) : le prix de la ligne de caisse doit égaler le prix du catalogue majoré de la hausse de 3 % du 1er janvier 2025, ce qui permet de départager. Joindre sur un **prix** pose un problème technique : des nombres décimaux ne s'égalent pas toujours exactement (arrondis). On joint donc sur le nom, puis l'on **filtre** les candidats dont le prix est « assez proche » (à un demi-centime près).
+Que faire ? Chercher un **second élément de clé**. Les deux produits qui partagent un nom ont des **prix différents** (sauf exception, voir ci-dessous) : le prix de la ligne de caisse doit égaler le prix du catalogue majoré de la hausse de 3 % du 1er janvier 2025, ce qui permet de départager. Joindre sur un **prix** pose un problème technique : des nombres décimaux ne s'égalent pas toujours exactement (arrondis). On joint donc sur le nom, puis l'on **filtre** les candidats dont le prix est « assez proche » (à un centime près).
 
 ```python
 produits["prix_2025"] = (produits["prix_vente"] * 1.03).round(2)
@@ -2655,10 +2636,9 @@ print("lignes appariées de façon unique :", int((n == 1).sum()), "| ambiguës 
 ```text
 lignes appariées de façon unique : 12452 | ambiguës : 226 | sans candidat : 0
 ```
-<!--sortie-->
 
 
-Avec le prix, **12 452 lignes** trouvent un produit **unique**, aucune n'est sans candidat, et 226 restent **ambiguës**. Ces dernières correspondent à une seule paire de produits, les numéros 62 et 72 (le même nom), qui ont **exactement le même prix** (2,90 €) **et le même coût d'achat** (1,53 € et 1,53 €) : **aucun** élément de la ligne de caisse ne permet de dire de quel produit il s'agit. Deux conséquences :
+Avec le prix, **12 452 lignes** trouvent un produit **unique**, aucune n'est sans candidat, et 226 restent **ambiguës**. Ces dernières correspondent à une seule paire de produits, les numéros 62 et 72 (le même nom), qui ont **exactement le même prix** (2,90 \$) **et le même coût d'achat** (1,53 \$ et 1,53 \$) : **aucun** élément de la ligne de caisse ne permet de dire de quel produit il s'agit. Deux conséquences :
 
 - l'identité du produit reste **inconnue** pour ces 226 lignes : on laisse `id_produit` **vide** plutôt que de tirer au sort ;
 - mais la **marge n'est pas affectée**, puisque les deux produits ont le même coût : on peut y mettre la moyenne des coûts candidats. C'est une **ambiguïté sans conséquence pour la question posée**, et c'est ce qu'il faut écrire (elle en aurait pour une question sur le stock par produit).
@@ -2681,7 +2661,6 @@ print("lignes sans id_produit :", int(caisse["id_produit"].isna().sum()), "| san
 Théière rustique          52.43         5.0       24.65
 lignes sans id_produit : 226 | sans coût : 0
 ```
-<!--sortie-->
 
 
 Pour le site, la question ne se pose pas : les lignes portent une **référence produit** (`sku`, comme `P043`) qui contient directement le numéro du produit. Une vraie clé vaut mieux que la meilleure reconstitution : si l'on peut obtenir de la source un identifiant plutôt qu'un libellé, **on le demande**.
@@ -2696,17 +2675,17 @@ Pour le site, la question ne se pose pas : les lignes portent une **référence 
 Les deux sources sont maintenant propres. Pour les empiler, il faut qu'elles aient le **même schéma** : mêmes noms de colonnes, mêmes types, mêmes unités. On le **conçoit d'abord**, comme un contrat.
 
 | Colonne commune | Définition | Caisse | Site |
-|---|---|---|---|
+|------------------------------|---------------------|------------------------------|------------------------------|
 | `source`, `canal` | d'où vient la ligne | `caisse`, `Boutique` | `site`, `Site` |
 | `id_commande` | numéro de commande | numéro du ticket sans le `T` | référence sans `WEB-` |
 | `date` | jour de la vente | date du ticket | date de l'horodatage |
 | `id_produit`, `nom_produit`, `categorie` | produit, en écriture normalisée | reconstitués (2.2.5) ; nom et catégorie pris dans le catalogue | `sku` converti ; nom et catégorie pris dans le catalogue |
 | `quantite`, `prix_unitaire`, `remise_pct` | comme dans la source | remise connue seulement au dernier trimestre | `qty`, `unit_price`, `discount_pct` |
-| `montant` | montant TTC payé, **en euros** | lu, ou reconstitué | quantité × prix × (1 − remise) |
+| `montant` | montant TTC payé, **en dollars** | lu, ou reconstitué | quantité × prix × (1 − remise) |
 | `cout_achat` | coût d'achat unitaire | du catalogue | du catalogue |
-| `montant_reconstitue`, `identique_precedente` | **indicateurs de qualité** | oui / ligne identique à la précédente | non |
+| `montant_reconstitue`, `identique_precedente` | **indicateurs de qualité** | oui / ligne identique à une précédente | non |
 
-Le schéma est le **contrat** entre les sources et l'analyse : si une colonne ne peut pas être alimentée honnêtement, on la laisse **vide** plutôt que de lui donner une valeur plausible. Construisons d'abord la partie caisse. Le nom et la catégorie viennent du **catalogue** (une seule écriture normalisée au lieu des cinq de la caisse).
+Le schéma est le **contrat** entre les sources et l'analyse : si une colonne ne peut pas être alimentée honnêtement, on la laisse **vide** plutôt que de lui donner une valeur plausible. Construisons d'abord la partie caisse. Le nom et la catégorie viennent du **catalogue** (une seule écriture par produit, alors que la caisse passe parfois en majuscules).
 
 ```python
 ref_nom = produits.drop_duplicates("nom_cle").set_index("nom_cle")[["nom_produit", "categorie"]]
@@ -2721,7 +2700,6 @@ print(v_caisse[["id_commande", "nom_produit", "categorie", "quantite", "montant"
        23468   Tapis nordique    Maison         1    64.79                False
        23458 Théière rustique   Cuisine         1    52.43                False
 ```
-<!--sortie-->
 
 Puis la partie site : on ne garde que les commandes valides, on relie les lignes à leur commande, on convertit la référence produit, on calcule le montant, et l'on ajoute le nom, la catégorie et le coût du catalogue par une jointure **m:1** (vérifiée).
 
@@ -2737,7 +2715,6 @@ print("lignes de commandes valides :", len(ls), "| lignes après jointure produi
 ```text
 lignes de commandes valides : 13510 | lignes après jointure produits : 13510
 ```
-<!--sortie-->
 
 Il ne reste qu'à **empiler** les deux parties, en ne gardant que les colonnes du contrat et dans le même ordre, puis à calculer la marge (2.1.2).
 
@@ -2756,10 +2733,9 @@ canal
 Boutique   12678       5442  564473.0  178813.0
 Site       13510       5897  600164.0  189431.0
 ```
-<!--sortie-->
 
 
-**La table demandée par la gérante existe** : 26 188 lignes de vente pour l'année 2025, avec le produit, la catégorie, le montant, le coût d'achat et la marge (37,9 % du chiffre d'affaires hors taxe sur l'ensemble). La caisse a 5 442 commandes pour 564 473 € et le site 5 897 commandes pour 600 164 €. Mais **une table n'est pas fiable parce qu'elle a été construite sans erreur** : il faut maintenant la contrôler.
+**La table demandée par la gérante existe** : 26 188 lignes de vente pour l'année 2025, avec le produit, la catégorie, le montant, le coût d'achat et la marge (37,9 % du chiffre d'affaires hors taxe sur l'ensemble). La caisse a 5 442 commandes pour 564 473 \$ et le site 5 897 commandes pour 600 164 \$. Mais **une table n'est pas fiable parce qu'elle a été construite sans erreur** : il faut maintenant la contrôler.
 
 ![Chaîne de préparation des ventes de 2025.](figures/ch02-chaine.png)
 
@@ -2784,10 +2760,9 @@ canal
 Boutique     564472.59  560973.91   3498.68       0.62
 Site         600164.13  617715.45 -17551.32      -2.84
 ```
-<!--sortie-->
 
 
-Deux écarts, **deux explications** à produire. Pour la **Boutique**, la table dépasse la base de 3 498,68 € (+0,62 %) : on retrouve exactement l'écart du total de contrôle de 2.2.3, c'est-à-dire les lignes identiques **et** la reconstitution approximative des montants. Pour le **Site**, la table est **inférieure** à la base de 17 551,32 € (2,8 %) : c'est la somme des commandes annulées retirées en 2.2.4 (17 551,32 €), qui existent dans la base mais ne sont pas des ventes. Un écart n'est « bon » ou « mauvais » que **s'il est expliqué**.
+Deux écarts, **deux explications** à produire. Pour la **Boutique**, la table dépasse la base de 3 498,68 \$ (+0,62 %) : on retrouve exactement l'écart du total de contrôle de 2.2.3, c'est-à-dire les lignes identiques **et** la reconstitution approximative des montants. Pour le **Site**, la table est **inférieure** à la base de 17 551,32 \$ (2,8 %) : c'est la somme des commandes annulées retirées en 2.2.4 (17 551,32 \$), qui existent dans la base mais ne sont pas des ventes. Un écart n'est « bon » ou « mauvais » que **s'il est expliqué**.
 
 Ouvrons maintenant la **vérité**. Le fichier `verite_caisse.csv` indique, pour chaque ligne de chaque fichier, le numéro de la ligne de commande d'origine et si c'est un vrai double scan. Cela permet de savoir **ce que valaient nos décisions**, une chose impossible dans la vie réelle.
 
@@ -2799,21 +2774,20 @@ cv["montant_vrai"] = cv["id_ligne"].map(lig.set_index("id_ligne")["montant"])
 ident = cv[cv["identique_precedente"]]
 print("lignes identiques :", len(ident), "| vrais doubles scans :", int(ident["est_doublon"].sum()), "| répétitions légitimes :", int((ident["est_doublon"] == 0).sum()))
 vides = cv[cv["montant_vide"] & (cv["est_doublon"] == 0)]
-print("montants vides : reconstitués", round(vides["montant_corrige"].sum(), 2), "€ | vrais", round(vides["montant_vrai"].sum(), 2), "€")
+print("montants vides : reconstitués", round(vides["montant_corrige"].sum(), 2), "$ | vrais", round(vides["montant_vrai"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
 lignes identiques : 154 | vrais doubles scans : 67 | répétitions légitimes : 87
-montants vides : reconstitués 16445.46 € | vrais 16203.78 €
+montants vides : reconstitués 16445.46 $ | vrais 16203.78 $
 ```
-<!--sortie-->
 
 
-La vérité éclaire notre choix. Sur les 154 lignes identiques, **67** seulement sont de vrais doubles scans ; **87** sont des répétitions légitimes. Supprimer toutes les lignes identiques aurait donc retiré 87 ventes réelles. En ne supprimant rien, nous avons conservé 67 lignes en trop, pour 3 257 € : c'est le gros de l'écart de 3 499 € de la Boutique. Le reste, 242 €, vient de la reconstitution des montants vides : nous avons supposé une remise nulle avant octobre, et le montant reconstitué (16 445,46 €) dépasse un peu le vrai (16 203,78 €), parce que des remises existaient. **Aucune de nos deux hypothèses n'était parfaite, et l'erreur totale reste à 0,62 %** : c'est ce que l'on écrit dans la note de méthode, et c'est suffisant pour la question de la gérante (la marge par catégorie), mais ce ne serait pas acceptable pour un rapprochement comptable au centime (chapitre 3).
+La vérité éclaire notre choix. Sur les 154 lignes identiques, **67** seulement sont de vrais doubles scans ; **87** sont des répétitions légitimes. Supprimer toutes les lignes identiques aurait donc retiré 87 ventes réelles. En ne supprimant rien, nous avons conservé 67 lignes en trop, pour 3 257 \$ : c'est le gros de l'écart de 3 499 \$ de la Boutique. Le reste, 242 \$, vient de la reconstitution des montants vides : nous avons supposé une remise nulle avant octobre, et le montant reconstitué (16 445,46 \$) dépasse un peu le vrai (16 203,78 \$), parce que des remises existaient. **Aucune de nos deux hypothèses n'était parfaite, et l'erreur totale reste à 0,62 %** : c'est ce que l'on écrit dans la note de méthode, et c'est suffisant pour la question de la gérante (la marge par catégorie), mais ce ne serait pas acceptable pour un rapprochement comptable au centime (chapitre 3).
 
 ### 2.2.8 Chercher ce qui manque : les anti-jointures
 
-Une jointure ne dit pas seulement ce qui se **retrouve**, mais aussi ce qui **ne se retrouve pas**. L'**anti-jointure** (les lignes d'une table qui n'ont **aucune** correspondance dans l'autre) est l'outil de recherche des manques. On l'obtient avec `indicator=True` puis un filtre sur `left_only`. Quatre questions, quatre anti-jointures.
+Une jointure ne dit pas seulement ce qui se **retrouve**, mais aussi ce qui **ne se retrouve pas**. L'**anti-jointure** (les lignes d'une table qui n'ont **aucune** correspondance dans l'autre) est l'outil de recherche des manques. On l'obtient avec `indicator=True` puis un filtre sur `left_only`. La négation de `isin` fait le même travail sur une seule colonne. Trois questions, dans cet esprit.
 
 **Les références du site existent-elles toutes dans la base ?** On joint les références de l'export à celles de la base (qui s'écrivent `WEB-` suivi du numéro sur six chiffres).
 
@@ -2829,7 +2803,6 @@ print("commandes Site 2025 de la base absentes de l'export :", int((~("WEB-" + s
 références de l'export absentes de la base : 60 | exemples : ['WEB-T0011', 'WEB-T0015', 'WEB-T0014']
 commandes Site 2025 de la base absentes de l'export : 0
 ```
-<!--sortie-->
 
 
 Les 60 références absentes de la base sont des **commandes de test** (leur numéro commence par `WEB-T`) : l'anti-jointure les aurait retrouvées même sans l'adresse électronique. Dans l'autre sens, **aucune** commande de la base n'est absente de l'export : rien n'a été perdu à l'extraction.
@@ -2840,17 +2813,16 @@ Les 60 références absentes de la base sont des **commandes de test** (leur num
 ca_canaux = base.groupby("canal")["montant"].sum()
 couvert = ca_canaux[["Boutique", "Site"]].sum()
 print("part du chiffre d'affaires 2025 couverte par la caisse et le site :", round(couvert / ca_canaux.sum() * 100, 1), "%")
-print("chiffre d'affaires du canal Réseaux, absent des deux sources :", round(ca_canaux["Réseaux"], 0), "€")
+print("chiffre d'affaires du canal Réseaux, absent des deux sources :", round(ca_canaux["Réseaux"], 0), "$")
 ```
 <!--sortie-->
 ```text
 part du chiffre d'affaires 2025 couverte par la caisse et le site : 89.0 %
-chiffre d'affaires du canal Réseaux, absent des deux sources : 146074.0 €
+chiffre d'affaires du canal Réseaux, absent des deux sources : 146074.0 $
 ```
-<!--sortie-->
 
 
-La table construite couvre **89 %** du chiffre d'affaires de 2025 : le canal Réseaux, soit 146 074 € (11 %), n'a **aucune source** dans les fichiers que l'on nous a remis. C'est une information à **rendre à la gérante** avant qu'elle ne présente la table comme « toutes les ventes ».
+La table construite couvre **89 %** du chiffre d'affaires de 2025 : le canal Réseaux, soit 146 074 \$ (11 %), n'a **aucune source** dans les fichiers que l'on nous a remis. C'est une information à **rendre à la gérante** avant qu'elle ne présente la table comme « toutes les ventes ».
 
 **Les adresses électroniques du site retrouvent-elles les clients du CRM ?** Joindre les commandes du site aux clients du CRM se fait par l'adresse électronique. Essayons d'abord sur l'écriture **brute**, puis sur une écriture **normalisée** (espaces retirés, minuscules).
 
@@ -2865,12 +2837,11 @@ print("e-mails retrouvés dans le CRM : brut", round(brut_ok.mean() * 100, 1), "
 ```text
 e-mails retrouvés dans le CRM : brut 87.7 % | normalisé 100.0 %
 ```
-<!--sortie-->
 
 
-Sur l'écriture brute, **750 commandes** sur 6 078 ne retrouvent pas leur client (87,7 % de succès) : des majuscules, des espaces superflus. Après une normalisation de deux lignes, tout se retrouve (100 %). Cette différence illustre le principe de toute jointure sur du texte : **normaliser avant de joindre**, puis mesurer le taux de correspondance.
+Sur l'écriture brute, **750 commandes** sur 6 078 ne retrouvent pas leur client (87,7 % de succès) : des majuscules, des espaces superflus. Après une normalisation en deux opérations, tout se retrouve (100 %). Cette différence illustre le principe de toute jointure sur du texte : **normaliser avant de joindre**, puis mesurer le taux de correspondance.
 
-> ✅ **À retenir.** Une **anti-jointure** n'est pas un accessoire : c'est le moyen de répondre à « *qu'est-ce qui manque ?* », celui que la gérante n'a pas pensé à poser (le canal Réseaux), et à « *qu'est-ce qui ne devrait pas être là ?* » (les commandes de test).
+> ✅ **À retenir.** La recherche des absents, par une **anti-jointure** ou une comparaison par groupe, n'est pas un accessoire : c'est le moyen de répondre à « *qu'est-ce qui manque ?* », la question que la gérante n'a pas pensé à poser (le canal Réseaux), et à « *qu'est-ce qui ne devrait pas être là ?* » (les commandes de test).
 
 ### 2.2.9 Le même résultat avec trois outils
 
@@ -2889,7 +2860,6 @@ print("DuckDB = pandas :", bool((sql["lignes"].values == pdm["lignes"].values).a
 ```text
 DuckDB = pandas : True
 ```
-<!--sortie-->
 
 Et le même calcul en **R**, avec `dplyr` (la jointure ou le regroupement s'écrivent à peu près comme en pandas : volume I, section 4.2) ; R écrit son résultat dans un fichier, que Python relit pour le comparer.
 
@@ -2906,7 +2876,6 @@ print(as.data.frame(r |> group_by(canal) |> summarise(lignes = sum(lignes), ca =
 1 Boutique  12678 564473
 2     Site  13510 600164
 ```
-<!--sortie-->
 
 ```python
 r = pd.read_csv(os.path.join(TMP2, "ventes_r.csv"))
@@ -2916,10 +2885,9 @@ print("R = pandas :", bool((r["lignes"].values == pdm["lignes"].values).all() an
 ```text
 R = pandas : True
 ```
-<!--sortie-->
 
 
-Trois outils, un même résultat à l'euro près. Si DuckDB ou R avaient donné un écart, la première hypothèse n'aurait pas été « l'outil se trompe », mais « *je n'ai pas demandé la même chose aux deux* » : un filtre de dates différent, une jointure qui duplique, un arrondi. C'est cette recherche de la **différence de question** qui fait la valeur de la vérification croisée.
+Trois outils, un même résultat au dollar près. Si DuckDB ou R avaient donné un écart, la première hypothèse n'aurait pas été « l'outil se trompe », mais « *je n'ai pas demandé la même chose aux deux* » : un filtre de dates différent, une jointure qui duplique, un arrondi. C'est cette recherche de la **différence de question** qui fait la valeur de la vérification croisée.
 
 > ✅ **À retenir.**
 > - **Joindre** ajoute des colonnes, **empiler** ajoute des lignes ; le **type** de jointure est un choix d'analyse, et `indicator=True` en est le diagnostic.
@@ -2927,7 +2895,7 @@ Trois outils, un même résultat à l'euro près. Si DuckDB ou R avaient donné 
 > - Une jointure **n–n** multiplie les lignes **sans erreur** : un nom n'est jamais une clé ; on ajoute un critère et l'on **compte** les ambiguïtés restantes.
 > - Une source qui **dérive** (codage, séparateur, décimale, unité) se lit en **détectant** son format, pas en le devinant ; la **ligne de total** d'un fichier est une somme de contrôle gratuite.
 > - On **ne supprime rien sans preuve** : on garde, on marque, on documente l'incertitude résiduelle (ici moins de 1 %).
-> - Un écart n'est acceptable que **expliqué** ; une **anti-jointure** cherche ce qui manque (un canal entier, des commandes de test).
+> - Un écart n'est acceptable que **expliqué** ; une **anti-jointure** cherche ce qui manque ou ce qui est en trop (des commandes perdues, des commandes de test).
 > - Deux outils valent mieux qu'un : DuckDB et R ont retrouvé les chiffres de pandas.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.3 à 2.6, exercices 2.5 à 2.8.
@@ -2954,27 +2922,26 @@ Une remarque honnête : la table `ventes` (caisse et site) **ne contient pas le 
 
 ### 2.3.2 `groupby` et `agg` : compter sans compter deux fois
 
-L'outil est `groupby` suivi de `agg`, avec des **agrégats nommés** : `nom_de_la_colonne_résultat=("colonne_source", "fonction")`. Voici, par canal et par mois, le chiffre d'affaires, le nombre de lignes, le nombre de **commandes distinctes**, le panier moyen et le taux de marge.
+L'outil est `groupby` suivi de `agg`, avec des **agrégats nommés** : le nom de la colonne résultat, puis la colonne source et la fonction, comme `ca=("montant", "sum")`. Voici, par canal et par mois, le chiffre d'affaires, le nombre de lignes, le nombre de **commandes distinctes**, le panier moyen et le taux de marque.
 
 ```python
 par_mois = ventes.groupby(["canal", "mois"]).agg(ca=("montant", "sum"), lignes=("montant", "size"),
                                                 commandes=("id_commande", "nunique"), marge=("marge_ht", "sum"))
 par_mois["panier_moyen"] = par_mois["ca"] / par_mois["commandes"]
-par_mois["taux_marge"] = par_mois["marge"] / (par_mois["ca"] / 1.20)
+par_mois["taux_marque"] = par_mois["marge"] / (par_mois["ca"] / 1.20)
 print(par_mois.loc["Site"].tail(3).round(2).to_string())
 ```
 <!--sortie-->
 ```text
-               ca  lignes  commandes     marge  panier_moyen  taux_marge
-mois                                                                    
-2025-10  54999.72    1214        514  17848.28        107.00        0.39
-2025-11  62884.28    1552        693  19364.05         90.74        0.37
-2025-12  87496.07    1995        882  28616.09         99.20        0.39
+               ca  lignes  commandes     marge  panier_moyen  taux_marque
+mois                                                                     
+2025-10  54999.72    1214        514  17848.28        107.00         0.39
+2025-11  62884.28    1552        693  19364.05         90.74         0.37
+2025-12  87496.07    1995        882  28616.09         99.20         0.39
 ```
-<!--sortie-->
 
 
-Trois définitions à ne pas confondre. Le **nombre de lignes** (`size`) est un comptage d'articles : 1 995 en décembre pour le site. Le **nombre de commandes** (`nunique` sur `id_commande`) est un comptage de paniers : 882. Le **panier moyen** est le **chiffre d'affaires divisé par le nombre de commandes** (87 496 € / 882 = 99,20 €), et **non** le montant moyen d'une ligne, qui serait environ deux fois plus petit. Le taux de marge de décembre (39,2 %) est, comme en 2.1.2, un rapport de sommes.
+Trois définitions à ne pas confondre. Le **nombre de lignes** (`size`) est un comptage de lignes de vente : 1 995 en décembre pour le site. Le **nombre de commandes** (`nunique` sur `id_commande`) est un comptage de paniers : 882. Le **panier moyen** est le **chiffre d'affaires divisé par le nombre de commandes** (87 496 \$ / 882 = 99,20 \$), et **non** le montant moyen d'une ligne, qui serait environ deux fois plus petit. Le taux de marque de décembre (39,2 %) est, comme en 2.1.2, un rapport de sommes.
 
 Il y a pourtant un piège plus subtil que le choix de la fonction : certains comptages **ne s'additionnent pas**. Une commande appartient à **un seul** mois, donc le nombre de commandes distinctes d'une année est bien la somme des nombres mensuels. Un client, lui, peut acheter plusieurs mois. Comparons, avec la base, la somme des clients distincts mois par mois et le nombre de clients distincts de l'année.
 
@@ -2991,7 +2958,6 @@ somme des clients distincts de chaque mois : 10621
 clients distincts de l'année : 3875
 somme des commandes distinctes par mois : 12946 | commandes distinctes de l'année : 12946
 ```
-<!--sortie-->
 
 
 La somme des clients mensuels (10 621) est **2,7 fois** le nombre réel de clients (3 875) : les clients qui reviennent sont comptés autant de fois qu'ils achètent de mois différents. **Un comptage distinct n'est additif que si les groupes ne se recouvrent pas.** Règle pratique : un total « tous mois » d'un nombre de clients se recalcule **sur les données**, il ne se déduit **jamais** d'une colonne de totaux mensuels.
@@ -3020,7 +2986,6 @@ mois
 2025-12     0.457  0.543
 lignes avant / après transform : 26188 26188
 ```
-<!--sortie-->
 
 
 Chaque ligne porte désormais la part qu'elle représente dans son mois ; en les resommant par canal, on retrouve la part de chacun : en décembre, la Boutique pèse 45,7 % et le Site 54,3 % du chiffre d'affaires des deux sources (la somme des parts fait 1, ce qui est **un contrôle**). La dernière ligne affichée montre, avant et après, que `transform` **conserve toutes les lignes**, contrairement à `agg`.
@@ -3029,7 +2994,7 @@ Le **rang** (`rank`) réclame une décision de présentation : `method="dense"` 
 
 ### 2.3.4 Du grain ligne au grain commande, puis au grain client
 
-Fabriquer la table des commandes, puis celle des clients, se fait par deux agrégations successives. Chaque ligne de la table des clients **résume** ce que le client a fait : combien de commandes, quel chiffre d'affaires, quand pour la dernière fois (la **récence**), dans quel canal il achète le plus souvent.
+Fabriquer la table des commandes, puis celle des clients, se fait par deux agrégations successives. Chaque ligne de la table des clients **résume** ce que le client a fait : combien de commandes, quel chiffre d'affaires, quand pour la dernière fois (la **récence**), dans quel canal il achète le plus souvent (compté ici en lignes de vente ; en cas d'égalité, le premier canal dans l'ordre alphabétique).
 
 ```python
 fin = pd.Timestamp("2025-12-31")
@@ -3046,10 +3011,9 @@ mean           3.3   341.9           91.5
 50%            2.0   233.2           53.0
 max           25.0  3382.3          364.0
 ```
-<!--sortie-->
 
 
-La moyenne du nombre de commandes (3,3) est supérieure à la médiane (2) : quelques gros clients (jusqu'à 25 commandes) tirent la moyenne, et 32 % des clients n'ont acheté **qu'une fois** en 2025. Le client médian a dépensé 233 € et sa dernière commande date de 53 jours : tout ce qu'une **segmentation** de clientèle (volume III de cette série) saura exploiter.
+La moyenne du nombre de commandes (3,3) est supérieure à la médiane (2) : quelques gros clients (jusqu'à 25 commandes) tirent la moyenne, et 32 % des clients n'ont acheté **qu'une fois** en 2025. Le client médian a dépensé 233 \$ et sa dernière commande date de 53 jours : tout ce qu'une **segmentation** de clientèle (volume III de cette série) saura exploiter.
 
 Chaque changement de grain se **contrôle**. Les trois tables doivent porter le **même chiffre d'affaires** et le **même nombre de commandes**.
 
@@ -3063,7 +3027,6 @@ print("commandes :", v25["id_commande"].nunique(), "=", len(v25_cmd), "=", int(c
 CA des lignes : 1324763.72 | des commandes : 1324763.72 | des clients : 1324763.72
 commandes : 12946 = 12946 = 12946
 ```
-<!--sortie-->
 
 Un dernier point : la table des clients ne contient que les **acheteurs de 2025**. Si l'on veut parler **de tous** les clients (par exemple « quelle part est inactive ? »), il faut partir de la table complète des clients et faire une jointure **à gauche** : les clients sans achat auront des vides, qu'il faudra **remplacer par zéro pour les compteurs** (nombre de commandes, chiffre d'affaires), mais **pas** pour la récence (un client qui n'a jamais acheté n'a pas une récence de zéro jour). Cela rejoint le piège de 2.1.7 : le sens d'un vide dépend de la colonne.
 
@@ -3090,10 +3053,9 @@ print(f.groupby("trimestre")["montant"].sum().round(0).to_dict())
 lignes avant / après : 26188 26188 | dates sans correspondance : 0
 {1: 225285.0, 2: 273107.0, 3: 274942.0, 4: 391302.0}
 ```
-<!--sortie-->
 
 
-La jointure conserve les 26 188 lignes, sans date orpheline : le trimestre est ajouté à chaque ligne en un seul geste (le quatrième trimestre pèse 391 302 € contre 225 285 € pour le premier). Le **calendrier** offre autre chose : il liste **tous** les jours, y compris ceux où rien ne s'est vendu. Ici la Boutique a des ventes sur 365 jours sur 365, et le Site sur 365 : aucune journée creuse. Mais dans une série où un jour manquerait, c'est **la dimension de date qui le ferait voir**, alors qu'un `groupby` sur la table de faits ne produirait simplement **pas de ligne** pour ce jour (et un graphique le raccorderait sans rien dire).
+La jointure conserve les 26 188 lignes, sans date orpheline : le trimestre est ajouté à chaque ligne en un seul geste (le quatrième trimestre pèse 391 302 \$ contre 225 285 \$ pour le premier). Le **calendrier** offre autre chose : il liste **tous** les jours, y compris ceux où rien ne s'est vendu. Ici la Boutique a des ventes sur 365 jours sur 365, et le Site sur 365 : aucune journée creuse. Mais dans une série où un jour manquerait, c'est **la dimension de date qui le ferait voir**, alors qu'un `groupby` sur la table de faits ne produirait simplement **pas de ligne** pour ce jour (et un graphique le raccorderait sans rien dire).
 
 > 💡 **Intuition.** Une table de faits répond à « *combien ?* », une dimension à « *selon quoi ?* ». Quand une question commence par « par… » (par mois, par catégorie, par canal), elle désigne une dimension.
 
@@ -3117,17 +3079,16 @@ date
 2025-01-08  2552.0    20063.0  2568.0
 2025-12-31  2838.0  1164637.0  4778.0
 ```
-<!--sortie-->
 
 
-Le chiffre d'affaires cumulé atteint 1 164 637 € au 31 décembre (c'est exactement la somme de la table : un cumul **se termine par le total**, autre contrôle). La moyenne mobile ne commence qu'au septième jour : les six premières valeurs sont **vides** (6 jours), parce que `min_periods=7` refuse de calculer sur une fenêtre incomplète ; on préfère un vide à une valeur trompeuse. Elle vaut 3 208 € par jour à la mi-juin et 4 860 € à la mi-décembre. Le même cumul s'écrit en SQL par une **fonction fenêtre** (`sum(...) over (order by date)`, volume I, section 3.3.5) ; calculé avec DuckDB sur le fichier écrit en 2.2.9, il donne la même série.
+Le chiffre d'affaires cumulé atteint 1 164 637 \$ au 31 décembre (c'est exactement la somme de la table : un cumul **se termine par le total**, autre contrôle). La moyenne mobile ne commence qu'au septième jour : les six premières valeurs sont **vides** (6 jours), parce que `min_periods=7` refuse de calculer sur une fenêtre incomplète ; on préfère un vide à une valeur trompeuse. Elle vaut 3 208 \$ par jour à la mi-juin et 4 860 \$ à la mi-décembre. Le même cumul s'écrit en SQL par une **fonction fenêtre** (`sum(...) over (order by date)`, volume I, section 3.3.5) ; calculé avec DuckDB sur le fichier écrit en 2.2.9, il donne la même série.
 
 
 ![À gauche, chiffre d'affaires cumulé de 2025 (caisse et site) ; à droite, chiffre d'affaires quotidien et sa moyenne mobile sur sept jours, qui efface l'effet du jour de la semaine.](figures/ch02-cumul.png)
 
 ### 2.3.7 La somme de contrôle : rien n'a bougé
 
-Agréger, c'est résumer, donc **perdre** du détail ; mais il ne faut perdre **ni argent ni lignes**. Un jeu de **contrôles d'invariants** vérifie que les quantités qui doivent se conserver se conservent : le chiffre d'affaires est le même à tous les niveaux (ligne, mois, canal, commande), le nombre de commandes aussi, et les cumuls finissent sur le total. On en fait une petite fonction, que l'on **relance à chaque modification** de la chaîne.
+Agréger, c'est résumer, donc **perdre** du détail ; mais il ne faut perdre **ni argent ni lignes**. Un jeu de **contrôles d'invariants** vérifie que les quantités qui doivent se conserver se conservent : le chiffre d'affaires est le même à tous les niveaux (ligne, mois, canal, commande), aucun montant n'est vide, aucune ligne n'est sans date. On en fait une petite fonction, que l'on **relance à chaque modification** de la chaîne.
 
 ```python
 def controles(table):
@@ -3147,7 +3108,6 @@ CA par commande = CA total    True
 aucun montant vide            True
 aucune commande sans date     True
 ```
-<!--sortie-->
 
 Tous les contrôles passent. Leur valeur apparaît quand quelque chose **casse**. Refaisons, volontairement, la faute de 2.2.5 : joindre les ventes aux produits **sur le nom seul**, puis relancer les contrôles sur la table obtenue.
 
@@ -3161,10 +3121,9 @@ print("contrôle « CA par canal = CA total » sur la table fautive : ", bool(co
 lignes : 26188 -> 52376 | CA : 1164637 -> 2329273
 contrôle « CA par canal = CA total » sur la table fautive :  True
 ```
-<!--sortie-->
 
 
-Les contrôles de **cohérence interne** (ligne, mois, canal) passent même sur la table fautive : ils comparent la table **à elle-même**, et une jointure qui duplique des lignes duplique aussi ses totaux. Ce que la faute change, c'est la **comparaison à l'extérieur** : le chiffre d'affaires est multiplié par 2,0 (2 329 273 € au lieu de 1 164 637 €), ce que révélerait la comparaison avec la base ou avec le total des fichiers de la caisse. **Il faut donc les deux** : des contrôles internes (les invariants entre niveaux de détail) et des contrôles **externes** (un total qui vient d'ailleurs). C'est ce que le chapitre 3 systématise.
+Les contrôles de **cohérence interne** (ligne, mois, canal) passent même sur la table fautive : ils comparent la table **à elle-même**, et une jointure qui duplique des lignes duplique aussi ses totaux. Ce que la faute change, c'est la **comparaison à l'extérieur** : le chiffre d'affaires est multiplié par 2,0 (2 329 273 \$ au lieu de 1 164 637 \$), ce que révélerait la comparaison avec la base ou avec le total des fichiers de la caisse. **Il faut donc les deux** : des contrôles internes (les invariants entre niveaux de détail) et des contrôles **externes** (un total qui vient d'ailleurs). C'est ce que le chapitre 3 systématise.
 
 > ✅ **À retenir.**
 > - Le **grain** dit ce que représente une ligne ; on **garde la table la plus fine** et l'on en dérive les autres, jamais l'inverse.
@@ -3188,7 +3147,7 @@ Une même information peut s'écrire de deux façons. Le **format large** place 
 
 ### 2.4.1 Trois fonctions à connaître
 
-- **`melt`** (en R : `pivot_longer`) **dépivote** : il garde quelques colonnes d'identifiant et transforme **toutes les autres colonnes** en deux colonnes, `variable` et `valeur`. Il ne **calcule** rien.
+- **`melt`** (en R : `pivot_longer`) **dépivote** : il garde quelques colonnes d'identifiant et transforme **toutes les autres colonnes** en deux colonnes, appelées par défaut `variable` et `value`. Il ne **calcule** rien.
 - **`pivot`** (en R : `pivot_wider`) fait l'inverse, mais **ne sait pas agréger** : si deux lignes ont la même combinaison d'identifiants, il s'arrête.
 - **`pivot_table`** pivote **et** agrège (`aggfunc`) : c'est l'équivalent d'un tableau croisé dynamique de tableur, avec des totaux optionnels (`margins=True`).
 
@@ -3206,7 +3165,6 @@ Boutique  39234.0  33079.0   73688.0   564473.0
 Site      40221.0  32746.0   87496.0   600164.0
 Total     79455.0  65825.0  161184.0  1164637.0
 ```
-<!--sortie-->
 
 On le **redresse** en format long avec `melt` (après avoir retiré la ligne et la colonne de totaux, qui sont des **résumés**, pas des observations), puis on retourne au format large avec `pivot` : si tout va bien, on retombe sur le tableau de départ.
 
@@ -3225,10 +3183,9 @@ Boutique 2025-01 39234.0
     Site 2025-01 40221.0
 Boutique 2025-02 33079.0
 ```
-<!--sortie-->
 
 
-Deux canaux et douze mois donnent 24 lignes en format long : le **nombre de cellules** est conservé, c'est le contrôle de base. Le total du tableau large (1 164 637 €) est celui de la table des ventes, et le passage au format long n'a rien changé. Voyons maintenant ce qui se passe quand `pivot` rencontre deux lignes pour la même case.
+Deux canaux et douze mois donnent 24 lignes en format long : le **nombre de cellules** est conservé, c'est le contrôle de base. Le total du tableau large (1 164 637 \$) est celui de la table des ventes, et le passage au format long n'a rien changé. Voyons maintenant ce qui se passe quand `pivot` rencontre deux lignes pour la même case.
 
 ```python
 try:
@@ -3240,15 +3197,14 @@ except ValueError as e:
 ```text
 Index contains duplicate entries, cannot reshape
 ```
-<!--sortie-->
 
-Le message est clair : la table des ventes compte des milliers de lignes par couple (canal, mois) ; `pivot` ne sait pas **choisir** laquelle garder, donc il refuse. C'est une **protection** : `pivot_table` accepte, mais **à condition de dire comment agréger** (`aggfunc="sum"`), et l'on est obligé d'y penser. Dans un tableur, un tableau croisé dynamique fait la même chose sans prévenir : il somme par défaut, ce qui est faux si la colonne contient des prix unitaires ou des moyennes.
+Le message est clair : la table des ventes compte des centaines de lignes par couple (canal, mois), souvent plus de mille ; `pivot` ne sait pas **choisir** laquelle garder, donc il refuse. C'est une **protection** : `pivot_table` accepte, mais c'est à vous de **dire comment agréger** (`aggfunc="sum"` ; sans cet argument, il prend la moyenne, sans prévenir). Dans un tableur, un tableau croisé dynamique fait la même chose sans prévenir : il somme par défaut, ce qui est faux si la colonne contient des prix unitaires ou des moyennes.
 
 > 💡 **Intuition.** `melt` et `pivot` **déplacent** de l'information sans la changer (comme tourner un tableau d'un quart de tour) ; `pivot_table` **résume**. Un aller-retour qui ne retombe pas sur ses pieds trahit une clé en double ou une perte de lignes.
 
 ### 2.4.2 Le tableur de stocks : lire, nettoyer, dépivoter
 
-Le fichier `stocks_tableur.xlsx` ressemble à ce que l'on trouve dans toutes les entreprises : saisi à la main, lisible pour un humain, **hostile à une machine**. Ouvrons-le sans rien présumer, en lisant les cellules telles quelles avec `openpyxl` (la lecture d'un tableur avec pandas est vue au volume I, chapitre 4).
+Le fichier `stocks_tableur.xlsx` ressemble à ce que l'on trouve dans toutes les entreprises : saisi à la main, lisible pour un humain, **hostile à une machine**. Ouvrons-le sans rien présumer, en lisant les cellules telles quelles avec `openpyxl`, une bibliothèque qui lit les fichiers Excel cellule par cellule.
 
 ```python
 import openpyxl
@@ -3266,7 +3222,6 @@ CUISINE                NaN         None         None         None         None
     NaN Sous-total Cuisine =SUM(C6:C25) =SUM(D6:D25) =SUM(E6:E25) =SUM(F6:F25)
     NaN                NaN         None         None         None         None
 ```
-<!--sortie-->
 
 On y voit, en quelques lignes, les obstacles : une ligne **de catégorie** (`CUISINE`, cellule fusionnée, seule la première cellule porte la valeur), des lignes **de produits**, une ligne de **sous-total** (dont les cellules contiennent des **formules** ; le fichier n'ayant jamais été recalculé, `openpyxl` donne le texte de la formule et non son résultat), des lignes **vides**, et des **valeurs en texte**. Les lignes de produits se repèrent par un critère **sûr** : la référence suit le motif `P` suivi de trois chiffres. Les autres lignes (catégories, sous-totaux, vides) ne sont pas des observations et sont **écartées** (un sous-total lu comme une donnée ferait compter deux fois le stock). Regardons maintenant ce que contiennent les cellules textuelles.
 
@@ -3283,7 +3238,6 @@ rupture     120
 ND           49
 —            22
 ```
-<!--sortie-->
 
 
 Sur 1 440 cellules de stock, quatre catégories de **texte** : **131** nombres écrits comme du texte avec un espace en fin (`"28 "`) ; **120** mentions « rupture » ; **49** « ND » (non disponible) ; **22** tirets « — ». Il faut une **décision par catégorie**, et elle est de métier :
@@ -3311,7 +3265,6 @@ print(len(stock), "lignes | vides :", int(stock["stock"].isna().sum()), "| ruptu
 ```text
 1440 lignes | vides : 71 | ruptures : 120
 ```
-<!--sortie-->
 
 Cent vingt produits et douze mois font **1 440 lignes** en format long, ce que l'on attendait : le nombre de cellules est conservé, aucune n'a été perdue. Comme pour la caisse, on peut maintenant **juger le travail** avec le fichier de vérité, ce qui n'est possible qu'ici.
 
@@ -3325,7 +3278,6 @@ print("cellules identiques à la vérité :", int(egal.sum()), "sur", len(m))
 ```text
 cellules identiques à la vérité : 1440 sur 1440
 ```
-<!--sortie-->
 
 
 Toutes les 1 440 cellules coïncident avec la vérité, valeurs manquantes comprises. Ce n'est pas un exploit : les règles de lecture étaient simples et **chaque catégorie de cellule avait été examinée avant de convertir**. Le contrôle de fond reste le même que pour la caisse : **compter** (1 440 cellules avant et après), **classer** ce qui est inhabituel, **décider** par catégorie et **documenter**.
@@ -3348,7 +3300,6 @@ print(len(couv), "lignes produit-mois | stock < ventes du mois :", int(couv["sto
 ```text
 1369 lignes produit-mois | stock < ventes du mois : 392
 ```
-<!--sortie-->
 
 
 Sur 1 369 couples (produit, mois) dont le stock est connu, **29 %** (392) ont un stock de fin de mois **inférieur** aux ventes du mois : c'est la couverture inférieure à un mois, un signal de réassort à surveiller. Remarquez aussi que, parmi les 120 couples en rupture, 100 % ont **des ventes dans le mois** : une rupture de **fin** de mois n'interdit pas d'avoir vendu avant, et il ne faut pas confondre les deux.
@@ -3359,20 +3310,25 @@ Deux précautions de méthode s'imposent : les ventes de la caisse dont le produ
 
 ### 2.4.4 Le même geste dans les autres outils
 
-Dans **DuckDB**, `UNPIVOT` fait ce que fait `melt` ; on vérifie qu'il donne le même nombre de lignes.
+Dans **DuckDB**, `UNPIVOT` fait ce que fait `melt`. Comptons les lignes qu'il donne, avec son comportement par défaut puis avec l'option `INCLUDE NULLS`.
 
 ```python
 con2 = duckdb.connect(); con2.register("stock_large", produits_stock.rename(columns=str))
-n_sql = con2.sql("select count(*) from (unpivot stock_large on columns(* exclude (ref, designation)) into name mois value stock)").fetchone()[0]
+n_sql = {}
+for option in ["", "include nulls"]:
+    q = f"select count(*) from (from stock_large unpivot {option} (stock for mois in (columns(* exclude (ref, designation)))))"
+    n_sql[option or "défaut"] = con2.sql(q).fetchone()[0]
 print("lignes après UNPIVOT en SQL :", n_sql)
 ```
 <!--sortie-->
 ```text
-lignes après UNPIVOT en SQL : 1369
+lignes après UNPIVOT en SQL : {'défaut': 1369, 'include nulls': 1440}
 ```
-<!--sortie-->
 
-Dans **Power Query** (Excel), la même opération s'appelle « dépivoter les autres colonnes » ; on la lit dans le langage M de l'éditeur avancé. Ce qui suit n'est **pas exécuté** ici (Power Query n'est pas disponible sur la machine qui a produit ce livre) ; le résultat attendu est celui que pandas vient de donner : 1 440 lignes. Les noms des étapes et des fonctions sont à vérifier dans la documentation de votre version.
+
+Par défaut, `UNPIVOT` **écarte sans le dire les cellules vides** : 1 369 lignes, soit les 1 440 cellules moins les 71 stocks inconnus. Avec `INCLUDE NULLS`, on retrouve les 1 440 lignes de `melt`. Les deux outils font la même chose, mais pas par défaut : c'est le comptage des lignes qui le montre.
+
+Dans **Power Query** (Excel), la même opération s'appelle « dépivoter les autres colonnes » ; on la lit dans le langage M de l'éditeur avancé. Ce qui suit n'est **pas exécuté** ici (Power Query n'est pas disponible sur la machine qui a produit ce livre) ; le résultat attendu est celui de `melt` sur les cellules brutes : 1 440 lignes, où « rupture », « ND » et « — » restent à convertir. (Power Query écarte lui aussi les cellules vides quand il dépivote, mais cette feuille n'en a aucune dans les lignes de produits.) Les noms des étapes et des fonctions sont à vérifier dans la documentation de votre version.
 
 ```python
 // Power Query (langage M), non exécuté
@@ -3380,7 +3336,8 @@ let
     Source   = Excel.Workbook(File.Contents("stocks_tableur.xlsx"), null, true),
     Feuille  = Source{[Item = "Stock 2025", Kind = "Sheet"]}[Data],
     Entetes  = Table.PromoteHeaders(Table.Skip(Feuille, 3)),
-    Produits = Table.SelectRows(Entetes, each Text.StartsWith([#"Réf."], "P")),
+    Produits = Table.SelectRows(Entetes, each [#"Réf."] <> null and
+                   Text.StartsWith([#"Réf."], "P") and Text.Length([#"Réf."]) = 4),   // « PAPETERIE » commence aussi par P
     Long     = Table.UnpivotOtherColumns(Produits, {"Réf.", "Désignation"}, "Mois", "Stock")
 in
     Long
@@ -3390,7 +3347,7 @@ En R, ce serait `pivot_longer(cols = -c(ref, designation), names_to = "mois", va
 
 > ✅ **À retenir.**
 > - **Large** pour lire, **long** pour calculer, tracer et joindre ; `melt` et `pivot` déplacent sans modifier, `pivot_table` **résume**.
-> - Un **aller-retour** large → long → large qui ne retombe pas sur ses pieds trahit un doublon ou une perte ; le **nombre de cellules** est conservé.
+> - Un **aller-retour** large → long → large qui ne retombe pas sur ses pieds trahit un doublon ou une perte ; le **nombre de cellules** est conservé (attention aux outils qui écartent les cellules vides).
 > - Un tableur « fait main » se lit en **cellules brutes** : repérer les lignes utiles par un motif sûr, écarter titres et sous-totaux, **classer** les valeurs textuelles et décider **par catégorie** (nombre, zéro, inconnu).
 > - **« Inconnu » n'est pas zéro** : un `NaN` dit « on ne sait pas », un zéro dit « rupture ».
 > - Avant de joindre, on ramène les deux tables au **même grain** (produit × mois), clé unique des deux côtés.
@@ -3402,11 +3359,11 @@ En R, ce serait `pivot_longer(cols = -c(ref, designation), names_to = "mois", va
 
 > 🧭 **Section complémentaire.** Elle traite d'un problème qui fait suite à tout ce qui précède : **relier deux enregistrements qui désignent la même chose sans être écrits de la même façon**. La gérante a un fichier clients (le CRM) où **les mêmes personnes apparaissent plusieurs fois**, et un catalogue de fournisseur qui nomme ses produits à sa manière. Rien de ce qui suit n'est nécessaire à la suite du volume ; le chapitre 3 reprend la **réconciliation** de sources avec ses seuils et ses rapports d'exceptions.
 
-Jusqu'ici, nous avons joint des tables par des clés **exactes** : un numéro de produit, une référence de commande. Mais beaucoup de données n'ont **pas de clé commune**. Le CRM a enregistré la même cliente trois fois, une fois en majuscules, une fois sans accent, une fois avec une faute de frappe ; le fournisseur écrit « CASSEROLE NORDIQUE » là où la boutique écrit « Casserole nordique ». On parle de **rapprochement d'enregistrements** (*record linkage*) ou de **dédoublonnage** (*deduplication*) quand les deux fichiers sont le même. La méthode combine quatre idées : **normaliser**, **mesurer une ressemblance**, **limiter les comparaisons** (le *blocage*) et **décider** avec un seuil.
+Jusqu'ici, nous avons joint des tables par des clés **exactes** : un numéro de produit, une référence de commande. Mais beaucoup de données n'ont **pas de clé commune**. Le CRM a enregistré la même cliente trois fois, une fois en majuscules, une fois avec le nom et le prénom inversés, une fois avec une faute de frappe ; le fournisseur écrit « CASSEROLE NORDIQUE » là où la boutique écrit « Casserole nordique ». On parle de **rapprochement d'enregistrements** (*record linkage*) ou de **dédoublonnage** (*deduplication*) quand les deux fichiers sont le même. La méthode combine quatre idées : **normaliser**, **mesurer une ressemblance**, **limiter les comparaisons** (le *blocage*) et **décider** avec un seuil.
 
 ### 2.5.1 Pourquoi les clés exactes échouent
 
-Le CRM contient 7 000 lignes une fois retirées les 140 lignes de test, pour 6 000 clients distincts : près de **mille lignes sont des doublons**. Pour **juger** les méthodes de cette section, nous avons besoin de savoir quelles lignes désignent la même personne. Dans la vie réelle, on étiquette à la main un **échantillon** et l'on évalue sur lui ; ici, le fichier de vérité nous donne **toutes** les paires, ce qui permet de mesurer exactement. Une **paire vraie** est un couple de lignes du CRM qui désignent le même client.
+Le CRM contient 7 000 lignes une fois retirées les 140 lignes de test, pour 6 000 clients distincts : **mille lignes sont des doublons**. Pour **juger** les méthodes de cette section, nous avons besoin de savoir quelles lignes désignent la même personne. Dans la vie réelle, on étiquette à la main un **échantillon** et l'on évalue sur lui ; ici, le fichier de vérité nous donne **toutes** les paires, ce qui permet de mesurer exactement. Une **paire vraie** est un couple de lignes du CRM qui désignent le même client.
 
 ```python
 import itertools
@@ -3423,10 +3380,9 @@ print(len(crm), "lignes |", len(vraies), "paires de lignes qui désignent le mê
 ```text
 7000 lignes | 1050 paires de lignes qui désignent le même client
 ```
-<!--sortie-->
 
 
-Il y a donc 1 050 paires vraies à retrouver. Les deux fonctions suivantes sont l'outil de mesure de toute la section : `paires` construit toutes les paires de lignes qui partagent une valeur de clé, et `juger` compare cet ensemble aux paires vraies. Deux mesures s'y lisent : la **précision** (parmi les paires proposées, quelle part est vraie ?) et le **rappel** (parmi les paires vraies, quelle part a été trouvée ?).
+Il y a donc 1 050 paires vraies à retrouver (un client enregistré trois fois fait trois paires). Les deux fonctions suivantes sont l'outil de mesure de toute la section : `paires` construit toutes les paires de lignes qui partagent une valeur de clé, et `juger` compare cet ensemble aux paires vraies. Deux mesures s'y lisent : la **précision** (parmi les paires proposées, quelle part est vraie ?) et le **rappel** (parmi les paires vraies, quelle part a été trouvée ?).
 
 ```python
 def paires(df, cles):
@@ -3455,7 +3411,6 @@ mail_brut  {'paires': 425, 'précision': 0.993, 'rappel': 0.402}
 telephone  {'paires': 211, 'précision': 1.0, 'rappel': 0.201}
 nom_brut   {'paires': 192, 'précision': 0.979, 'rappel': 0.179}
 ```
-<!--sortie-->
 
 
 Les clés exactes sont **très précises** (presque toutes les paires proposées sont vraies : 99,3 % pour l'e-mail) mais leur **rappel est mauvais** : 40 % des paires vraies pour l'e-mail, 20 % pour le téléphone, 18 % pour le nom. L'égalité stricte rate tout ce qui est écrit **un peu** différemment. C'est la première leçon : une clé exacte donne peu de **faux positifs**, beaucoup de **faux négatifs**.
@@ -3484,7 +3439,6 @@ print("villes distinctes :", crm["ville"].nunique(), "->", crm["ville_norm"].nun
 ```text
 villes distinctes : 119 -> 20 | années de naissance utilisables : 6960
 ```
-<!--sortie-->
 
 
 Les 119 écritures de villes se ramènent à 20 villes, celles du fichier ; 99,4 % des lignes ont une année de naissance utilisable. Voyons l'effet sur les clés exactes.
@@ -3498,7 +3452,6 @@ for cle in ["mail_norm", "tel_norm"]:
 mail_norm  {'paires': 698, 'précision': 0.994, 'rappel': 0.661}
 tel_norm   {'paires': 1050, 'précision': 1.0, 'rappel': 1.0}
 ```
-<!--sortie-->
 
 Le gain est spectaculaire pour le téléphone : une fois réduit à neuf chiffres, il retrouve **100 %** des paires vraies avec une précision de 100 %, alors que l'e-mail normalisé n'en retrouve que 66 % (les lignes dont l'e-mail est absent, ou mal écrit, lui échappent). Voilà un cas où la **normalisation suffit** et où l'appariement approximatif serait superflu : c'est même la première chose à essayer. Notre téléphone a été fabriqué intact (il n'a subi que des changements de **forme**) ; **dans la vie réelle, un numéro change, manque ou est partagé par un foyer**, et l'on ne s'y fie pas à lui seul.
 
@@ -3521,7 +3474,6 @@ v  3  2  1  0  1  2
 e  4  3  2  1  1  1
 l  5  4  3  2  1  2
 ```
-<!--sortie-->
 
 
 La dernière case donne la distance : 2. Permuter deux lettres coûte **deux** opérations (deux remplacements), alors qu'un humain y voit **une** seule faute de frappe : certaines variantes de la distance (Damerau-Levenshtein) comptent la permutation pour un. On transforme la distance en **similarité** entre 0 et 100 en la rapportant à la longueur : similarité = 100 × (1 − distance / longueur maximale).
@@ -3531,6 +3483,8 @@ Trois autres mesures complètent la boîte à outils, car aucune ne convient à 
 - la similarité de **Jaro-Winkler** : pense aux **fautes de frappe dans un nom** ; elle récompense les **lettres communes à peu près au même endroit** et donne un **bonus aux débuts identiques** (une faute au milieu d'un nom coûte moins qu'une au début) ;
 - le **`token_set_ratio`** de `rapidfuzz` : compare des **ensembles de mots**, **sans tenir compte de l'ordre** ni des mots en plus : adapté aux noms inversés et aux désignations qui ajoutent un mot ;
 - la comparaison d'**initiales** : « M. Dormar » désigne probablement « Mirelo Dormar ».
+
+Le simple `ratio` de `rapidfuzz`, proche parent de la similarité de Levenshtein (il ne compte que les insertions et les suppressions), sert de point de comparaison.
 
 ```python
 from rapidfuzz import fuzz
@@ -3548,14 +3502,13 @@ mirelo dormar dormar mirelo     46            62        100
 mirelo dormar      m dormar     76            77         86
 mirelo dormar talina kelmar     46            55         38
 ```
-<!--sortie-->
 
 
-Le tableau montre pourquoi on choisit la mesure **selon le défaut que l'on attend** : une faute de frappe garde une similarité élevée avec toutes les mesures (92 pour le simple ratio) ; l'**inversion** du nom et du prénom est invisible pour le ratio (46) mais **parfaite** pour `token_set_ratio` (100) ; l'initiale donne 86, un peu moins ; deux personnes différentes sont à 38. Pour nos données, où les défauts sont de ces quatre sortes, nous prendrons `token_set_ratio` sur les mots **triés** du nom.
+Le tableau montre pourquoi on choisit la mesure **selon le défaut que l'on attend** : une faute de frappe garde une similarité élevée avec toutes les mesures (92 pour le simple ratio) ; l'**inversion** du nom et du prénom est invisible pour le ratio (46) mais **parfaite** pour `token_set_ratio` (100) ; l'initiale donne 86, un peu moins ; deux personnes différentes sont à 38. Pour nos données, où les défauts sont de ces trois sortes, nous prendrons `token_set_ratio` sur les mots **triés** du nom.
 
 ### 2.5.4 Limiter les comparaisons : le blocage
 
-Comparer toutes les lignes du CRM deux à deux est impossible à grande échelle : pour 7 000 lignes, il y a **24 496 500 paires**. Même à un millier de comparaisons par seconde, c'est une journée entière. Le **blocage** consiste à ne comparer que des paires **plausibles** : celles qui partagent une valeur **grossière** et **fiable** (une clé de blocage). Ici, la **ville normalisée** et l'**année de naissance** : deux lignes qui désignent la même personne ont presque toujours ces deux valeurs identiques.
+Comparer toutes les lignes du CRM deux à deux est impossible à grande échelle : pour 7 000 lignes, il y a **24 496 500 paires**. Même à un millier de comparaisons par seconde, il faudrait près de sept heures. Le **blocage** consiste à ne comparer que des paires **plausibles** : celles qui partagent une valeur **grossière** et **fiable** (une clé de blocage). Ici, la **ville normalisée** et l'**année de naissance** : deux lignes qui désignent la même personne ont presque toujours ces deux valeurs identiques.
 
 ```python
 bloc = paires(crm, ["ville_norm", "annee_naiss"])
@@ -3568,14 +3521,13 @@ print("blocage :", juger(bloc))
 paires à comparer : 42538 sur 24496500 | part gardée : 0.17 %
 blocage : {'paires': 42538, 'précision': 0.024, 'rappel': 0.984}
 ```
-<!--sortie-->
 
 
-Le blocage réduit le nombre de comparaisons de **576 fois** : de 24 496 500 à 42 538 paires (0,17 % du total). Il y a un prix : le **rappel** du blocage, 98,4 %, est une **limite supérieure** de tout ce qui suivra ; une paire vraie qui ne partage ni ville ni année de naissance n'est jamais comparée (par exemple si l'année est absente ou impossible). Le choix de la clé est un arbitrage entre vitesse et rappel ; on le **mesure**, on ne le devine pas. Dans la pratique, on fait souvent **plusieurs passes** avec des clés de blocage différentes (ville et année ; puis e-mail ; puis premières lettres du nom) et l'on réunit les paires trouvées.
+Le blocage réduit le nombre de comparaisons de **576 fois** : de 24 496 500 à 42 538 paires (0,17 % du total). Il y a un prix : le **rappel** du blocage, 98,4 %, est une **limite supérieure** de tout ce qui suivra ; une paire vraie qui ne partage pas **à la fois** la ville et l'année de naissance n'est jamais comparée (par exemple si l'année est absente ou impossible). Le choix de la clé est un arbitrage entre vitesse et rappel ; on le **mesure**, on ne le devine pas. Dans la pratique, on fait souvent **plusieurs passes** avec des clés de blocage différentes (ville et année ; puis e-mail ; puis premières lettres du nom) et l'on réunit les paires trouvées.
 
 ### 2.5.5 Un score, trois zones
 
-Pour chaque paire du blocage, on calcule un **score** qui combine les indices disponibles : la ressemblance des noms (pondérée 60 %) et celle de la partie locale de l'e-mail, avant le `@` (40 %), quand les deux e-mails sont présents. Si l'un des deux manque, on ne peut s'appuyer que sur le nom, et l'on **pénalise** légèrement le score (90 % de la similarité du nom) : moins d'indices, moins de certitude. Ces poids sont des **choix**, que l'on réglera sur les résultats.
+Pour chaque paire du blocage, on calcule un **score** qui combine les indices disponibles : la ressemblance des noms (pondérée 60 %) et celle de la partie locale de l'e-mail, avant le `@` (40 %), quand les deux e-mails sont présents. Si l'un des deux manque, on ne peut s'appuyer que sur le nom, et l'on **pénalise** légèrement le score (90 % de la similarité du nom) : moins d'indices, moins de certitude. Ces poids sont des **choix**, que l'on pourrait régler sur un échantillon étiqueté.
 
 ```python
 rec = crm.set_index("id_crm")[["nom_tri", "mail_norm"]].to_dict("index")
@@ -3598,7 +3550,6 @@ vrai
 False  41505.0  36.5   6.9  35.7   92.9
 True    1033.0  95.3  60.0  97.9  100.0
 ```
-<!--sortie-->
 
 
 Les deux populations sont **bien séparées** : les paires vraies ont un score médian de 98 et une moyenne de 95 ; les fausses paires (deux personnes différentes de la même ville et de la même année de naissance) ont une moyenne de 36. Elles se **chevauchent** pourtant dans une zone intermédiaire : la pire fausse paire atteint 93, la moins bonne paire vraie 60. C'est ce chevauchement qui rend inévitable une décision **à trois zones** plutôt qu'à deux : **accepter** automatiquement au-dessus d'un seuil haut, **rejeter** en dessous d'un seuil bas, et envoyer la **zone grise** à une **revue manuelle**.
@@ -3621,12 +3572,11 @@ acceptées : 975 | précision : 0.998 | rappel global : 0.927
 à revoir  : 136 | part de vraies paires : 0.397
 rappel si la revue manuelle tranche juste : 0.978
 ```
-<!--sortie-->
 
 
-La zone **automatique** ne propose que 975 paires, dont **99,8 %** sont vraies (seulement 2 fausses) : on peut fusionner sans relire. Elle retrouve 93 % des paires vraies. La **zone grise** compte 136 paires dont 54 sont vraies et 82 fausses : à la limite du jugement humain, et c'est justement pour cela qu'on les **soumet à un humain** plutôt qu'à un seuil. Si la revue manuelle tranche juste, le rappel monte à 98 % : le reste est hors de portée du blocage.
+La zone **automatique** ne propose que 975 paires, dont **99,8 %** sont vraies (seulement 2 fausses) : on peut fusionner sans relire. Elle retrouve 93 % des paires vraies. La **zone grise** compte 136 paires dont 54 sont vraies et 82 fausses : à la limite du jugement humain, et c'est justement pour cela qu'on les **soumet à un humain** plutôt qu'à un seuil. Si la revue manuelle tranche juste, le rappel monte à 98 % : sur les 23 paires qui manquent encore, 17 n'ont jamais été comparées (le blocage les a écartées) et 6 ont un score inférieur à 70.
 
-Dans la vie réelle, on ne dispose pas des paires vraies. Mais on peut **auditer** avec un **second indice indépendant**, ici le téléphone que nous avons gardé de côté : parmi les paires acceptées, combien partagent aussi le même numéro ?
+Dans la vie réelle, on ne dispose pas des paires vraies. Mais on peut **auditer** avec un **second indice indépendant**, ici le téléphone que nous avons gardé de côté : parmi les paires de score élevé (80 et plus, un seuil pris au milieu de la zone grise), combien partagent aussi le même numéro ?
 
 ```python
 tel = crm.set_index("id_crm")["tel_norm"]
@@ -3640,7 +3590,6 @@ score ≥ 80
 False           41496     39
 True                9    994
 ```
-<!--sortie-->
 
 
 Parmi les paires au score d'au moins 80, **994 sur 1003** partagent le même numéro (99,1 %), alors que seulement 39 paires de **plus bas** score le partagent aussi. Les deux avis **concordent** presque toujours, ce qui renforce la confiance sans jamais la prouver : c'est ce que l'on appelle une **validation croisée par un indice indépendant**.
@@ -3656,7 +3605,6 @@ coûts égaux                         seuil optimal : 75 (coût 55)
 fusion erronée 10 fois plus grave   seuil optimal : 85 (coût 97)
 doublon raté 10 fois plus grave     seuil optimal : 75 (coût 262)
 ```
-<!--sortie-->
 
 
 Avec des coûts égaux, le seuil optimal est **75** ; quand une **fusion erronée est dix fois plus grave** qu'un doublon raté (par exemple parce que la fusion supprime l'historique), il monte à **85** : on accepte moins, on laisse plus de doublons ; quand c'est un **doublon raté qui est dix fois plus grave** (envoi en double d'un courrier coûteux), il est de **75** (sur une grille de seuils de cinq en cinq : un balayage plus fin déplacerait un peu ces optimums). La conclusion pratique : **on ne choisit pas un seuil « en soi »**, on le choisit **avec la personne qui supporte les conséquences**, et l'on **écrit** pourquoi.
@@ -3670,7 +3618,6 @@ Le même raisonnement s'applique au catalogue du fournisseur : relier chacune de
 ```text
 lignes du catalogue : 118 | acceptées : 108 | rejetées : 10
 ```
-<!--sortie-->
 
 On accepte un appariement si la similarité de nom est d'**au moins 70** **et** si l'écart de prix ne dépasse pas **3,5 %** (le catalogue a été fabriqué avec ±3 % d'écart sur le coût d'achat : le seuil a été choisi **avec** cette information, comme on choisit une tolérance avec le fournisseur). Jugeons le résultat avec la vérité.
 
@@ -3688,7 +3635,6 @@ produits du catalogue qui existent à la boutique : 108 | nouveautés : 10
 nouveautés correctement rejetées : 10
 bons appariements avec le nom et le prix : 107 | avec le nom seul : 58
 ```
-<!--sortie-->
 
 
 Les 108 lignes acceptées sont exactement les 108 produits qui existent à la boutique ; les 10 **nouveautés** du fournisseur (qui n'ont aucun équivalent) sont toutes **rejetées** (10 sur 10) : aucun faux appariement. Le prix a fait la différence : avec le **nom seul**, seuls 58 appariements sur 108 (54 %) sont bons, parce que chaque nom est porté par deux produits ; avec le **nom et le prix**, 107 sur 108 (99 %). Le seul échec (1 ligne) est le produit 62 apparié à la place du 72 : **les deux produits sont indiscernables** (même nom, même coût d'achat), comme nous l'avions vu en 2.2.5. Aucune méthode, humaine ou automatique, ne pourrait trancher sans une information de plus (un numéro d'article, une date d'entrée au catalogue). **Savoir qu'on ne peut pas décider est un résultat.**
@@ -3722,10 +3668,10 @@ Le chapitre a mis des chiffres sur des idées que l'on retient souvent comme des
 
 | Ce que l'on a vu | Ce que l'on a mesuré |
 |---|---|
-| Fichiers de la caisse lus sans reconstitution | 13 077 € de moins que le total affiché en pied de fichier |
-| Après reconstitution des montants vides | 3 499 € de plus (0,62 %) : les lignes identiques |
+| Fichiers de la caisse lus sans reconstitution | 13 077 \$ de moins que le total affiché en pied de fichier |
+| Après reconstitution des montants vides | 3 499 \$ de plus (0,62 %) : les lignes identiques |
 | Jointure sur le nom seul | de 12 678 à 25 356 lignes, chiffre d'affaires doublé |
-| Montants du site | médiane de 87 € en août, 8 426 € en octobre : changement d'unité |
+| Montants du site | médiane de 87 \$ en août, 8 426 \$ en octobre : changement d'unité |
 | Canal absent des deux sources | 11 % du chiffre d'affaires de l'année |
 | Comptage de clients mois par mois, sommé | 2,7 fois le nombre réel de clients |
 | Clés exactes sur le CRM, e-mail brut | 40 % des doublons retrouvés ; téléphone normalisé : 100 % |
@@ -3764,9 +3710,9 @@ Vous avez les moyens de répondre. Les chapitres 1 et 2 de ce volume vous ont ap
 
 Une erreur de données coûte rarement de l'argent le jour où elle se produit. Elle en coûte **plus tard**, quand quelqu'un prend une décision sur un chiffre faux : commander trop de stock, relancer deux fois la même cliente, croire qu'une campagne a doublé les ventes alors qu'une plateforme a changé d'unité. Trois idées guident le chapitre.
 
-- **La qualité se mesure.** « Les données sont sales » n'est pas un diagnostic. « 3,2 % des e-mails sont absents, 1,4 % de ceux qui sont renseignés sont mal formés et 14,3 % des lignes sont des copies d'une autre ligne » en est un, que l'on peut suivre dans le temps et comparer à un seuil.
+- **La qualité se mesure.** « Les données sont sales » n'est pas un diagnostic. « 3,2 % des e-mails sont absents, 1,4 % de ceux qui sont renseignés sont mal formés et 14,3 % des lignes (hors lignes de test) sont des copies d'une autre ligne » en est un, que l'on peut suivre dans le temps et comparer à un seuil.
 - **La qualité est relative à un usage.** Un fichier de clients peut être excellent pour calculer le chiffre d'affaires par ville et inutilisable pour envoyer des e-mails. On ne dit pas « propre » ou « sale » : on dit « assez bon pour *quoi* ».
-- **Un chiffre ne vaut que par son recoupement.** Une source seule ne prouve rien ; deux sources qui s'accordent, ou dont on **explique** le désaccord à l'euro près, valent beaucoup. C'est la réconciliation.
+- **Un chiffre ne vaut que par son recoupement.** Une source seule ne prouve rien ; deux sources qui s'accordent, ou dont on **explique** le désaccord au dollar près, valent beaucoup. C'est la réconciliation.
 
 > 💡 **Intuition.** Le comptable et le pilote ont le même réflexe : ils **recoupent**. Le comptable rapproche le relevé de la banque et le journal des écritures ; le pilote vérifie l'altimètre contre le vario et la carte. Aucun des deux ne se fie à un instrument unique, et aucun n'accepte un écart qu'il ne sait pas expliquer.
 
@@ -3782,7 +3728,7 @@ Deux sections facultatives prolongent ce parcours : **➕ 3.4 Règles de réconc
 
 ## Les données du chapitre
 
-> 📦 **Cinq fichiers désordonnés, une base de référence.** Les fichiers de la boutique ont été **fabriqués** à partir d'une base propre, avec des défauts connus ; la « vérité » est conservée à part, ce qui permet de **juger** un contrôle ou un rapprochement. Les fichiers `verite_*` ne sont jamais des entrées d'un traitement : nous ne les ouvrirons qu'à la fin d'une étude, pour savoir si nous avions raison.
+> 📦 **Cinq sources désordonnées, une base de référence.** Les fichiers de la boutique ont été **fabriqués** à partir d'une base propre, avec des défauts connus ; la « vérité » est conservée à part, ce qui permet de **juger** un contrôle ou un rapprochement. Les fichiers `verite_*` ne sont jamais des entrées d'un traitement : nous ne les ouvrons que pour juger un résultat, c'est-à-dire pour savoir si nous avions raison.
 > - **`crm_clients.csv`** : le CRM, 7 140 lignes pour 6 000 clients (des clients en double, des lignes de test, des formats mêlés) ;
 > - **`site_commandes.csv`** et **`site_lignes.csv`** : l'export de la plateforme web pour le canal Site en 2025, 6 259 lignes d'en-tête ;
 > - **`caisse/caisse_2025-01.csv` … `caisse_2025-12.csv`** : 12 fichiers de la caisse de la boutique, 12 678 lignes en tout, dont le format a changé deux fois dans l'année ;
@@ -3846,7 +3792,7 @@ prenom                    100.0
 
 Trois colonnes manquent de valeurs : le consentement est absent dans 30,3 % des lignes, le code postal dans 5,9 % et l'e-mail dans 3,2 %. Mais attention au **sens** de l'absence. Une cellule vide peut signifier « non demandé », « refusé », « oublié », ou « n'existe pas ». Pour un consentement, l'absence ne veut **pas** dire « oui » : elle veut dire « on ne sait pas », et la règle prudente est de ne pas écrire à la personne. À l'échelle de la ligne, seules 63,8 % des lignes (4 557) ont à la fois un e-mail, un code postal et un consentement.
 
-> ⚠️ **Piège : l'absence déguisée.** Une valeur « manquante » n'est pas toujours vide. Dans un autre fichier de la boutique (le tableur des stocks), l'absence s'écrit « ND », « — » ou « rupture » ; dans un formulaire, on trouve « 0000000000 » ou « inconnu ». Ces valeurs comptent comme **présentes** pour un indicateur naïf, alors qu'elles sont absentes pour l'usage. Avant de mesurer la complétude, il faut lister les valeurs « bidon » de chaque colonne (le chapitre 1 de ce volume en traite le nettoyage).
+> ⚠️ **Piège : l'absence déguisée.** Une valeur « manquante » n'est pas toujours vide. Dans un autre fichier de la boutique (le tableur des stocks), l'absence s'écrit « ND » ou « — », et un produit épuisé est noté « rupture » au lieu de 0 ; dans un formulaire, on trouve « 0000000000 » ou « inconnu ». Ces valeurs comptent comme **présentes** pour un indicateur naïf, alors qu'elles ne sont pas utilisables telles quelles. Avant de mesurer la complétude, il faut lister les valeurs « bidon » de chaque colonne (le chapitre 1 de ce volume en traite le nettoyage).
 
 Les manquants ne sont pas tous équivalents pour l'analyse : tout dépend de **pourquoi** ils manquent (au hasard, selon une autre variable, ou à cause de la valeur elle-même) ; la section 1.1 de ce volume en donne la typologie. Ici, nous mesurons seulement leur **ampleur**.
 
@@ -3893,7 +3839,7 @@ Le test trouve 677 lignes redondantes, soit 9,7 % du fichier hors tests. Garde-f
 
 La **cohérence** demande que les données ne se contredisent pas. On la regarde à trois niveaux.
 
-- **Entre colonnes d'une même ligne.** Un client ne peut pas s'être inscrit avant sa naissance, ni à six ans ; un code postal appartient à une ville ; la quantité multipliée par le prix donne (au plus) le montant.
+- **Entre colonnes d'une même ligne.** Un client ne peut pas s'être inscrit avant sa naissance, ni à six ans ; un code postal appartient à une ville ; le montant ne peut pas dépasser la quantité multipliée par le prix.
 - **Entre lignes d'une même table.** Deux lignes qui décrivent le même client ne doivent pas lui donner deux dates de naissance.
 - **Entre sources.** Le total que la caisse imprime en bas de son fichier doit égaler la somme de ses lignes ; l'export du site doit retrouver, commande par commande, ce que la base enregistre. Cette cohérence-là est celle de la **réconciliation** (3.3).
 
@@ -3911,7 +3857,7 @@ inscrits avant 16 ans : 277 | dates de naissance illisibles : 666
 ```
 
 
-Deux observations. Premièrement, 666 dates de naissance (9,3 %) ne se lisent pas du tout : 68 sont impossibles (le 31 février, l'année 2030…), les autres viennent d'une saisie à l'américaine (`mois/jour/année`) dont le « mois » dépasse 12 quand on la lit à la française. Deuxièmement, et c'est plus inquiétant, ces mêmes saisies à l'américaine (1051 lignes) donnent dans 429 cas une date **parfaitement lisible mais fausse** (le 3 avril devenu le 4 mars) : le contrôle de cohérence ne les voit pas. Un contrôle n'attrape que ce qu'il sait voir. Le contrôle d'âge signale aussi 277 clients « inscrits avant 16 ans » : sans enquête, on ne sait pas si c'est la date de naissance ou la date d'inscription qui est fausse, et l'on **signale** la ligne au lieu de la corriger.
+Deux observations. Premièrement, 666 dates de naissance (9,3 %) ne se lisent pas du tout : 44 n'existent pas au calendrier (le 31 février, le mois 13…), les 622 autres viennent d'une saisie à l'américaine (`mois/jour/année`) dont le « mois » dépasse 12 quand on la lit à la française. Deuxièmement, et c'est plus inquiétant, ces saisies à l'américaine sont 1 051 en tout, et les 429 restantes donnent une date **parfaitement lisible** : elle est juste dans les 31 cas où le jour et le mois portent le même numéro, et **fausse** dans les 398 autres (le 4 mars devenu le 3 avril). Le contrôle de cohérence n'en voit presque aucune. Un contrôle n'attrape que ce qu'il sait voir. Le contrôle d'âge signale aussi 277 clients « inscrits avant 16 ans » : sans enquête, on ne sait pas si c'est la date de naissance ou la date d'inscription qui est fausse, et l'on **signale** la ligne au lieu de la corriger.
 
 > ⚠️ **Piège : lire sans deviner.** Quand le format d'une date est ambigu, ne choisissez pas silencieusement : comptez les lignes ambiguës, signalez-les, et demandez à la source quel format elle emploie. Convertir 1 051 dates « au pif » vous donne un fichier qui a l'air propre et qui ment.
 
@@ -3934,7 +3880,7 @@ commandes dont le total lu est exact : 59.8 %
 ```
 
 
-Seules 59,8 % des commandes sont exactes. En séparant l'export en deux périodes, la réponse devient limpide : 100,0 % d'exactitude **avant** le 15 septembre, 0,0 % **après**. Ce n'est pas une panne progressive : c'est un événement ponctuel (la plateforme a changé l'unité de ses montants, qui sont devenus des centimes), que 3.2.5 et 3.3.3 sauront détecter et expliquer.
+Seules 59,8 % des commandes sont exactes. En séparant l'export en deux périodes, la réponse devient limpide : 100,0 % d'exactitude **avant** le 15 septembre, 0,0 % **à partir de ce jour**. Ce n'est pas une panne progressive : c'est un événement ponctuel (la plateforme a changé l'unité de ses montants, qui sont devenus des centimes), que 3.2.5 et 3.3.3 sauront détecter et expliquer.
 
 L'exactitude se mesure aussi sans référence externe, par des **bornes de plausibilité**. Pour les 6 000 lignes de commande saisies à la main, un montant doit être strictement positif et ne pas dépasser la quantité multipliée par le prix : 98,6 % des lignes respectent cette règle, et les 85 autres sont les erreurs de saisie injectées dans le fichier (décimale décalée, signe inversé, zéro, valeur 9999). Cette règle de **plausibilité** ne prouve pas l'exactitude d'une valeur, mais elle prouve l'**inexactitude** de celles qui l'enfreignent.
 
@@ -3988,11 +3934,11 @@ Site            100.0      79.9     98.1       59.8        59.8
 
 La première ligne de code calcule les indicateurs, la deuxième moyenne ceux qui sont des pourcentages (l'actualité est un retard en jours, qu'on lit à part) ; le tableau suivant donne le score de chaque dimension pour chaque source.
 
-![Tableau de bord de qualité des trois sources de la boutique : score par dimension (pourcentage de conformité, retard en jours pour l'actualité), coloré selon des seuils d'exemple (vert à partir de 98 %, orange de 90 à 98 %, rouge en dessous). « n.d. » : dimension non mesurable avec les données dont nous disposons.](figures/ch03-tableau-bord.png)
+![Tableau de bord de qualité des trois sources de la boutique : score par dimension (pourcentage de conformité, retard en jours pour l'actualité), coloré selon des seuils d'exemple (vert à partir de 98 %, orange de 90 à 98 %, rouge en dessous ; pour l'actualité, vert jusqu'à 7 jours). « n.d. » : dimension non mesurée avec les données dont nous disposons.](figures/ch03-tableau-bord.png)
 
-Les seuils (98 % et 90 %) sont des **conventions d'exemple** : ils doivent être fixés avec ceux qui utilisent les données, pour chaque usage. Le tableau compte 5 cases rouges, 4 orange et 4 vertes. Trois lectures :
+Les seuils (98 % et 90 %) sont des **conventions d'exemple** : ils doivent être fixés avec ceux qui utilisent les données, pour chaque usage. Actualité mise à part, le tableau compte 5 cases rouges, 4 orange et 4 vertes. Trois lectures :
 
-- le **CRM** est rouge ou orange sur l'unicité (90,3 %) et sur la validité (95,0 %), et la complétude moyenne (86,9 %) est tirée vers le bas par le consentement ;
+- le **CRM** est orange sur l'unicité (90,3 %), la validité (95,0 %) et la cohérence (95,2 %), et sa complétude moyenne (86,9 %, en rouge) est tirée vers le bas par le consentement ;
 - le **site** a une exactitude de 59,8 % : c'est le changement d'unité du 15 septembre ;
 - la **caisse** est exacte ligne à ligne (99,5 % des lignes se retrouvent dans la base) mais peu **cohérente** (25,0 % en moyenne) : ses fichiers n'ont pas tous le même format et aucun de ses totaux de contrôle n'est respecté.
 
@@ -4013,7 +3959,7 @@ Un indicateur est un **instrument**, avec ses limites. Quatre erreurs fréquente
 
 **Troisième piège : cent pour cent ne prouve rien.** Une colonne « téléphone » remplie à 100 % de `0000000000` est complète et valide. Une moyenne de scores peut aussi cacher un désastre : un tableau de bord à 97 % de conformité moyenne peut contenir une colonne vitale à 60 %. On regarde les **indicateurs**, pas seulement leur moyenne.
 
-**Quatrième piège : mesurer ce qui est facile.** On mesure volontiers la complétude et la validité, qui ne demandent aucune référence, et l'on néglige l'exactitude, qui en demande une. Or les erreurs les plus coûteuses sont des erreurs d'exactitude (une unité qui change, un montant décalé) que ni la complétude ni la validité ne voient.
+**Quatrième piège : mesurer ce qui est facile.** On mesure volontiers la complétude et la validité, qui ne demandent aucune référence, et l'on néglige l'exactitude, qui en demande une. Or les erreurs les plus coûteuses sont souvent des erreurs d'exactitude (une unité qui change, un montant décalé) que ni la complétude ni la validité ne voient.
 
 > ✅ **À retenir de la section 3.1.**
 > - Une donnée est de qualité **pour un usage** ; on mesure des **dimensions** : complétude, validité, unicité, cohérence, exactitude, actualité.
@@ -4045,7 +3991,7 @@ En pandas, la forme la plus simple d'un contrôle est une fonction qui reçoit u
 
 Les contrôles les plus courants regardent la **forme** d'une valeur. Trois familles couvrent presque tous les besoins.
 
-- **Le type** : la valeur est-elle un nombre, une date, un texte ? On le teste en essayant de convertir : `pd.to_numeric(colonne, errors="coerce")` renvoie une absence là où la conversion échoue, et c'est cette absence que l'on compte.
+- **Le type** : la valeur est-elle un nombre, une date, un texte ? On le teste en essayant de convertir : `pd.to_numeric(colonne, errors="coerce")` renvoie une absence là où la conversion échoue, et ce sont ces absences que l'on compte (à part des cellules déjà vides).
 - **Le format** : la valeur respecte-t-elle un motif ? On utilise une **expression régulière** (un petit langage de motifs : `\d{5}` veut dire « cinq chiffres », `[^@\s]+` « un ou plusieurs caractères qui ne sont ni `@` ni un espace »).
 - **La liste de valeurs** : la valeur appartient-elle à un ensemble autorisé (`oui`, `non`) ?
 
@@ -4063,7 +4009,7 @@ def echecs_liste(serie, permises):
 
 Les deux fonctions ignorent volontairement les valeurs **absentes** : une absence relève de la complétude (3.1.2), pas du format. Mélanger les deux produirait un rapport illisible, où chaque cellule vide compterait comme une « erreur de format ».
 
-Appliquons-les au CRM, avec les contrôles de lecture du chapitre précédent :
+Appliquons-les au CRM, avec les fonctions de lecture des villes et des dates de naissance :
 
 ```python
 regles_crm = {
@@ -4088,7 +4034,7 @@ consentement hors {oui, non}    2428      34.0
 ```
 
 
-Le contrôle de consentement est le plus bruyant : 2428 lignes échouent, parce que « Oui », « OUI », « O », « 1 » et « TRUE » ne sont pas des « oui » au sens strict. C'est un excellent exemple de **règle trop stricte** : le contrôle est juste (la forme n'est pas normée), mais la bonne réponse est de **normaliser** (les quatre écritures veulent dire « oui »), pas de rejeter. À l'inverse, les 95 e-mails mal formés et les 199 codes postaux à quatre chiffres appellent une correction ou une enquête.
+Les taux sont ici calculés sur **toutes** les lignes (95 e-mails sur 7 140 font 1,3 %), alors qu'en 3.1.3 on divisait par les valeurs renseignées (1,4 %) : dites toujours quel dénominateur vous employez. Le contrôle de consentement est le plus bruyant : 2 428 lignes échouent, parce que « Oui », « OUI », « O », « 1 » et « TRUE » ne sont pas des « oui » au sens strict. C'est un excellent exemple de **règle trop stricte** : le contrôle est juste (la forme n'est pas normée), mais la bonne réponse est de **normaliser** (les cinq écritures veulent dire « oui »), pas de rejeter. À l'inverse, les 95 e-mails mal formés et les 199 codes postaux à quatre chiffres appellent une correction ou une enquête.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.2, exercice 3.6.
 
@@ -4096,7 +4042,7 @@ Le contrôle de consentement est le plus bruyant : 2428 lignes échouent, parce 
 
 Un **contrôle de plage** vérifie qu'une valeur reste dans des bornes (un montant positif, un âge entre 16 et 100). Une borne fixe se choisit avec le métier ; une borne statistique se déduit des données, comme la règle des 1,5 écart interquartile (voir le volume I, section 1.1.3).
 
-Un **contrôle de dépendance** compare plusieurs colonnes d'une même ligne : le montant d'une ligne de commande ne peut pas dépasser la quantité multipliée par le prix, et ne peut pas être négatif ni nul. Ce second type de règle utilise de l'information que la première ignore. Comparons-les sur les 6 000 lignes de commande saisies à la main, dont 85 contiennent une erreur de saisie connue (nous les révélerons à la fin) :
+Un **contrôle de dépendance** compare plusieurs colonnes d'une même ligne : le montant d'une ligne de commande ne peut pas dépasser la quantité multipliée par le prix, et ne peut pas être négatif ni nul. Ce second type de règle utilise de l'information que la première ignore. Comparons-les sur les 6 000 lignes de commande saisies à la main, dont 85 contiennent une erreur de saisie connue (la vérité ne sert ici qu'à juger les deux règles) :
 
 ```python
 q1, q3 = mont["montant"].quantile([0.25, 0.75])
@@ -4113,15 +4059,15 @@ dépendance (0 < montant ≤ qté × prix)  signalées   85 | vraies  85 | fauss
 ```
 
 
-La règle de plage, qui ne regarde que le montant, signale 403 lignes au-dessus de 109,32 € mais n'en trouve que 52 vraies ; les 351 autres sont de grosses commandes parfaitement légitimes. La règle de dépendance en signale 85, **toutes** vraies (85), avec 0 fausse alerte. Elle repère même les montants **négatifs** et **nuls**, que la règle statistique, tournée vers le haut, ne voit pas.
+La règle de plage, qui ne regarde que le montant, signale 403 lignes au-dessus de 109,32 \$ mais n'en trouve que 52 vraies ; les 351 autres sont de grosses commandes parfaitement légitimes. La règle de dépendance en signale 85, **toutes** vraies (85), avec 0 fausse alerte. Elle repère même les montants **négatifs** et **nuls**, que la règle statistique, tournée vers le haut, ne voit pas. N'attendez pas un score aussi parfait dans la vraie vie : un montant saisi trop bas resterait positif et inférieur à quantité × prix, et passerait au travers.
 
-> 💡 **Intuition.** Une valeur n'est pas aberrante seule : elle l'est **par rapport à autre chose**. Un montant de 400 € est banal pour dix chaises et absurde pour un stylo à 2 €. Les contrôles les plus précis comparent **des colonnes entre elles** (montant et prix, date de commande et date de livraison, ville et code postal).
+> 💡 **Intuition.** Une valeur n'est pas aberrante seule : elle l'est **par rapport à autre chose**. Un montant de 400 \$ est banal pour dix chaises et absurde pour un seul stylo à 2 \$. Les contrôles les plus précis comparent **des colonnes entre elles** (montant et prix, date de commande et date de livraison, ville et code postal).
 
 ### 3.2.4 Les contrôles d'unicité et de comptage : totaux de contrôle
 
 Trois contrôles très rentables n'ont rien de sophistiqué.
 
-- **L'unicité d'une clé** : un numéro de commande ne doit apparaître qu'une fois (`serie.duplicated()`). Sur l'export du site, le test trouve 121 numéros répétés.
+- **L'unicité d'une clé** : un numéro de commande ne doit apparaître qu'une fois (test : `serie.duplicated()`). Sur l'export du site, le test trouve 121 numéros répétés.
 - **Les totaux de contrôle** : quand une source donne un total, on le **recalcule** à partir du détail. La caisse en imprime un au bas de chaque fichier ; la comparaison avec la somme des lignes est un contrôle de bout en bout.
 - **Les comptages entre tables** : chaque en-tête doit avoir ses lignes, chaque ligne son en-tête.
 
@@ -4187,11 +4133,11 @@ premier jour dont le montant médian est plus de 10 fois celui de la semaine d'a
 ```
 
 
-Le 15/09/2025, le rapport est de 147 : le montant médian des commandes passe d'une centaine d'euros à plus d'une dizaine de milliers. Aucune ligne, prise seule, n'est invalide ; c'est la **série** qui casse.
+Le 15/09/2025, le rapport est de 147 : le montant médian d'une commande passe d'environ 80 \$ la semaine d'avant à plus de 11 600. Aucune ligne, prise seule, n'est invalide ; c'est la **série** qui casse. (Un changement d'unité multiplie par 100 ; le reste vient de la variation ordinaire d'un jour à l'autre, avec environ dix-sept commandes par jour.)
 
-![Montant médian des commandes du site par mois, lu sans précaution (échelle logarithmique). Il vaut environ 80 € de janvier à août, puis des milliers à partir de septembre : la plateforme exporte ses montants en centimes depuis le 15 septembre.](figures/ch03-rupture-site.png)
+![Montant médian des commandes du site par mois, lu sans précaution (échelle logarithmique). Il vaut environ 80 \$ de janvier à août, puis des milliers à partir de septembre : la plateforme exporte ses montants en centimes depuis le 15 septembre.](figures/ch03-rupture-site.png)
 
-La médiane mensuelle vaut 85,7 € en août et 8396,0 € en octobre, soit 98 fois plus. Une analyste qui n'aurait fait que sommer les montants du site aurait annoncé un chiffre d'affaires de quarante fois la réalité (3.3.3). Le contrôle temporel coûte cinq lignes et épargne cette erreur.
+La médiane mensuelle vaut 85,7 \$ en août et 8396 en octobre, soit 98 fois plus. Une analyste qui n'aurait fait que sommer les montants du site aurait annoncé un chiffre d'affaires de quarante fois la réalité (3.3.3). Le contrôle temporel coûte cinq lignes et épargne cette erreur.
 
 > ⚠️ **Piège : le contrôle ligne à ligne est aveugle aux ruptures.** Les contrôles de forme, de plage et d'unicité jugent chaque ligne isolément. Pour voir une rupture, il faut comparer des **périodes** : un niveau, une moyenne, une répartition de valeurs. La règle générale est de vérifier chaque colonne quantitative **dans le temps**, avant de l'agréger.
 
@@ -4231,10 +4177,10 @@ print(crm.loc[regles_crm["e-mail mal formé"], ["id_crm", "email"]].head(3).to_s
 id_crm                         email
   6450  vemonea..ostlin@mail.example
   2108 fevinia..valvane@mail.example
-  2106   orlonel..kelkan@exemple.org
+  2106   orlonel..kelkan@example.org
 ```
 
-On y reconnaît à l'œil un `@` doublé ou un point doublé : l'exemple dit la cause plus vite que le compteur.
+Le point doublé saute aux yeux (sur d'autres lignes, c'est l'`@` qui est doublé) : l'exemple dit la cause plus vite que le compteur.
 
 ### 3.2.7 Les mêmes contrôles en SQL
 
@@ -4255,6 +4201,8 @@ except sqlite3.IntegrityError as e:
 ```text
 ligne refusée : CHECK constraint failed: code_postal IS NULL OR length(code_postal) = 5
 ```
+
+Remarquez le `IS NULL OR` du code postal. Il est là pour le lecteur : en SQL, une contrainte `CHECK` ne refuse une ligne que si sa condition est **fausse**, et une condition sur une valeur vide n'est ni vraie ni fausse. Un consentement vide serait donc accepté lui aussi ; pour l'interdire, on ajoute `NOT NULL`.
 
 La seconde est **détective** : on interroge des données déjà là, avec des requêtes de contrôle qui renvoient les lignes en échec. Le contrôle de format du code postal :
 
@@ -4277,7 +4225,7 @@ GROUP BY lower(trim(email)) HAVING COUNT(*) > 1 ORDER BY lignes DESC LIMIT 3;
 <!--sortie-->
 ```text
                 email_normalise  lignes
-    zomonin.valgren@exemple.org       3
+    zomonin.valgren@example.org       3
      yulono.wenmer@mail.example       3
 tamonia.nevtier21@courrier.test       3
 ```
@@ -4293,7 +4241,7 @@ SELECT COUNT(*) AS en_tetes_sans_ligne FROM site s LEFT JOIN site_lignes l ON l.
                   60
 ```
 
-Les trois requêtes retrouvent les chiffres de pandas. Les deux approches se complètent : la contrainte protège la porte, la requête de contrôle inspecte la maison. Une base bien conçue déclare ses contraintes, mais les fichiers (CSV, exports, tableurs) n'ont **aucune** contrainte : c'est là que les contrôles en code sont indispensables.
+La première et la troisième requête retrouvent les chiffres de pandas (199 et 60) ; la deuxième liste les adresses les plus répétées. Les deux approches se complètent : la contrainte protège la porte, la requête de contrôle inspecte la maison. Une base bien conçue déclare ses contraintes, mais les fichiers (CSV, exports, tableurs) n'ont **aucune** contrainte : c'est là que les contrôles en code sont indispensables.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.2, exercice 3.9.
 
@@ -4326,7 +4274,7 @@ Trois règles de bon sens.
 
 ## 3.3 Réconciliation de sources
 
-Les contrôles de la section précédente jugent **une** source contre ses propres règles. La **réconciliation** compare **deux** sources qui prétendent décrire la même réalité (les ventes de décembre, la liste des produits) et cherche à **expliquer chaque écart**. C'est le geste du comptable qui rapproche le relevé de banque du journal : on ne s'arrête pas à « les deux totaux sont proches », on s'arrête à « l'écart de 17 551,32 € est exactement ces 181 commandes annulées ».
+Les contrôles de la section précédente jugent **une** source contre ses propres règles. La **réconciliation** compare **deux** sources qui prétendent décrire la même réalité (les ventes de décembre, la liste des produits) et cherche à **expliquer chaque écart**. C'est le geste du comptable qui rapproche le relevé de banque du journal : on ne s'arrête pas à « les deux totaux sont proches », on s'arrête à « l'écart de 12 051,53 \$ est exactement ces 121 commandes exportées deux fois ».
 
 ### 3.3.1 Deux sources, une mesure
 
@@ -4365,16 +4313,16 @@ t_export = site["total"].map(O.montant_site_en_nombre)
 base_site = cmd[(cmd["canal"] == "Site") & (cmd["date_commande"] >= "2025-01-01")]
 ca_base = base_site["id_commande"].map(lig.groupby("id_commande")["montant"].sum()).sum()
 print("compter :", len(site), "lignes d'export contre", len(base_site), "commandes en base")
-print("sommer  :", f"{t_export.sum():,.2f}".replace(",", " "), "€ contre", f"{ca_base:,.2f}".replace(",", " "), "€")
+print("sommer  :", f"{t_export.sum():,.2f}".replace(",", " "), "$ contre", f"{ca_base:,.2f}".replace(",", " "), "$")
 ```
 <!--sortie-->
 ```text
 compter : 6259 lignes d'export contre 6078 commandes en base
-sommer  : 25 012 599.35 € contre 617 715.45 €
+sommer  : 25 012 599.35 $ contre 617 715.45 $
 ```
 
 
-L'export compte 181 lignes de plus que la base (6 259 contre 6 078), et son total vaut **40,5 fois** celui de la base. Cet écart n'est pas un arrondi : il se cache plusieurs causes, que la section 3.2 nous a appris à reconnaître. Allons-y dans l'ordre de leur poids.
+L'export compte 181 lignes de plus que la base (6 259 contre 6 078), et son total vaut **40,5 fois** celui de la base. Cet écart n'est pas un arrondi : il cache plusieurs causes, que la section 3.2 nous a appris à reconnaître. Allons-y dans l'ordre de leur poids.
 
 **Première cause : l'unité.** À partir du 15 septembre, la date change de format (elle se termine par `Z`) et, en même temps, les montants sont exprimés en **centimes**. On le voit en comparant les montants moyens avant et après :
 
@@ -4390,15 +4338,15 @@ True     9781.2
 ```
 
 
-Le montant moyen vaut 102,5 € avant (la ligne `False`) et 9781,2 après (la ligne `True`) : cent fois plus, pour des commandes qui n'ont pas changé. On divise par cent les montants des 2 518 lignes du nouveau format. Notez que nous **déduisons** le changement d'unité de l'observation, nous ne l'avons lu nulle part : il faudra le **faire confirmer** par l'équipe du site.
+Le montant moyen vaut 102,5 \$ avant (la ligne `False`) et 9781,2 après (la ligne `True`) : cent fois plus, pour des commandes qui n'ont pas changé. On divise par cent les montants des 2 518 lignes du nouveau format (le résultat s'appelle `t_usd` ci-dessous). Notez que nous **déduisons** le changement d'unité de l'observation, nous ne l'avons lu nulle part : il faudra le **faire confirmer** par l'équipe du site.
 
 **Deuxième et troisième causes : les tests et les copies.** Les commandes de test se reconnaissent à leur adresse, les copies à leur numéro répété (la plateforme a réexporté certaines commandes). On les met de côté et l'on construit la cascade :
 
 ```python
 test = site["customer_email"].eq("test@example.com")
 copie = site["order_ref"].duplicated(keep="first") & ~test
-etapes = [("Somme brute de l'export", t_export.sum()), ("montants en centimes (÷ 100)", t_eur.sum() - t_export.sum()),
-          ("commandes de test", -t_eur[test].sum()), ("copies d'export", -t_eur[copie].sum())]
+etapes = [("Somme brute de l'export", t_export.sum()), ("montants en centimes (÷ 100)", t_usd.sum() - t_export.sum()),
+          ("commandes de test", -t_usd[test].sum()), ("copies d'export", -t_usd[copie].sum())]
 tab = pd.DataFrame(etapes, columns=["étape", "montant"]); tab["cumul"] = tab["montant"].cumsum()
 print(tab.round(2).to_string(index=False))
 print("base :", round(ca_base, 2), "| écart restant :", abs(round(tab["cumul"].iloc[-1] - ca_base, 2)))
@@ -4414,9 +4362,9 @@ base : 617715.45 | écart restant : 0.0
 ```
 
 
-![Cascade de réconciliation du canal Site : de la somme brute de l'export (25 millions d'euros) au chiffre d'affaires de la base (618 000 euros). À gauche, la vue d'ensemble ; à droite, un zoom sur les deux petites causes (axe tronqué : les barres de départ et d'arrivée sont coupées).](figures/ch03-cascade-site.png)
+![Cascade de réconciliation du canal Site : de la somme brute de l'export (25 millions de dollars) au chiffre d'affaires de la base (618 000 dollars). À gauche, la vue d'ensemble ; à droite, un zoom sur les deux petites causes (axe tronqué : les barres de départ et d'arrivée sont coupées).](figures/ch03-cascade-site.png)
 
-La cascade est exacte : **l'écart restant est de 0,0 €**. Le changement d'unité explique à lui seul 24 382 796 €, les 121 copies d'export 12 051,53 € et les 60 commandes de test 36,24 €. Ce qui reste, 6 078 commandes pour 617 715,45 €, **égale** la base, centime pour centime. Notez deux détails : les commandes de test pèsent presque rien en euros (1 € l'une) mais elles ne sont pas anodines dans un **comptage** (60 commandes qui n'existent pas), et si l'on n'avait corrigé que l'unité, on aurait gardé 12 000 € de copies.
+La cascade est exacte : **l'écart restant est de 0,0 \$**. Le changement d'unité explique à lui seul 24 382 796 \$, les 121 copies d'export 12 051,53 \$ et les 60 commandes de test 36,24 \$. Ce qui reste, 6 078 commandes pour 617 715,45 \$, **égale** la base, centime pour centime. Notez deux détails : les commandes de test ne pèsent presque rien en dollars (chacune est saisie `1,00`, que notre division par cent ramène à un centime pour les 24 datées d'après le changement) mais elles ne sont pas anodines dans un **comptage** (60 commandes qui n'existent pas), et si l'on n'avait corrigé que l'unité, on aurait gardé 12 000 \$ de copies.
 
 > ⚠️ **Piège : corriger dans le mauvais ordre.** Si l'on retire les copies **avant** d'avoir converti l'unité, on retire des montants dont la taille dépend de la date : l'écart calculé pour chaque étape change, même si le total final reste juste. On décide d'un ordre, et l'on s'y tient : ici, d'abord les **formats** (unité), puis les **lignes parasites** (tests, copies).
 
@@ -4426,32 +4374,32 @@ Il reste à traiter trois points qui ne sont pas des écarts, mais des **défini
 
 ```python
 annule = propre["status"].str.lower().eq("cancelled")
-print("commandes annulées :", int(annule.sum()), "| montant :", round(propre.loc[annule, "eur"].sum(), 2), "€")
+print("commandes annulées :", int(annule.sum()), "| montant :", round(propre.loc[annule, "usd"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
-commandes annulées : 181 | montant : 17551.32 €
+commandes annulées : 181 | montant : 17551.32 $
 ```
 
 
-181 commandes sont annulées, pour 17 551,32 € (2,8 % du chiffre d'affaires). Ce montant n'explique **aucun écart entre les sources**, mais il explique l'écart entre deux **définitions** du chiffre d'affaires : 617 715,45 € toutes commandes, 600 164,13 € hors annulations. Quand une direction dit « le site m'annonce un chiffre, la comptabilité un autre », la première chose à demander est : *avec ou sans annulations ?*
+181 commandes sont annulées, pour 17 551,32 \$ (2,8 % du chiffre d'affaires). Ce montant n'explique **aucun écart entre les sources**, mais il explique l'écart entre deux **définitions** du chiffre d'affaires : 617 715,45 \$ toutes commandes, 600 164,13 \$ hors annulations. Quand une direction dit « le site m'annonce un chiffre, la comptabilité un autre », la première chose à demander est : *avec ou sans annulations ?* (Attention à une coïncidence : l'export avait aussi 181 lignes de trop, mais ce sont 60 tests et 121 copies, pas les commandes annulées. Deux effectifs égaux ne prouvent pas que l'on parle des mêmes lignes.)
 
-**Les arrondis.** Le total d'en-tête d'une commande est-il la somme de ses lignes ? Chaque ligne est arrondie au centime, et le total est arrondi lui aussi : de petits écarts apparaissent.
+**Les arrondis.** Le total d'en-tête d'une commande est-il la somme de ses lignes ? Chaque ligne est arrondie au centime, et le total additionne ces montants arrondis ; si l'on recalcule les lignes sans arrondir, de petits écarts apparaissent.
 
 ```python
 somme_l = site_l.assign(m=site_l["qty"] * site_l["unit_price"] * (1 - site_l["discount_pct"] / 100)).groupby("order_ref")["m"].sum()
-diff = propre["eur"].values - propre["order_ref"].map(somme_l).values
-print("somme des écarts :", round(float(diff.sum()), 3), "€ | écart maximal :", round(float(np.abs(diff).max()), 3), "€ | commandes à plus d'un demi-centime :", int((np.abs(diff) > 0.005).sum()))
+diff = propre["usd"].values - propre["order_ref"].map(somme_l).values
+print("somme des écarts :", round(float(diff.sum()), 3), "$ | écart maximal :", round(float(np.abs(diff).max()), 3), "$ | commandes à plus d'un demi-centime :", int((np.abs(diff) > 0.005).sum()))
 ```
 <!--sortie-->
 ```text
-somme des écarts : 0.078 € | écart maximal : 0.016 € | commandes à plus d'un demi-centime : 172
+somme des écarts : 0.078 $ | écart maximal : 0.016 $ | commandes à plus d'un demi-centime : 172
 ```
 
 
-Les écarts d'arrondi sont bien réels (172 commandes), mais leur somme est de 0,078 € sur plus de six mille commandes : ils se compensent. On ne les **explique** pas un par un ; on fixe une **tolérance** (par exemple un centime par ligne) et l'on vérifie qu'ils restent en dessous (3.4.2).
+Les écarts d'arrondi sont bien réels (172 commandes), mais leur somme est de 0,078 \$ sur plus de six mille commandes : ils se compensent. On ne les **explique** pas un par un ; on fixe une **tolérance** (par exemple un centime par ligne) et l'on vérifie qu'ils restent en dessous (3.4.2).
 
-**Le fuseau horaire.** Le nouveau format se termine par `Z`, qui veut dire « heure UTC ». Si c'était vrai, une commande passée à 23 h 30 à l'heure locale serait datée du lendemain, et les totaux **journaliers** du site ne tomberaient plus sur ceux de la base. Vérifions, commande par commande, ce que dit la base :
+**Le fuseau horaire.** Le nouveau format se termine par `Z`, qui veut dire « heure UTC ». Si les heures avaient vraiment été converties en UTC, certaines commandes changeraient de date : à Paris, une commande passée à 0 h 30 serait datée de la veille ; à New York, une commande passée à 23 h 30 serait datée du lendemain. Les totaux **journaliers** du site ne tomberaient plus sur ceux de la base. Vérifions, commande par commande, ce que dit la base :
 
 ```python
 cl = propre.assign(id_commande=propre["order_ref"].str.extract(r"WEB-(\d{6})")[0].astype(int)).merge(cmd[["id_commande", "date_commande", "heure"]], on="id_commande")
@@ -4465,7 +4413,7 @@ même jour que la base : 100.0 % | même heure que la base : 100.0 %
 ```
 
 
-Les dates et les heures sont **identiques** à celles de la base, y compris après le 15 septembre : le `Z` est une étiquette trompeuse (l'heure écrite est l'heure locale), ou la base est elle aussi en UTC ; dans les deux cas, **aucune commande ne change de jour**. La dernière commande de la base est à 21:59 : même avec un décalage de deux heures, personne ne passerait minuit. Le fuseau n'a donc rien changé à nos totaux journaliers ; il changerait une analyse **par heure**. Ce qui compte est de l'avoir **vérifié** au lieu de le supposer.
+Les dates et les heures sont **identiques** à celles de la base, y compris après le 15 septembre. Ou bien le `Z` est une étiquette trompeuse (l'heure écrite est l'heure locale), ou bien la base est elle aussi en UTC ; dans les deux cas, **les deux sources sont d'accord sur le jour de chaque commande**, et le fuseau ne crée aucun écart dans nos totaux journaliers. Il pourrait encore fausser une analyse **par heure**, et même par jour si les deux sources étaient en UTC : les commandes du site vont de 08:00 à 21:59, donc un décalage de deux heures n'en ferait passer aucune de l'autre côté de minuit, mais les quatre ou cinq heures de New York, si. Ce qui compte est de l'avoir **vérifié** au lieu de le supposer, et de poser la question à l'équipe du site.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.5, exercice 3.11.
 
@@ -4485,7 +4433,7 @@ utf-8-sig ,          .        9                3  caisse_2025-10.csv  caisse_202
           ;          ,        8                3  caisse_2025-07.csv  caisse_2025-09.csv
 ```
 
-Trois formats : de janvier à juin, un fichier en `cp1252` avec `;` et virgule décimale ; de juillet à septembre, le même mais en UTF-8 (et l'en-tête de la colonne des quantités devient « Quantité », la date prend deux chiffres d'année) ; d'octobre à décembre, une virgule comme séparateur, un point décimal, des champs entre guillemets et une **neuvième colonne** (la remise). La fonction `lire_caisse` de `build/outils_ch03.py` absorbe ces différences ; l'écrire est un exercice de nettoyage du chapitre 1, ce qui nous intéresse ici est ce qu'elle rend : une table unique de 12 678 lignes.
+Trois formats : de janvier à juin, un fichier en `cp1252` avec `;` et virgule décimale ; de juillet à septembre, le même mais en UTF-8 (et l'en-tête de la colonne des quantités devient « Quantité », la date prend deux chiffres d'année) ; d'octobre à décembre, une virgule comme séparateur, un point décimal, des champs entre guillemets et une **neuvième colonne** (la remise). La fonction `lire_caisse` de `build/outils_ch03.py` absorbe ces différences ; l'écrire est un travail de nettoyage, traité aux sections 1.4.6 et 2.2.3 ; ce qui nous intéresse ici est ce qu'elle rend : une table unique de 12 678 lignes.
 
 Premier et deuxième temps :
 
@@ -4502,7 +4450,7 @@ sommer  : lu 547896.42 | total affiché 560973.91 | base 560973.91
 ```
 
 
-Deux enseignements. La caisse a 67 lignes **de plus** que la base, et la somme des montants lus est inférieure de 13077,49 € : deux défauts de sens opposé (des lignes en trop, des montants manquants). Et le **total affiché** par la caisse (560 973,91 €) est **égal** à celui de la base (560 973,91 €) : ce total est juste, ce sont les lignes que nous avons lues qui sont fautives.
+Deux enseignements. La caisse a 67 lignes **de plus** que la base, et la somme des montants lus est inférieure de 13077,49 \$ : deux défauts de sens opposé (des lignes en trop, des montants manquants). Et le **total affiché** par la caisse (560 973,91 \$) est **égal** à celui de la base (560 973,91 \$) : ce total est juste, ce sont les lignes que nous avons lues qui sont fautives.
 
 Pour le troisième temps, il faut descendre à la **ligne**. Il n'y a pas d'identifiant de ligne dans la caisse ; on fabrique une clé avec le numéro de ticket, l'article (en minuscules), la quantité, le prix et un **rang** qui départage deux lignes identiques d'un même ticket (le rang vaut 0 pour la première, 1 pour la deuxième, etc.). Le rapprochement se fait par une **fusion externe**, qui garde les lignes des deux côtés et indique d'où elles viennent :
 
@@ -4519,7 +4467,7 @@ right_only        0
 ```
 
 
-12 611 lignes se retrouvent des deux côtés, **67** n'existent qu'en caisse et **0** qu'en base. Aucune ligne de la base ne manque à la caisse (rien n'est perdu), mais 67 lignes de la caisse n'ont pas d'équivalent : ce sont des **copies**, c'est-à-dire des lignes scannées deux fois. Le rang le montre : la copie a le rang 1 et la base n'a pas de ligne de rang 1 pour ce ticket.
+12 611 lignes se retrouvent des deux côtés, **67** n'existent qu'en caisse et **0** qu'en base. Aucune ligne de la base ne manque à la caisse (rien n'est perdu), mais 67 lignes de la caisse n'ont pas d'équivalent : ce sont des **copies**, c'est-à-dire des lignes scannées deux fois. Le rang le montre : la copie prend le rang 1 (ou 2, si l'article avait vraiment été acheté sur deux lignes), et la base n'a pas de ligne de ce rang pour ce ticket.
 
 > 💡 **Intuition.** Sans le rang, la fusion aurait associé les deux copies à la **même** ligne de la base, et nous n'aurions rien vu : les doublons auraient simplement doublé les lignes après jointure (le piège du volume I, section 3.2.6). La clé doit être **assez fine pour que chaque ligne n'ait qu'une correspondance possible**.
 
@@ -4546,7 +4494,7 @@ montants vides complétés (qté × prix)  16518.59 561288.72
 
 ![Cascade de réconciliation de la caisse : de la somme des montants lus dans les douze fichiers au total affiché par la caisse, égal à celui de la base. Axe vertical tronqué.](figures/ch03-cascade-caisse.png)
 
-L'écart restant est de 0,0 € : l'explication est **complète**. Les 398 montants vides retrouvés dans la base valent 16 518,59 € au prix catalogue ; les remises que la caisse n'imprime pas avant octobre les ramènent à leur valeur exacte, soit 314,81 € de moins. Retenez la mécanique : **chaque étape de la cascade est un nombre que l'on a calculé, pas un reste que l'on a « mis dans une case »**. Un écart qu'on ne sait expliquer que par un « divers » n'est pas expliqué.
+L'écart restant est de 0,0 \$ : l'explication est **complète**. Les 398 montants vides retrouvés dans la base valent 16 518,59 \$ au prix plein ; les remises (que la caisse n'imprime qu'à partir d'octobre) les ramènent à leur valeur exacte, soit 314,81 \$ de moins. Retenez la mécanique : **chaque étape de la cascade est un nombre que l'on a calculé, pas un reste que l'on a « mis dans une case »**. Un écart qu'on ne sait expliquer que par un « divers » n'est pas expliqué.
 
 Un dernier contrôle de la réconciliation : les copies que nous avons trouvées sont-elles bien les doublons du double scan ? La vérité programmée donne, pour chaque fichier, le nombre de lignes doublées : les douze comptes **coïncident** avec ceux de notre rapprochement (vérifié : oui). Dans une étude réelle, on ne dispose pas de cette vérité : on l'aurait remplacée par une question à l'équipe de la caisse (« avez-vous un double scan ? ») et par le fait que le total affiché retombe.
 
@@ -4571,9 +4519,9 @@ lignes après jointure sur le nom : 196 pour 118 lignes de catalogue | sans corr
 ```
 
 
-Deux surprises. D'abord la jointure a produit 196 lignes pour 118 lignes de catalogue : les produits de la boutique n'ont que 60 noms distincts pour 120 produits (deux produits portent chacun le même nom, à des prix différents), donc chaque ligne de catalogue se multiplie : c'est **le piège du volume I** (section 3.2.6). Ensuite 40 lignes de catalogue n'ont aucun correspondant.
+Deux surprises. D'abord la jointure a produit 196 lignes pour 118 lignes de catalogue : les produits de la boutique n'ont que 60 noms distincts pour 120 produits (chaque nom est porté par deux produits, à des prix différents), donc chaque ligne de catalogue qui retrouve son nom est doublée : c'est **le piège du volume I** (section 3.2.6). Ensuite 40 lignes de catalogue n'ont aucun correspondant.
 
-Pour départager les homonymes, on ajoute une **seconde clé** : le **prix**. Le prix d'achat du catalogue doit être proche du coût d'achat de la boutique, à quelques pour cent près ; on retient les paires dont l'écart relatif est inférieur à 3,5 % :
+Pour départager les homonymes, on ajoute une **seconde clé** : le **prix**. Le prix d'achat du catalogue doit être proche du coût d'achat de la boutique, à quelques pour cent près ; on retient les paires dont l'écart relatif ne dépasse pas 3,5 % (un seuil d'exemple, dont l'application 3.7 du cahier mesure l'effet) :
 
 ```python
 m["ecart_prix"] = (m["prix_achat_ht"] / m["cout_achat"] - 1).abs()
@@ -4596,15 +4544,15 @@ code_fournisseur          designation  prix_achat_ht
 
 La clé « nom + prix » rapproche 78 codes du catalogue, dont 2 désignent encore **deux** produits (deux produits de même nom dont les coûts sont trop proches pour être départagés) ; ces cas sont des **exceptions**, à confier à quelqu'un, pas à deviner. Il reste 40 lignes sans correspondant : la liste de tête montre pourquoi (« Diffu. design » est une abréviation, « compact Étagère » a l'ordre des mots inversé).
 
-Que dit la vérité programmée ? Parmi les codes appariés sans ambiguïté, **76** sont exacts et 0 faux : la clé est fiable quand elle tranche. Parmi les 40 lignes restantes, 10 sont de vrais produits nouveaux du fournisseur (qui n'existent pas à la boutique : ils ne **doivent pas** s'apparier), et 30 sont des produits que nous **avons** et que la normalisation simple n'a pas su reconnaître. Côté boutique, 41 produits n'ont pas de ligne de catalogue : 12 sont absents du catalogue du fournisseur, les autres font partie des lignes non reconnues. Les 30 cas difficiles relèvent de l'**appariement approximatif** (*fuzzy matching*, section 2.5 de ce volume) : des mesures de ressemblance entre textes plutôt qu'une égalité stricte.
+Que dit la vérité programmée ? Parmi les codes appariés sans ambiguïté, **76** sont exacts et 0 faux : la clé est fiable quand elle tranche. Parmi les 40 lignes restantes, 10 sont de vrais produits nouveaux du fournisseur (qui n'existent pas à la boutique : ils ne **doivent pas** s'apparier), et 30 sont des produits que nous **avons** et que la normalisation simple n'a pas su reconnaître. Côté boutique, 41 produits n'ont pas de ligne de catalogue appariée : 12 sont absents du catalogue du fournisseur, les autres se cachent parmi les lignes non reconnues. Les 30 cas difficiles relèvent de l'**appariement approximatif** (*fuzzy matching*, section 2.5 de ce volume) : des mesures de ressemblance entre textes plutôt qu'une égalité stricte.
 
-> ⚠️ **Piège : une clé fabriquée n'est pas une clé.** Une clé fabriquée (nom normalisé + prix) apparie des choses qui se ressemblent, pas des choses identiques. Elle peut se tromper, et l'erreur est silencieuse : deux produits de même nom et de même coût seraient confondus sans alerte. On mesure donc **trois nombres** : combien d'appariements certains, combien d'ambigus, combien de non-appariés, et l'on traite chaque catégorie séparément.
+> ⚠️ **Piège : une clé fabriquée n'est pas une clé.** Une clé fabriquée (nom normalisé + prix) apparie des choses qui se ressemblent, pas des choses identiques. Elle peut se tromper, et l'erreur est silencieuse : si l'un de deux produits de même nom et de coûts voisins manque dans notre liste, la ligne du catalogue sera rattachée à l'autre sans alerte. On mesure donc **trois nombres** : combien d'appariements certains, combien d'ambigus, combien de non-appariés, et l'on traite chaque catégorie séparément.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.7.
 
 ### 3.3.6 Un catalogue des causes d'écart
 
-Les trois exemples ont montré les causes d'écart les plus fréquentes. Les connaître d'avance fait gagner du temps : on les passe en revue **dans cet ordre**, du plus fréquent au plus rare.
+Les trois exemples ont montré les causes d'écart les plus fréquentes. Les connaître d'avance fait gagner du temps : on les passe en revue **dans cet ordre**, de celles qui pèsent sur tout le total à celles qui touchent quelques lignes.
 
 | Cause | Symptôme | Où nous l'avons vue |
 |---|---|---|
@@ -4655,7 +4603,7 @@ Une règle de réconciliation est un **contrat** entre deux sources. Elle se dé
 | **Source A, source B** | qui est la référence ? | A : fichiers de la caisse ; B : base (référence) |
 | **Périmètre** | quelles lignes ? | canal Boutique, année 2025 |
 | **Clé** | comment apparier ? | ticket + article + quantité + prix + rang |
-| **Tolérance** | quel écart accepte-t-on ? | 1 € sur le total, 0,01 € par ligne |
+| **Tolérance** | quel écart accepte-t-on ? | 1 \$ sur le total, 0,01 \$ par ligne |
 | **Gravité** | que se passe-t-il en cas d'écart ? | erreur : on ne publie pas le chiffre du mois |
 | **Propriétaire** | qui traite l'écart ? | équipe caisse |
 
@@ -4665,9 +4613,9 @@ Une règle de réconciliation est un **contrat** entre deux sources. Elle se dé
 
 Un écart nul est rare dès que les sources n'appliquent pas les mêmes arrondis ; il faut donc décider **à partir de quel écart on s'inquiète**. Trois façons de fixer un seuil.
 
-- **Absolu** : un écart de plus de 1 € sur le total, de plus d'un centime sur une ligne. Adapté aux montants en euros et aux totaux d'un ordre de grandeur connu.
+- **Absolu** : un écart de plus de 1 \$ sur le total, de plus d'un centime sur une ligne. Adapté aux montants en dollars et aux totaux d'un ordre de grandeur connu.
 - **Relatif** : un écart de plus de 0,5 % du total de référence. Adapté quand l'ordre de grandeur varie (un mois de décembre pèse deux fois un mois de février).
-- **Combiné** : on accepte l'écart s'il est inférieur au **plus grand** des deux seuils (un euro **ou** 0,01 %), ce qui évite qu'un seuil relatif devienne ridiculement petit pour un tout petit total.
+- **Combiné** : on accepte l'écart s'il est inférieur au **plus grand** des deux seuils (un dollar **ou** 0,01 %), ce qui évite qu'un seuil relatif devienne ridiculement petit pour un tout petit total.
 
 On distingue aussi la tolérance **par ligne** (chaque montant concorde au centime) et la tolérance **sur le total** (la somme concorde). Les deux ne disent pas la même chose : un total peut concorder parce que les erreurs de signes opposés **se compensent**. La règle d'or est de vérifier les deux, et de regarder aussi la somme des écarts **en valeur absolue** : si elle est bien plus grande que la somme algébrique, des erreurs se compensent et méritent un regard.
 
@@ -4685,16 +4633,16 @@ somme brute : False | à 0,5 % près : False
 ```
 
 
-La somme brute de la caisse ne passe **aucun** des deux seuils : l'écart est de 2,33 % du total, plus de quatre fois la tolérance de 0,5 %. Reprenons l'exemple du site (3.3.3) : les écarts d'arrondi entre le total d'en-tête et la somme des lignes valent 0,078 € en somme algébrique et 3,09 € en valeur absolue. Cet écart entre les deux sommes (la somme algébrique est bien plus petite que la somme des valeurs absolues) dit que les erreurs sont de signes opposés et se compensent, comme pour des arrondis : c'est le comportement d'un **bruit**, pas d'un biais. Si les deux sommes avaient été égales, tous les écarts auraient eu le même signe, et il aurait fallu chercher une cause **systématique** (une règle d'arrondi différente d'une source à l'autre, par exemple).
+La somme brute de la caisse ne passe **aucun** des deux seuils : l'écart est de 2,33 % du total, plus de quatre fois la tolérance de 0,5 %. Reprenons l'exemple du site (3.3.3) : les écarts d'arrondi entre le total d'en-tête et la somme des lignes valent 0,078 \$ en somme algébrique et 3,09 \$ en valeur absolue. Cet écart entre les deux sommes (la somme algébrique est bien plus petite que la somme des valeurs absolues) dit que les erreurs sont de signes opposés et se compensent, comme pour des arrondis : c'est le comportement d'un **bruit**, pas d'un biais. Si les deux sommes avaient été égales, tous les écarts auraient eu le même signe, et il aurait fallu chercher une cause **systématique** (une règle d'arrondi différente d'une source à l'autre, par exemple).
 
 > ⚠️ **Piège : une tolérance qui avale un biais.** Un seuil large rend la réconciliation facile et inutile. Fixez les seuils **avant** de voir les écarts, **justifiez-les** (par exemple : un demi-centime d'arrondi par ligne, multiplié par la racine du nombre de lignes) et gardez un œil sur la **tendance** : un écart de 0,3 % chaque mois, toujours dans le même sens, est un biais même s'il est sous le seuil.
 
 ### 3.4.3 Appliquer les règles : avant et après nettoyage
 
-Mettons les règles au travail sur les trois paires de la section précédente. Chaque règle est évaluée **avant** puis **après** les corrections de 3.3, ce qui donne un tableau de bord de réconciliation :
+Mettons les règles au travail sur le site et sur la caisse. Chaque règle est évaluée **avant** puis **après** les corrections de 3.3, ce qui donne un tableau de bord de réconciliation (A est la source, B la référence) :
 
 ```python
-regles = [("R1", "CA du site (toutes commandes)", t_export.sum(), ca_base, 1.0, 0.0, propre["eur"].sum()),
+regles = [("R1", "CA du site (toutes commandes)", t_export.sum(), ca_base, 1.0, 0.0, propre["usd"].sum()),
           ("R2", "Commandes du site", len(site), len(base_site), 0, 0.0, len(propre)),
           ("R3", "CA de la caisse", lu_t, ref_t, 1.0, 0.0, tab_c["cumul"].iloc[-1]),
           ("R4", "Lignes de la caisse", len(caisse), len(base_b), 0, 0.0, int((r["_merge"] == "both").sum())),
@@ -4714,7 +4662,7 @@ règle                             libellé           A         B avant après
 ```
 
 
-Avant nettoyage, 1 règle sur 5 est respectée (l'arrondi, qui n'a rien à nettoyer) ; après, les 5 le sont. C'est le résultat attendu : le nettoyage de 3.3 a **résolu** les écarts de comptage et de total. La règle R5 du catalogue (taux d'appariement) n'est pas dans ce tableau parce qu'elle n'a pas d'écart numérique : elle mesure un **taux** que la normalisation simple ne suffit pas à amener au seuil, et reste ouverte jusqu'à l'appariement approximatif (section 2.5).
+Avant nettoyage, 1 règle sur 5 est respectée (l'arrondi, qui n'a rien à nettoyer) ; après, les 5 le sont. C'est le résultat attendu : le nettoyage de 3.3 a **résolu** les écarts de comptage et de total. La règle R5 du catalogue (taux d'appariement) n'est pas dans ce tableau parce qu'elle ne compare pas deux totaux : elle mesure un **taux** (ici 78 codes sur 118, soit 66 %) que la normalisation simple ne suffit pas à amener au seuil, et reste ouverte jusqu'à l'appariement approximatif (section 2.5).
 
 Pour la tolérance par ligne, on contrôle que chaque montant lu en caisse coïncide, au centime, avec la base :
 
@@ -4742,7 +4690,7 @@ Une réconciliation industrielle produit deux livrables : le **tableau de bord**
 - **qui** : le propriétaire, la personne qui peut corriger **à la source** ;
 - **où en est-on** : le statut (à traiter, en cours, corrigée à la source, acceptée).
 
-On assemble les exceptions de nos trois paires dans une table commune :
+On assemble les exceptions de nos trois paires dans une table commune. Pour qu'elle reste étroite, on n'y met pas la cause probable, qui est la même pour toutes les exceptions d'une nature :
 
 ```python
 def exceptions(source, nature, ref, montant, proprietaire):
@@ -4751,8 +4699,8 @@ def exceptions(source, nature, ref, montant, proprietaire):
 rapport_exc = pd.concat([
     exceptions("Caisse", "copie de scan", copies["fichier"] + " / " + copies["ticket"], copies["montant"], "équipe caisse"),
     exceptions("Caisse", "montant vide", vides["fichier"] + " / " + vides["ticket"], vides["montant_base"], "équipe caisse"),
-    exceptions("Site", "copie d'export", site.loc[copie, "order_ref"], t_eur[copie], "équipe web"),
-    exceptions("Site", "commande de test", site.loc[test, "order_ref"], t_eur[test], "équipe web"),
+    exceptions("Site", "copie d'export", site.loc[copie, "order_ref"], t_usd[copie], "équipe web"),
+    exceptions("Site", "commande de test", site.loc[test, "order_ref"], t_usd[test], "équipe web"),
     exceptions("Catalogue", "désignation non reconnue", reste["code_fournisseur"], np.nan, "achats")], ignore_index=True)
 print(rapport_exc.sort_values("montant", ascending=False).head(5).to_string(index=False))
 ```
@@ -4767,7 +4715,7 @@ Caisse   montant vide caisse_2025-05.csv / T27879   364.32 équipe caisse à tra
 ```
 
 
-Le rapport compte 686 exceptions, dont 645 ont un montant. Chacune est **actionnable** : un propriétaire et une référence suffisent pour que quelqu'un d'autre que vous la traite. Notez ce que le rapport **ne contient pas** : les montants en centimes du site. Ce n'est pas une exception ligne à ligne mais un **défaut de lot** (2 518 lignes d'un coup), qui se traite en une fois, à la source, par une seule décision (« exporter en euros »). Un bon rapport sépare les **défauts systémiques**, qui se corrigent en amont, des **exceptions individuelles**, qui se traitent une à une.
+Le rapport compte 686 exceptions, dont 645 ont un montant. Chacune est **actionnable** : un propriétaire et une référence suffisent pour que quelqu'un d'autre que vous la traite. (Il faudrait y ajouter les 2 codes ambigus du catalogue vus en 3.3.5.) Notez ce que le rapport **ne contient pas** : les montants en centimes du site. Ce n'est pas une exception ligne à ligne mais un **défaut de lot** (2 518 lignes d'un coup), qui se traite en une fois, à la source, par une seule décision (« exporter en dollars »). Un bon rapport sépare les **défauts systémiques**, qui se corrigent en amont, des **exceptions individuelles**, qui se traitent une à une.
 
 ### 3.4.5 Trier : où est l'argent ?
 
@@ -4789,9 +4737,9 @@ Catalogue désignation non reconnue      40      NaN
 
 ![Exceptions de réconciliation par nature : montant en jeu et nombre de lignes. Les exceptions du catalogue n'ont pas de montant et ne figurent pas.](figures/ch03-exceptions.png)
 
-Les montants vides représentent 52 % du montant des exceptions chiffrées, les copies d'export du site 38 % : deux natures pèsent presque tout, et traiter ces deux-là épuise l'essentiel de l'enjeu financier. Les 40 désignations du catalogue sans correspondant n'ont **pas** de montant, mais elles bloquent un autre usage (le suivi des coûts d'achat) : le critère de priorité ne se réduit pas aux euros.
+Les montants vides représentent 52 % du montant des exceptions chiffrées, les copies d'export du site 38 % : deux natures pèsent presque tout, et traiter ces deux-là épuise l'essentiel de l'enjeu financier. Les 40 désignations du catalogue sans correspondant n'ont **pas** de montant, mais elles bloquent un autre usage (le suivi des coûts d'achat) : le critère de priorité ne se réduit pas aux dollars.
 
-> 💡 **Intuition.** On retrouve la règle de Pareto : une ou deux natures d'exception portent la plus grande part de l'enjeu. Cherchez-les d'abord, mais n'oubliez pas qu'une exception peu coûteuse **aujourd'hui** peut être le signal avant-coureur d'un défaut plus large (les commandes de test, anodines en euros, révélaient des orphelins en 3.2.4).
+> 💡 **Intuition.** On retrouve la règle de Pareto : une ou deux natures d'exception portent la plus grande part de l'enjeu. Cherchez-les d'abord, mais n'oubliez pas qu'une exception peu coûteuse **aujourd'hui** peut être le signal avant-coureur d'un défaut plus large (les commandes de test, anodines en dollars, apparaissaient comme des orphelins en 3.2.4).
 
 ### 3.4.6 Résoudre et suivre
 
@@ -4811,7 +4759,7 @@ Trois habitudes rendent le suivi durable.
 3. **Rejouer à chaque livraison.** Les règles tournent à chaque nouvel export, et les résultats s'archivent : on voit si un écart revient, et l'on peut prouver, trois mois plus tard, qu'il était connu.
 
 > ✅ **À retenir de la section 3.4.**
-> - Une règle de réconciliation s'écrit en **huit champs** (mesure, sources, périmètre, clé, tolérance, gravité, propriétaire) **avant** d'être exécutée.
+> - Une règle de réconciliation s'écrit en **huit champs** (identifiant, mesure, sources, périmètre, clé, tolérance, gravité, propriétaire) **avant** d'être exécutée.
 > - Une tolérance se fixe **à l'avance** : absolue, relative ou combinée, par ligne **et** sur le total ; comparer la somme des écarts et la somme de leurs valeurs absolues distingue un bruit d'un biais.
 > - Un rapport d'exceptions donne pour chaque exception **où, quoi, combien, pourquoi, qui, où en est-on** ; on sépare les **défauts de lot**, traités à la source, des exceptions individuelles.
 > - On trie par poids (montant et effectif) et l'on remonte à la **cause racine** pour que l'exception ne revienne pas.
@@ -4830,13 +4778,13 @@ Des fonctions maison présentent trois faiblesses à mesure que les contrôles s
 - un **langage déclaratif** : on décrit ce que les données doivent être (« le code postal a cinq chiffres »), pas comment le vérifier ;
 - un **schéma réutilisable** : la même description sert pour chaque livraison, chaque mois, chaque fichier ;
 - un **rapport standard** : combien de règles tenues, lesquelles ont échoué, avec quels exemples ;
-- une **intégration** dans les chaînes de traitement : un contrôle qui échoue arrête le traitement.
+- une **intégration** dans les chaînes de traitement : un contrôle qui échoue peut arrêter le traitement.
 
 > 💡 **Intuition.** Passer de fonctions maison à un cadre, c'est passer d'une **liste de courses griffonnée** à un **cahier des charges**. La liste suffit tant qu'on est seul et que les courses sont rares ; le cahier des charges permet de déléguer et de répéter.
 
 ### 3.5.2 pandera : un schéma de DataFrame
 
-**pandera** est la plus légère des deux : une bibliothèque Python qui décrit le **schéma** attendu d'un DataFrame (colonnes, types, contrôles) et le valide. Voici le schéma des quatre colonnes du CRM que nous avons contrôlées à la main :
+**pandera** est la plus légère des deux : une bibliothèque Python qui décrit le **schéma** attendu d'un DataFrame (colonnes, types, contrôles) et le valide. Voici le schéma de quatre colonnes du CRM, dont les trois dont nous avons contrôlé la forme à la main :
 
 ```python
 import pandera.pandas as pa
@@ -4932,7 +4880,7 @@ succès : False | valeurs anormales : 199 sur 7140 lignes
 
 Le contexte `ephemeral` vit en mémoire et ne laisse aucun fichier ; c'est le mode des expérimentations. L'attente échoue (199 valeurs anormales : les codes à quatre chiffres), et le résultat dit combien.
 
-> ⚠️ **Piège : un compte qui n'a pas le même dénominateur.** Great Expectations rapporte le pourcentage d'anormales **parmi les valeurs renseignées**, pas parmi toutes les lignes : 199 anormales donnent 3,0 % des codes postaux renseignés, et 2,8 % de l'ensemble des lignes. Quand on compare avec nos propres indicateurs, il faut s'assurer qu'on divise par la même chose.
+> ⚠️ **Piège : un compte qui n'a pas le même dénominateur.** Pour cette attente, Great Expectations rapporte le pourcentage d'anormales **parmi les valeurs renseignées**, pas parmi toutes les lignes : 199 anormales donnent 3,0 % des codes postaux renseignés, et 2,8 % de l'ensemble des lignes. Quand on compare avec nos propres indicateurs, il faut s'assurer qu'on divise par la même chose.
 
 Une **suite** regroupe les attentes que l'on veut vérifier ensemble ; l'option `mostly` fixe la **proportion minimale** de valeurs conformes pour que l'attente soit tenue (par exemple 99 %), ce qui traduit les seuils de tolérance de 3.4.2 :
 
@@ -4967,16 +4915,18 @@ L'intérêt principal de Great Expectations est de produire un **rapport HTML** 
 
 ![Page de résultat de validation de Great Expectations (Data Docs) pour le CRM de la boutique : quatre attentes évaluées, deux tenues, deux échouées ; pour la première attente en échec (le code postal), le nombre de valeurs anormales et un échantillon. Capture réelle d'un logiciel libre (licence Apache 2.0) exécuté pour ce livre ; le logo, qui se charge depuis Internet, a été masqué.](figures/ch03-gx-datadocs.png)
 
-On y lit en haut le **statut** global et les statistiques de la suite ; en dessous, **chaque attente**, avec sa description en langage naturel, le nombre et le pourcentage de valeurs anormales, et un **échantillon** de ces valeurs. À gauche, un sommaire par colonne. C'est le format que l'on peut déposer sur un espace partagé pour que la gérante, ou l'équipe du site, consulte l'état des données **sans vous**.
+On y lit en haut le **statut** global et les statistiques de la suite ; en dessous, **chaque attente**, avec sa description en langage naturel, le nombre et le pourcentage de valeurs anormales, et un **échantillon** de ces valeurs. À gauche, un sommaire par colonne. Attention à la formule « 2.963% of 7140 total rows » : comme l'explique le piège ci-dessus, ce pourcentage est en réalité calculé sur les codes postaux renseignés. C'est le format que l'on peut déposer sur un espace partagé pour que la gérante, ou l'équipe du site, consulte l'état des données **sans vous**. Attention toutefois : un échantillon de valeurs anormales peut contenir des données personnelles (un e-mail, un nom) ; décidez qui peut voir la page (chapitre 5).
 
 ### 3.5.5 Choisir : fonctions maison, pandera ou Great Expectations ?
+
+Les trois approches font le même travail ; elles diffèrent par l'effort demandé et par ce qu'elles rendent.
 
 | | Fonctions maison | pandera | Great Expectations |
 |---|---|---|---|
 | **Mise en route** | immédiate | une dépendance, quelques minutes | plusieurs objets à configurer, plus lourd |
 | **Lisibilité des règles** | dépend de l'auteur | **schéma déclaratif**, très lisible | attentes nommées, très lisibles |
 | **Rapport** | à écrire | tableau d'échecs détaillé | **rapport HTML partageable** |
-| **Seuils (« au moins 99 % »)** | à écrire | possible | natif (`mostly`) |
+| **Seuils (« au moins 99 % »)** | à écrire | possible, avec un contrôle sur mesure | natif (`mostly`) |
 | **Intégration à un pipeline** | libre | tests dans le code | jalons, actions, orchestrateurs |
 | **Quand l'adopter** | explorations, un seul fichier | **chaîne récurrente en Python**, validation de schéma en entrée | plusieurs équipes, rapports à partager, nombreuses sources |
 
@@ -4997,7 +4947,7 @@ Quelques repères de bon sens. Pour **explorer** un fichier inconnu, les fonctio
 Vous savez maintenant :
 
 - **mesurer la qualité d'un fichier** selon six dimensions (complétude, validité, unicité, cohérence, exactitude, actualité), chacune par un **pourcentage de lignes conformes** (ou un retard en jours), et les assembler en un **tableau de bord** par source et par usage ;
-- **juger un indicateur** : il ne mesure que ce qu'il sait voir (les doublons reconnus par l'e-mail ne sont que 677 sur 1 000), et il peut s'exciter à tort (les copies exactes en caisse : 154 signalées pour 67 vraies) ;
+- **juger un indicateur** : il ne mesure que ce qu'il sait voir (les doublons reconnus par l'e-mail ne sont que 677 sur 1 000), et il peut donner de fausses alertes (les copies exactes en caisse : 154 signalées pour 67 vraies) ;
 - **écrire des contrôles de validation** comme de petites fonctions qui renvoient les lignes en échec : forme (type, format, liste), plage, **dépendance entre colonnes**, unicité, **totaux de contrôle**, comptages entre tables, **contrôles dans le temps** ; en rassembler les résultats en un rapport, les écrire aussi en **SQL** (contraintes et requêtes de contrôle) ;
 - **décider quoi faire d'un échec** : bloquer, mettre en quarantaine, corriger ou avertir, sans jamais corriger en silence ;
 - **réconcilier deux sources** en trois temps (compter, sommer, expliquer), construire une **cascade** qui tombe exactement sur la référence, fabriquer une clé quand il n'y en a pas, et distinguer appariements certains, ambigus et non appariés ;
@@ -5012,19 +4962,19 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les fichiers de la 
 | CRM : lignes utilisables pour une lettre d'information, pour une répartition par âge | 58,1 % ; 88,4 % |
 | Montants saisis : règle de plage (1,5 écart interquartile) contre règle de dépendance | 52 vraies et 351 fausses alertes ; 85 vraies et 0 fausse alerte |
 | Site : rupture d'unité détectée | le 15/09/2025, montant médian multiplié par 147 |
-| Site : somme brute de l'export contre base, écart expliqué par une cascade | 25 012 599 € contre 617 715,45 € ; écart restant 0,0 € |
-| Caisse : somme lue contre total affiché, écart expliqué par une cascade | 547 896,42 € contre 560 973,91 € ; écart restant 0,0 € |
+| Site : somme brute de l'export contre base, écart expliqué par une cascade | 25 012 599 \$ contre 617 715,45 \$ ; écart restant 0,0 \$ |
+| Caisse : somme lue contre total affiché, écart expliqué par une cascade | 547 896,42 \$ contre 560 973,91 \$ ; écart restant 0,0 \$ |
 | Caisse : copies de scan trouvées par rapprochement ligne à ligne | 67 lignes, retrouvées fichier par fichier |
 | Catalogue : codes appariés par nom + prix, ambigus, non appariés | 78 ; 2 ; 40 |
 
-Le fil conducteur du chapitre tient en une phrase : **la qualité se mesure, se contrôle et se réconcilie, et chaque écart doit pouvoir s'expliquer à l'euro près**. Trois habitudes à retenir :
+Le fil conducteur du chapitre tient en une phrase : **la qualité se mesure, se contrôle et se réconcilie, et chaque écart doit pouvoir s'expliquer au dollar près**. Trois habitudes à retenir :
 
 > 🧭 **En pratique : trois habitudes.**
 > 1. **Mesurez avant de corriger.** Un tableau de bord par source et par dimension dit quoi réparer en premier ; un indicateur est un instrument, pas la vérité.
 > 2. **Écrivez le contrôle, pas seulement la correction.** Un contrôle qui renvoie ses lignes en échec, rejoué à chaque livraison, détecte la rupture du 15 septembre ; une correction faite à la main, non.
 > 3. **Ne vous arrêtez pas à « à peu près ».** Une réconciliation est finie quand l'écart est expliqué par des causes chiffrées ou inférieur à une tolérance fixée d'avance, et qu'une note le consigne.
 
-> ⚠️ **Rappel d'honnêteté.** Les fichiers sont **simulés** et leur « vérité » est connue : c'est ce qui nous a permis de dire que les doublons étaient au nombre de 1 000 et que les copies de la caisse étaient bien celles-là. Dans une étude réelle, vous n'aurez pas cette vérité : vous aurez des questions à poser aux équipes qui produisent les données, et des écarts que l'on explique ou que l'on **déclare inexpliqués**. Les seuils (98 %, 0,5 %, 1 €) sont des **exemples** à fixer avec les utilisateurs.
+> ⚠️ **Rappel d'honnêteté.** Les fichiers sont **simulés** et leur « vérité » est connue : c'est ce qui nous a permis de dire que les doublons étaient au nombre de 1 000 et que les copies de la caisse étaient bien celles-là. Dans une étude réelle, vous n'aurez pas cette vérité : vous aurez des questions à poser aux équipes qui produisent les données, et des écarts que l'on explique ou que l'on **déclare inexpliqués**. Les seuils (98 %, 0,5 %, 1 \$) sont des **exemples** à fixer avec les utilisateurs.
 
 Le chapitre 4 prolonge cette réflexion : tout ce que nous avons décidé (les règles, les seuils, les corrections, les exceptions) doit être **écrit** pour que quelqu'un d'autre puisse le comprendre et le refaire. C'est l'objet de la **documentation des données** et des **dictionnaires de données**.
 
@@ -5038,7 +4988,7 @@ Le chapitre 4 prolonge cette réflexion : tout ce que nous avons décidé (les r
 > « Un chiffre que personne ne peut refaire est un chiffre que personne ne peut défendre. »
 
 
-La gérante vous arrête devant la machine à café, un dossier à la main. « Ma collègue de la comptabilité a repris ton analyse du quatrième trimestre pour le bilan. **Elle ne retrouve pas ton chiffre.** Tu m'avais dit 211 434 € pour le Site, elle m'en annonce un autre. Qu'est-ce qui manque ? »
+La gérante vous arrête devant la machine à café, un dossier à la main. « Ma collègue de la comptabilité a repris ton analyse du quatrième trimestre pour le bilan. **Elle ne retrouve pas ton chiffre.** Tu m'avais dit 211 434 \$ pour le Site, elle m'en annonce un autre. Qu'est-ce qui manque ? »
 
 Vous reprenez la question avec calme, parce que vous savez qu'il y a deux réponses possibles. Ou bien l'un de vous deux s'est trompé, ou bien — c'est le cas le plus fréquent — **vous avez tous deux raison**, mais vous ne parlez pas du même chiffre. Faisons l'expérience sur les données de la boutique : quatre calculs honnêtes du « chiffre d'affaires du quatrième trimestre pour le canal Site », qui ne diffèrent que par un choix que personne n'a écrit.
 
@@ -5051,20 +5001,20 @@ variantes = {
     "extraction arrêtée au 15/12": site_t4[site_t4["date_commande"] <= "2025-12-15"]["montant"].sum(),
 }
 for nom, v in variantes.items():
-    print(f"{O.eur(v):>14}  {nom}")
+    print(f"{O.usd(v):>14}  {nom}")
 ```
 <!--sortie-->
 ```text
-  211 433,79 €  TTC, remises déduites, jusqu'au 31/12
-  176 194,83 €  hors taxe (TVA fictive de 20 %)
-  214 992,95 €  avant remises
-  166 108,12 €  extraction arrêtée au 15/12
+  211 433,79 $  TTC, remises déduites, jusqu'au 31/12
+  176 194,83 $  hors taxe (TVA fictive de 20 %)
+  214 992,95 $  avant remises
+  166 108,12 $  extraction arrêtée au 15/12
 ```
 
-Quatre chiffres, tous **exacts**, séparés de près de 49 000 € entre le plus bas et le plus haut : la **taxe**, les **remises**, la **date** de l'extraction. Aucune erreur de calcul là-dedans ; ce qui manque, c'est la **phrase** qui dit lequel on a calculé. Voici ce que votre collègue aurait voulu trouver à côté du chiffre.
+Quatre chiffres, tous **exacts**, séparés de près de 49 000 \$ entre le plus bas et le plus haut : la **taxe**, les **remises**, la **date** de l'extraction. Aucune erreur de calcul là-dedans ; ce qui manque, c'est la **phrase** qui dit lequel on a calculé. Voici ce que votre collègue aurait voulu trouver à côté du chiffre.
 
 
-![Le chiffre de 211 434 € et les six questions que se pose quelqu'un qui doit le refaire : de quelle source, extraite quand, TTC ou HT, quelles lignes écartées, quelle définition du trimestre, avec quelle version du code.](figures/ch04-ce-qui-manque.png)
+![Le chiffre de 211 434 \$ et les six questions que se pose quelqu'un qui doit le refaire : de quelle source, extraite quand, TTC ou HT, quelles lignes écartées, quelle définition du trimestre, avec quelle version du code.](figures/ch04-ce-qui-manque.png)
 
 Ce chapitre vous apprend à répondre à ces six questions **avant** qu'on vous les pose : en **documentant** ce que l'on a reçu (les jeux de données), ce que l'on en a fait (les transformations), ce que veulent dire les colonnes (le dictionnaire) et, pour aller plus loin, **d'où vient chaque chiffre** (le lignage).
 
@@ -5107,7 +5057,7 @@ Documenter deux choses distinctes : **ce que l'on a reçu** (un jeu de données,
 Un jeu de données n'est pas seulement un tableau : c'est un tableau **avec une histoire**. Deux fichiers identiques en apparence peuvent ne pas vouloir dire la même chose, selon qui les a produits, quand, et avec quel périmètre. La fiche d'un jeu de données (on dit aussi *datasheet*, ou « carte d'identité ») consigne dix informations.
 
 | Rubrique | Question à laquelle elle répond | Exemple pour le CRM |
-|---|---|---|
+|----------------|------------------------------|------------------------------|
 | **Source** | Qui l'a produit, avec quel outil ? | export du CRM de la boutique |
 | **Date d'extraction** | À quelle date l'a-t-on obtenu ? | 31 décembre 2025 |
 | **Périmètre** | Qu'est-ce qui est dedans, et qu'est-ce qui n'y est pas ? | clients saisis depuis 2018, doublons compris |
@@ -5147,7 +5097,7 @@ limites connues       : doublons, formats mixtes, lignes de test
 droits                : données personnelles, usage interne
 lignes                : 7 140
 colonnes              : 11
-empreinte du contenu  : 84f642145769
+empreinte du contenu  : 90871fef510d
 ```
 
 Le CRM compte **7 140 lignes** pour **11 colonnes**. L'**empreinte** est un code de douze caractères calculé sur tout le contenu : la même fiche, appliquée plus tard au même fichier, donnera la même empreinte ; si quelqu'un modifie une seule cellule, elle changera (nous y reviendrons en 4.3). C'est un moyen simple de **prouver** qu'on parle du même fichier.
@@ -5206,27 +5156,29 @@ print("lues, retirées, finales :", journal.conservation())
 <!--sortie-->
 ```text
   etape  avant  apres  retirees  modifiees    empreinte
-lecture   7140   7140         0          0 84f642145769
-      1   7140   7000       140          0 2cf9dc57b1dd
-      2   7000   7000         0        357 a8e64c9664db
-      3   7000   7000         0       5624 2eeca19cf76d
-      4   7000   6323       677          0 e729855c52a1
+lecture   7140   7140         0          0 90871fef510d
+      1   7140   7000       140          0 cb77c70f41aa
+      2   7000   7000         0        357 41a735122a35
+      3   7000   7000         0       5624 a9c8b0a36f4f
+      4   7000   6323       677          0 9b4d38e927d8
 lues, retirées, finales : (7140, 817, 6323)
 ```
 
 La dernière ligne est l'équation de conservation : **7 140 lignes lues, 817 retirées (140 + 677), 6 323 lignes finales**. Elle tombe juste. Les quatre étapes sont les suivantes.
 
 | Étape | Règle | Justification |
-|---|---|---|
+|------|--------------------------------|------------------------------|
 | 1 | retirer les lignes de test (adresse `test@example.com`) | ce ne sont pas des clients |
 | 2 | adresses e-mail : retirer les espaces, passer en minuscules ; mettre à vide celles qui n'ont pas exactement un `@` ou qui contiennent deux points de suite | une adresse n'est comparable que normalisée ; une adresse invalide n'est pas une information |
-| 3 | téléphones : ne garder que les chiffres | un seul format, pour pouvoir comparer |
+| 3 | téléphones : ne garder que les chiffres | un format commun, pour pouvoir comparer |
 | 4 | doublons : une seule ligne par adresse normalisée, en gardant le plus petit `id_crm` | deux saisies de la même adresse sont le même client |
 
 
 ![Effectif du CRM après chaque étape : 7 140 lignes lues, 140 lignes de test retirées, 357 adresses et 5 624 téléphones normalisés, puis 677 doublons retirés. Les barres orange sont les étapes qui retirent des lignes, les barres bleues celles qui modifient sans retirer.](figures/ch04-journal-crm.png)
 
-Deux colonnes demandent un mot. **« modifiées »** compte les lignes dont au moins la valeur d'une cellule a changé : 357 adresses ont été corrigées ou mises à vide (espaces, majuscules, adresse invalide), 5 624 téléphones ont changé de format. Aucune ligne n'a disparu à ces étapes : l'effectif ne bouge pas, mais le journal montre l'**ampleur** de la transformation. **« empreinte »** est celle du tableau obtenu à la fin de l'étape ; deux personnes qui appliquent les mêmes règles au même fichier obtiendront les mêmes empreintes, étape par étape. Si elles divergent à l'étape 3, le désaccord se **localise** immédiatement.
+Deux colonnes demandent un mot. **« modifiées »** compte les lignes dont au moins la valeur d'une cellule a changé : 357 adresses ont été corrigées ou mises à vide (espaces, majuscules, adresse invalide), 5 624 téléphones ont changé de format. Aucune ligne n'a disparu à ces étapes : l'effectif ne bouge pas, mais le journal montre l'**ampleur** de la transformation. **« empreinte »** est celle du tableau obtenu à la fin de l'étape ; deux personnes qui appliquent les mêmes règles au même fichier obtiendront les mêmes empreintes, étape par étape (à condition de garder les lignes dans le même ordre et les colonnes dans les mêmes types). Si elles divergent à l'étape 3, le désaccord se **localise** immédiatement.
+
+Le journal permet aussi de discuter une règle. Ne garder que les chiffres ne ramène pas tous les téléphones à un seul format : les 1 420 numéros écrits avec l'indicatif `+99` conservent ces deux chiffres à la place du 0 initial. Avant de **comparer** des téléphones, il faudrait traiter aussi cet indicatif, et le journal gagnerait une ligne.
 
 > 💡 **Intuition.** Le journal est un **relevé de compte** : chaque débit est justifié, le solde final est vérifié. On ne demande pas à une banque de nous croire sur parole, on ne devrait pas non plus demander à un analyste de croire son propre chiffre sans relevé.
 
@@ -5237,7 +5189,7 @@ Deux colonnes demandent un mot. **« modifiées »** compte les lignes dont au m
 Le journal consigne **ce que l'on a fait**. Il ne dit pas si c'était **juste**. Comme le CRM est simulé, nous pouvons ouvrir le fichier de vérité (`verite_crm.csv`) pour savoir ce que nos quatre étapes ont réellement accompli. C'est un luxe que l'on n'a jamais en vrai ; il nous permet de mesurer la différence entre « j'ai appliqué la règle » et « la règle avait raison ».
 
 ```text
-lignes de test retirées à l'étape 1        : 140 sur 140
+lignes de test retirées à l'étape 1        : 140 sur 140 (autres lignes retirées : 0)
 lignes retirées à l'étape 4                : 677 dont 674 vrais doublons et 3 fusions à tort
 lignes finales                             : 6323 pour 5997 clients distincts (vérité : 6 000)
 vrais doublons qui restent                 : 326
@@ -5250,7 +5202,7 @@ Quatre enseignements.
 3. **Il reste 326 doublons**, puisque la règle ne voit que les adresses **identiques** : les doublons dont l'adresse est absente ou différente passent au travers. Les 6 323 lignes finales décrivent 5 997 clients distincts, alors qu'il y en a 6 000 : **trois clients ont disparu** et 326 lignes sont en trop. Retrouver le reste exige un rapprochement approché des noms, ce que nous verrons en section 2.5.
 4. **Le journal n'a rien caché** : c'est précisément parce que la règle, la justification et les effectifs sont écrits que l'on peut, après coup, mesurer ses défauts. Un nettoyage sans journal laisse le même résultat, sans moyen de le discuter.
 
-> ⚠️ **Piège.** Un journal bien tenu ne rend pas un nettoyage correct ; il le rend **contestable**, et c'est mieux. Ne jamais écrire dans le journal « données nettoyées » sans les effectifs : ce n'est pas une documentation, c'est une affirmation.
+> ⚠️ **Piège.** Un journal bien tenu ne rend pas un nettoyage correct ; il le rend **contestable**, ce qui vaut mieux qu'un nettoyage que personne ne peut examiner. Ne jamais écrire dans le journal « données nettoyées » sans les effectifs : ce n'est pas une documentation, c'est une affirmation.
 
 ### 4.1.6 README, commentaires, noms de fichiers : le reste de la documentation
 
@@ -5278,18 +5230,21 @@ La fiche et le journal sont le cœur. Autour d'eux, trois habitudes complètent 
 **Des commentaires qui disent *pourquoi*.** Un commentaire qui répète le code est du bruit ; un commentaire qui explique une **décision** est une documentation. Comparez.
 
 ```python
-df = df[df["total"] < 1000]   # on garde les totaux inférieurs à 1000          <- inutile : le code le dit déjà
-df = df[df["total"] < 1000]   # au-delà : montants en centimes (changement d'unité du site au 15/09)   <- utile : il dit POURQUOI
+# inutile : le code le dit déjà
+df = df[df["total"] < 1000]   # on garde les totaux inférieurs à 1000
+
+# utile : il dit POURQUOI
+df = df[df["total"] < 1000]   # au-delà : sans doute en centimes (le site a changé d'unité le 15/09), mis de côté pour être convertis
 ```
 
-**Des noms de fichiers qui portent la date et la version.** Pas de `donnees_final.csv`, `donnees_final2.csv` ni `donnees_VRAI_final.csv`. Une convention simple suffit : `nom_AAAA-MM-JJ_vN.ext`, avec la **date de l'extraction** (pas celle où l'on a ouvert le fichier) et un numéro de version qui monte à chaque modification de contenu.
+**Des noms de fichiers qui portent la date et la version.** Pas de `donnees_final.csv`, `donnees_final2.csv` ni `donnees_VRAI_final.csv`. Une convention simple suffit : `nom_AAAA-MM-JJ_vN.ext`, avec la **date de l'extraction** (pas celle où l'on a ouvert le fichier) et un numéro de version qui monte à chaque modification de contenu. Quand un fichier couvre une période et non un jour, la période prend la place de la date, l'année d'abord là aussi.
 
 | À éviter | À préférer | Pourquoi |
-|---|---|---|
+|------------------------|------------------------------------|------------------------------|
 | `clients_final.csv` | `crm_clients_2025-12-31_v1.csv` | la date de l'extraction se lit, et le fichier se retrouve |
 | `clients_final2.csv`, `clients_VRAI.csv` | `crm_clients_2025-12-31_v2.csv` | une version = un numéro, pas un adjectif |
-| `Copie de ventes (3).xlsx` | `ventes_t4_2025_v3.xlsx` | pas de copie sans nom |
-| `export 05-12.csv` | `export_caisse_2025-12-05.csv` | dates en ISO (année d'abord) : l'ordre alphabétique est l'ordre chronologique |
+| `Copie de ventes (3).xlsx` | `ventes_2025-T4_v3.xlsx` | pas de copie sans nom |
+| `export 05-12.csv` | `export_caisse_2025-12-05_v1.csv` | dates en ISO (année d'abord) : pas de doute entre le 5 décembre et le 12 mai, et l'ordre alphabétique est l'ordre chronologique |
 
 > 🧭 **En pratique.** On ne modifie **jamais** un fichier brut : on le copie dans `travail/` et l'on travaille sur la copie. Le brut dans `entree/` reste ce qu'il était le jour de la livraison, accompagné de sa fiche et de son empreinte ; c'est lui qui permet de **tout rejouer**.
 
@@ -5320,18 +5275,18 @@ Les deux exécutions produisent exactement le même résultat, étape par étape
 Terminons par un portrait-robot. Une documentation est bonne quand elle est **courte, vérifiable et à jour**. Elle est mauvaise quand elle est vague, invérifiable, ou périmée.
 
 | Mauvaise documentation | Bonne documentation | Ce qui change |
-|---|---|---|
+|----------------------|------------------------------------|----------------------|
 | « Données nettoyées. » | « 7 140 lignes lues, 140 lignes de test et 677 doublons d'e-mail retirés, 6 323 lignes finales. » | des effectifs vérifiables |
-| « Export du CRM. » | « Export du CRM du 31/12/2025, tous clients saisis depuis 2018, v1, empreinte `dc4918622cc0`. » | une date, un périmètre, une version |
-| « Les montants sont en euros. » | « `total` : euros jusqu'au 14/09/2025, **centimes** à partir du 15/09 (changement du site). » | l'unité et sa limite |
-| « Voir le notebook. » | « `python run.py` refait tout depuis `entree/` ; résultat attendu : empreinte `a4c09a3fa175`. » | une commande et un résultat attendu |
+| « Export du CRM. » | « Export du CRM du 31/12/2025, tous clients saisis depuis 2018, v1, empreinte `90871fef510d`. » | une date, un périmètre, une version |
+| « Les montants sont en dollars. » | « `total` : dollars jusqu'au 14/09/2025, **centimes** à partir du 15/09 (changement du site). » | l'unité et sa limite |
+| « Voir le notebook. » | « `python run.py` refait tout depuis `entree/` ; résultat attendu : empreinte `9b4d38e927d8`. » | une commande et un résultat attendu |
 | « Ancien dictionnaire, peut-être encore valable. » | « Dictionnaire v3, vérifié automatiquement contre le fichier le 05/01/2026. » | un contrôle daté |
 
 La dernière ligne annonce la section suivante : un dictionnaire de données qui ne se vérifie pas finit toujours par mentir.
 
 ### 4.1.9 Combien documenter ? Proportionner à l'enjeu
 
-Tout documenter autant serait absurde : on ne rédige pas une fiche de six rubriques pour un calcul que l'on jette dans l'heure. La règle est de **proportionner la documentation à l'enjeu** et à la **durée de vie** du travail. Trois niveaux couvrent presque tous les cas.
+Tout documenter autant serait absurde : on ne rédige pas une fiche de dix rubriques pour un calcul que l'on jette dans l'heure. La règle est de **proportionner la documentation à l'enjeu** et à la **durée de vie** du travail. Trois niveaux couvrent presque tous les cas.
 
 | Niveau | Exemple | Ce que l'on écrit |
 |---|---|---|
@@ -5343,7 +5298,7 @@ Un travail change de niveau sans prévenir : l'exploration jetable de lundi devi
 
 > 🧭 **En pratique.** Documentez **en travaillant**, pas à la fin. Une règle de nettoyage écrite au moment où on la décide prend dix secondes ; la reconstituer trois semaines plus tard prend une heure et se fait de travers.
 
-> ✅ **À retenir.** Une **fiche** par jeu de données (source, extraction, périmètre, grain, clé, limites, version, propriétaire, droits) ; un **journal** par transformation (règle, justification, effectifs avant et après, lignes touchées, empreinte) **écrit par le code** ; l'**équation de conservation** (lignes lues − lignes retirées = lignes finales) comme contrôle de base ; le **brut intact**, une commande qui **refait tout**, et des empreintes identiques d'une exécution à l'autre. Sur le CRM : 7 140 lignes lues, 817 retirées, 6 323 restantes, dont 326 doublons que seul un rapprochement approché trouvera.
+> ✅ **À retenir.** Une **fiche** par jeu de données (source, extraction, périmètre, grain, clé, contenu, limites, version, propriétaire, droits) ; un **journal** par transformation (règle, justification, effectifs avant et après, lignes touchées, empreinte) **écrit par le code** ; l'**équation de conservation** (lignes lues − lignes retirées = lignes finales) comme contrôle de base ; le **brut intact**, une commande qui **refait tout**, et des empreintes identiques d'une exécution à l'autre. Sur le CRM : 7 140 lignes lues, 817 retirées, 6 323 restantes, dont 326 doublons que seul un rapprochement approché trouvera.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : applications 4.1 et 4.2, exercices 4.1 à 4.5.
 
@@ -5355,7 +5310,7 @@ La fiche décrit un fichier ; le **dictionnaire de données** décrit ses **colo
 
 ### 4.2.1 À quoi sert un dictionnaire, et ce qu'il contient
 
-Imaginez que vous receviez le fichier `profil_clients.csv` sans autre explication. Vous voyez une colonne `satisfaction_moy` : est-elle sur 5 ? sur 10 ? calculée sur combien de réponses ? Une colonne `revenu_annuel` : en euros ? du client ou de son foyer ? réel ou estimé ? Un dictionnaire répond à ces questions **une fois pour toutes**, au lieu que chaque lecteur les pose à chaque analyse.
+Imaginez que vous receviez le fichier `profil_clients.csv` sans autre explication. Vous voyez une colonne `satisfaction_moy` : est-elle sur 5 ? sur 10 ? calculée sur combien de réponses ? Une colonne `revenu_annuel` : en dollars ? du client ou de son foyer ? réel ou estimé ? Un dictionnaire répond à ces questions **une fois pour toutes**, au lieu que chaque lecteur les pose à chaque analyse.
 
 Pour chaque colonne, on documente onze attributs. Les premiers décrivent la colonne, les suivants disent quelles valeurs on peut y rencontrer, les derniers d'où elle vient.
 
@@ -5363,10 +5318,10 @@ Pour chaque colonne, on documente onze attributs. Les premiers décrivent la col
 |---|---|---|
 | **Nom** | Comment s'appelle-t-elle dans le fichier ? | `revenu_annuel` |
 | **Libellé** | Que représente-t-elle, en une phrase ? | revenu annuel estimé du foyer |
-| **Type** | Quel type de valeur, technique et logique ? | décimal (`float64`) |
-| **Unité** | En quelle unité ? | € |
-| **Valeurs permises** | Quel domaine, quelles bornes ? | positif ; modalités listées pour les catégories |
-| **Obligatoire** | Peut-elle être vide ? | non |
+| **Type** | Quel type de valeur, technique et logique ? | décimal (`float64`), un montant |
+| **Unité** | En quelle unité ? | \$ |
+| **Valeurs permises** | Quel domaine, quelles bornes ? | positif ; pour une catégorie, la liste de ses modalités |
+| **Obligatoire** | Peut-elle être vide ? | non obligatoire : elle peut être vide |
 | **Codage des manquants** | Que veut dire une cellule vide ? | « non estimé » |
 | **Exemple** | À quoi ressemble une valeur ? | 54 000 |
 | **Règle de calcul ou source** | D'où vient-elle ? | modèle d'estimation externe |
@@ -5406,7 +5361,7 @@ Mais ce squelette ne sait **pas** dire l'essentiel. Il ne sait pas que `revenu_a
 
 ### 4.2.3 L'enrichir à la main
 
-On complète le squelette avec ce que seule une personne du métier sait : le libellé, l'unité, les valeurs permises, le caractère obligatoire, le codage des manquants, la règle de calcul, la sensibilité. Le plus simple est de saisir ces informations dans un fichier texte structuré, puis de les **fusionner** avec le squelette : la partie automatique reste toujours à jour, la partie humaine est saisie une fois. Voici, au format YAML, l'entrée complète d'une colonne.
+On complète le squelette avec ce que seule une personne du métier sait : le libellé, l'unité, les valeurs permises, le caractère obligatoire, le codage des manquants, la règle de calcul, la sensibilité. Le plus simple est de saisir ces informations dans un fichier texte structuré, puis de les **fusionner** avec le squelette : la partie automatique reste toujours à jour, la partie humaine est saisie une fois. Voici, au format YAML, les principaux attributs d'une colonne.
 
 ```python
 import yaml
@@ -5420,7 +5375,7 @@ print(yaml.safe_dump({k: (v.item() if hasattr(v, "item") else v) for k, v in ent
 ```text
 colonne: revenu_annuel
 libelle: Revenu annuel estimé du foyer
-unite: €
+unite: $
 type: float64
 manquants_pct: 17.3
 codage_manquant: vide = non estimé
@@ -5439,14 +5394,14 @@ print(dico[["colonne", "libelle", "unite", "manquants_pct", "sensibilite"]].to_s
         id_client                         Identifiant du client                          0.0   indirecte
               age                             Âge au 31/12/2025        années            0.0 personnelle
 canal_acquisition         Canal par lequel le client est arrivé                          0.0            
-    revenu_annuel                 Revenu annuel estimé du foyer             €           17.3 personnelle
+    revenu_annuel                 Revenu annuel estimé du foyer             $           17.3 personnelle
 nb_commandes_2025           Nombre de commandes passées en 2025     commandes            0.0            
-     depense_2025 Dépense totale en 2025, TTC, remises déduites             €            5.0            
+     depense_2025 Dépense totale en 2025, TTC, remises déduites             $            5.0            
  satisfaction_moy                 Satisfaction moyenne déclarée note de 1 à 5            9.4            
      minutes_site                       Temps passé sur le site       minutes            0.0 personnelle
 ```
 
-La colonne **« sensibilité »** mérite un mot : elle ne sert pas à l'analyse, elle sert à la **protection**. Elle distingue les colonnes qui identifient directement une personne (nom, adresse), celles qui permettent de la retrouver en les croisant (âge, ville, identifiant) et celles qui sont confidentielles pour l'entreprise (le coût d'achat). On la remplit dès maintenant, parce que le chapitre 5 en aura besoin.
+La colonne **« sensibilité »** mérite un mot : elle ne sert pas à l'analyse, elle sert à la **protection**. Elle emploie trois étiquettes : **personnelle** pour les colonnes qui décrivent ou nomment une personne (nom, adresse, âge, ville), **indirecte** pour celles qui ramènent à une personne par une autre table (l'identifiant du client) et **confidentielle** pour celles que l'entreprise ne veut pas divulguer (le coût d'achat). On la remplit dès maintenant, parce que le chapitre 5 en aura besoin.
 
 > 🧭 **En pratique.** Faites remplir le dictionnaire par **deux personnes** : celle qui connaît les données (l'analyste) pour les types et les manquants, celle qui connaît le métier (la gérante, un responsable) pour les libellés, les unités et les règles. Une colonne que personne ne sait décrire est une colonne qu'il ne faut pas utiliser.
 
@@ -5457,7 +5412,7 @@ La colonne **« sensibilité »** mérite un mot : elle ne sert pas à l'analyse
 Un dictionnaire ne sert que s'il est **trouvable, lisible et exploitable par un programme**. Cinq formats courants, aucun n'est le meilleur partout.
 
 | Format | Les + | Les − | Quand l'utiliser |
-|---|---|---|---|
+|------------------|--------------------------|--------------------------|--------------------------|
 | **Tableur** (`.xlsx`) | tout le monde sait l'ouvrir, saisie facile pour les non-techniciens | peu lisible par un programme, se périme en silence | dictionnaire rédigé par des métiers |
 | **CSV** | simple, versionnable, lisible par un programme | pas de mise en forme, pas de structure imbriquée | dictionnaire d'un seul jeu, en entrée d'un contrôle automatique |
 | **YAML** (ou JSON) | structuré, imbriqué, lisible par un humain et un programme | demande un peu de rigueur de syntaxe | dictionnaire pilotant un traitement |
@@ -5494,7 +5449,7 @@ profil_clients : aucune anomalie
 - colonne du dictionnaire absente du fichier : minutes_site
 ```
 
-Les quatre dégradations ont été détectées : une colonne apparue, une colonne disparue, un type qui a glissé et une valeur inconnue. Aucune de ces anomalies ne fait planter un calcul, et toutes peuvent fausser un résultat sans qu'on s'en aperçoive. Le même test, appliqué au CRM brut, vérifie son dictionnaire cette fois-ci contre **de vrais défauts**.
+Les quatre dégradations ont été détectées : une colonne apparue, une colonne disparue, un type qui a glissé et une valeur inconnue. Aucune de ces anomalies ne fait forcément planter un calcul, et toutes peuvent fausser un résultat sans qu'on s'en aperçoive. Le même test, appliqué au CRM brut, vérifie son dictionnaire cette fois-ci contre **de vrais défauts**.
 
 ```python
 crm_dico = O.dico_complet(crm, "crm_clients")
@@ -5508,7 +5463,7 @@ for a in O.verifier_dictionnaire(crm, crm_dico):
 - consentement_marketing : 2161 valeurs vides alors que la colonne est obligatoire
 ```
 
-Ici, le dictionnaire est **juste** (ce qu'on attend d'une ville, d'un consentement), et c'est **le fichier** qui ne le respecte pas : 2 808 villes écrites autrement que « Ville A » à « Ville T » (casse, faute, arabe), 2 428 consentements écrits autrement que « oui » ou « non » (`O`, `1`, `TRUE`, `OUI`…), et 2 161 consentements vides. Le test n'est pas un reproche fait aux données, c'est le **cahier des charges du nettoyage** : exactement ce que le chapitre 1 va corriger.
+Ici, le dictionnaire est **juste** (ce qu'on attend d'une ville, d'un consentement), et c'est **le fichier** qui ne le respecte pas : 2 808 villes écrites autrement que « Ville A » à « Ville T » (casse, faute, point final, arabe), 2 428 consentements écrits autrement que « oui » ou « non » (`O`, `1`, `TRUE`, `OUI`…), et 2 161 consentements vides. Le test n'est pas un reproche fait aux données, c'est le **cahier des charges du nettoyage** : exactement le genre de travail que le chapitre 1 vous a appris à faire.
 
 On branche ce test à la chaîne de traitement de façon qu'il l'arrête quand le fichier ne respecte plus son contrat.
 
@@ -5546,16 +5501,16 @@ au moins 2 commandes sur 12 mois: 2654
 clients inscrits                : 6000
 ```
 
-Selon la définition, la boutique a **2 654, 3 148 ou 3 875 clients actifs**, sans compter les 6 000 inscrits. L'écart entre la première et la dernière est de **plus de 1 200 clients**, soit près d'un tiers. Une campagne budgétée « par client actif » coûterait près de moitié plus cher (3 875 contre 2 654 clients) selon qui a rédigé la définition. D'où le **glossaire métier** : un document court qui donne **une définition par mot**, avec son calcul exact.
+Selon la définition, la boutique a **2 654, 3 148 ou 3 875 clients actifs**, sans compter les 6 000 inscrits. L'écart entre la plus petite et la plus grande est de **plus de 1 200 clients**, soit près d'un tiers de la plus grande valeur. Une campagne budgétée « par client actif » coûterait près de moitié plus cher (3 875 contre 2 654 clients) selon qui a rédigé la définition. D'où le **glossaire métier** : un document court qui donne **une définition par mot**, avec son calcul exact.
 
 | Terme | Définition retenue | Calcul | Contre-exemple |
-|---|---|---|---|
+|--------------|--------------------------|------------------------------|------------------------|
 | **Client actif** | client ayant passé au moins une commande payée au cours des 12 derniers mois | `id_client` distincts dans les commandes du 01/01 au 31/12 | un client inscrit sans commande n'est pas actif |
 | **Commande annulée** | commande dont le statut est `cancelled` après normalisation de la casse ; **exclue** du chiffre d'affaires et du nombre de commandes | `lower(status) = 'cancelled'` | une commande retournée n'est pas annulée : elle a été livrée |
 | **Panier moyen** | chiffre d'affaires **TTC remises déduites** divisé par le nombre de commandes **distinctes**, calculé sur le total | `SUM(montant) / COUNT(DISTINCT id_commande)` | la moyenne des paniers moyens des canaux n'est pas le panier moyen |
-| **Trimestre** | trimestre civil : T4 = du 1er octobre au 31 décembre inclus | `date >= '2025-10-01' AND date <= '2025-12-31'` | une extraction arrêtée le 15/12 n'est pas un trimestre |
+| **Trimestre** | trimestre civil : T4 = du 1er octobre au 31 décembre inclus | `date >= '2025-10-01' AND date < '2026-01-01'` (juste aussi quand la colonne contient l'heure) | une extraction arrêtée le 15/12 n'est pas un trimestre |
 
-On voit la même chose avec la **commande annulée** : dans l'export brut du site, le statut s'écrit de **trois manières** selon l'origine de la ligne.
+On voit la même chose avec la **commande annulée** : dans l'export brut du site, le statut « payée » s'écrit de **trois manières**.
 
 ```python
 so = O.charger("site_commandes")
@@ -5566,7 +5521,7 @@ print(so["status"].value_counts().to_dict())
 {'paid': 3629, 'PAID': 1537, 'Paid': 907, 'cancelled': 186}
 ```
 
-Trois écritures du même mot « payée » (`paid`, `PAID`, `Paid`) et 186 lignes `cancelled`. Une règle qui compterait « les commandes dont le statut vaut `paid` » ne verrait que 3 629 commandes sur 6 073 payées, soit **60 %** : près de **40 %** des commandes payées disparaîtraient du chiffre d'affaires. C'est le dictionnaire qui doit dire que le statut a deux modalités **après normalisation**, et le glossaire qui dit que l'annulée est exclue.
+Trois écritures du même mot « payée » (`paid`, `PAID`, `Paid`) et 186 lignes `cancelled`. Une règle qui compterait « les lignes dont le statut vaut `paid` » ne verrait que 3 629 lignes sur 6 073 payées, soit **60 %** : environ **40 %** des lignes payées disparaîtraient du chiffre d'affaires. C'est le dictionnaire qui doit dire que le statut a deux modalités **après normalisation**, et le glossaire qui dit que l'annulée est exclue.
 
 > 💡 **Intuition.** Le dictionnaire dit **ce qu'il y a dans le fichier** ; le glossaire dit **ce que veulent dire les mots de l'entreprise**. Sans le second, deux analystes qui lisent parfaitement le premier peuvent encore annoncer deux chiffres différents.
 
@@ -5593,16 +5548,16 @@ Le CRM est de loin le jeu le plus **sensible** : 9 colonnes sur 11 sont des donn
 
 Un dictionnaire n'est jamais « terminé » : les colonnes évoluent, les unités changent, des modalités apparaissent. Ce qui compte est de **suivre** ces changements au lieu de les subir. Deux habitudes suffisent.
 
-**Un journal des changements** (*change log*) en tête du dictionnaire : à chaque modification, la date, le changement, la raison et le nom de la personne. Par exemple : « 2025-09-15 : `total` passe de l'euro au centime (changement de la plateforme du site) ; ancienne valeur : euros ». C'est ce qui permet, six mois plus tard, de comprendre pourquoi une série **saute** à une date précise.
+**Un journal des changements** (*change log*) en tête du dictionnaire : à chaque modification, la date, le changement, la raison et le nom de la personne. Par exemple : « 2025-09-15 : `total` passe du dollar au centime (changement de la plateforme du site) ; ancienne unité : dollars ». C'est ce qui permet, six mois plus tard, de comprendre pourquoi une série **saute** à une date précise.
 
 **Un numéro de version qui dit la gravité du changement.** On distingue deux sortes de modifications.
 
 | Type de changement | Exemple | Effet sur les analyses existantes | Version |
-|---|---|---|---|
-| **Compatible** | ajouter une colonne, préciser un libellé, ajouter une modalité à une catégorie | aucun : les analyses d'hier tournent toujours | 1.1 → 1.2 |
+|------------------|--------------------------------|--------------------------------|------------|
+| **Compatible** | ajouter une colonne, préciser un libellé, ajouter une modalité à une catégorie | aucun en principe : les analyses d'hier tournent toujours (revoir celles qui listent les modalités) | 1.1 → 1.2 |
 | **Incompatible** | changer l'unité d'une colonne, renommer ou supprimer une colonne, redéfinir un mot du glossaire | les analyses d'hier peuvent donner un résultat **faux** sans erreur visible | 1.2 → **2.0** |
 
-Un changement **incompatible** se **prévient**, avant qu'il n'arrive : qui lit cette colonne ? (le lignage de colonnes de la section 4.3 répond), qui doit adapter son calcul ? À partir de quand ? Le test automatique de la section 4.2.5 attrape les changements incompatibles **après** coup ; le journal des changements et le lignage permettent de les **anticiper**.
+Un changement **incompatible** se **prévient**, avant qu'il n'arrive : qui lit cette colonne ? (le lignage de colonnes de la section 4.3 répond), qui doit adapter son calcul ? À partir de quand ? Le test automatique de la section 4.2.5 attrape certains changements incompatibles **après** coup : une colonne renommée ou supprimée, toujours ; un changement d'unité, seulement si le dictionnaire fixe des bornes (`min_permis` et `max_permis`, que `verifier_dictionnaire` sait lire) ; une nouvelle définition, jamais. Le journal des changements et le lignage permettent de les **anticiper**.
 
 > 💡 **Intuition.** Un dictionnaire est comme la notice d'un appareil : utile surtout quand l'appareil change. Sa valeur se mesure à la facilité avec laquelle on retrouve **ce qui a changé et quand**.
 
@@ -5677,7 +5632,7 @@ colonnes sources du panier moyen : ['canal', 'date_commande', 'id_commande', 'pr
 ce qui dépend de `remise_pct` : ['ca_t4_canal', 'montant', 'panier_moyen']
 ```
 
-Le panier moyen dépend de **six colonnes sources**. Si la plateforme change l'unité de `prix_unitaire` (centimes au lieu d'euros), le graphe montre en un coup d'œil que `montant`, `ca_t4_canal` et `panier_moyen` sont touchés, alors que `nb_commandes_t4` ne l'est pas. C'est exactement le cas du changement d'unité du total dans l'export du site, en septembre (voir les données du volume) : un lignage de colonnes aurait indiqué les calculs à vérifier.
+Le panier moyen dépend de **six colonnes sources**. Si la plateforme change l'unité de `prix_unitaire` (centimes au lieu de dollars), le graphe montre en un coup d'œil que `montant`, `ca_t4_canal` et `panier_moyen` sont touchés, alors que `nb_commandes_t4` ne l'est pas. C'est exactement le cas du changement d'unité du total dans l'export du site, en septembre (voir les données du volume) : un lignage de colonnes aurait indiqué les calculs à vérifier.
 
 
 ![Lignage des colonnes du panier moyen : six colonnes sources (gris), trois colonnes calculées (vert), l'indicateur final (orange). En couleur pleine : ce qui dépend de la remise.](figures/ch04-lignage-colonnes.png)
@@ -5688,7 +5643,7 @@ Le panier moyen dépend de **six colonnes sources**. Si la plateforme change l'u
 
 ### 4.3.4 Prouver qu'une entrée n'a pas changé : les empreintes
 
-Le lignage dit **quel fichier** alimente un chiffre. Il ne dit pas si ce fichier est **le même** que celui de l'an dernier. Quelqu'un a pu le remplacer, le corriger, le ré-exporter. Pour le **prouver**, on calcule une **empreinte** : une chaîne de caractères, de longueur fixe, calculée à partir de **tout le contenu** du fichier par une fonction de hachage (ici SHA-256). Propriété essentielle : le même contenu donne **toujours** la même empreinte ; un contenu qui diffère, même d'un seul caractère, en donne une **tout autre**.
+Le lignage dit **quel fichier** alimente un chiffre. Il ne dit pas si ce fichier est **le même** que celui de l'an dernier. Quelqu'un a pu le remplacer, le corriger, le ré-exporter. Pour le **prouver**, on calcule une **empreinte** : une chaîne de caractères, de longueur fixe, calculée à partir de **tout le contenu** du fichier par une fonction de hachage (ici SHA-256). Propriété essentielle : le même contenu donne **toujours** la même empreinte ; un contenu qui diffère, même d'un seul caractère, en donne en pratique une **tout autre**.
 
 ```python
 for nom in ["commandes.csv", "lignes_commande.csv", "clients.csv"]:
@@ -5707,9 +5662,9 @@ clients.csv            7c3ef5cbc42f6e5f
 copie modifiée         92fe621230c2173d
 ```
 
-Un fichier de 36 395 commandes dont **un seul mot** a changé a une empreinte entièrement différente. On garde cette empreinte avec la fiche du fichier : le jour où l'on rejoue l'analyse, on recalcule l'empreinte, et l'on sait **sans rien ouvrir** si l'on part du même fichier.
+Un fichier de 36 395 commandes dont **un seul caractère** a changé a une empreinte entièrement différente. On garde cette empreinte avec la fiche du fichier : le jour où l'on rejoue l'analyse, on recalcule l'empreinte, et l'on sait **sans rien ouvrir** si l'on part du même fichier.
 
-> ⚠️ **Piège.** Une empreinte prouve que le fichier est **identique**, pas qu'il est **juste**. Deux fichiers faux de la même façon ont la même empreinte. L'empreinte répond à « est-ce bien le fichier que j'ai documenté ? », jamais à « ce fichier est-il correct ? ». La seconde question relève du dictionnaire et des contrôles de qualité (chapitre 3).
+> ⚠️ **Piège.** Une empreinte prouve que le fichier est **identique**, pas qu'il est **juste**. Un fichier faux, recopié tel quel, garde la même empreinte. L'empreinte répond à « est-ce bien le fichier que j'ai documenté ? », jamais à « ce fichier est-il correct ? ». La seconde question relève du dictionnaire et des contrôles de qualité (chapitre 3).
 
 ### 4.3.5 Le journal d'audit : qui, quand, quoi
 
@@ -5725,16 +5680,16 @@ print(O.lire_audit(audit).to_string(index=False))
 <!--sortie-->
 ```text
            quand      qui     action              objet    empreinte
-2026-01-05 09:12 analyste  réception crm_clients_v1.csv 84f642145769
-2026-01-05 09:40 analyste  nettoyage  crm_propre_v1.csv e729855c52a1
-2026-01-06 14:05  gérante validation  crm_propre_v1.csv e729855c52a1
+2026-01-05 09:12 analyste  réception crm_clients_v1.csv 90871fef510d
+2026-01-05 09:40 analyste  nettoyage  crm_propre_v1.csv 9b4d38e927d8
+2026-01-06 14:05  gérante validation  crm_propre_v1.csv 9b4d38e927d8
 ```
 
-On lit l'histoire d'un coup d'œil : l'analyste a reçu le CRM brut (empreinte `dc49…`), l'a transformé en un fichier propre (empreinte `a4c0…`), et la gérante a **validé exactement ce fichier-là**, puisque son empreinte est la même. Si, le lendemain, quelqu'un modifie le fichier propre, son empreinte changera et la validation ne portera plus sur le fichier en circulation. Cette phrase simple est ce qu'un audit demande.
+On lit l'histoire d'un coup d'œil : l'analyste a reçu le CRM brut (empreinte `9087…`), l'a transformé en un fichier propre (empreinte `9b4d…`), et la gérante a **validé exactement ce fichier-là**, puisque son empreinte est la même. Si, le lendemain, quelqu'un modifie le fichier propre, son empreinte changera et la validation ne portera plus sur le fichier en circulation. Cette phrase simple est ce qu'un audit demande.
 
 Quatre règles pour un journal d'audit utile : **ajouter seulement** ; consigner **qui, quand, quoi, sur quel objet, avec quelle empreinte** ; noter **les validations** autant que les modifications ; ne jamais y mettre de données personnelles (on y met des **noms de fichiers** et des empreintes, pas leur contenu).
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 4 : applications 4.7, exercice 4.11.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 4 : application 4.7, exercice 4.11.
 
 ### 4.3.6 Versionner des données, sans outil lourd
 
@@ -5768,7 +5723,7 @@ Tout ce que nous venons de faire à la main, des outils le font à l'échelle d'
 - **Les outils de transformation par fichiers SQL** (dbt est le plus connu) déclarent les dépendances entre tables dans les requêtes elles-mêmes, en **déduisent** le graphe de lignage et **publient** un site de documentation. Ils permettent aussi d'écrire les tests (valeurs permises, absence de vide, unicité) à côté de la description de la colonne.
 - **Des standards ouverts de lignage** (OpenLineage, par exemple) décrivent comment un outil de traitement signale « j'ai lu ceci, j'ai produit cela », pour que les graphes de plusieurs outils s'assemblent.
 
-À titre d'exemple de ce qu'on y écrit, voici le dictionnaire d'une colonne avec ses tests, dans la syntaxe de l'un de ces outils (non exécuté ; la syntaxe varie selon l'outil et la version, **à vérifier dans sa documentation**).
+À titre d'exemple de ce qu'on y écrit, voici le dictionnaire d'une colonne avec ses tests, dans la syntaxe de dbt (non exécuté ; c'est la forme des versions 1.10.5 et suivantes : les projets plus anciens écrivent `tests:`, sans le niveau `arguments`, donc **vérifiez la documentation de votre version**).
 
 ```yaml
 version: 2
@@ -5778,16 +5733,18 @@ models:
     columns:
       - name: canal
         description: Canal de vente
-        tests:
+        data_tests:
           - not_null
-          - accepted_values: {values: [Boutique, Site, Réseaux]}
+          - accepted_values:
+              arguments:
+                values: [Boutique, Site, Réseaux]
 ```
 
 > 🧭 **En pratique.** Un outil de lignage ne vaut que s'il est **tenu à jour** par ceux qui produisent les données. Avant d'en adopter un, commencez par un dictionnaire Python et un manifeste : s'ils restent à jour chez vous pendant six mois, vous saurez ce que vous attendez d'un outil.
 
 ### 4.3.8 Mini-projet : rejouer un chiffre depuis le brut
 
-Réunissons tout. La question de l'introduction était : *comment refaire le chiffre de 211 434 € du Site au quatrième trimestre ?* Si la documentation est bonne, la réponse tient dans un dictionnaire qui dit **quelles sources** (avec leur empreinte), **quels filtres** et **quelle mesure**, et dans une fonction `rejouer` qui exécute cette description.
+Réunissons tout. La question de l'introduction était : *comment refaire le chiffre de 211 434 \$ du Site au quatrième trimestre ?* Si la documentation est bonne, la réponse tient dans un dictionnaire qui dit **quelles sources** (avec leur empreinte), **quels filtres** et **quelle mesure**, et dans une fonction `rejouer` qui exécute cette description.
 
 ```python
 doc = {
@@ -5804,7 +5761,7 @@ print(res)
 {'empreintes_ok': True, 'valeur': 211433.79, 'lignes': 4911}
 ```
 
-La documentation redonne **211 433,79 €**, calculé sur les 4 911 lignes de commande du canal Site du 1er octobre au 31 décembre, et confirme que les fichiers lus sont ceux de la livraison documentée (`empreintes_ok`). Un collègue qui lit ce dictionnaire sait **quoi** calculer, **sur quoi**, et **comment vérifier** qu'il part des mêmes fichiers. Les quatre chiffres de l'introduction (211 434, 176 195, 214 993, 166 108) se distinguent désormais par une ligne du dictionnaire : le filtre, le taux de taxe, l'étendue des dates.
+La documentation redonne **211 433,79 \$**, calculé sur les 4 911 lignes de commande du canal Site du 1er octobre au 31 décembre, et confirme que les fichiers lus sont ceux de la livraison documentée (`empreintes_ok`). Un collègue qui lit ce dictionnaire sait **quoi** calculer, **sur quoi**, et **comment vérifier** qu'il part des mêmes fichiers. Les quatre chiffres de l'introduction (211 434, 176 195, 214 993, 166 108) se distinguent désormais par une ligne du dictionnaire : la mesure (TTC ou HT, avant ou après remises) ou le filtre des dates.
 
 Reste à voir ce que fait la fonction quand la documentation et la réalité **divergent** : on modifie l'empreinte attendue du fichier des commandes, comme si quelqu'un avait remplacé le fichier.
 
@@ -5819,7 +5776,7 @@ False
 
 Le calcul se fait toujours, mais le drapeau passe à `False` : on **sait** que l'on n'est plus sur la livraison documentée. C'est exactement ce qu'on attend d'une documentation vivante : elle ne garantit pas que tout est juste, elle garantit qu'**on saura** quand quelque chose a changé.
 
-> ✅ **À retenir.** Le **lignage** donne la carte des dépendances, dans les deux sens (**amont** : d'où vient ce chiffre ; **aval** : qu'est-ce qui est touché si ceci change), au niveau des fichiers et des colonnes. Les **empreintes** prouvent qu'un fichier n'a pas changé (pas qu'il est juste). Le **journal d'audit** consigne qui, quand, quoi et avec quelle empreinte, en **ajoutant** seulement. Un **manifeste** versionne une livraison. Avec ces quatre outils légers, un chiffre se **rejoue** depuis le brut : celui du Site au quatrième trimestre, 211 433,79 €, se retrouve à partir d'une documentation d'une dizaine de lignes.
+> ✅ **À retenir.** Le **lignage** donne la carte des dépendances, dans les deux sens (**amont** : d'où vient ce chiffre ; **aval** : qu'est-ce qui est touché si ceci change), au niveau des fichiers et des colonnes. Les **empreintes** prouvent qu'un fichier n'a pas changé (pas qu'il est juste). Le **journal d'audit** consigne qui, quand, quoi et avec quelle empreinte, en **ajoutant** seulement. Un **manifeste** versionne une livraison. Avec ces quatre outils légers, un chiffre se **rejoue** depuis le brut : celui du Site au quatrième trimestre, 211 433,79 \$, se retrouve à partir d'une documentation d'une dizaine de lignes.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : applications 4.6 à 4.8, exercices 4.10 à 4.12.
 
@@ -5840,17 +5797,17 @@ Vous savez maintenant :
 Le chapitre a mis des chiffres sur des idées qui restent souvent abstraites. Tous viennent de calculs réellement exécutés sur les données de la boutique :
 
 | Question | Résultat mesuré |
-|---|---|
-| Un même « chiffre d'affaires du T4 pour le Site », quatre calculs honnêtes | 211 434 € (TTC), 176 195 € (HT), 214 993 € (avant remises), 166 108 € (extraction arrêtée au 15/12) |
+|------------------------|----------------------------------------|
+| Un même « chiffre d'affaires du T4 pour le Site », quatre calculs honnêtes | 211 434 \$ (TTC), 176 195 \$ (HT), 214 993 \$ (avant remises), 166 108 \$ (extraction arrêtée au 15/12) |
 | Journal du nettoyage du CRM | 7 140 lignes lues, 140 de test et 677 doublons d'e-mail retirés, **6 323** lignes finales (équation de conservation vérifiée) |
 | Ce que ce nettoyage a réellement accompli (vérité) | les 140 lignes de test sont toutes bien retirées ; sur 677 doublons retirés, 674 sont vrais et **3** sont des fusions à tort ; **326** vrais doublons restent ; 5 997 clients distincts sur 6 000 |
 | Reproductibilité | deux exécutions depuis le brut : mêmes empreintes à chaque étape |
 | Le dictionnaire de `profil_clients` face à un fichier dégradé | 4 anomalies détectées sur 4 (colonne ajoutée, colonne disparue, type glissé, valeur hors domaine) |
 | Le dictionnaire du CRM face au CRM brut | 2 808 villes hors domaine, 2 428 consentements hors domaine, 2 161 consentements vides alors qu'ils sont obligatoires |
 | Combien de « clients actifs » ? | **2 654**, **3 148** ou **3 875** selon la définition (sur 6 000 inscrits) |
-| Statut des commandes du site, avant normalisation | `paid` : 3 629 ; `PAID` : 1 537 ; `Paid` : 907 ; `cancelled` : 186 : filtrer sur `paid` ferait perdre 40 % des commandes payées |
+| Statut des commandes du site, avant normalisation | `paid` : 3 629 ; `PAID` : 1 537 ; `Paid` : 907 ; `cancelled` : 186 : filtrer sur `paid` ferait perdre 40 % des lignes payées |
 | Lignage de la synthèse du T4 | 9 éléments en amont du message, 4 sources ; modifier `produits` touche 4 éléments |
-| Rejouer le chiffre du Site depuis le brut | 211 433,79 € sur 4 911 lignes, avec contrôle des empreintes |
+| Rejouer le chiffre du Site depuis le brut | 211 433,79 \$ sur 4 911 lignes, avec contrôle des empreintes |
 
 Le fil conducteur du chapitre tient en une phrase : **un chiffre est une conclusion, sa documentation est la preuve**. Presque tous les désaccords d'analyse — « elle ne retrouve pas mon chiffre » — viennent de ce qui n'a pas été écrit : une taxe, un filtre, une définition, une date. On ne documente pas par scrupule, on documente pour que le chiffre **survive** à celui qui l'a produit.
 
@@ -5881,7 +5838,7 @@ Deux idées le traversent. La première est que **retirer les noms ne suffit pre
 ## Le chemin de ce chapitre
 
 | Section | Question | Idée centrale |
-|---|---|---|
+|---------|------------------------------|----------------------------------------|
 | 5.1 | Qu'est-ce qu'une donnée personnelle, et que doit-on en faire ? | Un identifiant direct n'est que la partie visible : les quasi-identifiants identifient aussi ; des principes simples guident l'analyste |
 | 5.2 | Comment remplacer un identifiant sans le perdre ni le trahir ? | Pseudonymiser n'est pas anonymiser ; un hachage sans clé se retrouve par dictionnaire |
 | 5.3 | Comment mesurer le risque de reconnaître une personne ? | Unicité, k-anonymat, recoupement, l-diversité ; la confidentialité différentielle en une page |
@@ -5920,7 +5877,7 @@ On range habituellement les colonnes d'un fichier en trois familles, qui n'appel
 Voici le classement des colonnes du CRM de la boutique, tel que vous le feriez avant d'envoyer quoi que ce soit.
 
 | Colonne | Famille | Risque | Conduite habituelle |
-|---|---|---|---|
+|------------------------------|--------------------|------------|------------------------------------|
 | `prenom`, `nom` | identifiant direct | élevé | retirer, ou remplacer par un pseudonyme |
 | `email`, `telephone` | identifiant direct | élevé | retirer, ou pseudonymiser avec une clé secrète (5.2) |
 | `id_crm` | identifiant interne | moyen | remplacer par un pseudonyme qui ne se déduit pas |
@@ -5938,7 +5895,7 @@ Les textes qui protègent les données personnelles varient d'un pays à l'autre
 
 1. **Finalité.** On collecte des données pour un but **précis et annoncé** (livrer une commande, envoyer une offre), et on ne les réutilise pas pour un but incompatible. Envoyer le CRM à un prestataire pour une analyse est un **nouvel usage** : il faut se demander si les clients s'y attendaient.
 2. **Minimisation.** On ne garde et on ne transmet que les données **nécessaires** au but. C'est le principe qui compte le plus pour un analyste : la question « ai-je besoin de cette colonne ? » vaut mieux que n'importe quel outil de masquage.
-3. **Base légale.** Chaque traitement repose sur une justification admise : le contrat (livrer la commande), l'obligation légale (conserver une facture), l'intérêt légitime, ou le **consentement** de la personne (envoyer des offres commerciales, dans beaucoup de cadres).
+3. **Base légale.** Chaque traitement repose sur une justification admise, par exemple : le contrat (livrer la commande), l'obligation légale (conserver une facture), l'intérêt légitime, ou le **consentement** de la personne (envoyer des offres commerciales, dans beaucoup de cadres).
 4. **Exactitude.** Les données doivent être justes et tenues à jour : un doublon, une adresse périmée, un consentement contradictoire sont des **défauts de qualité qui deviennent des défauts de conformité**.
 5. **Limitation de la conservation.** On ne garde pas indéfiniment : une durée est fixée, et les données sont supprimées ou anonymisées ensuite.
 6. **Sécurité.** Accès restreint, chiffrement, journaux : les données sont protégées contre la perte et la divulgation.
@@ -5968,7 +5925,6 @@ TRUE       338
 OUI        331
 non        140
 ```
-<!--sortie-->
 
 Sept façons d'écrire « oui » ou « rien » (et « non » pour les lignes de test). Pour une campagne d'envoi, la règle de lecture à retenir est celle de la **précaution** : seules les valeurs qui expriment clairement un accord comptent comme un consentement ; **le vide n'est pas un oui**. Normalisons, puis comptons sur les 7 000 lignes qui ne sont pas des lignes de test. (Pour savoir quelles lignes sont des tests et lesquelles appartiennent à quel client, nous utilisons ici le fichier de **vérité** ; dans une situation réelle, c'est le dédoublonnage du chapitre 1 et de la section 2.5 qui fournirait ce regroupement.)
 
@@ -5981,7 +5937,6 @@ print("lignes avec consentement :", round(reelles["consent"].mean() * 100, 1), "
 ```text
 lignes avec consentement : 69.1 % | lignes vides : 30.9 %
 ```
-<!--sortie-->
 
 Reste un piège que seuls les doublons révèlent. Quand un client apparaît sur plusieurs lignes (le chapitre 1, section 1.3, et la section 2.5 en ont montré l'origine), ses lignes peuvent **se contredire** : une ligne dit oui, l'autre est vide. Combien de clients sont concernés, et que change la règle que l'on choisit pour trancher ?
 
@@ -5995,9 +5950,8 @@ print("consentement si 'au moins une ligne' :", round((par_client["max"] == 1).m
 clients sur plusieurs lignes : 950 | clients aux lignes contradictoires : 397
 consentement si 'au moins une ligne' : 72.4 % | si 'toutes les lignes' : 65.8 %
 ```
-<!--sortie-->
 
-Les deux règles donnent des résultats différents : 72,4 % des clients seraient joignables avec la règle « au moins une ligne » (qui **peut** contacter une personne qui a refusé ailleurs), 65,8 % avec la règle de précaution « toutes les lignes ». L'écart de **6,6 points** représente des clients que l'on contacterait **sans être sûr de leur accord**. Le choix n'est pas statistique mais éthique et juridique ; l'analyste doit en revanche **le faire apparaître**, documenter la règle retenue (chapitre 4) et mesurer son effet.
+Les deux règles donnent des résultats différents : 72,4 % des clients seraient joignables avec la règle « au moins une ligne » (qui **peut** contacter une personne dont une autre ligne ne porte aucun accord), 65,8 % avec la règle de précaution « toutes les lignes ». L'écart de **6,6 points** représente des clients que l'on contacterait **sans être sûr de leur accord**. Le choix n'est pas statistique mais éthique et juridique ; l'analyste doit en revanche **le faire apparaître**, documenter la règle retenue (chapitre 4) et mesurer son effet.
 
 > ⚠️ **Piège.** Un vide n'est pas un accord, mais ce n'est pas non plus forcément un refus : c'est une **absence d'information**. Pour l'envoi, on le traite comme un non ; pour l'analyse (« quelle part des clients accepte ? »), on le traite comme une **valeur manquante** que l'on signale.
 
@@ -6022,9 +5976,8 @@ print("clients dont TOUTES les lignes sont retrouvées : exact", int((resume["n"
 lignes concernées : 1950 | retrouvées par e-mail exact : 1362 | après normalisation : 1624
 clients dont TOUTES les lignes sont retrouvées : exact 371 | normalisé 628 sur 950
 ```
-<!--sortie-->
 
-Avec la recherche exacte, seuls 371 clients sur 950 sont **entièrement** effacés ; la normalisation en retrouve 628. Les autres lignes (e-mail absent, invalide ou différent) ne se retrouvent qu'avec les méthodes de **rapprochement approximatif** de la section 2.5, ou avec une clé interne commune. Moralité : **le dédoublonnage est aussi une obligation de conformité**. Une organisation qui efface « la ligne » d'une personne en laissant deux copies de son nom dans le fichier n'a pas honoré sa demande.
+Avec la recherche exacte, seuls 371 clients sur 950 sont **entièrement** effacés ; la normalisation en retrouve 628. Les autres lignes (e-mail absent, invalide ou différent) ne se retrouvent qu'avec les méthodes de **rapprochement approximatif** de la section 2.5, ou avec une clé interne commune. Moralité : **le dédoublonnage est aussi une obligation de conformité**. Une organisation qui efface « la ligne » d'une personne en laissant deux copies de son nom dans le fichier n'a pas honoré sa demande. C'est aussi la réponse à la gérante : supprimer des lignes prend une seconde, c'est les **retrouver toutes** qui prend du temps. Ce droit a d'ailleurs des limites dans la plupart des cadres : une facture que la loi oblige à conserver, par exemple, ne s'efface pas à la demande.
 
 > 🧭 **En pratique.** Pour pouvoir répondre à une demande d'accès ou d'effacement, tenez une **cartographie** : quelles tables contiennent des données personnelles, comment elles se relient (une clé commune, de préférence), où se trouvent les **copies** (exports Excel, sauvegardes, fichiers envoyés à des prestataires). Une donnée que l'on ne sait pas localiser est une donnée que l'on ne sait pas protéger.
 
@@ -6036,7 +5989,7 @@ Avec la recherche exacte, seuls 371 clients sur 950 sont **entièrement** effac�
 
 ## 5.2 Pseudonymisation et anonymisation
 
-On croit souvent qu'il suffit de « rendre le fichier anonyme » en remplaçant les noms par des codes. Cette section montre pourquoi cette croyance est fausse, ce que la **pseudonymisation** protège réellement, comment la faire correctement (une clé secrète, une table de correspondance gardée à part), et ce qu'il faut de plus pour parler d'**anonymisation**. Elle passe en revue les techniques usuelles (suppression, masquage, généralisation, bruit, données synthétiques) en mesurant, à chaque fois, **ce qu'elles font perdre**.
+On croit souvent qu'il suffit de « rendre le fichier anonyme » en remplaçant les noms par des codes. Cette section montre pourquoi cette croyance est fausse, ce que la **pseudonymisation** protège réellement, comment la faire correctement (une clé secrète, une table de correspondance gardée à part), et ce qu'il faut de plus pour parler d'**anonymisation**. Elle passe en revue les techniques usuelles (suppression, masquage, généralisation, bruit, données synthétiques) en mesurant, pour plusieurs d'entre elles, **ce qu'elles font perdre**.
 
 ### 5.2.1 Pseudonymiser : remplacer l'identifiant par un code
 
@@ -6048,19 +6001,18 @@ La bonne façon de procéder tient en trois règles. On **tire des pseudonymes a
 rng = np.random.default_rng(42)
 pseudo = pd.Series([f"c_{v:08d}" for v in rng.choice(10**8, size=len(x), replace=False)], index=x["id_client"])
 correspondance = pseudo.rename("pseudonyme").reset_index()               # à conserver à part, sous clé
-envoi = x.assign(pseudonyme=x["id_client"].map(pseudo)).drop(columns=["id_client"])
+envoi = x.assign(pseudonyme=x["id_client"].map(pseudo)).drop(columns=["id_client"]).sort_values("pseudonyme")
 print(envoi[["pseudonyme", "ville", "annee_naissance", "canal_acquisition"]].head(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
 pseudonyme   ville  annee_naissance canal_acquisition
-c_37077585 Ville K             1992          Boutique
-c_53823529 Ville B             1991          Boutique
-c_71344719 Ville Q             1985          Boutique
+c_00051872 Ville I             1993              Site
+c_00056811 Ville J             2002          Boutique
+c_00106742 Ville L             1980          Boutique
 ```
-<!--sortie-->
 
-Le fichier d'envoi ne contient plus d'`id_client`. Mais gardez deux idées en tête pour la suite. D'abord, la table de correspondance est **le point faible** : celui qui la possède défait la pseudonymisation d'un geste, donc elle se protège comme un secret. Ensuite, et surtout, les colonnes restantes (`ville`, `annee_naissance`, `canal_acquisition`…) sont des **quasi-identifiants** : le pseudonyme ne les protège pas (section 5.3).
+Le fichier d'envoi ne contient plus d'`id_client`. Deux détails comptent. Nous avons **trié par pseudonyme** : dans l'ordre d'origine, la première ligne serait celle du client 1, la deuxième celle du client 2, et l'ordre des lignes suffirait à défaire le travail. Et la graine fixe (`42`) ne sert ici qu'à rendre le livre reproductible : en situation réelle, on tire les pseudonymes **sans graine connue** (par exemple avec le module `secrets`), sinon n'importe qui peut refaire le tirage. Pour la suite, gardez deux idées en tête. D'abord, la table de correspondance est **le point faible** : celui qui la possède défait la pseudonymisation d'un geste, donc elle se protège comme un secret. Ensuite, et surtout, les colonnes restantes (`ville`, `annee_naissance`, `canal_acquisition`…) sont des **quasi-identifiants** : le pseudonyme ne les protège pas (section 5.3).
 
 ### 5.2.2 Le hachage sans clé ne protège pas
 
@@ -6078,11 +6030,10 @@ print("adresses candidates :", len(dico), "| empreintes retrouvées :", int(retr
 ```text
 adresses candidates : 17985 | empreintes retrouvées : 5142 sur 6000 (85.7 %)
 ```
-<!--sortie-->
 
 L'attaque retrouve **plus de 85 %** des adresses. Les autres portent un numéro (`prenom.nom63@…`) que le dictionnaire n'avait pas prévu ; un dictionnaire plus riche les retrouverait aussi. Le calcul est **instantané** : on teste 17 985 adresses en une fraction de seconde.
 
-Le cas des **identifiants numériques** est pire encore. Si le pseudonyme est le hachage du numéro de client (1, 2, 3…), l'espace à explorer est minuscule : on essaie tous les entiers jusqu'à un million.
+Le cas des **identifiants numériques** est pire encore. Si le pseudonyme est le hachage du numéro de client (1, 2, 3…), l'espace à explorer est minuscule : on essaie tous les entiers jusqu'à 100 000.
 
 ```python
 table_ids = {O.sha256(i): i for i in range(1, 100_001)}
@@ -6093,7 +6044,6 @@ print("identifiants retrouvés :", int(trouves.sum()), "sur", len(ident), "avec"
 ```text
 identifiants retrouvés : 6000 sur 6000 avec 100000 essais
 ```
-<!--sortie-->
 
 Tous les identifiants sont retrouvés. La leçon est générale : **un hachage protège un secret imprévisible, pas un identifiant prévisible**. Dès que l'ensemble des entrées possibles est petit (des numéros), structuré (prénom.nom@domaine) ou devinable (dates de naissance, numéros de téléphone), le hachage nu n'est qu'un déguisement.
 
@@ -6112,7 +6062,6 @@ print("empreintes à clé retrouvées par le même dictionnaire :", int(a_cle.is
 ```text
 empreintes à clé retrouvées par le même dictionnaire : 0 sur 6000
 ```
-<!--sortie-->
 
 Aucune. Le hachage à clé conserve par ailleurs la propriété utile du hachage : **le même e-mail donne toujours la même empreinte**, donc deux fichiers pseudonymisés avec la même clé peuvent être **rapprochés** sans que personne ne voie l'adresse. Vérifions-le en rapprochant le CRM et l'export du site par leurs adresses (après normalisation en minuscules, sans espaces).
 
@@ -6126,7 +6075,6 @@ print("adresses communes, vues par clé :", len(pc & ps), "| vues en clair :", l
 ```text
 adresses communes, vues par clé : 2845 | vues en clair : 2845
 ```
-<!--sortie-->
 
 Le rapprochement par empreintes à clé donne exactement le même résultat que le rapprochement en clair : la pseudonymisation a **préservé l'utilité** (on peut relier les sources) tout en retirant l'adresse du fichier. Trois précautions : la clé est **longue, aléatoire et rangée hors du fichier** (un coffre ou un gestionnaire de secrets, jamais dans le code partagé) ; on **normalise avant de hacher** (sinon `Jean@…` et `jean@…` donnent deux pseudonymes) ; on **change la clé** d'un projet à l'autre si l'on ne veut pas qu'un prestataire puisse relier ses fichiers entre eux.
 
@@ -6137,7 +6085,7 @@ Le rapprochement par empreintes à clé donne exactement le même résultat que 
 La pseudonymisation ne traite que les **identifiants**. Pour les quasi-identifiants et les valeurs, on dispose d'autres techniques, qui retirent de l'information en échange de protection. Chaque ligne du tableau suivant est un choix.
 
 | Technique | Exemple | Ce qu'elle protège | Ce qu'elle coûte |
-|---|---|---|---|
+|----------------------|------------------------------|------------------------|------------------------|
 | **Suppression** | retirer `prenom`, `nom`, `telephone` | l'identité directe | l'information de la colonne |
 | **Masquage** | `z***@courrier.test` | la lecture à l'œil | peu : le domaine reste utile |
 | **Généralisation** | année de naissance → tranche de dix ans ; ville → région | la reconnaissance par recoupement | la finesse de l'analyse (5.3) |
@@ -6162,9 +6110,8 @@ print("moyenne : brut", round(x["revenu_annuel"].mean()), "| bruité", round(bru
 corrélation âge-revenu : brut 0.36 | bruité 0.332 | arrondi à 1 000 0.36
 moyenne : brut 28322 | bruité 28280 | écart-type brut 11212 | bruité 12305
 ```
-<!--sortie-->
 
-Un bruit gaussien d'écart-type 5 000 € **ne change presque pas la moyenne** (le bruit se compense en moyenne), mais il **gonfle l'écart-type** et **affaiblit la corrélation** (de 0,36 à environ 0,33) : c'est le compromis typique, d'autant plus visible que l'on regarde de petits groupes. L'arrondi à 1 000 € est beaucoup moins coûteux pour l'analyse, mais il protège aussi beaucoup moins : le revenu reste connu à 500 € près.
+Un bruit gaussien d'écart-type 5 000 \$ **ne change presque pas la moyenne** (le bruit se compense en moyenne), mais il **gonfle l'écart-type** et **affaiblit la corrélation** (de 0,36 à environ 0,33) : c'est le compromis typique, d'autant plus visible que l'on regarde de petits groupes. L'arrondi à 1 000 \$ est beaucoup moins coûteux pour l'analyse, mais il protège aussi beaucoup moins : le revenu reste connu à 500 \$ près.
 
 Reste la tentation des **données synthétiques** : puisqu'on ne peut pas partager les vraies lignes, on en fabrique de fausses. La méthode la plus simple consiste à tirer chaque colonne séparément selon sa distribution. Les moyennes sont alors préservées, mais **les liens entre colonnes disparaissent**.
 
@@ -6176,7 +6123,6 @@ print("corrélation âge-revenu : vraie", r(x["revenu_annuel"]), "| synthétique
 ```text
 corrélation âge-revenu : vraie 0.36 | synthétique (colonnes tirées indépendamment) -0.003
 ```
-<!--sortie-->
 
 La corrélation de 0,36 est devenue nulle : le jeu synthétique **ne permettrait plus de retrouver la relation entre l'âge et le revenu**, qui est justement ce que le prestataire voulait étudier. Des méthodes plus fines (modèles génératifs) reproduisent mieux les liens, mais plus elles reproduisent fidèlement les lignes réelles, plus elles risquent de **recopier** des individus : un jeu synthétique n'est pas automatiquement anonyme et se teste comme les autres (5.3).
 
@@ -6190,7 +6136,7 @@ Pour juger si un jeu de données est vraiment anonyme, on se pose trois question
 2. **Le recoupement.** Peut-on relier cette ligne à une autre source (un autre fichier, un registre public, la mémoire de quelqu'un) ?
 3. **L'inférence.** Peut-on déduire une information sur une personne **sans même l'identifier**, parce que son groupe est homogène ?
 
-Si l'on répond « oui » à l'une des trois, le fichier n'est pas anonyme. Ces questions sont exactement celles que la section 5.3 transforme en **mesures** : l'unicité (individualisation), le k-anonymat et l'attaque par recoupement (recoupement), la l-diversité (inférence).
+Si l'on répond « oui » à l'une des trois, le fichier n'est pas anonyme. Ces questions sont exactement celles que la section 5.3 transforme en **mesures** : l'unicité et le k-anonymat (individualisation), l'attaque par recoupement (recoupement), la l-diversité (inférence).
 
 | | Pseudonymisé | Anonymisé |
 |---|---|---|
@@ -6232,7 +6178,6 @@ print(pd.DataFrame(lignes, columns=["colonnes connues", "groupes", "clients uniq
           ville, annee_naissance, canal_acquisition     2088              830       13.8
 ville, annee_naissance, canal_acquisition, fidelite     2968             1581       26.4
 ```
-<!--sortie-->
 
 Le résultat est brutal. La **ville seule** ne désigne personne (aucun client unique) ; la ville et l'année de naissance isolent déjà 3,4 % des clients ; en ajoutant le canal, 13,8 % ; avec la carte de fidélité, **plus d'un client sur quatre (26,4 %)** est unique. Quatre informations que n'importe quel proche, voisin ou collègue peut connaître suffisent à désigner un client sur quatre.
 
@@ -6248,7 +6193,6 @@ print(len(cible), "ligne trouvée\n" + cible[["revenu_annuel", "depense_2025", "
  revenu_annuel  depense_2025  satisfaction_moy
        54000.0           0.0              4.61
 ```
-<!--sortie-->
 
 Une seule ligne correspond : il vient d'apprendre le **revenu estimé**, la **dépense** et la **satisfaction** de la personne, sans que son nom ait jamais figuré dans le fichier. C'est la définition d'une **réidentification** : les valeurs sensibles se sont raccrochées à une personne connue, par le seul jeu des quasi-identifiants.
 
@@ -6265,22 +6209,21 @@ Le calcul est un simple comptage de groupes : on regroupe par quasi-identifiants
 
 ```python
 tg = O.taille_groupes(x, QI)
-classes = pd.cut(tg, [0, 1, 2, 4, 9, 100], labels=["1", "2", "3-4", "5-9", "10 et +"]).value_counts().sort_index()
+classes = pd.cut(tg, [0, 1, 2, 4, 9, 100], labels=["1", "2", "3-4", "5-9", "10 et +"]).value_counts().sort_index().rename_axis("taille du groupe")
 print(pd.DataFrame({"clients": classes, "%": (classes / len(x) * 100).round(1)}).to_string())
 print("clients dans un groupe de moins de 5 :", int((tg < 5).sum()), f"({(tg < 5).mean() * 100:.1f} %)")
 ```
 <!--sortie-->
 ```text
-         clients     %
-ville                 
-1           1581  26.4
-2           1366  22.8
-3-4         1567  26.1
-5-9         1293  21.6
-10 et +      193   3.2
+                  clients     %
+taille du groupe               
+1                    1581  26.4
+2                    1366  22.8
+3-4                  1567  26.1
+5-9                  1293  21.6
+10 et +               193   3.2
 clients dans un groupe de moins de 5 : 4514 (75.2 %)
 ```
-<!--sortie-->
 
 Pour un seuil usuel de k = 5, **plus de trois clients sur quatre** (75,2 %) sont dans un groupe de moins de 5 personnes. Le seuil de 5 n'a rien de sacré : plus k est grand, plus la protection est forte et plus l'information se dégrade. On le choisit selon la sensibilité des données et l'environnement (qui recevra le fichier ?), et on le **note** dans la documentation du jeu de données.
 
@@ -6306,7 +6249,6 @@ ville, tranche de 10 ans, canal, carte      710      1      142     741         
 région, tranche, canal, carte               176      1       16      79                       1.3
 région, tranche                              31      4        0       4                       0.1
 ```
-<!--sortie-->
 
 La généralisation fait tomber très vite le risque. En passant de la ville à la région et de l'année à la tranche, les clients uniques passent de 1 581 à 16, et les clients dans un petit groupe de 4 514 à 79. En dehors de la recette la plus généralisée (région et tranche seulement, qui n'a aucun client unique mais renonce au canal et à la carte), la recette « région, tranche, canal, carte » **garde les quatre colonnes** et ne laisse que 79 clients à supprimer pour atteindre k = 5, soit **1,3 %**.
 
@@ -6319,7 +6261,6 @@ print("lignes conservées :", len(k5), "| supprimées :", len(g) - len(k5), "| k
 ```text
 lignes conservées : 5921 | supprimées : 79 | k obtenu : 5
 ```
-<!--sortie-->
 
 Après suppression, le plus petit groupe compte 5 personnes : le fichier est **5-anonyme** pour ces quatre colonnes. Remarquez que la suppression a retiré des clients **rares**, donc potentiellement atypiques : elle n'est pas neutre, et il faut dire combien de lignes on a retirées et lesquelles (par exemple, les très jeunes ou les très âgés d'une région peu peuplée).
 
@@ -6328,21 +6269,20 @@ Après suppression, le plus petit groupe compte 5 personnes : le fichier est **5
 Aucune protection n'est gratuite. Mesurons ce qu'a coûté la généralisation sur trois usages de la table : la corrélation entre l'âge et le revenu, la moyenne du revenu, et la **géographie** du revenu.
 
 ```python
-mid = 2025 - (g["annee_naissance"] // 10 * 10 + 4.5)                     # âge approché par le milieu de la tranche
+mid = 2025 - (g["tranche"].str[:4].astype(int) + 4.5)                    # âge approché par le milieu de la tranche
 print("corrélation âge-revenu : exacte", round(float(np.corrcoef(g["age"], g["revenu_annuel"])[0, 1]), 3), "| avec la tranche", round(float(np.corrcoef(mid, g["revenu_annuel"])[0, 1]), 3))
 print("revenu moyen : avant", round(g["revenu_annuel"].mean()), "| après suppression des lignes rares", round(k5["revenu_annuel"].mean()))
 vm, rm = g.groupby("ville")["revenu_annuel"].mean(), g.groupby("region")["revenu_annuel"].mean()
-print("écart entre la ville la plus riche et la plus pauvre :", round(vm.max() - vm.min()), "€ | entre régions :", round(rm.max() - rm.min()), "€")
+print("écart entre la ville la plus riche et la plus pauvre :", round(vm.max() - vm.min()), "$ | entre régions :", round(rm.max() - rm.min()), "$")
 ```
 <!--sortie-->
 ```text
 corrélation âge-revenu : exacte 0.36 | avec la tranche 0.354
 revenu moyen : avant 28322 | après suppression des lignes rares 28281
-écart entre la ville la plus riche et la plus pauvre : 7638 € | entre régions : 3854 €
+écart entre la ville la plus riche et la plus pauvre : 7638 $ | entre régions : 3854 $
 ```
-<!--sortie-->
 
-Trois résultats. La **corrélation** âge-revenu est presque intacte (0,360 contre 0,354) : la tranche de dix ans suffit pour étudier la relation globale. La **moyenne** du revenu bouge à peine (28 322 € puis 28 281 €) : supprimer 1,3 % de lignes ne change pas le portrait d'ensemble. En revanche, la **géographie** se perd : l'écart de revenu moyen entre la ville la plus riche et la plus pauvre est de 7 638 €, alors que l'écart entre régions n'est que de 3 854 €. Si le prestataire voulait savoir quelles villes ont les revenus les plus élevés, la généralisation lui a **retiré la réponse**.
+Trois résultats. La **corrélation** âge-revenu est presque intacte (0,360 contre 0,354) : la tranche de dix ans suffit pour étudier la relation globale. La **moyenne** du revenu bouge à peine (28 322 \$ puis 28 281 \$) : supprimer 1,3 % de lignes ne change pas le portrait d'ensemble. En revanche, la **géographie** se perd : l'écart de revenu moyen entre la ville la plus riche et la plus pauvre est de 7 638 \$, alors que l'écart entre régions n'est que de 3 854 \$. Si le prestataire voulait savoir quelles villes ont les revenus les plus élevés, la généralisation lui a **retiré la réponse**.
 
 > 💡 **Intuition.** La protection se paie en **résolution** : on voit moins fin. Le bon réglage dépend de la question que se pose le destinataire : si elle porte sur des tendances globales (âge, canal), la généralisation coûte peu ; si elle porte sur les cas particuliers (un quartier, une ville), elle coûte cher et il faut soit renoncer à l'envoi, soit accepter un niveau de risque, soit organiser un **accès contrôlé** plutôt qu'un envoi (5.4).
 
@@ -6353,36 +6293,34 @@ L'unicité ne concerne pas que les profils. Les **données de transactions** son
 ```python
 cs = cmd[(cmd["canal"] == "Site") & (cmd["date_commande"] >= "2025-01-01")].copy()
 cs["total"] = cs["id_commande"].map(lig.groupby("id_commande")["montant"].sum().round(2))
-cs["mois"], cs["euro"] = cs["date_commande"].str[:7], cs["total"].round(0)
-savoir = {"le montant seul": ["total"], "le mois et le montant": ["mois", "total"], "la date et le montant arrondi à l'euro": ["date_commande", "euro"], "la date et le montant exact": ["date_commande", "total"]}
+cs["mois"], cs["dollar"] = cs["date_commande"].str[:7], cs["total"].round(0)
+savoir = {"le montant seul": ["total"], "le mois et le montant": ["mois", "total"], "la date et le montant arrondi au dollar": ["date_commande", "dollar"], "la date et le montant exact": ["date_commande", "total"]}
 print(pd.Series({k: round((cs.groupby(c)["total"].transform("size") == 1).mean() * 100, 1) for k, c in savoir.items()}, name="% de commandes uniques").to_string())
 ```
 <!--sortie-->
 ```text
-le montant seul                           17.1
-le mois et le montant                     54.3
-la date et le montant arrondi à l'euro    90.5
-la date et le montant exact               97.2
+le montant seul                            17.1
+le mois et le montant                      54.3
+la date et le montant arrondi au dollar    90.5
+la date et le montant exact                97.2
 ```
-<!--sortie-->
 
-Sur les 6 078 commandes du site en 2025, la **date et le montant exact** désignent **97,2 %** d'entre elles de façon unique ; avec le montant arrondi à l'euro, 90,5 % ; le mois et le montant, 54,3 % ; le montant seul, déjà 17,1 %. Et une fois la commande retrouvée, on apprend **tout le reste de l'historique** du client sous son pseudonyme.
+Sur les 6 078 commandes du site en 2025, la **date et le montant exact** désignent **97,2 %** d'entre elles de façon unique ; avec le montant arrondi au dollar, 90,5 % ; le mois et le montant, 54,3 % ; le montant seul, déjà 17,1 %. Et une fois la commande retrouvée, on apprend **tout le reste de l'historique** du client sous son pseudonyme.
 
 ```python
 connue = cs.iloc[100]
 trouvee = cs[(cs["date_commande"] == connue["date_commande"]) & (cs["total"] == connue["total"])]
 histo = cs[cs["id_client"] == trouvee["id_client"].iloc[0]]
-print("commande connue :", connue["date_commande"], connue["total"], "€ | commandes correspondantes :", len(trouvee))
-print("autres commandes du client :", len(histo) - 1, "| dépense totale du client :", round(histo["total"].sum(), 2), "€")
+print("commande connue :", connue["date_commande"], connue["total"], "$ | commandes correspondantes :", len(trouvee))
+print("autres commandes du client :", len(histo) - 1, "| dépense totale du client :", round(histo["total"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
-commande connue : 2025-01-07 99.81 € | commandes correspondantes : 1
-autres commandes du client : 3 | dépense totale du client : 439.73 €
+commande connue : 2025-01-07 99.81 $ | commandes correspondantes : 1
+autres commandes du client : 3 | dépense totale du client : 439.73 $
 ```
-<!--sortie-->
 
-Une seule commande connue (le 7 janvier, 99,81 €) correspond à **une seule ligne** du fichier ; en la retrouvant, l'attaquant découvre que ce client a passé 3 autres commandes et dépensé 439,73 € en tout. Aucun nom n'était dans le fichier : le motif « date, montant » a suffi à relier la ligne à une personne connue par une autre source. C'est l'attaque par **recoupement**.
+Une seule commande connue (le 7 janvier, 99,81 \$) correspond à **une seule ligne** du fichier ; en la retrouvant, l'attaquant découvre que ce client a passé 3 autres commandes sur le site en 2025 et dépensé 439,73 \$ en tout. Aucun nom n'était dans le fichier : le motif « date, montant » a suffi à relier la ligne à une personne connue par une autre source. C'est l'attaque par **recoupement**.
 
 ![Part des commandes du site retrouvées de façon unique selon ce que l'attaquant connaît : un montant et une date identifient presque toute commande.](figures/ch05-recoupement.png)
 
@@ -6406,9 +6344,8 @@ print("groupe le plus exposé :", grp.sort_values("part").iloc[-1].round(3).to_d
 taux d'insatisfaits : 14.9 % | groupes : 136 | groupes sans aucun insatisfait : 13 | clients concernés : 114
 groupe le plus exposé : {'n': 7.0, 'part': 0.429}
 ```
-<!--sortie-->
 
-Sur les 136 groupes, **13** ne comptent aucun client insatisfait, et leurs 114 membres sont donc connus pour **ne pas** l'être, rien qu'en connaissant leur groupe. À l'inverse, dans le groupe le plus exposé (7 personnes), 43 % sont insatisfaits, alors que la proportion générale est de 15 % : appartenir à ce groupe **triple** la probabilité d'être mécontent. Ici l'attribut n'est pas vraiment sensible ; remplacez-le par une information sur la santé ou les finances et la fuite devient sérieuse. Le k-anonymat est donc **nécessaire mais pas suffisant** : on vérifie aussi la **diversité** des valeurs sensibles dans les groupes, et l'on fusionne les groupes homogènes.
+Sur les 136 groupes, **13** ne comptent aucun client insatisfait, et leurs 114 membres sont donc connus pour **ne pas** l'être, rien qu'en connaissant leur groupe. À l'inverse, dans le groupe le plus exposé (7 personnes), 43 % sont insatisfaits, alors que la proportion générale est de 15 % : appartenir à ce groupe **triple presque** la probabilité d'être mécontent. Ici l'attribut n'est pas vraiment sensible ; remplacez-le par une information sur la santé ou les finances et la fuite devient sérieuse. Le k-anonymat est donc **nécessaire mais pas suffisant** : on vérifie aussi la **diversité** des valeurs sensibles dans les groupes, et l'on fusionne les groupes homogènes.
 
 ### 5.3.7 La confidentialité différentielle, en une page
 
@@ -6430,7 +6367,6 @@ print(tab.to_string())
 ε = 1     0.70 (13.9 %)   0.70 (1.4 %)    0.70 (0.1 %)
 ε = 5      0.14 (2.8 %)   0.14 (0.3 %)    0.14 (0.0 %)
 ```
-<!--sortie-->
 
 L'erreur absolue ne dépend que de ε (environ 7 pour ε = 0,1, 0,7 pour ε = 1) ; **l'erreur relative**, elle, dépend de la taille du groupe : pour un comptage de 5, un bruit de ε = 1 représente environ 14 % ; pour ε = 0,1, il dépasse 100 %, et le résultat est inutilisable. C'est la leçon centrale : **les petits groupes ne se protègent pas par le bruit, ils se masquent** (section 5.4).
 
@@ -6449,9 +6385,8 @@ for e in (0.1, 1, 5):
 ε = 1 : devine « insatisfait » dans 62 % des cas si elle l'est, 38 % si elle ne l'est pas
 ε = 5 : devine « insatisfait » dans 91 % des cas si elle l'est, 9 % si elle ne l'est pas
 ```
-<!--sortie-->
 
-Pour ε = 0,1, l'attaquant devine « insatisfait » dans 51 % des cas quand la personne l'est et dans 48 % quand elle ne l'est pas : **autant pile ou face**, il n'apprend rien. Pour ε = 5, il a raison 91 % du temps pour 9 % de fausses alertes : la protection est faible. Avec des comptages exacts, la réussite serait de 100 % pour 0 % de fausses alertes. Le paramètre ε est donc une **quantité de protection**, que l'on dépense à chaque résultat publié : publier dix fois le même comptage bruité revient à publier un comptage moyen très précis, d'où la notion de **budget**.
+Pour ε = 0,1, l'attaquant devine « insatisfait » dans 51 % des cas quand la personne l'est et dans 48 % quand elle ne l'est pas : **autant jouer à pile ou face**, il n'apprend presque rien. Pour ε = 5, il a raison 91 % du temps pour 9 % de fausses alertes : la protection est faible. Avec des comptages exacts, la réussite serait de 100 % pour 0 % de fausses alertes. Le paramètre ε est donc une **quantité de protection**, que l'on dépense à chaque résultat publié : publier dix fois le même comptage bruité permet d'en faire la moyenne, environ trois fois plus précise, d'où la notion de **budget**.
 
 
 ![Erreur relative médiane d'un comptage bruité selon ε, pour trois tailles de groupes (échelles logarithmiques) : pour un comptage de 5, l'erreur dépasse 10 % dès que ε est inférieur à environ 1,4.](figures/ch05-bruit.png)
@@ -6469,7 +6404,7 @@ Les trois sections précédentes ont donné les notions et les mesures. Celle-ci
 
 ### 5.4.1 Minimiser et séparer : préparer le fichier du prestataire
 
-La gérante voulait envoyer « le CRM tel quel ». Voici, pas à pas, ce qu'un analyste fait à la place. Le prestataire veut comprendre la relation entre l'âge, le revenu, le canal d'achat et la satisfaction : il n'a besoin ni des noms, ni des e-mails, ni des adresses, ni de la date de naissance exacte, ni de la ville précise.
+La gérante voulait envoyer « le CRM tel quel ». Voici, pas à pas, ce qu'un analyste fait à la place. Le prestataire veut comprendre la relation entre l'âge, la région, le canal d'acquisition, la carte de fidélité, le revenu et la satisfaction : il n'a besoin ni des noms, ni des e-mails, ni des adresses, ni de la date de naissance exacte, ni de la ville précise.
 
 1. **Minimiser** : on ne garde que les colonnes utiles à la question (ici : région, tranche d'âge, canal, carte, revenu, satisfaction).
 2. **Séparer** : l'identité (nom, e-mail) reste dans le CRM de la boutique ; le fichier d'analyse n'a qu'un **pseudonyme** à clé (5.2.3).
@@ -6486,14 +6421,13 @@ print("lignes envoyées :", len(envoi), "sur", len(x), "| lignes retirées (grou
 <!--sortie-->
 ```text
   pseudonyme   region   tranche canal_acquisition  fidelite  revenu_arrondi  satisfaction_moy
-c_5690fc60ba Région 3 1985-1994          Boutique         1         54000.0              4.61
-c_df00f34023 Région 1 1985-1994          Boutique         1         30000.0              3.94
-c_4f1efe30da Région 4 1985-1994          Boutique         0         42000.0              3.92
+c_08e8c73fde Région 1 1935-1944          Boutique         1         16000.0              2.89
+c_3f0b898d92 Région 1 1935-1944          Boutique         1         22000.0              3.99
+c_8e7bc0fe86 Région 1 1935-1944          Boutique         1         27000.0              4.05
 lignes envoyées : 5921 sur 6000 | lignes retirées (groupes de moins de 5) : 79
 ```
-<!--sortie-->
 
-Le fichier d'envoi compte 5 921 lignes sur 6 000 : les 79 clients des groupes trop petits ont été retirés. Il n'a plus ni nom, ni e-mail, ni identifiant interne, ni ville, ni année de naissance ; les quatre quasi-identifiants restants sont généralisés. Relisez-le avec les trois questions de 5.2.5 : on **ne peut plus isoler** un client (le plus petit groupe compte 5 personnes) ; on ne peut **recouper** qu'avec des informations déjà très générales ; reste l'**inférence**, qu'on a mesurée en 5.3.6. Ce n'est pas un fichier anonyme au sens strict (une personne qui connaîtrait la clé retrouverait les pseudonymes), mais le risque est **fortement réduit** et la démarche est **documentée**.
+Le fichier d'envoi compte 5 921 lignes sur 6 000 : les 79 clients des groupes trop petits ont été retirés. Les lignes affichées ont les mêmes quasi-identifiants : rien, dans ces colonnes, ne les distingue (la fonction trie les lignes par valeurs, pour que l'ordre des numéros de client ne se devine pas). Le fichier n'a plus ni nom, ni e-mail, ni identifiant interne, ni ville, ni année de naissance ; les quatre quasi-identifiants restants sont généralisés. Relisez-le avec les trois questions de 5.2.5 : on **ne peut plus isoler** un client par ces quatre colonnes (le plus petit groupe compte 5 personnes) ; on ne peut **recouper** qu'avec des informations déjà très générales ; reste l'**inférence**, qu'on a mesurée en 5.3.6. Ce n'est pas un fichier anonyme au sens strict (une personne qui connaîtrait la clé retrouverait les pseudonymes, et le revenu arrondi et la satisfaction restent des valeurs individuelles), mais le risque est **fortement réduit** et la démarche est **documentée**.
 
 > 🧭 **En pratique.** Gardez le **code** qui prépare le fichier d'envoi (comme la fonction ci-dessus) plutôt que le fichier lui-même : si les données changent, on refait l'envoi à l'identique, et la façon dont il a été fabriqué fait partie de la documentation du chapitre 4. Notez la valeur de k, la clé utilisée (son nom, pas sa valeur), la date, le destinataire et la finalité.
 
@@ -6519,7 +6453,6 @@ Ville L                 55  30      17  <5   41  20
 Ville N                 47  19      10  <5   41  24
 Ville O                 34  22       9  <5   32  13
 ```
-<!--sortie-->
 
 Sept cellules sont masquées, avec des effectifs aussi bas que 2. Mais **masquer ne suffit pas** si l'on publie aussi les totaux : une ligne dont on masque une seule cellule se retrouve par **soustraction**. C'est le problème de la **divulgation complémentaire**.
 
@@ -6534,7 +6467,6 @@ print("lignes avec exactement une cellule masquée :", len(retrouve), "| valeurs
 ```text
 lignes avec exactement une cellule masquée : 7 | valeurs retrouvées par soustraction : 7
 ```
-<!--sortie-->
 
 Les sept valeurs masquées se retrouvent exactement. La parade est la **suppression complémentaire** (masquer aussi une autre cellule de la ligne et de la colonne) ou, plus simplement, le **regroupement** : fusionner des modalités (deux villes voisines, deux canaux) jusqu'à ce qu'aucune cellule ne soit trop petite. Retenez la règle d'or : **ne publiez que des groupes assez gros pour que personne ne s'y reconnaisse, et vérifiez que les totaux ne trahissent pas ce que vous masquez**.
 
@@ -6574,7 +6506,7 @@ Et si, malgré tout, **un fichier est parti à la mauvaise adresse** ou qu'un cl
 Voici la liste que nous vous conseillons de recopier. Elle est volontairement courte : on s'en sert vraiment si elle tient sur une page.
 
 | # | Question | Comment vérifier |
-|---|---|---|
+|----|----------------------------------------|------------------------------------|
 | 1 | Quelle est la **finalité** ? Est-elle compatible avec la collecte ? | une phrase écrite, validée par le responsable |
 | 2 | Chaque colonne est-elle **nécessaire** ? | classement des colonnes (5.1.2), retrait des autres |
 | 3 | Reste-t-il un **identifiant direct** (nom, e-mail, téléphone, identifiant interne) ? | relecture des noms **et des contenus** de colonnes |
@@ -6602,9 +6534,8 @@ CRM brut                 suspectes : ['id_crm', 'prenom', 'nom', 'email', 'telep
 table clients + profil   suspectes : ['id_client'] | k = 1 | lignes uniques : 1581 | prêt à envoyer : False
 fichier d'envoi          suspectes : aucune | k = 5 | lignes uniques : 0 | prêt à envoyer : True
 ```
-<!--sortie-->
 
-Le CRM brut échoue avec six colonnes suspectes et 6 308 lignes uniques ; la table clients + profil échoue à cause de l'identifiant interne et de ses 1 581 lignes uniques ; seul le fichier d'envoi passe. Ce contrôle automatique est un **filet**, pas un **juge** : il ne voit ni la finalité, ni le recoupement avec une source qu'il ne connaît pas, ni un identifiant déguisé sous un nom de colonne anodin. La relecture par une personne reste obligatoire.
+Le CRM brut échoue avec six colonnes suspectes et 6 308 lignes uniques (sans compter les 424 lignes où l'une des trois colonnes est vide, que le calcul ignore) ; la table clients + profil échoue à cause de l'identifiant interne et de ses 1 581 lignes uniques ; seul le fichier d'envoi passe. Ce contrôle automatique est un **filet**, pas un **juge** : il ne voit ni la finalité, ni le recoupement avec une source qu'il ne connaît pas, ni un identifiant déguisé sous un nom de colonne anodin. La relecture par une personne reste obligatoire.
 
 ### 5.4.6 La personne chargée de la protection des données
 
@@ -6634,13 +6565,13 @@ Vous savez maintenant :
 Le chapitre a mis des chiffres sur des craintes que l'on garde d'habitude vagues :
 
 | Question | Ce que nous avons mesuré |
-|---|---|
+|----------------------------------------|--------------------------------------------------|
 | Combien de clients sont uniques sur ville, année de naissance, canal et carte ? | 1 581 sur 6 000 (26,4 %) ; k = 1 |
 | Combien de clients sont dans un groupe de moins de 5 ? | 4 514 (75,2 %) |
-| Que coûte le passage à k = 5 (région, tranche de dix ans, canal, carte) ? | 79 lignes supprimées (1,3 %) ; corrélation âge-revenu 0,360 → 0,354 ; écart géographique de revenu 7 638 € → 3 854 € |
+| Que coûte le passage à k = 5 (région, tranche de dix ans, canal, carte) ? | 79 lignes supprimées (1,3 %) ; corrélation âge-revenu 0,360 → 0,354 ; écart géographique de revenu 7 638 \$ → 3 854 \$ |
 | Un hachage sans clé protège-t-il les e-mails ? | 5 142 sur 6 000 retrouvés (85,7 %) ; avec une clé : 0 |
-| Une date et un montant d'une commande du site suffisent-ils ? | 97,2 % des commandes sont uniques ; 90,5 % avec le montant arrondi à l'euro |
-| Un groupe de 5 peut-il trahir ? | 13 groupes sur 136 sans aucun insatisfait ; un groupe de 7 avec 43 % d'insatisfaits (15 % en général) |
+| Une date et un montant d'une commande du site suffisent-ils ? | 97,2 % des commandes sont uniques ; 90,5 % avec le montant arrondi au dollar |
+| Un groupe d'au moins 5 personnes peut-il trahir ? | 13 groupes sur 136 sans aucun insatisfait ; un groupe de 7 avec 43 % d'insatisfaits (15 % en général) |
 | Que fait un bruit de Laplace sur un comptage de 5 ? | environ 14 % d'erreur pour ε = 1, plus de 100 % pour ε = 0,1 |
 | Masquer les petites cellules suffit-il ? | non : 7 valeurs masquées sur 7 retrouvées par soustraction des totaux |
 
@@ -6661,7 +6592,7 @@ Ce chapitre complémentaire prolonge les quatre premiers du volume (nettoyer, tr
 
 Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les idées qui les relient. Le **projet du volume** (nettoyer et réconcilier la caisse et le site en une table fiable) et une **auto-évaluation** de quarante questions se trouvent dans le cahier d'exercices.
 
-> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : dix étapes, de l'inventaire des sources à la décision de livrer, une variante sur le dédoublonnage du CRM, puis quarante questions avec corrigés.
+> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : neuf étapes, de l'inventaire des sources à la décision de livrer, une variante sur le dédoublonnage du CRM, puis quarante questions avec corrigés.
 
 ## Les points clés, chapitre par chapitre
 
@@ -6679,8 +6610,8 @@ Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les id
 > 💡 **Les six idées.**
 > 1. **Une donnée est propre pour un usage.** Aucun nettoyage n'est neutre : chaque règle (supprimer, corriger, imputer, fusionner) répond à une question et s'écrit.
 > 2. **Compter avant et après.** Une jointure, un filtre, un dédoublonnage : si l'on ne sait pas combien de lignes ont bougé, on ne sait pas ce qu'on a fait.
-> 3. **Le total de contrôle est le meilleur ami de l'analyste.** Une source de référence (une base, un total imprimé) transforme « ça a l'air juste » en « l'écart est de 0,00 € ».
-> 4. **Ne jamais supprimer ce qu'on ne peut pas prouver.** Un `drop_duplicates` aveugle a supprimé 87 vraies ventes ; la règle prudente a retiré 67 doubles sur 68.
+> 3. **Le total de contrôle est le meilleur ami de l'analyste.** Une source de référence (une base, un total imprimé) transforme « ça a l'air juste » en « l'écart est de 0,00 \$ ».
+> 4. **Ne jamais supprimer ce qu'on ne peut pas prouver.** Un `drop_duplicates` aveugle aurait supprimé 87 vraies ventes ; la règle prudente a retiré 68 lignes, dont les 67 vrais doubles scans.
 > 5. **Une décision de définition n'est pas un écart de données.** Les commandes annulées, le TTC et le HT, le « client actif » : on tranche, on écrit, on s'y tient.
 > 6. **Tout se rejoue et tout se documente.** Un script depuis le brut, un journal, un dictionnaire à jour : la transmission fait partie du travail.
 

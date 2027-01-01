@@ -87,13 +87,43 @@ local function fix_code(text)
   end
   return out, changed
 end
+-- chaque mot arabe est composé seul de droite à gauche, et les mots se suivent de gauche à droite : on inverse l'ordre des mots voisins
+local AR = "[\216-\219][\128-\191\216-\219]*"
+local function reverse_arabic(s)
+  local out, i = {}, 1
+  while true do
+    local a, b = s:find(AR, i)
+    if not a then out[#out + 1] = s:sub(i); break end
+    out[#out + 1] = s:sub(i, a - 1)
+    local words = { s:sub(a, b) }
+    while true do
+      local c, d = s:find("^ " .. AR, b + 1)
+      if not c then break end
+      table.insert(words, 1, s:sub(c + 1, d)); b = d
+    end
+    out[#out + 1] = table.concat(words, " "); i = b + 1
+  end
+  return table.concat(out)
+end
+-- les mots d'une expression arabe dans le texte courant
+local function Inlines(l)
+  for i = 1, #l - 2 do
+    local a, s, b = l[i], l[i + 1], l[i + 2]
+    if a.t == "Str" and s.t == "Space" and b.t == "Str" then
+      local pre, x = a.text:match("^(.-)(" .. AR .. ")$"); local y, post = b.text:match("^(" .. AR .. ")(.*)$")
+      if x and y then a.text = pre .. y; b.text = x .. post end
+    end
+  end
+  return l
+end
 local function CodeBlock(cb)
-  local t, ch = fix_code(cb.text)
-  if ch then cb.text = t; return cb end
+  local raw = reverse_arabic(cb.text)
+  local t, ch = fix_code(raw)
+  if ch or raw ~= cb.text then cb.text = t; return cb end
 end
 local function Code(c)
   -- dans un tableau, `a \|\| b` est l'écriture Markdown de a || b
-  local raw = c.text:gsub("\\|", "|")
+  local raw = reverse_arabic((c.text:gsub("\\|", "|")))
   local t, ch = fix_code(raw)
   if ch or raw ~= c.text then c.text = t; return c end
 end
@@ -107,4 +137,4 @@ local function Span(sp)
 end
 
 -- ordre : d'abord les callouts (avant que les emojis ne soient remplacés), puis les caractères
-return { { Span = Span, BlockQuote = BlockQuote, Blocks = Blocks, CodeBlock = CodeBlock, Code = Code }, { Str = fix_str } }
+return { { Inlines = Inlines, Span = Span, BlockQuote = BlockQuote, Blocks = Blocks, CodeBlock = CodeBlock, Code = Code }, { Str = fix_str } }

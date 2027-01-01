@@ -45,7 +45,8 @@ def cascade(table, nom="ch04-journal-crm.png"):
         if i > 0 and table["modifiees"].iloc[i] > 0:
             ax.text(i, v / 2, f"{int(table['modifiees'].iloc[i]):,}".replace(",", " ") + "\nmodifiées", ha="center", color="white", fontsize=8.5)
     ax.set_xticks(range(len(apres))); ax.set_xticklabels(etapes, fontsize=8.5)
-    ax.set_ylabel("lignes"); ax.set_ylim(0, max(apres) * 1.14); ax.grid(axis="x", visible=False)
+    ax.set_ylabel("lignes"); ax.set_ylim(0, max(apres) * 1.14); ax.grid(axis="x", visible=False); ax.set_axisbelow(True)
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:,.0f}".replace(",", " "))
     ax.set_title("Effectif du CRM après chaque étape du nettoyage", loc="left")
     S.save(fig, nom)
 

@@ -23,7 +23,7 @@ Each volume comes as **two books**: the **book** (explanations, proofs, examples
 | Volume | English | French |
 |---|---|---|
 | **I. Foundations** | [book](2-data-analysis/english/volume-1-foundations/book/volume-1-foundations.pdf) (208 p.) · [workbook](2-data-analysis/english/volume-1-foundations/book/workbook-volume-1.pdf) (106 p.) | [livre](2-data-analysis/french/volume-1-fondations/livre/volume-1-fondations.pdf) (213 p.) · [cahier](2-data-analysis/french/volume-1-fondations/livre/cahier-volume-1.pdf) (108 p.) |
-| **II. Data preparation** | in preparation | [livre](2-data-analysis/french/volume-2-preparation-donnees/livre/volume-2-preparation-donnees.pdf) (191 p.) · [cahier](2-data-analysis/french/volume-2-preparation-donnees/livre/cahier-volume-2.pdf) (112 p.) |
+| **II. Data preparation** | [book](2-data-analysis/english/volume-2-data-preparation/book/volume-2-data-preparation.pdf) (188 p.) · [workbook](2-data-analysis/english/volume-2-data-preparation/book/workbook-volume-2.pdf) (113 p.) | [livre](2-data-analysis/french/volume-2-preparation-donnees/livre/volume-2-preparation-donnees.pdf) (194 p.) · [cahier](2-data-analysis/french/volume-2-preparation-donnees/livre/cahier-volume-2.pdf) (114 p.) |
 | **III. Analysis** | in preparation | [livre](2-data-analysis/french/volume-3-analyse/livre/volume-3-analyse.pdf) (297 p.) · [cahier](2-data-analysis/french/volume-3-analyse/livre/cahier-volume-3.pdf) (162 p.) |
 | **IV. Visualization and communication** | in preparation | [livre](2-data-analysis/french/volume-4-visualisation-communication/livre/volume-4-visualisation-communication.pdf) (168 p.) · [cahier](2-data-analysis/french/volume-4-visualisation-communication/livre/cahier-volume-4.pdf) (103 p.) |
 | **V. Advanced analytics and automation** | in preparation | [livre](2-data-analysis/french/volume-5-analytique-avancee/livre/volume-5-analytique-avancee.pdf) (188 p.) · [cahier](2-data-analysis/french/volume-5-analytique-avancee/livre/cahier-volume-5.pdf) (96 p.) |
@@ -42,7 +42,7 @@ The shop, its owner and its customers are fictional, and its datasets are **simu
 │   ├── french/                volumes 1 to 5
 │   └── plan/                  tables of contents
 └── 2-data-analysis/
-    ├── english/               main version; GLOSSARY.md sets the terms and names; volume 1 so far
+    ├── english/               main version; GLOSSARY.md sets the terms and names; volumes 1 and 2 so far
     ├── french/                volumes 1 to 5
     └── plan/
 ```

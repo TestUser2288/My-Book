@@ -1,6 +1,6 @@
 # Série 2 (Data Analyst), Volume II : Préparation des données
 
-*Nettoyer, transformer et fiabiliser ses données.* **Écrit** : livre (191 p.) et cahier d'exercices et d'applications (112 p.). Voir `/HANDOFF.md` (section 18) et `/CONVENTIONS.md`.
+*Nettoyer, transformer et fiabiliser ses données.* **Écrit** : livre (194 p.) et cahier d'exercices et d'applications (114 p.). Voir `/HANDOFF.md` (section 18) et `/CONVENTIONS.md`.
 
 | Chapitre | Contenu |
 |---|---|

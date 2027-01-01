@@ -10,7 +10,7 @@ sys.path.insert(0, "build")
 import outils_ch03 as O
 import matplotlib.pyplot as plt
 from style import setup as style_setup, BLEU, ORANGE, AQUA, VIOLET, ROUGE, MUET
-style_setup()
+style_setup(); plt.rcParams["axes.axisbelow"] = True      # grille derrière les barres
 D = os.environ["DONNEES"]
 def num(cle, valeur):
     print("NUM", cle, valeur)
@@ -38,7 +38,7 @@ Vous avez les moyens de répondre. Les chapitres 1 et 2 de ce volume vous ont ap
 
 Une erreur de données coûte rarement de l'argent le jour où elle se produit. Elle en coûte **plus tard**, quand quelqu'un prend une décision sur un chiffre faux : commander trop de stock, relancer deux fois la même cliente, croire qu'une campagne a doublé les ventes alors qu'une plateforme a changé d'unité. Trois idées guident le chapitre.
 
-- **La qualité se mesure.** « Les données sont sales » n'est pas un diagnostic. « {{pct_email_abs}} % des e-mails sont absents, {{pct_email_mal}} % de ceux qui sont renseignés sont mal formés et {{pct_extra_vrai}} % des lignes sont des copies d'une autre ligne » en est un, que l'on peut suivre dans le temps et comparer à un seuil.
+- **La qualité se mesure.** « Les données sont sales » n'est pas un diagnostic. « {{pct_email_abs}} % des e-mails sont absents, {{pct_email_mal}} % de ceux qui sont renseignés sont mal formés et {{pct_extra_vrai}} % des lignes (hors lignes de test) sont des copies d'une autre ligne » en est un, que l'on peut suivre dans le temps et comparer à un seuil.
 - **La qualité est relative à un usage.** Un fichier de clients peut être excellent pour calculer le chiffre d'affaires par ville et inutilisable pour envoyer des e-mails. On ne dit pas « propre » ou « sale » : on dit « assez bon pour *quoi* ».
 - **Un chiffre ne vaut que par son recoupement.** Une source seule ne prouve rien ; deux sources qui s'accordent, ou dont on **explique** le désaccord au dollar près, valent beaucoup. C'est la réconciliation.
 
@@ -56,7 +56,7 @@ Deux sections facultatives prolongent ce parcours : **➕ 3.4 Règles de réconc
 
 ## Les données du chapitre
 
-> 📦 **Cinq fichiers désordonnés, une base de référence.** Les fichiers de la boutique ont été **fabriqués** à partir d'une base propre, avec des défauts connus ; la « vérité » est conservée à part, ce qui permet de **juger** un contrôle ou un rapprochement. Les fichiers `verite_*` ne sont jamais des entrées d'un traitement : nous ne les ouvrirons qu'à la fin d'une étude, pour savoir si nous avions raison.
+> 📦 **Cinq sources désordonnées, une base de référence.** Les fichiers de la boutique ont été **fabriqués** à partir d'une base propre, avec des défauts connus ; la « vérité » est conservée à part, ce qui permet de **juger** un contrôle ou un rapprochement. Les fichiers `verite_*` ne sont jamais des entrées d'un traitement : nous ne les ouvrons que pour juger un résultat, c'est-à-dire pour savoir si nous avions raison.
 > - **`crm_clients.csv`** : le CRM, {{n_crm:,d}} lignes pour 6 000 clients (des clients en double, des lignes de test, des formats mêlés) ;
 > - **`site_commandes.csv`** et **`site_lignes.csv`** : l'export de la plateforme web pour le canal Site en 2025, {{n_site:,d}} lignes d'en-tête ;
 > - **`caisse/caisse_2025-01.csv` … `caisse_2025-12.csv`** : {{n_fichiers}} fichiers de la caisse de la boutique, {{n_caisse:,d}} lignes en tout, dont le format a changé deux fois dans l'année ;

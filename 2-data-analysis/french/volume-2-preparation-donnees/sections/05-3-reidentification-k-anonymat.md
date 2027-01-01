@@ -24,7 +24,6 @@ print(pd.DataFrame(lignes, columns=["colonnes connues", "groupes", "clients uniq
           ville, annee_naissance, canal_acquisition     2088              830       13.8
 ville, annee_naissance, canal_acquisition, fidelite     2968             1581       26.4
 ```
-<!--sortie-->
 
 Le résultat est brutal. La **ville seule** ne désigne personne (aucun client unique) ; la ville et l'année de naissance isolent déjà 3,4 % des clients ; en ajoutant le canal, 13,8 % ; avec la carte de fidélité, **plus d'un client sur quatre (26,4 %)** est unique. Quatre informations que n'importe quel proche, voisin ou collègue peut connaître suffisent à désigner un client sur quatre.
 
@@ -40,7 +39,6 @@ print(len(cible), "ligne trouvée\n" + cible[["revenu_annuel", "depense_2025", "
  revenu_annuel  depense_2025  satisfaction_moy
        54000.0           0.0              4.61
 ```
-<!--sortie-->
 
 Une seule ligne correspond : il vient d'apprendre le **revenu estimé**, la **dépense** et la **satisfaction** de la personne, sans que son nom ait jamais figuré dans le fichier. C'est la définition d'une **réidentification** : les valeurs sensibles se sont raccrochées à une personne connue, par le seul jeu des quasi-identifiants.
 
@@ -86,22 +84,21 @@ Le calcul est un simple comptage de groupes : on regroupe par quasi-identifiants
 
 ```python
 tg = O.taille_groupes(x, QI)
-classes = pd.cut(tg, [0, 1, 2, 4, 9, 100], labels=["1", "2", "3-4", "5-9", "10 et +"]).value_counts().sort_index()
+classes = pd.cut(tg, [0, 1, 2, 4, 9, 100], labels=["1", "2", "3-4", "5-9", "10 et +"]).value_counts().sort_index().rename_axis("taille du groupe")
 print(pd.DataFrame({"clients": classes, "%": (classes / len(x) * 100).round(1)}).to_string())
 print("clients dans un groupe de moins de 5 :", int((tg < 5).sum()), f"({(tg < 5).mean() * 100:.1f} %)")
 ```
 <!--sortie-->
 ```text
-         clients     %
-ville                 
-1           1581  26.4
-2           1366  22.8
-3-4         1567  26.1
-5-9         1293  21.6
-10 et +      193   3.2
+                  clients     %
+taille du groupe               
+1                    1581  26.4
+2                    1366  22.8
+3-4                  1567  26.1
+5-9                  1293  21.6
+10 et +               193   3.2
 clients dans un groupe de moins de 5 : 4514 (75.2 %)
 ```
-<!--sortie-->
 
 Pour un seuil usuel de k = 5, **plus de trois clients sur quatre** (75,2 %) sont dans un groupe de moins de 5 personnes. Le seuil de 5 n'a rien de sacré : plus k est grand, plus la protection est forte et plus l'information se dégrade. On le choisit selon la sensibilité des données et l'environnement (qui recevra le fichier ?), et on le **note** dans la documentation du jeu de données.
 
@@ -127,7 +124,6 @@ ville, tranche de 10 ans, canal, carte      710      1      142     741         
 région, tranche, canal, carte               176      1       16      79                       1.3
 région, tranche                              31      4        0       4                       0.1
 ```
-<!--sortie-->
 
 La généralisation fait tomber très vite le risque. En passant de la ville à la région et de l'année à la tranche, les clients uniques passent de 1 581 à 16, et les clients dans un petit groupe de 4 514 à 79. En dehors de la recette la plus généralisée (région et tranche seulement, qui n'a aucun client unique mais renonce au canal et à la carte), la recette « région, tranche, canal, carte » **garde les quatre colonnes** et ne laisse que 79 clients à supprimer pour atteindre k = 5, soit **1,3 %**.
 
@@ -140,7 +136,6 @@ print("lignes conservées :", len(k5), "| supprimées :", len(g) - len(k5), "| k
 ```text
 lignes conservées : 5921 | supprimées : 79 | k obtenu : 5
 ```
-<!--sortie-->
 
 Après suppression, le plus petit groupe compte 5 personnes : le fichier est **5-anonyme** pour ces quatre colonnes. Remarquez que la suppression a retiré des clients **rares**, donc potentiellement atypiques : elle n'est pas neutre, et il faut dire combien de lignes on a retirées et lesquelles (par exemple, les très jeunes ou les très âgés d'une région peu peuplée).
 
@@ -149,7 +144,7 @@ Après suppression, le plus petit groupe compte 5 personnes : le fichier est **5
 Aucune protection n'est gratuite. Mesurons ce qu'a coûté la généralisation sur trois usages de la table : la corrélation entre l'âge et le revenu, la moyenne du revenu, et la **géographie** du revenu.
 
 ```python
-mid = 2025 - (g["annee_naissance"] // 10 * 10 + 4.5)                     # âge approché par le milieu de la tranche
+mid = 2025 - (g["tranche"].str[:4].astype(int) + 4.5)                    # âge approché par le milieu de la tranche
 print("corrélation âge-revenu : exacte", round(float(np.corrcoef(g["age"], g["revenu_annuel"])[0, 1]), 3), "| avec la tranche", round(float(np.corrcoef(mid, g["revenu_annuel"])[0, 1]), 3))
 print("revenu moyen : avant", round(g["revenu_annuel"].mean()), "| après suppression des lignes rares", round(k5["revenu_annuel"].mean()))
 vm, rm = g.groupby("ville")["revenu_annuel"].mean(), g.groupby("region")["revenu_annuel"].mean()
@@ -161,7 +156,6 @@ corrélation âge-revenu : exacte 0.36 | avec la tranche 0.354
 revenu moyen : avant 28322 | après suppression des lignes rares 28281
 écart entre la ville la plus riche et la plus pauvre : 7638 $ | entre régions : 3854 $
 ```
-<!--sortie-->
 
 Trois résultats. La **corrélation** âge-revenu est presque intacte (0,360 contre 0,354) : la tranche de dix ans suffit pour étudier la relation globale. La **moyenne** du revenu bouge à peine (28 322 \$ puis 28 281 \$) : supprimer 1,3 % de lignes ne change pas le portrait d'ensemble. En revanche, la **géographie** se perd : l'écart de revenu moyen entre la ville la plus riche et la plus pauvre est de 7 638 \$, alors que l'écart entre régions n'est que de 3 854 \$. Si le prestataire voulait savoir quelles villes ont les revenus les plus élevés, la généralisation lui a **retiré la réponse**.
 
@@ -185,7 +179,6 @@ le mois et le montant                      54.3
 la date et le montant arrondi au dollar    90.5
 la date et le montant exact                97.2
 ```
-<!--sortie-->
 
 Sur les 6 078 commandes du site en 2025, la **date et le montant exact** désignent **97,2 %** d'entre elles de façon unique ; avec le montant arrondi au dollar, 90,5 % ; le mois et le montant, 54,3 % ; le montant seul, déjà 17,1 %. Et une fois la commande retrouvée, on apprend **tout le reste de l'historique** du client sous son pseudonyme.
 
@@ -201,9 +194,8 @@ print("autres commandes du client :", len(histo) - 1, "| dépense totale du clie
 commande connue : 2025-01-07 99.81 $ | commandes correspondantes : 1
 autres commandes du client : 3 | dépense totale du client : 439.73 $
 ```
-<!--sortie-->
 
-Une seule commande connue (le 7 janvier, 99,81 \$) correspond à **une seule ligne** du fichier ; en la retrouvant, l'attaquant découvre que ce client a passé 3 autres commandes et dépensé 439,73 \$ en tout. Aucun nom n'était dans le fichier : le motif « date, montant » a suffi à relier la ligne à une personne connue par une autre source. C'est l'attaque par **recoupement**.
+Une seule commande connue (le 7 janvier, 99,81 \$) correspond à **une seule ligne** du fichier ; en la retrouvant, l'attaquant découvre que ce client a passé 3 autres commandes sur le site en 2025 et dépensé 439,73 \$ en tout. Aucun nom n'était dans le fichier : le motif « date, montant » a suffi à relier la ligne à une personne connue par une autre source. C'est l'attaque par **recoupement**.
 
 ![Part des commandes du site retrouvées de façon unique selon ce que l'attaquant connaît : un montant et une date identifient presque toute commande.](figures/ch05-recoupement.png)
 
@@ -247,9 +239,8 @@ print("groupe le plus exposé :", grp.sort_values("part").iloc[-1].round(3).to_d
 taux d'insatisfaits : 14.9 % | groupes : 136 | groupes sans aucun insatisfait : 13 | clients concernés : 114
 groupe le plus exposé : {'n': 7.0, 'part': 0.429}
 ```
-<!--sortie-->
 
-Sur les 136 groupes, **13** ne comptent aucun client insatisfait, et leurs 114 membres sont donc connus pour **ne pas** l'être, rien qu'en connaissant leur groupe. À l'inverse, dans le groupe le plus exposé (7 personnes), 43 % sont insatisfaits, alors que la proportion générale est de 15 % : appartenir à ce groupe **triple** la probabilité d'être mécontent. Ici l'attribut n'est pas vraiment sensible ; remplacez-le par une information sur la santé ou les finances et la fuite devient sérieuse. Le k-anonymat est donc **nécessaire mais pas suffisant** : on vérifie aussi la **diversité** des valeurs sensibles dans les groupes, et l'on fusionne les groupes homogènes.
+Sur les 136 groupes, **13** ne comptent aucun client insatisfait, et leurs 114 membres sont donc connus pour **ne pas** l'être, rien qu'en connaissant leur groupe. À l'inverse, dans le groupe le plus exposé (7 personnes), 43 % sont insatisfaits, alors que la proportion générale est de 15 % : appartenir à ce groupe **triple presque** la probabilité d'être mécontent. Ici l'attribut n'est pas vraiment sensible ; remplacez-le par une information sur la santé ou les finances et la fuite devient sérieuse. Le k-anonymat est donc **nécessaire mais pas suffisant** : on vérifie aussi la **diversité** des valeurs sensibles dans les groupes, et l'on fusionne les groupes homogènes.
 
 ### 5.3.7 La confidentialité différentielle, en une page
 
@@ -271,7 +262,6 @@ print(tab.to_string())
 ε = 1     0.70 (13.9 %)   0.70 (1.4 %)    0.70 (0.1 %)
 ε = 5      0.14 (2.8 %)   0.14 (0.3 %)    0.14 (0.0 %)
 ```
-<!--sortie-->
 
 L'erreur absolue ne dépend que de ε (environ 7 pour ε = 0,1, 0,7 pour ε = 1) ; **l'erreur relative**, elle, dépend de la taille du groupe : pour un comptage de 5, un bruit de ε = 1 représente environ 14 % ; pour ε = 0,1, il dépasse 100 %, et le résultat est inutilisable. C'est la leçon centrale : **les petits groupes ne se protègent pas par le bruit, ils se masquent** (section 5.4).
 
@@ -290,9 +280,8 @@ for e in (0.1, 1, 5):
 ε = 1 : devine « insatisfait » dans 62 % des cas si elle l'est, 38 % si elle ne l'est pas
 ε = 5 : devine « insatisfait » dans 91 % des cas si elle l'est, 9 % si elle ne l'est pas
 ```
-<!--sortie-->
 
-Pour ε = 0,1, l'attaquant devine « insatisfait » dans 51 % des cas quand la personne l'est et dans 48 % quand elle ne l'est pas : **autant pile ou face**, il n'apprend rien. Pour ε = 5, il a raison 91 % du temps pour 9 % de fausses alertes : la protection est faible. Avec des comptages exacts, la réussite serait de 100 % pour 0 % de fausses alertes. Le paramètre ε est donc une **quantité de protection**, que l'on dépense à chaque résultat publié : publier dix fois le même comptage bruité revient à publier un comptage moyen très précis, d'où la notion de **budget**.
+Pour ε = 0,1, l'attaquant devine « insatisfait » dans 51 % des cas quand la personne l'est et dans 48 % quand elle ne l'est pas : **autant jouer à pile ou face**, il n'apprend presque rien. Pour ε = 5, il a raison 91 % du temps pour 9 % de fausses alertes : la protection est faible. Avec des comptages exacts, la réussite serait de 100 % pour 0 % de fausses alertes. Le paramètre ε est donc une **quantité de protection**, que l'on dépense à chaque résultat publié : publier dix fois le même comptage bruité permet d'en faire la moyenne, environ trois fois plus précise, d'où la notion de **budget**.
 
 ```python hide
 rng = np.random.default_rng(0)
@@ -303,7 +292,7 @@ for n, c in zip((5, 50, 500), (ROUGE, ORANGE, BLEU)):
     ax.plot(eps, rel, marker="o", ms=4, color=c, lw=1.4)
     ax.text(eps[-1] * 1.08, rel[-1], f"comptage de {n}", fontsize=8.5, color=c, va="center")
 ax.axhline(10, color=MUET, lw=0.8, ls="--"); ax.text(3, 11.5, "10 % d'erreur", fontsize=8, color=MUET)
-ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(0.04, 40); ax.set_xlabel("ε (plus petit = plus de protection)"); ax.set_ylabel("erreur relative médiane (%)")
+ax.set_xscale("log"); ax.set_yscale("log"); nombre = lambda v, _: f"{v:g}".replace(".", ","); ax.xaxis.set_major_formatter(nombre); ax.yaxis.set_major_formatter(nombre); ax.set_xlim(0.04, 40); ax.set_xlabel("ε (plus petit = plus de protection)"); ax.set_ylabel("erreur relative médiane (%)")
 ax.set_title("Le bruit de Laplace pèse surtout sur les petits comptages", loc="left", fontsize=10)
 fig.tight_layout(); fig.savefig("figures/ch05-bruit.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 print("NUM n_grp", len(grp)); print("NUM n_grp0", int((grp["part"] == 0).sum())); print("NUM n_grp0_cl", int(grp.loc[grp["part"] == 0, "n"].sum())); print("NUM pc_insat", round(k5["insatisfait"].mean() * 100, 1))

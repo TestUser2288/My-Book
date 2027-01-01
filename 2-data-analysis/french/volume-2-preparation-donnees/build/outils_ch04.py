@@ -225,7 +225,7 @@ class Lignage:
                 saut = prof[n] - prof[d] > 1
                 ax.annotate("", xy=(x1 - 1.25, y1), xytext=(x0 + 1.25, y0), zorder=0,
                             arrowprops=dict(arrowstyle="-|>", color=S.ENCRE if forte else S.AXE, lw=1.8 if forte else 1.0,
-                                            connectionstyle="arc3,rad=-0.28" if saut else "arc3,rad=0"))
+                                            connectionstyle=f"arc3,rad={0.28 if prof[d] > 0 and y0 < y1 else -0.28}" if saut else "arc3,rad=0"))
         for n, (x, y) in pos.items():
             t = self.noeuds[n]["type"]
             actif = surligne is None or n in surligne

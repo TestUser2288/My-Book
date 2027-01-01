@@ -15,7 +15,7 @@ Deux idées le traversent. La première est que **retirer les noms ne suffit pre
 ## Le chemin de ce chapitre
 
 | Section | Question | Idée centrale |
-|---|---|---|
+|---------|------------------------------|----------------------------------------|
 | 5.1 | Qu'est-ce qu'une donnée personnelle, et que doit-on en faire ? | Un identifiant direct n'est que la partie visible : les quasi-identifiants identifient aussi ; des principes simples guident l'analyste |
 | 5.2 | Comment remplacer un identifiant sans le perdre ni le trahir ? | Pseudonymiser n'est pas anonymiser ; un hachage sans clé se retrouve par dictionnaire |
 | 5.3 | Comment mesurer le risque de reconnaître une personne ? | Unicité, k-anonymat, recoupement, l-diversité ; la confidentialité différentielle en une page |

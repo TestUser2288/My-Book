@@ -26,7 +26,7 @@ montants convertis directement : 4004 sur 6259
 exemples de montants qui résistent : ['34,92 $', '63,66 $', '195,40 $', '81,07 $']
 ```
 
-Seuls 4 004 totaux sur 6 259 se convertissent tels quels : les autres portent un symbole « \$ », une virgule décimale ou un espace de milliers (« 1 245,00 »). Ils ne sont pas faux, ils sont **écrits pour des humains**. On écrit une petite fonction de conversion, et l'on **vérifie** qu'aucune valeur ne lui échappe.
+Seuls 4 004 totaux sur 6 259 se convertissent tels quels : les autres portent un symbole « \$ », une virgule décimale ou un espace de milliers (« 1 245,00 »). Ils ne sont pas faux, ils sont **écrits pour des humains**. On écrit une petite fonction de conversion, et l'on **vérifie** qu'aucune valeur ne lui échappe. Elle traite toute virgule comme une virgule décimale : c'est juste pour ce fichier, et faux pour un fichier américain, où « 1,245 » (mille deux cent quarante-cinq) deviendrait 1,245 sans aucune erreur. On regarde les valeurs avant de choisir la règle.
 
 ```python
 def nombre(texte):
@@ -47,9 +47,9 @@ min          1.0
 max      62883.0
 ```
 
-Aucune erreur de conversion, mais **ce résumé est suspect** : une commande médiane de 171 \$ tandis que le troisième quartile vaut 5 954 \$ et le maximum 62 883 \$ ? La boutique ne vend pas de commandes à 66 000 \$. La conversion a réussi sur le plan technique ; il reste un défaut d'**unité**, que la section suivante traque.
+Aucune erreur de conversion, mais **ce résumé est suspect** : une commande médiane de 171 \$ tandis que le troisième quartile vaut 5 954 \$ et le maximum 62 883 \$ ? La boutique ne vend pas de commandes à 60 000 \$. La conversion a réussi sur le plan technique ; il reste un défaut d'**unité**, que la section suivante traque.
 
-> ⚠️ **Piège.** Deux erreurs de type sont particulièrement coûteuses. **Les identifiants lus comme des nombres** : le code postal `01601` devient `1601.0` (le zéro de tête disparaît, et la colonne passe en nombre décimal si elle contient des trous). **Les dates lues comme du texte** : le tri alphabétique range « 10/02/2025 » avant « 2/03/2025 ». Les identifiants se lisent en **texte**, les dates se **convertissent explicitement avec un format**.
+> ⚠️ **Piège.** Deux erreurs de type sont particulièrement coûteuses. **Les identifiants lus comme des nombres** : le code postal `01601` devient `1601.0` (le zéro de tête disparaît, et la colonne passe en nombre décimal si elle contient des trous). **Les dates lues comme du texte** : le tri alphabétique range « 10/03/2025 » avant « 2/03/2025 ». Les identifiants se lisent en **texte**, les dates se **convertissent explicitement avec un format**.
 
 ```python
 crm_defaut = pd.read_csv(os.path.join(D, "crm_clients.csv"))
@@ -63,7 +63,7 @@ type deviné : float64 | codes commençant par 0 lus ainsi : [5723.0, 9321.0, 57
 
 ### 1.4.2 Les unités mélangées : le changement de septembre
 
-Revenons à la médiane suspecte. Une unité qui change **au milieu** d'un fichier se détecte en regardant le chiffre **dans le temps**. Calculons, mois par mois, le montant médian d'une commande du site.
+Revenons à ce résumé suspect. Une unité qui change **au milieu** d'un fichier se détecte en regardant le chiffre **dans le temps**. Calculons, mois par mois, le montant médian d'une commande du site.
 
 ```python
 site["dt"] = pd.to_datetime(site["created_at"].str.replace("Z", "", regex=False), format="mixed")
@@ -103,11 +103,11 @@ for jour, valeur in quotidien["2025-09-12":"2025-09-17"].items():
 2025-09-17 4419
 ```
 
-La rupture est nette : **le 15 septembre**, le montant d'une commande est multiplié par cent environ. La plateforme a commencé à exporter les totaux **en centimes**, sans que personne l'annonce. Cette erreur est la plus dangereuse de toutes : aucune valeur n'est invalide, aucun contrôle de plage simple ne sonne, et la somme annuelle du site (plus de 25 millions) est fausse d'un facteur quarante.
+La rupture est nette : **le 15 septembre**, le montant d'une commande est multiplié par cent environ. La plateforme a commencé à exporter les totaux **en centimes**, sans que personne l'annonce. Ce genre d'erreur est le plus dangereux de tous : aucune valeur n'est invalide en elle-même, un contrôle du type « le montant est positif » ne sonne pas, et la somme annuelle du site (plus de 25 millions) est fausse d'un facteur quarante.
 
 ![Montant médian d'une commande du site, par mois, avant et après correction de l'unité (échelle logarithmique).](figures/ch01-unite.png)
 
-Pour corriger, on applique la division par cent **à partir de la date de rupture**, puis on vérifie. La correction est justifiée par trois indices : la rupture est datée, son rapport est de cent, et elle touche **toutes** les lignes après le 15 septembre.
+Pour corriger, on applique la division par cent **à partir de la date de rupture**, puis on vérifie. La correction est justifiée par trois indices : la rupture est datée, son rapport est de cent, et elle touche **toutes** les lignes à partir du 15 septembre.
 
 ```python
 site["total_corrige"] = np.where(site["dt"] >= "2025-09-15", site["total_n"] / 100, site["total_n"])
@@ -120,7 +120,7 @@ print("lignes comparées à la vérité :", len(verifie), "| écart maximal :", 
 lignes comparées à la vérité : 6199 | écart maximal : 0.0 $
 ```
 
-Sur les 6 199 commandes comparables, l'écart maximal est de **0,00 \$** : la correction retrouve exactement les montants d'origine. Reprenons maintenant le chiffre d'affaires du site, en appliquant dans l'ordre les corrections vues depuis 1.3 : doublons, tests, annulées, unité.
+Sur les 6 199 lignes comparables (toutes, sauf les commandes de test), l'écart maximal est de **0,00 \$** : la correction retrouve exactement les montants d'origine. Reprenons maintenant le chiffre d'affaires du site, en appliquant dans l'ordre les corrections vues depuis 1.3 : doublons, tests, annulées, unité.
 
 ```python
 propre = site.drop_duplicates("order_ref")
@@ -161,7 +161,7 @@ dates avec des « / » : 4534 sur 7000
 jour/mois certain (1er champ > 12) : 2083 | mois/jour certain (2e champ > 12) : 634 | ambiguës : 1829
 ```
 
-Sur 4 534 dates avec des « / », 2 083 sont **certainement** écrites jour/mois (le premier nombre dépasse 12), 634 **certainement** mois/jour (le deuxième dépasse 12), et **1 829 sont ambiguës**. Une partie de la saisie du CRM a donc été faite à l'américaine, et rien dans le fichier ne l'annonce. Peut-on s'aider d'une autre colonne ? Regardons si la source de saisie (caisse, site, import) explique le format, **en utilisant la vérité** pour savoir quelles lignes sont vraiment américaines.
+Sur 4 534 dates avec des « / », 2 083 sont **certainement** écrites jour/mois (le premier nombre dépasse 12), 634 **certainement** mois/jour (le deuxième dépasse 12), et **1 829 sont ambiguës**. (Les trois comptes dépassent le total de 12 : la date impossible « 15/13/1990 », présente 12 fois, figure dans les deux premiers.) Une partie de la saisie du CRM a donc été faite à l'américaine, et rien dans le fichier ne l'annonce. Peut-on s'aider d'une autre colonne ? Regardons si la source de saisie (caisse, site, import) explique le format, **en utilisant la vérité** pour savoir quelles lignes sont vraiment américaines.
 
 ```python
 americaine = crm["defauts"].fillna("").str.contains("americain")
@@ -182,7 +182,7 @@ La part de dates à l'américaine est la même (environ 15 %) quelle que soit la
 
 > 💡 **Intuition.** Une date ambiguë n'est pas un défaut de la donnée, c'est un défaut de **l'information** : le format n'a pas été transmis. Il se règle à la source (demander au service qui a saisi, imposer le format ISO `AAAA-MM-JJ` dans les exports), pas par un algorithme. L'algorithme ne peut que **mesurer** le risque : combien de lignes sont indécidables ?
 
-Un choix défendable consiste à lire en jour/mois (hypothèse majoritaire : plus des trois quarts des dates certaines le sont), à **basculer** en mois/jour quand le jour est impossible, et à **signaler** le risque pour les dates ambiguës.
+Un choix défendable consiste à lire en jour/mois (hypothèse majoritaire : plus des trois quarts des dates certaines le sont), à **basculer** en mois/jour quand le mois serait impossible, et à **signaler** le risque pour les dates ambiguës.
 
 ```python
 def lire_naissance(s):
@@ -277,7 +277,7 @@ Parmi les 7 000 lignes, 4 839 expriment un consentement ; **2 161 sont vides**. 
 
 ### 1.4.5 Les règles de cohérence entre colonnes
 
-Une valeur peut être correcte **seule** et absurde **avec une autre** : une date d'inscription antérieure à la naissance, un code postal de quatre chiffres, une adresse électronique sans arobase. Ces **règles de cohérence** s'écrivent comme de petites expressions logiques ; on compte les lignes en infraction.
+Une valeur peut être correcte **seule** et absurde **avec une autre**, comme une date d'inscription antérieure à la naissance. D'autres règles portent sur la forme d'une seule valeur : un code postal de quatre chiffres, une adresse électronique sans arobase. Ces **règles de cohérence** s'écrivent comme de petites expressions logiques ; on compte les lignes en infraction.
 
 ```python
 ins = pd.to_datetime(crm["date_inscription"], format="%d/%m/%Y")
@@ -332,7 +332,7 @@ for mois in ("01", "07", "10"):
    | "T31901","01/10/2025","10:05","Jardinière design","Jardin","3","51.40","0","15
 ```
 
-Les trois mois ont **trois formats** : encodage `cp1252` puis UTF-8, séparateur `;` puis `,`, virgule puis point décimal, « Qté » puis « Quantité », date `01/07/25` à deux chiffres pour l'année, une colonne « Remise (%) » ajoutée, des champs entre guillemets. On ne lit pas douze fichiers avec douze scripts : on écrit **une fonction de lecture qui détecte** le format, en trois petites étapes. La première **ouvre** le fichier en essayant UTF-8 puis l'ancien encodage Windows.
+Les trois mois ont **trois formats** : encodage `cp1252` puis UTF-8 (un encodage est le code qui transforme des octets en caractères, voir 1.5.5), séparateur `;` puis `,`, virgule puis point décimal, « Qté », puis « Quantité », puis de nouveau « Qté », date `01/07/25` à deux chiffres pour l'année, une colonne « Remise (%) » ajoutée, des champs entre guillemets. On ne lit pas douze fichiers avec douze scripts : on écrit **une fonction de lecture qui détecte** le format, en trois petites étapes. La première **ouvre** le fichier en essayant UTF-8 puis l'ancien encodage Windows.
 
 ```python
 def ouvrir(fichier):

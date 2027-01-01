@@ -22,7 +22,7 @@ Une imputation est une **prédiction** de la valeur manquante à partir de ce qu
 | **la dispersion** | un intervalle de confiance, un écart-type, une part de cas extrêmes | remplacer par la moyenne : les valeurs imputées sont toutes **identiques** |
 | **les liaisons entre variables** | un modèle, une corrélation, un tableau croisé | remplacer par la moyenne : le lien est **atténué** |
 
-Quatre méthodes simples couvrent l'essentiel. La **moyenne** (ou la **médiane**, moins sensible aux extrêmes) remplace par une valeur centrale unique. La **moyenne par groupe** remplace par la moyenne d'un groupe proche (âge et canal). La **régression** prédit la valeur par un modèle linéaire des autres colonnes. Les **k plus proches voisins** (en anglais *k-nearest neighbours*) prennent la moyenne des dix clients les plus semblables, d'après leurs autres colonnes. On les écrit en une fonction.
+Quelques méthodes simples couvrent l'essentiel. La **moyenne** (ou la **médiane**, moins sensible aux extrêmes) remplace par une valeur centrale unique. La **moyenne par groupe** remplace par la moyenne d'un groupe proche (âge et canal). La **régression** prédit la valeur par un modèle linéaire des autres colonnes. Les **k plus proches voisins** (en anglais *k-nearest neighbours*) prennent la moyenne des dix clients les plus semblables, d'après leurs autres colonnes. On les écrit en une fonction.
 
 ```python
 from sklearn.linear_model import LinearRegression
@@ -41,7 +41,7 @@ def imputations(col):
     return res
 ```
 
-Pour **juger** chaque méthode, on compare les valeurs imputées aux vraies valeurs : l'erreur typique (racine de l'erreur quadratique moyenne, sur les seules cases imputées), le **biais** de la moyenne obtenue après imputation, et l'écart-type du tableau complété. La dernière ligne rappelle la **suppression** des lignes incomplètes (on garde les valeurs observées, on ignore le reste).
+Pour **juger** chaque méthode, on compare les valeurs imputées aux vraies valeurs : l'erreur typique (racine de l'erreur quadratique moyenne, sur les seules cases imputées), le **biais** de la moyenne obtenue après imputation, et l'écart-type de la colonne complétée. La dernière ligne rappelle la **suppression** des valeurs manquantes (on garde les valeurs observées, on ignore le reste).
 
 ```python
 def tableau(col):
@@ -73,7 +73,7 @@ vérité : moyenne 28321.77, écart-type 11212.22
 suppression des manquants             NaN         218.89    11219.76
 ```
 
-Trois enseignements. **Premier : la moyenne est bien retrouvée par les méthodes qui tiennent compte de l'âge et du canal** (biais d'environ −20 à −24 \$, contre +219 \$ pour la moyenne simple et pour la suppression). Les premières corrigent le mécanisme MAR, les secondes **l'ignorent**. **Deuxième : l'erreur individuelle reste énorme** (environ 10 000 \$ sur une valeur moyenne de 28 000 \$), parce que l'âge, le canal et le comportement d'achat disent peu de chose sur le revenu : aucune méthode ne retrouve la valeur d'un client, elles ne font que respecter la moyenne d'un groupe. **Troisième : la moyenne simple écrase la dispersion** : l'écart-type tombe à 10 202 \$ au lieu de 11 212 \$ (−9 %), parce que 1 039 clients reçoivent exactement la même valeur.
+Trois enseignements. **Premier : la moyenne est bien retrouvée par les méthodes qui tiennent compte de l'âge et du canal** (biais d'environ −20 à −24 \$, contre +219 \$ pour la moyenne simple et pour la suppression). Les premières corrigent le mécanisme MAR, les secondes **l'ignorent**. **Deuxième : l'erreur individuelle reste énorme** (environ 10 000 \$ sur une valeur moyenne de 28 000 \$), parce que l'âge, le canal et le comportement d'achat disent peu de chose sur le revenu : aucune méthode ne retrouve la valeur d'un client, elles ne font que respecter la moyenne d'un groupe. **Troisième : l'imputation écrase la dispersion**. Avec la moyenne simple, l'écart-type tombe à 10 202 \$ au lieu de 11 212 \$ (−9 %), parce que 1 039 clients reçoivent exactement la même valeur ; les autres méthodes ne font guère mieux ici (de 10 228 à 10 433 \$), car chacune remplit avec une valeur du milieu d'un groupe, jamais avec un extrême.
 
 ![Distribution du revenu : la vérité, puis après imputation par la moyenne (un pic artificiel) et par la régression (une distribution plus étroite).](figures/ch01-imputation.png)
 
@@ -213,7 +213,7 @@ print("moyenne combinée :", round(estim.mean(), 1), "| erreur type totale :", r
 moyenne combinée : 28303.9 | erreur type totale : 159.3 (intra 145.4 , inter 63.4 )
 ```
 
-Comparons à ce qu'aurait donné l'imputation par la moyenne : le calcul naïf trouve une **erreur type de 131,7 \$**, soit 17 % **de moins** que les 159,3 \$ de l'imputation multiple. Le calcul naïf **se croit plus précis qu'il ne l'est**. L'estimation combinée (28 304 \$) est aussi plus proche de la vérité (28 322 \$) que la suppression des lignes (28 541 \$). L'imputation multiple est la méthode de référence quand on a besoin d'intervalles honnêtes ; elle est plus lourde, et rarement nécessaire pour une simple moyenne par groupe.
+Comparons à ce qu'aurait donné l'imputation par la moyenne, et aux valeurs observées seules.
 
 ```python
 complet = profil["revenu_annuel"].fillna(profil["revenu_annuel"].mean())
@@ -223,6 +223,8 @@ print("erreur type après imputation par la moyenne :", round(complet.std() / np
 ```text
 erreur type après imputation par la moyenne : 131.7 | avec les seules valeurs observées : 159.3
 ```
+
+Après imputation par la moyenne, le calcul naïf trouve une **erreur type de 131,7 \$**, soit 17 % **de moins** que les 159,3 \$ de l'imputation multiple. Le calcul naïf **se croit plus précis qu'il ne l'est**. L'imputation multiple, elle, n'est pas plus précise que les valeurs observées seules (159,3 \$ aussi) : les autres colonnes disent peu de chose du revenu, il n'y avait donc pas de précision à gagner. Ce qu'elle gagne, c'est une estimation mieux placée : 28 304 \$, plus proche de la vérité (28 322 \$) que les 28 541 \$ obtenus en supprimant les lignes. L'imputation multiple est la méthode de référence quand on a besoin d'intervalles honnêtes ; elle est plus lourde, et rarement nécessaire pour une simple moyenne par groupe.
 
 ### 1.6.6 L'indicateur de manquant et la décision finale
 

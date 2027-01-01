@@ -60,7 +60,7 @@ La somme brute de la caisse ne passe **aucun** des deux seuils : l'écart est de
 
 ### 3.4.3 Appliquer les règles : avant et après nettoyage
 
-Mettons les règles au travail sur les trois paires de la section précédente. Chaque règle est évaluée **avant** puis **après** les corrections de 3.3, ce qui donne un tableau de bord de réconciliation :
+Mettons les règles au travail sur le site et sur la caisse. Chaque règle est évaluée **avant** puis **après** les corrections de 3.3, ce qui donne un tableau de bord de réconciliation (A est la source, B la référence) :
 
 ```python
 regles = [("R1", "CA du site (toutes commandes)", t_export.sum(), ca_base, 1.0, 0.0, propre["usd"].sum()),
@@ -92,7 +92,7 @@ NUM n_regles_ok_apres 5
 NUM n_regles_recon 5
 ```
 
-Avant nettoyage, 1 règle sur 5 est respectée (l'arrondi, qui n'a rien à nettoyer) ; après, les 5 le sont. C'est le résultat attendu : le nettoyage de 3.3 a **résolu** les écarts de comptage et de total. La règle R5 du catalogue (taux d'appariement) n'est pas dans ce tableau parce qu'elle n'a pas d'écart numérique : elle mesure un **taux** que la normalisation simple ne suffit pas à amener au seuil, et reste ouverte jusqu'à l'appariement approximatif (section 2.5).
+Avant nettoyage, 1 règle sur 5 est respectée (l'arrondi, qui n'a rien à nettoyer) ; après, les 5 le sont. C'est le résultat attendu : le nettoyage de 3.3 a **résolu** les écarts de comptage et de total. La règle R5 du catalogue (taux d'appariement) n'est pas dans ce tableau parce qu'elle ne compare pas deux totaux : elle mesure un **taux** (ici 78 codes sur 118, soit 66 %) que la normalisation simple ne suffit pas à amener au seuil, et reste ouverte jusqu'à l'appariement approximatif (section 2.5).
 
 Pour la tolérance par ligne, on contrôle que chaque montant lu en caisse coïncide, au centime, avec la base :
 
@@ -128,7 +128,7 @@ Une réconciliation industrielle produit deux livrables : le **tableau de bord**
 - **qui** : le propriétaire, la personne qui peut corriger **à la source** ;
 - **où en est-on** : le statut (à traiter, en cours, corrigée à la source, acceptée).
 
-On assemble les exceptions de nos trois paires dans une table commune :
+On assemble les exceptions de nos trois paires dans une table commune. Pour qu'elle reste étroite, on n'y met pas la cause probable, qui est la même pour toutes les exceptions d'une nature :
 
 ```python
 def exceptions(source, nature, ref, montant, proprietaire):
@@ -162,7 +162,7 @@ NUM n_exceptions 686
 NUM n_exc_montant 645
 ```
 
-Le rapport compte 686 exceptions, dont 645 ont un montant. Chacune est **actionnable** : un propriétaire et une référence suffisent pour que quelqu'un d'autre que vous la traite. Notez ce que le rapport **ne contient pas** : les montants en centimes du site. Ce n'est pas une exception ligne à ligne mais un **défaut de lot** (2 518 lignes d'un coup), qui se traite en une fois, à la source, par une seule décision (« exporter en dollars »). Un bon rapport sépare les **défauts systémiques**, qui se corrigent en amont, des **exceptions individuelles**, qui se traitent une à une.
+Le rapport compte 686 exceptions, dont 645 ont un montant. Chacune est **actionnable** : un propriétaire et une référence suffisent pour que quelqu'un d'autre que vous la traite. (Il faudrait y ajouter les 2 codes ambigus du catalogue vus en 3.3.5.) Notez ce que le rapport **ne contient pas** : les montants en centimes du site. Ce n'est pas une exception ligne à ligne mais un **défaut de lot** (2 518 lignes d'un coup), qui se traite en une fois, à la source, par une seule décision (« exporter en dollars »). Un bon rapport sépare les **défauts systémiques**, qui se corrigent en amont, des **exceptions individuelles**, qui se traitent une à une.
 
 ### 3.4.5 Trier : où est l'argent ?
 
@@ -204,7 +204,7 @@ NUM n_cat_exc 40
 
 Les montants vides représentent 52 % du montant des exceptions chiffrées, les copies d'export du site 38 % : deux natures pèsent presque tout, et traiter ces deux-là épuise l'essentiel de l'enjeu financier. Les 40 désignations du catalogue sans correspondant n'ont **pas** de montant, mais elles bloquent un autre usage (le suivi des coûts d'achat) : le critère de priorité ne se réduit pas aux dollars.
 
-> 💡 **Intuition.** On retrouve la règle de Pareto : une ou deux natures d'exception portent la plus grande part de l'enjeu. Cherchez-les d'abord, mais n'oubliez pas qu'une exception peu coûteuse **aujourd'hui** peut être le signal avant-coureur d'un défaut plus large (les commandes de test, anodines en dollars, révélaient des orphelins en 3.2.4).
+> 💡 **Intuition.** On retrouve la règle de Pareto : une ou deux natures d'exception portent la plus grande part de l'enjeu. Cherchez-les d'abord, mais n'oubliez pas qu'une exception peu coûteuse **aujourd'hui** peut être le signal avant-coureur d'un défaut plus large (les commandes de test, anodines en dollars, apparaissaient comme des orphelins en 3.2.4).
 
 ### 3.4.6 Résoudre et suivre
 
@@ -224,7 +224,7 @@ Trois habitudes rendent le suivi durable.
 3. **Rejouer à chaque livraison.** Les règles tournent à chaque nouvel export, et les résultats s'archivent : on voit si un écart revient, et l'on peut prouver, trois mois plus tard, qu'il était connu.
 
 > ✅ **À retenir de la section 3.4.**
-> - Une règle de réconciliation s'écrit en **huit champs** (mesure, sources, périmètre, clé, tolérance, gravité, propriétaire) **avant** d'être exécutée.
+> - Une règle de réconciliation s'écrit en **huit champs** (identifiant, mesure, sources, périmètre, clé, tolérance, gravité, propriétaire) **avant** d'être exécutée.
 > - Une tolérance se fixe **à l'avance** : absolue, relative ou combinée, par ligne **et** sur le total ; comparer la somme des écarts et la somme de leurs valeurs absolues distingue un bruit d'un biais.
 > - Un rapport d'exceptions donne pour chaque exception **où, quoi, combien, pourquoi, qui, où en est-on** ; on sépare les **défauts de lot**, traités à la source, des exceptions individuelles.
 > - On trie par poids (montant et effectif) et l'on remonte à la **cause racine** pour que l'exception ne revienne pas.

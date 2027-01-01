@@ -4,7 +4,7 @@ Les trois sections précédentes ont donné les notions et les mesures. Celle-ci
 
 ### 5.4.1 Minimiser et séparer : préparer le fichier du prestataire
 
-La gérante voulait envoyer « le CRM tel quel ». Voici, pas à pas, ce qu'un analyste fait à la place. Le prestataire veut comprendre la relation entre l'âge, le revenu, le canal d'achat et la satisfaction : il n'a besoin ni des noms, ni des e-mails, ni des adresses, ni de la date de naissance exacte, ni de la ville précise.
+La gérante voulait envoyer « le CRM tel quel ». Voici, pas à pas, ce qu'un analyste fait à la place. Le prestataire veut comprendre la relation entre l'âge, la région, le canal d'acquisition, la carte de fidélité, le revenu et la satisfaction : il n'a besoin ni des noms, ni des e-mails, ni des adresses, ni de la date de naissance exacte, ni de la ville précise.
 
 1. **Minimiser** : on ne garde que les colonnes utiles à la question (ici : région, tranche d'âge, canal, carte, revenu, satisfaction).
 2. **Séparer** : l'identité (nom, e-mail) reste dans le CRM de la boutique ; le fichier d'analyse n'a qu'un **pseudonyme** à clé (5.2.3).
@@ -21,14 +21,13 @@ print("lignes envoyées :", len(envoi), "sur", len(x), "| lignes retirées (grou
 <!--sortie-->
 ```text
   pseudonyme   region   tranche canal_acquisition  fidelite  revenu_arrondi  satisfaction_moy
-c_5690fc60ba Région 3 1985-1994          Boutique         1         54000.0              4.61
-c_df00f34023 Région 1 1985-1994          Boutique         1         30000.0              3.94
-c_4f1efe30da Région 4 1985-1994          Boutique         0         42000.0              3.92
+c_08e8c73fde Région 1 1935-1944          Boutique         1         16000.0              2.89
+c_3f0b898d92 Région 1 1935-1944          Boutique         1         22000.0              3.99
+c_8e7bc0fe86 Région 1 1935-1944          Boutique         1         27000.0              4.05
 lignes envoyées : 5921 sur 6000 | lignes retirées (groupes de moins de 5) : 79
 ```
-<!--sortie-->
 
-Le fichier d'envoi compte 5 921 lignes sur 6 000 : les 79 clients des groupes trop petits ont été retirés. Il n'a plus ni nom, ni e-mail, ni identifiant interne, ni ville, ni année de naissance ; les quatre quasi-identifiants restants sont généralisés. Relisez-le avec les trois questions de 5.2.5 : on **ne peut plus isoler** un client (le plus petit groupe compte 5 personnes) ; on ne peut **recouper** qu'avec des informations déjà très générales ; reste l'**inférence**, qu'on a mesurée en 5.3.6. Ce n'est pas un fichier anonyme au sens strict (une personne qui connaîtrait la clé retrouverait les pseudonymes), mais le risque est **fortement réduit** et la démarche est **documentée**.
+Le fichier d'envoi compte 5 921 lignes sur 6 000 : les 79 clients des groupes trop petits ont été retirés. Les lignes affichées ont les mêmes quasi-identifiants : rien, dans ces colonnes, ne les distingue (la fonction trie les lignes par valeurs, pour que l'ordre des numéros de client ne se devine pas). Le fichier n'a plus ni nom, ni e-mail, ni identifiant interne, ni ville, ni année de naissance ; les quatre quasi-identifiants restants sont généralisés. Relisez-le avec les trois questions de 5.2.5 : on **ne peut plus isoler** un client par ces quatre colonnes (le plus petit groupe compte 5 personnes) ; on ne peut **recouper** qu'avec des informations déjà très générales ; reste l'**inférence**, qu'on a mesurée en 5.3.6. Ce n'est pas un fichier anonyme au sens strict (une personne qui connaîtrait la clé retrouverait les pseudonymes, et le revenu arrondi et la satisfaction restent des valeurs individuelles), mais le risque est **fortement réduit** et la démarche est **documentée**.
 
 > 🧭 **En pratique.** Gardez le **code** qui prépare le fichier d'envoi (comme la fonction ci-dessus) plutôt que le fichier lui-même : si les données changent, on refait l'envoi à l'identique, et la façon dont il a été fabriqué fait partie de la documentation du chapitre 4. Notez la valeur de k, la clé utilisée (son nom, pas sa valeur), la date, le destinataire et la finalité.
 
@@ -54,7 +53,6 @@ Ville L                 55  30      17  <5   41  20
 Ville N                 47  19      10  <5   41  24
 Ville O                 34  22       9  <5   32  13
 ```
-<!--sortie-->
 
 Sept cellules sont masquées, avec des effectifs aussi bas que 2. Mais **masquer ne suffit pas** si l'on publie aussi les totaux : une ligne dont on masque une seule cellule se retrouve par **soustraction**. C'est le problème de la **divulgation complémentaire**.
 
@@ -69,7 +67,6 @@ print("lignes avec exactement une cellule masquée :", len(retrouve), "| valeurs
 ```text
 lignes avec exactement une cellule masquée : 7 | valeurs retrouvées par soustraction : 7
 ```
-<!--sortie-->
 
 Les sept valeurs masquées se retrouvent exactement. La parade est la **suppression complémentaire** (masquer aussi une autre cellule de la ligne et de la colonne) ou, plus simplement, le **regroupement** : fusionner des modalités (deux villes voisines, deux canaux) jusqu'à ce qu'aucune cellule ne soit trop petite. Retenez la règle d'or : **ne publiez que des groupes assez gros pour que personne ne s'y reconnaisse, et vérifiez que les totaux ne trahissent pas ce que vous masquez**.
 
@@ -109,7 +106,7 @@ Et si, malgré tout, **un fichier est parti à la mauvaise adresse** ou qu'un cl
 Voici la liste que nous vous conseillons de recopier. Elle est volontairement courte : on s'en sert vraiment si elle tient sur une page.
 
 | # | Question | Comment vérifier |
-|---|---|---|
+|----|----------------------------------------|------------------------------------|
 | 1 | Quelle est la **finalité** ? Est-elle compatible avec la collecte ? | une phrase écrite, validée par le responsable |
 | 2 | Chaque colonne est-elle **nécessaire** ? | classement des colonnes (5.1.2), retrait des autres |
 | 3 | Reste-t-il un **identifiant direct** (nom, e-mail, téléphone, identifiant interne) ? | relecture des noms **et des contenus** de colonnes |
@@ -137,9 +134,8 @@ CRM brut                 suspectes : ['id_crm', 'prenom', 'nom', 'email', 'telep
 table clients + profil   suspectes : ['id_client'] | k = 1 | lignes uniques : 1581 | prêt à envoyer : False
 fichier d'envoi          suspectes : aucune | k = 5 | lignes uniques : 0 | prêt à envoyer : True
 ```
-<!--sortie-->
 
-Le CRM brut échoue avec six colonnes suspectes et 6 308 lignes uniques ; la table clients + profil échoue à cause de l'identifiant interne et de ses 1 581 lignes uniques ; seul le fichier d'envoi passe. Ce contrôle automatique est un **filet**, pas un **juge** : il ne voit ni la finalité, ni le recoupement avec une source qu'il ne connaît pas, ni un identifiant déguisé sous un nom de colonne anodin. La relecture par une personne reste obligatoire.
+Le CRM brut échoue avec six colonnes suspectes et 6 308 lignes uniques (sans compter les 424 lignes où l'une des trois colonnes est vide, que le calcul ignore) ; la table clients + profil échoue à cause de l'identifiant interne et de ses 1 581 lignes uniques ; seul le fichier d'envoi passe. Ce contrôle automatique est un **filet**, pas un **juge** : il ne voit ni la finalité, ni le recoupement avec une source qu'il ne connaît pas, ni un identifiant déguisé sous un nom de colonne anodin. La relecture par une personne reste obligatoire.
 
 ### 5.4.6 La personne chargée de la protection des données
 
