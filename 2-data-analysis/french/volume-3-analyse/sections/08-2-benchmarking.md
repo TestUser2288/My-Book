@@ -82,11 +82,11 @@ print(vue.to_string(index=False))
 Part des frais de personnel dans le CA   12.78             24.0        19.0        29.0      -1.51            favorable
 ```
 
-**Lecture.** Quatre indicateurs sont favorables (panier moyen, conversion du site, clients actifs, part des frais de personnel), trois sont proches de la médiane (marge, retours, rotation), un est neutre (part du site) et trois sont défavorables : le taux de rupture, les livraisons à l'heure et le coût d'acquisition. Les écarts les plus grands sont ceux du **coût d'acquisition** (+8,2 écarts-types), des **livraisons à l'heure** (−2,5) et de la **conversion** (+1,5) : des valeurs aussi extrêmes sont suspectes avant d'être spectaculaires (8.2.5).
+**Lecture.** Quatre indicateurs sont favorables (panier moyen, conversion du site, clients actifs, part des frais de personnel), trois sont proches de la médiane (marge, retours, rotation), un est neutre (part du site) et trois sont défavorables : le taux de rupture, les livraisons à l'heure et le coût d'acquisition. Les écarts les plus grands sont ceux du **coût d'acquisition** (+8,2 écarts-types), des **livraisons à l'heure** (−2,5), puis, à égalité, de la **part des frais de personnel** (−1,5) et de la **conversion** (+1,5) : des valeurs aussi extrêmes sont suspectes avant d'être spectaculaires (8.2.5).
 
 Pour chaque indicateur, on lit trois choses : **où** se situe la boutique (en dessous du premier quartile, dans l'intervalle, au-dessus du troisième), **de combien** (l'**écart standardisé** : l'écart à la médiane divisé par un écart-type robuste, estimé par l'écart interquartile divisé par 1,349 ; un écart de 1 signifie « un écart-type au-dessus de la médiane ») et **dans quel sens** c'est bon ou mauvais. Le sens est essentiel : un taux de retour **plus bas** que la médiane est favorable, une conversion **plus basse** est défavorable, et la part du site dans le chiffre d'affaires est une affaire de **stratégie**, ni bonne ni mauvaise.
 
-L'indicateur manquant est le **désabonnement e-mail** : on n'a pas de données d'envoi, et c'est un bon exemple d'une comparaison **impossible** faute de mesure. On ne l'invente pas.
+L'indicateur manquant est le **désabonnement e-mail** : on n'a aucune donnée sur les désabonnements, et c'est un bon exemple d'une comparaison **impossible** faute de mesure. On ne l'invente pas.
 
 ### 8.2.4 Lire un positionnement
 
@@ -100,7 +100,7 @@ O.figure_positionnement("ch08-positionnement.png", pos)
 figure : ch08-positionnement.png
 ```
 
-![Positionnement de la boutique par rapport au secteur : pour chaque indicateur, la bande bleue est l'intervalle interquartile du secteur (du premier au troisième quartile), le trait gris est la médiane et le point est la valeur de la boutique, vert si favorable, rouge si défavorable, orange si neutre, bleu si proche de la médiane. Les valeurs extrêmes (coût d'acquisition, livraisons à l'heure) sont ramenées au bord de la figure : leur écart réel est donné dans le tableau.](figures/ch08-positionnement.png)
+![Positionnement de la boutique par rapport au secteur : pour chaque indicateur, la bande bleue est l'intervalle interquartile du secteur (du premier au troisième quartile), le trait gris est la médiane et le point est la valeur de la boutique, vert si favorable, rouge si défavorable, orange si neutre, bleu si proche de la médiane. Le coût d'acquisition, bien trop grand pour l'échelle, est ramené au bord de la figure : son écart réel est donné dans le tableau.](figures/ch08-positionnement.png)
 
 ### 8.2.5 La comparabilité : trois « écarts » qui sont des écarts de définition
 
@@ -133,8 +133,8 @@ D'autres vérifications sont systématiques : la **période** (douze mois glissa
 Un écart avec le secteur est une **question**, pas un verdict. Trois filtres, dans l'ordre.
 
 1. **Est-il comparable ?** Si la définition diffère, on corrige la définition avant de s'inquiéter.
-2. **Est-il matériel et de bon sens ?** Un écart défavorable d'une fraction d'écart-type sur un indicateur secondaire ne mérite pas une action. Un écart défavorable de plus d'un écart-type sur un indicateur central, si.
-3. **Peut-on agir dessus ?** On compare ensuite avec le chapitre 7 : décomposer, formuler des hypothèses, tester.
+2. **Est-il important, et dans quel sens ?** Un écart défavorable d'une fraction d'écart-type sur un indicateur secondaire ne mérite pas une action. Un écart défavorable de plus d'un écart-type sur un indicateur central, si.
+3. **Peut-on agir dessus ?** On passe alors aux outils du chapitre 7 : décomposer, formuler des hypothèses, tester.
 
 ```python
 priorite = pos[(pos["verdict"] == "défavorable")].assign(importance=lambda d: d["ecart_std"].abs()).sort_values("importance", ascending=False)
@@ -148,7 +148,7 @@ Coût d'acquisition d'un client       8.21 au-dessus du 3e quartile
       Taux de rupture de stock       0.91 au-dessus du 3e quartile
 ```
 
-**Lecture.** Les trois écarts défavorables sont le coût d'acquisition (8,21 écarts-types), les livraisons à l'heure (−2,50) et le taux de rupture de stock (0,91). Les deux premiers sont ceux dont la définition est suspecte (8.2.5) ; le troisième, **7,4 %** de jours-produits en rupture contre une médiane de 4,0 % et un troisième quartile à 7,0 %, est le moins suspect, et il rejoint le constat du chapitre 7 (ruptures concentrées en novembre et en décembre). C'est le candidat naturel à une analyse approfondie.
+**Lecture.** Les trois écarts défavorables sont le coût d'acquisition (8,21 écarts-types), les livraisons à l'heure (−2,50) et le taux de rupture de stock (0,91). Les deux premiers sont ceux dont la définition est suspecte (8.2.5) ; le troisième, **7,4 %** de jours-produits en rupture contre une médiane de 4,0 % et un troisième quartile à 7,0 %, est le moins suspect (même s'il n'est mesuré que sur les vingt produits dont on suit le stock), et il rejoint le constat du chapitre 7 (ruptures concentrées en novembre et en décembre). C'est le candidat naturel à une analyse approfondie.
 
 Cette liste ordonne les écarts **défavorables**, mais elle ne tient pas compte de la comparabilité : à vous d'écarter ceux qui relèvent d'une définition différente (8.2.5) avant de les transformer en plan d'action.
 
@@ -175,11 +175,19 @@ print(evo[["indicateur", "valeur 2024", "valeur 2025", "évolution", "sens du ch
             Rotation du stock (par an)          4.3          4.2       -1.9        défavorable
                   Livraisons à l'heure         73.6         73.5       -0.1        défavorable
         Coût d'acquisition d'un client         90.1        115.4       28.1        défavorable
-              Clients actifs à 12 mois         58.0         64.6       11.4          favorable
+              Clients actifs à 12 mois         64.8         64.6       -0.4        défavorable
 Part des frais de personnel dans le CA         13.1         12.8       -2.4          favorable
 ```
 
-**Lecture.** La marge progresse de 36,2 % à 38,0 % (+4,9 %) et le panier de 98,9 \$ à 102,3 \$ (+3,5 %) ; la part du Site gagne plus de quatre points. Mais le taux de retour **se dégrade** (de 5,8 % à 6,3 %), le **coût d'acquisition** augmente de 28 % (de 90 \$ à 115 \$) et les livraisons à l'heure **stagnent** (73,6 % puis 73,5 %). Contrairement à l'écart avec le secteur, cette hausse du coût d'acquisition est une comparaison de **même définition** : c'est un signal à prendre au sérieux, bien plus que l'écart de niveau avec une médiane de secteur.
+**Lecture.** Le taux de marge progresse de 36,2 % à 38,0 % (+1,8 point, soit +4,9 % en valeur relative) et le panier de 98,9 \$ à 102,3 \$ (+3,5 %) ; la part du Site gagne plus de quatre points. Mais le taux de retour **se dégrade** (de 5,8 % à 6,3 %, et plus de la moitié de cette hausse vient du poids croissant du Site, où l'on retourne davantage), le **coût d'acquisition** augmente de 28 % (de 90 \$ à 115 \$) et les livraisons à l'heure **stagnent** (73,6 % puis 73,5 %). Le tableau qualifie de « défavorable » la moindre baisse : des évolutions de −0,1 % ou de −0,4 % ne sont que du bruit. Contrairement à l'écart avec le secteur, cette hausse du coût d'acquisition est une comparaison de **même définition** : c'est un signal à prendre au sérieux, bien plus que l'écart de niveau avec une médiane de secteur.
+
+```python hide
+rt = lg.groupby(["annee", "canal"])["retournee"].agg(["mean", "size"]).unstack()
+poids = rt["size"].div(rt["size"].sum(axis=1), axis=0)
+taux_an = (poids * rt["mean"]).sum(axis=1)
+effet_mix = (poids.loc[2025] * rt["mean"].loc[2024]).sum() - taux_an[2024]
+assert 0.5 < effet_mix / (taux_an[2025] - taux_an[2024]) < 0.7
+```
 
 Un indicateur qui se **dégrade** alors qu'il est « bon » par rapport au secteur appelle une vigilance ; un indicateur « mauvais » mais qui **s'améliore** appelle un suivi plutôt qu'un plan d'urgence. La position (le secteur) et la trajectoire (soi-même) se lisent **ensemble**.
 

@@ -78,13 +78,13 @@ On connaît aussi le moyen mnémotechnique **SMART** (spécifique, mesurable, at
 
 Deux précisions de vocabulaire servent tout le temps.
 
-**Taux ou volume ?** Un **volume** (le nombre de commandes) augmente avec la taille de l'entreprise, la saison, la publicité ; un **taux** (la part de commandes qui se concluent, le taux de retour) la **normalise**. Pour piloter la qualité, on préfère un taux ; pour piloter la taille, un volume. Dans les deux cas, on regarde toujours **le dénominateur** : un taux qui monte parce que le dénominateur s'effondre ne signale pas une amélioration.
+**Taux ou volume ?** Un **volume** (le nombre de commandes) augmente avec la taille de l'entreprise, la saison, la publicité ; un **taux** (la part de sessions qui aboutissent à une commande, le taux de retour) la **normalise**. Pour piloter la qualité, on préfère un taux ; pour piloter la taille, un volume. Dans les deux cas, on regarde toujours **le dénominateur** : un taux qui monte parce que le dénominateur s'effondre ne signale pas une amélioration.
 
 **Valeur absolue ou relative ?** Une hausse de 5 % du chiffre d'affaires n'a pas le même sens si le secteur croît de 10 % ou recule de 3 %. D'où la nécessité de références (section 6.3).
 
 ### 6.1.4 Calculer les indicateurs de la boutique, une seule fois
 
-Passons aux données. La règle d'or de la mise en place d'un tableau de bord : **chaque indicateur est calculé par une seule fonction**, que tout le monde utilise. Sinon, le même nom recouvre deux formules et les chiffres divergent. Notre fonction `kpis` renvoie, pour une année, les indicateurs de la boutique (elle est écrite dans `build/outils_ch06.py` ; son code se lit en un coup d'œil, et les formules sont celles de la fiche de 6.1.2). Voici d'abord le « cœur » : les six indicateurs disponibles pour 2024 et 2025.
+Passons aux données. La règle d'or de la mise en place d'un tableau de bord : **chaque indicateur est calculé par une seule fonction**, que tout le monde utilise. Sinon, le même nom recouvre deux formules et les chiffres divergent. Notre fonction `kpis` renvoie, pour une année, les indicateurs de la boutique (elle est écrite dans `build/outils_ch06.py` ; son code se lit en un coup d'œil, et chaque formule suit une fiche comme celle de 6.1.2). Voici d'abord le « cœur » : les six indicateurs disponibles pour 2024 et 2025.
 
 ```python
 coeur = ["CA TTC ($)", "Commandes", "Panier moyen ($)", "Taux de marge brute (HT, %)", "Taux de retour (lignes, %)", "Part du site dans le CA (%)"]
@@ -101,7 +101,7 @@ Taux de retour (lignes, %)         5.83        6.29
 Part du site dans le CA (%)       42.25       46.63
 ```
 
-Le chiffre d'affaires progresse de 11,4 % ; les commandes, de 7,6 % ; le panier moyen, de 3,5 % ; la marge gagne 1,8 point. Le **taux de retour**, lui, monte de 0,5 point : la croissance n'est pas gratuite. Six autres indicateurs ne sont calculables que pour 2025 (les sessions du site et les stocks ne remontent pas plus loin).
+Le chiffre d'affaires progresse de 11,4 % ; les commandes, de 7,6 % ; le panier moyen, de 3,5 % ; la marge gagne 1,8 point. Le **taux de retour**, lui, monte de 0,5 point : la croissance n'est pas gratuite. Plus de la moitié de cette hausse (0,3 point) vient simplement du poids croissant du site, où l'on retourne davantage. Sept autres indicateurs ne sont calculés que pour 2025 : pour la conversion et les ruptures, les données ne remontent pas plus loin ; pour les autres, c'est un choix de place.
 
 ```python
 autres = [c for c in k25 if c not in coeur]
@@ -118,7 +118,7 @@ Frais de personnel / CA HT (%)        12.78
 Rotation du stock (par an)             4.23
 ```
 
-Un chiffre isolé ne dit encore rien : **73 % de livraisons à l'heure**, est-ce bon ? Cela dépend de la référence (section 6.3). Notez aussi que chaque ligne cache une définition : les « clients actifs sur 12 mois » sont les clients ayant au moins une commande en 2025, rapportés aux 6 000 clients de la base ; le « coût d'acquisition » rapporte les dépenses de marketing de 2025 au nombre de clients dont la **première commande** date de 2025. Avec une autre définition (par exemple le nombre de clients inscrits dans l'année), le chiffre changerait. **Un indicateur n'existe qu'avec sa fiche.**
+Un chiffre isolé ne dit encore rien : **73 % de livraisons à l'heure**, est-ce bon ? Cela dépend de la référence (section 6.3). Notez aussi que chaque ligne cache une définition : les « clients actifs sur 12 mois » sont les clients ayant au moins une commande en 2025, rapportés aux 6 000 clients de la base ; le « coût d'acquisition » rapporte les dépenses de marketing de 2025 au nombre de clients dont la **première commande** (dans nos fichiers, qui débutent en 2023) date de 2025. Avec une autre définition (par exemple le nombre de clients inscrits dans l'année), le chiffre changerait. **Un indicateur n'existe qu'avec sa fiche.**
 
 > 🧪 **Remarque.** Plusieurs de ces chiffres sont des **ratios de deux sommes** (la marge sur le chiffre d'affaires, les retours sur les lignes). On les calcule toujours par `somme(numérateur) ÷ somme(dénominateur)` sur la période entière, jamais en moyennant des taux déjà calculés : c'est le premier piège de la section suivante.
 
@@ -128,7 +128,7 @@ Ces pièges sont **silencieux** : le chiffre est faux, mais il a l'air raisonnab
 
 #### La moyenne des moyennes
 
-Un taux global n'est pas la moyenne des taux de ses morceaux, sauf si les morceaux ont la même taille. Un exemple à la main : deux canaux. Le premier a 100 commandes et 10 % de retours ; le second, 900 commandes et 2 % de retours. La moyenne des deux taux vaut $(10+2)/2=6\ \%$ ; le taux global vaut $(100\times0{,}10+900\times0{,}02)/1\,000=2{,}8\ \%$. Plus de deux fois moins. Il faut **pondérer** par le dénominateur, c'est-à-dire repartir des sommes. Sur nos données, les trois canaux ont des taux de retour de 3,3 %, 6,9 % et 8,8 % pour des effectifs très différents ; leur moyenne simple (6,36 %) s'écarte du taux global (6,29 %).
+Un taux global n'est pas la moyenne des taux de ses morceaux, sauf si les morceaux ont la même taille. Un exemple à la main : deux canaux. Le premier a 100 commandes et 10 % de retours ; le second, 900 commandes et 2 % de retours. La moyenne des deux taux vaut $(10+2)/2=6\ \%$ ; le taux global vaut $(100\times0{,}10+900\times0{,}02)/1\,000=2{,}8\ \%$. Plus de deux fois moins. Il faut **pondérer** par le dénominateur, c'est-à-dire repartir des sommes. Sur nos données, les trois canaux ont des taux de retour de 3,3 %, 6,9 % et 8,8 % pour des effectifs très différents ; leur moyenne simple (6,36 %) s'écarte un peu du taux global (6,29 %).
 
 ```python hide
 x25 = d["x"][d["x"]["annee"] == 2025]
@@ -136,6 +136,8 @@ rc = x25.groupby("canal")["retourne"].agg(["mean", "size"])
 assert round((10 + 2) / 2, 1) == 6.0 and round((100 * 0.10 + 900 * 0.02) / 1000 * 100, 1) == 2.8
 assert round(rc["mean"].mean() * 100, 2) == 6.36 and round(x25["retourne"].mean() * 100, 2) == 6.29
 assert [round(v * 100, 1) for v in rc["mean"]] == [3.3, 6.9, 8.8]
+x24_ = d["x"][d["x"]["annee"] == 2024]     # effet du poids des canaux sur le taux de retour : taux de 2024, poids de 2025
+assert round(((x24_.groupby("canal")["retourne"].mean() * x25["canal"].value_counts(normalize=True)).sum() - x24_["retourne"].mean()) * 100, 1) == 0.3
 ```
 
 #### Un mot, trois formules
@@ -172,7 +174,7 @@ assert int(((r["date_retour"] >= "2026-01-01") & (r["date_commande"] >= "2025-01
 
 #### Les petits effectifs
 
-Un taux calculé sur peu d'observations est **instable** : une seule ligne déplace le chiffre. À la main, pour un taux de livraisons à l'heure de 78 %, l'incertitude d'une semaine vaut $\sqrt{0{,}78\times0{,}22/n}$ : environ 5,9 points pour 50 commandes, 3,6 points pour 134 et 1,9 point pour 500. Un tableau de bord par **point de livraison** ou par **produit** (quelques dizaines de commandes par semaine) fait donc osciller des taux qui ne signifient rien. La parade est de **regrouper** (par mois, par famille de produits) ou d'afficher l'**effectif** à côté du taux ; nous en ferons une règle au moment des seuils (6.3.5).
+Un taux calculé sur peu d'observations est **instable** : une seule ligne déplace le chiffre. À la main, pour un taux de livraisons à l'heure de 78 %, l'incertitude d'une semaine (l'écart-type dû au seul hasard) vaut $\sqrt{0{,}78\times0{,}22/n}$ : environ 5,9 points pour 50 commandes, 3,6 points pour 134 et 1,9 point pour 500. Un tableau de bord par **point de livraison** ou par **produit** (quelques dizaines de commandes par semaine) fait donc osciller des taux qui ne signifient rien. La parade est de **regrouper** (par mois, par famille de produits) ou d'afficher l'**effectif** à côté du taux ; nous en ferons une règle au moment des seuils (6.3.5).
 
 ```python hide
 for n_, att in [(50, 5.9), (134, 3.6), (500, 1.9)]:
@@ -206,7 +208,7 @@ jours de promotion            35.4              836.4
 
 Les jours de promotion, il y a **8 % de commandes en plus** mais **21 % de marge en moins** : le taux de marge tombe de 37,9 % à 30,4 %. Si l'on récompense le nombre de commandes, on choisit la promotion ; l'entreprise s'appauvrit. (Ces jours ne sont pas ordinaires : ils tombent en janvier, en juin et juillet, en novembre. La comparaison est descriptive ; mesurer l'effet *causal* d'une promotion demande les méthodes du chapitre 2.)
 
-**Le panier moyen et un seuil minimal.** Pour « faire monter le panier moyen », on peut supprimer les petites commandes (livraison minimale à 40 \$, par exemple) : l'indicateur monte, mécaniquement.
+**Le panier moyen et un seuil minimal.** Pour « faire monter le panier moyen », on peut refuser les petites commandes (commande minimale à 40 \$, par exemple) : l'indicateur monte, mécaniquement.
 
 ```python
 op = x25.groupby("id_commande")["montant"].sum()
@@ -218,7 +220,7 @@ print("commandes sous 40 $ :", round((op < 40).mean() * 100, 1), "% | panier moy
 commandes sous 40 $ : 22.3 % | panier moyen : 102.33 -> 125.02 | CA : -5.1 %
 ```
 
-Le panier moyen **bondit de 22 %**, le chiffre d'affaires **recule de 5 %** : on a gagné l'indicateur et perdu de l'argent.
+Le panier moyen **bondit de 22 %**, le chiffre d'affaires **recule de 5 %** : on a gagné l'indicateur et perdu des ventes. (Le calcul suppose que toutes les petites commandes disparaissent ; en réalité, certains clients complètent leur panier, et la perte serait moindre.)
 
 **La conversion et un trafic de mauvaise qualité.** La conversion mesure la part de sessions qui aboutissent à une commande. Si l'on achète beaucoup de trafic « réseaux » (2,2 % de conversion), les commandes augmentent mais la conversion baisse ; si l'on évalue l'équipe sur la conversion, elle n'achètera plus ce trafic, même rentable. Simulons 20 000 sessions « réseaux » de plus, converties comme les sessions actuelles de ce canal.
 
@@ -234,7 +236,7 @@ conversion : 4.78 % -> 4.43 % | commandes : 6078 -> 6510
 
 La conversion **baisse de 7 %** alors que les commandes **augmentent de 7 %**. Aucun de ces deux chiffres, seul, ne dit s'il fallait acheter ce trafic : il faut le **coût par commande** et la marge (chapitre 10).
 
-![Trois indicateurs qui deviennent des objectifs : à chaque fois, le chiffre ciblé (en bleu) s'améliore alors que ce qu'il devait représenter (en orange) se dégrade. Indices, 100 = situation de référence.](figures/ch06-goodhart.png)
+![Trois indicateurs qui deviennent des objectifs : à chaque fois, un chiffre (en bleu) s'améliore pendant qu'un autre (en orange) se dégrade ; n'en regarder qu'un trompe. Indices, 100 = situation de référence.](figures/ch06-goodhart.png)
 
 ```python hide
 O.fig_goodhart(d)

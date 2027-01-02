@@ -4,7 +4,7 @@ La tornade fait varier **un paramètre à la fois** et ne dit pas **jusqu'où le
 
 ### 13.2.1 De la tornade à la distribution
 
-Le principe tient en quatre étapes : (1) choisir pour chaque paramètre incertain une **loi** (moyenne et dispersion) ; (2) tirer, par exemple, 10 000 jeux de paramètres ; (3) calculer le résultat de chaque jeu avec **le même modèle** qu'en section 13.1 ; (4) lire la distribution (médiane, intervalle, probabilité de perte). Le modèle ne change pas : seule la façon de le nourrir change. On ne simule plus l'année de 2025 reconduite à l'identique, mais **l'année prochaine**, avec ses incertitudes : les prix indexés de 3 %, les coûts qui montent, un trafic qui progresse un peu.
+Le principe tient en quatre étapes : (1) choisir pour chaque paramètre incertain une **loi** (moyenne et dispersion) ; (2) tirer, par exemple, 10 000 jeux de paramètres ; (3) calculer le résultat de chaque jeu avec **le même modèle** qu'en section 13.1 ; (4) lire la distribution (médiane, intervalle, probabilité de perte). Le modèle ne change pas : seule la façon de le nourrir change. On ne simule plus l'année de 2025 reconduite à l'identique, mais **l'année prochaine**, avec ses incertitudes : les prix indexés de 3 % (relevés au rythme des coûts attendus), les coûts qui montent, un trafic qui progresse un peu.
 
 ### 13.2.2 Les lois des paramètres : d'où viennent-elles ?
 
@@ -31,16 +31,16 @@ panier du site     : variation relative d'un mois à l'autre 7,2 %, de la moyenn
 taux de retour     : écart-type d'un mois 0,38 point, de la moyenne annuelle 0,11 point
 ```
 
-Trois paramètres reposent sur des **données** : la conversion, le panier et les retours se mesurent mois par mois en 2025. L'écart-type d'un **mois** surestime l'incertitude d'une **année** (les écarts se compensent) ; une moyenne de 12 mois indépendants varie de l'écart-type mensuel divisé par $\sqrt{12}$. Pour la conversion, on trouve ainsi une incertitude annuelle de **4,4 %** ; pour le panier, **2,1 %**. Pour les retours, nous gardons volontairement l'écart-type **d'un mois** (0,38 point, arrondi à 0,4) plutôt que celui d'une moyenne annuelle (0,11 point), parce que le niveau de retours peut changer d'une année à l'autre d'une façon durable (un nouveau transporteur, une nouvelle gamme) : c'est un choix de **prudence**, déclaré.
+Trois paramètres reposent sur des **données** : la conversion, le panier (il sert ici d'approximation au nombre d'articles par commande) et les retours se mesurent mois par mois en 2025. L'écart-type d'un **mois** surestime l'incertitude d'une **année** (les écarts se compensent) ; une moyenne de 12 mois indépendants varie de l'écart-type mensuel divisé par $\sqrt{12}$. Pour la conversion, on trouve ainsi une incertitude annuelle de **4,4 %** ; pour le panier, **2,1 %**. Ces deux valeurs supposent que le niveau de l'année prochaine sera celui de 2025, aux variations mensuelles près : un changement durable s'y ajouterait. Pour les retours, nous gardons volontairement l'écart-type **d'un mois** (0,38 point, arrondi à 0,4) plutôt que celui d'une moyenne annuelle (0,11 point), parce que le niveau de retours peut changer d'une année à l'autre d'une façon durable (un nouveau transporteur, une nouvelle gamme) : c'est un choix de **prudence**, déclaré.
 
-Les six autres lois sont des **hypothèses**, et il faut le dire :
+Les six autres lois sont des **hypothèses**, et il faut le dire. Voici les neuf :
 
 | Paramètre | Moyenne | Écart-type | Justification |
-|---|---|---|---|
+|----------------|------|---------|--------------------------------|
 | Trafic du site | +4 % | 6 % | hypothèse : croissance des commandes des trois dernières années (+5 à +8 % par an) ; l'écart-type est un choix |
 | Conversion | 0 % | 4,4 % | **données** : variabilité mensuelle de 2025 ramenée à l'année |
 | Articles par commande (panier) | +1 % | 2,1 % | **données** (même méthode) ; moyenne : hypothèse |
-| Fréquentation de la boutique | +2 % | 4 % | hypothèse (la fréquentation mensuelle varie de 25 %, mais surtout par saison) |
+| Fréquentation de la boutique | +2 % | 4 % | hypothèse, plutôt optimiste : les commandes en boutique ont reculé de 3,1 % en 2025 (la fréquentation mensuelle varie de 25 %, mais surtout par saison) |
 | Coût d'achat des produits | +2 % | 3 % | hypothèse : annonces des fournisseurs |
 | Coût d'une session payante | +5 % | 10 % | hypothèse : hausse de la publicité en ligne |
 | Taux de retour (points) | 0 | 0,4 | **données** (mois), prudence |
@@ -65,6 +65,7 @@ res = O.resultat_rapide(b, tir, prix=0.03)                                      
 ```python hide
 q = np.quantile(res, [0.1, 0.5, 0.9])
 fig, ax = plt.subplots(figsize=(6.8, 3.6))
+ax.set_axisbelow(True)
 ax.hist(res / 1000, bins=60, color=BLEU, alpha=0.85, edgecolor="white", linewidth=0.3)
 ax.set_ylim(0, ax.get_ylim()[1] * 1.28)
 haut = ax.get_ylim()[1]
@@ -101,17 +102,18 @@ probabilité de perte          :     22,6 %
 écart-type                    :    23 926 $
 ```
 
-Le résultat **médian** est de **17 834 \$**, mais l'**intervalle à 80 %** va de **−11 755 \$ à 49 067 \$** : une fourchette de 60 000 \$, plus de trois fois la médiane. La probabilité de terminer l'année **en perte** est de **22,6 %**, un risque sur quatre environ. Ces trois chiffres (médiane, intervalle, probabilité de perte) disent beaucoup plus que le résultat « central » de 17 979 \$ qu'aurait donné un calcul unique avec les valeurs moyennes : ils montrent que la boutique est **à la merci de ses coûts**.
+Le résultat **médian** est de **17 834 \$**, mais l'**intervalle à 80 %** va de **−11 755 \$ à 49 067 \$** : une fourchette de 60 000 \$, plus de trois fois la médiane. Dans le modèle, la probabilité de terminer l'année **en perte** est de **22,6 %** (la part des tirages sous zéro) : un peu plus d'une chance sur cinq. Ces trois chiffres (médiane, intervalle, probabilité de perte) disent beaucoup plus que le résultat « central » de 17 979 \$ qu'aurait donné un calcul unique avec les valeurs moyennes : ils montrent que le résultat de l'année prochaine est **fragile**. La section 13.2.6 dira d'où vient cette fragilité : avant tout, du coût d'achat.
 
 > 💡 **Intuition.** La médiane de la simulation (17 834 \$) est très proche du calcul « central » (17 979 \$) parce que le modèle est presque linéaire autour de ce point. Quand le modèle est fortement non linéaire (seuils, stocks, effets de saturation), les deux divergent : c'est l'un des cas où la simulation apprend vraiment quelque chose que le calcul central ne dit pas.
 
 ### 13.2.4 Combien de simulations ?
 
-Chaque simulation est un tirage au hasard : refaire le calcul avec **une autre graine** donne des chiffres légèrement différents. Combien de tirages faut-il pour que l'incertitude **de la simulation elle-même** devienne négligeable ? On le mesure : on répète le calcul avec 20 graines différentes pour 100, 1 000 et 10 000 tirages et l'on regarde l'étendue des centiles obtenus.
+Chaque simulation est un tirage au hasard : refaire le calcul avec **une autre graine** donne des chiffres légèrement différents. Combien de tirages faut-il pour que l'incertitude **de la simulation elle-même** devienne négligeable ? On le mesure : on répète le calcul avec 20 graines différentes pour cinq effectifs, de 100 à 10 000 tirages, et l'on regarde l'étendue (le plus grand moins le plus petit) des centiles obtenus.
 
 ```python hide
 effectifs = [100, 300, 1000, 3000, 10000]
 fig, ax = plt.subplots(figsize=(6.4, 3.4))
+ax.set_axisbelow(True)
 etendues = {}
 for n in effectifs:
     qs = np.array([np.quantile(O.resultat_rapide(b, O.tirages(n, seed=s, params=P), prix=0.03), [0.1, 0.5, 0.9]) for s in range(20)])
@@ -146,27 +148,29 @@ print(t.to_string(index=False))
    10000                       1205                        1850                        1362
 ```
 
-Avec **100 tirages**, la médiane d'une graine à l'autre varie de plus de 7 000 \$ : inutilisable pour une décision. Avec **10 000 tirages**, l'étendue de la médiane est inférieure à 1 300 \$ (et celle des centiles extrêmes à 1 900 \$) : négligeable devant l'intervalle à 80 % (60 000 \$). Pour des centiles extrêmes (le 1 % le plus mauvais), il en faut bien plus. Deux règles pratiques : **fixez la graine** (pour que le rapport soit reproductible) et **vérifiez la stabilité** en refaisant le calcul avec une autre graine ; si les chiffres de la décision changent, augmentez le nombre de tirages.
+Avec **100 tirages**, la médiane d'une graine à l'autre varie de plus de 7 000 \$ : inutilisable pour une décision. Avec **10 000 tirages**, l'étendue de la médiane est inférieure à 1 300 \$ (et celle des 10e et 90e centiles à 1 900 \$) : négligeable devant la largeur de l'intervalle à 80 % (60 000 \$). Pour des centiles extrêmes (le 1 % le plus mauvais), il en faut bien plus. Deux règles pratiques : **fixez la graine** (pour que le rapport soit reproductible) et **vérifiez la stabilité** en refaisant le calcul avec une autre graine ; si les chiffres de la décision changent, augmentez le nombre de tirages.
+
+> ⚠️ **Piège.** Plus de tirages ne rend pas l'avenir plus certain. Avec un million de tirages, l'intervalle à 80 % serait toujours large d'environ 60 000 \$ : seules ses bornes seraient connues plus précisément. Le nombre de tirages réduit l'erreur **du calcul** ; seule une meilleure information sur les paramètres (un contrat fournisseur signé, par exemple) resserre l'intervalle.
 
 ### 13.2.5 Quand les paramètres bougent ensemble
 
-Un tirage où chaque paramètre varie **indépendamment** est confortable, mais faux quand les paramètres sont liés. Un exemple naturel : quand on augmente le trafic en achetant des visites, les visiteurs supplémentaires sont moins qualifiés et la **conversion baisse**. Les deux paramètres sont **corrélés négativement**. Quel est l'effet sur le risque ? La copule la plus simple (gaussienne) permet de tester une corrélation $\rho$ entre trafic et conversion sans changer leurs lois individuelles.
+Un tirage où chaque paramètre varie **indépendamment** est confortable, mais faux quand les paramètres sont liés. Un exemple naturel : quand on augmente le trafic en achetant des visites, les visiteurs supplémentaires sont moins qualifiés et la **conversion baisse**. Les deux paramètres sont **corrélés négativement**. Quel est l'effet sur le risque ? La copule la plus simple (gaussienne : on corrèle les deux tirages normaux) permet de tester une corrélation $\rho$ entre trafic et conversion sans changer leurs lois individuelles.
 
 ```python hide-code
 rows = []
 for rho in (-0.5, 0.0, 0.5):
     r = O.resultat_rapide(b, O.tirages(10000, seed=1, rho=rho, params=P), prix=0.03)
     rows.append((rho, r.std(), np.quantile(r, 0.1), np.quantile(r, 0.9), (r < 0).mean() * 100))
-t = pd.DataFrame(rows, columns=["Corrélation trafic–conversion", "Écart-type ($)", "10e centile ($)", "90e centile ($)", "Probabilité de perte (%)"])
-t["Écart-type ($)"] = t["Écart-type ($)"].round(0).astype(int); t["10e centile ($)"] = t["10e centile ($)"].round(0).astype(int); t["90e centile ($)"] = t["90e centile ($)"].round(0).astype(int); t["Probabilité de perte (%)"] = t["Probabilité de perte (%)"].round(1)
+t = pd.DataFrame(rows, columns=["Corrélation", "Écart-type ($)", "10e centile ($)", "90e centile ($)", "P(perte) (%)"])
+t["Écart-type ($)"] = t["Écart-type ($)"].round(0).astype(int); t["10e centile ($)"] = t["10e centile ($)"].round(0).astype(int); t["90e centile ($)"] = t["90e centile ($)"].round(0).astype(int); t["P(perte) (%)"] = t["P(perte) (%)"].round(1)
 print(t.to_string(index=False))
 ```
 <!--sortie-->
 ```text
- Corrélation trafic–conversion  Écart-type ($)  10e centile ($)  90e centile ($)  Probabilité de perte (%)
-                          -0.5           23018           -10987            47665                      22.1
-                           0.0           23926           -11755            49067                      22.6
-                           0.5           24816           -12644            50491                      23.1
+ Corrélation  Écart-type ($)  10e centile ($)  90e centile ($)  P(perte) (%)
+        -0.5           23018           -10987            47665          22.1
+         0.0           23926           -11755            49067          22.6
+         0.5           24816           -12644            50491          23.1
 ```
 
 L'effet existe mais reste **modeste** : l'écart-type du résultat passe de **23 018 \$** (corrélation −0,5) à **23 926 \$** (indépendance) puis **24 816 \$** (corrélation +0,5), soit environ 4 % de plus à chaque étape. La raison est simple : ici le résultat est dominé par le **coût d'achat**, qui n'est pas lié au trafic. Retenez néanmoins le sens de l'effet : une **corrélation négative** entre deux paramètres qui jouent dans le même sens **réduit** le risque (l'un compense l'autre), une corrélation positive l'**aggrave**. Ignorer la dépendance fait donc sous-estimer le risque quand elle est positive.
@@ -175,13 +179,24 @@ L'effet existe mais reste **modeste** : l'écart-type du résultat passe de **23
 
 La simulation donne l'impression d'une précision que l'on n'a pas. Trois précautions.
 
-> ⚠️ **Précaution 1 : le modèle n'est pas la boutique.** La distribution est celle des résultats **du modèle**, sous les hypothèses du modèle. Elle ne contient pas ce que le modèle ignore : une panne du site, une grève, un concurrent qui s'installe, un hiver doux. Un intervalle à 80 % de la simulation n'est pas un intervalle à 80 % du monde réel ; c'est un **minimum** d'incertitude.
+> ⚠️ **Précaution 1 : le modèle n'est pas la boutique.** La distribution est celle des résultats **du modèle**, sous les hypothèses du modèle. Elle ne contient pas ce que le modèle ignore : une panne du site, une grève, un concurrent qui s'installe, un hiver doux. Un intervalle à 80 % de la simulation ne promet pas que le vrai résultat a 8 chances sur 10 d'y tomber ; prenez-le comme un **minimum** d'incertitude.
 
-> ⚠️ **Précaution 2 : on ne décide pas sur une probabilité de 22,6 %.** On décide en sachant que la probabilité dépend d'hypothèses dont la moitié sont des estimations d'analyste. Changer l'écart-type du coût d'achat de 3 % à 5 % change la probabilité de perte ; refaites le calcul et dites la fourchette.
+```python hide
+for sd in (0.01, 0.05):
+    r = O.resultat_rapide(b, O.tirages(10000, seed=1, params={**P, "cout_achat": (0.02, sd)}), prix=0.03)
+    print("NUM proba_perte_sd", sd, round((r < 0).mean() * 100, 1))
+```
+<!--sortie-->
+```text
+NUM proba_perte_sd 0.01 11.6
+NUM proba_perte_sd 0.05 30.6
+```
+
+> ⚠️ **Précaution 2 : on ne décide pas sur une probabilité de 22,6 %.** On décide en sachant que la probabilité dépend d'hypothèses dont les deux tiers sont des estimations d'analyste. Avec un écart-type de 5 % au lieu de 3 % pour le coût d'achat, la probabilité de perte monte à 30,6 % ; avec 1 %, elle tombe à 11,6 %. Refaites le calcul et dites la fourchette.
 
 > ⚠️ **Précaution 3 : ne pas oublier les leviers.** Une simulation des seules incertitudes ne montre pas ce que la gérante **peut faire** (le prix, la publicité) : c'est l'objet de la section 13.3.
 
-Comment la simulation se compare-t-elle à la tornade ? On peut mesurer **quelle part de la variance du résultat** vient de chaque paramètre, en régressant le résultat (centré, réduit) sur les paramètres tirés (centrés, réduits) : le carré de chaque coefficient est sa part.
+Comment la simulation se compare-t-elle à la tornade ? On peut mesurer **quelle part de la variance du résultat** vient de chaque paramètre, en régressant le résultat (centré, réduit) sur les paramètres tirés (centrés, réduits) : comme ils sont tirés indépendamment, le carré de chaque coefficient est sa part.
 
 ```python hide-code
 noms = list(P)
@@ -203,8 +218,8 @@ Coût d'une session payante                 0.5
 Coût de livraison par colis                0.4
 ```
 
-Le **coût d'achat explique les deux tiers de l'incertitude** (66,4 %), loin devant le trafic (9,6 %) et le panier (8,2 %) ; le coût d'une session payante, des colis et des retours pèsent moins de 1 % chacun. La tornade de la section 13.1 (avec des plages tirées des données) donnait déjà la même hiérarchie ; la simulation la **quantifie** et la confirme avec toutes les incertitudes à la fois. Les deux outils se complètent : la tornade est **facile à raconter** (un paramètre, un effet), la simulation est **plus fidèle au risque** (tout varie, parfois ensemble). Le conseil pratique pour la gérante est le même : **renégocier ou sécuriser le coût d'achat** pèse plus que toute autre action.
+Le **coût d'achat explique les deux tiers de l'incertitude** (66,4 %), loin devant le trafic (9,6 %) et le panier (8,2 %) ; les retours, les charges fixes, les sessions payantes et la livraison pèsent moins de 1 % chacun. Le total fait environ 97,5 % : le reste vient surtout de l'élasticité, absente de cette régression, et de ce qui n'est pas linéaire dans le modèle. La tornade de la section 13.1 (avec des plages réalistes) donnait déjà presque la même hiérarchie ; la simulation la **quantifie** et la confirme avec toutes les incertitudes à la fois. Les deux outils se complètent : la tornade est **facile à raconter** (un paramètre, un effet), la simulation est **plus fidèle au risque** (tout varie, parfois ensemble). Le conseil pratique pour la gérante est le même : **sécuriser le coût d'achat** (un contrat, un prix négocié) réduit l'incertitude plus qu'une action sur tout autre paramètre de ce tableau.
 
-> ✅ **À retenir.** (1) Monte-Carlo = tirer les paramètres, recalculer le même modèle, lire la distribution. (2) **Justifiez chaque loi** : données ou hypothèse déclarée. (3) Annoncez **médiane, intervalle et probabilité de perte**, pas une valeur unique. (4) **Fixez la graine et vérifiez la stabilité** : 100 tirages ne suffisent pas, 10 000 oui, ici. (5) La **dépendance** entre paramètres change le risque, dans un sens qui dépend du signe de la corrélation. (6) La distribution est celle du **modèle**, pas du monde : c'est un minimum d'incertitude.
+> ✅ **À retenir.** (1) Monte-Carlo = tirer les paramètres, recalculer le même modèle, lire la distribution. (2) **Justifiez chaque loi** : données ou hypothèse déclarée. (3) Annoncez **médiane, intervalle et probabilité de perte**, pas une valeur unique. (4) **Fixez la graine et vérifiez la stabilité** : 100 tirages ne suffisent pas, 10 000 oui, ici. (5) La **dépendance** entre paramètres change le risque, dans un sens qui dépend du signe de la corrélation. (6) La distribution est celle du **modèle**, pas du monde : c'est un minimum d'incertitude, et plus de tirages ne le réduit pas.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 13 : applications 13.3 et 13.4, exercices 13.5 à 13.7.

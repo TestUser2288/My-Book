@@ -12,7 +12,7 @@ import numpy as np, pandas as pd
 import statsmodels.formula.api as smf
 import outils_ch03 as O
 
-jr = O.charger_jours()                  # un jour par ligne, dépense des 7 derniers jours en k€ (pub_hebdo), pluie 0/1, mois, temps t
+jr = O.charger_jours()                  # un jour par ligne, dépense des 7 derniers jours en k$ (pub_hebdo), pluie 0/1, mois, temps t
 lg = O.charger_lignes()                 # une ligne de commande par ligne, avec canal, catégorie et indicateur de retour
 f = O.FORMULE
 print(len(jr), "jours ;", len(lg), "lignes de commande")
@@ -121,18 +121,18 @@ samedi contre dimanche : 109.9 %
 ```python
 from statsmodels.stats.anova import anova_lm
 jr["weekend"] = jr["jour_semaine"].isin([6, 7]).astype(int)
-f_int = f.replace("promo_active", "promo_active * weekend").replace("C(jour_semaine) + ", "")
+f_int = f + " + promo_active:weekend"                     # les jours de la semaine restent dans le modèle
 m_int = smf.ols(f_int, data=jr).fit()
 print("effet de la promotion en semaine :", round(O.pct(m_int.params["promo_active"]), 1), "%")
 print("écart pour le week-end (coefficient d'interaction) :", round(m_int.params["promo_active:weekend"], 3), "| p-valeur :", round(m_int.pvalues["promo_active:weekend"], 3))
 ```
 <!--sortie-->
 ```text
-effet de la promotion en semaine : 17.4 %
-écart pour le week-end (coefficient d'interaction) : 0.094 | p-valeur : 0.078
+effet de la promotion en semaine : 16.3 %
+écart pour le week-end (coefficient d'interaction) : 0.085 | p-valeur : 0.012
 ```
 
-**À vous.** (1) Pourquoi les valeurs prévues sont-elles identiques malgré le changement de référence ? (2) L'interaction promotion × week-end est-elle significative ? Ajouteriez-vous cette interaction au modèle ? (3) Testez l'interaction promotion × mois d'hiver (janvier et février) : que remarquez-vous sur le nombre de jours concernés ?
+**À vous.** (1) Pourquoi les valeurs prévues sont-elles identiques malgré le changement de référence ? (2) L'interaction promotion × week-end est-elle significative ? Le test d'ensemble du livre (section 3.1.6) donne 0,15 et les données ont été programmées **sans** interaction : que pensez-vous d'un test isolé, choisi après coup ? (3) Testez l'interaction promotion × mois d'hiver (janvier et février) : que remarquez-vous sur le nombre de jours concernés ?
 
 ### Application 3.4 — Diagnostic : résidus, erreurs robustes, colinéarité, points influents (section 3.1.7)
 
@@ -224,13 +224,13 @@ def phrase(nom, libelle, unite):
     return f"{libelle} : {e:+.1f} % de commandes {unite}, intervalle de {lo:+.1f} % à {hi:+.1f} %."
 
 print(phrase("promo_active", "Jour de promotion", "par rapport à un jour comparable sans promotion"))
-print(phrase("pub_hebdo", "1 000 € de publicité hebdomadaire de plus", "toutes choses égales par ailleurs"))
+print(phrase("pub_hebdo", "1 000 $ de publicité hebdomadaire de plus", "toutes choses égales par ailleurs"))
 print(phrase("pluie_jour", "Jour de pluie", "toutes choses égales par ailleurs"))
 ```
 <!--sortie-->
 ```text
 Jour de promotion : +19.2 % de commandes par rapport à un jour comparable sans promotion, intervalle de +13.5 % à +25.1 %.
-1 000 € de publicité hebdomadaire de plus : pas d'effet détecté (+0.1 %, intervalle de -5.1 % à +5.7 %).
+1 000 $ de publicité hebdomadaire de plus : pas d'effet détecté (+0.1 %, intervalle de -5.1 % à +5.7 %).
 Jour de pluie : pas d'effet détecté (-1.7 %, intervalle de -3.8 % à +0.5 %).
 ```
 
@@ -263,26 +263,26 @@ lg["p"] = mlog.predict(lg)
 print("AUC :", round(roc_auc_score(lg["retour"], lg["p"]), 3), "| taux de retour :", round(lg["retour"].mean() * 100, 1), "%")
 cout_retour, cout_action, succes = 18.0, 0.5, 0.4
 b = lg.groupby("canal").agg(lignes=("retour", "size"), retours=("retour", "sum"))
-b["gain net (€)"] = (b["retours"] * succes * cout_retour - b["lignes"] * cout_action).round(0)
+b["gain net ($)"] = (b["retours"] * succes * cout_retour - b["lignes"] * cout_action).round(0)
 print(b)
 ```
 <!--sortie-->
 ```text
 AUC : 0.636 | taux de retour : 6.0 %
-          lignes  retours  gain net (€)
+          lignes  retours  gain net ($)
 canal                                  
 Boutique   39362     1211      -10962.0
 Réseaux     9071      605        -180.0
 Site       35472     3186        5203.0
 ```
 
-**À vous.** (1) Quel est le seuil de probabilité rentable ? Quels canaux dépassent ce seuil ? (2) Si l'action n'évite le retour que dans 25 % des cas, que devient la décision ? (3) Ajoutez le mois de la commande au modèle : la saison joue-t-elle sur les retours ?
+**À vous.** (1) Quel est le seuil de probabilité rentable ? Quels canaux dépassent ce seuil ? (2) Si l'action n'évite le retour que dans 25 % des cas, que devient la décision ? (3) Ajoutez le mois de la commande au modèle (la date est dans `commandes.csv`, à joindre par `id_commande`) : la saison joue-t-elle sur les retours ?
 
 ## Exercices
 
 ### Exercice 3.1 ⭐ — Une pente à la main (section 3.1.1)
 
-Quatre jours : dépense publicitaire $x$ (en centaines d'euros) 1, 2, 3, 4 et commandes $y$ : 20, 26, 29, 37. Calculez la pente et l'ordonnée de la droite des moindres carrés, puis la prévision pour une dépense de 5.
+Quatre jours : dépense publicitaire $x$ (en centaines de dollars) 1, 2, 3, 4 et commandes $y$ : 20, 26, 29, 37. Calculez la pente et l'ordonnée de la droite des moindres carrés, puis la prévision pour une dépense de 5.
 
 ### Exercice 3.2 ⭐ — Un $R^2$ à la main (section 3.1.1)
 
@@ -302,7 +302,7 @@ Un modèle de régression sur les commandes quotidiennes donne : promotion $+0{,
 
 ### Exercice 3.6 ⭐⭐ — Les indicatrices (section 3.1.4)
 
-On régresse les commandes sur le canal d'acquisition d'un client (Boutique, Site, Réseaux) avec la Boutique en référence. (1) Combien d'indicatrices crée-t-on ? (2) Que vaut le coefficient du Site si les moyennes des trois groupes sont 4,0, 5,5 et 3,5 (dans l'ordre Boutique, Site, Réseaux) ? (3) Que devient-il si le Site est la référence ?
+On régresse le nombre de commandes par client sur le canal d'acquisition (Boutique, Site, Réseaux) avec la Boutique en référence. (1) Combien d'indicatrices crée-t-on ? (2) Que vaut le coefficient du Site si les moyennes des trois groupes sont 4,0, 5,5 et 3,5 (dans l'ordre Boutique, Site, Réseaux) ? (3) Que devient-il si le Site est la référence ?
 
 ### Exercice 3.7 ⭐⭐ — La colinéarité à la main (section 3.1.7)
 
@@ -318,11 +318,11 @@ Quatre jours : commandes observées 30, 40, 50, 60 ; prévues 33, 36, 55, 57. Ca
 
 ### Exercice 3.10 ⭐⭐⭐ — Une expérience pour trancher sur la publicité (section 3.1.9)
 
-L'intervalle de confiance de l'effet de la publicité va de −5 % à +6 % par millier d'euros. On veut distinguer un effet de +1,5 % de zéro. (1) Si l'on pouvait répartir **au hasard** la dépense hebdomadaire entre deux niveaux, combien de semaines faudrait-il, en supposant que l'écart-type du logarithme des commandes hebdomadaires autour de leur moyenne est de 0,06 ? (2) Pourquoi une expérience aléatoire résout-elle le problème de la saison ?
+L'intervalle de confiance de l'effet de la publicité va de −5 % à +6 % par millier de dollars. On veut distinguer un effet de +1,5 % de zéro. (1) Si l'on pouvait répartir **au hasard** la dépense hebdomadaire entre deux niveaux, combien de semaines faudrait-il, en supposant que l'écart-type du logarithme des commandes hebdomadaires est de 0,06 une fois la saison prise en compte ? (2) Pourquoi une expérience aléatoire résout-elle le problème de la saison ?
 
 ### Exercice 3.11 ⭐ — Réécrire des phrases (section 3.2.5)
 
-Corrigez : (a) « La pluie ne compte pas, son coefficient est de −1,7 % ». (b) « Chaque euro de publicité rapporte 0,06 commande ». (c) « p < 0,05 donc la promotion est très importante ».
+Corrigez : (a) « La pluie ne compte pas, son coefficient est de −1,7 % ». (b) « Chaque dollar de publicité rapporte 0,06 commande ». (c) « p < 0,05 donc la promotion est très importante ».
 
 ### Exercice 3.12 ⭐⭐ — Relatif ou absolu (section 3.2.2)
 
@@ -334,13 +334,13 @@ Sur 1 000 lignes du Site, 90 sont retournées ; sur 1 000 lignes de la Boutique,
 
 ### Exercice 3.14 ⭐⭐ — Un seuil par les coûts (section 3.3.5)
 
-Un retour coûte 25 €, une vérification coûte 1 € par ligne et évite le retour dans 50 % des cas. (1) Quel est le seuil de probabilité rentable ? (2) Une ligne a une probabilité de retour de 6 % : faut-il la vérifier ? (3) Que devient le seuil si la vérification coûte 2 € ?
+Un retour coûte 25 \$, une vérification coûte 1 \$ par ligne et évite le retour dans 50 % des cas. (1) Quel est le seuil de probabilité rentable ? (2) Une ligne a une probabilité de retour de 6 % : faut-il la vérifier ? (3) Que devient le seuil si la vérification coûte 2 \$ ?
 
 ## Corrigés
 
 ### Corrigé 3.1
 
-$\bar x=2{,}5$, $\bar y=28$ ; $S_{xy}=(-1{,}5)(-8)+(-0{,}5)(-2)+(0{,}5)(1)+(1{,}5)(9)=12+1+0{,}5+13{,}5=27$ ; $S_{xx}=2{,}25+0{,}25+0{,}25+2{,}25=5$. Pente $b=27/5=5{,}4$ commandes par centaine d'euros ; ordonnée $a=28-5{,}4\times2{,}5=14{,}5$. Prévision pour $x=5$ : $14{,}5+5{,}4\times5=41{,}5$ commandes.
+$\bar x=2{,}5$, $\bar y=28$ ; $S_{xy}=(-1{,}5)(-8)+(-0{,}5)(-2)+(0{,}5)(1)+(1{,}5)(9)=12+1+0{,}5+13{,}5=27$ ; $S_{xx}=2{,}25+0{,}25+0{,}25+2{,}25=5$. Pente $b=27/5=5{,}4$ commandes par centaine de dollars ; ordonnée $a=28-5{,}4\times2{,}5=14{,}5$. Prévision pour $x=5$ : $14{,}5+5{,}4\times5=41{,}5$ commandes.
 
 
 ### Corrigé 3.2
@@ -349,7 +349,7 @@ Valeurs prévues : 19,9 ; 25,3 ; 30,7 ; 36,1. Résidus : 0,1 ; 0,7 ; −1,7 ; 0,
 
 ### Corrigé 3.3
 
-(1) $t=0{,}061/0{,}003\approx20{,}3$ ; intervalle approximatif $0{,}061\pm1{,}96\times0{,}003$, soit de 0,055 à 0,067. (2) Une p-valeur nulle dit seulement que la pente est **distinguable de zéro** dans ce modèle ; elle ne dit ni que l'effet est grand (0,061 commande par euro), ni qu'il est **causal** : sans contrôle de la saison, la publicité capte l'effet des mois chargés (livre, 3.1.3).
+(1) $t=0{,}061/0{,}003\approx20{,}3$ ; intervalle approximatif $0{,}061\pm1{,}96\times0{,}003$, soit de 0,055 à 0,067. (2) Une p-valeur nulle dit seulement que la pente est **distinguable de zéro** dans ce modèle ; elle ne dit ni que l'effet est grand (0,061 commande par dollar), ni qu'il est **causal** : sans contrôle de la saison, la publicité capte l'effet des mois chargés (livre, 3.1.3).
 
 ### Corrigé 3.4
 
@@ -358,7 +358,7 @@ Dans un modèle sur le logarithme, les effets se **multiplient** : $e^{0{,}175+0
 
 ### Corrigé 3.5
 
-(1) $e^{0{,}05}-1=5{,}1\ \%$ ; $e^{0{,}175}-1=19{,}1\ \%$ ; $e^{-0{,}017}-1=-1{,}7\ \%$ ; $e^{0{,}754}-1=112{,}5\ \%$. (2) Pour un coefficient inférieur à 0,05 en valeur absolue, l'approximation est bonne (écart inférieur à 0,2 point) ; au-delà de 0,2, elle sous-estime nettement (0,754 donne 75 % au lieu de 112 %). (3) Une élasticité de 0,1 : $10\ \%\times0{,}1=1\ \%$ (approximation valable pour de petites variations).
+(1) $e^{0{,}05}-1=5{,}1\ \%$ ; $e^{0{,}175}-1=19{,}1\ \%$ ; $e^{-0{,}017}-1=-1{,}7\ \%$ ; $e^{0{,}754}-1=112{,}5\ \%$. (2) Pour un coefficient inférieur à 0,05 en valeur absolue, l'approximation est bonne (écart inférieur à 0,2 point) ; au-delà de 0,2, elle sous-estime nettement les hausses (0,754 donne 75 % au lieu de 112 %) et exagère les baisses ($-0{,}366$ donne $-37\ \%$ au lieu de $-31\ \%$). (3) Une élasticité de 0,1 : $10\ \%\times0{,}1=1\ \%$ (approximation valable pour de petites variations).
 
 
 ### Corrigé 3.6
@@ -381,16 +381,16 @@ Erreurs absolues : $3, 4, 5, 3$ ; MAE $=15/4=3{,}75$. Erreurs relatives : $3/30=
 
 ### Corrigé 3.10
 
-(1) On compare deux niveaux de dépense qui diffèrent de 1 000 € par semaine, avec $n$ semaines par niveau ; l'erreur type de la différence de moyennes de logarithmes est $0{,}06\sqrt{2/n}$ ; on veut que l'effet de 0,015 (environ 1,5 % en logarithme) soit à 2,8 erreurs types (puissance de 80 % au seuil de 5 %) : $0{,}015\ge2{,}8\times0{,}06\sqrt{2/n}$, soit $n\ge2\times(2{,}8\times0{,}06/0{,}015)^2=2\times125=250$ semaines par groupe. C'est irréaliste : il faudrait **des années** ; on augmente la puissance en expérimentant par **zone géographique** ou **par jour** plutôt que par semaine, ou en visant un effet plus grand. (2) Le tirage au hasard rend la dépense **indépendante** de la saison (en moyenne, chaque niveau tombe autant en décembre qu'en janvier) : la comparaison n'a plus besoin de « contrôler » la saison.
+(1) On compare deux niveaux de dépense qui diffèrent de 1 000 \$ par semaine, avec $n$ semaines par niveau ; l'erreur type de la différence de moyennes de logarithmes est $0{,}06\sqrt{2/n}$ ; on veut que l'effet de 0,015 (environ 1,5 % en logarithme) soit à 2,8 erreurs types (puissance de 80 % au seuil de 5 %) : $0{,}015\ge2{,}8\times0{,}06\sqrt{2/n}$, soit $n\ge2\times(2{,}8\times0{,}06/0{,}015)^2\approx2\times125{,}4=250{,}9$, donc **251 semaines par groupe**. C'est irréaliste : il faudrait près de **dix ans** ; on augmente la puissance en expérimentant par **zone géographique** ou **par jour** plutôt que par semaine (à condition que l'effet d'une publicité ne déborde pas sur les jours suivants), ou en visant un effet plus grand. (2) Le tirage au hasard rend la dépense **indépendante** de la saison (en moyenne, chaque niveau tombe autant en décembre qu'en janvier) : la comparaison n'a plus besoin de « contrôler » la saison pour être juste. On garde pourtant le calendrier dans l'analyse, pour la précision : sans lui, l'écart-type serait bien plus grand que 0,06 et il faudrait encore plus de semaines.
 
 
 ### Corrigé 3.11
 
-(a) « Pas d'effet net de la pluie détecté (−1,7 %, intervalle de −3,8 % à +0,5 %) ; s'il existe, il est petit. » (b) « Sans contrôle de la saison, la publicité semblait faire gagner 0,06 commande par euro ; après contrôle, aucun effet n'est détecté. » (c) « La promotion augmente d'environ 19 % les commandes (intervalle de 13 % à 25 %) ; la p-valeur dit seulement que l'effet n'est pas dû au hasard d'échantillonnage. »
+(a) « Pas d'effet net de la pluie détecté (−1,7 %, intervalle de −3,8 % à +0,5 %) ; s'il existe, il est petit. » (b) « Sans contrôle de la saison, la publicité semblait faire gagner 0,06 commande par dollar ; après contrôle, aucun effet n'est détecté. » (c) « À jours comparables, les jours de promotion ont environ 19 % de commandes de plus (intervalle de 13,5 % à 25,1 %) ; la p-valeur dit seulement qu'un tel écart serait très improbable si l'effet était nul. »
 
 ### Corrigé 3.12
 
-(1) Pour 20 commandes sans promotion : $0{,}19\times20=3{,}8$ commandes de plus ; pour 50 : $9{,}5$. L'effet **absolu** dépend de la base. (2) Les promotions s'accompagnent de remises de 5 à 20 % : chaque commande rapporte moins, de sorte que le chiffre d'affaires augmente moins vite que le nombre de commandes ($1{,}19\times(1-r)\approx1{,}08$ avec une remise moyenne $r$ d'environ 9 %). (3) La **marge** (chiffre d'affaires hors taxe moins coût des produits) : voir le chapitre 9.
+(1) Pour 20 commandes sans promotion : $0{,}19\times20=3{,}8$ commandes de plus ; pour 50 : $9{,}5$. L'effet **absolu** dépend de la base. (2) Les jours de promotion, environ 55 % des commandes ont une remise de 20 % : en moyenne, une commande rapporte moins, de sorte que le chiffre d'affaires augmente moins vite que le nombre de commandes ($1{,}19\times(1-r)\approx1{,}08$ avec une remise moyenne $r$ d'environ 9 % ; dans les données, elle est de 11 %, un ordre de grandeur cohérent vu l'incertitude du +8 %). (3) La **marge** (chiffre d'affaires hors taxe moins coût des produits) : voir le chapitre 9.
 
 
 ### Corrigé 3.13
@@ -400,5 +400,5 @@ Probabilités : Site $90/1\,000=9\ \%$, Boutique $3\ \%$. Cotes : Site $90/910\a
 
 ### Corrigé 3.14
 
-(1) $p^{*}=c/(q\,s)=1/(0{,}5\times25)=0{,}08$, soit 8 %. (2) Une ligne à 6 % est **sous le seuil** : la vérification coûterait 1 € pour un gain espéré de $0{,}06\times0{,}5\times25=0{,}75$ € : non rentable. (3) Avec un coût de 2 € : $p^{*}=2/12{,}5=0{,}16$, soit 16 % : presque aucune ligne ne dépasse ce seuil.
+(1) $p^{*}=c/(q\,s)=1/(0{,}5\times25)=0{,}08$, soit 8 %. (2) Une ligne à 6 % est **sous le seuil** : la vérification coûterait 1 \$ pour un gain espéré de $0{,}06\times0{,}5\times25=0{,}75$ \$ : non rentable. (3) Avec un coût de 2 \$ : $p^{*}=2/12{,}5=0{,}16$, soit 16 % : aucune ligne de la boutique ne dépasse ce seuil (la probabilité prévue la plus élevée est d'environ 10 %).
 

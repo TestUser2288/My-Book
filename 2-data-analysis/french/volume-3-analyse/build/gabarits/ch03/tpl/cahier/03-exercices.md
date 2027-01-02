@@ -92,13 +92,13 @@ print("samedi contre dimanche :", round(O.pct(mod2.params["C(jour_semaine, Treat
 ```python
 from statsmodels.stats.anova import anova_lm
 jr["weekend"] = jr["jour_semaine"].isin([6, 7]).astype(int)
-f_int = f.replace("promo_active", "promo_active * weekend").replace("C(jour_semaine) + ", "")
+f_int = f + " + promo_active:weekend"                     # les jours de la semaine restent dans le modèle
 m_int = smf.ols(f_int, data=jr).fit()
 print("effet de la promotion en semaine :", round(O.pct(m_int.params["promo_active"]), 1), "%")
 print("écart pour le week-end (coefficient d'interaction) :", round(m_int.params["promo_active:weekend"], 3), "| p-valeur :", round(m_int.pvalues["promo_active:weekend"], 3))
 ```
 
-**À vous.** (1) Pourquoi les valeurs prévues sont-elles identiques malgré le changement de référence ? (2) L'interaction promotion × week-end est-elle significative ? Ajouteriez-vous cette interaction au modèle ? (3) Testez l'interaction promotion × mois d'hiver (janvier et février) : que remarquez-vous sur le nombre de jours concernés ?
+**À vous.** (1) Pourquoi les valeurs prévues sont-elles identiques malgré le changement de référence ? (2) L'interaction promotion × week-end est-elle significative ? Le test d'ensemble du livre (section 3.1.6) donne 0,15 et les données ont été programmées **sans** interaction : que pensez-vous d'un test isolé, choisi après coup ? (3) Testez l'interaction promotion × mois d'hiver (janvier et février) : que remarquez-vous sur le nombre de jours concernés ?
 
 ### Application 3.4 — Diagnostic : résidus, erreurs robustes, colinéarité, points influents (section 3.1.7)
 
@@ -188,7 +188,7 @@ b["gain net ($)"] = (b["retours"] * succes * cout_retour - b["lignes"] * cout_ac
 print(b)
 ```
 
-**À vous.** (1) Quel est le seuil de probabilité rentable ? Quels canaux dépassent ce seuil ? (2) Si l'action n'évite le retour que dans 25 % des cas, que devient la décision ? (3) Ajoutez le mois de la commande au modèle : la saison joue-t-elle sur les retours ?
+**À vous.** (1) Quel est le seuil de probabilité rentable ? Quels canaux dépassent ce seuil ? (2) Si l'action n'évite le retour que dans 25 % des cas, que devient la décision ? (3) Ajoutez le mois de la commande au modèle (la date est dans `commandes.csv`, à joindre par `id_commande`) : la saison joue-t-elle sur les retours ?
 
 ## Exercices
 
@@ -214,7 +214,7 @@ Un modèle de régression sur les commandes quotidiennes donne : promotion $+0{,
 
 ### Exercice 3.6 ⭐⭐ — Les indicatrices (section 3.1.4)
 
-On régresse les commandes sur le canal d'acquisition d'un client (Boutique, Site, Réseaux) avec la Boutique en référence. (1) Combien d'indicatrices crée-t-on ? (2) Que vaut le coefficient du Site si les moyennes des trois groupes sont 4,0, 5,5 et 3,5 (dans l'ordre Boutique, Site, Réseaux) ? (3) Que devient-il si le Site est la référence ?
+On régresse le nombre de commandes par client sur le canal d'acquisition (Boutique, Site, Réseaux) avec la Boutique en référence. (1) Combien d'indicatrices crée-t-on ? (2) Que vaut le coefficient du Site si les moyennes des trois groupes sont 4,0, 5,5 et 3,5 (dans l'ordre Boutique, Site, Réseaux) ? (3) Que devient-il si le Site est la référence ?
 
 ### Exercice 3.7 ⭐⭐ — La colinéarité à la main (section 3.1.7)
 
@@ -230,7 +230,7 @@ Quatre jours : commandes observées 30, 40, 50, 60 ; prévues 33, 36, 55, 57. Ca
 
 ### Exercice 3.10 ⭐⭐⭐ — Une expérience pour trancher sur la publicité (section 3.1.9)
 
-L'intervalle de confiance de l'effet de la publicité va de −5 % à +6 % par millier de dollars. On veut distinguer un effet de +1,5 % de zéro. (1) Si l'on pouvait répartir **au hasard** la dépense hebdomadaire entre deux niveaux, combien de semaines faudrait-il, en supposant que l'écart-type du logarithme des commandes hebdomadaires autour de leur moyenne est de 0,06 ? (2) Pourquoi une expérience aléatoire résout-elle le problème de la saison ?
+L'intervalle de confiance de l'effet de la publicité va de −5 % à +6 % par millier de dollars. On veut distinguer un effet de +1,5 % de zéro. (1) Si l'on pouvait répartir **au hasard** la dépense hebdomadaire entre deux niveaux, combien de semaines faudrait-il, en supposant que l'écart-type du logarithme des commandes hebdomadaires est de 0,06 une fois la saison prise en compte ? (2) Pourquoi une expérience aléatoire résout-elle le problème de la saison ?
 
 ### Exercice 3.11 ⭐ — Réécrire des phrases (section 3.2.5)
 
@@ -280,7 +280,7 @@ assert abs(np.exp(0.55) - 1.7333) < 1e-3 and abs(np.exp(0.175) * np.exp(0.375) -
 
 ### Corrigé 3.5
 
-(1) $e^{0{,}05}-1=5{,}1\ \%$ ; $e^{0{,}175}-1=19{,}1\ \%$ ; $e^{-0{,}017}-1=-1{,}7\ \%$ ; $e^{0{,}754}-1=112{,}5\ \%$. (2) Pour un coefficient inférieur à 0,05 en valeur absolue, l'approximation est bonne (écart inférieur à 0,2 point) ; au-delà de 0,2, elle sous-estime nettement (0,754 donne 75 % au lieu de 112 %). (3) Une élasticité de 0,1 : $10\ \%\times0{,}1=1\ \%$ (approximation valable pour de petites variations).
+(1) $e^{0{,}05}-1=5{,}1\ \%$ ; $e^{0{,}175}-1=19{,}1\ \%$ ; $e^{-0{,}017}-1=-1{,}7\ \%$ ; $e^{0{,}754}-1=112{,}5\ \%$. (2) Pour un coefficient inférieur à 0,05 en valeur absolue, l'approximation est bonne (écart inférieur à 0,2 point) ; au-delà de 0,2, elle sous-estime nettement les hausses (0,754 donne 75 % au lieu de 112 %) et exagère les baisses ($-0{,}366$ donne $-37\ \%$ au lieu de $-31\ \%$). (3) Une élasticité de 0,1 : $10\ \%\times0{,}1=1\ \%$ (approximation valable pour de petites variations).
 
 ```python hide
 assert [round((np.exp(b) - 1) * 100, 1) for b in (0.05, 0.175, -0.017, 0.754)] == [5.1, 19.1, -1.7, 112.5]
@@ -313,19 +313,19 @@ assert abs(np.abs(o_ - p_).mean() - 3.75) < 1e-12 and abs((np.abs(o_ - p_) / o_)
 
 ### Corrigé 3.10
 
-(1) On compare deux niveaux de dépense qui diffèrent de 1 000 \$ par semaine, avec $n$ semaines par niveau ; l'erreur type de la différence de moyennes de logarithmes est $0{,}06\sqrt{2/n}$ ; on veut que l'effet de 0,015 (environ 1,5 % en logarithme) soit à 2,8 erreurs types (puissance de 80 % au seuil de 5 %) : $0{,}015\ge2{,}8\times0{,}06\sqrt{2/n}$, soit $n\ge2\times(2{,}8\times0{,}06/0{,}015)^2=2\times125=250$ semaines par groupe. C'est irréaliste : il faudrait **des années** ; on augmente la puissance en expérimentant par **zone géographique** ou **par jour** plutôt que par semaine, ou en visant un effet plus grand. (2) Le tirage au hasard rend la dépense **indépendante** de la saison (en moyenne, chaque niveau tombe autant en décembre qu'en janvier) : la comparaison n'a plus besoin de « contrôler » la saison.
+(1) On compare deux niveaux de dépense qui diffèrent de 1 000 \$ par semaine, avec $n$ semaines par niveau ; l'erreur type de la différence de moyennes de logarithmes est $0{,}06\sqrt{2/n}$ ; on veut que l'effet de 0,015 (environ 1,5 % en logarithme) soit à 2,8 erreurs types (puissance de 80 % au seuil de 5 %) : $0{,}015\ge2{,}8\times0{,}06\sqrt{2/n}$, soit $n\ge2\times(2{,}8\times0{,}06/0{,}015)^2\approx2\times125{,}4=250{,}9$, donc **251 semaines par groupe**. C'est irréaliste : il faudrait près de **dix ans** ; on augmente la puissance en expérimentant par **zone géographique** ou **par jour** plutôt que par semaine (à condition que l'effet d'une publicité ne déborde pas sur les jours suivants), ou en visant un effet plus grand. (2) Le tirage au hasard rend la dépense **indépendante** de la saison (en moyenne, chaque niveau tombe autant en décembre qu'en janvier) : la comparaison n'a plus besoin de « contrôler » la saison pour être juste. On garde pourtant le calendrier dans l'analyse, pour la précision : sans lui, l'écart-type serait bien plus grand que 0,06 et il faudrait encore plus de semaines.
 
 ```python hide
-n_ = 2 * (2.8 * 0.06 / 0.015) ** 2; assert abs(n_ - 250.88) < 0.5 or abs(n_ - 250) < 1.5
+n_ = 2 * (2.8 * 0.06 / 0.015) ** 2; assert abs(n_ - 250.88) < 0.01 and int(np.ceil(n_)) == 251
 ```
 
 ### Corrigé 3.11
 
-(a) « Pas d'effet net de la pluie détecté (−1,7 %, intervalle de −3,8 % à +0,5 %) ; s'il existe, il est petit. » (b) « Sans contrôle de la saison, la publicité semblait faire gagner 0,06 commande par dollar ; après contrôle, aucun effet n'est détecté. » (c) « La promotion augmente d'environ 19 % les commandes (intervalle de 13 % à 25 %) ; la p-valeur dit seulement que l'effet n'est pas dû au hasard d'échantillonnage. »
+(a) « Pas d'effet net de la pluie détecté (−1,7 %, intervalle de −3,8 % à +0,5 %) ; s'il existe, il est petit. » (b) « Sans contrôle de la saison, la publicité semblait faire gagner 0,06 commande par dollar ; après contrôle, aucun effet n'est détecté. » (c) « À jours comparables, les jours de promotion ont environ 19 % de commandes de plus (intervalle de 13,5 % à 25,1 %) ; la p-valeur dit seulement qu'un tel écart serait très improbable si l'effet était nul. »
 
 ### Corrigé 3.12
 
-(1) Pour 20 commandes sans promotion : $0{,}19\times20=3{,}8$ commandes de plus ; pour 50 : $9{,}5$. L'effet **absolu** dépend de la base. (2) Les promotions s'accompagnent de remises de 5 à 20 % : chaque commande rapporte moins, de sorte que le chiffre d'affaires augmente moins vite que le nombre de commandes ($1{,}19\times(1-r)\approx1{,}08$ avec une remise moyenne $r$ d'environ 9 %). (3) La **marge** (chiffre d'affaires hors taxe moins coût des produits) : voir le chapitre 9.
+(1) Pour 20 commandes sans promotion : $0{,}19\times20=3{,}8$ commandes de plus ; pour 50 : $9{,}5$. L'effet **absolu** dépend de la base. (2) Les jours de promotion, environ 55 % des commandes ont une remise de 20 % : en moyenne, une commande rapporte moins, de sorte que le chiffre d'affaires augmente moins vite que le nombre de commandes ($1{,}19\times(1-r)\approx1{,}08$ avec une remise moyenne $r$ d'environ 9 % ; dans les données, elle est de 11 %, un ordre de grandeur cohérent vu l'incertitude du +8 %). (3) La **marge** (chiffre d'affaires hors taxe moins coût des produits) : voir le chapitre 9.
 
 ```python hide
 assert abs(0.19 * 20 - 3.8) < 1e-12 and abs(0.19 * 50 - 9.5) < 1e-12 and abs(1 - 1.08 / 1.19 - 0.0924) < 1e-3
@@ -341,7 +341,7 @@ assert abs((90 / 910) / (30 / 970) - 3.198) < 1e-3
 
 ### Corrigé 3.14
 
-(1) $p^{*}=c/(q\,s)=1/(0{,}5\times25)=0{,}08$, soit 8 %. (2) Une ligne à 6 % est **sous le seuil** : la vérification coûterait 1 \$ pour un gain espéré de $0{,}06\times0{,}5\times25=0{,}75$ \$ : non rentable. (3) Avec un coût de 2 \$ : $p^{*}=2/12{,}5=0{,}16$, soit 16 % : presque aucune ligne ne dépasse ce seuil.
+(1) $p^{*}=c/(q\,s)=1/(0{,}5\times25)=0{,}08$, soit 8 %. (2) Une ligne à 6 % est **sous le seuil** : la vérification coûterait 1 \$ pour un gain espéré de $0{,}06\times0{,}5\times25=0{,}75$ \$ : non rentable. (3) Avec un coût de 2 \$ : $p^{*}=2/12{,}5=0{,}16$, soit 16 % : aucune ligne de la boutique ne dépasse ce seuil (la probabilité prévue la plus élevée est d'environ 10 %).
 
 ```python hide
 assert abs(1 / (0.5 * 25) - 0.08) < 1e-12 and abs(0.06 * 0.5 * 25 - 0.75) < 1e-12 and abs(2 / 12.5 - 0.16) < 1e-12

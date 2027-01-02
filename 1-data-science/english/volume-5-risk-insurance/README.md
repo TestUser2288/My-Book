@@ -1,6 +1,6 @@
 # Volume V: Risk and Insurance
 
-*Scoring, actuarial modeling, risk measures and regulatory frameworks.* English edition, the main version of the series: a book (212 pages) and an exercises and applications workbook (137 pages). The French version is in `../../french/volume-5-risque-assurance`.
+*Scoring, actuarial modeling, risk measures and regulatory frameworks.* English edition, the main version of the series: a book (216 pages) and an exercises and applications workbook (137 pages). The French version is in `../../french/volume-5-risque-assurance`.
 
 - `sections/`: source of the book. `workbook/`: source of the exercises and applications.
 - `book/`: generated files (assembled Markdown and PDFs). Do not edit by hand.

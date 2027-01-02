@@ -25,7 +25,7 @@ Nous reprenons la boutique des chapitres précédents (volume I, et volume III, 
 
 > 📦 **Les données.** `commandes.csv` et `lignes_commande.csv` (2023 à 2025), `produits.csv`, `retours.csv`, `clients.csv`, `jours_exploitation.csv`, `sessions_web.csv` (127 022 sessions du site en 2025), `livraisons.csv`, `stock_quotidien.csv` (20 produits en 2025), `budget_reel_2025.csv`, `compte_resultat_mensuel.csv`, `bilan_annuel.csv` et `benchmark_secteur.csv` (médiane et quartiles **fictifs** du secteur). La TVA est fixée à 20 % **pour l'illustration**.
 
-Toutes les données ne couvrent pas les mêmes périodes : les sessions du site et les stocks ne sont disponibles que pour **2025**, alors que les commandes remontent à 2023. Quand un indicateur n'existe que pour 2025, nous le dirons ; c'est déjà une leçon de ce chapitre : **un indicateur qui n'a pas d'historique ne peut pas être comparé**.
+Toutes les données ne couvrent pas les mêmes périodes : les sessions du site et les stocks ne sont disponibles que pour **2025**, alors que les commandes remontent à 2023. Quand un indicateur n'existe que pour 2025, nous le dirons ; c'est déjà une leçon de ce chapitre : **un indicateur sans historique ne peut pas être comparé à son propre passé**.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 6 : applications 6.1 à 6.6 et exercices 6.1 à 6.12 ; chacun renvoie à la section du livre qui l'éclaire.
 
@@ -110,30 +110,30 @@ On connaît aussi le moyen mnémotechnique **SMART** (spécifique, mesurable, at
 
 Deux précisions de vocabulaire servent tout le temps.
 
-**Taux ou volume ?** Un **volume** (le nombre de commandes) augmente avec la taille de l'entreprise, la saison, la publicité ; un **taux** (la part de commandes qui se concluent, le taux de retour) la **normalise**. Pour piloter la qualité, on préfère un taux ; pour piloter la taille, un volume. Dans les deux cas, on regarde toujours **le dénominateur** : un taux qui monte parce que le dénominateur s'effondre ne signale pas une amélioration.
+**Taux ou volume ?** Un **volume** (le nombre de commandes) augmente avec la taille de l'entreprise, la saison, la publicité ; un **taux** (la part de sessions qui aboutissent à une commande, le taux de retour) la **normalise**. Pour piloter la qualité, on préfère un taux ; pour piloter la taille, un volume. Dans les deux cas, on regarde toujours **le dénominateur** : un taux qui monte parce que le dénominateur s'effondre ne signale pas une amélioration.
 
 **Valeur absolue ou relative ?** Une hausse de 5 % du chiffre d'affaires n'a pas le même sens si le secteur croît de 10 % ou recule de 3 %. D'où la nécessité de références (section 6.3).
 
 ### 6.1.4 Calculer les indicateurs de la boutique, une seule fois
 
-Passons aux données. La règle d'or de la mise en place d'un tableau de bord : **chaque indicateur est calculé par une seule fonction**, que tout le monde utilise. Sinon, le même nom recouvre deux formules et les chiffres divergent. Notre fonction `kpis` renvoie, pour une année, les indicateurs de la boutique (elle est écrite dans `build/outils_ch06.py` ; son code se lit en un coup d'œil, et les formules sont celles de la fiche de 6.1.2). Voici d'abord le « cœur » : les six indicateurs disponibles pour 2024 et 2025.
+Passons aux données. La règle d'or de la mise en place d'un tableau de bord : **chaque indicateur est calculé par une seule fonction**, que tout le monde utilise. Sinon, le même nom recouvre deux formules et les chiffres divergent. Notre fonction `kpis` renvoie, pour une année, les indicateurs de la boutique (elle est écrite dans `build/outils_ch06.py` ; son code se lit en un coup d'œil, et chaque formule suit une fiche comme celle de 6.1.2). Voici d'abord le « cœur » : les six indicateurs disponibles pour 2024 et 2025.
 
 ```python
-coeur = ["CA TTC (€)", "Commandes", "Panier moyen (€)", "Taux de marge brute (HT, %)", "Taux de retour (lignes, %)", "Part du site dans le CA (%)"]
+coeur = ["CA TTC ($)", "Commandes", "Panier moyen ($)", "Taux de marge brute (HT, %)", "Taux de retour (lignes, %)", "Part du site dans le CA (%)"]
 print(pd.DataFrame({"2024": pd.Series(k24), "2025": pd.Series(k25)}).loc[coeur].round(2).to_string())
 ```
 <!--sortie-->
 ```text
                                    2024        2025
-CA TTC (€)                   1189461.17  1324763.72
+CA TTC ($)                   1189461.17  1324763.72
 Commandes                      12031.00    12946.00
-Panier moyen (€)                  98.87      102.33
+Panier moyen ($)                  98.87      102.33
 Taux de marge brute (HT, %)       36.17       37.96
 Taux de retour (lignes, %)         5.83        6.29
 Part du site dans le CA (%)       42.25       46.63
 ```
 
-Le chiffre d'affaires progresse de 11,4 % ; les commandes, de 7,6 % ; le panier moyen, de 3,5 % ; la marge gagne 1,8 point. Le **taux de retour**, lui, monte de 0,5 point : la croissance n'est pas gratuite. Six autres indicateurs ne sont calculables que pour 2025 (les sessions du site et les stocks ne remontent pas plus loin).
+Le chiffre d'affaires progresse de 11,4 % ; les commandes, de 7,6 % ; le panier moyen, de 3,5 % ; la marge gagne 1,8 point. Le **taux de retour**, lui, monte de 0,5 point : la croissance n'est pas gratuite. Plus de la moitié de cette hausse (0,3 point) vient simplement du poids croissant du site, où l'on retourne davantage. Sept autres indicateurs ne sont calculés que pour 2025 : pour la conversion et les ruptures, les données ne remontent pas plus loin ; pour les autres, c'est un choix de place.
 
 ```python
 autres = [c for c in k25 if c not in coeur]
@@ -145,12 +145,12 @@ Taux de conversion du site (%)         4.78
 Livraisons à l'heure (%)              73.47
 Taux de rupture de stock (%)           7.36
 Clients actifs sur 12 mois (%)        64.58
-Coût d'acquisition d'un client (€)    98.58
+Coût d'acquisition d'un client ($)    98.58
 Frais de personnel / CA HT (%)        12.78
 Rotation du stock (par an)             4.23
 ```
 
-Un chiffre isolé ne dit encore rien : **73 % de livraisons à l'heure**, est-ce bon ? Cela dépend de la référence (section 6.3). Notez aussi que chaque ligne cache une définition : les « clients actifs sur 12 mois » sont les clients ayant au moins une commande en 2025, rapportés aux 6 000 clients de la base ; le « coût d'acquisition » rapporte les dépenses de marketing de 2025 au nombre de clients dont la **première commande** date de 2025. Avec une autre définition (par exemple le nombre de clients inscrits dans l'année), le chiffre changerait. **Un indicateur n'existe qu'avec sa fiche.**
+Un chiffre isolé ne dit encore rien : **73 % de livraisons à l'heure**, est-ce bon ? Cela dépend de la référence (section 6.3). Notez aussi que chaque ligne cache une définition : les « clients actifs sur 12 mois » sont les clients ayant au moins une commande en 2025, rapportés aux 6 000 clients de la base ; le « coût d'acquisition » rapporte les dépenses de marketing de 2025 au nombre de clients dont la **première commande** (dans nos fichiers, qui débutent en 2023) date de 2025. Avec une autre définition (par exemple le nombre de clients inscrits dans l'année), le chiffre changerait. **Un indicateur n'existe qu'avec sa fiche.**
 
 > 🧪 **Remarque.** Plusieurs de ces chiffres sont des **ratios de deux sommes** (la marge sur le chiffre d'affaires, les retours sur les lignes). On les calcule toujours par `somme(numérateur) ÷ somme(dénominateur)` sur la période entière, jamais en moyennant des taux déjà calculés : c'est le premier piège de la section suivante.
 
@@ -160,7 +160,7 @@ Ces pièges sont **silencieux** : le chiffre est faux, mais il a l'air raisonnab
 
 #### La moyenne des moyennes
 
-Un taux global n'est pas la moyenne des taux de ses morceaux, sauf si les morceaux ont la même taille. Un exemple à la main : deux canaux. Le premier a 100 commandes et 10 % de retours ; le second, 900 commandes et 2 % de retours. La moyenne des deux taux vaut $(10+2)/2=6\ \%$ ; le taux global vaut $(100\times0{,}10+900\times0{,}02)/1\,000=2{,}8\ \%$. Plus de deux fois moins. Il faut **pondérer** par le dénominateur, c'est-à-dire repartir des sommes. Sur nos données, les trois canaux ont des taux de retour de 3,3 %, 6,9 % et 8,8 % pour des effectifs très différents ; leur moyenne simple (6,36 %) s'écarte du taux global (6,29 %).
+Un taux global n'est pas la moyenne des taux de ses morceaux, sauf si les morceaux ont la même taille. Un exemple à la main : deux canaux. Le premier a 100 commandes et 10 % de retours ; le second, 900 commandes et 2 % de retours. La moyenne des deux taux vaut $(10+2)/2=6\ \%$ ; le taux global vaut $(100\times0{,}10+900\times0{,}02)/1\,000=2{,}8\ \%$. Plus de deux fois moins. Il faut **pondérer** par le dénominateur, c'est-à-dire repartir des sommes. Sur nos données, les trois canaux ont des taux de retour de 3,3 %, 6,9 % et 8,8 % pour des effectifs très différents ; leur moyenne simple (6,36 %) s'écarte un peu du taux global (6,29 %).
 
 
 #### Un mot, trois formules
@@ -171,13 +171,13 @@ Un taux global n'est pas la moyenne des taux de ses morceaux, sauf si les morcea
 cmd_ret = x25.groupby("id_commande")["retourne"].max()
 print("sur les lignes :", round(x25["retourne"].mean() * 100, 2), "%")
 print("sur les commandes (au moins un retour) :", round(cmd_ret.mean() * 100, 2), "%")
-print("en euros (ventes retournées / ventes) :", round(x25.loc[x25["retourne"], "montant"].sum() / x25["montant"].sum() * 100, 2), "%")
+print("en dollars (ventes retournées / ventes) :", round(x25.loc[x25["retourne"], "montant"].sum() / x25["montant"].sum() * 100, 2), "%")
 ```
 <!--sortie-->
 ```text
 sur les lignes : 6.29 %
 sur les commandes (au moins un retour) : 13.64 %
-en euros (ventes retournées / ventes) : 6.38 %
+en dollars (ventes retournées / ventes) : 6.38 %
 ```
 
 Les deux premiers chiffres diffèrent d'un **facteur deux** parce que le dénominateur change (une commande compte plusieurs lignes). Aucune des trois définitions n'est fausse ; une seule doit être **la** définition du KPI, et celle du secteur doit être la même pour que la comparaison ait un sens.
@@ -189,7 +189,7 @@ Un retour arrive quelques jours **après** la vente. Si l'on rapporte les retour
 
 #### Les petits effectifs
 
-Un taux calculé sur peu d'observations est **instable** : une seule ligne déplace le chiffre. À la main, pour un taux de livraisons à l'heure de 78 %, l'incertitude d'une semaine vaut $\sqrt{0{,}78\times0{,}22/n}$ : environ 5,9 points pour 50 commandes, 3,6 points pour 134 et 1,9 point pour 500. Un tableau de bord par **point de livraison** ou par **produit** (quelques dizaines de commandes par semaine) fait donc osciller des taux qui ne signifient rien. La parade est de **regrouper** (par mois, par famille de produits) ou d'afficher l'**effectif** à côté du taux ; nous en ferons une règle au moment des seuils (6.3.5).
+Un taux calculé sur peu d'observations est **instable** : une seule ligne déplace le chiffre. À la main, pour un taux de livraisons à l'heure de 78 %, l'incertitude d'une semaine (l'écart-type dû au seul hasard) vaut $\sqrt{0{,}78\times0{,}22/n}$ : environ 5,9 points pour 50 commandes, 3,6 points pour 134 et 1,9 point pour 500. Un tableau de bord par **point de livraison** ou par **produit** (quelques dizaines de commandes par semaine) fait donc osciller des taux qui ne signifient rien. La parade est de **regrouper** (par mois, par famille de produits) ou d'afficher l'**effectif** à côté du taux ; nous en ferons une règle au moment des seuils (6.3.5).
 
 
 #### Le cumul qui cache la tendance
@@ -207,11 +207,11 @@ Il y a un piège plus sournois : l'**usage**. L'économiste Charles Goodhart a �
 ```python
 j = d["jours"].set_index("date").join(d["x"].groupby("date_commande").agg(marge=("marge_ht", "sum"), n=("id_commande", "nunique")))
 g = j.groupby("promo_active")[["n", "marge"]].mean().round(1)
-print(g.rename(index={0: "autres jours", 1: "jours de promotion"}, columns={"n": "commandes/jour", "marge": "marge HT/jour (€)"}))
+print(g.rename(index={0: "autres jours", 1: "jours de promotion"}, columns={"n": "commandes/jour", "marge": "marge HT/jour ($)"}))
 ```
 <!--sortie-->
 ```text
-                    commandes/jour  marge HT/jour (€)
+                    commandes/jour  marge HT/jour ($)
 promo_active                                         
 autres jours                  32.8             1053.9
 jours de promotion            35.4              836.4
@@ -219,19 +219,19 @@ jours de promotion            35.4              836.4
 
 Les jours de promotion, il y a **8 % de commandes en plus** mais **21 % de marge en moins** : le taux de marge tombe de 37,9 % à 30,4 %. Si l'on récompense le nombre de commandes, on choisit la promotion ; l'entreprise s'appauvrit. (Ces jours ne sont pas ordinaires : ils tombent en janvier, en juin et juillet, en novembre. La comparaison est descriptive ; mesurer l'effet *causal* d'une promotion demande les méthodes du chapitre 2.)
 
-**Le panier moyen et un seuil minimal.** Pour « faire monter le panier moyen », on peut supprimer les petites commandes (livraison minimale à 40 €, par exemple) : l'indicateur monte, mécaniquement.
+**Le panier moyen et un seuil minimal.** Pour « faire monter le panier moyen », on peut refuser les petites commandes (commande minimale à 40 \$, par exemple) : l'indicateur monte, mécaniquement.
 
 ```python
 op = x25.groupby("id_commande")["montant"].sum()
 gros = op[op >= 40]
-print("commandes sous 40 € :", round((op < 40).mean() * 100, 1), "% | panier moyen :", round(op.mean(), 2), "->", round(gros.mean(), 2), "| CA :", round((gros.sum() / op.sum() - 1) * 100, 1), "%")
+print("commandes sous 40 $ :", round((op < 40).mean() * 100, 1), "% | panier moyen :", round(op.mean(), 2), "->", round(gros.mean(), 2), "| CA :", round((gros.sum() / op.sum() - 1) * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
-commandes sous 40 € : 22.3 % | panier moyen : 102.33 -> 125.02 | CA : -5.1 %
+commandes sous 40 $ : 22.3 % | panier moyen : 102.33 -> 125.02 | CA : -5.1 %
 ```
 
-Le panier moyen **bondit de 22 %**, le chiffre d'affaires **recule de 5 %** : on a gagné l'indicateur et perdu de l'argent.
+Le panier moyen **bondit de 22 %**, le chiffre d'affaires **recule de 5 %** : on a gagné l'indicateur et perdu des ventes. (Le calcul suppose que toutes les petites commandes disparaissent ; en réalité, certains clients complètent leur panier, et la perte serait moindre.)
 
 **La conversion et un trafic de mauvaise qualité.** La conversion mesure la part de sessions qui aboutissent à une commande. Si l'on achète beaucoup de trafic « réseaux » (2,2 % de conversion), les commandes augmentent mais la conversion baisse ; si l'on évalue l'équipe sur la conversion, elle n'achètera plus ce trafic, même rentable. Simulons 20 000 sessions « réseaux » de plus, converties comme les sessions actuelles de ce canal.
 
@@ -247,7 +247,7 @@ conversion : 4.78 % -> 4.43 % | commandes : 6078 -> 6510
 
 La conversion **baisse de 7 %** alors que les commandes **augmentent de 7 %**. Aucun de ces deux chiffres, seul, ne dit s'il fallait acheter ce trafic : il faut le **coût par commande** et la marge (chapitre 10).
 
-![Trois indicateurs qui deviennent des objectifs : à chaque fois, le chiffre ciblé (en bleu) s'améliore alors que ce qu'il devait représenter (en orange) se dégrade. Indices, 100 = situation de référence.](figures/ch06-goodhart.png)
+![Trois indicateurs qui deviennent des objectifs : à chaque fois, un chiffre (en bleu) s'améliore pendant qu'un autre (en orange) se dégrade ; n'en regarder qu'un trompe. Indices, 100 = situation de référence.](figures/ch06-goodhart.png)
 
 
 Que faire contre ce phénomène ? Trois habitudes.
@@ -271,19 +271,19 @@ La première décomposition classique du commerce en ligne : le chiffre d'affair
 
 $$\text{CA du site}=\underbrace{\text{sessions}}_{\text{le trafic}}\times\underbrace{\frac{\text{commandes}}{\text{sessions}}}_{\text{la conversion}}\times\underbrace{\frac{\text{CA}}{\text{commandes}}}_{\text{le panier moyen}}.$$
 
-C'est une **identité** : en simplifiant les fractions, le produit redonne le chiffre d'affaires, à l'euro près. Vérifions-la sur les données de 2025.
+C'est une **identité** : en simplifiant les fractions, le produit redonne le chiffre d'affaires, au dollar près. Vérifions-la sur les données de 2025.
 
 ```python
 site = x25[x25["canal"] == "Site"]
 sessions, commandes, ca = len(d["sess"]), site["id_commande"].nunique(), site["montant"].sum()
 conversion, panier = commandes / sessions, ca / commandes
-print("sessions :", sessions, "| conversion :", round(conversion * 100, 3), "% | panier :", round(panier, 2), "€")
-print("produit :", round(sessions * conversion * panier, 2), "€ | CA du site :", round(ca, 2), "€")
+print("sessions :", sessions, "| conversion :", round(conversion * 100, 3), "% | panier :", round(panier, 2), "$")
+print("produit :", round(sessions * conversion * panier, 2), "$ | CA du site :", round(ca, 2), "$")
 ```
 <!--sortie-->
 ```text
-sessions : 127022 | conversion : 4.785 % | panier : 101.63 €
-produit : 617715.45 € | CA du site : 617715.45 €
+sessions : 127022 | conversion : 4.785 % | panier : 101.63 $
+produit : 617715.45 $ | CA du site : 617715.45 $
 ```
 
 L'égalité est exacte, comme elle doit l'être. Chaque facteur correspond à **une famille d'actions** et à **une équipe** : le trafic relève de l'acquisition (publicité, référencement, e-mail), la conversion de l'ergonomie du site et de l'offre, le panier moyen de l'assortiment, des prix et des ventes associées. Quand le chiffre d'affaires baisse, on ne demande plus « pourquoi ? » mais **« lequel des trois facteurs a baissé ? »**.
@@ -291,7 +291,7 @@ L'égalité est exacte, comme elle doit l'être. Chaque facteur correspond à **
 ![L'arbre du chiffre d'affaires du site en 2025 : trois facteurs dont le produit redonne exactement le chiffre d'affaires. Le trafic est lui-même une somme (arbre additif) de sources.](figures/ch06-arbre-ca.png)
 
 
-Le facteur « sessions » se décompose à son tour, mais **additivement** : le trafic total est la somme des sources (organique 34 %, direct 28 %, payant 14 %, réseaux 12 %, e-mail 7 %, référent 5 %). Les arbres mélangent ainsi **produits** (qui se lisent en pourcentages de variation) et **sommes** (qui se lisent en contributions en euros).
+Le facteur « sessions » se décompose à son tour, mais **additivement** : le trafic total est la somme des sources (organique 34 %, direct 28 %, payant 14 %, réseaux 12 %, e-mail 7 %, référent 5 %). Les arbres mélangent ainsi **produits** (qui se lisent en pourcentages de variation) et **sommes** (qui se lisent en contributions en dollars).
 
 ### 6.2.2 Des arbres additifs, et l'arbre de la marge
 
@@ -300,30 +300,30 @@ Un arbre **additif** découpe un total en parts qui s'ajoutent : le chiffre d'af
 ```python
 x24 = d["x"][d["x"]["annee"] == 2024]
 t = pd.concat([x24.groupby("canal")["montant"].sum().rename("2024"), x25.groupby("canal")["montant"].sum().rename("2025")], axis=1)
-t["écart (€)"] = t["2025"] - t["2024"]; t["part de l'écart"] = (t["écart (€)"] / t["écart (€)"].sum() * 100).round(0)
+t["écart ($)"] = t["2025"] - t["2024"]; t["part de l'écart"] = (t["écart ($)"] / t["écart ($)"].sum() * 100).round(0)
 print(t.round(0).astype(int).to_string())
-print("total :", int(t["écart (€)"].sum()), "€")
+print("total :", round(t["écart ($)"].sum()), "$")
 ```
 <!--sortie-->
 ```text
-            2024    2025  écart (€)  part de l'écart
+            2024    2025  écart ($)  part de l'écart
 canal                                               
 Boutique  558143  560974       2831                2
 Réseaux   128787  146074      17287               13
 Site      502531  617715     115184               85
-total : 135302 €
+total : 135303 $
 ```
 
-(Le tableau se lit sans calcul : le **site** explique 85 % de la hausse du chiffre d'affaires, la boutique presque rien.)
+(Les lignes sont arrondies au dollar, d'où un dollar d'écart avec le total. Le tableau se lit sans calcul : le **site** explique 85 % de la hausse du chiffre d'affaires, la boutique presque rien.)
 
 
-Par catégorie, la hausse vient surtout du **Jardin** (+44 245 €) et de la **Maison** (+36 014 €), puis de la Décoration (+23 669 €), de la Cuisine (+16 127 €), du Bien-être (+10 193 €) et de la Papeterie (+5 054 €).
+Par catégorie, la hausse vient surtout du **Jardin** (+44 245 \$) et de la **Maison** (+36 014 \$), puis de la Décoration (+23 669 \$), de la Cuisine (+16 127 \$), du Bien-être (+10 193 \$) et de la Papeterie (+5 054 \$).
 
 Le même exercice vaut pour la **marge** : une marge est un produit de trois facteurs, comme le chiffre d'affaires.
 
-$$\text{marge brute}=\text{commandes}\times\underbrace{\text{panier moyen hors taxe}}_{\text{prix}\times\text{mix}}\times\text{taux de marge}.$$
+$$\text{marge brute}=\text{commandes}\times\underbrace{\text{panier moyen hors taxe}}_{\text{articles}\times\text{prix moyen}}\times\text{taux de marge}.$$
 
-En 2025, les 12 946 commandes, un panier moyen hors taxe de 85,27 € et un taux de marge de 37,96 % redonnent la marge brute de 419 017 € (identité à vérifier dans le cahier, application 6.2). Comme pour le site, on sait maintenant que la marge peut bouger parce qu'on vend **plus** (commandes), **plus cher** (panier), ou **mieux** (taux de marge, c'est-à-dire le mix de produits et les remises).
+En 2025, les 12 946 commandes, un panier moyen hors taxe de 85,27 \$ et un taux de marge de 37,96 % redonnent la marge brute de 419 017 \$ (identité à vérifier dans le cahier, application 6.3). Comme pour le site, on sait maintenant que la marge peut bouger parce qu'on vend **plus souvent** (commandes), **davantage à chaque fois** (panier), ou **mieux** (taux de marge : les prix, les coûts d'achat, les remises et le **mix**, c'est-à-dire la répartition des ventes entre les produits).
 
 Appliquons la même logique à l'**écart de marge** entre 2024 et 2025. Trois facteurs, trois effets : on valorise chaque effet en remplaçant les facteurs un par un de l'année 2024 à l'année 2025, dans l'ordre (commandes, puis panier hors taxe, puis taux de marge).
 
@@ -333,14 +333,14 @@ n24, n25 = x24["id_commande"].nunique(), x25["id_commande"].nunique()
 h24, h25 = x24["montant"].sum() / 1.2 / n24, x25["montant"].sum() / 1.2 / n25
 t24, t25 = m24 / (x24["montant"].sum() / 1.2), m25 / (x25["montant"].sum() / 1.2)
 e_volume, e_panier, e_taux = (n25 - n24) * h24 * t24, n25 * (h25 - h24) * t24, n25 * h25 * (t25 - t24)
-print("écart de marge :", round(m25 - m24), "€ = volume", round(e_volume), "+ panier", round(e_panier), "+ taux de marge", round(e_taux))
+print("écart de marge :", round(m25 - m24), "$ = volume", round(e_volume), "+ panier", round(e_panier), "+ taux de marge", round(e_taux))
 ```
 <!--sortie-->
 ```text
-écart de marge : 60450 € = volume 27270 + panier 13517 + taux de marge 19662
+écart de marge : 60450 $ = volume 27270 + panier 13517 + taux de marge 19662
 ```
 
-La marge brute gagne **60 450 €**, dont 27 270 € grâce au volume, 13 517 € grâce au panier et **19 662 € grâce au taux de marge** (de 36,2 % à 38,0 %). Le dernier effet est le plus intéressant : il ne vient ni du trafic ni du prix moyen mais du **mix** (ce que l'on vend) et des **remises**. C'est un indice que quelque chose a changé dans l'assortiment ou la politique de prix, à instruire au chapitre 7.
+La marge brute gagne **60 450 \$**, dont 27 270 \$ grâce au volume, 13 517 \$ grâce au panier et **19 662 \$ grâce au taux de marge** (de 36,2 % à 38,0 %). Le dernier effet est le plus intéressant : la boutique vend-elle de meilleurs produits, avec moins de remises ? Un contrôle s'impose avant de le croire. Les prix catalogue ont augmenté de 3 % au 1er janvier 2025, et notre table ne donne qu'un seul coût d'achat par produit, le même pour les deux années. Aux prix de 2024, le taux de marge de 2025 aurait été de 36,1 % : le gain vient **de la hausse des prix**, ni du mix ni des remises. L'arbre a **localisé** l'écart ; il a fallu un calcul de plus pour le comprendre, et le chapitre 7 en donne la méthode.
 
 
 ### 6.2.3 Lire l'arbre pour localiser un écart
@@ -355,16 +355,16 @@ $$\Delta\text{CA}=\underbrace{(n_{25}-n_{24})\,p_{24}}_{\text{effet volume}}+\un
 n24, n25 = x24["id_commande"].nunique(), x25["id_commande"].nunique()
 p24, p25 = x24["montant"].sum() / n24, x25["montant"].sum() / n25
 volume, prix = (n25 - n24) * p24, n25 * (p25 - p24)
-print("écart de CA :", round(x25["montant"].sum() - x24["montant"].sum()), "€ = volume", round(volume), "€ + panier", round(prix), "€")
+print("écart de CA :", round(x25["montant"].sum() - x24["montant"].sum()), "$ = volume", round(volume), "$ + panier", round(prix), "$")
 ```
 <!--sortie-->
 ```text
-écart de CA : 135303 € = volume 90463 € + panier 44840 €
+écart de CA : 135303 $ = volume 90463 $ + panier 44840 $
 ```
 
-Sur les 135 303 € de croissance, **les deux tiers** (90 463 €) viennent de commandes plus nombreuses, **un tiers** (44 840 €) de paniers plus gros. C'est le point de départ d'une **analyse des écarts** (c'est le sujet du chapitre complémentaire 7) : l'arbre dit **où** l'écart est, il ne dit pas encore **pourquoi**. Pour le *pourquoi*, il faut des hypothèses et des tests (chapitres 2 et 3).
+Sur les 135 303 \$ de croissance, **les deux tiers** (90 463 \$) viennent de commandes plus nombreuses, **un tiers** (44 840 \$) de paniers plus gros. C'est le point de départ d'une **analyse des écarts** (c'est le sujet du chapitre complémentaire 7) : l'arbre dit **où** l'écart est, il ne dit pas encore **pourquoi**. Pour le *pourquoi*, il faut des hypothèses et des tests (chapitres 2 et 3).
 
-> 🧪 **Remarque.** Il existe plusieurs façons de découper un écart entre deux facteurs : valoriser l'effet volume au prix de la nouvelle année donnerait un partage légèrement différent. L'important est de **choisir une convention, de l'écrire** et de s'y tenir ; l'arbre sert à **localiser**, pas à attribuer à l'euro près.
+> 🧪 **Remarque.** Il existe plusieurs façons de découper un écart entre deux facteurs : valoriser l'effet volume au prix de la nouvelle année donnerait un partage légèrement différent. L'important est de **choisir une convention, de l'écrire** et de s'y tenir ; l'arbre sert à **localiser**, pas à attribuer au dollar près.
 
 ### 6.2.4 Les cadres de référence
 
@@ -373,13 +373,13 @@ Un tableau de bord complet couvre plusieurs arbres : un cadre de référence aid
 | Cadre | Principe | Application à la boutique |
 |---|---|---|
 | **Tableau de bord équilibré** | quatre points de vue : finances, clients, processus internes, apprentissage | marge ; clients actifs ; livraisons à l'heure, ruptures ; formation de l'équipe de vente |
-| **AARRR** (« métriques pirates ») | cinq étapes du parcours client : acquisition, activation, rétention, revenu, recommandation | sessions ; ajout au panier ; clients actifs ; CA ; (recommandation : pas de mesure disponible) |
+| **AARRR** (« métriques pirates ») | cinq étapes du parcours client : acquisition, activation, rétention, revenu, recommandation | sessions ; ajout au panier ; clients actifs ; CA ; (recommandation : pas de mesure dans les données de ce volume) |
 | **OKR** (objectifs et résultats clés) | un objectif qualitatif, 2 à 4 résultats mesurables, sur un trimestre | « Livrer à temps » ; livraisons à l'heure de 73 % à 85 %… |
 | **Étoile du Nord** (*North Star*) | un seul indicateur qui résume la valeur apportée aux clients | « commandes livrées à l'heure et sans retour » |
 
 #### Le parcours AARRR sur nos données
 
-Le cadre AARRR se lit bien sur un **entonnoir** : on compte à chaque étape combien de sessions poursuivent.
+Le cadre AARRR se lit bien sur un **entonnoir** : on compte à chaque étape combien de sessions poursuivent. (L'entonnoir d'une visite couvre l'acquisition, l'activation et le revenu ; la rétention se lit dans les cohortes du chapitre 4.)
 
 ```python
 s = d["sess"]
@@ -431,7 +431,7 @@ Un OKR est une **cible** avec un point de départ mesuré : nous verrons en 6.3 
 
 #### L'étoile du Nord : un chiffre qui résume la valeur
 
-L'idée de l'étoile du Nord est de choisir **un indicateur qui ne s'améliore que si le client est vraiment servi**. Pour la boutique, un candidat : la part des commandes livrées **à l'heure et sans retour**. Elle croise la logistique (retard) et la qualité (retour), deux dimensions que les indicateurs séparés regardent isolément.
+L'idée de l'étoile du Nord est de choisir **un indicateur qui ne s'améliore que si le client est vraiment servi**. Pour la boutique, un candidat : la part des commandes expédiées (site et réseaux) livrées **à l'heure et sans retour**. Elle croise la logistique (retard) et la qualité (retour), deux dimensions que les indicateurs séparés regardent isolément.
 
 ```python
 l = d["liv"][d["liv"]["date_commande"] >= "2025-01-01"].copy()
@@ -444,7 +444,7 @@ print("livrées à l'heure :", round((1 - l["retard"].mean()) * 100, 1), "% | sa
 livrées à l'heure : 73.5 % | sans retour : 81.9 % | les deux : 59.9 %
 ```
 
-Deux indicateurs à 73 % et 82 % se combinent en **60 %** : à peine plus d'une commande sur deux est livrée à temps **et** conservée. Ce chiffre, plus bas et plus parlant, est celui que l'on peut raconter à toute l'équipe.
+Deux indicateurs à 73 % et 82 % se combinent en **60 %** : six commandes sur dix seulement sont livrées à temps **et** conservées en entier. Ce chiffre, plus bas et plus parlant, est celui que l'on peut raconter à toute l'équipe.
 
 
 ### 6.2.5 Les limites d'un cadre
@@ -455,7 +455,7 @@ Aucun cadre ne choisit à votre place. Trois réserves.
 - **Un cadre peut cacher le contexte.** AARRR a été pensé pour des produits numériques ; une boutique avec un canal physique (42 % du chiffre d'affaires en 2025) n'y trouve pas sa place sans adaptation.
 - **Trop d'indicateurs tue l'indicateur.** Chaque cadre pousse à ajouter des cases ; la règle pratique est de **ne garder que ce qui déclenche une décision** (section 6.1.1) et de rester sous une dizaine d'indicateurs par tableau de bord.
 
-> ✅ **À retenir.** Décomposez le chiffre global en un **arbre** : les produits (conversion, panier) donnent des variations en pourcentage, les sommes (canaux, catégories) des contributions en euros. L'arbre **localise** un écart sans l'expliquer. Les cadres de référence aident à couvrir tous les angles, jamais à décider ; gardez-en le **plus petit nombre d'indicateurs** qui déclenchent encore une action.
+> ✅ **À retenir.** Décomposez le chiffre global en un **arbre** : les produits (conversion, panier) donnent des variations en pourcentage, les sommes (canaux, catégories) des contributions en dollars. L'arbre **localise** un écart sans l'expliquer. Les cadres de référence aident à couvrir tous les angles, jamais à décider ; gardez-en le **plus petit nombre d'indicateurs** qui déclenchent encore une action.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 6 : applications 6.3 et 6.4, exercices 6.6 à 6.8.
 
@@ -476,11 +476,11 @@ Une cible raisonnable est **ancrée dans ce qui s'est déjà produit**. Voici l'
 
 ```python
 ca_ht = d["cr"].assign(annee=d["cr"]["mois"].str[:4]).groupby("annee")["ca_ht"].sum()
-print(pd.DataFrame({"CA HT (€)": ca_ht.round(0).astype(int), "croissance (%)": (ca_ht.pct_change() * 100).round(1)}).to_string())
+print(pd.DataFrame({"CA HT ($)": ca_ht.round(0).astype(int), "croissance (%)": (ca_ht.pct_change() * 100).round(1)}).to_string())
 ```
 <!--sortie-->
 ```text
-       CA HT (€)  croissance (%)
+       CA HT ($)  croissance (%)
 annee                           
 2023      949111             NaN
 2024      991218             4.4
@@ -511,7 +511,7 @@ Transporteur B  35.5       73.6           78.5      44.1
 Transporteur C  19.7       47.8           54.0      15.0
 ```
 
-Le transporteur C livre **la moitié** de ses colis à l'heure (47,8 %) contre 84,7 % pour A, et décembre est mauvais pour **tous** : même le meilleur transporteur tombe à 61,7 % ce mois-là. Deux leviers donc, que l'on peut chiffrer : remplacer C par A, et ramener décembre au niveau du reste de l'année.
+Le transporteur C livre **moins de la moitié** de ses colis à l'heure (47,8 %) contre 84,7 % pour A, et décembre est mauvais pour **tous** : même le meilleur transporteur tombe à 61,7 % ce mois-là. Deux leviers donc, que l'on peut chiffrer : remplacer C par A, et ramener décembre au niveau du reste de l'année.
 
 ```python
 ok_hors = liv25[~liv25["dec"]].groupby("transporteur")["ok"].mean(); part = liv25["transporteur"].value_counts(normalize=True)
@@ -526,7 +526,7 @@ print("actuel :", round(actuel * 100, 1), "% | C remplacé par A :", round(seul 
 actuel : 73.5 % | C remplacé par A : 80.7 % | et décembre comme le reste de l'année : 85.1 %
 ```
 
-Le seul remplacement de C porte les livraisons à l'heure de 73,5 % à 80,7 % ; ajouter un décembre aussi bon que le reste de l'année les porte à 85,1 %. L'objectif de **85 %** est donc **tout juste atteignable, à condition d'agir sur les deux leviers** ; avec un seul, il ne l'est pas. Voilà ce que veut dire « ancrer une cible dans les leviers » : on peut raconter, ligne par ligne, d'où viendront les points. (Ces simulations supposent que les nouveaux colis se comportent comme les anciens du même transporteur ; une hypothèse à vérifier en cours de route.)
+Le seul remplacement de C porte les livraisons à l'heure de 73,5 % à 80,7 % ; ajouter un décembre aussi bon que le reste de l'année les porte à 85,1 %. L'objectif de **85 %** est donc **tout juste atteignable, à condition d'agir sur les deux leviers** ; avec un seul, il ne l'est pas (un décembre normal, sans changer de transporteur, donnerait environ 78 %). Voilà ce que veut dire « ancrer une cible dans les leviers » : on peut raconter, ligne par ligne, d'où viendront les points. (Ces simulations supposent que les nouveaux colis se comportent comme les anciens du même transporteur ; une hypothèse à vérifier en cours de route.)
 
 
 ### 6.3.2 Choisir une référence
@@ -551,24 +551,24 @@ print(pos[["indicateur", "boutique", "quartile_1", "mediane", "quartile_3", "pos
                         indicateur  boutique  quartile_1  mediane  quartile_3      position
        Taux de marge brute (HT, %)     37.96        33.0     38.0        42.0 dans la norme
         Taux de retour (lignes, %)      6.29         3.5      5.5         8.5 dans la norme
-                  Panier moyen (€)    102.33        70.0     92.0       118.0 dans la norme
+                  Panier moyen ($)    102.33        70.0     92.0       118.0 dans la norme
     Taux de conversion du site (%)      4.78         1.8      2.6         3.8      meilleur
        Part du site dans le CA (%)     46.63        20.0     35.0        50.0 dans la norme
         Rotation du stock (par an)      4.23         3.0      4.2         5.8 dans la norme
       Taux de rupture de stock (%)      7.36         2.0      4.0         7.0     moins bon
           Livraisons à l'heure (%)     73.47        86.0     92.0        96.0     moins bon
-Coût d'acquisition d'un client (€)     98.58        11.0     18.0        27.0     moins bon
+Coût d'acquisition d'un client ($)     98.58        11.0     18.0        27.0     moins bon
     Clients actifs sur 12 mois (%)     64.58        30.0     42.0        55.0      meilleur
     Frais de personnel / CA HT (%)     12.78        19.0     24.0        29.0 à interpréter
 ```
 
-![La boutique par rapport au secteur : un point par indicateur, la bande bleue étant la zone entre le premier et le troisième quartile du secteur (valeurs fictives). Pour la rupture de stock, le coût d'acquisition et le taux de retour, plus bas est meilleur.](figures/ch06-benchmark.png)
+![La boutique par rapport au secteur : un point par indicateur, la bande bleue étant la zone entre le premier et le troisième quartile du secteur (valeurs fictives). Pour la rupture de stock, le coût d'acquisition et le taux de retour, plus bas est meilleur. Un triangle signale une valeur très éloignée de la bande, ramenée au bord du graphique.](figures/ch06-benchmark.png)
 
 
 Quatre enseignements.
 
 - **La conversion du site (4,78 %) et la part des clients actifs (64,6 %) dépassent le troisième quartile** du secteur : des points forts, mais à vérifier avant d'être fêtés. La conversion d'un site dépend de la définition de la session et du trafic ; un trafic très qualifié (e-mail, direct) la gonfle.
-- **Les livraisons à l'heure (73,5 %), la rupture de stock (7,4 %) et le coût d'acquisition d'un client (98,6 €)** sont du **mauvais côté** : les deux premiers confirment l'inquiétude de la gérante ; l'écart du dernier (98,6 € contre une médiane de 18 €) est si grand qu'il faut d'abord **vérifier la définition** (clients nouveaux ou clients inscrits, dépenses de marketing comprises ou non) avant d'y voir un problème commercial.
+- **Les livraisons à l'heure (73,5 %), la rupture de stock (7,4 %) et le coût d'acquisition d'un client (98,6 \$)** sont du **mauvais côté** : les deux premiers confirment l'inquiétude de la gérante ; l'écart du dernier (98,6 \$ contre une médiane de 18 \$) est si grand qu'il faut d'abord **vérifier la définition** (clients nouveaux ou clients inscrits, dépenses de marketing comprises ou non) avant d'y voir un problème commercial.
 - **Les frais de personnel rapportés au chiffre d'affaires (12,8 %)** sont très inférieurs à la médiane : on ne sait pas si c'est une bonne nouvelle (efficacité) ou un signe de sous-effectif. L'indicateur n'a **pas de sens unique** : il est « à interpréter », et la fiche doit le dire.
 - Les indicateurs « dans la norme » ne sont pas pour autant bons : **la norme du secteur peut être médiocre**.
 
@@ -593,7 +593,7 @@ mois : de -7.9 % à 11.0 % | écart-type 6.0 points | mois à plus de 5 % : 7 su
 cellules (mois x catégorie x canal) : écart absolu médian 15.1 % | cellules à plus de 5 % : 82 %
 ```
 
-Sur l'année, le réalisé dépasse le budget de 3,6 %. Par mois, l'écart va de −7,9 % à +11,0 %, avec un écart-type de six points : **sept mois sur douze** sortent d'une fourchette de ±5 %. Dans le détail (mois × catégorie × canal), l'écart absolu médian atteint 15 % et 82 % des cellules s'écartent de plus de 5 %. Conclusion pratique : **un seuil d'alerte plus étroit que l'erreur habituelle du budget alerte en permanence**. Si le budget se trompe de ±6 points d'un mois à l'autre, un voyant rouge à ±5 % sera rouge presque une fois sur deux, et plus personne ne le regardera.
+Sur l'année, le réalisé dépasse le budget de 3,6 %. Par mois, l'écart va de −7,9 % à +11,0 %, avec un écart-type de six points : **sept mois sur douze** sortent d'une fourchette de ±5 %. Dans le détail (mois × catégorie × canal), l'écart absolu médian atteint 15 % et 82 % des cellules s'écartent de plus de 5 %. Conclusion pratique : **un seuil d'alerte plus étroit que l'erreur habituelle du budget alerte en permanence**. Si le budget se trompe de ±6 points d'un mois à l'autre, un voyant rouge à ±5 % s'allumera environ un mois sur deux (sept sur douze en 2025), et plus personne ne le regardera.
 
 > ✅ **À retenir.** Un budget a une **précision**, que l'on mesure sur les années passées. Un seuil sur l'écart au budget doit être **plus large que cette précision** ; sinon on produit des alertes qui n'en sont pas.
 
@@ -628,7 +628,7 @@ Les données de la boutique le confirment : sur 52 semaines de 2025, l'écart-ty
 
 Les cartes de contrôle, inventées pour surveiller des chaînes de production, répondent à la question précédente. On trace l'indicateur dans le temps, avec sa **valeur centrale** et des **limites** à ±3 écarts-types du bruit attendu. Pour une **proportion** (taux de retour, livraisons à l'heure, conversion), l'écart-type du bruit d'une semaine est $\sqrt{\bar p(1-\bar p)/n}$, où $n$ est l'effectif de la semaine : les limites sont plus larges quand $n$ est petit.
 
-Règle de lecture, très simple : un point **hors des limites** est un **signal** (une cause existe probablement) ; un point à l'intérieur est du **bruit** (ne rien faire). On ajoute une zone **orange** entre 2 et 3 écarts-types, et l'on obtient trois couleurs fondées sur la mesure, pas sur l'intuition. Appliquons-le aux livraisons à l'heure, en calculant la valeur centrale et les limites **avant le 24 novembre** (l'historique « normal »), puis en jugeant toutes les semaines.
+Règle de lecture, très simple : un point **hors des limites** est un **signal** (une cause existe probablement) ; un point à l'intérieur **peut s'expliquer par le bruit** (on ne réagit pas, sans pour autant avoir prouvé que rien n'a changé). On ajoute une zone **orange** entre 2 et 3 écarts-types du côté défavorable, et l'on obtient trois couleurs fondées sur la mesure, pas sur l'intuition. Le hasard seul allume l'orange environ une semaine par an et par indicateur : un orange isolé se surveille, un rouge s'instruit. Appliquons-le aux livraisons à l'heure, en calculant la valeur centrale et les limites **avant le 24 novembre** (l'historique « normal »), puis en jugeant toutes les semaines d'au moins 100 livraisons.
 
 ```python
 liv = d["liv"][d["liv"]["date_commande"] >= "2025-01-01"].assign(ok=lambda t: 1 - t["retard"])
@@ -651,9 +651,9 @@ semaine  à l'heure (%)     z
   22/12           44.7 -13.2
 ```
 
-Sur 48 semaines, **44 sont vertes et 4 sont rouges**, et les quatre rouges sont **les quatre semaines de décembre** : 46 % de livraisons à l'heure la semaine du 1er décembre, soit plus de douze écarts-types sous la normale. Une carte de contrôle aurait déclenché l'alerte **dès la première semaine de décembre** ; la gérante, qui regardait quarante chiffres, l'a vue trois semaines plus tard.
+Sur 48 semaines, **44 sont vertes et 4 sont rouges**, et les quatre rouges sont **les quatre semaines de décembre** : 46 % de livraisons à l'heure la semaine du 1er décembre, soit plus de douze écarts-types sous la normale. Une carte de contrôle aurait déclenché l'alerte **dès la première semaine de décembre** (en pratique une semaine après, le temps que le délai promis de six jours soit écoulé) ; la gérante, qui regardait quarante chiffres, l'a vue trois semaines plus tard.
 
-La même carte appliquée au taux de retour n'enregistre **aucun point hors limites** : le taux de retour est stable, et c'est précisément ce que l'on veut savoir pour **ne pas** s'en occuper.
+La même carte appliquée au taux de retour n'enregistre **aucun point hors limites** : rien n'indique que le taux de retour ait changé en cours d'année, et c'est précisément ce que l'on veut savoir pour **ne pas** s'en occuper.
 
 ![Cartes de contrôle de 2025. À gauche, le taux de retour reste dans les limites (pas de signal). À droite, les livraisons à l'heure sortent des limites en décembre (points rouges) : le signal apparaît dès la première semaine.](figures/ch06-cartes-controle.png)
 
@@ -661,22 +661,23 @@ La même carte appliquée au taux de retour n'enregistre **aucun point hors limi
 **Les indicateurs saisonniers.** Une carte de contrôle sur le chiffre d'affaires brut serait inutile : décembre n'est pas « anormal », il est saisonnier. On compare alors **à la même période de l'an dernier** et l'on contrôle la **croissance**. Les douze croissances mensuelles de 2025 ont une moyenne de 11,4 % et un écart-type de 6,5 points ; le seul mois en baisse, **mai (−1,2 %)**, est à 1,9 écart-type de la moyenne : sous la limite d'alerte de deux écarts-types, donc **un mois à surveiller, pas à commenter**.
 
 
-Trois précautions pour utiliser ces cartes.
+Quatre précautions pour utiliser ces cartes.
 
-- **Calculer les limites sur un historique « normal »**, pas sur la période que l'on juge : si l'on avait inclus décembre dans la valeur centrale, les limites se seraient élargies et l'alerte aurait disparu.
+- **Calculer les limites sur un historique « normal »**, pas sur la période que l'on juge : si l'on avait inclus décembre, la valeur centrale serait tombée de 78,2 % à 73,5 %. Décembre est si mauvais qu'il serait quand même sorti des limites, mais une dégradation plus modérée aurait pu passer inaperçue, et trois bonnes semaines ordinaires auraient été signalées à tort.
 - **Tenir compte de la saison** pour un indicateur saisonnier : un chiffre d'affaires de décembre ne se juge pas sur la moyenne de l'année, mais sur le décembre précédent (chapitre 5).
+- **Se demander si les observations sont indépendantes**, car la formule de l'écart-type le suppose. Une rupture de stock dure souvent plusieurs jours : 140 produit-jours d'une semaine apportent moins d'information que 140 tirages séparés, le bruit réel est plus fort et la carte alerte trop souvent.
 - **Ne pas confondre signal et cause** : la carte dit *quand* quelque chose a changé, pas *quoi*. Ici la cause est à chercher dans la logistique de fin d'année (transporteurs, volumes), ce que le chapitre 11 reprend.
 
 ### 6.3.6 Le tableau de bord d'une page et le dictionnaire des KPI
 
-Il reste à tout assembler. Un tableau de bord réussi tient en **une page**, ne contient que des indicateurs liés à une décision, affiche pour chacun la **valeur**, la **comparaison** (année précédente ou secteur) et la **tendance**, et colore l'état **selon une règle écrite**. Voici celui de la boutique pour 2025 : les huit indicateurs de pilotage retenus, avec leur tendance mensuelle ; la couleur du cadre est la **position par rapport au secteur** (6.3.2).
+Il reste à tout assembler. Un tableau de bord réussi tient en **une page**, ne contient que des indicateurs liés à une décision, affiche pour chacun la **valeur**, la **comparaison** (année précédente ou secteur) et la **tendance**, et colore l'état **selon une règle écrite**. Voici celui de la boutique pour 2025 : les huit indicateurs retenus, avec leur tendance mensuelle ; la couleur du cadre est la **position par rapport au secteur** (6.3.2).
 
 ![Tableau de bord de la boutique en 2025 : huit indicateurs, chacun avec sa valeur annuelle, sa comparaison (2024 ou secteur) et sa tendance mensuelle. Le cadre est vert quand l'indicateur est meilleur que le secteur, bleu dans la norme, rouge moins bon, gris sans référence.](figures/ch06-tableau-bord.png)
 
 
 Deux lectures immédiates : les **livraisons à l'heure s'effondrent en fin d'année** (et les ruptures de stock montent à la même période), alors que le chiffre d'affaires et les commandes progressent. C'est exactement le genre de message que quarante chiffres noyaient.
 
-Reste le **dictionnaire des KPI** : une fiche par indicateur (6.1.2), regroupée en tableau. Les seuils d'alerte sont ceux des cartes de contrôle de 6.3.5, calculés sur les semaines « normales » de 2025.
+Reste le **dictionnaire des KPI** : une fiche par indicateur (6.1.2), regroupée en tableau. Les seuils d'alerte viennent des cartes de contrôle de 6.3.5, pour une semaine d'effectif typique : ils sont calculés avant le 24 novembre pour les livraisons, sur toute l'année pour les trois autres. C'est une simplification : la conversion et les ruptures montent en fin d'année, ce qui déplace leur valeur centrale (le cahier refait le calcul, application 6.6).
 
 ```python
 sh = O.seuils_hebdo(d)
@@ -697,9 +698,11 @@ Rupture de stock                7.2        11.6       13.8      139.0
 | **Taux de retour** | lignes retournées ÷ lignes vendues | tous canaux ; semaine de **vente**, **mûrie** trois semaines | responsable des achats | hebdomadaire | plus de 8,3 % / plus de 9,3 % |
 | **Conversion du site** | commandes ÷ sessions | site ; semaine | responsable du site | hebdomadaire | moins de 3,9 % / moins de 3,5 % |
 | **Rupture de stock** | produit-jours en rupture ÷ produit-jours | 20 produits principaux ; semaine | responsable des achats | hebdomadaire | plus de 11,6 % / plus de 13,8 % |
-| **Panier moyen** | CA TTC ÷ commandes distinctes | tous canaux ; mois | gérante | mensuelle | écart à l'an dernier au-delà de la précision du budget (6.3.3) |
-| **Taux de marge brute** | (CA HT − coût d'achat) ÷ CA HT | tous canaux ; mois | gérante | mensuelle | baisse de plus de 2 points d'un mois à l'autre |
+| **Panier moyen** | CA TTC ÷ commandes distinctes | tous canaux ; mois | gérante | mensuelle | recul de plus de 4 % sur le même mois de l'an dernier |
+| **Taux de marge brute** | (CA HT − coût d'achat) ÷ CA HT | tous canaux ; mois | gérante | mensuelle | baisse de plus de 1 point sur le même mois de l'an dernier |
 
+
+Pour les deux indicateurs mensuels, on compare au **même mois de l'an dernier**, pour ne pas s'alarmer à chaque période de soldes. En 2025, la croissance mensuelle du panier moyen a une moyenne de 3,6 % et un écart-type de 3,9 points : −4 % est à deux écarts-types. L'écart annuel du taux de marge ne varie que de 0,4 point (écart-type) d'un mois à l'autre : une baisse de 1 point sortirait donc nettement de l'ordinaire.
 
 Ce dictionnaire est la **mémoire** du tableau de bord : le jour où le chiffre bouge, il évite de se demander ce qu'il mesure, qui s'en occupe, et à partir de quand on s'alarme.
 
@@ -724,9 +727,9 @@ Vous savez maintenant :
 
 - **choisir un indicateur** par la décision qu'il éclaire (un chiffre, une personne qui peut agir, une action possible), distinguer **résultat** et **pilotage**, **taux** et **volume** ;
 - **écrire la fiche d'un KPI** (formule, périmètre, période, source, propriétaire, fréquence, sens favorable, limites) et **calculer** tous les indicateurs d'une entreprise par **une seule fonction** ;
-- **repérer les pièges de calcul** : la moyenne des moyennes (2,8 % de taux global contre 6 % de moyenne simple dans l'exemple à la main), un mot et trois formules (6,3 %, 13,6 % ou 6,4 % de « retours »), les périodes qui ne se superposent pas (101 retours de 2025 datés de 2026), le cumul qui masque la tendance ;
-- **reconnaître la loi de Goodhart** et la contrer par un **contre-indicateur** : le nombre de commandes monte de 8 % les jours de promotion pendant que la marge baisse de 21 %, un seuil de panier à 40 € fait gagner 22 % de panier moyen et coûte 5 % de chiffre d'affaires, un trafic de mauvaise qualité fait reculer la conversion de 7 % ;
-- **décomposer un chiffre en arbre** : multiplicatif (chiffre d'affaires du site = 127 022 sessions × 4,785 % × 101,63 € = 617 715 €, à l'euro près) et additif (canaux, catégories), répartir un écart entre volume et panier (90 463 € contre 44 840 €) pour **localiser** un écart sans l'expliquer ;
+- **repérer les pièges de calcul** : la moyenne des moyennes (2,8 % de taux global contre 6 % de moyenne simple dans l'exemple à la main), un mot et trois formules (6,3 %, 13,6 % ou 6,4 % de « retours »), les périodes qui ne se superposent pas (101 retours de ventes de 2025 datés de 2026), le cumul qui masque la tendance ;
+- **reconnaître la loi de Goodhart** et la contrer par un **contre-indicateur** : le nombre de commandes monte de 8 % les jours de promotion pendant que la marge baisse de 21 %, un seuil de panier à 40 \$ fait gagner 22 % de panier moyen et coûte jusqu'à 5 % de chiffre d'affaires, un trafic de mauvaise qualité fait reculer la conversion de 7 % tout en ajoutant 7 % de commandes ;
+- **décomposer un chiffre en arbre** : multiplicatif (chiffre d'affaires du site = 127 022 sessions × 4,785 % × 101,63 \$ = 617 715 \$, au dollar près) et additif (canaux, catégories), répartir un écart entre volume et panier (90 463 \$ contre 44 840 \$) pour **localiser** un écart sans l'expliquer ;
 - **situer** les cadres de référence (tableau de bord équilibré, AARRR, OKR, étoile du Nord) et en voir les limites ;
 - **fixer une cible** (base, ambition, horizon), **choisir une référence** (hier, l'an dernier, budget, secteur) et en connaître les limites, **mesurer la précision d'un budget** (écart-type mensuel de six points) ;
 - **distinguer bruit et signal** par la simulation et par les **cartes de contrôle** : près d'une semaine sur trois s'écarte d'un point d'un taux qui ne change pas, et pourtant les quatre semaines de décembre sortent des limites des livraisons à l'heure, dès la première ;
@@ -737,11 +740,11 @@ Le tableau suivant résume ce que nous avons mesuré sur la boutique en 2025.
 | Question | Résultat |
 |---|---|
 | Croissance 2024-2025 : chiffre d'affaires, commandes, panier moyen | +11,4 % ; +7,6 % ; +3,5 % |
-| D'où vient la croissance ? | canal Site : 85 % de l'écart ; volume : 90 463 € sur 135 303 € |
-| Indicateurs du mauvais côté du secteur | livraisons à l'heure (73,5 %), rupture de stock (7,4 %), coût d'acquisition (98,6 €, définition à vérifier) |
+| D'où vient la croissance ? | canal Site : 85 % de l'écart ; volume : 90 463 \$ sur 135 303 \$ |
+| Indicateurs du mauvais côté du secteur | livraisons à l'heure (73,5 %), rupture de stock (7,4 %), coût d'acquisition (98,6 \$, définition à vérifier) |
 | Indicateur « étoile du Nord » proposé | commandes livrées à l'heure et sans retour : 59,9 % |
 | Précision du budget | écart mensuel de −7,9 % à +11,0 %, 7 mois sur 12 à plus de 5 % |
-| Seuil d'alerte des livraisons à l'heure | orange sous 71 %, rouge sous 68 % ; décembre : rouge quatre semaines de suite |
+| Seuil d'alerte des livraisons à l'heure | orange sous 71 %, rouge sous 67,5 % ; décembre : rouge quatre semaines de suite |
 
 Le fil conducteur du chapitre tient en une phrase : **un indicateur n'est utile que s'il est défini, comparé à quelque chose et lu avec la variabilité du hasard**. Trois habitudes à retenir :
 

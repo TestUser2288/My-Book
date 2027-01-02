@@ -57,7 +57,7 @@ NUM ecart_jour -9,8
 
 ![Le même chiffre d'affaires de septembre à décembre 2025 au jour, à la semaine et au mois.](figures/ch05-pas.png)
 
-Un exemple suffit pour se méfier des mois bruts. Février 2025 a vendu 72 642 \$ et janvier 89 179 \$ : février est **-18,5 %** plus bas. Mais janvier a 31 jours et février 28 : ramené **au jour**, février vend 2 594 \$ par jour contre 2 877 \$ en janvier, soit seulement **-9,8 %**. Plus de la moitié de l'écart apparent vient simplement de la longueur du mois.
+Un exemple suffit pour se méfier des mois bruts. Février 2025 a vendu 72 642 \$ et janvier 89 179 \$ : février est **-18,5 %** plus bas. Mais janvier a 31 jours et février 28 : ramené **au jour**, février vend 2 594 \$ par jour contre 2 877 \$ en janvier, soit seulement **-9,8 %**. Près de la moitié de l'écart apparent vient simplement de la longueur du mois.
 
 > 🧭 **En pratique.** Choisissez le pas selon **la décision**. Un réapprovisionnement hebdomadaire se pilote à la semaine ; un budget annuel au mois. Gardez toujours la série au pas le plus fin : on peut toujours agréger, on ne peut jamais désagréger. Et n'agrégez pas des pourcentages (5.1.9) : on **somme** les montants, puis on calcule le pourcentage.
 
@@ -75,6 +75,8 @@ NUM("yoy_min", fr(yoy25.min())); NUM("yoy_max", fr(yoy25.max())); NUM("yoy_sd", 
 r12 = m.rolling(12).sum(); g12 = (r12 / r12.shift(12) - 1) * 100
 for d, cle in (("2024-12-01", "g_dec24"), ("2025-03-01", "g_mar25"), ("2025-06-01", "g_jun25"), ("2025-09-01", "g_sep25"), ("2025-12-01", "g_dec25")):
     NUM(cle, fr(g12[d]))
+h1, h2 = [(m[f"2025-{a}":f"2025-{b}"].sum() / m[f"2024-{a}":f"2024-{b}"].sum() - 1) * 100 for a, b in (("01", "06"), ("07", "12"))]
+NUM("g_sem1", fr(h1)); NUM("g_sem2", fr(h2))
 NUM("jan_dec", fr((m["2025-01-01"] / m["2024-12-01"] - 1) * 100))
 ```
 <!--sortie-->
@@ -87,10 +89,12 @@ NUM g_mar25 5,1
 NUM g_jun25 5,0
 NUM g_sep25 7,4
 NUM g_dec25 11,4
+NUM g_sem1 7,7
+NUM g_sem2 14,3
 NUM jan_dec -43,3
 ```
 
-Pour lisser le bruit sans perdre la comparaison à l'an dernier, on utilise le **glissement annuel** : on somme les **douze derniers mois** et l'on compare à la somme des douze mois d'un an plus tôt. Cette mesure couvre toujours une année complète, donc toute la saison. Ses valeurs racontent l'accélération : 4,4 % à fin 2024, 5,1 % à fin mars 2025, 5,0 % à fin juin, 7,4 % à fin septembre, et 11,4 % à fin 2025. La progression ne se répartit donc pas uniformément : elle s'est nettement accélérée à partir de l'été 2025.
+Pour lisser le bruit sans perdre la comparaison à l'an dernier, on utilise le **glissement annuel** : on somme les **douze derniers mois** et l'on compare à la somme des douze mois d'un an plus tôt. Cette mesure couvre toujours une année complète, donc toute la saison. Ses valeurs racontent l'accélération : 4,4 % à fin 2024, 5,1 % à fin mars 2025, 5,0 % à fin juin, 7,4 % à fin septembre, et 11,4 % à fin 2025. La progression ne se répartit donc pas uniformément : comparé au même semestre de 2024, le premier semestre de 2025 gagne 7,7 % et le second 14,3 %. Attention toutefois au **retard** de cette mesure : une hausse survenue en janvier n'y entre que mois après mois, et n'y pèse en entier qu'au bout d'un an.
 
 > ⚠️ **Piège : la comparaison de mois consécutifs.** De décembre 2024 à janvier 2025, le chiffre d'affaires « chute » de **-43,3 %**. Personne n'en conclura à une catastrophe : janvier est toujours le lendemain de décembre. Comparer deux mois voisins sur une série saisonnière mesure la saison, pas la tendance. Quand on doit absolument comparer un mois au précédent, on le fait sur la série **désaisonnalisée** (5.1.4 et 5.1.5).
 
@@ -182,7 +186,7 @@ figure : ch05-indices.png
 
 Décembre vaut 1,583 fois un mois moyen, novembre 1,281, février seulement 0,677 ; les douze indices somment à 12,000. **Désaisonnaliser** une série, c'est diviser chaque mois par son indice : on obtient ce que le mois « aurait vendu » dans un mois moyen, et les mois deviennent enfin comparables entre eux.
 
-> 📐 **Pourquoi normaliser ?** Un indice saisonnier n'a de sens que **relativement** : si tous les indices étaient multipliés par 2, la saison ne changerait pas, mais la série désaisonnalisée serait divisée par 2 et sa tendance serait faussée d'un facteur arbitraire. La normalisation (moyenne 1) fixe l'échelle : la série désaisonnalisée a le **même niveau moyen** que la série d'origine.
+> 📐 **Pourquoi normaliser ?** Un indice saisonnier n'a de sens que **relativement** : si tous les indices étaient multipliés par 2, la saison ne changerait pas, mais la série désaisonnalisée serait divisée par 2 et sa tendance serait faussée d'un facteur arbitraire. La normalisation (moyenne 1) fixe l'échelle : la série désaisonnalisée garde **à peu près le même niveau moyen** que la série d'origine.
 
 ### 5.1.5 Décomposer : additif ou multiplicatif, `seasonal_decompose` et STL
 
@@ -231,11 +235,11 @@ NUM rap2025 2,53
 NUM dif2025 111 202
 ```
 
-Les deux outils racontent la même saison, avec une nuance instructive. `seasonal_decompose` impose un **profil unique** pour toute la période : janvier vaut 0,821, exactement la valeur calculée à la main plus haut. STL, plus souple, laisse le profil **évoluer lentement** : son indice de janvier est de 0,735 en 2023, 0,800 en 2024 et 0,871 en 2025. Un janvier qui s'étoffe d'une année sur l'autre est un fait que le profil unique ignore ; avec trois années seulement, on ne sait pas encore s'il s'agit d'une vraie évolution de la saison ou du bruit. Avec `robust=True`, STL n'est en outre pas dérangé par un mois exceptionnel.
+Les deux outils racontent la même saison, avec une nuance instructive. `seasonal_decompose` impose un **profil unique** pour toute la période : janvier vaut 0,821, exactement l'indice obtenu en 5.1.4. STL, plus souple, laisse le profil **évoluer lentement** : son indice de janvier est de 0,735 en 2023, 0,800 en 2024 et 0,871 en 2025. Un profil unique ne peut pas montrer un janvier qui s'étoffe d'une année sur l'autre ; mais avec trois années seulement, les données ne disent pas s'il s'agit d'une vraie évolution de la saison ou du bruit (ici, la vérité programmée a un profil fixe : c'est du bruit). Avec `robust=True`, STL est en outre peu dérangé par un mois exceptionnel.
 
 ![Décomposition multiplicative du chiffre d'affaires mensuel : observé, tendance, saison et résidu.](figures/ch05-decomposition.png)
 
-**Additif ou multiplicatif ?** Regardons l'écart entre décembre et février, chaque année. Le **rapport** décembre/février est quasi constant : 2,50 en 2023, 2,46 en 2024, 2,53 en 2025. La **différence** en dollars, elle, augmente : 94 306 \$ en 2023, 93 366 \$ en 2024, 111 202 \$ en 2025. La saison se comporte comme un **coefficient** qui s'applique à un niveau qui monte : c'est le signe d'un modèle **multiplicatif**. En pratique, si l'on hésite, on prend le logarithme de la série : un modèle multiplicatif devient additif, et tous les outils additifs redeviennent utilisables.
+**Additif ou multiplicatif ?** Regardons l'écart entre décembre et février, chaque année. Le **rapport** décembre/février est quasi constant : 2,50 en 2023, 2,46 en 2024, 2,53 en 2025. La **différence** en dollars ne l'est pas : 94 306 \$ en 2023, 93 366 \$ en 2024, 111 202 \$ en 2025, soit 18 % de plus en deux ans, à peu près comme le chiffre d'affaires annuel (+16 %). La saison se comporte comme un **coefficient** qui s'applique à un niveau qui monte : c'est le signe d'un modèle **multiplicatif** (un indice plutôt qu'une preuve, avec trois années). En pratique, si l'on hésite, on prend le logarithme de la série : un modèle multiplicatif devient additif, et tous les outils additifs redeviennent utilisables.
 
 Le **résidu** de la décomposition est un indice autour de 1 : il va de 0,941 à 1,052, avec un écart-type de 3,0 % (la valeur la plus basse est celle de 01/2024, le mois où la série s'écarte le plus de « tendance × saison »). Un résidu qui garderait une structure (une série de mois consécutifs tous du même côté de 1, par exemple) dirait que la décomposition a oublié quelque chose, par exemple une **rupture**.
 
@@ -275,9 +279,9 @@ NUM saut_lo -0,8
 NUM saut_hi 8,0
 ```
 
-La progression estimée est de **8,2 % par an**, avec un intervalle à 95 % de 6,4 % à 10,0 %. Zéro est loin de l'intervalle (la probabilité qu'une telle pente apparaisse par hasard est inférieure à un pour mille) : **oui, les ventes progressent vraiment, au-delà de la saison**.
+La progression estimée est de **8,2 % par an**, avec un intervalle à 95 % de 6,4 % à 10,0 %. Zéro est loin de l'intervalle (si la tendance était nulle, une pente aussi éloignée de zéro apparaîtrait moins d'une fois sur mille) : **oui, les ventes progressent vraiment, au-delà de la saison**.
 
-Deux précautions de méthode. D'abord, les erreurs d'une série temporelle sont **corrélées** d'un mois au suivant ; une régression ordinaire, qui suppose des erreurs indépendantes, annoncerait un intervalle **trop étroit**. L'option `cov_type="HAC"` (erreurs robustes à l'autocorrélation) corrige cela. Ensuite, la droite suppose une croissance **régulière**. Or nous savons que 2025 est différente (prix, voir 5.1.8). Ajoutons à la régression un **saut** de niveau en janvier 2025 : la tendance est alors de **6,5 % par an** (intervalle 3,6 % à 9,6 %) et le saut de **3,5 %** (intervalle -0,8 % à 8,0 %). Les intervalles sont larges, parce que trois années ne fournissent que 36 points ; mais les deux estimations sont proches de ce que la **vérité programmée** annonce : une demande qui croît de **6 % par an** et un prix catalogue relevé de **3 %** au 1er janvier 2025.
+Deux précautions de méthode. D'abord, les erreurs d'une série temporelle sont **corrélées** d'un mois au suivant ; une régression ordinaire, qui suppose des erreurs indépendantes, annoncerait un intervalle **trop étroit**. L'option `cov_type="HAC"` (erreurs robustes à l'autocorrélation) en tient compte, de façon approximative avec 36 points seulement. Ensuite, la droite suppose une croissance **régulière**. Or nous savons que 2025 est différente (prix, voir 5.1.8). Ajoutons à la régression un **saut** de niveau en janvier 2025 : la tendance est alors de **6,5 % par an** (intervalle 3,6 % à 9,6 %) et le saut de **3,5 %** (intervalle -0,8 % à 8,0 %). Les intervalles sont larges, parce que trois années ne fournissent que 36 points, et celui du saut contient zéro : ces données seules ne suffisent pas à l'établir, c'est le catalogue (5.1.8) qui le prouve. Mais les deux estimations sont proches de ce que la **vérité programmée** annonce : une demande qui croît de **6 % par an** et un prix catalogue relevé de **3 %** au 1er janvier 2025.
 
 > 🧪 **Remarque.** La tendance à +8,2 % de la première régression est un **mélange** : de la croissance de fond (6 %) et d'un relèvement de prix ponctuel (3 %) étalé sur toute la série. Elle décrit bien le passé, et prédit mal le futur : si les prix ne montent plus, la progression sera plus proche de 6 % que de 8,2 %. Une tendance estimée n'est jamais une loi ; c'est un **résumé du passé** dont on doit connaître les ingrédients.
 
@@ -321,9 +325,9 @@ figure : ch05-jours-semaine.png
 
 ![Indice du jour de semaine du chiffre d'affaires quotidien : le samedi est le jour fort, le dimanche le jour faible.](figures/ch05-jours-semaine.png)
 
-Le samedi vend 1,390 fois un jour moyen, le dimanche 0,657 : le samedi vend **2,1 fois plus** que le dimanche. Ce motif hebdomadaire est de loin le plus fort de la série ; il est aussi la raison pour laquelle on ne compare jamais « hier » à « avant-hier ».
+Le samedi vend 1,390 fois un jour moyen, le dimanche 0,657 : le samedi vend **2,1 fois plus** que le dimanche. Ce motif hebdomadaire est presque aussi marqué que la saison annuelle (décembre vend 2,3 fois plus que février), et il revient toutes les semaines : c'est la raison pour laquelle on ne compare jamais « hier » à « avant-hier ».
 
-Au mois, le calendrier agit de façon plus discrète : un mois qui compte cinq samedis au lieu de quatre est mécaniquement un peu plus fort. En pondérant chaque jour par son indice, on obtient un **facteur de calendrier mensuel**. Sur nos 36 mois, il varie de 0,984 à 1,019, soit un écart de **3,5 %** entre le mois le mieux et le moins bien doté. L'effet est modeste, mais il suffit à produire des variations de quelques points d'un mois sur l'autre. Pour une analyse fine, on **corrige** le mois en le divisant par ce facteur ; pour une analyse grossière, on se contente de savoir qu'il existe et de comparer des **mois entiers** à des mois entiers.
+Au mois, le calendrier agit de façon plus discrète : un mois qui compte cinq samedis au lieu de quatre est mécaniquement un peu plus fort. En pondérant chaque jour par son indice, on obtient un **facteur de calendrier mensuel** (une moyenne par jour : il décrit la composition du mois, pas sa longueur). Sur nos 36 mois, il varie de 0,984 à 1,019, soit un écart de **3,5 %** entre le mois le mieux et le moins bien doté. L'effet est modeste, mais il suffit à produire des variations de quelques points d'un mois sur l'autre. Pour une analyse fine, on **corrige** le mois en le divisant par ce facteur ; pour une analyse grossière, on se contente de savoir qu'il existe et de comparer des **mois entiers** à des mois entiers.
 
 > 🧭 **En pratique.** Pour les boutiques ouvertes tous les jours, les « jours ouvrés » ne comptent pas ; pour une entreprise fermée le week-end, on comparerait des **mois à nombre égal de jours ouvrés**. Les jours fériés mobiles (Pâques) et les vacances scolaires sont d'autres effets de calendrier du même type : on les traite avec des variables indicatrices (5.3.1).
 
@@ -414,7 +418,7 @@ NUM sep_ratio 1,25
 
 ![Score z robuste de chaque jour. Les points orange sont signalés au seuil de 3,5 ; les cercles rouges sont les incidents réellement injectés.](figures/ch05-incidents.png)
 
-Au seuil 3,5, 8 jours sont signalés, dont 4 sont de vrais incidents statistiques et 4 de fausses alertes ; en abaissant le seuil à 3, 18 jours sont signalés, dont 7 vrais incidents et 11 fausses alertes. **Ouvrons la vérité programmée** : elle contient 8 incidents (une panne du site de trois jours, une grosse commande professionnelle de 4 200 \$, une erreur de saisie qui multiplie par dix le chiffre d'affaires d'un jour, deux jours de fermeture exceptionnelle de la boutique, et la journée en double). Le doublon est trouvé par le contrôle exact ; parmi les 7 incidents statistiques, la règle en retrouve **4** au seuil 3,5 et **7** au seuil 3, au prix de fausses alertes.
+Au seuil 3,5, 8 jours sont signalés, dont 4 sont de vrais incidents statistiques et 4 de fausses alertes ; en abaissant le seuil à 3, 18 jours sont signalés, dont 7 vrais incidents et 11 fausses alertes. **Ouvrons la vérité programmée** : elle contient 8 jours d'incident (une panne du site de trois jours, une grosse commande professionnelle de 4 200 \$, une erreur de saisie qui multiplie par dix le chiffre d'affaires d'un jour, deux jours de fermeture exceptionnelle de la boutique, et la journée en double). Le doublon est trouvé par le contrôle exact ; parmi les 7 incidents statistiques, la règle en retrouve **4** au seuil 3,5 et **7** au seuil 3, au prix de fausses alertes.
 
 La leçon est celle de tout détecteur : **on ne peut détecter que ce qui sort du bruit**. Le chiffre d'affaires d'un jour fluctue d'environ ±24 % sans incident (c'est la dispersion de référence du modèle, la MAD) ; une panne qui retire 55 % des ventes d'un jour ne dépasse pas toujours ce niveau. Les incidents très marqués (l'erreur ×10) sont trouvés par tous les seuils ; les incidents modestes ne se distinguent du hasard qu'au prix de fausses alertes. Le seuil se choisit selon le **coût** d'une erreur : laisser passer un incident, ou vérifier à tort une journée normale.
 
@@ -431,7 +435,7 @@ Que faire d'un incident, une fois trouvé ? Trois traitements, du plus au moins 
 1. **Comparer des mois consécutifs sur une série saisonnière** (5.1.3) : on mesure la saison, pas la tendance.
 2. **Faire la moyenne de pourcentages.** La croissance du chiffre d'affaires de 2025 sur 2024 est de **11,4 %** pour l'ensemble ; par canal, elle est de 0,5 % pour la Boutique, 13,4 % pour les Réseaux et 22,9 % pour le Site. La moyenne simple de ces trois pourcentages donne 12,3 %, ce qui **n'est pas** le taux de l'ensemble : les canaux ont des poids différents. On somme les montants, puis on calcule le pourcentage.
 3. **Oublier les bords de la série.** Une moyenne mobile centrée sur douze mois perd six mois au début et six à la fin : sur 36 mois, la tendance n'en couvre que 24. Une décomposition qui « invente » la tendance aux extrémités se trompe justement là où l'on veut prévoir.
-4. **Conclure avec trop peu de cycles.** Trois années ne donnent que trois observations par mois pour estimer chaque indice saisonnier : un mois exceptionnel pèse beaucoup. Il faut le dire dans les intervalles (5.1.6) et ne pas sur-interpréter.
+4. **Conclure avec trop peu de cycles.** Trois années ne donnent que trois valeurs par mois du calendrier, et seulement deux rapports à la tendance (les bords sont perdus), pour estimer chaque indice saisonnier : un mois exceptionnel pèse beaucoup. Il faut le dire dans les intervalles (5.1.6) et ne pas sur-interpréter.
 5. **Lisser avant de tester ou de prévoir.** Une moyenne mobile crée une **fausse régularité** : ses valeurs voisines partagent des données, donc elles sont très corrélées. Calculer un écart-type ou une corrélation sur une série lissée donne une précision illusoire. On lisse pour **regarder**, pas pour estimer.
 
 ```python hide

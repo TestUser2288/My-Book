@@ -6,8 +6,10 @@ Les trois sections précédentes ont déroulé une démarche : regarder chaque v
 
 ### 1.4.1 La liste, en six temps
 
+L'ordre compte : inutile d'étudier une relation (temps 5) entre deux colonnes mal typées (temps 2).
+
 | Temps | Questions à se poser | Réflexes | Alerte à lever |
-|---|---|---|---|
+|----------|----------------|--------------|--------------|
 | **1. Le tableau** | Que représente une ligne (le **grain**) ? Quelle colonne l'identifie ? Combien de lignes, de colonnes, quelle période ? | `shape`, `info`, `head`, clé unique | clé qui se répète, ligne qui n'est pas ce qu'on croyait |
 | **2. Les types** | Chaque colonne a-t-elle le bon type (nombre, date, catégorie, texte) ? | `dtypes`, conversions explicites | dates en texte, nombres en texte, identifiants lus comme des nombres |
 | **3. Les manques** | Quelle part de valeurs manque, et **où** ? | `isna().mean()`, manquants par groupe | plus de 5 % de manquants, manquants concentrés dans un groupe |
@@ -44,7 +46,7 @@ date_inscription : des dates stockées en texte (convertir)
 ville : 2 modalité(s) rare(s) (moins de 1 %)
 ```
 
-Le rapport lève trois alertes. `id_client` a une valeur différente par ligne : c'est bien un **identifiant** (aucune alerte de doublon de clé), ce qui est rassurant. `date_inscription` est stockée en **texte** : il faut la convertir en date avant de calculer une ancienneté. Enfin, `ville` compte deux modalités rares (moins de 1 % des clients chacune) : les chiffres sur ces villes reposeront sur peu de clients. Aucune valeur manquante n'est signalée : le fichier est complet.
+Le rapport lève trois alertes. `id_client` a une valeur différente par ligne : c'est bien un **identifiant** (aucune alerte de doublon de clé), ce qui est rassurant. `date_inscription` est stockée en **texte** : il faut la convertir en date avant de calculer une ancienneté. `ville` compte deux modalités rares (moins de 1 % des clients chacune) : les chiffres sur ces villes reposeront sur peu de clients. Enfin, le tableau affiche 0 % de manquants dans chaque colonne : aucune cellule n'est vide (ce qui ne dit pas que les valeurs sont justes).
 
 Essayons sur les données journalières, qui contiennent des mesures continues.
 
@@ -69,7 +71,7 @@ pluie_mm : très asymétrique (2.70) : regarder la médiane et l'échelle logari
 nb_commandes et chiffre_affaires : corrélation forte (0.92)
 ```
 
-Les alertes sont différentes : la colonne `pluie_mm` est **très asymétrique** (de nombreux jours sans pluie, quelques jours de forte pluie) ; `nb_commandes` et `chiffre_affaires` sont **redondantes** (corrélation de 0,92). La fonction signale aussi `date` et `chiffre_affaires` comme « une valeur différente par ligne » : pour `date`, c'est ce que l'on attend d'une clé ; pour un montant, c'est une fausse alerte, sans conséquence.
+Les alertes sont différentes : la colonne `pluie_mm` est **très asymétrique** (de nombreux jours sans pluie, quelques jours de forte pluie), mais le conseil du logarithme ne s'y applique pas tel quel, car le logarithme de zéro n'existe pas ; `nb_commandes` et `chiffre_affaires` sont **redondantes** (corrélation de 0,92). La fonction signale aussi `date` et `chiffre_affaires` comme « une valeur différente par ligne » : pour `date`, c'est ce que l'on attend d'une clé ; pour un montant, c'est une fausse alerte, sans conséquence. L'asymétrie de `promo_active` n'est pas calculée (`NaN`) : elle n'a pas d'intérêt pour une colonne de 0 et de 1.
 
 > ⚠️ **Piège : croire une alerte, ou croire son absence.** Une alerte est une **question** (voulue ? sans importance ? à corriger ?), jamais une conclusion. Et l'absence d'alerte ne prouve rien : la fonction ne voit pas qu'un chiffre d'affaires est ×10 un jour donné, ni qu'une catégorie est mal orthographiée, ni que le mois de décembre domine tout. **Un rapport automatique remplace la saisie, pas le regard.**
 
@@ -86,10 +88,15 @@ La fonction ne remplace pas trois choses, que l'analyste ajoute à la main :
 L'exploration se termine par un **court écrit**. Voici une trame réutilisable, qui tient sur une page.
 
 > **Fichier exploré :** nom, grain, période, nombre de lignes, source.
+>
 > **Qualité :** types corrigés, manques (où, combien), doublons, colonnes inutiles.
+>
 > **Ce que l'on a appris sur chaque variable** (une phrase par variable importante).
+>
 > **Relations notables**, avec la troisième variable envisagée.
+>
 > **Rythmes** (semaine, saison, tendance) et **anomalies** (date, nature : erreur, événement, régularité), avec l'action décidée.
+>
 > **Questions ouvertes** et **méthode proposée** pour la suite (test, régression, segmentation, série).
 
 Cette page est le **livrable** de l'exploration : c'est elle que lira la gérante, et c'est elle qui décide de la suite.

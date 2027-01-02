@@ -81,7 +81,7 @@ NUM a1_dates 12/2024, 06/2025 et 11/2025
 
 **Lecture.** Le mois sur mois va de -43,3 % à 27,8 % : il mesure surtout la saison. La variation annuelle va de -1,2 % à 18,5 % : la saison est écartée, mais le bruit mensuel reste. Le glissement annuel, lui, est lisible et montre l'accélération : 4,4 %, 5,0 % puis 9,2 % aux dates 12/2024, 06/2025 et 11/2025.
 
-**À vous.** Refaites l'étape 2 pour le seul canal Site (chiffre d'affaires mensuel : `O.ca_par_canal()["Site"]`). Le glissement annuel du Site à fin 2025 est-il supérieur ou inférieur à celui de l'ensemble ? De combien ?
+**À vous.** Refaites l'étape 2 pour le seul canal Site ; son chiffre d'affaires mensuel est donné par `O.ca_par_canal()["Site"]`. Le glissement annuel du Site à fin 2025 est-il supérieur ou inférieur à celui de l'ensemble ? De combien ?
 
 ### Application 5.2 — Indices saisonniers et décomposition (sections 5.1.4 et 5.1.5)
 
@@ -127,11 +127,11 @@ print(iq.round(3).to_dict(), "| moyenne :", round(iq.mean(), 3))
 from statsmodels.tsa.seasonal import seasonal_decompose
 dm = seasonal_decompose(m, model="multiplicative", period=12)
 idx_m = dm.seasonal.iloc[:12]; idx_m.index = range(1, 13)
-print({t: round(idx_m[[3 * t - 2, 3 * t - 1, 3 * t]].mean(), 3) for t in range(1, 5)})
+print({t: round(float(idx_m[[3 * t - 2, 3 * t - 1, 3 * t]].mean()), 3) for t in range(1, 5)})
 ```
 <!--sortie-->
 ```text
-{1: np.float64(0.789), 2: np.float64(0.984), 3: np.float64(0.926), 4: np.float64(1.3)}
+{1: 0.789, 2: 0.984, 3: 0.926, 4: 1.3}
 ```
 
 ```python hide
@@ -155,7 +155,7 @@ NUM a2_mt3 0,926
 NUM a2_mt4 1,300
 ```
 
-**Lecture.** Huit rapports (8) donnent les indices trimestriels 0,790, 0,983, 0,928 et 1,299 ; en regroupant les indices mensuels de `seasonal_decompose` par trimestre, on trouve 0,789, 0,984, 0,926 et 1,300 : les deux calculs racontent la même saison, à la différence près que les mois d'un même trimestre ont des indices différents (regrouper les mois perd du détail).
+**Lecture.** Les huit rapports donnent les indices trimestriels 0,790, 0,983, 0,928 et 1,299 ; en regroupant les indices mensuels de `seasonal_decompose` par trimestre, on trouve 0,789, 0,984, 0,926 et 1,300 : les deux calculs racontent la même saison, à la différence près que les mois d'un même trimestre ont des indices différents (regrouper les mois perd du détail).
 
 **À vous.** Ajoutez l'indice du mois de décembre à l'étape 3. Quel trimestre « perd » le plus de détail quand on regroupe les mois ?
 
@@ -217,7 +217,7 @@ NUM a3_larg_ols 3,1
 NUM a3_larg_hac 3,3
 ```
 
-**Lecture.** Le samedi pèse 1,39, le vendredi 1,17 et le dimanche 0,66 fois un jour moyen. La tendance est de 8,2 % par an (6,4 % à 10,0 %). L'intervalle de la régression ordinaire est large de 3,1 points, celui de la régression robuste de 3,3 : la correction de l'autocorrélation élargit l'intervalle, ce qui est honnête.
+**Lecture.** Le samedi pèse 1,39, le vendredi 1,17 et le dimanche 0,66 fois un jour moyen. La tendance est de 8,2 % par an (6,4 % à 10,0 %). L'intervalle de la régression ordinaire est large de 3,1 points de logarithme, celui de la régression robuste de 3,3 : la correction de l'autocorrélation élargit l'intervalle, ce qui est honnête.
 
 **À vous.** Refaites l'étape 2 sur le nombre de commandes mensuel plutôt que sur le chiffre d'affaires. La croissance est-elle plus proche de la vérité programmée (6 % par an) ? Pourquoi ?
 
@@ -408,7 +408,7 @@ rapport réalisé/prévu : de 0.95 à 1.14 | moyenne 1.07
 for cle, nom in (("sn", "naïve saisonnière"), ("sg", "naïve saisonnière × croissance"), ("tl", "tendance linéaire × indices"), ("hw", "Holt-Winters")):
     NUM(f"a6_{cle}", fr(tab.loc[nom, "MAPE %"]))
 NUM("a6_biais", fr(tab.loc["tendance linéaire × indices", "biais %"])); NUM("a6_fuite", fr(O.mape(test, f_triche)))
-NUM("a6_rmin", fr(r.min(), 2)); NUM("a6_rmax", fr(r.max(), 2)); NUM("a6_rmoy", fr(r.mean(), 2))
+NUM("a6_sup1", int((r > 1).sum())); NUM("a6_rmin", fr(r.min(), 2)); NUM("a6_rmax", fr(r.max(), 2)); NUM("a6_rmoy", fr(r.mean(), 2))
 ```
 <!--sortie-->
 ```text
@@ -418,12 +418,13 @@ NUM a6_tl 7,0
 NUM a6_hw 7,1
 NUM a6_biais -6,2
 NUM a6_fuite 6,0
+NUM a6_sup1 10
 NUM a6_rmin 0,95
 NUM a6_rmax 1,14
 NUM a6_rmoy 1,07
 ```
 
-**Lecture.** Les erreurs mensuelles (MAPE) sont de 10,2 % pour la naïve saisonnière, 7,2 % avec la croissance, 7,0 % pour tendance × indices et 7,1 % pour Holt-Winters ; le biais commun est de -6,2 %. La fuite ramène l'erreur de tendance × indices à 6,0 %. Le rapport réalisé/prévu va de 0,95 à 1,14 (moyenne 1,07) : l'intervalle qu'on en tirerait serait **décentré** (le réalisé est presque toujours au-dessus du prévu), signe d'un biais.
+**Lecture.** Les erreurs mensuelles (MAPE) sont de 10,2 % pour la naïve saisonnière, 7,2 % avec la croissance, 7,0 % pour tendance × indices et 7,1 % pour Holt-Winters ; le biais commun est de -6,2 %. La fuite ramène l'erreur de tendance × indices à 6,0 %. Le rapport réalisé/prévu va de 0,95 à 1,14 (moyenne 1,07) : l'intervalle qu'on en tirerait serait **décentré** (le réalisé dépasse le prévu 10 mois sur 12), signe d'un biais.
 
 **À vous.** Ajoutez à la liste une méthode « moyenne des deux dernières années, mois par mois » et comparez son MAPE aux autres.
 
@@ -493,7 +494,7 @@ NUM a7_abs_an 7,2
 NUM a7_abs_hw 10,9
 ```
 
-**Lecture.** « An dernier × niveau » a une MAE quotidienne de 897 \$ et Holt-Winters de 718 \$ ; sur les totaux de 28 jours, c'est l'inverse (7,2 % contre 10,9 %). La différence moyenne d'erreur (Holt-Winters moins l'autre) est de 3,7 points, avec un intervalle de 0,9 à 6,7 : **zéro n'est pas dans l'intervalle**, la méthode saisonnière est donc réellement meilleure sur les totaux. L'intervalle à 80 % (0,89 à 1,10 fois la prévision) a une couverture de 79 % sur la seconde moitié.
+**Lecture.** « An dernier × niveau » a une MAE quotidienne de 897 \$ et Holt-Winters de 718 \$ ; sur les totaux de 28 jours, c'est l'inverse (7,2 % contre 10,9 %). La différence moyenne d'erreur (Holt-Winters moins l'autre) est de 3,7 points, avec un intervalle de 0,9 à 6,7 : **zéro n'est pas dans l'intervalle**, l'avantage de la méthode saisonnière sur les totaux de 2025 dépasse donc ce que le choix des origines explique à lui seul. (Avec douze blocs seulement, et une seule année, l'intervalle reste approximatif.) L'intervalle à 80 % (0,89 à 1,10 fois la prévision) a une couverture de 79 % sur la seconde moitié.
 
 **À vous.** Refaites l'étape 2 en comparant la naïve saisonnière de 7 jours à « la moyenne des 4 mêmes jours ». La différence est-elle significative ?
 
@@ -625,7 +626,7 @@ NUM a9_ss 16
 NUM a9_cmd 66
 ```
 
-**Lecture.** Les trois scénarios donnent 191 934 \$, 195 795 \$ et 201 669 \$ pour décembre 2026. Un samedi de pointe compte environ 86, 88 ou 90 commandes, soit 5, 5 et 5 personnes. Pour le produit 42 (demande moyenne de 3,57 par jour), le stock de sécurité est de 16 unités et le stock au moment de commander de 66.
+**Lecture.** Les trois scénarios donnent 191 934 \$, 195 795 \$ et 201 669 \$ pour décembre 2026. Un samedi de pointe compte environ 86, 88 ou 90 commandes, soit 5 personnes dans les trois cas. Le calcul garde un panier de 100 \$ partout : avec la hausse de prix, c'est le panier qui monterait, pas le nombre de commandes ; les 90 commandes sont donc un majorant prudent. Pour le produit 42 (demande moyenne de 3,57 par jour), le stock de sécurité est de 16 unités et le stock au moment de commander de 66.
 
 **À vous.** Quel scénario retiendriez-vous pour le recrutement d'intérimaires ? Et pour la commande de stock ? Une même prévision ne sert pas forcément à deux décisions de la même façon : pourquoi ?
 
@@ -673,7 +674,7 @@ Pour le canal **Site**, prévoyez 2025 avec 2023-2024 par la naïve saisonnière
 
 ### Exercice 5.11 ⭐⭐ — L'effet de la pluie (section 5.3.1)
 
-Ajoutez la pluie (`pluie_mm > 1`, indicatrice) à la régression de 5.3.1, séparément pour le nombre de commandes **total**. Son effet est-il significatif ? La vérité programmée est −8 % pour la Boutique et +5 % pour le Site : que devriez-vous attendre sur le total, et pourquoi l'analyse a-t-elle du mal à le voir ?
+Ajoutez la pluie (`pluie_mm > 1`, indicatrice) à la régression de 5.3.1, qui explique le nombre de commandes **total**. Son effet est-il significatif ? La vérité programmée est −8 % pour la Boutique et +5 % pour le Site : que devriez-vous attendre sur le total, et pourquoi l'analyse a-t-elle du mal à le voir ?
 
 ### Exercice 5.12 ⭐⭐⭐ — Prévoir par canal et planifier (sections 5.3.3 à 5.3.6)
 
@@ -683,7 +684,7 @@ Prévoyez décembre 2026 pour chaque canal par « tendance × indices » ajusté
 
 ### Corrigé 5.1
 
-Par jour : $70\,000/28=2\,500$ \$ contre $77\,000/31\approx2\,484$ \$ : le chiffre d'affaires **par jour** est quasiment stable (+0,6 %), alors que le chiffre d'affaires mensuel baisse de $70/77-1\approx-9{,}1\ \%$. La « baisse » vient presque entièrement de la durée du mois.
+Par jour : $70\,000/28=2\,500$ \$ contre $77\,000/31\approx2\,484$ \$ : le chiffre d'affaires **par jour** est quasiment stable (+0,6 %), alors que le chiffre d'affaires mensuel baisse de $70/77-1\approx-9{,}1\ \%$. La « baisse » vient entièrement de la durée du mois.
 
 ```python
 print(round(70000 / 28), round(77000 / 31), round((70000 / 28) / (77000 / 31) * 100 - 100, 1), round((70 / 77 - 1) * 100, 1))
@@ -838,7 +839,7 @@ NUM c6_best5 3
 NUM c6_best2 3.5
 ```
 
-Avec un coût de 5 par incident manqué, les coûts totaux sont 11 (seuil 3), 19 (3,5) et 26 (4) : le meilleur seuil est **3**. Avec un coût de 2, ils sont 11, 10 et 11 : le meilleur seuil est **3.5**. Plus l'incident manqué coûte cher par rapport à la fausse alerte, plus on baisse le seuil.
+Avec un coût de 5 par incident manqué, les coûts totaux sont 11 (seuil 3), 19 (3,5) et 26 (4) : le meilleur seuil est **3**. Avec un coût de 2, ils sont 11, 10 et 11 : le meilleur seuil est **3,5**, de peu. Plus l'incident manqué coûte cher par rapport à la fausse alerte, plus on baisse le seuil.
 
 ### Corrigé 5.7
 
@@ -881,7 +882,7 @@ NUM c8_rmse2 27,0
 NUM c8_mape2 31,7
 ```
 
-Avec 40, on trouve MAE 15,0, RMSE 15,8, MAPE 14,2 % ; avec 5, MAE 23,8, RMSE 27,0 et MAPE 31,7 % : la RMSE réagit plus que la MAE à la grosse erreur.
+Avec 40, on trouve MAE 15,0, RMSE 15,8, MAPE 14,2 % ; avec 5, MAE 23,8, RMSE 27,0 et MAPE 31,7 % : la RMSE réagit plus que la MAE à la grosse erreur (+71 % contre +58 %), et le MAPE plus encore (+124 %), parce que cette erreur tombe sur la plus petite valeur.
 
 ### Corrigé 5.9
 
@@ -974,7 +975,7 @@ NUM c11_hi 1,2
 NUM c11_p 0,26
 ```
 
-L'effet estimé de la pluie sur le total est de -1,6 % (intervalle -4,3 % à 1,2 %, p = 0,26) : non significatif. Attendu : la Boutique vend environ la moitié des commandes et perd 8 %, le Site, environ 40 %, gagne 5 % : l'effet net est de l'ordre de −2 % (≈ 0,5×(−8) + 0,4×(+5)), **trop petit** pour émerger du bruit quotidien (±24 %). Pour voir l'effet, il faut séparer les canaux : l'effet a des signes opposés selon le canal, et leur somme s'annule presque.
+L'effet estimé de la pluie sur le total est de -1,6 % (intervalle -4,3 % à 1,2 %, p = 0,26) : non significatif. Attendu : la Boutique vend environ la moitié des commandes et perd 8 %, le Site, environ 40 %, gagne 5 % : l'effet net est de l'ordre de −2 % (≈ 0,5×(−8) + 0,4×(+5)), **trop petit** pour émerger du bruit quotidien (environ ±21 %). Pour voir l'effet, il faut séparer les canaux : l'effet a des signes opposés selon le canal, et ils se compensent en partie.
 
 ### Corrigé 5.12
 
@@ -983,12 +984,12 @@ cc = O.ca_par_canal()
 f26 = {c: O.prevision_tendance_indices(cc[c], "2025-12-01")["2026-12-01"] for c in cc}
 direct = O.prevision_tendance_indices(cc.sum(axis=1), "2025-12-01")["2026-12-01"]
 print({c: round(v) for c, v in f26.items()}, "| somme :", round(sum(f26.values())), "| direct :", round(direct))
-print("croissance prévue vs déc. 2025 par canal (%) :", {c: round((f26[c] / cc[c]["2025-12-01"] - 1) * 100, 1) for c in cc})
+print("croissance prévue vs déc. 2025 par canal (%) :", {c: round(float((f26[c] / cc[c]["2025-12-01"] - 1) * 100), 1) for c in cc})
 ```
 <!--sortie-->
 ```text
 {'Boutique': 72118, 'Réseaux': 20939, 'Site': 96932} | somme : 189990 | direct : 190904
-croissance prévue vs déc. 2025 par canal (%) : {'Boutique': np.float64(-1.7), 'Réseaux': np.float64(2.6), 'Site': np.float64(7.6)}
+croissance prévue vs déc. 2025 par canal (%) : {'Boutique': -1.7, 'Réseaux': 2.6, 'Site': 7.6}
 ```
 
 ```python hide
@@ -1008,4 +1009,4 @@ NUM c12_som 189 990
 NUM c12_dir 190 904
 ```
 
-Les prévisions de décembre 2026 sont 72 118 \$ (Boutique), 20 939 \$ (Réseaux) et 96 932 \$ (Site), soit 189 990 \$ au total, contre 190 904 \$ par la prévision directe du total et 191 934 à 201 669 \$ pour les scénarios (application 5.9). Les croissances par canal par rapport à décembre 2025 sont de -1,7 % (Boutique), 2,6 % (Réseaux) et 7,6 % (Site) : le **Site** porte la croissance, la Boutique recule légèrement. À la gérante : « le chiffre d'affaires de décembre 2026 sera entre 190 000 \$ et 200 000 \$ environ, la fourchette dépendant surtout de la politique de prix ; le Site est le canal qui progresse, la Boutique stagne ou recule un peu ; prévoyez le stock et les équipes en conséquence plutôt que de répartir le total au prorata de l'an dernier. »
+Les prévisions de décembre 2026 sont 72 118 \$ (Boutique), 20 939 \$ (Réseaux) et 96 932 \$ (Site), soit 189 990 \$ au total, contre 190 904 \$ par la prévision directe du total et 191 934 à 201 669 \$ pour les scénarios (application 5.9). Les croissances par canal par rapport à décembre 2025 sont de -1,7 % (Boutique), 2,6 % (Réseaux) et 7,6 % (Site) : le **Site** porte la croissance, la Boutique recule légèrement. À la gérante : « le chiffre d'affaires de décembre 2026 devrait se situer entre 190 000 \$ et 202 000 \$ selon nos hypothèses, surtout la politique de prix, avec quelques pour cent de hasard en plus dans chaque sens ; le Site est le canal qui progresse, la Boutique stagne ou recule un peu ; prévoyez le stock et les équipes en conséquence plutôt que de répartir le total au prorata de l'an dernier. »

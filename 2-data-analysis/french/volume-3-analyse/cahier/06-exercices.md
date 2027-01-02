@@ -45,7 +45,7 @@ contre_indicateur                             chiffre d'affaires
 limites              sensible aux promotions et au mix de canaux
 ```
 
-**Étape 2 — trois calculs.** pandas, DuckDB (SQL) et un calcul « à la main » sur les sommes.
+**Étape 2 — trois calculs.** pandas, DuckDB (SQL) et la fonction `kpis` du chapitre.
 
 ```python
 import duckdb
@@ -93,7 +93,7 @@ print("moyenne simple :", round(rc["mean"].mean() * 100, 2), "| pondérée par l
 moyenne simple : 6.36 | pondérée par les lignes : 6.29
 ```
 
-**À vous.** Le taux de retour est-il plus élevé le Site que la Boutique **dans chaque catégorie** ? Calculez-le par canal et catégorie : un effet de mix est-il possible ?
+**À vous.** Le taux de retour est-il plus élevé sur le Site qu'à la Boutique **dans chaque catégorie** ? Calculez-le par canal et catégorie : un effet de mix est-il possible ?
 
 ### Application 6.3 — Un arbre pour la marge (section 6.2)
 
@@ -227,7 +227,7 @@ Pour chacun des chiffres suivants, dites s'il s'agit d'un indicateur de **pilota
 
 ### Exercice 6.2 ⭐ — Une fiche pour le taux de rupture (section 6.1.2)
 
-Rédigez la fiche du **taux de rupture de stock** (nom, décision liée, formule, périmètre, période, source, propriétaire, fréquence, sens favorable, limite). La table `stock_quotidien.csv` suit 20 produits : quel est le **dénominateur** naturel ? Calculez le taux pour 2025 avec votre définition.
+Rédigez la fiche du **taux de rupture de stock** (nom, décision liée, formule, périmètre, période, source, propriétaire, fréquence, sens favorable, limite). Vingt produits sont suivis, dans la table `stock_quotidien.csv` : quel est le **dénominateur** naturel ? Calculez le taux pour 2025 avec votre définition.
 
 ### Exercice 6.3 ⭐ — La moyenne des moyennes (section 6.1.5)
 
@@ -239,7 +239,7 @@ La gérante veut « 90 % de livraisons à l'heure ». Un transporteur propose de
 
 ### Exercice 6.5 ⭐⭐ — Le « client actif » (section 6.1.5)
 
-Calculez, sur les 6 000 clients, la part de « clients actifs » selon trois définitions : au moins une commande dans les 12 derniers mois de 2025, au moins une commande dans les 6 derniers mois, au moins deux commandes dans l'année. Concluez sur le besoin d'une définition unique.
+Calculez, sur les 6 000 clients, la part de « clients actifs » selon trois définitions : au moins une commande dans les 12 mois de 2025, au moins une commande dans les 6 derniers mois de 2025, au moins deux commandes dans l'année. Concluez sur le besoin d'une définition unique.
 
 ### Exercice 6.6 ⭐⭐ — Décomposer le panier moyen (section 6.2.2)
 
@@ -251,7 +251,7 @@ Pour chaque catégorie, calculez la variation de chiffre d'affaires entre 2024 e
 
 ### Exercice 6.8 ⭐⭐⭐ — Un OKR sur les ruptures (sections 6.2.4 et 6.3.1)
 
-Rédigez un objectif et deux résultats clés pour réduire les ruptures de stock. Avec `stock_quotidien.csv`, calculez le taux de rupture par produit : combien de produits expliquent la moitié des jours de rupture ? Si les cinq pires produits avaient le taux de la médiane des autres, quel serait le taux global ? Cette cible est-elle atteignable avec ce seul levier ?
+Rédigez un objectif et deux résultats clés pour réduire les ruptures de stock. Calculez le taux de rupture par produit, avec la table `stock_quotidien.csv` : combien de produits expliquent la moitié des jours de rupture ? Si les cinq pires produits avaient le taux de la médiane des autres, quel serait le taux global ? Cette cible est-elle atteignable avec ce seul levier ?
 
 ### Exercice 6.9 ⭐ — Lire un benchmark (section 6.3.2)
 
@@ -273,7 +273,7 @@ Tracez (ou calculez) la carte de contrôle de la **conversion hebdomadaire** du 
 
 ### Corrigé 6.1
 
-(a) **À supprimer** ou à reléguer en contexte : aucune décision ne dépend d'un nombre de pages vues seul. (b) **Résultat** : à suivre chaque mois, il arrive tard. (c) **Pilotage** : une baisse déclenche un appel au transporteur. (d) **À supprimer** ou **à remplacer** par les clients actifs : un nombre d'inscrits cumulé ne baisse jamais. (e) **Résultat**. (f) **Pilotage** : un délai d'expédition qui s'allonge annonce des retards de livraison.
+(a) **À supprimer** ou à reléguer en contexte : aucune décision ne dépend d'un nombre de pages vues seul. (b) **Résultat** : à suivre chaque mois, il arrive tard. (c) **Pilotage** : une baisse déclenche un appel au transporteur. (d) **À supprimer** ou **à remplacer** par les clients actifs : un nombre d'inscrits cumulé ne baisse presque jamais et ne dit rien de leur activité. (e) **Résultat**. (f) **Pilotage** : un délai d'expédition qui s'allonge annonce des retards de livraison.
 
 ### Corrigé 6.2
 
@@ -312,7 +312,7 @@ print({j: round(float((duree <= j).mean()) * 100, 1) for j in (6, 7, 8, 9, 10)})
 {6: 73.5, 7: 89.1, 8: 96.3, 9: 98.9, 10: 99.7}
 ```
 
-Avec 6 jours promis, 73,5 % des colis arrivent à l'heure ; avec 7 jours, 89,1 % ; avec 8 jours, 96,3 %. L'objectif de 90 % est donc « atteint » dès que l'on promet **un peu plus de sept jours**, sans qu'aucun colis n'arrive plus tôt. Le taux grimpe mécaniquement avec le délai promis : allonger la promesse fait « gagner » l'indicateur **sans que rien ne change pour le client**, qui attend davantage. C'est la loi de Goodhart. Un bon contre-indicateur : le **délai moyen réel** de livraison ou le taux de retours « livraison tardive ».
+Avec 6 jours promis, 73,5 % des colis arrivent à l'heure ; avec 7 jours, 89,1 % ; avec 8 jours, 96,3 %. L'objectif de 90 % est donc « atteint » dès que l'on promet **huit jours** (il s'en faut d'un point à sept jours), sans qu'aucun colis n'arrive plus tôt. Le taux grimpe mécaniquement avec le délai promis : allonger la promesse fait « gagner » l'indicateur **sans que rien ne change pour le client**, qui attend tout aussi longtemps. C'est la loi de Goodhart. Un bon contre-indicateur : le **délai moyen réel** de livraison ou le taux de retours « livraison tardive ».
 
 ### Corrigé 6.5
 
@@ -345,7 +345,7 @@ print("hausse du panier :", round(p1 - p0, 2), "$ = lignes", round((l1 - l0) * m
 hausse du panier : 3.46 $ = lignes 0.16 + montant par ligne 3.3
 ```
 
-Les deux facteurs valent 2,300 lignes par commande et 42,98 \$ par ligne en 2024, 2,304 et 44,41 \$ en 2025 : leur produit redonne 98,87 \$ et 102,33 \$. Sur les 3,46 \$ de hausse du panier, **0,16 \$ seulement** viennent d'un plus grand nombre de lignes par commande ; **3,30 \$ viennent du montant par ligne**. Les clients n'achètent pas plus d'articles, ils achètent des articles plus chers (prix catalogue en hausse de 3 % au 1er janvier 2025, et mix).
+Les deux facteurs valent 2,300 lignes par commande et 42,98 \$ par ligne en 2024, 2,304 et 44,41 \$ en 2025 : leur produit redonne 98,87 \$ et 102,33 \$. Sur les 3,46 \$ de hausse du panier, **0,16 \$ seulement** viennent d'un plus grand nombre de lignes par commande ; **3,30 \$ viennent du montant par ligne**. Les clients n'achètent pas plus d'articles (la quantité par ligne reste de 1,20), ils achètent des articles plus chers (prix catalogue en hausse de 3 % au 1er janvier 2025, et mix).
 
 ### Corrigé 6.7
 
@@ -367,7 +367,7 @@ Maison             27192.3            8822.2                    3.0
 Papeterie           3417.8            1635.8                    3.0
 ```
 
-Le **Jardin** a la plus forte hausse de prix moyen (+4,2 %) : comme le prix catalogue a augmenté de 3 %, environ **1,2 point** vient du **mix** (références plus chères au sein de la catégorie) ou de remises moindres. À l'inverse, la **Décoration** (+2,5 %) est en dessous des 3 % de prix catalogue : son mix s'est déplacé vers des références moins chères. Les autres catégories (entre +3,0 % et +3,1 %) suivent le prix catalogue : leur hausse est surtout un effet **prix**.
+Le **Jardin** a la plus forte hausse de prix moyen (+4,2 %) : comme le prix catalogue a augmenté de 3 %, environ **1,2 point** vient du **mix** (références plus chères au sein de la catégorie) ou de remises moindres. À l'inverse, la **Décoration** (+2,5 %) est en dessous des 3 % de prix catalogue : son mix s'est déplacé vers des références moins chères, ou ses remises ont augmenté. Les autres catégories (entre +3,0 % et +3,1 %) suivent le prix catalogue : leur hausse est surtout un effet **prix**.
 
 ### Corrigé 6.8
 
@@ -388,15 +388,27 @@ Exemple d'OKR : **objectif** « Ne plus manquer nos produits phares » ; **RC1**
 ### Corrigé 6.9
 
 ```python
-pos = O.position_secteur(d); print(pos.groupby("position")["indicateur"].apply(list).to_string())
+pos = O.position_secteur(d)
+for nom, g in pos.groupby("position", sort=False):
+    print(nom, ":\n  " + "\n  ".join(g["indicateur"]))
 ```
 <!--sortie-->
 ```text
-position
-dans la norme    [Taux de marge brute (HT, %), Taux de retour (...
-meilleur         [Taux de conversion du site (%), Clients actif...
-moins bon        [Taux de rupture de stock (%), Livraisons à l'...
-à interpréter                     [Frais de personnel / CA HT (%)]
+dans la norme :
+  Taux de marge brute (HT, %)
+  Taux de retour (lignes, %)
+  Panier moyen ($)
+  Part du site dans le CA (%)
+  Rotation du stock (par an)
+meilleur :
+  Taux de conversion du site (%)
+  Clients actifs sur 12 mois (%)
+moins bon :
+  Taux de rupture de stock (%)
+  Livraisons à l'heure (%)
+  Coût d'acquisition d'un client ($)
+à interpréter :
+  Frais de personnel / CA HT (%)
 ```
 
 Quelques raisons de prudence : la **conversion** dépend de la définition d'une session et de la qualité du trafic ; le **coût d'acquisition** dépend de ce que l'on compte dans les dépenses et de ce qu'est un client « nouveau » ; la part du **site** dans le chiffre d'affaires dépend de l'activité des autres canaux. Les valeurs du secteur sont, de plus, **inventées**.
@@ -417,7 +429,7 @@ Réseaux           4.3              19.3                          38.6
 Site             16.0              12.8                          25.6
 ```
 
-Le canal **Réseaux** est le plus difficile à prévoir (écart-type de 19,3 points, donc une tolérance de ±39 %), devant le Site (12,8 points, ±26 %) et la Boutique (8,9 points, ±18 %). Notez aussi les **moyennes** : le budget a **sous-estimé le Site de 16 %** et **surestimé la Boutique de 6 %** en moyenne, c'est-à-dire qu'il n'a pas anticipé le déplacement des ventes vers le site. Une tolérance symétrique autour d'un budget biaisé produit de fausses alertes d'un côté et en masque de l'autre : il faut d'abord **corriger le biais**.
+Le canal **Réseaux** est le plus difficile à prévoir (écart-type de 19,3 points, donc une tolérance de ±39 %), devant le Site (12,8 points, ±26 %) et la Boutique (8,9 points, ±18 %). Notez aussi les **moyennes** : le réalisé **dépasse le budget de 16 % sur le Site** et **reste 6 % en dessous à la Boutique** en moyenne, c'est-à-dire que le budget n'a pas anticipé le déplacement des ventes vers le site. Une tolérance symétrique autour d'un budget biaisé produit de fausses alertes d'un côté et en masque de l'autre : il faut d'abord **corriger le biais**.
 
 ### Corrigé 6.11
 
@@ -434,7 +446,7 @@ print("écart-type observé :", round(sw["mean"].std() * 100, 2), "pts sur", len
 écart-type observé : 7.18 pts sur 52 semaines
 ```
 
-Le bruit d'une semaine de 140 produit-jours vaut 2,2 points : **un voyant à ±2 points s'allumerait environ deux semaines sur cinq (41 %)** sans aucune cause. L'écart-type **observé** des taux hebdomadaires de 2025 est de **7,2 points**, plus de trois fois celui du bruit : la rupture n'est donc pas stable, elle monte nettement en fin d'année ; ici, la variabilité observée dépasse largement le hasard, il y a un **signal** à instruire.
+Le bruit d'une semaine de 140 produit-jours vaut 2,2 points : **un voyant à ±2 points s'allumerait environ deux semaines sur cinq (41 %)** sans aucune cause. L'écart-type **observé** des taux hebdomadaires de 2025 est de **7,2 points**, plus de trois fois celui du bruit : la rupture n'est donc pas stable, elle monte nettement en fin d'année ; ici, la variabilité observée dépasse largement le hasard, il y a un **signal** à instruire. (Une nuance : une rupture dure souvent plusieurs jours, les produit-jours ne sont donc pas indépendants et le vrai bruit dépasse 2,2 points ; avant novembre, l'écart-type observé est déjà de 4,2 points.)
 
 ### Corrigé 6.12
 
@@ -450,7 +462,15 @@ print("centre :", round(pb * 100, 2), "% | semaines :", len(cw), "| hors limites
 centre : 4.49 % | semaines : 53 | hors limites : 6 ['2025-09-29', '2025-11-24', '2025-12-01', '2025-12-08', '2025-12-15', '2025-12-22']
 ```
 
-Le centre est à 4,5 % ; **6 semaines sur 53** sortent des limites : la semaine du 29 septembre et les **cinq dernières semaines de l'année** (24 novembre au 22 décembre). La conversion monte donc en fin d'année : c'est un **effet saisonnier** (les commandes sont portées par la saison et le vendredi noir) et non une dérive à corriger. Une carte de contrôle sur un indicateur saisonnier doit être **calculée par saison** ou sur la comparaison à l'an dernier ; un signal n'est actionnable que s'il est **recoupé** (par source de trafic, par période de promotion) avant toute décision.
+Le centre est à 4,5 % ; **6 semaines sur 53** sortent des limites : la semaine du 29 septembre et les **cinq dernières semaines de l'année** (24 novembre au 22 décembre). Toutes sortent **par le haut**. La première est isolée et fait partie de la base : on cherche une cause, sans conclure. En fin d'année, la conversion monte **dans chaque source de trafic**, alors que le poids des sources ne bouge presque pas : ce n'est pas un effet de mix. L'explication la plus plausible est un **effet saisonnier** (cadeaux, vendredi noir), mais une seule année ne suffit pas à le prouver. Une carte de contrôle sur un indicateur saisonnier doit être **calculée par saison** ou sur la comparaison à l'an dernier ; un signal n'est actionnable que s'il est **recoupé** (par source de trafic, par période de promotion) avant toute décision.
+
+```python hide
+ss = d["sess"].assign(fin=d["sess"]["date"] >= "2025-11-24"); cs = ss.groupby(["fin", "source"])["commande"].mean().unstack()
+ps = ss.groupby("fin")["source"].value_counts(normalize=True).unstack()
+assert (cs.loc[True] > cs.loc[False]).all() and (ps.loc[True] - ps.loc[False]).abs().max() < 0.01 and (hors["mean"] > pb).all()
+assert round(x24["quantite"].mean(), 2) == round(x25["quantite"].mean(), 2) == 1.20
+wr_ = O.semaines(d["stock"], "date", "rupture"); wr_ = wr_[(wr_["size"] >= 100) & (wr_.index < "2025-11-01")]; assert round(wr_["mean"].std() * 100, 1) == 4.2
+```
 
 ## Pistes des applications
 
@@ -490,6 +510,22 @@ Le Site est au-dessus de la Boutique **dans chaque catégorie** : l'écart globa
 
 **Application 6.3 (conventions).** Les deux ordres donnent la même somme parce que la décomposition est **exhaustive** (chaque convention répartit exactement l'écart total), mais le « terme croisé » (l'effet simultané du volume et du prix) est attribué différemment : au volume ou au prix selon l'ordre. Convention la plus lisible : valoriser le **volume au prix de départ**, puis le prix au volume d'arrivée, et l'écrire en une phrase dans la note.
 
+**Application 6.4 (appareil et type de visiteur).** On compare l'écart de conversion à son erreur type, $\sqrt{p_1(1-p_1)/n_1+p_2(1-p_2)/n_2}$.
+
+```python
+for col, a, b in [("appareil", "mobile", "ordinateur"), ("nouveau_visiteur", 0, 1)]:
+    g = sess.groupby(col)["commande"].agg(["mean", "size"])
+    ecart_ = g.loc[a, "mean"] - g.loc[b, "mean"]; et = np.sqrt((g["mean"] * (1 - g["mean"]) / g["size"]).loc[[a, b]].sum())
+    print(col, "| écart :", round(ecart_ * 100, 2), "pt | erreur type :", round(et * 100, 2), "pt")
+```
+<!--sortie-->
+```text
+appareil | écart : 0.09 pt | erreur type : 0.13 pt
+nouveau_visiteur | écart : 0.49 pt | erreur type : 0.12 pt
+```
+
+Entre mobile et ordinateur, l'écart est plus petit que son erreur type : du bruit, aucun appareil n'est prioritaire. Entre anciens et nouveaux visiteurs, il vaut environ quatre erreurs types : il est réel, mais petit (un demi-point). Les écarts entre **sources** (de 2,2 % à 8,7 %, section 6.2.4) sont bien plus grands : c'est par elles que l'on commence.
+
 **Application 6.5 (alertes à 5 %).**
 
 ```python
@@ -509,13 +545,17 @@ Une alerte à ±5 % s'allume sur **46 cases sur 72 (64 %)** : autant dire en per
 st = d["stock"]; wr = O.semaines(st, "date", "rupture"); wr = wr[wr["size"] >= 100]
 wc = O.semaines(d["sess"], "date", "commande"); wc = wc[wc["size"] >= 500]
 for nom, w, sens in [("rupture", wr, -1), ("conversion", wc, 1)]:
-    p = w["sum"].sum() / w["size"].sum(); z = (w["mean"] - p) / np.sqrt(p * (1 - p) / w["size"]) * sens
-    print(nom, "| pire semaine :", w.index[z.argmin()].date(), "| z =", round(float(z.min()), 1), "| semaines rouges (z < -3) :", int((z < -3).sum()), "sur", len(w))
+    for base, w0 in [("année entière", w), ("avant novembre", w[w.index < "2025-11-01"])]:
+        p = w0["sum"].sum() / w0["size"].sum(); z = (w["mean"] - p) / np.sqrt(p * (1 - p) / w["size"]) * sens
+        print(nom, "| centre,", base, ":", round(p * 100, 1), "% | pire semaine :", w.index[z.argmin()].date(), "| z =", round(float(z.min()), 1),
+              "| rouges (z < -3) :", int((z < -3).sum()), "sur", len(w))
 ```
 <!--sortie-->
 ```text
-rupture | pire semaine : 2025-12-22 | z = -12.7 | semaines rouges (z < -3) : 6 sur 52
-conversion | pire semaine : 2025-08-25 | z = -3.4 | semaines rouges (z < -3) : 2 sur 53
+rupture | centre, année entière : 7.2 % | pire semaine : 2025-12-22 | z = -12.7 | rouges (z < -3) : 6 sur 52
+rupture | centre, avant novembre : 5.1 % | pire semaine : 2025-12-22 | z = -16.2 | rouges (z < -3) : 12 sur 52
+conversion | centre, année entière : 4.8 % | pire semaine : 2025-08-25 | z = -3.4 | rouges (z < -3) : 2 sur 53
+conversion | centre, avant novembre : 4.6 % | pire semaine : 2025-08-25 | z = -2.9 | rouges (z < -3) : 0 sur 53
 ```
 
-Pour ces deux indicateurs, la valeur centrale est calculée **sur toute l'année**, ce qui est une **faute de méthode** (6.3.5) quand une rupture de tendance existe en fin d'année : les limites sont déformées. Refaites le calcul en ne gardant que les semaines d'avant novembre pour la valeur centrale.
+Calculer la valeur centrale **sur toute l'année** est une **faute de méthode** (6.3.5) quand l'indicateur change de niveau en fin d'année : les limites sont déplacées. Avec les seules semaines d'avant novembre, la conversion n'a **plus aucune semaine rouge** : ses deux alertes venaient d'un centre tiré vers le haut par la fin d'année. Les ruptures, elles, en ont **douze** au lieu de six, dont cinq avant novembre : comme une rupture dure plusieurs jours, la formule sous-estime le bruit et la carte alerte trop souvent.

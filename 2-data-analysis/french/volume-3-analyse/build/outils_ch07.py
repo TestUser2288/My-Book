@@ -40,6 +40,7 @@ def cascade(nom, etapes, titre, unite="$", ylabel=None):
     from style import setup, save, BLEU, ORANGE, AQUA, ROUGE, MUET
     setup()
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    ax.set_axisbelow(True)
     cum = 0.0
     n = len(etapes)
     for i, (lib, v) in enumerate(etapes):

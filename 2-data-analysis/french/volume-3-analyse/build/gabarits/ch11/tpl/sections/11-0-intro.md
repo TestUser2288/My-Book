@@ -8,11 +8,13 @@ La gérante de la boutique vous écrit un mardi, d'un ton un peu las : « *Plusi
 
 C'est une question d'analyste, et elle a une particularité : **trois problèmes se cachent derrière une seule plainte**. Un colis en retard peut venir de la préparation (la boutique), du transport (le transporteur) ou d'une période de forte demande (décembre). Une rupture peut venir d'un fournisseur lent, d'un point de commande trop bas ou d'une demande qui a monté. Ces causes se confondent dans une moyenne, et c'est précisément le travail de l'analyste de les **séparer**.
 
-Le chapitre suit la chaîne dans l'ordre où le client la vit, mais en sens inverse de la cause : d'abord ce que le client a vu (la livraison, section 11.1), ensuite ce que la boutique contrôle le plus (ses stocks, section 11.2), enfin ce qu'elle contrôle le moins (ses fournisseurs, section 11.3). Trois idées l'organisent. La première est qu'**un délai se décrit par sa distribution, pas par sa moyenne** : le client qui attend huit jours ne se console pas parce que la moyenne est de six. La deuxième est qu'un stock est un **compromis chiffrable** entre le service rendu et l'argent immobilisé : on peut mettre un prix sur chaque point de rupture évité. La troisième est qu'une comparaison entre fournisseurs ou entre transporteurs n'a de sens qu'avec son **incertitude** : sur quelques dizaines de commandes, tout le monde a l'air bon ou mauvais selon la semaine.
+Le chapitre suit la chaîne en partant de la fin, celle que le client voit : d'abord ce que le client a vécu (la livraison, section 11.1), ensuite ce que la boutique contrôle le plus (ses stocks, section 11.2), enfin ce qu'elle contrôle le moins (ses fournisseurs, section 11.3). Trois idées l'organisent. La première est qu'**un délai se décrit par sa distribution, pas par sa moyenne** : le client qui attend huit jours ne se console pas parce que la moyenne est de six. La deuxième est qu'un stock est un **compromis chiffrable** entre le service rendu et l'argent immobilisé : on peut mettre un prix sur chaque point de rupture évité. La troisième est qu'une comparaison entre fournisseurs ou entre transporteurs n'a de sens qu'avec son **incertitude** : sur quelques dizaines de commandes, tout le monde a l'air bon ou mauvais selon la semaine.
 
 > ⚠️ **Ce que ce chapitre n'est pas.** Ce n'est pas un cours de logistique : nous n'optimisons pas de tournées, ne dimensionnons pas d'entrepôt et ne modélisons pas de réseaux. Nous mesurons ce que les données de la boutique permettent de mesurer, avec des formules simples et une honnêteté sur leurs limites.
 
 ## Le chemin de ce chapitre
+
+Chaque section répond à une question de la gérante.
 
 | Section | Question | Idée centrale |
 |---|---|---|
@@ -27,7 +29,7 @@ Le chapitre suit la chaîne dans l'ordre où le client la vit, mais en sens inve
 - `livraisons.csv` : une ligne par commande envoyée (canaux Site et Réseaux, 2023 à 2025), avec le transporteur, les dates d'expédition et de livraison, le délai promis au client (six jours), un indicateur de retard et un indicateur de colis abîmé (section 11.1).
 - `stock_quotidien.csv` : le niveau de stock, la demande et l'éventuelle rupture de **vingt produits**, **chaque jour de 2025**, avec le point de commande en vigueur (section 11.2).
 - `reappro_fournisseur.csv` : **1 500 commandes d'achat** de 2023 à 2025, avec le fournisseur, le délai promis et le délai réel, la quantité commandée et la quantité reçue (section 11.3).
-- `produits.csv`, `commandes.csv`, `retours.csv` : le prix et le coût des produits, les commandes et les retours, pour relier un retard à un coût (sections 11.1 et 11.2).
+- `produits.csv`, `lignes_commande.csv`, `retours.csv` : le prix et le coût des produits, les lignes de commande et les retours, pour relier un retard à un coût (sections 11.1 et 11.2).
 
 Le fichier des livraisons contient aussi des commandes en « retrait en magasin » : le client vient chercher son colis, et un transporteur figure pourtant dans le fichier (un transfert entre entrepôt et magasin, ou une saisie par défaut). Un retrait n'est pas une livraison au sens du client : nous les écartons dès le départ, et c'est notre premier choix d'analyste à documenter.
 

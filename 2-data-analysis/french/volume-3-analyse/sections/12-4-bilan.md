@@ -15,9 +15,9 @@ Le tableau suivant résume ce que nous avons **mesuré** sur les données de la 
 | Rotation annuelle | 8,2 % (5,0 à 12,6 %) ; de 4,0 % en 2023 à 10,6 % en 2021, tous intervalles recouverts |
 | Démissions | 14 départs sur 20 (70 %) |
 | Absentéisme | 8,2 jours par an (taux de 3,7 %) ; environ 0,47 jour de plus par heure supplémentaire mensuelle |
-| Durée de présence | 90 % restent un an, 53 % cinq ans |
-| Écart de salaire femmes/hommes | brut 2,9 % (2025) ; ajusté 3,8 % (3,0 à 4,5 %), toujours en défaveur des femmes |
-| Modèle de départ | AUC de 0,53 en validation croisée (0,30 à 0,73) : indistinguable du hasard |
+| Durée de présence | 90 % restent un an, 53 % cinq ans (35 à 68 %) |
+| Écart de salaire femmes/hommes | brut 2,9 % en 2025, 3,9 % sur cinq ans ; ajusté 3,8 % (3,0 à 4,5 %) sur cinq ans ; toujours en défaveur des femmes |
+| Modèle de départ | AUC de 0,53 en validation croisée (0,30 à 0,73 selon le découpage) : indistinguable du hasard |
 | Puissance | l'effet des heures supplémentaires est détecté dans 18 tirages sur 100 |
 
 Le fil conducteur du chapitre tient en une phrase : **en RH, les effectifs sont petits, les enjeux grands, et la prudence est une compétence d'analyste**. Un intervalle large n'est pas une faiblesse de l'analyse, c'est son message ; un écart ajusté n'est pas un verdict ; un score individuel n'est pas une décision.

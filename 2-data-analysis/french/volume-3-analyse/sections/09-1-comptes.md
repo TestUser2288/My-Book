@@ -7,11 +7,11 @@ Deux documents résument une entreprise. Le **compte de résultat** raconte **ce
 Le compte de résultat se lit de haut en bas comme une **cascade** : on part du chiffre d'affaires, on retranche les coûts dans un ordre précis, et chaque sous-total répond à une question.
 
 - Le **chiffre d'affaires hors taxes** (CA) est ce que les clients ont payé, moins la TVA, qui n'appartient pas à l'entreprise.
-- Les **achats de marchandises** sont le coût de ce que l'on a vendu. On y ajoute la **variation de stock** : acheter n'est pas vendre, et un stock qui grossit a coûté de l'argent sans encore avoir rapporté.
+- Les **achats de marchandises** sont ce que l'on a acheté pendant la période. On les corrige de la **variation de stock** (stock de fin moins stock de début), car acheter n'est pas vendre : si le stock a grossi, une partie des achats n'est pas encore vendue et l'on **retire** cette hausse du coût ; s'il a baissé, on ajoute la baisse. Le résultat, achats moins variation de stock, est le **coût des marchandises vendues**.
 - La **marge brute** est le CA moins le coût des marchandises vendues : c'est ce qui reste pour payer tout le reste.
 - Les **charges d'exploitation** (personnel, loyers, marketing, livraison, frais bancaires, amortissements, autres) sont payées avec la marge brute. Ce qui reste est le **résultat d'exploitation**.
 
-> 💡 **Intuition.** Pensez à une tarte. Le chiffre d'affaires est la tarte entière ; les marchandises en prennent une grosse part (62 % ici) ; la marge brute est le reste ; chaque charge prélève une tranche ; le résultat est la miette finale. Une entreprise ne devient pas rentable en vendant plus de tarte, mais en gardant plus de miettes.
+> 💡 **Intuition.** Pensez à une tarte. Le chiffre d'affaires est la tarte entière ; les marchandises en prennent une grosse part (62 % ici) ; la marge brute est le reste ; chaque charge prélève une tranche ; le résultat est la miette finale. Une tarte plus grosse ne suffit pas : ce qui compte est ce qui reste une fois toutes les parts servies.
 
 Voici la marge brute des trois dernières années, en dollars.
 
@@ -78,8 +78,8 @@ Autres dettes            56 947   59 473   66 238
 
 Les quatre premières lignes sont l'actif, les quatre dernières le passif. Chaque ligne a une signification utile à l'analyste :
 
-- les **immobilisations nettes** sont les biens durables (agencements, matériel) diminués de leur usure comptable : elles baissent de 7 800 \$ par an (les amortissements) en l'absence d'investissement ;
-- le **stock** est de la marchandise payée mais pas encore vendue : c'est de l'argent immobilisé ;
+- les **immobilisations nettes** sont les biens durables (agencements, matériel) diminués de leur usure comptable : elles baissent de 7 800 \$ par an, alors que les amortissements sont de 22 800 \$ : on en déduit environ 15 000 \$ d'investissements nouveaux chaque année ;
+- le **stock** est de la marchandise achetée mais pas encore vendue : c'est de l'argent immobilisé ;
 - les **créances clients** sont les ventes pas encore encaissées (peu de chose ici, puisqu'on paie en magasin ou en ligne) ;
 - la **trésorerie** est l'argent disponible ;
 - les **capitaux propres** sont l'argent apporté par les propriétaires, plus les bénéfices conservés ;
@@ -104,7 +104,7 @@ print("mois comparés :", len(ecart), "| écart absolu maximal :", fr(ecart.abs(
 mois comparés : 36 | écart absolu maximal : 0,49 $
 ```
 
-Les 36 mois concordent à moins de **49 centimes** près (les comptes sont arrondis au dollar). Si l'écart avait été de plusieurs pour cent, il aurait fallu chercher : une promotion mal comptée, des ventes d'un autre canal oubliées, une TVA différente.
+Les 36 mois concordent à moins de **50 centimes** près (les comptes sont arrondis au dollar). Si l'écart avait été de plusieurs pour cent, il aurait fallu chercher : une promotion mal comptée, des ventes d'un autre canal oubliées, une TVA différente.
 
 **Le bilan doit s'équilibrer.** On calcule actif moins passif année par année.
 
@@ -119,6 +119,8 @@ actif - passif ($) : {2023: 0, 2024: 1, 2025: 0} | total du bilan 2025 : 408 251
 ```
 
 L'écart est nul en 2023 et en 2025 et de **1 \$** en 2024 : chaque ligne du bilan est arrondie au dollar, et ces arrondis ne se compensent pas toujours. Un dollar d'écart d'arrondi est normal ; mille dollars ne le seraient pas.
+
+> ⚠️ **Un recoupement qui échoue : la variation de stock.** Les deux documents se touchent aussi par le stock : la variation de stock du compte de résultat devrait égaler la différence entre deux stocks du bilan. Ici, le bilan donne $161\,898-146\,660=+15\,238$ \$ en 2025, et le compte de résultat −1 888 \$. C'est une **limite de nos comptes simulés** : les achats y sont déjà calculés sur les quantités vendues, et la petite variation de stock est tirée au hasard. Dans des comptes réels, un tel écart serait à expliquer avant toute analyse, car il modifie directement la marge brute.
 
 > ✅ **À retenir.** Un compte de résultat se lit comme une cascade (chiffre d'affaires → marge brute → résultat), un bilan comme une égalité (actif = passif). Avant toute analyse, **recoupez** : le chiffre d'affaires avec les ventes, le bilan avec son équilibre. Un écart de quelques dollars se range dans les arrondis ; au-delà, il se cherche.
 
@@ -152,6 +154,6 @@ résultat de décembre 2025 : 19 344 $ soit 48,5 % du résultat annuel
 résultat de novembre et décembre 2025 : 25 777 $ soit 64,6 % du résultat annuel
 ```
 
-Quatre à cinq mois par an sont **en perte** (janvier à avril en 2025) : l'entreprise perd 8 071 \$ en janvier et février, puis se rattrape avec l'été et surtout avec la fin d'année. **Décembre rapporte 19 344 \$, soit 48,5 % du résultat de l'année**, et novembre et décembre ensemble 25 777 \$ (64,6 %). Ce profil a deux conséquences pour l'analyste : on ne juge jamais une année sur un trimestre, et l'on compare **un mois à son équivalent de l'année précédente**, pas au mois précédent. Les loyers, les salaires et les amortissements tombent chaque mois, quelle que soit l'activité ; c'est ce qui rend les creux de janvier si coûteux. Nous mesurerons cette rigidité en section 9.3.
+Quatre à cinq mois par an sont **en perte** (janvier à avril en 2025) : l'entreprise perd 8 071 \$ en janvier et février, puis se rattrape à partir de mai et surtout avec la fin d'année. **Décembre rapporte 19 344 \$, soit 48,5 % du résultat de l'année**, et novembre et décembre ensemble 25 777 \$ (64,6 %). Ce profil a deux conséquences pour l'analyste : on ne juge jamais une année sur un trimestre, et l'on compare **un mois à son équivalent de l'année précédente**, pas au mois précédent. Les loyers, les salaires et les amortissements tombent chaque mois, quelle que soit l'activité ; c'est ce qui rend les creux de janvier si coûteux. Nous mesurerons cette rigidité en section 9.3.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 9 : application 9.1 et exercices 9.1 à 9.3.

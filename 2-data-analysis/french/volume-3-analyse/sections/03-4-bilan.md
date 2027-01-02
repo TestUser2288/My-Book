@@ -15,14 +15,14 @@ Le tableau suivant résume **ce que nous avons mesuré**, avec la vérité progr
 | Question | Résultat | Vérité programmée |
 |---|---|---|
 | Effet d'un jour de promotion sur les commandes | +19,2 % (+13,5 ; +25,1) | +18 % |
-| Effet sur le chiffre d'affaires | +8,3 % | (remises de 5 à 20 %) |
+| Effet sur le chiffre d'affaires | +8,3 % (+0,7 ; +16,4) | (20 % de remise sur 55 % des commandes) |
 | Effet de 1 000 \$ de publicité hebdomadaire | +0,1 % (-5,1 ; +5,7) : non détecté | +1,5 % |
 | Pluie | -1,7 % | environ −1,7 % |
 | Prévision 2025 (erreur moyenne par jour) | 4,4 commandes (13 %) | référence naïve : 6,7 |
-| Rapport de cotes de retour, Site contre Boutique | 3,1 (2,9 ; 3,3) | ≈ 3,1 (9 % contre 3 %) |
-| Autres variables (prix, catégorie, remise, quantité) | aucun effet net | aucun effet |
+| Rapport de cotes de retour, Site contre Boutique | 3,1 (2,9 ; 3,3) | ≈ 3,2 (9 % contre 3 %) |
+| Autres variables (prix, catégorie, remise, quantité) | aucun effet détecté | aucun effet |
 
-Le fil conducteur du chapitre tient en une phrase : **un coefficient n'est pas un fait de la nature, c'est la réponse d'un modèle à une question précise, avec une incertitude.** La promotion est mesurée avec précision parce que l'effet est grand et que les jours de promotion sont nombreux ; la publicité ne l'est pas, parce que l'effet est petit et noyé dans la saison. Dans les deux cas, la bonne conduite est la même : **contrôler ce qui trompe, montrer l'intervalle, et dire ce que les données ne permettent pas de dire.**
+Le fil conducteur du chapitre tient en une phrase : **un coefficient n'est pas un fait de la nature, c'est la réponse d'un modèle à une question précise, avec une incertitude.** L'effet de la promotion ressort nettement parce qu'il est grand et que les jours de promotion sont nombreux ; la publicité ne l'est pas, parce que l'effet est petit et noyé dans la saison. Dans les deux cas, la bonne conduite est la même : **contrôler ce qui trompe, montrer l'intervalle, et dire ce que les données ne permettent pas de dire.**
 
 La régression explique des effets **moyens** sur l'ensemble des jours ou des clients. Le chapitre 4 s'intéresse aux **différences entre groupes** de clients (segmentation) et à leur **évolution dans le temps** (cohortes) ; le chapitre 5 revient sur le temps pour **prévoir** avec des méthodes spécialisées.
 

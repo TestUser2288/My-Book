@@ -54,22 +54,25 @@ Sur ces vingt produits, la demande moyenne est de 1,54 unité par jour et par pr
 
 ### 11.2.2 Les ruptures
 
-Une **rupture** est une journée où la demande n'a pas pu être entièrement servie. Le fichier la signale par un indicateur ; sa moyenne est le **taux de rupture** (la part des jours produit en rupture).
+Une **rupture** est une journée où la demande n'a pas pu être entièrement servie. Le fichier la signale par un indicateur ; sa moyenne est le **taux de rupture** (la part des jours produit en rupture ; un produit pendant un jour compte pour un jour produit).
 
 ```python hide
 NUM("taux_rupt", stk["rupture"].mean() * 100, 1)
 tr = stk.groupby("id_produit")["rupture"].mean() * 100
 NUM("rupt_min", tr.min(), 1); NUM("rupt_max", tr.max(), 1)
-# épisodes : suites de jours consécutifs en rupture
+# épisodes : suites de jours consécutifs en rupture ; cycles : périodes entre deux arrivées de marchandise
 ep = []
+n_cycles_rupt = 0
 for _, g in stk.sort_values("date").groupby("id_produit"):
     r = g["rupture"].values
     d = np.diff(np.r_[0, r, 0])
     deb, fin = np.where(d == 1)[0], np.where(d == -1)[0]
     ep += list(fin - deb)
+    arr = np.where(np.diff(g["stock_fin_jour"].values) > 5)[0] + 1
+    n_cycles_rupt += sum(int(c.any()) for c in np.split(r, arr))
 ep = np.array(ep)
 NUM("n_episodes", len(ep)); NUM("duree_ep", ep.mean(), 1); NUM("part_ep_1j", (ep == 1).mean() * 100, 0); NUM("ep_max", ep.max())
-NUM("jours_rupt", int(stk["rupture"].sum()))
+NUM("jours_rupt", int(stk["rupture"].sum())); NUM("n_cycles_rupt", n_cycles_rupt)
 ```
 <!--sortie-->
 ```text
@@ -81,11 +84,12 @@ NUM duree_ep 2.9
 NUM part_ep_1j 38
 NUM ep_max 15
 NUM jours_rupt 537
+NUM n_cycles_rupt 120
 ```
 
-**7,4 % des jours produit sont en rupture**, de 4,7 % à 10,4 % selon le produit : le problème n'est pas limité à un produit mal géré, il est **général**. Les ruptures arrivent par **épisodes** : 186 épisodes sur l'année pour 537 jours en rupture, soit 2,9 jour(s) par épisode en moyenne (38 % des épisodes ne durent qu'un jour, le plus long dure 15 jours). Un épisode est le signe qu'une commande à un fournisseur est arrivée trop tard.
+**7,4 % des jours produit sont en rupture**, de 4,7 % à 10,4 % selon le produit : le problème n'est pas limité à un produit mal géré, il est **général**. Les ruptures arrivent par **épisodes** : 186 épisodes sur l'année pour 537 jours en rupture, soit 2,9 jours par épisode en moyenne (38 % des épisodes ne durent qu'un jour, le plus long dure 15 jours). Un épisode est le signe qu'une commande à un fournisseur est arrivée trop tard. Attention toutefois au compte : un jour sans aucune demande n'est jamais signalé, même si le rayon est vide, et un même rayon vide peut donc être coupé en plusieurs épisodes. Comptés par cycle de réapprovisionnement (d'une arrivée de marchandise à la suivante), les 186 épisodes viennent de 120 cycles.
 
-**Combien coûte une rupture ?** Le fichier ne dit pas combien d'unités ont été **perdues** : un jour de rupture, on sait que la demande n'a pas été servie en entier, pas de combien. On encadre donc la perte par deux bornes. Au minimum, **une unité** par jour de rupture ; au maximum, **toute la demande du jour** (si le stock était déjà à zéro depuis le matin). On valorise chaque unité perdue par sa **marge unitaire hors taxe** (prix de vente hors taxe moins coût d'achat).
+**Combien coûte une rupture ?** Le fichier ne dit pas combien d'unités ont été **perdues** : un jour de rupture, on sait que la demande n'a pas été servie en entier, pas de combien. On encadre donc la perte par deux bornes. Au minimum, **une unité** par jour de rupture ; au maximum, **toute la demande du jour** (si le stock était déjà à zéro depuis le matin). On valorise chaque unité perdue par sa **marge unitaire hors taxe** (prix de vente hors taxe moins coût d'achat ; les prix de la boutique incluent une taxe au taux d'exemple de 20 %, d'où la division par 1,2).
 
 ```python
 marge_u = (prod.set_index("id_produit")["prix_vente"] / 1.2 - prod.set_index("id_produit")["cout_achat"])
@@ -110,7 +114,7 @@ o = tr.sort_values()
 ax.bar(range(len(o)), o.values, color=BLEU)
 ax.axhline(5, color=ORANGE, lw=1.2, ls="--", label="objectif de 5 %"); ax.legend(frameon=False, loc="upper left")
 ax.set_xticks(range(len(o))); ax.set_xticklabels([f"P{p}" for p in o.index], rotation=90, fontsize=7)
-ax.set_ylabel("Jours en rupture (%)"); ax.set_title("Presque aucun produit n'est épargné par les ruptures", loc="left")
+ax.set_ylabel("Jours en rupture (%)"); ax.set_title("Aucun produit n'est épargné par les ruptures", loc="left")
 fig.savefig("figures/ch11-ruptures.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 <!--sortie-->
@@ -122,7 +126,7 @@ NUM marge_totale_20 115 874
 NUM perte_haute_pct 15.0
 ```
 
-La marge unitaire moyenne de ces produits est de 10,4 \$ hors taxe. La perte de marge due aux ruptures est donc comprise entre **5 723 \$** et **17 333 \$** pour l'année 2025, soit au plus 15,0 % de la marge que ces vingt produits ont produite (115 874 \$). La fourchette est large, et c'est normal : **elle dit honnêtement ce que le fichier ne sait pas**. On ne présente pas à la gérante un chiffre unique « précis » qui cacherait ce manque de mesure ; on lui propose plutôt de **mesurer** les ventes perdues (par exemple en notant la demande non servie à la caisse et sur le site).
+La marge unitaire moyenne de ces produits est de 10,4 \$ hors taxe. La perte de marge due aux ruptures est donc comprise entre **5 723 \$** et **17 333 \$** pour l'année 2025, soit au plus 15,0 % de la marge que ces vingt produits auraient produite si toute la demande avait été servie (115 874 \$). La fourchette est large, et c'est normal : **elle dit honnêtement ce que le fichier ne sait pas**. On ne présente pas à la gérante un chiffre unique « précis » qui cacherait ce manque de mesure ; on lui propose plutôt de **mesurer** les ventes perdues (par exemple en notant la demande non servie à la caisse et sur le site).
 
 ![Part des jours en rupture par produit : presque tous dépassent l'objectif de 5 % fixé pour l'illustration.](figures/ch11-ruptures.png)
 
@@ -130,13 +134,13 @@ La marge unitaire moyenne de ces produits est de 10,4 \$ hors taxe. La perte de 
 
 ### 11.2.3 Le point de commande et le stock de sécurité
 
-Pourquoi les ruptures ? Pour le comprendre, il faut regarder la **règle** qui déclenche les commandes. Beaucoup de petites enseignes utilisent un **point de commande** : dès que le stock descend au niveau $R$, on commande une quantité $Q$. Il reste à choisir $R$. Le bon raisonnement est celui-ci : entre le moment où l'on commande et celui où la marchandise arrive, les clients continuent d'acheter. Le point de commande doit donc couvrir **la demande pendant le délai de réapprovisionnement**, plus une marge pour les aléas, le **stock de sécurité** :
+Pourquoi les ruptures ? Pour le comprendre, il faut regarder la **règle** qui déclenche les commandes. Beaucoup de petites enseignes utilisent un **point de commande** : dès que le stock descend au niveau $R$, on commande une quantité $Q$. Il reste à choisir $R$. Le bon raisonnement est celui-ci : entre le moment où l'on commande et celui où la marchandise arrive, les clients continuent d'acheter. Le point de commande doit donc couvrir **la demande pendant le délai de réapprovisionnement**, (le temps entre la commande et son arrivée), plus une marge pour les aléas, le **stock de sécurité** :
 
 $$R=\underbrace{\bar d\,\bar L}_{\text{demande attendue pendant le délai}}+\underbrace{z\,\sigma_{DL}}_{\text{stock de sécurité}},\qquad \sigma_{DL}=\sqrt{\bar L\,\sigma_d^{2}+\bar d^{2}\,\sigma_L^{2}}.$$
 
 Ici $\bar d$ et $\sigma_d$ sont la moyenne et l'écart-type de la demande **journalière**, $\bar L$ et $\sigma_L$ la moyenne et l'écart-type du **délai** (en jours), et $z$ le coefficient du niveau de service souhaité (1,645 pour 95 % des cycles sans rupture). Le terme sous la racine additionne deux sources d'incertitude : la demande qui varie d'un jour à l'autre pendant les $L$ jours, et le délai lui-même qui varie, ce qui décale toute la consommation.
 
-> 📐 **D'où vient la formule ?** Pendant un délai de $L$ jours, la demande totale est la somme de $L$ demandes journalières indépendantes de variance $\sigma_d^2$ : sa variance vaut $L\,\sigma_d^2$ si $L$ est connu. Si $L$ est lui-même aléatoire, la loi de la variance totale ajoute le terme $\bar d^{\,2}\sigma_L^{2}$ (la variance du délai, multipliée par le carré de la demande moyenne). Le stock de sécurité est alors le quantile correspondant à $z$ de cette demande-pendant-le-délai, supposée à peu près normale.
+> 📐 **D'où vient la formule ?** Pendant un délai de $L$ jours, la demande totale est la somme de $L$ demandes journalières indépendantes de variance $\sigma_d^2$ : sa variance vaut $L\,\sigma_d^2$ si $L$ est connu. Si $L$ est lui-même aléatoire, la loi de la variance totale ajoute le terme $\bar d^{\,2}\sigma_L^{2}$ (la variance du délai, multipliée par le carré de la demande moyenne). Si cette demande pendant le délai est à peu près normale, son quantile pour le niveau de service choisi se trouve à $z$ écarts-types au-dessus de sa moyenne : ce quantile est le point de commande, et la distance $z\,\sigma_{DL}$ est le stock de sécurité.
 
 Un exemple à la main : $\bar d=1{,}5$, $\sigma_d=1{,}7$, $\bar L=11$ jours, $\sigma_L=3{,}7$ jours. La demande attendue pendant le délai est de $1{,}5\times 11=16{,}5$ unités. L'écart-type vaut $\sqrt{11\times 1{,}7^2+1{,}5^2\times 3{,}7^2}=\sqrt{31{,}8+30{,}8}\approx 7{,}9$. Pour 95 % de service, le stock de sécurité est $1{,}645\times 7{,}9\approx 13$, et $R\approx 30$ unités. **La variabilité du délai pèse autant que celle de la demande** : c'est pourquoi un fournisseur peu fiable (section 11.3) coûte cher en stock.
 
@@ -177,7 +181,7 @@ NUM part_L_sup_9 71
 NUM L_max 23
 ```
 
-Sur 186 réapprovisionnements reconstitués, le délai moyen est de **11,1 jours** avec un écart-type de **3,7 jours** : 89 % des délais valent exactement 7, 10 ou 14 jours (les délais habituels des fournisseurs) et le reste forme une **queue de retards** allant jusqu'à 23 jours. La demande journalière moyenne est de 1,54 unité, avec un écart-type de 1,68 : plus grand que la moyenne, parce qu'un jour peut compter une commande de plusieurs unités.
+Sur 186 réapprovisionnements reconstitués (le même nombre que les épisodes ci-dessus, par pure coïncidence), le délai moyen est de **11,1 jours** avec un écart-type de **3,7 jours** : 89 % des délais valent exactement 7, 10 ou 14 jours (les délais habituels des fournisseurs) et le reste forme une **queue de retards** allant jusqu'à 23 jours. La demande journalière moyenne est de 1,54 unité, avec un écart-type de 1,68 : plus grand que la moyenne, parce que certains jours ne vendent rien et d'autres plusieurs unités.
 
 ![Distribution des délais de réapprovisionnement reconstitués à partir des hausses de stock : trois valeurs habituelles et des retards.](figures/ch11-delais-reappro.png)
 
@@ -208,7 +212,7 @@ NUM ss_formule 13.1
 NUM attendu_delai 17.1
 ```
 
-Le point de commande **actuellement appliqué** est en moyenne de 13,3 unités, soit environ **8,6 jours de demande**. Or le délai moyen est de 11,1 jours : la boutique déclenche ses commandes **trop tard, avant même de parler de variabilité**. Le stock de sécurité de la formule serait de 13,1 unités en moyenne (pour 17,1 unités de demande attendue pendant le délai), et le point de commande recommandé de **30,6 unités**, plus du double de la règle actuelle. Part des délais supérieurs à 9 jours (la couverture offerte par la règle actuelle) : 71 %. C'est une explication directe des ruptures.
+Le point de commande **actuellement appliqué** est en moyenne de 13,3 unités, soit environ **8,6 jours de demande**. Or le délai moyen est de 11,1 jours : la boutique déclenche ses commandes **trop tard, avant même de parler de variabilité**. Le stock de sécurité de la formule serait de 13,1 unités en moyenne (pour 17,1 unités de demande attendue pendant le délai), et le point de commande recommandé de **30,6 unités**, plus du double de la règle actuelle. De plus, 71 % des délais dépassent 9 jours, à peu près la couverture offerte par la règle actuelle. C'est une explication directe des ruptures.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 11 : application 11.4, exercice 11.7.
 
@@ -220,6 +224,7 @@ Une formule dit ce qu'il faudrait faire ; l'analyste doit aussi dire **ce que ce
 Q = {p: int(dstats.loc[p, "mean"] * 30) + 5 for p in dstats.index}
 actuel = O.rejouer(stk, rop_actuel.to_dict(), Q, delais)
 propose = O.rejouer(stk, rop_formule.to_dict(), Q, delais)
+# part des jours en rupture, stock moyen (jours de demande), commandes par produit et par an
 print([round(float(x), 3) for x in actuel], [round(float(x), 3) for x in propose])
 ```
 <!--sortie-->
@@ -245,9 +250,9 @@ NUM hausse_stock 61
 NUM ecart_rejeu 0.3
 ```
 
-Premier contrôle : **le modèle reproduit-il la réalité ?** Avec la règle actuelle, le rejeu donne 7,0 % de jours en rupture, contre 7,4 % observé : un écart de 0,3 point. On peut faire confiance au rejeu pour comparer des règles. Avec le point de commande de la formule, le taux de rupture tombe à **1,3 %** (objectif visé : environ 5 %, et la formule vise un service de 95 % **par cycle**, donc nettement moins de jours en rupture). Le prix à payer est une couverture qui passe de 16,1 à **26,0 jours** de demande : **61 % de stock en plus**.
+Premier contrôle : **le modèle reproduit-il la réalité ?** Avec la règle actuelle, le rejeu donne 7,0 % de jours en rupture, contre 7,4 % observé : un écart d'environ 0,3 point (avant arrondi). On peut faire confiance au rejeu pour comparer des règles. Avec le point de commande de la formule, le taux de rupture tombe à **1,3 %** (objectif visé : environ 5 %, et la formule vise un service de 95 % **par cycle**, donc nettement moins de jours en rupture). Le prix à payer est une couverture qui passe de 16,1 à **26,0 jours** de demande : **61 % de stock en plus**.
 
-On peut parcourir tout le compromis en multipliant le point de commande actuel par un coefficient, de 0,5 à 2.
+On peut parcourir tout le compromis en multipliant le point de commande actuel par un coefficient, de 0,5 à 2,5.
 
 ```python hide
 rows = []
@@ -291,6 +296,9 @@ print(round(stock_en_plus_u), round(valeur_en_plus), round(0.20 * valeur_en_plus
 NUM("unites_plus", stock_en_plus_u, 0); NUM("valeur_plus", valeur_en_plus, 0); NUM("cout_stock_an", 0.20 * valeur_en_plus, 0)
 NUM("gain_marge_bas", borne_basse * (1 - propose[0] / actuel[0]), 0); NUM("gain_marge_haut", borne_haute * (1 - propose[0] / actuel[0]), 0)
 NUM("ratio_gain_cout", borne_basse * (1 - propose[0] / actuel[0]) / (0.20 * valeur_en_plus), 1)
+cmd_en_plus = (propose[2] - actuel[2]) * len(dstats)
+NUM("cmd_en_plus", cmd_en_plus, 0); NUM("cout_cmd_en_plus", cmd_en_plus * 25, 0)
+NUM("ratio_gain_cout2", borne_basse * (1 - propose[0] / actuel[0]) / (0.20 * valeur_en_plus + cmd_en_plus * 25), 1)
 ```
 <!--sortie-->
 ```text
@@ -300,9 +308,12 @@ NUM cout_stock_an 987
 NUM gain_marge_bas 4 641
 NUM gain_marge_haut 14 055
 NUM ratio_gain_cout 4.7
+NUM cmd_en_plus 23
+NUM cout_cmd_en_plus 577
+NUM ratio_gain_cout2 3.0
 ```
 
-Le surplus de stock représente environ **304 unités**, soit 4 937 \$ au prix d'achat, et un coût de détention de **987 \$ par an**. En face, la marge sauvée en évitant les ruptures est comprise (selon les deux bornes de la section 11.2.2) entre **4 641 \$** et **14 055 \$** par an. Même avec la borne basse, la marge sauvée vaut **4,7 fois** le coût de détention : la décision tient **quelle que soit la vraie valeur des ventes perdues**, ce qui est précisément ce que l'on cherche d'une recommandation faite avec une mesure incomplète. Mesurer les ventes perdues, plutôt que de les encadrer, reste la première amélioration à apporter aux données : elle permettrait de choisir le **niveau** de la règle, pas son principe.
+Le surplus de stock représente environ **304 unités**, soit 4 937 \$ au prix d'achat, et un coût de détention de **987 \$ par an**. En face, la marge sauvée en évitant les ruptures est comprise (selon les deux bornes de la section 11.2.2) entre **4 641 \$** et **14 055 \$** par an. Même avec la borne basse, la marge sauvée vaut **4,7 fois** le coût de détention. Le rejeu passe aussi environ 23 commandes de plus par an sur les vingt produits, puisqu'il sert plus de ventes ; à 25 \$ la commande (l'hypothèse de la sous-section suivante), cela ajoute environ 580 \$, et le rapport reste de 3,0. La décision tient **aux deux bouts de la fourchette des ventes perdues**, ce qui est précisément ce que l'on cherche d'une recommandation faite avec une mesure incomplète. Mesurer les ventes perdues, plutôt que de les encadrer, reste la première amélioration à apporter aux données : elle permettrait de choisir le **niveau** de la règle, pas son principe.
 
 > ⚠️ **Piège.** Un rejeu est un **modèle** : la demande est supposée inchangée quand on change la politique, ce qui est raisonnable ici, mais on suppose aussi que les ruptures passées n'ont pas « caché » de demande. Il ne remplace pas un test en conditions réelles sur quelques produits.
 
@@ -318,7 +329,7 @@ où $D$ est la demande annuelle, $S$ le coût d'une commande et $H$ le coût de 
 
 > 📐 **D'où vient la formule ?** Le premier terme est le nombre de commandes par an multiplié par leur coût fixe, il décroît avec $Q$ ; le second est le stock moyen ($Q/2$, car le stock descend de $Q$ à 0) multiplié par le coût de détention, il croît avec $Q$. La somme est minimale quand les deux termes sont égaux, c'est-à-dire pour $Q^{*}=\sqrt{2DS/H}$, et le coût minimal vaut alors $\sqrt{2DSH}$.
 
-Un exemple à la main : un produit se vend $D=560$ unités par an, coûte 12 \$ à l'achat ; on suppose 25 \$ de frais par commande et 20 % de coût de détention, donc $H=0{,}20\times 12=2{,}40$ \$ par unité et par an. Alors $Q^{*}=\sqrt{2\times 560\times 25/2{,}40}\approx 108$ unités, soit 70 jours de demande. Passer à 51 unités (la pratique actuelle, environ 30 jours de demande) ne coûte pas beaucoup plus : le coût vaut $560/51\times 25+51/2\times 2{,}4\approx 335$ \$ contre $560/108\times 25+108/2\times 2{,}4\approx 259$ \$ à l'optimum.
+Un exemple à la main : un produit se vend $D=560$ unités par an, coûte 12 \$ à l'achat ; on suppose 25 \$ de frais par commande et 20 % de coût de détention, donc $H=0{,}20\times 12=2{,}40$ \$ par unité et par an. Alors $Q^{*}=\sqrt{2\times 560\times 25/2{,}40}\approx 108$ unités, soit 70 jours de demande. Commander plutôt 51 unités (la pratique actuelle, environ 33 jours de demande) coûte $560/51\times 25+51/2\times 2{,}4\approx 336$ \$, contre $560/108\times 25+108/2\times 2{,}4\approx 259$ \$ à l'optimum : 30 % de plus pour une quantité deux fois plus petite, mais seulement 77 \$ par an.
 
 ```python hide
 S, taux_h = 25.0, 0.20
@@ -359,11 +370,11 @@ Sur nos vingt produits, la quantité économique moyenne est de 119 unités (79 
 
 ### 11.2.6 Ce que la vérité programmée dit
 
-La politique de la boutique a été programmée ainsi : point de commande égal à **9 jours** de demande moyenne, quantité commandée de **30 jours** de demande plus 5 unités, délais de **7, 10 ou 14 jours** avec, dans 15 % des cas, un retard supplémentaire de 3 à 9 jours. Notre analyse retrouve ces paramètres sans les connaître : le point de commande de 8,6 jours est lu dans le fichier, les délais de 7, 10 et 14 jours sont reconstitués (89 % des cas), et leur moyenne de 11,1 jours est cohérente avec les 10,3 jours des trois délais de base plus l'effet des 15 % de retards (environ 11,2 jours en moyenne). Le rejeu retrouve le taux de rupture observé à 0,3 point près : c'est la meilleure preuve que le modèle est assez bon pour comparer des règles.
+La politique de la boutique a été programmée ainsi : point de commande égal à **9 jours** de demande moyenne, quantité commandée de **30 jours** de demande plus 5 unités, délais de **7, 10 ou 14 jours** avec, dans 15 % des cas, un retard supplémentaire de 3 à 9 jours. Notre analyse retrouve ces paramètres sans les connaître : le point de commande de 8,6 jours est lu dans le fichier, les délais de 7, 10 et 14 jours sont reconstitués (89 % des cas), et leur moyenne de 11,1 jours est cohérente avec les 10,3 jours des trois délais de base plus l'effet des 15 % de retards (environ 11,2 jours en moyenne). Le rejeu retrouve le taux de rupture observé à 0,3 point près environ : c'est le meilleur signe que le modèle est assez bon pour comparer des règles.
 
 > ✅ **À retenir.**
 > - **Couverture** = stock moyen / demande par jour ; **rotation** = 365 / couverture. Comparer des périmètres identiques.
-> - Un **taux de rupture** se mesure sur la demande non servie ; quand on ne la connaît pas, on **encadre** la perte par deux bornes plutôt que d'inventer un chiffre.
+> - Une **rupture** se mesure par la demande non servie ; quand on ne connaît pas cette quantité, on **encadre** la perte par deux bornes plutôt que d'inventer un chiffre.
 > - **Point de commande** = demande pendant le délai + stock de sécurité ; la variabilité du **délai** pèse autant que celle de la demande.
 > - Un **rejeu** de l'histoire chiffre le compromis service/stock ; il doit d'abord reproduire la réalité observée.
 > - La **quantité économique** donne un ordre de grandeur de la taille de commande ; le coût est plat autour de l'optimum.

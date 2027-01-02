@@ -33,7 +33,7 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les données de la 
 Le fil conducteur du chapitre tient en une phrase : **avant de modéliser, regardez, dessinez et comparez des choses comparables**. Chaque résultat de l'exploration est une **question mieux posée** : *la publicité fait-elle vendre à saison égale ? Le transporteur C explique-t-il les retards ? La promotion augmente-t-elle les commandes de combien ?* Les chapitres suivants y répondent avec des outils qui mesurent l'incertitude : tests et A/B (chapitre 2), régression (chapitre 3), segmentation (chapitre 4), séries temporelles (chapitre 5).
 
 > 🧭 **En pratique : liste de contrôle avant de passer à la suite.**
-> 1. On sait ce que représente **une ligne** et ce qui l'identifie (1.0, 1.4).
+> 1. On sait ce que représente **une ligne** et ce qui l'identifie (introduction, 1.4).
 > 2. Chaque variable importante a **sa phrase** (1.1) ; les montants ont été regardés en échelle logarithmique.
 > 3. Les comparaisons de groupes ont des **intervalles**, et l'on a cherché la variable de confusion (1.2).
 > 4. Les **rythmes** (semaine, saison) sont connus, les anomalies datées et **qualifiées** (erreur, événement, régularité) (1.3).

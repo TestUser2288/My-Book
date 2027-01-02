@@ -1,6 +1,6 @@
 # Série 1, Volume II : Modélisation statistique
 
-*De la régression linéaire aux méthodes bayésiennes.* **Écrit** : livre (374 p.) et cahier d'exercices et d'applications (278 p.). Voir `/HANDOFF.md` (section 13) et `/CONVENTIONS.md`.
+*De la régression linéaire aux méthodes bayésiennes.* **Écrit** : livre (372 p.) et cahier d'exercices et d'applications (275 p.). Voir `/HANDOFF.md` (section 13) et `/CONVENTIONS.md`.
 
 | Chapitre | Contenu |
 |---|---|

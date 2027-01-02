@@ -17,7 +17,7 @@ Les deux questions relèvent de l'analyse des **séries temporelles**, c'est-à-
 
 ## Les données du chapitre
 
-> 📦 **Les données.** La série du chapitre est `jours_exploitation.csv` : **1 096 jours** (du 1er janvier 2023 au 31 décembre 2025) avec le nombre de commandes et le **chiffre d'affaires TTC** de la boutique (canaux Boutique, Site et Réseaux confondus), la température, la pluie, un indicateur de promotion et la dépense publicitaire du jour. Une variante, `jours_incidents.csv`, contient les mêmes jours avec des **incidents injectés** (une panne du site, une erreur de saisie, une journée en double…) : nous nous en servons en 5.1.7. Les données sont **simulées** et la **vérité programmée** est connue : la demande progresse de 6 % par an, la saison suit un profil mensuel fixe, le samedi vend plus que le dimanche, une promotion augmente les commandes de 18 %, et les prix ont augmenté de 3 % le 1er janvier 2025. Nous la révélerons au fil du chapitre, pour mesurer ce que l'analyse retrouve et ce qu'elle manque.
+> 📦 **Les données.** La série du chapitre est `jours_exploitation.csv` : **1 096 jours** (du 1er janvier 2023 au 31 décembre 2025) avec le nombre de commandes et le **chiffre d'affaires TTC** de la boutique (canaux Boutique, Site et Réseaux confondus), la température, la pluie, un indicateur de promotion et la dépense publicitaire du jour. Une variante, `jours_incidents.csv`, contient les mêmes jours avec des **incidents injectés** (une panne du site, une erreur de saisie, une journée en double…) : nous nous en servons en 5.1.8. Les données sont **simulées** et la **vérité programmée** est connue : la demande progresse de 6 % par an, la saison suit un profil mensuel fixe, le samedi vend plus que le dimanche, une promotion augmente les commandes de 18 %, et les prix ont augmenté de 3 % le 1er janvier 2025. Nous la révélerons au fil du chapitre, pour mesurer ce que l'analyse retrouve et ce qu'elle manque.
 
 ```python hide
 import sys, os, warnings
@@ -58,7 +58,7 @@ figure : ch05-annees.png
 
 Avant tout calcul, **regardons la série**. Les trois années du chiffre d'affaires mensuel, superposées, racontent déjà l'essentiel.
 
-![Chiffre d'affaires mensuel des trois années, superposées : la saison se répète d'une année à l'autre, et chaque courbe est plus haute que la précédente.](figures/ch05-annees.png)
+![Chiffre d'affaires mensuel des trois années, superposées : la saison se répète d'une année à l'autre, et chaque année se situe, dans l'ensemble, au-dessus de la précédente.](figures/ch05-annees.png)
 
 Le chiffre d'affaires annuel passe de 1 138 932 \$ en 2023 à 1 189 461 \$ en 2024 (**+4,4 %**) puis à 1 324 764 \$ en 2025 (**+11,4 %**). Mais l'année est faite de douze mois très inégaux, et la progression visible à l'œil sur la figure mélange trois choses : une **tendance** de fond, une **saison** qui revient chaque année, et du **bruit**. Démêler ces trois composantes, c'est tout l'objet de la section suivante.
 

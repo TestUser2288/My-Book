@@ -4,7 +4,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from matplotlib.ticker import FuncFormatter
-from style import setup, save, BLEU, ORANGE, AQUA, VIOLET, ROUGE, MUET, ENCRE2
+from style import setup, save, BLEU, ORANGE, AQUA, VIOLET, ROUGE, MUET, ENCRE2, SURFACE
 
 MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 k = lambda x, p: f"{x / 1000:.0f}"
@@ -37,6 +37,7 @@ def composantes(m):
     ax.fill_between(m.index, tend.values / 1000, m.values / 1000, where=tend.notna().values, color=BLEU, alpha=0.10)
     ax.set_ylabel("k$ par mois"); ax.legend(loc="upper left")
     ax.set_title("La série observée = tendance × saison × résidu", loc="left")
+    ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 7))); ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
     save(fig, "ch05-composantes.png")
 
 
@@ -63,7 +64,7 @@ def indices(idx):
     ax.bar(range(12), idx.values, color=c, width=0.65)
     ax.axhline(1, color=ENCRE2, lw=0.9)
     for i, v in enumerate(idx.values):
-        ax.text(i, v + 0.02, f"{v:.2f}".replace(".", ","), ha="center", fontsize=8)
+        ax.text(i, v + 0.035, f"{v:.2f}".replace(".", ","), ha="center", fontsize=8, bbox=dict(facecolor=SURFACE, edgecolor="none", pad=0.6))
     ax.set_xticks(range(12)); ax.set_xticklabels(MOIS); ax.set_ylabel("Indice saisonnier (mois moyen = 1)")
     ax.set_title("Décembre vend 58 % de plus qu'un mois moyen, février 32 % de moins", loc="left")
     save(fig, "ch05-indices.png")
@@ -89,7 +90,7 @@ def jours_semaine(dow):
     ax.bar(range(7), dow.values, color=[MUET] * 4 + [BLEU, ROUGE, VIOLET], width=0.62)
     ax.axhline(1, color=ENCRE2, lw=0.9)
     for i, v in enumerate(dow.values):
-        ax.text(i, v + 0.02, f"{v:.2f}".replace(".", ","), ha="center", fontsize=8.5)
+        ax.text(i, v + 0.035, f"{v:.2f}".replace(".", ","), ha="center", fontsize=8.5, bbox=dict(facecolor=SURFACE, edgecolor="none", pad=0.6))
     ax.set_xticks(range(7)); ax.set_xticklabels(["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."])
     ax.set_ylabel("Indice du jour de semaine")
     ax.set_title("Le samedi vend deux fois plus que le dimanche", loc="left")
@@ -132,7 +133,7 @@ def previsions(tr, te, F, noms):
     for nom, c in zip(noms, (ORANGE, BLEU, AQUA)):
         ax.plot(te.index, np.asarray(F[nom]) / 1000, color=c, ls="--", marker="o", ms=3, label=nom)
     ax.set_ylabel("k$ par mois"); ax.legend(fontsize=8, loc="upper left")
-    ax.set_title("Toutes les méthodes sous-estiment 2025 : le niveau a plus monté que la tendance passée", loc="left", fontsize=10.5)
+    ax.set_title("Les trois méthodes sous-estiment 2025 : le niveau a plus monté que la tendance passée", loc="left", fontsize=10.5)
     save(fig, "ch05-previsions-2025.png")
 
 
@@ -179,9 +180,7 @@ def scenarios(m, hist, scen):
     ax.plot(range(1, 13), hist[2024] / 1000, color=AQUA, marker="o", ms=3, label="2024")
     ax.plot(range(1, 13), hist[2025] / 1000, color=BLEU, marker="o", ms=3, lw=2.4, label="2025")
     pos = sorted(scen.values())
-    ytxt = [pos[0] / 1000]
-    for v in pos[1:]:
-        ytxt.append(max(v / 1000, ytxt[-1] + 13))
+    ytxt = [pos[1] / 1000 + d for d in (-13, 0, 13)]
     ytxt = dict(zip(pos, ytxt))
     for (nom, v), c in zip(scen.items(), (MUET, ORANGE, ROUGE)):
         ax.scatter([12.35], [v / 1000], color=c, s=40, zorder=4)

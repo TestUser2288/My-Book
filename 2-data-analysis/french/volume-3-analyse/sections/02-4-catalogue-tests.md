@@ -4,18 +4,20 @@ Cette section est un **catalogue de poche**. Pour chaque test classique : la que
 
 ### 2.4.1 Le tableau de choix
 
+Chaque ligne donne un test, la question qu'il pose, et ce vers quoi se tourner quand ses conditions ne sont pas remplies.
+
 | Test | Question | Variable(s) | Conditions principales | Alternative robuste |
 |---|---|---|---|---|
 | $t$ de Student / Welch | Deux moyennes diffèrent-elles ? | numérique, 2 groupes indépendants | pas de valeurs extrêmes, ou $n$ assez grand | Mann-Whitney, bootstrap |
-| $t$ apparié | La moyenne des différences est-elle nulle ? | numérique, mesures appariées | différences à peu près symétriques | Wilcoxon |
+| $t$ apparié | La moyenne des différences est-elle nulle ? | numérique, mesures appariées | pas de différences extrêmes, ou $n$ assez grand | Wilcoxon (différences à peu près symétriques), bootstrap |
 | $z$ de deux proportions | Deux taux diffèrent-ils ? | binaire, 2 groupes | effectifs attendus ≥ 5 par case | Fisher |
 | Khi-deux d'indépendance | Deux variables catégorielles sont-elles liées ? | 2 catégorielles | effectifs attendus ≥ 5 par case | Fisher, regrouper |
 | Khi-deux d'ajustement | La répartition observée suit-elle une répartition donnée ? | 1 catégorielle | effectifs attendus ≥ 5 | test exact |
 | ANOVA à un facteur | Plusieurs moyennes diffèrent-elles ? | numérique, 3 groupes ou plus | variances voisines, résidus à peu près normaux | Kruskal-Wallis |
-| Mann-Whitney | Un groupe tend-il à avoir des valeurs plus grandes ? | numérique ou ordinale, 2 groupes | aucune condition de forme | — |
+| Mann-Whitney | Un groupe tend-il à avoir des valeurs plus grandes ? | numérique ou ordinale, 2 groupes | aucune condition de forme (mais il ne compare les médianes que si les deux distributions ont la même forme) | — |
 | Shapiro-Wilk | Les données sont-elles compatibles avec une loi normale ? | numérique | échantillon modéré | diagramme quantile-quantile |
 
-> ⚠️ **Piège.** Tous ces tests supposent des observations **indépendantes** (une personne ne compte qu'une fois, un jour ne dépend pas du précédent). Cette condition est plus importante que la forme de la distribution, et c'est la plus souvent violée : séries temporelles, clients revenus plusieurs fois, sessions d'un même visiteur.
+> ⚠️ **Piège.** Tous ces tests supposent des observations **indépendantes** (une personne ne compte qu'une fois, un jour ne dépend pas du précédent) ; pour les tests appariés, ce sont les **paires** qui doivent être indépendantes. Cette condition est plus importante que la forme de la distribution, et c'est la plus souvent violée : séries temporelles, clients revenus plusieurs fois, sessions d'un même visiteur.
 
 ### 2.4.2 Student, Welch, et le test de normalité
 
@@ -101,9 +103,9 @@ ANOVA : F = 1096.0 | p = 0.0 | Kruskal-Wallis p = 0.0
 part de variance expliquée (eta²) : 0.155
 ```
 
-La moyenne d'une ligne va de **12,8 \$** (papeterie) à **65,6 \$** (jardin) ; l'ANOVA donne $F=1\,096$ et une p-valeur nulle (en pratique inférieure à $10^{-300}$), le test de Kruskal-Wallis, version sans condition de forme, aussi. Environ **16 %** de la variance des montants s'explique par la catégorie (le $\eta^2$ de l'ANOVA).
+La moyenne d'une ligne va de **12,8 \$** (papeterie) à **65,6 \$** (jardin) ; l'ANOVA donne $F=1\,096$ et une p-valeur affichée 0 (en réalité, trop petite pour l'ordinateur : moins de $10^{-300}$) ; le test de Kruskal-Wallis, qui travaille sur les rangs, conclut de même. Environ **16 %** de la variance des montants s'explique par la catégorie (le $\eta^2$ de l'ANOVA).
 
-L'ANOVA dit **qu'il y a** une différence, pas **entre quels groupes**. Pour le savoir, on compare les groupes **deux à deux**, mais avec une **correction** : avec six catégories, on fait 15 comparaisons, et sans correction on aurait presque une chance sur deux d'en trouver une « significative » par hasard. Le **test de Tukey** compare toutes les paires en gardant un risque global de 5 %.
+L'ANOVA dit **qu'il y a** une différence, pas **entre quels groupes**. Pour le savoir, on compare les groupes **deux à deux**, mais avec une **correction** : avec six catégories, on fait 15 comparaisons, et sans correction on aurait, même si toutes les moyennes étaient égales, plus d'une chance sur trois d'en trouver une « significative » par hasard. Le **test de Tukey** compare toutes les paires en gardant un risque global de 5 %.
 
 ```python
 from statsmodels.stats.multicomp import pairwise_tukeyhsd
@@ -119,9 +121,18 @@ paires comparées : 15 | paires différentes à 5 % : 14
 Cuisine Décoration   -1.5058  0.328
 ```
 
-Sur 15 paires, **14** diffèrent ; la seule paire dont la différence n'est pas démontrée est **cuisine contre décoration** (1,5 \$ d'écart, p = 0,33). À l'inverse, la même ANOVA sur le **panier par canal** (Boutique, Site, Réseaux) donne $F=0{,}45$ et $p=0{,}64$ : aucune différence entre canaux, et le test de Tukey ne rejette aucune paire.
+Sur 15 paires, **14** diffèrent ; la seule paire dont la différence n'est pas démontrée est **cuisine contre décoration** (1,5 \$ d'écart, p = 0,33).
+
+> ⚠️ **Piège.** Tukey (comme l'ANOVA) suppose que les groupes ont des dispersions **voisines**. Ce n'est pas le cas ici : l'écart-type va de 10 \$ (papeterie) à 62 \$ (jardin), et la dispersion commune utilisée par Tukey est trop grande pour cuisine et décoration. En comparant les paires par des tests de Welch corrigés par Holm, **les 15 paires** diffèrent, celle-ci comprise (p = 0,005). « Non démontré » dépendait donc du test choisi ; et 1,5 \$ reste un petit écart.
+
+À l'inverse, la même ANOVA sur le **panier par canal** (Boutique, Site, Réseaux) donne $F=0{,}45$ et $p=0{,}64$ : aucune différence démontrée entre canaux, et le test de Tukey ne rejette aucune paire.
 
 ```python hide-code
+from itertools import combinations
+parcat = {k: g["montant"] for k, g in cat.groupby("categorie")}
+print("écart-type des lignes par catégorie :", {k: round(float(v.std()), 1) for k, v in parcat.items()})
+pw = O.holm([stats.ttest_ind(parcat[u], parcat[v], equal_var=False).pvalue for u, v in combinations(parcat, 2)])
+print("Welch deux à deux, p ajustées (Holm) : paires différentes à 5 % :", int((pw < 0.05).sum()), "sur", len(pw), "| plus grande p ajustée (cuisine, décoration) :", round(pw.max(), 3))
 paniers_canal = [g["panier"] for _, g in cmd[cmd["date_commande"] >= "2025-01-01"].groupby("canal")]
 fc = stats.f_oneway(*paniers_canal)
 tc = pairwise_tukeyhsd(cmd.loc[cmd["date_commande"] >= "2025-01-01", "panier"], cmd.loc[cmd["date_commande"] >= "2025-01-01", "canal"])
@@ -129,6 +140,8 @@ print("panier selon les trois canaux : F =", round(fc.statistic, 2), ", p =", ro
 ```
 <!--sortie-->
 ```text
+écart-type des lignes par catégorie : {'Bien-être': 23.7, 'Cuisine': 25.3, 'Décoration': 31.4, 'Jardin': 62.4, 'Maison': 48.8, 'Papeterie': 10.4}
+Welch deux à deux, p ajustées (Holm) : paires différentes à 5 % : 15 sur 15 | plus grande p ajustée (cuisine, décoration) : 0.005
 panier selon les trois canaux : F = 0.45 , p = 0.639 | paires rejetées par Tukey : 0
 ```
 
@@ -145,7 +158,7 @@ print("moyenne :", round(promo.mean(), 1), "contre", round(normal.mean(), 1), "|
 moyenne : 35.4 contre 32.8 | médiane : 31.0 contre 30.0 | Mann-Whitney p = 0.029
 ```
 
-Les jours de promotion ont 35,4 commandes en moyenne contre 32,8 les autres jours (médianes 31 et 30), et le test donne $p=0{,}029$ : significatif, mais l'**écart brut** (+8 %) est bien inférieur à l'effet réel de la promotion (+18 %), parce que la promotion tombe en saison creuse (section 2.3.6). Cet exemple rappelle la limite de tout test **non apparié ni ajusté** : il compare des jours qui diffèrent aussi par la saison. Le **test de Wilcoxon** pour échantillons appariés (2.1.6) en est la version pour des mesures sur les mêmes unités.
+Les jours de promotion ont 35,4 commandes en moyenne contre 32,8 les autres jours (médianes 31 et 30), et le test donne $p=0{,}029$ : significatif, mais l'**écart brut** (+8 %) est bien inférieur à l'effet réel de la promotion (+18 %), parce que la promotion tombe surtout en période creuse (section 2.3.6). Cet exemple rappelle la limite de tout test **non apparié ni ajusté** : il compare des jours qui diffèrent aussi par la saison. Le **test de Wilcoxon** pour échantillons appariés (2.1.6) en est la version pour des mesures sur les mêmes unités.
 
 > ✅ **À retenir.** Choisissez le test à partir de **trois questions** : quelle variable (binaire, numérique, catégorielle) ? combien de groupes ? les groupes sont-ils indépendants ou appariés ? Vérifiez ensuite l'**indépendance** des observations, la **taille** des effectifs et les **valeurs extrêmes**. La plupart des tests « robustes » donnent la même conclusion que leur version classique sur de grands échantillons : la vraie difficulté est de bien poser la question.
 

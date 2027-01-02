@@ -39,15 +39,15 @@ Un exercice cite la section du livre qu'il exerce, par exemple « (section 2.2) 
 
 Les données sont celles du livre, dans le dossier `donnees/`. Elles sont toutes **simulées**, avec des graines fixes (script `build/donnees_a3.py`) : vos résultats seront identiques à ceux du livre. Le catalogue complet figure dans la section « Carte du volume, données et environnement » du livre ; en voici l'essentiel.
 
-| Fichier | Contenu | Chapitres |
-|---|---|---|
-| `clients.csv`, `produits.csv`, `commandes.csv`, `lignes_commande.csv`, `retours.csv` | la base de la boutique (volumes I et II) | 1, 3, 4, 7, 8 |
-| `jours_exploitation.csv`, `jours_incidents.csv` | une ligne par jour (et la même série avec des incidents injectés) | 1, 3, 5 |
+| Fichier | Contenu | Chapitres du livre |
+|------------------------------|------------------------------|------------|
+| `clients.csv`, `produits.csv`, `commandes.csv`, `lignes_commande.csv`, `retours.csv` | la base de la boutique (volumes I et II) | 1 à 11, 13 |
+| `jours_exploitation.csv`, `jours_incidents.csv` | une ligne par jour (et la même série avec des incidents injectés) | 1, 2, 3, 5, 6, 7, 13 |
 | `ab_email.csv`, `ab_site.csv` | deux tests A/B | 2 |
-| `sessions_web.csv`, `campagnes.csv` | trafic du site et dépenses publicitaires | 4, 6, 10 |
-| `budget_reel_2025.csv`, `benchmark_secteur.csv` | budget contre réalisé ; indicateurs d'un secteur fictif | 6, 7, 8 |
-| `compte_resultat_mensuel.csv`, `bilan_annuel.csv` | comptes de la boutique | 9, 13 |
-| `livraisons.csv`, `reappro_fournisseur.csv`, `stock_quotidien.csv` | logistique | 11 |
+| `sessions_web.csv`, `campagnes.csv` | trafic du site et dépenses publicitaires | 2, 4, 6, 8, 9, 10, 13 |
+| `budget_reel_2025.csv`, `benchmark_secteur.csv` | budget contre réalisé ; indicateurs d'un secteur fictif | 6, 7, 8, 9 |
+| `compte_resultat_mensuel.csv`, `bilan_annuel.csv` | comptes de la boutique | 6, 8, 9, 13 |
+| `livraisons.csv`, `reappro_fournisseur.csv`, `stock_quotidien.csv` | logistique | 1, 6, 7, 8, 11, 13 |
 | `employes.csv`, `employes_annees.csv`, `departs.csv` | ressources humaines (petits effectifs) | 12 |
 | `verite_incidents.csv` | **corrigé** des incidents injectés | à la fin |
 
@@ -63,7 +63,7 @@ Placez-vous dans le dossier du volume (celui qui contient `donnees/`), car les c
 
 > ⚠️ **Le hasard.** Les exercices qui tirent au sort (simulations, rééchantillonnages) fixent une **graine** (`np.random.default_rng(0)`) : si vous la changez, vos nombres changeront un peu, et c'est normal ; ce qu'il faut retrouver, c'est l'ordre de grandeur et la conclusion.
 
-> ⚠️ **Excel.** Les exercices qui demandent un tableur se font dans Excel ou dans LibreOffice Calc (gratuit), qui lit les mêmes fichiers ; quand un menu ou une fonction diffère, la documentation de votre version fait foi.
+> 🧭 **Et le tableur ?** Aucun exercice de ce volume ne l'exige. Beaucoup de calculs peuvent pourtant se refaire dans Excel ou dans LibreOffice Calc (gratuit), qui lisent les mêmes fichiers : c'est un bon recoupement.
 
 ## Vérifier son installation
 
@@ -155,9 +155,9 @@ Huit questions pour vérifier que les réflexes de base de l'analyse sont en pla
 3. La dépense publicitaire et le chiffre d'affaires quotidiens sont corrélés (coefficient de 0,42). Peut-on en conclure que la publicité fait vendre ? Que regarder ?
 4. Les ventes de sept jours consécutifs valent 20, 22, 19, 25, 40, 21 et 23. Calculez la **moyenne mobile sur trois jours** (là où elle est définie) et dites ce que le 40 devient.
 5. Le « taux de conversion » du site est-il un bon indicateur ? Comment le définir sans ambiguïté, et quelle est sa valeur sur nos sessions ?
-6. Le panier moyen est de 100,4 € mais la médiane est plus basse. Que cela indique-t-il, et lequel annoncer ?
+6. Le panier moyen est de 100,4 \$ mais la médiane est plus basse. Que cela indique-t-il, et lequel annoncer ?
 7. Dans une régression de `log(nombre de commandes)` sur la promotion, le coefficient de la promotion vaut 0,177. Que signifie-t-il en pourcentage ?
-8. Un effet réel de +0,4 point sur un taux d'achat de 3 % existe, mais le test ne le détecte pas avec 6 000 contacts par groupe. Pourquoi, et que faire ?
+8. Dans ce même test, un effet réel de +0,4 point sur un taux d'achat de 3 % existe (les données sont simulées : on le sait), mais le test ne le détecte pas avec 6 000 contacts par groupe. Pourquoi, et que faire ?
 
 Les **corrigés** s'appuient sur des calculs : le code est ci-dessous.
 
@@ -174,14 +174,14 @@ stat, p = proportions_ztest([s["B"], s["A"]], [n["B"], n["A"]])
 ecart = s["B"] / n["B"] - s["A"] / n["A"]
 se = np.sqrt((s["A"] / n["A"]) * (1 - s["A"] / n["A"]) / n["A"] + (s["B"] / n["B"]) * (1 - s["B"] / n["B"]) / n["B"])
 print("Q2 achats :", s.to_dict(), "| écart :", round(ecart * 100, 2), "points | p =", round(p, 3), "| IC 95 % :", round((ecart - 1.96 * se) * 100, 2), "à", round((ecart + 1.96 * se) * 100, 2), "points")
-puissance = NormalIndPower().power(effect_size=proportion_effectsize(0.0338, 0.0292), nobs1=6000, alpha=0.05)
+puissance = NormalIndPower().power(effect_size=proportion_effectsize(0.034, 0.030), nobs1=6000, alpha=0.05)
 n_necessaire = NormalIndPower().solve_power(effect_size=proportion_effectsize(0.034, 0.030), power=0.8, alpha=0.05)
-print("Q8 puissance observée :", round(puissance, 2), "| contacts par groupe pour +0,4 point (3,0 % -> 3,4 %) à 80 % de puissance :", round(n_necessaire))
+print("Q8 puissance pour +0,4 point (3,0 % -> 3,4 %) avec 6 000 par groupe :", round(puissance, 2), "| contacts par groupe pour 80 % de puissance :", round(n_necessaire))
 ```
 <!--sortie-->
 ```text
 Q2 achats : {'A': 175, 'B': 203} | écart : 0.47 points | p = 0.143 | IC 95 % : -0.16 à 1.09 points
-Q8 puissance observée : 0.3 | contacts par groupe pour +0,4 point (3,0 % -> 3,4 %) à 80 % de puissance : 30362
+Q8 puissance pour +0,4 point (3,0 % -> 3,4 %) avec 6 000 par groupe : 0.24 | contacts par groupe pour 80 % de puissance : 30362
 ```
 
 ```python
@@ -211,17 +211,17 @@ Q7 exp(0,177) - 1 = 0.194
 
 **2.** L'écart observé est de **+0,47 point** (203 achats sur 6 000 contre 175, soit 3,38 % contre 2,92 %), mais le test donne **p = 0,14** et l'intervalle de confiance à 95 % de l'écart va de **−0,16 à +1,09 point** : il contient zéro. On **ne peut pas conclure** que B est meilleur, ni qu'il ne l'est pas : le test n'a pas assez de données. Une p-valeur supérieure à 0,05 signifie « données compatibles avec l'absence d'effet », pas « absence d'effet » (chapitre 2, sections 2.1 et 2.2).
 
-**3.** Non, pas sur cette seule corrélation. La dépense publicitaire est **plus forte en novembre-décembre et au printemps**, les mêmes périodes où les ventes sont fortes : la **saison** (variable de confusion) explique une grande part du lien. À mois égal (en comparant chaque jour à la moyenne de son mois), la corrélation tombe à presque rien. Il faut une comparaison à saison égale, une régression ou, mieux, une expérience (chapitres 1, 2 et 3).
+**3.** Non, pas sur cette seule corrélation. La dépense publicitaire est **nettement plus forte en novembre et en décembre**, les mois où les ventes sont aussi les plus fortes : la **saison** (variable de confusion) explique une grande part du lien. À mois égal (en comparant chaque jour à la moyenne de son mois), la corrélation tombe à presque rien. Il faut une comparaison à saison égale, une régression ou, mieux, une expérience (chapitres 1, 2 et 3).
 
-**4.** La moyenne mobile sur trois jours vaut 20,33 ; 22,0 ; 28,0 ; 28,67 ; 28,0 (cinq valeurs, centrées sur les jours 2 à 6). Le 40 est « étalé » sur trois valeurs, qui montent toutes à 28 environ (la moyenne de la série est de 24,29) : la moyenne mobile **lisse** le pic, au prix d'un retard et d'une perte de netteté (chapitre 5, section 5.2).
+**4.** La moyenne mobile sur trois jours vaut 20,33 ; 22,0 ; 28,0 ; 28,67 ; 28,0 (cinq valeurs, centrées sur les jours 2 à 6). Le 40 est « étalé » sur trois valeurs, qui montent toutes à 28 environ (la moyenne de la série est de 24,29) : la moyenne mobile **lisse** le pic, au prix d'une perte de netteté, et d'un retard si l'on place chaque moyenne au dernier de ses trois jours (chapitre 5, section 5.2).
 
 **5.** Oui, **à condition d'une définition sans ambiguïté** : nombre de commandes divisé par le nombre de sessions, sur la même période et le même périmètre (ici, le site). Sur nos sessions, 6 078 commandes pour 127 022 sessions donnent **4,78 %**. Un bon indicateur est défini, mesurable, comparable dans le temps et relié à une action (chapitre 6, section 6.1).
 
-**6.** Le panier moyen (100,4 €) est tiré vers le haut par quelques gros paniers (médiane de 79,8 €) : la distribution est **asymétrique**. La **médiane**, de 79,8 €, décrit mieux le panier « typique » (la moitié des commandes en dessous) ; on annonce l'une et l'autre, avec leur définition, ou la médiane seule pour parler d'une commande ordinaire (chapitre 1, section 1.1 ; volume I, section 1.1).
+**6.** Le panier moyen (100,4 \$) est tiré vers le haut par quelques gros paniers (médiane de 79,8 \$) : la distribution est **asymétrique**. La **médiane**, de 79,8 \$, décrit mieux le panier « typique » (la moitié des commandes en dessous) ; on annonce l'une et l'autre, avec leur définition, ou la médiane seule pour parler d'une commande ordinaire (chapitre 1, section 1.1 ; volume I, section 1.1).
 
 **7.** Un coefficient $b$ sur le logarithme du nombre de commandes se lit comme une variation **relative** : $e^{0{,}177}-1\approx+19{,}4\ \%$. Les jours de promotion, il y a environ 19 % de commandes de plus, **toutes choses égales par ailleurs** (chapitre 3, section 3.2).
 
-**8.** Parce qu'un petit effet demande de **gros échantillons** : avec 6 000 contacts par groupe, la puissance du test pour distinguer 2,92 % de 3,38 % est d'environ **30 %** (code ci-dessus), loin des 80 % visés. Pour détecter un écart de 0,4 point (de 3,0 % à 3,4 %), il faudrait environ **30 000 contacts par groupe**, soit cinq fois plus que la liste. On peut augmenter l'échantillon, allonger la durée, regrouper des tests, ou accepter qu'un effet de cette taille ne vaille pas le coût de le mesurer (chapitre 2, section 2.5).
+**8.** Parce qu'un petit effet demande de **gros échantillons** : avec 6 000 contacts par groupe, la puissance du test pour détecter un passage de 3,0 % à 3,4 % est d'environ **24 %** (code ci-dessus), loin des 80 % visés. Il faudrait environ **30 000 contacts par groupe**, soit cinq fois plus que la liste. On peut augmenter l'échantillon, allonger la durée, regrouper des tests, ou accepter qu'un effet de cette taille ne vaille pas le coût de le mesurer (chapitre 2, section 2.5).
 
 > 🧭 **Comment vous situer.** Six bonnes réponses sur huit indiquent que vous pouvez aborder le volume directement. Si les questions 2, 3 et 8 vous ont posé problème, lisez d'abord le chapitre 2 (tests et A/B) avant les chapitres 3 à 6.
 
@@ -283,7 +283,7 @@ part du chiffre d'affaires des 10 % de paniers les plus élevés : 27.9 %
 
 **Lecture.** Quatre commandes sur dix seulement dépassent la moyenne, et le dixième supérieur des paniers pèse plus du quart du chiffre d'affaires : un portrait par la seule moyenne serait trompeur.
 
-**À vous.** Refaites l'étape 1 pour **chaque canal** et dites si la phrase « le panier typique est de 80 € » s'applique aux trois.
+**À vous.** Refaites l'étape 1 pour **chaque canal** et dites si la phrase « le panier typique est de 80 \$ » s'applique aux trois.
 
 ### Application 1.2 — Choisir ses classes et lire des délais (sections 1.1.2 et 1.1.3)
 
@@ -292,7 +292,6 @@ part du chiffre d'affaires des 10 % de paniers les plus élevés : 27.9 %
 **Étape 1 — Combien de classes selon la règle ?** Pour des tailles d'échantillon très différentes.
 
 ```python
-rng = np.random.default_rng(0)
 for n in (100, 1000, len(cmd)):
     e = x.sample(n, random_state=1) if n < len(cmd) else x
     print(f"n = {n:6d} | Sturges : {len(np.histogram_bin_edges(e, bins='sturges')) - 1:3d} classes | Freedman-Diaconis : {len(np.histogram_bin_edges(e, bins='fd')) - 1:3d} classes")
@@ -319,7 +318,7 @@ Transporteur B      6.0        8.0              3.5
 Transporteur C      7.0        8.0              9.1
 ```
 
-**Lecture.** Les deux règles diffèrent dès 100 observations (8 contre 14 classes) et l'écart s'élargit avec l'échantillon (17 contre 177 pour les 36 395 commandes), parce que Freedman-Diaconis tient compte de la dispersion et de la taille. Pour les délais, les centiles révèlent ce que la moyenne cache : le transporteur C a une médiane de deux jours de plus que le transporteur A et dépasse **environ cinq fois plus** souvent 8 jours que le transporteur A.
+**Lecture.** Les deux règles diffèrent dès 100 observations (8 contre 14 classes) et l'écart s'élargit avec l'échantillon (17 contre 177 pour les 36 395 commandes), parce que le nombre de classes de Freedman-Diaconis croît comme la racine cubique de $n$ (et dépend de la dispersion), celui de Sturges comme son logarithme seulement. Pour les délais, les centiles révèlent ce que la moyenne cache : le transporteur C a une médiane de deux jours de plus que le transporteur A et dépasse **environ cinq fois plus** souvent 8 jours que le transporteur A.
 
 **À vous.** Quelle phrase écririez-vous pour promettre un délai aux clients, pour chaque transporteur ?
 
@@ -401,7 +400,7 @@ print((tab[True] / tab.sum(axis=1) * 100).round(1).to_dict(), "| V de Cramér :"
 
 **Lecture.** Les intervalles du panier se recouvrent presque entièrement entre canaux ; ceux du délai ne se recouvrent pas du tout entre transporteurs. Le canal est lié au retour avec un V de 0,118 : modeste en valeur absolue, mais net sur plus de 80 000 lignes.
 
-**À vous.** Croisez le **mode de livraison** et le **retard** (colonnes de `liv`) et calculez le V de Cramér. Le point relais retarde-t-il les livraisons ?
+**À vous.** Croisez le **mode de livraison** et le **retard** (colonnes de `liv`) et calculez le V de Cramér. Les livraisons en point relais sont-elles plus souvent en retard ?
 
 ### Application 1.5 — Profils hebdomadaires et indice de prix (sections 1.3.1 et 1.3.2)
 
@@ -444,7 +443,7 @@ Papeterie       1.0   1.0  1.03
 
 **Lecture.** Le profil de la semaine est stable d'une année à l'autre (samedi fort, dimanche faible). La hausse de prix de 3 % se retrouve dans **toutes** les catégories : elle est générale, pas propre à un produit.
 
-**À vous.** Calculez le panier moyen 2025 contre 2024 **à catégorie et canal constants** et comparez à la hausse brute de 3,5 %.
+**À vous.** Calculez le montant moyen d'une **ligne** en 2025 et en 2024 **à catégorie et canal constants** et comparez l'évolution à la hausse brute du panier moyen (3,5 %).
 
 ### Application 1.6 — Détecter des incidents pas à pas (section 1.3.4)
 
@@ -485,7 +484,7 @@ seuil 4 : 11 jours signalés, précision 55 %, rappel 75 %
 seuil 5 :  4 jours signalés, précision 75 %, rappel 38 %
 ```
 
-**Lecture.** Les scores de commandes sont négatifs pour les pannes et fermetures mais modestes (de −2,7 à −5,6), tandis que le score de panier du jour est très élevé pour la commande B2B et l'erreur de saisie. Plus le seuil monte, plus la précision monte et plus le rappel baisse.
+**Lecture.** Les scores de commandes sont négatifs pour les pannes et fermetures mais modestes (de −2,7 à −5,6), tandis que le score de panier du jour est très élevé pour la commande B2B et l'erreur de saisie. Quand le seuil monte, la précision monte et le rappel stagne (de 3 à 4), puis chute.
 
 **À vous.** Ajoutez un troisième signal : le score du **chiffre d'affaires** (`z_ca`). Améliore-t-il le rappel au seuil 4 ?
 
@@ -528,7 +527,7 @@ print("produits :", len(prod), "| noms distincts :", prod["nom_produit"].nunique
 produits : 120 | noms distincts : 60 | identifiants distincts : 120
 ```
 
-**Lecture.** Le rapport signale ce qui se mesure sur une colonne ; il n'a pas vu que **120 produits se partagent 60 noms** : une jointure sur le nom doublerait les lignes (volume II, chapitre 2). L'alerte manquante est un rappel : une exploration automatique ne remplace pas le regard.
+**Lecture.** Deux alertes se lisent avec recul : `delai_promis_j` ne varie pas, mais elle sert à calculer les retards ; la corrélation de 1,0 entre `id_retour` et `id_ligne` n'a aucun sens de gestion, ce sont deux numéros d'ordre. Le rapport signale ce qui se mesure sur une colonne ; il n'a pas vu que **120 produits se partagent 60 noms** : une jointure sur le nom doublerait les lignes (volume II, chapitre 2). L'alerte manquante est un rappel : une exploration automatique ne remplace pas le regard.
 
 **À vous.** Ajoutez à la fonction une alerte « le nom n'est pas unique » pour les colonnes de texte censées identifier une ligne, et relancez-la sur `produits`.
 
@@ -536,7 +535,7 @@ produits : 120 | noms distincts : 60 | identifiants distincts : 120
 
 ### Exercice 1.1 ⭐ — Moyenne et médiane à la main (section 1.1.1)
 
-Sept paniers (en €) : 20, 25, 30, 35, 40, 45, 1 500. Calculez la moyenne et la médiane à la main, puis vérifiez avec Python. Laquelle annonceriez-vous ? Que deviennent-elles si l'on remplace 1 500 par 150 ?
+Sept paniers (en \$) : 20, 25, 30, 35, 40, 45, 1 500. Calculez la moyenne et la médiane à la main, puis vérifiez avec Python. Laquelle annonceriez-vous ? Que deviennent-elles si l'on remplace 1 500 par 150 ?
 
 ### Exercice 1.2 ⭐ — Moyenne géométrique (section 1.1.1)
 
@@ -548,7 +547,7 @@ La règle de Sturges propose $1+\log_2 n$ classes. Calculez à la main le nombre
 
 ### Exercice 1.4 ⭐⭐ — Une hausse « à l'œil » (section 1.1.6)
 
-Pour les paniers moyens 2024 (98,9 €) et 2025 (102,3 €), calculez le rapport des **hauteurs de barre** pour un axe qui commence à zéro, puis à 97 €, puis à 90 €. À partir de quelle origine l'écart visuel dépasse-t-il le double ? Que concluez-vous ?
+Pour les paniers moyens 2024 (98,9 \$) et 2025 (102,3 \$), calculez le rapport des **hauteurs de barre** pour un axe qui commence à zéro, puis à 97 \$, puis à 90 \$. À partir de quelle origine l'écart visuel dépasse-t-il le double ? Que concluez-vous ?
 
 ### Exercice 1.5 ⭐ — Pearson et Spearman (section 1.2.1)
 
@@ -576,7 +575,7 @@ Les commandes de six samedis consécutifs sont 44, 47, 45, 12, 46, 48. Avec une 
 
 ### Exercice 1.11 ⭐⭐ — Choisir un seuil par le coût (section 1.3.4)
 
-Une fausse alerte coûte 1 unité (dix minutes d'enquête), un incident raté 20 unités. En utilisant les résultats des seuils 3, 3,5, 4, 5 et 6 (à recalculer), quel seuil minimise le coût total pour les données de 2025 ? Que changerait un incident raté à 5 unités ?
+Une fausse alerte coûte 1 unité (dix minutes d'enquête), un incident raté 20 unités. En utilisant les résultats des seuils 2,5, 3, 3,5, 4, 5 et 6 (à recalculer), quel seuil minimise le coût total sur les trois années ? Que changerait un incident raté à 5 unités ?
 
 ### Exercice 1.12 ⭐⭐⭐ — Un calendrier d'événements (section 1.3.5)
 
@@ -606,7 +605,7 @@ moyenne : 242.1 | médiane : 35.0
 avec 150 au lieu de 1 500 : moyenne 49.3 | médiane 35.0
 ```
 
-La somme vaut 1 695, soit une moyenne de 242,1 € ; la médiane (quatrième valeur) est 35 €. La valeur extrême **change tout** pour la moyenne et **rien** pour la médiane. On annonce la médiane (35 €), en signalant la commande de 1 500 € à part. En remplaçant par 150, la moyenne tombe à 49,3 €.
+La somme vaut 1 695, soit une moyenne de 242,1 \$ ; la médiane (quatrième valeur) est 35 \$. La valeur extrême **change tout** pour la moyenne et **rien** pour la médiane. On annonce la médiane (35 \$), en signalant la commande de 1 500 \$ à part. En remplaçant par 150, la moyenne tombe à 49,3 \$.
 
 ### Corrigé 1.2
 
@@ -619,7 +618,7 @@ print("moyenne :", round(x.mean(), 1), "| médiane :", round(x.median(), 1), "| 
 moyenne : 100.4 | médiane : 79.8 | moyenne géométrique : 71.9
 ```
 
-La moyenne géométrique (71,9 €) est le **centre multiplicatif** : elle est moins sensible aux gros paniers que la moyenne arithmétique (100,4 €), qui s'interprète comme « total divisé par le nombre de commandes ». Elle tombe même **sous la médiane** (79,8 €), parce que le logarithme du panier est lui-même asymétrique, vers la gauche (−0,71). Pour **prévoir un chiffre d'affaires total**, c'est la moyenne arithmétique qui compte, car elle conserve la somme ; pour décrire un panier typique, la médiane est la plus simple à expliquer.
+La moyenne géométrique (71,9 \$) est le **centre multiplicatif** : elle est moins sensible aux gros paniers que la moyenne arithmétique (100,4 \$), qui s'interprète comme « total divisé par le nombre de commandes ». Elle tombe même **sous la médiane** (79,8 \$), parce que le logarithme du panier est lui-même asymétrique, vers la gauche (−0,71). Pour **prévoir un chiffre d'affaires total**, c'est la moyenne arithmétique qui compte, car elle conserve la somme ; pour décrire un panier typique, la médiane est la plus simple à expliquer.
 
 ### Corrigé 1.3
 
@@ -641,16 +640,16 @@ $1+\log_2 100\approx7{,}6$, $1+\log_2 1\,000\approx11{,}0$ et $1+\log_2 36\,395\
 ```python
 for origine in (0, 97, 90):
     h24, h25 = 98.9 - origine, 102.3 - origine
-    print(f"origine {origine:3d} € : hauteur 2024 = {h24:5.1f}, hauteur 2025 = {h25:5.1f}, rapport = {h25 / h24:.2f}")
+    print(f"origine {origine:3d} $ : hauteur 2024 = {h24:5.1f}, hauteur 2025 = {h25:5.1f}, rapport = {h25 / h24:.2f}")
 ```
 <!--sortie-->
 ```text
-origine   0 € : hauteur 2024 =  98.9, hauteur 2025 = 102.3, rapport = 1.03
-origine  97 € : hauteur 2024 =   1.9, hauteur 2025 =   5.3, rapport = 2.79
-origine  90 € : hauteur 2024 =   8.9, hauteur 2025 =  12.3, rapport = 1.38
+origine   0 $ : hauteur 2024 =  98.9, hauteur 2025 = 102.3, rapport = 1.03
+origine  97 $ : hauteur 2024 =   1.9, hauteur 2025 =   5.3, rapport = 2.79
+origine  90 $ : hauteur 2024 =   8.9, hauteur 2025 =  12.3, rapport = 1.38
 ```
 
-À zéro, le rapport est de 1,03 : l'œil voit la hausse réelle. À 97 €, il vaut 2,8 ; à 90 €, 1,4. Le rapport dépasse 2 dès que l'origine dépasse environ 95 €. Une barre dont l'origine n'est pas zéro **ment sur les proportions** : on la réserve aux courbes, ou on le dit explicitement.
+À zéro, le rapport est de 1,03 : l'œil voit la hausse réelle. À 97 \$, il vaut 2,8 ; à 90 \$, 1,4. Le rapport dépasse 2 dès que l'origine dépasse 95,5 \$ (on résout $102{,}3-o=2\,(98{,}9-o)$). Une barre dont l'origine n'est pas zéro **ment sur les proportions** : on réserve l'axe tronqué aux courbes, en le disant explicitement.
 
 ### Corrigé 1.5
 
@@ -686,7 +685,7 @@ corrélation brute : -0.062 | à mois égal : -0.057
 commandes Boutique par jour : sans pluie 15.9 | avec pluie 14.4
 ```
 
-La corrélation est faible dans les deux cas (−0,06), parce que **le hasard quotidien (Poisson) et la saison noient** un effet de −8 %. La comparaison des moyennes (15,9 commandes sans pluie contre 14,4 avec pluie, soit −9 %) est, elle, compatible avec la vérité programmée, mais elle ne tient pas compte de la saison : un jour de pluie n'est pas réparti au hasard dans l'année. Un effet réel de cette taille ne se voit pas à l'œil sur un nuage ; il faut un modèle qui contrôle la saison et le jour de la semaine (chapitre 3) ou un test sur un grand nombre de jours (chapitre 2).
+La corrélation est faible dans les deux cas (−0,06), parce que **le hasard quotidien (Poisson) et la saison noient** un effet de −8 %. La comparaison des moyennes (15,9 commandes sans pluie contre 14,4 avec pluie, soit −9 %) est, elle, compatible avec la vérité programmée, mais elle ne tient pas compte de la saison : les jours de pluie ne sont pas forcément répartis au hasard dans l'année. Un effet réel de cette taille ne se voit pas à l'œil sur un nuage ; il faut un modèle qui contrôle la saison et le jour de la semaine (chapitre 3) ou un test sur un grand nombre de jours (chapitre 2).
 
 ### Corrigé 1.7
 
@@ -703,7 +702,7 @@ effectifs attendus : [[240.0, 3760.0], [240.0, 3760.0]] | khi-deux : 127.7 | V :
 scipy (sans correction) : 127.7
 ```
 
-Les effectifs attendus sont 240 retours et 3 760 non-retours dans chaque ligne ; le khi-deux est la somme des $(\text{observé}-\text{attendu})^2/\text{attendu}$ ; le V de Cramér vaut $\sqrt{\chi^2/(n\,(k-1))}$ avec $k=2$. Le résultat (V proche de 0,13) est du même ordre que celui des données réelles (0,118) : la liaison est modeste mais indiscutable sur 8 000 lignes.
+Les effectifs attendus sont 240 retours et 3 760 non-retours dans chaque ligne ; le khi-deux est la somme des $(\text{observé}-\text{attendu})^2/\text{attendu}$ ; le V de Cramér vaut $\sqrt{\chi^2/(n\,(k-1))}$ où $k$ est le plus petit des deux nombres, lignes ou colonnes (ici $k=2$). Le résultat (V proche de 0,13) est du même ordre que celui des données réelles (0,118) : la liaison est modeste mais indiscutable sur 8 000 lignes.
 
 ### Corrigé 1.8
 
@@ -765,13 +764,14 @@ La référence est la médiane de 47, 45, 46 et 48, soit 46,5. L'écart relatif 
 
 ```python
 vrais = set(vi["date"])
-for seuil in (3, 3.5, 4, 5, 6):
+for seuil in (2.5, 3, 3.5, 4, 5, 6):
     s = O.signaler(jz, doublons, seuil)
     fausses, ratees = len(s - vrais), len(vrais - s)
     print(f"seuil {seuil} : {fausses:2d} fausses alertes, {ratees} incidents ratés | coût (1 ; 20) = {fausses + 20 * ratees:3d} | (1 ; 5) = {fausses + 5 * ratees:3d} | (1 ; 1) = {fausses + ratees:3d}")
 ```
 <!--sortie-->
 ```text
+seuil 2.5 : 40 fausses alertes, 0 incidents ratés | coût (1 ; 20) =  40 | (1 ; 5) =  40 | (1 ; 1) =  40
 seuil 3 : 19 fausses alertes, 2 incidents ratés | coût (1 ; 20) =  59 | (1 ; 5) =  29 | (1 ; 1) =  21
 seuil 3.5 :  7 fausses alertes, 2 incidents ratés | coût (1 ; 20) =  47 | (1 ; 5) =  17 | (1 ; 1) =   9
 seuil 4 :  5 fausses alertes, 2 incidents ratés | coût (1 ; 20) =  45 | (1 ; 5) =  15 | (1 ; 1) =   7
@@ -779,7 +779,7 @@ seuil 5 :  1 fausses alertes, 5 incidents ratés | coût (1 ; 20) = 101 | (1 ; 5
 seuil 6 :  0 fausses alertes, 6 incidents ratés | coût (1 ; 20) = 120 | (1 ; 5) =  30 | (1 ; 1) =   6
 ```
 
-Avec un incident raté qui coûte 20 fois une fausse alerte, le coût total est minimal au **seuil 4** (45 unités) ; avec 5 fois, c'est encore le seuil 4 (15), mais l'écart avec les autres se réduit. Si les deux erreurs coûtaient autant (1 contre 1), les seuils 5 et 6 (coût 6) battraient le seuil 4 (coût 7) : plus l'incident raté est bon marché, plus le seuil optimal monte. Un seuil n'est pas une propriété du jeu de données : c'est une **décision** qui encode un coût.
+Avec un incident raté qui coûte 20 fois une fausse alerte, le coût total est minimal au **seuil 2,5** (40 unités) : 40 enquêtes pour rien coûtent encore moins que les deux incidents ratés et les cinq fausses alertes du seuil 4 (45). Avec 5 fois, le meilleur devient le **seuil 4** (15). Si les deux erreurs coûtaient autant (1 contre 1), les seuils 5 et 6 (coût 6) battraient le seuil 4 (coût 7) : plus l'incident raté est bon marché, plus le seuil optimal monte. Un seuil n'est pas une propriété du jeu de données : c'est une **décision** qui encode un coût.
 
 ### Corrigé 1.12
 
@@ -797,7 +797,7 @@ sans calendrier : 11 jours signalés, précision 55 %, rappel 75 %
 avec calendrier : 7 jours signalés, précision 86 %, rappel 75 %
 ```
 
-Écarter les premiers jours de janvier retire les faux positifs qui tombent à cette période : la **précision** monte, le **rappel** ne change pas (aucun incident injecté ne tombe là). Le risque est de **masquer un vrai incident** survenant un 3 janvier : le calendrier doit être **précis** (par exemple le 1ᵉʳ janvier seulement) et revu chaque année.
+Écarter les premiers jours de janvier retire les faux positifs qui tombent à cette période : la **précision** monte, le **rappel** ne change pas (aucun incident injecté ne tombe là). Le risque est de **masquer un vrai incident** survenant un 3 janvier : le calendrier doit être **précis** (par exemple le 1ᵉʳ janvier seulement) et revu chaque année. De plus, nous avons écrit cette règle **après** avoir vu les fausses alertes, et nous la jugeons sur les mêmes données : le gain de précision est sans doute un peu optimiste.
 
 ### Corrigé 1.13
 
@@ -833,6 +833,8 @@ print("2. manquants :", int(liv.isna().sum().sum()), "| types : dates en texte")
 print("3. délai : médiane", d.median(), "j, centile 90 :", d.quantile(0.9), "j, plus de 8 jours :", round((d > 8).mean() * 100, 1), "%")
 print("4. transporteur C : délai moyen", round(liv.loc[liv["transporteur"] == "Transporteur C", "delai"].mean(), 2), "j contre", round(liv.loc[liv["transporteur"] == "Transporteur A", "delai"].mean(), 2), "j pour A")
 print("5. colis abîmés :", round(liv["colis_abime"].mean() * 100, 1), "% | retards sur délai promis :", round(liv["retard"].mean() * 100, 1), "%")
+dec = pd.to_datetime(liv["date_commande"]).dt.month == 12
+print("6. retards en décembre :", round(liv.loc[dec, "retard"].mean() * 100, 1), "% | les autres mois :", round(liv.loc[~dec, "retard"].mean() * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
@@ -841,9 +843,10 @@ print("5. colis abîmés :", round(liv["colis_abime"].mean() * 100, 1), "% | ret
 3. délai : médiane 6.0 j, centile 90 : 8.0 j, plus de 8 jours : 3.8 %
 4. transporteur C : délai moyen 6.68 j contre 5.21 j pour A
 5. colis abîmés : 1.7 % | retards sur délai promis : 26.6 %
+6. retards en décembre : 55.5 % | les autres mois : 21.6 %
 ```
 
-Un compte rendu d'une page reprend ces cinq lignes en phrases : *grain et période* ; *qualité* (rien ne manque, dates à convertir) ; *niveau de service* (médiane de 6 jours, 9 commandes sur 10 sous 8 jours) ; *relation notable* (le transporteur C est plus lent, à confirmer par un test et par une régression) ; *anomalies* (les retards se concentrent en décembre, à explorer au chapitre 11) ; *question ouverte* (le retard coûte-t-il des retours ?).
+Un compte rendu d'une page reprend ces six lignes en phrases : *grain et période* ; *qualité* (rien ne manque, dates à convertir) ; *niveau de service* (médiane de 6 jours, plus de 9 commandes sur 10 livrées en 8 jours ou moins) ; *relation notable* (le transporteur C est plus lent, à confirmer par un test et par une régression) ; *anomalies* (les retards sont bien plus fréquents en décembre, à explorer au chapitre 11) ; *question ouverte* (le retard coûte-t-il des retours ?).
 
 
 ---
@@ -852,7 +855,7 @@ Un compte rendu d'une page reprend ces cinq lignes en phrases : *grain et pério
 
 > 🧭 **Ce chapitre du cahier** accompagne le chapitre 2 du livre. Il contient **huit applications guidées** (de petites études que vous refaites sur les données de la boutique) et **quatorze exercices** de difficulté croissante (⭐ calcul à la main, ⭐⭐ calcul et interprétation, ⭐⭐⭐ étude complète), tous corrigés à la fin. Chaque exercice renvoie à la section du livre dont il prolonge le propos.
 
-Une seule cellule charge les bibliothèques et les données. Elle est reprise au début de chaque application : si vous travaillez dans un notebook, exécutez-la une fois.
+Une seule cellule charge les bibliothèques et les données. Toutes les applications s'appuient dessus : si vous travaillez dans un notebook, exécutez-la une fois.
 
 ```python
 import sys, warnings
@@ -1053,11 +1056,11 @@ q2 = stats.ttest_ind(c25.loc[c25["canal"] == "Site", "panier"], c25.loc[c25["can
 q3 = stats.mannwhitneyu(jours.loc[jours["promo_active"] == 1, "nb_commandes"], jours.loc[jours["promo_active"] == 0, "nb_commandes"]).pvalue   # promotion : Mann-Whitney
 q4 = stats.ttest_rel(*[c25[c25["canal"] == c].groupby("date_commande").size().reindex(sorted(c25["date_commande"].unique()), fill_value=0) for c in ("Site", "Boutique")]).pvalue   # Site/Boutique par jour : apparié
 q5 = stats.f_oneway(*[g["panier"] for _, g in c25.groupby("canal")]).pvalue                                  # panier selon les trois canaux : ANOVA
-print({"retours × canal": q1, "panier Site vs Boutique": round(q2, 3), "commandes promo": round(q3, 3), "Site vs Boutique par jour": q4, "panier × 3 canaux": round(q5, 3)})
+print({k: float(f"{p:.3g}") for k, p in {"retours × canal": q1, "panier Site vs Boutique": q2, "commandes promo": q3, "Site vs Boutique par jour": q4, "panier × 3 canaux": q5}.items()})
 ```
 <!--sortie-->
 ```text
-{'retours × canal': np.float64(4.3134986108746563e-75), 'panier Site vs Boutique': np.float64(0.345), 'commandes promo': np.float64(0.029), 'Site vs Boutique par jour': np.float64(3.787053788491122e-09), 'panier × 3 canaux': np.float64(0.639)}
+{'retours × canal': 4.31e-75, 'panier Site vs Boutique': 0.345, 'commandes promo': 0.029, 'Site vs Boutique par jour': 3.79e-09, 'panier × 3 canaux': 0.639}
 ```
 
 **À vous.** Pour chaque question, dites quelle information supplémentaire (taille de l'effet, intervalle) vous donneriez à la gérante en plus de la p-valeur.
@@ -1085,7 +1088,7 @@ amélioration relative  sessions par groupe  jours nécessaires
                  +25%                 7679                8.4
 ```
 
-**À vous.** Le test réel a duré 21 jours. Quelle amélioration relative aurait-il pu détecter avec 80 % de puissance ? Et si l'on ne considère que les sessions **mobiles** (58 % du trafic) ?
+**À vous.** Le test réel a duré 21 jours. Quelle amélioration relative aurait-il pu détecter avec 80 % de puissance ? Et si l'on ne considère que les sessions **mobiles** (60 % du trafic) ?
 
 ## Exercices
 
@@ -1099,7 +1102,7 @@ Groupe A : 180 acheteurs sur 6 000 ; groupe B : 204 sur 6 000. Calculez les deux
 Pour les données de l'exercice 2.2, calculez l'intervalle de confiance à 95 % de l'écart $p_B-p_A$ (avec l'erreur type **sans** hypothèse nulle). Contient-il zéro ? Que conseillez-vous ?
 
 ### Exercice 2.4 ⭐ — Deux erreurs (section 2.1)
-Classez : (a) vous déployez une nouvelle page qui n'apporte rien ; (b) vous abandonnez une nouvelle page qui aurait apporté +0,5 point ; (c) vous annoncez un effet « significatif » trouvé en testant 20 sous-groupes. Pour chaque cas : erreur de type I ou II ? Que fait augmenter chaque décision : seuil, effectif, puissance ?
+Classez : (a) vous déployez une nouvelle page qui n'apporte rien ; (b) vous abandonnez une nouvelle page qui aurait apporté +0,5 point ; (c) vous annoncez un effet « significatif » trouvé en testant 20 sous-groupes. Pour chaque cas : erreur de type I ou II ? Qu'est-ce qui rend cette erreur plus fréquente (le seuil, l'effectif, le nombre de tests) ?
 
 ### Exercice 2.5 ⭐⭐ — Défaut de répartition à la main (section 2.2)
 Un test prévu à 50/50 donne 10 300 sessions en A et 9 700 en B. Calculez le khi-deux de la répartition (valeur attendue : 10 000 chacun), puis la p-valeur ($P(\chi^2_1>18)\approx2\times10^{-5}$). Que faites-vous avant de lire les conversions ?
@@ -1108,13 +1111,13 @@ Un test prévu à 50/50 donne 10 300 sessions en A et 9 700 en B. Calculez le kh
 Quatre sous-groupes donnent les p-valeurs 0,010 ; 0,020 ; 0,030 et 0,200. Appliquez la correction de **Bonferroni** (multiplier par 4), puis celle de **Holm** (multiplier la plus petite par 4, la suivante par 3, etc., en gardant les p ajustées croissantes). Quels sous-groupes restent significatifs à 5 % dans chaque cas ?
 
 ### Exercice 2.7 ⭐⭐ — Comparer deux moyennes (section 2.1)
-Panier moyen du groupe A : 100 € (écart-type 80, 400 commandes) ; groupe B : 108 € (écart-type 85, 400 commandes). Calculez l'erreur type de la différence, la statistique $t$ de Welch et la p-valeur approximative ($P(|T|>1{,}37)\approx0{,}17$). Que dire de l'écart de 8 € ?
+Panier moyen du groupe A : 100 \$ (écart-type 80, 400 commandes) ; groupe B : 108 \$ (écart-type 85, 400 commandes). Calculez l'erreur type de la différence, la statistique $t$ de Welch et la p-valeur approximative ($P(|T|>1{,}37)\approx0{,}17$). Que dire de l'écart de 8 \$ ?
 
 ### Exercice 2.8 ⭐⭐ — Taille d'échantillon par la formule (section 2.5)
 La conversion actuelle est de 4,0 %. Combien de sessions par groupe pour détecter une amélioration à 4,6 % (+15 % relatif) avec 80 % de puissance et un seuil de 5 % ? À 20 000 sessions par jour au total, combien de jours ?
 
 ### Exercice 2.9 ⭐⭐ — Pearson à la main (section 2.3)
-Six jours : dépense (100, 150, 200, 250, 300, 350 €) et commandes (22, 30, 29, 41, 38, 52). Calculez le coefficient de corrélation de Pearson à partir des écarts à la moyenne.
+Six jours : dépense (100, 150, 200, 250, 300, 350 \$) et commandes (22, 30, 29, 41, 38, 52). Calculez le coefficient de corrélation de Pearson à partir des écarts à la moyenne.
 
 ### Exercice 2.10 ⭐⭐ — Spearman et valeur aberrante (section 2.3)
 Avec les données de l'exercice 2.9, calculez le coefficient de Spearman par les rangs. Remplacez ensuite 52 par 150 : que deviennent Pearson et Spearman ?
@@ -1134,12 +1137,12 @@ Reprenez la page de paiement sur **mobile uniquement** : répartition, conversio
 ## Pistes des applications
 
 - **2.1.** Les deux p-valeurs sont voisines (0,0094 par mélange, 0,0075 par la formule) : le clic est « significatif » alors que l'achat ne l'est pas, parce que l'écart relatif est plus grand (+26 %) sur un événement plus fréquent (233 et 293 clics, contre 175 et 203 achats).
-- **2.2.** L'écart est le plus grand chez les clients (+0,63 point, contre +0,47 pour tous et +0,30 pour les autres contacts), mais aucun n'est démontré (p = 0,17 et 0,49) et les intervalles se **recouvrent largement** : on ne peut pas conclure à une différence **entre** populations. Dans chaque sous-groupe l'effet minimal détectable (1,36 et 1,33 point) est supérieur à l'écart observé : les demi-échantillons sont trop petits.
-- **2.3.** Deux sous-groupes, donc deux tests : on applique Holm (ou Bonferroni) sur ces deux p-valeurs ; sans effet réel sur la nouveauté du visiteur, aucune des deux ne devrait passer sous 0,05 après correction. La phrase pour la gérante : « le test a un défaut de répartition ; rien n'est démontré globalement ; l'effet éventuel sur mobile est à reconfirmer ».
+- **2.2.** L'écart est le plus grand chez les clients (+0,63 point, contre +0,47 pour tous et +0,30 pour les autres contacts), mais aucun n'est démontré (p = 0,17 et 0,49) et les intervalles se **recouvrent largement** : on ne peut pas conclure à une différence **entre** populations. Le calcul direct le confirme : la différence entre les deux écarts est de 0,33 point, avec un intervalle d'environ −0,9 à +1,6 point. Dans chaque sous-groupe l'effet minimal détectable (1,36 et 1,33 point) est supérieur à l'écart observé : les demi-échantillons sont trop petits.
+- **2.3.** Deux sous-groupes, donc deux tests : on applique Holm (ou Bonferroni) sur ces deux p-valeurs ; l'écart est de +0,21 point pour les visiteurs déjà venus (p = 0,48) et de +0,13 point pour les nouveaux (p = 0,59), et les deux p ajustées valent 0,95 : rien n'est démontré. La phrase pour la gérante : « le test a un défaut de répartition ; rien n'est démontré globalement ; l'effet éventuel sur mobile est à reconfirmer ».
 - **2.4.** Avec 21 regards, le seuil de Bonferroni vaut 0,05/21 ≈ 0,0024 ; le prix en puissance se mesure en effectif : à puissance égale, il faut environ 1,9 fois plus de sessions (le facteur $(z_{0{,}0012}+z_\beta)^2/(z_{0{,}025}+z_\beta)^2\approx15{,}0/7{,}85$).
-- **2.5.** La corrélation entre pluie et commandes totales est quasi nulle (−0,03 brute, −0,02 à mois égal) : les effets opposés par canal (−8 % Boutique, +5 % Site) se compensent presque dans le total ; il faut séparer les canaux pour les voir.
+- **2.5.** La corrélation entre pluie et commandes totales est quasi nulle (−0,034 brute, −0,015 à mois égal) : les effets opposés par canal (−8 % Boutique, +5 % Site) se compensent en partie dans le total. En séparant les canaux, à mois égal, les signes attendus apparaissent (−0,06 pour la Boutique, +0,03 pour le Site), mais ni l'un ni l'autre n'est significatif (p = 0,06 et 0,31) : des effets aussi petits se voient mal dans le bruit des journées.
 - **2.6.** La part de paires de séries indépendantes avec $|r|>0{,}5$ reste voisine de 40 % **quelle que soit la longueur** (0,40, 0,41 et 0,38) : allonger la série ne rend pas les marches aléatoires plus indépendantes ; sur les variations, la part tombe à presque rien dès 36 points.
-- **2.7.** Retours × canal : écart très net (p de l'ordre de $10^{-75}$) : donner les taux par canal (3,3 %, 6,9 %, 8,8 %) ; panier Site/Boutique : écart de 1,45 € et son intervalle ; promotion : écart de moyennes (+2,6 commande par jour) et sa limite (saison) ; Site/Boutique par jour : écart moyen de 1,74 commande par jour ; panier selon les trois canaux : écarts deux à deux (Tukey).
+- **2.7.** Retours × canal : écart très net (p de l'ordre de $10^{-75}$) : donner les taux par canal (3,3 %, 6,9 %, 8,8 %) ; panier Site/Boutique : écart de −1,45 \$ et son intervalle (−4,5 à +1,6 \$) ; promotion : écart de moyennes (+2,6 commande par jour) et sa limite (saison) ; Site/Boutique par jour : écart moyen de 1,74 commande par jour (intervalle de 1,2 à 2,3) ; panier selon les trois canaux : écarts deux à deux (Tukey).
 - **2.8.** Le test a duré 21 jours à 1 839 sessions par jour (38 622 sessions, 19 300 par groupe) : il pouvait détecter environ +0,55 point (+16 % relatif) ; sur le seul mobile (11 700 par groupe), l'effet minimal détectable monte à +0,72 point.
 
 ## Corrigés
@@ -1174,7 +1177,7 @@ print(round(r["ic_bas"] * 100, 2), "à", round(r["ic_haut"] * 100, 2), "points")
 (a) Faux positif : **type I** ; il augmente avec un seuil laxiste ou de nombreux tests. (b) Faux négatif : **type II** ; il augmente quand l'échantillon est petit (puissance faible). (c) Faux positif probable : **type I** gonflé par les **comparaisons multiples** (sur 20 tests sans effet, on en attend un à 5 %). Remède : corriger (Holm, Bonferroni) ou annoncer les sous-groupes à l'avance.
 
 ### Corrigé 2.5
-$\chi^2=(10\,300-10\,000)^2/10\,000+(9\,700-10\,000)^2/10\,000=9+9=18$ ; $p\approx2\times10^{-5}$ : le défaut est certain. Avant de lire les conversions : **chercher la cause** (par appareil, par jour, par source) et ne conclure qu'une fois la répartition expliquée ou corrigée.
+$\chi^2=(10\,300-10\,000)^2/10\,000+(9\,700-10\,000)^2/10\,000=9+9=18$ ; $p\approx2\times10^{-5}$ : le hasard n'explique pas un tel écart, le défaut est quasi certain. Avant de lire les conversions : **chercher la cause** (par appareil, par jour, par source) et ne conclure qu'une fois la répartition expliquée ou corrigée.
 
 ```python
 print(stats.chisquare([10300, 9700]))
@@ -1196,7 +1199,7 @@ print(O.holm([0.010, 0.020, 0.030, 0.200]).round(3), (np.array([0.010, 0.020, 0.
 ```
 
 ### Corrigé 2.7
-Erreur type : $\sqrt{80^2/400+85^2/400}=\sqrt{16+18{,}06}\approx5{,}84$ ; $t=8/5{,}84\approx1{,}37$ ; $p\approx0{,}17$. L'écart de 8 € n'est pas démontré : l'intervalle à 95 % va d'environ −3,4 à +19,4 €. Il contient zéro et des écarts importants : il faudrait plus de données.
+Erreur type : $\sqrt{80^2/400+85^2/400}=\sqrt{16+18{,}06}\approx5{,}84$ ; $t=8/5{,}84\approx1{,}37$ ; $p\approx0{,}17$. L'écart de 8 \$ n'est pas démontré : l'intervalle à 95 % va d'environ −3,4 à +19,4 \$. Il contient zéro et des écarts importants : il faudrait plus de données.
 
 ```python
 t = stats.ttest_ind_from_stats(108, 85, 400, 100, 80, 400, equal_var=False)
@@ -1325,7 +1328,7 @@ A 3.64% | B 4.21% | écart +0.57 pt, IC [+0.07 ; +1.07], p = 0.025 | EMD 0.72 pt
 effectif par groupe pour détecter +0,6 point : 16484
 ```
 
-Rapport : (1) **Objectif** : la nouvelle page augmente-t-elle la conversion sur mobile ? (2) **Conception** : tirage au sort par session, métrique = commande, trois semaines ; ce sous-groupe a été choisi **après** avoir vu les données (point faible). (3) **Contrôles** : sur mobile, la répartition est équilibrée (11 688 contre 11 625) ; le défaut de répartition du test global vient de l'ordinateur. (4) **Résultats** : +0,57 point (IC +0,07 à +1,07), p = 0,025. (5) **Interprétation** : significatif à 5 % mais sous-groupe choisi a posteriori (l'ajustement de Holm donne 0,075) ; l'effet minimal détectable est supérieur à l'écart observé. (6) **Décision** : ne pas déployer sur la seule foi de ce test ; **relancer un test sur mobile uniquement**, sous-groupe annoncé à l'avance, avec l'effectif calculé pour +0,6 point (environ 16 600 sessions mobiles par groupe, selon le calcul ci-dessus).
+Rapport : (1) **Objectif** : la nouvelle page augmente-t-elle la conversion sur mobile ? (2) **Conception** : tirage au sort par session, métrique = commande, trois semaines ; ce sous-groupe a été choisi **après** avoir vu les données (point faible). (3) **Contrôles** : sur mobile, la répartition est équilibrée (11 688 contre 11 625) ; le défaut de répartition du test global vient de l'ordinateur. (4) **Résultats** : +0,57 point (IC +0,07 à +1,07), p = 0,025. (5) **Interprétation** : significatif à 5 % mais sous-groupe choisi a posteriori (l'ajustement de Holm donne 0,075) ; l'effet minimal détectable est supérieur à l'écart observé. (6) **Décision** : ne pas déployer sur la seule foi de ce test ; **relancer un test sur mobile uniquement**, sous-groupe annoncé à l'avance, avec l'effectif calculé pour +0,6 point (environ 16 500 sessions mobiles par groupe, selon le calcul ci-dessus).
 
 
 ---
@@ -1344,7 +1347,7 @@ import numpy as np, pandas as pd
 import statsmodels.formula.api as smf
 import outils_ch03 as O
 
-jr = O.charger_jours()                  # un jour par ligne, dépense des 7 derniers jours en k€ (pub_hebdo), pluie 0/1, mois, temps t
+jr = O.charger_jours()                  # un jour par ligne, dépense des 7 derniers jours en k$ (pub_hebdo), pluie 0/1, mois, temps t
 lg = O.charger_lignes()                 # une ligne de commande par ligne, avec canal, catégorie et indicateur de retour
 f = O.FORMULE
 print(len(jr), "jours ;", len(lg), "lignes de commande")
@@ -1453,18 +1456,18 @@ samedi contre dimanche : 109.9 %
 ```python
 from statsmodels.stats.anova import anova_lm
 jr["weekend"] = jr["jour_semaine"].isin([6, 7]).astype(int)
-f_int = f.replace("promo_active", "promo_active * weekend").replace("C(jour_semaine) + ", "")
+f_int = f + " + promo_active:weekend"                     # les jours de la semaine restent dans le modèle
 m_int = smf.ols(f_int, data=jr).fit()
 print("effet de la promotion en semaine :", round(O.pct(m_int.params["promo_active"]), 1), "%")
 print("écart pour le week-end (coefficient d'interaction) :", round(m_int.params["promo_active:weekend"], 3), "| p-valeur :", round(m_int.pvalues["promo_active:weekend"], 3))
 ```
 <!--sortie-->
 ```text
-effet de la promotion en semaine : 17.4 %
-écart pour le week-end (coefficient d'interaction) : 0.094 | p-valeur : 0.078
+effet de la promotion en semaine : 16.3 %
+écart pour le week-end (coefficient d'interaction) : 0.085 | p-valeur : 0.012
 ```
 
-**À vous.** (1) Pourquoi les valeurs prévues sont-elles identiques malgré le changement de référence ? (2) L'interaction promotion × week-end est-elle significative ? Ajouteriez-vous cette interaction au modèle ? (3) Testez l'interaction promotion × mois d'hiver (janvier et février) : que remarquez-vous sur le nombre de jours concernés ?
+**À vous.** (1) Pourquoi les valeurs prévues sont-elles identiques malgré le changement de référence ? (2) L'interaction promotion × week-end est-elle significative ? Le test d'ensemble du livre (section 3.1.6) donne 0,15 et les données ont été programmées **sans** interaction : que pensez-vous d'un test isolé, choisi après coup ? (3) Testez l'interaction promotion × mois d'hiver (janvier et février) : que remarquez-vous sur le nombre de jours concernés ?
 
 ### Application 3.4 — Diagnostic : résidus, erreurs robustes, colinéarité, points influents (section 3.1.7)
 
@@ -1556,13 +1559,13 @@ def phrase(nom, libelle, unite):
     return f"{libelle} : {e:+.1f} % de commandes {unite}, intervalle de {lo:+.1f} % à {hi:+.1f} %."
 
 print(phrase("promo_active", "Jour de promotion", "par rapport à un jour comparable sans promotion"))
-print(phrase("pub_hebdo", "1 000 € de publicité hebdomadaire de plus", "toutes choses égales par ailleurs"))
+print(phrase("pub_hebdo", "1 000 $ de publicité hebdomadaire de plus", "toutes choses égales par ailleurs"))
 print(phrase("pluie_jour", "Jour de pluie", "toutes choses égales par ailleurs"))
 ```
 <!--sortie-->
 ```text
 Jour de promotion : +19.2 % de commandes par rapport à un jour comparable sans promotion, intervalle de +13.5 % à +25.1 %.
-1 000 € de publicité hebdomadaire de plus : pas d'effet détecté (+0.1 %, intervalle de -5.1 % à +5.7 %).
+1 000 $ de publicité hebdomadaire de plus : pas d'effet détecté (+0.1 %, intervalle de -5.1 % à +5.7 %).
 Jour de pluie : pas d'effet détecté (-1.7 %, intervalle de -3.8 % à +0.5 %).
 ```
 
@@ -1595,26 +1598,26 @@ lg["p"] = mlog.predict(lg)
 print("AUC :", round(roc_auc_score(lg["retour"], lg["p"]), 3), "| taux de retour :", round(lg["retour"].mean() * 100, 1), "%")
 cout_retour, cout_action, succes = 18.0, 0.5, 0.4
 b = lg.groupby("canal").agg(lignes=("retour", "size"), retours=("retour", "sum"))
-b["gain net (€)"] = (b["retours"] * succes * cout_retour - b["lignes"] * cout_action).round(0)
+b["gain net ($)"] = (b["retours"] * succes * cout_retour - b["lignes"] * cout_action).round(0)
 print(b)
 ```
 <!--sortie-->
 ```text
 AUC : 0.636 | taux de retour : 6.0 %
-          lignes  retours  gain net (€)
+          lignes  retours  gain net ($)
 canal                                  
 Boutique   39362     1211      -10962.0
 Réseaux     9071      605        -180.0
 Site       35472     3186        5203.0
 ```
 
-**À vous.** (1) Quel est le seuil de probabilité rentable ? Quels canaux dépassent ce seuil ? (2) Si l'action n'évite le retour que dans 25 % des cas, que devient la décision ? (3) Ajoutez le mois de la commande au modèle : la saison joue-t-elle sur les retours ?
+**À vous.** (1) Quel est le seuil de probabilité rentable ? Quels canaux dépassent ce seuil ? (2) Si l'action n'évite le retour que dans 25 % des cas, que devient la décision ? (3) Ajoutez le mois de la commande au modèle (la date est dans `commandes.csv`, à joindre par `id_commande`) : la saison joue-t-elle sur les retours ?
 
 ## Exercices
 
 ### Exercice 3.1 ⭐ — Une pente à la main (section 3.1.1)
 
-Quatre jours : dépense publicitaire $x$ (en centaines d'euros) 1, 2, 3, 4 et commandes $y$ : 20, 26, 29, 37. Calculez la pente et l'ordonnée de la droite des moindres carrés, puis la prévision pour une dépense de 5.
+Quatre jours : dépense publicitaire $x$ (en centaines de dollars) 1, 2, 3, 4 et commandes $y$ : 20, 26, 29, 37. Calculez la pente et l'ordonnée de la droite des moindres carrés, puis la prévision pour une dépense de 5.
 
 ### Exercice 3.2 ⭐ — Un $R^2$ à la main (section 3.1.1)
 
@@ -1634,7 +1637,7 @@ Un modèle de régression sur les commandes quotidiennes donne : promotion $+0{,
 
 ### Exercice 3.6 ⭐⭐ — Les indicatrices (section 3.1.4)
 
-On régresse les commandes sur le canal d'acquisition d'un client (Boutique, Site, Réseaux) avec la Boutique en référence. (1) Combien d'indicatrices crée-t-on ? (2) Que vaut le coefficient du Site si les moyennes des trois groupes sont 4,0, 5,5 et 3,5 (dans l'ordre Boutique, Site, Réseaux) ? (3) Que devient-il si le Site est la référence ?
+On régresse le nombre de commandes par client sur le canal d'acquisition (Boutique, Site, Réseaux) avec la Boutique en référence. (1) Combien d'indicatrices crée-t-on ? (2) Que vaut le coefficient du Site si les moyennes des trois groupes sont 4,0, 5,5 et 3,5 (dans l'ordre Boutique, Site, Réseaux) ? (3) Que devient-il si le Site est la référence ?
 
 ### Exercice 3.7 ⭐⭐ — La colinéarité à la main (section 3.1.7)
 
@@ -1650,11 +1653,11 @@ Quatre jours : commandes observées 30, 40, 50, 60 ; prévues 33, 36, 55, 57. Ca
 
 ### Exercice 3.10 ⭐⭐⭐ — Une expérience pour trancher sur la publicité (section 3.1.9)
 
-L'intervalle de confiance de l'effet de la publicité va de −5 % à +6 % par millier d'euros. On veut distinguer un effet de +1,5 % de zéro. (1) Si l'on pouvait répartir **au hasard** la dépense hebdomadaire entre deux niveaux, combien de semaines faudrait-il, en supposant que l'écart-type du logarithme des commandes hebdomadaires autour de leur moyenne est de 0,06 ? (2) Pourquoi une expérience aléatoire résout-elle le problème de la saison ?
+L'intervalle de confiance de l'effet de la publicité va de −5 % à +6 % par millier de dollars. On veut distinguer un effet de +1,5 % de zéro. (1) Si l'on pouvait répartir **au hasard** la dépense hebdomadaire entre deux niveaux, combien de semaines faudrait-il, en supposant que l'écart-type du logarithme des commandes hebdomadaires est de 0,06 une fois la saison prise en compte ? (2) Pourquoi une expérience aléatoire résout-elle le problème de la saison ?
 
 ### Exercice 3.11 ⭐ — Réécrire des phrases (section 3.2.5)
 
-Corrigez : (a) « La pluie ne compte pas, son coefficient est de −1,7 % ». (b) « Chaque euro de publicité rapporte 0,06 commande ». (c) « p < 0,05 donc la promotion est très importante ».
+Corrigez : (a) « La pluie ne compte pas, son coefficient est de −1,7 % ». (b) « Chaque dollar de publicité rapporte 0,06 commande ». (c) « p < 0,05 donc la promotion est très importante ».
 
 ### Exercice 3.12 ⭐⭐ — Relatif ou absolu (section 3.2.2)
 
@@ -1666,13 +1669,13 @@ Sur 1 000 lignes du Site, 90 sont retournées ; sur 1 000 lignes de la Boutique,
 
 ### Exercice 3.14 ⭐⭐ — Un seuil par les coûts (section 3.3.5)
 
-Un retour coûte 25 €, une vérification coûte 1 € par ligne et évite le retour dans 50 % des cas. (1) Quel est le seuil de probabilité rentable ? (2) Une ligne a une probabilité de retour de 6 % : faut-il la vérifier ? (3) Que devient le seuil si la vérification coûte 2 € ?
+Un retour coûte 25 \$, une vérification coûte 1 \$ par ligne et évite le retour dans 50 % des cas. (1) Quel est le seuil de probabilité rentable ? (2) Une ligne a une probabilité de retour de 6 % : faut-il la vérifier ? (3) Que devient le seuil si la vérification coûte 2 \$ ?
 
 ## Corrigés
 
 ### Corrigé 3.1
 
-$\bar x=2{,}5$, $\bar y=28$ ; $S_{xy}=(-1{,}5)(-8)+(-0{,}5)(-2)+(0{,}5)(1)+(1{,}5)(9)=12+1+0{,}5+13{,}5=27$ ; $S_{xx}=2{,}25+0{,}25+0{,}25+2{,}25=5$. Pente $b=27/5=5{,}4$ commandes par centaine d'euros ; ordonnée $a=28-5{,}4\times2{,}5=14{,}5$. Prévision pour $x=5$ : $14{,}5+5{,}4\times5=41{,}5$ commandes.
+$\bar x=2{,}5$, $\bar y=28$ ; $S_{xy}=(-1{,}5)(-8)+(-0{,}5)(-2)+(0{,}5)(1)+(1{,}5)(9)=12+1+0{,}5+13{,}5=27$ ; $S_{xx}=2{,}25+0{,}25+0{,}25+2{,}25=5$. Pente $b=27/5=5{,}4$ commandes par centaine de dollars ; ordonnée $a=28-5{,}4\times2{,}5=14{,}5$. Prévision pour $x=5$ : $14{,}5+5{,}4\times5=41{,}5$ commandes.
 
 
 ### Corrigé 3.2
@@ -1681,7 +1684,7 @@ Valeurs prévues : 19,9 ; 25,3 ; 30,7 ; 36,1. Résidus : 0,1 ; 0,7 ; −1,7 ; 0,
 
 ### Corrigé 3.3
 
-(1) $t=0{,}061/0{,}003\approx20{,}3$ ; intervalle approximatif $0{,}061\pm1{,}96\times0{,}003$, soit de 0,055 à 0,067. (2) Une p-valeur nulle dit seulement que la pente est **distinguable de zéro** dans ce modèle ; elle ne dit ni que l'effet est grand (0,061 commande par euro), ni qu'il est **causal** : sans contrôle de la saison, la publicité capte l'effet des mois chargés (livre, 3.1.3).
+(1) $t=0{,}061/0{,}003\approx20{,}3$ ; intervalle approximatif $0{,}061\pm1{,}96\times0{,}003$, soit de 0,055 à 0,067. (2) Une p-valeur nulle dit seulement que la pente est **distinguable de zéro** dans ce modèle ; elle ne dit ni que l'effet est grand (0,061 commande par dollar), ni qu'il est **causal** : sans contrôle de la saison, la publicité capte l'effet des mois chargés (livre, 3.1.3).
 
 ### Corrigé 3.4
 
@@ -1690,7 +1693,7 @@ Dans un modèle sur le logarithme, les effets se **multiplient** : $e^{0{,}175+0
 
 ### Corrigé 3.5
 
-(1) $e^{0{,}05}-1=5{,}1\ \%$ ; $e^{0{,}175}-1=19{,}1\ \%$ ; $e^{-0{,}017}-1=-1{,}7\ \%$ ; $e^{0{,}754}-1=112{,}5\ \%$. (2) Pour un coefficient inférieur à 0,05 en valeur absolue, l'approximation est bonne (écart inférieur à 0,2 point) ; au-delà de 0,2, elle sous-estime nettement (0,754 donne 75 % au lieu de 112 %). (3) Une élasticité de 0,1 : $10\ \%\times0{,}1=1\ \%$ (approximation valable pour de petites variations).
+(1) $e^{0{,}05}-1=5{,}1\ \%$ ; $e^{0{,}175}-1=19{,}1\ \%$ ; $e^{-0{,}017}-1=-1{,}7\ \%$ ; $e^{0{,}754}-1=112{,}5\ \%$. (2) Pour un coefficient inférieur à 0,05 en valeur absolue, l'approximation est bonne (écart inférieur à 0,2 point) ; au-delà de 0,2, elle sous-estime nettement les hausses (0,754 donne 75 % au lieu de 112 %) et exagère les baisses ($-0{,}366$ donne $-37\ \%$ au lieu de $-31\ \%$). (3) Une élasticité de 0,1 : $10\ \%\times0{,}1=1\ \%$ (approximation valable pour de petites variations).
 
 
 ### Corrigé 3.6
@@ -1713,16 +1716,16 @@ Erreurs absolues : $3, 4, 5, 3$ ; MAE $=15/4=3{,}75$. Erreurs relatives : $3/30=
 
 ### Corrigé 3.10
 
-(1) On compare deux niveaux de dépense qui diffèrent de 1 000 € par semaine, avec $n$ semaines par niveau ; l'erreur type de la différence de moyennes de logarithmes est $0{,}06\sqrt{2/n}$ ; on veut que l'effet de 0,015 (environ 1,5 % en logarithme) soit à 2,8 erreurs types (puissance de 80 % au seuil de 5 %) : $0{,}015\ge2{,}8\times0{,}06\sqrt{2/n}$, soit $n\ge2\times(2{,}8\times0{,}06/0{,}015)^2=2\times125=250$ semaines par groupe. C'est irréaliste : il faudrait **des années** ; on augmente la puissance en expérimentant par **zone géographique** ou **par jour** plutôt que par semaine, ou en visant un effet plus grand. (2) Le tirage au hasard rend la dépense **indépendante** de la saison (en moyenne, chaque niveau tombe autant en décembre qu'en janvier) : la comparaison n'a plus besoin de « contrôler » la saison.
+(1) On compare deux niveaux de dépense qui diffèrent de 1 000 \$ par semaine, avec $n$ semaines par niveau ; l'erreur type de la différence de moyennes de logarithmes est $0{,}06\sqrt{2/n}$ ; on veut que l'effet de 0,015 (environ 1,5 % en logarithme) soit à 2,8 erreurs types (puissance de 80 % au seuil de 5 %) : $0{,}015\ge2{,}8\times0{,}06\sqrt{2/n}$, soit $n\ge2\times(2{,}8\times0{,}06/0{,}015)^2\approx2\times125{,}4=250{,}9$, donc **251 semaines par groupe**. C'est irréaliste : il faudrait près de **dix ans** ; on augmente la puissance en expérimentant par **zone géographique** ou **par jour** plutôt que par semaine (à condition que l'effet d'une publicité ne déborde pas sur les jours suivants), ou en visant un effet plus grand. (2) Le tirage au hasard rend la dépense **indépendante** de la saison (en moyenne, chaque niveau tombe autant en décembre qu'en janvier) : la comparaison n'a plus besoin de « contrôler » la saison pour être juste. On garde pourtant le calendrier dans l'analyse, pour la précision : sans lui, l'écart-type serait bien plus grand que 0,06 et il faudrait encore plus de semaines.
 
 
 ### Corrigé 3.11
 
-(a) « Pas d'effet net de la pluie détecté (−1,7 %, intervalle de −3,8 % à +0,5 %) ; s'il existe, il est petit. » (b) « Sans contrôle de la saison, la publicité semblait faire gagner 0,06 commande par euro ; après contrôle, aucun effet n'est détecté. » (c) « La promotion augmente d'environ 19 % les commandes (intervalle de 13 % à 25 %) ; la p-valeur dit seulement que l'effet n'est pas dû au hasard d'échantillonnage. »
+(a) « Pas d'effet net de la pluie détecté (−1,7 %, intervalle de −3,8 % à +0,5 %) ; s'il existe, il est petit. » (b) « Sans contrôle de la saison, la publicité semblait faire gagner 0,06 commande par dollar ; après contrôle, aucun effet n'est détecté. » (c) « À jours comparables, les jours de promotion ont environ 19 % de commandes de plus (intervalle de 13,5 % à 25,1 %) ; la p-valeur dit seulement qu'un tel écart serait très improbable si l'effet était nul. »
 
 ### Corrigé 3.12
 
-(1) Pour 20 commandes sans promotion : $0{,}19\times20=3{,}8$ commandes de plus ; pour 50 : $9{,}5$. L'effet **absolu** dépend de la base. (2) Les promotions s'accompagnent de remises de 5 à 20 % : chaque commande rapporte moins, de sorte que le chiffre d'affaires augmente moins vite que le nombre de commandes ($1{,}19\times(1-r)\approx1{,}08$ avec une remise moyenne $r$ d'environ 9 %). (3) La **marge** (chiffre d'affaires hors taxe moins coût des produits) : voir le chapitre 9.
+(1) Pour 20 commandes sans promotion : $0{,}19\times20=3{,}8$ commandes de plus ; pour 50 : $9{,}5$. L'effet **absolu** dépend de la base. (2) Les jours de promotion, environ 55 % des commandes ont une remise de 20 % : en moyenne, une commande rapporte moins, de sorte que le chiffre d'affaires augmente moins vite que le nombre de commandes ($1{,}19\times(1-r)\approx1{,}08$ avec une remise moyenne $r$ d'environ 9 % ; dans les données, elle est de 11 %, un ordre de grandeur cohérent vu l'incertitude du +8 %). (3) La **marge** (chiffre d'affaires hors taxe moins coût des produits) : voir le chapitre 9.
 
 
 ### Corrigé 3.13
@@ -1732,7 +1735,7 @@ Probabilités : Site $90/1\,000=9\ \%$, Boutique $3\ \%$. Cotes : Site $90/910\a
 
 ### Corrigé 3.14
 
-(1) $p^{*}=c/(q\,s)=1/(0{,}5\times25)=0{,}08$, soit 8 %. (2) Une ligne à 6 % est **sous le seuil** : la vérification coûterait 1 € pour un gain espéré de $0{,}06\times0{,}5\times25=0{,}75$ € : non rentable. (3) Avec un coût de 2 € : $p^{*}=2/12{,}5=0{,}16$, soit 16 % : presque aucune ligne ne dépasse ce seuil.
+(1) $p^{*}=c/(q\,s)=1/(0{,}5\times25)=0{,}08$, soit 8 %. (2) Une ligne à 6 % est **sous le seuil** : la vérification coûterait 1 \$ pour un gain espéré de $0{,}06\times0{,}5\times25=0{,}75$ \$ : non rentable. (3) Avec un coût de 2 \$ : $p^{*}=2/12{,}5=0{,}16$, soit 16 % : aucune ligne de la boutique ne dépasse ce seuil (la probabilité prévue la plus élevée est d'environ 10 %).
 
 
 
@@ -1935,7 +1938,7 @@ part du CA des 10 % meilleurs : 40.3 % | clients à zéro : 31.3 %
 
 ### Application 4.6 — RFM : le piège des ex æquo (section 4.3)
 
-**Objectif.** Voir pourquoi la fréquence se classe par **rang**, et comparer deux définitions de « client à risque ».
+**Objectif.** Voir pourquoi la fréquence se classe par **rang**, et regarder les clients à risque.
 
 ```python
 print("clients n'ayant commandé qu'une fois :", round((g["n"] == 1).mean() * 100, 1), "%")
@@ -1954,12 +1957,12 @@ quintiles sur les rangs          : [962, 961, 961, 961, 961]
 ```python
 s = O.rfm(g)
 a_risque = g[(s["R"] <= 2) & (s["F"] >= 4)]
-print("clients à risque (R ≤ 2, F ≥ 4) :", len(a_risque), "| leur CA cumulé :", round(a_risque["ca"].sum()), "€ soit", round(a_risque["ca"].sum() / g["ca"].sum() * 100, 1), "% du total")
+print("clients à risque (R ≤ 2, F ≥ 4) :", len(a_risque), "| leur CA cumulé :", round(a_risque["ca"].sum()), "$ soit", round(a_risque["ca"].sum() / g["ca"].sum() * 100, 1), "% du total")
 print(a_risque.sort_values("ca", ascending=False)[["n", "ca", "rec"]].head(5).round(0).astype(int))
 ```
 <!--sortie-->
 ```text
-clients à risque (R ≤ 2, F ≥ 4) : 257 | leur CA cumulé : 268151 € soit 7.3 % du total
+clients à risque (R ≤ 2, F ≥ 4) : 257 | leur CA cumulé : 268151 $ soit 7.3 % du total
             n    ca  rec
 id_client               
 4154       35  4162  181
@@ -2018,7 +2021,7 @@ Dormants de la Boutique          692      0.675             75.0       200
 
 ### Application 4.8 — L'entonnoir, source par appareil (section 4.4)
 
-**Objectif.** Croiser source et appareil, puis chiffrer, par source, la **valeur perdue** aux deux étapes où l'intention d'achat est démontrée.
+**Objectif.** Croiser source et appareil, puis compter, par source, les **abandons** aux deux étapes où l'intention d'achat est démontrée.
 
 ```python
 ent = O.entonnoir(sess, ["source", "appareil"])
@@ -2076,7 +2079,7 @@ Au 30 juin 2025, reconstruisez les segments de k-moyennes. Les « chasseurs de p
 
 ### Exercice 4.5 ⭐ — Une rétention à la main (section 4.2.2)
 
-Une cohorte de six clients : les trimestres avec commande sont (1) 0, 1 ; (2) 1, 2, 3 ; (3) aucun ; (4) 0, 3 ; (5) 2 ; (6) 0, 1, 2, 3. Calculez la rétention aux âges 0 à 3, puis la part de clients qui n'ont jamais commandé. Vérifiez avec pandas.
+Une cohorte de six clients : les trimestres avec commande sont (1) 0, 1 ; (2) 1, 2, 3 ; (3) aucun ; (4) 0, 3 ; (5) 2 ; (6) 0, 1, 2, 3. Calculez la rétention aux âges 0 à 3, puis la part de clients qui n'ont jamais commandé. Vérifiez avec Python.
 
 ### Exercice 4.6 ⭐⭐ — Les anciens clients et la période (section 4.2.5)
 
@@ -2086,21 +2089,21 @@ Calculez le taux d'activité **par trimestre civil** des 4 000 clients inscrits 
 
 Pour la cohorte trimestrielle de 2023T1 (167 clients), calculez l'intervalle de confiance à 95 % (Wilson) de la case d'âge 3 (50 %) et de la case d'âge 8 (26 %). Les deux intervalles se chevauchent-ils ? Que déduisez-vous de la lecture de cases isolées ?
 
-### Exercice 4.8 ⭐⭐⭐ — Le code de bienvenue retient-il ? (section 4.2.8)
+### Exercice 4.8 ⭐⭐⭐ — Un code à la première commande retient-il ? (section 4.2.8)
 
 Parmi les 2 000 clients inscrits depuis 2023 observables 180 jours, comparez la part qui repasse commande en 180 jours selon que la **première commande** utilisait un code promotionnel ou non. Quelle est la différence, avec son intervalle ? Peut-on dire que le code fait revenir ?
 
 ### Exercice 4.9 ⭐⭐ — Les gros clients à risque (section 4.3.1)
 
-Au 31 décembre 2025, listez les 10 clients de segment RFM « À risque (gros clients) » au plus fort chiffre d'affaires, avec leur récence. Combien d'euros de chiffre d'affaires annuel moyen (sur les trois ans) représentent-ils ensemble ? Que feriez-vous d'eux ?
+Au 31 décembre 2025, listez les 10 clients de segment RFM « À risque (gros clients) » au plus fort chiffre d'affaires, avec leur récence. Combien de dollars de chiffre d'affaires annuel moyen (sur les trois ans) représentent-ils ensemble ? Que feriez-vous d'eux ?
 
 ### Exercice 4.10 ⭐⭐⭐ — Un seuil de relance (section 4.3.3)
 
-Une relance coûte 3 € et le client qui revient rapporte en moyenne 30 € de marge. (1) De combien de **points** la relance doit-elle augmenter la probabilité de revenir pour être rentable ? (2) À partir de la table « récence au 30 juin → probabilité de recommander » de la section 4.3.3, quelle est, pour chaque tranche de récence, la **marge de manœuvre maximale** (1 − p) ? (3) Peut-on, avec ces données seules, dire quelles tranches relancer ? Qu'ajoutez-vous pour décider ?
+Une relance coûte 3 \$ et le client qui revient rapporte en moyenne 30 \$ de marge. (1) De combien de **points** la relance doit-elle augmenter la probabilité de revenir pour être rentable ? (2) À partir de la table « récence au 30 juin → probabilité de recommander » de la section 4.3.3, quelle est, pour chaque tranche de récence, la **marge de manœuvre maximale** (1 − p) ? (3) Peut-on, avec ces données seules, dire quelles tranches relancer ? Qu'ajoutez-vous pour décider ?
 
 ### Exercice 4.11 ⭐⭐ — Où perd-on le plus d'argent ? (section 4.4.2)
 
-Pour chaque source, la valeur d'un panier abandonné est le panier moyen des commandes de cette source multiplié par le nombre de paniers qui n'atteignent pas la commande. Classez les sources selon cette **valeur perdue**. Le classement est-il celui des taux d'abandon ?
+Pour chaque source, on estime la valeur des paniers abandonnés par le panier moyen des commandes de cette source multiplié par le nombre de paniers qui n'atteignent pas la commande. Classez les sources selon cette **valeur perdue**. Le classement est-il celui des taux d'abandon ?
 
 ### Exercice 4.12 ⭐ — Trois phrases sous le tableau (section 4.4.4)
 
@@ -2135,6 +2138,7 @@ Moyennes 7,5 et 81,67 ; écarts-types 5,12 et 25,60. Après standardisation, les
 P = pd.DataFrame({"commandes": [1, 3, 4, 10, 12, 15], "panier": [50, 70, 55, 90, 120, 105]}, index=list("ABCDEF"))
 Zp = ((P - P.mean()) / P.std(ddof=0)).values
 cen = Zp[[1, 4]]
+print("distances à B et à E :", np.linalg.norm(Zp[:, None, :] - cen[None], axis=2).round(2).tolist())
 for it in range(3):
     lab = np.linalg.norm(Zp[:, None, :] - cen[None], axis=2).argmin(1)
     cen_new = np.array([Zp[lab == k].mean(0) for k in range(2)])
@@ -2146,6 +2150,7 @@ print("KMeans :", KMeans(2, n_init=10, random_state=0).fit(Zp).labels_.tolist())
 ```
 <!--sortie-->
 ```text
+distances à B et à E : [[0.87, 3.48], [0.0, 2.63], [0.62, 2.98], [1.57, 1.24], [2.63, 0.0], [2.71, 0.83]]
 itération 1 | affectations [0, 0, 0, 1, 1, 1] | centres [[-0.94, -0.91], [0.94, 0.91]]
 itération 2 | affectations [0, 0, 0, 1, 1, 1] | centres [[-0.94, -0.91], [0.94, 0.91]]
 KMeans : [1, 1, 1, 0, 0, 0]
@@ -2201,7 +2206,7 @@ Dormants de la Boutique    12.5
 dtype: float64
 ```
 
-**Lecture.** Les « chasseurs de promotions » de juin passent **15,9 %** de leurs commandes du second semestre avec un code, contre 14,1 % pour les réguliers actifs, 13,3 % et 12,5 % pour les dormants : l'écart est de 2 à 3 points, très loin des 76 % qui avaient fait leur nom. L'étiquette tient mal : elle reposait sur deux ou trois commandes par client, et une part de 76 % sur trois commandes se produit facilement par hasard (un code **soldes** suffit aux soldes). Réserve : la part de commandes avec code dépend aussi du **calendrier** (les soldes) et de la carte de fidélité (code réservé), pas seulement du goût du client pour les rabais.
+**Lecture.** Les « chasseurs de promotions » de juin passent **15,9 %** de leurs commandes du second semestre avec un code, contre 14,1 % pour les réguliers actifs, 13,3 % et 12,5 % pour les dormants : l'écart est de 2 à 3 points, très loin des 74 % (en moyenne par client) qui avaient fait leur nom en juin. Il n'est même pas distinguable du hasard : avec 62 codes sur 389 commandes, l'intervalle à 95 % va de 13 % à 20 %. L'étiquette tient mal : elle reposait sur deux ou trois commandes par client, et parmi des milliers de petits clients, quelques centaines ont forcément une forte part de codes par hasard (une ou deux commandes pendant les **soldes** suffisent). Réserve : la part de commandes avec code dépend aussi du **calendrier** (les soldes) et de la carte de fidélité (code réservé), pas seulement du goût du client pour les rabais.
 
 ### Corrigé 4.5
 
@@ -2239,7 +2244,7 @@ anciens (avant 2023)    34.4    37.1    35.0    44.7    32.6    34.5    32.6    
 nouveaux, âge ≥ 1 : [39.5, 38.0, 42.7, 32.7, 34.0, 32.5, 41.8, 31.8, 34.4, 33.9, 40.7]
 ```
 
-**Lecture.** Les anciens clients montrent la **même saisonnalité** : 42 à 45 % d'actifs chaque quatrième trimestre contre 31 à 37 % aux autres trimestres, comme les nouveaux. L'effet de période n'est donc pas propre aux nouveaux clients : c'est la saison. On note aussi des niveaux plus élevés en 2023 qu'en 2025 (par exemple 37,1 % au deuxième trimestre de 2023 contre 33,8 % en 2025) : la dilution décrite à la section 4.2.8.
+**Lecture.** Les anciens clients montrent la **même saisonnalité** : 42 à 45 % d'actifs chaque quatrième trimestre contre 31 à 37 % aux autres trimestres, comme les nouveaux. L'effet de période n'est donc pas propre aux nouveaux clients : c'est la saison. On note aussi des niveaux plus élevés en 2023 qu'en 2025 (par exemple 37,1 % au deuxième trimestre de 2023 contre 33,8 % en 2025) : la dilution décrite à la section 4.2.5.
 
 ### Corrigé 4.7
 
@@ -2283,7 +2288,7 @@ True     332  230  0.693
 écart : 8.3 points, intervalle à 95 % de 2.3 à 14.3
 ```
 
-**Lecture.** 69,3 % des nouveaux clients dont la première commande utilisait un code reviennent en 180 jours, contre 61,0 % des autres : un écart de 8,3 points, d'intervalle 2,3 à 14,3 (il exclut zéro). Mais on ne peut pas dire que le code fait revenir : les codes ne sont pas distribués au hasard (soldes, bienvenue, fidélité) et les clients qui en utilisent un ne ressemblent pas aux autres. Il faudrait un test A/B : donner le code au hasard à la moitié des nouveaux clients.
+**Lecture.** 69,3 % des nouveaux clients dont la première commande utilisait un code reviennent en 180 jours, contre 61,0 % des autres : un écart de 8,3 points, d'intervalle 2,3 à 14,3 (il exclut zéro). Mais on ne peut pas dire que le code fait revenir : les codes ne sont pas distribués au hasard (soldes, bienvenue, fidélité) et les clients qui en utilisent un ne ressemblent pas aux autres : le code de bienvenue, par exemple, n'est donné que dans les 30 jours qui suivent l'inscription, donc à des clients pressés d'acheter. Il faudrait un test A/B : donner le code au hasard à la moitié des nouveaux clients.
 
 ### Corrigé 4.9
 
@@ -2292,7 +2297,7 @@ s = O.rfm(g)
 s["seg"] = [O.nom_segment_rfm(r, f) for r, f in zip(s["R"], s["F"])]
 r = g.join(s)[lambda d: d["seg"] == "À risque (gros clients)"].sort_values("ca", ascending=False).head(10)
 print(r[["n", "ca", "rec"]].round(0).astype(int))
-print("CA annuel moyen de ces 10 clients (sur 3 ans) :", round(r["ca"].sum() / 3), "€")
+print("CA annuel moyen de ces 10 clients (sur 3 ans) :", round(r["ca"].sum() / 3), "$")
 ```
 <!--sortie-->
 ```text
@@ -2308,10 +2313,10 @@ id_client
 3113       15  2254  404
 1900       20  2151  161
 3393       17  2067  266
-CA annuel moyen de ces 10 clients (sur 3 ans) : 8762 €
+CA annuel moyen de ces 10 clients (sur 3 ans) : 8762 $
 ```
 
-**Lecture.** Ces dix clients ont passé de 14 à 35 commandes, pour un chiffre d'affaires de 2 067 à 4 162 € chacun, et leur dernière commande a 147 à 418 jours : ensemble, 8 762 € par an. À ce niveau, un appel personnel se justifie même avec une faible chance de retour. Avant d'appeler, regardez le **rythme habituel** de chaque client (le client 2377 est silencieux depuis 418 jours, alors que le client 4154 l'est depuis 181 jours pour 35 commandes) et vérifiez le **consentement** à être contacté.
+**Lecture.** Ces dix clients ont passé de 14 à 35 commandes, pour un chiffre d'affaires de 2 067 à 4 162 \$ chacun, et leur dernière commande a 147 à 418 jours : ensemble, 8 762 \$ par an. À ce niveau, un appel personnel se justifie, surtout pour comprendre leur silence : d'après la section 4.3.1, la plupart des clients de ce segment reviennent d'eux-mêmes (78 % en six mois), donc un rabais serait souvent inutile. Avant d'appeler, regardez le **rythme habituel** de chaque client (le client 2377 est silencieux depuis 418 jours, alors que le client 4154 l'est depuis 181 jours pour 35 commandes) et vérifiez le **consentement** à être contacté.
 
 ### Corrigé 4.10
 
@@ -2358,7 +2363,7 @@ email              1585   96.21     0.51   78221.42
 referent            801   98.38     0.70   55288.64
 ```
 
-**Lecture.** La valeur perdue la plus forte est celle de la source **organique** (4 066 paniers non convertis, 431 126 € de paniers), devant le direct et la publicité ; le taux d'abandon le plus élevé est celui des **réseaux** (82 %), le plus faible celui de l'e-mail (51 %). Les deux classements ne sont pas les mêmes : le volume pèse autant que le taux. Précaution : ces montants sont des **paniers**, pas des ventes manquées (beaucoup de paniers ne seraient jamais devenus des commandes).
+**Lecture.** La valeur perdue la plus forte est celle de la source **organique** (4 066 paniers non convertis, 431 126 \$ de paniers), devant le direct et la publicité ; le taux d'abandon le plus élevé est celui des **réseaux** (82 %), le plus faible celui de l'e-mail (51 %). Les deux classements ne sont pas les mêmes : le volume pèse autant que le taux. Précaution : ces montants sont des **paniers**, pas des ventes manquées (beaucoup de paniers ne seraient jamais devenus des commandes).
 
 ### Corrigé 4.12
 
@@ -2377,7 +2382,7 @@ an
 2025     3  37.3
 ```
 
-**Lecture.** Les trois phrases pourraient être : *Pour les cohortes de 2023 (4 cohortes), 2024 (4) et 2025 (3 observées), 35,5 %, 35,2 % et 37,3 % des clients commandent au trimestre qui suit leur inscription.* *Le niveau est stable d'une année à l'autre ; les écarts sont du même ordre que le bruit attendu pour des cohortes de 150 à 190 clients.* *Ce tableau ne dit rien du comportement ultérieur ni de la saison : les cohortes de 2025 sont observées à des trimestres civils différents de celles de 2023.*
+**Lecture.** Les trois phrases pourraient être : *Pour les cohortes de 2023 (4 cohortes), 2024 (4) et 2025 (3 observées), 35,5 %, 35,2 % et 37,3 % des clients commandent au trimestre qui suit leur inscription.* *Le niveau est stable d'une année à l'autre ; les écarts sont du même ordre que le bruit attendu pour des cohortes de 150 à 190 clients.* *Ce tableau ne dit rien du comportement ultérieur ni de la saison : les cohortes de 2025 sont observées à des trimestres civils différents de celles de 2023 (il leur manque un premier trimestre, saison creuse).*
 
 
 ## Pistes des applications
@@ -2388,10 +2393,10 @@ Les « À vous » des applications n'ont pas de corrigé détaillé : voici une 
 - **Application 4.2.** Avec trois actions, k = 3 convient : silhouette 0,264 (contre 0,276 pour k = 4), plus petit segment de 1 189 clients, accord de 0,82 avec k = 4. On perd l'isolement d'un petit groupe (392 clients) dont l'étiquette, on l'a vu, est fragile. k = 5 est moins bon (0,213) et s'accorde peu avec k = 4 (0,50).
 - **Application 4.3.** Les règles séparent **mieux** que les k-moyennes : 85,4 % de recommandes chez les réguliers contre 36,2 % chez les endormis (49 points), contre 83,3 % et 43,5 % pour les k-moyennes (40 points). Les règles utilisent directement la fréquence et la récence, qui commandent le réachat ; les k-moyennes ajoutent le canal et les promotions, qui ne prédisent presque rien. Une méthode plus sophistiquée ne prédit pas mieux : elle sert à **découvrir** des profils.
 - **Application 4.4.** Les cohortes mensuelles vont de 5 à 33 % à l'âge 1 (écart-type 7,2 points), les trimestrielles de 30 à 41 % (3,6). Le hasard seul donnerait 4,9 points pour une proportion de 16 % sur 57 clients et 3,7 points pour 36 % sur 170 : les cohortes trimestrielles varient comme le hasard le prévoit, les mensuelles davantage, parce que leur âge 1 tombe dans des mois civils très différents (décembre contre l'été).
-- **Application 4.5.** La moyenne (252 € pour les inscrits de 2023, 240 € pour ceux de 2024) est deux fois la médiane (130 € et 126 €) : 31 % des clients inscrits ne rapportent **rien** en douze mois, et les 10 % meilleurs rapportent 40 % du total. Fixer un budget d'acquisition sur 250 € surestimerait ce que rapporte la moitié des clients.
-- **Application 4.6.** Les quintiles sur valeurs brutes donnent des groupes de 1 410, 881, 596, 1 035 et 884 clients ; sur les rangs, des groupes égaux (961 ou 962). Parmi les 257 clients à risque (7,3 % du chiffre d'affaires), on appelle d'abord les plus gros (35 commandes, 4 162 €) mais il manque leur **rythme habituel**, la raison du silence (une livraison ratée ?) et le **consentement** à être contactés.
-- **Application 4.7.** Les réguliers actifs ont la plus grande valeur vie (rétention de 93 %, marge de 157 € par client actif, valeur de 1 142 €) contre 198 à 235 € pour les trois autres segments. Elle est **très sensible** à la rétention : avec 0,92 la valeur tombe à 1 059 €, avec 0,95 elle monte à 1 303 €. Les rétentions des petits segments reposent sur 345 à 692 clients seulement.
-- **Application 4.8.** Selon l'appareil, les conversions par source varient peu, sauf pour de petites cases (par exemple la publicité sur tablette, 4,3 %, repose sur très peu de sessions). En nombre, la source organique perd le plus de paniers et de paiements (2 611 et 1 455) ; en proportion, ce sont les réseaux. Les deux classements diffèrent.
+- **Application 4.5.** La moyenne (252 \$ pour les inscrits de 2023, 240 \$ pour ceux de 2024) est deux fois la médiane (130 \$ et 126 \$) : 31 % des clients inscrits ne rapportent **rien** en douze mois, et les 10 % meilleurs rapportent 40 % du total. Un client « typique » rapporte donc bien moins que la moyenne (64 % des clients rapportent moins de 250 \$). Pour un budget d'acquisition total, la moyenne reste la bonne base, mais en **marge**, pas en chiffre d'affaires : environ 32 % de 250 \$, soit 80 \$ la première année, et en sachant que ce montant dépend de quelques gros clients.
+- **Application 4.6.** Les quintiles sur valeurs brutes donnent des groupes de 1 410, 881, 596, 1 035 et 884 clients ; sur les rangs, des groupes égaux (961 ou 962). Parmi les 257 clients à risque (7,3 % du chiffre d'affaires), on appelle d'abord les plus gros (35 commandes, 4 162 \$) mais il manque leur **rythme habituel**, la raison du silence (une livraison ratée ?) et le **consentement** à être contactés.
+- **Application 4.7.** Les réguliers actifs ont la plus grande valeur vie (rétention de 93 %, marge de 157 \$ par client actif, valeur de 1 142 \$) contre 198 à 235 \$ pour les trois autres segments. Elle est **très sensible** à la rétention : avec 0,92 la valeur tombe à 1 059 \$, avec 0,95 elle monte à 1 303 \$. Les rétentions des petits segments reposent sur 345 à 692 clients seulement.
+- **Application 4.8.** Selon l'appareil, les conversions par source varient peu, sauf pour de petites cases (par exemple la publicité sur tablette, 4,3 %, repose sur 43 commandes ; parmi dix-huit cases, il est normal qu'une ou deux s'écartent). En nombre, la source organique perd le plus de paniers et de paiements (2 611 et 1 455) ; en proportion, ce sont les réseaux. Les deux classements diffèrent.
 
 
 ---
@@ -2413,11 +2418,11 @@ import outils_ch05 as O
 j, m = O.charger()                                      # j : chiffre d'affaires TTC quotidien (et commandes) ; m : chiffre d'affaires mensuel
 y = j["chiffre_affaires"]
 lig, cmd = O.lire("lignes_commande.csv"), O.lire("commandes.csv")
-print(len(j), "jours,", len(m), "mois | CA 2025 :", round(y["2025"].sum()), "€")
+print(len(j), "jours,", len(m), "mois | CA 2025 :", round(y["2025"].sum()), "$")
 ```
 <!--sortie-->
 ```text
-1096 jours, 36 mois | CA 2025 : 1324764 €
+1096 jours, 36 mois | CA 2025 : 1324764 $
 ```
 
 
@@ -2457,7 +2462,7 @@ date
 
 **Lecture.** Le mois sur mois va de -43,3 % à 27,8 % : il mesure surtout la saison. La variation annuelle va de -1,2 % à 18,5 % : la saison est écartée, mais le bruit mensuel reste. Le glissement annuel, lui, est lisible et montre l'accélération : 4,4 %, 5,0 % puis 9,2 % aux dates 12/2024, 06/2025 et 11/2025.
 
-**À vous.** Refaites l'étape 2 pour le seul canal Site (chiffre d'affaires mensuel : `O.ca_par_canal()["Site"]`). Le glissement annuel du Site à fin 2025 est-il supérieur ou inférieur à celui de l'ensemble ? De combien ?
+**À vous.** Refaites l'étape 2 pour le seul canal Site ; son chiffre d'affaires mensuel est donné par `O.ca_par_canal()["Site"]`. Le glissement annuel du Site à fin 2025 est-il supérieur ou inférieur à celui de l'ensemble ? De combien ?
 
 ### Application 5.2 — Indices saisonniers et décomposition (sections 5.1.4 et 5.1.5)
 
@@ -2503,15 +2508,15 @@ print(iq.round(3).to_dict(), "| moyenne :", round(iq.mean(), 3))
 from statsmodels.tsa.seasonal import seasonal_decompose
 dm = seasonal_decompose(m, model="multiplicative", period=12)
 idx_m = dm.seasonal.iloc[:12]; idx_m.index = range(1, 13)
-print({t: round(idx_m[[3 * t - 2, 3 * t - 1, 3 * t]].mean(), 3) for t in range(1, 5)})
+print({t: round(float(idx_m[[3 * t - 2, 3 * t - 1, 3 * t]].mean()), 3) for t in range(1, 5)})
 ```
 <!--sortie-->
 ```text
-{1: np.float64(0.789), 2: np.float64(0.984), 3: np.float64(0.926), 4: np.float64(1.3)}
+{1: 0.789, 2: 0.984, 3: 0.926, 4: 1.3}
 ```
 
 
-**Lecture.** Huit rapports (8) donnent les indices trimestriels 0,790, 0,983, 0,928 et 1,299 ; en regroupant les indices mensuels de `seasonal_decompose` par trimestre, on trouve 0,789, 0,984, 0,926 et 1,300 : les deux calculs racontent la même saison, à la différence près que les mois d'un même trimestre ont des indices différents (regrouper les mois perd du détail).
+**Lecture.** Les huit rapports donnent les indices trimestriels 0,790, 0,983, 0,928 et 1,299 ; en regroupant les indices mensuels de `seasonal_decompose` par trimestre, on trouve 0,789, 0,984, 0,926 et 1,300 : les deux calculs racontent la même saison, à la différence près que les mois d'un même trimestre ont des indices différents (regrouper les mois perd du détail).
 
 **À vous.** Ajoutez l'indice du mois de décembre à l'étape 3. Quel trimestre « perd » le plus de détail quand on regroupe les mois ?
 
@@ -2557,7 +2562,7 @@ largeur de l'intervalle : ordinaire 3.1 | robuste 3.3 points de log %
 ```
 
 
-**Lecture.** Le samedi pèse 1,39, le vendredi 1,17 et le dimanche 0,66 fois un jour moyen. La tendance est de 8,2 % par an (6,4 % à 10,0 %). L'intervalle de la régression ordinaire est large de 3,1 points, celui de la régression robuste de 3,3 : la correction de l'autocorrélation élargit l'intervalle, ce qui est honnête.
+**Lecture.** Le samedi pèse 1,39, le vendredi 1,17 et le dimanche 0,66 fois un jour moyen. La tendance est de 8,2 % par an (6,4 % à 10,0 %). L'intervalle de la régression ordinaire est large de 3,1 points de logarithme, celui de la régression robuste de 3,3 : la correction de l'autocorrélation élargit l'intervalle, ce qui est honnête.
 
 **À vous.** Refaites l'étape 2 sur le nombre de commandes mensuel plutôt que sur le chiffre d'affaires. La croissance est-elle plus proche de la vérité programmée (6 % par an) ? Pourquoi ?
 
@@ -2600,15 +2605,15 @@ jour = z.abs().idxmax()
 yi = ji[~ji.index.duplicated()]["chiffre_affaires"].asfreq("D")
 voisins = yi[[jour + pd.Timedelta(days=7 * k) for k in (-4, -3, -2, -1, 1, 2, 3, 4)]]
 yc = yi.copy(); yc[jour] = voisins.median()
-print(jour.date(), "| valeur saisie :", round(yi[jour]), "€ | valeur corrigée :", round(yc[jour]), "€ | CA du mois : avant", round(yi[jour.strftime("%Y-%m")].sum()), "après", round(yc[jour.strftime("%Y-%m")].sum()))
+print(jour.date(), "| valeur saisie :", round(yi[jour]), "$ | valeur corrigée :", round(yc[jour]), "$ | CA du mois : avant", round(yi[jour.strftime("%Y-%m")].sum()), "après", round(yc[jour.strftime("%Y-%m")].sum()))
 ```
 <!--sortie-->
 ```text
-2025-09-09 | valeur saisie : 30983 € | valeur corrigée : 2773 € | CA du mois : avant 141337 après 113127
+2025-09-09 | valeur saisie : 30983 $ | valeur corrigée : 2773 $ | CA du mois : avant 141337 après 113127
 ```
 
 
-**Lecture.** Aux seuils 3, 3,5 et 4, on signale 18, 8 et 3 jours, dont 7, 4 et 2 vrais incidents (sur 7) : un seuil plus bas trouve plus d'incidents mais lève 11 fausses alertes au lieu de 1. Le jour le plus extrême est le 09/09/2025 (saisi 30 983 €, corrigé 2 773 €) : la correction ramène le mois de 141 337 € à 113 127 €.
+**Lecture.** Aux seuils 3, 3,5 et 4, on signale 18, 8 et 3 jours, dont 7, 4 et 2 vrais incidents (sur 7) : un seuil plus bas trouve plus d'incidents mais lève 11 fausses alertes au lieu de 1. Le jour le plus extrême est le 09/09/2025 (saisi 30 983 \$, corrigé 2 773 \$) : la correction ramène le mois de 141 337 \$ à 113 127 \$.
 
 **À vous.** Quelle valeur du seuil choisiriez-vous si une fausse alerte coûte 10 minutes de vérification et un incident manqué 2 heures ? Justifiez avec le tableau ci-dessus.
 
@@ -2654,7 +2659,7 @@ for a in (0.05, 0.15, 0.5):
 ```
 
 
-**Lecture.** L'égalité est vérifiée (oui) : la moyenne arrière d'aujourd'hui est la moyenne centrée de **trois jours plus tôt**. Plus la fenêtre est longue, plus l'écart-type baisse : 1 570 € au jour, 978 € sur 7 jours, 924 € sur 14 jours, 844 € sur 28 jours ; la contrepartie est le retard.
+**Lecture.** L'égalité est vérifiée (oui) : la moyenne arrière d'aujourd'hui est la moyenne centrée de **trois jours plus tôt**. Plus la fenêtre est longue, plus l'écart-type baisse : 1 570 \$ au jour, 978 \$ sur 7 jours, 924 \$ sur 14 jours, 844 \$ sur 28 jours ; la contrepartie est le retard.
 
 **À vous.** Quelle fenêtre choisiriez-vous pour surveiller en temps réel le chiffre d'affaires d'une boutique ouverte tous les jours ? Pour détecter un début de promotion en moins de trois jours ?
 
@@ -2706,7 +2711,7 @@ rapport réalisé/prévu : de 0.95 à 1.14 | moyenne 1.07
 ```
 
 
-**Lecture.** Les erreurs mensuelles (MAPE) sont de 10,2 % pour la naïve saisonnière, 7,2 % avec la croissance, 7,0 % pour tendance × indices et 7,1 % pour Holt-Winters ; le biais commun est de -6,2 %. La fuite ramène l'erreur de tendance × indices à 6,0 %. Le rapport réalisé/prévu va de 0,95 à 1,14 (moyenne 1,07) : l'intervalle qu'on en tirerait serait **décentré** (le réalisé est presque toujours au-dessus du prévu), signe d'un biais.
+**Lecture.** Les erreurs mensuelles (MAPE) sont de 10,2 % pour la naïve saisonnière, 7,2 % avec la croissance, 7,0 % pour tendance × indices et 7,1 % pour Holt-Winters ; le biais commun est de -6,2 %. La fuite ramène l'erreur de tendance × indices à 6,0 %. Le rapport réalisé/prévu va de 0,95 à 1,14 (moyenne 1,07) : l'intervalle qu'on en tirerait serait **décentré** (le réalisé dépasse le prévu 10 mois sur 12), signe d'un biais.
 
 **À vous.** Ajoutez à la liste une méthode « moyenne des deux dernières années, mois par mois » et comparez son MAPE aux autres.
 
@@ -2757,7 +2762,7 @@ intervalle 0.89 à 1.1 | couverture sur la seconde moitié : 79 %
 ```
 
 
-**Lecture.** « An dernier × niveau » a une MAE quotidienne de 897 € et Holt-Winters de 718 € ; sur les totaux de 28 jours, c'est l'inverse (7,2 % contre 10,9 %). La différence moyenne d'erreur (Holt-Winters moins l'autre) est de 3,7 points, avec un intervalle de 0,9 à 6,7 : **zéro n'est pas dans l'intervalle**, la méthode saisonnière est donc réellement meilleure sur les totaux. L'intervalle à 80 % (0,89 à 1,10 fois la prévision) a une couverture de 79 % sur la seconde moitié.
+**Lecture.** « An dernier × niveau » a une MAE quotidienne de 897 \$ et Holt-Winters de 718 \$ ; sur les totaux de 28 jours, c'est l'inverse (7,2 % contre 10,9 %). La différence moyenne d'erreur (Holt-Winters moins l'autre) est de 3,7 points, avec un intervalle de 0,9 à 6,7 : **zéro n'est pas dans l'intervalle**, l'avantage de la méthode saisonnière sur les totaux de 2025 dépasse donc ce que le choix des origines explique à lui seul. (Avec douze blocs seulement, et une seule année, l'intervalle reste approximatif.) L'intervalle à 80 % (0,89 à 1,10 fois la prévision) a une couverture de 79 % sur la seconde moitié.
 
 **À vous.** Refaites l'étape 2 en comparant la naïve saisonnière de 7 jours à « la moyenne des 4 mêmes jours ». La différence est-elle significative ?
 
@@ -2801,7 +2806,7 @@ MAPE mensuelle : 4.4 % ; MAE par jour : 4.3 commandes
 ```
 
 
-**Lecture.** La promotion augmente les commandes de 21,7 % (14,8 à 29,0 %), la vérité étant de +18 % : retrouvée. La publicité donne -0,8 % (-6,4 à 5,2 %) par millier d'euros sur 7 jours : indiscernable de zéro, alors que l'effet programmé est de +1,5 %. La tendance est de 4,7 % par an pour 6 % programmés. L'erreur de prévision de 2025 est de 4,4 % par mois et de 4,3 commandes par jour.
+**Lecture.** La promotion augmente les commandes de 21,7 % (14,8 à 29,0 %), la vérité étant de +18 % : retrouvée. La publicité donne -0,8 % (-6,4 à 5,2 %) par millier de dollars sur 7 jours : indiscernable de zéro, alors que l'effet programmé est de +1,5 %. La tendance est de 4,7 % par an pour 6 % programmés. L'erreur de prévision de 2025 est de 4,4 % par mois et de 4,3 commandes par jour.
 
 **À vous.** Ajoutez la température comme variable explicative. Son effet est-il significatif ? Retrouve-t-on l'idée que la température agit sur le **mélange** des produits, pas sur le nombre de commandes ?
 
@@ -2821,7 +2826,7 @@ print({k: round(v) for k, v in scen.items()})
 {'prudent': 191934, 'central': 195795, 'hausse de prix': 201669}
 ```
 
-**Étape 2 — Du chiffre d'affaires aux commandes et au personnel.** Avec un panier moyen de 100 € et 20 commandes préparées par personne et par jour (hypothèse illustrative), on dimensionne la journée de pointe.
+**Étape 2 — Du chiffre d'affaires aux commandes et au personnel.** Avec un panier moyen de 100 \$ et 20 commandes préparées par personne et par jour (hypothèse illustrative), on dimensionne la journée de pointe.
 
 ```python
 dow = y.groupby(y.index.dayofweek).mean(); di = dow / dow.mean()
@@ -2851,7 +2856,7 @@ produit 42 | demande moyenne : 3.57 par jour | stock de sécurité : 16 | stock 
 ```
 
 
-**Lecture.** Les trois scénarios donnent 191 934 €, 195 795 € et 201 669 € pour décembre 2026. Un samedi de pointe compte environ 86, 88 ou 90 commandes, soit 5, 5 et 5 personnes. Pour le produit 42 (demande moyenne de 3,57 par jour), le stock de sécurité est de 16 unités et le stock au moment de commander de 66.
+**Lecture.** Les trois scénarios donnent 191 934 \$, 195 795 \$ et 201 669 \$ pour décembre 2026. Un samedi de pointe compte environ 86, 88 ou 90 commandes, soit 5 personnes dans les trois cas. Le calcul garde un panier de 100 \$ partout : avec la hausse de prix, c'est le panier qui monterait, pas le nombre de commandes ; les 90 commandes sont donc un majorant prudent. Pour le produit 42 (demande moyenne de 3,57 par jour), le stock de sécurité est de 16 unités et le stock au moment de commander de 66.
 
 **À vous.** Quel scénario retiendriez-vous pour le recrutement d'intérimaires ? Et pour la commande de stock ? Une même prévision ne sert pas forcément à deux décisions de la même façon : pourquoi ?
 
@@ -2859,15 +2864,15 @@ produit 42 | demande moyenne : 3.57 par jour | stock de sécurité : 16 | stock 
 
 ### Exercice 5.1 ⭐ — Le mois court (section 5.1.2)
 
-Un mois de 28 jours a rapporté 70 000 € ; le mois précédent, de 31 jours, a rapporté 77 000 €. De combien le chiffre d'affaires **par jour** a-t-il varié ? Que dire de la baisse du chiffre d'affaires mensuel ?
+Un mois de 28 jours a rapporté 70 000 \$ ; le mois précédent, de 31 jours, a rapporté 77 000 \$. De combien le chiffre d'affaires **par jour** a-t-il varié ? Que dire de la baisse du chiffre d'affaires mensuel ?
 
 ### Exercice 5.2 ⭐ — Mois sur mois ou an sur an ? (section 5.1.3)
 
-Les chiffres d'affaires mensuels de deux années sont, en k€ : année 1 : 60, 70, 100 ; année 2 : 66, 77, 108 (janvier, février, mars). Calculez la variation annuelle de chaque mois, puis la variation annuelle du trimestre, et la moyenne des trois variations mensuelles. Laquelle des deux dernières est la bonne, et pourquoi ?
+Les chiffres d'affaires mensuels de deux années sont, en k\$ : année 1 : 60, 70, 100 ; année 2 : 66, 77, 108 (janvier, février, mars). Calculez la variation annuelle de chaque mois, puis la variation annuelle du trimestre, et la moyenne des trois variations mensuelles. Laquelle des deux dernières est la bonne, et pourquoi ?
 
 ### Exercice 5.3 ⭐⭐ — Indices saisonniers à la main (section 5.1.4)
 
-Voici douze trimestres de ventes (en k€), sur trois ans : année 1 : 80, 100, 90, 130 ; année 2 : 88, 108, 99, 143 ; année 3 : 97, 119, 109, 157. Calculez à la main (puis vérifiez par le code) la moyenne mobile centrée sur quatre trimestres pour les trimestres où elle existe, les rapports, les indices trimestriels normalisés, et la série désaisonnalisée de l'année 3.
+Voici douze trimestres de ventes (en k\$), sur trois ans : année 1 : 80, 100, 90, 130 ; année 2 : 88, 108, 99, 143 ; année 3 : 97, 119, 109, 157. Calculez à la main (puis vérifiez par le code) la moyenne mobile centrée sur quatre trimestres pour les trimestres où elle existe, les rapports, les indices trimestriels normalisés, et la série désaisonnalisée de l'année 3.
 
 ### Exercice 5.4 ⭐⭐ — Additif ou multiplicatif ? (section 5.1.5)
 
@@ -2899,7 +2904,7 @@ Pour le canal **Site**, prévoyez 2025 avec 2023-2024 par la naïve saisonnière
 
 ### Exercice 5.11 ⭐⭐ — L'effet de la pluie (section 5.3.1)
 
-Ajoutez la pluie (`pluie_mm > 1`, indicatrice) à la régression de 5.3.1, séparément pour le nombre de commandes **total**. Son effet est-il significatif ? La vérité programmée est −8 % pour la Boutique et +5 % pour le Site : que devriez-vous attendre sur le total, et pourquoi l'analyse a-t-elle du mal à le voir ?
+Ajoutez la pluie (`pluie_mm > 1`, indicatrice) à la régression de 5.3.1, qui explique le nombre de commandes **total**. Son effet est-il significatif ? La vérité programmée est −8 % pour la Boutique et +5 % pour le Site : que devriez-vous attendre sur le total, et pourquoi l'analyse a-t-elle du mal à le voir ?
 
 ### Exercice 5.12 ⭐⭐⭐ — Prévoir par canal et planifier (sections 5.3.3 à 5.3.6)
 
@@ -2909,7 +2914,7 @@ Prévoyez décembre 2026 pour chaque canal par « tendance × indices » ajusté
 
 ### Corrigé 5.1
 
-Par jour : $70\,000/28=2\,500$ € contre $77\,000/31\approx2\,484$ € : le chiffre d'affaires **par jour** est quasiment stable (+0,6 %), alors que le chiffre d'affaires mensuel baisse de $70/77-1\approx-9{,}1\ \%$. La « baisse » vient presque entièrement de la durée du mois.
+Par jour : $70\,000/28=2\,500$ \$ contre $77\,000/31\approx2\,484$ \$ : le chiffre d'affaires **par jour** est quasiment stable (+0,6 %), alors que le chiffre d'affaires mensuel baisse de $70/77-1\approx-9{,}1\ \%$. La « baisse » vient entièrement de la durée du mois.
 
 ```python
 print(round(70000 / 28), round(77000 / 31), round((70000 / 28) / (77000 / 31) * 100 - 100, 1), round((70 / 77 - 1) * 100, 1))
@@ -2952,7 +2957,7 @@ année 3 désaisonnalisée : [115.7 118.7 121.9 124.2]
 ```
 
 
-Le premier rapport est 0,891 (moyenne centrée 101,0). Les indices trimestriels valent 0,839, 1,003, 0,894 et 1,265 ; la série désaisonnalisée de l'année 3 est : 115,7 ; 118,7 ; 121,9 ; 124,2 k€. La série montre alors une progression régulière, sans le profil en dents de scie de la saison.
+Le premier rapport est 0,891 (moyenne centrée 101,0). Les indices trimestriels valent 0,839, 1,003, 0,894 et 1,265 ; la série désaisonnalisée de l'année 3 est : 115,7 ; 118,7 ; 121,9 ; 124,2 k\$. La série montre alors une progression régulière, sans le profil en dents de scie de la saison.
 
 ### Corrigé 5.4
 
@@ -2969,7 +2974,7 @@ for an in (2023, 2024, 2025):
 ```
 
 
-Rapports : 2,48, 2,18, 3,73 ; différences : 10 284 €, 9 075 €, 14 932 €. Sur un petit canal, le bruit mensuel est grand et ni le rapport ni la différence ne sont aussi stables que pour l'ensemble : la conclusion est **moins nette**. On garde le modèle multiplicatif par prudence (la saison s'applique à un niveau qui croît) mais on le dit : avec un seul mois de chaque type par an, on ne peut pas trancher sur un canal de cette taille.
+Rapports : 2,48, 2,18, 3,73 ; différences : 10 284 \$, 9 075 \$, 14 932 \$. Sur un petit canal, le bruit mensuel est grand et ni le rapport ni la différence ne sont aussi stables que pour l'ensemble : la conclusion est **moins nette**. On garde le modèle multiplicatif par prudence (la saison s'applique à un niveau qui croît) mais on le dit : avec un seul mois de chaque type par an, on ne peut pas trancher sur un canal de cette taille.
 
 ### Corrigé 5.5
 
@@ -3002,7 +3007,7 @@ print(cout)
 ```
 
 
-Avec un coût de 5 par incident manqué, les coûts totaux sont 11 (seuil 3), 19 (3,5) et 26 (4) : le meilleur seuil est **3**. Avec un coût de 2, ils sont 11, 10 et 11 : le meilleur seuil est **3.5**. Plus l'incident manqué coûte cher par rapport à la fausse alerte, plus on baisse le seuil.
+Avec un coût de 5 par incident manqué, les coûts totaux sont 11 (seuil 3), 19 (3,5) et 26 (4) : le meilleur seuil est **3**. Avec un coût de 2, ils sont 11, 10 et 11 : le meilleur seuil est **3,5**, de peu. Plus l'incident manqué coûte cher par rapport à la fausse alerte, plus on baisse le seuil.
 
 ### Corrigé 5.7
 
@@ -3032,7 +3037,7 @@ print(mesures([200, 150, 100, 50], [180, 160, 120, 40]), mesures([200, 150, 100,
 ```
 
 
-Avec 40, on trouve MAE 15,0, RMSE 15,8, MAPE 14,2 % ; avec 5, MAE 23,8, RMSE 27,0 et MAPE 31,7 % : la RMSE réagit plus que la MAE à la grosse erreur.
+Avec 40, on trouve MAE 15,0, RMSE 15,8, MAPE 14,2 % ; avec 5, MAE 23,8, RMSE 27,0 et MAPE 31,7 % : la RMSE réagit plus que la MAE à la grosse erreur (+71 % contre +58 %), et le MAPE plus encore (+124 %), parce que cette erreur tombe sur la plus petite valeur.
 
 ### Corrigé 5.9
 
@@ -3092,7 +3097,7 @@ print(round((np.exp(mp.params["pluie"]) - 1) * 100, 1), "% ; intervalle", np.rou
 ```
 
 
-L'effet estimé de la pluie sur le total est de -1,6 % (intervalle -4,3 % à 1,2 %, p = 0,26) : non significatif. Attendu : la Boutique vend environ la moitié des commandes et perd 8 %, le Site, environ 40 %, gagne 5 % : l'effet net est de l'ordre de −2 % (≈ 0,5×(−8) + 0,4×(+5)), **trop petit** pour émerger du bruit quotidien (±24 %). Pour voir l'effet, il faut séparer les canaux : l'effet a des signes opposés selon le canal, et leur somme s'annule presque.
+L'effet estimé de la pluie sur le total est de -1,6 % (intervalle -4,3 % à 1,2 %, p = 0,26) : non significatif. Attendu : la Boutique vend environ la moitié des commandes et perd 8 %, le Site, environ 40 %, gagne 5 % : l'effet net est de l'ordre de −2 % (≈ 0,5×(−8) + 0,4×(+5)), **trop petit** pour émerger du bruit quotidien (environ ±21 %). Pour voir l'effet, il faut séparer les canaux : l'effet a des signes opposés selon le canal, et ils se compensent en partie.
 
 ### Corrigé 5.12
 
@@ -3101,16 +3106,16 @@ cc = O.ca_par_canal()
 f26 = {c: O.prevision_tendance_indices(cc[c], "2025-12-01")["2026-12-01"] for c in cc}
 direct = O.prevision_tendance_indices(cc.sum(axis=1), "2025-12-01")["2026-12-01"]
 print({c: round(v) for c, v in f26.items()}, "| somme :", round(sum(f26.values())), "| direct :", round(direct))
-print("croissance prévue vs déc. 2025 par canal (%) :", {c: round((f26[c] / cc[c]["2025-12-01"] - 1) * 100, 1) for c in cc})
+print("croissance prévue vs déc. 2025 par canal (%) :", {c: round(float((f26[c] / cc[c]["2025-12-01"] - 1) * 100), 1) for c in cc})
 ```
 <!--sortie-->
 ```text
 {'Boutique': 72118, 'Réseaux': 20939, 'Site': 96932} | somme : 189990 | direct : 190904
-croissance prévue vs déc. 2025 par canal (%) : {'Boutique': np.float64(-1.7), 'Réseaux': np.float64(2.6), 'Site': np.float64(7.6)}
+croissance prévue vs déc. 2025 par canal (%) : {'Boutique': -1.7, 'Réseaux': 2.6, 'Site': 7.6}
 ```
 
 
-Les prévisions de décembre 2026 sont 72 118 € (Boutique), 20 939 € (Réseaux) et 96 932 € (Site), soit 189 990 € au total, contre 190 904 € par la prévision directe du total et 191 934 à 201 669 € pour les scénarios (application 5.9). Les croissances par canal par rapport à décembre 2025 sont de -1,7 % (Boutique), 2,6 % (Réseaux) et 7,6 % (Site) : le **Site** porte la croissance, la Boutique recule légèrement. À la gérante : « le chiffre d'affaires de décembre 2026 sera entre 190 000 € et 200 000 € environ, la fourchette dépendant surtout de la politique de prix ; le Site est le canal qui progresse, la Boutique stagne ou recule un peu ; prévoyez le stock et les équipes en conséquence plutôt que de répartir le total au prorata de l'an dernier. »
+Les prévisions de décembre 2026 sont 72 118 \$ (Boutique), 20 939 \$ (Réseaux) et 96 932 \$ (Site), soit 189 990 \$ au total, contre 190 904 \$ par la prévision directe du total et 191 934 à 201 669 \$ pour les scénarios (application 5.9). Les croissances par canal par rapport à décembre 2025 sont de -1,7 % (Boutique), 2,6 % (Réseaux) et 7,6 % (Site) : le **Site** porte la croissance, la Boutique recule légèrement. À la gérante : « le chiffre d'affaires de décembre 2026 devrait se situer entre 190 000 \$ et 202 000 \$ selon nos hypothèses, surtout la politique de prix, avec quelques pour cent de hasard en plus dans chaque sens ; le Site est le canal qui progresse, la Boutique stagne ou recule un peu ; prévoyez le stock et les équipes en conséquence plutôt que de répartir le total au prorata de l'an dernier. »
 
 
 ---
@@ -3162,14 +3167,14 @@ contre_indicateur                             chiffre d'affaires
 limites              sensible aux promotions et au mix de canaux
 ```
 
-**Étape 2 — trois calculs.** pandas, DuckDB (SQL) et un calcul « à la main » sur les sommes.
+**Étape 2 — trois calculs.** pandas, DuckDB (SQL) et la fonction `kpis` du chapitre.
 
 ```python
 import duckdb
 D = os.environ["DONNEES"]
 pd_ = x25["montant"].sum() / x25["id_commande"].nunique()
 sql = duckdb.sql(f"select sum(l.montant) / count(distinct c.id_commande) from read_csv_auto('{D}/lignes_commande.csv') l join read_csv_auto('{D}/commandes.csv') c using (id_commande) where c.date_commande >= '2025-01-01'").fetchone()[0]
-print("pandas :", round(pd_, 2), "| SQL :", round(sql, 2), "| fonction du chapitre :", round(O.kpis(d, 2025)["Panier moyen (€)"], 2))
+print("pandas :", round(pd_, 2), "| SQL :", round(sql, 2), "| fonction du chapitre :", round(O.kpis(d, 2025)["Panier moyen ($)"], 2))
 ```
 <!--sortie-->
 ```text
@@ -3187,16 +3192,16 @@ pandas : 102.33 | SQL : 102.33 | fonction du chapitre : 102.33
 ```python
 def trois_taux(g):
     par_cmd = g.groupby("id_commande")["retourne"].max()
-    return pd.Series({"lignes (%)": g["retourne"].mean() * 100, "commandes (%)": par_cmd.mean() * 100, "euros (%)": g.loc[g["retourne"], "montant"].sum() / g["montant"].sum() * 100})
+    return pd.Series({"lignes (%)": g["retourne"].mean() * 100, "commandes (%)": par_cmd.mean() * 100, "dollars (%)": g.loc[g["retourne"], "montant"].sum() / g["montant"].sum() * 100})
 print(x25.groupby("canal").apply(trois_taux).round(2).to_string())
 ```
 <!--sortie-->
 ```text
-          lignes (%)  commandes (%)  euros (%)
-canal                                         
-Boutique        3.32           7.44       3.29
-Réseaux         6.93          15.01       6.46
-Site            8.82          18.87       9.16
+          lignes (%)  commandes (%)  dollars (%)
+canal                                           
+Boutique        3.32           7.44         3.29
+Réseaux         6.93          15.01         6.46
+Site            8.82          18.87         9.16
 ```
 
 **Étape 2 — la moyenne des moyennes.** Comparez la moyenne simple des trois taux « lignes » au taux global.
@@ -3210,7 +3215,7 @@ print("moyenne simple :", round(rc["mean"].mean() * 100, 2), "| pondérée par l
 moyenne simple : 6.36 | pondérée par les lignes : 6.29
 ```
 
-**À vous.** Le taux de retour est-il plus élevé le Site que la Boutique **dans chaque catégorie** ? Calculez-le par canal et catégorie : un effet de mix est-il possible ?
+**À vous.** Le taux de retour est-il plus élevé sur le Site qu'à la Boutique **dans chaque catégorie** ? Calculez-le par canal et catégorie : un effet de mix est-il possible ?
 
 ### Application 6.3 — Un arbre pour la marge (section 6.2)
 
@@ -3344,7 +3349,7 @@ Pour chacun des chiffres suivants, dites s'il s'agit d'un indicateur de **pilota
 
 ### Exercice 6.2 ⭐ — Une fiche pour le taux de rupture (section 6.1.2)
 
-Rédigez la fiche du **taux de rupture de stock** (nom, décision liée, formule, périmètre, période, source, propriétaire, fréquence, sens favorable, limite). La table `stock_quotidien.csv` suit 20 produits : quel est le **dénominateur** naturel ? Calculez le taux pour 2025 avec votre définition.
+Rédigez la fiche du **taux de rupture de stock** (nom, décision liée, formule, périmètre, période, source, propriétaire, fréquence, sens favorable, limite). Vingt produits sont suivis, dans la table `stock_quotidien.csv` : quel est le **dénominateur** naturel ? Calculez le taux pour 2025 avec votre définition.
 
 ### Exercice 6.3 ⭐ — La moyenne des moyennes (section 6.1.5)
 
@@ -3356,7 +3361,7 @@ La gérante veut « 90 % de livraisons à l'heure ». Un transporteur propose de
 
 ### Exercice 6.5 ⭐⭐ — Le « client actif » (section 6.1.5)
 
-Calculez, sur les 6 000 clients, la part de « clients actifs » selon trois définitions : au moins une commande dans les 12 derniers mois de 2025, au moins une commande dans les 6 derniers mois, au moins deux commandes dans l'année. Concluez sur le besoin d'une définition unique.
+Calculez, sur les 6 000 clients, la part de « clients actifs » selon trois définitions : au moins une commande dans les 12 mois de 2025, au moins une commande dans les 6 derniers mois de 2025, au moins deux commandes dans l'année. Concluez sur le besoin d'une définition unique.
 
 ### Exercice 6.6 ⭐⭐ — Décomposer le panier moyen (section 6.2.2)
 
@@ -3368,7 +3373,7 @@ Pour chaque catégorie, calculez la variation de chiffre d'affaires entre 2024 e
 
 ### Exercice 6.8 ⭐⭐⭐ — Un OKR sur les ruptures (sections 6.2.4 et 6.3.1)
 
-Rédigez un objectif et deux résultats clés pour réduire les ruptures de stock. Avec `stock_quotidien.csv`, calculez le taux de rupture par produit : combien de produits expliquent la moitié des jours de rupture ? Si les cinq pires produits avaient le taux de la médiane des autres, quel serait le taux global ? Cette cible est-elle atteignable avec ce seul levier ?
+Rédigez un objectif et deux résultats clés pour réduire les ruptures de stock. Calculez le taux de rupture par produit, avec la table `stock_quotidien.csv` : combien de produits expliquent la moitié des jours de rupture ? Si les cinq pires produits avaient le taux de la médiane des autres, quel serait le taux global ? Cette cible est-elle atteignable avec ce seul levier ?
 
 ### Exercice 6.9 ⭐ — Lire un benchmark (section 6.3.2)
 
@@ -3390,7 +3395,7 @@ Tracez (ou calculez) la carte de contrôle de la **conversion hebdomadaire** du 
 
 ### Corrigé 6.1
 
-(a) **À supprimer** ou à reléguer en contexte : aucune décision ne dépend d'un nombre de pages vues seul. (b) **Résultat** : à suivre chaque mois, il arrive tard. (c) **Pilotage** : une baisse déclenche un appel au transporteur. (d) **À supprimer** ou **à remplacer** par les clients actifs : un nombre d'inscrits cumulé ne baisse jamais. (e) **Résultat**. (f) **Pilotage** : un délai d'expédition qui s'allonge annonce des retards de livraison.
+(a) **À supprimer** ou à reléguer en contexte : aucune décision ne dépend d'un nombre de pages vues seul. (b) **Résultat** : à suivre chaque mois, il arrive tard. (c) **Pilotage** : une baisse déclenche un appel au transporteur. (d) **À supprimer** ou **à remplacer** par les clients actifs : un nombre d'inscrits cumulé ne baisse presque jamais et ne dit rien de leur activité. (e) **Résultat**. (f) **Pilotage** : un délai d'expédition qui s'allonge annonce des retards de livraison.
 
 ### Corrigé 6.2
 
@@ -3429,7 +3434,7 @@ print({j: round(float((duree <= j).mean()) * 100, 1) for j in (6, 7, 8, 9, 10)})
 {6: 73.5, 7: 89.1, 8: 96.3, 9: 98.9, 10: 99.7}
 ```
 
-Avec 6 jours promis, 73,5 % des colis arrivent à l'heure ; avec 7 jours, 89,1 % ; avec 8 jours, 96,3 %. L'objectif de 90 % est donc « atteint » dès que l'on promet **un peu plus de sept jours**, sans qu'aucun colis n'arrive plus tôt. Le taux grimpe mécaniquement avec le délai promis : allonger la promesse fait « gagner » l'indicateur **sans que rien ne change pour le client**, qui attend davantage. C'est la loi de Goodhart. Un bon contre-indicateur : le **délai moyen réel** de livraison ou le taux de retours « livraison tardive ».
+Avec 6 jours promis, 73,5 % des colis arrivent à l'heure ; avec 7 jours, 89,1 % ; avec 8 jours, 96,3 %. L'objectif de 90 % est donc « atteint » dès que l'on promet **huit jours** (il s'en faut d'un point à sept jours), sans qu'aucun colis n'arrive plus tôt. Le taux grimpe mécaniquement avec le délai promis : allonger la promesse fait « gagner » l'indicateur **sans que rien ne change pour le client**, qui attend tout aussi longtemps. C'est la loi de Goodhart. Un bon contre-indicateur : le **délai moyen réel** de livraison ou le taux de retours « livraison tardive ».
 
 ### Corrigé 6.5
 
@@ -3454,15 +3459,15 @@ def lpc(g):
     n = g["id_commande"].nunique(); return len(g) / n, g["montant"].sum() / len(g), g["montant"].sum() / n
 (l0, m0, p0), (l1, m1, p1) = lpc(x24), lpc(x25)
 print("2024 :", round(l0, 3), "x", round(m0, 2), "=", round(l0 * m0, 2), "| 2025 :", round(l1, 3), "x", round(m1, 2), "=", round(l1 * m1, 2))
-print("hausse du panier :", round(p1 - p0, 2), "€ = lignes", round((l1 - l0) * m0, 2), "+ montant par ligne", round(l1 * (m1 - m0), 2))
+print("hausse du panier :", round(p1 - p0, 2), "$ = lignes", round((l1 - l0) * m0, 2), "+ montant par ligne", round(l1 * (m1 - m0), 2))
 ```
 <!--sortie-->
 ```text
 2024 : 2.3 x 42.98 = 98.87 | 2025 : 2.304 x 44.41 = 102.33
-hausse du panier : 3.46 € = lignes 0.16 + montant par ligne 3.3
+hausse du panier : 3.46 $ = lignes 0.16 + montant par ligne 3.3
 ```
 
-Les deux facteurs valent 2,300 lignes par commande et 42,98 € par ligne en 2024, 2,304 et 44,41 € en 2025 : leur produit redonne 98,87 € et 102,33 €. Sur les 3,46 € de hausse du panier, **0,16 € seulement** viennent d'un plus grand nombre de lignes par commande ; **3,30 € viennent du montant par ligne**. Les clients n'achètent pas plus d'articles, ils achètent des articles plus chers (prix catalogue en hausse de 3 % au 1er janvier 2025, et mix).
+Les deux facteurs valent 2,300 lignes par commande et 42,98 \$ par ligne en 2024, 2,304 et 44,41 \$ en 2025 : leur produit redonne 98,87 \$ et 102,33 \$. Sur les 3,46 \$ de hausse du panier, **0,16 \$ seulement** viennent d'un plus grand nombre de lignes par commande ; **3,30 \$ viennent du montant par ligne**. Les clients n'achètent pas plus d'articles (la quantité par ligne reste de 1,20), ils achètent des articles plus chers (prix catalogue en hausse de 3 % au 1er janvier 2025, et mix).
 
 ### Corrigé 6.7
 
@@ -3484,7 +3489,7 @@ Maison             27192.3            8822.2                    3.0
 Papeterie           3417.8            1635.8                    3.0
 ```
 
-Le **Jardin** a la plus forte hausse de prix moyen (+4,2 %) : comme le prix catalogue a augmenté de 3 %, environ **1,2 point** vient du **mix** (références plus chères au sein de la catégorie) ou de remises moindres. À l'inverse, la **Décoration** (+2,5 %) est en dessous des 3 % de prix catalogue : son mix s'est déplacé vers des références moins chères. Les autres catégories (entre +3,0 % et +3,1 %) suivent le prix catalogue : leur hausse est surtout un effet **prix**.
+Le **Jardin** a la plus forte hausse de prix moyen (+4,2 %) : comme le prix catalogue a augmenté de 3 %, environ **1,2 point** vient du **mix** (références plus chères au sein de la catégorie) ou de remises moindres. À l'inverse, la **Décoration** (+2,5 %) est en dessous des 3 % de prix catalogue : son mix s'est déplacé vers des références moins chères, ou ses remises ont augmenté. Les autres catégories (entre +3,0 % et +3,1 %) suivent le prix catalogue : leur hausse est surtout un effet **prix**.
 
 ### Corrigé 6.8
 
@@ -3505,15 +3510,27 @@ Exemple d'OKR : **objectif** « Ne plus manquer nos produits phares » ; **RC1**
 ### Corrigé 6.9
 
 ```python
-pos = O.position_secteur(d); print(pos.groupby("position")["indicateur"].apply(list).to_string())
+pos = O.position_secteur(d)
+for nom, g in pos.groupby("position", sort=False):
+    print(nom, ":\n  " + "\n  ".join(g["indicateur"]))
 ```
 <!--sortie-->
 ```text
-position
-dans la norme    [Taux de marge brute (HT, %), Taux de retour (...
-meilleur         [Taux de conversion du site (%), Clients actif...
-moins bon        [Taux de rupture de stock (%), Livraisons à l'...
-à interpréter                     [Frais de personnel / CA HT (%)]
+dans la norme :
+  Taux de marge brute (HT, %)
+  Taux de retour (lignes, %)
+  Panier moyen ($)
+  Part du site dans le CA (%)
+  Rotation du stock (par an)
+meilleur :
+  Taux de conversion du site (%)
+  Clients actifs sur 12 mois (%)
+moins bon :
+  Taux de rupture de stock (%)
+  Livraisons à l'heure (%)
+  Coût d'acquisition d'un client ($)
+à interpréter :
+  Frais de personnel / CA HT (%)
 ```
 
 Quelques raisons de prudence : la **conversion** dépend de la définition d'une session et de la qualité du trafic ; le **coût d'acquisition** dépend de ce que l'on compte dans les dépenses et de ce qu'est un client « nouveau » ; la part du **site** dans le chiffre d'affaires dépend de l'activité des autres canaux. Les valeurs du secteur sont, de plus, **inventées**.
@@ -3534,7 +3551,7 @@ Réseaux           4.3              19.3                          38.6
 Site             16.0              12.8                          25.6
 ```
 
-Le canal **Réseaux** est le plus difficile à prévoir (écart-type de 19,3 points, donc une tolérance de ±39 %), devant le Site (12,8 points, ±26 %) et la Boutique (8,9 points, ±18 %). Notez aussi les **moyennes** : le budget a **sous-estimé le Site de 16 %** et **surestimé la Boutique de 6 %** en moyenne, c'est-à-dire qu'il n'a pas anticipé le déplacement des ventes vers le site. Une tolérance symétrique autour d'un budget biaisé produit de fausses alertes d'un côté et en masque de l'autre : il faut d'abord **corriger le biais**.
+Le canal **Réseaux** est le plus difficile à prévoir (écart-type de 19,3 points, donc une tolérance de ±39 %), devant le Site (12,8 points, ±26 %) et la Boutique (8,9 points, ±18 %). Notez aussi les **moyennes** : le réalisé **dépasse le budget de 16 % sur le Site** et **reste 6 % en dessous à la Boutique** en moyenne, c'est-à-dire que le budget n'a pas anticipé le déplacement des ventes vers le site. Une tolérance symétrique autour d'un budget biaisé produit de fausses alertes d'un côté et en masque de l'autre : il faut d'abord **corriger le biais**.
 
 ### Corrigé 6.11
 
@@ -3551,7 +3568,7 @@ print("écart-type observé :", round(sw["mean"].std() * 100, 2), "pts sur", len
 écart-type observé : 7.18 pts sur 52 semaines
 ```
 
-Le bruit d'une semaine de 140 produit-jours vaut 2,2 points : **un voyant à ±2 points s'allumerait environ deux semaines sur cinq (41 %)** sans aucune cause. L'écart-type **observé** des taux hebdomadaires de 2025 est de **7,2 points**, plus de trois fois celui du bruit : la rupture n'est donc pas stable, elle monte nettement en fin d'année ; ici, la variabilité observée dépasse largement le hasard, il y a un **signal** à instruire.
+Le bruit d'une semaine de 140 produit-jours vaut 2,2 points : **un voyant à ±2 points s'allumerait environ deux semaines sur cinq (41 %)** sans aucune cause. L'écart-type **observé** des taux hebdomadaires de 2025 est de **7,2 points**, plus de trois fois celui du bruit : la rupture n'est donc pas stable, elle monte nettement en fin d'année ; ici, la variabilité observée dépasse largement le hasard, il y a un **signal** à instruire. (Une nuance : une rupture dure souvent plusieurs jours, les produit-jours ne sont donc pas indépendants et le vrai bruit dépasse 2,2 points ; avant novembre, l'écart-type observé est déjà de 4,2 points.)
 
 ### Corrigé 6.12
 
@@ -3567,7 +3584,8 @@ print("centre :", round(pb * 100, 2), "% | semaines :", len(cw), "| hors limites
 centre : 4.49 % | semaines : 53 | hors limites : 6 ['2025-09-29', '2025-11-24', '2025-12-01', '2025-12-08', '2025-12-15', '2025-12-22']
 ```
 
-Le centre est à 4,5 % ; **6 semaines sur 53** sortent des limites : la semaine du 29 septembre et les **cinq dernières semaines de l'année** (24 novembre au 22 décembre). La conversion monte donc en fin d'année : c'est un **effet saisonnier** (les commandes sont portées par la saison et le vendredi noir) et non une dérive à corriger. Une carte de contrôle sur un indicateur saisonnier doit être **calculée par saison** ou sur la comparaison à l'an dernier ; un signal n'est actionnable que s'il est **recoupé** (par source de trafic, par période de promotion) avant toute décision.
+Le centre est à 4,5 % ; **6 semaines sur 53** sortent des limites : la semaine du 29 septembre et les **cinq dernières semaines de l'année** (24 novembre au 22 décembre). Toutes sortent **par le haut**. La première est isolée et fait partie de la base : on cherche une cause, sans conclure. En fin d'année, la conversion monte **dans chaque source de trafic**, alors que le poids des sources ne bouge presque pas : ce n'est pas un effet de mix. L'explication la plus plausible est un **effet saisonnier** (cadeaux, vendredi noir), mais une seule année ne suffit pas à le prouver. Une carte de contrôle sur un indicateur saisonnier doit être **calculée par saison** ou sur la comparaison à l'an dernier ; un signal n'est actionnable que s'il est **recoupé** (par source de trafic, par période de promotion) avant toute décision.
+
 
 ## Pistes des applications
 
@@ -3607,6 +3625,22 @@ Le Site est au-dessus de la Boutique **dans chaque catégorie** : l'écart globa
 
 **Application 6.3 (conventions).** Les deux ordres donnent la même somme parce que la décomposition est **exhaustive** (chaque convention répartit exactement l'écart total), mais le « terme croisé » (l'effet simultané du volume et du prix) est attribué différemment : au volume ou au prix selon l'ordre. Convention la plus lisible : valoriser le **volume au prix de départ**, puis le prix au volume d'arrivée, et l'écrire en une phrase dans la note.
 
+**Application 6.4 (appareil et type de visiteur).** On compare l'écart de conversion à son erreur type, $\sqrt{p_1(1-p_1)/n_1+p_2(1-p_2)/n_2}$.
+
+```python
+for col, a, b in [("appareil", "mobile", "ordinateur"), ("nouveau_visiteur", 0, 1)]:
+    g = sess.groupby(col)["commande"].agg(["mean", "size"])
+    ecart_ = g.loc[a, "mean"] - g.loc[b, "mean"]; et = np.sqrt((g["mean"] * (1 - g["mean"]) / g["size"]).loc[[a, b]].sum())
+    print(col, "| écart :", round(ecart_ * 100, 2), "pt | erreur type :", round(et * 100, 2), "pt")
+```
+<!--sortie-->
+```text
+appareil | écart : 0.09 pt | erreur type : 0.13 pt
+nouveau_visiteur | écart : 0.49 pt | erreur type : 0.12 pt
+```
+
+Entre mobile et ordinateur, l'écart est plus petit que son erreur type : du bruit, aucun appareil n'est prioritaire. Entre anciens et nouveaux visiteurs, il vaut environ quatre erreurs types : il est réel, mais petit (un demi-point). Les écarts entre **sources** (de 2,2 % à 8,7 %, section 6.2.4) sont bien plus grands : c'est par elles que l'on commence.
+
 **Application 6.5 (alertes à 5 %).**
 
 ```python
@@ -3626,16 +3660,20 @@ Une alerte à ±5 % s'allume sur **46 cases sur 72 (64 %)** : autant dire en per
 st = d["stock"]; wr = O.semaines(st, "date", "rupture"); wr = wr[wr["size"] >= 100]
 wc = O.semaines(d["sess"], "date", "commande"); wc = wc[wc["size"] >= 500]
 for nom, w, sens in [("rupture", wr, -1), ("conversion", wc, 1)]:
-    p = w["sum"].sum() / w["size"].sum(); z = (w["mean"] - p) / np.sqrt(p * (1 - p) / w["size"]) * sens
-    print(nom, "| pire semaine :", w.index[z.argmin()].date(), "| z =", round(float(z.min()), 1), "| semaines rouges (z < -3) :", int((z < -3).sum()), "sur", len(w))
+    for base, w0 in [("année entière", w), ("avant novembre", w[w.index < "2025-11-01"])]:
+        p = w0["sum"].sum() / w0["size"].sum(); z = (w["mean"] - p) / np.sqrt(p * (1 - p) / w["size"]) * sens
+        print(nom, "| centre,", base, ":", round(p * 100, 1), "% | pire semaine :", w.index[z.argmin()].date(), "| z =", round(float(z.min()), 1),
+              "| rouges (z < -3) :", int((z < -3).sum()), "sur", len(w))
 ```
 <!--sortie-->
 ```text
-rupture | pire semaine : 2025-12-22 | z = -12.7 | semaines rouges (z < -3) : 6 sur 52
-conversion | pire semaine : 2025-08-25 | z = -3.4 | semaines rouges (z < -3) : 2 sur 53
+rupture | centre, année entière : 7.2 % | pire semaine : 2025-12-22 | z = -12.7 | rouges (z < -3) : 6 sur 52
+rupture | centre, avant novembre : 5.1 % | pire semaine : 2025-12-22 | z = -16.2 | rouges (z < -3) : 12 sur 52
+conversion | centre, année entière : 4.8 % | pire semaine : 2025-08-25 | z = -3.4 | rouges (z < -3) : 2 sur 53
+conversion | centre, avant novembre : 4.6 % | pire semaine : 2025-08-25 | z = -2.9 | rouges (z < -3) : 0 sur 53
 ```
 
-Pour ces deux indicateurs, la valeur centrale est calculée **sur toute l'année**, ce qui est une **faute de méthode** (6.3.5) quand une rupture de tendance existe en fin d'année : les limites sont déformées. Refaites le calcul en ne gardant que les semaines d'avant novembre pour la valeur centrale.
+Calculer la valeur centrale **sur toute l'année** est une **faute de méthode** (6.3.5) quand l'indicateur change de niveau en fin d'année : les limites sont déplacées. Avec les seules semaines d'avant novembre, la conversion n'a **plus aucune semaine rouge** : ses deux alertes venaient d'un centre tiré vers le haut par la fin d'année. Les ruptures, elles, en ont **douze** au lieu de six, dont cinq avant novembre : comme une rupture dure plusieurs jours, la formule sous-estime le bruit et la carte alerte trop souvent.
 
 
 ---
@@ -3712,7 +3750,7 @@ catégorie en retard : ['Décoration']
 
 **Objectif.** Refaire le calcul prix-volume-mix sur deux produits, puis le confronter à la fonction.
 
-**Étape 1.** Budget : produit X, 80 unités à 10 € ; produit Y, 20 unités à 40 €. Réalisé : X, 70 unités à 10 € ; Y, 40 unités à 42 €.
+**Étape 1.** Budget : produit X, 80 unités à 10 \$ ; produit Y, 20 unités à 40 \$. Réalisé : X, 70 unités à 10 \$ ; Y, 40 unités à 42 \$.
 
 ```python
 x = pd.DataFrame({"p": ["X", "Y"], "quantite_budget": [80, 20], "quantite_reel": [70, 40], "ca_budget": [800, 800], "ca_reel": [700, 1680]})
@@ -3724,7 +3762,7 @@ print({k: round(v, 2) for k, v in r.items()})
 {'volume': 160.0, 'mix': 540.0, 'prix': 80.0, 'total': 780.0, 'ecart': 780.0}
 ```
 
-**Étape 2 — le calcul à la main.** Prix moyen du budget : $1\,600/100=16$ € ; volume : $(110-100)\times16=160$ ; mix : $(70-110\times0{,}8)\times10+(40-110\times0{,}2)\times40=-180+720=540$ ; prix : $40\times2=80$ ; total $160+540+80=780=2\,380-1\,600$.
+**Étape 2 — le calcul à la main.** Prix moyen du budget : $1\,600/100=16$ \$ ; volume : $(110-100)\times16=160$ ; mix : $(70-110\times0{,}8)\times10+(40-110\times0{,}2)\times40=-180+720=540$ ; prix : $40\times2=80$ ; total $160+540+80=780=2\,380-1\,600$.
 
 ```python
 print("volume", (110 - 100) * 16, "| mix", (70 - 110 * 0.8) * 10 + (40 - 110 * 0.2) * 40, "| prix", 40 * (42 - 40), "| total", (110 - 100) * 16 + (70 - 110 * 0.8) * 10 + (40 - 110 * 0.2) * 40 + 40 * 2)
@@ -3763,7 +3801,7 @@ print("somme des effets = écart, pour chaque canal :", bool(np.allclose(t["volu
 somme des effets = écart, pour chaque canal : True
 ```
 
-**À vous.** Quel canal doit le plus de sa marge au volume ? À la marge unitaire ?
+**À vous.** Quel canal doit le plus de son écart de marge au volume ? À la marge unitaire ?
 
 ### Application 7.4 — Le prix et le coût derrière la marge unitaire (section 7.2)
 
@@ -3831,7 +3869,7 @@ jours["annee"] = jours["date"].dt.year
 pluie = jours[jours["pluie_mm"] > 1].groupby("annee").size()
 tab = pd.DataFrame([
     ["La pluie a freiné la Boutique", f"jours de pluie {pluie[2024]} (2024) puis {pluie[2025]} (2025)", "rejetée" if pluie[2025] < pluie[2024] else "à examiner"],
-    ["Le budget anticipait un coût d'achat trop élevé", f"supposé {cout_budget:.2f} €, réalisé {cu.loc[2025, 'u']:.2f} €", "établie" if cout_budget > cu.loc[2025, "u"] * 1.02 else "à examiner"],
+    ["Le budget anticipait un coût d'achat trop élevé", f"supposé {cout_budget:.2f} $, réalisé {cu.loc[2025, 'u']:.2f} $", "établie" if cout_budget > cu.loc[2025, "u"] * 1.02 else "à examiner"],
 ], columns=["hypothèse", "résultat", "statut"])
 print(tab.to_string(index=False))
 ```
@@ -3839,36 +3877,36 @@ print(tab.to_string(index=False))
 ```text
                                       hypothèse                                 résultat  statut
                   La pluie a freiné la Boutique jours de pluie 111 (2024) puis 92 (2025) rejetée
-Le budget anticipait un coût d'achat trop élevé         supposé 19.58 €, réalisé 19.13 € établie
+Le budget anticipait un coût d'achat trop élevé         supposé 19.58 $, réalisé 19.13 $ établie
 ```
 
 **À vous.** Ajoutez une ligne pour « la hausse de tarif de janvier » à partir du rapport des prix catalogue d'une année à l'autre.
 
 ## Exercices
 
-**Exercice 7.1 ⭐ (section 7.1).** Le budget d'un canal est de 80 000 € et le réalisé de 72 000 €. Calculez l'écart absolu, l'écart relatif, et dites s'il est favorable. Même question pour des **coûts** budgétés à 30 000 € et réalisés à 33 000 €.
+**Exercice 7.1 ⭐ (section 7.1).** Le budget d'un canal est de 80 000 \$ et le réalisé de 72 000 \$. Calculez l'écart absolu, l'écart relatif, et dites s'il est favorable. Même question pour des **coûts** budgétés à 30 000 \$ et réalisés à 33 000 \$.
 
-**Exercice 7.2 ⭐⭐ (section 7.1).** Trois lignes de budget ont pour écarts +9 000 €, −8 500 € et −400 €. Le total est de +100 €. Qu'en concluez-vous sur la lecture d'un écart total ? Quel indicateur complémentaire proposez-vous (par exemple la somme des écarts absolus) ?
+**Exercice 7.2 ⭐⭐ (section 7.1).** Trois lignes de budget ont pour écarts +9 000 \$, −8 500 \$ et −400 \$. Le total est de +100 \$. Qu'en concluez-vous sur la lecture d'un écart total ? Quel indicateur complémentaire proposez-vous (par exemple la somme des écarts absolus) ?
 
-**Exercice 7.3 ⭐⭐ (section 7.1).** Sur nos données, comptez les lignes mensuelles (216) dont l'écart relatif dépasse 15 % et l'écart absolu 1 500 €. Comparez à un seuil de 10 % et 800 € : quelle conclusion tirez-vous du choix du seuil ?
+**Exercice 7.3 ⭐⭐ (section 7.1).** Sur nos données, comptez les lignes mensuelles (216) dont l'écart relatif dépasse 15 % et l'écart absolu 1 500 \$. Comparez à un seuil de 10 % et 800 \$ : quelle conclusion tirez-vous du choix du seuil ?
 
-**Exercice 7.4 ⭐ (section 7.2).** Budget : A, 50 unités à 20 € ; B, 50 unités à 40 €. Réalisé : A, 60 unités à 20 € ; B, 40 unités à 40 €. Calculez les trois effets à la main, puis vérifiez avec `O.pvm_ca`. Que révèle le fait que le prix ne bouge pas ?
+**Exercice 7.4 ⭐ (section 7.2).** Budget : A, 50 unités à 20 \$ ; B, 50 unités à 40 \$. Réalisé : A, 60 unités à 20 \$ ; B, 40 unités à 40 \$. Calculez les trois effets à la main, puis vérifiez avec `O.pvm_ca`. Que révèle le fait que le prix ne bouge pas ?
 
-**Exercice 7.5 ⭐⭐ (section 7.2).** Même budget qu'à l'exercice 7.4, réalisé : A, 50 unités à 22 € ; B, 50 unités à 40 €. Quel est l'effet prix ? Y a-t-il un effet volume ou mix ?
+**Exercice 7.5 ⭐⭐ (section 7.2).** Même budget qu'à l'exercice 7.4, réalisé : A, 50 unités à 22 \$ ; B, 50 unités à 40 \$. Quel est l'effet prix ? Y a-t-il un effet volume ou mix ?
 
-**Exercice 7.6 ⭐⭐ (section 7.2).** Démontrez que la somme volume + mix + prix égale l'écart total pour deux produits (utilisez la formule du livre et la relation $\sum_i s_{b,i}P_{b,i}=P_b^{\text{moy}}$).
+**Exercice 7.6 ⭐⭐ (section 7.2).** Démontrez que la somme volume + mix + prix égale l'écart total, quel que soit le nombre de produits (utilisez la formule du livre et la relation $\sum_i s_{b,i}P_{b,i}=P_b^{\text{moy}}$).
 
 **Exercice 7.7 ⭐⭐⭐ (section 7.2).** Décomposez l'écart de chiffre d'affaires de la **catégorie Jardin** seule, avec les canaux comme lignes. Quel effet domine ? Qu'apprend-on en comparant à la décomposition de la catégorie Décoration ?
 
 **Exercice 7.8 ⭐⭐ (section 7.3).** Écrivez une hypothèse réfutable pour chacune des causes suivantes de l'écart de la Boutique : (a) la météo ; (b) les ruptures de stock ; (c) un transfert vers le Site. Pour chacune, indiquez le test et le résultat qui la réfuterait.
 
-**Exercice 7.9 ⭐⭐ (section 7.3).** Menez les « cinq pourquoi » sur l'écart de marge **favorable** de l'entreprise (+8,6 %), en vous appuyant sur les chiffres de la section 7.2.
+**Exercice 7.9 ⭐⭐ (section 7.3).** Menez les « cinq pourquoi » sur l'écart de marge **favorable** de l'entreprise (+8,6 %), en vous appuyant sur les chiffres des sections 7.2 et 7.3.
 
 **Exercice 7.10 ⭐⭐⭐ (section 7.3).** Un collègue affirme : « le Site a fait perdre des ventes à la Boutique parce que la publicité en ligne a augmenté ». Quels sont les risques de raisonnement dans cette phrase ? Quelles données demanderiez-vous pour la tester ?
 
 ## Corrigés
 
-**Corrigé 7.1.** Écart absolu $72\,000-80\,000=-8\,000$ €, relatif $-10\ \%$ ; **défavorable** pour un chiffre d'affaires. Coûts : $+3\,000$ € soit $+10\ \%$ ; **défavorable** aussi (des coûts supérieurs au budget) : même signe, mais le sens n'est pas le même que pour un chiffre d'affaires.
+**Corrigé 7.1.** Écart absolu $72\,000-80\,000=-8\,000$ \$, relatif $-10\ \%$ ; **défavorable** pour un chiffre d'affaires. Coûts : $+3\,000$ \$ soit $+10\ \%$ ; **défavorable** aussi (des coûts supérieurs au budget). Les deux écarts sont de signes opposés, et pourtant défavorables l'un et l'autre : le signe seul ne suffit pas, il faut savoir ce que l'on mesure.
 
 ```python
 print("CA :", 72000 - 80000, round((72000 / 80000 - 1) * 100, 1), "% | coûts :", 33000 - 30000, round((33000 / 30000 - 1) * 100, 1), "%")
@@ -3878,7 +3916,7 @@ print("CA :", 72000 - 80000, round((72000 / 80000 - 1) * 100, 1), "% | coûts :"
 CA : -8000 -10.0 % | coûts : 3000 10.0 %
 ```
 
-**Corrigé 7.2.** Le total de +100 € cache deux écarts importants qui se compensent presque. L'indicateur complémentaire : la somme des **écarts absolus** ($9\,000+8\,500+400=17\,900$ €), qui dit l'ampleur des écarts indépendamment du signe. Un écart total proche de zéro n'est pas un bon budget : c'est peut-être deux gros écarts de signes opposés.
+**Corrigé 7.2.** Le total de +100 \$ cache deux écarts importants qui se compensent presque. L'indicateur complémentaire : la somme des **écarts absolus** ($9\,000+8\,500+400=17\,900$ \$), qui dit l'ampleur des écarts indépendamment du signe. Un écart total proche de zéro ne prouve pas que le budget était bon : c'est peut-être deux gros écarts de signes opposés.
 
 ```python
 e = np.array([9000, -8500, -400])
@@ -3889,23 +3927,23 @@ print("total :", e.sum(), "| somme des écarts absolus :", np.abs(e).sum())
 total : 100 | somme des écarts absolus : 17900
 ```
 
-**Corrigé 7.3.**
+**Corrigé 7.3.** On compte les lignes qui dépassent les deux limites à la fois.
 
 ```python
 bud["e"] = bud["ca_reel"] - bud["ca_budget"]
 bud["p"] = bud["e"] / bud["ca_budget"] * 100
 for pc, eu in ((15, 1500), (10, 800)):
-    print(f"plus de {pc} % et {eu} € :", int(((bud['p'].abs() > pc) & (bud['e'].abs() > eu)).sum()), "lignes sur", len(bud))
+    print(f"plus de {pc} % et {eu} $ :", int(((bud['p'].abs() > pc) & (bud['e'].abs() > eu)).sum()), "lignes sur", len(bud))
 ```
 <!--sortie-->
 ```text
-plus de 15 % et 1500 € : 34 lignes sur 216
-plus de 10 % et 800 € : 79 lignes sur 216
+plus de 15 % et 1500 $ : 34 lignes sur 216
+plus de 10 % et 800 $ : 79 lignes sur 216
 ```
 
 Le nombre de lignes à expliquer **plus que double** quand on baisse les seuils : le seuil est un choix qui détermine la charge de travail, et il doit être écrit et justifié (et plutôt appliqué à un grain agrégé, où le bruit est moindre).
 
-**Corrigé 7.4.** Prix moyen du budget : 30 €. Volume : $(100-100)\times30=0$. Mix : $(60-50)\times20+(40-50)\times40=200-400=-200$. Prix : 0. Total $-200$ ; vérification : réalisé $1\,200+1\,600=2\,800$ contre budget $1\,000+2\,000=3\,000$, soit $-200$. Le prix ne bouge pas, donc **tout** l'écart est un effet de mix : on a vendu plus du produit bon marché.
+**Corrigé 7.4.** Prix moyen du budget : 30 \$. Volume : $(100-100)\times30=0$. Mix : $(60-50)\times20+(40-50)\times40=200-400=-200$. Prix : 0. Total $-200$ ; vérification : réalisé $1\,200+1\,600=2\,800$ contre budget $1\,000+2\,000=3\,000$, soit $-200$. Ni les prix ni le nombre total d'unités ne bougent, donc **tout** l'écart est un effet de mix : on a vendu plus du produit bon marché et moins du produit cher.
 
 ```python
 ex = pd.DataFrame({"p": ["A", "B"], "quantite_budget": [50, 50], "quantite_reel": [60, 40], "ca_budget": [1000, 2000], "ca_reel": [1200, 1600]})
@@ -3916,7 +3954,7 @@ print({k: round(v, 1) for k, v in O.pvm_ca(ex, ["p"]).items()})
 {'volume': 0.0, 'mix': -200.0, 'prix': 0.0, 'total': -200.0, 'ecart': -200.0}
 ```
 
-**Corrigé 7.5.** Seul le prix de A change ($+2$ € sur 50 unités) : effet prix $=50\times2=+100$ €. Les quantités sont inchangées : pas d'effet volume ni mix.
+**Corrigé 7.5.** Seul le prix de A change ($+2$ \$ sur 50 unités) : effet prix $=50\times2=+100$ \$. Les quantités sont inchangées : pas d'effet volume ni mix.
 
 ```python
 ex2 = pd.DataFrame({"p": ["A", "B"], "quantite_budget": [50, 50], "quantite_reel": [50, 50], "ca_budget": [1000, 2000], "ca_reel": [1100, 2000]})
@@ -3944,7 +3982,7 @@ print("identité vérifiée sur 1 000 tirages :", bool(ok))
 identité vérifiée sur 1 000 tirages : True
 ```
 
-**Corrigé 7.7.**
+**Corrigé 7.7.** On applique la fonction à chaque catégorie, canal par canal.
 
 ```python
 for c in ("Jardin", "Décoration"):
@@ -3957,11 +3995,11 @@ Jardin      {'volume': 23042, 'mix': 217, 'prix': 4211, 'total': 27469, 'ecart':
 Décoration  {'volume': -9576, 'mix': -87, 'prix': -747, 'total': -10410, 'ecart': -10410}
 ```
 
-Pour le **Jardin**, l'écart est positif et presque entièrement un effet volume ; pour la **Décoration**, il est négatif et l'effet volume est également le plus important, avec un effet de prix très faible. On en tire que l'écart de la Décoration est une affaire de **quantités** (les clients en achètent moins que prévu, surtout en Boutique), pas de prix.
+Pour le **Jardin**, l'écart est positif et c'est surtout un effet volume ; pour la **Décoration**, il est négatif et l'effet volume est également le plus important, avec un effet de prix très faible. On en tire que l'écart de la Décoration est une affaire de **quantités** (les clients en achètent moins que prévu, surtout en Boutique : −10,3 % à la section 7.1), pas de prix.
 
-**Corrigé 7.8.** (a) *Météo* : « les jours de pluie ont été plus nombreux en 2025 qu'en 2024 » ; test : comparer le nombre de jours de pluie ; réfutée si 2025 en compte moins (c'est le cas). (b) *Ruptures* : « les jours-produits en rupture sont plus fréquents en 2025 qu'en 2024 » ; test : comparer les taux ; impossible ici faute de données 2024. (c) *Transfert* : « chez les clients actifs les deux années, la part de commandes en Boutique a baissé » ; test : comparer les parts avec un intervalle ; réfutée si l'intervalle contient zéro (ce n'est pas le cas).
+**Corrigé 7.8.** (a) *Météo* : « les jours de pluie ont été plus nombreux en 2025 qu'en 2024 » ; test : comparer le nombre de jours de pluie ; réfutée si 2025 en compte moins (c'est le cas). (b) *Ruptures* : « les jours-produits en rupture sont plus fréquents en 2025 qu'en 2024 » ; test : comparer les taux ; réfutée si le taux n'a pas augmenté ; impossible ici faute de données 2024. (c) *Transfert* : « chez les clients actifs les deux années, la part de commandes en Boutique a baissé » ; test : comparer les parts avec un intervalle ; réfutée si la part n'a pas baissé (un intervalle au-dessus de zéro, ou resserré autour de zéro). Ici l'intervalle est tout entier sous zéro : l'hypothèse tient. Attention : un intervalle **large** contenant zéro n'aurait rien réfuté, il aurait laissé la question ouverte.
 
-**Corrigé 7.9.** (1) Pourquoi la marge dépasse-t-elle le budget de 8,6 % ? Parce que le volume est plus élevé et que la marge par unité est plus forte. (2) Pourquoi la marge par unité est-elle plus forte ? Pour le prix (3 783 € hors taxe) et surtout pour le coût (17 275 €). (3) Pourquoi le coût est-il plus bas ? Parce que le budget supposait +3,1 % et que le coût n'a augmenté que de 0,8 %. (4) Pourquoi cette hypothèse ? On ne sait pas : la règle de construction du budget n'est pas documentée (non démontré). (5) À documenter. Les trois premiers niveaux sont chiffrés, les deux derniers ne le sont pas.
+**Corrigé 7.9.** (1) Pourquoi la marge dépasse-t-elle le budget de 8,6 % ? Parce que le volume est plus élevé et que la marge par unité est plus forte. (2) Pourquoi la marge par unité est-elle plus forte ? Pour le prix (3 783 \$ hors taxe) et surtout pour le coût (17 275 \$). (3) Pourquoi le coût est-il plus bas que prévu ? Parce que le budget supposait +3,1 % et que le coût n'a augmenté que de 0,8 %. (4) Pourquoi cette hypothèse ? Le budget augmentait la marge de 2024 du même pourcentage que le chiffre d'affaires, ce qui revient à supposer un coût en hausse ; rien ne dit si c'était voulu (non démontré). (5) Pourquoi personne ne l'a-t-il vu ? À demander, et à documenter. Les trois premiers niveaux sont chiffrés, les deux derniers ne le sont pas.
 
 **Corrigé 7.10.** Risques : (1) **post hoc** : la publicité a augmenté *et* la Boutique a reculé, sans lien prouvé ; (2) **cause commune** possible (saison, évolution des habitudes) ; (3) l'affirmation est **causale** alors que les données sont observationnelles ; (4) un seul mécanisme est avancé. Données demandées : les **dépenses publicitaires** par mois comparées à la **part** du Site, le **comportement des mêmes clients** avant et après une campagne, et idéalement une **expérience** (campagne testée sur une région ou une période et pas sur l'autre). Le test serait : la part des commandes passées en Boutique par les clients exposés baisse-t-elle davantage que celle des non exposés ?
 
@@ -4037,11 +4075,11 @@ C                          5   8  19
 **Étape 2.** Quelle catégorie n'a **aucun** produit en classe A globale ?
 
 ```python
-print(pd.crosstab(cat_de.reindex(global_abc.index), global_abc).to_string())
+print(pd.crosstab(cat_de.reindex(global_abc.index), global_abc.rename("classe")).to_string())
 ```
 <!--sortie-->
 ```text
-col_0        A  B   C
+classe       A  B   C
 categorie            
 Bien-être    4  9   7
 Cuisine     12  4   4
@@ -4051,7 +4089,7 @@ Maison      14  5   1
 Papeterie    0  6  14
 ```
 
-**Lecture.** La Papeterie n'a **aucun** produit en classe A (14 produits C sur 20) : ses produits sont peu chers (entre 3 et 25 €). Classés à l'intérieur de la catégorie, 48 des 56 produits A globaux restent A, mais 13 produits B globaux deviennent A dans leur catégorie : c'est utile pour juger la place de chaque produit **parmi ses semblables**, par exemple pour la Papeterie.
+**Lecture.** La Papeterie n'a **aucun** produit en classe A (14 produits C sur 20) : ses produits sont peu chers (entre 3 et 22 \$). Classés à l'intérieur de la catégorie, 48 des 56 produits A globaux restent A, mais 13 produits B globaux deviennent A dans leur catégorie : c'est utile pour juger la place de chaque produit **parmi ses semblables**, par exemple pour la Papeterie.
 
 **À vous.** Quand est-il préférable de classer à l'intérieur d'une catégorie ?
 
@@ -4112,7 +4150,7 @@ print("stock de sécurité (unités) pour les cinq premiers :", ss.loc[irregulie
 stock de sécurité (unités) pour les cinq premiers : {54: 17, 52: 19, 98: 9, 55: 15, 86: 29}
 ```
 
-**Lecture.** Douze produits A ont une demande irrégulière ; le plus irrégulier, la « Guirlande compact », a un coefficient de variation de 0,88. Pour les cinq premiers, le stock de sécurité va de 9 à 29 unités, alors que leur demande mensuelle moyenne va de 10 à 36 unités.
+**Lecture.** Douze produits A ont une demande irrégulière ; le plus irrégulier, la « Guirlande compact », a un coefficient de variation de 0,88. Pour les cinq premiers, le stock de sécurité va de 9 à 29 unités, alors que leur demande mensuelle moyenne va de 10 à 36 unités. C'est une estimation haute : l'écart-type mensuel mélange le hasard et la saison (la guirlande se vend surtout en décembre), alors que la saison peut se prévoir.
 
 **À vous.** Pourquoi le stock de sécurité est-il plus élevé pour un produit irrégulier que pour un produit régulier de même volume ?
 
@@ -4158,7 +4196,7 @@ Panier moyen       0.29 favorable proche de la médiane
 
 ## Exercices
 
-**Exercice 8.1 ⭐ (section 8.1).** Cinq produits ont pour ventes 50, 30, 10, 6 et 4 €. Calculez les parts, les parts cumulées et les classes ABC (80 % et 95 %).
+**Exercice 8.1 ⭐ (section 8.1).** Cinq produits ont pour ventes 50, 30, 10, 6 et 4 \$. Calculez les parts, les parts cumulées et les classes ABC (80 % et 95 %).
 
 **Exercice 8.2 ⭐⭐ (section 8.1).** Calculez à la main le coefficient de Gini de quatre produits de ventes 1, 1, 2 et 6, avec la formule $G=\dfrac{2\sum_i i\,x_{(i)}}{n\sum_i x_i}-\dfrac{n+1}{n}$ où $x_{(i)}$ sont les valeurs triées par ordre **croissant**. Vérifiez avec `O.gini`.
 
@@ -4233,6 +4271,8 @@ print("produits A en 2023 :", len(a23), "| encore A en 2025 :", int(global_abc.r
 produits A en 2023 : 55 | encore A en 2025 : 54 ( 98.2 %)
 ```
 
+Presque tous : 54 produits sur 55, soit 98,2 %, la même proportion que dans le livre pour une seule année d'écart (2024–2025). Les classes sont donc aussi stables sur deux ans que sur un an, parce que la popularité des produits est programmée constante.
+
 **Corrigé 8.5.**
 
 ```python
@@ -4246,6 +4286,8 @@ print("produits A en marge dans la Papeterie :", int(sum(cat_de[p] == "Papeterie
 A en CA : 56 | A en marge : 54 | communs : 50
 produits A en marge dans la Papeterie : 0
 ```
+
+Cinquante produits sont communs aux deux classes A. La Papeterie n'a toujours aucun produit A en marge : son taux de marge est proche de celui des autres catégories (36,9 %), mais ses prix sont trop bas pour que la marge en dollars soit élevée.
 
 **Corrigé 8.6.**
 
@@ -4284,14 +4326,14 @@ print("écart-type robuste :", round((8.5 - 3.5) / 1.349, 2), "| écart standard
 camp = pd.read_csv(os.path.join(D, "campagnes.csv"))
 dep = camp.loc[camp["source"].isin(["payant", "reseaux"]), "depense"].sum()
 nouveaux = cli[(pd.to_datetime(cli["date_inscription"]).dt.year == 2025) & cli["canal_acquisition"].isin(["Site", "Réseaux"])]
-print("dépenses payant + réseaux :", round(dep), "€ | nouveaux clients Site ou Réseaux :", len(nouveaux), "| coût :", round(dep / len(nouveaux), 1), "€ | médiane du secteur : 18 €")
+print("dépenses payant + réseaux :", round(dep), "$ | nouveaux clients Site ou Réseaux :", len(nouveaux), "| coût :", round(dep / len(nouveaux), 1), "$ | médiane du secteur : 18 $")
 ```
 <!--sortie-->
 ```text
-dépenses payant + réseaux : 64903 € | nouveaux clients Site ou Réseaux : 337 | coût : 192.6 € | médiane du secteur : 18 €
+dépenses payant + réseaux : 64903 $ | nouveaux clients Site ou Réseaux : 337 | coût : 192.6 $ | médiane du secteur : 18 $
 ```
 
-Avec cette définition, le coût est de **193 €**, donc **plus élevé** que les 115 € de l'indicateur large : on retire les courriels (peu coûteux), mais aussi la plupart des nouveaux clients (ceux qui s'inscrivent en Boutique). Aucune de ces deux définitions ne rapproche l'indicateur de 18 € : **l'écart avec le secteur n'est pas qu'une affaire de définition**, et le fichier ne dit pas quels nouveaux clients viennent réellement de la publicité. La bonne conduite : ajuster la définition, mesurer ce qui reste, et en conclure que la donnée manque pour trancher.
+Avec cette définition, le coût est de **193 \$**, donc **plus élevé** que les 115 \$ de l'indicateur large : on retire les courriels (peu coûteux), mais aussi près de la moitié des nouveaux clients (les 297, sur 634, qui viennent de la Boutique). Aucune de ces deux définitions ne rapproche l'indicateur de 18 \$ : **l'écart avec le secteur ne semble pas être qu'une affaire de définition**, et le fichier ne dit pas quels nouveaux clients viennent réellement de la publicité. La bonne conduite : ajuster la définition, mesurer ce qui reste, et en conclure que la donnée manque pour trancher.
 
 **Corrigé 8.9.**
 
@@ -4351,11 +4393,11 @@ print(len(cr), "mois de comptes |", len(bil), "bilans |", len(cmd), "commandes |
 ```python
 ventes = O.ventes_mensuelles(cmd, lig)
 ecart = cr.set_index("mois")["ca_ht"] - ventes
-print("écart absolu maximal :", round(ecart.abs().max(), 2), "€ | écart moyen :", round(ecart.mean(), 3), "€")
+print("écart absolu maximal :", round(ecart.abs().max(), 2), "$ | écart moyen :", round(ecart.mean(), 3), "$")
 ```
 <!--sortie-->
 ```text
-écart absolu maximal : 0.49 € | écart moyen : 0.007 €
+écart absolu maximal : 0.49 $ | écart moyen : 0.007 $
 ```
 
 **Étape 2 — Mesurer l'effet d'une mauvaise TVA.** Si l'on divisait par 1,196 au lieu de 1,2, quel écart relatif obtiendrait-on ?
@@ -4382,7 +4424,7 @@ print((actif - passif).to_dict())
 {2023: 0, 2024: 1, 2025: 0}
 ```
 
-**À vous.** (1) Quel est le mois où l'écart absolu est maximal, et pourquoi n'est-il pas nul ? (2) Faites-vous confiance à un compte de résultat dont le chiffre d'affaires s'écarte de 0,35 % de la base ? Que feriez-vous ? (3) Un écart d'actif moins passif de 1 € est-il une erreur ?
+**À vous.** (1) Quel est le mois où l'écart absolu est maximal, et pourquoi n'est-il pas nul ? (2) Faites-vous confiance à un compte de résultat dont le chiffre d'affaires s'écarte de 0,35 % de la base ? Que feriez-vous ? (3) Un écart d'actif moins passif de 1 \$ est-il une erreur ?
 
 ### Application 9.2 — Calculer les ratios à partir des comptes (section 9.2 du livre)
 
@@ -4440,7 +4482,7 @@ produit              0.073  0.071  0.138
 ROE                  0.073  0.071  0.138
 ```
 
-**À vous.** (1) Entre 2024 et 2025, lequel des trois facteurs explique la hausse de la rentabilité des capitaux propres ? (2) Calculez la liquidité générale en supposant que 30 000 € de l'emprunt sont exigibles à moins d'un an au lieu de 15 000 € : conclut-on autrement ? (3) Pourquoi le délai clients de 10,6 jours est-il identique les trois années, et que dirait-on s'il augmentait ?
+**À vous.** (1) Entre 2024 et 2025, lequel des trois facteurs explique la hausse de la rentabilité des capitaux propres ? (2) Calculez la liquidité générale en supposant que 30 000 \$ de l'emprunt sont exigibles à moins d'un an au lieu de 15 000 \$ : conclut-on autrement ? (3) Pourquoi le délai clients de 10,6 jours est-il identique les trois années, et que dirait-on s'il augmentait ?
 
 ### Application 9.3 — Séparer coûts fixes et coûts variables (section 9.3 du livre)
 
@@ -4474,24 +4516,24 @@ b_pers = sm.OLS(cr["frais_personnel"], X).fit().params["ca_ht"]
 cv = (x["achats"] - x["variation_stock"]) + x["livraison"] + x["frais_bancaires"] + b_pers * x["ca_ht"]
 cf = x["charges_totales"] - x["livraison"] - x["frais_bancaires"] - b_pers * x["ca_ht"]
 pm = O.point_mort(x["ca_ht"], cv, cf)
-print("taux de MCV :", round(pm["taux_mcv"] * 100, 1), "% | seuil :", round(pm["seuil"]), "€ | marge de sécurité :", round(pm["marge_securite"] * 100, 1), "% | levier :", round(pm["levier"], 1))
+print("taux de MCV :", round(pm["taux_mcv"] * 100, 1), "% | seuil :", round(pm["seuil"]), "$ | marge de sécurité :", round(pm["marge_securite"] * 100, 1), "% | levier :", round(pm["levier"], 1))
 ```
 <!--sortie-->
 ```text
-taux de MCV : 28.5 % | seuil : 963968 € | marge de sécurité : 12.7 % | levier : 7.9
+taux de MCV : 28.5 % | seuil : 963968 $ | marge de sécurité : 12.7 % | levier : 7.9
 ```
 
-**Étape 3 — Traiter le marketing comme variable** (pente de 0,043 € par euro de chiffre d'affaires) et recalculer le seuil.
+**Étape 3 — Traiter le marketing comme variable** (pente de 0,043 \$ par dollar de chiffre d'affaires) et recalculer le seuil.
 
 ```python
 b_mkt = sm.OLS(cr["marketing"], X).fit().params["ca_ht"]
 cv2, cf2 = cv + b_mkt * x["ca_ht"], cf - b_mkt * x["ca_ht"]
 pm2 = O.point_mort(x["ca_ht"], cv2, cf2)
-print("seuil si le marketing est variable :", round(pm2["seuil"]), "€ | marge de sécurité :", round(pm2["marge_securite"] * 100, 1), "%")
+print("seuil si le marketing est variable :", round(pm2["seuil"]), "$ | marge de sécurité :", round(pm2["marge_securite"] * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
-seuil si le marketing est variable : 939403 € | marge de sécurité : 14.9 %
+seuil si le marketing est variable : 939403 $ | marge de sécurité : 14.9 %
 ```
 
 **À vous.** (1) De combien le seuil change-t-il entre les deux traitements du marketing, et lequel est le plus prudent pour un budget ? (2) Calculez le seuil en nombre de commandes avec le panier moyen hors taxes de 2025. (3) Pourquoi la pente des loyers n'est-elle pas exactement nulle ?
@@ -4535,11 +4577,11 @@ Site            109595            -8242                   -9052               -8
 
 ```python
 somme = g["resultat_cle_ca"].sum()
-print("somme des résultats par canal :", round(somme), "€ | résultat d'exploitation :", round(ann.loc[2025, 'resultat_exploitation']), "€ | variation de stock :", round(ann.loc[2025, 'variation_stock']), "€ | reste :", round(somme + ann.loc[2025, 'variation_stock'] - ann.loc[2025, 'resultat_exploitation']), "€")
+print("somme des résultats par canal :", round(somme), "$ | résultat d'exploitation :", round(ann.loc[2025, 'resultat_exploitation']), "$ | variation de stock :", round(ann.loc[2025, 'variation_stock']), "$ | reste :", round(somme + ann.loc[2025, 'variation_stock'] - ann.loc[2025, 'resultat_exploitation']), "$")
 ```
 <!--sortie-->
 ```text
-somme des résultats par canal : 41769 € | résultat d'exploitation : 39879 € | variation de stock : -1888 € | reste : 2 €
+somme des résultats par canal : 41769 $ | résultat d'exploitation : 39879 $ | variation de stock : -1888 $ | reste : 2 $
 ```
 
 **À vous.** (1) La conclusion « le Site perd de l'argent » dépend-elle de la clé ? (2) Si l'on pouvait supprimer 30 % des coûts communs imputés à Réseaux en arrêtant ce canal, faut-il l'arrêter ? (3) Réaffectez le marketing de façon différente (tout au Site) et observez la contribution de Réseaux.
@@ -4555,11 +4597,11 @@ ca = x["ca_ht"]
 liees_ca = x["frais_bancaires"] + b_pers * ca            # coûts proportionnels au chiffre d'affaires
 prix = 0.01 * (ca - liees_ca)
 volume = 0.01 * (ca - cv)
-print("+1 % de prix :", round(prix), "€ | +1 % de volume :", round(volume), "€ | rapport :", round(prix / volume, 2))
+print("+1 % de prix :", round(prix), "$ | +1 % de volume :", round(volume), "$ | rapport :", round(prix / volume, 2))
 ```
 <!--sortie-->
 ```text
-+1 % de prix : 10328 € | +1 % de volume : 3145 € | rapport : 3.28
++1 % de prix : 10328 $ | +1 % de volume : 3145 $ | rapport : 3.28
 ```
 
 **Étape 2 — Hausse de prix de 3 % : quelle perte de volume la compense ?** Après la hausse de prix de $p$, le chiffre d'affaires est multiplié par $(1+p)$ et le coût des marchandises ne change pas ; une baisse de volume de $q$ retire $q$ de toutes les ventes et de tous les coûts variables.
@@ -4572,11 +4614,11 @@ def resultat(p, q):
     cv_ = ((x["achats"] - x["variation_stock"]) + x["livraison"]) * (1 - q) + (x["frais_bancaires"] + b_pers * ca) * (1 + p) * (1 - q)
     return ca_ - cv_ - cf
 q_zero = next(q for q in np.arange(0, 0.2, 0.0005) if resultat(p, q) <= resultat(0, 0))
-print("gain d'une hausse de 3 % de prix à volume constant :", round(gain), "€ | baisse de volume qui l'annule :", round(q_zero * 100, 1), "%")
+print("gain d'une hausse de 3 % de prix à volume constant :", round(gain), "$ | baisse de volume qui l'annule :", round(q_zero * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
-gain d'une hausse de 3 % de prix à volume constant : 30985 € | baisse de volume qui l'annule : 9.0 %
+gain d'une hausse de 3 % de prix à volume constant : 30985 $ | baisse de volume qui l'annule : 9.0 %
 ```
 
 **À vous.** (1) Que devient ce seuil si la hausse de prix est de 1 % ? (2) Commentez : « une baisse de 5 % du volume après une hausse de prix de 3 % est-elle acceptable ? » (3) Pourquoi cette analyse est-elle en réalité un premier pas vers l'analyse de sensibilité du chapitre 13 ?
@@ -4585,19 +4627,19 @@ gain d'une hausse de 3 % de prix à volume constant : 30985 € | baisse de volu
 
 ### Exercice 9.1 ⭐ — Une cascade à la main (section 9.1 du livre)
 
-Un commerce a un chiffre d'affaires hors taxes de 240 000 €, des achats de marchandises de 150 000 € et une variation de stock de −5 000 € (le stock a baissé). Ses charges d'exploitation totalisent 70 000 €. Calculez la marge brute, son taux et le résultat d'exploitation.
+Un commerce a un chiffre d'affaires hors taxes de 240 000 \$, des achats de marchandises de 150 000 \$ et une variation de stock de −5 000 \$ (le stock a baissé). Ses charges d'exploitation totalisent 70 000 \$. Calculez la marge brute, son taux et le résultat d'exploitation.
 
 ### Exercice 9.2 ⭐ — Marge ou marque ? (section 9.1 du livre)
 
-Un article acheté 60 € hors taxes est vendu 120 € toutes taxes comprises (TVA de 20 %). Calculez son prix de vente hors taxes, sa marge, son taux de marge (sur le coût d'achat) et son taux de marque (sur le prix de vente).
+Un article acheté 60 \$ hors taxes est vendu 120 \$ toutes taxes comprises (TVA de 20 %). Calculez son prix de vente hors taxes, sa marge, son taux de marge (sur le coût d'achat) et son taux de marque (sur le prix de vente).
 
 ### Exercice 9.3 ⭐⭐ — Un bilan à équilibrer (section 9.1 du livre)
 
-Un bilan compte : immobilisations nettes 80 000 €, stock 120 000 €, créances clients 30 000 €, capitaux propres 150 000 €, emprunt 50 000 €, dettes fournisseurs 60 000 €, autres dettes 40 000 €. Quelle est la trésorerie qui équilibre le bilan ? Quel est le total du bilan ?
+Un bilan compte : immobilisations nettes 80 000 \$, stock 120 000 \$, créances clients 30 000 \$, capitaux propres 150 000 \$, emprunt 50 000 \$, dettes fournisseurs 60 000 \$, autres dettes 40 000 \$. Quelle est la trésorerie qui équilibre le bilan ? Quel est le total du bilan ?
 
 ### Exercice 9.4 ⭐ — Rotation et délais à la main (section 9.2 du livre)
 
-Un commerce a un stock de fin d'année de 80 000 €, des achats annuels de 400 000 €, des créances clients de 20 000 € pour un chiffre d'affaires de 480 000 €, et des dettes fournisseurs de 50 000 €. Calculez la rotation du stock, les jours de stock, le délai clients et le délai fournisseurs.
+Un commerce a un stock de fin d'année de 80 000 \$, des achats annuels de 400 000 \$, des créances clients de 20 000 \$ pour un chiffre d'affaires de 480 000 \$, et des dettes fournisseurs de 50 000 \$. Calculez la rotation du stock, les jours de stock, le délai clients et le délai fournisseurs.
 
 ### Exercice 9.5 ⭐⭐ — La croissance consomme de la trésorerie (section 9.2 du livre)
 
@@ -4605,11 +4647,11 @@ Avec les comptes de 2025, supposez que le chiffre d'affaires augmente de 10 % en
 
 ### Exercice 9.6 ⭐⭐ — Décomposer la rentabilité (section 9.2 du livre)
 
-Un commerce a un chiffre d'affaires de 800 000 €, un résultat net de 24 000 €, un total d'actif de 400 000 € et des capitaux propres de 160 000 €. Calculez sa marge nette, la rotation de son actif, son levier financier et sa rentabilité des capitaux propres ; vérifiez que le produit des trois premiers donne la dernière.
+Un commerce a un chiffre d'affaires de 800 000 \$, un résultat net de 24 000 \$, un total d'actif de 400 000 \$ et des capitaux propres de 160 000 \$. Calculez sa marge nette, la rotation de son actif, son levier financier et sa rentabilité des capitaux propres ; vérifiez que le produit des trois premiers donne la dernière.
 
 ### Exercice 9.7 ⭐ — Un point mort à la main (section 9.3 du livre)
 
-Un commerce a des coûts fixes de 60 000 € par an et un taux de marge sur coûts variables de 30 %. Calculez son seuil de rentabilité. S'il réalise 250 000 € de chiffre d'affaires, quels sont son résultat, sa marge de sécurité et son levier opérationnel ?
+Un commerce a des coûts fixes de 60 000 \$ par an et un taux de marge sur coûts variables de 30 %. Calculez son seuil de rentabilité. S'il réalise 250 000 \$ de chiffre d'affaires, quels sont son résultat, sa marge de sécurité et son levier opérationnel ?
 
 ### Exercice 9.8 ⭐⭐⭐ — Le coût d'une livraison (section 9.3 du livre)
 
@@ -4623,15 +4665,15 @@ Pour le canal Réseaux en 2025, dites ce qui change dans le résultat de l'entre
 
 ### Corrigé 9.1
 
-Marge brute $=240\,000-150\,000+(-5\,000)=85\,000$ € (un stock qui baisse veut dire que l'on a vendu des articles achetés avant : leur coût s'ajoute au coût des achats de l'année). Taux de marge brute $=85\,000/240\,000=35{,}4\ \%$. Résultat d'exploitation $=85\,000-70\,000=15\,000$ €, soit un taux de marge d'exploitation de $6{,}25\ \%$.
+Marge brute $=240\,000-150\,000+(-5\,000)=85\,000$ \$ (un stock qui baisse veut dire que l'on a vendu des articles achetés avant : leur coût s'ajoute au coût des achats de l'année). Taux de marge brute $=85\,000/240\,000=35{,}4\ \%$. Résultat d'exploitation $=85\,000-70\,000=15\,000$ \$, soit un taux de marge d'exploitation de $6{,}25\ \%$.
 
 ### Corrigé 9.2
 
-Prix de vente hors taxes $=120/1{,}2=100$ €. Marge $=100-60=40$ €. Taux de marge (sur le coût) $=40/60=66{,}7\ \%$ ; taux de marque (sur le prix de vente) $=40/100=40\ \%$. Les deux disent la même chose avec des dénominateurs différents : on précise toujours lequel.
+Prix de vente hors taxes $=120/1{,}2=100$ \$. Marge $=100-60=40$ \$. Taux de marge (sur le coût) $=40/60=66{,}7\ \%$ ; taux de marque (sur le prix de vente) $=40/100=40\ \%$. Les deux disent la même chose avec des dénominateurs différents : on précise toujours lequel.
 
 ### Corrigé 9.3
 
-L'actif hors trésorerie vaut $80\,000+120\,000+30\,000=230\,000$ €, le passif $150\,000+50\,000+60\,000+40\,000=300\,000$ €. La trésorerie qui équilibre est donc $300\,000-230\,000=70\,000$ €, et le total du bilan est de $300\,000$ €.
+L'actif hors trésorerie vaut $80\,000+120\,000+30\,000=230\,000$ \$, le passif $150\,000+50\,000+60\,000+40\,000=300\,000$ \$. La trésorerie qui équilibre est donc $300\,000-230\,000=70\,000$ \$, et le total du bilan est de $300\,000$ \$.
 
 ### Corrigé 9.4
 
@@ -4639,7 +4681,7 @@ Rotation $=400\,000/80\,000=5$ ; jours de stock $=365/5=73$ ; délai clients $=2
 
 ### Corrigé 9.5
 
-Le BFR de 2025 vaut 114 186 € ; si ses trois composantes augmentent de 10 %, il augmente de 10 %, soit 11 419 €, ce qui représente 40,9 % du résultat net approché de 27 915 €. **La croissance coûte du financement** : même une entreprise rentable doit trouver de l'argent pour financer le stock supplémentaire.
+Le BFR de 2025 vaut 114 186 \$ ; si ses trois composantes augmentent de 10 %, il augmente de 10 %, soit 11 419 \$, ce qui représente 40,9 % du résultat net approché de 27 915 \$. **La croissance coûte du financement** : même une entreprise rentable doit trouver de l'argent pour financer le stock supplémentaire.
 
 ```python
 bfr25 = bi.loc[2025, "stock"] + bi.loc[2025, "creances_clients"] - bi.loc[2025, "dettes_fournisseurs"]
@@ -4652,11 +4694,11 @@ print(round(bfr25), round(0.10 * bfr25), round(0.10 * bfr25 / (0.7 * ann.loc[202
 
 ### Corrigé 9.6
 
-Marge nette $=24\,000/800\,000=3{,}0\ \%$ ; rotation de l'actif $=800\,000/400\,000=2{,}0$ ; levier financier $=400\,000/160\,000=2{,}5$ ; rentabilité des capitaux propres $=24\,000/160\,000=15\ \%$. Produit : $0{,}03\times2{,}0\times2{,}5=0{,}15$. On lit que la rentabilité vient de trois sources distinctes : ce que l'on gagne par euro vendu, la vitesse à laquelle l'actif produit des ventes, et la part de dette dans le financement.
+Marge nette $=24\,000/800\,000=3{,}0\ \%$ ; rotation de l'actif $=800\,000/400\,000=2{,}0$ ; levier financier $=400\,000/160\,000=2{,}5$ ; rentabilité des capitaux propres $=24\,000/160\,000=15\ \%$. Produit : $0{,}03\times2{,}0\times2{,}5=0{,}15$. On lit que la rentabilité vient de trois sources distinctes : ce que l'on gagne par dollar vendu, la vitesse à laquelle l'actif produit des ventes, et la part de dette dans le financement.
 
 ### Corrigé 9.7
 
-Seuil $=60\,000/0{,}30=200\,000$ €. Pour 250 000 € de chiffre d'affaires, la marge sur coûts variables est de $0{,}30\times250\,000=75\,000$ €, donc un résultat de $75\,000-60\,000=15\,000$ €. Marge de sécurité $=(250\,000-200\,000)/250\,000=20\ \%$. Levier opérationnel $=75\,000/15\,000=5$ : +1 % de chiffre d'affaires donne +5 % de résultat.
+Seuil $=60\,000/0{,}30=200\,000$ \$. Pour 250 000 \$ de chiffre d'affaires, la marge sur coûts variables est de $0{,}30\times250\,000=75\,000$ \$, donc un résultat de $75\,000-60\,000=15\,000$ \$. Marge de sécurité $=(250\,000-200\,000)/250\,000=20\ \%$. Levier opérationnel $=75\,000/15\,000=5$ : +1 % de chiffre d'affaires donne +5 % de résultat.
 
 ### Corrigé 9.8
 
@@ -4667,18 +4709,18 @@ liv = cmd[cmd["canal"] != "Boutique"].assign(mois=lambda d: d["date_commande"].s
 d = cr.set_index("mois").join(liv)
 m_cmd = sm.OLS(d["livraison"], sm.add_constant(d["cmd_livrees"])).fit()
 m_ca = sm.OLS(d["livraison"], sm.add_constant(d["ca_ht"])).fit()
-print("coût par commande livrée :", round(m_cmd.params["cmd_livrees"], 2), "€ | R2 :", round(m_cmd.rsquared, 3), "| R2 sur le CA :", round(m_ca.rsquared, 3))
+print("coût par commande livrée :", round(m_cmd.params["cmd_livrees"], 2), "$ | R2 :", round(m_cmd.rsquared, 3), "| R2 sur le CA :", round(m_ca.rsquared, 3))
 ```
 <!--sortie-->
 ```text
-coût par commande livrée : 4.2 € | R2 : 1.0 | R2 sur le CA : 0.929
+coût par commande livrée : 4.2 $ | R2 : 1.0 | R2 sur le CA : 0.929
 ```
 
-Le coût par commande livrée est de 4,20 € avec un $R^2$ de 1,00 (la vérité programmée est de 4,20 € par commande livrée), contre un $R^2$ de 0,93 pour la régression sur le chiffre d'affaires. La livraison suit le **nombre de commandes livrées**, pas le chiffre d'affaires : c'est un coût variable **par commande**, qui pèse plus lourd sur les petits paniers. C'est un bon exemple de ce qu'un *inducteur de coût* mal choisi (le CA) donne une explication moins fidèle que le bon (les commandes livrées).
+Le coût par commande livrée est de 4,20 \$ avec un $R^2$ de 1,00 (la vérité programmée est de 4,20 \$ par commande livrée), contre un $R^2$ de 0,93 pour la régression sur le chiffre d'affaires. La livraison suit le **nombre de commandes livrées**, pas le chiffre d'affaires : c'est un coût variable **par commande**, qui pèse plus lourd sur les petits paniers. C'est un bon exemple de ce qu'un *inducteur de coût* mal choisi (le CA) donne une explication moins fidèle que le bon (les commandes livrées).
 
 ### Corrigé 9.9
 
-La contribution de Réseaux est de 15 683 € ; la part de coûts communs qui lui est imputée (clé « chiffre d'affaires ») est de 27 866 €. Si l'on arrête le canal : (a) aucun coût commun économisé : le résultat de l'entreprise baisse de 15 683 € ; (b) 30 % économisés (8 360 €) : il baisse de $15\,683-8\,360=7\,323$ € ; (c) 60 % économisés (16 719 €) : il augmente de $16\,719-15\,683=1\,036$ €. L'arrêt devient favorable à partir d'une économie de $15\,683/27\,866=56{,}3\ \%$ des coûts communs imputés : c'est la question à poser aux équipes (« quels coûts disparaissent réellement ? »), pas à la clé de répartition.
+La contribution de Réseaux est de 15 683 \$ ; la part de coûts communs qui lui est imputée (clé « chiffre d'affaires ») est de 27 866 \$. Si l'on arrête le canal : (a) aucun coût commun économisé : le résultat de l'entreprise baisse de 15 683 \$ ; (b) 30 % économisés (8 360 \$) : il baisse de $15\,683-8\,360=7\,323$ \$ ; (c) 60 % économisés (16 719 \$) : il augmente de $16\,719-15\,683=1\,036$ \$. L'arrêt devient favorable à partir d'une économie de $15\,683/27\,866=56{,}3\ \%$ des coûts communs imputés : c'est la question à poser aux équipes (« quels coûts disparaissent réellement ? »), pas à la clé de répartition.
 
 ```python
 g, tot = O.rentabilite_canal(cmd, lig, prod, cr, camp)
@@ -4692,15 +4734,15 @@ print(round(contrib), round(commun), {p: round(p * commun - contrib) for p in (0
 
 ## Pistes des applications
 
-**Application 9.1.** (1) Le mois d'écart maximal est octobre 2024, avec 0,49 € : les comptes sont arrondis à l'euro, et les ventes de la base sont divisées par 1,2 sans arrondi. (2) Avec une TVA de 19,6 % au lieu de 20 %, l'écart relatif moyen est de 0,33 % : c'est un écart **systématique**, de même signe tous les mois, qui révèle un mauvais taux. Un écart de cet ordre se cherche (taux de TVA, ventes à taux réduit, canal oublié) avant d'analyser. (3) Un euro d'écart d'équilibre vient d'arrondis ; il n'y a pas d'erreur.
+**Application 9.1.** (1) Le mois d'écart maximal est octobre 2024, avec 0,49 \$ : les comptes sont arrondis au dollar, et les ventes de la base sont divisées par 1,2 sans arrondi. (2) Avec une TVA de 19,6 % au lieu de 20 %, l'écart relatif moyen est de 0,33 % : c'est un écart **systématique**, de même signe tous les mois, qui révèle un mauvais taux. Un écart de cet ordre se cherche (taux de TVA, ventes à taux réduit, canal oublié) avant d'analyser. (3) Un dollar d'écart d'équilibre vient d'arrondis ; il n'y a pas d'erreur.
 
-**Application 9.2.** (1) Entre 2024 et 2025, la marge nette double (de 1,2 % à 2,5 %), la rotation de l'actif progresse (de 2,59 à 2,70) et le levier baisse (de 2,20 à 2,02) : la hausse de la rentabilité vient de la **marge**, malgré moins d'endettement. (2) Avec 30 000 € d'emprunt exigible à moins d'un an, la liquidité générale tombe de 2,04 à 1,87 : elle reste supérieure à 1, la conclusion est la même. (3) Le délai clients est constant parce que les créances ont été fabriquées proportionnelles aux ventes ; s'il augmentait, les clients paieraient plus tard et le besoin en fonds de roulement croîtrait.
+**Application 9.2.** (1) Entre 2024 et 2025, la marge nette double (de 1,2 % à 2,5 %), la rotation de l'actif progresse (de 2,59 à 2,70) et le levier baisse (de 2,20 à 2,02) : la hausse de la rentabilité vient de la **marge**, malgré moins d'endettement. (2) Avec 30 000 \$ d'emprunt exigible à moins d'un an, la liquidité générale tombe de 2,04 à 1,87 : elle reste supérieure à 1, la conclusion est la même. (3) Le délai clients est constant parce que les créances ont été fabriquées proportionnelles aux ventes ; s'il augmentait, les clients paieraient plus tard et le besoin en fonds de roulement croîtrait.
 
-**Application 9.3.** (1) Le seuil passe de 963 968 € à 939 403 € (−2,5 %) quand le marketing est traité comme variable ; traiter le marketing comme fixe est plus **prudent** pour un budget (seuil plus haut, marge de sécurité de 12,7 % au lieu de 14,9 %). (2) 963 968 / 85,27 ≈ 11 304 commandes. (3) Les loyers ont augmenté par paliers en 2025, en même temps que les ventes : la pente (0,002 €) est un artefact, avec un $R^2$ de 0,06.
+**Application 9.3.** (1) Le seuil passe de 963 968 \$ à 939 403 \$ (−2,5 %) quand le marketing est traité comme variable ; traiter le marketing comme fixe est plus **prudent** pour un budget (seuil plus haut, marge de sécurité de 12,7 % au lieu de 14,9 %). (2) 963 968 / 85,27 ≈ 11 304 commandes. (3) Les loyers ont augmenté en une fois, en janvier 2025 (de 5 100 \$ à 5 400 \$ par mois), l'année où les ventes ont progressé : la pente (0,002 \$) est un artefact, avec un $R^2$ de 0,06.
 
-**Application 9.4.** (1) Non : le Site est en perte avec les trois clés (−8 242 €, −9 052 € et −8 014 €). (2) Il faut que l'économie dépasse 56,3 % des coûts communs imputés (exercice 9.9) : 30 % ne suffisent pas. (3) Si tout le marketing est affecté au Site, la contribution du Site tombe à 87 066 € et celle de Réseaux monte à 38 212 € : la contribution **dépend de l'affectation directe**, qu'il faut donc justifier.
+**Application 9.4.** (1) Non : le Site est en perte avec les trois clés (−8 242 \$, −9 052 \$ et −8 014 \$). (2) Il faut que l'économie dépasse 56,3 % des coûts communs imputés (exercice 9.9) : 30 % ne suffisent pas. (3) Si tout le marketing est affecté au Site, la contribution du Site tombe à 87 066 \$ et celle de Réseaux monte à 38 212 \$ : la contribution **dépend de l'affectation directe**, qu'il faut donc justifier.
 
-**Application 9.5.** (1) Pour une hausse de prix de 1 %, la baisse de volume qui annule le gain est de 3,2 % ; pour 3 %, de 9,0 % (une perte de volume égale à trois fois la hausse de prix, environ). (2) Après +3 % de prix et −5 % de volume, le résultat est **encore supérieur de 13 712 €** à celui de départ : la hausse est favorable tant que le volume ne baisse pas de plus de 9 %. (3) Parce qu'on y fait varier **deux paramètres incertains** (prix, volume) et qu'on cherche le seuil de bascule : c'est exactement un calcul de sensibilité.
+**Application 9.5.** (1) Pour une hausse de prix de 1 %, la baisse de volume qui annule le gain est de 3,2 % ; pour 3 %, de 9,0 % (une perte de volume égale à trois fois la hausse de prix, environ). (2) Après +3 % de prix et −5 % de volume, le résultat est **encore supérieur de 13 712 \$** à celui de départ : la hausse est favorable tant que le volume ne baisse pas de plus de 9 %. (3) Parce qu'on y fait varier **deux paramètres incertains** (prix, volume) et qu'on cherche le seuil de bascule : c'est exactement un calcul de sensibilité.
 
 
 ---
@@ -4828,14 +4870,14 @@ cli = pd.read_csv(os.path.join(O.D, "clients.csv"), parse_dates=["date_inscripti
 nv = cli[(cli["date_inscription"] >= "2023-01-01") & (cli["date_inscription"] < "2023-10-01")]
 mm = m.merge(nv[["id_client", "date_inscription"]], on="id_client")
 mm = mm[mm["date_commande"] < mm["date_inscription"] + pd.Timedelta(days=730)]
-print(len(nv), "clients | marge sur 24 mois par client :", round(mm["marge"].sum() / len(nv), 1), "€ | commandes par client :", round(len(mm) / len(nv), 2))
+print(len(nv), "clients | marge sur 24 mois par client :", round(mm["marge"].sum() / len(nv), 1), "$ | commandes par client :", round(len(mm) / len(nv), 2))
 ```
 <!--sortie-->
 ```text
-515 clients | marge sur 24 mois par client : 149.1 € | commandes par client : 4.9
+515 clients | marge sur 24 mois par client : 149.1 $ | commandes par client : 4.9
 ```
 
-**Lecture.** Un client inscrit en 2023 a rapporté en moyenne **149,1 € de marge** en 730 jours, avec 4,9 commandes. Le CAC de l'e-mail (196 €) est du même ordre ; celui de la publicité payante (1 324 €) et des réseaux (980 €) est **six à neuf fois** la valeur du client. Mais seules 345 commandes sont des premières commandes : le CAC attribue toute la dépense aux nouveaux clients, ce qui le surestime. Le vrai coût se situe entre le coût par commande (79 €) et le CAC ; **seul un test** peut le dire.
+**Lecture.** Un client inscrit en 2023 a rapporté en moyenne **149,1 \$ de marge** en 730 jours, avec 4,9 commandes. Le CAC de l'e-mail (196 \$) est un tiers plus élevé ; celui de la publicité payante (1 324 \$) et des réseaux (980 \$) est **six à neuf fois** la valeur du client. Mais seules 345 commandes sont des premières commandes : le CAC impute toute la dépense aux nouveaux clients, ce qui le gonfle. Ni lui ni le coût par commande (79 \$) ne dit ce que la publicité a **provoqué** : **seul un test** peut le dire.
 
 **À vous.** Recalculez le ROI de la publicité payante **mois par mois**. Dans quels mois est-il le moins mauvais ? Ce résultat vient-il de la dépense, de la saison ou du hasard ?
 
@@ -4879,7 +4921,7 @@ achats incrémentaux estimés : 174 | intervalle : 10 à 338
 
 **Lecture.** L'écart de 0,36 point a un intervalle de **0,02 à 0,70 point** (de 10 à 338 achats incrémentaux) : il exclut à peine zéro, et il est **très large**. Le dernier clic en attribuait 683. Même la borne haute de l'intervalle (338 achats) reste très en dessous.
 
-**À vous.** Quelle taille de groupe témoin faudrait-il pour réduire de moitié l'intervalle ? (L'erreur type diminue en $1/\sqrt n$ : pour la diviser par deux, il faut quatre fois plus de personnes.)
+**À vous.** Quelle taille de groupe témoin faudrait-il pour réduire de moitié l'intervalle ? (L'erreur type diminue en $1/\sqrt n$ : pour la diviser par deux, il faut quatre fois plus de personnes **dans chaque groupe** ; agrandir le seul groupe témoin ne suffit guère.)
 
 ### Application 10.5 — Réconcilier un outil d'analyse web (section 10.3)
 
@@ -4918,7 +4960,7 @@ reseaux       1.28        0.74                 0.93
 payant        1.04        0.65                 0.82
 ```
 
-**Lecture.** Le redressement global donne un ROAS de la publicité payante de **0,82** pour une vérité de **1,04**, et de **0,93** pour les réseaux contre **1,28** : on **réduit** l'erreur mais l'écart reste de 20 à 27 %, parce que la couverture n'est pas la même partout (environ 62 % pour le payant, 58 % pour les réseaux et 95 % pour l'e-mail dans cette vue fabriquée) ; l'e-mail, lui, est **surestimé** (9,01 contre 7,51). Pour corriger source par source, il faudrait connaître la couverture de chacune : on ne l'a que si l'on peut comparer à une référence indépendante.
+**Lecture.** Le redressement global donne un ROAS de la publicité payante de **0,82** pour une vérité de **1,04**, et de **0,93** pour les réseaux contre **1,28** : on **réduit** l'erreur mais l'écart reste de 21 à 27 %, parce que la couverture n'est pas la même partout (environ 62 % pour le payant, 58 % pour les réseaux et 95 % pour l'e-mail dans cette vue fabriquée) ; l'e-mail, lui, est **surestimé** (9,01 contre 7,51). Pour corriger source par source, il faudrait connaître la couverture de chacune : on ne l'a que si l'on peut comparer à une référence indépendante.
 
 **À vous.** Quel serait le ROAS « corrigé » si l'on connaissait la couverture par source ? Que valent alors les trois ROAS ?
 
@@ -4942,7 +4984,7 @@ Le site a 100 000 sessions et 5 000 commandes. On ajoute 10 000 sessions d'une s
 
 ### Exercice 10.5 ⭐ — ROAS et ROI (section 10.2.2)
 
-On dépense 2 000 € et l'on attribue 5 000 € de chiffre d'affaires hors taxe, avec une marge brute de 38 % du chiffre d'affaires hors taxe. Calculez le ROAS, la marge dégagée, le ROI et dites si le canal est rentable.
+On dépense 2 000 \$ et l'on attribue 5 000 \$ de chiffre d'affaires hors taxe, avec une marge brute de 38 % du chiffre d'affaires hors taxe. Calculez le ROAS, la marge dégagée, le ROI et dites si le canal est rentable.
 
 ### Exercice 10.6 ⭐⭐ — Le seuil de rentabilité du ROAS (section 10.2.2)
 
@@ -4950,7 +4992,7 @@ Calculez le ROAS minimal (hors taxe) pour couvrir une dépense publicitaire quan
 
 ### Exercice 10.7 ⭐⭐ — CAC et durée de retour (section 10.2.3)
 
-On dépense 4 000 € pour acquérir 25 nouveaux clients. Un client génère 20 € de marge brute à sa première commande et 50 € de plus en moyenne sur les deux années suivantes. Calculez le CAC, le ratio valeur du client sur CAC, et dites si l'acquisition est rentable avec ou sans les commandes suivantes.
+On dépense 4 000 \$ pour acquérir 25 nouveaux clients. Un client génère 20 \$ de marge brute à sa première commande et 50 \$ de plus en moyenne sur les deux années suivantes. Calculez le CAC, le ratio valeur du client sur CAC, et dites si l'acquisition est rentable avec ou sans les commandes suivantes.
 
 ### Exercice 10.8 ⭐⭐⭐ — Attribution à la main (section 10.2.5)
 
@@ -4958,11 +5000,11 @@ Trois parcours d'achat : (réseaux, organique, direct), (payant, email), (direct
 
 ### Exercice 10.9 ⭐⭐ — La couverture d'un outil (section 10.3.4)
 
-Un outil voit 4 821 commandes quand la base en compte 6 078 pour le site. Calculez la couverture. Si l'outil annonce 90 000 € de chiffre d'affaires, quelle estimation donneriez-vous du chiffre d'affaires réel, et quelle hypothèse faites-vous ?
+Un outil voit 4 821 commandes quand la base en compte 6 078 pour le site. Calculez la couverture. Si l'outil annonce 90 000 \$ de chiffre d'affaires, quelle estimation donneriez-vous du chiffre d'affaires réel, et quelle hypothèse faites-vous ?
 
 ### Exercice 10.10 ⭐⭐⭐ — Des événements en double (section 10.3.5)
 
-Un outil reçoit 6 262 événements « achat » pour 6 078 commandes distinctes, d'un montant moyen de 100 € (non transmis dans l'événement). De combien le chiffre d'affaires de l'outil est-il gonflé ? Comment le corriger, et que se passe-t-il si les doublons ne portent pas sur les mêmes montants que les autres commandes ?
+Un outil reçoit 6 262 événements « achat » pour 6 078 commandes distinctes, d'un montant moyen de 100 \$. De combien le chiffre d'affaires de l'outil est-il gonflé ? Comment le corriger, et que se passe-t-il si les doublons ne portent pas sur les mêmes montants que les autres commandes ?
 
 ## Corrigés
 
@@ -5000,7 +5042,7 @@ z = -1.08, p = 0.2807
 z = -3.41, p = 0.0006
 ```
 
-Le même écart d'un point est du bruit sur 1 000 sessions et une vraie différence sur 10 000 : **la taille de l'échantillon décide**.
+Le même écart d'un point est compatible avec le hasard sur 1 000 sessions et ne l'est plus sur 10 000. « Non significatif » ne veut pas dire « pas de différence » : **la taille de l'échantillon décide de ce que l'on peut conclure**.
 
 ### Corrigé 10.4
 
@@ -5016,7 +5058,7 @@ print(round(5200 / 110000 * 100, 2), 10000 * 0.02)
 
 ### Corrigé 10.5
 
-ROAS $=5\,000/2\,000=2{,}5$. Marge $=0{,}38\times5\,000=1\,900$ €. ROI $=(1\,900-2\,000)/2\,000=-5\ \%$ : le canal **perd** 100 €. Un ROAS de 2,5 paraît bon mais ne couvre pas la dépense : le seuil de rentabilité est $1/0{,}38\approx2{,}63$.
+ROAS $=5\,000/2\,000=2{,}5$. Marge $=0{,}38\times5\,000=1\,900$ \$. ROI $=(1\,900-2\,000)/2\,000=-5\ \%$ : le canal **perd** 100 \$. Un ROAS de 2,5 paraît bon mais ne couvre pas la dépense : le seuil de rentabilité est $1/0{,}38\approx2{,}63$.
 
 ### Corrigé 10.6
 
@@ -5032,7 +5074,7 @@ print([round(1 / x, 2) for x in (0.30, 0.38, 0.45)])
 
 ### Corrigé 10.7
 
-CAC $=4\,000/25=160$ €. Valeur du client : 20 € à la première commande, 70 € au total sur deux ans. Ratio valeur/CAC : $70/160\approx0{,}44$, donc l'acquisition **ne se rentabilise pas**, même avec les commandes suivantes ; sur la seule première commande, le rapport est $20/160=0{,}125$. Il faudrait un client qui rapporte plus de 160 € de marge sur sa vie, ou un coût d'acquisition plus bas.
+CAC $=4\,000/25=160$ \$. Valeur du client : 20 \$ à la première commande, 70 \$ au total sur deux ans. Ratio valeur/CAC : $70/160\approx0{,}44$, donc l'acquisition **ne se rentabilise pas**, même avec les commandes suivantes (la durée de retour dépasse les deux ans observés) ; sur la seule première commande, le rapport est $20/160=0{,}125$. Il faudrait un client qui rapporte plus de 160 \$ de marge sur sa vie, ou un coût d'acquisition plus bas.
 
 ### Corrigé 10.8
 
@@ -5052,7 +5094,7 @@ linéaire {'direct': 1.33, 'organique': 0.33, 'payant': 0.5, 'email': 0.5, 'rese
 
 ### Corrigé 10.9
 
-Couverture $=4\,821/6\,078\approx79{,}3\ \%$. Estimation du chiffre d'affaires réel : $90\,000/0{,}793\approx113\,500$ €, **en supposant** que les commandes non vues ont le même montant moyen que les commandes vues et que la couverture est la même pour toutes les sources (hypothèse fausse dans notre vue fabriquée, où elle varie de 55 % à 95 % selon la source). Le chiffre est donc une **estimation grossière**, pas un redressement exact.
+Couverture $=4\,821/6\,078\approx79{,}3\ \%$. Estimation du chiffre d'affaires réel : $90\,000/0{,}793\approx113\,500$ \$, **en supposant** que les commandes non vues ont le même montant moyen que les commandes vues et que la couverture est la même pour toutes les sources (hypothèse fausse dans notre vue fabriquée, où elle varie de 55 % à 95 % selon la source). Le chiffre est donc une **estimation grossière**, pas un redressement exact.
 
 ```python
 print(round(4821 / 6078 * 100, 1), round(90000 / (4821 / 6078)))
@@ -5064,7 +5106,7 @@ print(round(4821 / 6078 * 100, 1), round(90000 / (4821 / 6078)))
 
 ### Corrigé 10.10
 
-Le surplus d'événements est $6\,262-6\,078=184$ achats, soit 3,0 %. Si chaque événement vaut 100 €, le chiffre d'affaires de l'outil est gonflé de **18 400 €** (3,0 %). On corrige en **dédoublonnant** sur l'identifiant de commande, présent dans l'événement. Si les doublons portent sur des commandes d'un montant différent de la moyenne (par exemple des commandes plus grosses, parce que les gros paniers rechargent plus souvent la page de confirmation), le gonflement du chiffre d'affaires n'est **pas** de 3 % : il peut être plus ou moins élevé que le surplus en nombre. Raison de plus de dédoublonner par identifiant plutôt que de corriger par un coefficient.
+Le surplus d'événements est $6\,262-6\,078=184$ achats, soit 3,0 %. Si chaque événement vaut 100 \$, le chiffre d'affaires de l'outil est gonflé de **18 400 \$** (3,0 %). On corrige en **dédoublonnant** sur l'identifiant de commande, présent dans l'événement. Si les doublons portent sur des commandes d'un montant différent de la moyenne (par exemple des commandes plus grosses, parce que les gros paniers rechargent plus souvent la page de confirmation), le gonflement du chiffre d'affaires n'est **pas** de 3 % : il peut être plus ou moins élevé que le surplus en nombre. Raison de plus de dédoublonner par identifiant plutôt que de corriger par un coefficient.
 
 ```python
 ev = O.evenements_doublons(s)
@@ -5141,7 +5183,7 @@ promesse de 10 jours : 99.7 % à l'heure
 
 **À vous.** Quel délai promettre pour que 95 % des commandes arrivent à l'heure ? (Piste : le 95e centile du délai total.) Quelle est la conséquence commerciale d'une promesse plus longue ?
 
-**Piste.** Le 95e centile du délai total est 8 jours : on promet 8 jours pour tenir 95 % de livraisons à l'heure. Plus long, la promesse est plus fiable mais moins attractive ; plus court, elle séduit mais se rompt. C'est un choix commercial éclairé par la distribution, pas un calcul.
+**Piste.** Le 95e centile du délai total est 8 jours : promettre 8 jours tient au moins 95 % de livraisons à l'heure (96,1 % exactement). Plus long, la promesse est plus fiable mais moins attractive ; plus court, elle séduit mais se rompt. C'est un choix commercial éclairé par la distribution, pas un calcul.
 
 ### Application 11.2 — Transporteurs, mode et décembre (sections 11.1.3 et 11.1.4)
 
@@ -5180,11 +5222,11 @@ Transporteur C    51.9           51.8
 ```
 
 
-Les taux bruts (16,4 %, 27,3 %, 51,9 %) et standardisés (16,3 %, 27,5 %, 51,8 %) diffèrent d'au plus 0,2 point : le calendrier de chaque transporteur est le même, donc la standardisation ne change rien. Elle sera décisive quand les calendriers diffèrent (exercice 11.4).
+Les taux bruts (16,4 %, 27,3 %, 51,9 %) et standardisés (16,3 %, 27,5 %, 51,8 %) diffèrent d'au plus 0,2 point : les calendriers des transporteurs sont presque les mêmes, donc la standardisation ne change pratiquement rien. Elle sera décisive quand les calendriers diffèrent (exercice 11.4).
 
 **À vous.** Refaites la comparaison selon le **mode de livraison** (domicile ou point relais) au lieu du mois. Le classement des transporteurs tient-il ?
 
-**Piste.** Pour le vérifier : `liv.pivot_table(index="mode_livraison", columns="transporteur", values="retard", aggfunc="mean")`. Les taux sont, à domicile, de 11,4 % (A), 20,2 % (B) et 42,0 % (C) ; en point relais, de 23,5 %, 38,0 % et 66,9 % : le classement tient dans les deux modes, car la répartition entre les modes est la même pour tous les transporteurs.
+**Piste.** Pour le vérifier : `liv.pivot_table(index="mode_livraison", columns="transporteur", values="retard", aggfunc="mean")`. Les taux sont, à domicile, de 11,4 % (A), 20,2 % (B) et 42,0 % (C) ; en point relais, de 23,5 %, 38,0 % et 66,9 % : le classement tient dans les deux modes ; et comme la répartition entre les modes est presque la même pour tous les transporteurs, la comparaison globale n'était pas faussée.
 
 ### Application 11.3 — Colis abîmés, retours et coût (section 11.1.5)
 
@@ -5227,11 +5269,11 @@ p-valeur du khi-deux : 0.766
 ```
 
 
-Le taux de retour est de 18,2 % après une livraison à l'heure et de 18,0 % après une livraison tardive ; la p-valeur de 0,77 est grande : **aucune différence détectable**.
+Le taux de retour est de 18,2 % après une livraison à l'heure et de 18,0 % après une livraison tardive ; la p-valeur de 0,77 est grande : **aucune différence détectable**. Cela ne prouve pas que l'effet est nul, mais, avec 18 047 livraisons, un effet important se serait vu.
 
-**À vous.** Estimez le coût annuel de la casse du transporteur C si l'on suppose un coût de 100 € par colis abîmé. Que valent 100 € si le colis contenait un produit de marge moyenne 10 € ?
+**À vous.** Estimez le coût annuel de la casse du transporteur C si l'on suppose un coût de 100 \$ par colis abîmé. Que valent 100 \$ si le colis contenait un produit de marge moyenne 10 \$ ?
 
-**Piste.** Environ 49 colis abîmés par an pour C (147 en trois ans), soit 4 900 € de remplacement à 100 € le colis ; en marge, la perte est de 10 € par colis si le client est remboursé et le produit revendu, beaucoup plus s'il faut le remplacer : le coût dépend de la politique, ce qui doit être précisé avec la gérante.
+**Piste.** Environ 49 colis abîmés par an pour C (147 en trois ans), soit 4 900 \$ de remplacement à 100 \$ le colis ; en marge, la perte est de 10 \$ par colis si le client est remboursé et le produit encore vendable, beaucoup plus si le produit est détruit (on perd aussi son coût d'achat) ou s'il faut le remplacer : le coût dépend de la politique, ce qui doit être précisé avec la gérante.
 
 ### Application 11.4 — Ruptures et point de commande (sections 11.2.2 et 11.2.3)
 
@@ -5269,15 +5311,15 @@ print(round(Lm, 1), round(Ls, 1), resultats, "| actuel :", round(float(stk.group
 ```
 
 
-Le délai moyen est de 11,1 jours (écart-type de 3,7). Le point de commande moyen serait de **27,8**, **30,6** et **36,1** unités pour 90, 95 et 99 % de service, contre **13,3** actuellement : la règle actuelle est **en dessous même du niveau à 90 %**.
+Le délai moyen est de 11,1 jours (écart-type de 3,7). Le point de commande moyen serait de **27,8**, **30,6** et **36,1** unités pour 90, 95 et 99 % de service, contre **13,3** actuellement : la règle actuelle est **bien en dessous même du niveau à 90 %**.
 
 **À vous.** Le passage de 95 % à 99 % ajoute combien d'unités de stock de sécurité par produit ? Est-ce proportionnel au gain de service ?
 
-**Piste.** Environ 5,5 unités de plus par produit (36,1 contre 30,6) pour passer de 95 à 99 %, alors que l'on gagne quatre points de service : le **dernier point coûte de plus en plus cher**, ce que la loi normale traduit par l'allongement des queues.
+**Piste.** Environ 5,5 unités de plus par produit (36,1 contre 30,6) pour passer de 95 à 99 %, pour quatre points de service, soit 1,4 unité par point ; passer de 90 à 95 % ne coûtait que 2,8 unités pour cinq points, soit environ 0,6 par point. **Chaque point supplémentaire coûte plus cher que le précédent** : c'est l'effet de la longue queue de la loi normale.
 
 ### Application 11.5 — Rejeu de la politique et quantité économique (sections 11.2.4 et 11.2.5)
 
-**Objectif.** Rejouer deux niveaux de service et mesurer la sensibilité de la quantité économique à l'hypothèse de coût.
+**Objectif.** Rejouer deux règles de commande et mesurer la sensibilité de la quantité économique à l'hypothèse de coût.
 
 **Étape 1 — le rejeu.** On compare la règle actuelle et le point de commande à 95 % (`O.rejouer` rejoue la demande de 2025 avec des délais tirés dans les délais observés).
 
@@ -5296,7 +5338,7 @@ actuelle | ruptures : 7.1 % | stock : 16.1 jours | commandes/an : 9.9
 ```
 
 
-La règle actuelle donne 7,1 % de ruptures pour 16,1 jours de stock ; la règle à 95 % 1,4 % pour 26,1 jours.
+La règle actuelle donne 7,1 % de ruptures pour 16,1 jours de stock ; la règle à 95 % 1,4 % pour 26,1 jours. (Le livre trouve 7,0 % et 1,3 % : il répète le rejeu 20 fois, pas 10.)
 
 **Étape 2 — sensibilité de la quantité économique au coût de commande.**
 
@@ -5306,16 +5348,16 @@ D = pp["d"] * 365
 for S in (10, 25, 50):
     qeco = np.sqrt(2 * D * S / (0.20 * cout_u))
     cout = (D / qeco * S + qeco / 2 * 0.20 * cout_u).sum()
-    print("S =", S, "€ | quantité économique moyenne :", round(qeco.mean()), "unités | coût annuel :", round(cout), "€")
+    print("S =", S, "$ | quantité économique moyenne :", round(qeco.mean()), "unités | coût annuel :", round(cout), "$")
 ```
 <!--sortie-->
 ```text
-S = 10 € | quantité économique moyenne : 75 unités | coût annuel : 3574 €
-S = 25 € | quantité économique moyenne : 119 unités | coût annuel : 5651 €
-S = 50 € | quantité économique moyenne : 168 unités | coût annuel : 7992 €
+S = 10 $ | quantité économique moyenne : 75 unités | coût annuel : 3574 $
+S = 25 $ | quantité économique moyenne : 119 unités | coût annuel : 5651 $
+S = 50 $ | quantité économique moyenne : 168 unités | coût annuel : 7992 $
 ```
 
-**À vous.** Quand le coût d'une commande est multiplié par 5 (de 10 à 50 €), de combien la quantité économique est-elle multipliée ? (Piste : racine carrée.)
+**À vous.** Quand le coût d'une commande est multiplié par 5 (de 10 à 50 \$), de combien la quantité économique est-elle multipliée ? (Piste : racine carrée.)
 
 **Piste.** Par $\sqrt{5}\approx 2{,}2$ : la quantité économique varie comme la **racine** du coût de commande, ce qui la rend peu sensible à une erreur sur $S$.
 
@@ -5347,7 +5389,7 @@ G     0.48  0.09  0.95
 H     0.92  0.49  1.36
 ```
 
-**Étape 2 — probabilité d'être le meilleur.** À chaque rééchantillonnage, on classe les fournisseurs ; on compte la fréquence où chacun est premier (écart moyen le plus faible).
+**Étape 2 — à quelle fréquence chacun est-il premier ?** À chaque rééchantillonnage, on classe les fournisseurs ; on compte la fréquence où chacun est premier (écart moyen le plus faible).
 
 ```python
 fr = {f[-1]: g["ecart_j"].values for f, g in rea.groupby("fournisseur")}
@@ -5398,7 +5440,7 @@ Un produit a une demande journalière de moyenne 2 et d'écart-type 1, un délai
 
 ### Exercice 11.8 ⭐⭐ — La quantité économique et l'erreur sur le coût (section 11.2.5)
 
-Un produit se vend 1 200 unités par an ; une commande coûte 30 €, la détention 3 € par unité et par an. Calculez la quantité économique. Si le coût de commande est en réalité de 60 €, de combien la quantité optimale change-t-elle, et de combien augmente le coût total quand on garde la quantité calculée avec 30 € ?
+Un produit se vend 1 200 unités par an ; une commande coûte 30 \$, la détention 3 \$ par unité et par an. Calculez la quantité économique. Si le coût de commande est en réalité de 60 \$, de combien la quantité optimale change-t-elle, et de combien augmente le coût total quand on garde la quantité calculée avec 30 \$ ?
 
 ### Exercice 11.9 ⭐⭐ — Deux fournisseurs, est-ce différent ? (section 11.3)
 
@@ -5424,7 +5466,7 @@ promesse de 8 jours : 96.1 % à l'heure
 ```
 
 
-Pour 6 jours, **72,8 %** ; pour 7 jours, **88,9 %** ; pour 8 jours, **96,1 %**. Allonger la promesse d'un jour ajoute 16,0 points de service, un deuxième jour n'en ajoute plus que 7,2 : la distribution est asymétrique et le gain **décroît**.
+Pour 6 jours, **72,8 %** ; pour 7 jours, **88,9 %** ; pour 8 jours, **96,1 %**. Allonger la promesse d'un jour ajoute 16,0 points de service, un deuxième jour n'en ajoute plus que 7,2 : plus on avance dans la queue de la distribution, moins il reste de commandes à rattraper, et le gain **décroît**.
 
 ### Corrigé 11.2
 
@@ -5439,7 +5481,7 @@ print(round(d.mean(), 2), np.median(d), round(np.percentile(d, 90), 1))
 6.44 6.0 8.4
 ```
 
-On inscrit dans un contrat un **centile** (par exemple le 90e : 8,4 jours, soit « neuf commandes sur dix en 9 jours ou moins »), pas la moyenne, que la livraison de 14 jours tire vers le haut.
+On inscrit dans un contrat un **centile** (par exemple le 90e : 8,4 jours, soit « neuf commandes sur dix en 9 jours ou moins »), pas la moyenne, que la livraison de 14 jours tire vers le haut. Avec neuf livraisons seulement, ce centile ne repose toutefois que sur les deux dernières valeurs : un vrai contrat demande un historique bien plus long.
 
 ### Corrigé 11.3
 
@@ -5491,11 +5533,11 @@ Sur 3 496 envois du transporteur C, on éviterait environ **116 colis abîmés**
 
 ### Corrigé 11.6
 
-Couverture $=36/2=18$ jours ; rotation $=365/18\approx20{,}3$ fois par an. Si la demande double sans que le stock change, la couverture tombe à $36/4=9$ jours et la rotation monte à environ 40,6 : le stock est « plus efficace », mais **deux fois plus exposé à la rupture**.
+Couverture $=36/2=18$ jours ; rotation $=365/18\approx20{,}3$ fois par an. Si la demande double sans que le stock change, la couverture tombe à $36/4=9$ jours et la rotation monte à environ 40,6 : le stock est « plus efficace », mais **bien plus exposé à la rupture**, puisqu'il dure deux fois moins longtemps.
 
 ### Corrigé 11.7
 
-À la main : $\sigma_{DL}=\sqrt{9\times1^2+2^2\times2^2}=\sqrt{9+16}=5$ ; stock de sécurité $=1{,}28\times5=6{,}4$ ; demande pendant le délai $=2\times9=18$ ; $R=18+6{,}4=24{,}4$, soit 25 unités. Avec $\sigma_L=1$ : $\sigma_{DL}=\sqrt{9+4}\approx3{,}61$, stock de sécurité $\approx4{,}6$, $R\approx22{,}6$.
+À la main : $\sigma_{DL}=\sqrt{9\times1^2+2^2\times2^2}=\sqrt{9+16}=5$ ; stock de sécurité $=1{,}28\times5=6{,}4$ ; demande pendant le délai $=2\times9=18$ ; $R=18+6{,}4=24{,}4$, soit 25 unités. Avec $\sigma_L=1$ : $\sigma_{DL}=\sqrt{9+4}\approx3{,}61$, stock de sécurité $\approx4{,}6$, $R\approx22{,}6$, soit 23 unités.
 
 ```python
 for sL in (2, 1):
@@ -5512,7 +5554,7 @@ Diviser par deux l'incertitude sur le **délai** réduit le stock de sécurité 
 
 ### Corrigé 11.8
 
-À la main : $Q^{*}=\sqrt{2\times1200\times30/3}=\sqrt{24\,000}\approx155$. Avec $S=60$ : $Q^{*}=\sqrt{2\times1200\times60/3}=\sqrt{48\,000}\approx219$, soit $\sqrt2$ fois plus. Garder $Q=155$ alors que l'optimum est 219 : coût $=\frac{1200}{155}\times60+\frac{155}{2}\times3\approx 464{,}5+232{,}5=697$ € contre $\sqrt{2\times1200\times60\times3}\approx657$ € à l'optimum : **6 % de plus** pour une erreur de 100 % sur le coût de commande.
+À la main : $Q^{*}=\sqrt{2\times1200\times30/3}=\sqrt{24\,000}\approx155$. Avec $S=60$ : $Q^{*}=\sqrt{2\times1200\times60/3}=\sqrt{48\,000}\approx219$, soit $\sqrt2$ fois plus. Garder $Q=155$ alors que l'optimum est 219 : coût $=\frac{1200}{155}\times60+\frac{155}{2}\times3\approx 464{,}5+232{,}5=697$ \$ contre $\sqrt{2\times1200\times60\times3}\approx657$ \$ à l'optimum : **6 % de plus** seulement, alors que le vrai coût de commande est le double de celui du calcul.
 
 ```python
 f = lambda q, S: 1200 / q * S + q / 2 * 3
@@ -5539,9 +5581,11 @@ print(round(z, 2), round(pv, 3), [round(v, 3) for v in proportion_confint(30, 10
 ```
 
 
-La statistique vaut 1,63 et la p-valeur 0,102 : **non significatif** à 5 %, et les deux intervalles de Wilson se chevauchent largement. Il faudrait environ **292 commandes par fournisseur** pour détecter un écart de 10 points avec 80 % de puissance : le triple de ce que l'on a. Moralité : avec cent commandes chacun, on ne départage pas deux fournisseurs qui diffèrent de dix points.
+La statistique vaut 1,63 et la p-valeur 0,102 : **non significatif** à 5 %, et les deux intervalles de Wilson se chevauchent largement. Cela ne montre pas que les fournisseurs se valent, seulement que ces données ne permettent pas de trancher. Il faudrait environ **292 commandes par fournisseur** pour détecter un écart de 10 points avec 80 % de puissance : le triple de ce que l'on a. Moralité : avec cent commandes chacun, on ne départage généralement pas deux fournisseurs qui diffèrent de dix points.
 
 ### Corrigé 11.10
+
+À titre d'exemple, on part de 40/40/20 (ponctualité et quantité d'abord, car ce sont elles qui vident les rayons ; la régularité en complément), puis on déplace les poids.
 
 ```python
 reg = rea.groupby("fournisseur")["delai_reel_j"].std()
@@ -5565,7 +5609,7 @@ fournisseur      A  B  C  D  E  F  G  H
 ```
 
 
-Le fournisseur E est au rang 8 quelles que soient les pondérations : il est **toujours dernier**. Pour les autres, un même fournisseur peut changer de **2 rangs** selon les pondérations. Recommandation : **traiter E à part** (plan de redressement ou remplacement ; en attendant, un stock de sécurité adapté, section 11.2.3), et ne pas inventer de classement entre les sept autres, dont les écarts sont dans le bruit ; si la gérante veut une note, la lui donner avec les pondérations **qu'elle** choisit, et publier les intervalles.
+Le fournisseur E est au rang 8 quelles que soient les pondérations : il est **toujours dernier**. Pour les autres, un même fournisseur peut changer de **2 rangs** selon les pondérations (et l'écart-type du délai réel mélange aussi les délais promis : calculée sur l'écart, la régularité donnerait encore d'autres rangs, section 11.3.4). Recommandation : **traiter E à part** (plan de redressement ou remplacement ; en attendant, un stock de sécurité adapté, section 11.2.3), et ne pas inventer de classement entre les sept autres, dont les écarts sont dans le bruit ; si la gérante veut une note, la lui donner avec les pondérations **qu'elle** choisit, et publier les intervalles.
 
 
 ---
@@ -5637,7 +5681,7 @@ On compte 14 démissions, soit un taux de rotation volontaire de 5,7 % (interval
 
 **À vous.** Les intervalles de 2021 et de 2023 se recouvrent-ils ? Que concluez-vous de la baisse apparente de 2023 ?
 
-**Piste.** Oui : la borne haute de 2023 dépasse la borne basse de 2021 (indicateur ci-dessus : 1). La baisse de 2023 est compatible avec le hasard ; il faudrait davantage de départs pour la confirmer.
+**Piste.** Oui : la borne haute de 2023 (14,4 %) est bien au-dessus de la borne basse de 2021 (3,5 %). La baisse de 2023 est compatible avec le hasard ; il faudrait davantage de départs pour la confirmer.
 
 ### Application 12.2 — Comparer des équipes, et l'absentéisme (sections 12.1.4 et 12.1.5)
 
@@ -5662,11 +5706,11 @@ Siège 30 pers.-années | 13.3 % [ 3.6 ; 34.1 ]
 ```python
 pente, ordonnee = np.polyfit(ea["heures_sup_mensuelles"], ea["jours_absence"], 1)
 r, p = stats.pearsonr(ea["heures_sup_mensuelles"], ea["jours_absence"])
-print("pente :", round(pente, 2), "jour par heure supplémentaire | corrélation :", round(r, 2), "| p :", round(p, 4))
+print("pente :", round(pente, 2), "jour par heure supplémentaire | corrélation :", round(r, 2), "| p :", f"{p:.0e}")
 ```
 <!--sortie-->
 ```text
-pente : 0.47 jour par heure supplémentaire | corrélation : 0.43 | p : 0.0
+pente : 0.47 jour par heure supplémentaire | corrélation : 0.43 | p : 2e-12
 ```
 
 
@@ -5700,26 +5744,29 @@ du["site"] = emp.set_index("id_employe")["site"].reindex(du.index).values
 for nom, masque in (("Boutique", du["site"] == "Boutique"), ("Autres sites", du["site"] != "Boutique")):
     d_ = du[masque]
     k = KaplanMeierFitter().fit(d_["fin"], d_["depart"], entry=d_["entree"])
-    print(nom, len(d_), "| reste 5 ans :", round(float(k.survival_function_at_times([5]).iloc[0]) * 100), "%")
+    ci = k.confidence_interval_
+    bas, haut = (ci[ci.index <= 5].iloc[-1] * 100).round()
+    s5 = float(k.survival_function_at_times([5]).iloc[0]) * 100
+    print(nom, len(d_), "| reste 5 ans :", round(s5), "% [", int(bas), ";", int(haut), "]")
 ```
 <!--sortie-->
 ```text
-Boutique 38 | reste 5 ans : 56 %
-Autres sites 26 | reste 5 ans : 45 %
+Boutique 38 | reste 5 ans : 56 % [ 32 ; 74 ]
+Autres sites 26 | reste 5 ans : 45 % [ 18 ; 69 ]
 ```
 
 
-À cinq ans, 56 % des collaborateurs de la boutique et 45 % des autres sites restent ; le test du log-rank donne une p-valeur de 0,69.
+À cinq ans, 56 % des collaborateurs de la boutique et 45 % des autres sites restent ; le test du log-rank (`lifelines.statistics.logrank_test`), qui compare deux courbes entières, donne une p-valeur de 0,69. Ce test ignore la troncature à gauche ; un modèle de Cox, qui en tient compte, donne 0,70 : même conclusion.
 
 **À vous.** Ces deux courbes sont-elles différentes ? Que changerait un effectif dix fois plus grand ?
 
-**Piste.** Avec une p-valeur de 0,69, on ne peut pas affirmer de différence ; un effectif dix fois plus grand réduirait l'intervalle d'environ un facteur trois (racine de dix), ce qui rendrait visible un écart de quelques points.
+**Piste.** Avec une p-valeur de 0,69, on ne peut pas affirmer de différence, et les deux intervalles se chevauchent largement. Un effectif dix fois plus grand diviserait la largeur des intervalles par trois environ (racine de dix) : un écart de onze points comme celui-ci deviendrait tout juste détectable, un écart de quelques points ne le serait toujours pas.
 
 ### Application 12.4 — Écart brut, écart ajusté, compa-ratio (section 12.2)
 
 **Objectif.** Mesurer l'écart de salaire entre femmes et hommes avant et après ajustement, et lire les compa-ratios.
 
-**Étape 1 — brut.**
+**Étape 1 — brut, sur l'ensemble des cinq ans.**
 
 ```python
 brut = ea.groupby("genre")["salaire_brut_mensuel"].mean()
@@ -5761,11 +5808,11 @@ Vendeur            96  1.00  0.89  1.13
 ```
 
 
-L'écart brut est de 3,9 % et l'écart ajusté de 3,8 %, tous deux en défaveur des femmes (intervalle de l'écart ajusté : de 3,0 à 4,5 %). Sans regrouper par collaborateur, l'intervalle aurait une largeur égale à 1,08 fois celle de l'intervalle regroupé (1 voudrait dire identique ; moins de 1, un intervalle trop étroit) : les lignes d'un même collaborateur ne sont pas indépendantes.
+L'écart brut est de 3,9 % et l'écart ajusté de 3,8 %, tous deux en défaveur des femmes (intervalle de l'écart ajusté : de 3,0 à 4,5 %). Sans regrouper par collaborateur, l'intervalle serait ici 1,08 fois aussi large que l'intervalle regroupé, donc presque le même : dans ces données simulées, la part aléatoire du salaire est tirée de nouveau chaque année. Dans de vraies données, une personne un peu mieux payée que les autres le reste en général d'une année à l'autre, et l'intervalle non regroupé serait bien trop étroit : regroupez toujours.
 
 **À vous.** Dans les postes de moins de cinq personnes, que faites-vous du compa-ratio ? Que diriez-vous à la gérante sur l'écart ajusté ?
 
-**Piste.** On **ne publie pas** les compa-ratios de postes de moins de cinq personnes (ils identifient les individus et ne mesurent rien). À la gérante : « à poste et ancienneté égaux, un écart de 3,8 % en défaveur des femmes subsiste ; c'est un signal à examiner (politiques d'embauche, de promotion, de négociation), pas une preuve de discrimination ; nos données ne contiennent ni le temps partiel ni l'évaluation de poste ».
+**Piste.** On **ne publie pas** les compa-ratios de postes de moins de cinq personnes (ils identifient les individus et ne mesurent rien). Ici, « Administratif » (une personne) et « Responsable » (trois personnes en 2025) seraient masqués. À la gérante : « à poste et ancienneté égaux, un écart de 3,8 % en défaveur des femmes subsiste ; c'est un signal à examiner (politiques d'embauche, de promotion, de négociation), pas une preuve de discrimination ; nos données ne contiennent ni le temps partiel ni l'évaluation de poste ».
 
 ### Application 12.5 — Un modèle de départ et sa puissance (section 12.3)
 
@@ -5808,11 +5855,11 @@ print(sum(detecte_hs(9000 + i) for i in range(40)), "détections sur 40")
 ```
 
 
-L'AUC moyenne est de 0,53 (de 0,30 à 0,73) et l'effet des heures supplémentaires est détecté dans 5 tirages sur 40.
+L'AUC moyenne est de 0,53 (de 0,30 à 0,73 selon le découpage) et l'effet des heures supplémentaires est détecté dans 5 tirages sur 40.
 
 **À vous.** Que répondez-vous à une direction qui souhaite « un score de risque de départ pour chaque collaborateur » ?
 
-**Piste.** Avec ces données, un tel score **ne prédit pas mieux que le hasard** (AUC proche de 0,5) ; il faudrait des dizaines de fois plus d'événements. En outre, un score individuel pose des questions d'information, d'équité et d'usage : on propose d'abord une **enquête d'engagement** et des **entretiens**.
+**Piste.** Avec ces données, **rien ne montre qu'un tel score prédit mieux que le hasard** (AUC proche de 0,5) ; il faudrait environ dix fois plus de départs rien que pour détecter de façon fiable l'effet des heures supplémentaires (exercice 12.8). En outre, un score individuel pose des questions d'information, d'équité et d'usage : on propose d'abord une **enquête d'engagement** et des **entretiens**.
 
 ## Exercices
 
@@ -5830,15 +5877,15 @@ Six collaborateurs sont observés : durées de présence 0,5 (départ), 1 (dépa
 
 ### Exercice 12.4 ⭐ — Absentéisme et coût (section 12.1.5)
 
-Un collaborateur est absent 8,5 jours par an en moyenne pour 218 jours théoriques. Calculez le taux d'absentéisme. Si le salaire brut mensuel moyen est de 2 100 €, estimez le coût annuel des absences pour 50 personnes (en ne comptant que le salaire, hors remplacement).
+Un collaborateur est absent 8,5 jours par an en moyenne pour 218 jours théoriques. Calculez le taux d'absentéisme. Si le salaire brut mensuel moyen est de 2 100 \$, estimez le coût annuel des absences pour 50 personnes (en ne comptant que le salaire, en supposant les absences payées, et hors remplacement).
 
 ### Exercice 12.5 ⭐⭐ — Brut contre ajusté sur un exemple (section 12.2.4)
 
-Deux postes : « A » (salaire 2 000 €) compte 30 hommes et 10 femmes ; « B » (salaire 3 000 €) compte 10 hommes et 30 femmes. Dans chaque poste, les femmes gagnent 3 % de moins que les hommes. Calculez l'écart brut global, puis l'écart « à poste égal ». Que montre l'exemple ?
+Deux postes : « A » (salaire 2 000 \$) compte 30 hommes et 10 femmes ; « B » (salaire 3 000 \$) compte 10 hommes et 30 femmes. Dans chaque poste, les femmes gagnent 3 % de moins que les hommes. Calculez l'écart brut global, puis l'écart « à poste égal ». Que montre l'exemple ?
 
 ### Exercice 12.6 ⭐⭐ — Compa-ratio et petits groupes (section 12.2.5)
 
-Un poste compte quatre personnes de salaires 2 000, 2 100, 2 200 et 3 500 €. Calculez la médiane et les compa-ratios. Que pensez-vous du compa-ratio de la personne à 3 500 €, et de sa publication ?
+Un poste compte quatre personnes de salaires 2 000, 2 100, 2 200 et 3 500 \$. Calculez la médiane et les compa-ratios. Que pensez-vous du compa-ratio de la personne à 3 500 \$, et de sa publication ?
 
 ### Exercice 12.7 ⭐⭐ — Combien d'années de données ? (section 12.3.1)
 
@@ -5901,7 +5948,7 @@ KM_estimate  1.0  0.833  0.667  0.444  0.444  0.0
 
 ### Corrigé 12.4
 
-Taux d'absentéisme $=8{,}5/218\approx3{,}9\ \%$. Un jour de salaire vaut environ $2\,100\times12/218\approx115{,}6$ € ; l'absence moyenne coûte $8{,}5\times115{,}6\approx983$ € par personne et par an, soit environ 49 000 € pour 50 personnes. C'est un coût **minimal** (il ignore le remplacement, la perte d'activité, la charge reportée).
+Taux d'absentéisme $=8{,}5/218\approx3{,}9\ \%$. Un jour de salaire vaut environ $2\,100\times12/218\approx115{,}6$ \$ ; l'absence moyenne coûte $8{,}5\times115{,}6\approx983$ \$ par personne et par an, soit environ 49 000 \$ pour 50 personnes. C'est un coût **minimal** (il ignore le remplacement, la perte d'activité, la charge reportée).
 
 ```python
 jour = 2100 * 12 / 218
@@ -5914,7 +5961,7 @@ print(round(8.5 / 218 * 100, 1), round(jour, 1), round(8.5 * jour), round(8.5 * 
 
 ### Corrigé 12.5
 
-Salaire moyen des hommes : poste A, 2 000 € (30 hommes) ; poste B, 3 000 € (10 hommes) : moyenne $=(30\times2000+10\times3000)/40=2250$ €. Salaire des femmes : poste A, $0{,}97\times2000=1940$ € (10 femmes) ; poste B, $0{,}97\times3000=2910$ € (30 femmes) : moyenne $=(10\times1940+30\times2910)/40=2667{,}5$ €. L'écart brut est de $2667{,}5/2250-1\approx+18{,}6\ \%$ : les femmes semblent **mieux payées**, alors qu'**à poste égal** elles gagnent 3 % de **moins**.
+Salaire moyen des hommes : poste A, 2 000 \$ (30 hommes) ; poste B, 3 000 \$ (10 hommes) : moyenne $=(30\times2000+10\times3000)/40=2250$ \$. Salaire des femmes : poste A, $0{,}97\times2000=1940$ \$ (10 femmes) ; poste B, $0{,}97\times3000=2910$ \$ (30 femmes) : moyenne $=(10\times1940+30\times2910)/40=2667{,}5$ \$. L'écart brut est de $2667{,}5/2250-1\approx+18{,}6\ \%$ : les femmes semblent **mieux payées**, alors qu'**à poste égal** elles gagnent 3 % de **moins**.
 
 ```python
 h = (30 * 2000 + 10 * 3000) / 40
@@ -5939,7 +5986,7 @@ print(np.median(s), (s / np.median(s)).round(2))
 2150.0 [0.93 0.98 1.02 1.63]
 ```
 
-La médiane est $(2100+2200)/2=2\,150$ ; les compa-ratios sont 0,93, 0,98, 1,02 et **1,63**. Le compa-ratio de la personne à 3 500 € est élevé mais ne mesure presque rien : la médiane de quatre personnes est instable. Surtout, **publier** ce compa-ratio dans un tableau par poste **identifie** cette personne (sa rémunération se déduit de la médiane et du ratio) : on masque les groupes de moins de cinq personnes.
+La médiane est $(2100+2200)/2=2\,150$ ; les compa-ratios sont 0,93, 0,98, 1,02 et **1,63**. Le compa-ratio de la personne à 3 500 \$ est élevé mais ne mesure presque rien : la médiane de quatre personnes est instable. Surtout, **publier** ce compa-ratio dans un tableau par poste **identifie** cette personne (sa rémunération se déduit de la médiane et du ratio) : on masque les groupes de moins de cinq personnes.
 
 ### Corrigé 12.7
 
@@ -5953,7 +6000,7 @@ print(10 * 5, 50 * 0.08, round(10 * 5 / (50 * 0.08), 1))
 50 4.0 12.5
 ```
 
-Conclusion : avec une petite équipe, on ne peut pas ajuster un modèle à cinq variables ; il faut soit **regrouper des entreprises ou des sites**, soit **réduire le modèle** à une ou deux variables (par exemple les heures supplémentaires seules), soit se contenter de **statistiques descriptives avec intervalles**.
+Conclusion : avec une petite équipe, on ne peut pas ajuster un modèle fiable à cinq variables ; il faut soit **regrouper des entreprises ou des sites**, soit **réduire le modèle** à une ou deux variables (par exemple les heures supplémentaires seules), soit se contenter de **statistiques descriptives avec intervalles**.
 
 ### Corrigé 12.8
 
@@ -5982,7 +6029,7 @@ print(resultats)
 ```
 
 
-Avec une entreprise (19 départs en moyenne), la puissance est de 12 % ; avec trois (58 départs), 36 % ; avec dix (190 départs), **80 %**. La puissance croît avec le **nombre d'événements**, pas avec le nombre de lignes : c'est le nombre de départs qui limite l'analyse. (Les valeurs dépendent des graines choisies : on garde l'ordre de grandeur.)
+Avec une entreprise (19 départs en moyenne), la puissance est de 12 % ; avec trois (58 départs), 36 % ; avec dix (190 départs), **80 %**. La puissance croît avec le **nombre d'événements** : avec si peu de départs parmi les lignes, ce sont eux qui limitent l'analyse. (Avec 25 répétitions seulement, chaque puissance est connue à une quinzaine de points près : on garde l'ordre de grandeur.)
 
 ### Corrigé 12.9
 
@@ -6001,16 +6048,16 @@ print((ea.groupby("genre")["risque"].mean() * 100).round(1).to_dict(), (ea.group
 ```
 
 
-Le **genre n'est pas une variable du modèle**. Le risque moyen prédit est de 9,2 % pour les femmes et de 6,9 % pour les hommes, et de 7,9 % à 8,4 % selon le site : ces écarts sont **faibles et statistiquement fragiles** (quelques dizaines de départs au total). Un écart n'aurait de toute façon pas de sens sans savoir s'il correspond à un écart de risque **réel**.
+Le **genre n'est pas une variable du modèle**. Le risque moyen prédit est de 9,2 % pour les femmes et de 6,9 % pour les hommes, et de 7,9 % à 8,4 % selon le site : ces écarts sont **faibles et statistiquement fragiles** (20 départs au total). L'écart entre femmes et hommes vient surtout du compa-ratio, plus bas chez les femmes : le score reproduit l'écart de salaire (section 12.3.5). Un écart de risque prédit n'aurait de toute façon pas de sens sans savoir s'il correspond à un écart **réel** de départs.
 
-Recommandation type à la gérante, en cinq lignes : (1) *les données (245 lignes, 20 départs) ne permettent pas de prédire les départs individuels : l'AUC est proche du hasard* ; (2) *nous ne recommandons donc pas de score individuel* ; (3) *nous proposons une enquête d'engagement anonyme et des entretiens de départ systématiques* ; (4) *pour l'équité salariale, un écart ajusté d'environ 3 à 4 % mérite un examen des politiques, avec les personnes compétentes* ; (5) *tout tableau par équipe de moins de cinq personnes sera masqué*.
+Recommandation type à la gérante, en cinq lignes : (1) *les données (245 lignes, 20 départs) ne permettent pas de prédire les départs individuels : l'AUC est proche du hasard* ; (2) *nous ne recommandons donc pas de score individuel* ; (3) *nous proposons une enquête d'engagement anonyme et des entretiens de départ systématiques* ; (4) *pour l'équité salariale, un écart ajusté d'environ 3 à 4,5 % mérite un examen des politiques, avec les personnes compétentes* ; (5) *tout tableau par équipe de moins de cinq personnes sera masqué*.
 
 
 ---
 
 # Chapitre 13 : ➕ Analyse de sensibilité, simulations « et si » et scénarios — exercices et applications
 
-> 🧭 Ce chapitre du cahier prolonge le chapitre 13 du livre (complémentaire). Il comprend **six applications guidées** (le modèle de résultat de la boutique, de sa construction aux scénarios) puis **dix exercices** ⭐ à ⭐⭐⭐, tous corrigés. Les données sont **simulées** (la TVA est fictive, à 20 %). Les applications utilisent les fonctions de `build/outils_ch13.py` (`calibrer`, `resultat`, `tirages`…) : lisez-les, elles tiennent en une page.
+> 🧭 Ce chapitre du cahier prolonge le chapitre 13 du livre (complémentaire). Il comprend **six applications guidées** (le modèle de résultat de la boutique, de sa construction aux scénarios) puis **dix exercices** ⭐ à ⭐⭐⭐, tous corrigés. Les données sont **simulées** (la TVA est fictive, à 20 %). Les applications utilisent les fonctions de `build/outils_ch13.py` (`calibrer`, `resultat`, `tirages`…) : lisez-les, elles sont courtes.
 
 ```python
 import sys, os, warnings
@@ -6022,13 +6069,13 @@ import outils_ch13 as O
 
 T = O.charger()                    # comptes mensuels, commandes, sessions, retours, livraisons…
 b = O.calibrer(T)                  # paramètres de base de 2025
-R = lambda **k: O.resultat(b, **k)   # le modèle : résultat après retours, en €, selon des variations de paramètres
+R = lambda **k: O.resultat(b, **k)   # le modèle : résultat après retours, en $, selon des variations de paramètres
 base = R()
-print("résultat de référence (2025, après retours) :", round(base), "€")
+print("résultat de référence (2025, après retours) :", round(base), "$")
 ```
 <!--sortie-->
 ```text
-résultat de référence (2025, après retours) : 8501 €
+résultat de référence (2025, après retours) : 8501 $
 ```
 
 ## Applications
@@ -6127,7 +6174,7 @@ Charges fixes (loyer, personnel fixe…)    10210.0    -10210.0
             Coût d'une session payante     4278.0     -2852.0
 ```
 
-**Étape 2 — Les mêmes paramètres, avec des plages tirées des données.**
+**Étape 2 — Les mêmes paramètres, avec des plages réalistes** (tirées des données, ou déclarées comme hypothèses).
 
 ```python
 tor2, _ = O.tornade(b, O.PLAGES_DONNEES)
@@ -6150,7 +6197,7 @@ Charges fixes (loyer, personnel fixe…)  0.010   2041.988
 classement uniforme : ['prix', 'cout_achat', 'panier', 'frequentation'] | classement réaliste : ['prix', 'cout_achat', 'trafic', 'panier']
 ```
 
-**Étape 3 — Combien vaut un point ?** L'effet de +1 % de chaque paramètre, en euros.
+**Étape 3 — Combien vaut 1 % ?** L'effet de +1 % de chaque paramètre, en dollars.
 
 ```python
 un = {k: round(R(**{k: 0.01}) - base) for k in ["prix", "cout_achat", "panier", "trafic", "conv", "frequentation", "fixes", "livraison", "cout_pub"]}
@@ -6175,13 +6222,13 @@ print({e: round(R(prix=-0.05, elasticite=e) - base) for e in (0.6, 1.2, 1.8, 3.0
 {0.6: -40834, 1.2: -33176, 1.8: -25279, 3.0: -8737, 4.0: 5847}
 ```
 
-**À vous.** Ajoutez à `PLAGES_DONNEES` un paramètre de votre choix (par exemple `prix` à ±2 %) et relisez le classement. Que dit-il de la différence entre une **décision** (le prix) et une **incertitude** (le trafic) ?
+**À vous.** Changez dans `PLAGES_DONNEES` une plage de votre choix (par exemple `prix` à ±2 %) et relisez le classement. Que dit-il de la différence entre une **décision** (le prix) et une **incertitude** (le trafic) ?
 
 ### Application 13.3 — Les lois de la simulation et un premier Monte-Carlo (sections 13.2.1 à 13.2.3 du livre)
 
 **Objectif.** Justifier les lois par les données, puis simuler l'année prochaine.
 
-**Étape 1 — La variabilité mensuelle de la conversion, du panier et des retours.**
+**Étape 1 — La variabilité mensuelle de la conversion et du panier.**
 
 ```python
 x = T["lig"].merge(T["cmd"][["id_commande", "date_commande", "canal"]], on="id_commande")
@@ -6244,13 +6291,13 @@ livraison         0.4
 ```python
 for n in (100, 1000, 10000):
     med = [np.median(O.resultat_rapide(b, O.tirages(n, seed=s, params=P), prix=0.03)) for s in range(10)]
-    print(n, "tirages : étendue de la médiane =", round(max(med) - min(med)), "€")
+    print(n, "tirages : étendue de la médiane =", round(max(med) - min(med)), "$")
 ```
 <!--sortie-->
 ```text
-100 tirages : étendue de la médiane = 7912 €
-1000 tirages : étendue de la médiane = 3090 €
-10000 tirages : étendue de la médiane = 1205 €
+100 tirages : étendue de la médiane = 7912 $
+1000 tirages : étendue de la médiane = 3090 $
+10000 tirages : étendue de la médiane = 1205 $
 ```
 
 **Étape 2 — Corrélation entre trafic et conversion.**
@@ -6258,13 +6305,13 @@ for n in (100, 1000, 10000):
 ```python
 for rho in (-0.5, 0.0, 0.5):
     r = O.resultat_rapide(b, O.tirages(10000, seed=1, rho=rho, params=P), prix=0.03)
-    print(f"rho = {rho:+.1f} : écart-type {r.std():8.0f} € | perte {100 * (r < 0).mean():.1f} %")
+    print(f"rho = {rho:+.1f} : écart-type {r.std():8.0f} $ | perte {100 * (r < 0).mean():.1f} %")
 ```
 <!--sortie-->
 ```text
-rho = -0.5 : écart-type    23018 € | perte 22.1 %
-rho = +0.0 : écart-type    23926 € | perte 22.6 %
-rho = +0.5 : écart-type    24816 € | perte 23.1 %
+rho = -0.5 : écart-type    23018 $ | perte 22.1 %
+rho = +0.0 : écart-type    23926 $ | perte 22.6 %
+rho = +0.5 : écart-type    24816 $ | perte 23.1 %
 ```
 
 **Étape 3 — Une dépendance forte, pour voir.** On force une corrélation de −0,9 : que devient l'écart-type ? Et avec +0,9 ?
@@ -6272,12 +6319,12 @@ rho = +0.5 : écart-type    24816 € | perte 23.1 %
 ```python
 for rho in (-0.9, 0.9):
     r = O.resultat_rapide(b, O.tirages(10000, seed=1, rho=rho, params=P), prix=0.03)
-    print(f"rho = {rho:+.1f} : écart-type {r.std():8.0f} €")
+    print(f"rho = {rho:+.1f} : écart-type {r.std():8.0f} $")
 ```
 <!--sortie-->
 ```text
-rho = -0.9 : écart-type    22277 €
-rho = +0.9 : écart-type    25527 €
+rho = -0.9 : écart-type    22277 $
+rho = +0.9 : écart-type    25527 $
 ```
 
 **À vous.** Pourquoi l'effet de la corrélation est-il si modeste dans ce modèle ? (Indice : regardez la part de variance du coût d'achat dans l'application 13.3.)
@@ -6317,7 +6364,7 @@ print({k: round(v, 3) if isinstance(v, float) else v for k, v in promo.items()})
 t = O.transporteurs(T)
 c = t.loc["Transporteur C"]
 print(t.round(3).to_string())
-print("surcoût de remplacement (+8 %) :", round(c["colis"] * b["cout_par_colis"] * 0.08), "€")
+print("surcoût de remplacement (+8 %) :", round(c["colis"] * b["cout_par_colis"] * 0.08), "$")
 ```
 <!--sortie-->
 ```text
@@ -6326,10 +6373,10 @@ transporteur
 Transporteur A   3363   0.010    0.153
 Transporteur B   2663   0.015    0.264
 Transporteur C   1478   0.042    0.522
-surcoût de remplacement (+8 %) : 497 €
+surcoût de remplacement (+8 %) : 497 $
 ```
 
-**À vous.** Dans l'étape 1, quel est le **scénario du milieu de la simulation** ? Dans quel centile se trouve le scénario pessimiste, et que concluez-vous de la différence entre un scénario de crise et un mauvais dixième d'années ?
+**À vous.** Dans l'étape 1, quel scénario tombe au **milieu de la simulation** ? Dans quel centile se trouve le scénario pessimiste, et que concluez-vous de la différence entre un scénario de crise et la pire année sur dix ?
 
 ### Application 13.6 — Options, regret et seuils (sections 13.3.3 et 13.3.4 du livre)
 
@@ -6387,11 +6434,11 @@ hausse du coût d'achat qui annule le résultat 2025 : 1.31 %
 
 ### Exercice 13.1 ⭐ — Un modèle de poche, à la main (section 13.1.1 du livre)
 
-Un site reçoit 20 000 sessions par mois, converties à 4 %. Le panier moyen est de 100 € TTC (TVA 20 %), le coût d'achat représente 50 % du chiffre d'affaires hors taxe, la livraison coûte 4 € par commande et les charges fixes sont de 15 000 € par mois. (a) Calculez le résultat mensuel. (b) Que devient-il si la conversion passe à 4,4 % (+10 %) ?
+Un site reçoit 20 000 sessions par mois, converties à 4 %. Le panier moyen est de 100 \$ TTC (TVA 20 %), le coût d'achat représente 50 % du chiffre d'affaires hors taxe, la livraison coûte 4 \$ par commande et les charges fixes sont de 15 000 \$ par mois. (a) Calculez le résultat mensuel. (b) Que devient-il si la conversion passe à 4,4 % (+10 %) ?
 
 ### Exercice 13.2 ⭐ — Un écart à expliquer (section 13.1.2 du livre)
 
-Un modèle donne un résultat de 41 769 € quand les comptes disent 39 879 €. Quel est l'écart, en euros et en pourcentage ? Quelle composante des comptes pourrait l'expliquer ? Que feriez-vous si l'écart n'avait **aucune** explication ?
+Un modèle donne un résultat de 41 769 \$ quand les comptes disent 39 879 \$. Quel est l'écart, en dollars et en pourcentage ? Quelle composante des comptes pourrait l'expliquer ? Que feriez-vous si l'écart n'avait **aucune** explication ?
 
 ### Exercice 13.3 ⭐⭐ — La marge de contribution d'une commande (section 13.1.4 du livre)
 
@@ -6399,19 +6446,19 @@ Mesurez l'effet sur le résultat d'une hausse de 1 % du trafic, comptez le nombr
 
 ### Exercice 13.4 ⭐⭐ — Quelle plage pour que le trafic passe devant ? (section 13.1.6 du livre)
 
-Avec les plages réalistes, le coût d'achat (±3 %) a une amplitude de 19 435 € et le trafic (±6 %) de 7 223 €. De combien devrait varier le trafic pour avoir la même amplitude que le coût d'achat ? Cette plage est-elle plausible compte tenu de ce que vous savez des sessions mensuelles ?
+Avec les plages réalistes, le coût d'achat (±3 %) a une amplitude de 19 435 \$ et le trafic (±6 %) de 7 223 \$. De combien devrait varier le trafic pour avoir la même amplitude que le coût d'achat ? Cette plage est-elle plausible compte tenu de ce que vous savez des sessions mensuelles ?
 
 ### Exercice 13.5 ⭐ — Une loi normale pour un coût (section 13.2.2 du livre)
 
 Le coût d'achat varie de +2 % en moyenne avec un écart-type de 3 %, suivant une loi normale. Quelle est la probabilité que le coût **baisse** ? Cela vous semble-t-il plausible ? Proposez une loi qui évite le problème.
 
-### Exercice 13.6 ⭐⭐ — Combien de tirages pour 500 € près ? (section 13.2.4 du livre)
+### Exercice 13.6 ⭐⭐ — Combien de tirages pour 500 \$ près ? (section 13.2.4 du livre)
 
-L'écart-type du résultat simulé est d'environ 23 900 €. Combien de tirages faut-il pour connaître le **résultat moyen** à ±500 € près, avec 95 % de confiance ? Vérifiez par simulation avec 40 graines.
+L'écart-type du résultat simulé est d'environ 23 900 \$. Combien de tirages faut-il pour connaître le **résultat moyen** à ±500 \$ près, avec 95 % de confiance ? Vérifiez par simulation avec 40 graines.
 
 ### Exercice 13.7 ⭐⭐⭐ — Répercuter les hausses de coût (sections 13.2.5 et 13.3.3 du livre)
 
-La gérante propose une règle : si le coût d'achat dépasse de 1 point l'hypothèse (+2 %), elle augmente ses prix de 0,5 point en plus des 3 %. Simulez cette règle et comparez le résultat moyen, l'écart-type et la probabilité de perte à ceux d'un prix fixé à +3 %. Que montre cet exemple sur la différence entre **une décision fixe** et **une règle de décision** ?
+La gérante propose une règle : pour chaque point d'écart entre le coût d'achat et l'hypothèse (+2 %), à la hausse ou à la baisse, les prix bougent de 0,5 point dans le même sens, en plus des 3 %. Simulez cette règle et comparez le résultat moyen, l'écart-type et la probabilité de perte à ceux d'un prix fixé à +3 %. Que montre cet exemple sur la différence entre **une décision fixe** et **une règle de décision** ?
 
 ### Exercice 13.8 ⭐⭐ — Un autre scénario de transporteur (section 13.3.2 du livre)
 
@@ -6435,59 +6482,61 @@ def mini(s=20000, c=0.04, p=100, tva=0.2, cout=0.5, fixes=15000, liv=4):
     ca_ht = n * p / (1 + tva)
     return ca_ht - cout * ca_ht - liv * n - fixes
 
-print("résultat de base :", round(mini()), "€ | avec conversion +10 % :", round(mini(c=0.044)), "€ | écart :", round(mini(c=0.044) - mini()), "€")
+print("résultat de base :", round(mini()), "$ | avec conversion +10 % :", round(mini(c=0.044)), "$ | écart :", round(mini(c=0.044) - mini()), "$")
 ```
 <!--sortie-->
 ```text
-résultat de base : 15133 € | avec conversion +10 % : 18147 € | écart : 3013 €
+résultat de base : 15133 $ | avec conversion +10 % : 18147 $ | écart : 3013 $
 ```
 
-(a) 800 commandes ; chiffre d'affaires TTC 80 000 €, soit 66 667 € hors taxe ; achats 33 333 € ; livraison 3 200 € ; charges fixes 15 000 € : **résultat de 15 133 €**. (b) Avec 4,4 % de conversion, 880 commandes : le résultat monte à **18 147 €**, soit **+3 013 €**. Un point de vue utile : dix pour cent de conversion en plus fournissent 20 % de résultat en plus, parce que les charges fixes ne bougent pas (**levier opérationnel**).
+(a) 800 commandes ; chiffre d'affaires TTC 80 000 \$, soit 66 667 \$ hors taxe ; achats 33 333 \$ ; livraison 3 200 \$ ; charges fixes 15 000 \$ : **résultat de 15 133 \$**. (b) Avec 4,4 % de conversion, 880 commandes : le résultat monte à **18 147 \$**, soit **+3 013 \$**. Un point de vue utile : dix pour cent de conversion en plus fournissent 20 % de résultat en plus, parce que les charges fixes ne bougent pas (**levier opérationnel**).
 
 ### Corrigé 13.2
 
 ```python
 d = O.resultat(b, detail=True)
 ecart = d["resultat_avant_retours"] - b["resultat_comptes"]
-print(round(ecart), "€,", round(ecart / b["resultat_comptes"] * 100, 1), "% | variation de stock des comptes :", round(T["cr"].loc[T["cr"]["mois"].str.startswith("2025"), "variation_stock"].sum()), "€")
+print(round(ecart), "$,", round(ecart / b["resultat_comptes"] * 100, 1), "% | variation de stock des comptes :", round(T["cr"].loc[T["cr"]["mois"].str.startswith("2025"), "variation_stock"].sum()), "$")
 ```
 <!--sortie-->
 ```text
-1890 €, 4.7 % | variation de stock des comptes : -1888 €
+1890 $, 4.7 % | variation de stock des comptes : -1888 $
 ```
 
-L'écart est de **1 890 €**, soit **4,7 %**. Il correspond, à 2 € près, à la **variation de stock** de l'année (−1 888 €) que le modèle ne représente pas. Si l'écart n'avait eu **aucune** explication, il aurait fallu **chercher avant d'utiliser le modèle** : un paramètre mal estimé, un poste de coût oublié, une période mal alignée. Un modèle dont on ne sait pas expliquer l'écart ne doit pas servir à décider.
+L'écart est de **1 890 \$**, soit **4,7 %**. Il correspond, à 2 \$ près, à la **variation de stock** de l'année (−1 888 \$) que le modèle ne représente pas. Si l'écart n'avait eu **aucune** explication, il aurait fallu **chercher avant d'utiliser le modèle** : un paramètre mal estimé, un poste de coût oublié, une période mal alignée. Un modèle dont on ne sait pas expliquer l'écart ne doit pas servir à décider.
 
 ### Corrigé 13.3
 
 ```python
 d_orders = (b["sessions_pay"] * b["conv_pay"] + b["sessions_aut"] * b["conv_aut"]) * 0.01
 effet = R(trafic=0.01) - base
-print("effet de +1 % de trafic :", round(effet), "€ | commandes en plus :", round(d_orders, 2), "| résultat par commande de plus :", round(effet / d_orders, 2), "€")
+print("effet de +1 % de trafic :", round(effet), "$ | commandes en plus :", round(d_orders, 2), "| résultat par commande de plus :", round(effet / d_orders, 2), "$")
 ```
 <!--sortie-->
 ```text
-effet de +1 % de trafic : 1204 € | commandes en plus : 60.78 | résultat par commande de plus : 19.81 €
+effet de +1 % de trafic : 1204 $ | commandes en plus : 60.78 | résultat par commande de plus : 19.81 $
 ```
 
-+1 % de trafic donne **+1 204 €** pour **60,8 commandes** de plus : une commande du site de plus rapporte environ **19,81 €**. À la main : un panier de 101,63 € TTC fait 84,69 € hors taxe ; le coût d'achat de ses 2,77 articles vaut environ 52,9 € ; la livraison coûte 4,20 € ; les frais bancaires et le personnel variable environ 1,5 € + 3,7 € ; le coût net moyen des retours environ 2,5 €. Il reste de l'ordre de 20 €, ce que donne le modèle : la **marge de contribution** d'une commande est de près d'**un quart de son chiffre d'affaires hors taxe**.
++1 % de trafic donne **+1 204 \$** pour **60,8 commandes** de plus : une commande du site de plus rapporte environ **19,81 \$**. À la main : un panier de 101,63 \$ TTC fait 84,69 \$ hors taxe ; le coût d'achat de ses 2,77 articles vaut environ 52,9 \$ ; la livraison coûte 4,20 \$ ; les frais bancaires et le personnel variable environ 1,5 \$ + 3,7 \$ ; le coût net moyen des retours environ 2,5 \$. Il reste de l'ordre de 20 \$, ce que donne le modèle : la **marge de contribution** d'une commande est de près d'**un quart de son chiffre d'affaires hors taxe**.
 
 ### Corrigé 13.4
 
-Il faut une amplitude de 19 435 € pour 7 223 € à ±6 %, soit **un facteur 2,7** : le trafic devrait varier d'environ **±16 %** (19 435 / 1 204 € par point). Sur les sessions mensuelles, l'écart d'un mois à l'autre atteint 18 % (mais en grande partie par saison) : un écart annuel de ±16 % est **peu plausible** pour une année sans événement exceptionnel. Le classement « coût d'achat avant trafic » est donc robuste pour la boutique, ce qui n'est pas vrai de toutes les plages.
+Il faut une amplitude de 19 435 \$ pour 7 223 \$ à ±6 %, soit **un facteur 2,7** : le trafic devrait varier d'environ **±16 %** (19 435 \$ divisés par 1 204 \$ pour 1 %). Pour les sessions mensuelles de 2025, l'écart-type vaut 18 % de la moyenne (mais en grande partie à cause de la saison) : un écart annuel de ±16 % est **peu plausible** pour une année sans événement exceptionnel. Le classement « coût d'achat avant trafic » est donc robuste pour la boutique, ce qui n'est pas vrai de toutes les plages.
 
 ### Corrigé 13.5
 
 ```python
-from scipy.stats import norm
+from scipy.stats import norm, truncnorm
 print("P(baisse) =", round(norm.cdf(-0.02 / 0.03), 4))
+print("moyenne de la normale tronquée à zéro :", round(truncnorm.mean(-0.02 / 0.03, np.inf, loc=0.02, scale=0.03) * 100, 2), "%")
 ```
 <!--sortie-->
 ```text
 P(baisse) = 0.2525
+moyenne de la normale tronquée à zéro : 3.28 %
 ```
 
-$P(X<0)=\Phi\!\left(\frac{0-0{,}02}{0{,}03}\right)=\Phi(-0{,}667)\approx25{,}25\ \%$ : une chance sur quatre que le coût d'achat **baisse**, ce qui n'est guère plausible quand les fournisseurs annoncent des hausses. On corrige en choisissant une loi qui ne prend que des valeurs positives pour le **facteur** de variation (par exemple une loi **log-normale** sur $1+\Delta$), ou en tronquant la normale à zéro ; l'essentiel est d'**écrire** pourquoi.
+$P(X<0)=\Phi\!\left(\frac{0-0{,}02}{0{,}03}\right)=\Phi(-0{,}667)\approx25{,}25\ \%$ : une chance sur quatre que le coût d'achat **baisse**, ce qui n'est guère plausible quand les fournisseurs annoncent des hausses. On corrige en choisissant une loi dont la **variation** $\Delta$ n'est jamais négative : une loi **triangulaire** entre 0 % et un maximum, une loi log-normale sur $\Delta$ lui-même, ou une normale tronquée à zéro. Deux pièges : une loi log-normale sur le facteur $1+\Delta$ ne suffit pas (elle interdit un coût négatif, pas une baisse) ; et tronquer déplace la moyenne, ici de 2 % à 3,3 %, il faut donc réajuster les paramètres. L'essentiel est d'**écrire** pourquoi.
 
 ### Corrigé 13.6
 
@@ -6496,15 +6545,15 @@ sigma = 23926
 print("n =", round((1.96 * sigma / 500) ** 2))
 P = O.PARAMS_ANNEE_PROCHAINE
 moy = [O.resultat_rapide(b, O.tirages(8800, seed=s, params=P), prix=0.03).mean() for s in range(40)]
-print("écart-type de la moyenne sur 40 graines :", round(np.std(moy)), "€ | demi-largeur à 95 % :", round(1.96 * np.std(moy)), "€")
+print("écart-type de la moyenne sur 40 graines :", round(np.std(moy)), "$ | demi-largeur à 95 % :", round(1.96 * np.std(moy)), "$")
 ```
 <!--sortie-->
 ```text
 n = 8797
-écart-type de la moyenne sur 40 graines : 274 € | demi-largeur à 95 % : 537 €
+écart-type de la moyenne sur 40 graines : 274 $ | demi-largeur à 95 % : 537 $
 ```
 
-L'erreur de la moyenne de $n$ tirages est $\sigma/\sqrt n$ ; pour qu'elle soit de $500/1{,}96$, il faut $n=(1{,}96\sigma/500)^2\approx$ **8 797 tirages**. La simulation avec 8 800 tirages et 40 graines donne un écart-type de la moyenne de 274 €, donc une demi-largeur à 95 % d'environ 537 € : de l'ordre de la précision visée (les 40 graines ne donnent qu'une estimation de cet écart-type).
+L'erreur de la moyenne de $n$ tirages est $\sigma/\sqrt n$ ; pour qu'elle soit de $500/1{,}96$, il faut $n=(1{,}96\sigma/500)^2\approx$ **8 797 tirages**. La simulation avec 8 800 tirages et 40 graines donne un écart-type de la moyenne de 274 \$, donc une demi-largeur à 95 % d'environ 537 \$ : de l'ordre de la précision visée (les 40 graines ne donnent qu'une estimation de cet écart-type). Cette précision est celle du **calcul** : elle ne dit rien de l'incertitude du résultat de l'année prochaine, qui reste mesurée par les 23 900 \$.
 
 ### Corrigé 13.7
 
@@ -6522,7 +6571,7 @@ prix fixé à +3 %         moyenne   18213 | écart-type   23926 | perte 22.6 %
 règle de répercussion    moyenne   18302 | écart-type   17204 | perte 14.2 %
 ```
 
-Le résultat moyen est quasiment le même (18 213 € contre 18 302 €), mais l'**écart-type tombe de 23 926 € à 17 204 €** et la probabilité de perte de **22,6 % à 14,2 %**. Une **règle de décision** (« je répercute la moitié des hausses ») **réduit le risque** sans coûter d'espérance, parce qu'elle fait varier le prix **en sens contraire** du coût : c'est une corrélation voulue entre un paramètre incertain et une décision. Un prix fixé ne profite pas de cette information. (Le modèle suppose que l'élasticité reste la même : une règle de prix qui bouge peut aussi perturber la clientèle, ce que le modèle ignore.)
+Le résultat moyen est quasiment le même (18 213 \$ contre 18 302 \$), mais l'**écart-type tombe de 23 926 \$ à 17 204 \$** et la probabilité de perte de **22,6 % à 14,2 %**. Une **règle de décision** (« je répercute la moitié des variations de coût ») **réduit le risque** sans baisser la moyenne, parce qu'elle fait varier le prix **dans le même sens** que le coût : l'effet de l'un compense une partie de l'effet de l'autre. C'est une corrélation voulue entre un paramètre incertain et une décision. Un prix fixé ne profite pas de cette information. (La règle suppose que le coût réel est connu au moment de fixer les prix. Le modèle suppose aussi que l'élasticité reste la même : une règle de prix qui bouge peut aussi perturber la clientèle, ce que le modèle ignore.)
 
 ### Corrigé 13.8
 
@@ -6540,7 +6589,7 @@ surcoût : 1242 | colis abîmés évités : 39.8 | économie : 3373 | gain net :
 surcoût de remplacement maximal : 54.3 %
 ```
 
-Surcoût de 20 % : **1 242 €** ; colis abîmés évités : 1 478 × (4,2 % − 1,5 %) ≈ **39,8** ; économie (remboursement HT d'un panier moyen) : **3 373 €** ; **gain net : 2 132 €**. L'opération reste gagnante tant que le surcoût de remplacement est inférieur à environ **54 %** (3 373 / 6 208 €, le coût actuel de livraison des colis du transporteur C). C'est un **seuil de bascule** que l'on peut présenter à la gérante, avec le rappel que l'hypothèse « chaque colis abîmé est remboursé en totalité » est discutable.
+Surcoût de 20 % : **1 242 \$** ; colis abîmés évités : 1 478 × (4,2 % − 1,5 %) ≈ **39,8** ; économie (remboursement HT d'un panier moyen) : **3 373 \$** ; **gain net : 2 132 \$**. L'opération reste gagnante tant que le surcoût de remplacement est inférieur à environ **54 %** (3 373 / 6 208 \$, le coût actuel de livraison des colis du transporteur C). C'est un **seuil de bascule** que l'on peut présenter à la gérante, avec le rappel que l'hypothèse « chaque colis abîmé est remboursé en totalité » est discutable.
 
 ### Corrigé 13.9
 
@@ -6563,13 +6612,13 @@ meilleure option par élasticité : {0.6: 'Hausse de 5 %', 1.2: 'Hausse de 5 %',
 plus grand regret par option : {'Prix inchangé': 40317, 'Indexation de 3 %': 15865, 'Hausse de 5 %': 12052, 'Baisse de 5 %': 82955}
 ```
 
-La **hausse de 5 %** est la meilleure pour les élasticités de 0,6, 1,2 et 3,0 ; pour 4,0 (au-delà de tous les seuils), c'est la **baisse de 5 %**. Le plus grand regret est de **12 052 €** pour la hausse de 5 %, **15 865 €** pour l'indexation, 40 317 € pour le prix inchangé et 82 955 € pour la baisse : la hausse de 5 % **minimise le regret maximal** même en couvrant des élasticités élevées. On voit aussi que la **recommandation ne change qu'au-delà d'une élasticité de 3,2** : tant que l'on n'y croit pas, la hausse domine.
+La **hausse de 5 %** est la meilleure pour les élasticités de 0,6, 1,2 et 3,0 ; pour 4,0 (au-delà de tous les seuils), c'est la **baisse de 5 %**. Le plus grand regret est de **12 052 \$** pour la hausse de 5 %, **15 865 \$** pour l'indexation, 40 317 \$ pour le prix inchangé et 82 955 \$ pour la baisse : la hausse de 5 % **minimise le regret maximal** même en couvrant des élasticités élevées. On voit aussi que la **recommandation ne change qu'au-delà d'une élasticité de 3,2** : tant que l'on ne croit pas à une telle valeur, la hausse domine dans ce modèle.
 
 ### Corrigé 13.10
 
 Éléments de réponse (une note acceptable contient ces trois chiffres, chacun avec sa phrase).
 
-- **Probabilité de perte avec indexation de 3 % : 22,6 %** (10 000 tirages, médiane 17 834 €, intervalle à 80 % de −11 755 € à 49 067 €). « Une année sur quatre environ, on perd de l'argent. »
+- **Probabilité de perte avec indexation de 3 % : 22,6 %** (10 000 tirages, médiane 17 834 \$, intervalle à 80 % de −11 755 \$ à 49 067 \$). « Si nos hypothèses sont bonnes, nous avons un peu plus d'une chance sur cinq de perdre de l'argent l'an prochain. »
 - **Seuil de coût d'achat : +1,31 %.** « Une hausse de 1,3 % non répercutée annule le résultat de 2025. »
 - **Élasticité-seuil de la baisse de 5 % : 3,6.** « Baisser les prix ne rapporte que si chaque 1 % de baisse fait gagner plus de 3,6 % de commandes. »
 - **Réserves** : le modèle suppose une élasticité constante (non mesurée), six lois sur neuf sont des hypothèses, les retours ne figurent pas dans le compte de résultat simulé et sont ajoutés par le modèle, les chiffres sont des ordres de grandeur.
@@ -6594,7 +6643,7 @@ Avant tout calcul, vous **reformulez la question** (livre, introduction et 6.1) 
 
 > **Sur les jours de promotion, la marge brute dégagée est-elle supérieure à celle que l'on aurait dégagée sans promotion ?**
 
-Elle suppose un **contrefactuel** (ce qui se serait passé sans promotion) que l'on ne verra jamais : il faudra l'**estimer**, et dire avec quelle incertitude. La méthode suit huit étapes, chacune appuyée sur un chapitre du livre :
+Elle suppose un **contrefactuel** (ce qui se serait passé sans promotion) que l'on ne verra jamais : il faudra l'**estimer**, et dire avec quelle incertitude. La méthode suit sept étapes, chacune appuyée sur un chapitre du livre :
 
 | Étape | Question | Chapitre du livre |
 |---|---|---|
@@ -6651,18 +6700,18 @@ pct = lambda b: (np.exp(b) - 1) * 100
 b, ic = mod.params["promo_active"], mod.conf_int().loc["promo_active"]
 print("effet de la promotion sur les commandes : %+.1f %% (IC à 95 %% : %+.1f à %+.1f)" % (pct(b), pct(ic[0]), pct(ic[1])))
 icp = mod.conf_int().loc["pub7"]
-print("effet de 1 000 € de publicité hebdomadaire : %+.2f %% (IC à 95 %% : %+.2f à %+.2f) | R² : %.2f" % (pct(mod.params["pub7"]), pct(icp[0]), pct(icp[1]), mod.rsquared))
+print("effet de 1 000 $ de publicité hebdomadaire : %+.2f %% (IC à 95 %% : %+.2f à %+.2f) | R² : %.2f" % (pct(mod.params["pub7"]), pct(icp[0]), pct(icp[1]), mod.rsquared))
 naif = smf.ols("np.log(nb_commandes) ~ promo_active", data=j).fit()
 print("régression sans contrôle : %+.1f %%" % pct(naif.params["promo_active"]))
 ```
 <!--sortie-->
 ```text
 effet de la promotion sur les commandes : +19.2 % (IC à 95 % : +13.5 à +25.1)
-effet de 1 000 € de publicité hebdomadaire : +0.73 % (IC à 95 % : -4.55 à +6.31) | R² : 0.78
+effet de 1 000 $ de publicité hebdomadaire : +0.73 % (IC à 95 % : -4.55 à +6.31) | R² : 0.78
 régression sans contrôle : +8.7 %
 ```
 
-**Lecture.** Avec les contrôles, l'effet de la promotion sur les commandes est de **+19,2 %**, avec un intervalle de 13,5 à 25,1 % : plus du double de l'écart brut (7,9 %), parce que les promotions tombent en saison creuse. Sans contrôle, la régression ne trouve que 8,7 %. Pour la publicité, l'estimation (+0,73 % par 1 000 € hebdomadaires) a un intervalle de −4,6 à +6,3 % qui contient à la fois zéro et l'effet programmé (+1,5 %) : les données ne permettent pas de trancher.
+**Lecture.** Avec les contrôles, l'effet de la promotion sur les commandes est de **+19,2 %**, avec un intervalle de 13,5 à 25,1 % : plus du double de l'écart brut (7,9 %), parce que les promotions tombent en saison creuse. Sans contrôle, la régression ne trouve que 8,7 %. Pour la publicité, l'estimation (+0,73 % par 1 000 \$ hebdomadaires) a un intervalle de −4,6 à +6,3 % qui contient à la fois zéro et l'effet programmé (+1,5 %) : les données ne permettent pas de trancher.
 
 ### P.4 Étape 3 : le contrefactuel de marge
 
@@ -6677,14 +6726,14 @@ marge_j["date"] = pd.to_datetime(marge_j["date"])
 j = j.merge(marge_j, on="date")
 pr, npr = j[j["promo_active"] == 1], j[j["promo_active"] == 0]
 mo_np, mo_p = npr["marge"].sum() / npr["nb_commandes"].sum(), pr["marge"].sum() / pr["nb_commandes"].sum()
-print("marge par commande : hors promotion", round(mo_np, 2), "€ | en promotion", round(mo_p, 2), "€")
+print("marge par commande : hors promotion", round(mo_np, 2), "$ | en promotion", round(mo_p, 2), "$")
 ```
 <!--sortie-->
 ```text
-marge par commande : hors promotion 32.08 € | en promotion 23.62 €
+marge par commande : hors promotion 32.08 $ | en promotion 23.62 $
 ```
 
-**Lecture.** Une commande rapporte en moyenne 32,08 € de marge hors promotion et 23,62 € en promotion : les remises (55,5 % des commandes en promotion portent le code « SOLDES », à −20 %) font perdre un quart de la marge par commande.
+**Lecture.** Une commande rapporte en moyenne 32,08 \$ de marge hors promotion et 23,62 \$ en promotion : les remises (55,5 % des commandes en promotion portent le code « SOLDES », à −20 %, calcul en P.6) font perdre un quart de la marge par commande.
 
 Le **contrefactuel** : sans promotion, il y aurait eu $N/(1+e)$ commandes (où $N$ est le nombre réel et $e$ l'effet estimé), chacune rapportant la marge d'une commande ordinaire. L'**incrément de marge** est la marge réelle moins cette marge contrefactuelle.
 
@@ -6694,30 +6743,30 @@ def increment(e, marge_ordre=mo_np):
     return pr["marge"].sum() - commandes_sans * marge_ordre
 
 e_hat, e_bas, e_haut = np.exp(b) - 1, np.exp(ic[0]) - 1, np.exp(ic[1]) - 1
-print("marge réelle des jours de promotion :", round(pr["marge"].sum()), "€")
+print("marge réelle des jours de promotion :", round(pr["marge"].sum()), "$")
 for nom, e in [("effet estimé", e_hat), ("effet bas de l'IC", e_bas), ("effet haut de l'IC", e_haut)]:
-    print(f"{nom:20s} e = {e * 100:5.1f} % | marge sans promotion {pr['nb_commandes'].sum() / (1 + e) * mo_np:8.0f} € | incrément de marge {increment(e):8.0f} €")
+    print(f"{nom:20s} e = {e * 100:5.1f} % | marge sans promotion {pr['nb_commandes'].sum() / (1 + e) * mo_np:8.0f} $ | incrément de marge {increment(e):8.0f} $")
 ```
 <!--sortie-->
 ```text
-marge réelle des jours de promotion : 127977 €
-effet estimé         e =  19.2 % | marge sans promotion   145861 € | incrément de marge   -17884 €
-effet bas de l'IC    e =  13.5 % | marge sans promotion   153101 € | incrément de marge   -25125 €
-effet haut de l'IC   e =  25.1 % | marge sans promotion   138963 € | incrément de marge   -10986 €
+marge réelle des jours de promotion : 127977 $
+effet estimé         e =  19.2 % | marge sans promotion   145861 $ | incrément de marge   -17884 $
+effet bas de l'IC    e =  13.5 % | marge sans promotion   153101 $ | incrément de marge   -25125 $
+effet haut de l'IC   e =  25.1 % | marge sans promotion   138963 $ | incrément de marge   -10986 $
 ```
 
 La promotion **vend plus mais gagne moins** : même avec l'extrémité haute de l'intervalle de confiance de l'effet, l'incrément de marge est négatif. On n'a pas encore compté le surcoût publicitaire des jours de promotion.
 
 ```python
 pub_supp = pr["depense_pub"].sum() - len(pr) * npr["depense_pub"].mean()
-print("surcoût publicitaire des jours de promotion :", round(pub_supp), "€ | incrément de marge après publicité :", round(increment(e_hat) - pub_supp), "€")
+print("surcoût publicitaire des jours de promotion :", round(pub_supp), "$ | incrément de marge après publicité :", round(increment(e_hat) - pub_supp), "$")
 ```
 <!--sortie-->
 ```text
-surcoût publicitaire des jours de promotion : 7132 € | incrément de marge après publicité : -25016 €
+surcoût publicitaire des jours de promotion : 7132 $ | incrément de marge après publicité : -25016 $
 ```
 
-**Lecture.** Le gain de commandes ne compense pas la perte de marge par commande : l'incrément de marge est de **−17 884 €** à l'effet estimé, de −10 986 € à la borne haute de l'intervalle, et de **−25 016 €** une fois la publicité supplémentaire (7 132 €) comptée.
+**Lecture.** Le gain de commandes ne compense pas la perte de marge par commande : l'incrément de marge est de **−17 884 \$** à l'effet estimé, de −10 986 \$ à la borne haute de l'intervalle, et de **−25 016 \$** une fois la publicité supplémentaire (7 132 \$) comptée. Ce surcoût est une comparaison **brute** avec la moyenne de tous les autres jours ; à mois égal, il serait plus élevé encore, ce qui ne ferait que renforcer la conclusion.
 
 ### P.5 Étape 4 : l'incertitude et la sensibilité
 
@@ -6727,16 +6776,16 @@ L'effet estimé est incertain, et le contrefactuel suppose que la marge par comm
 rng = np.random.default_rng(42)
 se = (ic[1] - ic[0]) / (2 * 1.96)
 sims = np.array([increment(np.exp(rng.normal(b, se)) - 1, mo_np * rng.uniform(0.9, 1.1)) for _ in range(5000)])
-print("incrément de marge simulé : médiane", round(np.median(sims)), "€ | intervalle à 90 % :", round(np.percentile(sims, 5)), "à", round(np.percentile(sims, 95)), "€")
+print("incrément de marge simulé : médiane", round(np.median(sims)), "$ | intervalle à 90 % :", round(np.percentile(sims, 5)), "à", round(np.percentile(sims, 95)), "$")
 print("part des simulations où la promotion gagne de l'argent :", round((sims > 0).mean() * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
-incrément de marge simulé : médiane -17864 € | intervalle à 90 % : -32456 à -3416 €
+incrément de marge simulé : médiane -17864 $ | intervalle à 90 % : -32456 à -3416 $
 part des simulations où la promotion gagne de l'argent : 1.0 %
 ```
 
-**Lecture.** L'incrément de marge simulé a pour médiane −17 864 € (90 % des simulations entre −32 456 € et −3 416 €) ; la promotion ne gagne de l'argent que dans 1 % des simulations.
+**Lecture.** L'incrément de marge simulé a pour médiane −17 864 \$ (90 % des simulations entre −32 456 \$ et −3 416 \$) ; la promotion ne gagne de l'argent que dans 1 % des simulations.
 
 La conclusion est **robuste** aux deux sources d'incertitude que l'on a modélisées : dans presque toutes les simulations, la promotion fait perdre de la marge. Il reste des incertitudes **non modélisées** (voir P.8).
 
@@ -6783,7 +6832,7 @@ détecter +10 % de commandes : environ 57 jours par groupe (écart-type résidue
 détecter +20 % de commandes : environ 17 jours par groupe (écart-type résiduel du log : 0.179)
 ```
 
-**Lecture.** Pour détecter +10 % de commandes avec un test sur des jours, il faut environ 57 jours par groupe ; +5 % en exigerait 212. Une expérience sur quelques semaines ne tranche que les effets d'au moins 10 à 20 %.
+**Lecture.** Pour détecter +10 % de commandes avec un test sur des jours, il faut environ 57 jours par groupe ; +5 % en exigerait 212. Une expérience de cinq semaines (34 jours en tout) ne détecte donc de façon fiable que les effets d'environ 20 % et plus ; il faut près de quatre mois pour +10 %. Ces nombres supposent des jours indépendants une fois les contrôles retirés : ce sont des minimums. Et pour juger la **rentabilité**, il faut comparer l'effet au seuil de P.6, pas à zéro.
 
 > ✅ **À retenir.** Quand on ne peut pas expérimenter, on **estime** un contrefactuel ; quand on peut, on **expérimente**. Dans les deux cas, on annonce l'incertitude et le seuil de bascule, pas seulement une moyenne.
 
@@ -6794,16 +6843,16 @@ Le message tient en cinq lignes, chacune avec un chiffre ; on le **produit par l
 ```python
 fr = lambda v, nd=0: f"{v:,.{nd}f}".replace(",", " ").replace(".", ",")
 print(f"1) Les {len(pr)} jours de promotion ont vu {fr(pct(b), 1)} % de commandes en plus que des jours comparables (intervalle : {fr(pct(ic[0]), 1)} à {fr(pct(ic[1]), 1)} %).")
-print(f"2) La marge par commande tombe de {fr(mo_np, 1)} € à {fr(mo_p, 1)} € à cause des remises.")
-print(f"3) La marge brute des jours de promotion est inférieure de {fr(-increment(e_hat))} € à ce qu'elle aurait été sans promotion (de {fr(-increment(e_haut))} à {fr(-increment(e_bas))} €).")
+print(f"2) La marge par commande tombe de {fr(mo_np, 1)} $ à {fr(mo_p, 1)} $ à cause des remises.")
+print(f"3) La marge brute des jours de promotion est inférieure de {fr(-increment(e_hat))} $ à ce qu'elle aurait été sans promotion (de {fr(-increment(e_haut))} à {fr(-increment(e_bas))} $).")
 print(f"4) Il aurait fallu {fr(e_seuil * 100, 0)} % de commandes en plus pour ne pas perdre de marge.")
 print(f"5) Sur {fr(len(sims))} simulations, la promotion gagne de l'argent dans {fr((sims > 0).mean() * 100, 1)} % des cas.")
 ```
 <!--sortie-->
 ```text
 1) Les 153 jours de promotion ont vu 19,2 % de commandes en plus que des jours comparables (intervalle : 13,5 à 25,1 %).
-2) La marge par commande tombe de 32,1 € à 23,6 € à cause des remises.
-3) La marge brute des jours de promotion est inférieure de 17 884 € à ce qu'elle aurait été sans promotion (de 10 986 à 25 125 €).
+2) La marge par commande tombe de 32,1 $ à 23,6 $ à cause des remises.
+3) La marge brute des jours de promotion est inférieure de 17 884 $ à ce qu'elle aurait été sans promotion (de 10 986 à 25 125 $).
 4) Il aurait fallu 36 % de commandes en plus pour ne pas perdre de marge.
 5) Sur 5 000 simulations, la promotion gagne de l'argent dans 1,0 % des cas.
 ```
@@ -6857,7 +6906,7 @@ destinataires par groupe pour 80 % de puissance : 30362
 
 ### Exploration (chapitre 1)
 
-1. Le panier moyen vaut 100,4 € et la médiane 79,8 € ; 61 % des commandes sont inférieures à la moyenne. Que dit ce couple de chiffres, et lequel annoncez-vous ?
+1. Le panier moyen vaut 100,4 \$ et la médiane 79,8 \$ ; 61 % des commandes sont inférieures à la moyenne. Que dit ce couple de chiffres, et lequel annoncez-vous ?
 2. En moyenne, un jour de promotion rapporte **moins** de chiffre d'affaires qu'un jour ordinaire, et pourtant, mois par mois, il rapporte **plus**. Comment est-ce possible ?
 3. Pourquoi la règle des 1,5 écart interquartile appliquée au chiffre d'affaires quotidien signale-t-elle surtout des jours de novembre et de décembre ? Que faire à la place ?
 4. Distinguez une anomalie, une erreur et un événement, avec un exemple pour chacun.
@@ -6869,7 +6918,7 @@ destinataires par groupe pour 80 % de puissance : 30362
 7. Une refonte de page est répartie 50/50 mais l'on observe 20 048 sessions en A et 18 574 en B. Est-ce un hasard ? Que faire avant de lire les conversions ?
 8. Pourquoi regarder les résultats d'un test A/B tous les jours et s'arrêter dès que p < 0,05 est-il dangereux ?
 9. Combien de personnes par groupe faut-il pour détecter, avec 80 % de puissance et un seuil de 5 %, le passage d'un taux de 4,0 % à 4,6 % ?
-10. La corrélation entre dépense publicitaire et commandes est de 0,53 sur l'année, et de 0,11 à mois égal. Que s'est-il passé ?
+10. La corrélation entre dépense publicitaire et commandes est de 0,53 sur toute la période, et de 0,11 à mois égal. Que s'est-il passé ?
 
 ### Régression (chapitre 3)
 
@@ -6884,8 +6933,8 @@ destinataires par groupe pour 80 % de puissance : 30362
 16. Pourquoi standardise-t-on les variables avant une segmentation par k-moyennes ?
 17. Une segmentation en quatre groupes a une silhouette de 0,28. Que faut-il en penser ?
 18. Pourquoi les cohortes les plus récentes semblent-elles « moins fidèles » dans une matrice de rétention ?
-19. Un client a commandé il y a 20 jours, 12 fois dans l'année, pour 1 200 € : que dit son score RFM ?
-20. Marge annuelle par client actif de 69 €, rétention annuelle de 80 %, taux d'actualisation de 10 % : quelle est la valeur vie client par la formule simple $m\,r/(1+d-r)$ ?
+19. Un client a commandé il y a 20 jours, 12 fois dans l'année, pour 1 200 \$ : que dit son score RFM ?
+20. Marge annuelle par client de 69 \$, rétention annuelle de 80 %, taux d'actualisation de 10 % : quelle est la valeur vie client par la formule simple $m\,r/(1+d-r)$ ?
 
 ### Séries temporelles (chapitre 5)
 
@@ -6898,23 +6947,23 @@ destinataires par groupe pour 80 % de puissance : 30362
 
 25. Quels éléments doit contenir la fiche d'un KPI ?
 26. Donnez un exemple de la loi de Goodhart avec un indicateur de la boutique.
-27. Le chiffre d'affaires du site se décompose en sessions × conversion × panier : vérifiez-le avec 127 022 sessions, 4,785 % de conversion et 101,63 € de panier.
+27. Le chiffre d'affaires du site se décompose en sessions × conversion × panier : vérifiez-le avec 127 022 sessions, 4,785 % de conversion et 101,63 \$ de panier.
 28. Un taux de livraisons à l'heure oscille autour de 92 % avec un écart-type hebdomadaire de 2 points. Quelles limites de contrôle à ±3 écarts-types ? Une semaine à 87 % est-elle un signal ?
 
 ### Chapitres complémentaires (7 à 13)
 
-29. Budget : 100 unités à 10 € ; réalisé : 110 unités à 9,50 €. Décomposez l'écart de chiffre d'affaires en effet volume et effet prix.
+29. Budget : 100 unités à 10 \$ ; réalisé : 110 unités à 9,50 \$. Décomposez l'écart de chiffre d'affaires en effet volume et effet prix.
 30. Que sont les « 5 pourquoi », et pourquoi faut-il tester une cause supposée plutôt que de l'affirmer ?
 31. Les 20 % de produits les plus vendus font 51 % du chiffre d'affaires, et non 80 % : que dit-on de la « règle des 80/20 » ? Que mesure une analyse ABC ?
-32. Votre coût d'acquisition d'un client est de 98,6 € contre une médiane de secteur de 18 €. Peut-on conclure que vous dépensez cinq fois trop ?
-33. Coûts fixes annuels de 400 000 € et taux de marge sur coûts variables de 38 % : quel est le seuil de rentabilité ?
-34. Résultat d'exploitation de 39 879 € pour un chiffre d'affaires hors taxe de 1 103 969 € : quelle est la marge d'exploitation, et en quoi diffère-t-elle de la marge brute ?
-35. Quel est le seuil de rentabilité d'une dépense publicitaire, exprimé en ROAS (chiffre d'affaires sur dépense), si la marge est de 38 % du chiffre d'affaires hors taxe ?
+32. Votre coût d'acquisition d'un client est de 98,6 \$ contre une médiane de secteur de 18 \$. Peut-on conclure que vous dépensez cinq fois trop ?
+33. Coûts fixes annuels de 400 000 \$ et taux de marge sur coûts variables de 38 % : quel est le seuil de rentabilité ?
+34. Résultat d'exploitation de 39 879 \$ pour un chiffre d'affaires hors taxe de 1 103 969 \$ : quelle est la marge d'exploitation, et en quoi diffère-t-elle de la marge brute ?
+35. Quel est le seuil de rentabilité d'une dépense publicitaire, exprimé en ROAS (chiffre d'affaires hors taxe sur dépense), si la marge est de 38 % de ce chiffre d'affaires ?
 36. 127 022 sessions, 6 078 commandes : quel est le taux de conversion ? Pourquoi dépend-il de la source de trafic ?
 37. Demande moyenne de 12 unités par jour, écart-type journalier de 4, délai de 10 jours, niveau de service visé de 95 % ($z=1{,}65$) : stock de sécurité et point de commande ?
 38. Sept départs sur un effectif moyen de 64 : quel est le taux de turnover ? Pourquoi faut-il être prudent avec ce taux ?
 39. Qu'apporte un diagramme en tornade ? Quelle est sa limite ?
-40. Une simulation de Monte-Carlo donne un résultat médian de 17 834 € et une probabilité de perte de 22,6 %. Comment le présentez-vous, et que ne dit-elle pas ?
+40. Une simulation de Monte-Carlo donne un résultat médian de 17 834 \$ et une probabilité de perte de 22,6 %. Comment le présentez-vous, et que ne dit-elle pas ?
 
 ## Corrigés des questions
 
@@ -6931,7 +6980,7 @@ print("Q9  n par groupe :", int(np.ceil(NormalIndPower().solve_power(effect_size
 print("Q11 effet en % :", round((np.exp(0.176) - 1) * 100, 1))
 cote = 0.03 / 0.97 * 3.11
 print("Q14 probabilité pour le Site :", round(cote / (1 + cote) * 100, 1), "%")
-print("Q20 valeur vie client :", round(69 * 0.8 / (1 + 0.10 - 0.8), 1), "€")
+print("Q20 valeur vie client :", round(69 * 0.8 / (1 + 0.10 - 0.8), 1), "$")
 v = [100, 110, 90, 120]
 print("Q24 moyennes mobiles à 3 mois :", [round(float(np.mean(v[i - 2:i + 1])), 1) for i in (2, 3)])
 print("Q27 CA du site :", round(127022 * 0.04785 * 101.63))
@@ -6951,7 +7000,7 @@ Q7  chi2 de la répartition : 56.3 | p = 6.4e-14 | part de B : 48.1 %
 Q9  n par groupe : 17923
 Q11 effet en % : 19.2
 Q14 probabilité pour le Site : 8.8 %
-Q20 valeur vie client : 184.0 €
+Q20 valeur vie client : 184.0 $
 Q24 moyennes mobiles à 3 mois : [100.0, 106.7]
 Q27 CA du site : 617707
 Q28 limites : 86 à 98 | z de 87 % : -2.5
@@ -6964,7 +7013,7 @@ Q37 stock de sécurité : 20.9 | point de commande : 140.9
 Q38 turnover : 10.9 %
 ```
 
-**1.** La moyenne dépasse la médiane de 26 % et 61 % des commandes sont sous la moyenne : la distribution est **asymétrique à droite** (quelques gros paniers). On annonce la **médiane** (79,8 €) avec les quartiles, et l'on peut citer la moyenne pour le chiffre d'affaires total (1.1.1, 1.1.6).
+**1.** La moyenne dépasse la médiane de 26 % et 61 % des commandes sont sous la moyenne : la distribution est **asymétrique à droite** (quelques gros paniers). On annonce la **médiane** (79,8 \$) avec les quartiles, et l'on peut citer la moyenne pour le chiffre d'affaires total (1.1.1, 1.1.6).
 
 **2.** C'est le **paradoxe de Simpson** : les promotions tombent en saison creuse (janvier, été), donc la moyenne globale compare des mois différents ; **dans chaque mois comparable**, la promotion rapporte plus. Il faut comparer à **période égale**, jamais sur la moyenne globale (1.2.5).
 
@@ -6974,7 +7023,7 @@ Q38 turnover : 10.9 %
 
 **5.** La p-valeur est la probabilité, si l'hypothèse nulle est vraie, d'observer un écart au moins aussi grand que celui mesuré. Ce n'est **pas** la probabilité que l'hypothèse nulle soit vraie, ni la probabilité que le résultat soit dû au hasard, ni une mesure de la **taille** ou de l'**importance** de l'effet (2.1.2, 2.1.3).
 
-**6.** L'écart (0,46 point) n'est **pas significatif** (p = 0,14) ; cela ne prouve pas l'absence d'effet : avec 6 000 par groupe, la puissance pour un vrai écart de 0,4 point n'est que d'environ 24 %. On ne conclut pas, et l'on refait le test avec plus de monde (environ 30 000 par groupe pour 80 % de puissance) (2.2.2, 2.5).
+**6.** L'écart (0,47 point) n'est **pas significatif** (p = 0,14) ; cela ne prouve pas l'absence d'effet : avec 6 000 par groupe, la puissance pour un vrai écart de 0,4 point n'est que d'environ 24 %. On ne conclut pas, et l'on refait le test avec plus de monde (environ 30 000 par groupe pour 80 % de puissance) (2.2.2, 2.5).
 
 **7.** Non : $\chi^2\approx56$, $p\approx6\times10^{-14}$ (code ci-dessus) ; 48,1 % des sessions en B au lieu de 50 %. C'est un **ratio d'échantillon défectueux** (ici le filtre de robots n'a été appliqué qu'au groupe B). Il faut d'abord comprendre et corriger la répartition : tant qu'elle est faussée, la comparaison ne l'est pas moins (2.2.4).
 
@@ -6988,21 +7037,21 @@ Q38 turnover : 10.9 %
 
 **12.** C'est l'effet d'une variable lorsque **les autres variables du modèle sont gardées constantes**. Une régression simple attribue à la promotion ce qui vient de la saison, du jour de la semaine, etc. : la régression multiple **sépare** ces effets, d'où des coefficients différents (3.1.3).
 
-**13.** Les erreurs de jours consécutifs sont **corrélées** (autocorrélation) et leur variance n'est pas constante : les erreurs standard classiques sont trop petites et les intervalles trop étroits. Les erreurs robustes (HAC) corrigent cet effet (3.1.7).
+**13.** Les erreurs de jours consécutifs peuvent être **corrélées** (autocorrélation) et leur variance n'est pas toujours constante : les erreurs standard classiques sont alors souvent trop petites et les intervalles trop étroits. Les erreurs robustes (HAC) tiennent compte de ces deux effets (3.1.7).
 
 **14.** Cote en Boutique $=0{,}03/0{,}97\approx0{,}031$ ; cote pour le Site $\approx0{,}031\times3{,}11\approx0{,}096$, soit une probabilité d'environ **8,8 %** (code ci-dessus). Un rapport de cotes de 3 ne triple pas la probabilité, sauf quand elle est petite (3.3.1).
 
 **15.** Non. Un R² élevé dit que le modèle **reproduit** bien les variations observées, pas qu'il en détermine la **cause**. **Expliquer** demande un modèle interprétable et des hypothèses causales ; **prédire** demande de bonnes prévisions sur des données nouvelles (jeu de test), quelle que soit l'interprétation des coefficients (3.1.8).
 
-**16.** Parce que les k-moyennes reposent sur des **distances** : une variable en euros (milliers) écraserait une variable en nombre de commandes (dizaines). On ramène les variables à des échelles comparables, par exemple en les centrant et réduisant (4.1.4).
+**16.** Parce que les k-moyennes reposent sur des **distances** : une variable en dollars (milliers) écraserait une variable en nombre de commandes (dizaines). On ramène les variables à des échelles comparables, par exemple en les centrant et réduisant (4.1.4).
 
 **17.** Une silhouette de 0,28 indique une **structure faible** : les groupes se recouvrent. La segmentation peut quand même être **utile** si elle est stable et si les groupes se comportent différemment (réachat), mais on ne doit pas la présenter comme des « familles naturelles » de clients (4.1.5, 4.1.7).
 
 **18.** À cause de l'**observation tronquée à droite** : une cohorte récente n'a pas encore vécu autant de mois que les anciennes ; ses cellules lointaines sont vides, ou reposent sur peu de données. Comparer des cohortes à **âge égal**, jamais à date égale (4.2.6).
 
-**19.** Un score **élevé** sur les trois axes : récence (très récent), fréquence (12 commandes) et montant (1 200 €) la placent dans les meilleurs quintiles. Le score classe des clients **relativement** aux autres, il ne dit pas pourquoi (4.3.1).
+**19.** Un score **élevé** sur les trois axes : récence (très récent), fréquence (12 commandes) et montant (1 200 \$) le placent dans les meilleurs quintiles. Le score classe des clients **relativement** aux autres, il ne dit pas pourquoi (4.3.1).
 
-**20.** $69\times0{,}8/(1+0{,}10-0{,}8)=184$ € (code ci-dessus). La formule suppose une rétention constante et un horizon infini : elle donne un ordre de grandeur, pas une valeur à garantir (4.3.2).
+**20.** $69\times0{,}8/(1+0{,}10-0{,}8)=184$ \$ (code ci-dessus). Cette formule ne compte que les années **à venir** ; celle du livre, qui compte aussi l'année en cours, donnerait $184+69=253$ \$. Les deux supposent une rétention constante et un horizon infini : elles donnent un ordre de grandeur, pas une valeur à garantir (4.3.2).
 
 **21.** En janvier, les ventes valent en moyenne **82 % d'un mois moyen** (18 % de moins) : l'indice est le rapport entre le niveau de janvier et le niveau de référence de la tendance (5.1.4).
 
@@ -7016,11 +7065,11 @@ Q38 turnover : 10.9 %
 
 **26.** Si l'on fixe pour cible le **nombre de commandes** en promotion, on pousse les remises : les commandes montent, la marge baisse. Autre exemple : fixer un panier minimum pour la livraison gratuite augmente le panier moyen mais peut faire baisser le chiffre d'affaires. Dès qu'un indicateur devient une cible, il cesse d'être un bon indicateur (6.1.6).
 
-**27.** $127\,022\times0{,}04785\times101{,}63\approx617\,707$ € avec les valeurs arrondies de l'énoncé (code ci-dessus) et exactement 617 715,45 € avec les valeurs non arrondies : l'égalité est exacte à l'euro près. L'arbre sert à **localiser** l'origine d'une variation (6.2.1).
+**27.** $127\,022\times0{,}04785\times101{,}63\approx617\,707$ \$ avec les valeurs arrondies de l'énoncé (code ci-dessus) et exactement 617 715,45 \$ avec les valeurs non arrondies : l'égalité est alors exacte au centime près. L'arbre sert à **localiser** l'origine d'une variation (6.2.1).
 
-**28.** Limites : $92\pm6$, soit de **86 % à 98 %**. Une semaine à 87 % reste **dans les limites** ($z=-2{,}5$) : ce n'est pas un signal à elle seule ; plusieurs semaines consécutives sous la moyenne, ou une semaine sous 86 %, en seraient un (6.3.4, 6.3.5).
+**28.** Limites : $92\pm6$, soit de **86 % à 98 %**. Une semaine à 87 % reste **dans les limites** ($z=-2{,}5$) : ce n'est pas un signal à elle seule, mais elle tombe dans la zone orange (entre 2 et 3 écarts-types), à surveiller ; une semaine sous 86 %, ou une longue série de semaines sous la moyenne, serait un signal (6.3.4, 6.3.5).
 
-**29.** Effet volume $=(110-100)\times10=+100$ € ; effet prix $=(9{,}5-10)\times110=-55$ € ; total $+45$ € $=1\,045-1\,000$ (code ci-dessus). La convention utilisée (volume au prix budgété, prix aux quantités réelles) fait que les deux effets **somment** à l'écart (7.2).
+**29.** Effet volume $=(110-100)\times10=+100$ \$ ; effet prix $=(9{,}5-10)\times110=-55$ \$ ; total $+45$ \$ $=1\,045-1\,000$ (code ci-dessus). La convention utilisée (volume au prix budgété, prix aux quantités réelles) fait que les deux effets **somment** à l'écart (7.2).
 
 **30.** Les « 5 pourquoi » consistent à demander successivement « pourquoi ? » pour remonter d'un symptôme à une cause. Chaque cause supposée est une **hypothèse** : on la teste avec les données (corrélation, comparaison, expérience) ; sinon on ne peut écrire que « cause probable » (7.3).
 
@@ -7028,21 +7077,21 @@ Q38 turnover : 10.9 %
 
 **32.** Non, pas sans comprendre : les **définitions** peuvent différer (quels coûts compte-t-on, quels clients sont « nouveaux » ?), tout comme la période et la taille. Un écart avec une référence est une **question**, pas une conclusion (8.2).
 
-**33.** $400\,000/0{,}38\approx1\,052\,632$ € de chiffre d'affaires (code ci-dessus) : en dessous, l'entreprise perd de l'argent (9.3).
+**33.** $400\,000/0{,}38\approx1\,052\,632$ \$ de chiffre d'affaires (code ci-dessus) : en dessous, l'entreprise perd de l'argent (9.3).
 
-**34.** $39\,879/1\,103\,969\approx3{,}6\ \%$. La **marge brute** ne retire que les achats ; la **marge d'exploitation** retire aussi le personnel, les loyers, le marketing, la livraison et les autres charges (9.2).
+**34.** $39\,879/1\,103\,969\approx3{,}6\ \%$. La **marge brute** ne retire que le coût des marchandises vendues (les achats corrigés de la variation de stock) ; la **marge d'exploitation** retire aussi le personnel, les loyers, le marketing, la livraison et les autres charges (9.2).
 
-**35.** Il faut un ROAS d'au moins $1/0{,}38\approx2{,}6$ : en dessous, chaque euro de publicité rapporte moins d'un euro de marge (10.2).
+**35.** Il faut un ROAS d'au moins $1/0{,}38\approx2{,}6$ : en dessous, chaque dollar de publicité rapporte moins d'un dollar de marge (10.2).
 
 **36.** $6\,078/127\,022\approx4{,}78\ \%$. La conversion dépend de la **source** (un trafic issu d'un e-mail, déjà client, convertit bien mieux qu'un trafic de réseaux sociaux) : la conversion globale varie avec le **mix** du trafic, pas seulement avec la qualité du site (10.1).
 
-**37.** Stock de sécurité $=1{,}65\times4\times\sqrt{10}\approx20{,}9$ ; point de commande $=12\times10+20{,}9\approx140{,}9$, soit environ **141 unités** (code ci-dessus) (11.2).
+**37.** Stock de sécurité $=1{,}65\times4\times\sqrt{10}\approx20{,}9$ ; point de commande $=12\times10+20{,}9\approx140{,}9$, soit environ **141 unités** (code ci-dessus), en supposant un délai toujours égal à 10 jours (11.2).
 
 **38.** $7/64\approx10{,}9\ \%$. Avec **peu d'événements** (7 départs), l'intervalle de confiance est très large : un taux de 11 % n'est pas distinguable de 5 % ou de 20 % ; on compare avec prudence entre postes ou sites (12.1).
 
 **39.** Le diagramme en tornade classe les paramètres selon l'**effet sur le résultat** d'une variation de chacun, **un à la fois** : il montre où l'incertitude compte le plus. Sa limite : il ignore les **dépendances** entre paramètres et suppose des plages choisies à la main (13.1).
 
-**40.** On présente la **médiane**, un **intervalle** (par exemple 80 %) et la **probabilité de perte** : « dans un cas sur cinq, l'année serait déficitaire ». La simulation ne prédit rien : elle ne vaut que par les **hypothèses** (lois, plages, dépendances) qui l'alimentent (13.2, 13.3).
+**40.** On présente la **médiane**, un **intervalle** (par exemple 80 %) et la **probabilité de perte** : « dans un peu plus d'un cas simulé sur cinq, l'année serait déficitaire ». La simulation ne prédit rien : elle ne vaut que par les **hypothèses** (lois, plages, dépendances) qui l'alimentent (13.2, 13.3).
 
 ## Votre grille d'auto-évaluation
 

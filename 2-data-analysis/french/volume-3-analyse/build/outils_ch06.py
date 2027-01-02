@@ -150,15 +150,15 @@ def fig_goodhart(d, nom="ch06-goodhart.png"):
     ind = indices_goodhart(d)
     cas = [("Promotion : jours de promotion\ncontre autres jours", "promo", ("commandes\npar jour", "marge HT\npar jour")),
            ("Seuil de panier à 40 $ :\npaniers retenus contre tous", "seuil", ("panier\nmoyen", "chiffre\nd'affaires")),
-           ("+20 000 sessions « réseaux » :\navant contre après", "trafic", ("commandes", "taux de\nconversion"))]
+           ("+20 000 sessions « réseaux » :\naprès contre avant", "trafic", ("commandes", "taux de\nconversion"))]
     fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.5), sharey=True)
     for ax, (titre, cle, (l1, l2)) in zip(axes, cas):
         a, b = ind[cle]
         ax.bar([0, 1], [a, b], color=[BLEU, ORANGE], width=0.6); ax.axhline(100, color=MUET, lw=1, ls="--")
         for i, v in enumerate([a, b]):
-            ax.text(i, v + 2, f"{v:.0f}", ha="center", fontsize=10)
+            ax.text(i, 50, f"{v:.0f}", ha="center", fontsize=10, color="white", weight="bold")
         ax.set_xticks([0, 1]); ax.set_xticklabels([l1, l2], fontsize=8.5); ax.set_title(titre, loc="left", fontsize=9); ax.grid(False)
-    axes[0].set_ylim(60, 135); axes[0].set_ylabel("indice (100 = référence)", fontsize=8.5)
+    axes[0].set_ylim(0, 138); axes[0].set_ylabel("indice (100 = référence)", fontsize=8.5)
     save(fig, nom)
 
 
@@ -208,11 +208,12 @@ def fig_benchmark(d, nom="ch06-benchmark.png"):
     for yy, r in zip(y, t.itertuples()):
         ax.barh(yy, 1, left=0, height=0.55, color="#dbe7f7")
         z = (r.boutique - r.quartile_1) / (r.quartile_3 - r.quartile_1)
+        loin = ">" if z > 1.6 else ("<" if z < -0.6 else "o")     # triangle : valeur ramenée au bord du graphique
         z = np.clip(z, -0.6, 1.6)
         c = {"meilleur": AQUA, "dans la norme": BLEU, "moins bon": ROUGE, "à interpréter": MUET}[r.position]
-        ax.scatter([z], [yy], color=c, s=55, zorder=3)
+        ax.scatter([z], [yy], color=c, s=55, zorder=3, marker=loin)
         ax.text(1.75, yy, r.position, va="center", fontsize=8.3, color=c)
-    ax.set_yticks(y); ax.set_yticklabels([s.replace(" (HT, %)", "").replace(" (%)", "").replace(" ($)", "").replace(" (par an)", "") for s in t["indicateur"]], fontsize=8.3)
+    ax.set_yticks(y); ax.set_yticklabels([s.replace(" (HT, %)", "").replace(" (lignes, %)", "").replace(" (%)", "").replace(" ($)", "").replace(" (par an)", "") for s in t["indicateur"]], fontsize=8.3)
     ax.set_xticks([0, 0.5, 1]); ax.set_xticklabels(["1er quartile", "médiane", "3e quartile"], fontsize=8); ax.set_xlim(-0.7, 2.2); ax.grid(False)
     ax.set_title("La boutique (point) par rapport à la zone centrale du secteur (bande bleue ; valeurs fictives)", loc="left", fontsize=9.3)
     save(fig, nom)

@@ -49,7 +49,7 @@ Transporteur B  35.5       73.6           78.5      44.1
 Transporteur C  19.7       47.8           54.0      15.0
 ```
 
-Le transporteur C livre **la moitié** de ses colis à l'heure (47,8 %) contre 84,7 % pour A, et décembre est mauvais pour **tous** : même le meilleur transporteur tombe à 61,7 % ce mois-là. Deux leviers donc, que l'on peut chiffrer : remplacer C par A, et ramener décembre au niveau du reste de l'année.
+Le transporteur C livre **moins de la moitié** de ses colis à l'heure (47,8 %) contre 84,7 % pour A, et décembre est mauvais pour **tous** : même le meilleur transporteur tombe à 61,7 % ce mois-là. Deux leviers donc, que l'on peut chiffrer : remplacer C par A, et ramener décembre au niveau du reste de l'année.
 
 ```python
 ok_hors = liv25[~liv25["dec"]].groupby("transporteur")["ok"].mean(); part = liv25["transporteur"].value_counts(normalize=True)
@@ -64,10 +64,10 @@ print("actuel :", round(actuel * 100, 1), "% | C remplacé par A :", round(seul 
 actuel : 73.5 % | C remplacé par A : 80.7 % | et décembre comme le reste de l'année : 85.1 %
 ```
 
-Le seul remplacement de C porte les livraisons à l'heure de 73,5 % à 80,7 % ; ajouter un décembre aussi bon que le reste de l'année les porte à 85,1 %. L'objectif de **85 %** est donc **tout juste atteignable, à condition d'agir sur les deux leviers** ; avec un seul, il ne l'est pas. Voilà ce que veut dire « ancrer une cible dans les leviers » : on peut raconter, ligne par ligne, d'où viendront les points. (Ces simulations supposent que les nouveaux colis se comportent comme les anciens du même transporteur ; une hypothèse à vérifier en cours de route.)
+Le seul remplacement de C porte les livraisons à l'heure de 73,5 % à 80,7 % ; ajouter un décembre aussi bon que le reste de l'année les porte à 85,1 %. L'objectif de **85 %** est donc **tout juste atteignable, à condition d'agir sur les deux leviers** ; avec un seul, il ne l'est pas (un décembre normal, sans changer de transporteur, donnerait environ 78 %). Voilà ce que veut dire « ancrer une cible dans les leviers » : on peut raconter, ligne par ligne, d'où viendront les points. (Ces simulations supposent que les nouveaux colis se comportent comme les anciens du même transporteur ; une hypothèse à vérifier en cours de route.)
 
 ```python hide
-assert [round(v * 100, 1) for v in (actuel, seul, c_vers_a)] == [73.5, 80.7, 85.1]
+assert [round(v * 100, 1) for v in (actuel, seul, c_vers_a)] == [73.5, 80.7, 85.1] and round((ok_hors * part).sum() * 100) == 78
 assert (tab["a_l_heure"] * 100).round(1).tolist() == [84.7, 73.6, 47.8] and round(tab.loc["Transporteur A", "décembre"] * 100, 1) == 61.7
 ```
 
@@ -104,7 +104,7 @@ Coût d'acquisition d'un client ($)     98.58        11.0     18.0        27.0  
     Frais de personnel / CA HT (%)     12.78        19.0     24.0        29.0 à interpréter
 ```
 
-![La boutique par rapport au secteur : un point par indicateur, la bande bleue étant la zone entre le premier et le troisième quartile du secteur (valeurs fictives). Pour la rupture de stock, le coût d'acquisition et le taux de retour, plus bas est meilleur.](figures/ch06-benchmark.png)
+![La boutique par rapport au secteur : un point par indicateur, la bande bleue étant la zone entre le premier et le troisième quartile du secteur (valeurs fictives). Pour la rupture de stock, le coût d'acquisition et le taux de retour, plus bas est meilleur. Un triangle signale une valeur très éloignée de la bande, ramenée au bord du graphique.](figures/ch06-benchmark.png)
 
 ```python hide
 O.fig_benchmark(d)
@@ -144,7 +144,7 @@ mois : de -7.9 % à 11.0 % | écart-type 6.0 points | mois à plus de 5 % : 7 su
 cellules (mois x catégorie x canal) : écart absolu médian 15.1 % | cellules à plus de 5 % : 82 %
 ```
 
-Sur l'année, le réalisé dépasse le budget de 3,6 %. Par mois, l'écart va de −7,9 % à +11,0 %, avec un écart-type de six points : **sept mois sur douze** sortent d'une fourchette de ±5 %. Dans le détail (mois × catégorie × canal), l'écart absolu médian atteint 15 % et 82 % des cellules s'écartent de plus de 5 %. Conclusion pratique : **un seuil d'alerte plus étroit que l'erreur habituelle du budget alerte en permanence**. Si le budget se trompe de ±6 points d'un mois à l'autre, un voyant rouge à ±5 % sera rouge presque une fois sur deux, et plus personne ne le regardera.
+Sur l'année, le réalisé dépasse le budget de 3,6 %. Par mois, l'écart va de −7,9 % à +11,0 %, avec un écart-type de six points : **sept mois sur douze** sortent d'une fourchette de ±5 %. Dans le détail (mois × catégorie × canal), l'écart absolu médian atteint 15 % et 82 % des cellules s'écartent de plus de 5 %. Conclusion pratique : **un seuil d'alerte plus étroit que l'erreur habituelle du budget alerte en permanence**. Si le budget se trompe de ±6 points d'un mois à l'autre, un voyant rouge à ±5 % s'allumera environ un mois sur deux (sept sur douze en 2025), et plus personne ne le regardera.
 
 > ✅ **À retenir.** Un budget a une **précision**, que l'on mesure sur les années passées. Un seuil sur l'écart au budget doit être **plus large que cette précision** ; sinon on produit des alertes qui n'en sont pas.
 
@@ -194,7 +194,7 @@ assert round(float(np.sqrt(530 * 0.059 * 0.941)), 1) == 5.4 and round(5.4 / 530 
 
 Les cartes de contrôle, inventées pour surveiller des chaînes de production, répondent à la question précédente. On trace l'indicateur dans le temps, avec sa **valeur centrale** et des **limites** à ±3 écarts-types du bruit attendu. Pour une **proportion** (taux de retour, livraisons à l'heure, conversion), l'écart-type du bruit d'une semaine est $\sqrt{\bar p(1-\bar p)/n}$, où $n$ est l'effectif de la semaine : les limites sont plus larges quand $n$ est petit.
 
-Règle de lecture, très simple : un point **hors des limites** est un **signal** (une cause existe probablement) ; un point à l'intérieur est du **bruit** (ne rien faire). On ajoute une zone **orange** entre 2 et 3 écarts-types, et l'on obtient trois couleurs fondées sur la mesure, pas sur l'intuition. Appliquons-le aux livraisons à l'heure, en calculant la valeur centrale et les limites **avant le 24 novembre** (l'historique « normal »), puis en jugeant toutes les semaines.
+Règle de lecture, très simple : un point **hors des limites** est un **signal** (une cause existe probablement) ; un point à l'intérieur **peut s'expliquer par le bruit** (on ne réagit pas, sans pour autant avoir prouvé que rien n'a changé). On ajoute une zone **orange** entre 2 et 3 écarts-types du côté défavorable, et l'on obtient trois couleurs fondées sur la mesure, pas sur l'intuition. Le hasard seul allume l'orange environ une semaine par an et par indicateur : un orange isolé se surveille, un rouge s'instruit. Appliquons-le aux livraisons à l'heure, en calculant la valeur centrale et les limites **avant le 24 novembre** (l'historique « normal »), puis en jugeant toutes les semaines d'au moins 100 livraisons.
 
 ```python
 liv = d["liv"][d["liv"]["date_commande"] >= "2025-01-01"].assign(ok=lambda t: 1 - t["retard"])
@@ -217,9 +217,9 @@ semaine  à l'heure (%)     z
   22/12           44.7 -13.2
 ```
 
-Sur 48 semaines, **44 sont vertes et 4 sont rouges**, et les quatre rouges sont **les quatre semaines de décembre** : 46 % de livraisons à l'heure la semaine du 1er décembre, soit plus de douze écarts-types sous la normale. Une carte de contrôle aurait déclenché l'alerte **dès la première semaine de décembre** ; la gérante, qui regardait quarante chiffres, l'a vue trois semaines plus tard.
+Sur 48 semaines, **44 sont vertes et 4 sont rouges**, et les quatre rouges sont **les quatre semaines de décembre** : 46 % de livraisons à l'heure la semaine du 1er décembre, soit plus de douze écarts-types sous la normale. Une carte de contrôle aurait déclenché l'alerte **dès la première semaine de décembre** (en pratique une semaine après, le temps que le délai promis de six jours soit écoulé) ; la gérante, qui regardait quarante chiffres, l'a vue trois semaines plus tard.
 
-La même carte appliquée au taux de retour n'enregistre **aucun point hors limites** : le taux de retour est stable, et c'est précisément ce que l'on veut savoir pour **ne pas** s'en occuper.
+La même carte appliquée au taux de retour n'enregistre **aucun point hors limites** : rien n'indique que le taux de retour ait changé en cours d'année, et c'est précisément ce que l'on veut savoir pour **ne pas** s'en occuper.
 
 ![Cartes de contrôle de 2025. À gauche, le taux de retour reste dans les limites (pas de signal). À droite, les livraisons à l'heure sortent des limites en décembre (points rouges) : le signal apparaît dès la première semaine.](figures/ch06-cartes-controle.png)
 
@@ -227,6 +227,9 @@ La même carte appliquée au taux de retour n'enregistre **aucun point hors limi
 O.fig_pcharts(d)
 assert len(wl) == 48 and round(pbar * 100, 1) == 78.2 and pd.Series(statut).value_counts().to_dict() == {"vert": 44, "rouge": 4}
 assert [round(v, 1) for v in z.tail(4)] == [-12.7, -10.7, -13.6, -13.2] and round(wl["mean"].iloc[-4] * 100, 1) == 46.1
+zr = (w["mean"] - pb) / np.sqrt(pb * (1 - pb) / w["size"]); assert zr.abs().max() < 2
+pt = wl["sum"].sum() / wl["size"].sum(); zt = (wl["mean"] - pt) / np.sqrt(pt * (1 - pt) / wl["size"])
+assert round(pt * 100, 1) == 73.5 and int((zt > 3).sum()) == 3 and int((zt < -3).sum()) == 4
 ```
 <!--sortie-->
 ```text
@@ -241,15 +244,16 @@ cr_ = (yy["2025"] / yy["2024"] - 1) * 100
 assert (round(cr_.mean(), 1), round(cr_.std(), 1), round(cr_["05"], 1)) == (11.4, 6.5, -1.2) and round((cr_["05"] - cr_.mean()) / cr_.std(), 1) == -1.9
 ```
 
-Trois précautions pour utiliser ces cartes.
+Quatre précautions pour utiliser ces cartes.
 
-- **Calculer les limites sur un historique « normal »**, pas sur la période que l'on juge : si l'on avait inclus décembre dans la valeur centrale, les limites se seraient élargies et l'alerte aurait disparu.
+- **Calculer les limites sur un historique « normal »**, pas sur la période que l'on juge : si l'on avait inclus décembre, la valeur centrale serait tombée de 78,2 % à 73,5 %. Décembre est si mauvais qu'il serait quand même sorti des limites, mais une dégradation plus modérée aurait pu passer inaperçue, et trois bonnes semaines ordinaires auraient été signalées à tort.
 - **Tenir compte de la saison** pour un indicateur saisonnier : un chiffre d'affaires de décembre ne se juge pas sur la moyenne de l'année, mais sur le décembre précédent (chapitre 5).
+- **Se demander si les observations sont indépendantes**, car la formule de l'écart-type le suppose. Une rupture de stock dure souvent plusieurs jours : 140 produit-jours d'une semaine apportent moins d'information que 140 tirages séparés, le bruit réel est plus fort et la carte alerte trop souvent.
 - **Ne pas confondre signal et cause** : la carte dit *quand* quelque chose a changé, pas *quoi*. Ici la cause est à chercher dans la logistique de fin d'année (transporteurs, volumes), ce que le chapitre 11 reprend.
 
 ### 6.3.6 Le tableau de bord d'une page et le dictionnaire des KPI
 
-Il reste à tout assembler. Un tableau de bord réussi tient en **une page**, ne contient que des indicateurs liés à une décision, affiche pour chacun la **valeur**, la **comparaison** (année précédente ou secteur) et la **tendance**, et colore l'état **selon une règle écrite**. Voici celui de la boutique pour 2025 : les huit indicateurs de pilotage retenus, avec leur tendance mensuelle ; la couleur du cadre est la **position par rapport au secteur** (6.3.2).
+Il reste à tout assembler. Un tableau de bord réussi tient en **une page**, ne contient que des indicateurs liés à une décision, affiche pour chacun la **valeur**, la **comparaison** (année précédente ou secteur) et la **tendance**, et colore l'état **selon une règle écrite**. Voici celui de la boutique pour 2025 : les huit indicateurs retenus, avec leur tendance mensuelle ; la couleur du cadre est la **position par rapport au secteur** (6.3.2).
 
 ![Tableau de bord de la boutique en 2025 : huit indicateurs, chacun avec sa valeur annuelle, sa comparaison (2024 ou secteur) et sa tendance mensuelle. Le cadre est vert quand l'indicateur est meilleur que le secteur, bleu dans la norme, rouge moins bon, gris sans référence.](figures/ch06-tableau-bord.png)
 
@@ -263,7 +267,7 @@ figure : ch06-tableau-bord.png
 
 Deux lectures immédiates : les **livraisons à l'heure s'effondrent en fin d'année** (et les ruptures de stock montent à la même période), alors que le chiffre d'affaires et les commandes progressent. C'est exactement le genre de message que quarante chiffres noyaient.
 
-Reste le **dictionnaire des KPI** : une fiche par indicateur (6.1.2), regroupée en tableau. Les seuils d'alerte sont ceux des cartes de contrôle de 6.3.5, calculés sur les semaines « normales » de 2025.
+Reste le **dictionnaire des KPI** : une fiche par indicateur (6.1.2), regroupée en tableau. Les seuils d'alerte viennent des cartes de contrôle de 6.3.5, pour une semaine d'effectif typique : ils sont calculés avant le 24 novembre pour les livraisons, sur toute l'année pour les trois autres. C'est une simplification : la conversion et les ruptures montent en fin d'année, ce qui déplace leur valeur centrale (le cahier refait le calcul, application 6.6).
 
 ```python
 sh = O.seuils_hebdo(d)
@@ -284,13 +288,19 @@ Rupture de stock                7.2        11.6       13.8      139.0
 | **Taux de retour** | lignes retournées ÷ lignes vendues | tous canaux ; semaine de **vente**, **mûrie** trois semaines | responsable des achats | hebdomadaire | plus de 8,3 % / plus de 9,3 % |
 | **Conversion du site** | commandes ÷ sessions | site ; semaine | responsable du site | hebdomadaire | moins de 3,9 % / moins de 3,5 % |
 | **Rupture de stock** | produit-jours en rupture ÷ produit-jours | 20 produits principaux ; semaine | responsable des achats | hebdomadaire | plus de 11,6 % / plus de 13,8 % |
-| **Panier moyen** | CA TTC ÷ commandes distinctes | tous canaux ; mois | gérante | mensuelle | écart à l'an dernier au-delà de la précision du budget (6.3.3) |
-| **Taux de marge brute** | (CA HT − coût d'achat) ÷ CA HT | tous canaux ; mois | gérante | mensuelle | baisse de plus de 2 points d'un mois à l'autre |
+| **Panier moyen** | CA TTC ÷ commandes distinctes | tous canaux ; mois | gérante | mensuelle | recul de plus de 4 % sur le même mois de l'an dernier |
+| **Taux de marge brute** | (CA HT − coût d'achat) ÷ CA HT | tous canaux ; mois | gérante | mensuelle | baisse de plus de 1 point sur le même mois de l'an dernier |
 
 ```python hide
 assert [round(sh[k]["orange"], 1) for k in sh] == [8.3, 71.1, 3.9, 11.6] and [round(sh[k]["rouge"], 1) for k in sh] == [9.3, 67.5, 3.5, 13.8]
 assert [round(sh[k]["p"], 1) for k in sh] == [6.3, 78.2, 4.8, 7.2]
+mm = d["x"].groupby("mois").agg(ca=("montant", "sum"), n=("id_commande", "nunique"), mg=("marge_ht", "sum")); mm["pa"] = mm["ca"] / mm["n"]; mm["tm"] = mm["mg"] / (mm["ca"] / 1.2) * 100
+a24, a25 = mm.loc["2024-01":"2024-12"].reset_index(), mm.loc["2025-01":"2025-12"].reset_index()
+cp, dm = (a25["pa"] / a24["pa"] - 1) * 100, a25["tm"] - a24["tm"]
+assert (round(cp.mean(), 1), round(cp.std(), 1), round(cp.mean() - 2 * cp.std())) == (3.6, 3.9, -4) and round(dm.std(), 1) == 0.4 and int((a25["tm"].diff() < -2).sum()) == 1
 ```
+
+Pour les deux indicateurs mensuels, on compare au **même mois de l'an dernier**, pour ne pas s'alarmer à chaque période de soldes. En 2025, la croissance mensuelle du panier moyen a une moyenne de 3,6 % et un écart-type de 3,9 points : −4 % est à deux écarts-types. L'écart annuel du taux de marge ne varie que de 0,4 point (écart-type) d'un mois à l'autre : une baisse de 1 point sortirait donc nettement de l'ordinaire.
 
 Ce dictionnaire est la **mémoire** du tableau de bord : le jour où le chiffre bouge, il évite de se demander ce qu'il mesure, qui s'en occupe, et à partir de quand on s'alarme.
 

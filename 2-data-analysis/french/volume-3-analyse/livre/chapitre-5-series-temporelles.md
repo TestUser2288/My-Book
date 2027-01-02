@@ -17,14 +17,14 @@ Les deux questions relèvent de l'analyse des **séries temporelles**, c'est-à-
 
 ## Les données du chapitre
 
-> 📦 **Les données.** La série du chapitre est `jours_exploitation.csv` : **1 096 jours** (du 1er janvier 2023 au 31 décembre 2025) avec le nombre de commandes et le **chiffre d'affaires TTC** de la boutique (canaux Boutique, Site et Réseaux confondus), la température, la pluie, un indicateur de promotion et la dépense publicitaire du jour. Une variante, `jours_incidents.csv`, contient les mêmes jours avec des **incidents injectés** (une panne du site, une erreur de saisie, une journée en double…) : nous nous en servons en 5.1.7. Les données sont **simulées** et la **vérité programmée** est connue : la demande progresse de 6 % par an, la saison suit un profil mensuel fixe, le samedi vend plus que le dimanche, une promotion augmente les commandes de 18 %, et les prix ont augmenté de 3 % le 1er janvier 2025. Nous la révélerons au fil du chapitre, pour mesurer ce que l'analyse retrouve et ce qu'elle manque.
+> 📦 **Les données.** La série du chapitre est `jours_exploitation.csv` : **1 096 jours** (du 1er janvier 2023 au 31 décembre 2025) avec le nombre de commandes et le **chiffre d'affaires TTC** de la boutique (canaux Boutique, Site et Réseaux confondus), la température, la pluie, un indicateur de promotion et la dépense publicitaire du jour. Une variante, `jours_incidents.csv`, contient les mêmes jours avec des **incidents injectés** (une panne du site, une erreur de saisie, une journée en double…) : nous nous en servons en 5.1.8. Les données sont **simulées** et la **vérité programmée** est connue : la demande progresse de 6 % par an, la saison suit un profil mensuel fixe, le samedi vend plus que le dimanche, une promotion augmente les commandes de 18 %, et les prix ont augmenté de 3 % le 1er janvier 2025. Nous la révélerons au fil du chapitre, pour mesurer ce que l'analyse retrouve et ce qu'elle manque.
 
 
 Avant tout calcul, **regardons la série**. Les trois années du chiffre d'affaires mensuel, superposées, racontent déjà l'essentiel.
 
-![Chiffre d'affaires mensuel des trois années, superposées : la saison se répète d'une année à l'autre, et chaque courbe est plus haute que la précédente.](figures/ch05-annees.png)
+![Chiffre d'affaires mensuel des trois années, superposées : la saison se répète d'une année à l'autre, et chaque année se situe, dans l'ensemble, au-dessus de la précédente.](figures/ch05-annees.png)
 
-Le chiffre d'affaires annuel passe de 1 138 932 € en 2023 à 1 189 461 € en 2024 (**+4,4 %**) puis à 1 324 764 € en 2025 (**+11,4 %**). Mais l'année est faite de douze mois très inégaux, et la progression visible à l'œil sur la figure mélange trois choses : une **tendance** de fond, une **saison** qui revient chaque année, et du **bruit**. Démêler ces trois composantes, c'est tout l'objet de la section suivante.
+Le chiffre d'affaires annuel passe de 1 138 932 \$ en 2023 à 1 189 461 \$ en 2024 (**+4,4 %**) puis à 1 324 764 \$ en 2025 (**+11,4 %**). Mais l'année est faite de douze mois très inégaux, et la progression visible à l'œil sur la figure mélange trois choses : une **tendance** de fond, une **saison** qui revient chaque année, et du **bruit**. Démêler ces trois composantes, c'est tout l'objet de la section suivante.
 
 > ⚠️ **Piège de départ.** Deux chiffres qui ressemblent à une réponse : « +11,4 % en 2025 » et « décembre : +19,4 % par rapport à novembre » (en 2024). Le premier compare des périodes **de même nature** (deux années entières) ; le second compare deux mois que la saison sépare à elle seule. Savoir lequel est une information, et lequel est un artefact du calendrier, est la compétence centrale du chapitre.
 
@@ -41,7 +41,7 @@ Une série temporelle $y_t$ (le chiffre d'affaires du mois $t$) se lit comme la 
 - La **saison** $S_t$ : un motif qui **se répète à intervalle fixe**, ici chaque année (décembre fort, février faible) et chaque semaine (samedi fort, dimanche faible).
 - Le **résidu** $R_t$ : tout le reste, c'est-à-dire le hasard (le nombre de clients qui poussent la porte un mardi donné) et les événements ponctuels.
 
-Deux manières de les assembler. Dans le **modèle additif**, $y_t=T_t+S_t+R_t$ : la saison ajoute ou retire un nombre **d'euros** constant (« décembre ajoute 60 000 € »). Dans le **modèle multiplicatif**, $y_t=T_t\times S_t\times R_t$ : la saison multiplie le niveau par un **coefficient** (« décembre vaut 1,58 fois un mois moyen »). Le choix dépend de la forme de la série : si l'amplitude des oscillations **grandit avec le niveau**, le multiplicatif est le bon modèle (nous le vérifierons en 5.1.5).
+Deux manières de les assembler. Dans le **modèle additif**, $y_t=T_t+S_t+R_t$ : la saison ajoute ou retire un nombre **de dollars** constant (« décembre ajoute 60 000 \$ »). Dans le **modèle multiplicatif**, $y_t=T_t\times S_t\times R_t$ : la saison multiplie le niveau par un **coefficient** (« décembre vaut 1,58 fois un mois moyen »). Le choix dépend de la forme de la série : si l'amplitude des oscillations **grandit avec le niveau**, le multiplicatif est le bon modèle (nous le vérifierons en 5.1.5).
 
 > 💡 **Intuition.** Pensez à un thermomètre de cuisine placé dans un four dont on monte la température : la tendance est la température de consigne, la saison est la montée et la descente de chaque cycle de chauffe, le résidu est le tremblement de l'aiguille. On ne juge pas la consigne en regardant l'aiguille à un instant.
 
@@ -50,7 +50,7 @@ Pour **voir** la tendance, on remplace chaque mois par la moyenne des douze mois
 ![Chiffre d'affaires mensuel (bleu) et sa tendance (orange), calculée par une moyenne mobile centrée sur douze mois. L'écart entre les deux courbes est la saison et le résidu.](figures/ch05-composantes.png)
 
 
-La tendance est lisse et monte : de juillet 2023 à juin 2025, elle passe de 95 281 € à 109 291 € par mois. La moyenne mobile centrée ne peut pas être calculée aux deux extrémités (il faut six mois avant et après), ce qui est un premier piège que nous retrouverons (5.1.9).
+La tendance est lisse et monte : de juillet 2023 à juin 2025, elle passe de 95 281 \$ à 109 291 \$ par mois. La moyenne mobile centrée ne peut pas être calculée aux deux extrémités (il faut six mois avant et après), ce qui est un premier piège que nous retrouverons (5.1.9).
 
 ### 5.1.2 Choisir le pas : jour, semaine ou mois
 
@@ -63,7 +63,7 @@ La même série existe à plusieurs **pas** : 1 096 points au jour, environ 157 
 
 ![Le même chiffre d'affaires de septembre à décembre 2025 au jour, à la semaine et au mois.](figures/ch05-pas.png)
 
-Un exemple suffit pour se méfier des mois bruts. Février 2025 a vendu 72 642 € et janvier 89 179 € : février est **-18,5 %** plus bas. Mais janvier a 31 jours et février 28 : ramené **au jour**, février vend 2 594 € par jour contre 2 877 € en janvier, soit seulement **-9,8 %**. Plus de la moitié de l'écart apparent vient simplement de la longueur du mois.
+Un exemple suffit pour se méfier des mois bruts. Février 2025 a vendu 72 642 \$ et janvier 89 179 \$ : février est **-18,5 %** plus bas. Mais janvier a 31 jours et février 28 : ramené **au jour**, février vend 2 594 \$ par jour contre 2 877 \$ en janvier, soit seulement **-9,8 %**. Près de la moitié de l'écart apparent vient simplement de la longueur du mois.
 
 > 🧭 **En pratique.** Choisissez le pas selon **la décision**. Un réapprovisionnement hebdomadaire se pilote à la semaine ; un budget annuel au mois. Gardez toujours la série au pas le plus fin : on peut toujours agréger, on ne peut jamais désagréger. Et n'agrégez pas des pourcentages (5.1.9) : on **somme** les montants, puis on calcule le pourcentage.
 
@@ -76,7 +76,7 @@ $$\text{variation annuelle}_t=\frac{y_t}{y_{t-12}}-1.$$
 Elle supprime la saison, mais elle reste **bruyante** quand on la calcule mois par mois. On le voit sur 2025 : les variations mensuelles vont de -1,2 % à 18,5 %, avec un écart-type de 6,2 points, alors que l'année entière progresse de 11,4 %. Un mois isolé qui « baisse de 1 % » n'invalide pas une tendance de +11 %.
 
 
-Pour lisser le bruit sans perdre la comparaison à l'an dernier, on utilise le **glissement annuel** : on somme les **douze derniers mois** et l'on compare à la somme des douze mois d'un an plus tôt. Cette mesure couvre toujours une année complète, donc toute la saison. Ses valeurs racontent l'accélération : 4,4 % à fin 2024, 5,1 % à fin mars 2025, 5,0 % à fin juin, 7,4 % à fin septembre, et 11,4 % à fin 2025. La progression ne se répartit donc pas uniformément : elle s'est nettement accélérée à partir de l'été 2025.
+Pour lisser le bruit sans perdre la comparaison à l'an dernier, on utilise le **glissement annuel** : on somme les **douze derniers mois** et l'on compare à la somme des douze mois d'un an plus tôt. Cette mesure couvre toujours une année complète, donc toute la saison. Ses valeurs racontent l'accélération : 4,4 % à fin 2024, 5,1 % à fin mars 2025, 5,0 % à fin juin, 7,4 % à fin septembre, et 11,4 % à fin 2025. La progression ne se répartit donc pas uniformément : comparé au même semestre de 2024, le premier semestre de 2025 gagne 7,7 % et le second 14,3 %. Attention toutefois au **retard** de cette mesure : une hausse survenue en janvier n'y entre que mois après mois, et n'y pèse en entier qu'au bout d'un an.
 
 > ⚠️ **Piège : la comparaison de mois consécutifs.** De décembre 2024 à janvier 2025, le chiffre d'affaires « chute » de **-43,3 %**. Personne n'en conclura à une catastrophe : janvier est toujours le lendemain de décembre. Comparer deux mois voisins sur une série saisonnière mesure la saison, pas la tendance. Quand on doit absolument comparer un mois au précédent, on le fait sur la série **désaisonnalisée** (5.1.4 et 5.1.5).
 
@@ -92,7 +92,7 @@ Un **indice saisonnier** dit de combien un mois s'écarte d'un mois moyen **à c
 Voici, sur les huit trimestres où la moyenne centrée existe (les deux premiers et les deux derniers trimestres de la série n'en ont pas), le calcul de l'étape 1 et de l'étape 2.
 
 ```text
-trimestre CA (k€) tendance (k€) rapport
+trimestre CA (k$) tendance (k$) rapport
   T3 2023   267,0         286,9   0,930
   T4 2023   381,7         290,9   1,312
   T1 2024   226,0         293,9   0,769
@@ -125,7 +125,7 @@ print(idx.round(3).to_dict())
 
 Décembre vaut 1,583 fois un mois moyen, novembre 1,281, février seulement 0,677 ; les douze indices somment à 12,000. **Désaisonnaliser** une série, c'est diviser chaque mois par son indice : on obtient ce que le mois « aurait vendu » dans un mois moyen, et les mois deviennent enfin comparables entre eux.
 
-> 📐 **Pourquoi normaliser ?** Un indice saisonnier n'a de sens que **relativement** : si tous les indices étaient multipliés par 2, la saison ne changerait pas, mais la série désaisonnalisée serait divisée par 2 et sa tendance serait faussée d'un facteur arbitraire. La normalisation (moyenne 1) fixe l'échelle : la série désaisonnalisée a le **même niveau moyen** que la série d'origine.
+> 📐 **Pourquoi normaliser ?** Un indice saisonnier n'a de sens que **relativement** : si tous les indices étaient multipliés par 2, la saison ne changerait pas, mais la série désaisonnalisée serait divisée par 2 et sa tendance serait faussée d'un facteur arbitraire. La normalisation (moyenne 1) fixe l'échelle : la série désaisonnalisée garde **à peu près le même niveau moyen** que la série d'origine.
 
 ### 5.1.5 Décomposer : additif ou multiplicatif, `seasonal_decompose` et STL
 
@@ -143,11 +143,11 @@ janvier, indice classique : 0.821 | indices STL des trois janviers : [0.735 0.8 
 ```
 
 
-Les deux outils racontent la même saison, avec une nuance instructive. `seasonal_decompose` impose un **profil unique** pour toute la période : janvier vaut 0,821, exactement la valeur calculée à la main plus haut. STL, plus souple, laisse le profil **évoluer lentement** : son indice de janvier est de 0,735 en 2023, 0,800 en 2024 et 0,871 en 2025. Un janvier qui s'étoffe d'une année sur l'autre est un fait que le profil unique ignore ; avec trois années seulement, on ne sait pas encore s'il s'agit d'une vraie évolution de la saison ou du bruit. Avec `robust=True`, STL n'est en outre pas dérangé par un mois exceptionnel.
+Les deux outils racontent la même saison, avec une nuance instructive. `seasonal_decompose` impose un **profil unique** pour toute la période : janvier vaut 0,821, exactement l'indice obtenu en 5.1.4. STL, plus souple, laisse le profil **évoluer lentement** : son indice de janvier est de 0,735 en 2023, 0,800 en 2024 et 0,871 en 2025. Un profil unique ne peut pas montrer un janvier qui s'étoffe d'une année sur l'autre ; mais avec trois années seulement, les données ne disent pas s'il s'agit d'une vraie évolution de la saison ou du bruit (ici, la vérité programmée a un profil fixe : c'est du bruit). Avec `robust=True`, STL est en outre peu dérangé par un mois exceptionnel.
 
 ![Décomposition multiplicative du chiffre d'affaires mensuel : observé, tendance, saison et résidu.](figures/ch05-decomposition.png)
 
-**Additif ou multiplicatif ?** Regardons l'écart entre décembre et février, chaque année. Le **rapport** décembre/février est quasi constant : 2,50 en 2023, 2,46 en 2024, 2,53 en 2025. La **différence** en euros, elle, augmente : 94 306 € en 2023, 93 366 € en 2024, 111 202 € en 2025. La saison se comporte comme un **coefficient** qui s'applique à un niveau qui monte : c'est le signe d'un modèle **multiplicatif**. En pratique, si l'on hésite, on prend le logarithme de la série : un modèle multiplicatif devient additif, et tous les outils additifs redeviennent utilisables.
+**Additif ou multiplicatif ?** Regardons l'écart entre décembre et février, chaque année. Le **rapport** décembre/février est quasi constant : 2,50 en 2023, 2,46 en 2024, 2,53 en 2025. La **différence** en dollars ne l'est pas : 94 306 \$ en 2023, 93 366 \$ en 2024, 111 202 \$ en 2025, soit 18 % de plus en deux ans, à peu près comme le chiffre d'affaires annuel (+16 %). La saison se comporte comme un **coefficient** qui s'applique à un niveau qui monte : c'est le signe d'un modèle **multiplicatif** (un indice plutôt qu'une preuve, avec trois années). En pratique, si l'on hésite, on prend le logarithme de la série : un modèle multiplicatif devient additif, et tous les outils additifs redeviennent utilisables.
 
 Le **résidu** de la décomposition est un indice autour de 1 : il va de 0,941 à 1,052, avec un écart-type de 3,0 % (la valeur la plus basse est celle de 01/2024, le mois où la série s'écarte le plus de « tendance × saison »). Un résidu qui garderait une structure (une série de mois consécutifs tous du même côté de 1, par exemple) dirait que la décomposition a oublié quelque chose, par exemple une **rupture**.
 
@@ -167,9 +167,9 @@ croissance annuelle : 8.2 % ; intervalle à 95 % : [ 6.4 10. ]
 ```
 
 
-La progression estimée est de **8,2 % par an**, avec un intervalle à 95 % de 6,4 % à 10,0 %. Zéro est loin de l'intervalle (la probabilité qu'une telle pente apparaisse par hasard est inférieure à un pour mille) : **oui, les ventes progressent vraiment, au-delà de la saison**.
+La progression estimée est de **8,2 % par an**, avec un intervalle à 95 % de 6,4 % à 10,0 %. Zéro est loin de l'intervalle (si la tendance était nulle, une pente aussi éloignée de zéro apparaîtrait moins d'une fois sur mille) : **oui, les ventes progressent vraiment, au-delà de la saison**.
 
-Deux précautions de méthode. D'abord, les erreurs d'une série temporelle sont **corrélées** d'un mois au suivant ; une régression ordinaire, qui suppose des erreurs indépendantes, annoncerait un intervalle **trop étroit**. L'option `cov_type="HAC"` (erreurs robustes à l'autocorrélation) corrige cela. Ensuite, la droite suppose une croissance **régulière**. Or nous savons que 2025 est différente (prix, voir 5.1.8). Ajoutons à la régression un **saut** de niveau en janvier 2025 : la tendance est alors de **6,5 % par an** (intervalle 3,6 % à 9,6 %) et le saut de **3,5 %** (intervalle -0,8 % à 8,0 %). Les intervalles sont larges, parce que trois années ne fournissent que 36 points ; mais les deux estimations sont proches de ce que la **vérité programmée** annonce : une demande qui croît de **6 % par an** et un prix catalogue relevé de **3 %** au 1er janvier 2025.
+Deux précautions de méthode. D'abord, les erreurs d'une série temporelle sont **corrélées** d'un mois au suivant ; une régression ordinaire, qui suppose des erreurs indépendantes, annoncerait un intervalle **trop étroit**. L'option `cov_type="HAC"` (erreurs robustes à l'autocorrélation) en tient compte, de façon approximative avec 36 points seulement. Ensuite, la droite suppose une croissance **régulière**. Or nous savons que 2025 est différente (prix, voir 5.1.8). Ajoutons à la régression un **saut** de niveau en janvier 2025 : la tendance est alors de **6,5 % par an** (intervalle 3,6 % à 9,6 %) et le saut de **3,5 %** (intervalle -0,8 % à 8,0 %). Les intervalles sont larges, parce que trois années ne fournissent que 36 points, et celui du saut contient zéro : ces données seules ne suffisent pas à l'établir, c'est le catalogue (5.1.8) qui le prouve. Mais les deux estimations sont proches de ce que la **vérité programmée** annonce : une demande qui croît de **6 % par an** et un prix catalogue relevé de **3 %** au 1er janvier 2025.
 
 > 🧪 **Remarque.** La tendance à +8,2 % de la première régression est un **mélange** : de la croissance de fond (6 %) et d'un relèvement de prix ponctuel (3 %) étalé sur toute la série. Elle décrit bien le passé, et prédit mal le futur : si les prix ne montent plus, la progression sera plus proche de 6 % que de 8,2 %. Une tendance estimée n'est jamais une loi ; c'est un **résumé du passé** dont on doit connaître les ingrédients.
 
@@ -189,9 +189,9 @@ print((dow / dow.mean()).round(3).to_dict())          # 0 = lundi ... 6 = dimanc
 
 ![Indice du jour de semaine du chiffre d'affaires quotidien : le samedi est le jour fort, le dimanche le jour faible.](figures/ch05-jours-semaine.png)
 
-Le samedi vend 1,390 fois un jour moyen, le dimanche 0,657 : le samedi vend **2,1 fois plus** que le dimanche. Ce motif hebdomadaire est de loin le plus fort de la série ; il est aussi la raison pour laquelle on ne compare jamais « hier » à « avant-hier ».
+Le samedi vend 1,390 fois un jour moyen, le dimanche 0,657 : le samedi vend **2,1 fois plus** que le dimanche. Ce motif hebdomadaire est presque aussi marqué que la saison annuelle (décembre vend 2,3 fois plus que février), et il revient toutes les semaines : c'est la raison pour laquelle on ne compare jamais « hier » à « avant-hier ».
 
-Au mois, le calendrier agit de façon plus discrète : un mois qui compte cinq samedis au lieu de quatre est mécaniquement un peu plus fort. En pondérant chaque jour par son indice, on obtient un **facteur de calendrier mensuel**. Sur nos 36 mois, il varie de 0,984 à 1,019, soit un écart de **3,5 %** entre le mois le mieux et le moins bien doté. L'effet est modeste, mais il suffit à produire des variations de quelques points d'un mois sur l'autre. Pour une analyse fine, on **corrige** le mois en le divisant par ce facteur ; pour une analyse grossière, on se contente de savoir qu'il existe et de comparer des **mois entiers** à des mois entiers.
+Au mois, le calendrier agit de façon plus discrète : un mois qui compte cinq samedis au lieu de quatre est mécaniquement un peu plus fort. En pondérant chaque jour par son indice, on obtient un **facteur de calendrier mensuel** (une moyenne par jour : il décrit la composition du mois, pas sa longueur). Sur nos 36 mois, il varie de 0,984 à 1,019, soit un écart de **3,5 %** entre le mois le mieux et le moins bien doté. L'effet est modeste, mais il suffit à produire des variations de quelques points d'un mois sur l'autre. Pour une analyse fine, on **corrige** le mois en le divisant par ce facteur ; pour une analyse grossière, on se contente de savoir qu'il existe et de comparer des **mois entiers** à des mois entiers.
 
 > 🧭 **En pratique.** Pour les boutiques ouvertes tous les jours, les « jours ouvrés » ne comptent pas ; pour une entreprise fermée le week-end, on comparerait des **mois à nombre égal de jours ouvrés**. Les jours fériés mobiles (Pâques) et les vacances scolaires sont d'autres effets de calendrier du même type : on les traite avec des variables indicatrices (5.3.1).
 
@@ -204,7 +204,7 @@ Une série réelle n'est pas une jolie courbe : elle contient des **ruptures** (
 Si les ventes passent d'un niveau à un autre le 1er janvier, on cherche **ce qui a changé ce jour-là**. Ici, c'est le prix : comparons le prix catalogue de chaque produit en 2025 et en 2024.
 
 
-Pour les 120 produits vendus les deux années, le rapport du prix de 2025 à celui de 2024 est de **1,030** pour la médiane (minimum 1,030, maximum 1,031) : une **hausse uniforme de 3 %**. Le prix moyen par ligne montre +3,7 % (de 36,51 € à 37,85 €) parce que le mélange des produits vendus change aussi ; comparer produit à produit isole l'effet prix. Conséquence pour l'analyse : une partie de la progression de 2025 n'est **pas** de la demande. On la sépare en **modélisant la rupture** (comme en 5.1.6) ou en exprimant la série en volumes (quantités) plutôt qu'en euros.
+Pour les 120 produits vendus les deux années, le rapport du prix de 2025 à celui de 2024 est de **1,030** pour la médiane (minimum 1,030, maximum 1,031) : une **hausse uniforme de 3 %**. Le prix moyen par ligne montre +3,7 % (de 36,51 \$ à 37,85 \$) parce que le mélange des produits vendus change aussi ; comparer produit à produit isole l'effet prix. Conséquence pour l'analyse : une partie de la progression de 2025 n'est **pas** de la demande. On la sépare en **modélisant la rupture** (comme en 5.1.6) ou en exprimant la série en volumes (quantités) plutôt qu'en dollars.
 
 #### Des incidents : trouver ce qui sort du bruit
 
@@ -234,14 +234,14 @@ print(len(signales), "jours signalés :", {d.strftime("%d/%m/%y"): round(v, 1) f
 
 ![Score z robuste de chaque jour. Les points orange sont signalés au seuil de 3,5 ; les cercles rouges sont les incidents réellement injectés.](figures/ch05-incidents.png)
 
-Au seuil 3,5, 8 jours sont signalés, dont 4 sont de vrais incidents statistiques et 4 de fausses alertes ; en abaissant le seuil à 3, 18 jours sont signalés, dont 7 vrais incidents et 11 fausses alertes. **Ouvrons la vérité programmée** : elle contient 8 incidents (une panne du site de trois jours, une grosse commande professionnelle de 4 200 €, une erreur de saisie qui multiplie par dix le chiffre d'affaires d'un jour, deux jours de fermeture exceptionnelle de la boutique, et la journée en double). Le doublon est trouvé par le contrôle exact ; parmi les 7 incidents statistiques, la règle en retrouve **4** au seuil 3,5 et **7** au seuil 3, au prix de fausses alertes.
+Au seuil 3,5, 8 jours sont signalés, dont 4 sont de vrais incidents statistiques et 4 de fausses alertes ; en abaissant le seuil à 3, 18 jours sont signalés, dont 7 vrais incidents et 11 fausses alertes. **Ouvrons la vérité programmée** : elle contient 8 jours d'incident (une panne du site de trois jours, une grosse commande professionnelle de 4 200 \$, une erreur de saisie qui multiplie par dix le chiffre d'affaires d'un jour, deux jours de fermeture exceptionnelle de la boutique, et la journée en double). Le doublon est trouvé par le contrôle exact ; parmi les 7 incidents statistiques, la règle en retrouve **4** au seuil 3,5 et **7** au seuil 3, au prix de fausses alertes.
 
 La leçon est celle de tout détecteur : **on ne peut détecter que ce qui sort du bruit**. Le chiffre d'affaires d'un jour fluctue d'environ ±24 % sans incident (c'est la dispersion de référence du modèle, la MAD) ; une panne qui retire 55 % des ventes d'un jour ne dépasse pas toujours ce niveau. Les incidents très marqués (l'erreur ×10) sont trouvés par tous les seuils ; les incidents modestes ne se distinguent du hasard qu'au prix de fausses alertes. Le seuil se choisit selon le **coût** d'une erreur : laisser passer un incident, ou vérifier à tort une journée normale.
 
 Que faire d'un incident, une fois trouvé ? Trois traitements, du plus au moins prudent.
 
 - **Le signaler** et garder la valeur (un incident réel fait partie de l'histoire : une vraie panne a bien coûté des ventes).
-- **La corriger** quand c'est une **erreur de saisie** : remplacer la valeur par sa valeur attendue ou par la bonne valeur retrouvée à la source. L'erreur de septembre fait passer le mois de 113 453 € à 141 337 €, soit **1,25 fois** la bonne valeur : laissée telle quelle, elle fausserait la tendance et la prévision de la fin d'année.
+- **La corriger** quand c'est une **erreur de saisie** : remplacer la valeur par sa valeur attendue ou par la bonne valeur retrouvée à la source. L'erreur de septembre fait passer le mois de 113 453 \$ à 141 337 \$, soit **1,25 fois** la bonne valeur : laissée telle quelle, elle fausserait la tendance et la prévision de la fin d'année.
 - **L'exclure** de l'ajustement d'un modèle tout en la gardant dans les données, quand elle n'est pas représentative de l'avenir (une commande exceptionnelle).
 
 > ⚠️ **Piège.** Supprimer silencieusement les jours qui « dérangent » est le meilleur moyen d'obtenir des prévisions trop belles. Chaque traitement se **documente** (chapitre 4 du volume II) : quelle date, quelle règle, quel effet sur le total.
@@ -251,7 +251,7 @@ Que faire d'un incident, une fois trouvé ? Trois traitements, du plus au moins 
 1. **Comparer des mois consécutifs sur une série saisonnière** (5.1.3) : on mesure la saison, pas la tendance.
 2. **Faire la moyenne de pourcentages.** La croissance du chiffre d'affaires de 2025 sur 2024 est de **11,4 %** pour l'ensemble ; par canal, elle est de 0,5 % pour la Boutique, 13,4 % pour les Réseaux et 22,9 % pour le Site. La moyenne simple de ces trois pourcentages donne 12,3 %, ce qui **n'est pas** le taux de l'ensemble : les canaux ont des poids différents. On somme les montants, puis on calcule le pourcentage.
 3. **Oublier les bords de la série.** Une moyenne mobile centrée sur douze mois perd six mois au début et six à la fin : sur 36 mois, la tendance n'en couvre que 24. Une décomposition qui « invente » la tendance aux extrémités se trompe justement là où l'on veut prévoir.
-4. **Conclure avec trop peu de cycles.** Trois années ne donnent que trois observations par mois pour estimer chaque indice saisonnier : un mois exceptionnel pèse beaucoup. Il faut le dire dans les intervalles (5.1.6) et ne pas sur-interpréter.
+4. **Conclure avec trop peu de cycles.** Trois années ne donnent que trois valeurs par mois du calendrier, et seulement deux rapports à la tendance (les bords sont perdus), pour estimer chaque indice saisonnier : un mois exceptionnel pèse beaucoup. Il faut le dire dans les intervalles (5.1.6) et ne pas sur-interpréter.
 5. **Lisser avant de tester ou de prévoir.** Une moyenne mobile crée une **fausse régularité** : ses valeurs voisines partagent des données, donc elles sont très corrélées. Calculer un écart-type ou une corrélation sur une série lissée donne une précision illusoire. On lisse pour **regarder**, pas pour estimer.
 
 
@@ -280,7 +280,7 @@ Une **moyenne mobile** remplace chaque valeur par la moyenne des valeurs voisine
 Un exemple à la main avec $\alpha=0{,}5$ et trois valeurs 100, 110 et 90 : on pose $s_1=100$ ; puis $s_2=0{,}5\times110+0{,}5\times100=105$ ; puis $s_3=0{,}5\times90+0{,}5\times105=97{,}5$. La dernière valeur lissée (97,5) tient compte des trois points, avec des poids 0,5, 0,25 et 0,25 en remontant le temps.
 
 
-En pandas, chacune tient en une ligne.
+En pandas, chacune tient en une ligne. (Par défaut, `ewm` corrige les poids des toutes premières valeurs ; l'option `adjust=False` applique exactement la formule ci-dessus. Après quelques semaines, les deux se confondent.)
 
 ```python
 d = j.loc["2025-09-01":"2025-12-31", "chiffre_affaires"]       # chiffre d'affaires quotidien, de septembre à décembre 2025
@@ -293,7 +293,7 @@ ewm = d.ewm(alpha=0.15).mean()                                  # moyenne expone
 
 Le choix de la fenêtre est un **compromis** entre lissage et retard. Une fenêtre de $w$ jours accuse un retard moyen de $(w-1)/2$ jours : 3 jours pour 7 jours, environ 14 jours pour 28 jours (la figure le montre : la courbe violette n'a pas encore monté quand le chiffre d'affaires de décembre est déjà fort). Une fenêtre de **sept jours** est le choix naturel pour un chiffre d'affaires quotidien : elle contient chaque jour de semaine exactement une fois, donc le créneau hebdomadaire disparaît. Pour la moyenne exponentielle, l'« âge moyen » des données utilisées vaut $(1-\alpha)/\alpha$ : environ 5,7 jours pour $\alpha=0{,}15$.
 
-> ⚠️ **Piège : une série lissée n'est plus une série d'observations.** Chaque valeur d'une moyenne mobile de 7 jours partage six jours avec sa voisine : l'écart-type tombe de 1 570 € (jour) à 978 € (moyenne sur 7 jours), et la corrélation entre deux valeurs consécutives passe de 0,32 à 0,98. Cette régularité est **fabriquée par le lissage** : calculer un écart-type, une corrélation ou un test sur une série lissée donne une précision illusoire. On lisse pour **regarder**, on estime sur les données brutes.
+> ⚠️ **Piège : une série lissée n'est plus une série d'observations.** Chaque valeur d'une moyenne mobile de 7 jours partage six jours avec sa voisine : l'écart-type tombe de 1 570 \$ (jour) à 978 \$ (moyenne sur 7 jours), et la corrélation entre deux valeurs consécutives passe de 0,32 à 0,98. Cette régularité est **fabriquée par le lissage** : calculer un écart-type, une corrélation ou un test sur une série lissée donne une précision illusoire. On lisse pour **regarder**, on estime sur les données brutes.
 
 ### 5.2.2 Des prévisions de référence
 
@@ -305,7 +305,7 @@ Le protocole est celui d'une vraie prévision : on **ne regarde que 2023 et 2024
 2. **Naïve saisonnière** : chaque mois à venir vaut le même mois de l'an dernier.
 3. **Naïve saisonnière × croissance** : le même mois de l'an dernier, multiplié par la croissance de la dernière année (le rapport des douze derniers mois aux douze précédents).
 4. **Moyenne des douze derniers mois** : une valeur plate, la moyenne de 2024.
-5. **Tendance linéaire × indices saisonniers** : on désaisonnalise la série d'entraînement avec les indices de 5.1.4, on ajuste une droite, on la prolonge et on remultiplie par les indices.
+5. **Tendance linéaire × indices saisonniers** : on désaisonnalise la série d'entraînement avec les indices de 5.1.4 (calculés sur les seuls mois d'entraînement), on ajuste une droite, on la prolonge et on remultiplie par les indices.
 6. **Lissage exponentiel de Holt-Winters** : un modèle qui met à jour, chaque mois, un niveau, une pente et des coefficients saisonniers, avec des poids qui décroissent avec l'ancienneté (version multiplicative, avec `statsmodels`).
 
 ```python
@@ -326,16 +326,18 @@ Holt-Winters                     8019.8   9184.9     7.1   1.7     -6.3
 ```
 
 
+(Les mesures MAE, RMSE, MAPE et MASE sont définies en 5.2.3 ; pour l'instant, lisez la colonne MAPE, l'erreur moyenne en pourcentage, et le biais, l'erreur sur le total de l'année.)
+
 ![Les prévisions de 2025 (pointillés) face au réalisé (trait épais gris foncé), pour trois méthodes.](figures/ch05-previsions-2025.png)
 
 Les enseignements se lisent dans le tableau et sur la figure.
 
 - La **naïve** est inutilisable (MAPE de 52,8 %) : elle prend décembre, le meilleur mois, pour le niveau de toute l'année suivante. Elle est pourtant la prévision de quiconque regarde « le dernier chiffre ».
-- La **moyenne des douze derniers mois** (16,7 %) ne connaît pas la saison. Dès qu'une série est saisonnière, une méthode plate est toujours battue.
+- La **moyenne des douze derniers mois** (16,7 %) ne connaît pas la saison. Dès qu'une série est saisonnière, une méthode plate est presque toujours battue.
 - La **naïve saisonnière** (10,2 %) est déjà un bon point de départ : elle connaît la saison et ne coûte rien. **Elle se trompe** parce qu'elle suppose que 2025 sera égale à 2024.
 - Les trois méthodes qui ajoutent une **croissance** font mieux : 7,2 % pour la naïve saisonnière multipliée par la croissance passée (+4,4 %), 7,0 % pour la tendance linéaire avec indices, 7,1 % pour Holt-Winters. Ces trois chiffres sont **proches** : sur 24 mois d'historique, la sophistication n'achète presque rien.
 
-Observons aussi le **biais** : toutes les méthodes sérieuses sous-estiment 2025 de -6,2 % environ (la tendance linéaire prévoit 1 242 249 € pour l'année contre 1 324 764 € réalisés). Le biais est **systématique**, pas aléatoire : 2025 a progressé de 11,4 %, soit bien plus que les +4,4 % observés sur la dernière année d'entraînement, parce que le prix a augmenté de 3 % et que le canal Site a accéléré. **Aucun modèle ne pouvait le savoir** en n'ayant vu que 2023 et 2024 ; c'est ce qui sépare une erreur de méthode d'un changement de régime.
+Observons aussi le **biais** : les trois méthodes avec croissance sous-estiment toutes 2025, d'environ 6 % (la tendance linéaire prévoit 1 242 249 \$ pour l'année contre 1 324 764 \$ réalisés). Le biais est **systématique**, pas aléatoire : 2025 a progressé de 11,4 %, soit bien plus que les +4,4 % observés sur la dernière année d'entraînement, parce que les prix ont augmenté de 3 % et que le nombre de commandes a progressé plus vite qu'en 2024 (+7,6 % contre +5,4 %). **Aucun modèle ne pouvait le savoir** en n'ayant vu que 2023 et 2024 ; c'est ce qui sépare une erreur de méthode d'un changement de régime. C'est aussi pourquoi toutes les MASE du tableau dépassent 1 : 2025 s'est plus éloignée de 2024 que 2024 ne l'avait fait de 2023. Ici, on compare donc les MASE **entre elles**.
 
 > 💡 **Intuition.** Une prévision simple est une **hypothèse de continuité** : « l'avenir ressemblera au passé, à la saison et à la tendance près ». Quand la continuité casse (un prix, un concurrent, une panne), toutes les méthodes simples se trompent **ensemble**, du même côté. Le rôle de l'analyste est alors de le dire, pas de changer de modèle jusqu'à ce que l'erreur diminue.
 
@@ -361,14 +363,14 @@ MAPE honnête : 7.0 % | avec fuite : 6.0 %
 
 L'erreur tombe de 7,0 % à 6,0 % : la fuite améliore **artificiellement** le résultat en laissant la méthode voir les saisons de 2025. En production, ce gain disparaîtrait.
 
-**Règle 2 : on mesure l'erreur avec la bonne règle.** Quatre mesures courantes, que l'on illustre sur trois mois de réalisé $y=(100,\,120,\,80)$ et de prévision $f=(110,\,100,\,90)$ : les erreurs sont $(+10,\,-20,\,+10)$ en valeur absolue (10, 20, 10).
+**Règle 2 : on mesure l'erreur avec la bonne règle.** Quatre mesures courantes, que l'on illustre sur trois mois de réalisé $y=(100,\,120,\,80)$ et de prévision $f=(110,\,100,\,90)$ : les erreurs (prévu moins réalisé) sont $(+10,\,-20,\,+10)$, soit 10, 20 et 10 en valeur absolue.
 
 | Mesure | Formule | Exemple | Ce qu'elle dit |
-|---|---|---|---|
-| **MAE** (erreur absolue moyenne) | moyenne de $\lvert y-f\rvert$ | 13,3 | l'erreur typique, **dans l'unité** de la série (ici des euros) |
+|--------------------------|------------------------------|----------|------------------------------|
+| **MAE** (erreur absolue moyenne) | moyenne de $\lvert y-f\rvert$ | 13,3 | l'erreur typique, **dans l'unité** de la série (ici des dollars) |
 | **RMSE** (racine de l'erreur quadratique moyenne) | $\sqrt{\text{moyenne de }(y-f)^2}$ | 14,1 | comme la MAE, mais **punit les grosses erreurs** ; toujours ≥ MAE |
 | **MAPE** (erreur absolue moyenne en %) | moyenne de $\lvert y-f\rvert/\lvert y\rvert$ | 13,1 % | un **pourcentage**, comparable entre séries |
-| **MASE** (erreur absolue relative à la naïve) | MAE divisée par l'erreur d'une naïve saisonnière sur l'entraînement | — | inférieure à 1 : meilleure que la référence |
+| **MASE** (erreur absolue relative à la naïve) | MAE divisée par l'erreur d'une naïve saisonnière sur l'entraînement | — | inférieure à 1 : erreur plus petite que celle de la référence sur l'entraînement |
 
 
 Le MAPE est la mesure la plus répandue **et la plus trompeuse**. Elle explose quand la valeur réelle est petite (diviser par un jour de faible chiffre d'affaires), et elle est **asymétrique** : prévoir 150 quand on a réalisé 100 coûte 50 %, mais prévoir 100 quand on a réalisé 150 ne coûte que 33 % (la division se fait par le réalisé). Une méthode qui sous-estime est donc avantagée. Pour une série quotidienne, préférez la **MAE** ; pour comparer des séries d'ordres de grandeur différents, la **MASE** est plus sûre. Et quelle que soit la mesure, **annoncez-la** : « MAPE de 7 % » ne veut rien dire sans le pas (jour ? mois ?) et l'horizon.
@@ -384,7 +386,7 @@ Cette fois, on prévoit la série **quotidienne** à un horizon de 28 jours avec
 ```python
 y = j["chiffre_affaires"]
 mae_o, tot_o = O.origines(y)                                    # 48 origines hebdomadaires en 2025, horizon 28 jours
-print(mae_o.mean().round(0).to_dict())                          # MAE quotidienne moyenne, en euros
+print(mae_o.mean().round(0).to_dict())                          # MAE quotidienne moyenne, en dollars
 ```
 <!--sortie-->
 ```text
@@ -392,18 +394,20 @@ print(mae_o.mean().round(0).to_dict())                          # MAE quotidienn
 ```
 
 
+Sur le total des 28 jours, voici l'erreur absolue moyenne, le biais (l'erreur moyenne) et l'écart-type de l'erreur.
+
 ```text
-                            MAE par jour (€)  erreur absolue sur 28 jours (%)  biais sur 28 jours (%)  écart-type du biais (points)
-naïve saisonnière 7 j                  891.0                             10.4                    -3.4                          12.8
-moyenne des 4 mêmes jours              802.0                             11.7                    -2.7                          16.0
-même jour l'an dernier                 872.0                              9.8                    -9.6                           5.4
-an dernier × niveau récent             897.0                              7.2                     0.2                           9.0
-Holt-Winters (7 j)                     718.0                             10.9                    -4.4                          12.7
+                            MAE par jour ($)  erreur absolue sur 28 jours (%)  biais sur 28 jours (%)  écart-type de l'erreur (points)
+naïve saisonnière 7 j                  891.0                             10.4                    -3.4                             12.8
+moyenne des 4 mêmes jours              802.0                             11.7                    -2.7                             16.0
+même jour l'an dernier                 872.0                              9.8                    -9.6                              5.4
+an dernier × niveau récent             897.0                              7.2                     0.2                              9.0
+Holt-Winters (7 j)                     718.0                             10.9                    -4.4                             12.7
 ```
 
 ![Erreur sur le total des 28 jours suivants, pour chacune des 48 origines (la boîte contient la moitié des origines ; le trait rouge est la médiane).](figures/ch05-origines.png)
 
-Le verdict dépend de **ce que l'on prévoit**. À l'échelle de la journée, la meilleure méthode est Holt-Winters avec une MAE de 718 € par jour (contre 891 € pour la naïve de 7 jours), sur un chiffre d'affaires moyen de 3 629 € : l'erreur quotidienne reste d'environ 20 %, ce qui est **énorme** et qu'aucune méthode ne réduira (5.2.6 le montre). À l'échelle du **total des 28 jours**, la meilleure méthode est « l'an dernier × niveau récent », qui se trompe en moyenne de 7,2 % (contre 10,9 % pour Holt-Winters), parce que **la saison annuelle compte plus que la structure hebdomadaire** quand on additionne un mois.
+Le verdict dépend de **ce que l'on prévoit**. À l'échelle de la journée, la meilleure méthode est Holt-Winters avec une MAE de 718 \$ par jour (contre 891 \$ pour la naïve de 7 jours), sur un chiffre d'affaires moyen de 3 629 \$ : l'erreur quotidienne reste d'environ 20 %, ce qui est **énorme** et qu'aucune méthode ne réduira beaucoup (5.2.6 le montre). À l'échelle du **total des 28 jours**, la meilleure méthode est « l'an dernier × niveau récent », qui se trompe en moyenne de 7,2 % (contre 10,9 % pour Holt-Winters), parce que **la saison annuelle compte plus que la structure hebdomadaire** quand on additionne un mois.
 
 On lit aussi sur la figure un deuxième enseignement : deux méthodes de **même erreur moyenne** n'ont pas la même **dispersion**. Une prévision dont l'erreur varie de −20 % à +15 % selon l'origine est plus risquée qu'une prévision qui se trompe toujours de 8 %, même si les deux ont le même écart moyen.
 
@@ -413,7 +417,7 @@ On lit aussi sur la figure un deuxième enseignement : deux méthodes de **même
 
 Une prévision sans intervalle est une promesse que personne ne peut tenir. L'idée la plus simple, et souvent la meilleure, est d'utiliser les **erreurs passées** de la méthode : on regarde la distribution du rapport « réalisé sur prévu » aux origines précédentes, et l'on en tire un intervalle.
 
-On l'applique à la méthode « an dernier × niveau récent » sur le total des 28 jours. On **calibre** l'intervalle sur la première moitié des origines (les 24 premières semaines de 2025), puis on **vérifie** sur la seconde moitié combien de fois le réalisé tombe dedans.
+On l'applique à la méthode « an dernier × niveau récent » sur le total des 28 jours. On **calibre** l'intervalle sur la première moitié des origines (les 24 premières semaines de 2025), puis on **vérifie** sur la seconde moitié combien de fois le réalisé tombe dedans. (Pour être strict, il faudrait laisser quatre semaines entre les deux moitiés, car les périodes prévues se chevauchent à la frontière.)
 
 ```python
 r = 1 / (1 + tot_o["an dernier × niveau récent"] / 100)         # réalisé / prévu à chaque origine
@@ -427,28 +431,28 @@ intervalle : 0.89 à 1.1 × la prévision | couverture sur la seconde moitié : 
 ```
 
 
-L'intervalle « à 80 % » est de 0,89 à 1,10 fois la prévision. La **couverture réelle** sur les 24 origines suivantes est de 79 %, **proche des 80 % visés** : ici, l'intervalle tient. Mais ne concluons pas trop vite : le biais moyen de la méthode passe de -0,8 % sur la première moitié à 1,9 % sur la seconde (la croissance s'est accélérée), et 24 origines qui se chevauchent ne permettent d'estimer une couverture qu'à une dizaine de points près. La règle est donc double : on **vérifie** la couverture de cette façon, et l'on **élargit** l'intervalle si elle est insuffisante, car l'avenir contient des régimes que le passé n'a pas connus.
+L'intervalle « à 80 % » est de 0,89 à 1,10 fois la prévision. La **couverture réelle** sur les 24 origines suivantes est de 79 %, **proche des 80 % visés** : ici, l'intervalle tient. Mais ne concluons pas trop vite : le réalisé était en moyenne 0,8 % au-dessous de la prévision sur la première moitié, il est 1,9 % au-dessus sur la seconde (la croissance a été plus forte en fin d'année), et 24 origines, même indépendantes, n'estimeraient une couverture qu'à une quinzaine de points près ; les nôtres se chevauchent, c'est donc pire. La règle est donc double : on **vérifie** la couverture de cette façon, et l'on **élargit** l'intervalle si elle est insuffisante, car l'avenir contient des régimes que le passé n'a pas connus.
 
-Les méthodes de lissage exponentiel et les modèles ARIMA fournissent aussi des intervalles « théoriques » par simulation, fondés sur l'hypothèse d'erreurs indépendantes et symétriques. Ils sont utiles, et la même vérification s'impose.
+Les méthodes de lissage exponentiel et les modèles ARIMA fournissent aussi des intervalles « théoriques », calculés par formule ou par simulation et fondés sur l'hypothèse d'erreurs indépendantes et symétriques. Ils sont utiles, et la même vérification s'impose.
 
 ### 5.2.6 Ce qu'aucune méthode ne peut faire : le plancher du hasard
 
-Avant de chercher une meilleure méthode, demandons-nous : **quelle est la meilleure erreur possible ?** Même si l'on connaissait parfaitement l'espérance du chiffre d'affaires de chaque jour, le **hasard** (qui entre ce jour-là, ce qu'il achète) laisserait un écart irréductible. Comme nous avons programmé les données, nous pouvons mesurer ce plancher : on simule des journées dont on **connaît** le niveau moyen exact (35 commandes, tirées avec un tirage de Poisson), et l'on tire, pour chaque commande, un panier au hasard parmi les paniers réels de 2025.
+Avant de chercher une meilleure méthode, demandons-nous : **quelle est la meilleure erreur possible ?** Même si l'on connaissait parfaitement l'espérance du chiffre d'affaires de chaque jour, le **hasard** (qui entre ce jour-là, ce qu'il achète) laisserait un écart irréductible. Comme nous avons programmé les données, nous pouvons mesurer ce plancher : on simule des journées dont on **connaît** le niveau moyen exact (35,5 commandes en moyenne, dont le nombre est tiré selon une loi de Poisson), et l'on tire, pour chaque commande, un panier au hasard parmi les paniers réels de 2025.
 
 ```python
 c25 = cmd.loc[cmd["date_commande"] >= "2025-01-01", "id_commande"]
 paniers = lig[lig["id_commande"].isin(c25)].groupby("id_commande")["montant"].sum().values     # un montant par commande de 2025
 rng = np.random.default_rng(0)
 sim = np.array([rng.choice(paniers, rng.poisson(35.5)).sum() for _ in range(5000)])
-print("dispersion du chiffre d'affaires d'un jour de niveau connu :", round(sim.std() / sim.mean() * 100), "% ; MAE plancher :", round(np.mean(np.abs(sim - sim.mean()))), "€")
+print("dispersion du chiffre d'affaires d'un jour de niveau connu :", round(sim.std() / sim.mean() * 100), "% ; MAE plancher :", round(np.mean(np.abs(sim - sim.mean()))), "$")
 ```
 <!--sortie-->
 ```text
-dispersion du chiffre d'affaires d'un jour de niveau connu : 22 % ; MAE plancher : 630 €
+dispersion du chiffre d'affaires d'un jour de niveau connu : 22 % ; MAE plancher : 630 $
 ```
 
 
-Un jour de niveau connu fluctue de **22 %** autour de son espérance, soit une erreur absolue moyenne **incompressible** d'environ **630 €** par jour pour un chiffre d'affaires moyen de 3 627 €. Notre meilleure méthode quotidienne (Holt-Winters, 718 € en moyenne sur les origines) est **tout près de ce plancher** (à moins de cent euros) : il n'y a presque rien à gagner à la raffiner. À l'échelle du mois (1000 commandes en juin 2025), la dispersion tombe à 4,1 %, et l'erreur absolue moyenne plancher à environ **3,2 %**. Nos prévisions mensuelles font entre 7,0 % et 7,2 % : l'écart au plancher (de l'ordre de 4 points) n'est pas du hasard mais le **changement de régime** de 2025 (prix et accélération du Site), que les 24 mois d'historique ne pouvaient pas anticiper.
+Un jour de niveau connu fluctue de **22 %** autour de son espérance, soit une erreur absolue moyenne **incompressible** d'environ **630 \$** par jour pour un chiffre d'affaires moyen de 3 627 \$. Notre meilleure méthode quotidienne (Holt-Winters, 718 \$ en moyenne sur les origines) est **tout près de ce plancher** (à moins de cent dollars) : il n'y a presque rien à gagner à la raffiner. À l'échelle du mois (1 000 commandes en juin 2025), la dispersion tombe à 4,1 %, et l'erreur absolue moyenne plancher à environ **3,2 %**. Nos prévisions mensuelles font entre 7,0 % et 7,2 % : l'écart au plancher (de l'ordre de 4 points) vient surtout du **changement de régime** de 2025 (hausse des prix, commandes en progression plus rapide), que les 24 mois d'historique ne pouvaient pas anticiper.
 
 > ✅ **À retenir.**
 > - Une **moyenne mobile** lisse pour regarder ; elle retarde de $(w-1)/2$ périodes et ne se prête pas à l'estimation statistique.
@@ -470,11 +474,11 @@ Les méthodes de 5.2 prolongent le passé sans comprendre **pourquoi** les vente
 
 L'idée est celle du chapitre 3 (régression linéaire), appliquée au temps : on explique le niveau de ventes de chaque jour par un **calendrier** (le mois, le jour de la semaine), des **décisions** (promotion, dépense publicitaire) et une **tendance**. Les variables qualitatives (le mois, le jour de semaine) deviennent des **indicatrices** : pour chaque modalité, une colonne qui vaut 1 si le jour est de cette modalité, 0 sinon. On prend le **logarithme** de la variable expliquée, pour que les coefficients se lisent comme des **pourcentages** d'effet (un coefficient de 0,17 correspond à une hausse d'environ 19 % : $e^{0{,}17}-1$).
 
-On explique le **nombre de commandes** plutôt que le chiffre d'affaires : le nombre de commandes ne subit pas les remises et les hausses de prix, qui brouilleraient les effets que l'on veut isoler. Pour la publicité, on retient la dépense des **sept derniers jours** (en milliers d'euros), car l'effet d'un jour de publicité s'étale sur les jours suivants.
+On explique le **nombre de commandes** plutôt que le chiffre d'affaires : le nombre de commandes ne subit pas les remises et les hausses de prix, qui brouilleraient les effets que l'on veut isoler. Pour la publicité, on retient la dépense des **sept derniers jours** (en milliers de dollars), car l'effet d'un jour de publicité s'étale sur les jours suivants.
 
 ```python
 dj = j.reset_index().assign(mois=lambda x: x["date"].dt.month, jds=lambda x: x["date"].dt.dayofweek, t=lambda x: (x["date"] - x["date"].min()).dt.days / 365.25)
-dj["pub7"] = dj["depense_pub"].rolling(7, min_periods=1).sum() / 1000        # dépense des 7 derniers jours, en k€
+dj["pub7"] = dj["depense_pub"].rolling(7, min_periods=1).sum() / 1000        # dépense des 7 derniers jours, en k$
 tr5, te5 = dj[dj["date"] < "2025-01-01"], dj[dj["date"] >= "2025-01-01"]
 mod = smf.ols("np.log(nb_commandes) ~ C(mois) + C(jds) + promo_active + pub7 + t", tr5).fit(cov_type="HAC", cov_kwds={"maxlags": 7})
 pct = lambda c: (np.exp(mod.params[c]) - 1) * 100
@@ -488,7 +492,7 @@ print({c: round(float(pct(c)), 1) for c in ("promo_active", "pub7", "t")})
 
 ![Effets estimés par la régression (points bleus, avec leur intervalle à 95 %) et valeurs programmées (losanges rouges).](figures/ch05-effets-regression.png)
 
-Un **jour de promotion** augmente les commandes de **21,7 %** (intervalle de 14,8 % à 29,0 %). La **vérité programmée** est de +18 % : elle tombe dans l'intervalle, et l'analyse a retrouvé l'ordre de grandeur. La **tendance** est estimée à 4,7 % par an (intervalle de 2,2 % à 7,3 %) pour 6 % programmés : même constat. Pour la **publicité**, l'estimation est de -0,8 % par millier d'euros dépensé sur sept jours, avec un intervalle de -6,4 % à 5,2 % : **le zéro est au milieu de l'intervalle**. La vérité programmée est un effet de +1,5 %, qui existe bel et bien ; l'analyse ne peut pas le distinguer du hasard avec trois ans de données quotidiennes, parce qu'un effet de 1,5 % est noyé dans les variations de ±24 % d'un jour. Ce n'est pas une preuve d'inefficacité : c'est un défaut de **puissance** (section 2.5), et seule une expérience délibérée (tester la publicité sur certaines semaines seulement) permettrait de trancher.
+Un **jour de promotion** augmente les commandes de **21,7 %** (intervalle de 14,8 % à 29,0 %). La **vérité programmée** est de +18 % : elle tombe dans l'intervalle, et l'analyse a retrouvé l'ordre de grandeur. La **tendance** est estimée à 4,7 % par an (intervalle de 2,2 % à 7,3 %) pour 6 % programmés : même constat. Pour la **publicité**, l'estimation est de -0,8 % par millier de dollars dépensé sur sept jours, avec un intervalle de -6,4 % à 5,2 % : **zéro est bien à l'intérieur de l'intervalle**. La vérité programmée est un effet de +1,5 %, qui existe bel et bien ; l'analyse ne peut pas le distinguer du hasard avec deux ans de données quotidiennes, parce qu'un effet de 1,5 % est noyé dans les variations du nombre de commandes d'un jour à l'autre (environ ±21 %). Ce n'est pas une preuve d'inefficacité : c'est un défaut de **puissance** (section 2.5), et seule une expérience délibérée (tester la publicité sur certaines semaines seulement) permettrait de trancher.
 
 La régression sert aussi à **prévoir**, à condition de connaître à l'avance les variables : le calendrier est connu, le programme de promotion se décide, la publicité se planifie. Prévoyons les commandes de 2025 avec le modèle ajusté sur 2023-2024, puis convertissons en chiffre d'affaires avec le **panier moyen** de la période d'entraînement.
 
@@ -503,7 +507,7 @@ MAPE mensuelle sur les commandes : 4.4 % | biais : -2.9 %
 ```
 
 
-Sur les **commandes**, l'erreur mensuelle est de 4,4 % (biais de -2,9 %), meilleure que celle de toutes les méthodes simples de 5.2 sur le chiffre d'affaires. Ce n'est pas tout à fait comparable : la régression bénéficie ici de la **connaissance du calendrier de promotion de 2025** et ne subit pas l'effet prix. Si l'on convertit en euros avec le panier moyen de 2023-2024 (99,3 €, alors qu'il vaut 102,3 € en 2025), l'erreur sur le chiffre d'affaires est de 6,6 % (biais de -5,8 %) : la hausse de prix de 2025, que le modèle n'a pas vue, ramène l'erreur au niveau des méthodes simples de 5.2 (7,0 % pour la meilleure).
+Sur les **commandes**, l'erreur mensuelle est de 4,4 % (biais de -2,9 %), meilleure que celle de toutes les méthodes simples de 5.2 sur le chiffre d'affaires. Ce n'est pas tout à fait comparable : la régression bénéficie ici de la **connaissance du calendrier de promotion et des dépenses publicitaires de 2025** et ne subit pas l'effet prix. Si l'on convertit en dollars avec le panier moyen de 2023-2024 (99,3 \$, alors qu'il vaut 102,3 \$ en 2025), l'erreur sur le chiffre d'affaires est de 6,6 % (biais de -5,8 %) : la hausse de prix de 2025, que le modèle n'a pas vue, ramène l'erreur au niveau des méthodes simples de 5.2 (7,0 % pour la meilleure).
 
 > 💡 **Intuition.** La régression ne prédit pas mieux **parce qu'elle est plus savante**, mais parce qu'elle sait quelque chose de plus : le calendrier. Son avantage disparaît quand ce que l'on connaît à l'avance est faux ou incomplet, comme ici pour les prix.
 
@@ -517,15 +521,15 @@ En pratique, `statsmodels` s'en occupe : on donne la série (en logarithme, pour
 import statsmodels.api as sm
 ajust = sm.tsa.SARIMAX(np.log(y[:"2025-09-30"].iloc[-180:]), order=(1, 1, 1), seasonal_order=(0, 1, 1, 7)).fit(disp=False, maxiter=50)
 prevu = np.exp(ajust.forecast(28))                                       # 28 jours après le 30 septembre 2025
-print("octobre 2025 : prévu", round(prevu[:28].sum()), "€ pour 28 jours ; réalisé", round(y["2025-10-01":"2025-10-28"].sum()), "€")
+print("octobre 2025 : prévu", round(prevu[:28].sum()), "$ pour 28 jours ; réalisé", round(y["2025-10-01":"2025-10-28"].sum()), "$")
 ```
 <!--sortie-->
 ```text
-octobre 2025 : prévu 107991 € pour 28 jours ; réalisé 108802 €
+octobre 2025 : prévu 107991 $ pour 28 jours ; réalisé 108802 $
 ```
 
 
-Pour octobre 2025 (28 jours), ce modèle prévoit 107 991 € pour 108 802 € réalisés. Un ajustement isolé ne prouve rien. Comparons donc, comme en 5.2.4, ce modèle à Holt-Winters sur 24 origines (une toutes les deux semaines en 2025), avec un horizon de 28 jours : la MAE quotidienne est de 718 € pour le modèle ARIMA saisonnier et de 690 € pour Holt-Winters ; l'erreur sur le total des 28 jours est de 12,4 % contre 10,0 %. **Le modèle plus savant ne fait pas mieux** : à ce pas et sur cette série, il retrouve la structure hebdomadaire que Holt-Winters capte déjà.
+Pour octobre 2025 (28 jours), ce modèle prévoit 107 991 \$ pour 108 802 \$ réalisés. Un ajustement isolé ne prouve rien. Comparons donc, comme en 5.2.4, ce modèle à Holt-Winters sur 24 origines (une toutes les deux semaines en 2025), avec un horizon de 28 jours : la MAE quotidienne est de 718 \$ pour le modèle ARIMA saisonnier et de 690 \$ pour Holt-Winters ; l'erreur sur le total des 28 jours est de 12,4 % contre 10,0 %. (Holt-Winters obtenait 718 \$ en 5.2.4 : il y était ajusté sur 120 jours au lieu de 180, et jugé sur 48 origines.) **Le modèle plus savant ne fait pas mieux** : à ce pas et sur cette série, il retrouve la structure hebdomadaire que Holt-Winters capte déjà.
 
 > ⚠️ **Prudence avec ARIMA.** Ces modèles demandent de **choisir des ordres**, de vérifier que la série est stationnaire après différenciation, et leurs paramètres peuvent devenir instables sur peu de données : en leur ajoutant des variables explicatives sur une série de 24 mois, nous avons obtenu des coefficients autorégressifs collés à 1 et des prévisions très biaisées. ARIMA vaut son prix quand on a **beaucoup de séries à prévoir** et le temps de les surveiller. Pour une boutique, le lissage exponentiel et la régression avec calendrier suffisent presque toujours.
 
@@ -546,13 +550,13 @@ MAPE du total : direct 7.0 % | bas vers haut 6.9 %
 ```
 
 
-Pour le **total**, les deux approches sont équivalentes (6,99 % pour la prévision directe, 6,92 % pour la somme des canaux). L'intérêt de l'approche par canal est ailleurs : elle donne une prévision **pour chaque canal**, utile pour planifier le stock du site et le personnel de la boutique. Et pour cela, partir du total est **mauvais** : répartir le total selon les parts de 2023-2024 donne, pour le Site, une erreur de 19,5 % contre 10,5 % en prévoyant le canal directement, parce que la part du Site croît (la répartition fixe ne le sait pas). Pour la Boutique, les deux approches sont comparables (10,2 % et 9,3 %).
+Pour le **total**, les deux approches sont équivalentes (6,99 % pour la prévision directe, 6,92 % pour la somme des canaux). L'intérêt de l'approche par canal est ailleurs : elle donne une prévision **pour chaque canal**, utile pour planifier le stock du site et le personnel de la boutique. Et pour cela, partir du total peut être **mauvais** : répartir le total selon les parts de 2023-2024 donne, pour le Site, une erreur de 19,5 % contre 10,5 % en prévoyant le canal directement, parce que la part du Site croît (la répartition fixe ne le sait pas). Pour la Boutique, les deux approches sont comparables (10,2 % et 9,3 %). Pour les Réseaux, le petit canal, c'est l'inverse : la répartition du total fait un peu mieux (12,2 % contre 14,4 %), parce que sa part bouge peu et que sa propre série est très bruitée.
 
 > 🧭 **En pratique.** Prévoyez au niveau où l'on **décide** : le total pour le budget, le canal pour la logistique, la catégorie pour les achats. Plus on descend, plus le hasard pèse (5.2.6) : au-dessous d'un certain niveau de détail, la prévision individuelle est moins fiable qu'une répartition du total.
 
 ### 5.3.4 L'effet de l'horizon
 
-Un horizon plus long donne-t-il une prévision moins bonne ? Pour des **niveaux**, oui ; pour des **sommes**, pas forcément. Comparons deux méthodes sur le total de $h$ jours, pour $h$ de 7 à 84, à toutes les origines hebdomadaires de 2025 : la première prolonge le **niveau récent** (moyenne des 28 derniers jours), la seconde reprend le **même jour de l'an dernier**, ajusté du niveau récent.
+Un horizon plus long donne-t-il une prévision moins bonne ? Pour des **niveaux**, oui ; pour des **sommes**, pas forcément. Comparons deux méthodes sur le total de $h$ jours, pour $h$ de 7 à 84, à toutes les origines hebdomadaires de 2025 : la première prolonge le **niveau récent** (moyenne des 28 derniers jours), la seconde reprend le **même jour de l'an dernier**, ajusté du niveau récent (ici, celui des 56 derniers jours au lieu de 28 en 5.2.4, et sur les origines de janvier à début octobre : l'erreur à 28 jours n'est donc pas exactement la même).
 
 ```python
 tab_h = O.erreur_par_horizon(y)                                   # erreur relative (%) sur le total de h jours
@@ -577,7 +581,7 @@ La méthode **saisonnière** s'améliore avec l'horizon : l'erreur passe de 12,5
 
 ### 5.3.5 Des scénarios plutôt qu'un chiffre
 
-La gérante demande « combien en décembre prochain ? ». Une réponse honnête est un **chiffre central** accompagné de **scénarios** qui disent ce qui le ferait varier. Décembre 2025 a rapporté 183 845 €. Pour décembre 2026, la question est la **croissance**, et nous savons depuis 5.2 qu'elle est l'inconnue principale. Trois scénarios :
+La gérante demande « combien en décembre prochain ? ». Une réponse honnête est un **chiffre central** accompagné de **scénarios** qui disent ce qui le ferait varier. Décembre 2025 a rapporté 183 845 \$. Pour décembre 2026, la question est la **croissance**, et nous savons depuis 5.2 qu'elle est l'inconnue principale. Trois scénarios :
 
 - **prudent** : la croissance de 2024 (+4,4 %), c'est-à-dire sans effet de prix ;
 - **central** : la **tendance de fond** estimée en 5.1.6 (+6,5 % par an), sans nouvelle hausse de prix ;
@@ -596,9 +600,9 @@ print({k: round(v) for k, v in scen.items()})
 
 ![Chiffre d'affaires mensuel des trois dernières années et trois scénarios pour décembre 2026.](figures/ch05-scenarios.png)
 
-Les trois scénarios donnent 191 934 €, 195 795 € et 201 669 € pour décembre 2026. En comparaison, la méthode « tendance × indices » ajustée sur les 36 mois prévoit 190 904 €, **juste sous le scénario prudent** : la droite ajustée sur trois ans est un peu plus prudente que le scénario central, mais elle raconte la même histoire. L'écart entre le scénario prudent et le scénario avec hausse de prix est d'environ **5 %** : voilà l'ordre de grandeur de l'incertitude à déclarer, et il vient d'**une hypothèse** (le prix), pas du modèle.
+Les trois scénarios donnent 191 934 \$, 195 795 \$ et 201 669 \$ pour décembre 2026. En comparaison, la méthode « tendance × indices » ajustée sur les 36 mois prévoit 190 904 \$, **juste sous le scénario prudent** : la droite ajustée sur trois ans est un peu plus prudente que le scénario central, mais elle raconte la même histoire. L'écart entre le scénario prudent et le scénario avec hausse de prix est d'environ **5 %**, et il vient de nos **hypothèses** (la croissance, et surtout le prix), pas du modèle. Ce n'est pas toute l'incertitude : même si une hypothèse se révélait exacte, le hasard du mois (5.2.6) ajouterait quelques pour cent dans un sens ou dans l'autre.
 
-Les scénarios servent aussi à **peser une décision**. Sur novembre, la régression de 5.3.1 donne l'effet d'une promotion : +21,7 % de commandes les jours de promotion. Le « Vendredi noir » couvre neuf jours de novembre ; sans lui, les commandes du mois baisseraient d'environ **6,1 %**, une fois l'effet des neuf jours retiré.
+Les scénarios servent aussi à **peser une décision**. Sur novembre, la régression de 5.3.1 donne l'effet d'une promotion : +21,7 % de commandes les jours de promotion. Le « Vendredi noir » couvre neuf jours de novembre ; sans lui, les commandes du mois baisseraient d'environ **6,1 %**, une fois l'effet des neuf jours retiré (en supposant que ces achats sont de vrais achats en plus, et non des achats avancés ou retardés de quelques jours).
 
 
 > 🧭 **En pratique.** Présentez trois chiffres et une phrase : « Entre X et Z, avec Y comme chiffre central ; l'écart vient surtout de la politique de prix ». Cela vaut mieux qu'un faux chiffre précis, et cela dit à la gérante **sur quoi elle a prise**.
@@ -607,9 +611,9 @@ Les scénarios servent aussi à **peser une décision**. Sur novembre, la régre
 
 Une prévision ne vaut que par les décisions qu'elle éclaire. Deux exemples chiffrés pour décembre 2026.
 
-**Le personnel.** Le scénario central prévoit 195 795 € de chiffre d'affaires en décembre. Avec un panier moyen d'environ 100 €, cela fait environ 1 958 commandes, soit 63 par jour en moyenne. Les jours ne se valent pas : le samedi pèse 1,390 fois un jour moyen (5.1.7), soit environ 88 commandes un samedi de décembre. Si un collaborateur prépare environ **20 commandes par jour** (hypothèse illustrative : contrôle, emballage, expédition), il faut 5 personnes les samedis de pointe, contre 4 un jour moyen : dimensionner sur la moyenne laisserait chaque samedi en dessous de la charge. Pour couvrir l'incertitude, on vérifie le résultat sur le scénario **haut** (environ 3 % de commandes de plus), qui ne change pas ici le nombre de personnes.
+**Le personnel.** Le scénario central prévoit 195 795 \$ de chiffre d'affaires en décembre. Avec un panier moyen d'environ 100 \$, cela fait environ 1 958 commandes, soit 63 par jour en moyenne. Les jours ne se valent pas : le samedi pèse 1,390 fois un jour moyen (5.1.7), soit environ 88 commandes un samedi de décembre. Si un collaborateur prépare environ **20 commandes par jour** (hypothèse illustrative : contrôle, emballage, expédition ; pour simplifier, on compte toutes les commandes, y compris celles de la boutique), il faut 5 personnes les samedis de pointe, contre 4 un jour moyen : dimensionner sur la moyenne laisserait l'équipe débordée chaque samedi. Pour couvrir l'incertitude, on vérifie le résultat avec 3 % de commandes de plus (environ 90 le samedi) : le nombre de personnes ne change pas. Attention, le scénario « hausse de prix » n'apporte pas ces commandes : il augmente le montant de chacune, pas leur nombre.
 
-**Le stock.** Pour un produit populaire, le stock de sécurité protège contre l'écart entre la demande prévue et la demande réelle pendant le délai de réapprovisionnement. Une formule classique : $\text{stock de sécurité}=z\times\sigma_j\times\sqrt{L}$, où $\sigma_j$ est l'écart-type de la demande **quotidienne**, $L$ le délai en jours et $z$ un coefficient lié au niveau de service visé ($z=1{,}65$ pour 95 %).
+**Le stock.** Pour un produit populaire, le stock de sécurité protège contre l'écart entre la demande prévue et la demande réelle pendant le délai de réapprovisionnement. Une formule classique : $\text{stock de sécurité}=z\times\sigma_j\times\sqrt{L}$, où $\sigma_j$ est l'écart-type de la demande **quotidienne**, $L$ le délai en jours et $z$ un coefficient lié au niveau de service visé ($z=1{,}65$ pour 95 %, c'est-à-dire 95 chances sur 100 de ne pas tomber en rupture pendant ce délai, si la demande suit à peu près une loi normale).
 
 
 Pour le produit le plus vendu de novembre et décembre 2025, la demande est de 3,69 unités par jour en moyenne, avec un écart-type de 2,61. Pour un délai de réapprovisionnement de 14 jours et un niveau de service de 95 %, le stock de sécurité est d'environ **16 unités** ; le stock nécessaire au moment de commander est de 52 unités pour couvrir la demande attendue pendant le délai, plus ce stock de sécurité, soit **68 unités**. Un niveau de service plus exigeant (99 % ; $z=2{,}33$) augmente le stock de sécurité d'environ 40 % : **chaque point de service a un coût**, et c'est à la gérante de choisir.
@@ -623,13 +627,13 @@ Résumons ce chapitre sur la question qui compte : **quel outil pour quelle situ
 | Peu d'historique (moins de trois ans), décision à ± 10 % | Naïve saisonnière × croissance | Ne se trompe pas plus que les autres, s'explique en une phrase |
 | Calendrier de promotions ou de publicité connu à l'avance | Régression avec indicatrices | Utilise ce que l'on sait de l'avenir, donne des effets chiffrés |
 | Prévision quotidienne à court terme | Holt-Winters (saison de 7 jours) | Atteint presque le plancher du hasard |
-| Prévision par canal ou catégorie | Méthode simple appliquée à chaque série, puis comparaison avec le total | Les parts changent ; la répartition fixe est mauvaise |
+| Prévision par canal ou catégorie | Méthode simple appliquée à chaque série, puis comparaison avec le total | Les parts changent ; une répartition fixe peut être très mauvaise |
 | Beaucoup de séries à suivre, des données longues | ARIMA saisonnier ou méthodes automatiques | Seulement si l'on a le temps de les surveiller |
 | Changement de régime probable (prix, nouveau canal) | Scénarios | Aucun modèle ne le connaît : on dit ce que l'on suppose |
 
 > ✅ **À retenir.**
 > - La **régression avec indicatrices** (mois, jour, promotion, publicité, tendance) prévoit bien quand l'avenir **connu** est utilisé ; elle donne des effets en %, avec leur intervalle : la promotion se détecte, une publicité à +1,5 % reste dans le bruit.
-> - Un modèle **ARIMA** n'est pas meilleur par nature : sur cette série, il fait jeu égal avec le lissage exponentiel, en demandant plus de soin.
+> - Un modèle **ARIMA** n'est pas meilleur par nature : sur cette série, il ne fait pas mieux que le lissage exponentiel, en demandant plus de soin.
 > - Prévoyez **au niveau où l'on décide** ; les sommes sont plus faciles à prévoir que les jours isolés ; la saison aide d'autant plus que l'horizon est long.
 > - Une prévision pour la planification se présente en **scénarios**, et se traduit en décisions (personnel de pointe, stock de sécurité) avec un niveau de service **choisi**.
 
@@ -640,8 +644,8 @@ Résumons ce chapitre sur la question qui compte : **quel outil pour quelle situ
 
 Vous savez maintenant :
 
-- **décomposer** une série en **tendance, saison et résidu**, additif ou multiplicatif, et reconnaître que la saison est multiplicative quand son amplitude grandit avec le niveau (le rapport décembre/février reste proche de 2,5 alors que la différence en euros augmente) ;
-- **comparer honnêtement** : à la même période de l'an dernier, ou en glissement sur douze mois, jamais de mois consécutifs sur une série saisonnière ; **somme** les montants avant de calculer un pourcentage ;
+- **décomposer** une série en **tendance, saison et résidu**, additif ou multiplicatif, et reconnaître que la saison est multiplicative quand son amplitude grandit avec le niveau (le rapport décembre/février reste proche de 2,5 alors que la différence en dollars augmente) ;
+- **comparer honnêtement** : à la même période de l'an dernier, ou en glissement sur douze mois, jamais de mois consécutifs sur une série saisonnière ; **sommer** les montants avant de calculer un pourcentage ;
 - **calculer des indices saisonniers** à la main (rapport à la moyenne mobile centrée, moyenné par position, normalisé), **désaisonnaliser**, et utiliser `seasonal_decompose` et STL ;
 - **mesurer une tendance** par la pente du logarithme de la série désaisonnalisée, avec des erreurs robustes à l'autocorrélation, et la lire avec son intervalle ; séparer croissance de fond et **rupture** (le relèvement de prix de 2025) ;
 - **tenir compte du calendrier** (jour de semaine, longueur et composition des mois) et **traiter les incidents** : les trouver (contrôles exacts, score z robuste), choisir un seuil selon le coût des erreurs, corriger ou signaler, et le documenter ;
@@ -652,16 +656,16 @@ Vous savez maintenant :
 Les chiffres du chapitre, qui répondent à la gérante :
 
 | Question | Ce que nous avons mesuré |
-|---|---|
-| Les ventes progressent-elles vraiment ? | oui : 8,2 % par an en moyenne (intervalle 6,4 % à 10,0 %) ; en séparant le relèvement de prix de 2025, 6,5 % de croissance de fond (3,6 % à 9,6 %) et 3,5 % de saut de niveau |
+|--------------------|----------------------------------------|
+| Les ventes progressent-elles vraiment ? | oui : 8,2 % par an en moyenne (intervalle 6,4 % à 10,0 %) ; en séparant le relèvement de prix de 2025, 6,5 % de croissance de fond (3,6 % à 9,6 %) et 3,5 % de saut de niveau (-0,8 % à 8,0 %) |
 | Comparaison à l'an dernier | +4,4 % en 2024, +11,4 % en 2025 ; glissement annuel de 4,4 % à fin 2024 à 11,4 % à fin 2025 |
 | Saison | décembre 1,583 fois un mois moyen, février 0,677 ; samedi 1,390 fois un jour moyen, dimanche 0,657 |
 | Incidents | au seuil 3,5, 4 incidents statistiques sur 7 trouvés (et 4 fausses alertes) ; au seuil 3, 7 sur 7 (et 11 fausses alertes) |
-| Prévoir 2025 avec 2023-2024 | naïve saisonnière : MAPE 10,2 % ; avec croissance : 7,2 % ; tendance × indices : 7,0 % ; Holt-Winters : 7,1 % ; biais commun de -6,2 % (changement de régime) |
-| Prévoir à 28 jours, jour par jour | MAE de 718 € par jour pour Holt-Winters, plancher du hasard d'environ 630 € ; sur le total des 28 jours, l'erreur est de 7,2 % pour la meilleure méthode |
-| Décembre prochain | 191 934 € (prudent), 195 795 € (central), 201 669 € (avec hausse de prix de 3 %) ; modèle : 190 904 € |
+| Prévoir 2025 avec 2023-2024 | naïve saisonnière : MAPE 10,2 % ; avec croissance : 7,2 % ; tendance × indices : 7,0 % ; Holt-Winters : 7,1 % ; ces trois dernières sous-estiment l'année d'environ 6 % (changement de régime) |
+| Prévoir à 28 jours, jour par jour | MAE de 718 \$ par jour pour Holt-Winters, plancher du hasard d'environ 630 \$ ; sur le total des 28 jours, l'erreur est de 7,2 % pour la meilleure méthode |
+| Décembre prochain | 191 934 \$ (prudent), 195 795 \$ (central), 201 669 \$ (avec hausse de prix de 3 %) ; modèle : 190 904 \$ |
 
-**Le fil conducteur du chapitre tient en une phrase : une série temporelle se lit en séparant ce qui revient de ce qui change, et une prévision se juge à sa capacité à battre un chiffre simple, avec l'incertitude écrite à côté.** Les erreurs les plus coûteuses ne sont pas des erreurs de modèle ; ce sont des **changements de régime** (un prix, un canal) que personne ne pouvait voir dans l'historique, et que l'on doit nommer plutôt que de laisser un modèle les absorber.
+**Le fil conducteur du chapitre tient en une phrase : une série temporelle se lit en séparant ce qui revient de ce qui change, et une prévision se juge à sa capacité à battre un chiffre simple, avec l'incertitude écrite à côté.** Les erreurs les plus coûteuses ne sont pas des erreurs de modèle ; ce sont des **changements de régime** (une hausse de prix, un nouveau concurrent) que personne ne pouvait voir dans l'historique, et que l'on doit nommer plutôt que de laisser un modèle les absorber.
 
 > 🧭 **En pratique : liste de contrôle d'une analyse de série temporelle.**
 > 1. Le pas est-il celui de la décision (jour, semaine, mois) ? Les mois sont-ils comparables (longueur, calendrier) ?

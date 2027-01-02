@@ -128,7 +128,7 @@ print(len(nv), "clients | marge sur 24 mois par client :", round(mm["marge"].sum
 515 clients | marge sur 24 mois par client : 149.1 $ | commandes par client : 4.9
 ```
 
-**Lecture.** Un client inscrit en 2023 a rapporté en moyenne **149,1 \$ de marge** en 730 jours, avec 4,9 commandes. Le CAC de l'e-mail (196 \$) est du même ordre ; celui de la publicité payante (1 324 \$) et des réseaux (980 \$) est **six à neuf fois** la valeur du client. Mais seules 345 commandes sont des premières commandes : le CAC attribue toute la dépense aux nouveaux clients, ce qui le surestime. Le vrai coût se situe entre le coût par commande (79 \$) et le CAC ; **seul un test** peut le dire.
+**Lecture.** Un client inscrit en 2023 a rapporté en moyenne **149,1 \$ de marge** en 730 jours, avec 4,9 commandes. Le CAC de l'e-mail (196 \$) est un tiers plus élevé ; celui de la publicité payante (1 324 \$) et des réseaux (980 \$) est **six à neuf fois** la valeur du client. Mais seules 345 commandes sont des premières commandes : le CAC impute toute la dépense aux nouveaux clients, ce qui le gonfle. Ni lui ni le coût par commande (79 \$) ne dit ce que la publicité a **provoqué** : **seul un test** peut le dire.
 
 **À vous.** Recalculez le ROI de la publicité payante **mois par mois**. Dans quels mois est-il le moins mauvais ? Ce résultat vient-il de la dépense, de la saison ou du hasard ?
 
@@ -172,7 +172,7 @@ achats incrémentaux estimés : 174 | intervalle : 10 à 338
 
 **Lecture.** L'écart de 0,36 point a un intervalle de **0,02 à 0,70 point** (de 10 à 338 achats incrémentaux) : il exclut à peine zéro, et il est **très large**. Le dernier clic en attribuait 683. Même la borne haute de l'intervalle (338 achats) reste très en dessous.
 
-**À vous.** Quelle taille de groupe témoin faudrait-il pour réduire de moitié l'intervalle ? (L'erreur type diminue en $1/\sqrt n$ : pour la diviser par deux, il faut quatre fois plus de personnes.)
+**À vous.** Quelle taille de groupe témoin faudrait-il pour réduire de moitié l'intervalle ? (L'erreur type diminue en $1/\sqrt n$ : pour la diviser par deux, il faut quatre fois plus de personnes **dans chaque groupe** ; agrandir le seul groupe témoin ne suffit guère.)
 
 ### Application 10.5 — Réconcilier un outil d'analyse web (section 10.3)
 
@@ -211,7 +211,7 @@ reseaux       1.28        0.74                 0.93
 payant        1.04        0.65                 0.82
 ```
 
-**Lecture.** Le redressement global donne un ROAS de la publicité payante de **0,82** pour une vérité de **1,04**, et de **0,93** pour les réseaux contre **1,28** : on **réduit** l'erreur mais l'écart reste de 20 à 27 %, parce que la couverture n'est pas la même partout (environ 62 % pour le payant, 58 % pour les réseaux et 95 % pour l'e-mail dans cette vue fabriquée) ; l'e-mail, lui, est **surestimé** (9,01 contre 7,51). Pour corriger source par source, il faudrait connaître la couverture de chacune : on ne l'a que si l'on peut comparer à une référence indépendante.
+**Lecture.** Le redressement global donne un ROAS de la publicité payante de **0,82** pour une vérité de **1,04**, et de **0,93** pour les réseaux contre **1,28** : on **réduit** l'erreur mais l'écart reste de 21 à 27 %, parce que la couverture n'est pas la même partout (environ 62 % pour le payant, 58 % pour les réseaux et 95 % pour l'e-mail dans cette vue fabriquée) ; l'e-mail, lui, est **surestimé** (9,01 contre 7,51). Pour corriger source par source, il faudrait connaître la couverture de chacune : on ne l'a que si l'on peut comparer à une référence indépendante.
 
 **À vous.** Quel serait le ROAS « corrigé » si l'on connaissait la couverture par source ? Que valent alors les trois ROAS ?
 
@@ -255,7 +255,7 @@ Un outil voit 4 821 commandes quand la base en compte 6 078 pour le site. Calcul
 
 ### Exercice 10.10 ⭐⭐⭐ — Des événements en double (section 10.3.5)
 
-Un outil reçoit 6 262 événements « achat » pour 6 078 commandes distinctes, d'un montant moyen de 100 \$ (non transmis dans l'événement). De combien le chiffre d'affaires de l'outil est-il gonflé ? Comment le corriger, et que se passe-t-il si les doublons ne portent pas sur les mêmes montants que les autres commandes ?
+Un outil reçoit 6 262 événements « achat » pour 6 078 commandes distinctes, d'un montant moyen de 100 \$. De combien le chiffre d'affaires de l'outil est-il gonflé ? Comment le corriger, et que se passe-t-il si les doublons ne portent pas sur les mêmes montants que les autres commandes ?
 
 ## Corrigés
 
@@ -293,7 +293,7 @@ z = -1.08, p = 0.2807
 z = -3.41, p = 0.0006
 ```
 
-Le même écart d'un point est du bruit sur 1 000 sessions et une vraie différence sur 10 000 : **la taille de l'échantillon décide**.
+Le même écart d'un point est compatible avec le hasard sur 1 000 sessions et ne l'est plus sur 10 000. « Non significatif » ne veut pas dire « pas de différence » : **la taille de l'échantillon décide de ce que l'on peut conclure**.
 
 ### Corrigé 10.4
 
@@ -325,7 +325,7 @@ print([round(1 / x, 2) for x in (0.30, 0.38, 0.45)])
 
 ### Corrigé 10.7
 
-CAC $=4\,000/25=160$ \$. Valeur du client : 20 \$ à la première commande, 70 \$ au total sur deux ans. Ratio valeur/CAC : $70/160\approx0{,}44$, donc l'acquisition **ne se rentabilise pas**, même avec les commandes suivantes ; sur la seule première commande, le rapport est $20/160=0{,}125$. Il faudrait un client qui rapporte plus de 160 \$ de marge sur sa vie, ou un coût d'acquisition plus bas.
+CAC $=4\,000/25=160$ \$. Valeur du client : 20 \$ à la première commande, 70 \$ au total sur deux ans. Ratio valeur/CAC : $70/160\approx0{,}44$, donc l'acquisition **ne se rentabilise pas**, même avec les commandes suivantes (la durée de retour dépasse les deux ans observés) ; sur la seule première commande, le rapport est $20/160=0{,}125$. Il faudrait un client qui rapporte plus de 160 \$ de marge sur sa vie, ou un coût d'acquisition plus bas.
 
 ### Corrigé 10.8
 

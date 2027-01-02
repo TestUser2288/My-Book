@@ -26,7 +26,7 @@ chiffre d'affaires  1278700.0  1324764.0  46064.0      3.6
 marge brute          385955.0   419017.0  33062.0      8.6
 ```
 
-**Lecture.** Le chiffre d'affaires dépasse le budget de 46 064 \$ (+3,6 %) et la marge de 33 062 \$ (+8,6 %) : la marge progresse **plus vite** que le chiffre d'affaires, ce qui sera à expliquer (7.2 et 7.3).
+**Lecture.** Le chiffre d'affaires dépasse le budget de 46 064 \$ (+3,6 %) et la marge de 33 062 \$ (+8,6 %) : par rapport au budget, l'avance de la marge est **plus forte** que celle du chiffre d'affaires, ce qui sera à expliquer (7.2 et 7.3).
 
 ### 7.1.2 Le tableau d'écarts : où sont-ils ?
 
@@ -49,9 +49,9 @@ Maison          -5.0      5.3  12.7
 Papeterie       -6.1     -4.7  19.9
 ```
 
-**Lecture.** La colonne de la Boutique est négative pour toutes les catégories (de −3,8 % à −10,3 %) ; celle du Site est positive pour toutes (de +2,7 % à +21,3 %). La Décoration est la seule catégorie en retard sur deux canaux (Boutique et Réseaux). Les écarts suivent donc le **canal** bien plus que la catégorie.
+**Lecture.** La colonne de la Boutique est négative pour toutes les catégories (de −3,8 % à −10,3 %) ; celle du Site est positive pour toutes (de +2,7 % à +21,3 %). La Décoration et la Papeterie sont en retard sur deux canaux sur trois (Boutique et Réseaux). Les écarts suivent donc le **canal** bien plus que la catégorie.
 
-On lit la carte en deux temps : d'abord par **ligne** (une catégorie en avance partout ?), puis par **colonne** (un canal en retard partout ?). Une carte où la colonne d'un canal est de la même couleur partout suggère une cause **de canal** ; une ligne homogène, une cause **de produit**. Ici, les écarts par canal sont plus nets que les écarts par catégorie :
+On lit la carte en deux temps : d'abord par **ligne** (une catégorie en avance partout ?), puis par **colonne** (un canal en retard partout ?). Une carte où la colonne d'un canal a le même signe de haut en bas suggère une cause **de canal** ; une ligne homogène, une cause **de produit**. Ici, les écarts par canal sont plus nets que les écarts par catégorie :
 
 ```python
 par_canal = bud.groupby("canal")[["ca_budget", "ca_reel", "marge_budget", "marge_reelle"]].sum()
@@ -104,18 +104,17 @@ Maison     Site      15912.4     12.7
 Jardin     Site      29138.6     21.3
 ```
 
-Le seuil est un **choix**, à écrire et à justifier. Un seuil trop bas noie l'analyste ; un seuil trop haut laisse passer un problème qui s'accumule. Et le **grain** compte : au niveau mensuel, plus du tiers des lignes dépasse 10 % et 800 \$ sans qu'aucune histoire ne soit à chercher, alors qu'au niveau annuel il reste neuf lignes sur dix-huit, dont le signe est **cohérent par canal** (toutes les lignes retenues de la Boutique sont en retard, toutes celles du Site en avance).
+Le seuil est un **choix**, à écrire et à justifier. Un seuil trop bas noie l'analyste ; un seuil trop haut laisse passer un problème qui s'accumule. Et le **grain** compte : au niveau mensuel, plus du tiers des lignes dépasse 10 % et 800 \$, et la plupart n'ont pas d'histoire propre à raconter, alors qu'au niveau annuel il reste neuf lignes sur dix-huit, dont le signe est **cohérent par canal** (toutes les lignes retenues de la Boutique sont en retard, toutes celles du Site en avance).
 
 ### 7.1.4 Trois pièges de lecture
 
 **Les écarts qui se compensent.** Un écart total proche de zéro peut cacher de gros écarts de signes opposés. Ici, l'écart de chiffre d'affaires de la Boutique et celui du Site vont en sens contraire ; le total (+3,6 %) est la somme d'un recul et d'une avance. Regarder seulement le total conduirait à ne rien voir.
 
-**Un budget irréaliste.** Un écart défavorable peut venir d'un budget **mal fait**, pas d'une mauvaise performance. Ce budget a été construit en augmentant chaque ligne de 2024 d'un coefficient de croissance uniforme, quel que soit le canal. Que faisaient les canaux avant 2025 ? Si le Site monte et la Boutique baisse depuis deux ans, un coefficient identique pour les deux est une hypothèse **fragile**.
+**Un budget irréaliste.** Un écart défavorable peut venir d'un budget **mal fait**, pas d'une mauvaise performance. Ce budget a été construit en augmentant chaque ligne de 2024 d'un coefficient de croissance qui dépend de la catégorie, mais **pas du canal**. Que faisaient les canaux avant 2025 ? Si le Site monte et si la Boutique baisse déjà, un coefficient identique pour les deux est une hypothèse **fragile**.
 
 ```python
 cmd_an = cmd.groupby(["annee", "canal"]).size().unstack()
 evo = (cmd_an.pct_change() * 100).round(1).loc[[2024, 2025]]
-bud_q = bud.groupby("canal")["quantite_budget"].sum()
 print("évolution annuelle du nombre de commandes (%) :")
 print(evo.to_string())
 ```

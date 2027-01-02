@@ -4,7 +4,7 @@
 
 Un mardi matin de décembre, la gérante pose une feuille sur votre bureau : le planning des soldes de janvier. Elle hésite entre trois semaines de promotion et deux.
 
-— Quand on lance une promotion, on vend plus de commandes, ça se voit. Mais en janvier on vend toujours peu, et en décembre toujours beaucoup. **Combien de commandes la promotion nous fait-elle gagner par jour, vraiment ?** Et la publicité : je dépense plus de 1 000 € par semaine, est-ce que ça rapporte ?
+— Quand on lance une promotion, on vend plus de commandes, ça se voit. Mais en janvier on vend toujours peu, et en décembre toujours beaucoup. **Combien de commandes la promotion nous fait-elle gagner par jour, vraiment ?** Et la publicité : je dépense plus de 1 000 \$ par semaine, est-ce que ça rapporte ?
 
 Vous connaissez déjà la moitié de la réponse. Au volume I (section 1.4), vous avez appris à mesurer une **corrélation** et à vous méfier : la publicité et les ventes montent ensemble parce que **la saison** les fait monter ensemble. Mais « se méfier » ne répond pas à la question de la gérante. Il faut un outil qui **sépare les effets** : la part due à la promotion, la part due au jour de la semaine, la part due à la saison, la part due à la publicité. Cet outil, c'est la **régression**.
 
@@ -35,7 +35,7 @@ import pandas as pd
 import statsmodels.formula.api as smf
 import outils_ch03 as O
 
-jr = O.charger_jours()                  # un jour par ligne, avec la dépense des sept derniers jours en k€
+jr = O.charger_jours()                  # un jour par ligne, avec la dépense des sept derniers jours en k$
 print(len(jr), "jours ;", jr["date"].min().date(), "->", jr["date"].max().date())
 print("commandes par jour : moyenne", round(jr["nb_commandes"].mean(), 1), "| jours de promotion :", int(jr["promo_active"].sum()))
 ```
@@ -52,7 +52,7 @@ Cette section construit la régression pas à pas : d'abord une droite sur six p
 
 ### 3.1.1 Une droite qui passe « au mieux » parmi les points
 
-Reprenons les six jours du volume I (section 1.4.1) : la dépense publicitaire $x$ (en euros) et le nombre de commandes $y$ des six premiers jours de novembre 2025 à partir du lundi 3. Le nuage est dispersé ; on veut pourtant une **règle** qui, à une dépense, associe un nombre de commandes **attendu**. La plus simple est une droite :
+Reprenons les six jours du volume I (section 1.4.1) : la dépense publicitaire $x$ (en dollars) et le nombre de commandes $y$ des six premiers jours de novembre 2025 à partir du lundi 3. Le nuage est dispersé ; on veut pourtant une **règle** qui, à une dépense, associe un nombre de commandes **attendu**. La plus simple est une droite :
 
 $$\hat y = a + b\,x .$$
 
@@ -62,12 +62,12 @@ $$b=\frac{\sum (x_i-\bar x)(y_i-\bar y)}{\sum (x_i-\bar x)^2}=\frac{S_{xy}}{S_{x
 
 La droite passe toujours par le point moyen $(\bar x,\bar y)$, et sa **pente** $b$ est la covariance divisée par la variance de $x$. Avec les sommes du volume I ($S_{xy}=2\,948{,}7$, $S_{xx}=74\,298{,}8$, $\bar x=395{,}2$ et $\bar y=46{,}3$) :
 
-$$b=\frac{2\,948{,}7}{74\,298{,}8}\approx 0,0397\ \text{commande par euro},\qquad a=46{,}3-0,0397\times395{,}2\approx 30,7.$$
+$$b=\frac{2\,948{,}7}{74\,298{,}8}\approx 0,0397\ \text{commande par dollar},\qquad a=46{,}3-0,0397\times395{,}2\approx 30,7.$$
 
-Soit une prévision de 30,7 commandes pour une dépense nulle, plus 4,0 commandes pour chaque centaine d'euros dépensés. Le tableau suivant donne, pour chaque jour, la valeur prévue et le résidu.
+Avec les valeurs non arrondies, la prévision est de 30,7 commandes pour une dépense nulle, plus 4,0 commandes pour chaque centaine de dollars dépensés. Le tableau suivant donne, pour chaque jour, la valeur prévue et le résidu.
 
 ```text
- x (pub, €)  y (commandes)  prévu  résidu e  e au carré
+ x (pub, $)  y (commandes)  prévu  résidu e  e au carré
         242             32   40.3      -8.3        68.1
         358             45   44.9       0.1         0.0
         374             32   45.5     -13.5       182.1
@@ -75,13 +75,8 @@ Soit une prévision de 30,7 commandes pour une dépense nulle, plus 4,0 commande
         325             58   43.5      14.5       208.8
         489             70   50.1      19.9       397.7
 somme des carrés des résidus : 1020.3 | somme des résidus : -0.0
-NUM pente6 0.039687
-NUM ord6 30.651
-NUM pente6x100 3.969
-NUM r2_6 0.1029
-NUM ssr6 1020.3
-NUM sst6 1137.3
 ```
+
 
 Deux remarques. D'abord, **les résidus s'annulent** (leur somme vaut zéro) : c'est une propriété de la droite des moindres carrés, pas un hasard. Ensuite, la somme des carrés des résidus vaut 1020,3, à comparer à la variabilité totale des commandes autour de leur moyenne, $\sum (y_i-\bar y)^2=1137{,}3$. Le rapport mesure ce que la droite a **expliqué** :
 
@@ -112,11 +107,11 @@ R2 = 0.279 | R2 ajusté = 0.279 | n = 1090
 
 Le tableau précédent contient, pour chaque coefficient, six nombres. Les connaître tous, et savoir à quoi ils servent, est la première compétence d'un analyste qui utilise une régression.
 
-- **`Coef.`** : l'estimation. La pente vaut 0,0605 : en moyenne, **un euro de publicité de plus le même jour s'accompagne de 0,060 commande de plus**, soit environ 6,0 commandes pour 100 €. L'ordonnée (20,7) est le nombre de commandes attendu pour une dépense nulle.
+- **`Coef.`** : l'estimation. La pente vaut 0,0605 : en moyenne, **un dollar de publicité de plus le même jour s'accompagne de 0,061 commande de plus**, soit environ 6 commandes pour 100 \$. L'ordonnée (20,7) est le nombre de commandes attendu pour une dépense nulle.
 - **`Std.Err.`** : l'**erreur type**, c'est-à-dire l'incertitude de l'estimation due à l'échantillon (volume I, section 1.3). Plus il y a de jours, plus elle est petite ; plus les points sont dispersés, plus elle est grande. Ici, 0,0029.
 - **`t`** : le coefficient divisé par son erreur type (20,5). Ordre de grandeur utile : un $|t|$ supérieur à 2 signale un coefficient que le hasard d'échantillonnage explique mal.
 - **`P>|t|`** : la **p-valeur** : la probabilité d'obtenir un coefficient au moins aussi éloigné de zéro **si** l'effet réel était nul. Elle est ici indiquée comme nulle (en réalité inférieure à 0,0005). Attention : elle ne dit ni si l'effet est grand, ni s'il est causal.
-- **`[0.025 ; 0.975]`** : l'**intervalle de confiance à 95 %** : de 0,0547 à 0,0663. C'est le nombre le plus utile à montrer à la gérante, parce qu'il dit **de combien l'estimation peut se tromper**.
+- **`[0.025 ; 0.975]`** : l'**intervalle de confiance à 95 %** : de 0,0547 à 0,0663. C'est le nombre le plus utile à montrer à la gérante, parce qu'il dit **de combien l'estimation peut se tromper** du seul fait du hasard. Il ne corrige pas un modèle auquel il manque une variable : nous allons le voir tout de suite.
 
 Sous le tableau, deux mesures de qualité globale. Le **$R^2$** (0,279) est la part de la variabilité des commandes reproduite par la droite. Le **$R^2$ ajusté** (0,279) corrige le $R^2$ du fait qu'ajouter une variable, même absurde, le fait toujours monter : on retire une pénalité qui dépend du nombre de variables $p$,
 
@@ -126,7 +121,7 @@ Avec 1 090 jours et une seule variable, la correction est minuscule ; elle devie
 
 > 💡 **Intuition.** Une régression est un **résumé** : elle remplace un nuage de points par une règle et un ordre de grandeur de ses erreurs. L'erreur type et l'intervalle de confiance répondent à « si j'avais observé d'autres jours, de combien le coefficient aurait-il changé ? ». Le $R^2$, lui, répond à une question différente : « de combien le modèle réduit-il l'incertitude sur les commandes d'un jour donné ? ». Un coefficient peut être très **précis** (petit intervalle) et un $R^2$ pourtant **faible**.
 
-La droite ci-dessus affirme que la publicité fait gagner 6,0 commandes par centaine d'euros. Hélas, c'est le **même** piège que celui de la section 1.4.3 du volume I, et nous allons le défaire en ajoutant des variables.
+La droite ci-dessus affirme que la publicité fait gagner 6 commandes par centaine de dollars. Hélas, c'est le **même** piège que celui de la section 1.4.3 du volume I, et nous allons le défaire en ajoutant des variables.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.1 et exercices 3.1 à 3.3.
 
@@ -138,7 +133,7 @@ $$y = \beta_0+\beta_1x_1+\beta_2x_2+\dots+\beta_px_p+\varepsilon .$$
 
 Chaque coefficient $\beta_k$ se lit alors **« toutes choses égales par ailleurs »** : c'est la variation moyenne de $y$ quand $x_k$ augmente d'une unité **et que toutes les autres variables du modèle restent fixes**. C'est l'idée qui répond à la gérante : comparer des jours de promotion et des jours sans promotion **qui se ressemblent par ailleurs** (même jour de la semaine, même mois, même tendance), au lieu de comparer des soldes de janvier à des journées de décembre.
 
-Nous utiliserons une variable plus parlante que la dépense du jour : la **dépense des sept derniers jours** `pub_hebdo`, en milliers d'euros (une publicité agit plus qu'un jour). Nous prenons aussi le **logarithme** des commandes comme grandeur à expliquer, ce qui permettra de lire les coefficients en pourcentage (section 3.1.5). Le modèle complet est le suivant ; la syntaxe « formule » de `statsmodels` s'écrit presque comme l'équation.
+Nous utiliserons une variable plus parlante que la dépense du jour : la **dépense des sept derniers jours** `pub_hebdo`, en milliers de dollars (une publicité agit plus qu'un jour). Nous prenons aussi le **logarithme** des commandes comme grandeur à expliquer, ce qui permettra de lire les coefficients en pourcentage (section 3.1.5). Le modèle complet est le suivant ; la syntaxe « formule » de `statsmodels` s'écrit presque comme l'équation.
 
 ```python
 f = "np.log(nb_commandes) ~ promo_active + pub_hebdo + pluie_jour + C(jour_semaine) + C(mois) + t"
@@ -161,7 +156,7 @@ R2 = 0.777 | R2 ajusté = 0.772
 Les quatre lignes affichées sont les **effets d'intérêt**. Le tableau complet compte 22 coefficients, car il contient aussi les jours de la semaine et les mois (section 3.1.4). Lisons-les en pourcentage (nous verrons au 3.1.5 pourquoi $e^{\beta}-1$) :
 
 - **La promotion** : +19,2 % de commandes les jours de promotion, avec un intervalle de confiance de +13,5 % à +25,1 %. L'effet est net : l'intervalle est loin de zéro.
-- **La publicité** : +0,14 % de commandes pour 1 000 € dépensés de plus sur la semaine, avec un intervalle de -5,1 % à +5,7 %. L'intervalle **contient zéro** : le modèle **ne détecte pas** d'effet de la publicité. Ce n'est pas la même chose que de dire qu'il n'y en a pas, nous y reviendrons.
+- **La publicité** : +0,14 % de commandes pour 1 000 \$ dépensés de plus sur la semaine, avec un intervalle de -5,1 % à +5,7 %. L'intervalle **contient zéro** : le modèle **ne détecte pas** d'effet de la publicité. Ce n'est pas la même chose que de dire qu'il n'y en a pas, nous y reviendrons.
 - **La pluie** : -1,7 % de commandes les jours de pluie, intervalle de -3,8 % à +0,5 % : plutôt négatif, mais proche de ce que le hasard peut produire.
 - **Le temps** (en années) : +6,5 % de commandes par an, toutes choses égales par ailleurs : la tendance de fond de la boutique.
 
@@ -176,11 +171,11 @@ Le modèle explique 78% de la variabilité du logarithme des commandes (le $R^2$
 D. + pluie et tendance (modèle complet) +19.2 %  +0.1 %   [-5.1 ; +5.7] 0.78
 ```
 
-C'est le résultat central de la section. Dans le modèle A, qui ne contrôle rien, **la publicité semble multiplier les commandes de +31 % par millier d'euros** hebdomadaire et **la promotion semble inutile** (+2,4 %). Chaque ajout de variable corrige un peu : le jour de la semaine (B) ne change presque rien, mais le **mois** (C) fait tout basculer. Pourquoi ? Parce que la dépense publicitaire est **plus forte en novembre-décembre et au printemps**, quand les ventes sont déjà hautes pour d'autres raisons, et que les promotions tombent dans les creux de janvier et de l'été : les comparer sans tenir compte du mois, c'est comparer des saisons, pas des effets.
+C'est le résultat central de la section. Dans le modèle A, qui ne contrôle rien, **la publicité semble augmenter les commandes de 31 % par millier de dollars** hebdomadaire et **la promotion semble inutile** (+2,4 %). Tous les ajouts ne se valent pas : le jour de la semaine (B) ne change presque rien, mais le **mois** (C) fait tout basculer. Pourquoi ? Parce que la dépense publicitaire est **plus forte en novembre-décembre et au printemps**, quand les ventes sont déjà hautes pour d'autres raisons, et que les promotions tombent dans les creux de janvier et de l'été : les comparer sans tenir compte du mois, c'est comparer des saisons, pas des effets.
 
-> ⚠️ **Piège.** Un coefficient n'est jamais « l'effet de la variable » : c'est l'effet **conditionnel aux autres variables du modèle**. Changez la liste des variables, et le coefficient change, parfois de signe. Le choix des variables à contrôler est une décision d'analyste (il faut contrôler ce qui influence à la fois la cause supposée et le résultat, comme la saison), pas un détail technique.
+> ⚠️ **Piège.** Un coefficient n'est jamais « l'effet de la variable » : c'est l'effet **conditionnel aux autres variables du modèle**. Changez la liste des variables, et le coefficient change, parfois de signe. Le choix des variables à contrôler est une décision d'analyste (il faut contrôler ce qui influence à la fois la cause supposée et le résultat, comme la saison, mais pas ce qui est une conséquence de la cause, comme les visites du site amenées par la publicité), pas un détail technique.
 
-![Effet estimé de la publicité (par millier d'euros hebdomadaire) et de la promotion, selon les variables de contrôle ajoutées.](figures/ch03-marche-par-marche.png)
+![Effet estimé de la publicité (par millier de dollars hebdomadaire) et de la promotion, selon les variables de contrôle ajoutées.](figures/ch03-marche-par-marche.png)
 
 
 ### 3.1.4 Les variables qualitatives : jours, mois, canaux
@@ -202,11 +197,11 @@ Le canal (Boutique, Site, Réseaux) se traite de la même manière, et la sectio
 
 ### 3.1.5 Les logarithmes : des effets en pourcentage et des élasticités
 
-Pourquoi expliquer le **logarithme** des commandes plutôt que les commandes ? Parce qu'en entreprise, les effets sont presque toujours **proportionnels** : une promotion ne fait pas « 6 commandes de plus » tous les jours, elle fait « 19 % de plus », c'est-à-dire 6 un jour calme et 15 un jour chargé. Dans un modèle sur le logarithme, un coefficient $\beta$ se lit comme une variation relative :
+Pourquoi expliquer le **logarithme** des commandes plutôt que les commandes ? Parce qu'en entreprise, les effets sont presque toujours **proportionnels** : une promotion ne fait pas « 6 commandes de plus » tous les jours, elle fait « 19 % de plus », c'est-à-dire environ 4 un jour calme à 20 commandes et 11 un jour chargé à 60. Dans un modèle sur le logarithme, un coefficient $\beta$ se lit comme une variation relative :
 
 $$\ln y=\beta_0+\beta_1x_1+\dots \;\Longrightarrow\; \text{quand }x_1\text{ augmente d'une unité, }y\text{ est multiplié par }e^{\beta_1}.$$
 
-L'effet en pourcentage est donc $e^{\beta_1}-1$. Pour un petit coefficient, c'est presque $\beta_1$ lui-même (0,175 pour la promotion donne $e^{0{,}175}-1=19{,}2$ %, ce qui n'est pas tout à fait 0,175) ; pour un coefficient plus grand, l'écart se voit (décembre : coefficient 0,754, effet +112,5 %).
+L'effet en pourcentage est donc $e^{\beta_1}-1$. Pour un petit coefficient, c'est presque $\beta_1$ lui-même (0,1753 pour la promotion donne $e^{0{,}1753}-1=19{,}2$ %, et non 17,5 %) ; pour un coefficient plus grand, l'écart se voit (décembre : coefficient 0,754, effet +112,5 %).
 
 > 📐 **Pourquoi $e^{\beta}-1$.** Si $\ln y$ augmente de $\beta$, alors $y$ est multiplié par $e^{\beta}$ : le pourcentage de variation est $e^{\beta}-1$. Pour $\beta=0{,}1$ : $e^{0{,}1}=1{,}105$, soit $+10{,}5\ \%$ et non $+10\ \%$.
 
@@ -241,7 +236,7 @@ p-valeur du test d'interaction promotion x jour : 0.152
 ```
 
 
-La p-valeur est de 0,15 : rien n'autorise à dire que la promotion agit différemment selon le jour. On garde donc le modèle simple, et c'est une règle de prudence : **ne pas ajouter d'interaction parce qu'on les trouve intéressantes**, mais parce qu'une raison métier ou un test l'exige. Chaque interaction ajoutée dépense de la précision et multiplie les résultats « significatifs par hasard » (si vous testez vingt interactions, une sera significative au seuil de 5 % même si aucune n'existe).
+La p-valeur est de 0,15 : rien n'autorise à dire que la promotion agit différemment selon le jour (ce n'est pas une preuve que l'effet est identique). On garde donc le modèle simple, et c'est une règle de prudence : **ne pas ajouter d'interaction parce qu'on la trouve intéressante**, mais parce qu'une raison métier ou un test l'exige. Chaque interaction ajoutée dépense de la précision et multiplie les résultats « significatifs par hasard » (si vous testez vingt interactions, une en moyenne sera significative au seuil de 5 % même si aucune n'existe).
 
 ### 3.1.7 Vérifier le modèle : résidus, robustesse, colinéarité, points influents
 
@@ -254,7 +249,7 @@ Un modèle de régression repose sur des hypothèses. On ne les « démontre » 
 
 Les résidus sont centrés sur zéro, sans courbure, mais leur dispersion est **plus grande pour les jours à peu de commandes** (partie gauche du nuage) : c'est normal pour des comptages, dont la variabilité relative diminue avec le niveau. Le diagramme quantile-quantile (à droite) compare les résidus à une loi normale : les points suivent la diagonale, avec de légers écarts aux extrémités. Un test formel (Breusch-Pagan) confirme l'inégalité de variance (p-valeur de 0,0001, c'est-à-dire pratiquement nulle).
 
-**2. Corriger les erreurs types.** Une variance qui change n'invalide pas les coefficients, mais fausse leurs **erreurs types** et donc les intervalles. De même, sur une série de jours consécutifs, les résidus d'un jour peuvent ressembler à ceux de la veille (**autocorrélation**). La statistique de Durbin-Watson vaut 1,99 (proche de 2 : pas d'autocorrélation notable), mais on prend la précaution d'utiliser des erreurs types **robustes** (de type « HAC », qui tiennent compte des deux phénomènes) : c'est ce que fait l'option `cov_type="HAC"` utilisée plus haut. L'effet est modeste ici : l'erreur type de la promotion passe de 0,0215 à 0,0248, celle de la publicité de 0,0234 à 0,0274. Retenez le principe : **les coefficients ne bougent pas, les intervalles s'élargissent**.
+**2. Corriger les erreurs types.** Une variance qui change n'invalide pas les coefficients, mais fausse leurs **erreurs types** et donc les intervalles. De même, sur une série de jours consécutifs, les résidus d'un jour peuvent ressembler à ceux de la veille (**autocorrélation**). La statistique de Durbin-Watson vaut 1,99 (proche de 2 : pas d'autocorrélation notable), mais on prend la précaution d'utiliser des erreurs types **robustes** (de type « HAC », qui tiennent compte des deux phénomènes) : c'est ce que fait l'option `cov_type="HAC"` utilisée plus haut. L'effet est modeste ici : l'erreur type de la promotion passe de 0,0215 à 0,0248, celle de la publicité de 0,0234 à 0,0274. Retenez le principe : **les coefficients ne bougent pas, les intervalles changent**. Le plus souvent ils s'élargissent, mais pas toujours : ceux de la pluie et de la tendance se resserrent un peu ici (cahier, application 3.4).
 
 **3. Chercher la colinéarité.** Quand deux variables explicatives varient presque ensemble, le modèle ne sait pas leur attribuer séparément l'effet : les coefficients deviennent **instables** et leurs intervalles très larges. Le **facteur d'inflation de la variance** (VIF) mesure cette redondance : il vaut 1 pour une variable indépendante des autres, et l'on s'inquiète au-delà de 5 à 10. Ici, la dépense publicitaire a un VIF de 8,7 (elle est très liée aux mois), la promotion de 1,9 et le temps de 1,1. La publicité est donc la variable que le modèle a **le plus de mal à isoler**, ce qui explique en partie la largeur de son intervalle.
 
@@ -288,7 +283,7 @@ erreur absolue moyenne en 2025 : 4.44 commandes par jour (moyenne observée : 35
 
 ![Commandes moyennes par jour et par semaine en 2025 : observées et prévues par un modèle ajusté sur 2023 et 2024.](figures/ch03-previsions-2025.png)
 
-L'erreur absolue moyenne est de 4,44 commandes par jour (soit 12,9 % en moyenne), pour une moyenne de 35,5 commandes par jour. Trois comparaisons donnent la mesure : la prévision « même jour, 364 jours plus tôt » se trompe de 6,66 commandes par jour ; le modèle A, sans saison, de 8,98. Le modèle complet réduit donc l'erreur de la référence naïve d'environ 33 %. Et le $R^2$ sur les données d'ajustement (0,76) ne dit pas cela : il faut mesurer **sur des jours mis de côté**.
+L'erreur absolue moyenne est de 4,44 commandes par jour (soit 12,9 % en moyenne), pour une moyenne de 35,5 commandes par jour. Deux comparaisons donnent la mesure : la prévision « même jour, 364 jours plus tôt » se trompe de 6,66 commandes par jour ; le modèle A, sans saison, de 8,98. Le modèle complet réduit donc l'erreur de la référence naïve d'environ 33 %. Et le $R^2$ sur les données d'ajustement (0,76) ne dit pas cela : il faut mesurer **sur des jours mis de côté**. Une réserve : nous avons donné au modèle la pluie et la dépense réelles de 2025. Dans la vraie vie, le calendrier, les promotions et le budget sont connus à l'avance, mais pas la pluie ; son effet est si faible ici que cela ne change presque rien.
 
 > ⚠️ **Piège.** Un modèle peut très bien **expliquer** (coefficients fiables) et mal **prédire** (beaucoup de bruit autour de la moyenne), et l'inverse. Un bon $R^2$ n'est ni nécessaire ni suffisant pour estimer l'effet d'une promotion, et un coefficient « significatif » ne garantit pas une bonne prévision. Dites toujours **lequel des deux usages** vous visez.
 
@@ -299,14 +294,14 @@ La comparaison avec ce qui a été programmé est la meilleure façon de savoir 
 | Effet | Estimation (intervalle à 95 %) | Vérité programmée |
 |---|---|---|
 | Promotion | +19,2 % (+13,5 ; +25,1) | +18 % de commandes |
-| Publicité, par 1 000 € hebdomadaires | +0,1 % (-5,1 ; +5,7) | +1,5 % |
+| Publicité, par 1 000 \$ hebdomadaires | +0,1 % (-5,1 ; +5,7) | +1,5 % |
 | Pluie | -1,7 % (-3,8 ; +0,5) | environ −1,7 % en moyenne (−8 % en boutique, +5 % sur le site, selon le poids de chaque canal) |
 | Samedi par rapport à lundi | +45,5 % | +47 % (1,40 contre 0,95) |
 | Tendance par an | +6,5 % | +6 % |
 
-La promotion est **retrouvée** avec précision (l'effet programmé de +18 % est dans l'intervalle). Les jours de la semaine et la tendance aussi. La pluie, dont l'effet est faible et compensé entre les canaux, reste dans l'incertitude. Quant à la publicité, **l'effet programmé (+1,5 %) est dans l'intervalle, mais l'intervalle est trop large pour le mesurer** : on ne peut pas distinguer +1,5 % de zéro, ni de +5 %. C'est une leçon importante : l'absence d'effet détecté n'est pas la preuve d'une absence d'effet. Il aurait fallu beaucoup plus de jours, ou une expérience volontaire (faire varier la dépense au hasard), pour trancher.
+La promotion est **retrouvée** (l'effet programmé de +18 % est dans l'intervalle). Les jours de la semaine et la tendance aussi. La pluie, dont l'effet est faible et compensé entre les canaux, reste dans l'incertitude. Quant à la publicité, **l'effet programmé (+1,5 %) est dans l'intervalle, mais l'intervalle est trop large pour le mesurer** : on ne peut pas distinguer +1,5 % de zéro, ni de +5 %. C'est une leçon importante : l'absence d'effet détecté n'est pas la preuve d'une absence d'effet. Il aurait fallu beaucoup plus de jours, ou une expérience volontaire (faire varier la dépense au hasard), pour trancher.
 
-Enfin, un mot sur le **chiffre d'affaires**. Si l'on refait le même modèle sur le chiffre d'affaires plutôt que sur le nombre de commandes, l'effet de la promotion tombe à +8,3 %, au lieu de +19,2 % sur les commandes : c'est que les promotions s'accompagnent de remises de 5 à 20 % sur les prix. La promotion **fait venir** plus de commandes, mais chacune **rapporte moins** ; la question de la gérante (« est-ce que ça rapporte ? ») ne se résume pas au nombre de commandes.
+Enfin, un mot sur le **chiffre d'affaires**. Si l'on refait le même modèle sur le chiffre d'affaires plutôt que sur le nombre de commandes, l'effet de la promotion tombe à +8,3 %, au lieu de +19,2 % sur les commandes, avec un intervalle large, de +0,7 % à +16,4 % : c'est que, les jours de promotion, un peu plus de la moitié des commandes (55 %) utilisent le code SOLDES, qui retire 20 % du prix. La promotion **fait venir** plus de commandes, mais chacune **rapporte moins** ; la question de la gérante (« est-ce que ça rapporte ? ») ne se résume pas au nombre de commandes.
 
 
 > ✅ **À retenir.**
@@ -332,7 +327,7 @@ Une bonne phrase d'interprétation contient **trois** ingrédients : l'**effet**
 
 Le passage du pourcentage au nombre de commandes se fait avec une base : les jours de promotion comptent en moyenne 35,4 commandes, ce qui correspond à 29,7 sans la promotion ; la différence est 5,7. Pour la publicité, la phrase est différente, parce que l'intervalle contient zéro :
 
-> « Le modèle ne détecte pas d'effet de la publicité sur le nombre de commandes : 1 000 € de dépense hebdomadaire de plus correspondent à +0,1 % de commandes, avec une incertitude de -5,1 % à +5,7 %. Nos données ne permettent pas de dire si l'effet est nul ou de quelques pour cent. »
+> « Le modèle ne détecte pas d'effet de la publicité sur le nombre de commandes : 1 000 \$ de dépense hebdomadaire de plus correspondent à +0,1 % de commandes, avec une incertitude de -5,1 % à +5,7 %. Nos données ne permettent pas de dire si l'effet est nul ou de quelques pour cent. »
 
 C'est une phrase honnête, et elle est **utile** : elle dit à la gérante qu'on ne peut pas justifier la dépense publicitaire par ces données-là, **ni** conclure qu'elle est inutile.
 
@@ -341,7 +336,7 @@ C'est une phrase honnête, et elle est **utile** : elle dit à la gérante qu'on
 | Promotion : +19 % | « Un jour de promotion apporte environ 19 % de commandes de plus, toutes choses égales par ailleurs » | « La promotion cause 19 % de ventes en plus partout et toujours » |
 | Publicité : +0,1 % (-5,1 ; +5,7) | « Pas d'effet détecté ; un effet de quelques pour cent n'est pas exclu » | « La publicité ne marche pas » |
 | Pluie : -1,7 % (-3,8 ; +0,5) | « Les jours de pluie sont peut-être un peu plus calmes ; l'effet, s'il existe, est petit » | « La pluie n'a aucun effet » |
-| Samedi : +46 % | « À date égale, un samedi apporte près de 46 % de commandes de plus qu'un lundi » | « Il faut ouvrir plus de jours le samedi » |
+| Samedi : +46 % | « À mois et conditions comparables, un samedi apporte près de 46 % de commandes de plus qu'un lundi » | « Il faut ouvrir plus longtemps le samedi » |
 
 
 ### 3.2.2 Points ou pour cent ? Effet relatif, effet absolu, effet sur le chiffre d'affaires
@@ -352,10 +347,10 @@ Trois confusions reviennent sans cesse.
 
 **Points ou pour cent.** Si le taux de retour passe de 6 % à 8 %, c'est une hausse de 2 **points** de pourcentage, mais de 33 % **en valeur relative** (volume I, section 1.5.1). Un coefficient de régression sur le logarithme est toujours relatif ; un coefficient de régression linéaire sur un taux est en points.
 
-**Commandes ou chiffre d'affaires.** Ce que la gérante appelle « rapporter » est le chiffre d'affaires, voire la marge, pas le nombre de commandes. Refaisons l'estimation sur le chiffre d'affaires du jour : la promotion y représente +8,3 %, au lieu de +19,2 % pour les commandes. Les promotions font venir des clients, mais avec des remises ; en euros, l'effet d'un jour de promotion est d'environ **252 €** de chiffre d'affaires de plus (hors effet sur la marge, qu'il faudrait mesurer avec le coût des produits : voir le chapitre 9).
+**Commandes ou chiffre d'affaires.** Ce que la gérante appelle « rapporter » est le chiffre d'affaires, voire la marge, pas le nombre de commandes. Refaisons l'estimation sur le chiffre d'affaires du jour : la promotion y représente +8,3 %, au lieu de +19,2 % pour les commandes. Les promotions font venir des clients, mais avec des remises ; en dollars, l'effet d'un jour de promotion est d'environ **252 \$** de chiffre d'affaires de plus, avec une fourchette très large, de 23 à 464 \$ (hors effet sur la marge, qu'il faudrait mesurer avec le coût des produits : voir le chapitre 9).
 
 
-Voici la réponse chiffrée à la décision de la gérante (trois semaines de promotion en janvier plutôt que deux) : **une semaine de promotion de plus**, soit 7 jours, représente environ 1 763 € de chiffre d'affaires de plus, **sous réserve** que les jours de janvier se comportent comme les jours de promotion de l'ensemble des données (hypothèse forte), et avant de regarder la marge. C'est un ordre de grandeur, pas une prévision.
+Voici la réponse chiffrée à la décision de la gérante (trois semaines de promotion en janvier plutôt que deux) : **une semaine de promotion de plus**, soit 7 jours, représente environ 1 763 \$ de chiffre d'affaires de plus (de 163 à 3 251 \$ selon l'intervalle), **sous réserve** que les jours de janvier se comportent comme les jours de promotion de l'ensemble des données (hypothèse forte) et que la promotion ne fasse pas seulement avancer des achats qui auraient eu lieu plus tard, et avant de regarder la marge. C'est un ordre de grandeur, pas une prévision.
 
 ### 3.2.3 Montrer les effets
 
@@ -363,18 +358,18 @@ Un tableau de coefficients est un mauvais support. Deux graphiques disent l'esse
 
 **Le graphique des effets** montre, pour chaque variable d'intérêt, l'estimation et son intervalle de confiance, sur une même échelle (en pourcentage), avec une ligne verticale à zéro. On y voit d'un coup d'œil ce qui est détecté (l'intervalle ne touche pas zéro) et ce qui ne l'est pas. **Le graphique des effets marginaux** montre ce que le modèle prévoit quand **une seule** variable change, les autres restant ce qu'elles sont : ici, le nombre moyen de commandes par jour en fonction de la dépense publicitaire hebdomadaire.
 
-![À gauche, effets estimés en pourcentage de commandes, avec intervalle de confiance à 95 %. À droite, commandes moyennes par jour prévues par le modèle selon la dépense publicitaire hebdomadaire, avec sa bande d'incertitude.](figures/ch03-effets.png)
+![À gauche, effets estimés en pourcentage de commandes, avec intervalle de confiance à 95 % (point orange : l'intervalle contient zéro). À droite, commandes moyennes par jour prévues par le modèle selon la dépense publicitaire hebdomadaire, avec sa bande d'incertitude.](figures/ch03-effets.png)
 
 
-À droite, la courbe est presque **plate** : de 0,3 k€ à 3,4 k€ de dépense hebdomadaire, les commandes moyennes passent de 32,8 à 32,9 par jour, et la bande d'incertitude au bord droit (29,7 à 36,5) englobe aussi bien une hausse qu'une baisse. Montrer cette bande à la gérante vaut mieux qu'un long discours : le modèle n'a pas de réponse sur la publicité.
+À droite, la courbe est presque **plate** : de 0,7 k\$ à 3,7 k\$ de dépense hebdomadaire, les commandes moyennes passent de 32,8 à 32,9 par jour, et la bande d'incertitude au bord droit (29,2 à 37,2) englobe aussi bien une hausse qu'une baisse. Montrer cette bande à la gérante vaut mieux qu'un long discours : le modèle n'a pas de réponse sur la publicité.
 
-> 💡 **Intuition.** Les graphiques d'effets rendent visible un fait que les tableaux cachent : un effet « non significatif » n'est pas un effet nul, c'est un **intervalle large**. Un intervalle qui va de −5 % à +6 % ne dit pas « zéro » ; il dit « nous ne savons pas ».
+> 💡 **Intuition.** Les graphiques d'effets rendent visible un fait que les tableaux cachent : un effet « non significatif » n'est pas un effet nul, c'est un **intervalle qui contient zéro**, et sa largeur compte. Un intervalle qui va de −5 % à +6 % ne dit pas « zéro » ; il dit « nous ne savons pas ». Un intervalle étroit, comme celui de la pluie, en dit davantage : s'il y a un effet, il est petit.
 
 ### 3.2.4 Comparer les variables : standardisation et importance
 
-« Quelle variable compte le plus ? » est une question naturelle. Le piège est que les coefficients ne se comparent **pas** directement, parce que les unités diffèrent : un coefficient de promotion (0 ou 1) et un coefficient de publicité (par millier d'euros) ne mesurent pas le même « pas ».
+« Quelle variable compte le plus ? » est une question naturelle. Le piège est que les coefficients ne se comparent **pas** directement, parce que les unités diffèrent : un coefficient de promotion (0 ou 1) et un coefficient de publicité (par millier de dollars) ne mesurent pas le même « pas ».
 
-Une première approche est de **standardiser** : mesurer l'effet d'un écart-type de la variable. La dépense publicitaire hebdomadaire a un écart-type de 0,68 k€ (entre 0,7 et 3,7 k€) ; un écart-type de publicité correspond à +0,1 % de commandes. Ce n'est pas plus parlant que le coefficient par millier d'euros, mais cela permet de comparer à l'écart-type d'une autre variable continue.
+Une première approche est de **standardiser** : mesurer l'effet d'un écart-type de la variable. La dépense publicitaire hebdomadaire a un écart-type de 0,68 k\$ (entre 0,7 et 3,7 k\$) ; un écart-type de publicité correspond à +0,1 % de commandes. Ce n'est pas plus parlant que le coefficient par millier de dollars, mais cela permet de comparer à l'écart-type d'une autre variable continue.
 
 Une deuxième approche mesure la **contribution de chaque variable à la variance expliquée** : de combien le $R^2$ baisse-t-il quand on retire la variable ou le groupe de variables (jour de la semaine, mois…) du modèle ?
 
@@ -383,7 +378,7 @@ Une deuxième approche mesure la **contribution de chaque variable à la varianc
 
 Le **jour de la semaine** explique à lui seul 32 points de $R^2$, le mois 15, la tendance 2, la promotion 1, la publicité et la pluie presque rien. Faut-il conclure que la promotion est « peu importante » ? Non, et c'est la leçon de cette section : **l'importance pour expliquer la variance n'est pas un levier d'action**. Le jour de la semaine explique beaucoup de variations, mais on ne peut pas l'activer ; la promotion en explique peu parce qu'elle ne concerne que 153 jours sur 1090, mais c'est **la** variable que la gérante peut décider. Pour une décision, on regarde l'**effet de la variable que l'on peut piloter**, avec son intervalle, pas son rang dans un classement d'importance.
 
-> ⚠️ **Piège.** Les classements d'importance dépendent de la **variabilité** de chaque variable dans les données (une variable qui ne varie presque pas explique peu), de l'**ordre** dans lequel on les ajoute quand elles sont liées entre elles, et ne disent rien de la **causalité**. Servez-vous-en pour comprendre la structure du modèle, pas pour hiérarchiser des actions.
+> ⚠️ **Piège.** Les classements d'importance dépendent de la **variabilité** de chaque variable dans les données (une variable qui ne varie presque pas explique peu), de la **méthode** quand les variables sont liées entre elles (ce que la publicité et le mois expliquent en commun n'est ici attribué à aucun des deux), et ne disent rien de la **causalité**. Servez-vous-en pour comprendre la structure du modèle, pas pour hiérarchiser des actions.
 
 ### 3.2.5 Les formulations à éviter
 
@@ -394,8 +389,8 @@ Voici les phrases que l'on entend le plus souvent, et leur version corrigée.
 | « La promotion **cause** 19 % de commandes. » | Une régression sur données d'observation mesure une association, ajustée sur les variables incluses : des facteurs oubliés peuvent subsister. | « À jours comparables, les jours de promotion ont 19 % de commandes de plus. » |
 | « Le coefficient de la pluie est faible, **donc la pluie ne compte pas**. » | Un intervalle qui contient zéro dit « incertain », pas « nul ». Et l'effet est compensé entre canaux. | « Pas d'effet net détecté de la pluie ; il peut être petit. » |
 | « p < 0,05 : **l'effet est important**. » | La p-valeur dit si l'effet est distinguable du hasard, pas s'il est grand. | « L'effet est de X %, avec un intervalle de … à …. » |
-| « $R^2$ de 78% : **le modèle est excellent pour prédire**. » | Le $R^2$ est calculé sur les données d'ajustement ; il est dopé par le jour de la semaine et le mois, qui sont connus à l'avance. | « Sur 2025, que le modèle n'a pas vue, l'erreur moyenne est de 4,4 commandes par jour. » |
-| « Chaque euro de publicité rapporte 0,06 commande. » | C'est le coefficient du modèle sans contrôle (section 3.1.2), où la saison se cache dans la publicité. | « Après contrôle de la saison, nous ne détectons pas d'effet de la publicité. » |
+| « $R^2$ de 78% : **le modèle est excellent pour prédire**. » | Le $R^2$ est calculé sur les données d'ajustement ; il ne dit rien de l'erreur commise sur des jours nouveaux. | « Sur 2025, que le modèle n'a pas vue, l'erreur moyenne est de 4,4 commandes par jour. » |
+| « Chaque dollar de publicité rapporte 0,06 commande. » | C'est le coefficient du modèle sans contrôle (section 3.1.2), où la saison se cache dans la publicité. | « Après contrôle de la saison, nous ne détectons pas d'effet de la publicité. » |
 | « Toutes choses égales par ailleurs, une promotion un dimanche… » | Si la combinaison n'existe pas dans les données (ou presque), le modèle extrapole. | Vérifier qu'il y a des jours comparables avant de projeter. |
 
 ### 3.2.6 Présenter le modèle à la gérante en cinq lignes
@@ -404,14 +399,14 @@ Voici ce que vous pouvez lui écrire, sans aucun terme technique, avec les chiff
 
 > **Objet : ce que disent les 3 ans de ventes sur la promotion et la publicité.**
 > 1. **Promotion** : à jours comparables (même jour de la semaine, même mois, même tendance), un jour de promotion apporte environ 19 % de commandes de plus, soit 6 par jour, avec une fourchette de 4 à 7.
-> 2. **Chiffre d'affaires** : à cause des remises, l'effet sur le chiffre d'affaires est plus faible (+8 %), soit environ 252 € par jour de promotion ; la marge reste à vérifier.
+> 2. **Chiffre d'affaires** : à cause des remises, l'effet sur le chiffre d'affaires est plus faible (+8 %), soit environ 252 \$ par jour de promotion, et mal connu (entre 23 et 464 \$) ; la marge reste à vérifier.
 > 3. **Publicité** : nos données ne permettent pas de détecter un effet ; une expérience volontaire (changer la dépense au hasard sur quelques semaines) serait nécessaire pour trancher.
 > 4. **Calendrier** : le jour de la semaine et le mois pèsent bien plus que tout le reste ; le samedi apporte près de 46 % de commandes de plus qu'un lundi.
 > 5. **Fiabilité** : en prévision, le modèle se trompe de 4,4 commandes par jour en moyenne sur 2025, soit 13 % ; c'est utile pour planifier, pas pour piloter au jour le jour.
 
 > ✅ **À retenir.**
 > - Une phrase d'interprétation contient l'**effet**, son **incertitude** et ses **conditions**.
-> - Un intervalle qui contient zéro dit « **on ne sait pas** », pas « zéro ».
+> - Un intervalle qui contient zéro dit « **on ne sait pas s'il y a un effet** », pas « zéro » ; sa largeur dit jusqu'où l'effet pourrait aller.
 > - Distinguez **relatif et absolu**, **points et pour cent**, **commandes et chiffre d'affaires**.
 > - Montrez des **graphiques d'effets** avec leurs intervalles plutôt que des tableaux.
 > - L'**importance pour la variance** n'est pas un **levier d'action**.
@@ -424,7 +419,7 @@ Voici ce que vous pouvez lui écrire, sans aucun terme technique, avec les chiff
 
 > 🧭 **Section complémentaire.** Elle traite le cas où l'on explique non plus un nombre, mais un **oui ou non** : une ligne de commande est-elle retournée ? Un client rachète-t-il ? Un e-mail est-il ouvert ? Elle n'est pas nécessaire à la suite du volume.
 
-La gérante a une autre inquiétude : « Les retours nous coûtent cher en transport et en manutention. **Quelles lignes reviennent le plus ?** Est-ce qu'on peut le voir venir ? » La grandeur à expliquer est ici binaire (retournée ou non) : une régression linéaire ordinaire prédirait des « probabilités » négatives ou supérieures à 1. On utilise la **régression logistique**.
+La gérante a une autre inquiétude : « Les retours nous coûtent cher en transport et en manutention. **Quelles lignes reviennent le plus ?** Est-ce qu'on peut le voir venir ? » La grandeur à expliquer est ici binaire (retournée ou non) : une régression linéaire ordinaire peut prédire des « probabilités » négatives ou supérieures à 1. On utilise la **régression logistique**.
 
 ### 3.3.1 Probabilités, cotes et rapports de cotes
 
@@ -485,22 +480,24 @@ Lisons le tableau, ligne par ligne.
 
 - **Site** : rapport de cotes de 3,11 (intervalle à 95 % de 2,91 à 3,33). À catégorie, prix, remise et quantité égaux, la cote de retour d'une ligne du Site est environ **3,1 fois** celle d'une ligne de la Boutique. L'intervalle est loin de 1 : l'effet est net.
 - **Réseaux** : 2,25 (2,04 à 2,49) : un effet net aussi, moins fort que le Site.
-- **Remise** : 0,99 (p-valeur 0,82) ; **prix** : 1,01 (0,76) ; **quantité** : 1,02 (0,49). Un rapport de cotes de 1 signifie « pas d'effet » : ces trois variables n'en montrent aucun.
-- **Catégories** : tous les rapports sont proches de 1. Un seul s'écarte un peu : la papeterie (0,89, p-valeur de 0,059), proche du seuil habituel de 5 %. Faut-il y voir une catégorie qui revient moins ? Pas sans précaution : avec cinq comparaisons, **une p-valeur de 6 % est attendue par hasard** une fois sur quatre environ. Le test d'ensemble (est-ce que les cinq catégories, **ensemble**, améliorent le modèle ?) donne une p-valeur de 0,27 : non.
+- **Remise** : 0,99 (p-valeur 0,82) ; **prix** : 1,01 (0,76) ; **quantité** : 1,02 (0,49). Un rapport de cotes de 1 signifie « pas d'effet » : pour ces trois variables, aucun effet n'est détecté, et les intervalles sont étroits.
+- **Catégories** : tous les rapports sont proches de 1. Un seul s'écarte un peu : la papeterie (0,89, p-valeur de 0,059), proche du seuil habituel de 5 %. Faut-il y voir une catégorie qui revient moins ? Pas sans précaution : avec cinq comparaisons, **une p-valeur de 6 % est attendue par hasard** une fois sur quatre environ. Le test d'ensemble (est-ce que la catégorie, **prise dans son ensemble**, améliore le modèle ?) donne une p-valeur de 0,27 : rien ne l'indique.
+
+Ces intervalles supposent des lignes indépendantes, alors que plusieurs lignes peuvent appartenir à la même commande. Nous avons vérifié : des erreurs types regroupées par commande sont presque identiques ici (0,035 dans les deux cas pour le Site). Avec vos données, faites la même vérification.
 
 Les rapports de cotes se lisent sur une échelle **logarithmique** (3 fois plus et 3 fois moins sont symétriques), et la figure suivante les montre avec leurs intervalles.
 
 ![Rapports de cotes de retour d'une ligne, avec intervalle de confiance à 95 % (échelle logarithmique). La ligne verticale à 1 signifie « pas d'effet ».](figures/ch03-rapports-de-cotes.png)
 
 
-Pour la gérante, un rapport de cotes se traduit en **probabilités**. Les **effets marginaux moyens** donnent directement la variation moyenne de la probabilité quand une variable change : passer de la Boutique au Site augmente la probabilité de retour d'environ 6,5 points en moyenne, toutes choses égales par ailleurs (un peu plus que l'écart brut de 5,9 points, parce que la moyenne est prise sur toutes les lignes, y compris celles des Réseaux). Et les probabilités prévues pour une ligne « moyenne » sont de 3,1 % en Boutique, 6,7 % en Réseaux et 9,0 % sur le Site.
+Pour la gérante, un rapport de cotes se traduit en **probabilités**. Les **effets marginaux moyens** donnent directement la variation moyenne de la probabilité quand une variable change : passer de la Boutique au Site augmente la probabilité de retour d'environ 5,9 points en moyenne, toutes choses égales par ailleurs. On l'obtient en calculant deux probabilités pour **chaque** ligne, comme si elle venait du Site puis comme si elle venait de la Boutique, et en prenant la moyenne des différences. C'est aussi l'écart brut (5,9 points), parce que les autres variables ne jouent presque aucun rôle. Et les probabilités prévues par le modèle sont en moyenne de 3,1 % en Boutique, 6,7 % en Réseaux et 9,0 % sur le Site.
 
 
 #### Ce que disait la vérité programmée
 
-Dans le générateur des données, la probabilité de retour d'une ligne dépend **uniquement du canal** : 9 % sur le Site, 7 % pour les Réseaux, 3 % en Boutique. Ni le prix, ni la catégorie, ni la remise, ni la quantité n'interviennent. Le modèle a retrouvé exactement cela : un effet net du canal, et aucun effet des autres variables. C'est un exemple utile : une régression logistique qui **ne trouve rien** là où il n'y a rien est un résultat à part entière, et la fausse alerte de la papeterie montre pourquoi il faut se méfier d'une seule p-valeur isolée.
+Dans le générateur des données, la probabilité de retour d'une ligne dépend **uniquement du canal** : 9 % sur le Site, 7 % pour les Réseaux, 3 % en Boutique. Ni le prix, ni la catégorie, ni la remise, ni la quantité n'interviennent. Le modèle retrouve cela : un effet net du canal, et aucun effet détecté des autres variables. C'est un exemple utile : une régression logistique qui **ne trouve rien** là où il n'y a rien est un résultat à part entière, et la fausse alerte de la papeterie montre pourquoi il faut se méfier d'une seule p-valeur isolée.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 3 : applications 3.7 et exercices 3.13 à 3.14.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 3 : exercice 3.13.
 
 ### 3.3.4 Mesurer la qualité : l'exactitude trompe
 
@@ -522,9 +519,9 @@ AUC : 0.636
 ```
 
 
-Au seuil de 8 %, le modèle signale 35472 lignes (42 % du total) ; parmi elles, 3186 sont réellement retournées (**précision** de 9,0 %, à comparer aux 6,0 % de base) et il en manque 1816 (**rappel** de 64 %). L'exactitude, elle, est de 59,4 %, **moins** bonne que celle du modèle qui ne fait rien (94,0 %), alors que le modèle apporte une information réelle. C'est le défaut de l'exactitude pour un événement rare.
+Au seuil de 8 %, le modèle signale 35 472 lignes (42 % du total), exactement celles du Site ; parmi elles, 3186 sont réellement retournées (**précision** de 9,0 %, à comparer aux 6,0 % de base) et il en manque 1816 (**rappel** de 64 %). L'exactitude, elle, est de 59,4 %, **moins** bonne que celle du modèle qui ne fait rien (94,0 %), alors que le modèle apporte une information réelle. C'est le défaut de l'exactitude pour un événement rare.
 
-L'**AUC** est la mesure standard de séparation : c'est la probabilité qu'une ligne retournée tirée au hasard ait une probabilité prévue plus élevée qu'une ligne gardée tirée au hasard ; 0,5 signifie « aucune information », 1 « séparation parfaite ». Ici, 0,636 : le modèle sépare un peu, **uniquement parce qu'il connaît le canal**. Il ne sait pas trier les lignes **à l'intérieur** d'un même canal, puisque rien d'autre ne les distingue. Un AUC de cet ordre est typique d'un modèle qui n'a qu'un seul vrai signal.
+L'**AUC** est la mesure standard de séparation : c'est la probabilité qu'une ligne retournée tirée au hasard ait une probabilité prévue plus élevée qu'une ligne gardée tirée au hasard ; 0,5 signifie « aucune information », 1 « séparation parfaite ». Ici, 0,636 : le modèle sépare un peu, **uniquement parce qu'il connaît le canal**. Il ne sait pas trier les lignes **à l'intérieur** d'un même canal, puisque rien d'autre ne les distingue. Un AUC de cet ordre est typique d'un modèle qui n'a qu'un seul vrai signal. (Mesure faite sur les données d'ajustement ; avec le même modèle ajusté sur 2023-2024 et jugé sur 2025, l'AUC est de 0,62 : même message.)
 
 Une dernière vérification est la **calibration** : quand le modèle annonce 9 %, observe-t-on 9 % ?
 
@@ -540,17 +537,17 @@ La calibration est excellente, ce qui est normal : un modèle logistique avec le
 
 ### 3.3.5 Choisir un seuil selon les coûts
 
-Quel seuil retenir ? Il n'y a **pas** de bon seuil universel : le bon seuil est celui qui rend **rentable** l'action que l'on déclenche. Supposons (hypothèses d'illustration) qu'une ligne retournée coûte 18 € à la boutique (transport aller-retour, manutention, perte de revente), qu'une vérification avant expédition (contrôle du colis, message au client) coûte 0,50 € par ligne et qu'elle évite le retour dans 40% des cas où il aurait eu lieu.
+Quel seuil retenir ? Il n'y a **pas** de bon seuil universel : le bon seuil est celui qui rend **rentable** l'action que l'on déclenche. Supposons (hypothèses d'illustration) qu'une ligne retournée coûte 18 \$ à la boutique (transport aller-retour, manutention, perte de revente), qu'une vérification avant expédition (contrôle du colis, message au client) coûte 0,50 \$ par ligne et qu'elle évite le retour dans 40% des cas où il aurait eu lieu.
 
 
-Signaler une ligne de probabilité $p$ coûte 0,50 € et rapporte en espérance $p\times q\times s$ avec $q$ le taux de succès et $s$ le coût d'un retour. L'action est rentable si $p\,q\,s\ge c$, c'est-à-dire pour un seuil
+Signaler une ligne de probabilité $p$ coûte 0,50 \$ et rapporte en espérance $p\times q\times s$ avec $q$ le taux de succès, $s$ le coût d'un retour et $c$ celui de l'action. L'action est rentable si $p\,q\,s\ge c$, c'est-à-dire pour un seuil
 
 $$p^{*}=\frac{c}{q\,s}=\frac{0,50}{0,4\times18}\approx 0,069 .$$
 
-Avec ces hypothèses, le seuil est d'environ 6,9 % : il faut signaler les lignes dont la probabilité de retour dépasse 6,9 %. Cela revient ici à signaler **les lignes du Site** (9,0 %) mais pas celles des Réseaux (6,7 %) ni de la Boutique. Le tableau suivant donne le bilan, par canal, sur les trois années.
+Avec ces hypothèses, le seuil est d'environ 6,9 % : il faut signaler les lignes dont la probabilité de retour dépasse 6,9 %. Cela revient ici à signaler **les lignes du Site** (9,0 %) mais pas celles de la Boutique (3,1 %). Les Réseaux (6,7 % en moyenne) sont juste sous le seuil : environ 8 % de leurs lignes le dépassent, seulement à cause du bruit des autres variables ; nous décidons donc par canal. Le tableau suivant donne le bilan, par canal, sur les trois années.
 
 ```text
-          lignes  retours  coût de l'action (€)  retours évités (€)  gain net (€) signalé
+          lignes  retours  coût de l'action ($)  retours évités ($)  gain net ($) signalé
 canal                                                                                    
 Boutique   39362     1211               19681.0              8719.0      -10962.0     non
 Réseaux     9071      605                4536.0              4356.0        -180.0     non
@@ -565,6 +562,8 @@ Le canal Site dégage un gain net positif, les Réseaux sont à la limite, la Bo
 > - Une p-valeur isolée parmi plusieurs comparaisons peut être un hasard : regardez le **test d'ensemble**.
 > - L'**exactitude trompe** pour un événement rare ; regardez la matrice de confusion, l'AUC et la calibration.
 > - Le **seuil** de décision se déduit d'un **calcul de coûts**, avec ses hypothèses écrites.
+
+> 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.7 et exercice 3.14.
 
 
 ## Bilan du chapitre 3
@@ -584,14 +583,14 @@ Le tableau suivant résume **ce que nous avons mesuré**, avec la vérité progr
 | Question | Résultat | Vérité programmée |
 |---|---|---|
 | Effet d'un jour de promotion sur les commandes | +19,2 % (+13,5 ; +25,1) | +18 % |
-| Effet sur le chiffre d'affaires | +8,3 % | (remises de 5 à 20 %) |
-| Effet de 1 000 € de publicité hebdomadaire | +0,1 % (-5,1 ; +5,7) : non détecté | +1,5 % |
+| Effet sur le chiffre d'affaires | +8,3 % (+0,7 ; +16,4) | (20 % de remise sur 55 % des commandes) |
+| Effet de 1 000 \$ de publicité hebdomadaire | +0,1 % (-5,1 ; +5,7) : non détecté | +1,5 % |
 | Pluie | -1,7 % | environ −1,7 % |
 | Prévision 2025 (erreur moyenne par jour) | 4,4 commandes (13 %) | référence naïve : 6,7 |
-| Rapport de cotes de retour, Site contre Boutique | 3,1 (2,9 ; 3,3) | ≈ 3,1 (9 % contre 3 %) |
-| Autres variables (prix, catégorie, remise, quantité) | aucun effet net | aucun effet |
+| Rapport de cotes de retour, Site contre Boutique | 3,1 (2,9 ; 3,3) | ≈ 3,2 (9 % contre 3 %) |
+| Autres variables (prix, catégorie, remise, quantité) | aucun effet détecté | aucun effet |
 
-Le fil conducteur du chapitre tient en une phrase : **un coefficient n'est pas un fait de la nature, c'est la réponse d'un modèle à une question précise, avec une incertitude.** La promotion est mesurée avec précision parce que l'effet est grand et que les jours de promotion sont nombreux ; la publicité ne l'est pas, parce que l'effet est petit et noyé dans la saison. Dans les deux cas, la bonne conduite est la même : **contrôler ce qui trompe, montrer l'intervalle, et dire ce que les données ne permettent pas de dire.**
+Le fil conducteur du chapitre tient en une phrase : **un coefficient n'est pas un fait de la nature, c'est la réponse d'un modèle à une question précise, avec une incertitude.** L'effet de la promotion ressort nettement parce qu'il est grand et que les jours de promotion sont nombreux ; la publicité ne l'est pas, parce que l'effet est petit et noyé dans la saison. Dans les deux cas, la bonne conduite est la même : **contrôler ce qui trompe, montrer l'intervalle, et dire ce que les données ne permettent pas de dire.**
 
 La régression explique des effets **moyens** sur l'ensemble des jours ou des clients. Le chapitre 4 s'intéresse aux **différences entre groupes** de clients (segmentation) et à leur **évolution dans le temps** (cohortes) ; le chapitre 5 revient sur le temps pour **prévoir** avec des méthodes spécialisées.
 

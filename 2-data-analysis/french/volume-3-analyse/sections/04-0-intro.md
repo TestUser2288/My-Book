@@ -28,6 +28,8 @@ Vous avez, au chapitre 3, appris à expliquer un chiffre par d'autres chiffres. 
 
 ## Un vocabulaire pour ce chapitre
 
+Huit mots reviennent dans tout le chapitre ; les voici avec un exemple tiré de la boutique.
+
 | Mot | Sens | Exemple de la boutique |
 |---|---|---|
 | **Segment** | groupe de clients qui se ressemblent sur des variables choisies, et auquel on peut réserver une action | « les réguliers actifs », « les chasseurs de promotions » |

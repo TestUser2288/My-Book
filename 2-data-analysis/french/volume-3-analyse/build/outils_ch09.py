@@ -148,7 +148,7 @@ def fig_point_mort(ca, cv, cf, pm, chemin):
     ax.plot([ca / 1000], [ca / 1000], "o", color=C["AQUA"], ms=7); ax.annotate("2025", (ca / 1000, ca / 1000), xytext=(ca / 1000 + 25, ca / 1000 - 150), fontsize=8)
     ax.text(660, 660 - 150, "produits", color=C["BLEU"], ha="center", fontsize=8, rotation=33)
     ax.text(420, cf / 1000 + v * 420 + 55, "coûts totaux", color=C["ROUGE"], ha="center", fontsize=8, rotation=24)
-    ax.text(10, cf / 1000 + 20, "coûts fixes", color=C["MUET"], fontsize=8)
+    ax.text(1090, cf / 1000 + 20, "coûts fixes", color=C["MUET"], fontsize=8)
     ax.set_xlabel("Chiffre d'affaires annuel (k$)"); ax.set_ylabel("k$"); ax.set_title("Seuil de rentabilité : où les produits rattrapent les coûts", loc="left")
     fig.savefig(chemin, dpi=200, bbox_inches="tight"); plt.close(fig)
 
@@ -169,5 +169,5 @@ def fig_canaux(g, chemin):
             ax.text(i + dx, v + (4 if v >= 0 else -14), f"{v:,.0f}".replace("-", "−"), ha="center", fontsize=8)
     ax.set_xticks(x); ax.set_xticklabels(canaux); ax.set_ylabel("k$"); ax.set_ylim(-45, 205)
     ax.legend(frameon=False, fontsize=7.5, loc="upper right")
-    ax.set_title("Quel canal gagne de l'argent ? Cela dépend de la clé de répartition", loc="left")
+    ax.set_title("Ce que chaque canal apporte, et ce qu'il reste après répartition", loc="left")
     fig.savefig(chemin, dpi=200, bbox_inches="tight"); plt.close(fig)

@@ -63,7 +63,7 @@ payant        17783        535          3.01      2.77       3.27
 reseaux       15243        329          2.16      1.94       2.40
 ```
 
-Lecture : la conversion va de **8,68 % pour l'e-mail** à **2,16 % pour les réseaux**, soit un rapport de quatre. Les intervalles de l'e-mail, du direct et du payant ne se recouvrent pas : ces différences ne sont pas du bruit. En revanche, le **référent** (de 3,32 % à 4,26 %) et l'**organique** (de 3,84 % à 4,21 %) se recouvrent : on ne peut pas conclure que l'un convertit mieux que l'autre. Les intervalles sont d'autant plus larges que la source est petite : le référent n'a que 6 351 sessions.
+Lecture : la conversion va de **8,68 % pour l'e-mail** à **2,16 % pour les réseaux**, soit un rapport de quatre. Les intervalles de l'e-mail, du direct et du payant ne se recouvrent pas : ces différences ne sont pas du bruit. En revanche, le **référent** (de 3,32 % à 4,26 %) et l'**organique** (de 3,84 % à 4,21 %) se recouvrent : on ne peut pas conclure que l'un convertit mieux que l'autre (un recouvrement n'est pas un test ; celui du cahier, application 10.1, le confirme). Les intervalles sont d'autant plus larges que la source est petite : le référent n'a que 6 351 sessions.
 
 ![Taux de conversion par source, avec l'intervalle de confiance à 95 %. L'e-mail et le direct convertissent le mieux ; les réseaux et le payant le moins.](figures/ch10-conversion-source.png)
 
@@ -115,7 +115,7 @@ début du paiement     10 358   passage depuis l'étape précédente : 57.2 %
 commande               6 078   passage depuis l'étape précédente : 58.7 %
 ```
 
-Sur 127 022 sessions, **14,3 %** ajoutent un article au panier ; parmi elles, **57,2 %** commencent le paiement ; et parmi celles-ci, **58,7 %** finissent par commander. La perte la plus **massive** est la première (85,7 % des sessions n'ajoutent rien), mais la plus **actionnable** est souvent la dernière : une session qui a commencé le paiement avait l'intention d'acheter, et 41,3 % d'entre elles s'arrêtent avant la fin.
+Sur 127 022 sessions, **14,3 %** ajoutent un article au panier ; parmi elles, **57,2 %** commencent le paiement ; et parmi celles-ci, **58,7 %** finissent par commander. La perte la plus **massive** est la première (85,7 % des sessions n'ajoutent rien), mais la plus **actionnable** est souvent la dernière : une session qui a commencé le paiement montrait une intention d'achat, et 41,3 % d'entre elles s'arrêtent avant la fin.
 
 Regardons la même chose **par source** : l'entonnoir d'un canal peut casser à un endroit différent de celui d'un autre.
 
@@ -138,7 +138,7 @@ payant         12.6        49.8        48.0
 reseaux        11.9        46.3        39.3
 ```
 
-Les trois colonnes montrent que les sources faibles perdent **à chaque étape** : les sessions venues des réseaux ajoutent moins souvent au panier (11,9 % contre 17,8 % pour l'e-mail), commencent moins souvent le paiement (46,3 % contre 68,6 %), et le terminent beaucoup moins souvent (39,3 % contre 71,0 %). L'écart de conversion n'est donc pas un accident d'une étape : c'est un public moins décidé, du début à la fin.
+Les trois colonnes montrent que les sources faibles perdent **à chaque étape** : les sessions venues des réseaux ajoutent moins souvent au panier (11,9 % contre 17,8 % pour l'e-mail), commencent moins souvent le paiement (46,3 % contre 68,6 %), et le terminent beaucoup moins souvent (39,3 % contre 71,0 %). L'écart de conversion n'est donc pas un accident d'une étape : c'est sans doute un public moins décidé, du début à la fin.
 
 ![Entonnoir par source : part des sessions qui arrivent à chaque étape. Les réseaux et le payant perdent davantage à chaque étape que l'e-mail et le direct.](figures/ch10-entonnoir.png)
 
@@ -150,8 +150,8 @@ for src, col in zip(ordre, couleurs):
     r = f.loc[src]
     vals = [100, r["ajout_panier"] / r["sessions"] * 100, r["debut_paiement"] / r["sessions"] * 100, r["commande"] / r["sessions"] * 100]
     ax.plot(range(4), vals, "-o", color=col, lw=1.6, ms=4)
-    ax.text(3.06, vals[-1] * {"organique": 1.07, "referent": 0.93}.get(src, 1.0), src, va="center", fontsize=8, color=col)
-ax.set_yscale("log"); ax.set_xticks(range(4)); ax.set_xticklabels(["sessions", "ajout au panier", "début du paiement", "commande"])
+    ax.text(3.06, vals[-1] * {"organique": 1.12, "referent": 1.0, "payant": 0.95}.get(src, 1.0), src, va="center", fontsize=8, color=col)
+ax.set_yscale("log"); ax.set_yticks([2, 5, 10, 20, 50, 100]); ax.yaxis.set_major_formatter("{x:.0f}"); ax.minorticks_off(); ax.set_xticks(range(4)); ax.set_xticklabels(["sessions", "ajout au panier", "début du paiement", "commande"])
 ax.set_xlim(-0.1, 3.7); ax.set_ylabel("% des sessions (échelle logarithmique)")
 ax.set_title("Entonnoir par source", loc="left")
 save(fig, "ch10-entonnoir.png")
@@ -173,16 +173,27 @@ Les chiffres d'un mois ne se comparent pas à ceux d'un autre sans précaution. 
 ```python
 mois = s.assign(mois=s["date"].dt.month).groupby("mois").agg(sessions=("commande", "size"), conversion=("commande", "mean"))
 mois["conversion_%"] = (mois["conversion"] * 100).round(2)
-print(mois[["sessions", "conversion_%"]].T.to_string())
+print(mois[["sessions", "conversion_%"]].to_string())
 ```
 <!--sortie-->
 ```text
-mois               1        2        3        4        5        6         7        8        9        10        11        12
-sessions      9903.00  9020.00  9886.00  9582.00  9775.00  9789.00  10159.00  9929.00  9627.00  9990.00  14524.00  14838.00
-conversion_%     4.55     3.79     4.03     4.64     4.95     4.78      4.51     3.54     5.46     5.31      4.92      6.13
+      sessions  conversion_%
+mois                        
+1         9903          4.55
+2         9020          3.79
+3         9886          4.03
+4         9582          4.64
+5         9775          4.95
+6         9789          4.78
+7        10159          4.51
+8         9929          3.54
+9         9627          5.46
+10        9990          5.31
+11       14524          4.92
+12       14838          6.13
 ```
 
-Les écarts de conversion d'un mois sur l'autre sont de l'ordre de un point (de **3,54 % en août à 6,13 % en décembre**). Deux lectures s'imposent. D'abord, la **variation d'un mois à l'autre mélange le hasard et la saison** : avec 10 000 sessions et une conversion proche de 5 %, un intervalle de confiance de ±0,4 point est normal, donc un écart de 0,5 point entre deux mois voisins ne prouve rien. Ensuite, la comparaison pertinente est **à même mois de l'année précédente**, pas au mois précédent : on ne compare pas décembre à novembre, on compare décembre 2025 à décembre 2024.
+La conversion va de **3,54 % en août à 6,13 % en décembre**, soit 2,6 points entre le mois le plus bas et le plus haut ; entre deux mois voisins, l'écart est le plus souvent inférieur à un point. Deux lectures s'imposent. D'abord, la **variation d'un mois à l'autre mélange le hasard et la saison** : avec 10 000 sessions et une conversion proche de 5 %, un intervalle de confiance de ±0,4 point est normal, donc un écart de 0,5 point entre deux mois voisins ne prouve rien. Ensuite, la comparaison pertinente est **à même mois de l'année précédente**, pas au mois précédent : on ne compare pas décembre à novembre, on compare décembre 2025 à décembre 2024 (notre fichier ne couvre que 2025 : il faudrait demander les sessions de 2024).
 
 ```python hide
 assert [int(x) for x in mois["sessions"].values][-2:] == [14524, 14838] and mois.loc[8, "conversion_%"] == 3.54 and mois.loc[12, "conversion_%"] == 6.13 and mois.loc[1, "sessions"] == 9903
@@ -209,7 +220,7 @@ for src in ["reseaux", "email"]:
 
 Les 10 000 sessions des réseaux ajoutent **216 commandes** et font **baisser** la conversion globale de 4,78 % à 4,59 % ; les 10 000 sessions d'e-mail ajoutent 868 commandes et la font monter à 5,07 %. Un tableau de bord qui n'affiche que la conversion globale fait donc passer la campagne de réseaux pour une dégradation alors qu'elle ajoute des ventes. L'inverse est vrai aussi : on peut « améliorer » la conversion globale en **supprimant** du trafic faible, tout en perdant des commandes. Le bon indicateur de chaque source est sa **contribution** (commandes, marge) comparée à son **coût** (section 10.2), pas la conversion globale.
 
-Un second effet de mélange concerne les **nouveaux visiteurs**. Dans l'ensemble, ils convertissent moins (4,55 %) que les visiteurs connus (5,04 %). Mais source par source, l'écart devient minuscule ou change de sens : 7,00 % contre 6,86 % pour le direct, 3,95 % contre 4,11 % pour l'organique. La raison est que l'**e-mail** touche surtout des visiteurs connus (seulement 15 % de nouveaux, contre 55 % dans les autres sources) et convertit beaucoup. L'écart global est donc dû à la **composition** par source, pas à un effet « nouveau visiteur » : c'est le paradoxe de Simpson du volume I, appliqué au web.
+Un second effet de mélange concerne les **nouveaux visiteurs**. Dans l'ensemble, ils convertissent moins (4,55 %) que les visiteurs connus (5,04 %). Mais source par source, l'écart devient minuscule ou change de sens : 7,00 % contre 6,86 % pour le direct, 3,95 % contre 4,11 % pour l'organique. La raison est que l'**e-mail** touche surtout des visiteurs connus (seulement 15 % de nouveaux, contre 55 % dans les autres sources) et convertit beaucoup. L'écart global est donc dû à la **composition** par source, pas à un effet « nouveau visiteur » : c'est le mécanisme du paradoxe de Simpson du volume I, appliqué au web.
 
 ```python hide
 assert round(base, 2) == 4.78
@@ -226,7 +237,7 @@ assert round(s[s.source == "email"].nouveau_visiteur.mean() * 100) == 15
 
 Les rapports de trafic sont faciles à produire et faciles à mal lire. Voici quatre pièges rencontrés tout le temps.
 
-**Le trafic « direct » est un fourre-tout.** Il représente ici **28 %** des sessions et **40,6 %** des commandes. Ce n'est pas un canal d'acquisition : ce sont des sessions dont l'origine est **inconnue ou effacée** (adresse saisie, favori, application de messagerie, lien dont l'origine a été perdue…). Une partie de ce trafic est de l'e-mail ou des réseaux **mal étiquetés**. Dès qu'on voit le direct converger vers 7 %, on ne conclut pas « mes clients tapent mon adresse » : on se demande **quelle part vient d'ailleurs**. Le remède est un étiquetage systématique des liens des campagnes (paramètres de campagne dans les adresses).
+**Le trafic « direct » est un fourre-tout.** Il représente ici **28 %** des sessions et **40,6 %** des commandes. Ce n'est pas un canal d'acquisition : ce sont des sessions dont l'origine est **inconnue ou effacée** (adresse saisie, favori, application de messagerie, lien dont l'origine a été perdue…). Une partie de ce trafic est de l'e-mail ou des réseaux **mal étiquetés**. Quand on voit le direct convertir à 7 %, on ne conclut pas « mes clients tapent mon adresse » : on se demande **quelle part vient d'ailleurs**. Le remède est un étiquetage systématique des liens des campagnes (paramètres de campagne dans les adresses).
 
 **La session n'est pas l'utilisateur.** Un visiteur qui vient trois fois avant d'acheter génère trois sessions, dont deux sans achat : la conversion **par session** est plus basse que la conversion **par utilisateur**. Ne comparez que des chiffres calculés de la même façon.
 

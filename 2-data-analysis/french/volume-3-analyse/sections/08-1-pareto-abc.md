@@ -28,7 +28,7 @@ clients (CA)                  3875 éléments | les 20 % premiers font  51.8 % |
 produits (remboursements)      120 éléments | les 20 % premiers font  53.2 % | pour 80 % de la valeur : 54 éléments (45 %)
 ```
 
-**Lecture.** Aucune des trois courbes ne vérifie la règle des 80/20. Les 20 % de produits les plus vendus font **51,0 %** du chiffre d'affaires, les 20 % de clients les plus dépensiers **51,8 %**, les 20 % de produits les plus remboursés **53,2 %** des remboursements. Pour atteindre 80 % du chiffre d'affaires, il faut 56 produits sur 120 (47 %) et 1 753 clients sur 3 875 (45 %). La concentration existe, mais elle est plus proche de « 50/20 » que de « 80/20 » : c'est une clientèle et un catalogue assez équilibrés. Vérifier avant de croire est exactement le but.
+**Lecture.** Aucune des trois courbes ne vérifie la règle des 80/20. Les 20 % de produits les plus vendus font **51,0 %** du chiffre d'affaires, les 20 % de clients les plus dépensiers **51,8 %**, les 20 % de produits les plus remboursés **53,2 %** des remboursements. Pour atteindre 80 % du chiffre d'affaires, il faut 56 produits sur 120 (47 %) et 1 753 clients sur 3 875 (45 %), en ne comptant que les clients qui ont acheté en 2025. La concentration existe, mais elle est plus proche de « 50/20 » que de « 80/20 » : c'est une clientèle et un catalogue assez équilibrés. Vérifier avant de croire est exactement le but.
 
 ```python hide
 O.courbe_pareto("ch08-pareto.png", list(courbes.values()), "Courbes de Pareto de 2025", list(courbes))
@@ -71,7 +71,7 @@ C        32                 26.7           4.8
 
 ### 8.1.4 Ce qui distingue les classes
 
-Une classe n'a d'intérêt que si elle **dit quelque chose** : ses éléments diffèrent-ils des autres par la marge, par les retours, par la catégorie ?
+Une classe n'a d'intérêt que si elle **dit quelque chose** : ses éléments diffèrent-ils des autres par la marge, par les retours, par la catégorie ? (Les prix comprennent une TVA fictive de 20 % : la division par 1,2 ramène le chiffre d'affaires hors taxe.)
 
 ```python
 a = l25.assign(classe=l25["id_produit"].map(abc))
@@ -143,7 +143,7 @@ B    16   8   8
 C    13  13   6
 ```
 
-**Lecture.** La demande mensuelle des produits est assez régulière : le coefficient de variation a pour médiane 0,48 (de 0,25 à 0,88). Parmi les 56 produits A, 23 sont X (réguliers), 21 Y et 12 Z (irréguliers) : ces douze produits sont ceux qui demandent un stock de sécurité, alors que les produits AX se gèrent plus simplement.
+**Lecture.** La demande mensuelle des produits est assez régulière : le coefficient de variation a pour médiane 0,48 (de 0,25 à 0,88). Parmi les 56 produits A, 23 sont X (réguliers), 21 Y et 12 Z (irréguliers) : ces douze produits sont ceux qui demandent le plus de prévoyance, alors que les produits AX se gèrent plus simplement. Irrégulier ne veut pas dire imprévisible : neuf de ces douze produits ont leur pic en décembre. Une saison connue s'anticipe en commandant plus tôt ; le stock de sécurité, lui, couvre ce qui reste imprévu.
 
 Les seuils du coefficient de variation (ici 0,45 et 0,60) se choisissent **d'après la distribution observée** : les seuils « classiques » ne séparent rien quand tous les produits ont une saisonnalité commune, comme ici. Le croisement des deux classements donne **neuf cases**, chacune appelant une politique : un produit AX demande une **disponibilité** excellente et un stock tendu ; un produit AZ demande un stock de sécurité ou un réapprovisionnement rapide ; un produit CZ est un candidat à l'arrêt ou à la fabrication à la demande.
 
@@ -187,7 +187,7 @@ seuils (90, 98) -> {'A': 74, 'B': 28, 'C': 18}
 
 **Lecture.** Le nombre de produits en classe A va de **43** (seuils 70/90) à **74** (seuils 90/98) : le seuil est un **choix qui change les chiffres**, pas un détail.
 
-**Les produits sans historique et les ex aequo.** Un produit sans vente n'apparaît pas dans le classement : à ajouter explicitement en classe C. Deux produits de même valeur à la frontière entre deux classes peuvent être traités différemment par l'ordre du tri : on le sait, on l'écrit.
+**Les produits sans historique et les ex aequo.** Un produit sans vente n'apparaît pas dans le classement : à ajouter explicitement en classe C, sauf s'il vient d'être lancé (on le suit alors à part, le temps d'avoir un historique). Deux produits de même valeur à la frontière entre deux classes peuvent être traités différemment par l'ordre du tri : on le sait, on l'écrit.
 
 **Le chiffre d'affaires n'est pas la valeur.** On l'a vu en 8.1.5 : une classe A en chiffre d'affaires n'est pas toujours une classe A en marge, et la **marge nette de frais** (stockage, retours, remises) peut encore changer le classement. Le bon critère dépend de la décision à prendre.
 
@@ -221,19 +221,26 @@ par_classe = cl.groupby("classe").agg(clients=("id_client", "nunique"), ca=("mon
 par_classe["part des clients %"] = (par_classe["clients"] / par_classe["clients"].sum() * 100).round(1)
 par_classe["part du CA %"] = (par_classe["ca"] / par_classe["ca"].sum() * 100).round(1)
 par_classe["commandes par client"] = (nb_cmd / par_classe["clients"]).round(2)
+par_classe["panier moyen"] = (par_classe["ca"] / nb_cmd).round(1)
 par_classe["part du site %"] = (cl[cl["canal"] == "Site"].groupby("classe")["montant"].sum() / par_classe["ca"] * 100).round(1)
-print(par_classe[["clients", "part des clients %", "part du CA %", "commandes par client", "part du site %"]].to_string())
+print(par_classe[["clients", "part des clients %", "part du CA %"]].to_string())
+print(par_classe[["commandes par client", "panier moyen", "part du site %"]].to_string())
 ```
 <!--sortie-->
 ```text
-        clients  part des clients %  part du CA %  commandes par client  part du site %
-classe                                                                                 
-A          1753                45.2          80.0                  5.38            46.3
-B          1060                27.4          15.0                  2.08            48.7
-C          1062                27.4           5.0                  1.23            45.0
+        clients  part des clients %  part du CA %
+classe                                           
+A          1753                45.2          80.0
+B          1060                27.4          15.0
+C          1062                27.4           5.0
+        commandes par client  panier moyen  part du site %
+classe                                                    
+A                       5.38         112.3            46.3
+B                       2.08          90.3            48.7
+C                       1.23          50.5            45.0
 ```
 
-**Lecture.** Les 1 753 clients de classe A (45,2 % des clients) font 80,0 % du chiffre d'affaires, avec **5,4 commandes par client** contre 2,1 pour les B et 1,2 pour les C. Ils ne se distinguent pas par le **canal** (la part du Site est proche de 46 % dans les trois classes) : ce qui fait un client A, c'est la **fréquence d'achat**. Fidéliser ceux qui commandent déjà souvent est donc un levier plus évident que de les attirer vers un canal particulier.
+**Lecture.** Les 1 753 clients de classe A (45,2 % des clients) font 80,0 % du chiffre d'affaires, avec **5,4 commandes par client** contre 2,1 pour les B et 1,2 pour les C, et un panier moyen de 112 \$ contre 90 \$ et 51 \$. Ils ne se distinguent guère par le **canal** (la part du Site va de 45 % à 49 % selon la classe) : ce qui fait un client A, c'est d'abord la **fréquence d'achat**, puis le panier. Fidéliser ceux qui commandent déjà souvent est donc une piste à tester avant de chercher à les attirer vers un canal particulier. Ce n'est pas une preuve : la classe est construite sur la dépense de l'année, et un client A de 2025 ne le restera pas forcément.
 
 ### 8.1.10 La longue traîne : que vaut le bas du catalogue ?
 
@@ -252,11 +259,18 @@ commandes avec au moins un produit C : 4425 sur 12946 ( 34.2 %)
 parmi elles, avec aussi un produit A : 70.7 % | chiffre d'affaires de ces commandes : 31.7 % du total
 ```
 
-**Lecture.** Un tiers des commandes (34,2 %) contient au moins un produit C, et 70,7 % d'entre elles contiennent aussi un produit A. Ces commandes représentent **31,7 %** du chiffre d'affaires total, soit plus de six fois les 4,8 % que pèsent les produits C eux-mêmes : supprimer un produit C sans regarder le panier serait risquer bien plus que son chiffre d'affaires.
+**Lecture.** Un tiers des commandes (34,2 %) contient au moins un produit C, et 70,7 % d'entre elles contiennent aussi un produit A. Ces commandes représentent **31,7 %** du chiffre d'affaires total, soit plus de six fois les 4,8 % que pèsent les produits C eux-mêmes : c'est le **maximum** de ce que l'on mettrait en jeu en supprimant toute la classe C, pas une prévision, car beaucoup de clients achèteraient quand même le reste. Et 70,7 % ne prouve pas que les produits C attirent les produits A : 81,2 % de l'ensemble des commandes contiennent un produit A.
+
+```python hide
+assert round(paniers.map(lambda e: "A" in e).mean() * 100, 1) == 81.2
+assert (mensuel.loc[abc[(abc == "A") & (xyz == "Z")].index].idxmax(axis=1) == 12).sum() == 9
+```
 
 On voit qu'un produit C pèse peu **par lui-même** mais que les commandes qui le contiennent pèsent beaucoup plus : le critère de décision n'est pas le chiffre d'affaires du produit, c'est ce que **perdrait** la boutique s'il disparaissait, ce qu'une analyse de paniers (ou un test) peut mesurer.
 
 ### 8.1.11 Des classes aux décisions
+
+Le tableau suivant relie chaque décision aux classes, avec la précaution qu'elle demande.
 
 | Décision | Ce que disent les classes | Précaution |
 |---|---|---|

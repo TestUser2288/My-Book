@@ -21,7 +21,7 @@ Le **RFM** résume un client par trois nombres : sa **récence** (depuis combien
 Le procédé tient en trois gestes.
 
 1. **Découper chaque mesure en cinq groupes de même taille** (les quintiles) et donner un score de 1 (faible) à 5 (fort). Pour la récence, c'est le plus **récent** qui reçoit 5.
-2. **Combiner** les scores en segments nommés : par exemple les clients à R ≥ 4 et F ≥ 4 sont des « champions », ceux à R ≤ 2 et F ≥ 4 sont des « gros clients à risque » (ils étaient bons, ils se sont tus).
+2. **Combiner** les scores en segments nommés : par exemple les clients à R ≥ 4 et F ≥ 4 sont des « champions », ceux à R ≤ 2 et F ≥ 4 sont des « gros clients à risque » (ils étaient bons, ils se sont tus). Le montant, très lié à la fréquence, n'intervient pas dans les noms choisis ici.
 3. **Vérifier** que les segments se comportent comme leur nom le dit.
 
 Une précaution technique, que l'on oublie souvent : la fréquence compte beaucoup d'**ex æquo** (17 % de nos clients n'ont passé qu'une commande). Un découpage en quintiles sur les valeurs brutes donnerait des groupes de tailles inégales, voire impossibles. On classe donc les clients par **rang** avant de découper, et les ex æquo sont départagés arbitrairement : il faut le savoir pour ne pas sur-interpréter la différence entre deux clients de même fréquence.
@@ -56,9 +56,9 @@ assert round(t.loc["Champions", "part_ca"], 1) == 54.6 and round(g["n"].eq(1).me
 figure : ch04-rfm.png
 ```
 
-![Nombre de clients par couple de scores (récence R, fréquence F) : la diagonale est dense, les coins opposés sont presque vides.](figures/ch04-rfm.png)
+![Nombre de clients par couple de scores (récence R, fréquence F) : la diagonale est dense, les deux autres coins sont peu remplis.](figures/ch04-rfm.png)
 
-Le tableau est parlant : **25 % des clients (les champions) font 55 % du chiffre d'affaires**, 26 % (les perdus) en font 6 %. La grille de la figure montre aussi une structure réelle : les clients **récents et fréquents** (en haut à droite) et **anciens et rares** (en bas à gauche) sont nombreux, les deux autres coins presque vides : ceux qui commandent souvent et ne sont plus revenus depuis longtemps sont rares, mais c'est précisément le groupe « gros clients à risque » (257 clients, 7 % du chiffre d'affaires) qu'un coup de téléphone peut sauver.
+Le tableau est parlant : **25 % des clients (les champions) font 55 % du chiffre d'affaires**, 26 % (les perdus) en font 6 %. La grille de la figure montre aussi une structure réelle : les clients **récents et fréquents** (en haut à droite) et **anciens et rares** (en bas à gauche) sont nombreux, les deux autres coins peu remplis : ceux qui commandent souvent et ne sont plus revenus depuis longtemps sont rares, mais ce groupe de « gros clients à risque » (257 clients, 7 % du chiffre d'affaires) mérite qu'on le regarde de près.
 
 **La vérification** est la même qu'à la section 4.1 : se placer au 30 juin 2025, scorer les clients avec les données connues à cette date, et regarder qui commande au second semestre.
 
@@ -87,7 +87,7 @@ Nouveaux ou récents          325   47.7  104.0
 Perdus                      1184   35.5   51.7
 ```
 
-Les segments sont **ordonnés comme annoncé** : 90 % des champions recommandent dans les six mois (305 \$ de chiffre d'affaires par client), contre 36 % des perdus (52 \$). Remarquez la ligne « Perdus » : **un client sur trois classé « perdu » recommande dans les six mois**. Nous y revenons à la section 4.3.3.
+Les extrêmes sont **ordonnés comme annoncé** : 90 % des champions recommandent dans les six mois (305 \$ de chiffre d'affaires par client), contre 36 % des perdus (52 \$). Une surprise : les « gros clients à risque » recommandent à 78 %, **plus que les « fidèles »** (72 %) ; la plupart reviennent d'eux-mêmes, et leur nom appelle une vérification, pas une alarme. Remarquez la ligne « Perdus » : **un client sur trois classé « perdu » recommande dans les six mois**. Nous y revenons à la section 4.3.3.
 
 > ⚠️ **Piège.** Le RFM est **simple, donc fragile** : les trois scores pèsent autant sans raison, les quintiles de rang sont relatifs à la clientèle du moment (un « 5 » de récence n'a pas le même sens après un mois creux), et les noms des segments dépendent de seuils arbitraires. Utilisez-le pour **prioriser des actions**, pas pour établir une vérité. Et ne le confondez pas avec une segmentation statistique : le RFM classe sur **trois** variables fixées d'avance.
 
@@ -101,7 +101,7 @@ $$\text{CLV}=m\sum_{t\ge0}\left(\frac{\rho}{1+i}\right)^t=\frac{m}{1-\rho/(1+i)}
 
 où $m$ est la marge annuelle d'un client actif, $\rho$ la **rétention annuelle** et $i$ un taux d'actualisation (un dollar dans un an vaut moins qu'un dollar aujourd'hui). Sans actualisation ($i=0$), c'est simplement $m$ multiplié par la **durée de vie moyenne** $1/(1-\rho)$.
 
-Avec les chiffres de 2025 : on compte 3 875 clients actifs ; la marge brute hors taxe de l'année est de 419 017 \$, soit **108 \$ par client actif** ; sur 3 479 clients actifs en 2024, 2 828 le sont encore en 2025, soit une rétention de 81,3 % (une perte de 18,7 %), qui donne une durée de vie de 5,3 ans. Sans actualisation, $\text{CLV}=108\times5{,}35\approx578$ \$ ; avec un taux fictif de 8 %, 437 \$.
+Avec les chiffres de 2025 : on compte 3 875 clients actifs ; la marge brute hors taxe de l'année est de 419 017 \$ (retours non déduits), soit **108 \$ par client actif** ; sur 3 479 clients actifs en 2024, 2 828 le sont encore en 2025, soit une rétention de 81,3 % (une perte de 18,7 %), qui donne une durée de vie de 5,3 ans. Sans actualisation, $\text{CLV}=108{,}13\times5{,}344\approx578$ \$ ; avec un taux fictif de 8 %, 437 \$.
 
 ```python hide-code
 c25 = cmd[cmd["date_commande"].dt.year == 2025]
@@ -127,7 +127,7 @@ CLV sans actualisation : 578 $ | avec 8 % : 437 $
 
 **La version empirique par cohortes.** Mais ces 578 \$ surestiment ce que rapporte un **nouveau** client : la formule suit les clients **actifs**, un groupe déjà trié (un client qui n'a jamais commandé n'y figure pas). Observons plutôt ce que rapportent les clients **inscrits**, grâce aux cohortes de la section 4.2 : sur les quatre premiers trimestres, un client inscrit rapporte en moyenne **219 \$** de chiffre d'affaires, soit environ **69 \$** de marge brute hors taxe (le taux de marge de 2025 est de 31,6 % du chiffre d'affaires toutes taxes comprises) ; sur les huit premiers trimestres, 446 \$ de chiffre d'affaires, soit environ 141 \$ de marge.
 
-Les deux estimations ne se contredisent pas : 69 \$ est à peu près **108 \$ × 3 875 / 6 000**, c'est-à-dire la marge par client actif, répartie sur **tous** les clients inscrits (en 2025, 3 875 des 6 000 inscrits ont commandé, soit 65 %). La différence est une question de **dénominateur**, et c'est le piège numéro un de la valeur vie client : *par client de quoi ?*
+Ramenées à une année, les deux mesures ne se contredisent pas : 69 \$ est à peu près **108 \$ × 3 875 / 6 000** (70 \$), c'est-à-dire la marge par client actif, répartie sur **tous** les clients inscrits (en 2025, 3 875 des 6 000 inscrits ont commandé, soit 65 %). La différence entre 108 \$ et 69 \$ est une question de **dénominateur** (les 578 \$ ajoutent une question d'horizon : cinq ans au lieu d'un), et c'est le piège numéro un de la valeur vie client : *par client de quoi ?*
 
 > ⚠️ **Les pièges de la valeur vie client.**
 > 1. **Revenu ou marge ?** Une valeur vie en chiffre d'affaires n'est pas une valeur vie en marge ; seule la seconde se compare à un coût d'acquisition.
@@ -185,7 +185,7 @@ figure : ch04-reachat.png
 
 La probabilité de revenir **baisse régulièrement avec le silence**, mais **ne tombe jamais à zéro** : **36 % des clients silencieux depuis plus d'un an recommandent dans les six mois**. Décréter « perdu après douze mois » aurait classé 760 clients comme perdus, dont 275 seraient revenus. Le churn est une **probabilité**, pas un état.
 
-Deux éléments de cadrage aident à choisir un seuil raisonnable. Le délai **habituel** entre deux commandes d'un même client est de 47 jours en médiane, mais 213 jours pour le 90ᵉ centile et 306 jours pour le 95ᵉ : un silence de 200 jours est banal pour une partie de la clientèle. Et la fréquence passée change tout : au 30 juin, parmi les clients qui n'avaient commandé **qu'une fois**, 33 % recommandent dans les six mois ; parmi ceux qui avaient commandé **dix fois et plus**, 94 %. Un seuil de silence doit donc **dépendre du rythme du client** (un gros client qui s'arrête trois mois est plus inquiétant qu'un acheteur annuel qui s'arrête huit mois).
+Deux éléments de cadrage aident à choisir un seuil raisonnable. Le délai **habituel** entre deux commandes d'un même client est de 47 jours en médiane, mais 213 jours pour le 90ᵉ centile et 306 jours pour le 95ᵉ (tous délais confondus, donc les clients fréquents y pèsent davantage) : un silence de 200 jours est banal pour une partie de la clientèle. Et la fréquence passée change tout : au 30 juin, parmi les clients qui n'avaient commandé **qu'une fois**, 33 % recommandent dans les six mois ; parmi ceux qui avaient commandé **dix fois et plus**, 94 %. Un seuil de silence doit donc **dépendre du rythme du client** (un gros client qui s'arrête trois mois est plus inquiétant qu'un acheteur annuel qui s'arrête huit mois).
 
 ```python hide
 cs = cmd.sort_values(["id_client", "date_commande"])
@@ -202,7 +202,7 @@ assert [round(x) for x in rb.values] == [33, 50, 74, 94]
 
 Une probabilité de revenir sert à **décider qui relancer**. La logique est celle d'un arbitrage : relancer coûte (un code promotionnel, un message), et rapporte si le client revient *à cause* de la relance. Trois conséquences pratiques.
 
-- **Ne pas relancer ceux qui reviendront seuls.** Les clients à 0–30 jours reviennent à 78 % sans rien faire : leur offrir un rabais est de l'argent perdu. À l'inverse, les 181–365 jours (54 %) et plus de 365 jours (36 %) sont ceux où une action peut changer quelque chose, à condition que la valeur d'un client retrouvé dépasse le coût de la relance.
+- **Ne pas relancer ceux qui reviendront seuls.** Les clients à 0–30 jours reviennent à 78 % sans rien faire : leur offrir un rabais est, pour l'essentiel, de l'argent perdu. À l'inverse, les 181–365 jours (54 %) et plus de 365 jours (36 %) sont ceux où une action peut changer quelque chose, à condition que la valeur d'un client retrouvé dépasse le coût de la relance.
 - **Prédire avec plusieurs variables.** Pour aller plus loin que la seule récence, on estime la probabilité de recommander par une **régression logistique** (récence, fréquence, panier, canal, part de promotions…) : c'est exactement l'outil de la section 3.3. Le gain par rapport à la grille de récence se mesure sur des données **qui n'ont pas servi** à l'estimation (comme ci-dessus : on construit à une date, on évalue après).
 - **Mesurer l'effet réel de la relance** par un test A/B (chapitre 2, section 2.2), car la corrélation « les relancés reviennent plus » ne prouve pas que la relance en est la cause : les clients relancés sont souvent choisis parce qu'ils sont déjà plus actifs.
 

@@ -12,7 +12,7 @@ Avant tout calcul, vous **reformulez la question** (livre, introduction et 6.1) 
 
 > **Sur les jours de promotion, la marge brute dégagée est-elle supérieure à celle que l'on aurait dégagée sans promotion ?**
 
-Elle suppose un **contrefactuel** (ce qui se serait passé sans promotion) que l'on ne verra jamais : il faudra l'**estimer**, et dire avec quelle incertitude. La méthode suit huit étapes, chacune appuyée sur un chapitre du livre :
+Elle suppose un **contrefactuel** (ce qui se serait passé sans promotion) que l'on ne verra jamais : il faudra l'**estimer**, et dire avec quelle incertitude. La méthode suit sept étapes, chacune appuyée sur un chapitre du livre :
 
 | Étape | Question | Chapitre du livre |
 |---|---|---|
@@ -102,7 +102,7 @@ print("marge par commande : hors promotion", round(mo_np, 2), "$ | en promotion"
 marge par commande : hors promotion 32.08 $ | en promotion 23.62 $
 ```
 
-**Lecture.** Une commande rapporte en moyenne 32,08 \$ de marge hors promotion et 23,62 \$ en promotion : les remises (55,5 % des commandes en promotion portent le code « SOLDES », à −20 %) font perdre un quart de la marge par commande.
+**Lecture.** Une commande rapporte en moyenne 32,08 \$ de marge hors promotion et 23,62 \$ en promotion : les remises (55,5 % des commandes en promotion portent le code « SOLDES », à −20 %, calcul en P.6) font perdre un quart de la marge par commande.
 
 Le **contrefactuel** : sans promotion, il y aurait eu $N/(1+e)$ commandes (où $N$ est le nombre réel et $e$ l'effet estimé), chacune rapportant la marge d'une commande ordinaire. L'**incrément de marge** est la marge réelle moins cette marge contrefactuelle.
 
@@ -135,7 +135,7 @@ print("surcoût publicitaire des jours de promotion :", round(pub_supp), "$ | in
 surcoût publicitaire des jours de promotion : 7132 $ | incrément de marge après publicité : -25016 $
 ```
 
-**Lecture.** Le gain de commandes ne compense pas la perte de marge par commande : l'incrément de marge est de **−17 884 \$** à l'effet estimé, de −10 986 \$ à la borne haute de l'intervalle, et de **−25 016 \$** une fois la publicité supplémentaire (7 132 \$) comptée.
+**Lecture.** Le gain de commandes ne compense pas la perte de marge par commande : l'incrément de marge est de **−17 884 \$** à l'effet estimé, de −10 986 \$ à la borne haute de l'intervalle, et de **−25 016 \$** une fois la publicité supplémentaire (7 132 \$) comptée. Ce surcoût est une comparaison **brute** avec la moyenne de tous les autres jours ; à mois égal, il serait plus élevé encore, ce qui ne ferait que renforcer la conclusion.
 
 ### P.5 Étape 4 : l'incertitude et la sensibilité
 
@@ -201,7 +201,7 @@ détecter +10 % de commandes : environ 57 jours par groupe (écart-type résidue
 détecter +20 % de commandes : environ 17 jours par groupe (écart-type résiduel du log : 0.179)
 ```
 
-**Lecture.** Pour détecter +10 % de commandes avec un test sur des jours, il faut environ 57 jours par groupe ; +5 % en exigerait 212. Une expérience sur quelques semaines ne tranche que les effets d'au moins 10 à 20 %.
+**Lecture.** Pour détecter +10 % de commandes avec un test sur des jours, il faut environ 57 jours par groupe ; +5 % en exigerait 212. Une expérience de cinq semaines (34 jours en tout) ne détecte donc de façon fiable que les effets d'environ 20 % et plus ; il faut près de quatre mois pour +10 %. Ces nombres supposent des jours indépendants une fois les contrôles retirés : ce sont des minimums. Et pour juger la **rentabilité**, il faut comparer l'effet au seuil de P.6, pas à zéro.
 
 > ✅ **À retenir.** Quand on ne peut pas expérimenter, on **estime** un contrefactuel ; quand on peut, on **expérimente**. Dans les deux cas, on annonce l'incertitude et le seuil de bascule, pas seulement une moyenne.
 
@@ -287,7 +287,7 @@ destinataires par groupe pour 80 % de puissance : 30362
 7. Une refonte de page est répartie 50/50 mais l'on observe 20 048 sessions en A et 18 574 en B. Est-ce un hasard ? Que faire avant de lire les conversions ?
 8. Pourquoi regarder les résultats d'un test A/B tous les jours et s'arrêter dès que p < 0,05 est-il dangereux ?
 9. Combien de personnes par groupe faut-il pour détecter, avec 80 % de puissance et un seuil de 5 %, le passage d'un taux de 4,0 % à 4,6 % ?
-10. La corrélation entre dépense publicitaire et commandes est de 0,53 sur l'année, et de 0,11 à mois égal. Que s'est-il passé ?
+10. La corrélation entre dépense publicitaire et commandes est de 0,53 sur toute la période, et de 0,11 à mois égal. Que s'est-il passé ?
 
 ### Régression (chapitre 3)
 
@@ -303,7 +303,7 @@ destinataires par groupe pour 80 % de puissance : 30362
 17. Une segmentation en quatre groupes a une silhouette de 0,28. Que faut-il en penser ?
 18. Pourquoi les cohortes les plus récentes semblent-elles « moins fidèles » dans une matrice de rétention ?
 19. Un client a commandé il y a 20 jours, 12 fois dans l'année, pour 1 200 \$ : que dit son score RFM ?
-20. Marge annuelle par client actif de 69 \$, rétention annuelle de 80 %, taux d'actualisation de 10 % : quelle est la valeur vie client par la formule simple $m\,r/(1+d-r)$ ?
+20. Marge annuelle par client de 69 \$, rétention annuelle de 80 %, taux d'actualisation de 10 % : quelle est la valeur vie client par la formule simple $m\,r/(1+d-r)$ ?
 
 ### Séries temporelles (chapitre 5)
 
@@ -327,7 +327,7 @@ destinataires par groupe pour 80 % de puissance : 30362
 32. Votre coût d'acquisition d'un client est de 98,6 \$ contre une médiane de secteur de 18 \$. Peut-on conclure que vous dépensez cinq fois trop ?
 33. Coûts fixes annuels de 400 000 \$ et taux de marge sur coûts variables de 38 % : quel est le seuil de rentabilité ?
 34. Résultat d'exploitation de 39 879 \$ pour un chiffre d'affaires hors taxe de 1 103 969 \$ : quelle est la marge d'exploitation, et en quoi diffère-t-elle de la marge brute ?
-35. Quel est le seuil de rentabilité d'une dépense publicitaire, exprimé en ROAS (chiffre d'affaires sur dépense), si la marge est de 38 % du chiffre d'affaires hors taxe ?
+35. Quel est le seuil de rentabilité d'une dépense publicitaire, exprimé en ROAS (chiffre d'affaires hors taxe sur dépense), si la marge est de 38 % de ce chiffre d'affaires ?
 36. 127 022 sessions, 6 078 commandes : quel est le taux de conversion ? Pourquoi dépend-il de la source de trafic ?
 37. Demande moyenne de 12 unités par jour, écart-type journalier de 4, délai de 10 jours, niveau de service visé de 95 % ($z=1{,}65$) : stock de sécurité et point de commande ?
 38. Sept départs sur un effectif moyen de 64 : quel est le taux de turnover ? Pourquoi faut-il être prudent avec ce taux ?
@@ -392,7 +392,7 @@ Q38 turnover : 10.9 %
 
 **5.** La p-valeur est la probabilité, si l'hypothèse nulle est vraie, d'observer un écart au moins aussi grand que celui mesuré. Ce n'est **pas** la probabilité que l'hypothèse nulle soit vraie, ni la probabilité que le résultat soit dû au hasard, ni une mesure de la **taille** ou de l'**importance** de l'effet (2.1.2, 2.1.3).
 
-**6.** L'écart (0,46 point) n'est **pas significatif** (p = 0,14) ; cela ne prouve pas l'absence d'effet : avec 6 000 par groupe, la puissance pour un vrai écart de 0,4 point n'est que d'environ 24 %. On ne conclut pas, et l'on refait le test avec plus de monde (environ 30 000 par groupe pour 80 % de puissance) (2.2.2, 2.5).
+**6.** L'écart (0,47 point) n'est **pas significatif** (p = 0,14) ; cela ne prouve pas l'absence d'effet : avec 6 000 par groupe, la puissance pour un vrai écart de 0,4 point n'est que d'environ 24 %. On ne conclut pas, et l'on refait le test avec plus de monde (environ 30 000 par groupe pour 80 % de puissance) (2.2.2, 2.5).
 
 **7.** Non : $\chi^2\approx56$, $p\approx6\times10^{-14}$ (code ci-dessus) ; 48,1 % des sessions en B au lieu de 50 %. C'est un **ratio d'échantillon défectueux** (ici le filtre de robots n'a été appliqué qu'au groupe B). Il faut d'abord comprendre et corriger la répartition : tant qu'elle est faussée, la comparaison ne l'est pas moins (2.2.4).
 
@@ -406,7 +406,7 @@ Q38 turnover : 10.9 %
 
 **12.** C'est l'effet d'une variable lorsque **les autres variables du modèle sont gardées constantes**. Une régression simple attribue à la promotion ce qui vient de la saison, du jour de la semaine, etc. : la régression multiple **sépare** ces effets, d'où des coefficients différents (3.1.3).
 
-**13.** Les erreurs de jours consécutifs sont **corrélées** (autocorrélation) et leur variance n'est pas constante : les erreurs standard classiques sont trop petites et les intervalles trop étroits. Les erreurs robustes (HAC) corrigent cet effet (3.1.7).
+**13.** Les erreurs de jours consécutifs peuvent être **corrélées** (autocorrélation) et leur variance n'est pas toujours constante : les erreurs standard classiques sont alors souvent trop petites et les intervalles trop étroits. Les erreurs robustes (HAC) tiennent compte de ces deux effets (3.1.7).
 
 **14.** Cote en Boutique $=0{,}03/0{,}97\approx0{,}031$ ; cote pour le Site $\approx0{,}031\times3{,}11\approx0{,}096$, soit une probabilité d'environ **8,8 %** (code ci-dessus). Un rapport de cotes de 3 ne triple pas la probabilité, sauf quand elle est petite (3.3.1).
 
@@ -418,9 +418,9 @@ Q38 turnover : 10.9 %
 
 **18.** À cause de l'**observation tronquée à droite** : une cohorte récente n'a pas encore vécu autant de mois que les anciennes ; ses cellules lointaines sont vides, ou reposent sur peu de données. Comparer des cohortes à **âge égal**, jamais à date égale (4.2.6).
 
-**19.** Un score **élevé** sur les trois axes : récence (très récent), fréquence (12 commandes) et montant (1 200 \$) la placent dans les meilleurs quintiles. Le score classe des clients **relativement** aux autres, il ne dit pas pourquoi (4.3.1).
+**19.** Un score **élevé** sur les trois axes : récence (très récent), fréquence (12 commandes) et montant (1 200 \$) le placent dans les meilleurs quintiles. Le score classe des clients **relativement** aux autres, il ne dit pas pourquoi (4.3.1).
 
-**20.** $69\times0{,}8/(1+0{,}10-0{,}8)=184$ \$ (code ci-dessus). La formule suppose une rétention constante et un horizon infini : elle donne un ordre de grandeur, pas une valeur à garantir (4.3.2).
+**20.** $69\times0{,}8/(1+0{,}10-0{,}8)=184$ \$ (code ci-dessus). Cette formule ne compte que les années **à venir** ; celle du livre, qui compte aussi l'année en cours, donnerait $184+69=253$ \$. Les deux supposent une rétention constante et un horizon infini : elles donnent un ordre de grandeur, pas une valeur à garantir (4.3.2).
 
 **21.** En janvier, les ventes valent en moyenne **82 % d'un mois moyen** (18 % de moins) : l'indice est le rapport entre le niveau de janvier et le niveau de référence de la tendance (5.1.4).
 
@@ -434,9 +434,9 @@ Q38 turnover : 10.9 %
 
 **26.** Si l'on fixe pour cible le **nombre de commandes** en promotion, on pousse les remises : les commandes montent, la marge baisse. Autre exemple : fixer un panier minimum pour la livraison gratuite augmente le panier moyen mais peut faire baisser le chiffre d'affaires. Dès qu'un indicateur devient une cible, il cesse d'être un bon indicateur (6.1.6).
 
-**27.** $127\,022\times0{,}04785\times101{,}63\approx617\,707$ \$ avec les valeurs arrondies de l'énoncé (code ci-dessus) et exactement 617 715,45 \$ avec les valeurs non arrondies : l'égalité est exacte au dollar près. L'arbre sert à **localiser** l'origine d'une variation (6.2.1).
+**27.** $127\,022\times0{,}04785\times101{,}63\approx617\,707$ \$ avec les valeurs arrondies de l'énoncé (code ci-dessus) et exactement 617 715,45 \$ avec les valeurs non arrondies : l'égalité est alors exacte au centime près. L'arbre sert à **localiser** l'origine d'une variation (6.2.1).
 
-**28.** Limites : $92\pm6$, soit de **86 % à 98 %**. Une semaine à 87 % reste **dans les limites** ($z=-2{,}5$) : ce n'est pas un signal à elle seule ; plusieurs semaines consécutives sous la moyenne, ou une semaine sous 86 %, en seraient un (6.3.4, 6.3.5).
+**28.** Limites : $92\pm6$, soit de **86 % à 98 %**. Une semaine à 87 % reste **dans les limites** ($z=-2{,}5$) : ce n'est pas un signal à elle seule, mais elle tombe dans la zone orange (entre 2 et 3 écarts-types), à surveiller ; une semaine sous 86 %, ou une longue série de semaines sous la moyenne, serait un signal (6.3.4, 6.3.5).
 
 **29.** Effet volume $=(110-100)\times10=+100$ \$ ; effet prix $=(9{,}5-10)\times110=-55$ \$ ; total $+45$ \$ $=1\,045-1\,000$ (code ci-dessus). La convention utilisée (volume au prix budgété, prix aux quantités réelles) fait que les deux effets **somment** à l'écart (7.2).
 
@@ -448,19 +448,19 @@ Q38 turnover : 10.9 %
 
 **33.** $400\,000/0{,}38\approx1\,052\,632$ \$ de chiffre d'affaires (code ci-dessus) : en dessous, l'entreprise perd de l'argent (9.3).
 
-**34.** $39\,879/1\,103\,969\approx3{,}6\ \%$. La **marge brute** ne retire que les achats ; la **marge d'exploitation** retire aussi le personnel, les loyers, le marketing, la livraison et les autres charges (9.2).
+**34.** $39\,879/1\,103\,969\approx3{,}6\ \%$. La **marge brute** ne retire que le coût des marchandises vendues (les achats corrigés de la variation de stock) ; la **marge d'exploitation** retire aussi le personnel, les loyers, le marketing, la livraison et les autres charges (9.2).
 
 **35.** Il faut un ROAS d'au moins $1/0{,}38\approx2{,}6$ : en dessous, chaque dollar de publicité rapporte moins d'un dollar de marge (10.2).
 
 **36.** $6\,078/127\,022\approx4{,}78\ \%$. La conversion dépend de la **source** (un trafic issu d'un e-mail, déjà client, convertit bien mieux qu'un trafic de réseaux sociaux) : la conversion globale varie avec le **mix** du trafic, pas seulement avec la qualité du site (10.1).
 
-**37.** Stock de sécurité $=1{,}65\times4\times\sqrt{10}\approx20{,}9$ ; point de commande $=12\times10+20{,}9\approx140{,}9$, soit environ **141 unités** (code ci-dessus) (11.2).
+**37.** Stock de sécurité $=1{,}65\times4\times\sqrt{10}\approx20{,}9$ ; point de commande $=12\times10+20{,}9\approx140{,}9$, soit environ **141 unités** (code ci-dessus), en supposant un délai toujours égal à 10 jours (11.2).
 
 **38.** $7/64\approx10{,}9\ \%$. Avec **peu d'événements** (7 départs), l'intervalle de confiance est très large : un taux de 11 % n'est pas distinguable de 5 % ou de 20 % ; on compare avec prudence entre postes ou sites (12.1).
 
 **39.** Le diagramme en tornade classe les paramètres selon l'**effet sur le résultat** d'une variation de chacun, **un à la fois** : il montre où l'incertitude compte le plus. Sa limite : il ignore les **dépendances** entre paramètres et suppose des plages choisies à la main (13.1).
 
-**40.** On présente la **médiane**, un **intervalle** (par exemple 80 %) et la **probabilité de perte** : « dans un cas sur cinq, l'année serait déficitaire ». La simulation ne prédit rien : elle ne vaut que par les **hypothèses** (lois, plages, dépendances) qui l'alimentent (13.2, 13.3).
+**40.** On présente la **médiane**, un **intervalle** (par exemple 80 %) et la **probabilité de perte** : « dans un peu plus d'un cas simulé sur cinq, l'année serait déficitaire ». La simulation ne prédit rien : elle ne vaut que par les **hypothèses** (lois, plages, dépendances) qui l'alimentent (13.2, 13.3).
 
 ## Votre grille d'auto-évaluation
 

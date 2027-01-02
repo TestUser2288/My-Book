@@ -1,6 +1,6 @@
 ## 2.5 ➕ Pour aller plus loin : analyse de puissance et taille d'échantillon
 
-Un test non significatif est ambigu : l'effet est-il absent, ou le test était-il trop petit pour le voir ? La **puissance** lève l'ambiguïté. Cette section montre comment la mesurer, comment calculer la taille d'échantillon nécessaire **avant** une expérience, et combien de temps un test A/B dure réellement avec le trafic de la boutique.
+Un test non significatif est ambigu : l'effet est-il absent, ou le test était-il trop petit pour le voir ? La **puissance** aide à lever l'ambiguïté. Cette section montre comment la mesurer, comment calculer la taille d'échantillon nécessaire **avant** une expérience, et combien de temps un test A/B dure réellement avec le trafic de la boutique.
 
 ### 2.5.1 La puissance, mesurée par simulation
 
@@ -54,7 +54,7 @@ $$n=\frac{(z_{\alpha/2}+z_\beta)^2\,\big[p_1(1-p_1)+p_2(1-p_2)\big]}{(p_2-p_1)^2
 
 $$n=\frac{2\,\sigma^2\,(z_{\alpha/2}+z_\beta)^2}{\delta^2}.$$
 
-Le panier moyen a un écart-type d'environ 82 \$ ; pour détecter une hausse de **5 \$**, il faut $2\times82^2\times7{,}85/25\approx$ **4 250 commandes par groupe** ; pour détecter **10 \$**, quatre fois moins (la taille varie comme **l'inverse du carré** de l'effet).
+Le panier a un écart-type d'environ 82,3 \$ ; pour détecter une hausse de **5 \$** du panier moyen, il faut $2\times82{,}3^2\times7{,}85/25\approx$ **4 250 commandes par groupe** ; pour détecter **10 \$**, quatre fois moins (la taille varie comme **l'inverse du carré** de l'effet).
 
 ```python
 sigma = cmd.loc[cmd["date_commande"] >= "2025-01-01", "panier"].std()
@@ -69,7 +69,7 @@ par groupe : 3,0 % → 3,4 % : 30387 | 3,0 % → 3,8 % : 8052
 panier +5 $ : 4256 | +10 $ : 1064
 ```
 
-Les formules de `statsmodels` (`NormalIndPower`, `TTestIndPower`) donnent des valeurs voisines (30 362 pour les proportions avec la transformation « arc-sinus », 4 257 pour les moyennes avec la loi $t$). Cette exigence a une conséquence : **un petit effet sur une petite proportion coûte très cher**. Détecter un point de conversion sur 3 % en demande des dizaines de milliers.
+Les formules de `statsmodels` (`NormalIndPower`, `TTestIndPower`) donnent des valeurs voisines (30 362 pour les proportions avec la transformation « arc-sinus », 4 257 pour les moyennes avec la loi $t$). Cette exigence a une conséquence : **un petit effet sur une petite proportion coûte très cher**. Détecter quelques dixièmes de point sur un taux de 3 % demande des dizaines de milliers de contacts par groupe.
 
 > 📐 **D'où vient la formule ?** La différence observée $\hat p_2-\hat p_1$ suit à peu près une loi normale centrée sur l'effet réel $\delta=p_2-p_1$, d'écart-type $\sqrt{[p_1(1-p_1)+p_2(1-p_2)]/n}$. Le test rejette $H_0$ quand cette différence dépasse $z_{\alpha/2}$ écarts-types (sous $H_0$) ; pour qu'elle le dépasse avec la probabilité $1-\beta$ quand l'effet est réel, le décalage $\delta$ doit valoir $z_{\alpha/2}+z_\beta$ écarts-types. En résolvant en $n$ on obtient la formule. On y lit que $n$ **augmente avec la variance** et **diminue avec le carré de l'effet**.
 
@@ -90,11 +90,11 @@ e-mail, 6 000 par groupe, base 3,0 % : +0.94 point (soit +31% en relatif)
 page de paiement, 19 000 par groupe, base 3,5 % : +0.55 point (soit +16% en relatif)
 ```
 
-Le test d'e-mail ne pouvait détecter, avec 80 % de chances, qu'un effet d'**au moins 0,94 point** sur le taux d'achat (+31 % en relatif) : plus du double des 0,4 point réels. Le test de la page de paiement pouvait détecter **+0,55 point** (+16 % en relatif) : la vérité de **+0,75 point sur mobile seulement** se dilue dans l'ensemble (0,75 point sur environ 59 % de sessions mobiles fait un effet moyen d'environ **+0,45 point**, inférieur à l'EMD).
+Le test d'e-mail ne pouvait détecter, avec 80 % de chances, qu'un effet d'**au moins 0,94 point** sur le taux d'achat (+31 % en relatif) : plus du double des 0,4 point réels. Le test de la page de paiement pouvait détecter **+0,55 point** (+16 % en relatif) : la vérité de **+0,75 point sur mobile seulement** se dilue dans l'ensemble (0,75 point sur environ 60 % de sessions mobiles fait un effet moyen d'environ **+0,45 point**, inférieur à l'EMD).
 
 ### 2.5.4 Combien de temps dure un test ? Le trafic réel
 
-L'effectif, c'est surtout une question de **durée** : combien de jours faut-il attendre pour avoir assez de monde ? Les sessions du site en 2025 fournissent le trafic réel : environ **348 sessions par jour**, avec un taux de conversion global de **4,8 %**. Supposons un test A/B de la page de panier, partageant ce trafic en deux, avec une conversion de référence de 5 %.
+L'effectif, c'est surtout une question de **durée** : combien de jours faut-il attendre pour avoir assez de monde ? Les sessions du site en 2025 fournissent le trafic réel : environ **348 sessions par jour**, avec un taux de conversion global de **4,8 %**. (Ce fichier et celui du test de la page de paiement sont deux simulations distinctes : le second compte bien plus de sessions, environ 1 840 par jour.) Supposons un test A/B d'un changement vu par **toutes** les sessions, un nouveau bandeau par exemple, partageant ce trafic en deux, avec une conversion de référence de 5 %.
 
 ```python
 sess = pd.read_csv("donnees/sessions_web.csv")
@@ -116,7 +116,7 @@ effet relatif  par groupe  total  jours  semaines
          +30%        3777   7554     22       3.1
 ```
 
-Pour détecter une amélioration **relative de 10 %** (de 5,0 % à 5,5 %), il faut environ **31 000 sessions par groupe**, soit 62 000 au total : **180 jours** au trafic de 2025. Pour **+20 %**, il suffit de 8 100 par groupe, donc **47 jours** (près de sept semaines). Pour **+5 %**, il faudrait près de **deux ans** (702 jours). La durée explose quand l'effet baisse : c'est la loi de l'inverse du carré. Deux conséquences pratiques : (1) un site de ce trafic ne peut tester que des **changements importants** ; (2) on laisse **tourner un nombre entier de semaines** (ici 7 au minimum) pour ne pas biaiser par le jour de la semaine.
+Pour détecter une amélioration **relative de 10 %** (de 5,0 % à 5,5 %), il faut environ **31 000 sessions par groupe**, soit 62 000 au total : **environ 180 jours** au trafic de 2025. Pour **+20 %**, il suffit de 8 200 par groupe, donc **47 jours** (près de sept semaines). Pour **+5 %**, il faudrait près de **deux ans** (702 jours). La durée explose quand l'effet baisse : c'est la loi de l'inverse du carré. Deux conséquences pratiques : (1) un site de ce trafic ne peut tester que des **changements importants** ; (2) on laisse **tourner un nombre entier de semaines** (ici 7 au minimum) pour ne pas biaiser par le jour de la semaine.
 
 ```python hide
 effets = np.linspace(0.04, 0.5, 100)
@@ -134,14 +134,14 @@ fig.savefig("figures/ch02-duree-test.png", dpi=200, bbox_inches="tight"); plt.cl
 
 ### 2.5.5 Quand l'échantillon est limité
 
-Si le calcul dit « 180 jours » et que l'on n'a pas six mois, il reste cinq options, aucune n'est gratuite.
+Si le calcul dit « 180 jours » et que l'on n'a pas six mois, il reste cinq options, dont aucune n'est gratuite.
 
 1. **Viser un effet plus grand** : tester un changement plus radical (une refonte complète plutôt qu'un détail de couleur). C'est souvent la meilleure option.
 2. **Changer de métrique** : une métrique plus fréquente ou moins variable (le clic plutôt que l'achat, l'ajout au panier plutôt que la commande) demande moins de monde, mais ne mesure plus exactement ce que l'on cherche : il faut qu'elle soit **liée** au résultat final.
 3. **Réduire la variance** : comparer des mesures **avant et après** sur les mêmes personnes, ou ajuster sur des variables connues (la méthode dite *CUPED* en est une version), ce qui réduit le bruit sans toucher à l'effet.
-4. **Accepter une puissance plus faible** et le dire : un test de 40 % de puissance ne tranche presque jamais, mais ses intervalles de confiance restent des informations utiles à combiner avec d'autres tests.
+4. **Accepter une puissance plus faible** et le dire : un test de 40 % de puissance manque l'effet six fois sur dix, et quand il conclut, l'écart observé exagère souvent l'effet réel ; mais son intervalle de confiance reste une information utile à combiner avec d'autres tests.
 5. **Ne pas tester** : si l'on ne peut pas détecter l'effet, décider sur d'autres bases (coût, risque, cohérence avec d'autres tests) et ne pas habiller la décision d'un test sans puissance.
 
-> ✅ **À retenir.** Calculez **avant** l'expérience : l'effet minimal qui compterait pour l'entreprise, la taille et la durée correspondantes. Si l'on ne peut pas les atteindre, ne lancez pas le test. Un test sous-dimensionné n'est pas « un test un peu moins précis » : c'est un test qui, presque toujours, **ne répond pas**.
+> ✅ **À retenir.** Calculez **avant** l'expérience : l'effet minimal qui compterait pour l'entreprise, la taille et la durée correspondantes. Si l'on ne peut pas les atteindre, ne lancez pas le test. Un test sous-dimensionné n'est pas « un test un peu moins précis » : c'est un test qui, le plus souvent, **ne répond pas**.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.8, exercices 2.13 et 2.14.

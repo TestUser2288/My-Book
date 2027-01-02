@@ -2,7 +2,7 @@
 
 > 🧭 **Ce chapitre du cahier** accompagne le chapitre 2 du livre. Il contient **huit applications guidées** (de petites études que vous refaites sur les données de la boutique) et **quatorze exercices** de difficulté croissante (⭐ calcul à la main, ⭐⭐ calcul et interprétation, ⭐⭐⭐ étude complète), tous corrigés à la fin. Chaque exercice renvoie à la section du livre dont il prolonge le propos.
 
-Une seule cellule charge les bibliothèques et les données. Elle est reprise au début de chaque application : si vous travaillez dans un notebook, exécutez-la une fois.
+Une seule cellule charge les bibliothèques et les données. Toutes les applications s'appuient dessus : si vous travaillez dans un notebook, exécutez-la une fois.
 
 ```python
 import sys, warnings
@@ -207,11 +207,11 @@ q2 = stats.ttest_ind(c25.loc[c25["canal"] == "Site", "panier"], c25.loc[c25["can
 q3 = stats.mannwhitneyu(jours.loc[jours["promo_active"] == 1, "nb_commandes"], jours.loc[jours["promo_active"] == 0, "nb_commandes"]).pvalue   # promotion : Mann-Whitney
 q4 = stats.ttest_rel(*[c25[c25["canal"] == c].groupby("date_commande").size().reindex(sorted(c25["date_commande"].unique()), fill_value=0) for c in ("Site", "Boutique")]).pvalue   # Site/Boutique par jour : apparié
 q5 = stats.f_oneway(*[g["panier"] for _, g in c25.groupby("canal")]).pvalue                                  # panier selon les trois canaux : ANOVA
-print({"retours × canal": q1, "panier Site vs Boutique": round(q2, 3), "commandes promo": round(q3, 3), "Site vs Boutique par jour": q4, "panier × 3 canaux": round(q5, 3)})
+print({k: float(f"{p:.3g}") for k, p in {"retours × canal": q1, "panier Site vs Boutique": q2, "commandes promo": q3, "Site vs Boutique par jour": q4, "panier × 3 canaux": q5}.items()})
 ```
 <!--sortie-->
 ```text
-{'retours × canal': np.float64(4.3134986108746563e-75), 'panier Site vs Boutique': np.float64(0.345), 'commandes promo': np.float64(0.029), 'Site vs Boutique par jour': np.float64(3.787053788491122e-09), 'panier × 3 canaux': np.float64(0.639)}
+{'retours × canal': 4.31e-75, 'panier Site vs Boutique': 0.345, 'commandes promo': 0.029, 'Site vs Boutique par jour': 3.79e-09, 'panier × 3 canaux': 0.639}
 ```
 
 **À vous.** Pour chaque question, dites quelle information supplémentaire (taille de l'effet, intervalle) vous donneriez à la gérante en plus de la p-valeur.
@@ -239,7 +239,7 @@ amélioration relative  sessions par groupe  jours nécessaires
                  +25%                 7679                8.4
 ```
 
-**À vous.** Le test réel a duré 21 jours. Quelle amélioration relative aurait-il pu détecter avec 80 % de puissance ? Et si l'on ne considère que les sessions **mobiles** (58 % du trafic) ?
+**À vous.** Le test réel a duré 21 jours. Quelle amélioration relative aurait-il pu détecter avec 80 % de puissance ? Et si l'on ne considère que les sessions **mobiles** (60 % du trafic) ?
 
 ## Exercices
 
@@ -253,7 +253,7 @@ Groupe A : 180 acheteurs sur 6 000 ; groupe B : 204 sur 6 000. Calculez les deux
 Pour les données de l'exercice 2.2, calculez l'intervalle de confiance à 95 % de l'écart $p_B-p_A$ (avec l'erreur type **sans** hypothèse nulle). Contient-il zéro ? Que conseillez-vous ?
 
 ### Exercice 2.4 ⭐ — Deux erreurs (section 2.1)
-Classez : (a) vous déployez une nouvelle page qui n'apporte rien ; (b) vous abandonnez une nouvelle page qui aurait apporté +0,5 point ; (c) vous annoncez un effet « significatif » trouvé en testant 20 sous-groupes. Pour chaque cas : erreur de type I ou II ? Que fait augmenter chaque décision : seuil, effectif, puissance ?
+Classez : (a) vous déployez une nouvelle page qui n'apporte rien ; (b) vous abandonnez une nouvelle page qui aurait apporté +0,5 point ; (c) vous annoncez un effet « significatif » trouvé en testant 20 sous-groupes. Pour chaque cas : erreur de type I ou II ? Qu'est-ce qui rend cette erreur plus fréquente (le seuil, l'effectif, le nombre de tests) ?
 
 ### Exercice 2.5 ⭐⭐ — Défaut de répartition à la main (section 2.2)
 Un test prévu à 50/50 donne 10 300 sessions en A et 9 700 en B. Calculez le khi-deux de la répartition (valeur attendue : 10 000 chacun), puis la p-valeur ($P(\chi^2_1>18)\approx2\times10^{-5}$). Que faites-vous avant de lire les conversions ?
@@ -288,12 +288,12 @@ Reprenez la page de paiement sur **mobile uniquement** : répartition, conversio
 ## Pistes des applications
 
 - **2.1.** Les deux p-valeurs sont voisines (0,0094 par mélange, 0,0075 par la formule) : le clic est « significatif » alors que l'achat ne l'est pas, parce que l'écart relatif est plus grand (+26 %) sur un événement plus fréquent (233 et 293 clics, contre 175 et 203 achats).
-- **2.2.** L'écart est le plus grand chez les clients (+0,63 point, contre +0,47 pour tous et +0,30 pour les autres contacts), mais aucun n'est démontré (p = 0,17 et 0,49) et les intervalles se **recouvrent largement** : on ne peut pas conclure à une différence **entre** populations. Dans chaque sous-groupe l'effet minimal détectable (1,36 et 1,33 point) est supérieur à l'écart observé : les demi-échantillons sont trop petits.
-- **2.3.** Deux sous-groupes, donc deux tests : on applique Holm (ou Bonferroni) sur ces deux p-valeurs ; sans effet réel sur la nouveauté du visiteur, aucune des deux ne devrait passer sous 0,05 après correction. La phrase pour la gérante : « le test a un défaut de répartition ; rien n'est démontré globalement ; l'effet éventuel sur mobile est à reconfirmer ».
+- **2.2.** L'écart est le plus grand chez les clients (+0,63 point, contre +0,47 pour tous et +0,30 pour les autres contacts), mais aucun n'est démontré (p = 0,17 et 0,49) et les intervalles se **recouvrent largement** : on ne peut pas conclure à une différence **entre** populations. Le calcul direct le confirme : la différence entre les deux écarts est de 0,33 point, avec un intervalle d'environ −0,9 à +1,6 point. Dans chaque sous-groupe l'effet minimal détectable (1,36 et 1,33 point) est supérieur à l'écart observé : les demi-échantillons sont trop petits.
+- **2.3.** Deux sous-groupes, donc deux tests : on applique Holm (ou Bonferroni) sur ces deux p-valeurs ; l'écart est de +0,21 point pour les visiteurs déjà venus (p = 0,48) et de +0,13 point pour les nouveaux (p = 0,59), et les deux p ajustées valent 0,95 : rien n'est démontré. La phrase pour la gérante : « le test a un défaut de répartition ; rien n'est démontré globalement ; l'effet éventuel sur mobile est à reconfirmer ».
 - **2.4.** Avec 21 regards, le seuil de Bonferroni vaut 0,05/21 ≈ 0,0024 ; le prix en puissance se mesure en effectif : à puissance égale, il faut environ 1,9 fois plus de sessions (le facteur $(z_{0{,}0012}+z_\beta)^2/(z_{0{,}025}+z_\beta)^2\approx15{,}0/7{,}85$).
-- **2.5.** La corrélation entre pluie et commandes totales est quasi nulle (−0,03 brute, −0,02 à mois égal) : les effets opposés par canal (−8 % Boutique, +5 % Site) se compensent presque dans le total ; il faut séparer les canaux pour les voir.
+- **2.5.** La corrélation entre pluie et commandes totales est quasi nulle (−0,034 brute, −0,015 à mois égal) : les effets opposés par canal (−8 % Boutique, +5 % Site) se compensent en partie dans le total. En séparant les canaux, à mois égal, les signes attendus apparaissent (−0,06 pour la Boutique, +0,03 pour le Site), mais ni l'un ni l'autre n'est significatif (p = 0,06 et 0,31) : des effets aussi petits se voient mal dans le bruit des journées.
 - **2.6.** La part de paires de séries indépendantes avec $|r|>0{,}5$ reste voisine de 40 % **quelle que soit la longueur** (0,40, 0,41 et 0,38) : allonger la série ne rend pas les marches aléatoires plus indépendantes ; sur les variations, la part tombe à presque rien dès 36 points.
-- **2.7.** Retours × canal : écart très net (p de l'ordre de $10^{-75}$) : donner les taux par canal (3,3 %, 6,9 %, 8,8 %) ; panier Site/Boutique : écart de 1,45 \$ et son intervalle ; promotion : écart de moyennes (+2,6 commande par jour) et sa limite (saison) ; Site/Boutique par jour : écart moyen de 1,74 commande par jour ; panier selon les trois canaux : écarts deux à deux (Tukey).
+- **2.7.** Retours × canal : écart très net (p de l'ordre de $10^{-75}$) : donner les taux par canal (3,3 %, 6,9 %, 8,8 %) ; panier Site/Boutique : écart de −1,45 \$ et son intervalle (−4,5 à +1,6 \$) ; promotion : écart de moyennes (+2,6 commande par jour) et sa limite (saison) ; Site/Boutique par jour : écart moyen de 1,74 commande par jour (intervalle de 1,2 à 2,3) ; panier selon les trois canaux : écarts deux à deux (Tukey).
 - **2.8.** Le test a duré 21 jours à 1 839 sessions par jour (38 622 sessions, 19 300 par groupe) : il pouvait détecter environ +0,55 point (+16 % relatif) ; sur le seul mobile (11 700 par groupe), l'effet minimal détectable monte à +0,72 point.
 
 ## Corrigés
@@ -328,7 +328,7 @@ print(round(r["ic_bas"] * 100, 2), "à", round(r["ic_haut"] * 100, 2), "points")
 (a) Faux positif : **type I** ; il augmente avec un seuil laxiste ou de nombreux tests. (b) Faux négatif : **type II** ; il augmente quand l'échantillon est petit (puissance faible). (c) Faux positif probable : **type I** gonflé par les **comparaisons multiples** (sur 20 tests sans effet, on en attend un à 5 %). Remède : corriger (Holm, Bonferroni) ou annoncer les sous-groupes à l'avance.
 
 ### Corrigé 2.5
-$\chi^2=(10\,300-10\,000)^2/10\,000+(9\,700-10\,000)^2/10\,000=9+9=18$ ; $p\approx2\times10^{-5}$ : le défaut est certain. Avant de lire les conversions : **chercher la cause** (par appareil, par jour, par source) et ne conclure qu'une fois la répartition expliquée ou corrigée.
+$\chi^2=(10\,300-10\,000)^2/10\,000+(9\,700-10\,000)^2/10\,000=9+9=18$ ; $p\approx2\times10^{-5}$ : le hasard n'explique pas un tel écart, le défaut est quasi certain. Avant de lire les conversions : **chercher la cause** (par appareil, par jour, par source) et ne conclure qu'une fois la répartition expliquée ou corrigée.
 
 ```python
 print(stats.chisquare([10300, 9700]))
@@ -479,4 +479,4 @@ A 3.64% | B 4.21% | écart +0.57 pt, IC [+0.07 ; +1.07], p = 0.025 | EMD 0.72 pt
 effectif par groupe pour détecter +0,6 point : 16484
 ```
 
-Rapport : (1) **Objectif** : la nouvelle page augmente-t-elle la conversion sur mobile ? (2) **Conception** : tirage au sort par session, métrique = commande, trois semaines ; ce sous-groupe a été choisi **après** avoir vu les données (point faible). (3) **Contrôles** : sur mobile, la répartition est équilibrée (11 688 contre 11 625) ; le défaut de répartition du test global vient de l'ordinateur. (4) **Résultats** : +0,57 point (IC +0,07 à +1,07), p = 0,025. (5) **Interprétation** : significatif à 5 % mais sous-groupe choisi a posteriori (l'ajustement de Holm donne 0,075) ; l'effet minimal détectable est supérieur à l'écart observé. (6) **Décision** : ne pas déployer sur la seule foi de ce test ; **relancer un test sur mobile uniquement**, sous-groupe annoncé à l'avance, avec l'effectif calculé pour +0,6 point (environ 16 600 sessions mobiles par groupe, selon le calcul ci-dessus).
+Rapport : (1) **Objectif** : la nouvelle page augmente-t-elle la conversion sur mobile ? (2) **Conception** : tirage au sort par session, métrique = commande, trois semaines ; ce sous-groupe a été choisi **après** avoir vu les données (point faible). (3) **Contrôles** : sur mobile, la répartition est équilibrée (11 688 contre 11 625) ; le défaut de répartition du test global vient de l'ordinateur. (4) **Résultats** : +0,57 point (IC +0,07 à +1,07), p = 0,025. (5) **Interprétation** : significatif à 5 % mais sous-groupe choisi a posteriori (l'ajustement de Holm donne 0,075) ; l'effet minimal détectable est supérieur à l'écart observé. (6) **Décision** : ne pas déployer sur la seule foi de ce test ; **relancer un test sur mobile uniquement**, sous-groupe annoncé à l'avance, avec l'effectif calculé pour +0,6 point (environ 16 500 sessions mobiles par groupe, selon le calcul ci-dessus).

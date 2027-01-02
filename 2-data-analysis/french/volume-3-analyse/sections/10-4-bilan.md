@@ -15,7 +15,7 @@ Le chapitre a mis des chiffres sur des idées qui restent souvent des conviction
 | Question | Ce que nous avons mesuré |
 |---|---|
 | Conversion des sessions | 4,78 % en moyenne ; de 2,16 % (réseaux) à 8,68 % (e-mail) |
-| Entonnoir | 14,3 % des sessions ajoutent au panier ; 57,2 % commencent le paiement ; 58,7 % de celles-là commandent |
+| Entonnoir | 14,3 % des sessions ajoutent au panier ; 57,2 % de celles-ci commencent le paiement ; 58,7 % de celles-là commandent |
 | Ajouter 10 000 sessions des réseaux | +216 commandes, mais la conversion globale baisse de 4,78 % à 4,59 % |
 | ROAS hors taxe | e-mail 7,51 ; réseaux 1,28 ; publicité payante 1,04 (seuil de rentabilité ≈ 2,6) |
 | ROI sur la marge | e-mail +180 % ; réseaux −51 % ; publicité payante −61 % |

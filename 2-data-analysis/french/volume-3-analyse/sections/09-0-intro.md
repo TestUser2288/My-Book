@@ -6,7 +6,7 @@
 
 ```python hide
 import os, sys, warnings
-import numpy as np, pandas as pd
+import numpy as np, pandas as pd, statsmodels.api as sm
 warnings.filterwarnings("ignore")
 sys.path.insert(0, "build")
 import outils_ch09 as O

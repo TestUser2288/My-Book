@@ -14,15 +14,17 @@ Trois idées l'organisent. La première est que **l'incertitude est la règle** 
 
 ## Le chemin de ce chapitre
 
+Chaque section répond à une partie du message de la gérante.
+
 | Section | Question | Idée centrale |
 |---|---|---|
-| 12.1 | Combien de personnes partent, absentes, et depuis quand restent-elles ? | Taux de rotation avec intervalle exact, absentéisme, courbe de survie ; la prudence sur les petits effectifs |
+| 12.1 | Combien de personnes partent, combien d'absences compte-t-on, et combien de temps reste-t-on ? | Taux de rotation avec intervalle exact, absentéisme, courbe de survie ; la prudence sur les petits effectifs |
 | 12.2 | Les salaires sont-ils équitables ? | Écart brut et écart ajusté, compa-ratio ; ce que l'on peut et ne peut pas conclure ; ne pas publier de petits groupes |
 | 12.3 | Peut-on prédire les départs ? Doit-on ? | Un modèle logistique, sa performance honnête, la puissance qui manque ; les limites éthiques |
 
 ## Les données du chapitre
 
-> 📦 **Données simulées.** Tous les fichiers sont **simulés** (graines fixes, générateur `build/donnees_a3.py`) : la boutique, ses collaborateurs et leurs départs sont fictifs. Aucun identifiant ne renvoie à une vraie personne, et nous connaissons la **vérité programmée**, que nous révélerons en fin de chapitre.
+> 📦 **Données simulées.** Tous les fichiers sont **simulés** (graines fixes, générateur `build/donnees_a3.py`) : la boutique, ses collaborateurs et leurs départs sont fictifs. Aucun identifiant ne renvoie à une vraie personne, et nous connaissons la **vérité programmée**, que nous révélerons en chemin (sections 12.2.4 et 12.3.4).
 
 - `employes_annees.csv` : **245 lignes collaborateur-année** (2021 à 2025) avec le poste, le site, le genre, l'ancienneté, le salaire brut mensuel, les heures supplémentaires par mois, les jours d'absence, l'évaluation annuelle, une indication de promotion et l'indicateur de départ dans l'année.
 - `departs.csv` : les **20 départs** (date et motif).

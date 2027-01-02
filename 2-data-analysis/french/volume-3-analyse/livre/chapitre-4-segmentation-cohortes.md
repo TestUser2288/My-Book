@@ -3,13 +3,15 @@
 > « Une moyenne décrit un client qui n'existe pas. Un segment décrit un groupe à qui l'on peut parler. »
 
 
-Un jeudi, la gérante de la boutique pose deux questions qui ressemblent à une seule : « **Quels clients dois-je chouchouter ? Et nos nouveaux clients, est-ce qu'ils reviennent ?** » Elle a une enveloppe de quelques milliers d'euros pour les fêtes de fin d'année : une carte de remerciement, un code promotionnel, un appel. Elle ne peut pas l'envoyer à tout le monde, et elle sent bien que « les clients » ne forment pas un bloc : certains passent chaque mois, d'autres une fois par an, d'autres n'achètent que pendant les soldes.
+Un jeudi, la gérante de la boutique pose deux questions qui ressemblent à une seule : « **Quels clients dois-je chouchouter ? Et nos nouveaux clients, est-ce qu'ils reviennent ?** » Elle a une enveloppe de quelques milliers de dollars pour les fêtes de fin d'année : une carte de remerciement, un code promotionnel, un appel. Elle ne peut pas l'envoyer à tout le monde, et elle sent bien que « les clients » ne forment pas un bloc : certains passent chaque mois, d'autres une fois par an, d'autres n'achètent que pendant les soldes.
 
 Vous avez, au chapitre 3, appris à expliquer un chiffre par d'autres chiffres. Ici, la méthode change : au lieu de relier **une** variable à d'autres, vous allez **regrouper les clients qui se ressemblent** (la **segmentation**) et **suivre des groupes dans le temps** (l'**analyse de cohortes**). Ces deux gestes répondent à deux questions différentes, qu'il faut savoir distinguer.
 
 > 💡 **Intuition.** Un **segment** répond à la question « **qui sont-ils ?** » : on photographie la clientèle à une date et l'on range les clients selon ce qu'ils *font* (leur fréquence, leur panier, leur canal). Une **cohorte** répond à la question « **que deviennent-ils ?** » : on prend les clients **entrés ensemble** (le même trimestre) et l'on observe ce qu'ils font, trimestre après trimestre. Le premier est une coupe transversale, la seconde un film.
 
 ## Un vocabulaire pour ce chapitre
+
+Huit mots reviennent dans tout le chapitre ; les voici avec un exemple tiré de la boutique.
 
 | Mot | Sens | Exemple de la boutique |
 |---|---|---|
@@ -52,7 +54,7 @@ Segmenter, c'est renoncer à la moyenne pour parler à des groupes. Cette sectio
 
 ### 4.1.1 Pourquoi segmenter : une action différente par groupe
 
-Une segmentation ne vaut pas par la beauté de ses groupes, mais par **les décisions qu'elle permet**. La gérante a une enveloppe pour les fêtes : avec un seul groupe, elle envoie le même message à tous et dépense autant pour une cliente qui commande douze fois par an que pour un client qui n'a pas acheté depuis deux ans. Avec des segments, elle peut remercier les premiers, relancer les seconds, et ne pas dépenser un euro pour ceux qui reviendraient de toute façon.
+Une segmentation ne vaut pas par la beauté de ses groupes, mais par **les décisions qu'elle permet**. La gérante a une enveloppe pour les fêtes : avec un seul groupe, elle envoie le même message à tous et dépense autant pour une cliente qui commande douze fois par an que pour un client qui n'a pas acheté depuis deux ans. Avec des segments, elle peut remercier les premiers, relancer les seconds, et ne pas dépenser un dollar pour ceux qui reviendraient de toute façon.
 
 On distingue deux familles de segmentations, qui se complètent.
 
@@ -63,7 +65,7 @@ Le bon réflexe est de commencer par les règles : elles donnent une référence
 
 ### 4.1.2 Des segments par règles métier
 
-Prenons cinq segments, fondés sur la dernière année et sur l'ancienneté d'inscription : les **nouveaux** (inscrits depuis moins de douze mois), les **réguliers** (au moins trois commandes sur douze mois), les **occasionnels** (une ou deux), les **endormis** (déjà clients, mais aucune commande sur douze mois) et ceux qui **n'ont jamais commandé**. L'appel suivant fabrique ces segments en une instruction.
+Prenons cinq segments, fondés sur la dernière année et sur l'ancienneté d'inscription : les **nouveaux** (inscrits depuis moins de douze mois), les **réguliers** (au moins trois commandes sur douze mois), les **occasionnels** (une ou deux), les **endormis** (déjà clients, mais aucune commande sur douze mois) et ceux qui **n'ont jamais commandé**. L'appel suivant fabrique ces segments en une instruction, `np.select`, qui retient la première règle vérifiée.
 
 ```python
 deb = O.FIN - pd.Timedelta(days=365)
@@ -88,7 +90,7 @@ Endormis             931          15.5      0.0
 Jamais commandé      896          14.9      0.0
 ```
 
-Ce simple tableau est déjà un résultat : **29 % des clients réalisent 74 % du chiffre d'affaires des douze derniers mois**, tandis que 30 % des clients n'ont **rien acheté depuis douze mois** (931 endormis, et 896 qui n'ont jamais commandé). La gérante sait où est l'enjeu. Remarquez au passage une précaution : les règles s'appliquent **dans un ordre** (un nouveau client n'est pas aussi « régulier »), et cet ordre est une décision à écrire.
+Ce simple tableau est déjà un résultat : **29 % des clients réalisent 74 % du chiffre d'affaires des douze derniers mois**, tandis que 30 % des clients, inscrits depuis plus d'un an, n'ont **rien acheté depuis douze mois** (931 endormis, et 896 qui n'ont jamais commandé) ; s'y ajoutent 298 des 634 nouveaux, qui n'ont pas encore passé de commande. La gérante sait où est l'enjeu. Remarquez au passage une précaution : les règles s'appliquent **dans un ordre** (un nouveau client n'est pas aussi « régulier »), et cet ordre est une décision à écrire.
 
 
 ### 4.1.3 Les k-moyennes, à la main sur six clients
@@ -100,25 +102,25 @@ Pour qu'une règle statistique soit autre chose qu'une boîte noire, calculons-l
 3. on recalcule chaque centre comme la **moyenne** de ses clients ;
 4. on recommence les étapes 2 et 3 jusqu'à ce que les affectations ne changent plus.
 
-Six clients, deux variables : le nombre de commandes et le panier moyen (en €).
+Six clients, deux variables : le nombre de commandes et le panier moyen (en \$).
 
 | Client | A | B | C | D | E | F |
 |---|---|---|---|---|---|---|
 | Commandes | 1 | 2 | 2 | 9 | 10 | 12 |
 | Panier moyen | 60 | 80 | 70 | 95 | 110 | 100 |
 
-Les deux variables n'ont pas la même échelle (des unités contre des dizaines d'euros) : on les **standardise** d'abord, c'est-à-dire que l'on retire la moyenne et que l'on divise par l'écart-type. Les moyennes sont 6 commandes et 85,83 €, les écarts-types 4,43 et 17,42. On obtient les valeurs standardisées suivantes, puis les distances euclidiennes aux deux centres de départ (on prend les clients A et F, au hasard).
+Les deux variables n'ont pas la même échelle (des unités contre des dizaines de dollars) : on les **standardise** d'abord, c'est-à-dire que l'on retire la moyenne et que l'on divise par l'écart-type. Les moyennes sont 6 commandes et 85,83 \$, les écarts-types 4,43 et 17,42. On obtient les valeurs standardisées suivantes, puis les distances euclidiennes aux deux centres de départ (on prend les clients A et F, au hasard).
 
 | Client | Commandes (z) | Panier (z) | Distance à A | Distance à F | Segment |
 |---|---|---|---|---|---|
 | A | −1,13 | −1,48 | 0,00 | 3,38 | 1 |
-| B | −0,90 | −0,33 | 1,17 | 2,52 | 1 |
-| C | −0,90 | −0,91 | 0,61 | 2,83 | 1 |
+| B | −0,90 | −0,33 | 1,17 | 2,53 | 1 |
+| C | −0,90 | −0,91 | 0,62 | 2,84 | 1 |
 | D | 0,68 | 0,53 | 2,70 | 0,73 | 2 |
 | E | 0,90 | 1,39 | 3,52 | 0,73 | 2 |
 | F | 1,35 | 0,81 | 3,38 | 0,00 | 2 |
 
-La distance de B à A vaut $\sqrt{(-0{,}90+1{,}13)^2+(-0{,}33+1{,}48)^2}\approx1{,}17$ : c'est un théorème de Pythagore sur les valeurs standardisées. Chaque client rejoint le centre le plus proche : A, B, C forment le segment 1, D, E, F le segment 2. On recalcule alors les centres : celui du segment 1 est $(-0{,}98 ; -0{,}91)$, celui du segment 2 est $(0{,}98 ; 0{,}91)$. Recalculées, les distances donnent **les mêmes affectations** : l'algorithme a convergé en une itération. La somme des carrés des distances de chaque client à son centre, que l'on appelle l'**inertie**, vaut environ 1,3 ; c'est la quantité que l'algorithme cherche à rendre petite.
+La distance de B à A vaut $\sqrt{(-0{,}90+1{,}13)^2+(-0{,}33+1{,}48)^2}\approx1{,}17$ : c'est un théorème de Pythagore sur les valeurs standardisées. Chaque client rejoint le centre le plus proche : A, B, C forment le segment 1, D, E, F le segment 2. On recalcule alors les centres : celui du segment 1 est $(-0{,}98 ; -0{,}91)$, celui du segment 2 est $(0{,}98 ; 0{,}91)$. Recalculées, les distances donnent **les mêmes affectations** : l'algorithme a convergé en une itération. La somme des carrés des distances de chaque client à son centre, que l'on appelle l'**inertie**, vaut environ 1,3 ; c'est la quantité que l'algorithme cherche à rendre petite. Sur des données moins simples, le résultat dépend des centres de départ : on relance donc l'algorithme plusieurs fois (dix fois dans nos appels, `n_init=10`) et l'on garde la solution dont l'inertie est la plus faible.
 
 
 ### 4.1.4 Préparer les variables avant de regrouper
@@ -146,7 +148,7 @@ Chasseurs de promotions     392
 Name: count, dtype: int64
 ```
 
-Que se passe-t-il si l'on oublie ces précautions ? Les mêmes cinq variables, en unités naturelles (commandes, euros, jours, parts), donnent des groupes **très différents** : le nombre de jours depuis la dernière commande, qui varie sur des centaines d'unités, écrase les parts qui varient entre 0 et 1. Le résultat concorde faiblement avec le précédent (indice de Rand ajusté de 0,35 : 1 pour des groupes identiques, 0 pour des groupes sans rapport).
+Que se passe-t-il si l'on oublie ces précautions ? Les mêmes cinq variables, en unités naturelles (commandes, dollars, jours, parts), donnent des groupes **très différents** : le nombre de jours depuis la dernière commande, qui varie sur des centaines d'unités, écrase les parts qui varient entre 0 et 1. Le résultat concorde faiblement avec le précédent (indice de Rand ajusté de 0,35 : 1 pour des groupes identiques, 0 pour des groupes sans rapport).
 
 ```text
 tailles des segments sans transformation ni standardisation : [378, 641, 968, 2819] | accord avec la version standardisée : 0.35
@@ -157,7 +159,7 @@ tailles des segments sans transformation ni standardisation : [378, 641, 968, 28
 L'algorithme demande k à l'avance. Deux outils aident à le choisir, aucun ne tranche seul.
 
 - Le **coude** : on trace l'inertie (la dispersion à l'intérieur des groupes) selon k. Elle baisse toujours quand k augmente (avec autant de groupes que de clients, elle est nulle) ; on cherche un k après lequel la baisse devient lente. Sur nos données, la courbe descend régulièrement, **sans cassure nette**.
-- La **silhouette** de chaque client compare la distance moyenne aux autres membres de son groupe (a) à la distance moyenne aux membres du groupe voisin le plus proche (b) : $s=(b-a)/\max(a,b)$. Elle vaut 1 si le client est bien à sa place, 0 s'il est entre deux groupes, un nombre négatif s'il est mal classé. On moyenne sur tous les clients.
+- La **silhouette** de chaque client compare la distance moyenne aux autres membres de son groupe (a) à la distance moyenne aux membres du groupe voisin le plus proche (b) : $s=(b-a)/\max(a,b)$. Elle vaut 1 si le client est bien à sa place, 0 s'il est entre deux groupes, un nombre négatif s'il est mal classé. On moyenne sur tous les clients (ici, sur un échantillon de 3 000 clients tirés au hasard, pour gagner du temps).
 
 ```python
 sil = {k: silhouette_score(Z, KMeans(k, n_init=10, random_state=0).fit_predict(Z), sample_size=3000, random_state=0) for k in range(2, 9)}
@@ -193,8 +195,8 @@ Dormants de la Boutique     1066       2.75  105.59            290.0       0.10 
 
 On y lit quatre profils.
 
-- **Les réguliers actifs** (2 295 clients, 48 % de la clientèle active) : près de 13 commandes en trois ans, une dernière commande vieille de 29 jours en médiane. Ils réalisent **82 % du chiffre d'affaires**.
-- **Les chasseurs de promotions** (392 clients) : seulement 2,3 commandes en moyenne, un panier plus petit (85 €), et **76 % de leurs commandes passent par un code promotionnel**. C'est le profil le plus facile à reconnaître, la carte de chaleur le désigne par la valeur +2,6 sur la part de promotions.
+- **Les réguliers actifs** (2 295 clients, 48 % des clients ayant commandé) : près de 13 commandes en trois ans, une dernière commande vieille de 29 jours en médiane. Ils réalisent **82 % du chiffre d'affaires**.
+- **Les chasseurs de promotions** (392 clients) : seulement 2,3 commandes en moyenne, un panier plus petit (85 \$), et, en moyenne, **76 % des commandes de chacun passent par un code promotionnel**. C'est le profil le plus facile à reconnaître, la carte de chaleur le désigne par la valeur +2,6 sur la part de promotions.
 - **Les dormants du Site** (1 053 clients) et **les dormants de la Boutique** (1 066 clients) : trois commandes environ, dont la dernière date de 220 jours et 290 jours en médiane ; ce qui les sépare est le **canal** (76 % de commandes sur le Site contre 10 %).
 
 Un nom doit **suggérer l'action**. « Réguliers actifs » : on les remercie. « Chasseurs de promotions » : une étiquette à **tester** avant d'agir (voir la section suivante : elle tient mal dans le temps). « Dormants » : on les relance, par le canal qu'ils utilisent. Un nom comme « segment 3 » ne dit rien à la gérante, qui oubliera de s'en servir.
@@ -209,7 +211,7 @@ Une segmentation qui n'a pas été éprouvée est une jolie image. Deux épreuve
 accord avec la segmentation de référence sur cinq rééchantillonnages : [0.91, 0.99, 0.96, 0.94, 0.93]
 ```
 
-Les accords vont de 0,91 à 0,99 : les groupes ne dépendent pas de l'échantillon, c'est rassurant.
+Les accords vont de 0,91 à 0,99 : les groupes dépendent peu de l'échantillon, c'est rassurant. (Stable ne veut pas dire naturel : un nuage continu peut, lui aussi, se découper toujours de la même façon.)
 
 **Le pouvoir de prédiction.** Un segment utile prédit **quelque chose que l'on n'a pas utilisé pour le fabriquer**. On se place au 30 juin 2025 : on construit les segments avec les seules données connues à cette date, puis on regarde ce que font les clients au **second semestre**. Les segments distinguent-ils des comportements futurs ?
 
@@ -221,13 +223,13 @@ Réguliers actifs         2018   83.3  253.0
 Chasseurs de promotions   431   49.2   91.4
 Dormants du Site          896   45.0   73.8
 Dormants de la Boutique  1064   43.5   76.6
-ensemble : 4409 clients, 62.6 % ont commandé, 158.2 € par client
+ensemble : 4409 clients, 62.6 % ont commandé, 158.2 $ par client
 ```
 
 
 ![Part de clients ayant commandé au second semestre 2025, selon le segment construit au 30 juin.](figures/ch04-validation-segments.png)
 
-Les segments **prédisent** : 83 % des réguliers actifs commandent au second semestre et dépensent 253 € en moyenne, contre 43 à 49 % et 74 à 91 € pour les trois autres groupes ; la moyenne générale (63 % et 158 €) cache cet écart. Notez ce que le test **ne dit pas** : les trois derniers segments ne se distinguent presque pas entre eux sur ce critère (43 % à 49 %). Si la gérante voulait un traitement différent pour eux, il faudrait que la différence entre eux soit visible sur *une autre* mesure, par exemple la sensibilité aux promotions. L'exercice 4.4 du cahier fait précisément ce test pour les « chasseurs de promotions » : au second semestre, **15,9 %** de leurs commandes utilisent un code promotionnel, contre 12,5 à 14,1 % pour les trois autres segments. Leur étiquette, fondée sur 76 % de commandes avec code sur deux ou trois commandes en tout, était en grande partie un **effet de petits nombres** : le nom promettait plus que les données ne tiennent.
+Les segments **prédisent** : 83 % des réguliers actifs commandent au second semestre et dépensent 253 \$ en moyenne, contre 44 à 49 % et 74 à 91 \$ pour les trois autres groupes ; la moyenne générale (63 % et 158 \$) cache cet écart. Notez ce que le test **ne dit pas** : les trois derniers segments ne se distinguent presque pas entre eux sur ce critère (44 % à 49 %). Si la gérante voulait un traitement différent pour eux, il faudrait que la différence entre eux soit visible sur *une autre* mesure, par exemple la sensibilité aux promotions. L'exercice 4.4 du cahier fait précisément ce test pour les « chasseurs de promotions » : au second semestre, **15,9 %** de leurs commandes utilisent un code promotionnel, contre 12,5 à 14,1 % pour les trois autres segments, un écart que le hasard suffit à expliquer. Leur étiquette, fondée en juin sur 74 % de commandes avec code en moyenne, mais sur deux ou trois commandes en tout, était en grande partie un **effet de petits nombres** : le nom promettait plus que les données ne tiennent. La vérité programmée le confirme : dans ces données, aucun client n'a de goût particulier pour les codes, qui dépendent des jours de soldes, d'une inscription récente et de la carte de fidélité.
 
 > ⚠️ **Piège : les segments bougent.** Une segmentation décrit les clients à **une date**. Entre le 30 juin et le 31 décembre, **22,5 %** des clients présents aux deux dates changent de segment (77,5 % restent dans le leur). Refaire la segmentation périodiquement, avec les mêmes variables et les mêmes règles de nommage, est une tâche courante ; la comparer à la précédente en fait un outil de suivi (qui entre chez les réguliers ? qui en sort ?).
 
@@ -311,14 +313,14 @@ Une matrice de cohortes se lit dans trois directions, qui répondent à trois qu
 - **Une colonne** compare **des cohortes au même âge** : les clients recrutés en 2024 se comportent-ils comme ceux de 2023 ?
 - **Une diagonale** compare des cases du **même trimestre civil** : un événement collectif (les fêtes, une panne, une campagne) a-t-il touché tout le monde au même moment ?
 
-Que voit-on ici ? Premièrement, **la première colonne est basse** (27,5 % en moyenne) : le trimestre d'inscription est un trimestre **partiel** (le client s'inscrit en cours de trimestre), donc il a moins de temps pour commander. Ce n'est pas un faible engagement, c'est de la géométrie. Deuxièmement, **dès le trimestre suivant, le taux d'activité s'installe autour de 36 % et ne bouge plus** : 36 % à l'âge 1, 36 % à l'âge 2, 38 % à l'âge 3, 37 % à l'âge 4, 35 % à l'âge 5… Il n'y a **aucune érosion visible** : un client recruté il y a deux ans commande autant qu'un client recruté le trimestre dernier. C'est un résultat inhabituel (dans beaucoup d'activités, la courbe descend), et il mérite d'être vérifié avant d'être annoncé. Troisièmement, **les cases fluctuent** : de 26 à 50 selon les cases (hors première colonne), sans motif apparent. Il faut savoir si ce sont des variations réelles ou du bruit d'échantillonnage, ce que la suite montre.
+Que voit-on ici ? Premièrement, **la première colonne est basse** (27,5 % en moyenne) : le trimestre d'inscription est un trimestre **partiel** (le client s'inscrit en cours de trimestre), donc il a moins de temps pour commander. Ce n'est pas un faible engagement, c'est de la géométrie. Deuxièmement, **dès le trimestre suivant, le taux d'activité s'installe autour de 36 % et ne bouge plus** : 36 % à l'âge 1, 36 % à l'âge 2, 38 % à l'âge 3, 37 % à l'âge 4, 35 % à l'âge 5… Il n'y a **aucune érosion visible** : un client recruté il y a deux ans commande autant qu'un client recruté le trimestre dernier. C'est un résultat inhabituel (dans beaucoup d'activités, la courbe descend), et il mérite d'être vérifié avant d'être annoncé. Troisièmement, **les cases fluctuent** : de 26 à 50 selon les cases (hors première colonne), sans motif évident à première vue. Il faut savoir si ce sont des variations réelles ou du bruit d'échantillonnage, ce que la suite montre.
 
 ### 4.2.5 Âge, période, cohorte : trois effets, une seule matrice
 
 Dans une matrice de cohortes, chaque case est la rencontre de **trois** notions : l'**âge** du client (la colonne), le **trimestre civil** d'observation (la diagonale) et sa **cohorte** (la ligne). On voudrait attribuer une variation à l'une d'elles, mais les trois sont liées (âge = trimestre civil − cohorte) : on ne peut pas les séparer sans hypothèse supplémentaire. On procède donc par **comparaisons ciblées**.
 
 - Pour isoler l'effet d'**âge**, on regarde les colonnes **en moyenne** : le taux moyen d'activité à chaque âge.
-- Pour isoler la **période**, on regarde le taux d'activité par **trimestre civil** (les diagonales), à âge comparable.
+- Pour isoler la **période**, on regarde le taux d'activité par **trimestre civil** (les diagonales), parmi les clients inscrits avant ce trimestre.
 - Pour isoler la **cohorte**, on compare les lignes aux **mêmes âges**.
 
 
@@ -330,7 +332,7 @@ Le piège est là : **le dernier point de la courbe de gauche (44 % à l'âge 11
 
 Reste l'effet de **cohorte**. Au même âge 1, les onze cohortes observées donnent des taux de 30 % à 41 % ; avec des cohortes de 150 à 190 clients, cet écart est du même ordre que le bruit (section suivante). Rien n'oblige à y voir une différence de qualité entre cohortes.
 
-> 🧪 **La vérité programmée.** Dans les données de la boutique, chaque client garde une propension constante à commander (il n'y a pas de désengagement programmé) : l'absence d'effet d'âge est donc **exacte**, et la matrice la retrouve. La demande totale d'un mois (saison, tendance, promotions) est répartie entre les clients **inscrits à cette date** : l'effet du quatrième trimestre est donc retrouvé, mais **chaque nouvel inscrit dilue les autres**, ce qui abaisse un peu les taux des périodes tardives (le taux d'activité des trimestres de 2023 est plus élevé que celui des trimestres équivalents de 2025). Nous l'observerons à la section 4.2.8.
+> 🧪 **La vérité programmée.** Dans les données de la boutique, chaque client garde une propension constante à commander (il n'y a pas de désengagement programmé) : l'absence d'effet d'âge est donc **exacte**, et la matrice la retrouve. La demande totale d'un mois (saison, tendance, promotions) est répartie entre les clients **inscrits à cette date** : l'effet du quatrième trimestre est donc retrouvé, mais **chaque nouvel inscrit dilue les autres**, ce qui abaisse un peu les taux des périodes tardives (le taux d'activité des trimestres de 2023 est plus élevé que celui des trimestres équivalents de 2025). L'exercice 4.6 du cahier le montre sur les anciens clients.
 
 ### 4.2.6 Deux pièges : les petits effectifs et l'observation tronquée
 
@@ -339,20 +341,20 @@ Reste l'effet de **cohorte**. Au même âge 1, les onze cohortes observées donn
 
 La parade est de **regrouper** : des cohortes trimestrielles, ou annuelles ; de **moyenner** des cohortes comparables ; de joindre aux chiffres leur intervalle de confiance (volume I, section 1.3) ; et de ne retenir que les **écarts qui dépassent le bruit**.
 
-**L'observation tronquée.** Une cohorte récente n'a pas eu le temps de vivre toutes les périodes : la cohorte du dernier trimestre de 2025 n'a qu'une case, celle du premier trimestre de 2023 en a douze. Deux conséquences : les colonnes de droite reposent sur **peu de cohortes** (on vient de le voir), et toute statistique « globale » qui mélange des cohortes d'âges différents est trompeuse. Par exemple, la part de clients qui n'ont **jamais** passé de seconde commande est mécaniquement plus grande pour les cohortes récentes (elles n'ont pas eu le temps) : comparer ce taux entre cohortes sans fixer **la même durée d'observation** pour toutes est une erreur classique. Nous le ferons correctement à la section 4.2.8.
+**L'observation tronquée** (les statisticiens parlent de **censure à droite**). Une cohorte récente n'a pas eu le temps de vivre toutes les périodes : la cohorte du dernier trimestre de 2025 n'a qu'une case, celle du premier trimestre de 2023 en a douze. Deux conséquences : les colonnes de droite reposent sur **peu de cohortes** (on vient de le voir), et toute statistique « globale » qui mélange des cohortes d'âges différents est trompeuse. Par exemple, la part de clients qui n'ont **jamais** passé de seconde commande est mécaniquement plus grande pour les cohortes récentes (elles n'ont pas eu le temps) : comparer ce taux entre cohortes sans fixer **la même durée d'observation** pour toutes est une erreur classique. Nous le ferons correctement à la section 4.2.8.
 
 ### 4.2.7 La rétention en revenu et cumulée
 
 Le taux d'activité compte les clients ; le **revenu par client** compte ce qu'ils rapportent. Même matrice, autre valeur : à chaque âge, le chiffre d'affaires de la cohorte divisé par sa **taille initiale**. Cela mélange la fréquence des clients et la taille de leurs paniers, ce qui est souvent ce que l'on veut.
 
 ```text
-CA moyen par client, selon l'âge (€) : {0: 37.9, 1: 62.2, 2: 60.6, 3: 64.7, 4: 57.2, 5: 60.0}
-CA cumulé par client sur les 4 premiers trimestres, cohortes 2023T1 à 2024T4 (€) : [263, 231, 209, 196, 206, 226, 185, 236] | moyenne : 218.9
+CA moyen par client, selon l'âge ($) : {0: 37.9, 1: 62.2, 2: 60.6, 3: 64.7, 4: 57.2, 5: 60.0}
+CA cumulé par client sur les 4 premiers trimestres, cohortes 2023T1 à 2024T4 ($) : [263, 231, 209, 196, 206, 226, 185, 236] | moyenne : 218.9
 ```
 
-Un client inscrit rapporte **38 €** le trimestre de son inscription (trimestre partiel), puis **environ 60 €** par trimestre : 62 € au trimestre suivant, 61 €, 65 €, 57 €, 60 €. Sur les quatre premiers trimestres, **un client inscrit rapporte en moyenne 219 € de chiffre d'affaires**, avec des cohortes qui vont de 185 à 263 €. Cette **courbe cumulée** (la somme des colonnes) est la matière première de la valeur vie client, section 4.3. Attention à la même précaution que plus haut : on ne cumule que sur des **cohortes observées** à tous les âges concernés, ici les huit cohortes de 2023 et 2024.
+Un client inscrit rapporte **38 \$** le trimestre de son inscription (trimestre partiel), puis **environ 60 \$** par trimestre : 62 \$ au trimestre suivant, 61 \$, 65 \$, 57 \$, 60 \$. Sur les quatre premiers trimestres, **un client inscrit rapporte en moyenne 219 \$ de chiffre d'affaires**, avec des cohortes qui vont de 185 à 263 \$. Cette **courbe cumulée** (la somme des colonnes) est la matière première de la valeur vie client, section 4.3. Attention à la même précaution que plus haut : on ne cumule que sur des **cohortes observées** à tous les âges concernés, ici les huit cohortes de 2023 et 2024.
 
-Deux mots sur la lecture. Le revenu cumulé par client **ne peut que monter** (on ajoute des revenus positifs), la courbe d'un client qui ne revient pas est plate : c'est son pente qui informe, pas son niveau. Et un revenu par client élevé dans une cohorte peut venir de **quelques gros clients** : la boutique a des clients à 88 commandes. Regardez toujours la médiane à côté de la moyenne.
+Deux mots sur la lecture. Le revenu cumulé par client **ne peut que monter** (on ajoute des revenus positifs), la courbe d'un client qui ne revient pas est plate : c'est sa pente qui informe, pas son niveau. Et un revenu par client élevé dans une cohorte peut venir de **quelques gros clients** : la boutique a des clients à 88 commandes. Regardez toujours la médiane à côté de la moyenne.
 
 ### 4.2.8 « Mes nouveaux clients reviennent-ils ? »
 
@@ -378,14 +380,25 @@ an
 2025   252  56.3
 ```
 
-Voici la réponse, avec ses nuances. Sur les 2 000 clients inscrits depuis 2023, **1 418 ont commandé** (71 %). Parmi les 1 126 dont la première commande est assez ancienne, **46 % passent une seconde commande en moins de 90 jours et 63 % en moins de 180 jours** ; 14 % n'ont jamais passé de seconde commande.
+Voici la réponse, avec ses nuances. Sur les 2 000 clients inscrits depuis 2023, **1 418 ont commandé** (71 %). Parmi les 1 126 dont la première commande est assez ancienne, **46 % passent une seconde commande en moins de 90 jours et 63 % en moins de 180 jours** ; 14 % n'avaient toujours pas passé de seconde commande à la fin de 2025.
 
-Le dernier tableau est le plus instructif : **la part de clients qui reviennent en 180 jours baisse selon l'année de première commande**, de 70 % (2023) à 62 % (2024) puis 56 % (2025). Les trois groupes ont tous eu 180 jours pour revenir : la troncature n'explique pas l'écart. Avec 252 à 499 clients par ligne, la différence entre 70 % et 56 % est bien supérieure au bruit (l'intervalle de 56 % sur 252 clients va d'environ 50 % à 62 %). Les nouveaux clients de 2025 reviennent donc moins vite que ceux de 2023 : un effet de **cohorte** ou de **période**, que la matrice ne permettait pas d'attribuer.
+Le dernier tableau est le plus instructif : **la part de clients qui reviennent en 180 jours baisse selon l'année de première commande**, de 70 % (2023) à 62 % (2024) puis 56 % (2025). Les trois groupes ont tous eu 180 jours pour revenir : la troncature n'explique pas l'écart. Avec 252 à 499 clients par ligne, la différence entre 70 % et 56 % est bien supérieure au bruit (l'intervalle de 56 % sur 252 clients va d'environ 50 % à 62 %). Il est tentant de conclure : « les nouveaux clients de 2025 sont moins fidèles ».
 
-La vérité programmée le dit : la demande totale étant fixée, **chaque inscrit supplémentaire dilue** l'activité des autres ; la clientèle passe de 4 000 à 6 000 inscrits en trois ans, et le taux de retour des nouveaux baisse avec elle. Dans une vraie boutique, ce serait un signal à instruire (qualité du recrutement, saturation du marché, changement de mix de canaux), pas à expliquer par une règle simple. Retenez la méthode : une comparaison **à durée d'observation égale** a révélé une baisse que la matrice, qui mélange âge et période, ne laissait pas voir.
+Mais les trois lignes ne sont **pas composées de la même façon**. Nos nouveaux clients s'inscrivent à partir de 2023 : ceux qui commandent pour la première fois en 2023 se sont donc tous inscrits la même année, alors que, parmi ceux de 2025, 54 % s'étaient inscrits en 2023 ou en 2024 et ont attendu, souvent longtemps, avant d'acheter. Ce sont des acheteurs lents, qui reviennent aussi plus lentement. Ne gardons que les clients dont la première commande tombe **l'année de leur inscription** :
+
+```text
+première commande l'année de l'inscription, retour sous 180 jours :
+      size  mean
+an              
+2023   375  70.4
+2024   355  69.3
+2025   117  68.4
+```
+
+La baisse **disparaît** : 70 %, 69 %, 68 %, un écart que le bruit explique sans peine. Elle venait de la composition des groupes (un **effet de mix**, comme au paradoxe de Simpson), pas des clients. C'est conforme à la vérité programmée, où la propension d'un client à commander ne dépend pas de sa date d'inscription. On peut donc répondre à la gérante : oui, ils reviennent, et pas moins qu'avant ; environ sept nouveaux clients sur dix qui achètent l'année de leur inscription repassent commande dans les 180 jours. Retenez la méthode : une comparaison **à durée d'observation égale** est nécessaire, mais ne suffit pas ; il faut encore des groupes **constitués de la même façon**.
 
 
-> ✅ **À retenir.** Une cohorte regroupe des clients entrés **au même moment** ; on ne cohorte honnêtement que ceux dont **on connaît l'entrée**. Lisez la matrice dans les trois sens (ligne, colonne, diagonale) et **séparez âge, période et cohorte** par des comparaisons ciblées. Méfiez-vous des cohortes **petites** (mensuelles) et des colonnes de droite (peu de cohortes, observation tronquée) ; comparez toujours à **durée d'observation égale**. La rétention se mesure en part de la **taille initiale**, en nombre de clients ou en revenu.
+> ✅ **À retenir.** Une cohorte regroupe des clients entrés **au même moment** ; on ne cohorte honnêtement que ceux dont **on connaît l'entrée**. Lisez la matrice dans les trois sens (ligne, colonne, diagonale) et **séparez âge, période et cohorte** par des comparaisons ciblées. Méfiez-vous des cohortes **petites** (mensuelles) et des colonnes de droite (peu de cohortes, observation tronquée) ; comparez toujours à **durée d'observation égale**, entre des groupes constitués de la même façon. La rétention se mesure en part de la **taille initiale**, en nombre de clients ou en revenu.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : applications 4.4 et 4.5, exercices 4.5 à 4.8.
 
@@ -402,7 +415,7 @@ Le **RFM** résume un client par trois nombres : sa **récence** (depuis combien
 Le procédé tient en trois gestes.
 
 1. **Découper chaque mesure en cinq groupes de même taille** (les quintiles) et donner un score de 1 (faible) à 5 (fort). Pour la récence, c'est le plus **récent** qui reçoit 5.
-2. **Combiner** les scores en segments nommés : par exemple les clients à R ≥ 4 et F ≥ 4 sont des « champions », ceux à R ≤ 2 et F ≥ 4 sont des « gros clients à risque » (ils étaient bons, ils se sont tus).
+2. **Combiner** les scores en segments nommés : par exemple les clients à R ≥ 4 et F ≥ 4 sont des « champions », ceux à R ≤ 2 et F ≥ 4 sont des « gros clients à risque » (ils étaient bons, ils se sont tus). Le montant, très lié à la fréquence, n'intervient pas dans les noms choisis ici.
 3. **Vérifier** que les segments se comportent comme leur nom le dit.
 
 Une précaution technique, que l'on oublie souvent : la fréquence compte beaucoup d'**ex æquo** (17 % de nos clients n'ont passé qu'une commande). Un découpage en quintiles sur les valeurs brutes donnerait des groupes de tailles inégales, voire impossibles. On classe donc les clients par **rang** avant de découper, et les ex æquo sont départagés arbitrairement : il faut le savoir pour ne pas sur-interpréter la différence entre deux clients de même fréquence.
@@ -428,9 +441,9 @@ Nouveaux ou récents          364         21.0        2.1           7.6      2.0
 ```
 
 
-![Nombre de clients par couple de scores (récence R, fréquence F) : la diagonale est dense, les coins opposés sont presque vides.](figures/ch04-rfm.png)
+![Nombre de clients par couple de scores (récence R, fréquence F) : la diagonale est dense, les deux autres coins sont peu remplis.](figures/ch04-rfm.png)
 
-Le tableau est parlant : **25 % des clients (les champions) font 55 % du chiffre d'affaires**, 26 % (les perdus) en font 6 %. La grille de la figure montre aussi une structure réelle : les clients **récents et fréquents** (en haut à droite) et **anciens et rares** (en bas à gauche) sont nombreux, les deux autres coins presque vides : ceux qui commandent souvent et ne sont plus revenus depuis longtemps sont rares, mais c'est précisément le groupe « gros clients à risque » (257 clients, 7 % du chiffre d'affaires) qu'un coup de téléphone peut sauver.
+Le tableau est parlant : **25 % des clients (les champions) font 55 % du chiffre d'affaires**, 26 % (les perdus) en font 6 %. La grille de la figure montre aussi une structure réelle : les clients **récents et fréquents** (en haut à droite) et **anciens et rares** (en bas à gauche) sont nombreux, les deux autres coins peu remplis : ceux qui commandent souvent et ne sont plus revenus depuis longtemps sont rares, mais ce groupe de « gros clients à risque » (257 clients, 7 % du chiffre d'affaires) mérite qu'on le regarde de près.
 
 **La vérification** est la même qu'à la section 4.1 : se placer au 30 juin 2025, scorer les clients avec les données connues à cette date, et regarder qui commande au second semestre.
 
@@ -445,38 +458,38 @@ Nouveaux ou récents          325   47.7  104.0
 Perdus                      1184   35.5   51.7
 ```
 
-Les segments sont **ordonnés comme annoncé** : 90 % des champions recommandent dans les six mois (305 € de chiffre d'affaires par client), contre 36 % des perdus (52 €). Remarquez la ligne « Perdus » : **un client sur trois classé « perdu » recommande dans les six mois**. Nous y revenons à la section 4.3.3.
+Les extrêmes sont **ordonnés comme annoncé** : 90 % des champions recommandent dans les six mois (305 \$ de chiffre d'affaires par client), contre 36 % des perdus (52 \$). Une surprise : les « gros clients à risque » recommandent à 78 %, **plus que les « fidèles »** (72 %) ; la plupart reviennent d'eux-mêmes, et leur nom appelle une vérification, pas une alarme. Remarquez la ligne « Perdus » : **un client sur trois classé « perdu » recommande dans les six mois**. Nous y revenons à la section 4.3.3.
 
 > ⚠️ **Piège.** Le RFM est **simple, donc fragile** : les trois scores pèsent autant sans raison, les quintiles de rang sont relatifs à la clientèle du moment (un « 5 » de récence n'a pas le même sens après un mois creux), et les noms des segments dépendent de seuils arbitraires. Utilisez-le pour **prioriser des actions**, pas pour établir une vérité. Et ne le confondez pas avec une segmentation statistique : le RFM classe sur **trois** variables fixées d'avance.
 
 ### 4.3.2 La valeur vie client
 
-La **valeur vie client** (en anglais *customer lifetime value*, CLV) est ce qu'un client rapporte en tout, pendant qu'il est client. On l'utilise pour décider de ce qu'on peut dépenser pour l'acquérir (un client qui rapporte 70 € de marge justifie moins de publicité qu'un client qui en rapporte 400 €) et pour comparer des segments.
+La **valeur vie client** (en anglais *customer lifetime value*, CLV) est ce qu'un client rapporte en tout, pendant qu'il est client. On l'utilise pour décider de ce qu'on peut dépenser pour l'acquérir (un client qui rapporte 70 \$ de marge justifie moins de publicité qu'un client qui en rapporte 400 \$) et pour comparer des segments.
 
 **La formule simple.** Elle suppose que le client rapporte chaque année la même **marge** et qu'il reste client avec une probabilité constante $\rho$ d'une année à l'autre :
 
 $$\text{CLV}=m\sum_{t\ge0}\left(\frac{\rho}{1+i}\right)^t=\frac{m}{1-\rho/(1+i)},$$
 
-où $m$ est la marge annuelle d'un client actif, $\rho$ la **rétention annuelle** et $i$ un taux d'actualisation (un euro dans un an vaut moins qu'un euro aujourd'hui). Sans actualisation ($i=0$), c'est simplement $m$ multiplié par la **durée de vie moyenne** $1/(1-\rho)$.
+où $m$ est la marge annuelle d'un client actif, $\rho$ la **rétention annuelle** et $i$ un taux d'actualisation (un dollar dans un an vaut moins qu'un dollar aujourd'hui). Sans actualisation ($i=0$), c'est simplement $m$ multiplié par la **durée de vie moyenne** $1/(1-\rho)$.
 
-Avec les chiffres de 2025 : on compte 3 875 clients actifs ; la marge brute hors taxe de l'année est de 419 017 €, soit **108 € par client actif** ; sur 3 479 clients actifs en 2024, 2 828 le sont encore en 2025, soit une rétention de 81,3 % (une perte de 18,7 %), qui donne une durée de vie de 5,3 ans. Sans actualisation, $\text{CLV}=108\times5{,}35\approx578$ € ; avec un taux fictif de 8 %, 437 €.
+Avec les chiffres de 2025 : on compte 3 875 clients actifs ; la marge brute hors taxe de l'année est de 419 017 \$ (retours non déduits), soit **108 \$ par client actif** ; sur 3 479 clients actifs en 2024, 2 828 le sont encore en 2025, soit une rétention de 81,3 % (une perte de 18,7 %), qui donne une durée de vie de 5,3 ans. Sans actualisation, $\text{CLV}=108{,}13\times5{,}344\approx578$ \$ ; avec un taux fictif de 8 %, 437 \$.
 
 ```text
-clients actifs 2025 : 3875 | marge brute HT 2025 : 419017 € | marge par client actif : 108.1 €
+clients actifs 2025 : 3875 | marge brute HT 2025 : 419017 $ | marge par client actif : 108.1 $
 rétention 2024 -> 2025 : 2828 sur 3479 = 81.3 % | durée de vie : 5.34 ans
-CLV sans actualisation : 578 € | avec 8 % : 437 €
+CLV sans actualisation : 578 $ | avec 8 % : 437 $
 ```
 
-**La version empirique par cohortes.** Mais ces 578 € surestiment ce que rapporte un **nouveau** client : la formule suit les clients **actifs**, un groupe déjà trié (un client qui n'a jamais commandé n'y figure pas). Observons plutôt ce que rapportent les clients **inscrits**, grâce aux cohortes de la section 4.2 : sur les quatre premiers trimestres, un client inscrit rapporte en moyenne **219 €** de chiffre d'affaires, soit environ **69 €** de marge brute hors taxe (le taux de marge de 2025 est de 31,6 % du chiffre d'affaires toutes taxes comprises) ; sur les huit premiers trimestres, 446 € de chiffre d'affaires, soit environ 141 € de marge.
+**La version empirique par cohortes.** Mais ces 578 \$ surestiment ce que rapporte un **nouveau** client : la formule suit les clients **actifs**, un groupe déjà trié (un client qui n'a jamais commandé n'y figure pas). Observons plutôt ce que rapportent les clients **inscrits**, grâce aux cohortes de la section 4.2 : sur les quatre premiers trimestres, un client inscrit rapporte en moyenne **219 \$** de chiffre d'affaires, soit environ **69 \$** de marge brute hors taxe (le taux de marge de 2025 est de 31,6 % du chiffre d'affaires toutes taxes comprises) ; sur les huit premiers trimestres, 446 \$ de chiffre d'affaires, soit environ 141 \$ de marge.
 
-Les deux estimations ne se contredisent pas : 69 € est à peu près **108 € × 3 875 / 6 000**, c'est-à-dire la marge par client actif, répartie sur **tous** les clients inscrits (en 2025, 3 875 des 6 000 inscrits ont commandé, soit 65 %). La différence est une question de **dénominateur**, et c'est le piège numéro un de la valeur vie client : *par client de quoi ?*
+Ramenées à une année, les deux mesures ne se contredisent pas : 69 \$ est à peu près **108 \$ × 3 875 / 6 000** (70 \$), c'est-à-dire la marge par client actif, répartie sur **tous** les clients inscrits (en 2025, 3 875 des 6 000 inscrits ont commandé, soit 65 %). La différence entre 108 \$ et 69 \$ est une question de **dénominateur** (les 578 \$ ajoutent une question d'horizon : cinq ans au lieu d'un), et c'est le piège numéro un de la valeur vie client : *par client de quoi ?*
 
 > ⚠️ **Les pièges de la valeur vie client.**
 > 1. **Revenu ou marge ?** Une valeur vie en chiffre d'affaires n'est pas une valeur vie en marge ; seule la seconde se compare à un coût d'acquisition.
-> 2. **L'horizon.** Dire « 578 € » suppose que les clients durent 5,3 ans en moyenne, alors que nos données n'ont que trois ans d'histoire : le reste est une **extrapolation**. Préférez une valeur à horizon donné (« 141 € de marge sur deux ans »).
+> 2. **L'horizon.** Dire « 578 \$ » suppose que les clients durent 5,3 ans en moyenne, alors que nos données n'ont que trois ans d'histoire : le reste est une **extrapolation**. Préférez une valeur à horizon donné (« 141 \$ de marge sur deux ans »).
 > 3. **L'hypothèse de rétention constante.** Elle est fausse si les clients diffèrent (c'est le cas : section 4.3.3).
-> 4. **La moyenne.** Le revenu moyen d'un client sur la période est de 760 €, sa médiane de 474 € : les 10 % de meilleurs clients font 36 % du chiffre d'affaires, les 20 % meilleurs 55 %. Une moyenne de valeur vie masque cette concentration ; donnez la médiane et la part des meilleurs.
-> 5. **L'actualisation** : un taux de 8 % est un exemple, pas une vérité ; la valeur change de 578 € à 437 € selon qu'on actualise ou non.
+> 4. **La moyenne.** Le revenu moyen d'un client sur la période est de 760 \$, sa médiane de 474 \$ : les 10 % de meilleurs clients font 36 % du chiffre d'affaires, les 20 % meilleurs 55 %. Une moyenne de valeur vie masque cette concentration ; donnez la médiane et la part des meilleurs.
+> 5. **L'actualisation** : un taux de 8 % est un exemple, pas une vérité ; la valeur change de 578 \$ à 437 \$ selon qu'on actualise ou non.
 
 
 ### 4.3.3 Le churn : un client silencieux est-il un client perdu ?
@@ -510,14 +523,14 @@ plus de 365 j   760  36.2
 
 La probabilité de revenir **baisse régulièrement avec le silence**, mais **ne tombe jamais à zéro** : **36 % des clients silencieux depuis plus d'un an recommandent dans les six mois**. Décréter « perdu après douze mois » aurait classé 760 clients comme perdus, dont 275 seraient revenus. Le churn est une **probabilité**, pas un état.
 
-Deux éléments de cadrage aident à choisir un seuil raisonnable. Le délai **habituel** entre deux commandes d'un même client est de 47 jours en médiane, mais 213 jours pour le 90ᵉ centile et 306 jours pour le 95ᵉ : un silence de 200 jours est banal pour une partie de la clientèle. Et la fréquence passée change tout : au 30 juin, parmi les clients qui n'avaient commandé **qu'une fois**, 33 % recommandent dans les six mois ; parmi ceux qui avaient commandé **dix fois et plus**, 94 %. Un seuil de silence doit donc **dépendre du rythme du client** (un gros client qui s'arrête trois mois est plus inquiétant qu'un acheteur annuel qui s'arrête huit mois).
+Deux éléments de cadrage aident à choisir un seuil raisonnable. Le délai **habituel** entre deux commandes d'un même client est de 47 jours en médiane, mais 213 jours pour le 90ᵉ centile et 306 jours pour le 95ᵉ (tous délais confondus, donc les clients fréquents y pèsent davantage) : un silence de 200 jours est banal pour une partie de la clientèle. Et la fréquence passée change tout : au 30 juin, parmi les clients qui n'avaient commandé **qu'une fois**, 33 % recommandent dans les six mois ; parmi ceux qui avaient commandé **dix fois et plus**, 94 %. Un seuil de silence doit donc **dépendre du rythme du client** (un gros client qui s'arrête trois mois est plus inquiétant qu'un acheteur annuel qui s'arrête huit mois).
 
 
 ### 4.3.4 Du churn à l'action
 
 Une probabilité de revenir sert à **décider qui relancer**. La logique est celle d'un arbitrage : relancer coûte (un code promotionnel, un message), et rapporte si le client revient *à cause* de la relance. Trois conséquences pratiques.
 
-- **Ne pas relancer ceux qui reviendront seuls.** Les clients à 0–30 jours reviennent à 78 % sans rien faire : leur offrir un rabais est de l'argent perdu. À l'inverse, les 181–365 jours (54 %) et plus de 365 jours (36 %) sont ceux où une action peut changer quelque chose, à condition que la valeur d'un client retrouvé dépasse le coût de la relance.
+- **Ne pas relancer ceux qui reviendront seuls.** Les clients à 0–30 jours reviennent à 78 % sans rien faire : leur offrir un rabais est, pour l'essentiel, de l'argent perdu. À l'inverse, les 181–365 jours (54 %) et plus de 365 jours (36 %) sont ceux où une action peut changer quelque chose, à condition que la valeur d'un client retrouvé dépasse le coût de la relance.
 - **Prédire avec plusieurs variables.** Pour aller plus loin que la seule récence, on estime la probabilité de recommander par une **régression logistique** (récence, fréquence, panier, canal, part de promotions…) : c'est exactement l'outil de la section 3.3. Le gain par rapport à la grille de récence se mesure sur des données **qui n'ont pas servi** à l'estimation (comme ci-dessus : on construit à une date, on évalue après).
 - **Mesurer l'effet réel de la relance** par un test A/B (chapitre 2, section 2.2), car la corrélation « les relancés reviennent plus » ne prouve pas que la relance en est la cause : les clients relancés sont souvent choisis parce qu'ils sont déjà plus actifs.
 
@@ -553,7 +566,7 @@ On lit l'entonnoir en deux temps. D'abord les **effectifs** : sur 127 022 sessio
 Où est le « goulot » ? Deux lectures donnent deux réponses, et il faut savoir les distinguer.
 
 - En **proportion**, la plus grosse perte est à la première étape : 85,7 % des sessions n'ajoutent rien au panier. Mais beaucoup de ces visiteurs ne voulaient pas acheter (ils regardaient, comparaient, cherchaient un horaire) : perdre un visiteur qui ne voulait pas acheter n'est pas une perte.
-- En **valeur**, on regarde les étapes où l'**intention d'achat est démontrée** : 7 758 paniers n'arrivent pas au paiement, et 4 280 paiements commencés n'aboutissent pas. Ce sont des clients qui voulaient acheter et qui ont renoncé : les **abandons de panier et de paiement**. Les récupérer vaut davantage que de convaincre un visiteur de passer au panier.
+- Du côté des **clients décidés**, on regarde les étapes où l'**intention d'achat est démontrée** : 7 758 paniers n'arrivent pas au paiement, et 4 280 paiements commencés n'aboutissent pas. Ce sont des clients qui voulaient acheter et qui ont renoncé : les **abandons de panier et de paiement**. Les récupérer est souvent plus rentable que de convaincre un simple visiteur de remplir un panier.
 
 > ⚠️ **Un entonnoir compte des sessions, pas des personnes.** Une personne qui remplit son panier sur son téléphone puis paie le lendemain sur son ordinateur apparaît comme une session abandonnée et une session convertie sans panier. Les taux d'étapes sont donc **approximatifs** et ne se lisent qu'en **comparaison** (entre sources, entre appareils, entre semaines), jamais comme des vérités absolues. De même, l'entonnoir suppose un ordre que les clients ne respectent pas toujours (on peut payer sans voir le panier si l'on utilise un lien direct).
 
@@ -579,16 +592,16 @@ Le contraste est net : une session venue d'un **e-mail** se transforme en comman
 
 Plus intéressant que l'écart global, le **profil** : les visiteurs des réseaux ne se distinguent pas tant par le premier pas (11,9 % ajoutent au panier, contre 17,8 % pour l'e-mail) que par les deux derniers : **39 % seulement** de ceux qui commencent à payer aboutissent (contre 71 % pour l'e-mail). Ce n'est pas le même problème : l'e-mail touche des gens qui connaissent la boutique, les réseaux amènent des curieux qui s'arrêtent au moment de sortir la carte bancaire. Une conclusion de ce genre déclenche une **hypothèse** (frais de livraison découverts tard ? paiement mal adapté au mobile ?) à tester, pas une certitude.
 
-> 🧪 **Un résultat qui ne s'y trouve pas.** On pourrait croire que le **mobile** convertit plus mal que l'ordinateur : c'est une hypothèse courante. Ici, les trois appareils convertissent presque pareil : 4,8 % sur mobile, 4,7 % sur ordinateur, 4,8 % sur tablette (et des taux d'étapes quasi identiques). Ne pas trouver d'écart est un résultat : sur ces données, **l'appareil n'explique pas la conversion**, la source si.
+> 🧪 **Un résultat qui ne s'y trouve pas.** On pourrait croire que le **mobile** convertit plus mal que l'ordinateur : c'est une hypothèse courante. Ici, les trois appareils convertissent presque pareil : 4,8 % sur mobile, 4,7 % sur ordinateur, 4,8 % sur tablette (et des taux d'étapes quasi identiques). Ne pas trouver d'écart est un résultat : sur ces données, **la conversion ne varie pas avec l'appareil**, elle varie avec la source.
 
 
-> 🧪 **La vérité programmée.** Les données ont été fabriquées avec des conversions de 9 % pour l'e-mail, 7 % pour le direct, 4 % pour la recherche organique, 3,5 % pour les sites référents, 3 % pour la publicité et 2 % pour les réseaux : l'entonnoir les retrouve à quelques dixièmes de point près (site référent : 3,8 % observé pour 3,5 % programmé, un écart que l'effectif de 6 351 sessions rend banal). Une limite à garder en tête : les clients qui arrivent par e-mail sont presque tous **déjà clients** (15 % de nouveaux visiteurs, contre 55 % pour les autres sources) : leur bonne conversion reflète en partie **qui ils sont**, pas seulement le canal.
+> 🧪 **La vérité programmée.** Les données ont été fabriquées avec des conversions de 9 % pour l'e-mail, 7 % pour le direct, 4 % pour la recherche organique, 3,5 % pour les sites référents, 3 % pour la publicité et 2 % pour les réseaux : l'entonnoir les retrouve à quelques dixièmes de point près (site référent : 3,8 % observé pour 3,5 % programmé, un écart que l'effectif de 6 351 sessions rend banal). Seule la conversion globale a été programmée par source : les sessions sans commande se comportent partout de la même façon, et les écarts entre étapes en découlent mécaniquement. L'hypothèse du paiement, née du profil, serait donc ici une fausse piste : raison de plus pour tester. Une limite à garder en tête : les clients qui arrivent par e-mail sont presque tous **déjà clients** (15 % de nouveaux visiteurs, contre 55 % pour les autres sources) : dans une vraie boutique, leur bonne conversion refléterait en partie **qui ils sont**, pas seulement le canal.
 
 ### 4.4.3 Présenter un tableau de cohortes
 
 La matrice de la section 4.2 est un outil de travail ; pour **présenter** le résultat, il faut la retravailler. Quelques règles simples la rendent lisible en dix secondes.
 
-1. **Un rectangle plutôt qu'un triangle.** On ne montre que les cohortes et les âges **observés pour tous** : ici, huit cohortes (de 2023 à 2024) sur huit trimestres. Cela supprime les cases vides, et les colonnes de droite qui reposent sur une ou deux cohortes.
+1. **Un rectangle plutôt qu'un triangle.** On ne montre que les cohortes et les âges **observés pour tous** : ici, huit cohortes (de 2023 à 2024) sur cinq trimestres, puisque la plus récente, celle du dernier trimestre de 2024, n'en a pas vécu davantage. Cela supprime les cases vides, et les colonnes de droite qui reposent sur une ou deux cohortes.
 2. **Une échelle de couleur unique, qui commence à une valeur raisonnable**, et des **chiffres dans les cases** : la couleur donne l'impression d'ensemble, le chiffre permet de vérifier.
 3. **Les effectifs en regard de chaque cohorte** : le lecteur doit pouvoir juger si une case repose sur 40 ou sur 400 clients.
 4. **Une ligne de moyenne**, qui résume ce que la matrice veut dire.
@@ -596,13 +609,13 @@ La matrice de la section 4.2 est un outil de travail ; pour **présenter** le r�
 6. **Un titre qui dit ce qui est mesuré** (« clients ayant commandé, en % de la cohorte »), pas « matrice de rétention ».
 
 
-![Version présentable de la matrice de rétention : huit cohortes inscrites de 2023 à 2024, huit trimestres chacune, avec les effectifs et la moyenne par trimestre.](figures/ch04-cohortes-presentable.png)
+![Version présentable de la matrice de rétention : huit cohortes inscrites de 2023 à 2024, cinq trimestres chacune, avec les effectifs et la moyenne par trimestre.](figures/ch04-cohortes-presentable.png)
 
 ### 4.4.4 Ce que l'on écrit sous le tableau
 
-Un tableau seul est une énigme ; **les trois phrases qui l'accompagnent** sont l'analyse. Elles disent ce qu'on voit, ce que cela signifie, et ce que cela ne permet pas de dire. Pour la matrice ci-dessus :
+Un tableau seul est une énigme ; **les quelques phrases qui l'accompagnent** sont l'analyse. Elles disent ce qu'on voit, ce que cela signifie, et ce que cela ne permet pas de dire. Pour la matrice ci-dessus :
 
-> *Sur huit cohortes de 2023 et 2024 (de 149 à 188 clients chacune), la part de clients qui commandent chaque trimestre se stabilise à 36 % dès le trimestre qui suit l'inscription et ne baisse pas pendant les sept trimestres suivants. Le trimestre d'inscription (27 %) est partiel. Les écarts entre cases, de l'ordre de dix points, restent dans le bruit statistique attendu pour des cohortes de 150 à 190 clients, et le pic des quatrièmes trimestres vient de la saison des fêtes, pas d'un effet d'âge. Ce tableau ne dit pas pourquoi les clients restent aussi actifs : il ne permet pas de distinguer la qualité de l'offre de la nature des clients recrutés.*
+> *Sur huit cohortes de 2023 et 2024 (de 149 à 188 clients chacune), la part de clients qui commandent chaque trimestre se stabilise entre 35 et 38 % dès le trimestre qui suit l'inscription et ne baisse pas pendant les trois trimestres suivants. Le trimestre d'inscription (27 %) est partiel. Les écarts entre cases, de l'ordre de dix points, restent dans le bruit statistique attendu pour des cohortes de 150 à 190 clients, et le pic des quatrièmes trimestres vient de la saison des fêtes, pas d'un effet d'âge. Ce tableau ne dit pas pourquoi les clients restent aussi actifs : il ne permet pas de distinguer la qualité de l'offre de la nature des clients recrutés.*
 
 Ces phrases suivent une grammaire reproductible : **le fait** (avec ses chiffres et ses effectifs), **la lecture** (ce que cela veut dire, en écartant les artefacts qu'on connaît : trimestre partiel, saison), **la limite** (ce qu'on ne peut pas conclure). Remarquez que la phrase de limite est la plus importante : c'est celle qui empêche qu'on prenne une corrélation observée pour une explication.
 
@@ -621,7 +634,7 @@ Vous savez maintenant :
 - **construire** des segments **par règles métier** (lisibles, stables) puis **par k-moyennes** : variables choisies, transformées et **standardisées**, une itération calculée à la main, k choisi par le coude, la silhouette et la capacité d'agir, segments **nommés** pour suggérer l'action ;
 - **éprouver** une segmentation : **stabilité** (rééchantillonnage), **pouvoir de prédiction** d'un critère extérieur (le semestre suivant), et savoir qu'elle **vieillit** (22,5 % des clients changent de segment en six mois) ;
 - **bâtir** une matrice de cohortes honnête (seuls les clients dont on connaît l'entrée), la **lire** dans trois directions (lignes, colonnes, diagonales), **séparer âge, période et cohorte**, et éviter les pièges des **petits effectifs** et de l'**observation tronquée** ;
-- **mesurer** la rétention en nombre de clients, en revenu et en cumul, et comparer des nouveaux clients **à durée d'observation égale** ;
+- **mesurer** la rétention en nombre de clients, en revenu et en cumul, et comparer des nouveaux clients **à durée d'observation égale** et entre groupes constitués de la même façon ;
 - (en option) **scorer** les clients par **RFM** et vérifier les segments ; estimer une **valeur vie client** par la formule et par les cohortes, en précisant dénominateur, horizon, marge et actualisation ; parler du **churn** comme d'une probabilité qui dépend du silence et du rythme du client ;
 - (en option) **lire un entonnoir** (par effectifs, taux d'étapes et comparaisons) et **présenter** un tableau de cohortes (rectangle observé, effectifs, moyenne, trois phrases : le fait, la lecture, la limite).
 
@@ -631,16 +644,16 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les données de la 
 |---|---|---|
 | Clients réguliers (règle : ≥ 3 commandes sur 12 mois) | 29 % des clients, 74 % du chiffre d'affaires de l'année | l'enjeu est concentré |
 | Segmentation par k-moyennes | 4 segments, silhouette 0,276 ; stabilité 0,91 à 0,99 | des groupes utiles mais pas des îlots séparés |
-| Prédiction au semestre suivant | 83 % des réguliers actifs recommandent, 43 à 49 % pour les autres | la segmentation prédit un critère extérieur |
+| Prédiction au semestre suivant | 83 % des réguliers actifs recommandent, 44 à 49 % pour les autres | la segmentation prédit un critère extérieur |
 | Étiquette « chasseurs de promotions » | 15,9 % de leurs commandes au S2 avec un code, contre 12,5 à 14,1 % ailleurs | un nom doit se tester : c'était un effet de petits nombres |
 | Segmenter sans standardiser | accord de 0,35 seulement avec la version correcte | l'échelle des variables décide du résultat |
 | Rétention des cohortes | 36 % de clients actifs par trimestre, sans érosion avec l'âge | vérité programmée : aucun désengagement |
-| Effet de la période | 41–43 % chaque quatrième trimestre, 32–34 % sinon | la saison, pas un effet de cohorte |
+| Effet de la période | 41–43 % chaque quatrième trimestre, 32–34 % sinon (2024 et 2025) | la saison, pas un effet de cohorte |
 | Colonne de droite de la matrice (âge 11) | 44 %, mais une seule cohorte, observée en T4 | ne jamais lire les colonnes à une cohorte |
 | Cohortes mensuelles | 42 à 66 clients ; intervalle de 9 % à 28 % pour un taux de 16 % | regrouper plutôt que lire du bruit |
-| Nouveaux clients qui reviennent en 180 jours | 70 % (2023), 62 % (2024), 56 % (2025) | la comparaison à durée égale révèle une baisse |
-| RFM | champions : 25 % des clients, 55 % du chiffre d'affaires, 90 % recommandent | le score est ordonné comme annoncé |
-| Valeur vie client | 578 € (sans actualisation) ou 437 € (8 %) par client actif ; environ 69 € de marge la première année par client inscrit | le dénominateur change tout |
+| Nouveaux clients qui reviennent en 180 jours | 70 % (2023), 62 % (2024), 56 % (2025) ; mais 70, 69 et 68 % parmi ceux qui achètent l'année de leur inscription | la baisse venait de la composition des groupes |
+| RFM | champions : 25 % des clients, 55 % du chiffre d'affaires, 90 % recommandent ; « à risque » : 78 % | les extrêmes sont ordonnés comme annoncé, le nom « à risque » est trompeur |
+| Valeur vie client | 578 \$ (sans actualisation) ou 437 \$ (8 %) par client actif ; environ 69 \$ de marge la première année par client inscrit | le dénominateur change tout |
 | Churn | 18,7 % de silence en un an ; 36 % de retour en six mois après plus d'un an de silence | un silence n'est pas un départ |
 | Entonnoir du site | conversion 4,8 % ; e-mail 8,7 %, réseaux 2,2 % ; aucun écart selon l'appareil | la source compte, l'appareil non |
 

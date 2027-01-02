@@ -69,7 +69,7 @@ Avant de calculer quoi que ce soit, on se pose la question que se pose tout bon 
 
 ## 1.1 Analyse univariée
 
-> **La question de la gérante.** « Le panier moyen est de 100 €. Mais est-ce que *tous* mes paniers ressemblent à ça ? »
+> **La question de la gérante.** « Le panier moyen est de 100 \$. Mais est-ce que *tous* mes paniers ressemblent à ça ? »
 
 L'analyse **univariée** regarde **une variable à la fois**. C'est la première étape de toute exploration, et la plus souvent bâclée : on se précipite sur les relations entre variables avant d'avoir compris chacune d'elles. Or une variable mal comprise fausse tout le reste. Une moyenne calculée sur une distribution très asymétrique, une catégorie rare traitée comme les autres, une série dont on n'a pas regardé la saison : ces erreurs se paient plus tard, dans les modèles.
 
@@ -77,7 +77,7 @@ La méthode est toujours la même et tient en trois gestes : **résumer** par qu
 
 | Type de variable | Exemple dans la boutique | Résumés | Dessins |
 |---|---|---|---|
-| Quantitative continue | panier d'une commande (€) | médiane, quartiles, moyenne, écart-type, asymétrie | histogramme, boîte à moustaches |
+| Quantitative continue | panier d'une commande (\$) | médiane, quartiles, moyenne, écart-type, asymétrie | histogramme, boîte à moustaches |
 | Quantitative discrète | délai de livraison (jours) | fréquences de chaque valeur, médiane, centiles | diagramme en bâtons |
 | Qualitative | canal, code promo, motif de retour | fréquences, part de la modalité principale | barres ordonnées |
 | Temporelle | chiffre d'affaires par mois | niveau, tendance, saison | courbe |
@@ -88,29 +88,29 @@ Commençons par le panier des 36 395 commandes. Le volume I a présenté les ré
 
 ```python
 x = cmd["panier"]
-print("quantiles (€) :", x.quantile([0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).round(1).to_dict())
+print("quantiles ($) :", x.quantile([0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).round(1).to_dict())
 print("moyenne", round(x.mean(), 1), "| écart-type", round(x.std(), 1), "| asymétrie", round(x.skew(), 2), "| minimum", x.min(), "| maximum", x.max())
 print("part des commandes sous la moyenne :", round((x < x.mean()).mean() * 100, 1), "%")
 print("part des paniers à moins d'un écart-type de la moyenne :", round(((x - x.mean()).abs() < x.std()).mean() * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
-quantiles (€) : {0.01: 4.0, 0.05: 13.9, 0.25: 42.9, 0.5: 79.8, 0.75: 135.4, 0.95: 254.5, 0.99: 383.7}
+quantiles ($) : {0.01: 4.0, 0.05: 13.9, 0.25: 42.9, 0.5: 79.8, 0.75: 135.4, 0.95: 254.5, 0.99: 383.7}
 moyenne 100.4 | écart-type 80.7 | asymétrie 1.85 | minimum 2.32 | maximum 987.9
 part des commandes sous la moyenne : 60.8 %
 part des paniers à moins d'un écart-type de la moyenne : 78.2 %
 ```
 
-La médiane (79,8 €) est nettement sous la moyenne (100,4 €) : **six commandes sur dix valent moins que la moyenne**. Le 99ᵉ centile est à 383,7 €, soit près de quatre fois la moyenne, et le maximum à 987,9 €. L'asymétrie de 1,85 confirme ce que ces chiffres suggéraient : une distribution étalée **vers la droite**, avec beaucoup de petits paniers et quelques gros. Dessinons-la.
+La médiane (79,8 \$) est nettement sous la moyenne (100,4 \$) : **six commandes sur dix valent moins que la moyenne**. Le 99ᵉ centile est à 383,7 \$, soit près de quatre fois la moyenne, et le maximum à 987,9 \$. L'asymétrie de 1,85 confirme ce que ces chiffres suggéraient : une distribution étalée **vers la droite**, avec beaucoup de petits paniers et quelques gros. Dessinons-la.
 
 
 ![Le panier de 36 395 commandes : histogramme à l'échelle ordinaire (avec moyenne et médiane), histogramme à l'échelle logarithmique, boîte à moustaches.](figures/ch01-panier.png)
 
 Trois lectures du même panier, chacune répond à une question différente :
 
-- **L'histogramme ordinaire** (à gauche) montre la forme : un pic vers 30 à 60 €, puis une longue queue. La moyenne (trait plein) est tirée vers la droite par la queue, la médiane (trait pointillé) reste au pied du pic.
-- **L'échelle logarithmique** (au milieu) étire les petits montants et comprime les grands. Chaque graduation multiplie par deux ou par cinq au lieu d'ajouter une quantité fixe. La forme devient presque une cloche : c'est le signe que les paniers se comportent par **multiples** plus que par **ajouts**. Elle montre aussi ce que l'échelle ordinaire cachait : un petit bloc de paniers de quelques euros, à gauche (les commandes d'un seul petit article).
-- **La boîte à moustaches** (à droite) résume la distribution en cinq nombres : la boîte va du premier au troisième quartile (42,9 € à 135,4 €), le trait orange est la médiane, les moustaches s'étendent jusqu'aux valeurs les plus éloignées qui ne sont pas jugées extrêmes. Elle ne montre pas la forme, mais elle permet de **comparer** facilement plusieurs groupes côte à côte, ce que l'on fera en 1.2.
+- **L'histogramme ordinaire** (à gauche) montre la forme : un pic vers 30 à 60 \$, puis une longue queue. La moyenne (trait plein) est tirée vers la droite par la queue, la médiane (trait pointillé) reste plus près du pic.
+- **L'échelle logarithmique** (au milieu) étire les petits montants et comprime les grands. D'une graduation à la suivante, le montant est multiplié (par 2 ou par 2,5) au lieu d'augmenter d'une quantité fixe. La forme devient presque une cloche : c'est le signe que les paniers se comportent par **multiples** plus que par **ajouts**. Elle montre aussi ce que l'échelle ordinaire cachait : un petit bloc de paniers de quelques dollars, à gauche (les commandes d'un seul petit article).
+- **La boîte à moustaches** (à droite) résume la distribution en cinq nombres : la boîte va du premier au troisième quartile (42,9 \$ à 135,4 \$), le trait orange est la médiane, les moustaches s'étendent jusqu'aux valeurs les plus éloignées qui ne sont pas jugées extrêmes (les paniers au-delà, nombreux ici, ne sont pas dessinés pour garder la figure lisible). Elle ne montre pas la forme, mais elle permet de **comparer** facilement plusieurs groupes côte à côte, ce que l'on fera en 1.2.
 
 ```python
 lx = np.log(x)
@@ -123,9 +123,9 @@ asymétrie du panier : 1.85 | asymétrie du logarithme : -0.71
 rapport entre le centile 99 et la médiane : 4.8
 ```
 
-> 💡 **Quand passer au logarithme ?** Quand la variable est positive, très asymétrique à droite, et que **les écarts relatifs** (« deux fois plus ») ont plus de sens que les écarts absolus (« 50 € de plus »). C'est le cas des montants, des durées, des tailles. Le logarithme ne change pas les données, seulement l'échelle de lecture. Ici, il ramène l'asymétrie de 1,85 à −0,71 : la queue a disparu, remplacée par une légère traîne à gauche (les petits paniers). Les modèles du chapitre 3 en tireront parti.
+> 💡 **Quand passer au logarithme ?** Quand la variable est positive, très asymétrique à droite, et que **les écarts relatifs** (« deux fois plus ») ont plus de sens que les écarts absolus (« 50 \$ de plus »). C'est le cas des montants, des durées, des tailles. Le logarithme ne change pas les données, seulement l'échelle de lecture. Ici, il ramène l'asymétrie de 1,85 à −0,71 : la queue a disparu, remplacée par une légère traîne à gauche (les petits paniers). Les modèles du chapitre 3 en tireront parti.
 
-> ⚠️ **Piège : l'écart-type d'une variable asymétrique.** L'écart-type du panier (80,7 €) est presque égal à sa moyenne (100,4 €). Pour une cloche, 68 % des valeurs seraient à moins d'un écart-type de la moyenne, donc entre 20 € et 181 €. Ici, 78,2 % des paniers s'y trouvent : la règle ne tient pas, puisque la distribution n'a pas la forme d'une cloche. Pour décrire la dispersion d'une variable asymétrique, **préférez les quartiles et les centiles**, qui ne supposent aucune forme.
+> ⚠️ **Piège : l'écart-type d'une variable asymétrique.** L'écart-type du panier (80,7 \$) atteint 80 % de sa moyenne (100,4 \$). Pour une cloche, 68 % des valeurs seraient à moins d'un écart-type de la moyenne, donc entre 20 \$ et 181 \$. Ici, 78,2 % des paniers s'y trouvent : la règle ne tient pas, puisque la distribution n'a pas la forme d'une cloche. Pour décrire la dispersion d'une variable asymétrique, **préférez les quartiles et les centiles**, qui ne supposent aucune forme.
 
 ### 1.1.2 Choisir les classes d'un histogramme
 
@@ -146,13 +146,13 @@ La règle de **Sturges** (qui ne dépend que du nombre d'observations) propose 1
 
 ![Le même panier avec 5, 17 et 177 classes.](figures/ch01-classes.png)
 
-Avec **5 classes**, l'histogramme est lisible mais trompeur : la première classe (0 à 200 €) concentre presque tout, on ne voit plus le pic. Avec **177 classes**, on voit le pic et la queue, mais aussi des irrégularités qui ne sont que du hasard d'échantillonnage. Les **17 classes** sont un bon compromis pour une présentation. Pour une exploration, **essayez deux ou trois valeurs** et gardez le dessin qui montre la forme sans les dents de scie. La règle n'est pas sacrée : elle sert à ne pas partir d'un mauvais choix.
+Avec **5 classes**, l'histogramme est lisible mais trompeur : la première classe (0 à 200 \$) concentre presque tout, on ne voit plus le pic. Avec **177 classes**, on voit le pic et la queue, mais aussi des irrégularités qui n'apprennent rien sur la forme : le hasard d'échantillonnage, et quelques prix du catalogue qui reviennent souvent. Les **17 classes** sont un bon compromis pour une présentation, au prix d'un détail : la première classe devient la plus haute, et l'on ne voit plus que les tout petits paniers sont plus rares. Pour une exploration, **essayez deux ou trois valeurs** et gardez le dessin qui montre la forme sans les dents de scie. La règle n'est pas sacrée : elle sert à ne pas partir d'un mauvais choix.
 
 > 🧭 **En pratique.** Pour un petit nombre de classes, choisissez des **bornes lisibles** (0, 50, 100, 150… plutôt que 0, 47,3, 94,6…). Ce qui se lit mal ne se retient pas.
 
 ### 1.1.3 Une variable discrète : le délai de livraison
 
-Le délai de livraison est mesuré en jours entiers : c'est une variable **discrète**. On la représente par un diagramme en bâtons (une barre par valeur), pas par un histogramme à classes.
+Le délai de livraison, compté de la commande à la livraison, est mesuré en jours entiers : c'est une variable **discrète**. On la représente par un diagramme en bâtons (une barre par valeur), pas par un histogramme à classes.
 
 ```python
 d = liv["delai"]
@@ -189,7 +189,7 @@ print(cmd["canal"].value_counts(normalize=True).mul(100).round(1).to_dict())
 
 ![Fréquences de trois variables qualitatives : code promo des commandes, motif des retours, catégorie des lignes vendues.](figures/ch01-barres.png)
 
-Trois phrases se lisent immédiatement. **Codes promo** : 84,2 % des commandes n'utilisent aucun code ; parmi les codes, `SOLDES` (8,3 %) domine. **Motifs de retour** : « mauvais choix » et « changement d'avis » représentent ensemble 61,7 % des retours, alors que « défaut » n'en représente que 18,2 % : la majorité des retours n'est pas un problème de qualité du produit. **Catégories** : les six catégories pèsent de 12,3 % à 19,8 % des lignes vendues, sans domination écrasante.
+Trois phrases se lisent immédiatement. **Codes promo** : 84,2 % des commandes n'utilisent aucun code ; parmi les codes, `SOLDES` (8,3 %) domine. **Motifs de retour** : « mauvais choix » et « changement d'avis » représentent ensemble 61,7 % des retours, alors que « défaut » n'en représente que 18,2 % : d'après le motif déclaré, la majorité des retours n'est pas un problème de qualité du produit. **Catégories** : les six catégories pèsent de 12,3 % à 19,8 % des lignes vendues, sans domination écrasante.
 
 Deux précautions concernent les **modalités rares**. Le code `BIENVENUE` n'apparaît que dans 0,9 % des commandes. Une modalité aussi rare est **fragile** : toute statistique calculée sur elle (un panier moyen, un taux de retour) reposera sur peu de lignes. On peut la regrouper avec d'autres dans une classe « Autres », à condition de le dire, ou la garder en sachant qu'on lira ses chiffres avec prudence. Et quand une variable compte **beaucoup de modalités**, on ne dessine que les plus fréquentes et on regroupe le reste.
 
@@ -202,16 +202,16 @@ Une variable mesurée au fil du temps se représente par une **courbe**, avec le
 ```python
 mensuel = cmd.groupby(cmd["date_commande"].dt.to_period("M"))["panier"].sum()
 annuel = cmd.groupby(cmd["date_commande"].dt.year)["panier"].sum()
-print("chiffre d'affaires annuel TTC (k€) :", (annuel / 1000).round(0).to_dict())
+print("chiffre d'affaires annuel TTC (k$) :", (annuel / 1000).round(0).to_dict())
 print("évolution d'une année à l'autre (%) :", (annuel.pct_change() * 100).round(1).dropna().to_dict())
-print("mois le plus faible :", str(mensuel.idxmin()), round(mensuel.min() / 1000, 1), "k€ | mois le plus fort :", str(mensuel.idxmax()), round(mensuel.max() / 1000, 1), "k€")
+print("mois le plus faible :", str(mensuel.idxmin()), round(mensuel.min() / 1000, 1), "k$ | mois le plus fort :", str(mensuel.idxmax()), round(mensuel.max() / 1000, 1), "k$")
 print("août / juillet :", {a: round(float(mensuel[f"{a}-08"] / mensuel[f"{a}-07"]), 2) for a in (2023, 2024, 2025)})
 ```
 <!--sortie-->
 ```text
-chiffre d'affaires annuel TTC (k€) : {2023: 1139.0, 2024: 1189.0, 2025: 1325.0}
+chiffre d'affaires annuel TTC (k$) : {2023: 1139.0, 2024: 1189.0, 2025: 1325.0}
 évolution d'une année à l'autre (%) : {2024: 4.4, 2025: 11.4}
-mois le plus faible : 2023-02 62.7 k€ | mois le plus fort : 2025-12 183.8 k€
+mois le plus faible : 2023-02 62.7 k$ | mois le plus fort : 2025-12 183.8 k$
 août / juillet : {2023: 0.88, 2024: 0.87, 2025: 0.81}
 ```
 
@@ -220,8 +220,8 @@ août / juillet : {2023: 0.88, 2024: 0.87, 2025: 0.81}
 
 La courbe raconte trois choses que ni la moyenne ni la médiane ne diraient :
 
-1. **Une saison** : chaque année, un creux en janvier-février, une montée au printemps, un pic en novembre-décembre. Le mois le plus faible est février 2023 (62,7 k€), le plus fort décembre 2025 (183,8 k€).
-2. **Une tendance** : le chiffre d'affaires annuel passe de 1 139 k€ (2023) à 1 189 k€ (2024) puis 1 325 k€ (2025), soit +4,4 % puis +11,4 %. D'une année à l'autre, la saison se répète, mais le niveau monte.
+1. **Une saison** : chaque année, un creux en janvier-février, une montée au printemps, un pic en novembre-décembre. Le mois le plus faible est février 2023 (62,7 k\$), le plus fort décembre 2025 (183,8 k\$).
+2. **Une tendance** : le chiffre d'affaires annuel passe de 1 139 k\$ (2023) à 1 189 k\$ (2024) puis 1 325 k\$ (2025), soit +4,4 % puis +11,4 %. D'une année à l'autre, la saison se répète, mais le niveau monte.
 3. **Un creux d'été** : août est plus bas que juillet chaque année (0,88, 0,87 puis 0,81 de son niveau). Ce genre de détail se mesure mieux avec un outil de décomposition (chapitre 5) qu'à l'œil.
 
 > 🧭 **Une série n'est pas une distribution.** Un histogramme du chiffre d'affaires mensuel sur trois ans mélangerait février et décembre, la saison et la tendance : il ne dirait rien. Pour une variable de temps, on regarde **l'ordre**. Le test est simple : si mélanger les lignes ne change pas le dessin, c'est une distribution ; sinon, c'est une série.
@@ -232,7 +232,7 @@ Toute exploration univariée doit s'achever par une phrase. Cela force à décid
 
 | Variable | La phrase |
 |---|---|
-| Panier | « Le panier typique est de 80 € (médiane) ; six commandes sur dix sont sous la moyenne de 100 € ; une commande sur vingt dépasse environ 255 €. » |
+| Panier | « Le panier typique est de 80 \$ (médiane) ; six commandes sur dix sont sous la moyenne de 100 \$ ; une commande sur vingt dépasse environ 255 \$. » |
 | Délai de livraison | « Plus de neuf commandes sur dix sont livrées en 8 jours ou moins. » |
 | Code promo | « Plus de huit commandes sur dix n'utilisent aucun code ; `SOLDES` est le code dominant. » |
 | Motif de retour | « Six retours sur dix viennent d'un mauvais choix ou d'un changement d'avis, pas d'un défaut. » |
@@ -254,11 +254,11 @@ panier moyen par année : {2023: 99.7, 2024: 98.9, 2025: 102.3} | hausse 2025 co
 ```
 
 
-![Le même panier moyen par année, avec un axe tronqué à 97 € puis un axe à zéro.](figures/ch01-axe-tronque.png)
+![Le même panier moyen par année, avec un axe tronqué à 97 \$ puis un axe à zéro.](figures/ch01-axe-tronque.png)
 
 À gauche, la barre de 2025 semble **presque trois fois** plus haute que celle de 2024 ; à droite, on voit une hausse de 3,5 %. Les deux dessins utilisent les mêmes nombres. Règle : **un diagramme en barres commence à zéro**. Pour une courbe, où l'on regarde la forme et non la hauteur, on peut resserrer l'axe, à condition de le dire.
 
-**Le piège des trop nombreuses classes.** Un histogramme à 177 classes ou un diagramme à 30 barres ne montre plus une forme : il montre un bruit. Regroupez.
+**Le piège des trop nombreuses classes.** Un histogramme à 177 classes ou un diagramme à 30 barres noie la forme dans le bruit. Regroupez.
 
 > ✅ **À retenir.** Une variable se **résume** (centre, dispersion, forme), se **dessine** (selon son type) et se **dit en une phrase**. La médiane, les quartiles et les centiles sont les résumés les plus sûrs d'une variable asymétrique ; le logarithme est l'outil des montants ; une barre commence à zéro ; une série se lit dans l'ordre.
 
@@ -294,7 +294,7 @@ corrélation commandes - température : -0.21 (Pearson), -0.15 (Spearman)
 
 ![Commandes du jour contre la dépense publicitaire du jour (à gauche) et contre la température (à droite), avec une courbe lissée.](figures/ch01-nuages.png)
 
-À gauche, le nuage est incliné vers le haut : la corrélation de Pearson est de 0,53. La **courbe lissée** (une régression locale, qui suit la tendance sans imposer de droite) montre que la relation n'est pas une droite parfaite : presque plate sous 200 € de dépense, puis montante. À droite, la température donne un nuage en forme de « montagne » : peu de commandes quand il fait très froid ou très chaud, un maximum vers 10 °C. La corrélation vaut −0,21 : un seul nombre résume mal une relation qui monte puis redescend.
+À gauche, le nuage est incliné vers le haut : la corrélation de Pearson est de 0,53. La **courbe lissée** (une régression locale, qui suit la tendance sans imposer de droite) montre que la relation n'est pas une droite parfaite : presque plate sous 200 \$ de dépense, puis montante. À droite, la courbe lissée dessine une « montagne » : moins de commandes, en moyenne, quand il fait très froid ou très chaud, un maximum vers 10 °C. La corrélation vaut −0,21 : un seul nombre résume mal une relation qui monte puis redescend.
 
 > 💡 **Pearson, Spearman, et un dessin.** Le coefficient de **Pearson** mesure à quel point les points s'alignent sur une **droite**. Celui de **Spearman** utilise seulement les **rangs** : il mesure si la relation est **monotone** (toujours croissante ou toujours décroissante), droite ou non, et il est moins sensible aux valeurs extrêmes. Quand les deux diffèrent beaucoup (ici 0,53 et 0,38 pour la publicité), c'est un signal : la relation n'est pas une droite, ou quelques jours extrêmes pèsent lourd. **Dessinez toujours le nuage avant de croire un coefficient** : le volume I l'a montré avec les jeux d'Anscombe.
 
@@ -346,7 +346,7 @@ Transporteur C  6.68     7.0  1.33   3771             0.04
 
 Deux comparaisons, deux conclusions opposées.
 
-- **Le panier selon le canal.** Les trois boîtes sont presque identiques. Les moyennes (100,9 € en boutique, 99,8 € sur le site, 100,5 € pour les réseaux) diffèrent de moins de 1,2 €, et leurs intervalles (±1,2 €, ±1,3 € et ±2,5 €) se **recouvrent largement** : on ne peut pas dire que les trois canaux ont des paniers différents. Une absence de différence est un résultat : la gérante peut cesser de se demander si « les clients du site dépensent moins ».
+- **Le panier selon le canal.** Les trois boîtes sont presque identiques. Les moyennes (100,9 \$ en boutique, 99,8 \$ sur le site, 100,5 \$ pour les réseaux) diffèrent de moins de 1,2 \$, et leurs intervalles (±1,2 \$, ±1,3 \$ et ±2,5 \$) se **recouvrent largement** : on ne peut pas dire que les trois canaux ont des paniers différents. Ce n'est pas la preuve qu'ils sont identiques ; mais, comme les intervalles sont étroits, un écart éventuel entre la boutique et le site ne dépasse guère 3 \$ par commande. C'est un résultat utile : la gérante peut cesser de s'inquiéter que « les clients du site dépensent moins ».
 - **Le délai selon le transporteur.** Les moyennes (5,2 ; 5,8 et 6,7 jours) sont séparées de plus de 0,5 jour, et les intervalles (±0,03 à ±0,04 jour) ne se recouvrent pas du tout : la différence est **nette**. Le transporteur C livre en moyenne un jour et demi après le transporteur A, et 9,1 % de ses livraisons dépassent 8 jours, contre 1,7 % pour A. Voilà une vraie piste, que le chapitre 11 poursuivra.
 
 > 🧭 **En pratique : lire un intervalle.** Quand deux intervalles de confiance **ne se recouvrent pas**, la différence est probablement réelle. Quand ils se recouvrent largement, on ne peut rien affirmer (c'est la logique des tests du chapitre 2). Le cas intermédiaire (léger recouvrement) demande un test : ne concluez pas à l'œil.
@@ -404,7 +404,7 @@ print("canal et retour :", round(cramer(pd.crosstab(lc["canal"], lc["retourne"])
 canal et retour : 0.118 | canal et code promo : 0.01
 ```
 
-La liaison canal-retour (0,118) est **plus de dix fois** plus forte que la liaison canal-promo (0,010) : le canal compte pour comprendre les retours, pas pour comprendre l'usage des codes. Le test du khi-deux, qui dit si une liaison est plus grande que ce que le hasard produirait, est présenté au chapitre 2 ; retenez pour l'instant que **plus l'effectif est grand, plus le test détecte de petites liaisons** : un indicateur de force comme le V de Cramér se lit mieux qu'une probabilité.
+La liaison canal-retour (0,118) est **plus de dix fois** plus forte que la liaison canal-promo (0,010) : le canal compte pour comprendre les retours, pas pour comprendre l'usage des codes. Le test du khi-deux, qui dit si une liaison est plus grande que ce que le hasard produirait, est présenté au chapitre 2 ; retenez pour l'instant que **plus l'effectif est grand, plus le test détecte de petites liaisons** : pour juger de l'**importance** d'une liaison, un indicateur de force comme le V de Cramér en dit plus que la probabilité (la p-valeur) que renvoie le test.
 
 ### 1.2.4 Trois variables ou plus
 
@@ -442,15 +442,15 @@ La matrice se lit en cherchant les cases **foncées**, et en se méfiant de chac
 Voici le piège le plus déroutant de l'analyse bivariée. Comparons le chiffre d'affaires journalier moyen les jours **avec** et **sans** promotion.
 
 ```python
-print("CA moyen par jour (€) :", j.groupby("promo_active")["chiffre_affaires"].mean().round(0).to_dict(), "| part des jours en promotion :", round(j["promo_active"].mean() * 100, 1), "%")
+print("CA moyen par jour ($) :", j.groupby("promo_active")["chiffre_affaires"].mean().round(0).to_dict(), "| part des jours en promotion :", round(j["promo_active"].mean() * 100, 1), "%")
 m = j2[j2["mois"].isin([1, 6, 7, 11])].groupby(["mois", "promo_active"])["chiffre_affaires"].mean().unstack().round(0)
-m["écart (€)"] = m[1] - m[0]
+m["écart ($)"] = m[1] - m[0]
 print(m.rename(columns={0: "sans promotion", 1: "avec promotion"}).to_string())
 ```
 <!--sortie-->
 ```text
-CA moyen par jour (€) : {0: 3339.0, 1: 3300.0} | part des jours en promotion : 14.0 %
-promo_active  sans promotion  avec promotion  écart (€)
+CA moyen par jour ($) : {0: 3339.0, 1: 3300.0} | part des jours en promotion : 14.0 %
+promo_active  sans promotion  avec promotion  écart ($)
 mois                                                   
 1                     2253.0          2601.0      348.0
 6                     3338.0          3411.0       73.0
@@ -461,9 +461,9 @@ mois
 
 ![Chiffre d'affaires journalier moyen avec et sans promotion : tous les jours confondus (à gauche), puis à mois égal (à droite).](figures/ch01-simpson.png)
 
-Tous jours confondus, les jours de promotion rapportent **moins** (3 300 €) que les autres (3 339 €). On serait tenté de conclure que la promotion **détruit** du chiffre d'affaires. Mais regardez mois par mois : dans **chacun** des quatre mois qui contiennent à la fois des jours de promotion et des jours sans promotion (janvier, juin, juillet, novembre), les jours de promotion rapportent **plus** : +348 €, +73 €, +205 € et +648 €.
+Tous jours confondus, les jours de promotion rapportent un peu **moins** (3 300 \$) que les autres (3 339 \$). On serait tenté de conclure que la promotion **détruit** du chiffre d'affaires. Mais regardez mois par mois : dans **chacun** des quatre mois qui contiennent à la fois des jours de promotion et des jours sans promotion (janvier, juin, juillet, novembre), les jours de promotion rapportent **plus** : +348 \$, +73 \$, +205 \$ et +648 \$. Pris un à un, ces écarts restent incertains (celui de juin peut très bien tenir au hasard) ; c'est leur sens commun qui doit alerter.
 
-Comment les deux lectures peuvent-elles être vraies à la fois ? Parce que **la promotion n'est pas répartie au hasard dans l'année**. Elle tombe surtout en janvier et en juillet (soldes), deux mois creux, et seulement une semaine en novembre. Les jours « sans promotion » comprennent décembre, le meilleur mois de l'année, qui n'a **aucun** jour de promotion. Comparer des jours de promotion (plutôt en saison basse) à des jours sans promotion (dont la haute saison) compare des **populations différentes**. C'est le **paradoxe de Simpson** : une relation observée sur l'ensemble s'inverse (ou disparaît) quand on la regarde **dans chaque sous-groupe**.
+Comment les deux lectures peuvent-elles être vraies à la fois ? Parce que **la promotion n'est pas répartie au hasard dans l'année**. Elle tombe surtout en janvier et en juillet (soldes), deux mois creux : 105 des 153 jours de promotion, contre 21 en juin et 27 en novembre. Les jours « sans promotion » comprennent décembre, le meilleur mois de l'année, qui n'a **aucun** jour de promotion. Comparer des jours de promotion (plutôt en saison basse) à des jours sans promotion (dont la haute saison) compare des **populations différentes**. C'est le **paradoxe de Simpson** : une relation observée sur l'ensemble s'inverse (ou disparaît) quand on la regarde **dans chaque sous-groupe**.
 
 > 💡 **Quel chiffre croire ?** Pour répondre à « la promotion fait-elle vendre ? », il faut comparer des jours **comparables** : ici, à mois égal, car la saison est la variable qui pèse sur tout le reste. Le chiffre agrégé est exact, mais il répond à une autre question (« en moyenne, les jours de promotion sont-ils meilleurs ? ») et c'est une **mauvaise** réponse à la première. La règle générale : quand un groupe n'est pas formé au hasard, **cherchez la variable qui détermine à la fois l'appartenance au groupe et le résultat**. On l'appelle une **variable de confusion**.
 
@@ -536,7 +536,7 @@ prix payé / prix catalogue, par année : {2023: 1.0, 2024: 1.0, 2025: 1.03}
 
 ![Panier moyen mensuel (à gauche), où la saison masque tout, et prix payé rapporté au prix catalogue 2023-2024 (à droite), où une marche de 3 % apparaît.](figures/ch01-rupture-prix.png)
 
-Le panier moyen **mois par mois** oscille entre 85 et 117 € : la saison (le mix des produits change au fil de l'année) masque complètement un changement de prix de 3 %. Le rapport 2025 sur 2024, mois par mois, ne l'affiche pas non plus de façon claire (de 0,96 à 1,09 selon les mois : la hausse de 3 % se mêle à la variation naturelle). Mais, **à produits constants** (le prix payé divisé par le prix catalogue, ligne par ligne), la marche est parfaitement nette : l'indice vaut 1,000 en 2023 et 2024, puis 1,030 en 2025. Voilà la vérité programmée : une hausse de prix de 3 % au 1ᵉʳ janvier 2025.
+Le panier moyen **mois par mois** oscille entre 85 et 117 \$ : la saison (le mix des produits change au fil de l'année) masque complètement un changement de prix de 3 %. Le rapport 2025 sur 2024, mois par mois, ne l'affiche pas non plus de façon claire (de 0,96 à 1,09 selon les mois : la hausse de 3 % se mêle à la variation naturelle). Mais, **à produits constants** (le prix payé divisé par le prix catalogue, ligne par ligne), la marche est parfaitement nette : l'indice vaut 1,000 en 2023 et 2024, puis 1,030 en 2025. Voilà la vérité programmée : une hausse de prix de 3 % au 1ᵉʳ janvier 2025.
 
 > 💡 **Détecter un changement de niveau.** Un indicateur agrégé (le panier moyen) mélange des **effets de composition** (quels produits, quels mois) et des **effets de niveau** (le prix). Pour isoler un changement de niveau, comparez **à composition constante** : même produit, même mois, même canal. C'est la même logique que « à mois égal » en 1.2.
 
@@ -548,26 +548,26 @@ Une méthode classique pour repérer les valeurs extrêmes est la règle des **1
 ji1 = ji.drop_duplicates("date")
 q1, q3 = ji1["chiffre_affaires"].quantile([0.25, 0.75])
 haut = ji1[ji1["chiffre_affaires"] > q3 + 1.5 * (q3 - q1)]
-print("jours d'exploitation :", len(ji1), "| seuil haut :", round(q3 + 1.5 * (q3 - q1)), "€ | jours signalés :", len(haut))
+print("jours d'exploitation :", len(ji1), "| seuil haut :", round(q3 + 1.5 * (q3 - q1)), "$ | jours signalés :", len(haut))
 print("part de ces jours en décembre :", round((haut["date"].dt.month == 12).mean() * 100), "% | en novembre ou décembre :", round(haut["date"].dt.month.isin([11, 12]).mean() * 100), "%")
 ```
 <!--sortie-->
 ```text
-jours d'exploitation : 1096 | seuil haut : 6535 € | jours signalés : 29
+jours d'exploitation : 1096 | seuil haut : 6535 $ | jours signalés : 29
 part de ces jours en décembre : 69 % | en novembre ou décembre : 90 %
 ```
 
-La règle signale 29 jours, dont 69 % en décembre et 90 % en novembre ou décembre : ce ne sont pas des anomalies, c'est **la saison**. La règle compare chaque jour à **tous** les jours de trois ans, alors que la bonne référence est « les jours semblables » (même jour de la semaine, même période de l'année). Elle rate en plus les anomalies à la **baisse** dans une saison haute : une panne en décembre ne descendrait même pas sous le seuil bas.
+La règle signale 29 jours, dont 69 % en décembre et 90 % en novembre ou décembre : ce ne sont pas des anomalies, c'est **la saison**. La règle compare chaque jour à **tous** les jours de trois ans, alors que la bonne référence est « les jours semblables » (même jour de la semaine, même période de l'année). Elle rate en plus les anomalies à la **baisse** : le seuil bas, Q1 − 1,5 × EIQ, est ici négatif (−68 \$), et aucun jour, même de panne totale, ne peut passer dessous.
 
 ### 1.3.4 Détecter des incidents : une méthode simple et robuste
 
 Voici une méthode qui respecte la saison et la semaine, en trois étapes.
 
-1. **Référence locale.** Pour chaque jour, on prend la **médiane** des jours de la même sorte (le même jour de la semaine) dans les quatre semaines avant et les quatre semaines après, **en excluant le jour lui-même**.
+1. **Référence locale.** Pour chaque jour, on prend la **médiane** des jours de la même sorte (le même jour de la semaine) dans les semaines qui précèdent et qui suivent, **en excluant le jour lui-même** : quatre semaines de chaque côté pour le panier du jour, deux seulement pour le nombre de commandes, dont le niveau change vite avec la saison.
 2. **Écart relatif.** On compare le jour à sa référence **en logarithme** (un écart de −50 % et un de +100 % sont alors symétriques).
-3. **Score z robuste.** On divise l'écart par un **écart-type robuste** calculé avec le *MAD* (l'écart médian absolu : la médiane des écarts à la médiane, multipliée par 1,4826 pour être comparable à un écart-type). Un jour est signalé si son score dépasse un **seuil**.
+3. **Score z robuste.** On retire de l'écart sa valeur médiane, puis on le divise par un **écart-type robuste** calculé avec le *MAD* (l'écart médian absolu : la médiane des écarts à la médiane, multipliée par 1,4826 pour être comparable à un écart-type). Un jour est signalé si son score dépasse un **seuil**.
 
-L'avantage du MAD sur l'écart-type est qu'il **ne se laisse pas gonfler par les anomalies que l'on cherche** : un jour ×10 ne change pas la médiane.
+L'avantage du MAD sur l'écart-type est qu'il **ne se laisse pas gonfler par les anomalies que l'on cherche** : un jour ×10 ne change presque pas la médiane.
 
 On applique cette méthode à **deux signaux** : le **nombre de commandes** (une panne ou une fermeture le fait chuter) et le **panier du jour**, c'est-à-dire le chiffre d'affaires divisé par le nombre de commandes (une commande géante ou une erreur de saisie le fait bondir). On ajoute une règle d'**unicité** pour les dates en double.
 
@@ -575,15 +575,16 @@ On applique cette méthode à **deux signaux** : le **nombre de commandes** (une
 jz, doublons = O.incidents_jours(ji)
 print("dates en double :", sorted(d.strftime("%Y-%m-%d") for d in doublons))
 js = jz["date"].dt.dayofweek.values
-_, mad = O.z_robuste(jz["chiffre_affaires"], O.reference_locale(jz["chiffre_affaires"], js, 4))
-print("écart relatif typique d'un jour à sa référence (MAD, en logarithme) :", round(mad, 2))
+nb = jz["nb_commandes"].astype(float)
+_, mad = O.z_robuste(nb, O.reference_locale(nb, js, 2))
+print("commandes : écart typique d'un jour à sa référence (MAD, en logarithme) :", round(mad, 2))
 signaux = O.signaler(jz, doublons, 4)
 print("jours signalés au seuil 4 :", len(signaux))
 ```
 <!--sortie-->
 ```text
 dates en double : ['2025-10-20']
-écart relatif typique d'un jour à sa référence (MAD, en logarithme) : 0.27
+commandes : écart typique d'un jour à sa référence (MAD, en logarithme) : 0.22
 jours signalés au seuil 4 : 11
 ```
 
@@ -624,9 +625,9 @@ Deux mesures, déjà rencontrées au volume II (sections 1.2 et 2.5) : la **pré
 
 ![Précision et rappel de la méthode selon le seuil du score z.](figures/ch01-seuils.png)
 
-Lisons les résultats. **L'erreur de saisie** (le chiffre d'affaires ×10, le 9 septembre) est repérée par tous les seuils : son panier du jour est dix fois plus élevé que d'habitude, le score atteint 15. **La commande B2B** (+4 200 €, le 18 juin) est signalée à son tour, grâce au panier du jour, jusqu'à un seuil d'environ 4,5. **Les jours de panne** (12 à 14 mars) et **de fermeture** (28 et 29 avril), qui font perdre environ 45 % des ventes, sont plus **difficiles** : une journée ordinaire fluctue déjà de ±30 % autour de sa référence à cause du simple hasard (peu de commandes par jour). Au seuil 4, on en attrape trois sur cinq ; au seuil 5, une seule. **Le doublon** (20 octobre) est attrapé par la règle d'unicité, indépendamment de tout seuil.
+Lisons les résultats. **L'erreur de saisie** (le chiffre d'affaires ×10, le 9 septembre) est repérée par tous les seuils : son panier du jour est dix fois plus élevé que d'habitude, le score atteint 15. **La commande B2B** (+4 200 \$, le 18 juin) est signalée à son tour, grâce au panier du jour, jusqu'à un seuil d'environ 4,7 (son score est de 4,75). **Les jours de panne** (12 à 14 mars) et **de fermeture** (28 et 29 avril), qui font perdre environ 55 % et 45 % des ventes, sont plus **difficiles** : le nombre de commandes d'une journée ordinaire s'écarte déjà couramment de 20 à 25 % de sa référence (l'écart typique de 0,22 affiché plus haut), en grande partie par le simple hasard de quelques dizaines de commandes. Une baisse de 45 % ne représente alors que $\ln(0{,}55)/0{,}22\approx-2{,}7$ : en moyenne, un tel jour reste sous le seuil. Au seuil 4, on en attrape trois sur cinq ; au seuil 5, une seule. **Le doublon** (20 octobre) est attrapé par la règle d'unicité, indépendamment de tout seuil.
 
-Le seuil est un **arbitrage** : un seuil bas attrape presque tous les incidents mais signale de nombreux jours ordinaires ; un seuil haut ne signale que des certitudes mais rate les incidents modestes. Le bon réglage dépend du **coût** de chaque erreur : une fausse alerte coûte quelques minutes d'investigation ; un incident raté peut fausser un budget.
+Le seuil est un **arbitrage** : à 2,5, la méthode attrape les huit incidents, mais elle signale 48 jours, dont 40 ordinaires ; un seuil haut ne signale presque que de vrais incidents, mais rate les plus modestes. Le bon réglage dépend du **coût** de chaque erreur : une fausse alerte coûte quelques minutes d'investigation ; un incident raté peut fausser un budget. Lisez aussi ces pourcentages avec prudence : avec huit incidents seulement, chacun pèse 12,5 points de rappel. Et dans la vraie vie, il n'y a pas de fichier de vérité : on se fait une opinion en vérifiant à la main un échantillon des jours signalés.
 
 ### 1.3.5 Anomalie, erreur, événement : trois choses différentes
 
@@ -642,7 +643,7 @@ print("jours signalés au seuil 4 qui ne sont pas des incidents injectés :", [d
 jours signalés au seuil 4 qui ne sont pas des incidents injectés : ['2023-01-29', '2024-01-01', '2024-01-02', '2024-01-05', '2024-01-07']
 ```
 
-Ces jours ne sont pas pour autant des erreurs : ils tombent tous en **janvier**, surtout au tout début de l'année, au moment où la série plonge du pic de décembre vers le creux de janvier. La référence locale (les quatre semaines avant et après) y mélange deux régimes, ce qui rend le jour « anormalement bas » par rapport à elle. Ce sont de **vraies** journées de faible activité, sans cause à corriger : un **événement du calendrier** que la méthode ne connaissait pas.
+Ces jours ne sont pas pour autant des erreurs. **Quatre sur cinq** tombent dans la première semaine de **janvier 2024**, au moment où la série plonge du pic de décembre vers le creux de janvier. La référence locale (les deux semaines avant et après) y mélange deux régimes, ce qui rend le jour « anormalement bas » par rapport à elle. Ce sont de **vraies** journées de faible activité, sans cause à corriger : une **régularité du calendrier** que la méthode ne connaissait pas. Le cinquième, le 29 janvier 2023, est un dimanche calme (15 commandes) dont le panier du jour est inhabituellement **élevé** (152 \$) : avec si peu de commandes, quelques gros paniers suffisent. C'est le **hasard**, tout simplement.
 
 Il faut donc **distinguer trois choses**, car on ne fait pas la même chose de chacune :
 
@@ -669,8 +670,10 @@ Les trois sections précédentes ont déroulé une démarche : regarder chaque v
 
 ### 1.4.1 La liste, en six temps
 
+L'ordre compte : inutile d'étudier une relation (temps 5) entre deux colonnes mal typées (temps 2).
+
 | Temps | Questions à se poser | Réflexes | Alerte à lever |
-|---|---|---|---|
+|----------|----------------|--------------|--------------|
 | **1. Le tableau** | Que représente une ligne (le **grain**) ? Quelle colonne l'identifie ? Combien de lignes, de colonnes, quelle période ? | `shape`, `info`, `head`, clé unique | clé qui se répète, ligne qui n'est pas ce qu'on croyait |
 | **2. Les types** | Chaque colonne a-t-elle le bon type (nombre, date, catégorie, texte) ? | `dtypes`, conversions explicites | dates en texte, nombres en texte, identifiants lus comme des nombres |
 | **3. Les manques** | Quelle part de valeurs manque, et **où** ? | `isna().mean()`, manquants par groupe | plus de 5 % de manquants, manquants concentrés dans un groupe |
@@ -707,7 +710,7 @@ date_inscription : des dates stockées en texte (convertir)
 ville : 2 modalité(s) rare(s) (moins de 1 %)
 ```
 
-Le rapport lève trois alertes. `id_client` a une valeur différente par ligne : c'est bien un **identifiant** (aucune alerte de doublon de clé), ce qui est rassurant. `date_inscription` est stockée en **texte** : il faut la convertir en date avant de calculer une ancienneté. Enfin, `ville` compte deux modalités rares (moins de 1 % des clients chacune) : les chiffres sur ces villes reposeront sur peu de clients. Aucune valeur manquante n'est signalée : le fichier est complet.
+Le rapport lève trois alertes. `id_client` a une valeur différente par ligne : c'est bien un **identifiant** (aucune alerte de doublon de clé), ce qui est rassurant. `date_inscription` est stockée en **texte** : il faut la convertir en date avant de calculer une ancienneté. `ville` compte deux modalités rares (moins de 1 % des clients chacune) : les chiffres sur ces villes reposeront sur peu de clients. Enfin, le tableau affiche 0 % de manquants dans chaque colonne : aucune cellule n'est vide (ce qui ne dit pas que les valeurs sont justes).
 
 Essayons sur les données journalières, qui contiennent des mesures continues.
 
@@ -732,7 +735,7 @@ pluie_mm : très asymétrique (2.70) : regarder la médiane et l'échelle logari
 nb_commandes et chiffre_affaires : corrélation forte (0.92)
 ```
 
-Les alertes sont différentes : la colonne `pluie_mm` est **très asymétrique** (de nombreux jours sans pluie, quelques jours de forte pluie) ; `nb_commandes` et `chiffre_affaires` sont **redondantes** (corrélation de 0,92). La fonction signale aussi `date` et `chiffre_affaires` comme « une valeur différente par ligne » : pour `date`, c'est ce que l'on attend d'une clé ; pour un montant, c'est une fausse alerte, sans conséquence.
+Les alertes sont différentes : la colonne `pluie_mm` est **très asymétrique** (de nombreux jours sans pluie, quelques jours de forte pluie), mais le conseil du logarithme ne s'y applique pas tel quel, car le logarithme de zéro n'existe pas ; `nb_commandes` et `chiffre_affaires` sont **redondantes** (corrélation de 0,92). La fonction signale aussi `date` et `chiffre_affaires` comme « une valeur différente par ligne » : pour `date`, c'est ce que l'on attend d'une clé ; pour un montant, c'est une fausse alerte, sans conséquence. L'asymétrie de `promo_active` n'est pas calculée (`NaN`) : elle n'a pas d'intérêt pour une colonne de 0 et de 1.
 
 > ⚠️ **Piège : croire une alerte, ou croire son absence.** Une alerte est une **question** (voulue ? sans importance ? à corriger ?), jamais une conclusion. Et l'absence d'alerte ne prouve rien : la fonction ne voit pas qu'un chiffre d'affaires est ×10 un jour donné, ni qu'une catégorie est mal orthographiée, ni que le mois de décembre domine tout. **Un rapport automatique remplace la saisie, pas le regard.**
 
@@ -749,10 +752,15 @@ La fonction ne remplace pas trois choses, que l'analyste ajoute à la main :
 L'exploration se termine par un **court écrit**. Voici une trame réutilisable, qui tient sur une page.
 
 > **Fichier exploré :** nom, grain, période, nombre de lignes, source.
+>
 > **Qualité :** types corrigés, manques (où, combien), doublons, colonnes inutiles.
+>
 > **Ce que l'on a appris sur chaque variable** (une phrase par variable importante).
+>
 > **Relations notables**, avec la troisième variable envisagée.
+>
 > **Rythmes** (semaine, saison, tendance) et **anomalies** (date, nature : erreur, événement, régularité), avec l'action décidée.
+>
 > **Questions ouvertes** et **méthode proposée** pour la suite (test, régression, segmentation, série).
 
 Cette page est le **livrable** de l'exploration : c'est elle que lira la gérante, et c'est elle qui décide de la suite.
@@ -778,17 +786,17 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les données de la 
 
 | Question | Résultat mesuré | Ce qu'il faut en retenir |
 |---|---|---|
-| Panier : moyenne et médiane | 100,4 € et 79,8 € ; asymétrie 1,85 | six commandes sur dix sont sous la moyenne ; annoncer la médiane |
+| Panier : moyenne et médiane | 100,4 \$ et 79,8 \$ ; asymétrie 1,85 | six commandes sur dix sont sous la moyenne ; annoncer la médiane |
 | Règle des « 68 % » sur le panier | 78,2 % à moins d'un écart-type | l'écart-type ne se lit pas comme pour une cloche |
 | Le panier, en logarithme | asymétrie −0,71 | l'échelle logarithmique ramène la forme vers une cloche |
 | Classes d'un histogramme | 17 (Sturges) contre 177 (Freedman-Diaconis) | essayer deux ou trois valeurs |
 | Délais de livraison | médiane 6 jours ; 96,2 % en 8 jours ou moins | pour un niveau de service, utiliser des centiles |
-| Chiffre d'affaires annuel | 1 139, 1 189 puis 1 325 k€ (+4,4 % puis +11,4 %) | saison forte (février à décembre) et tendance |
+| Chiffre d'affaires annuel | 1 139, 1 189 puis 1 325 k\$ (+4,4 % puis +11,4 %) | saison forte (février à décembre) et tendance |
 | Corrélation publicité - commandes | 0,53 au total, 0,10 à mois égal | la saison explique l'essentiel du lien |
-| Panier selon le canal | 100,9 ; 99,8 ; 100,5 € (intervalles qui se recouvrent) | pas de différence détectable entre canaux |
+| Panier selon le canal | 100,9 ; 99,8 ; 100,5 \$ (intervalles qui se recouvrent) | pas de différence détectable entre canaux |
 | Délai selon le transporteur | 5,2 ; 5,8 ; 6,7 jours (intervalles disjoints) | le transporteur C est nettement plus lent |
 | Taux de retour par canal | 3,1 % ; 6,7 % ; 9,0 % (V de Cramér 0,118) | le canal compte pour les retours, pas pour les codes promo (0,010) |
-| Promotion et chiffre d'affaires | 3 300 € contre 3 339 € au total, mais plus dans chaque mois comparable | paradoxe de Simpson : comparer à saison égale |
+| Promotion et chiffre d'affaires | 3 300 \$ contre 3 339 \$ au total, mais plus dans chaque mois comparable | paradoxe de Simpson : comparer à saison égale |
 | Rythme hebdomadaire | samedi 1,39 fois la moyenne, dimanche 0,67 | une « journée typique » n'existe pas |
 | Hausse de prix de 2025 | invisible dans le panier mensuel ; indice 1,000 puis 1,030 à produits constants | comparer à composition constante |
 | Règle des 1,5 écart interquartile sur le chiffre d'affaires | 29 jours signalés, 90 % en novembre ou décembre | la saison fait de fausses alertes |
@@ -797,7 +805,7 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les données de la 
 Le fil conducteur du chapitre tient en une phrase : **avant de modéliser, regardez, dessinez et comparez des choses comparables**. Chaque résultat de l'exploration est une **question mieux posée** : *la publicité fait-elle vendre à saison égale ? Le transporteur C explique-t-il les retards ? La promotion augmente-t-elle les commandes de combien ?* Les chapitres suivants y répondent avec des outils qui mesurent l'incertitude : tests et A/B (chapitre 2), régression (chapitre 3), segmentation (chapitre 4), séries temporelles (chapitre 5).
 
 > 🧭 **En pratique : liste de contrôle avant de passer à la suite.**
-> 1. On sait ce que représente **une ligne** et ce qui l'identifie (1.0, 1.4).
+> 1. On sait ce que représente **une ligne** et ce qui l'identifie (introduction, 1.4).
 > 2. Chaque variable importante a **sa phrase** (1.1) ; les montants ont été regardés en échelle logarithmique.
 > 3. Les comparaisons de groupes ont des **intervalles**, et l'on a cherché la variable de confusion (1.2).
 > 4. Les **rythmes** (semaine, saison) sont connus, les anomalies datées et **qualifiées** (erreur, événement, régularité) (1.3).

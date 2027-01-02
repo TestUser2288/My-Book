@@ -18,7 +18,7 @@ La plupart des tests ratés l'étaient **avant** d'être lancés. Six décisions
 Trois principes les gouvernent.
 
 - **Le tirage au sort est la seule vraie protection.** Si l'on met la version B « pour les clients fidèles » et la version A « pour les autres », on ne teste plus la version : on compare deux populations. Le tirage doit être fait par un procédé aléatoire (une fonction de hachage de l'identifiant fait très bien l'affaire), jamais « un jour sur deux » ni « les nouveaux contre les anciens ».
-- **Une métrique principale, choisie à l'avance.** Si l'on regarde dix métriques, l'une d'elles sortira significative par hasard (2.1.3, cinquième erreur). Les autres métriques servent à **comprendre**, pas à **conclure**.
+- **Une métrique principale, choisie à l'avance.** Si l'on regarde dix métriques sur lesquelles rien ne se passe, on a environ 40 % de chances d'en voir au moins une sortir significative par hasard (si elles sont indépendantes ; 2.1.3, cinquième erreur). Les autres métriques servent à **comprendre**, pas à **conclure**.
 - **La taille se fixe avant, pas pendant.** Arrêter un test « dès que c'est significatif » est la façon la plus sûre de produire de faux positifs (2.2.6).
 
 > ⚠️ **Piège.** Un test A/B ne démontre une cause que pour **la population tirée au sort** et **pendant la période du test**. Un résultat obtenu en juin sur des visiteurs de juin ne se transpose pas sans réflexion aux soldes de janvier.
@@ -43,7 +43,9 @@ print(pd.DataFrame(lignes, columns=["indicateur", "A", "B", "écart (pts)", "IC 
 achat à 7 jours  2.92%  3.38%       +0.47 [-0.16 ; +1.09] 0.1434
 ```
 
-La lecture se fait ligne par ligne, **en commençant par la métrique principale** : l'**achat** passe de 2,92 % à 3,38 % (+0,47 point), mais l'intervalle de confiance, de −0,16 à +1,09 point, **contient zéro** et la p-valeur est de 0,143 : le test **ne conclut pas**. L'**ouverture** et le **clic**, eux, augmentent nettement (+4,27 et +1,00 point) : le nouvel objet attire davantage d'ouvertures et de clics, mais cela n'a pas été démontré pour les achats.
+La lecture se fait ligne par ligne, **en commençant par la métrique principale** : l'**achat** passe de 2,92 % à 3,38 % (+0,47 point), mais l'intervalle de confiance, de −0,16 à +1,09 point, **contient zéro** et la p-valeur est de 0,143 : le test **ne conclut pas**. L'**ouverture** et le **clic**, eux, augmentent nettement (+4,27 et +1,00 point) : le nouvel objet attire davantage d'ouvertures et de clics, mais cela n'a pas été démontré pour les achats. (Une p-valeur affichée 0.0000 n'est pas nulle : elle est inférieure à 0,0001.)
+
+> ⚠️ **Piège.** Dans la vraie vie, méfiez-vous du taux d'**ouverture** : certains logiciels de messagerie chargent les images automatiquement, ce qui compte comme ouverts des messages que personne n'a lus. Le clic et l'achat sont des mesures plus sûres.
 
 > 💡 **Intuition.** « Non significatif » se lit : *je ne peux pas dire si l'objet change les achats*. Ce n'est ni « il ne change rien », ni « il change un peu ». La question utile devient : *l'expérience pouvait-elle voir l'effet qui m'intéresse ?* C'est la question de la **puissance**.
 
@@ -66,7 +68,7 @@ effectif par groupe pour 80 % de puissance : 30387
 
 La **puissance** de ce test est d'environ **24 %** : même si le nouvel objet apporte bien 0,4 point, trois expériences sur quatre ne concluront pas. Pour avoir 80 % de chances de le voir, il aurait fallu environ **30 400 contacts par groupe**, soit plus de cinq fois ce que la liste permettait. Le test n'a donc pas échoué parce que l'effet n'existait pas, mais parce qu'il était **trop petit pour cette taille d'échantillon**.
 
-> ✅ **À retenir.** Avant de lancer un test, calculez la **taille nécessaire** pour l'effet minimal qui compterait pour l'entreprise (2.5). Si la liste est trop petite, ne lancez pas le test : vous n'apprendriez rien. Et si un test non significatif est déjà derrière vous, calculez la puissance **a posteriori sur un effet qui compte** (pas sur l'effet observé), pour dire ce qu'il pouvait voir.
+> ✅ **À retenir.** Avant de lancer un test, calculez la **taille nécessaire** pour l'effet minimal qui compterait pour l'entreprise (2.5). Si la liste est trop petite, ne lancez pas le test tel quel : il aurait peu de chances de conclure. Et si un test non significatif est déjà derrière vous, calculez la puissance **a posteriori sur un effet qui compte** (pas sur l'effet observé), pour dire ce qu'il pouvait voir.
 
 ### 2.2.3 Le montant : une queue lourde
 
@@ -88,9 +90,9 @@ moyenne     93.3   91.4
 mediane     69.3   71.6
 ```
 
-Par contact, la **moyenne** est de 2,72 \$ pour A et 3,09 \$ pour B ; la **médiane** vaut zéro dans les deux groupes (la plupart des contacts ne dépensent rien). Chez les seuls acheteurs (175 et 203), la moyenne est de 93,3 \$ et 91,4 \$ : le panier **n'augmente pas**. Si le montant par contact semble plus élevé avec B, c'est uniquement parce qu'il y a plus d'acheteurs, et cette différence n'est pas démontrée.
+Par contact, la **moyenne** est de 2,72 \$ pour A et 3,09 \$ pour B ; la **médiane** vaut zéro dans les deux groupes (la plupart des contacts ne dépensent rien). Chez les seuls acheteurs (175 et 203), la moyenne est de 93,3 \$ et 91,4 \$ : le panier observé **n'est pas plus élevé** avec B. Si le montant par contact semble plus élevé, c'est uniquement parce qu'il y a plus d'acheteurs, et cette différence n'est pas démontrée. (Prudence : les acheteurs de A et ceux de B n'ont pas été tirés au sort, puisque l'objet peut changer **qui** achète ; seule la comparaison par contact garde la force de l'expérience.)
 
-Trois tests donnent la même conclusion, avec des hypothèses différentes.
+Trois méthodes donnent la même conclusion, avec des hypothèses différentes.
 
 ```python
 a, b = (email.loc[email["groupe"] == g, "montant_7j"].values for g in ("A", "B"))
@@ -116,7 +118,7 @@ print("part des 120 plus gros montants (1 % des contacts) dans le total :", roun
 part des 120 plus gros montants (1 % des contacts) dans le total : 0.595
 ```
 
-L'écart de moyennes (+0,37 \$ par contact) a un intervalle de confiance de −0,39 à +1,10 \$ et des p-valeurs de 0,32 (Welch) et 0,14 (Mann-Whitney) : on ne peut rien conclure sur le montant. Le montant par contact est une variable à **queue lourde** : en cumulant les deux groupes, **les 120 contacts qui dépensent le plus (1 % de l'échantillon) font 60 % des dollars**. Quelques très gros paniers peuvent faire basculer une moyenne ; c'est pourquoi on teste d'abord la **proportion d'acheteurs**, plus stable, et l'on traite le montant avec prudence (bootstrap, médiane des acheteurs, ou plafonnement des valeurs extrêmes).
+L'écart de moyennes (+0,37 \$ par contact) a un intervalle de confiance de −0,39 à +1,09 \$ et des p-valeurs de 0,32 (Welch) et 0,14 (Mann-Whitney) : on ne peut rien conclure sur le montant. (Avec 97 % de zéros, le test de Mann-Whitney compare surtout les parts d'acheteurs : sa p-valeur est presque celle du test de proportions, 0,143.) Le montant par contact est une variable à **queue lourde** : en cumulant les deux groupes, **les 120 contacts qui dépensent le plus (1 % de l'échantillon) font 60 % des dollars**. Quelques très gros paniers peuvent faire basculer une moyenne ; c'est pourquoi on teste d'abord la **proportion d'acheteurs**, plus stable, et l'on traite le montant avec prudence (bootstrap, médiane des acheteurs, ou plafonnement des valeurs extrêmes).
 
 ### 2.2.4 Le test de la page de paiement : vérifier la répartition d'abord
 
@@ -134,9 +136,9 @@ print("khi-deux d'une répartition 50/50 :", round(khi.statistic, 1), "| p =", f
 khi-deux d'une répartition 50/50 : 56.3 | p = 6.4e-14
 ```
 
-On a 20 048 sessions pour A et 18 574 pour B : **48,1 % de B** au lieu de 50 %. L'écart de 1 474 sessions n'a rien de fortuit : le test du khi-deux donne $\chi^2=56$ et une p-valeur de $6\times10^{-14}$. C'est un **défaut de répartition** (en anglais *sample ratio mismatch*, SRM) : le tirage au sort **n'a pas été respecté** quelque part dans la chaîne.
+On a 20 048 sessions pour A et 18 574 pour B : **48,1 % de B** au lieu de 50 %. L'écart de 1 474 sessions n'a rien de fortuit : le test du khi-deux donne $\chi^2=56$ et une p-valeur de $6\times10^{-14}$. C'est un **défaut de répartition** (en anglais *sample ratio mismatch*, SRM) : quelque part dans la chaîne, du tirage au sort à l'enregistrement, des sessions de B ont été perdues, et les groupes analysés ne sont plus ceux que le tirage avait formés.
 
-> ⚠️ **Piège.** Un défaut de répartition invalide le test, quelle que soit la conversion observée : le mécanisme qui a fait « disparaître » des sessions de B (ici, nous le saurons à la fin, un filtre) peut aussi bien avoir retiré des sessions qui convertissent mal ou bien. **Ne lisez pas le résultat avant d'avoir élucidé le défaut.** En pratique, on vérifie la répartition globale **et** par appareil, par jour, par source de trafic, pour localiser où les sessions manquent.
+> ⚠️ **Piège.** Un défaut de répartition rend le résultat suspect, quelle que soit la conversion observée : le mécanisme qui a fait « disparaître » des sessions de B (ici, nous le saurons à la fin, un filtre) peut aussi bien avoir retiré des sessions qui convertissent mal ou bien. **Ne lisez pas le résultat avant d'avoir élucidé le défaut.** En pratique, on vérifie la répartition globale **et** par appareil, par jour, par source de trafic, pour localiser où les sessions manquent.
 
 On localise donc le défaut. La répartition par appareil des sessions diffère entre les groupes :
 
@@ -161,7 +163,7 @@ tablette    0.058  0.064
 khi-deux d'indépendance appareil × groupe : 101.3 | p = 1.0e-22
 ```
 
-Il manque des sessions **sur ordinateur** dans le groupe B (5 768 contre 7 195 dans A, alors que sur mobile les groupes sont presque égaux). Les ordinateurs pèsent 31,1 % des sessions de B contre 35,9 % de celles de A ; la composition des groupes n'est donc plus la même. **La vérité programmée** : un filtre de robots n'a été appliqué qu'au groupe B et a retiré environ 20 % de ses sessions sur ordinateur. Un tel filtre ne devrait pas changer le taux de conversion des sessions restantes, mais le groupe B contient désormais **plus de mobiles**, qui convertissent un peu mieux : la comparaison globale est faussée par la **composition**.
+Il manque des sessions **sur ordinateur** dans le groupe B (5 768 contre 7 195 dans A, alors que sur mobile les groupes sont presque égaux). Les ordinateurs pèsent 31,1 % des sessions de B contre 35,9 % de celles de A ; la composition des groupes n'est donc plus la même. **La vérité programmée** : un filtre de robots n'a été appliqué qu'au groupe B et a retiré environ 20 % de ses sessions sur ordinateur. Dans cette simulation, les sessions retirées l'ont été au hasard : le taux de conversion des ordinateurs restants n'en est pas modifié. (Un vrai filtre retirerait surtout des robots, qui n'achètent jamais, et gonflerait donc la conversion de B.) Mais le groupe B contient désormais **une plus grande part de mobiles**, qui convertissent ici un peu mieux que les ordinateurs : la comparaison globale est faussée par la **composition**.
 
 ### 2.2.5 Effet global, effet par appareil, comparaisons multiples
 
@@ -197,7 +199,7 @@ ordinateur     12963       -0.509  -1.092    0.073    0.090             0.179
   tablette      2346       -0.908  -2.512    0.696    0.267             0.267
 ```
 
-Sur **mobile**, l'écart est de +0,57 point, avec un intervalle de 0,07 à 1,07 point et une p-valeur brute de **0,025** : « significatif ». Mais on a fait **trois tests** (trois appareils), et sur trois tests, la probabilité d'en trouver au moins un à moins de 5 % par pur hasard est d'environ 14 %. La **correction de Holm** (qui garantit un risque global de 5 % sur l'ensemble des tests) ajuste les p-valeurs : celle du mobile devient **0,075**, au-dessus du seuil. Le résultat par appareil n'est donc plus significatif.
+Sur **mobile**, l'écart est de +0,57 point, avec un intervalle de 0,07 à 1,07 point et une p-valeur brute de **0,025** : « significatif ». Mais on a fait **trois tests** (trois appareils), et sur trois tests, la probabilité d'en trouver au moins un à moins de 5 % par pur hasard est d'environ 14 %. La **correction de Holm** (qui limite à 5 % le risque global de faux positif sur l'ensemble des tests) ajuste les p-valeurs : celle du mobile devient **0,075**, au-dessus du seuil. Le résultat par appareil n'est donc plus significatif.
 
 ```python hide-code
 rep_a = site.loc[site["groupe"] == "A", "appareil"].value_counts(normalize=True)
@@ -208,11 +210,14 @@ pv6 = []
 for (dv, nv), x in site.groupby(["appareil", "nouveau_visiteur"]):
     t6 = x.groupby("groupe")["commande"].agg(["sum", "size"])
     pv6.append(O.deux_proportions(t6.loc["A", "sum"], t6.loc["A", "size"], t6.loc["B", "sum"], t6.loc["B", "size"])["p"])
+rng = np.random.default_rng(1)
+print("puissance sur mobile pour +0,75 point : seuil 5 % :", round(O.puissance_simulee(rng, 0.0347, 0.0422, 11656, 20000), 2), "| seuil 5 % / 3 :", round(O.puissance_simulee(rng, 0.0347, 0.0422, 11656, 20000, 0.05 / 3), 2))
 print("six sous-groupes : p brutes de", round(min(pv6), 3), "à", round(max(pv6), 3), "| p ajustées (Holm) de", round(O.holm(pv6).min(), 2), "à", round(O.holm(pv6).max(), 2))
 ```
 <!--sortie-->
 ```text
 conversion de B repondérée sur la répartition d'appareils de A : 3.63 % | écart avec A : 0.1 point
+puissance sur mobile pour +0,75 point : seuil 5 % : 0.85 | seuil 5 % / 3 : 0.73
 six sous-groupes : p brutes de 0.069 à 0.977 | p ajustées (Holm) de 0.41 à 0.98
 ```
 
@@ -224,14 +229,14 @@ ax.errorbar(res["écart (pts)"], y, xerr=[res["écart (pts)"] - res["IC bas"], r
 ax.axvline(0, color=MUET, lw=1); ax.set_yticks(y); ax.set_yticklabels(etiq, fontsize=8)
 for yi, (_, r) in zip(y, res.iterrows()):
     ax.text(r["IC haut"] + 0.1, yi, f"p = {r['p brute']:.3f}  (Holm : {r['p ajustée (Holm)']:.3f})".replace(".", ","), va="center", fontsize=8)
-ax.set_xlim(-3, 4.2); ax.set_xlabel("Écart de conversion B − A (points), avec intervalle de confiance à 95 %")
+ax.grid(axis="y", visible=False); ax.set_ylim(-0.4, 2.4); ax.set_xlim(-3, 4.2); ax.set_xlabel("Écart de conversion B − A (points), avec intervalle de confiance à 95 %")
 ax.set_title("Effet de la nouvelle page de paiement, par appareil", loc="left")
 fig.savefig("figures/ch02-appareils.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
 ![Écart de conversion entre la nouvelle et l'ancienne page de paiement pour chaque appareil, avec intervalle de confiance à 95 % et p-valeurs brute et ajustée par la méthode de Holm.](figures/ch02-appareils.png)
 
-La **vérité programmée** : la nouvelle page apporte réellement **+0,75 point sur mobile** et **rien sur ordinateur ni sur tablette**. L'analyse par appareil a donc **bien deviné** la nature de l'effet (un effet sur mobile : +0,57 point, dans l'intervalle de la vérité), mais le test **ne peut pas le démontrer**, ni après correction, ni a fortiori sans elle : environ 23 000 sessions mobiles ne suffisent pas pour un effet de 0,75 point sur une conversion de 3,6 %. Remarquez aussi que les **intervalles** sont plus instructifs que les p-valeurs : celui du mobile exclut à peine zéro, celui de l'ordinateur et de la tablette sont larges.
+La **vérité programmée** : la nouvelle page apporte réellement **+0,75 point sur mobile** et **rien sur ordinateur ni sur tablette**. L'analyse par appareil a donc **bien deviné** la nature de l'effet (sur mobile, +0,57 point, avec un intervalle qui contient la vraie valeur), mais elle **ne l'a pas démontré** : le résultat passe le seuil avant correction, pas après. Le nombre de sessions n'est pas seul en cause : avec environ 23 000 sessions mobiles, un effet de 0,75 point serait détecté dans environ 85 % des expériences si le mobile avait été la seule comparaison annoncée, et dans environ 73 % avec un seuil divisé par trois. Ici, le hasard a donné un écart un peu plus petit que l'effet réel. Annoncer le mobile **à l'avance** aurait donc changé la conclusion. Remarquez aussi que les **intervalles** sont plus instructifs que les p-valeurs : celui du mobile exclut à peine zéro, celui de l'ordinateur le contient, et celui de la tablette, trois fois plus large, n'apprend presque rien.
 
 Deux enseignements, qui valent bien au-delà de ce test.
 
@@ -242,7 +247,7 @@ Deux enseignements, qui valent bien au-delà de ce test.
 
 ### 2.2.6 Regarder en continu : le piège de l'arrêt prématuré
 
-Le tableau de bord du test est ouvert chaque matin, et chaque matin la p-valeur est un peu différente. La tentation : s'arrêter dès qu'elle passe sous 0,05. C'est une grave erreur, que l'on peut chiffrer par simulation. Imaginons un test **A/A** : les deux groupes reçoivent **exactement la même version** ; il n'y a donc aucun effet, et chaque conclusion « significative » est un faux positif. On le suit pendant 21 jours, 900 sessions par jour, et l'on calcule la p-valeur **chaque jour** sur les données cumulées.
+Le tableau de bord du test est ouvert chaque matin, et chaque matin la p-valeur est un peu différente. La tentation : s'arrêter dès qu'elle passe sous 0,05. C'est une grave erreur, que l'on peut chiffrer par simulation. Imaginons un test **A/A** : les deux groupes reçoivent **exactement la même version** ; il n'y a donc aucun effet, et chaque conclusion « significative » est un faux positif. On le suit pendant 21 jours, avec 900 sessions par jour dans chaque groupe, et l'on calcule la p-valeur **chaque jour** sur les données cumulées.
 
 ```python
 rng = np.random.default_rng(7)
@@ -258,22 +263,22 @@ conclusion à l'un des trois contrôles hebdomadaires (j7, j14, j21) : 0.117
 « significatif » à au moins un des 21 jours : 0.268
 ```
 
-Si l'on ne regarde qu'**une fois**, au 21ᵉ jour, on a bien environ 5 % de faux positifs. Mais en regardant **chaque jour** et en s'arrêtant à la première p-valeur sous 0,05, on se trompe dans plus d'**un test sur quatre** (27 % dans cette simulation) : plus de cinq fois ce qu'annonce le seuil. Même un contrôle hebdomadaire (trois regards) double le risque. La figure montre trente tests A/A : beaucoup d'entre eux franchissent le seuil un jour donné, puis le quittent.
+Si l'on ne regarde qu'**une fois**, au 21ᵉ jour, on a bien environ 5 % de faux positifs. Mais en regardant **chaque jour** et en s'arrêtant à la première p-valeur sous 0,05, on se trompe dans plus d'**un test sur quatre** (27 % dans cette simulation) : plus de cinq fois ce qu'annonce le seuil. Même un contrôle hebdomadaire (trois regards) double le risque. La figure montre trente tests A/A : huit d'entre eux passent sous le seuil au moins un jour, alors que deux seulement y sont au 21ᵉ jour.
 
 ```python hide
 fig, ax = plt.subplots(figsize=(6.4, 3.3))
 for k in range(30):
     ax.plot(np.arange(1, 22), P[k], color=BLEU, alpha=0.35, lw=1)
-ax.axhline(0.05, color=ROUGE, lw=1.5, ls="--"); ax.set_yscale("log"); ax.set_ylim(0.002, 1.1)
-ax.text(1.2, 0.058, "seuil de 5 %", color=ROUGE, fontsize=8)
+ax.axhline(0.05, color=ROUGE, lw=1.5, ls="--"); ax.set_yscale("log"); ax.set_ylim(0.002, 1.1); ax.set_xticks([1, 7, 14, 21])
+ax.text(12.1, 0.041, "seuil de 5 %", color=ROUGE, fontsize=8, va="top", bbox=dict(facecolor="white", edgecolor="none", pad=1, alpha=0.8))
 ax.set_xlabel("Jour du test"); ax.set_ylabel("p-valeur calculée ce jour-là (échelle log)")
 ax.set_title("30 tests A/A suivis jour après jour : aucun effet, et pourtant des « victoires »", loc="left")
 fig.savefig("figures/ch02-regarder-en-continu.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
-![Trente tests A/A (sans aucun effet) suivis pendant 21 jours : p-valeur de chaque jour en échelle logarithmique ; plusieurs courbes passent sous le seuil de 5 % avant de remonter.](figures/ch02-regarder-en-continu.png)
+![Trente tests A/A (sans aucun effet) suivis pendant 21 jours : p-valeur de chaque jour en échelle logarithmique ; huit courbes passent sous le seuil de 5 % au moins un jour, et la plupart remontent ensuite.](figures/ch02-regarder-en-continu.png)
 
-Trois remèdes, du plus simple au plus sophistiqué : **fixer la durée et la taille à l'avance et ne conclure qu'à la fin** (la règle d'or) ; si l'on veut pouvoir s'arrêter plus tôt, utiliser une méthode **séquentielle** conçue pour cela (les tests à « seuils dépensés » ajustent le seuil à chaque regard) ; ou simplement **regarder** le tableau de bord sans décider, en réservant la décision à la date prévue.
+Trois remèdes, du plus simple au plus sophistiqué : **fixer la durée et la taille à l'avance et ne conclure qu'à la fin** (la règle d'or) ; simplement **regarder** le tableau de bord sans décider, en réservant la décision à la date prévue ; ou, si l'on veut pouvoir s'arrêter plus tôt, utiliser une méthode **séquentielle** conçue pour cela (les tests à « seuils dépensés » ajustent le seuil à chaque regard).
 
 ```python hide-code
 jour = pd.to_datetime(site["date"])
@@ -324,18 +329,18 @@ Même si la taille est atteinte en deux jours, on laisse tourner **au moins un c
 
 | Résultat | Décision | Exemple |
 |---|---|---|
-| L'intervalle exclut zéro **et** l'effet minimal qui compte | **Déployer** | Ouverture de l'e-mail : +4,3 points (IC 2,7 à 5,8) |
-| L'intervalle contient zéro **et** de valeurs qui comptent | **Attendre ou refaire plus grand** | Achat par e-mail : IC −0,16 à +1,09 point, puissance de 24 % |
-| L'intervalle contient zéro **et** seulement des valeurs sans intérêt | **Abandonner** (l'effet, s'il existe, est trop petit pour compter) | — |
+| L'intervalle exclut zéro **et** l'effet atteint le minimum qui compte | **Déployer** | Si l'ouverture avait été la métrique principale : +4,3 points (IC 2,7 à 5,8) |
+| L'intervalle contient zéro **et** des valeurs qui comptent | **Attendre ou refaire plus grand** | Achat par e-mail : IC −0,16 à +1,09 point, puissance de 24 % |
+| L'intervalle ne contient que des valeurs trop petites pour compter, ou négatives | **Abandonner** (l'effet, s'il existe, est trop petit pour compter, ou va dans le mauvais sens) | — |
 
 Un rapport de test tient en une page.
 
 > **Rapport de test A/B : objet d'e-mail (6 000 contacts par groupe, 7 jours).**
 > 1. **Objectif et hypothèse** : un objet plus court augmente les achats à 7 jours.
 > 2. **Conception** : tirage au sort par contact, métrique principale = achat à 7 jours ; 6 000 contacts par groupe, alors qu'il en aurait fallu environ 30 400 pour un effet de 0,4 point.
-> 3. **Contrôles** : répartition 50/50 respectée (6 000 contre 6 000).
+> 3. **Contrôles** : répartition 50/50 respectée (6 000 contre 6 000) ; les garde-fous (désabonnements, retours) ne figurent pas dans ce fichier : à mesurer la prochaine fois.
 > 4. **Résultats** : achat +0,47 point (IC −0,16 à +1,09), p = 0,14 ; ouverture +4,27 points ; clic +1,00 point.
 > 5. **Interprétation** : le test **ne permet pas de conclure** sur les achats ; sa puissance pour un effet de 0,4 point est d'environ 24 %.
-> 6. **Décision proposée** : adopter l'objet pour l'ouverture et poursuivre le test sur une liste plus grande avant de conclure sur les achats.
+> 6. **Décision proposée** : l'objet B peut être utilisé à titre provisoire (il ne coûte rien, et l'intervalle écarte une baisse de plus de 0,16 point), sans annoncer de gain d'achats ; pour conclure, lancer un **nouveau** test, de taille fixée à l'avance (environ 30 400 contacts par groupe), plutôt que de prolonger celui-ci.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.2 à 2.4, exercices 2.5 à 2.8.

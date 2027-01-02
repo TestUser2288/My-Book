@@ -29,11 +29,17 @@ Frais bancaires  0.018     -0.246  1.000   0.018    0.018
 Autres charges   0.003   1771.860  0.118   0.000    0.006
 ```
 
-Chaque ligne se lit ainsi : les **achats** suivent le chiffre d'affaires à 0,610 \$ par dollar (intervalle de confiance de 0,587 à 0,633) avec un $R^2$ de 0,99 : ce sont des coûts **purement variables**. Les **frais bancaires** valent 0,018 \$ par dollar, sans aucun bruit ($R^2=1{,}00$) : une commission proportionnelle. La **livraison** est variable (0,033 \$, $R^2=0{,}93$). Le **personnel** a une part fixe de 7 179 \$ par mois et une part variable de 0,046 \$ par dollar (de 0,042 à 0,051), ce qui s'interprète comme des primes ou des heures supplémentaires. Les **loyers**, les **autres charges** et les **amortissements** ont une pente nulle ou négligeable : ils sont **fixes**.
+Chaque ligne se lit ainsi : les **achats** suivent le chiffre d'affaires à 0,610 \$ par dollar (intervalle de confiance de 0,587 à 0,633) avec un $R^2$ de 0,99 : ce sont des coûts **presque purement variables**. Les **frais bancaires** valent 0,018 \$ par dollar, sans aucun bruit ($R^2=1{,}00$) : une commission proportionnelle. La **livraison** est variable (0,033 \$, $R^2=0{,}93$). Le **personnel** a une part fixe de 7 179 \$ par mois et une part variable de 0,046 \$ par dollar (de 0,042 à 0,051), ce qui s'interprète comme des primes ou des heures supplémentaires. Les **loyers**, les **autres charges** et les **amortissements** ont une pente nulle ou négligeable : ils sont **fixes**.
+
+```python hide
+X25 = sm.add_constant(pd.DataFrame({"ca": cr["ca_ht"], "en_2025": (cr["annee"] == 2025).astype(float)}))
+p25 = {c: sm.OLS(cr[c], X25).fit().params for c in ("frais_personnel", "loyers_charges")}
+assert round(p25["frais_personnel"]["ca"], 3) == 0.044 and abs(p25["loyers_charges"]["ca"]) < 1e-6
+```
 
 Le **marketing** demande de la prudence : sa pente est de 0,043 \$ par dollar, mais le $R^2$ n'est que de 0,60. Ce n'est pas un lien mécanique entre les ventes et la publicité : la dépense est **décidée selon le calendrier** (plus forte en novembre, décembre et au printemps), précisément quand les ventes sont fortes. Le traiter comme variable reviendrait à croire que les ventes **provoquent** la dépense ; nous le traiterons donc comme un coût **fixe** à l'échelle de l'année (une décision budgétaire), tout en gardant en tête que c'est un choix de modèle.
 
-> ⚠️ **Piège : une pente n'est pas une loi.** La régression décrit **ce qui s'est passé** sur 36 mois, avec les arrondis et les saisons. Elle suppose que la relation est linéaire et stable ; un nouveau loyer, une renégociation de commissions la rendraient fausse. Et, comme toute estimation, elle a un intervalle de confiance : celui du personnel va de 0,042 à 0,051, soit un facteur 1,2 entre les bornes.
+> ⚠️ **Piège : une pente n'est pas une loi.** La régression décrit **ce qui s'est passé** sur 36 mois, avec les arrondis et les saisons. Elle suppose que la relation est linéaire et stable ; un nouveau loyer, une renégociation de commissions la rendraient fausse. Et, comme toute estimation, elle a un intervalle de confiance : celui du personnel va de 0,042 à 0,051, soit un facteur 1,2 entre les bornes. Enfin, tout ce qui change **en même temps** que les ventes s'y mélange : le personnel et les loyers ont augmenté en janvier 2025, l'année où les ventes ont progressé. Si l'on isole ce palier (une variable qui vaut 1 en 2025), la pente du personnel descend à 0,044 et celle des loyers à zéro.
 
 ### 9.3.2 La marge sur coûts variables et le point mort
 
@@ -70,7 +76,7 @@ Le seuil de rentabilité de 2025 est de **963 968 \$** de chiffre d'affaires, co
 O.fig_point_mort(x["ca_ht"], cv, cf, pm, "figures/ch09-point-mort-2025.png")
 ```
 
-![Droites des produits (bleu) et des coûts totaux (rouge) selon le chiffre d'affaires annuel de 2025 : elles se croisent au point mort, à 964 k\$ ; la boutique a réalisé 1 104 k\$, au-dessus du seuil. Les coûts fixes (pointillés) sont de 275 k\$ à chiffre d'affaires nul.](figures/ch09-point-mort-2025.png)
+![Droites des produits (bleu) et des coûts totaux (rouge) selon le chiffre d'affaires annuel de 2025 : elles se croisent au point mort, à 964 k\$ ; la boutique a réalisé 1 104 k\$, au-dessus du seuil. Les coûts fixes (pointillés), 275 k\$, sont les mêmes quel que soit le chiffre d'affaires.](figures/ch09-point-mort-2025.png)
 
 > 💡 **Intuition.** Sous le point mort, chaque dollar de chiffre d'affaires **réduit la perte** de 28,5 centimes ; au-dessus, chaque dollar **augmente le bénéfice** de 28,5 centimes. La droite des coûts totaux est moins pentue que celle des produits, parce que les coûts variables ne prennent que 71,5 % de chaque dollar : la différence est la marge qui construit le résultat.
 
@@ -78,9 +84,9 @@ O.fig_point_mort(x["ca_ht"], cv, cf, pm, "figures/ch09-point-mort-2025.png")
 
 Deux indicateurs complètent le point mort.
 
-La **marge de sécurité** est la part du chiffre d'affaires qui pourrait disparaître avant d'atteindre le seuil : $(\text{CA}-\text{CA}^{*})/\text{CA}$. En 2025, elle est de **12,7 %** : si le chiffre d'affaires baisse de plus de 12,7 %, l'entreprise perd de l'argent.
+La **marge de sécurité** est la part du chiffre d'affaires qui pourrait disparaître avant d'atteindre le seuil : $(\text{CA}-\text{CA}^{*})/\text{CA}$. En 2025, elle est de **12,7 %** : si le chiffre d'affaires baisse de plus de 12,7 % parce que l'on vend **moins d'articles**, l'entreprise perd de l'argent (à prix de vente plus bas, le seuil arriverait bien plus tôt, car les achats ne diminuent pas).
 
-Le **levier opérationnel** (ou degré de levier) est le rapport de la MCV au résultat : il dit **de combien de pour cent bouge le résultat quand le chiffre d'affaires bouge de 1 %**. En 2025, il vaut 7,9 : +1 % de chiffre d'affaires donne environ +7,9 % de résultat (et −1 % donne −7,9 %). Plus les coûts fixes sont lourds, plus l'effet est grand, dans les deux sens.
+Le **levier opérationnel** (ou degré de levier) est le rapport de la MCV au résultat : il dit **de combien de pour cent bouge le résultat quand le chiffre d'affaires bouge de 1 %**. En 2025, il vaut 7,9 : +1 % de chiffre d'affaires donne environ +7,9 % de résultat (et −1 % donne −7,9 %). Plus les coûts fixes sont lourds et plus on est proche du seuil, plus l'effet est grand, dans les deux sens.
 
 ```python
 comp = {}
@@ -100,7 +106,7 @@ print(pd.DataFrame(comp).T[["ca", "cf", "seuil", "marge_securite", "levier"]].ro
 2025  1103969.0  274583.882  963967.803           0.127   7.885
 ```
 
-Les trois années se comparent : le seuil passe de 887 601 \$ à 963 968 \$ (+8,6 %), les coûts fixes de 244 649 \$ à 274 584 \$ (+12,2 %), mais le chiffre d'affaires a progressé plus vite, de sorte que la marge de sécurité **double** (de 6,5 % à 12,7 %) et que le levier opérationnel **est divisé par deux** (de 15,4 à 7,9). C'est la seconde réponse à la gérante, qui dit plus que le simple taux de marge : **l'entreprise s'est éloignée du précipice**. En 2023 et 2024, une baisse de 6,5 % des ventes aurait suffi à effacer le résultat ; en 2025, il en faudrait près du double. Ce qui ressemble à un faible profit est en réalité un profit **moins fragile**.
+Les trois années se comparent : le seuil passe de 887 601 \$ à 963 968 \$ (+8,6 %), les coûts fixes de 244 649 \$ à 274 584 \$ (+12,2 %), mais le chiffre d'affaires a progressé plus vite, de sorte que la marge de sécurité **double presque** (de 6,5 % à 12,7 %) et que le levier opérationnel **est divisé par deux** (de 15,4 à 7,9). C'est la seconde réponse à la gérante, qui dit plus que le simple taux de marge : **l'entreprise s'est éloignée du précipice**. En 2023 et 2024, une baisse de 6,5 % des ventes aurait suffi à effacer le résultat ; en 2025, il en faudrait près du double. Ce qui ressemble à un faible profit est en réalité un profit **moins fragile**.
 
 > 🧭 **En pratique.** Le levier opérationnel est un **grossissement** : il amplifie les bonnes années et les mauvaises. Une activité saisonnière avec des coûts fixes lourds (loyers, salaires) est très sensible : un mois de décembre raté pèse sur toute l'année, car décembre rapporte à lui seul près de la moitié du résultat.
 
@@ -136,7 +142,7 @@ O.fig_canaux(g, "figures/ch09-canaux.png")
 
 La **Boutique** rapporte 169 207 \$ de contribution et 62 194 \$ de résultat avec la clé « chiffre d'affaires » (62 975 \$ avec la clé « commandes »). Les canaux **Réseaux** et **Site** ont chacun une contribution positive (15 683 \$ et 109 595 \$) mais un **résultat négatif** une fois leur part des coûts communs imputée (−12 183 \$ et −8 242 \$ avec la clé « chiffre d'affaires »). Le choix de la clé change les chiffres de quelques centaines de dollars (ici, 9 052 \$ de perte pour le Site avec la clé « commandes »), mais **pas la conclusion**, parce que les deux clés répartissent les coûts communs presque de la même façon : le panier moyen est voisin d'un canal à l'autre (environ 85 \$ hors taxes).
 
-La question « faut-il arrêter le canal Réseaux ? » montre le danger de lire le résultat par canal : arrêter Réseaux **supprimerait sa contribution de 15 683 \$** ; les coûts communs qu'on lui impute (27 866 \$) ne disparaîtraient pas pour autant (le loyer reste le même). Le résultat de l'entreprise **baisserait** de 15 683 \$, et non pas augmenterait de 12 183 \$. À l'inverse, si une réorganisation permet de supprimer une partie réelle des coûts communs, le calcul change. La règle pratique : **pour décider de garder ou d'arrêter un canal, on regarde la contribution (et ce qu'on peut réellement économiser), pas le résultat après répartition.**
+La question « faut-il arrêter le canal Réseaux ? » montre le danger de lire le résultat par canal : arrêter Réseaux **supprimerait sa contribution de 15 683 \$** ; les coûts communs qu'on lui impute (27 866 \$) ne disparaîtraient pas pour autant (le loyer reste le même). Le résultat de l'entreprise **baisserait** de 15 683 \$ (moins si une partie de ces clients achetait ensuite par un autre canal), et non pas augmenterait de 12 183 \$. À l'inverse, si une réorganisation permet de supprimer une partie réelle des coûts communs, le calcul change. La règle pratique : **pour décider de garder ou d'arrêter un canal, on regarde la contribution (et ce qu'on peut réellement économiser), pas le résultat après répartition.**
 
 La somme des résultats par canal (41 769 \$) diffère du résultat d'exploitation de l'entreprise (39 879 \$) de 1 890 \$ : c'est la **variation de stock** de −1 888 \$, qui n'est affectée à aucun canal, plus 2 \$ d'arrondis.
 

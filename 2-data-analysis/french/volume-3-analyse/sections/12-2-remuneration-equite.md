@@ -39,11 +39,11 @@ NUM n_postes 5
 NUM n_resp_25 3
 ```
 
-En 2025, 48 collaborateurs sont présents. Le salaire médian d'un vendeur est de 2 256 \$ brut par mois. Parmi les 5 postes présents, **1 compte moins de cinq personnes** (« Responsable » : 3 personnes) : ses salaires sont masqués (`NaN`). Ce n'est pas de la pudeur, c'est la protection des personnes concernées, et c'est l'application directe des principes de la section 5.4.2 du volume II.
+En 2025, 48 collaborateurs sont présents. Le salaire médian d'un vendeur est de 2 256 \$ brut par mois. Parmi les 5 postes présents, **1 compte moins de cinq personnes** (« Responsable » : 3 personnes) : ses salaires sont masqués (`NaN`). Ce n'est pas de la pudeur, c'est la protection des personnes concernées, et c'est l'application directe des principes de la section 5.4.2 du volume II. Attention aussi au minimum et au maximum : même dans un groupe de sept, chacun est le salaire **d'une personne**. Nous les montrons parce que les données sont fictives ; dans un rapport destiné à circuler, gardez la médiane ou, dans des groupes assez grands, les quartiles.
 
 ### 12.2.2 Ce qui explique un salaire : le poste et l'ancienneté
 
-Deux facteurs expliquent l'essentiel des écarts de salaire dans une petite entreprise : le **poste** (un responsable est mieux payé qu'un caissier) et l'**ancienneté** (les augmentations s'accumulent). Une régression du **logarithme** du salaire sur ces deux variables (chapitre 3) donne des coefficients lisibles en **pourcentages** : un coefficient de 0,01 signifie environ +1 %.
+Deux facteurs expliquent l'essentiel des écarts de salaire dans une petite entreprise : le **poste** (un responsable est mieux payé qu'un caissier) et l'**ancienneté** (les augmentations s'accumulent). Une régression du **logarithme** du salaire sur ces deux variables et l'année (chapitre 3) donne des coefficients lisibles en **pourcentages** : un coefficient de 0,01 signifie environ +1 %.
 
 ```python
 m0 = smf.ols("np.log(salaire_brut_mensuel) ~ C(poste) + anciennete + C(annee)", data=ea).fit()
@@ -65,7 +65,7 @@ NUM r2_m0 0.93
 NUM inflation_pct 9.2
 ```
 
-Chaque année d'ancienneté ajoute environ **1,13 %** au salaire, à poste et année égaux ; le poste, l'ancienneté et l'année expliquent 0,93 de la variance du log-salaire (un coefficient de détermination de 0,93 : le reste est du « bruit » individuel). Le coefficient de l'année 2025 par rapport à 2021 correspond à une hausse générale d'environ 9,2 % sur quatre ans.
+Chaque année d'ancienneté va avec un salaire plus élevé d'environ **1,13 %**, à poste et année égaux ; le poste, l'ancienneté et l'année expliquent 0,93 de la variance du log-salaire (un coefficient de détermination de 0,93 : le reste est du « bruit » individuel). Le coefficient de l'année 2025 par rapport à 2021 correspond à une hausse générale d'environ 9,2 % sur quatre ans.
 
 ### 12.2.3 L'écart brut entre femmes et hommes
 
@@ -106,11 +106,11 @@ NUM n_cases 12
 
 En 2025, les 25 femmes gagnent en moyenne 2 300 \$ brut par mois, les 23 hommes 2 368 \$ : un **écart brut de 2,9 %** en défaveur des femmes (sur l'ensemble des cinq ans : 3,9 %). Mais la comparaison est-elle équitable ? Une partie de l'écart pourrait venir d'une **autre répartition entre postes** : si les femmes occupaient davantage de postes moins payés, l'écart brut mesurerait cela, pas une différence « à poste égal ».
 
-Le tableau des effectifs par poste et par genre montre d'ailleurs la difficulté : sur 12 cases (poste × genre), **5 comptent moins de cinq personnes**. Une comparaison poste par poste est donc impossible ; il faut un modèle qui **ajuste** globalement.
+Le tableau des effectifs par poste et par genre montre d'ailleurs la difficulté : sur 12 cases (poste × genre), **5 comptent moins de cinq personnes**. Une comparaison poste par poste n'est donc pas praticable ; il faut un modèle qui **ajuste** globalement.
 
 ### 12.2.4 L'écart ajusté : « toutes choses égales par ailleurs »
 
-L'**écart ajusté** compare des personnes **comparables** : même poste, même ancienneté, même année. On l'estime par la régression du log-salaire avec une variable de genre en plus des variables précédentes. Les lignes d'un même collaborateur étant corrélées d'une année à l'autre, on calcule les erreurs types **en groupant par collaborateur** (erreurs robustes par grappes) : sans cela, l'intervalle serait trop étroit.
+L'**écart ajusté** compare des personnes **comparables** : même poste, même ancienneté, même année. On l'estime par la régression du log-salaire avec une variable de genre en plus des variables précédentes. Les lignes d'un même collaborateur étant en général corrélées d'une année à l'autre, on calcule les erreurs types **en groupant par collaborateur** (erreurs robustes par grappes) : sans cela, l'intervalle serait le plus souvent trop étroit.
 
 ```python
 m1 = smf.ols("np.log(salaire_brut_mensuel) ~ C(genre, Treatment('H')) + C(poste) + anciennete + C(annee)", data=ea).fit(
@@ -140,13 +140,15 @@ NUM adj_dollars 89
 
 À poste, ancienneté et année égaux, les femmes gagnent en moyenne **3,8 %** de moins que les hommes, avec un intervalle à 95 % de 3,0 à 4,5 %. L'écart ajusté est **du même ordre que l'écart brut** de l'ensemble de la période (3,9 %) : la répartition entre postes n'explique donc pas la différence. En dollars, il représente environ 89 \$ brut par mois pour un salaire masculin moyen.
 
-> ⚠️ **Ce que ce chiffre dit, et ne dit pas.** Il dit qu'**une différence de salaire demeure** entre femmes et hommes une fois pris en compte le poste, l'ancienneté et l'année. Il ne dit pas **pourquoi** : ni qu'elle résulte d'une discrimination (cela exige un autre type d'enquête), ni qu'elle n'en résulte pas. D'autres facteurs peuvent la produire sans figurer dans nos données : le temps partiel, l'évaluation, la négociation à l'embauche, les responsabilités réelles d'un même intitulé de poste, le parcours antérieur. Le terme « inexpliqué » désigne ce que **nos variables** n'expliquent pas, pas ce que **le monde** n'explique pas.
+> ⚠️ **Ce que ce chiffre dit, et ne dit pas.** Il dit qu'**une différence de salaire demeure** entre femmes et hommes une fois pris en compte le poste, l'ancienneté et l'année. Il ne dit pas **pourquoi** : ni qu'elle résulte d'une discrimination (cela exige un autre type d'enquête), ni qu'elle n'en résulte pas. D'autres facteurs, absents de nos données, peuvent la produire : le temps partiel, la négociation à l'embauche, les responsabilités réelles d'un même intitulé de poste, le parcours antérieur. L'évaluation annuelle figure dans le fichier, mais nous ne l'avons pas incluse : une évaluation peut elle-même être biaisée. En sens inverse, ajuster sur le poste **masque** un éventuel accès inégal aux postes les mieux payés. Le terme « inexpliqué » désigne ce que **nos variables** n'expliquent pas, pas ce que **le monde** n'explique pas.
+
+> 🧪 **Remarque : la vérité programmée.** Dans ces données simulées, le salaire des femmes a été programmé 3 % plus bas à poste, ancienneté et année égaux. L'analyse trouve 3,8 %, avec un intervalle dont le bas (3,0 %) atteint tout juste cette valeur : le signe et l'ordre de grandeur sont justes, pas la décimale. Ici, nous savons d'où vient l'écart parce que nous l'avons écrit ; avec de vraies données, le même résultat laisserait la cause ouverte.
 
 > 💡 **Intuition.** L'écart brut répond à « combien l'ensemble des femmes gagne-t-il de moins que l'ensemble des hommes ? » ; l'écart ajusté à « combien une femme gagne-t-elle de moins qu'un homme **comparable** ? ». Les deux questions sont légitimes, mais ce ne sont pas les mêmes, et l'on ne doit pas les confondre dans une communication.
 
 ### 12.2.5 Le compa-ratio
 
-Un indicateur très employé en rémunération est le **compa-ratio** : le salaire d'une personne divisé par le salaire **médian de son poste** (la même année). Il vaut 1 pour un salaire médian, 0,9 pour un salaire inférieur de 10 %. Il permet de comparer des postes différents sur une même échelle et de repérer les salaires nettement en dessous du marché interne.
+Un indicateur très employé en rémunération est le **compa-ratio** : le salaire d'une personne divisé par le salaire **médian de son poste** (la même année). Beaucoup d'entreprises divisent plutôt par le milieu de la fourchette de salaire du poste, quand elles en ont une : dites toujours quelle référence vous utilisez. Il vaut 1 pour un salaire médian, 0,9 pour un salaire inférieur de 10 %. Il permet de comparer des postes différents sur une même échelle et de repérer les salaires nettement en dessous de la référence interne.
 
 ```python hide
 cr = ea["compa_ratio"]
@@ -175,7 +177,7 @@ NUM sous_f 22
 NUM sous_h 5
 ```
 
-Le compa-ratio va de 0,94 (10 % des salaires sont en dessous) à 1,07 (10 % au-dessus) ; 14 % des collaborateur-années ont un compa-ratio **inférieur à 0,95**. La moyenne est de 0,985 chez les femmes et de 1,024 chez les hommes ; la part des salaires sous 0,95 de la médiane est de 22 % pour les femmes contre 5 % pour les hommes.
+Huit collaborateur-années sur dix ont un compa-ratio compris entre 0,94 (10 % des salaires sont en dessous) et 1,07 (10 % au-dessus) ; 14 % ont un compa-ratio **inférieur à 0,95**. La moyenne est de 0,985 chez les femmes et de 1,024 chez les hommes ; la part des salaires sous 0,95 fois la médiane est de 22 % pour les femmes contre 5 % pour les hommes.
 
 ![Distribution du compa-ratio selon le genre : les distributions se chevauchent largement, avec un léger décalage vers la gauche pour les femmes.](figures/ch12-compa-ratio.png)
 
@@ -193,7 +195,7 @@ Un écart de salaire est un chiffre qui peut changer la vie de quelqu'un, dans u
 
 **Nommer ce qui manque.** Dire explicitement que le temps partiel, l'évaluation individuelle, la négociation à l'embauche et le contenu réel des postes ne sont pas contrôlés.
 
-**Protéger les petits groupes.** Ne jamais publier un salaire, un écart ou un taux pour un groupe de moins de cinq personnes (section 12.2.1 ; volume II, section 5.4.2). Les résultats par service ou par équipe d'une petite entreprise identifient souvent les personnes.
+**Protéger les petits groupes.** Ne jamais publier un salaire, un écart ou un taux pour un groupe de moins de cinq personnes (section 12.2.1 ; volume II, section 5.4.2). Les résultats par service ou par équipe d'une petite entreprise identifient souvent les personnes. Vérifiez aussi qu'une case masquée ne se retrouve pas par soustraction à partir d'un total publié.
 
 **Limiter l'accès.** Les données individuelles de rémunération ne se partagent que dans le cadre prévu (direction, personne chargée de la paie) ; l'analyste travaille, quand c'est possible, sur des données **pseudonymisées** (volume II, section 5.2).
 

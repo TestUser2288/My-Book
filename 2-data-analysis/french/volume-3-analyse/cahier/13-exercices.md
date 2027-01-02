@@ -1,6 +1,6 @@
 # Chapitre 13 : ➕ Analyse de sensibilité, simulations « et si » et scénarios — exercices et applications
 
-> 🧭 Ce chapitre du cahier prolonge le chapitre 13 du livre (complémentaire). Il comprend **six applications guidées** (le modèle de résultat de la boutique, de sa construction aux scénarios) puis **dix exercices** ⭐ à ⭐⭐⭐, tous corrigés. Les données sont **simulées** (la TVA est fictive, à 20 %). Les applications utilisent les fonctions de `build/outils_ch13.py` (`calibrer`, `resultat`, `tirages`…) : lisez-les, elles tiennent en une page.
+> 🧭 Ce chapitre du cahier prolonge le chapitre 13 du livre (complémentaire). Il comprend **six applications guidées** (le modèle de résultat de la boutique, de sa construction aux scénarios) puis **dix exercices** ⭐ à ⭐⭐⭐, tous corrigés. Les données sont **simulées** (la TVA est fictive, à 20 %). Les applications utilisent les fonctions de `build/outils_ch13.py` (`calibrer`, `resultat`, `tirages`…) : lisez-les, elles sont courtes.
 
 ```python
 import sys, os, warnings
@@ -117,7 +117,7 @@ Charges fixes (loyer, personnel fixe…)    10210.0    -10210.0
             Coût d'une session payante     4278.0     -2852.0
 ```
 
-**Étape 2 — Les mêmes paramètres, avec des plages tirées des données.**
+**Étape 2 — Les mêmes paramètres, avec des plages réalistes** (tirées des données, ou déclarées comme hypothèses).
 
 ```python
 tor2, _ = O.tornade(b, O.PLAGES_DONNEES)
@@ -140,7 +140,7 @@ Charges fixes (loyer, personnel fixe…)  0.010   2041.988
 classement uniforme : ['prix', 'cout_achat', 'panier', 'frequentation'] | classement réaliste : ['prix', 'cout_achat', 'trafic', 'panier']
 ```
 
-**Étape 3 — Combien vaut un point ?** L'effet de +1 % de chaque paramètre, en dollars.
+**Étape 3 — Combien vaut 1 % ?** L'effet de +1 % de chaque paramètre, en dollars.
 
 ```python
 un = {k: round(R(**{k: 0.01}) - base) for k in ["prix", "cout_achat", "panier", "trafic", "conv", "frequentation", "fixes", "livraison", "cout_pub"]}
@@ -165,13 +165,13 @@ print({e: round(R(prix=-0.05, elasticite=e) - base) for e in (0.6, 1.2, 1.8, 3.0
 {0.6: -40834, 1.2: -33176, 1.8: -25279, 3.0: -8737, 4.0: 5847}
 ```
 
-**À vous.** Ajoutez à `PLAGES_DONNEES` un paramètre de votre choix (par exemple `prix` à ±2 %) et relisez le classement. Que dit-il de la différence entre une **décision** (le prix) et une **incertitude** (le trafic) ?
+**À vous.** Changez dans `PLAGES_DONNEES` une plage de votre choix (par exemple `prix` à ±2 %) et relisez le classement. Que dit-il de la différence entre une **décision** (le prix) et une **incertitude** (le trafic) ?
 
 ### Application 13.3 — Les lois de la simulation et un premier Monte-Carlo (sections 13.2.1 à 13.2.3 du livre)
 
 **Objectif.** Justifier les lois par les données, puis simuler l'année prochaine.
 
-**Étape 1 — La variabilité mensuelle de la conversion, du panier et des retours.**
+**Étape 1 — La variabilité mensuelle de la conversion et du panier.**
 
 ```python
 x = T["lig"].merge(T["cmd"][["id_commande", "date_commande", "canal"]], on="id_commande")
@@ -319,7 +319,7 @@ Transporteur C   1478   0.042    0.522
 surcoût de remplacement (+8 %) : 497 $
 ```
 
-**À vous.** Dans l'étape 1, quel est le **scénario du milieu de la simulation** ? Dans quel centile se trouve le scénario pessimiste, et que concluez-vous de la différence entre un scénario de crise et un mauvais dixième d'années ?
+**À vous.** Dans l'étape 1, quel scénario tombe au **milieu de la simulation** ? Dans quel centile se trouve le scénario pessimiste, et que concluez-vous de la différence entre un scénario de crise et la pire année sur dix ?
 
 ### Application 13.6 — Options, regret et seuils (sections 13.3.3 et 13.3.4 du livre)
 
@@ -401,7 +401,7 @@ L'écart-type du résultat simulé est d'environ 23 900 \$. Combien de tirages f
 
 ### Exercice 13.7 ⭐⭐⭐ — Répercuter les hausses de coût (sections 13.2.5 et 13.3.3 du livre)
 
-La gérante propose une règle : si le coût d'achat dépasse de 1 point l'hypothèse (+2 %), elle augmente ses prix de 0,5 point en plus des 3 %. Simulez cette règle et comparez le résultat moyen, l'écart-type et la probabilité de perte à ceux d'un prix fixé à +3 %. Que montre cet exemple sur la différence entre **une décision fixe** et **une règle de décision** ?
+La gérante propose une règle : pour chaque point d'écart entre le coût d'achat et l'hypothèse (+2 %), à la hausse ou à la baisse, les prix bougent de 0,5 point dans le même sens, en plus des 3 %. Simulez cette règle et comparez le résultat moyen, l'écart-type et la probabilité de perte à ceux d'un prix fixé à +3 %. Que montre cet exemple sur la différence entre **une décision fixe** et **une règle de décision** ?
 
 ### Exercice 13.8 ⭐⭐ — Un autre scénario de transporteur (section 13.3.2 du livre)
 
@@ -464,20 +464,22 @@ effet de +1 % de trafic : 1204 $ | commandes en plus : 60.78 | résultat par com
 
 ### Corrigé 13.4
 
-Il faut une amplitude de 19 435 \$ pour 7 223 \$ à ±6 %, soit **un facteur 2,7** : le trafic devrait varier d'environ **±16 %** (19 435 / 1 204 \$ par point). Sur les sessions mensuelles, l'écart d'un mois à l'autre atteint 18 % (mais en grande partie par saison) : un écart annuel de ±16 % est **peu plausible** pour une année sans événement exceptionnel. Le classement « coût d'achat avant trafic » est donc robuste pour la boutique, ce qui n'est pas vrai de toutes les plages.
+Il faut une amplitude de 19 435 \$ pour 7 223 \$ à ±6 %, soit **un facteur 2,7** : le trafic devrait varier d'environ **±16 %** (19 435 \$ divisés par 1 204 \$ pour 1 %). Pour les sessions mensuelles de 2025, l'écart-type vaut 18 % de la moyenne (mais en grande partie à cause de la saison) : un écart annuel de ±16 % est **peu plausible** pour une année sans événement exceptionnel. Le classement « coût d'achat avant trafic » est donc robuste pour la boutique, ce qui n'est pas vrai de toutes les plages.
 
 ### Corrigé 13.5
 
 ```python
-from scipy.stats import norm
+from scipy.stats import norm, truncnorm
 print("P(baisse) =", round(norm.cdf(-0.02 / 0.03), 4))
+print("moyenne de la normale tronquée à zéro :", round(truncnorm.mean(-0.02 / 0.03, np.inf, loc=0.02, scale=0.03) * 100, 2), "%")
 ```
 <!--sortie-->
 ```text
 P(baisse) = 0.2525
+moyenne de la normale tronquée à zéro : 3.28 %
 ```
 
-$P(X<0)=\Phi\!\left(\frac{0-0{,}02}{0{,}03}\right)=\Phi(-0{,}667)\approx25{,}25\ \%$ : une chance sur quatre que le coût d'achat **baisse**, ce qui n'est guère plausible quand les fournisseurs annoncent des hausses. On corrige en choisissant une loi qui ne prend que des valeurs positives pour le **facteur** de variation (par exemple une loi **log-normale** sur $1+\Delta$), ou en tronquant la normale à zéro ; l'essentiel est d'**écrire** pourquoi.
+$P(X<0)=\Phi\!\left(\frac{0-0{,}02}{0{,}03}\right)=\Phi(-0{,}667)\approx25{,}25\ \%$ : une chance sur quatre que le coût d'achat **baisse**, ce qui n'est guère plausible quand les fournisseurs annoncent des hausses. On corrige en choisissant une loi dont la **variation** $\Delta$ n'est jamais négative : une loi **triangulaire** entre 0 % et un maximum, une loi log-normale sur $\Delta$ lui-même, ou une normale tronquée à zéro. Deux pièges : une loi log-normale sur le facteur $1+\Delta$ ne suffit pas (elle interdit un coût négatif, pas une baisse) ; et tronquer déplace la moyenne, ici de 2 % à 3,3 %, il faut donc réajuster les paramètres. L'essentiel est d'**écrire** pourquoi.
 
 ### Corrigé 13.6
 
@@ -494,7 +496,7 @@ n = 8797
 écart-type de la moyenne sur 40 graines : 274 $ | demi-largeur à 95 % : 537 $
 ```
 
-L'erreur de la moyenne de $n$ tirages est $\sigma/\sqrt n$ ; pour qu'elle soit de $500/1{,}96$, il faut $n=(1{,}96\sigma/500)^2\approx$ **8 797 tirages**. La simulation avec 8 800 tirages et 40 graines donne un écart-type de la moyenne de 274 \$, donc une demi-largeur à 95 % d'environ 537 \$ : de l'ordre de la précision visée (les 40 graines ne donnent qu'une estimation de cet écart-type).
+L'erreur de la moyenne de $n$ tirages est $\sigma/\sqrt n$ ; pour qu'elle soit de $500/1{,}96$, il faut $n=(1{,}96\sigma/500)^2\approx$ **8 797 tirages**. La simulation avec 8 800 tirages et 40 graines donne un écart-type de la moyenne de 274 \$, donc une demi-largeur à 95 % d'environ 537 \$ : de l'ordre de la précision visée (les 40 graines ne donnent qu'une estimation de cet écart-type). Cette précision est celle du **calcul** : elle ne dit rien de l'incertitude du résultat de l'année prochaine, qui reste mesurée par les 23 900 \$.
 
 ### Corrigé 13.7
 
@@ -512,7 +514,7 @@ prix fixé à +3 %         moyenne   18213 | écart-type   23926 | perte 22.6 %
 règle de répercussion    moyenne   18302 | écart-type   17204 | perte 14.2 %
 ```
 
-Le résultat moyen est quasiment le même (18 213 \$ contre 18 302 \$), mais l'**écart-type tombe de 23 926 \$ à 17 204 \$** et la probabilité de perte de **22,6 % à 14,2 %**. Une **règle de décision** (« je répercute la moitié des hausses ») **réduit le risque** sans coûter d'espérance, parce qu'elle fait varier le prix **en sens contraire** du coût : c'est une corrélation voulue entre un paramètre incertain et une décision. Un prix fixé ne profite pas de cette information. (Le modèle suppose que l'élasticité reste la même : une règle de prix qui bouge peut aussi perturber la clientèle, ce que le modèle ignore.)
+Le résultat moyen est quasiment le même (18 213 \$ contre 18 302 \$), mais l'**écart-type tombe de 23 926 \$ à 17 204 \$** et la probabilité de perte de **22,6 % à 14,2 %**. Une **règle de décision** (« je répercute la moitié des variations de coût ») **réduit le risque** sans baisser la moyenne, parce qu'elle fait varier le prix **dans le même sens** que le coût : l'effet de l'un compense une partie de l'effet de l'autre. C'est une corrélation voulue entre un paramètre incertain et une décision. Un prix fixé ne profite pas de cette information. (La règle suppose que le coût réel est connu au moment de fixer les prix. Le modèle suppose aussi que l'élasticité reste la même : une règle de prix qui bouge peut aussi perturber la clientèle, ce que le modèle ignore.)
 
 ### Corrigé 13.8
 
@@ -553,13 +555,13 @@ meilleure option par élasticité : {0.6: 'Hausse de 5 %', 1.2: 'Hausse de 5 %',
 plus grand regret par option : {'Prix inchangé': 40317, 'Indexation de 3 %': 15865, 'Hausse de 5 %': 12052, 'Baisse de 5 %': 82955}
 ```
 
-La **hausse de 5 %** est la meilleure pour les élasticités de 0,6, 1,2 et 3,0 ; pour 4,0 (au-delà de tous les seuils), c'est la **baisse de 5 %**. Le plus grand regret est de **12 052 \$** pour la hausse de 5 %, **15 865 \$** pour l'indexation, 40 317 \$ pour le prix inchangé et 82 955 \$ pour la baisse : la hausse de 5 % **minimise le regret maximal** même en couvrant des élasticités élevées. On voit aussi que la **recommandation ne change qu'au-delà d'une élasticité de 3,2** : tant que l'on n'y croit pas, la hausse domine.
+La **hausse de 5 %** est la meilleure pour les élasticités de 0,6, 1,2 et 3,0 ; pour 4,0 (au-delà de tous les seuils), c'est la **baisse de 5 %**. Le plus grand regret est de **12 052 \$** pour la hausse de 5 %, **15 865 \$** pour l'indexation, 40 317 \$ pour le prix inchangé et 82 955 \$ pour la baisse : la hausse de 5 % **minimise le regret maximal** même en couvrant des élasticités élevées. On voit aussi que la **recommandation ne change qu'au-delà d'une élasticité de 3,2** : tant que l'on ne croit pas à une telle valeur, la hausse domine dans ce modèle.
 
 ### Corrigé 13.10
 
 Éléments de réponse (une note acceptable contient ces trois chiffres, chacun avec sa phrase).
 
-- **Probabilité de perte avec indexation de 3 % : 22,6 %** (10 000 tirages, médiane 17 834 \$, intervalle à 80 % de −11 755 \$ à 49 067 \$). « Une année sur quatre environ, on perd de l'argent. »
+- **Probabilité de perte avec indexation de 3 % : 22,6 %** (10 000 tirages, médiane 17 834 \$, intervalle à 80 % de −11 755 \$ à 49 067 \$). « Si nos hypothèses sont bonnes, nous avons un peu plus d'une chance sur cinq de perdre de l'argent l'an prochain. »
 - **Seuil de coût d'achat : +1,31 %.** « Une hausse de 1,3 % non répercutée annule le résultat de 2025. »
 - **Élasticité-seuil de la baisse de 5 % : 3,6.** « Baisser les prix ne rapporte que si chaque 1 % de baisse fait gagner plus de 3,6 % de commandes. »
 - **Réserves** : le modèle suppose une élasticité constante (non mesurée), six lois sur neuf sont des hypothèses, les retours ne figurent pas dans le compte de résultat simulé et sont ajoutés par le modèle, les chiffres sont des ordres de grandeur.

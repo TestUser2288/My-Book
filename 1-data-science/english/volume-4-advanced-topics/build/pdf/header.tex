@@ -51,9 +51,9 @@
 \titlespacing*{\subsubsection}{0pt}{13pt plus 3pt minus 2pt}{4pt plus 1pt}
 \titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{gray!70!black}}{}{0pt}{#1.}
 \titlespacing*{\paragraph}{0pt}{8pt}{6pt}
-\preto\section{\needspace{9\baselineskip}}
-\preto\subsection{\needspace{7\baselineskip}}
-\preto\subsubsection{\needspace{5\baselineskip}}
+\preto\section{\Needspace{9\baselineskip}}
+\preto\subsection{\Needspace{7\baselineskip}}
+\preto\subsubsection{\Needspace{5\baselineskip}}
 
 % ---- Running headers: small chapter/section title, separate page number -------------
 \usepackage{fancyhdr}
@@ -81,4 +81,9 @@
   {\small\color{gray} \VolFooter\par}
   \vspace{1cm}
 \end{titlepage}}
+\makeatother
+
+% longtable forgets the room taken by a figure at the top of the page: without this line, the next figure can run off the page
+\makeatletter
+\AfterEndEnvironment{longtable}{\global\@colroom\vsize}
 \makeatother

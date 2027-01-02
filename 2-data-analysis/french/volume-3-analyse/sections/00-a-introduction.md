@@ -38,7 +38,7 @@ Presque toutes les questions d'entreprise relèvent de l'un de ces cinq types. L
 | **Prévoir** | « Combien vendrons-nous en décembre ? » | prolonger une tendance, avec une marge d'erreur | chapitre 5 ; ➕ 13 |
 | **Décider** | « Faut-il refaire la promotion ? » | chiffrer les options et leurs risques | chapitre 6 ; ➕ 9, ➕ 13 |
 
-Deux remarques. D'abord, **ces types s'enchaînent** : on décrit pour savoir quoi comparer, on compare avant d'expliquer, on explique avant de prévoir, et l'on prévoit pour décider. Ensuite, **le type de question fixe le niveau de preuve exigé** : pour décrire, un calcul exact suffit ; pour comparer, il faut mesurer l'incertitude ; pour expliquer, il faut se méfier des causes cachées ; pour décider, il faut chiffrer ce que l'on risque de se tromper.
+Deux remarques. D'abord, **ces types s'enchaînent** : on décrit pour savoir quoi comparer, on compare avant d'expliquer, on explique avant de prévoir, et l'on prévoit pour décider. Ensuite, **le type de question fixe le niveau de preuve exigé** : pour décrire, un calcul exact suffit ; pour comparer, il faut mesurer l'incertitude ; pour expliquer, il faut se méfier des causes cachées ; pour décider, il faut chiffrer ce que l'on risque si l'on se trompe.
 
 ## Le cycle d'une analyse
 
@@ -110,7 +110,7 @@ nb_commandes      effet de la promotion : +19.4%  [+14.7% ; +24.2%]
 chiffre_affaires  effet de la promotion : +8.7%  [+3.2% ; +14.6%]
 ```
 
-Une fois la saison neutralisée, **la promotion augmente les commandes d'environ 19 %** (avec une marge d'erreur de 15 % à 24 %) et le chiffre d'affaires d'environ 9 %. Le volume monte, mais le prix baisse : les deux effets se **compensent presque** dans le chiffre d'affaires brut, ce qui explique l'impression de la gérante.
+Une fois la saison neutralisée, **la promotion augmente les commandes d'environ 19 %** (intervalle de confiance à 95 % : de 15 % à 24 % ; le chapitre 3 l'élargit un peu, en tenant compte des liens entre jours successifs) et le chiffre d'affaires d'environ 9 %. Le volume monte, mais le prix baisse : la remise **efface plus de la moitié** du gain, et la saison creuse cache le reste, ce qui explique l'impression de la gérante.
 
 ```python hide
 brut_ca = jours.groupby("promo_active")["chiffre_affaires"].mean()
@@ -146,10 +146,11 @@ La **vérité programmée** dans ces données (docstring de `donnees_a1.py`) est
 
 ## Corrélation, causalité, expérience
 
-Cet exemple pose le problème central de l'analyse. Deux grandeurs qui varient ensemble (la promotion et les ventes) peuvent le faire pour trois raisons, et seule la première est une cause.
+Cet exemple pose le problème central de l'analyse. Deux grandeurs qui varient ensemble (la promotion et les ventes) peuvent le faire pour plusieurs raisons, et seule la première veut dire qu'agir sur A change B.
 
 - **A cause B** : la promotion fait venir des clients.
-- **B cause A**, ou **un troisième facteur cause les deux** : la saison fait baisser les ventes **et** décide du moment des promotions. C'est la **confusion**, la plus fréquente.
+- **B cause A** : on lance une promotion parce que les ventes baissent.
+- **Un troisième facteur cause les deux** : la saison fait baisser les ventes **et** décide du moment des promotions. C'est la **confusion**, la plus fréquente.
 - **Le hasard** : sur peu de données, des variations ressemblent à un lien.
 
 Pour **établir** une cause, il y a deux voies. La première est l'**expérience** : on fixe nous-mêmes, **au hasard**, qui reçoit le traitement (une promotion, un nouvel objet d'e-mail, une nouvelle page de paiement) et l'on compare ; le hasard rend les groupes comparables sur tout le reste. C'est le principe du **test A/B** (chapitre 2). La seconde est l'**observation corrigée** : on n'a pas choisi, mais on neutralise par le calcul les facteurs qui brouillent (régression, chapitre 3). Elle donne des estimations utiles, jamais aussi solides que l'expérience : il reste toujours un facteur que l'on n'a pas mesuré.
@@ -167,7 +168,7 @@ Ce volume suit une règle de rédaction simple. Pour chaque résultat, l'analyst
 3. **ce que cela permet de conclure** ;
 4. **ce que cela ne permet pas de conclure** (la cause possible non étudiée, le petit effectif, la période courte).
 
-La quatrième ligne est la plus difficile à écrire et la plus précieuse pour celle qui décide. Une analyse qui dit « je ne peux pas trancher avec ces données, voici ce qu'il faudrait » est **meilleure** qu'une analyse qui tranche sans en avoir le droit. Nous en verrons des exemples chiffrés : un test A/B dont l'effet réel existe mais n'est pas détectable (chapitre 2), une corrélation qui disparaît quand on tient compte de la saison (chapitre 2), un écart salarial inexpliqué à manier avec précaution (chapitre 12).
+La quatrième ligne est la plus difficile à écrire et la plus précieuse pour celle qui décide. Une analyse qui dit « je ne peux pas trancher avec ces données, voici ce qu'il faudrait » est **meilleure** qu'une analyse qui tranche sans en avoir le droit. Nous en verrons des exemples chiffrés : un test A/B dont l'effet réel existe mais n'est pas détectable (chapitre 2), une corrélation qui s'efface presque quand on tient compte de la saison (chapitre 2), un écart salarial inexpliqué à manier avec précaution (chapitre 12).
 
 ## Comment lire ce volume
 
@@ -179,4 +180,4 @@ Le volume compte **six chapitres essentiels** et **sept chapitres complémentair
 
 Une dernière précision d'honnêteté. **Toutes les données sont simulées**, y compris les résultats « réels » du livre : ils illustrent une méthode et ne disent rien du commerce réel. Les effectifs de certains jeux (les ressources humaines, par exemple) sont petits, et les chapitres le disent quand cela change les conclusions. Aucun résultat de ce volume n'est un conseil financier, juridique ou de gestion du personnel.
 
-> ✅ **À retenir.** Une analyse relie une **question** à une **méthode**, calcule un **résultat avec son incertitude**, et dit ce qu'il **permet** et **ne permet pas** de conclure. Un chiffre brut décrit ; pour expliquer, il faut comparer ce qui est comparable ; pour décider, il faut chiffrer le risque de se tromper.
+> ✅ **À retenir.** Une analyse relie une **question** à une **méthode**, calcule un **résultat avec son incertitude**, et dit ce qu'il **permet** et **ne permet pas** de conclure. Un chiffre brut décrit ; pour expliquer, il faut comparer ce qui est comparable ; pour décider, il faut chiffrer ce que coûterait une erreur.

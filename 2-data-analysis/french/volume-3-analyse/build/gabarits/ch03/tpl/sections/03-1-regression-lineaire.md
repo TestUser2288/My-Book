@@ -16,7 +16,7 @@ La droite passe toujours par le point moyen $(\bar x,\bar y)$, et sa **pente** $
 
 $$b=\frac{2\,948{,}7}{74\,298{,}8}\approx {{pente6:.4f}}\ \text{commande par dollar},\qquad a=46{,}3-{{pente6:.4f}}\times395{,}2\approx {{ord6:.1f}}.$$
 
-Soit une prévision de {{ord6:.1f}} commandes pour une dépense nulle, plus {{pente6x100:.1f}} commandes pour chaque centaine de dollars dépensés. Le tableau suivant donne, pour chaque jour, la valeur prévue et le résidu.
+Avec les valeurs non arrondies, la prévision est de {{ord6:.1f}} commandes pour une dépense nulle, plus {{pente6x100:.1f}} commandes pour chaque centaine de dollars dépensés. Le tableau suivant donne, pour chaque jour, la valeur prévue et le résidu.
 
 ```python hide-code
 x6 = np.array([242, 358, 374, 583, 325, 489.]); y6 = np.array([32, 45, 32, 41, 58, 70.])
@@ -72,11 +72,11 @@ NUM("naif_t", round(naif.tvalues["depense_pub"], 1)); NUM("naif_r2aj", round(nai
 
 Le tableau précédent contient, pour chaque coefficient, six nombres. Les connaître tous, et savoir à quoi ils servent, est la première compétence d'un analyste qui utilise une régression.
 
-- **`Coef.`** : l'estimation. La pente vaut {{naif_pente:.4f}} : en moyenne, **un dollar de publicité de plus le même jour s'accompagne de {{naif_pente:.3f}} commande de plus**, soit environ {{naif_pente100:.1f}} commandes pour 100 \$. L'ordonnée ({{naif_ord:.1f}}) est le nombre de commandes attendu pour une dépense nulle.
+- **`Coef.`** : l'estimation. La pente vaut {{naif_pente:.4f}} : en moyenne, **un dollar de publicité de plus le même jour s'accompagne de 0,061 commande de plus**, soit environ {{naif_pente100:.0f}} commandes pour 100 \$. L'ordonnée ({{naif_ord:.1f}}) est le nombre de commandes attendu pour une dépense nulle.
 - **`Std.Err.`** : l'**erreur type**, c'est-à-dire l'incertitude de l'estimation due à l'échantillon (volume I, section 1.3). Plus il y a de jours, plus elle est petite ; plus les points sont dispersés, plus elle est grande. Ici, {{naif_se:.4f}}.
 - **`t`** : le coefficient divisé par son erreur type ({{naif_t:.1f}}). Ordre de grandeur utile : un $|t|$ supérieur à 2 signale un coefficient que le hasard d'échantillonnage explique mal.
 - **`P>|t|`** : la **p-valeur** : la probabilité d'obtenir un coefficient au moins aussi éloigné de zéro **si** l'effet réel était nul. Elle est ici indiquée comme nulle (en réalité inférieure à 0,0005). Attention : elle ne dit ni si l'effet est grand, ni s'il est causal.
-- **`[0.025 ; 0.975]`** : l'**intervalle de confiance à 95 %** : de {{naif_lo:.4f}} à {{naif_hi:.4f}}. C'est le nombre le plus utile à montrer à la gérante, parce qu'il dit **de combien l'estimation peut se tromper**.
+- **`[0.025 ; 0.975]`** : l'**intervalle de confiance à 95 %** : de {{naif_lo:.4f}} à {{naif_hi:.4f}}. C'est le nombre le plus utile à montrer à la gérante, parce qu'il dit **de combien l'estimation peut se tromper** du seul fait du hasard. Il ne corrige pas un modèle auquel il manque une variable : nous allons le voir tout de suite.
 
 Sous le tableau, deux mesures de qualité globale. Le **$R^2$** ({{naif_r2:.3f}}) est la part de la variabilité des commandes reproduite par la droite. Le **$R^2$ ajusté** ({{naif_r2aj:.3f}}) corrige le $R^2$ du fait qu'ajouter une variable, même absurde, le fait toujours monter : on retire une pénalité qui dépend du nombre de variables $p$,
 
@@ -86,7 +86,7 @@ Avec 1 090 jours et une seule variable, la correction est minuscule ; elle devie
 
 > 💡 **Intuition.** Une régression est un **résumé** : elle remplace un nuage de points par une règle et un ordre de grandeur de ses erreurs. L'erreur type et l'intervalle de confiance répondent à « si j'avais observé d'autres jours, de combien le coefficient aurait-il changé ? ». Le $R^2$, lui, répond à une question différente : « de combien le modèle réduit-il l'incertitude sur les commandes d'un jour donné ? ». Un coefficient peut être très **précis** (petit intervalle) et un $R^2$ pourtant **faible**.
 
-La droite ci-dessus affirme que la publicité fait gagner {{naif_pente100:.1f}} commandes par centaine de dollars. Hélas, c'est le **même** piège que celui de la section 1.4.3 du volume I, et nous allons le défaire en ajoutant des variables.
+La droite ci-dessus affirme que la publicité fait gagner {{naif_pente100:.0f}} commandes par centaine de dollars. Hélas, c'est le **même** piège que celui de la section 1.4.3 du volume I, et nous allons le défaire en ajoutant des variables.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.1 et exercices 3.1 à 3.3.
 
@@ -149,9 +149,9 @@ t["R2"] = t["r2"].map("{:.2f}".format)
 print(t[["modèle", "promo", "pub", "pub (IC 95 %)", "R2"]].to_string(index=False))
 ```
 
-C'est le résultat central de la section. Dans le modèle A, qui ne contrôle rien, **la publicité semble multiplier les commandes de {{mA_pub:+.0f}} % par millier de dollars** hebdomadaire et **la promotion semble inutile** ({{mA_promo:+.1f}} %). Chaque ajout de variable corrige un peu : le jour de la semaine (B) ne change presque rien, mais le **mois** (C) fait tout basculer. Pourquoi ? Parce que la dépense publicitaire est **plus forte en novembre-décembre et au printemps**, quand les ventes sont déjà hautes pour d'autres raisons, et que les promotions tombent dans les creux de janvier et de l'été : les comparer sans tenir compte du mois, c'est comparer des saisons, pas des effets.
+C'est le résultat central de la section. Dans le modèle A, qui ne contrôle rien, **la publicité semble augmenter les commandes de {{mA_pub:.0f}} % par millier de dollars** hebdomadaire et **la promotion semble inutile** ({{mA_promo:+.1f}} %). Tous les ajouts ne se valent pas : le jour de la semaine (B) ne change presque rien, mais le **mois** (C) fait tout basculer. Pourquoi ? Parce que la dépense publicitaire est **plus forte en novembre-décembre et au printemps**, quand les ventes sont déjà hautes pour d'autres raisons, et que les promotions tombent dans les creux de janvier et de l'été : les comparer sans tenir compte du mois, c'est comparer des saisons, pas des effets.
 
-> ⚠️ **Piège.** Un coefficient n'est jamais « l'effet de la variable » : c'est l'effet **conditionnel aux autres variables du modèle**. Changez la liste des variables, et le coefficient change, parfois de signe. Le choix des variables à contrôler est une décision d'analyste (il faut contrôler ce qui influence à la fois la cause supposée et le résultat, comme la saison), pas un détail technique.
+> ⚠️ **Piège.** Un coefficient n'est jamais « l'effet de la variable » : c'est l'effet **conditionnel aux autres variables du modèle**. Changez la liste des variables, et le coefficient change, parfois de signe. Le choix des variables à contrôler est une décision d'analyste (il faut contrôler ce qui influence à la fois la cause supposée et le résultat, comme la saison, mais pas ce qui est une conséquence de la cause, comme les visites du site amenées par la publicité), pas un détail technique.
 
 ![Effet estimé de la publicité (par millier de dollars hebdomadaire) et de la promotion, selon les variables de contrôle ajoutées.](figures/ch03-marche-par-marche.png)
 
@@ -198,11 +198,11 @@ Le canal (Boutique, Site, Réseaux) se traite de la même manière, et la sectio
 
 ### 3.1.5 Les logarithmes : des effets en pourcentage et des élasticités
 
-Pourquoi expliquer le **logarithme** des commandes plutôt que les commandes ? Parce qu'en entreprise, les effets sont presque toujours **proportionnels** : une promotion ne fait pas « 6 commandes de plus » tous les jours, elle fait « 19 % de plus », c'est-à-dire 6 un jour calme et 15 un jour chargé. Dans un modèle sur le logarithme, un coefficient $\beta$ se lit comme une variation relative :
+Pourquoi expliquer le **logarithme** des commandes plutôt que les commandes ? Parce qu'en entreprise, les effets sont presque toujours **proportionnels** : une promotion ne fait pas « 6 commandes de plus » tous les jours, elle fait « 19 % de plus », c'est-à-dire environ 4 un jour calme à 20 commandes et 11 un jour chargé à 60. Dans un modèle sur le logarithme, un coefficient $\beta$ se lit comme une variation relative :
 
 $$\ln y=\beta_0+\beta_1x_1+\dots \;\Longrightarrow\; \text{quand }x_1\text{ augmente d'une unité, }y\text{ est multiplié par }e^{\beta_1}.$$
 
-L'effet en pourcentage est donc $e^{\beta_1}-1$. Pour un petit coefficient, c'est presque $\beta_1$ lui-même ({{promo_coef:.3f}} pour la promotion donne $e^{{{promo_coef:.3f}}}-1={{promo_pct:.1f}}$ %, ce qui n'est pas tout à fait {{promo_coef:.3f}}) ; pour un coefficient plus grand, l'écart se voit (décembre : coefficient {{c_dec:.3f}}, effet {{p_dec:+.1f}} %).
+L'effet en pourcentage est donc $e^{\beta_1}-1$. Pour un petit coefficient, c'est presque $\beta_1$ lui-même (0,1753 pour la promotion donne $e^{0{,}1753}-1=19{,}2$ %, et non 17,5 %) ; pour un coefficient plus grand, l'écart se voit (décembre : coefficient {{c_dec:.3f}}, effet {{p_dec:+.1f}} %).
 
 > 📐 **Pourquoi $e^{\beta}-1$.** Si $\ln y$ augmente de $\beta$, alors $y$ est multiplié par $e^{\beta}$ : le pourcentage de variation est $e^{\beta}-1$. Pour $\beta=0{,}1$ : $e^{0{,}1}=1{,}105$, soit $+10{,}5\ \%$ et non $+10\ \%$.
 
@@ -235,7 +235,7 @@ print("p-valeur du test d'interaction promotion x jour :", round(test_int["Pr(>F
 NUM("p_inter", round(test_int["Pr(>F)"].iloc[1], 3))
 ```
 
-La p-valeur est de {{p_inter:.2f}} : rien n'autorise à dire que la promotion agit différemment selon le jour. On garde donc le modèle simple, et c'est une règle de prudence : **ne pas ajouter d'interaction parce qu'on les trouve intéressantes**, mais parce qu'une raison métier ou un test l'exige. Chaque interaction ajoutée dépense de la précision et multiplie les résultats « significatifs par hasard » (si vous testez vingt interactions, une sera significative au seuil de 5 % même si aucune n'existe).
+La p-valeur est de {{p_inter:.2f}} : rien n'autorise à dire que la promotion agit différemment selon le jour (ce n'est pas une preuve que l'effet est identique). On garde donc le modèle simple, et c'est une règle de prudence : **ne pas ajouter d'interaction parce qu'on la trouve intéressante**, mais parce qu'une raison métier ou un test l'exige. Chaque interaction ajoutée dépense de la précision et multiplie les résultats « significatifs par hasard » (si vous testez vingt interactions, une en moyenne sera significative au seuil de 5 % même si aucune n'existe).
 
 ### 3.1.7 Vérifier le modèle : résidus, robustesse, colinéarité, points influents
 
@@ -269,7 +269,7 @@ NUM("cook_cmd1", int(jr.loc[top[0], "nb_commandes"]))
 
 Les résidus sont centrés sur zéro, sans courbure, mais leur dispersion est **plus grande pour les jours à peu de commandes** (partie gauche du nuage) : c'est normal pour des comptages, dont la variabilité relative diminue avec le niveau. Le diagramme quantile-quantile (à droite) compare les résidus à une loi normale : les points suivent la diagonale, avec de légers écarts aux extrémités. Un test formel (Breusch-Pagan) confirme l'inégalité de variance (p-valeur de {{bp_p:.4f}}, c'est-à-dire pratiquement nulle).
 
-**2. Corriger les erreurs types.** Une variance qui change n'invalide pas les coefficients, mais fausse leurs **erreurs types** et donc les intervalles. De même, sur une série de jours consécutifs, les résidus d'un jour peuvent ressembler à ceux de la veille (**autocorrélation**). La statistique de Durbin-Watson vaut {{dw:.2f}} (proche de 2 : pas d'autocorrélation notable), mais on prend la précaution d'utiliser des erreurs types **robustes** (de type « HAC », qui tiennent compte des deux phénomènes) : c'est ce que fait l'option `cov_type="HAC"` utilisée plus haut. L'effet est modeste ici : l'erreur type de la promotion passe de {{se_promo_cl:.4f}} à {{se_promo_hac:.4f}}, celle de la publicité de {{se_pub_cl:.4f}} à {{se_pub_hac:.4f}}. Retenez le principe : **les coefficients ne bougent pas, les intervalles s'élargissent**.
+**2. Corriger les erreurs types.** Une variance qui change n'invalide pas les coefficients, mais fausse leurs **erreurs types** et donc les intervalles. De même, sur une série de jours consécutifs, les résidus d'un jour peuvent ressembler à ceux de la veille (**autocorrélation**). La statistique de Durbin-Watson vaut {{dw:.2f}} (proche de 2 : pas d'autocorrélation notable), mais on prend la précaution d'utiliser des erreurs types **robustes** (de type « HAC », qui tiennent compte des deux phénomènes) : c'est ce que fait l'option `cov_type="HAC"` utilisée plus haut. L'effet est modeste ici : l'erreur type de la promotion passe de {{se_promo_cl:.4f}} à {{se_promo_hac:.4f}}, celle de la publicité de {{se_pub_cl:.4f}} à {{se_pub_hac:.4f}}. Retenez le principe : **les coefficients ne bougent pas, les intervalles changent**. Le plus souvent ils s'élargissent, mais pas toujours : ceux de la pluie et de la tendance se resserrent un peu ici (cahier, application 3.4).
 
 **3. Chercher la colinéarité.** Quand deux variables explicatives varient presque ensemble, le modèle ne sait pas leur attribuer séparément l'effet : les coefficients deviennent **instables** et leurs intervalles très larges. Le **facteur d'inflation de la variance** (VIF) mesure cette redondance : il vaut 1 pour une variable indépendante des autres, et l'on s'inquiète au-delà de 5 à 10. Ici, la dépense publicitaire a un VIF de {{vif_pub:.1f}} (elle est très liée aux mois), la promotion de {{vif_promo:.1f}} et le temps de {{vif_t:.1f}}. La publicité est donc la variable que le modèle a **le plus de mal à isoler**, ce qui explique en partie la largeur de son intervalle.
 
@@ -314,7 +314,7 @@ fig.savefig("figures/ch03-previsions-2025.png", dpi=200, bbox_inches="tight"); p
 
 ![Commandes moyennes par jour et par semaine en 2025 : observées et prévues par un modèle ajusté sur 2023 et 2024.](figures/ch03-previsions-2025.png)
 
-L'erreur absolue moyenne est de {{mae:.2f}} commandes par jour (soit {{mape:.1f}} % en moyenne), pour une moyenne de {{moy_test:.1f}} commandes par jour. Trois comparaisons donnent la mesure : la prévision « même jour, 364 jours plus tôt » se trompe de {{mae_364:.2f}} commandes par jour ; le modèle A, sans saison, de {{mae_nsaison:.2f}}. Le modèle complet réduit donc l'erreur de la référence naïve d'environ {{gain_364:.0f}} %. Et le $R^2$ sur les données d'ajustement ({{r2_app:.2f}}) ne dit pas cela : il faut mesurer **sur des jours mis de côté**.
+L'erreur absolue moyenne est de {{mae:.2f}} commandes par jour (soit {{mape:.1f}} % en moyenne), pour une moyenne de {{moy_test:.1f}} commandes par jour. Deux comparaisons donnent la mesure : la prévision « même jour, 364 jours plus tôt » se trompe de {{mae_364:.2f}} commandes par jour ; le modèle A, sans saison, de {{mae_nsaison:.2f}}. Le modèle complet réduit donc l'erreur de la référence naïve d'environ {{gain_364:.0f}} %. Et le $R^2$ sur les données d'ajustement ({{r2_app:.2f}}) ne dit pas cela : il faut mesurer **sur des jours mis de côté**. Une réserve : nous avons donné au modèle la pluie et la dépense réelles de 2025. Dans la vraie vie, le calendrier, les promotions et le budget sont connus à l'avance, mais pas la pluie ; son effet est si faible ici que cela ne change presque rien.
 
 > ⚠️ **Piège.** Un modèle peut très bien **expliquer** (coefficients fiables) et mal **prédire** (beaucoup de bruit autour de la moyenne), et l'inverse. Un bon $R^2$ n'est ni nécessaire ni suffisant pour estimer l'effet d'une promotion, et un coefficient « significatif » ne garantit pas une bonne prévision. Dites toujours **lequel des deux usages** vous visez.
 
@@ -330,12 +330,16 @@ La comparaison avec ce qui a été programmé est la meilleure façon de savoir 
 | Samedi par rapport à lundi | {{p_sam:+.1f}} % | +47 % (1,40 contre 0,95) |
 | Tendance par an | {{trend_pct:+.1f}} % | +6 % |
 
-La promotion est **retrouvée** avec précision (l'effet programmé de +18 % est dans l'intervalle). Les jours de la semaine et la tendance aussi. La pluie, dont l'effet est faible et compensé entre les canaux, reste dans l'incertitude. Quant à la publicité, **l'effet programmé (+1,5 %) est dans l'intervalle, mais l'intervalle est trop large pour le mesurer** : on ne peut pas distinguer +1,5 % de zéro, ni de +5 %. C'est une leçon importante : l'absence d'effet détecté n'est pas la preuve d'une absence d'effet. Il aurait fallu beaucoup plus de jours, ou une expérience volontaire (faire varier la dépense au hasard), pour trancher.
+La promotion est **retrouvée** (l'effet programmé de +18 % est dans l'intervalle). Les jours de la semaine et la tendance aussi. La pluie, dont l'effet est faible et compensé entre les canaux, reste dans l'incertitude. Quant à la publicité, **l'effet programmé (+1,5 %) est dans l'intervalle, mais l'intervalle est trop large pour le mesurer** : on ne peut pas distinguer +1,5 % de zéro, ni de +5 %. C'est une leçon importante : l'absence d'effet détecté n'est pas la preuve d'une absence d'effet. Il aurait fallu beaucoup plus de jours, ou une expérience volontaire (faire varier la dépense au hasard), pour trancher.
 
-Enfin, un mot sur le **chiffre d'affaires**. Si l'on refait le même modèle sur le chiffre d'affaires plutôt que sur le nombre de commandes, l'effet de la promotion tombe à {{promo_ca:+.1f}} %, au lieu de {{promo_pct:+.1f}} % sur les commandes : c'est que les promotions s'accompagnent de remises de 5 à 20 % sur les prix. La promotion **fait venir** plus de commandes, mais chacune **rapporte moins** ; la question de la gérante (« est-ce que ça rapporte ? ») ne se résume pas au nombre de commandes.
+Enfin, un mot sur le **chiffre d'affaires**. Si l'on refait le même modèle sur le chiffre d'affaires plutôt que sur le nombre de commandes, l'effet de la promotion tombe à {{promo_ca:+.1f}} %, au lieu de {{promo_pct:+.1f}} % sur les commandes, avec un intervalle large, de {{promo_ca_lo:+.1f}} % à {{promo_ca_hi:+.1f}} % : c'est que, les jours de promotion, un peu plus de la moitié des commandes (55 %) utilisent le code SOLDES, qui retire 20 % du prix. La promotion **fait venir** plus de commandes, mais chacune **rapporte moins** ; la question de la gérante (« est-ce que ça rapporte ? ») ne se résume pas au nombre de commandes.
 
 ```python hide
+commandes_promo = pd.read_csv("donnees/commandes.csv", parse_dates=["date_commande"]).merge(jr.loc[jr["promo_active"] == 1, ["date"]], left_on="date_commande", right_on="date")
+NUM("part_soldes", round((commandes_promo["code_promo"] == "SOLDES").mean() * 100, 1))
 mod_ca = smf.ols(f.replace("np.log(nb_commandes)", "np.log(chiffre_affaires)"), data=jr).fit(cov_type="HAC", cov_kwds={"maxlags": 7})
+ic_ca = mod_ca.conf_int().loc["promo_active"]
+NUM("promo_ca_lo", round(O.pct(ic_ca[0]), 1)); NUM("promo_ca_hi", round(O.pct(ic_ca[1]), 1))
 NUM("promo_ca", round(O.pct(mod_ca.params["promo_active"]), 1)); NUM("pub_ca", round(O.pct(mod_ca.params["pub_hebdo"]), 1))
 ```
 

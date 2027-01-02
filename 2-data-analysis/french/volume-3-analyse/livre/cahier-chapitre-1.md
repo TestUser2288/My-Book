@@ -53,7 +53,7 @@ part du chiffre d'affaires des 10 % de paniers les plus élevés : 27.9 %
 
 **Lecture.** Quatre commandes sur dix seulement dépassent la moyenne, et le dixième supérieur des paniers pèse plus du quart du chiffre d'affaires : un portrait par la seule moyenne serait trompeur.
 
-**À vous.** Refaites l'étape 1 pour **chaque canal** et dites si la phrase « le panier typique est de 80 € » s'applique aux trois.
+**À vous.** Refaites l'étape 1 pour **chaque canal** et dites si la phrase « le panier typique est de 80 \$ » s'applique aux trois.
 
 ### Application 1.2 — Choisir ses classes et lire des délais (sections 1.1.2 et 1.1.3)
 
@@ -62,7 +62,6 @@ part du chiffre d'affaires des 10 % de paniers les plus élevés : 27.9 %
 **Étape 1 — Combien de classes selon la règle ?** Pour des tailles d'échantillon très différentes.
 
 ```python
-rng = np.random.default_rng(0)
 for n in (100, 1000, len(cmd)):
     e = x.sample(n, random_state=1) if n < len(cmd) else x
     print(f"n = {n:6d} | Sturges : {len(np.histogram_bin_edges(e, bins='sturges')) - 1:3d} classes | Freedman-Diaconis : {len(np.histogram_bin_edges(e, bins='fd')) - 1:3d} classes")
@@ -89,7 +88,7 @@ Transporteur B      6.0        8.0              3.5
 Transporteur C      7.0        8.0              9.1
 ```
 
-**Lecture.** Les deux règles diffèrent dès 100 observations (8 contre 14 classes) et l'écart s'élargit avec l'échantillon (17 contre 177 pour les 36 395 commandes), parce que Freedman-Diaconis tient compte de la dispersion et de la taille. Pour les délais, les centiles révèlent ce que la moyenne cache : le transporteur C a une médiane de deux jours de plus que le transporteur A et dépasse **environ cinq fois plus** souvent 8 jours que le transporteur A.
+**Lecture.** Les deux règles diffèrent dès 100 observations (8 contre 14 classes) et l'écart s'élargit avec l'échantillon (17 contre 177 pour les 36 395 commandes), parce que le nombre de classes de Freedman-Diaconis croît comme la racine cubique de $n$ (et dépend de la dispersion), celui de Sturges comme son logarithme seulement. Pour les délais, les centiles révèlent ce que la moyenne cache : le transporteur C a une médiane de deux jours de plus que le transporteur A et dépasse **environ cinq fois plus** souvent 8 jours que le transporteur A.
 
 **À vous.** Quelle phrase écririez-vous pour promettre un délai aux clients, pour chaque transporteur ?
 
@@ -171,7 +170,7 @@ print((tab[True] / tab.sum(axis=1) * 100).round(1).to_dict(), "| V de Cramér :"
 
 **Lecture.** Les intervalles du panier se recouvrent presque entièrement entre canaux ; ceux du délai ne se recouvrent pas du tout entre transporteurs. Le canal est lié au retour avec un V de 0,118 : modeste en valeur absolue, mais net sur plus de 80 000 lignes.
 
-**À vous.** Croisez le **mode de livraison** et le **retard** (colonnes de `liv`) et calculez le V de Cramér. Le point relais retarde-t-il les livraisons ?
+**À vous.** Croisez le **mode de livraison** et le **retard** (colonnes de `liv`) et calculez le V de Cramér. Les livraisons en point relais sont-elles plus souvent en retard ?
 
 ### Application 1.5 — Profils hebdomadaires et indice de prix (sections 1.3.1 et 1.3.2)
 
@@ -214,7 +213,7 @@ Papeterie       1.0   1.0  1.03
 
 **Lecture.** Le profil de la semaine est stable d'une année à l'autre (samedi fort, dimanche faible). La hausse de prix de 3 % se retrouve dans **toutes** les catégories : elle est générale, pas propre à un produit.
 
-**À vous.** Calculez le panier moyen 2025 contre 2024 **à catégorie et canal constants** et comparez à la hausse brute de 3,5 %.
+**À vous.** Calculez le montant moyen d'une **ligne** en 2025 et en 2024 **à catégorie et canal constants** et comparez l'évolution à la hausse brute du panier moyen (3,5 %).
 
 ### Application 1.6 — Détecter des incidents pas à pas (section 1.3.4)
 
@@ -255,7 +254,7 @@ seuil 4 : 11 jours signalés, précision 55 %, rappel 75 %
 seuil 5 :  4 jours signalés, précision 75 %, rappel 38 %
 ```
 
-**Lecture.** Les scores de commandes sont négatifs pour les pannes et fermetures mais modestes (de −2,7 à −5,6), tandis que le score de panier du jour est très élevé pour la commande B2B et l'erreur de saisie. Plus le seuil monte, plus la précision monte et plus le rappel baisse.
+**Lecture.** Les scores de commandes sont négatifs pour les pannes et fermetures mais modestes (de −2,7 à −5,6), tandis que le score de panier du jour est très élevé pour la commande B2B et l'erreur de saisie. Quand le seuil monte, la précision monte et le rappel stagne (de 3 à 4), puis chute.
 
 **À vous.** Ajoutez un troisième signal : le score du **chiffre d'affaires** (`z_ca`). Améliore-t-il le rappel au seuil 4 ?
 
@@ -298,7 +297,7 @@ print("produits :", len(prod), "| noms distincts :", prod["nom_produit"].nunique
 produits : 120 | noms distincts : 60 | identifiants distincts : 120
 ```
 
-**Lecture.** Le rapport signale ce qui se mesure sur une colonne ; il n'a pas vu que **120 produits se partagent 60 noms** : une jointure sur le nom doublerait les lignes (volume II, chapitre 2). L'alerte manquante est un rappel : une exploration automatique ne remplace pas le regard.
+**Lecture.** Deux alertes se lisent avec recul : `delai_promis_j` ne varie pas, mais elle sert à calculer les retards ; la corrélation de 1,0 entre `id_retour` et `id_ligne` n'a aucun sens de gestion, ce sont deux numéros d'ordre. Le rapport signale ce qui se mesure sur une colonne ; il n'a pas vu que **120 produits se partagent 60 noms** : une jointure sur le nom doublerait les lignes (volume II, chapitre 2). L'alerte manquante est un rappel : une exploration automatique ne remplace pas le regard.
 
 **À vous.** Ajoutez à la fonction une alerte « le nom n'est pas unique » pour les colonnes de texte censées identifier une ligne, et relancez-la sur `produits`.
 
@@ -306,7 +305,7 @@ produits : 120 | noms distincts : 60 | identifiants distincts : 120
 
 ### Exercice 1.1 ⭐ — Moyenne et médiane à la main (section 1.1.1)
 
-Sept paniers (en €) : 20, 25, 30, 35, 40, 45, 1 500. Calculez la moyenne et la médiane à la main, puis vérifiez avec Python. Laquelle annonceriez-vous ? Que deviennent-elles si l'on remplace 1 500 par 150 ?
+Sept paniers (en \$) : 20, 25, 30, 35, 40, 45, 1 500. Calculez la moyenne et la médiane à la main, puis vérifiez avec Python. Laquelle annonceriez-vous ? Que deviennent-elles si l'on remplace 1 500 par 150 ?
 
 ### Exercice 1.2 ⭐ — Moyenne géométrique (section 1.1.1)
 
@@ -318,7 +317,7 @@ La règle de Sturges propose $1+\log_2 n$ classes. Calculez à la main le nombre
 
 ### Exercice 1.4 ⭐⭐ — Une hausse « à l'œil » (section 1.1.6)
 
-Pour les paniers moyens 2024 (98,9 €) et 2025 (102,3 €), calculez le rapport des **hauteurs de barre** pour un axe qui commence à zéro, puis à 97 €, puis à 90 €. À partir de quelle origine l'écart visuel dépasse-t-il le double ? Que concluez-vous ?
+Pour les paniers moyens 2024 (98,9 \$) et 2025 (102,3 \$), calculez le rapport des **hauteurs de barre** pour un axe qui commence à zéro, puis à 97 \$, puis à 90 \$. À partir de quelle origine l'écart visuel dépasse-t-il le double ? Que concluez-vous ?
 
 ### Exercice 1.5 ⭐ — Pearson et Spearman (section 1.2.1)
 
@@ -346,7 +345,7 @@ Les commandes de six samedis consécutifs sont 44, 47, 45, 12, 46, 48. Avec une 
 
 ### Exercice 1.11 ⭐⭐ — Choisir un seuil par le coût (section 1.3.4)
 
-Une fausse alerte coûte 1 unité (dix minutes d'enquête), un incident raté 20 unités. En utilisant les résultats des seuils 3, 3,5, 4, 5 et 6 (à recalculer), quel seuil minimise le coût total pour les données de 2025 ? Que changerait un incident raté à 5 unités ?
+Une fausse alerte coûte 1 unité (dix minutes d'enquête), un incident raté 20 unités. En utilisant les résultats des seuils 2,5, 3, 3,5, 4, 5 et 6 (à recalculer), quel seuil minimise le coût total sur les trois années ? Que changerait un incident raté à 5 unités ?
 
 ### Exercice 1.12 ⭐⭐⭐ — Un calendrier d'événements (section 1.3.5)
 
@@ -376,7 +375,7 @@ moyenne : 242.1 | médiane : 35.0
 avec 150 au lieu de 1 500 : moyenne 49.3 | médiane 35.0
 ```
 
-La somme vaut 1 695, soit une moyenne de 242,1 € ; la médiane (quatrième valeur) est 35 €. La valeur extrême **change tout** pour la moyenne et **rien** pour la médiane. On annonce la médiane (35 €), en signalant la commande de 1 500 € à part. En remplaçant par 150, la moyenne tombe à 49,3 €.
+La somme vaut 1 695, soit une moyenne de 242,1 \$ ; la médiane (quatrième valeur) est 35 \$. La valeur extrême **change tout** pour la moyenne et **rien** pour la médiane. On annonce la médiane (35 \$), en signalant la commande de 1 500 \$ à part. En remplaçant par 150, la moyenne tombe à 49,3 \$.
 
 ### Corrigé 1.2
 
@@ -389,7 +388,7 @@ print("moyenne :", round(x.mean(), 1), "| médiane :", round(x.median(), 1), "| 
 moyenne : 100.4 | médiane : 79.8 | moyenne géométrique : 71.9
 ```
 
-La moyenne géométrique (71,9 €) est le **centre multiplicatif** : elle est moins sensible aux gros paniers que la moyenne arithmétique (100,4 €), qui s'interprète comme « total divisé par le nombre de commandes ». Elle tombe même **sous la médiane** (79,8 €), parce que le logarithme du panier est lui-même asymétrique, vers la gauche (−0,71). Pour **prévoir un chiffre d'affaires total**, c'est la moyenne arithmétique qui compte, car elle conserve la somme ; pour décrire un panier typique, la médiane est la plus simple à expliquer.
+La moyenne géométrique (71,9 \$) est le **centre multiplicatif** : elle est moins sensible aux gros paniers que la moyenne arithmétique (100,4 \$), qui s'interprète comme « total divisé par le nombre de commandes ». Elle tombe même **sous la médiane** (79,8 \$), parce que le logarithme du panier est lui-même asymétrique, vers la gauche (−0,71). Pour **prévoir un chiffre d'affaires total**, c'est la moyenne arithmétique qui compte, car elle conserve la somme ; pour décrire un panier typique, la médiane est la plus simple à expliquer.
 
 ### Corrigé 1.3
 
@@ -411,16 +410,16 @@ $1+\log_2 100\approx7{,}6$, $1+\log_2 1\,000\approx11{,}0$ et $1+\log_2 36\,395\
 ```python
 for origine in (0, 97, 90):
     h24, h25 = 98.9 - origine, 102.3 - origine
-    print(f"origine {origine:3d} € : hauteur 2024 = {h24:5.1f}, hauteur 2025 = {h25:5.1f}, rapport = {h25 / h24:.2f}")
+    print(f"origine {origine:3d} $ : hauteur 2024 = {h24:5.1f}, hauteur 2025 = {h25:5.1f}, rapport = {h25 / h24:.2f}")
 ```
 <!--sortie-->
 ```text
-origine   0 € : hauteur 2024 =  98.9, hauteur 2025 = 102.3, rapport = 1.03
-origine  97 € : hauteur 2024 =   1.9, hauteur 2025 =   5.3, rapport = 2.79
-origine  90 € : hauteur 2024 =   8.9, hauteur 2025 =  12.3, rapport = 1.38
+origine   0 $ : hauteur 2024 =  98.9, hauteur 2025 = 102.3, rapport = 1.03
+origine  97 $ : hauteur 2024 =   1.9, hauteur 2025 =   5.3, rapport = 2.79
+origine  90 $ : hauteur 2024 =   8.9, hauteur 2025 =  12.3, rapport = 1.38
 ```
 
-À zéro, le rapport est de 1,03 : l'œil voit la hausse réelle. À 97 €, il vaut 2,8 ; à 90 €, 1,4. Le rapport dépasse 2 dès que l'origine dépasse environ 95 €. Une barre dont l'origine n'est pas zéro **ment sur les proportions** : on la réserve aux courbes, ou on le dit explicitement.
+À zéro, le rapport est de 1,03 : l'œil voit la hausse réelle. À 97 \$, il vaut 2,8 ; à 90 \$, 1,4. Le rapport dépasse 2 dès que l'origine dépasse 95,5 \$ (on résout $102{,}3-o=2\,(98{,}9-o)$). Une barre dont l'origine n'est pas zéro **ment sur les proportions** : on réserve l'axe tronqué aux courbes, en le disant explicitement.
 
 ### Corrigé 1.5
 
@@ -456,7 +455,7 @@ corrélation brute : -0.062 | à mois égal : -0.057
 commandes Boutique par jour : sans pluie 15.9 | avec pluie 14.4
 ```
 
-La corrélation est faible dans les deux cas (−0,06), parce que **le hasard quotidien (Poisson) et la saison noient** un effet de −8 %. La comparaison des moyennes (15,9 commandes sans pluie contre 14,4 avec pluie, soit −9 %) est, elle, compatible avec la vérité programmée, mais elle ne tient pas compte de la saison : un jour de pluie n'est pas réparti au hasard dans l'année. Un effet réel de cette taille ne se voit pas à l'œil sur un nuage ; il faut un modèle qui contrôle la saison et le jour de la semaine (chapitre 3) ou un test sur un grand nombre de jours (chapitre 2).
+La corrélation est faible dans les deux cas (−0,06), parce que **le hasard quotidien (Poisson) et la saison noient** un effet de −8 %. La comparaison des moyennes (15,9 commandes sans pluie contre 14,4 avec pluie, soit −9 %) est, elle, compatible avec la vérité programmée, mais elle ne tient pas compte de la saison : les jours de pluie ne sont pas forcément répartis au hasard dans l'année. Un effet réel de cette taille ne se voit pas à l'œil sur un nuage ; il faut un modèle qui contrôle la saison et le jour de la semaine (chapitre 3) ou un test sur un grand nombre de jours (chapitre 2).
 
 ### Corrigé 1.7
 
@@ -473,7 +472,7 @@ effectifs attendus : [[240.0, 3760.0], [240.0, 3760.0]] | khi-deux : 127.7 | V :
 scipy (sans correction) : 127.7
 ```
 
-Les effectifs attendus sont 240 retours et 3 760 non-retours dans chaque ligne ; le khi-deux est la somme des $(\text{observé}-\text{attendu})^2/\text{attendu}$ ; le V de Cramér vaut $\sqrt{\chi^2/(n\,(k-1))}$ avec $k=2$. Le résultat (V proche de 0,13) est du même ordre que celui des données réelles (0,118) : la liaison est modeste mais indiscutable sur 8 000 lignes.
+Les effectifs attendus sont 240 retours et 3 760 non-retours dans chaque ligne ; le khi-deux est la somme des $(\text{observé}-\text{attendu})^2/\text{attendu}$ ; le V de Cramér vaut $\sqrt{\chi^2/(n\,(k-1))}$ où $k$ est le plus petit des deux nombres, lignes ou colonnes (ici $k=2$). Le résultat (V proche de 0,13) est du même ordre que celui des données réelles (0,118) : la liaison est modeste mais indiscutable sur 8 000 lignes.
 
 ### Corrigé 1.8
 
@@ -535,13 +534,14 @@ La référence est la médiane de 47, 45, 46 et 48, soit 46,5. L'écart relatif 
 
 ```python
 vrais = set(vi["date"])
-for seuil in (3, 3.5, 4, 5, 6):
+for seuil in (2.5, 3, 3.5, 4, 5, 6):
     s = O.signaler(jz, doublons, seuil)
     fausses, ratees = len(s - vrais), len(vrais - s)
     print(f"seuil {seuil} : {fausses:2d} fausses alertes, {ratees} incidents ratés | coût (1 ; 20) = {fausses + 20 * ratees:3d} | (1 ; 5) = {fausses + 5 * ratees:3d} | (1 ; 1) = {fausses + ratees:3d}")
 ```
 <!--sortie-->
 ```text
+seuil 2.5 : 40 fausses alertes, 0 incidents ratés | coût (1 ; 20) =  40 | (1 ; 5) =  40 | (1 ; 1) =  40
 seuil 3 : 19 fausses alertes, 2 incidents ratés | coût (1 ; 20) =  59 | (1 ; 5) =  29 | (1 ; 1) =  21
 seuil 3.5 :  7 fausses alertes, 2 incidents ratés | coût (1 ; 20) =  47 | (1 ; 5) =  17 | (1 ; 1) =   9
 seuil 4 :  5 fausses alertes, 2 incidents ratés | coût (1 ; 20) =  45 | (1 ; 5) =  15 | (1 ; 1) =   7
@@ -549,7 +549,7 @@ seuil 5 :  1 fausses alertes, 5 incidents ratés | coût (1 ; 20) = 101 | (1 ; 5
 seuil 6 :  0 fausses alertes, 6 incidents ratés | coût (1 ; 20) = 120 | (1 ; 5) =  30 | (1 ; 1) =   6
 ```
 
-Avec un incident raté qui coûte 20 fois une fausse alerte, le coût total est minimal au **seuil 4** (45 unités) ; avec 5 fois, c'est encore le seuil 4 (15), mais l'écart avec les autres se réduit. Si les deux erreurs coûtaient autant (1 contre 1), les seuils 5 et 6 (coût 6) battraient le seuil 4 (coût 7) : plus l'incident raté est bon marché, plus le seuil optimal monte. Un seuil n'est pas une propriété du jeu de données : c'est une **décision** qui encode un coût.
+Avec un incident raté qui coûte 20 fois une fausse alerte, le coût total est minimal au **seuil 2,5** (40 unités) : 40 enquêtes pour rien coûtent encore moins que les deux incidents ratés et les cinq fausses alertes du seuil 4 (45). Avec 5 fois, le meilleur devient le **seuil 4** (15). Si les deux erreurs coûtaient autant (1 contre 1), les seuils 5 et 6 (coût 6) battraient le seuil 4 (coût 7) : plus l'incident raté est bon marché, plus le seuil optimal monte. Un seuil n'est pas une propriété du jeu de données : c'est une **décision** qui encode un coût.
 
 ### Corrigé 1.12
 
@@ -567,7 +567,7 @@ sans calendrier : 11 jours signalés, précision 55 %, rappel 75 %
 avec calendrier : 7 jours signalés, précision 86 %, rappel 75 %
 ```
 
-Écarter les premiers jours de janvier retire les faux positifs qui tombent à cette période : la **précision** monte, le **rappel** ne change pas (aucun incident injecté ne tombe là). Le risque est de **masquer un vrai incident** survenant un 3 janvier : le calendrier doit être **précis** (par exemple le 1ᵉʳ janvier seulement) et revu chaque année.
+Écarter les premiers jours de janvier retire les faux positifs qui tombent à cette période : la **précision** monte, le **rappel** ne change pas (aucun incident injecté ne tombe là). Le risque est de **masquer un vrai incident** survenant un 3 janvier : le calendrier doit être **précis** (par exemple le 1ᵉʳ janvier seulement) et revu chaque année. De plus, nous avons écrit cette règle **après** avoir vu les fausses alertes, et nous la jugeons sur les mêmes données : le gain de précision est sans doute un peu optimiste.
 
 ### Corrigé 1.13
 
@@ -603,6 +603,8 @@ print("2. manquants :", int(liv.isna().sum().sum()), "| types : dates en texte")
 print("3. délai : médiane", d.median(), "j, centile 90 :", d.quantile(0.9), "j, plus de 8 jours :", round((d > 8).mean() * 100, 1), "%")
 print("4. transporteur C : délai moyen", round(liv.loc[liv["transporteur"] == "Transporteur C", "delai"].mean(), 2), "j contre", round(liv.loc[liv["transporteur"] == "Transporteur A", "delai"].mean(), 2), "j pour A")
 print("5. colis abîmés :", round(liv["colis_abime"].mean() * 100, 1), "% | retards sur délai promis :", round(liv["retard"].mean() * 100, 1), "%")
+dec = pd.to_datetime(liv["date_commande"]).dt.month == 12
+print("6. retards en décembre :", round(liv.loc[dec, "retard"].mean() * 100, 1), "% | les autres mois :", round(liv.loc[~dec, "retard"].mean() * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
@@ -611,6 +613,7 @@ print("5. colis abîmés :", round(liv["colis_abime"].mean() * 100, 1), "% | ret
 3. délai : médiane 6.0 j, centile 90 : 8.0 j, plus de 8 jours : 3.8 %
 4. transporteur C : délai moyen 6.68 j contre 5.21 j pour A
 5. colis abîmés : 1.7 % | retards sur délai promis : 26.6 %
+6. retards en décembre : 55.5 % | les autres mois : 21.6 %
 ```
 
-Un compte rendu d'une page reprend ces cinq lignes en phrases : *grain et période* ; *qualité* (rien ne manque, dates à convertir) ; *niveau de service* (médiane de 6 jours, 9 commandes sur 10 sous 8 jours) ; *relation notable* (le transporteur C est plus lent, à confirmer par un test et par une régression) ; *anomalies* (les retards se concentrent en décembre, à explorer au chapitre 11) ; *question ouverte* (le retard coûte-t-il des retours ?).
+Un compte rendu d'une page reprend ces six lignes en phrases : *grain et période* ; *qualité* (rien ne manque, dates à convertir) ; *niveau de service* (médiane de 6 jours, plus de 9 commandes sur 10 livrées en 8 jours ou moins) ; *relation notable* (le transporteur C est plus lent, à confirmer par un test et par une régression) ; *anomalies* (les retards sont bien plus fréquents en décembre, à explorer au chapitre 11) ; *question ouverte* (le retard coûte-t-il des retours ?).

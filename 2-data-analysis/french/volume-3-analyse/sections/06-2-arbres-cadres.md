@@ -48,7 +48,7 @@ x24 = d["x"][d["x"]["annee"] == 2024]
 t = pd.concat([x24.groupby("canal")["montant"].sum().rename("2024"), x25.groupby("canal")["montant"].sum().rename("2025")], axis=1)
 t["écart ($)"] = t["2025"] - t["2024"]; t["part de l'écart"] = (t["écart ($)"] / t["écart ($)"].sum() * 100).round(0)
 print(t.round(0).astype(int).to_string())
-print("total :", int(t["écart ($)"].sum()), "$")
+print("total :", round(t["écart ($)"].sum()), "$")
 ```
 <!--sortie-->
 ```text
@@ -57,13 +57,13 @@ canal
 Boutique  558143  560974       2831                2
 Réseaux   128787  146074      17287               13
 Site      502531  617715     115184               85
-total : 135302 $
+total : 135303 $
 ```
 
-(Le tableau se lit sans calcul : le **site** explique 85 % de la hausse du chiffre d'affaires, la boutique presque rien.)
+(Les lignes sont arrondies au dollar, d'où un dollar d'écart avec le total. Le tableau se lit sans calcul : le **site** explique 85 % de la hausse du chiffre d'affaires, la boutique presque rien.)
 
 ```python hide
-assert int(t["écart ($)"].sum()) == 135302
+assert round(t["écart ($)"].sum()) == 135303
 assert list(t["part de l'écart"].astype(int)) == [2, 13, 85]
 cat = pd.concat([x24.groupby("categorie")["montant"].sum().rename("a"), x25.groupby("categorie")["montant"].sum().rename("b")], axis=1)
 cat["e"] = cat["b"] - cat["a"]
@@ -74,9 +74,9 @@ Par catégorie, la hausse vient surtout du **Jardin** (+44 245 \$) et de la **Ma
 
 Le même exercice vaut pour la **marge** : une marge est un produit de trois facteurs, comme le chiffre d'affaires.
 
-$$\text{marge brute}=\text{commandes}\times\underbrace{\text{panier moyen hors taxe}}_{\text{prix}\times\text{mix}}\times\text{taux de marge}.$$
+$$\text{marge brute}=\text{commandes}\times\underbrace{\text{panier moyen hors taxe}}_{\text{articles}\times\text{prix moyen}}\times\text{taux de marge}.$$
 
-En 2025, les 12 946 commandes, un panier moyen hors taxe de 85,27 \$ et un taux de marge de 37,96 % redonnent la marge brute de 419 017 \$ (identité à vérifier dans le cahier, application 6.2). Comme pour le site, on sait maintenant que la marge peut bouger parce qu'on vend **plus** (commandes), **plus cher** (panier), ou **mieux** (taux de marge, c'est-à-dire le mix de produits et les remises).
+En 2025, les 12 946 commandes, un panier moyen hors taxe de 85,27 \$ et un taux de marge de 37,96 % redonnent la marge brute de 419 017 \$ (identité à vérifier dans le cahier, application 6.3). Comme pour le site, on sait maintenant que la marge peut bouger parce qu'on vend **plus souvent** (commandes), **davantage à chaque fois** (panier), ou **mieux** (taux de marge : les prix, les coûts d'achat, les remises et le **mix**, c'est-à-dire la répartition des ventes entre les produits).
 
 Appliquons la même logique à l'**écart de marge** entre 2024 et 2025. Trois facteurs, trois effets : on valorise chaque effet en remplaçant les facteurs un par un de l'année 2024 à l'année 2025, dans l'ordre (commandes, puis panier hors taxe, puis taux de marge).
 
@@ -93,11 +93,12 @@ print("écart de marge :", round(m25 - m24), "$ = volume", round(e_volume), "+ p
 écart de marge : 60450 $ = volume 27270 + panier 13517 + taux de marge 19662
 ```
 
-La marge brute gagne **60 450 \$**, dont 27 270 \$ grâce au volume, 13 517 \$ grâce au panier et **19 662 \$ grâce au taux de marge** (de 36,2 % à 38,0 %). Le dernier effet est le plus intéressant : il ne vient ni du trafic ni du prix moyen mais du **mix** (ce que l'on vend) et des **remises**. C'est un indice que quelque chose a changé dans l'assortiment ou la politique de prix, à instruire au chapitre 7.
+La marge brute gagne **60 450 \$**, dont 27 270 \$ grâce au volume, 13 517 \$ grâce au panier et **19 662 \$ grâce au taux de marge** (de 36,2 % à 38,0 %). Le dernier effet est le plus intéressant : la boutique vend-elle de meilleurs produits, avec moins de remises ? Un contrôle s'impose avant de le croire. Les prix catalogue ont augmenté de 3 % au 1er janvier 2025, et notre table ne donne qu'un seul coût d'achat par produit, le même pour les deux années. Aux prix de 2024, le taux de marge de 2025 aurait été de 36,1 % : le gain vient **de la hausse des prix**, ni du mix ni des remises. L'arbre a **localisé** l'écart ; il a fallu un calcul de plus pour le comprendre, et le chapitre 7 en donne la méthode.
 
 ```python hide
 assert [round(v) for v in (m25 - m24, e_volume, e_panier, e_taux)] == [60450, 27270, 13517, 19662]
 assert abs(m25 - m24 - e_volume - e_panier - e_taux) < 1e-6 and (round(t24 * 100, 1), round(t25 * 100, 1)) == (36.2, 38.0)
+assert round((1 - (1 - t25) * 1.03) * 100, 1) == 36.1     # taux de marge de 2025 aux prix de 2024 (coûts inchangés)
 ```
 
 ### 6.2.3 Lire l'arbre pour localiser un écart
@@ -130,13 +131,13 @@ Un tableau de bord complet couvre plusieurs arbres : un cadre de référence aid
 | Cadre | Principe | Application à la boutique |
 |---|---|---|
 | **Tableau de bord équilibré** | quatre points de vue : finances, clients, processus internes, apprentissage | marge ; clients actifs ; livraisons à l'heure, ruptures ; formation de l'équipe de vente |
-| **AARRR** (« métriques pirates ») | cinq étapes du parcours client : acquisition, activation, rétention, revenu, recommandation | sessions ; ajout au panier ; clients actifs ; CA ; (recommandation : pas de mesure disponible) |
+| **AARRR** (« métriques pirates ») | cinq étapes du parcours client : acquisition, activation, rétention, revenu, recommandation | sessions ; ajout au panier ; clients actifs ; CA ; (recommandation : pas de mesure dans les données de ce volume) |
 | **OKR** (objectifs et résultats clés) | un objectif qualitatif, 2 à 4 résultats mesurables, sur un trimestre | « Livrer à temps » ; livraisons à l'heure de 73 % à 85 %… |
 | **Étoile du Nord** (*North Star*) | un seul indicateur qui résume la valeur apportée aux clients | « commandes livrées à l'heure et sans retour » |
 
 #### Le parcours AARRR sur nos données
 
-Le cadre AARRR se lit bien sur un **entonnoir** : on compte à chaque étape combien de sessions poursuivent.
+Le cadre AARRR se lit bien sur un **entonnoir** : on compte à chaque étape combien de sessions poursuivent. (L'entonnoir d'une visite couvre l'acquisition, l'activation et le revenu ; la rétention se lit dans les cohortes du chapitre 4.)
 
 ```python
 s = d["sess"]
@@ -193,7 +194,7 @@ Un OKR est une **cible** avec un point de départ mesuré : nous verrons en 6.3 
 
 #### L'étoile du Nord : un chiffre qui résume la valeur
 
-L'idée de l'étoile du Nord est de choisir **un indicateur qui ne s'améliore que si le client est vraiment servi**. Pour la boutique, un candidat : la part des commandes livrées **à l'heure et sans retour**. Elle croise la logistique (retard) et la qualité (retour), deux dimensions que les indicateurs séparés regardent isolément.
+L'idée de l'étoile du Nord est de choisir **un indicateur qui ne s'améliore que si le client est vraiment servi**. Pour la boutique, un candidat : la part des commandes expédiées (site et réseaux) livrées **à l'heure et sans retour**. Elle croise la logistique (retard) et la qualité (retour), deux dimensions que les indicateurs séparés regardent isolément.
 
 ```python
 l = d["liv"][d["liv"]["date_commande"] >= "2025-01-01"].copy()
@@ -206,7 +207,7 @@ print("livrées à l'heure :", round((1 - l["retard"].mean()) * 100, 1), "% | sa
 livrées à l'heure : 73.5 % | sans retour : 81.9 % | les deux : 59.9 %
 ```
 
-Deux indicateurs à 73 % et 82 % se combinent en **60 %** : à peine plus d'une commande sur deux est livrée à temps **et** conservée. Ce chiffre, plus bas et plus parlant, est celui que l'on peut raconter à toute l'équipe.
+Deux indicateurs à 73 % et 82 % se combinent en **60 %** : six commandes sur dix seulement sont livrées à temps **et** conservées en entier. Ce chiffre, plus bas et plus parlant, est celui que l'on peut raconter à toute l'équipe.
 
 ```python hide
 assert [round(v * 100, 1) for v in (s["ajout_panier"].mean(), s["debut_paiement"].mean(), s["commande"].mean())] == [14.3, 8.2, 4.8]

@@ -140,9 +140,10 @@ def fig_panier():
     ax[0].set_title("Panier (échelle ordinaire)"); ax[0].set_xlabel("$"); ax[0].set_ylabel("commandes"); _fmt_k(ax[0])
     ax[1].hist(x, bins=np.logspace(np.log10(x.min()), np.log10(x.max()), 40), color=AQUA, alpha=0.85); ax[1].set_xscale("log")
     ax[1].set_title("Même panier, échelle logarithmique"); ax[1].set_xlabel("$ (échelle log)"); ax[1].grid(True, which="major")
-    ax[1].set_xticks([5, 10, 25, 50, 100, 250, 500]); ax[1].set_xticklabels(["5", "10", "25", "50", "100", "250", "500"])
+    ax[1].set_xticks([5, 10, 20, 50, 100, 200, 500]); ax[1].set_xticklabels(["5", "10", "20", "50", "100", "200", "500"], fontsize=8)
     ax[2].boxplot(x, vert=True, widths=0.5, showfliers=False, patch_artist=True, boxprops=dict(facecolor="#cde2fb", edgecolor=BLEU), medianprops=dict(color=ORANGE), whiskerprops=dict(color=BLEU), capprops=dict(color=BLEU))
     ax[2].set_title("Boîte à moustaches"); ax[2].set_xticks([]); ax[2].set_ylabel("$")
+    fig.subplots_adjust(wspace=0.3)
     save(fig, "ch01-panier.png")
 
 
@@ -151,7 +152,7 @@ def fig_classes():
     fig, ax = plt.subplots(1, 3, figsize=(11, 2.9), sharey=False)
     for a, (b, t) in zip(ax, [(5, "5 classes : trop grossier"), (17, "17 classes (règle de Sturges)"), (177, "177 classes : trop fin")]):
         a.hist(x, bins=b, color=BLEU, alpha=0.85); a.set_title(t); a.set_xlabel("$"); _fmt_k(a)
-    ax[0].set_ylabel("commandes")
+    ax[0].set_ylabel("commandes"); fig.subplots_adjust(wspace=0.32)
     save(fig, "ch01-classes.png")
 
 
@@ -186,7 +187,7 @@ def fig_delais():
     setup(); d = charger()["liv"]["delai"]
     fig, ax = plt.subplots(figsize=(6.2, 3.0))
     v = d.value_counts().sort_index(); ax.bar(v.index, v.values, color=BLEU)
-    ax.axvline(d.median(), color=ORANGE, ls="--"); ax.text(d.median() + 0.15, v.max() * 0.95, f"médiane {d.median():.0f} j", color=ORANGE, fontsize=8)
+    ax.axvline(d.median(), color=ORANGE, ls="--"); ax.text(d.median() - 0.15, v.max() * 1.06, f"médiane {d.median():.0f} j", color=ORANGE, fontsize=8, ha="right"); ax.set_ylim(0, v.max() * 1.15)
     p90 = d.quantile(0.9); ax.axvline(p90, color=VIOLET, ls=":"); ax.text(p90 + 0.15, v.max() * 0.8, f"90 % livrées en {p90:.0f} j ou moins", color=VIOLET, fontsize=8)
     ax.set_xlabel("délai de livraison (jours)"); ax.set_ylabel("commandes"); ax.set_title("Délais de livraison : une variable discrète, une queue à droite"); _fmt_k(ax)
     save(fig, "ch01-delais.png")
@@ -284,6 +285,7 @@ def fig_rupture_prix():
     ax[0].set_xticks(range(0, 36, 6)); ax[0].set_xticklabels(lab, fontsize=8); ax[0].set_ylabel("panier moyen ($)"); ax[0].set_title("Panier moyen : la saison masque la hausse")
     ax[1].plot(range(36), idx.values, color=AQUA, marker="o", ms=3); ax[1].axvline(23.5, color=ORANGE, ls="--")
     ax[1].set_xticks(range(0, 36, 6)); ax[1].set_xticklabels(lab, fontsize=8); ax[1].set_ylabel("prix payé / prix catalogue 2023-2024"); ax[1].set_title("Prix à produits constants : une marche de 3 %")
+    fig.subplots_adjust(wspace=0.32)
     save(fig, "ch01-rupture-prix.png")
 
 

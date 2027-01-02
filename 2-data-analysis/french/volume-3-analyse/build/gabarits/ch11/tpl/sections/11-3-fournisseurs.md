@@ -4,7 +4,7 @@ Un stock bien réglé suppose que le fournisseur livre quand il l'a dit. Cette s
 
 ### 11.3.1 Promis contre réel : deux façons de mesurer un retard
 
-Chaque commande d'achat porte un **délai promis** (7, 10, 14 ou 21 jours selon le produit) et un **délai réel**. L'**écart** est la différence : positif, le fournisseur est en retard ; négatif ou nul, il est à l'heure ou en avance. Mais comment compter les « retards » ? Un jour de retard n'a pas le même sens qu'une semaine. Deux conventions se complètent : le **taux de retard strict** (toute commande avec un écart positif) et le **taux de retard significatif**, avec une tolérance fixée **avant** de regarder les résultats, ici **3 jours ou plus**.
+Chaque commande d'achat porte un **délai promis** (7, 10, 14 ou 21 jours) et un **délai réel**. L'**écart** est la différence : positif, le fournisseur est en retard ; négatif ou nul, il est à l'heure ou en avance. Mais comment compter les « retards » ? Un jour de retard n'a pas le même sens qu'une semaine. Deux conventions se complètent : le **taux de retard strict** (toute commande avec un écart positif) et le **taux de retard significatif**, avec une tolérance fixée **avant** de regarder les résultats, ici **3 jours ou plus**.
 
 ```python
 rea["retard_3j"] = (rea["ecart_j"] >= 3).astype(int)
@@ -60,6 +60,10 @@ aut = carte[carte["f"] != "E"]
 NUM("n_min_f", int(carte["n"].min())); NUM("n_max_f", int(carte["n"].max()))
 NUM("autres_r3_min", aut["retard3"].min(), 1); NUM("autres_r3_max", aut["retard3"].max(), 1)
 NUM("autres_svc_min", aut["service"].min(), 1); NUM("autres_svc_max", aut["service"].max(), 1)
+ecp = {k[-1]: x["ecart_j"] for k, x in rea.groupby("fournisseur") if k[-1] != "E"}
+paires = {(a, b): stats.ttest_ind(ecp[a], ecp[b], equal_var=False).pvalue for a in ecp for b in ecp if a < b}
+mini = min(paires, key=paires.get)
+NUM("n_paires", len(paires)); NUM("p_min_paire", f"{mini[0]}-{mini[1]} {paires[mini]:.3f}")
 fig, axes = plt.subplots(1, 3, figsize=(8.6, 3.3), sharey=True)
 y = np.arange(len(carte))[::-1]
 for ax, (v, lo, hi, tit) in zip(axes, [("retard3", "r_bas", "r_haut", "Retard de 3 jours ou plus (%)"), ("ecart", "e_bas", "e_haut", "Écart moyen (jours)"), ("service", "s_bas", "s_haut", "Taux de service (%)")]):
@@ -73,19 +77,20 @@ fig.savefig("figures/ch11-fournisseurs.png", dpi=200, bbox_inches="tight"); plt.
 
 ![Carte de performance des huit fournisseurs avec intervalles de confiance à 95 % : retards de trois jours ou plus, écart moyen de délai et taux de service. Le fournisseur E se détache nettement.](figures/ch11-fournisseurs.png)
 
-Le fournisseur **E** se détache sur les trois mesures : {{fe_r3}} % de retards de 3 jours ou plus (intervalle de {{fe_r3_bas}} à {{fe_r3_haut}} %), un écart moyen de {{fe_ec}} jours et un taux de service de {{fe_svc}} %. Les sept autres sont **groupés** : leurs taux de retard vont de {{autres_r3_min}} à {{autres_r3_max}} % et leurs taux de service de {{autres_svc_min}} à {{autres_svc_max}} %. Entre eux, les intervalles se chevauchent largement : avec {{n_min_f}} à {{n_max_f}} commandes chacun, **on ne peut pas dire** que le fournisseur G est meilleur que le A ou que le H est moins bon que le B. Un classement de huit fournisseurs par la valeur brute d'un indicateur invente des rangs que les données ne soutiennent pas.
+Le fournisseur **E** se détache sur les trois mesures : {{fe_r3}} % de retards de 3 jours ou plus (intervalle de {{fe_r3_bas}} à {{fe_r3_haut}} %), un écart moyen de {{fe_ec}} jours et un taux de service de {{fe_svc}} %. Les sept autres sont **groupés** : leurs taux de retard vont de {{autres_r3_min}} à {{autres_r3_max}} % et leurs taux de service de {{autres_svc_min}} à {{autres_svc_max}} %. Entre eux, les intervalles se chevauchent largement : avec {{n_min_f}} à {{n_max_f}} commandes chacun, **on ne peut pas dire** que le fournisseur G est meilleur que le A ou que le H est moins bon que le B. Même la paire la plus éloignée sur l'écart moyen (F et G) ne donne qu'une p-valeur de 0,03, ce qui n'a rien de remarquable quand on a regardé 21 paires possibles (comparaisons multiples, section 2.2.5). Un classement de huit fournisseurs par la valeur brute d'un indicateur invente des rangs que les données ne soutiennent pas.
 
 > 🧪 **Remarque.** Le test de Student sur l'écart moyen (E contre les autres) est écrasant, mais il n'ajoute rien à la figure : quand les intervalles sont aussi séparés, l'analyste peut s'épargner le test et **montrer l'image**. Le test est utile pour les cas limites, comme l'éventuelle différence entre H et G.
 
 ### 11.3.4 Une note multicritère, et sa fragilité
 
-La gérante demande « une note par fournisseur ». On peut la construire en combinant les critères avec des **pondérations**. Une méthode simple : ramener chaque critère entre 0 (pire fournisseur) et 1 (meilleur) puis calculer une moyenne pondérée, par exemple 40 % pour la ponctualité, 40 % pour la quantité, 20 % pour la régularité (écart-type du délai).
+La gérante demande « une note par fournisseur ». On peut la construire en combinant les critères avec des **pondérations**. Une méthode simple : ramener chaque critère entre 0 (pire fournisseur) et 1 (meilleur) puis calculer une moyenne pondérée, par exemple 40 % pour la ponctualité, 40 % pour la quantité, 20 % pour la régularité (écart-type du délai). Voici les rangs des fournisseurs avec quatre jeux de pondérations.
 
 ```python
 reg = rea.groupby("fournisseur")["delai_reel_j"].std()
 crit = pd.DataFrame({"ponctualite": -carte.set_index("f")["retard3"].values, "quantite": carte["service"].values, "regularite": -reg.values}, index=carte["f"])
 norm = (crit - crit.min()) / (crit.max() - crit.min())
-poids = {"A": [0.4, 0.4, 0.2], "B": [0.6, 0.2, 0.2], "C": [0.2, 0.6, 0.2], "D": [0.34, 0.33, 0.33]}
+poids = {"40/40/20": [0.4, 0.4, 0.2], "60/20/20": [0.6, 0.2, 0.2],
+         "20/60/20": [0.2, 0.6, 0.2], "34/33/33": [0.34, 0.33, 0.33]}
 rangs = pd.DataFrame({k: (norm @ pd.Series(w, index=norm.columns)).rank(ascending=False).astype(int) for k, w in poids.items()})
 print(rangs.T)
 ```
@@ -96,9 +101,13 @@ NUM("rang_e_min", min(dernier.values())); NUM("rang_e_max", max(dernier.values()
 ecart_rangs = (rangs.drop(index="E").max(axis=1) - rangs.drop(index="E").min(axis=1))
 NUM("ecart_rang_max", int(ecart_rangs.max())); NUM("f_rang_min", int(rangs.loc["F"].min())); NUM("f_rang_max", int(rangs.loc["F"].max()))
 NUM("g_rang", int(rangs.loc["G"].max()))
+crit2 = crit.assign(regularite=-rea.groupby("fournisseur")["ecart_j"].std().values)
+norm2 = (crit2 - crit2.min()) / (crit2.max() - crit2.min())
+rangs2 = pd.DataFrame({k: (norm2 @ pd.Series(w, index=norm2.columns)).rank(ascending=False).astype(int) for k, w in poids.items()})
+NUM("f_rang2", sorted(set(rangs2.loc["F"]))); NUM("a_rang2", sorted(set(rangs2.loc["A"]))); NUM("e_rang2", sorted(set(rangs2.loc["E"]))); NUM("g_rang2", sorted(set(rangs2.loc["G"])))
 ```
 
-Le fournisseur E est **dernier (rang {{rang_e_max}}) quelles que soient les pondérations**. Pour les sept autres, les rangs bougent peu mais bougent : le fournisseur F, par exemple, va du **{{f_rang_min}}e au {{f_rang_max}}e rang** selon les poids, soit {{ecart_rang_max}} places d'écart, alors que ses intervalles chevauchent ceux de ses voisins. La note multicritère est donc utile pour **repérer les cas extrêmes** (E en dernier, G en tête), pas pour départager des fournisseurs voisins : c'est le même enseignement que pour les intervalles.
+Le fournisseur E est **dernier (rang {{rang_e_max}}) quelles que soient les pondérations**. Pour les sept autres, les rangs bougent peu mais bougent : le fournisseur F, par exemple, va du **{{f_rang_min}}e au {{f_rang_max}}e rang** selon les poids, soit {{ecart_rang_max}} places d'écart, alors que ses intervalles chevauchent ceux de ses voisins. Le choix de la mesure compte autant que les poids : l'écart-type du délai réel mélange aussi les délais promis (de 7 à 21 jours), qui ne relèvent pas de la régularité. Calculée plutôt sur l'écart, la régularité fait descendre F au 7e rang et monter A au 2e, quels que soient les poids ; E reste dernier et G premier. La note multicritère est donc utile pour **repérer les cas extrêmes** (E en dernier, G en tête), pas pour départager des fournisseurs voisins : c'est le même enseignement que pour les intervalles.
 
 > ⚠️ **Piège.** Une note unique donne une impression de précision que les données n'ont pas. Si l'on doit publier un classement, on publie aussi la **sensibilité aux pondérations** et les intervalles : la gérante choisira les poids qui correspondent à ses priorités (ponctualité, complétude, régularité), pas l'analyste.
 
@@ -106,7 +115,7 @@ Le fournisseur E est **dernier (rang {{rang_e_max}}) quelles que soient les pond
 
 ### 11.3.5 Ce que coûte un fournisseur peu fiable : un rejeu
 
-Pour relier fournisseurs et ruptures, on réutilise le rejeu de la section 11.2.4, mais avec des délais tirés dans les **commandes d'achat de chaque fournisseur** (limitées aux produits à délai promis de 7, 10 ou 14 jours, comme ceux du fichier des stocks). On compare ce que donnerait un réapprovisionnement **entièrement** auprès de E ou entièrement auprès d'un fournisseur fiable comme G, avec la règle de commande actuelle puis avec la règle de la formule recalculée pour chaque fournisseur.
+Pour relier fournisseurs et ruptures, on réutilise le rejeu de la section 11.2.4, mais avec des délais tirés dans les **commandes d'achat de chaque fournisseur** (limitées aux commandes à délai promis de 7, 10 ou 14 jours, comme celles du fichier des stocks). On compare ce que donnerait un réapprovisionnement **entièrement** auprès de E ou entièrement auprès d'un fournisseur fiable comme G, avec la règle de commande actuelle puis avec la règle de la formule recalculée pour chaque fournisseur.
 
 ```python
 def delais_fournisseur(f):
@@ -130,7 +139,7 @@ NUM("couv_e_adapt", e[3][1], 1); NUM("couv_g_adapt", g_[3][1], 1); NUM("rup_e_ad
 NUM("surcout_stock_e", (e[3][1] / g_[3][1] - 1) * 100, 0)
 ```
 
-Avec la règle de commande actuelle, un approvisionnement chez G (délai moyen de {{L_g}} jours, écart-type de {{Ls_g}}) donnerait {{rup_g_act}} % de jours en rupture, un approvisionnement chez E (délai moyen de {{L_e}} jours, écart-type de {{Ls_e}}) {{rup_e_act}} %. Pour tenir un service raisonnable avec E, il faut **adapter la règle** : le stock moyen monte alors à {{couv_e_adapt}} jours de demande (pour {{rup_e_adapt}} % de ruptures), contre {{couv_g_adapt}} jours avec G ({{rup_g_adapt}} % de ruptures). **Le fournisseur peu fiable coûte {{surcout_stock_e}} % de stock en plus pour un service comparable** : c'est son vrai prix, celui qui ne figure pas sur la facture.
+Avec la règle de commande actuelle, un approvisionnement chez G (délai moyen de {{L_g}} jours, écart-type de {{Ls_g}}) donnerait {{rup_g_act}} % de jours en rupture, un approvisionnement chez E (délai moyen de {{L_e}} jours, écart-type de {{Ls_e}}) {{rup_e_act}} %. Pour tenir un service raisonnable avec E, il faut **adapter la règle** : le stock moyen monte alors à {{couv_e_adapt}} jours de demande (pour {{rup_e_adapt}} % de ruptures), contre {{couv_g_adapt}} jours avec G ({{rup_g_adapt}} % de ruptures). **Le fournisseur peu fiable coûte {{surcout_stock_e}} % de stock en plus pour un service comparable, quoique un peu inférieur** : c'est une part de son vrai prix, celle qui ne figure pas sur la facture. Et le rejeu ne compte que les délais : il suppose que chaque commande arrive complète, alors que E ne livre en moyenne que 85 % de ce qui est commandé.
 
 ### 11.3.6 Pièges de la comparaison de fournisseurs
 
@@ -138,7 +147,7 @@ Quatre pièges guettent l'analyste.
 
 **Les petits échantillons.** Huit fournisseurs, chacun {{n_min_f}} à {{n_max_f}} commandes : suffisant pour repérer E, pas pour classer les sept autres. Dès que l'on croise le fournisseur avec le produit, les cellules tombent à une ou deux commandes et plus rien n'est lisible.
 
-**Le mélange de produits et de délais promis.** Un fournisseur qui livre des produits à 21 jours aura un écart en jours plus grand qu'un autre qui livre à 7 jours, sans être moins fiable. Quand les délais promis diffèrent, on compare l'**écart relatif** (écart divisé par le délai promis) ou l'on stratifie par délai promis.
+**Le mélange de produits et de délais promis.** Un fournisseur qui livre des produits à 21 jours aura tendance à avoir des écarts en jours plus grands qu'un autre qui livre à 7 jours, sans être moins fiable. Quand les délais promis diffèrent, on compare l'**écart relatif** (écart divisé par le délai promis) ou l'on stratifie par délai promis.
 
 **La sélection.** La gérante confie peut-être ses produits les plus difficiles à un fournisseur donné : sa performance reflète alors aussi la difficulté des produits, pas seulement son sérieux. Ici, l'affectation est aléatoire dans les données, ce qui n'est presque jamais le cas en réalité.
 
@@ -146,7 +155,7 @@ Quatre pièges guettent l'analyste.
 
 ### 11.3.7 Ce que la vérité programmée dit
 
-Les données ont été fabriquées avec des paramètres connus : pour le fournisseur E, une probabilité de retard supplémentaire de 45 % (de 3 à 14 jours) et un taux de service tiré entre 70 et 100 % (moyenne 85 %) ; pour tous les autres, 10 % de retard supplémentaire et un taux de service entre 96 et 100 % (moyenne 98 %).
+Les données ont été fabriquées avec des paramètres connus : pour le fournisseur E, une probabilité de retard supplémentaire de 45 % (de 3 à 14 jours) et un taux de service tiré entre 70 et 100 % (moyenne 85 %) ; pour tous les autres, 10 % de retard supplémentaire et un taux de service entre 96 et 100 % (moyenne 98 %). Un petit bruit aléatoire s'ajoute à tous les délais.
 
 | Quantité | Vérité programmée | Observé |
 |---|---|---|
@@ -160,5 +169,5 @@ L'analyse retrouve **le seul fournisseur réellement différent** et ne distingu
 > ✅ **À retenir.**
 > - Un **retard** se définit avec une tolérance fixée à l'avance ; on mesure aussi la **quantité** reçue.
 > - Une **carte de performance** donne pour chaque fournisseur ses indicateurs **et leurs intervalles** : elle repère les cas extrêmes, pas les écarts de quelques points.
-> - Une **note multicritère** dépend de ses pondérations ; on publie sa sensibilité.
-> - Le **vrai coût** d'un fournisseur peu fiable est le stock supplémentaire qu'il impose pour un même service ; un **rejeu** le chiffre.
+> - Une **note multicritère** dépend de ses pondérations et des mesures choisies ; on publie sa sensibilité.
+> - Le **vrai coût** d'un fournisseur peu fiable comprend le stock supplémentaire qu'il impose pour un même service ; un **rejeu** le chiffre.

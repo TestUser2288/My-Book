@@ -1,6 +1,6 @@
 # Series 2 (Data Analyst), Volume III: Analysis
 
-*Finding answers in the data.* English edition, the main version of the series: book (TBD p.) and exercises and applications workbook (TBX p.). The French version is in `../../french/volume-3-analyse`. See `/HANDOFF.md` (section 19) and `/CONVENTIONS.md`; terms and names follow `../GLOSSARY.md`.
+*Finding answers in the data.* English edition, the main version of the series: book (299 p.) and exercises and applications workbook (165 p.). The French version is in `../../french/volume-3-analyse`. See `/HANDOFF.md` (section 19) and `/CONVENTIONS.md`; terms and names follow `../GLOSSARY.md`.
 
 | Chapter | Contents |
 |---|---|

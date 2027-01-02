@@ -11,13 +11,13 @@ Chaque volume est publié en **deux ouvrages** : le **livre** (explications, dé
 | Série | Volume | Livre | Cahier |
 |---|---|---|---|
 | 1 · Data Science | **I. Fondations** (maths, probabilités, statistique, programmation, SQL, outils) | **écrit** · 263 p. | **écrit** · 150 p. |
-| 1 · Data Science | **II. Modélisation statistique** (régression, GLM, multivarié, séries temporelles, survie, bayésien ; ➕ causal, plans d'expériences, spatial) | **écrit** · 374 p. | **écrit** · 278 p. |
-| 1 · Data Science | **III. Apprentissage automatique** (démarche et validation, modèles supervisés, non supervisé, variables et déséquilibre, évaluation et interprétabilité ; ➕ anomalies, recommandation, semi-supervisé, renforcement) | **écrit** · 282 p. | **écrit** · 186 p. |
+| 1 · Data Science | **II. Modélisation statistique** (régression, GLM, multivarié, séries temporelles, survie, bayésien ; ➕ causal, plans d'expériences, spatial) | **écrit** · 372 p. | **écrit** · 275 p. |
+| 1 · Data Science | **III. Apprentissage automatique** (démarche et validation, modèles supervisés, non supervisé, variables et déséquilibre, évaluation et interprétabilité ; ➕ anomalies, recommandation, semi-supervisé, renforcement) | **écrit** · 284 p. | **écrit** · 186 p. |
 | 1 · Data Science | **IV. Sujets avancés et modernes** (deep learning, NLP et modèles de langage, big data, MLOps, ingénierie des données ; ➕ cloud, applications de démonstration) | **écrit** · 219 p. | **écrit** · 145 p. |
 | 1 · Data Science | **V. Risque et assurance** (scoring et PD/LGD/EAD, actuariat, VaR et stress tests, Bâle, Solvabilité, Takaful ; ➕ vie, réassurance, actif-passif) | **écrit** · 221 p. | **écrit** · 134 p. |
-| 2 · Data Analyst | **I. Fondations** (statistique, Excel, SQL, Python et R, collecte de données) | **écrit** · 213 p. | **écrit** · 108 p. |
-| 2 · Data Analyst | **II. Préparation des données** (nettoyage, transformation et fusion, qualité et réconciliation, documentation ; ➕ confidentialité) | **écrit** · 194 p. | **écrit** · 114 p. |
-| 2 · Data Analyst | **III. Analyse** (exploration, tests et A/B, régression, segmentation et cohortes, séries temporelles, KPI ; ➕ écarts, Pareto, finance, marketing web, opérations, RH, scénarios) | **écrit** · 297 p. | **écrit** · 162 p. |
+| 2 · Data Analyst | **I. Fondations** (statistique, Excel, SQL, Python et R, collecte de données) | **écrit** · 215 p. | **écrit** · 108 p. |
+| 2 · Data Analyst | **II. Préparation des données** (nettoyage, transformation et fusion, qualité et réconciliation, documentation ; ➕ confidentialité) | **écrit** · 193 p. | **écrit** · 114 p. |
+| 2 · Data Analyst | **III. Analyse** (exploration, tests et A/B, régression, segmentation et cohortes, séries temporelles, KPI ; ➕ écarts, Pareto, finance, marketing web, opérations, RH, scénarios) | **écrit** · 305 p. | **écrit** · 164 p. |
 | 2 · Data Analyst | **IV. Visualisation et communication** (principes, tableaux de bord, Python, storytelling, présenter à des non-techniciens) | **écrit** · 168 p. | **écrit** · 103 p. |
 | 2 · Data Analyst | **V. Analytique avancée et automatisation** (entrepôts de données, ETL et automatisation, analytique prédictive, risque et assurance ; ➕ LLM pour l'analyse) | **écrit** · 188 p. | **écrit** · 96 p. |
 
@@ -44,7 +44,7 @@ projet-livres/
 │       └── volume-5-risque-assurance/   idem (+ build/donnees5.py : crédit, assurance, marchés, vie ; tout simulé)
 └── 2-data-analysis/
     ├── plan/                  tables des matières de la série 2 (EN + FR)
-    ├── english/               version anglaise (version principale) ; volumes I et II pour l'instant
+    ├── english/               version anglaise (version principale) ; volumes I à III pour l'instant
     └── french/                version française
         ├── volume-1-fondations/   sections/ (livre), cahier/, livre/ (généré), figures/, donnees/, build/ (+ donnees_a1.py, outils_xl.py)
         ├── volume-2-preparation-donnees/   idem (+ build/donnees_a2.py : sources désordonnées et leur vérité ; outils_capture.py)

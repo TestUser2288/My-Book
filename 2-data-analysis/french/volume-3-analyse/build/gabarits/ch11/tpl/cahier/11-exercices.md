@@ -54,7 +54,7 @@ for promesse in (5, 6, 7, 8, 10):
 
 **À vous.** Quel délai promettre pour que 95 % des commandes arrivent à l'heure ? (Piste : le 95e centile du délai total.) Quelle est la conséquence commerciale d'une promesse plus longue ?
 
-**Piste.** Le 95e centile du délai total est 8 jours : on promet 8 jours pour tenir 95 % de livraisons à l'heure. Plus long, la promesse est plus fiable mais moins attractive ; plus court, elle séduit mais se rompt. C'est un choix commercial éclairé par la distribution, pas un calcul.
+**Piste.** Le 95e centile du délai total est 8 jours : promettre 8 jours tient au moins 95 % de livraisons à l'heure (96,1 % exactement). Plus long, la promesse est plus fiable mais moins attractive ; plus court, elle séduit mais se rompt. C'est un choix commercial éclairé par la distribution, pas un calcul.
 
 ### Application 11.2 — Transporteurs, mode et décembre (sections 11.1.3 et 11.1.4)
 
@@ -87,11 +87,11 @@ for t, k in (("Transporteur A", "a"), ("Transporteur B", "b"), ("Transporteur C"
     NUM(f"a12_dom_{k}", pm.loc["Domicile", t], 1); NUM(f"a12_rel_{k}", pm.loc["Point relais", t], 1)
 ```
 
-Les taux bruts ({{a12_brut_a}} %, {{a12_brut_b}} %, {{a12_brut_c}} %) et standardisés ({{a12_std_a}} %, {{a12_std_b}} %, {{a12_std_c}} %) diffèrent d'au plus {{a12_ecart_max}} point : le calendrier de chaque transporteur est le même, donc la standardisation ne change rien. Elle sera décisive quand les calendriers diffèrent (exercice 11.4).
+Les taux bruts ({{a12_brut_a}} %, {{a12_brut_b}} %, {{a12_brut_c}} %) et standardisés ({{a12_std_a}} %, {{a12_std_b}} %, {{a12_std_c}} %) diffèrent d'au plus {{a12_ecart_max}} point : les calendriers des transporteurs sont presque les mêmes, donc la standardisation ne change pratiquement rien. Elle sera décisive quand les calendriers diffèrent (exercice 11.4).
 
 **À vous.** Refaites la comparaison selon le **mode de livraison** (domicile ou point relais) au lieu du mois. Le classement des transporteurs tient-il ?
 
-**Piste.** Pour le vérifier : `liv.pivot_table(index="mode_livraison", columns="transporteur", values="retard", aggfunc="mean")`. Les taux sont, à domicile, de {{a12_dom_a}} % (A), {{a12_dom_b}} % (B) et {{a12_dom_c}} % (C) ; en point relais, de {{a12_rel_a}} %, {{a12_rel_b}} % et {{a12_rel_c}} % : le classement tient dans les deux modes, car la répartition entre les modes est la même pour tous les transporteurs.
+**Piste.** Pour le vérifier : `liv.pivot_table(index="mode_livraison", columns="transporteur", values="retard", aggfunc="mean")`. Les taux sont, à domicile, de {{a12_dom_a}} % (A), {{a12_dom_b}} % (B) et {{a12_dom_c}} % (C) ; en point relais, de {{a12_rel_a}} %, {{a12_rel_b}} % et {{a12_rel_c}} % : le classement tient dans les deux modes ; et comme la répartition entre les modes est presque la même pour tous les transporteurs, la comparaison globale n'était pas faussée.
 
 ### Application 11.3 — Colis abîmés, retours et coût (section 11.1.5)
 
@@ -121,11 +121,11 @@ print("p-valeur du khi-deux :", round(p, 3))
 NUM("a13_p", p, 2); NUM("a13_t0", tab.loc[0, 1] / tab.loc[0].sum() * 100, 1); NUM("a13_t1", tab.loc[1, 1] / tab.loc[1].sum() * 100, 1)
 ```
 
-Le taux de retour est de {{a13_t0}} % après une livraison à l'heure et de {{a13_t1}} % après une livraison tardive ; la p-valeur de {{a13_p}} est grande : **aucune différence détectable**.
+Le taux de retour est de {{a13_t0}} % après une livraison à l'heure et de {{a13_t1}} % après une livraison tardive ; la p-valeur de {{a13_p}} est grande : **aucune différence détectable**. Cela ne prouve pas que l'effet est nul, mais, avec 18 047 livraisons, un effet important se serait vu.
 
 **À vous.** Estimez le coût annuel de la casse du transporteur C si l'on suppose un coût de 100 \$ par colis abîmé. Que valent 100 \$ si le colis contenait un produit de marge moyenne 10 \$ ?
 
-**Piste.** Environ 49 colis abîmés par an pour C (147 en trois ans), soit 4 900 \$ de remplacement à 100 \$ le colis ; en marge, la perte est de 10 \$ par colis si le client est remboursé et le produit revendu, beaucoup plus s'il faut le remplacer : le coût dépend de la politique, ce qui doit être précisé avec la gérante.
+**Piste.** Environ 49 colis abîmés par an pour C (147 en trois ans), soit 4 900 \$ de remplacement à 100 \$ le colis ; en marge, la perte est de 10 \$ par colis si le client est remboursé et le produit encore vendable, beaucoup plus si le produit est détruit (on perd aussi son coût d'achat) ou s'il faut le remplacer : le coût dépend de la politique, ce qui doit être précisé avec la gérante.
 
 ### Application 11.4 — Ruptures et point de commande (sections 11.2.2 et 11.2.3)
 
@@ -156,15 +156,15 @@ NUM("a14_Lm", Lm, 1); NUM("a14_Ls", Ls, 1); NUM("a14_r90", resultats["90 %"], 1)
 NUM("a14_act", stk.groupby("id_produit")["point_de_commande"].first().mean(), 1); NUM("a14_diff", resultats["99 %"] - resultats["95 %"], 1)
 ```
 
-Le délai moyen est de {{a14_Lm}} jours (écart-type de {{a14_Ls}}). Le point de commande moyen serait de **{{a14_r90}}**, **{{a14_r95}}** et **{{a14_r99}}** unités pour 90, 95 et 99 % de service, contre **{{a14_act}}** actuellement : la règle actuelle est **en dessous même du niveau à 90 %**.
+Le délai moyen est de {{a14_Lm}} jours (écart-type de {{a14_Ls}}). Le point de commande moyen serait de **{{a14_r90}}**, **{{a14_r95}}** et **{{a14_r99}}** unités pour 90, 95 et 99 % de service, contre **{{a14_act}}** actuellement : la règle actuelle est **bien en dessous même du niveau à 90 %**.
 
 **À vous.** Le passage de 95 % à 99 % ajoute combien d'unités de stock de sécurité par produit ? Est-ce proportionnel au gain de service ?
 
-**Piste.** Environ {{a14_diff}} unités de plus par produit ({{a14_r99}} contre {{a14_r95}}) pour passer de 95 à 99 %, alors que l'on gagne quatre points de service : le **dernier point coûte de plus en plus cher**, ce que la loi normale traduit par l'allongement des queues.
+**Piste.** Environ {{a14_diff}} unités de plus par produit ({{a14_r99}} contre {{a14_r95}}) pour passer de 95 à 99 %, pour quatre points de service, soit 1,4 unité par point ; passer de 90 à 95 % ne coûtait que 2,8 unités pour cinq points, soit environ 0,6 par point. **Chaque point supplémentaire coûte plus cher que le précédent** : c'est l'effet de la longue queue de la loi normale.
 
 ### Application 11.5 — Rejeu de la politique et quantité économique (sections 11.2.4 et 11.2.5)
 
-**Objectif.** Rejouer deux niveaux de service et mesurer la sensibilité de la quantité économique à l'hypothèse de coût.
+**Objectif.** Rejouer deux règles de commande et mesurer la sensibilité de la quantité économique à l'hypothèse de coût.
 
 **Étape 1 — le rejeu.** On compare la règle actuelle et le point de commande à 95 % (`O.rejouer` rejoue la demande de 2025 avec des délais tirés dans les délais observés).
 
@@ -182,7 +182,7 @@ ra = O.rejouer(stk, actuel_rop, Q, L, n_rep=10); rb = O.rejouer(stk, R95, Q, L, 
 NUM("a15_rupt_a", ra[0] * 100, 1); NUM("a15_rupt_b", rb[0] * 100, 1); NUM("a15_stock_a", ra[1], 1); NUM("a15_stock_b", rb[1], 1)
 ```
 
-La règle actuelle donne {{a15_rupt_a}} % de ruptures pour {{a15_stock_a}} jours de stock ; la règle à 95 % {{a15_rupt_b}} % pour {{a15_stock_b}} jours.
+La règle actuelle donne {{a15_rupt_a}} % de ruptures pour {{a15_stock_a}} jours de stock ; la règle à 95 % {{a15_rupt_b}} % pour {{a15_stock_b}} jours. (Le livre trouve 7,0 % et 1,3 % : il répète le rejeu 20 fois, pas 10.)
 
 **Étape 2 — sensibilité de la quantité économique au coût de commande.**
 
@@ -215,7 +215,7 @@ for f, g in rea.groupby("fournisseur"):
 print(pd.DataFrame(carte, index=["moyenne", "bas", "haut"]).T.round(2))
 ```
 
-**Étape 2 — probabilité d'être le meilleur.** À chaque rééchantillonnage, on classe les fournisseurs ; on compte la fréquence où chacun est premier (écart moyen le plus faible).
+**Étape 2 — à quelle fréquence chacun est-il premier ?** À chaque rééchantillonnage, on classe les fournisseurs ; on compte la fréquence où chacun est premier (écart moyen le plus faible).
 
 ```python
 fr = {f[-1]: g["ecart_j"].values for f, g in rea.groupby("fournisseur")}
@@ -293,7 +293,7 @@ for p in (6, 7, 8):
 NUM("c1_gain1", (liv["total"] <= 7).mean() * 100 - (liv["total"] <= 6).mean() * 100, 1); NUM("c1_gain2", (liv["total"] <= 8).mean() * 100 - (liv["total"] <= 7).mean() * 100, 1)
 ```
 
-Pour 6 jours, **{{c1_6}} %** ; pour 7 jours, **{{c1_7}} %** ; pour 8 jours, **{{c1_8}} %**. Allonger la promesse d'un jour ajoute {{c1_gain1}} points de service, un deuxième jour n'en ajoute plus que {{c1_gain2}} : la distribution est asymétrique et le gain **décroît**.
+Pour 6 jours, **{{c1_6}} %** ; pour 7 jours, **{{c1_7}} %** ; pour 8 jours, **{{c1_8}} %**. Allonger la promesse d'un jour ajoute {{c1_gain1}} points de service, un deuxième jour n'en ajoute plus que {{c1_gain2}} : plus on avance dans la queue de la distribution, moins il reste de commandes à rattraper, et le gain **décroît**.
 
 ### Corrigé 11.2
 
@@ -304,7 +304,7 @@ d = np.array([4, 5, 5, 5, 6, 6, 6, 7, 14])
 print(round(d.mean(), 2), np.median(d), round(np.percentile(d, 90), 1))
 ```
 
-On inscrit dans un contrat un **centile** (par exemple le 90e : 8,4 jours, soit « neuf commandes sur dix en 9 jours ou moins »), pas la moyenne, que la livraison de 14 jours tire vers le haut.
+On inscrit dans un contrat un **centile** (par exemple le 90e : 8,4 jours, soit « neuf commandes sur dix en 9 jours ou moins »), pas la moyenne, que la livraison de 14 jours tire vers le haut. Avec neuf livraisons seulement, ce centile ne repose toutefois que sur les deux dernières valeurs : un vrai contrat demande un historique bien plus long.
 
 ### Corrigé 11.3
 
@@ -350,11 +350,11 @@ Sur {{c5_n}} envois du transporteur C, on éviterait environ **{{c5_ab}} colis a
 
 ### Corrigé 11.6
 
-Couverture $=36/2=18$ jours ; rotation $=365/18\approx20{,}3$ fois par an. Si la demande double sans que le stock change, la couverture tombe à $36/4=9$ jours et la rotation monte à environ 40,6 : le stock est « plus efficace », mais **deux fois plus exposé à la rupture**.
+Couverture $=36/2=18$ jours ; rotation $=365/18\approx20{,}3$ fois par an. Si la demande double sans que le stock change, la couverture tombe à $36/4=9$ jours et la rotation monte à environ 40,6 : le stock est « plus efficace », mais **bien plus exposé à la rupture**, puisqu'il dure deux fois moins longtemps.
 
 ### Corrigé 11.7
 
-À la main : $\sigma_{DL}=\sqrt{9\times1^2+2^2\times2^2}=\sqrt{9+16}=5$ ; stock de sécurité $=1{,}28\times5=6{,}4$ ; demande pendant le délai $=2\times9=18$ ; $R=18+6{,}4=24{,}4$, soit 25 unités. Avec $\sigma_L=1$ : $\sigma_{DL}=\sqrt{9+4}\approx3{,}61$, stock de sécurité $\approx4{,}6$, $R\approx22{,}6$.
+À la main : $\sigma_{DL}=\sqrt{9\times1^2+2^2\times2^2}=\sqrt{9+16}=5$ ; stock de sécurité $=1{,}28\times5=6{,}4$ ; demande pendant le délai $=2\times9=18$ ; $R=18+6{,}4=24{,}4$, soit 25 unités. Avec $\sigma_L=1$ : $\sigma_{DL}=\sqrt{9+4}\approx3{,}61$, stock de sécurité $\approx4{,}6$, $R\approx22{,}6$, soit 23 unités.
 
 ```python
 for sL in (2, 1):
@@ -366,7 +366,7 @@ Diviser par deux l'incertitude sur le **délai** réduit le stock de sécurité 
 
 ### Corrigé 11.8
 
-À la main : $Q^{*}=\sqrt{2\times1200\times30/3}=\sqrt{24\,000}\approx155$. Avec $S=60$ : $Q^{*}=\sqrt{2\times1200\times60/3}=\sqrt{48\,000}\approx219$, soit $\sqrt2$ fois plus. Garder $Q=155$ alors que l'optimum est 219 : coût $=\frac{1200}{155}\times60+\frac{155}{2}\times3\approx 464{,}5+232{,}5=697$ \$ contre $\sqrt{2\times1200\times60\times3}\approx657$ \$ à l'optimum : **6 % de plus** pour une erreur de 100 % sur le coût de commande.
+À la main : $Q^{*}=\sqrt{2\times1200\times30/3}=\sqrt{24\,000}\approx155$. Avec $S=60$ : $Q^{*}=\sqrt{2\times1200\times60/3}=\sqrt{48\,000}\approx219$, soit $\sqrt2$ fois plus. Garder $Q=155$ alors que l'optimum est 219 : coût $=\frac{1200}{155}\times60+\frac{155}{2}\times3\approx 464{,}5+232{,}5=697$ \$ contre $\sqrt{2\times1200\times60\times3}\approx657$ \$ à l'optimum : **6 % de plus** seulement, alors que le vrai coût de commande est le double de celui du calcul.
 
 ```python
 f = lambda q, S: 1200 / q * S + q / 2 * 3
@@ -388,9 +388,11 @@ print(round(z, 2), round(pv, 3), [round(v, 3) for v in proportion_confint(30, 10
 NUM("c9_z", z, 2); NUM("c9_p", pv, 3); NUM("c9_n", taille, 0)
 ```
 
-La statistique vaut {{c9_z}} et la p-valeur {{c9_p}} : **non significatif** à 5 %, et les deux intervalles de Wilson se chevauchent largement. Il faudrait environ **{{c9_n}} commandes par fournisseur** pour détecter un écart de 10 points avec 80 % de puissance : le triple de ce que l'on a. Moralité : avec cent commandes chacun, on ne départage pas deux fournisseurs qui diffèrent de dix points.
+La statistique vaut {{c9_z}} et la p-valeur {{c9_p}} : **non significatif** à 5 %, et les deux intervalles de Wilson se chevauchent largement. Cela ne montre pas que les fournisseurs se valent, seulement que ces données ne permettent pas de trancher. Il faudrait environ **{{c9_n}} commandes par fournisseur** pour détecter un écart de 10 points avec 80 % de puissance : le triple de ce que l'on a. Moralité : avec cent commandes chacun, on ne départage généralement pas deux fournisseurs qui diffèrent de dix points.
 
 ### Corrigé 11.10
+
+À titre d'exemple, on part de 40/40/20 (ponctualité et quantité d'abord, car ce sont elles qui vident les rayons ; la régularité en complément), puis on déplace les poids.
 
 ```python
 reg = rea.groupby("fournisseur")["delai_reel_j"].std()
@@ -411,4 +413,4 @@ NUM("c10_e_min", int(tab.loc["Fournisseur E"].min())); NUM("c10_e_max", int(tab.
 NUM("c10_var_max", int((tab.max(axis=1) - tab.min(axis=1)).drop("Fournisseur E").max()))
 ```
 
-Le fournisseur E est au rang {{c10_e_max}} quelles que soient les pondérations : il est **toujours dernier**. Pour les autres, un même fournisseur peut changer de **{{c10_var_max}} rangs** selon les pondérations. Recommandation : **traiter E à part** (plan de redressement ou remplacement ; en attendant, un stock de sécurité adapté, section 11.2.3), et ne pas inventer de classement entre les sept autres, dont les écarts sont dans le bruit ; si la gérante veut une note, la lui donner avec les pondérations **qu'elle** choisit, et publier les intervalles.
+Le fournisseur E est au rang {{c10_e_max}} quelles que soient les pondérations : il est **toujours dernier**. Pour les autres, un même fournisseur peut changer de **{{c10_var_max}} rangs** selon les pondérations (et l'écart-type du délai réel mélange aussi les délais promis : calculée sur l'écart, la régularité donnerait encore d'autres rangs, section 11.3.4). Recommandation : **traiter E à part** (plan de redressement ou remplacement ; en attendant, un stock de sécurité adapté, section 11.2.3), et ne pas inventer de classement entre les sept autres, dont les écarts sont dans le bruit ; si la gérante veut une note, la lui donner avec les pondérations **qu'elle** choisit, et publier les intervalles.

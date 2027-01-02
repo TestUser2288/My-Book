@@ -39,15 +39,15 @@ Un exercice cite la section du livre qu'il exerce, par exemple « (section 2.2) 
 
 Les données sont celles du livre, dans le dossier `donnees/`. Elles sont toutes **simulées**, avec des graines fixes (script `build/donnees_a3.py`) : vos résultats seront identiques à ceux du livre. Le catalogue complet figure dans la section « Carte du volume, données et environnement » du livre ; en voici l'essentiel.
 
-| Fichier | Contenu | Chapitres |
-|---|---|---|
-| `clients.csv`, `produits.csv`, `commandes.csv`, `lignes_commande.csv`, `retours.csv` | la base de la boutique (volumes I et II) | 1, 3, 4, 7, 8 |
-| `jours_exploitation.csv`, `jours_incidents.csv` | une ligne par jour (et la même série avec des incidents injectés) | 1, 3, 5 |
+| Fichier | Contenu | Chapitres du livre |
+|------------------------------|------------------------------|------------|
+| `clients.csv`, `produits.csv`, `commandes.csv`, `lignes_commande.csv`, `retours.csv` | la base de la boutique (volumes I et II) | 1 à 11, 13 |
+| `jours_exploitation.csv`, `jours_incidents.csv` | une ligne par jour (et la même série avec des incidents injectés) | 1, 2, 3, 5, 6, 7, 13 |
 | `ab_email.csv`, `ab_site.csv` | deux tests A/B | 2 |
-| `sessions_web.csv`, `campagnes.csv` | trafic du site et dépenses publicitaires | 4, 6, 10 |
-| `budget_reel_2025.csv`, `benchmark_secteur.csv` | budget contre réalisé ; indicateurs d'un secteur fictif | 6, 7, 8 |
-| `compte_resultat_mensuel.csv`, `bilan_annuel.csv` | comptes de la boutique | 9, 13 |
-| `livraisons.csv`, `reappro_fournisseur.csv`, `stock_quotidien.csv` | logistique | 11 |
+| `sessions_web.csv`, `campagnes.csv` | trafic du site et dépenses publicitaires | 2, 4, 6, 8, 9, 10, 13 |
+| `budget_reel_2025.csv`, `benchmark_secteur.csv` | budget contre réalisé ; indicateurs d'un secteur fictif | 6, 7, 8, 9 |
+| `compte_resultat_mensuel.csv`, `bilan_annuel.csv` | comptes de la boutique | 6, 8, 9, 13 |
+| `livraisons.csv`, `reappro_fournisseur.csv`, `stock_quotidien.csv` | logistique | 1, 6, 7, 8, 11, 13 |
 | `employes.csv`, `employes_annees.csv`, `departs.csv` | ressources humaines (petits effectifs) | 12 |
 | `verite_incidents.csv` | **corrigé** des incidents injectés | à la fin |
 
@@ -63,7 +63,7 @@ Placez-vous dans le dossier du volume (celui qui contient `donnees/`), car les c
 
 > ⚠️ **Le hasard.** Les exercices qui tirent au sort (simulations, rééchantillonnages) fixent une **graine** (`np.random.default_rng(0)`) : si vous la changez, vos nombres changeront un peu, et c'est normal ; ce qu'il faut retrouver, c'est l'ordre de grandeur et la conclusion.
 
-> ⚠️ **Excel.** Les exercices qui demandent un tableur se font dans Excel ou dans LibreOffice Calc (gratuit), qui lit les mêmes fichiers ; quand un menu ou une fonction diffère, la documentation de votre version fait foi.
+> 🧭 **Et le tableur ?** Aucun exercice de ce volume ne l'exige. Beaucoup de calculs peuvent pourtant se refaire dans Excel ou dans LibreOffice Calc (gratuit), qui lisent les mêmes fichiers : c'est un bon recoupement.
 
 ## Vérifier son installation
 
@@ -157,7 +157,7 @@ Huit questions pour vérifier que les réflexes de base de l'analyse sont en pla
 5. Le « taux de conversion » du site est-il un bon indicateur ? Comment le définir sans ambiguïté, et quelle est sa valeur sur nos sessions ?
 6. Le panier moyen est de 100,4 \$ mais la médiane est plus basse. Que cela indique-t-il, et lequel annoncer ?
 7. Dans une régression de `log(nombre de commandes)` sur la promotion, le coefficient de la promotion vaut 0,177. Que signifie-t-il en pourcentage ?
-8. Un effet réel de +0,4 point sur un taux d'achat de 3 % existe, mais le test ne le détecte pas avec 6 000 contacts par groupe. Pourquoi, et que faire ?
+8. Dans ce même test, un effet réel de +0,4 point sur un taux d'achat de 3 % existe (les données sont simulées : on le sait), mais le test ne le détecte pas avec 6 000 contacts par groupe. Pourquoi, et que faire ?
 
 Les **corrigés** s'appuient sur des calculs : le code est ci-dessous.
 
@@ -174,14 +174,14 @@ stat, p = proportions_ztest([s["B"], s["A"]], [n["B"], n["A"]])
 ecart = s["B"] / n["B"] - s["A"] / n["A"]
 se = np.sqrt((s["A"] / n["A"]) * (1 - s["A"] / n["A"]) / n["A"] + (s["B"] / n["B"]) * (1 - s["B"] / n["B"]) / n["B"])
 print("Q2 achats :", s.to_dict(), "| écart :", round(ecart * 100, 2), "points | p =", round(p, 3), "| IC 95 % :", round((ecart - 1.96 * se) * 100, 2), "à", round((ecart + 1.96 * se) * 100, 2), "points")
-puissance = NormalIndPower().power(effect_size=proportion_effectsize(0.0338, 0.0292), nobs1=6000, alpha=0.05)
+puissance = NormalIndPower().power(effect_size=proportion_effectsize(0.034, 0.030), nobs1=6000, alpha=0.05)
 n_necessaire = NormalIndPower().solve_power(effect_size=proportion_effectsize(0.034, 0.030), power=0.8, alpha=0.05)
-print("Q8 puissance observée :", round(puissance, 2), "| contacts par groupe pour +0,4 point (3,0 % -> 3,4 %) à 80 % de puissance :", round(n_necessaire))
+print("Q8 puissance pour +0,4 point (3,0 % -> 3,4 %) avec 6 000 par groupe :", round(puissance, 2), "| contacts par groupe pour 80 % de puissance :", round(n_necessaire))
 ```
 <!--sortie-->
 ```text
 Q2 achats : {'A': 175, 'B': 203} | écart : 0.47 points | p = 0.143 | IC 95 % : -0.16 à 1.09 points
-Q8 puissance observée : 0.3 | contacts par groupe pour +0,4 point (3,0 % -> 3,4 %) à 80 % de puissance : 30362
+Q8 puissance pour +0,4 point (3,0 % -> 3,4 %) avec 6 000 par groupe : 0.24 | contacts par groupe pour 80 % de puissance : 30362
 ```
 
 ```python
@@ -211,9 +211,9 @@ Q7 exp(0,177) - 1 = 0.194
 
 **2.** L'écart observé est de **+0,47 point** (203 achats sur 6 000 contre 175, soit 3,38 % contre 2,92 %), mais le test donne **p = 0,14** et l'intervalle de confiance à 95 % de l'écart va de **−0,16 à +1,09 point** : il contient zéro. On **ne peut pas conclure** que B est meilleur, ni qu'il ne l'est pas : le test n'a pas assez de données. Une p-valeur supérieure à 0,05 signifie « données compatibles avec l'absence d'effet », pas « absence d'effet » (chapitre 2, sections 2.1 et 2.2).
 
-**3.** Non, pas sur cette seule corrélation. La dépense publicitaire est **plus forte en novembre-décembre et au printemps**, les mêmes périodes où les ventes sont fortes : la **saison** (variable de confusion) explique une grande part du lien. À mois égal (en comparant chaque jour à la moyenne de son mois), la corrélation tombe à presque rien. Il faut une comparaison à saison égale, une régression ou, mieux, une expérience (chapitres 1, 2 et 3).
+**3.** Non, pas sur cette seule corrélation. La dépense publicitaire est **nettement plus forte en novembre et en décembre**, les mois où les ventes sont aussi les plus fortes : la **saison** (variable de confusion) explique une grande part du lien. À mois égal (en comparant chaque jour à la moyenne de son mois), la corrélation tombe à presque rien. Il faut une comparaison à saison égale, une régression ou, mieux, une expérience (chapitres 1, 2 et 3).
 
-**4.** La moyenne mobile sur trois jours vaut 20,33 ; 22,0 ; 28,0 ; 28,67 ; 28,0 (cinq valeurs, centrées sur les jours 2 à 6). Le 40 est « étalé » sur trois valeurs, qui montent toutes à 28 environ (la moyenne de la série est de 24,29) : la moyenne mobile **lisse** le pic, au prix d'un retard et d'une perte de netteté (chapitre 5, section 5.2).
+**4.** La moyenne mobile sur trois jours vaut 20,33 ; 22,0 ; 28,0 ; 28,67 ; 28,0 (cinq valeurs, centrées sur les jours 2 à 6). Le 40 est « étalé » sur trois valeurs, qui montent toutes à 28 environ (la moyenne de la série est de 24,29) : la moyenne mobile **lisse** le pic, au prix d'une perte de netteté, et d'un retard si l'on place chaque moyenne au dernier de ses trois jours (chapitre 5, section 5.2).
 
 **5.** Oui, **à condition d'une définition sans ambiguïté** : nombre de commandes divisé par le nombre de sessions, sur la même période et le même périmètre (ici, le site). Sur nos sessions, 6 078 commandes pour 127 022 sessions donnent **4,78 %**. Un bon indicateur est défini, mesurable, comparable dans le temps et relié à une action (chapitre 6, section 6.1).
 
@@ -221,6 +221,6 @@ Q7 exp(0,177) - 1 = 0.194
 
 **7.** Un coefficient $b$ sur le logarithme du nombre de commandes se lit comme une variation **relative** : $e^{0{,}177}-1\approx+19{,}4\ \%$. Les jours de promotion, il y a environ 19 % de commandes de plus, **toutes choses égales par ailleurs** (chapitre 3, section 3.2).
 
-**8.** Parce qu'un petit effet demande de **gros échantillons** : avec 6 000 contacts par groupe, la puissance du test pour distinguer 2,92 % de 3,38 % est d'environ **30 %** (code ci-dessus), loin des 80 % visés. Pour détecter un écart de 0,4 point (de 3,0 % à 3,4 %), il faudrait environ **30 000 contacts par groupe**, soit cinq fois plus que la liste. On peut augmenter l'échantillon, allonger la durée, regrouper des tests, ou accepter qu'un effet de cette taille ne vaille pas le coût de le mesurer (chapitre 2, section 2.5).
+**8.** Parce qu'un petit effet demande de **gros échantillons** : avec 6 000 contacts par groupe, la puissance du test pour détecter un passage de 3,0 % à 3,4 % est d'environ **24 %** (code ci-dessus), loin des 80 % visés. Il faudrait environ **30 000 contacts par groupe**, soit cinq fois plus que la liste. On peut augmenter l'échantillon, allonger la durée, regrouper des tests, ou accepter qu'un effet de cette taille ne vaille pas le coût de le mesurer (chapitre 2, section 2.5).
 
 > 🧭 **Comment vous situer.** Six bonnes réponses sur huit indiquent que vous pouvez aborder le volume directement. Si les questions 2, 3 et 8 vous ont posé problème, lisez d'abord le chapitre 2 (tests et A/B) avant les chapitres 3 à 6.

@@ -61,7 +61,7 @@ promesse de 10 jours : 99.7 % à l'heure
 
 **À vous.** Quel délai promettre pour que 95 % des commandes arrivent à l'heure ? (Piste : le 95e centile du délai total.) Quelle est la conséquence commerciale d'une promesse plus longue ?
 
-**Piste.** Le 95e centile du délai total est 8 jours : on promet 8 jours pour tenir 95 % de livraisons à l'heure. Plus long, la promesse est plus fiable mais moins attractive ; plus court, elle séduit mais se rompt. C'est un choix commercial éclairé par la distribution, pas un calcul.
+**Piste.** Le 95e centile du délai total est 8 jours : promettre 8 jours tient au moins 95 % de livraisons à l'heure (96,1 % exactement). Plus long, la promesse est plus fiable mais moins attractive ; plus court, elle séduit mais se rompt. C'est un choix commercial éclairé par la distribution, pas un calcul.
 
 ### Application 11.2 — Transporteurs, mode et décembre (sections 11.1.3 et 11.1.4)
 
@@ -100,11 +100,11 @@ Transporteur C    51.9           51.8
 ```
 
 
-Les taux bruts (16,4 %, 27,3 %, 51,9 %) et standardisés (16,3 %, 27,5 %, 51,8 %) diffèrent d'au plus 0,2 point : le calendrier de chaque transporteur est le même, donc la standardisation ne change rien. Elle sera décisive quand les calendriers diffèrent (exercice 11.4).
+Les taux bruts (16,4 %, 27,3 %, 51,9 %) et standardisés (16,3 %, 27,5 %, 51,8 %) diffèrent d'au plus 0,2 point : les calendriers des transporteurs sont presque les mêmes, donc la standardisation ne change pratiquement rien. Elle sera décisive quand les calendriers diffèrent (exercice 11.4).
 
 **À vous.** Refaites la comparaison selon le **mode de livraison** (domicile ou point relais) au lieu du mois. Le classement des transporteurs tient-il ?
 
-**Piste.** Pour le vérifier : `liv.pivot_table(index="mode_livraison", columns="transporteur", values="retard", aggfunc="mean")`. Les taux sont, à domicile, de 11,4 % (A), 20,2 % (B) et 42,0 % (C) ; en point relais, de 23,5 %, 38,0 % et 66,9 % : le classement tient dans les deux modes, car la répartition entre les modes est la même pour tous les transporteurs.
+**Piste.** Pour le vérifier : `liv.pivot_table(index="mode_livraison", columns="transporteur", values="retard", aggfunc="mean")`. Les taux sont, à domicile, de 11,4 % (A), 20,2 % (B) et 42,0 % (C) ; en point relais, de 23,5 %, 38,0 % et 66,9 % : le classement tient dans les deux modes ; et comme la répartition entre les modes est presque la même pour tous les transporteurs, la comparaison globale n'était pas faussée.
 
 ### Application 11.3 — Colis abîmés, retours et coût (section 11.1.5)
 
@@ -147,11 +147,11 @@ p-valeur du khi-deux : 0.766
 ```
 
 
-Le taux de retour est de 18,2 % après une livraison à l'heure et de 18,0 % après une livraison tardive ; la p-valeur de 0,77 est grande : **aucune différence détectable**.
+Le taux de retour est de 18,2 % après une livraison à l'heure et de 18,0 % après une livraison tardive ; la p-valeur de 0,77 est grande : **aucune différence détectable**. Cela ne prouve pas que l'effet est nul, mais, avec 18 047 livraisons, un effet important se serait vu.
 
-**À vous.** Estimez le coût annuel de la casse du transporteur C si l'on suppose un coût de 100 € par colis abîmé. Que valent 100 € si le colis contenait un produit de marge moyenne 10 € ?
+**À vous.** Estimez le coût annuel de la casse du transporteur C si l'on suppose un coût de 100 \$ par colis abîmé. Que valent 100 \$ si le colis contenait un produit de marge moyenne 10 \$ ?
 
-**Piste.** Environ 49 colis abîmés par an pour C (147 en trois ans), soit 4 900 € de remplacement à 100 € le colis ; en marge, la perte est de 10 € par colis si le client est remboursé et le produit revendu, beaucoup plus s'il faut le remplacer : le coût dépend de la politique, ce qui doit être précisé avec la gérante.
+**Piste.** Environ 49 colis abîmés par an pour C (147 en trois ans), soit 4 900 \$ de remplacement à 100 \$ le colis ; en marge, la perte est de 10 \$ par colis si le client est remboursé et le produit encore vendable, beaucoup plus si le produit est détruit (on perd aussi son coût d'achat) ou s'il faut le remplacer : le coût dépend de la politique, ce qui doit être précisé avec la gérante.
 
 ### Application 11.4 — Ruptures et point de commande (sections 11.2.2 et 11.2.3)
 
@@ -189,15 +189,15 @@ print(round(Lm, 1), round(Ls, 1), resultats, "| actuel :", round(float(stk.group
 ```
 
 
-Le délai moyen est de 11,1 jours (écart-type de 3,7). Le point de commande moyen serait de **27,8**, **30,6** et **36,1** unités pour 90, 95 et 99 % de service, contre **13,3** actuellement : la règle actuelle est **en dessous même du niveau à 90 %**.
+Le délai moyen est de 11,1 jours (écart-type de 3,7). Le point de commande moyen serait de **27,8**, **30,6** et **36,1** unités pour 90, 95 et 99 % de service, contre **13,3** actuellement : la règle actuelle est **bien en dessous même du niveau à 90 %**.
 
 **À vous.** Le passage de 95 % à 99 % ajoute combien d'unités de stock de sécurité par produit ? Est-ce proportionnel au gain de service ?
 
-**Piste.** Environ 5,5 unités de plus par produit (36,1 contre 30,6) pour passer de 95 à 99 %, alors que l'on gagne quatre points de service : le **dernier point coûte de plus en plus cher**, ce que la loi normale traduit par l'allongement des queues.
+**Piste.** Environ 5,5 unités de plus par produit (36,1 contre 30,6) pour passer de 95 à 99 %, pour quatre points de service, soit 1,4 unité par point ; passer de 90 à 95 % ne coûtait que 2,8 unités pour cinq points, soit environ 0,6 par point. **Chaque point supplémentaire coûte plus cher que le précédent** : c'est l'effet de la longue queue de la loi normale.
 
 ### Application 11.5 — Rejeu de la politique et quantité économique (sections 11.2.4 et 11.2.5)
 
-**Objectif.** Rejouer deux niveaux de service et mesurer la sensibilité de la quantité économique à l'hypothèse de coût.
+**Objectif.** Rejouer deux règles de commande et mesurer la sensibilité de la quantité économique à l'hypothèse de coût.
 
 **Étape 1 — le rejeu.** On compare la règle actuelle et le point de commande à 95 % (`O.rejouer` rejoue la demande de 2025 avec des délais tirés dans les délais observés).
 
@@ -216,7 +216,7 @@ actuelle | ruptures : 7.1 % | stock : 16.1 jours | commandes/an : 9.9
 ```
 
 
-La règle actuelle donne 7,1 % de ruptures pour 16,1 jours de stock ; la règle à 95 % 1,4 % pour 26,1 jours.
+La règle actuelle donne 7,1 % de ruptures pour 16,1 jours de stock ; la règle à 95 % 1,4 % pour 26,1 jours. (Le livre trouve 7,0 % et 1,3 % : il répète le rejeu 20 fois, pas 10.)
 
 **Étape 2 — sensibilité de la quantité économique au coût de commande.**
 
@@ -226,16 +226,16 @@ D = pp["d"] * 365
 for S in (10, 25, 50):
     qeco = np.sqrt(2 * D * S / (0.20 * cout_u))
     cout = (D / qeco * S + qeco / 2 * 0.20 * cout_u).sum()
-    print("S =", S, "€ | quantité économique moyenne :", round(qeco.mean()), "unités | coût annuel :", round(cout), "€")
+    print("S =", S, "$ | quantité économique moyenne :", round(qeco.mean()), "unités | coût annuel :", round(cout), "$")
 ```
 <!--sortie-->
 ```text
-S = 10 € | quantité économique moyenne : 75 unités | coût annuel : 3574 €
-S = 25 € | quantité économique moyenne : 119 unités | coût annuel : 5651 €
-S = 50 € | quantité économique moyenne : 168 unités | coût annuel : 7992 €
+S = 10 $ | quantité économique moyenne : 75 unités | coût annuel : 3574 $
+S = 25 $ | quantité économique moyenne : 119 unités | coût annuel : 5651 $
+S = 50 $ | quantité économique moyenne : 168 unités | coût annuel : 7992 $
 ```
 
-**À vous.** Quand le coût d'une commande est multiplié par 5 (de 10 à 50 €), de combien la quantité économique est-elle multipliée ? (Piste : racine carrée.)
+**À vous.** Quand le coût d'une commande est multiplié par 5 (de 10 à 50 \$), de combien la quantité économique est-elle multipliée ? (Piste : racine carrée.)
 
 **Piste.** Par $\sqrt{5}\approx 2{,}2$ : la quantité économique varie comme la **racine** du coût de commande, ce qui la rend peu sensible à une erreur sur $S$.
 
@@ -267,7 +267,7 @@ G     0.48  0.09  0.95
 H     0.92  0.49  1.36
 ```
 
-**Étape 2 — probabilité d'être le meilleur.** À chaque rééchantillonnage, on classe les fournisseurs ; on compte la fréquence où chacun est premier (écart moyen le plus faible).
+**Étape 2 — à quelle fréquence chacun est-il premier ?** À chaque rééchantillonnage, on classe les fournisseurs ; on compte la fréquence où chacun est premier (écart moyen le plus faible).
 
 ```python
 fr = {f[-1]: g["ecart_j"].values for f, g in rea.groupby("fournisseur")}
@@ -318,7 +318,7 @@ Un produit a une demande journalière de moyenne 2 et d'écart-type 1, un délai
 
 ### Exercice 11.8 ⭐⭐ — La quantité économique et l'erreur sur le coût (section 11.2.5)
 
-Un produit se vend 1 200 unités par an ; une commande coûte 30 €, la détention 3 € par unité et par an. Calculez la quantité économique. Si le coût de commande est en réalité de 60 €, de combien la quantité optimale change-t-elle, et de combien augmente le coût total quand on garde la quantité calculée avec 30 € ?
+Un produit se vend 1 200 unités par an ; une commande coûte 30 \$, la détention 3 \$ par unité et par an. Calculez la quantité économique. Si le coût de commande est en réalité de 60 \$, de combien la quantité optimale change-t-elle, et de combien augmente le coût total quand on garde la quantité calculée avec 30 \$ ?
 
 ### Exercice 11.9 ⭐⭐ — Deux fournisseurs, est-ce différent ? (section 11.3)
 
@@ -344,7 +344,7 @@ promesse de 8 jours : 96.1 % à l'heure
 ```
 
 
-Pour 6 jours, **72,8 %** ; pour 7 jours, **88,9 %** ; pour 8 jours, **96,1 %**. Allonger la promesse d'un jour ajoute 16,0 points de service, un deuxième jour n'en ajoute plus que 7,2 : la distribution est asymétrique et le gain **décroît**.
+Pour 6 jours, **72,8 %** ; pour 7 jours, **88,9 %** ; pour 8 jours, **96,1 %**. Allonger la promesse d'un jour ajoute 16,0 points de service, un deuxième jour n'en ajoute plus que 7,2 : plus on avance dans la queue de la distribution, moins il reste de commandes à rattraper, et le gain **décroît**.
 
 ### Corrigé 11.2
 
@@ -359,7 +359,7 @@ print(round(d.mean(), 2), np.median(d), round(np.percentile(d, 90), 1))
 6.44 6.0 8.4
 ```
 
-On inscrit dans un contrat un **centile** (par exemple le 90e : 8,4 jours, soit « neuf commandes sur dix en 9 jours ou moins »), pas la moyenne, que la livraison de 14 jours tire vers le haut.
+On inscrit dans un contrat un **centile** (par exemple le 90e : 8,4 jours, soit « neuf commandes sur dix en 9 jours ou moins »), pas la moyenne, que la livraison de 14 jours tire vers le haut. Avec neuf livraisons seulement, ce centile ne repose toutefois que sur les deux dernières valeurs : un vrai contrat demande un historique bien plus long.
 
 ### Corrigé 11.3
 
@@ -411,11 +411,11 @@ Sur 3 496 envois du transporteur C, on éviterait environ **116 colis abîmés**
 
 ### Corrigé 11.6
 
-Couverture $=36/2=18$ jours ; rotation $=365/18\approx20{,}3$ fois par an. Si la demande double sans que le stock change, la couverture tombe à $36/4=9$ jours et la rotation monte à environ 40,6 : le stock est « plus efficace », mais **deux fois plus exposé à la rupture**.
+Couverture $=36/2=18$ jours ; rotation $=365/18\approx20{,}3$ fois par an. Si la demande double sans que le stock change, la couverture tombe à $36/4=9$ jours et la rotation monte à environ 40,6 : le stock est « plus efficace », mais **bien plus exposé à la rupture**, puisqu'il dure deux fois moins longtemps.
 
 ### Corrigé 11.7
 
-À la main : $\sigma_{DL}=\sqrt{9\times1^2+2^2\times2^2}=\sqrt{9+16}=5$ ; stock de sécurité $=1{,}28\times5=6{,}4$ ; demande pendant le délai $=2\times9=18$ ; $R=18+6{,}4=24{,}4$, soit 25 unités. Avec $\sigma_L=1$ : $\sigma_{DL}=\sqrt{9+4}\approx3{,}61$, stock de sécurité $\approx4{,}6$, $R\approx22{,}6$.
+À la main : $\sigma_{DL}=\sqrt{9\times1^2+2^2\times2^2}=\sqrt{9+16}=5$ ; stock de sécurité $=1{,}28\times5=6{,}4$ ; demande pendant le délai $=2\times9=18$ ; $R=18+6{,}4=24{,}4$, soit 25 unités. Avec $\sigma_L=1$ : $\sigma_{DL}=\sqrt{9+4}\approx3{,}61$, stock de sécurité $\approx4{,}6$, $R\approx22{,}6$, soit 23 unités.
 
 ```python
 for sL in (2, 1):
@@ -432,7 +432,7 @@ Diviser par deux l'incertitude sur le **délai** réduit le stock de sécurité 
 
 ### Corrigé 11.8
 
-À la main : $Q^{*}=\sqrt{2\times1200\times30/3}=\sqrt{24\,000}\approx155$. Avec $S=60$ : $Q^{*}=\sqrt{2\times1200\times60/3}=\sqrt{48\,000}\approx219$, soit $\sqrt2$ fois plus. Garder $Q=155$ alors que l'optimum est 219 : coût $=\frac{1200}{155}\times60+\frac{155}{2}\times3\approx 464{,}5+232{,}5=697$ € contre $\sqrt{2\times1200\times60\times3}\approx657$ € à l'optimum : **6 % de plus** pour une erreur de 100 % sur le coût de commande.
+À la main : $Q^{*}=\sqrt{2\times1200\times30/3}=\sqrt{24\,000}\approx155$. Avec $S=60$ : $Q^{*}=\sqrt{2\times1200\times60/3}=\sqrt{48\,000}\approx219$, soit $\sqrt2$ fois plus. Garder $Q=155$ alors que l'optimum est 219 : coût $=\frac{1200}{155}\times60+\frac{155}{2}\times3\approx 464{,}5+232{,}5=697$ \$ contre $\sqrt{2\times1200\times60\times3}\approx657$ \$ à l'optimum : **6 % de plus** seulement, alors que le vrai coût de commande est le double de celui du calcul.
 
 ```python
 f = lambda q, S: 1200 / q * S + q / 2 * 3
@@ -459,9 +459,11 @@ print(round(z, 2), round(pv, 3), [round(v, 3) for v in proportion_confint(30, 10
 ```
 
 
-La statistique vaut 1,63 et la p-valeur 0,102 : **non significatif** à 5 %, et les deux intervalles de Wilson se chevauchent largement. Il faudrait environ **292 commandes par fournisseur** pour détecter un écart de 10 points avec 80 % de puissance : le triple de ce que l'on a. Moralité : avec cent commandes chacun, on ne départage pas deux fournisseurs qui diffèrent de dix points.
+La statistique vaut 1,63 et la p-valeur 0,102 : **non significatif** à 5 %, et les deux intervalles de Wilson se chevauchent largement. Cela ne montre pas que les fournisseurs se valent, seulement que ces données ne permettent pas de trancher. Il faudrait environ **292 commandes par fournisseur** pour détecter un écart de 10 points avec 80 % de puissance : le triple de ce que l'on a. Moralité : avec cent commandes chacun, on ne départage généralement pas deux fournisseurs qui diffèrent de dix points.
 
 ### Corrigé 11.10
+
+À titre d'exemple, on part de 40/40/20 (ponctualité et quantité d'abord, car ce sont elles qui vident les rayons ; la régularité en complément), puis on déplace les poids.
 
 ```python
 reg = rea.groupby("fournisseur")["delai_reel_j"].std()
@@ -485,4 +487,4 @@ fournisseur      A  B  C  D  E  F  G  H
 ```
 
 
-Le fournisseur E est au rang 8 quelles que soient les pondérations : il est **toujours dernier**. Pour les autres, un même fournisseur peut changer de **2 rangs** selon les pondérations. Recommandation : **traiter E à part** (plan de redressement ou remplacement ; en attendant, un stock de sécurité adapté, section 11.2.3), et ne pas inventer de classement entre les sept autres, dont les écarts sont dans le bruit ; si la gérante veut une note, la lui donner avec les pondérations **qu'elle** choisit, et publier les intervalles.
+Le fournisseur E est au rang 8 quelles que soient les pondérations : il est **toujours dernier**. Pour les autres, un même fournisseur peut changer de **2 rangs** selon les pondérations (et l'écart-type du délai réel mélange aussi les délais promis : calculée sur l'écart, la régularité donnerait encore d'autres rangs, section 11.3.4). Recommandation : **traiter E à part** (plan de redressement ou remplacement ; en attendant, un stock de sécurité adapté, section 11.2.3), et ne pas inventer de classement entre les sept autres, dont les écarts sont dans le bruit ; si la gérante veut une note, la lui donner avec les pondérations **qu'elle** choisit, et publier les intervalles.

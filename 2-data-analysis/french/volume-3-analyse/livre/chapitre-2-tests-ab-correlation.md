@@ -11,7 +11,7 @@ Vous regardez les chiffres. 3,4 est plus grand que 2,9. Mais 12 000 personnes on
 C'est la question de ce chapitre, et c'est la plus fréquente de toute la vie d'un analyste : **un écart observé est-il réel, ou est-il du bruit ?** Nous répondons avec trois familles d'outils.
 
 - Les **tests d'hypothèses** (section 2.1) donnent une façon disciplinée de dire « cet écart est peu compatible avec le hasard » ou « cet écart pourrait très bien être du hasard », et de **ne pas confondre** les deux.
-- Les **tests A/B** (section 2.2) sont des tests d'hypothèses appliqués à une **expérience** : on compare deux versions (un objet d'e-mail, une page de paiement) en les montrant à des groupes tirés au sort. C'est le seul cadre où l'on peut parler de **cause**.
+- Les **tests A/B** (section 2.2) sont des tests d'hypothèses appliqués à une **expérience** : on compare deux versions (un objet d'e-mail, une page de paiement) en les montrant à des groupes tirés au sort. C'est le cadre le plus sûr pour parler de **cause**.
 - La **corrélation** (section 2.3) mesure la liaison entre deux variables observées. Elle sert à explorer ; elle ne dit rien de la cause, et nous verrons comment un chiffre élevé peut être trompeur.
 
 Deux sections facultatives complètent : un **catalogue des tests** classiques (2.4) et la **puissance** d'un test, c'est-à-dire la taille d'échantillon dont on a besoin pour avoir une chance de voir ce que l'on cherche (2.5).
@@ -41,7 +41,7 @@ Rappel des bases dont ce chapitre a besoin : l'erreur type, l'intervalle de conf
 
 ## 2.1 Tests essentiels et quand les utiliser
 
-Un test d'hypothèses est une **procédure** pour décider si un écart observé dans un échantillon est assez grand pour qu'on cesse de croire qu'il vient du simple hasard. Cette section donne la logique (une seule, valable pour tous les tests), les cinq erreurs que l'on commet le plus souvent en lisant une p-valeur, puis les quatre tests qu'un analyste utilise 90 % du temps et l'arbre qui permet de choisir.
+Un test d'hypothèses est une **procédure** pour décider si un écart observé dans un échantillon est assez grand pour qu'on cesse de croire qu'il vient du simple hasard. Cette section donne la logique (une seule, valable pour tous les tests), les cinq erreurs que l'on commet le plus souvent en lisant une p-valeur, puis les quatre tests qu'un analyste utilise le plus souvent et l'arbre qui permet de choisir.
 
 ### 2.1.1 Une question, deux hypothèses
 
@@ -88,14 +88,14 @@ $$z=\frac{\hat p_B-\hat p_A}{\sqrt{\hat p\,(1-\hat p)\left(\frac1{n_A}+\frac1{n_
 
 ```python
 res = O.deux_proportions(175, 6000, 203, 6000)
-print({k: round(v, 4) for k, v in res.items()})
+print({k: round(float(v), 4) for k, v in res.items()})
 ```
 <!--sortie-->
 ```text
-{'pa': 0.0292, 'pb': 0.0338, 'ecart': 0.0047, 'ic_bas': np.float64(-0.0016), 'ic_haut': np.float64(0.0109), 'z': np.float64(1.4634), 'p': np.float64(0.1434)}
+{'pa': 0.0292, 'pb': 0.0338, 'ecart': 0.0047, 'ic_bas': -0.0016, 'ic_haut': 0.0109, 'z': 1.4634, 'p': 0.1434}
 ```
 
-Le test $z$ donne $z=1{,}46$ et une p-valeur de **0,143**, voisine de celle du mélange (0,16). La petite différence est normale : le mélange est le calcul **exact** (c'est ce que fait le test de Fisher, qui donne 0,158), alors que le test $z$ en est une approximation par la loi normale. L'écart est de **0,47 point**, avec un intervalle de confiance à 95 % de **−0,16 à +1,09 point** : il contient zéro.
+Le test $z$ donne $z=1{,}46$ et une p-valeur de **0,143**, voisine de celle du mélange (0,16). La petite différence est normale : le mélange approche, par simulation, le calcul **exact** (celui du test de Fisher, qui donne 0,158), alors que le test $z$ remplace ce calcul par une approximation normale. L'écart est de **0,47 point**, avec un intervalle de confiance à 95 % de **−0,16 à +1,09 point** : il contient zéro.
 
 > 📐 **D'où vient cette formule ?** Sous $H_0$, les deux groupes ont le même taux $p$, que l'on estime par la proportion globale $\hat p$ d'acheteurs ; l'écart $\hat p_B-\hat p_A$ a alors pour variance $p(1-p)(1/n_A+1/n_B)$ (la somme des variances de deux proportions indépendantes). Divisé par son écart-type, il suit approximativement une loi normale centrée réduite (théorème central limite). La p-valeur est la probabilité que $|Z|$ dépasse la valeur observée.
 
@@ -103,11 +103,11 @@ Le test $z$ donne $z=1{,}46$ et une p-valeur de **0,143**, voisine de celle du m
 
 La p-valeur est l'objet statistique le plus mal compris. Voici les cinq contresens classiques, à relire avant chaque rapport. Ici $p=0{,}143$.
 
-1. **« Il y a 14 % de chances que l'objet ne serve à rien. »** Faux. La p-valeur est calculée **en supposant** que l'objet ne sert à rien : elle ne peut donc pas donner la probabilité de cette hypothèse. Elle dit : *si* l'objet ne sert à rien, *alors* un écart de cette taille arrive dans 14 % des tirages.
+1. **« Il y a 14 % de chances que l'objet ne serve à rien. »** Faux. La p-valeur est calculée **en supposant** que l'objet ne sert à rien : elle ne peut donc pas donner la probabilité de cette hypothèse. Elle dit : *si* l'objet ne sert à rien, *alors* un écart au moins aussi grand arrive dans 14 % des tirages.
 2. **« $p>0{,}05$, donc il n'y a pas d'effet. »** Faux, et c'est l'erreur la plus coûteuse. Un test non significatif dit que les données **ne permettent pas de trancher**. Nous verrons en 2.2.2 que cette expérience était **trop petite** pour détecter l'effet réel (qui existe : c'est une donnée programmée).
 3. **« $p<0{,}05$, donc l'effet est important. »** Faux. Avec assez de données, un effet minuscule devient « significatif » (voir plus bas, 2.1.5). La p-valeur mesure la **surprise**, pas la **taille**.
 4. **« $p=0{,}049$ est une découverte, $p=0{,}051$ n'en est pas une. »** Faux. Le seuil de 0,05 est une convention ; 0,049 et 0,051 disent la même chose. Regardez l'écart et son intervalle de confiance.
-5. **« En essayant dix tests, j'en ai trouvé un à 0,03 : c'est réel. »** Faux. Sur vingt tests où rien ne se passe, on en attend **un** « significatif » à 5 % ; c'est le problème des **comparaisons multiples**, traité en 2.2.5.
+5. **« En essayant dix tests, j'en ai trouvé un à 0,03 : c'est réel. »** Rien ne permet de le dire. Sur vingt tests où rien ne se passe, on en attend en moyenne **un** « significatif » à 5 % ; c'est le problème des **comparaisons multiples**, traité en 2.2.5.
 
 > ⚠️ **Piège.** Dans un rapport, ne dites jamais « il y a x % de chances que… » à partir d'une p-valeur. Dites : « un écart aussi grand serait observé dans x % des cas si les deux versions étaient équivalentes », ou, mieux, donnez l'écart et son intervalle.
 
@@ -120,16 +120,16 @@ Un test peut se tromper de deux façons, comme un procès.
 | **On rejette $H_0$** | **Erreur de type I** (faux positif), probabilité $\alpha$ | Bonne décision (probabilité $1-\beta$ : la **puissance**) |
 | **On ne rejette pas $H_0$** | Bonne décision | **Erreur de type II** (faux négatif), probabilité $\beta$ |
 
-Le **seuil** $\alpha$ (très souvent 5 %) est la probabilité de faux positif que l'on accepte **à l'avance** : en fixant $\alpha=5\ \%$, on s'impose de rejeter $H_0$ quand la p-valeur est inférieure à 0,05. La **puissance** $1-\beta$ est la probabilité de détecter un effet réel de taille donnée ; on vise couramment 80 %. Elle dépend de trois choses : la **taille de l'effet**, la **taille de l'échantillon** et le seuil $\alpha$. Les deux erreurs sont en tension : exiger moins de faux positifs ($\alpha$ plus petit) fait perdre de la puissance.
+Le **seuil** $\alpha$ (très souvent 5 %) est la probabilité de faux positif que l'on accepte **à l'avance** : en fixant $\alpha=5\ \%$, on s'impose de rejeter $H_0$ quand la p-valeur est inférieure à 0,05. La **puissance** $1-\beta$ est la probabilité de détecter un effet réel de taille donnée ; on vise couramment 80 %. Elle dépend de trois choses : la **taille de l'effet**, la **taille de l'échantillon** et le seuil $\alpha$. Les deux erreurs sont en tension : exiger moins de faux positifs ($\alpha$ plus petit) fait perdre de la puissance, à effectif égal.
 
 
-![Deux courbes en cloche : celle de H0 (aucun effet) et celle de H1 (effet réel de 0,4 point) ; la zone rouge est l'erreur de type I, la zone orange l'erreur de type II.](figures/ch02-erreurs.png)
+![Deux courbes en cloche : celle de H0 (aucun effet) et celle de H1 (effet réel de 0,4 point) ; les deux zones rouges, au-delà des seuils −1,96 et +1,96, forment l'erreur de type I, la zone orange est l'erreur de type II.](figures/ch02-erreurs.png)
 
-La figure montre notre cas : si le nouvel objet apporte réellement 0,4 point d'achats supplémentaires (la courbe bleue), la grande majorité de cette courbe reste **à gauche du seuil** : l'expérience le **manque** dans environ trois cas sur quatre, parce que 6 000 personnes par groupe, avec un taux d'achat de 3 %, ne suffisent pas à distinguer un écart aussi petit du bruit. Nous chiffrerons cette puissance en 2.2.2.
+La figure montre notre cas : si le nouvel objet apporte réellement 0,4 point d'achats supplémentaires (la courbe bleue), la grande majorité de cette courbe reste **entre les deux seuils** : l'expérience le **manque** dans environ trois cas sur quatre, parce que 6 000 personnes par groupe, avec un taux d'achat de 3 %, ne suffisent pas à distinguer un écart aussi petit du bruit. Nous chiffrerons cette puissance en 2.2.2.
 
 ### 2.1.5 L'intervalle de confiance plutôt que la p-valeur seule, et « significatif » n'est pas « important »
 
-Une p-valeur répond par oui ou non à « ce n'est pas du hasard ? ». Un **intervalle de confiance** répond à la question qui intéresse la gérante : « *de combien ?* ». Il donne **la taille de l'effet et son incertitude**, et il permet de lire d'un coup d'œil le test (zéro est-il dans l'intervalle ?) **et** l'importance (les valeurs de l'intervalle sont-elles grandes ou petites pour l'entreprise ?).
+Une p-valeur dit seulement si l'écart est facile ou difficile à expliquer par le hasard. Un **intervalle de confiance** répond à la question qui intéresse la gérante : « *de combien ?* ». Il donne **la taille de l'effet et son incertitude**, et il permet de lire d'un coup d'œil le test (zéro est-il dans l'intervalle ?) **et** l'importance (les valeurs de l'intervalle sont-elles grandes ou petites pour l'entreprise ?).
 
 Le test de l'ouverture des e-mails montre un cas inverse du test d'achat : l'écart est **net**.
 
@@ -143,7 +143,7 @@ print(f"ouverture A {res_ouv['pa']:.1%} | B {res_ouv['pb']:.1%} | écart {res_ou
 ouverture A 21.8% | B 26.1% | écart 4.27 pts, IC [2.74 ; 5.79], p = 4.4e-08
 ```
 
-Le nouvel objet augmente le taux d'ouverture de **4,27 points** (de 21,8 % à 26,1 %), avec un intervalle de 2,74 à 5,79 points : l'effet est réel et d'une taille qui compte. La p-valeur, elle, est minuscule, mais ce n'est pas elle qui informe.
+Le nouvel objet augmente le taux d'ouverture de **4,27 points** (de 21,8 % à 26,1 %), avec un intervalle de 2,74 à 5,79 points : l'effet est nettement établi, et même la valeur basse représente une hausse sensible. La p-valeur, elle, est minuscule, mais elle ne dit rien de cette taille.
 
 À l'inverse, un effet **significatif** peut être **négligeable**. Si l'on envoyait l'e-mail à deux millions de personnes (un million par groupe) et que le taux d'achat passait de 3,00 % à 3,05 %, le test serait significatif… pour un gain de **cinq centièmes de point**.
 
@@ -156,9 +156,9 @@ print(f"écart {gros['ecart']*100:.3f} point, IC [{gros['ic_bas']*100:.3f} ; {gr
 écart 0.050 point, IC [0.003 ; 0.097], p = 0.039
 ```
 
-La p-valeur est de 0,04 : « significatif ». Mais l'effet vaut cinq centièmes de point, et l'intervalle va de 0,003 à 0,097 point : même la valeur haute ne justifierait pas de changer d'habitude si le nouvel objet coûtait quoi que ce soit. **Significatif** répond à « *est-ce réel ?* », **important** répond à « *est-ce que cela compte pour l'entreprise ?* ». Il faut toujours les deux.
+La p-valeur est de 0,04 : « significatif ». Mais l'effet vaut cinq centièmes de point, et l'intervalle va de 0,003 à 0,097 point : pour notre liste de 12 000 contacts, cela ferait **6 achats de plus** par envoi, et 12 au mieux. Que ce gain vaille la peine dépend du nombre d'envois et du coût du changement, pas de la p-valeur. **Significatif** répond à « *le hasard suffit-il à expliquer l'écart ?* », **important** répond à « *est-ce que cela compte pour l'entreprise ?* ». Il faut toujours les deux.
 
-> ✅ **À retenir.** Rapportez **l'écart, son intervalle de confiance et la p-valeur**, dans cet ordre. Si l'intervalle contient des valeurs qui ne changeraient pas votre décision, ce n'est pas la peine de s'inquiéter de la p-valeur.
+> ✅ **À retenir.** Rapportez **l'écart, son intervalle de confiance et la p-valeur**, dans cet ordre. Si toutes les valeurs de l'intervalle mènent à la même décision, la p-valeur n'y change rien ; si elles mènent à des décisions opposées, il faut plus de données.
 
 ### 2.1.6 Les quatre tests que l'on utilise le plus
 
@@ -166,7 +166,7 @@ Presque toutes les questions d'un analyste se ramènent à quatre situations.
 
 #### Comparer deux proportions
 
-C'est le cas du taux d'achat, du taux de conversion, du taux de retour. Le test $z$ ci-dessus est le plus simple. Deux variantes donnent presque le même résultat : le **test du khi-deux** (qui est le carré de $z$ ; ici $\chi^2=2{,}14=z^2$, même p-valeur 0,143) et le **test exact de Fisher** (p-valeur 0,158), à préférer quand les effectifs sont très petits (moins de 5 attendus dans une case).
+C'est le cas du taux d'achat, du taux de conversion, du taux de retour. Le test $z$ ci-dessus est le plus simple. Deux variantes donnent presque le même résultat : le **test du khi-deux** (qui est le carré de $z$ ; ici $\chi^2=2{,}14=z^2$, même p-valeur 0,143, à condition de désactiver la correction de continuité que `scipy` applique par défaut aux tableaux 2 × 2) et le **test exact de Fisher** (p-valeur 0,158), à préférer quand les effectifs sont très petits (moins de 5 attendus dans une case).
 
 ```text
 khi-deux : 2.14 | p = 0.143 | Fisher p = 0.158
@@ -174,10 +174,11 @@ khi-deux : 2.14 | p = 0.143 | Fisher p = 0.158
 
 #### Comparer deux moyennes
 
-C'est le cas du panier moyen par canal. Le **test $t$ de Welch** compare deux moyennes **sans supposer** que les deux groupes ont la même variance : c'est le choix par défaut. Pour le panier moyen 2025 des commandes du Site (101,63 €) et de la Boutique (103,08 €), l'écart est de 1,45 € ; la statistique $t$ vaut −0,94 et la p-valeur 0,345 : aucune raison de penser que les paniers diffèrent d'un canal à l'autre. Le test $t$ de Student (qui suppose les variances égales) donne ici 0,344 : presque la même chose, mais Welch ne coûte rien et évite l'erreur quand les variances diffèrent.
+C'est le cas du panier moyen par canal. Le **test $t$ de Welch** compare deux moyennes **sans supposer** que les deux groupes ont la même variance : c'est le choix par défaut. Pour le panier moyen 2025 des commandes du Site (101,63 \$) et de la Boutique (103,08 \$), l'écart est de 1,45 \$ ; la statistique $t$ vaut −0,94 et la p-valeur 0,345 : les données ne montrent pas de différence. L'intervalle à 95 % de l'écart Site − Boutique, de −4,5 à +1,6 \$, dit ce qui reste possible : si une différence existe, elle ne dépasse guère 4 ou 5 \$. Le test $t$ de Student (qui suppose les variances égales) donne ici 0,344 : presque la même chose, mais Welch ne coûte rien et évite l'erreur quand les variances diffèrent.
 
 ```text
 panier moyen Site 101.63 | Boutique 103.08 | Welch t = -0.94 , p = 0.345 | Student p = 0.344 | Mann-Whitney p = 0.447
+écart Site − Boutique : -1.45 $ | IC à 95 % (Welch) : de -4.5 à 1.6
 ```
 
 #### Comparer des distributions asymétriques
@@ -186,21 +187,23 @@ Les montants sont asymétriques (volume I, section 1.1) : quelques gros paniers 
 
 #### Comparer des mesures appariées
 
-Quand les deux séries portent sur **les mêmes unités** (les mêmes jours, les mêmes clients avant et après), on ne compare pas deux groupes indépendants : on calcule la **différence pour chaque unité**, puis on teste si sa moyenne est nulle (**test $t$ apparié**, ou **test de Wilcoxon** si les différences sont asymétriques). Exemple : le nombre de commandes **du Site et de la Boutique, jour par jour** en 2025. Les deux séries partagent la saison et le jour de semaine ; en comparant jour par jour, on neutralise ces effets communs.
+Quand les deux séries portent sur **les mêmes unités** (les mêmes jours, les mêmes clients avant et après), on ne compare pas deux groupes indépendants : on calcule la **différence pour chaque unité**, puis on teste si sa moyenne est nulle (**test $t$ apparié**, ou **test de Wilcoxon**, qui travaille sur les rangs, si quelques différences sont extrêmes ; il suppose toutefois des différences à peu près symétriques). Exemple : le nombre de commandes **du Site et de la Boutique, jour par jour** en 2025. Les deux séries partagent la saison et le jour de semaine ; en comparant jour par jour, on neutralise ces effets communs.
 
 ```python
 cj = cmd[cmd["date_commande"] >= "2025-01-01"].groupby(["date_commande", "canal"]).size().unstack(fill_value=0)
 t_app = stats.ttest_rel(cj["Site"], cj["Boutique"])
 print("moyenne par jour : Site", round(cj["Site"].mean(), 2), "| Boutique", round(cj["Boutique"].mean(), 2))
+print("t non apparié (pour comparer) :", round(stats.ttest_ind(cj["Site"], cj["Boutique"], equal_var=False).statistic, 2))
 print("t apparié :", round(t_app.statistic, 2), "| p-valeur :", f"{t_app.pvalue:.1e}", "| Wilcoxon :", f"{stats.wilcoxon(cj['Site'], cj['Boutique']).pvalue:.1e}")
 ```
 <!--sortie-->
 ```text
 moyenne par jour : Site 16.65 | Boutique 14.91
+t non apparié (pour comparer) : 3.55
 t apparié : 6.04 | p-valeur : 3.8e-09 | Wilcoxon : 2.5e-08
 ```
 
-Le Site reçoit en moyenne 1,74 commande de plus par jour que la Boutique (16,65 contre 14,91) ; l'écart est très significatif (p de l'ordre de $10^{-9}$). Un test non apparié, qui ignorerait que ce sont les mêmes jours, aurait eu beaucoup moins de pouvoir, parce que la variance liée au calendrier aurait noyé l'écart.
+Le Site reçoit en moyenne 1,74 commande de plus par jour que la Boutique (16,65 contre 14,91) ; l'écart est très significatif (p de l'ordre de $10^{-9}$). Un test non apparié, qui ignorerait que ce sont les mêmes jours, serait moins puissant : il donne ici $t=3{,}55$ au lieu de 6,04, parce que la variation due au calendrier s'ajoute au bruit. Sur un échantillon plus petit, cette perte pourrait suffire à manquer l'écart.
 
 ### 2.1.7 Un arbre de décision pour choisir son test
 
@@ -215,7 +218,7 @@ Deux questions suffisent pour trouver le bon test : **quelle variable** mesure-t
 | Une moyenne, **mêmes unités** (avant/après, jour par jour) | 2 mesures appariées | $t$ apparié | Wilcoxon |
 | Le lien entre **deux variables numériques** | une seule population | corrélation (section 2.3) | Spearman si non linéaire ou valeurs extrêmes |
 
-> 🧭 **En pratique.** Avec plus de quelques centaines d'observations par groupe, le test de Welch, le test $z$ et le khi-deux donnent des conclusions pratiquement identiques à leurs variantes « robustes ». Ne perdez pas de temps à hésiter entre eux : perdez-le plutôt à **vérifier que le test répond à la bonne question** (qui est comparé à qui, sur quelle unité, avec quelle durée ?).
+> 🧭 **En pratique.** Avec plus de quelques centaines d'observations par groupe, le test de Welch, le test $z$ et le khi-deux donnent le plus souvent la même conclusion que leurs variantes « robustes ». Ne perdez pas de temps à hésiter entre eux : perdez-le plutôt à **vérifier que le test répond à la bonne question** (qui est comparé à qui, sur quelle unité, avec quelle durée ?).
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.1, exercices 2.1 à 2.4.
 
@@ -240,7 +243,7 @@ La plupart des tests ratés l'étaient **avant** d'être lancés. Six décisions
 Trois principes les gouvernent.
 
 - **Le tirage au sort est la seule vraie protection.** Si l'on met la version B « pour les clients fidèles » et la version A « pour les autres », on ne teste plus la version : on compare deux populations. Le tirage doit être fait par un procédé aléatoire (une fonction de hachage de l'identifiant fait très bien l'affaire), jamais « un jour sur deux » ni « les nouveaux contre les anciens ».
-- **Une métrique principale, choisie à l'avance.** Si l'on regarde dix métriques, l'une d'elles sortira significative par hasard (2.1.3, cinquième erreur). Les autres métriques servent à **comprendre**, pas à **conclure**.
+- **Une métrique principale, choisie à l'avance.** Si l'on regarde dix métriques sur lesquelles rien ne se passe, on a environ 40 % de chances d'en voir au moins une sortir significative par hasard (si elles sont indépendantes ; 2.1.3, cinquième erreur). Les autres métriques servent à **comprendre**, pas à **conclure**.
 - **La taille se fixe avant, pas pendant.** Arrêter un test « dès que c'est significatif » est la façon la plus sûre de produire de faux positifs (2.2.6).
 
 > ⚠️ **Piège.** Un test A/B ne démontre une cause que pour **la population tirée au sort** et **pendant la période du test**. Un résultat obtenu en juin sur des visiteurs de juin ne se transpose pas sans réflexion aux soldes de janvier.
@@ -265,7 +268,9 @@ print(pd.DataFrame(lignes, columns=["indicateur", "A", "B", "écart (pts)", "IC 
 achat à 7 jours  2.92%  3.38%       +0.47 [-0.16 ; +1.09] 0.1434
 ```
 
-La lecture se fait ligne par ligne, **en commençant par la métrique principale** : l'**achat** passe de 2,92 % à 3,38 % (+0,47 point), mais l'intervalle de confiance, de −0,16 à +1,09 point, **contient zéro** et la p-valeur est de 0,143 : le test **ne conclut pas**. L'**ouverture** et le **clic**, eux, augmentent nettement (+4,27 et +1,00 point) : le nouvel objet attire davantage d'ouvertures et de clics, mais cela n'a pas été démontré pour les achats.
+La lecture se fait ligne par ligne, **en commençant par la métrique principale** : l'**achat** passe de 2,92 % à 3,38 % (+0,47 point), mais l'intervalle de confiance, de −0,16 à +1,09 point, **contient zéro** et la p-valeur est de 0,143 : le test **ne conclut pas**. L'**ouverture** et le **clic**, eux, augmentent nettement (+4,27 et +1,00 point) : le nouvel objet attire davantage d'ouvertures et de clics, mais cela n'a pas été démontré pour les achats. (Une p-valeur affichée 0.0000 n'est pas nulle : elle est inférieure à 0,0001.)
+
+> ⚠️ **Piège.** Dans la vraie vie, méfiez-vous du taux d'**ouverture** : certains logiciels de messagerie chargent les images automatiquement, ce qui compte comme ouverts des messages que personne n'a lus. Le clic et l'achat sont des mesures plus sûres.
 
 > 💡 **Intuition.** « Non significatif » se lit : *je ne peux pas dire si l'objet change les achats*. Ce n'est ni « il ne change rien », ni « il change un peu ». La question utile devient : *l'expérience pouvait-elle voir l'effet qui m'intéresse ?* C'est la question de la **puissance**.
 
@@ -288,11 +293,11 @@ effectif par groupe pour 80 % de puissance : 30387
 
 La **puissance** de ce test est d'environ **24 %** : même si le nouvel objet apporte bien 0,4 point, trois expériences sur quatre ne concluront pas. Pour avoir 80 % de chances de le voir, il aurait fallu environ **30 400 contacts par groupe**, soit plus de cinq fois ce que la liste permettait. Le test n'a donc pas échoué parce que l'effet n'existait pas, mais parce qu'il était **trop petit pour cette taille d'échantillon**.
 
-> ✅ **À retenir.** Avant de lancer un test, calculez la **taille nécessaire** pour l'effet minimal qui compterait pour l'entreprise (2.5). Si la liste est trop petite, ne lancez pas le test : vous n'apprendriez rien. Et si un test non significatif est déjà derrière vous, calculez la puissance **a posteriori sur un effet qui compte** (pas sur l'effet observé), pour dire ce qu'il pouvait voir.
+> ✅ **À retenir.** Avant de lancer un test, calculez la **taille nécessaire** pour l'effet minimal qui compterait pour l'entreprise (2.5). Si la liste est trop petite, ne lancez pas le test tel quel : il aurait peu de chances de conclure. Et si un test non significatif est déjà derrière vous, calculez la puissance **a posteriori sur un effet qui compte** (pas sur l'effet observé), pour dire ce qu'il pouvait voir.
 
 ### 2.2.3 Le montant : une queue lourde
 
-La gérante demande aussi : « Et en euros ? Les clients du nouvel objet dépensent-ils plus ? » Le **montant d'achat par contact** est une mesure difficile : 97 % des contacts n'achètent pas, et ceux qui achètent dépensent des montants très inégaux.
+La gérante demande aussi : « Et en dollars ? Les clients du nouvel objet dépensent-ils plus ? » Le **montant d'achat par contact** est une mesure difficile : 97 % des contacts n'achètent pas, et ceux qui achètent dépensent des montants très inégaux.
 
 ```python
 ach = email[email["achat_7j"] == 1]
@@ -310,21 +315,21 @@ moyenne     93.3   91.4
 mediane     69.3   71.6
 ```
 
-Par contact, la **moyenne** est de 2,72 € pour A et 3,09 € pour B ; la **médiane** vaut zéro dans les deux groupes (la plupart des contacts ne dépensent rien). Chez les seuls acheteurs (175 et 203), la moyenne est de 93,3 € et 91,4 € : le panier **n'augmente pas**. Si le montant par contact semble plus élevé avec B, c'est uniquement parce qu'il y a plus d'acheteurs, et cette différence n'est pas démontrée.
+Par contact, la **moyenne** est de 2,72 \$ pour A et 3,09 \$ pour B ; la **médiane** vaut zéro dans les deux groupes (la plupart des contacts ne dépensent rien). Chez les seuls acheteurs (175 et 203), la moyenne est de 93,3 \$ et 91,4 \$ : le panier observé **n'est pas plus élevé** avec B. Si le montant par contact semble plus élevé, c'est uniquement parce qu'il y a plus d'acheteurs, et cette différence n'est pas démontrée. (Prudence : les acheteurs de A et ceux de B n'ont pas été tirés au sort, puisque l'objet peut changer **qui** achète ; seule la comparaison par contact garde la force de l'expérience.)
 
-Trois tests donnent la même conclusion, avec des hypothèses différentes.
+Trois méthodes donnent la même conclusion, avec des hypothèses différentes.
 
 ```python
 a, b = (email.loc[email["groupe"] == g, "montant_7j"].values for g in ("A", "B"))
 rng = np.random.default_rng(1)
 boot = np.array([rng.choice(b, 6000).mean() - rng.choice(a, 6000).mean() for _ in range(3000)])
-print("écart de moyennes :", round(b.mean() - a.mean(), 2), "€")
+print("écart de moyennes :", round(b.mean() - a.mean(), 2), "$")
 print("Welch p =", round(stats.ttest_ind(b, a, equal_var=False).pvalue, 3), "| Mann-Whitney p =", round(stats.mannwhitneyu(b, a).pvalue, 3))
 print("bootstrap, IC à 95 % :", np.percentile(boot, [2.5, 97.5]).round(2))
 ```
 <!--sortie-->
 ```text
-écart de moyennes : 0.37 €
+écart de moyennes : 0.37 $
 Welch p = 0.324 | Mann-Whitney p = 0.141
 bootstrap, IC à 95 % : [-0.39  1.09]
 ```
@@ -333,7 +338,7 @@ bootstrap, IC à 95 % : [-0.39  1.09]
 part des 120 plus gros montants (1 % des contacts) dans le total : 0.595
 ```
 
-L'écart de moyennes (+0,37 € par contact) a un intervalle de confiance de −0,39 à +1,10 € et des p-valeurs de 0,32 (Welch) et 0,14 (Mann-Whitney) : on ne peut rien conclure sur le montant. Le montant par contact est une variable à **queue lourde** : en cumulant les deux groupes, **les 120 contacts qui dépensent le plus (1 % de l'échantillon) font 60 % des euros**. Quelques très gros paniers peuvent faire basculer une moyenne ; c'est pourquoi on teste d'abord la **proportion d'acheteurs**, plus stable, et l'on traite le montant avec prudence (bootstrap, médiane des acheteurs, ou plafonnement des valeurs extrêmes).
+L'écart de moyennes (+0,37 \$ par contact) a un intervalle de confiance de −0,39 à +1,09 \$ et des p-valeurs de 0,32 (Welch) et 0,14 (Mann-Whitney) : on ne peut rien conclure sur le montant. (Avec 97 % de zéros, le test de Mann-Whitney compare surtout les parts d'acheteurs : sa p-valeur est presque celle du test de proportions, 0,143.) Le montant par contact est une variable à **queue lourde** : en cumulant les deux groupes, **les 120 contacts qui dépensent le plus (1 % de l'échantillon) font 60 % des dollars**. Quelques très gros paniers peuvent faire basculer une moyenne ; c'est pourquoi on teste d'abord la **proportion d'acheteurs**, plus stable, et l'on traite le montant avec prudence (bootstrap, médiane des acheteurs, ou plafonnement des valeurs extrêmes).
 
 ### 2.2.4 Le test de la page de paiement : vérifier la répartition d'abord
 
@@ -351,9 +356,9 @@ print("khi-deux d'une répartition 50/50 :", round(khi.statistic, 1), "| p =", f
 khi-deux d'une répartition 50/50 : 56.3 | p = 6.4e-14
 ```
 
-On a 20 048 sessions pour A et 18 574 pour B : **48,1 % de B** au lieu de 50 %. L'écart de 1 474 sessions n'a rien de fortuit : le test du khi-deux donne $\chi^2=56$ et une p-valeur de $6\times10^{-14}$. C'est un **défaut de répartition** (en anglais *sample ratio mismatch*, SRM) : le tirage au sort **n'a pas été respecté** quelque part dans la chaîne.
+On a 20 048 sessions pour A et 18 574 pour B : **48,1 % de B** au lieu de 50 %. L'écart de 1 474 sessions n'a rien de fortuit : le test du khi-deux donne $\chi^2=56$ et une p-valeur de $6\times10^{-14}$. C'est un **défaut de répartition** (en anglais *sample ratio mismatch*, SRM) : quelque part dans la chaîne, du tirage au sort à l'enregistrement, des sessions de B ont été perdues, et les groupes analysés ne sont plus ceux que le tirage avait formés.
 
-> ⚠️ **Piège.** Un défaut de répartition invalide le test, quelle que soit la conversion observée : le mécanisme qui a fait « disparaître » des sessions de B (ici, nous le saurons à la fin, un filtre) peut aussi bien avoir retiré des sessions qui convertissent mal ou bien. **Ne lisez pas le résultat avant d'avoir élucidé le défaut.** En pratique, on vérifie la répartition globale **et** par appareil, par jour, par source de trafic, pour localiser où les sessions manquent.
+> ⚠️ **Piège.** Un défaut de répartition rend le résultat suspect, quelle que soit la conversion observée : le mécanisme qui a fait « disparaître » des sessions de B (ici, nous le saurons à la fin, un filtre) peut aussi bien avoir retiré des sessions qui convertissent mal ou bien. **Ne lisez pas le résultat avant d'avoir élucidé le défaut.** En pratique, on vérifie la répartition globale **et** par appareil, par jour, par source de trafic, pour localiser où les sessions manquent.
 
 On localise donc le défaut. La répartition par appareil des sessions diffère entre les groupes :
 
@@ -378,7 +383,7 @@ tablette    0.058  0.064
 khi-deux d'indépendance appareil × groupe : 101.3 | p = 1.0e-22
 ```
 
-Il manque des sessions **sur ordinateur** dans le groupe B (5 768 contre 7 195 dans A, alors que sur mobile les groupes sont presque égaux). Les ordinateurs pèsent 31,1 % des sessions de B contre 35,9 % de celles de A ; la composition des groupes n'est donc plus la même. **La vérité programmée** : un filtre de robots n'a été appliqué qu'au groupe B et a retiré environ 20 % de ses sessions sur ordinateur. Un tel filtre ne devrait pas changer le taux de conversion des sessions restantes, mais le groupe B contient désormais **plus de mobiles**, qui convertissent un peu mieux : la comparaison globale est faussée par la **composition**.
+Il manque des sessions **sur ordinateur** dans le groupe B (5 768 contre 7 195 dans A, alors que sur mobile les groupes sont presque égaux). Les ordinateurs pèsent 31,1 % des sessions de B contre 35,9 % de celles de A ; la composition des groupes n'est donc plus la même. **La vérité programmée** : un filtre de robots n'a été appliqué qu'au groupe B et a retiré environ 20 % de ses sessions sur ordinateur. Dans cette simulation, les sessions retirées l'ont été au hasard : le taux de conversion des ordinateurs restants n'en est pas modifié. (Un vrai filtre retirerait surtout des robots, qui n'achètent jamais, et gonflerait donc la conversion de B.) Mais le groupe B contient désormais **une plus grande part de mobiles**, qui convertissent ici un peu mieux que les ordinateurs : la comparaison globale est faussée par la **composition**.
 
 ### 2.2.5 Effet global, effet par appareil, comparaisons multiples
 
@@ -414,17 +419,18 @@ ordinateur     12963       -0.509  -1.092    0.073    0.090             0.179
   tablette      2346       -0.908  -2.512    0.696    0.267             0.267
 ```
 
-Sur **mobile**, l'écart est de +0,57 point, avec un intervalle de 0,07 à 1,07 point et une p-valeur brute de **0,025** : « significatif ». Mais on a fait **trois tests** (trois appareils), et sur trois tests, la probabilité d'en trouver au moins un à moins de 5 % par pur hasard est d'environ 14 %. La **correction de Holm** (qui garantit un risque global de 5 % sur l'ensemble des tests) ajuste les p-valeurs : celle du mobile devient **0,075**, au-dessus du seuil. Le résultat par appareil n'est donc plus significatif.
+Sur **mobile**, l'écart est de +0,57 point, avec un intervalle de 0,07 à 1,07 point et une p-valeur brute de **0,025** : « significatif ». Mais on a fait **trois tests** (trois appareils), et sur trois tests, la probabilité d'en trouver au moins un à moins de 5 % par pur hasard est d'environ 14 %. La **correction de Holm** (qui limite à 5 % le risque global de faux positif sur l'ensemble des tests) ajuste les p-valeurs : celle du mobile devient **0,075**, au-dessus du seuil. Le résultat par appareil n'est donc plus significatif.
 
 ```text
 conversion de B repondérée sur la répartition d'appareils de A : 3.63 % | écart avec A : 0.1 point
+puissance sur mobile pour +0,75 point : seuil 5 % : 0.85 | seuil 5 % / 3 : 0.73
 six sous-groupes : p brutes de 0.069 à 0.977 | p ajustées (Holm) de 0.41 à 0.98
 ```
 
 
 ![Écart de conversion entre la nouvelle et l'ancienne page de paiement pour chaque appareil, avec intervalle de confiance à 95 % et p-valeurs brute et ajustée par la méthode de Holm.](figures/ch02-appareils.png)
 
-La **vérité programmée** : la nouvelle page apporte réellement **+0,75 point sur mobile** et **rien sur ordinateur ni sur tablette**. L'analyse par appareil a donc **bien deviné** la nature de l'effet (un effet sur mobile : +0,57 point, dans l'intervalle de la vérité), mais le test **ne peut pas le démontrer**, ni après correction, ni a fortiori sans elle : environ 23 000 sessions mobiles ne suffisent pas pour un effet de 0,75 point sur une conversion de 3,6 %. Remarquez aussi que les **intervalles** sont plus instructifs que les p-valeurs : celui du mobile exclut à peine zéro, celui de l'ordinateur et de la tablette sont larges.
+La **vérité programmée** : la nouvelle page apporte réellement **+0,75 point sur mobile** et **rien sur ordinateur ni sur tablette**. L'analyse par appareil a donc **bien deviné** la nature de l'effet (sur mobile, +0,57 point, avec un intervalle qui contient la vraie valeur), mais elle **ne l'a pas démontré** : le résultat passe le seuil avant correction, pas après. Le nombre de sessions n'est pas seul en cause : avec environ 23 000 sessions mobiles, un effet de 0,75 point serait détecté dans environ 85 % des expériences si le mobile avait été la seule comparaison annoncée, et dans environ 73 % avec un seuil divisé par trois. Ici, le hasard a donné un écart un peu plus petit que l'effet réel. Annoncer le mobile **à l'avance** aurait donc changé la conclusion. Remarquez aussi que les **intervalles** sont plus instructifs que les p-valeurs : celui du mobile exclut à peine zéro, celui de l'ordinateur le contient, et celui de la tablette, trois fois plus large, n'apprend presque rien.
 
 Deux enseignements, qui valent bien au-delà de ce test.
 
@@ -435,7 +441,7 @@ Deux enseignements, qui valent bien au-delà de ce test.
 
 ### 2.2.6 Regarder en continu : le piège de l'arrêt prématuré
 
-Le tableau de bord du test est ouvert chaque matin, et chaque matin la p-valeur est un peu différente. La tentation : s'arrêter dès qu'elle passe sous 0,05. C'est une grave erreur, que l'on peut chiffrer par simulation. Imaginons un test **A/A** : les deux groupes reçoivent **exactement la même version** ; il n'y a donc aucun effet, et chaque conclusion « significative » est un faux positif. On le suit pendant 21 jours, 900 sessions par jour, et l'on calcule la p-valeur **chaque jour** sur les données cumulées.
+Le tableau de bord du test est ouvert chaque matin, et chaque matin la p-valeur est un peu différente. La tentation : s'arrêter dès qu'elle passe sous 0,05. C'est une grave erreur, que l'on peut chiffrer par simulation. Imaginons un test **A/A** : les deux groupes reçoivent **exactement la même version** ; il n'y a donc aucun effet, et chaque conclusion « significative » est un faux positif. On le suit pendant 21 jours, avec 900 sessions par jour dans chaque groupe, et l'on calcule la p-valeur **chaque jour** sur les données cumulées.
 
 ```python
 rng = np.random.default_rng(7)
@@ -451,12 +457,12 @@ conclusion à l'un des trois contrôles hebdomadaires (j7, j14, j21) : 0.117
 « significatif » à au moins un des 21 jours : 0.268
 ```
 
-Si l'on ne regarde qu'**une fois**, au 21ᵉ jour, on a bien environ 5 % de faux positifs. Mais en regardant **chaque jour** et en s'arrêtant à la première p-valeur sous 0,05, on se trompe dans plus d'**un test sur quatre** (27 % dans cette simulation) : plus de cinq fois ce qu'annonce le seuil. Même un contrôle hebdomadaire (trois regards) double le risque. La figure montre trente tests A/A : beaucoup d'entre eux franchissent le seuil un jour donné, puis le quittent.
+Si l'on ne regarde qu'**une fois**, au 21ᵉ jour, on a bien environ 5 % de faux positifs. Mais en regardant **chaque jour** et en s'arrêtant à la première p-valeur sous 0,05, on se trompe dans plus d'**un test sur quatre** (27 % dans cette simulation) : plus de cinq fois ce qu'annonce le seuil. Même un contrôle hebdomadaire (trois regards) double le risque. La figure montre trente tests A/A : huit d'entre eux passent sous le seuil au moins un jour, alors que deux seulement y sont au 21ᵉ jour.
 
 
-![Trente tests A/A (sans aucun effet) suivis pendant 21 jours : p-valeur de chaque jour en échelle logarithmique ; plusieurs courbes passent sous le seuil de 5 % avant de remonter.](figures/ch02-regarder-en-continu.png)
+![Trente tests A/A (sans aucun effet) suivis pendant 21 jours : p-valeur de chaque jour en échelle logarithmique ; huit courbes passent sous le seuil de 5 % au moins un jour, et la plupart remontent ensuite.](figures/ch02-regarder-en-continu.png)
 
-Trois remèdes, du plus simple au plus sophistiqué : **fixer la durée et la taille à l'avance et ne conclure qu'à la fin** (la règle d'or) ; si l'on veut pouvoir s'arrêter plus tôt, utiliser une méthode **séquentielle** conçue pour cela (les tests à « seuils dépensés » ajustent le seuil à chaque regard) ; ou simplement **regarder** le tableau de bord sans décider, en réservant la décision à la date prévue.
+Trois remèdes, du plus simple au plus sophistiqué : **fixer la durée et la taille à l'avance et ne conclure qu'à la fin** (la règle d'or) ; simplement **regarder** le tableau de bord sans décider, en réservant la décision à la date prévue ; ou, si l'on veut pouvoir s'arrêter plus tôt, utiliser une méthode **séquentielle** conçue pour cela (les tests à « seuils dépensés » ajustent le seuil à chaque regard).
 
 ```text
 plus petite p-valeur cumulée sur les 21 jours du test de la page de paiement : 0.122
@@ -492,19 +498,19 @@ Même si la taille est atteinte en deux jours, on laisse tourner **au moins un c
 
 | Résultat | Décision | Exemple |
 |---|---|---|
-| L'intervalle exclut zéro **et** l'effet minimal qui compte | **Déployer** | Ouverture de l'e-mail : +4,3 points (IC 2,7 à 5,8) |
-| L'intervalle contient zéro **et** de valeurs qui comptent | **Attendre ou refaire plus grand** | Achat par e-mail : IC −0,16 à +1,09 point, puissance de 24 % |
-| L'intervalle contient zéro **et** seulement des valeurs sans intérêt | **Abandonner** (l'effet, s'il existe, est trop petit pour compter) | — |
+| L'intervalle exclut zéro **et** l'effet atteint le minimum qui compte | **Déployer** | Si l'ouverture avait été la métrique principale : +4,3 points (IC 2,7 à 5,8) |
+| L'intervalle contient zéro **et** des valeurs qui comptent | **Attendre ou refaire plus grand** | Achat par e-mail : IC −0,16 à +1,09 point, puissance de 24 % |
+| L'intervalle ne contient que des valeurs trop petites pour compter, ou négatives | **Abandonner** (l'effet, s'il existe, est trop petit pour compter, ou va dans le mauvais sens) | — |
 
 Un rapport de test tient en une page.
 
 > **Rapport de test A/B : objet d'e-mail (6 000 contacts par groupe, 7 jours).**
 > 1. **Objectif et hypothèse** : un objet plus court augmente les achats à 7 jours.
 > 2. **Conception** : tirage au sort par contact, métrique principale = achat à 7 jours ; 6 000 contacts par groupe, alors qu'il en aurait fallu environ 30 400 pour un effet de 0,4 point.
-> 3. **Contrôles** : répartition 50/50 respectée (6 000 contre 6 000).
+> 3. **Contrôles** : répartition 50/50 respectée (6 000 contre 6 000) ; les garde-fous (désabonnements, retours) ne figurent pas dans ce fichier : à mesurer la prochaine fois.
 > 4. **Résultats** : achat +0,47 point (IC −0,16 à +1,09), p = 0,14 ; ouverture +4,27 points ; clic +1,00 point.
 > 5. **Interprétation** : le test **ne permet pas de conclure** sur les achats ; sa puissance pour un effet de 0,4 point est d'environ 24 %.
-> 6. **Décision proposée** : adopter l'objet pour l'ouverture et poursuivre le test sur une liste plus grande avant de conclure sur les achats.
+> 6. **Décision proposée** : l'objet B peut être utilisé à titre provisoire (il ne coûte rien, et l'intervalle écarte une baisse de plus de 0,16 point), sans annoncer de gain d'achats ; pour conclure, lancer un **nouveau** test, de taille fixée à l'avance (environ 30 400 contacts par groupe), plutôt que de prolonger celui-ci.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.2 à 2.4, exercices 2.5 à 2.8.
 
@@ -536,7 +542,7 @@ Pearson vaut 0,53, Spearman 0,38 et Kendall 0,27. Les trois sont positifs : les 
 
 ### 2.3.2 Toujours regarder le nuage, et se méfier d'un point
 
-Un seul point peut fabriquer une corrélation. Prenons les trente premiers jours, où la liaison entre dépense et commandes est faible, et ajoutons-y **un jour aberrant** (une dépense de 900 € et 150 commandes, par exemple une erreur de saisie).
+Un seul point peut fabriquer une corrélation. Prenons les trente premiers jours, où la liaison entre dépense et commandes est faible, et ajoutons-y **un jour aberrant** (une dépense de 900 \$ et 150 commandes, par exemple une erreur de saisie).
 
 ```python
 x30, y30 = jours["depense_pub"].values[:30], jours["nb_commandes"].values[:30]
@@ -550,14 +556,11 @@ print("30 jours : Pearson", round(np.corrcoef(x30, y30)[0, 1], 2), "| avec le jo
 
 Un seul point fait passer le Pearson de **0,23 à 0,89** ; le Spearman, lui, reste à **0,25**. C'est la raison pour laquelle on calcule les deux : un grand écart entre eux est un signal d'alarme.
 
-
-![À gauche : dépense publicitaire et commandes de chaque jour, colorées selon le mois (corrélation 0,53) ; à droite : les mêmes jours après retrait de la moyenne de leur mois (corrélation 0,11).](figures/ch02-pub-mois.png)
-
 ### 2.3.3 Significativité d'une corrélation, intervalle de confiance
 
 Un coefficient calculé sur un échantillon est une **estimation** : il porte une incertitude, comme une moyenne. Deux outils la mesurent.
 
-- Le **test de nullité** demande si une corrélation de cette taille pourrait venir d'une population où la vraie corrélation est nulle. Sa p-valeur dépend surtout de $n$ : avec 1 096 jours, une corrélation de **0,06 seulement** suffirait pour passer sous 0,05.
+- Le **test de nullité** demande si une corrélation de cette taille pourrait venir d'une population où la vraie corrélation est nulle. Sa p-valeur dépend de $r$, mais aussi beaucoup de $n$ : avec 1 096 jours, une corrélation de **0,06 seulement** suffirait pour passer sous 0,05.
 - L'**intervalle de confiance** se calcule par la **transformation de Fisher** : $z=\operatorname{arctanh}(r)$, qui suit à peu près une loi normale d'écart-type $1/\sqrt{n-3}$ ; on calcule l'intervalle de $z$, puis on revient à l'échelle de $r$ par $\tanh$.
 
 ```python
@@ -573,11 +576,11 @@ print("r =", round(r, 3), "| IC à 95 % :", ic.round(3), "| p =", f"{p:.0e}", "|
 r = 0.529 | IC à 95 % : [0.485 0.57 ] | p = 6e-80 | plus petit r significatif : 0.059
 ```
 
-La corrélation de 0,53 a un intervalle de confiance de **0,49 à 0,57** : elle est donc **bien mesurée** (c'est une vraie liaison dans les données). Mais *significative* ne veut pas dire *causale* ni même *importante* : dès que $n$ est grand, une corrélation minuscule est significative (ici, à partir de 0,06). La question utile est : « *qu'est-ce qui produit cette liaison ?* »
+La corrélation de 0,53 a un intervalle de confiance de **0,49 à 0,57** : elle est donc **assez bien mesurée**, et le hasard seul ne l'explique pas. (Un peu moins bien que l'intervalle ne le dit : la formule suppose des observations indépendantes, or deux jours voisins se ressemblent ; le vrai intervalle est plus large.) Mais *significative* ne veut pas dire *causale* ni même *importante* : dès que $n$ est grand, une corrélation minuscule est significative (ici, à partir de 0,06). La question utile est : « *qu'est-ce qui produit cette liaison ?* »
 
 ### 2.3.4 Corrélation et confusion : la publicité, la saison, la température
 
-Le chiffre de 0,53 laisse penser que la publicité fait vendre. Mais la dépense publicitaire est **plus forte en novembre-décembre et au printemps**, et c'est aussi en novembre-décembre que les clients commandent le plus. La **saison** pousse les deux variables dans le même sens : c'est une **variable de confusion** (volume I, section 1.4.3). Pour la neutraliser, on compare des jours **du même mois** : on retire à chaque jour la moyenne de son mois, pour la dépense comme pour les commandes.
+Le chiffre de 0,53 laisse penser que la publicité fait vendre. Mais la dépense publicitaire est **plus forte en novembre-décembre et au printemps**, et c'est aussi en novembre-décembre que les clients commandent le plus. La **saison** pousse les deux variables dans le même sens : c'est une **variable de confusion** (volume I, section 1.4.3). Pour la neutraliser, on compare des jours **du même mois** : on retire à chaque jour la moyenne de son mois (36 mois, de janvier 2023 à décembre 2025), pour la dépense comme pour les commandes.
 
 ```python
 mois = jours["mois"]
@@ -590,22 +593,27 @@ print("corrélation brute :", round(np.corrcoef(jours["depense_pub"], jours["nb_
 corrélation brute : 0.53 | à mois égal : 0.11
 ```
 
-À mois égal, la corrélation tombe de **0,53 à 0,11**. Une grande partie de la liaison venait de la saison. Il reste un peu de liaison : est-elle réelle ? Une **régression** permet de contrôler plusieurs facteurs à la fois (le mois, le jour de la semaine, la promotion) et de lire l'effet de la dépense « toutes choses égales par ailleurs » (le chapitre 3 y revient en détail).
+À mois égal, la corrélation tombe de **0,53 à 0,11**. Une grande partie de la liaison venait de la saison. La figure montre les deux nuages.
+
+
+![À gauche : dépense publicitaire et commandes de chaque jour, colorées selon le mois (corrélation 0,53) ; à droite : les mêmes jours après retrait de la moyenne de leur mois (corrélation 0,11).](figures/ch02-pub-mois.png)
+
+Il reste un peu de liaison : est-elle réelle ? Une **régression** permet de contrôler plusieurs facteurs à la fois (le mois, le jour de la semaine, la promotion) et de lire l'effet de la dépense « toutes choses égales par ailleurs » (le chapitre 3 y revient en détail).
 
 ```python
 import statsmodels.formula.api as smf
 m = smf.ols("nb_commandes ~ depense_pub + promo_active + C(mois) + C(jour_semaine)", data=jours).fit()
 b, s, pv = m.params["depense_pub"], m.bse["depense_pub"], m.pvalues["depense_pub"]
-print("commandes par euro de dépense quotidienne :", round(b, 4), "| IC à 95 % :", (b - 1.96 * s).round(4), "à", (b + 1.96 * s).round(4), "| p =", round(pv, 3))
+print("commandes par dollar de dépense quotidienne :", round(b, 4), "| IC à 95 % :", (b - 1.96 * s).round(4), "à", (b + 1.96 * s).round(4), "| p =", round(pv, 3))
 ```
 <!--sortie-->
 ```text
-commandes par euro de dépense quotidienne : 0.006 | IC à 95 % : -0.0004 à 0.0124 | p = 0.067
+commandes par dollar de dépense quotidienne : 0.006 | IC à 95 % : -0.0004 à 0.0124 | p = 0.067
 ```
 
-Avec le mois, le jour de la semaine et la promotion contrôlés, chaque euro de dépense quotidienne supplémentaire est associé à **0,006 commande** de plus par jour, mais l'intervalle (de −0,0004 à +0,0124) contient zéro (p = 0,067) : on ne peut pas conclure.
+Avec le mois, le jour de la semaine et la promotion contrôlés, chaque dollar de dépense quotidienne supplémentaire est associé à **0,006 commande** de plus par jour, mais l'intervalle (de −0,0004 à +0,0124) contient zéro (p = 0,067) : on ne peut pas conclure.
 
-**La vérité programmée** : l'effet réel de la publicité est de **+1,5 % de commandes pour 1 000 € de dépense hebdomadaire supplémentaire**, soit environ 0,0035 commande par jour et par euro de dépense quotidienne : une valeur **dans l'intervalle**, que l'analyse ne peut ni confirmer ni exclure. L'effet est petit, et le bruit des journées est grand : la corrélation brute de **0,53** était donc hors de proportion avec l'effet réel : elle mesurait surtout la saison.
+**La vérité programmée** : l'effet réel de la publicité est de **+1,5 % de commandes pour 1 000 \$ de dépense hebdomadaire supplémentaire**, soit environ 0,0035 commande par jour et par dollar de dépense quotidienne : une valeur **dans l'intervalle**, que l'analyse ne peut ni confirmer ni exclure. L'effet est petit, et le bruit des journées est grand : la corrélation brute de **0,53** était donc hors de proportion avec l'effet réel : elle mesurait surtout la saison.
 
 
 Un deuxième exemple, plus net : **la température et les ventes de jardin**. Le jour où il fait chaud, la boutique vend beaucoup d'articles de jardin ; la corrélation est forte.
@@ -674,18 +682,21 @@ Une corrélation observée entre A et B peut avoir quatre explications : **A cau
 2. **Exploiter une expérience naturelle** : un événement qui modifie A sans toucher B directement (une panne de site, une promotion décidée pour d'autres raisons).
 3. **Faire une expérience** (un test A/B, section 2.2) : le tirage au sort est le seul moyen de rompre toutes les causes communes à la fois.
 
-La promotion en donne un dernier exemple. **La vérité programmée** : les jours de promotion, la boutique reçoit **18 % de commandes de plus**. Pourtant, la corrélation brute entre promotion et chiffre d'affaires est de **−0,01** : presque nulle. Les promotions ont lieu en janvier et en été, saisons creuses ; et elles baissent les prix de 20 % : le chiffre d'affaires par commande diminue. La saison cache l'effet. En contrôlant le mois et le jour de la semaine :
+La promotion en donne un dernier exemple. **La vérité programmée** : les jours de promotion, la boutique reçoit **18 % de commandes de plus**. Pourtant, la corrélation brute entre promotion et chiffre d'affaires est de **−0,01** : presque nulle. Avec le nombre de commandes, elle n'est que de **0,07**. Deux raisons : les promotions ont lieu surtout en janvier et au début de l'été, des périodes creuses, ce qui cache l'effet sur les commandes ; et la remise de 20 % réduit le montant des commandes qui en profitent, ce qui pèse en plus sur le chiffre d'affaires. En contrôlant le mois, le jour de la semaine et la publicité :
 
 ```python
 mp = smf.ols("np.log(nb_commandes) ~ promo_active + depense_pub + C(mois) + C(jour_semaine)", data=jours).fit()
-print("corrélation brute promotion × CA :", round(jours[["promo_active", "chiffre_affaires"]].corr().iloc[0, 1], 2), "| effet estimé sur les commandes :", f"{np.exp(mp.params['promo_active']) - 1:+.1%}")
+print("corrélation brute promotion × CA :", round(jours[["promo_active", "chiffre_affaires"]].corr().iloc[0, 1], 2), "| promotion × commandes :", round(jours[["promo_active", "nb_commandes"]].corr().iloc[0, 1], 2))
+bas, haut = np.exp(mp.conf_int().loc["promo_active"]) - 1
+print("effet estimé sur les commandes :", f"{np.exp(mp.params['promo_active']) - 1:+.1%}", f"| IC à 95 % : {bas:+.0%} à {haut:+.0%}")
 ```
 <!--sortie-->
 ```text
-corrélation brute promotion × CA : -0.01 | effet estimé sur les commandes : +18.7%
+corrélation brute promotion × CA : -0.01 | promotion × commandes : 0.07
+effet estimé sur les commandes : +18.7% | IC à 95 % : +14% à +24%
 ```
 
-Une fois le calendrier contrôlé, l'effet estimé est de **+19 % de commandes** (voisin des +18 % programmés), alors que la corrélation brute était trompeuse. La régression a retrouvé un effet que la corrélation cachait ; mais cela n'a marché que parce que **nous savions quoi contrôler**.
+Une fois le calendrier contrôlé, l'effet estimé est de **+19 % de commandes** (intervalle de +14 à +24 % ; la valeur programmée est +18 %), alors que les corrélations brutes étaient trompeuses. La régression a retrouvé un effet que la corrélation cachait ; mais cela n'a marché que parce que **nous savions quoi contrôler**.
 
 > ✅ **À retenir.** Une corrélation dit que deux variables varient ensemble ; elle ne dit pas pourquoi. Avant de lui donner un sens : regardez le nuage, comparez à tendance et saison égales, calculez un intervalle de confiance, et, pour décider d'agir, **testez** (section 2.2). Une corrélation forte est un point de départ pour une expérience, pas un point d'arrivée.
 
@@ -698,18 +709,20 @@ Cette section est un **catalogue de poche**. Pour chaque test classique : la que
 
 ### 2.4.1 Le tableau de choix
 
+Chaque ligne donne un test, la question qu'il pose, et ce vers quoi se tourner quand ses conditions ne sont pas remplies.
+
 | Test | Question | Variable(s) | Conditions principales | Alternative robuste |
 |---|---|---|---|---|
 | $t$ de Student / Welch | Deux moyennes diffèrent-elles ? | numérique, 2 groupes indépendants | pas de valeurs extrêmes, ou $n$ assez grand | Mann-Whitney, bootstrap |
-| $t$ apparié | La moyenne des différences est-elle nulle ? | numérique, mesures appariées | différences à peu près symétriques | Wilcoxon |
+| $t$ apparié | La moyenne des différences est-elle nulle ? | numérique, mesures appariées | pas de différences extrêmes, ou $n$ assez grand | Wilcoxon (différences à peu près symétriques), bootstrap |
 | $z$ de deux proportions | Deux taux diffèrent-ils ? | binaire, 2 groupes | effectifs attendus ≥ 5 par case | Fisher |
 | Khi-deux d'indépendance | Deux variables catégorielles sont-elles liées ? | 2 catégorielles | effectifs attendus ≥ 5 par case | Fisher, regrouper |
 | Khi-deux d'ajustement | La répartition observée suit-elle une répartition donnée ? | 1 catégorielle | effectifs attendus ≥ 5 | test exact |
 | ANOVA à un facteur | Plusieurs moyennes diffèrent-elles ? | numérique, 3 groupes ou plus | variances voisines, résidus à peu près normaux | Kruskal-Wallis |
-| Mann-Whitney | Un groupe tend-il à avoir des valeurs plus grandes ? | numérique ou ordinale, 2 groupes | aucune condition de forme | — |
+| Mann-Whitney | Un groupe tend-il à avoir des valeurs plus grandes ? | numérique ou ordinale, 2 groupes | aucune condition de forme (mais il ne compare les médianes que si les deux distributions ont la même forme) | — |
 | Shapiro-Wilk | Les données sont-elles compatibles avec une loi normale ? | numérique | échantillon modéré | diagramme quantile-quantile |
 
-> ⚠️ **Piège.** Tous ces tests supposent des observations **indépendantes** (une personne ne compte qu'une fois, un jour ne dépend pas du précédent). Cette condition est plus importante que la forme de la distribution, et c'est la plus souvent violée : séries temporelles, clients revenus plusieurs fois, sessions d'un même visiteur.
+> ⚠️ **Piège.** Tous ces tests supposent des observations **indépendantes** (une personne ne compte qu'une fois, un jour ne dépend pas du précédent) ; pour les tests appariés, ce sont les **paires** qui doivent être indépendantes. Cette condition est plus importante que la forme de la distribution, et c'est la plus souvent violée : séries temporelles, clients revenus plusieurs fois, sessions d'un même visiteur.
 
 ### 2.4.2 Student, Welch, et le test de normalité
 
@@ -795,9 +808,9 @@ ANOVA : F = 1096.0 | p = 0.0 | Kruskal-Wallis p = 0.0
 part de variance expliquée (eta²) : 0.155
 ```
 
-La moyenne d'une ligne va de **12,8 €** (papeterie) à **65,6 €** (jardin) ; l'ANOVA donne $F=1\,096$ et une p-valeur nulle (en pratique inférieure à $10^{-300}$), le test de Kruskal-Wallis, version sans condition de forme, aussi. Environ **16 %** de la variance des montants s'explique par la catégorie (le $\eta^2$ de l'ANOVA).
+La moyenne d'une ligne va de **12,8 \$** (papeterie) à **65,6 \$** (jardin) ; l'ANOVA donne $F=1\,096$ et une p-valeur affichée 0 (en réalité, trop petite pour l'ordinateur : moins de $10^{-300}$) ; le test de Kruskal-Wallis, qui travaille sur les rangs, conclut de même. Environ **16 %** de la variance des montants s'explique par la catégorie (le $\eta^2$ de l'ANOVA).
 
-L'ANOVA dit **qu'il y a** une différence, pas **entre quels groupes**. Pour le savoir, on compare les groupes **deux à deux**, mais avec une **correction** : avec six catégories, on fait 15 comparaisons, et sans correction on aurait presque une chance sur deux d'en trouver une « significative » par hasard. Le **test de Tukey** compare toutes les paires en gardant un risque global de 5 %.
+L'ANOVA dit **qu'il y a** une différence, pas **entre quels groupes**. Pour le savoir, on compare les groupes **deux à deux**, mais avec une **correction** : avec six catégories, on fait 15 comparaisons, et sans correction on aurait, même si toutes les moyennes étaient égales, plus d'une chance sur trois d'en trouver une « significative » par hasard. Le **test de Tukey** compare toutes les paires en gardant un risque global de 5 %.
 
 ```python
 from statsmodels.stats.multicomp import pairwise_tukeyhsd
@@ -813,9 +826,15 @@ paires comparées : 15 | paires différentes à 5 % : 14
 Cuisine Décoration   -1.5058  0.328
 ```
 
-Sur 15 paires, **14** diffèrent ; la seule paire dont la différence n'est pas démontrée est **cuisine contre décoration** (1,5 € d'écart, p = 0,33). À l'inverse, la même ANOVA sur le **panier par canal** (Boutique, Site, Réseaux) donne $F=0{,}45$ et $p=0{,}64$ : aucune différence entre canaux, et le test de Tukey ne rejette aucune paire.
+Sur 15 paires, **14** diffèrent ; la seule paire dont la différence n'est pas démontrée est **cuisine contre décoration** (1,5 \$ d'écart, p = 0,33).
+
+> ⚠️ **Piège.** Tukey (comme l'ANOVA) suppose que les groupes ont des dispersions **voisines**. Ce n'est pas le cas ici : l'écart-type va de 10 \$ (papeterie) à 62 \$ (jardin), et la dispersion commune utilisée par Tukey est trop grande pour cuisine et décoration. En comparant les paires par des tests de Welch corrigés par Holm, **les 15 paires** diffèrent, celle-ci comprise (p = 0,005). « Non démontré » dépendait donc du test choisi ; et 1,5 \$ reste un petit écart.
+
+À l'inverse, la même ANOVA sur le **panier par canal** (Boutique, Site, Réseaux) donne $F=0{,}45$ et $p=0{,}64$ : aucune différence démontrée entre canaux, et le test de Tukey ne rejette aucune paire.
 
 ```text
+écart-type des lignes par catégorie : {'Bien-être': 23.7, 'Cuisine': 25.3, 'Décoration': 31.4, 'Jardin': 62.4, 'Maison': 48.8, 'Papeterie': 10.4}
+Welch deux à deux, p ajustées (Holm) : paires différentes à 5 % : 15 sur 15 | plus grande p ajustée (cuisine, décoration) : 0.005
 panier selon les trois canaux : F = 0.45 , p = 0.639 | paires rejetées par Tukey : 0
 ```
 
@@ -832,7 +851,7 @@ print("moyenne :", round(promo.mean(), 1), "contre", round(normal.mean(), 1), "|
 moyenne : 35.4 contre 32.8 | médiane : 31.0 contre 30.0 | Mann-Whitney p = 0.029
 ```
 
-Les jours de promotion ont 35,4 commandes en moyenne contre 32,8 les autres jours (médianes 31 et 30), et le test donne $p=0{,}029$ : significatif, mais l'**écart brut** (+8 %) est bien inférieur à l'effet réel de la promotion (+18 %), parce que la promotion tombe en saison creuse (section 2.3.6). Cet exemple rappelle la limite de tout test **non apparié ni ajusté** : il compare des jours qui diffèrent aussi par la saison. Le **test de Wilcoxon** pour échantillons appariés (2.1.6) en est la version pour des mesures sur les mêmes unités.
+Les jours de promotion ont 35,4 commandes en moyenne contre 32,8 les autres jours (médianes 31 et 30), et le test donne $p=0{,}029$ : significatif, mais l'**écart brut** (+8 %) est bien inférieur à l'effet réel de la promotion (+18 %), parce que la promotion tombe surtout en période creuse (section 2.3.6). Cet exemple rappelle la limite de tout test **non apparié ni ajusté** : il compare des jours qui diffèrent aussi par la saison. Le **test de Wilcoxon** pour échantillons appariés (2.1.6) en est la version pour des mesures sur les mêmes unités.
 
 > ✅ **À retenir.** Choisissez le test à partir de **trois questions** : quelle variable (binaire, numérique, catégorielle) ? combien de groupes ? les groupes sont-ils indépendants ou appariés ? Vérifiez ensuite l'**indépendance** des observations, la **taille** des effectifs et les **valeurs extrêmes**. La plupart des tests « robustes » donnent la même conclusion que leur version classique sur de grands échantillons : la vraie difficulté est de bien poser la question.
 
@@ -841,7 +860,7 @@ Les jours de promotion ont 35,4 commandes en moyenne contre 32,8 les autres jour
 
 ## 2.5 ➕ Pour aller plus loin : analyse de puissance et taille d'échantillon
 
-Un test non significatif est ambigu : l'effet est-il absent, ou le test était-il trop petit pour le voir ? La **puissance** lève l'ambiguïté. Cette section montre comment la mesurer, comment calculer la taille d'échantillon nécessaire **avant** une expérience, et combien de temps un test A/B dure réellement avec le trafic de la boutique.
+Un test non significatif est ambigu : l'effet est-il absent, ou le test était-il trop petit pour le voir ? La **puissance** aide à lever l'ambiguïté. Cette section montre comment la mesurer, comment calculer la taille d'échantillon nécessaire **avant** une expérience, et combien de temps un test A/B dure réellement avec le trafic de la boutique.
 
 ### 2.5.1 La puissance, mesurée par simulation
 
@@ -881,22 +900,22 @@ $$n=\frac{(z_{\alpha/2}+z_\beta)^2\,\big[p_1(1-p_1)+p_2(1-p_2)\big]}{(p_2-p_1)^2
 
 $$n=\frac{2\,\sigma^2\,(z_{\alpha/2}+z_\beta)^2}{\delta^2}.$$
 
-Le panier moyen a un écart-type d'environ 82 € ; pour détecter une hausse de **5 €**, il faut $2\times82^2\times7{,}85/25\approx$ **4 250 commandes par groupe** ; pour détecter **10 €**, quatre fois moins (la taille varie comme **l'inverse du carré** de l'effet).
+Le panier a un écart-type d'environ 82,3 \$ ; pour détecter une hausse de **5 \$** du panier moyen, il faut $2\times82{,}3^2\times7{,}85/25\approx$ **4 250 commandes par groupe** ; pour détecter **10 \$**, quatre fois moins (la taille varie comme **l'inverse du carré** de l'effet).
 
 ```python
 sigma = cmd.loc[cmd["date_commande"] >= "2025-01-01", "panier"].std()
-print("écart-type du panier :", round(sigma, 1), "€")
+print("écart-type du panier :", round(sigma, 1), "$")
 print("par groupe : 3,0 % → 3,4 % :", round(O.taille_deux_proportions(0.030, 0.034)), "| 3,0 % → 3,8 % :", round(O.taille_deux_proportions(0.030, 0.038)))
-print("panier +5 € :", round(O.taille_deux_moyennes(5, sigma)), "| +10 € :", round(O.taille_deux_moyennes(10, sigma)))
+print("panier +5 $ :", round(O.taille_deux_moyennes(5, sigma)), "| +10 $ :", round(O.taille_deux_moyennes(10, sigma)))
 ```
 <!--sortie-->
 ```text
-écart-type du panier : 82.3 €
+écart-type du panier : 82.3 $
 par groupe : 3,0 % → 3,4 % : 30387 | 3,0 % → 3,8 % : 8052
-panier +5 € : 4256 | +10 € : 1064
+panier +5 $ : 4256 | +10 $ : 1064
 ```
 
-Les formules de `statsmodels` (`NormalIndPower`, `TTestIndPower`) donnent des valeurs voisines (30 362 pour les proportions avec la transformation « arc-sinus », 4 257 pour les moyennes avec la loi $t$). Cette exigence a une conséquence : **un petit effet sur une petite proportion coûte très cher**. Détecter un point de conversion sur 3 % en demande des dizaines de milliers.
+Les formules de `statsmodels` (`NormalIndPower`, `TTestIndPower`) donnent des valeurs voisines (30 362 pour les proportions avec la transformation « arc-sinus », 4 257 pour les moyennes avec la loi $t$). Cette exigence a une conséquence : **un petit effet sur une petite proportion coûte très cher**. Détecter quelques dixièmes de point sur un taux de 3 % demande des dizaines de milliers de contacts par groupe.
 
 > 📐 **D'où vient la formule ?** La différence observée $\hat p_2-\hat p_1$ suit à peu près une loi normale centrée sur l'effet réel $\delta=p_2-p_1$, d'écart-type $\sqrt{[p_1(1-p_1)+p_2(1-p_2)]/n}$. Le test rejette $H_0$ quand cette différence dépasse $z_{\alpha/2}$ écarts-types (sous $H_0$) ; pour qu'elle le dépasse avec la probabilité $1-\beta$ quand l'effet est réel, le décalage $\delta$ doit valoir $z_{\alpha/2}+z_\beta$ écarts-types. En résolvant en $n$ on obtient la formule. On y lit que $n$ **augmente avec la variance** et **diminue avec le carré de l'effet**.
 
@@ -917,11 +936,11 @@ e-mail, 6 000 par groupe, base 3,0 % : +0.94 point (soit +31% en relatif)
 page de paiement, 19 000 par groupe, base 3,5 % : +0.55 point (soit +16% en relatif)
 ```
 
-Le test d'e-mail ne pouvait détecter, avec 80 % de chances, qu'un effet d'**au moins 0,94 point** sur le taux d'achat (+31 % en relatif) : plus du double des 0,4 point réels. Le test de la page de paiement pouvait détecter **+0,55 point** (+16 % en relatif) : la vérité de **+0,75 point sur mobile seulement** se dilue dans l'ensemble (0,75 point sur environ 59 % de sessions mobiles fait un effet moyen d'environ **+0,45 point**, inférieur à l'EMD).
+Le test d'e-mail ne pouvait détecter, avec 80 % de chances, qu'un effet d'**au moins 0,94 point** sur le taux d'achat (+31 % en relatif) : plus du double des 0,4 point réels. Le test de la page de paiement pouvait détecter **+0,55 point** (+16 % en relatif) : la vérité de **+0,75 point sur mobile seulement** se dilue dans l'ensemble (0,75 point sur environ 60 % de sessions mobiles fait un effet moyen d'environ **+0,45 point**, inférieur à l'EMD).
 
 ### 2.5.4 Combien de temps dure un test ? Le trafic réel
 
-L'effectif, c'est surtout une question de **durée** : combien de jours faut-il attendre pour avoir assez de monde ? Les sessions du site en 2025 fournissent le trafic réel : environ **348 sessions par jour**, avec un taux de conversion global de **4,8 %**. Supposons un test A/B de la page de panier, partageant ce trafic en deux, avec une conversion de référence de 5 %.
+L'effectif, c'est surtout une question de **durée** : combien de jours faut-il attendre pour avoir assez de monde ? Les sessions du site en 2025 fournissent le trafic réel : environ **348 sessions par jour**, avec un taux de conversion global de **4,8 %**. (Ce fichier et celui du test de la page de paiement sont deux simulations distinctes : le second compte bien plus de sessions, environ 1 840 par jour.) Supposons un test A/B d'un changement vu par **toutes** les sessions, un nouveau bandeau par exemple, partageant ce trafic en deux, avec une conversion de référence de 5 %.
 
 ```python
 sess = pd.read_csv("donnees/sessions_web.csv")
@@ -943,22 +962,22 @@ effet relatif  par groupe  total  jours  semaines
          +30%        3777   7554     22       3.1
 ```
 
-Pour détecter une amélioration **relative de 10 %** (de 5,0 % à 5,5 %), il faut environ **31 000 sessions par groupe**, soit 62 000 au total : **180 jours** au trafic de 2025. Pour **+20 %**, il suffit de 8 100 par groupe, donc **47 jours** (près de sept semaines). Pour **+5 %**, il faudrait près de **deux ans** (702 jours). La durée explose quand l'effet baisse : c'est la loi de l'inverse du carré. Deux conséquences pratiques : (1) un site de ce trafic ne peut tester que des **changements importants** ; (2) on laisse **tourner un nombre entier de semaines** (ici 7 au minimum) pour ne pas biaiser par le jour de la semaine.
+Pour détecter une amélioration **relative de 10 %** (de 5,0 % à 5,5 %), il faut environ **31 000 sessions par groupe**, soit 62 000 au total : **environ 180 jours** au trafic de 2025. Pour **+20 %**, il suffit de 8 200 par groupe, donc **47 jours** (près de sept semaines). Pour **+5 %**, il faudrait près de **deux ans** (702 jours). La durée explose quand l'effet baisse : c'est la loi de l'inverse du carré. Deux conséquences pratiques : (1) un site de ce trafic ne peut tester que des **changements importants** ; (2) on laisse **tourner un nombre entier de semaines** (ici 7 au minimum) pour ne pas biaiser par le jour de la semaine.
 
 
 ![Durée d'un test A/B (en jours, échelle logarithmique) en fonction de l'amélioration relative à détecter, au trafic du site en 2025 ; les petits effets demandent des mois ou des années.](figures/ch02-duree-test.png)
 
 ### 2.5.5 Quand l'échantillon est limité
 
-Si le calcul dit « 180 jours » et que l'on n'a pas six mois, il reste cinq options, aucune n'est gratuite.
+Si le calcul dit « 180 jours » et que l'on n'a pas six mois, il reste cinq options, dont aucune n'est gratuite.
 
 1. **Viser un effet plus grand** : tester un changement plus radical (une refonte complète plutôt qu'un détail de couleur). C'est souvent la meilleure option.
 2. **Changer de métrique** : une métrique plus fréquente ou moins variable (le clic plutôt que l'achat, l'ajout au panier plutôt que la commande) demande moins de monde, mais ne mesure plus exactement ce que l'on cherche : il faut qu'elle soit **liée** au résultat final.
 3. **Réduire la variance** : comparer des mesures **avant et après** sur les mêmes personnes, ou ajuster sur des variables connues (la méthode dite *CUPED* en est une version), ce qui réduit le bruit sans toucher à l'effet.
-4. **Accepter une puissance plus faible** et le dire : un test de 40 % de puissance ne tranche presque jamais, mais ses intervalles de confiance restent des informations utiles à combiner avec d'autres tests.
+4. **Accepter une puissance plus faible** et le dire : un test de 40 % de puissance manque l'effet six fois sur dix, et quand il conclut, l'écart observé exagère souvent l'effet réel ; mais son intervalle de confiance reste une information utile à combiner avec d'autres tests.
 5. **Ne pas tester** : si l'on ne peut pas détecter l'effet, décider sur d'autres bases (coût, risque, cohérence avec d'autres tests) et ne pas habiller la décision d'un test sans puissance.
 
-> ✅ **À retenir.** Calculez **avant** l'expérience : l'effet minimal qui compterait pour l'entreprise, la taille et la durée correspondantes. Si l'on ne peut pas les atteindre, ne lancez pas le test. Un test sous-dimensionné n'est pas « un test un peu moins précis » : c'est un test qui, presque toujours, **ne répond pas**.
+> ✅ **À retenir.** Calculez **avant** l'expérience : l'effet minimal qui compterait pour l'entreprise, la taille et la durée correspondantes. Si l'on ne peut pas les atteindre, ne lancez pas le test. Un test sous-dimensionné n'est pas « un test un peu moins précis » : c'est un test qui, le plus souvent, **ne répond pas**.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : application 2.8, exercices 2.13 et 2.14.
 
@@ -981,14 +1000,14 @@ Voici ce que le chapitre a mesuré, avec la **vérité programmée** quand elle 
 |---|---|---|
 | E-mail : l'objet B augmente-t-il l'achat ? | +0,47 point (IC −0,16 à +1,09), $p=0{,}14$ : non conclusif | +0,4 point réel : **puissance de 24 %**, 30 400 par groupe auraient fallu |
 | E-mail : ouverture, clic | +4,27 et +1,00 point, très significatifs | effet réel sur l'ouverture, répercuté sur le clic |
-| Montant par contact | +0,37 € (IC −0,39 à +1,10 €) : pas de conclusion ; 1 % des contacts font 60 % des euros | pas d'effet sur le panier des acheteurs |
+| Montant par contact | +0,37 \$ (IC −0,39 à +1,09 \$) : pas de conclusion ; 1 % des contacts font 60 % des dollars | pas d'effet sur le panier des acheteurs |
 | Page de paiement : répartition 50/50 ? | 48,1 % de B, $\chi^2=56$ : **défaut de répartition** | filtre de robots appliqué au seul groupe B (−20 % d'ordinateurs) |
-| Page de paiement : effet par appareil | mobile +0,57 pt, $p=0{,}025$, **0,075 après Holm** | +0,75 pt sur mobile, 0 ailleurs : effet réel, non démontrable |
+| Page de paiement : effet par appareil | mobile +0,57 pt, $p=0{,}025$, **0,075 après Holm** | +0,75 pt sur mobile, 0 ailleurs : effet réel, non démontré après correction |
 | Regarder chaque jour un test A/A | environ 1 test sur 4 « gagne » au moins un jour | aucun effet |
-| Publicité × commandes | corrélation 0,53, **0,11 à mois égal** ; coefficient contrôlé 0,006 (IC −0,0004 à +0,0124) | +1,5 % pour 1 000 € hebdomadaires, soit 0,0035 : dans l'intervalle |
-| Promotion × commandes | corrélation brute avec le CA −0,01 ; effet contrôlé +19 % | +18 % |
+| Publicité × commandes | corrélation 0,53, **0,11 à mois égal** ; coefficient contrôlé 0,006 (IC −0,0004 à +0,0124) | +1,5 % pour 1 000 \$ hebdomadaires, soit 0,0035 : dans l'intervalle |
+| Promotion × commandes | corrélation brute 0,07 (−0,01 avec le CA) ; effet contrôlé +19 % (IC +14 à +24 %) | +18 % |
 | Séries temporelles indépendantes | 41 % des paires avec $|r|>0{,}5$ ; presque aucune sur les variations | aucun lien |
 
-Quatre idées dépassent ce chapitre. **Un test se prépare avant de se lire** : l'effet qui compte, la taille nécessaire et la règle de décision s'écrivent avant le lancement. **L'intervalle de confiance est plus informatif que la p-valeur** : il donne la taille et l'incertitude. **Regarder souvent, comparer beaucoup, s'arrêter tôt** multiplient les faux positifs : fixez le plan d'analyse à l'avance. **Une corrélation est une question** : la saison, la tendance et la sélection la fabriquent facilement ; seule une expérience tranche. Le chapitre 3 prolonge la dernière idée : la **régression** permet de comparer « toutes choses égales par ailleurs » quand l'expérience est impossible.
+Quatre idées dépassent ce chapitre. **Un test se prépare avant de se lire** : l'effet qui compte, la taille nécessaire et la règle de décision s'écrivent avant le lancement. **L'intervalle de confiance est plus informatif que la p-valeur** : il donne la taille et l'incertitude. **Regarder souvent, comparer beaucoup, s'arrêter tôt** multiplient les faux positifs : fixez le plan d'analyse à l'avance. **Une corrélation est une question** : la saison, la tendance et la sélection la fabriquent facilement ; l'expérience reste le meilleur moyen de trancher. Le chapitre 3 prolonge la dernière idée : la **régression** permet de comparer « toutes choses égales par ailleurs » quand l'expérience est impossible.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.1 à 2.8 (mélange des étiquettes, lecture d'un test d'e-mail, défaut de répartition et sous-groupes, arrêt prématuré, corrélation à saison égale, séries à tendance, choix d'un test, taille et durée d'un test) et exercices 2.1 à 2.14.

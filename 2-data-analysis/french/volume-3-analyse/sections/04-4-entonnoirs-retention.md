@@ -34,7 +34,7 @@ On lit l'entonnoir en deux temps. D'abord les **effectifs** : sur 127 022 sessio
 Où est le « goulot » ? Deux lectures donnent deux réponses, et il faut savoir les distinguer.
 
 - En **proportion**, la plus grosse perte est à la première étape : 85,7 % des sessions n'ajoutent rien au panier. Mais beaucoup de ces visiteurs ne voulaient pas acheter (ils regardaient, comparaient, cherchaient un horaire) : perdre un visiteur qui ne voulait pas acheter n'est pas une perte.
-- En **valeur**, on regarde les étapes où l'**intention d'achat est démontrée** : 7 758 paniers n'arrivent pas au paiement, et 4 280 paiements commencés n'aboutissent pas. Ce sont des clients qui voulaient acheter et qui ont renoncé : les **abandons de panier et de paiement**. Les récupérer vaut davantage que de convaincre un visiteur de passer au panier.
+- Du côté des **clients décidés**, on regarde les étapes où l'**intention d'achat est démontrée** : 7 758 paniers n'arrivent pas au paiement, et 4 280 paiements commencés n'aboutissent pas. Ce sont des clients qui voulaient acheter et qui ont renoncé : les **abandons de panier et de paiement**. Les récupérer est souvent plus rentable que de convaincre un simple visiteur de remplir un panier.
 
 > ⚠️ **Un entonnoir compte des sessions, pas des personnes.** Une personne qui remplit son panier sur son téléphone puis paie le lendemain sur son ordinateur apparaît comme une session abandonnée et une session convertie sans panier. Les taux d'étapes sont donc **approximatifs** et ne se lisent qu'en **comparaison** (entre sources, entre appareils, entre semaines), jamais comme des vérités absolues. De même, l'entonnoir suppose un ordre que les clients ne respectent pas toujours (on peut payer sans voir le panier si l'on utilise un lien direct).
 
@@ -76,7 +76,7 @@ Le contraste est net : une session venue d'un **e-mail** se transforme en comman
 
 Plus intéressant que l'écart global, le **profil** : les visiteurs des réseaux ne se distinguent pas tant par le premier pas (11,9 % ajoutent au panier, contre 17,8 % pour l'e-mail) que par les deux derniers : **39 % seulement** de ceux qui commencent à payer aboutissent (contre 71 % pour l'e-mail). Ce n'est pas le même problème : l'e-mail touche des gens qui connaissent la boutique, les réseaux amènent des curieux qui s'arrêtent au moment de sortir la carte bancaire. Une conclusion de ce genre déclenche une **hypothèse** (frais de livraison découverts tard ? paiement mal adapté au mobile ?) à tester, pas une certitude.
 
-> 🧪 **Un résultat qui ne s'y trouve pas.** On pourrait croire que le **mobile** convertit plus mal que l'ordinateur : c'est une hypothèse courante. Ici, les trois appareils convertissent presque pareil : 4,8 % sur mobile, 4,7 % sur ordinateur, 4,8 % sur tablette (et des taux d'étapes quasi identiques). Ne pas trouver d'écart est un résultat : sur ces données, **l'appareil n'explique pas la conversion**, la source si.
+> 🧪 **Un résultat qui ne s'y trouve pas.** On pourrait croire que le **mobile** convertit plus mal que l'ordinateur : c'est une hypothèse courante. Ici, les trois appareils convertissent presque pareil : 4,8 % sur mobile, 4,7 % sur ordinateur, 4,8 % sur tablette (et des taux d'étapes quasi identiques). Ne pas trouver d'écart est un résultat : sur ces données, **la conversion ne varie pas avec l'appareil**, elle varie avec la source.
 
 ```python hide
 dev = O.entonnoir(sess, "appareil")
@@ -86,13 +86,13 @@ assert (round(lo * 100, 1), round(hi * 100, 1), round(lo2 * 100, 1), round(hi2 *
 assert (18116 - 10358, 10358 - 6078, 127022 - 18116) == (7758, 4280, 108906) and round((1 - 18116 / 127022) * 100, 1) == 85.7
 ```
 
-> 🧪 **La vérité programmée.** Les données ont été fabriquées avec des conversions de 9 % pour l'e-mail, 7 % pour le direct, 4 % pour la recherche organique, 3,5 % pour les sites référents, 3 % pour la publicité et 2 % pour les réseaux : l'entonnoir les retrouve à quelques dixièmes de point près (site référent : 3,8 % observé pour 3,5 % programmé, un écart que l'effectif de 6 351 sessions rend banal). Une limite à garder en tête : les clients qui arrivent par e-mail sont presque tous **déjà clients** (15 % de nouveaux visiteurs, contre 55 % pour les autres sources) : leur bonne conversion reflète en partie **qui ils sont**, pas seulement le canal.
+> 🧪 **La vérité programmée.** Les données ont été fabriquées avec des conversions de 9 % pour l'e-mail, 7 % pour le direct, 4 % pour la recherche organique, 3,5 % pour les sites référents, 3 % pour la publicité et 2 % pour les réseaux : l'entonnoir les retrouve à quelques dixièmes de point près (site référent : 3,8 % observé pour 3,5 % programmé, un écart que l'effectif de 6 351 sessions rend banal). Seule la conversion globale a été programmée par source : les sessions sans commande se comportent partout de la même façon, et les écarts entre étapes en découlent mécaniquement. L'hypothèse du paiement, née du profil, serait donc ici une fausse piste : raison de plus pour tester. Une limite à garder en tête : les clients qui arrivent par e-mail sont presque tous **déjà clients** (15 % de nouveaux visiteurs, contre 55 % pour les autres sources) : dans une vraie boutique, leur bonne conversion refléterait en partie **qui ils sont**, pas seulement le canal.
 
 ### 4.4.3 Présenter un tableau de cohortes
 
 La matrice de la section 4.2 est un outil de travail ; pour **présenter** le résultat, il faut la retravailler. Quelques règles simples la rendent lisible en dix secondes.
 
-1. **Un rectangle plutôt qu'un triangle.** On ne montre que les cohortes et les âges **observés pour tous** : ici, huit cohortes (de 2023 à 2024) sur huit trimestres. Cela supprime les cases vides, et les colonnes de droite qui reposent sur une ou deux cohortes.
+1. **Un rectangle plutôt qu'un triangle.** On ne montre que les cohortes et les âges **observés pour tous** : ici, huit cohortes (de 2023 à 2024) sur cinq trimestres, puisque la plus récente, celle du dernier trimestre de 2024, n'en a pas vécu davantage. Cela supprime les cases vides, et les colonnes de droite qui reposent sur une ou deux cohortes.
 2. **Une échelle de couleur unique, qui commence à une valeur raisonnable**, et des **chiffres dans les cases** : la couleur donne l'impression d'ensemble, le chiffre permet de vérifier.
 3. **Les effectifs en regard de chaque cohorte** : le lecteur doit pouvoir juger si une case repose sur 40 ou sur 400 clients.
 4. **Une ligne de moyenne**, qui résume ce que la matrice veut dire.
@@ -101,22 +101,22 @@ La matrice de la section 4.2 est un outil de travail ; pour **présenter** le r�
 
 ```python hide
 eff, taux, ca_client = O.matrice_cohortes(cli, cmd, pas="Q")
-sub = taux.iloc[:8, :8] * 100
+sub = taux.iloc[:8, :5] * 100
 O.fig_cohortes_presentable(taux, eff)
-assert [round(x, 1) for x in sub.mean().values] == [27.2, 35.4, 36.3, 37.8, 36.6, 35.1, 35.6, 35.2] and round(sub.iloc[:, 1:].mean().mean(), 1) == 36.0
+assert [round(x, 1) for x in sub.mean().values] == [27.2, 35.4, 36.3, 37.8, 36.6] and not sub.isna().any().any()
 ```
 <!--sortie-->
 ```text
 figure : ch04-cohortes-presentable.png
 ```
 
-![Version présentable de la matrice de rétention : huit cohortes inscrites de 2023 à 2024, huit trimestres chacune, avec les effectifs et la moyenne par trimestre.](figures/ch04-cohortes-presentable.png)
+![Version présentable de la matrice de rétention : huit cohortes inscrites de 2023 à 2024, cinq trimestres chacune, avec les effectifs et la moyenne par trimestre.](figures/ch04-cohortes-presentable.png)
 
 ### 4.4.4 Ce que l'on écrit sous le tableau
 
-Un tableau seul est une énigme ; **les trois phrases qui l'accompagnent** sont l'analyse. Elles disent ce qu'on voit, ce que cela signifie, et ce que cela ne permet pas de dire. Pour la matrice ci-dessus :
+Un tableau seul est une énigme ; **les quelques phrases qui l'accompagnent** sont l'analyse. Elles disent ce qu'on voit, ce que cela signifie, et ce que cela ne permet pas de dire. Pour la matrice ci-dessus :
 
-> *Sur huit cohortes de 2023 et 2024 (de 149 à 188 clients chacune), la part de clients qui commandent chaque trimestre se stabilise à 36 % dès le trimestre qui suit l'inscription et ne baisse pas pendant les sept trimestres suivants. Le trimestre d'inscription (27 %) est partiel. Les écarts entre cases, de l'ordre de dix points, restent dans le bruit statistique attendu pour des cohortes de 150 à 190 clients, et le pic des quatrièmes trimestres vient de la saison des fêtes, pas d'un effet d'âge. Ce tableau ne dit pas pourquoi les clients restent aussi actifs : il ne permet pas de distinguer la qualité de l'offre de la nature des clients recrutés.*
+> *Sur huit cohortes de 2023 et 2024 (de 149 à 188 clients chacune), la part de clients qui commandent chaque trimestre se stabilise entre 35 et 38 % dès le trimestre qui suit l'inscription et ne baisse pas pendant les trois trimestres suivants. Le trimestre d'inscription (27 %) est partiel. Les écarts entre cases, de l'ordre de dix points, restent dans le bruit statistique attendu pour des cohortes de 150 à 190 clients, et le pic des quatrièmes trimestres vient de la saison des fêtes, pas d'un effet d'âge. Ce tableau ne dit pas pourquoi les clients restent aussi actifs : il ne permet pas de distinguer la qualité de l'offre de la nature des clients recrutés.*
 
 Ces phrases suivent une grammaire reproductible : **le fait** (avec ses chiffres et ses effectifs), **la lecture** (ce que cela veut dire, en écartant les artefacts qu'on connaît : trimestre partiel, saison), **la limite** (ce qu'on ne peut pas conclure). Remarquez que la phrase de limite est la plus importante : c'est celle qui empêche qu'on prenne une corrélation observée pour une explication.
 

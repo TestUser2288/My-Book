@@ -39,6 +39,45 @@ print("30 jours : Pearson", round(np.corrcoef(x30, y30)[0, 1], 2), "| avec le jo
 
 Un seul point fait passer le Pearson de **0,23 à 0,89** ; le Spearman, lui, reste à **0,25**. C'est la raison pour laquelle on calcule les deux : un grand écart entre eux est un signal d'alarme.
 
+### 2.3.3 Significativité d'une corrélation, intervalle de confiance
+
+Un coefficient calculé sur un échantillon est une **estimation** : il porte une incertitude, comme une moyenne. Deux outils la mesurent.
+
+- Le **test de nullité** demande si une corrélation de cette taille pourrait venir d'une population où la vraie corrélation est nulle. Sa p-valeur dépend de $r$, mais aussi beaucoup de $n$ : avec 1 096 jours, une corrélation de **0,06 seulement** suffirait pour passer sous 0,05.
+- L'**intervalle de confiance** se calcule par la **transformation de Fisher** : $z=\operatorname{arctanh}(r)$, qui suit à peu près une loi normale d'écart-type $1/\sqrt{n-3}$ ; on calcule l'intervalle de $z$, puis on revient à l'échelle de $r$ par $\tanh$.
+
+```python
+r, p = stats.pearsonr(x, y)
+n = len(x)
+z = np.arctanh(r); se = 1 / np.sqrt(n - 3)
+ic = np.tanh([z - 1.96 * se, z + 1.96 * se])
+r_min = np.tanh(1.96 * se)                                   # plus petite corrélation significative à 5 % avec ce n
+print("r =", round(r, 3), "| IC à 95 % :", ic.round(3), "| p =", f"{p:.0e}", "| plus petit r significatif :", round(r_min, 3))
+```
+<!--sortie-->
+```text
+r = 0.529 | IC à 95 % : [0.485 0.57 ] | p = 6e-80 | plus petit r significatif : 0.059
+```
+
+La corrélation de 0,53 a un intervalle de confiance de **0,49 à 0,57** : elle est donc **assez bien mesurée**, et le hasard seul ne l'explique pas. (Un peu moins bien que l'intervalle ne le dit : la formule suppose des observations indépendantes, or deux jours voisins se ressemblent ; le vrai intervalle est plus large.) Mais *significative* ne veut pas dire *causale* ni même *importante* : dès que $n$ est grand, une corrélation minuscule est significative (ici, à partir de 0,06). La question utile est : « *qu'est-ce qui produit cette liaison ?* »
+
+### 2.3.4 Corrélation et confusion : la publicité, la saison, la température
+
+Le chiffre de 0,53 laisse penser que la publicité fait vendre. Mais la dépense publicitaire est **plus forte en novembre-décembre et au printemps**, et c'est aussi en novembre-décembre que les clients commandent le plus. La **saison** pousse les deux variables dans le même sens : c'est une **variable de confusion** (volume I, section 1.4.3). Pour la neutraliser, on compare des jours **du même mois** : on retire à chaque jour la moyenne de son mois (36 mois, de janvier 2023 à décembre 2025), pour la dépense comme pour les commandes.
+
+```python
+mois = jours["mois"]
+dx = jours["depense_pub"] - jours.groupby("mois")["depense_pub"].transform("mean")
+dy = jours["nb_commandes"] - jours.groupby("mois")["nb_commandes"].transform("mean")
+print("corrélation brute :", round(np.corrcoef(jours["depense_pub"], jours["nb_commandes"])[0, 1], 2), "| à mois égal :", round(np.corrcoef(dx, dy)[0, 1], 2))
+```
+<!--sortie-->
+```text
+corrélation brute : 0.53 | à mois égal : 0.11
+```
+
+À mois égal, la corrélation tombe de **0,53 à 0,11**. Une grande partie de la liaison venait de la saison. La figure montre les deux nuages.
+
 ```python hide
 fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.3))
 j = jours.copy()
@@ -56,44 +95,7 @@ fig.tight_layout(); fig.savefig("figures/ch02-pub-mois.png", dpi=200, bbox_inche
 
 ![À gauche : dépense publicitaire et commandes de chaque jour, colorées selon le mois (corrélation 0,53) ; à droite : les mêmes jours après retrait de la moyenne de leur mois (corrélation 0,11).](figures/ch02-pub-mois.png)
 
-### 2.3.3 Significativité d'une corrélation, intervalle de confiance
-
-Un coefficient calculé sur un échantillon est une **estimation** : il porte une incertitude, comme une moyenne. Deux outils la mesurent.
-
-- Le **test de nullité** demande si une corrélation de cette taille pourrait venir d'une population où la vraie corrélation est nulle. Sa p-valeur dépend surtout de $n$ : avec 1 096 jours, une corrélation de **0,06 seulement** suffirait pour passer sous 0,05.
-- L'**intervalle de confiance** se calcule par la **transformation de Fisher** : $z=\operatorname{arctanh}(r)$, qui suit à peu près une loi normale d'écart-type $1/\sqrt{n-3}$ ; on calcule l'intervalle de $z$, puis on revient à l'échelle de $r$ par $\tanh$.
-
-```python
-r, p = stats.pearsonr(x, y)
-n = len(x)
-z = np.arctanh(r); se = 1 / np.sqrt(n - 3)
-ic = np.tanh([z - 1.96 * se, z + 1.96 * se])
-r_min = np.tanh(1.96 * se)                                   # plus petite corrélation significative à 5 % avec ce n
-print("r =", round(r, 3), "| IC à 95 % :", ic.round(3), "| p =", f"{p:.0e}", "| plus petit r significatif :", round(r_min, 3))
-```
-<!--sortie-->
-```text
-r = 0.529 | IC à 95 % : [0.485 0.57 ] | p = 6e-80 | plus petit r significatif : 0.059
-```
-
-La corrélation de 0,53 a un intervalle de confiance de **0,49 à 0,57** : elle est donc **bien mesurée** (c'est une vraie liaison dans les données). Mais *significative* ne veut pas dire *causale* ni même *importante* : dès que $n$ est grand, une corrélation minuscule est significative (ici, à partir de 0,06). La question utile est : « *qu'est-ce qui produit cette liaison ?* »
-
-### 2.3.4 Corrélation et confusion : la publicité, la saison, la température
-
-Le chiffre de 0,53 laisse penser que la publicité fait vendre. Mais la dépense publicitaire est **plus forte en novembre-décembre et au printemps**, et c'est aussi en novembre-décembre que les clients commandent le plus. La **saison** pousse les deux variables dans le même sens : c'est une **variable de confusion** (volume I, section 1.4.3). Pour la neutraliser, on compare des jours **du même mois** : on retire à chaque jour la moyenne de son mois, pour la dépense comme pour les commandes.
-
-```python
-mois = jours["mois"]
-dx = jours["depense_pub"] - jours.groupby("mois")["depense_pub"].transform("mean")
-dy = jours["nb_commandes"] - jours.groupby("mois")["nb_commandes"].transform("mean")
-print("corrélation brute :", round(np.corrcoef(jours["depense_pub"], jours["nb_commandes"])[0, 1], 2), "| à mois égal :", round(np.corrcoef(dx, dy)[0, 1], 2))
-```
-<!--sortie-->
-```text
-corrélation brute : 0.53 | à mois égal : 0.11
-```
-
-À mois égal, la corrélation tombe de **0,53 à 0,11**. Une grande partie de la liaison venait de la saison. Il reste un peu de liaison : est-elle réelle ? Une **régression** permet de contrôler plusieurs facteurs à la fois (le mois, le jour de la semaine, la promotion) et de lire l'effet de la dépense « toutes choses égales par ailleurs » (le chapitre 3 y revient en détail).
+Il reste un peu de liaison : est-elle réelle ? Une **régression** permet de contrôler plusieurs facteurs à la fois (le mois, le jour de la semaine, la promotion) et de lire l'effet de la dépense « toutes choses égales par ailleurs » (le chapitre 3 y revient en détail).
 
 ```python
 import statsmodels.formula.api as smf
@@ -195,18 +197,21 @@ Une corrélation observée entre A et B peut avoir quatre explications : **A cau
 2. **Exploiter une expérience naturelle** : un événement qui modifie A sans toucher B directement (une panne de site, une promotion décidée pour d'autres raisons).
 3. **Faire une expérience** (un test A/B, section 2.2) : le tirage au sort est le seul moyen de rompre toutes les causes communes à la fois.
 
-La promotion en donne un dernier exemple. **La vérité programmée** : les jours de promotion, la boutique reçoit **18 % de commandes de plus**. Pourtant, la corrélation brute entre promotion et chiffre d'affaires est de **−0,01** : presque nulle. Les promotions ont lieu en janvier et en été, saisons creuses ; et elles baissent les prix de 20 % : le chiffre d'affaires par commande diminue. La saison cache l'effet. En contrôlant le mois et le jour de la semaine :
+La promotion en donne un dernier exemple. **La vérité programmée** : les jours de promotion, la boutique reçoit **18 % de commandes de plus**. Pourtant, la corrélation brute entre promotion et chiffre d'affaires est de **−0,01** : presque nulle. Avec le nombre de commandes, elle n'est que de **0,07**. Deux raisons : les promotions ont lieu surtout en janvier et au début de l'été, des périodes creuses, ce qui cache l'effet sur les commandes ; et la remise de 20 % réduit le montant des commandes qui en profitent, ce qui pèse en plus sur le chiffre d'affaires. En contrôlant le mois, le jour de la semaine et la publicité :
 
 ```python
 mp = smf.ols("np.log(nb_commandes) ~ promo_active + depense_pub + C(mois) + C(jour_semaine)", data=jours).fit()
-print("corrélation brute promotion × CA :", round(jours[["promo_active", "chiffre_affaires"]].corr().iloc[0, 1], 2), "| effet estimé sur les commandes :", f"{np.exp(mp.params['promo_active']) - 1:+.1%}")
+print("corrélation brute promotion × CA :", round(jours[["promo_active", "chiffre_affaires"]].corr().iloc[0, 1], 2), "| promotion × commandes :", round(jours[["promo_active", "nb_commandes"]].corr().iloc[0, 1], 2))
+bas, haut = np.exp(mp.conf_int().loc["promo_active"]) - 1
+print("effet estimé sur les commandes :", f"{np.exp(mp.params['promo_active']) - 1:+.1%}", f"| IC à 95 % : {bas:+.0%} à {haut:+.0%}")
 ```
 <!--sortie-->
 ```text
-corrélation brute promotion × CA : -0.01 | effet estimé sur les commandes : +18.7%
+corrélation brute promotion × CA : -0.01 | promotion × commandes : 0.07
+effet estimé sur les commandes : +18.7% | IC à 95 % : +14% à +24%
 ```
 
-Une fois le calendrier contrôlé, l'effet estimé est de **+19 % de commandes** (voisin des +18 % programmés), alors que la corrélation brute était trompeuse. La régression a retrouvé un effet que la corrélation cachait ; mais cela n'a marché que parce que **nous savions quoi contrôler**.
+Une fois le calendrier contrôlé, l'effet estimé est de **+19 % de commandes** (intervalle de +14 à +24 % ; la valeur programmée est +18 %), alors que les corrélations brutes étaient trompeuses. La régression a retrouvé un effet que la corrélation cachait ; mais cela n'a marché que parce que **nous savions quoi contrôler**.
 
 > ✅ **À retenir.** Une corrélation dit que deux variables varient ensemble ; elle ne dit pas pourquoi. Avant de lui donner un sens : regardez le nuage, comparez à tendance et saison égales, calculez un intervalle de confiance, et, pour décider d'agir, **testez** (section 2.2). Une corrélation forte est un point de départ pour une expérience, pas un point d'arrivée.
 

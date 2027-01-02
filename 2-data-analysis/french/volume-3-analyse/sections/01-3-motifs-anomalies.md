@@ -87,17 +87,17 @@ jours d'exploitation : 1096 | seuil haut : 6535 $ | jours signalés : 29
 part de ces jours en décembre : 69 % | en novembre ou décembre : 90 %
 ```
 
-La règle signale 29 jours, dont 69 % en décembre et 90 % en novembre ou décembre : ce ne sont pas des anomalies, c'est **la saison**. La règle compare chaque jour à **tous** les jours de trois ans, alors que la bonne référence est « les jours semblables » (même jour de la semaine, même période de l'année). Elle rate en plus les anomalies à la **baisse** dans une saison haute : une panne en décembre ne descendrait même pas sous le seuil bas.
+La règle signale 29 jours, dont 69 % en décembre et 90 % en novembre ou décembre : ce ne sont pas des anomalies, c'est **la saison**. La règle compare chaque jour à **tous** les jours de trois ans, alors que la bonne référence est « les jours semblables » (même jour de la semaine, même période de l'année). Elle rate en plus les anomalies à la **baisse** : le seuil bas, Q1 − 1,5 × EIQ, est ici négatif (−68 \$), et aucun jour, même de panne totale, ne peut passer dessous.
 
 ### 1.3.4 Détecter des incidents : une méthode simple et robuste
 
 Voici une méthode qui respecte la saison et la semaine, en trois étapes.
 
-1. **Référence locale.** Pour chaque jour, on prend la **médiane** des jours de la même sorte (le même jour de la semaine) dans les quatre semaines avant et les quatre semaines après, **en excluant le jour lui-même**.
+1. **Référence locale.** Pour chaque jour, on prend la **médiane** des jours de la même sorte (le même jour de la semaine) dans les semaines qui précèdent et qui suivent, **en excluant le jour lui-même** : quatre semaines de chaque côté pour le panier du jour, deux seulement pour le nombre de commandes, dont le niveau change vite avec la saison.
 2. **Écart relatif.** On compare le jour à sa référence **en logarithme** (un écart de −50 % et un de +100 % sont alors symétriques).
-3. **Score z robuste.** On divise l'écart par un **écart-type robuste** calculé avec le *MAD* (l'écart médian absolu : la médiane des écarts à la médiane, multipliée par 1,4826 pour être comparable à un écart-type). Un jour est signalé si son score dépasse un **seuil**.
+3. **Score z robuste.** On retire de l'écart sa valeur médiane, puis on le divise par un **écart-type robuste** calculé avec le *MAD* (l'écart médian absolu : la médiane des écarts à la médiane, multipliée par 1,4826 pour être comparable à un écart-type). Un jour est signalé si son score dépasse un **seuil**.
 
-L'avantage du MAD sur l'écart-type est qu'il **ne se laisse pas gonfler par les anomalies que l'on cherche** : un jour ×10 ne change pas la médiane.
+L'avantage du MAD sur l'écart-type est qu'il **ne se laisse pas gonfler par les anomalies que l'on cherche** : un jour ×10 ne change presque pas la médiane.
 
 On applique cette méthode à **deux signaux** : le **nombre de commandes** (une panne ou une fermeture le fait chuter) et le **panier du jour**, c'est-à-dire le chiffre d'affaires divisé par le nombre de commandes (une commande géante ou une erreur de saisie le fait bondir). On ajoute une règle d'**unicité** pour les dates en double.
 
@@ -105,15 +105,16 @@ On applique cette méthode à **deux signaux** : le **nombre de commandes** (une
 jz, doublons = O.incidents_jours(ji)
 print("dates en double :", sorted(d.strftime("%Y-%m-%d") for d in doublons))
 js = jz["date"].dt.dayofweek.values
-_, mad = O.z_robuste(jz["chiffre_affaires"], O.reference_locale(jz["chiffre_affaires"], js, 4))
-print("écart relatif typique d'un jour à sa référence (MAD, en logarithme) :", round(mad, 2))
+nb = jz["nb_commandes"].astype(float)
+_, mad = O.z_robuste(nb, O.reference_locale(nb, js, 2))
+print("commandes : écart typique d'un jour à sa référence (MAD, en logarithme) :", round(mad, 2))
 signaux = O.signaler(jz, doublons, 4)
 print("jours signalés au seuil 4 :", len(signaux))
 ```
 <!--sortie-->
 ```text
 dates en double : ['2025-10-20']
-écart relatif typique d'un jour à sa référence (MAD, en logarithme) : 0.27
+commandes : écart typique d'un jour à sa référence (MAD, en logarithme) : 0.22
 jours signalés au seuil 4 : 11
 ```
 
@@ -163,9 +164,9 @@ Deux mesures, déjà rencontrées au volume II (sections 1.2 et 2.5) : la **pré
 
 ![Précision et rappel de la méthode selon le seuil du score z.](figures/ch01-seuils.png)
 
-Lisons les résultats. **L'erreur de saisie** (le chiffre d'affaires ×10, le 9 septembre) est repérée par tous les seuils : son panier du jour est dix fois plus élevé que d'habitude, le score atteint 15. **La commande B2B** (+4 200 \$, le 18 juin) est signalée à son tour, grâce au panier du jour, jusqu'à un seuil d'environ 4,5. **Les jours de panne** (12 à 14 mars) et **de fermeture** (28 et 29 avril), qui font perdre environ 45 % des ventes, sont plus **difficiles** : une journée ordinaire fluctue déjà de ±30 % autour de sa référence à cause du simple hasard (peu de commandes par jour). Au seuil 4, on en attrape trois sur cinq ; au seuil 5, une seule. **Le doublon** (20 octobre) est attrapé par la règle d'unicité, indépendamment de tout seuil.
+Lisons les résultats. **L'erreur de saisie** (le chiffre d'affaires ×10, le 9 septembre) est repérée par tous les seuils : son panier du jour est dix fois plus élevé que d'habitude, le score atteint 15. **La commande B2B** (+4 200 \$, le 18 juin) est signalée à son tour, grâce au panier du jour, jusqu'à un seuil d'environ 4,7 (son score est de 4,75). **Les jours de panne** (12 à 14 mars) et **de fermeture** (28 et 29 avril), qui font perdre environ 55 % et 45 % des ventes, sont plus **difficiles** : le nombre de commandes d'une journée ordinaire s'écarte déjà couramment de 20 à 25 % de sa référence (l'écart typique de 0,22 affiché plus haut), en grande partie par le simple hasard de quelques dizaines de commandes. Une baisse de 45 % ne représente alors que $\ln(0{,}55)/0{,}22\approx-2{,}7$ : en moyenne, un tel jour reste sous le seuil. Au seuil 4, on en attrape trois sur cinq ; au seuil 5, une seule. **Le doublon** (20 octobre) est attrapé par la règle d'unicité, indépendamment de tout seuil.
 
-Le seuil est un **arbitrage** : un seuil bas attrape presque tous les incidents mais signale de nombreux jours ordinaires ; un seuil haut ne signale que des certitudes mais rate les incidents modestes. Le bon réglage dépend du **coût** de chaque erreur : une fausse alerte coûte quelques minutes d'investigation ; un incident raté peut fausser un budget.
+Le seuil est un **arbitrage** : à 2,5, la méthode attrape les huit incidents, mais elle signale 48 jours, dont 40 ordinaires ; un seuil haut ne signale presque que de vrais incidents, mais rate les plus modestes. Le bon réglage dépend du **coût** de chaque erreur : une fausse alerte coûte quelques minutes d'investigation ; un incident raté peut fausser un budget. Lisez aussi ces pourcentages avec prudence : avec huit incidents seulement, chacun pèse 12,5 points de rappel. Et dans la vraie vie, il n'y a pas de fichier de vérité : on se fait une opinion en vérifiant à la main un échantillon des jours signalés.
 
 ### 1.3.5 Anomalie, erreur, événement : trois choses différentes
 
@@ -181,7 +182,7 @@ print("jours signalés au seuil 4 qui ne sont pas des incidents injectés :", [d
 jours signalés au seuil 4 qui ne sont pas des incidents injectés : ['2023-01-29', '2024-01-01', '2024-01-02', '2024-01-05', '2024-01-07']
 ```
 
-Ces jours ne sont pas pour autant des erreurs : ils tombent tous en **janvier**, surtout au tout début de l'année, au moment où la série plonge du pic de décembre vers le creux de janvier. La référence locale (les quatre semaines avant et après) y mélange deux régimes, ce qui rend le jour « anormalement bas » par rapport à elle. Ce sont de **vraies** journées de faible activité, sans cause à corriger : un **événement du calendrier** que la méthode ne connaissait pas.
+Ces jours ne sont pas pour autant des erreurs. **Quatre sur cinq** tombent dans la première semaine de **janvier 2024**, au moment où la série plonge du pic de décembre vers le creux de janvier. La référence locale (les deux semaines avant et après) y mélange deux régimes, ce qui rend le jour « anormalement bas » par rapport à elle. Ce sont de **vraies** journées de faible activité, sans cause à corriger : une **régularité du calendrier** que la méthode ne connaissait pas. Le cinquième, le 29 janvier 2023, est un dimanche calme (15 commandes) dont le panier du jour est inhabituellement **élevé** (152 \$) : avec si peu de commandes, quelques gros paniers suffisent. C'est le **hasard**, tout simplement.
 
 Il faut donc **distinguer trois choses**, car on ne fait pas la même chose de chacune :
 

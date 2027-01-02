@@ -4,8 +4,8 @@ Vous savez maintenant :
 
 - **choisir un indicateur** par la décision qu'il éclaire (un chiffre, une personne qui peut agir, une action possible), distinguer **résultat** et **pilotage**, **taux** et **volume** ;
 - **écrire la fiche d'un KPI** (formule, périmètre, période, source, propriétaire, fréquence, sens favorable, limites) et **calculer** tous les indicateurs d'une entreprise par **une seule fonction** ;
-- **repérer les pièges de calcul** : la moyenne des moyennes (2,8 % de taux global contre 6 % de moyenne simple dans l'exemple à la main), un mot et trois formules (6,3 %, 13,6 % ou 6,4 % de « retours »), les périodes qui ne se superposent pas (101 retours de 2025 datés de 2026), le cumul qui masque la tendance ;
-- **reconnaître la loi de Goodhart** et la contrer par un **contre-indicateur** : le nombre de commandes monte de 8 % les jours de promotion pendant que la marge baisse de 21 %, un seuil de panier à 40 \$ fait gagner 22 % de panier moyen et coûte 5 % de chiffre d'affaires, un trafic de mauvaise qualité fait reculer la conversion de 7 % ;
+- **repérer les pièges de calcul** : la moyenne des moyennes (2,8 % de taux global contre 6 % de moyenne simple dans l'exemple à la main), un mot et trois formules (6,3 %, 13,6 % ou 6,4 % de « retours »), les périodes qui ne se superposent pas (101 retours de ventes de 2025 datés de 2026), le cumul qui masque la tendance ;
+- **reconnaître la loi de Goodhart** et la contrer par un **contre-indicateur** : le nombre de commandes monte de 8 % les jours de promotion pendant que la marge baisse de 21 %, un seuil de panier à 40 \$ fait gagner 22 % de panier moyen et coûte jusqu'à 5 % de chiffre d'affaires, un trafic de mauvaise qualité fait reculer la conversion de 7 % tout en ajoutant 7 % de commandes ;
 - **décomposer un chiffre en arbre** : multiplicatif (chiffre d'affaires du site = 127 022 sessions × 4,785 % × 101,63 \$ = 617 715 \$, au dollar près) et additif (canaux, catégories), répartir un écart entre volume et panier (90 463 \$ contre 44 840 \$) pour **localiser** un écart sans l'expliquer ;
 - **situer** les cadres de référence (tableau de bord équilibré, AARRR, OKR, étoile du Nord) et en voir les limites ;
 - **fixer une cible** (base, ambition, horizon), **choisir une référence** (hier, l'an dernier, budget, secteur) et en connaître les limites, **mesurer la précision d'un budget** (écart-type mensuel de six points) ;
@@ -21,7 +21,7 @@ Le tableau suivant résume ce que nous avons mesuré sur la boutique en 2025.
 | Indicateurs du mauvais côté du secteur | livraisons à l'heure (73,5 %), rupture de stock (7,4 %), coût d'acquisition (98,6 \$, définition à vérifier) |
 | Indicateur « étoile du Nord » proposé | commandes livrées à l'heure et sans retour : 59,9 % |
 | Précision du budget | écart mensuel de −7,9 % à +11,0 %, 7 mois sur 12 à plus de 5 % |
-| Seuil d'alerte des livraisons à l'heure | orange sous 71 %, rouge sous 68 % ; décembre : rouge quatre semaines de suite |
+| Seuil d'alerte des livraisons à l'heure | orange sous 71 %, rouge sous 67,5 % ; décembre : rouge quatre semaines de suite |
 
 Le fil conducteur du chapitre tient en une phrase : **un indicateur n'est utile que s'il est défini, comparé à quelque chose et lu avec la variabilité du hasard**. Trois habitudes à retenir :
 

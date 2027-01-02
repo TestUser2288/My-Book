@@ -16,7 +16,7 @@ Chaque maillon dépend de paramètres que l'on peut **nommer** :
 - les **charges** : fixes (loyer, personnel de base, amortissements), proportionnelles au chiffre d'affaires (une partie du personnel, les frais bancaires), proportionnelles aux colis (la livraison), et le **marketing** ;
 - les **retours**, c'est-à-dire les remboursements.
 
-Deux paramètres demandent une explication. Le premier est le **coût d'une session payante** : la publicité paie des visites, et une visite coûte environ 2 \$ ; si le coût monte à budget constant, on achète moins de visites. Le second est l'**élasticité** de la demande au prix : si l'on augmente le prix de 1 %, combien de commandes perd-on ? Les données ne la donnent pas (le prix n'a changé qu'une fois, en janvier 2025, en même temps que beaucoup d'autres choses) ; nous la poserons à **1,2** par défaut et nous la ferons varier : c'est une **hypothèse**, et le chapitre la traite comme telle.
+Deux paramètres demandent une explication. Le premier est le **coût d'une session payante** : la publicité paie des visites, et une visite coûte environ 2 \$ ; si le coût monte à budget constant, on achète moins de visites. Le second est l'**élasticité** de la demande au prix : si l'on augmente le prix de 1 %, de quel pourcentage les commandes baissent-elles ? Les données ne la donnent pas (le prix n'a changé qu'une fois, en janvier 2025, en même temps que beaucoup d'autres choses) ; nous la poserons à **1,2** par défaut et nous la ferons varier : c'est une **hypothèse**, et le chapitre la traite comme telle.
 
 > 💡 **Intuition.** Un modèle de ce genre n'est pas une équation de la boutique, c'est une **mise en ordre de ce que l'on sait** : quelles grandeurs se multiplient, lesquelles s'additionnent, lesquelles sont fixes. Même faux, il force à écrire les hypothèses, et ce sont elles que l'on discutera avec la gérante.
 
@@ -61,19 +61,19 @@ Un modèle calibré **n'est pas** un modèle vérifié. La vérification consist
 ecart = d["resultat_avant_retours"] - b["resultat_comptes"]
 stock = T["cr"].loc[T["cr"]["mois"].str.startswith("2025"), "variation_stock"].sum()
 print(f"résultat d'exploitation des comptes 2025 : {b['resultat_comptes']:>9,.0f} $".replace(",", " "))
-print(f"résultat du modèle, avant retours       : {d['resultat_avant_retours']:>9,.0f} $".replace(",", " "))
+print(f"résultat du modèle (avant retours)      : {d['resultat_avant_retours']:>9,.0f} $".replace(",", " "))
 print(f"écart                                   : {ecart:>9,.0f} $ ({ecart / b['resultat_comptes'] * 100:.1f} %)".replace(",", " ").replace(".", ","))
 print(f"variation de stock ignorée par le modèle: {stock:>9,.0f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
 résultat d'exploitation des comptes 2025 :    39 879 $
-résultat du modèle  avant retours       :    41 769 $
+résultat du modèle (avant retours)      :    41 769 $
 écart                                   :     1 890 $ (4,7 %)
 variation de stock ignorée par le modèle:    -1 888 $
 ```
 
-Le modèle retrouve le résultat des comptes à **4,7 % près**, soit 1 890 \$. L'écart n'a rien de mystérieux : il vaut, à 2 \$ près, la **variation de stock** de l'année (−1 888 \$), que le modèle ignore volontairement. Un écart expliqué est la meilleure preuve de calibration ; un écart inexpliqué de même taille aurait été un signal d'alarme.
+Le modèle retrouve le résultat des comptes à **4,7 % près**, soit 1 890 \$. L'écart n'a rien de mystérieux : il vaut, à 2 \$ près, la **variation de stock** de l'année (−1 888 \$), que le modèle ignore volontairement. Un écart expliqué est la meilleure preuve de calibration ; un écart inexpliqué de même taille aurait été un signal d'alarme. Ne demandez pas à cette vérification plus qu'elle ne peut donner : comme les charges viennent des mêmes comptes, elle montre que le modèle **n'oublie aucun poste** de 2025, pas qu'il sait prédire une autre année.
 
 Reste un point important, que la vérification a révélé en passant. Le compte de résultat simulé enregistre les **ventes brutes** : il ne déduit pas les **remboursements** de retours. Le modèle les ajoute : les remboursements de 2025 représentent 6,38 % du chiffre d'affaires TTC, et chaque dollar remboursé coûte à la boutique sa marge perdue, plus le coût d'achat des articles que l'on ne peut pas remettre en vente (nous supposons qu'**85 %** des articles retournés sont revendables : encore une hypothèse).
 
@@ -102,6 +102,7 @@ tor, ref = O.tornade(b, plages)             # effet de chaque paramètre sur le 
 
 ```python hide
 fig, ax = plt.subplots(figsize=(7.4, 4.2))
+ax.set_axisbelow(True)
 t = tor.iloc[::-1]
 y = np.arange(len(t))
 ax.barh(y, t["effet_haut"], color=AQUA, height=0.62, label="paramètre +")
@@ -143,11 +144,13 @@ Charges fixes (loyer, personnel fixe…)      ±5 %          10210          -102
             Coût d'une session payante     ±20 %           4278           -2852
 ```
 
-Trois lectures. **Le prix et le coût d'achat dominent** : ±5 % sur l'un ou sur l'autre déplace le résultat de plus de 30 000 \$, bien plus que le résultat lui-même (8 501 \$). **Le trafic et la conversion pèsent exactement autant** : le chiffre d'affaires du site est leur produit, +10 % de l'un vaut +10 % de l'autre. **Le coût de la publicité compte très peu à budget constant**, ce qui surprend : quand une session coûte 20 % de plus, on en achète 17 % de moins, mais ces sessions payantes convertissent mal (2,6 % contre 5,5 % pour les autres), donc la perte de commandes est modeste. Ce dernier résultat dépend entièrement de cette conversion plus faible : s'il est surprenant, c'est à vérifier dans les données, et non à croire sur parole.
+Un avertissement d'abord sur les unités : sauf pour les retours, tous les pourcentages sont **relatifs**. « ±10 % sur la conversion » veut dire que le taux global passe de 4,8 % à 5,3 % (ou à 4,3 %), pas qu'il gagne 10 points.
+
+Trois lectures. **Le prix et le coût d'achat dominent** : ±5 % sur l'un ou sur l'autre déplace le résultat d'environ 30 000 \$, bien plus que le résultat lui-même (8 501 \$). **Le trafic et la conversion pèsent exactement autant** : les commandes du site sont leur produit, donc +10 % de l'un vaut +10 % de l'autre. **Le coût de la publicité compte très peu à budget constant**, ce qui surprend : quand une session coûte 20 % de plus, on en achète 17 % de moins, mais ces sessions payantes convertissent mal (2,6 % contre 5,5 % pour les autres), donc la perte de commandes est modeste. Ce dernier résultat dépend entièrement de cette conversion plus faible : s'il est surprenant, c'est à vérifier dans les données, et non à croire sur parole.
 
 > ✅ **À retenir.** Une tornade classe les paramètres **pour des plages données**. Elle ne dit pas lequel *variera* le plus, seulement lequel *aurait* le plus d'effet si on le faisait varier de cette quantité.
 
-### 13.1.4 Combien vaut un point ? Élasticités et seuils
+### 13.1.4 Combien vaut 1 % ? Élasticités et seuils
 
 La tornade compare des plages arbitraires. Pour comparer les paramètres **à armes égales**, on calcule l'effet d'une variation de **1 %** (ou d'un point de retour) de chacun, en dollars : c'est la sensibilité locale, que l'on peut annoncer à la gérante dans une phrase.
 
@@ -172,7 +175,15 @@ Charges fixes (loyer, personnel fixe…)                                    -2 0
                Taux de retour (points)                                    -5 218 $
 ```
 
-On lit : **un point de coût d'achat coûte 6 478 \$, un point de prix rapporte 6 145 \$**. Les deux sont presque symétriques, et l'écart tient au volume : une hausse de prix de 1 % fait perdre un peu de commandes, ce qui rogne le gain. **Un point de retours en plus coûte 5 218 \$**, presque autant qu'un point de coût d'achat : ce n'est pas un détail de service après-vente, c'est une ligne de résultat. À l'inverse, un point de trafic ou de conversion ne vaut que 1 204 \$ et un point de coût de livraison 315 \$.
+```python hide
+print("NUM prix_1pct_sans_perte_de_volume", round(R(prix=0.01, elasticite=0) - base))
+```
+<!--sortie-->
+```text
+NUM prix_1pct_sans_perte_de_volume 9652
+```
+
+On lit : **1 % de coût d'achat en plus retire 6 478 \$, 1 % de prix en plus rapporte 6 145 \$**. Les deux effets semblent presque symétriques, mais c'est une coïncidence due à l'élasticité choisie : sans perte de commandes, 1 % de prix rapporterait 9 652 \$ ; les 1,2 % de commandes perdues annulent plus du tiers du gain. **Un point de retours en plus coûte 5 218 \$**, presque autant que 1 % de coût d'achat : ce n'est pas un détail de service après-vente, c'est une ligne de résultat. À l'inverse, 1 % de trafic ou de conversion ne vaut que 1 204 \$, et 1 % de coût de livraison 315 \$.
 
 Il existe un paramètre que l'on ne peut pas encadrer par les données : l'**élasticité** de la demande au prix. La question de la gérante (baisser les prix de 5 %) dépend entièrement d'elle. On la traite donc par un **seuil** : à partir de quelle élasticité la baisse de prix cesserait-elle de dégrader le résultat ?
 
@@ -185,13 +196,13 @@ es = np.linspace(0.2, 5.0, 60)
 fig, ax = plt.subplots(figsize=(6.4, 3.4))
 ax.plot(es, [R(prix=-0.05, elasticite=e) / 1000 for e in es], color=BLEU, label="baisse de prix de 5 %")
 ax.axhline(base / 1000, color=MUET, lw=1.2, ls="--")
-ax.text(0.25, base / 1000 + 4, "résultat sans baisse de prix", fontsize=8, color=MUET)
+ax.text(0.25, base / 1000 + 2, "résultat sans baisse de prix", fontsize=8, color=MUET)
 ax.axvline(seuil_elasticite, color=ROUGE, lw=1.0)
 ax.text(seuil_elasticite + 0.08, -22, f"seuil : {seuil_elasticite:.1f}".replace(".", ","), color=ROUGE, fontsize=8.5)
 ax.set_xlabel("Élasticité de la demande au prix (hypothèse)")
 ax.set_ylabel("Résultat (k$)")
 ax.set_title("Une baisse de prix de 5 % ne paie que si la demande est très élastique", loc="left")
-ax.legend(loc="lower right", fontsize=8)
+ax.legend(loc="upper left", fontsize=8)
 save(fig, "ch13-seuil-elasticite.png")
 ```
 <!--sortie-->
@@ -215,7 +226,7 @@ for e in (0.6, 1.2, 1.8, 3.0):
 élasticité 3,0 : effet de la baisse de 5 % =    -8 737 $
 ```
 
-Il faudrait que **chaque 1 % de baisse de prix fasse gagner plus de 3,6 % de commandes** pour que la baisse n'abîme plus le résultat. Dans le commerce de détail, des élasticités de cet ordre existent pour des produits d'appel très comparés ; pour des produits de décoration que l'on achète rarement par comparaison, une valeur autour de 1 est plus plausible. La conclusion n'est pas « ne baissez pas vos prix » : c'est « **la baisse ne se justifie que si vous avez de bonnes raisons de croire à une élasticité supérieure à 3,6** ». On a transformé un désaccord d'opinions en une valeur que l'on peut tester (par exemple par un test A/B sur quelques produits, chapitre 2).
+Il faudrait que **chaque 1 % de baisse de prix fasse gagner plus de 3,6 % de commandes** pour que la baisse n'abîme plus le résultat. Dans le commerce de détail, des élasticités de cet ordre existent pour des produits d'appel très comparés ; pour des produits de décoration que l'on achète rarement par comparaison, une valeur autour de 1 paraît plus plausible (c'est un jugement, pas une mesure). La conclusion n'est pas « ne baissez pas vos prix » : c'est « **la baisse ne se justifie que si vous avez de bonnes raisons de croire à une élasticité supérieure à 3,6** ». On a transformé un désaccord d'opinions en une valeur que l'on peut tester (par exemple par un test A/B sur quelques produits, chapitre 2).
 
 ### 13.1.5 Deux paramètres à la fois
 
@@ -240,11 +251,11 @@ prix +10 %            67           86          105          124           143
 
 *Résultat d'exploitation en milliers de dollars ; la cellule du centre (prix +0 %, volume +0 %) est la situation actuelle, environ 9 k\$ une fois arrondie.*
 
-Le tableau se lit comme une carte. La **colonne centrale** (volume inchangé) est l'effet pur du prix : −5 % de prix coûte plus de 48 000 \$ si le volume ne bouge pas (le résultat passe de 8 501 \$ à −39 758 \$). En parcourant la ligne « prix −5 % » vers la droite, on voit que même **+10 % de volume** laisse un résultat de −16 000 \$ : le volume supplémentaire qui rétablirait exactement le résultat actuel est de **20,3 %**. Aucune combinaison raisonnable d'une baisse de prix de 5 % et d'une hausse de volume ne la rend rentable ; c'est la même histoire que l'élasticité, racontée autrement (+20,3 % de volume pour −5 % de prix, c'est exactement l'élasticité-seuil de 3,6 : les deux calculs disent la même chose).
+Le tableau se lit comme une carte. La **colonne centrale** (volume inchangé) est l'effet pur du prix : −5 % de prix coûte plus de 48 000 \$ si le volume ne bouge pas (le résultat passe de 8 501 \$ à −39 758 \$). En parcourant la ligne « prix −5 % » vers la droite, on voit que même **+10 % de volume** laisse un résultat d'environ −16 000 \$ : le volume supplémentaire qui rétablirait exactement le résultat actuel est de **20,3 %**. Aucune combinaison raisonnable d'une baisse de prix de 5 % et d'une hausse de volume ne la rend rentable ; c'est la même histoire que l'élasticité, racontée autrement (+20,3 % de volume pour −5 % de prix, c'est exactement l'élasticité-seuil de 3,6 : les deux calculs disent la même chose).
 
 ### 13.1.6 Trois pièges de la sensibilité
 
-> ⚠️ **Piège 1 : des plages arbitraires.** La tornade de la page précédente donne la même plage (±10 %) au trafic et à la conversion, ±5 % au prix et au coût d'achat : ce sont des choix de l'analyste. Si l'on prend des plages plus **réalistes**, tirées de la variabilité observée de chaque paramètre, le classement change.
+> ⚠️ **Piège 1 : des plages arbitraires.** La tornade ci-dessus donne la même plage (±10 %) au trafic et à la conversion, ±5 % au prix et au coût d'achat : ce sont des choix de l'analyste. Si l'on prend des plages plus **réalistes**, tirées de la variabilité observée quand on l'a, et sinon d'hypothèses déclarées (section 13.2.2), le classement change.
 
 ```python hide-code
 tor_d, _ = O.tornade(b, O.PLAGES_DONNEES)
@@ -268,12 +279,12 @@ Charges fixes (loyer, personnel fixe…)        ±1 %           2042
            Coût de livraison par colis        ±5 %           1576
 ```
 
-Avec des plages tirées des données (section 13.2.2), le **coût d'achat** (±3 %) passe largement devant le trafic, la conversion et le panier, et le coût de la publicité, de la livraison et des charges fixes devient presque négligeable. Le prix reste en tête, mais c'est une **décision** (la gérante choisit son prix), pas une incertitude. Moralité : **demandez toujours d'où vient la plage**. Une tornade avec des plages uniformes classe l'importance *potentielle* ; une tornade avec des plages réalistes classe le **risque**.
+Avec ces plages réalistes, le **coût d'achat** (±3 %) passe largement devant le trafic, la conversion et le panier, et le coût de la publicité, de la livraison et des charges fixes devient presque négligeable. Le prix reste en tête, mais c'est une **décision** (la gérante choisit son prix), pas une incertitude. Moralité : **demandez toujours d'où vient la plage**. Une tornade avec des plages uniformes classe l'importance *potentielle* ; une tornade avec des plages réalistes classe le **risque**.
 
-> ⚠️ **Piège 2 : supposer la linéarité.** « +1 % de prix vaut X \$ » est une pente locale. Pour de grands écarts, la réponse n'est pas proportionnelle : −5 % de prix coûte 33 176 \$, mais +5 % ne rapporte que 29 260 \$, parce que la perte de volume pèse davantage quand le prix monte. La pente change avec le niveau.
+> ⚠️ **Piège 2 : supposer la linéarité.** « +1 % de prix vaut X \$ » est une pente locale. Pour de grands écarts, la réponse n'est pas proportionnelle : −5 % de prix coûte 33 176 \$, mais +5 % ne rapporte que 29 260 \$, parce qu'une baisse s'applique à des commandes devenues plus nombreuses, alors qu'une hausse ne profite qu'aux commandes qui restent. La pente change avec le niveau.
 
 > ⚠️ **Piège 3 : des paramètres qui ne sont pas indépendants.** La tornade les fait varier **séparément**, alors que dans la réalité ils bougent ensemble : une hausse du trafic payant dilue souvent la conversion, une hausse des prix s'accompagne souvent d'une hausse des coûts. Ignorer ces liens peut sous-estimer ou surestimer le risque. La section 13.2 les traite avec la simulation.
 
-> ✅ **À retenir.** (1) Un modèle se **calibre** puis se **vérifie** sur un chiffre qu'il n'a pas reçu : l'écart doit être **expliqué**. (2) La tornade classe les paramètres pour des plages données ; **les plages décident du classement**. (3) On ne compare pas des paramètres sans dire de combien chacun varie ; on exprime l'effet en dollars par point. (4) Un paramètre que les données ne donnent pas (l'élasticité) se traite par un **seuil**, pas par une valeur que l'on affirme.
+> ✅ **À retenir.** (1) Un modèle se **calibre** puis se **vérifie** sur un chiffre qu'il n'a pas reçu : l'écart doit être **expliqué**. (2) La tornade classe les paramètres pour des plages données ; **les plages décident du classement**. (3) On ne compare pas des paramètres sans dire de combien chacun varie ; on exprime l'effet en dollars pour 1 % (ou un point). (4) Un paramètre que les données ne donnent pas (l'élasticité) se traite par un **seuil**, pas par une valeur que l'on affirme.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 13 : applications 13.1 et 13.2, exercices 13.1 à 13.4.

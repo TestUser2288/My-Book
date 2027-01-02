@@ -1,6 +1,6 @@
 # Série 2 (Data Analyst), Volume III : Analyse
 
-*Trouver des réponses dans les données.* **Écrit** : livre (297 p.) et cahier d'exercices et d'applications (162 p.). Voir `/HANDOFF.md` (section 19) et `/CONVENTIONS.md`.
+*Trouver des réponses dans les données.* **Écrit** : livre (305 p.) et cahier d'exercices et d'applications (164 p.). Voir `/HANDOFF.md` (section 19) et `/CONVENTIONS.md`.
 
 | Chapitre | Contenu |
 |---|---|

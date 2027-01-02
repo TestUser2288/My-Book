@@ -18,15 +18,17 @@ Un fil traverse ces trois sections : un modèle de résultat est une **fabrique 
 
 ## Le chemin de ce chapitre
 
+Chaque section répond à une question.
+
 | Section | Question | Idée centrale |
-|---|---|---|
+|----|----------------|----------------------------|
 | 13.1 | Qu'est-ce qui pèse le plus sur le résultat ? | Un modèle petit, calibré et **vérifié** ; la tornade ; les plages choisies décident du classement ; deux paramètres à la fois |
 | 13.2 | Jusqu'où le résultat peut-il varier ? | On tire les paramètres selon des lois justifiées par les données (ou déclarées hypothèses) ; probabilité de perte ; nombre de simulations ; dépendance |
 | 13.3 | Que faire, et quand changer d'avis ? | Des scénarios qui sont des récits, des « et si » chiffrés, des options comparées sous incertitude, des seuils de bascule, une page pour la gérante |
 
 ## Les données du chapitre
 
-> 📦 **Données simulées.** Tous les fichiers sont **simulés** (graines fixes, générateurs `build/donnees_a1.py` et `build/donnees_a3.py`) : la boutique est fictive, et la **TVA est fixée à 20 % pour l'illustration**. Les paramètres du modèle sont estimés sur **l'année 2025** ; les hypothèses qui ne viennent pas des données sont signalées comme telles.
+> 📦 **Données simulées.** Tous les fichiers sont **simulés** (graines fixes, générateurs `build/donnees_a1.py` et `build/donnees_a3.py`) : la boutique est fictive, et la **TVA est fixée à 20 % pour l'illustration**, et comprise dans les prix affichés. Les paramètres du modèle sont estimés sur **l'année 2025** ; les hypothèses qui ne viennent pas des données sont signalées comme telles.
 
 - `compte_resultat_mensuel.csv` : les comptes de 36 mois (chiffre d'affaires hors taxe, achats, charges), pour calibrer et **vérifier** le modèle (section 13.1).
 - `commandes.csv`, `lignes_commande.csv`, `produits.csv`, `retours.csv` : les ventes de 2025 par canal, les paniers, les coûts d'achat et les remboursements.

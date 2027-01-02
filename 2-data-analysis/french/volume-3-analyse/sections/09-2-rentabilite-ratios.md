@@ -19,9 +19,9 @@ Taux de marge d'exploitation (%)   1,8   1,8   3,6
 Part du personnel dans le CA (%)  13,6  13,1  12,8
 ```
 
-Le taux de marge brute est stable de 2023 à 2024 (36,4 %) puis gagne 1,4 point en 2025 (37,8 %). **C'est la bonne nouvelle du compte** : la même cascade, sur 1 104 k\$, rapporte environ 15 800 \$ de plus qu'avec le taux de 2024. D'où vient-il ? Probablement d'une hausse des prix de 3 % au début de 2025 et d'un mélange de ventes légèrement différent ; l'analyse des écarts (chapitre 7) apprend à le démontrer. Le taux de marge d'exploitation double, de 1,8 % à 3,6 % : la marge brute gagne 1,4 point, les charges n'en reprennent qu'une partie.
+Le taux de marge brute est stable de 2023 à 2024 (36,4 %) puis gagne 1,4 point en 2025 (37,8 %). **C'est la bonne nouvelle du compte** : la même cascade, sur 1 104 k\$, rapporte environ 15 800 \$ de plus qu'avec le taux de 2024. D'où vient-il ? Probablement d'une hausse des prix de 3 % au début de 2025 et d'un mélange de ventes légèrement différent ; l'analyse des écarts (chapitre 7) apprend à le démontrer. Le taux de marge d'exploitation double, de 1,8 % à 3,6 % : la marge brute apporte 1,4 point, et les charges, qui ont augmenté moins vite que les ventes, 0,4 point de plus (elles passent de 34,6 % à 34,2 % du chiffre d'affaires).
 
-> 📐 **Pour qui veut la formule.** Le résultat d'exploitation s'écrit $R = \tau\,\text{CA} - C$, où $\tau$ est le taux de marge brute et $C$ l'ensemble des charges. Si le chiffre d'affaires est multiplié par $(1+g)$ et les charges par $(1+h)$ avec $h<g$, le résultat augmente de $\tau g\,\text{CA}-hC$ : on gagne si la **marge brute supplémentaire** dépasse les **charges supplémentaires**. Entre 2024 et 2025 : $0{,}503\times112\,751 = 56\,760$ de marge brute (en prenant la marge sur le seul chiffre d'affaires **supplémentaire**) contre $34\,480$ de charges.
+> 📐 **Pour qui veut la formule.** Le résultat d'exploitation s'écrit $R = \tau\,\text{CA} - C$, où $\tau$ est le taux de marge brute et $C$ l'ensemble des charges. Si le chiffre d'affaires est multiplié par $(1+g)$ et les charges par $(1+h)$ avec $h<g$, le résultat augmente de $\tau g\,\text{CA}-hC$ : on gagne si la **marge brute supplémentaire** dépasse les **charges supplémentaires**. Entre 2024 et 2025 : $0{,}5034\times112\,751\approx56\,760$ de marge brute (en prenant la marge sur le seul chiffre d'affaires **supplémentaire**) contre $34\,480$ de charges. Ces 50,3 % dépassent de loin le taux moyen (36 à 38 %) : la hausse de prix s'applique à **toutes** les ventes, et pas seulement aux ventes nouvelles.
 
 ### 9.2.2 La rentabilité : que rapporte l'argent investi ?
 
@@ -48,7 +48,7 @@ La rentabilité des capitaux propres a presque doublé en 2025 : le résultat a 
 Entre le moment où l'on paie une marchandise et celui où l'on encaisse sa vente, de l'argent est **immobilisé**. Trois mesures l'expriment en jours.
 
 - La **rotation du stock** compare les achats de l'année au stock de fin d'année : 4,4 en 2023, 4,3 en 2024 et 4,2 en 2025, c'est-à-dire que le stock se renouvelle un peu plus de quatre fois par an. En jours, $365/4{,}23\approx86$ jours de stock en 2025, contre 83 en 2023 : **le stock grossit un peu plus vite que les achats**.
-- Le **délai de règlement des clients** divise les créances clients par le chiffre d'affaires et multiplie par 365 : 10,6 jours.
+- Le **délai de règlement des clients** divise les créances clients par le chiffre d'affaires et multiplie par 365 : 10,6 jours (une moyenne sur toutes les ventes, y compris celles payées comptant).
 - Le **délai de règlement des fournisseurs** divise les dettes fournisseurs par les achats : 42,6 jours.
 
 Ces deux délais sont **identiques** les trois années : ce n'est pas une constante de la nature, c'est une conséquence de la façon dont les comptes ont été fabriqués (créances et dettes proportionnelles aux ventes et aux achats). Dans des comptes réels, une dérive de ces délais serait un signal précieux.
@@ -96,7 +96,7 @@ Emprunt / capitaux propres  0,56  0,43  0,30
 Autonomie financière        0,43  0,46  0,50
 ```
 
-La liquidité générale est stable, autour de 2,0 : l'entreprise dispose de deux dollars d'actif à court terme pour chaque dollar de dette à court terme. La liquidité immédiate est de 0,84 : la trésorerie seule ne couvre pas **toutes** les dettes exigibles, mais le stock est vendable. Surtout, l'**endettement baisse** (de 0,56 à 0,30) et l'autonomie financière monte (de 0,43 à 0,50) : l'entreprise rembourse son emprunt et conserve ses bénéfices. Elle est de plus en plus solide, et c'est une autre réponse à la gérante : la rentabilité est faible, mais la **structure financière s'améliore**.
+La liquidité générale est stable, autour de 2,0 : l'entreprise dispose de deux dollars d'actif à court terme pour chaque dollar de dette à court terme. La liquidité immédiate est de 0,84 : la trésorerie seule ne couvre pas **toutes** les dettes exigibles, mais s'y ajoutent les créances et un stock vendable (en 86 jours environ). Surtout, l'**endettement baisse** (de 0,56 à 0,30) et l'autonomie financière monte (de 0,43 à 0,50) : l'entreprise rembourse son emprunt et conserve ses bénéfices. Elle est de plus en plus solide, et c'est une autre réponse à la gérante : la rentabilité est faible, mais la **structure financière s'améliore**.
 
 > 🧭 **En pratique.** Il n'existe pas de seuil universel : un ratio de liquidité « acceptable » dépend du secteur, de la saison et des habitudes de paiement. On compare une entreprise à **elle-même dans le temps** et à des entreprises **semblables**, jamais à une valeur magique.
 
@@ -118,7 +118,7 @@ print("stock / total du bilan 2025 (%) :", fr(bi.loc[2025, "stock"] / actif[2025
 stock / total du bilan 2025 (%) : 39,7
 ```
 
-Le tableau d'évolution montre ce que le cahier des charges demande : le **marketing croît deux fois plus vite que le chiffre d'affaires** (+22,0 % contre +11,4 %), la livraison de 17,0 %, le personnel de 8,7 % (moins vite que les ventes), les achats de 8,3 %. Les écarts entre ces taux, rapportés à la taille de chaque poste, expliquent la formation du résultat.
+Le tableau d'évolution désigne le poste à surveiller : le **marketing croît presque deux fois plus vite que le chiffre d'affaires** (+22,0 % contre +11,4 %), la livraison de 17,0 %, le personnel de 8,7 % (moins vite que les ventes), les achats de 8,3 %. Les écarts entre ces taux, rapportés à la taille de chaque poste, expliquent la formation du résultat.
 
 ### 9.2.6 Comparer à un secteur, sans surinterpréter
 

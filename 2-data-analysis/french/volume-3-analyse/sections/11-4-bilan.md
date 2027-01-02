@@ -24,7 +24,7 @@ NUM b_tot_med 6
 | Livraisons à l'heure (promesse de 6 jours) | 72,8 % ; **16,4 %, 27,3 % et 51,9 %** de retard pour les transporteurs A, B et C |
 | Effet de décembre | 56,7 % de retards contre 22,1 % le reste de l'année, pour tous les transporteurs |
 | Colis abîmés (A, B, C) | 0,9 %, 1,4 %, 4,2 % |
-| Le retard fait-il renvoyer ? | non : 18,0 % de retours après une livraison tardive, 18,2 % sinon |
+| Le retard fait-il renvoyer ? | aucun lien détectable : 18,0 % de retours après une livraison tardive, 18,2 % sinon |
 | Jours en rupture | 7,4 % des jours produit ; perte de marge de 5 723 à 17 333 \$ |
 | Point de commande | actuel : 13,3 unités ; recommandé : 30,6 unités |
 | Compromis rejoué | ruptures de 7,0 % à 1,3 % pour 61 % de stock en plus |

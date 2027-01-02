@@ -9,23 +9,23 @@ Dans une entreprise réelle, on n'analyse presque jamais un fichier de sessions 
 Un rapport d'outil n'est qu'un **calcul sur des événements**. Le tableau fait correspondre les notions courantes à ce que nous avons calculé dans ce chapitre, avec le piège de chacune.
 
 | Notion d'un outil (non exécuté) | Ce que c'est | Équivalent dans ce chapitre | Piège |
-|---|---|---|---|
+|-------------|-----------------|---------------|-----------------|
 | **Utilisateur** | un navigateur ou un appareil identifié par un identifiant | pas dans le fichier (une session par ligne) | un utilisateur n'est pas une personne (deux appareils = deux utilisateurs) |
 | **Session** | un groupe d'événements d'un utilisateur, fini après une inactivité | une ligne de `sessions_web.csv` | la définition exacte (durée d'inactivité, minuit) diffère d'un outil à l'autre |
 | **Événement** | une action mesurée (page vue, clic, ajout au panier, achat) | les colonnes `ajout_panier`, `debut_paiement`, `commande` | un événement mal posé se déclenche deux fois ou jamais (10.3.5) |
 | **Conversion** (événement clé) | un événement que l'on déclare important | `commande` | on compte des événements, pas forcément des commandes réelles |
 | **Groupe de canaux** | regroupement par défaut des sources | la colonne `source` | les règles de regroupement sont celles de l'outil, pas les vôtres |
-| **Source / support / campagne** | l'origine précise d'une session | `source` (une seule valeur) | sans paramètres de campagne dans les liens, tout tombe dans « direct » |
+| **Source / support / campagne** | l'origine précise d'une session | `source` (une seule valeur) | sans paramètres de campagne dans les liens, une bonne partie tombe dans « direct » |
 | **Taux de conversion** | conversions ÷ (sessions ou utilisateurs) | `commande / sessions` | le dénominateur change le chiffre (10.1.1) |
-| **Taux de rebond / d'engagement** | part des sessions « sans interaction » ou « engagées » | `pages_vues == 1` ici | la définition a changé d'une génération d'outil à l'autre |
+| **Taux de rebond / d'engagement** | part des sessions « sans interaction » ou « engagées » | `pages_vues == 1` ici | la définition a changé : dans Google Analytics 4, le rebond est une session « non engagée » (ni plus de 10 secondes, ni événement clé, ni deux pages) |
 | **Entonnoir** | étapes d'un parcours | section 10.1.3 | un entonnoir ouvert ou fermé ne compte pas pareil |
-| **Modèle d'attribution** | règle de répartition du mérite | section 10.2.5 | les modèles disponibles et la fenêtre dépendent de l'outil |
+| **Modèle d'attribution** | règle de répartition du mérite | section 10.2.5 | les modèles disponibles et la fenêtre dépendent de l'outil (10.2.5) |
 
 Le principe pour lire un rapport : **ne jamais accepter un chiffre dont on ne connaît pas la définition**. Avant de comparer deux rapports, deux périodes ou deux outils, on vérifie qu'ils comptent la même chose.
 
 ### 10.3.2 Des données incomplètes : consentement et bloqueurs
 
-Un outil d'analyse web ne voit que les visiteurs dont **le navigateur exécute son code de suivi**. Les personnes qui **refusent** le suivi (consentement demandé par un bandeau, selon les règles de votre pays) et celles qui utilisent un **bloqueur** de suivi sont **invisibles**. Ce n'est pas un détail : sur certains sites, c'est un quart du trafic ou davantage, et la proportion varie selon la source, l'appareil et le public.
+Un outil d'analyse web ne voit que les visiteurs dont **le navigateur exécute son code de suivi**. Les personnes qui **refusent** le suivi (consentement demandé par un bandeau, selon les règles de votre pays) et celles qui utilisent un **bloqueur** de suivi sont **invisibles**, ou remplacées par une **estimation** : certains outils modélisent le comportement des refus à partir de celui des visiteurs qui acceptent. Ce n'est pas un détail : sur certains sites, c'est un quart du trafic ou davantage, et la proportion varie selon la source, l'appareil et le public.
 
 Pour mesurer l'effet, nous **fabriquons** une « vue d'outil » : on suppose que la proportion de visiteurs mesurés dépend de la source (de 55 % pour les réseaux à 95 % pour l'e-mail, dont le public est déjà client). **Ces taux sont inventés** ; dans la réalité, on ne les connaît qu'en comparant avec la base de commandes.
 
@@ -51,7 +51,7 @@ referent                 239             158            3.9         3.3
 reseaux                  329             192            5.4         4.0
 ```
 
-L'outil fabriqué voit **75,2 %** des sessions et **79,3 %** des commandes : il en manque un cinquième, et surtout il en manque **de façon inégale**. La part de l'e-mail dans les commandes passe de 12,7 % à **15,3 %**, celle de la publicité payante de 8,8 % à **6,8 %**, celle des réseaux de 5,4 % à **4,0 %**. Ce déséquilibre déforme les décisions : calculons le ROAS de chaque source avec les commandes **vues** au lieu des commandes réelles.
+L'outil fabriqué voit **75,2 %** des sessions et **79,3 %** des commandes : il manque un quart des sessions et un cinquième des commandes, et surtout il en manque **de façon inégale**. La part de l'e-mail dans les commandes passe de 12,7 % à **15,3 %**, celle de la publicité payante de 8,8 % à **6,8 %**, celle des réseaux de 5,4 % à **4,0 %**. Ce déséquilibre déforme les décisions : calculons le ROAS de chaque source avec les commandes **vues** au lieu des commandes réelles.
 
 ```python
 dep_s = camp.groupby("source")["depense"].sum()
@@ -106,7 +106,7 @@ organique                  4327          4.09      3.54       4.72
 
 Sur 10 % des sessions, la conversion de l'e-mail est estimée à 9,58 % avec un intervalle de **7,80 % à 11,71 %**, alors que le calcul exact donne 8,68 % ; celle des réseaux est estimée à 2,43 % pour une vérité de 2,16 %. Les petites sources souffrent le plus : le référent n'a que 621 sessions dans l'échantillon, et son intervalle va de 2,35 % à 5,31 %. Conclusion : un rapport échantillonné **suffit pour une tendance générale**, pas pour comparer deux petites sources.
 
-**Les seuils de confidentialité.** Pour protéger les personnes, un outil peut **masquer** les lignes dont l'effectif est trop petit (par exemple les rapports démographiques sur un petit nombre d'utilisateurs). Un rapport où des lignes disparaissent ne se somme donc pas : le total affiché peut être inférieur à la somme visible. C'est l'idée des petits effectifs du volume II (chapitre 5, section 5.4.2).
+**Les seuils de confidentialité.** Pour protéger les personnes, un outil peut **masquer** les lignes dont l'effectif est trop petit (par exemple les rapports démographiques sur un petit nombre d'utilisateurs). Un rapport où des lignes disparaissent ne se somme donc pas : la somme des lignes visibles peut être inférieure au total affiché. C'est l'idée des petits effectifs du volume II (chapitre 5, section 5.4.2).
 
 **Les délais de traitement.** Les données d'un outil ne sont pas toujours définitives au moment où on les lit : les derniers jours peuvent être **incomplets** et se compléter ensuite (parfois d'un jour ou deux). Un rapport lu le matin donne souvent la veille trop basse. On ne compare jamais « hier » à une moyenne complète sans attendre le délai de traitement.
 
@@ -193,7 +193,7 @@ print("après déduplication sur l'identifiant de commande :", len(dedoublonne))
 après déduplication sur l'identifiant de commande : 6078
 ```
 
-L'outil enregistrerait **6 262** achats pour **6 078** commandes réelles, un surplus de **3,0 %** : le chiffre d'affaires de l'outil serait gonflé d'autant. Le remède est de **donner à chaque achat un identifiant unique** (le numéro de commande) et de **dédoublonner** : c'est l'équivalent, pour un événement, de la clé primaire du volume II (section 2.2.2). Un chiffre d'affaires d'outil qui dépasse systématiquement celui de la base est un signe classique de doublons ; un chiffre qui lui est inférieur évoque des événements manquants.
+L'outil enregistrerait **6 262** achats pour **6 078** commandes réelles, un surplus de **3,0 %** : le chiffre d'affaires de l'outil serait gonflé d'à peu près autant. Le remède est de **donner à chaque achat un identifiant unique** (le numéro de commande) et de **dédoublonner** : c'est l'équivalent, pour un événement, de la clé unique du volume II (section 2.2.2). Google Analytics 4, par exemple, écarte de lui-même les achats répétés d'un même utilisateur **si** cet identifiant est transmis (*non exécuté, à vérifier*). Un chiffre d'affaires d'outil qui dépasse systématiquement celui de la base est un signe classique de doublons (ou d'une taxe, de frais de port, de commandes annulées comptés d'un seul côté) ; un chiffre qui lui est inférieur évoque des événements manquants.
 
 ```python hide
 assert len(ev) == 6262 and ev["id_commande"].nunique() == 6078 and round((len(ev) / 6078 - 1) * 100, 1) == 3.0 and len(dedoublonne) == 6078

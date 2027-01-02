@@ -17,9 +17,9 @@ Une méthode simple évite ce travers :
 La technique des **cinq pourquoi** consiste à demander « pourquoi ? » à répétition, jusqu'à une cause sur laquelle on peut **agir** ou que l'on peut **tester**. Pour la Boutique, qui est à −6,5 % du budget de chiffre d'affaires :
 
 | Niveau | Question | Réponse | Preuve |
-|---|---|---|---|
+|----|----------------|----------------|----------------|
 | 1 | Pourquoi le chiffre d'affaires de la Boutique est-il sous le budget ? | Moins d'unités vendues que prévu | décomposition : l'effet volume domine |
-| 2 | Pourquoi moins d'unités ? | Moins de commandes que prévu | nombre de commandes comparé au budget |
+| 2 | Pourquoi moins d'unités ? | Moins de commandes : −3,1 % par rapport à 2024 | comptage des commandes (7.1.4) ; le budget ne donne pas de nombre de commandes |
 | 3 | Pourquoi moins de commandes ? | Des hypothèses : météo, promotions, ruptures, transfert vers le Site | à tester (7.3.4) |
 | 4 | Pourquoi le budget en attendait-il plus ? | Il appliquait la même croissance à tous les canaux | règle de construction du budget, tendance passée |
 | 5 | Pourquoi cette règle ? | Elle est simple et ne tient pas compte de la migration vers le Site | à documenter, à corriger |
@@ -46,7 +46,7 @@ figure : ch07-ishikawa.png
 
 ### 7.3.4 Des hypothèses que l'on peut tester
 
-Chaque branche du diagramme devient une **affirmation réfutable**. Prenons les plus plausibles et testons-les, avec les données de la boutique.
+Chaque branche du diagramme devient une **affirmation réfutable**. Prenons les plus plausibles et testons-les, avec les données de la boutique. Comme le budget part de 2024, c'est à cette année que l'on compare.
 
 **H1. « La pluie a freiné la Boutique. »** Si elle l'a fait, 2025 doit compter **plus** de jours de pluie que 2024. **H2. « Il y a eu moins de promotions. »** Alors le nombre de jours de promotion doit avoir baissé.
 
@@ -63,7 +63,7 @@ annee
 2025     365              92           51         13.1
 ```
 
-**Lecture.** 2025 compte **92** jours de pluie contre **111** en 2024, soit 19 de moins, et **51** jours de promotion les deux années ; la température moyenne est la même. **H1** et **H2** ne tiennent pas : la pluie aurait même dû aider la Boutique.
+**Lecture.** 2025 compte **92** jours de pluie contre **111** en 2024, soit 19 de moins, et **51** jours de promotion les deux années ; la température moyenne est presque la même. **H1** et **H2** ne tiennent pas : la pluie aurait même dû aider la Boutique.
 
 **H3. « Des ruptures de stock sur les produits phares ont fait perdre des ventes. »** Nous n'avons le stock quotidien que pour **2025** et pour **vingt produits** : on peut mesurer les ruptures, pas les comparer à l'année précédente.
 
@@ -100,7 +100,7 @@ print("variation :", round(diff.mean() * 100, 1), "points | IC à 95 % :", np.ro
 variation : -3.9 points | IC à 95 % : [-5.7 -2. ]
 ```
 
-**Lecture.** Sur 2 828 clients présents les deux années, la part de leurs commandes passée en Boutique tombe de 46,8 % à 42,9 % : −3,9 points, avec un intervalle à 95 % de −5,7 à −2,0, qui **exclut zéro**. **H4** a résisté à un test qui pouvait la réfuter.
+**Lecture.** Sur 2 828 clients présents les deux années, la part moyenne des commandes passées en Boutique tombe de 46,8 % à 42,9 % : −3,9 points, avec un intervalle à 95 % de −5,7 à −2,0, qui **exclut zéro**. **H4** a résisté à un test qui pouvait la réfuter.
 
 **H5. « Le budget supposait une croissance de la Boutique que l'historique ne justifiait pas. »** On compare la croissance **supposée** par le budget à la croissance **observée** avant 2025.
 
@@ -139,7 +139,9 @@ coût d'achat par unité : 2024 18.99 | supposé par le budget 19.58 | réalisé
 hausse supposée : 3.1 % | hausse réalisée : 0.8 %
 ```
 
-**Lecture.** Le coût d'achat par unité est passé de 18,99 \$ à 19,13 \$ (+0,8 %), alors que le budget en supposait 19,58 \$ (+3,1 %). **H6** est établie : elle explique les 0,48 \$ par unité de l'effet « coût ».
+**Lecture.** Le coût d'achat par unité est passé de 18,99 \$ à 19,13 \$ (+0,8 %), alors que le budget en supposait 19,58 \$ (+3,1 %). **H6** est établie : l'écart de 0,45 \$ par unité explique presque tout l'effet « coût » de 0,48 \$ (le reste vient de la combinaison de produits, qui a changé entre le budget et le réalisé).
+
+> ⚠️ **Piège.** Le fichier `produits.csv` contient **un seul coût d'achat par produit**, sans date. La hausse de 0,8 % ne reflète donc qu'un changement des produits vendus : si un fournisseur avait augmenté ses prix en 2025, ni ce calcul ni la marge du fichier ne le montreraient. Avant de dire à la gérante que « les coûts n'ont pas augmenté », vérifiez les factures.
 
 **H7. « L'effet prix vient d'une hausse de tarif du 1er janvier. »** Si le tarif a changé, le prix catalogue **d'un même produit** doit avoir augmenté d'une année à l'autre, dans tout le catalogue.
 
@@ -157,13 +159,14 @@ produits vendus les deux années : 120 | rapport de prix 2025 / 2024 : médiane 
 
 ### 7.3.5 Corrélation, cause : ce que ces tests permettent de dire
 
-Aucun de ces tests n'est une **expérience** : on n'a pas tiré au sort les clients qui passent au Site. Chaque test **réfute** ou **soutient** une hypothèse, selon trois niveaux de preuve (que le chapitre 2 a introduits avec la corrélation et la causalité) :
+Aucun de ces tests n'est une **expérience** : on n'a pas tiré au sort les clients qui passent au Site. Chaque test laisse son hypothèse à l'un de quatre niveaux (le chapitre 2 a introduit la distinction de fond entre corrélation et causalité) :
 
-- une hypothèse **réfutée** par les données est écartée proprement (la prédiction ne s'est pas réalisée) ;
-- une hypothèse **soutenue** a résisté à un test qui aurait pu la réfuter, mais d'autres explications restent possibles ;
+- une hypothèse **rejetée** par les données est écartée proprement (la prédiction ne s'est pas réalisée) ;
+- une hypothèse **probable** a résisté à un test qui aurait pu la réfuter, mais d'autres explications restent possibles ;
+- une hypothèse **établie** est un fait qui se lit directement dans les fichiers (la croissance supposée par le budget, le tarif) ;
 - une hypothèse **non testable avec les données disponibles** reste, honnêtement, **non démontrée**.
 
-Un test qui ne peut pas échouer ne prouve rien. Le test H4 aurait pu montrer que la part de la Boutique n'a **pas** bougé chez les mêmes clients ; il montre le contraire. Il ne prouve pas que le Site « prend » les clients de la Boutique (on n'a pas de groupe témoin), mais il rend l'hypothèse **probable** et écarte l'explication « la clientèle de la Boutique a disparu ».
+Un test qui ne peut pas échouer ne prouve rien. Le test H4 aurait pu montrer que la part de la Boutique n'a **pas** bougé chez les mêmes clients ; il montre le contraire. Il ne prouve pas que le Site « prend » les clients de la Boutique (on n'a pas de groupe témoin), mais il rend l'hypothèse **probable**, et il montre que le recul ne tient pas seulement à des clients partis : même ceux qui sont restés y passent une part plus faible de leurs commandes.
 
 ### 7.3.6 Cinq pièges du raisonnement causal
 
@@ -188,10 +191,10 @@ La conclusion d'une analyse d'écart se présente en **tableau d'hypothèses**, 
 | H3 ruptures | taux de rupture 2025 | 7,4 % des jours-produits ; pas de comparaison possible | **non démontrée** |
 | H4 transfert vers le Site | part Boutique des mêmes clients | −3,9 points, intervalle de −5,7 à −2,0 | **probable** |
 | H5 budget irréaliste | croissance supposée contre historique | +4 % supposés, −5,6 % observés l'année d'avant | **établie** (c'est un fait du budget) |
-| H6 coût d'achat | hausse supposée contre réalisée | +3,1 % supposés, +0,8 % réalisés | **établie** |
+| H6 coût d'achat | hausse supposée contre réalisée | +3,1 % supposés, +0,8 % réalisés | **établie** (avec les coûts du fichier) |
 | H7 hausse de tarif | rapport des prix d'un même produit | rapport de 1,03 pour tout le catalogue | **établie** |
 
-On y ajoute **ce qu'on ne sait pas** et **ce qu'il faudrait pour le savoir** : un historique de ruptures sur 2024, la décomposition du transfert (quels clients, quels produits), un groupe témoin si l'on teste une action.
+On y ajoute **ce qu'on ne sait pas** et **ce qu'il faudrait pour le savoir** : un historique de ruptures sur 2024, des coûts d'achat datés, la décomposition du transfert (quels clients, quels produits), un groupe témoin si l'on teste une action.
 
 ### 7.3.8 Du constat à l'action
 

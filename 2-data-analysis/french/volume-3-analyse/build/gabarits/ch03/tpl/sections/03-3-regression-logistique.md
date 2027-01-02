@@ -2,7 +2,7 @@
 
 > 🧭 **Section complémentaire.** Elle traite le cas où l'on explique non plus un nombre, mais un **oui ou non** : une ligne de commande est-elle retournée ? Un client rachète-t-il ? Un e-mail est-il ouvert ? Elle n'est pas nécessaire à la suite du volume.
 
-La gérante a une autre inquiétude : « Les retours nous coûtent cher en transport et en manutention. **Quelles lignes reviennent le plus ?** Est-ce qu'on peut le voir venir ? » La grandeur à expliquer est ici binaire (retournée ou non) : une régression linéaire ordinaire prédirait des « probabilités » négatives ou supérieures à 1. On utilise la **régression logistique**.
+La gérante a une autre inquiétude : « Les retours nous coûtent cher en transport et en manutention. **Quelles lignes reviennent le plus ?** Est-ce qu'on peut le voir venir ? » La grandeur à expliquer est ici binaire (retournée ou non) : une régression linéaire ordinaire peut prédire des « probabilités » négatives ou supérieures à 1. On utilise la **régression logistique**.
 
 ### 3.3.1 Probabilités, cotes et rapports de cotes
 
@@ -61,6 +61,8 @@ NUM("or_qte", round(np.exp(mlog.params["quantite"]), 2)); NUM("p_qte", round(mlo
 mlog0 = smf.logit("retour ~ C(canal, Treatment('Boutique')) + np.log(prix_unitaire) + promo + quantite", data=lg).fit(disp=0)
 from scipy.stats import chi2
 lr_stat = 2 * (mlog.llf - mlog0.llf); ddl = int(mlog.df_model - mlog0.df_model)
+mgr = smf.logit(fl, data=lg).fit(disp=0, cov_type="cluster", cov_kwds={"groups": lg["id_commande"]})
+NUM("se_site", round(mlog.bse["C(canal, Treatment('Boutique'))[T.Site]"], 3)); NUM("se_site_gr", round(mgr.bse["C(canal, Treatment('Boutique'))[T.Site]"], 3))
 NUM("p_cat_global", round(chi2.sf(lr_stat, ddl), 2)); NUM("ddl_cat", ddl)
 ```
 
@@ -70,8 +72,10 @@ Lisons le tableau, ligne par ligne.
 
 - **Site** : rapport de cotes de {{or_site:.2f}} (intervalle à 95 % de {{or_site_lo:.2f}} à {{or_site_hi:.2f}}). À catégorie, prix, remise et quantité égaux, la cote de retour d'une ligne du Site est environ **{{or_site:.1f}} fois** celle d'une ligne de la Boutique. L'intervalle est loin de 1 : l'effet est net.
 - **Réseaux** : {{or_res:.2f}} ({{or_res_lo:.2f}} à {{or_res_hi:.2f}}) : un effet net aussi, moins fort que le Site.
-- **Remise** : {{or_promo:.2f}} (p-valeur {{p_promo:.2f}}) ; **prix** : {{or_prix:.2f}} ({{p_prix:.2f}}) ; **quantité** : {{or_qte:.2f}} ({{p_qte:.2f}}). Un rapport de cotes de 1 signifie « pas d'effet » : ces trois variables n'en montrent aucun.
-- **Catégories** : tous les rapports sont proches de 1. Un seul s'écarte un peu : la papeterie ({{or_pap:.2f}}, p-valeur de {{p_pap:.3f}}), proche du seuil habituel de 5 %. Faut-il y voir une catégorie qui revient moins ? Pas sans précaution : avec cinq comparaisons, **une p-valeur de 6 % est attendue par hasard** une fois sur quatre environ. Le test d'ensemble (est-ce que les cinq catégories, **ensemble**, améliorent le modèle ?) donne une p-valeur de {{p_cat_global:.2f}} : non.
+- **Remise** : {{or_promo:.2f}} (p-valeur {{p_promo:.2f}}) ; **prix** : {{or_prix:.2f}} ({{p_prix:.2f}}) ; **quantité** : {{or_qte:.2f}} ({{p_qte:.2f}}). Un rapport de cotes de 1 signifie « pas d'effet » : pour ces trois variables, aucun effet n'est détecté, et les intervalles sont étroits.
+- **Catégories** : tous les rapports sont proches de 1. Un seul s'écarte un peu : la papeterie ({{or_pap:.2f}}, p-valeur de {{p_pap:.3f}}), proche du seuil habituel de 5 %. Faut-il y voir une catégorie qui revient moins ? Pas sans précaution : avec cinq comparaisons, **une p-valeur de 6 % est attendue par hasard** une fois sur quatre environ. Le test d'ensemble (est-ce que la catégorie, **prise dans son ensemble**, améliore le modèle ?) donne une p-valeur de {{p_cat_global:.2f}} : rien ne l'indique.
+
+Ces intervalles supposent des lignes indépendantes, alors que plusieurs lignes peuvent appartenir à la même commande. Nous avons vérifié : des erreurs types regroupées par commande sont presque identiques ici ({{se_site_gr:.3f}} dans les deux cas pour le Site). Avec vos données, faites la même vérification.
 
 Les rapports de cotes se lisent sur une échelle **logarithmique** (3 fois plus et 3 fois moins sont symétriques), et la figure suivante les montre avec leurs intervalles.
 
@@ -91,20 +95,20 @@ ax.set_title("Qu'est-ce qui fait revenir une ligne ?", loc="left")
 fig.savefig("figures/ch03-rapports-de-cotes.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
-Pour la gérante, un rapport de cotes se traduit en **probabilités**. Les **effets marginaux moyens** donnent directement la variation moyenne de la probabilité quand une variable change : passer de la Boutique au Site augmente la probabilité de retour d'environ {{ame_site:.1f}} points en moyenne, toutes choses égales par ailleurs (un peu plus que l'écart brut de {{diff_pts:.1f}} points, parce que la moyenne est prise sur toutes les lignes, y compris celles des Réseaux). Et les probabilités prévues pour une ligne « moyenne » sont de {{pp_bout:.1f}} % en Boutique, {{pp_res:.1f}} % en Réseaux et {{pp_site:.1f}} % sur le Site.
+Pour la gérante, un rapport de cotes se traduit en **probabilités**. Les **effets marginaux moyens** donnent directement la variation moyenne de la probabilité quand une variable change : passer de la Boutique au Site augmente la probabilité de retour d'environ {{ame_site:.1f}} points en moyenne, toutes choses égales par ailleurs. On l'obtient en calculant deux probabilités pour **chaque** ligne, comme si elle venait du Site puis comme si elle venait de la Boutique, et en prenant la moyenne des différences. C'est aussi l'écart brut ({{diff_pts:.1f}} points), parce que les autres variables ne jouent presque aucun rôle. Et les probabilités prévues par le modèle sont en moyenne de {{pp_bout:.1f}} % en Boutique, {{pp_res:.1f}} % en Réseaux et {{pp_site:.1f}} % sur le Site.
 
 ```python hide
-me = mlog.get_margeff(at="overall", method="dydx", dummy=True).summary_frame()
-NUM("ame_site", round(me.loc["C(canal, Treatment('Boutique'))[T.Site]", "dy/dx"] * 100, 1))
+# pas get_margeff(dummy=True) : pour une ligne des Réseaux, il mettrait les deux indicatrices (Réseaux et Site) à 1
+NUM("ame_site", round((mlog.predict(lg.assign(canal="Site")) - mlog.predict(lg.assign(canal="Boutique"))).mean() * 100, 1))
 lg["p_prevu"] = mlog.predict(lg)
 NUM("pp_bout", round(lg.loc[lg["canal"] == "Boutique", "p_prevu"].mean() * 100, 1)); NUM("pp_res", round(lg.loc[lg["canal"] == "Réseaux", "p_prevu"].mean() * 100, 1)); NUM("pp_site", round(lg.loc[lg["canal"] == "Site", "p_prevu"].mean() * 100, 1))
 ```
 
 #### Ce que disait la vérité programmée
 
-Dans le générateur des données, la probabilité de retour d'une ligne dépend **uniquement du canal** : 9 % sur le Site, 7 % pour les Réseaux, 3 % en Boutique. Ni le prix, ni la catégorie, ni la remise, ni la quantité n'interviennent. Le modèle a retrouvé exactement cela : un effet net du canal, et aucun effet des autres variables. C'est un exemple utile : une régression logistique qui **ne trouve rien** là où il n'y a rien est un résultat à part entière, et la fausse alerte de la papeterie montre pourquoi il faut se méfier d'une seule p-valeur isolée.
+Dans le générateur des données, la probabilité de retour d'une ligne dépend **uniquement du canal** : 9 % sur le Site, 7 % pour les Réseaux, 3 % en Boutique. Ni le prix, ni la catégorie, ni la remise, ni la quantité n'interviennent. Le modèle retrouve cela : un effet net du canal, et aucun effet détecté des autres variables. C'est un exemple utile : une régression logistique qui **ne trouve rien** là où il n'y a rien est un résultat à part entière, et la fausse alerte de la papeterie montre pourquoi il faut se méfier d'une seule p-valeur isolée.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 3 : applications 3.7 et exercices 3.13 à 3.14.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 3 : exercice 3.13.
 
 ### 3.3.4 Mesurer la qualité : l'exactitude trompe
 
@@ -123,12 +127,16 @@ print("AUC :", round(roc_auc_score(lg["retour"], lg["p_prevu"]), 3))
 ```python hide
 NUM("tp", int(tp)); NUM("fp", int(fp)); NUM("fn", int(fn)); NUM("tn", int(tn)); NUM("auc", round(roc_auc_score(lg["retour"], lg["p_prevu"]), 3))
 NUM("acc_trivial", round((1 - lg["retour"].mean()) * 100, 1)); NUM("acc_seuil", round((tn + tp) / len(lg) * 100, 1)); NUM("rappel", round(tp / (tp + fn) * 100, 1)); NUM("precision", round(tp / (tp + fp) * 100, 1))
+annee_l = lg["id_commande"].map(pd.read_csv("donnees/commandes.csv", usecols=["id_commande", "date_commande"]).set_index("id_commande")["date_commande"].str[:4].astype(int))
+m_av = smf.logit(fl, data=lg[annee_l <= 2024]).fit(disp=0)
+NUM("auc_2025", round(roc_auc_score(lg.loc[annee_l == 2025, "retour"], m_av.predict(lg[annee_l == 2025])), 3))
+assert set(lg.loc[lg["p_prevu"] >= seuil, "canal"]) == {"Site"}
 NUM("n_signalees", int(tp + fp)); NUM("part_signalees", round((tp + fp) / len(lg) * 100, 1))
 ```
 
-Au seuil de 8 %, le modèle signale {{n_signalees}} lignes ({{part_signalees:.0f}} % du total) ; parmi elles, {{tp}} sont réellement retournées (**précision** de {{precision:.1f}} %, à comparer aux {{taux_global:.1f}} % de base) et il en manque {{fn}} (**rappel** de {{rappel:.0f}} %). L'exactitude, elle, est de {{acc_seuil:.1f}} %, **moins** bonne que celle du modèle qui ne fait rien ({{acc_trivial:.1f}} %), alors que le modèle apporte une information réelle. C'est le défaut de l'exactitude pour un événement rare.
+Au seuil de 8 %, le modèle signale {{n_signalees:,d}} lignes ({{part_signalees:.0f}} % du total), exactement celles du Site ; parmi elles, {{tp}} sont réellement retournées (**précision** de {{precision:.1f}} %, à comparer aux {{taux_global:.1f}} % de base) et il en manque {{fn}} (**rappel** de {{rappel:.0f}} %). L'exactitude, elle, est de {{acc_seuil:.1f}} %, **moins** bonne que celle du modèle qui ne fait rien ({{acc_trivial:.1f}} %), alors que le modèle apporte une information réelle. C'est le défaut de l'exactitude pour un événement rare.
 
-L'**AUC** est la mesure standard de séparation : c'est la probabilité qu'une ligne retournée tirée au hasard ait une probabilité prévue plus élevée qu'une ligne gardée tirée au hasard ; 0,5 signifie « aucune information », 1 « séparation parfaite ». Ici, {{auc:.3f}} : le modèle sépare un peu, **uniquement parce qu'il connaît le canal**. Il ne sait pas trier les lignes **à l'intérieur** d'un même canal, puisque rien d'autre ne les distingue. Un AUC de cet ordre est typique d'un modèle qui n'a qu'un seul vrai signal.
+L'**AUC** est la mesure standard de séparation : c'est la probabilité qu'une ligne retournée tirée au hasard ait une probabilité prévue plus élevée qu'une ligne gardée tirée au hasard ; 0,5 signifie « aucune information », 1 « séparation parfaite ». Ici, {{auc:.3f}} : le modèle sépare un peu, **uniquement parce qu'il connaît le canal**. Il ne sait pas trier les lignes **à l'intérieur** d'un même canal, puisque rien d'autre ne les distingue. Un AUC de cet ordre est typique d'un modèle qui n'a qu'un seul vrai signal. (Mesure faite sur les données d'ajustement ; avec le même modèle ajusté sur 2023-2024 et jugé sur 2025, l'AUC est de {{auc_2025:.2f}} : même message.)
 
 Une dernière vérification est la **calibration** : quand le modèle annonce 9 %, observe-t-on 9 % ?
 
@@ -148,14 +156,16 @@ Quel seuil retenir ? Il n'y a **pas** de bon seuil universel : le bon seuil est 
 COUT_RETOUR, COUT_ACTION, SUCCES = 18.0, 0.50, 0.40
 NUM("cout_retour", COUT_RETOUR); NUM("cout_action", COUT_ACTION); NUM("succes", SUCCES)
 NUM("seuil_cout", round(COUT_ACTION / (SUCCES * COUT_RETOUR), 4)); NUM("seuil_pct", round(COUT_ACTION / (SUCCES * COUT_RETOUR) * 100, 1))
+depasse = (lg["p_prevu"] >= COUT_ACTION / (SUCCES * COUT_RETOUR)).groupby(lg["canal"]).mean()
+NUM("part_res", round(depasse["Réseaux"] * 100, 1)); assert depasse["Site"] == 1 and depasse["Boutique"] == 0 and lg["p_prevu"].max() < 0.10
 NUM("succes_bas", 0.25); NUM("seuil_bas_pct", round(COUT_ACTION / (0.25 * COUT_RETOUR) * 100, 1))
 ```
 
-Signaler une ligne de probabilité $p$ coûte {{cout_action:.2f}} \$ et rapporte en espérance $p\times q\times s$ avec $q$ le taux de succès et $s$ le coût d'un retour. L'action est rentable si $p\,q\,s\ge c$, c'est-à-dire pour un seuil
+Signaler une ligne de probabilité $p$ coûte {{cout_action:.2f}} \$ et rapporte en espérance $p\times q\times s$ avec $q$ le taux de succès, $s$ le coût d'un retour et $c$ celui de l'action. L'action est rentable si $p\,q\,s\ge c$, c'est-à-dire pour un seuil
 
 $$p^{*}=\frac{c}{q\,s}=\frac{{{cout_action:.2f}}}{{{succes:.1f}}\times{{cout_retour:.0f}}}\approx {{seuil_cout:.3f}} .$$
 
-Avec ces hypothèses, le seuil est d'environ {{seuil_pct:.1f}} % : il faut signaler les lignes dont la probabilité de retour dépasse {{seuil_pct:.1f}} %. Cela revient ici à signaler **les lignes du Site** ({{pp_site:.1f}} %) mais pas celles des Réseaux ({{pp_res:.1f}} %) ni de la Boutique. Le tableau suivant donne le bilan, par canal, sur les trois années.
+Avec ces hypothèses, le seuil est d'environ {{seuil_pct:.1f}} % : il faut signaler les lignes dont la probabilité de retour dépasse {{seuil_pct:.1f}} %. Cela revient ici à signaler **les lignes du Site** ({{pp_site:.1f}} %) mais pas celles de la Boutique ({{pp_bout:.1f}} %). Les Réseaux ({{pp_res:.1f}} % en moyenne) sont juste sous le seuil : environ {{part_res:.0f}} % de leurs lignes le dépassent, seulement à cause du bruit des autres variables ; nous décidons donc par canal. Le tableau suivant donne le bilan, par canal, sur les trois années.
 
 ```python hide-code
 bilan = lg.groupby("canal").agg(lignes=("retour", "size"), retours=("retour", "sum"), p=("p_prevu", "mean"))
@@ -174,3 +184,5 @@ Le canal Site dégage un gain net positif, les Réseaux sont à la limite, la Bo
 > - Une p-valeur isolée parmi plusieurs comparaisons peut être un hasard : regardez le **test d'ensemble**.
 > - L'**exactitude trompe** pour un événement rare ; regardez la matrice de confusion, l'AUC et la calibration.
 > - Le **seuil** de décision se déduit d'un **calcul de coûts**, avec ses hypothèses écrites.
+
+> 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.7 et exercice 3.14.

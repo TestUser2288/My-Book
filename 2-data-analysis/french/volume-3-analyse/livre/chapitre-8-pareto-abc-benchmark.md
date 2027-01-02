@@ -48,7 +48,7 @@ clients (CA)                  3875 éléments | les 20 % premiers font  51.8 % |
 produits (remboursements)      120 éléments | les 20 % premiers font  53.2 % | pour 80 % de la valeur : 54 éléments (45 %)
 ```
 
-**Lecture.** Aucune des trois courbes ne vérifie la règle des 80/20. Les 20 % de produits les plus vendus font **51,0 %** du chiffre d'affaires, les 20 % de clients les plus dépensiers **51,8 %**, les 20 % de produits les plus remboursés **53,2 %** des remboursements. Pour atteindre 80 % du chiffre d'affaires, il faut 56 produits sur 120 (47 %) et 1 753 clients sur 3 875 (45 %). La concentration existe, mais elle est plus proche de « 50/20 » que de « 80/20 » : c'est une clientèle et un catalogue assez équilibrés. Vérifier avant de croire est exactement le but.
+**Lecture.** Aucune des trois courbes ne vérifie la règle des 80/20. Les 20 % de produits les plus vendus font **51,0 %** du chiffre d'affaires, les 20 % de clients les plus dépensiers **51,8 %**, les 20 % de produits les plus remboursés **53,2 %** des remboursements. Pour atteindre 80 % du chiffre d'affaires, il faut 56 produits sur 120 (47 %) et 1 753 clients sur 3 875 (45 %), en ne comptant que les clients qui ont acheté en 2025. La concentration existe, mais elle est plus proche de « 50/20 » que de « 80/20 » : c'est une clientèle et un catalogue assez équilibrés. Vérifier avant de croire est exactement le but.
 
 
 ![Courbes de Pareto : produits, clients et remboursements. La diagonale en pointillés représenterait une répartition parfaitement égale ; les traits fins marquent 20 % des éléments et 80 % de la valeur.](figures/ch08-pareto.png)
@@ -84,7 +84,7 @@ C        32                 26.7           4.8
 
 ### 8.1.4 Ce qui distingue les classes
 
-Une classe n'a d'intérêt que si elle **dit quelque chose** : ses éléments diffèrent-ils des autres par la marge, par les retours, par la catégorie ?
+Une classe n'a d'intérêt que si elle **dit quelque chose** : ses éléments diffèrent-ils des autres par la marge, par les retours, par la catégorie ? (Les prix comprennent une TVA fictive de 20 % : la division par 1,2 ramène le chiffre d'affaires hors taxe.)
 
 ```python
 a = l25.assign(classe=l25["id_produit"].map(abc))
@@ -109,7 +109,7 @@ B                  9        4           4       4       5          6
 C                  7        4           2       4       1         14
 ```
 
-**Lecture.** Les classes **ne se distinguent ni par la marge** (38,0 %, 37,3 % et 39,6 %) **ni par les retours** (6,3 %, 6,0 % et 6,7 %), mais par le **prix moyen** (52 €, 23 € et 10 €) et par la **catégorie** : la Papeterie fournit 14 des 32 produits C et aucun produit A, alors que la Décoration et la Maison apportent 14 produits A chacune. Le classement par chiffre d'affaires reflète surtout le **prix** du produit.
+**Lecture.** Les classes **ne se distinguent ni par la marge** (38,0 %, 37,3 % et 39,6 %) **ni par les retours** (6,3 %, 6,0 % et 6,7 %), mais par le **prix moyen** (52 \$, 23 \$ et 10 \$) et par la **catégorie** : la Papeterie fournit 14 des 32 produits C et aucun produit A, alors que la Décoration et la Maison apportent 14 produits A chacune. Le classement par chiffre d'affaires reflète surtout le **prix** du produit.
 
 ### 8.1.5 Classer sur le chiffre d'affaires ou sur la marge ?
 
@@ -156,7 +156,7 @@ B    16   8   8
 C    13  13   6
 ```
 
-**Lecture.** La demande mensuelle des produits est assez régulière : le coefficient de variation a pour médiane 0,48 (de 0,25 à 0,88). Parmi les 56 produits A, 23 sont X (réguliers), 21 Y et 12 Z (irréguliers) : ces douze produits sont ceux qui demandent un stock de sécurité, alors que les produits AX se gèrent plus simplement.
+**Lecture.** La demande mensuelle des produits est assez régulière : le coefficient de variation a pour médiane 0,48 (de 0,25 à 0,88). Parmi les 56 produits A, 23 sont X (réguliers), 21 Y et 12 Z (irréguliers) : ces douze produits sont ceux qui demandent le plus de prévoyance, alors que les produits AX se gèrent plus simplement. Irrégulier ne veut pas dire imprévisible : neuf de ces douze produits ont leur pic en décembre. Une saison connue s'anticipe en commandant plus tôt ; le stock de sécurité, lui, couvre ce qui reste imprévu.
 
 Les seuils du coefficient de variation (ici 0,45 et 0,60) se choisissent **d'après la distribution observée** : les seuils « classiques » ne séparent rien quand tous les produits ont une saisonnalité commune, comme ici. Le croisement des deux classements donne **neuf cases**, chacune appelant une politique : un produit AX demande une **disponibilité** excellente et un stock tendu ; un produit AZ demande un stock de sécurité ou un réapprovisionnement rapide ; un produit CZ est un candidat à l'arrêt ou à la fabrication à la demande.
 
@@ -200,7 +200,7 @@ seuils (90, 98) -> {'A': 74, 'B': 28, 'C': 18}
 
 **Lecture.** Le nombre de produits en classe A va de **43** (seuils 70/90) à **74** (seuils 90/98) : le seuil est un **choix qui change les chiffres**, pas un détail.
 
-**Les produits sans historique et les ex aequo.** Un produit sans vente n'apparaît pas dans le classement : à ajouter explicitement en classe C. Deux produits de même valeur à la frontière entre deux classes peuvent être traités différemment par l'ordre du tri : on le sait, on l'écrit.
+**Les produits sans historique et les ex aequo.** Un produit sans vente n'apparaît pas dans le classement : à ajouter explicitement en classe C, sauf s'il vient d'être lancé (on le suit alors à part, le temps d'avoir un historique). Deux produits de même valeur à la frontière entre deux classes peuvent être traités différemment par l'ordre du tri : on le sait, on l'écrit.
 
 **Le chiffre d'affaires n'est pas la valeur.** On l'a vu en 8.1.5 : une classe A en chiffre d'affaires n'est pas toujours une classe A en marge, et la **marge nette de frais** (stockage, retours, remises) peut encore changer le classement. Le bon critère dépend de la décision à prendre.
 
@@ -234,19 +234,26 @@ par_classe = cl.groupby("classe").agg(clients=("id_client", "nunique"), ca=("mon
 par_classe["part des clients %"] = (par_classe["clients"] / par_classe["clients"].sum() * 100).round(1)
 par_classe["part du CA %"] = (par_classe["ca"] / par_classe["ca"].sum() * 100).round(1)
 par_classe["commandes par client"] = (nb_cmd / par_classe["clients"]).round(2)
+par_classe["panier moyen"] = (par_classe["ca"] / nb_cmd).round(1)
 par_classe["part du site %"] = (cl[cl["canal"] == "Site"].groupby("classe")["montant"].sum() / par_classe["ca"] * 100).round(1)
-print(par_classe[["clients", "part des clients %", "part du CA %", "commandes par client", "part du site %"]].to_string())
+print(par_classe[["clients", "part des clients %", "part du CA %"]].to_string())
+print(par_classe[["commandes par client", "panier moyen", "part du site %"]].to_string())
 ```
 <!--sortie-->
 ```text
-        clients  part des clients %  part du CA %  commandes par client  part du site %
-classe                                                                                 
-A          1753                45.2          80.0                  5.38            46.3
-B          1060                27.4          15.0                  2.08            48.7
-C          1062                27.4           5.0                  1.23            45.0
+        clients  part des clients %  part du CA %
+classe                                           
+A          1753                45.2          80.0
+B          1060                27.4          15.0
+C          1062                27.4           5.0
+        commandes par client  panier moyen  part du site %
+classe                                                    
+A                       5.38         112.3            46.3
+B                       2.08          90.3            48.7
+C                       1.23          50.5            45.0
 ```
 
-**Lecture.** Les 1 753 clients de classe A (45,2 % des clients) font 80,0 % du chiffre d'affaires, avec **5,4 commandes par client** contre 2,1 pour les B et 1,2 pour les C. Ils ne se distinguent pas par le **canal** (la part du Site est proche de 46 % dans les trois classes) : ce qui fait un client A, c'est la **fréquence d'achat**. Fidéliser ceux qui commandent déjà souvent est donc un levier plus évident que de les attirer vers un canal particulier.
+**Lecture.** Les 1 753 clients de classe A (45,2 % des clients) font 80,0 % du chiffre d'affaires, avec **5,4 commandes par client** contre 2,1 pour les B et 1,2 pour les C, et un panier moyen de 112 \$ contre 90 \$ et 51 \$. Ils ne se distinguent guère par le **canal** (la part du Site va de 45 % à 49 % selon la classe) : ce qui fait un client A, c'est d'abord la **fréquence d'achat**, puis le panier. Fidéliser ceux qui commandent déjà souvent est donc une piste à tester avant de chercher à les attirer vers un canal particulier. Ce n'est pas une preuve : la classe est construite sur la dépense de l'année, et un client A de 2025 ne le restera pas forcément.
 
 ### 8.1.10 La longue traîne : que vaut le bas du catalogue ?
 
@@ -265,11 +272,14 @@ commandes avec au moins un produit C : 4425 sur 12946 ( 34.2 %)
 parmi elles, avec aussi un produit A : 70.7 % | chiffre d'affaires de ces commandes : 31.7 % du total
 ```
 
-**Lecture.** Un tiers des commandes (34,2 %) contient au moins un produit C, et 70,7 % d'entre elles contiennent aussi un produit A. Ces commandes représentent **31,7 %** du chiffre d'affaires total, soit plus de six fois les 4,8 % que pèsent les produits C eux-mêmes : supprimer un produit C sans regarder le panier serait risquer bien plus que son chiffre d'affaires.
+**Lecture.** Un tiers des commandes (34,2 %) contient au moins un produit C, et 70,7 % d'entre elles contiennent aussi un produit A. Ces commandes représentent **31,7 %** du chiffre d'affaires total, soit plus de six fois les 4,8 % que pèsent les produits C eux-mêmes : c'est le **maximum** de ce que l'on mettrait en jeu en supprimant toute la classe C, pas une prévision, car beaucoup de clients achèteraient quand même le reste. Et 70,7 % ne prouve pas que les produits C attirent les produits A : 81,2 % de l'ensemble des commandes contiennent un produit A.
+
 
 On voit qu'un produit C pèse peu **par lui-même** mais que les commandes qui le contiennent pèsent beaucoup plus : le critère de décision n'est pas le chiffre d'affaires du produit, c'est ce que **perdrait** la boutique s'il disparaissait, ce qu'une analyse de paniers (ou un test) peut mesurer.
 
 ### 8.1.11 Des classes aux décisions
+
+Le tableau suivant relie chaque décision aux classes, avec la précaution qu'elle demande.
 
 | Décision | Ce que disent les classes | Précaution |
 |---|---|---|
@@ -316,7 +326,7 @@ Réseaux          102.4             38.1               6.9
 Site             101.6             37.9               8.8
 ```
 
-**Lecture.** Les trois canaux ont presque le même panier moyen (de 101,6 € à 103,1 €) et le même taux de marge (de 37,9 % à 38,1 %), mais des **taux de retour très différents** : 3,3 % en Boutique, 6,9 % sur les Réseaux, 8,8 % sur le Site. La comparaison interne désigne tout de suite l'endroit où chercher.
+**Lecture.** Les trois canaux ont presque le même panier moyen (de 101,6 \$ à 103,1 \$) et le même taux de marge (de 37,9 % à 38,1 %), mais des **taux de retour très différents** : 3,3 % en Boutique, 6,9 % sur les Réseaux, 8,8 % sur le Site. La comparaison interne désigne tout de suite l'endroit où chercher.
 
 On peut de même comparer les **catégories** (le taux de marge, le taux de retour) ou les **mois** (un indice de saisonnalité). La règle est de comparer ce qui est **comparable** : le panier moyen d'un canal à un autre, oui ; le chiffre d'affaires de décembre à celui de février, non sans corriger de la saisonnalité (chapitre 5).
 
@@ -367,18 +377,18 @@ print(vue.to_string(index=False))
 Part des frais de personnel dans le CA   12.78             24.0        19.0        29.0      -1.51            favorable
 ```
 
-**Lecture.** Quatre indicateurs sont favorables (panier moyen, conversion du site, clients actifs, part des frais de personnel), trois sont proches de la médiane (marge, retours, rotation), un est neutre (part du site) et trois sont défavorables : le taux de rupture, les livraisons à l'heure et le coût d'acquisition. Les écarts les plus grands sont ceux du **coût d'acquisition** (+8,2 écarts-types), des **livraisons à l'heure** (−2,5) et de la **conversion** (+1,5) : des valeurs aussi extrêmes sont suspectes avant d'être spectaculaires (8.2.5).
+**Lecture.** Quatre indicateurs sont favorables (panier moyen, conversion du site, clients actifs, part des frais de personnel), trois sont proches de la médiane (marge, retours, rotation), un est neutre (part du site) et trois sont défavorables : le taux de rupture, les livraisons à l'heure et le coût d'acquisition. Les écarts les plus grands sont ceux du **coût d'acquisition** (+8,2 écarts-types), des **livraisons à l'heure** (−2,5), puis, à égalité, de la **part des frais de personnel** (−1,5) et de la **conversion** (+1,5) : des valeurs aussi extrêmes sont suspectes avant d'être spectaculaires (8.2.5).
 
 Pour chaque indicateur, on lit trois choses : **où** se situe la boutique (en dessous du premier quartile, dans l'intervalle, au-dessus du troisième), **de combien** (l'**écart standardisé** : l'écart à la médiane divisé par un écart-type robuste, estimé par l'écart interquartile divisé par 1,349 ; un écart de 1 signifie « un écart-type au-dessus de la médiane ») et **dans quel sens** c'est bon ou mauvais. Le sens est essentiel : un taux de retour **plus bas** que la médiane est favorable, une conversion **plus basse** est défavorable, et la part du site dans le chiffre d'affaires est une affaire de **stratégie**, ni bonne ni mauvaise.
 
-L'indicateur manquant est le **désabonnement e-mail** : on n'a pas de données d'envoi, et c'est un bon exemple d'une comparaison **impossible** faute de mesure. On ne l'invente pas.
+L'indicateur manquant est le **désabonnement e-mail** : on n'a aucune donnée sur les désabonnements, et c'est un bon exemple d'une comparaison **impossible** faute de mesure. On ne l'invente pas.
 
 ### 8.2.4 Lire un positionnement
 
 Un tableau de douze lignes se lit mal ; une figure aide. Le « radar » (toile d'araignée) est populaire mais trompeur : l'ordre des axes change la forme, et les surfaces n'ont pas de sens. On préfère une **bande interquartile** par indicateur, avec la valeur de la boutique en point.
 
 
-![Positionnement de la boutique par rapport au secteur : pour chaque indicateur, la bande bleue est l'intervalle interquartile du secteur (du premier au troisième quartile), le trait gris est la médiane et le point est la valeur de la boutique, vert si favorable, rouge si défavorable, orange si neutre, bleu si proche de la médiane. Les valeurs extrêmes (coût d'acquisition, livraisons à l'heure) sont ramenées au bord de la figure : leur écart réel est donné dans le tableau.](figures/ch08-positionnement.png)
+![Positionnement de la boutique par rapport au secteur : pour chaque indicateur, la bande bleue est l'intervalle interquartile du secteur (du premier au troisième quartile), le trait gris est la médiane et le point est la valeur de la boutique, vert si favorable, rouge si défavorable, orange si neutre, bleu si proche de la médiane. Le coût d'acquisition, bien trop grand pour l'échelle, est ramené au bord de la figure : son écart réel est donné dans le tableau.](figures/ch08-positionnement.png)
 
 ### 8.2.5 La comparabilité : trois « écarts » qui sont des écarts de définition
 
@@ -404,15 +414,15 @@ Part des frais de personnel dans le CA    12.8             24.0                 
 
 **Lecture.** Le coût d'acquisition est **6,4 fois** la médiane du secteur, les livraisons à l'heure 80 % de la médiane, les frais de personnel 53 %. Ce sont les trois indicateurs les plus éloignés, et ce sont aussi trois indicateurs dont la **définition** diffère : avant de conclure à un problème (ou à un exploit), il faut aligner la définition.
 
-D'autres vérifications sont systématiques : la **période** (douze mois glissants ou année civile ?), la **taille** (une boutique de quelques centaines de milliers d'euros se compare mal à une chaîne), le **périmètre** (tous canaux ou seulement le web ?), et la **source** (qui a produit les chiffres du secteur, sur quel échantillon ?).
+D'autres vérifications sont systématiques : la **période** (douze mois glissants ou année civile ?), la **taille** (une boutique de quelques centaines de milliers de dollars se compare mal à une chaîne), le **périmètre** (tous canaux ou seulement le web ?), et la **source** (qui a produit les chiffres du secteur, sur quel échantillon ?).
 
 ### 8.2.6 Que faire d'un écart avec le secteur ?
 
 Un écart avec le secteur est une **question**, pas un verdict. Trois filtres, dans l'ordre.
 
 1. **Est-il comparable ?** Si la définition diffère, on corrige la définition avant de s'inquiéter.
-2. **Est-il matériel et de bon sens ?** Un écart défavorable d'une fraction d'écart-type sur un indicateur secondaire ne mérite pas une action. Un écart défavorable de plus d'un écart-type sur un indicateur central, si.
-3. **Peut-on agir dessus ?** On compare ensuite avec le chapitre 7 : décomposer, formuler des hypothèses, tester.
+2. **Est-il important, et dans quel sens ?** Un écart défavorable d'une fraction d'écart-type sur un indicateur secondaire ne mérite pas une action. Un écart défavorable de plus d'un écart-type sur un indicateur central, si.
+3. **Peut-on agir dessus ?** On passe alors aux outils du chapitre 7 : décomposer, formuler des hypothèses, tester.
 
 ```python
 priorite = pos[(pos["verdict"] == "défavorable")].assign(importance=lambda d: d["ecart_std"].abs()).sort_values("importance", ascending=False)
@@ -426,7 +436,7 @@ Coût d'acquisition d'un client       8.21 au-dessus du 3e quartile
       Taux de rupture de stock       0.91 au-dessus du 3e quartile
 ```
 
-**Lecture.** Les trois écarts défavorables sont le coût d'acquisition (8,21 écarts-types), les livraisons à l'heure (−2,50) et le taux de rupture de stock (0,91). Les deux premiers sont ceux dont la définition est suspecte (8.2.5) ; le troisième, **7,4 %** de jours-produits en rupture contre une médiane de 4,0 % et un troisième quartile à 7,0 %, est le moins suspect, et il rejoint le constat du chapitre 7 (ruptures concentrées en novembre et en décembre). C'est le candidat naturel à une analyse approfondie.
+**Lecture.** Les trois écarts défavorables sont le coût d'acquisition (8,21 écarts-types), les livraisons à l'heure (−2,50) et le taux de rupture de stock (0,91). Les deux premiers sont ceux dont la définition est suspecte (8.2.5) ; le troisième, **7,4 %** de jours-produits en rupture contre une médiane de 4,0 % et un troisième quartile à 7,0 %, est le moins suspect (même s'il n'est mesuré que sur les vingt produits dont on suit le stock), et il rejoint le constat du chapitre 7 (ruptures concentrées en novembre et en décembre). C'est le candidat naturel à une analyse approfondie.
 
 Cette liste ordonne les écarts **défavorables**, mais elle ne tient pas compte de la comparabilité : à vous d'écarter ceux qui relèvent d'une définition différente (8.2.5) avant de les transformer en plan d'action.
 
@@ -453,11 +463,12 @@ print(evo[["indicateur", "valeur 2024", "valeur 2025", "évolution", "sens du ch
             Rotation du stock (par an)          4.3          4.2       -1.9        défavorable
                   Livraisons à l'heure         73.6         73.5       -0.1        défavorable
         Coût d'acquisition d'un client         90.1        115.4       28.1        défavorable
-              Clients actifs à 12 mois         58.0         64.6       11.4          favorable
+              Clients actifs à 12 mois         64.8         64.6       -0.4        défavorable
 Part des frais de personnel dans le CA         13.1         12.8       -2.4          favorable
 ```
 
-**Lecture.** La marge progresse de 36,2 % à 38,0 % (+4,9 %) et le panier de 98,9 € à 102,3 € (+3,5 %) ; la part du Site gagne plus de quatre points. Mais le taux de retour **se dégrade** (de 5,8 % à 6,3 %), le **coût d'acquisition** augmente de 28 % (de 90 € à 115 €) et les livraisons à l'heure **stagnent** (73,6 % puis 73,5 %). Contrairement à l'écart avec le secteur, cette hausse du coût d'acquisition est une comparaison de **même définition** : c'est un signal à prendre au sérieux, bien plus que l'écart de niveau avec une médiane de secteur.
+**Lecture.** Le taux de marge progresse de 36,2 % à 38,0 % (+1,8 point, soit +4,9 % en valeur relative) et le panier de 98,9 \$ à 102,3 \$ (+3,5 %) ; la part du Site gagne plus de quatre points. Mais le taux de retour **se dégrade** (de 5,8 % à 6,3 %, et plus de la moitié de cette hausse vient du poids croissant du Site, où l'on retourne davantage), le **coût d'acquisition** augmente de 28 % (de 90 \$ à 115 \$) et les livraisons à l'heure **stagnent** (73,6 % puis 73,5 %). Le tableau qualifie de « défavorable » la moindre baisse : des évolutions de −0,1 % ou de −0,4 % ne sont que du bruit. Contrairement à l'écart avec le secteur, cette hausse du coût d'acquisition est une comparaison de **même définition** : c'est un signal à prendre au sérieux, bien plus que l'écart de niveau avec une médiane de secteur.
+
 
 Un indicateur qui se **dégrade** alors qu'il est « bon » par rapport au secteur appelle une vigilance ; un indicateur « mauvais » mais qui **s'améliore** appelle un suivi plutôt qu'un plan d'urgence. La position (le secteur) et la trajectoire (soi-même) se lisent **ensemble**.
 

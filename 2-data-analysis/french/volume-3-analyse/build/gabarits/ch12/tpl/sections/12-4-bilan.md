@@ -15,9 +15,9 @@ Le tableau suivant résume ce que nous avons **mesuré** sur les données de la 
 | Rotation annuelle | {{rot_pooled}} % ({{ic_tot_bas}} à {{ic_tot_haut}} %) ; de {{rot_2023}} % en 2023 à {{rot_2021}} % en 2021, tous intervalles recouverts |
 | Démissions | {{n_dem}} départs sur 20 ({{part_dem}} %) |
 | Absentéisme | {{abs_moy}} jours par an (taux de {{abs_taux}} %) ; environ {{pente_hs_abs}} jour de plus par heure supplémentaire mensuelle |
-| Durée de présence | {{km_1}} % restent un an, {{km_5}} % cinq ans |
-| Écart de salaire femmes/hommes | brut {{ecart_brut}} % (2025) ; ajusté {{adj}} % ({{adj_bas}} à {{adj_haut}} %), toujours en défaveur des femmes |
-| Modèle de départ | AUC de {{auc_moy}} en validation croisée ({{auc_bas}} à {{auc_haut}}) : indistinguable du hasard |
+| Durée de présence | {{km_1}} % restent un an, {{km_5}} % cinq ans ({{km5_ic_bas}} à {{km5_ic_haut}} %) |
+| Écart de salaire femmes/hommes | brut {{ecart_brut}} % en 2025, {{ecart_brut_tout}} % sur cinq ans ; ajusté {{adj}} % ({{adj_bas}} à {{adj_haut}} %) sur cinq ans ; toujours en défaveur des femmes |
+| Modèle de départ | AUC de {{auc_moy}} en validation croisée ({{auc_bas}} à {{auc_haut}} selon le découpage) : indistinguable du hasard |
 | Puissance | l'effet des heures supplémentaires est détecté dans {{detecte}} tirages sur 100 |
 
 Le fil conducteur du chapitre tient en une phrase : **en RH, les effectifs sont petits, les enjeux grands, et la prudence est une compétence d'analyste**. Un intervalle large n'est pas une faiblesse de l'analyse, c'est son message ; un écart ajusté n'est pas un verdict ; un score individuel n'est pas une décision.

@@ -195,7 +195,7 @@ part du CA des 10 % meilleurs : 40.3 % | clients à zéro : 31.3 %
 
 ### Application 4.6 — RFM : le piège des ex æquo (section 4.3)
 
-**Objectif.** Voir pourquoi la fréquence se classe par **rang**, et comparer deux définitions de « client à risque ».
+**Objectif.** Voir pourquoi la fréquence se classe par **rang**, et regarder les clients à risque.
 
 ```python
 print("clients n'ayant commandé qu'une fois :", round((g["n"] == 1).mean() * 100, 1), "%")
@@ -278,7 +278,7 @@ Dormants de la Boutique          692      0.675             75.0       200
 
 ### Application 4.8 — L'entonnoir, source par appareil (section 4.4)
 
-**Objectif.** Croiser source et appareil, puis chiffrer, par source, la **valeur perdue** aux deux étapes où l'intention d'achat est démontrée.
+**Objectif.** Croiser source et appareil, puis compter, par source, les **abandons** aux deux étapes où l'intention d'achat est démontrée.
 
 ```python
 ent = O.entonnoir(sess, ["source", "appareil"])
@@ -336,7 +336,7 @@ Au 30 juin 2025, reconstruisez les segments de k-moyennes. Les « chasseurs de p
 
 ### Exercice 4.5 ⭐ — Une rétention à la main (section 4.2.2)
 
-Une cohorte de six clients : les trimestres avec commande sont (1) 0, 1 ; (2) 1, 2, 3 ; (3) aucun ; (4) 0, 3 ; (5) 2 ; (6) 0, 1, 2, 3. Calculez la rétention aux âges 0 à 3, puis la part de clients qui n'ont jamais commandé. Vérifiez avec pandas.
+Une cohorte de six clients : les trimestres avec commande sont (1) 0, 1 ; (2) 1, 2, 3 ; (3) aucun ; (4) 0, 3 ; (5) 2 ; (6) 0, 1, 2, 3. Calculez la rétention aux âges 0 à 3, puis la part de clients qui n'ont jamais commandé. Vérifiez avec Python.
 
 ### Exercice 4.6 ⭐⭐ — Les anciens clients et la période (section 4.2.5)
 
@@ -346,7 +346,7 @@ Calculez le taux d'activité **par trimestre civil** des 4 000 clients inscrits 
 
 Pour la cohorte trimestrielle de 2023T1 (167 clients), calculez l'intervalle de confiance à 95 % (Wilson) de la case d'âge 3 (50 %) et de la case d'âge 8 (26 %). Les deux intervalles se chevauchent-ils ? Que déduisez-vous de la lecture de cases isolées ?
 
-### Exercice 4.8 ⭐⭐⭐ — Le code de bienvenue retient-il ? (section 4.2.8)
+### Exercice 4.8 ⭐⭐⭐ — Un code à la première commande retient-il ? (section 4.2.8)
 
 Parmi les 2 000 clients inscrits depuis 2023 observables 180 jours, comparez la part qui repasse commande en 180 jours selon que la **première commande** utilisait un code promotionnel ou non. Quelle est la différence, avec son intervalle ? Peut-on dire que le code fait revenir ?
 
@@ -360,7 +360,7 @@ Une relance coûte 3 \$ et le client qui revient rapporte en moyenne 30 \$ de ma
 
 ### Exercice 4.11 ⭐⭐ — Où perd-on le plus d'argent ? (section 4.4.2)
 
-Pour chaque source, la valeur d'un panier abandonné est le panier moyen des commandes de cette source multiplié par le nombre de paniers qui n'atteignent pas la commande. Classez les sources selon cette **valeur perdue**. Le classement est-il celui des taux d'abandon ?
+Pour chaque source, on estime la valeur des paniers abandonnés par le panier moyen des commandes de cette source multiplié par le nombre de paniers qui n'atteignent pas la commande. Classez les sources selon cette **valeur perdue**. Le classement est-il celui des taux d'abandon ?
 
 ### Exercice 4.12 ⭐ — Trois phrases sous le tableau (section 4.4.4)
 
@@ -395,6 +395,7 @@ Moyennes 7,5 et 81,67 ; écarts-types 5,12 et 25,60. Après standardisation, les
 P = pd.DataFrame({"commandes": [1, 3, 4, 10, 12, 15], "panier": [50, 70, 55, 90, 120, 105]}, index=list("ABCDEF"))
 Zp = ((P - P.mean()) / P.std(ddof=0)).values
 cen = Zp[[1, 4]]
+print("distances à B et à E :", np.linalg.norm(Zp[:, None, :] - cen[None], axis=2).round(2).tolist())
 for it in range(3):
     lab = np.linalg.norm(Zp[:, None, :] - cen[None], axis=2).argmin(1)
     cen_new = np.array([Zp[lab == k].mean(0) for k in range(2)])
@@ -406,6 +407,7 @@ print("KMeans :", KMeans(2, n_init=10, random_state=0).fit(Zp).labels_.tolist())
 ```
 <!--sortie-->
 ```text
+distances à B et à E : [[0.87, 3.48], [0.0, 2.63], [0.62, 2.98], [1.57, 1.24], [2.63, 0.0], [2.71, 0.83]]
 itération 1 | affectations [0, 0, 0, 1, 1, 1] | centres [[-0.94, -0.91], [0.94, 0.91]]
 itération 2 | affectations [0, 0, 0, 1, 1, 1] | centres [[-0.94, -0.91], [0.94, 0.91]]
 KMeans : [1, 1, 1, 0, 0, 0]
@@ -461,7 +463,7 @@ Dormants de la Boutique    12.5
 dtype: float64
 ```
 
-**Lecture.** Les « chasseurs de promotions » de juin passent **15,9 %** de leurs commandes du second semestre avec un code, contre 14,1 % pour les réguliers actifs, 13,3 % et 12,5 % pour les dormants : l'écart est de 2 à 3 points, très loin des 76 % qui avaient fait leur nom. L'étiquette tient mal : elle reposait sur deux ou trois commandes par client, et une part de 76 % sur trois commandes se produit facilement par hasard (un code **soldes** suffit aux soldes). Réserve : la part de commandes avec code dépend aussi du **calendrier** (les soldes) et de la carte de fidélité (code réservé), pas seulement du goût du client pour les rabais.
+**Lecture.** Les « chasseurs de promotions » de juin passent **15,9 %** de leurs commandes du second semestre avec un code, contre 14,1 % pour les réguliers actifs, 13,3 % et 12,5 % pour les dormants : l'écart est de 2 à 3 points, très loin des 74 % (en moyenne par client) qui avaient fait leur nom en juin. Il n'est même pas distinguable du hasard : avec 62 codes sur 389 commandes, l'intervalle à 95 % va de 13 % à 20 %. L'étiquette tient mal : elle reposait sur deux ou trois commandes par client, et parmi des milliers de petits clients, quelques centaines ont forcément une forte part de codes par hasard (une ou deux commandes pendant les **soldes** suffisent). Réserve : la part de commandes avec code dépend aussi du **calendrier** (les soldes) et de la carte de fidélité (code réservé), pas seulement du goût du client pour les rabais.
 
 ### Corrigé 4.5
 
@@ -499,7 +501,7 @@ anciens (avant 2023)    34.4    37.1    35.0    44.7    32.6    34.5    32.6    
 nouveaux, âge ≥ 1 : [39.5, 38.0, 42.7, 32.7, 34.0, 32.5, 41.8, 31.8, 34.4, 33.9, 40.7]
 ```
 
-**Lecture.** Les anciens clients montrent la **même saisonnalité** : 42 à 45 % d'actifs chaque quatrième trimestre contre 31 à 37 % aux autres trimestres, comme les nouveaux. L'effet de période n'est donc pas propre aux nouveaux clients : c'est la saison. On note aussi des niveaux plus élevés en 2023 qu'en 2025 (par exemple 37,1 % au deuxième trimestre de 2023 contre 33,8 % en 2025) : la dilution décrite à la section 4.2.8.
+**Lecture.** Les anciens clients montrent la **même saisonnalité** : 42 à 45 % d'actifs chaque quatrième trimestre contre 31 à 37 % aux autres trimestres, comme les nouveaux. L'effet de période n'est donc pas propre aux nouveaux clients : c'est la saison. On note aussi des niveaux plus élevés en 2023 qu'en 2025 (par exemple 37,1 % au deuxième trimestre de 2023 contre 33,8 % en 2025) : la dilution décrite à la section 4.2.5.
 
 ### Corrigé 4.7
 
@@ -543,7 +545,7 @@ True     332  230  0.693
 écart : 8.3 points, intervalle à 95 % de 2.3 à 14.3
 ```
 
-**Lecture.** 69,3 % des nouveaux clients dont la première commande utilisait un code reviennent en 180 jours, contre 61,0 % des autres : un écart de 8,3 points, d'intervalle 2,3 à 14,3 (il exclut zéro). Mais on ne peut pas dire que le code fait revenir : les codes ne sont pas distribués au hasard (soldes, bienvenue, fidélité) et les clients qui en utilisent un ne ressemblent pas aux autres. Il faudrait un test A/B : donner le code au hasard à la moitié des nouveaux clients.
+**Lecture.** 69,3 % des nouveaux clients dont la première commande utilisait un code reviennent en 180 jours, contre 61,0 % des autres : un écart de 8,3 points, d'intervalle 2,3 à 14,3 (il exclut zéro). Mais on ne peut pas dire que le code fait revenir : les codes ne sont pas distribués au hasard (soldes, bienvenue, fidélité) et les clients qui en utilisent un ne ressemblent pas aux autres : le code de bienvenue, par exemple, n'est donné que dans les 30 jours qui suivent l'inscription, donc à des clients pressés d'acheter. Il faudrait un test A/B : donner le code au hasard à la moitié des nouveaux clients.
 
 ### Corrigé 4.9
 
@@ -571,7 +573,7 @@ id_client
 CA annuel moyen de ces 10 clients (sur 3 ans) : 8762 $
 ```
 
-**Lecture.** Ces dix clients ont passé de 14 à 35 commandes, pour un chiffre d'affaires de 2 067 à 4 162 \$ chacun, et leur dernière commande a 147 à 418 jours : ensemble, 8 762 \$ par an. À ce niveau, un appel personnel se justifie même avec une faible chance de retour. Avant d'appeler, regardez le **rythme habituel** de chaque client (le client 2377 est silencieux depuis 418 jours, alors que le client 4154 l'est depuis 181 jours pour 35 commandes) et vérifiez le **consentement** à être contacté.
+**Lecture.** Ces dix clients ont passé de 14 à 35 commandes, pour un chiffre d'affaires de 2 067 à 4 162 \$ chacun, et leur dernière commande a 147 à 418 jours : ensemble, 8 762 \$ par an. À ce niveau, un appel personnel se justifie, surtout pour comprendre leur silence : d'après la section 4.3.1, la plupart des clients de ce segment reviennent d'eux-mêmes (78 % en six mois), donc un rabais serait souvent inutile. Avant d'appeler, regardez le **rythme habituel** de chaque client (le client 2377 est silencieux depuis 418 jours, alors que le client 4154 l'est depuis 181 jours pour 35 commandes) et vérifiez le **consentement** à être contacté.
 
 ### Corrigé 4.10
 
@@ -637,7 +639,7 @@ an
 2025     3  37.3
 ```
 
-**Lecture.** Les trois phrases pourraient être : *Pour les cohortes de 2023 (4 cohortes), 2024 (4) et 2025 (3 observées), 35,5 %, 35,2 % et 37,3 % des clients commandent au trimestre qui suit leur inscription.* *Le niveau est stable d'une année à l'autre ; les écarts sont du même ordre que le bruit attendu pour des cohortes de 150 à 190 clients.* *Ce tableau ne dit rien du comportement ultérieur ni de la saison : les cohortes de 2025 sont observées à des trimestres civils différents de celles de 2023.*
+**Lecture.** Les trois phrases pourraient être : *Pour les cohortes de 2023 (4 cohortes), 2024 (4) et 2025 (3 observées), 35,5 %, 35,2 % et 37,3 % des clients commandent au trimestre qui suit leur inscription.* *Le niveau est stable d'une année à l'autre ; les écarts sont du même ordre que le bruit attendu pour des cohortes de 150 à 190 clients.* *Ce tableau ne dit rien du comportement ultérieur ni de la saison : les cohortes de 2025 sont observées à des trimestres civils différents de celles de 2023 (il leur manque un premier trimestre, saison creuse).*
 
 ```python hide
 P = pd.DataFrame({"commandes": [1, 3, 4, 10, 12, 15], "panier": [50, 70, 55, 90, 120, 105]})
@@ -652,7 +654,7 @@ Les « À vous » des applications n'ont pas de corrigé détaillé : voici une 
 - **Application 4.2.** Avec trois actions, k = 3 convient : silhouette 0,264 (contre 0,276 pour k = 4), plus petit segment de 1 189 clients, accord de 0,82 avec k = 4. On perd l'isolement d'un petit groupe (392 clients) dont l'étiquette, on l'a vu, est fragile. k = 5 est moins bon (0,213) et s'accorde peu avec k = 4 (0,50).
 - **Application 4.3.** Les règles séparent **mieux** que les k-moyennes : 85,4 % de recommandes chez les réguliers contre 36,2 % chez les endormis (49 points), contre 83,3 % et 43,5 % pour les k-moyennes (40 points). Les règles utilisent directement la fréquence et la récence, qui commandent le réachat ; les k-moyennes ajoutent le canal et les promotions, qui ne prédisent presque rien. Une méthode plus sophistiquée ne prédit pas mieux : elle sert à **découvrir** des profils.
 - **Application 4.4.** Les cohortes mensuelles vont de 5 à 33 % à l'âge 1 (écart-type 7,2 points), les trimestrielles de 30 à 41 % (3,6). Le hasard seul donnerait 4,9 points pour une proportion de 16 % sur 57 clients et 3,7 points pour 36 % sur 170 : les cohortes trimestrielles varient comme le hasard le prévoit, les mensuelles davantage, parce que leur âge 1 tombe dans des mois civils très différents (décembre contre l'été).
-- **Application 4.5.** La moyenne (252 \$ pour les inscrits de 2023, 240 \$ pour ceux de 2024) est deux fois la médiane (130 \$ et 126 \$) : 31 % des clients inscrits ne rapportent **rien** en douze mois, et les 10 % meilleurs rapportent 40 % du total. Fixer un budget d'acquisition sur 250 \$ surestimerait ce que rapporte la moitié des clients.
+- **Application 4.5.** La moyenne (252 \$ pour les inscrits de 2023, 240 \$ pour ceux de 2024) est deux fois la médiane (130 \$ et 126 \$) : 31 % des clients inscrits ne rapportent **rien** en douze mois, et les 10 % meilleurs rapportent 40 % du total. Un client « typique » rapporte donc bien moins que la moyenne (64 % des clients rapportent moins de 250 \$). Pour un budget d'acquisition total, la moyenne reste la bonne base, mais en **marge**, pas en chiffre d'affaires : environ 32 % de 250 \$, soit 80 \$ la première année, et en sachant que ce montant dépend de quelques gros clients.
 - **Application 4.6.** Les quintiles sur valeurs brutes donnent des groupes de 1 410, 881, 596, 1 035 et 884 clients ; sur les rangs, des groupes égaux (961 ou 962). Parmi les 257 clients à risque (7,3 % du chiffre d'affaires), on appelle d'abord les plus gros (35 commandes, 4 162 \$) mais il manque leur **rythme habituel**, la raison du silence (une livraison ratée ?) et le **consentement** à être contactés.
 - **Application 4.7.** Les réguliers actifs ont la plus grande valeur vie (rétention de 93 %, marge de 157 \$ par client actif, valeur de 1 142 \$) contre 198 à 235 \$ pour les trois autres segments. Elle est **très sensible** à la rétention : avec 0,92 la valeur tombe à 1 059 \$, avec 0,95 elle monte à 1 303 \$. Les rétentions des petits segments reposent sur 345 à 692 clients seulement.
-- **Application 4.8.** Selon l'appareil, les conversions par source varient peu, sauf pour de petites cases (par exemple la publicité sur tablette, 4,3 %, repose sur très peu de sessions). En nombre, la source organique perd le plus de paniers et de paiements (2 611 et 1 455) ; en proportion, ce sont les réseaux. Les deux classements diffèrent.
+- **Application 4.8.** Selon l'appareil, les conversions par source varient peu, sauf pour de petites cases (par exemple la publicité sur tablette, 4,3 %, repose sur 43 commandes ; parmi dix-huit cases, il est normal qu'une ou deux s'écartent). En nombre, la source organique perd le plus de paniers et de paiements (2 611 et 1 455) ; en proportion, ce sont les réseaux. Les deux classements diffèrent.

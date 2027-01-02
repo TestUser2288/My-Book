@@ -67,11 +67,11 @@ C                          5   8  19
 **Étape 2.** Quelle catégorie n'a **aucun** produit en classe A globale ?
 
 ```python
-print(pd.crosstab(cat_de.reindex(global_abc.index), global_abc).to_string())
+print(pd.crosstab(cat_de.reindex(global_abc.index), global_abc.rename("classe")).to_string())
 ```
 <!--sortie-->
 ```text
-col_0        A  B   C
+classe       A  B   C
 categorie            
 Bien-être    4  9   7
 Cuisine     12  4   4
@@ -81,7 +81,7 @@ Maison      14  5   1
 Papeterie    0  6  14
 ```
 
-**Lecture.** La Papeterie n'a **aucun** produit en classe A (14 produits C sur 20) : ses produits sont peu chers (entre 3 et 25 €). Classés à l'intérieur de la catégorie, 48 des 56 produits A globaux restent A, mais 13 produits B globaux deviennent A dans leur catégorie : c'est utile pour juger la place de chaque produit **parmi ses semblables**, par exemple pour la Papeterie.
+**Lecture.** La Papeterie n'a **aucun** produit en classe A (14 produits C sur 20) : ses produits sont peu chers (entre 3 et 22 \$). Classés à l'intérieur de la catégorie, 48 des 56 produits A globaux restent A, mais 13 produits B globaux deviennent A dans leur catégorie : c'est utile pour juger la place de chaque produit **parmi ses semblables**, par exemple pour la Papeterie.
 
 **À vous.** Quand est-il préférable de classer à l'intérieur d'une catégorie ?
 
@@ -142,7 +142,7 @@ print("stock de sécurité (unités) pour les cinq premiers :", ss.loc[irregulie
 stock de sécurité (unités) pour les cinq premiers : {54: 17, 52: 19, 98: 9, 55: 15, 86: 29}
 ```
 
-**Lecture.** Douze produits A ont une demande irrégulière ; le plus irrégulier, la « Guirlande compact », a un coefficient de variation de 0,88. Pour les cinq premiers, le stock de sécurité va de 9 à 29 unités, alors que leur demande mensuelle moyenne va de 10 à 36 unités.
+**Lecture.** Douze produits A ont une demande irrégulière ; le plus irrégulier, la « Guirlande compact », a un coefficient de variation de 0,88. Pour les cinq premiers, le stock de sécurité va de 9 à 29 unités, alors que leur demande mensuelle moyenne va de 10 à 36 unités. C'est une estimation haute : l'écart-type mensuel mélange le hasard et la saison (la guirlande se vend surtout en décembre), alors que la saison peut se prévoir.
 
 **À vous.** Pourquoi le stock de sécurité est-il plus élevé pour un produit irrégulier que pour un produit régulier de même volume ?
 
@@ -188,7 +188,7 @@ Panier moyen       0.29 favorable proche de la médiane
 
 ## Exercices
 
-**Exercice 8.1 ⭐ (section 8.1).** Cinq produits ont pour ventes 50, 30, 10, 6 et 4 €. Calculez les parts, les parts cumulées et les classes ABC (80 % et 95 %).
+**Exercice 8.1 ⭐ (section 8.1).** Cinq produits ont pour ventes 50, 30, 10, 6 et 4 \$. Calculez les parts, les parts cumulées et les classes ABC (80 % et 95 %).
 
 **Exercice 8.2 ⭐⭐ (section 8.1).** Calculez à la main le coefficient de Gini de quatre produits de ventes 1, 1, 2 et 6, avec la formule $G=\dfrac{2\sum_i i\,x_{(i)}}{n\sum_i x_i}-\dfrac{n+1}{n}$ où $x_{(i)}$ sont les valeurs triées par ordre **croissant**. Vérifiez avec `O.gini`.
 
@@ -263,6 +263,8 @@ print("produits A en 2023 :", len(a23), "| encore A en 2025 :", int(global_abc.r
 produits A en 2023 : 55 | encore A en 2025 : 54 ( 98.2 %)
 ```
 
+Presque tous : 54 produits sur 55, soit 98,2 %, la même proportion que dans le livre pour une seule année d'écart (2024–2025). Les classes sont donc aussi stables sur deux ans que sur un an, parce que la popularité des produits est programmée constante.
+
 **Corrigé 8.5.**
 
 ```python
@@ -276,6 +278,8 @@ print("produits A en marge dans la Papeterie :", int(sum(cat_de[p] == "Papeterie
 A en CA : 56 | A en marge : 54 | communs : 50
 produits A en marge dans la Papeterie : 0
 ```
+
+Cinquante produits sont communs aux deux classes A. La Papeterie n'a toujours aucun produit A en marge : son taux de marge est proche de celui des autres catégories (36,9 %), mais ses prix sont trop bas pour que la marge en dollars soit élevée.
 
 **Corrigé 8.6.**
 
@@ -314,14 +318,14 @@ print("écart-type robuste :", round((8.5 - 3.5) / 1.349, 2), "| écart standard
 camp = pd.read_csv(os.path.join(D, "campagnes.csv"))
 dep = camp.loc[camp["source"].isin(["payant", "reseaux"]), "depense"].sum()
 nouveaux = cli[(pd.to_datetime(cli["date_inscription"]).dt.year == 2025) & cli["canal_acquisition"].isin(["Site", "Réseaux"])]
-print("dépenses payant + réseaux :", round(dep), "€ | nouveaux clients Site ou Réseaux :", len(nouveaux), "| coût :", round(dep / len(nouveaux), 1), "€ | médiane du secteur : 18 €")
+print("dépenses payant + réseaux :", round(dep), "$ | nouveaux clients Site ou Réseaux :", len(nouveaux), "| coût :", round(dep / len(nouveaux), 1), "$ | médiane du secteur : 18 $")
 ```
 <!--sortie-->
 ```text
-dépenses payant + réseaux : 64903 € | nouveaux clients Site ou Réseaux : 337 | coût : 192.6 € | médiane du secteur : 18 €
+dépenses payant + réseaux : 64903 $ | nouveaux clients Site ou Réseaux : 337 | coût : 192.6 $ | médiane du secteur : 18 $
 ```
 
-Avec cette définition, le coût est de **193 €**, donc **plus élevé** que les 115 € de l'indicateur large : on retire les courriels (peu coûteux), mais aussi la plupart des nouveaux clients (ceux qui s'inscrivent en Boutique). Aucune de ces deux définitions ne rapproche l'indicateur de 18 € : **l'écart avec le secteur n'est pas qu'une affaire de définition**, et le fichier ne dit pas quels nouveaux clients viennent réellement de la publicité. La bonne conduite : ajuster la définition, mesurer ce qui reste, et en conclure que la donnée manque pour trancher.
+Avec cette définition, le coût est de **193 \$**, donc **plus élevé** que les 115 \$ de l'indicateur large : on retire les courriels (peu coûteux), mais aussi près de la moitié des nouveaux clients (les 297, sur 634, qui viennent de la Boutique). Aucune de ces deux définitions ne rapproche l'indicateur de 18 \$ : **l'écart avec le secteur ne semble pas être qu'une affaire de définition**, et le fichier ne dit pas quels nouveaux clients viennent réellement de la publicité. La bonne conduite : ajuster la définition, mesurer ce qui reste, et en conclure que la donnée manque pour trancher.
 
 **Corrigé 8.9.**
 

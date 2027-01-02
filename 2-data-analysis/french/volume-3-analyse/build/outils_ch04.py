@@ -190,7 +190,7 @@ def fig_cohortes(taux, eff, nom="ch04-cohortes-retention.png", titre="Part des c
     for i in range(M.shape[0]):
         for j in range(M.shape[1]):
             if not np.isnan(M[i, j]):
-                ax.text(j, i, f"{M[i, j]:.0f}", ha="center", va="center", color="white" if M[i, j] > 36 else st.ENCRE, fontsize=8)
+                ax.text(j, i, f"{M[i, j]:.0f}", ha="center", va="center", color="white" if M[i, j] > 30 else st.ENCRE, fontsize=8)
     ax.grid(False)
     ax.set_xlabel("trimestres depuis l'inscription (0 = trimestre d'inscription)"); ax.set_title(titre, fontsize=10)
     fig.colorbar(im, ax=ax, fraction=0.03, label="%")
@@ -250,7 +250,7 @@ def fig_rfm(table, nom="ch04-rfm.png"):
     ax.imshow(table.values, cmap=st.SEQ, aspect="equal")
     for i in range(table.shape[0]):
         for j in range(table.shape[1]):
-            ax.text(j, i, str(table.values[i, j]), ha="center", va="center", color="white" if table.values[i, j] > 0.6 * table.values.max() else st.ENCRE, fontsize=9)
+            ax.text(j, i, str(table.values[i, j]), ha="center", va="center", color="white" if table.values[i, j] > 0.45 * table.values.max() else st.ENCRE, fontsize=9)
     ax.set_xticks(range(table.shape[1])); ax.set_xticklabels(table.columns); ax.set_yticks(range(table.shape[0])); ax.set_yticklabels(table.index)
     ax.invert_yaxis(); ax.grid(False)
     ax.set_xlabel("score de fréquence F (5 = très fréquent)"); ax.set_ylabel("score de récence R (5 = très récent)")
@@ -286,19 +286,19 @@ def activite_par_periode(cli, cmd, debut="2023-01-01"):
 
 
 def fig_cohortes_presentable(taux, eff, nom="ch04-cohortes-presentable.png"):
-    """version à montrer : seulement le rectangle observé pour toutes les cohortes retenues (8 cohortes, 8 trimestres), avec une ligne de moyenne et l'effectif"""
+    """version à montrer : seulement le rectangle observé pour toutes les cohortes retenues (8 cohortes, 5 trimestres), avec une ligne de moyenne et l'effectif"""
     import matplotlib.pyplot as plt
     st = _style()
-    sub = taux.iloc[:8, :8] * 100
+    sub = taux.iloc[:8, :5] * 100
     moy = sub.mean()
     M = np.vstack([sub.values, moy.values])
     fig, ax = plt.subplots(figsize=(7.4, 4.2))
     im = ax.imshow(M, cmap=st.SEQ, vmin=10, vmax=50, aspect="auto")
-    ax.set_xticks(range(8)); ax.set_xticklabels(["T" + str(i) for i in range(8)])
+    ax.set_xticks(range(5)); ax.set_xticklabels(["T" + str(i) for i in range(5)])
     ax.set_yticks(range(9)); ax.set_yticklabels([f"{c}  ({eff[c]})" for c in sub.index] + ["Moyenne"])
     for i in range(9):
-        for j in range(8):
-            ax.text(j, i, f"{M[i, j]:.0f}", ha="center", va="center", color="white" if M[i, j] > 36 else st.ENCRE, fontsize=8.5, fontweight="bold" if i == 8 else "normal")
+        for j in range(5):
+            ax.text(j, i, f"{M[i, j]:.0f}", ha="center", va="center", color="white" if M[i, j] > 30 else st.ENCRE, fontsize=8.5, fontweight="bold" if i == 8 else "normal")
     ax.axhline(7.5, color="white", lw=3)
     ax.grid(False)
     ax.set_xlabel("trimestres depuis l'inscription (T0 : trimestre partiel)")

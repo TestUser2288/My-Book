@@ -82,14 +82,14 @@ Une matrice de cohortes se lit dans trois directions, qui répondent à trois qu
 - **Une colonne** compare **des cohortes au même âge** : les clients recrutés en 2024 se comportent-ils comme ceux de 2023 ?
 - **Une diagonale** compare des cases du **même trimestre civil** : un événement collectif (les fêtes, une panne, une campagne) a-t-il touché tout le monde au même moment ?
 
-Que voit-on ici ? Premièrement, **la première colonne est basse** (27,5 % en moyenne) : le trimestre d'inscription est un trimestre **partiel** (le client s'inscrit en cours de trimestre), donc il a moins de temps pour commander. Ce n'est pas un faible engagement, c'est de la géométrie. Deuxièmement, **dès le trimestre suivant, le taux d'activité s'installe autour de 36 % et ne bouge plus** : 36 % à l'âge 1, 36 % à l'âge 2, 38 % à l'âge 3, 37 % à l'âge 4, 35 % à l'âge 5… Il n'y a **aucune érosion visible** : un client recruté il y a deux ans commande autant qu'un client recruté le trimestre dernier. C'est un résultat inhabituel (dans beaucoup d'activités, la courbe descend), et il mérite d'être vérifié avant d'être annoncé. Troisièmement, **les cases fluctuent** : de 26 à 50 selon les cases (hors première colonne), sans motif apparent. Il faut savoir si ce sont des variations réelles ou du bruit d'échantillonnage, ce que la suite montre.
+Que voit-on ici ? Premièrement, **la première colonne est basse** (27,5 % en moyenne) : le trimestre d'inscription est un trimestre **partiel** (le client s'inscrit en cours de trimestre), donc il a moins de temps pour commander. Ce n'est pas un faible engagement, c'est de la géométrie. Deuxièmement, **dès le trimestre suivant, le taux d'activité s'installe autour de 36 % et ne bouge plus** : 36 % à l'âge 1, 36 % à l'âge 2, 38 % à l'âge 3, 37 % à l'âge 4, 35 % à l'âge 5… Il n'y a **aucune érosion visible** : un client recruté il y a deux ans commande autant qu'un client recruté le trimestre dernier. C'est un résultat inhabituel (dans beaucoup d'activités, la courbe descend), et il mérite d'être vérifié avant d'être annoncé. Troisièmement, **les cases fluctuent** : de 26 à 50 selon les cases (hors première colonne), sans motif évident à première vue. Il faut savoir si ce sont des variations réelles ou du bruit d'échantillonnage, ce que la suite montre.
 
 ### 4.2.5 Âge, période, cohorte : trois effets, une seule matrice
 
 Dans une matrice de cohortes, chaque case est la rencontre de **trois** notions : l'**âge** du client (la colonne), le **trimestre civil** d'observation (la diagonale) et sa **cohorte** (la ligne). On voudrait attribuer une variation à l'une d'elles, mais les trois sont liées (âge = trimestre civil − cohorte) : on ne peut pas les séparer sans hypothèse supplémentaire. On procède donc par **comparaisons ciblées**.
 
 - Pour isoler l'effet d'**âge**, on regarde les colonnes **en moyenne** : le taux moyen d'activité à chaque âge.
-- Pour isoler la **période**, on regarde le taux d'activité par **trimestre civil** (les diagonales), à âge comparable.
+- Pour isoler la **période**, on regarde le taux d'activité par **trimestre civil** (les diagonales), parmi les clients inscrits avant ce trimestre.
 - Pour isoler la **cohorte**, on compare les lignes aux **mêmes âges**.
 
 ```python hide
@@ -112,7 +112,7 @@ Le piège est là : **le dernier point de la courbe de gauche (44 % à l'âge 11
 
 Reste l'effet de **cohorte**. Au même âge 1, les onze cohortes observées donnent des taux de 30 % à 41 % ; avec des cohortes de 150 à 190 clients, cet écart est du même ordre que le bruit (section suivante). Rien n'oblige à y voir une différence de qualité entre cohortes.
 
-> 🧪 **La vérité programmée.** Dans les données de la boutique, chaque client garde une propension constante à commander (il n'y a pas de désengagement programmé) : l'absence d'effet d'âge est donc **exacte**, et la matrice la retrouve. La demande totale d'un mois (saison, tendance, promotions) est répartie entre les clients **inscrits à cette date** : l'effet du quatrième trimestre est donc retrouvé, mais **chaque nouvel inscrit dilue les autres**, ce qui abaisse un peu les taux des périodes tardives (le taux d'activité des trimestres de 2023 est plus élevé que celui des trimestres équivalents de 2025). Nous l'observerons à la section 4.2.8.
+> 🧪 **La vérité programmée.** Dans les données de la boutique, chaque client garde une propension constante à commander (il n'y a pas de désengagement programmé) : l'absence d'effet d'âge est donc **exacte**, et la matrice la retrouve. La demande totale d'un mois (saison, tendance, promotions) est répartie entre les clients **inscrits à cette date** : l'effet du quatrième trimestre est donc retrouvé, mais **chaque nouvel inscrit dilue les autres**, ce qui abaisse un peu les taux des périodes tardives (le taux d'activité des trimestres de 2023 est plus élevé que celui des trimestres équivalents de 2025). L'exercice 4.6 du cahier le montre sur les anciens clients.
 
 ### 4.2.6 Deux pièges : les petits effectifs et l'observation tronquée
 
@@ -126,7 +126,7 @@ assert (int(effm.min()), int(effm.max()), int(effm.median())) == (42, 66, 57) an
 
 La parade est de **regrouper** : des cohortes trimestrielles, ou annuelles ; de **moyenner** des cohortes comparables ; de joindre aux chiffres leur intervalle de confiance (volume I, section 1.3) ; et de ne retenir que les **écarts qui dépassent le bruit**.
 
-**L'observation tronquée.** Une cohorte récente n'a pas eu le temps de vivre toutes les périodes : la cohorte du dernier trimestre de 2025 n'a qu'une case, celle du premier trimestre de 2023 en a douze. Deux conséquences : les colonnes de droite reposent sur **peu de cohortes** (on vient de le voir), et toute statistique « globale » qui mélange des cohortes d'âges différents est trompeuse. Par exemple, la part de clients qui n'ont **jamais** passé de seconde commande est mécaniquement plus grande pour les cohortes récentes (elles n'ont pas eu le temps) : comparer ce taux entre cohortes sans fixer **la même durée d'observation** pour toutes est une erreur classique. Nous le ferons correctement à la section 4.2.8.
+**L'observation tronquée** (les statisticiens parlent de **censure à droite**). Une cohorte récente n'a pas eu le temps de vivre toutes les périodes : la cohorte du dernier trimestre de 2025 n'a qu'une case, celle du premier trimestre de 2023 en a douze. Deux conséquences : les colonnes de droite reposent sur **peu de cohortes** (on vient de le voir), et toute statistique « globale » qui mélange des cohortes d'âges différents est trompeuse. Par exemple, la part de clients qui n'ont **jamais** passé de seconde commande est mécaniquement plus grande pour les cohortes récentes (elles n'ont pas eu le temps) : comparer ce taux entre cohortes sans fixer **la même durée d'observation** pour toutes est une erreur classique. Nous le ferons correctement à la section 4.2.8.
 
 ### 4.2.7 La rétention en revenu et cumulée
 
@@ -147,7 +147,7 @@ CA cumulé par client sur les 4 premiers trimestres, cohortes 2023T1 à 2024T4 (
 
 Un client inscrit rapporte **38 \$** le trimestre de son inscription (trimestre partiel), puis **environ 60 \$** par trimestre : 62 \$ au trimestre suivant, 61 \$, 65 \$, 57 \$, 60 \$. Sur les quatre premiers trimestres, **un client inscrit rapporte en moyenne 219 \$ de chiffre d'affaires**, avec des cohortes qui vont de 185 à 263 \$. Cette **courbe cumulée** (la somme des colonnes) est la matière première de la valeur vie client, section 4.3. Attention à la même précaution que plus haut : on ne cumule que sur des **cohortes observées** à tous les âges concernés, ici les huit cohortes de 2023 et 2024.
 
-Deux mots sur la lecture. Le revenu cumulé par client **ne peut que monter** (on ajoute des revenus positifs), la courbe d'un client qui ne revient pas est plate : c'est son pente qui informe, pas son niveau. Et un revenu par client élevé dans une cohorte peut venir de **quelques gros clients** : la boutique a des clients à 88 commandes. Regardez toujours la médiane à côté de la moyenne.
+Deux mots sur la lecture. Le revenu cumulé par client **ne peut que monter** (on ajoute des revenus positifs), la courbe d'un client qui ne revient pas est plate : c'est sa pente qui informe, pas son niveau. Et un revenu par client élevé dans une cohorte peut venir de **quelques gros clients** : la boutique a des clients à 88 commandes. Regardez toujours la médiane à côté de la moyenne.
 
 ### 4.2.8 « Mes nouveaux clients reviennent-ils ? »
 
@@ -173,11 +173,32 @@ an
 2025   252  56.3
 ```
 
-Voici la réponse, avec ses nuances. Sur les 2 000 clients inscrits depuis 2023, **1 418 ont commandé** (71 %). Parmi les 1 126 dont la première commande est assez ancienne, **46 % passent une seconde commande en moins de 90 jours et 63 % en moins de 180 jours** ; 14 % n'ont jamais passé de seconde commande.
+Voici la réponse, avec ses nuances. Sur les 2 000 clients inscrits depuis 2023, **1 418 ont commandé** (71 %). Parmi les 1 126 dont la première commande est assez ancienne, **46 % passent une seconde commande en moins de 90 jours et 63 % en moins de 180 jours** ; 14 % n'avaient toujours pas passé de seconde commande à la fin de 2025.
 
-Le dernier tableau est le plus instructif : **la part de clients qui reviennent en 180 jours baisse selon l'année de première commande**, de 70 % (2023) à 62 % (2024) puis 56 % (2025). Les trois groupes ont tous eu 180 jours pour revenir : la troncature n'explique pas l'écart. Avec 252 à 499 clients par ligne, la différence entre 70 % et 56 % est bien supérieure au bruit (l'intervalle de 56 % sur 252 clients va d'environ 50 % à 62 %). Les nouveaux clients de 2025 reviennent donc moins vite que ceux de 2023 : un effet de **cohorte** ou de **période**, que la matrice ne permettait pas d'attribuer.
+Le dernier tableau est le plus instructif : **la part de clients qui reviennent en 180 jours baisse selon l'année de première commande**, de 70 % (2023) à 62 % (2024) puis 56 % (2025). Les trois groupes ont tous eu 180 jours pour revenir : la troncature n'explique pas l'écart. Avec 252 à 499 clients par ligne, la différence entre 70 % et 56 % est bien supérieure au bruit (l'intervalle de 56 % sur 252 clients va d'environ 50 % à 62 %). Il est tentant de conclure : « les nouveaux clients de 2025 sont moins fidèles ».
 
-La vérité programmée le dit : la demande totale étant fixée, **chaque inscrit supplémentaire dilue** l'activité des autres ; la clientèle passe de 4 000 à 6 000 inscrits en trois ans, et le taux de retour des nouveaux baisse avec elle. Dans une vraie boutique, ce serait un signal à instruire (qualité du recrutement, saturation du marché, changement de mix de canaux), pas à expliquer par une règle simple. Retenez la méthode : une comparaison **à durée d'observation égale** a révélé une baisse que la matrice, qui mélange âge et période, ne laissait pas voir.
+Mais les trois lignes ne sont **pas composées de la même façon**. Nos nouveaux clients s'inscrivent à partir de 2023 : ceux qui commandent pour la première fois en 2023 se sont donc tous inscrits la même année, alors que, parmi ceux de 2025, 54 % s'étaient inscrits en 2023 ou en 2024 et ont attendu, souvent longtemps, avant d'acheter. Ce sont des acheteurs lents, qui reviennent aussi plus lentement. Ne gardons que les clients dont la première commande tombe **l'année de leur inscription** :
+
+```python hide-code
+ins = cli.set_index("id_client")["date_inscription"].reindex(obs.index).dt.year
+o = obs.assign(an=obs["prem"].dt.year, r=obs["delai"] <= 180, meme=ins == obs["prem"].dt.year)
+m = o[o["meme"]].groupby("an")["r"].agg(["size", "mean"])
+print("première commande l'année de l'inscription, retour sous 180 jours :")
+print(m.assign(mean=(m["mean"] * 100).round(1)))
+assert m["size"].tolist() == [375, 355, 117] and (m["mean"] * 100).round(1).tolist() == [70.4, 69.3, 68.4]
+assert round((1 - o.loc[o["an"] == 2025, "meme"].mean()) * 100) == 54
+```
+<!--sortie-->
+```text
+première commande l'année de l'inscription, retour sous 180 jours :
+      size  mean
+an              
+2023   375  70.4
+2024   355  69.3
+2025   117  68.4
+```
+
+La baisse **disparaît** : 70 %, 69 %, 68 %, un écart que le bruit explique sans peine. Elle venait de la composition des groupes (un **effet de mix**, comme au paradoxe de Simpson), pas des clients. C'est conforme à la vérité programmée, où la propension d'un client à commander ne dépend pas de sa date d'inscription. On peut donc répondre à la gérante : oui, ils reviennent, et pas moins qu'avant ; environ sept nouveaux clients sur dix qui achètent l'année de leur inscription repassent commande dans les 180 jours. Retenez la méthode : une comparaison **à durée d'observation égale** est nécessaire, mais ne suffit pas ; il faut encore des groupes **constitués de la même façon**.
 
 ```python hide
 assert (len(deux), len(obs)) == (1418, 1126)
@@ -186,6 +207,6 @@ lo, hi = O.ic_proportion(0.563 * 252, 252)
 assert (round(lo * 100), round(hi * 100)) == (50, 62)
 ```
 
-> ✅ **À retenir.** Une cohorte regroupe des clients entrés **au même moment** ; on ne cohorte honnêtement que ceux dont **on connaît l'entrée**. Lisez la matrice dans les trois sens (ligne, colonne, diagonale) et **séparez âge, période et cohorte** par des comparaisons ciblées. Méfiez-vous des cohortes **petites** (mensuelles) et des colonnes de droite (peu de cohortes, observation tronquée) ; comparez toujours à **durée d'observation égale**. La rétention se mesure en part de la **taille initiale**, en nombre de clients ou en revenu.
+> ✅ **À retenir.** Une cohorte regroupe des clients entrés **au même moment** ; on ne cohorte honnêtement que ceux dont **on connaît l'entrée**. Lisez la matrice dans les trois sens (ligne, colonne, diagonale) et **séparez âge, période et cohorte** par des comparaisons ciblées. Méfiez-vous des cohortes **petites** (mensuelles) et des colonnes de droite (peu de cohortes, observation tronquée) ; comparez toujours à **durée d'observation égale**, entre des groupes constitués de la même façon. La rétention se mesure en part de la **taille initiale**, en nombre de clients ou en revenu.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 4 : applications 4.4 et 4.5, exercices 4.5 à 4.8.

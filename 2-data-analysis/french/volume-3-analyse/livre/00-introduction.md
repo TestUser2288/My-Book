@@ -25,7 +25,7 @@ Presque toutes les questions d'entreprise relèvent de l'un de ces cinq types. L
 | **Prévoir** | « Combien vendrons-nous en décembre ? » | prolonger une tendance, avec une marge d'erreur | chapitre 5 ; ➕ 13 |
 | **Décider** | « Faut-il refaire la promotion ? » | chiffrer les options et leurs risques | chapitre 6 ; ➕ 9, ➕ 13 |
 
-Deux remarques. D'abord, **ces types s'enchaînent** : on décrit pour savoir quoi comparer, on compare avant d'expliquer, on explique avant de prévoir, et l'on prévoit pour décider. Ensuite, **le type de question fixe le niveau de preuve exigé** : pour décrire, un calcul exact suffit ; pour comparer, il faut mesurer l'incertitude ; pour expliquer, il faut se méfier des causes cachées ; pour décider, il faut chiffrer ce que l'on risque de se tromper.
+Deux remarques. D'abord, **ces types s'enchaînent** : on décrit pour savoir quoi comparer, on compare avant d'expliquer, on explique avant de prévoir, et l'on prévoit pour décider. Ensuite, **le type de question fixe le niveau de preuve exigé** : pour décrire, un calcul exact suffit ; pour comparer, il faut mesurer l'incertitude ; pour expliquer, il faut se méfier des causes cachées ; pour décider, il faut chiffrer ce que l'on risque si l'on se trompe.
 
 ## Le cycle d'une analyse
 
@@ -70,7 +70,7 @@ part des jours de promotion : janvier 0.68 | juillet 0.45 | mars 0.0
 commandes moyennes par jour : janvier 28.3 | décembre 55.9
 ```
 
-Les chiffres confirment les deux premiers points : une commande avec le code de promotion vaut en moyenne **83,35 €** contre **101,91 €** (−18,2 %), et la saison est très inégale (28,3 commandes par jour en moyenne en janvier, 55,9 en décembre) alors que **68 % des jours de janvier** sont des jours de promotion, contre aucun en mars.
+Les chiffres confirment les deux premiers points : une commande avec le code de promotion vaut en moyenne **83,35 \$** contre **101,91 \$** (−18,2 %), et la saison est très inégale (28,3 commandes par jour en moyenne en janvier, 55,9 en décembre) alors que **68 % des jours de janvier** sont des jours de promotion, contre aucun en mars.
 
 Pour **isoler** l'effet de la promotion, on compare des jours **comparables** : même mois, même jour de la semaine, même tendance. C'est ce que fait une régression (chapitre 3) ; ici, un modèle sur le logarithme du nombre de commandes, avec le mois, le jour de la semaine, la tendance et la pluie comme variables de contrôle.
 
@@ -87,7 +87,7 @@ nb_commandes      effet de la promotion : +19.4%  [+14.7% ; +24.2%]
 chiffre_affaires  effet de la promotion : +8.7%  [+3.2% ; +14.6%]
 ```
 
-Une fois la saison neutralisée, **la promotion augmente les commandes d'environ 19 %** (avec une marge d'erreur de 15 % à 24 %) et le chiffre d'affaires d'environ 9 %. Le volume monte, mais le prix baisse : les deux effets se **compensent presque** dans le chiffre d'affaires brut, ce qui explique l'impression de la gérante.
+Une fois la saison neutralisée, **la promotion augmente les commandes d'environ 19 %** (intervalle de confiance à 95 % : de 15 % à 24 % ; le chapitre 3 l'élargit un peu, en tenant compte des liens entre jours successifs) et le chiffre d'affaires d'environ 9 %. Le volume monte, mais le prix baisse : la remise **efface plus de la moitié** du gain, et la saison creuse cache le reste, ce qui explique l'impression de la gérante.
 
 
 ![Écart des jours de promotion par rapport aux autres jours : comparaison brute (gris) et comparaison à mois, jour de la semaine, tendance et pluie égaux (bleu). La seconde fait apparaître un effet de +19 % sur les commandes.](figures/ch00-promotion.png)
@@ -96,10 +96,11 @@ La **vérité programmée** dans ces données (docstring de `donnees_a1.py`) est
 
 ## Corrélation, causalité, expérience
 
-Cet exemple pose le problème central de l'analyse. Deux grandeurs qui varient ensemble (la promotion et les ventes) peuvent le faire pour trois raisons, et seule la première est une cause.
+Cet exemple pose le problème central de l'analyse. Deux grandeurs qui varient ensemble (la promotion et les ventes) peuvent le faire pour plusieurs raisons, et seule la première veut dire qu'agir sur A change B.
 
 - **A cause B** : la promotion fait venir des clients.
-- **B cause A**, ou **un troisième facteur cause les deux** : la saison fait baisser les ventes **et** décide du moment des promotions. C'est la **confusion**, la plus fréquente.
+- **B cause A** : on lance une promotion parce que les ventes baissent.
+- **Un troisième facteur cause les deux** : la saison fait baisser les ventes **et** décide du moment des promotions. C'est la **confusion**, la plus fréquente.
 - **Le hasard** : sur peu de données, des variations ressemblent à un lien.
 
 Pour **établir** une cause, il y a deux voies. La première est l'**expérience** : on fixe nous-mêmes, **au hasard**, qui reçoit le traitement (une promotion, un nouvel objet d'e-mail, une nouvelle page de paiement) et l'on compare ; le hasard rend les groupes comparables sur tout le reste. C'est le principe du **test A/B** (chapitre 2). La seconde est l'**observation corrigée** : on n'a pas choisi, mais on neutralise par le calcul les facteurs qui brouillent (régression, chapitre 3). Elle donne des estimations utiles, jamais aussi solides que l'expérience : il reste toujours un facteur que l'on n'a pas mesuré.
@@ -117,7 +118,7 @@ Ce volume suit une règle de rédaction simple. Pour chaque résultat, l'analyst
 3. **ce que cela permet de conclure** ;
 4. **ce que cela ne permet pas de conclure** (la cause possible non étudiée, le petit effectif, la période courte).
 
-La quatrième ligne est la plus difficile à écrire et la plus précieuse pour celle qui décide. Une analyse qui dit « je ne peux pas trancher avec ces données, voici ce qu'il faudrait » est **meilleure** qu'une analyse qui tranche sans en avoir le droit. Nous en verrons des exemples chiffrés : un test A/B dont l'effet réel existe mais n'est pas détectable (chapitre 2), une corrélation qui disparaît quand on tient compte de la saison (chapitre 2), un écart salarial inexpliqué à manier avec précaution (chapitre 12).
+La quatrième ligne est la plus difficile à écrire et la plus précieuse pour celle qui décide. Une analyse qui dit « je ne peux pas trancher avec ces données, voici ce qu'il faudrait » est **meilleure** qu'une analyse qui tranche sans en avoir le droit. Nous en verrons des exemples chiffrés : un test A/B dont l'effet réel existe mais n'est pas détectable (chapitre 2), une corrélation qui s'efface presque quand on tient compte de la saison (chapitre 2), un écart salarial inexpliqué à manier avec précaution (chapitre 12).
 
 ## Comment lire ce volume
 
@@ -129,7 +130,7 @@ Le volume compte **six chapitres essentiels** et **sept chapitres complémentair
 
 Une dernière précision d'honnêteté. **Toutes les données sont simulées**, y compris les résultats « réels » du livre : ils illustrent une méthode et ne disent rien du commerce réel. Les effectifs de certains jeux (les ressources humaines, par exemple) sont petits, et les chapitres le disent quand cela change les conclusions. Aucun résultat de ce volume n'est un conseil financier, juridique ou de gestion du personnel.
 
-> ✅ **À retenir.** Une analyse relie une **question** à une **méthode**, calcule un **résultat avec son incertitude**, et dit ce qu'il **permet** et **ne permet pas** de conclure. Un chiffre brut décrit ; pour expliquer, il faut comparer ce qui est comparable ; pour décider, il faut chiffrer le risque de se tromper.
+> ✅ **À retenir.** Une analyse relie une **question** à une **méthode**, calcule un **résultat avec son incertitude**, et dit ce qu'il **permet** et **ne permet pas** de conclure. Un chiffre brut décrit ; pour expliquer, il faut comparer ce qui est comparable ; pour décider, il faut chiffrer ce que coûterait une erreur.
 
 
 # Carte du volume, données et environnement
@@ -162,26 +163,28 @@ Chaque chapitre répond à une question de la gérante. Les chapitres 1 à 6 for
 Tout est **simulé**, avec des graines fixes, par le script `build/donnees_a3.py` : vos résultats seront identiques à ceux du livre. Le script part de la base de la boutique des volumes I et II (clients, commandes, lignes, retours, jours d'exploitation), reprise **sans modification**, et y ajoute des jeux propres à l'analyse : tests A/B, sessions web, budget, comptes, logistique, ressources humaines. Ces jeux sont **déjà propres** : le nettoyage est le sujet du volume II, ici on analyse. Aucune donnée ne vient d'une entreprise réelle.
 
 
+Voici le catalogue. La colonne « Chapitres » indique les chapitres du livre dont les calculs lisent le fichier.
+
 | Fichier | Contenu | Lignes | Chapitres | Vérité connue ? |
-|---|---|---|---|---|
-| `clients.csv` | clients (inscription, naissance, ville, canal d'acquisition, carte de fidélité) | 6 000 | 1, 4 | oui (volume I) |
-| `produits.csv` | catalogue (catégorie, prix, coût d'achat, fournisseur) | 120 | 1, 7, 8, 11 | oui |
-| `commandes.csv` | une ligne par commande (date, client, canal, livraison, code promo) | 36 395 | 1, 3, 4, 8 | oui |
-| `lignes_commande.csv` | une ligne par article de commande | 83 905 | 1, 4, 7, 8 | oui |
-| `retours.csv` | lignes retournées | 5 002 | 1, 3 | oui |
-| `jours_exploitation.csv` | une ligne par jour : commandes, chiffre d'affaires, météo, promotion, publicité | 1 096 | 1, 3, 5 | oui (effets programmés) |
-| `jours_incidents.csv` | la même série avec des **incidents injectés** | 1 097 | 1, 5 | oui (`verite_incidents.csv`) |
+|---------------------------------|------------------------------|---------|-------------|---------------|
+| `clients.csv` | clients (inscription, naissance, ville, canal d'acquisition, carte de fidélité) | 6 000 | 1, 2, 4, 6, 8, 10 | oui (volume I) |
+| `produits.csv` | catalogue (catégorie, prix, coût d'achat, fournisseur) | 120 | 1 à 4, 6 à 11, 13 | oui |
+| `commandes.csv` | une ligne par commande (date, client, canal, livraison, code promo) | 36 395 | 1 à 10, 13 | oui |
+| `lignes_commande.csv` | une ligne par article de commande | 83 905 | 1 à 11, 13 | oui |
+| `retours.csv` | lignes retournées | 5 002 | 1 à 4, 6, 8, 11, 13 | oui |
+| `jours_exploitation.csv` | une ligne par jour : commandes, chiffre d'affaires, météo, promotion, publicité | 1 096 | 1, 2, 3, 5, 6, 7, 13 | oui (effets programmés) |
+| `jours_incidents.csv` | la même série avec des **incidents injectés** | 1 097 | 1, 5 | oui (voir « Les fichiers de vérité ») |
 | `ab_email.csv` | test d'objet d'e-mail (A contre B) | 12 000 | 2 | oui (effet réel connu) |
 | `ab_site.csv` | test d'une nouvelle page de paiement | 38 622 | 2 | oui (effet réel connu) |
-| `sessions_web.csv` | sessions du site en 2025 : source, appareil, entonnoir | 127 022 | 4, 6, 10 | partiellement |
-| `campagnes.csv` | dépenses publicitaires mensuelles par source | 36 | 10 | oui |
-| `budget_reel_2025.csv` | budget et réalisé par mois, catégorie et canal | 216 | 7 | oui |
-| `benchmark_secteur.csv` | médiane et quartiles **fictifs** d'un secteur | 12 | 6, 8 | par construction |
-| `compte_resultat_mensuel.csv` | compte de résultat mensuel (36 mois) | 36 | 9, 13 | oui |
-| `bilan_annuel.csv` | bilan 2023–2025 | 3 | 9 | oui |
-| `livraisons.csv` | livraisons des commandes Site et Réseaux | 19 420 | 11 | oui (transporteurs) |
+| `sessions_web.csv` | sessions du site en 2025 : source, appareil, entonnoir | 127 022 | 2, 4, 6, 8, 10, 13 | partiellement |
+| `campagnes.csv` | dépenses publicitaires mensuelles par source | 36 | 6, 9, 10, 13 | oui |
+| `budget_reel_2025.csv` | budget et réalisé par mois, catégorie et canal | 216 | 6, 7 | oui |
+| `benchmark_secteur.csv` | médiane et quartiles **fictifs** d'un secteur | 12 | 6, 8, 9 | par construction |
+| `compte_resultat_mensuel.csv` | compte de résultat mensuel (36 mois) | 36 | 6, 8, 9, 13 | oui |
+| `bilan_annuel.csv` | bilan 2023–2025 | 3 | 6, 8, 9 | oui |
+| `livraisons.csv` | livraisons des commandes Site et Réseaux | 19 420 | 1, 6, 8, 11, 13 | oui (transporteurs) |
 | `reappro_fournisseur.csv` | commandes d'achat et délais | 1 500 | 11 | oui (fournisseur E) |
-| `stock_quotidien.csv` | niveau de stock de 20 produits en 2025 | 7 300 | 11 | oui |
+| `stock_quotidien.csv` | niveau de stock de 20 produits en 2025 | 7 300 | 6, 7, 8, 11 | oui |
 | `employes.csv`, `employes_annees.csv`, `departs.csv` | collaborateurs, collaborateur-année, départs | 64 ; 245 ; 20 | 12 | oui (facteurs de départ) |
 
 
@@ -200,7 +203,7 @@ C'est la base des volumes précédents. Rappelons ses colonnes.
 
 > ⚠️ **Un piège hérité du volume I.** Le catalogue compte 120 produits mais seulement **60 noms distincts** : chaque nom est porté par deux produits à des prix différents. Dans ce volume, **on identifie toujours un produit par `id_produit`**, jamais par son nom.
 
-La vérité programmée de cette base (docstring de `donnees_a1.py`) est utile dès le chapitre 1 : les **commandes** augmentent de 18 % les jours de promotion, de 1,5 % pour 1 000 € de dépense publicitaire hebdomadaire, baissent de 8 % les jours de pluie dans le canal Boutique et montent de 5 % dans le canal Site ; la tendance est de +6 % par an, la saison creuse janvier-février et l'été et culmine en novembre-décembre, le samedi pèse +40 % et le dimanche −35 %. Vous pourrez ainsi mesurer ce que vos analyses retrouvent.
+La vérité programmée de cette base (docstring de `donnees_a1.py`) est utile dès le chapitre 1 : les **commandes** augmentent de 18 % les jours de promotion, de 1,5 % pour 1 000 \$ de dépense publicitaire hebdomadaire, baissent de 8 % les jours de pluie dans le canal Boutique et montent de 5 % dans le canal Site ; la tendance est de +6 % par an, la saison creuse janvier-février et l'été et culmine en novembre-décembre, le samedi pèse +40 % et le dimanche −35 %. Vous pourrez ainsi mesurer ce que vos analyses retrouvent.
 
 ```text
 période des commandes : 2023-01-01 à 2025-12-31 | canaux : {'Boutique': 16975, 'Site': 15463, 'Réseaux': 3957}
@@ -210,10 +213,12 @@ produits : 120 | noms distincts : 60
 
 ### Les jeux propres à l'analyse
 
+Chaque jeu ajouté a ses colonnes et sa loi programmée, résumées ici.
+
 | Jeu | Colonnes principales | Ce qu'on y a programmé |
-|---|---|---|
-| `jours_incidents` | comme `jours_exploitation` | une panne du site (3 jours), une grosse commande d'un professionnel (+4 200 €), une erreur de saisie (×10), une fermeture (2 jours), une journée en double ; `verite_incidents.csv` les liste |
-| `ab_email` | `id_contact`, `groupe` (A/B), `heure_envoi`, `est_client`, `ouvert`, `clique`, `achat_7j`, `montant_7j` | B ouvre plus souvent ; l'effet réel sur l'achat est de +0,4 point, **trop petit pour être détecté** avec cette taille |
+|------------------------|------------------------------------|------------------------------|
+| `jours_incidents` | comme `jours_exploitation` | une panne du site (3 jours), une grosse commande d'un professionnel (+4 200 \$), une erreur de saisie (×10), une fermeture (2 jours), une journée en double ; `verite_incidents.csv` les liste |
+| `ab_email` | `id_contact`, `groupe` (A/B), `heure_envoi`, `est_client`, `ouvert`, `clique`, `achat_7j`, `montant_7j` | B ouvre plus souvent ; l'effet réel sur l'achat est de +0,4 point, **trop petit pour être détecté de façon fiable** avec cette taille |
 | `ab_site` | `id_session`, `date`, `groupe`, `appareil`, `nouveau_visiteur`, `commande`, `montant` | l'effet existe **sur mobile seulement** ; les groupes ne sont pas équilibrés (**SRM**) |
 | `sessions_web` | `id_session`, `date`, `source`, `appareil`, `nouveau_visiteur`, `pages_vues`, `duree_s`, `ajout_panier`, `debut_paiement`, `commande`, `id_commande` | conversion par source : e-mail ≈ 9 %, direct ≈ 7 %, organique ≈ 4 %, référent ≈ 3,5 %, payant ≈ 3 %, réseaux ≈ 2 % |
 | `campagnes` | `mois`, `source`, `depense`, `impressions`, `clics` | trois sources payantes (payant, e-mail, réseaux), plus fortes en novembre-décembre |
@@ -224,7 +229,7 @@ produits : 120 | noms distincts : 60
 | `livraisons` | `id_commande`, `transporteur`, `date_expedition`, `date_livraison`, `delai_promis_j`, `colis_abime`, `retard` | le transporteur C est plus lent et abîme plus de colis ; décembre est un mois de retards |
 | `reappro_fournisseur` | `fournisseur`, `id_produit`, `delai_promis_j`, `delai_reel_j`, `quantite_commandee`, `quantite_recue` | le fournisseur E est peu fiable |
 | `stock_quotidien` | `id_produit`, `date`, `stock_fin_jour`, `demande`, `rupture`, `point_de_commande` | une politique de réapprovisionnement à point de commande, avec des aléas de délai |
-| `employes_annees` | `id_employe`, `annee`, `poste`, `site`, `genre`, `anciennete`, `salaire_brut_mensuel`, `heures_sup_mensuelles`, `jours_absence`, `evaluation`, `promotion`, `depart_dans_l_annee` | le départ croît avec les heures supplémentaires et un salaire sous la médiane du poste, et baisse après une promotion ; un écart salarial de 3 % entre femmes et hommes |
+| `employes_annees` | `id_employe`, `annee`, `poste`, `site`, `genre`, `anciennete`, `salaire_brut_mensuel`, `heures_sup_mensuelles`, `jours_absence`, `evaluation`, `promotion`, `depart_dans_l_annee` | le départ croît avec les heures supplémentaires et un salaire sous la médiane du poste, et baisse après une promotion ; un écart salarial de 3 % entre femmes et hommes, que le poste n'explique pas |
 
 ```text
 ab_email : {'A': 6000, 'B': 6000} | taux d'achat A et B : {'A': 0.0292, 'B': 0.0338}
@@ -242,7 +247,7 @@ Les chiffres montrent déjà ce que les chapitres exploreront : une liste de dif
 
 ## Les fichiers de vérité
 
-Deux fichiers jouent le rôle de **corrigé** : `verite_incidents.csv` (les 8 incidents injectés dans `jours_incidents.csv`, avec leur date, leur type et leur description) et, pour les autres jeux, la **docstring de `build/donnees_a3.py`**, qui consigne la loi programmée de chaque jeu. On les consulte **après** avoir mené son analyse, pour mesurer ce que l'on a retrouvé et ce qu'on a raté : jamais pour décider ce que l'analyse doit contenir.
+Deux sources jouent le rôle de **corrigé** : `verite_incidents.csv` (les cinq incidents injectés dans `jours_incidents.csv`, soit 8 lignes, une par jour touché, avec la date, le type et la description) et, pour les autres jeux, la **docstring de `build/donnees_a3.py`**, qui consigne la loi programmée de chaque jeu. On les consulte **après** avoir mené son analyse, pour mesurer ce que l'on a retrouvé et ce qu'on a raté : jamais pour décider ce que l'analyse doit contenir.
 
 ```text
       date               type
@@ -268,17 +273,17 @@ Si vous modifiez les données, relancez aussi le calcul du chapitre : plusieurs 
 
 ## L'environnement
 
-Le volume utilise les outils des deux volumes précédents ; voici ce qui sert à quoi.
+Le volume utilise les outils des deux volumes précédents ; voici ce qui sert à quoi. Les calculs y sont faits en Python, pour garder l'attention sur les méthodes ; la plupart peuvent se refaire en SQL, en R ou dans un tableur avec les gestes du volume I.
 
 | Besoin | Outil | Chapitres |
 |---|---|---|
-| Manipuler les données | **pandas**, `polars` (mentionné), SQL (SQLite, DuckDB) | tous |
-| Tests statistiques | **scipy.stats**, **statsmodels** | 2 |
-| Régressions et séries temporelles | **statsmodels** (OLS, logit, décomposition, lissage exponentiel) | 3, 5, 9 |
-| Segmentation et classification | **scikit-learn** (k-moyennes) | 4, 12 |
+| Manipuler les données | **pandas** | tous |
+| Tests et lois de probabilité | **scipy.stats**, **statsmodels** | 1, 2, 3, 6, 11, 12, 13 |
+| Régressions et séries temporelles | **statsmodels** (OLS, logit, décomposition, lissage exponentiel) | 1, 3, 5, 9 à 13 |
+| Segmentation et classification | **scikit-learn** (k-moyennes, évaluation de modèles) | 3, 4, 12 |
 | Graphiques | **matplotlib** (style du livre) | tous |
-| Calculs équivalents en R | **tidyverse** (blocs `r`, quand utile) | 1, 3 |
-| Tableur | Excel (non installé ici), **LibreOffice Calc** pour vérifier des formules | 6, 9, 13 |
+| Recoupement en SQL | DuckDB, SQLite | cahier : mode d'emploi et chapitre 6 |
+| Recoupement en R | **tidyverse** | cahier : mode d'emploi |
 | Outils d'analyse web et de BI | Google Analytics et outils de tableau de bord : **non exécutés** | 10 |
 
 Le volume ne dépend d'**aucune** nouvelle bibliothèque par rapport aux volumes précédents. Versions utilisées pour ce livre :
@@ -292,11 +297,11 @@ print({p: version(p) for p in ["pandas", "numpy", "scipy", "statsmodels", "sciki
 {'pandas': '3.0.6', 'numpy': '2.5.3', 'scipy': '1.18.1', 'statsmodels': '0.15.0', 'scikit-learn': '1.9.1', 'matplotlib': '3.11.2'}
 ```
 
-> 🧭 **Excel, LibreOffice et les captures d'écran.** Excel n'est pas installé sur la machine qui produit ce livre. Quand une section montre une formule de tableur, son résultat a été **recalculé avec LibreOffice Calc** et recoupé par pandas ; les « copies d'écran » de tableur sont des **maquettes dessinées**, légendées comme telles. Les vraies captures d'écran ne portent que sur des outils libres exécutés ici ; les outils commerciaux (tableurs en ligne, Google Analytics) sont décrits, jamais reproduits.
+> 🧭 **Tableurs et outils commerciaux.** Excel n'est pas installé sur la machine qui produit ce livre, et ce volume ne montre ni formule de tableur ni capture d'écran : toutes les figures sont tracées par le code du livre. Les outils commerciaux (Google Analytics, par exemple) sont décrits, jamais exécutés ni reproduits.
 
 ## Conventions
 
-- **Monnaie et noms** : les montants sont en euros, les villes s'appellent « Ville A » à « Ville T », les noms de personnes n'existent pas ; la TVA est fictive (20 %).
+- **Monnaie et noms** : les montants sont en dollars, les villes s'appellent « Ville A » à « Ville T », les noms de personnes n'existent pas ; la TVA est fictive (20 %).
 - **Dates** : on analyse l'année 2025 (et 2023–2024 pour les tendances), la photographie étant prise au 31 décembre 2025.
 - **Graines** : toute simulation fixe sa graine, pour que les résultats se reproduisent.
 - **Ordre de lecture d'un résultat** : estimation, incertitude, ce que cela permet de conclure, ce que cela ne permet pas de conclure (voir l'introduction).

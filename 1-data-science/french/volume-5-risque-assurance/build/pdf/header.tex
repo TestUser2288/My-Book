@@ -51,9 +51,9 @@
 \titlespacing*{\subsubsection}{0pt}{13pt plus 3pt minus 2pt}{4pt plus 1pt}
 \titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{gray!70!black}}{}{0pt}{#1.}
 \titlespacing*{\paragraph}{0pt}{8pt}{6pt}
-\preto\section{\needspace{9\baselineskip}}
-\preto\subsection{\needspace{7\baselineskip}}
-\preto\subsubsection{\needspace{5\baselineskip}}
+\preto\section{\Needspace{9\baselineskip}}
+\preto\subsection{\Needspace{7\baselineskip}}
+\preto\subsubsection{\Needspace{5\baselineskip}}
 
 % ---- En-têtes courants : titre de chapitre/section en petit, numéro de page séparé -------------
 \usepackage{fancyhdr}
@@ -81,4 +81,9 @@
   {\small\color{gray} \VolPied\par}
   \vspace{1cm}
 \end{titlepage}}
+\makeatother
+
+% longtable oublie la place prise par une figure en haut de page : sans cette ligne, la figure suivante peut sortir de la page
+\makeatletter
+\AfterEndEnvironment{longtable}{\global\@colroom\vsize}
 \makeatother

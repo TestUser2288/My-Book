@@ -35,11 +35,11 @@ print(len(cr), "mois de comptes |", len(bil), "bilans |", len(cmd), "commandes |
 ```python
 ventes = O.ventes_mensuelles(cmd, lig)
 ecart = cr.set_index("mois")["ca_ht"] - ventes
-print("écart absolu maximal :", round(ecart.abs().max(), 2), "€ | écart moyen :", round(ecart.mean(), 3), "€")
+print("écart absolu maximal :", round(ecart.abs().max(), 2), "$ | écart moyen :", round(ecart.mean(), 3), "$")
 ```
 <!--sortie-->
 ```text
-écart absolu maximal : 0.49 € | écart moyen : 0.007 €
+écart absolu maximal : 0.49 $ | écart moyen : 0.007 $
 ```
 
 **Étape 2 — Mesurer l'effet d'une mauvaise TVA.** Si l'on divisait par 1,196 au lieu de 1,2, quel écart relatif obtiendrait-on ?
@@ -66,7 +66,7 @@ print((actif - passif).to_dict())
 {2023: 0, 2024: 1, 2025: 0}
 ```
 
-**À vous.** (1) Quel est le mois où l'écart absolu est maximal, et pourquoi n'est-il pas nul ? (2) Faites-vous confiance à un compte de résultat dont le chiffre d'affaires s'écarte de 0,35 % de la base ? Que feriez-vous ? (3) Un écart d'actif moins passif de 1 € est-il une erreur ?
+**À vous.** (1) Quel est le mois où l'écart absolu est maximal, et pourquoi n'est-il pas nul ? (2) Faites-vous confiance à un compte de résultat dont le chiffre d'affaires s'écarte de 0,35 % de la base ? Que feriez-vous ? (3) Un écart d'actif moins passif de 1 \$ est-il une erreur ?
 
 ### Application 9.2 — Calculer les ratios à partir des comptes (section 9.2 du livre)
 
@@ -124,7 +124,7 @@ produit              0.073  0.071  0.138
 ROE                  0.073  0.071  0.138
 ```
 
-**À vous.** (1) Entre 2024 et 2025, lequel des trois facteurs explique la hausse de la rentabilité des capitaux propres ? (2) Calculez la liquidité générale en supposant que 30 000 € de l'emprunt sont exigibles à moins d'un an au lieu de 15 000 € : conclut-on autrement ? (3) Pourquoi le délai clients de 10,6 jours est-il identique les trois années, et que dirait-on s'il augmentait ?
+**À vous.** (1) Entre 2024 et 2025, lequel des trois facteurs explique la hausse de la rentabilité des capitaux propres ? (2) Calculez la liquidité générale en supposant que 30 000 \$ de l'emprunt sont exigibles à moins d'un an au lieu de 15 000 \$ : conclut-on autrement ? (3) Pourquoi le délai clients de 10,6 jours est-il identique les trois années, et que dirait-on s'il augmentait ?
 
 ### Application 9.3 — Séparer coûts fixes et coûts variables (section 9.3 du livre)
 
@@ -158,24 +158,24 @@ b_pers = sm.OLS(cr["frais_personnel"], X).fit().params["ca_ht"]
 cv = (x["achats"] - x["variation_stock"]) + x["livraison"] + x["frais_bancaires"] + b_pers * x["ca_ht"]
 cf = x["charges_totales"] - x["livraison"] - x["frais_bancaires"] - b_pers * x["ca_ht"]
 pm = O.point_mort(x["ca_ht"], cv, cf)
-print("taux de MCV :", round(pm["taux_mcv"] * 100, 1), "% | seuil :", round(pm["seuil"]), "€ | marge de sécurité :", round(pm["marge_securite"] * 100, 1), "% | levier :", round(pm["levier"], 1))
+print("taux de MCV :", round(pm["taux_mcv"] * 100, 1), "% | seuil :", round(pm["seuil"]), "$ | marge de sécurité :", round(pm["marge_securite"] * 100, 1), "% | levier :", round(pm["levier"], 1))
 ```
 <!--sortie-->
 ```text
-taux de MCV : 28.5 % | seuil : 963968 € | marge de sécurité : 12.7 % | levier : 7.9
+taux de MCV : 28.5 % | seuil : 963968 $ | marge de sécurité : 12.7 % | levier : 7.9
 ```
 
-**Étape 3 — Traiter le marketing comme variable** (pente de 0,043 € par euro de chiffre d'affaires) et recalculer le seuil.
+**Étape 3 — Traiter le marketing comme variable** (pente de 0,043 \$ par dollar de chiffre d'affaires) et recalculer le seuil.
 
 ```python
 b_mkt = sm.OLS(cr["marketing"], X).fit().params["ca_ht"]
 cv2, cf2 = cv + b_mkt * x["ca_ht"], cf - b_mkt * x["ca_ht"]
 pm2 = O.point_mort(x["ca_ht"], cv2, cf2)
-print("seuil si le marketing est variable :", round(pm2["seuil"]), "€ | marge de sécurité :", round(pm2["marge_securite"] * 100, 1), "%")
+print("seuil si le marketing est variable :", round(pm2["seuil"]), "$ | marge de sécurité :", round(pm2["marge_securite"] * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
-seuil si le marketing est variable : 939403 € | marge de sécurité : 14.9 %
+seuil si le marketing est variable : 939403 $ | marge de sécurité : 14.9 %
 ```
 
 **À vous.** (1) De combien le seuil change-t-il entre les deux traitements du marketing, et lequel est le plus prudent pour un budget ? (2) Calculez le seuil en nombre de commandes avec le panier moyen hors taxes de 2025. (3) Pourquoi la pente des loyers n'est-elle pas exactement nulle ?
@@ -219,11 +219,11 @@ Site            109595            -8242                   -9052               -8
 
 ```python
 somme = g["resultat_cle_ca"].sum()
-print("somme des résultats par canal :", round(somme), "€ | résultat d'exploitation :", round(ann.loc[2025, 'resultat_exploitation']), "€ | variation de stock :", round(ann.loc[2025, 'variation_stock']), "€ | reste :", round(somme + ann.loc[2025, 'variation_stock'] - ann.loc[2025, 'resultat_exploitation']), "€")
+print("somme des résultats par canal :", round(somme), "$ | résultat d'exploitation :", round(ann.loc[2025, 'resultat_exploitation']), "$ | variation de stock :", round(ann.loc[2025, 'variation_stock']), "$ | reste :", round(somme + ann.loc[2025, 'variation_stock'] - ann.loc[2025, 'resultat_exploitation']), "$")
 ```
 <!--sortie-->
 ```text
-somme des résultats par canal : 41769 € | résultat d'exploitation : 39879 € | variation de stock : -1888 € | reste : 2 €
+somme des résultats par canal : 41769 $ | résultat d'exploitation : 39879 $ | variation de stock : -1888 $ | reste : 2 $
 ```
 
 **À vous.** (1) La conclusion « le Site perd de l'argent » dépend-elle de la clé ? (2) Si l'on pouvait supprimer 30 % des coûts communs imputés à Réseaux en arrêtant ce canal, faut-il l'arrêter ? (3) Réaffectez le marketing de façon différente (tout au Site) et observez la contribution de Réseaux.
@@ -239,11 +239,11 @@ ca = x["ca_ht"]
 liees_ca = x["frais_bancaires"] + b_pers * ca            # coûts proportionnels au chiffre d'affaires
 prix = 0.01 * (ca - liees_ca)
 volume = 0.01 * (ca - cv)
-print("+1 % de prix :", round(prix), "€ | +1 % de volume :", round(volume), "€ | rapport :", round(prix / volume, 2))
+print("+1 % de prix :", round(prix), "$ | +1 % de volume :", round(volume), "$ | rapport :", round(prix / volume, 2))
 ```
 <!--sortie-->
 ```text
-+1 % de prix : 10328 € | +1 % de volume : 3145 € | rapport : 3.28
++1 % de prix : 10328 $ | +1 % de volume : 3145 $ | rapport : 3.28
 ```
 
 **Étape 2 — Hausse de prix de 3 % : quelle perte de volume la compense ?** Après la hausse de prix de $p$, le chiffre d'affaires est multiplié par $(1+p)$ et le coût des marchandises ne change pas ; une baisse de volume de $q$ retire $q$ de toutes les ventes et de tous les coûts variables.
@@ -256,11 +256,11 @@ def resultat(p, q):
     cv_ = ((x["achats"] - x["variation_stock"]) + x["livraison"]) * (1 - q) + (x["frais_bancaires"] + b_pers * ca) * (1 + p) * (1 - q)
     return ca_ - cv_ - cf
 q_zero = next(q for q in np.arange(0, 0.2, 0.0005) if resultat(p, q) <= resultat(0, 0))
-print("gain d'une hausse de 3 % de prix à volume constant :", round(gain), "€ | baisse de volume qui l'annule :", round(q_zero * 100, 1), "%")
+print("gain d'une hausse de 3 % de prix à volume constant :", round(gain), "$ | baisse de volume qui l'annule :", round(q_zero * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
-gain d'une hausse de 3 % de prix à volume constant : 30985 € | baisse de volume qui l'annule : 9.0 %
+gain d'une hausse de 3 % de prix à volume constant : 30985 $ | baisse de volume qui l'annule : 9.0 %
 ```
 
 **À vous.** (1) Que devient ce seuil si la hausse de prix est de 1 % ? (2) Commentez : « une baisse de 5 % du volume après une hausse de prix de 3 % est-elle acceptable ? » (3) Pourquoi cette analyse est-elle en réalité un premier pas vers l'analyse de sensibilité du chapitre 13 ?
@@ -269,19 +269,19 @@ gain d'une hausse de 3 % de prix à volume constant : 30985 € | baisse de volu
 
 ### Exercice 9.1 ⭐ — Une cascade à la main (section 9.1 du livre)
 
-Un commerce a un chiffre d'affaires hors taxes de 240 000 €, des achats de marchandises de 150 000 € et une variation de stock de −5 000 € (le stock a baissé). Ses charges d'exploitation totalisent 70 000 €. Calculez la marge brute, son taux et le résultat d'exploitation.
+Un commerce a un chiffre d'affaires hors taxes de 240 000 \$, des achats de marchandises de 150 000 \$ et une variation de stock de −5 000 \$ (le stock a baissé). Ses charges d'exploitation totalisent 70 000 \$. Calculez la marge brute, son taux et le résultat d'exploitation.
 
 ### Exercice 9.2 ⭐ — Marge ou marque ? (section 9.1 du livre)
 
-Un article acheté 60 € hors taxes est vendu 120 € toutes taxes comprises (TVA de 20 %). Calculez son prix de vente hors taxes, sa marge, son taux de marge (sur le coût d'achat) et son taux de marque (sur le prix de vente).
+Un article acheté 60 \$ hors taxes est vendu 120 \$ toutes taxes comprises (TVA de 20 %). Calculez son prix de vente hors taxes, sa marge, son taux de marge (sur le coût d'achat) et son taux de marque (sur le prix de vente).
 
 ### Exercice 9.3 ⭐⭐ — Un bilan à équilibrer (section 9.1 du livre)
 
-Un bilan compte : immobilisations nettes 80 000 €, stock 120 000 €, créances clients 30 000 €, capitaux propres 150 000 €, emprunt 50 000 €, dettes fournisseurs 60 000 €, autres dettes 40 000 €. Quelle est la trésorerie qui équilibre le bilan ? Quel est le total du bilan ?
+Un bilan compte : immobilisations nettes 80 000 \$, stock 120 000 \$, créances clients 30 000 \$, capitaux propres 150 000 \$, emprunt 50 000 \$, dettes fournisseurs 60 000 \$, autres dettes 40 000 \$. Quelle est la trésorerie qui équilibre le bilan ? Quel est le total du bilan ?
 
 ### Exercice 9.4 ⭐ — Rotation et délais à la main (section 9.2 du livre)
 
-Un commerce a un stock de fin d'année de 80 000 €, des achats annuels de 400 000 €, des créances clients de 20 000 € pour un chiffre d'affaires de 480 000 €, et des dettes fournisseurs de 50 000 €. Calculez la rotation du stock, les jours de stock, le délai clients et le délai fournisseurs.
+Un commerce a un stock de fin d'année de 80 000 \$, des achats annuels de 400 000 \$, des créances clients de 20 000 \$ pour un chiffre d'affaires de 480 000 \$, et des dettes fournisseurs de 50 000 \$. Calculez la rotation du stock, les jours de stock, le délai clients et le délai fournisseurs.
 
 ### Exercice 9.5 ⭐⭐ — La croissance consomme de la trésorerie (section 9.2 du livre)
 
@@ -289,11 +289,11 @@ Avec les comptes de 2025, supposez que le chiffre d'affaires augmente de 10 % en
 
 ### Exercice 9.6 ⭐⭐ — Décomposer la rentabilité (section 9.2 du livre)
 
-Un commerce a un chiffre d'affaires de 800 000 €, un résultat net de 24 000 €, un total d'actif de 400 000 € et des capitaux propres de 160 000 €. Calculez sa marge nette, la rotation de son actif, son levier financier et sa rentabilité des capitaux propres ; vérifiez que le produit des trois premiers donne la dernière.
+Un commerce a un chiffre d'affaires de 800 000 \$, un résultat net de 24 000 \$, un total d'actif de 400 000 \$ et des capitaux propres de 160 000 \$. Calculez sa marge nette, la rotation de son actif, son levier financier et sa rentabilité des capitaux propres ; vérifiez que le produit des trois premiers donne la dernière.
 
 ### Exercice 9.7 ⭐ — Un point mort à la main (section 9.3 du livre)
 
-Un commerce a des coûts fixes de 60 000 € par an et un taux de marge sur coûts variables de 30 %. Calculez son seuil de rentabilité. S'il réalise 250 000 € de chiffre d'affaires, quels sont son résultat, sa marge de sécurité et son levier opérationnel ?
+Un commerce a des coûts fixes de 60 000 \$ par an et un taux de marge sur coûts variables de 30 %. Calculez son seuil de rentabilité. S'il réalise 250 000 \$ de chiffre d'affaires, quels sont son résultat, sa marge de sécurité et son levier opérationnel ?
 
 ### Exercice 9.8 ⭐⭐⭐ — Le coût d'une livraison (section 9.3 du livre)
 
@@ -307,15 +307,15 @@ Pour le canal Réseaux en 2025, dites ce qui change dans le résultat de l'entre
 
 ### Corrigé 9.1
 
-Marge brute $=240\,000-150\,000+(-5\,000)=85\,000$ € (un stock qui baisse veut dire que l'on a vendu des articles achetés avant : leur coût s'ajoute au coût des achats de l'année). Taux de marge brute $=85\,000/240\,000=35{,}4\ \%$. Résultat d'exploitation $=85\,000-70\,000=15\,000$ €, soit un taux de marge d'exploitation de $6{,}25\ \%$.
+Marge brute $=240\,000-150\,000+(-5\,000)=85\,000$ \$ (un stock qui baisse veut dire que l'on a vendu des articles achetés avant : leur coût s'ajoute au coût des achats de l'année). Taux de marge brute $=85\,000/240\,000=35{,}4\ \%$. Résultat d'exploitation $=85\,000-70\,000=15\,000$ \$, soit un taux de marge d'exploitation de $6{,}25\ \%$.
 
 ### Corrigé 9.2
 
-Prix de vente hors taxes $=120/1{,}2=100$ €. Marge $=100-60=40$ €. Taux de marge (sur le coût) $=40/60=66{,}7\ \%$ ; taux de marque (sur le prix de vente) $=40/100=40\ \%$. Les deux disent la même chose avec des dénominateurs différents : on précise toujours lequel.
+Prix de vente hors taxes $=120/1{,}2=100$ \$. Marge $=100-60=40$ \$. Taux de marge (sur le coût) $=40/60=66{,}7\ \%$ ; taux de marque (sur le prix de vente) $=40/100=40\ \%$. Les deux disent la même chose avec des dénominateurs différents : on précise toujours lequel.
 
 ### Corrigé 9.3
 
-L'actif hors trésorerie vaut $80\,000+120\,000+30\,000=230\,000$ €, le passif $150\,000+50\,000+60\,000+40\,000=300\,000$ €. La trésorerie qui équilibre est donc $300\,000-230\,000=70\,000$ €, et le total du bilan est de $300\,000$ €.
+L'actif hors trésorerie vaut $80\,000+120\,000+30\,000=230\,000$ \$, le passif $150\,000+50\,000+60\,000+40\,000=300\,000$ \$. La trésorerie qui équilibre est donc $300\,000-230\,000=70\,000$ \$, et le total du bilan est de $300\,000$ \$.
 
 ### Corrigé 9.4
 
@@ -323,7 +323,7 @@ Rotation $=400\,000/80\,000=5$ ; jours de stock $=365/5=73$ ; délai clients $=2
 
 ### Corrigé 9.5
 
-Le BFR de 2025 vaut 114 186 € ; si ses trois composantes augmentent de 10 %, il augmente de 10 %, soit 11 419 €, ce qui représente 40,9 % du résultat net approché de 27 915 €. **La croissance coûte du financement** : même une entreprise rentable doit trouver de l'argent pour financer le stock supplémentaire.
+Le BFR de 2025 vaut 114 186 \$ ; si ses trois composantes augmentent de 10 %, il augmente de 10 %, soit 11 419 \$, ce qui représente 40,9 % du résultat net approché de 27 915 \$. **La croissance coûte du financement** : même une entreprise rentable doit trouver de l'argent pour financer le stock supplémentaire.
 
 ```python
 bfr25 = bi.loc[2025, "stock"] + bi.loc[2025, "creances_clients"] - bi.loc[2025, "dettes_fournisseurs"]
@@ -336,11 +336,11 @@ print(round(bfr25), round(0.10 * bfr25), round(0.10 * bfr25 / (0.7 * ann.loc[202
 
 ### Corrigé 9.6
 
-Marge nette $=24\,000/800\,000=3{,}0\ \%$ ; rotation de l'actif $=800\,000/400\,000=2{,}0$ ; levier financier $=400\,000/160\,000=2{,}5$ ; rentabilité des capitaux propres $=24\,000/160\,000=15\ \%$. Produit : $0{,}03\times2{,}0\times2{,}5=0{,}15$. On lit que la rentabilité vient de trois sources distinctes : ce que l'on gagne par euro vendu, la vitesse à laquelle l'actif produit des ventes, et la part de dette dans le financement.
+Marge nette $=24\,000/800\,000=3{,}0\ \%$ ; rotation de l'actif $=800\,000/400\,000=2{,}0$ ; levier financier $=400\,000/160\,000=2{,}5$ ; rentabilité des capitaux propres $=24\,000/160\,000=15\ \%$. Produit : $0{,}03\times2{,}0\times2{,}5=0{,}15$. On lit que la rentabilité vient de trois sources distinctes : ce que l'on gagne par dollar vendu, la vitesse à laquelle l'actif produit des ventes, et la part de dette dans le financement.
 
 ### Corrigé 9.7
 
-Seuil $=60\,000/0{,}30=200\,000$ €. Pour 250 000 € de chiffre d'affaires, la marge sur coûts variables est de $0{,}30\times250\,000=75\,000$ €, donc un résultat de $75\,000-60\,000=15\,000$ €. Marge de sécurité $=(250\,000-200\,000)/250\,000=20\ \%$. Levier opérationnel $=75\,000/15\,000=5$ : +1 % de chiffre d'affaires donne +5 % de résultat.
+Seuil $=60\,000/0{,}30=200\,000$ \$. Pour 250 000 \$ de chiffre d'affaires, la marge sur coûts variables est de $0{,}30\times250\,000=75\,000$ \$, donc un résultat de $75\,000-60\,000=15\,000$ \$. Marge de sécurité $=(250\,000-200\,000)/250\,000=20\ \%$. Levier opérationnel $=75\,000/15\,000=5$ : +1 % de chiffre d'affaires donne +5 % de résultat.
 
 ### Corrigé 9.8
 
@@ -351,18 +351,18 @@ liv = cmd[cmd["canal"] != "Boutique"].assign(mois=lambda d: d["date_commande"].s
 d = cr.set_index("mois").join(liv)
 m_cmd = sm.OLS(d["livraison"], sm.add_constant(d["cmd_livrees"])).fit()
 m_ca = sm.OLS(d["livraison"], sm.add_constant(d["ca_ht"])).fit()
-print("coût par commande livrée :", round(m_cmd.params["cmd_livrees"], 2), "€ | R2 :", round(m_cmd.rsquared, 3), "| R2 sur le CA :", round(m_ca.rsquared, 3))
+print("coût par commande livrée :", round(m_cmd.params["cmd_livrees"], 2), "$ | R2 :", round(m_cmd.rsquared, 3), "| R2 sur le CA :", round(m_ca.rsquared, 3))
 ```
 <!--sortie-->
 ```text
-coût par commande livrée : 4.2 € | R2 : 1.0 | R2 sur le CA : 0.929
+coût par commande livrée : 4.2 $ | R2 : 1.0 | R2 sur le CA : 0.929
 ```
 
-Le coût par commande livrée est de 4,20 € avec un $R^2$ de 1,00 (la vérité programmée est de 4,20 € par commande livrée), contre un $R^2$ de 0,93 pour la régression sur le chiffre d'affaires. La livraison suit le **nombre de commandes livrées**, pas le chiffre d'affaires : c'est un coût variable **par commande**, qui pèse plus lourd sur les petits paniers. C'est un bon exemple de ce qu'un *inducteur de coût* mal choisi (le CA) donne une explication moins fidèle que le bon (les commandes livrées).
+Le coût par commande livrée est de 4,20 \$ avec un $R^2$ de 1,00 (la vérité programmée est de 4,20 \$ par commande livrée), contre un $R^2$ de 0,93 pour la régression sur le chiffre d'affaires. La livraison suit le **nombre de commandes livrées**, pas le chiffre d'affaires : c'est un coût variable **par commande**, qui pèse plus lourd sur les petits paniers. C'est un bon exemple de ce qu'un *inducteur de coût* mal choisi (le CA) donne une explication moins fidèle que le bon (les commandes livrées).
 
 ### Corrigé 9.9
 
-La contribution de Réseaux est de 15 683 € ; la part de coûts communs qui lui est imputée (clé « chiffre d'affaires ») est de 27 866 €. Si l'on arrête le canal : (a) aucun coût commun économisé : le résultat de l'entreprise baisse de 15 683 € ; (b) 30 % économisés (8 360 €) : il baisse de $15\,683-8\,360=7\,323$ € ; (c) 60 % économisés (16 719 €) : il augmente de $16\,719-15\,683=1\,036$ €. L'arrêt devient favorable à partir d'une économie de $15\,683/27\,866=56{,}3\ \%$ des coûts communs imputés : c'est la question à poser aux équipes (« quels coûts disparaissent réellement ? »), pas à la clé de répartition.
+La contribution de Réseaux est de 15 683 \$ ; la part de coûts communs qui lui est imputée (clé « chiffre d'affaires ») est de 27 866 \$. Si l'on arrête le canal : (a) aucun coût commun économisé : le résultat de l'entreprise baisse de 15 683 \$ ; (b) 30 % économisés (8 360 \$) : il baisse de $15\,683-8\,360=7\,323$ \$ ; (c) 60 % économisés (16 719 \$) : il augmente de $16\,719-15\,683=1\,036$ \$. L'arrêt devient favorable à partir d'une économie de $15\,683/27\,866=56{,}3\ \%$ des coûts communs imputés : c'est la question à poser aux équipes (« quels coûts disparaissent réellement ? »), pas à la clé de répartition.
 
 ```python
 g, tot = O.rentabilite_canal(cmd, lig, prod, cr, camp)
@@ -376,12 +376,12 @@ print(round(contrib), round(commun), {p: round(p * commun - contrib) for p in (0
 
 ## Pistes des applications
 
-**Application 9.1.** (1) Le mois d'écart maximal est octobre 2024, avec 0,49 € : les comptes sont arrondis à l'euro, et les ventes de la base sont divisées par 1,2 sans arrondi. (2) Avec une TVA de 19,6 % au lieu de 20 %, l'écart relatif moyen est de 0,33 % : c'est un écart **systématique**, de même signe tous les mois, qui révèle un mauvais taux. Un écart de cet ordre se cherche (taux de TVA, ventes à taux réduit, canal oublié) avant d'analyser. (3) Un euro d'écart d'équilibre vient d'arrondis ; il n'y a pas d'erreur.
+**Application 9.1.** (1) Le mois d'écart maximal est octobre 2024, avec 0,49 \$ : les comptes sont arrondis au dollar, et les ventes de la base sont divisées par 1,2 sans arrondi. (2) Avec une TVA de 19,6 % au lieu de 20 %, l'écart relatif moyen est de 0,33 % : c'est un écart **systématique**, de même signe tous les mois, qui révèle un mauvais taux. Un écart de cet ordre se cherche (taux de TVA, ventes à taux réduit, canal oublié) avant d'analyser. (3) Un dollar d'écart d'équilibre vient d'arrondis ; il n'y a pas d'erreur.
 
-**Application 9.2.** (1) Entre 2024 et 2025, la marge nette double (de 1,2 % à 2,5 %), la rotation de l'actif progresse (de 2,59 à 2,70) et le levier baisse (de 2,20 à 2,02) : la hausse de la rentabilité vient de la **marge**, malgré moins d'endettement. (2) Avec 30 000 € d'emprunt exigible à moins d'un an, la liquidité générale tombe de 2,04 à 1,87 : elle reste supérieure à 1, la conclusion est la même. (3) Le délai clients est constant parce que les créances ont été fabriquées proportionnelles aux ventes ; s'il augmentait, les clients paieraient plus tard et le besoin en fonds de roulement croîtrait.
+**Application 9.2.** (1) Entre 2024 et 2025, la marge nette double (de 1,2 % à 2,5 %), la rotation de l'actif progresse (de 2,59 à 2,70) et le levier baisse (de 2,20 à 2,02) : la hausse de la rentabilité vient de la **marge**, malgré moins d'endettement. (2) Avec 30 000 \$ d'emprunt exigible à moins d'un an, la liquidité générale tombe de 2,04 à 1,87 : elle reste supérieure à 1, la conclusion est la même. (3) Le délai clients est constant parce que les créances ont été fabriquées proportionnelles aux ventes ; s'il augmentait, les clients paieraient plus tard et le besoin en fonds de roulement croîtrait.
 
-**Application 9.3.** (1) Le seuil passe de 963 968 € à 939 403 € (−2,5 %) quand le marketing est traité comme variable ; traiter le marketing comme fixe est plus **prudent** pour un budget (seuil plus haut, marge de sécurité de 12,7 % au lieu de 14,9 %). (2) 963 968 / 85,27 ≈ 11 304 commandes. (3) Les loyers ont augmenté par paliers en 2025, en même temps que les ventes : la pente (0,002 €) est un artefact, avec un $R^2$ de 0,06.
+**Application 9.3.** (1) Le seuil passe de 963 968 \$ à 939 403 \$ (−2,5 %) quand le marketing est traité comme variable ; traiter le marketing comme fixe est plus **prudent** pour un budget (seuil plus haut, marge de sécurité de 12,7 % au lieu de 14,9 %). (2) 963 968 / 85,27 ≈ 11 304 commandes. (3) Les loyers ont augmenté en une fois, en janvier 2025 (de 5 100 \$ à 5 400 \$ par mois), l'année où les ventes ont progressé : la pente (0,002 \$) est un artefact, avec un $R^2$ de 0,06.
 
-**Application 9.4.** (1) Non : le Site est en perte avec les trois clés (−8 242 €, −9 052 € et −8 014 €). (2) Il faut que l'économie dépasse 56,3 % des coûts communs imputés (exercice 9.9) : 30 % ne suffisent pas. (3) Si tout le marketing est affecté au Site, la contribution du Site tombe à 87 066 € et celle de Réseaux monte à 38 212 € : la contribution **dépend de l'affectation directe**, qu'il faut donc justifier.
+**Application 9.4.** (1) Non : le Site est en perte avec les trois clés (−8 242 \$, −9 052 \$ et −8 014 \$). (2) Il faut que l'économie dépasse 56,3 % des coûts communs imputés (exercice 9.9) : 30 % ne suffisent pas. (3) Si tout le marketing est affecté au Site, la contribution du Site tombe à 87 066 \$ et celle de Réseaux monte à 38 212 \$ : la contribution **dépend de l'affectation directe**, qu'il faut donc justifier.
 
-**Application 9.5.** (1) Pour une hausse de prix de 1 %, la baisse de volume qui annule le gain est de 3,2 % ; pour 3 %, de 9,0 % (une perte de volume égale à trois fois la hausse de prix, environ). (2) Après +3 % de prix et −5 % de volume, le résultat est **encore supérieur de 13 712 €** à celui de départ : la hausse est favorable tant que le volume ne baisse pas de plus de 9 %. (3) Parce qu'on y fait varier **deux paramètres incertains** (prix, volume) et qu'on cherche le seuil de bascule : c'est exactement un calcul de sensibilité.
+**Application 9.5.** (1) Pour une hausse de prix de 1 %, la baisse de volume qui annule le gain est de 3,2 % ; pour 3 %, de 9,0 % (une perte de volume égale à trois fois la hausse de prix, environ). (2) Après +3 % de prix et −5 % de volume, le résultat est **encore supérieur de 13 712 \$** à celui de départ : la hausse est favorable tant que le volume ne baisse pas de plus de 9 %. (3) Parce qu'on y fait varier **deux paramètres incertains** (prix, volume) et qu'on cherche le seuil de bascule : c'est exactement un calcul de sensibilité.

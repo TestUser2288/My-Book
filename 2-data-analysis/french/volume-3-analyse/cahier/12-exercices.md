@@ -87,7 +87,7 @@ On compte 14 démissions, soit un taux de rotation volontaire de 5,7 % (interval
 
 **À vous.** Les intervalles de 2021 et de 2023 se recouvrent-ils ? Que concluez-vous de la baisse apparente de 2023 ?
 
-**Piste.** Oui : la borne haute de 2023 dépasse la borne basse de 2021 (indicateur ci-dessus : 1). La baisse de 2023 est compatible avec le hasard ; il faudrait davantage de départs pour la confirmer.
+**Piste.** Oui : la borne haute de 2023 (14,4 %) est bien au-dessus de la borne basse de 2021 (3,5 %). La baisse de 2023 est compatible avec le hasard ; il faudrait davantage de départs pour la confirmer.
 
 ### Application 12.2 — Comparer des équipes, et l'absentéisme (sections 12.1.4 et 12.1.5)
 
@@ -112,11 +112,11 @@ Siège 30 pers.-années | 13.3 % [ 3.6 ; 34.1 ]
 ```python
 pente, ordonnee = np.polyfit(ea["heures_sup_mensuelles"], ea["jours_absence"], 1)
 r, p = stats.pearsonr(ea["heures_sup_mensuelles"], ea["jours_absence"])
-print("pente :", round(pente, 2), "jour par heure supplémentaire | corrélation :", round(r, 2), "| p :", round(p, 4))
+print("pente :", round(pente, 2), "jour par heure supplémentaire | corrélation :", round(r, 2), "| p :", f"{p:.0e}")
 ```
 <!--sortie-->
 ```text
-pente : 0.47 jour par heure supplémentaire | corrélation : 0.43 | p : 0.0
+pente : 0.47 jour par heure supplémentaire | corrélation : 0.43 | p : 2e-12
 ```
 
 ```python hide
@@ -160,12 +160,15 @@ du["site"] = emp.set_index("id_employe")["site"].reindex(du.index).values
 for nom, masque in (("Boutique", du["site"] == "Boutique"), ("Autres sites", du["site"] != "Boutique")):
     d_ = du[masque]
     k = KaplanMeierFitter().fit(d_["fin"], d_["depart"], entry=d_["entree"])
-    print(nom, len(d_), "| reste 5 ans :", round(float(k.survival_function_at_times([5]).iloc[0]) * 100), "%")
+    ci = k.confidence_interval_
+    bas, haut = (ci[ci.index <= 5].iloc[-1] * 100).round()
+    s5 = float(k.survival_function_at_times([5]).iloc[0]) * 100
+    print(nom, len(d_), "| reste 5 ans :", round(s5), "% [", int(bas), ";", int(haut), "]")
 ```
 <!--sortie-->
 ```text
-Boutique 38 | reste 5 ans : 56 %
-Autres sites 26 | reste 5 ans : 45 %
+Boutique 38 | reste 5 ans : 56 % [ 32 ; 74 ]
+Autres sites 26 | reste 5 ans : 45 % [ 18 ; 69 ]
 ```
 
 ```python hide
@@ -175,25 +178,29 @@ NUM("a3_b", kb.survival_function_at_times([5]).iloc[0] * 100, 0); NUM("a3_a", ka
 from lifelines.statistics import logrank_test
 lr = logrank_test(d_b["fin"], d_a["fin"], d_b["depart"], d_a["depart"])
 NUM("a3_p", lr.p_value, 2)
+from lifelines import CoxPHFitter
+cox = CoxPHFitter().fit(du.assign(boutique=(du["site"] == "Boutique").astype(int))[["entree", "fin", "depart", "boutique"]], "fin", "depart", entry_col="entree")
+NUM("a3_p_cox", cox.summary.loc["boutique", "p"], 2)
 ```
 <!--sortie-->
 ```text
 NUM a3_b 56
 NUM a3_a 45
 NUM a3_p 0.69
+NUM a3_p_cox 0.70
 ```
 
-À cinq ans, 56 % des collaborateurs de la boutique et 45 % des autres sites restent ; le test du log-rank donne une p-valeur de 0,69.
+À cinq ans, 56 % des collaborateurs de la boutique et 45 % des autres sites restent ; le test du log-rank (`lifelines.statistics.logrank_test`), qui compare deux courbes entières, donne une p-valeur de 0,69. Ce test ignore la troncature à gauche ; un modèle de Cox, qui en tient compte, donne 0,70 : même conclusion.
 
 **À vous.** Ces deux courbes sont-elles différentes ? Que changerait un effectif dix fois plus grand ?
 
-**Piste.** Avec une p-valeur de 0,69, on ne peut pas affirmer de différence ; un effectif dix fois plus grand réduirait l'intervalle d'environ un facteur trois (racine de dix), ce qui rendrait visible un écart de quelques points.
+**Piste.** Avec une p-valeur de 0,69, on ne peut pas affirmer de différence, et les deux intervalles se chevauchent largement. Un effectif dix fois plus grand diviserait la largeur des intervalles par trois environ (racine de dix) : un écart de onze points comme celui-ci deviendrait tout juste détectable, un écart de quelques points ne le serait toujours pas.
 
 ### Application 12.4 — Écart brut, écart ajusté, compa-ratio (section 12.2)
 
 **Objectif.** Mesurer l'écart de salaire entre femmes et hommes avant et après ajustement, et lire les compa-ratios.
 
-**Étape 1 — brut.**
+**Étape 1 — brut, sur l'ensemble des cinq ans.**
 
 ```python
 brut = ea.groupby("genre")["salaire_brut_mensuel"].mean()
@@ -249,11 +256,11 @@ NUM a4_haut 4.5
 NUM a4_ic_naif 1.08
 ```
 
-L'écart brut est de 3,9 % et l'écart ajusté de 3,8 %, tous deux en défaveur des femmes (intervalle de l'écart ajusté : de 3,0 à 4,5 %). Sans regrouper par collaborateur, l'intervalle aurait une largeur égale à 1,08 fois celle de l'intervalle regroupé (1 voudrait dire identique ; moins de 1, un intervalle trop étroit) : les lignes d'un même collaborateur ne sont pas indépendantes.
+L'écart brut est de 3,9 % et l'écart ajusté de 3,8 %, tous deux en défaveur des femmes (intervalle de l'écart ajusté : de 3,0 à 4,5 %). Sans regrouper par collaborateur, l'intervalle serait ici 1,08 fois aussi large que l'intervalle regroupé, donc presque le même : dans ces données simulées, la part aléatoire du salaire est tirée de nouveau chaque année. Dans de vraies données, une personne un peu mieux payée que les autres le reste en général d'une année à l'autre, et l'intervalle non regroupé serait bien trop étroit : regroupez toujours.
 
 **À vous.** Dans les postes de moins de cinq personnes, que faites-vous du compa-ratio ? Que diriez-vous à la gérante sur l'écart ajusté ?
 
-**Piste.** On **ne publie pas** les compa-ratios de postes de moins de cinq personnes (ils identifient les individus et ne mesurent rien). À la gérante : « à poste et ancienneté égaux, un écart de 3,8 % en défaveur des femmes subsiste ; c'est un signal à examiner (politiques d'embauche, de promotion, de négociation), pas une preuve de discrimination ; nos données ne contiennent ni le temps partiel ni l'évaluation de poste ».
+**Piste.** On **ne publie pas** les compa-ratios de postes de moins de cinq personnes (ils identifient les individus et ne mesurent rien). Ici, « Administratif » (une personne) et « Responsable » (trois personnes en 2025) seraient masqués. À la gérante : « à poste et ancienneté égaux, un écart de 3,8 % en défaveur des femmes subsiste ; c'est un signal à examiner (politiques d'embauche, de promotion, de négociation), pas une preuve de discrimination ; nos données ne contiennent ni le temps partiel ni l'évaluation de poste ».
 
 ### Application 12.5 — Un modèle de départ et sa puissance (section 12.3)
 
@@ -307,11 +314,11 @@ NUM a5_haut 0.73
 NUM a5_det 5
 ```
 
-L'AUC moyenne est de 0,53 (de 0,30 à 0,73) et l'effet des heures supplémentaires est détecté dans 5 tirages sur 40.
+L'AUC moyenne est de 0,53 (de 0,30 à 0,73 selon le découpage) et l'effet des heures supplémentaires est détecté dans 5 tirages sur 40.
 
 **À vous.** Que répondez-vous à une direction qui souhaite « un score de risque de départ pour chaque collaborateur » ?
 
-**Piste.** Avec ces données, un tel score **ne prédit pas mieux que le hasard** (AUC proche de 0,5) ; il faudrait des dizaines de fois plus d'événements. En outre, un score individuel pose des questions d'information, d'équité et d'usage : on propose d'abord une **enquête d'engagement** et des **entretiens**.
+**Piste.** Avec ces données, **rien ne montre qu'un tel score prédit mieux que le hasard** (AUC proche de 0,5) ; il faudrait environ dix fois plus de départs rien que pour détecter de façon fiable l'effet des heures supplémentaires (exercice 12.8). En outre, un score individuel pose des questions d'information, d'équité et d'usage : on propose d'abord une **enquête d'engagement** et des **entretiens**.
 
 ## Exercices
 
@@ -329,7 +336,7 @@ Six collaborateurs sont observés : durées de présence 0,5 (départ), 1 (dépa
 
 ### Exercice 12.4 ⭐ — Absentéisme et coût (section 12.1.5)
 
-Un collaborateur est absent 8,5 jours par an en moyenne pour 218 jours théoriques. Calculez le taux d'absentéisme. Si le salaire brut mensuel moyen est de 2 100 \$, estimez le coût annuel des absences pour 50 personnes (en ne comptant que le salaire, hors remplacement).
+Un collaborateur est absent 8,5 jours par an en moyenne pour 218 jours théoriques. Calculez le taux d'absentéisme. Si le salaire brut mensuel moyen est de 2 100 \$, estimez le coût annuel des absences pour 50 personnes (en ne comptant que le salaire, en supposant les absences payées, et hors remplacement).
 
 ### Exercice 12.5 ⭐⭐ — Brut contre ajusté sur un exemple (section 12.2.4)
 
@@ -462,7 +469,7 @@ print(10 * 5, 50 * 0.08, round(10 * 5 / (50 * 0.08), 1))
 50 4.0 12.5
 ```
 
-Conclusion : avec une petite équipe, on ne peut pas ajuster un modèle à cinq variables ; il faut soit **regrouper des entreprises ou des sites**, soit **réduire le modèle** à une ou deux variables (par exemple les heures supplémentaires seules), soit se contenter de **statistiques descriptives avec intervalles**.
+Conclusion : avec une petite équipe, on ne peut pas ajuster un modèle fiable à cinq variables ; il faut soit **regrouper des entreprises ou des sites**, soit **réduire le modèle** à une ou deux variables (par exemple les heures supplémentaires seules), soit se contenter de **statistiques descriptives avec intervalles**.
 
 ### Corrigé 12.8
 
@@ -504,7 +511,7 @@ NUM c8_e10 190
 NUM c8_p10 80
 ```
 
-Avec une entreprise (19 départs en moyenne), la puissance est de 12 % ; avec trois (58 départs), 36 % ; avec dix (190 départs), **80 %**. La puissance croît avec le **nombre d'événements**, pas avec le nombre de lignes : c'est le nombre de départs qui limite l'analyse. (Les valeurs dépendent des graines choisies : on garde l'ordre de grandeur.)
+Avec une entreprise (19 départs en moyenne), la puissance est de 12 % ; avec trois (58 départs), 36 % ; avec dix (190 départs), **80 %**. La puissance croît avec le **nombre d'événements** : avec si peu de départs parmi les lignes, ce sont eux qui limitent l'analyse. (Avec 25 répétitions seulement, chaque puissance est connue à une quinzaine de points près : on garde l'ordre de grandeur.)
 
 ### Corrigé 12.9
 
@@ -534,6 +541,6 @@ NUM c9_smin 7.9
 NUM c9_smax 8.4
 ```
 
-Le **genre n'est pas une variable du modèle**. Le risque moyen prédit est de 9,2 % pour les femmes et de 6,9 % pour les hommes, et de 7,9 % à 8,4 % selon le site : ces écarts sont **faibles et statistiquement fragiles** (quelques dizaines de départs au total). Un écart n'aurait de toute façon pas de sens sans savoir s'il correspond à un écart de risque **réel**.
+Le **genre n'est pas une variable du modèle**. Le risque moyen prédit est de 9,2 % pour les femmes et de 6,9 % pour les hommes, et de 7,9 % à 8,4 % selon le site : ces écarts sont **faibles et statistiquement fragiles** (20 départs au total). L'écart entre femmes et hommes vient surtout du compa-ratio, plus bas chez les femmes : le score reproduit l'écart de salaire (section 12.3.5). Un écart de risque prédit n'aurait de toute façon pas de sens sans savoir s'il correspond à un écart **réel** de départs.
 
-Recommandation type à la gérante, en cinq lignes : (1) *les données (245 lignes, 20 départs) ne permettent pas de prédire les départs individuels : l'AUC est proche du hasard* ; (2) *nous ne recommandons donc pas de score individuel* ; (3) *nous proposons une enquête d'engagement anonyme et des entretiens de départ systématiques* ; (4) *pour l'équité salariale, un écart ajusté d'environ 3 à 4 % mérite un examen des politiques, avec les personnes compétentes* ; (5) *tout tableau par équipe de moins de cinq personnes sera masqué*.
+Recommandation type à la gérante, en cinq lignes : (1) *les données (245 lignes, 20 départs) ne permettent pas de prédire les départs individuels : l'AUC est proche du hasard* ; (2) *nous ne recommandons donc pas de score individuel* ; (3) *nous proposons une enquête d'engagement anonyme et des entretiens de départ systématiques* ; (4) *pour l'équité salariale, un écart ajusté d'environ 3 à 4,5 % mérite un examen des politiques, avec les personnes compétentes* ; (5) *tout tableau par équipe de moins de cinq personnes sera masqué*.

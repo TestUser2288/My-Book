@@ -2,9 +2,9 @@
 
 La première question de la gérante est celle du client : *arrive-t-il à l'heure ?* Cette section décompose un délai de livraison en étapes, le décrit par sa distribution plutôt que par sa moyenne, compare les transporteurs en tenant compte de l'incertitude, démêle l'effet de décembre, puis chiffre ce que coûtent un colis abîmé et un retard. Elle se termine par la comparaison avec la vérité programmée.
 
-### 11.1.1 Une livraison, trois étapes
+### 11.1.1 Une livraison, deux étapes et un total
 
-Du clic du client à la porte, trois choses se passent : la boutique **prépare** la commande (de la commande à l'expédition), le transporteur **transporte** (de l'expédition à la livraison), et le tout forme le délai **total** que le client a vu. Chaque étape a un responsable différent, donc chaque étape doit se mesurer séparément : un délai total de six jours ne dit pas qui a perdu du temps.
+Du clic du client à la porte, deux choses se passent : la boutique **prépare** la commande (de la commande à l'expédition), puis le transporteur **transporte** (de l'expédition à la livraison). Le tout forme le délai **total** que le client a vu. Chaque étape a un responsable différent, donc chaque étape doit se mesurer séparément : un délai total de six jours ne dit pas qui a perdu du temps.
 
 Le fichier contient les trois dates ; il suffit de les soustraire. Les délais se comptent en **jours entiers** (le fichier ne donne pas l'heure), ce qui rend les centiles « en escalier » : nous y reviendrons.
 
@@ -50,7 +50,7 @@ La préparation prend en moyenne 1,61 jour (médiane de 1 jour), le transport 4,
 
 ### 11.1.2 La moyenne, la médiane et les centiles
 
-Un délai est une variable **asymétrique** : il est borné en bas (on ne livre pas en moins de deux jours) et peut s'étirer en haut (un colis perdu, un week-end, un transporteur débordé). Pour une telle variable, la moyenne cache la queue, qui est précisément ce dont se plaignent les clients. Le bon résumé est un petit jeu de **centiles** : la médiane (la moitié des clients attendent moins), le 90e centile (neuf clients sur dix attendent moins) et le 95e.
+Un délai est une variable **asymétrique** : il est borné en bas (ici, rien n'est livré en moins de deux jours) et peut s'étirer en haut (un colis perdu, un week-end, un transporteur débordé). Pour une telle variable, la moyenne cache la queue, qui est précisément ce dont se plaignent les clients. Le bon résumé est un petit jeu de **centiles** : la médiane (au moins la moitié des clients attendent ce délai ou moins), le 90e centile (neuf clients sur dix attendent ce délai ou moins) et le 95e.
 
 Mais le centile seul ne parle pas à la gérante, qui a **promis six jours**. La grandeur qui parle au client est le **taux de livraison à l'heure** : la part des commandes livrées dans le délai promis. Les logisticiens l'appellent parfois OTIF (*on time, in full* : à l'heure et complet) quand ils y ajoutent la complétude ; nous n'avons ici que l'heure.
 
@@ -68,7 +68,7 @@ NUM part_exactement_6 25.8
 NUM part_7_et_plus 27.2
 ```
 
-Sur l'ensemble de la période, **72,8 % des commandes arrivent dans les six jours promis** et **27,2 % en retard**. Un détail éclaire la fragilité de la promesse : 25,8 % des commandes arrivent **le dernier jour permis**, et le moindre aléa les fait basculer dans les 27,2 % de retards. Une promesse fixée sur la médiane se rompt une fois sur quatre : c'est un choix, pas une fatalité.
+Sur l'ensemble de la période, **72,8 % des commandes arrivent dans les six jours promis** et **27,2 % en retard**. Un détail éclaire la fragilité de la promesse : 25,8 % des commandes arrivent **le dernier jour permis**, et le moindre aléa les ferait basculer dans les 27,2 % de retards. Une promesse fixée sur la médiane, comme ici, se rompt plus d'une fois sur quatre : c'est un choix, pas une fatalité.
 
 ```python hide
 fig, ax = plt.subplots(figsize=(6.6, 3.4))
@@ -77,7 +77,7 @@ ax.bar(vc.index, vc.values, color=[BLEU if j <= 6 else ORANGE for j in vc.index]
 ax.axvline(6.5, color=ENCRE2, lw=1.2, ls="--")
 ax.text(6.6, vc.max() * 0.92, "promesse : 6 jours", fontsize=9, color=ENCRE2)
 ax.set_xlabel("Délai total (jours)"); ax.set_ylabel("Part des commandes (%)")
-ax.set_title("Un quart des livraisons dépasse la promesse", loc="left")
+ax.set_title("Plus d'un quart des livraisons dépasse la promesse", loc="left")
 fig.savefig("figures/ch11-delais.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
@@ -89,7 +89,7 @@ fig.savefig("figures/ch11-delais.png", dpi=200, bbox_inches="tight"); plt.close(
 
 ### 11.1.3 Qui est en retard ? Comparer les transporteurs
 
-Trois transporteurs se partagent les envois. La question de la gérante devient : *leur taux de retard diffère-t-il vraiment, ou est-ce le hasard ?* La réponse passe par ce que vous avez appris au chapitre 1 : un taux calculé sur un échantillon est entouré d'une **erreur d'échantillonnage**, et on la mesure par un intervalle de confiance. Pour une proportion, l'intervalle de **Wilson** est plus fiable que la formule de base quand la proportion est proche de 0 ou de 1 ; la fonction `wilson` de `build/outils_ch11.py` le calcule.
+Trois transporteurs se partagent les envois. La question de la gérante devient : *leur taux de retard diffère-t-il vraiment, ou est-ce le hasard ?* La réponse passe par ce que vous avez appris au volume I (section 1.3) : un taux calculé sur un échantillon est entouré d'une **erreur d'échantillonnage**, et on la mesure par un intervalle de confiance. Pour une proportion, l'intervalle de **Wilson** est plus fiable que la formule de base quand la proportion est proche de 0 ou de 1 ; la fonction `wilson` de `build/outils_ch11.py` le calcule.
 
 ```python
 rows = []
@@ -138,9 +138,9 @@ NUM part_a 45
 NUM part_b 36
 ```
 
-Le transporteur A est en retard sur **16,4 %** de ses 8 107 envois (intervalle de 15,6 à 17,2 %), le B sur **27,3 %** (26,2 à 28,4 %) et le C sur **51,9 %** (50,3 à 53,6 %). Les intervalles **ne se recouvrent pas** : l'écart n'est pas un accident d'échantillonnage. Le test classique de comparaison de deux proportions (celui de la section 2.1) confirme pour A contre B : la statistique $z$ vaut 16,0, très loin des valeurs que le hasard produit (une valeur de 2 suffit à rejeter l'égalité). Le transporteur C, qui assure 19 % des envois, est en retard **une fois sur deux**.
+Le transporteur A est en retard sur **16,4 %** de ses 8 107 envois (intervalle de 15,6 à 17,2 %), le B sur **27,3 %** (26,2 à 28,4 %) et le C sur **51,9 %** (50,3 à 53,6 %). Les intervalles **ne se recouvrent pas** : l'écart n'est pas un accident d'échantillonnage. Le test classique de comparaison de deux proportions (celui de la section 2.1) confirme pour A contre B : la statistique $z$ vaut 16,0, très loin des valeurs que le hasard produit (au-delà de 2 environ, on rejette déjà l'égalité au seuil de 5 %). Le transporteur C, qui assure 19 % des envois, est en retard **une fois sur deux**.
 
-Un troisième facteur se glisse dans les données : le **mode de livraison**. Le point relais s'ajoute au trajet (le colis attend le client), et l'on s'attend à plus de retards qu'à domicile.
+Un autre facteur se glisse dans les données : le **mode de livraison**. Le point relais allonge le trajet, et l'on s'attend à plus de retards qu'à domicile.
 
 ```python hide
 mode = liv.groupby("mode_livraison")["retard"].agg(["sum", "count"])
@@ -160,7 +160,7 @@ NUM rel_dans_c 40
 NUM rel_dans_a 41
 ```
 
-Les envois à domicile sont en retard dans 20,6 % des cas, ceux en point relais dans **36,9 %**. Faut-il craindre que la différence entre transporteurs vienne de leur répartition entre domicile et relais ? Non : le point relais pèse 41 % des envois du transporteur A et 40 % de ceux du C, pratiquement la même chose. Quand deux facteurs sont **répartis de la même façon** dans les groupes comparés, la comparaison simple est fiable ; c'est quand leur répartition diffère qu'il faut stratifier, comme dans la sous-section suivante.
+Les envois à domicile sont en retard dans 20,6 % des cas, ceux en point relais dans **36,9 %**. Faut-il craindre que la différence entre transporteurs vienne de leur répartition entre domicile et relais ? Non : le point relais pèse 41 % des envois du transporteur A et 40 % de ceux du C, pratiquement la même chose. Quand un autre facteur est **réparti de la même façon** dans les groupes comparés, il ne fausse pas la comparaison simple ; c'est quand sa répartition diffère qu'il faut stratifier, comme dans la sous-section suivante.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 11 : application 11.2, exercice 11.3.
 
@@ -194,9 +194,9 @@ NUM trans_dec 4.80
 NUM trans_autre 4.01
 ```
 
-![Part des commandes livrées en retard selon le mois de commande : environ un cinquième toute l'année, plus de la moitié en décembre.](figures/ch11-retard-mois.png)
+![Part des commandes livrées en retard selon le mois de commande : entre un cinquième et un quart de janvier à novembre, plus de la moitié en décembre.](figures/ch11-retard-mois.png)
 
-En décembre, **56,7 %** des commandes sont en retard, contre 22,1 % le reste de l'année. Les deux étapes se dégradent : la préparation passe de 1,54 à 2,04 jour(s) en moyenne, le transport de 4,01 à 4,80 jours. Les commandes de décembre ne représentent que 14,7 % des envois, mais elles pèsent beaucoup sur le taux global.
+En décembre, **56,7 %** des commandes sont en retard, contre 22,1 % le reste de l'année. Les deux étapes se dégradent : la préparation passe de 1,54 à 2,04 jours en moyenne, le transport de 4,01 à 4,80 jours. Les commandes de décembre ne représentent que 14,7 % des envois, mais elles pèsent beaucoup sur le taux global.
 
 La question pratique est : *le classement des transporteurs tient-il en décembre et hors décembre ?* C'est la **stratification** : on calcule le même indicateur dans des sous-groupes où le facteur gênant est constant, puis on compare.
 
@@ -231,7 +231,7 @@ NUM strate_c_hors 45.7
 NUM ecart_part_max 4.0
 ```
 
-Hors décembre, les taux sont de 12,1 % (A), 21,9 % (B) et 45,7 % (C) ; en décembre, de 41,0 %, 59,9 % et 87,0 %. Le **classement est le même** dans les deux strates (A, puis B, puis C), et l'écart entre transporteurs ne vient donc pas de leur répartition dans l'année : leur part mensuelle ne varie, pour chacun, que de 4,0 points d'un mois à l'autre. En revanche, **décembre aggrave tout le monde** : même le meilleur transporteur voit son taux de retard multiplié par plus de trois.
+Hors décembre, les taux sont de 12,1 % (A), 21,9 % (B) et 45,7 % (C) ; en décembre, de 41,0 %, 59,9 % et 87,0 %. Le **classement est le même** dans les deux strates (A, puis B, puis C). L'écart entre transporteurs ne vient pas non plus de leur répartition dans l'année : leur part mensuelle ne varie, pour chacun, que de 4,0 points entre son mois le plus bas et son mois le plus haut. En revanche, **décembre aggrave tout le monde** : même le meilleur transporteur voit son taux de retard multiplié par plus de trois.
 
 > 🧪 **Remarque.** Ici la stratification confirme la comparaison simple, ce qui n'arrive pas toujours. Si le transporteur C avait assuré la moitié des envois de décembre et presque aucun le reste de l'année, sa mauvaise note aurait été en partie celle de décembre : un classique « paradoxe de Simpson » (volume I, section 1.1). Calculer par strate est le **réflexe de sécurité**, même quand il ne change pas la conclusion.
 
@@ -271,7 +271,7 @@ NUM panier_liv 100
 NUM cout_exces 11 616
 ```
 
-Le transporteur A abîme 0,9 % de ses colis (intervalle de 0,7 à 1,1 %), le B 1,4 % et le C **4,2 %** (3,6 à 4,9 %) : quatre à cinq fois plus que le meilleur. En chiffres bruts : le transporteur C a abîmé 147 colis ; au taux du transporteur A, il en aurait abîmé environ 116 de moins. Si l'on suppose qu'un colis abîmé coûte au moins la valeur d'un panier moyen (100 \$ ici, remplacement ou remboursement), l'excédent de casse du transporteur C représente environ **11 616 \$** sur trois ans, sans compter l'insatisfaction.
+Le transporteur A abîme 0,9 % de ses colis (intervalle de 0,7 à 1,1 %), le B 1,4 % et le C **4,2 %** (3,6 à 4,9 %) : quatre à cinq fois le taux du meilleur. En chiffres bruts : le transporteur C a abîmé 147 colis ; au taux du transporteur A, il en aurait abîmé environ 116 de moins. Si l'on suppose qu'un colis abîmé coûte la valeur d'un panier moyen (100 \$ ici, un remboursement complet ; c'est une hypothèse à vérifier avec la gérante), l'excédent de casse du transporteur C représente environ **11 600 \$** sur trois ans, sans compter l'insatisfaction.
 
 Et le **retard** ? Le chiffrer est plus délicat, parce que le coût direct n'est pas visible dans les livraisons. Un réflexe d'analyste consiste à chercher le signal dans les **retours** : si les clients en retard renvoient plus, c'est un coût mesurable ; s'ils déclarent renvoyer « pour livraison tardive », c'est un indice. Le fichier des retours contient un motif « Livraison tardive » : voyons ce qu'il vaut.
 
@@ -288,6 +288,9 @@ NUM("n_motif_tard", len(rl[rl["motif"] == "Livraison tardive"])); NUM("part_moti
 NUM("eur_motif_tard", rl.loc[rl["motif"] == "Livraison tardive", "montant_rembourse"].sum(), 0)
 NUM("part_motif_ontime", (1 - tard["retard"].dropna().mean()) * 100, 0)
 NUM("n_motif_liv", int(tard["retard"].notna().sum()))
+d_ret = tx.loc[1, "mean"] - tx.loc[0, "mean"]
+se_ret = np.sqrt((tx["mean"] * (1 - tx["mean"]) / tx["size"]).sum())
+NUM("ecart_ret_bas", (d_ret - 1.96 * se_ret) * 100, 1); NUM("ecart_ret_haut", (d_ret + 1.96 * se_ret) * 100, 1)
 ```
 <!--sortie-->
 ```text
@@ -298,11 +301,13 @@ NUM part_motif_tard 12.1
 NUM eur_motif_tard 26 941
 NUM part_motif_ontime 73
 NUM n_motif_liv 424
+NUM ecart_ret_bas -1.5
+NUM ecart_ret_haut 1.1
 ```
 
-Parmi les commandes livrées à l'heure, 18,2 % donnent lieu à un retour ; parmi les commandes livrées en retard, 18,0 %. **Le retard ne fait pas renvoyer davantage.** Le motif « Livraison tardive » existe pourtant : 605 retours (soit 12,1 % des retours) pour 26 941 \$ remboursés sur trois ans. Mais, parmi les retours de ce type que l'on peut relier à une livraison en ligne (424), **73 % concernent une commande livrée à l'heure** : le motif déclaré ne correspond pas au retard réel.
+Parmi les commandes livrées à l'heure, 18,2 % donnent lieu à un retour ; parmi les commandes livrées en retard, 18,0 %. **On ne détecte aucun lien entre le retard et les retours** : l'intervalle à 95 % de l'écart va de −1,5 à +1,1 point, ce qui écarte un effet important, pas un petit effet. Le motif « Livraison tardive » existe pourtant : 605 retours (soit 12,1 % des retours) pour 26 941 \$ remboursés sur trois ans. Mais, parmi les retours de ce type que l'on peut relier à une livraison en ligne (424), **73 % concernent une commande livrée à l'heure**, exactement la part des livraisons à l'heure parmi toutes les commandes : le motif déclaré ne dit rien du retard réel.
 
-> ⚠️ **Piège.** Un motif de retour est une **déclaration**, pas un constat. Il peut cacher un autre motif (on invoque la livraison pour ne pas dire « changement d'avis »), refléter une mauvaise saisie, ou relever d'une perception (« six jours, c'est long »). Avant de chiffrer le « coût du retard » avec les motifs, comparez-les à la réalité mesurée, comme ici. Le seul coût du retard que ces données **établissent** est donc nul en remboursements : le coût réel est ailleurs (réputation, réachat), et il se mesure avec d'autres données (enquête de satisfaction, taux de réachat).
+> ⚠️ **Piège.** Un motif de retour est une **déclaration**, pas un constat. Il peut cacher un autre motif (on invoque la livraison pour ne pas dire « changement d'avis »), refléter une mauvaise saisie, ou relever d'une perception (« six jours, c'est long »). Avant de chiffrer le « coût du retard » avec les motifs, comparez-les à la réalité mesurée, comme ici. Ces données ne montrent donc **aucun coût mesurable en remboursements** ; le coût réel est peut-être ailleurs (réputation, réachat), et il se mesure avec d'autres données (enquête de satisfaction, taux de réachat).
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 11 : application 11.3, exercice 11.5.
 
@@ -330,7 +335,7 @@ NUM dt_rel 0.77
 | Colis abîmés (A, B, C) | 1,0 %, 1,4 %, 3,5 % | 0,9 %, 1,4 %, 4,2 % |
 | Décembre : préparation, transport | + 0,5 jour, + 0,8 jour | + 0,50 jour, + 0,79 jour |
 
-Les écarts de délai sont retrouvés à quelques centièmes de jour près. Le taux de colis abîmés du transporteur C (4,2 %) est un peu supérieur au taux programmé (3,5 %), mais l'intervalle de 3,6 à 4,9 % n'exclut la valeur programmée que de justesse : sur un seul échantillon de 3 496 envois, un écart de cette taille se produit environ une fois sur vingt (c'est la définition d'un intervalle à 95 %). **Un taux de casse se connaît à quelques dixièmes de point près, pas davantage**.
+Les écarts de délai sont retrouvés à quelques centièmes de jour près. Le taux de colis abîmés du transporteur C (4,2 %) est un peu supérieur au taux programmé (3,5 %), mais l'intervalle de 3,6 à 4,9 % manque de justesse la valeur programmée. Ce n'est pas une contradiction : un intervalle à 95 % manque la vraie valeur environ une fois sur vingt, et nous en avons calculé plusieurs dans cette section. **Même avec 3 496 envois, un taux de casse ne se connaît qu'à quelques dixièmes de point près**.
 
 ```python hide
 NUM("prep_dec_delta", liv.loc[liv["mois"] == 12, "preparation"].mean() - liv.loc[liv["mois"] != 12, "preparation"].mean(), 2)

@@ -19,7 +19,7 @@ C'est une phrase honnête, et elle est **utile** : elle dit à la gérante qu'on
 | Promotion : {{promo_pct:+.0f}} % | « Un jour de promotion apporte environ {{promo_pct:.0f}} % de commandes de plus, toutes choses égales par ailleurs » | « La promotion cause {{promo_pct:.0f}} % de ventes en plus partout et toujours » |
 | Publicité : {{pub_pct:+.1f}} % ({{pub_lo:+.1f}} ; {{pub_hi:+.1f}}) | « Pas d'effet détecté ; un effet de quelques pour cent n'est pas exclu » | « La publicité ne marche pas » |
 | Pluie : {{pluie_pct:+.1f}} % ({{pluie_lo:+.1f}} ; {{pluie_hi:+.1f}}) | « Les jours de pluie sont peut-être un peu plus calmes ; l'effet, s'il existe, est petit » | « La pluie n'a aucun effet » |
-| Samedi : {{p_sam:+.0f}} % | « À date égale, un samedi apporte près de {{p_sam:.0f}} % de commandes de plus qu'un lundi » | « Il faut ouvrir plus de jours le samedi » |
+| Samedi : {{p_sam:+.0f}} % | « À mois et conditions comparables, un samedi apporte près de {{p_sam:.0f}} % de commandes de plus qu'un lundi » | « Il faut ouvrir plus longtemps le samedi » |
 
 ```python hide
 mod_ci = mod.conf_int()
@@ -37,16 +37,18 @@ Trois confusions reviennent sans cesse.
 
 **Points ou pour cent.** Si le taux de retour passe de 6 % à 8 %, c'est une hausse de 2 **points** de pourcentage, mais de 33 % **en valeur relative** (volume I, section 1.5.1). Un coefficient de régression sur le logarithme est toujours relatif ; un coefficient de régression linéaire sur un taux est en points.
 
-**Commandes ou chiffre d'affaires.** Ce que la gérante appelle « rapporter » est le chiffre d'affaires, voire la marge, pas le nombre de commandes. Refaisons l'estimation sur le chiffre d'affaires du jour : la promotion y représente {{promo_ca:+.1f}} %, au lieu de {{promo_pct:+.1f}} % pour les commandes. Les promotions font venir des clients, mais avec des remises ; en dollars, l'effet d'un jour de promotion est d'environ **{{ca_en_plus:.0f}} \$** de chiffre d'affaires de plus (hors effet sur la marge, qu'il faudrait mesurer avec le coût des produits : voir le chapitre 9).
+**Commandes ou chiffre d'affaires.** Ce que la gérante appelle « rapporter » est le chiffre d'affaires, voire la marge, pas le nombre de commandes. Refaisons l'estimation sur le chiffre d'affaires du jour : la promotion y représente {{promo_ca:+.1f}} %, au lieu de {{promo_pct:+.1f}} % pour les commandes. Les promotions font venir des clients, mais avec des remises ; en dollars, l'effet d'un jour de promotion est d'environ **{{ca_en_plus:.0f}} \$** de chiffre d'affaires de plus, avec une fourchette très large, de {{ca_lo:.0f}} à {{ca_hi:.0f}} \$ (hors effet sur la marge, qu'il faudrait mesurer avec le coût des produits : voir le chapitre 9).
 
 ```python hide
 moy_ca_promo = jr.loc[jr["promo_active"] == 1, "chiffre_affaires"].mean()
 ca_en_plus = moy_ca_promo * (1 - 1 / np.exp(mod_ca.params["promo_active"]))
 NUM("ca_en_plus", round(ca_en_plus, 0)); NUM("moy_ca_promo", round(moy_ca_promo, 0))
+ca_lo, ca_hi = (moy_ca_promo * (1 - 1 / np.exp(v)) for v in ic_ca)
+NUM("ca_lo", round(ca_lo, 0)); NUM("ca_hi", round(ca_hi, 0)); NUM("ca_lo_semaine", round(7 * ca_lo, 0)); NUM("ca_hi_semaine", round(7 * ca_hi, 0))
 NUM("jours_sup", 7); NUM("ca_sup_semaine", round(7 * ca_en_plus, 0))
 ```
 
-Voici la réponse chiffrée à la décision de la gérante (trois semaines de promotion en janvier plutôt que deux) : **une semaine de promotion de plus**, soit 7 jours, représente environ {{ca_sup_semaine:,.0f}} \$ de chiffre d'affaires de plus, **sous réserve** que les jours de janvier se comportent comme les jours de promotion de l'ensemble des données (hypothèse forte), et avant de regarder la marge. C'est un ordre de grandeur, pas une prévision.
+Voici la réponse chiffrée à la décision de la gérante (trois semaines de promotion en janvier plutôt que deux) : **une semaine de promotion de plus**, soit 7 jours, représente environ {{ca_sup_semaine:,.0f}} \$ de chiffre d'affaires de plus (de {{ca_lo_semaine:,.0f}} à {{ca_hi_semaine:,.0f}} \$ selon l'intervalle), **sous réserve** que les jours de janvier se comportent comme les jours de promotion de l'ensemble des données (hypothèse forte) et que la promotion ne fasse pas seulement avancer des achats qui auraient eu lieu plus tard, et avant de regarder la marge. C'est un ordre de grandeur, pas une prévision.
 
 ### 3.2.3 Montrer les effets
 
@@ -54,7 +56,7 @@ Un tableau de coefficients est un mauvais support. Deux graphiques disent l'esse
 
 **Le graphique des effets** montre, pour chaque variable d'intérêt, l'estimation et son intervalle de confiance, sur une même échelle (en pourcentage), avec une ligne verticale à zéro. On y voit d'un coup d'œil ce qui est détecté (l'intervalle ne touche pas zéro) et ce qui ne l'est pas. **Le graphique des effets marginaux** montre ce que le modèle prévoit quand **une seule** variable change, les autres restant ce qu'elles sont : ici, le nombre moyen de commandes par jour en fonction de la dépense publicitaire hebdomadaire.
 
-![À gauche, effets estimés en pourcentage de commandes, avec intervalle de confiance à 95 %. À droite, commandes moyennes par jour prévues par le modèle selon la dépense publicitaire hebdomadaire, avec sa bande d'incertitude.](figures/ch03-effets.png)
+![À gauche, effets estimés en pourcentage de commandes, avec intervalle de confiance à 95 % (point orange : l'intervalle contient zéro). À droite, commandes moyennes par jour prévues par le modèle selon la dépense publicitaire hebdomadaire, avec sa bande d'incertitude.](figures/ch03-effets.png)
 
 ```python hide
 rng3 = np.random.default_rng(42)
@@ -66,7 +68,8 @@ for i, (lib, cle_, _) in enumerate(noms_eff[::-1]):
     axs[0].plot([lo_, hi_], [i, i], color=BLEU, lw=2); axs[0].plot(est, i, "o", color=BLEU if lo_ > 0 or hi_ < 0 else ORANGE, ms=6)
 axs[0].set_yticks(range(len(noms_eff))); axs[0].set_yticklabels([n[0] for n in noms_eff[::-1]], fontsize=8)
 axs[0].axvline(0, color=ENCRE2, lw=0.9); axs[0].set_xlabel("Effet sur les commandes (%), intervalle à 95 %"); axs[0].set_title("Effets estimés", loc="left", fontsize=10)
-vals = np.linspace(0.3, 3.4, 30); cov_b = mod.cov_params().values; beta = mod.params.values
+vals = np.linspace(0.7, 3.7, 30)        # seulement les dépenses réellement observées : pas d'extrapolation
+cov_b = mod.cov_params().values; beta = mod.params.values
 tirages = rng3.multivariate_normal(beta, cov_b, 300)
 ipub = mod.model.exog_names.index("pub_hebdo")
 def moyenne_prevue(b, v):
@@ -84,7 +87,7 @@ NUM("marg_v_bas", round(vals[0], 1)); NUM("marg_v_haut", round(vals[-1], 1))
 
 À droite, la courbe est presque **plate** : de {{marg_v_bas:.1f}} k\$ à {{marg_v_haut:.1f}} k\$ de dépense hebdomadaire, les commandes moyennes passent de {{marg_bas:.1f}} à {{marg_haut:.1f}} par jour, et la bande d'incertitude au bord droit ({{marg_lo_haut:.1f}} à {{marg_hi_haut:.1f}}) englobe aussi bien une hausse qu'une baisse. Montrer cette bande à la gérante vaut mieux qu'un long discours : le modèle n'a pas de réponse sur la publicité.
 
-> 💡 **Intuition.** Les graphiques d'effets rendent visible un fait que les tableaux cachent : un effet « non significatif » n'est pas un effet nul, c'est un **intervalle large**. Un intervalle qui va de −5 % à +6 % ne dit pas « zéro » ; il dit « nous ne savons pas ».
+> 💡 **Intuition.** Les graphiques d'effets rendent visible un fait que les tableaux cachent : un effet « non significatif » n'est pas un effet nul, c'est un **intervalle qui contient zéro**, et sa largeur compte. Un intervalle qui va de −5 % à +6 % ne dit pas « zéro » ; il dit « nous ne savons pas ». Un intervalle étroit, comme celui de la pluie, en dit davantage : s'il y a un effet, il est petit.
 
 ### 3.2.4 Comparer les variables : standardisation et importance
 
@@ -119,7 +122,7 @@ NUM("pub_sd_pct", round(O.pct(mod.params["pub_hebdo"] * jr["pub_hebdo"].std()), 
 
 Le **jour de la semaine** explique à lui seul {{imp_jour:.0f}} points de $R^2$, le mois {{imp_mois:.0f}}, la tendance {{imp_tend:.0f}}, la promotion {{imp_promo:.0f}}, la publicité et la pluie presque rien. Faut-il conclure que la promotion est « peu importante » ? Non, et c'est la leçon de cette section : **l'importance pour expliquer la variance n'est pas un levier d'action**. Le jour de la semaine explique beaucoup de variations, mais on ne peut pas l'activer ; la promotion en explique peu parce qu'elle ne concerne que {{n_promo}} jours sur {{n_jours}}, mais c'est **la** variable que la gérante peut décider. Pour une décision, on regarde l'**effet de la variable que l'on peut piloter**, avec son intervalle, pas son rang dans un classement d'importance.
 
-> ⚠️ **Piège.** Les classements d'importance dépendent de la **variabilité** de chaque variable dans les données (une variable qui ne varie presque pas explique peu), de l'**ordre** dans lequel on les ajoute quand elles sont liées entre elles, et ne disent rien de la **causalité**. Servez-vous-en pour comprendre la structure du modèle, pas pour hiérarchiser des actions.
+> ⚠️ **Piège.** Les classements d'importance dépendent de la **variabilité** de chaque variable dans les données (une variable qui ne varie presque pas explique peu), de la **méthode** quand les variables sont liées entre elles (ce que la publicité et le mois expliquent en commun n'est ici attribué à aucun des deux), et ne disent rien de la **causalité**. Servez-vous-en pour comprendre la structure du modèle, pas pour hiérarchiser des actions.
 
 ### 3.2.5 Les formulations à éviter
 
@@ -130,7 +133,7 @@ Voici les phrases que l'on entend le plus souvent, et leur version corrigée.
 | « La promotion **cause** {{promo_pct:.0f}} % de commandes. » | Une régression sur données d'observation mesure une association, ajustée sur les variables incluses : des facteurs oubliés peuvent subsister. | « À jours comparables, les jours de promotion ont {{promo_pct:.0f}} % de commandes de plus. » |
 | « Le coefficient de la pluie est faible, **donc la pluie ne compte pas**. » | Un intervalle qui contient zéro dit « incertain », pas « nul ». Et l'effet est compensé entre canaux. | « Pas d'effet net détecté de la pluie ; il peut être petit. » |
 | « p < 0,05 : **l'effet est important**. » | La p-valeur dit si l'effet est distinguable du hasard, pas s'il est grand. | « L'effet est de X %, avec un intervalle de … à …. » |
-| « $R^2$ de {{r2:.0%}} : **le modèle est excellent pour prédire**. » | Le $R^2$ est calculé sur les données d'ajustement ; il est dopé par le jour de la semaine et le mois, qui sont connus à l'avance. | « Sur 2025, que le modèle n'a pas vue, l'erreur moyenne est de {{mae:.1f}} commandes par jour. » |
+| « $R^2$ de {{r2:.0%}} : **le modèle est excellent pour prédire**. » | Le $R^2$ est calculé sur les données d'ajustement ; il ne dit rien de l'erreur commise sur des jours nouveaux. | « Sur 2025, que le modèle n'a pas vue, l'erreur moyenne est de {{mae:.1f}} commandes par jour. » |
 | « Chaque dollar de publicité rapporte {{naif_pente:.2f}} commande. » | C'est le coefficient du modèle sans contrôle (section 3.1.2), où la saison se cache dans la publicité. | « Après contrôle de la saison, nous ne détectons pas d'effet de la publicité. » |
 | « Toutes choses égales par ailleurs, une promotion un dimanche… » | Si la combinaison n'existe pas dans les données (ou presque), le modèle extrapole. | Vérifier qu'il y a des jours comparables avant de projeter. |
 
@@ -140,14 +143,14 @@ Voici ce que vous pouvez lui écrire, sans aucun terme technique, avec les chiff
 
 > **Objet : ce que disent les 3 ans de ventes sur la promotion et la publicité.**
 > 1. **Promotion** : à jours comparables (même jour de la semaine, même mois, même tendance), un jour de promotion apporte environ {{promo_pct:.0f}} % de commandes de plus, soit {{sup_promo:.0f}} par jour, avec une fourchette de {{sup_lo:.0f}} à {{sup_hi:.0f}}.
-> 2. **Chiffre d'affaires** : à cause des remises, l'effet sur le chiffre d'affaires est plus faible ({{promo_ca:+.0f}} %), soit environ {{ca_en_plus:.0f}} \$ par jour de promotion ; la marge reste à vérifier.
+> 2. **Chiffre d'affaires** : à cause des remises, l'effet sur le chiffre d'affaires est plus faible ({{promo_ca:+.0f}} %), soit environ {{ca_en_plus:.0f}} \$ par jour de promotion, et mal connu (entre {{ca_lo:.0f}} et {{ca_hi:.0f}} \$) ; la marge reste à vérifier.
 > 3. **Publicité** : nos données ne permettent pas de détecter un effet ; une expérience volontaire (changer la dépense au hasard sur quelques semaines) serait nécessaire pour trancher.
 > 4. **Calendrier** : le jour de la semaine et le mois pèsent bien plus que tout le reste ; le samedi apporte près de {{p_sam:.0f}} % de commandes de plus qu'un lundi.
 > 5. **Fiabilité** : en prévision, le modèle se trompe de {{mae:.1f}} commandes par jour en moyenne sur 2025, soit {{mape:.0f}} % ; c'est utile pour planifier, pas pour piloter au jour le jour.
 
 > ✅ **À retenir.**
 > - Une phrase d'interprétation contient l'**effet**, son **incertitude** et ses **conditions**.
-> - Un intervalle qui contient zéro dit « **on ne sait pas** », pas « zéro ».
+> - Un intervalle qui contient zéro dit « **on ne sait pas s'il y a un effet** », pas « zéro » ; sa largeur dit jusqu'où l'effet pourrait aller.
 > - Distinguez **relatif et absolu**, **points et pour cent**, **commandes et chiffre d'affaires**.
 > - Montrez des **graphiques d'effets** avec leurs intervalles plutôt que des tableaux.
 > - L'**importance pour la variance** n'est pas un **levier d'action**.

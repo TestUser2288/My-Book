@@ -46,9 +46,9 @@ figure : ch01-panier.png
 
 Trois lectures du même panier, chacune répond à une question différente :
 
-- **L'histogramme ordinaire** (à gauche) montre la forme : un pic vers 30 à 60 \$, puis une longue queue. La moyenne (trait plein) est tirée vers la droite par la queue, la médiane (trait pointillé) reste au pied du pic.
-- **L'échelle logarithmique** (au milieu) étire les petits montants et comprime les grands. Chaque graduation multiplie par deux ou par cinq au lieu d'ajouter une quantité fixe. La forme devient presque une cloche : c'est le signe que les paniers se comportent par **multiples** plus que par **ajouts**. Elle montre aussi ce que l'échelle ordinaire cachait : un petit bloc de paniers de quelques dollars, à gauche (les commandes d'un seul petit article).
-- **La boîte à moustaches** (à droite) résume la distribution en cinq nombres : la boîte va du premier au troisième quartile (42,9 \$ à 135,4 \$), le trait orange est la médiane, les moustaches s'étendent jusqu'aux valeurs les plus éloignées qui ne sont pas jugées extrêmes. Elle ne montre pas la forme, mais elle permet de **comparer** facilement plusieurs groupes côte à côte, ce que l'on fera en 1.2.
+- **L'histogramme ordinaire** (à gauche) montre la forme : un pic vers 30 à 60 \$, puis une longue queue. La moyenne (trait plein) est tirée vers la droite par la queue, la médiane (trait pointillé) reste plus près du pic.
+- **L'échelle logarithmique** (au milieu) étire les petits montants et comprime les grands. D'une graduation à la suivante, le montant est multiplié (par 2 ou par 2,5) au lieu d'augmenter d'une quantité fixe. La forme devient presque une cloche : c'est le signe que les paniers se comportent par **multiples** plus que par **ajouts**. Elle montre aussi ce que l'échelle ordinaire cachait : un petit bloc de paniers de quelques dollars, à gauche (les commandes d'un seul petit article).
+- **La boîte à moustaches** (à droite) résume la distribution en cinq nombres : la boîte va du premier au troisième quartile (42,9 \$ à 135,4 \$), le trait orange est la médiane, les moustaches s'étendent jusqu'aux valeurs les plus éloignées qui ne sont pas jugées extrêmes (les paniers au-delà, nombreux ici, ne sont pas dessinés pour garder la figure lisible). Elle ne montre pas la forme, mais elle permet de **comparer** facilement plusieurs groupes côte à côte, ce que l'on fera en 1.2.
 
 ```python
 lx = np.log(x)
@@ -63,7 +63,7 @@ rapport entre le centile 99 et la médiane : 4.8
 
 > 💡 **Quand passer au logarithme ?** Quand la variable est positive, très asymétrique à droite, et que **les écarts relatifs** (« deux fois plus ») ont plus de sens que les écarts absolus (« 50 \$ de plus »). C'est le cas des montants, des durées, des tailles. Le logarithme ne change pas les données, seulement l'échelle de lecture. Ici, il ramène l'asymétrie de 1,85 à −0,71 : la queue a disparu, remplacée par une légère traîne à gauche (les petits paniers). Les modèles du chapitre 3 en tireront parti.
 
-> ⚠️ **Piège : l'écart-type d'une variable asymétrique.** L'écart-type du panier (80,7 \$) est presque égal à sa moyenne (100,4 \$). Pour une cloche, 68 % des valeurs seraient à moins d'un écart-type de la moyenne, donc entre 20 \$ et 181 \$. Ici, 78,2 % des paniers s'y trouvent : la règle ne tient pas, puisque la distribution n'a pas la forme d'une cloche. Pour décrire la dispersion d'une variable asymétrique, **préférez les quartiles et les centiles**, qui ne supposent aucune forme.
+> ⚠️ **Piège : l'écart-type d'une variable asymétrique.** L'écart-type du panier (80,7 \$) atteint 80 % de sa moyenne (100,4 \$). Pour une cloche, 68 % des valeurs seraient à moins d'un écart-type de la moyenne, donc entre 20 \$ et 181 \$. Ici, 78,2 % des paniers s'y trouvent : la règle ne tient pas, puisque la distribution n'a pas la forme d'une cloche. Pour décrire la dispersion d'une variable asymétrique, **préférez les quartiles et les centiles**, qui ne supposent aucune forme.
 
 ### 1.1.2 Choisir les classes d'un histogramme
 
@@ -91,13 +91,13 @@ figure : ch01-classes.png
 
 ![Le même panier avec 5, 17 et 177 classes.](figures/ch01-classes.png)
 
-Avec **5 classes**, l'histogramme est lisible mais trompeur : la première classe (0 à 200 \$) concentre presque tout, on ne voit plus le pic. Avec **177 classes**, on voit le pic et la queue, mais aussi des irrégularités qui ne sont que du hasard d'échantillonnage. Les **17 classes** sont un bon compromis pour une présentation. Pour une exploration, **essayez deux ou trois valeurs** et gardez le dessin qui montre la forme sans les dents de scie. La règle n'est pas sacrée : elle sert à ne pas partir d'un mauvais choix.
+Avec **5 classes**, l'histogramme est lisible mais trompeur : la première classe (0 à 200 \$) concentre presque tout, on ne voit plus le pic. Avec **177 classes**, on voit le pic et la queue, mais aussi des irrégularités qui n'apprennent rien sur la forme : le hasard d'échantillonnage, et quelques prix du catalogue qui reviennent souvent. Les **17 classes** sont un bon compromis pour une présentation, au prix d'un détail : la première classe devient la plus haute, et l'on ne voit plus que les tout petits paniers sont plus rares. Pour une exploration, **essayez deux ou trois valeurs** et gardez le dessin qui montre la forme sans les dents de scie. La règle n'est pas sacrée : elle sert à ne pas partir d'un mauvais choix.
 
 > 🧭 **En pratique.** Pour un petit nombre de classes, choisissez des **bornes lisibles** (0, 50, 100, 150… plutôt que 0, 47,3, 94,6…). Ce qui se lit mal ne se retient pas.
 
 ### 1.1.3 Une variable discrète : le délai de livraison
 
-Le délai de livraison est mesuré en jours entiers : c'est une variable **discrète**. On la représente par un diagramme en bâtons (une barre par valeur), pas par un histogramme à classes.
+Le délai de livraison, compté de la commande à la livraison, est mesuré en jours entiers : c'est une variable **discrète**. On la représente par un diagramme en bâtons (une barre par valeur), pas par un histogramme à classes.
 
 ```python
 d = liv["delai"]
@@ -148,7 +148,7 @@ figure : ch01-barres.png
 
 ![Fréquences de trois variables qualitatives : code promo des commandes, motif des retours, catégorie des lignes vendues.](figures/ch01-barres.png)
 
-Trois phrases se lisent immédiatement. **Codes promo** : 84,2 % des commandes n'utilisent aucun code ; parmi les codes, `SOLDES` (8,3 %) domine. **Motifs de retour** : « mauvais choix » et « changement d'avis » représentent ensemble 61,7 % des retours, alors que « défaut » n'en représente que 18,2 % : la majorité des retours n'est pas un problème de qualité du produit. **Catégories** : les six catégories pèsent de 12,3 % à 19,8 % des lignes vendues, sans domination écrasante.
+Trois phrases se lisent immédiatement. **Codes promo** : 84,2 % des commandes n'utilisent aucun code ; parmi les codes, `SOLDES` (8,3 %) domine. **Motifs de retour** : « mauvais choix » et « changement d'avis » représentent ensemble 61,7 % des retours, alors que « défaut » n'en représente que 18,2 % : d'après le motif déclaré, la majorité des retours n'est pas un problème de qualité du produit. **Catégories** : les six catégories pèsent de 12,3 % à 19,8 % des lignes vendues, sans domination écrasante.
 
 Deux précautions concernent les **modalités rares**. Le code `BIENVENUE` n'apparaît que dans 0,9 % des commandes. Une modalité aussi rare est **fragile** : toute statistique calculée sur elle (un panier moyen, un taux de retour) reposera sur peu de lignes. On peut la regrouper avec d'autres dans une classe « Autres », à condition de le dire, ou la garder en sachant qu'on lira ses chiffres avec prudence. Et quand une variable compte **beaucoup de modalités**, on ne dessine que les plus fréquentes et on regroupe le reste.
 
@@ -231,7 +231,7 @@ figure : ch01-axe-tronque.png
 
 À gauche, la barre de 2025 semble **presque trois fois** plus haute que celle de 2024 ; à droite, on voit une hausse de 3,5 %. Les deux dessins utilisent les mêmes nombres. Règle : **un diagramme en barres commence à zéro**. Pour une courbe, où l'on regarde la forme et non la hauteur, on peut resserrer l'axe, à condition de le dire.
 
-**Le piège des trop nombreuses classes.** Un histogramme à 177 classes ou un diagramme à 30 barres ne montre plus une forme : il montre un bruit. Regroupez.
+**Le piège des trop nombreuses classes.** Un histogramme à 177 classes ou un diagramme à 30 barres noie la forme dans le bruit. Regroupez.
 
 > ✅ **À retenir.** Une variable se **résume** (centre, dispersion, forme), se **dessine** (selon son type) et se **dit en une phrase**. La médiane, les quartiles et les centiles sont les résumés les plus sûrs d'une variable asymétrique ; le logarithme est l'outil des montants ; une barre commence à zéro ; une série se lit dans l'ordre.
 

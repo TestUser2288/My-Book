@@ -1,6 +1,6 @@
 # Série 2 (Data Analyst), Volume I : Fondations
 
-*Statistique, Excel, SQL, Python et R, collecte de données.* **Écrit** : livre (213 p.) et cahier d'exercices et d'applications (108 p.). Voir `/HANDOFF.md` (section 17) et `/CONVENTIONS.md`.
+*Statistique, Excel, SQL, Python et R, collecte de données.* **Écrit** : livre (215 p.) et cahier d'exercices et d'applications (108 p.). Voir `/HANDOFF.md` (section 17) et `/CONVENTIONS.md`.
 
 | Chapitre | Contenu |
 |---|---|

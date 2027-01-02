@@ -62,6 +62,7 @@ def indicateurs_boutique(D, annee=2025):
     cr = cr[cr["mois"].str[:4] == str(annee)]
     nouveaux = int((pd.to_datetime(cli["date_inscription"]).dt.year == annee).sum())
     c_an = cmd[cmd["annee"] == annee]
+    inscrits = int((pd.to_datetime(cli["date_inscription"]).dt.year <= annee).sum())          # clients inscrits à la fin de l'année étudiée
     livr = liv[liv["date_commande"].str[:4] == str(annee)]
     v = [("Taux de marge brute (HT)", a["marge"].sum() / (ca / 1.2) * 100, 1),
          ("Taux de retour (lignes)", a["retournee"].mean() * 100, -1),
@@ -72,7 +73,7 @@ def indicateurs_boutique(D, annee=2025):
          ("Taux de rupture de stock", stk["rupture"].mean() * 100 if annee == 2025 else np.nan, -1),
          ("Livraisons à l'heure", (1 - livr["retard"].mean()) * 100, 1),
          ("Coût d'acquisition d'un client", cr["marketing"].sum() / nouveaux, -1),
-         ("Clients actifs à 12 mois", c_an["id_client"].nunique() / len(cli) * 100, 1),
+         ("Clients actifs à 12 mois", c_an["id_client"].nunique() / inscrits * 100, 1),
          ("Part des frais de personnel dans le CA", cr["frais_personnel"].sum() / cr["ca_ht"].sum() * 100, -1)]
     return pd.DataFrame(v, columns=["indicateur", "valeur", "sens"])
 

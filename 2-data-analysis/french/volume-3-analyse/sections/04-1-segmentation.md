@@ -29,7 +29,7 @@ Le bon réflexe est de commencer par les règles : elles donnent une référence
 
 ### 4.1.2 Des segments par règles métier
 
-Prenons cinq segments, fondés sur la dernière année et sur l'ancienneté d'inscription : les **nouveaux** (inscrits depuis moins de douze mois), les **réguliers** (au moins trois commandes sur douze mois), les **occasionnels** (une ou deux), les **endormis** (déjà clients, mais aucune commande sur douze mois) et ceux qui **n'ont jamais commandé**. L'appel suivant fabrique ces segments en une instruction.
+Prenons cinq segments, fondés sur la dernière année et sur l'ancienneté d'inscription : les **nouveaux** (inscrits depuis moins de douze mois), les **réguliers** (au moins trois commandes sur douze mois), les **occasionnels** (une ou deux), les **endormis** (déjà clients, mais aucune commande sur douze mois) et ceux qui **n'ont jamais commandé**. L'appel suivant fabrique ces segments en une instruction, `np.select`, qui retient la première règle vérifiée.
 
 ```python
 deb = O.FIN - pd.Timedelta(days=365)
@@ -54,11 +54,12 @@ Endormis             931          15.5      0.0
 Jamais commandé      896          14.9      0.0
 ```
 
-Ce simple tableau est déjà un résultat : **29 % des clients réalisent 74 % du chiffre d'affaires des douze derniers mois**, tandis que 30 % des clients n'ont **rien acheté depuis douze mois** (931 endormis, et 896 qui n'ont jamais commandé). La gérante sait où est l'enjeu. Remarquez au passage une précaution : les règles s'appliquent **dans un ordre** (un nouveau client n'est pas aussi « régulier »), et cet ordre est une décision à écrire.
+Ce simple tableau est déjà un résultat : **29 % des clients réalisent 74 % du chiffre d'affaires des douze derniers mois**, tandis que 30 % des clients, inscrits depuis plus d'un an, n'ont **rien acheté depuis douze mois** (931 endormis, et 896 qui n'ont jamais commandé) ; s'y ajoutent 298 des 634 nouveaux, qui n'ont pas encore passé de commande. La gérante sait où est l'enjeu. Remarquez au passage une précaution : les règles s'appliquent **dans un ordre** (un nouveau client n'est pas aussi « régulier »), et cet ordre est une décision à écrire.
 
 ```python hide
 assert [int(x) for x in t.loc[["Réguliers", "Occasionnels", "Nouveaux", "Endormis", "Jamais commandé"], "clients"]] == [1726, 1813, 634, 931, 896]
 assert round(t.loc["Réguliers", "part_ca"], 1) == 73.9
+assert int(((b["segment"] == "Nouveaux") & (b["n12"] == 0)).sum()) == 298
 ```
 
 ### 4.1.3 Les k-moyennes, à la main sur six clients
@@ -82,13 +83,13 @@ Les deux variables n'ont pas la même échelle (des unités contre des dizaines 
 | Client | Commandes (z) | Panier (z) | Distance à A | Distance à F | Segment |
 |---|---|---|---|---|---|
 | A | −1,13 | −1,48 | 0,00 | 3,38 | 1 |
-| B | −0,90 | −0,33 | 1,17 | 2,52 | 1 |
-| C | −0,90 | −0,91 | 0,61 | 2,83 | 1 |
+| B | −0,90 | −0,33 | 1,17 | 2,53 | 1 |
+| C | −0,90 | −0,91 | 0,62 | 2,84 | 1 |
 | D | 0,68 | 0,53 | 2,70 | 0,73 | 2 |
 | E | 0,90 | 1,39 | 3,52 | 0,73 | 2 |
 | F | 1,35 | 0,81 | 3,38 | 0,00 | 2 |
 
-La distance de B à A vaut $\sqrt{(-0{,}90+1{,}13)^2+(-0{,}33+1{,}48)^2}\approx1{,}17$ : c'est un théorème de Pythagore sur les valeurs standardisées. Chaque client rejoint le centre le plus proche : A, B, C forment le segment 1, D, E, F le segment 2. On recalcule alors les centres : celui du segment 1 est $(-0{,}98 ; -0{,}91)$, celui du segment 2 est $(0{,}98 ; 0{,}91)$. Recalculées, les distances donnent **les mêmes affectations** : l'algorithme a convergé en une itération. La somme des carrés des distances de chaque client à son centre, que l'on appelle l'**inertie**, vaut environ 1,3 ; c'est la quantité que l'algorithme cherche à rendre petite.
+La distance de B à A vaut $\sqrt{(-0{,}90+1{,}13)^2+(-0{,}33+1{,}48)^2}\approx1{,}17$ : c'est un théorème de Pythagore sur les valeurs standardisées. Chaque client rejoint le centre le plus proche : A, B, C forment le segment 1, D, E, F le segment 2. On recalcule alors les centres : celui du segment 1 est $(-0{,}98 ; -0{,}91)$, celui du segment 2 est $(0{,}98 ; 0{,}91)$. Recalculées, les distances donnent **les mêmes affectations** : l'algorithme a convergé en une itération. La somme des carrés des distances de chaque client à son centre, que l'on appelle l'**inertie**, vaut environ 1,3 ; c'est la quantité que l'algorithme cherche à rendre petite. Sur des données moins simples, le résultat dépend des centres de départ : on relance donc l'algorithme plusieurs fois (dix fois dans nos appels, `n_init=10`) et l'on garde la solution dont l'inertie est la plus faible.
 
 ```python hide
 pts = pd.DataFrame({"commandes": [1, 2, 2, 9, 10, 12], "panier": [60, 80, 70, 95, 110, 100]}, index=list("ABCDEF"))
@@ -97,7 +98,7 @@ z = (pts - m) / sd
 assert (round(m["commandes"], 2), round(m["panier"], 2), round(sd["commandes"], 2), round(sd["panier"], 2)) == (6.0, 85.83, 4.43, 17.42)
 assert np.allclose(z.values, [[-1.13, -1.48], [-0.9, -0.33], [-0.9, -0.91], [0.68, 0.53], [0.9, 1.39], [1.35, 0.81]], atol=0.006)
 dA = np.sqrt(((z.values - z.values[0]) ** 2).sum(1)); dF = np.sqrt(((z.values - z.values[5]) ** 2).sum(1))
-assert np.allclose(dA, [0.0, 1.17, 0.61, 2.7, 3.52, 3.38], atol=0.015) and np.allclose(dF, [3.38, 2.52, 2.83, 0.73, 0.73, 0.0], atol=0.015)   # tableau arrondi à deux décimales
+assert np.allclose(dA, [0.0, 1.17, 0.62, 2.7, 3.52, 3.38], atol=0.0051) and np.allclose(dF, [3.38, 2.53, 2.84, 0.73, 0.73, 0.0], atol=0.0051)   # tableau arrondi à deux décimales
 lab = (dF < dA).astype(int)
 assert lab.tolist() == [0, 0, 0, 1, 1, 1]
 c1, c2 = z.values[lab == 0].mean(0), z.values[lab == 1].mean(0)
@@ -151,7 +152,7 @@ tailles des segments sans transformation ni standardisation : [378, 641, 968, 28
 L'algorithme demande k à l'avance. Deux outils aident à le choisir, aucun ne tranche seul.
 
 - Le **coude** : on trace l'inertie (la dispersion à l'intérieur des groupes) selon k. Elle baisse toujours quand k augmente (avec autant de groupes que de clients, elle est nulle) ; on cherche un k après lequel la baisse devient lente. Sur nos données, la courbe descend régulièrement, **sans cassure nette**.
-- La **silhouette** de chaque client compare la distance moyenne aux autres membres de son groupe (a) à la distance moyenne aux membres du groupe voisin le plus proche (b) : $s=(b-a)/\max(a,b)$. Elle vaut 1 si le client est bien à sa place, 0 s'il est entre deux groupes, un nombre négatif s'il est mal classé. On moyenne sur tous les clients.
+- La **silhouette** de chaque client compare la distance moyenne aux autres membres de son groupe (a) à la distance moyenne aux membres du groupe voisin le plus proche (b) : $s=(b-a)/\max(a,b)$. Elle vaut 1 si le client est bien à sa place, 0 s'il est entre deux groupes, un nombre négatif s'il est mal classé. On moyenne sur tous les clients (ici, sur un échantillon de 3 000 clients tirés au hasard, pour gagner du temps).
 
 ```python
 sil = {k: silhouette_score(Z, KMeans(k, n_init=10, random_state=0).fit_predict(Z), sample_size=3000, random_state=0) for k in range(2, 9)}
@@ -213,8 +214,8 @@ figure : ch04-profils-segments.png
 
 On y lit quatre profils.
 
-- **Les réguliers actifs** (2 295 clients, 48 % de la clientèle active) : près de 13 commandes en trois ans, une dernière commande vieille de 29 jours en médiane. Ils réalisent **82 % du chiffre d'affaires**.
-- **Les chasseurs de promotions** (392 clients) : seulement 2,3 commandes en moyenne, un panier plus petit (85 \$), et **76 % de leurs commandes passent par un code promotionnel**. C'est le profil le plus facile à reconnaître, la carte de chaleur le désigne par la valeur +2,6 sur la part de promotions.
+- **Les réguliers actifs** (2 295 clients, 48 % des clients ayant commandé) : près de 13 commandes en trois ans, une dernière commande vieille de 29 jours en médiane. Ils réalisent **82 % du chiffre d'affaires**.
+- **Les chasseurs de promotions** (392 clients) : seulement 2,3 commandes en moyenne, un panier plus petit (85 \$), et, en moyenne, **76 % des commandes de chacun passent par un code promotionnel**. C'est le profil le plus facile à reconnaître, la carte de chaleur le désigne par la valeur +2,6 sur la part de promotions.
 - **Les dormants du Site** (1 053 clients) et **les dormants de la Boutique** (1 066 clients) : trois commandes environ, dont la dernière date de 220 jours et 290 jours en médiane ; ce qui les sépare est le **canal** (76 % de commandes sur le Site contre 10 %).
 
 Un nom doit **suggérer l'action**. « Réguliers actifs » : on les remercie. « Chasseurs de promotions » : une étiquette à **tester** avant d'agir (voir la section suivante : elle tient mal dans le temps). « Dormants » : on les relance, par le canal qu'ils utilisent. Un nom comme « segment 3 » ne dit rien à la gérante, qui oubliera de s'en servir.
@@ -239,7 +240,7 @@ assert round(min(aris), 2) == 0.91 and round(max(aris), 2) == 0.99
 accord avec la segmentation de référence sur cinq rééchantillonnages : [0.91, 0.99, 0.96, 0.94, 0.93]
 ```
 
-Les accords vont de 0,91 à 0,99 : les groupes ne dépendent pas de l'échantillon, c'est rassurant.
+Les accords vont de 0,91 à 0,99 : les groupes dépendent peu de l'échantillon, c'est rassurant. (Stable ne veut pas dire naturel : un nuage continu peut, lui aussi, se découper toujours de la même façon.)
 
 **Le pouvoir de prédiction.** Un segment utile prédit **quelque chose que l'on n'a pas utilisé pour le fabriquer**. On se place au 30 juin 2025 : on construit les segments avec les seules données connues à cette date, puis on regarde ce que font les clients au **second semestre**. Les segments distinguent-ils des comportements futurs ?
 
@@ -282,7 +283,7 @@ figure : ch04-validation-segments.png
 
 ![Part de clients ayant commandé au second semestre 2025, selon le segment construit au 30 juin.](figures/ch04-validation-segments.png)
 
-Les segments **prédisent** : 83 % des réguliers actifs commandent au second semestre et dépensent 253 \$ en moyenne, contre 43 à 49 % et 74 à 91 \$ pour les trois autres groupes ; la moyenne générale (63 % et 158 \$) cache cet écart. Notez ce que le test **ne dit pas** : les trois derniers segments ne se distinguent presque pas entre eux sur ce critère (43 % à 49 %). Si la gérante voulait un traitement différent pour eux, il faudrait que la différence entre eux soit visible sur *une autre* mesure, par exemple la sensibilité aux promotions. L'exercice 4.4 du cahier fait précisément ce test pour les « chasseurs de promotions » : au second semestre, **15,9 %** de leurs commandes utilisent un code promotionnel, contre 12,5 à 14,1 % pour les trois autres segments. Leur étiquette, fondée sur 76 % de commandes avec code sur deux ou trois commandes en tout, était en grande partie un **effet de petits nombres** : le nom promettait plus que les données ne tiennent.
+Les segments **prédisent** : 83 % des réguliers actifs commandent au second semestre et dépensent 253 \$ en moyenne, contre 44 à 49 % et 74 à 91 \$ pour les trois autres groupes ; la moyenne générale (63 % et 158 \$) cache cet écart. Notez ce que le test **ne dit pas** : les trois derniers segments ne se distinguent presque pas entre eux sur ce critère (44 % à 49 %). Si la gérante voulait un traitement différent pour eux, il faudrait que la différence entre eux soit visible sur *une autre* mesure, par exemple la sensibilité aux promotions. L'exercice 4.4 du cahier fait précisément ce test pour les « chasseurs de promotions » : au second semestre, **15,9 %** de leurs commandes utilisent un code promotionnel, contre 12,5 à 14,1 % pour les trois autres segments, un écart que le hasard suffit à expliquer. Leur étiquette, fondée en juin sur 74 % de commandes avec code en moyenne, mais sur deux ou trois commandes en tout, était en grande partie un **effet de petits nombres** : le nom promettait plus que les données ne tiennent. La vérité programmée le confirme : dans ces données, aucun client n'a de goût particulier pour les codes, qui dépendent des jours de soldes, d'une inscription récente et de la carte de fidélité.
 
 > ⚠️ **Piège : les segments bougent.** Une segmentation décrit les clients à **une date**. Entre le 30 juin et le 31 décembre, **22,5 %** des clients présents aux deux dates changent de segment (77,5 % restent dans le leur). Refaire la segmentation périodiquement, avec les mêmes variables et les mêmes règles de nommage, est une tâche courante ; la comparer à la précédente en fait un outil de suivi (qui entre chez les réguliers ? qui en sort ?).
 

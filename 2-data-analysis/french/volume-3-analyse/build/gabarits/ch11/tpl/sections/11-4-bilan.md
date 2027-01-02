@@ -20,7 +20,7 @@ NUM("b_tot_med", liv["total"].median(), 0)
 | Livraisons à l'heure (promesse de 6 jours) | {{taux_ok}} % ; **{{ret_a}} %, {{ret_b}} % et {{ret_c}} %** de retard pour les transporteurs A, B et C |
 | Effet de décembre | {{ret_dec}} % de retards contre {{ret_hors_dec}} % le reste de l'année, pour tous les transporteurs |
 | Colis abîmés (A, B, C) | {{ab_a}} %, {{ab_b}} %, {{ab_c}} % |
-| Le retard fait-il renvoyer ? | non : {{tx_ret_retard}} % de retours après une livraison tardive, {{tx_ret_ok}} % sinon |
+| Le retard fait-il renvoyer ? | aucun lien détectable : {{tx_ret_retard}} % de retours après une livraison tardive, {{tx_ret_ok}} % sinon |
 | Jours en rupture | {{taux_rupt}} % des jours produit ; perte de marge de {{perte_basse}} à {{perte_haute}} \$ |
 | Point de commande | actuel : {{rop_actuel}} unités ; recommandé : {{rop_formule}} unités |
 | Compromis rejoué | ruptures de {{rej_rupt_actuel}} % à {{rej_rupt_propose}} % pour {{hausse_stock}} % de stock en plus |
