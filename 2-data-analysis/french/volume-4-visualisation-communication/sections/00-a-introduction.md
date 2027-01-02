@@ -68,7 +68,7 @@ fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.9), gridspec_kw={"width_ratios":
 ax = axes[0]
 ax.bar(["ordinaires", "promotion"], [normal["nb_commandes"].mean(), promo["nb_commandes"].mean()], color=["#2ca02c", "#d62728"])
 ax.set_ylim(32, 36); ax.grid(False)
-ax.set_title("Version 2 : axe tronqué", loc="left", fontsize=10)
+ax.set_title("Version 2 : axe tronqué", loc="left", fontsize=10); ax.set_ylabel("commandes par jour")
 ax.spines["left"].set_visible(True)
 ax = axes[1]
 vals = [effet_commandes * 100, effet_marge_ordre * 100, effet_marge_totale * 100]
@@ -76,7 +76,7 @@ noms = ["commandes", "marge par commande", "marge totale"]
 cols = [BLEU if v > 0 else ORANGE for v in vals]
 ax.barh(noms[::-1], vals[::-1], color=cols[::-1], height=0.55)
 for yi, v in enumerate(vals[::-1]):
-    ax.text(v + (1.2 if v > 0 else -1.2), yi, f"{v:+.0f} %".replace(".", ","), va="center", ha="left" if v > 0 else "right", fontsize=10, color=ENCRE)
+    ax.text(v + (1.2 if v > 0 else -1.2), yi, f"{v:+.0f} %".replace(".", ",").replace("-", "−"), va="center", ha="left" if v > 0 else "right", fontsize=10, color=ENCRE)
 ax.axvline(0, color=ENCRE2, lw=0.9)
 ax.set_xlim(-45, 35); ax.set_xlabel("écart des jours de promotion, à situation comparable (%)"); ax.grid(axis="y", visible=False)
 ax.set_title("Version 3 : la promotion ajoute 19 % de commandes\nmais retire 12 % de marge", loc="left", fontsize=10.5, color=ENCRE)
@@ -105,7 +105,7 @@ Regardez ce que chaque présentation fait faire à la gérante.
 | **2. Le graphique à axe tronqué** | la barre de la promotion est **4 fois plus haute** que l'autre, alors que l'écart réel n'est que de 7,8 % | prolonger la promotion : elle « quadruple les ventes » |
 | **3. Le graphique construit pour décider** | « plus de commandes, mais moins de marge » | refaire la promotion **avec des remises moins fortes**, ou la tester |
 
-Le résultat est le **même** dans les trois cas ; la décision, non. Le graphique de gauche n'est pas fautif par maladresse seule : un axe qui commence à 32 au lieu de 0 **fabrique** une impression (une promotion qui quadruple les ventes) que les données ne soutiennent pas. Celui de droite ne contient aucun artifice : un zéro au centre, des barres qui partent de ce zéro, des couleurs qui disent le signe de l'écart, un titre qui énonce la conclusion, des valeurs écrites. C'est tout le propos de ce volume : **la visualisation est un argument, et un argument se construit pour un lecteur**.
+Le résultat est le **même** dans les trois cas ; la décision, non. Le graphique de gauche n'est pas fautif par maladresse seule : un axe qui commence à 32 au lieu de 0 **fabrique** une impression (une promotion qui quadruple les ventes) que les données ne soutiennent pas. Celui de droite ne contient aucun artifice : un zéro au centre, des barres qui partent de ce zéro, des couleurs qui disent le signe de l'écart, un titre qui énonce la conclusion, des valeurs écrites. Il lui manque seulement l'incertitude (l'effet sur les commandes est estimé entre 14 et 25 %) : le chapitre 4 l'ajoute. C'est tout le propos de ce volume : **la visualisation est un argument, et un argument se construit pour un lecteur**.
 
 ## Explorer ou expliquer
 

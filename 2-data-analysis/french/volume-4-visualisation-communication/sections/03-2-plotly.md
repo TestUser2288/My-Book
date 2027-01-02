@@ -1,10 +1,10 @@
 ## 3.2 plotly et graphiques interactifs
 
-Un graphique **interactif** réagit à la souris : une infobulle apparaît au survol, on peut zoomer, masquer une série en cliquant sur sa légende. Pour la gérante qui voulait « cliquer pour voir le détail », c'est la réponse naturelle, et **plotly** est la bibliothèque libre la plus répandue pour cela. Ses figures sont des pages web : elles s'ouvrent dans un navigateur, s'insèrent dans un tableau de bord (section 3.3) et s'envoient en pièce jointe. Dans ce livre papier, on ne peut pas cliquer : les figures de cette section sont donc de **vraies captures** (navigateur sans interface) de pages plotly **réelles**, avec le geste simulé (survol, clic) indiqué dans la légende.
+Un graphique **interactif** réagit à la souris : une infobulle apparaît au survol, on peut zoomer, masquer une série en cliquant sur sa légende. Pour la gérante qui voulait « cliquer pour voir le détail », c'est la réponse naturelle, et **plotly** est l'une des bibliothèques libres les plus répandues pour cela. Ses figures sont des pages web : elles s'ouvrent dans un navigateur, s'insèrent dans un tableau de bord (section 3.3) et s'envoient en pièce jointe. Dans ce livre papier, on ne peut pas cliquer : les figures de cette section sont donc de **vraies captures** (navigateur sans interface) de pages plotly **réelles**, avec le geste simulé (survol, clic) indiqué dans la légende.
 
 ### 3.2.1 Deux niveaux : plotly express et graph_objects
 
-plotly s'utilise à deux niveaux. **plotly express** (`px`) fabrique une figure complète en une ligne à partir d'un tableau, un peu comme seaborn. **graph_objects** (`go`) construit la figure pièce par pièce, comme matplotlib, et permet tout régler. On commence par `px`, on descend à `go` quand il faut une personnalisation précise.
+plotly s'utilise à deux niveaux. **plotly express** (`px`) fabrique une figure complète en une ligne à partir d'un tableau, un peu comme seaborn. **graph_objects** (`go`) construit la figure pièce par pièce, comme matplotlib, et permet de tout régler. On commence par `px`, on descend à `go` quand il faut une personnalisation précise.
 
 ```python
 import os
@@ -21,9 +21,8 @@ print("mêmes hauteurs :", sorted(float(v) for s in f1.data for v in s.y) == sor
 Figure | 3 série(s) pour px, 1 pour go | ['data', 'layout']
 mêmes hauteurs : True
 ```
-<!--sortie-->
 
-Une figure plotly est une simple **structure de données** : des séries (`data`) et une mise en page (`layout`), que l'on peut afficher, modifier ou convertir en texte JSON. C'est ce qui permet à la page web de la redessiner à chaque geste. Notez que `px` crée **une série par valeur de la colonne de couleur** (ici trois séries d'une barre), alors que notre figure `go` n'a qu'une série de trois barres : le résultat visible est le même, la structure interne ne l'est pas.
+Une figure plotly est une simple **structure de données** : des séries (`data`, que plotly appelle *traces*) et une mise en page (`layout`), que l'on peut afficher, modifier ou convertir en texte JSON. C'est ce qui permet à la page web de la redessiner à chaque geste. Notez que `px` crée **une série par valeur de la colonne de couleur** (ici trois séries d'une barre), alors que notre figure `go` n'a qu'une série de trois barres : le résultat visible est le même, la structure interne ne l'est pas.
 
 ### 3.2.2 Survol, zoom, légende : l'interactivité en trois gestes
 
@@ -44,11 +43,10 @@ O.capturer_html(barres, os.path.join(O.FIG, "ch03-plotly-barres.png"), 900, 460,
 page HTML autonome : 4.8 Mo
 capture existante : ch03-plotly-barres.png
 ```
-<!--sortie-->
 
-![Capture réelle d'une figure plotly : le survol de la barre du Site affiche une infobulle ; la barre d'outils (appareil photo, zoom, déplacement, sélection, réinitialisation) est en haut à droite.](figures/ch03-plotly-barres.png)
+![Capture réelle d'une figure plotly : le survol de la barre de la Boutique affiche une infobulle ; la barre d'outils (appareil photo, zoom, déplacement, sélection, réinitialisation) est en haut à droite.](figures/ch03-plotly-barres.png)
 
-Le fichier HTML pèse plusieurs mégaoctets parce qu'il **embarque la bibliothèque** (`include_plotlyjs=True`) : il fonctionne **hors ligne**, ce qui est ce qu'on veut pour un envoi par courriel ; avec `include_plotlyjs="cdn"`, il ne fait que quelques dizaines de kilo-octets mais exige une connexion pour charger la bibliothèque. Pour une série temporelle, deux réglages changent tout : le **mode de survol unifié** (`hovermode="x unified"`), qui affiche toutes les séries d'un même mois dans une seule infobulle, et le **curseur de plage** (`rangeslider`), qui permet de zoomer sur une période.
+Le fichier HTML pèse plusieurs mégaoctets parce qu'il **embarque la bibliothèque**, avec l'option `include_plotlyjs=True` : il fonctionne **hors ligne**, ce qui est ce qu'on veut pour un envoi par courriel ; avec la valeur `"cdn"` à la place de `True`, il ne fait qu'une dizaine de kilo-octets mais exige une connexion pour charger la bibliothèque. Pour une série temporelle, deux réglages changent tout : le **mode de survol unifié** (`hovermode="x unified"`), qui affiche toutes les séries d'un même mois dans une seule infobulle, et le **curseur de plage** (`rangeslider`), qui permet de zoomer sur une période.
 
 ```python
 mois = x.groupby([x["mois"].dt.to_timestamp().rename("mois"), "canal"], as_index=False)["montant"].sum()
@@ -66,7 +64,6 @@ print("séries :", [t.name for t in fig.data])
 capture existante : ch03-plotly-survol.png
 séries : ['Boutique', 'Réseaux', 'Site']
 ```
-<!--sortie-->
 
 ![Capture réelle : survol unifié d'un mois (les trois canaux dans une infobulle) et curseur de plage sous le graphique.](figures/ch03-plotly-survol.png)
 
@@ -82,7 +79,6 @@ print("captures de la section :", sorted(f for f in os.listdir(O.FIG) if f.start
 capture existante : ch03-plotly-zoom.png
 captures de la section : ['ch03-plotly-barres.png', 'ch03-plotly-survol.png', 'ch03-plotly-zoom.png']
 ```
-<!--sortie-->
 
 ![Capture réelle : légende cliquée (série masquée) et zone agrandie par glissé.](figures/ch03-plotly-zoom.png)
 
@@ -92,7 +88,7 @@ L'interactivité **aide** quand le lecteur doit **explorer** : beaucoup de point
 
 1. **Le support est fixe.** Un rapport imprimé, un PDF, une diapositive : le survol n'existe pas. Une figure destinée à ces supports doit **se suffire à elle-même** : étiquettes directes, annotation du fait marquant, titre qui dit le message, comme en 3.1.
 2. **Le message ne doit pas se chercher.** Si le fait important n'apparaît qu'au survol, la plupart des lecteurs ne le verront pas. L'information essentielle est **visible sans geste** ; l'interactivité n'apporte que le **détail**.
-3. **L'accessibilité.** Une infobulle ne s'obtient pas au clavier, ni avec un lecteur d'écran, ni sur un téléphone sans souris sans geste précis. On double l'interactivité d'un **tableau** ou d'un **texte alternatif** qui donne le message.
+3. **L'accessibilité.** Par défaut, une infobulle ne s'obtient ni au clavier, ni avec un lecteur d'écran, et sur un téléphone, sans souris, elle demande un geste précis. On double l'interactivité d'un **tableau** ou d'un **texte alternatif** qui donne le message.
 4. **La reproductibilité.** Une page interactive est difficile à archiver et à citer ; on **garde une image** de ce qui a été montré à la réunion.
 
 > ⚠️ **Piège.** Une figure interactive **séduit** : elle donne l'impression d'une analyse approfondie. Mais l'ajout de survol et de zoom n'améliore ni la question, ni la justesse du chiffre. Un bon graphique statique vaut mieux qu'un mauvais graphique interactif.

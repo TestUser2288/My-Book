@@ -18,18 +18,26 @@ print("jours de promotion :", F["jours_promo"], "| sessions :", F["n_sessions"])
 jours de promotion : 153 | sessions : 127022
 ```
 
+Les blocs de code utilisent le dictionnaire `F` (les chiffres des analyses, déjà calculés), le tableau `SIM` (les 5 000 écarts de marge simulés) et le module `O` (les outils du chapitre) : tous trois viennent du fichier `build/outils_ch05.py`, où `D` est le dossier des données.
+
+```python noexec
+import outils_ch05 as O
+F = O.faits(D)                        # les chiffres des analyses
+SIM = O.simulation_incrementale(F)    # 5 000 écarts de marge simulés
+```
+
 ## Applications
 
 ### Application 5.1 — Un résultat, trois publics (section 5.1.3)
 
 **Objectif.** Partir des chiffres de l'analyse des soldes et écrire la même conclusion pour trois personnes : la gérante (l'argent), le responsable logistique (la charge de travail), le financeur (le risque).
 
-**Étape 1 — les faits.** On rassemble les chiffres, **arrondis comme on les dirait**.
+**Étape 1 — les faits.** On rassemble les chiffres, **arrondis** ; vous les arrondirez davantage en les disant.
 
 ```python
 faits = {"commandes en plus (%)": F["e"] * 100, "intervalle bas (%)": F["e_bas"] * 100, "intervalle haut (%)": F["e_haut"] * 100,
          "marge par commande hors soldes ($)": F["mo_np"], "marge par commande en soldes ($)": F["mo_p"],
-         "marge perdue ($)": -F["incr"], "seuil de bascule (%)": F["seuil"] * 100, "simulations négatives (%)": (SIM < 0).mean() * 100}
+         "marge perdue en trois ans ($)": -F["incr"], "seuil de bascule (%)": F["seuil"] * 100, "simulations négatives (%)": (SIM < 0).mean() * 100}
 print(pd.Series(faits).round(1).to_string())
 ```
 <!--sortie-->
@@ -39,7 +47,7 @@ intervalle bas (%)                       13.5
 intervalle haut (%)                      25.1
 marge par commande hors soldes ($)       32.1
 marge par commande en soldes ($)         23.6
-marge perdue ($)                      17884.4
+marge perdue en trois ans ($)         17884.4
 seuil de bascule (%)                     35.8
 simulations négatives (%)                99.0
 ```
@@ -48,7 +56,7 @@ simulations négatives (%)                99.0
 
 | Public | Sa question | Votre phrase (à écrire) |
 |---|---|---|
-| Gérante | Combien cela me coûte-t-il ? | « Reconduire les soldes tels quels ferait perdre environ … \$ de marge. » |
+| Gérante | Combien cela me coûte-t-il ? | « Tels quels, nos soldes nous ont coûté environ … \$ de marge en trois ans. » |
 | Responsable logistique | Combien de colis en plus ? | « Les soldes ajoutent environ … % de commandes à préparer. » |
 | Financeur | Quel est le risque ? | « Dans … % des simulations, … ; il faudrait … % de commandes en plus. » |
 
@@ -78,7 +86,7 @@ payant               3.01                30.0            33.0
 reseaux              2.16                22.0            46.0
 ```
 
-**Étape 2 — points ou pour cent ?** Entre le meilleur canal (l'e-mail) et le plus faible (les réseaux sociaux), calculez l'écart **en points** et le **rapport**.
+**Étape 2 — points ou pour cent ?** Entre la meilleure source (l'e-mail) et la plus faible (les réseaux sociaux), calculez l'écart **en points** et le **rapport**.
 
 ```python
 haut, bas = c.iloc[0], c.iloc[-1]
@@ -133,7 +141,7 @@ gris muet  sur #14213d : 4.4
 
 **Étape 3 — décision.** Pour chaque couleur, notez **où l'utiliser** : texte courant, titre, trait, fond.
 
-**À vous.** Choisissez deux couleurs pour distinguer « Boutique » et « Site » dans un graphique projeté, de façon qu'on les distingue aussi avec la protanopie (figure 5.1.6 du livre) : lesquelles, et **quel autre signe** ajoutez-vous (étiquette directe, trait pointillé) ?
+**À vous.** Choisissez deux couleurs pour distinguer « Boutique » et « Site » dans un graphique projeté, de façon qu'on les distingue aussi avec la protanopie (figure de la section 5.1.6 du livre) : lesquelles, et **quel autre signe** ajoutez-vous (étiquette directe, trait pointillé) ?
 
 ### Application 5.4 — Dire l'incertitude, formuler la recommandation (sections 5.2.3 et 5.2.4)
 
@@ -152,7 +160,7 @@ part de simulations négatives : 99 %
 fourchette à 90 % : -32500.0 à -3400.0 | médiane : -17900.0
 ```
 
-**Étape 2 — la phrase.** Complétez : « Nous sommes sûrs de la … : … . Nous le sommes moins de l'… : de … à … \$. »
+**Étape 2 — la phrase.** Complétez : « Nous sommes sûrs de la … : … . Nous le sommes moins de l'… : de … à … \$ sur trois ans. » Arrondissez à la centaine.
 
 **Étape 3 — la recommandation en cinq champs.** Remplissez la fiche pour la décision « tester une remise à 10 % ».
 
@@ -168,7 +176,7 @@ fourchette à 90 % : -32500.0 à -3400.0 | médiane : -17900.0
 
 ### Application 5.5 — Un plan de dix minutes, chronométré (sections 5.2.2 et 5.2.8)
 
-**Objectif.** Construire le minutage, puis vérifier qu'il tient.
+**Objectif.** Construire le minutage, puis vérifier qu'il tient. Ici, les questions sont **comprises** dans les dix minutes : chaque preuve est donc plus courte que dans le plan du livre.
 
 **Étape 1 — le plan.** On le range dans un tableau avec la durée de chaque bloc.
 
@@ -249,7 +257,7 @@ print(len(fiche), "champs à remplir")
 9 champs à remplir
 ```
 
-**À vous.** Rédigez les **six questions** de l'entretien avec le responsable logistique (une question ouverte, pas de question qui suggère la réponse).
+**À vous.** Rédigez les **six questions** de l'entretien avec le responsable logistique (des questions ouvertes, aucune qui suggère la réponse).
 
 ### Application 5.7 — Compte rendu et désaccord de chiffres (sections 5.2.8 et 5.4.4)
 
@@ -294,7 +302,7 @@ Dans l'année, le taux de conversion passe de 4,8 % à 5,3 %. Écrivez la variat
 ### Exercice 5.3 ⭐⭐ — Traduire le jargon (section 5.1.4)
 
 Traduisez en une phrase pour la gérante, sans aucun terme technique :
-1. « Le coefficient de la variable promotion est de 0,175, avec un intervalle de confiance à 95 % de [0,127 ; 0,224]. »
+1. « Le coefficient de la variable promotion est de 0,175, avec un intervalle de confiance à 95 % de [0,127 ; 0,224]. » (Le modèle explique le logarithme du nombre de commandes : un coefficient $b$ correspond à une variation de $e^b-1$.)
 2. « La régression est ajustée sur la saison, le jour de la semaine et la tendance. »
 3. « Le test n'a pas rejeté l'hypothèse nulle, la p-valeur est de 0,31. »
 
@@ -315,7 +323,7 @@ Pour chacune des trois figures, remplacez le titre-étiquette par un titre-phras
 
 ### Exercice 5.7 ⭐⭐ — Une phrase qui dit l'incertitude (section 5.2.3)
 
-L'effet des soldes sur les commandes est estimé à +19 %, avec un intervalle de 14 à 25 %. Écrivez trois phrases : une pour la gérante, une pour un auditeur critique, une **fausse** (qui promet une précision que l'on n'a pas). Calculez avec `F` les trois chiffres dont vous avez besoin.
+L'effet des soldes sur les commandes est estimé à +19 %, avec un intervalle de 14 à 25 %. Écrivez trois phrases : une pour la gérante, une pour un auditeur critique, une **fausse** (qui promet une précision que l'on n'a pas). Calculez avec `F` et `SIM` les trois chiffres dont vous avez besoin.
 
 ### Exercice 5.8 ⭐⭐ — Rendre une recommandation exécutable (section 5.2.4)
 
@@ -349,6 +357,8 @@ Une collègue annonce une conversion de 4,8 %, un autre de 3,4 %. Tous deux ont 
 
 ### Corrigé 5.1
 
+Un classement possible (un autre est acceptable si vous le justifiez) :
+
 | Personne | Rôle | Ce qu'elle voudra savoir en premier |
 |---|---|---|
 | Gérante | Décideur | Combien cela coûte-t-il, et quand est-ce rentable ? |
@@ -378,7 +388,7 @@ La conversion monte de **0,5 point**, soit **+10 %** en relatif, soit **5 comman
 2. « Nous avons comparé les jours de soldes à des jours **comparables** (même saison, même jour de la semaine, même tendance), pas à l'ensemble de l'année. »
 3. « Avec ces données, **nous ne pouvons pas affirmer** qu'il y a une différence ; cela ne veut pas dire qu'il n'y en a pas, plutôt que le test n'est pas assez précis pour le dire. »
 
-La phrase 3 est la plus piégeuse : « il n'y a pas de différence » est **fausse**.
+La première convertit le coefficient : $e^{0{,}175}-1\approx 0{,}19$, et les bornes donnent $0{,}14$ et $0{,}25$. La troisième est la plus piégeuse : « il n'y a pas de différence » serait **faux**.
 
 ### Corrigé 5.4
 
@@ -393,11 +403,11 @@ gris muet  sur blanc : 3.6 | sur #f2f2f2 : 3.2
 gris foncé sur blanc : 7.9 | sur #f2f2f2 : 7.1
 ```
 
-L'orange (3,2) ne passe pas pour du texte, même gros titre à la limite (3) ; il tombe sous 3 sur gris clair. Le gris muet est tout juste suffisant pour une légende de grande taille. Le **gris foncé** passe partout. Correction : titre en gris foncé ou bleu foncé, l'orange réservé à un **trait** ou à un **gros chiffre mis en valeur**, légende en gris foncé. Sur un gris clair, tout baisse : on évite d'ajouter du gris sur du gris.
+L'orange (3,2) ne passe pas pour du texte courant ; pour un grand titre, il dépasse à peine le seuil de 3, et il tombe dessous sur gris clair. Le gris muet (3,6) ne suffit que pour un grand texte, ce qu'une légende est rarement. Le **gris foncé** passe partout. Correction : titre en gris foncé ou bleu foncé, l'orange réservé à un **trait** ou à un **gros chiffre mis en valeur**, légende en gris foncé. Sur un gris clair, tout baisse : on évite d'ajouter du gris sur du gris.
 
 ### Corrigé 5.5
 
-« **Reconduire les soldes tels quels ferait perdre environ 18 000 \$ de marge ; je vous propose de tester une remise plus faible avant la prochaine édition.** » Puis : « **Je vous demande aujourd'hui d'approuver ce test sur la moitié des produits.** » La première phrase donne la réponse et la décision attendue ; la méthode viendra, si on la demande, **après**.
+« **Tels quels, nos soldes nous ont coûté environ 18 000 \$ de marge en trois ans ; je vous propose de tester une remise plus faible à la prochaine édition.** » Puis : « **Je vous demande aujourd'hui d'approuver ce test sur la moitié des produits.** » La première phrase donne la réponse et la proposition, la seconde la décision attendue ; la méthode viendra, si on la demande, **après**.
 
 ### Corrigé 5.6
 
@@ -421,27 +431,33 @@ print(round(F["mo_np"], 1), round(F["mo_p"], 1), round((F["mo_p"] / F["mo_np"] -
 
 ```python
 print("direction :", round((SIM < 0).mean() * 100), "% de pertes | ampleur :", round(np.percentile(SIM, 5), -2), "à", round(np.percentile(SIM, 95), -2), "$")
+print("effet sur les commandes :", round(F["e"] * 100), "% (de", round(F["e_bas"] * 100), "à", round(F["e_haut"] * 100), "%)")
 ```
 <!--sortie-->
 ```text
 direction : 99 % de pertes | ampleur : -32500.0 à -3400.0 $
+effet sur les commandes : 19 % (de 14 à 25 %)
 ```
 
-*Pour la gérante* : « **Nous sommes sûrs de la direction** : les soldes font perdre de la marge, dans 99 simulations sur 100. **Nous le sommes moins de l'ampleur** : la perte est comprise entre 3 400 et 32 500 \$, la meilleure estimation étant d'environ 18 000 \$. »
-*Pour l'auditeur* : « L'effet estimé sur les commandes est de +19 % (intervalle à 95 % : de 14 à 25 %) ; la marge perdue est de 18 000 \$ (de 3 400 à 32 500 \$ à 90 %), et la probabilité d'une marge positive est de moins de 1 %. »
-*La phrase fausse* : « Les soldes font gagner exactement **19,2 %** de commandes. » (fausse précision : le chiffre est une estimation, jamais exact.) Les trois chiffres : 19 %, de 14 à 25 %, et le pourcentage de simulations négatives.
+*Pour la gérante* : « **Nous sommes sûrs de la direction** : les soldes font perdre de la marge, dans 99 simulations sur 100. **Nous le sommes moins de l'ampleur** : sur trois ans, la perte est comprise entre 3 400 et 32 500 \$, la meilleure estimation étant d'environ 18 000 \$. »
+
+*Pour l'auditeur* : « L'effet estimé sur les commandes est de +19 % (intervalle à 95 % : de 14 à 25 %) ; la marge perdue est de 18 000 \$ (de 3 400 à 32 500 \$ à 90 %), et 1 % seulement des simulations montrent un gain. L'effet vient d'une régression, pas d'une expérience. »
+
+*La phrase fausse* : « Les soldes font gagner exactement **19,2 %** de commandes. » (Fausse précision : le chiffre est une estimation, jamais exact.) Les trois chiffres : 19 %, de 14 à 25 %, et le pourcentage de simulations négatives.
 
 ### Corrigé 5.8
 
+Une version possible :
+
 | Champ | Contenu |
 |---|---|
-| **Qui** | Le responsable logistique, avec le transporteur C. |
-| **Quoi** | Confier à un autre transporteur les colis de **novembre à décembre** qui sont aujourd'hui pour le transporteur C, sur un échantillon de la moitié des colis. |
+| **Qui** | Le responsable logistique, avec le transporteur C et un autre transporteur. |
+| **Quoi** | Pour la moitié des colis destinés au transporteur C, tirés au hasard, passer par un autre transporteur. |
 | **Quand** | Décision avant le 15 octobre ; essai du 15 novembre au 31 décembre. |
-| **Combien** | Coût supplémentaire à chiffrer avant la décision ; risque maximal : un mois de surcoût sur la moitié des colis. |
-| **Comment mesurer** | Taux de retard (livraison après la date promise), comparé au transporteur C sur la même période ; bilan le 10 janvier. |
+| **Combien** | Coût supplémentaire à chiffrer avant la décision ; risque maximal : un mois et demi de surcoût sur la moitié de ces colis. |
+| **Comment mesurer** | Taux de retard (livraison après la date promise), comparé au transporteur C sur la même période ; bilan le 20 janvier, une fois les derniers colis arrivés. |
 
-Le retard en décembre (55 %) est trois fois plus élevé que dans le reste de l'année (21,6 %) et le transporteur C est le plus en retard (51 %) : le test **vérifie** que le transporteur est bien en cause, plutôt que le mois.
+Les retards de décembre (55,5 %) sont environ deux fois et demie plus fréquents que dans le reste de l'année (21,6 %) et le transporteur C est le plus en retard (51 % sur toute la période) : le test **vérifie** que le transporteur est bien en cause, plutôt que le mois.
 
 ### Corrigé 5.9
 
@@ -454,58 +470,72 @@ print("conversion :", round(c, 2), "% → avec +19 % :", round(c * (1 + F["e"]),
 conversion : 4.78 % → avec +19 % : 5.7 % (+ 0.92 point)
 ```
 
-« Non, c'est **19 % de commandes de plus**, pas 19 points de conversion : sur une conversion d'environ 4,8 %, cela fait **un peu moins d'un point** de plus (de 4,8 à 5,7 %). Votre question est la bonne : ma diapositive prête à confusion, je la corrige tout de suite. » Correction de la diapositive : « **+19 % de commandes (environ 9 commandes de plus pour 1 000 visites)** ». On remercie, on corrige **devant tout le monde**, on envoie la version corrigée avec le compte rendu.
+« Non, c'est **19 % de commandes de plus**, pas 19 points de conversion : à nombre de visites égal, sur une conversion d'environ 4,8 %, cela ferait **un peu moins d'un point** de plus (de 4,8 à 5,7 %). Votre question est la bonne : ma diapositive prête à confusion, je la corrige tout de suite. » Correction de la diapositive : « **+19 % de commandes les jours de soldes, par rapport à des jours semblables (119 commandes au lieu de 100)** ». On remercie, on corrige **devant tout le monde**, on envoie la version corrigée avec le compte rendu.
 
 ### Corrigé 5.10
 
-1. « Quelles trois décisions la gérante prendra-t-elle chaque lundi, et de quels chiffres a-t-elle besoin pour chacune ? » → on part des décisions, pas du tableau.
-2. « Parmi les clients de 2024, quelle part n'a pas recommandé en 2025, et ce taux varie-t-il selon le canal d'acquisition ? » (indicateur : taux de réachat à douze mois.)
-3. « À budget publicitaire égal, les semaines de dépense supérieure ont-elles plus de commandes, une fois la saison prise en compte ? » (indicateur : commandes quotidiennes ajustées de la saison.)
-4. « Le taux de retour dépasse-t-il le niveau habituel de la catégorie, et dans quelle catégorie ? » (indicateur : retours / lignes vendues, par catégorie.)
+1. « Quelles trois décisions la gérante prendra-t-elle chaque lundi, et de quels chiffres a-t-elle besoin pour chacune ? » → on part des décisions, pas du tableau. (Indicateur : un par décision, par exemple le nombre de produits en risque de rupture sous 15 jours.)
+2. « Parmi les clients de 2024, quelle part n'a pas recommandé en 2025, et ce taux varie-t-il selon le canal d'acquisition ? » (Indicateur : part des clients sans nouvelle commande dans les douze mois.)
+3. « À saison égale, les semaines de dépense publicitaire plus forte ont-elles plus de commandes ? » (Indicateur : commandes quotidiennes ajustées de la saison. Seule une expérience prouverait que la publicité en est la cause.)
+4. « Le taux de retour dépasse-t-il le niveau habituel de la catégorie, et dans quelle catégorie ? » (Indicateur : retours / lignes vendues, par catégorie.)
 
 ### Corrigé 5.11
 
+1\) La grille, pour cette question :
+
 | | Pouvoir élevé | Pouvoir faible |
 |---|---|---|
-| **Intérêt élevé** | Gérante, responsable logistique (gérer de près) | Service client (informer) |
+| **Intérêt élevé** | Gérante, responsable logistique (associer étroitement) | Service client (informer régulièrement) |
 | **Intérêt faible** | Comptable (tenir informée) | Transporteur C (surveiller, sans le mettre dans la salle) |
 
-Questions pour la gérante : (1) « Qu'est-ce qui vous a fait poser la question ? » (2) « Quelle décision dépend de la réponse ? » (3) « Qu'appelez-vous un retard ? » (4) « Qu'est-ce qui vous ferait changer de transporteur ? » (5) « **Si vous aviez la réponse demain, qu'est-ce que vous feriez de différent ?** » La dernière est la plus utile : elle sépare une curiosité d'une décision.
+Le responsable logistique monte par rapport à la carte de la section 5.3.3 : sur les livraisons, il prend une partie des décisions. Une carte vaut pour **une** question.
+
+2\) Questions pour la gérante : (1) « Qu'est-ce qui vous a fait poser la question ? » (2) « Quelle décision dépend de la réponse ? » (3) « Qu'appelez-vous un retard ? » (4) « Qu'est-ce qui vous ferait changer de transporteur ? » (5) « **Si vous aviez la réponse demain, qu'est-ce que vous feriez de différent ?** » La dernière est la plus utile : elle sépare une curiosité d'une décision.
 
 ### Corrigé 5.12
 
-« Je comprends que vous en ayez besoin vite. Une analyse complète des causes demande **une semaine**, parce qu'il faut croiser les livraisons, les transporteurs et les mois. Je peux vous proposer deux choses : **(a)** pour mercredi, une **première lecture** de ce qu'on voit déjà (le retard en décembre, par transporteur), sans les causes ; **(b)** l'analyse complète pour lundi prochain. Laquelle préférez-vous, ou voulez-vous les deux ? » Elle reconnaît, chiffre le coût, **propose**, demande un **choix**. Elle ne dit pas non, et ne promet pas ce qu'on ne pourra pas tenir.
+« Je comprends que vous en ayez besoin vite. Une analyse complète des causes demande **une semaine**, parce qu'il faut croiser les livraisons, les transporteurs et les mois. Je peux vous proposer deux choses : **(a)** pour mercredi, une **première lecture** de ce qu'on voit déjà (le retard en décembre, par transporteur), sans les causes ; **(b)** l'analyse complète pour lundi prochain. Laquelle préférez-vous, ou voulez-vous les deux ? » La réponse reconnaît, chiffre le coût, **propose**, demande un **choix**. Elle ne dit pas non, et ne promet pas ce qu'on ne pourra pas tenir.
 
 ### Corrigé 5.13
 
 ```python
 sess = pd.read_csv(os.path.join(D, "sessions_web.csv"))
 g = sess.groupby("source")["commande"].agg(["mean", "size"])
+t = g.assign(mean=(g["mean"] * 100).round(2)).rename(columns={"mean": "conversion (%)", "size": "sessions"})
+print(t.to_string())
 print("global :", round((g["mean"] * g["size"]).sum() / g["size"].sum() * 100, 2), "%")
 acquis = sess[~sess["source"].isin(["direct", "email"])]
 print("sans direct ni e-mail :", round(acquis["commande"].mean() * 100, 2), "% sur", len(acquis), "sessions")
 ```
 <!--sortie-->
 ```text
+           conversion (%)  sessions
+source                             
+direct               6.94     35566
+email                8.68      8892
+organique            4.02     43187
+payant               3.01     17783
+referent             3.76      6351
+reseaux              2.16     15243
 global : 4.78 %
 sans direct ni e-mail : 3.44 % sur 82564 sessions
 ```
 
-Les deux chiffres sont **justes** : le premier est la conversion de **toutes** les sessions (4,8 %), le second celle des seules sessions qui ne viennent ni de l'accès direct ni de l'e-mail (3,4 %), c'est-à-dire du trafic « à conquérir », moins enclin à acheter que les clients déjà acquis (l'e-mail convertit à 8,7 %, l'accès direct à 6,9 %). Phrase de réconciliation : « **Nos deux chiffres sont justes** : 4,8 % est la conversion de toutes les visites ; 3,4 % est celle des visites hors accès direct et e-mail. Je propose d'écrire les deux définitions dans le dictionnaire (« conversion globale » et « conversion du trafic acquis ») et de dire toujours laquelle on cite. » On ne cherche pas qui a tort : on cherche **la définition**.
+Les deux chiffres sont **justes** : le premier est la conversion de **toutes** les sessions (4,8 %), le second celle des seules sessions qui ne viennent ni de l'accès direct ni de l'e-mail (3,4 %), c'est-à-dire du trafic « à conquérir », moins enclin à acheter que les personnes qui connaissent déjà la boutique (l'e-mail convertit à 8,7 %, l'accès direct à 6,9 %). Phrase de réconciliation : « **Nos deux chiffres sont justes** : 4,8 % est la conversion de toutes les visites ; 3,4 % est celle des visites hors accès direct et e-mail. Je propose d'écrire les deux définitions dans le dictionnaire (« conversion globale » et « conversion hors accès direct et e-mail ») et de dire toujours laquelle on cite. » On ne cherche pas qui a tort : on cherche **la définition**.
 
 ## Pistes des applications
 
 Quelques pistes pour les « À vous » des applications.
 
-**Application 5.1 (nouveau salarié).** Une phrase de moins de vingt mots, avec une image : « Quand on fait des soldes, on vend environ un cinquième de commandes en plus, mais chaque vente rapporte moins : au total, on gagne moins d'argent. »
+**Application 5.1 (nouveau salarié).** Une phrase courte, sans terme technique : « Pendant les soldes, on reçoit environ un cinquième de commandes en plus, mais chacune rapporte moins : au total, on gagne moins d'argent. »
 
-**Application 5.2 (retard des transporteurs).** « Un colis sur six est en retard chez le transporteur A, un sur quatre chez le B, **un sur deux chez le C**. » La base : le même ensemble de colis livrés dans l'année.
+**Application 5.2 (retard des transporteurs).** « Un colis sur six est en retard chez le transporteur A, environ un sur quatre chez le B, **un sur deux chez le C**. » La base : tous les colis livrés par chaque transporteur sur les trois ans.
 
 **Application 5.3 (palette).** Le bleu et le violet distinguent bien les deux canaux et restent distincts en protanopie (le violet est beaucoup plus sombre) ; on **ajoute l'étiquette directe** au bout de chaque courbe plutôt que la légende, et un trait pointillé pour l'un des deux.
 
-**Application 5.4 (version courte).** « Si on ne peut pas attendre le bilan : **limiter la remise à 10 % sur la moitié des produits pendant la moitié de la période**, ce qui plafonne la perte, et décider du reste après lecture des premiers jours. »
+**Application 5.4 (version courte).** « Si on ne peut pas attendre le bilan : **passer à 10 % sur la moitié des produits dès la prochaine édition**, ce qui réduit les remises accordées, et décider du reste deux semaines après la fin. » Ne promettez pas un verdict après les premiers jours : avec si peu de ventes, le hasard pourrait décider.
 
-**Application 5.5 (marge de sécurité).** On coupe d'abord la **preuve 3** (la plus technique : le seuil et la simulation), qui reste en annexe, car les deux premières preuves portent déjà la décision.
+**Application 5.5 (marge de sécurité).** On coupe d'abord la **preuve 3** (la plus technique : le seuil et la simulation), qui reste en annexe, car les deux premières preuves portent déjà la décision. Cela libère une minute et demie ; prenez les trente secondes restantes sur les questions.
 
 **Application 5.6 (entretien logistique).** (1) Quand avez-vous remarqué le problème ? (2) Quelles commandes sont concernées ? (3) Qu'appelez-vous un retard ? (4) Qu'avez-vous déjà essayé ? (5) Qu'est-ce qui changerait pour vous si le retard baissait de moitié ? (6) Qui d'autre faut-il interroger ?
 

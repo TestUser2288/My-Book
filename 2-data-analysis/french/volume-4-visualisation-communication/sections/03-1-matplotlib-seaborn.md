@@ -1,6 +1,6 @@
 ## 3.1 matplotlib et seaborn
 
-**matplotlib** est la bibliothèque de dessin de base de Python : presque toutes les autres (seaborn, pandas, scikit-learn) l'utilisent en coulisse. Elle est un peu verbeuse, mais elle donne le contrôle de **chaque** élément d'une figure, et c'est ce contrôle qui sépare un graphique par défaut d'un graphique qui fait passer un message.
+**matplotlib** est la bibliothèque de dessin de base de Python : beaucoup d'autres (seaborn, pandas, scikit-learn) l'utilisent en coulisse. Elle est un peu verbeuse, mais elle donne le contrôle de **chaque** élément d'une figure, et c'est ce contrôle qui sépare un graphique par défaut d'un graphique qui fait passer un message.
 
 ### 3.1.1 Trois couches, et l'anatomie d'une figure
 
@@ -13,7 +13,6 @@ O.sauver(O.trois_couches(), "ch03-trois-couches.png")
 ```text
 figure : ch03-trois-couches.png
 ```
-<!--sortie-->
 
 ![Les trois couches d'un graphique. Schéma dessiné avec matplotlib.](figures/ch03-trois-couches.png)
 
@@ -26,7 +25,6 @@ O.sauver(O.anatomie(), "ch03-anatomie.png")
 ```text
 figure : ch03-anatomie.png
 ```
-<!--sortie-->
 
 ![Anatomie d'une figure matplotlib. Schéma dessiné avec matplotlib.](figures/ch03-anatomie.png)
 
@@ -46,11 +44,10 @@ print(ca.round(1).to_dict())
 figure : ch03-barres-defaut.png
 {'Boutique': 561.0, 'Réseaux': 146.1, 'Site': 617.7}
 ```
-<!--sortie-->
 
 ![Le graphique par défaut : correct, mais il ne dit rien.](figures/ch03-barres-defaut.png)
 
-Ce graphique est **exact**, et c'est tout ce qu'on peut en dire : pas de titre, pas de chiffres, des barres de la même couleur dans l'ordre alphabétique, des graduations en milliers de dollars sans unité, un cadre et un quadrillage qui n'apportent rien. Le lecteur doit chercher le message ; nous allons le lui donner.
+Ce graphique est **exact**, et c'est tout ce qu'on peut en dire : pas de titre, pas de chiffres, des barres de la même couleur dans l'ordre alphabétique, des graduations en milliers de dollars sans unité, un quadrillage qui n'apporte rien. Le lecteur doit chercher le message ; nous allons le lui donner.
 
 ### 3.1.2 Du graphique par défaut au graphique qui dit quelque chose
 
@@ -74,13 +71,12 @@ print({c: O.fr(v) for c, v in ca.items()}, "|", round(part, 1), "%")
 figure : ch03-barres-final.png
 {'Site': '618', 'Boutique': '561', 'Réseaux': '146'} | 89.0 %
 ```
-<!--sortie-->
 
 ![Le même graphique après les cinq retouches : le message est dans le titre, les chiffres sur les barres.](figures/ch03-barres-final.png)
 
-Le titre n'est pas écrit à la main : il est **calculé** (`part`). Ainsi, quand on rejoue le script sur les ventes du mois suivant, le titre reste vrai ; c'est l'avantage du code, et c'est aussi un piège (un titre automatique qui dit « fait 89 % » ne doit jamais dire une chose fausse si les données changent : on le teste, voir 3.1.8). L'axe vertical a disparu parce que chaque barre porte son chiffre ; **on ne supprime pas** un axe quand les chiffres ne sont pas écrits ailleurs.
+Le pourcentage du titre n'est pas écrit à la main : il est **calculé** (`part`). Quand on rejoue le script sur les ventes du mois suivant, le chiffre reste juste ; c'est l'avantage du code, et c'est aussi un piège : les mots autour du chiffre (« le Site et la Boutique ») sont fixes, et un titre automatique ne doit jamais dire une chose fausse si les données changent. On le teste donc (voir 3.1.8). L'axe vertical a disparu parce que chaque barre porte son chiffre ; **on ne supprime pas** un axe quand les chiffres ne sont pas écrits ailleurs.
 
-> ⚠️ **Piège.** Les barres doivent **partir de zéro** : leur longueur représente la valeur. Raccourcir l'axe vertical (par exemple le faire commencer à 500) fait paraître trois fois plus grand un écart de 10 % ; la section 1.4 montre ce piège en détail. Pour une courbe, en revanche, on peut resserrer l'axe : on lit une position, pas une longueur.
+> ⚠️ **Piège.** Les barres doivent **partir de zéro** : leur longueur représente la valeur. Raccourcir l'axe vertical (par exemple le faire commencer à 500) fait paraître la barre du Site presque deux fois plus haute que celle de la Boutique, alors que l'écart réel est de 10 % ; la section 1.4 montre ce piège en détail. Pour une courbe, en revanche, on peut resserrer l'axe : on lit une position, pas une longueur.
 
 ### 3.1.3 Lignes : les séries temporelles
 
@@ -96,20 +92,22 @@ for canal in O.CANAUX:
 ax.set_xlim(t[0], t[-1] + pd.Timedelta(days=95)); ax.set_ylabel("k$ par mois")
 ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7])); ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%Y"))
 ax.annotate("décembre 2025 : le pic de trois ans", xy=(t[-1], m["Site"].iloc[-1]), xytext=(t[-3], 84), ha="right", arrowprops=dict(arrowstyle="->", color=style.MUET))
-ax.set_title("Chiffre d'affaires mensuel par canal, 2023-2025", loc="left", fontweight="bold")
+ax.set_title("En 2025, le Site passe devant la Boutique", loc="left", fontweight="bold")
 O.sauver(fig, "ch03-serie-mensuelle.png")
 print("pic :", m.sum(axis=1).idxmax(), "|", O.fr(m.sum(axis=1).max()), "k$")
+devant = m["Site"] > m["Boutique"]
+print("mois où le Site dépasse la Boutique :", devant.groupby(devant.index.year).sum().to_dict())
 ```
 <!--sortie-->
 ```text
 figure : ch03-serie-mensuelle.png
 pic : 2025-12 | 184 k$
+mois où le Site dépasse la Boutique : {2023: 0, 2024: 3, 2025: 10}
 ```
-<!--sortie-->
 
 ![Chiffre d'affaires mensuel par canal : étiquettes directes, une annotation sur le fait marquant.](figures/ch03-serie-mensuelle.png)
 
-On voit d'un coup d'œil la **saisonnalité** (un pic chaque fin d'année), la croissance du Site (de 422 à 618 k\$ par an en trois ans), et le fait que le Site dépasse la Boutique en décembre 2025. L'annotation (`ax.annotate`) désigne l'unique fait sur lequel on veut attirer le regard : **une annotation par graphique suffit** ; dix annotations noient le message.
+On voit d'un coup d'œil la **saisonnalité** (un pic chaque fin d'année), la croissance du Site (de 422 k\$ en 2023 à 618 k\$ en 2025), et le Site qui passe devant la Boutique : jamais en 2023, trois mois en 2024, dix mois sur douze en 2025. L'annotation (`ax.annotate`) désigne l'unique fait sur lequel on veut attirer le regard : **une annotation par graphique suffit** ; dix annotations noient le message.
 
 ### 3.1.4 Histogrammes et nuages de points
 
@@ -123,20 +121,20 @@ d.hist(panier, bins=np.logspace(np.log10(panier.min()), np.log10(panier.max()), 
 d.set_xscale("log")
 for ax_, titre in ((g, "échelle linéaire"), (d, "échelle logarithmique")):
     ax_.axvline(panier.median(), color=style.ORANGE); ax_.set_title(titre); ax_.set_xlabel("panier ($)")
+g.set_ylabel("commandes")
 g.text(panier.median() + 10, g.get_ylim()[1] * 0.9, f"médiane {panier.median():.0f} $", color=style.ORANGE)
 O.sauver(fig, "ch03-histogrammes.png")
-print(len(panier), "commandes | moyenne", round(panier.mean(), 1), "| médiane", round(panier.median(), 1), "| maximum", round(panier.max()))
+print(len(panier), "commandes | moyenne", round(panier.mean(), 1), "| médiane", round(panier.median(), 1), "| maximum", round(panier.max()), "| au-delà de 680 $ :", int((panier > 680).sum()))
 ```
 <!--sortie-->
 ```text
 figure : ch03-histogrammes.png
-12946 commandes | moyenne 102.3 | médiane 81.6 | maximum 988
+12946 commandes | moyenne 102.3 | médiane 81.6 | maximum 988 | au-delà de 680 $ : 9
 ```
-<!--sortie-->
 
-![Les paniers de 2025 : une queue vers la droite à gauche, une forme presque symétrique à droite, sur échelle logarithmique.](figures/ch03-histogrammes.png)
+![Les paniers de 2025. Au graphique de gauche, échelle linéaire, une longue queue s'étire vers les gros paniers ; au graphique de droite, échelle logarithmique, la forme est presque symétrique.](figures/ch03-histogrammes.png)
 
-La médiane (82 \$) est nettement sous la moyenne (102 \$) : la distribution est étirée vers les gros paniers. Sur l'échelle logarithmique, la forme devient presque symétrique, signe que les paniers se comportent comme des **produits** de facteurs plutôt que comme des sommes. Le choix de l'échelle est une décision d'analyste, et l'on **dit** laquelle on a prise.
+La médiane (82 \$) est nettement sous la moyenne (102 \$) : la distribution est étirée vers les gros paniers. Sur l'échelle logarithmique, la forme devient presque symétrique, ce que l'on attend de montants issus d'une **multiplication** de facteurs (un prix, une quantité, une remise) plutôt que d'une somme. Le choix de l'échelle est une décision d'analyste, et l'on **dit** laquelle on a prise. On dit aussi ce qui manque : les classes du graphique de gauche s'arrêtent à 680 \$, et les 9 plus gros paniers n'y figurent pas.
 
 Le nuage de points, lui, sert à voir une relation sans la supposer. Voici la dépense publicitaire quotidienne contre le nombre de commandes, en distinguant les jours de promotion.
 
@@ -147,7 +145,8 @@ for promo, couleur, nom in ((0, style.MUET, "jour ordinaire"), (1, style.ORANGE,
     d_ = j25[j25["promo_active"] == promo]
     ax.scatter(d_["depense_pub"], d_["nb_commandes"], s=14, alpha=0.6, color=couleur, label=nom)
 ax.set(xlabel="dépense publicitaire du jour ($)", ylabel="commandes du jour")
-ax.legend(loc="upper left")
+ax.legend(loc="upper left", fontsize=8)
+ax.set_title("Plus de publicité, plus de commandes : un lien, pas une preuve", loc="left", fontweight="bold", fontsize=9)
 O.sauver(fig, "ch03-nuage.png")
 print("corrélation :", round(j25["depense_pub"].corr(j25["nb_commandes"]), 2))
 ```
@@ -156,7 +155,6 @@ print("corrélation :", round(j25["depense_pub"].corr(j25["nb_commandes"]), 2))
 figure : ch03-nuage.png
 corrélation : 0.54
 ```
-<!--sortie-->
 
 ![Dépense publicitaire et commandes, jour par jour en 2025 : une liaison nette, qui n'est pas une cause (volume III, chapitre 2).](figures/ch03-nuage.png)
 
@@ -181,7 +179,6 @@ print("maximum mensuel (k$) :", {c: round(m[c].max()) for c in O.CANAUX})
 figure : ch03-petits-multiples.png
 maximum mensuel (k$) : {'Boutique': 81, 'Site': 90, 'Réseaux': 20}
 ```
-<!--sortie-->
 
 ![Un petit graphique par canal, sur la même échelle verticale : le canal Réseaux est petit, et on le voit.](figures/ch03-petits-multiples.png)
 
@@ -207,14 +204,13 @@ print({n: getattr(style, n) for n in ("BLEU", "ORANGE", "AQUA", "VIOLET", "ROUGE
 ```text
 {'BLEU': '#2a78d6', 'ORANGE': '#eb6834', 'AQUA': '#1baf7a', 'VIOLET': '#4a3aa7', 'ROUGE': '#e34948'}
 ```
-<!--sortie-->
 
 Une palette est un **choix de conception** : cinq couleurs distinctes, dans un ordre fixe, et la **même couleur pour la même chose** dans tout le document (le Site est toujours orange). Il faut aussi la **mesurer** : le rapport de contraste entre une couleur et le fond (formule des règles d'accessibilité du web, qui demandent au moins 3 pour un élément graphique).
 
 ```python
 def luminance(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+    c = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 
 def contraste(a, b):
@@ -227,11 +223,10 @@ print({n: round(contraste(getattr(style, n), style.SURFACE), 1) for n in ("BLEU"
 ```text
 {'BLEU': 4.3, 'ORANGE': 3.1, 'AQUA': 2.7, 'ROUGE': 3.9, 'VIOLET': 8.3, 'GRILLE': 1.3}
 ```
-<!--sortie-->
 
-Le bleu (4,3), l'orange (3,1) et le rouge (3,9) passent le seuil de 3 ; l'**aqua** (2,7) reste en dessous : on ne doit **jamais** s'y fier seul. Dans nos graphiques, la couleur de l'aqua est toujours doublée d'un **nom** (étiquette directe) : la couleur n'est jamais la seule information. Cette règle d'accessibilité est développée au chapitre 1 (section 1.3). La grille, volontairement, a un contraste de 1,3 : elle doit se **voir à peine**.
+Le violet (8,3), le bleu (4,3), le rouge (3,9) et l'orange (3,1) passent le seuil de 3 ; l'**aqua** (2,7) reste en dessous : on ne doit **jamais** s'y fier seul. Dans nos graphiques, la couleur de l'aqua est toujours doublée d'un **nom** (étiquette directe) : la couleur n'est jamais la seule information. Cette règle d'accessibilité est développée au chapitre 1 (section 1.3). La grille, volontairement, a un contraste de 1,3 : elle doit se **voir à peine**.
 
-**Enregistrer** une figure demande de choisir le **format** et la **résolution**. Un graphique pour un document imprimé ou projeté s'enregistre en **image** (PNG) à 200 points par pouce, ou en **vectoriel** (SVG, PDF), qui reste net à toute taille et pèse peu pour un graphique simple.
+**Enregistrer** une figure demande de choisir le **format** et la **résolution**. Un graphique pour un document imprimé ou projeté s'enregistre en **image** (PNG) à 200 points par pouce (un imprimeur en demande souvent 300), ou en **vectoriel** (SVG, PDF), qui reste net à toute taille et pèse peu pour un graphique simple.
 
 ```python
 import os, tempfile
@@ -248,9 +243,8 @@ O.supprimer_dossier(dossier)
 ```text
 taille en Ko : {'png': 23, 'svg': 19, 'pdf': 10}
 ```
-<!--sortie-->
 
-Pour ce graphique simple, le vectoriel pèse moins que l'image. Il pèse **plus** pour un nuage de 100 000 points (chaque point est un objet) : on rastérise alors (`rasterized=True`). La règle pratique : **vectoriel pour les graphiques à peu d'éléments, PNG pour les nuages denses et pour le web**. La taille de la figure (`figsize`, en pouces) doit correspondre à l'emplacement visé : une figure de 5,6 pouces de large tient dans une colonne de rapport sans être réduite, et le texte reste à la taille voulue.
+Pour ce graphique simple, le vectoriel pèse moins que l'image. Il pèse **plus** pour un nuage de 100 000 points (chaque point est un objet) : on rastérise alors (`rasterized=True`). La règle pratique : **vectoriel pour les graphiques à peu d'éléments, PNG pour les nuages denses et pour les outils qui n'acceptent pas le vectoriel**. La taille de la figure (`figsize`, en pouces) doit correspondre à l'emplacement visé : une figure de 5,6 pouces de large tient dans une colonne de rapport sans être réduite, et le texte reste à la taille voulue.
 
 ### 3.1.7 seaborn : les graphiques statistiques
 
@@ -272,18 +266,17 @@ print(p25.groupby("canal")["montant"].median().round(1).reindex(O.CANAUX).to_dic
 figure : ch03-seaborn-paniers.png
 {'Boutique': 82.0, 'Site': 81.2, 'Réseaux': 81.2}
 ```
-<!--sortie-->
 
 ![Distribution des paniers par canal (seaborn, boîtes à moustaches).](figures/ch03-seaborn-paniers.png)
 
-Les trois boîtes sont presque identiques : les médianes vont de 81 à 82 \$. Sans le graphique, on aurait pu croire à un panier plus élevé sur le Site ; avec lui, on voit qu'il n'y a **pas de différence** de panier entre les canaux (la différence est dans le **nombre** de commandes). La **carte thermique** (`heatmap`) montre deux variables catégorielles et une valeur : ici, le nombre moyen de commandes par jour selon le mois et le jour de la semaine.
+Les trois boîtes sont presque identiques : les médianes vont de 81 à 82 \$. Sans le graphique, on aurait pu croire à un panier plus élevé sur le Site ; avec lui, on voit que le panier ne diffère **presque pas** d'un canal à l'autre (la différence est dans le **nombre** de commandes). La **carte thermique** (`heatmap`) montre deux variables catégorielles et une valeur : ici, le nombre moyen de commandes par jour selon le mois et le jour de la semaine.
 
 ```python
 piv = j25.pivot_table(index="mois", columns="jour_semaine", values="nb_commandes", aggfunc="mean")
 fig, ax = plt.subplots(figsize=(6.2, 4))
 sns.heatmap(piv, annot=True, fmt=".0f", cmap=style.SEQ, cbar=False, linewidths=0.5, ax=ax)
-ax.set_xticklabels(["lun", "mar", "mer", "jeu", "ven", "sam", "dim"], rotation=0); ax.set(xlabel="", ylabel="mois"); ax.grid(False)
-ax.set_title("Commandes par jour en moyenne, 2025 : le samedi et décembre", loc="left", fontweight="bold")
+ax.set_xticklabels(["lun", "mar", "mer", "jeu", "ven", "sam", "dim"], rotation=0); ax.set(xlabel="", ylabel="mois"); ax.tick_params(axis="y", rotation=0); ax.grid(False)
+ax.set_title("Le samedi et décembre ressortent (commandes par jour, 2025)", loc="left", fontweight="bold", fontsize=10)
 O.sauver(fig, "ch03-seaborn-carte-thermique.png")
 print("samedi de décembre :", round(piv.loc[12, 6]), "| dimanche de janvier :", round(piv.loc[1, 7]))
 ```
@@ -292,26 +285,24 @@ print("samedi de décembre :", round(piv.loc[12, 6]), "| dimanche de janvier :",
 figure : ch03-seaborn-carte-thermique.png
 samedi de décembre : 85 | dimanche de janvier : 20
 ```
-<!--sortie-->
 
 ![Commandes moyennes par jour selon le mois et le jour de la semaine (carte thermique).](figures/ch03-seaborn-carte-thermique.png)
 
 Le samedi de décembre compte 85 commandes en moyenne, le dimanche de janvier 20 : un rapport de plus de quatre. Une carte thermique est un bon outil pour les **motifs croisés** (saison × semaine), à condition de **noter les valeurs** dans les cases (`annot=True`) et d'utiliser une échelle de couleur **séquentielle** (du clair au foncé), pas un arc-en-ciel.
 
-Reste une subtilité sur laquelle seaborn est discret : ses graphiques **ajoutent des intervalles de confiance par défaut** (une bande autour d'une courbe ou une barre d'erreur sur une barre). Cet intervalle décrit l'incertitude sur la **moyenne**, calculée par rééchantillonnage des observations ; il **suppose** que les observations sont **indépendantes**, et il ne décrit pas la **dispersion** des valeurs.
+Reste une subtilité sur laquelle seaborn est discret : plusieurs de ses graphiques **ajoutent des intervalles de confiance par défaut** (une bande autour de la courbe de `lineplot`, une barre d'erreur sur les barres de `barplot`). Cet intervalle décrit l'incertitude sur la **moyenne**, calculée par rééchantillonnage des observations ; il **suppose** que les observations sont **indépendantes**, et il ne décrit pas la **dispersion** des valeurs.
 
 ```python
 dec = j[j["mois"] == 12]["nb_commandes"]
 se = dec.std() / np.sqrt(len(dec))
-print("décembre :", len(dec), "jours | moyenne", round(dec.mean(), 1), "| écart-type des jours", round(dec.std(), 1), "| erreur type de la moyenne", round(se, 2))
+print("décembre, 3 années :", len(dec), "jours | moyenne", round(dec.mean(), 1), "| écart-type des jours", round(dec.std(), 1), "| erreur type de la moyenne", round(se, 2))
 print("intervalle de confiance de la moyenne : %.1f à %.1f | jours observés : %d à %d" % (dec.mean() - 1.96 * se, dec.mean() + 1.96 * se, dec.min(), dec.max()))
 ```
 <!--sortie-->
 ```text
-décembre : 93 jours | moyenne 55.9 | écart-type des jours 13.9 | erreur type de la moyenne 1.44
+décembre, 3 années : 93 jours | moyenne 55.9 | écart-type des jours 13.9 | erreur type de la moyenne 1.44
 intervalle de confiance de la moyenne : 53.1 à 58.8 | jours observés : 31 à 97
 ```
-<!--sortie-->
 
 La moyenne de décembre est connue à environ **±3 commandes** près (de 53 à 59), alors que les jours individuels vont de 31 à 97. Un lecteur qui prend la bande pour la **plage de variation des jours** se trompe d'un facteur dix environ. Quand le graphique doit montrer la variabilité, on montre les **jours** (boîte à moustaches, nuage) ; quand il doit montrer la précision d'une moyenne, on montre l'intervalle **et on le dit dans la légende**.
 
@@ -340,7 +331,6 @@ for annee in (2024, 2025):
 2024 | hauteurs des barres : [558.1, 502.5, 128.8] | égales au tableau : True
 2025 | hauteurs des barres : [617.7, 561.0, 146.1] | égales au tableau : True
 ```
-<!--sortie-->
 
 On ne teste pas les **pixels** (ils changent d'une version à l'autre) mais les **données dessinées** : les hauteurs des barres, les valeurs des lignes (`ax.lines[0].get_ydata()`), le texte du titre. Ce test attrape l'erreur la plus grave d'un graphique, celle qui ne se voit pas : une barre qui montre un autre chiffre que celui du tableau. Deux autres règles de reproductibilité : **fixer les graines** quand le graphique contient de l'aléatoire (un nuage décalé aléatoirement pour ne pas empiler les points, `rng = np.random.default_rng(0)`) et **enregistrer la figure par le script**, jamais par une capture d'écran.
 
@@ -363,7 +353,7 @@ p <- ggplot(ca, aes(reorder(canal, -ca), ca, fill = canal)) + geom_col(width = 0
   labs(x = NULL, y = NULL, title = "Le Site et la Boutique font 89 % du chiffre d'affaires 2025") +
   theme_minimal() + theme(legend.position = "none", axis.text.y = element_blank(), panel.grid = element_blank(),
                           plot.title = element_text(face = "bold", size = 10), plot.title.position = "plot")
-ggsave(file.path(dirname(dossier), "figures", "ch03-ggplot-barres.png"), p, width = 6.2, height = 3.2, dpi = 200)
+ggsave(file.path(dirname(dossier), "figures", "ch03-ggplot-barres.png"), p, width = 6.2, height = 3.2, dpi = 200, bg = "white")
 print(as.data.frame(ca |> mutate(ca = round(ca, 1))))
 ```
 <!--sortie-->
@@ -373,14 +363,13 @@ print(as.data.frame(ca |> mutate(ca = round(ca, 1))))
 2  Réseaux 146.1
 3     Site 617.7
 ```
-<!--sortie-->
 
 ![Le même graphique avec ggplot2 : mêmes données, mêmes couleurs, syntaxe en couches.](figures/ch03-ggplot-barres.png)
 
 Les deux figures disent la même chose. La différence est dans la **manière de penser** : ggplot2 **décrit** le graphique (on additionne des couches avec `+`), matplotlib le **dessine** (on donne des ordres à un Axes). Le tableau suivant met en regard les gestes équivalents.
 
 | Geste | matplotlib / seaborn | ggplot2 |
-|---|---|---|
+|----------------------|------------------------------|------------------------------|
 | Barres | `ax.bar(x, y)` | `geom_col()` |
 | Nuage de points | `ax.scatter(x, y)` | `geom_point()` |
 | Courbe | `ax.plot(x, y)` | `geom_line()` |
@@ -396,7 +385,7 @@ Les deux figures disent la même chose. La différence est dans la **manière de
 matplotlib et seaborn ne sont pas les seules options, et il est utile d'en connaître d'autres, ne serait-ce que pour reconnaître leur code. Nous ne les exécutons pas ici (elles ne font pas partie de l'environnement du livre) ; leurs fonctionnalités sont à **vérifier dans la documentation de votre version**.
 
 - **plotnine** reprend la grammaire des graphiques de ggplot2 en Python : on écrit `ggplot(donnees, aes(...)) + geom_col()`, comme en 3.1.9. C'est le choix naturel pour qui vient de R.
-- **Altair** est **déclaratif** : on décrit le lien entre colonnes et attributs visuels, et la bibliothèque produit une spécification (au format JSON, de la famille Vega-Lite) que le navigateur dessine. Les graphiques sont interactifs par construction, et la spécification est un texte que l'on peut versionner.
+- **Altair** est **déclaratif** : on décrit le lien entre colonnes et attributs visuels, et la bibliothèque produit une spécification (au format JSON, de la famille Vega-Lite) que le navigateur dessine. Les graphiques deviennent interactifs avec très peu de code, et la spécification est un texte que l'on peut versionner.
 - **Bokeh** produit, comme plotly, des pages web interactives, avec un accent sur les grands volumes de données et sur les applications serveur.
 
 Le choix se règle sur trois questions : **le support** (image fixe ou page web), **l'équipe** (quelle syntaxe connaît-elle ?) et **le contrôle** dont on a besoin (matplotlib reste le plus fin). Quelle que soit la bibliothèque, les règles des chapitres 1 et 2 ne changent pas : un outil ne choisit ni le message, ni le bon type de graphique.
@@ -408,11 +397,11 @@ Le choix se règle sur trois questions : **le support** (image fixe ou page web)
 ```python hide
 a = x.groupby(["annee", "canal"])["montant"].sum().unstack() / 1000
 assert [round(a.loc[2023, "Site"]), round(a.loc[2025, "Site"])] == [422, 618]
-assert m.loc["2025-12", "Site"] > m.loc["2025-12", "Boutique"] and m.sum(axis=1).idxmax() == pd.Period("2025-12")
+assert devant.groupby(devant.index.year).sum().tolist() == [0, 3, 10] and m.sum(axis=1).idxmax() == pd.Period("2025-12")
+assert round((a.loc[2025, "Site"] - 500) / (a.loc[2025, "Boutique"] - 500), 1) == 1.9 and (panier > 680).sum() == 9
 assert 81 <= p25.groupby("canal")["montant"].median().min() and p25.groupby("canal")["montant"].median().max() < 82.6
 assert (dec.min(), dec.max()) == (31, 97) and round(1.96 * se) == 3
 assert round(piv.loc[12, 6]) == 85 and round(piv.loc[1, 7]) == 20 and piv.loc[12, 6] / piv.loc[1, 7] > 4
 assert round(panier.median()) == 82 and round(panier.mean()) == 102 and round(j25["depense_pub"].corr(j25["nb_commandes"]), 2) == 0.54
 assert (round(m["Réseaux"].max()), round(m["Site"].max())) == (20, 90)
 ```
-<!--sortie-->

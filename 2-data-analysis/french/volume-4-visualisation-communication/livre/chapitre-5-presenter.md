@@ -22,7 +22,9 @@ Ce chapitre ne contient presque pas de calcul : il traite de la **parole**, de l
 
 Ce chapitre ne produit pas de nouvelle analyse : il **présente** celles des volumes précédents. Les nombres qui servent d'exemples viennent de la boutique simulée (volume III) : l'effet des promotions sur les commandes et sur la marge (volume III, projet du volume), les retards de livraison par transporteur et par mois (volume III, chapitre 11), la conversion du site par source (volume III, chapitre 10) et le budget 2025 (volume III, chapitre 7). Tout est **simulé** ; la vérité programmée est celle des générateurs du volume III. Chaque nombre cité est recalculé par un bloc exécuté, souvent caché.
 
-Pour les dialogues et les scénarios, les personnes sont désignées **par leur fonction** (la gérante, le responsable logistique, la comptable, le financeur) : aucun nom, aucune entreprise réelle n'apparaît.
+Les « soldes » désignent ici les trois promotions que la boutique fait chaque année : les soldes d'hiver, ceux d'été et la semaine du Vendredi noir. Les données couvrent trois ans, de 2023 à 2025, soit neuf opérations et 153 jours.
+
+Pour les dialogues et les scénarios, les personnes sont désignées **par leur fonction** (la gérante, le responsable logistique, la comptable, le financeur, c'est-à-dire le représentant de la banque) : aucun nom, aucune entreprise réelle n'apparaît.
 
 
 ## 5.1 Comprendre son public
@@ -54,26 +56,31 @@ Posez-vous, et posez à la personne qui vous invite, ces trois questions :
 2. **Que fera la personne de votre réponse ?** Si la gérante doit signer le plan des soldes de l'an prochain, il faut un chiffre sur la marge et une recommandation ; si c'est le responsable logistique qui prépare le personnel, il faut un nombre de commandes par jour.
 3. **Combien de temps, et quel niveau de détail ?** Dix minutes avec questions ne laissent pas la place à une démonstration de régression.
 
-Un échange de dix minutes avec la gérante, avant de préparer, change tout :
+Un court échange avec la gérante, avant de préparer, change tout :
 
 > **L'analyste.** Pour jeudi, qu'attendez-vous exactement de moi ?
-> **La gérante.** Que je sache si je reconduis les soldes d'hiver comme cette année.
+>
+> **La gérante.** Que je sache si je reconduis les soldes comme cette année.
+>
 > **L'analyste.** Et si la réponse est « pas tels quels », vous voulez une alternative ou seulement le diagnostic ?
+>
 > **La gérante.** Une alternative. Mais si je dois baisser les remises, je dois savoir de combien.
+>
 > **L'analyste.** D'accord. Et le représentant de la banque, qu'attend-il ?
+>
 > **La gérante.** Que je ne perde pas d'argent sur une opération que je lui ai présentée comme un succès.
 
 En trois minutes, vous avez appris que la **décision** est « reconduire ou non, et à quelle profondeur de remise », que la salle comprend un **sceptique** avec un enjeu, et que le sujet sensible est la **marge** : la présentation se construira autour de cela, pas autour de la régression.
 
 ### 5.1.3 Un résultat, trois publics
 
-Voici le résultat de l'analyse des soldes, tel que le donnent les volumes précédents : à jours comparables, les soldes ajoutent environ **19 %** de commandes (intervalle plausible : de 14 à 25 %), mais la marge par commande tombe de **32,1 €** à **23,6 €** à cause des remises ; au total, la marge des jours de soldes est inférieure d'environ **17 900 €** à ce qu'elle aurait été sans soldes ; il aurait fallu environ **36 %** de commandes supplémentaires pour ne rien perdre, et dans 99 % des simulations, les soldes font perdre de la marge.
+Voici le résultat de l'analyse des soldes, tel que le donnent les volumes précédents : à jours comparables, les soldes ajoutent environ **19 %** de commandes (intervalle plausible : de 14 à 25 %), mais la marge par commande tombe de **32,1 \$** à **23,6 \$** à cause des remises ; au total, sur trois ans, la marge des jours de soldes est inférieure d'environ **17 900 \$** à ce qu'elle aurait été sans soldes ; il aurait fallu environ **36 %** de commandes supplémentaires pour ne rien perdre, et dans 99 % des simulations, les soldes font perdre de la marge.
 
 C'est un seul résultat. On le dit pourtant **trois fois différemment**.
 
 ![Le même résultat dit à la gérante (la marge perdue), au responsable logistique (la hausse du nombre de commandes) et au financeur (la proportion de simulations négatives et le seuil de rentabilité). Schéma dessiné avec matplotlib.](figures/ch05-trois-publics.png)
 
-- **À la gérante** : « Les soldes font vendre plus, mais pas gagner plus : nous perdons environ 18 000 € de marge par édition. À revoir. » C'est une **décision** et un **montant**.
+- **À la gérante** : « Les soldes font vendre plus, mais pas gagner plus : en trois ans, ils nous ont coûté environ 18 000 \$ de marge. À revoir. » C'est une **décision** et un **montant**.
 - **Au responsable logistique** : « Les jours de soldes, les commandes montent d'environ 19 % : prévoyez le personnel et les colis. » C'est une **conséquence opérationnelle** ; la marge ne l'intéresse pas pour ce qu'il doit faire.
 - **Au financeur** : « L'effet des soldes sur la marge est négatif dans 99 % des simulations ; il faudrait 36 % de commandes en plus pour ne pas perdre d'argent. » C'est une **mesure de risque** et un **seuil**.
 
@@ -86,7 +93,7 @@ Le jargon d'un analyste est un raccourci entre pairs ; devant un public non tech
 
 | Jargon | Phrase claire |
 |---|---|
-| « La p-valeur est de 0,02. » | « Si les soldes n'avaient aucun effet, on verrait un écart aussi grand dans environ 2 cas sur 100 : l'écart est très probablement réel. » |
+| « La p-valeur est de 0,02. » | « Si les soldes n'avaient aucun effet, on verrait un écart aussi grand dans environ 2 cas sur 100 : le hasard seul l'explique mal. » |
 | « Intervalle de confiance à 95 % de 14 à 25 %. » | « Nous sommes presque certains que l'effet est entre 14 et 25 % ; notre meilleure estimation est 19 %. » |
 | « Corrélation de 0,53. » | « Quand la publicité monte, les commandes montent aussi, mais surtout parce que les deux montent en fin d'année : cela ne prouve pas que la publicité les fait monter. » |
 | « Toutes choses égales par ailleurs. » | « En comparant des jours de la même saison, du même jour de la semaine. » |
@@ -98,7 +105,7 @@ Le jargon d'un analyste est un raccourci entre pairs ; devant un public non tech
 | « Cohorte. » | « Les clients qui nous ont rejoints le même mois. » |
 | « Taux de conversion de 4,8 %. » | « Environ 5 visites sur 100 se terminent par une commande. » |
 | « Saisonnalité. » | « Les mêmes hauts et bas qui reviennent chaque année (le creux de janvier, le pic de décembre). » |
-| « Intervalle de prévision. » | « Une fourchette dans laquelle nous attendons les ventes, 4 fois sur 5. » |
+| « Intervalle de prévision à 80 %. » | « Une fourchette dans laquelle nous attendons les ventes, 4 fois sur 5. » |
 
 > 💡 **Intuition.** Une bonne traduction ne remplace pas la rigueur, elle la **déplace** : au lieu d'annoncer la méthode, on garantit la phrase. Gardez la définition exacte à portée de main (une diapositive en annexe) pour l'expert qui la demandera.
 
@@ -112,7 +119,7 @@ Le piège le plus fréquent n'est pas le jargon, c'est le **chiffre** lui-même 
 
 **Donnez toujours la base de comparaison.** « 55,5 % des colis sont en retard » ne dit rien ; « en décembre, plus d'un colis sur deux est en retard, contre un peu plus d'un sur cinq le reste de l'année » dit **ce qui a changé**.
 
-**Arrondissez, mais au bon endroit.** Une présentation de direction n'a pas besoin de 17 884 € : « environ 18 000 € » suffit, et dit en passant que le chiffre est une estimation. En revanche, ne mélangez pas des arrondis différents dans la même phrase.
+**Arrondissez, mais au bon endroit.** Une présentation de direction n'a pas besoin de 17 884 \$ : « environ 18 000 \$ » suffit, et dit en passant que le chiffre est une estimation. En revanche, ne mélangez pas des arrondis différents dans la même phrase.
 
 **Un ordre de grandeur vaut mieux qu'une précision fausse.** « 19,2 % » promet une précision que l'intervalle (de 13,5 à 25,1 %) dément ; « environ un cinquième » ou « entre 14 et 25 % » est plus honnête.
 
@@ -127,7 +134,7 @@ Un résultat que l'on ne **voit** pas ne se retient pas. Trois contraintes prati
 
 On voit que l'orange, le rouge et l'aqua se rapprochent dans les deux premières formes : si votre graphique distingue des séries uniquement par ces couleurs, une partie de la salle ne les distingue pas. **Remède** : doubler la couleur par une **étiquette directe** (le nom de la série écrit au bout de la courbe), une **forme** ou un **motif**.
 
-**Le contraste.** Un texte clair sur fond clair se lit mal, surtout à la projection. Le **rapport de contraste** entre deux couleurs (de 1 à 21) se calcule ; les recommandations d'accessibilité usuelles demandent au moins 4,5 pour le texte courant et 3 pour les grands textes et les éléments graphiques (à vérifier dans la version en vigueur du référentiel que vous suivez). Pour la palette du livre sur fond blanc :
+**Le contraste.** Un texte clair sur fond clair se lit mal, surtout à la projection. Le **rapport de contraste** entre deux couleurs (de 1 à 21) se calcule ; les recommandations d'accessibilité usuelles (WCAG 2.2, niveau AA) demandent au moins 4,5 pour le texte courant, et 3 pour les grands textes (18 points, ou 14 points en gras) et les éléments graphiques. Pour la palette du livre sur fond blanc :
 
 ```text
       couleur  sur blanc
@@ -140,9 +147,9 @@ gris du texte        7.9
     gris muet        3.6
 ```
 
-Le bleu (4,4) est juste sous le seuil du texte courant : on le réserve aux titres, aux traits et aux grandes étiquettes ; l'orange et l'aqua (3,2 et 2,8) ne servent **jamais** à écrire en petit sur fond blanc ; le **texte courant** s'écrit en gris foncé (7,9) ou en noir.
+Le bleu (4,4) est juste sous le seuil du texte courant : on le réserve aux titres, aux traits et aux grandes étiquettes ; l'orange et l'aqua (3,2 et 2,8) ne servent **jamais** à écrire en petit sur fond blanc, et l'aqua passe même sous 3 : une courbe aqua a besoin d'une étiquette à côté d'elle ; le **texte courant** s'écrit en gris foncé (7,9) ou en noir.
 
-**La projection.** Une salle, un écran partagé et des yeux fatigués : **18 points au minimum** pour le texte, **24 ou plus** pour les titres ; pas plus d'**une idée par diapositive** ; une figure par diapositive, avec un **titre qui est une phrase** (« Les soldes font perdre 18 000 € de marge », et non « Marge, soldes, 2025 »). Imprimez en noir et blanc pour vérifier que la lecture tient sans la couleur.
+**La projection.** Une salle, un écran partagé et des yeux fatigués : **18 points au minimum** pour le texte, **24 ou plus** pour les titres ; pas plus d'**une idée par diapositive** ; une figure par diapositive, avec un **titre qui est une phrase** (« Les soldes ont coûté 18 000 \$ de marge en trois ans », et non « Marge, soldes, 2023-2025 »). Imprimez en noir et blanc pour vérifier que la lecture tient sans la couleur.
 
 ### 5.1.7 Présenter à distance
 
@@ -165,11 +172,11 @@ Comparez deux ouvertures pour la même réunion :
 
 > **Ouverture de l'analyste (ordre de la découverte).** « J'ai commencé par regarder les données de commandes, j'ai constaté une forte saisonnalité, j'ai donc construit un modèle de régression avec des variables de mois et de jour de la semaine… »
 
-> **Ouverture de la réponse d'abord.** « Reconduire les soldes tels quels ferait perdre environ 18 000 € de marge. Voici pourquoi en trois chiffres, puis ce que je propose. »
+> **Ouverture de la réponse d'abord.** « Tels quels, nos soldes nous ont coûté environ 18 000 \$ de marge en trois ans. Voici pourquoi en trois chiffres, puis ce que je propose. »
 
 La seconde ne cache rien (la méthode est dans l'annexe), mais elle place la décision au centre et **donne envie d'écouter la suite**. Un bon test : si votre auditoire s'en va après la première phrase, a-t-il quand même la réponse ?
 
-> 💡 **Intuition.** Le **titre de chaque diapositive est une phrase qui énonce la conclusion** de la diapositive, pas le sujet. « Marge, soldes, 2025 » est un sujet ; « Les soldes font perdre 18 000 € de marge » est une conclusion. En lisant seulement les titres, on doit retrouver l'histoire.
+> 💡 **Intuition.** Le **titre de chaque diapositive est une phrase qui énonce la conclusion** de la diapositive, pas le sujet. « Marge, soldes, 2023-2025 » est un sujet ; « Les soldes ont coûté 18 000 \$ de marge en trois ans » est une conclusion. En lisant seulement les titres, on doit retrouver l'histoire.
 
 ### 5.2.2 Dix minutes, trois preuves
 
@@ -177,21 +184,23 @@ Dix minutes ne se découpent pas au hasard. Voici un plan éprouvé, en sept blo
 
 ![Une présentation de dix minutes en sept blocs : réponse (1 minute), trois preuves (2 minutes chacune), action proposée (1,2 minute), décision demandée (1 minute) et suites (0,8 minute). Schéma dessiné avec matplotlib.](figures/ch05-structure-10min.png)
 
+Ce plan place les questions après les dix minutes. Si elles doivent tenir **dans** les dix minutes, ramenez chaque preuve à une minute et demie (cahier, application 5.5).
+
 Pour l'exemple des soldes, voici le **squelette** que vous présenteriez, avec un titre-phrase par bloc :
 
-1. **Réponse** : « Reconduire les soldes tels quels ferait perdre environ 18 000 € de marge. »
+1. **Réponse** : « Tels quels, nos soldes nous ont coûté environ 18 000 \$ de marge en trois ans. »
 2. **Preuve 1** : « À jours comparables, les soldes ajoutent environ 19 % de commandes. » *(le succès apparent : on le reconnaît)*
-3. **Preuve 2** : « Mais chaque commande rapporte plus d'un quart de marge en moins. » *(32,1 € contre 23,6 € : les remises)*
+3. **Preuve 2** : « Mais chaque commande rapporte plus d'un quart de marge en moins. » *(32,1 \$ contre 23,6 \$ : les remises)*
 4. **Preuve 3** : « Il faudrait 36 % de commandes en plus pour ne rien perdre, et la perte se confirme dans 99 % des simulations. » *(le seuil et la robustesse)*
 5. **Action proposée** : « Réduire la profondeur des remises, concentrer l'opération, tester la prochaine édition. »
 6. **Décision demandée** : « Je vous demande d'approuver le test de la prochaine édition avant le 15 novembre. »
-7. **Suites** : « Le test dure environ deux mois ; je vous remets les résultats à telle date. »
+7. **Suites** : « Le test dure les neuf jours de la semaine du Vendredi noir ; je vous remets les résultats deux semaines après la fin. »
 
 Trois idées sont à retenir. **Trois preuves, pas dix** : le cerveau retient trois points, pas sept ; choisissez les trois qui répondent au sceptique. **Une idée par bloc**, chacune appuyée sur **un seul graphique** lisible en cinq secondes. Et **une décision demandée explicite** : « pour information » est une phrase de réunion qui ne mène à rien.
 
 Voici la **preuve centrale**, telle qu'on la montrerait à l'écran : deux barres, un écart, un montant.
 
-![La marge brute hors taxe des 153 jours de soldes (128 k€, réel) comparée à celle qu'ils auraient dégagée sans soldes (146 k€, estimé) : une perte d'environ 18 k€. Graphique matplotlib.](figures/ch05-reco-graphique.png)
+![La marge brute hors taxe des 153 jours de soldes (128 k\$, réel) comparée à celle qu'ils auraient dégagée sans soldes (146 k\$, estimé) : une perte d'environ 18 k\$. Graphique matplotlib.](figures/ch05-reco-graphique.png)
 
 Le graphique ne montre **qu'un** message, son titre le dit, la perte est annotée en rouge, et la mention « estimé » rappelle honnêtement que le contrefactuel n'est pas observé.
 
@@ -202,7 +211,7 @@ Le graphique ne montre **qu'un** message, son titre le dit, la perte est annoté
 
 Dire l'incertitude est une obligation d'honnêteté ; la dire mal fait croire que l'on ne sait rien. Deux principes.
 
-**Séparez ce que l'on sait de ce que l'on ignore.** Une formule utile : « **nous sommes sûrs de la direction, moins de l'ampleur** ». Ici : les soldes font perdre de la marge (la direction : 99 % des simulations), pour un montant compris entre 3 400 et 32 500 € (l'ampleur : une fourchette large). Cela donne à l'auditoire de quoi décider (« il ne faut pas reconduire tel quel ») sans lui faire croire à un chiffre exact.
+**Séparez ce que l'on sait de ce que l'on ignore.** Une formule utile : « **nous sommes sûrs de la direction, moins de l'ampleur** ». Ici : les soldes font perdre de la marge (la direction : 99 % des simulations), pour un montant compris entre 3 400 et 32 500 \$ sur les trois ans (l'ampleur : une fourchette large, qui contient 90 % des simulations). Cela donne à l'auditoire de quoi décider (« il ne faut pas reconduire tel quel ») sans lui faire croire à un chiffre exact.
 
 **Choisissez la représentation à la mesure de la salle.** Le même effet des soldes sur les commandes, montré de trois façons :
 
@@ -210,9 +219,9 @@ Dire l'incertitude est une obligation d'honnêteté ; la dire mal fait croire qu
 
 - **Un chiffre seul** (19 %) est clair mais promet une précision que l'on n'a pas.
 - **Une fourchette** (de 14 à 25 %) dit la prudence sans noyer.
-- **Une fourchette face à un seuil** (36 %) est la plus utile à un décideur : elle répond à la vraie question « est-ce que cela suffit ? ». Même la borne haute de la fourchette (25 %) reste loin du seuil : la conclusion ne dépend pas de l'incertitude.
+- **Une fourchette face à un seuil** (36 %) est la plus utile à un décideur : elle répond à la vraie question « est-ce que cela suffit ? ». Même la borne haute de la fourchette (25 %) reste loin du seuil : la conclusion ne dépend pas de cette incertitude.
 
-Quelques **formulations** à adopter et à éviter :
+Quelques **formulations** à éviter, et quoi dire à la place :
 
 | À éviter | À dire |
 |---|---|
@@ -221,7 +230,7 @@ Quelques **formulations** à adopter et à éviter :
 | « On ne peut rien conclure. » (exagéré) | « Nous ne pouvons pas dire si c'est +1 % ou +5 % ; nous savons que c'est inférieur à 10 %. » |
 | « C'est sûr à 99 %. » (confond les deux) | « Dans 99 simulations sur 100, le résultat est une perte ; l'estimation reste incertaine sur son ampleur. » |
 
-Enfin, **annoncez ce que vous n'avez pas mesuré** : ici, la valeur à long terme des clients acquis pendant les soldes. L'honnêteté sur les limites **renforce** la confiance dans le reste.
+Enfin, **annoncez ce que vous n'avez pas mesuré** : ici, la valeur à long terme des clients acquis pendant les soldes. Dites aussi que les jours de soldes n'ont pas été tirés au hasard : les simulations ne comptent que l'incertitude modélisée. L'honnêteté sur les limites **renforce** la confiance dans le reste.
 
 
 ### 5.2.4 Une recommandation qu'on peut exécuter
@@ -233,10 +242,10 @@ Une recommandation du type « il faudrait revoir la politique de soldes » ne fa
 | **Qui ?** | La gérante décide ; le responsable des achats choisit les produits ; vous mesurez. |
 | **Quoi ?** | Pour la prochaine édition, remise à 10 % au lieu de 20 % sur la moitié des produits (tirés au hasard), 20 % sur l'autre moitié, pour mesurer l'effet réel de la profondeur de la remise. |
 | **Quand ?** | Décision avant le 15 novembre pour le Vendredi noir ; résultats deux semaines après la fin de l'opération. |
-| **Combien ?** | Coût de l'expérience : une partie des ventes à marge réduite ; risque borné par la moitié des produits. |
-| **Comment saura-t-on ?** | Marge par commande et nombre de commandes, groupe contre groupe, sur toute la durée ; critère fixé à l'avance : on garde la remise la plus faible si la marge totale n'est pas inférieure. |
+| **Combien ?** | Coût de l'expérience : quelques ventes perdues sur les produits à remise plus faible ; risque limité à la moitié des produits. |
+| **Comment saura-t-on ?** | Marge totale et quantités vendues, un groupe de produits contre l'autre, sur toute la durée ; critère fixé à l'avance : on garde la remise la plus faible si sa marge totale n'est pas inférieure. |
 
-Cette proposition n'est pas arbitraire : elle découle du fait que **l'effet des soldes a été estimé sans randomisation** (comparaison de jours) ; une expérience tranchera. Elle a aussi un **coût d'incertitude** que l'on chiffre : pour détecter +10 % de commandes avec des jours, il faut environ 57 jours par groupe (volume III, section 2.5), ce qui est long ; en randomisant par **produit** plutôt que par jour, on obtient beaucoup plus de comparaisons en une seule édition.
+Cette proposition n'est pas arbitraire : elle découle du fait que **l'effet des soldes a été estimé sans randomisation** (comparaison de jours) ; une expérience donnera une preuve plus solide. Sa durée se calcule aussi : pour détecter +10 % de commandes en comparant des jours, il faut environ 57 jours par groupe (volume III, section 2.5), ce qui est long ; en randomisant par **produit** plutôt que par jour, on obtient beaucoup plus de comparaisons en une seule édition. Une réserve à annoncer : des clients peuvent passer d'un produit à −10 % à un produit voisin à −20 %, ce qui exagère l'écart entre les deux groupes.
 
 
 > ⚠️ **Piège.** Une recommandation que **vous** ne pouvez pas exécuter, vous ne devez pas l'imposer. Dites-le : « cela demande une décision de la gérante », « cela dépend du responsable logistique ». Une recommandation sans propriétaire est une opinion.
@@ -248,11 +257,11 @@ Les questions sont **la partie la plus utile** de la réunion : elles montrent c
 | Objection | Réponse type |
 |---|---|
 | « Les soldes attirent de nouveaux clients qui reviendront. » | « C'est possible, et ce n'est pas mesuré ici : mon chiffre ne compte que la marge des jours de soldes. Je peux mesurer combien des clients acquis pendant les soldes rachètent à six mois. » |
-| « Et si l'effet sur les commandes était plus fort que vous ne le dites ? » | « Même au bord haut de la fourchette (+25 %), les soldes perdent encore environ 11 000 € ; il faudrait +36 % pour ne rien perdre. » |
+| « Et si l'effet sur les commandes était plus fort que vous ne le dites ? » | « Même au bord haut de la fourchette (+25 %), les soldes perdent encore environ 11 000 \$ ; il faudrait +36 % pour ne rien perdre. » |
 | « La comptable trouve un autre chiffre. » | « Je vérifie les définitions avec elle : hors taxe ou toutes taxes comprises, remises déduites ou non, même période. Je reviens vers vous demain avec la réconciliation. » |
-| « On a toujours fait des soldes. » | « Je ne dis pas d'arrêter, je dis de **changer la profondeur** et de la tester ; la marge des soldes actuelles est inférieure à celle des jours ordinaires. » |
+| « On a toujours fait des soldes. » | « Je ne dis pas d'arrêter, je dis de **changer la profondeur** et de la tester ; aujourd'hui, une commande passée en soldes rapporte un quart de marge en moins qu'une commande ordinaire. » |
 | « Je ne comprends pas votre méthode. » | « J'ai comparé des jours de soldes à des jours sans soldes **de la même saison et du même jour de la semaine**, pour ne pas confondre soldes et saison. » |
-| « Pourquoi ne pas simplement comparer à l'an dernier ? » | « L'an dernier, les promotions tombaient à des dates voisines : on ne sépare pas l'effet des soldes de la tendance. J'ai contrôlé la tendance et la saison. » |
+| « Pourquoi ne pas simplement comparer à l'an dernier ? » | « L'an dernier, les soldes tombaient aux mêmes dates : comparer les deux années mesure la croissance de la boutique, pas l'effet des soldes. J'ai contrôlé la tendance et la saison. » |
 
 Deux règles. **Une réponse courte** (deux phrases) puis on s'arrête : le silence est un outil. Et **« je ne sais pas, je vérifie »** est une réponse **professionnelle** : « Je ne sais pas, je vérifie et je vous réponds demain » vaut mieux qu'une improvisation qu'il faudra corriger. Notez la question, la date et le nom de la personne.
 
@@ -265,7 +274,7 @@ La gérante tenait les soldes pour un succès ; le chiffre dit le contraire. Que
 - **Présentez toujours une issue.** Un mauvais chiffre sans option est une accusation ; avec un test à faire, c'est un plan.
 - **Ne cachez pas, ne dramatisez pas.** Le même ton pour les bonnes et les mauvaises nouvelles, les mêmes chiffres à la même place.
 
-Pour la logistique, l'exercice est le même avec des chiffres moins agréables au responsable logistique : plus d'un colis sur deux est en retard en décembre (55,5 %), contre un peu plus d'un sur cinq le reste de l'année (21,6 %) ; un transporteur concentre le problème (51 % de retards, contre 16 % pour le plus fiable) et 4,1 % de colis abîmés (contre 0,9 %). On le dit sans chercher de coupable : « le transporteur C est trois fois plus souvent en retard ; voici trois options, avec leur coût. »
+Pour la logistique, l'exercice est le même avec des chiffres moins agréables au responsable logistique : plus d'un colis sur deux est en retard en décembre (55,5 %), contre un peu plus d'un sur cinq le reste de l'année (21,6 %) ; et sur les trois ans, un transporteur concentre le problème, avec 51 % de retards (contre 16 % pour le plus fiable) et 4,1 % de colis abîmés (contre 0,9 %). On le dit sans chercher de coupable : « le transporteur C est trois fois plus souvent en retard ; voici trois options, avec leur coût. »
 
 
 ### 5.2.7 L'erreur découverte en séance
@@ -301,41 +310,47 @@ print(f"{len(script.split())} mots : environ {minutes:.1f} minutes")
 1150 mots : environ 8.8 minutes
 ```
 
-Répétez à voix haute devant une personne qui ne connaît pas le sujet : si elle ne peut pas répéter votre conclusion, la présentation est à refaire. Prévoyez **deux minutes de marge** pour les imprévus.
+Répétez à voix haute devant une personne qui ne connaît pas le sujet : si elle ne peut pas répéter votre conclusion, la présentation est à refaire. Prévoyez **deux minutes de marge** pour les imprévus, soit un texte d'environ 1 000 mots.
 
 **Après la réunion : le compte rendu en cinq lignes.** Envoyez, le jour même, un message court : la **décision** prise, **qui** fait **quoi**, **pour quand**, comment on **mesurera**, et ce qui reste **ouvert**. Exemple :
 
-> **Objet : soldes d'hiver, décisions du jeudi.**
+> **Objet : soldes, décisions du jeudi.**
+>
 > 1. Décision : on ne reconduit pas les soldes tels quels ; on teste une remise à 10 % sur la moitié des produits.
 > 2. Responsable : la gérante valide la liste de produits d'ici le 15 novembre.
-> 3. Mesure : marge par commande et nombre de commandes, groupe contre groupe ; critère fixé avant l'opération.
+> 3. Mesure : marge totale et quantités vendues, un groupe de produits contre l'autre ; critère fixé avant l'opération.
 > 4. Résultats : présentés deux semaines après la fin de l'opération.
 > 5. Ouvert : valeur à long terme des clients acquis en soldes (à mesurer à six mois).
 
 > ✅ **À retenir.** Commencez par la réponse ; trois preuves, pas dix ; une idée et un graphique par bloc ; l'incertitude se dit en séparant la direction de l'ampleur et en la comparant à un seuil ; une recommandation répond à qui, quoi, quand, combien, comment mesurer ; « je ne sais pas, je vérifie » est une bonne réponse ; une erreur avouée vaut mieux qu'une erreur cachée ; terminez par un compte rendu en cinq lignes.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 5 : applications 5.4 à 5.5, exercices 5.5 à 5.9.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 5 : applications 5.4 et 5.5, exercices 5.5 à 5.9.
 
 
 ## 5.3 ➕ Pour aller plus loin : recueil des besoins, entretiens avec les parties prenantes, formulation de la question métier
 
-> 🧭 **Section complémentaire.** Elle remonte **en amont** de la présentation : avant de présenter une réponse, il faut avoir compris la **question**. C'est là que se jouent la moitié des échecs d'un projet d'analyse : on répond très bien à une question que personne n'avait vraiment posée.
+> 🧭 **Section complémentaire.** Elle remonte **en amont** de la présentation : avant de présenter une réponse, il faut avoir compris la **question**. C'est là qu'échouent beaucoup de projets d'analyse : on répond très bien à une question que personne n'avait vraiment posée.
 
 La plupart des demandes arrivent sous forme de **solutions** (« je veux un tableau de bord », « fais-moi une segmentation », « il me faut un modèle ») ou de **symptômes** (« les ventes baissent »). Votre premier travail est de remonter au **besoin**, puis à la **décision**, puis à une **question que les données peuvent traiter**.
 
 ### 5.3.1 De « je veux un tableau de bord » à une question
 
-Voici une demande réelle de la gérante : « *Je voudrais un tableau de bord pour mes stocks.* » Si vous y répondez à la lettre, vous livrerez des graphiques que personne ne regardera. Si vous posez trois questions, vous trouverez ce qu'il fallait vraiment faire.
+Voici une demande typique de la gérante : « *Je voudrais un tableau de bord pour mes stocks.* » Si vous y répondez à la lettre, vous livrerez des graphiques que personne ne regardera. Si vous posez trois questions, vous trouverez ce qu'il fallait vraiment faire.
 
 ![De la demande floue à la question : une demande (« un tableau de bord »), un besoin (réapprovisionner chaque lundi), une décision (commander ou non, par produit) et une question testable (quels produits risquent la rupture sous 15 jours ?). Schéma dessiné avec matplotlib.](figures/ch05-demande-floue.png)
 
 Un échange court suffit :
 
 > **L'analyste.** Pourquoi voulez-vous ce tableau de bord ?
+>
 > **La gérante.** Parce que je me retrouve parfois en rupture sur un produit qui marchait bien.
+>
 > **L'analyste.** Qu'en feriez-vous, si vous le voyiez à temps ?
+>
 > **La gérante.** Je commanderais plus tôt. Tous les lundis, je décide quoi réapprovisionner.
+>
 > **L'analyste.** Et comment saurons-nous que c'est réussi ?
+>
 > **La gérante.** Si je n'ai plus de rupture sur mes vingt produits les plus vendus.
 
 Les trois questions à retenir sont **« Pourquoi ? »** (le besoin), **« Qu'en feriez-vous ? »** (la décision) et **« Comment saura-t-on que c'est réussi ? »** (le critère de succès). Elles transforment une demande d'outil en une **question** : « *quels produits risquent la rupture dans les quinze jours ?* ». La réponse n'est peut-être même pas un tableau de bord : un message du lundi matin avec cinq produits à commander peut suffire.
@@ -386,7 +401,7 @@ La fiche de cadrage tient sur une page ; c'est le **contrat** entre l'analyste e
 | **Décision à éclairer** | Faut-il changer de transporteur, en ajouter un, ou avancer les dates limites de commande avant les fêtes ? |
 | **Question testable** | Quelle part des retards de décembre est due au transporteur, et quelle part à la charge de fin d'année ? |
 | **Critère de succès** | Une recommandation chiffrée avant la réunion du mois de septembre ; en décembre suivant, moins d'un colis sur trois en retard. |
-| **Périmètre** | Commandes du Site et des Réseaux, 2023 à 2025 ; hors retraits en boutique. |
+| **Périmètre** | Commandes du Site et des Réseaux, 2023 à 2025 ; hors ventes en boutique. |
 | **Données** | `livraisons` (une ligne par colis : dates, transporteur, mode, retard) ; limites : le délai promis est fixe (6 jours). |
 | **Parties prenantes** | La gérante (décide), le responsable logistique (exécute), la comptable (coûts), le transporteur (informé après). |
 | **Délai** | Résultats à la réunion de direction de septembre ; point d'étape dans trois semaines. |
@@ -398,7 +413,8 @@ Avant de signer une telle fiche, vérifiez que les **données existent** et ont 
 ```python
 liv = pd.read_csv(os.path.join(D, "livraisons.csv"))
 print(len(liv), "livraisons du", liv["date_commande"].min(), "au", liv["date_commande"].max())
-print(sorted(liv["canal"].unique()), "| transporteurs :", liv["transporteur"].nunique(), "| délai promis :", liv["delai_promis_j"].unique().tolist())
+print(sorted(liv["canal"].unique()), "| transporteurs :", liv["transporteur"].nunique(),
+      "| délai promis :", liv["delai_promis_j"].unique().tolist())
 ```
 <!--sortie-->
 ```text
@@ -406,7 +422,7 @@ print(sorted(liv["canal"].unique()), "| transporteurs :", liv["transporteur"].nu
 ['Réseaux', 'Site'] | transporteurs : 3 | délai promis : [6]
 ```
 
-La fiche dit « 2023 à 2025, hors boutique, délai promis fixe » : les données le confirment. **Faites valider la fiche par écrit** (un message de quatre lignes suffit : « voici ce que j'ai compris ; si c'est exact, je lance »). Cette validation est votre meilleure protection contre le « ce n'est pas ce que je voulais » de la fin.
+La fiche dit « 2023 à 2025, hors ventes en boutique, délai promis fixe » : les données le confirment. **Faites valider la fiche par écrit** (un message de quatre lignes suffit : « voici ce que j'ai compris ; si c'est exact, je lance »). Cette validation est votre meilleure protection contre le « ce n'est pas ce que je voulais » de la fin.
 
 ### 5.3.6 Trois pièges du recueil des besoins
 
@@ -414,7 +430,7 @@ La fiche dit « 2023 à 2025, hors boutique, délai promis fixe » : les donnée
 
 **La solution déguisée en besoin.** « Je veux un modèle de prévision. » Or la gérante veut surtout savoir combien commander en novembre ; une moyenne de l'an dernier majorée de 10 % lui suffit peut-être. Ne construisez pas un outil que vous n'avez pas justifié : volume III, section 5.2, sur les prévisions de référence.
 
-**Des besoins contradictoires.** La comptable veut un chiffre d'affaires **hors taxe** ; le responsable des ventes veut **toutes taxes comprises** ; la gérante dit « un seul chiffre ». Ne tranchez pas seul : proposez **les deux** avec leurs libellés, expliquez la différence (ici, un facteur de 1,2) et demandez à la gérante de désigner **le chiffre de référence**, qui ira dans le dictionnaire.
+**Des besoins contradictoires.** La comptable veut un chiffre d'affaires **hors taxe** ; le responsable des ventes le veut **toutes taxes comprises**, comme le paie le client (les prix de la boutique incluent la taxe, à notre taux d'exemple de 20 %) ; la gérante dit « un seul chiffre ». Ne tranchez pas seul : proposez **les deux** avec leurs libellés, expliquez la différence (ici, un facteur de 1,2) et demandez à la gérante de désigner **le chiffre de référence**, qui ira dans le dictionnaire.
 
 > ✅ **À retenir.** Une demande est un symptôme ; le besoin est derrière, et la décision derrière le besoin. Trois questions (pourquoi, qu'en ferez-vous, comment saura-t-on que c'est réussi), une cartographie des parties prenantes, une fiche de cadrage d'une page **validée par écrit** : voilà un cadrage. Si les données ne permettent pas de répondre, dites-le avant de commencer.
 
@@ -429,7 +445,7 @@ La fiche dit « 2023 à 2025, hors boutique, délai promis fixe » : les donnée
 
 Un récit de données (chapitre 4 de ce volume) n'est pas réservé aux rapports écrits : à l'oral, **une histoire en trois phrases** suffit à fixer un résultat.
 
-- **Situation** : « Les soldes d'hiver font monter les commandes chaque année. »
+- **Situation** : « Les soldes font monter les commandes chaque année. »
 - **Complication** : « Mais ce que nous avons mesuré, c'est que chaque commande rapporte moins, et que le total perd de la marge. »
 - **Résolution** : « Je propose de réduire la remise et de tester la prochaine édition. »
 
@@ -466,10 +482,10 @@ Votre travail dépend de personnes qui connaissent le terrain mieux que vous. Tr
 
 ### 5.4.4 Quand deux chiffres divergent
 
-La situation la plus fréquente en entreprise : deux personnes citent deux chiffres pour la même chose. La **méthode** ne change pas, elle suit celle de la réconciliation du volume II (section 3.3) : (1) **mêmes définitions ?** (2) **mêmes périodes ?** (3) **mêmes données ?** (4) **expliquer l'écart** jusqu'à zéro. Quelques exemples de la boutique.
+La situation la plus fréquente en entreprise : deux personnes citent deux chiffres pour la même chose. La **méthode** ne change pas, elle suit celle de la réconciliation du volume II (section 3.3) : (1) **mêmes définitions ?** (2) **mêmes périodes ?** (3) **mêmes données ?** (4) **expliquer l'écart** jusqu'à zéro. Voici un exemple de la boutique.
 
 
-Un chiffre d'affaires de **1 324 764 €** pour la gérante, de **1 240 295 €** pour la comptable : l'écart de **84 469 €** (6,4 %) est exactement le montant des remboursements. Personne n'a fait d'erreur : on a **deux définitions** du « chiffre d'affaires » (brut ou net de retours). La solution est de **nommer** les deux (« CA brut », « CA net de retours »), d'indiquer lequel fait foi pour quelle décision, et de l'écrire dans le dictionnaire. Le même mécanisme explique bien d'autres désaccords : un « retard » est-il une livraison après la date promise ou après la date d'expédition annoncée ? Une « commande » inclut-elle les commandes annulées ?
+Un chiffre d'affaires de **1 324 764 \$** pour la gérante, de **1 240 295 \$** pour la comptable : l'écart de **84 469 \$** (6,4 %) est exactement le montant des remboursements. Personne n'a fait d'erreur : on a **deux définitions** du « chiffre d'affaires » (brut ou net de retours). La solution est de **nommer** les deux (« CA brut », « CA net de retours »), d'indiquer lequel fait foi pour quelle décision, et de l'écrire dans le dictionnaire. Le même mécanisme explique bien d'autres désaccords : un « retard » est-il une livraison après la date promise ou après la date d'expédition annoncée ? Une « commande » inclut-elle les commandes annulées ?
 
 > ⚠️ **Piège.** Ne dites jamais « c'est votre chiffre qui est faux ». Dites « nos chiffres diffèrent ; cherchons pourquoi ». Un désaccord traité comme un problème commun se règle en une heure ; traité comme un procès, il dure des semaines.
 
@@ -485,7 +501,7 @@ L'analyste a un pouvoir discret : il choisit **ce qu'il montre**. Quelques princ
 
 ### 5.4.6 Donner et recevoir un retour
 
-Un retour utile porte sur un **fait précis**, pas sur la personne : « le graphique de la diapositive 3 mélange hors taxe et toutes taxes comprises » plutôt que « tu es négligent ». Donner un retour : décrire, expliquer l'effet, proposer. Recevoir un retour : écouter sans se défendre, reformuler, remercier, puis décider ce qu'on en fait. Demandez-en : après chaque présentation, deux questions à une personne de confiance (« qu'est-ce qui était clair ? qu'est-ce qui t'a perdu ? ») valent dix heures de formation.
+Un retour utile porte sur un **fait précis**, pas sur la personne : « le graphique de la diapositive 3 mélange hors taxe et toutes taxes comprises » plutôt que « tu es négligent ». Donner un retour : décrire, expliquer l'effet, proposer. Recevoir un retour : écouter sans se défendre, reformuler, remercier, puis décider ce qu'on en fait. Demandez-en : après chaque présentation, deux questions à une personne de confiance (« qu'est-ce qui était clair ? qu'est-ce qui t'a perdu ? ») valent des heures de formation.
 
 ### 5.4.7 Votre développement, en une page
 
@@ -515,11 +531,11 @@ Le tableau suivant résume la **préparation d'une réunion** en cinq questions,
 | Question | Votre réponse pour la réunion de jeudi |
 |---|---|
 | **Qui décide, de quoi ?** | La gérante : reconduire ou non les soldes, et à quelle profondeur. |
-| **Quelle phrase pour chacun ?** | Gérante : 18 000 € de marge perdus ; logistique : 19 % de commandes en plus ; financeur : 99 % de simulations négatives, 36 % nécessaires. |
-| **Quelle est ma réponse en une phrase ?** | « Reconduire les soldes tels quels ferait perdre environ 18 000 € de marge. » |
+| **Quelle phrase pour chacun ?** | Gérante : 18 000 \$ de marge perdus en trois ans ; logistique : 19 % de commandes en plus ; financeur : 99 % de simulations négatives, 36 % nécessaires. |
+| **Quelle est ma réponse en une phrase ?** | « Tels quels, nos soldes nous ont coûté environ 18 000 \$ de marge en trois ans. » |
 | **Quelles trois preuves ?** | +19 % de commandes ; marge par commande en baisse de plus d'un quart ; seuil de 36 %. |
-| **Quelle décision demande-je, et comment la mesurer ?** | Approuver un test de remise à 10 % sur la moitié des produits avant le 15 novembre. |
+| **Quelle décision est-ce que je demande, et comment la mesurer ?** | Approuver, avant le 15 novembre, un test de remise à 10 % sur la moitié des produits ; comparer la marge totale des deux groupes. |
 
-Le fil conducteur du chapitre tient en une phrase : **ce qui compte n'est pas ce que vous avez trouvé, mais ce que l'autre a compris et décidé**. Il vous reste, dans le volume, à voir **comment fabriquer** les supports : le projet du volume (cahier) réunit un tableau de bord et une présentation pour un décideur.
+Le fil conducteur du chapitre tient en une phrase : **ce qui compte n'est pas ce que vous avez trouvé, mais ce que l'autre a compris et décidé**. Il vous reste, dans le volume, une étape : tout réunir. Le projet du volume (cahier) réunit un tableau de bord et une présentation pour un décideur.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 5 : applications 5.1 à 5.7 (trois lectures d'un résultat, traduction du jargon, contraste et daltonisme, recommandation exécutable, plan minuté, fiche de cadrage, compte rendu et désaccord de chiffres) et exercices 5.1 à 5.13.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 5 : applications 5.1 à 5.7 (trois lectures d'un résultat, points et pour cent, contraste et daltonisme, recommandation honnête, plan minuté, fiche de cadrage, compte rendu et désaccord de chiffres) et exercices 5.1 à 5.13.

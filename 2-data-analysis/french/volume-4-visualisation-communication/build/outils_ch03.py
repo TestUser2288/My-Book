@@ -107,7 +107,7 @@ def trois_couches():
     """schéma des trois couches : données, esthétiques, géométries (dessiné)"""
     fig, ax = plt.subplots(figsize=(7.2, 2.3))
     ax.axis("off"); ax.set_xlim(0, 10.4); ax.set_ylim(0, 3)
-    cases = [("1. Les données", "canal  ca_2025\nBoutique  561\nSite  618\nRéseaux  146", S.BLEU), ("2. Les esthétiques", "x = canal\nhauteur = chiffre d'affaires\ncouleur = canal", S.ORANGE),
+    cases = [("1. Les données", "canal  ca_2025\nBoutique  561\nSite  618\nRéseaux  146", S.BLEU), ("2. Les esthétiques", "x = canal\nhauteur = ca_2025\ncouleur = canal", S.ORANGE),
              ("3. La géométrie", "des barres\n(une barre par ligne)", S.AQUA)]
     for i, (t, corps, col) in enumerate(cases):
         x0 = 0.2 + i * 3.4
@@ -140,7 +140,7 @@ def serie_mensuelle(x):
     pic = m.sum(axis=1).idxmax().to_timestamp()
     ax.annotate("décembre 2025 :\nle pic de trois ans", xy=(pic, m.loc[m.sum(axis=1).idxmax(), "Site"]), xytext=(pic - pd.Timedelta(days=60), 84), ha="right",
                 arrowprops=dict(arrowstyle="->", color=S.MUET), color=S.ENCRE2, fontsize=9)
-    ax.set_title("Chiffre d'affaires mensuel par canal, 2023-2025", loc="left", color=S.ENCRE, fontweight="bold")
+    ax.set_title("En 2025, le Site passe devant la Boutique", loc="left", color=S.ENCRE, fontweight="bold")
     return fig
 
 

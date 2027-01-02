@@ -14,7 +14,7 @@ O.fig_structure()
 figure : ch04-structure.png
 ```
 
-![Les huit parties d'un rapport d'analyse. Le décideur lit le résumé et les recommandations (en vert) ; le collègue qui refait lit les données, la méthode et les annexes (en bleu).](figures/ch04-structure.png)
+![Les huit parties d'un rapport d'analyse. Le décideur lit le résumé et les recommandations (en vert) ; le collègue qui refait lit les données, la méthode et les annexes (données et méthode en bleu, annexes en gris).](figures/ch04-structure.png)
 
 | Partie | Rôle | Longueur typique | Contenu |
 |---|---|---|---|
@@ -51,13 +51,13 @@ On peut repérer mécaniquement les phrases trop longues : au-delà d'environ 25
 
 ```python
 for p in O.phrases(avant):
-    n = len(p.split())
+    n = len(O.mots(p))
     if n > 25:
         print(n, "mots :", p[:70], "…")
 ```
 <!--sortie-->
 ```text
-28 mots : Nous avons d'abord exploré les données de 2023 à 2025, puis nous avons …
+27 mots : Nous avons d'abord exploré les données de 2023 à 2025, puis nous avons …
 29 mots : Nous avons ensuite construit une régression avec des effets de mois et …
 ```
 
@@ -70,7 +70,7 @@ Un terme technique n'est pas mauvais en soi : il est **mauvais pour ce lecteur-l
 | Collègue analyste | Gérante |
 |---|---|
 | « Effet estimé de 19,2 % (IC à 95 % : 13,5 à 25,1 %) » | « Environ 19 % de commandes en plus ; l'estimation est sûre à quelques points près : entre 14 et 25 %. » |
-| « L'effet est significatif au seuil de 5 % » | « Il est très improbable que l'effet soit nul. » |
+| « L'effet est significatif au seuil de 5 % » | « Un écart aussi net serait très surprenant si la promotion ne changeait rien. » |
 | « Estimation robuste à l'autocorrélation » | (non mentionné ; en annexe) |
 
 > ⚠️ **Piège : la fausse simplicité.** Simplifier ne veut pas dire affirmer ce qu'on ne sait pas. « Entre 14 et 25 % » est tout aussi simple que « 19 % exactement », et bien plus honnête. Le jargon se traduit, l'incertitude non.
@@ -79,7 +79,7 @@ Un terme technique n'est pas mauvais en soi : il est **mauvais pour ce lecteur-l
 
 Un chiffre mal écrit fait perdre au lecteur du temps et de la confiance. Cinq habitudes règlent l'essentiel.
 
-1. **Arrondir à la précision que l'on connaît.** Un effet estimé à 19,17538 % avec un intervalle de ±5 points se dit « environ 19 % ». Les décimales supplémentaires sont du **faux savoir**, et elles font croire à une exactitude qui n'existe pas.
+1. **Arrondir à la précision que l'on connaît.** Un effet estimé à 19,17538 % avec un intervalle d'environ ±6 points se dit « environ 19 % ». Les décimales supplémentaires sont du **faux savoir**, et elles font croire à une exactitude qui n'existe pas.
 2. **Écrire l'unité** et ne pas la changer en route (\$, k\$, %, points).
 3. **Donner une comparaison** : sans référence (l'an dernier, hors promotion, le budget), un chiffre ne dit pas s'il est bon ou mauvais.
 4. **Distinguer pourcentage et points de pourcentage.** Passer de 80,9 % à 77,7 % de livraisons à l'heure, c'est une baisse de **3,2 points**, soit 4 % en valeur relative : les deux se disent, mais pas l'un pour l'autre.
@@ -108,13 +108,13 @@ Un pourcentage seul peut cacher une bagatelle (+50 % de quelque chose de minuscu
 
 ```python
 ecart = a["mo_p"] - a["mo_np"]
-print("marge par commande :", O.fr(a["mo_np"], 1), "$ hors promotion,", O.fr(a["mo_p"], 1), "$ en promotion")
-print("écart :", O.fr(ecart, 1, True), "$ par commande, soit", O.fr(ecart / a["mo_np"] * 100, 0, True), "%")
+print("marge par commande :", O.fr(a["mo_np"], 2), "$ hors promotion,", O.fr(a["mo_p"], 2), "$ en promotion")
+print("écart :", O.fr(ecart, 2, True), "$ par commande, soit", O.fr(ecart / a["mo_np"] * 100, 0, True), "%")
 ```
 <!--sortie-->
 ```text
-marge par commande : 32,1 $ hors promotion, 23,6 $ en promotion
-écart : −8,5 $ par commande, soit −26 %
+marge par commande : 32,08 $ hors promotion, 23,62 $ en promotion
+écart : −8,46 $ par commande, soit −26 %
 ```
 
 La phrase qui en résulte tient en une ligne : « chaque commande rapporte 8 \$ de moins en promotion, soit 26 % de moins ».
@@ -169,6 +169,8 @@ La formule en trois temps donne, pour les promotions, un paragraphe de limites q
 | Chaque commande rapporte 24 \$ contre 32 \$, remises comprises. | Si une partie des achats est simplement **avancée** : les ventes d'après-promotion ne sont pas étudiées. | Comparer les semaines suivant les promotions à une référence. |
 | Même à la borne haute de l'effet, la marge baisse. | Si l'effet estimé est biaisé : l'analyse n'est pas une expérience. | Tester la prochaine édition sur une moitié des jours, tirés au hasard. |
 
+La dernière case décrit un test sur les **jours** : la moitié des jours de l'édition avec la promotion, l'autre sans, ce qui mesure l'effet de la promotion elle-même. Le chapitre 5 (section 5.2) propose un autre test, sur les **produits** : une remise plus faible sur la moitié d'entre eux, tirés au hasard, ce qui mesure l'effet de la **profondeur** de la remise. Les deux se valent ; on choisit selon la question que la gérante veut trancher.
+
 Les mots changent le message. « Il est possible que l'effet soit différent » ne dit rien ; « l'effet estimé est de 19 % et nous ne pouvons pas exclure qu'il soit 14 % ou 25 % » dit précisément ce qu'on ignore.
 
 > ✅ **À retenir.** Une limite utile est **précise**, **dite une fois** et suivie de **ce qu'on ferait pour la lever**. Elle donne au lecteur un moyen d'agir, pas seulement une raison de douter.
@@ -205,7 +207,7 @@ nombres sans source : [22.0]
 
 Le « 22 % » est signalé : il ne correspond à aucune valeur calculée (l'effet est de 19 %, et sa borne haute de 25 %). On a retrouvé une erreur de recopie qu'aucune relecture rapide n'aurait vue. Le contrôle accepte les arrondis d'un nombre calculé (« 18 000 » pour 17 884, « 24 » pour 23,62) mais pas une valeur qui n'est l'arrondi d'aucun d'eux. Il ne dit pas si le texte est **vrai**, seulement s'il est **sourcé** ; c'est déjà beaucoup.
 
-> ⚠️ **Piège.** Un nombre qui passe le contrôle peut être mal employé (une borne basse présentée comme l'estimation, par exemple). L'outil écarte les erreurs de recopie, pas les erreurs de raisonnement.
+> ⚠️ **Piège.** Un nombre qui passe le contrôle peut être mal employé (une borne basse présentée comme l'estimation, par exemple). Et un nombre écrit en toutes lettres (« un sur quatre », « le double ») n'est pas contrôlé du tout. L'outil écarte les erreurs de recopie, pas les erreurs de raisonnement.
 
 ### 4.2.7 Un rapport reproductible
 

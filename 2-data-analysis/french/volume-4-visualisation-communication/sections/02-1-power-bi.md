@@ -12,9 +12,10 @@ Un outil de tableaux de bord reçoit des tables en entrée et produit une page i
 2. **Préparer** les données : filtrer, corriger les types, fusionner, regrouper (c'est le rôle de Power Query dans Power BI).
 3. **Modéliser** : relier les tables entre elles, dire laquelle contient les événements (les faits) et lesquelles les décrivent (les dimensions).
 4. **Définir des mesures** : les calculs (chiffre d'affaires, taux de marge, panier moyen) écrits **une fois** et réutilisés partout.
-5. **Dessiner** : poser des visuels sur une page, régler les filtres et les interactions.
-6. **Publier et partager** : envoyer le résultat sur un serveur, choisir qui a le droit de le voir.
-7. **Actualiser** : mettre à jour les données automatiquement, à heure fixe.
+5. **Dessiner** les visuels : graphiques, cartes, tableaux.
+6. **Composer le rapport** : disposer les visuels sur une page, régler les filtres et les interactions.
+7. **Publier et partager** : envoyer le résultat sur un serveur, choisir qui a le droit de le voir.
+8. **Actualiser** : mettre à jour les données automatiquement, à heure fixe.
 
 ![Le flux d'un outil de tableaux de bord, étape par étape : ce que fait l'outil (milieu) et son équivalent à la main (bas). Maquette dessinée, pas une capture.](figures/ch02-flux-bi.png)
 
@@ -144,7 +145,7 @@ taux global 38.0% | moyenne des taux par catégorie 37.5%
 
 L'écart est ici modeste (38,0 % contre 37,5 %), parce que les taux de marge des catégories sont proches ; il serait considérable si les tailles et les taux différaient davantage. Le principe, lui, ne se discute pas : **le bon taux est celui de la recette « somme sur somme »**, définie une fois dans une mesure.
 
-**Règle 2 : certaines mesures ne s'additionnent pas.** Le nombre de **commandes** est un comptage de valeurs **distinctes** : une commande qui contient un vase et une bougie compte pour une commande, mais elle apparaît dans deux catégories.
+**Règle 2 : certaines mesures ne s'additionnent pas.** Le nombre de **commandes** est un comptage de valeurs **distinctes** : une commande qui contient un vase et un cahier compte pour une commande, mais elle apparaît dans deux catégories (Décoration et Papeterie).
 
 ```python
 n_total = v25["id_commande"].nunique()
@@ -168,7 +169,7 @@ Les six lignes d'un tableau croisé par catégorie totalisent **25 163 commandes
 
 **Règle 3 : la mesure se définit dans le modèle, pas dans chaque visuel.** Si deux visuels recalculent chacun le « panier moyen » à leur façon, on aura un jour deux chiffres différents sur la même page. Les définitions du volume III (chapitre 6, section 6.1.2) se traduisent donc en **mesures nommées**, écrites une fois, documentées, et utilisées par tout le monde.
 
-> 📐 **Pour qui veut la formule.** Pour une table de faits $T$ et un contexte de filtres $C$ (l'ensemble des lignes retenues), une mesure est une fonction $m(T_C)$ de l'ensemble filtré. La somme et le comptage de lignes sont additifs ($m(A\cup B)=m(A)+m(B)$ si $A$ et $B$ sont disjoints) ; le comptage de valeurs distinctes, le ratio et la médiane ne le sont pas. Une **colonne calculée** est une fonction de **la ligne seule** : elle ne peut donc ni recalculer un ratio sur un groupe, ni compter des valeurs distinctes.
+> 📐 **Pour qui veut la formule.** Pour une table de faits $T$ et un contexte de filtres $C$ (l'ensemble des lignes retenues), une mesure est une fonction $m(T_C)$ de l'ensemble filtré. La somme et le comptage de lignes sont additifs ($m(A\cup B)=m(A)+m(B)$ si $A$ et $B$ sont disjoints) ; le comptage de valeurs distinctes, le ratio et la médiane ne le sont pas. Une **colonne calculée** donne **une valeur par ligne, figée à l'actualisation** : elle ne voit pas $C$, et ne peut donc ni recalculer un ratio pour les filtres du lecteur, ni y compter des valeurs distinctes.
 
 ### 2.1.4 Les visuels
 
@@ -192,7 +193,7 @@ figure : ch02-visuels.png
 - **Les barres à 100 %** : comparer des parts, avec peu de catégories.
 - **Les segments** (*slicers*, filtres) : laisser le lecteur choisir une période, un canal, une catégorie.
 
-Deux fonctionnalités changent la nature d'un visuel. Les **interactions croisées** : cliquer sur une barre filtre (ou met en évidence) tous les autres visuels de la page. C'est puissant, et c'est aussi la source d'erreurs de lecture : un lecteur qui a cliqué sans s'en souvenir lit des chiffres filtrés comme s'ils étaient globaux. Il faut donc **indiquer clairement** quels filtres sont actifs, prévoir un bouton de remise à zéro, et décider **visuel par visuel** s'il réagit ou non (les cartes de chiffre global, par exemple, ne devraient pas réagir). Les **infobulles** (*tooltips*) ajoutent du détail au survol sans encombrer la page ; elles ne fonctionnent pas sur téléphone ou sur papier : **n'y cachez jamais une information indispensable**.
+Deux fonctionnalités changent la nature d'un visuel. Les **interactions croisées** : cliquer sur une barre filtre (ou met en évidence) tous les autres visuels de la page. C'est puissant, et c'est aussi la source d'erreurs de lecture : un lecteur qui a cliqué sans s'en souvenir lit des chiffres filtrés comme s'ils étaient globaux. Il faut donc **indiquer clairement** quels filtres sont actifs, prévoir un bouton de remise à zéro, et décider **visuel par visuel** s'il réagit ou non (les cartes de chiffre global, par exemple, ne devraient pas réagir). Les **infobulles** (*tooltips*) ajoutent du détail au survol sans encombrer la page ; elles n'existent pas sur papier et se trouvent mal sur un téléphone, où rien ne survole l'écran (il faut un appui long) : **n'y cachez jamais une information indispensable**.
 
 > ⚠️ **Piège.** Un visuel qui n'existe que par défaut : un graphique en secteurs avec dix catégories, un double axe, un 3D. Les outils les proposent, la page les accepte, mais les principes du chapitre 1 (sections 1.1, 1.2 et 1.4) s'appliquent **comme ailleurs**.
 
@@ -200,7 +201,7 @@ Deux fonctionnalités changent la nature d'un visuel. Les **interactions croisé
 
 Un rapport sur l'ordinateur de l'analyste n'est pas un tableau de bord : c'est un brouillon. La **publication** envoie le rapport (et son modèle de données) dans un **espace de travail** en ligne, d'où d'autres personnes peuvent le consulter dans un navigateur. Quatre décisions accompagnent toujours la publication.
 
-**Qui voit quoi ?** On donne les droits à des **groupes** (« direction », « responsables de région »), pas à des personnes, et on choisit entre partager le **rapport** (lecture seule) et le **jeu de données** (qui permet à d'autres de construire leurs propres rapports sur le même modèle). Selon les offres, la consultation par d'autres personnes peut exiger des **licences** payantes : renseignez-vous **avant** de promettre un partage à toute l'équipe.
+**Qui voit quoi ?** On donne les droits à des **groupes** (« direction », « responsables de région »), pas à des personnes, et on choisit entre partager le **rapport** (lecture seule) et le **jeu de données** (que Power BI appelle « modèle sémantique » ; il permet à d'autres de construire leurs propres rapports sur le même modèle). Selon les offres, la consultation par d'autres personnes peut exiger des **licences** payantes : renseignez-vous **avant** de promettre un partage à toute l'équipe.
 
 > ⚠️ **Piège de sécurité.** Certains outils offrent une option de **publication sur le web**, qui rend le rapport lisible **par n'importe qui sur Internet, sans authentification**. Elle ne convient qu'à des données **déjà publiques**. Ne l'utilisez jamais pour les chiffres de la boutique, et vérifiez dans la documentation ce que fait chaque option de partage **avant** de cliquer.
 
@@ -225,7 +226,7 @@ La table agrégée est **trente fois plus petite** (2 830 lignes au lieu de 83 9
 **Qui est responsable ?** Un tableau de bord publié a un **propriétaire** (le nom de la personne à contacter), une **version** et une **documentation** (le dictionnaire des indicateurs, 2.3.5). Sans cela, personne ne le corrige, et il continue d'afficher un chiffre faux pendant des mois.
 
 > ✅ **À retenir.**
-> - Un outil de tableaux de bord enchaîne **connexion, préparation, modèle, mesures, visuels, publication, actualisation** ; chaque étape se reproduit à la main et se **vérifie**.
+> - Un outil de tableaux de bord enchaîne **connexion, préparation, modèle, mesures, visuels, rapport, publication, actualisation** ; chaque étape se reproduit à la main et se **vérifie**.
 > - Le **modèle en étoile** (une table de faits, des dimensions à clé unique) est la base ; on contrôle les effectifs et les lignes orphelines ; on relie par des **identifiants**, jamais par des libellés.
 > - Une **mesure** est une recette recalculée dans chaque contexte de filtres ; un **ratio** est une somme sur une somme ; une mesure comme le nombre de commandes **ne s'additionne pas**.
 > - On définit les mesures **une fois**, dans le modèle ; on **planifie** l'actualisation, on **affiche la date des données**, on partage par **groupes** et on ne publie jamais sur le web des données internes.

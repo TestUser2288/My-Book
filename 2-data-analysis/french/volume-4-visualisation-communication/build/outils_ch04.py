@@ -14,6 +14,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyBboxPatch, Rectangle, FancyArrowPatch  # noqa: E402
 
 TVA = 0.20
+# teintes plus sombres de la palette, pour les petits textes en couleur et les fonds sous un texte blanc (contraste d'au moins 4,5 pour 1)
+VERT_F, ORANGE_F, ROUGE_F, GRIS_F = "#0b7a53", "#b4431a", "#c0302f", "#63615c"
 
 
 def fr(x, nd=1, signe=False):
@@ -74,9 +76,9 @@ def fig_titres(d):
         ax.set_xticks(range(1, 13)); ax.set_xticklabels(list("JFMAMJJASOND"))
         ax.set_title(titre, loc="left", fontsize=10, color=S.ENCRE, wrap=True)
         ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("k$")
-    axes[0].text(0.02, 0.9, "avant : il décrit", transform=axes[0].transAxes, color=S.ROUGE, fontsize=9)
-    axes[1].text(0.02, 0.9, "après : il conclut", transform=axes[1].transAxes, color=S.AQUA, fontsize=9)
+    axes[0].set_ylabel("chiffre d'affaires (k$)")
+    axes[0].text(0.02, 0.9, "avant : il décrit", transform=axes[0].transAxes, color=ROUGE_F, fontsize=9, bbox=dict(fc=S.SURFACE, ec="none", pad=2))
+    axes[1].text(0.02, 0.9, "après : il conclut", transform=axes[1].transAxes, color=VERT_F, fontsize=9, bbox=dict(fc=S.SURFACE, ec="none", pad=2))
     fig.tight_layout()
     S.save(fig, "ch04-titres.png")
 
@@ -91,6 +93,8 @@ def fig_arc():
         ax.scatter([xx], [np.interp(xx, x, y)], s=120, color=c, zorder=3)
         if xx == 0.6:
             ax.text(xx + 0.04, np.interp(xx, x, y) + 0.03, lab, ha="left", fontsize=9, color=S.ENCRE)
+        elif xx == 0.35:                                        # à droite et en dessous : la courbe monte, le texte ne la touche pas
+            ax.text(xx + 0.035, np.interp(xx, x, y) - 0.2, lab, ha="left", fontsize=9, color=S.ENCRE)
         else:
             ax.text(xx, np.interp(xx, x, y) - 0.2, lab, ha="center", fontsize=9, color=S.ENCRE)
     ax.set_xlim(-0.05, 1.05); ax.set_ylim(-0.1, 1.2)
@@ -107,7 +111,7 @@ def fig_pyramide():
     ax.text(5, 2.78, "Trois arguments clés", ha="center", fontsize=10, color=S.ENCRE)
     ax.add_patch(Rectangle((0.2, 0.3), 9.6, 1.6, color="#cde2fb"))
     ax.text(5, 1.1, "Preuves : chiffres, figures, méthode, limites", ha="center", fontsize=10, color=S.ENCRE)
-    ax.annotate("on lit de haut en bas :\nla réponse d'abord", xy=(8.6, 4.2), xytext=(8.0, 5.0), fontsize=8.5, color=S.ENCRE2, arrowprops=dict(arrowstyle="->", color=S.MUET))
+    ax.annotate("on lit de haut en bas :\nla réponse d'abord", xy=(8.9, 3.6), xytext=(7.9, 5.0), fontsize=8.5, color=S.ENCRE2, arrowprops=dict(arrowstyle="->", color=S.MUET))
     S.save(fig, "ch04-pyramide.png")
 
 
@@ -118,10 +122,10 @@ def _fig_effets(d, a):
     vals = [a["brut_cmd"] * 100, a["e"] * 100]
     ax.barh([1, 0], vals, color=["#b9cdea", S.BLEU], height=0.5)
     ax.errorbar([a["e"] * 100], [0], xerr=[[a["e"] * 100 - a["e_bas"] * 100], [a["e_haut"] * 100 - a["e"] * 100]], color=S.ENCRE, capsize=4, lw=1.4)
-    ax.axvline(18, color=S.ORANGE, ls="--", lw=1.2); ax.text(18.5, 0.5, "vérité programmée : +18 %", color=S.ORANGE, fontsize=8, va="center", ha="left")
+    ax.axvline(18, color=S.ORANGE, ls="--", lw=1.2); ax.text(18.5, 0.5, "vérité programmée : +18 %", color=ORANGE_F, fontsize=8, va="center", ha="left")
     ax.set_yticks([1, 0]); ax.set_yticklabels(["Comparaison\nbrute", "Avec\ncontrôles"])
-    for v, y in zip(vals, [1, 0]):
-        ax.text(v / 2, y, f"{v:+.1f} %".replace(".", ","), ha="center", va="center", color="white", fontsize=10, weight="bold")
+    for v, y, coul in zip(vals, [1, 0], [S.ENCRE, "white"]):
+        ax.text(v / 2, y, f"{v:+.1f} %".replace(".", ","), ha="center", va="center", color=coul, fontsize=10, weight="bold")
     ax.set_xlim(0, 30); ax.set_xlabel("commandes en plus les jours de promotion (%)"); ax.grid(axis="y", visible=False)
     ax.set_title("La promotion ajoute environ 19 % de commandes, plus de deux fois ce que montre la comparaison brute", loc="left", fontsize=10, color=S.ENCRE)
     S.save(fig, "ch04-recit-2-effet.png")
@@ -161,8 +165,8 @@ def _fig_seuil(a):
     ax.text((a["e_bas"] + a["e_haut"]) * 50, 13, "intervalle de confiance\nde l'effet", ha="center", fontsize=8, color=S.BLEU, va="top")
     ax.scatter([a["e"] * 100], [a["inc"] / 1000], color=S.BLEU, zorder=3)
     ax.scatter([a["seuil"] * 100], [0], color=S.ORANGE, zorder=3)
-    ax.annotate(f"effet estimé : {a['e'] * 100:+.0f} %".replace(".", ",") + f"\nincrément : {fr(a['inc'] / 1000, 0)} k$", (a["e"] * 100, a["inc"] / 1000), xytext=(a["e"] * 100 + 3, a["inc"] / 1000 - 12), fontsize=8.5)
-    ax.annotate(f"seuil de bascule : +{a['seuil'] * 100:.0f} %", (a["seuil"] * 100, 0), xytext=(a["seuil"] * 100 + 1.5, -9), fontsize=8.5, color=S.ORANGE)
+    ax.annotate(f"effet estimé : {a['e'] * 100:+.0f} %".replace(".", ",") + f"\nincrément : {fr(a['inc'] / 1000, 0)} k$", (a["e"] * 100, a["inc"] / 1000), xytext=(a["e"] * 100 + 7.5, a["inc"] / 1000 - 12), arrowprops=dict(arrowstyle="-", color=S.MUET, lw=0.8), fontsize=8.5)
+    ax.annotate(f"seuil de bascule : +{a['seuil'] * 100:.0f} %", (a["seuil"] * 100, 0), xytext=(a["seuil"] * 100 + 1.5, -9), fontsize=8.5, color=ORANGE_F)
     ax.set_xlabel("effet de la promotion sur les commandes (%)"); ax.set_ylabel("incrément de marge (k$)")
     ax.set_title("Il faudrait plus de 35 % de commandes en plus pour ne pas perdre de marge", loc="left", fontsize=10, color=S.ENCRE)
     S.save(fig, "ch04-recit-4-seuil.png")
@@ -190,8 +194,8 @@ def fig_storyboard():
     S.setup()
     fig, axes = plt.subplots(1, 5, figsize=(11, 2.6))
     titres = ["1. Contexte", "2. Le chiffre\nqui trompe", "3. L'effet réel", "4. Le coût", "5. Que faire ?"]
-    corps = ["Trois promotions\npar an, 153 jours,\nles ventes montent", "+8 % de commandes\nen comparaison brute,\nCA stable", "+19 % de commandes\nà saison égale", "Marge −18 k$ :\nremises sur toutes\nles commandes", "Réduire la remise,\ncibler, tester\nla prochaine édition"]
-    cols = [S.MUET, S.ORANGE, S.BLEU, S.ROUGE, S.AQUA]
+    corps = ["Trois promotions\npar an, 153 jours,\nles ventes montent", "+8 % de\ncommandes\nen brut, chiffre\nd'affaires stable", "+19 % de\ncommandes\nà saison égale", "Marge −18 k$ :\nremises sur toutes\nles commandes", "Réduire la remise,\ncibler, tester\nla prochaine\nédition"]
+    cols = [GRIS_F, ORANGE_F, S.BLEU, ROUGE_F, VERT_F]
     for ax, t, c, col in zip(axes, titres, corps, cols):
         ax.axis("off"); ax.add_patch(FancyBboxPatch((0.03, 0.05), 0.94, 0.9, boxstyle="round,pad=0.01,rounding_size=0.04", fc="white", ec=col, lw=2, transform=ax.transAxes))
         ax.text(0.5, 0.8, t, ha="center", va="center", fontsize=9.5, color=col, weight="bold", transform=ax.transAxes)
@@ -205,11 +209,11 @@ def fig_cerise(d):
     S.setup()
     j = d["j"].set_index("date")["nb_commandes"].resample("W-SUN").sum().iloc[1:-1]       # semaines complètes seulement
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.2), sharey=True)
-    s = j["2024-10-01":"2025-01-31"]
-    axes[0].plot(s.index, s.values, color=S.ROUGE); axes[0].set_title("« Nos commandes explosent ! »\n(octobre 2024 à janvier 2025)", loc="left", fontsize=9.5, color=S.ENCRE)
+    s = j["2024-10-01":"2024-12-22"]                          # la fenêtre qui arrange : elle s'arrête avant la chute de janvier
+    axes[0].plot(s.index, s.values, color=S.ROUGE); axes[0].set_title("« Nos commandes explosent ! »\n(octobre à décembre 2024)", loc="left", fontsize=9.5, color=S.ENCRE)
     axes[1].plot(j.index, j.values, color=S.BLEU); axes[1].axvspan(s.index[0], s.index[-1], color=S.ROUGE, alpha=0.12)
     axes[1].set_title("La même série sur trois ans :\nla hausse est la saison de fin d'année", loc="left", fontsize=9.5, color=S.ENCRE)
-    axes[0].xaxis.set_major_formatter(mdates.DateFormatter("%b %Y")); axes[0].xaxis.set_major_locator(mdates.MonthLocator(interval=2))
+    axes[0].xaxis.set_major_formatter(mdates.DateFormatter("%m/%Y")); axes[0].xaxis.set_major_locator(mdates.MonthLocator())
     axes[1].xaxis.set_major_formatter(mdates.DateFormatter("%Y")); axes[1].xaxis.set_major_locator(mdates.YearLocator())
     axes[0].set_ylabel("commandes par semaine"); axes[0].set_ylim(0, 480)
     fig.tight_layout(); S.save(fig, "ch04-cerise.png")
@@ -218,17 +222,16 @@ def fig_cerise(d):
 def fig_structure():
     S.setup()
     fig, ax = plt.subplots(figsize=(9, 3.6)); ax.axis("off"); ax.set_xlim(0, 10); ax.set_ylim(0, 5)
-    blocs = [("Résumé", "la réponse et la recommandation", 1.0, S.AQUA), ("Question", "ce qu'on voulait savoir, et pourquoi", 0.9, S.BLEU), ("Données", "d'où, quand, quoi, limites", 0.9, S.BLEU),
-             ("Méthode", "en quelques lignes", 0.9, S.BLEU), ("Résultats", "figures et tableaux, un message chacun", 1.2, S.BLEU), ("Limites", "ce que l'analyse ne dit pas", 0.9, S.ORANGE),
-             ("Recommandations", "action, responsable, date, indicateur", 1.0, S.AQUA), ("Annexes", "détails, code, données", 0.7, S.MUET)]
+    blocs = [("Résumé", "la réponse et la recommandation", 1.0, VERT_F), ("Question", "ce qu'on voulait savoir, et pourquoi", 0.9, S.BLEU), ("Données", "d'où, quand, quoi, limites", 0.9, S.BLEU),
+             ("Méthode", "en quelques lignes", 0.9, S.BLEU), ("Résultats", "figures et tableaux, un message chacun", 1.2, S.BLEU), ("Limites", "ce que l'analyse ne dit pas", 0.9, ORANGE_F),
+             ("Recommandations", "action, responsable, date, indicateur", 1.0, VERT_F), ("Annexes", "détails, code, données", 0.7, GRIS_F)]
     y = 4.7
     for t, c, h, col in blocs:
         ax.add_patch(Rectangle((0.2, y - h * 0.5), 2.2, h * 0.5, color=col)); ax.text(1.3, y - h * 0.25, t, ha="center", va="center", color="white", fontsize=9.5, weight="bold")
         ax.text(2.6, y - h * 0.25, c, va="center", fontsize=9, color=S.ENCRE)
         y -= h * 0.5 + 0.08
-    ax.text(7.2, 4.2, "Ce que lit\nun décideur pressé :", fontsize=9, color=S.ENCRE2); ax.add_patch(Rectangle((7.1, 3.0), 2.6, 0.1, color=S.AQUA)); 
-    ax.text(7.2, 2.5, "résumé + recommandations\n(une page)", fontsize=9, color=S.AQUA)
-    ax.text(7.2, 1.3, "Ce que lit\nun collègue qui refait :", fontsize=9, color=S.ENCRE2); ax.text(7.2, 0.5, "données + méthode + annexes", fontsize=9, color=S.BLEU)
+    ax.text(7.2, 4.2, "Ce que lit\nun décideur pressé :", fontsize=9, color=S.ENCRE2); ax.text(7.2, 3.55, "résumé + recommandations\n(une page)", fontsize=9, color=VERT_F)
+    ax.text(7.2, 2.2, "Ce que lit\nun collègue qui refait :", fontsize=9, color=S.ENCRE2); ax.text(7.2, 1.55, "données + méthode\n+ annexes", fontsize=9, color=S.BLEU)
     S.save(fig, "ch04-structure.png")
 
 
@@ -239,7 +242,7 @@ def fig_une_page(a):
     ax.text(0.7, 12.2, "Les promotions : vendre plus, gagner moins", fontsize=13, weight="bold", color=S.ENCRE)
     ax.text(0.7, 11.7, "Note à la gérante : décision demandée avant le 15 novembre", fontsize=8.5, color=S.MUET)
     ax.add_patch(Rectangle((0.7, 10.0), 8.6, 1.35, fc="#e8f6f0", ec="none"))
-    ax.text(0.9, 11.15, "Recommandation : ne pas reconduire la promotion telle quelle.", fontsize=9.3, weight="bold", color=S.AQUA, va="top")
+    ax.text(0.9, 11.15, "Recommandation : ne pas reconduire la promotion telle quelle.", fontsize=9.3, weight="bold", color=VERT_F, va="top")
     ax.text(0.9, 10.7, "Baisser la remise, la limiter aux produits à forte marge,\ntester l'édition d'hiver sur une partie des jours.", fontsize=8.3, color=S.ENCRE, va="top")
     ax.text(0.7, 9.6, "Trois chiffres à retenir", fontsize=10, weight="bold", color=S.ENCRE)
     puces = [f"+{a['e'] * 100:.0f} % de commandes à saison égale (intervalle {a['e_bas'] * 100:.0f} à {a['e_haut'] * 100:.0f} %)".replace(".", ","),
@@ -247,11 +250,11 @@ def fig_une_page(a):
              f"perte de marge estimée : {fr(-a['inc'] / 1000, 0)} k$ ; seuil de bascule : +{a['seuil'] * 100:.0f} % de commandes"]
     for i, t in enumerate(puces):
         ax.text(0.9, 9.1 - 0.45 * i, "•  " + t, fontsize=8.3, color=S.ENCRE)
-    ax2 = fig.add_axes([0.12, 0.17, 0.78, 0.37])
+    ax2 = fig.add_axes([0.15, 0.17, 0.75, 0.37])
     vals = [(a["marge_reelle"] - a["inc"]) / 1000, a["marge_reelle"] / 1000]
     ax2.bar(["Marge sans\npromotion", "Marge\nréelle"], vals, color=["#b9cdea", S.ROUGE], width=0.5)
-    ax2.set_ylabel("k$"); ax2.grid(axis="x", visible=False); ax2.set_ylim(0, 175)
-    ax2.set_title("Marge brute des 153 jours de promotion", loc="left", fontsize=9, color=S.ENCRE)
+    ax2.set_ylabel("marge brute (k$)"); ax2.grid(axis="x", visible=False); ax2.set_ylim(0, 175)
+    ax2.set_title(f"En {a['jours']} jours, les promotions ont coûté {fr(-a['inc'] / 1000, 0)} k$ de marge", loc="left", fontsize=9, color=S.ENCRE)
     for k, v in enumerate(vals):
         ax2.text(k, v + 3, fr(v, 0) + " k$", ha="center", fontsize=9)
     ax.text(0.7, 0.85, "Limites : effet estimé, non mesuré par expérience ;\nvaleur à long terme des clients acquis non comptée.", fontsize=7.5, color=S.MUET, style="italic")
@@ -263,7 +266,7 @@ def fig_diapos():
     fig, axes = plt.subplots(2, 4, figsize=(10, 4.8))
     titres = ["Les promotions :\nvendre plus, gagner moins", "Ce que l'on a vu :\n+8 % de commandes", "À saison égale :\n+19 % de commandes", "Chaque commande\nrapporte 8 $ de moins",
               "Résultat :\n−18 k$ de marge", "Même dans le meilleur\ncas, la marge baisse", "Recommandation :\nréduire la remise, tester", "Annexe :\nméthode et limites"]
-    cols = [S.BLEU, S.MUET, S.BLEU, S.ORANGE, S.ROUGE, S.ROUGE, S.AQUA, S.MUET]
+    cols = [S.BLEU, GRIS_F, S.BLEU, ORANGE_F, ROUGE_F, ROUGE_F, VERT_F, GRIS_F]
     contenus = ["titre", "figure", "figure", "figure", "figure", "figure", "3 puces", "texte court"]
     for k, (ax, t, c, ct) in enumerate(zip(axes.ravel(), titres, cols, contenus)):
         ax.axis("off"); ax.add_patch(Rectangle((0, 0), 1, 1, fc="white", ec=S.AXE, transform=ax.transAxes))
@@ -285,11 +288,16 @@ def phrases(texte):
     return [p.strip() for p in re.split(r"(?<=[.!?])\s+", texte.strip()) if p.strip()]
 
 
+def mots(texte):
+    """les mots d'un texte ; un nombre compte pour un mot, avec ses milliers et ses décimales (« 17 884 », « 7,8 »)"""
+    t = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}\b)", "", texte)
+    return re.findall(r"\w+(?:[.,'’/-]\w+)*", t)
+
+
 def lisibilite(texte):
-    p = phrases(texte)
-    mots = re.findall(r"\w+(?:['’-]\w+)*", texte)
+    p, m = phrases(texte), mots(texte)
     jarg = sum(texte.lower().count(j) for j in JARGON)
-    return {"phrases": len(p), "mots": len(mots), "mots_par_phrase": round(len(mots) / max(len(p), 1), 1), "termes_techniques": jarg, "chiffres": len(re.findall(r"\d+(?:[.,]\d+)?", texte))}
+    return {"phrases": len(p), "mots": len(m), "mots_par_phrase": round(len(m) / max(len(p), 1), 1), "termes_techniques": jarg, "chiffres": len(nombres_du_texte(texte))}
 
 
 # ----------------------------------------------------------------------------------------------- rapport hebdomadaire automatisé
@@ -320,10 +328,10 @@ def bruit_hebdo(d, debut, n=26, annuel=False):
 
 
 def phrase_variation(cur, ref, bruit, ref_nom):
-    """texte généré avec garde-fou : on ne commente une variation que si elle dépasse 1,5 fois la variation ordinaire"""
+    """texte généré avec garde-fou : on ne commente une variation que si elle sort de la variation ordinaire (1,5 fois l'écart-type `bruit`)"""
     v = cur / ref - 1
     if abs(v) < 1.5 * bruit:
-        return f"stable par rapport à {ref_nom} ({fr(v * 100, 1, True)} %, dans la variation ordinaire)"
+        return f"sans variation inhabituelle par rapport à {ref_nom} ({fr(v * 100, 1, True)} %, dans la variation ordinaire de ±{fr(1.5 * bruit * 100, 0)} %)"
     sens = "en hausse" if v > 0 else "en baisse"
     return f"{sens} de {fr(abs(v) * 100, 1)} % par rapport à {ref_nom} (au-delà de la variation ordinaire de ±{fr(1.5 * bruit * 100, 0)} %)"
 
@@ -354,7 +362,7 @@ def rapport_md(d, debut):
               f"| Marge brute HT ($) | {fr(c['marge'], 0)} | {fr(p['marge'], 0)} | {fr(a['marge'], 0)} |",
               f"| Livraisons à l'heure (%) | {fr(c['a_l_heure'] * 100, 1)} | {fr(p['a_l_heure'] * 100, 1)} | {fr(a['a_l_heure'] * 100, 1)} |", "",
               "**Lecture.** D'une semaine à l'autre, le chiffre d'affaires est " + phrase_variation(c["ca"], p["ca"], b, "la semaine précédente") + ".", "",
-              f"*Variation ordinaire (écart-type sur 26 semaines) : {fr(b * 100, 1)} % d'une semaine à l'autre, {fr(ba * 100, 1)} % d'une année à l'autre.*"]
+              f"*Variation ordinaire = 1,5 fois l'écart-type des 26 dernières variations : ±{fr(1.5 * b * 100, 0)} % d'une semaine à l'autre, ±{fr(1.5 * ba * 100, 0)} % d'une année à l'autre.*"]
     return "\n".join(lignes), k, b
 
 
@@ -379,11 +387,13 @@ def nombres_du_texte(texte):
 
 
 def _arrondis(p):
-    """les écritures acceptables d'un nombre calculé : lui-même, arrondi à 0, 1 ou 2 décimales, ou à 1 à 4 chiffres significatifs"""
+    """les écritures acceptables d'un nombre calculé : lui-même, arrondi à 0, 1 ou 2 décimales, ou à 2 à 4 chiffres significatifs (un seul serait trop permissif : 25 deviendrait 30)"""
     p = abs(float(p))
-    out = {round(p, k) for k in (0, 1, 2)} | {p}
-    if p > 0:
-        out |= {round(p, k - 1 - int(np.floor(np.log10(p)))) for k in range(1, 5)}
+    out = {p}
+    for q in (p, p * (1 + 1e-12)):                                        # 24,5 peut s'écrire 24 ou 25
+        out |= {round(q, k) for k in (0, 1, 2)}
+        if p > 0:
+            out |= {round(q, k - 1 - int(np.floor(np.log10(p)))) for k in range(2, 5)}
     return out
 
 

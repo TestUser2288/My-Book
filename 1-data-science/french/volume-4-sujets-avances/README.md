@@ -1,6 +1,6 @@
 # Série 1, Volume IV : Sujets avancés et modernes
 
-*Deep learning, modèles de langage, big data, mise en production et ingénierie des données.* **Écrit** : livre (219 p.) et cahier d'exercices et d'applications (145 p.). Voir `/HANDOFF.md` (section 15) et `/CONVENTIONS.md`.
+*Deep learning, modèles de langage, big data, mise en production et ingénierie des données.* **Écrit** : livre (220 p.) et cahier d'exercices et d'applications (148 p.). Voir `/HANDOFF.md` (section 15) et `/CONVENTIONS.md`.
 
 | Chapitre | Contenu |
 |---|---|

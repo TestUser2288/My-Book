@@ -21,7 +21,6 @@ print(len(x), "lignes |", len(j), "jours |", len(liv), "livraisons |", len(sess)
 ```text
 83905 lignes | 1096 jours | 19420 livraisons | 127022 sessions
 ```
-<!--sortie-->
 
 ## Applications
 
@@ -45,7 +44,6 @@ Réseaux     11.0
 Boutique    42.3
 Site        46.6
 ```
-<!--sortie-->
 
 **Étape 3 — la figure.** Barres horizontales triées, une couleur d'accent sur le canal du message, valeurs écrites, titre qui énonce la conclusion.
 
@@ -55,14 +53,13 @@ ax.barh(part.index, part.values, color=[O.GRIS, O.GRIS, O.BLEU]); ax.grid(False)
 for i, v in enumerate(part.values):
     ax.text(v + 0.8, i, fr(v, 1) + " %", va="center")
 ax.set_xlim(0, 56)
-ax.set_title(f"Le site fait {fr(part['Site'], 1)} % du chiffre d'affaires, devant la boutique", loc="left", fontweight="bold", fontsize=10)
+ax.set_title(f"Le site fait {fr(part['Site'], 1)} % du chiffre d'affaires 2025, devant la boutique", loc="left", fontweight="bold", fontsize=10)
 style.save(fig, "ch01-c-canaux.png")
 ```
 <!--sortie-->
 ```text
 figure : ch01-c-canaux.png
 ```
-<!--sortie-->
 
 ![Part du chiffre d'affaires 2025 par canal en barres triées, le site en bleu (46,6 %), la boutique (42,3 %) et les réseaux (11,0 %) en gris. Figure construite avec matplotlib (données simulées).](figures/ch01-c-canaux.png)
 
@@ -91,7 +88,6 @@ Décoration     1.9     6.9       10.9
 Cuisine        8.7    31.5       98.5
 Bien-être      4.6    16.5      107.5
 ```
-<!--sortie-->
 
 **À vous.** Quelle paire de catégories voisines serait la plus difficile à départager sur un camembert ? Sur des barres, que verrait-on ? (Indice : cherchez l'écart le plus faible en degrés.)
 
@@ -110,7 +106,7 @@ apres.set_xlim(0, 62)
 for bord in ("top", "right", "bottom"):
     apres.spines[bord].set_visible(False)
 apres.set_title("Un colis sur deux du transporteur C arrive en retard,\nun sur six chez le transporteur A", loc="left", fontweight="bold", fontsize=10)
-apres.text(0, -0.95, "Livraisons arrivées après le délai promis, 2023-2025. Source : livraisons.", fontsize=8, color=O.MUET)
+apres.text(0, -0.95, "Livraisons arrivées après le délai promis, 2023-2025. Source : livraisons.", fontsize=8, color=O.ENCRE2)
 fig.tight_layout(w_pad=3)
 style.save(fig, "ch01-c-redessin.png")
 print(ret.round(1).to_string())
@@ -123,7 +119,6 @@ Transporteur A    16.0
 Transporteur B    26.6
 Transporteur C    51.0
 ```
-<!--sortie-->
 
 ![À gauche, le brouillon (trois couleurs vives, aucun titre informatif, axe sans unité) ; à droite, le même graphique redessiné : barres triées horizontales, accent sur le transporteur C, valeurs écrites, titre qui énonce la conclusion et source. Figure construite avec matplotlib (données simulées).](figures/ch01-c-redessin.png)
 
@@ -157,7 +152,6 @@ informatif : Le chiffre d'affaires de décembre (184 k$) dépasse de 17 % celui 
 à éviter   : Les ventes explosent en fin d'année
 figure : ch01-c-titre.png
 ```
-<!--sortie-->
 
 ![Chiffre d'affaires mensuel 2025 avec le titre informatif et le repère de décembre annoté. Figure construite avec matplotlib (données simulées).](figures/ch01-c-titre.png)
 
@@ -174,7 +168,8 @@ fig, axs = plt.subplots(1, 3, figsize=(10, 2.8), sharey=True)
 for a, t in zip(axs, p.columns):
     for autre in p.columns:
         a.plot(p.index, p[autre], color=O.GRILLE, lw=1)
-    a.plot(p.index, p[t], color=O.BLEU, lw=2); a.set_title(t, loc="left", fontsize=9); a.set_xticks([1, 6, 12])
+    a.plot(p.index, p[t], color=O.BLEU, lw=2); a.set_title(t, loc="left", fontsize=9)
+    a.set_xticks([1, 6, 12]); a.set_xticklabels(["janv.", "juin", "déc."])
 axs[0].set_ylabel("% de livraisons en retard")
 fig.suptitle("En décembre, les trois transporteurs décrochent, le transporteur C le plus", x=0.01, ha="left", fontweight="bold", fontsize=10, y=1.08)
 style.save(fig, "ch01-c-multiples.png")
@@ -188,7 +183,6 @@ Transporteur A    39.7
 Transporteur B    59.2
 Transporteur C    85.4
 ```
-<!--sortie-->
 
 ![Trois petits graphiques à échelle commune : part des livraisons en retard par mois, pour chacun des trois transporteurs, avec les deux autres en gris. Figure construite avec matplotlib (données simulées).](figures/ch01-c-multiples.png)
 
@@ -219,7 +213,6 @@ print(pd.DataFrame(lignes, columns=["vision", "paire la plus proche", "distance"
      Tritanopie     Boutique-Réseaux        33
 Niveaux de gris         Site-Réseaux        20
 ```
-<!--sortie-->
 
 **À vous.** Dans quelle vision la paire la plus proche devient-elle la plus problématique ? Que feriez-vous pour que le graphique reste lisible ? (Étiquettes directes, marqueurs différents, traits pleins et pointillés.)
 
@@ -245,7 +238,6 @@ aqua    sur blanc :  2.8 -> #15855d :  4.6
 violet  sur blanc :  8.6 -> #4a3aa7 :  8.6
 rouge   sur blanc :  4.0 -> #cf4342 :  4.6
 ```
-<!--sortie-->
 
 **À vous.** Quelles couleurs de la palette passent **telles quelles** pour du texte courant (4,5 : 1 au moins) ? Quelle couleur assombrie garderiez-vous pour écrire en orange ? Pourquoi ne pas simplement noircir toutes les couleurs ?
 
@@ -260,7 +252,7 @@ print(taux.round(1).to_string())
 app = (taux - 5) / (taux.min() - 5)                                          # hauteurs apparentes si l'axe part de 5 %
 print("catégorie la plus haute / la plus basse : axe à 5 % ->", fr(app.max(), 1), "; axe à zéro ->", fr(taux.max() / taux.min(), 2))
 m = O.ca_mensuel(2025)
-var = {k: m[k + 2] / m[k] - 1 for k in range(1, 11)}                          # variation sur trois mois, à partir du mois k
+var = {k: m[k + 2] / m[k] - 1 for k in range(1, 11)}                          # variation sur une fenêtre de trois mois, à partir du mois k
 print("plus forte hausse : à partir du mois", max(var, key=var.get), "->", fr(max(var.values()) * 100, 1), "%")
 print("plus forte baisse : à partir du mois", min(var, key=var.get), "->", fr(min(var.values()) * 100, 1), "%")
 ```
@@ -277,13 +269,12 @@ catégorie la plus haute / la plus basse : axe à 5 % -> 2,7 ; axe à zéro -> 1
 plus forte hausse : à partir du mois 10 -> 53,1 %
 plus forte baisse : à partir du mois 6 -> -15,9 %
 ```
-<!--sortie-->
 
 **À vous.** Rédigez, pour chaque cas, la phrase **trompeuse** et la phrase **honnête**.
 
 ### Application 1.9 — Entonnoir des petits effectifs (section 1.4.6)
 
-**Objectif.** Appliquer le diagramme en entonnoir aux taux de retour de **tous** les canaux et comparer à la situation des seuls réseaux du livre.
+**Objectif.** Appliquer le diagramme en entonnoir aux taux de retour de **tous** les canaux et comparer au cas du livre, les seuls réseaux.
 
 ```python
 g = l.groupby("id_produit")["r"].agg(["size", "sum"]).rename(columns={"size": "n", "sum": "r"})
@@ -300,7 +291,6 @@ borne à 95 % : 3 produits au-dessus, 4 en dessous
 borne à 99,8 % : 0 produits au-dessus, 0 en dessous
 effectifs de 200 à 1628 lignes ; taux moyen 6,0 %
 ```
-<!--sortie-->
 
 **À vous.** Comparez avec le livre (section 1.4.6) : pourquoi, avec des effectifs de 200 à 1 600 lignes plutôt que de 17 à 174, y a-t-il moins de produits « suspects » ? Que conclure du nombre de produits au-dessus de la borne à 95 % par rapport au nombre attendu par hasard (trois sur cent vingt) ?
 
@@ -336,7 +326,7 @@ Un collègue propose du texte en gris `#767676` sur blanc, un autre en `#777777`
 
 ### Exercice 1.8 ⭐⭐ — Rouge, vert, bleu pour trois canaux (section 1.3.3)
 
-On propose le rouge `#d62728`, le vert `#2ca02c` et le bleu `#1f77b4` pour la boutique, le site et les réseaux. Mesurez, pour les trois visions, la distance entre chaque paire de couleurs. Quelle paire est la plus exposée ? Proposez deux remèdes qui ne changent pas la palette.
+On propose le rouge `#d62728`, le vert `#2ca02c` et le bleu `#1f77b4` pour la boutique, le site et les réseaux. Mesurez, pour les trois formes de daltonisme, la distance entre chaque paire de couleurs. Quelle paire est la plus exposée ? Proposez deux remèdes qui ne changent pas la palette.
 
 ### Exercice 1.9 ⭐ — Un axe coupé sur le budget (section 1.4.1)
 
@@ -366,6 +356,8 @@ Une page contient : (1) des barres de ventes par catégorie dont l'axe part de 9
 
 ### Corrigé 1.1
 
+Pour chaque question, voici la famille et la forme :
+
 | Question | Famille | Forme |
 |---|---|---|
 | (a) produits qui se vendent le mieux | comparer des quantités | barres horizontales triées (les dix premiers) |
@@ -391,7 +383,6 @@ bien-être    32.0
 papeterie    15.5
 rapport des angles : 2,07
 ```
-<!--sortie-->
 
 (b) Le rapport est de 2,07 : « deux fois plus ». Les angles (32 et 15,5 degrés) sont **petits**, et la comparaison de deux petits angles est peu précise ; sur des barres, la longueur de l'une est visiblement le double de celle de l'autre, sans calcul.
 
@@ -421,7 +412,6 @@ Amortissements             -23  cumul       64
 Autres charges             -24  cumul       40
 résultat d'exploitation : 40 | somme des étapes : 40
 ```
-<!--sortie-->
 
 La somme des étapes redonne le résultat : c'est le test qu'une cascade doit toujours passer. (La variation de stock est ajoutée avec son signe : ici elle retire 2 k\$. Ce qui compte pour une cascade est que les étapes **somment** exactement au résultat ; si le total diffère, un signe est faux, comme on le voit en inversant celui du stock.)
 
@@ -430,6 +420,8 @@ La somme des étapes redonne le résultat : c'est le test qu'une cascade doit to
 Huit défauts : (1) la **3D** déforme les angles ; (2) **neuf parts** : illisible ; (3) **couleurs vives** sans sens ; (4) **légende** à droite qui oblige aux allers-retours ; (5) **fond dégradé** qui réduit le contraste ; (6) **ombre portée** qui n'apporte rien ; (7) **aucun titre**, donc aucun message ; (8) **ni valeurs ni source**. Le graphique à faire : des **barres horizontales triées** des huit premières villes plus « autres villes » en gris, valeurs en pourcentage au bout des barres, un titre du genre « Deux villes font plus d'un quart du chiffre d'affaires » (13,9 % et 12,4 %, soit 26,3 %), une source. (Voir 1.4.8.)
 
 ### Corrigé 1.5
+
+(a) On sépare décembre des autres mois :
 
 ```python
 liv["dec"] = pd.to_datetime(liv["date_commande"]).dt.month == 12
@@ -440,9 +432,8 @@ print("hors décembre :", fr(t[False], 1), "% | décembre :", fr(t[True], 1), "%
 ```text
 hors décembre : 21,6 % | décembre : 55,5 %
 ```
-<!--sortie-->
 
-(b) **Descriptif** : « Part des livraisons en retard, décembre et autres mois ». **Informatif** : « En décembre, plus d'un colis sur deux arrive en retard, contre un sur cinq le reste de l'année ». **Exagéré** : « La logistique s'effondre en fin d'année ». (c) Le troisième affirme une **cause** et une **gravité** que le graphique ne montre pas ; le deuxième dit ce que l'on mesure et laisse la gérante juger.
+(b) **Descriptif** : « Part des livraisons en retard, décembre et autres mois ». **Informatif** : « En décembre, plus d'un colis sur deux arrive en retard, contre environ un sur cinq le reste de l'année ». **Exagéré** : « La logistique s'effondre en fin d'année ». (c) Le troisième affirme une **cause** et une **gravité** que le graphique ne montre pas ; le deuxième dit ce que l'on mesure et laisse la gérante juger.
 
 ### Corrigé 1.6
 
@@ -453,8 +444,10 @@ for k, nom in enumerate(p.columns):
     for ligne, partage in enumerate((True, False)):
         a = axs[ligne, k]; a.plot(p.index, p[nom], color=O.BLEU, lw=2); a.set_title(nom + (" : échelle commune" if partage else " : échelle libre"), loc="left", fontsize=9)
         a.set_ylim(0, p.values.max() * 1.05) if partage else a.set_ylim(0, p[nom].max() * 1.1)
-        a.set_xticks([1, 6, 12])
-fig.suptitle("Échelle commune : le site pèse le plus ; échelle libre : chaque canal a sa saison", x=0.01, ha="left", fontweight="bold", fontsize=10)
+        a.set_xticks([1, 6, 12]); a.set_xticklabels(["janv.", "juin", "déc."])
+for a in axs[:, 0]:
+    a.set_ylabel("k$")
+fig.suptitle("Échelle commune : le site pèse le plus ; échelle libre : les trois canaux culminent en décembre", x=0.01, ha="left", fontweight="bold", fontsize=10)
 fig.tight_layout()
 style.save(fig, "ch01-c-echelles.png")
 print((p.max() / p.min()).round(1).to_string())
@@ -467,11 +460,10 @@ Boutique    2.2
 Réseaux     3.7
 Site        2.6
 ```
-<!--sortie-->
 
 ![Le chiffre d'affaires mensuel 2025 des trois canaux en petits multiples, en haut à échelle commune, en bas à échelle libre. Figure construite avec matplotlib (données simulées).](figures/ch01-c-echelles.png)
 
-**Échelle commune** (ligne du haut) : on compare les **niveaux** (le site et la boutique dominent, les réseaux restent petits), mais la forme des réseaux s'aplatit. **Échelle libre** (ligne du bas) : on compare les **formes** (la même saison en fin d'année, la même baisse d'août pour le site), mais on perd le poids relatif des canaux. La sortie donne le rapport maximum/minimum de chaque canal sur l'année : ×2,2 pour la boutique, ×3,7 pour les réseaux, ×2,6 pour le site.
+**Échelle commune** (ligne du haut) : on compare les **niveaux** (le site et la boutique dominent, les réseaux restent petits), mais la forme des réseaux s'aplatit. **Échelle libre** (ligne du bas) : on compare les **formes** (la même saison en fin d'année, un creux d'août pour le site et les réseaux, mais pas pour la boutique), mais on perd le poids relatif des canaux. La sortie donne le rapport maximum/minimum de chaque canal sur l'année : ×2,2 pour la boutique, ×3,7 pour les réseaux, ×2,6 pour le site.
 
 ### Corrigé 1.7
 
@@ -484,7 +476,6 @@ for h in ("#767676", "#777777"):
 #767676 4.54
 #777777 4.48
 ```
-<!--sortie-->
 
 Le gris `#767676` donne **4,54 : 1**, au-dessus de 4,5 : il est conforme pour du texte courant. Le gris `#777777`, presque identique à l'œil, donne **4,48 : 1** : il passe sous le seuil. À une marche de gris près, la conclusion change : c'est pourquoi on **calcule** au lieu de juger à l'œil.
 
@@ -505,21 +496,19 @@ Deutéranopie  {'rouge-vert': 30, 'rouge-bleu': 165, 'vert-bleu': 150}
 Tritanopie    {'rouge-vert': 298, 'rouge-bleu': 289, 'vert-bleu': 22}
 vision typique {'rouge-vert': 209, 'rouge-bleu': 244, 'vert-bleu': 143}
 ```
-<!--sortie-->
 
-La paire rouge-vert s'effondre en deutéranopie (30, contre 209 en vision typique) et reste faible en protanopie (89) ; en tritanopie, c'est la paire vert-bleu qui devient la plus proche (22). Deux remèdes **sans changer la palette** : (1) **étiqueter directement** les courbes ou les barres par le nom du canal ; (2) **doubler** la couleur par un **marqueur** (cercle, carré, triangle) ou un **style de trait** (plein, pointillé). On peut aussi faire varier la **luminosité** (un vert plus clair, un rouge plus foncé).
+La paire rouge-vert s'effondre en deutéranopie (30, contre 209 en vision typique) et reste faible en protanopie (89) ; en tritanopie, c'est la paire vert-bleu qui devient la plus proche (22). Deux remèdes **sans changer la palette** : (1) **étiqueter directement** les courbes ou les barres par le nom du canal ; (2) **doubler** la couleur par un **marqueur** (cercle, carré, triangle) ou un **style de trait** (plein, pointillé). Si l'on peut toucher à la palette, on peut aussi faire varier la **luminosité** (un vert plus clair, un rouge plus foncé).
 
 ### Corrigé 1.9
 
 ```python
-reel, budget = 1324.76, 1278.70                                  # k$ (voir la section 1.3.1)
+reel, budget = 1324.76, 1278.70                                  # k$
 print("hauteur apparente :", fr((reel - 1250) / (budget - 1250), 1), "| rapport réel :", fr(reel / budget, 3), f"(+{(reel / budget - 1) * 100:.1f} %)".replace(".", ","))
 ```
 <!--sortie-->
 ```text
 hauteur apparente : 2,6 | rapport réel : 1,036 (+3,6 %)
 ```
-<!--sortie-->
 
 **Trompeur** : « Le réalisé écrase le budget » (barre 2,6 fois plus haute). **Honnête** : « Le chiffre d'affaires dépasse le budget de 3,6 % (1 325 contre 1 279 k\$) », avec un axe à zéro.
 
@@ -536,9 +525,8 @@ for an in (2023, 2024, 2025):
 2024 oct->déc : 54,7 % | juin->août : -21,5 %
 2025 oct->déc : 53,1 % | juin->août : -15,9 %
 ```
-<!--sortie-->
 
-La hausse d'octobre à décembre (environ 53 %) revient **chaque année**, et la baisse de juin à août aussi (de −14 % à −22 %) : ce sont des **saisons**. Annoncer l'une ou l'autre sans montrer les années précédentes suggère un événement là où il y a un calendrier. (On a vu en 1.4.5 qu'il faut un cycle complet et la comparaison au même mois de l'an dernier.)
+La hausse d'octobre à décembre (de 53 à 55 %) revient **chaque année**, et la baisse de juin à août aussi (de −14 % à −22 %) : ce sont des **saisons**. Annoncer l'une ou l'autre sans montrer les années précédentes suggère un événement là où il y a un calendrier. (On a vu en 1.4.5 qu'il faut un cycle complet et la comparaison au même mois de l'an dernier.)
 
 ### Corrigé 1.11
 
@@ -561,9 +549,8 @@ Transporteur B Domicile         3873  20.2     1.3
 Transporteur A Domicile         4765  11.4     0.9
                Retrait magasin   627  10.8     2.4
 ```
-<!--sortie-->
 
-Ici, les neuf cellules ont **plusieurs centaines à plusieurs milliers** de livraisons ; les demi-largeurs vont de 0,9 à 5,8 points, alors que les taux vont de 10,8 % à 66,9 % : le classement est **fiable**, sauf entre rangs voisins (38,9 % et 38,0 %, ou 11,4 % et 10,8 %), que les intervalles ne départagent pas. Pour les produits du livre, les effectifs sont de 17 à 174 lignes et les taux voisins (6,7 % en moyenne) : les écarts entre produits sont du même ordre que les intervalles. La règle est la même ; ce sont les **effectifs** et les **écarts** qui décident.
+Ici, les neuf cellules ont **plusieurs centaines à plusieurs milliers** de livraisons ; les demi-largeurs vont de 0,9 à 5,8 points, alors que les taux vont de 10,8 % à 66,9 % : le classement est **fiable** dans l'ensemble. Les exceptions sont quelques rangs voisins qui concernent le retrait en magasin, où les effectifs sont les plus petits : on ne peut départager 38,9 % ni de 42,0 % ni de 38,0 %, ni 17,6 % de 20,2 %, ni 10,8 % de 11,4 %. Pour les produits du livre, les effectifs sont de 17 à 174 lignes et les taux voisins (6,7 % en moyenne) : les écarts entre produits sont du même ordre que les intervalles. La règle est la même ; ce sont les **effectifs** et les **écarts** qui décident.
 
 ### Corrigé 1.12
 
@@ -578,9 +565,8 @@ print("corrélation brute :", fr(np.corrcoef(mo["pub"], mo["cmd"])[0, 1], 2), "|
 ```text
 corrélation brute : 0,81 | après retrait de la saison : -0,11
 ```
-<!--sortie-->
 
-La corrélation brute (0,81) **disparaît** une fois la saison retirée (elle devient légèrement négative : le résidu est de l'ordre du bruit). Le titre honnête : « Publicité et commandes montent ensemble en fin d'année ; une fois la saison retirée, il ne reste aucune relation visible ».
+La corrélation brute (0,81) **disparaît** une fois la saison retirée (elle devient légèrement négative : avec 36 mois, une valeur aussi petite est de l'ordre du bruit). Le titre honnête : « Publicité et commandes montent ensemble en fin d'année ; une fois la saison retirée, il ne reste aucune relation visible ».
 
 ### Corrigé 1.13
 
@@ -600,15 +586,16 @@ t
 3     6.7
 4    11.4
 ```
-<!--sortie-->
 
-Globalement la promotion paraît **faire perdre** 1,2 % ; **à trimestre égal**, elle fait gagner de 3,6 à 11,4 % de chiffre d'affaires par jour. Le message : « La comparaison globale est faussée par le calendrier (les promotions tombent hors de décembre, le meilleur mois) ; à saison égale, un jour de promotion rapporte plus. » (La question de la **marge**, que les remises dégradent, est une autre histoire, traitée au volume III.)
+Globalement la promotion paraît **faire perdre** 1,2 % ; **à trimestre égal**, elle fait gagner de 3,6 à 11,4 % de chiffre d'affaires par jour. Le message : « La comparaison globale est faussée par le calendrier (les promotions ne tombent jamais en décembre, le meilleur mois) ; à saison égale, un jour de promotion rapporte plus de chiffre d'affaires. » (La question de la **marge**, que les remises dégradent, est une autre histoire, traitée au volume III.)
 
 ### Corrigé 1.14
 
+Voici l'audit, élément par élément :
+
 | Élément | Qui est trompé | Par quoi | Conséquence | Correctif |
 |---|---|---|---|---|
-| (1) barres à axe coupé | la gérante | la longueur des barres (1.4.1) | écarts de 3 % perçus comme énormes | axe à zéro, valeurs écrites |
+| (1) barres à axe coupé | la gérante | la longueur des barres (1.4.1) | petits écarts perçus comme énormes | axe à zéro, valeurs écrites |
 | (2) double axe | la direction | deux échelles choisies (1.4.4) | « la pub fait vendre » | deux graphiques ou un nuage, mention de la saison |
 | (3) camembert à douze parts | le responsable de zone | angles voisins (1.4.8) | classement faux | barres triées, « autres » en gris |
 | (4) taux sans effectif | la responsable des achats | petits effectifs (1.4.6) | produit retiré à tort | effectifs affichés, entonnoir |

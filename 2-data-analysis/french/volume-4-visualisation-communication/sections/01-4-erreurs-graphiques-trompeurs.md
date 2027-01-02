@@ -37,7 +37,7 @@ Avec un axe coupé à 1 100 k\$, la barre de 2025 paraît **5,8 fois** plus haut
 
 **Le correctif.** Pour des **barres**, l'axe part de zéro, sans exception. Pour une **courbe**, on peut ne pas partir de zéro, à condition que l'axe soit visible et que l'on ne cherche pas à dramatiser (si l'écart est petit, on le **dit** dans le titre : « +16 % en deux ans »).
 
-### 1.4.2 Les aires proportionnelles au mauvais carré, et la 3D
+### 1.4.2 Les aires proportionnelles à la mauvaise dimension, et la 3D
 
 **Le piège.** Quand on représente une valeur par un cercle, un carré ou une icône, il faut décider ce qui est proportionnel à la valeur : la **dimension** (rayon, côté) ou l'**aire**. Si l'on prend le rayon, une valeur trois fois plus grande donne un cercle d'une aire **neuf** fois plus grande, et c'est l'aire que l'œil perçoit.
 
@@ -60,7 +60,7 @@ Le même effet vaut pour les **graphiques en 3D** : une barre en perspective ne 
 
 ### 1.4.3 Des échelles différentes qui rendent comparable ce qui ne l'est pas
 
-**Le piège.** Quand on place deux graphiques côte à côte avec des **axes propres** à chacun, ils ont l'air aussi grands l'un que l'autre, même si l'un représente sept fois plus que l'autre. Les chiffres d'affaires mensuels de la boutique et des réseaux sociaux en 2025 le montrent.
+**Le piège.** Quand on place deux graphiques côte à côte avec des **axes propres** à chacun, ils ont l'air aussi grands l'un que l'autre, même si l'un représente près de quatre fois plus que l'autre. Les chiffres d'affaires mensuels de la boutique et des réseaux sociaux en 2025 le montrent.
 
 ![En haut, deux courbes (boutique, réseaux sociaux) avec chacune son propre axe : les deux variations semblent de même ampleur. En bas, les mêmes courbes sur le même axe de 0 à 85 k\$ : l'échelle réelle apparaît. Figure construite avec matplotlib (données simulées).](figures/ch01-echelles.png)
 
@@ -70,6 +70,7 @@ pc = O.ca_mensuel(2025, "canal") / 1000
 assert [round(pc.loc[12, k] / pc.loc[2, k], 1) for k in ("Boutique", "Réseaux")] == [2.2, 3.7]
 assert [round(v, 1) for v in (pc.loc[12, "Boutique"], pc.loc[12, "Réseaux"])] == [73.4, 20.4]
 assert round(F["canal_an"]["Réseaux"] / F["canal_an"].sum() * 100, 1) == 11.0
+assert round(F["canal_an"]["Boutique"] / F["canal_an"]["Réseaux"], 1) == 3.8
 ```
 <!--sortie-->
 ```text
@@ -97,15 +98,15 @@ assert round(r_double, 2) == 0.80
 figure : ch01-double-axe.png
 ```
 
-La corrélation entre les deux séries, sur ces douze mois, vaut 0,80 : elle existe réellement. Mais le graphique de gauche **ne le prouve pas** : l'accord apparent des courbes est le résultat de l'échelle choisie à droite (0 à 2 000) et à gauche (0 à 14). Avec 0 à 3 000 à droite, la courbe des commandes serait bien moins pentue et ne ressemblerait plus à celle de la publicité. Le nuage de droite, lui, **ne dépend d'aucun choix** : un point par mois, la publicité en abscisse, les commandes en ordonnée.
+La corrélation entre les deux séries, sur ces douze mois, vaut 0,80 : elle existe réellement. Mais le graphique de gauche **ne le prouve pas** : l'accord apparent des courbes est le résultat des échelles choisies à droite (0 à 2 000) et à gauche (0 à 14). Avec 0 à 3 000 à droite, la courbe des commandes serait bien moins pentue et ne ressemblerait plus à celle de la publicité. Le nuage de droite, lui, **ne suppose aucun réglage d'une série sur l'autre** : un point par mois, la publicité en abscisse, les commandes en ordonnée.
 
-**Qui est trompé, par quoi, avec quelle conséquence ?** *Une direction qui lit « la pub fait vendre »*, par la **coïncidence fabriquée** de deux échelles. *Conséquence :* un budget de publicité augmenté sur la foi d'une ressemblance de courbes qui aurait pu être obtenue avec n'importe quelles deux séries.
+**Qui est trompé, par quoi, avec quelle conséquence ?** *Une direction qui lit « la pub fait vendre »*, par la **coïncidence fabriquée** de deux échelles. *Conséquence :* un budget de publicité augmenté sur la foi d'une ressemblance de courbes qui aurait pu être obtenue avec bien d'autres paires de séries.
 
 **Le correctif.** Deux graphiques **superposés** sur le même axe du temps (un par série), ou un nuage de points. Si l'on emploie malgré tout un double axe, on **colore** chaque axe comme sa courbe et on écrit les unités ; on évite d'ajuster les échelles pour que les courbes se touchent. Mais la corrélation, même réelle, n'est **pas une cause** : voir 1.4.7.
 
 ### 1.4.5 La période choisie
 
-**Le piège.** « Les ventes ont progressé de 53 % en trois mois. » La phrase est **vraie** : le chiffre d'affaires mensuel passe de 120 k\$ en octobre à 184 k\$ en décembre 2025. Mais présentée seule, elle laisse croire à une accélération.
+**Le piège.** « Les ventes ont progressé de 53 % en trois mois. » La phrase repose sur des nombres **exacts** : le chiffre d'affaires mensuel passe de 120 k\$ en octobre à 184 k\$ en décembre 2025 (trois mois affichés, deux mois d'écart). Mais présentée seule, elle laisse croire à une accélération.
 
 ![À gauche, une courbe sur trois mois seulement (octobre à décembre 2025), titrée « les ventes ont progressé de 53 % en trois mois ». À droite, trois années entières : la même hausse se reproduit chaque fin d'année (zone orangée), c'est une saison. Figure construite avec matplotlib (données simulées).](figures/ch01-cerises.png)
 
@@ -145,7 +146,7 @@ assert round(100 / 27, 1) == 3.7 and g_ret["n"].median() == 64.5 and len(g_ret) 
 figure : ch01-effectifs.png
 ```
 
-À gauche, le classement semble alarmant : le produit 116 retourne **18,5 %** de ses ventes, trois fois la moyenne. Mais le produit 116 n'a été vendu que **27 fois** par les réseaux, et **5** de ces lignes ont été retournées. Un retour de plus ou de moins déplace son taux de **3,7 points**. Le produit « typique » a 64,5 lignes vendues ; les six du palmarès en ont entre 27 et 65.
+À gauche, le classement semble alarmant : le produit 116 retourne **18,5 %** de ses ventes, près de trois fois la moyenne. Mais le produit 116 n'a été vendu que **27 fois** par les réseaux, et **5** de ces lignes ont été retournées. Un retour de plus ou de moins déplace son taux de **3,7 points**. Le produit « typique » a 64,5 lignes vendues ; les six du palmarès en ont entre 27 et 65.
 
 Pour savoir si ces taux sont **trop** élevés, on compare chaque taux à ce que le seul hasard donnerait pour un effectif de cette taille : une borne autour de la moyenne, qui se resserre quand l'effectif grandit (le « diagramme en entonnoir » de droite).
 
@@ -165,7 +166,13 @@ produits au-dessus de la borne à 99,8 % : 0
 attendu par hasard à 95 % : 3
 ```
 
-Six produits dépassent la borne à 95 %, pour **trois** attendus par pur hasard sur 120 produits ; aucun ne dépasse la borne à 99,8 %. Le bon message n'est donc ni « ces produits sont mauvais » ni « tout va bien » : c'est « **à surveiller**, avec des effectifs trop petits pour conclure ».
+```python hide
+from scipy import stats as _st
+borne = np.floor((p0 + 1.96 * ecart) * g["n"])
+assert round(_st.binom.sf(borne, g["n"], p0).sum()) == 4
+```
+
+Six produits dépassent la borne à 95 %, pour **trois** attendus par pur hasard sur 120 produits (environ quatre avec un calcul exact, car pour de petits effectifs le hasard produit plus facilement des taux élevés) ; aucun ne dépasse la borne à 99,8 %. Le bon message n'est donc ni « ces produits sont mauvais » ni « tout va bien » : c'est « **à surveiller**, avec des effectifs trop petits pour conclure ».
 
 **Qui est trompé, par quoi, avec quelle conséquence ?** *La responsable des achats*, par un **classement de taux sans effectifs**. *Conséquence :* un produit retiré du catalogue, ou un fournisseur mis en cause, sur la foi de cinq retours.
 
@@ -188,7 +195,7 @@ assert round(F["pub_nd"] / F["pub_hors"], 1) == 2.4 and round(F["cmd_nd"] / F["c
 figure : ch01-correlation.png
 ```
 
-Sur 36 mois, la corrélation est de **0,81** : forte. La figure de droite explique pourquoi elle ne prouve rien : en novembre et décembre, la boutique dépense en moyenne **12 214 \$** en publicité, contre **5 158 \$** les autres mois (2,4 fois plus), et enregistre **1 574** commandes contre **898** (1,8 fois plus). La saison fait monter les deux. Si l'on retire novembre et décembre, la corrélation tombe à **0,16** : presque rien. (Ce piège et la façon de le démêler sont traités au volume III, chapitres 2 et 3 : ici, on retient que le **graphique** ne doit pas suggérer une cause que l'analyse n'a pas établie.)
+Sur 36 mois, la corrélation est de **0,81** : forte. La figure de droite explique pourquoi elle ne prouve rien : en novembre et décembre, la boutique dépense en moyenne **12 214 \$** par mois en publicité, contre **5 158 \$** les autres mois (2,4 fois plus), et enregistre **1 574** commandes contre **898** (1,8 fois plus). La saison fait monter les deux. Si l'on retire novembre et décembre, la corrélation tombe à **0,16** : presque rien. (Ce piège et la façon de le démêler sont traités au volume III, chapitres 2 et 3 : ici, on retient que le **graphique** ne doit pas suggérer une cause que l'analyse n'a pas établie.)
 
 **Qui est trompé, par quoi, avec quelle conséquence ?** *La gérante*, par un **nuage ou un titre qui parle de corrélation sans la mettre en perspective**. *Conséquence :* doubler le budget publicitaire en comptant sur un effet que la saison seule expliquait.
 
@@ -196,7 +203,7 @@ Sur 36 mois, la corrélation est de **0,81** : forte. La figure de droite expliq
 
 ### 1.4.8 Le camembert à neuf parts
 
-**Le piège.** Au-delà de quatre ou cinq parts, un camembert ne se lit plus : les couleurs se confondent, la légende oblige à des allers-retours et les parts voisines sont indiscernables. Le chiffre d'affaires 2025 par ville (20 villes fictives) en fait un cas d'école.
+**Le piège.** Au-delà de quatre ou cinq parts, un camembert ne se lit plus : les couleurs se confondent, la légende, s'il y en a une, oblige à des allers-retours et les parts voisines sont indiscernables. Le chiffre d'affaires 2025 par ville (20 villes fictives) en fait un cas d'école.
 
 ![À gauche, un camembert à neuf parts (les huit premières villes et « autres villes ») : couleurs et angles voisins se confondent. À droite, les mêmes parts en barres triées, avec « autres villes » (30,4 %) en gris. Figure construite avec matplotlib (données simulées).](figures/ch01-camembert-neuf.png)
 
@@ -213,7 +220,7 @@ figure : ch01-camembert-neuf.png
 
 Deux parts, la ville F (6,2 %) et la ville G (6,0 %), ne diffèrent que de 0,2 point, soit **0,8 degré** d'angle : personne ne peut les départager sur un camembert. Sur les barres, l'ordre et les valeurs sont immédiats. Et la plus grande « part » est celle des **autres villes** (30,4 %), qui est un fourre-tout : on la met en gris, en bas, pour qu'elle ne passe pas pour une ville.
 
-**Qui est trompé, par quoi, avec quelle conséquence ?** *Un responsable de zone*, par une légende illisible et des angles voisins. *Conséquence :* un classement des villes faux, donc une priorité commerciale mal placée.
+**Qui est trompé, par quoi, avec quelle conséquence ?** *Un responsable de zone*, par des couleurs trop nombreuses et des angles trop proches. *Conséquence :* un classement des villes faux, donc une priorité commerciale mal placée.
 
 **Le correctif.** Barres triées, étiquettes chiffrées, regroupement des petites catégories en un « autres » discret, ou limitation du graphique aux huit premières.
 
@@ -257,7 +264,7 @@ mois
 
 À gauche, un jour de promotion rapporte en moyenne 3 300 \$, soit **1,2 % de moins** qu'un jour sans promotion (3 339 \$). À droite, mois par mois, la promotion rapporte **plus** : +15,5 % en janvier, +2,2 % en juin, +6,7 % en juillet, +15,3 % en novembre. L'explication est une question de **composition** : les 153 jours de promotion tombent en janvier (63 jours), juin (21), juillet (42) et novembre (27), jamais en décembre, alors que les jours **sans** promotion incluent tout décembre, le meilleur mois de l'année (5 357 \$ par jour en moyenne). La moyenne globale compare des jours de saisons différentes.
 
-**Qui est trompé, par quoi, avec quelle conséquence ?** *La gérante*, par une **moyenne globale** présentée sans la saison. *Conséquence :* suppression d'une promotion qui rapporte réellement, pour une raison qui tient au calendrier.
+**Qui est trompé, par quoi, avec quelle conséquence ?** *La gérante*, par une **moyenne globale** présentée sans la saison. *Conséquence :* suppression de promotions qui augmentent réellement le chiffre d'affaires, pour une raison qui tient au calendrier. (Savoir si elles augmentent aussi la **marge**, que les remises entament, est une autre question, traitée au volume III.)
 
 **Le correctif.** Comparer **à situation égale** (même mois, même jour de la semaine) et le montrer : le deuxième graphique est le bon.
 
@@ -282,7 +289,7 @@ figure : ch01-log.png
 
 **Qui est trompé, par quoi, avec quelle conséquence ?** *Une lectrice non technique*, par une **échelle qu'elle n'a pas reconnue**. *Conséquence :* sous-estimer la concentration du chiffre d'affaires, donc le risque de dépendre de quelques produits.
 
-**Le correctif.** On utilise l'échelle logarithmique **seulement** pour des courbes (jamais des barres), on **l'écrit** (« échelle logarithmique ») dans l'axe ou le titre, et on met en évidence les graduations (1, 10, 100) qui font comprendre qu'un pas est un facteur 10.
+**Le correctif.** On utilise l'échelle logarithmique **seulement** pour des courbes ou des points (jamais des barres), on **l'écrit** (« échelle logarithmique ») dans l'axe ou le titre, et on met en évidence les graduations (1, 10, 100) qui font comprendre qu'un pas est un facteur 10.
 
 ### 1.4.11 Une liste de contrôle avant de publier
 

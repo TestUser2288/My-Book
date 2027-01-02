@@ -10,15 +10,15 @@ La responsable de la logistique vous écrit : « *Les clients râlent à cause d
 
 | Élément | Réponse |
 |---|---|
-| Qui décide, et de quoi ? | La gérante, avec la responsable logistique : faut-il **réduire la part du transporteur le plus en retard avant décembre** ? |
+| Qui décide, et de quoi ? | La gérante, avec la responsable logistique : faut-il **réduire la part du transporteur le plus en retard avant décembre prochain** ? |
 | Quelle question testable ? | Si l'on transfère les colis du transporteur C vers le transporteur A, de **combien** baisse la part de livraisons en retard, et à quel **prix** ? |
 | Qui lira le tableau de bord, et quand ? | La responsable logistique, **chaque lundi**, en moins de **cinq secondes** pour savoir si la situation est normale. |
 | Indicateur principal | Part des livraisons **à l'heure** (délai total inférieur ou égal au délai promis de 6 jours). |
-| Ce que l'on ne sait pas | Si le transporteur A absorbera 20 % de colis en plus **sans se dégrader** ; le coût réel par colis. |
+| Ce que l'on ne sait pas | Si le transporteur A absorbera les colis de C (un colis sur cinq, soit près de la moitié de son propre volume en plus) **sans se dégrader** ; le coût réel par colis. |
 
 > ✅ **À retenir.** Un livrable se commande par une **décision**, pas par un outil. Écrire la question et la fiche de cadrage **avant** de dessiner est ce qui évite de produire un beau tableau de bord que personne n'utilise.
 
-La suite suit neuf étapes, chacune appuyée sur un chapitre du livre :
+La suite suit huit étapes, chacune appuyée sur un chapitre du livre :
 
 | Étape | Question | Chapitre du livre |
 |---|---|---|
@@ -35,7 +35,7 @@ La suite suit neuf étapes, chacune appuyée sur un chapitre du livre :
 
 ### P.2 Étape 1 : les chiffres, calculés une seule fois
 
-On calcule tous les indicateurs **une fois**, dans une fonction, pour que le tableau de bord, le texte et la présentation donnent les mêmes nombres (volume III, 6.1).
+On calcule tous les indicateurs **une fois**, pour que le tableau de bord, le texte et la présentation donnent les mêmes nombres (volume III, 6.1).
 
 ```python
 import sys
@@ -93,10 +93,10 @@ Un camembert (parts de colis par transporteur) ou une carte thermique 3D n'aurai
 On assemble les visuels sur **une page**, avec le plus important en haut à gauche, un titre qui dit la conclusion, des étiquettes directes et la palette du livre (livre, 2.3).
 
 
-La fonction qui dessine la page (une trentaine de lignes de matplotlib : quatre chiffres clés, une courbe, des barres avec intervalles, trois petits multiples) est dans le code du cahier ; l'appel produit la figure.
+La fonction qui dessine la page (une quarantaine de lignes de matplotlib : cinq chiffres clés avec leur référence, une courbe, des barres avec intervalles, trois petits multiples) est dans le code du cahier ; l'appel produit la figure.
 
 
-![Tableau de bord d'une page : chiffres clés, courbe hebdomadaire des retards, retards par transporteur avec intervalles, et petits multiples par mois.](figures/ch10-tableau-de-bord.png)
+![Tableau de bord d'une page : chiffres clés avec leur référence, courbe hebdomadaire des retards, retards par transporteur avec intervalles, et petits multiples par mois.](figures/ch10-tableau-de-bord.png)
 
 ### P.5 Étape 4 : le vérifier
 
@@ -105,7 +105,7 @@ Avant de l'envoyer, on le passe au crible (livre, 1.3 et 1.4 ; test des cinq sec
 ```python
 def luminance(hexa):
     r, g, b = [int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    f = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
 
 def contraste(a, b):
@@ -114,6 +114,7 @@ def contraste(a, b):
 
 for nom, c in [("rouge (décembre)", ROUGE), ("gris (autres transporteurs)", MUET), ("bleu (courbe)", BLEU), ("encre (texte)", ENCRE2)]:
     print(f"{nom:28s} contraste avec le fond blanc : {contraste(c, '#ffffff'):.1f}")
+print(f"{'rouge contre gris':28s} contraste entre les deux     : {contraste(ROUGE, MUET):.1f}")
 ```
 <!--sortie-->
 ```text
@@ -121,17 +122,17 @@ rouge (décembre)             contraste avec le fond blanc : 4.0
 gris (autres transporteurs)  contraste avec le fond blanc : 3.6
 bleu (courbe)                contraste avec le fond blanc : 4.4
 encre (texte)                contraste avec le fond blanc : 7.9
+rouge contre gris            contraste entre les deux     : 1.1
 ```
 
 
-Les gris et les rouges se **distinguent** surtout par leur **luminosité** (ce que les daltoniens perçoivent), et non par leur teinte : c'est ce qui rend le rouge de décembre lisible pour tous. Le seuil usuel pour du texte est de 4,5 ; les éléments graphiques demandent 3. On retient aussi qu'**aucune information ne repose sur la couleur seule** : décembre est aussi **étiqueté** sur la courbe.
+Le seuil usuel pour du texte est de 4,5 ; les éléments graphiques et les très gros chiffres demandent 3 : les barres, la courbe et les deux chiffres rouges passent, et les petits textes sont écrits à l'encre. Mais la dernière ligne avertit : le rouge et le gris ont presque la **même luminosité** (1,1). Imprimés en noir et blanc, ou vus par certaines personnes daltoniennes, ils se confondent. La page reste lisible parce qu'**aucune information ne repose sur la couleur seule** : décembre est **étiqueté** sur la courbe et chiffré sur les barres, et le transporteur C est nommé, avec son taux.
 
 ### P.6 Étape 5 : le scénario
 
-La décision demande un **chiffre** : de combien baisserait la part de retards si l'on transférait les colis du transporteur C vers le A ? On le calcule à partir des taux observés en 2025 et de la part de chaque transporteur, avec l'**hypothèse** que A absorbe le surplus sans se dégrader (volume III, 13.3). L'incertitude vient des taux estimés : on la propage par simulation.
+La décision demande un **chiffre** : de combien baisserait la part de retards si l'on transférait les colis du transporteur C vers le A ? On le calcule à partir des taux observés en décembre 2025 et de la part de chaque transporteur, avec l'**hypothèse** que A absorbe le surplus sans se dégrader (volume III, 13.3). L'incertitude vient des taux estimés : on la propage par simulation.
 
 ```python
-parts = par_transp["colis"] / par_transp["colis"].sum()
 dec = a25[a25["mois"] == 12].groupby("transporteur")["retard"].agg(["sum", "size"])
 rng = np.random.default_rng(7)
 def taux_global(taux, p): return float((taux * p).sum())
@@ -150,26 +151,28 @@ part de retards en décembre : actuelle 54.0 % | après transfert (médiane) 44.
 
 **Lecture.** En décembre, 54,0 % des livraisons sont en retard. Si les 233 colis du transporteur C passaient par A (avec son taux de décembre), la part tomberait à environ 44 % (intervalle à 90 % : 42 à 47 %) : un gain de l'ordre de dix points, pas une disparition du problème, car A est lui-même en retard 38 % du temps en décembre.
 
-Les coûts sont des **hypothèses** à valider avec la logistique : un colis par le transporteur A coûte 0,60 € de plus que par C, et un retard coûte 4 € (assistance, remboursements partiels). Le transfert est-il rentable ?
+Les coûts sont des **hypothèses** à valider avec la logistique : un colis par le transporteur A coûte 0,60 \$ de plus que par C, et un retard coûte 4 \$ (assistance, remboursements partiels). Le transfert est-il rentable ?
 
 ```python
 n_dec = len(a25[a25["mois"] == 12]); n_c = int(dec.loc["Transporteur C", "size"])
 surcout = n_c * 0.60
 retards_evites = (actuel_dec - np.median(tirages)) * n_dec
-print("colis transférés en décembre :", n_c, "| surcoût :", round(surcout), "€ | retards évités :", round(retards_evites), "| gain à 4 € le retard :", round(retards_evites * 4), "€")
-print("seuil : le transfert est rentable si un retard coûte plus de", round(surcout / retards_evites, 2), "€")
+print("colis transférés en décembre :", n_c, "| colis en plus pour A :", round(n_c / dec.loc["Transporteur A", "size"] * 100), "%")
+print("surcoût :", round(surcout), "$ | retards évités :", round(retards_evites), "| gain à 4 $ le retard :", round(retards_evites * 4), "$")
+print("seuil : le transfert est rentable si un retard coûte plus de", round(surcout / retards_evites, 2), "$")
 ```
 <!--sortie-->
 ```text
-colis transférés en décembre : 233 | surcoût : 140 € | retards évités : 109 | gain à 4 € le retard : 435 €
-seuil : le transfert est rentable si un retard coûte plus de 1.28 €
+colis transférés en décembre : 233 | colis en plus pour A : 46 %
+surcoût : 140 $ | retards évités : 109 | gain à 4 $ le retard : 435 $
+seuil : le transfert est rentable si un retard coûte plus de 1.28 $
 ```
 
-**Lecture.** Sous ces hypothèses, le transfert évite environ 109 retards pour 140 € de surcoût : il est rentable dès qu'un retard coûte plus de 1,28 €, ce qui est probable (un seul remboursement partiel l'atteint). Le chiffre à discuter est donc **le coût réel d'un retard**.
+**Lecture.** Sous ces hypothèses, le transfert évite environ 109 retards pour 140 \$ de surcoût : il est rentable dès qu'un retard coûte plus de 1,28 \$, ce qui est probable (un seul remboursement partiel l'atteint). Le chiffre à discuter est donc **le coût réel d'un retard**.
 
 ### P.7 Étape 6 : le récit en cinq diapositives
 
-Le récit suit la structure du livre (4.1 et 4.3) : **réponse d'abord**, trois preuves, une recommandation, la décision demandée. On en fait un **storyboard** : les cinq titres-conclusions et une figure par diapositive, dessiné avec matplotlib (aucun logiciel de présentation n'est exécuté).
+Le récit suit la structure du livre (4.1 et 4.3) : **réponse d'abord**, les preuves, une recommandation, la décision demandée. On en fait un **storyboard** : les cinq titres-conclusions et une figure par diapositive, dessiné avec matplotlib (aucun logiciel de présentation n'est exécuté).
 
 ```python
 diapos = [("1. Notre demande", "Décider avant décembre : réduire la part du transporteur C"),
@@ -201,7 +204,7 @@ fr = lambda v, nd=0: f"{v:,.{nd}f}".replace(",", " ").replace(".", ",")
 print(f"1) En 2025, {fr((a25['retard'].mean()) * 100)} % des livraisons sont arrivées en retard, et {fr(a25[a25['mois'] == 12]['retard'].mean() * 100)} % en décembre.")
 print(f"2) Le transporteur C est en retard {fr(par_transp.loc['Transporteur C', 'taux_retard'] * 100)} % du temps, contre {fr(par_transp.loc['Transporteur A', 'taux_retard'] * 100)} % pour A.")
 print(f"3) Transférer ses colis vers A ramènerait les retards de décembre de {fr(actuel_dec * 100)} % à environ {fr(np.median(tirages) * 100)} % (intervalle à 90 % : {fr(np.percentile(tirages, 5) * 100)} à {fr(np.percentile(tirages, 95) * 100)} %).")
-print(f"4) Le surcoût estimé est de {fr(surcout)} € pour décembre ; il est compensé si un retard coûte plus de {fr(surcout / retards_evites, 2)} €.")
+print(f"4) Le surcoût estimé est de {fr(surcout)} $ pour décembre ; il est compensé si un retard coûte plus de {fr(surcout / retards_evites, 2)} $.")
 print("5) Décision demandée : autoriser un essai en novembre, avec un suivi hebdomadaire de la part de livraisons à l'heure.")
 ```
 <!--sortie-->
@@ -209,7 +212,7 @@ print("5) Décision demandée : autoriser un essai en novembre, avec un suivi he
 1) En 2025, 27 % des livraisons sont arrivées en retard, et 54 % en décembre.
 2) Le transporteur C est en retard 52 % du temps, contre 15 % pour A.
 3) Transférer ses colis vers A ramènerait les retards de décembre de 54 % à environ 44 % (intervalle à 90 % : 42 à 47 %).
-4) Le surcoût estimé est de 140 € pour décembre ; il est compensé si un retard coûte plus de 1,28 €.
+4) Le surcoût estimé est de 140 $ pour décembre ; il est compensé si un retard coûte plus de 1,28 $.
 5) Décision demandée : autoriser un essai en novembre, avec un suivi hebdomadaire de la part de livraisons à l'heure.
 ```
 
@@ -219,16 +222,16 @@ print("5) Décision demandée : autoriser un essai en novembre, avec un suivi he
 |---|---|
 | « Et si le transporteur A ne suit pas ? » | C'est l'hypothèse faible du scénario : on la teste par un **essai progressif** (20 %, puis 50 % du volume de C), avec la courbe hebdomadaire comme alerte. |
 | « Pourquoi ne pas simplement en changer ? » | Le transporteur B est lui aussi en retard une fois sur quatre ; changer de transporteur ne dit pas lequel est **meilleur** : les données, si. |
-| « Combien ça coûte ? » | Un surcoût estimé de 140 € pour décembre (233 colis × 0,60 €), sous **hypothèses** à confirmer avec la logistique ; le transfert se paie dès qu'un retard coûte plus de 1,28 €. |
+| « Combien ça coûte ? » | Un surcoût estimé de 140 \$ pour décembre (233 colis × 0,60 \$), sous **hypothèses** à confirmer avec la logistique ; le transfert se paie dès qu'un retard coûte plus de 1,28 \$. |
 | « Êtes-vous sûr ? » | De la **direction**, oui (écart très net, intervalles qui ne se recouvrent pas) ; de l'**ampleur**, moins : d'où l'intervalle et l'essai. |
 
 ### P.9 Étape 8 : la critique, et les limites
 
 On relit en se mettant à la place de la gérante : que ne dit pas ce travail ? (livre, 5.2).
 
-- **Hypothèse de capacité.** Le scénario suppose que A traite 20 % de colis en plus avec la même qualité ; si A est déjà saturé en décembre, le gain disparaît.
-- **Coûts supposés.** Les 0,60 € et les 4 € sont des ordres de grandeur ; le seuil de rentabilité (le coût d'un retard à partir duquel le transfert paie) est le chiffre à discuter.
-- **Causalité.** Les transporteurs n'ont pas reçu les mêmes colis (destinations, tailles) : une partie de l'écart peut venir du mélange de colis, pas du transporteur (volume III, 11.1).
+- **Hypothèse de capacité.** Le scénario suppose que A traite en décembre 46 % de colis en plus avec la même qualité ; si A est déjà saturé en décembre, le gain disparaît.
+- **Coûts supposés.** Les 0,60 \$ et les 4 \$ sont des ordres de grandeur ; le seuil de rentabilité (le coût d'un retard à partir duquel le transfert paie) est le chiffre à discuter.
+- **Causalité.** Les transporteurs n'ont pas reçu les mêmes colis (destinations, tailles) : une partie de l'écart peut venir du mélange de colis, pas du transporteur. Le volume III (11.1) l'a écarté pour le mode de livraison et pour décembre, pas pour la destination ni la taille.
 - **Satisfaction et retours non mesurés.** On suppose que moins de retards est bon pour la clientèle ; le lien avec les retours ou la fidélité n'est pas démontré ici.
 - **Données simulées.** La vérité (un transporteur plus lent, un effet de décembre) est programmée ; la réalité est plus bruyante.
 
@@ -236,7 +239,7 @@ On relit en se mettant à la place de la gérante : que ne dit pas ce travail ? 
 
 ### P.10 Variante : la même chose pour les promotions
 
-Le même chemin (question, indicateur, graphique, scénario, récit) s'applique à la décision sur les promotions du volume III. Voici le **graphique de décision** : l'effet sur les commandes est positif, l'effet sur la marge est négatif, et l'on montre les **deux** avec leur incertitude.
+Le même chemin (question, indicateur, graphique, scénario, récit) s'applique à la décision sur les promotions du volume III. Voici les chiffres du **graphique de décision** : les jours de promotion apportent plus de commandes et moins de marge, et votre graphique doit montrer les **deux**. Les écarts bruts ci-dessous restent à corriger de la saison et à accompagner d'un intervalle (chapitre 4, section 4.1).
 
 ```python
 jours = pd.read_csv("donnees/jours_exploitation.csv", parse_dates=["date"])
@@ -247,12 +250,12 @@ m = x.groupby("date_commande")["marge"].sum().reset_index().rename(columns={"dat
 jours = jours.merge(m, on="date")
 pr, npr = jours[jours["promo_active"] == 1], jours[jours["promo_active"] == 0]
 print("commandes par jour : promotion", round(pr["nb_commandes"].mean(), 1), "| hors promotion", round(npr["nb_commandes"].mean(), 1))
-print("marge par jour : promotion", round(pr["marge"].mean()), "€ | hors promotion", round(npr["marge"].mean()), "€")
+print("marge par jour : promotion", round(pr["marge"].mean()), "$ | hors promotion", round(npr["marge"].mean()), "$")
 ```
 <!--sortie-->
 ```text
 commandes par jour : promotion 35.4 | hors promotion 32.8
-marge par jour : promotion 836 € | hors promotion 1054 €
+marge par jour : promotion 836 $ | hors promotion 1054 $
 ```
 
 ## Auto-évaluation
@@ -264,7 +267,7 @@ marge par jour : promotion 836 € | hors promotion 1054 €
 1. Quel type de graphique pour chacune de ces questions : « combien par canal ? », « comment évolue le chiffre d'affaires ? », « les gros paniers sont-ils rares ? », « le prix influence-t-il les retours ? », « où perd-on des visiteurs ? »
 2. Classez par précision de lecture décroissante : l'aire, la position sur un axe commun, la couleur, la longueur d'une barre, l'angle.
 3. Un graphique en barres d'axe tronqué démarre à 90 pour comparer 100 et 108. De combien la barre de 108 paraît-elle plus grande ? Quel est l'écart réel ?
-4. Réécrivez le titre « Évolution du chiffre d'affaires par mois » en un titre qui énonce la conclusion (en supposant que le chiffre d'affaires de décembre est 1,6 fois celui de janvier).
+4. Réécrivez le titre « Évolution du chiffre d'affaires par mois » en un titre qui énonce la conclusion (en 2025, le chiffre d'affaires de décembre est 2,1 fois celui de janvier).
 5. Un texte gris (#767676) sur fond blanc : quel est le rapport de contraste, et atteint-il le seuil usuel pour du texte ?
 6. Pourquoi ne faut-il jamais coder une information par la couleur seule ? Que fait-on à la place ?
 7. Quels sont les deux défauts principaux d'un graphique à deux axes verticaux ?
@@ -296,9 +299,9 @@ marge par jour : promotion 836 € | hors promotion 1054 €
 
 25. Qu'est-ce que la pyramide de Minto, et en quoi diffère-t-elle d'un récit chronologique ?
 26. Récrivez ce titre : « Résultats de l'analyse des promotions » (le résultat : plus de commandes, moins de marge).
-27. Le chiffre d'affaires progresse de 71 % entre octobre et décembre 2024, mais de 12 % de décembre 2023 à décembre 2024. Quel est le danger de présenter le premier chiffre ?
+27. Les commandes hebdomadaires progressent de 71 % entre octobre et décembre 2024, mais de 12 % de décembre 2023 à décembre 2024. Quel est le danger de présenter le premier chiffre ?
 28. Citez les sections d'un rapport d'analyse, dans l'ordre.
-29. La marge par commande passe de 32,08 € à 23,62 €. Quelle variation relative donne-t-on, et comment formule-t-on 17 884 € de marge perdue dans un résumé ?
+29. La marge par commande passe de 32,08 \$ à 23,62 \$. Quelle variation relative donne-t-on, et comment formule-t-on 17 884 \$ de marge perdue dans un résumé ?
 30. Qu'est-ce qu'un résumé de direction en cinq lignes ?
 31. Qu'est-ce qu'un « texte qui sait se taire » dans un rapport automatique, et quels contrôles faire avant l'envoi ?
 32. Pourquoi un rapport hebdomadaire automatique qui compare à la semaine précédente risque-t-il de mal conclure ? Quelle comparaison préfère-t-on ?
@@ -309,7 +312,7 @@ marge par jour : promotion 836 € | hors promotion 1054 €
 34. Traduisez « l'effet est significatif au seuil de 5 % » en une phrase pour la gérante.
 35. Un taux passe de 6 % à 8 %. Quelle est la variation en points et en pour cent ? Que dit-on à un public non technique ?
 36. Donnez la structure d'une présentation de dix minutes.
-37. Comment dire une incertitude sans perdre la salle ? Donnez un exemple pour un effet estimé à +19 % (intervalle de 13 à 25 %).
+37. Comment dire une incertitude sans perdre la salle ? Donnez un exemple pour un effet estimé à +19 % (intervalle de 14 à 25 %).
 38. Vous découvrez en séance une erreur dans un de vos chiffres. Que faites-vous ?
 39. Que contient une fiche de cadrage ?
 40. Deux collègues citent deux chiffres d'affaires différents. Quelle démarche suivez-vous ?
@@ -324,7 +327,7 @@ import numpy as np
 print("Q3  hauteur apparente :", round((108 - 90) / (100 - 90), 2), "fois | écart réel :", round(108 / 100, 2), "fois")
 def luminance(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 la, lb = luminance("#ffffff"), luminance("#767676")
 print("Q5  contraste de #767676 sur blanc :", round((la + 0.05) / (lb + 0.05), 2))
@@ -347,7 +350,7 @@ Q35 variation : 2 points, 33.3 %
 
 **3.** La barre de 108 paraît **1,8 fois** plus haute que celle de 100, alors que l'écart réel est de **8 %** (code ci-dessus) : un axe qui ne part pas de zéro exagère les écarts (1.4.1).
 
-**4.** Par exemple : « Le chiffre d'affaires de décembre est 1,6 fois celui de janvier : la saison explique l'essentiel de la hausse ». Un bon titre énonce la **conclusion** que le lecteur doit retenir (1.2.3).
+**4.** Par exemple : « En 2025, décembre a rapporté 2,1 fois le chiffre d'affaires de janvier ». Un bon titre énonce la **conclusion** que le lecteur doit retenir, sans affirmer plus que les données : la cause (la saison) demanderait plusieurs années (1.2.3).
 
 **5.** Le rapport de contraste est de **4,54** (code ci-dessus) : il atteint de justesse le seuil usuel de 4,5 pour du texte courant. Le seuil pour des éléments graphiques est de 3 (1.3.4).
 
@@ -393,27 +396,27 @@ Q35 variation : 2 points, 33.3 %
 
 **26.** Par exemple : « Les promotions font vendre 19 % de commandes en plus, mais font perdre de la marge ». Le titre est la **conclusion**, pas le sujet (4.1.4).
 
-**27.** C'est un choix de **période** qui exagère : octobre-décembre est la saison haute. Le chiffre de **décembre à décembre** (+12 %) neutralise la saison : présenter le premier serait une **cerise cueillie** qui trompe le lecteur (4.1.7).
+**27.** C'est un choix de **période** qui exagère : d'octobre à décembre, on monte vers la saison haute. Le chiffre de **décembre à décembre** (+12 %) neutralise la saison : présenter le premier serait une **cerise cueillie** qui trompe le lecteur (4.1.7).
 
 **28.** Résumé (conclusion et recommandation), question, données, méthode, résultats, limites, recommandations, annexes (4.2.1).
 
-**29.** Variation relative : $23{,}62/32{,}08-1\approx-26{,}4\ \%$ (code ci-dessus). Dans un résumé, on arrondit : « environ 18 000 € de marge perdue », avec un ordre de grandeur et une base de comparaison (« sur les 153 jours de promotion ») (4.2.3).
+**29.** Variation relative : $23{,}62/32{,}08-1\approx-26{,}4\ \%$ (code ci-dessus). Dans un résumé, on arrondit : « environ 18 000 \$ de marge perdue », avec un ordre de grandeur et une base de comparaison (« sur les 153 jours de promotion ») (4.2.3).
 
-**30.** Cinq lignes qui donnent : la **décision** attendue, la **réponse**, les **deux ou trois preuves** les plus fortes, le **risque ou la limite**, et la **prochaine étape** (4.3.1).
+**30.** Cinq lignes qui ont chacune un rôle : le **contexte**, le **constat** (la réponse), le **pourquoi** (le chiffre qui l'explique), la **recommandation** et la **décision demandée**, avec sa date (4.3.1).
 
 **31.** C'est un texte généré qui **n'écrit rien** quand les données ne soutiennent pas de conclusion (variation dans le bruit, données périmées). Contrôles avant envoi : **fraîcheur** des données, **totaux** de contrôle, effectifs, valeurs absentes, cohérence avec la période précédente (4.4.3, 4.4.4).
 
-**32.** Parce qu'une comparaison à la semaine précédente mélange **saison** et **tendance de fond** : une boutique en croissance annuelle voit surtout des hausses. On compare à la **même semaine de l'année précédente** (ou à une référence saisonnière) et l'on signale ce qui sort du bruit (4.4.7).
+**32.** Parce qu'une comparaison à la semaine précédente mélange la **saison**, le **hasard** et la **tendance de fond** : en novembre, presque tout monte. On compare à la **même semaine de l'année précédente** (en se souvenant que la croissance annuelle y ajoute des hausses) et l'on ne signale que ce qui sort du bruit (4.4.2, 4.4.3).
 
-**33.** **Qui** est dans la salle, **ce qu'ils savent et attendent** (et leur temps), et **quelle décision** on veut leur voir prendre (5.1.2).
+**33.** **Qui décide, et de quoi** ; **que fera la personne de la réponse** ; **combien de temps** on a, et quel niveau de détail (5.1.2).
 
 **34.** Par exemple : « Si les promotions ne changeaient rien, on n'observerait un écart aussi grand que dans moins d'un cas sur vingt : nous sommes donc assez sûrs qu'il y a un effet ». On évite de dire « il y a 95 % de chances que l'effet existe » (5.1.4).
 
 **35.** 2 **points** de plus ; en valeur relative $8/6-1\approx33\ \%$ de plus (code ci-dessus). On dit « 6 % à 8 %, soit 2 points de plus » et l'on évite « +33 % » sans préciser la base, qui prête à confusion (5.1.5).
 
-**36.** La réponse d'abord, **trois preuves**, la recommandation, la **décision demandée**, les prochaines étapes ; environ une minute par idée, du temps pour les questions (5.2.1, 5.2.2).
+**36.** La réponse d'abord, **trois preuves**, la recommandation, la **décision demandée**, les prochaines étapes ; environ une minute pour la réponse, deux minutes par preuve, et les questions après (5.2.1, 5.2.2).
 
-**37.** En donnant la **direction** avec certitude et l'**ampleur** avec une fourchette : « Les promotions ajoutent des commandes, de l'ordre de 19 %, entre 13 et 25 % ; nous sommes sûrs de la direction, moins de l'ampleur exacte » (5.2.3).
+**37.** En donnant la **direction** avec certitude et l'**ampleur** avec une fourchette : « Les promotions ajoutent des commandes, de l'ordre de 19 %, entre 14 et 25 % ; nous sommes sûrs de la direction, moins de l'ampleur exacte » (5.2.3).
 
 **38.** On la **dit tout de suite**, on mesure son effet sur la conclusion, on corrige ou on propose de revenir avec le chiffre vérifié, sans improviser ; cacher une erreur coûte bien plus cher que la reconnaître (5.2.7).
 

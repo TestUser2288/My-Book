@@ -1,6 +1,6 @@
 # Série 2 (Data Analyst), Volume V : Analytique avancée et automatisation
 
-*Des analyses ponctuelles aux systèmes reproductibles.* **Écrit** : livre (188 p.) et cahier d'exercices et d'applications (96 p.). Voir `/HANDOFF.md` (section 21) et `/CONVENTIONS.md`.
+*Des analyses ponctuelles aux systèmes reproductibles.* **Écrit** : livre (190 p.) et cahier d'exercices et d'applications (98 p.). Voir `/HANDOFF.md` (section 21) et `/CONVENTIONS.md`.
 
 | Chapitre | Contenu |
 |---|---|

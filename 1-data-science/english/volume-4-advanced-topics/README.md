@@ -1,6 +1,6 @@
 # Volume IV: Advanced and Modern Topics
 
-*Deep learning, language models, big data, putting models into production and data engineering.* English edition, the main version of the series: a book (216 pages) and an exercises and applications workbook (145 pages). The French version is in `../../french/volume-4-sujets-avances`.
+*Deep learning, language models, big data, putting models into production and data engineering.* English edition, the main version of the series: a book (217 pages) and an exercises and applications workbook (147 pages). The French version is in `../../french/volume-4-sujets-avances`.
 
 - `sections/`: source of the book. `workbook/`: source of the exercises and applications.
 - `book/`: generated files (assembled Markdown and PDFs). Do not edit by hand.

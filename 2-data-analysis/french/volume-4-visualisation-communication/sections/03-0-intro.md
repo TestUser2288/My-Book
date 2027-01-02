@@ -35,4 +35,3 @@ print(len(x), "lignes de commande |", x["date_commande"].min().date(), "->", x["
 ```text
 83905 lignes de commande | 2023-01-01 -> 2025-12-31
 ```
-<!--sortie-->

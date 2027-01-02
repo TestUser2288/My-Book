@@ -17,12 +17,12 @@ def sig(v, n=2):
     return round(v, n - 1 - int(np.floor(np.log10(abs(v)))))
 
 print("jours :", len(j), "| lignes de commande :", len(x), "| livraisons :", len(liv))
-print("effet des promotions :", O.fr(a["e"] * 100, 1, True), "% | incrément de marge :", O.fr(a["inc"], 0), "€")
+print("effet des promotions :", O.fr(a["e"] * 100, 1, True), "% | incrément de marge :", O.fr(a["inc"], 0), "$")
 ```
 <!--sortie-->
 ```text
 jours : 1096 | lignes de commande : 83905 | livraisons : 19420
-effet des promotions : +19,2 % | incrément de marge : −17 884 €
+effet des promotions : +19,2 % | incrément de marge : −17 884 $
 ```
 
 ## Applications
@@ -55,19 +55,19 @@ Transporteur C               46.0          85.0
 ```python
 g, h = l[l["dec"]]["retard"].mean() * 100, l[~l["dec"]]["retard"].mean() * 100
 tc = l[l["transporteur"] == "Transporteur C"]["retard"].mean() * 100
-story = pd.DataFrame({"titre": [f"Plus d'un colis sur quatre arrive en retard ({O.fr(l['retard'].mean() * 100, 0)} %)", f"En décembre, le retard double ({O.fr(g, 0)} % contre {O.fr(h, 0)} %)",
+story = pd.DataFrame({"titre": [f"Plus d'un colis sur quatre arrive en retard ({O.fr(l['retard'].mean() * 100, 0)} %)", f"En décembre, le retard fait plus que doubler ({O.fr(g, 0)} % contre {O.fr(h, 0)} %)",
                                 "Tous les transporteurs reculent en décembre", f"Le transporteur C est en retard une fois sur deux ({O.fr(tc, 0)} %)", "Prévoir décembre et réduire la part du transporteur C"],
                       "preuve": ["taux global", "taux par mois", "taux par transporteur et saison", "taux par transporteur", "plan d'action"]}, index=range(1, 6))
 print(story.to_string())
 ```
 <!--sortie-->
 ```text
-                                                      titre                           preuve
-1        Plus d'un colis sur quatre arrive en retard (27 %)                      taux global
-2          En décembre, le retard double (54 % contre 22 %)                    taux par mois
-3               Tous les transporteurs reculent en décembre  taux par transporteur et saison
-4  Le transporteur C est en retard une fois sur deux (52 %)            taux par transporteur
-5     Prévoir décembre et réduire la part du transporteur C                    plan d'action
+                                                             titre                           preuve
+1               Plus d'un colis sur quatre arrive en retard (27 %)                      taux global
+2  En décembre, le retard fait plus que doubler (54 % contre 22 %)                    taux par mois
+3                      Tous les transporteurs reculent en décembre  taux par transporteur et saison
+4         Le transporteur C est en retard une fois sur deux (52 %)            taux par transporteur
+5            Prévoir décembre et réduire la part du transporteur C                    plan d'action
 ```
 
 **À vous.** Quel élément de l'analyse placeriez-vous en annexe ? Quelle objection du lecteur la page 3 prévient-elle ?
@@ -120,18 +120,18 @@ Novembre et décembre font 35 % du chiffre d'affaires 2025 | sans source : [35.0
 B = a["n_cmd"] / (1 + a["e"])
 sans, gain = B * a["mo_np"], (a["n_cmd"] - B) * a["mo_np"]
 remise = a["marge_reelle"] - sans - gain
-print("sans promotion :", O.fr(sans, 0), "€ | commandes en plus :", O.fr(gain, 0, True), "€ | remises :", O.fr(remise, 0, True), "€ | solde :", O.fr(gain + remise, 0, True), "€")
+print("sans promotion :", O.fr(sans, 0), "$ | commandes en plus :", O.fr(gain, 0, True), "$ | remises :", O.fr(remise, 0, True), "$ | solde :", O.fr(gain + remise, 0, True), "$")
 ```
 <!--sortie-->
 ```text
-sans promotion : 145 861 € | commandes en plus : +27 969 € | remises : −45 854 € | solde : −17 884 €
+sans promotion : 145 861 $ | commandes en plus : +27 969 $ | remises : −45 854 $ | solde : −17 884 $
 ```
 
 **Étape 2 — le brouillon.** Il contient deux nombres que le calcul ne justifie pas.
 
 ```python
-brouillon = ("Sur 153 jours de promotion, les commandes en plus rapportent 28 000 € de marge, mais les remises en retirent 47 000 €, soit un solde de −19 000 €. "
-             "Chaque commande rapporte 24 € au lieu de 32 €.")
+brouillon = ("Sur 153 jours de promotion, les commandes en plus rapportent 28 000 $ de marge, mais les remises en retirent 47 000 $, soit un solde de −19 000 $. "
+             "Chaque commande rapporte 24 $ au lieu de 32 $.")
 permis = [a["jours"], gain, remise, gain + remise, a["mo_p"], a["mo_np"]]
 print("nombres sans source :", O.verifier_nombres(brouillon, permis))
 ```
@@ -166,15 +166,15 @@ de fin novembre     27  33641.0  1484           22.7
 **Étape 2 — les phrases, puis le contrôle.**
 
 ```python
-phrases = [f"L'édition {ed} compte {int(r['jours'])} jours et rapporte {O.fr(r['marge_par_cmd'], 0)} € de marge par commande, contre {O.fr(a['mo_np'], 0)} € hors promotion." for ed, r in g.iterrows()]
+phrases = [f"L'édition {ed} compte {int(r['jours'])} jours et rapporte {O.fr(r['marge_par_cmd'], 0)} $ de marge par commande, contre {O.fr(a['mo_np'], 0)} $ hors promotion." for ed, r in g.iterrows()]
 print("\n".join(phrases))
 print("nombres sans source :", O.verifier_nombres(" ".join(phrases), list(g["jours"]) + list(g["marge_par_cmd"]) + [a["mo_np"]]))
 ```
 <!--sortie-->
 ```text
-L'édition d'hiver compte 63 jours et rapporte 22 € de marge par commande, contre 32 € hors promotion.
-L'édition d'été compte 63 jours et rapporte 26 € de marge par commande, contre 32 € hors promotion.
-L'édition de fin novembre compte 27 jours et rapporte 23 € de marge par commande, contre 32 € hors promotion.
+L'édition d'hiver compte 63 jours et rapporte 22 $ de marge par commande, contre 32 $ hors promotion.
+L'édition d'été compte 63 jours et rapporte 26 $ de marge par commande, contre 32 $ hors promotion.
+L'édition de fin novembre compte 27 jours et rapporte 23 $ de marge par commande, contre 32 $ hors promotion.
 nombres sans source : []
 ```
 
@@ -207,13 +207,13 @@ remise conservée
 
 ### Application 4.6 — Un rapport qui se tait, pour le panier moyen (section 4.4)
 
-**Objectif.** Appliquer la règle du chapitre (ne commenter que ce qui dépasse une fois et demie la variation ordinaire) à un autre indicateur : le **panier moyen hebdomadaire**.
+**Objectif.** Appliquer la règle du chapitre (ne commenter que ce qui dépasse une fois et demie l'écart-type des variations passées) à un autre indicateur : le **panier moyen hebdomadaire**.
 
 ```python
 js = j.set_index("date")
 panier = (js["chiffre_affaires"].resample("W-SUN").sum() / js["nb_commandes"].resample("W-SUN").sum()).iloc[1:-1]
 v = (panier / panier.shift(52) - 1).dropna()                         # variation sur un an
-bruit = v.shift(1).rolling(26).std()                                 # variation ordinaire des 26 semaines précédentes
+bruit = v.shift(1).rolling(26).std()                                 # écart-type des 26 variations précédentes
 signal = (v.abs() >= 1.5 * bruit)["2025-01-12":]
 print("semaines 2025 :", len(signal), "| commentées par le générateur prudent :", int(signal.sum()))
 print("écart-type de la variation annuelle du panier :", O.fr(v.std() * 100, 1), "% | médiane :", O.fr(v.median() * 100, 1, True), "%")
@@ -242,11 +242,11 @@ Pour chaque phrase, dites ce que l'on a **établi** et corrigez le verbe : (a) �
 
 ### Exercice 4.4 ⭐⭐ — La baisse de janvier (section 4.1.7)
 
-« Les commandes s'effondrent en janvier ! » Calculez, pour chacun des hivers 2023-2024 et 2024-2025, la variation entre les quatre semaines du 25 novembre au 22 décembre et les quatre semaines du 8 janvier au 2 février de l'année suivante. Que répondez-vous à l'auteur de la phrase ?
+« Les commandes s'effondrent en janvier ! » Calculez, pour chacun des hivers 2023-2024 et 2024-2025, la variation entre les quatre semaines du 25 novembre au 22 décembre et les quatre semaines du 8 janvier au 4 février de l'année suivante (semaines rangées selon leur dimanche). Que répondez-vous à l'auteur de la phrase ?
 
 ### Exercice 4.5 ⭐ — Écrire les chiffres (section 4.2.3)
 
-Écrivez pour la gérante, avec l'arrondi et l'unité qui conviennent, les valeurs suivantes : effet = 0,19175, borne basse = 0,13539, borne haute = 0,25091, marge perdue = −17 884,35 €, seuil = 0,35830, livraisons à l'heure = 77,7 % (semaine) et 80,9 % (même semaine de l'an dernier). Pour les livraisons, donnez la baisse en **points** et en **valeur relative**.
+Écrivez pour la gérante, avec l'arrondi et l'unité qui conviennent, les valeurs suivantes : effet = 0,19175, borne basse = 0,13539, borne haute = 0,25091, marge perdue = −17 884,35 \$, seuil = 0,35830, livraisons à l'heure = 77,7 % (semaine) et 80,9 % (même semaine de l'an dernier). Pour les livraisons, donnez la baisse en **points** et en **valeur relative**.
 
 ### Exercice 4.6 ⭐⭐ — Réécrire un paragraphe (section 4.2.2)
 
@@ -315,12 +315,12 @@ Chaque titre énonce une conclusion qu'on peut vérifier sur la figure correspon
 ```python
 s = j.set_index("date")["nb_commandes"].resample("W-SUN").sum().iloc[1:-1]
 for an in (2023, 2024):
-    dec, jan = s[f"{an}-11-25":f"{an}-12-22"].mean(), s[f"{an + 1}-01-08":f"{an + 1}-02-02"].mean()
+    dec, jan = s[f"{an}-11-25":f"{an}-12-22"].mean(), s[f"{an + 1}-01-08":f"{an + 1}-02-04"].mean()
     print(f"hiver {an}-{an + 1} : fin novembre-décembre {dec:.0f} → janvier {jan:.0f} commandes par semaine ({O.fr((jan / dec - 1) * 100, 0, True)} %)")
 ```
 <!--sortie-->
 ```text
-hiver 2023-2024 : fin novembre-décembre 351 → janvier 217 commandes par semaine (−38 %)
+hiver 2023-2024 : fin novembre-décembre 351 → janvier 210 commandes par semaine (−40 %)
 hiver 2024-2025 : fin novembre-décembre 392 → janvier 215 commandes par semaine (−45 %)
 ```
 
@@ -330,18 +330,18 @@ La « chute » de janvier a lieu **chaque année**, c'est la fin de la saison de
 
 ```python
 print("effet :", O.fr(sig(0.19175 * 100), 0), "% (entre", O.fr(sig(0.13539 * 100), 0), "et", O.fr(sig(0.25091 * 100), 0), "%)")
-print("marge perdue :", O.fr(sig(-17884.35), 0), "€ | seuil :", O.fr(sig(0.35830 * 100), 0), "% de commandes en plus")
+print("marge perdue :", O.fr(sig(-17884.35), 0), "$ | seuil :", O.fr(sig(0.35830 * 100), 0), "% de commandes en plus")
 pts, rel = 77.7 - 80.9, (77.7 / 80.9 - 1) * 100
 print("livraisons à l'heure :", O.fr(pts, 1, True), "points, soit", O.fr(rel, 0, True), "% en valeur relative")
 ```
 <!--sortie-->
 ```text
 effet : 19 % (entre 14 et 25 %)
-marge perdue : −18 000 € | seuil : 36 % de commandes en plus
+marge perdue : −18 000 $ | seuil : 36 % de commandes en plus
 livraisons à l'heure : −3,2 points, soit −4 % en valeur relative
 ```
 
-On écrit : « environ 19 % de commandes en plus (entre 14 et 25 %), une perte de marge d'environ 18 000 €, un seuil de 36 % ; les livraisons à l'heure baissent de 3,2 points (soit 4 % en valeur relative) ». Les décimales supplémentaires ne seraient que du faux savoir.
+On écrit : « environ 19 % de commandes en plus (entre 14 et 25 %), une perte de marge d'environ 18 000 \$, un seuil de 36 % ; les livraisons à l'heure baissent de 3,2 points (soit 4 % en valeur relative) ». Les décimales supplémentaires ne seraient que du faux savoir.
 
 ### Corrigé 4.6
 
@@ -356,20 +356,22 @@ print(pd.DataFrame({"avant": O.lisibilite(avant), "après": O.lisibilite(apres)}
 ```text
                    avant  après
 phrases              1.0    1.0
-mots                63.0   27.0
-mots_par_phrase     63.0   27.0
+mots                60.0   26.0
+mots_par_phrase     60.0   26.0
 termes_techniques    0.0    0.0
 chiffres             4.0    4.0
 ```
 
-La phrase d'origine compte 63 mots et une seule idée noyée ; la réécriture en compte 27, avec la réponse au début et les trois chiffres comparés entre eux. Les détails de définition vont dans la section « Données » du rapport.
+La phrase d'origine compte 60 mots et une seule idée noyée ; la réécriture en compte 26, avec la réponse au début et les trois chiffres comparés entre eux. Les détails de définition vont dans la section « Données » du rapport.
 
 ### Corrigé 4.7
+
+Voici une façon de remplir le tableau.
 
 | Ce que nous savons | Ce que nous ne savons pas | Ce qu'il faudrait pour trancher |
 |---|---|---|
 | Le transporteur C est en retard 52 % du temps en 2025, contre 15 % pour le A ; hors décembre, 46 % contre 11 %. | Si les retards viennent du transporteur ou des **destinations** qu'on lui confie (zones plus lointaines, colis plus lourds). | Comparer à destination et poids égaux, ou envoyer des colis comparables aux deux transporteurs. |
-| Les retards de décembre touchent les trois transporteurs, et la part de chacun est la même qu'en dehors de décembre. | Si le transporteur C est moins cher, et si le coût d'un retard (réclamations, remboursements) dépasse l'économie. | Chiffrer le coût par colis et le coût d'un retard. |
+| Les retards de décembre touchent les trois transporteurs, et la part de chacun est à peu près la même qu'en dehors de décembre. | Si le transporteur C est moins cher, et si le coût d'un retard (réclamations, remboursements) dépasse l'économie. | Chiffrer le coût par colis et le coût d'un retard. |
 | Le mix des transporteurs n'explique pas la hausse de décembre. | Si les clients qui reçoivent un colis en retard rachètent moins. | Suivre le réachat selon le retard. |
 
 La première limite **pourrait changer la conclusion** : si le transporteur C livre les zones les plus difficiles, le remplacer ne résoudrait rien. C'est pourquoi la recommandation est un test et non un changement immédiat.
@@ -395,7 +397,7 @@ En 2024, 26 % des livraisons arrivent en retard. En décembre, c'est 58 % des li
 En 2025, 27 % des livraisons arrivent en retard. En décembre, c'est 54 % des livraisons, contre 22 % le reste de l'année. | sans source : []
 ```
 
-Les nombres sont orphelins s'ils ne correspondent à aucune des valeurs de `permis`. Ici, tous sont produits par le calcul : la liste est vide, par construction.
+Les nombres sont orphelins s'ils ne correspondent à aucune des valeurs passées au contrôle. Ici, tous sont produits par le calcul : la liste est vide, par construction.
 
 ### Corrigé 4.9
 
@@ -433,13 +435,13 @@ N, delta = a["n_cmd"], a["mo_np"] - a["mo_p"]
 for nom, xx in {"borne basse": a["e_bas"], "estimé": a["e"], "borne haute": a["e_haut"]}.items():
     pstar = a["mo_np"] * xx / ((1 + xx) * delta)
     inc100 = N * a["mo_p"] - N / (1 + xx) * a["mo_np"]
-    print(f"{nom:12s}: effet {O.fr(xx * 100, 1, True)} % → conserver au plus {O.fr(pstar * 100, 0)} % de la remise ; incrément à 100 % : {O.fr(inc100 / 1000, 0, True)} k€")
+    print(f"{nom:12s}: effet {O.fr(xx * 100, 1, True)} % → conserver au plus {O.fr(pstar * 100, 0)} % de la remise ; incrément à 100 % : {O.fr(inc100 / 1000, 0, True)} k$")
 ```
 <!--sortie-->
 ```text
-borne basse : effet +13,5 % → conserver au plus 45 % de la remise ; incrément à 100 % : −25 k€
-estimé      : effet +19,2 % → conserver au plus 61 % de la remise ; incrément à 100 % : −18 k€
-borne haute : effet +25,1 % → conserver au plus 76 % de la remise ; incrément à 100 % : −11 k€
+borne basse : effet +13,5 % → conserver au plus 45 % de la remise ; incrément à 100 % : −25 k$
+estimé      : effet +19,2 % → conserver au plus 61 % de la remise ; incrément à 100 % : −18 k$
+borne haute : effet +25,1 % → conserver au plus 76 % de la remise ; incrément à 100 % : −11 k$
 ```
 
 Même à l'estimation basse, il suffit de conserver moins de la moitié de la remise pour revenir à l'équilibre, à effet constant. Mais l'hypothèse est **fragile** : plus la remise baisse, moins elle attire de commandes, et l'effet n'est pas le même à 100 % et à 45 % de la remise. D'où le test aléatoire recommandé, qui mesure l'effet à une remise donnée.
@@ -483,7 +485,7 @@ données intactes → contrôle d'ordre de grandeur : OK
 un jour × 100 → contrôle d'ordre de grandeur : ÉCHEC
 ```
 
-Le contrôle attrape l'erreur d'unité que les contrôles de complétude (jours présents, valeurs manquantes) ne voient pas : tous les jours sont là et rien ne manque, mais la semaine vaut quarante fois la normale. Il faut le régler avec prudence (une semaine de fêtes peut doubler le chiffre) ; la fourchette de 0,3 à 3 est large à dessein.
+Le contrôle attrape l'erreur d'unité que les contrôles de complétude (jours présents, valeurs manquantes) ne voient pas : tous les jours sont là et rien ne manque, mais la semaine vaut près de vingt fois la normale. Il faut le régler avec prudence (une semaine de fêtes peut doubler le chiffre) ; la fourchette de 0,3 à 3 est large à dessein.
 
 ## Pistes des applications
 
@@ -495,18 +497,18 @@ Quelques pistes pour les « À vous » des applications.
 
 ```python
 ca_an = j.groupby("annee")["chiffre_affaires"].sum()
-titre = f"Le chiffre d'affaires a progressé de {O.fr((ca_an[2025] / ca_an[2023] - 1) * 100, 0)} % en deux ans, de {O.fr(ca_an[2023] / 1000, 0)} à {O.fr(ca_an[2025] / 1000, 0)} k€"
+titre = f"Le chiffre d'affaires a progressé de {O.fr((ca_an[2025] / ca_an[2023] - 1) * 100, 0)} % en deux ans, de {O.fr(ca_an[2023] / 1000, 0)} à {O.fr(ca_an[2025] / 1000, 0)} k$"
 print(titre, "| sans source :", O.verifier_nombres(titre, [ca_an[2025] / ca_an[2023] * 100 - 100, ca_an[2023] / 1000, ca_an[2025] / 1000]))
 ```
 <!--sortie-->
 ```text
-Le chiffre d'affaires a progressé de 16 % en deux ans, de 1 139 à 1 325 k€ | sans source : []
+Le chiffre d'affaires a progressé de 16 % en deux ans, de 1 139 à 1 325 k$ | sans source : []
 ```
 
-**Application 4.3 (brouillon).** Les deux orphelins sont « 47 000 » (les remises valent 46 k€) et « −19 000 » (le solde est de −18 k€). Pour citer l'intervalle : « l'effet est de 19 %, entre 14 et 25 % » ; ces trois nombres passent le contrôle s'ils figurent dans la liste (`a["e"] * 100`, `a["e_bas"] * 100`, `a["e_haut"] * 100`).
+**Application 4.3 (brouillon).** Les deux orphelins sont « 47 000 » (les remises valent 46 k\$) et « −19 000 » (le solde est de −18 k\$). Pour citer l'intervalle : « l'effet est de 19 %, entre 14 et 25 % » ; ces trois nombres passent le contrôle s'ils figurent dans la liste (`a["e"] * 100`, `a["e_bas"] * 100`, `a["e_haut"] * 100`).
 
 **Application 4.4 (éditions).** L'édition d'été est la moins mauvaise en marge par commande, mais chaque édition n'a qu'un petit nombre de jours (63, 63 et 27) : la différence peut venir de la saison autant que de la remise. On ne conclut qu'après avoir comparé à la marge par commande **hors promotion de la même saison**.
 
 **Application 4.5 (sensibilité).** L'incrément est positif sur toute la plage de l'intervalle dès que l'on ne conserve que 45 % de la remise ou moins (la grille le montre à 25 %). L'hypothèse cachée est l'indépendance de l'effet et de la remise.
 
-**Application 4.6 (panier moyen).** Sur 10 semaines signalées, 8 sont des hausses (de 11 à 15 %) et 2 des baisses (de 11 à 13 %) : les deux sens existent, car le panier ne suit pas la croissance du chiffre d'affaires. Un humain ajouterait la raison connue (la promotion de juin ou de fin novembre, un nouvel assortiment) ou « à investiguer ».
+**Application 4.6 (panier moyen).** Sur 10 semaines signalées, 8 sont des hausses (de 11 à 15 %) et 2 des baisses (de 11 à 13 %) : les deux sens existent, car le panier ne suit pas la croissance du chiffre d'affaires. Un humain ajouterait la raison quand il la connaît (une grosse commande, un nouvel assortiment, une campagne) ou « à examiner ».

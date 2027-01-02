@@ -4,13 +4,15 @@
 
 Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les idées qui les relient. Le **projet du volume** (un tableau de bord d'une page et une courte présentation pour décider de l'avenir d'un transporteur) et une **auto-évaluation** de quarante questions se trouvent dans le cahier d'exercices.
 
-> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : dix étapes, de la fiche de cadrage au message de cinq lignes et aux questions attendues, une variante sur les promotions, puis quarante questions avec corrigés.
+> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : une fiche de cadrage, puis huit étapes, des chiffres calculés une fois à la critique du travail, une variante sur les promotions, puis quarante questions avec corrigés.
 
 ## Les points clés, chapitre par chapitre
 
+Chaque ligne résume un chapitre.
+
 | Chapitre | Ce que vous devez emporter |
-|---|---|
-| **1. Principes de visualisation** | On part de la **question**, pas du graphique : comparer, évoluer, composer, distribuer, relier, classer. L'œil lit mieux une **position** ou une **longueur** qu'un angle, une aire ou une couleur. Un bon graphique retire ce qui ne dit rien, **ordonne**, **annote directement** et porte un **titre qui conclut**. ➕ Palettes et **accessibilité** (le contraste se calcule, le daltonisme se simule, jamais la couleur seule) ; **graphiques trompeurs** : axe tronqué, double axe, période choisie, pourcentages sans effectifs, camembert à neuf parts. |
+|--------------|------------------------------------------------------|
+| **1. Principes de visualisation** | On part de la **question**, pas du graphique : comparer, suivre dans le temps, composer, distribuer, relier, expliquer un passage, croiser. L'œil lit mieux une **position** ou une **longueur** qu'un angle, une aire ou une couleur. Un bon graphique retire ce qui ne dit rien, **ordonne**, **annote directement** et porte un **titre qui conclut**. ➕ Palettes et **accessibilité** (le contraste se calcule, le daltonisme se simule, jamais la couleur seule) ; **graphiques trompeurs** : axe tronqué, double axe, période choisie, pourcentages sans effectifs, camembert à neuf parts. |
 | **2. Tableaux de bord** | Un tableau de bord est un **outil de décision** : on part de la **décision** et de l'utilisateur, on choisit cinq à huit indicateurs, on organise trois niveaux (vue d'ensemble, analyse, détail) et on valide par le **test des cinq secondes**. Power BI et Tableau reposent sur un **modèle en étoile** et des **mesures** ; les mêmes calculs se reproduisent en pandas. ➕ DAX, sécurité par lignes, déploiement ; autres outils (aucun n'est exécuté ici). |
 | **3. Visualisation avec Python** | matplotlib (figure, axes, trois couches), seaborn (statistique), plotly (interactif, qui ne remplace pas une figure imprimable). Une figure est une **fonction** (reproductible). ➕ Dash, Streamlit et Shiny : trois modèles d'exécution pour le même tableau de bord ; **cartes** (sur un plan fictif) : cercles proportionnels (rayon en racine carrée), normalisation par habitant, tableau parfois meilleur qu'une carte. |
 | **4. Storytelling et rapports** | Un récit de données a un **arc** (contexte, tension, preuves, résolution) et commence par la **réponse** (pyramide). Un message par figure, des titres qui concluent, un rapport structuré, des chiffres arrondis et comparés, les limites dites. ➕ Résumé de direction en cinq lignes, page unique, huit diapositives, **rapports automatiques** (un texte qui sait se taire, des contrôles avant envoi). |

@@ -41,7 +41,7 @@ dim_produit     120        True                0
   dim_canal       3        True                0
 ```
 
-**Étape 2 — une dimension amputée.** On retire trois produits de la dimension (les trois plus vendus de 2025 : 86, 87 et 82) et l'on regarde ce que devient le contrôle, puis ce que perdrait un tableau de bord qui joindrait **en ne gardant que les correspondances**.
+**Étape 2 — une dimension amputée.** On retire trois produits de la dimension (les trois premiers en chiffre d'affaires de 2025 : 86, 87 et 82) et l'on regarde ce que devient le contrôle, puis ce que perdrait un tableau de bord qui joindrait **en ne gardant que les correspondances**.
 
 ```python
 dim_amputee = star["dim_produit"][~star["dim_produit"]["id_produit"].isin([86, 87, 82])]
@@ -163,7 +163,7 @@ Maison           9.7      2.6  10.6
 Papeterie        1.8      0.4   2.0
 ```
 
-**Étape 2 — rang, cumul et moyenne mobile.** Le rang des catégories **dans chaque canal**, puis, pour le canal Site, la moyenne mobile sur quatre semaines.
+**Étape 2 — rang et moyenne mobile.** Le rang des catégories **dans chaque canal**, puis, pour le canal Site, la moyenne mobile sur quatre semaines.
 
 ```python
 print(f.rank(ascending=False).astype(int))
@@ -229,20 +229,20 @@ def cartes(semaine):
         out[nom] = cs[nom]; out[nom + " habituel"] = m
         out[nom + " alerte"] = int(cs[nom] < bas if sens == "bas" else cs[nom] > haut)
     return pd.Series(out)
-semaines = ["2025-06-23", "2025-09-01", "2025-11-24", "2025-12-08", "2025-12-15", "2025-12-22"]
+semaines = ["2025-06-23", "2025-09-01", "2025-11-24", "2025-12-01", "2025-12-08", "2025-12-15", "2025-12-22"]
 print(pd.DataFrame({s: cartes(s) for s in semaines}).round(3).to_string())
 ```
 <!--sortie-->
 ```text
-                    2025-06-23  2025-09-01  2025-11-24  2025-12-08  2025-12-15  2025-12-22
-CA (k$)                 23.958      27.166      39.551      39.088      42.729      44.168
-évolution CA            -0.115       0.151       0.170       0.037       0.129       0.349
-a_l_heure                0.738       0.804       0.784       0.490       0.462       0.445
-a_l_heure habituel       0.748       0.782       0.783       0.786       0.775       0.763
-a_l_heure alerte         0.000       0.000       0.000       1.000       1.000       1.000
-rupture                  0.036       0.107       0.157       0.207       0.121       0.350
-rupture habituel         0.049       0.046       0.061       0.073       0.079       0.084
-rupture alerte           0.000       0.000       0.000       0.000       0.000       1.000
+                    2025-06-23  2025-09-01  2025-11-24  2025-12-01  2025-12-08  2025-12-15  2025-12-22
+CA (k$)                 23.958      27.166      39.551      46.088      39.088      42.729      44.168
+évolution CA            -0.115       0.151       0.170       0.293       0.037       0.129       0.349
+a_l_heure                0.738       0.804       0.784       0.749       0.490       0.462       0.445
+a_l_heure habituel       0.748       0.782       0.783       0.783       0.786       0.775       0.763
+a_l_heure alerte         0.000       0.000       0.000       0.000       1.000       1.000       1.000
+rupture                  0.036       0.107       0.157       0.293       0.207       0.121       0.350
+rupture habituel         0.049       0.046       0.061       0.064       0.073       0.079       0.084
+rupture alerte           0.000       0.000       0.000       1.000       0.000       0.000       1.000
 ```
 
 **Étape 2 — les phrases.** Une alerte n'est utile que si elle est lue : on la transforme en phrase.
@@ -262,26 +262,27 @@ for s in semaines:
 semaine du 2025-06-23 : rien à signaler
 semaine du 2025-09-01 : rien à signaler
 semaine du 2025-11-24 : rien à signaler
+semaine du 2025-12-01 : rupture : 29% (habituel 6%)
 semaine du 2025-12-08 : livraisons à l'heure : 49% (habituel 79%)
 semaine du 2025-12-15 : livraisons à l'heure : 46% (habituel 77%)
 semaine du 2025-12-22 : livraisons à l'heure : 45% (habituel 76%); rupture : 35% (habituel 8%)
 ```
 
-**Lecture.** L'alerte de livraison se déclenche dès la semaine du 8 décembre (49 % contre 79 % d'habitude) et dure trois semaines ; celle de rupture ne se déclenche que la semaine du 22 (35 % contre 8 %), alors que la rupture atteignait déjà 20,7 % le 8 décembre sans franchir sa limite. À l'inverse, la semaine du 23 juin est en **baisse** de 11,5 % sur l'an dernier sans qu'aucune alerte ne soit levée : la page ne confond pas une variation de ventes avec un défaut de fonctionnement.
+**Lecture.** L'alerte de livraison se déclenche dès la semaine du 8 décembre (49 % contre 79 % d'habitude) et dure au moins trois semaines. Celle de rupture se déclenche plus tôt, la semaine du 1er décembre (29 % contre 6 %), s'éteint, puis revient la semaine du 22 (35 % contre 8 %). Entre les deux, 20,7 % la semaine du 8 ne suffisent plus : le pic du 1er décembre est entré dans les 26 semaines de référence et a **élargi les limites** (20,7 % aurait dépassé la limite de la semaine précédente, 19,7 %). Une crise qui dure finit par passer pour l'habitude. À l'inverse, la semaine du 23 juin est en **baisse** de 11,5 % sur l'an dernier sans qu'aucune alerte ne soit levée : la page ne confond pas une variation de ventes avec un défaut de fonctionnement.
 
-**Pour conclure.** Sur ces cinq semaines, à quelle date les alertes se déclenchent-elles ? Avec quelle semaine de retard par rapport au début réel du problème ?
+**Pour conclure.** Sur ces sept semaines, à quelle date chaque alerte se déclenche-t-elle ? Laquelle aurait pu prévenir la gérante la première, et combien de semaines avant l'autre ?
 
 ### Application 2.5 — Contraste et lisibilité (section 2.3.4)
 
 **Objectif.** Mesurer le contraste des couleurs d'une page et corriger celles qui sont insuffisantes.
 
-**Étape 1 — la mesure.** Le rapport de contraste entre deux couleurs ; on l'applique aux couleurs de la page de la gérante, sur le fond blanc des cartes et sur le fond rose de la zone d'alerte.
+**Étape 1 — la mesure.** Le rapport de contraste entre deux couleurs ; on l'applique aux couleurs de la palette du livre, sur le fond blanc des cartes et sur le fond rose de la zone d'alerte.
 
 ```python
 def contraste(a, b="#ffffff"):
     def lum(h):
         c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
         return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
     hi, lo = sorted([lum(a), lum(b)], reverse=True)
     return (hi + 0.05) / (lo + 0.05)
@@ -308,17 +309,18 @@ def foncer(c, fond, seuil=4.5):
     while contraste(f"#{r:02x}{g:02x}{b:02x}", fond) < seuil:
         r, g, b = int(r * 0.97), int(g * 0.97), int(b * 0.97)
     return f"#{r:02x}{g:02x}{b:02x}"
-for nom in ["rouge", "gris moyen"]:
+for nom in ["vert", "rouge", "gris moyen"]:
     nouveau = foncer(couleurs[nom], "#fdecec")
     print(nom, couleurs[nom], "->", nouveau, round(contraste(nouveau, "#fdecec"), 2))
 ```
 <!--sortie-->
 ```text
+vert #1baf7a -> #107953 4.74
 rouge #e34948 -> #c13c3c 4.62
 gris moyen #898781 -> #6c6a65 4.73
 ```
 
-**Lecture.** Sur fond blanc, seul le gris texte (7,94 : 1) atteint 4,5 : 1 ; le bleu en est tout près (4,42) et convient à des traits. Sur le fond rose de la zone d'alerte, **tous** les textes colorés passent sous 4,5 : 1. Le vert (2,82) et l'orange (3,20) sont **inutilisables pour du texte** : on les réserve à des aplats accompagnés d'une étiquette. Les couleurs corrigées sont #c13c3c pour le rouge (4,62) et #6c6a65 pour le gris (4,73).
+**Lecture.** Sur fond blanc, seul le gris texte (7,94 : 1) atteint 4,5 : 1 ; le bleu en est tout près (4,42) et convient à des traits. Sur le fond rose de la zone d'alerte, **toutes** les couleurs vives sont sous 4,5 : 1. Le vert (2,82) et l'orange (3,20) sont **inutilisables pour du texte** : on les réserve à des aplats accompagnés d'une étiquette. Les couleurs corrigées sont #107953 pour le vert (4,74), #c13c3c pour le rouge (4,62) et #6c6a65 pour le gris (4,73) ; ce vert et ce rouge foncés sont ceux des textes de la page de la gérante.
 
 **Pour conclure.** Écrivez la règle de couleur que vous donneriez à une équipe : pour quels éléments (texte, trait, aplat) le seuil est-il de 4,5 : 1 ou de 3 : 1 ?
 
@@ -377,7 +379,7 @@ divisions par zéro : 2 sur 1320 cases
 
 **Lecture.** À période égale, l'évolution du cumul reste comprise entre +7,7 % et +11,4 % selon la date de coupure ; comparée à l'année 2024 entière, elle devient −26,3 %, une absurdité de période. Dans la grille produit × mois, 2 divisions sur 1 320 cases tombent sur un dénominateur nul : sans remplacement, ces infinis fausseraient une moyenne ou un graphique. La médiane des évolutions mensuelles définies est de +5,7 %.
 
-**Pour conclure.** Ecrivez ce que votre page affichera quand l'évolution n'est pas définie, et pourquoi ce choix est une décision de définition.
+**Pour conclure.** Écrivez ce que votre page affichera quand l'évolution n'est pas définie, et pourquoi ce choix est une décision de définition.
 
 ### Application 2.7 — Sécurité au niveau des lignes (section 2.4.3)
 
@@ -544,6 +546,8 @@ Choisissez **cinq critères** et **trois options** de votre contexte (réel ou i
 
 ### Corrigé 2.1
 
+Voici la place de chaque colonne.
+
 | Colonne | Où | Pourquoi |
 |---|---|---|
 | `quantite` | faits | un nombre mesuré par événement |
@@ -555,7 +559,7 @@ Choisissez **cinq critères** et **trois options** de votre contexte (réel ou i
 | `mois` | dimension date | dérivé de la date, recalculable |
 | `type` | dimension canal | attribut du canal |
 
-Un cas ambigu : `cout_achat` pourrait figurer dans les faits (on y gardant le coût **au moment** de la vente) ; c'est un choix correct si le coût d'achat change dans le temps et que l'on veut conserver l'historique. Ici, il est constant par produit : on le garde dans la dimension, et la marge se calcule avec `RELATED` (2.4.1).
+Un cas ambigu : `cout_achat` pourrait figurer dans les faits (en y gardant le coût **au moment** de la vente) ; c'est un choix correct si le coût d'achat change dans le temps et que l'on veut conserver l'historique. Ici, il est constant par produit : on le garde dans la dimension, et la marge se calcule avec `RELATED` (2.4.1).
 
 ### Corrigé 2.2
 
@@ -610,7 +614,7 @@ Maison          23.0     23.8  22.8
 Papeterie        4.2      4.0   4.4
 ```
 
-La première table donne le rang de chaque catégorie dans chaque canal ; on compare les colonnes Site et Réseaux pour repérer les catégories qui changent de place. `transform("sum")` est l'équivalent d'un calcul de table « part de la colonne » : il garde toutes les lignes. Résultat : **aucune** catégorie ne change de rang d'un canal à l'autre, et les parts sont presque identiques (Maison : 23,0 % en boutique, 23,8 % sur les Réseaux, 22,8 % sur le Site). Le canal n'est donc pas un bon axe pour ventiler les catégories : on le garde comme **filtre**, pas comme dimension d'un graphique de plus.
+La première table donne le rang de chaque catégorie dans chaque canal ; on compare les colonnes pour repérer les catégories qui changent de place. `transform("sum")` est l'équivalent d'un calcul de table « part de la colonne » : il garde toutes les lignes. Résultat : **aucune** catégorie ne change de rang d'un canal à l'autre, et les parts sont presque identiques (Maison : 23,0 % en boutique, 23,8 % sur les Réseaux, 22,8 % sur le Site). Le canal n'est donc pas un bon axe pour ventiler les catégories : on le garde comme **filtre**, pas comme dimension d'un graphique de plus.
 
 ### Corrigé 2.5
 
@@ -664,7 +668,7 @@ rupture         0.35  0.083516    -0.116381     0.283414         True
 a_l_heure   0.445255  0.763073     0.485427     1.040719         True
 ```
 
-Pour la **conversion**, la valeur est dans les limites : pas d'alerte, et aucune comparaison à l'an dernier n'est possible (les sessions n'existent que pour 2025). Pour la **rupture** et les **livraisons à l'heure**, la semaine est hors limites. La référence est l'**habituel** (26 semaines précédentes) pour les trois : ce sont des indicateurs de fonctionnement, pas saisonniers, et une comparaison à l'an dernier peut tromper (en décembre dernier, les livraisons étaient déjà en difficulté). Remarquez que la limite haute des livraisons dépasse 100 % et la limite basse de la rupture est négative : **seule la limite pertinente compte** pour chaque indicateur (une alerte à sens unique).
+Pour la **conversion**, la valeur est dans les limites : pas d'alerte, et aucune comparaison à l'an dernier n'est possible (les sessions n'existent que pour 2025). Pour la **rupture** et les **livraisons à l'heure**, la semaine est hors limites. La référence est l'**habituel** (26 semaines précédentes) pour les trois : ce sont des indicateurs de fonctionnement, pour lesquels on attend le même niveau toute l'année, et une comparaison à l'an dernier peut tromper (en décembre dernier, les livraisons étaient déjà en difficulté). Remarquez que la limite haute des livraisons dépasse 100 % et la limite basse de la rupture est négative : **seule la limite pertinente compte** pour chaque indicateur (une alerte à sens unique).
 
 ### Corrigé 2.8
 
@@ -728,7 +732,7 @@ contre l'année 2024 entière : -0.527 | à période égale : 0.077
 troisième trimestre : 314572 contre 276375 -> 0.138
 ```
 
-Le collègue a comparé six mois de 2025 aux **douze** mois de 2024 : l'écart de −52 % vient du **dénominateur**, pas des ventes. À période égale (fin juin contre fin juin), l'évolution est de **+7,7 %** : le collègue a trouvé −52,7 % en divisant par le total de 2024. Même principe pour le trimestre isolé : on compare le trimestre au **même trimestre** de l'an dernier. Le troisième trimestre rapporte 314 572 \$ contre 276 375 \$ (+13,8 %).
+Le collègue a comparé six mois de 2025 aux **douze** mois de 2024 : l'écart de −53 % vient du **dénominateur**, pas des ventes. À période égale (fin juin contre fin juin), l'évolution est de **+7,7 %** : le collègue a trouvé −52,7 % en divisant par le total de 2024. Même principe pour le trimestre isolé : on compare le trimestre au **même trimestre** de l'an dernier. Le troisième trimestre rapporte 314 572 \$ contre 276 375 \$ (+13,8 %).
 
 ### Corrigé 2.11
 
@@ -745,7 +749,7 @@ resp_3 voit : 0 lignes, 0 $
 régions de la table de droits absentes du modèle : ['Region 3']
 ```
 
-`resp_3` ne voit **rien**, sans aucun message d'erreur : le refus par défaut est sûr mais **silencieux**. Le contrôle compare l'ensemble des régions de la table de droits à celui du modèle. **Deux protections** : dans les **données**, une **liste de valeurs autorisées** pour `region` dans la table de droits (clé étrangère ou menu déroulant) plutôt qu'une saisie libre ; dans le **processus**, tester chaque rôle (« afficher en tant que ») avant publication et avoir un **contrôle automatique** de ce test à chaque actualisation.
+`resp_3` ne voit **rien**, sans aucun message d'erreur : le refus par défaut est sûr mais **silencieux**. Le contrôle compare l'ensemble des régions de la table de droits à celui du modèle. **Deux protections** : dans les **données**, une **liste de valeurs autorisées** pour `region` dans la table de droits (clé étrangère ou menu déroulant) plutôt qu'une saisie libre ; dans le **processus**, tester chaque rôle (« afficher en tant que ») avant publication et lancer ce contrôle **automatiquement** à chaque actualisation.
 
 ### Corrigé 2.12
 

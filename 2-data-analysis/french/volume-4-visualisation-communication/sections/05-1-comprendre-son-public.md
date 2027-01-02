@@ -27,26 +27,31 @@ Posez-vous, et posez à la personne qui vous invite, ces trois questions :
 2. **Que fera la personne de votre réponse ?** Si la gérante doit signer le plan des soldes de l'an prochain, il faut un chiffre sur la marge et une recommandation ; si c'est le responsable logistique qui prépare le personnel, il faut un nombre de commandes par jour.
 3. **Combien de temps, et quel niveau de détail ?** Dix minutes avec questions ne laissent pas la place à une démonstration de régression.
 
-Un échange de dix minutes avec la gérante, avant de préparer, change tout :
+Un court échange avec la gérante, avant de préparer, change tout :
 
 > **L'analyste.** Pour jeudi, qu'attendez-vous exactement de moi ?
-> **La gérante.** Que je sache si je reconduis les soldes d'hiver comme cette année.
+>
+> **La gérante.** Que je sache si je reconduis les soldes comme cette année.
+>
 > **L'analyste.** Et si la réponse est « pas tels quels », vous voulez une alternative ou seulement le diagnostic ?
+>
 > **La gérante.** Une alternative. Mais si je dois baisser les remises, je dois savoir de combien.
+>
 > **L'analyste.** D'accord. Et le représentant de la banque, qu'attend-il ?
+>
 > **La gérante.** Que je ne perde pas d'argent sur une opération que je lui ai présentée comme un succès.
 
 En trois minutes, vous avez appris que la **décision** est « reconduire ou non, et à quelle profondeur de remise », que la salle comprend un **sceptique** avec un enjeu, et que le sujet sensible est la **marge** : la présentation se construira autour de cela, pas autour de la régression.
 
 ### 5.1.3 Un résultat, trois publics
 
-Voici le résultat de l'analyse des soldes, tel que le donnent les volumes précédents : à jours comparables, les soldes ajoutent environ **19 %** de commandes (intervalle plausible : de 14 à 25 %), mais la marge par commande tombe de **32,1 \$** à **23,6 \$** à cause des remises ; au total, la marge des jours de soldes est inférieure d'environ **17 900 \$** à ce qu'elle aurait été sans soldes ; il aurait fallu environ **36 %** de commandes supplémentaires pour ne rien perdre, et dans 99 % des simulations, les soldes font perdre de la marge.
+Voici le résultat de l'analyse des soldes, tel que le donnent les volumes précédents : à jours comparables, les soldes ajoutent environ **19 %** de commandes (intervalle plausible : de 14 à 25 %), mais la marge par commande tombe de **32,1 \$** à **23,6 \$** à cause des remises ; au total, sur trois ans, la marge des jours de soldes est inférieure d'environ **17 900 \$** à ce qu'elle aurait été sans soldes ; il aurait fallu environ **36 %** de commandes supplémentaires pour ne rien perdre, et dans 99 % des simulations, les soldes font perdre de la marge.
 
 C'est un seul résultat. On le dit pourtant **trois fois différemment**.
 
 ![Le même résultat dit à la gérante (la marge perdue), au responsable logistique (la hausse du nombre de commandes) et au financeur (la proportion de simulations négatives et le seuil de rentabilité). Schéma dessiné avec matplotlib.](figures/ch05-trois-publics.png)
 
-- **À la gérante** : « Les soldes font vendre plus, mais pas gagner plus : nous perdons environ 18 000 \$ de marge par édition. À revoir. » C'est une **décision** et un **montant**.
+- **À la gérante** : « Les soldes font vendre plus, mais pas gagner plus : en trois ans, ils nous ont coûté environ 18 000 \$ de marge. À revoir. » C'est une **décision** et un **montant**.
 - **Au responsable logistique** : « Les jours de soldes, les commandes montent d'environ 19 % : prévoyez le personnel et les colis. » C'est une **conséquence opérationnelle** ; la marge ne l'intéresse pas pour ce qu'il doit faire.
 - **Au financeur** : « L'effet des soldes sur la marge est négatif dans 99 % des simulations ; il faudrait 36 % de commandes en plus pour ne pas perdre d'argent. » C'est une **mesure de risque** et un **seuil**.
 
@@ -70,7 +75,7 @@ Le jargon d'un analyste est un raccourci entre pairs ; devant un public non tech
 
 | Jargon | Phrase claire |
 |---|---|
-| « La p-valeur est de 0,02. » | « Si les soldes n'avaient aucun effet, on verrait un écart aussi grand dans environ 2 cas sur 100 : l'écart est très probablement réel. » |
+| « La p-valeur est de 0,02. » | « Si les soldes n'avaient aucun effet, on verrait un écart aussi grand dans environ 2 cas sur 100 : le hasard seul l'explique mal. » |
 | « Intervalle de confiance à 95 % de 14 à 25 %. » | « Nous sommes presque certains que l'effet est entre 14 et 25 % ; notre meilleure estimation est 19 %. » |
 | « Corrélation de 0,53. » | « Quand la publicité monte, les commandes montent aussi, mais surtout parce que les deux montent en fin d'année : cela ne prouve pas que la publicité les fait monter. » |
 | « Toutes choses égales par ailleurs. » | « En comparant des jours de la même saison, du même jour de la semaine. » |
@@ -82,7 +87,7 @@ Le jargon d'un analyste est un raccourci entre pairs ; devant un public non tech
 | « Cohorte. » | « Les clients qui nous ont rejoints le même mois. » |
 | « Taux de conversion de 4,8 %. » | « Environ 5 visites sur 100 se terminent par une commande. » |
 | « Saisonnalité. » | « Les mêmes hauts et bas qui reviennent chaque année (le creux de janvier, le pic de décembre). » |
-| « Intervalle de prévision. » | « Une fourchette dans laquelle nous attendons les ventes, 4 fois sur 5. » |
+| « Intervalle de prévision à 80 %. » | « Une fourchette dans laquelle nous attendons les ventes, 4 fois sur 5. » |
 
 > 💡 **Intuition.** Une bonne traduction ne remplace pas la rigueur, elle la **déplace** : au lieu d'annoncer la méthode, on garantit la phrase. Gardez la définition exacte à portée de main (une diapositive en annexe) pour l'expert qui la demandera.
 
@@ -123,7 +128,7 @@ Un résultat que l'on ne **voit** pas ne se retient pas. Trois contraintes prati
 
 On voit que l'orange, le rouge et l'aqua se rapprochent dans les deux premières formes : si votre graphique distingue des séries uniquement par ces couleurs, une partie de la salle ne les distingue pas. **Remède** : doubler la couleur par une **étiquette directe** (le nom de la série écrit au bout de la courbe), une **forme** ou un **motif**.
 
-**Le contraste.** Un texte clair sur fond clair se lit mal, surtout à la projection. Le **rapport de contraste** entre deux couleurs (de 1 à 21) se calcule ; les recommandations d'accessibilité usuelles demandent au moins 4,5 pour le texte courant et 3 pour les grands textes et les éléments graphiques (à vérifier dans la version en vigueur du référentiel que vous suivez). Pour la palette du livre sur fond blanc :
+**Le contraste.** Un texte clair sur fond clair se lit mal, surtout à la projection. Le **rapport de contraste** entre deux couleurs (de 1 à 21) se calcule ; les recommandations d'accessibilité usuelles (WCAG 2.2, niveau AA) demandent au moins 4,5 pour le texte courant, et 3 pour les grands textes (18 points, ou 14 points en gras) et les éléments graphiques. Pour la palette du livre sur fond blanc :
 
 ```python hide-code
 print(O.tableau_contrastes().to_string(index=False))
@@ -140,9 +145,9 @@ gris du texte        7.9
     gris muet        3.6
 ```
 
-Le bleu (4,4) est juste sous le seuil du texte courant : on le réserve aux titres, aux traits et aux grandes étiquettes ; l'orange et l'aqua (3,2 et 2,8) ne servent **jamais** à écrire en petit sur fond blanc ; le **texte courant** s'écrit en gris foncé (7,9) ou en noir.
+Le bleu (4,4) est juste sous le seuil du texte courant : on le réserve aux titres, aux traits et aux grandes étiquettes ; l'orange et l'aqua (3,2 et 2,8) ne servent **jamais** à écrire en petit sur fond blanc, et l'aqua passe même sous 3 : une courbe aqua a besoin d'une étiquette à côté d'elle ; le **texte courant** s'écrit en gris foncé (7,9) ou en noir.
 
-**La projection.** Une salle, un écran partagé et des yeux fatigués : **18 points au minimum** pour le texte, **24 ou plus** pour les titres ; pas plus d'**une idée par diapositive** ; une figure par diapositive, avec un **titre qui est une phrase** (« Les soldes font perdre 18 000 \$ de marge », et non « Marge, soldes, 2025 »). Imprimez en noir et blanc pour vérifier que la lecture tient sans la couleur.
+**La projection.** Une salle, un écran partagé et des yeux fatigués : **18 points au minimum** pour le texte, **24 ou plus** pour les titres ; pas plus d'**une idée par diapositive** ; une figure par diapositive, avec un **titre qui est une phrase** (« Les soldes ont coûté 18 000 \$ de marge en trois ans », et non « Marge, soldes, 2023-2025 »). Imprimez en noir et blanc pour vérifier que la lecture tient sans la couleur.
 
 ### 5.1.7 Présenter à distance
 

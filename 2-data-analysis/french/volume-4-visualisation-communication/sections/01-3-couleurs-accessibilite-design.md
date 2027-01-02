@@ -18,15 +18,16 @@ bb = bud.pivot_table(index="categorie", columns="mois", values=["ca_budget", "ca
 ec = (bb["ca_reel"] / bb["ca_budget"] - 1) * 100
 assert round(bud["ca_reel"].sum() / bud["ca_budget"].sum() * 100 - 100, 1) == 3.6
 assert (round(ec.values.min(), 1), round(ec.values.max(), 1), int((ec.values < 0).sum()), ec.size) == (-18.9, 32.4, 22, 72)
+assert round(ec.loc["Jardin", 10], 1) == 32.4 and int((ec.values > 25).sum()) == 3
 ```
 <!--sortie-->
 ```text
 figure : ch01-palettes.png
 ```
 
-- **Qualitative** (panneau de gauche) : des teintes **bien distinctes**, sans ordre entre elles, pour des **catégories**. Six teintes au plus : au-delà, l'œil ne les distingue plus et la lectrice doit consulter la légende (on regroupe alors, ou on passe en petits multiples, section 1.2.5).
+- **Qualitative** (panneau de gauche) : des teintes **bien distinctes**, sans ordre entre elles, pour des **catégories**. Six teintes au plus : au-delà, l'œil ne les distingue plus et la lectrice doit consulter la légende (on regroupe alors, ou on passe en petits multiples, section 1.2.5). Ici, l'axe nomme déjà les barres : les couleurs ne servent qu'à montrer la palette, et dans un rapport une seule teinte suffirait (1.2.1).
 - **Séquentielle** (au milieu) : **une teinte**, du clair au foncé, pour une **quantité ordonnée** (du faible au fort). Les valeurs vont ici de 2,9 k\$ (papeterie en juillet) à 60,9 k\$ (décoration en décembre). Le foncé signifie « beaucoup », sans exception.
-- **Divergente** (à droite) : deux teintes de part et d'autre d'un **centre neutre**, pour un **écart à une référence**. La référence est ici le budget : sur les soixante-douze cases (six catégories, douze mois), vingt-deux sont **en dessous** du budget (en rouge), les autres au-dessus (en bleu). L'écart extrême (+32,4 %, jardin en octobre) dépasse la limite de ±25 % de l'échelle : au-delà, toutes les cases ont la même teinte, ce qu'une note devrait signaler.
+- **Divergente** (à droite) : deux teintes de part et d'autre d'un **centre neutre**, pour un **écart à une référence**. La référence est ici le budget : sur les soixante-douze cases (six catégories, douze mois), vingt-deux sont **en dessous** du budget (en rouge), les autres au-dessus (en bleu). Trois cases, dont la plus extrême (+32,4 %, jardin en octobre), dépassent la limite de ±25 % de l'échelle : au-delà, toutes les cases ont la même teinte, ce que signale la pointe au bout de la barre de couleurs.
 
 Trois erreurs classiques à éviter :
 
@@ -51,7 +52,7 @@ Quelques conventions simples :
 
 ### 1.3.3 Le daltonisme : simuler au lieu de supposer
 
-On désigne par « daltonisme » une famille de particularités de la vision des couleurs. La forme la plus fréquente est la difficulté à distinguer le **rouge** et le **vert** (elle touche environ un homme sur douze, et beaucoup moins de femmes). Les deux grands types sont la **protanopie** (absence de la sensibilité au rouge) et la **deutéranopie** (absence de la sensibilité au vert) ; plus rare, la **tritanopie** concerne le bleu et le jaune.
+On désigne par « daltonisme » une famille de particularités de la vision des couleurs. La forme la plus fréquente est la difficulté à distinguer le **rouge** et le **vert** (elle touche environ un homme sur douze, et beaucoup moins de femmes). Ses deux grands types, dans leur forme complète, sont la **protanopie** (absence de la sensibilité au rouge) et la **deutéranopie** (absence de la sensibilité au vert) ; bien plus rare, la **tritanopie** concerne le bleu et le jaune.
 
 On n'a pas besoin de deviner ce que voient ces personnes : on peut le **calculer**. Chaque type de vision correspond à une **matrice 3 × 3** qui transforme les couleurs d'origine en couleurs perçues. Les matrices utilisées ici ont été publiées en 2009 par Machado et ses collègues ; on convertit d'abord la couleur sRGB en intensités lumineuses linéaires, on multiplie par la matrice, puis on revient à l'sRGB.
 
@@ -77,7 +78,7 @@ distance rouge-vert, vision typique : 209
 distance rouge-vert, deutéranopie   : 30
 ```
 
-La « distance » est ici la longueur du segment entre deux couleurs dans l'espace rouge-vert-bleu (de 0 à 441) : elle n'est qu'un repère grossier, mais l'ordre de grandeur parle. Le rouge et le vert classiques, qui sont à **209** l'un de l'autre pour une vision typique, tombent à **30** en deutéranopie : ils deviennent deux bruns presque indiscernables.
+La « distance » est ici la longueur du segment entre deux couleurs dans l'espace rouge-vert-bleu (de 0 à 442) : elle n'est qu'un repère grossier, mais l'ordre de grandeur parle. Le rouge et le vert classiques, qui sont à **209** l'un de l'autre pour une vision typique, tombent à **30** en deutéranopie : ils deviennent deux bruns presque indiscernables.
 
 ![Les mêmes barres vues par différentes personnes. Ligne du haut : la palette « rouge-vert » classique ; ligne du bas : la palette du livre. Colonnes : vision typique, protanopie, deutéranopie, tritanopie, niveaux de gris (impression en noir et blanc). Simulation calculée avec matplotlib.](figures/ch01-daltonisme.png)
 
@@ -100,7 +101,7 @@ assert dor("Deutéranopie") == 31 and round(float(np.linalg.norm((np.array(to_rg
 figure : ch01-daltonisme.png
 ```
 
-La ligne du haut montre le résultat : en protanopie et en deutéranopie, les cinq barres « rouge-vert » se réduisent à des nuances d'olive et de brun. En niveaux de gris, ce qui arrive aussi à une page imprimée en noir et blanc, le rouge et le vert ont presque la même **luminosité** (rapport de 1,48 seulement) : on ne les distingue plus non plus. La palette du livre, en bas, fait mieux sur les teintes : le bleu reste bleu et l'orange devient un ocre bien distinct en protanopie et en deutéranopie. Elle n'est pas pour autant parfaite : l'orange et le rouge, déjà proches pour une vision typique (distance 38), le deviennent encore davantage en deutéranopie (31), et en niveaux de gris le bleu et le rouge (rapport de luminosité de 1,12), comme l'orange et l'aqua (1,14), sont presque identiques. **C'est pourquoi la palette ne suffit jamais** : les barres portent leur nom, et les séries leur étiquette.
+La ligne du haut montre le résultat : en protanopie et en deutéranopie, les quatre premières barres de la palette « rouge-vert » se réduisent à des nuances d'olive et de brun. En niveaux de gris, ce qui arrive aussi à une page imprimée en noir et blanc, le rouge et le vert ont presque la même **luminosité** (rapport de 1,48 seulement) : on ne les distingue presque plus non plus. La palette du livre, en bas, fait mieux sur les teintes : le bleu reste bleu et l'orange devient un ocre bien distinct en protanopie et en deutéranopie. Elle n'est pas pour autant parfaite : l'orange et le rouge, déjà proches pour une vision typique (distance 38), le deviennent encore davantage en deutéranopie (31), et en niveaux de gris le bleu et le rouge (rapport de luminosité de 1,12), comme l'orange et l'aqua (1,14), sont presque identiques. **C'est pourquoi la palette ne suffit jamais** : les barres portent leur nom, et les séries leur étiquette.
 
 Les règles qui en découlent sont simples :
 
@@ -135,9 +136,9 @@ noir sur blanc : 21.0
 bleu du livre sur blanc : 4.4
 ```
 
-Le noir sur blanc atteint le maximum (21 : 1), comme prévu. Le bleu du livre sur blanc donne 4,4 : 1, **juste sous** le seuil de 4,5 pour un texte courant. On peut s'en servir pour des titres, des traits et des barres, pas pour un paragraphe en petits caractères.
+Le noir sur blanc atteint le maximum (21 : 1), comme prévu. Le bleu du livre sur blanc donne 4,4 : 1, **juste sous** le seuil de 4,5 pour un texte courant. On peut s'en servir pour de grands titres, des traits et des barres, pas pour un paragraphe en petits caractères.
 
-![Rapport de contraste de huit combinaisons de couleurs, calculé avec la formule des recommandations d'accessibilité, sur le fond clair du livre : seuls les textes sombres atteignent 4,5 : 1 ; l'aqua (2,7 : 1) et un gris trop clair (1,7 : 1) sont insuffisants. Figure construite avec matplotlib.](figures/ch01-contraste.png)
+![Rapport de contraste de huit combinaisons de couleurs, calculé avec la formule des recommandations d'accessibilité : seuls les textes sombres atteignent 4,5 : 1 ; l'aqua (2,7 : 1) et un gris trop clair (1,7 : 1) sont insuffisants. Figure construite avec matplotlib.](figures/ch01-contraste.png)
 
 ```python hide
 O.fig_contraste()
@@ -146,15 +147,16 @@ assert abs(rapport_contraste(to_rgb("#2a78d6"), (1, 1, 1)) - O.contraste("#2a78d
 r = lambda a, b: round(O.contraste(a, b), 1)
 assert [r(O.ENCRE, O.SURFACE), r(O.ENCRE2, O.SURFACE), r(O.MUET, O.SURFACE), r(O.BLEU, O.SURFACE), r(O.ORANGE, O.SURFACE), r(O.AQUA, O.SURFACE)] == [19.2, 7.7, 3.5, 4.3, 3.1, 2.7]
 assert r("#ffffff", O.BLEU) == 4.4 and r("#c8c8c8", "#ffffff") == 1.7
+assert r(O.AQUA_F, O.SURFACE) == 5.2 and r(O.ROUGE_F, O.SURFACE) == 4.9
 ```
 <!--sortie-->
 ```text
 figure : ch01-contraste.png
 ```
 
-La figure applique la formule aux couleurs du livre, sur son fond clair. Le texte principal (19,2 : 1) et le texte secondaire (7,7 : 1) passent largement. Le gris des graduations (3,5 : 1) ne convient qu'à de grands éléments : c'est un choix délibéré, car on veut qu'une graduation se **voie à peine**. Le bleu (4,3 : 1) et l'orange (3,1 : 1) conviennent aux traits et aux grands titres, pas à un texte courant. L'aqua (2,7 : 1) est **insuffisant** pour écrire : on le réserve aux surfaces (une barre, une aire), toujours **doublées d'une étiquette**. Enfin, un gris très clair sur blanc (1,7 : 1) est un classique du « texte discret » que personne ne lit.
+La figure applique la formule aux couleurs du livre, sur son fond clair. Le texte principal (19,2 : 1) et le texte secondaire (7,7 : 1) passent largement. Le gris des graduations (3,5 : 1) ne convient qu'à de grands éléments : c'est un choix délibéré, car on veut qu'une graduation se **voie à peine**. Le bleu (4,3 : 1) et l'orange (3,1 : 1) conviennent aux traits et aux grands titres, pas à un texte courant. L'aqua (2,7 : 1) est **insuffisant** pour écrire, et passe même sous les 3 : 1 demandés aux éléments graphiques : on le réserve aux surfaces (une barre, une aire), toujours **doublées d'une étiquette**. C'est pourquoi les titres et les étiquettes en couleur des graphiques de ce chapitre emploient des versions assombries de la palette (5,2 : 1 pour l'aqua foncé, 4,9 : 1 pour le rouge foncé), obtenues comme dans l'application 1.7. Enfin, un gris très clair sur blanc (1,7 : 1) est un classique du « texte discret » que personne ne lit.
 
-> 🧭 **En pratique.** Les chiffres importants s'écrivent en **encre** (noir ou gris très foncé), jamais en couleur claire. La couleur sert à désigner un élément, pas à écrire sur lui. Et pour un texte écrit **sur** une couleur (un chiffre dans une barre), on calcule le contraste dans les deux sens : blanc sur le bleu du livre donne 4,4 : 1, juste acceptable pour un grand texte.
+> 🧭 **En pratique.** Les chiffres importants s'écrivent en **encre** (noir ou gris très foncé), jamais en couleur claire. La couleur sert à désigner un élément, pas à écrire. Et pour un texte écrit **sur** une couleur (un chiffre dans une barre), on calcule aussi le contraste de cette paire : blanc sur le bleu du livre donne 4,4 : 1, acceptable seulement pour un grand texte.
 
 ### 1.3.5 Une page de design pour tous les tableaux de bord
 
@@ -176,8 +178,8 @@ La page de la figure tient en cinq rubriques :
 1. **Palette** : cinq couleurs plus un gris, chacune avec son **rôle** (principal, à regarder, favorable, secondaire, défavorable, contexte).
 2. **Typographie** : trois ou quatre tailles, avec leur usage (titre de page, titre de graphique qui énonce la conclusion, texte, source).
 3. **Grille et espacements** : une marge, une gouttière, un nombre de colonnes, un plafond de visuels par page (six, ici).
-4. **Composants** : la forme d'une carte d'indicateur (ci-dessus : « Chiffre d'affaires, 2025 : 1 325 k\$, +11,4 % sur 2024 ») et celle d'une carte de graphique.
-5. **Conventions** : « un titre = une conclusion », « toujours la période, l'unité, la source », « jamais la couleur seule », des **noms** sans ambiguïté (« CA hors taxe », jamais « CA » seul), le format des nombres.
+4. **Composants** : la forme d'une carte d'indicateur (ci-dessus : « CA toutes taxes, 2025 : 1 325 k\$, +11,4 % sur 2024 ») et celle d'une carte de graphique.
+5. **Conventions** : « un titre = une conclusion », « toujours la période, l'unité, la source », « jamais la couleur seule », des **noms** sans ambiguïté (« CA hors taxe » ou « CA toutes taxes », jamais « CA » seul), le format des nombres.
 
 Trois bénéfices, du plus évident au plus sous-estimé : la **cohérence** (la lectrice reconnaît tout de suite ce qu'elle voit), la **vitesse** (on ne rediscute pas des couleurs à chaque nouveau tableau de bord), et la **qualité** (les décisions d'accessibilité sont prises **une fois**, par quelqu'un qui a le temps de les tester, plutôt que dix fois, par quelqu'un qui est pressé).
 

@@ -30,7 +30,7 @@ print("\n".join(lignes))
 <!--sortie-->
 ```text
 # Rapport hebdomadaire : semaine du 10/11/2025 au 16/11/2025
-**En une phrase.** Chiffre d'affaires de 31 312 $, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
+**En une phrase.** Chiffre d'affaires de 31 312 $, sans variation inhabituelle par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire de ±21 %).
 | Indicateur | Cette semaine | Semaine précédente | Même semaine N−1 |
 |---|---:|---:|---:|
 | Chiffre d'affaires ($) | 31 312 | 30 240 | 27 320 |
@@ -38,14 +38,14 @@ print("\n".join(lignes))
 | Panier moyen ($) | 94,3 | 96,9 | 95,5 |
 | Marge brute HT ($) | 10 216 | 9 815 | 8 583 |
 | Livraisons à l'heure (%) | 77,7 | 77,6 | 80,9 |
-**Lecture.** D'une semaine à l'autre, le chiffre d'affaires est stable par rapport à la semaine précédente (+3,5 %, dans la variation ordinaire).
-*Variation ordinaire (écart-type sur 26 semaines) : 13,3 % d'une semaine à l'autre, 13,7 % d'une année à l'autre.*
+**Lecture.** D'une semaine à l'autre, le chiffre d'affaires est sans variation inhabituelle par rapport à la semaine précédente (+3,5 %, dans la variation ordinaire de ±20 %).
+*Variation ordinaire = 1,5 fois l'écart-type des 26 dernières variations : ±20 % d'une semaine à l'autre, ±21 % d'une année à l'autre.*
 ```
 
 ```python hide
 if os.environ.get("REGENERER_CAPTURES") == "1":
     from outils_capture import capturer
-    capturer(O.rapport_html(md), "figures/ch04-rapport-hebdo.png", largeur=820, hauteur=470, html=True)
+    capturer(O.rapport_html(md), "figures/ch04-rapport-hebdo.png", largeur=820, hauteur=500, html=True)
 ```
 
 On peut en faire un document lisible par tout le monde : ici, le Markdown est converti en page HTML (avec l'outil libre pandoc) et ouvert dans un navigateur.
@@ -62,7 +62,7 @@ pandoc rapport.md --from gfm --to html --standalone --output rapport.html
 
 La partie délicate d'un rapport automatique est la **phrase** : « le chiffre d'affaires est en hausse de 3,5 % ». Un programme naïf l'écrit chaque semaine, pour n'importe quelle variation, et le lecteur apprend à ne plus lire : ce qu'on lui dit change toutes les semaines sans jamais rien signifier.
 
-Rappelons le principe (volume III, chapitre 6) : une variation n'est un signal que si elle **dépasse la variation ordinaire**. Notre générateur applique une règle simple : on ne commente une variation que si elle dépasse **une fois et demie** l'écart-type des variations passées (26 dernières semaines) ; sinon, la phrase dit « stable… dans la variation ordinaire ». Comparons les deux générateurs sur les 51 semaines complètes de 2025.
+Rappelons le principe (volume III, chapitre 6) : une variation n'est un signal que si elle **dépasse la variation ordinaire**. Notre générateur applique une règle simple : on ne commente une variation que si elle dépasse **une fois et demie** l'écart-type des variations passées (26 dernières semaines) ; sinon, la phrase dit « sans variation inhabituelle », et donne le chiffre entre parenthèses. Elle ne dit pas « stable » : +14,6 % n'est pas rien, c'est seulement trop peu pour se distinguer des hauts et des bas habituels. Comparons les deux générateurs sur les 51 semaines complètes de 2025.
 
 ```python
 res = []
@@ -88,18 +88,23 @@ for lundi in ("2025-11-10", "2025-12-01"):
 ```
 <!--sortie-->
 ```text
-2025-11-10 : Chiffre d'affaires de 31 312 $, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
+2025-11-10 : Chiffre d'affaires de 31 312 $, sans variation inhabituelle par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire de ±21 %).
 2025-12-01 : Chiffre d'affaires de 46 088 $, en hausse de 29,3 % par rapport à la même semaine de l'an dernier (au-delà de la variation ordinaire de ±20 %).
 ```
 
 Deux remarques sur ces résultats, qui montrent la limite d'un générateur de texte.
 
 1. **Les dix semaines signalées sont toutes en hausse**, or la variation annuelle médiane des 51 semaines est de +12 % : la boutique croît d'une année à l'autre, donc la référence « même semaine de l'an dernier » se trouve en moyenne en dessous. Une version plus fine retirerait cette croissance d'ensemble (exercice 4.11). Il reste que le rapport dit désormais **peu de choses, et plutôt les bonnes**.
-2. **Le texte dit ce qui s'est passé, jamais pourquoi.** La semaine du 1er décembre est signalée (+29 %), mais le programme ne sait pas qu'elle suit la promotion de fin novembre. L'explication reste au lecteur ou à l'analyste, qui peut ajouter un commentaire de deux lignes. Un bon dispositif combine donc **des chiffres automatiques et un mot humain quand c'est signalé**.
+2. **Le texte dit ce qui s'est passé, jamais pourquoi.** La semaine du 1er décembre est signalée (+29 %), mais le programme ne sait pas l'expliquer. Un lecteur pensera à la promotion de fin novembre ; or l'an dernier aussi, elle s'était terminée le 30 novembre, juste avant la semaine de référence : ce n'est donc pas elle. L'explication reste au lecteur ou à l'analyste, qui peut ajouter un commentaire de deux lignes. Un bon dispositif combine donc **des chiffres automatiques et un mot humain quand c'est signalé**.
 
 > 💡 **Intuition.** Un rapport automatique qui commente tout est un rapport qu'on cesse de lire. Un rapport qui **se tait** quand il n'y a rien à dire rend chaque phrase précieuse.
 
 Le texte ne couvre ici que le chiffre d'affaires, mais le tableau montre un autre fait : la semaine du 1er décembre, les livraisons à l'heure tombent à 46 %, contre 78 % la semaine précédente. Un lecteur attentif s'inquiète. La colonne « même semaine N−1 » le calme : l'an dernier, c'était 40 %. Le tableau **contextualise** ce que le texte ne dit pas, d'où l'importance de garder la comparaison à l'année précédente à côté de chaque indicateur.
+
+```python hide
+k1 = O.semaine_kpis(d, "2025-12-01")
+assert [round(k1[w]["a_l_heure"] * 100) for w in ("cur", "prec", "an")] == [46, 78, 40]
+```
 
 ### 4.4.4 Les contrôles avant envoi
 
@@ -124,7 +129,7 @@ Mettons ces contrôles à l'épreuve en abîmant les données : un jour manquant
 def envoyer(d, lundi):
     echecs = [nom for nom, ok in O.controles_avant_envoi(d, lundi).items() if not ok]
     if echecs:
-        raise RuntimeError("rapport NON envoyé : " + " ; ".join(echecs))
+        raise RuntimeError("rapport NON envoyé, contrôles en échec : " + " ; ".join(echecs))
     return "rapport envoyé"
 
 j = d["j"]
@@ -138,8 +143,8 @@ for nom, dd in cas.items():
 <!--sortie-->
 ```text
 données intactes → rapport envoyé
-un jour manquant → rapport NON envoyé : sept jours présents ; CA du fichier journalier = CA des lignes (à 1 $) ; commandes du fichier journalier = commandes distinctes
-fichier arrêté le 14 novembre → rapport NON envoyé : sept jours présents ; dernière date des données couvre la semaine ; CA du fichier journalier = CA des lignes (à 1 $) ; commandes du fichier journalier = commandes distinctes
+un jour manquant → rapport NON envoyé, contrôles en échec : sept jours présents ; CA du fichier journalier = CA des lignes (à 1 $) ; commandes du fichier journalier = commandes distinctes
+fichier arrêté le 14 novembre → rapport NON envoyé, contrôles en échec : sept jours présents ; dernière date des données couvre la semaine ; CA du fichier journalier = CA des lignes (à 1 $) ; commandes du fichier journalier = commandes distinctes
 ```
 
 Avec les données abîmées, le programme refuse d'envoyer et dit pourquoi. Un seul jour manquant fait échouer trois contrôles à la fois : c'est l'**accumulation** de contrôles indépendants (complétude, fraîcheur, concordance des totaux) qui rend l'erreur difficile à manquer.
@@ -163,7 +168,7 @@ for lundi in ("2025-11-10", "2025-12-01"):
 ```
 <!--sortie-->
 ```text
-2025-11-10 : Chiffre d'affaires de 31 312 $, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
+2025-11-10 : Chiffre d'affaires de 31 312 $, sans variation inhabituelle par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire de ±21 %).
 2025-12-01 : Chiffre d'affaires de 46 088 $, en hausse de 29,3 % par rapport à la même semaine de l'an dernier (au-delà de la variation ordinaire de ±20 %).
 ```
 
@@ -183,7 +188,7 @@ Le script lui-même doit se comporter proprement : s'arrêter à la première er
 ```bash noexec
 #!/usr/bin/env bash
 set -euo pipefail                         # s'arrêter à la première erreur
-lundi=$(date -d "last monday" +%F)        # la semaine qui vient de finir
+lundi=$(date -d "last sunday - 6 days" +%F)   # le lundi de la dernière semaine finie, quel que soit le jour où l'on relance
 python produire_rapport.py --lundi "$lundi" --sortie "rapports/$lundi.html"
 python envoyer.py "rapports/$lundi.html"  # n'est appelé que si les contrôles ont réussi
 echo "$(date -Is) rapport $lundi envoyé"
@@ -208,7 +213,7 @@ Reste l'inverse du problème : un programme qui **plante en silence** est pire q
 
 Un rapport automatique donne **les chiffres de la semaine** ; il ne donne ni la décision ni l'analyse du problème nouveau. Trois habitudes l'empêchent de devenir une routine aveugle.
 
-1. **Un champ de commentaire humain**, facultatif, que l'on remplit quand une variation est signalée : « semaine du 1er décembre : suite à la promotion de fin novembre ».
+1. **Un champ de commentaire humain**, facultatif, que l'on remplit quand une variation est signalée : « semaine du 1er décembre : la promotion de fin novembre n'explique rien (mêmes dates l'an dernier) ; cause en cours d'examen ».
 2. **Une revue trimestrielle** : les indicateurs sont-ils toujours les bons, les seuils toujours justes, la mise en page toujours claire ?
 3. **Un moyen de dire « stop »** : tout lecteur doit pouvoir demander qu'un rapport cesse, change ou se complète.
 

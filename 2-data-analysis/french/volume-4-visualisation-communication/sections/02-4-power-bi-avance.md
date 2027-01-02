@@ -16,7 +16,7 @@ Quelques mesures de la boutique, écrites en DAX :
 -- DAX : indicatif, non exécuté
 CA              = SUM ( fait_ventes[montant] )
 Marge HT        = SUMX ( fait_ventes,
-                    fait_ventes[montant] / 1,2
+                    fait_ventes[montant] / 1.2
                     - fait_ventes[quantite] * RELATED ( dim_produit[cout_achat] ) )
 CA an dernier   = CALCULATE ( [CA], SAMEPERIODLASTYEAR ( dim_date[date] ) )
 Évolution       = DIVIDE ( [CA] - [CA an dernier], [CA an dernier] )
@@ -80,7 +80,7 @@ assert (round(c25), round(c24), round((c25 / c24 - 1) * 100, 1), round((c25 / cu
 assert (round(ca_site / v25["montant"].sum() * 100, 1), round(part_jardin * 100, 1)) == (46.6, 47.0)
 ```
 
-> ⚠️ **Piège.** Les fonctions de comparaison dans le temps supposent une **table de dates marquée comme telle** et couvrant des **années entières** ; un trou (une année incomplète à la fin) ou une date en double suffit à produire un résultat faux sans message d'erreur. Contrôlez la dimension (effectif, unicité) comme en 2.1.2, et comparez toujours un résultat à son équivalent pandas.
+> ⚠️ **Piège.** Les fonctions classiques de comparaison dans le temps supposent une **table de dates marquée comme telle**, sans doublon ni trou, et couvrant des **années entières** ; sinon, l'outil la refuse, ou, pire, affiche un résultat faux sans message d'erreur. Contrôlez la dimension (effectif, unicité) comme en 2.1.2, et comparez toujours un résultat à son équivalent pandas.
 
 ### 2.4.2 Power Query : la préparation, étape par étape
 
@@ -89,16 +89,19 @@ La préparation des données, dans Power BI, se fait dans un éditeur dédié, *
 ```text
 -- M : indicatif, non exécuté
 let
-    Source = Csv.Document ( File.Contents ( "lignes_commande.csv" ), [Delimiter = ","] ),
+    Source = Csv.Document ( File.Contents ( "C:\donnees\lignes_commande.csv" ),
+                            [Delimiter = ",", Encoding = 65001] ),
     Entetes = Table.PromoteHeaders ( Source ),
-    Types = Table.TransformColumnTypes ( Entetes, {{"montant", type number}} ),
-    Fusion = Table.NestedJoin ( Types, {"id_produit"}, produits, {"id_produit"}, "produit", JoinKind.LeftOuter ),
+    Types = Table.TransformColumnTypes ( Entetes,
+                {{"id_produit", Int64.Type}, {"montant", type number}}, "en-US" ),
+    Fusion = Table.NestedJoin ( Types, {"id_produit"}, produits, {"id_produit"},
+                                "produit", JoinKind.LeftOuter ),
     Resultat = Table.ExpandTableColumn ( Fusion, "produit", {"categorie"} )
 in
     Resultat
 ```
 
-Le chemin équivalent en pandas, avec le **compte de lignes à chaque étape** (la règle d'or du volume II) :
+Trois détails comptent : `File.Contents` veut un **chemin complet** ; les deux clés de la fusion doivent avoir le **même type** (un texte ne trouve jamais un nombre) ; et `"en-US"` dit que le fichier écrit ses nombres avec un point décimal. Le même chemin en pandas, avec deux étapes de plus (le filtre sur 2025 et le regroupement) et le **compte de lignes à chaque étape** (la règle d'or du volume II) :
 
 ```python
 t = d["lig"].merge(d["cmd"][["id_commande", "date_commande"]], on="id_commande")
@@ -146,7 +149,7 @@ resp_12        641 872 $
 stagiaire            0 $
 ```
 
-Le responsable de la Région 1 voit 511 532 \$ (sur 1 324 764 \$ pour toute la boutique), celui de la Région 3 voit 537 175 \$, la personne qui a droit aux Régions 1 et 2 voit 641 872 \$, et un stagiaire absent de la table des droits voit **zéro**. Les quatre régions fictives, additionnées, redonnent exactement le total de la direction : **aucune ligne n'est perdue ni comptée deux fois**. C'est le **contrôle de la sécurité** : la somme des vues autorisées doit être égale à la vue complète, et le nombre de lignes que **personne** ne voit doit être nul.
+Le responsable de la Région 1 voit 511 532 \$ (sur 1 324 764 \$ pour toute la boutique), celui de la Région 3 voit 537 175 \$, la personne qui a droit aux Régions 1 et 2 voit 641 872 \$, et un stagiaire absent de la table des droits voit **zéro**. Les quatre régions fictives, additionnées, redonnent exactement le total de la direction : **aucune ligne n'est perdue ni comptée deux fois**. C'est le **contrôle de la sécurité** : la somme des vues des régions doit être égale à la vue complète, et le nombre de lignes que **personne** ne voit doit être nul.
 
 ![La même mesure (chiffre d'affaires 2025 par région fictive) vue par la direction et par le responsable de la Région 1 : le filtre de ligne retire les autres régions avant le calcul.](figures/ch02-securite-lignes.png)
 
@@ -165,7 +168,7 @@ figure : ch02-securite-lignes.png
 Deux modes de mise en œuvre existent dans la plupart des outils. Les rôles **statiques** : un rôle par région, avec un filtre fixe (`région = Région 1`), et l'on place les personnes dans les rôles. Simples, mais lourds à gérer quand les règles changent. Les rôles **dynamiques** : un seul rôle, dont le filtre consulte une **table de droits** avec l'**identité de l'utilisateur connecté** ; on gère alors les droits par une table (c'est le cas de notre `droits`), pas dans l'outil.
 
 > ⚠️ **Ce que la sécurité par lignes ne fait pas.**
-> - Elle **ne protège pas** contre ceux qui ont le droit de **modifier** le modèle ou de lire la source : les administrateurs et les auteurs voient tout, et l'on ne confond pas rôle de lecture et rôle de modification (à vérifier dans la documentation de votre outil).
+> - Elle **ne protège pas** contre ceux qui ont le droit de **modifier** le modèle ou de lire la source : les administrateurs et les auteurs voient tout (dans Power BI, elle ne s'applique qu'au rôle de simple lecteur de l'espace de travail), et l'on ne confond pas rôle de lecture et rôle de modification (à vérifier dans la documentation de votre outil).
 > - Elle ne règle ni les **exports** ni les **extractions** : un utilisateur qui peut télécharger les données autorisées les partage ensuite comme il veut.
 > - Elle ne rend pas une donnée **anonyme** (voir le volume II, chapitre 5) : un petit effectif dans une région reste identifiable.
 > - Elle se **teste** : on se connecte « en tant que » chaque rôle et l'on compare aux chiffres attendus, comme ci-dessus, **avant** chaque publication.
@@ -175,7 +178,7 @@ Deux modes de mise en œuvre existent dans la plupart des outils. Les rôles **s
 Un tableau de bord qui compte dans l'entreprise ne se modifie pas directement en production. Les équipes qui en gèrent plusieurs adoptent les pratiques du logiciel, adaptées à la BI.
 
 - **Plusieurs environnements** : développement, test, production, avec des données et des droits distincts. On modifie dans l'un, on teste dans l'autre, on publie dans le dernier. Certaines offres proposent des **pipelines de déploiement** qui promeuvent un contenu d'un environnement à l'autre en conservant les paramètres propres à chacun (à vérifier dans votre version).
-- **Le suivi des versions** : un fichier de rapport est souvent un **fichier binaire**, mal adapté aux outils de versions comme Git ; certaines offres proposent un **format de projet en fichiers texte** qui s'y prête mieux (à vérifier). À défaut, on **nomme** les versions et on tient un journal des changements.
+- **Le suivi des versions** : un fichier de rapport est souvent un **fichier binaire**, mal adapté aux outils de versions comme Git ; certaines offres proposent un **format de projet en fichiers texte** qui s'y prête mieux (le format PBIP de Power BI, par exemple ; à vérifier). À défaut, on **nomme** les versions et on tient un journal des changements.
 - **Les jeux de données certifiés** : un seul modèle de référence, porté par une équipe, que tous les rapports réutilisent, plutôt qu'un modèle différent dans chaque rapport. C'est la façon la plus sûre d'avoir **un seul chiffre d'affaires** dans toute l'entreprise.
 - **L'actualisation incrémentale** : au lieu de recharger trois ans de commandes chaque nuit, on ne recharge que **les derniers jours** et l'on garde le reste. On gagne en temps et en charge ; en contrepartie, une correction faite sur une donnée ancienne **n'apparaît pas** tant qu'on ne force pas un rechargement complet.
 - **La surveillance** : alertes sur les échecs d'actualisation, suivi des temps de chargement, revue des droits à intervalles réguliers (les personnes changent de poste).
@@ -185,7 +188,7 @@ Cette liste se résume en un **contrôle de mise en production** que l'on coche 
 > ✅ **À retenir.**
 > - Une mesure DAX s'évalue dans un **contexte de filtres** ; `CALCULATE` le modifie, `ALL` en retire une partie : **chaque `ALL` est une décision de définition**. Les comparaisons dans le temps exigent une dimension de dates continue et se font **à période égale**.
 > - Power Query enchaîne des **étapes nommées** rejouées à chaque actualisation : on **compte les lignes** après chaque fusion et l'on vérifie la cardinalité.
-> - La **sécurité par lignes** filtre avant le calcul ; on la **teste** (la somme des vues autorisées égale la vue complète, un inconnu ne voit rien) et l'on connaît ses limites (administrateurs, exports, petits effectifs).
+> - La **sécurité par lignes** filtre avant le calcul ; on la **teste** (la somme des vues des régions égale la vue complète, un inconnu ne voit rien) et l'on connaît ses limites (administrateurs, exports, petits effectifs).
 > - Le déploiement suit les pratiques du logiciel : environnements, versions, **jeu de données certifié**, actualisation incrémentale, surveillance, et un contrôle de mise en production.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.6 et 2.7, exercices 2.10 et 2.11.

@@ -4,11 +4,11 @@ Le bon type de graphique ne suffit pas : un graphique peut être juste et illisi
 
 ### 1.2.1 Retirer ce qui ne dit rien
 
-Chaque élément d'un graphique demande un petit effort à l'œil : un trait, une couleur, une légende, une grille. Quand l'élément **porte de l'information**, l'effort vaut la peine. Quand il n'en porte pas, il fait seulement concurrence aux éléments qui comptent. On appelle parfois cela le **rapport données/encre** : la part de l'encre (des pixels) qui dessine des données, par rapport à celle qui dessine autre chose.
+Chaque élément d'un graphique demande un petit effort à l'œil : un trait, une couleur, une légende, une grille. Quand l'élément **porte de l'information**, l'effort vaut la peine. Quand il n'en porte pas, il fait seulement concurrence aux éléments qui comptent. On appelle parfois cela le **rapport données/encre** : la part de l'encre (des pixels) qui dessine des données, par rapport à toute l'encre utilisée.
 
 Regardons le graphique de départ, celui que votre outil a produit sans aucun réglage, sur la conversion du site par source de trafic :
 
-![Cinq étapes du redessin d'un même graphique : le brouillon (réglages par défaut), puis le tri, une couleur d'accentuation, l'étiquetage direct sans grille ni axe, enfin le titre qui énonce la conclusion. Figure construite avec matplotlib à partir des sessions web 2025 (données simulées).](figures/ch01-etapes.png)
+![Cinq états d'un même graphique : le brouillon (réglages par défaut), puis le tri, une couleur d'accentuation, l'étiquetage direct sans grille ni axe, enfin le titre qui énonce la conclusion. Figure construite avec matplotlib à partir des sessions web 2025 (données simulées).](figures/ch01-etapes.png)
 
 ```python hide
 O.fig_redessin_etapes()
@@ -82,7 +82,7 @@ Une recette pour un titre informatif : **un sujet, un verbe, un chiffre, une com
 
 > ⚠️ **Piège.** Un titre informatif **s'engage** : il doit être vrai, et le graphique doit le montrer. « Les ventes s'effondrent » sous une baisse de deux pour cent est un mensonge ; « Les ventes baissent de 2 % » est une information. Le titre n'est pas un endroit pour exagérer.
 
-**Annoter ce que l'on sait.** Un graphique peut aussi porter des **annotations** : une phrase courte, au bon endroit, qui explique un creux ou une bosse. Voici le chiffre d'affaires quotidien de la boutique sur dix semaines de 2025, sans puis avec annotation.
+**Annoter ce que l'on sait.** Un graphique peut aussi porter des **annotations** : une phrase courte, au bon endroit, qui explique un creux ou une bosse. Voici le chiffre d'affaires quotidien de la boutique sur onze semaines de 2025, sans puis avec annotation.
 
 ![Chiffre d'affaires quotidien du 1er mars au 15 mai 2025 : à gauche sans annotation, avec des creux inexpliqués ; à droite avec les deux événements connus (une panne du site sur trois jours, une fermeture exceptionnelle sur deux jours). Figure construite avec matplotlib à partir de la série « avec incidents » (données simulées).](figures/ch01-annotation.png)
 
@@ -90,13 +90,14 @@ Une recette pour un titre informatif : **un sujet, un verbe, un chiffre, une com
 O.fig_annotation()
 assert round(F["panne"], 2) == 1.18 and round(F["fermeture"], 2) == 1.33 and round(F["normal"], 2) == 3.04
 assert round(F["panne"] / F["normal"] * 100) == 39 and round(F["fermeture"] / F["normal"] * 100) == 44
+assert round(F["avril_22"], 2) == 1.43 and (pd.Timestamp("2025-05-15") - pd.Timestamp("2025-03-01")).days // 7 + 1 == 11
 ```
 <!--sortie-->
 ```text
 figure : ch01-annotation.png
 ```
 
-À gauche, les deux creux interrogent : une erreur de mesure, une vraie baisse ? À droite, un simple bandeau les explique : la **panne du site** de trois jours (1,18 k\$ par jour en moyenne, soit 39 % d'un jour ordinaire, dont la médiane est de 3,04 k\$) et la **fermeture exceptionnelle** de deux jours (1,33 k\$, soit 44 %). La lectrice ne se demande plus ce qui s'est passé ; elle peut passer à la question suivante. Annoter, c'est faire à sa place le travail d'enquête que vous avez déjà fait.
+À gauche, les deux creux les plus profonds interrogent : une erreur de mesure, une vraie baisse ? À droite, un simple bandeau les explique : la **panne du site** de trois jours (1,18 k\$ par jour en moyenne, soit 39 % d'un jour ordinaire, dont la médiane est de 3,04 k\$) et la **fermeture exceptionnelle** de deux jours (1,33 k\$, soit 44 %). La lectrice ne se demande plus ce qui s'est passé ; elle peut passer à la question suivante. Annoter, c'est faire à sa place le travail d'enquête que vous avez déjà fait. Et seulement celui-là : le creux isolé du 22 avril (1,43 k\$) n'a pas de cause connue, on le laisse donc sans étiquette plutôt que d'en inventer une.
 
 ### 1.2.4 Axes, unités, alignement et hiérarchie visuelle
 
@@ -142,13 +143,13 @@ figure : ch01-petits-multiples.png
 - la **décoration** reste entre 13 et 28 k\$ de janvier à novembre, puis **plus que double** entre novembre et décembre (60,9 k\$, soit 2,2 fois novembre) ;
 - la **maison**, la **cuisine**, le **bien-être** et la **papeterie** montent en fin d'année, la papeterie restant sous 8 k\$ par mois.
 
-Trois règles pour réussir des petits multiples : la **même échelle** dans toutes les cases (sinon on compare des pentes qui n'ont pas la même unité, voir 1.4.3) ; **l'ordre** des cases significatif (par valeur, par saison, pas par hasard) ; et les **autres séries en gris** dans chaque case, pour que l'on voie comment chacune se situe par rapport aux autres.
+Trois règles pour réussir des petits multiples : la **même échelle** dans toutes les cases (sinon on compare des pentes qui n'ont pas la même unité, voir 1.4.3) ; **l'ordre** des cases significatif (par valeur, par saison, pas au hasard : ici, par chiffre d'affaires annuel) ; et les **autres séries en gris** dans chaque case, pour que l'on voie comment chacune se situe par rapport aux autres.
 
 ### 1.2.6 Penser à la salle : lisibilité en projection
 
 Un graphique conçu sur un écran de bureau est souvent illisible une fois projeté dans une salle de réunion ou réduit pour entrer dans une diapositive. Deux raisons : la **distance** (on lit de loin) et la **réduction** (la taille des caractères diminue avec celle de la figure).
 
-![Le même graphique avec des polices de 6,5 points (à gauche) et de 12 points (à droite) : à trois mètres de l'écran, seule la version de droite se lit. Figure construite avec matplotlib à partir de la conversion du site par source (données simulées).](figures/ch01-projection.png)
+![Le même graphique avec des polices de 6,5 points (à gauche) et de 12 points (à droite) : au fond d'une salle, la version de gauche est perdue ; celle de droite résiste mieux, mais reste sous les 18 points recommandés pour une diapositive. Figure construite avec matplotlib à partir de la conversion du site par source (données simulées).](figures/ch01-projection.png)
 
 ```python hide
 O.fig_projection()
@@ -165,7 +166,7 @@ Les repères de ce livre sont les suivants :
 - une figure insérée dans une diapositive est **réduite** : une police de 10 points dans une figure de 11 pouces de large, ramenée à 6 pouces de large, devient une police de **5,5 points**. On dessine donc la figure **à la taille** où elle sera vue, ou l'on augmente les polices ;
 - **peu d'éléments** : six barres se lisent à trois mètres, soixante non ;
 - des **traits épais** (au moins 2 points) et des **marqueurs gros** ;
-- un **fort contraste** avec le fond (section 1.3.4) ; un fond clair et uni se lit mieux qu'un fond dégradé ou photographique ;
+- un **fort contraste** avec le fond (section 1.3.4) ; un fond clair et uni se lit mieux qu'un fond dégradé ou photographique.
 
 > ⚠️ **Piège.** Tester son graphique **à l'écran, de près**. Reculez de trois mètres, ou réduisez-le à la taille d'un timbre-poste : si vous n'y voyez plus que du gris, il faut simplifier.
 
@@ -179,7 +180,7 @@ Le chemin qui mène du brouillon de la section 1.2.1 au graphique final tient en
 4. **Titrer par la conclusion** : un titre qui énonce le message, une source en pied.
 5. **Relire** : le test du flou, le test du « rien à retirer », la lecture par quelqu'un d'autre.
 
-Voici le cœur du dernier état, en quinze lignes : on voit que la qualité vient du **choix des éléments**, pas de la quantité de code.
+Voici le cœur du dernier état, en une dizaine de lignes : on voit que la qualité vient du **choix des éléments**, pas de la quantité de code.
 
 ```python
 import matplotlib.pyplot as plt
@@ -200,7 +201,7 @@ plt.close(fig)
 6 barres ; titre : L'e-mail convertit 4 fois mieux que les réseaux sociaux
 ```
 
-Le sixième geste, **la liste de contrôle**, vaut d'être épinglée au-dessus du bureau :
+Pour en faire le graphique final, il ne manque que les noms lisibles et la ligne de source. La **liste de contrôle** ci-dessous, qui guide la relecture, mérite d'être épinglée au-dessus du bureau :
 
 | Question avant d'envoyer | Réponse attendue |
 |---|---|

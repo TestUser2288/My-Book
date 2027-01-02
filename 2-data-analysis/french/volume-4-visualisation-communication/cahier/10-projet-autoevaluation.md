@@ -10,15 +10,15 @@ La responsable de la logistique vous écrit : « *Les clients râlent à cause d
 
 | Élément | Réponse |
 |---|---|
-| Qui décide, et de quoi ? | La gérante, avec la responsable logistique : faut-il **réduire la part du transporteur le plus en retard avant décembre** ? |
+| Qui décide, et de quoi ? | La gérante, avec la responsable logistique : faut-il **réduire la part du transporteur le plus en retard avant décembre prochain** ? |
 | Quelle question testable ? | Si l'on transfère les colis du transporteur C vers le transporteur A, de **combien** baisse la part de livraisons en retard, et à quel **prix** ? |
 | Qui lira le tableau de bord, et quand ? | La responsable logistique, **chaque lundi**, en moins de **cinq secondes** pour savoir si la situation est normale. |
 | Indicateur principal | Part des livraisons **à l'heure** (délai total inférieur ou égal au délai promis de 6 jours). |
-| Ce que l'on ne sait pas | Si le transporteur A absorbera 20 % de colis en plus **sans se dégrader** ; le coût réel par colis. |
+| Ce que l'on ne sait pas | Si le transporteur A absorbera les colis de C (un colis sur cinq, soit près de la moitié de son propre volume en plus) **sans se dégrader** ; le coût réel par colis. |
 
 > ✅ **À retenir.** Un livrable se commande par une **décision**, pas par un outil. Écrire la question et la fiche de cadrage **avant** de dessiner est ce qui évite de produire un beau tableau de bord que personne n'utilise.
 
-La suite suit neuf étapes, chacune appuyée sur un chapitre du livre :
+La suite suit huit étapes, chacune appuyée sur un chapitre du livre :
 
 | Étape | Question | Chapitre du livre |
 |---|---|---|
@@ -35,7 +35,7 @@ La suite suit neuf étapes, chacune appuyée sur un chapitre du livre :
 
 ### P.2 Étape 1 : les chiffres, calculés une seule fois
 
-On calcule tous les indicateurs **une fois**, dans une fonction, pour que le tableau de bord, le texte et la présentation donnent les mêmes nombres (volume III, 6.1).
+On calcule tous les indicateurs **une fois**, pour que le tableau de bord, le texte et la présentation donnent les mêmes nombres (volume III, 6.1).
 
 ```python
 import sys
@@ -93,50 +93,60 @@ Un camembert (parts de colis par transporteur) ou une carte thermique 3D n'aurai
 On assemble les visuels sur **une page**, avec le plus important en haut à gauche, un titre qui dit la conclusion, des étiquettes directes et la palette du livre (livre, 2.3).
 
 ```python hide
-def figure_tableau_de_bord(a25, par_transp):
-    fig = plt.figure(figsize=(11, 7.2))
-    gs = fig.add_gridspec(3, 6, height_ratios=[0.8, 1.6, 1.6], hspace=0.55, wspace=1.2)
-    fig.suptitle("Livraisons 2025 : un colis sur quatre arrive en retard, et la situation se dégrade en décembre", x=0.01, ha="left", fontsize=13, weight="bold")
-    # chiffres clés
-    cles = [("À l'heure (année)", f"{(1 - a25['retard'].mean()) * 100:.0f} %", ENCRE), ("À l'heure (décembre)", f"{(1 - a25[a25['mois'] == 12]['retard'].mean()) * 100:.0f} %", ROUGE),
-            ("Délai médian", f"{a25['delai'].median():.0f} jours", ENCRE), ("Colis abîmés", f"{a25['colis_abime'].mean() * 100:.1f}".replace(".", ",") + " %", ENCRE)]
-    for i, (lib, val, coul) in enumerate(cles):
-        ax = fig.add_subplot(gs[0, i] if i < 3 else gs[0, 3:5])
-        ax.axis("off"); ax.text(0, 0.55, val, fontsize=24, weight="bold", color=coul); ax.text(0, 0.05, lib, fontsize=9, color=ENCRE2)
-    # courbe hebdomadaire avec limites
-    ax = fig.add_subplot(gs[1, :3])
+def figure_tableau_de_bord(a25, a24, par_transp):
+    import matplotlib.dates as mdates
+    fig = plt.figure(figsize=(11, 7.6))
+    gs = fig.add_gridspec(3, 6, height_ratios=[0.75, 1.6, 1.6], hspace=0.48, wspace=1.0, left=0.045, right=0.985, top=0.93, bottom=0.095)
+    fig.suptitle("Livraisons 2025 : un colis sur quatre arrive en retard, et la situation se dégrade en décembre", x=0.01, y=0.985, ha="left", fontsize=13, weight="bold", color=ENCRE)
     sem = a25.groupby("semaine")["retard"].agg(["mean", "size"])
     ref = sem["mean"].iloc[:44].mean(); sd = np.sqrt(ref * (1 - ref) / sem["size"].iloc[:44].mean())
-    ax.plot(sem.index, sem["mean"] * 100, color=BLEU, lw=1.6); ax.axhline(ref * 100, color=MUET, lw=0.8); ax.axhspan((ref - 3 * sd) * 100, (ref + 3 * sd) * 100, color=MUET, alpha=0.12)
-    import matplotlib.dates as mdates
+    heure = lambda t: f"{(1 - t['retard'].mean()) * 100:.0f} %"
+    abime = lambda t: f"{t['colis_abime'].mean() * 100:.1f}".replace(".", ",") + " %"
+    dec25, dec24 = a25[a25["mois"] == 12], a24[a24["mois"] == 12]
+    # chiffres clés : chacun avec sa référence
+    cles = [("À l'heure, semaine du 22/12", heure(a25[a25["semaine"] == "2025-12-22"]), f"habituel : {(1 - ref) * 100:.0f} %", ROUGE),
+            ("À l'heure, décembre", heure(dec25), f"décembre 2024 : {heure(dec24)}", ROUGE),
+            ("À l'heure, année", heure(a25), f"2024 : {heure(a24)}", ENCRE),
+            ("Délai médian", f"{a25['delai'].median():.0f} jours", "promis : 6 jours", ENCRE),
+            ("Colis abîmés", abime(a25), f"2024 : {abime(a24)}", ENCRE)]
+    haut = gs[0, :].subgridspec(1, 5)
+    for i, (lib, val, comp, coul) in enumerate(cles):
+        ax = fig.add_subplot(haut[0, i]); ax.axis("off"); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
+        ax.text(0, 0.92, lib, fontsize=9, color=ENCRE2); ax.text(0, 0.38, val, fontsize=23, weight="bold", color=coul); ax.text(0, 0.08, comp, fontsize=9, color=ENCRE2)
+    # courbe hebdomadaire avec limites
+    ax = fig.add_subplot(gs[1, :3])
+    ax.axhspan((ref - 3 * sd) * 100, (ref + 3 * sd) * 100, color=MUET, alpha=0.15, lw=0); ax.axhline(ref * 100, color=MUET, lw=0.8)
+    ax.plot(sem.index, sem["mean"] * 100, color=BLEU, lw=1.6); ax.set_ylim(0, 70)
     ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10])); ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%y"))
-    ax.set_title("Part de livraisons en retard, par semaine (%)", loc="left", fontsize=10); ax.text(sem.index[-1], sem["mean"].iloc[-1] * 100 + 1, " décembre", color=ROUGE, fontsize=9)
+    ax.set_title("Part de livraisons en retard, par semaine (%)", loc="left", fontsize=10)
+    ax.text(sem.index[-6], 57, "décembre", color=ENCRE, fontsize=9, ha="right"); ax.text(sem.index[0], (ref + 3 * sd) * 100 + 1.5, "variation ordinaire", color=ENCRE2, fontsize=8.5)
     # barres avec intervalles
     ax = fig.add_subplot(gs[1, 3:])
     pt = par_transp.sort_values("taux_retard"); y = np.arange(len(pt))
     ax.barh(y, pt["taux_retard"] * 100, color=[MUET, MUET, ROUGE], xerr=[(pt["taux_retard"] - pt["bas"]) * 100, (pt["haut"] - pt["taux_retard"]) * 100], error_kw={"lw": 1})
-    ax.set_yticks(y); ax.set_yticklabels([t.replace("Transporteur ", "") for t in pt.index]); ax.set_title("Retards par transporteur (%, avec intervalle)", loc="left", fontsize=10)
+    ax.set_yticks(y); ax.set_yticklabels([t.replace("Transporteur ", "") for t in pt.index]); ax.set_title("Retards par transporteur, 2025 (%, avec intervalle à 95 %)", loc="left", fontsize=10)
     for yy, v, h in zip(y, pt["taux_retard"] * 100, pt["haut"] * 100):
-        ax.text(h + 1.5, yy, f"{v:.0f} %", va="center", fontsize=9)
-    ax.set_xlim(0, 65)
+        ax.text(h + 1.5, yy, f"{v:.0f} %", va="center", fontsize=9, color=ENCRE)
+    ax.set_xlim(0, 65); ax.grid(axis="y", visible=False)
     # petits multiples
     for i, t in enumerate(sorted(a25["transporteur"].unique())):
         ax = fig.add_subplot(gs[2, 2 * i:2 * i + 2])
         m = a25[a25["transporteur"] == t].groupby("mois")["retard"].mean() * 100
-        ax.bar(m.index, m.values, color=[ROUGE if k == 12 else MUET for k in m.index]); ax.set_ylim(0, 100); ax.set_title(t, loc="left", fontsize=9)
-        ax.set_xticks([1, 6, 12])
+        ax.bar(m.index, m.values, color=[ROUGE if k == 12 else MUET for k in m.index]); ax.set_ylim(0, 100); ax.set_title(f"{t} : retards par mois (%)", loc="left", fontsize=9)
+        ax.text(12.4, m[12] + 2, f"{m[12]:.0f} %", ha="right", fontsize=9, color=ENCRE)
+        ax.set_xticks([1, 6, 12]); ax.set_xticklabels(["janv.", "juin", "déc."]); ax.grid(axis="x", visible=False)
     fig.text(0.01, 0.01, "Source : livraisons 2025 (données simulées). Retard : délai total supérieur à 6 jours. Zone grise : variation ordinaire (±3 écarts-types).", fontsize=8, color=ENCRE2)
     return fig
 ```
 
-La fonction qui dessine la page (une trentaine de lignes de matplotlib : quatre chiffres clés, une courbe, des barres avec intervalles, trois petits multiples) est dans le code du cahier ; l'appel produit la figure.
+La fonction qui dessine la page (une quarantaine de lignes de matplotlib : cinq chiffres clés avec leur référence, une courbe, des barres avec intervalles, trois petits multiples) est dans le code du cahier ; l'appel produit la figure.
 
 ```python hide
-fig = figure_tableau_de_bord(a25, par_transp)
+fig = figure_tableau_de_bord(a25, liv[liv["annee"] == 2024], par_transp)
 fig.savefig("figures/ch10-tableau-de-bord.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
-![Tableau de bord d'une page : chiffres clés, courbe hebdomadaire des retards, retards par transporteur avec intervalles, et petits multiples par mois.](figures/ch10-tableau-de-bord.png)
+![Tableau de bord d'une page : chiffres clés avec leur référence, courbe hebdomadaire des retards, retards par transporteur avec intervalles, et petits multiples par mois.](figures/ch10-tableau-de-bord.png)
 
 ### P.5 Étape 4 : le vérifier
 
@@ -145,7 +155,7 @@ Avant de l'envoyer, on le passe au crible (livre, 1.3 et 1.4 ; test des cinq sec
 ```python
 def luminance(hexa):
     r, g, b = [int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    f = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
 
 def contraste(a, b):
@@ -154,6 +164,7 @@ def contraste(a, b):
 
 for nom, c in [("rouge (décembre)", ROUGE), ("gris (autres transporteurs)", MUET), ("bleu (courbe)", BLEU), ("encre (texte)", ENCRE2)]:
     print(f"{nom:28s} contraste avec le fond blanc : {contraste(c, '#ffffff'):.1f}")
+print(f"{'rouge contre gris':28s} contraste entre les deux     : {contraste(ROUGE, MUET):.1f}")
 ```
 <!--sortie-->
 ```text
@@ -161,18 +172,17 @@ rouge (décembre)             contraste avec le fond blanc : 4.0
 gris (autres transporteurs)  contraste avec le fond blanc : 3.6
 bleu (courbe)                contraste avec le fond blanc : 4.4
 encre (texte)                contraste avec le fond blanc : 7.9
+rouge contre gris            contraste entre les deux     : 1.1
 ```
 
 
-
-Les gris et les rouges se **distinguent** surtout par leur **luminosité** (ce que les daltoniens perçoivent), et non par leur teinte : c'est ce qui rend le rouge de décembre lisible pour tous. Le seuil usuel pour du texte est de 4,5 ; les éléments graphiques demandent 3. On retient aussi qu'**aucune information ne repose sur la couleur seule** : décembre est aussi **étiqueté** sur la courbe.
+Le seuil usuel pour du texte est de 4,5 ; les éléments graphiques et les très gros chiffres demandent 3 : les barres, la courbe et les deux chiffres rouges passent, et les petits textes sont écrits à l'encre. Mais la dernière ligne avertit : le rouge et le gris ont presque la **même luminosité** (1,1). Imprimés en noir et blanc, ou vus par certaines personnes daltoniennes, ils se confondent. La page reste lisible parce qu'**aucune information ne repose sur la couleur seule** : décembre est **étiqueté** sur la courbe et chiffré sur les barres, et le transporteur C est nommé, avec son taux.
 
 ### P.6 Étape 5 : le scénario
 
-La décision demande un **chiffre** : de combien baisserait la part de retards si l'on transférait les colis du transporteur C vers le A ? On le calcule à partir des taux observés en 2025 et de la part de chaque transporteur, avec l'**hypothèse** que A absorbe le surplus sans se dégrader (volume III, 13.3). L'incertitude vient des taux estimés : on la propage par simulation.
+La décision demande un **chiffre** : de combien baisserait la part de retards si l'on transférait les colis du transporteur C vers le A ? On le calcule à partir des taux observés en décembre 2025 et de la part de chaque transporteur, avec l'**hypothèse** que A absorbe le surplus sans se dégrader (volume III, 13.3). L'incertitude vient des taux estimés : on la propage par simulation.
 
 ```python
-parts = par_transp["colis"] / par_transp["colis"].sum()
 dec = a25[a25["mois"] == 12].groupby("transporteur")["retard"].agg(["sum", "size"])
 rng = np.random.default_rng(7)
 def taux_global(taux, p): return float((taux * p).sum())
@@ -197,12 +207,14 @@ Les coûts sont des **hypothèses** à valider avec la logistique : un colis par
 n_dec = len(a25[a25["mois"] == 12]); n_c = int(dec.loc["Transporteur C", "size"])
 surcout = n_c * 0.60
 retards_evites = (actuel_dec - np.median(tirages)) * n_dec
-print("colis transférés en décembre :", n_c, "| surcoût :", round(surcout), "$ | retards évités :", round(retards_evites), "| gain à 4 $ le retard :", round(retards_evites * 4), "$")
+print("colis transférés en décembre :", n_c, "| colis en plus pour A :", round(n_c / dec.loc["Transporteur A", "size"] * 100), "%")
+print("surcoût :", round(surcout), "$ | retards évités :", round(retards_evites), "| gain à 4 $ le retard :", round(retards_evites * 4), "$")
 print("seuil : le transfert est rentable si un retard coûte plus de", round(surcout / retards_evites, 2), "$")
 ```
 <!--sortie-->
 ```text
-colis transférés en décembre : 233 | surcoût : 140 $ | retards évités : 109 | gain à 4 $ le retard : 435 $
+colis transférés en décembre : 233 | colis en plus pour A : 46 %
+surcoût : 140 $ | retards évités : 109 | gain à 4 $ le retard : 435 $
 seuil : le transfert est rentable si un retard coûte plus de 1.28 $
 ```
 
@@ -210,7 +222,7 @@ seuil : le transfert est rentable si un retard coûte plus de 1.28 $
 
 ### P.7 Étape 6 : le récit en cinq diapositives
 
-Le récit suit la structure du livre (4.1 et 4.3) : **réponse d'abord**, trois preuves, une recommandation, la décision demandée. On en fait un **storyboard** : les cinq titres-conclusions et une figure par diapositive, dessiné avec matplotlib (aucun logiciel de présentation n'est exécuté).
+Le récit suit la structure du livre (4.1 et 4.3) : **réponse d'abord**, les preuves, une recommandation, la décision demandée. On en fait un **storyboard** : les cinq titres-conclusions et une figure par diapositive, dessiné avec matplotlib (aucun logiciel de présentation n'est exécuté).
 
 ```python
 diapos = [("1. Notre demande", "Décider avant décembre : réduire la part du transporteur C"),
@@ -234,7 +246,7 @@ for titre, phrase in diapos:
 fig, axes = plt.subplots(1, 5, figsize=(12, 2.8))
 for ax, (titre, phrase) in zip(axes, diapos):
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_xticks([]); ax.set_yticks([])
-    for s in ax.spines.values(): s.set_color(MUET)
+    for s in ax.spines.values(): s.set_visible(True); s.set_color(MUET)
     ax.text(0.06, 0.88, titre, fontsize=8, weight="bold", color=BLEU, va="top")
     import textwrap
     ax.text(0.06, 0.70, "\n".join(textwrap.wrap(phrase, 24)), fontsize=8, va="top", color=ENCRE)
@@ -279,9 +291,9 @@ print("5) Décision demandée : autoriser un essai en novembre, avec un suivi he
 
 On relit en se mettant à la place de la gérante : que ne dit pas ce travail ? (livre, 5.2).
 
-- **Hypothèse de capacité.** Le scénario suppose que A traite 20 % de colis en plus avec la même qualité ; si A est déjà saturé en décembre, le gain disparaît.
+- **Hypothèse de capacité.** Le scénario suppose que A traite en décembre 46 % de colis en plus avec la même qualité ; si A est déjà saturé en décembre, le gain disparaît.
 - **Coûts supposés.** Les 0,60 \$ et les 4 \$ sont des ordres de grandeur ; le seuil de rentabilité (le coût d'un retard à partir duquel le transfert paie) est le chiffre à discuter.
-- **Causalité.** Les transporteurs n'ont pas reçu les mêmes colis (destinations, tailles) : une partie de l'écart peut venir du mélange de colis, pas du transporteur (volume III, 11.1).
+- **Causalité.** Les transporteurs n'ont pas reçu les mêmes colis (destinations, tailles) : une partie de l'écart peut venir du mélange de colis, pas du transporteur. Le volume III (11.1) l'a écarté pour le mode de livraison et pour décembre, pas pour la destination ni la taille.
 - **Satisfaction et retours non mesurés.** On suppose que moins de retards est bon pour la clientèle ; le lien avec les retours ou la fidélité n'est pas démontré ici.
 - **Données simulées.** La vérité (un transporteur plus lent, un effet de décembre) est programmée ; la réalité est plus bruyante.
 
@@ -289,7 +301,7 @@ On relit en se mettant à la place de la gérante : que ne dit pas ce travail ? 
 
 ### P.10 Variante : la même chose pour les promotions
 
-Le même chemin (question, indicateur, graphique, scénario, récit) s'applique à la décision sur les promotions du volume III. Voici le **graphique de décision** : l'effet sur les commandes est positif, l'effet sur la marge est négatif, et l'on montre les **deux** avec leur incertitude.
+Le même chemin (question, indicateur, graphique, scénario, récit) s'applique à la décision sur les promotions du volume III. Voici les chiffres du **graphique de décision** : les jours de promotion apportent plus de commandes et moins de marge, et votre graphique doit montrer les **deux**. Les écarts bruts ci-dessous restent à corriger de la saison et à accompagner d'un intervalle (chapitre 4, section 4.1).
 
 ```python
 jours = pd.read_csv("donnees/jours_exploitation.csv", parse_dates=["date"])
@@ -317,7 +329,7 @@ marge par jour : promotion 836 $ | hors promotion 1054 $
 1. Quel type de graphique pour chacune de ces questions : « combien par canal ? », « comment évolue le chiffre d'affaires ? », « les gros paniers sont-ils rares ? », « le prix influence-t-il les retours ? », « où perd-on des visiteurs ? »
 2. Classez par précision de lecture décroissante : l'aire, la position sur un axe commun, la couleur, la longueur d'une barre, l'angle.
 3. Un graphique en barres d'axe tronqué démarre à 90 pour comparer 100 et 108. De combien la barre de 108 paraît-elle plus grande ? Quel est l'écart réel ?
-4. Réécrivez le titre « Évolution du chiffre d'affaires par mois » en un titre qui énonce la conclusion (en supposant que le chiffre d'affaires de décembre est 1,6 fois celui de janvier).
+4. Réécrivez le titre « Évolution du chiffre d'affaires par mois » en un titre qui énonce la conclusion (en 2025, le chiffre d'affaires de décembre est 2,1 fois celui de janvier).
 5. Un texte gris (#767676) sur fond blanc : quel est le rapport de contraste, et atteint-il le seuil usuel pour du texte ?
 6. Pourquoi ne faut-il jamais coder une information par la couleur seule ? Que fait-on à la place ?
 7. Quels sont les deux défauts principaux d'un graphique à deux axes verticaux ?
@@ -349,7 +361,7 @@ marge par jour : promotion 836 $ | hors promotion 1054 $
 
 25. Qu'est-ce que la pyramide de Minto, et en quoi diffère-t-elle d'un récit chronologique ?
 26. Récrivez ce titre : « Résultats de l'analyse des promotions » (le résultat : plus de commandes, moins de marge).
-27. Le chiffre d'affaires progresse de 71 % entre octobre et décembre 2024, mais de 12 % de décembre 2023 à décembre 2024. Quel est le danger de présenter le premier chiffre ?
+27. Les commandes hebdomadaires progressent de 71 % entre octobre et décembre 2024, mais de 12 % de décembre 2023 à décembre 2024. Quel est le danger de présenter le premier chiffre ?
 28. Citez les sections d'un rapport d'analyse, dans l'ordre.
 29. La marge par commande passe de 32,08 \$ à 23,62 \$. Quelle variation relative donne-t-on, et comment formule-t-on 17 884 \$ de marge perdue dans un résumé ?
 30. Qu'est-ce qu'un résumé de direction en cinq lignes ?
@@ -362,7 +374,7 @@ marge par jour : promotion 836 $ | hors promotion 1054 $
 34. Traduisez « l'effet est significatif au seuil de 5 % » en une phrase pour la gérante.
 35. Un taux passe de 6 % à 8 %. Quelle est la variation en points et en pour cent ? Que dit-on à un public non technique ?
 36. Donnez la structure d'une présentation de dix minutes.
-37. Comment dire une incertitude sans perdre la salle ? Donnez un exemple pour un effet estimé à +19 % (intervalle de 13 à 25 %).
+37. Comment dire une incertitude sans perdre la salle ? Donnez un exemple pour un effet estimé à +19 % (intervalle de 14 à 25 %).
 38. Vous découvrez en séance une erreur dans un de vos chiffres. Que faites-vous ?
 39. Que contient une fiche de cadrage ?
 40. Deux collègues citent deux chiffres d'affaires différents. Quelle démarche suivez-vous ?
@@ -377,7 +389,7 @@ import numpy as np
 print("Q3  hauteur apparente :", round((108 - 90) / (100 - 90), 2), "fois | écart réel :", round(108 / 100, 2), "fois")
 def luminance(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 la, lb = luminance("#ffffff"), luminance("#767676")
 print("Q5  contraste de #767676 sur blanc :", round((la + 0.05) / (lb + 0.05), 2))
@@ -400,7 +412,7 @@ Q35 variation : 2 points, 33.3 %
 
 **3.** La barre de 108 paraît **1,8 fois** plus haute que celle de 100, alors que l'écart réel est de **8 %** (code ci-dessus) : un axe qui ne part pas de zéro exagère les écarts (1.4.1).
 
-**4.** Par exemple : « Le chiffre d'affaires de décembre est 1,6 fois celui de janvier : la saison explique l'essentiel de la hausse ». Un bon titre énonce la **conclusion** que le lecteur doit retenir (1.2.3).
+**4.** Par exemple : « En 2025, décembre a rapporté 2,1 fois le chiffre d'affaires de janvier ». Un bon titre énonce la **conclusion** que le lecteur doit retenir, sans affirmer plus que les données : la cause (la saison) demanderait plusieurs années (1.2.3).
 
 **5.** Le rapport de contraste est de **4,54** (code ci-dessus) : il atteint de justesse le seuil usuel de 4,5 pour du texte courant. Le seuil pour des éléments graphiques est de 3 (1.3.4).
 
@@ -446,27 +458,27 @@ Q35 variation : 2 points, 33.3 %
 
 **26.** Par exemple : « Les promotions font vendre 19 % de commandes en plus, mais font perdre de la marge ». Le titre est la **conclusion**, pas le sujet (4.1.4).
 
-**27.** C'est un choix de **période** qui exagère : octobre-décembre est la saison haute. Le chiffre de **décembre à décembre** (+12 %) neutralise la saison : présenter le premier serait une **cerise cueillie** qui trompe le lecteur (4.1.7).
+**27.** C'est un choix de **période** qui exagère : d'octobre à décembre, on monte vers la saison haute. Le chiffre de **décembre à décembre** (+12 %) neutralise la saison : présenter le premier serait une **cerise cueillie** qui trompe le lecteur (4.1.7).
 
 **28.** Résumé (conclusion et recommandation), question, données, méthode, résultats, limites, recommandations, annexes (4.2.1).
 
 **29.** Variation relative : $23{,}62/32{,}08-1\approx-26{,}4\ \%$ (code ci-dessus). Dans un résumé, on arrondit : « environ 18 000 \$ de marge perdue », avec un ordre de grandeur et une base de comparaison (« sur les 153 jours de promotion ») (4.2.3).
 
-**30.** Cinq lignes qui donnent : la **décision** attendue, la **réponse**, les **deux ou trois preuves** les plus fortes, le **risque ou la limite**, et la **prochaine étape** (4.3.1).
+**30.** Cinq lignes qui ont chacune un rôle : le **contexte**, le **constat** (la réponse), le **pourquoi** (le chiffre qui l'explique), la **recommandation** et la **décision demandée**, avec sa date (4.3.1).
 
 **31.** C'est un texte généré qui **n'écrit rien** quand les données ne soutiennent pas de conclusion (variation dans le bruit, données périmées). Contrôles avant envoi : **fraîcheur** des données, **totaux** de contrôle, effectifs, valeurs absentes, cohérence avec la période précédente (4.4.3, 4.4.4).
 
-**32.** Parce qu'une comparaison à la semaine précédente mélange **saison** et **tendance de fond** : une boutique en croissance annuelle voit surtout des hausses. On compare à la **même semaine de l'année précédente** (ou à une référence saisonnière) et l'on signale ce qui sort du bruit (4.4.7).
+**32.** Parce qu'une comparaison à la semaine précédente mélange la **saison**, le **hasard** et la **tendance de fond** : en novembre, presque tout monte. On compare à la **même semaine de l'année précédente** (en se souvenant que la croissance annuelle y ajoute des hausses) et l'on ne signale que ce qui sort du bruit (4.4.2, 4.4.3).
 
-**33.** **Qui** est dans la salle, **ce qu'ils savent et attendent** (et leur temps), et **quelle décision** on veut leur voir prendre (5.1.2).
+**33.** **Qui décide, et de quoi** ; **que fera la personne de la réponse** ; **combien de temps** on a, et quel niveau de détail (5.1.2).
 
 **34.** Par exemple : « Si les promotions ne changeaient rien, on n'observerait un écart aussi grand que dans moins d'un cas sur vingt : nous sommes donc assez sûrs qu'il y a un effet ». On évite de dire « il y a 95 % de chances que l'effet existe » (5.1.4).
 
 **35.** 2 **points** de plus ; en valeur relative $8/6-1\approx33\ \%$ de plus (code ci-dessus). On dit « 6 % à 8 %, soit 2 points de plus » et l'on évite « +33 % » sans préciser la base, qui prête à confusion (5.1.5).
 
-**36.** La réponse d'abord, **trois preuves**, la recommandation, la **décision demandée**, les prochaines étapes ; environ une minute par idée, du temps pour les questions (5.2.1, 5.2.2).
+**36.** La réponse d'abord, **trois preuves**, la recommandation, la **décision demandée**, les prochaines étapes ; environ une minute pour la réponse, deux minutes par preuve, et les questions après (5.2.1, 5.2.2).
 
-**37.** En donnant la **direction** avec certitude et l'**ampleur** avec une fourchette : « Les promotions ajoutent des commandes, de l'ordre de 19 %, entre 13 et 25 % ; nous sommes sûrs de la direction, moins de l'ampleur exacte » (5.2.3).
+**37.** En donnant la **direction** avec certitude et l'**ampleur** avec une fourchette : « Les promotions ajoutent des commandes, de l'ordre de 19 %, entre 14 et 25 % ; nous sommes sûrs de la direction, moins de l'ampleur exacte » (5.2.3).
 
 **38.** On la **dit tout de suite**, on mesure son effet sur la conclusion, on corrige ou on propose de revenir avec le chiffre vérifié, sans improviser ; cacher une erreur coûte bien plus cher que la reconnaître (5.2.7).
 

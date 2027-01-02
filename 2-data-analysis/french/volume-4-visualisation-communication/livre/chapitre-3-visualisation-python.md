@@ -35,24 +35,21 @@ print(len(x), "lignes de commande |", x["date_commande"].min().date(), "->", x["
 ```text
 83905 lignes de commande | 2023-01-01 -> 2025-12-31
 ```
-<!--sortie-->
 
 
 ## 3.1 matplotlib et seaborn
 
-**matplotlib** est la bibliothèque de dessin de base de Python : presque toutes les autres (seaborn, pandas, scikit-learn) l'utilisent en coulisse. Elle est un peu verbeuse, mais elle donne le contrôle de **chaque** élément d'une figure, et c'est ce contrôle qui sépare un graphique par défaut d'un graphique qui fait passer un message.
+**matplotlib** est la bibliothèque de dessin de base de Python : beaucoup d'autres (seaborn, pandas, scikit-learn) l'utilisent en coulisse. Elle est un peu verbeuse, mais elle donne le contrôle de **chaque** élément d'une figure, et c'est ce contrôle qui sépare un graphique par défaut d'un graphique qui fait passer un message.
 
 ### 3.1.1 Trois couches, et l'anatomie d'une figure
 
 Tout graphique statistique, quel que soit l'outil, se décrit en **trois couches**. Les **données** (un tableau), les **esthétiques** (quelle colonne va sur quel attribut visuel : position horizontale, hauteur, couleur, taille) et la **géométrie** (la forme dessinée : barres, lignes, points). Un graphique à barres du chiffre d'affaires par canal : le tableau est « un canal et un chiffre d'affaires par ligne », l'esthétique est « canal en abscisse, chiffre d'affaires en hauteur, couleur selon le canal », la géométrie est « une barre par ligne ».
 
-<!--sortie-->
 
 ![Les trois couches d'un graphique. Schéma dessiné avec matplotlib.](figures/ch03-trois-couches.png)
 
 Cette grammaire est explicite dans ggplot2 (voir 3.1.9) ; elle est implicite dans matplotlib, où l'on **dessine** étape par étape. Il faut donc connaître le vocabulaire de ce que l'on dessine.
 
-<!--sortie-->
 
 ![Anatomie d'une figure matplotlib. Schéma dessiné avec matplotlib.](figures/ch03-anatomie.png)
 
@@ -72,11 +69,10 @@ print(ca.round(1).to_dict())
 figure : ch03-barres-defaut.png
 {'Boutique': 561.0, 'Réseaux': 146.1, 'Site': 617.7}
 ```
-<!--sortie-->
 
 ![Le graphique par défaut : correct, mais il ne dit rien.](figures/ch03-barres-defaut.png)
 
-Ce graphique est **exact**, et c'est tout ce qu'on peut en dire : pas de titre, pas de chiffres, des barres de la même couleur dans l'ordre alphabétique, des graduations en milliers d'euros sans unité, un cadre et un quadrillage qui n'apportent rien. Le lecteur doit chercher le message ; nous allons le lui donner.
+Ce graphique est **exact**, et c'est tout ce qu'on peut en dire : pas de titre, pas de chiffres, des barres de la même couleur dans l'ordre alphabétique, des graduations en milliers de dollars sans unité, un quadrillage qui n'apporte rien. Le lecteur doit chercher le message ; nous allons le lui donner.
 
 ### 3.1.2 Du graphique par défaut au graphique qui dit quelque chose
 
@@ -86,7 +82,7 @@ On applique cinq retouches, chacune justifiée par le chapitre 1 : **ordonner** 
 ca = x[x["annee"] == 2025].groupby("canal")["montant"].sum().sort_values(ascending=False) / 1000
 fig, ax = plt.subplots(figsize=(5.6, 3.2))
 barres = ax.bar(ca.index, ca.values, color=[O.COUL[c] for c in ca.index], width=0.62)
-ax.bar_label(barres, labels=[f"{O.fr(v)} k€" for v in ca.values], padding=3, color=style.ENCRE)
+ax.bar_label(barres, labels=[f"{O.fr(v)} k$" for v in ca.values], padding=3, color=style.ENCRE)
 ax.set(ylim=(0, ca.max() * 1.15), yticks=[])
 ax.grid(False)
 ax.spines["left"].set_visible(False)
@@ -100,13 +96,12 @@ print({c: O.fr(v) for c, v in ca.items()}, "|", round(part, 1), "%")
 figure : ch03-barres-final.png
 {'Site': '618', 'Boutique': '561', 'Réseaux': '146'} | 89.0 %
 ```
-<!--sortie-->
 
 ![Le même graphique après les cinq retouches : le message est dans le titre, les chiffres sur les barres.](figures/ch03-barres-final.png)
 
-Le titre n'est pas écrit à la main : il est **calculé** (`part`). Ainsi, quand on rejoue le script sur les ventes du mois suivant, le titre reste vrai ; c'est l'avantage du code, et c'est aussi un piège (un titre automatique qui dit « fait 89 % » ne doit jamais dire une chose fausse si les données changent : on le teste, voir 3.1.8). L'axe vertical a disparu parce que chaque barre porte son chiffre ; **on ne supprime pas** un axe quand les chiffres ne sont pas écrits ailleurs.
+Le pourcentage du titre n'est pas écrit à la main : il est **calculé** (`part`). Quand on rejoue le script sur les ventes du mois suivant, le chiffre reste juste ; c'est l'avantage du code, et c'est aussi un piège : les mots autour du chiffre (« le Site et la Boutique ») sont fixes, et un titre automatique ne doit jamais dire une chose fausse si les données changent. On le teste donc (voir 3.1.8). L'axe vertical a disparu parce que chaque barre porte son chiffre ; **on ne supprime pas** un axe quand les chiffres ne sont pas écrits ailleurs.
 
-> ⚠️ **Piège.** Les barres doivent **partir de zéro** : leur longueur représente la valeur. Raccourcir l'axe vertical (par exemple le faire commencer à 500) fait paraître trois fois plus grand un écart de 10 % ; la section 1.4 montre ce piège en détail. Pour une courbe, en revanche, on peut resserrer l'axe : on lit une position, pas une longueur.
+> ⚠️ **Piège.** Les barres doivent **partir de zéro** : leur longueur représente la valeur. Raccourcir l'axe vertical (par exemple le faire commencer à 500) fait paraître la barre du Site presque deux fois plus haute que celle de la Boutique, alors que l'écart réel est de 10 % ; la section 1.4 montre ce piège en détail. Pour une courbe, en revanche, on peut resserrer l'axe : on lit une position, pas une longueur.
 
 ### 3.1.3 Lignes : les séries temporelles
 
@@ -119,23 +114,25 @@ fig, ax = plt.subplots(figsize=(7.0, 3.4))
 for canal in O.CANAUX:
     ax.plot(t, m[canal], color=O.COUL[canal])
     ax.text(t[-1] + pd.Timedelta(days=12), m[canal].iloc[-1], canal, color=O.COUL[canal], va="center", fontweight="bold")
-ax.set_xlim(t[0], t[-1] + pd.Timedelta(days=95)); ax.set_ylabel("k€ par mois")
+ax.set_xlim(t[0], t[-1] + pd.Timedelta(days=95)); ax.set_ylabel("k$ par mois")
 ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7])); ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%Y"))
 ax.annotate("décembre 2025 : le pic de trois ans", xy=(t[-1], m["Site"].iloc[-1]), xytext=(t[-3], 84), ha="right", arrowprops=dict(arrowstyle="->", color=style.MUET))
-ax.set_title("Chiffre d'affaires mensuel par canal, 2023-2025", loc="left", fontweight="bold")
+ax.set_title("En 2025, le Site passe devant la Boutique", loc="left", fontweight="bold")
 O.sauver(fig, "ch03-serie-mensuelle.png")
-print("pic :", m.sum(axis=1).idxmax(), "|", O.fr(m.sum(axis=1).max()), "k€")
+print("pic :", m.sum(axis=1).idxmax(), "|", O.fr(m.sum(axis=1).max()), "k$")
+devant = m["Site"] > m["Boutique"]
+print("mois où le Site dépasse la Boutique :", devant.groupby(devant.index.year).sum().to_dict())
 ```
 <!--sortie-->
 ```text
 figure : ch03-serie-mensuelle.png
-pic : 2025-12 | 184 k€
+pic : 2025-12 | 184 k$
+mois où le Site dépasse la Boutique : {2023: 0, 2024: 3, 2025: 10}
 ```
-<!--sortie-->
 
 ![Chiffre d'affaires mensuel par canal : étiquettes directes, une annotation sur le fait marquant.](figures/ch03-serie-mensuelle.png)
 
-On voit d'un coup d'œil la **saisonnalité** (un pic chaque fin d'année), la croissance du Site (de 422 à 618 k€ par an en trois ans), et le fait que le Site dépasse la Boutique en décembre 2025. L'annotation (`ax.annotate`) désigne l'unique fait sur lequel on veut attirer le regard : **une annotation par graphique suffit** ; dix annotations noient le message.
+On voit d'un coup d'œil la **saisonnalité** (un pic chaque fin d'année), la croissance du Site (de 422 k\$ en 2023 à 618 k\$ en 2025), et le Site qui passe devant la Boutique : jamais en 2023, trois mois en 2024, dix mois sur douze en 2025. L'annotation (`ax.annotate`) désigne l'unique fait sur lequel on veut attirer le regard : **une annotation par graphique suffit** ; dix annotations noient le message.
 
 ### 3.1.4 Histogrammes et nuages de points
 
@@ -148,21 +145,21 @@ g.hist(panier, bins=np.arange(0, 700, 20), color=style.BLEU)
 d.hist(panier, bins=np.logspace(np.log10(panier.min()), np.log10(panier.max()), 30), color=style.BLEU)
 d.set_xscale("log")
 for ax_, titre in ((g, "échelle linéaire"), (d, "échelle logarithmique")):
-    ax_.axvline(panier.median(), color=style.ORANGE); ax_.set_title(titre); ax_.set_xlabel("panier (€)")
-g.text(panier.median() + 10, g.get_ylim()[1] * 0.9, f"médiane {panier.median():.0f} €", color=style.ORANGE)
+    ax_.axvline(panier.median(), color=style.ORANGE); ax_.set_title(titre); ax_.set_xlabel("panier ($)")
+g.set_ylabel("commandes")
+g.text(panier.median() + 10, g.get_ylim()[1] * 0.9, f"médiane {panier.median():.0f} $", color=style.ORANGE)
 O.sauver(fig, "ch03-histogrammes.png")
-print(len(panier), "commandes | moyenne", round(panier.mean(), 1), "| médiane", round(panier.median(), 1), "| maximum", round(panier.max()))
+print(len(panier), "commandes | moyenne", round(panier.mean(), 1), "| médiane", round(panier.median(), 1), "| maximum", round(panier.max()), "| au-delà de 680 $ :", int((panier > 680).sum()))
 ```
 <!--sortie-->
 ```text
 figure : ch03-histogrammes.png
-12946 commandes | moyenne 102.3 | médiane 81.6 | maximum 988
+12946 commandes | moyenne 102.3 | médiane 81.6 | maximum 988 | au-delà de 680 $ : 9
 ```
-<!--sortie-->
 
-![Les paniers de 2025 : une queue vers la droite à gauche, une forme presque symétrique à droite, sur échelle logarithmique.](figures/ch03-histogrammes.png)
+![Les paniers de 2025. Au graphique de gauche, échelle linéaire, une longue queue s'étire vers les gros paniers ; au graphique de droite, échelle logarithmique, la forme est presque symétrique.](figures/ch03-histogrammes.png)
 
-La médiane (82 €) est nettement sous la moyenne (102 €) : la distribution est étirée vers les gros paniers. Sur l'échelle logarithmique, la forme devient presque symétrique, signe que les paniers se comportent comme des **produits** de facteurs plutôt que comme des sommes. Le choix de l'échelle est une décision d'analyste, et l'on **dit** laquelle on a prise.
+La médiane (82 \$) est nettement sous la moyenne (102 \$) : la distribution est étirée vers les gros paniers. Sur l'échelle logarithmique, la forme devient presque symétrique, ce que l'on attend de montants issus d'une **multiplication** de facteurs (un prix, une quantité, une remise) plutôt que d'une somme. Le choix de l'échelle est une décision d'analyste, et l'on **dit** laquelle on a prise. On dit aussi ce qui manque : les classes du graphique de gauche s'arrêtent à 680 \$, et les 9 plus gros paniers n'y figurent pas.
 
 Le nuage de points, lui, sert à voir une relation sans la supposer. Voici la dépense publicitaire quotidienne contre le nombre de commandes, en distinguant les jours de promotion.
 
@@ -172,8 +169,9 @@ fig, ax = plt.subplots(figsize=(5.6, 3.4))
 for promo, couleur, nom in ((0, style.MUET, "jour ordinaire"), (1, style.ORANGE, "jour de promotion")):
     d_ = j25[j25["promo_active"] == promo]
     ax.scatter(d_["depense_pub"], d_["nb_commandes"], s=14, alpha=0.6, color=couleur, label=nom)
-ax.set(xlabel="dépense publicitaire du jour (€)", ylabel="commandes du jour")
-ax.legend(loc="upper left")
+ax.set(xlabel="dépense publicitaire du jour ($)", ylabel="commandes du jour")
+ax.legend(loc="upper left", fontsize=8)
+ax.set_title("Plus de publicité, plus de commandes : un lien, pas une preuve", loc="left", fontweight="bold", fontsize=9)
 O.sauver(fig, "ch03-nuage.png")
 print("corrélation :", round(j25["depense_pub"].corr(j25["nb_commandes"]), 2))
 ```
@@ -182,7 +180,6 @@ print("corrélation :", round(j25["depense_pub"].corr(j25["nb_commandes"]), 2))
 figure : ch03-nuage.png
 corrélation : 0.54
 ```
-<!--sortie-->
 
 ![Dépense publicitaire et commandes, jour par jour en 2025 : une liaison nette, qui n'est pas une cause (volume III, chapitre 2).](figures/ch03-nuage.png)
 
@@ -198,20 +195,19 @@ for ax, canal in zip(axes, O.CANAUX):
     ax.plot(t, m[canal], color=O.COUL[canal])
     ax.set_title(canal, loc="left", color=O.COUL[canal], fontweight="bold")
     ax.xaxis.set_major_locator(mdates.YearLocator()); ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-axes[0].set_ylabel("k€ par mois")
+axes[0].set_ylabel("k$ par mois")
 O.sauver(fig, "ch03-petits-multiples.png")
-print("maximum mensuel (k€) :", {c: round(m[c].max()) for c in O.CANAUX})
+print("maximum mensuel (k$) :", {c: round(m[c].max()) for c in O.CANAUX})
 ```
 <!--sortie-->
 ```text
 figure : ch03-petits-multiples.png
-maximum mensuel (k€) : {'Boutique': 81, 'Site': 90, 'Réseaux': 20}
+maximum mensuel (k$) : {'Boutique': 81, 'Site': 90, 'Réseaux': 20}
 ```
-<!--sortie-->
 
 ![Un petit graphique par canal, sur la même échelle verticale : le canal Réseaux est petit, et on le voit.](figures/ch03-petits-multiples.png)
 
-Avec `sharey=True`, le canal Réseaux apparaît **petit**, ce qu'il est (un maximum de 20 k€ par mois, contre 90 pour le Site). Sans cet argument, chaque graphique serait étiré sur toute la hauteur et le canal Réseaux paraîtrait aussi important que les autres. Choisir d'**uniformiser ou non** l'échelle est un choix de sens : on uniformise pour comparer des ordres de grandeur, on libère pour comparer des **formes**.
+Avec `sharey=True`, le canal Réseaux apparaît **petit**, ce qu'il est (un maximum de 20 k\$ par mois, contre 90 pour le Site). Sans cet argument, chaque graphique serait étiré sur toute la hauteur et le canal Réseaux paraîtrait aussi important que les autres. Choisir d'**uniformiser ou non** l'échelle est un choix de sens : on uniformise pour comparer des ordres de grandeur, on libère pour comparer des **formes**.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : applications 3.1 et 3.2, exercices 3.1 à 3.4.
 
@@ -233,14 +229,13 @@ print({n: getattr(style, n) for n in ("BLEU", "ORANGE", "AQUA", "VIOLET", "ROUGE
 ```text
 {'BLEU': '#2a78d6', 'ORANGE': '#eb6834', 'AQUA': '#1baf7a', 'VIOLET': '#4a3aa7', 'ROUGE': '#e34948'}
 ```
-<!--sortie-->
 
 Une palette est un **choix de conception** : cinq couleurs distinctes, dans un ordre fixe, et la **même couleur pour la même chose** dans tout le document (le Site est toujours orange). Il faut aussi la **mesurer** : le rapport de contraste entre une couleur et le fond (formule des règles d'accessibilité du web, qui demandent au moins 3 pour un élément graphique).
 
 ```python
 def luminance(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+    c = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 
 def contraste(a, b):
@@ -253,11 +248,10 @@ print({n: round(contraste(getattr(style, n), style.SURFACE), 1) for n in ("BLEU"
 ```text
 {'BLEU': 4.3, 'ORANGE': 3.1, 'AQUA': 2.7, 'ROUGE': 3.9, 'VIOLET': 8.3, 'GRILLE': 1.3}
 ```
-<!--sortie-->
 
-Le bleu (4,3), l'orange (3,1) et le rouge (3,9) passent le seuil de 3 ; l'**aqua** (2,7) reste en dessous : on ne doit **jamais** s'y fier seul. Dans nos graphiques, la couleur de l'aqua est toujours doublée d'un **nom** (étiquette directe) : la couleur n'est jamais la seule information. Cette règle d'accessibilité est développée au chapitre 1 (section 1.3). La grille, volontairement, a un contraste de 1,3 : elle doit se **voir à peine**.
+Le violet (8,3), le bleu (4,3), le rouge (3,9) et l'orange (3,1) passent le seuil de 3 ; l'**aqua** (2,7) reste en dessous : on ne doit **jamais** s'y fier seul. Dans nos graphiques, la couleur de l'aqua est toujours doublée d'un **nom** (étiquette directe) : la couleur n'est jamais la seule information. Cette règle d'accessibilité est développée au chapitre 1 (section 1.3). La grille, volontairement, a un contraste de 1,3 : elle doit se **voir à peine**.
 
-**Enregistrer** une figure demande de choisir le **format** et la **résolution**. Un graphique pour un document imprimé ou projeté s'enregistre en **image** (PNG) à 200 points par pouce, ou en **vectoriel** (SVG, PDF), qui reste net à toute taille et pèse peu pour un graphique simple.
+**Enregistrer** une figure demande de choisir le **format** et la **résolution**. Un graphique pour un document imprimé ou projeté s'enregistre en **image** (PNG) à 200 points par pouce (un imprimeur en demande souvent 300), ou en **vectoriel** (SVG, PDF), qui reste net à toute taille et pèse peu pour un graphique simple.
 
 ```python
 import os, tempfile
@@ -274,9 +268,8 @@ O.supprimer_dossier(dossier)
 ```text
 taille en Ko : {'png': 23, 'svg': 19, 'pdf': 10}
 ```
-<!--sortie-->
 
-Pour ce graphique simple, le vectoriel pèse moins que l'image. Il pèse **plus** pour un nuage de 100 000 points (chaque point est un objet) : on rastérise alors (`rasterized=True`). La règle pratique : **vectoriel pour les graphiques à peu d'éléments, PNG pour les nuages denses et pour le web**. La taille de la figure (`figsize`, en pouces) doit correspondre à l'emplacement visé : une figure de 5,6 pouces de large tient dans une colonne de rapport sans être réduite, et le texte reste à la taille voulue.
+Pour ce graphique simple, le vectoriel pèse moins que l'image. Il pèse **plus** pour un nuage de 100 000 points (chaque point est un objet) : on rastérise alors (`rasterized=True`). La règle pratique : **vectoriel pour les graphiques à peu d'éléments, PNG pour les nuages denses et pour les outils qui n'acceptent pas le vectoriel**. La taille de la figure (`figsize`, en pouces) doit correspondre à l'emplacement visé : une figure de 5,6 pouces de large tient dans une colonne de rapport sans être réduite, et le texte reste à la taille voulue.
 
 ### 3.1.7 seaborn : les graphiques statistiques
 
@@ -287,7 +280,7 @@ Les paniers par canal, avec une **boîte à moustaches** (médiane, quartiles, v
 ```python
 p25 = x[x["annee"] == 2025].groupby(["id_commande", "canal"], as_index=False)["montant"].sum()
 g = sns.catplot(data=p25, x="canal", y="montant", order=O.CANAUX, kind="box", hue="canal", palette=O.COUL, height=3.2, aspect=1.5, fliersize=2)
-g.set_axis_labels("", "panier (€)")
+g.set_axis_labels("", "panier ($)")
 g.figure.subplots_adjust(top=0.86)
 g.figure.suptitle("Les paniers se ressemblent d'un canal à l'autre", x=0.02, ha="left", fontweight="bold")
 O.sauver(g.figure, "ch03-seaborn-paniers.png")
@@ -298,18 +291,17 @@ print(p25.groupby("canal")["montant"].median().round(1).reindex(O.CANAUX).to_dic
 figure : ch03-seaborn-paniers.png
 {'Boutique': 82.0, 'Site': 81.2, 'Réseaux': 81.2}
 ```
-<!--sortie-->
 
 ![Distribution des paniers par canal (seaborn, boîtes à moustaches).](figures/ch03-seaborn-paniers.png)
 
-Les trois boîtes sont presque identiques : les médianes vont de 81 à 82 €. Sans le graphique, on aurait pu croire à un panier plus élevé sur le Site ; avec lui, on voit qu'il n'y a **pas de différence** de panier entre les canaux (la différence est dans le **nombre** de commandes). La **carte thermique** (`heatmap`) montre deux variables catégorielles et une valeur : ici, le nombre moyen de commandes par jour selon le mois et le jour de la semaine.
+Les trois boîtes sont presque identiques : les médianes vont de 81 à 82 \$. Sans le graphique, on aurait pu croire à un panier plus élevé sur le Site ; avec lui, on voit que le panier ne diffère **presque pas** d'un canal à l'autre (la différence est dans le **nombre** de commandes). La **carte thermique** (`heatmap`) montre deux variables catégorielles et une valeur : ici, le nombre moyen de commandes par jour selon le mois et le jour de la semaine.
 
 ```python
 piv = j25.pivot_table(index="mois", columns="jour_semaine", values="nb_commandes", aggfunc="mean")
 fig, ax = plt.subplots(figsize=(6.2, 4))
 sns.heatmap(piv, annot=True, fmt=".0f", cmap=style.SEQ, cbar=False, linewidths=0.5, ax=ax)
-ax.set_xticklabels(["lun", "mar", "mer", "jeu", "ven", "sam", "dim"], rotation=0); ax.set(xlabel="", ylabel="mois"); ax.grid(False)
-ax.set_title("Commandes par jour en moyenne, 2025 : le samedi et décembre", loc="left", fontweight="bold")
+ax.set_xticklabels(["lun", "mar", "mer", "jeu", "ven", "sam", "dim"], rotation=0); ax.set(xlabel="", ylabel="mois"); ax.tick_params(axis="y", rotation=0); ax.grid(False)
+ax.set_title("Le samedi et décembre ressortent (commandes par jour, 2025)", loc="left", fontweight="bold", fontsize=10)
 O.sauver(fig, "ch03-seaborn-carte-thermique.png")
 print("samedi de décembre :", round(piv.loc[12, 6]), "| dimanche de janvier :", round(piv.loc[1, 7]))
 ```
@@ -318,26 +310,24 @@ print("samedi de décembre :", round(piv.loc[12, 6]), "| dimanche de janvier :",
 figure : ch03-seaborn-carte-thermique.png
 samedi de décembre : 85 | dimanche de janvier : 20
 ```
-<!--sortie-->
 
 ![Commandes moyennes par jour selon le mois et le jour de la semaine (carte thermique).](figures/ch03-seaborn-carte-thermique.png)
 
 Le samedi de décembre compte 85 commandes en moyenne, le dimanche de janvier 20 : un rapport de plus de quatre. Une carte thermique est un bon outil pour les **motifs croisés** (saison × semaine), à condition de **noter les valeurs** dans les cases (`annot=True`) et d'utiliser une échelle de couleur **séquentielle** (du clair au foncé), pas un arc-en-ciel.
 
-Reste une subtilité sur laquelle seaborn est discret : ses graphiques **ajoutent des intervalles de confiance par défaut** (une bande autour d'une courbe ou une barre d'erreur sur une barre). Cet intervalle décrit l'incertitude sur la **moyenne**, calculée par rééchantillonnage des observations ; il **suppose** que les observations sont **indépendantes**, et il ne décrit pas la **dispersion** des valeurs.
+Reste une subtilité sur laquelle seaborn est discret : plusieurs de ses graphiques **ajoutent des intervalles de confiance par défaut** (une bande autour de la courbe de `lineplot`, une barre d'erreur sur les barres de `barplot`). Cet intervalle décrit l'incertitude sur la **moyenne**, calculée par rééchantillonnage des observations ; il **suppose** que les observations sont **indépendantes**, et il ne décrit pas la **dispersion** des valeurs.
 
 ```python
 dec = j[j["mois"] == 12]["nb_commandes"]
 se = dec.std() / np.sqrt(len(dec))
-print("décembre :", len(dec), "jours | moyenne", round(dec.mean(), 1), "| écart-type des jours", round(dec.std(), 1), "| erreur type de la moyenne", round(se, 2))
+print("décembre, 3 années :", len(dec), "jours | moyenne", round(dec.mean(), 1), "| écart-type des jours", round(dec.std(), 1), "| erreur type de la moyenne", round(se, 2))
 print("intervalle de confiance de la moyenne : %.1f à %.1f | jours observés : %d à %d" % (dec.mean() - 1.96 * se, dec.mean() + 1.96 * se, dec.min(), dec.max()))
 ```
 <!--sortie-->
 ```text
-décembre : 93 jours | moyenne 55.9 | écart-type des jours 13.9 | erreur type de la moyenne 1.44
+décembre, 3 années : 93 jours | moyenne 55.9 | écart-type des jours 13.9 | erreur type de la moyenne 1.44
 intervalle de confiance de la moyenne : 53.1 à 58.8 | jours observés : 31 à 97
 ```
-<!--sortie-->
 
 La moyenne de décembre est connue à environ **±3 commandes** près (de 53 à 59), alors que les jours individuels vont de 31 à 97. Un lecteur qui prend la bande pour la **plage de variation des jours** se trompe d'un facteur dix environ. Quand le graphique doit montrer la variabilité, on montre les **jours** (boîte à moustaches, nuage) ; quand il doit montrer la précision d'une moyenne, on montre l'intervalle **et on le dit dans la légende**.
 
@@ -350,7 +340,7 @@ def figure_ventes_canal(donnees, annee):
     ca = donnees[donnees["annee"] == annee].groupby("canal")["montant"].sum().sort_values(ascending=False) / 1000
     fig, ax = plt.subplots(figsize=(5.6, 3.2))
     barres = ax.bar(ca.index, ca.values, color=[O.COUL[c] for c in ca.index], width=0.62)
-    ax.bar_label(barres, labels=[f"{O.fr(v)} k€" for v in ca.values], padding=3)
+    ax.bar_label(barres, labels=[f"{O.fr(v)} k$" for v in ca.values], padding=3)
     ax.set(ylim=(0, ca.max() * 1.15), yticks=[]); ax.grid(False)
     return fig
 
@@ -366,7 +356,6 @@ for annee in (2024, 2025):
 2024 | hauteurs des barres : [558.1, 502.5, 128.8] | égales au tableau : True
 2025 | hauteurs des barres : [617.7, 561.0, 146.1] | égales au tableau : True
 ```
-<!--sortie-->
 
 On ne teste pas les **pixels** (ils changent d'une version à l'autre) mais les **données dessinées** : les hauteurs des barres, les valeurs des lignes (`ax.lines[0].get_ydata()`), le texte du titre. Ce test attrape l'erreur la plus grave d'un graphique, celle qui ne se voit pas : une barre qui montre un autre chiffre que celui du tableau. Deux autres règles de reproductibilité : **fixer les graines** quand le graphique contient de l'aléatoire (un nuage décalé aléatoirement pour ne pas empiler les points, `rng = np.random.default_rng(0)`) et **enregistrer la figure par le script**, jamais par une capture d'écran.
 
@@ -383,13 +372,13 @@ l <- read.csv(file.path(dossier, "lignes_commande.csv")); cm <- read.csv(file.pa
 ca <- inner_join(l, cm, by = "id_commande") |> filter(substr(date_commande, 1, 4) == "2025") |>
   group_by(canal) |> summarise(ca = sum(montant) / 1000)
 p <- ggplot(ca, aes(reorder(canal, -ca), ca, fill = canal)) + geom_col(width = 0.62) +
-  geom_text(aes(label = paste(format(round(ca), big.mark = " "), "k€")), vjust = -0.5) +
+  geom_text(aes(label = paste(format(round(ca), big.mark = " "), "k$")), vjust = -0.5) +
   scale_fill_manual(values = c(Boutique = "#2a78d6", Site = "#eb6834", Réseaux = "#1baf7a")) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
   labs(x = NULL, y = NULL, title = "Le Site et la Boutique font 89 % du chiffre d'affaires 2025") +
   theme_minimal() + theme(legend.position = "none", axis.text.y = element_blank(), panel.grid = element_blank(),
                           plot.title = element_text(face = "bold", size = 10), plot.title.position = "plot")
-ggsave(file.path(dirname(dossier), "figures", "ch03-ggplot-barres.png"), p, width = 6.2, height = 3.2, dpi = 200)
+ggsave(file.path(dirname(dossier), "figures", "ch03-ggplot-barres.png"), p, width = 6.2, height = 3.2, dpi = 200, bg = "white")
 print(as.data.frame(ca |> mutate(ca = round(ca, 1))))
 ```
 <!--sortie-->
@@ -399,14 +388,13 @@ print(as.data.frame(ca |> mutate(ca = round(ca, 1))))
 2  Réseaux 146.1
 3     Site 617.7
 ```
-<!--sortie-->
 
 ![Le même graphique avec ggplot2 : mêmes données, mêmes couleurs, syntaxe en couches.](figures/ch03-ggplot-barres.png)
 
 Les deux figures disent la même chose. La différence est dans la **manière de penser** : ggplot2 **décrit** le graphique (on additionne des couches avec `+`), matplotlib le **dessine** (on donne des ordres à un Axes). Le tableau suivant met en regard les gestes équivalents.
 
 | Geste | matplotlib / seaborn | ggplot2 |
-|---|---|---|
+|----------------------|------------------------------|------------------------------|
 | Barres | `ax.bar(x, y)` | `geom_col()` |
 | Nuage de points | `ax.scatter(x, y)` | `geom_point()` |
 | Courbe | `ax.plot(x, y)` | `geom_line()` |
@@ -422,7 +410,7 @@ Les deux figures disent la même chose. La différence est dans la **manière de
 matplotlib et seaborn ne sont pas les seules options, et il est utile d'en connaître d'autres, ne serait-ce que pour reconnaître leur code. Nous ne les exécutons pas ici (elles ne font pas partie de l'environnement du livre) ; leurs fonctionnalités sont à **vérifier dans la documentation de votre version**.
 
 - **plotnine** reprend la grammaire des graphiques de ggplot2 en Python : on écrit `ggplot(donnees, aes(...)) + geom_col()`, comme en 3.1.9. C'est le choix naturel pour qui vient de R.
-- **Altair** est **déclaratif** : on décrit le lien entre colonnes et attributs visuels, et la bibliothèque produit une spécification (au format JSON, de la famille Vega-Lite) que le navigateur dessine. Les graphiques sont interactifs par construction, et la spécification est un texte que l'on peut versionner.
+- **Altair** est **déclaratif** : on décrit le lien entre colonnes et attributs visuels, et la bibliothèque produit une spécification (au format JSON, de la famille Vega-Lite) que le navigateur dessine. Les graphiques deviennent interactifs avec très peu de code, et la spécification est un texte que l'on peut versionner.
 - **Bokeh** produit, comme plotly, des pages web interactives, avec un accent sur les grands volumes de données et sur les applications serveur.
 
 Le choix se règle sur trois questions : **le support** (image fixe ou page web), **l'équipe** (quelle syntaxe connaît-elle ?) et **le contrôle** dont on a besoin (matplotlib reste le plus fin). Quelle que soit la bibliothèque, les règles des chapitres 1 et 2 ne changent pas : un outil ne choisit ni le message, ni le bon type de graphique.
@@ -431,16 +419,14 @@ Le choix se règle sur trois questions : **le support** (image fixe ou page web)
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : applications 3.3 à 3.5, exercices 3.5 à 3.9.
 
-<!--sortie-->
-
 
 ## 3.2 plotly et graphiques interactifs
 
-Un graphique **interactif** réagit à la souris : une infobulle apparaît au survol, on peut zoomer, masquer une série en cliquant sur sa légende. Pour la gérante qui voulait « cliquer pour voir le détail », c'est la réponse naturelle, et **plotly** est la bibliothèque libre la plus répandue pour cela. Ses figures sont des pages web : elles s'ouvrent dans un navigateur, s'insèrent dans un tableau de bord (section 3.3) et s'envoient en pièce jointe. Dans ce livre papier, on ne peut pas cliquer : les figures de cette section sont donc de **vraies captures** (navigateur sans interface) de pages plotly **réelles**, avec le geste simulé (survol, clic) indiqué dans la légende.
+Un graphique **interactif** réagit à la souris : une infobulle apparaît au survol, on peut zoomer, masquer une série en cliquant sur sa légende. Pour la gérante qui voulait « cliquer pour voir le détail », c'est la réponse naturelle, et **plotly** est l'une des bibliothèques libres les plus répandues pour cela. Ses figures sont des pages web : elles s'ouvrent dans un navigateur, s'insèrent dans un tableau de bord (section 3.3) et s'envoient en pièce jointe. Dans ce livre papier, on ne peut pas cliquer : les figures de cette section sont donc de **vraies captures** (navigateur sans interface) de pages plotly **réelles**, avec le geste simulé (survol, clic) indiqué dans la légende.
 
 ### 3.2.1 Deux niveaux : plotly express et graph_objects
 
-plotly s'utilise à deux niveaux. **plotly express** (`px`) fabrique une figure complète en une ligne à partir d'un tableau, un peu comme seaborn. **graph_objects** (`go`) construit la figure pièce par pièce, comme matplotlib, et permet tout régler. On commence par `px`, on descend à `go` quand il faut une personnalisation précise.
+plotly s'utilise à deux niveaux. **plotly express** (`px`) fabrique une figure complète en une ligne à partir d'un tableau, un peu comme seaborn. **graph_objects** (`go`) construit la figure pièce par pièce, comme matplotlib, et permet de tout régler. On commence par `px`, on descend à `go` quand il faut une personnalisation précise.
 
 ```python
 import os
@@ -457,9 +443,8 @@ print("mêmes hauteurs :", sorted(float(v) for s in f1.data for v in s.y) == sor
 Figure | 3 série(s) pour px, 1 pour go | ['data', 'layout']
 mêmes hauteurs : True
 ```
-<!--sortie-->
 
-Une figure plotly est une simple **structure de données** : des séries (`data`) et une mise en page (`layout`), que l'on peut afficher, modifier ou convertir en texte JSON. C'est ce qui permet à la page web de la redessiner à chaque geste. Notez que `px` crée **une série par valeur de la colonne de couleur** (ici trois séries d'une barre), alors que notre figure `go` n'a qu'une série de trois barres : le résultat visible est le même, la structure interne ne l'est pas.
+Une figure plotly est une simple **structure de données** : des séries (`data`, que plotly appelle *traces*) et une mise en page (`layout`), que l'on peut afficher, modifier ou convertir en texte JSON. C'est ce qui permet à la page web de la redessiner à chaque geste. Notez que `px` crée **une série par valeur de la colonne de couleur** (ici trois séries d'une barre), alors que notre figure `go` n'a qu'une série de trois barres : le résultat visible est le même, la structure interne ne l'est pas.
 
 ### 3.2.2 Survol, zoom, légende : l'interactivité en trois gestes
 
@@ -468,8 +453,8 @@ Voici le graphique des ventes par canal, rendu interactif et habillé d'un **gab
 ```python
 dossier = O.dossier_temp()
 fig = px.bar(ca, x="canal", y="montant", color="canal", color_discrete_map=O.COUL, template="simple_white")
-fig.update_traces(hovertemplate="<b>%{x}</b><br>%{y:,.0f} € en 2025<extra></extra>")
-fig.update_layout(separators=", ", showlegend=False, xaxis_title=None, yaxis_title="€", title="Chiffre d'affaires 2025 par canal : survolez une barre")
+fig.update_traces(hovertemplate="<b>%{x}</b><br>%{y:,.0f} $ en 2025<extra></extra>")
+fig.update_layout(separators=", ", showlegend=False, xaxis_title=None, yaxis_title="$", title="Chiffre d'affaires 2025 par canal : survolez une barre")
 barres = os.path.join(dossier, "barres.html")
 fig.write_html(barres, include_plotlyjs=True)
 print("page HTML autonome :", round(os.path.getsize(barres) / 1e6, 1), "Mo")
@@ -480,18 +465,17 @@ O.capturer_html(barres, os.path.join(O.FIG, "ch03-plotly-barres.png"), 900, 460,
 page HTML autonome : 4.8 Mo
 capture existante : ch03-plotly-barres.png
 ```
-<!--sortie-->
 
-![Capture réelle d'une figure plotly : le survol de la barre du Site affiche une infobulle ; la barre d'outils (appareil photo, zoom, déplacement, sélection, réinitialisation) est en haut à droite.](figures/ch03-plotly-barres.png)
+![Capture réelle d'une figure plotly : le survol de la barre de la Boutique affiche une infobulle ; la barre d'outils (appareil photo, zoom, déplacement, sélection, réinitialisation) est en haut à droite.](figures/ch03-plotly-barres.png)
 
-Le fichier HTML pèse plusieurs mégaoctets parce qu'il **embarque la bibliothèque** (`include_plotlyjs=True`) : il fonctionne **hors ligne**, ce qui est ce qu'on veut pour un envoi par courriel ; avec `include_plotlyjs="cdn"`, il ne fait que quelques dizaines de kilo-octets mais exige une connexion pour charger la bibliothèque. Pour une série temporelle, deux réglages changent tout : le **mode de survol unifié** (`hovermode="x unified"`), qui affiche toutes les séries d'un même mois dans une seule infobulle, et le **curseur de plage** (`rangeslider`), qui permet de zoomer sur une période.
+Le fichier HTML pèse plusieurs mégaoctets parce qu'il **embarque la bibliothèque**, avec l'option `include_plotlyjs=True` : il fonctionne **hors ligne**, ce qui est ce qu'on veut pour un envoi par courriel ; avec la valeur `"cdn"` à la place de `True`, il ne fait qu'une dizaine de kilo-octets mais exige une connexion pour charger la bibliothèque. Pour une série temporelle, deux réglages changent tout : le **mode de survol unifié** (`hovermode="x unified"`), qui affiche toutes les séries d'un même mois dans une seule infobulle, et le **curseur de plage** (`rangeslider`), qui permet de zoomer sur une période.
 
 ```python
 mois = x.groupby([x["mois"].dt.to_timestamp().rename("mois"), "canal"], as_index=False)["montant"].sum()
 fig = px.line(mois, x="mois", y="montant", color="canal", color_discrete_map=O.COUL, template="simple_white")
-fig.update_traces(hovertemplate="%{y:,.0f} €")
+fig.update_traces(hovertemplate="%{y:,.0f} $")
 fig.update_xaxes(rangeslider_visible=True, tickformat="%m/%Y")
-fig.update_layout(separators=", ", hovermode="x unified", yaxis_title="€ par mois", xaxis_title=None, legend_title=None, title="Chiffre d'affaires mensuel par canal")
+fig.update_layout(separators=", ", hovermode="x unified", yaxis_title="$ par mois", xaxis_title=None, legend_title=None, title="Chiffre d'affaires mensuel par canal")
 serie = os.path.join(dossier, "serie.html")
 fig.write_html(serie, include_plotlyjs=True)
 O.capturer_html(serie, os.path.join(O.FIG, "ch03-plotly-survol.png"), 1000, 520, survol=(0.78, 0.3))
@@ -502,7 +486,6 @@ print("séries :", [t.name for t in fig.data])
 capture existante : ch03-plotly-survol.png
 séries : ['Boutique', 'Réseaux', 'Site']
 ```
-<!--sortie-->
 
 ![Capture réelle : survol unifié d'un mois (les trois canaux dans une infobulle) et curseur de plage sous le graphique.](figures/ch03-plotly-survol.png)
 
@@ -518,7 +501,6 @@ print("captures de la section :", sorted(f for f in os.listdir(O.FIG) if f.start
 capture existante : ch03-plotly-zoom.png
 captures de la section : ['ch03-plotly-barres.png', 'ch03-plotly-survol.png', 'ch03-plotly-zoom.png']
 ```
-<!--sortie-->
 
 ![Capture réelle : légende cliquée (série masquée) et zone agrandie par glissé.](figures/ch03-plotly-zoom.png)
 
@@ -528,7 +510,7 @@ L'interactivité **aide** quand le lecteur doit **explorer** : beaucoup de point
 
 1. **Le support est fixe.** Un rapport imprimé, un PDF, une diapositive : le survol n'existe pas. Une figure destinée à ces supports doit **se suffire à elle-même** : étiquettes directes, annotation du fait marquant, titre qui dit le message, comme en 3.1.
 2. **Le message ne doit pas se chercher.** Si le fait important n'apparaît qu'au survol, la plupart des lecteurs ne le verront pas. L'information essentielle est **visible sans geste** ; l'interactivité n'apporte que le **détail**.
-3. **L'accessibilité.** Une infobulle ne s'obtient pas au clavier, ni avec un lecteur d'écran, ni sur un téléphone sans souris sans geste précis. On double l'interactivité d'un **tableau** ou d'un **texte alternatif** qui donne le message.
+3. **L'accessibilité.** Par défaut, une infobulle ne s'obtient ni au clavier, ni avec un lecteur d'écran, et sur un téléphone, sans souris, elle demande un geste précis. On double l'interactivité d'un **tableau** ou d'un **texte alternatif** qui donne le message.
 4. **La reproductibilité.** Une page interactive est difficile à archiver et à citer ; on **garde une image** de ce qui a été montré à la réunion.
 
 > ⚠️ **Piège.** Une figure interactive **séduit** : elle donne l'impression d'une analyse approfondie. Mais l'ajout de survol et de zoom n'améliore ni la question, ni la justesse du chiffre. Un bon graphique statique vaut mieux qu'un mauvais graphique interactif.
@@ -556,14 +538,14 @@ Une pratique courante : **explorer** avec plotly, **livrer** une image matplotli
 
 ## 3.3 ➕ Pour aller plus loin : tableaux de bord avec Dash, Streamlit et Shiny
 
-Les outils de tableau de bord à interface graphique (chapitre 2) ne conviennent pas toujours : on peut vouloir un tableau de bord **versionné**, **testé**, branché sur n'importe quelle source, déployable sans licence. Trois outils **libres** répondent à ce besoin en quelques dizaines de lignes de code : **Dash** (Python, par les auteurs de plotly), **Streamlit** (Python) et **Shiny** (R, et depuis peu Python). Cette section écrit le **même** mini-tableau de bord dans les trois, le **teste** sans navigateur, puis le **photographie** pour de vrai.
+Les outils de tableau de bord à interface graphique (chapitre 2) ne conviennent pas toujours : on peut vouloir un tableau de bord **versionné**, **testé**, branché sur n'importe quelle source, déployable sans coût de licence. Trois outils **libres** répondent à ce besoin en quelques dizaines de lignes de code : **Dash** (Python, par les auteurs de plotly), **Streamlit** (Python) et **Shiny** (R, et depuis 2023 Python aussi). Cette section écrit le **même** mini-tableau de bord dans les trois, le **teste** sans navigateur, puis le **photographie** pour de vrai.
 
 ### 3.3.1 Le cahier des charges commun
 
-La gérante demande : « *un écran avec le chiffre d'affaires et le nombre de commandes, la répartition par catégorie, l'évolution par mois, et deux réglages : les canaux à inclure et l'année.* » Soit deux **entrées** (canaux, année), un **calcul** commun (filtrer les ventes) et trois **sorties** (deux chiffres, un diagramme en barres, une courbe). Les trois outils différent par la façon dont ils relient les entrées aux sorties : c'est leur **modèle d'exécution**.
+La gérante demande : « *un écran avec le chiffre d'affaires et le nombre de commandes, la répartition par catégorie, l'évolution par mois, et deux réglages : les canaux à inclure et l'année.* » Soit deux **entrées** (canaux, année), un **calcul** commun (filtrer les ventes) et des **sorties** : deux chiffres, un diagramme en barres, une courbe. Les trois outils diffèrent par la façon dont ils relient les entrées aux sorties : c'est leur **modèle d'exécution**.
 
 | Outil | Modèle d'exécution | Ce que fait l'outil à chaque changement d'une entrée |
-|---|---|---|
+|------------|----------------------|------------------------------|
 | **Streamlit** | le script se **rejoue** de haut en bas | relance tout le script (les données chargées sont gardées en cache) |
 | **Dash** | des **fonctions de rappel** (callbacks) déclarées | appelle la fonction reliée à l'entrée modifiée, avec ses entrées et sorties déclarées |
 | **Shiny** | un **graphe réactif** | recalcule seulement les expressions qui dépendent de l'entrée modifiée |
@@ -592,7 +574,7 @@ tous = sorted(ventes["canal"].unique())
 canaux = st.sidebar.multiselect("Canaux", tous, default=tous)
 annee = st.sidebar.slider("Année", 2023, 2025, 2025)
 v = ventes[ventes["canal"].isin(canaux) & (ventes["date_commande"].dt.year == annee)]
-st.metric("Chiffre d'affaires (€)", f"{v['montant'].sum():,.0f}".replace(",", " "))
+st.metric("Chiffre d'affaires ($)", f"{v['montant'].sum():,.0f}".replace(",", " "))
 st.metric("Commandes", v["id_commande"].nunique())
 st.plotly_chart(px.bar(v.groupby("categorie", as_index=False)["montant"].sum(), x="categorie", y="montant"))
 mois = v.groupby(v["date_commande"].dt.to_period("M").astype(str), as_index=False)["montant"].sum()
@@ -620,7 +602,6 @@ applications extraites du livre : ['app_dash.py', 'app_shiny.R', 'app_streamlit.
 2025 : ['1 324 764', '12946'] | attendu : 1 324 764 12946
 2024 hors Réseaux : ['1 060 674', '10730'] | attendu : 1 060 674 10730 | exceptions : 0
 ```
-<!--sortie-->
 
 On vérifie ce qui compte : **les chiffres affichés sont ceux du tableau pandas**, après avoir retiré un canal et changé d'année. Le test ne voit pas l'aspect de la page (couleurs, alignement) : il valide le **calcul**, pas le **rendu**. C'est exactement la division du travail qu'on souhaite : la machine vérifie les chiffres, l'œil vérifie la page.
 
@@ -637,7 +618,7 @@ v = pd.read_csv(f"{d}/lignes_commande.csv").merge(p, on="id_produit").merge(c[["
 CANAUX = sorted(v["canal"].unique())
 app = Dash(__name__)
 app.layout = html.Div([html.H3("Ventes de la boutique"), dcc.Checklist(id="canaux", options=CANAUX, value=CANAUX, inline=True),
-    dcc.Slider(2023, 2025, 1, value=2025, id="annee", marks={a: str(a) for a in (2023, 2024, 2025)}), html.Div(id="kpi"),
+    dcc.Slider(2023, 2025, 1, value=2025, id="annee", marks={a: str(a) for a in (2023, 2024, 2025)}), html.Div(id="kpi", style={"marginTop": "16px"}),
     dcc.Graph(id="cat", style={"height": "230px"}), dcc.Graph(id="serie", style={"height": "230px"})], style={"width": "760px", "margin": "auto"})
 ```
 
@@ -646,7 +627,7 @@ app.layout = html.Div([html.H3("Ventes de la boutique"), dcc.Checklist(id="canau
 @app.callback(Output("kpi", "children"), Output("cat", "figure"), Output("serie", "figure"), Input("canaux", "value"), Input("annee", "value"))
 def maj(canaux, annee):
     s = v[v["canal"].isin(canaux) & (v["date_commande"].dt.year == annee)]
-    kpi = f"Chiffre d'affaires : {s['montant'].sum():,.0f} € | commandes : {s['id_commande'].nunique()}".replace(",", " ")
+    kpi = f"Chiffre d'affaires : {s['montant'].sum():,.0f} $ | commandes : {s['id_commande'].nunique()}".replace(",", " ")
     cat = px.bar(s.groupby("categorie", as_index=False)["montant"].sum(), x="categorie", y="montant")
     mois = s.groupby(s["date_commande"].dt.to_period("M").astype(str), as_index=False)["montant"].sum()
     return kpi, cat, px.line(mois, x="date_commande", y="montant")
@@ -668,10 +649,9 @@ print("catégories dans le graphique :", sorted(fig_cat.data[0].x), "| mois :", 
 ```
 <!--sortie-->
 ```text
-Chiffre d'affaires : 1 178 689 € | commandes : 11520 | attendu : 1 178 689 11520
+Chiffre d'affaires : 1 178 689 $ | commandes : 11520 | attendu : 1 178 689 11520
 catégories dans le graphique : ['Bien-être', 'Cuisine', 'Décoration', 'Jardin', 'Maison', 'Papeterie'] | mois : 12
 ```
-<!--sortie-->
 
 ### 3.3.4 Shiny : un graphe réactif
 
@@ -684,7 +664,7 @@ v <- inner_join(read.csv(file.path(d, "lignes_commande.csv")), read.csv(file.pat
   mutate(annee = as.integer(substr(date_commande, 1, 4)), mois = substr(date_commande, 1, 7))
 ui <- fluidPage(titlePanel("Ventes de la boutique"), sidebarLayout(
   sidebarPanel(checkboxGroupInput("canaux", "Canaux", sort(unique(v$canal)), selected = sort(unique(v$canal))),
-               sliderInput("annee", "Année", 2023, 2025, 2025, sep = "")),
+               sliderInput("annee", "Année", 2023, 2025, 2025, step = 1, sep = "")),
   mainPanel(textOutput("kpi"), plotOutput("cat", height = 220), plotOutput("serie", height = 220))))
 ```
 
@@ -692,16 +672,17 @@ ui <- fluidPage(titlePanel("Ventes de la boutique"), sidebarLayout(
 # app_shiny.R (2/2)
 server <- function(input, output, session) {
   sel <- reactive(filter(v, canal %in% input$canaux, annee == input$annee))
-  output$kpi <- renderText(paste0("Chiffre d'affaires : ", format(round(sum(sel()$montant)), big.mark = " "), " € | commandes : ", n_distinct(sel()$id_commande)))
+  output$kpi <- renderText(paste0("Chiffre d'affaires : ", format(round(sum(sel()$montant)), big.mark = " "), " $ | commandes : ", n_distinct(sel()$id_commande)))
   output$cat <- renderPlot(sel() |> group_by(categorie) |> summarise(ca = sum(montant)) |>
-    ggplot(aes(reorder(categorie, -ca), ca)) + geom_col(fill = "#2a78d6") + scale_y_continuous(labels = scales::label_number(big.mark = " ")) + labs(x = NULL, y = "€") + theme_minimal())
+    ggplot(aes(reorder(categorie, -ca), ca)) + geom_col(fill = "#2a78d6") + scale_y_continuous(labels = scales::label_number(big.mark = " ")) + labs(x = NULL, y = "$") + theme_minimal())
   output$serie <- renderPlot(sel() |> group_by(mois) |> summarise(ca = sum(montant)) |>
-    ggplot(aes(mois, ca, group = 1)) + geom_line(color = "#eb6834") + labs(x = NULL, y = "€") + theme_minimal())
+    ggplot(aes(mois, ca, group = 1)) + geom_line(color = "#eb6834") +
+    scale_y_continuous(labels = scales::label_number(big.mark = " ")) + labs(x = NULL, y = "$") + theme_minimal())
 }
 shinyApp(ui, server)
 ```
 
-Le cœur de Shiny est `reactive` : l'expression `sel()` n'est calculée que **si l'une de ses entrées a changé**, et les trois sorties la **réutilisent** (le filtrage n'est fait qu'une fois, pas trois). C'est ce que Streamlit obtient avec le cache et Dash en le recalculant dans la fonction de rappel. `testServer` exécute le serveur **sans navigateur**.
+Le cœur de Shiny est `reactive` : l'expression `sel()` n'est calculée que **si l'une de ses entrées a changé**, et les trois sorties la **réutilisent** (le filtrage n'est fait qu'une fois, pas trois). Streamlit et Dash ne filtrent eux aussi qu'une fois par changement ici, mais pour une autre raison : le script Streamlit filtre en tête, et se rejoue en entier ; dans Dash, une seule fonction de rappel alimente les trois sorties. `testServer` exécute le serveur **sans navigateur**.
 
 ```r
 library(shiny)
@@ -715,12 +696,11 @@ testServer(app, {
 ```
 <!--sortie-->
 ```text
-kpi : Chiffre d'affaires : 1 178 689 € | commandes : 11520 
-kpi : Chiffre d'affaires : 1 060 674 € | commandes : 10730 
+kpi : Chiffre d'affaires : 1 178 689 $ | commandes : 11520 
+kpi : Chiffre d'affaires : 1 060 674 $ | commandes : 10730 
 ```
-<!--sortie-->
 
-Les trois outils donnent, pour les mêmes réglages, le **même chiffre** : c'est la preuve que les trois applications calculent la même chose (la comparaison à pandas dans les deux premiers tests, la lecture du KPI dans le troisième).
+Pour les mêmes réglages, les outils donnent les **mêmes chiffres** : Boutique et Site en 2025 pour Dash et Shiny, Boutique et Site en 2024 pour Streamlit et Shiny. Avec la comparaison à pandas dans les deux premiers tests, c'est un bon indice que les trois applications calculent la même chose.
 
 ### 3.3.5 Les trois applications, photographiées
 
@@ -731,7 +711,7 @@ env = {"DONNEES": os.environ["DONNEES"], "PORT": "{port}"}
 fig_ = lambda nom: os.path.join(O.FIG, nom)
 O.photographier_appli([sys.executable, "-m", "streamlit", "run", os.path.join(apps, "app_streamlit.py"), "--server.headless", "true", "--server.address", "127.0.0.1",
                        "--server.port", "{port}", "--browser.gatherUsageStats", "false"], fig_("ch03-app-streamlit.png"), "Chiffre d'affaires", env=env, hauteur=1450)
-O.photographier_appli([sys.executable, os.path.join(apps, "app_dash.py")], fig_("ch03-app-dash.png"), "Chiffre d'affaires", env=env, hauteur=560)
+O.photographier_appli([sys.executable, os.path.join(apps, "app_dash.py")], fig_("ch03-app-dash.png"), "Chiffre d'affaires", env=env, hauteur=620)
 O.photographier_appli(["Rscript", "-e", "shiny::runApp(file.path(Sys.getenv('TMPDIR'), 'ch03-apps', 'app_shiny.R'), port = {port}, launch.browser = FALSE)"],
                       fig_("ch03-app-shiny.png"), "Chiffre d'affaires", env=env, hauteur=520)
 print(sorted(f for f in os.listdir(O.FIG) if f.startswith("ch03-app-")))
@@ -743,7 +723,6 @@ capture existante : ch03-app-dash.png
 capture existante : ch03-app-shiny.png
 ['ch03-app-dash.png', 'ch03-app-shiny.png', 'ch03-app-streamlit.png']
 ```
-<!--sortie-->
 
 ![Capture réelle de l'application Streamlit : réglages à gauche, deux chiffres, deux graphiques.](figures/ch03-app-streamlit.png)
 
@@ -751,7 +730,7 @@ capture existante : ch03-app-shiny.png
 
 ![Capture réelle de l'application Shiny (R) : mêmes réglages, mêmes chiffres.](figures/ch03-app-shiny.png)
 
-Le **style par défaut** diffère (Streamlit soigne l'apparence sans effort, Dash et Shiny demandent un peu de mise en forme), mais **le contenu est le même**. On voit aussi la limite d'un tableau de bord produit en peu de lignes : pas de titres qui disent un message, pas de hiérarchie visuelle ; la section 2.3 (conception d'un tableau de bord) explique ce que l'on ajouterait avant de le livrer.
+Le **style par défaut** diffère (Streamlit soigne l'apparence sans effort, Dash et Shiny demandent un peu de mise en forme), mais **le contenu est le même**. On voit aussi la limite d'un tableau de bord produit en peu de lignes : pas de titres qui disent un message, des axes étiquetés par des noms de colonnes bruts, pas de hiérarchie visuelle ; la section 2.3 (conception d'un tableau de bord) explique ce que l'on ajouterait avant de le livrer.
 
 ### 3.3.6 Déploiement, secrets, et choix de l'outil
 
@@ -775,7 +754,7 @@ Le fichier `villes.csv` donne, pour chaque ville, deux coordonnées (`x_km`, `y_
 ```python
 v = O.ventes_villes(x)
 print(v.sort_values("ca", ascending=False)[["region", "habitants", "ca", "par_habitant"]].head(5).round({"ca": 0, "par_habitant": 1}))
-print("chiffre d'affaires total des 20 villes :", O.fr(v["ca"].sum()), "€ | habitants :", O.fr(v["habitants"].sum()))
+print("chiffre d'affaires total des 20 villes :", O.fr(v["ca"].sum()), "$ | habitants :", O.fr(v["habitants"].sum()))
 ```
 <!--sortie-->
 ```text
@@ -786,9 +765,8 @@ Ville B  Région 1     170000  164880.0           1.0
 Ville C  Région 3      11300  121696.0          10.8
 Ville D  Région 3      17000  116870.0           6.9
 Ville E  Région 3      47800  102757.0           2.1
-chiffre d'affaires total des 20 villes : 1 324 764 € | habitants : 1 307 700
+chiffre d'affaires total des 20 villes : 1 324 764 $ | habitants : 1 307 700
 ```
-<!--sortie-->
 
 Le **chiffre d'affaires** et le **chiffre d'affaires par habitant** ne racontent pas la même histoire : une grande ville peut vendre beaucoup sans que sa population achète beaucoup. On va le voir de deux façons.
 
@@ -800,22 +778,22 @@ Quand on a un **nombre par lieu**, la carte la plus fidèle est souvent celle de
 fig, ax = plt.subplots(figsize=(6.4, 4.6))
 ax.scatter(v["x_km"], v["y_km"], s=v["ca"] / v["ca"].max() * 1500, color=style.BLEU, alpha=0.55, edgecolor="white")
 for ville, r in v.nlargest(5, "ca").iterrows():
-    ax.annotate(f"{ville}\n{r['ca'] / 1000:.0f} k€", (r["x_km"], r["y_km"]), ha="center", va="center", fontsize=8, color=style.ENCRE)
-ax.set(xlabel="km (plan fictif)", ylabel="km", aspect="equal", xlim=(-5, 125), ylim=(-5, 95)); ax.grid(False)
-ax.set_title("Chiffre d'affaires 2025 par ville (surface du cercle proportionnelle)", loc="left", fontweight="bold", fontsize=10)
+    ax.annotate(f"{ville}\n{r['ca'] / 1000:.0f} k$", (r["x_km"], r["y_km"]), ha="center", va="center", fontsize=8, color=style.ENCRE)
+ax.set(xlabel="km (plan fictif ; surface du cercle = chiffre d'affaires 2025)", ylabel="km", aspect="equal", xlim=(-5, 125), ylim=(-5, 95)); ax.grid(False)
+part5 = v.nlargest(5, "ca")["ca"].sum() / v["ca"].sum() * 100
+ax.set_title(f"Cinq villes sur 20 font {part5:.0f} % du chiffre d'affaires 2025", loc="left", fontweight="bold", fontsize=10)
 O.sauver(fig, "ch03-carte-cercles.png")
-print("les 5 premières villes pèsent", round(v.nlargest(5, "ca")["ca"].sum() / v["ca"].sum() * 100), "% du chiffre d'affaires")
+print("les 5 premières villes pèsent", round(part5), "% du chiffre d'affaires")
 ```
 <!--sortie-->
 ```text
 figure : ch03-carte-cercles.png
 les 5 premières villes pèsent 52 % du chiffre d'affaires
 ```
-<!--sortie-->
 
 ![Carte en cercles proportionnels dans un plan fictif : les 5 premières villes sont annotées.](figures/ch03-carte-cercles.png)
 
-La carte montre **où** se concentre l'activité, et qu'elle n'est pas répartie comme le territoire. On a laissé une échelle en kilomètres et un repère orthonormé (`aspect="equal"`) : sans cela, les distances seraient déformées. Elle ne permet toutefois pas de **lire** les valeurs : pour cela, il faut un tableau ou des barres.
+La carte montre **où** se concentre l'activité : au sud du plan, et non uniformément sur le territoire. On a laissé une échelle en kilomètres et la même échelle sur les deux axes (`aspect="equal"`) : sans cela, les distances seraient déformées. Elle ne permet toutefois pas de **lire** les valeurs des villes sans étiquette : pour cela, il faut un tableau ou des barres.
 
 ### 3.4.3 Une carte colorée (choroplèthe) sur des territoires fictifs
 
@@ -826,30 +804,34 @@ from matplotlib.patches import Polygon
 pts = v[["x_km", "y_km"]].to_numpy()
 zones = O.voronoi_polygones(pts, borne=(0, 120, 0, 90))
 fig, axes = plt.subplots(1, 2, figsize=(9, 3.8))
-for ax, col, titre in zip(axes, ("ca", "par_habitant"), ("chiffre d'affaires (k€)", "chiffre d'affaires par habitant (€)")):
+for ax, col, titre in zip(axes, ("ca", "par_habitant"), ("chiffre d'affaires (k$)", "chiffre d'affaires par habitant ($)")):
     val = v[col] / (1000 if col == "ca" else 1)
     norm = plt.Normalize(val.min(), val.max())
-    for poly, valeur in zip(zones, val):
+    for ville, poly, valeur in zip(v.index, zones, val):
         ax.add_patch(Polygon(poly, facecolor=style.SEQ(norm(valeur)), edgecolor="white", linewidth=1))
+        if ville in ("Ville A", "Ville B", "Ville C", "Ville D"):
+            px_, py_ = v.loc[ville, ["x_km", "y_km"]]
+            ax.text(px_, py_ + 3, ville[-1], ha="center", fontweight="bold", color="white" if norm(valeur) > 0.3 else style.ENCRE)
     ax.scatter(pts[:, 0], pts[:, 1], s=6, color=style.ENCRE); ax.set(xlim=(0, 120), ylim=(0, 90), aspect="equal", xticks=[], yticks=[]); ax.grid(False)
     ax.set_title(titre, loc="left", fontsize=10); fig.colorbar(plt.cm.ScalarMappable(norm, style.SEQ), ax=ax, shrink=0.7)
 O.sauver(fig, "ch03-carte-choroplethe.png")
 print("zones :", len(zones), "| ville la plus foncée, par habitant :", v["par_habitant"].idxmax(), "| en chiffre d'affaires :", v["ca"].idxmax())
+print("corrélation entre chiffre d'affaires et population :", round(v["ca"].corr(v["habitants"]), 2))
 ```
 <!--sortie-->
 ```text
 figure : ch03-carte-choroplethe.png
 zones : 20 | ville la plus foncée, par habitant : Ville C | en chiffre d'affaires : Ville A
+corrélation entre chiffre d'affaires et population : 0.06
 ```
-<!--sortie-->
 
-![Deux cartes colorées du même plan fictif : à gauche le chiffre d'affaires, à droite le chiffre d'affaires par habitant.](figures/ch03-carte-choroplethe.png)
+![Deux cartes colorées du même plan fictif, villes A à D repérées : à gauche le chiffre d'affaires, à droite le chiffre d'affaires par habitant.](figures/ch03-carte-choroplethe.png)
 
-Les deux cartes se ressemblent par endroits (les villes A, C, D et E sont foncées des deux côtés) et divergent pour les **grandes villes**. **Ville B**, deuxième en chiffre d'affaires, est pâle sur la carte de droite : 170 000 habitants qui rapportent environ 1 € chacun. À l'inverse, **Ville C**, avec 11 300 habitants, rapporte près de 11 € par habitant. Le lecteur de la carte de gauche voit en Ville B un marché majeur ; celui de la carte de droite, un marché à peine exploité. **Aucun n'a tort** : ils répondent à deux questions différentes (« où est le chiffre d'affaires ? » et « où la clientèle est-elle la plus dense ? »). La règle d'or : **une valeur absolue sur une carte reflète d'abord la population** ; pour mesurer une intensité, on **normalise** (par habitant, par client, par magasin).
+Les deux cartes se ressemblent par endroits (les villes C et D sont foncées des deux côtés) et divergent ailleurs. **Ville B**, deuxième en chiffre d'affaires, est pâle sur la carte de droite : 170 000 habitants qui rapportent environ 1 \$ chacun. À l'inverse, **Ville C**, avec 11 300 habitants, rapporte près de 11 \$ par habitant. Le lecteur de la carte de gauche voit en Ville B un marché majeur ; celui de la carte de droite, un marché à peine exploité. **Aucun n'a tort** : ils répondent à deux questions différentes (« où est le chiffre d'affaires ? » et « où vend-on le plus à population égale ? »). La règle d'or : **sur une vraie carte, une valeur absolue reflète surtout la population** (plus d'habitants, plus de clients) ; pour mesurer une intensité, on **normalise** (par habitant, par client, par magasin). Nos villes simulées font exception : chiffre d'affaires et population y sont presque sans lien (corrélation 0,06), ne vous y attendez pas sur vos données. Les cartographes résument la règle ainsi : des cercles pour les totaux, des zones colorées pour les taux.
 
 ### 3.4.4 Le biais des grandes zones
 
-Il existe un second piège, **visuel** celui-là : l'œil juge l'importance d'une zone à sa **surface**, pas à sa valeur. Or la surface d'un territoire n'a presque aucun lien avec le nombre de personnes qui y vivent : sur notre plan, les villes les plus peuplées sont serrées, les moins peuplées ont de la place.
+Il existe un second piège, **visuel** celui-là : l'œil juge l'importance d'une zone à sa **surface**, pas à sa valeur. Or la surface d'un territoire ne dit presque rien du nombre de personnes qui y vivent : dans beaucoup de pays, les grandes villes sont des points sur la carte et des régions peu peuplées en couvrent l'essentiel. Mesurons-le sur notre plan.
 
 ```python
 def aire(p):
@@ -864,21 +846,20 @@ print("les 5 villes les plus peuplées :", round(gros["habitants"].sum() / v["ha
 corrélation surface de la zone / habitants : 0.17
 les 5 villes les plus peuplées : 54 % des habitants, 24 % de la carte
 ```
-<!--sortie-->
 
-La corrélation est faible : la taille des zones ne suit pas la population. Les cinq villes les plus peuplées regroupent plus de la moitié des habitants, mais n'occupent qu'un quart de la carte : une carte colorée **sous-représente visuellement** les endroits où vit le plus de monde, et donne de l'importance à des territoires peu peuplés. Les remèdes sont connus : des **cercles proportionnels** (3.4.2), qui donnent à chaque lieu une taille liée à sa valeur ; des **cartes en carreaux** (une case de même taille par entité) ; et surtout **joindre un tableau ou des barres** à toute carte qui sert à comparer.
+La corrélation est faible : la taille des zones ne suit pas la population. Les cinq villes les plus peuplées regroupent plus de la moitié des habitants, mais n'occupent qu'un quart de la carte, pas plus que cinq zones quelconques sur vingt : une carte colorée **sous-représente visuellement** les endroits où vit le plus de monde, et donne de l'importance à des territoires peu peuplés. Les remèdes sont connus : des **cercles proportionnels** (3.4.2), qui donnent à chaque lieu une taille liée à sa valeur ; des **cartes en carreaux** (une case de même taille par entité) ; et surtout **joindre un tableau ou des barres** à toute carte qui sert à comparer.
 
 ### 3.4.5 Une carte, ou un tableau ?
 
-Si la question est « quelles sont les cinq premières villes ? », une carte est le **mauvais** outil : on ne classe pas des surfaces à l'œil. Un diagramme en barres horizontales, trié, répond mieux, en montrant en plus les valeurs.
+Si la question est « quelles sont les cinq premières villes ? », une carte est le **mauvais** outil : on ne classe pas des surfaces à l'œil. Un diagramme en barres horizontales, trié, répond mieux, et son axe donne aussi les valeurs.
 
 ```python
 tri = v.sort_values("ca")
 top5 = list(tri.index[-5:])
 fig, ax = plt.subplots(figsize=(6.2, 4.6))
 ax.barh(tri.index, tri["ca"] / 1000, color=[style.BLEU if ville in top5 else style.MUET for ville in tri.index])
-ax.set(xlabel="k€, 2025"); ax.grid(axis="y", visible=False); ax.set_axisbelow(True)
-ax.set_title("Le classement est plus lisible en barres qu'en carte", loc="left", fontweight="bold", fontsize=10)
+ax.set(xlabel="chiffre d'affaires 2025 (k$)"); ax.grid(axis="y", visible=False); ax.set_axisbelow(True)
+ax.set_title(f"Les cinq premières villes (en bleu) font {part5:.0f} % du chiffre d'affaires 2025", loc="left", fontweight="bold", fontsize=10)
 O.sauver(fig, "ch03-carte-ou-barres.png")
 rang = v["ca"].rank(ascending=False); rang_h = v["par_habitant"].rank(ascending=False)
 print("corrélation de rang (chiffre d'affaires, par habitant) :", round(rang.corr(rang_h), 2), "| villes dans les cinq premières des deux classements :", sorted(set(rang[rang <= 5].index) & set(rang_h[rang_h <= 5].index)))
@@ -888,7 +869,6 @@ print("corrélation de rang (chiffre d'affaires, par habitant) :", round(rang.co
 figure : ch03-carte-ou-barres.png
 corrélation de rang (chiffre d'affaires, par habitant) : 0.62 | villes dans les cinq premières des deux classements : ['Ville A', 'Ville C', 'Ville D', 'Ville E']
 ```
-<!--sortie-->
 
 ![Le classement des villes en barres horizontales triées.](figures/ch03-carte-ou-barres.png)
 
@@ -909,9 +889,8 @@ latitude 45° : 1° de longitude vaut   78.7 km | 1° de latitude vaut environ 1
 latitude 60° : 1° de longitude vaut   55.7 km | 1° de latitude vaut environ 111 km
 latitude 75° : 1° de longitude vaut   28.8 km | 1° de latitude vaut environ 111 km
 ```
-<!--sortie-->
 
-Un graphique tracé directement en degrés (longitude en abscisse, latitude en ordonnée) étire donc les régions éloignées de l'équateur. Les outils de cartographie gèrent les projections pour vous, mais il faut savoir qu'elles existent et **choisir** celle qui convient à la question (surfaces, distances ou angles).
+Un graphique tracé directement en degrés (longitude en abscisse, latitude en ordonnée) étire donc d'est en ouest les régions éloignées de l'équateur. Les outils de cartographie gèrent les projections pour vous, mais il faut savoir qu'elles existent et **choisir** celle qui convient à la question (surfaces, distances ou angles).
 
 ### 3.4.7 Les outils réels : à décrire, non exécutés ici
 
@@ -925,13 +904,11 @@ carte = zones.merge(ventes_par_region, on="region")              # jointure attr
 carte.plot(column="ca_par_habitant", cmap="Blues", legend=True, edgecolor="white")
 ```
 
-Deux questions de **droits** se posent dès que l'on sort du plan fictif. Les **tuiles** (les images du fond de carte que les cartes interactives téléchargent) viennent de services tiers, avec des **conditions d'utilisation** et des mentions d'**attribution** obligatoires, et parfois des limites d'usage ou un coût ; il faut les lire. Les **contours administratifs** et les **bases d'adresses** ont aussi une licence, qui peut interdire la redistribution : on la vérifie avant de publier une carte. Enfin, une carte de **personnes** (clients, patients) peut révéler des informations personnelles : des points précis sur une carte sont des **adresses** ; on les **agrège** (par zone, avec des seuils de petits effectifs) avant de les montrer (volume II, chapitre 5).
+Des questions de **droits** se posent dès que l'on sort du plan fictif. Les **tuiles** (les images du fond de carte que les cartes interactives téléchargent) viennent de services tiers, avec des **conditions d'utilisation** et des mentions d'**attribution** obligatoires, et parfois des limites d'usage ou un coût ; il faut les lire. Les **contours administratifs** et les **bases d'adresses** ont aussi une licence, qui peut interdire la redistribution : on la vérifie avant de publier une carte. Enfin, une carte de **personnes** (clients, patients) peut révéler des informations personnelles : des points précis sur une carte sont des **adresses** ; on les **agrège** (par zone, avec des seuils de petits effectifs) avant de les montrer (volume II, chapitre 5).
 
 > ✅ **À retenir.** Une carte est utile quand la **position** compte ; on proportionne la **surface** (cercles), on **normalise** les valeurs absolues (par habitant), on se méfie du **biais des grandes zones**, et l'on joint des **barres** à toute carte qui doit servir à comparer. Les projections déforment, les fonds de carte ont des licences, et des points précis sur des personnes sont des données personnelles.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.9, exercices 3.15 et 3.16.
-
-<!--sortie-->
 
 
 ## Bilan du chapitre 3
@@ -955,4 +932,3 @@ Le chapitre 4 passe du graphique au **récit** : comment assembler des graphique
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : applications 3.1 à 3.9 (barres, séries, thème, seaborn, test et ggplot2, plotly, Streamlit et Dash, Shiny, cartes) et exercices 3.1 à 3.16.
 
-<!--sortie-->

@@ -6,7 +6,7 @@
 
 Un récit de données (chapitre 4 de ce volume) n'est pas réservé aux rapports écrits : à l'oral, **une histoire en trois phrases** suffit à fixer un résultat.
 
-- **Situation** : « Les soldes d'hiver font monter les commandes chaque année. »
+- **Situation** : « Les soldes font monter les commandes chaque année. »
 - **Complication** : « Mais ce que nous avons mesuré, c'est que chaque commande rapporte moins, et que le total perd de la marge. »
 - **Résolution** : « Je propose de réduire la remise et de tester la prochaine édition. »
 
@@ -43,7 +43,7 @@ Votre travail dépend de personnes qui connaissent le terrain mieux que vous. Tr
 
 ### 5.4.4 Quand deux chiffres divergent
 
-La situation la plus fréquente en entreprise : deux personnes citent deux chiffres pour la même chose. La **méthode** ne change pas, elle suit celle de la réconciliation du volume II (section 3.3) : (1) **mêmes définitions ?** (2) **mêmes périodes ?** (3) **mêmes données ?** (4) **expliquer l'écart** jusqu'à zéro. Quelques exemples de la boutique.
+La situation la plus fréquente en entreprise : deux personnes citent deux chiffres pour la même chose. La **méthode** ne change pas, elle suit celle de la réconciliation du volume II (section 3.3) : (1) **mêmes définitions ?** (2) **mêmes périodes ?** (3) **mêmes données ?** (4) **expliquer l'écart** jusqu'à zéro. Voici un exemple de la boutique.
 
 ```python hide
 import pandas as pd
@@ -77,7 +77,7 @@ L'analyste a un pouvoir discret : il choisit **ce qu'il montre**. Quelques princ
 
 ### 5.4.6 Donner et recevoir un retour
 
-Un retour utile porte sur un **fait précis**, pas sur la personne : « le graphique de la diapositive 3 mélange hors taxe et toutes taxes comprises » plutôt que « tu es négligent ». Donner un retour : décrire, expliquer l'effet, proposer. Recevoir un retour : écouter sans se défendre, reformuler, remercier, puis décider ce qu'on en fait. Demandez-en : après chaque présentation, deux questions à une personne de confiance (« qu'est-ce qui était clair ? qu'est-ce qui t'a perdu ? ») valent dix heures de formation.
+Un retour utile porte sur un **fait précis**, pas sur la personne : « le graphique de la diapositive 3 mélange hors taxe et toutes taxes comprises » plutôt que « tu es négligent ». Donner un retour : décrire, expliquer l'effet, proposer. Recevoir un retour : écouter sans se défendre, reformuler, remercier, puis décider ce qu'on en fait. Demandez-en : après chaque présentation, deux questions à une personne de confiance (« qu'est-ce qui était clair ? qu'est-ce qui t'a perdu ? ») valent des heures de formation.
 
 ### 5.4.7 Votre développement, en une page
 

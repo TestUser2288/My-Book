@@ -64,8 +64,10 @@ end
 -- Pas de filet horizontal juste avant un chapitre (séparateur de l'assemblage)
 -- titre suivi de près par un tableau : garder de la place pour les deux (sinon LaTeX imprime l'en-tête du tableau au-dessus du titre)
 local function table_soon(blocks, i)
+  if blocks[i + 1] and blocks[i + 1].t == "Header" then i = i + 1 end   -- deux titres de suite : les garder ensemble
   for k = i + 1, math.min(i + 3, #blocks) do
     if blocks[k].t == "Table" then return true end
+    if k == i + 1 and (blocks[k].t == "BlockQuote" or (blocks[k].t == "RawBlock" and blocks[k].text:find("begin{callout}", 1, true))) then return true end
     if blocks[k].t ~= "Para" and blocks[k].t ~= "RawBlock" then return false end
   end
   return false
@@ -77,7 +79,7 @@ local function Blocks(blocks)
     if b.t == "HorizontalRule" and (not nxt or (nxt.t == "Header" and nxt.level == 1)) then
       -- supprimé
     else
-      if b.t == "Header" and b.level > 1 and table_soon(blocks, i) then
+      if b.t == "Header" and b.level > 1 and not (i > 1 and blocks[i - 1].t == "Header" and blocks[i - 1].level > 1) and table_soon(blocks, i) then
         out[#out + 1] = pandoc.RawBlock("latex", "\\Needspace{20\\baselineskip}")
       end
       out[#out + 1] = b

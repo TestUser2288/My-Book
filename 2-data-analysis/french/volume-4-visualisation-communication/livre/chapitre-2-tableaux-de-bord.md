@@ -21,7 +21,7 @@ Le chapitre suit la demande de la gérante, de la donnée à l'écran, puis du p
 - **2.4 ➕ Power BI avancé.** Le langage des mesures (DAX), la préparation des données (Power Query), la **sécurité au niveau des lignes** et le déploiement, avec des équivalents pandas qui permettent de **vérifier** chaque résultat.
 - **2.5 ➕ Looker, Metabase, Superset, Qlik.** Quatre autres familles d'outils, ce qui les distingue, et une méthode pour **choisir** sans se laisser guider par la marque.
 
-Le chapitre se termine par un bilan, et le **cahier** propose huit applications (modèle en étoile, mesures, calculs de table, critique de tableaux de bord, sécurité, choix d'outil…) et douze exercices.
+Le chapitre se termine par un bilan, et le **cahier** propose huit applications (modèle en étoile, mesures, calculs de table, page pour n'importe quelle semaine, contraste, sécurité, choix d'outil…) et douze exercices.
 
 > 💡 **Intuition.** Un outil de tableaux de bord est une **chaîne de montage** : les données brutes entrent à gauche, un chiffre juste et lisible sort à droite, et à chaque étape on peut se tromper. La qualité d'un tableau de bord se joue **en amont** (le modèle, les définitions) autant qu'en aval (les couleurs et la disposition).
 
@@ -31,7 +31,7 @@ Nous reprenons la boutique des volumes précédents : les commandes de 2023 à 2
 
 > 📦 **Les données.** `commandes.csv`, `lignes_commande.csv` (83 905 lignes, 2023 à 2025), `produits.csv`, `clients.csv`, `villes.csv`, `livraisons.csv`, `sessions_web.csv`, `stock_quotidien.csv`, `jours_exploitation.csv`. Le script `build/outils_ch02.py` contient le chargement, le modèle en étoile et le dessin des maquettes ; les définitions des indicateurs sont celles du volume III, chapitre 6 (KPI).
 
-Deux rappels des volumes précédents serviront souvent. D'abord, **les 120 produits portent seulement 60 noms** : on relie toujours les tables par l'**identifiant** du produit, jamais par son nom (volume II, section 2.2.5). Ensuite, les chiffres d'affaires de la boutique sont en **euros TTC** pour les ventes et la marge se calcule **hors taxes** avec une TVA fixée à 20 % **pour l'illustration** (volume III, chapitre 6).
+Deux rappels des volumes précédents serviront souvent. D'abord, **les 120 produits portent seulement 60 noms** : on relie toujours les tables par l'**identifiant** du produit, jamais par son nom (volume II, section 2.2.5). Ensuite, les chiffres d'affaires de la boutique sont en **dollars TTC** pour les ventes et la marge se calcule **hors taxes** avec une TVA fixée à 20 % **pour l'illustration** (volume III, chapitre 6).
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.1 à 2.8 et exercices 2.1 à 2.12 ; chacun renvoie à la section du livre qui l'éclaire.
 
@@ -50,9 +50,10 @@ Un outil de tableaux de bord reçoit des tables en entrée et produit une page i
 2. **Préparer** les données : filtrer, corriger les types, fusionner, regrouper (c'est le rôle de Power Query dans Power BI).
 3. **Modéliser** : relier les tables entre elles, dire laquelle contient les événements (les faits) et lesquelles les décrivent (les dimensions).
 4. **Définir des mesures** : les calculs (chiffre d'affaires, taux de marge, panier moyen) écrits **une fois** et réutilisés partout.
-5. **Dessiner** : poser des visuels sur une page, régler les filtres et les interactions.
-6. **Publier et partager** : envoyer le résultat sur un serveur, choisir qui a le droit de le voir.
-7. **Actualiser** : mettre à jour les données automatiquement, à heure fixe.
+5. **Dessiner** les visuels : graphiques, cartes, tableaux.
+6. **Composer le rapport** : disposer les visuels sur une page, régler les filtres et les interactions.
+7. **Publier et partager** : envoyer le résultat sur un serveur, choisir qui a le droit de le voir.
+8. **Actualiser** : mettre à jour les données automatiquement, à heure fixe.
 
 ![Le flux d'un outil de tableaux de bord, étape par étape : ce que fait l'outil (milieu) et son équivalent à la main (bas). Maquette dessinée, pas une capture.](figures/ch02-flux-bi.png)
 
@@ -85,7 +86,7 @@ dim_produit     120        True                0
 lignes de faits : 83905 | CA 2023-2025 : 3653157
 ```
 
-Les quatre dimensions ont des clés uniques (1 096 jours, 120 produits, 6 000 clients, 3 canaux) et **aucune ligne de faits n'est orpheline** : chacune des 83 905 lignes trouve son jour, son produit, son client et son canal. Le modèle est sain, et le chiffre d'affaires total de la période, 3 653 157 €, est celui qu'on obtient en sommant les lignes sans aucune jointure.
+Les quatre dimensions ont des clés uniques (1 096 jours, 120 produits, 6 000 clients, 3 canaux) et **aucune ligne de faits n'est orpheline** : chacune des 83 905 lignes trouve son jour, son produit, son client et son canal. Le modèle est sain, et le chiffre d'affaires total de la période, 3 653 157 \$, est celui qu'on obtient en sommant les lignes sans aucune jointure.
 
 ![Le modèle en étoile de la boutique, calculé par pandas : une table de faits au centre, quatre dimensions autour. Chaque relation relie une clé unique (1) à plusieurs lignes de faits (n). Maquette dessinée avec les effectifs réels.](figures/ch02-schema-etoile.png)
 
@@ -105,7 +106,7 @@ Relier les tables par une clé qui n'est pas unique est l'erreur la plus fréque
 | 5 | Vase | 10 |
 | 6 | Plaid | 50 |
 
-Les six lignes totalisent 160 €. Si l'on relie à la dimension des produits **par le nom**, chaque ligne « Vase » trouve **deux** correspondances (P1 et P3) : elle est comptée deux fois. On obtient neuf lignes et 210 € au lieu de 160 €, soit les 50 € des trois vases comptés en double. Dans la boutique, **chaque nom de produit est porté par deux produits** : c'est le piège du volume II. Essayons.
+Les six lignes totalisent 160 \$. Si l'on relie à la dimension des produits **par le nom**, chaque ligne « Vase » trouve **deux** correspondances (P1 et P3) : elle est comptée deux fois. On obtient neuf lignes et 210 \$ au lieu de 160 \$, soit les 50 \$ des trois vases comptés en double. Dans la boutique, **chaque nom de produit est porté par deux produits** : c'est le piège du volume II. Essayons.
 
 
 ```python
@@ -118,7 +119,7 @@ print(len(faits), "->", len(par_nom), "lignes | CA :", round(faits["montant"].su
 83905 -> 167810 lignes | CA : 3653157 -> 7306315
 ```
 
-Le chiffre d'affaires est **doublé** (7,31 M€ au lieu de 3,65 M€) sans qu'aucune erreur n'apparaisse. Dans un outil de tableaux de bord, ce sont les **relations** du modèle qui jouent ce rôle de jointure : si l'on en déclare une sur une colonne non unique, l'outil refuse parfois (il demande une relation « plusieurs à plusieurs »), parfois accepte et calcule faux. Règle : **relier par des identifiants uniques, jamais par des libellés**, et vérifier les effectifs après chaque relation.
+Le chiffre d'affaires est **doublé** (7,31 M\$ au lieu de 3,65 M\$) sans qu'aucune erreur n'apparaisse. Dans un outil de tableaux de bord, ce sont les **relations** du modèle qui jouent ce rôle de jointure : si l'on en déclare une sur une colonne non unique, l'outil refuse parfois (il demande une relation « plusieurs à plusieurs »), parfois accepte et calcule faux. Règle : **relier par des identifiants uniques, jamais par des libellés**, et vérifier les effectifs après chaque relation.
 
 > ⚠️ **Piège.** Une relation « plusieurs à plusieurs » est presque toujours le **symptôme** d'une dimension mal construite, pas une fonctionnalité à utiliser. Avant de l'accepter, cherchez la colonne qui rend la clé unique (ici, `id_produit`).
 
@@ -131,7 +132,7 @@ Une **colonne calculée** ajoute une colonne à une table : pour **chaque ligne*
 Une **mesure** n'est pas stockée. C'est une **recette** : « somme des montants », « somme des marges divisée par somme du chiffre d'affaires hors taxes ». Elle se calcule **au moment de l'affichage**, **pour le contexte de filtres courant** : si l'on filtre sur la catégorie Jardin, la mesure se recalcule pour les seules lignes de cette catégorie. C'est pourquoi **la même mesure** donne des valeurs différentes dans chaque case d'un tableau croisé.
 
 
-La mesure « chiffre d'affaires » vaut 1 324 764 € sur l'ensemble de 2025, 353 955 € dans le contexte « catégorie Jardin », et 166 201 € dans le contexte « catégorie Jardin **et** canal Site » : une seule recette, trois contextes.
+La mesure « chiffre d'affaires » vaut 1 324 764 \$ sur l'ensemble de 2025, 353 955 \$ dans le contexte « catégorie Jardin », et 166 201 \$ dans le contexte « catégorie Jardin **et** canal Site » : une seule recette, trois contextes.
 
 Cette distinction a une conséquence pratique, qu'illustrent trois règles.
 
@@ -150,7 +151,7 @@ taux global 38.0% | moyenne des taux par catégorie 37.5%
 
 L'écart est ici modeste (38,0 % contre 37,5 %), parce que les taux de marge des catégories sont proches ; il serait considérable si les tailles et les taux différaient davantage. Le principe, lui, ne se discute pas : **le bon taux est celui de la recette « somme sur somme »**, définie une fois dans une mesure.
 
-**Règle 2 : certaines mesures ne s'additionnent pas.** Le nombre de **commandes** est un comptage de valeurs **distinctes** : une commande qui contient un vase et une bougie compte pour une commande, mais elle apparaît dans deux catégories.
+**Règle 2 : certaines mesures ne s'additionnent pas.** Le nombre de **commandes** est un comptage de valeurs **distinctes** : une commande qui contient un vase et un cahier compte pour une commande, mais elle apparaît dans deux catégories (Décoration et Papeterie).
 
 ```python
 n_total = v25["id_commande"].nunique()
@@ -174,7 +175,7 @@ Les six lignes d'un tableau croisé par catégorie totalisent **25 163 commandes
 
 **Règle 3 : la mesure se définit dans le modèle, pas dans chaque visuel.** Si deux visuels recalculent chacun le « panier moyen » à leur façon, on aura un jour deux chiffres différents sur la même page. Les définitions du volume III (chapitre 6, section 6.1.2) se traduisent donc en **mesures nommées**, écrites une fois, documentées, et utilisées par tout le monde.
 
-> 📐 **Pour qui veut la formule.** Pour une table de faits $T$ et un contexte de filtres $C$ (l'ensemble des lignes retenues), une mesure est une fonction $m(T_C)$ de l'ensemble filtré. La somme et le comptage de lignes sont additifs ($m(A\cup B)=m(A)+m(B)$ si $A$ et $B$ sont disjoints) ; le comptage de valeurs distinctes, le ratio et la médiane ne le sont pas. Une **colonne calculée** est une fonction de **la ligne seule** : elle ne peut donc ni recalculer un ratio sur un groupe, ni compter des valeurs distinctes.
+> 📐 **Pour qui veut la formule.** Pour une table de faits $T$ et un contexte de filtres $C$ (l'ensemble des lignes retenues), une mesure est une fonction $m(T_C)$ de l'ensemble filtré. La somme et le comptage de lignes sont additifs ($m(A\cup B)=m(A)+m(B)$ si $A$ et $B$ sont disjoints) ; le comptage de valeurs distinctes, le ratio et la médiane ne le sont pas. Une **colonne calculée** donne **une valeur par ligne, figée à l'actualisation** : elle ne voit pas $C$, et ne peut donc ni recalculer un ratio pour les filtres du lecteur, ni y compter des valeurs distinctes.
 
 ### 2.1.4 Les visuels
 
@@ -191,7 +192,7 @@ Le choix d'un visuel obéit aux principes du chapitre 1 (section 1.1) : la **que
 - **Les barres à 100 %** : comparer des parts, avec peu de catégories.
 - **Les segments** (*slicers*, filtres) : laisser le lecteur choisir une période, un canal, une catégorie.
 
-Deux fonctionnalités changent la nature d'un visuel. Les **interactions croisées** : cliquer sur une barre filtre (ou met en évidence) tous les autres visuels de la page. C'est puissant, et c'est aussi la source d'erreurs de lecture : un lecteur qui a cliqué sans s'en souvenir lit des chiffres filtrés comme s'ils étaient globaux. Il faut donc **indiquer clairement** quels filtres sont actifs, prévoir un bouton de remise à zéro, et décider **visuel par visuel** s'il réagit ou non (les cartes de chiffre global, par exemple, ne devraient pas réagir). Les **infobulles** (*tooltips*) ajoutent du détail au survol sans encombrer la page ; elles ne fonctionnent pas sur téléphone ou sur papier : **n'y cachez jamais une information indispensable**.
+Deux fonctionnalités changent la nature d'un visuel. Les **interactions croisées** : cliquer sur une barre filtre (ou met en évidence) tous les autres visuels de la page. C'est puissant, et c'est aussi la source d'erreurs de lecture : un lecteur qui a cliqué sans s'en souvenir lit des chiffres filtrés comme s'ils étaient globaux. Il faut donc **indiquer clairement** quels filtres sont actifs, prévoir un bouton de remise à zéro, et décider **visuel par visuel** s'il réagit ou non (les cartes de chiffre global, par exemple, ne devraient pas réagir). Les **infobulles** (*tooltips*) ajoutent du détail au survol sans encombrer la page ; elles n'existent pas sur papier et se trouvent mal sur un téléphone, où rien ne survole l'écran (il faut un appui long) : **n'y cachez jamais une information indispensable**.
 
 > ⚠️ **Piège.** Un visuel qui n'existe que par défaut : un graphique en secteurs avec dix catégories, un double axe, un 3D. Les outils les proposent, la page les accepte, mais les principes du chapitre 1 (sections 1.1, 1.2 et 1.4) s'appliquent **comme ailleurs**.
 
@@ -199,7 +200,7 @@ Deux fonctionnalités changent la nature d'un visuel. Les **interactions croisé
 
 Un rapport sur l'ordinateur de l'analyste n'est pas un tableau de bord : c'est un brouillon. La **publication** envoie le rapport (et son modèle de données) dans un **espace de travail** en ligne, d'où d'autres personnes peuvent le consulter dans un navigateur. Quatre décisions accompagnent toujours la publication.
 
-**Qui voit quoi ?** On donne les droits à des **groupes** (« direction », « responsables de région »), pas à des personnes, et on choisit entre partager le **rapport** (lecture seule) et le **jeu de données** (qui permet à d'autres de construire leurs propres rapports sur le même modèle). Selon les offres, la consultation par d'autres personnes peut exiger des **licences** payantes : renseignez-vous **avant** de promettre un partage à toute l'équipe.
+**Qui voit quoi ?** On donne les droits à des **groupes** (« direction », « responsables de région »), pas à des personnes, et on choisit entre partager le **rapport** (lecture seule) et le **jeu de données** (que Power BI appelle « modèle sémantique » ; il permet à d'autres de construire leurs propres rapports sur le même modèle). Selon les offres, la consultation par d'autres personnes peut exiger des **licences** payantes : renseignez-vous **avant** de promettre un partage à toute l'équipe.
 
 > ⚠️ **Piège de sécurité.** Certains outils offrent une option de **publication sur le web**, qui rend le rapport lisible **par n'importe qui sur Internet, sans authentification**. Elle ne convient qu'à des données **déjà publiques**. Ne l'utilisez jamais pour les chiffres de la boutique, et vérifiez dans la documentation ce que fait chaque option de partage **avant** de cliquer.
 
@@ -224,7 +225,7 @@ La table agrégée est **trente fois plus petite** (2 830 lignes au lieu de 83 9
 **Qui est responsable ?** Un tableau de bord publié a un **propriétaire** (le nom de la personne à contacter), une **version** et une **documentation** (le dictionnaire des indicateurs, 2.3.5). Sans cela, personne ne le corrige, et il continue d'afficher un chiffre faux pendant des mois.
 
 > ✅ **À retenir.**
-> - Un outil de tableaux de bord enchaîne **connexion, préparation, modèle, mesures, visuels, publication, actualisation** ; chaque étape se reproduit à la main et se **vérifie**.
+> - Un outil de tableaux de bord enchaîne **connexion, préparation, modèle, mesures, visuels, rapport, publication, actualisation** ; chaque étape se reproduit à la main et se **vérifie**.
 > - Le **modèle en étoile** (une table de faits, des dimensions à clé unique) est la base ; on contrôle les effectifs et les lignes orphelines ; on relie par des **identifiants**, jamais par des libellés.
 > - Une **mesure** est une recette recalculée dans chaque contexte de filtres ; un **ratio** est une somme sur une somme ; une mesure comme le nombre de commandes **ne s'additionne pas**.
 > - On définit les mesures **une fois**, dans le modèle ; on **planifie** l'actualisation, on **affiche la date des données**, on partage par **groupes** et on ne publie jamais sur le web des données internes.
@@ -245,7 +246,7 @@ Une **feuille** est un graphique. Elle se construit en déposant des **champs** 
 - les **dimensions**, qui **découpent** (catégorie, canal, mois, région) ;
 - les **mesures**, qui **comptent** (chiffre d'affaires, quantité, marge).
 
-Les champs déposés sur les étagères *Colonnes* et *Lignes* fixent la **structure** de la feuille ; ceux déposés sur la carte des **marques** fixent l'**apparence** de chaque mark (un point, une barre, une ligne, un carré). Les canaux de la carte des marques sont ceux que vous connaissez : la **position**, la **couleur**, la **taille**, une **étiquette**, le **détail** (qui multiplie les marques sans les colorier) et l'**infobulle**. C'est exactement la grammaire des graphiques du chapitre 1 (section 1.1) : on **encode** une variable de la table par un canal visuel, et l'on choisit le canal selon la précision avec laquelle l'œil le lit (la position est lue le plus précisément, la taille et la couleur beaucoup moins).
+Les champs déposés sur les étagères *Colonnes* et *Lignes* fixent la **structure** de la feuille ; ceux déposés sur la carte des **marques** fixent l'**apparence** de chaque marque (un point, une barre, une ligne, un carré). Les canaux de la carte des marques sont ceux que vous connaissez : la **couleur**, la **taille**, une **étiquette**, le **détail** (qui multiplie les marques sans les colorier) et l'**infobulle** ; la **position**, elle, vient des deux étagères. C'est exactement la grammaire des graphiques du chapitre 1 (section 1.1) : on **encode** une variable de la table par un canal visuel, et l'on choisit le canal selon la précision avec laquelle l'œil le lit (la position est lue le plus précisément, la taille et la couleur beaucoup moins).
 
 | Champ déposé… | …sur | Effet dans la feuille |
 |---|---|---|
@@ -255,7 +256,7 @@ Les champs déposés sur les étagères *Colonnes* et *Lignes* fixent la **struc
 | `montant` (mesure, somme) | Taille | l'aire de chaque cercle dépend du chiffre d'affaires |
 | `id_commande` (dimension) | Détail | une marque par commande, sans couleur supplémentaire |
 
-La « feuille » de la première ligne de ce tableau est, en pandas, un **tableau croisé** : une dimension en lignes, une en colonnes, une mesure agrégée dans les cases.
+La « feuille » que décrivent les trois premières lignes de ce tableau est, en pandas, un **tableau croisé** : une dimension en lignes, une en colonnes, une mesure agrégée dans les cases.
 
 ```python
 feuille = v25.pivot_table(index="categorie", columns="canal", values="montant", aggfunc="sum")
@@ -282,7 +283,7 @@ La position (barres) permet de **comparer précisément** ; la couleur (carte de
 
 > 💡 **Intuition.** Dans un outil comme Tableau, **construire une feuille revient à répondre à trois questions** : qu'est-ce que je découpe (dimensions), qu'est-ce que je compte (mesures), et par quel canal visuel je montre chaque variable. Le glisser-déposer ne dispense pas de les poser.
 
-Les champs d'une feuille ont aussi un **type de granularité** : une dimension « discrète » donne des catégories séparées (un en-tête par valeur) ; une dimension « continue » (une date, un nombre) donne un axe continu. Une date peut s'utiliser de **deux façons** : discrète (« chaque mois, tous les ans confondus ») ou continue (une ligne du temps). Choisir la mauvaise donne soit une courbe sans sens, soit un axe sans repères ; vérifiez toujours quelle est la granularité attendue.
+Les champs d'une feuille sont aussi **discrets** ou **continus** : un champ discret donne des catégories séparées (un en-tête par valeur) ; un champ continu (une date, un nombre) donne un axe continu. Une date peut s'utiliser de **deux façons** : discrète (« chaque mois, tous les ans confondus ») ou continue (une ligne du temps). Choisir la mauvaise donne soit une courbe sans sens, soit un axe sans repères ; vérifiez toujours quelle est la granularité attendue.
 
 ### 2.2.2 Calculs de table et niveaux de détail
 
@@ -290,7 +291,7 @@ Les champs de base ne suffisent pas : on veut des parts, des cumuls, des moyenne
 
 #### Les calculs de table : sur le résultat affiché
 
-Un **calcul de table** s'applique **à ce qui est déjà affiché**, au tableau agrégé que la feuille vient de calculer : « part du total », « cumul », « moyenne mobile », « rang », « différence avec la ligne précédente ». Il dépend donc de la **structure** de la feuille : si l'on change les dimensions, il se recalcule autrement. Voici les quatre calculs sur les catégories de la boutique.
+Un **calcul de table** s'applique **à ce qui est déjà affiché**, au tableau agrégé que la feuille vient de calculer : « part du total », « cumul », « moyenne mobile », « rang », « différence avec la ligne précédente ». Il dépend donc de la **structure** de la feuille : si l'on change les dimensions, il se recalcule autrement. Voici trois de ces calculs sur les catégories de la boutique.
 
 ```python
 t = v25.groupby("categorie")["montant"].sum().sort_values(ascending=False).to_frame("ca")
@@ -317,14 +318,14 @@ La **moyenne mobile** est le calcul de table le plus utile pour une courbe hebdo
 
 ```python
 mm4 = hebdo["ca"].rolling(4).mean()
-print(f"dernière semaine : {hebdo['ca'].iloc[-1]:,.0f} €  | moyenne mobile sur 4 semaines : {mm4.iloc[-1]:,.0f} €".replace(",", " "))
+print(f"dernière semaine : {hebdo['ca'].iloc[-1]:,.0f} $  | moyenne mobile sur 4 semaines : {mm4.iloc[-1]:,.0f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-dernière semaine : 44 168 €  | moyenne mobile sur 4 semaines : 43 018 €
+dernière semaine : 44 168 $  | moyenne mobile sur 4 semaines : 43 018 $
 ```
 
-La semaine du 22 décembre a rapporté 44 168 €, mais la moyenne des quatre dernières semaines est de 43 018 € : la moyenne mobile **lisse** le bruit, au prix d'un **retard** (elle met quelques semaines à réagir à un changement). Montrer les **deux** courbes est souvent la bonne réponse.
+La semaine du 22 décembre a rapporté 44 168 \$, mais la moyenne des quatre dernières semaines est de 43 018 \$ : la moyenne mobile **lisse** le bruit, au prix d'un **retard** (elle met quelques semaines à réagir à un changement). Montrer les **deux** courbes est souvent la bonne réponse.
 
 #### Les niveaux de détail : à une granularité choisie
 
@@ -334,16 +335,16 @@ Un exemple. « Quel est le chiffre d'affaires moyen par client ? » est une ques
 
 ```python
 ca_client = v25.groupby("id_client")["montant"].sum()
-print(len(ca_client), "clients actifs en 2025 | moyenne", round(ca_client.mean(), 2), "€ | médiane", round(ca_client.median(), 2), "€")
-print("montant moyen d'une ligne :", round(v25["montant"].mean(), 2), "€")
+print(len(ca_client), "clients actifs en 2025 | moyenne", round(ca_client.mean(), 2), "$ | médiane", round(ca_client.median(), 2), "$")
+print("montant moyen d'une ligne :", round(v25["montant"].mean(), 2), "$")
 ```
 <!--sortie-->
 ```text
-3875 clients actifs en 2025 | moyenne 341.87 € | médiane 233.21 €
-montant moyen d'une ligne : 44.41 €
+3875 clients actifs en 2025 | moyenne 341.87 $ | médiane 233.21 $
+montant moyen d'une ligne : 44.41 $
 ```
 
-Les **3 875 clients actifs** ont dépensé en moyenne **342 €** en 2025, la médiane est de **233 €** (quelques gros clients tirent la moyenne vers le haut, comme au volume III, section 1.1) ; une ligne de commande, elle, vaut en moyenne 44 €. Le **panier moyen** de 102 € est encore autre chose : le total d'une **commande**. **Trois « moyennes » légitimes, trois granularités**, et la boutique en a besoin des trois. C'est exactement ce que les niveaux de détail permettent de nommer proprement dans l'outil.
+Les **3 875 clients actifs** ont dépensé en moyenne **342 \$** en 2025, la médiane est de **233 \$** (quelques gros clients tirent la moyenne vers le haut, comme au volume III, section 1.1) ; une ligne de commande, elle, vaut en moyenne 44 \$. Le **panier moyen** de 102 \$ est encore autre chose : le total d'une **commande**. **Trois « moyennes » légitimes, trois granularités**, et la boutique en a besoin des trois. C'est exactement ce que les niveaux de détail permettent de nommer proprement dans l'outil.
 
 > 💡 **Intuition.** Un calcul de table répond à « **que dit le tableau que j'ai sous les yeux ?** » (part, cumul, rang) ; un niveau de détail répond à « **que dit la table au niveau X, quoi que j'affiche ?** ». Quand un chiffre change parce que l'on a retiré une colonne de la feuille, c'est un calcul de table ; quand il ne bouge pas, c'est un niveau de détail.
 
@@ -353,15 +354,15 @@ Un point de méthode, enfin : les filtres n'agissent pas tous **au même moment*
 tous = v25.groupby("id_client")["montant"].sum()
 jardin = v25[v25["categorie"] == "Jardin"].groupby("id_client")["montant"].sum()
 print(len(jardin), "clients du Jardin")
-print("dépense dans le Jardin :", round(jardin.mean(), 2), "€ | dépense totale :", round(tous[jardin.index].mean(), 2), "€")
+print("dépense dans le Jardin :", round(jardin.mean(), 2), "$ | dépense totale :", round(tous[jardin.index].mean(), 2), "$")
 ```
 <!--sortie-->
 ```text
 2402 clients du Jardin
-dépense dans le Jardin : 147.36 € | dépense totale : 457.93 €
+dépense dans le Jardin : 147.36 $ | dépense totale : 457.93 $
 ```
 
-Selon que l'on filtre la catégorie **avant** ou **après** le premier regroupement, on ne répond pas à la même question : « combien dépense un client du Jardin **en tout** ? » ou « combien dépense-t-il **dans** la catégorie Jardin ? ». Les 2 402 clients qui ont acheté dans le Jardin ont dépensé **457,93 €** en moyenne sur l'ensemble de la boutique en 2025, mais **147,36 €** dans la seule catégorie Jardin : un facteur trois. Le premier chiffre est celui d'une expression FIXED (le total du client, quoi que la feuille filtre) ; le second, celui d'un calcul sur la feuille filtrée. **Les deux sont justes, mais l'un d'eux seulement est celui que l'on attendait** ; vérifiez dans l'outil lequel s'affiche.
+Selon que l'on filtre la catégorie **avant** ou **après** le premier regroupement, on ne répond pas à la même question : « combien dépense un client du Jardin **en tout** ? » ou « combien dépense-t-il **dans** la catégorie Jardin ? ». Les 2 402 clients qui ont acheté dans le Jardin ont dépensé **457,93 \$** en moyenne sur l'ensemble de la boutique en 2025, mais **147,36 \$** dans la seule catégorie Jardin : un facteur trois. Le premier chiffre est celui d'une expression FIXED (le total du client, quoi que la feuille filtre) ; le second, celui d'un calcul sur la feuille filtrée. **Les deux sont justes, mais l'un d'eux seulement est celui que l'on attendait** ; vérifiez dans l'outil lequel s'affiche.
 
 > ⚠️ **Piège.** Un calcul de table ou un niveau de détail qui **donne un résultat plausible** n'est pas forcément le résultat voulu. Après chaque calcul, posez-vous trois questions : sur quelle granularité ? avec quels filtres ? dans quel ordre ? Et reproduisez le chiffre d'une case en pandas.
 
@@ -373,7 +374,7 @@ Ce qui distingue un tableau de bord d'un ensemble de graphiques, ce sont les **a
 
 La **connexion** aux données reprend le choix de la section 2.1.1 : une connexion **directe** interroge la source à chaque action ; un **extrait** (*extract*) est une copie compressée, plus rapide, actualisée à des heures fixes. Pour un tableau de bord hebdomadaire, l'extrait est le choix raisonnable.
 
-Le **partage** se fait selon trois grandes formules. Un **serveur** ou un **service en ligne** de l'éditeur, avec des comptes, des groupes et des droits : c'est la voie normale en entreprise. Une **publication publique** (il existe une offre gratuite qui publie sur un site ouvert à tous) : **tout y est public**, données comprises, et l'on n'y met jamais de données de la boutique. Enfin, le **fichier** exporté (image, PDF, classeur) : pratique pour une réunion, mais figé, sans actualisation, et facile à transmettre hors de tout contrôle. On vérifie dans la documentation de sa version ce que chaque formule permet exactement, et à quelles conditions de licence.
+Le **partage** se fait selon trois grandes formules. Un **serveur** ou un **service en ligne** de l'éditeur, avec des comptes, des groupes et des droits : c'est la voie normale en entreprise. Une **publication publique** (il existe une offre gratuite qui publie sur un site ouvert à tous) : ce que l'on y publie est destiné à être **public**, données comprises, et l'on n'y met jamais de données de la boutique. Enfin, le **fichier** exporté (image, PDF, classeur) : pratique pour une réunion, mais figé, sans actualisation, et facile à transmettre hors de tout contrôle. On vérifie dans la documentation de sa version ce que chaque formule permet exactement, et à quelles conditions de licence.
 
 Les **histoires** (*stories*) enchaînent plusieurs feuilles ou tableaux de bord en une séquence commentée : c'est un outil de présentation, étudié au chapitre 4 (section 4.3).
 
@@ -440,7 +441,7 @@ Un utilisateur n'a pas toujours le même besoin : tantôt **savoir si tout va bi
 ![Les trois niveaux d'un tableau de bord : une vue d'ensemble (quelques chiffres et alertes), des pages d'analyse (comparer, ventiler, filtrer), un niveau de détail (tableau de lignes). Chaque niveau répond à une question plus fine que le précédent. Maquette dessinée.](figures/ch02-niveaux.png)
 
 
-- **Niveau 1, la vue d'ensemble** : cinq à huit chiffres, une courbe, une zone d'alertes. Elle se lit en **cinq secondes** et ne demande aucun clic. C'est la page de la gérante.
+- **Niveau 1, la vue d'ensemble** : cinq à huit chiffres, quelques graphiques, une zone d'alertes. Elle se lit en **cinq secondes** et ne demande aucun clic. C'est la page de la gérante.
 - **Niveau 2, l'analyse** : des pages par thème (ventes, livraisons, stock), avec des filtres (période, canal, catégorie) et des comparaisons. Elle répond à « **où** et **pourquoi** ? ». Les arbres d'indicateurs du volume III (section 6.2) en sont le plan : si le chiffre d'affaires baisse, on descend vers le trafic, la conversion ou le panier.
 - **Niveau 3, le détail** : le **tableau de lignes** (les commandes en retard, les produits en rupture), exportable. Il répond à « **lesquelles** ? » et sert à agir (appeler le transporteur au sujet de ces douze colis).
 
@@ -453,16 +454,16 @@ Construisons maintenant la page du niveau 1. Elle présente six chiffres, un gra
 ```python
 k, _ = O.kpi_semaine(d, "2025-12-22")
 cs, ad = k["cette_semaine"], k["an_dernier"]
-print(f"CA {cs['ca'] / 1000:.1f} k€ ({cs['ca'] / ad['ca'] - 1:+.1%}) | commandes {cs['commandes']:.0f} ({cs['commandes'] / ad['commandes'] - 1:+.1%})")
-print(f"panier {cs['panier']:.1f} € ({cs['panier'] / ad['panier'] - 1:+.1%}) | marge {cs['taux_marge']:.1%} ({(cs['taux_marge'] - ad['taux_marge']) * 100:+.1f} pts)")
+print(f"CA {cs['ca'] / 1000:.1f} k$ ({cs['ca'] / ad['ca'] - 1:+.1%}) | commandes {cs['commandes']:.0f} ({cs['commandes'] / ad['commandes'] - 1:+.1%})")
+print(f"panier {cs['panier']:.1f} $ ({cs['panier'] / ad['panier'] - 1:+.1%}) | marge {cs['taux_marge']:.1%} ({(cs['taux_marge'] - ad['taux_marge']) * 100:+.1f} pts)")
 ```
 <!--sortie-->
 ```text
-CA 44.2 k€ (+34.9%) | commandes 441 (+19.2%)
-panier 100.2 € (+13.2%) | marge 39.4% (+2.2 pts)
+CA 44.2 k$ (+34.9%) | commandes 441 (+19.2%)
+panier 100.2 $ (+13.2%) | marge 39.4% (+2.2 pts)
 ```
 
-Sur ces quatre chiffres, la semaine est **excellente** : 44,2 k€ de chiffre d'affaires (+34,9 % sur l'an dernier), 441 commandes (+19,2 %), un panier moyen de 100,2 € (+13,2 %) et un taux de marge brute de 39,4 % (+2,2 points). C'est la **deuxième meilleure semaine de 2025**. Mais la gérante a demandé qu'on lui dise **quand quelque chose ne va pas**, et deux indicateurs ne vont pas bien du tout. Les alertes utilisent la règle de 6.3.5 : on compare la semaine à la **moyenne des 26 semaines précédentes**, avec une **limite à trois écarts-types**.
+Sur ces quatre chiffres, la semaine est **excellente** : 44,2 k\$ de chiffre d'affaires (+34,9 % sur l'an dernier), 441 commandes (+19,2 %), un panier moyen de 100,2 \$ (+13,2 %) et un taux de marge brute de 39,4 % (+2,2 points). C'est la **deuxième meilleure semaine de 2025**. Mais la gérante a demandé qu'on lui dise **quand quelque chose ne va pas**, et deux indicateurs ne vont pas bien du tout. Les alertes utilisent la règle de 6.3.5 : on compare la semaine à la **moyenne des 26 semaines précédentes**, avec une **limite à trois écarts-types**.
 
 ```python
 t0 = pd.Timestamp("2025-12-22")
@@ -477,14 +478,14 @@ livraisons à l'heure : 44.5% | habituel 76.3% | limite basse 48.5%
 rupture : 35.0% | habituel 8.4% | limite haute 28.3%
 ```
 
-Les **livraisons à l'heure** sont à **44,5 %** alors que l'habituel est de **76,3 %** (la limite basse est à 48,5 %) : la semaine est **sous la limite**. La **rupture** touche **35,0 %** des produits suivis, contre 8,4 % d'habitude (limite haute : 28,3 %) : elle est **au-dessus de la limite**. Les deux alertes se confirment l'une l'autre, ce qui est cohérent avec l'histoire du volume III : en décembre, la demande monte, les stocks se vident, et le transporteur le plus lent s'engorge.
+Les **livraisons à l'heure** sont à **44,5 %** alors que l'habituel est de **76,3 %** (la limite basse est à 48,5 %) : la semaine est **sous la limite**. La **rupture** touche **35,0 %** des produits suivis, contre 8,4 % d'habitude (limite haute : 28,3 %) : elle est **au-dessus de la limite**. Les deux alertes vont dans le même sens, ce qui est cohérent avec l'histoire du volume III : en décembre, la demande monte, les stocks se vident, et les livraisons ralentissent chez tous les transporteurs.
 
 Un détail vaut d'être souligné. Le taux de livraisons à l'heure de **la même semaine, il y a un an**, était de 40,2 % : l'indicateur est donc **en hausse de 4,3 points** sur l'an dernier, alors qu'il est **à 32 points de son niveau habituel**. Si la page ne montrait que la comparaison à l'an dernier, elle afficherait un petit +4,3 en vert : **la bonne référence n'est pas toujours l'an dernier**. Pour des livraisons, c'est le niveau **habituel** ; pour des ventes saisonnières, c'est la même période de l'an dernier. La page affiche donc, pour chaque carte, **la référence qui convient à sa décision**, et l'écrit.
 
 
 ![La page d'une semaine pour la gérante : six chiffres avec leur référence, la tendance du chiffre d'affaires contre l'an dernier, la répartition par canal, la courbe de contrôle des livraisons et la zone d'alertes. Données simulées ; maquette calculée avec matplotlib, pas une capture d'un outil de tableaux de bord.](figures/ch02-tableau-de-bord.png)
 
-La page respecte les quatre règles du chapitre 1 : **un message par graphique** (le titre dit ce que l'on regarde), **une seule couleur d'alerte** (le rouge ne sert qu'aux deux alertes), **la même couleur pour la même chose** (le gris est toujours « l'an dernier », le bleu toujours « cette année ») et **les références visibles** (« habituel : 76 % », « vs an dernier »). Les chiffres des cartes viennent des fonctions de ce chapitre, et ceux du graphique de tendance sont les mêmes que ceux de la section 2.1 : c'est le **même modèle** qui les alimente.
+La page respecte les quatre règles du chapitre 1 : **un message par graphique** (le titre dit ce que l'on regarde), **une seule couleur d'alerte** (le rouge ne sert qu'aux deux alertes), **la même couleur pour la même chose** (le gris est toujours la référence, l'an dernier ou l'habituel, et le bleu toujours « cette année ») et **les références visibles** (« habituel : 76 % », « vs an dernier »). Les chiffres des cartes viennent des fonctions de ce chapitre, et ceux du graphique de tendance sont les mêmes que ceux de la section 2.1 : c'est le **même modèle** qui les alimente.
 
 ### 2.3.4 Disposition et lecture : le test de cinq secondes
 
@@ -493,9 +494,9 @@ Un lecteur ne **lit** pas une page : il la **balaie**. Pour une page en langue f
 ![Le parcours de lecture en « Z » : titre et contexte en haut à gauche, chiffres clés sur la première ligne, tendance et répartition au milieu, alertes et notes en bas. Maquette dessinée.](figures/ch02-disposition.png)
 
 
-La **densité** compte autant que l'ordre. Les maquettes suivantes présentent le **même contenu** : à gauche, quatorze éléments et neuf couleurs ; à droite, six chiffres, trois graphiques et une seule couleur d'alerte.
+La **densité** compte autant que l'ordre. Les maquettes suivantes traitent le **même sujet** : à gauche, quatorze éléments et neuf couleurs ; à droite, six chiffres, trois graphiques et une seule couleur d'alerte.
 
-![Le même contenu, noyé puis ordonné : à gauche un tableau de bord qui montre tout, à droite le même rangé selon l'importance. Maquettes dessinées pour comparer la lecture.](figures/ch02-noye-ordonne.png)
+![Le même sujet, noyé puis ordonné : à gauche un tableau de bord qui montre tout, à droite l'essentiel, rangé selon l'importance. Maquettes dessinées pour comparer la lecture.](figures/ch02-noye-ordonne.png)
 
 
 Une règle pratique : **entre cinq et huit chiffres** sur la page principale, et pas plus de trois graphiques. Au-delà, on a un document, pas un tableau de bord. Si la gérante a besoin de plus, c'est qu'il faut une deuxième page (niveau 2), pas une page plus chargée.
@@ -507,28 +508,29 @@ Une liste de contrôle est un outil de relecture, pas une récitation. Passons n
 1. **Le test de cinq secondes.** Que lit-on en cinq secondes ? Les chiffres en gros, puis la zone rouge « À regarder cette semaine ». C'est le but.
 2. **Chaque chiffre a-t-il sa référence ?** Oui, sauf la conversion du site : aucune comparaison à l'an dernier, car les sessions n'existent que pour 2025 (volume III, section 6.1.4). La page le **dit** (« pas d'historique avant 2025 ») au lieu de laisser un blanc.
 3. **Les couleurs portent-elles seules le message ?** Non : le sens de chaque variation est écrit (« +34,9 % », « habituel : 76 % »), le rouge n'est jamais la seule information. Un lecteur daltonien comprend la même chose.
-4. **Les textes sont-ils lisibles ?** C'est le point le plus faible. Le contraste d'un texte se mesure : le rapport entre la luminance du texte et celle du fond doit atteindre **4,5 : 1** pour du petit texte (3 : 1 pour du grand texte ou des éléments graphiques), selon les recommandations d'accessibilité usuelles. Calculons-le pour les couleurs de la page sur fond blanc.
+4. **Les textes sont-ils lisibles ?** C'est le point que l'on oublie le plus. Le contraste d'un texte se mesure : le rapport entre la luminance du texte et celle du fond doit atteindre **4,5 : 1** pour du petit texte (3 : 1 pour du grand texte ou des éléments graphiques), selon les recommandations d'accessibilité usuelles. Calculons-le pour les couleurs de la palette du livre sur fond blanc.
 
 ```python
 def contraste(a, b="#ffffff"):
     def lum(h):
         c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
         return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
     hi, lo = sorted([lum(a), lum(b)], reverse=True)
     return (hi + 0.05) / (lo + 0.05)
-for nom, c in {"bleu": "#2a78d6", "rouge": "#e34948", "gris moyen": "#898781", "gris texte": "#52514e"}.items():
+for nom, c in {"bleu": "#2a78d6", "vert": "#1baf7a", "rouge": "#e34948", "gris moyen": "#898781", "gris texte": "#52514e"}.items():
     print(f"{nom:<11} {contraste(c):.2f} : 1")
 ```
 <!--sortie-->
 ```text
 bleu        4.42 : 1
+vert        2.82 : 1
 rouge       3.95 : 1
 gris moyen  3.59 : 1
 gris texte  7.94 : 1
 ```
 
-Le **bleu** (4,42 : 1) sert à des lignes et des barres : c'est suffisant pour des éléments graphiques (3 : 1). Le **gris texte** (7,94 : 1) convient à tous les textes. Mais le **rouge** des petits textes d'alerte (3,95 : 1) et le **gris moyen** des axes (3,59 : 1) sont **sous le seuil de 4,5 : 1** pour du petit texte. Dans notre maquette, on les corrigerait en production en **fonçant** le rouge des textes (en gardant le rouge actuel pour les aplats et les traits) et en écrivant les axes en gris texte. Un contrôle de cette sorte prend une minute et évite que la page soit illisible sur un écran de salle de réunion.
+Le **bleu** (4,42 : 1) sert à des lignes et des barres : c'est suffisant pour des éléments graphiques (3 : 1). Le **gris texte** (7,94 : 1) convient à tous les textes. Mais le **vert** (2,82 : 1), le **rouge** (3,95 : 1) et le **gris moyen** (3,59 : 1) sont **sous le seuil de 4,5 : 1** pour du petit texte. Notre page ne les emploie donc pas pour écrire : les variations et les alertes sont dans un vert et un rouge **foncés** (l'application 2.5 du cahier les calcule), les axes en gris texte, et le rouge et le gris d'origine ne servent qu'aux aplats et aux traits. Un contrôle de cette sorte prend une minute et évite que la page soit illisible sur un écran de salle de réunion.
 
 5. **Le tableau de bord résiste-t-il à la semaine suivante ?** C'est-à-dire : la page se **recalcule-t-elle seule**, avec une date paramétrée, et reste-t-elle lisible quand les chiffres changent (une valeur à sept chiffres, une cible à zéro, une semaine sans donnée) ? C'est la question de l'automatisation, que traite le chapitre 4 (section 4.4).
 
@@ -555,7 +557,7 @@ CA 2025 : SQL 1324763.72 | pandas 1324763.72
 semaine du 22/12 : table de faits 44167.99 | page 44167.99
 ```
 
-Les deux calculs du chiffre d'affaires 2025 donnent **1 324 763,72 €** (SQL et pandas) et la semaine du 22 décembre **44 167,99 €** de deux manières : la page affiche bien ce que la table contient. On ajoute le **rapprochement avec une source indépendante** quand il en existe une (la comptabilité, les relevés de caisse), et l'on **explique** l'écart jusqu'au centime, comme au volume II (section 3.3).
+Les deux calculs du chiffre d'affaires 2025 donnent **1 324 763,72 \$** (SQL et pandas) et la semaine du 22 décembre **44 167,99 \$** de deux manières : la page affiche bien ce que la table contient. On ajoute le **rapprochement avec une source indépendante** quand il en existe une (la comptabilité, les relevés de caisse), et l'on **explique** l'écart jusqu'au centime, comme au volume II (section 3.3).
 
 > 🧭 **En pratique.** Gardez un petit **classeur de recette** : une page par indicateur, avec la valeur affichée par le tableau de bord, la valeur recalculée à part, l'écart, la date et la personne qui a vérifié. Il sert à **chaque** modification du modèle ou d'une mesure.
 
@@ -603,7 +605,7 @@ Quelques mesures de la boutique, écrites en DAX :
 -- DAX : indicatif, non exécuté
 CA              = SUM ( fait_ventes[montant] )
 Marge HT        = SUMX ( fait_ventes,
-                    fait_ventes[montant] / 1,2
+                    fait_ventes[montant] / 1.2
                     - fait_ventes[quantite] * RELATED ( dim_produit[cout_achat] ) )
 CA an dernier   = CALCULATE ( [CA], SAMEPERIODLASTYEAR ( dim_date[date] ) )
 Évolution       = DIVIDE ( [CA] - [CA an dernier], [CA an dernier] )
@@ -618,20 +620,20 @@ Chacune a un équivalent en pandas, que nous exécutons pour vérifier les chiff
 ```python
 mois = O.ca_par_mois(d)
 dec25, dec24 = mois.loc[12, 2025], mois.loc[12, 2024]
-print(f"décembre : {dec25:,.0f} € contre {dec24:,.0f} € ({dec25 / dec24 - 1:+.1%})".replace(",", " "))
+print(f"décembre : {dec25:,.0f} $ contre {dec24:,.0f} $ ({dec25 / dec24 - 1:+.1%})".replace(",", " "))
 cumul = mois.cumsum()
 c25, c24 = cumul.loc[9, 2025], cumul.loc[9, 2024]
-print(f"cumul à fin septembre : {c25:,.0f} € contre {c24:,.0f} € ({c25 / c24 - 1:+.1%})".replace(",", " "))
+print(f"cumul à fin septembre : {c25:,.0f} $ contre {c24:,.0f} $ ({c25 / c24 - 1:+.1%})".replace(",", " "))
 print(f"... comparé à toute l'année 2024 : {c25 / cumul.loc[12, 2024] - 1:+.1%}")
 ```
 <!--sortie-->
 ```text
-décembre : 183 845 € contre 157 304 € (+16.9%)
-cumul à fin septembre : 876 963 € contre 798 738 € (+9.8%)
+décembre : 183 845 $ contre 157 304 $ (+16.9%)
+cumul à fin septembre : 876 963 $ contre 798 738 $ (+9.8%)
 ... comparé à toute l'année 2024 : -26.3%
 ```
 
-Décembre 2025 a rapporté 183 845 € contre 157 304 € en décembre 2024 (+16,9 %), et le cumul depuis janvier est de 876 963 € à fin septembre contre 798 738 € un an plus tôt (+9,8 %). La dernière ligne rappelle le **piège classique** : comparer neuf mois de 2025 aux **douze** mois de 2024 donne −26,3 %, un résultat absurde parce qu'on compare des périodes de longueurs différentes. La fonction « même période de l'an dernier » existe pour l'éviter : **on compare à période égale**.
+Décembre 2025 a rapporté 183 845 \$ contre 157 304 \$ en décembre 2024 (+16,9 %), et le cumul depuis janvier est de 876 963 \$ à fin septembre contre 798 738 \$ un an plus tôt (+9,8 %). La dernière ligne rappelle le **piège classique** : comparer neuf mois de 2025 aux **douze** mois de 2024 donne −26,3 %, un résultat absurde parce qu'on compare des périodes de longueurs différentes. La fonction « même période de l'an dernier » existe pour l'éviter : **on compare à période égale**.
 
 ![Les deux comparaisons dans le temps : le chiffre d'affaires mensuel de 2025 contre celui de 2024 (même période de l'an dernier), et le cumul depuis le début de l'année.](figures/ch02-dax-an-dernier.png)
 
@@ -652,7 +654,7 @@ part du Site : 46.6% (toutes catégories) | 47.0% (dans Jardin)
 La même mesure « part du canal » donne **46,6 %** pour toute la boutique et **47,0 %** dans le contexte « catégorie Jardin » : la recette ne change pas, le **contexte** si. C'est ce que `CALCULATE` et `ALL` contrôlent : `ALL(dim_canal)` retire le filtre de canal au dénominateur, mais **conserve** le filtre de catégorie, ce qui fait de la mesure une part **dans la catégorie**. Si l'on voulait la part dans **tout** le chiffre d'affaires, il faudrait retirer aussi le filtre de catégorie : **chaque `ALL` est une décision de définition**. Enfin, `DIVIDE` protège la division : en pandas, une division par zéro donne l'infini, que l'on remplace par une valeur manquante. L'important est de **décider** ce que la page affiche (un blanc, un zéro, un tiret) quand le dénominateur est nul.
 
 
-> ⚠️ **Piège.** Les fonctions de comparaison dans le temps supposent une **table de dates marquée comme telle** et couvrant des **années entières** ; un trou (une année incomplète à la fin) ou une date en double suffit à produire un résultat faux sans message d'erreur. Contrôlez la dimension (effectif, unicité) comme en 2.1.2, et comparez toujours un résultat à son équivalent pandas.
+> ⚠️ **Piège.** Les fonctions classiques de comparaison dans le temps supposent une **table de dates marquée comme telle**, sans doublon ni trou, et couvrant des **années entières** ; sinon, l'outil la refuse, ou, pire, affiche un résultat faux sans message d'erreur. Contrôlez la dimension (effectif, unicité) comme en 2.1.2, et comparez toujours un résultat à son équivalent pandas.
 
 ### 2.4.2 Power Query : la préparation, étape par étape
 
@@ -661,16 +663,19 @@ La préparation des données, dans Power BI, se fait dans un éditeur dédié, *
 ```text
 -- M : indicatif, non exécuté
 let
-    Source = Csv.Document ( File.Contents ( "lignes_commande.csv" ), [Delimiter = ","] ),
+    Source = Csv.Document ( File.Contents ( "C:\donnees\lignes_commande.csv" ),
+                            [Delimiter = ",", Encoding = 65001] ),
     Entetes = Table.PromoteHeaders ( Source ),
-    Types = Table.TransformColumnTypes ( Entetes, {{"montant", type number}} ),
-    Fusion = Table.NestedJoin ( Types, {"id_produit"}, produits, {"id_produit"}, "produit", JoinKind.LeftOuter ),
+    Types = Table.TransformColumnTypes ( Entetes,
+                {{"id_produit", Int64.Type}, {"montant", type number}}, "en-US" ),
+    Fusion = Table.NestedJoin ( Types, {"id_produit"}, produits, {"id_produit"},
+                                "produit", JoinKind.LeftOuter ),
     Resultat = Table.ExpandTableColumn ( Fusion, "produit", {"categorie"} )
 in
     Resultat
 ```
 
-Le chemin équivalent en pandas, avec le **compte de lignes à chaque étape** (la règle d'or du volume II) :
+Trois détails comptent : `File.Contents` veut un **chemin complet** ; les deux clés de la fusion doivent avoir le **même type** (un texte ne trouve jamais un nombre) ; et `"en-US"` dit que le fichier écrit ses nombres avec un point décimal. Le même chemin en pandas, avec deux étapes de plus (le filtre sur 2025 et le regroupement) et le **compte de lignes à chaque étape** (la règle d'or du volume II) :
 
 ```python
 t = d["lig"].merge(d["cmd"][["id_commande", "date_commande"]], on="id_commande")
@@ -707,18 +712,18 @@ droits = pd.DataFrame({"utilisateur": ["direction"] * 4 + ["resp_1", "resp_3", "
 f25 = faits[faits["date"] >= "2025-01-01"].merge(star["dim_client"][["id_client", "region"]], on="id_client")
 vue = lambda u: f25[f25["region"].isin(droits.loc[droits["utilisateur"] == u, "region"])]
 for u in ["direction", "resp_1", "resp_3", "resp_12", "stagiaire"]:
-    print(f"{u:<10} {vue(u)['montant'].sum():>11,.0f} €".replace(",", " "))
+    print(f"{u:<10} {vue(u)['montant'].sum():>11,.0f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-direction    1 324 764 €
-resp_1         511 532 €
-resp_3         537 175 €
-resp_12        641 872 €
-stagiaire            0 €
+direction    1 324 764 $
+resp_1         511 532 $
+resp_3         537 175 $
+resp_12        641 872 $
+stagiaire            0 $
 ```
 
-Le responsable de la Région 1 voit 511 532 € (sur 1 324 764 € pour toute la boutique), celui de la Région 3 voit 537 175 €, la personne qui a droit aux Régions 1 et 2 voit 641 872 €, et un stagiaire absent de la table des droits voit **zéro**. Les quatre régions fictives, additionnées, redonnent exactement le total de la direction : **aucune ligne n'est perdue ni comptée deux fois**. C'est le **contrôle de la sécurité** : la somme des vues autorisées doit être égale à la vue complète, et le nombre de lignes que **personne** ne voit doit être nul.
+Le responsable de la Région 1 voit 511 532 \$ (sur 1 324 764 \$ pour toute la boutique), celui de la Région 3 voit 537 175 \$, la personne qui a droit aux Régions 1 et 2 voit 641 872 \$, et un stagiaire absent de la table des droits voit **zéro**. Les quatre régions fictives, additionnées, redonnent exactement le total de la direction : **aucune ligne n'est perdue ni comptée deux fois**. C'est le **contrôle de la sécurité** : la somme des vues des régions doit être égale à la vue complète, et le nombre de lignes que **personne** ne voit doit être nul.
 
 ![La même mesure (chiffre d'affaires 2025 par région fictive) vue par la direction et par le responsable de la Région 1 : le filtre de ligne retire les autres régions avant le calcul.](figures/ch02-securite-lignes.png)
 
@@ -726,7 +731,7 @@ Le responsable de la Région 1 voit 511 532 € (sur 1 324 764 € pour toute la
 Deux modes de mise en œuvre existent dans la plupart des outils. Les rôles **statiques** : un rôle par région, avec un filtre fixe (`région = Région 1`), et l'on place les personnes dans les rôles. Simples, mais lourds à gérer quand les règles changent. Les rôles **dynamiques** : un seul rôle, dont le filtre consulte une **table de droits** avec l'**identité de l'utilisateur connecté** ; on gère alors les droits par une table (c'est le cas de notre `droits`), pas dans l'outil.
 
 > ⚠️ **Ce que la sécurité par lignes ne fait pas.**
-> - Elle **ne protège pas** contre ceux qui ont le droit de **modifier** le modèle ou de lire la source : les administrateurs et les auteurs voient tout, et l'on ne confond pas rôle de lecture et rôle de modification (à vérifier dans la documentation de votre outil).
+> - Elle **ne protège pas** contre ceux qui ont le droit de **modifier** le modèle ou de lire la source : les administrateurs et les auteurs voient tout (dans Power BI, elle ne s'applique qu'au rôle de simple lecteur de l'espace de travail), et l'on ne confond pas rôle de lecture et rôle de modification (à vérifier dans la documentation de votre outil).
 > - Elle ne règle ni les **exports** ni les **extractions** : un utilisateur qui peut télécharger les données autorisées les partage ensuite comme il veut.
 > - Elle ne rend pas une donnée **anonyme** (voir le volume II, chapitre 5) : un petit effectif dans une région reste identifiable.
 > - Elle se **teste** : on se connecte « en tant que » chaque rôle et l'on compare aux chiffres attendus, comme ci-dessus, **avant** chaque publication.
@@ -736,7 +741,7 @@ Deux modes de mise en œuvre existent dans la plupart des outils. Les rôles **s
 Un tableau de bord qui compte dans l'entreprise ne se modifie pas directement en production. Les équipes qui en gèrent plusieurs adoptent les pratiques du logiciel, adaptées à la BI.
 
 - **Plusieurs environnements** : développement, test, production, avec des données et des droits distincts. On modifie dans l'un, on teste dans l'autre, on publie dans le dernier. Certaines offres proposent des **pipelines de déploiement** qui promeuvent un contenu d'un environnement à l'autre en conservant les paramètres propres à chacun (à vérifier dans votre version).
-- **Le suivi des versions** : un fichier de rapport est souvent un **fichier binaire**, mal adapté aux outils de versions comme Git ; certaines offres proposent un **format de projet en fichiers texte** qui s'y prête mieux (à vérifier). À défaut, on **nomme** les versions et on tient un journal des changements.
+- **Le suivi des versions** : un fichier de rapport est souvent un **fichier binaire**, mal adapté aux outils de versions comme Git ; certaines offres proposent un **format de projet en fichiers texte** qui s'y prête mieux (le format PBIP de Power BI, par exemple ; à vérifier). À défaut, on **nomme** les versions et on tient un journal des changements.
 - **Les jeux de données certifiés** : un seul modèle de référence, porté par une équipe, que tous les rapports réutilisent, plutôt qu'un modèle différent dans chaque rapport. C'est la façon la plus sûre d'avoir **un seul chiffre d'affaires** dans toute l'entreprise.
 - **L'actualisation incrémentale** : au lieu de recharger trois ans de commandes chaque nuit, on ne recharge que **les derniers jours** et l'on garde le reste. On gagne en temps et en charge ; en contrepartie, une correction faite sur une donnée ancienne **n'apparaît pas** tant qu'on ne force pas un rechargement complet.
 - **La surveillance** : alertes sur les échecs d'actualisation, suivi des temps de chargement, revue des droits à intervalles réguliers (les personnes changent de poste).
@@ -746,7 +751,7 @@ Cette liste se résume en un **contrôle de mise en production** que l'on coche 
 > ✅ **À retenir.**
 > - Une mesure DAX s'évalue dans un **contexte de filtres** ; `CALCULATE` le modifie, `ALL` en retire une partie : **chaque `ALL` est une décision de définition**. Les comparaisons dans le temps exigent une dimension de dates continue et se font **à période égale**.
 > - Power Query enchaîne des **étapes nommées** rejouées à chaque actualisation : on **compte les lignes** après chaque fusion et l'on vérifie la cardinalité.
-> - La **sécurité par lignes** filtre avant le calcul ; on la **teste** (la somme des vues autorisées égale la vue complète, un inconnu ne voit rien) et l'on connaît ses limites (administrateurs, exports, petits effectifs).
+> - La **sécurité par lignes** filtre avant le calcul ; on la **teste** (la somme des vues des régions égale la vue complète, un inconnu ne voit rien) et l'on connaît ses limites (administrateurs, exports, petits effectifs).
 > - Le déploiement suit les pratiques du logiciel : environnements, versions, **jeu de données certifié**, actualisation incrémentale, surveillance, et un contrôle de mise en production.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 2 : applications 2.6 et 2.7, exercices 2.10 et 2.11.
@@ -768,7 +773,7 @@ Les outils de tableaux de bord se ressemblent plus qu'ils ne le prétendent : to
 
 ### 2.5.1 Quatre familles d'outils
 
-**Looker** (selon la documentation publique) est centré sur le **modèle sémantique écrit en code** : les mesures et les relations sont décrites dans un langage de modélisation, versionné comme du code, et **chaque visuel génère une requête SQL** envoyée à l'entrepôt de données. Il n'y a pas de copie en mémoire : la donnée reste chez soi. Force : des définitions **uniques et revues** comme du code, et une gouvernance forte. Vigilance : il faut des compétences de modélisation et de SQL, et l'entrepôt doit répondre vite.
+**Looker** (selon la documentation publique) est centré sur le **modèle sémantique écrit en code** : les mesures et les relations sont décrites dans un langage de modélisation, versionné comme du code, et **chaque visuel génère une requête SQL** envoyée à l'entrepôt de données. Il n'y a pas d'import préalable : la donnée reste dans l'entrepôt (seuls les résultats récents sont gardés un moment en cache). À ne pas confondre avec Data Studio, un outil de rapports plus léger du même éditeur, qui s'est appelé Looker Studio de 2022 à 2026. Force : des définitions **uniques et revues** comme du code, et une gouvernance forte. Vigilance : il faut des compétences de modélisation et de SQL, et l'entrepôt doit répondre vite.
 
 **Metabase** est un outil **libre** (il existe aussi une offre hébergée) pensé pour que **des personnes sans SQL** posent des questions à une base : on construit une « question » par menus (filtrer, regrouper, résumer), ou on écrit du SQL, puis on place les questions dans un tableau de bord. Force : une mise en route très rapide et une prise en main simple. Vigilance : une modélisation sémantique plus légère ; sur de grandes organisations, il faut organiser les définitions pour éviter que chacun crée sa propre version de « chiffre d'affaires ».
 
@@ -834,12 +839,14 @@ Aucun outil ne **choisit les indicateurs**, ne **définit** « client actif », 
 
 La gérante voulait voir chaque lundi où en est la boutique, sans demander un fichier. Elle a désormais une **page**, six chiffres avec leur référence, une courbe de contrôle et deux alertes (livraisons à l'heure à 44,5 % pour un habituel de 76,3 %, ruptures à 35,0 % pour un habituel de 8,4 %) ; et vous avez un **modèle** (une table de faits de 83 905 lignes, quatre dimensions aux clés uniques, aucune ligne orpheline) dont chaque chiffre se recalcule par un autre chemin.
 
+Voici ce qu'il faut emporter de chaque section.
+
 | Section | Ce que vous devez emporter |
 |---|---|
-| **2.1 Power BI** | Un outil de tableaux de bord enchaîne **connexion, préparation, modèle, mesures, visuels, publication, actualisation**, et chaque étape se reproduit à la main. Le **modèle en étoile** relie par des **identifiants uniques** (relier par le nom double le chiffre d'affaires). Une **mesure** se recalcule dans chaque contexte de filtres ; un **ratio** est une somme sur une somme ; le nombre de commandes **ne s'additionne pas** (25 163 contre 12 946). On planifie l'actualisation, on affiche la date des données, on ne publie jamais sur le web des données internes. |
+| **2.1 Power BI** | Un outil de tableaux de bord enchaîne **connexion, préparation, modèle, mesures, visuels, rapport, publication, actualisation**, et chaque étape se reproduit à la main. Le **modèle en étoile** relie par des **identifiants uniques** (relier par le nom double le chiffre d'affaires). Une **mesure** se recalcule dans chaque contexte de filtres ; un **ratio** est une somme sur une somme ; le nombre de commandes **ne s'additionne pas** (25 163 contre 12 946). On planifie l'actualisation, on affiche la date des données, on ne publie jamais sur le web des données internes. |
 | **2.2 Tableau** | Une **feuille** encode des champs par des canaux (position, couleur, taille) ; on choisit le canal selon la question. Un **calcul de table** opère sur le tableau affiché ; un **niveau de détail** opère à une granularité choisie. Un chiffre plausible n'est pas forcément le chiffre voulu : on recalcule une case en pandas. |
 | **2.3 Conception** | On part des **décisions**, pas des données ; **trois niveaux** (vue d'ensemble, analyse, détail) ; chaque chiffre a **la référence qui convient** (l'habituel pour les livraisons, l'an dernier pour les ventes) ; test de **cinq secondes**, parcours en **Z**, contraste **calculé** (4,5 : 1 pour du petit texte). On **valide** par deux chemins, on **documente** dans un dictionnaire, on mesure l'**usage**. |
-| **➕ 2.4 Power BI avancé** | **DAX** : contexte de filtres, `CALCULATE`, comparaisons **à période égale** (neuf mois contre douze : −26,3 %, absurde). **Power Query** : étapes nommées, effectifs après chaque fusion. **Sécurité par lignes** : la somme des vues autorisées égale la vue complète, un inconnu ne voit rien ; limites (administrateurs, exports, petits effectifs). **Déploiement** : environnements, jeu de données certifié, actualisation incrémentale. |
+| **➕ 2.4 Power BI avancé** | **DAX** : contexte de filtres, `CALCULATE`, comparaisons **à période égale** (neuf mois contre douze : −26,3 %, absurde). **Power Query** : étapes nommées, effectifs après chaque fusion. **Sécurité par lignes** : la somme des vues des régions égale la vue complète, un inconnu ne voit rien ; limites (administrateurs, exports, petits effectifs). **Déploiement** : environnements, jeu de données certifié, actualisation incrémentale. |
 | **➕ 2.5 Autres outils** | Quatre briques communes (modèle, requêtes, visuels, gouvernance) ; Looker, Metabase, Superset, Qlik comme **familles** à vérifier dans la documentation ; sept questions de choix, critères **pondérés** (le classement change avec les poids), puis un **essai** sur la même page. L'outil est le dernier choix. |
 
 > 💡 **Trois idées à retenir de tout le chapitre.**

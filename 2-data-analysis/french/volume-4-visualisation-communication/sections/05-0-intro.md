@@ -12,10 +12,21 @@ D = os.environ["DONNEES"]
 F = O.faits(D)
 SIM = O.simulation_incrementale(F)
 print("jours de promotion :", F["jours_promo"], "| sessions :", F["n_sessions"], "| commandes du site :", F["n_cmd_site"])
+O.figures(F, SIM)
 ```
 <!--sortie-->
 ```text
 jours de promotion : 153 | sessions : 127022 | commandes du site : 6078
+figure : ch05-salle.png
+figure : ch05-trois-publics.png
+figure : ch05-daltonisme.png
+figure : ch05-structure-10min.png
+figure : ch05-reco-graphique.png
+figure : ch05-incertitude.png
+figure : ch05-demande-floue.png
+figure : ch05-pouvoir-interet.png
+figure : ch05-negociation.png
+figure : ch05-boucle.png
 ```
 
 Un mardi matin, la gérante passe la tête dans votre bureau. « La réunion de direction est **jeudi de la semaine prochaine**. J'ai inscrit le point des soldes à l'ordre du jour. **Tu as dix minutes.** Il y aura le responsable logistique, la comptable, et le représentant de la banque qui suit notre dossier. Dis-leur ce que tu as trouvé, et dis-leur ce qu'on doit faire. »
@@ -37,4 +48,6 @@ Ce chapitre ne contient presque pas de calcul : il traite de la **parole**, de l
 
 Ce chapitre ne produit pas de nouvelle analyse : il **présente** celles des volumes précédents. Les nombres qui servent d'exemples viennent de la boutique simulée (volume III) : l'effet des promotions sur les commandes et sur la marge (volume III, projet du volume), les retards de livraison par transporteur et par mois (volume III, chapitre 11), la conversion du site par source (volume III, chapitre 10) et le budget 2025 (volume III, chapitre 7). Tout est **simulé** ; la vérité programmée est celle des générateurs du volume III. Chaque nombre cité est recalculé par un bloc exécuté, souvent caché.
 
-Pour les dialogues et les scénarios, les personnes sont désignées **par leur fonction** (la gérante, le responsable logistique, la comptable, le financeur) : aucun nom, aucune entreprise réelle n'apparaît.
+Les « soldes » désignent ici les trois promotions que la boutique fait chaque année : les soldes d'hiver, ceux d'été et la semaine du Vendredi noir. Les données couvrent trois ans, de 2023 à 2025, soit neuf opérations et 153 jours.
+
+Pour les dialogues et les scénarios, les personnes sont désignées **par leur fonction** (la gérante, le responsable logistique, la comptable, le financeur, c'est-à-dire le représentant de la banque) : aucun nom, aucune entreprise réelle n'apparaît.

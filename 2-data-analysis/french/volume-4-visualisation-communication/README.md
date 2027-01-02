@@ -1,6 +1,6 @@
 # Série 2 (Data Analyst), Volume IV : Visualisation et communication
 
-*Faire comprendre et utiliser les enseignements.* **Écrit** : livre (168 p.) et cahier d'exercices et d'applications (103 p.). Voir `/HANDOFF.md` (section 20) et `/CONVENTIONS.md`.
+*Faire comprendre et utiliser les enseignements.* **Écrit** : livre (170 p.) et cahier d'exercices et d'applications (106 p.). Voir `/HANDOFF.md` (section 20) et `/CONVENTIONS.md`.
 
 | Chapitre | Contenu |
 |---|---|

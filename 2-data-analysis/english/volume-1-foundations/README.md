@@ -1,6 +1,6 @@
 # Series 2 (Data Analyst), Volume I: Foundations
 
-*Statistics, Excel, SQL, Python and R, data collection.* English edition, the main version of the series: book (210 p.) and exercises and applications workbook (106 p.). The French version is in `../../french/volume-1-fondations`. See `/HANDOFF.md` (section 17) and `/CONVENTIONS.md`; terms and names follow `../GLOSSARY.md`.
+*Statistics, Excel, SQL, Python and R, data collection.* English edition, the main version of the series: book (210 p.) and exercises and applications workbook (105 p.). The French version is in `../../french/volume-1-fondations`. See `/HANDOFF.md` (section 17) and `/CONVENTIONS.md`; terms and names follow `../GLOSSARY.md`.
 
 | Chapter | Contents |
 |---|---|

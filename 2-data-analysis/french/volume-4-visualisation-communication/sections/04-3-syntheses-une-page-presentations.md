@@ -42,7 +42,7 @@ print("nombres sans source :", O.verifier_nombres(texte, permis + [15]))
 ```
 <!--sortie-->
 ```text
-{'phrases': 5, 'mots': 68, 'mots_par_phrase': 13.6, 'termes_techniques': 0, 'chiffres': 8}
+{'phrases': 5, 'mots': 67, 'mots_par_phrase': 13.4, 'termes_techniques': 0, 'chiffres': 7}
 nombres sans source : []
 ```
 
@@ -159,6 +159,8 @@ Le tableau montre que le **point d'équilibre** se situe vers 60 % de la remise 
 > ✅ **À retenir.** Préparer les questions, c'est **continuer l'analyse après le rapport**. Les réponses ont un statut : un résultat (tiré des données), un scénario (une hypothèse nommée), ou un inconnu (à dire franchement). Ne pas les confondre est la moitié de l'honnêteté.
 
 ### 4.3.5 Choisir le format selon le lecteur et le moment
+
+La même analyse prend une forme différente selon qui la lit, et quand.
 
 | Lecteur et moment | Format | Longueur |
 |---|---|---|

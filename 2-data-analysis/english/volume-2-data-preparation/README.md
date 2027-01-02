@@ -1,6 +1,6 @@
 # Series 2 (Data Analyst), Volume II: Data Preparation
 
-*Cleaning, transforming, and making your data reliable.* English edition, the main version of the series: book (188 p.) and exercises and applications workbook (113 p.). The French version is in `../../french/volume-2-preparation-donnees`. See `/HANDOFF.md` (section 18) and `/CONVENTIONS.md`; terms and names follow `../GLOSSARY.md`.
+*Cleaning, transforming, and making your data reliable.* English edition, the main version of the series: book (188 p.) and exercises and applications workbook (112 p.). The French version is in `../../french/volume-2-preparation-donnees`. See `/HANDOFF.md` (section 18) and `/CONVENTIONS.md`; terms and names follow `../GLOSSARY.md`.
 
 | Chapter | Contents |
 |---|---|

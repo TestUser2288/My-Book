@@ -32,7 +32,7 @@ Avant de continuer, une distinction qui évite beaucoup d'erreurs : **explorer**
 
 Un graphique transforme des nombres en **marques visuelles** : des positions, des longueurs, des angles, des aires, des couleurs. Mais toutes les marques ne se valent pas : des expériences de psychologie de la perception, répétées depuis plusieurs décennies, montrent que nous comparons très **précisément** des positions le long d'une même échelle, assez bien des longueurs, moins bien des angles, mal des aires, et très mal des intensités de couleur.
 
-![Les six chiffres d'affaires par catégorie encodés par la position, la longueur, l'angle, l'aire et l'intensité de la couleur : la même information devient de moins en moins facile à ranger. Schéma dessiné avec matplotlib à partir du chiffre d'affaires 2025 (données simulées).](figures/ch01-encodages.png)
+![Les six chiffres d'affaires par catégorie encodés par la position, la longueur, l'angle, l'aire et l'intensité de la couleur : la même information devient de moins en moins facile à ranger. Les catégories sont dans l'ordre alphabétique ; à partir du deuxième panneau, seule leur initiale est écrite. Schéma dessiné avec matplotlib à partir du chiffre d'affaires 2025 (données simulées).](figures/ch01-encodages.png)
 
 ```python hide
 O.fig_encodages()
@@ -109,9 +109,9 @@ Sur l'année entière, le site représente 46,6 % du chiffre d'affaires (618 k\$
 
 ### 1.1.4 Le catalogue : huit graphiques à connaître
 
-Voici les graphiques de base, regroupés par question, tous dessinés avec les données de la boutique.
+Voici les graphiques les plus utilisés, chacun présenté par sa question, tous dessinés avec les données de la boutique.
 
-![Huit graphiques à connaître, chacun avec sa question : comparer, suivre dans le temps, composer, voir une distribution, relier deux variables, comparer à une cible, suivre un entonnoir, situer des lieux. Figure construite avec matplotlib (données simulées).](figures/ch01-galerie.png)
+![Huit questions, huit graphiques : comparer, suivre dans le temps, composer, voir une distribution, relier deux variables, comparer à une cible, suivre un entonnoir, situer des lieux. Figure construite avec matplotlib (données simulées).](figures/ch01-galerie.png)
 
 ```python hide
 O.fig_galerie()
@@ -120,6 +120,8 @@ O.fig_galerie()
 ```text
 figure : ch01-galerie.png
 ```
+
+Le tableau ci-dessous passe en revue les huit **formes** de base. Il reprend cinq des panneaux (l'écart à une cible et l'entonnoir sont aussi des barres ; les cartes ont leur section, 3.4) et ajoute trois formes : la boîte à moustaches, la cascade et la carte thermique.
 
 | Graphique | Il répond à… | À retenir | Piège |
 |---|---|---|---|
@@ -153,9 +155,9 @@ assert round(cr["resultat_exploitation"] / cr["marge_brute"] * 100, 1) == 9.6
 figure : ch01-cascade.png
 ```
 
-On y lit sans calcul que le personnel (141 k\$), le marketing (73 k\$) et les loyers (65 k\$) absorbent à eux trois **67 %** de la marge brute, et que le résultat d'exploitation n'en conserve que 9,6 %. Un tableau donnerait les mêmes nombres ; la cascade donne en plus **leur poids relatif** et **l'ordre dans lequel ils s'enchaînent**. Son titre, lui, énonce la conclusion (« les charges font le trajet »), ce que nous apprendrons à faire en 1.2.3.
+On y lit sans calcul que le personnel (141 k\$), le marketing (73 k\$) et les loyers (65 k\$) absorbent à eux trois **67 %** de la marge brute, et que le résultat d'exploitation n'en conserve que 9,6 %. (En additionnant les étiquettes arrondies, on trouve 39 et non 40 : c'est un effet d'arrondi, pas une erreur.) Un tableau donnerait les mêmes nombres ; la cascade donne en plus **leur poids relatif** et **l'ordre dans lequel ils s'enchaînent**. Son titre, lui, énonce la conclusion (« absorbent les deux tiers de la marge brute »), ce que nous apprendrons à faire en 1.2.3.
 
-**La carte thermique (« heatmap »)** croise deux catégories, ici le jour de la semaine et le mois, et représente le nombre de commandes par une intensité de couleur.
+**La carte thermique (« heatmap »)** croise deux catégories, ici le jour de la semaine et le mois, et représente le nombre de commandes par une intensité de couleur. (Dans tout le livre, la semaine va du lundi au dimanche.)
 
 ![Carte thermique des commandes de 2025 : le jour de la semaine en lignes, le mois en colonnes, le nombre de commandes écrit dans chaque case. Figure construite avec matplotlib (données simulées).](figures/ch01-heatmap.png)
 
@@ -174,7 +176,7 @@ assert round((m_tot[11] + m_tot[12]) / sem.values.sum() * 100) == 26
 figure : ch01-heatmap.png
 ```
 
-Sur les 12 946 commandes de 2025, le samedi en concentre 2 607 (20,1 %) et le dimanche 1 212 (9,4 %). Deux motifs apparaissent d'un coup d'œil : une **colonne** (novembre et décembre, 26 % des commandes de l'année) et une **ligne** (le samedi). La case la plus foncée (le samedi de décembre, 341 commandes) vaut **5,4 fois** la plus claire (le dimanche de février, 63). Écrire les valeurs dans les cases compense la faible précision de la couleur (1.1.2).
+Sur les 12 946 commandes de 2025, le samedi en concentre 2 607 (20,1 %) et le dimanche 1 212 (9,4 %). Deux motifs apparaissent d'un coup d'œil : deux **colonnes** (novembre et décembre, 26 % des commandes de l'année) et une **ligne** (le samedi). La case la plus foncée (le samedi de décembre, 341 commandes) vaut **5,4 fois** la plus claire (le dimanche de février, 63). Écrire les valeurs dans les cases compense la faible précision de la couleur (1.1.2).
 
 > 🧭 **En pratique.** Pour une carte thermique, une rampe **séquentielle** (du clair au foncé, une seule teinte) convient aux comptages ; une rampe **divergente** (deux teintes de part et d'autre d'un centre neutre) convient aux écarts à une référence (budget, moyenne). La section 1.3.1 montre les deux.
 
@@ -197,7 +199,7 @@ figure : ch01-camembert.png
 
 Sur le camembert, on devine que le jardin est la plus grande part et la papeterie la plus petite. On ne **voit pas** que la décoration (19,5 %) dépasse la cuisine (17,6 %) de moins de deux points, ni que le bien-être pèse environ deux fois la papeterie. Sur les barres triées, tout cela se lit sans effort, et les pourcentages écrits à droite évitent toute estimation.
 
-**Le double axe.** Deux courbes, l'une à l'échelle de gauche, l'autre à l'échelle de droite : la lectrice croit voir que les courbes « se suivent », mais c'est vous qui avez choisi les deux échelles. La section 1.4.4 montre comment on peut faire coïncider presque n'importe quelles deux séries ; à la place, on trace deux graphiques l'un au-dessus de l'autre (même axe du temps), ou un nuage de points.
+**Le double axe.** Deux courbes, l'une à l'échelle de gauche, l'autre à l'échelle de droite : la lectrice croit voir que les courbes « se suivent », mais c'est vous qui avez choisi les deux échelles. La section 1.4.4 montre comment on peut faire coïncider presque n'importe quelle paire de séries ; à la place, on trace deux graphiques l'un au-dessus de l'autre (même axe du temps), ou un nuage de points.
 
 **Le graphique en radar (en toile d'araignée).** Il aligne des variables sur des axes rayonnants et relie les valeurs par un polygone. On compare mal des **aires** de polygones, et l'ordre des axes (arbitraire) change la forme. Une série de petites barres, une par variable, répond à la même question avec une précision bien meilleure.
 
@@ -213,7 +215,7 @@ Pour choisir, posez ces cinq questions dans l'ordre :
 
 1. **Quelle est la question de la lectrice**, en une phrase ? (Comparer ? Suivre ? Composer ? Relier ? Écarter ?)
 2. **Quelle décision suivra ?** Si aucune, il faut peut-être un chiffre, pas un graphique.
-3. **Combien de valeurs ?** Deux à quinze : barres. Trente et plus dans le temps : courbe. Des milliers de points : nuage ou histogramme.
+3. **Combien de valeurs ?** Deux à quinze catégories : barres. Une dizaine de dates ou plus : courbe. Des milliers de points : nuage ou histogramme.
 4. **Quelle précision faut-il ?** Une comparaison fine demande la position ou la longueur ; un repérage grossier supporte la couleur.
 5. **Dans quel contexte sera-t-il lu ?** Un écran de bureau, une salle de projection, une feuille imprimée en noir et blanc ? Cela change la taille, les couleurs et la quantité d'information (1.2.6 et 1.3).
 

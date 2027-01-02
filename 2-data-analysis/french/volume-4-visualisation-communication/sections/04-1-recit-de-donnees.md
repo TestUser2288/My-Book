@@ -73,33 +73,35 @@ apres = ("Les promotions font perdre de l'argent : environ 18 000 $ de marge sur
 ```python
 t = pd.DataFrame({"journal de bord": O.lisibilite(avant), "pyramide": O.lisibilite(apres)})
 print(t.to_string())
-print("la réponse arrive au mot n° :", avant.split().index("inférieure") + 1, "contre", apres.split().index("perdre") + 1)
+print("la réponse arrive au mot n° :", O.mots(avant).index("inférieure") + 1, "contre", O.mots(apres).index("perdre") + 1)
 ```
 <!--sortie-->
 ```text
                    journal de bord  pyramide
 phrases                        5.0       4.0
-mots                         105.0      70.0
-mots_par_phrase               21.0      17.5
+mots                         100.0      69.0
+mots_par_phrase               20.0      17.2
 termes_techniques              5.0       0.0
-chiffres                       8.0       7.0
-la réponse arrive au mot n° : 94 contre 4
+chiffres                       7.0       6.0
+la réponse arrive au mot n° : 91 contre 4
 ```
 
-Le second texte est plus court, ne contient aucun terme technique, et donne la réponse dès le **quatrième mot**, au lieu du quatre-vingt-quatorzième, et il est un tiers plus court. Ce n'est pas une affaire de style : c'est l'ordre dans lequel la gérante a besoin des informations.
+Le second texte est plus court de près d'un tiers, ne contient aucun terme technique, et donne la réponse dès le **quatrième mot**, au lieu du quatre-vingt-onzième. Ce n'est pas une affaire de style : c'est l'ordre dans lequel la gérante a besoin des informations.
 
 > 🧭 **En pratique : le test de l'ascenseur.** Vous croisez la gérante dans l'ascenseur, vous avez trente secondes. Qu'est-ce que vous dites ? La réponse, la raison principale, ce que vous proposez. Le reste, vous le garderez pour la réunion.
 
 Le texte de la pyramide cite des chiffres : vérifions qu'aucun n'est tapé de mémoire. La section 4.2.6 construira l'outil qui le fait systématiquement ; en voici l'esprit.
 
 ```python
-permis = [a["inc"] / -1000, a["e"] * 100, a["mo_np"], a["mo_p"], a["seuil"] * 100, a["jours"]]
+permis = [a["inc"], a["e"] * 100, a["mo_np"], a["mo_p"], a["seuil"] * 100, a["jours"]]
 print("nombres sans source :", O.verifier_nombres(apres, permis))
 ```
 <!--sortie-->
 ```text
-nombres sans source : [18000.0]
+nombres sans source : []
 ```
+
+La liste est vide : chaque nombre du texte est l'arrondi d'une valeur calculée (18 000 pour 17 884, 36 pour 35,8).
 
 ### 4.1.4 Un message par figure, un titre qui conclut
 
@@ -255,7 +257,7 @@ c = O.cerise_chiffres(d)
 figure : ch04-cerise.png
 ```
 
-![À gauche, une fenêtre bien choisie, qui commence en octobre : les commandes semblent exploser. À droite, la même série sur trois ans : la hausse de fin d'année revient chaque année.](figures/ch04-cerise.png)
+![À gauche, une fenêtre bien choisie, d'octobre à fin décembre : les commandes semblent exploser. À droite, la même série sur trois ans : la hausse de fin d'année revient chaque année.](figures/ch04-cerise.png)
 
 ```python
 for an in (2023, 2024, 2025):
@@ -270,7 +272,7 @@ print("décembre 2024 contre décembre 2023 :", O.fr(c["dec_sur_dec_2024"] * 100
 décembre 2024 contre décembre 2023 : +11,7 %
 ```
 
-Entre octobre et décembre 2024, les commandes hebdomadaires augmentent de 71 % : un titre alarmiste (« +71 % de commandes en deux mois ! ») serait **exact**. Mais c'est la **saison** : la même hausse, plus ou moins forte, revient chaque année, et la vraie comparaison (décembre 2024 contre décembre 2023) donne **+12 %**. La cerise cueillie n'est pas un mensonge sur les chiffres ; c'est un mensonge par **choix de la comparaison**.
+Entre octobre et décembre 2024, les commandes hebdomadaires augmentent de 71 % : un titre alarmiste (« +71 % de commandes en deux mois ! ») serait **exact**. Mais c'est la **saison** : la même hausse, plus ou moins forte, revient chaque année, et la vraie comparaison (décembre 2024 contre décembre 2023) donne **+12 %** (les semaines ne tombent pas aux mêmes dates d'une année à l'autre : en décalant 2023 d'une semaine, on trouve +8 %, et le message est le même). La cerise cueillie n'est pas un mensonge sur les chiffres ; c'est un mensonge par **choix de la comparaison**.
 
 > 🧭 **En pratique : l'antidote.** Avant d'écrire une variation, demandez-vous : « à quoi la compare-t-on, et qui a choisi ? » Comparer au **même moment de l'an dernier**, ou à une période fixée **avant** de voir les données, évite de se tromper soi-même.
 
@@ -285,7 +287,7 @@ Entre octobre et décembre 2024, les commandes hebdomadaires augmentent de 71 % 
 | Une explication plausible, non testée | « est probablement due à », « cause probable » | « est due à » |
 | Une expérience aléatoire (test A/B) | « a causé », « a augmenté de … (intervalle) » | (on peut l'affirmer) |
 
-Notre analyse des promotions est une **régression avec contrôles** : elle autorise « à saison égale, les jours de promotion comptent environ 19 % de commandes de plus », et elle n'autorise pas « la promotion cause 19 % de commandes en plus » sans réserve. Le volume III (chapitres 2 et 3) a détaillé pourquoi.
+Notre analyse des promotions est une **régression avec contrôles** : elle autorise « à saison égale, les jours de promotion comptent environ 19 % de commandes de plus », et elle n'autorise pas « la promotion cause 19 % de commandes en plus » sans réserve. Dans la note à la gérante, le raccourci « les promotions ajoutent environ 19 % de commandes » reste acceptable si la limite est écrite à côté (section 4.2.5). Le volume III (chapitres 2 et 3) a détaillé pourquoi.
 
 #### L'incertitude retirée
 

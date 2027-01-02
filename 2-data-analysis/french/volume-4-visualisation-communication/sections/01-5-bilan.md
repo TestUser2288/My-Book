@@ -17,7 +17,7 @@ Le tableau suivant résume le chapitre en six questions, à parcourir **avant d'
 
 | Question | Ce qu'on attend comme réponse |
 |---|---|
-| **Quelle question le graphique pose-t-il ?** | Une phrase, avec la décision qui suit. |
+| **À quelle question le graphique répond-il ?** | Une phrase, avec la décision qui suit. |
 | **Quelle forme ?** | Celle qui répond à cette question par une position ou une longueur (barres, courbe, nuage). |
 | **Que peut-on retirer ?** | Tout ce qui ne dit rien : légende redondante, grille lourde, couleurs sans sens. |
 | **Que dit le titre ?** | La conclusion, avec un chiffre ; l'unité, la période et la source en pied. |
@@ -26,4 +26,4 @@ Le tableau suivant résume le chapitre en six questions, à parcourir **avant d'
 
 Le fil conducteur du chapitre tient en une phrase : **un graphique est un argument, et la lectrice doit pouvoir le lire, le croire et le contester**. Il vous reste, dans le volume, à voir **où fabriquer** ces graphiques : les outils de tableaux de bord (chapitre 2), la programmation en Python (chapitre 3), puis la façon de les ranger dans un récit (chapitre 4) et de les présenter (chapitre 5).
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.1 à 1.9 (choisir une forme, camembert contre barres, redessin en cinq gestes, titres et annotations, petits multiples, simulation du daltonisme, contrastes d'une palette, axe tronqué et période choisie, entonnoir et paradoxe de Simpson) et exercices 1.1 à 1.14.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 1 : applications 1.1 à 1.9 (choisir une forme, camembert contre barres, redessin en cinq gestes, titres et annotations, petits multiples, simulation du daltonisme, contrastes d'une palette, axe tronqué et période choisie, diagramme en entonnoir des petits effectifs) et exercices 1.1 à 1.14.

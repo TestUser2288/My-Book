@@ -1,13 +1,13 @@
 ## 3.3 ➕ Pour aller plus loin : tableaux de bord avec Dash, Streamlit et Shiny
 
-Les outils de tableau de bord à interface graphique (chapitre 2) ne conviennent pas toujours : on peut vouloir un tableau de bord **versionné**, **testé**, branché sur n'importe quelle source, déployable sans licence. Trois outils **libres** répondent à ce besoin en quelques dizaines de lignes de code : **Dash** (Python, par les auteurs de plotly), **Streamlit** (Python) et **Shiny** (R, et depuis peu Python). Cette section écrit le **même** mini-tableau de bord dans les trois, le **teste** sans navigateur, puis le **photographie** pour de vrai.
+Les outils de tableau de bord à interface graphique (chapitre 2) ne conviennent pas toujours : on peut vouloir un tableau de bord **versionné**, **testé**, branché sur n'importe quelle source, déployable sans coût de licence. Trois outils **libres** répondent à ce besoin en quelques dizaines de lignes de code : **Dash** (Python, par les auteurs de plotly), **Streamlit** (Python) et **Shiny** (R, et depuis 2023 Python aussi). Cette section écrit le **même** mini-tableau de bord dans les trois, le **teste** sans navigateur, puis le **photographie** pour de vrai.
 
 ### 3.3.1 Le cahier des charges commun
 
-La gérante demande : « *un écran avec le chiffre d'affaires et le nombre de commandes, la répartition par catégorie, l'évolution par mois, et deux réglages : les canaux à inclure et l'année.* » Soit deux **entrées** (canaux, année), un **calcul** commun (filtrer les ventes) et trois **sorties** (deux chiffres, un diagramme en barres, une courbe). Les trois outils différent par la façon dont ils relient les entrées aux sorties : c'est leur **modèle d'exécution**.
+La gérante demande : « *un écran avec le chiffre d'affaires et le nombre de commandes, la répartition par catégorie, l'évolution par mois, et deux réglages : les canaux à inclure et l'année.* » Soit deux **entrées** (canaux, année), un **calcul** commun (filtrer les ventes) et des **sorties** : deux chiffres, un diagramme en barres, une courbe. Les trois outils diffèrent par la façon dont ils relient les entrées aux sorties : c'est leur **modèle d'exécution**.
 
 | Outil | Modèle d'exécution | Ce que fait l'outil à chaque changement d'une entrée |
-|---|---|---|
+|------------|----------------------|------------------------------|
 | **Streamlit** | le script se **rejoue** de haut en bas | relance tout le script (les données chargées sont gardées en cache) |
 | **Dash** | des **fonctions de rappel** (callbacks) déclarées | appelle la fonction reliée à l'entrée modifiée, avec ses entrées et sorties déclarées |
 | **Shiny** | un **graphe réactif** | recalcule seulement les expressions qui dépendent de l'entrée modifiée |
@@ -64,7 +64,6 @@ applications extraites du livre : ['app_dash.py', 'app_shiny.R', 'app_streamlit.
 2025 : ['1 324 764', '12946'] | attendu : 1 324 764 12946
 2024 hors Réseaux : ['1 060 674', '10730'] | attendu : 1 060 674 10730 | exceptions : 0
 ```
-<!--sortie-->
 
 On vérifie ce qui compte : **les chiffres affichés sont ceux du tableau pandas**, après avoir retiré un canal et changé d'année. Le test ne voit pas l'aspect de la page (couleurs, alignement) : il valide le **calcul**, pas le **rendu**. C'est exactement la division du travail qu'on souhaite : la machine vérifie les chiffres, l'œil vérifie la page.
 
@@ -81,7 +80,7 @@ v = pd.read_csv(f"{d}/lignes_commande.csv").merge(p, on="id_produit").merge(c[["
 CANAUX = sorted(v["canal"].unique())
 app = Dash(__name__)
 app.layout = html.Div([html.H3("Ventes de la boutique"), dcc.Checklist(id="canaux", options=CANAUX, value=CANAUX, inline=True),
-    dcc.Slider(2023, 2025, 1, value=2025, id="annee", marks={a: str(a) for a in (2023, 2024, 2025)}), html.Div(id="kpi"),
+    dcc.Slider(2023, 2025, 1, value=2025, id="annee", marks={a: str(a) for a in (2023, 2024, 2025)}), html.Div(id="kpi", style={"marginTop": "16px"}),
     dcc.Graph(id="cat", style={"height": "230px"}), dcc.Graph(id="serie", style={"height": "230px"})], style={"width": "760px", "margin": "auto"})
 ```
 
@@ -115,7 +114,6 @@ print("catégories dans le graphique :", sorted(fig_cat.data[0].x), "| mois :", 
 Chiffre d'affaires : 1 178 689 $ | commandes : 11520 | attendu : 1 178 689 11520
 catégories dans le graphique : ['Bien-être', 'Cuisine', 'Décoration', 'Jardin', 'Maison', 'Papeterie'] | mois : 12
 ```
-<!--sortie-->
 
 ### 3.3.4 Shiny : un graphe réactif
 
@@ -128,7 +126,7 @@ v <- inner_join(read.csv(file.path(d, "lignes_commande.csv")), read.csv(file.pat
   mutate(annee = as.integer(substr(date_commande, 1, 4)), mois = substr(date_commande, 1, 7))
 ui <- fluidPage(titlePanel("Ventes de la boutique"), sidebarLayout(
   sidebarPanel(checkboxGroupInput("canaux", "Canaux", sort(unique(v$canal)), selected = sort(unique(v$canal))),
-               sliderInput("annee", "Année", 2023, 2025, 2025, sep = "")),
+               sliderInput("annee", "Année", 2023, 2025, 2025, step = 1, sep = "")),
   mainPanel(textOutput("kpi"), plotOutput("cat", height = 220), plotOutput("serie", height = 220))))
 ```
 
@@ -140,12 +138,13 @@ server <- function(input, output, session) {
   output$cat <- renderPlot(sel() |> group_by(categorie) |> summarise(ca = sum(montant)) |>
     ggplot(aes(reorder(categorie, -ca), ca)) + geom_col(fill = "#2a78d6") + scale_y_continuous(labels = scales::label_number(big.mark = " ")) + labs(x = NULL, y = "$") + theme_minimal())
   output$serie <- renderPlot(sel() |> group_by(mois) |> summarise(ca = sum(montant)) |>
-    ggplot(aes(mois, ca, group = 1)) + geom_line(color = "#eb6834") + labs(x = NULL, y = "$") + theme_minimal())
+    ggplot(aes(mois, ca, group = 1)) + geom_line(color = "#eb6834") +
+    scale_y_continuous(labels = scales::label_number(big.mark = " ")) + labs(x = NULL, y = "$") + theme_minimal())
 }
 shinyApp(ui, server)
 ```
 
-Le cœur de Shiny est `reactive` : l'expression `sel()` n'est calculée que **si l'une de ses entrées a changé**, et les trois sorties la **réutilisent** (le filtrage n'est fait qu'une fois, pas trois). C'est ce que Streamlit obtient avec le cache et Dash en le recalculant dans la fonction de rappel. `testServer` exécute le serveur **sans navigateur**.
+Le cœur de Shiny est `reactive` : l'expression `sel()` n'est calculée que **si l'une de ses entrées a changé**, et les trois sorties la **réutilisent** (le filtrage n'est fait qu'une fois, pas trois). Streamlit et Dash ne filtrent eux aussi qu'une fois par changement ici, mais pour une autre raison : le script Streamlit filtre en tête, et se rejoue en entier ; dans Dash, une seule fonction de rappel alimente les trois sorties. `testServer` exécute le serveur **sans navigateur**.
 
 ```r
 library(shiny)
@@ -162,9 +161,8 @@ testServer(app, {
 kpi : Chiffre d'affaires : 1 178 689 $ | commandes : 11520 
 kpi : Chiffre d'affaires : 1 060 674 $ | commandes : 10730 
 ```
-<!--sortie-->
 
-Les trois outils donnent, pour les mêmes réglages, le **même chiffre** : c'est la preuve que les trois applications calculent la même chose (la comparaison à pandas dans les deux premiers tests, la lecture du KPI dans le troisième).
+Pour les mêmes réglages, les outils donnent les **mêmes chiffres** : Boutique et Site en 2025 pour Dash et Shiny, Boutique et Site en 2024 pour Streamlit et Shiny. Avec la comparaison à pandas dans les deux premiers tests, c'est un bon indice que les trois applications calculent la même chose.
 
 ### 3.3.5 Les trois applications, photographiées
 
@@ -175,7 +173,7 @@ env = {"DONNEES": os.environ["DONNEES"], "PORT": "{port}"}
 fig_ = lambda nom: os.path.join(O.FIG, nom)
 O.photographier_appli([sys.executable, "-m", "streamlit", "run", os.path.join(apps, "app_streamlit.py"), "--server.headless", "true", "--server.address", "127.0.0.1",
                        "--server.port", "{port}", "--browser.gatherUsageStats", "false"], fig_("ch03-app-streamlit.png"), "Chiffre d'affaires", env=env, hauteur=1450)
-O.photographier_appli([sys.executable, os.path.join(apps, "app_dash.py")], fig_("ch03-app-dash.png"), "Chiffre d'affaires", env=env, hauteur=560)
+O.photographier_appli([sys.executable, os.path.join(apps, "app_dash.py")], fig_("ch03-app-dash.png"), "Chiffre d'affaires", env=env, hauteur=620)
 O.photographier_appli(["Rscript", "-e", "shiny::runApp(file.path(Sys.getenv('TMPDIR'), 'ch03-apps', 'app_shiny.R'), port = {port}, launch.browser = FALSE)"],
                       fig_("ch03-app-shiny.png"), "Chiffre d'affaires", env=env, hauteur=520)
 print(sorted(f for f in os.listdir(O.FIG) if f.startswith("ch03-app-")))
@@ -187,7 +185,6 @@ capture existante : ch03-app-dash.png
 capture existante : ch03-app-shiny.png
 ['ch03-app-dash.png', 'ch03-app-shiny.png', 'ch03-app-streamlit.png']
 ```
-<!--sortie-->
 
 ![Capture réelle de l'application Streamlit : réglages à gauche, deux chiffres, deux graphiques.](figures/ch03-app-streamlit.png)
 
@@ -195,7 +192,7 @@ capture existante : ch03-app-shiny.png
 
 ![Capture réelle de l'application Shiny (R) : mêmes réglages, mêmes chiffres.](figures/ch03-app-shiny.png)
 
-Le **style par défaut** diffère (Streamlit soigne l'apparence sans effort, Dash et Shiny demandent un peu de mise en forme), mais **le contenu est le même**. On voit aussi la limite d'un tableau de bord produit en peu de lignes : pas de titres qui disent un message, pas de hiérarchie visuelle ; la section 2.3 (conception d'un tableau de bord) explique ce que l'on ajouterait avant de le livrer.
+Le **style par défaut** diffère (Streamlit soigne l'apparence sans effort, Dash et Shiny demandent un peu de mise en forme), mais **le contenu est le même**. On voit aussi la limite d'un tableau de bord produit en peu de lignes : pas de titres qui disent un message, des axes étiquetés par des noms de colonnes bruts, pas de hiérarchie visuelle ; la section 2.3 (conception d'un tableau de bord) explique ce que l'on ajouterait avant de le livrer.
 
 ### 3.3.6 Déploiement, secrets, et choix de l'outil
 

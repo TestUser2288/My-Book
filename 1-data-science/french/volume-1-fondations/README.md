@@ -1,6 +1,6 @@
 # Série 1, Volume I : Fondations
 
-*Mathématiques, probabilités, statistique, programmation, bases de données et outils.* **Écrit** : livre (261 p.) et cahier d'exercices et d'applications (150 p.). Voir `/HANDOFF.md` et `/CONVENTIONS.md`.
+*Mathématiques, probabilités, statistique, programmation, bases de données et outils.* **Écrit** : livre (267 p.) et cahier d'exercices et d'applications (152 p.). Voir `/HANDOFF.md` et `/CONVENTIONS.md`.
 
 | Chapitre | Contenu |
 |---|---|

@@ -74,11 +74,11 @@ Le principe, popularisé sous le nom de **pyramide de Minto**, est simple : on �
 
 Voici la même analyse racontée de deux façons. D'abord dans l'ordre du travail.
 
-> « Nous avons d'abord exploré les données de 2023 à 2025, puis nous avons constaté que les jours de promotion comptent en moyenne 7,8 % de commandes en plus. Nous avons ensuite construit une régression avec des effets de mois et de jour de semaine, une tendance, la pluie et la publicité, avec des erreurs robustes à l'autocorrélation. Le coefficient de la promotion correspond à un effet de 19,2 %, avec un intervalle de confiance de 13,5 à 25,1 %. Nous avons enfin calculé la marge contrefactuelle. Il en ressort que la marge est inférieure de 17 884 € à ce qu'elle aurait été sans promotion. »
+> « Nous avons d'abord exploré les données de 2023 à 2025, puis nous avons constaté que les jours de promotion comptent en moyenne 7,8 % de commandes en plus. Nous avons ensuite construit une régression avec des effets de mois et de jour de semaine, une tendance, la pluie et la publicité, avec des erreurs robustes à l'autocorrélation. Le coefficient de la promotion correspond à un effet de 19,2 %, avec un intervalle de confiance de 13,5 à 25,1 %. Nous avons enfin calculé la marge contrefactuelle. Il en ressort que la marge est inférieure de 17 884 \$ à ce qu'elle aurait été sans promotion. »
 
 Puis dans l'ordre de la pyramide.
 
-> « Les promotions font perdre de l'argent : environ 18 000 € de marge sur les 153 jours de promotion. Elles ajoutent bien des commandes (environ 19 %), mais chaque commande rapporte 24 € au lieu de 32 € et le gain de volume ne compense pas les remises. Il faudrait 36 % de commandes en plus pour s'en sortir. Nous recommandons de baisser la remise et de tester la prochaine promotion sur une partie des jours. »
+> « Les promotions font perdre de l'argent : environ 18 000 \$ de marge sur les 153 jours de promotion. Elles ajoutent bien des commandes (environ 19 %), mais chaque commande rapporte 24 \$ au lieu de 32 \$ et le gain de volume ne compense pas les remises. Il faudrait 36 % de commandes en plus pour s'en sortir. Nous recommandons de baisser la remise et de tester la prochaine promotion sur une partie des jours. »
 
 Les deux textes disent la même chose, mais pas au même lecteur. Mesurons-le, sans prétendre que ces mesures remplacent le jugement.
 
@@ -86,33 +86,35 @@ Les deux textes disent la même chose, mais pas au même lecteur. Mesurons-le, s
 ```python
 t = pd.DataFrame({"journal de bord": O.lisibilite(avant), "pyramide": O.lisibilite(apres)})
 print(t.to_string())
-print("la réponse arrive au mot n° :", avant.split().index("inférieure") + 1, "contre", apres.split().index("perdre") + 1)
+print("la réponse arrive au mot n° :", O.mots(avant).index("inférieure") + 1, "contre", O.mots(apres).index("perdre") + 1)
 ```
 <!--sortie-->
 ```text
                    journal de bord  pyramide
 phrases                        5.0       4.0
-mots                         105.0      70.0
-mots_par_phrase               21.0      17.5
+mots                         100.0      69.0
+mots_par_phrase               20.0      17.2
 termes_techniques              5.0       0.0
-chiffres                       8.0       7.0
-la réponse arrive au mot n° : 94 contre 4
+chiffres                       7.0       6.0
+la réponse arrive au mot n° : 91 contre 4
 ```
 
-Le second texte est plus court, ne contient aucun terme technique, et donne la réponse dès le **quatrième mot**, au lieu du quatre-vingt-quatorzième, et il est un tiers plus court. Ce n'est pas une affaire de style : c'est l'ordre dans lequel la gérante a besoin des informations.
+Le second texte est plus court de près d'un tiers, ne contient aucun terme technique, et donne la réponse dès le **quatrième mot**, au lieu du quatre-vingt-onzième. Ce n'est pas une affaire de style : c'est l'ordre dans lequel la gérante a besoin des informations.
 
 > 🧭 **En pratique : le test de l'ascenseur.** Vous croisez la gérante dans l'ascenseur, vous avez trente secondes. Qu'est-ce que vous dites ? La réponse, la raison principale, ce que vous proposez. Le reste, vous le garderez pour la réunion.
 
 Le texte de la pyramide cite des chiffres : vérifions qu'aucun n'est tapé de mémoire. La section 4.2.6 construira l'outil qui le fait systématiquement ; en voici l'esprit.
 
 ```python
-permis = [a["inc"] / -1000, a["e"] * 100, a["mo_np"], a["mo_p"], a["seuil"] * 100, a["jours"]]
+permis = [a["inc"], a["e"] * 100, a["mo_np"], a["mo_p"], a["seuil"] * 100, a["jours"]]
 print("nombres sans source :", O.verifier_nombres(apres, permis))
 ```
 <!--sortie-->
 ```text
-nombres sans source : [18000.0]
+nombres sans source : []
 ```
+
+La liste est vide : chaque nombre du texte est l'arrondi d'une valeur calculée (18 000 pour 17 884, 36 pour 35,8).
 
 ### 4.1.4 Un message par figure, un titre qui conclut
 
@@ -158,19 +160,19 @@ commandes par jour : + 7.8 % | chiffre d'affaires par jour : -1.2 %
 
 #### Troisième figure : le coût
 
-![La marge des 153 jours de promotion. Sans promotion, elle aurait été de 146 k€ ; les commandes en plus apportent 28 k€, mais les remises accordées à toutes les commandes en retirent 46 k€.](figures/ch04-recit-3-marge.png)
+![La marge des 153 jours de promotion. Sans promotion, elle aurait été de 146 k\$ ; les commandes en plus apportent 28 k\$, mais les remises accordées à toutes les commandes en retirent 46 k\$.](figures/ch04-recit-3-marge.png)
 
-Chaque commande vendue hors promotion rapporte **32 €** de marge brute ; en promotion, **24 €**. Les commandes en plus ne compensent pas la remise accordée à **toutes** les commandes, y compris celles qui auraient eu lieu de toute façon. La cascade ci-dessus le décompose, et l'on vérifie que ses morceaux se somment bien.
+Chaque commande vendue hors promotion rapporte **32 \$** de marge brute ; en promotion, **24 \$**. Les commandes en plus ne compensent pas la remise accordée à **toutes** les commandes, y compris celles qui auraient eu lieu de toute façon. La cascade ci-dessus le décompose, et l'on vérifie que ses morceaux se somment bien.
 
 ```python
 sans, gain, remise = casc["sans"], casc["gain"], casc["remise"]
-print("marge sans promotion :", O.fr(sans, 0), "€ | commandes en plus :", O.fr(gain, 0, True), "€ | remises :", O.fr(remise, 0, True), "€")
-print("somme :", O.fr(sans + gain + remise, 0), "€ = marge réelle :", O.fr(a["marge_reelle"], 0), "€ | incrément :", O.fr(a["inc"], 0), "€")
+print("marge sans promotion :", O.fr(sans, 0), "$ | commandes en plus :", O.fr(gain, 0, True), "$ | remises :", O.fr(remise, 0, True), "$")
+print("somme :", O.fr(sans + gain + remise, 0), "$ = marge réelle :", O.fr(a["marge_reelle"], 0), "$ | incrément :", O.fr(a["inc"], 0), "$")
 ```
 <!--sortie-->
 ```text
-marge sans promotion : 145 861 € | commandes en plus : +27 969 € | remises : −45 854 €
-somme : 127 977 € = marge réelle : 127 977 € | incrément : −17 884 €
+marge sans promotion : 145 861 $ | commandes en plus : +27 969 $ | remises : −45 854 $
+somme : 127 977 $ = marge réelle : 127 977 $ | incrément : −17 884 $
 ```
 
 #### Quatrième figure : le seuil
@@ -180,12 +182,12 @@ somme : 127 977 € = marge réelle : 127 977 € | incrément : −17 884
 Un lecteur sceptique demande : « et si l'effet était plus grand que vous ne dites ? » La quatrième figure répond **à l'avance** : même à la borne haute de l'intervalle (25 %), la marge est négative ; il faudrait **plus de 35 % de commandes en plus** pour que les promotions rapportent. C'est un argument plus fort qu'une estimation ponctuelle, parce qu'il survit à l'incertitude.
 
 ```python
-print("incrément de marge : borne haute de l'effet", O.fr(a["inc_bas"], 0), "€ | estimation", O.fr(a["inc"], 0), "€ | borne basse", O.fr(a["inc_haut"], 0), "€")
+print("incrément de marge : borne haute de l'effet", O.fr(a["inc_bas"], 0), "$ | estimation", O.fr(a["inc"], 0), "$ | borne basse", O.fr(a["inc_haut"], 0), "$")
 print("seuil de bascule : +", O.fr(a["seuil"] * 100, 1), "% de commandes")
 ```
 <!--sortie-->
 ```text
-incrément de marge : borne haute de l'effet −10 986 € | estimation −17 884 € | borne basse −25 125 €
+incrément de marge : borne haute de l'effet −10 986 $ | estimation −17 884 $ | borne basse −25 125 $
 seuil de bascule : + 35,8 % de commandes
 ```
 
@@ -207,7 +209,7 @@ Avant de produire la moindre figure définitive, on dessine le récit sur une fe
 | 1 | Trois promotions par an, 153 jours, et les ventes montent | calendrier des promotions | « De quoi parle-t-on ? » |
 | 2 | En comparaison brute, +8 % de commandes mais un chiffre d'affaires stable | figure 1 | « Pourquoi se poser la question ? » |
 | 3 | À saison égale, +19 % de commandes | figure 2 et son intervalle | « Les promotions marchent-elles ? » |
-| 4 | Mais chaque commande rapporte 8 € de moins : −18 k€ de marge | figure 3 | « Et l'argent ? » |
+| 4 | Mais chaque commande rapporte 8 \$ de moins : −18 k\$ de marge | figure 3 | « Et l'argent ? » |
 | 5 | Réduire la remise, cibler, tester | seuil (figure 4) et plan de mesure | « Que fait-on ? » |
 
 #### Ce qui va dans le récit, ce qui va en annexe
@@ -236,7 +238,7 @@ Un récit **choisit**, et c'est précisément ce qui le rend dangereux : chaque 
 On choisit la fenêtre de temps, le segment ou l'indicateur qui donne la meilleure image. Voici comment « on pourrait » écrire que les commandes explosent.
 
 
-![À gauche, une fenêtre bien choisie, qui commence en octobre : les commandes semblent exploser. À droite, la même série sur trois ans : la hausse de fin d'année revient chaque année.](figures/ch04-cerise.png)
+![À gauche, une fenêtre bien choisie, d'octobre à fin décembre : les commandes semblent exploser. À droite, la même série sur trois ans : la hausse de fin d'année revient chaque année.](figures/ch04-cerise.png)
 
 ```python
 for an in (2023, 2024, 2025):
@@ -251,7 +253,7 @@ print("décembre 2024 contre décembre 2023 :", O.fr(c["dec_sur_dec_2024"] * 100
 décembre 2024 contre décembre 2023 : +11,7 %
 ```
 
-Entre octobre et décembre 2024, les commandes hebdomadaires augmentent de 71 % : un titre alarmiste (« +71 % de commandes en deux mois ! ») serait **exact**. Mais c'est la **saison** : la même hausse, plus ou moins forte, revient chaque année, et la vraie comparaison (décembre 2024 contre décembre 2023) donne **+12 %**. La cerise cueillie n'est pas un mensonge sur les chiffres ; c'est un mensonge par **choix de la comparaison**.
+Entre octobre et décembre 2024, les commandes hebdomadaires augmentent de 71 % : un titre alarmiste (« +71 % de commandes en deux mois ! ») serait **exact**. Mais c'est la **saison** : la même hausse, plus ou moins forte, revient chaque année, et la vraie comparaison (décembre 2024 contre décembre 2023) donne **+12 %** (les semaines ne tombent pas aux mêmes dates d'une année à l'autre : en décalant 2023 d'une semaine, on trouve +8 %, et le message est le même). La cerise cueillie n'est pas un mensonge sur les chiffres ; c'est un mensonge par **choix de la comparaison**.
 
 > 🧭 **En pratique : l'antidote.** Avant d'écrire une variation, demandez-vous : « à quoi la compare-t-on, et qui a choisi ? » Comparer au **même moment de l'an dernier**, ou à une période fixée **avant** de voir les données, évite de se tromper soi-même.
 
@@ -266,7 +268,7 @@ Entre octobre et décembre 2024, les commandes hebdomadaires augmentent de 71 % 
 | Une explication plausible, non testée | « est probablement due à », « cause probable » | « est due à » |
 | Une expérience aléatoire (test A/B) | « a causé », « a augmenté de … (intervalle) » | (on peut l'affirmer) |
 
-Notre analyse des promotions est une **régression avec contrôles** : elle autorise « à saison égale, les jours de promotion comptent environ 19 % de commandes de plus », et elle n'autorise pas « la promotion cause 19 % de commandes en plus » sans réserve. Le volume III (chapitres 2 et 3) a détaillé pourquoi.
+Notre analyse des promotions est une **régression avec contrôles** : elle autorise « à saison égale, les jours de promotion comptent environ 19 % de commandes de plus », et elle n'autorise pas « la promotion cause 19 % de commandes en plus » sans réserve. Dans la note à la gérante, le raccourci « les promotions ajoutent environ 19 % de commandes » reste acceptable si la limite est écrite à côté (section 4.2.5). Le volume III (chapitres 2 et 3) a détaillé pourquoi.
 
 #### L'incertitude retirée
 
@@ -292,7 +294,7 @@ Le récit fixe l'ordre des messages ; le rapport est le **document** qui les por
 Un rapport d'analyse a huit parties, dans un ordre qui sert deux lecteurs à la fois : le décideur, qui lit le début, et le collègue qui vérifie, qui lit le milieu et la fin.
 
 
-![Les huit parties d'un rapport d'analyse. Le décideur lit le résumé et les recommandations (en vert) ; le collègue qui refait lit les données, la méthode et les annexes (en bleu).](figures/ch04-structure.png)
+![Les huit parties d'un rapport d'analyse. Le décideur lit le résumé et les recommandations (en vert) ; le collègue qui refait lit les données, la méthode et les annexes (données et méthode en bleu, annexes en gris).](figures/ch04-structure.png)
 
 | Partie | Rôle | Longueur typique | Contenu |
 |---|---|---|---|
@@ -319,23 +321,23 @@ Votre lecteur lit entre deux réunions, sur un écran, et ne connaît pas vos m�
 | Règle | Avant | Après |
 |---|---|---|
 | **Phrases courtes**, une idée chacune | « Il ressort de l'analyse, qui a porté sur trois années de données, et compte tenu des variables de contrôle retenues, qu'un effet positif est observé. » | « Sur trois ans, les promotions ajoutent environ 19 % de commandes. » |
-| **Verbes actifs**, sujet clair | « Une baisse de la marge est constatée. » | « Les promotions réduisent la marge de 18 000 €. » |
+| **Verbes actifs**, sujet clair | « Une baisse de la marge est constatée. » | « Les promotions réduisent la marge de 18 000 \$. » |
 | **Un terme pour une chose** | « effet », « impact », « incidence », « coefficient » pour la même quantité | « effet » partout |
 | **Le jargon défini une fois ou évité** | « Le coefficient de la régression log-linéaire est significatif. » | « À saison égale, les jours de promotion comptent 19 % de commandes de plus. » |
-| **Le chiffre avec sa comparaison** | « La marge est de 24 €. » | « La marge est de 24 € par commande en promotion, contre 32 € sinon. » |
+| **Le chiffre avec sa comparaison** | « La marge est de 24 \$. » | « La marge est de 24 \$ par commande en promotion, contre 32 \$ sinon. » |
 | **La conclusion avant la preuve** | « Nous avons calculé… Il en résulte que… » | « Les promotions font perdre de l'argent. Voici pourquoi. » |
 
 On peut repérer mécaniquement les phrases trop longues : au-delà d'environ 25 mots, une phrase demande en général à être coupée. Le premier texte de la section 4.1.3 en contient.
 
 ```python
 for p in O.phrases(avant):
-    n = len(p.split())
+    n = len(O.mots(p))
     if n > 25:
         print(n, "mots :", p[:70], "…")
 ```
 <!--sortie-->
 ```text
-28 mots : Nous avons d'abord exploré les données de 2023 à 2025, puis nous avons …
+27 mots : Nous avons d'abord exploré les données de 2023 à 2025, puis nous avons …
 29 mots : Nous avons ensuite construit une régression avec des effets de mois et …
 ```
 
@@ -348,7 +350,7 @@ Un terme technique n'est pas mauvais en soi : il est **mauvais pour ce lecteur-l
 | Collègue analyste | Gérante |
 |---|---|
 | « Effet estimé de 19,2 % (IC à 95 % : 13,5 à 25,1 %) » | « Environ 19 % de commandes en plus ; l'estimation est sûre à quelques points près : entre 14 et 25 %. » |
-| « L'effet est significatif au seuil de 5 % » | « Il est très improbable que l'effet soit nul. » |
+| « L'effet est significatif au seuil de 5 % » | « Un écart aussi net serait très surprenant si la promotion ne changeait rien. » |
 | « Estimation robuste à l'autocorrélation » | (non mentionné ; en annexe) |
 
 > ⚠️ **Piège : la fausse simplicité.** Simplifier ne veut pas dire affirmer ce qu'on ne sait pas. « Entre 14 et 25 % » est tout aussi simple que « 19 % exactement », et bien plus honnête. Le jargon se traduit, l'incertitude non.
@@ -357,8 +359,8 @@ Un terme technique n'est pas mauvais en soi : il est **mauvais pour ce lecteur-l
 
 Un chiffre mal écrit fait perdre au lecteur du temps et de la confiance. Cinq habitudes règlent l'essentiel.
 
-1. **Arrondir à la précision que l'on connaît.** Un effet estimé à 19,17538 % avec un intervalle de ±5 points se dit « environ 19 % ». Les décimales supplémentaires sont du **faux savoir**, et elles font croire à une exactitude qui n'existe pas.
-2. **Écrire l'unité** et ne pas la changer en route (€, k€, %, points).
+1. **Arrondir à la précision que l'on connaît.** Un effet estimé à 19,17538 % avec un intervalle d'environ ±6 points se dit « environ 19 % ». Les décimales supplémentaires sont du **faux savoir**, et elles font croire à une exactitude qui n'existe pas.
+2. **Écrire l'unité** et ne pas la changer en route (\$, k\$, %, points).
 3. **Donner une comparaison** : sans référence (l'an dernier, hors promotion, le budget), un chiffre ne dit pas s'il est bon ou mauvais.
 4. **Distinguer pourcentage et points de pourcentage.** Passer de 80,9 % à 77,7 % de livraisons à l'heure, c'est une baisse de **3,2 points**, soit 4 % en valeur relative : les deux se disent, mais pas l'un pour l'autre.
 5. **Utiliser les conventions françaises** : espace insécable fine entre les milliers (17 884), virgule décimale (19,2), signe moins typographique (−18).
@@ -369,33 +371,33 @@ Une fonction suffit à arrondir à un nombre de **chiffres significatifs** chois
 def sig(x, n=2):
     return round(x, n - 1 - int(np.floor(np.log10(abs(x)))))
 
-print("marge perdue :", O.fr(a["inc"], 0), "→", O.fr(sig(a["inc"]), 0), "€ | avec la publicité :", O.fr(a["inc_pub"], 0), "→", O.fr(sig(a["inc_pub"]), 0), "€")
+print("marge perdue :", O.fr(a["inc"], 0), "→", O.fr(sig(a["inc"]), 0), "$ | avec la publicité :", O.fr(a["inc_pub"], 0), "→", O.fr(sig(a["inc_pub"]), 0), "$")
 print("effet :", O.fr(a["e"] * 100, 2), "→", O.fr(sig(a["e"] * 100), 0), "% | bornes :", O.fr(a["e_bas"] * 100, 1), "à", O.fr(a["e_haut"] * 100, 1), "→", O.fr(sig(a["e_bas"] * 100), 0), "à", O.fr(sig(a["e_haut"] * 100), 0), "%")
 ```
 <!--sortie-->
 ```text
-marge perdue : −17 884 → −18 000 € | avec la publicité : −25 016 → −25 000 €
+marge perdue : −17 884 → −18 000 $ | avec la publicité : −25 016 → −25 000 $
 effet : 19,18 → 19 % | bornes : 13,5 à 25,1 → 14 à 25 %
 ```
 
-Pour un nombre à présenter à la gérante, « 18 000 € » vaut mieux que « 17 884 € » : le second suggère une exactitude que le modèle n'a pas. L'inverse est vrai dans un **tableau d'annexe**, où le nombre exact permet de vérifier. On adapte donc la précision **au rôle du chiffre**.
+Pour un nombre à présenter à la gérante, « 18 000 \$ » vaut mieux que « 17 884 \$ » : le second suggère une exactitude que le modèle n'a pas. L'inverse est vrai dans un **tableau d'annexe**, où le nombre exact permet de vérifier. On adapte donc la précision **au rôle du chiffre**.
 
 #### Absolu et relatif, ensemble
 
-Un pourcentage seul peut cacher une bagatelle (+50 % de quelque chose de minuscule), un montant seul peut cacher une proportion (18 000 €, est-ce beaucoup ?). On donne les deux.
+Un pourcentage seul peut cacher une bagatelle (+50 % de quelque chose de minuscule), un montant seul peut cacher une proportion (18 000 \$, est-ce beaucoup ?). On donne les deux.
 
 ```python
 ecart = a["mo_p"] - a["mo_np"]
-print("marge par commande :", O.fr(a["mo_np"], 1), "€ hors promotion,", O.fr(a["mo_p"], 1), "€ en promotion")
-print("écart :", O.fr(ecart, 1, True), "€ par commande, soit", O.fr(ecart / a["mo_np"] * 100, 0, True), "%")
+print("marge par commande :", O.fr(a["mo_np"], 2), "$ hors promotion,", O.fr(a["mo_p"], 2), "$ en promotion")
+print("écart :", O.fr(ecart, 2, True), "$ par commande, soit", O.fr(ecart / a["mo_np"] * 100, 0, True), "%")
 ```
 <!--sortie-->
 ```text
-marge par commande : 32,1 € hors promotion, 23,6 € en promotion
-écart : −8,5 € par commande, soit −26 %
+marge par commande : 32,08 $ hors promotion, 23,62 $ en promotion
+écart : −8,46 $ par commande, soit −26 %
 ```
 
-La phrase qui en résulte tient en une ligne : « chaque commande rapporte 8 € de moins en promotion, soit 26 % de moins ».
+La phrase qui en résulte tient en une ligne : « chaque commande rapporte 8 \$ de moins en promotion, soit 26 % de moins ».
 
 ### 4.2.4 Tableaux, figures et légendes
 
@@ -429,7 +431,7 @@ On préférera, dans le rapport, une version épurée : trois lignes (commandes 
 
 Sous une figure ou un tableau, la légende répond à trois questions : **qu'est-ce que c'est** (variable, période, unité), **comment le lire** (ce que signifie la couleur, la bande), et **d'où ça vient** (source, date). Elle peut ajouter le message si le titre ne l'a pas dit.
 
-> 🧭 **En pratique : la légende minimale.** « *Marge brute des 153 jours de promotion, en k€ (2023-2025). Les commandes en plus apportent 28 k€, les remises en retirent 46 k€. Source : lignes de commande de la boutique, TVA à 20 % retirée.* » Une phrase pour la variable et la période, une pour la lecture, une pour la source.
+> 🧭 **En pratique : la légende minimale.** « *Marge brute des 153 jours de promotion, en k\$ (2023-2025). Les commandes en plus apportent 28 k\$, les remises en retirent 46 k\$. Source : lignes de commande de la boutique, TVA à 20 % retirée.* » Une phrase pour la variable et la période, une pour la lecture, une pour la source.
 
 ### 4.2.5 Dire l'incertitude et les limites sans perdre le lecteur
 
@@ -444,8 +446,10 @@ La formule en trois temps donne, pour les promotions, un paragraphe de limites q
 | Ce que nous savons | Ce que nous ne savons pas | Ce qu'il faudrait pour trancher |
 |---|---|---|
 | À saison égale, les promotions ajoutent environ 19 % de commandes (14 à 25 %). | Si les clients attirés reviennent ensuite : la valeur à long terme n'est pas comptée. | Suivre les clients acquis en promotion sur douze mois (cohortes, volume III, chapitre 4). |
-| Chaque commande rapporte 24 € contre 32 €, remises comprises. | Si une partie des achats est simplement **avancée** : les ventes d'après-promotion ne sont pas étudiées. | Comparer les semaines suivant les promotions à une référence. |
+| Chaque commande rapporte 24 \$ contre 32 \$, remises comprises. | Si une partie des achats est simplement **avancée** : les ventes d'après-promotion ne sont pas étudiées. | Comparer les semaines suivant les promotions à une référence. |
 | Même à la borne haute de l'effet, la marge baisse. | Si l'effet estimé est biaisé : l'analyse n'est pas une expérience. | Tester la prochaine édition sur une moitié des jours, tirés au hasard. |
+
+La dernière case décrit un test sur les **jours** : la moitié des jours de l'édition avec la promotion, l'autre sans, ce qui mesure l'effet de la promotion elle-même. Le chapitre 5 (section 5.2) propose un autre test, sur les **produits** : une remise plus faible sur la moitié d'entre eux, tirés au hasard, ce qui mesure l'effet de la **profondeur** de la remise. Les deux se valent ; on choisit selon la question que la gérante veut trancher.
 
 Les mots changent le message. « Il est possible que l'effet soit différent » ne dit rien ; « l'effet estimé est de 19 % et nous ne pouvons pas exclure qu'il soit 14 % ou 25 % » dit précisément ce qu'on ignore.
 
@@ -471,8 +475,8 @@ Avant d'envoyer, on relit avec une liste, pas avec son impression. Voici les con
 Certains contrôles s'automatisent. Celui des **chiffres** est le plus précieux : il compare les nombres écrits dans le texte à ceux que le code a calculés, et signale les orphelins. Prenons un brouillon où une erreur s'est glissée.
 
 ```python
-brouillon = ("Les promotions ajoutent environ 22 % de commandes et font perdre 18 000 € de marge sur 153 jours. "
-             "Chaque commande rapporte 24 € contre 32 €. Il faudrait 36 % de commandes en plus pour s'en sortir.")
+brouillon = ("Les promotions ajoutent environ 22 % de commandes et font perdre 18 000 $ de marge sur 153 jours. "
+             "Chaque commande rapporte 24 $ contre 32 $. Il faudrait 36 % de commandes en plus pour s'en sortir.")
 permis = [a["e"] * 100, a["e_bas"] * 100, a["e_haut"] * 100, -a["inc"], a["jours"], a["mo_p"], a["mo_np"], a["seuil"] * 100]
 print("nombres sans source :", O.verifier_nombres(brouillon, permis))
 ```
@@ -483,21 +487,21 @@ nombres sans source : [22.0]
 
 Le « 22 % » est signalé : il ne correspond à aucune valeur calculée (l'effet est de 19 %, et sa borne haute de 25 %). On a retrouvé une erreur de recopie qu'aucune relecture rapide n'aurait vue. Le contrôle accepte les arrondis d'un nombre calculé (« 18 000 » pour 17 884, « 24 » pour 23,62) mais pas une valeur qui n'est l'arrondi d'aucun d'eux. Il ne dit pas si le texte est **vrai**, seulement s'il est **sourcé** ; c'est déjà beaucoup.
 
-> ⚠️ **Piège.** Un nombre qui passe le contrôle peut être mal employé (une borne basse présentée comme l'estimation, par exemple). L'outil écarte les erreurs de recopie, pas les erreurs de raisonnement.
+> ⚠️ **Piège.** Un nombre qui passe le contrôle peut être mal employé (une borne basse présentée comme l'estimation, par exemple). Et un nombre écrit en toutes lettres (« un sur quatre », « le double ») n'est pas contrôlé du tout. L'outil écarte les erreurs de recopie, pas les erreurs de raisonnement.
 
 ### 4.2.7 Un rapport reproductible
 
 Le plus sûr moyen d'éviter les erreurs de recopie est de ne **jamais recopier** : le texte du rapport est produit par le même code que les chiffres. On écrit une phrase à trous, que le code remplit.
 
 ```python
-resume = (f"Les promotions font perdre environ {O.fr(sig(-a['inc'], 2), 0)} € de marge sur {a['jours']} jours : elles ajoutent {O.fr(a['e'] * 100, 0)} % de commandes, "
-          f"mais chaque commande rapporte {O.fr(a['mo_p'], 0)} € au lieu de {O.fr(a['mo_np'], 0)} €. Il faudrait {O.fr(a['seuil'] * 100, 0)} % de commandes en plus pour s'en sortir.")
+resume = (f"Les promotions font perdre environ {O.fr(sig(-a['inc'], 2), 0)} $ de marge sur {a['jours']} jours : elles ajoutent {O.fr(a['e'] * 100, 0)} % de commandes, "
+          f"mais chaque commande rapporte {O.fr(a['mo_p'], 0)} $ au lieu de {O.fr(a['mo_np'], 0)} $. Il faudrait {O.fr(a['seuil'] * 100, 0)} % de commandes en plus pour s'en sortir.")
 print(resume)
 print("nombres sans source :", O.verifier_nombres(resume, permis))
 ```
 <!--sortie-->
 ```text
-Les promotions font perdre environ 18 000 € de marge sur 153 jours : elles ajoutent 19 % de commandes, mais chaque commande rapporte 24 € au lieu de 32 €. Il faudrait 36 % de commandes en plus pour s'en sortir.
+Les promotions font perdre environ 18 000 $ de marge sur 153 jours : elles ajoutent 19 % de commandes, mais chaque commande rapporte 24 $ au lieu de 32 $. Il faudrait 36 % de commandes en plus pour s'en sortir.
 nombres sans source : []
 ```
 
@@ -537,7 +541,7 @@ Quand on n'a que cinq lignes, chacune doit jouer un rôle. Une structure fiable,
 |---|---|---|
 | 1. **Contexte** | ce que le lecteur sait déjà | La boutique fait trois promotions par an (153 jours). |
 | 2. **Constat** | la réponse | Elles ajoutent des commandes mais font perdre de la marge. |
-| 3. **Pourquoi** | le chiffre qui l'explique | Chaque commande rapporte 8 € de moins ; le gain de volume ne compense pas. |
+| 3. **Pourquoi** | le chiffre qui l'explique | Chaque commande rapporte 8 \$ de moins ; le gain de volume ne compense pas. |
 | 4. **Recommandation** | ce qu'on propose | Baisser la remise et tester la prochaine promotion sur une partie des jours. |
 | 5. **Décision demandée** | ce qu'on attend du lecteur, et quand | Accord sur le test avant le 15 novembre. |
 
@@ -545,8 +549,8 @@ On peut les produire à partir des chiffres calculés, ce qui garantit leur coh�
 
 ```python
 cinq = [f"Contexte : la boutique fait trois promotions par an, soit {a['jours']} jours en trois ans.",
-        f"Constat : elles ajoutent {O.fr(a['e'] * 100, 0)} % de commandes mais font perdre environ {O.fr(sig(-a['inc'], 2), 0)} € de marge.",
-        f"Pourquoi : chaque commande rapporte {O.fr(a['mo_p'], 0)} € au lieu de {O.fr(a['mo_np'], 0)} € ; il faudrait {O.fr(a['seuil'] * 100, 0)} % de commandes en plus.",
+        f"Constat : elles ajoutent {O.fr(a['e'] * 100, 0)} % de commandes mais font perdre environ {O.fr(sig(-a['inc'], 2), 0)} $ de marge.",
+        f"Pourquoi : chaque commande rapporte {O.fr(a['mo_p'], 0)} $ au lieu de {O.fr(a['mo_np'], 0)} $ ; il faudrait {O.fr(a['seuil'] * 100, 0)} % de commandes en plus.",
         "Recommandation : baisser la remise et tester la prochaine promotion sur une partie des jours.",
         "Décision demandée : accord sur le test avant le 15 novembre."]
 print("\n".join(cinq))
@@ -554,8 +558,8 @@ print("\n".join(cinq))
 <!--sortie-->
 ```text
 Contexte : la boutique fait trois promotions par an, soit 153 jours en trois ans.
-Constat : elles ajoutent 19 % de commandes mais font perdre environ 18 000 € de marge.
-Pourquoi : chaque commande rapporte 24 € au lieu de 32 € ; il faudrait 36 % de commandes en plus.
+Constat : elles ajoutent 19 % de commandes mais font perdre environ 18 000 $ de marge.
+Pourquoi : chaque commande rapporte 24 $ au lieu de 32 $ ; il faudrait 36 % de commandes en plus.
 Recommandation : baisser la remise et tester la prochaine promotion sur une partie des jours.
 Décision demandée : accord sur le test avant le 15 novembre.
 ```
@@ -569,11 +573,11 @@ print("nombres sans source :", O.verifier_nombres(texte, permis + [15]))
 ```
 <!--sortie-->
 ```text
-{'phrases': 5, 'mots': 68, 'mots_par_phrase': 13.6, 'termes_techniques': 0, 'chiffres': 8}
+{'phrases': 5, 'mots': 67, 'mots_par_phrase': 13.4, 'termes_techniques': 0, 'chiffres': 7}
 nombres sans source : []
 ```
 
-> 🧭 **En pratique : l'objet du courriel est le premier résumé.** « Promotions : −18 k€ de marge, test proposé, décision avant le 15 novembre » en dit plus que « Analyse des promotions ». Le lecteur qui n'ouvre pas le message en sait déjà l'essentiel.
+> 🧭 **En pratique : l'objet du courriel est le premier résumé.** « Promotions : −18 k\$ de marge, test proposé, décision avant le 15 novembre » en dit plus que « Analyse des promotions ». Le lecteur qui n'ouvre pas le message en sait déjà l'essentiel.
 
 ### 4.3.2 La page unique
 
@@ -608,7 +612,7 @@ Pour une réunion de dix minutes, on compte **une à deux minutes par diapositiv
 | 2 | Le chiffre évident, qui trompe (tension) | 1 min |
 | 3 | L'effet réel, avec son intervalle | 1 min 30 |
 | 4 | Le coût : pourquoi chaque commande rapporte moins | 1 min 30 |
-| 5 | Le résultat : −18 k€ de marge | 1 min |
+| 5 | Le résultat : −18 k\$ de marge | 1 min |
 | 6 | La robustesse : même dans le meilleur cas, la marge baisse | 1 min |
 | 7 | **La recommandation** : que fait-on, qui, quand | 2 min |
 | 8 | Annexe : méthode et limites (**non présentée**, pour les questions) | |
@@ -644,8 +648,8 @@ La présentation se joue souvent dans les **questions**. Les plus fréquentes se
 
 | Question probable | Réponse préparée |
 |---|---|
-| « Et si l'effet était plus fort que vous ne dites ? » | Même à la borne haute de l'intervalle (+25 %), la marge baisse de 11 k€. |
-| « Vous avez compté la publicité ? » | Les jours de promotion, la dépense publicitaire est supérieure d'environ 7 k€ : la perte monte à 25 k€. |
+| « Et si l'effet était plus fort que vous ne dites ? » | Même à la borne haute de l'intervalle (+25 %), la marge baisse de 11 k\$. |
+| « Vous avez compté la publicité ? » | Les jours de promotion, la dépense publicitaire est supérieure d'environ 7 k\$ : la perte monte à 25 k\$. |
 | « Combien de commandes en plus faudrait-il ? » | Plus de 35 % : près du double de l'effet estimé. |
 | « Et si on baissait la remise de moitié ? » | Voir ci-dessous : si l'effet sur les commandes tenait, la marge redeviendrait positive en réduisant la remise d'environ 40 %. C'est une hypothèse, d'où le test. |
 | « Et les clients que ça attire ? » | Non mesuré : c'est la première limite du rapport. |
@@ -657,14 +661,14 @@ N, ecart = a["n_cmd"], a["mo_np"] - a["mo_p"]
 sans = N / (1 + a["e"]) * a["mo_np"]
 for part in (1.0, 0.75, 0.5, 0.25):
     marge = N * (a["mo_np"] - ecart * part)
-    print(f"remise à {part * 100:3.0f} % de la remise actuelle : marge {O.fr(marge / 1000, 0)} k€, incrément {O.fr((marge - sans) / 1000, 0, True)} k€")
+    print(f"remise à {part * 100:3.0f} % de la remise actuelle : marge {O.fr(marge / 1000, 0)} k$, incrément {O.fr((marge - sans) / 1000, 0, True)} k$")
 ```
 <!--sortie-->
 ```text
-remise à 100 % de la remise actuelle : marge 128 k€, incrément −18 k€
-remise à  75 % de la remise actuelle : marge 139 k€, incrément −6 k€
-remise à  50 % de la remise actuelle : marge 151 k€, incrément +5 k€
-remise à  25 % de la remise actuelle : marge 162 k€, incrément +17 k€
+remise à 100 % de la remise actuelle : marge 128 k$, incrément −18 k$
+remise à  75 % de la remise actuelle : marge 139 k$, incrément −6 k$
+remise à  50 % de la remise actuelle : marge 151 k$, incrément +5 k$
+remise à  25 % de la remise actuelle : marge 162 k$, incrément +17 k$
 ```
 
 Le tableau montre que le **point d'équilibre** se situe vers 60 % de la remise actuelle (soit une remise réduite d'environ 40 %), et il faut le lire avec l'hypothèse qui le rend possible : plus la remise diminue, moins l'effet sur les commandes a de chances de rester à 19 %. C'est précisément ce que le test proposé mesurera.
@@ -672,6 +676,8 @@ Le tableau montre que le **point d'équilibre** se situe vers 60 % de la remise 
 > ✅ **À retenir.** Préparer les questions, c'est **continuer l'analyse après le rapport**. Les réponses ont un statut : un résultat (tiré des données), un scénario (une hypothèse nommée), ou un inconnu (à dire franchement). Ne pas les confondre est la moitié de l'honnêteté.
 
 ### 4.3.5 Choisir le format selon le lecteur et le moment
+
+La même analyse prend une forme différente selon qui la lit, et quand.
 
 | Lecteur et moment | Format | Longueur |
 |---|---|---|
@@ -718,16 +724,16 @@ print("\n".join(lignes))
 <!--sortie-->
 ```text
 # Rapport hebdomadaire : semaine du 10/11/2025 au 16/11/2025
-**En une phrase.** Chiffre d'affaires de 31 312 €, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
+**En une phrase.** Chiffre d'affaires de 31 312 $, sans variation inhabituelle par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire de ±21 %).
 | Indicateur | Cette semaine | Semaine précédente | Même semaine N−1 |
 |---|---:|---:|---:|
-| Chiffre d'affaires (€) | 31 312 | 30 240 | 27 320 |
+| Chiffre d'affaires ($) | 31 312 | 30 240 | 27 320 |
 | Commandes | 332 | 312 | 286 |
-| Panier moyen (€) | 94,3 | 96,9 | 95,5 |
-| Marge brute HT (€) | 10 216 | 9 815 | 8 583 |
+| Panier moyen ($) | 94,3 | 96,9 | 95,5 |
+| Marge brute HT ($) | 10 216 | 9 815 | 8 583 |
 | Livraisons à l'heure (%) | 77,7 | 77,6 | 80,9 |
-**Lecture.** D'une semaine à l'autre, le chiffre d'affaires est stable par rapport à la semaine précédente (+3,5 %, dans la variation ordinaire).
-*Variation ordinaire (écart-type sur 26 semaines) : 13,3 % d'une semaine à l'autre, 13,7 % d'une année à l'autre.*
+**Lecture.** D'une semaine à l'autre, le chiffre d'affaires est sans variation inhabituelle par rapport à la semaine précédente (+3,5 %, dans la variation ordinaire de ±20 %).
+*Variation ordinaire = 1,5 fois l'écart-type des 26 dernières variations : ±20 % d'une semaine à l'autre, ±21 % d'une année à l'autre.*
 ```
 
 
@@ -745,7 +751,7 @@ pandoc rapport.md --from gfm --to html --standalone --output rapport.html
 
 La partie délicate d'un rapport automatique est la **phrase** : « le chiffre d'affaires est en hausse de 3,5 % ». Un programme naïf l'écrit chaque semaine, pour n'importe quelle variation, et le lecteur apprend à ne plus lire : ce qu'on lui dit change toutes les semaines sans jamais rien signifier.
 
-Rappelons le principe (volume III, chapitre 6) : une variation n'est un signal que si elle **dépasse la variation ordinaire**. Notre générateur applique une règle simple : on ne commente une variation que si elle dépasse **une fois et demie** l'écart-type des variations passées (26 dernières semaines) ; sinon, la phrase dit « stable… dans la variation ordinaire ». Comparons les deux générateurs sur les 51 semaines complètes de 2025.
+Rappelons le principe (volume III, chapitre 6) : une variation n'est un signal que si elle **dépasse la variation ordinaire**. Notre générateur applique une règle simple : on ne commente une variation que si elle dépasse **une fois et demie** l'écart-type des variations passées (26 dernières semaines) ; sinon, la phrase dit « sans variation inhabituelle », et donne le chiffre entre parenthèses. Elle ne dit pas « stable » : +14,6 % n'est pas rien, c'est seulement trop peu pour se distinguer des hauts et des bas habituels. Comparons les deux générateurs sur les 51 semaines complètes de 2025.
 
 ```python
 res = []
@@ -771,18 +777,19 @@ for lundi in ("2025-11-10", "2025-12-01"):
 ```
 <!--sortie-->
 ```text
-2025-11-10 : Chiffre d'affaires de 31 312 €, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
-2025-12-01 : Chiffre d'affaires de 46 088 €, en hausse de 29,3 % par rapport à la même semaine de l'an dernier (au-delà de la variation ordinaire de ±20 %).
+2025-11-10 : Chiffre d'affaires de 31 312 $, sans variation inhabituelle par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire de ±21 %).
+2025-12-01 : Chiffre d'affaires de 46 088 $, en hausse de 29,3 % par rapport à la même semaine de l'an dernier (au-delà de la variation ordinaire de ±20 %).
 ```
 
 Deux remarques sur ces résultats, qui montrent la limite d'un générateur de texte.
 
 1. **Les dix semaines signalées sont toutes en hausse**, or la variation annuelle médiane des 51 semaines est de +12 % : la boutique croît d'une année à l'autre, donc la référence « même semaine de l'an dernier » se trouve en moyenne en dessous. Une version plus fine retirerait cette croissance d'ensemble (exercice 4.11). Il reste que le rapport dit désormais **peu de choses, et plutôt les bonnes**.
-2. **Le texte dit ce qui s'est passé, jamais pourquoi.** La semaine du 1er décembre est signalée (+29 %), mais le programme ne sait pas qu'elle suit la promotion de fin novembre. L'explication reste au lecteur ou à l'analyste, qui peut ajouter un commentaire de deux lignes. Un bon dispositif combine donc **des chiffres automatiques et un mot humain quand c'est signalé**.
+2. **Le texte dit ce qui s'est passé, jamais pourquoi.** La semaine du 1er décembre est signalée (+29 %), mais le programme ne sait pas l'expliquer. Un lecteur pensera à la promotion de fin novembre ; or l'an dernier aussi, elle s'était terminée le 30 novembre, juste avant la semaine de référence : ce n'est donc pas elle. L'explication reste au lecteur ou à l'analyste, qui peut ajouter un commentaire de deux lignes. Un bon dispositif combine donc **des chiffres automatiques et un mot humain quand c'est signalé**.
 
 > 💡 **Intuition.** Un rapport automatique qui commente tout est un rapport qu'on cesse de lire. Un rapport qui **se tait** quand il n'y a rien à dire rend chaque phrase précieuse.
 
 Le texte ne couvre ici que le chiffre d'affaires, mais le tableau montre un autre fait : la semaine du 1er décembre, les livraisons à l'heure tombent à 46 %, contre 78 % la semaine précédente. Un lecteur attentif s'inquiète. La colonne « même semaine N−1 » le calme : l'an dernier, c'était 40 %. Le tableau **contextualise** ce que le texte ne dit pas, d'où l'importance de garder la comparaison à l'année précédente à côté de chaque indicateur.
+
 
 ### 4.4.4 Les contrôles avant envoi
 
@@ -796,7 +803,7 @@ for nom, ok in O.controles_avant_envoi(d, "2025-11-10").items():
 ```text
 OK   sept jours présents
 OK   dernière date des données couvre la semaine
-OK   CA du fichier journalier = CA des lignes (à 1 €)
+OK   CA du fichier journalier = CA des lignes (à 1 $)
 OK   commandes du fichier journalier = commandes distinctes
 OK   aucune valeur manquante dans la semaine
 ```
@@ -807,7 +814,7 @@ Mettons ces contrôles à l'épreuve en abîmant les données : un jour manquant
 def envoyer(d, lundi):
     echecs = [nom for nom, ok in O.controles_avant_envoi(d, lundi).items() if not ok]
     if echecs:
-        raise RuntimeError("rapport NON envoyé : " + " ; ".join(echecs))
+        raise RuntimeError("rapport NON envoyé, contrôles en échec : " + " ; ".join(echecs))
     return "rapport envoyé"
 
 j = d["j"]
@@ -821,8 +828,8 @@ for nom, dd in cas.items():
 <!--sortie-->
 ```text
 données intactes → rapport envoyé
-un jour manquant → rapport NON envoyé : sept jours présents ; CA du fichier journalier = CA des lignes (à 1 €) ; commandes du fichier journalier = commandes distinctes
-fichier arrêté le 14 novembre → rapport NON envoyé : sept jours présents ; dernière date des données couvre la semaine ; CA du fichier journalier = CA des lignes (à 1 €) ; commandes du fichier journalier = commandes distinctes
+un jour manquant → rapport NON envoyé, contrôles en échec : sept jours présents ; CA du fichier journalier = CA des lignes (à 1 $) ; commandes du fichier journalier = commandes distinctes
+fichier arrêté le 14 novembre → rapport NON envoyé, contrôles en échec : sept jours présents ; dernière date des données couvre la semaine ; CA du fichier journalier = CA des lignes (à 1 $) ; commandes du fichier journalier = commandes distinctes
 ```
 
 Avec les données abîmées, le programme refuse d'envoyer et dit pourquoi. Un seul jour manquant fait échouer trois contrôles à la fois : c'est l'**accumulation** de contrôles indépendants (complétude, fraîcheur, concordance des totaux) qui rend l'erreur difficile à manquer.
@@ -846,8 +853,8 @@ for lundi in ("2025-11-10", "2025-12-01"):
 ```
 <!--sortie-->
 ```text
-2025-11-10 : Chiffre d'affaires de 31 312 €, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
-2025-12-01 : Chiffre d'affaires de 46 088 €, en hausse de 29,3 % par rapport à la même semaine de l'an dernier (au-delà de la variation ordinaire de ±20 %).
+2025-11-10 : Chiffre d'affaires de 31 312 $, sans variation inhabituelle par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire de ±21 %).
+2025-12-01 : Chiffre d'affaires de 46 088 $, en hausse de 29,3 % par rapport à la même semaine de l'an dernier (au-delà de la variation ordinaire de ±20 %).
 ```
 
 Le notebook produit le même texte que la fonction directe : c'est le but. Son avantage est qu'il **conserve les sorties** (figures, tableaux) et peut être transformé en page HTML ou en PDF ; son inconvénient est qu'il est plus lourd à tester qu'une fonction. On choisit en pratique : **une fonction testée** pour le calcul, un notebook (ou un modèle) pour la mise en forme.
@@ -866,7 +873,7 @@ Le script lui-même doit se comporter proprement : s'arrêter à la première er
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail                         # s'arrêter à la première erreur
-lundi=$(date -d "last monday" +%F)        # la semaine qui vient de finir
+lundi=$(date -d "last sunday - 6 days" +%F)   # le lundi de la dernière semaine finie, quel que soit le jour où l'on relance
 python produire_rapport.py --lundi "$lundi" --sortie "rapports/$lundi.html"
 python envoyer.py "rapports/$lundi.html"  # n'est appelé que si les contrôles ont réussi
 echo "$(date -Is) rapport $lundi envoyé"
@@ -891,7 +898,7 @@ Reste l'inverse du problème : un programme qui **plante en silence** est pire q
 
 Un rapport automatique donne **les chiffres de la semaine** ; il ne donne ni la décision ni l'analyse du problème nouveau. Trois habitudes l'empêchent de devenir une routine aveugle.
 
-1. **Un champ de commentaire humain**, facultatif, que l'on remplit quand une variation est signalée : « semaine du 1er décembre : suite à la promotion de fin novembre ».
+1. **Un champ de commentaire humain**, facultatif, que l'on remplit quand une variation est signalée : « semaine du 1er décembre : la promotion de fin novembre n'explique rien (mêmes dates l'an dernier) ; cause en cours d'examen ».
 2. **Une revue trimestrielle** : les indicateurs sont-ils toujours les bons, les seuils toujours justes, la mise en page toujours claire ?
 3. **Un moyen de dire « stop »** : tout lecteur doit pouvoir demander qu'un rapport cesse, change ou se complète.
 
@@ -907,14 +914,14 @@ Vous savez maintenant :
 
 - **distinguer le journal de bord du récit** : le premier suit l'ordre du travail et s'adresse à qui vérifie, le second suit l'ordre du besoin du lecteur et s'adresse à qui décide ;
 - **structurer un récit en quatre temps** (contexte, tension, preuves, résolution), **commencer par la réponse** (pyramide de Minto) et **donner un message par figure** avec un titre qui conclut ;
-- **raconter l'analyse des promotions en quatre figures et un storyboard** : le chiffre évident (+7,8 % de commandes, chiffre d'affaires stable), l'effet réel (+19 %, intervalle de 14 à 25 %), le coût (24 € de marge par commande au lieu de 32 €, soit −18 k€ sur 153 jours), le seuil de bascule (+36 % de commandes), puis la recommandation ;
+- **raconter l'analyse des promotions en quatre figures et un storyboard** : le chiffre évident (+7,8 % de commandes, chiffre d'affaires stable), l'effet réel (+19 %, intervalle de 14 à 25 %), le coût (24 \$ de marge par commande au lieu de 32 \$, soit −18 k\$ sur 153 jours), le seuil de bascule (+36 % de commandes), puis la recommandation ;
 - **trier ce qui va dans le récit et ce qui va en annexe** (question du lecteur : « si je l'enlève, change-t-il de conclusion ? ») ;
 - **reconnaître un récit malhonnête** : cerises cueillies (+71 % de commandes entre octobre et décembre 2024, mais +12 % de décembre à décembre), causalité sous-entendue, incertitude retirée, graphique qui exagère ; et **choisir ses verbes** selon ce qui est établi ;
-- **structurer un rapport en huit parties**, **écrire pour un lecteur pressé** (phrases courtes, verbes actifs, un terme pour une chose, jargon traduit, 94 mots avant la réponse contre 4) ;
+- **structurer un rapport en huit parties**, **écrire pour un lecteur pressé** (phrases courtes, verbes actifs, un terme pour une chose, jargon traduit, la réponse au 4ᵉ mot et non au 91ᵉ) ;
 - **écrire les chiffres** : arrondir à la précision connue, nommer l'unité, comparer, distinguer pourcentage et points, appliquer les conventions françaises ;
 - **dire l'incertitude et les limites** sans perdre le lecteur (ce que nous savons, ce que nous ne savons pas, ce qu'il faudrait pour trancher) ;
 - **relire avec une liste et un outil** qui compare les nombres du texte aux nombres calculés, et **produire le texte par le code** pour qu'il ne puisse pas diverger ;
-- ➕ **réduire sans trahir** : résumé en cinq lignes, note d'une page, présentation de huit diapositives, questions anticipées (même à la borne haute de l'effet, −11 k€ ; avec la publicité, −25 k€) ;
+- ➕ **réduire sans trahir** : résumé en cinq lignes, note d'une page, présentation de huit diapositives, questions anticipées (même à la borne haute de l'effet, −11 k\$ ; avec la publicité, −25 k\$) ;
 - ➕ **automatiser un rapport récurrent** avec un texte qui se tait quand la variation reste dans l'ordinaire (10 semaines commentées sur 51 au lieu de 51), des **contrôles avant envoi** qui bloquent un envoi sur des données abîmées, un notebook paramétré et une planification qui prévient quand elle échoue.
 
 Le tableau suivant résume ce que nous avons mesuré dans ce chapitre.
@@ -922,11 +929,11 @@ Le tableau suivant résume ce que nous avons mesuré dans ce chapitre.
 | Question | Résultat |
 |---|---|
 | Effet des promotions sur les commandes (brut, puis à saison égale) | +7,8 % puis +19 % (intervalle de 14 à 25 %) |
-| Marge par commande, hors promotion et en promotion | 32 € et 24 € (−26 %) |
-| Incrément de marge des 153 jours de promotion | −18 k€ (−11 k€ à la borne haute de l'effet, −25 k€ avec la publicité) |
+| Marge par commande, hors promotion et en promotion | 32 \$ et 24 \$ (−26 %) |
+| Incrément de marge des 153 jours de promotion | −18 k\$ (−11 k\$ à la borne haute de l'effet, −25 k\$ avec la publicité) |
 | Effet nécessaire pour ne pas perdre de marge | +36 % de commandes |
 | Hausse d'octobre à décembre 2024, puis décembre contre décembre | +71 %, puis +12 % |
-| Résumé « récit » contre résumé « journal de bord » | 70 mots contre 105, 0 terme technique contre 5, réponse au 4ᵉ mot contre le 94ᵉ |
+| Résumé « récit » contre résumé « journal de bord » | 69 mots contre 100, 0 terme technique contre 5, réponse au 4ᵉ mot contre le 91ᵉ |
 | Semaines de 2025 signalées par le rapport automatique | 10 sur 51 (toutes en hausse) |
 
 Le fil conducteur du chapitre tient en une phrase : **une analyse ne vaut que par ce qu'en comprend et en fait son lecteur**, et cela se prépare : on choisit ce que l'on montre, dans l'ordre où le lecteur en a besoin, avec des chiffres que l'on peut retrouver. Trois habitudes à retenir :

@@ -44,7 +44,7 @@ Regardez ce que chaque présentation fait faire à la gérante.
 | **2. Le graphique à axe tronqué** | la barre de la promotion est **4 fois plus haute** que l'autre, alors que l'écart réel n'est que de 7,8 % | prolonger la promotion : elle « quadruple les ventes » |
 | **3. Le graphique construit pour décider** | « plus de commandes, mais moins de marge » | refaire la promotion **avec des remises moins fortes**, ou la tester |
 
-Le résultat est le **même** dans les trois cas ; la décision, non. Le graphique de gauche n'est pas fautif par maladresse seule : un axe qui commence à 32 au lieu de 0 **fabrique** une impression (une promotion qui quadruple les ventes) que les données ne soutiennent pas. Celui de droite ne contient aucun artifice : un zéro au centre, des barres qui partent de ce zéro, des couleurs qui disent le signe de l'écart, un titre qui énonce la conclusion, des valeurs écrites. C'est tout le propos de ce volume : **la visualisation est un argument, et un argument se construit pour un lecteur**.
+Le résultat est le **même** dans les trois cas ; la décision, non. Le graphique de gauche n'est pas fautif par maladresse seule : un axe qui commence à 32 au lieu de 0 **fabrique** une impression (une promotion qui quadruple les ventes) que les données ne soutiennent pas. Celui de droite ne contient aucun artifice : un zéro au centre, des barres qui partent de ce zéro, des couleurs qui disent le signe de l'écart, un titre qui énonce la conclusion, des valeurs écrites. Il lui manque seulement l'incertitude (l'effet sur les commandes est estimé entre 14 et 25 %) : le chapitre 4 l'ajoute. C'est tout le propos de ce volume : **la visualisation est un argument, et un argument se construit pour un lecteur**.
 
 ## Explorer ou expliquer
 
@@ -132,25 +132,31 @@ Chaque chapitre répond à une situation de la gérante. Les cinq chapitres form
 Tout est **simulé**, avec des graines fixes. Le volume reprend **sans les modifier** les jeux du volume III (`build/donnees_a3.py`, lui-même construit sur la base de la boutique des volumes I et II) et y ajoute un seul fichier, `villes.csv`, produit par `build/donnees_a4.py`. Les analyses sont donc **déjà faites** : ici, on les **montre**. La docstring de `donnees_a3.py` donne la vérité programmée de chaque jeu.
 
 
-| Fichier | Contenu | Lignes | Usage principal (indicatif) |
-|---|---|---|---|
-| `clients.csv` | clients (inscription, naissance, ville, canal d'acquisition, carte de fidélité) | 6 000 | chapitres 1 et 3 (cartes, répartitions) |
-| `produits.csv` | catalogue (catégorie, prix, coût d'achat, fournisseur) | 120 | chapitres 1 et 3 |
-| `commandes.csv` | une ligne par commande (date, client, canal, livraison, code promo) | 36 395 | chapitres 1 à 4 |
-| `lignes_commande.csv` | une ligne par article de commande | 83 905 | chapitres 1 à 4 |
-| `retours.csv` | lignes retournées | 5 002 | chapitre 1 |
-| `jours_exploitation.csv` | une ligne par jour : commandes, chiffre d'affaires, météo, promotion, publicité | 1 096 | chapitres 1 à 4 (séries, promotion) |
-| `jours_incidents.csv` | la même série avec des incidents injectés | 1 097 | chapitre 1 (annoter une anomalie) |
-| `ab_email.csv`, `ab_site.csv` | deux tests A/B | 12 000 ; 38 622 | chapitres 1 et 4 (incertitude, résultat non significatif) |
-| `sessions_web.csv` | sessions du site en 2025 : source, appareil, entonnoir | 127 022 | chapitres 2 et 3 (tableau de bord marketing) |
-| `campagnes.csv` | dépenses publicitaires mensuelles par source | 36 | chapitres 2 et 4 |
-| `budget_reel_2025.csv` | budget et réalisé par mois, catégorie et canal | 216 | chapitres 2 et 4 (écarts) |
-| `benchmark_secteur.csv` | médiane et quartiles **fictifs** d'un secteur | 12 | chapitres 1 et 5 |
-| `compte_resultat_mensuel.csv`, `bilan_annuel.csv` | comptes de la boutique | 36 ; 3 | chapitres 2 et 4 |
-| `livraisons.csv` | livraisons des commandes Site et Réseaux | 19 420 | chapitres 1, 2 et 5 |
-| `reappro_fournisseur.csv`, `stock_quotidien.csv` | achats et stocks | 1 500 ; 7 300 | chapitre 2 (tableau de bord d'exploitation) |
-| `employes.csv`, `employes_annees.csv`, `departs.csv` | ressources humaines (petits effectifs) | 64 ; 245 ; 20 | chapitre 5 (sujets sensibles) |
-| `villes.csv` | **nouveau** : 20 villes fictives, coordonnées dans un plan fictif, région fictive, habitants | 20 | chapitre 3 (cartes) |
+La dernière colonne cite les chapitres dont les calculs (livre ou cahier) lisent le fichier.
+
+| Fichier | Contenu | Lignes | Chapitres |
+|--------------------------------|------------------------------------|------------|----------------------|
+| `clients.csv` | clients (inscription, naissance, ville, canal d'acquisition, carte de fidélité) | 6 000 | 1, 2, 3 |
+| `produits.csv` | catalogue (catégorie, prix, coût d'achat, fournisseur) | 120 | 1 à 5 |
+| `commandes.csv` | une ligne par commande (date, client, canal, livraison, code promo) | 36 395 | 1 à 5 |
+| `lignes_commande.csv` | une ligne par article de commande | 83 905 | 1 à 5 |
+| `retours.csv` | lignes retournées | 5 002 | 1, 5 |
+| `jours_exploitation.csv` | une ligne par jour : commandes, chiffre d'affaires, météo, promotion, publicité | 1 096 | 1 à 5 (séries, promotion) |
+| `jours_incidents.csv` | la même série avec des incidents injectés | 1 097 | 1 (annoter une anomalie) |
+| `ab_email.csv`, `ab_site.csv` | deux tests A/B | 12 000 ; 38 622 | aucun |
+| `sessions_web.csv` | sessions du site en 2025 : source, appareil, entonnoir | 127 022 | 1, 2, 5 |
+| `campagnes.csv` | dépenses publicitaires mensuelles par source | 36 | cahier, mode d'emploi |
+| `budget_reel_2025.csv` | budget et réalisé par mois, catégorie et canal | 216 | 1, 5 |
+| `benchmark_secteur.csv` | médiane et quartiles **fictifs** d'un secteur | 12 | aucun |
+| `compte_resultat_mensuel.csv` | compte de résultat de la boutique | 36 | 1 (cascade) |
+| `bilan_annuel.csv` | bilan de la boutique | 3 | aucun |
+| `livraisons.csv` | livraisons des commandes Site et Réseaux | 19 420 | 1 à 5, projet |
+| `stock_quotidien.csv` | stock de 20 produits en 2025 | 7 300 | 2 (ruptures) |
+| `reappro_fournisseur.csv` | achats auprès des fournisseurs | 1 500 | aucun |
+| `employes.csv`, `employes_annees.csv`, `departs.csv` | ressources humaines (petits effectifs) | 64 ; 245 ; 20 | aucun |
+| `villes.csv` | **nouveau** : 20 villes fictives, coordonnées dans un plan fictif, région fictive, habitants | 20 | 1, 2 (régions), 3 (cartes) |
+
+Les fichiers marqués « aucun » ne servent à aucun calcul de ce volume : ils sont fournis pour que vous puissiez vous entraîner à montrer d'autres analyses du volume III (un test A/B non significatif, un bilan, de petits effectifs).
 
 
 ### Le fichier des villes
@@ -189,12 +195,15 @@ Le volume utilise les outils des volumes précédents, plus ceux de la visualisa
 
 | Besoin | Outil | Chapitres |
 |---|---|---|
-| Manipuler les données | **pandas**, SQL (SQLite, DuckDB) | tous |
-| Figures statiques | **matplotlib** (style du livre), **seaborn** | 1, 3, 4 |
+| Manipuler les données | **pandas** | tous |
+| Recouper un chiffre en SQL | SQLite | 2 |
+| Estimer un effet avec son intervalle | **statsmodels** | introduction, 4, 5 |
+| Figures statiques | **matplotlib** (style du livre) | tous |
+| Graphiques statistiques | **seaborn** | 3 |
 | Figures interactives | **plotly** (HTML), photographié avec un navigateur sans interface | 3 |
 | Tableaux de bord programmés | **Dash**, **Streamlit** (Python), **Shiny** (R) | 3 |
-| Graphiques en R | **ggplot2** (blocs `r`, quand utile) | 1, 3 |
-| Tableur | Excel (non installé ici), **LibreOffice Calc** pour recalculer des formules | 2 |
+| Graphiques en R | **ggplot2** (blocs `r`, quand utile) | 3 |
+| Rapports automatisés | **nbformat**, **nbclient** (notebook paramétré), navigateur sans interface (capture du rapport) | 4 |
 | Outils de BI commerciaux | Power BI, Tableau, Looker, Qlik : **décrits, non exécutés** | 2 |
 | Outils de BI libres | Metabase, Superset : **décrits, non exécutés** | 2 |
 
@@ -222,7 +231,7 @@ Les versions exactes importent peu : elles sont données pour que les chiffres e
 Ce livre parle d'outils, mais il ne **reproduit aucune interface de produit commercial**. Voici la règle suivie, parce qu'elle importe pour la confiance que vous pouvez accorder aux figures.
 
 - **Les figures de graphiques** sont produites par le code du livre : ce sont de vrais résultats, reproductibles.
-- **Les outils libres que l'on exécute ici** (Dash, Streamlit, Shiny, plotly) sont photographiés pour de vrai, avec un navigateur sans interface : ce sont de **vraies captures** de ce qu'ils affichent.
+- **Les outils libres que l'on exécute ici** (Dash, Streamlit, Shiny, plotly) sont photographiés pour de vrai, avec un navigateur sans interface (un navigateur sans fenêtre, piloté par un programme) : ce sont de **vraies captures** de ce qu'ils affichent.
 - **Les outils commerciaux** (Power BI, Tableau, Looker, Qlik) ne sont **pas installés** sur la machine qui produit le livre et leurs écrans sont protégés : on les **décrit**, on explique leurs notions (modèle de données, visuel, filtre, publication) avec la mention « non exécuté », et l'on montre des **maquettes dessinées** (rectangles génériques, sans logo ni identité de produit) pour situer les zones d'un tableau de bord. Leurs menus changent d'une version à l'autre : *à vérifier dans la documentation de votre version*.
 - **Les images d'Internet** ne sont utilisées que si leur licence autorise la réutilisation, avec crédit et source dans la légende ; ce volume n'en utilise pas dans cette section.
 
@@ -246,7 +255,7 @@ On lit un résultat **honnête** : le bleu (4,3 : 1), l'orange (3,1 : 1) et le r
 
 ## Conventions
 
-- **Monnaie et noms** : les montants sont en euros, les villes s'appellent « Ville A » à « Ville T », les régions « Région 1 » à « Région 4 », les noms de personnes n'existent pas (on parle de « la gérante », « la responsable logistique », par leur fonction) ; la TVA est fictive (20 %).
+- **Monnaie et noms** : les montants sont en dollars, les villes s'appellent « Ville A » à « Ville T », les régions « Région 1 » à « Région 4 », les noms de personnes n'existent pas (on parle de « la gérante », « la responsable logistique », par leur fonction) ; la TVA est fictive (20 %).
 - **Dates** : on analyse l'année 2025 (et 2023–2024 pour les tendances), la photographie étant prise au 31 décembre 2025.
 - **Graines** : toute simulation fixe sa graine, pour que les résultats se reproduisent.
 - **Figures** : chaque figure du livre a une légende qui dit **ce qu'il faut y lire**, et un texte alternatif implicite : la phrase qui l'accompagne énonce son message.

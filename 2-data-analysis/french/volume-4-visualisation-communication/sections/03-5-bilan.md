@@ -23,4 +23,3 @@ Le chapitre 4 passe du graphique au **récit** : comment assembler des graphique
 O.supprimer_dossier(dossier)
 O.supprimer_dossier(apps)
 ```
-<!--sortie-->

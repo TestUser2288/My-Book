@@ -1,6 +1,6 @@
 # Series 2 (Data Analyst), Volume IV: Visualization and Communication
 
-*Making findings understood and used.* English edition, the main version of the series: book (TBD p.) and exercises and applications workbook (TBX p.). The French version is in `../../french/volume-4-visualisation-communication`. See `/HANDOFF.md` (section 20) and `/CONVENTIONS.md`; terms and names follow `../GLOSSARY.md`.
+*Making findings understood and used.* English edition, the main version of the series: book (166 p.) and exercises and applications workbook (105 p.). The French version is in `../../french/volume-4-visualisation-communication`. See `/HANDOFF.md` (section 20) and `/CONVENTIONS.md`; terms and names follow `../GLOSSARY.md`.
 
 | Chapter | Contents |
 |---|---|

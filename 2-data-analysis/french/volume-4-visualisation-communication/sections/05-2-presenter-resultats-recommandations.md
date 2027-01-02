@@ -10,11 +10,11 @@ Comparez deux ouvertures pour la même réunion :
 
 > **Ouverture de l'analyste (ordre de la découverte).** « J'ai commencé par regarder les données de commandes, j'ai constaté une forte saisonnalité, j'ai donc construit un modèle de régression avec des variables de mois et de jour de la semaine… »
 
-> **Ouverture de la réponse d'abord.** « Reconduire les soldes tels quels ferait perdre environ 18 000 \$ de marge. Voici pourquoi en trois chiffres, puis ce que je propose. »
+> **Ouverture de la réponse d'abord.** « Tels quels, nos soldes nous ont coûté environ 18 000 \$ de marge en trois ans. Voici pourquoi en trois chiffres, puis ce que je propose. »
 
 La seconde ne cache rien (la méthode est dans l'annexe), mais elle place la décision au centre et **donne envie d'écouter la suite**. Un bon test : si votre auditoire s'en va après la première phrase, a-t-il quand même la réponse ?
 
-> 💡 **Intuition.** Le **titre de chaque diapositive est une phrase qui énonce la conclusion** de la diapositive, pas le sujet. « Marge, soldes, 2025 » est un sujet ; « Les soldes font perdre 18 000 \$ de marge » est une conclusion. En lisant seulement les titres, on doit retrouver l'histoire.
+> 💡 **Intuition.** Le **titre de chaque diapositive est une phrase qui énonce la conclusion** de la diapositive, pas le sujet. « Marge, soldes, 2023-2025 » est un sujet ; « Les soldes ont coûté 18 000 \$ de marge en trois ans » est une conclusion. En lisant seulement les titres, on doit retrouver l'histoire.
 
 ### 5.2.2 Dix minutes, trois preuves
 
@@ -22,15 +22,17 @@ Dix minutes ne se découpent pas au hasard. Voici un plan éprouvé, en sept blo
 
 ![Une présentation de dix minutes en sept blocs : réponse (1 minute), trois preuves (2 minutes chacune), action proposée (1,2 minute), décision demandée (1 minute) et suites (0,8 minute). Schéma dessiné avec matplotlib.](figures/ch05-structure-10min.png)
 
+Ce plan place les questions après les dix minutes. Si elles doivent tenir **dans** les dix minutes, ramenez chaque preuve à une minute et demie (cahier, application 5.5).
+
 Pour l'exemple des soldes, voici le **squelette** que vous présenteriez, avec un titre-phrase par bloc :
 
-1. **Réponse** : « Reconduire les soldes tels quels ferait perdre environ 18 000 \$ de marge. »
+1. **Réponse** : « Tels quels, nos soldes nous ont coûté environ 18 000 \$ de marge en trois ans. »
 2. **Preuve 1** : « À jours comparables, les soldes ajoutent environ 19 % de commandes. » *(le succès apparent : on le reconnaît)*
 3. **Preuve 2** : « Mais chaque commande rapporte plus d'un quart de marge en moins. » *(32,1 \$ contre 23,6 \$ : les remises)*
 4. **Preuve 3** : « Il faudrait 36 % de commandes en plus pour ne rien perdre, et la perte se confirme dans 99 % des simulations. » *(le seuil et la robustesse)*
 5. **Action proposée** : « Réduire la profondeur des remises, concentrer l'opération, tester la prochaine édition. »
 6. **Décision demandée** : « Je vous demande d'approuver le test de la prochaine édition avant le 15 novembre. »
-7. **Suites** : « Le test dure environ deux mois ; je vous remets les résultats à telle date. »
+7. **Suites** : « Le test dure les neuf jours de la semaine du Vendredi noir ; je vous remets les résultats deux semaines après la fin. »
 
 Trois idées sont à retenir. **Trois preuves, pas dix** : le cerveau retient trois points, pas sept ; choisissez les trois qui répondent au sceptique. **Une idée par bloc**, chacune appuyée sur **un seul graphique** lisible en cinq secondes. Et **une décision demandée explicite** : « pour information » est une phrase de réunion qui ne mène à rien.
 
@@ -56,7 +58,7 @@ preuves vérifiées : marge réelle 128 k$, sans soldes 146 k$, perte 18 k$, mar
 
 Dire l'incertitude est une obligation d'honnêteté ; la dire mal fait croire que l'on ne sait rien. Deux principes.
 
-**Séparez ce que l'on sait de ce que l'on ignore.** Une formule utile : « **nous sommes sûrs de la direction, moins de l'ampleur** ». Ici : les soldes font perdre de la marge (la direction : 99 % des simulations), pour un montant compris entre 3 400 et 32 500 \$ (l'ampleur : une fourchette large). Cela donne à l'auditoire de quoi décider (« il ne faut pas reconduire tel quel ») sans lui faire croire à un chiffre exact.
+**Séparez ce que l'on sait de ce que l'on ignore.** Une formule utile : « **nous sommes sûrs de la direction, moins de l'ampleur** ». Ici : les soldes font perdre de la marge (la direction : 99 % des simulations), pour un montant compris entre 3 400 et 32 500 \$ sur les trois ans (l'ampleur : une fourchette large, qui contient 90 % des simulations). Cela donne à l'auditoire de quoi décider (« il ne faut pas reconduire tel quel ») sans lui faire croire à un chiffre exact.
 
 **Choisissez la représentation à la mesure de la salle.** Le même effet des soldes sur les commandes, montré de trois façons :
 
@@ -64,9 +66,9 @@ Dire l'incertitude est une obligation d'honnêteté ; la dire mal fait croire qu
 
 - **Un chiffre seul** (19 %) est clair mais promet une précision que l'on n'a pas.
 - **Une fourchette** (de 14 à 25 %) dit la prudence sans noyer.
-- **Une fourchette face à un seuil** (36 %) est la plus utile à un décideur : elle répond à la vraie question « est-ce que cela suffit ? ». Même la borne haute de la fourchette (25 %) reste loin du seuil : la conclusion ne dépend pas de l'incertitude.
+- **Une fourchette face à un seuil** (36 %) est la plus utile à un décideur : elle répond à la vraie question « est-ce que cela suffit ? ». Même la borne haute de la fourchette (25 %) reste loin du seuil : la conclusion ne dépend pas de cette incertitude.
 
-Quelques **formulations** à adopter et à éviter :
+Quelques **formulations** à éviter, et quoi dire à la place :
 
 | À éviter | À dire |
 |---|---|
@@ -75,7 +77,7 @@ Quelques **formulations** à adopter et à éviter :
 | « On ne peut rien conclure. » (exagéré) | « Nous ne pouvons pas dire si c'est +1 % ou +5 % ; nous savons que c'est inférieur à 10 %. » |
 | « C'est sûr à 99 %. » (confond les deux) | « Dans 99 simulations sur 100, le résultat est une perte ; l'estimation reste incertaine sur son ampleur. » |
 
-Enfin, **annoncez ce que vous n'avez pas mesuré** : ici, la valeur à long terme des clients acquis pendant les soldes. L'honnêteté sur les limites **renforce** la confiance dans le reste.
+Enfin, **annoncez ce que vous n'avez pas mesuré** : ici, la valeur à long terme des clients acquis pendant les soldes. Dites aussi que les jours de soldes n'ont pas été tirés au hasard : les simulations ne comptent que l'incertitude modélisée. L'honnêteté sur les limites **renforce** la confiance dans le reste.
 
 ```python hide
 assert round(np.percentile(SIM, 5), -2) == -32500 and round(np.percentile(SIM, 95), -2) == -3400
@@ -96,10 +98,10 @@ Une recommandation du type « il faudrait revoir la politique de soldes » ne fa
 | **Qui ?** | La gérante décide ; le responsable des achats choisit les produits ; vous mesurez. |
 | **Quoi ?** | Pour la prochaine édition, remise à 10 % au lieu de 20 % sur la moitié des produits (tirés au hasard), 20 % sur l'autre moitié, pour mesurer l'effet réel de la profondeur de la remise. |
 | **Quand ?** | Décision avant le 15 novembre pour le Vendredi noir ; résultats deux semaines après la fin de l'opération. |
-| **Combien ?** | Coût de l'expérience : une partie des ventes à marge réduite ; risque borné par la moitié des produits. |
-| **Comment saura-t-on ?** | Marge par commande et nombre de commandes, groupe contre groupe, sur toute la durée ; critère fixé à l'avance : on garde la remise la plus faible si la marge totale n'est pas inférieure. |
+| **Combien ?** | Coût de l'expérience : quelques ventes perdues sur les produits à remise plus faible ; risque limité à la moitié des produits. |
+| **Comment saura-t-on ?** | Marge totale et quantités vendues, un groupe de produits contre l'autre, sur toute la durée ; critère fixé à l'avance : on garde la remise la plus faible si sa marge totale n'est pas inférieure. |
 
-Cette proposition n'est pas arbitraire : elle découle du fait que **l'effet des soldes a été estimé sans randomisation** (comparaison de jours) ; une expérience tranchera. Elle a aussi un **coût d'incertitude** que l'on chiffre : pour détecter +10 % de commandes avec des jours, il faut environ 57 jours par groupe (volume III, section 2.5), ce qui est long ; en randomisant par **produit** plutôt que par jour, on obtient beaucoup plus de comparaisons en une seule édition.
+Cette proposition n'est pas arbitraire : elle découle du fait que **l'effet des soldes a été estimé sans randomisation** (comparaison de jours) ; une expérience donnera une preuve plus solide. Sa durée se calcule aussi : pour détecter +10 % de commandes en comparant des jours, il faut environ 57 jours par groupe (volume III, section 2.5), ce qui est long ; en randomisant par **produit** plutôt que par jour, on obtient beaucoup plus de comparaisons en une seule édition. Une réserve à annoncer : des clients peuvent passer d'un produit à −10 % à un produit voisin à −20 %, ce qui exagère l'écart entre les deux groupes.
 
 ```python hide
 from statsmodels.stats.power import TTestIndPower
@@ -124,9 +126,9 @@ Les questions sont **la partie la plus utile** de la réunion : elles montrent c
 | « Les soldes attirent de nouveaux clients qui reviendront. » | « C'est possible, et ce n'est pas mesuré ici : mon chiffre ne compte que la marge des jours de soldes. Je peux mesurer combien des clients acquis pendant les soldes rachètent à six mois. » |
 | « Et si l'effet sur les commandes était plus fort que vous ne le dites ? » | « Même au bord haut de la fourchette (+25 %), les soldes perdent encore environ 11 000 \$ ; il faudrait +36 % pour ne rien perdre. » |
 | « La comptable trouve un autre chiffre. » | « Je vérifie les définitions avec elle : hors taxe ou toutes taxes comprises, remises déduites ou non, même période. Je reviens vers vous demain avec la réconciliation. » |
-| « On a toujours fait des soldes. » | « Je ne dis pas d'arrêter, je dis de **changer la profondeur** et de la tester ; la marge des soldes actuelles est inférieure à celle des jours ordinaires. » |
+| « On a toujours fait des soldes. » | « Je ne dis pas d'arrêter, je dis de **changer la profondeur** et de la tester ; aujourd'hui, une commande passée en soldes rapporte un quart de marge en moins qu'une commande ordinaire. » |
 | « Je ne comprends pas votre méthode. » | « J'ai comparé des jours de soldes à des jours sans soldes **de la même saison et du même jour de la semaine**, pour ne pas confondre soldes et saison. » |
-| « Pourquoi ne pas simplement comparer à l'an dernier ? » | « L'an dernier, les promotions tombaient à des dates voisines : on ne sépare pas l'effet des soldes de la tendance. J'ai contrôlé la tendance et la saison. » |
+| « Pourquoi ne pas simplement comparer à l'an dernier ? » | « L'an dernier, les soldes tombaient aux mêmes dates : comparer les deux années mesure la croissance de la boutique, pas l'effet des soldes. J'ai contrôlé la tendance et la saison. » |
 
 Deux règles. **Une réponse courte** (deux phrases) puis on s'arrête : le silence est un outil. Et **« je ne sais pas, je vérifie »** est une réponse **professionnelle** : « Je ne sais pas, je vérifie et je vous réponds demain » vaut mieux qu'une improvisation qu'il faudra corriger. Notez la question, la date et le nom de la personne.
 
@@ -139,7 +141,7 @@ La gérante tenait les soldes pour un succès ; le chiffre dit le contraire. Que
 - **Présentez toujours une issue.** Un mauvais chiffre sans option est une accusation ; avec un test à faire, c'est un plan.
 - **Ne cachez pas, ne dramatisez pas.** Le même ton pour les bonnes et les mauvaises nouvelles, les mêmes chiffres à la même place.
 
-Pour la logistique, l'exercice est le même avec des chiffres moins agréables au responsable logistique : plus d'un colis sur deux est en retard en décembre (55,5 %), contre un peu plus d'un sur cinq le reste de l'année (21,6 %) ; un transporteur concentre le problème (51 % de retards, contre 16 % pour le plus fiable) et 4,1 % de colis abîmés (contre 0,9 %). On le dit sans chercher de coupable : « le transporteur C est trois fois plus souvent en retard ; voici trois options, avec leur coût. »
+Pour la logistique, l'exercice est le même avec des chiffres moins agréables au responsable logistique : plus d'un colis sur deux est en retard en décembre (55,5 %), contre un peu plus d'un sur cinq le reste de l'année (21,6 %) ; et sur les trois ans, un transporteur concentre le problème, avec 51 % de retards (contre 16 % pour le plus fiable) et 4,1 % de colis abîmés (contre 0,9 %). On le dit sans chercher de coupable : « le transporteur C est trois fois plus souvent en retard ; voici trois options, avec leur coût. »
 
 ```python hide
 assert round(F["retard_transp"]["Transporteur C"] * 100) == 51 and round(F["retard_transp"]["Transporteur A"] * 100) == 16
@@ -185,17 +187,18 @@ print(f"{len(script.split())} mots : environ {minutes:.1f} minutes")
 1150 mots : environ 8.8 minutes
 ```
 
-Répétez à voix haute devant une personne qui ne connaît pas le sujet : si elle ne peut pas répéter votre conclusion, la présentation est à refaire. Prévoyez **deux minutes de marge** pour les imprévus.
+Répétez à voix haute devant une personne qui ne connaît pas le sujet : si elle ne peut pas répéter votre conclusion, la présentation est à refaire. Prévoyez **deux minutes de marge** pour les imprévus, soit un texte d'environ 1 000 mots.
 
 **Après la réunion : le compte rendu en cinq lignes.** Envoyez, le jour même, un message court : la **décision** prise, **qui** fait **quoi**, **pour quand**, comment on **mesurera**, et ce qui reste **ouvert**. Exemple :
 
-> **Objet : soldes d'hiver, décisions du jeudi.**
+> **Objet : soldes, décisions du jeudi.**
+>
 > 1. Décision : on ne reconduit pas les soldes tels quels ; on teste une remise à 10 % sur la moitié des produits.
 > 2. Responsable : la gérante valide la liste de produits d'ici le 15 novembre.
-> 3. Mesure : marge par commande et nombre de commandes, groupe contre groupe ; critère fixé avant l'opération.
+> 3. Mesure : marge totale et quantités vendues, un groupe de produits contre l'autre ; critère fixé avant l'opération.
 > 4. Résultats : présentés deux semaines après la fin de l'opération.
 > 5. Ouvert : valeur à long terme des clients acquis en soldes (à mesurer à six mois).
 
 > ✅ **À retenir.** Commencez par la réponse ; trois preuves, pas dix ; une idée et un graphique par bloc ; l'incertitude se dit en séparant la direction de l'ampleur et en la comparant à un seuil ; une recommandation répond à qui, quoi, quand, combien, comment mesurer ; « je ne sais pas, je vérifie » est une bonne réponse ; une erreur avouée vaut mieux qu'une erreur cachée ; terminez par un compte rendu en cinq lignes.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 5 : applications 5.4 à 5.5, exercices 5.5 à 5.9.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 5 : applications 5.4 et 5.5, exercices 5.5 à 5.9.

@@ -27,25 +27,31 @@ import pandas as pd
 tables = {f[:-4]: pd.read_csv(f"donnees/{f}") for f in sorted(os.listdir("donnees")) if f.endswith(".csv")}
 ```
 
-| Fichier | Contenu | Lignes | Usage principal (indicatif) |
-|---|---|---|---|
-| `clients.csv` | clients (inscription, naissance, ville, canal d'acquisition, carte de fidélité) | 6 000 | chapitres 1 et 3 (cartes, répartitions) |
-| `produits.csv` | catalogue (catégorie, prix, coût d'achat, fournisseur) | 120 | chapitres 1 et 3 |
-| `commandes.csv` | une ligne par commande (date, client, canal, livraison, code promo) | 36 395 | chapitres 1 à 4 |
-| `lignes_commande.csv` | une ligne par article de commande | 83 905 | chapitres 1 à 4 |
-| `retours.csv` | lignes retournées | 5 002 | chapitre 1 |
-| `jours_exploitation.csv` | une ligne par jour : commandes, chiffre d'affaires, météo, promotion, publicité | 1 096 | chapitres 1 à 4 (séries, promotion) |
-| `jours_incidents.csv` | la même série avec des incidents injectés | 1 097 | chapitre 1 (annoter une anomalie) |
-| `ab_email.csv`, `ab_site.csv` | deux tests A/B | 12 000 ; 38 622 | chapitres 1 et 4 (incertitude, résultat non significatif) |
-| `sessions_web.csv` | sessions du site en 2025 : source, appareil, entonnoir | 127 022 | chapitres 2 et 3 (tableau de bord marketing) |
-| `campagnes.csv` | dépenses publicitaires mensuelles par source | 36 | chapitres 2 et 4 |
-| `budget_reel_2025.csv` | budget et réalisé par mois, catégorie et canal | 216 | chapitres 2 et 4 (écarts) |
-| `benchmark_secteur.csv` | médiane et quartiles **fictifs** d'un secteur | 12 | chapitres 1 et 5 |
-| `compte_resultat_mensuel.csv`, `bilan_annuel.csv` | comptes de la boutique | 36 ; 3 | chapitres 2 et 4 |
-| `livraisons.csv` | livraisons des commandes Site et Réseaux | 19 420 | chapitres 1, 2 et 5 |
-| `reappro_fournisseur.csv`, `stock_quotidien.csv` | achats et stocks | 1 500 ; 7 300 | chapitre 2 (tableau de bord d'exploitation) |
-| `employes.csv`, `employes_annees.csv`, `departs.csv` | ressources humaines (petits effectifs) | 64 ; 245 ; 20 | chapitre 5 (sujets sensibles) |
-| `villes.csv` | **nouveau** : 20 villes fictives, coordonnées dans un plan fictif, région fictive, habitants | 20 | chapitre 3 (cartes) |
+La dernière colonne cite les chapitres dont les calculs (livre ou cahier) lisent le fichier.
+
+| Fichier | Contenu | Lignes | Chapitres |
+|--------------------------------|------------------------------------|------------|----------------------|
+| `clients.csv` | clients (inscription, naissance, ville, canal d'acquisition, carte de fidélité) | 6 000 | 1, 2, 3 |
+| `produits.csv` | catalogue (catégorie, prix, coût d'achat, fournisseur) | 120 | 1 à 5 |
+| `commandes.csv` | une ligne par commande (date, client, canal, livraison, code promo) | 36 395 | 1 à 5 |
+| `lignes_commande.csv` | une ligne par article de commande | 83 905 | 1 à 5 |
+| `retours.csv` | lignes retournées | 5 002 | 1, 5 |
+| `jours_exploitation.csv` | une ligne par jour : commandes, chiffre d'affaires, météo, promotion, publicité | 1 096 | 1 à 5 (séries, promotion) |
+| `jours_incidents.csv` | la même série avec des incidents injectés | 1 097 | 1 (annoter une anomalie) |
+| `ab_email.csv`, `ab_site.csv` | deux tests A/B | 12 000 ; 38 622 | aucun |
+| `sessions_web.csv` | sessions du site en 2025 : source, appareil, entonnoir | 127 022 | 1, 2, 5 |
+| `campagnes.csv` | dépenses publicitaires mensuelles par source | 36 | cahier, mode d'emploi |
+| `budget_reel_2025.csv` | budget et réalisé par mois, catégorie et canal | 216 | 1, 5 |
+| `benchmark_secteur.csv` | médiane et quartiles **fictifs** d'un secteur | 12 | aucun |
+| `compte_resultat_mensuel.csv` | compte de résultat de la boutique | 36 | 1 (cascade) |
+| `bilan_annuel.csv` | bilan de la boutique | 3 | aucun |
+| `livraisons.csv` | livraisons des commandes Site et Réseaux | 19 420 | 1 à 5, projet |
+| `stock_quotidien.csv` | stock de 20 produits en 2025 | 7 300 | 2 (ruptures) |
+| `reappro_fournisseur.csv` | achats auprès des fournisseurs | 1 500 | aucun |
+| `employes.csv`, `employes_annees.csv`, `departs.csv` | ressources humaines (petits effectifs) | 64 ; 245 ; 20 | aucun |
+| `villes.csv` | **nouveau** : 20 villes fictives, coordonnées dans un plan fictif, région fictive, habitants | 20 | 1, 2 (régions), 3 (cartes) |
+
+Les fichiers marqués « aucun » ne servent à aucun calcul de ce volume : ils sont fournis pour que vous puissiez vous entraîner à montrer d'autres analyses du volume III (un test A/B non significatif, un bilan, de petits effectifs).
 
 ```python hide
 attendu = {"clients": 6000, "produits": 120, "commandes": 36395, "lignes_commande": 83905, "retours": 5002, "jours_exploitation": 1096, "jours_incidents": 1097, "ab_email": 12000,
@@ -96,12 +102,15 @@ Le volume utilise les outils des volumes précédents, plus ceux de la visualisa
 
 | Besoin | Outil | Chapitres |
 |---|---|---|
-| Manipuler les données | **pandas**, SQL (SQLite, DuckDB) | tous |
-| Figures statiques | **matplotlib** (style du livre), **seaborn** | 1, 3, 4 |
+| Manipuler les données | **pandas** | tous |
+| Recouper un chiffre en SQL | SQLite | 2 |
+| Estimer un effet avec son intervalle | **statsmodels** | introduction, 4, 5 |
+| Figures statiques | **matplotlib** (style du livre) | tous |
+| Graphiques statistiques | **seaborn** | 3 |
 | Figures interactives | **plotly** (HTML), photographié avec un navigateur sans interface | 3 |
 | Tableaux de bord programmés | **Dash**, **Streamlit** (Python), **Shiny** (R) | 3 |
-| Graphiques en R | **ggplot2** (blocs `r`, quand utile) | 1, 3 |
-| Tableur | Excel (non installé ici), **LibreOffice Calc** pour recalculer des formules | 2 |
+| Graphiques en R | **ggplot2** (blocs `r`, quand utile) | 3 |
+| Rapports automatisés | **nbformat**, **nbclient** (notebook paramétré), navigateur sans interface (capture du rapport) | 4 |
 | Outils de BI commerciaux | Power BI, Tableau, Looker, Qlik : **décrits, non exécutés** | 2 |
 | Outils de BI libres | Metabase, Superset : **décrits, non exécutés** | 2 |
 
@@ -129,7 +138,7 @@ Les versions exactes importent peu : elles sont données pour que les chiffres e
 Ce livre parle d'outils, mais il ne **reproduit aucune interface de produit commercial**. Voici la règle suivie, parce qu'elle importe pour la confiance que vous pouvez accorder aux figures.
 
 - **Les figures de graphiques** sont produites par le code du livre : ce sont de vrais résultats, reproductibles.
-- **Les outils libres que l'on exécute ici** (Dash, Streamlit, Shiny, plotly) sont photographiés pour de vrai, avec un navigateur sans interface : ce sont de **vraies captures** de ce qu'ils affichent.
+- **Les outils libres que l'on exécute ici** (Dash, Streamlit, Shiny, plotly) sont photographiés pour de vrai, avec un navigateur sans interface (un navigateur sans fenêtre, piloté par un programme) : ce sont de **vraies captures** de ce qu'ils affichent.
 - **Les outils commerciaux** (Power BI, Tableau, Looker, Qlik) ne sont **pas installés** sur la machine qui produit le livre et leurs écrans sont protégés : on les **décrit**, on explique leurs notions (modèle de données, visuel, filtre, publication) avec la mention « non exécuté », et l'on montre des **maquettes dessinées** (rectangles génériques, sans logo ni identité de produit) pour situer les zones d'un tableau de bord. Leurs menus changent d'une version à l'autre : *à vérifier dans la documentation de votre version*.
 - **Les images d'Internet** ne sont utilisées que si leur licence autorise la réutilisation, avec crédit et source dans la légende ; ce volume n'en utilise pas dans cette section.
 
@@ -154,7 +163,7 @@ setup()
 
 def luminance(h):
     r, g, b = [int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    f = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
 
 def contraste(a, b):
@@ -170,7 +179,7 @@ for i, (n, c) in enumerate(couleurs):
     ax.text(i + 0.5, 1.05, n, ha="center", va="top", fontsize=9, color=ENCRE)
     ok = "oui" if rapports[n] >= 3 else "non"
     ax.text(i + 0.5, 0.62, f"{rapports[n]:.1f} : 1".replace(".", ","), ha="center", va="top", fontsize=10, color=ENCRE, weight="bold")
-    ax.text(i + 0.5, 0.2, f"3 : 1 atteint : {ok}", ha="center", va="top", fontsize=8, color=MUET)
+    ax.text(i + 0.5, 0.2, f"3 : 1 atteint : {ok}", ha="center", va="top", fontsize=8, color=ENCRE2)
 fig.savefig("figures/ch00-palette.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 print({n: round(v, 1) for n, v in rapports.items()})
 assert round(rapports["bleu"], 1) == 4.3 and round(rapports["aqua"], 1) == 2.7 and round(rapports["gris (secondaire)"], 1) == 3.5 and round(rapports["violet"], 1) == 8.3

@@ -1,6 +1,6 @@
 # Volume III: Machine Learning
 
-*From the workflow to interpretable models.* English edition, the main version of the series: a book (275 pages) and an exercises and applications workbook (184 pages). The French version is in `../../french/volume-3-apprentissage-automatique`.
+*From the workflow to interpretable models.* English edition, the main version of the series: a book (275 pages) and an exercises and applications workbook (185 pages). The French version is in `../../french/volume-3-apprentissage-automatique`.
 
 - `sections/`: source of the book. `workbook/`: source of the exercises and applications.
 - `book/`: generated files (assembled Markdown and PDFs). Do not edit by hand.

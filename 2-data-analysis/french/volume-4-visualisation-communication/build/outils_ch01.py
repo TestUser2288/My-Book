@@ -22,6 +22,9 @@ JOURS = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
 CATS = ["Jardin", "Maison", "Décoration", "Cuisine", "Bien-être", "Papeterie"]
 PALETTE = [BLEU, ORANGE, AQUA, VIOLET, ROUGE]
 GRIS = "#b9b8b0"
+# versions foncées de la palette, pour le TEXTE seulement : plus de 4,5 : 1 sur le fond clair (section 1.3.4)
+BLEU_F, ORANGE_F, AQUA_F, ROUGE_F = "#256abf", "#b84f26", "#137a55", "#c93a39"
+BROUILLON = {"reseaux": "#ff0000", "direct": "#00cc00", "payant": "#0000ff", "email": "#ffcc00", "referent": "#ff00ff", "organique": "#00cccc"}     # ordre et couleurs du brouillon
 setup()
 
 
@@ -92,7 +95,7 @@ def fig_arbre():
               ("Expliquer le passage d'un total à un autre", "cascade (waterfall)"), ("Suivre une conversion étape par étape", "barres d'entonnoir"),
               ("Croiser deux catégories (jour × mois)", "carte thermique (heatmap)"), ("Situer des lieux", "carte : cercles proportionnels, polygones")]
     fig, ax = plt.subplots(figsize=(9.2, 5.3))
-    ax.axis("off"); ax.set_xlim(0, 10); ax.set_ylim(0, len(lignes) + 1.2)
+    ax.axis("off"); ax.set_xlim(-0.1, 10.05); ax.set_ylim(0, len(lignes) + 1.2)
     ax.text(0, len(lignes) + 0.75, "Quelle est ma question ?", fontsize=11, fontweight="bold", color=ENCRE)
     ax.text(5.45, len(lignes) + 0.75, "Quel graphique ?", fontsize=11, fontweight="bold", color=ENCRE)
     for i, (q, g) in enumerate(lignes):
@@ -106,41 +109,47 @@ def fig_arbre():
 
 
 def fig_encodages():
-    """la même série de six valeurs, encodée par la position, la longueur, l'angle, l'aire et la couleur"""
-    s = ca_categories()
+    """la même série de six valeurs (dans l'ordre alphabétique, pour que la lectrice ait vraiment à les ranger), encodée par la position, la longueur, l'angle, l'aire et la couleur"""
+    s = ca_categories().sort_index()
     v = s.values / 1000
     n = len(v)
+    initiales = [nom[0] for nom in s.index]
     fig, axs = plt.subplots(1, 5, figsize=(12.5, 3.0))
     for a in axs:
         a.set_xticks([]); a.set_yticks([]); a.grid(False)
         for sp in a.spines.values():
             sp.set_visible(False)
-    a = axs[0]; a.set_xlim(-160, 400); a.set_ylim(-0.5, n - 0.5)
+    a = axs[0]; a.set_xlim(-250, 400); a.set_ylim(-0.5, n - 0.5)
     for i, val in enumerate(v):
         a.plot([val], [n - 1 - i], "o", color=BLEU, ms=7)
     a.axhline(-0.5, color=AXE, lw=0.8); a.set_title("Position\n(le plus précis)", fontsize=9.5, color=ENCRE)
     for i, nom in enumerate(s.index):
-        a.text(-155, n - 1 - i, nom, fontsize=7.5, va="center", color=MUET)
+        a.text(-245, n - 1 - i, nom, fontsize=8.5, va="center", color=ENCRE2)
     a = axs[1]; a.set_xlim(0, 400); a.set_ylim(-0.5, n - 0.5)
     for i, val in enumerate(v):
         a.barh(n - 1 - i, val, height=0.6, color=BLEU)
+        a.text(-12, n - 1 - i, initiales[i], fontsize=8.5, va="center", ha="right", color=ENCRE2)
     a.set_title("Longueur\n(très précis)", fontsize=9.5, color=ENCRE)
-    a = axs[2]; a.set_aspect("equal"); a.set_xlim(-1.1, 1.1); a.set_ylim(-1.1, 1.1)
+    a = axs[2]; a.set_aspect("equal"); a.set_xlim(-1.25, 1.25); a.set_ylim(-1.25, 1.25)
     ang = 90
     for i, val in enumerate(v):
         w = 360 * val / v.sum()
         a.add_patch(Wedge((0, 0), 1, ang - w, ang, fc=PALETTE[i % 5] if i < 5 else MUET, ec="white", lw=1))
+        mil = np.radians(ang - w / 2); a.text(1.14 * np.cos(mil), 1.14 * np.sin(mil), initiales[i], fontsize=8.5, ha="center", va="center", color=ENCRE2)
         ang -= w
     a.set_title("Angle\n(moyennement précis)", fontsize=9.5, color=ENCRE)
-    a = axs[3]; a.set_aspect("equal"); a.set_xlim(-0.6, 6.4); a.set_ylim(-0.7, 3.1)
+    a = axs[3]; a.set_aspect("equal"); a.set_xlim(-0.6, 6.4); a.set_ylim(-1.5, 3.2)
     for i, val in enumerate(v):
-        a.add_patch(Circle((0.55 + (i % 3) * 2.1, 2.1 - (i // 3) * 1.8), 0.9 * np.sqrt(val / v.max()), fc=BLEU, ec="white"))
+        xc, yc = 0.55 + (i % 3) * 2.1, 2.3 - (i // 3) * 2.2
+        a.add_patch(Circle((xc, yc), 0.75 * np.sqrt(val / v.max()), fc=BLEU, ec="white")); a.text(xc, yc - 1.15, initiales[i], fontsize=8.5, ha="center", va="center", color=ENCRE2)
     a.set_title("Aire\n(peu précis)", fontsize=9.5, color=ENCRE)
     a = axs[4]; a.set_xlim(0, 3); a.set_ylim(0, 2)
     for i, val in enumerate(v):
-        a.add_patch(Rectangle(((i % 3) * 1.0, 1 - (i // 3) * 1.0), 0.95, 0.95, fc=SEQ(0.15 + 0.85 * val / v.max()), ec="white"))
+        x0, y0 = (i % 3) * 1.0, 1 - (i // 3) * 1.0
+        a.add_patch(Rectangle((x0, y0), 0.95, 0.95, fc=SEQ(0.15 + 0.85 * val / v.max()), ec="white"))
+        a.text(x0 + 0.475, y0 + 0.475, initiales[i], fontsize=8.5, ha="center", va="center", color="white" if val / v.max() > 0.5 else ENCRE)
     a.set_title("Couleur (intensité)\n(le moins précis)", fontsize=9.5, color=ENCRE)
-    fig.suptitle("Les mêmes six chiffres d'affaires par catégorie, encodés de cinq façons : dans quel ordre se rangent-ils le plus facilement ?", fontsize=10, color=ENCRE2, x=0.01, ha="left", y=1.08)
+    fig.suptitle("Les mêmes six chiffres d'affaires par catégorie, encodés de cinq façons : dans quel panneau se rangent-ils le plus facilement ?", fontsize=10, color=ENCRE2, x=0.01, ha="left", y=1.08)
     save(fig, "ch01-encodages.png")
 
 
@@ -148,6 +157,7 @@ def fig_quatre_facons():
     """le même jeu de données (CA mensuel 2025 par canal) dit de quatre façons"""
     p = ca_mensuel(2025, "canal") / 1000
     cols = {"Boutique": BLEU, "Site": ORANGE, "Réseaux": AQUA}
+    fonce = {"Boutique": BLEU_F, "Site": ORANGE_F, "Réseaux": AQUA_F}
     fig, axs = plt.subplots(2, 2, figsize=(10.5, 6.2))
     a = axs[0, 0]; w = 0.27
     for k, c in enumerate(cols):
@@ -157,8 +167,8 @@ def fig_quatre_facons():
     a = axs[0, 1]
     for c in cols:
         a.plot(p.index, p[c], color=cols[c], lw=2)
-        a.text(12.15, p[c].iloc[-1], c, color=cols[c], fontsize=8.5, va="center")
-    a.set_xlim(1, 13.6); a.set_title("Courbes : suivre l'évolution de chaque canal", loc="left", fontsize=9.5)
+        a.text(12.15, p[c].iloc[-1], c, color=fonce[c], fontsize=8.5, va="center")
+    a.set_xlim(1, 13.6); a.set_ylim(0, None); a.set_title("Courbes : suivre l'évolution de chaque canal", loc="left", fontsize=9.5)
     a = axs[1, 0]
     a.stackplot(p.index, [p[c] for c in cols], colors=list(cols.values()), labels=list(cols))
     a.set_title("Aires empilées : voir le total et sa composition", loc="left", fontsize=9.5); a.legend(ncol=3, fontsize=8, loc="upper left")
@@ -188,12 +198,12 @@ def fig_galerie():
     a = axs[0, 3]; pan = c["lig"].groupby("id_commande")["montant"].sum()
     a.hist(pan, bins=40, color=BLEU); a.set_title("Distribution\nMontant d'une commande ($)", loc="left", fontsize=9)
     a = axs[1, 0]; w = c["j"].assign(sem=c["j"]["date"].dt.to_period("W")).groupby("sem").agg(pub=("depense_pub", "sum"), cmd=("nb_commandes", "sum")).iloc[1:-1]
-    a.scatter(w["pub"] / 1000, w["cmd"], s=6, color=BLEU, alpha=0.5); a.set_title("Relation\nPublicité et commandes (par semaine)", loc="left", fontsize=9)
+    a.scatter(w["pub"] / 1000, w["cmd"], s=6, color=BLEU, alpha=0.5); a.set_title("Relation\nPublicité (k$) et commandes, par semaine", loc="left", fontsize=9)
     a = axs[1, 1]; g = c["bud"].groupby("categorie")[["ca_budget", "ca_reel"]].sum(); e = ((g["ca_reel"] / g["ca_budget"] - 1) * 100).sort_values()
     a.barh(e.index, e.values, color=[ROUGE if v < 0 else AQUA for v in e.values]); a.axvline(0, color=ENCRE2, lw=0.8); a.set_title("Écart à une cible\nRéalisé / budget 2025 (%)", loc="left", fontsize=9); a.grid(False)
     a = axs[1, 2]; s = c["sess"]; et = [len(s), s["ajout_panier"].sum(), s["debut_paiement"].sum(), s["commande"].sum()]
     a.barh(["Sessions", "Panier", "Paiement", "Commande"][::-1], et[::-1], color=BLEU); a.set_title("Entonnoir\nSessions du site 2025", loc="left", fontsize=9); a.grid(False)
-    a.xaxis.set_major_formatter(FuncFormatter(lambda x, _: fr(x / 1000) + " k"))
+    a.set_xticks([0, 50000, 100000]); a.xaxis.set_major_formatter(FuncFormatter(lambda x, _: fr(x)))
     a = axs[1, 3]; v = c["vil"].merge(ca_villes().rename("ca"), left_on="ville", right_index=True)
     a.scatter(v["x_km"], v["y_km"], s=v["ca"] / 1200, color=BLEU, alpha=0.55, edgecolor="white"); a.set_title("Géographie\nCA 2025 par ville (cercles)", loc="left", fontsize=9)
     a.set_xticks([]); a.set_yticks([]); a.grid(False); a.set_aspect("equal")
@@ -235,7 +245,7 @@ def fig_cascade():
             ax.text(i, cum + 6000, fr(v / 1000).replace("-", "−") + " k$", ha="center", fontsize=8.5, color=ENCRE); cum += v
     ax.bar(len(etapes), cum, color=AQUA); ax.text(len(etapes), cum + 6000, fr(cum / 1000) + " k$", ha="center", fontsize=8.5, color=ENCRE)
     ax.set_xticks(range(len(etapes) + 1)); ax.set_xticklabels([e[0] for e in etapes] + ["Résultat"], fontsize=8.5); ax.set_yticks([]); ax.grid(False); ax.set_ylim(0, etapes[0][1] * 1.12)
-    ax.set_title("De la marge brute au résultat d'exploitation, 2025 : les charges font le trajet", loc="left", fontsize=10, fontweight="bold", color=ENCRE, pad=14)
+    ax.set_title("Personnel, marketing et loyers absorbent les deux tiers de la marge brute 2025", loc="left", fontsize=10, fontweight="bold", color=ENCRE, pad=14)
     save(fig, "ch01-cascade.png")
     return cum
 
@@ -263,7 +273,7 @@ def fig_camembert_neuf():
     fig, axs = plt.subplots(1, 2, figsize=(10.5, 4.2), gridspec_kw={"width_ratios": [1, 1.2]})
     cmap = plt.get_cmap("tab10")
     axs[0].pie(top.values, labels=top.index, colors=[cmap(i) for i in range(9)], startangle=90, wedgeprops=dict(ec="white"), textprops=dict(fontsize=7.5))
-    axs[0].set_title("Neuf parts : légende illisible, parts voisines", loc="left", fontsize=9.5)
+    axs[0].set_title("Neuf parts : trop de couleurs, angles trop proches", loc="left", fontsize=9.5)
     t = pd.concat([top.iloc[[8]], top.iloc[:8].sort_values()]) / top.sum() * 100
     axs[1].barh(t.index, t.values, color=[GRIS if k == "Autres villes" else BLEU for k in t.index]); axs[1].grid(False); axs[1].set_xticks([])
     for i, v in enumerate(t.values):
@@ -274,13 +284,11 @@ def fig_camembert_neuf():
 
 
 # ------------------------------------------------------------------------------------------------------------------ 1.2 clarté
-def _brouillon(ax):
+def _brouillon(ax, titre="Graphique 1"):
     s = conversion_sources()
-    ordre = ["reseaux", "direct", "payant", "email", "referent", "organique"]
-    v = [s[k] for k in ordre]
-    cols = ["#ff0000", "#00cc00", "#0000ff", "#ffcc00", "#ff00ff", "#00cccc"]
-    b = ax.bar(ordre, v, color=cols, label=ordre)
-    ax.grid(True, color="black", lw=0.5); ax.set_title("Graphique 1", fontsize=10); ax.set_ylabel("valeur"); ax.legend(fontsize=6, ncol=2)
+    ordre = list(BROUILLON)
+    ax.bar(ordre, [s[k] for k in ordre], color=list(BROUILLON.values()), label=ordre)
+    ax.grid(True, color="black", lw=0.5); ax.set_title(titre, fontsize=10); ax.set_ylabel("valeur"); ax.legend(fontsize=6, ncol=2)
     ax.tick_params(axis="x", rotation=45, labelsize=7)
     return s
 
@@ -301,7 +309,7 @@ def fig_redessin_avant_apres():
         a.text(v + 0.12, i, fr(v, 1) + " %", va="center", fontsize=9, color=ENCRE, fontweight="bold" if k == "email" else "normal")
     a.set_xlim(0, 10.3)
     a.set_title("Un visiteur venu d'un e-mail commande 4 fois plus souvent\nqu'un visiteur venu des réseaux sociaux", loc="left", fontsize=10.5, fontweight="bold", color=ENCRE)
-    a.text(0, -0.9, "Part des sessions du site qui se terminent par une commande, 2025. Source : sessions web (127 022 sessions).", fontsize=8, color=MUET, transform=a.transData)
+    a.text(0, -0.9, "Part des sessions du site qui se terminent par une commande, 2025. Source : sessions web (127 022 sessions).", fontsize=8, color=ENCRE2, transform=a.transData)
     fig.tight_layout(w_pad=3)
     save(fig, "ch01-avant-apres.png")
 
@@ -310,16 +318,15 @@ def fig_redessin_etapes():
     """cinq étapes de nettoyage du même graphique"""
     s = conversion_sources()
     noms = {"email": "E-mail", "direct": "Direct", "organique": "Recherche naturelle", "referent": "Sites partenaires", "payant": "Publicité payante", "reseaux": "Réseaux sociaux"}
-    ordre = ["reseaux", "direct", "payant", "email", "referent", "organique"]
     fig, axs = plt.subplots(2, 3, figsize=(12.5, 6.4))
     # 0 brouillon
     a = axs[0, 0]
     with plt.rc_context({"axes.facecolor": "white"}):
-        a.bar(ordre, [s[k] for k in ordre], color=["#ff0000", "#00cc00", "#0000ff", "#ffcc00", "#ff00ff", "#00cccc"], label=ordre); a.grid(True, color="black", lw=0.4)
-    a.legend(fontsize=5, ncol=2); a.tick_params(axis="x", rotation=60, labelsize=6); a.set_title("0. Le brouillon (réglages par défaut)", loc="left", fontsize=9)
+        _brouillon(a, "")
+    a.set_title("0. Le brouillon : « Graphique 1 »", loc="left", fontsize=9)
     # 1 trier
     t = s.sort_values()
-    a = axs[0, 1]; a.barh([noms[k] for k in t.index], t.values, color=["#ff0000", "#00cc00", "#0000ff", "#ffcc00", "#ff00ff", "#00cccc"]); a.tick_params(labelsize=7)
+    a = axs[0, 1]; a.barh([noms[k] for k in t.index], t.values, color=[BROUILLON[k] for k in t.index]); a.tick_params(labelsize=7)
     a.set_title("1. Ranger : barres horizontales, triées", loc="left", fontsize=9)
     # 2 couleur
     a = axs[0, 2]; a.barh([noms[k] for k in t.index], t.values, color=[BLEU if k == "email" else GRIS for k in t.index]); a.tick_params(labelsize=7)
@@ -337,7 +344,7 @@ def fig_redessin_etapes():
         a.spines[sp].set_visible(False)
     a.set_xlim(0, 10)
     a.set_title("4. Un titre qui énonce la conclusion + la source\nL'e-mail convertit 4 fois mieux que les réseaux sociaux", loc="left", fontsize=8.5, color=ENCRE)
-    a.text(0, -1.15, "Sessions se terminant par une commande, 2025. Source : sessions web.", fontsize=6.5, color=MUET, transform=a.transData)
+    a.text(0, -1.15, "Sessions se terminant par une commande, 2025. Source : sessions web.", fontsize=7.5, color=ENCRE2, transform=a.transData)
     a2 = axs[1, 2]; a2.axis("off")
     a2.text(0, 0.95, "Liste de contrôle", fontsize=10, fontweight="bold", color=ENCRE, va="top")
     for i, l in enumerate(["Ai-je une seule idée ?", "Le titre dit-il la conclusion ?", "Les barres sont-elles triées ?", "Les couleurs ont-elles un sens ?", "Puis-je retirer quelque chose ?", "L'unité et la source sont-elles là ?"]):
@@ -358,7 +365,7 @@ def fig_titre():
     a.set_title(f"Le CA mensuel est multiplié par {fr(m[12] / m[2], 1)} entre février et décembre :\nnovembre et décembre font {fr(part)} % de l'année", loc="left", fontsize=10, fontweight="bold", color=ENCRE, pad=10)
     a.annotate(f"Février : {fr(m[2])} k$", xy=(2, m[2]), xytext=(2.4, 25), arrowprops=dict(arrowstyle="-", color=MUET), fontsize=8.5, color=ENCRE2)
     a.annotate(f"Décembre : {fr(m[12])} k$", xy=(12, m[12]), xytext=(8.2, 192), arrowprops=dict(arrowstyle="-", color=MUET), fontsize=8.5, color=ENCRE2)
-    a.axvspan(10.5, 12.5, color=ORANGE, alpha=0.12); a.text(11.5, 20, "novembre-\ndécembre", ha="center", fontsize=8, color=ORANGE)
+    a.axvspan(10.5, 12.5, color=ORANGE, alpha=0.12); a.text(11.5, 20, "novembre-\ndécembre", ha="center", fontsize=8, color=ORANGE_F)
     fig.tight_layout()
     save(fig, "ch01-titre.png")
     return m
@@ -372,15 +379,16 @@ def fig_petits_multiples():
     a = fig.add_subplot(gs[:, 0])
     for k, c in enumerate(CATS):
         a.plot(p.index, p[c], color=cols[k], lw=1.6, label=c)
-    a.legend(fontsize=7, ncol=2, loc="upper left"); a.set_title("Six courbes sur un seul graphique :\nqui est qui ?", loc="left", fontsize=9.5); a.set_xticks([1, 4, 7, 10]); a.set_xticklabels(["janv.", "avr.", "juil.", "oct."])
+    a.set_ylim(0, 75); a.legend(fontsize=7.5, ncol=2, loc="upper left"); a.set_title("Six courbes sur un seul graphique :\nqui est qui ?", loc="left", fontsize=9.5); a.set_xticks([1, 4, 7, 10]); a.set_xticklabels(["janv.", "avr.", "juil.", "oct."])
+    a.set_ylabel("CA 2025 (k$ par mois)", fontsize=8.5)
     for k, c in enumerate(CATS):
         b = fig.add_subplot(gs[k // 3, 1 + k % 3])
         for c2 in CATS:
             b.plot(p.index, p[c2], color=GRILLE, lw=1)
         b.plot(p.index, p[c], color=BLEU, lw=2)
-        b.set_title(c, loc="left", fontsize=9, color=ENCRE); b.set_xticks([]); b.set_ylim(0, p.values.max() * 1.05)
+        b.set_title(c, loc="left", fontsize=9, color=ENCRE); b.set_xticks([1, 7]); b.set_xticklabels(["janv.", "juil."] if k >= 3 else []); b.set_ylim(0, p.values.max() * 1.05); b.tick_params(labelsize=8)
         if k % 3: b.set_yticklabels([])
-    fig.suptitle("Petits multiples : la même échelle, une catégorie par case, les autres en gris", x=0.37, y=1.02, fontsize=10, fontweight="bold", color=ENCRE)
+    fig.suptitle("Le jardin culmine en été, les cinq autres catégories en décembre : les petits multiples le montrent, à la même échelle", x=0.125, ha="left", y=1.04, fontsize=10, fontweight="bold", color=ENCRE)
     save(fig, "ch01-petits-multiples.png")
 
 
@@ -388,7 +396,7 @@ def fig_projection():
     """le même graphique en petite et en grande police, vu en projection"""
     s = conversion_sources().sort_values()
     fig, axs = plt.subplots(1, 2, figsize=(12, 3.6))
-    for a, fs, t in ((axs[0], 6.5, "Polices de 6,5 points : illisible au fond d'une salle"), (axs[1], 12, "Polices de 12 points : lisible à trois mètres")):
+    for a, fs, t in ((axs[0], 6.5, "Polices de 6,5 points : illisible au fond d'une salle"), (axs[1], 12, "Polices de 12 points : presque deux fois plus grandes")):
         a.barh([{"reseaux": "réseaux", "referent": "référent"}.get(k, k) for k in s.index], s.values, color=BLEU); a.tick_params(labelsize=fs); a.set_title(t, loc="left", fontsize=fs + 1.5)
         a.set_xlabel("taux de conversion (%)", fontsize=fs)
         a.grid(False)
@@ -405,7 +413,7 @@ def fig_palettes():
     fig, axs = plt.subplots(1, 3, figsize=(13, 3.8), gridspec_kw={"width_ratios": [1, 1.35, 1.35]})
     s = ca_categories() / 1000
     axs[0].bar(range(6), s.values, color=[BLEU, ORANGE, AQUA, VIOLET, ROUGE, MUET]); axs[0].set_xticks(range(6)); axs[0].set_xticklabels(list(s.index), fontsize=7.5, rotation=30, ha="right")
-    axs[0].set_title("Qualitative : des catégories sans ordre", loc="left", fontsize=9.5); axs[0].grid(False)
+    axs[0].set_title("Qualitative : des catégories sans ordre\n(CA 2025, k$)", loc="left", fontsize=9.5); axs[0].grid(False)
     x = c["x"][c["x"]["annee"] == 2025]
     t = x.pivot_table(index="categorie", columns="mois", values="montant", aggfunc="sum").reindex(CATS)
     im = axs[1].imshow(t.values / 1000, cmap=SEQ, aspect="auto"); axs[1].set_yticks(range(6)); axs[1].set_yticklabels(CATS, fontsize=8); axs[1].set_xticks(range(12)); axs[1].set_xticklabels([m[:1].upper() for m in MOIS], fontsize=8); axs[1].grid(False)
@@ -414,7 +422,7 @@ def fig_palettes():
     e = ((b["ca_reel"] / b["ca_budget"] - 1) * 100).reindex(CATS)
     lim = 25
     im = axs[2].imshow(e.values, cmap=DIV.reversed(), vmin=-lim, vmax=lim, aspect="auto"); axs[2].set_yticks(range(6)); axs[2].set_yticklabels(CATS, fontsize=8); axs[2].set_xticks(range(12)); axs[2].set_xticklabels([m[:1].upper() for m in MOIS], fontsize=8); axs[2].grid(False)
-    axs[2].set_title("Divergente : écart au budget, centré sur 0 (%)\nbleu : au-dessus du budget, rouge : en dessous", loc="left", fontsize=9.5); plt.colorbar(im, ax=axs[2], fraction=0.04, pad=0.02)
+    axs[2].set_title("Divergente : écart au budget, centré sur 0 (%)\nbleu : au-dessus du budget, rouge : en dessous", loc="left", fontsize=9.5); plt.colorbar(im, ax=axs[2], fraction=0.04, pad=0.02, extend="max")
     fig.tight_layout()
     save(fig, "ch01-palettes.png")
 
@@ -458,7 +466,6 @@ def fig_daltonisme():
     mauvais = ["#d62728", "#2ca02c", "#bcbd22", "#8c564b", "#1f77b4"]
     vues = ["Vision typique", "Protanopie", "Deutéranopie", "Tritanopie", "Niveaux de gris"]
     fig, axs = plt.subplots(2, 5, figsize=(13, 4.6))
-    noms = ["Boutique", "Site", "Réseaux", "Marketplace", "Revendeurs"]
     val = [8, 6, 5, 4, 3]
     for r, (pal, tit) in enumerate(((mauvais, "Palette « rouge-vert » classique"), (PALETTE, "Palette du livre"))):
         for k, v in enumerate(vues):
@@ -484,7 +491,7 @@ def fig_contraste():
         ax.add_patch(Rectangle((0, y - 0.38), 4.6, 0.76, fc=bg, ec=AXE, lw=0.6)); ax.text(0.15, y, "Livraison en retard : 12 commandes", color=fg, fontsize=9, va="center")
         ax.text(4.8, y, n, fontsize=8.8, va="center", color=ENCRE)
         ax.text(8.0, y, f"{fr(r, 1)} : 1", fontsize=9, va="center", fontweight="bold", color=ENCRE)
-        ax.text(9.0, y, "AA" if r >= 4.5 else ("grand texte" if r >= 3 else "insuffisant"), fontsize=8.5, va="center", color=AQUA if r >= 4.5 else (ORANGE if r >= 3 else ROUGE))
+        ax.text(8.95, y, "tout texte" if r >= 4.5 else ("grand texte" if r >= 3 else "insuffisant"), fontsize=8.5, va="center", color=AQUA_F if r >= 4.5 else (ORANGE_F if r >= 3 else ROUGE_F))
     ax.set_title("Rapport de contraste (seuil de lisibilité usuel : 4,5 : 1 pour un texte courant, 3 : 1 pour un grand texte)", loc="left", fontsize=9.5, color=ENCRE2)
     save(fig, "ch01-contraste.png")
 
@@ -493,24 +500,24 @@ def fig_systeme_design():
     """une page de règles pour les tableaux de bord de la boutique (dessinée)"""
     fig = plt.figure(figsize=(11.5, 6.4)); ax = fig.add_axes([0, 0, 1, 1]); ax.axis("off"); ax.set_xlim(0, 11.5); ax.set_ylim(0, 6.4)
     ax.text(0.3, 6.05, "Système de design — tableaux de bord de la boutique", fontsize=13, fontweight="bold", color=ENCRE)
-    ax.text(0.3, 5.75, "Une page de règles, relue avant chaque nouveau tableau de bord", fontsize=9, color=MUET)
+    ax.text(0.3, 5.75, "Une page de règles, relue avant chaque nouveau tableau de bord", fontsize=9, color=ENCRE2)
     ax.text(0.3, 5.3, "1. Palette", fontsize=10, fontweight="bold", color=ENCRE)
     for i, (n, c) in enumerate([("Bleu : principal", BLEU), ("Orange : à regarder", ORANGE), ("Aqua : favorable", AQUA), ("Violet : secondaire", VIOLET), ("Rouge : défavorable", ROUGE), ("Gris : contexte", GRIS)]):
         ax.add_patch(Rectangle((0.3 + i * 1.85, 4.55), 1.75, 0.55, fc=c, ec="none")); ax.text(0.3 + i * 1.85, 4.4, n, fontsize=7.5, color=ENCRE2, va="top")
     ax.text(0.3, 3.85, "2. Typographie", fontsize=10, fontweight="bold", color=ENCRE)
     for i, (t, fs) in enumerate([("Titre de page : 20 pt gras", 14), ("Titre de graphique : 14 pt gras, énonce la conclusion", 11), ("Texte et étiquettes : 11 pt", 9), ("Source et notes : 9 pt, gris", 7.5)]):
-        ax.text(0.3, 3.55 - i * 0.3, t, fontsize=fs, color=ENCRE if i < 3 else MUET, va="center", fontweight="bold" if i < 2 else "normal")
+        ax.text(0.3, 3.55 - i * 0.3, t, fontsize=fs, color=ENCRE if i < 3 else ENCRE2, va="center", fontweight="bold" if i < 2 else "normal")
     ax.text(6.0, 3.85, "3. Grille et espacements", fontsize=10, fontweight="bold", color=ENCRE)
     for i in range(4):
         ax.add_patch(Rectangle((6.0 + i * 1.3, 2.75), 1.2, 0.85, fc="#e8f0fb", ec=BLEU, lw=0.8))
     ax.text(6.0, 2.55, "Marge de 16 px · gouttière de 12 px · quatre colonnes · jamais plus de six visuels par page", fontsize=7.5, color=ENCRE2, va="top")
     ax.text(0.3, 2.15, "4. Composants", fontsize=10, fontweight="bold", color=ENCRE)
-    ax.add_patch(FancyBboxPatch((0.3, 0.7), 2.4, 1.2, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec=AXE)); ax.text(0.45, 1.65, "Chiffre d'affaires, 2025", fontsize=8, color=MUET); ax.text(0.45, 1.2, "1 325 k$", fontsize=17, fontweight="bold", color=ENCRE); ax.text(0.45, 0.85, "+11,4 % sur 2024", fontsize=8.5, color=AQUA)
-    ax.add_patch(FancyBboxPatch((3.0, 0.7), 3.2, 1.2, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec=AXE)); ax.text(3.15, 1.65, "Carte de graphique", fontsize=8, color=MUET)
+    ax.add_patch(FancyBboxPatch((0.3, 0.7), 2.4, 1.2, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec=AXE)); ax.text(0.45, 1.65, "CA toutes taxes, 2025", fontsize=8, color=ENCRE2); ax.text(0.45, 1.2, "1 325 k$", fontsize=17, fontweight="bold", color=ENCRE); ax.text(0.45, 0.85, "▲ +11,4 % sur 2024", fontsize=8.5, color=AQUA_F)
+    ax.add_patch(FancyBboxPatch((3.0, 0.7), 3.2, 1.2, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec=AXE)); ax.text(3.15, 1.65, "Carte de graphique", fontsize=8, color=ENCRE2)
     xs = np.linspace(3.2, 6.0, 12); ys = 0.95 + 0.5 * np.array([0.2, 0.1, 0.3, 0.4, 0.5, 0.5, 0.55, 0.3, 0.6, 0.7, 0.9, 1.0]) * 0.8
     ax.plot(xs, ys, color=BLEU, lw=2)
     ax.text(6.5, 1.8, "5. Conventions", fontsize=10, fontweight="bold", color=ENCRE)
-    for i, t in enumerate(["Un titre = une conclusion", "Toujours : période, unité, source", "Écarts : vert = favorable, rouge = défavorable", "…et jamais la couleur seule : ajouter ▲ ▼ ou un mot", "Noms : « CA hors taxe », jamais « CA » seul", "Les chiffres : espace des milliers, virgule décimale"]):
+    for i, t in enumerate(["Un titre = une conclusion", "Toujours : période, unité, source", "Écarts : vert = favorable, rouge = défavorable", "…et jamais la couleur seule : ajouter ▲ ▼ ou un mot", "Noms : « CA hors taxe » ou « CA toutes taxes », jamais « CA » seul", "Les chiffres : espace des milliers, virgule décimale"]):
         ax.text(6.5, 1.5 - i * 0.24, "• " + t, fontsize=8, color=ENCRE2, va="center")
     save(fig, "ch01-design.png")
 
@@ -523,13 +530,13 @@ def fig_axe_tronque():
     for a, tronque in zip(axs, (True, False)):
         a.bar(t.index.astype(str), t.values, color=[GRIS, GRIS, BLEU]); a.grid(False)
         for i, v in enumerate(t.values):
-            a.text(i, v + (5 if tronque else 15), fr(v) + " k$", ha="center", fontsize=9, color=ENCRE)
+            a.text(i, v + (5 if tronque else 25), fr(v) + " k$", ha="center", fontsize=9, color=ENCRE)
         a.set_yticks([])
         for sp in ("left",):
             a.spines[sp].set_visible(False)
     rv = (t.iloc[-1] - 1100) / (t.iloc[0] - 1100)
-    axs[0].set_ylim(1100, 1350); axs[0].set_title(f"Axe tronqué à 1 100 k$ : 2025 paraît {fr(rv, 1)} fois plus haut que 2023", loc="left", fontsize=9.5, color=ROUGE)
-    axs[1].set_ylim(0, 1500); axs[1].set_title(f"Axe à zéro : {fr((t.iloc[-1] / t.iloc[0] - 1) * 100)} % en deux ans, pas {fr((rv - 1) * 100)} %", loc="left", fontsize=9.5, color=AQUA)
+    axs[0].set_ylim(1100, 1350); axs[0].set_title(f"Axe tronqué à 1 100 k$ : 2025 paraît {fr(rv, 1)} fois plus haut que 2023", loc="left", fontsize=9.5, color=ROUGE_F)
+    axs[1].set_ylim(0, 1500); axs[1].set_title(f"Axe à zéro : +{fr((t.iloc[-1] / t.iloc[0] - 1) * 100)} % en deux ans, pas +{fr((rv - 1) * 100)} %", loc="left", fontsize=9.5, color=AQUA_F)
     fig.tight_layout()
     save(fig, "ch01-axe-tronque.png")
     return t
@@ -556,11 +563,11 @@ def fig_double_axe():
     a = axs[0]; a2 = a.twinx()
     a.plot(range(12), m["pub"] / 1000, color=BLEU); a2.plot(range(12), m["cmd"], color=ORANGE); a2.grid(False)
     a.set_ylim(0, 14); a2.set_ylim(0, 2000); a.set_xticks(range(12)); a.set_xticklabels([k[:1].upper() for k in MOIS])
-    a.set_ylabel("publicité (k$)", color=BLEU); a2.set_ylabel("commandes", color=ORANGE); a.set_title("Double axe : deux échelles choisies pour que les courbes coïncident", loc="left", fontsize=9.5, color=ROUGE)
+    a.set_ylabel("publicité (k$)", color=BLEU_F); a2.set_ylabel("commandes", color=ORANGE_F); a.set_title("Double axe : deux échelles choisies pour que les courbes coïncident", loc="left", fontsize=9.5, color=ROUGE_F)
     b = axs[1]
     b.scatter(m["pub"] / 1000, m["cmd"], color=BLEU); b.set_xlabel("publicité du mois (k$)"); b.set_ylabel("commandes du mois")
     r = np.corrcoef(m["pub"], m["cmd"])[0, 1]
-    b.set_title("Un nuage : la relation se voit, et se calcule", loc="left", fontsize=9.5, color=AQUA)
+    b.set_title("Un nuage : la relation se voit, et se calcule", loc="left", fontsize=9.5, color=AQUA_F)
     fig.tight_layout()
     save(fig, "ch01-double-axe.png")
     return r
@@ -572,13 +579,13 @@ def fig_cerises():
     tot = x.groupby(["annee", "mois"])["montant"].sum() / 1000
     fig, axs = plt.subplots(1, 2, figsize=(11, 3.7))
     a = axs[0]; sel = m.loc[[10, 11, 12]]
-    a.plot(sel.index, sel.values, color=BLEU, marker="o"); a.set_xticks([10, 11, 12]); a.set_xticklabels(["oct.", "nov.", "déc."]); a.set_title(f"« Les ventes ont progressé de {fr((m.loc[12] / m.loc[10] - 1) * 100)} % en trois mois »", loc="left", fontsize=9.5, color=ROUGE)
+    a.plot(sel.index, sel.values, color=BLEU, marker="o"); a.set_xticks([10, 11, 12]); a.set_xticklabels(["oct.", "nov.", "déc."]); a.set_title(f"« Les ventes ont progressé de {fr((m.loc[12] / m.loc[10] - 1) * 100)} % en trois mois »", loc="left", fontsize=9.5, color=ROUGE_F)
     a.set_ylabel("k$")
     b = axs[1]
     for an, c in zip([2023, 2024, 2025], [GRIS, MUET, BLEU]):
         s = tot.loc[an]; b.plot(s.index, s.values, color=c, label=str(an), lw=2.2 if an == 2025 else 1.5)
     b.axvspan(9.5, 12.5, color=ORANGE, alpha=0.1); b.legend(fontsize=8, ncol=3, loc="upper left"); b.set_xticks(range(1, 13)); b.set_xticklabels([k[:1].upper() for k in MOIS])
-    b.set_title("Trois années entières : une saison, chaque fin d'année", loc="left", fontsize=9.5, color=AQUA)
+    b.set_title("Trois années entières : une saison, chaque fin d'année", loc="left", fontsize=9.5, color=AQUA_F)
     fig.tight_layout()
     save(fig, "ch01-cerises.png")
     return m
@@ -593,17 +600,17 @@ def fig_effectifs():
     g["taux"] = g["r"] / g["n"] * 100
     petit = g[g["n"] >= 5].sort_values("taux", ascending=False).head(6)
     fig, axs = plt.subplots(1, 2, figsize=(11, 3.8))
-    a = axs[0]; a.barh([f"produit {i}" for i in petit.index][::-1], petit["taux"].values[::-1], color=ROUGE); a.grid(False)
+    a = axs[0]; a.barh([f"produit {i}" for i in petit.index][::-1], petit["taux"].values[::-1], color=ROUGE); a.grid(False); a.set_xticks([])
     for i, v in enumerate(petit["taux"].values[::-1]):
         a.text(v + 0.3, i, fr(v, 0) + " %", va="center", fontsize=8.5)
-    a.set_title("« Les produits les plus retournés » : sans les effectifs", loc="left", fontsize=9.5, color=ROUGE); a.set_xlim(0, petit["taux"].max() * 1.2)
+    a.set_title("« Les produits les plus retournés » : sans les effectifs", loc="left", fontsize=9.5, color=ROUGE_F); a.set_xlim(0, petit["taux"].max() * 1.2)
     b = axs[1]
     b.scatter(g["n"], g["taux"], s=14, color=BLEU, alpha=0.7)
     moy = g["r"].sum() / g["n"].sum() * 100
     n = np.linspace(max(g["n"].min(), 3), g["n"].max(), 200)
     se = np.sqrt(moy / 100 * (1 - moy / 100) / n) * 100
     b.plot(n, moy + 1.96 * se, color=MUET, lw=1, ls="--"); b.plot(n, np.maximum(moy - 1.96 * se, 0), color=MUET, lw=1, ls="--"); b.axhline(moy, color=ENCRE2, lw=0.8)
-    b.set_xlabel("lignes vendues par les Réseaux"); b.set_ylabel("taux de retour (%)"); b.set_title("Avec les effectifs : les petits échantillons étalent les taux", loc="left", fontsize=9.5, color=AQUA)
+    b.set_xlabel("lignes vendues par les Réseaux"); b.set_ylabel("taux de retour (%)"); b.set_title("Avec les effectifs : les petits échantillons étalent les taux", loc="left", fontsize=9.5, color=AQUA_F)
     fig.tight_layout()
     save(fig, "ch01-effectifs.png")
     return petit, moy, g
@@ -617,12 +624,12 @@ def fig_simpson():
     fig, axs = plt.subplots(1, 2, figsize=(11, 3.8), gridspec_kw={"width_ratios": [1, 1.5]})
     a = axs[0]; a.bar(["Jours sans\npromotion", "Jours de\npromotion"], glob.values, color=[GRIS, BLEU]); a.grid(False); a.set_yticks([])
     for i, v in enumerate(glob.values):
-        a.text(i, v + 40, fr(v) + " $", ha="center", fontsize=9)
-    a.set_ylim(0, 4000); a.set_title("En moyenne : la promotion « rapporte moins »", loc="left", fontsize=9.5, color=ROUGE)
+        a.text(i, v + 60, fr(v) + " $", ha="center", fontsize=9)
+    a.set_ylim(0, 4000); a.set_title("En moyenne : la promotion « rapporte moins »", loc="left", fontsize=9.5, color=ROUGE_F)
     b = axs[1]; w = 0.35; ix = np.arange(len(mm))
     b.bar(ix - w / 2, mm[0], w, color=GRIS, label="sans promotion"); b.bar(ix + w / 2, mm[1], w, color=BLEU, label="promotion")
     b.set_xticks(ix); b.set_xticklabels([MOIS[m - 1] for m in mm.index]); b.legend(fontsize=8); b.set_ylabel("CA moyen par jour ($)")
-    b.set_title("Mois par mois : la promotion rapporte plus, chaque fois", loc="left", fontsize=9.5, color=AQUA)
+    b.set_title("Mois par mois : la promotion rapporte plus, chaque fois", loc="left", fontsize=9.5, color=AQUA_F)
     fig.tight_layout()
     save(fig, "ch01-simpson.png")
     return glob, mm
@@ -632,10 +639,10 @@ def fig_log():
     c = charger()
     p = c["x"][c["x"]["annee"] == 2025].groupby("id_produit")["montant"].sum().sort_values(ascending=False).values / 1000
     fig, axs = plt.subplots(1, 2, figsize=(11, 3.7))
-    a = axs[0]; a.bar(range(len(p)), p, color=BLEU, width=1.0); a.set_title("Échelle linéaire : quelques produits dominent", loc="left", fontsize=9.5)
+    a = axs[0]; a.bar(range(len(p)), p, color=BLEU, width=1.0); a.set_title("Échelle linéaire : quelques produits dominent", loc="left", fontsize=9.5, color=AQUA_F)
     a.set_ylabel("CA 2025 du produit (k$)"); a.set_xlabel("produits, du plus au moins vendu")
-    b = axs[1]; b.bar(range(len(p)), p, color=BLEU, width=1.0); b.set_yscale("log"); b.set_title("Échelle logarithmique, non signalée : tout semble proche", loc="left", fontsize=9.5, color=ROUGE)
-    b.set_ylabel("CA 2025 du produit (k$, échelle log)"); b.set_xlabel("produits, du plus au moins vendu")
+    b = axs[1]; b.bar(range(len(p)), p, color=BLEU, width=1.0); b.set_yscale("log"); b.set_title("Échelle logarithmique, non signalée : tout semble proche", loc="left", fontsize=9.5, color=ROUGE_F)
+    b.set_ylabel("CA 2025 du produit (k$)"); b.set_xlabel("produits, du plus au moins vendu")
     fig.tight_layout()
     save(fig, "ch01-log.png")
     return p
@@ -649,7 +656,7 @@ def fig_aire_rayon():
         for i, val in enumerate(v):
             r = val * 0.42 if mode == "rayon" else 0.42 * np.sqrt(val) * 1.45
             a.add_patch(Circle((1.4 + i * 3.1, 1.6), r, fc=BLEU if mode == "aire" else ROUGE, ec="white")); a.text(1.4 + i * 3.1, -0.2, f"valeur {val}", ha="center", fontsize=9, color=ENCRE2)
-        a.set_title("Rayon proportionnel à la valeur : 3 paraît 9 fois plus grand que 1" if mode == "rayon" else "Aire proportionnelle à la valeur : 3 paraît 3 fois plus grand", loc="left", fontsize=9.5, color=ROUGE if mode == "rayon" else AQUA)
+        a.set_title("Rayon proportionnel à la valeur : 3 paraît 9 fois plus grand que 1" if mode == "rayon" else "Aire proportionnelle à la valeur : 3 paraît 3 fois plus grand", loc="left", fontsize=9.5, color=ROUGE_F if mode == "rayon" else AQUA_F)
     fig.tight_layout()
     save(fig, "ch01-aire-rayon.png")
 
@@ -662,13 +669,13 @@ def fig_corr_suggeree():
     fig, axs = plt.subplots(1, 2, figsize=(11, 3.8))
     a = axs[0]; a.scatter(m["pub"] / 1000, m["cmd"], color=BLEU, s=26)
     r = np.corrcoef(m["pub"], m["cmd"])[0, 1]
-    a.set_title(f"Publicité et commandes (36 mois) : corrélation {fr(r, 2)}", loc="left", fontsize=9.5, color=ROUGE); a.set_xlabel("publicité du mois (k$)"); a.set_ylabel("commandes du mois")
+    a.set_title(f"Publicité et commandes (36 mois) : corrélation {fr(r, 2)}", loc="left", fontsize=9.5, color=ROUGE_F); a.set_xlabel("publicité du mois (k$)"); a.set_ylabel("commandes du mois")
     b = axs[1]
     for k in range(1, 13):
         s = m[m["mois_n"] == k]
         b.scatter(s["pub"] / 1000, s["cmd"], s=20, color=ORANGE if k in (11, 12) else (BLEU if k in (3, 4, 5) else GRIS))
-    b.set_title("Même nuage, coloré par saison : la saison pilote les deux", loc="left", fontsize=9.5, color=AQUA); b.set_xlabel("publicité du mois (k$)")
-    b.text(0.05, 0.93, "orange : nov.-déc.   bleu : mars-mai   gris : autres mois", transform=b.transAxes, fontsize=8, color=MUET)
+    b.set_title("Même nuage, coloré par saison : la saison pilote les deux", loc="left", fontsize=9.5, color=AQUA_F); b.set_xlabel("publicité du mois (k$)")
+    b.text(11.3, 1500, "nov.-déc.", fontsize=8.5, color=ORANGE_F, ha="right"); b.text(8.1, 930, "mars-mai", fontsize=8.5, color=BLEU_F); b.text(4.4, 1130, "autres mois", fontsize=8.5, color=ENCRE2)
     fig.tight_layout()
     save(fig, "ch01-correlation.png")
     return r
@@ -681,13 +688,13 @@ def fig_annotation():
     fig, axs = plt.subplots(1, 2, figsize=(11, 3.7), sharey=True)
     for a in axs:
         a.plot(w.index, w.values, color=BLEU, lw=1.6)
-        a.set_ylim(0, w.max() * 1.15); a.set_xticks(pd.to_datetime(["2025-03-01", "2025-04-01", "2025-05-01"])); a.set_xticklabels(["1er mars", "1er avril", "1er mai"])
-    axs[0].set_ylabel("CA quotidien (k$)"); axs[0].set_title("Sans annotation : des creux inexpliqués", loc="left", fontsize=9.5, color=ROUGE)
+        a.set_ylim(0, w.max() * 1.3); a.set_xticks(pd.to_datetime(["2025-03-01", "2025-04-01", "2025-05-01"])); a.set_xticklabels(["1er mars", "1er avril", "1er mai"])
+    axs[0].set_ylabel("CA quotidien (k$)"); axs[0].set_title("Sans annotation : des creux inexpliqués", loc="left", fontsize=9.5, color=ROUGE_F)
     a = axs[1]
-    a.set_title("Avec annotation : chaque creux a son explication", loc="left", fontsize=9.5, color=AQUA)
-    for d0, d1, txt, dy in (("2025-03-12", "2025-03-14", "Panne du site\n(3 jours)", 0.85), ("2025-04-28", "2025-04-29", "Fermeture\nexceptionnelle", 0.85)):
+    a.set_title("Avec annotation : les deux incidents connus sont expliqués", loc="left", fontsize=9.5, color=AQUA_F)
+    for d0, d1, txt in (("2025-03-12", "2025-03-14", "Panne du site\n(3 jours)"), ("2025-04-28", "2025-04-29", "Fermeture exceptionnelle\n(2 jours)")):
         a.axvspan(pd.Timestamp(d0) - pd.Timedelta(hours=12), pd.Timestamp(d1) + pd.Timedelta(hours=12), color=ORANGE, alpha=0.18)
-        a.text(pd.Timestamp(d0) + (pd.Timestamp(d1) - pd.Timestamp(d0)) / 2, w.max() * 1.12 * dy + 0.05, txt, ha="center", va="top", fontsize=8.5, color=ENCRE2)
+        a.text(pd.Timestamp(d0) + (pd.Timestamp(d1) - pd.Timestamp(d0)) / 2, w.max() * 1.27, txt, ha="center", va="top", fontsize=8.5, color=ENCRE2)
     fig.tight_layout()
     save(fig, "ch01-annotation.png")
     sel = w.loc["2025-03-12":"2025-03-14"].mean(), w.loc["2025-04-28":"2025-04-29"].mean(), w.drop(pd.to_datetime(["2025-03-12", "2025-03-13", "2025-03-14", "2025-04-28", "2025-04-29"])).median()
@@ -742,4 +749,5 @@ def faits():
     F["panne"] = w.loc["2025-03-12":"2025-03-14"].mean()
     F["fermeture"] = w.loc["2025-04-28":"2025-04-29"].mean()
     F["normal"] = w.drop(pd.to_datetime(["2025-03-12", "2025-03-13", "2025-03-14", "2025-04-28", "2025-04-29"])).median()
+    F["avril_22"] = w.loc["2025-04-22"]
     return F

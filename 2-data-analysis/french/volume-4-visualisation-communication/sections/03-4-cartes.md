@@ -22,7 +22,6 @@ Ville D  Région 3      17000  116870.0           6.9
 Ville E  Région 3      47800  102757.0           2.1
 chiffre d'affaires total des 20 villes : 1 324 764 $ | habitants : 1 307 700
 ```
-<!--sortie-->
 
 Le **chiffre d'affaires** et le **chiffre d'affaires par habitant** ne racontent pas la même histoire : une grande ville peut vendre beaucoup sans que sa population achète beaucoup. On va le voir de deux façons.
 
@@ -35,21 +34,21 @@ fig, ax = plt.subplots(figsize=(6.4, 4.6))
 ax.scatter(v["x_km"], v["y_km"], s=v["ca"] / v["ca"].max() * 1500, color=style.BLEU, alpha=0.55, edgecolor="white")
 for ville, r in v.nlargest(5, "ca").iterrows():
     ax.annotate(f"{ville}\n{r['ca'] / 1000:.0f} k$", (r["x_km"], r["y_km"]), ha="center", va="center", fontsize=8, color=style.ENCRE)
-ax.set(xlabel="km (plan fictif)", ylabel="km", aspect="equal", xlim=(-5, 125), ylim=(-5, 95)); ax.grid(False)
-ax.set_title("Chiffre d'affaires 2025 par ville (surface du cercle proportionnelle)", loc="left", fontweight="bold", fontsize=10)
+ax.set(xlabel="km (plan fictif ; surface du cercle = chiffre d'affaires 2025)", ylabel="km", aspect="equal", xlim=(-5, 125), ylim=(-5, 95)); ax.grid(False)
+part5 = v.nlargest(5, "ca")["ca"].sum() / v["ca"].sum() * 100
+ax.set_title(f"Cinq villes sur 20 font {part5:.0f} % du chiffre d'affaires 2025", loc="left", fontweight="bold", fontsize=10)
 O.sauver(fig, "ch03-carte-cercles.png")
-print("les 5 premières villes pèsent", round(v.nlargest(5, "ca")["ca"].sum() / v["ca"].sum() * 100), "% du chiffre d'affaires")
+print("les 5 premières villes pèsent", round(part5), "% du chiffre d'affaires")
 ```
 <!--sortie-->
 ```text
 figure : ch03-carte-cercles.png
 les 5 premières villes pèsent 52 % du chiffre d'affaires
 ```
-<!--sortie-->
 
 ![Carte en cercles proportionnels dans un plan fictif : les 5 premières villes sont annotées.](figures/ch03-carte-cercles.png)
 
-La carte montre **où** se concentre l'activité, et qu'elle n'est pas répartie comme le territoire. On a laissé une échelle en kilomètres et un repère orthonormé (`aspect="equal"`) : sans cela, les distances seraient déformées. Elle ne permet toutefois pas de **lire** les valeurs : pour cela, il faut un tableau ou des barres.
+La carte montre **où** se concentre l'activité : au sud du plan, et non uniformément sur le territoire. On a laissé une échelle en kilomètres et la même échelle sur les deux axes (`aspect="equal"`) : sans cela, les distances seraient déformées. Elle ne permet toutefois pas de **lire** les valeurs des villes sans étiquette : pour cela, il faut un tableau ou des barres.
 
 ### 3.4.3 Une carte colorée (choroplèthe) sur des territoires fictifs
 
@@ -63,27 +62,31 @@ fig, axes = plt.subplots(1, 2, figsize=(9, 3.8))
 for ax, col, titre in zip(axes, ("ca", "par_habitant"), ("chiffre d'affaires (k$)", "chiffre d'affaires par habitant ($)")):
     val = v[col] / (1000 if col == "ca" else 1)
     norm = plt.Normalize(val.min(), val.max())
-    for poly, valeur in zip(zones, val):
+    for ville, poly, valeur in zip(v.index, zones, val):
         ax.add_patch(Polygon(poly, facecolor=style.SEQ(norm(valeur)), edgecolor="white", linewidth=1))
+        if ville in ("Ville A", "Ville B", "Ville C", "Ville D"):
+            px_, py_ = v.loc[ville, ["x_km", "y_km"]]
+            ax.text(px_, py_ + 3, ville[-1], ha="center", fontweight="bold", color="white" if norm(valeur) > 0.3 else style.ENCRE)
     ax.scatter(pts[:, 0], pts[:, 1], s=6, color=style.ENCRE); ax.set(xlim=(0, 120), ylim=(0, 90), aspect="equal", xticks=[], yticks=[]); ax.grid(False)
     ax.set_title(titre, loc="left", fontsize=10); fig.colorbar(plt.cm.ScalarMappable(norm, style.SEQ), ax=ax, shrink=0.7)
 O.sauver(fig, "ch03-carte-choroplethe.png")
 print("zones :", len(zones), "| ville la plus foncée, par habitant :", v["par_habitant"].idxmax(), "| en chiffre d'affaires :", v["ca"].idxmax())
+print("corrélation entre chiffre d'affaires et population :", round(v["ca"].corr(v["habitants"]), 2))
 ```
 <!--sortie-->
 ```text
 figure : ch03-carte-choroplethe.png
 zones : 20 | ville la plus foncée, par habitant : Ville C | en chiffre d'affaires : Ville A
+corrélation entre chiffre d'affaires et population : 0.06
 ```
-<!--sortie-->
 
-![Deux cartes colorées du même plan fictif : à gauche le chiffre d'affaires, à droite le chiffre d'affaires par habitant.](figures/ch03-carte-choroplethe.png)
+![Deux cartes colorées du même plan fictif, villes A à D repérées : à gauche le chiffre d'affaires, à droite le chiffre d'affaires par habitant.](figures/ch03-carte-choroplethe.png)
 
-Les deux cartes se ressemblent par endroits (les villes A, C, D et E sont foncées des deux côtés) et divergent pour les **grandes villes**. **Ville B**, deuxième en chiffre d'affaires, est pâle sur la carte de droite : 170 000 habitants qui rapportent environ 1 \$ chacun. À l'inverse, **Ville C**, avec 11 300 habitants, rapporte près de 11 \$ par habitant. Le lecteur de la carte de gauche voit en Ville B un marché majeur ; celui de la carte de droite, un marché à peine exploité. **Aucun n'a tort** : ils répondent à deux questions différentes (« où est le chiffre d'affaires ? » et « où la clientèle est-elle la plus dense ? »). La règle d'or : **une valeur absolue sur une carte reflète d'abord la population** ; pour mesurer une intensité, on **normalise** (par habitant, par client, par magasin).
+Les deux cartes se ressemblent par endroits (les villes C et D sont foncées des deux côtés) et divergent ailleurs. **Ville B**, deuxième en chiffre d'affaires, est pâle sur la carte de droite : 170 000 habitants qui rapportent environ 1 \$ chacun. À l'inverse, **Ville C**, avec 11 300 habitants, rapporte près de 11 \$ par habitant. Le lecteur de la carte de gauche voit en Ville B un marché majeur ; celui de la carte de droite, un marché à peine exploité. **Aucun n'a tort** : ils répondent à deux questions différentes (« où est le chiffre d'affaires ? » et « où vend-on le plus à population égale ? »). La règle d'or : **sur une vraie carte, une valeur absolue reflète surtout la population** (plus d'habitants, plus de clients) ; pour mesurer une intensité, on **normalise** (par habitant, par client, par magasin). Nos villes simulées font exception : chiffre d'affaires et population y sont presque sans lien (corrélation 0,06), ne vous y attendez pas sur vos données. Les cartographes résument la règle ainsi : des cercles pour les totaux, des zones colorées pour les taux.
 
 ### 3.4.4 Le biais des grandes zones
 
-Il existe un second piège, **visuel** celui-là : l'œil juge l'importance d'une zone à sa **surface**, pas à sa valeur. Or la surface d'un territoire n'a presque aucun lien avec le nombre de personnes qui y vivent : sur notre plan, les villes les plus peuplées sont serrées, les moins peuplées ont de la place.
+Il existe un second piège, **visuel** celui-là : l'œil juge l'importance d'une zone à sa **surface**, pas à sa valeur. Or la surface d'un territoire ne dit presque rien du nombre de personnes qui y vivent : dans beaucoup de pays, les grandes villes sont des points sur la carte et des régions peu peuplées en couvrent l'essentiel. Mesurons-le sur notre plan.
 
 ```python
 def aire(p):
@@ -98,21 +101,20 @@ print("les 5 villes les plus peuplées :", round(gros["habitants"].sum() / v["ha
 corrélation surface de la zone / habitants : 0.17
 les 5 villes les plus peuplées : 54 % des habitants, 24 % de la carte
 ```
-<!--sortie-->
 
-La corrélation est faible : la taille des zones ne suit pas la population. Les cinq villes les plus peuplées regroupent plus de la moitié des habitants, mais n'occupent qu'un quart de la carte : une carte colorée **sous-représente visuellement** les endroits où vit le plus de monde, et donne de l'importance à des territoires peu peuplés. Les remèdes sont connus : des **cercles proportionnels** (3.4.2), qui donnent à chaque lieu une taille liée à sa valeur ; des **cartes en carreaux** (une case de même taille par entité) ; et surtout **joindre un tableau ou des barres** à toute carte qui sert à comparer.
+La corrélation est faible : la taille des zones ne suit pas la population. Les cinq villes les plus peuplées regroupent plus de la moitié des habitants, mais n'occupent qu'un quart de la carte, pas plus que cinq zones quelconques sur vingt : une carte colorée **sous-représente visuellement** les endroits où vit le plus de monde, et donne de l'importance à des territoires peu peuplés. Les remèdes sont connus : des **cercles proportionnels** (3.4.2), qui donnent à chaque lieu une taille liée à sa valeur ; des **cartes en carreaux** (une case de même taille par entité) ; et surtout **joindre un tableau ou des barres** à toute carte qui sert à comparer.
 
 ### 3.4.5 Une carte, ou un tableau ?
 
-Si la question est « quelles sont les cinq premières villes ? », une carte est le **mauvais** outil : on ne classe pas des surfaces à l'œil. Un diagramme en barres horizontales, trié, répond mieux, en montrant en plus les valeurs.
+Si la question est « quelles sont les cinq premières villes ? », une carte est le **mauvais** outil : on ne classe pas des surfaces à l'œil. Un diagramme en barres horizontales, trié, répond mieux, et son axe donne aussi les valeurs.
 
 ```python
 tri = v.sort_values("ca")
 top5 = list(tri.index[-5:])
 fig, ax = plt.subplots(figsize=(6.2, 4.6))
 ax.barh(tri.index, tri["ca"] / 1000, color=[style.BLEU if ville in top5 else style.MUET for ville in tri.index])
-ax.set(xlabel="k$, 2025"); ax.grid(axis="y", visible=False); ax.set_axisbelow(True)
-ax.set_title("Le classement est plus lisible en barres qu'en carte", loc="left", fontweight="bold", fontsize=10)
+ax.set(xlabel="chiffre d'affaires 2025 (k$)"); ax.grid(axis="y", visible=False); ax.set_axisbelow(True)
+ax.set_title(f"Les cinq premières villes (en bleu) font {part5:.0f} % du chiffre d'affaires 2025", loc="left", fontweight="bold", fontsize=10)
 O.sauver(fig, "ch03-carte-ou-barres.png")
 rang = v["ca"].rank(ascending=False); rang_h = v["par_habitant"].rank(ascending=False)
 print("corrélation de rang (chiffre d'affaires, par habitant) :", round(rang.corr(rang_h), 2), "| villes dans les cinq premières des deux classements :", sorted(set(rang[rang <= 5].index) & set(rang_h[rang_h <= 5].index)))
@@ -122,7 +124,6 @@ print("corrélation de rang (chiffre d'affaires, par habitant) :", round(rang.co
 figure : ch03-carte-ou-barres.png
 corrélation de rang (chiffre d'affaires, par habitant) : 0.62 | villes dans les cinq premières des deux classements : ['Ville A', 'Ville C', 'Ville D', 'Ville E']
 ```
-<!--sortie-->
 
 ![Le classement des villes en barres horizontales triées.](figures/ch03-carte-ou-barres.png)
 
@@ -143,9 +144,8 @@ latitude 45° : 1° de longitude vaut   78.7 km | 1° de latitude vaut environ 1
 latitude 60° : 1° de longitude vaut   55.7 km | 1° de latitude vaut environ 111 km
 latitude 75° : 1° de longitude vaut   28.8 km | 1° de latitude vaut environ 111 km
 ```
-<!--sortie-->
 
-Un graphique tracé directement en degrés (longitude en abscisse, latitude en ordonnée) étire donc les régions éloignées de l'équateur. Les outils de cartographie gèrent les projections pour vous, mais il faut savoir qu'elles existent et **choisir** celle qui convient à la question (surfaces, distances ou angles).
+Un graphique tracé directement en degrés (longitude en abscisse, latitude en ordonnée) étire donc d'est en ouest les régions éloignées de l'équateur. Les outils de cartographie gèrent les projections pour vous, mais il faut savoir qu'elles existent et **choisir** celle qui convient à la question (surfaces, distances ou angles).
 
 ### 3.4.7 Les outils réels : à décrire, non exécutés ici
 
@@ -159,7 +159,7 @@ carte = zones.merge(ventes_par_region, on="region")              # jointure attr
 carte.plot(column="ca_par_habitant", cmap="Blues", legend=True, edgecolor="white")
 ```
 
-Deux questions de **droits** se posent dès que l'on sort du plan fictif. Les **tuiles** (les images du fond de carte que les cartes interactives téléchargent) viennent de services tiers, avec des **conditions d'utilisation** et des mentions d'**attribution** obligatoires, et parfois des limites d'usage ou un coût ; il faut les lire. Les **contours administratifs** et les **bases d'adresses** ont aussi une licence, qui peut interdire la redistribution : on la vérifie avant de publier une carte. Enfin, une carte de **personnes** (clients, patients) peut révéler des informations personnelles : des points précis sur une carte sont des **adresses** ; on les **agrège** (par zone, avec des seuils de petits effectifs) avant de les montrer (volume II, chapitre 5).
+Des questions de **droits** se posent dès que l'on sort du plan fictif. Les **tuiles** (les images du fond de carte que les cartes interactives téléchargent) viennent de services tiers, avec des **conditions d'utilisation** et des mentions d'**attribution** obligatoires, et parfois des limites d'usage ou un coût ; il faut les lire. Les **contours administratifs** et les **bases d'adresses** ont aussi une licence, qui peut interdire la redistribution : on la vérifie avant de publier une carte. Enfin, une carte de **personnes** (clients, patients) peut révéler des informations personnelles : des points précis sur une carte sont des **adresses** ; on les **agrège** (par zone, avec des seuils de petits effectifs) avant de les montrer (volume II, chapitre 5).
 
 > ✅ **À retenir.** Une carte est utile quand la **position** compte ; on proportionne la **surface** (cercles), on **normalise** les valeurs absolues (par habitant), on se méfie du **biais des grandes zones**, et l'on joint des **barres** à toute carte qui doit servir à comparer. Les projections déforment, les fonds de carte ont des licences, et des points précis sur des personnes sont des données personnelles.
 
@@ -170,5 +170,5 @@ assert [round(v.loc["Ville B", c], 1) for c in ("par_habitant",)] == [1.0] and r
 assert v.loc["Ville B", "ca"] == v["ca"].nlargest(2).iloc[-1] and v.loc["Ville B", "habitants"] == 170000 and v.loc["Ville C", "habitants"] == 11300
 assert set(v["ca"].nlargest(5).index) & set(v["par_habitant"].nlargest(5).index) == {"Ville A", "Ville C", "Ville D", "Ville E"}
 assert gros["habitants"].sum() / v["habitants"].sum() > 0.5 and gros["surface_zone"].sum() / v["surface_zone"].sum() < 0.26 and v["surface_zone"].corr(v["habitants"]) < 0.3
+assert round(v["ca"].corr(v["habitants"]), 2) == 0.06
 ```
-<!--sortie-->

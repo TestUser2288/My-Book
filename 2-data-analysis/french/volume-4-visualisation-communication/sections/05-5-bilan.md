@@ -17,11 +17,11 @@ Le tableau suivant résume la **préparation d'une réunion** en cinq questions,
 | Question | Votre réponse pour la réunion de jeudi |
 |---|---|
 | **Qui décide, de quoi ?** | La gérante : reconduire ou non les soldes, et à quelle profondeur. |
-| **Quelle phrase pour chacun ?** | Gérante : 18 000 \$ de marge perdus ; logistique : 19 % de commandes en plus ; financeur : 99 % de simulations négatives, 36 % nécessaires. |
-| **Quelle est ma réponse en une phrase ?** | « Reconduire les soldes tels quels ferait perdre environ 18 000 \$ de marge. » |
+| **Quelle phrase pour chacun ?** | Gérante : 18 000 \$ de marge perdus en trois ans ; logistique : 19 % de commandes en plus ; financeur : 99 % de simulations négatives, 36 % nécessaires. |
+| **Quelle est ma réponse en une phrase ?** | « Tels quels, nos soldes nous ont coûté environ 18 000 \$ de marge en trois ans. » |
 | **Quelles trois preuves ?** | +19 % de commandes ; marge par commande en baisse de plus d'un quart ; seuil de 36 %. |
-| **Quelle décision demande-je, et comment la mesurer ?** | Approuver un test de remise à 10 % sur la moitié des produits avant le 15 novembre. |
+| **Quelle décision est-ce que je demande, et comment la mesurer ?** | Approuver, avant le 15 novembre, un test de remise à 10 % sur la moitié des produits ; comparer la marge totale des deux groupes. |
 
-Le fil conducteur du chapitre tient en une phrase : **ce qui compte n'est pas ce que vous avez trouvé, mais ce que l'autre a compris et décidé**. Il vous reste, dans le volume, à voir **comment fabriquer** les supports : le projet du volume (cahier) réunit un tableau de bord et une présentation pour un décideur.
+Le fil conducteur du chapitre tient en une phrase : **ce qui compte n'est pas ce que vous avez trouvé, mais ce que l'autre a compris et décidé**. Il vous reste, dans le volume, une étape : tout réunir. Le projet du volume (cahier) réunit un tableau de bord et une présentation pour un décideur.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 5 : applications 5.1 à 5.7 (trois lectures d'un résultat, traduction du jargon, contraste et daltonisme, recommandation exécutable, plan minuté, fiche de cadrage, compte rendu et désaccord de chiffres) et exercices 5.1 à 5.13.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 5 : applications 5.1 à 5.7 (trois lectures d'un résultat, points et pour cent, contraste et daltonisme, recommandation honnête, plan minuté, fiche de cadrage, compte rendu et désaccord de chiffres) et exercices 5.1 à 5.13.
