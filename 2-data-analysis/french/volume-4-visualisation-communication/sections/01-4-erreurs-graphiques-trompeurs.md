@@ -8,9 +8,9 @@ Une précision avant de commencer : la plupart de ces pièges sont **involontair
 
 ### 1.4.1 L'axe tronqué
 
-**Le piège.** Une barre représente une valeur par sa **longueur**. Si l'axe ne part pas de zéro, la longueur ne représente plus la valeur : elle représente l'**écart** à la valeur où l'on a coupé. Les chiffres d'affaires de 2023, 2024 et 2025 (1 139, 1 189 et 1 325 k€) en donnent un exemple.
+**Le piège.** Une barre représente une valeur par sa **longueur**. Si l'axe ne part pas de zéro, la longueur ne représente plus la valeur : elle représente l'**écart** à la valeur où l'on a coupé. Les chiffres d'affaires de 2023, 2024 et 2025 (1 139, 1 189 et 1 325 k\$) en donnent un exemple.
 
-![À gauche, les trois chiffres d'affaires annuels sur des barres dont l'axe est coupé à 1 100 k€ : 2025 paraît presque six fois plus haut que 2023. À droite, les mêmes barres avec un axe à zéro : +16 % en deux ans. Figure construite avec matplotlib (données simulées).](figures/ch01-axe-tronque.png)
+![À gauche, les trois chiffres d'affaires annuels sur des barres dont l'axe est coupé à 1 100 k\$ : 2025 paraît presque six fois plus haut que 2023. À droite, les mêmes barres avec un axe à zéro : +16 % en deux ans. Figure construite avec matplotlib (données simulées).](figures/ch01-axe-tronque.png)
 
 ```python hide
 O.fig_axe_tronque()
@@ -22,7 +22,7 @@ figure : ch01-axe-tronque.png
 
 ```python
 t = F["t"]
-visuel = (t[2025] - 1100) / (t[2023] - 1100)        # hauteurs des barres si l'axe part de 1 100 k€
+visuel = (t[2025] - 1100) / (t[2023] - 1100)        # hauteurs des barres si l'axe part de 1 100 k$
 reel = t[2025] / t[2023]
 print(f"hauteur apparente : x{visuel:.1f} ; rapport réel : x{reel:.2f} (+{(reel - 1) * 100:.0f} %)")
 ```
@@ -31,7 +31,7 @@ print(f"hauteur apparente : x{visuel:.1f} ; rapport réel : x{reel:.2f} (+{(reel
 hauteur apparente : x5.8 ; rapport réel : x1.16 (+16 %)
 ```
 
-Avec un axe coupé à 1 100 k€, la barre de 2025 paraît **5,8 fois** plus haute que celle de 2023 ; en réalité, elle ne l'est que de 16 %. Le graphique de droite, à zéro, dit la vérité.
+Avec un axe coupé à 1 100 k\$, la barre de 2025 paraît **5,8 fois** plus haute que celle de 2023 ; en réalité, elle ne l'est que de 16 %. Le graphique de droite, à zéro, dit la vérité.
 
 **Qui est trompé, par quoi, avec quelle conséquence ?** *La gérante, ou le financeur*, par la **longueur des barres**, qui laisse croire à un quasi-sextuplement de l'activité. *Conséquence :* un investissement ou un recrutement décidé sur une croissance imaginaire ; et, quand la réalité rattrape l'enthousiasme, une confiance durablement entamée dans tous les graphiques de l'analyste.
 
@@ -62,7 +62,7 @@ Le même effet vaut pour les **graphiques en 3D** : une barre en perspective ne 
 
 **Le piège.** Quand on place deux graphiques côte à côte avec des **axes propres** à chacun, ils ont l'air aussi grands l'un que l'autre, même si l'un représente sept fois plus que l'autre. Les chiffres d'affaires mensuels de la boutique et des réseaux sociaux en 2025 le montrent.
 
-![En haut, deux courbes (boutique, réseaux sociaux) avec chacune son propre axe : les deux variations semblent de même ampleur. En bas, les mêmes courbes sur le même axe de 0 à 85 k€ : l'échelle réelle apparaît. Figure construite avec matplotlib (données simulées).](figures/ch01-echelles.png)
+![En haut, deux courbes (boutique, réseaux sociaux) avec chacune son propre axe : les deux variations semblent de même ampleur. En bas, les mêmes courbes sur le même axe de 0 à 85 k\$ : l'échelle réelle apparaît. Figure construite avec matplotlib (données simulées).](figures/ch01-echelles.png)
 
 ```python hide
 O.fig_echelles()
@@ -76,7 +76,7 @@ assert round(F["canal_an"]["Réseaux"] / F["canal_an"].sum() * 100, 1) == 11.0
 figure : ch01-echelles.png
 ```
 
-En haut, la courbe de la boutique et celle des réseaux ont toutes les deux une allure ascendante spectaculaire, et on peut les croire de poids comparable. En bas, avec un axe commun, la boutique atteint 73,4 k€ en décembre et les réseaux 20,4 k€ : les réseaux ne représentent que **11,0 %** du chiffre d'affaires de l'année. On voit aussi que, relativement, les réseaux progressent **plus** de février à décembre (×3,7) que la boutique (×2,2), mais à partir d'un niveau bien plus bas : les deux lectures sont vraies, et c'est l'axe commun qui permet de les tenir ensemble.
+En haut, la courbe de la boutique et celle des réseaux ont toutes les deux une allure ascendante spectaculaire, et on peut les croire de poids comparable. En bas, avec un axe commun, la boutique atteint 73,4 k\$ en décembre et les réseaux 20,4 k\$ : les réseaux ne représentent que **11,0 %** du chiffre d'affaires de l'année. On voit aussi que, relativement, les réseaux progressent **plus** de février à décembre (×3,7) que la boutique (×2,2), mais à partir d'un niveau bien plus bas : les deux lectures sont vraies, et c'est l'axe commun qui permet de les tenir ensemble.
 
 **Qui est trompé, par quoi, avec quelle conséquence ?** *Un responsable qui compare des canaux*, par l'**apparente égalité** de graphiques à axes libres. *Conséquence :* un budget publicitaire réparti comme si les deux canaux avaient le même poids.
 
@@ -84,9 +84,9 @@ En haut, la courbe de la boutique et celle des réseaux ont toutes les deux une 
 
 ### 1.4.4 Le double axe
 
-**Le piège.** Deux courbes sur un seul graphique, l'une lue à gauche (en k€), l'autre à droite (en nombre de commandes) : on peut choisir les deux échelles pour que les courbes **coïncident**, ou au contraire qu'elles divergent. Avec la publicité et les commandes mensuelles de 2025, voici ce que donne un bon choix d'échelles.
+**Le piège.** Deux courbes sur un seul graphique, l'une lue à gauche (en k\$), l'autre à droite (en nombre de commandes) : on peut choisir les deux échelles pour que les courbes **coïncident**, ou au contraire qu'elles divergent. Avec la publicité et les commandes mensuelles de 2025, voici ce que donne un bon choix d'échelles.
 
-![À gauche, la publicité mensuelle (axe de gauche, de 0 à 14 k€) et le nombre de commandes (axe de droite, de 0 à 2 000) en 2025 : les deux courbes semblent se suivre, parce que les deux échelles ont été choisies pour cela. À droite, le nuage de points des mêmes douze mois : la relation se voit sans choix d'échelle. Figure construite avec matplotlib (données simulées).](figures/ch01-double-axe.png)
+![À gauche, la publicité mensuelle (axe de gauche, de 0 à 14 k\$) et le nombre de commandes (axe de droite, de 0 à 2 000) en 2025 : les deux courbes semblent se suivre, parce que les deux échelles ont été choisies pour cela. À droite, le nuage de points des mêmes douze mois : la relation se voit sans choix d'échelle. Figure construite avec matplotlib (données simulées).](figures/ch01-double-axe.png)
 
 ```python hide
 r_double = O.fig_double_axe()
@@ -105,7 +105,7 @@ La corrélation entre les deux séries, sur ces douze mois, vaut 0,80 : elle exi
 
 ### 1.4.5 La période choisie
 
-**Le piège.** « Les ventes ont progressé de 53 % en trois mois. » La phrase est **vraie** : le chiffre d'affaires mensuel passe de 120 k€ en octobre à 184 k€ en décembre 2025. Mais présentée seule, elle laisse croire à une accélération.
+**Le piège.** « Les ventes ont progressé de 53 % en trois mois. » La phrase est **vraie** : le chiffre d'affaires mensuel passe de 120 k\$ en octobre à 184 k\$ en décembre 2025. Mais présentée seule, elle laisse croire à une accélération.
 
 ![À gauche, une courbe sur trois mois seulement (octobre à décembre 2025), titrée « les ventes ont progressé de 53 % en trois mois ». À droite, trois années entières : la même hausse se reproduit chaque fin d'année (zone orangée), c'est une saison. Figure construite avec matplotlib (données simulées).](figures/ch01-cerises.png)
 
@@ -188,7 +188,7 @@ assert round(F["pub_nd"] / F["pub_hors"], 1) == 2.4 and round(F["cmd_nd"] / F["c
 figure : ch01-correlation.png
 ```
 
-Sur 36 mois, la corrélation est de **0,81** : forte. La figure de droite explique pourquoi elle ne prouve rien : en novembre et décembre, la boutique dépense en moyenne **12 214 €** en publicité, contre **5 158 €** les autres mois (2,4 fois plus), et enregistre **1 574** commandes contre **898** (1,8 fois plus). La saison fait monter les deux. Si l'on retire novembre et décembre, la corrélation tombe à **0,16** : presque rien. (Ce piège et la façon de le démêler sont traités au volume III, chapitres 2 et 3 : ici, on retient que le **graphique** ne doit pas suggérer une cause que l'analyse n'a pas établie.)
+Sur 36 mois, la corrélation est de **0,81** : forte. La figure de droite explique pourquoi elle ne prouve rien : en novembre et décembre, la boutique dépense en moyenne **12 214 \$** en publicité, contre **5 158 \$** les autres mois (2,4 fois plus), et enregistre **1 574** commandes contre **898** (1,8 fois plus). La saison fait monter les deux. Si l'on retire novembre et décembre, la corrélation tombe à **0,16** : presque rien. (Ce piège et la façon de le démêler sont traités au volume III, chapitres 2 et 3 : ici, on retient que le **graphique** ne doit pas suggérer une cause que l'analyse n'a pas établie.)
 
 **Qui est trompé, par quoi, avec quelle conséquence ?** *La gérante*, par un **nuage ou un titre qui parle de corrélation sans la mettre en perspective**. *Conséquence :* doubler le budget publicitaire en comptant sur un effet que la saison seule expliquait.
 
@@ -221,7 +221,7 @@ Deux parts, la ville F (6,2 %) et la ville G (6,0 %), ne diffèrent que de 0,2 p
 
 **Le piège.** Une moyenne globale peut dire l'inverse de chaque sous-groupe (c'est le paradoxe de Simpson, vu au volume III, chapitre 1). Un graphique qui ne montre que la moyenne globale trompe d'autant plus qu'il est « simple ». Le chiffre d'affaires moyen par jour, avec et sans promotion, en est un exemple.
 
-![À gauche, le chiffre d'affaires moyen par jour des jours sans promotion (3 339 €) et des jours de promotion (3 300 €) : la promotion « rapporte moins ». À droite, la même comparaison mois par mois (janvier, juin, juillet, novembre, les seuls mois avec des promotions) : la promotion rapporte plus, chaque fois. Figure construite avec matplotlib (données simulées).](figures/ch01-simpson.png)
+![À gauche, le chiffre d'affaires moyen par jour des jours sans promotion (3 339 \$) et des jours de promotion (3 300 \$) : la promotion « rapporte moins ». À droite, la même comparaison mois par mois (janvier, juin, juillet, novembre, les seuls mois avec des promotions) : la promotion rapporte plus, chaque fois. Figure construite avec matplotlib (données simulées).](figures/ch01-simpson.png)
 
 ```python hide
 glob_s, mois_s = O.fig_simpson()
@@ -255,7 +255,7 @@ mois
 11    15.3
 ```
 
-À gauche, un jour de promotion rapporte en moyenne 3 300 €, soit **1,2 % de moins** qu'un jour sans promotion (3 339 €). À droite, mois par mois, la promotion rapporte **plus** : +15,5 % en janvier, +2,2 % en juin, +6,7 % en juillet, +15,3 % en novembre. L'explication est une question de **composition** : les 153 jours de promotion tombent en janvier (63 jours), juin (21), juillet (42) et novembre (27), jamais en décembre, alors que les jours **sans** promotion incluent tout décembre, le meilleur mois de l'année (5 357 € par jour en moyenne). La moyenne globale compare des jours de saisons différentes.
+À gauche, un jour de promotion rapporte en moyenne 3 300 \$, soit **1,2 % de moins** qu'un jour sans promotion (3 339 \$). À droite, mois par mois, la promotion rapporte **plus** : +15,5 % en janvier, +2,2 % en juin, +6,7 % en juillet, +15,3 % en novembre. L'explication est une question de **composition** : les 153 jours de promotion tombent en janvier (63 jours), juin (21), juillet (42) et novembre (27), jamais en décembre, alors que les jours **sans** promotion incluent tout décembre, le meilleur mois de l'année (5 357 \$ par jour en moyenne). La moyenne globale compare des jours de saisons différentes.
 
 **Qui est trompé, par quoi, avec quelle conséquence ?** *La gérante*, par une **moyenne globale** présentée sans la saison. *Conséquence :* suppression d'une promotion qui rapporte réellement, pour une raison qui tient au calendrier.
 
@@ -278,7 +278,7 @@ assert round(pr[0] / np.median(pr), 1) == 7.9 and round(pr[:10].sum() / pr.sum()
 figure : ch01-log.png
 ```
 
-À gauche, on voit ce qu'il y a de vrai : quelques produits dominent (le premier réalise 66,0 k€, soit **7,9 fois** le produit médian), et dix produits font à eux seuls **29,1 %** du chiffre d'affaires. À droite, la même série en échelle logarithmique, sans mention, semble une pente régulière : les écarts entre produits paraissent modestes. De plus, une **barre** sur une échelle logarithmique ne mesure plus rien : sa longueur dépend de l'endroit, arbitraire, où l'axe est coupé.
+À gauche, on voit ce qu'il y a de vrai : quelques produits dominent (le premier réalise 66,0 k\$, soit **7,9 fois** le produit médian), et dix produits font à eux seuls **29,1 %** du chiffre d'affaires. À droite, la même série en échelle logarithmique, sans mention, semble une pente régulière : les écarts entre produits paraissent modestes. De plus, une **barre** sur une échelle logarithmique ne mesure plus rien : sa longueur dépend de l'endroit, arbitraire, où l'axe est coupé.
 
 **Qui est trompé, par quoi, avec quelle conséquence ?** *Une lectrice non technique*, par une **échelle qu'elle n'a pas reconnue**. *Conséquence :* sous-estimer la concentration du chiffre d'affaires, donc le risque de dépendre de quelques produits.
 

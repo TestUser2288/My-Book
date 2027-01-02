@@ -34,7 +34,7 @@ print(len(x), "lignes |", len(j), "jours |", len(liv), "livraisons |", len(sess)
 **Étape 2 — le calcul.** On calcule les parts, on les trie.
 
 ```python
-ca = O.ca_mensuel(2025, "canal").sum().sort_values()       # CA 2025 par canal, en €
+ca = O.ca_mensuel(2025, "canal").sum().sort_values()       # CA 2025 par canal, en $
 part = ca / ca.sum() * 100
 print(part.round(1).to_string())
 ```
@@ -134,26 +134,26 @@ Transporteur C    51.0
 **Objectif.** Écrire un titre descriptif, un titre informatif, un titre à éviter, en faisant calculer les chiffres.
 
 ```python
-m = O.ca_mensuel(2025) / 1000                      # CA mensuel 2025, en k€
+m = O.ca_mensuel(2025) / 1000                      # CA mensuel 2025, en k$
 dec24 = O.ca_mensuel(2024)[12] / 1000
 titres = {
     "descriptif": "Chiffre d'affaires mensuel 2025",
-    "informatif": f"Le chiffre d'affaires de décembre ({fr(m[12])} k€) dépasse de {fr((m[12] / dec24 - 1) * 100)} % celui de décembre 2024",
+    "informatif": f"Le chiffre d'affaires de décembre ({fr(m[12])} k$) dépasse de {fr((m[12] / dec24 - 1) * 100)} % celui de décembre 2024",
     "à éviter": "Les ventes explosent en fin d'année",
 }
 for nom, t in titres.items():
     print(f"{nom:11s}: {t}")
 fig, ax = plt.subplots(figsize=(8, 3.2))
 ax.plot(m.index, m.values, color=O.BLEU); ax.set_xticks(range(1, 13)); ax.set_xticklabels([k[:1].upper() for k in O.MOIS])
-ax.annotate(f"décembre : {fr(m[12])} k€", (12, m[12]), (7.6, m[12] * 0.96), arrowprops=dict(arrowstyle="-", color=O.MUET), fontsize=9)
-ax.set_ylim(0, 200); ax.set_ylabel("k€")
+ax.annotate(f"décembre : {fr(m[12])} k$", (12, m[12]), (7.6, m[12] * 0.96), arrowprops=dict(arrowstyle="-", color=O.MUET), fontsize=9)
+ax.set_ylim(0, 200); ax.set_ylabel("k$")
 ax.set_title(titres["informatif"], loc="left", fontweight="bold", fontsize=9.5)
 style.save(fig, "ch01-c-titre.png")
 ```
 <!--sortie-->
 ```text
 descriptif : Chiffre d'affaires mensuel 2025
-informatif : Le chiffre d'affaires de décembre (184 k€) dépasse de 17 % celui de décembre 2024
+informatif : Le chiffre d'affaires de décembre (184 k$) dépasse de 17 % celui de décembre 2024
 à éviter   : Les ventes explosent en fin d'année
 figure : ch01-c-titre.png
 ```
@@ -340,7 +340,7 @@ On propose le rouge `#d62728`, le vert `#2ca02c` et le bleu `#1f77b4` pour la bo
 
 ### Exercice 1.9 ⭐ — Un axe coupé sur le budget (section 1.4.1)
 
-Le chiffre d'affaires réalisé 2025 (1 325 k€) est comparé au budget (1 279 k€) sur des barres dont l'axe part de 1 250 k€. Calculez la hauteur apparente du réalisé par rapport au budget, et le rapport réel. Rédigez les deux phrases (trompeuse, honnête).
+Le chiffre d'affaires réalisé 2025 (1 325 k\$) est comparé au budget (1 279 k\$) sur des barres dont l'axe part de 1 250 k\$. Calculez la hauteur apparente du réalisé par rapport au budget, et le rapport réel. Rédigez les deux phrases (trompeuse, honnête).
 
 ### Exercice 1.10 ⭐⭐ — La même fenêtre, un autre cycle (section 1.4.5)
 
@@ -398,7 +398,7 @@ rapport des angles : 2,07
 ### Corrigé 1.3
 
 ```python
-cr = c["cr"]; d = cr[cr["mois"].str[:4] == "2025"].sum(numeric_only=True) / 1000        # k€
+cr = c["cr"]; d = cr[cr["mois"].str[:4] == "2025"].sum(numeric_only=True) / 1000        # k$
 etapes = [("CA hors taxe", d["ca_ht"]), ("Achats", -d["achats"]), ("Variation de stock", d["variation_stock"])]
 etapes += [(nom, -d[k]) for nom, k in (("Personnel", "frais_personnel"), ("Loyers", "loyers_charges"), ("Marketing", "marketing"), ("Livraison", "livraison"),
                                        ("Frais bancaires", "frais_bancaires"), ("Amortissements", "amortissements"), ("Autres charges", "autres_charges"))]
@@ -423,7 +423,7 @@ résultat d'exploitation : 40 | somme des étapes : 40
 ```
 <!--sortie-->
 
-La somme des étapes redonne le résultat : c'est le test qu'une cascade doit toujours passer. (La variation de stock est ajoutée avec son signe : ici elle retire 2 k€. Ce qui compte pour une cascade est que les étapes **somment** exactement au résultat ; si le total diffère, un signe est faux, comme on le voit en inversant celui du stock.)
+La somme des étapes redonne le résultat : c'est le test qu'une cascade doit toujours passer. (La variation de stock est ajoutée avec son signe : ici elle retire 2 k\$. Ce qui compte pour une cascade est que les étapes **somment** exactement au résultat ; si le total diffère, un signe est faux, comme on le voit en inversant celui du stock.)
 
 ### Corrigé 1.4
 
@@ -512,7 +512,7 @@ La paire rouge-vert s'effondre en deutéranopie (30, contre 209 en vision typiqu
 ### Corrigé 1.9
 
 ```python
-reel, budget = 1324.76, 1278.70                                  # k€ (voir la section 1.3.1)
+reel, budget = 1324.76, 1278.70                                  # k$ (voir la section 1.3.1)
 print("hauteur apparente :", fr((reel - 1250) / (budget - 1250), 1), "| rapport réel :", fr(reel / budget, 3), f"(+{(reel / budget - 1) * 100:.1f} %)".replace(".", ","))
 ```
 <!--sortie-->
@@ -521,7 +521,7 @@ hauteur apparente : 2,6 | rapport réel : 1,036 (+3,6 %)
 ```
 <!--sortie-->
 
-**Trompeur** : « Le réalisé écrase le budget » (barre 2,6 fois plus haute). **Honnête** : « Le chiffre d'affaires dépasse le budget de 3,6 % (1 325 contre 1 279 k€) », avec un axe à zéro.
+**Trompeur** : « Le réalisé écrase le budget » (barre 2,6 fois plus haute). **Honnête** : « Le chiffre d'affaires dépasse le budget de 3,6 % (1 325 contre 1 279 k\$) », avec un axe à zéro.
 
 ### Corrigé 1.10
 

@@ -166,12 +166,12 @@ def fig_visuels(d):
     fv = d["fv"]; f25 = fv[fv["annee"] == 2025]
     w = serie_hebdo(d)
     ax = axs[0, 0]; ax.axis("off")
-    ax.text(0.5, 0.62, f"{f25['montant'].sum() / 1000:,.0f} k€".replace(",", " "), ha="center", fontsize=26, color=S.BLEU, weight="bold")
+    ax.text(0.5, 0.62, f"{f25['montant'].sum() / 1000:,.0f} k$".replace(",", " "), ha="center", fontsize=26, color=S.BLEU, weight="bold")
     ax.text(0.5, 0.28, "chiffre d'affaires 2025", ha="center", fontsize=9)
     ax.set_title("Carte : un chiffre à lire d'un coup", loc="left", fontsize=9)
     ax = axs[0, 1]; cat = f25.groupby("categorie")["montant"].sum().sort_values()
-    ax.barh(cat.index, cat.values / 1000, color=S.BLEU); ax.set_title("Barres : comparer des catégories", loc="left", fontsize=9); ax.set_xlabel("k€", fontsize=8); ax.grid(axis="y", visible=False); ax.tick_params(labelsize=8)
-    ax = axs[0, 2]; ax.plot(w.index[-52:], w["ca"].iloc[-52:] / 1000, color=S.BLEU, lw=1.6); ax.set_title("Courbe : suivre une évolution", loc="left", fontsize=9); ax.tick_params(labelsize=7); ax.set_ylabel("k€ / semaine", fontsize=8)
+    ax.barh(cat.index, cat.values / 1000, color=S.BLEU); ax.set_title("Barres : comparer des catégories", loc="left", fontsize=9); ax.set_xlabel("k$", fontsize=8); ax.grid(axis="y", visible=False); ax.tick_params(labelsize=8)
+    ax = axs[0, 2]; ax.plot(w.index[-52:], w["ca"].iloc[-52:] / 1000, color=S.BLEU, lw=1.6); ax.set_title("Courbe : suivre une évolution", loc="left", fontsize=9); ax.tick_params(labelsize=7); ax.set_ylabel("k$ / semaine", fontsize=8)
     ax.tick_params(axis="x", rotation=30)
     ax = axs[1, 0]; ax.axis("off")
     t = f25.groupby(["categorie", "canal"])["montant"].sum().unstack() / 1000
@@ -179,9 +179,9 @@ def fig_visuels(d):
     tb = ax.table(cellText=cell, rowLabels=t.index, colLabels=t.columns, loc="center", cellLoc="right"); tb.auto_set_font_size(False); tb.set_fontsize(7.5); tb.scale(1, 1.25)
     for c in tb.get_celld().values():
         c.set_edgecolor(GRIS2)
-    ax.set_title("Tableau : retrouver une valeur exacte (k€)", loc="left", fontsize=9)
+    ax.set_title("Tableau : retrouver une valeur exacte (k$)", loc="left", fontsize=9)
     ax = axs[1, 1]; g = f25.groupby("id_commande").agg(n=("quantite", "sum"), m=("montant", "sum")); g = g.sample(1500, random_state=1)
-    ax.scatter(g["n"] + np.random.default_rng(0).uniform(-0.2, 0.2, len(g)), g["m"], s=6, color=S.VIOLET, alpha=0.35); ax.set_title("Nuage : voir une relation", loc="left", fontsize=9); ax.set_xlabel("articles", fontsize=8); ax.set_ylabel("€", fontsize=8); ax.tick_params(labelsize=8)
+    ax.scatter(g["n"] + np.random.default_rng(0).uniform(-0.2, 0.2, len(g)), g["m"], s=6, color=S.VIOLET, alpha=0.35); ax.set_title("Nuage : voir une relation", loc="left", fontsize=9); ax.set_xlabel("articles", fontsize=8); ax.set_ylabel("$", fontsize=8); ax.tick_params(labelsize=8)
     ax = axs[1, 2]; p = f25.groupby(["canal", "categorie"])["montant"].sum().unstack(); p = p.div(p.sum(axis=1), axis=0) * 100
     bottom = np.zeros(len(p)); cols = [S.BLEU, S.ORANGE, S.AQUA, S.VIOLET, S.ROUGE, S.MUET]
     for c, col in zip(p.columns, cols):
@@ -199,7 +199,7 @@ def fig_marques(d):
     ax = axs[0]; x = np.arange(len(t)); w = 0.27
     for i, (c, col) in enumerate(zip(t.columns, [S.BLEU, S.ORANGE, S.AQUA])):
         ax.bar(x + (i - 1) * w, t[c], w, color=col, label=c)
-    ax.set_xticks(x); ax.set_xticklabels(t.index, rotation=35, ha="right", fontsize=8); ax.legend(fontsize=7); ax.set_title("Position (longueur de barre)", loc="left", fontsize=9); ax.set_ylabel("k€", fontsize=8); ax.grid(axis="x", visible=False)
+    ax.set_xticks(x); ax.set_xticklabels(t.index, rotation=35, ha="right", fontsize=8); ax.legend(fontsize=7); ax.set_title("Position (longueur de barre)", loc="left", fontsize=9); ax.set_ylabel("k$", fontsize=8); ax.grid(axis="x", visible=False)
     ax = axs[1]; im = ax.imshow(t.values, cmap=S.SEQ, aspect="auto")
     ax.set_xticks(range(3)); ax.set_xticklabels(t.columns, fontsize=8); ax.set_yticks(range(len(t))); ax.set_yticklabels(t.index, fontsize=8); ax.grid(False)
     for i in range(t.shape[0]):
@@ -323,9 +323,9 @@ def fig_page_gerante(d, debut="2025-12-22"):
         ok = (v >= 0) != inverse
         return (f"{v:+.1f} % vs an dernier".replace(".", ",") if fmt == "%" else f"{v:+.1f} pts vs an dernier".replace(".", ",")), ok
     cartes = []
-    dd, ok = delta(cur["ca"], prev["ca"]); cartes.append(("Chiffre d'affaires", f"{cur['ca'] / 1000:.1f} k€".replace(".", ","), dd, ok))
+    dd, ok = delta(cur["ca"], prev["ca"]); cartes.append(("Chiffre d'affaires", f"{cur['ca'] / 1000:.1f} k$".replace(".", ","), dd, ok))
     dd, ok = delta(cur["commandes"], prev["commandes"]); cartes.append(("Commandes", f"{cur['commandes']:.0f}", dd, ok))
-    dd, ok = delta(cur["panier"], prev["panier"]); cartes.append(("Panier moyen", f"{cur['panier']:.1f} €".replace(".", ","), dd, ok))
+    dd, ok = delta(cur["panier"], prev["panier"]); cartes.append(("Panier moyen", f"{cur['panier']:.1f} $".replace(".", ","), dd, ok))
     dd, ok = delta(cur["taux_marge"], prev["taux_marge"], "pts"); cartes.append(("Taux de marge brute (HT)", f"{cur['taux_marge'] * 100:.1f} %".replace(".", ","), dd, ok))
     dd, ok = delta(cur["a_l_heure"], prev["a_l_heure"], "pts")
     mh, loh, _ = limites(w["a_l_heure"], debut)
@@ -340,14 +340,14 @@ def fig_page_gerante(d, debut="2025-12-22"):
     a1 = fig.add_axes([0.05, 0.38, 0.52, 0.30]); ws = w[["ca"]].copy(); cur52 = ws.loc[debut - pd.Timedelta(weeks=51):debut, "ca"] / 1000
     ant = ws["ca"].shift(52).loc[cur52.index] / 1000
     a1.plot(cur52.index, ant.values, color=S.MUET, lw=1.4, label="même semaine, an dernier"); a1.plot(cur52.index, cur52.values, color=S.BLEU, lw=2, label="2025")
-    a1.set_title("Chiffre d'affaires par semaine (k€)", loc="left", fontsize=9.5); a1.legend(fontsize=7.5, loc="upper left"); a1.tick_params(labelsize=7.5)
+    a1.set_title("Chiffre d'affaires par semaine (k$)", loc="left", fontsize=9.5); a1.legend(fontsize=7.5, loc="upper left"); a1.tick_params(labelsize=7.5)
     # par canal
     a2 = fig.add_axes([0.65, 0.37, 0.31, 0.31]); fv = d["fv"]
     def canal(a, b):
         return fv[(fv["date_commande"] >= a) & (fv["date_commande"] <= b)].groupby("canal")["montant"].sum().reindex(["Boutique", "Site", "Réseaux"]) / 1000
     c1, c0 = canal(debut, debut + pd.Timedelta(days=6)), canal(debut - pd.Timedelta(days=364), debut - pd.Timedelta(days=358))
     x = np.arange(3); a2.bar(x - 0.2, c0.values, 0.38, color=S.MUET, label="an dernier"); a2.bar(x + 0.2, c1.values, 0.38, color=S.BLEU, label="cette semaine")
-    a2.set_xticks(x); a2.set_xticklabels(c1.index, fontsize=8); a2.set_title("Par canal (k€)", loc="left", fontsize=9.5); a2.legend(fontsize=7.5); a2.grid(axis="x", visible=False); a2.tick_params(labelsize=7.5)
+    a2.set_xticks(x); a2.set_xticklabels(c1.index, fontsize=8); a2.set_title("Par canal (k$)", loc="left", fontsize=9.5); a2.legend(fontsize=7.5); a2.grid(axis="x", visible=False); a2.tick_params(labelsize=7.5)
     # livraisons à l'heure avec limites
     a3 = fig.add_axes([0.05, 0.06, 0.38, 0.22]); lh = w["a_l_heure"].dropna().iloc[-26:] * 100; m, lo, hi = limites(w["a_l_heure"], debut)
     a3.plot(lh.index, lh.values, color=S.BLEU, marker="o", ms=3); a3.axhline(m * 100, color=S.MUET, lw=1); a3.axhline(lo * 100, color=S.ROUGE, lw=1, ls="--")
@@ -389,9 +389,9 @@ def fig_dax(d):
     fig, axs = plt.subplots(1, 2, figsize=(10, 3.8))
     ax = axs[0]; mois = np.arange(1, 13)
     ax.plot(mois, t[2024] / 1000, color=S.MUET, label="2024 (même période de l'an dernier)"); ax.plot(mois, t[2025] / 1000, color=S.BLEU, lw=2.2, label="2025")
-    ax.set_xticks(mois); ax.set_title("Chiffre d'affaires mensuel (k€)", loc="left", fontsize=9.5); ax.legend(fontsize=7.5)
+    ax.set_xticks(mois); ax.set_title("Chiffre d'affaires mensuel (k$)", loc="left", fontsize=9.5); ax.legend(fontsize=7.5)
     ax = axs[1]
-    ax.plot(mois, t[2024].cumsum() / 1000, color=S.MUET); ax.plot(mois, t[2025].cumsum() / 1000, color=S.BLEU, lw=2.2); ax.set_xticks(mois); ax.set_title("Cumul depuis le début de l'année (k€)", loc="left", fontsize=9.5)
+    ax.plot(mois, t[2024].cumsum() / 1000, color=S.MUET); ax.plot(mois, t[2025].cumsum() / 1000, color=S.BLEU, lw=2.2); ax.set_xticks(mois); ax.set_title("Cumul depuis le début de l'année (k$)", loc="left", fontsize=9.5)
     fig.tight_layout()
     S.save(fig, "ch02-dax-an-dernier.png")
 
@@ -403,7 +403,7 @@ def fig_rls(d):
     axs[0].bar(r.index, r.values, color=S.BLEU); axs[0].set_title("Vue de la direction : toutes les régions", loc="left", fontsize=9)
     axs[1].bar(r.index, [r.values[0] if i == 0 else 0 for i in range(len(r))], color=S.BLEU); axs[1].set_title("Vue du responsable de la Région 1 (filtre de ligne)", loc="left", fontsize=9)
     for ax in axs:
-        ax.set_ylabel("k€ (2025)", fontsize=8); ax.grid(axis="x", visible=False)
+        ax.set_ylabel("k$ (2025)", fontsize=8); ax.grid(axis="x", visible=False)
     fig.tight_layout()
     S.save(fig, "ch02-securite-lignes.png")
 

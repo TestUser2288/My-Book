@@ -31,20 +31,20 @@ Chacune a un équivalent en pandas, que nous exécutons pour vérifier les chiff
 ```python
 mois = O.ca_par_mois(d)
 dec25, dec24 = mois.loc[12, 2025], mois.loc[12, 2024]
-print(f"décembre : {dec25:,.0f} € contre {dec24:,.0f} € ({dec25 / dec24 - 1:+.1%})".replace(",", " "))
+print(f"décembre : {dec25:,.0f} $ contre {dec24:,.0f} $ ({dec25 / dec24 - 1:+.1%})".replace(",", " "))
 cumul = mois.cumsum()
 c25, c24 = cumul.loc[9, 2025], cumul.loc[9, 2024]
-print(f"cumul à fin septembre : {c25:,.0f} € contre {c24:,.0f} € ({c25 / c24 - 1:+.1%})".replace(",", " "))
+print(f"cumul à fin septembre : {c25:,.0f} $ contre {c24:,.0f} $ ({c25 / c24 - 1:+.1%})".replace(",", " "))
 print(f"... comparé à toute l'année 2024 : {c25 / cumul.loc[12, 2024] - 1:+.1%}")
 ```
 <!--sortie-->
 ```text
-décembre : 183 845 € contre 157 304 € (+16.9%)
-cumul à fin septembre : 876 963 € contre 798 738 € (+9.8%)
+décembre : 183 845 $ contre 157 304 $ (+16.9%)
+cumul à fin septembre : 876 963 $ contre 798 738 $ (+9.8%)
 ... comparé à toute l'année 2024 : -26.3%
 ```
 
-Décembre 2025 a rapporté 183 845 € contre 157 304 € en décembre 2024 (+16,9 %), et le cumul depuis janvier est de 876 963 € à fin septembre contre 798 738 € un an plus tôt (+9,8 %). La dernière ligne rappelle le **piège classique** : comparer neuf mois de 2025 aux **douze** mois de 2024 donne −26,3 %, un résultat absurde parce qu'on compare des périodes de longueurs différentes. La fonction « même période de l'an dernier » existe pour l'éviter : **on compare à période égale**.
+Décembre 2025 a rapporté 183 845 \$ contre 157 304 \$ en décembre 2024 (+16,9 %), et le cumul depuis janvier est de 876 963 \$ à fin septembre contre 798 738 \$ un an plus tôt (+9,8 %). La dernière ligne rappelle le **piège classique** : comparer neuf mois de 2025 aux **douze** mois de 2024 donne −26,3 %, un résultat absurde parce qu'on compare des périodes de longueurs différentes. La fonction « même période de l'an dernier » existe pour l'éviter : **on compare à période égale**.
 
 ![Les deux comparaisons dans le temps : le chiffre d'affaires mensuel de 2025 contre celui de 2024 (même période de l'an dernier), et le cumul depuis le début de l'année.](figures/ch02-dax-an-dernier.png)
 
@@ -135,18 +135,18 @@ droits = pd.DataFrame({"utilisateur": ["direction"] * 4 + ["resp_1", "resp_3", "
 f25 = faits[faits["date"] >= "2025-01-01"].merge(star["dim_client"][["id_client", "region"]], on="id_client")
 vue = lambda u: f25[f25["region"].isin(droits.loc[droits["utilisateur"] == u, "region"])]
 for u in ["direction", "resp_1", "resp_3", "resp_12", "stagiaire"]:
-    print(f"{u:<10} {vue(u)['montant'].sum():>11,.0f} €".replace(",", " "))
+    print(f"{u:<10} {vue(u)['montant'].sum():>11,.0f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-direction    1 324 764 €
-resp_1         511 532 €
-resp_3         537 175 €
-resp_12        641 872 €
-stagiaire            0 €
+direction    1 324 764 $
+resp_1         511 532 $
+resp_3         537 175 $
+resp_12        641 872 $
+stagiaire            0 $
 ```
 
-Le responsable de la Région 1 voit 511 532 € (sur 1 324 764 € pour toute la boutique), celui de la Région 3 voit 537 175 €, la personne qui a droit aux Régions 1 et 2 voit 641 872 €, et un stagiaire absent de la table des droits voit **zéro**. Les quatre régions fictives, additionnées, redonnent exactement le total de la direction : **aucune ligne n'est perdue ni comptée deux fois**. C'est le **contrôle de la sécurité** : la somme des vues autorisées doit être égale à la vue complète, et le nombre de lignes que **personne** ne voit doit être nul.
+Le responsable de la Région 1 voit 511 532 \$ (sur 1 324 764 \$ pour toute la boutique), celui de la Région 3 voit 537 175 \$, la personne qui a droit aux Régions 1 et 2 voit 641 872 \$, et un stagiaire absent de la table des droits voit **zéro**. Les quatre régions fictives, additionnées, redonnent exactement le total de la direction : **aucune ligne n'est perdue ni comptée deux fois**. C'est le **contrôle de la sécurité** : la somme des vues autorisées doit être égale à la vue complète, et le nombre de lignes que **personne** ne voit doit être nul.
 
 ![La même mesure (chiffre d'affaires 2025 par région fictive) vue par la direction et par le responsable de la Région 1 : le filtre de ligne retire les autres régions avant le calcul.](figures/ch02-securite-lignes.png)
 

@@ -50,7 +50,7 @@ figure : ch03-barres-defaut.png
 
 ![Le graphique par défaut : correct, mais il ne dit rien.](figures/ch03-barres-defaut.png)
 
-Ce graphique est **exact**, et c'est tout ce qu'on peut en dire : pas de titre, pas de chiffres, des barres de la même couleur dans l'ordre alphabétique, des graduations en milliers d'euros sans unité, un cadre et un quadrillage qui n'apportent rien. Le lecteur doit chercher le message ; nous allons le lui donner.
+Ce graphique est **exact**, et c'est tout ce qu'on peut en dire : pas de titre, pas de chiffres, des barres de la même couleur dans l'ordre alphabétique, des graduations en milliers de dollars sans unité, un cadre et un quadrillage qui n'apportent rien. Le lecteur doit chercher le message ; nous allons le lui donner.
 
 ### 3.1.2 Du graphique par défaut au graphique qui dit quelque chose
 
@@ -60,7 +60,7 @@ On applique cinq retouches, chacune justifiée par le chapitre 1 : **ordonner** 
 ca = x[x["annee"] == 2025].groupby("canal")["montant"].sum().sort_values(ascending=False) / 1000
 fig, ax = plt.subplots(figsize=(5.6, 3.2))
 barres = ax.bar(ca.index, ca.values, color=[O.COUL[c] for c in ca.index], width=0.62)
-ax.bar_label(barres, labels=[f"{O.fr(v)} k€" for v in ca.values], padding=3, color=style.ENCRE)
+ax.bar_label(barres, labels=[f"{O.fr(v)} k$" for v in ca.values], padding=3, color=style.ENCRE)
 ax.set(ylim=(0, ca.max() * 1.15), yticks=[])
 ax.grid(False)
 ax.spines["left"].set_visible(False)
@@ -93,23 +93,23 @@ fig, ax = plt.subplots(figsize=(7.0, 3.4))
 for canal in O.CANAUX:
     ax.plot(t, m[canal], color=O.COUL[canal])
     ax.text(t[-1] + pd.Timedelta(days=12), m[canal].iloc[-1], canal, color=O.COUL[canal], va="center", fontweight="bold")
-ax.set_xlim(t[0], t[-1] + pd.Timedelta(days=95)); ax.set_ylabel("k€ par mois")
+ax.set_xlim(t[0], t[-1] + pd.Timedelta(days=95)); ax.set_ylabel("k$ par mois")
 ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7])); ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%Y"))
 ax.annotate("décembre 2025 : le pic de trois ans", xy=(t[-1], m["Site"].iloc[-1]), xytext=(t[-3], 84), ha="right", arrowprops=dict(arrowstyle="->", color=style.MUET))
 ax.set_title("Chiffre d'affaires mensuel par canal, 2023-2025", loc="left", fontweight="bold")
 O.sauver(fig, "ch03-serie-mensuelle.png")
-print("pic :", m.sum(axis=1).idxmax(), "|", O.fr(m.sum(axis=1).max()), "k€")
+print("pic :", m.sum(axis=1).idxmax(), "|", O.fr(m.sum(axis=1).max()), "k$")
 ```
 <!--sortie-->
 ```text
 figure : ch03-serie-mensuelle.png
-pic : 2025-12 | 184 k€
+pic : 2025-12 | 184 k$
 ```
 <!--sortie-->
 
 ![Chiffre d'affaires mensuel par canal : étiquettes directes, une annotation sur le fait marquant.](figures/ch03-serie-mensuelle.png)
 
-On voit d'un coup d'œil la **saisonnalité** (un pic chaque fin d'année), la croissance du Site (de 422 à 618 k€ par an en trois ans), et le fait que le Site dépasse la Boutique en décembre 2025. L'annotation (`ax.annotate`) désigne l'unique fait sur lequel on veut attirer le regard : **une annotation par graphique suffit** ; dix annotations noient le message.
+On voit d'un coup d'œil la **saisonnalité** (un pic chaque fin d'année), la croissance du Site (de 422 à 618 k\$ par an en trois ans), et le fait que le Site dépasse la Boutique en décembre 2025. L'annotation (`ax.annotate`) désigne l'unique fait sur lequel on veut attirer le regard : **une annotation par graphique suffit** ; dix annotations noient le message.
 
 ### 3.1.4 Histogrammes et nuages de points
 
@@ -122,8 +122,8 @@ g.hist(panier, bins=np.arange(0, 700, 20), color=style.BLEU)
 d.hist(panier, bins=np.logspace(np.log10(panier.min()), np.log10(panier.max()), 30), color=style.BLEU)
 d.set_xscale("log")
 for ax_, titre in ((g, "échelle linéaire"), (d, "échelle logarithmique")):
-    ax_.axvline(panier.median(), color=style.ORANGE); ax_.set_title(titre); ax_.set_xlabel("panier (€)")
-g.text(panier.median() + 10, g.get_ylim()[1] * 0.9, f"médiane {panier.median():.0f} €", color=style.ORANGE)
+    ax_.axvline(panier.median(), color=style.ORANGE); ax_.set_title(titre); ax_.set_xlabel("panier ($)")
+g.text(panier.median() + 10, g.get_ylim()[1] * 0.9, f"médiane {panier.median():.0f} $", color=style.ORANGE)
 O.sauver(fig, "ch03-histogrammes.png")
 print(len(panier), "commandes | moyenne", round(panier.mean(), 1), "| médiane", round(panier.median(), 1), "| maximum", round(panier.max()))
 ```
@@ -136,7 +136,7 @@ figure : ch03-histogrammes.png
 
 ![Les paniers de 2025 : une queue vers la droite à gauche, une forme presque symétrique à droite, sur échelle logarithmique.](figures/ch03-histogrammes.png)
 
-La médiane (82 €) est nettement sous la moyenne (102 €) : la distribution est étirée vers les gros paniers. Sur l'échelle logarithmique, la forme devient presque symétrique, signe que les paniers se comportent comme des **produits** de facteurs plutôt que comme des sommes. Le choix de l'échelle est une décision d'analyste, et l'on **dit** laquelle on a prise.
+La médiane (82 \$) est nettement sous la moyenne (102 \$) : la distribution est étirée vers les gros paniers. Sur l'échelle logarithmique, la forme devient presque symétrique, signe que les paniers se comportent comme des **produits** de facteurs plutôt que comme des sommes. Le choix de l'échelle est une décision d'analyste, et l'on **dit** laquelle on a prise.
 
 Le nuage de points, lui, sert à voir une relation sans la supposer. Voici la dépense publicitaire quotidienne contre le nombre de commandes, en distinguant les jours de promotion.
 
@@ -146,7 +146,7 @@ fig, ax = plt.subplots(figsize=(5.6, 3.4))
 for promo, couleur, nom in ((0, style.MUET, "jour ordinaire"), (1, style.ORANGE, "jour de promotion")):
     d_ = j25[j25["promo_active"] == promo]
     ax.scatter(d_["depense_pub"], d_["nb_commandes"], s=14, alpha=0.6, color=couleur, label=nom)
-ax.set(xlabel="dépense publicitaire du jour (€)", ylabel="commandes du jour")
+ax.set(xlabel="dépense publicitaire du jour ($)", ylabel="commandes du jour")
 ax.legend(loc="upper left")
 O.sauver(fig, "ch03-nuage.png")
 print("corrélation :", round(j25["depense_pub"].corr(j25["nb_commandes"]), 2))
@@ -172,20 +172,20 @@ for ax, canal in zip(axes, O.CANAUX):
     ax.plot(t, m[canal], color=O.COUL[canal])
     ax.set_title(canal, loc="left", color=O.COUL[canal], fontweight="bold")
     ax.xaxis.set_major_locator(mdates.YearLocator()); ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-axes[0].set_ylabel("k€ par mois")
+axes[0].set_ylabel("k$ par mois")
 O.sauver(fig, "ch03-petits-multiples.png")
-print("maximum mensuel (k€) :", {c: round(m[c].max()) for c in O.CANAUX})
+print("maximum mensuel (k$) :", {c: round(m[c].max()) for c in O.CANAUX})
 ```
 <!--sortie-->
 ```text
 figure : ch03-petits-multiples.png
-maximum mensuel (k€) : {'Boutique': 81, 'Site': 90, 'Réseaux': 20}
+maximum mensuel (k$) : {'Boutique': 81, 'Site': 90, 'Réseaux': 20}
 ```
 <!--sortie-->
 
 ![Un petit graphique par canal, sur la même échelle verticale : le canal Réseaux est petit, et on le voit.](figures/ch03-petits-multiples.png)
 
-Avec `sharey=True`, le canal Réseaux apparaît **petit**, ce qu'il est (un maximum de 20 k€ par mois, contre 90 pour le Site). Sans cet argument, chaque graphique serait étiré sur toute la hauteur et le canal Réseaux paraîtrait aussi important que les autres. Choisir d'**uniformiser ou non** l'échelle est un choix de sens : on uniformise pour comparer des ordres de grandeur, on libère pour comparer des **formes**.
+Avec `sharey=True`, le canal Réseaux apparaît **petit**, ce qu'il est (un maximum de 20 k\$ par mois, contre 90 pour le Site). Sans cet argument, chaque graphique serait étiré sur toute la hauteur et le canal Réseaux paraîtrait aussi important que les autres. Choisir d'**uniformiser ou non** l'échelle est un choix de sens : on uniformise pour comparer des ordres de grandeur, on libère pour comparer des **formes**.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : applications 3.1 et 3.2, exercices 3.1 à 3.4.
 
@@ -261,7 +261,7 @@ Les paniers par canal, avec une **boîte à moustaches** (médiane, quartiles, v
 ```python
 p25 = x[x["annee"] == 2025].groupby(["id_commande", "canal"], as_index=False)["montant"].sum()
 g = sns.catplot(data=p25, x="canal", y="montant", order=O.CANAUX, kind="box", hue="canal", palette=O.COUL, height=3.2, aspect=1.5, fliersize=2)
-g.set_axis_labels("", "panier (€)")
+g.set_axis_labels("", "panier ($)")
 g.figure.subplots_adjust(top=0.86)
 g.figure.suptitle("Les paniers se ressemblent d'un canal à l'autre", x=0.02, ha="left", fontweight="bold")
 O.sauver(g.figure, "ch03-seaborn-paniers.png")
@@ -276,7 +276,7 @@ figure : ch03-seaborn-paniers.png
 
 ![Distribution des paniers par canal (seaborn, boîtes à moustaches).](figures/ch03-seaborn-paniers.png)
 
-Les trois boîtes sont presque identiques : les médianes vont de 81 à 82 €. Sans le graphique, on aurait pu croire à un panier plus élevé sur le Site ; avec lui, on voit qu'il n'y a **pas de différence** de panier entre les canaux (la différence est dans le **nombre** de commandes). La **carte thermique** (`heatmap`) montre deux variables catégorielles et une valeur : ici, le nombre moyen de commandes par jour selon le mois et le jour de la semaine.
+Les trois boîtes sont presque identiques : les médianes vont de 81 à 82 \$. Sans le graphique, on aurait pu croire à un panier plus élevé sur le Site ; avec lui, on voit qu'il n'y a **pas de différence** de panier entre les canaux (la différence est dans le **nombre** de commandes). La **carte thermique** (`heatmap`) montre deux variables catégorielles et une valeur : ici, le nombre moyen de commandes par jour selon le mois et le jour de la semaine.
 
 ```python
 piv = j25.pivot_table(index="mois", columns="jour_semaine", values="nb_commandes", aggfunc="mean")
@@ -324,7 +324,7 @@ def figure_ventes_canal(donnees, annee):
     ca = donnees[donnees["annee"] == annee].groupby("canal")["montant"].sum().sort_values(ascending=False) / 1000
     fig, ax = plt.subplots(figsize=(5.6, 3.2))
     barres = ax.bar(ca.index, ca.values, color=[O.COUL[c] for c in ca.index], width=0.62)
-    ax.bar_label(barres, labels=[f"{O.fr(v)} k€" for v in ca.values], padding=3)
+    ax.bar_label(barres, labels=[f"{O.fr(v)} k$" for v in ca.values], padding=3)
     ax.set(ylim=(0, ca.max() * 1.15), yticks=[]); ax.grid(False)
     return fig
 
@@ -357,7 +357,7 @@ l <- read.csv(file.path(dossier, "lignes_commande.csv")); cm <- read.csv(file.pa
 ca <- inner_join(l, cm, by = "id_commande") |> filter(substr(date_commande, 1, 4) == "2025") |>
   group_by(canal) |> summarise(ca = sum(montant) / 1000)
 p <- ggplot(ca, aes(reorder(canal, -ca), ca, fill = canal)) + geom_col(width = 0.62) +
-  geom_text(aes(label = paste(format(round(ca), big.mark = " "), "k€")), vjust = -0.5) +
+  geom_text(aes(label = paste(format(round(ca), big.mark = " "), "k$")), vjust = -0.5) +
   scale_fill_manual(values = c(Boutique = "#2a78d6", Site = "#eb6834", Réseaux = "#1baf7a")) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
   labs(x = NULL, y = NULL, title = "Le Site et la Boutique font 89 % du chiffre d'affaires 2025") +

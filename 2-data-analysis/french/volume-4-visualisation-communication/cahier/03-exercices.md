@@ -62,7 +62,7 @@ tri = cat.sort_values()                                      # barres horizontal
 fig, ax = plt.subplots(figsize=(5.8, 3.3))
 couleurs = [style.BLEU if c == tri.idxmax() else style.MUET for c in tri.index]
 barres = ax.barh(tri.index, tri.values, color=couleurs, height=0.62)
-ax.bar_label(barres, labels=[f"{fr(v, 0)} k€" for v in tri.values], padding=3)
+ax.bar_label(barres, labels=[f"{fr(v, 0)} k$" for v in tri.values], padding=3)
 ax.set(xlim=(0, tri.max() * 1.15), xticks=[]); ax.grid(False); ax.spines["bottom"].set_visible(False)
 part = tri.max() / tri.sum() * 100
 ax.set_title(f"{tri.idxmax()} est la première catégorie : {part:.0f} % du chiffre d'affaires 2025", loc="left", fontweight="bold", fontsize=10)
@@ -106,7 +106,7 @@ fig, ax = plt.subplots(figsize=(6.4, 3.3))
 for a in mm.columns:
     ax.plot(mm.index, mm[a], color=couleurs[a], linewidth=2.2 if a == 2025 else 1.4)
     ax.text(12.15, mm[a].iloc[-1] + {2023: -5, 2024: 5, 2025: 0}[a], str(a), color=couleurs[a], va="center", fontweight="bold")
-ax.set(xlim=(1, 12.9), xticks=range(1, 13), xlabel="mois", ylabel="k€")
+ax.set(xlim=(1, 12.9), xticks=range(1, 13), xlabel="mois", ylabel="k$")
 croiss = mm[2025].sum() / mm[2024].sum() * 100 - 100
 ax.set_title(f"2025 dépasse 2024 de {croiss:.0f} % et la forme saisonnière ne change pas", loc="left", fontweight="bold", fontsize=10)
 O.sauver(fig, "ch03-cah-annees.png")
@@ -133,14 +133,14 @@ for k, canal in enumerate(O.CANAUX):
     axes[0, k].set_title(canal, loc="left", color=O.COUL[canal], fontweight="bold")
     axes[1, k].set_ylim(0, m.values.max() * 1.05)
     axes[1, k].xaxis.set_major_locator(mdates.YearLocator()); axes[1, k].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-axes[0, 0].set_ylabel("échelle libre (k€)"); axes[1, 0].set_ylabel("échelle commune (k€)")
+axes[0, 0].set_ylabel("échelle libre (k$)"); axes[1, 0].set_ylabel("échelle commune (k$)")
 O.sauver(fig, "ch03-cah-multiples.png")
-print("maximum mensuel (k€) :", {c: round(m[c].max()) for c in O.CANAUX})
+print("maximum mensuel (k$) :", {c: round(m[c].max()) for c in O.CANAUX})
 ```
 <!--sortie-->
 ```text
 figure : ch03-cah-multiples.png
-maximum mensuel (k€) : {'Boutique': 81, 'Site': 90, 'Réseaux': 20}
+maximum mensuel (k$) : {'Boutique': 81, 'Site': 90, 'Réseaux': 20}
 ```
 <!--sortie-->
 
@@ -161,7 +161,7 @@ ca = O.ca_canal(x) / 1000
 with plt.rc_context(theme):
     fig, ax = plt.subplots(figsize=(4.6, 2.6))
     ax.bar(ca.index, ca.values, color=[O.COUL[c] for c in ca.index], width=0.6)
-    ax.set_title("Chiffre d'affaires 2025 (k€)")
+    ax.set_title("Chiffre d'affaires 2025 (k$)")
 O.sauver(fig, "ch03-cah-theme.png")
 print("réglages du thème :", len(theme), "| grille après le bloc :", plt.rcParams["axes.grid"])
 ```
@@ -304,7 +304,7 @@ def figure_mensuelle(jours, annee):
     d = jours[jours["annee"] == annee].groupby("mois")["chiffre_affaires"].sum() / 1000
     fig, ax = plt.subplots(figsize=(5.6, 3))
     ax.plot(d.index, d.values, color=style.BLEU, marker="o")
-    ax.set(xticks=range(1, 13), ylabel="k€"); ax.set_title(f"Chiffre d'affaires {annee} : {fr(d.sum(), 0)} k€", loc="left", fontweight="bold")
+    ax.set(xticks=range(1, 13), ylabel="k$"); ax.set_title(f"Chiffre d'affaires {annee} : {fr(d.sum(), 0)} k$", loc="left", fontweight="bold")
     return fig
 
 fig = figure_mensuelle(j, 2025)
@@ -315,7 +315,7 @@ O.sauver(fig, "ch03-cah-test-mensuel.png")
 ```
 <!--sortie-->
 ```text
-points tracés : 12 | égaux au tableau : True | titre : Chiffre d'affaires 2025 : 1 325 k€
+points tracés : 12 | égaux au tableau : True | titre : Chiffre d'affaires 2025 : 1 325 k$
 figure : ch03-cah-test-mensuel.png
 ```
 <!--sortie-->
@@ -330,24 +330,24 @@ jr <- read.csv(file.path(Sys.getenv("DONNEES"), "jours_exploitation.csv"))
 jr$annee <- as.integer(substr(jr$date, 1, 4)); jr$mois <- as.integer(substr(jr$date, 6, 7))
 d <- aggregate(chiffre_affaires ~ mois, data = jr[jr$annee == 2025, ], FUN = function(v) sum(v) / 1000)
 p <- ggplot(d, aes(mois, chiffre_affaires)) + geom_line(color = "#2a78d6") + geom_point(color = "#2a78d6") +
-  scale_x_continuous(breaks = 1:12) + labs(x = NULL, y = "k€") + theme_minimal()
+  scale_x_continuous(breaks = 1:12) + labs(x = NULL, y = "k$") + theme_minimal()
 ggsave(file.path(dirname(Sys.getenv("DONNEES")), "figures", "ch03-cah-ggplot-mensuel.png"), p, width = 5.6, height = 3, dpi = 200)
-cat("total 2025 (k€) :", round(sum(d$chiffre_affaires), 1), "\n")
+cat("total 2025 (k$) :", round(sum(d$chiffre_affaires), 1), "\n")
 ```
 <!--sortie-->
 ```text
-total 2025 (k€) : 1324.8 
+total 2025 (k$) : 1324.8 
 ```
 <!--sortie-->
 
 ![La même série tracée avec ggplot2.](figures/ch03-cah-ggplot-mensuel.png)
 
 ```python
-print("total 2025 (k€) côté Python :", round(attendu.sum(), 1))
+print("total 2025 (k$) côté Python :", round(attendu.sum(), 1))
 ```
 <!--sortie-->
 ```text
-total 2025 (k€) côté Python : 1324.8
+total 2025 (k$) côté Python : 1324.8
 ```
 <!--sortie-->
 
@@ -361,8 +361,8 @@ total 2025 (k€) côté Python : 1324.8
 import plotly.express as px
 cc = x[x["annee"] == 2025].groupby(["categorie", "canal"], as_index=False)["montant"].sum()
 fig = px.bar(cc, x="categorie", y="montant", color="canal", color_discrete_map=O.COUL, template="simple_white", category_orders={"canal": O.CANAUX})
-fig.update_traces(hovertemplate="<b>%{x}</b> — %{fullData.name}<br>%{y:,.0f} €<extra></extra>")
-fig.update_layout(separators=", ", xaxis_title=None, yaxis_title="€, 2025", legend_title=None, title="Chiffre d'affaires 2025 par catégorie et par canal")
+fig.update_traces(hovertemplate="<b>%{x}</b> — %{fullData.name}<br>%{y:,.0f} $<extra></extra>")
+fig.update_layout(separators=", ", xaxis_title=None, yaxis_title="$, 2025", legend_title=None, title="Chiffre d'affaires 2025 par catégorie et par canal")
 dossier = O.dossier_temp()
 for nom, mode in (("autonome", True), ("cdn", "cdn")):
     chemin = os.path.join(dossier, nom + ".html"); fig.write_html(chemin, include_plotlyjs=mode)
@@ -398,7 +398,7 @@ d = os.environ["DONNEES"]
 l = pd.read_csv(f"{d}/lignes_commande.csv").merge(pd.read_csv(f"{d}/produits.csv")[["id_produit", "categorie"]], on="id_produit")
 cat = st.selectbox("Catégorie", sorted(l["categorie"].unique()))
 v = l[l["categorie"] == cat]
-st.metric("Chiffre d'affaires (€)", f"{v['montant'].sum():,.0f}".replace(",", " "))
+st.metric("Chiffre d'affaires ($)", f"{v['montant'].sum():,.0f}".replace(",", " "))
 st.metric("Lignes vendues", len(v))
 '''
 app = os.path.join(dossier, "mini.py"); open(app, "w").write(code)
@@ -424,7 +424,7 @@ ap.layout = html.Div([dcc.Dropdown(["Boutique", "Site", "Réseaux"], "Site", id=
 
 @ap.callback(Output("sortie", "children"), Input("canal", "value"))
 def maj(canal):
-    return f"{canal} : {x[(x['canal'] == canal) & (x['annee'] == 2025)]['montant'].sum():,.0f} €".replace(",", " ")
+    return f"{canal} : {x[(x['canal'] == canal) & (x['annee'] == 2025)]['montant'].sum():,.0f} $".replace(",", " ")
 
 print(maj("Site"), "|", maj("Réseaux"))
 print("attendu :", fr(O.ca_canal(x)["Site"], 0), "|", fr(O.ca_canal(x)["Réseaux"], 0))
@@ -432,7 +432,7 @@ O.supprimer_dossier(dossier)
 ```
 <!--sortie-->
 ```text
-Site : 617 715 € | Réseaux : 146 074 €
+Site : 617 715 $ | Réseaux : 146 074 $
 attendu : 617 715 | 146 074
 ```
 <!--sortie-->
@@ -556,7 +556,7 @@ Construisez avec `plotly.graph_objects` la courbe du chiffre d'affaires mensuel 
 
 ### Exercice 3.11 ⭐⭐ — Une infobulle utile (section 3.2.2)
 
-Écrivez un `hovertemplate` qui affiche, pour chaque barre du chiffre d'affaires par catégorie, le nom de la catégorie, le chiffre d'affaires en k€ et **sa part dans le total**. Vérifiez que les parts de toutes les barres somment à 100 %. Essayez ensuite `barmode="group"` pour la figure de l'application 3.6 et dites ce que vous gagnez et ce que vous perdez.
+Écrivez un `hovertemplate` qui affiche, pour chaque barre du chiffre d'affaires par catégorie, le nom de la catégorie, le chiffre d'affaires en k\$ et **sa part dans le total**. Vérifiez que les parts de toutes les barres somment à 100 %. Essayez ensuite `barmode="group"` pour la figure de l'application 3.6 et dites ce que vous gagnez et ce que vous perdez.
 
 ### Exercice 3.12 ⭐⭐ — Interactif ou statique ? (section 3.2.3)
 
@@ -596,7 +596,7 @@ Les cinq défauts : (1) des couleurs **sans sens** (rouge, vert, bleu : le rouge
 ca = x[x["annee"] == 2025].groupby("canal")["montant"].sum().sort_values(ascending=False) / 1000
 fig, ax = plt.subplots(figsize=(5.6, 3.2))
 barres = ax.bar(ca.index, ca.values, color=[O.COUL[c] for c in ca.index], width=0.62)
-ax.bar_label(barres, labels=[f"{fr(v, 0)} k€" for v in ca.values], padding=3)
+ax.bar_label(barres, labels=[f"{fr(v, 0)} k$" for v in ca.values], padding=3)
 ax.set(ylim=(0, ca.max() * 1.15), yticks=[]); ax.grid(False); ax.spines["left"].set_visible(False)
 ax.set_title(f"Le Site et la Boutique font {ca[['Site', 'Boutique']].sum() / ca.sum() * 100:.0f} % du chiffre d'affaires 2025", loc="left", fontweight="bold")
 O.sauver(fig, "ch03-cah-c32.png")
@@ -619,9 +619,9 @@ Message : « décembre est le mois de pointe de 2025 ». Le titre est calculé, 
 d = j[j["annee"] == 2025].groupby("mois")["chiffre_affaires"].sum() / 1000
 pic = d.idxmax()
 assert pic == 12, "le message « décembre est le mois de pointe » n'est plus vrai"
-titre = f"Le mois {pic} est le mois de pointe de 2025 : {fr(d.max(), 0)} k€, soit {fr(d.max() / d.drop(pic).mean(), 1)} fois un mois ordinaire"
+titre = f"Le mois {pic} est le mois de pointe de 2025 : {fr(d.max(), 0)} k$, soit {fr(d.max() / d.drop(pic).mean(), 1)} fois un mois ordinaire"
 fig, ax = plt.subplots(figsize=(5.8, 3))
-ax.plot(d.index, d.values, color=style.BLEU, marker="o"); ax.set(xticks=range(1, 13), ylabel="k€")
+ax.plot(d.index, d.values, color=style.BLEU, marker="o"); ax.set(xticks=range(1, 13), ylabel="k$")
 ax.set_title(titre, loc="left", fontweight="bold", fontsize=9)
 O.sauver(fig, "ch03-cah-c33.png")
 print(titre)
@@ -629,7 +629,7 @@ print(titre)
 <!--sortie-->
 ```text
 figure : ch03-cah-c33.png
-Le mois 12 est le mois de pointe de 2025 : 184 k€, soit 1,8 fois un mois ordinaire
+Le mois 12 est le mois de pointe de 2025 : 184 k$, soit 1,8 fois un mois ordinaire
 ```
 <!--sortie-->
 
@@ -650,18 +650,18 @@ for k, c in enumerate(cm.columns):
     axes[1, k].set_ylim(0, cm.values.max() * 1.05); axes[1, k].set_xticks([1, 6, 12])
 axes[0, 0].set_ylabel("échelle libre"); axes[1, 0].set_ylabel("échelle commune")
 O.sauver(fig, "ch03-cah-c34.png")
-print("maximum mensuel (k€) :", cm.max().round(1).to_dict())
+print("maximum mensuel (k$) :", cm.max().round(1).to_dict())
 ```
 <!--sortie-->
 ```text
 figure : ch03-cah-c34.png
-maximum mensuel (k€) : {'Bien-être': 18.0, 'Cuisine': 33.7, 'Décoration': 60.9, 'Jardin': 56.7, 'Maison': 44.7, 'Papeterie': 7.8}
+maximum mensuel (k$) : {'Bien-être': 18.0, 'Cuisine': 33.7, 'Décoration': 60.9, 'Jardin': 56.7, 'Maison': 44.7, 'Papeterie': 7.8}
 ```
 <!--sortie-->
 
 ![Six catégories : échelle libre en haut, échelle commune en bas.](figures/ch03-cah-c34.png)
 
-L'**échelle commune** répond à « quelle catégorie pèse le plus, et de combien ? » ; l'**échelle libre** répond à « la saison est-elle la même dans toutes les catégories ? » (on compare des formes). Ici les maxima mensuels vont de 8 k€ (Papeterie) à 61 k€ (Décoration) : avec l'échelle commune, la Papeterie est écrasée mais on voit qu'elle est petite ; avec l'échelle libre, on lit sa saison mais on croirait qu'elle pèse autant que les autres. Plus les catégories diffèrent en taille, plus le choix compte.
+L'**échelle commune** répond à « quelle catégorie pèse le plus, et de combien ? » ; l'**échelle libre** répond à « la saison est-elle la même dans toutes les catégories ? » (on compare des formes). Ici les maxima mensuels vont de 8 k\$ (Papeterie) à 61 k\$ (Décoration) : avec l'échelle commune, la Papeterie est écrasée mais on voit qu'elle est petite ; avec l'échelle libre, on lit sa saison mais on croirait qu'elle pèse autant que les autres. Plus les catégories diffèrent en taille, plus le choix compte.
 
 ### Corrigé 3.5
 
@@ -766,7 +766,7 @@ pa <- inner_join(l, cm, by = "id_commande") |> filter(substr(date_commande, 1, 4
   group_by(id_commande, canal) |> summarise(panier = sum(montant), .groups = "drop")
 med <- pa |> group_by(canal) |> summarise(mediane = median(panier))
 p <- ggplot(pa, aes(panier)) + geom_histogram(binwidth = 20, fill = "#2a78d6") +
-  geom_vline(data = med, aes(xintercept = mediane), color = "#eb6834") + facet_wrap(~ canal) + coord_cartesian(xlim = c(0, 700)) + labs(x = "panier (€)", y = "commandes") + theme_minimal()
+  geom_vline(data = med, aes(xintercept = mediane), color = "#eb6834") + facet_wrap(~ canal) + coord_cartesian(xlim = c(0, 700)) + labs(x = "panier ($)", y = "commandes") + theme_minimal()
 ggsave(file.path(dirname(d), "figures", "ch03-cah-c39.png"), p, width = 7, height = 2.6, dpi = 200)
 print(as.data.frame(med |> mutate(mediane = round(mediane, 1))))
 ```
@@ -810,8 +810,8 @@ cat = x[x["annee"] == 2025].groupby("categorie", as_index=False)["montant"].sum(
 cat["part"] = cat["montant"] / cat["montant"].sum() * 100
 cat["k"] = cat["montant"] / 1000
 fig = px.bar(cat.sort_values("k", ascending=False), x="categorie", y="k", custom_data=["part"], template="simple_white")
-fig.update_traces(hovertemplate="<b>%{x}</b><br>%{y:,.0f} k€ — %{customdata[0]:.1f} % du total<extra></extra>", marker_color=style.BLEU)
-fig.update_layout(separators=", ", xaxis_title=None, yaxis_title="k€", title="Chiffre d'affaires 2025 par catégorie")
+fig.update_traces(hovertemplate="<b>%{x}</b><br>%{y:,.0f} k$ — %{customdata[0]:.1f} % du total<extra></extra>", marker_color=style.BLEU)
+fig.update_layout(separators=", ", xaxis_title=None, yaxis_title="k$", title="Chiffre d'affaires 2025 par catégorie")
 print("somme des parts :", round(cat["part"].sum(), 6), "| infobulle de la première barre :", fig.data[0].hovertemplate[:40])
 dossier = O.dossier_temp(); chemin = os.path.join(dossier, "cat.html"); fig.write_html(chemin, include_plotlyjs=True)
 O.capturer_html(chemin, os.path.join(O.FIG, "ch03-cah-c311.png"), 800, 420, survol=".bars .point >> nth=0")
@@ -819,7 +819,7 @@ O.supprimer_dossier(dossier)
 ```
 <!--sortie-->
 ```text
-somme des parts : 100.0 | infobulle de la première barre : <b>%{x}</b><br>%{y:,.0f} k€ — %{customda
+somme des parts : 100.0 | infobulle de la première barre : <b>%{x}</b><br>%{y:,.0f} k$ — %{customda
 capture existante : ch03-cah-c311.png
 ```
 <!--sortie-->
@@ -838,31 +838,31 @@ Le script se **rejoue en entier** à chaque changement : sans cache, le fichier 
 
 ### Corrigé 3.14
 
-Avec une liste vide, la fonction naïve filtre un tableau vide, et `.sum()` d'un tableau vide donne 0 : l'application affiche « 0 € » sans signaler que l'utilisateur n'a rien sélectionné. Selon le graphique, un tableau vide peut aussi lever une erreur. Le test appelle la fonction avec la liste vide.
+Avec une liste vide, la fonction naïve filtre un tableau vide, et `.sum()` d'un tableau vide donne 0 : l'application affiche « 0 \$ » sans signaler que l'utilisateur n'a rien sélectionné. Selon le graphique, un tableau vide peut aussi lever une erreur. Le test appelle la fonction avec la liste vide.
 
 ```python
 def maj_robuste(canaux):
     if not canaux:
         return "Choisissez au moins un canal."
     s = x[x["canal"].isin(canaux) & (x["annee"] == 2025)]
-    return f"{', '.join(canaux)} : {s['montant'].sum():,.0f} €".replace(",", " ")
+    return f"{', '.join(canaux)} : {s['montant'].sum():,.0f} $".replace(",", " ")
 
 def maj_naive(canaux):
     s = x[x["canal"].isin(canaux) & (x["annee"] == 2025)]
-    return f"{s['montant'].sum():,.0f} €"
+    return f"{s['montant'].sum():,.0f} $"
 
 print("naïve, liste vide :", maj_naive([]), "| robuste, liste vide :", maj_robuste([]))
-assert maj_robuste([]) != "0 €"
+assert maj_robuste([]) != "0 $"
 print("robuste, un canal :", maj_robuste(["Site"]))
 ```
 <!--sortie-->
 ```text
-naïve, liste vide : 0 € | robuste, liste vide : Choisissez au moins un canal.
-robuste, un canal : Site : 617 715 €
+naïve, liste vide : 0 $ | robuste, liste vide : Choisissez au moins un canal.
+robuste, un canal : Site : 617 715 $
 ```
 <!--sortie-->
 
-La version naïve ne plante pas mais **ment par omission** : un « 0 € » affiché en gros laisse croire que les ventes sont nulles. La version robuste dit ce qui se passe. Un tableau de bord doit prévoir l'état « rien de sélectionné » comme les autres.
+La version naïve ne plante pas mais **ment par omission** : un « 0 \$ » affiché en gros laisse croire que les ventes sont nulles. La version robuste dit ce qui se passe. Un tableau de bord doit prévoir l'état « rien de sélectionné » comme les autres.
 
 ### Corrigé 3.15
 
@@ -882,7 +882,7 @@ villes en commun : 4 ['Ville A', 'Ville C', 'Ville D', 'Ville E']
 ```
 <!--sortie-->
 
-Quatre villes sur cinq sont communes aux deux classements (A, C, D et E) : la différence tient à **Ville B**, deuxième en chiffre d'affaires mais absente du classement par habitant (170 000 habitants, environ 1 € chacun), remplacée par **Ville I**. Le lecteur du classement en **chiffre d'affaires** voit en Ville B un marché majeur ; celui du classement **par habitant** y voit un marché à peine exploité. Les deux ont raison pour leur question ; l'erreur est de présenter l'un comme s'il répondait à l'autre.
+Quatre villes sur cinq sont communes aux deux classements (A, C, D et E) : la différence tient à **Ville B**, deuxième en chiffre d'affaires mais absente du classement par habitant (170 000 habitants, environ 1 \$ chacun), remplacée par **Ville I**. Le lecteur du classement en **chiffre d'affaires** voit en Ville B un marché majeur ; celui du classement **par habitant** y voit un marché à peine exploité. Les deux ont raison pour leur question ; l'erreur est de présenter l'un comme s'il répondait à l'autre.
 
 ### Corrigé 3.16
 
@@ -892,10 +892,10 @@ par_ville["rapport_totaux"] = par_ville["ca"] / par_ville["habitants"]
 print(par_ville[["moy_taux", "rapport_totaux"]].round(2).to_string())
 fig, ax = plt.subplots(figsize=(5, 2.8))
 tri = par_ville["rapport_totaux"].sort_values()
-ax.barh(tri.index, tri.values, color=style.BLEU, height=0.55); ax.grid(axis="y", visible=False); ax.set_axisbelow(True); ax.set(xlabel="€ par habitant, 2025")
+ax.barh(tri.index, tri.values, color=style.BLEU, height=0.55); ax.grid(axis="y", visible=False); ax.set_axisbelow(True); ax.set(xlabel="$ par habitant, 2025")
 ax.set_title("Chiffre d'affaires par habitant et par région", loc="left", fontweight="bold", fontsize=10)
 O.sauver(fig, "ch03-cah-c316.png")
-print("écart maximal entre les deux méthodes :", round((par_ville["moy_taux"] - par_ville["rapport_totaux"]).abs().max(), 2), "€")
+print("écart maximal entre les deux méthodes :", round((par_ville["moy_taux"] - par_ville["rapport_totaux"]).abs().max(), 2), "$")
 ```
 <!--sortie-->
 ```text
@@ -906,10 +906,10 @@ Région 2      1.07            0.69
 Région 3      3.92            2.01
 Région 4      0.53            0.30
 figure : ch03-cah-c316.png
-écart maximal entre les deux méthodes : 1.92 €
+écart maximal entre les deux méthodes : 1.92 $
 ```
 <!--sortie-->
 
 ![Chiffre d'affaires par habitant et par région, calculé par le rapport des totaux.](figures/ch03-cah-c316.png)
 
-La **bonne** méthode est le **rapport des totaux** : le chiffre d'affaires de la région divisé par sa population. La moyenne des rapports donne le même poids à une petite ville et à une grande, alors qu'elles n'ont pas le même nombre d'habitants : c'est une moyenne **non pondérée** de taux. Ici le classement des régions est le même, mais les valeurs sont presque **doublées** (3,92 € contre 2,01 € pour la Région 3) : on aurait annoncé un chiffre faux. Pour quatre régions, des **barres** suffisent et valent mieux : le classement est immédiat et les valeurs sont écrites ; une carte de quatre zones n'apporterait que la position, dont la question ne parle pas.
+La **bonne** méthode est le **rapport des totaux** : le chiffre d'affaires de la région divisé par sa population. La moyenne des rapports donne le même poids à une petite ville et à une grande, alors qu'elles n'ont pas le même nombre d'habitants : c'est une moyenne **non pondérée** de taux. Ici le classement des régions est le même, mais les valeurs sont presque **doublées** (3,92 \$ contre 2,01 \$ pour la Région 3) : on aurait annoncé un chiffre faux. Pour quatre régions, des **barres** suffisent et valent mieux : le classement est immédiat et les valeurs sont écrites ; une carte de quatre zones n'apporterait que la position, dont la question ne parle pas.

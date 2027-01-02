@@ -57,17 +57,17 @@ figure : ch04-pyramide.png
 
 Voici la même analyse racontée de deux façons. D'abord dans l'ordre du travail.
 
-> « Nous avons d'abord exploré les données de 2023 à 2025, puis nous avons constaté que les jours de promotion comptent en moyenne 7,8 % de commandes en plus. Nous avons ensuite construit une régression avec des effets de mois et de jour de semaine, une tendance, la pluie et la publicité, avec des erreurs robustes à l'autocorrélation. Le coefficient de la promotion correspond à un effet de 19,2 %, avec un intervalle de confiance de 13,5 à 25,1 %. Nous avons enfin calculé la marge contrefactuelle. Il en ressort que la marge est inférieure de 17 884 € à ce qu'elle aurait été sans promotion. »
+> « Nous avons d'abord exploré les données de 2023 à 2025, puis nous avons constaté que les jours de promotion comptent en moyenne 7,8 % de commandes en plus. Nous avons ensuite construit une régression avec des effets de mois et de jour de semaine, une tendance, la pluie et la publicité, avec des erreurs robustes à l'autocorrélation. Le coefficient de la promotion correspond à un effet de 19,2 %, avec un intervalle de confiance de 13,5 à 25,1 %. Nous avons enfin calculé la marge contrefactuelle. Il en ressort que la marge est inférieure de 17 884 \$ à ce qu'elle aurait été sans promotion. »
 
 Puis dans l'ordre de la pyramide.
 
-> « Les promotions font perdre de l'argent : environ 18 000 € de marge sur les 153 jours de promotion. Elles ajoutent bien des commandes (environ 19 %), mais chaque commande rapporte 24 € au lieu de 32 € et le gain de volume ne compense pas les remises. Il faudrait 36 % de commandes en plus pour s'en sortir. Nous recommandons de baisser la remise et de tester la prochaine promotion sur une partie des jours. »
+> « Les promotions font perdre de l'argent : environ 18 000 \$ de marge sur les 153 jours de promotion. Elles ajoutent bien des commandes (environ 19 %), mais chaque commande rapporte 24 \$ au lieu de 32 \$ et le gain de volume ne compense pas les remises. Il faudrait 36 % de commandes en plus pour s'en sortir. Nous recommandons de baisser la remise et de tester la prochaine promotion sur une partie des jours. »
 
 Les deux textes disent la même chose, mais pas au même lecteur. Mesurons-le, sans prétendre que ces mesures remplacent le jugement.
 
 ```python hide
-avant = ("Nous avons d'abord exploré les données de 2023 à 2025, puis nous avons constaté que les jours de promotion comptent en moyenne 7,8 % de commandes en plus. Nous avons ensuite construit une régression avec des effets de mois et de jour de semaine, une tendance, la pluie et la publicité, avec des erreurs robustes à l'autocorrélation. Le coefficient de la promotion correspond à un effet de 19,2 %, avec un intervalle de confiance de 13,5 à 25,1 %. Nous avons enfin calculé la marge contrefactuelle. Il en ressort que la marge est inférieure de 17 884 € à ce qu'elle aurait été sans promotion.")
-apres = ("Les promotions font perdre de l'argent : environ 18 000 € de marge sur les 153 jours de promotion. Elles ajoutent bien des commandes (environ 19 %), mais chaque commande rapporte 24 € au lieu de 32 € et le gain de volume ne compense pas les remises. Il faudrait 36 % de commandes en plus pour s'en sortir. Nous recommandons de baisser la remise et de tester la prochaine promotion sur une partie des jours.")
+avant = ("Nous avons d'abord exploré les données de 2023 à 2025, puis nous avons constaté que les jours de promotion comptent en moyenne 7,8 % de commandes en plus. Nous avons ensuite construit une régression avec des effets de mois et de jour de semaine, une tendance, la pluie et la publicité, avec des erreurs robustes à l'autocorrélation. Le coefficient de la promotion correspond à un effet de 19,2 %, avec un intervalle de confiance de 13,5 à 25,1 %. Nous avons enfin calculé la marge contrefactuelle. Il en ressort que la marge est inférieure de 17 884 $ à ce qu'elle aurait été sans promotion.")
+apres = ("Les promotions font perdre de l'argent : environ 18 000 $ de marge sur les 153 jours de promotion. Elles ajoutent bien des commandes (environ 19 %), mais chaque commande rapporte 24 $ au lieu de 32 $ et le gain de volume ne compense pas les remises. Il faudrait 36 % de commandes en plus pour s'en sortir. Nous recommandons de baisser la remise et de tester la prochaine promotion sur une partie des jours.")
 ```
 
 ```python
@@ -162,19 +162,19 @@ commandes par jour : + 7.8 % | chiffre d'affaires par jour : -1.2 %
 
 #### Troisième figure : le coût
 
-![La marge des 153 jours de promotion. Sans promotion, elle aurait été de 146 k€ ; les commandes en plus apportent 28 k€, mais les remises accordées à toutes les commandes en retirent 46 k€.](figures/ch04-recit-3-marge.png)
+![La marge des 153 jours de promotion. Sans promotion, elle aurait été de 146 k\$ ; les commandes en plus apportent 28 k\$, mais les remises accordées à toutes les commandes en retirent 46 k\$.](figures/ch04-recit-3-marge.png)
 
-Chaque commande vendue hors promotion rapporte **32 €** de marge brute ; en promotion, **24 €**. Les commandes en plus ne compensent pas la remise accordée à **toutes** les commandes, y compris celles qui auraient eu lieu de toute façon. La cascade ci-dessus le décompose, et l'on vérifie que ses morceaux se somment bien.
+Chaque commande vendue hors promotion rapporte **32 \$** de marge brute ; en promotion, **24 \$**. Les commandes en plus ne compensent pas la remise accordée à **toutes** les commandes, y compris celles qui auraient eu lieu de toute façon. La cascade ci-dessus le décompose, et l'on vérifie que ses morceaux se somment bien.
 
 ```python
 sans, gain, remise = casc["sans"], casc["gain"], casc["remise"]
-print("marge sans promotion :", O.fr(sans, 0), "€ | commandes en plus :", O.fr(gain, 0, True), "€ | remises :", O.fr(remise, 0, True), "€")
-print("somme :", O.fr(sans + gain + remise, 0), "€ = marge réelle :", O.fr(a["marge_reelle"], 0), "€ | incrément :", O.fr(a["inc"], 0), "€")
+print("marge sans promotion :", O.fr(sans, 0), "$ | commandes en plus :", O.fr(gain, 0, True), "$ | remises :", O.fr(remise, 0, True), "$")
+print("somme :", O.fr(sans + gain + remise, 0), "$ = marge réelle :", O.fr(a["marge_reelle"], 0), "$ | incrément :", O.fr(a["inc"], 0), "$")
 ```
 <!--sortie-->
 ```text
-marge sans promotion : 145 861 € | commandes en plus : +27 969 € | remises : −45 854 €
-somme : 127 977 € = marge réelle : 127 977 € | incrément : −17 884 €
+marge sans promotion : 145 861 $ | commandes en plus : +27 969 $ | remises : −45 854 $
+somme : 127 977 $ = marge réelle : 127 977 $ | incrément : −17 884 $
 ```
 
 #### Quatrième figure : le seuil
@@ -184,12 +184,12 @@ somme : 127 977 € = marge réelle : 127 977 € | incrément : −17 884
 Un lecteur sceptique demande : « et si l'effet était plus grand que vous ne dites ? » La quatrième figure répond **à l'avance** : même à la borne haute de l'intervalle (25 %), la marge est négative ; il faudrait **plus de 35 % de commandes en plus** pour que les promotions rapportent. C'est un argument plus fort qu'une estimation ponctuelle, parce qu'il survit à l'incertitude.
 
 ```python
-print("incrément de marge : borne haute de l'effet", O.fr(a["inc_bas"], 0), "€ | estimation", O.fr(a["inc"], 0), "€ | borne basse", O.fr(a["inc_haut"], 0), "€")
+print("incrément de marge : borne haute de l'effet", O.fr(a["inc_bas"], 0), "$ | estimation", O.fr(a["inc"], 0), "$ | borne basse", O.fr(a["inc_haut"], 0), "$")
 print("seuil de bascule : +", O.fr(a["seuil"] * 100, 1), "% de commandes")
 ```
 <!--sortie-->
 ```text
-incrément de marge : borne haute de l'effet −10 986 € | estimation −17 884 € | borne basse −25 125 €
+incrément de marge : borne haute de l'effet −10 986 $ | estimation −17 884 $ | borne basse −25 125 $
 seuil de bascule : + 35,8 % de commandes
 ```
 
@@ -218,7 +218,7 @@ figure : ch04-storyboard.png
 | 1 | Trois promotions par an, 153 jours, et les ventes montent | calendrier des promotions | « De quoi parle-t-on ? » |
 | 2 | En comparaison brute, +8 % de commandes mais un chiffre d'affaires stable | figure 1 | « Pourquoi se poser la question ? » |
 | 3 | À saison égale, +19 % de commandes | figure 2 et son intervalle | « Les promotions marchent-elles ? » |
-| 4 | Mais chaque commande rapporte 8 € de moins : −18 k€ de marge | figure 3 | « Et l'argent ? » |
+| 4 | Mais chaque commande rapporte 8 \$ de moins : −18 k\$ de marge | figure 3 | « Et l'argent ? » |
 | 5 | Réduire la remise, cibler, tester | seuil (figure 4) et plan de mesure | « Que fait-on ? » |
 
 #### Ce qui va dans le récit, ce qui va en annexe

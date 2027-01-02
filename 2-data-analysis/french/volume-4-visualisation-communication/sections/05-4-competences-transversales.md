@@ -54,14 +54,14 @@ x = x[x["date_commande"] >= "2025-01-01"]
 brut = x["montant"].sum()
 rembourse = ret[ret["id_ligne"].isin(x["id_ligne"])]["montant_rembourse"].sum()
 assert round(brut) == round(pd.read_csv(os.path.join(D, "budget_reel_2025.csv"))["ca_reel"].sum())
-print(f"CA 2025 brut : {brut:,.0f} € | remboursements : {rembourse:,.0f} € | CA net de retours : {brut - rembourse:,.0f} €".replace(",", " "))
+print(f"CA 2025 brut : {brut:,.0f} $ | remboursements : {rembourse:,.0f} $ | CA net de retours : {brut - rembourse:,.0f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-CA 2025 brut : 1 324 764 € | remboursements : 84 469 € | CA net de retours : 1 240 295 €
+CA 2025 brut : 1 324 764 $ | remboursements : 84 469 $ | CA net de retours : 1 240 295 $
 ```
 
-Un chiffre d'affaires de **1 324 764 €** pour la gérante, de **1 240 295 €** pour la comptable : l'écart de **84 469 €** (6,4 %) est exactement le montant des remboursements. Personne n'a fait d'erreur : on a **deux définitions** du « chiffre d'affaires » (brut ou net de retours). La solution est de **nommer** les deux (« CA brut », « CA net de retours »), d'indiquer lequel fait foi pour quelle décision, et de l'écrire dans le dictionnaire. Le même mécanisme explique bien d'autres désaccords : un « retard » est-il une livraison après la date promise ou après la date d'expédition annoncée ? Une « commande » inclut-elle les commandes annulées ?
+Un chiffre d'affaires de **1 324 764 \$** pour la gérante, de **1 240 295 \$** pour la comptable : l'écart de **84 469 \$** (6,4 %) est exactement le montant des remboursements. Personne n'a fait d'erreur : on a **deux définitions** du « chiffre d'affaires » (brut ou net de retours). La solution est de **nommer** les deux (« CA brut », « CA net de retours »), d'indiquer lequel fait foi pour quelle décision, et de l'écrire dans le dictionnaire. Le même mécanisme explique bien d'autres désaccords : un « retard » est-il une livraison après la date promise ou après la date d'expédition annoncée ? Une « commande » inclut-elle les commandes annulées ?
 
 > ⚠️ **Piège.** Ne dites jamais « c'est votre chiffre qui est faux ». Dites « nos chiffres diffèrent ; cherchons pourquoi ». Un désaccord traité comme un problème commun se règle en une heure ; traité comme un procès, il dure des semaines.
 

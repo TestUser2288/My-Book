@@ -136,7 +136,7 @@ def fig_daltonisme(nom="ch05-daltonisme.png"):
 
 def fig_trois_publics(nom="ch05-trois-publics.png", f=None):
     fig, ax = plt.subplots(figsize=(8.6, 4.0)); ax.axis("off"); ax.set_xlim(0, 12); ax.set_ylim(0, 6)
-    txt = [("La gérante", S.BLEU, "Les soldes font vendre\nplus, mais pas gagner\nplus : nous perdons\nenviron {p} € de marge\npar édition. À revoir."),
+    txt = [("La gérante", S.BLEU, "Les soldes font vendre\nplus, mais pas gagner\nplus : nous perdons\nenviron {p} $ de marge\npar édition. À revoir."),
            ("La logistique", S.AQUA, "Les jours de soldes, les\ncommandes montent\nd'environ {e} % :\nprévoyez personnel\net colis."),
            ("Le financeur", S.VIOLET, "Effet des soldes sur la\nmarge : négatif dans\n{s} % des simulations ;\nil faudrait +{sd} %\nde commandes.")]
     for i, (t, c, s) in enumerate(txt):
@@ -169,12 +169,12 @@ def fig_reco(f, nom="ch05-reco-graphique.png"):
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     reel, cf = f["marge_reelle"] / 1000, (f["marge_reelle"] - f["incr"]) / 1000
     ax.bar(["Sans soldes\n(estimé)", "Avec soldes\n(réel)"], [cf, reel], color=[S.MUET, S.BLEU], width=0.55)
-    ax.set_ylim(0, cf * 1.25); ax.set_ylabel("Marge brute hors taxe (k€)")
+    ax.set_ylim(0, cf * 1.25); ax.set_ylabel("Marge brute hors taxe (k$)")
     ax.plot([-0.27, 1.45], [cf, cf], color=S.MUET, lw=1, ls=":")
     ax.annotate("", xy=(1.45, reel), xytext=(1.45, cf), arrowprops=dict(arrowstyle="->", color=S.ROUGE, lw=2))
-    ax.text(1.52, (cf + reel) / 2, f"− {abs(f['incr']) / 1000:.0f} k€", color=S.ROUGE, fontsize=11, weight="bold", va="center")
+    ax.text(1.52, (cf + reel) / 2, f"− {abs(f['incr']) / 1000:.0f} k$", color=S.ROUGE, fontsize=11, weight="bold", va="center")
     for i, v in enumerate([cf, reel]):
-        ax.text(i, v / 2, f"{v:.0f} k€", ha="center", fontsize=10, color="white", weight="bold")
+        ax.text(i, v / 2, f"{v:.0f} k$", ha="center", fontsize=10, color="white", weight="bold")
     ax.set_xlim(-0.6, 2.1)
     ax.set_title("Les 153 jours de soldes ont fait perdre de la marge", loc="left")
     S.save(fig, nom)

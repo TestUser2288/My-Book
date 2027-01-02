@@ -2,7 +2,7 @@
 """Données SIMULÉES de la série 2 (Data Analyst), volume I « Fondations » — graines fixes, tout est fictif.
 
 Univers : **la boutique** (une petite enseigne de maison et de décoration : 6 catégories, 120 produits), ses clients (« Ville A … Ville T »), ses trois canaux
-(`Boutique`, `Site`, `Réseaux`), montants en €. Vous êtes l'analyste récemment embauchée ; la gérante vous pose des questions.
+(`Boutique`, `Site`, `Réseaux`), montants en $. Vous êtes l'analyste récemment embauchée ; la gérante vous pose des questions.
 
 Usage : python build/donnees_a1.py → écrit donnees/ (≈ 40 s). Les fonctions retournent des DataFrames (graine par défaut).
 
@@ -11,7 +11,7 @@ VÉRITÉ PROGRAMMÉE (à révéler dans les chapitres quand c'est instructif)
 clients.csv (6 000 clients) : 4 000 clients déjà inscrits au 1er janvier 2023 (inscription 2018–2022) + 2 000 inscrits pendant 2023–2025 ; `annee_naissance` (âge moyen ≈ 43 ans),
     `ville` (20 villes, poids décroissants), `canal_acquisition`, `fidelite` (carte : 35 %), `email_valide` (92 %), `consentement_marketing` (60 %). Chaque client a une
     « propension » gamma (hétérogénéité) : quelques gros clients, beaucoup de petits.
-produits.csv (120 produits) : 6 catégories × 20 ; `prix_vente` € TTC (Cuisine 8–60, Maison 12–150, Décoration 6–120, Papeterie 3–25, Jardin 8–180, Bien-être 7–70),
+produits.csv (120 produits) : 6 catégories × 20 ; `prix_vente` $ TTC (Cuisine 8–60, Maison 12–150, Décoration 6–120, Papeterie 3–25, Jardin 8–180, Bien-être 7–70),
     `cout_achat` = 40–65 % du prix, 8 fournisseurs (« Fournisseur A… H ») ; hausse de prix de 3 % le 1er janvier 2025.
 commandes.csv / lignes_commande.csv (2023-01-01 → 2025-12-31 ; ≈ 36 000 commandes, ≈ 83 000 lignes) : intensité quotidienne = base × tendance (+6 %/an) × saison
     (mensuelle : creux de janvier-février et d'été, pic de novembre-décembre) × jour de semaine (samedi +40 %, dimanche −35 %) × promotion (+18 % des commandes les jours de promotion :
@@ -22,7 +22,7 @@ commandes.csv / lignes_commande.csv (2023-01-01 → 2025-12-31 ; ≈ 36 000 comm
 retours.csv : ≈ 6 % des lignes ; taux de retour : Site 9 %, Boutique 3 %, Réseaux 7 % ; motifs : défaut, mauvais choix de taille/modèle, livraison tardive, changement d'avis, autre.
 jours_exploitation.csv (1 096 jours) : commandes et chiffre d'affaires du jour, `temperature_moy` (Ville A : sinusoïde de moyenne 13 °C, amplitude 9 °C, bruit 2,5 °C), `pluie_mm`,
     `promo_active`, `depense_pub` (dépense publicitaire quotidienne moyenne, plus forte en novembre-décembre et au printemps : elle est CORRÉLÉE à la saison, d'où une corrélation
-    avec les ventes qui n'est pas causale à elle seule ; vrai effet programmé : +1,5 % de commandes pour +1 000 € de dépense hebdomadaire). La corrélation température–ventes de Jardin est forte
+    avec les ventes qui n'est pas causale à elle seule ; vrai effet programmé : +1,5 % de commandes pour +1 000 $ de dépense hebdomadaire). La corrélation température–ventes de Jardin est forte
     mais passe par la saison.
 enquete_satisfaction.csv (≈ 960 réponses sur ≈ 3 900 invitations : tous les clients ayant commandé en 2025) : satisfaction globale 1–5, livraison, prix, conseil (Boutique seulement), recommandation 0–10, commentaire court ;
     biais de réponse : répondent davantage les clients récents, les clients très satisfaits ou très mécontents, et les clients avec carte ; quelques doublons (3 %), de la ligne droite (« straight-lining », 4 %),
@@ -118,7 +118,7 @@ def univers(seed=6103):
     dow = dates.dayofweek.values
     wk = np.array([0.95, 0.9, 0.95, 1.0, 1.15, 1.4, 0.65])[dow]
     sais = SAISON[dates.month.values - 1]
-    # dépense publicitaire quotidienne : liée à la saison (novembre-décembre, printemps), avec du bruit ; effet causal programmé : +1,5 % par 1 000 € hebdomadaires
+    # dépense publicitaire quotidienne : liée à la saison (novembre-décembre, printemps), avec du bruit ; effet causal programmé : +1,5 % par 1 000 $ hebdomadaires
     pub_base = 120 + 260 * (np.isin(dates.month.values, [11, 12])) + 110 * np.isin(dates.month.values, [3, 4, 5]) + 80 * promo
     pub = np.clip(pub_base * np.exp(rng.normal(0, 0.25, nd)), 20, None)
     pub_hebdo = pd.Series(pub).rolling(7, min_periods=1).sum().values

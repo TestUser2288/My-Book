@@ -65,16 +65,16 @@ Construisons maintenant la page du niveau 1. Elle présente six chiffres, un gra
 ```python
 k, _ = O.kpi_semaine(d, "2025-12-22")
 cs, ad = k["cette_semaine"], k["an_dernier"]
-print(f"CA {cs['ca'] / 1000:.1f} k€ ({cs['ca'] / ad['ca'] - 1:+.1%}) | commandes {cs['commandes']:.0f} ({cs['commandes'] / ad['commandes'] - 1:+.1%})")
-print(f"panier {cs['panier']:.1f} € ({cs['panier'] / ad['panier'] - 1:+.1%}) | marge {cs['taux_marge']:.1%} ({(cs['taux_marge'] - ad['taux_marge']) * 100:+.1f} pts)")
+print(f"CA {cs['ca'] / 1000:.1f} k$ ({cs['ca'] / ad['ca'] - 1:+.1%}) | commandes {cs['commandes']:.0f} ({cs['commandes'] / ad['commandes'] - 1:+.1%})")
+print(f"panier {cs['panier']:.1f} $ ({cs['panier'] / ad['panier'] - 1:+.1%}) | marge {cs['taux_marge']:.1%} ({(cs['taux_marge'] - ad['taux_marge']) * 100:+.1f} pts)")
 ```
 <!--sortie-->
 ```text
-CA 44.2 k€ (+34.9%) | commandes 441 (+19.2%)
-panier 100.2 € (+13.2%) | marge 39.4% (+2.2 pts)
+CA 44.2 k$ (+34.9%) | commandes 441 (+19.2%)
+panier 100.2 $ (+13.2%) | marge 39.4% (+2.2 pts)
 ```
 
-Sur ces quatre chiffres, la semaine est **excellente** : 44,2 k€ de chiffre d'affaires (+34,9 % sur l'an dernier), 441 commandes (+19,2 %), un panier moyen de 100,2 € (+13,2 %) et un taux de marge brute de 39,4 % (+2,2 points). C'est la **deuxième meilleure semaine de 2025**. Mais la gérante a demandé qu'on lui dise **quand quelque chose ne va pas**, et deux indicateurs ne vont pas bien du tout. Les alertes utilisent la règle de 6.3.5 : on compare la semaine à la **moyenne des 26 semaines précédentes**, avec une **limite à trois écarts-types**.
+Sur ces quatre chiffres, la semaine est **excellente** : 44,2 k\$ de chiffre d'affaires (+34,9 % sur l'an dernier), 441 commandes (+19,2 %), un panier moyen de 100,2 \$ (+13,2 %) et un taux de marge brute de 39,4 % (+2,2 points). C'est la **deuxième meilleure semaine de 2025**. Mais la gérante a demandé qu'on lui dise **quand quelque chose ne va pas**, et deux indicateurs ne vont pas bien du tout. Les alertes utilisent la règle de 6.3.5 : on compare la semaine à la **moyenne des 26 semaines précédentes**, avec une **limite à trois écarts-types**.
 
 ```python
 t0 = pd.Timestamp("2025-12-22")
@@ -191,7 +191,7 @@ CA 2025 : SQL 1324763.72 | pandas 1324763.72
 semaine du 22/12 : table de faits 44167.99 | page 44167.99
 ```
 
-Les deux calculs du chiffre d'affaires 2025 donnent **1 324 763,72 €** (SQL et pandas) et la semaine du 22 décembre **44 167,99 €** de deux manières : la page affiche bien ce que la table contient. On ajoute le **rapprochement avec une source indépendante** quand il en existe une (la comptabilité, les relevés de caisse), et l'on **explique** l'écart jusqu'au centime, comme au volume II (section 3.3).
+Les deux calculs du chiffre d'affaires 2025 donnent **1 324 763,72 \$** (SQL et pandas) et la semaine du 22 décembre **44 167,99 \$** de deux manières : la page affiche bien ce que la table contient. On ajoute le **rapprochement avec une source indépendante** quand il en existe une (la comptabilité, les relevés de caisse), et l'on **explique** l'écart jusqu'au centime, comme au volume II (section 3.3).
 
 > 🧭 **En pratique.** Gardez un petit **classeur de recette** : une page par indicateur, avec la valeur affichée par le tableau de bord, la valeur recalculée à part, l'écart, la date et la personne qui a vérifié. Il sert à **chaque** modification du modèle ou d'une mesure.
 

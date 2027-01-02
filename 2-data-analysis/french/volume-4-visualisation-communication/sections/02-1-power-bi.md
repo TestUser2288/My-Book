@@ -54,7 +54,7 @@ dim_produit     120        True                0
 lignes de faits : 83905 | CA 2023-2025 : 3653157
 ```
 
-Les quatre dimensions ont des clés uniques (1 096 jours, 120 produits, 6 000 clients, 3 canaux) et **aucune ligne de faits n'est orpheline** : chacune des 83 905 lignes trouve son jour, son produit, son client et son canal. Le modèle est sain, et le chiffre d'affaires total de la période, 3 653 157 €, est celui qu'on obtient en sommant les lignes sans aucune jointure.
+Les quatre dimensions ont des clés uniques (1 096 jours, 120 produits, 6 000 clients, 3 canaux) et **aucune ligne de faits n'est orpheline** : chacune des 83 905 lignes trouve son jour, son produit, son client et son canal. Le modèle est sain, et le chiffre d'affaires total de la période, 3 653 157 \$, est celui qu'on obtient en sommant les lignes sans aucune jointure.
 
 ![Le modèle en étoile de la boutique, calculé par pandas : une table de faits au centre, quatre dimensions autour. Chaque relation relie une clé unique (1) à plusieurs lignes de faits (n). Maquette dessinée avec les effectifs réels.](figures/ch02-schema-etoile.png)
 
@@ -81,7 +81,7 @@ Relier les tables par une clé qui n'est pas unique est l'erreur la plus fréque
 | 5 | Vase | 10 |
 | 6 | Plaid | 50 |
 
-Les six lignes totalisent 160 €. Si l'on relie à la dimension des produits **par le nom**, chaque ligne « Vase » trouve **deux** correspondances (P1 et P3) : elle est comptée deux fois. On obtient neuf lignes et 210 € au lieu de 160 €, soit les 50 € des trois vases comptés en double. Dans la boutique, **chaque nom de produit est porté par deux produits** : c'est le piège du volume II. Essayons.
+Les six lignes totalisent 160 \$. Si l'on relie à la dimension des produits **par le nom**, chaque ligne « Vase » trouve **deux** correspondances (P1 et P3) : elle est comptée deux fois. On obtient neuf lignes et 210 \$ au lieu de 160 \$, soit les 50 \$ des trois vases comptés en double. Dans la boutique, **chaque nom de produit est porté par deux produits** : c'est le piège du volume II. Essayons.
 
 ```python hide
 jouet_faits = pd.DataFrame({"id_ligne": range(1, 7), "nom_produit": ["Vase", "Bougie", "Vase", "Bougie", "Vase", "Plaid"], "montant": [20, 30, 20, 30, 10, 50]})
@@ -100,7 +100,7 @@ print(len(faits), "->", len(par_nom), "lignes | CA :", round(faits["montant"].su
 83905 -> 167810 lignes | CA : 3653157 -> 7306315
 ```
 
-Le chiffre d'affaires est **doublé** (7,31 M€ au lieu de 3,65 M€) sans qu'aucune erreur n'apparaisse. Dans un outil de tableaux de bord, ce sont les **relations** du modèle qui jouent ce rôle de jointure : si l'on en déclare une sur une colonne non unique, l'outil refuse parfois (il demande une relation « plusieurs à plusieurs »), parfois accepte et calcule faux. Règle : **relier par des identifiants uniques, jamais par des libellés**, et vérifier les effectifs après chaque relation.
+Le chiffre d'affaires est **doublé** (7,31 M\$ au lieu de 3,65 M\$) sans qu'aucune erreur n'apparaisse. Dans un outil de tableaux de bord, ce sont les **relations** du modèle qui jouent ce rôle de jointure : si l'on en déclare une sur une colonne non unique, l'outil refuse parfois (il demande une relation « plusieurs à plusieurs »), parfois accepte et calcule faux. Règle : **relier par des identifiants uniques, jamais par des libellés**, et vérifier les effectifs après chaque relation.
 
 > ⚠️ **Piège.** Une relation « plusieurs à plusieurs » est presque toujours le **symptôme** d'une dimension mal construite, pas une fonctionnalité à utiliser. Avant de l'accepter, cherchez la colonne qui rend la clé unique (ici, `id_produit`).
 
@@ -125,7 +125,7 @@ assert (round(ca_2025), round(ca_jardin), round(ca_jardin_site)) == (1324764, 35
 1324764 353955 166201
 ```
 
-La mesure « chiffre d'affaires » vaut 1 324 764 € sur l'ensemble de 2025, 353 955 € dans le contexte « catégorie Jardin », et 166 201 € dans le contexte « catégorie Jardin **et** canal Site » : une seule recette, trois contextes.
+La mesure « chiffre d'affaires » vaut 1 324 764 \$ sur l'ensemble de 2025, 353 955 \$ dans le contexte « catégorie Jardin », et 166 201 \$ dans le contexte « catégorie Jardin **et** canal Site » : une seule recette, trois contextes.
 
 Cette distinction a une conséquence pratique, qu'illustrent trois règles.
 

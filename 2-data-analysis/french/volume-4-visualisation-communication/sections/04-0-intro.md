@@ -12,13 +12,13 @@ D = os.environ["DONNEES"]
 d = O.charger(D)
 a = O.analyse_promo(d)
 print("jours :", len(d["j"]), "| lignes de commande :", len(d["x"]), "| livraisons :", len(d["liv"]))
-print("effet de la promotion : %+.1f %% [%+.1f ; %+.1f] | incrément de marge %.0f € | seuil %+.1f %%" % (a["e"] * 100, a["e_bas"] * 100, a["e_haut"] * 100, a["inc"], a["seuil"] * 100))
+print("effet de la promotion : %+.1f %% [%+.1f ; %+.1f] | incrément de marge %.0f $ | seuil %+.1f %%" % (a["e"] * 100, a["e_bas"] * 100, a["e_haut"] * 100, a["inc"], a["seuil"] * 100))
 assert round(a["e"] * 100, 1) == 19.2 and round(a["inc"]) == -17884 and a["jours"] == 153
 ```
 <!--sortie-->
 ```text
 jours : 1096 | lignes de commande : 83905 | livraisons : 19420
-effet de la promotion : +19.2 % [+13.5 ; +25.1] | incrément de marge -17884 € | seuil +35.8 %
+effet de la promotion : +19.2 % [+13.5 ; +25.1] | incrément de marge -17884 $ | seuil +35.8 %
 ```
 
 Un mardi matin, la gérante repose sur votre bureau le rapport que vous lui aviez remis la semaine précédente : douze pages, dix-sept figures, un tableau de régression en annexe. Elle l'a lu. Elle sourit poliment, puis elle pose la question que tout analyste finit par entendre : « C'est très complet. **Et alors, qu'est-ce que je fais ?** »

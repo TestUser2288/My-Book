@@ -9,7 +9,7 @@ Le fichier `villes.csv` donne, pour chaque ville, deux coordonnées (`x_km`, `y_
 ```python
 v = O.ventes_villes(x)
 print(v.sort_values("ca", ascending=False)[["region", "habitants", "ca", "par_habitant"]].head(5).round({"ca": 0, "par_habitant": 1}))
-print("chiffre d'affaires total des 20 villes :", O.fr(v["ca"].sum()), "€ | habitants :", O.fr(v["habitants"].sum()))
+print("chiffre d'affaires total des 20 villes :", O.fr(v["ca"].sum()), "$ | habitants :", O.fr(v["habitants"].sum()))
 ```
 <!--sortie-->
 ```text
@@ -20,7 +20,7 @@ Ville B  Région 1     170000  164880.0           1.0
 Ville C  Région 3      11300  121696.0          10.8
 Ville D  Région 3      17000  116870.0           6.9
 Ville E  Région 3      47800  102757.0           2.1
-chiffre d'affaires total des 20 villes : 1 324 764 € | habitants : 1 307 700
+chiffre d'affaires total des 20 villes : 1 324 764 $ | habitants : 1 307 700
 ```
 <!--sortie-->
 
@@ -34,7 +34,7 @@ Quand on a un **nombre par lieu**, la carte la plus fidèle est souvent celle de
 fig, ax = plt.subplots(figsize=(6.4, 4.6))
 ax.scatter(v["x_km"], v["y_km"], s=v["ca"] / v["ca"].max() * 1500, color=style.BLEU, alpha=0.55, edgecolor="white")
 for ville, r in v.nlargest(5, "ca").iterrows():
-    ax.annotate(f"{ville}\n{r['ca'] / 1000:.0f} k€", (r["x_km"], r["y_km"]), ha="center", va="center", fontsize=8, color=style.ENCRE)
+    ax.annotate(f"{ville}\n{r['ca'] / 1000:.0f} k$", (r["x_km"], r["y_km"]), ha="center", va="center", fontsize=8, color=style.ENCRE)
 ax.set(xlabel="km (plan fictif)", ylabel="km", aspect="equal", xlim=(-5, 125), ylim=(-5, 95)); ax.grid(False)
 ax.set_title("Chiffre d'affaires 2025 par ville (surface du cercle proportionnelle)", loc="left", fontweight="bold", fontsize=10)
 O.sauver(fig, "ch03-carte-cercles.png")
@@ -60,7 +60,7 @@ from matplotlib.patches import Polygon
 pts = v[["x_km", "y_km"]].to_numpy()
 zones = O.voronoi_polygones(pts, borne=(0, 120, 0, 90))
 fig, axes = plt.subplots(1, 2, figsize=(9, 3.8))
-for ax, col, titre in zip(axes, ("ca", "par_habitant"), ("chiffre d'affaires (k€)", "chiffre d'affaires par habitant (€)")):
+for ax, col, titre in zip(axes, ("ca", "par_habitant"), ("chiffre d'affaires (k$)", "chiffre d'affaires par habitant ($)")):
     val = v[col] / (1000 if col == "ca" else 1)
     norm = plt.Normalize(val.min(), val.max())
     for poly, valeur in zip(zones, val):
@@ -79,7 +79,7 @@ zones : 20 | ville la plus foncée, par habitant : Ville C | en chiffre d'affair
 
 ![Deux cartes colorées du même plan fictif : à gauche le chiffre d'affaires, à droite le chiffre d'affaires par habitant.](figures/ch03-carte-choroplethe.png)
 
-Les deux cartes se ressemblent par endroits (les villes A, C, D et E sont foncées des deux côtés) et divergent pour les **grandes villes**. **Ville B**, deuxième en chiffre d'affaires, est pâle sur la carte de droite : 170 000 habitants qui rapportent environ 1 € chacun. À l'inverse, **Ville C**, avec 11 300 habitants, rapporte près de 11 € par habitant. Le lecteur de la carte de gauche voit en Ville B un marché majeur ; celui de la carte de droite, un marché à peine exploité. **Aucun n'a tort** : ils répondent à deux questions différentes (« où est le chiffre d'affaires ? » et « où la clientèle est-elle la plus dense ? »). La règle d'or : **une valeur absolue sur une carte reflète d'abord la population** ; pour mesurer une intensité, on **normalise** (par habitant, par client, par magasin).
+Les deux cartes se ressemblent par endroits (les villes A, C, D et E sont foncées des deux côtés) et divergent pour les **grandes villes**. **Ville B**, deuxième en chiffre d'affaires, est pâle sur la carte de droite : 170 000 habitants qui rapportent environ 1 \$ chacun. À l'inverse, **Ville C**, avec 11 300 habitants, rapporte près de 11 \$ par habitant. Le lecteur de la carte de gauche voit en Ville B un marché majeur ; celui de la carte de droite, un marché à peine exploité. **Aucun n'a tort** : ils répondent à deux questions différentes (« où est le chiffre d'affaires ? » et « où la clientèle est-elle la plus dense ? »). La règle d'or : **une valeur absolue sur une carte reflète d'abord la population** ; pour mesurer une intensité, on **normalise** (par habitant, par client, par magasin).
 
 ### 3.4.4 Le biais des grandes zones
 
@@ -111,7 +111,7 @@ tri = v.sort_values("ca")
 top5 = list(tri.index[-5:])
 fig, ax = plt.subplots(figsize=(6.2, 4.6))
 ax.barh(tri.index, tri["ca"] / 1000, color=[style.BLEU if ville in top5 else style.MUET for ville in tri.index])
-ax.set(xlabel="k€, 2025"); ax.grid(axis="y", visible=False); ax.set_axisbelow(True)
+ax.set(xlabel="k$, 2025"); ax.grid(axis="y", visible=False); ax.set_axisbelow(True)
 ax.set_title("Le classement est plus lisible en barres qu'en carte", loc="left", fontweight="bold", fontsize=10)
 O.sauver(fig, "ch03-carte-ou-barres.png")
 rang = v["ca"].rank(ascending=False); rang_h = v["par_habitant"].rank(ascending=False)

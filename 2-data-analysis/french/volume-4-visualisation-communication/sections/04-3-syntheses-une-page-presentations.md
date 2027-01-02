@@ -10,7 +10,7 @@ Quand on n'a que cinq lignes, chacune doit jouer un rôle. Une structure fiable,
 |---|---|---|
 | 1. **Contexte** | ce que le lecteur sait déjà | La boutique fait trois promotions par an (153 jours). |
 | 2. **Constat** | la réponse | Elles ajoutent des commandes mais font perdre de la marge. |
-| 3. **Pourquoi** | le chiffre qui l'explique | Chaque commande rapporte 8 € de moins ; le gain de volume ne compense pas. |
+| 3. **Pourquoi** | le chiffre qui l'explique | Chaque commande rapporte 8 \$ de moins ; le gain de volume ne compense pas. |
 | 4. **Recommandation** | ce qu'on propose | Baisser la remise et tester la prochaine promotion sur une partie des jours. |
 | 5. **Décision demandée** | ce qu'on attend du lecteur, et quand | Accord sur le test avant le 15 novembre. |
 
@@ -18,8 +18,8 @@ On peut les produire à partir des chiffres calculés, ce qui garantit leur coh�
 
 ```python
 cinq = [f"Contexte : la boutique fait trois promotions par an, soit {a['jours']} jours en trois ans.",
-        f"Constat : elles ajoutent {O.fr(a['e'] * 100, 0)} % de commandes mais font perdre environ {O.fr(sig(-a['inc'], 2), 0)} € de marge.",
-        f"Pourquoi : chaque commande rapporte {O.fr(a['mo_p'], 0)} € au lieu de {O.fr(a['mo_np'], 0)} € ; il faudrait {O.fr(a['seuil'] * 100, 0)} % de commandes en plus.",
+        f"Constat : elles ajoutent {O.fr(a['e'] * 100, 0)} % de commandes mais font perdre environ {O.fr(sig(-a['inc'], 2), 0)} $ de marge.",
+        f"Pourquoi : chaque commande rapporte {O.fr(a['mo_p'], 0)} $ au lieu de {O.fr(a['mo_np'], 0)} $ ; il faudrait {O.fr(a['seuil'] * 100, 0)} % de commandes en plus.",
         "Recommandation : baisser la remise et tester la prochaine promotion sur une partie des jours.",
         "Décision demandée : accord sur le test avant le 15 novembre."]
 print("\n".join(cinq))
@@ -27,8 +27,8 @@ print("\n".join(cinq))
 <!--sortie-->
 ```text
 Contexte : la boutique fait trois promotions par an, soit 153 jours en trois ans.
-Constat : elles ajoutent 19 % de commandes mais font perdre environ 18 000 € de marge.
-Pourquoi : chaque commande rapporte 24 € au lieu de 32 € ; il faudrait 36 % de commandes en plus.
+Constat : elles ajoutent 19 % de commandes mais font perdre environ 18 000 $ de marge.
+Pourquoi : chaque commande rapporte 24 $ au lieu de 32 $ ; il faudrait 36 % de commandes en plus.
 Recommandation : baisser la remise et tester la prochaine promotion sur une partie des jours.
 Décision demandée : accord sur le test avant le 15 novembre.
 ```
@@ -46,7 +46,7 @@ print("nombres sans source :", O.verifier_nombres(texte, permis + [15]))
 nombres sans source : []
 ```
 
-> 🧭 **En pratique : l'objet du courriel est le premier résumé.** « Promotions : −18 k€ de marge, test proposé, décision avant le 15 novembre » en dit plus que « Analyse des promotions ». Le lecteur qui n'ouvre pas le message en sait déjà l'essentiel.
+> 🧭 **En pratique : l'objet du courriel est le premier résumé.** « Promotions : −18 k\$ de marge, test proposé, décision avant le 15 novembre » en dit plus que « Analyse des promotions ». Le lecteur qui n'ouvre pas le message en sait déjà l'essentiel.
 
 ### 4.3.2 La page unique
 
@@ -95,7 +95,7 @@ figure : ch04-diapositives.png
 | 2 | Le chiffre évident, qui trompe (tension) | 1 min |
 | 3 | L'effet réel, avec son intervalle | 1 min 30 |
 | 4 | Le coût : pourquoi chaque commande rapporte moins | 1 min 30 |
-| 5 | Le résultat : −18 k€ de marge | 1 min |
+| 5 | Le résultat : −18 k\$ de marge | 1 min |
 | 6 | La robustesse : même dans le meilleur cas, la marge baisse | 1 min |
 | 7 | **La recommandation** : que fait-on, qui, quand | 2 min |
 | 8 | Annexe : méthode et limites (**non présentée**, pour les questions) | |
@@ -131,8 +131,8 @@ La présentation se joue souvent dans les **questions**. Les plus fréquentes se
 
 | Question probable | Réponse préparée |
 |---|---|
-| « Et si l'effet était plus fort que vous ne dites ? » | Même à la borne haute de l'intervalle (+25 %), la marge baisse de 11 k€. |
-| « Vous avez compté la publicité ? » | Les jours de promotion, la dépense publicitaire est supérieure d'environ 7 k€ : la perte monte à 25 k€. |
+| « Et si l'effet était plus fort que vous ne dites ? » | Même à la borne haute de l'intervalle (+25 %), la marge baisse de 11 k\$. |
+| « Vous avez compté la publicité ? » | Les jours de promotion, la dépense publicitaire est supérieure d'environ 7 k\$ : la perte monte à 25 k\$. |
 | « Combien de commandes en plus faudrait-il ? » | Plus de 35 % : près du double de l'effet estimé. |
 | « Et si on baissait la remise de moitié ? » | Voir ci-dessous : si l'effet sur les commandes tenait, la marge redeviendrait positive en réduisant la remise d'environ 40 %. C'est une hypothèse, d'où le test. |
 | « Et les clients que ça attire ? » | Non mesuré : c'est la première limite du rapport. |
@@ -144,14 +144,14 @@ N, ecart = a["n_cmd"], a["mo_np"] - a["mo_p"]
 sans = N / (1 + a["e"]) * a["mo_np"]
 for part in (1.0, 0.75, 0.5, 0.25):
     marge = N * (a["mo_np"] - ecart * part)
-    print(f"remise à {part * 100:3.0f} % de la remise actuelle : marge {O.fr(marge / 1000, 0)} k€, incrément {O.fr((marge - sans) / 1000, 0, True)} k€")
+    print(f"remise à {part * 100:3.0f} % de la remise actuelle : marge {O.fr(marge / 1000, 0)} k$, incrément {O.fr((marge - sans) / 1000, 0, True)} k$")
 ```
 <!--sortie-->
 ```text
-remise à 100 % de la remise actuelle : marge 128 k€, incrément −18 k€
-remise à  75 % de la remise actuelle : marge 139 k€, incrément −6 k€
-remise à  50 % de la remise actuelle : marge 151 k€, incrément +5 k€
-remise à  25 % de la remise actuelle : marge 162 k€, incrément +17 k€
+remise à 100 % de la remise actuelle : marge 128 k$, incrément −18 k$
+remise à  75 % de la remise actuelle : marge 139 k$, incrément −6 k$
+remise à  50 % de la remise actuelle : marge 151 k$, incrément +5 k$
+remise à  25 % de la remise actuelle : marge 162 k$, incrément +17 k$
 ```
 
 Le tableau montre que le **point d'équilibre** se situe vers 60 % de la remise actuelle (soit une remise réduite d'environ 40 %), et il faut le lire avec l'hypothèse qui le rend possible : plus la remise diminue, moins l'effet sur les commandes a de chances de rester à 19 %. C'est précisément ce que le test proposé mesurera.

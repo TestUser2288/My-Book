@@ -1,0 +1,121 @@
+product_id,product_name,category,selling_price,purchase_cost,supplier,launch_date
+1,Saucepan nordic,Cookware,42.9,20.06,Supplier E,2023-01-22
+2,Skillet matte,Cookware,38.9,21.47,Supplier E,2022-09-18
+3,Bowl modern,Cookware,37.9,20.49,Supplier B,2021-02-14
+4,Cutting board compact,Cookware,38.9,21.98,Supplier H,2022-04-04
+5,Teapot rustic,Cookware,50.9,24.65,Supplier C,2023-01-05
+6,Knife nordic,Cookware,42.9,20.1,Supplier C,2023-06-08
+7,Cake pan matte,Cookware,16.9,10.46,Supplier G,2023-06-09
+8,Carafe modern,Cookware,34.9,22.43,Supplier B,2023-04-24
+9,Apron compact,Cookware,42.9,21.34,Supplier G,2019-04-07
+10,Placemat rustic,Cookware,49.9,23.06,Supplier C,2020-09-11
+11,Saucepan nordic,Cookware,57.9,36.72,Supplier F,2023-10-09
+12,Skillet matte,Cookware,37.9,20.55,Supplier G,2021-12-30
+13,Bowl modern,Cookware,53.9,30.66,Supplier A,2019-08-26
+14,Cutting board compact,Cookware,39.9,18.43,Supplier H,2018-12-07
+15,Teapot rustic,Cookware,11.9,5.07,Supplier B,2022-07-12
+16,Knife nordic,Cookware,9.9,4.66,Supplier B,2022-06-16
+17,Cake pan matte,Cookware,15.9,6.74,Supplier G,2019-04-16
+18,Carafe modern,Cookware,12.9,8.18,Supplier G,2018-02-11
+19,Apron compact,Cookware,29.9,12.01,Supplier B,2023-01-07
+20,Placemat rustic,Cookware,27.9,17.23,Supplier D,2018-11-07
+21,Throw nordic,Home,12.9,5.92,Supplier F,2018-04-07
+22,Cushion matte,Home,50.9,21.55,Supplier F,2021-04-02
+23,Lamp modern,Home,19.9,12.49,Supplier D,2023-11-05
+24,Étagère compact,Home,33.9,15.21,Supplier G,2019-04-29
+25,Mirror rustic,Home,25.9,12.27,Supplier G,2018-06-02
+26,Rug nordic,Home,62.9,28.56,Supplier F,2022-11-17
+27,Basket matte,Home,104.9,62.15,Supplier C,2021-02-11
+28,Curtain modern,Home,48.9,25.06,Supplier G,2018-09-17
+29,Hanger compact,Home,55.9,35.67,Supplier C,2018-05-25
+30,Box rustic,Home,50.9,21.14,Supplier C,2019-10-01
+31,Throw nordic,Home,21.9,12.95,Supplier C,2021-06-22
+32,Cushion matte,Home,23.9,12.83,Supplier E,2021-02-13
+33,Lamp modern,Home,126.9,53.39,Supplier D,2020-06-29
+34,Étagère compact,Home,105.9,68.41,Supplier C,2023-06-20
+35,Mirror rustic,Home,15.9,9.02,Supplier B,2020-04-17
+36,Rug nordic,Home,66.9,43.32,Supplier D,2019-07-01
+37,Basket matte,Home,36.9,19.96,Supplier A,2019-04-24
+38,Curtain modern,Home,31.9,12.84,Supplier G,2020-03-09
+39,Hanger compact,Home,64.9,29.51,Supplier F,2021-06-19
+40,Box rustic,Home,74.9,48.25,Supplier F,2022-04-24
+41,Candle nordic,Décor,28.9,12.88,Supplier C,2019-07-13
+42,Vase matte,Décor,28.9,13.97,Supplier H,2020-10-31
+43,Frame modern,Décor,23.9,15.47,Supplier D,2020-01-09
+44,Garland compact,Décor,21.9,13.71,Supplier H,2018-12-15
+45,Figurine rustic,Décor,64.9,26.94,Supplier H,2020-10-17
+46,Clock nordic,Décor,32.9,13.77,Supplier C,2022-03-28
+47,Tealight holder matte,Décor,33.9,19.9,Supplier H,2023-02-07
+48,Poster modern,Décor,27.9,17.39,Supplier H,2019-06-12
+49,Pendant lamp compact,Décor,29.9,12.7,Supplier E,2019-09-03
+50,Taper holder rustic,Décor,70.9,39.88,Supplier E,2021-04-02
+51,Candle nordic,Décor,16.9,7.46,Supplier G,2021-07-12
+52,Vase matte,Décor,48.9,27.56,Supplier F,2021-05-10
+53,Frame modern,Décor,19.9,8.06,Supplier F,2021-04-22
+54,Garland compact,Décor,54.9,22.17,Supplier D,2022-12-12
+55,Figurine rustic,Décor,63.9,34.5,Supplier F,2018-10-18
+56,Clock nordic,Décor,96.9,48.41,Supplier A,2019-06-29
+57,Tealight holder matte,Décor,16.9,10.35,Supplier G,2022-12-02
+58,Poster modern,Décor,35.9,19.62,Supplier E,2020-08-19
+59,Pendant lamp compact,Décor,11.9,6.69,Supplier H,2022-12-28
+60,Taper holder rustic,Décor,30.9,15.42,Supplier D,2020-12-07
+61,Notebook nordic,Stationery,10.9,4.92,Supplier G,2019-08-28
+62,Notepad matte,Stationery,2.9,1.53,Supplier D,2020-02-06
+63,Pen modern,Stationery,3.9,2.24,Supplier C,2021-04-24
+64,Planner compact,Stationery,9.9,4.02,Supplier E,2019-10-14
+65,Binder rustic,Stationery,17.9,11.01,Supplier E,2019-01-20
+66,Bookmark nordic,Stationery,8.9,3.84,Supplier F,2022-05-03
+67,Pencil case matte,Stationery,2.9,1.64,Supplier A,2019-02-06
+68,Calendar modern,Stationery,20.9,12.95,Supplier B,2019-09-27
+69,Folder compact,Stationery,7.9,3.16,Supplier C,2018-10-28
+70,Stickers rustic,Stationery,13.9,7.17,Supplier E,2018-03-26
+71,Notebook nordic,Stationery,20.9,10.75,Supplier F,2021-08-20
+72,Notepad matte,Stationery,2.9,1.53,Supplier F,2018-04-21
+73,Pen modern,Stationery,4.9,2.74,Supplier B,2018-06-15
+74,Planner compact,Stationery,20.9,12.56,Supplier B,2019-07-08
+75,Binder rustic,Stationery,6.9,4.14,Supplier B,2019-11-20
+76,Bookmark nordic,Stationery,17.9,9.38,Supplier G,2018-01-30
+77,Pencil case matte,Stationery,21.9,13.63,Supplier G,2023-11-14
+78,Calendar modern,Stationery,6.9,3.8,Supplier H,2023-07-08
+79,Folder compact,Stationery,4.9,2.8,Supplier B,2018-10-07
+80,Stickers rustic,Stationery,18.9,9.08,Supplier B,2020-01-05
+81,Watering can nordic,Garden,15.9,8.68,Supplier E,2023-04-20
+82,Flowerpot matte,Garden,76.9,48.91,Supplier B,2023-11-25
+83,Planter modern,Garden,73.9,32.46,Supplier A,2020-03-06
+84,Pruning shears compact,Garden,21.9,9.98,Supplier D,2020-01-24
+85,Parasol rustic,Garden,10.9,5.65,Supplier C,2021-11-24
+86,Deck chair nordic,Garden,152.9,71.1,Supplier C,2022-01-01
+87,Lantern matte,Garden,117.9,64.37,Supplier C,2022-03-01
+88,Gloves modern,Garden,20.9,9.52,Supplier B,2023-10-21
+89,Tub compact,Garden,66.9,37.77,Supplier G,2021-08-21
+90,Hammock rustic,Garden,71.9,31.91,Supplier F,2020-01-29
+91,Watering can nordic,Garden,86.9,50.06,Supplier G,2019-04-15
+92,Flowerpot matte,Garden,11.9,5.91,Supplier E,2023-08-15
+93,Planter modern,Garden,49.9,27.88,Supplier F,2019-03-13
+94,Pruning shears compact,Garden,37.9,19.2,Supplier B,2022-03-08
+95,Parasol rustic,Garden,23.9,14.59,Supplier F,2023-03-04
+96,Deck chair nordic,Garden,11.9,4.76,Supplier E,2019-12-24
+97,Lantern matte,Garden,7.9,3.52,Supplier F,2022-06-07
+98,Gloves modern,Garden,90.9,48.12,Supplier B,2018-12-11
+99,Tub compact,Garden,61.9,29.14,Supplier C,2023-01-20
+100,Hammock rustic,Garden,21.9,9.84,Supplier E,2022-10-26
+101,Soap nordic,Bath,18.9,11.41,Supplier D,2021-04-22
+102,Bath oil matte,Bath,19.9,11.79,Supplier D,2021-05-28
+103,Diffuser modern,Bath,28.9,15.29,Supplier A,2019-12-18
+104,Incense compact,Bath,31.9,17.23,Supplier D,2021-08-28
+105,Scrub rustic,Bath,16.9,9.92,Supplier B,2018-12-30
+106,Herbal tea nordic,Bath,43.9,25.43,Supplier D,2022-05-17
+107,Face mask matte,Bath,14.9,6.98,Supplier H,2019-08-23
+108,Bathrobe modern,Bath,44.9,20.66,Supplier F,2021-07-05
+109,Candle scented compact,Bath,27.9,16.77,Supplier A,2018-11-21
+110,Room mist rustic,Bath,25.9,12.97,Supplier E,2021-06-30
+111,Soap nordic,Bath,9.9,4.1,Supplier B,2021-10-03
+112,Bath oil matte,Bath,25.9,10.63,Supplier A,2019-10-04
+113,Diffuser modern,Bath,9.9,4.98,Supplier C,2021-09-22
+114,Incense compact,Bath,18.9,10.95,Supplier C,2021-10-26
+115,Scrub rustic,Bath,49.9,25.09,Supplier B,2020-04-19
+116,Herbal tea nordic,Bath,68.9,42.06,Supplier E,2021-06-13
+117,Face mask matte,Bath,11.9,6.1,Supplier G,2021-01-31
+118,Bathrobe modern,Bath,11.9,6.53,Supplier F,2019-01-11
+119,Candle scented compact,Bath,56.9,34.18,Supplier B,2023-04-14
+120,Room mist rustic,Bath,11.9,5.68,Supplier G,2023-05-18

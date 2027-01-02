@@ -10,11 +10,11 @@ Comparez deux ouvertures pour la même réunion :
 
 > **Ouverture de l'analyste (ordre de la découverte).** « J'ai commencé par regarder les données de commandes, j'ai constaté une forte saisonnalité, j'ai donc construit un modèle de régression avec des variables de mois et de jour de la semaine… »
 
-> **Ouverture de la réponse d'abord.** « Reconduire les soldes tels quels ferait perdre environ 18 000 € de marge. Voici pourquoi en trois chiffres, puis ce que je propose. »
+> **Ouverture de la réponse d'abord.** « Reconduire les soldes tels quels ferait perdre environ 18 000 \$ de marge. Voici pourquoi en trois chiffres, puis ce que je propose. »
 
 La seconde ne cache rien (la méthode est dans l'annexe), mais elle place la décision au centre et **donne envie d'écouter la suite**. Un bon test : si votre auditoire s'en va après la première phrase, a-t-il quand même la réponse ?
 
-> 💡 **Intuition.** Le **titre de chaque diapositive est une phrase qui énonce la conclusion** de la diapositive, pas le sujet. « Marge, soldes, 2025 » est un sujet ; « Les soldes font perdre 18 000 € de marge » est une conclusion. En lisant seulement les titres, on doit retrouver l'histoire.
+> 💡 **Intuition.** Le **titre de chaque diapositive est une phrase qui énonce la conclusion** de la diapositive, pas le sujet. « Marge, soldes, 2025 » est un sujet ; « Les soldes font perdre 18 000 \$ de marge » est une conclusion. En lisant seulement les titres, on doit retrouver l'histoire.
 
 ### 5.2.2 Dix minutes, trois preuves
 
@@ -24,9 +24,9 @@ Dix minutes ne se découpent pas au hasard. Voici un plan éprouvé, en sept blo
 
 Pour l'exemple des soldes, voici le **squelette** que vous présenteriez, avec un titre-phrase par bloc :
 
-1. **Réponse** : « Reconduire les soldes tels quels ferait perdre environ 18 000 € de marge. »
+1. **Réponse** : « Reconduire les soldes tels quels ferait perdre environ 18 000 \$ de marge. »
 2. **Preuve 1** : « À jours comparables, les soldes ajoutent environ 19 % de commandes. » *(le succès apparent : on le reconnaît)*
-3. **Preuve 2** : « Mais chaque commande rapporte plus d'un quart de marge en moins. » *(32,1 € contre 23,6 € : les remises)*
+3. **Preuve 2** : « Mais chaque commande rapporte plus d'un quart de marge en moins. » *(32,1 \$ contre 23,6 \$ : les remises)*
 4. **Preuve 3** : « Il faudrait 36 % de commandes en plus pour ne rien perdre, et la perte se confirme dans 99 % des simulations. » *(le seuil et la robustesse)*
 5. **Action proposée** : « Réduire la profondeur des remises, concentrer l'opération, tester la prochaine édition. »
 6. **Décision demandée** : « Je vous demande d'approuver le test de la prochaine édition avant le 15 novembre. »
@@ -36,18 +36,18 @@ Trois idées sont à retenir. **Trois preuves, pas dix** : le cerveau retient tr
 
 Voici la **preuve centrale**, telle qu'on la montrerait à l'écran : deux barres, un écart, un montant.
 
-![La marge brute hors taxe des 153 jours de soldes (128 k€, réel) comparée à celle qu'ils auraient dégagée sans soldes (146 k€, estimé) : une perte d'environ 18 k€. Graphique matplotlib.](figures/ch05-reco-graphique.png)
+![La marge brute hors taxe des 153 jours de soldes (128 k\$, réel) comparée à celle qu'ils auraient dégagée sans soldes (146 k\$, estimé) : une perte d'environ 18 k\$. Graphique matplotlib.](figures/ch05-reco-graphique.png)
 
 Le graphique ne montre **qu'un** message, son titre le dit, la perte est annotée en rouge, et la mention « estimé » rappelle honnêtement que le contrefactuel n'est pas observé.
 
 ```python hide
 assert round(F["marge_reelle"] / 1000) == 128 and round((F["marge_reelle"] - F["incr"]) / 1000) == 146 and round(-F["incr"] / 1000) == 18
 assert round((1 - F["mo_p"] / F["mo_np"]) * 100, 1) == 26.4
-print("preuves vérifiées : marge réelle 128 k€, sans soldes 146 k€, perte 18 k€, marge par commande -26,4 %")
+print("preuves vérifiées : marge réelle 128 k$, sans soldes 146 k$, perte 18 k$, marge par commande -26,4 %")
 ```
 <!--sortie-->
 ```text
-preuves vérifiées : marge réelle 128 k€, sans soldes 146 k€, perte 18 k€, marge par commande -26,4 %
+preuves vérifiées : marge réelle 128 k$, sans soldes 146 k$, perte 18 k$, marge par commande -26,4 %
 ```
 
 > ⚠️ **Piège.** Mettre la **méthode** en preuve 1. La méthode n'est pas une preuve pour un décideur ; c'est une **garantie** que l'on garde en annexe pour l'expert et le sceptique. Dites « j'ai comparé des jours de la même saison et du même jour de la semaine » en une phrase, pas en une diapositive.
@@ -56,7 +56,7 @@ preuves vérifiées : marge réelle 128 k€, sans soldes 146 k€, perte 18 k�
 
 Dire l'incertitude est une obligation d'honnêteté ; la dire mal fait croire que l'on ne sait rien. Deux principes.
 
-**Séparez ce que l'on sait de ce que l'on ignore.** Une formule utile : « **nous sommes sûrs de la direction, moins de l'ampleur** ». Ici : les soldes font perdre de la marge (la direction : 99 % des simulations), pour un montant compris entre 3 400 et 32 500 € (l'ampleur : une fourchette large). Cela donne à l'auditoire de quoi décider (« il ne faut pas reconduire tel quel ») sans lui faire croire à un chiffre exact.
+**Séparez ce que l'on sait de ce que l'on ignore.** Une formule utile : « **nous sommes sûrs de la direction, moins de l'ampleur** ». Ici : les soldes font perdre de la marge (la direction : 99 % des simulations), pour un montant compris entre 3 400 et 32 500 \$ (l'ampleur : une fourchette large). Cela donne à l'auditoire de quoi décider (« il ne faut pas reconduire tel quel ») sans lui faire croire à un chiffre exact.
 
 **Choisissez la représentation à la mesure de la salle.** Le même effet des soldes sur les commandes, montré de trois façons :
 
@@ -122,7 +122,7 @@ Les questions sont **la partie la plus utile** de la réunion : elles montrent c
 | Objection | Réponse type |
 |---|---|
 | « Les soldes attirent de nouveaux clients qui reviendront. » | « C'est possible, et ce n'est pas mesuré ici : mon chiffre ne compte que la marge des jours de soldes. Je peux mesurer combien des clients acquis pendant les soldes rachètent à six mois. » |
-| « Et si l'effet sur les commandes était plus fort que vous ne le dites ? » | « Même au bord haut de la fourchette (+25 %), les soldes perdent encore environ 11 000 € ; il faudrait +36 % pour ne rien perdre. » |
+| « Et si l'effet sur les commandes était plus fort que vous ne le dites ? » | « Même au bord haut de la fourchette (+25 %), les soldes perdent encore environ 11 000 \$ ; il faudrait +36 % pour ne rien perdre. » |
 | « La comptable trouve un autre chiffre. » | « Je vérifie les définitions avec elle : hors taxe ou toutes taxes comprises, remises déduites ou non, même période. Je reviens vers vous demain avec la réconciliation. » |
 | « On a toujours fait des soldes. » | « Je ne dis pas d'arrêter, je dis de **changer la profondeur** et de la tester ; la marge des soldes actuelles est inférieure à celle des jours ordinaires. » |
 | « Je ne comprends pas votre méthode. » | « J'ai comparé des jours de soldes à des jours sans soldes **de la même saison et du même jour de la semaine**, pour ne pas confondre soldes et saison. » |

@@ -36,7 +36,7 @@ tous = sorted(ventes["canal"].unique())
 canaux = st.sidebar.multiselect("Canaux", tous, default=tous)
 annee = st.sidebar.slider("Année", 2023, 2025, 2025)
 v = ventes[ventes["canal"].isin(canaux) & (ventes["date_commande"].dt.year == annee)]
-st.metric("Chiffre d'affaires (€)", f"{v['montant'].sum():,.0f}".replace(",", " "))
+st.metric("Chiffre d'affaires ($)", f"{v['montant'].sum():,.0f}".replace(",", " "))
 st.metric("Commandes", v["id_commande"].nunique())
 st.plotly_chart(px.bar(v.groupby("categorie", as_index=False)["montant"].sum(), x="categorie", y="montant"))
 mois = v.groupby(v["date_commande"].dt.to_period("M").astype(str), as_index=False)["montant"].sum()
@@ -90,7 +90,7 @@ app.layout = html.Div([html.H3("Ventes de la boutique"), dcc.Checklist(id="canau
 @app.callback(Output("kpi", "children"), Output("cat", "figure"), Output("serie", "figure"), Input("canaux", "value"), Input("annee", "value"))
 def maj(canaux, annee):
     s = v[v["canal"].isin(canaux) & (v["date_commande"].dt.year == annee)]
-    kpi = f"Chiffre d'affaires : {s['montant'].sum():,.0f} € | commandes : {s['id_commande'].nunique()}".replace(",", " ")
+    kpi = f"Chiffre d'affaires : {s['montant'].sum():,.0f} $ | commandes : {s['id_commande'].nunique()}".replace(",", " ")
     cat = px.bar(s.groupby("categorie", as_index=False)["montant"].sum(), x="categorie", y="montant")
     mois = s.groupby(s["date_commande"].dt.to_period("M").astype(str), as_index=False)["montant"].sum()
     return kpi, cat, px.line(mois, x="date_commande", y="montant")
@@ -112,7 +112,7 @@ print("catégories dans le graphique :", sorted(fig_cat.data[0].x), "| mois :", 
 ```
 <!--sortie-->
 ```text
-Chiffre d'affaires : 1 178 689 € | commandes : 11520 | attendu : 1 178 689 11520
+Chiffre d'affaires : 1 178 689 $ | commandes : 11520 | attendu : 1 178 689 11520
 catégories dans le graphique : ['Bien-être', 'Cuisine', 'Décoration', 'Jardin', 'Maison', 'Papeterie'] | mois : 12
 ```
 <!--sortie-->
@@ -136,11 +136,11 @@ ui <- fluidPage(titlePanel("Ventes de la boutique"), sidebarLayout(
 # app_shiny.R (2/2)
 server <- function(input, output, session) {
   sel <- reactive(filter(v, canal %in% input$canaux, annee == input$annee))
-  output$kpi <- renderText(paste0("Chiffre d'affaires : ", format(round(sum(sel()$montant)), big.mark = " "), " € | commandes : ", n_distinct(sel()$id_commande)))
+  output$kpi <- renderText(paste0("Chiffre d'affaires : ", format(round(sum(sel()$montant)), big.mark = " "), " $ | commandes : ", n_distinct(sel()$id_commande)))
   output$cat <- renderPlot(sel() |> group_by(categorie) |> summarise(ca = sum(montant)) |>
-    ggplot(aes(reorder(categorie, -ca), ca)) + geom_col(fill = "#2a78d6") + scale_y_continuous(labels = scales::label_number(big.mark = " ")) + labs(x = NULL, y = "€") + theme_minimal())
+    ggplot(aes(reorder(categorie, -ca), ca)) + geom_col(fill = "#2a78d6") + scale_y_continuous(labels = scales::label_number(big.mark = " ")) + labs(x = NULL, y = "$") + theme_minimal())
   output$serie <- renderPlot(sel() |> group_by(mois) |> summarise(ca = sum(montant)) |>
-    ggplot(aes(mois, ca, group = 1)) + geom_line(color = "#eb6834") + labs(x = NULL, y = "€") + theme_minimal())
+    ggplot(aes(mois, ca, group = 1)) + geom_line(color = "#eb6834") + labs(x = NULL, y = "$") + theme_minimal())
 }
 shinyApp(ui, server)
 ```
@@ -159,8 +159,8 @@ testServer(app, {
 ```
 <!--sortie-->
 ```text
-kpi : Chiffre d'affaires : 1 178 689 € | commandes : 11520 
-kpi : Chiffre d'affaires : 1 060 674 € | commandes : 10730 
+kpi : Chiffre d'affaires : 1 178 689 $ | commandes : 11520 
+kpi : Chiffre d'affaires : 1 060 674 $ | commandes : 10730 
 ```
 <!--sortie-->
 

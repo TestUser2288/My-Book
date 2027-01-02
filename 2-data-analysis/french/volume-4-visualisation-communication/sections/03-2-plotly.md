@@ -32,8 +32,8 @@ Voici le graphique des ventes par canal, rendu interactif et habillé d'un **gab
 ```python
 dossier = O.dossier_temp()
 fig = px.bar(ca, x="canal", y="montant", color="canal", color_discrete_map=O.COUL, template="simple_white")
-fig.update_traces(hovertemplate="<b>%{x}</b><br>%{y:,.0f} € en 2025<extra></extra>")
-fig.update_layout(separators=", ", showlegend=False, xaxis_title=None, yaxis_title="€", title="Chiffre d'affaires 2025 par canal : survolez une barre")
+fig.update_traces(hovertemplate="<b>%{x}</b><br>%{y:,.0f} $ en 2025<extra></extra>")
+fig.update_layout(separators=", ", showlegend=False, xaxis_title=None, yaxis_title="$", title="Chiffre d'affaires 2025 par canal : survolez une barre")
 barres = os.path.join(dossier, "barres.html")
 fig.write_html(barres, include_plotlyjs=True)
 print("page HTML autonome :", round(os.path.getsize(barres) / 1e6, 1), "Mo")
@@ -53,9 +53,9 @@ Le fichier HTML pèse plusieurs mégaoctets parce qu'il **embarque la bibliothè
 ```python
 mois = x.groupby([x["mois"].dt.to_timestamp().rename("mois"), "canal"], as_index=False)["montant"].sum()
 fig = px.line(mois, x="mois", y="montant", color="canal", color_discrete_map=O.COUL, template="simple_white")
-fig.update_traces(hovertemplate="%{y:,.0f} €")
+fig.update_traces(hovertemplate="%{y:,.0f} $")
 fig.update_xaxes(rangeslider_visible=True, tickformat="%m/%Y")
-fig.update_layout(separators=", ", hovermode="x unified", yaxis_title="€ par mois", xaxis_title=None, legend_title=None, title="Chiffre d'affaires mensuel par canal")
+fig.update_layout(separators=", ", hovermode="x unified", yaxis_title="$ par mois", xaxis_title=None, legend_title=None, title="Chiffre d'affaires mensuel par canal")
 serie = os.path.join(dossier, "serie.html")
 fig.write_html(serie, include_plotlyjs=True)
 O.capturer_html(serie, os.path.join(O.FIG, "ch03-plotly-survol.png"), 1000, 520, survol=(0.78, 0.3))

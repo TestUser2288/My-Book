@@ -74,7 +74,7 @@ def fig_titres(d):
         ax.set_xticks(range(1, 13)); ax.set_xticklabels(list("JFMAMJJASOND"))
         ax.set_title(titre, loc="left", fontsize=10, color=S.ENCRE, wrap=True)
         ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("k€")
+    axes[0].set_ylabel("k$")
     axes[0].text(0.02, 0.9, "avant : il décrit", transform=axes[0].transAxes, color=S.ROUGE, fontsize=9)
     axes[1].text(0.02, 0.9, "après : il conclut", transform=axes[1].transAxes, color=S.AQUA, fontsize=9)
     fig.tight_layout()
@@ -138,13 +138,13 @@ def _fig_marge(a):
     base = 0
     for i, (lab, v) in enumerate(etapes):
         if i in (0, 3):
-            ax.bar(i, v / 1000, color=S.BLEU); ax.text(i, v / 1000 + 2, fr(v / 1000, 0) + " k€", ha="center", fontsize=9)
+            ax.bar(i, v / 1000, color=S.BLEU); ax.text(i, v / 1000 + 2, fr(v / 1000, 0) + " k$", ha="center", fontsize=9)
             base = v
         else:
             ax.bar(i, v / 1000, bottom=base / 1000, color=S.AQUA if v > 0 else S.ROUGE)
-            ax.text(i, (base + max(v, 0)) / 1000 + 2, fr(v / 1000, 0, True) + " k€", ha="center", fontsize=9)
+            ax.text(i, (base + max(v, 0)) / 1000 + 2, fr(v / 1000, 0, True) + " k$", ha="center", fontsize=9)
             base += v
-    ax.set_xticks(range(4)); ax.set_xticklabels([e[0] for e in etapes], fontsize=8.5); ax.set_ylabel("marge brute des jours de promotion (k€)")
+    ax.set_xticks(range(4)); ax.set_xticklabels([e[0] for e in etapes], fontsize=8.5); ax.set_ylabel("marge brute des jours de promotion (k$)")
     ax.set_ylim(0, 185); ax.grid(axis="x", visible=False)
     ax.set_title("Les promotions vendent plus mais rapportent moins : les remises mangent le gain de volume", loc="left", fontsize=10, color=S.ENCRE)
     S.save(fig, "ch04-recit-3-marge.png")
@@ -161,9 +161,9 @@ def _fig_seuil(a):
     ax.text((a["e_bas"] + a["e_haut"]) * 50, 13, "intervalle de confiance\nde l'effet", ha="center", fontsize=8, color=S.BLEU, va="top")
     ax.scatter([a["e"] * 100], [a["inc"] / 1000], color=S.BLEU, zorder=3)
     ax.scatter([a["seuil"] * 100], [0], color=S.ORANGE, zorder=3)
-    ax.annotate(f"effet estimé : {a['e'] * 100:+.0f} %".replace(".", ",") + f"\nincrément : {fr(a['inc'] / 1000, 0)} k€", (a["e"] * 100, a["inc"] / 1000), xytext=(a["e"] * 100 + 3, a["inc"] / 1000 - 12), fontsize=8.5)
+    ax.annotate(f"effet estimé : {a['e'] * 100:+.0f} %".replace(".", ",") + f"\nincrément : {fr(a['inc'] / 1000, 0)} k$", (a["e"] * 100, a["inc"] / 1000), xytext=(a["e"] * 100 + 3, a["inc"] / 1000 - 12), fontsize=8.5)
     ax.annotate(f"seuil de bascule : +{a['seuil'] * 100:.0f} %", (a["seuil"] * 100, 0), xytext=(a["seuil"] * 100 + 1.5, -9), fontsize=8.5, color=S.ORANGE)
-    ax.set_xlabel("effet de la promotion sur les commandes (%)"); ax.set_ylabel("incrément de marge (k€)")
+    ax.set_xlabel("effet de la promotion sur les commandes (%)"); ax.set_ylabel("incrément de marge (k$)")
     ax.set_title("Il faudrait plus de 35 % de commandes en plus pour ne pas perdre de marge", loc="left", fontsize=10, color=S.ENCRE)
     S.save(fig, "ch04-recit-4-seuil.png")
 
@@ -190,7 +190,7 @@ def fig_storyboard():
     S.setup()
     fig, axes = plt.subplots(1, 5, figsize=(11, 2.6))
     titres = ["1. Contexte", "2. Le chiffre\nqui trompe", "3. L'effet réel", "4. Le coût", "5. Que faire ?"]
-    corps = ["Trois promotions\npar an, 153 jours,\nles ventes montent", "+8 % de commandes\nen comparaison brute,\nCA stable", "+19 % de commandes\nà saison égale", "Marge −18 k€ :\nremises sur toutes\nles commandes", "Réduire la remise,\ncibler, tester\nla prochaine édition"]
+    corps = ["Trois promotions\npar an, 153 jours,\nles ventes montent", "+8 % de commandes\nen comparaison brute,\nCA stable", "+19 % de commandes\nà saison égale", "Marge −18 k$ :\nremises sur toutes\nles commandes", "Réduire la remise,\ncibler, tester\nla prochaine édition"]
     cols = [S.MUET, S.ORANGE, S.BLEU, S.ROUGE, S.AQUA]
     for ax, t, c, col in zip(axes, titres, corps, cols):
         ax.axis("off"); ax.add_patch(FancyBboxPatch((0.03, 0.05), 0.94, 0.9, boxstyle="round,pad=0.01,rounding_size=0.04", fc="white", ec=col, lw=2, transform=ax.transAxes))
@@ -243,17 +243,17 @@ def fig_une_page(a):
     ax.text(0.9, 10.7, "Baisser la remise, la limiter aux produits à forte marge,\ntester l'édition d'hiver sur une partie des jours.", fontsize=8.3, color=S.ENCRE, va="top")
     ax.text(0.7, 9.6, "Trois chiffres à retenir", fontsize=10, weight="bold", color=S.ENCRE)
     puces = [f"+{a['e'] * 100:.0f} % de commandes à saison égale (intervalle {a['e_bas'] * 100:.0f} à {a['e_haut'] * 100:.0f} %)".replace(".", ","),
-             f"marge par commande : {fr(a['mo_np'], 0)} € hors promotion, {fr(a['mo_p'], 0)} € en promotion",
-             f"perte de marge estimée : {fr(-a['inc'] / 1000, 0)} k€ ; seuil de bascule : +{a['seuil'] * 100:.0f} % de commandes"]
+             f"marge par commande : {fr(a['mo_np'], 0)} \\$ hors promotion, {fr(a['mo_p'], 0)} \\$ en promotion",
+             f"perte de marge estimée : {fr(-a['inc'] / 1000, 0)} k$ ; seuil de bascule : +{a['seuil'] * 100:.0f} % de commandes"]
     for i, t in enumerate(puces):
         ax.text(0.9, 9.1 - 0.45 * i, "•  " + t, fontsize=8.3, color=S.ENCRE)
     ax2 = fig.add_axes([0.12, 0.17, 0.78, 0.37])
     vals = [(a["marge_reelle"] - a["inc"]) / 1000, a["marge_reelle"] / 1000]
     ax2.bar(["Marge sans\npromotion", "Marge\nréelle"], vals, color=["#b9cdea", S.ROUGE], width=0.5)
-    ax2.set_ylabel("k€"); ax2.grid(axis="x", visible=False); ax2.set_ylim(0, 175)
+    ax2.set_ylabel("k$"); ax2.grid(axis="x", visible=False); ax2.set_ylim(0, 175)
     ax2.set_title("Marge brute des 153 jours de promotion", loc="left", fontsize=9, color=S.ENCRE)
     for k, v in enumerate(vals):
-        ax2.text(k, v + 3, fr(v, 0) + " k€", ha="center", fontsize=9)
+        ax2.text(k, v + 3, fr(v, 0) + " k$", ha="center", fontsize=9)
     ax.text(0.7, 0.85, "Limites : effet estimé, non mesuré par expérience ;\nvaleur à long terme des clients acquis non comptée.", fontsize=7.5, color=S.MUET, style="italic")
     S.save(fig, "ch04-une-page.png")
 
@@ -261,8 +261,8 @@ def fig_une_page(a):
 def fig_diapos():
     S.setup()
     fig, axes = plt.subplots(2, 4, figsize=(10, 4.8))
-    titres = ["Les promotions :\nvendre plus, gagner moins", "Ce que l'on a vu :\n+8 % de commandes", "À saison égale :\n+19 % de commandes", "Chaque commande\nrapporte 8 € de moins",
-              "Résultat :\n−18 k€ de marge", "Même dans le meilleur\ncas, la marge baisse", "Recommandation :\nréduire la remise, tester", "Annexe :\nméthode et limites"]
+    titres = ["Les promotions :\nvendre plus, gagner moins", "Ce que l'on a vu :\n+8 % de commandes", "À saison égale :\n+19 % de commandes", "Chaque commande\nrapporte 8 $ de moins",
+              "Résultat :\n−18 k$ de marge", "Même dans le meilleur\ncas, la marge baisse", "Recommandation :\nréduire la remise, tester", "Annexe :\nméthode et limites"]
     cols = [S.BLEU, S.MUET, S.BLEU, S.ORANGE, S.ROUGE, S.ROUGE, S.AQUA, S.MUET]
     contenus = ["titre", "figure", "figure", "figure", "figure", "figure", "3 puces", "texte court"]
     for k, (ax, t, c, ct) in enumerate(zip(axes.ravel(), titres, cols, contenus)):
@@ -337,7 +337,7 @@ def controles_avant_envoi(d, debut):
     cs = cmd[(cmd["date_commande"] >= debut) & (cmd["date_commande"] <= fin)]
     return {"sept jours présents": len(js) == 7,
             "dernière date des données couvre la semaine": j["date"].max() >= fin,
-            "CA du fichier journalier = CA des lignes (à 1 €)": bool(abs(js["chiffre_affaires"].sum() - xs["montant"].sum()) < 1),
+            "CA du fichier journalier = CA des lignes (à 1 $)": bool(abs(js["chiffre_affaires"].sum() - xs["montant"].sum()) < 1),
             "commandes du fichier journalier = commandes distinctes": int(js["nb_commandes"].sum()) == cs["id_commande"].nunique(),
             "aucune valeur manquante dans la semaine": not js.isna().any().any()}
 
@@ -346,12 +346,12 @@ def rapport_md(d, debut):
     k = semaine_kpis(d, debut); b = bruit_hebdo(d, debut); ba = bruit_hebdo(d, debut, annuel=True)
     c, p, a = k["cur"], k["prec"], k["an"]
     lignes = [f"# Rapport hebdomadaire : semaine du {k['debut']:%d/%m/%Y} au {k['fin']:%d/%m/%Y}", "",
-              f"**En une phrase.** Chiffre d'affaires de {fr(c['ca'], 0)} €, " + phrase_variation(c["ca"], a["ca"], ba, "la même semaine de l'an dernier") + ".", "",
+              f"**En une phrase.** Chiffre d'affaires de {fr(c['ca'], 0)} $, " + phrase_variation(c["ca"], a["ca"], ba, "la même semaine de l'an dernier") + ".", "",
               "| Indicateur | Cette semaine | Semaine précédente | Même semaine N−1 |", "|---|---:|---:|---:|",
-              f"| Chiffre d'affaires (€) | {fr(c['ca'], 0)} | {fr(p['ca'], 0)} | {fr(a['ca'], 0)} |",
+              f"| Chiffre d'affaires ($) | {fr(c['ca'], 0)} | {fr(p['ca'], 0)} | {fr(a['ca'], 0)} |",
               f"| Commandes | {c['commandes']} | {p['commandes']} | {a['commandes']} |",
-              f"| Panier moyen (€) | {fr(c['panier'], 1)} | {fr(p['panier'], 1)} | {fr(a['panier'], 1)} |",
-              f"| Marge brute HT (€) | {fr(c['marge'], 0)} | {fr(p['marge'], 0)} | {fr(a['marge'], 0)} |",
+              f"| Panier moyen ($) | {fr(c['panier'], 1)} | {fr(p['panier'], 1)} | {fr(a['panier'], 1)} |",
+              f"| Marge brute HT ($) | {fr(c['marge'], 0)} | {fr(p['marge'], 0)} | {fr(a['marge'], 0)} |",
               f"| Livraisons à l'heure (%) | {fr(c['a_l_heure'] * 100, 1)} | {fr(p['a_l_heure'] * 100, 1)} | {fr(a['a_l_heure'] * 100, 1)} |", "",
               "**Lecture.** D'une semaine à l'autre, le chiffre d'affaires est " + phrase_variation(c["ca"], p["ca"], b, "la semaine précédente") + ".", "",
               f"*Variation ordinaire (écart-type sur 26 semaines) : {fr(b * 100, 1)} % d'une semaine à l'autre, {fr(ba * 100, 1)} % d'une année à l'autre.*"]

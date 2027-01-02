@@ -90,14 +90,14 @@ La **moyenne mobile** est le calcul de table le plus utile pour une courbe hebdo
 
 ```python
 mm4 = hebdo["ca"].rolling(4).mean()
-print(f"dernière semaine : {hebdo['ca'].iloc[-1]:,.0f} €  | moyenne mobile sur 4 semaines : {mm4.iloc[-1]:,.0f} €".replace(",", " "))
+print(f"dernière semaine : {hebdo['ca'].iloc[-1]:,.0f} $  | moyenne mobile sur 4 semaines : {mm4.iloc[-1]:,.0f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-dernière semaine : 44 168 €  | moyenne mobile sur 4 semaines : 43 018 €
+dernière semaine : 44 168 $  | moyenne mobile sur 4 semaines : 43 018 $
 ```
 
-La semaine du 22 décembre a rapporté 44 168 €, mais la moyenne des quatre dernières semaines est de 43 018 € : la moyenne mobile **lisse** le bruit, au prix d'un **retard** (elle met quelques semaines à réagir à un changement). Montrer les **deux** courbes est souvent la bonne réponse.
+La semaine du 22 décembre a rapporté 44 168 \$, mais la moyenne des quatre dernières semaines est de 43 018 \$ : la moyenne mobile **lisse** le bruit, au prix d'un **retard** (elle met quelques semaines à réagir à un changement). Montrer les **deux** courbes est souvent la bonne réponse.
 
 #### Les niveaux de détail : à une granularité choisie
 
@@ -107,16 +107,16 @@ Un exemple. « Quel est le chiffre d'affaires moyen par client ? » est une ques
 
 ```python
 ca_client = v25.groupby("id_client")["montant"].sum()
-print(len(ca_client), "clients actifs en 2025 | moyenne", round(ca_client.mean(), 2), "€ | médiane", round(ca_client.median(), 2), "€")
-print("montant moyen d'une ligne :", round(v25["montant"].mean(), 2), "€")
+print(len(ca_client), "clients actifs en 2025 | moyenne", round(ca_client.mean(), 2), "$ | médiane", round(ca_client.median(), 2), "$")
+print("montant moyen d'une ligne :", round(v25["montant"].mean(), 2), "$")
 ```
 <!--sortie-->
 ```text
-3875 clients actifs en 2025 | moyenne 341.87 € | médiane 233.21 €
-montant moyen d'une ligne : 44.41 €
+3875 clients actifs en 2025 | moyenne 341.87 $ | médiane 233.21 $
+montant moyen d'une ligne : 44.41 $
 ```
 
-Les **3 875 clients actifs** ont dépensé en moyenne **342 €** en 2025, la médiane est de **233 €** (quelques gros clients tirent la moyenne vers le haut, comme au volume III, section 1.1) ; une ligne de commande, elle, vaut en moyenne 44 €. Le **panier moyen** de 102 € est encore autre chose : le total d'une **commande**. **Trois « moyennes » légitimes, trois granularités**, et la boutique en a besoin des trois. C'est exactement ce que les niveaux de détail permettent de nommer proprement dans l'outil.
+Les **3 875 clients actifs** ont dépensé en moyenne **342 \$** en 2025, la médiane est de **233 \$** (quelques gros clients tirent la moyenne vers le haut, comme au volume III, section 1.1) ; une ligne de commande, elle, vaut en moyenne 44 \$. Le **panier moyen** de 102 \$ est encore autre chose : le total d'une **commande**. **Trois « moyennes » légitimes, trois granularités**, et la boutique en a besoin des trois. C'est exactement ce que les niveaux de détail permettent de nommer proprement dans l'outil.
 
 > 💡 **Intuition.** Un calcul de table répond à « **que dit le tableau que j'ai sous les yeux ?** » (part, cumul, rang) ; un niveau de détail répond à « **que dit la table au niveau X, quoi que j'affiche ?** ». Quand un chiffre change parce que l'on a retiré une colonne de la feuille, c'est un calcul de table ; quand il ne bouge pas, c'est un niveau de détail.
 
@@ -126,15 +126,15 @@ Un point de méthode, enfin : les filtres n'agissent pas tous **au même moment*
 tous = v25.groupby("id_client")["montant"].sum()
 jardin = v25[v25["categorie"] == "Jardin"].groupby("id_client")["montant"].sum()
 print(len(jardin), "clients du Jardin")
-print("dépense dans le Jardin :", round(jardin.mean(), 2), "€ | dépense totale :", round(tous[jardin.index].mean(), 2), "€")
+print("dépense dans le Jardin :", round(jardin.mean(), 2), "$ | dépense totale :", round(tous[jardin.index].mean(), 2), "$")
 ```
 <!--sortie-->
 ```text
 2402 clients du Jardin
-dépense dans le Jardin : 147.36 € | dépense totale : 457.93 €
+dépense dans le Jardin : 147.36 $ | dépense totale : 457.93 $
 ```
 
-Selon que l'on filtre la catégorie **avant** ou **après** le premier regroupement, on ne répond pas à la même question : « combien dépense un client du Jardin **en tout** ? » ou « combien dépense-t-il **dans** la catégorie Jardin ? ». Les 2 402 clients qui ont acheté dans le Jardin ont dépensé **457,93 €** en moyenne sur l'ensemble de la boutique en 2025, mais **147,36 €** dans la seule catégorie Jardin : un facteur trois. Le premier chiffre est celui d'une expression FIXED (le total du client, quoi que la feuille filtre) ; le second, celui d'un calcul sur la feuille filtrée. **Les deux sont justes, mais l'un d'eux seulement est celui que l'on attendait** ; vérifiez dans l'outil lequel s'affiche.
+Selon que l'on filtre la catégorie **avant** ou **après** le premier regroupement, on ne répond pas à la même question : « combien dépense un client du Jardin **en tout** ? » ou « combien dépense-t-il **dans** la catégorie Jardin ? ». Les 2 402 clients qui ont acheté dans le Jardin ont dépensé **457,93 \$** en moyenne sur l'ensemble de la boutique en 2025, mais **147,36 \$** dans la seule catégorie Jardin : un facteur trois. Le premier chiffre est celui d'une expression FIXED (le total du client, quoi que la feuille filtre) ; le second, celui d'un calcul sur la feuille filtrée. **Les deux sont justes, mais l'un d'eux seulement est celui que l'on attendait** ; vérifiez dans l'outil lequel s'affiche.
 
 > ⚠️ **Piège.** Un calcul de table ou un niveau de détail qui **donne un résultat plausible** n'est pas forcément le résultat voulu. Après chaque calcul, posez-vous trois questions : sur quelle granularité ? avec quels filtres ? dans quel ordre ? Et reproduisez le chiffre d'une case en pandas.
 

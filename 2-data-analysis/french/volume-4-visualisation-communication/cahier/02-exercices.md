@@ -14,11 +14,11 @@ faits = star["fait_ventes"]
 ventes = d["fv"]
 v25 = ventes[ventes["annee"] == 2025]
 hebdo = O.serie_hebdo(d)
-print(len(faits), "lignes de faits |", len(hebdo), "semaines | CA 2025 :", round(v25["montant"].sum()), "€")
+print(len(faits), "lignes de faits |", len(hebdo), "semaines | CA 2025 :", round(v25["montant"].sum()), "$")
 ```
 <!--sortie-->
 ```text
-83905 lignes de faits | 157 semaines | CA 2025 : 1324764 €
+83905 lignes de faits | 157 semaines | CA 2025 : 1324764 $
 ```
 
 ## Applications
@@ -48,13 +48,13 @@ dim_amputee = star["dim_produit"][~star["dim_produit"]["id_produit"].isin([86, 8
 star_2 = {**star, "dim_produit": dim_amputee}
 print(O.controle_etoile(star_2).query("dimension == 'dim_produit'").to_string(index=False))
 garde = faits.merge(dim_amputee[["id_produit"]], on="id_produit", how="inner")
-print("CA avant :", round(faits["montant"].sum()), "| après jointure interne :", round(garde["montant"].sum()), "| perdu :", round(faits["montant"].sum() - garde["montant"].sum()), "€")
+print("CA avant :", round(faits["montant"].sum()), "| après jointure interne :", round(garde["montant"].sum()), "| perdu :", round(faits["montant"].sum() - garde["montant"].sum()), "$")
 ```
 <!--sortie-->
 ```text
   dimension  lignes  cle_unique  faits_orphelins
 dim_produit     117        True             3235
-CA avant : 3653157 | après jointure interne : 3222338 | perdu : 430819 €
+CA avant : 3653157 | après jointure interne : 3222338 | perdu : 430819 $
 ```
 
 **Étape 3 — la clé qui multiplie.** On relie les faits à la dimension **par le nom** et l'on vérifie le total.
@@ -71,7 +71,7 @@ print("noms portés par plus d'un produit :", int((dim_nom.groupby("nom_produit"
 noms portés par plus d'un produit : 60 sur 60
 ```
 
-**Lecture.** Les trois produits retirés laissent **3 235 lignes orphelines** : une jointure interne les ferait disparaître et le tableau de bord perdrait **430 819 €** de chiffre d'affaires, sans aucun message. À l'inverse, joindre par le nom **double** le total (3 653 157 € devient 7 306 315 €) parce que chacun des 60 noms est porté par deux produits. Les deux erreurs ont la même parade : contrôler les effectifs et l'unicité des clés **avant** de calculer.
+**Lecture.** Les trois produits retirés laissent **3 235 lignes orphelines** : une jointure interne les ferait disparaître et le tableau de bord perdrait **430 819 \$** de chiffre d'affaires, sans aucun message. À l'inverse, joindre par le nom **double** le total (3 653 157 \$ devient 7 306 315 \$) parce que chacun des 60 noms est porté par deux produits. Les deux erreurs ont la même parade : contrôler les effectifs et l'unicité des clés **avant** de calculer.
 
 **Pour conclure.** Écrivez en deux phrases ce que vous diriez à la gérante si le total de la page ne correspondait pas à celui de la comptabilité : les trois premières questions à poser sur le modèle.
 
@@ -124,7 +124,7 @@ print("global :", round(mesures(v25)["taux_marge"], 4), "| moyenne simple :", ro
 global : 0.3796 | moyenne simple : 0.3753 | moyenne pondérée par le CA : 0.3796
 ```
 
-**Lecture.** Le panier du Jardin (82,03 €) est inférieur à celui de la boutique (102,33 €) parce que la mesure divise le chiffre d'affaires **du Jardin** par les commandes qui **contiennent** du Jardin : un contexte de filtres change le périmètre du comptage, pas seulement la somme. Le nombre de commandes est **additif sur les canaux** (chaque commande a un seul canal : 12 946 des deux côtés) mais **pas sur les catégories** (25 163 contre 12 946). Enfin, la moyenne des taux de marge pondérée par le chiffre d'affaires redonne exactement le taux global (37,96 %) alors que la moyenne simple s'en écarte (37,53 %) : « somme sur somme » **est** une moyenne pondérée.
+**Lecture.** Le panier du Jardin (82,03 \$) est inférieur à celui de la boutique (102,33 \$) parce que la mesure divise le chiffre d'affaires **du Jardin** par les commandes qui **contiennent** du Jardin : un contexte de filtres change le périmètre du comptage, pas seulement la somme. Le nombre de commandes est **additif sur les canaux** (chaque commande a un seul canal : 12 946 des deux côtés) mais **pas sur les catégories** (25 163 contre 12 946). Enfin, la moyenne des taux de marge pondérée par le chiffre d'affaires redonne exactement le taux global (37,96 %) alors que la moyenne simple s'en écarte (37,53 %) : « somme sur somme » **est** une moyenne pondérée.
 
 **Pour conclure.** Une des deux dimensions (canal ou catégorie) rend le comptage des commandes additif, l'autre non : laquelle, et pourquoi ? Qu'est-ce que cela change pour le total d'un tableau croisé ?
 
@@ -189,26 +189,26 @@ sem
 2025-12-29   4581.0           16836.0
 ```
 
-**Étape 3 — un niveau de détail FIXED.** Le total de chaque client, puis le nombre de clients qui dépensent plus de 1 000 € par canal où ils ont le plus dépensé.
+**Étape 3 — un niveau de détail FIXED.** Le total de chaque client, puis le nombre de clients qui dépensent plus de 1 000 \$ par canal où ils ont le plus dépensé.
 
 ```python
 par_client_canal = v25.groupby(["id_client", "canal"])["montant"].sum().reset_index()
 total_client = par_client_canal.groupby("id_client")["montant"].transform("sum")
 principal = par_client_canal.loc[par_client_canal.groupby("id_client")["montant"].idxmax()].assign(total=lambda t: total_client.loc[t.index])
 gros = principal[principal["total"] > 1000]
-print(len(gros), "clients au-dessus de 1 000 € sur", len(principal))
+print(len(gros), "clients au-dessus de 1 000 $ sur", len(principal))
 print(gros["canal"].value_counts().to_string())
 ```
 <!--sortie-->
 ```text
-204 clients au-dessus de 1 000 € sur 3875
+204 clients au-dessus de 1 000 $ sur 3875
 canal
 Site        113
 Boutique     82
 Réseaux       9
 ```
 
-**Lecture.** La répartition entre canaux est presque la même dans toutes les catégories (le Site pèse de 45,9 % à 47,9 % de chacune) et le **rang** des catégories est identique dans les trois canaux : le canal n'explique pas les différences entre catégories. Une absence de différence est un résultat : un graphique ventilé par canal n'apporterait rien à la gérante. Remarquez aussi la dernière ligne de l'étape 2 : la semaine du 29 décembre est **incomplète** (trois jours), sa moyenne mobile s'effondre, et une page automatique doit **exclure** les semaines incomplètes. Enfin, 204 clients sur 3 875 ont dépensé plus de 1 000 € en 2025, surtout par le Site (113) et la boutique (82).
+**Lecture.** La répartition entre canaux est presque la même dans toutes les catégories (le Site pèse de 45,9 % à 47,9 % de chacune) et le **rang** des catégories est identique dans les trois canaux : le canal n'explique pas les différences entre catégories. Une absence de différence est un résultat : un graphique ventilé par canal n'apporterait rien à la gérante. Remarquez aussi la dernière ligne de l'étape 2 : la semaine du 29 décembre est **incomplète** (trois jours), sa moyenne mobile s'effondre, et une page automatique doit **exclure** les semaines incomplètes. Enfin, 204 clients sur 3 875 ont dépensé plus de 1 000 \$ en 2025, surtout par le Site (113) et la boutique (82).
 
 **Pour conclure.** Pour chaque calcul des étapes 1 à 3, dites s'il s'agit d'un **calcul de table** (dépend de la structure affichée) ou d'un **niveau de détail** (indépendant).
 
@@ -223,7 +223,7 @@ def cartes(semaine):
     t = pd.Timestamp(semaine)
     k, _ = O.kpi_semaine(d, t)
     cs, ad = k["cette_semaine"], k["an_dernier"]
-    out = {"CA (k€)": cs["ca"] / 1000, "évolution CA": cs["ca"] / ad["ca"] - 1}
+    out = {"CA (k$)": cs["ca"] / 1000, "évolution CA": cs["ca"] / ad["ca"] - 1}
     for nom, sens in [("a_l_heure", "bas"), ("rupture", "haut")]:
         m, bas, haut = O.limites(hebdo[nom], t)
         out[nom] = cs[nom]; out[nom + " habituel"] = m
@@ -235,7 +235,7 @@ print(pd.DataFrame({s: cartes(s) for s in semaines}).round(3).to_string())
 <!--sortie-->
 ```text
                     2025-06-23  2025-09-01  2025-11-24  2025-12-08  2025-12-15  2025-12-22
-CA (k€)                 23.958      27.166      39.551      39.088      42.729      44.168
+CA (k$)                 23.958      27.166      39.551      39.088      42.729      44.168
 évolution CA            -0.115       0.151       0.170       0.037       0.129       0.349
 a_l_heure                0.738       0.804       0.784       0.490       0.462       0.445
 a_l_heure habituel       0.748       0.782       0.783       0.786       0.775       0.763
@@ -418,18 +418,18 @@ print(controle(f25, droits))
 clients_abimes = star["dim_client"].copy()
 clients_abimes.loc[clients_abimes.sample(60, random_state=3).index, "region"] = np.nan
 f_abime = lignes_avec_region(clients_abimes)
-print("abîmé :", controle(f_abime, droits), "| CA invisible :", round(f_abime.loc[f_abime["region"].isna(), "montant"].sum()), "€")
+print("abîmé :", controle(f_abime, droits), "| CA invisible :", round(f_abime.loc[f_abime["region"].isna(), "montant"].sum()), "$")
 f_corrige = f_abime.assign(region=f_abime["region"].fillna("Non classé"))
 droits_c = pd.concat([droits, pd.DataFrame({"utilisateur": ["direction"], "region": ["Non classé"]})], ignore_index=True)
 print("corrigé :", controle(f_corrige, droits_c) | {"CA Non classé": round(f_corrige.loc[f_corrige["region"] == "Non classé", "montant"].sum())})
 ```
 <!--sortie-->
 ```text
-abîmé : {'vue direction = total': False, 'lignes sans région': 282} | CA invisible : 12368 €
+abîmé : {'vue direction = total': False, 'lignes sans région': 282} | CA invisible : 12368 $
 corrigé : {'vue direction = total': True, 'lignes sans région': 0, 'CA Non classé': 12368}
 ```
 
-**Lecture.** Avec 60 clients mal classés, 282 lignes de faits (12 368 €) disparaissent des vues de **tous** les responsables, sans aucun message : seul le contrôle « lignes sans région » le révèle. La région « Non classé » rétablit la complétude, mais elle ne doit être visible que de la direction (un responsable verrait sinon des clients qui ne sont pas les siens) et elle crée une **tâche** : classer ces clients.
+**Lecture.** Avec 60 clients mal classés, 282 lignes de faits (12 368 \$) disparaissent des vues de **tous** les responsables, sans aucun message : seul le contrôle « lignes sans région » le révèle. La région « Non classé » rétablit la complétude, mais elle ne doit être visible que de la direction (un responsable verrait sinon des clients qui ne sont pas les siens) et elle crée une **tâche** : classer ces clients.
 
 **Pour conclure.** Pourquoi la région « Non classé » ne doit-elle être visible que de la direction ? Que se passerait-il sans le test « lignes sans région » ?
 
@@ -575,7 +575,7 @@ CA : 3653157 -> 3664792 | écart : 11634.53
 contrôle : clé unique ? False
 ```
 
-Prédiction : chaque ligne de faits d'un des dix clients est comptée **deux fois**, donc l'écart de lignes est égal au nombre de lignes de ces dix clients, et l'écart de chiffre d'affaires à leur chiffre d'affaires. Les dix clients ont 280 lignes de faits : la jointure en donne 84 185 (+280) et un chiffre d'affaires de 3 664 792 € (+11 634,53 €). Le contrôle en une ligne est le test d'**unicité de la clé** : `dup["id_client"].is_unique`.
+Prédiction : chaque ligne de faits d'un des dix clients est comptée **deux fois**, donc l'écart de lignes est égal au nombre de lignes de ces dix clients, et l'écart de chiffre d'affaires à leur chiffre d'affaires. Les dix clients ont 280 lignes de faits : la jointure en donne 84 185 (+280) et un chiffre d'affaires de 3 664 792 \$ (+11 634,53 \$). Le contrôle en une ligne est le test d'**unicité de la clé** : `dup["id_client"].is_unique`.
 
 ### Corrigé 2.3
 
@@ -618,7 +618,7 @@ La première table donne le rang de chaque catégorie dans chaque canal ; on com
 cmd = v25.groupby("id_client").agg(n=("id_commande", "nunique"), ca=("montant", "sum"))
 cmd["classe"] = pd.cut(cmd["n"], [0, 1, 2, np.inf], labels=["1", "2", "3 et plus"])
 print(cmd.groupby("classe", observed=True).agg(clients=("ca", "size"), ca_moyen=("ca", "mean")).round(1))
-print("moyenne des lignes :", round(v25["montant"].mean(), 2), "€")
+print("moyenne des lignes :", round(v25["montant"].mean(), 2), "$")
 ```
 <!--sortie-->
 ```text
@@ -627,10 +627,10 @@ classe
 1             1221      99.0
 2              806     201.8
 3 et plus     1848     563.4
-moyenne des lignes : 44.41 €
+moyenne des lignes : 44.41 $
 ```
 
-Le calcul se fait en **deux temps** : le niveau « client » (nombre de commandes, total), puis la moyenne **par classe de fréquence**. La moyenne des lignes (44,41 €) répond à une autre question (le montant d'une ligne de commande) : elle ne dit rien d'un client. Les 1 848 clients qui ont passé trois commandes ou plus dépensent en moyenne 563,40 €, contre 99,00 € pour les 1 221 clients à une seule commande : la **fréquence** structure la valeur d'un client.
+Le calcul se fait en **deux temps** : le niveau « client » (nombre de commandes, total), puis la moyenne **par classe de fréquence**. La moyenne des lignes (44,41 \$) répond à une autre question (le montant d'une ligne de commande) : elle ne dit rien d'un client. Les 1 848 clients qui ont passé trois commandes ou plus dépensent en moyenne 563,40 \$, contre 99,00 \$ pour les 1 221 clients à une seule commande : la **fréquence** structure la valeur d'un client.
 
 ### Corrigé 2.6
 
@@ -728,20 +728,20 @@ contre l'année 2024 entière : -0.527 | à période égale : 0.077
 troisième trimestre : 314572 contre 276375 -> 0.138
 ```
 
-Le collègue a comparé six mois de 2025 aux **douze** mois de 2024 : l'écart de −52 % vient du **dénominateur**, pas des ventes. À période égale (fin juin contre fin juin), l'évolution est de **+7,7 %** : le collègue a trouvé −52,7 % en divisant par le total de 2024. Même principe pour le trimestre isolé : on compare le trimestre au **même trimestre** de l'an dernier. Le troisième trimestre rapporte 314 572 € contre 276 375 € (+13,8 %).
+Le collègue a comparé six mois de 2025 aux **douze** mois de 2024 : l'écart de −52 % vient du **dénominateur**, pas des ventes. À période égale (fin juin contre fin juin), l'évolution est de **+7,7 %** : le collègue a trouvé −52,7 % en divisant par le total de 2024. Même principe pour le trimestre isolé : on compare le trimestre au **même trimestre** de l'an dernier. Le troisième trimestre rapporte 314 572 \$ contre 276 375 \$ (+13,8 %).
 
 ### Corrigé 2.11
 
 ```python
 droits_f = droits.assign(region=droits["region"].where(droits["utilisateur"] != "resp_3", "Region 3"))
 vue_f = lambda u: f25[f25["region"].isin(droits_f.loc[droits_f["utilisateur"] == u, "region"])]
-print("resp_3 voit :", len(vue_f("resp_3")), "lignes,", round(vue_f("resp_3")["montant"].sum()), "€")
+print("resp_3 voit :", len(vue_f("resp_3")), "lignes,", round(vue_f("resp_3")["montant"].sum()), "$")
 inconnues = sorted(set(droits_f["region"]) - set(star["dim_client"]["region"].dropna()))
 print("régions de la table de droits absentes du modèle :", inconnues)
 ```
 <!--sortie-->
 ```text
-resp_3 voit : 0 lignes, 0 €
+resp_3 voit : 0 lignes, 0 $
 régions de la table de droits absentes du modèle : ['Region 3']
 ```
 

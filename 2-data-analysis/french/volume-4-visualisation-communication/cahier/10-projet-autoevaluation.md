@@ -191,22 +191,22 @@ part de retards en décembre : actuelle 54.0 % | après transfert (médiane) 44.
 
 **Lecture.** En décembre, 54,0 % des livraisons sont en retard. Si les 233 colis du transporteur C passaient par A (avec son taux de décembre), la part tomberait à environ 44 % (intervalle à 90 % : 42 à 47 %) : un gain de l'ordre de dix points, pas une disparition du problème, car A est lui-même en retard 38 % du temps en décembre.
 
-Les coûts sont des **hypothèses** à valider avec la logistique : un colis par le transporteur A coûte 0,60 € de plus que par C, et un retard coûte 4 € (assistance, remboursements partiels). Le transfert est-il rentable ?
+Les coûts sont des **hypothèses** à valider avec la logistique : un colis par le transporteur A coûte 0,60 \$ de plus que par C, et un retard coûte 4 \$ (assistance, remboursements partiels). Le transfert est-il rentable ?
 
 ```python
 n_dec = len(a25[a25["mois"] == 12]); n_c = int(dec.loc["Transporteur C", "size"])
 surcout = n_c * 0.60
 retards_evites = (actuel_dec - np.median(tirages)) * n_dec
-print("colis transférés en décembre :", n_c, "| surcoût :", round(surcout), "€ | retards évités :", round(retards_evites), "| gain à 4 € le retard :", round(retards_evites * 4), "€")
-print("seuil : le transfert est rentable si un retard coûte plus de", round(surcout / retards_evites, 2), "€")
+print("colis transférés en décembre :", n_c, "| surcoût :", round(surcout), "$ | retards évités :", round(retards_evites), "| gain à 4 $ le retard :", round(retards_evites * 4), "$")
+print("seuil : le transfert est rentable si un retard coûte plus de", round(surcout / retards_evites, 2), "$")
 ```
 <!--sortie-->
 ```text
-colis transférés en décembre : 233 | surcoût : 140 € | retards évités : 109 | gain à 4 € le retard : 435 €
-seuil : le transfert est rentable si un retard coûte plus de 1.28 €
+colis transférés en décembre : 233 | surcoût : 140 $ | retards évités : 109 | gain à 4 $ le retard : 435 $
+seuil : le transfert est rentable si un retard coûte plus de 1.28 $
 ```
 
-**Lecture.** Sous ces hypothèses, le transfert évite environ 109 retards pour 140 € de surcoût : il est rentable dès qu'un retard coûte plus de 1,28 €, ce qui est probable (un seul remboursement partiel l'atteint). Le chiffre à discuter est donc **le coût réel d'un retard**.
+**Lecture.** Sous ces hypothèses, le transfert évite environ 109 retards pour 140 \$ de surcoût : il est rentable dès qu'un retard coûte plus de 1,28 \$, ce qui est probable (un seul remboursement partiel l'atteint). Le chiffre à discuter est donc **le coût réel d'un retard**.
 
 ### P.7 Étape 6 : le récit en cinq diapositives
 
@@ -254,7 +254,7 @@ fr = lambda v, nd=0: f"{v:,.{nd}f}".replace(",", " ").replace(".", ",")
 print(f"1) En 2025, {fr((a25['retard'].mean()) * 100)} % des livraisons sont arrivées en retard, et {fr(a25[a25['mois'] == 12]['retard'].mean() * 100)} % en décembre.")
 print(f"2) Le transporteur C est en retard {fr(par_transp.loc['Transporteur C', 'taux_retard'] * 100)} % du temps, contre {fr(par_transp.loc['Transporteur A', 'taux_retard'] * 100)} % pour A.")
 print(f"3) Transférer ses colis vers A ramènerait les retards de décembre de {fr(actuel_dec * 100)} % à environ {fr(np.median(tirages) * 100)} % (intervalle à 90 % : {fr(np.percentile(tirages, 5) * 100)} à {fr(np.percentile(tirages, 95) * 100)} %).")
-print(f"4) Le surcoût estimé est de {fr(surcout)} € pour décembre ; il est compensé si un retard coûte plus de {fr(surcout / retards_evites, 2)} €.")
+print(f"4) Le surcoût estimé est de {fr(surcout)} $ pour décembre ; il est compensé si un retard coûte plus de {fr(surcout / retards_evites, 2)} $.")
 print("5) Décision demandée : autoriser un essai en novembre, avec un suivi hebdomadaire de la part de livraisons à l'heure.")
 ```
 <!--sortie-->
@@ -262,7 +262,7 @@ print("5) Décision demandée : autoriser un essai en novembre, avec un suivi he
 1) En 2025, 27 % des livraisons sont arrivées en retard, et 54 % en décembre.
 2) Le transporteur C est en retard 52 % du temps, contre 15 % pour A.
 3) Transférer ses colis vers A ramènerait les retards de décembre de 54 % à environ 44 % (intervalle à 90 % : 42 à 47 %).
-4) Le surcoût estimé est de 140 € pour décembre ; il est compensé si un retard coûte plus de 1,28 €.
+4) Le surcoût estimé est de 140 $ pour décembre ; il est compensé si un retard coûte plus de 1,28 $.
 5) Décision demandée : autoriser un essai en novembre, avec un suivi hebdomadaire de la part de livraisons à l'heure.
 ```
 
@@ -272,7 +272,7 @@ print("5) Décision demandée : autoriser un essai en novembre, avec un suivi he
 |---|---|
 | « Et si le transporteur A ne suit pas ? » | C'est l'hypothèse faible du scénario : on la teste par un **essai progressif** (20 %, puis 50 % du volume de C), avec la courbe hebdomadaire comme alerte. |
 | « Pourquoi ne pas simplement en changer ? » | Le transporteur B est lui aussi en retard une fois sur quatre ; changer de transporteur ne dit pas lequel est **meilleur** : les données, si. |
-| « Combien ça coûte ? » | Un surcoût estimé de 140 € pour décembre (233 colis × 0,60 €), sous **hypothèses** à confirmer avec la logistique ; le transfert se paie dès qu'un retard coûte plus de 1,28 €. |
+| « Combien ça coûte ? » | Un surcoût estimé de 140 \$ pour décembre (233 colis × 0,60 \$), sous **hypothèses** à confirmer avec la logistique ; le transfert se paie dès qu'un retard coûte plus de 1,28 \$. |
 | « Êtes-vous sûr ? » | De la **direction**, oui (écart très net, intervalles qui ne se recouvrent pas) ; de l'**ampleur**, moins : d'où l'intervalle et l'essai. |
 
 ### P.9 Étape 8 : la critique, et les limites
@@ -280,7 +280,7 @@ print("5) Décision demandée : autoriser un essai en novembre, avec un suivi he
 On relit en se mettant à la place de la gérante : que ne dit pas ce travail ? (livre, 5.2).
 
 - **Hypothèse de capacité.** Le scénario suppose que A traite 20 % de colis en plus avec la même qualité ; si A est déjà saturé en décembre, le gain disparaît.
-- **Coûts supposés.** Les 0,60 € et les 4 € sont des ordres de grandeur ; le seuil de rentabilité (le coût d'un retard à partir duquel le transfert paie) est le chiffre à discuter.
+- **Coûts supposés.** Les 0,60 \$ et les 4 \$ sont des ordres de grandeur ; le seuil de rentabilité (le coût d'un retard à partir duquel le transfert paie) est le chiffre à discuter.
 - **Causalité.** Les transporteurs n'ont pas reçu les mêmes colis (destinations, tailles) : une partie de l'écart peut venir du mélange de colis, pas du transporteur (volume III, 11.1).
 - **Satisfaction et retours non mesurés.** On suppose que moins de retards est bon pour la clientèle ; le lien avec les retours ou la fidélité n'est pas démontré ici.
 - **Données simulées.** La vérité (un transporteur plus lent, un effet de décembre) est programmée ; la réalité est plus bruyante.
@@ -300,12 +300,12 @@ m = x.groupby("date_commande")["marge"].sum().reset_index().rename(columns={"dat
 jours = jours.merge(m, on="date")
 pr, npr = jours[jours["promo_active"] == 1], jours[jours["promo_active"] == 0]
 print("commandes par jour : promotion", round(pr["nb_commandes"].mean(), 1), "| hors promotion", round(npr["nb_commandes"].mean(), 1))
-print("marge par jour : promotion", round(pr["marge"].mean()), "€ | hors promotion", round(npr["marge"].mean()), "€")
+print("marge par jour : promotion", round(pr["marge"].mean()), "$ | hors promotion", round(npr["marge"].mean()), "$")
 ```
 <!--sortie-->
 ```text
 commandes par jour : promotion 35.4 | hors promotion 32.8
-marge par jour : promotion 836 € | hors promotion 1054 €
+marge par jour : promotion 836 $ | hors promotion 1054 $
 ```
 
 ## Auto-évaluation
@@ -351,7 +351,7 @@ marge par jour : promotion 836 € | hors promotion 1054 €
 26. Récrivez ce titre : « Résultats de l'analyse des promotions » (le résultat : plus de commandes, moins de marge).
 27. Le chiffre d'affaires progresse de 71 % entre octobre et décembre 2024, mais de 12 % de décembre 2023 à décembre 2024. Quel est le danger de présenter le premier chiffre ?
 28. Citez les sections d'un rapport d'analyse, dans l'ordre.
-29. La marge par commande passe de 32,08 € à 23,62 €. Quelle variation relative donne-t-on, et comment formule-t-on 17 884 € de marge perdue dans un résumé ?
+29. La marge par commande passe de 32,08 \$ à 23,62 \$. Quelle variation relative donne-t-on, et comment formule-t-on 17 884 \$ de marge perdue dans un résumé ?
 30. Qu'est-ce qu'un résumé de direction en cinq lignes ?
 31. Qu'est-ce qu'un « texte qui sait se taire » dans un rapport automatique, et quels contrôles faire avant l'envoi ?
 32. Pourquoi un rapport hebdomadaire automatique qui compare à la semaine précédente risque-t-il de mal conclure ? Quelle comparaison préfère-t-on ?
@@ -450,7 +450,7 @@ Q35 variation : 2 points, 33.3 %
 
 **28.** Résumé (conclusion et recommandation), question, données, méthode, résultats, limites, recommandations, annexes (4.2.1).
 
-**29.** Variation relative : $23{,}62/32{,}08-1\approx-26{,}4\ \%$ (code ci-dessus). Dans un résumé, on arrondit : « environ 18 000 € de marge perdue », avec un ordre de grandeur et une base de comparaison (« sur les 153 jours de promotion ») (4.2.3).
+**29.** Variation relative : $23{,}62/32{,}08-1\approx-26{,}4\ \%$ (code ci-dessus). Dans un résumé, on arrondit : « environ 18 000 \$ de marge perdue », avec un ordre de grandeur et une base de comparaison (« sur les 153 jours de promotion ») (4.2.3).
 
 **30.** Cinq lignes qui donnent : la **décision** attendue, la **réponse**, les **deux ou trois preuves** les plus fortes, le **risque ou la limite**, et la **prochaine étape** (4.3.1).
 

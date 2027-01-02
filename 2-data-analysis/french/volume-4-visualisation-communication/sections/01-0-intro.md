@@ -9,11 +9,11 @@ warnings.filterwarnings("ignore")
 sys.path.insert(0, "build")
 import outils_ch01 as O
 F = O.faits()
-print("CA 2023-2025 (k€) :", ", ".join(f"{v:,.0f}".replace(",", " ") for v in F["t"].values), "| conversion e-mail :", round(F["conv"]["email"], 1), "%")
+print("CA 2023-2025 (k$) :", ", ".join(f"{v:,.0f}".replace(",", " ") for v in F["t"].values), "| conversion e-mail :", round(F["conv"]["email"], 1), "%")
 ```
 <!--sortie-->
 ```text
-CA 2023-2025 (k€) : 1 139, 1 189, 1 325 | conversion e-mail : 8.7 %
+CA 2023-2025 (k$) : 1 139, 1 189, 1 325 | conversion e-mail : 8.7 %
 ```
 
 Un lundi, la gérante vous transmet un message d'une ligne, accompagné d'une capture d'écran : « **Je reçois ton graphique et je ne comprends pas ce qu'il faut en conclure.** » Le graphique en question est celui que vous avez envoyé vendredi, avec fierté : la conversion du site selon la source de trafic, six barres de six couleurs, une grille noire, une légende, un titre qui dit « Graphique 1 ». Tous les chiffres sont justes. Et pourtant, une lectrice attentive, qui connaît son métier mieux que vous, n'en tire rien.
@@ -49,6 +49,6 @@ Ce chapitre fixe les principes qui rendent cela possible. Il ne parle encore d'a
 
 ## Les données du chapitre
 
-Les exemples viennent de la **boutique** simulée des volumes précédents : commandes et lignes de commande 2023–2025 (chiffre d'affaires de 1 139, 1 189 puis 1 325 k€), jours d'exploitation (publicité, promotions, météo), sessions du site en 2025 (conversion par source), compte de résultat, retours de marchandises, **villes** (vingt villes fictives, de « Ville A » à « Ville T », dans un plan inventé), et la série « avec incidents » (une panne du site, une fermeture exceptionnelle) du volume III. Tout est **simulé** ; la vérité programmée sert ici de juge : un graphique est « fidèle » s'il laisse voir ce qui s'est réellement passé dans les données.
+Les exemples viennent de la **boutique** simulée des volumes précédents : commandes et lignes de commande 2023–2025 (chiffre d'affaires de 1 139, 1 189 puis 1 325 k\$), jours d'exploitation (publicité, promotions, météo), sessions du site en 2025 (conversion par source), compte de résultat, retours de marchandises, **villes** (vingt villes fictives, de « Ville A » à « Ville T », dans un plan inventé), et la série « avec incidents » (une panne du site, une fermeture exceptionnelle) du volume III. Tout est **simulé** ; la vérité programmée sert ici de juge : un graphique est « fidèle » s'il laisse voir ce qui s'est réellement passé dans les données.
 
 Les personnes sont désignées **par leur fonction** : la gérante, la responsable logistique, le financeur. Les nombres de la prose sont calculés par des blocs exécutés ; les figures sont toutes dessinées avec matplotlib (le code est rangé dans `build/outils_ch01.py` pour ne pas encombrer le texte). Aucune capture d'un produit commercial n'apparaît dans ce chapitre.

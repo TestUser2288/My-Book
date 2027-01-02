@@ -45,7 +45,7 @@ assert [round(v, 1) for v in part.values] == [26.7, 23.0, 19.5, 17.6, 8.9, 4.3]
 figure : ch01-encodages.png
 ```
 
-Dans la figure, les six mêmes chiffres d'affaires par catégorie (de 354 k€ pour le jardin à 57 k€ pour la papeterie) sont montrés de cinq façons. Essayez de **ranger** les six catégories du plus grand au plus petit dans chaque panneau :
+Dans la figure, les six mêmes chiffres d'affaires par catégorie (de 354 k\$ pour le jardin à 57 k\$ pour la papeterie) sont montrés de cinq façons. Essayez de **ranger** les six catégories du plus grand au plus petit dans chaque panneau :
 
 1. **Position** (points sur une échelle commune) : l'ordre se lit sans effort, et l'écart aussi.
 2. **Longueur** (barres) : presque aussi précis, à condition que les barres partent du **même zéro**.
@@ -70,7 +70,7 @@ Cuisine       63.0
 écart Jardin - Maison : 13 degrés
 ```
 
-Le jardin pèse 16 % de plus que la maison (354 contre 305 k€) ; sur le camembert, cela fait **13 degrés** d'écart entre deux angles de 96 et 83 degrés. Sur des barres, l'écart de 16 % est celui de deux longueurs, que l'œil mesure directement.
+Le jardin pèse 16 % de plus que la maison (354 contre 305 k\$) ; sur le camembert, cela fait **13 degrés** d'écart entre deux angles de 96 et 83 degrés. Sur des barres, l'écart de 16 % est celui de deux longueurs, que l'œil mesure directement.
 
 > ✅ **À retenir.** Quand on a le choix, on encode l'information importante par la **position** ou la **longueur**, jamais par l'aire ou la couleur seule. La couleur sert à **distinguer** (des catégories) ou à **mettre en valeur** (un élément), pas à **mesurer**.
 
@@ -98,12 +98,12 @@ assert round(F["part_cat"]["Bien-être"] / F["part_cat"]["Papeterie"], 1) == 2.1
 figure : ch01-quatre-facons.png
 ```
 
-- **Barres groupées** : « *quel canal est le plus fort, mois par mois ?* » On compare des hauteurs voisines. En décembre, le site vend 90 k€, la boutique 73 k€ et les réseaux 20 k€. Trente-six barres, c'est beaucoup : on lit bien un mois, mal une tendance.
+- **Barres groupées** : « *quel canal est le plus fort, mois par mois ?* » On compare des hauteurs voisines. En décembre, le site vend 90 k\$, la boutique 73 k\$ et les réseaux 20 k\$. Trente-six barres, c'est beaucoup : on lit bien un mois, mal une tendance.
 - **Courbes** : « *comment chaque canal évolue-t-il ?* » On suit une forme dans le temps ; le site dépasse la boutique presque tous les mois (sauf en avril et en août), et sa baisse d'août est plus marquée. Les courbes sont **étiquetées directement** (le nom au bout du trait) : pas besoin de légende.
-- **Aires empilées** : « *quel est le total, et de quoi se compose-t-il ?* » Le total de décembre (184 k€) se lit d'un coup. En revanche, seule la couche du bas (la boutique) part du zéro : la forme de la couche du milieu mêle son évolution propre et celle de la couche du dessous. On ne s'en sert pas pour comparer les canaux.
+- **Aires empilées** : « *quel est le total, et de quoi se compose-t-il ?* » Le total de décembre (184 k\$) se lit d'un coup. En revanche, seule la couche du bas (la boutique) part du zéro : la forme de la couche du milieu mêle son évolution propre et celle de la couche du dessous. On ne s'en sert pas pour comparer les canaux.
 - **Carte thermique** : « *où sont les mois forts de chaque canal ?* » Elle donne un repérage très rapide (décembre, plus foncé), mais **aucun chiffre précis**.
 
-Sur l'année entière, le site représente 46,6 % du chiffre d'affaires (618 k€ sur 1 325 k€), la boutique 42,3 % et les réseaux 11,0 %. Aucun des quatre graphiques ne dit cela d'emblée : c'est une **cinquième question** (la composition de l'année), qui appelle encore une autre forme (une barre unique à 100 %, ou trois barres triées).
+Sur l'année entière, le site représente 46,6 % du chiffre d'affaires (618 k\$ sur 1 325 k\$), la boutique 42,3 % et les réseaux 11,0 %. Aucun des quatre graphiques ne dit cela d'emblée : c'est une **cinquième question** (la composition de l'année), qui appelle encore une autre forme (une barre unique à 100 %, ou trois barres triées).
 
 > ⚠️ **Piège.** Faire **un seul** graphique qui réponde à toutes les questions. Il n'existe pas : un graphique est bon pour **une** question, et un rapport en contient plusieurs. La section 1.2 y revient avec l'exigence d'un message par figure.
 
@@ -134,9 +134,9 @@ figure : ch01-galerie.png
 
 Deux graphiques de ce catalogue méritent un exemple chiffré : la cascade et la carte thermique, qui sont moins connues des débutants.
 
-**La cascade (« waterfall »)** explique **comment on passe d'un total à un autre**. Depuis la marge brute de 2025 (417 k€) jusqu'au résultat d'exploitation (40 k€), le trajet est une suite de charges.
+**La cascade (« waterfall »)** explique **comment on passe d'un total à un autre**. Depuis la marge brute de 2025 (417 k\$) jusqu'au résultat d'exploitation (40 k\$), le trajet est une suite de charges.
 
-![Cascade : de la marge brute de 2025 (417 k€) au résultat d'exploitation (40 k€), les charges retirées une à une. Figure construite avec matplotlib à partir du compte de résultat simulé.](figures/ch01-cascade.png)
+![Cascade : de la marge brute de 2025 (417 k\$) au résultat d'exploitation (40 k\$), les charges retirées une à une. Figure construite avec matplotlib à partir du compte de résultat simulé.](figures/ch01-cascade.png)
 
 ```python hide
 res = O.fig_cascade()
@@ -153,7 +153,7 @@ assert round(cr["resultat_exploitation"] / cr["marge_brute"] * 100, 1) == 9.6
 figure : ch01-cascade.png
 ```
 
-On y lit sans calcul que le personnel (141 k€), le marketing (73 k€) et les loyers (65 k€) absorbent à eux trois **67 %** de la marge brute, et que le résultat d'exploitation n'en conserve que 9,6 %. Un tableau donnerait les mêmes nombres ; la cascade donne en plus **leur poids relatif** et **l'ordre dans lequel ils s'enchaînent**. Son titre, lui, énonce la conclusion (« les charges font le trajet »), ce que nous apprendrons à faire en 1.2.3.
+On y lit sans calcul que le personnel (141 k\$), le marketing (73 k\$) et les loyers (65 k\$) absorbent à eux trois **67 %** de la marge brute, et que le résultat d'exploitation n'en conserve que 9,6 %. Un tableau donnerait les mêmes nombres ; la cascade donne en plus **leur poids relatif** et **l'ordre dans lequel ils s'enchaînent**. Son titre, lui, énonce la conclusion (« les charges font le trajet »), ce que nous apprendrons à faire en 1.2.3.
 
 **La carte thermique (« heatmap »)** croise deux catégories, ici le jour de la semaine et le mois, et représente le nombre de commandes par une intensité de couleur.
 

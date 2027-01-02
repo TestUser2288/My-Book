@@ -73,7 +73,7 @@ def figure_ventes_canal(donnees, annee=2025):
     ca = ca_canal(donnees, annee) / 1000
     fig, ax = plt.subplots(figsize=(5.6, 3.2))
     barres = ax.bar(ca.index, ca.values, color=[COUL[c] for c in ca.index], width=0.62)
-    ax.bar_label(barres, labels=[f"{fr(v)} k€" for v in ca.values], padding=3, color=S.ENCRE)
+    ax.bar_label(barres, labels=[f"{fr(v)} k$" for v in ca.values], padding=3, color=S.ENCRE)
     ax.set(ylim=(0, ca.max() * 1.15), yticks=[])
     ax.grid(False)
     ax.spines["left"].set_visible(False)
@@ -133,7 +133,7 @@ def serie_mensuelle(x):
     for c in CANAUX:
         ax.plot(idx, m[c], color=COUL[c], lw=2)
         ax.text(idx[-1] + pd.Timedelta(days=12), m[c].iloc[-1], c, color=COUL[c], va="center", fontweight="bold")
-    ax.set_ylabel("k€ par mois")
+    ax.set_ylabel("k$ par mois")
     ax.xaxis.set_major_locator(matplotlib.dates.MonthLocator(bymonth=[1, 7]))
     ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%m/%Y"))
     ax.set_xlim(idx[0], idx[-1] + pd.Timedelta(days=95))

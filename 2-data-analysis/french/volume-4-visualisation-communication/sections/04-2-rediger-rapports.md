@@ -41,10 +41,10 @@ Votre lecteur lit entre deux réunions, sur un écran, et ne connaît pas vos m�
 | Règle | Avant | Après |
 |---|---|---|
 | **Phrases courtes**, une idée chacune | « Il ressort de l'analyse, qui a porté sur trois années de données, et compte tenu des variables de contrôle retenues, qu'un effet positif est observé. » | « Sur trois ans, les promotions ajoutent environ 19 % de commandes. » |
-| **Verbes actifs**, sujet clair | « Une baisse de la marge est constatée. » | « Les promotions réduisent la marge de 18 000 €. » |
+| **Verbes actifs**, sujet clair | « Une baisse de la marge est constatée. » | « Les promotions réduisent la marge de 18 000 \$. » |
 | **Un terme pour une chose** | « effet », « impact », « incidence », « coefficient » pour la même quantité | « effet » partout |
 | **Le jargon défini une fois ou évité** | « Le coefficient de la régression log-linéaire est significatif. » | « À saison égale, les jours de promotion comptent 19 % de commandes de plus. » |
-| **Le chiffre avec sa comparaison** | « La marge est de 24 €. » | « La marge est de 24 € par commande en promotion, contre 32 € sinon. » |
+| **Le chiffre avec sa comparaison** | « La marge est de 24 \$. » | « La marge est de 24 \$ par commande en promotion, contre 32 \$ sinon. » |
 | **La conclusion avant la preuve** | « Nous avons calculé… Il en résulte que… » | « Les promotions font perdre de l'argent. Voici pourquoi. » |
 
 On peut repérer mécaniquement les phrases trop longues : au-delà d'environ 25 mots, une phrase demande en général à être coupée. Le premier texte de la section 4.1.3 en contient.
@@ -80,7 +80,7 @@ Un terme technique n'est pas mauvais en soi : il est **mauvais pour ce lecteur-l
 Un chiffre mal écrit fait perdre au lecteur du temps et de la confiance. Cinq habitudes règlent l'essentiel.
 
 1. **Arrondir à la précision que l'on connaît.** Un effet estimé à 19,17538 % avec un intervalle de ±5 points se dit « environ 19 % ». Les décimales supplémentaires sont du **faux savoir**, et elles font croire à une exactitude qui n'existe pas.
-2. **Écrire l'unité** et ne pas la changer en route (€, k€, %, points).
+2. **Écrire l'unité** et ne pas la changer en route (\$, k\$, %, points).
 3. **Donner une comparaison** : sans référence (l'an dernier, hors promotion, le budget), un chiffre ne dit pas s'il est bon ou mauvais.
 4. **Distinguer pourcentage et points de pourcentage.** Passer de 80,9 % à 77,7 % de livraisons à l'heure, c'est une baisse de **3,2 points**, soit 4 % en valeur relative : les deux se disent, mais pas l'un pour l'autre.
 5. **Utiliser les conventions françaises** : espace insécable fine entre les milliers (17 884), virgule décimale (19,2), signe moins typographique (−18).
@@ -91,33 +91,33 @@ Une fonction suffit à arrondir à un nombre de **chiffres significatifs** chois
 def sig(x, n=2):
     return round(x, n - 1 - int(np.floor(np.log10(abs(x)))))
 
-print("marge perdue :", O.fr(a["inc"], 0), "→", O.fr(sig(a["inc"]), 0), "€ | avec la publicité :", O.fr(a["inc_pub"], 0), "→", O.fr(sig(a["inc_pub"]), 0), "€")
+print("marge perdue :", O.fr(a["inc"], 0), "→", O.fr(sig(a["inc"]), 0), "$ | avec la publicité :", O.fr(a["inc_pub"], 0), "→", O.fr(sig(a["inc_pub"]), 0), "$")
 print("effet :", O.fr(a["e"] * 100, 2), "→", O.fr(sig(a["e"] * 100), 0), "% | bornes :", O.fr(a["e_bas"] * 100, 1), "à", O.fr(a["e_haut"] * 100, 1), "→", O.fr(sig(a["e_bas"] * 100), 0), "à", O.fr(sig(a["e_haut"] * 100), 0), "%")
 ```
 <!--sortie-->
 ```text
-marge perdue : −17 884 → −18 000 € | avec la publicité : −25 016 → −25 000 €
+marge perdue : −17 884 → −18 000 $ | avec la publicité : −25 016 → −25 000 $
 effet : 19,18 → 19 % | bornes : 13,5 à 25,1 → 14 à 25 %
 ```
 
-Pour un nombre à présenter à la gérante, « 18 000 € » vaut mieux que « 17 884 € » : le second suggère une exactitude que le modèle n'a pas. L'inverse est vrai dans un **tableau d'annexe**, où le nombre exact permet de vérifier. On adapte donc la précision **au rôle du chiffre**.
+Pour un nombre à présenter à la gérante, « 18 000 \$ » vaut mieux que « 17 884 \$ » : le second suggère une exactitude que le modèle n'a pas. L'inverse est vrai dans un **tableau d'annexe**, où le nombre exact permet de vérifier. On adapte donc la précision **au rôle du chiffre**.
 
 #### Absolu et relatif, ensemble
 
-Un pourcentage seul peut cacher une bagatelle (+50 % de quelque chose de minuscule), un montant seul peut cacher une proportion (18 000 €, est-ce beaucoup ?). On donne les deux.
+Un pourcentage seul peut cacher une bagatelle (+50 % de quelque chose de minuscule), un montant seul peut cacher une proportion (18 000 \$, est-ce beaucoup ?). On donne les deux.
 
 ```python
 ecart = a["mo_p"] - a["mo_np"]
-print("marge par commande :", O.fr(a["mo_np"], 1), "€ hors promotion,", O.fr(a["mo_p"], 1), "€ en promotion")
-print("écart :", O.fr(ecart, 1, True), "€ par commande, soit", O.fr(ecart / a["mo_np"] * 100, 0, True), "%")
+print("marge par commande :", O.fr(a["mo_np"], 1), "$ hors promotion,", O.fr(a["mo_p"], 1), "$ en promotion")
+print("écart :", O.fr(ecart, 1, True), "$ par commande, soit", O.fr(ecart / a["mo_np"] * 100, 0, True), "%")
 ```
 <!--sortie-->
 ```text
-marge par commande : 32,1 € hors promotion, 23,6 € en promotion
-écart : −8,5 € par commande, soit −26 %
+marge par commande : 32,1 $ hors promotion, 23,6 $ en promotion
+écart : −8,5 $ par commande, soit −26 %
 ```
 
-La phrase qui en résulte tient en une ligne : « chaque commande rapporte 8 € de moins en promotion, soit 26 % de moins ».
+La phrase qui en résulte tient en une ligne : « chaque commande rapporte 8 \$ de moins en promotion, soit 26 % de moins ».
 
 ### 4.2.4 Tableaux, figures et légendes
 
@@ -151,7 +151,7 @@ On préférera, dans le rapport, une version épurée : trois lignes (commandes 
 
 Sous une figure ou un tableau, la légende répond à trois questions : **qu'est-ce que c'est** (variable, période, unité), **comment le lire** (ce que signifie la couleur, la bande), et **d'où ça vient** (source, date). Elle peut ajouter le message si le titre ne l'a pas dit.
 
-> 🧭 **En pratique : la légende minimale.** « *Marge brute des 153 jours de promotion, en k€ (2023-2025). Les commandes en plus apportent 28 k€, les remises en retirent 46 k€. Source : lignes de commande de la boutique, TVA à 20 % retirée.* » Une phrase pour la variable et la période, une pour la lecture, une pour la source.
+> 🧭 **En pratique : la légende minimale.** « *Marge brute des 153 jours de promotion, en k\$ (2023-2025). Les commandes en plus apportent 28 k\$, les remises en retirent 46 k\$. Source : lignes de commande de la boutique, TVA à 20 % retirée.* » Une phrase pour la variable et la période, une pour la lecture, une pour la source.
 
 ### 4.2.5 Dire l'incertitude et les limites sans perdre le lecteur
 
@@ -166,7 +166,7 @@ La formule en trois temps donne, pour les promotions, un paragraphe de limites q
 | Ce que nous savons | Ce que nous ne savons pas | Ce qu'il faudrait pour trancher |
 |---|---|---|
 | À saison égale, les promotions ajoutent environ 19 % de commandes (14 à 25 %). | Si les clients attirés reviennent ensuite : la valeur à long terme n'est pas comptée. | Suivre les clients acquis en promotion sur douze mois (cohortes, volume III, chapitre 4). |
-| Chaque commande rapporte 24 € contre 32 €, remises comprises. | Si une partie des achats est simplement **avancée** : les ventes d'après-promotion ne sont pas étudiées. | Comparer les semaines suivant les promotions à une référence. |
+| Chaque commande rapporte 24 \$ contre 32 \$, remises comprises. | Si une partie des achats est simplement **avancée** : les ventes d'après-promotion ne sont pas étudiées. | Comparer les semaines suivant les promotions à une référence. |
 | Même à la borne haute de l'effet, la marge baisse. | Si l'effet estimé est biaisé : l'analyse n'est pas une expérience. | Tester la prochaine édition sur une moitié des jours, tirés au hasard. |
 
 Les mots changent le message. « Il est possible que l'effet soit différent » ne dit rien ; « l'effet estimé est de 19 % et nous ne pouvons pas exclure qu'il soit 14 % ou 25 % » dit précisément ce qu'on ignore.
@@ -193,8 +193,8 @@ Avant d'envoyer, on relit avec une liste, pas avec son impression. Voici les con
 Certains contrôles s'automatisent. Celui des **chiffres** est le plus précieux : il compare les nombres écrits dans le texte à ceux que le code a calculés, et signale les orphelins. Prenons un brouillon où une erreur s'est glissée.
 
 ```python
-brouillon = ("Les promotions ajoutent environ 22 % de commandes et font perdre 18 000 € de marge sur 153 jours. "
-             "Chaque commande rapporte 24 € contre 32 €. Il faudrait 36 % de commandes en plus pour s'en sortir.")
+brouillon = ("Les promotions ajoutent environ 22 % de commandes et font perdre 18 000 $ de marge sur 153 jours. "
+             "Chaque commande rapporte 24 $ contre 32 $. Il faudrait 36 % de commandes en plus pour s'en sortir.")
 permis = [a["e"] * 100, a["e_bas"] * 100, a["e_haut"] * 100, -a["inc"], a["jours"], a["mo_p"], a["mo_np"], a["seuil"] * 100]
 print("nombres sans source :", O.verifier_nombres(brouillon, permis))
 ```
@@ -212,14 +212,14 @@ Le « 22 % » est signalé : il ne correspond à aucune valeur calculée (l'effe
 Le plus sûr moyen d'éviter les erreurs de recopie est de ne **jamais recopier** : le texte du rapport est produit par le même code que les chiffres. On écrit une phrase à trous, que le code remplit.
 
 ```python
-resume = (f"Les promotions font perdre environ {O.fr(sig(-a['inc'], 2), 0)} € de marge sur {a['jours']} jours : elles ajoutent {O.fr(a['e'] * 100, 0)} % de commandes, "
-          f"mais chaque commande rapporte {O.fr(a['mo_p'], 0)} € au lieu de {O.fr(a['mo_np'], 0)} €. Il faudrait {O.fr(a['seuil'] * 100, 0)} % de commandes en plus pour s'en sortir.")
+resume = (f"Les promotions font perdre environ {O.fr(sig(-a['inc'], 2), 0)} $ de marge sur {a['jours']} jours : elles ajoutent {O.fr(a['e'] * 100, 0)} % de commandes, "
+          f"mais chaque commande rapporte {O.fr(a['mo_p'], 0)} $ au lieu de {O.fr(a['mo_np'], 0)} $. Il faudrait {O.fr(a['seuil'] * 100, 0)} % de commandes en plus pour s'en sortir.")
 print(resume)
 print("nombres sans source :", O.verifier_nombres(resume, permis))
 ```
 <!--sortie-->
 ```text
-Les promotions font perdre environ 18 000 € de marge sur 153 jours : elles ajoutent 19 % de commandes, mais chaque commande rapporte 24 € au lieu de 32 €. Il faudrait 36 % de commandes en plus pour s'en sortir.
+Les promotions font perdre environ 18 000 $ de marge sur 153 jours : elles ajoutent 19 % de commandes, mais chaque commande rapporte 24 $ au lieu de 32 $. Il faudrait 36 % de commandes en plus pour s'en sortir.
 nombres sans source : []
 ```
 

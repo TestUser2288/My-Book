@@ -150,7 +150,7 @@ ville_ca = x[x["annee"] == "2025"].merge(cli[["id_client", "ville"]], on="id_cli
 # Figure Q2 : axe tronqué
 fig, ax = plt.subplots(figsize=(5.2, 3.2))
 ax.bar(panier_canal.index, panier_canal.values, color=BLEU); ax.set_ylim(100, 104); ax.grid(False)
-ax.set_title("Panier moyen par canal", loc="left"); ax.set_ylabel("€")
+ax.set_title("Panier moyen par canal", loc="left"); ax.set_ylabel("$")
 fig.savefig("figures/ch00-c-axe.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 # Figure Q3 : camembert à six parts
 fig, ax = plt.subplots(figsize=(4.6, 3.6))
@@ -159,8 +159,8 @@ ax.set_title("Chiffre d'affaires 2025 par catégorie", loc="left")
 fig.savefig("figures/ch00-c-camembert.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 # Figure Q5 : deux axes
 fig, ax = plt.subplots(figsize=(6.4, 3.2))
-ax.plot(range(12), ca_mois25.values / 1000, color=BLEU); ax.set_ylabel("chiffre d'affaires (k€)", color=BLEU)
-ax2 = ax.twinx(); ax2.plot(range(12), pub_mois.values / 1000, color=ORANGE); ax2.set_ylabel("dépense publicitaire (k€)", color=ORANGE); ax2.grid(False)
+ax.plot(range(12), ca_mois25.values / 1000, color=BLEU); ax.set_ylabel("chiffre d'affaires (k$)", color=BLEU)
+ax2 = ax.twinx(); ax2.plot(range(12), pub_mois.values / 1000, color=ORANGE); ax2.set_ylabel("dépense publicitaire (k$)", color=ORANGE); ax2.grid(False)
 ax.set_xticks(range(12)); ax.set_xticklabels(["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]); ax.set_title("Publicité et chiffre d'affaires, 2025", loc="left")
 fig.savefig("figures/ch00-c-double-axe.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 # Figure Q7 : livraisons hebdomadaires
@@ -177,7 +177,7 @@ quatre figures écrites
 
 1. Pour chacune de ces questions de la gérante, quel type de graphique choisissez-vous (ligne, barres, barres horizontales triées, nuage de points, histogramme, camembert) ? (a) « Comment évolue le chiffre d'affaires mois après mois depuis trois ans ? » (b) « Quel canal vend le plus ? » (c) « Quelle part du chiffre d'affaires représente chaque catégorie ? » (d) « Les jours où l'on dépense plus en publicité, vend-on plus ? » (e) « À quoi ressemblent mes paniers : beaucoup de petits, quelques gros ? »
 2. Le graphique ci-dessous compare le panier moyen des trois canaux en 2025. Quelle impression donne-t-il ? Quel est le véritable écart relatif entre le canal le plus haut et le plus bas ?
-   ![Panier moyen par canal, 2025, avec un axe vertical qui commence à 100 €.](figures/ch00-c-axe.png)
+   ![Panier moyen par canal, 2025, avec un axe vertical qui commence à 100 \$.](figures/ch00-c-axe.png)
 3. Le graphique suivant répartit le chiffre d'affaires 2025 entre six catégories. Pourquoi est-il difficile à lire, et que proposez-vous à la place ?
    ![Camembert de six parts : le chiffre d'affaires 2025 par catégorie, avec six couleurs vives.](figures/ch00-c-camembert.png)
 4. Un titre propose : « Depuis septembre 2024, le Site vend plus que la Boutique **chaque mois** ». Est-il exact ? Écrivez le titre correct.
@@ -230,7 +230,7 @@ Q8 part des cinq premières villes : 52.1 % | ville n°1 : Ville A | 13.9 %
 
 **1.** (a) Une **ligne** : une évolution dans le temps se lit comme une trajectoire (36 points, un axe temporel). (b) Des **barres horizontales triées** : on compare des quantités entre catégories, du plus grand au plus petit. (c) Des **barres** (triées) ; un camembert ne se justifie que pour **deux à quatre** parts très différentes, ce qui n'est pas le cas des six catégories. (d) Un **nuage de points** : on cherche une relation entre deux variables numériques. (e) Un **histogramme** : on regarde la forme d'une distribution (beaucoup de petits paniers, quelques gros). À relire : chapitre 1, section 1.1.
 
-**2.** L'axe commence à 100 € au lieu de 0 : l'écart entre le canal le plus haut et le plus bas paraît énorme, alors que les paniers valent 103,08 €, 102,44 € et 101,63 € : un écart relatif de **1,4 %** seulement. Pour des barres, l'axe doit commencer à **zéro** (section ➕ 1.4). Si l'on veut montrer de petits écarts, on change de forme (points avec intervalle) et l'on dit que l'écart est petit. À relire : chapitre 1, section ➕ 1.4.
+**2.** L'axe commence à 100 \$ au lieu de 0 : l'écart entre le canal le plus haut et le plus bas paraît énorme, alors que les paniers valent 103,08 \$, 102,44 \$ et 101,63 \$ : un écart relatif de **1,4 %** seulement. Pour des barres, l'axe doit commencer à **zéro** (section ➕ 1.4). Si l'on veut montrer de petits écarts, on change de forme (points avec intervalle) et l'on dit que l'écart est petit. À relire : chapitre 1, section ➕ 1.4.
 
 **3.** Six parts, six couleurs vives sans lien avec le sens, et des parts voisines (Décoration 19,5 %, Cuisine 17,6 %) qu'on ne sait pas classer à l'œil : l'œil compare mal des **angles** (ici les pourcentages écrits sur les parts font le travail : c'est le texte qui informe, pas la forme). On propose des **barres horizontales triées**, avec la valeur écrite au bout, et une seule couleur (en accentuant éventuellement la catégorie dont on parle). Les trois premières catégories (Jardin, Maison, Décoration) font à elles seules 69 % du chiffre d'affaires : c'est le message, il peut devenir le titre. À relire : chapitre 1, sections 1.1 et 1.2.
 

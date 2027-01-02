@@ -28,8 +28,8 @@ jours de promotion : 153 | sessions : 127022
 
 ```python
 faits = {"commandes en plus (%)": F["e"] * 100, "intervalle bas (%)": F["e_bas"] * 100, "intervalle haut (%)": F["e_haut"] * 100,
-         "marge par commande hors soldes (€)": F["mo_np"], "marge par commande en soldes (€)": F["mo_p"],
-         "marge perdue (€)": -F["incr"], "seuil de bascule (%)": F["seuil"] * 100, "simulations négatives (%)": (SIM < 0).mean() * 100}
+         "marge par commande hors soldes ($)": F["mo_np"], "marge par commande en soldes ($)": F["mo_p"],
+         "marge perdue ($)": -F["incr"], "seuil de bascule (%)": F["seuil"] * 100, "simulations négatives (%)": (SIM < 0).mean() * 100}
 print(pd.Series(faits).round(1).to_string())
 ```
 <!--sortie-->
@@ -37,9 +37,9 @@ print(pd.Series(faits).round(1).to_string())
 commandes en plus (%)                    19.2
 intervalle bas (%)                       13.5
 intervalle haut (%)                      25.1
-marge par commande hors soldes (€)       32.1
-marge par commande en soldes (€)         23.6
-marge perdue (€)                      17884.4
+marge par commande hors soldes ($)       32.1
+marge par commande en soldes ($)         23.6
+marge perdue ($)                      17884.4
 seuil de bascule (%)                     35.8
 simulations négatives (%)                99.0
 ```
@@ -48,7 +48,7 @@ simulations négatives (%)                99.0
 
 | Public | Sa question | Votre phrase (à écrire) |
 |---|---|---|
-| Gérante | Combien cela me coûte-t-il ? | « Reconduire les soldes tels quels ferait perdre environ … € de marge. » |
+| Gérante | Combien cela me coûte-t-il ? | « Reconduire les soldes tels quels ferait perdre environ … \$ de marge. » |
 | Responsable logistique | Combien de colis en plus ? | « Les soldes ajoutent environ … % de commandes à préparer. » |
 | Financeur | Quel est le risque ? | « Dans … % des simulations, … ; il faudrait … % de commandes en plus. » |
 
@@ -152,7 +152,7 @@ part de simulations négatives : 99 %
 fourchette à 90 % : -32500.0 à -3400.0 | médiane : -17900.0
 ```
 
-**Étape 2 — la phrase.** Complétez : « Nous sommes sûrs de la … : … . Nous le sommes moins de l'… : de … à … €. »
+**Étape 2 — la phrase.** Complétez : « Nous sommes sûrs de la … : … . Nous le sommes moins de l'… : de … à … \$. »
 
 **Étape 3 — la recommandation en cinq champs.** Remplissez la fiche pour la décision « tester une remise à 10 % ».
 
@@ -397,7 +397,7 @@ L'orange (3,2) ne passe pas pour du texte, même gros titre à la limite (3) ; i
 
 ### Corrigé 5.5
 
-« **Reconduire les soldes tels quels ferait perdre environ 18 000 € de marge ; je vous propose de tester une remise plus faible avant la prochaine édition.** » Puis : « **Je vous demande aujourd'hui d'approuver ce test sur la moitié des produits.** » La première phrase donne la réponse et la décision attendue ; la méthode viendra, si on la demande, **après**.
+« **Reconduire les soldes tels quels ferait perdre environ 18 000 \$ de marge ; je vous propose de tester une remise plus faible avant la prochaine édition.** » Puis : « **Je vous demande aujourd'hui d'approuver ce test sur la moitié des produits.** » La première phrase donne la réponse et la décision attendue ; la méthode viendra, si on la demande, **après**.
 
 ### Corrigé 5.6
 
@@ -415,20 +415,20 @@ print(round(F["mo_np"], 1), round(F["mo_p"], 1), round((F["mo_p"] / F["mo_np"] -
 
 1. « **Un colis sur deux livré par le transporteur C arrive en retard**, contre un sur six chez le transporteur A. » (51 % contre 16 %.)
 2. « **L'e-mail convertit quatre fois mieux que les réseaux sociaux** : 8,7 % des visites contre 2,2 %. »
-3. « **En soldes, chaque commande rapporte 24 € de marge au lieu de 32 €** (un quart de moins). »
+3. « **En soldes, chaque commande rapporte 24 \$ de marge au lieu de 32 \$** (un quart de moins). »
 
 ### Corrigé 5.7
 
 ```python
-print("direction :", round((SIM < 0).mean() * 100), "% de pertes | ampleur :", round(np.percentile(SIM, 5), -2), "à", round(np.percentile(SIM, 95), -2), "€")
+print("direction :", round((SIM < 0).mean() * 100), "% de pertes | ampleur :", round(np.percentile(SIM, 5), -2), "à", round(np.percentile(SIM, 95), -2), "$")
 ```
 <!--sortie-->
 ```text
-direction : 99 % de pertes | ampleur : -32500.0 à -3400.0 €
+direction : 99 % de pertes | ampleur : -32500.0 à -3400.0 $
 ```
 
-*Pour la gérante* : « **Nous sommes sûrs de la direction** : les soldes font perdre de la marge, dans 99 simulations sur 100. **Nous le sommes moins de l'ampleur** : la perte est comprise entre 3 400 et 32 500 €, la meilleure estimation étant d'environ 18 000 €. »
-*Pour l'auditeur* : « L'effet estimé sur les commandes est de +19 % (intervalle à 95 % : de 14 à 25 %) ; la marge perdue est de 18 000 € (de 3 400 à 32 500 € à 90 %), et la probabilité d'une marge positive est de moins de 1 %. »
+*Pour la gérante* : « **Nous sommes sûrs de la direction** : les soldes font perdre de la marge, dans 99 simulations sur 100. **Nous le sommes moins de l'ampleur** : la perte est comprise entre 3 400 et 32 500 \$, la meilleure estimation étant d'environ 18 000 \$. »
+*Pour l'auditeur* : « L'effet estimé sur les commandes est de +19 % (intervalle à 95 % : de 14 à 25 %) ; la marge perdue est de 18 000 \$ (de 3 400 à 32 500 \$ à 90 %), et la probabilité d'une marge positive est de moins de 1 %. »
 *La phrase fausse* : « Les soldes font gagner exactement **19,2 %** de commandes. » (fausse précision : le chiffre est une estimation, jamais exact.) Les trois chiffres : 19 %, de 14 à 25 %, et le pourcentage de simulations négatives.
 
 ### Corrigé 5.8
@@ -509,4 +509,4 @@ Quelques pistes pour les « À vous » des applications.
 
 **Application 5.6 (entretien logistique).** (1) Quand avez-vous remarqué le problème ? (2) Quelles commandes sont concernées ? (3) Qu'appelez-vous un retard ? (4) Qu'avez-vous déjà essayé ? (5) Qu'est-ce qui changerait pour vous si le retard baissait de moitié ? (6) Qui d'autre faut-il interroger ?
 
-**Application 5.7 (correction).** « **Correction** : le chiffre de 1 324 764 € présenté hier était un chiffre d'affaires **brut**. Net de retours, il est de 1 240 295 €. L'écart (84 469 €) correspond aux remboursements. Cela ne change pas la recommandation. Je mets à jour la diapositive 4 et le dictionnaire. »
+**Application 5.7 (correction).** « **Correction** : le chiffre de 1 324 764 \$ présenté hier était un chiffre d'affaires **brut**. Net de retours, il est de 1 240 295 \$. L'écart (84 469 \$) correspond aux remboursements. Cela ne change pas la recommandation. Je mets à jour la diapositive 4 et le dictionnaire. »

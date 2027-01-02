@@ -17,8 +17,8 @@ Le tableau suivant résume la **préparation d'une réunion** en cinq questions,
 | Question | Votre réponse pour la réunion de jeudi |
 |---|---|
 | **Qui décide, de quoi ?** | La gérante : reconduire ou non les soldes, et à quelle profondeur. |
-| **Quelle phrase pour chacun ?** | Gérante : 18 000 € de marge perdus ; logistique : 19 % de commandes en plus ; financeur : 99 % de simulations négatives, 36 % nécessaires. |
-| **Quelle est ma réponse en une phrase ?** | « Reconduire les soldes tels quels ferait perdre environ 18 000 € de marge. » |
+| **Quelle phrase pour chacun ?** | Gérante : 18 000 \$ de marge perdus ; logistique : 19 % de commandes en plus ; financeur : 99 % de simulations négatives, 36 % nécessaires. |
+| **Quelle est ma réponse en une phrase ?** | « Reconduire les soldes tels quels ferait perdre environ 18 000 \$ de marge. » |
 | **Quelles trois preuves ?** | +19 % de commandes ; marge par commande en baisse de plus d'un quart ; seuil de 36 %. |
 | **Quelle décision demande-je, et comment la mesurer ?** | Approuver un test de remise à 10 % sur la moitié des produits avant le 15 novembre. |
 

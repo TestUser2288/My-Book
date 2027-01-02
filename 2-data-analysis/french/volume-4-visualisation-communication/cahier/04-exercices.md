@@ -17,12 +17,12 @@ def sig(v, n=2):
     return round(v, n - 1 - int(np.floor(np.log10(abs(v)))))
 
 print("jours :", len(j), "| lignes de commande :", len(x), "| livraisons :", len(liv))
-print("effet des promotions :", O.fr(a["e"] * 100, 1, True), "% | incrément de marge :", O.fr(a["inc"], 0), "€")
+print("effet des promotions :", O.fr(a["e"] * 100, 1, True), "% | incrément de marge :", O.fr(a["inc"], 0), "$")
 ```
 <!--sortie-->
 ```text
 jours : 1096 | lignes de commande : 83905 | livraisons : 19420
-effet des promotions : +19,2 % | incrément de marge : −17 884 €
+effet des promotions : +19,2 % | incrément de marge : −17 884 $
 ```
 
 ## Applications
@@ -120,18 +120,18 @@ Novembre et décembre font 35 % du chiffre d'affaires 2025 | sans source : [35.0
 B = a["n_cmd"] / (1 + a["e"])
 sans, gain = B * a["mo_np"], (a["n_cmd"] - B) * a["mo_np"]
 remise = a["marge_reelle"] - sans - gain
-print("sans promotion :", O.fr(sans, 0), "€ | commandes en plus :", O.fr(gain, 0, True), "€ | remises :", O.fr(remise, 0, True), "€ | solde :", O.fr(gain + remise, 0, True), "€")
+print("sans promotion :", O.fr(sans, 0), "$ | commandes en plus :", O.fr(gain, 0, True), "$ | remises :", O.fr(remise, 0, True), "$ | solde :", O.fr(gain + remise, 0, True), "$")
 ```
 <!--sortie-->
 ```text
-sans promotion : 145 861 € | commandes en plus : +27 969 € | remises : −45 854 € | solde : −17 884 €
+sans promotion : 145 861 $ | commandes en plus : +27 969 $ | remises : −45 854 $ | solde : −17 884 $
 ```
 
 **Étape 2 — le brouillon.** Il contient deux nombres que le calcul ne justifie pas.
 
 ```python
-brouillon = ("Sur 153 jours de promotion, les commandes en plus rapportent 28 000 € de marge, mais les remises en retirent 47 000 €, soit un solde de −19 000 €. "
-             "Chaque commande rapporte 24 € au lieu de 32 €.")
+brouillon = ("Sur 153 jours de promotion, les commandes en plus rapportent 28 000 $ de marge, mais les remises en retirent 47 000 $, soit un solde de −19 000 $. "
+             "Chaque commande rapporte 24 $ au lieu de 32 $.")
 permis = [a["jours"], gain, remise, gain + remise, a["mo_p"], a["mo_np"]]
 print("nombres sans source :", O.verifier_nombres(brouillon, permis))
 ```
@@ -166,15 +166,15 @@ de fin novembre     27  33641.0  1484           22.7
 **Étape 2 — les phrases, puis le contrôle.**
 
 ```python
-phrases = [f"L'édition {ed} compte {int(r['jours'])} jours et rapporte {O.fr(r['marge_par_cmd'], 0)} € de marge par commande, contre {O.fr(a['mo_np'], 0)} € hors promotion." for ed, r in g.iterrows()]
+phrases = [f"L'édition {ed} compte {int(r['jours'])} jours et rapporte {O.fr(r['marge_par_cmd'], 0)} $ de marge par commande, contre {O.fr(a['mo_np'], 0)} $ hors promotion." for ed, r in g.iterrows()]
 print("\n".join(phrases))
 print("nombres sans source :", O.verifier_nombres(" ".join(phrases), list(g["jours"]) + list(g["marge_par_cmd"]) + [a["mo_np"]]))
 ```
 <!--sortie-->
 ```text
-L'édition d'hiver compte 63 jours et rapporte 22 € de marge par commande, contre 32 € hors promotion.
-L'édition d'été compte 63 jours et rapporte 26 € de marge par commande, contre 32 € hors promotion.
-L'édition de fin novembre compte 27 jours et rapporte 23 € de marge par commande, contre 32 € hors promotion.
+L'édition d'hiver compte 63 jours et rapporte 22 $ de marge par commande, contre 32 $ hors promotion.
+L'édition d'été compte 63 jours et rapporte 26 $ de marge par commande, contre 32 $ hors promotion.
+L'édition de fin novembre compte 27 jours et rapporte 23 $ de marge par commande, contre 32 $ hors promotion.
 nombres sans source : []
 ```
 
@@ -246,7 +246,7 @@ Pour chaque phrase, dites ce que l'on a **établi** et corrigez le verbe : (a) �
 
 ### Exercice 4.5 ⭐ — Écrire les chiffres (section 4.2.3)
 
-Écrivez pour la gérante, avec l'arrondi et l'unité qui conviennent, les valeurs suivantes : effet = 0,19175, borne basse = 0,13539, borne haute = 0,25091, marge perdue = −17 884,35 €, seuil = 0,35830, livraisons à l'heure = 77,7 % (semaine) et 80,9 % (même semaine de l'an dernier). Pour les livraisons, donnez la baisse en **points** et en **valeur relative**.
+Écrivez pour la gérante, avec l'arrondi et l'unité qui conviennent, les valeurs suivantes : effet = 0,19175, borne basse = 0,13539, borne haute = 0,25091, marge perdue = −17 884,35 \$, seuil = 0,35830, livraisons à l'heure = 77,7 % (semaine) et 80,9 % (même semaine de l'an dernier). Pour les livraisons, donnez la baisse en **points** et en **valeur relative**.
 
 ### Exercice 4.6 ⭐⭐ — Réécrire un paragraphe (section 4.2.2)
 
@@ -330,18 +330,18 @@ La « chute » de janvier a lieu **chaque année**, c'est la fin de la saison de
 
 ```python
 print("effet :", O.fr(sig(0.19175 * 100), 0), "% (entre", O.fr(sig(0.13539 * 100), 0), "et", O.fr(sig(0.25091 * 100), 0), "%)")
-print("marge perdue :", O.fr(sig(-17884.35), 0), "€ | seuil :", O.fr(sig(0.35830 * 100), 0), "% de commandes en plus")
+print("marge perdue :", O.fr(sig(-17884.35), 0), "$ | seuil :", O.fr(sig(0.35830 * 100), 0), "% de commandes en plus")
 pts, rel = 77.7 - 80.9, (77.7 / 80.9 - 1) * 100
 print("livraisons à l'heure :", O.fr(pts, 1, True), "points, soit", O.fr(rel, 0, True), "% en valeur relative")
 ```
 <!--sortie-->
 ```text
 effet : 19 % (entre 14 et 25 %)
-marge perdue : −18 000 € | seuil : 36 % de commandes en plus
+marge perdue : −18 000 $ | seuil : 36 % de commandes en plus
 livraisons à l'heure : −3,2 points, soit −4 % en valeur relative
 ```
 
-On écrit : « environ 19 % de commandes en plus (entre 14 et 25 %), une perte de marge d'environ 18 000 €, un seuil de 36 % ; les livraisons à l'heure baissent de 3,2 points (soit 4 % en valeur relative) ». Les décimales supplémentaires ne seraient que du faux savoir.
+On écrit : « environ 19 % de commandes en plus (entre 14 et 25 %), une perte de marge d'environ 18 000 \$, un seuil de 36 % ; les livraisons à l'heure baissent de 3,2 points (soit 4 % en valeur relative) ». Les décimales supplémentaires ne seraient que du faux savoir.
 
 ### Corrigé 4.6
 
@@ -433,13 +433,13 @@ N, delta = a["n_cmd"], a["mo_np"] - a["mo_p"]
 for nom, xx in {"borne basse": a["e_bas"], "estimé": a["e"], "borne haute": a["e_haut"]}.items():
     pstar = a["mo_np"] * xx / ((1 + xx) * delta)
     inc100 = N * a["mo_p"] - N / (1 + xx) * a["mo_np"]
-    print(f"{nom:12s}: effet {O.fr(xx * 100, 1, True)} % → conserver au plus {O.fr(pstar * 100, 0)} % de la remise ; incrément à 100 % : {O.fr(inc100 / 1000, 0, True)} k€")
+    print(f"{nom:12s}: effet {O.fr(xx * 100, 1, True)} % → conserver au plus {O.fr(pstar * 100, 0)} % de la remise ; incrément à 100 % : {O.fr(inc100 / 1000, 0, True)} k$")
 ```
 <!--sortie-->
 ```text
-borne basse : effet +13,5 % → conserver au plus 45 % de la remise ; incrément à 100 % : −25 k€
-estimé      : effet +19,2 % → conserver au plus 61 % de la remise ; incrément à 100 % : −18 k€
-borne haute : effet +25,1 % → conserver au plus 76 % de la remise ; incrément à 100 % : −11 k€
+borne basse : effet +13,5 % → conserver au plus 45 % de la remise ; incrément à 100 % : −25 k$
+estimé      : effet +19,2 % → conserver au plus 61 % de la remise ; incrément à 100 % : −18 k$
+borne haute : effet +25,1 % → conserver au plus 76 % de la remise ; incrément à 100 % : −11 k$
 ```
 
 Même à l'estimation basse, il suffit de conserver moins de la moitié de la remise pour revenir à l'équilibre, à effet constant. Mais l'hypothèse est **fragile** : plus la remise baisse, moins elle attire de commandes, et l'effet n'est pas le même à 100 % et à 45 % de la remise. D'où le test aléatoire recommandé, qui mesure l'effet à une remise donnée.
@@ -495,15 +495,15 @@ Quelques pistes pour les « À vous » des applications.
 
 ```python
 ca_an = j.groupby("annee")["chiffre_affaires"].sum()
-titre = f"Le chiffre d'affaires a progressé de {O.fr((ca_an[2025] / ca_an[2023] - 1) * 100, 0)} % en deux ans, de {O.fr(ca_an[2023] / 1000, 0)} à {O.fr(ca_an[2025] / 1000, 0)} k€"
+titre = f"Le chiffre d'affaires a progressé de {O.fr((ca_an[2025] / ca_an[2023] - 1) * 100, 0)} % en deux ans, de {O.fr(ca_an[2023] / 1000, 0)} à {O.fr(ca_an[2025] / 1000, 0)} k$"
 print(titre, "| sans source :", O.verifier_nombres(titre, [ca_an[2025] / ca_an[2023] * 100 - 100, ca_an[2023] / 1000, ca_an[2025] / 1000]))
 ```
 <!--sortie-->
 ```text
-Le chiffre d'affaires a progressé de 16 % en deux ans, de 1 139 à 1 325 k€ | sans source : []
+Le chiffre d'affaires a progressé de 16 % en deux ans, de 1 139 à 1 325 k$ | sans source : []
 ```
 
-**Application 4.3 (brouillon).** Les deux orphelins sont « 47 000 » (les remises valent 46 k€) et « −19 000 » (le solde est de −18 k€). Pour citer l'intervalle : « l'effet est de 19 %, entre 14 et 25 % » ; ces trois nombres passent le contrôle s'ils figurent dans la liste (`a["e"] * 100`, `a["e_bas"] * 100`, `a["e_haut"] * 100`).
+**Application 4.3 (brouillon).** Les deux orphelins sont « 47 000 » (les remises valent 46 k\$) et « −19 000 » (le solde est de −18 k\$). Pour citer l'intervalle : « l'effet est de 19 %, entre 14 et 25 % » ; ces trois nombres passent le contrôle s'ils figurent dans la liste (`a["e"] * 100`, `a["e_bas"] * 100`, `a["e_haut"] * 100`).
 
 **Application 4.4 (éditions).** L'édition d'été est la moins mauvaise en marge par commande, mais chaque édition n'a qu'un petit nombre de jours (63, 63 et 27) : la différence peut venir de la saison autant que de la remise. On ne conclut qu'après avoir comparé à la marge par commande **hors promotion de la même saison**.
 

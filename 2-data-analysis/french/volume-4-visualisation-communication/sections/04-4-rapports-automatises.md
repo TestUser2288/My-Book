@@ -30,13 +30,13 @@ print("\n".join(lignes))
 <!--sortie-->
 ```text
 # Rapport hebdomadaire : semaine du 10/11/2025 au 16/11/2025
-**En une phrase.** Chiffre d'affaires de 31 312 €, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
+**En une phrase.** Chiffre d'affaires de 31 312 $, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
 | Indicateur | Cette semaine | Semaine précédente | Même semaine N−1 |
 |---|---:|---:|---:|
-| Chiffre d'affaires (€) | 31 312 | 30 240 | 27 320 |
+| Chiffre d'affaires ($) | 31 312 | 30 240 | 27 320 |
 | Commandes | 332 | 312 | 286 |
-| Panier moyen (€) | 94,3 | 96,9 | 95,5 |
-| Marge brute HT (€) | 10 216 | 9 815 | 8 583 |
+| Panier moyen ($) | 94,3 | 96,9 | 95,5 |
+| Marge brute HT ($) | 10 216 | 9 815 | 8 583 |
 | Livraisons à l'heure (%) | 77,7 | 77,6 | 80,9 |
 **Lecture.** D'une semaine à l'autre, le chiffre d'affaires est stable par rapport à la semaine précédente (+3,5 %, dans la variation ordinaire).
 *Variation ordinaire (écart-type sur 26 semaines) : 13,3 % d'une semaine à l'autre, 13,7 % d'une année à l'autre.*
@@ -88,8 +88,8 @@ for lundi in ("2025-11-10", "2025-12-01"):
 ```
 <!--sortie-->
 ```text
-2025-11-10 : Chiffre d'affaires de 31 312 €, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
-2025-12-01 : Chiffre d'affaires de 46 088 €, en hausse de 29,3 % par rapport à la même semaine de l'an dernier (au-delà de la variation ordinaire de ±20 %).
+2025-11-10 : Chiffre d'affaires de 31 312 $, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
+2025-12-01 : Chiffre d'affaires de 46 088 $, en hausse de 29,3 % par rapport à la même semaine de l'an dernier (au-delà de la variation ordinaire de ±20 %).
 ```
 
 Deux remarques sur ces résultats, qui montrent la limite d'un générateur de texte.
@@ -113,7 +113,7 @@ for nom, ok in O.controles_avant_envoi(d, "2025-11-10").items():
 ```text
 OK   sept jours présents
 OK   dernière date des données couvre la semaine
-OK   CA du fichier journalier = CA des lignes (à 1 €)
+OK   CA du fichier journalier = CA des lignes (à 1 $)
 OK   commandes du fichier journalier = commandes distinctes
 OK   aucune valeur manquante dans la semaine
 ```
@@ -138,8 +138,8 @@ for nom, dd in cas.items():
 <!--sortie-->
 ```text
 données intactes → rapport envoyé
-un jour manquant → rapport NON envoyé : sept jours présents ; CA du fichier journalier = CA des lignes (à 1 €) ; commandes du fichier journalier = commandes distinctes
-fichier arrêté le 14 novembre → rapport NON envoyé : sept jours présents ; dernière date des données couvre la semaine ; CA du fichier journalier = CA des lignes (à 1 €) ; commandes du fichier journalier = commandes distinctes
+un jour manquant → rapport NON envoyé : sept jours présents ; CA du fichier journalier = CA des lignes (à 1 $) ; commandes du fichier journalier = commandes distinctes
+fichier arrêté le 14 novembre → rapport NON envoyé : sept jours présents ; dernière date des données couvre la semaine ; CA du fichier journalier = CA des lignes (à 1 $) ; commandes du fichier journalier = commandes distinctes
 ```
 
 Avec les données abîmées, le programme refuse d'envoyer et dit pourquoi. Un seul jour manquant fait échouer trois contrôles à la fois : c'est l'**accumulation** de contrôles indépendants (complétude, fraîcheur, concordance des totaux) qui rend l'erreur difficile à manquer.
@@ -163,8 +163,8 @@ for lundi in ("2025-11-10", "2025-12-01"):
 ```
 <!--sortie-->
 ```text
-2025-11-10 : Chiffre d'affaires de 31 312 €, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
-2025-12-01 : Chiffre d'affaires de 46 088 €, en hausse de 29,3 % par rapport à la même semaine de l'an dernier (au-delà de la variation ordinaire de ±20 %).
+2025-11-10 : Chiffre d'affaires de 31 312 $, stable par rapport à la même semaine de l'an dernier (+14,6 %, dans la variation ordinaire).
+2025-12-01 : Chiffre d'affaires de 46 088 $, en hausse de 29,3 % par rapport à la même semaine de l'an dernier (au-delà de la variation ordinaire de ±20 %).
 ```
 
 Le notebook produit le même texte que la fonction directe : c'est le but. Son avantage est qu'il **conserve les sorties** (figures, tableaux) et peut être transformé en page HTML ou en PDF ; son inconvénient est qu'il est plus lourd à tester qu'une fonction. On choisit en pratique : **une fonction testée** pour le calcul, un notebook (ou un modèle) pour la mise en forme.
