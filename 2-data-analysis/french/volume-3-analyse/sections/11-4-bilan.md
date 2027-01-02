@@ -25,7 +25,7 @@ NUM b_tot_med 6
 | Effet de décembre | 56,7 % de retards contre 22,1 % le reste de l'année, pour tous les transporteurs |
 | Colis abîmés (A, B, C) | 0,9 %, 1,4 %, 4,2 % |
 | Le retard fait-il renvoyer ? | non : 18,0 % de retours après une livraison tardive, 18,2 % sinon |
-| Jours en rupture | 7,4 % des jours produit ; perte de marge de 5 723 à 17 333 € |
+| Jours en rupture | 7,4 % des jours produit ; perte de marge de 5 723 à 17 333 \$ |
 | Point de commande | actuel : 13,3 unités ; recommandé : 30,6 unités |
 | Compromis rejoué | ruptures de 7,0 % à 1,3 % pour 61 % de stock en plus |
 | Fournisseur E | retards de 3 jours ou plus : 45,9 % ; taux de service : 85,1 % ; stock supplémentaire pour un service comparable : 9 % |
@@ -37,7 +37,7 @@ Le fil conducteur du chapitre tient en une phrase : **en opérations, la plainte
 > 2. Les comparaisons ont-elles des **intervalles** ? Les écarts les dépassent-ils ?
 > 3. A-t-on **stratifié** (mois, mode, produit) avant d'accuser un acteur ?
 > 4. Les **définitions** (retard, rupture, complet) sont-elles écrites ?
-> 5. Le chiffre en euros vient-il d'une **mesure**, d'une **fourchette** ou d'une **hypothèse** ?
+> 5. Le chiffre en dollars vient-il d'une **mesure**, d'une **fourchette** ou d'une **hypothèse** ?
 
 Le chapitre 12 quitte les marchandises pour les **personnes** : effectifs, rémunération et départs, avec une question que les opérations ne posent pas, celle de ce que l'on a le **droit** de calculer.
 

@@ -20,7 +20,7 @@ assert (len(cli), len(g), len(cmd), len(sess)) == (6000, 4806, 36395, 127022)
 clients : 6000 | avec au moins une commande : 4806 | inscrits depuis 2023 : 2000 | commandes : 36395 | sessions : 127022
 ```
 
-Un jeudi, la gérante de la boutique pose deux questions qui ressemblent à une seule : « **Quels clients dois-je chouchouter ? Et nos nouveaux clients, est-ce qu'ils reviennent ?** » Elle a une enveloppe de quelques milliers d'euros pour les fêtes de fin d'année : une carte de remerciement, un code promotionnel, un appel. Elle ne peut pas l'envoyer à tout le monde, et elle sent bien que « les clients » ne forment pas un bloc : certains passent chaque mois, d'autres une fois par an, d'autres n'achètent que pendant les soldes.
+Un jeudi, la gérante de la boutique pose deux questions qui ressemblent à une seule : « **Quels clients dois-je chouchouter ? Et nos nouveaux clients, est-ce qu'ils reviennent ?** » Elle a une enveloppe de quelques milliers de dollars pour les fêtes de fin d'année : une carte de remerciement, un code promotionnel, un appel. Elle ne peut pas l'envoyer à tout le monde, et elle sent bien que « les clients » ne forment pas un bloc : certains passent chaque mois, d'autres une fois par an, d'autres n'achètent que pendant les soldes.
 
 Vous avez, au chapitre 3, appris à expliquer un chiffre par d'autres chiffres. Ici, la méthode change : au lieu de relier **une** variable à d'autres, vous allez **regrouper les clients qui se ressemblent** (la **segmentation**) et **suivre des groupes dans le temps** (l'**analyse de cohortes**). Ces deux gestes répondent à deux questions différentes, qu'il faut savoir distinguer.
 

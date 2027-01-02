@@ -96,7 +96,7 @@ B                  9        4           4       4       5          6
 C                  7        4           2       4       1         14
 ```
 
-**Lecture.** Les classes **ne se distinguent ni par la marge** (38,0 %, 37,3 % et 39,6 %) **ni par les retours** (6,3 %, 6,0 % et 6,7 %), mais par le **prix moyen** (52 €, 23 € et 10 €) et par la **catégorie** : la Papeterie fournit 14 des 32 produits C et aucun produit A, alors que la Décoration et la Maison apportent 14 produits A chacune. Le classement par chiffre d'affaires reflète surtout le **prix** du produit.
+**Lecture.** Les classes **ne se distinguent ni par la marge** (38,0 %, 37,3 % et 39,6 %) **ni par les retours** (6,3 %, 6,0 % et 6,7 %), mais par le **prix moyen** (52 \$, 23 \$ et 10 \$) et par la **catégorie** : la Papeterie fournit 14 des 32 produits C et aucun produit A, alors que la Décoration et la Maison apportent 14 produits A chacune. Le classement par chiffre d'affaires reflète surtout le **prix** du produit.
 
 ### 8.1.5 Classer sur le chiffre d'affaires ou sur la marge ?
 

@@ -54,19 +54,19 @@ $$n=\frac{(z_{\alpha/2}+z_\beta)^2\,\big[p_1(1-p_1)+p_2(1-p_2)\big]}{(p_2-p_1)^2
 
 $$n=\frac{2\,\sigma^2\,(z_{\alpha/2}+z_\beta)^2}{\delta^2}.$$
 
-Le panier moyen a un écart-type d'environ 82 € ; pour détecter une hausse de **5 €**, il faut $2\times82^2\times7{,}85/25\approx$ **4 250 commandes par groupe** ; pour détecter **10 €**, quatre fois moins (la taille varie comme **l'inverse du carré** de l'effet).
+Le panier moyen a un écart-type d'environ 82 \$ ; pour détecter une hausse de **5 \$**, il faut $2\times82^2\times7{,}85/25\approx$ **4 250 commandes par groupe** ; pour détecter **10 \$**, quatre fois moins (la taille varie comme **l'inverse du carré** de l'effet).
 
 ```python
 sigma = cmd.loc[cmd["date_commande"] >= "2025-01-01", "panier"].std()
-print("écart-type du panier :", round(sigma, 1), "€")
+print("écart-type du panier :", round(sigma, 1), "$")
 print("par groupe : 3,0 % → 3,4 % :", round(O.taille_deux_proportions(0.030, 0.034)), "| 3,0 % → 3,8 % :", round(O.taille_deux_proportions(0.030, 0.038)))
-print("panier +5 € :", round(O.taille_deux_moyennes(5, sigma)), "| +10 € :", round(O.taille_deux_moyennes(10, sigma)))
+print("panier +5 $ :", round(O.taille_deux_moyennes(5, sigma)), "| +10 $ :", round(O.taille_deux_moyennes(10, sigma)))
 ```
 <!--sortie-->
 ```text
-écart-type du panier : 82.3 €
+écart-type du panier : 82.3 $
 par groupe : 3,0 % → 3,4 % : 30387 | 3,0 % → 3,8 % : 8052
-panier +5 € : 4256 | +10 € : 1064
+panier +5 $ : 4256 | +10 $ : 1064
 ```
 
 Les formules de `statsmodels` (`NormalIndPower`, `TTestIndPower`) donnent des valeurs voisines (30 362 pour les proportions avec la transformation « arc-sinus », 4 257 pour les moyennes avec la loi $t$). Cette exigence a une conséquence : **un petit effet sur une petite proportion coûte très cher**. Détecter un point de conversion sur 3 % en demande des dizaines de milliers.

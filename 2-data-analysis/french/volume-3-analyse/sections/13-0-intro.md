@@ -12,7 +12,7 @@ La demande est typique : elle ne porte pas sur le passé (les chapitres précéd
 - La **simulation de Monte-Carlo** (section 13.2) fait varier **tous les paramètres ensemble**, chacun selon une loi plausible : elle dit **jusqu'où le résultat peut aller**, avec quelle probabilité.
 - Les **scénarios** (section 13.3) racontent **quelques futurs cohérents** et les confrontent aux décisions possibles : ils disent **que faire**, et à partir de quel seuil on changerait d'avis.
 
-Un fil traverse ces trois sections : un modèle de résultat est une **fabrique de réponses conditionnelles**. Il ne dit jamais « le résultat sera de X € », il dit « *si* les hypothèses sont celles-ci, le résultat est de X € ». Tout le travail de l'analyste consiste à rendre ces « si » **visibles, chiffrés et discutables**.
+Un fil traverse ces trois sections : un modèle de résultat est une **fabrique de réponses conditionnelles**. Il ne dit jamais « le résultat sera de X \$ », il dit « *si* les hypothèses sont celles-ci, le résultat est de X \$ ». Tout le travail de l'analyste consiste à rendre ces « si » **visibles, chiffrés et discutables**.
 
 > ⚠️ **Ce que ce chapitre n'est pas.** Ce n'est pas un cours de prévision (le chapitre 5 en donne les bases) ni un outil pour prendre une décision à la place de la gérante. Le modèle est **volontairement petit** ; il simplifie la boutique à la manière d'un plan de ville, utile pour s'orienter, trompeur si on le prend pour le territoire.
 

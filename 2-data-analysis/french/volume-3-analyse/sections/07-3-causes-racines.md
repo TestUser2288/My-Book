@@ -139,7 +139,7 @@ coût d'achat par unité : 2024 18.99 | supposé par le budget 19.58 | réalisé
 hausse supposée : 3.1 % | hausse réalisée : 0.8 %
 ```
 
-**Lecture.** Le coût d'achat par unité est passé de 18,99 € à 19,13 € (+0,8 %), alors que le budget en supposait 19,58 € (+3,1 %). **H6** est établie : elle explique les 0,48 € par unité de l'effet « coût ».
+**Lecture.** Le coût d'achat par unité est passé de 18,99 \$ à 19,13 \$ (+0,8 %), alors que le budget en supposait 19,58 \$ (+3,1 %). **H6** est établie : elle explique les 0,48 \$ par unité de l'effet « coût ».
 
 **H7. « L'effet prix vient d'une hausse de tarif du 1er janvier. »** Si le tarif a changé, le prix catalogue **d'un même produit** doit avoir augmenté d'une année à l'autre, dans tout le catalogue.
 

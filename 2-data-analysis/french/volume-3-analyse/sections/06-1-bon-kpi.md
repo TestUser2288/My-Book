@@ -87,15 +87,15 @@ Deux précisions de vocabulaire servent tout le temps.
 Passons aux données. La règle d'or de la mise en place d'un tableau de bord : **chaque indicateur est calculé par une seule fonction**, que tout le monde utilise. Sinon, le même nom recouvre deux formules et les chiffres divergent. Notre fonction `kpis` renvoie, pour une année, les indicateurs de la boutique (elle est écrite dans `build/outils_ch06.py` ; son code se lit en un coup d'œil, et les formules sont celles de la fiche de 6.1.2). Voici d'abord le « cœur » : les six indicateurs disponibles pour 2024 et 2025.
 
 ```python
-coeur = ["CA TTC (€)", "Commandes", "Panier moyen (€)", "Taux de marge brute (HT, %)", "Taux de retour (lignes, %)", "Part du site dans le CA (%)"]
+coeur = ["CA TTC ($)", "Commandes", "Panier moyen ($)", "Taux de marge brute (HT, %)", "Taux de retour (lignes, %)", "Part du site dans le CA (%)"]
 print(pd.DataFrame({"2024": pd.Series(k24), "2025": pd.Series(k25)}).loc[coeur].round(2).to_string())
 ```
 <!--sortie-->
 ```text
                                    2024        2025
-CA TTC (€)                   1189461.17  1324763.72
+CA TTC ($)                   1189461.17  1324763.72
 Commandes                      12031.00    12946.00
-Panier moyen (€)                  98.87      102.33
+Panier moyen ($)                  98.87      102.33
 Taux de marge brute (HT, %)       36.17       37.96
 Taux de retour (lignes, %)         5.83        6.29
 Part du site dans le CA (%)       42.25       46.63
@@ -113,7 +113,7 @@ Taux de conversion du site (%)         4.78
 Livraisons à l'heure (%)              73.47
 Taux de rupture de stock (%)           7.36
 Clients actifs sur 12 mois (%)        64.58
-Coût d'acquisition d'un client (€)    98.58
+Coût d'acquisition d'un client ($)    98.58
 Frais de personnel / CA HT (%)        12.78
 Rotation du stock (par an)             4.23
 ```
@@ -146,13 +146,13 @@ assert [round(v * 100, 1) for v in rc["mean"]] == [3.3, 6.9, 8.8]
 cmd_ret = x25.groupby("id_commande")["retourne"].max()
 print("sur les lignes :", round(x25["retourne"].mean() * 100, 2), "%")
 print("sur les commandes (au moins un retour) :", round(cmd_ret.mean() * 100, 2), "%")
-print("en euros (ventes retournées / ventes) :", round(x25.loc[x25["retourne"], "montant"].sum() / x25["montant"].sum() * 100, 2), "%")
+print("en dollars (ventes retournées / ventes) :", round(x25.loc[x25["retourne"], "montant"].sum() / x25["montant"].sum() * 100, 2), "%")
 ```
 <!--sortie-->
 ```text
 sur les lignes : 6.29 %
 sur les commandes (au moins un retour) : 13.64 %
-en euros (ventes retournées / ventes) : 6.38 %
+en dollars (ventes retournées / ventes) : 6.38 %
 ```
 
 Les deux premiers chiffres diffèrent d'un **facteur deux** parce que le dénominateur change (une commande compte plusieurs lignes). Aucune des trois définitions n'est fausse ; une seule doit être **la** définition du KPI, et celle du secteur doit être la même pour que la comparaison ait un sens.
@@ -194,11 +194,11 @@ Il y a un piège plus sournois : l'**usage**. L'économiste Charles Goodhart a �
 ```python
 j = d["jours"].set_index("date").join(d["x"].groupby("date_commande").agg(marge=("marge_ht", "sum"), n=("id_commande", "nunique")))
 g = j.groupby("promo_active")[["n", "marge"]].mean().round(1)
-print(g.rename(index={0: "autres jours", 1: "jours de promotion"}, columns={"n": "commandes/jour", "marge": "marge HT/jour (€)"}))
+print(g.rename(index={0: "autres jours", 1: "jours de promotion"}, columns={"n": "commandes/jour", "marge": "marge HT/jour ($)"}))
 ```
 <!--sortie-->
 ```text
-                    commandes/jour  marge HT/jour (€)
+                    commandes/jour  marge HT/jour ($)
 promo_active                                         
 autres jours                  32.8             1053.9
 jours de promotion            35.4              836.4
@@ -206,16 +206,16 @@ jours de promotion            35.4              836.4
 
 Les jours de promotion, il y a **8 % de commandes en plus** mais **21 % de marge en moins** : le taux de marge tombe de 37,9 % à 30,4 %. Si l'on récompense le nombre de commandes, on choisit la promotion ; l'entreprise s'appauvrit. (Ces jours ne sont pas ordinaires : ils tombent en janvier, en juin et juillet, en novembre. La comparaison est descriptive ; mesurer l'effet *causal* d'une promotion demande les méthodes du chapitre 2.)
 
-**Le panier moyen et un seuil minimal.** Pour « faire monter le panier moyen », on peut supprimer les petites commandes (livraison minimale à 40 €, par exemple) : l'indicateur monte, mécaniquement.
+**Le panier moyen et un seuil minimal.** Pour « faire monter le panier moyen », on peut supprimer les petites commandes (livraison minimale à 40 \$, par exemple) : l'indicateur monte, mécaniquement.
 
 ```python
 op = x25.groupby("id_commande")["montant"].sum()
 gros = op[op >= 40]
-print("commandes sous 40 € :", round((op < 40).mean() * 100, 1), "% | panier moyen :", round(op.mean(), 2), "->", round(gros.mean(), 2), "| CA :", round((gros.sum() / op.sum() - 1) * 100, 1), "%")
+print("commandes sous 40 $ :", round((op < 40).mean() * 100, 1), "% | panier moyen :", round(op.mean(), 2), "->", round(gros.mean(), 2), "| CA :", round((gros.sum() / op.sum() - 1) * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
-commandes sous 40 € : 22.3 % | panier moyen : 102.33 -> 125.02 | CA : -5.1 %
+commandes sous 40 $ : 22.3 % | panier moyen : 102.33 -> 125.02 | CA : -5.1 %
 ```
 
 Le panier moyen **bondit de 22 %**, le chiffre d'affaires **recule de 5 %** : on a gagné l'indicateur et perdu de l'argent.

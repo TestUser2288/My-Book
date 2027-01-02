@@ -4,7 +4,7 @@
 
 Un mardi matin de décembre, la gérante pose une feuille sur votre bureau : le planning des soldes de janvier. Elle hésite entre trois semaines de promotion et deux.
 
-— Quand on lance une promotion, on vend plus de commandes, ça se voit. Mais en janvier on vend toujours peu, et en décembre toujours beaucoup. **Combien de commandes la promotion nous fait-elle gagner par jour, vraiment ?** Et la publicité : je dépense plus de 1 000 € par semaine, est-ce que ça rapporte ?
+— Quand on lance une promotion, on vend plus de commandes, ça se voit. Mais en janvier on vend toujours peu, et en décembre toujours beaucoup. **Combien de commandes la promotion nous fait-elle gagner par jour, vraiment ?** Et la publicité : je dépense plus de 1 000 \$ par semaine, est-ce que ça rapporte ?
 
 Vous connaissez déjà la moitié de la réponse. Au volume I (section 1.4), vous avez appris à mesurer une **corrélation** et à vous méfier : la publicité et les ventes montent ensemble parce que **la saison** les fait monter ensemble. Mais « se méfier » ne répond pas à la question de la gérante. Il faut un outil qui **sépare les effets** : la part due à la promotion, la part due au jour de la semaine, la part due à la saison, la part due à la publicité. Cet outil, c'est la **régression**.
 
@@ -35,7 +35,7 @@ import pandas as pd
 import statsmodels.formula.api as smf
 import outils_ch03 as O
 
-jr = O.charger_jours()                  # un jour par ligne, avec la dépense des sept derniers jours en k€
+jr = O.charger_jours()                  # un jour par ligne, avec la dépense des sept derniers jours en k$
 print(len(jr), "jours ;", jr["date"].min().date(), "->", jr["date"].max().date())
 print("commandes par jour : moyenne", round(jr["nb_commandes"].mean(), 1), "| jours de promotion :", int(jr["promo_active"].sum()))
 ```

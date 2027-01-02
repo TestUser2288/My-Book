@@ -231,15 +231,15 @@ Six collaborateurs sont observés : durées de présence 0,5 (départ), 1 (dépa
 
 ### Exercice 12.4 ⭐ — Absentéisme et coût (section 12.1.5)
 
-Un collaborateur est absent 8,5 jours par an en moyenne pour 218 jours théoriques. Calculez le taux d'absentéisme. Si le salaire brut mensuel moyen est de 2 100 €, estimez le coût annuel des absences pour 50 personnes (en ne comptant que le salaire, hors remplacement).
+Un collaborateur est absent 8,5 jours par an en moyenne pour 218 jours théoriques. Calculez le taux d'absentéisme. Si le salaire brut mensuel moyen est de 2 100 \$, estimez le coût annuel des absences pour 50 personnes (en ne comptant que le salaire, hors remplacement).
 
 ### Exercice 12.5 ⭐⭐ — Brut contre ajusté sur un exemple (section 12.2.4)
 
-Deux postes : « A » (salaire 2 000 €) compte 30 hommes et 10 femmes ; « B » (salaire 3 000 €) compte 10 hommes et 30 femmes. Dans chaque poste, les femmes gagnent 3 % de moins que les hommes. Calculez l'écart brut global, puis l'écart « à poste égal ». Que montre l'exemple ?
+Deux postes : « A » (salaire 2 000 \$) compte 30 hommes et 10 femmes ; « B » (salaire 3 000 \$) compte 10 hommes et 30 femmes. Dans chaque poste, les femmes gagnent 3 % de moins que les hommes. Calculez l'écart brut global, puis l'écart « à poste égal ». Que montre l'exemple ?
 
 ### Exercice 12.6 ⭐⭐ — Compa-ratio et petits groupes (section 12.2.5)
 
-Un poste compte quatre personnes de salaires 2 000, 2 100, 2 200 et 3 500 €. Calculez la médiane et les compa-ratios. Que pensez-vous du compa-ratio de la personne à 3 500 €, et de sa publication ?
+Un poste compte quatre personnes de salaires 2 000, 2 100, 2 200 et 3 500 \$. Calculez la médiane et les compa-ratios. Que pensez-vous du compa-ratio de la personne à 3 500 \$, et de sa publication ?
 
 ### Exercice 12.7 ⭐⭐ — Combien d'années de données ? (section 12.3.1)
 
@@ -293,7 +293,7 @@ print(kmf.survival_function_.round(3).T.to_string())
 
 ### Corrigé 12.4
 
-Taux d'absentéisme $=8{,}5/218\approx3{,}9\ \%$. Un jour de salaire vaut environ $2\,100\times12/218\approx115{,}6$ € ; l'absence moyenne coûte $8{,}5\times115{,}6\approx983$ € par personne et par an, soit environ 49 000 € pour 50 personnes. C'est un coût **minimal** (il ignore le remplacement, la perte d'activité, la charge reportée).
+Taux d'absentéisme $=8{,}5/218\approx3{,}9\ \%$. Un jour de salaire vaut environ $2\,100\times12/218\approx115{,}6$ \$ ; l'absence moyenne coûte $8{,}5\times115{,}6\approx983$ \$ par personne et par an, soit environ 49 000 \$ pour 50 personnes. C'est un coût **minimal** (il ignore le remplacement, la perte d'activité, la charge reportée).
 
 ```python
 jour = 2100 * 12 / 218
@@ -302,7 +302,7 @@ print(round(8.5 / 218 * 100, 1), round(jour, 1), round(8.5 * jour), round(8.5 * 
 
 ### Corrigé 12.5
 
-Salaire moyen des hommes : poste A, 2 000 € (30 hommes) ; poste B, 3 000 € (10 hommes) : moyenne $=(30\times2000+10\times3000)/40=2250$ €. Salaire des femmes : poste A, $0{,}97\times2000=1940$ € (10 femmes) ; poste B, $0{,}97\times3000=2910$ € (30 femmes) : moyenne $=(10\times1940+30\times2910)/40=2667{,}5$ €. L'écart brut est de $2667{,}5/2250-1\approx+18{,}6\ \%$ : les femmes semblent **mieux payées**, alors qu'**à poste égal** elles gagnent 3 % de **moins**.
+Salaire moyen des hommes : poste A, 2 000 \$ (30 hommes) ; poste B, 3 000 \$ (10 hommes) : moyenne $=(30\times2000+10\times3000)/40=2250$ \$. Salaire des femmes : poste A, $0{,}97\times2000=1940$ \$ (10 femmes) ; poste B, $0{,}97\times3000=2910$ \$ (30 femmes) : moyenne $=(10\times1940+30\times2910)/40=2667{,}5$ \$. L'écart brut est de $2667{,}5/2250-1\approx+18{,}6\ \%$ : les femmes semblent **mieux payées**, alors qu'**à poste égal** elles gagnent 3 % de **moins**.
 
 ```python
 h = (30 * 2000 + 10 * 3000) / 40
@@ -319,7 +319,7 @@ s = np.array([2000, 2100, 2200, 3500])
 print(np.median(s), (s / np.median(s)).round(2))
 ```
 
-La médiane est $(2100+2200)/2=2\,150$ ; les compa-ratios sont 0,93, 0,98, 1,02 et **1,63**. Le compa-ratio de la personne à 3 500 € est élevé mais ne mesure presque rien : la médiane de quatre personnes est instable. Surtout, **publier** ce compa-ratio dans un tableau par poste **identifie** cette personne (sa rémunération se déduit de la médiane et du ratio) : on masque les groupes de moins de cinq personnes.
+La médiane est $(2100+2200)/2=2\,150$ ; les compa-ratios sont 0,93, 0,98, 1,02 et **1,63**. Le compa-ratio de la personne à 3 500 \$ est élevé mais ne mesure presque rien : la médiane de quatre personnes est instable. Surtout, **publier** ce compa-ratio dans un tableau par poste **identifie** cette personne (sa rémunération se déduit de la médiane et du ratio) : on masque les groupes de moins de cinq personnes.
 
 ### Corrigé 12.7
 

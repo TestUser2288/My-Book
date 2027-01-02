@@ -271,7 +271,7 @@ NUM panier_liv 100
 NUM cout_exces 11 616
 ```
 
-Le transporteur A abîme 0,9 % de ses colis (intervalle de 0,7 à 1,1 %), le B 1,4 % et le C **4,2 %** (3,6 à 4,9 %) : quatre à cinq fois plus que le meilleur. En chiffres bruts : le transporteur C a abîmé 147 colis ; au taux du transporteur A, il en aurait abîmé environ 116 de moins. Si l'on suppose qu'un colis abîmé coûte au moins la valeur d'un panier moyen (100 € ici, remplacement ou remboursement), l'excédent de casse du transporteur C représente environ **11 616 €** sur trois ans, sans compter l'insatisfaction.
+Le transporteur A abîme 0,9 % de ses colis (intervalle de 0,7 à 1,1 %), le B 1,4 % et le C **4,2 %** (3,6 à 4,9 %) : quatre à cinq fois plus que le meilleur. En chiffres bruts : le transporteur C a abîmé 147 colis ; au taux du transporteur A, il en aurait abîmé environ 116 de moins. Si l'on suppose qu'un colis abîmé coûte au moins la valeur d'un panier moyen (100 \$ ici, remplacement ou remboursement), l'excédent de casse du transporteur C représente environ **11 616 \$** sur trois ans, sans compter l'insatisfaction.
 
 Et le **retard** ? Le chiffrer est plus délicat, parce que le coût direct n'est pas visible dans les livraisons. Un réflexe d'analyste consiste à chercher le signal dans les **retours** : si les clients en retard renvoient plus, c'est un coût mesurable ; s'ils déclarent renvoyer « pour livraison tardive », c'est un indice. Le fichier des retours contient un motif « Livraison tardive » : voyons ce qu'il vaut.
 
@@ -300,7 +300,7 @@ NUM part_motif_ontime 73
 NUM n_motif_liv 424
 ```
 
-Parmi les commandes livrées à l'heure, 18,2 % donnent lieu à un retour ; parmi les commandes livrées en retard, 18,0 %. **Le retard ne fait pas renvoyer davantage.** Le motif « Livraison tardive » existe pourtant : 605 retours (soit 12,1 % des retours) pour 26 941 € remboursés sur trois ans. Mais, parmi les retours de ce type que l'on peut relier à une livraison en ligne (424), **73 % concernent une commande livrée à l'heure** : le motif déclaré ne correspond pas au retard réel.
+Parmi les commandes livrées à l'heure, 18,2 % donnent lieu à un retour ; parmi les commandes livrées en retard, 18,0 %. **Le retard ne fait pas renvoyer davantage.** Le motif « Livraison tardive » existe pourtant : 605 retours (soit 12,1 % des retours) pour 26 941 \$ remboursés sur trois ans. Mais, parmi les retours de ce type que l'on peut relier à une livraison en ligne (424), **73 % concernent une commande livrée à l'heure** : le motif déclaré ne correspond pas au retard réel.
 
 > ⚠️ **Piège.** Un motif de retour est une **déclaration**, pas un constat. Il peut cacher un autre motif (on invoque la livraison pour ne pas dire « changement d'avis »), refléter une mauvaise saisie, ou relever d'une perception (« six jours, c'est long »). Avant de chiffrer le « coût du retard » avec les motifs, comparez-les à la réalité mesurée, comme ici. Le seul coût du retard que ces données **établissent** est donc nul en remboursements : le coût réel est ailleurs (réputation, réachat), et il se mesure avec d'autres données (enquête de satisfaction, taux de réachat).
 

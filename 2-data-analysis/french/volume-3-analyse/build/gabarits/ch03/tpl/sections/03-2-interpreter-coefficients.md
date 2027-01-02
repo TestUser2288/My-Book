@@ -10,7 +10,7 @@ Une bonne phrase d'interprétation contient **trois** ingrédients : l'**effet**
 
 Le passage du pourcentage au nombre de commandes se fait avec une base : les jours de promotion comptent en moyenne {{moy_promo:.1f}} commandes, ce qui correspond à {{moy_promo_sans:.1f}} sans la promotion ; la différence est {{sup_promo:.1f}}. Pour la publicité, la phrase est différente, parce que l'intervalle contient zéro :
 
-> « Le modèle ne détecte pas d'effet de la publicité sur le nombre de commandes : 1 000 € de dépense hebdomadaire de plus correspondent à {{pub_pct:+.1f}} % de commandes, avec une incertitude de {{pub_lo:+.1f}} % à {{pub_hi:+.1f}} %. Nos données ne permettent pas de dire si l'effet est nul ou de quelques pour cent. »
+> « Le modèle ne détecte pas d'effet de la publicité sur le nombre de commandes : 1 000 \$ de dépense hebdomadaire de plus correspondent à {{pub_pct:+.1f}} % de commandes, avec une incertitude de {{pub_lo:+.1f}} % à {{pub_hi:+.1f}} %. Nos données ne permettent pas de dire si l'effet est nul ou de quelques pour cent. »
 
 C'est une phrase honnête, et elle est **utile** : elle dit à la gérante qu'on ne peut pas justifier la dépense publicitaire par ces données-là, **ni** conclure qu'elle est inutile.
 
@@ -37,7 +37,7 @@ Trois confusions reviennent sans cesse.
 
 **Points ou pour cent.** Si le taux de retour passe de 6 % à 8 %, c'est une hausse de 2 **points** de pourcentage, mais de 33 % **en valeur relative** (volume I, section 1.5.1). Un coefficient de régression sur le logarithme est toujours relatif ; un coefficient de régression linéaire sur un taux est en points.
 
-**Commandes ou chiffre d'affaires.** Ce que la gérante appelle « rapporter » est le chiffre d'affaires, voire la marge, pas le nombre de commandes. Refaisons l'estimation sur le chiffre d'affaires du jour : la promotion y représente {{promo_ca:+.1f}} %, au lieu de {{promo_pct:+.1f}} % pour les commandes. Les promotions font venir des clients, mais avec des remises ; en euros, l'effet d'un jour de promotion est d'environ **{{ca_en_plus:.0f}} €** de chiffre d'affaires de plus (hors effet sur la marge, qu'il faudrait mesurer avec le coût des produits : voir le chapitre 9).
+**Commandes ou chiffre d'affaires.** Ce que la gérante appelle « rapporter » est le chiffre d'affaires, voire la marge, pas le nombre de commandes. Refaisons l'estimation sur le chiffre d'affaires du jour : la promotion y représente {{promo_ca:+.1f}} %, au lieu de {{promo_pct:+.1f}} % pour les commandes. Les promotions font venir des clients, mais avec des remises ; en dollars, l'effet d'un jour de promotion est d'environ **{{ca_en_plus:.0f}} \$** de chiffre d'affaires de plus (hors effet sur la marge, qu'il faudrait mesurer avec le coût des produits : voir le chapitre 9).
 
 ```python hide
 moy_ca_promo = jr.loc[jr["promo_active"] == 1, "chiffre_affaires"].mean()
@@ -46,7 +46,7 @@ NUM("ca_en_plus", round(ca_en_plus, 0)); NUM("moy_ca_promo", round(moy_ca_promo,
 NUM("jours_sup", 7); NUM("ca_sup_semaine", round(7 * ca_en_plus, 0))
 ```
 
-Voici la réponse chiffrée à la décision de la gérante (trois semaines de promotion en janvier plutôt que deux) : **une semaine de promotion de plus**, soit 7 jours, représente environ {{ca_sup_semaine:,.0f}} € de chiffre d'affaires de plus, **sous réserve** que les jours de janvier se comportent comme les jours de promotion de l'ensemble des données (hypothèse forte), et avant de regarder la marge. C'est un ordre de grandeur, pas une prévision.
+Voici la réponse chiffrée à la décision de la gérante (trois semaines de promotion en janvier plutôt que deux) : **une semaine de promotion de plus**, soit 7 jours, représente environ {{ca_sup_semaine:,.0f}} \$ de chiffre d'affaires de plus, **sous réserve** que les jours de janvier se comportent comme les jours de promotion de l'ensemble des données (hypothèse forte), et avant de regarder la marge. C'est un ordre de grandeur, pas une prévision.
 
 ### 3.2.3 Montrer les effets
 
@@ -58,7 +58,7 @@ Un tableau de coefficients est un mauvais support. Deux graphiques disent l'esse
 
 ```python hide
 rng3 = np.random.default_rng(42)
-noms_eff = [("Promotion", "promo_active", 1), ("Pluie (jour > 1 mm)", "pluie_jour", 1), ("Publicité, par 1 000 € hebdo.", "pub_hebdo", 1), ("Samedi (contre lundi)", "C(jour_semaine)[T.6]", 1),
+noms_eff = [("Promotion", "promo_active", 1), ("Pluie (jour > 1 mm)", "pluie_jour", 1), ("Publicité, par 1 000 $ hebdo.", "pub_hebdo", 1), ("Samedi (contre lundi)", "C(jour_semaine)[T.6]", 1),
             ("Dimanche (contre lundi)", "C(jour_semaine)[T.7]", 1), ("Une année de plus", "t", 1)]
 fig, axs = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"width_ratios": [1.15, 1]})
 for i, (lib, cle_, _) in enumerate(noms_eff[::-1]):
@@ -76,21 +76,21 @@ centre = np.array([moyenne_prevue(beta, v) for v in vals])
 bande = np.array([[moyenne_prevue(b, v) for v in vals] for b in tirages])
 axs[1].fill_between(vals, np.percentile(bande, 2.5, axis=0), np.percentile(bande, 97.5, axis=0), color=BLEU, alpha=0.2)
 axs[1].plot(vals, centre, color=BLEU, lw=1.8); axs[1].set_ylim(25, 45)
-axs[1].set_xlabel("Dépense publicitaire des 7 derniers jours (k€)"); axs[1].set_ylabel("Commandes par jour"); axs[1].set_title("Effet marginal de la publicité", loc="left", fontsize=10)
+axs[1].set_xlabel("Dépense publicitaire des 7 derniers jours (k$)"); axs[1].set_ylabel("Commandes par jour"); axs[1].set_title("Effet marginal de la publicité", loc="left", fontsize=10)
 fig.savefig("figures/ch03-effets.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 NUM("marg_bas", round(centre[0], 1)); NUM("marg_haut", round(centre[-1], 1)); NUM("marg_lo_haut", round(np.percentile(bande, 2.5, axis=0)[-1], 1)); NUM("marg_hi_haut", round(np.percentile(bande, 97.5, axis=0)[-1], 1))
 NUM("marg_v_bas", round(vals[0], 1)); NUM("marg_v_haut", round(vals[-1], 1))
 ```
 
-À droite, la courbe est presque **plate** : de {{marg_v_bas:.1f}} k€ à {{marg_v_haut:.1f}} k€ de dépense hebdomadaire, les commandes moyennes passent de {{marg_bas:.1f}} à {{marg_haut:.1f}} par jour, et la bande d'incertitude au bord droit ({{marg_lo_haut:.1f}} à {{marg_hi_haut:.1f}}) englobe aussi bien une hausse qu'une baisse. Montrer cette bande à la gérante vaut mieux qu'un long discours : le modèle n'a pas de réponse sur la publicité.
+À droite, la courbe est presque **plate** : de {{marg_v_bas:.1f}} k\$ à {{marg_v_haut:.1f}} k\$ de dépense hebdomadaire, les commandes moyennes passent de {{marg_bas:.1f}} à {{marg_haut:.1f}} par jour, et la bande d'incertitude au bord droit ({{marg_lo_haut:.1f}} à {{marg_hi_haut:.1f}}) englobe aussi bien une hausse qu'une baisse. Montrer cette bande à la gérante vaut mieux qu'un long discours : le modèle n'a pas de réponse sur la publicité.
 
 > 💡 **Intuition.** Les graphiques d'effets rendent visible un fait que les tableaux cachent : un effet « non significatif » n'est pas un effet nul, c'est un **intervalle large**. Un intervalle qui va de −5 % à +6 % ne dit pas « zéro » ; il dit « nous ne savons pas ».
 
 ### 3.2.4 Comparer les variables : standardisation et importance
 
-« Quelle variable compte le plus ? » est une question naturelle. Le piège est que les coefficients ne se comparent **pas** directement, parce que les unités diffèrent : un coefficient de promotion (0 ou 1) et un coefficient de publicité (par millier d'euros) ne mesurent pas le même « pas ».
+« Quelle variable compte le plus ? » est une question naturelle. Le piège est que les coefficients ne se comparent **pas** directement, parce que les unités diffèrent : un coefficient de promotion (0 ou 1) et un coefficient de publicité (par millier de dollars) ne mesurent pas le même « pas ».
 
-Une première approche est de **standardiser** : mesurer l'effet d'un écart-type de la variable. La dépense publicitaire hebdomadaire a un écart-type de {{pub_hebdo_sd:.2f}} k€ (entre {{pub_hebdo_min:.1f}} et {{pub_hebdo_max:.1f}} k€) ; un écart-type de publicité correspond à {{pub_sd_pct:+.1f}} % de commandes. Ce n'est pas plus parlant que le coefficient par millier d'euros, mais cela permet de comparer à l'écart-type d'une autre variable continue.
+Une première approche est de **standardiser** : mesurer l'effet d'un écart-type de la variable. La dépense publicitaire hebdomadaire a un écart-type de {{pub_hebdo_sd:.2f}} k\$ (entre {{pub_hebdo_min:.1f}} et {{pub_hebdo_max:.1f}} k\$) ; un écart-type de publicité correspond à {{pub_sd_pct:+.1f}} % de commandes. Ce n'est pas plus parlant que le coefficient par millier de dollars, mais cela permet de comparer à l'écart-type d'une autre variable continue.
 
 Une deuxième approche mesure la **contribution de chaque variable à la variance expliquée** : de combien le $R^2$ baisse-t-il quand on retire la variable ou le groupe de variables (jour de la semaine, mois…) du modèle ?
 
@@ -131,7 +131,7 @@ Voici les phrases que l'on entend le plus souvent, et leur version corrigée.
 | « Le coefficient de la pluie est faible, **donc la pluie ne compte pas**. » | Un intervalle qui contient zéro dit « incertain », pas « nul ». Et l'effet est compensé entre canaux. | « Pas d'effet net détecté de la pluie ; il peut être petit. » |
 | « p < 0,05 : **l'effet est important**. » | La p-valeur dit si l'effet est distinguable du hasard, pas s'il est grand. | « L'effet est de X %, avec un intervalle de … à …. » |
 | « $R^2$ de {{r2:.0%}} : **le modèle est excellent pour prédire**. » | Le $R^2$ est calculé sur les données d'ajustement ; il est dopé par le jour de la semaine et le mois, qui sont connus à l'avance. | « Sur 2025, que le modèle n'a pas vue, l'erreur moyenne est de {{mae:.1f}} commandes par jour. » |
-| « Chaque euro de publicité rapporte {{naif_pente:.2f}} commande. » | C'est le coefficient du modèle sans contrôle (section 3.1.2), où la saison se cache dans la publicité. | « Après contrôle de la saison, nous ne détectons pas d'effet de la publicité. » |
+| « Chaque dollar de publicité rapporte {{naif_pente:.2f}} commande. » | C'est le coefficient du modèle sans contrôle (section 3.1.2), où la saison se cache dans la publicité. | « Après contrôle de la saison, nous ne détectons pas d'effet de la publicité. » |
 | « Toutes choses égales par ailleurs, une promotion un dimanche… » | Si la combinaison n'existe pas dans les données (ou presque), le modèle extrapole. | Vérifier qu'il y a des jours comparables avant de projeter. |
 
 ### 3.2.6 Présenter le modèle à la gérante en cinq lignes
@@ -140,7 +140,7 @@ Voici ce que vous pouvez lui écrire, sans aucun terme technique, avec les chiff
 
 > **Objet : ce que disent les 3 ans de ventes sur la promotion et la publicité.**
 > 1. **Promotion** : à jours comparables (même jour de la semaine, même mois, même tendance), un jour de promotion apporte environ {{promo_pct:.0f}} % de commandes de plus, soit {{sup_promo:.0f}} par jour, avec une fourchette de {{sup_lo:.0f}} à {{sup_hi:.0f}}.
-> 2. **Chiffre d'affaires** : à cause des remises, l'effet sur le chiffre d'affaires est plus faible ({{promo_ca:+.0f}} %), soit environ {{ca_en_plus:.0f}} € par jour de promotion ; la marge reste à vérifier.
+> 2. **Chiffre d'affaires** : à cause des remises, l'effet sur le chiffre d'affaires est plus faible ({{promo_ca:+.0f}} %), soit environ {{ca_en_plus:.0f}} \$ par jour de promotion ; la marge reste à vérifier.
 > 3. **Publicité** : nos données ne permettent pas de détecter un effet ; une expérience volontaire (changer la dépense au hasard sur quelques semaines) serait nécessaire pour trancher.
 > 4. **Calendrier** : le jour de la semaine et le mois pèsent bien plus que tout le reste ; le samedi apporte près de {{p_sam:.0f}} % de commandes de plus qu'un lundi.
 > 5. **Fiabilité** : en prévision, le modèle se trompe de {{mae:.1f}} commandes par jour en moyenne sur 2025, soit {{mape:.0f}} % ; c'est utile pour planifier, pas pour piloter au jour le jour.

@@ -14,17 +14,17 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les données de la 
 
 | Question | Résultat mesuré | Ce qu'il faut en retenir |
 |---|---|---|
-| Panier : moyenne et médiane | 100,4 € et 79,8 € ; asymétrie 1,85 | six commandes sur dix sont sous la moyenne ; annoncer la médiane |
+| Panier : moyenne et médiane | 100,4 \$ et 79,8 \$ ; asymétrie 1,85 | six commandes sur dix sont sous la moyenne ; annoncer la médiane |
 | Règle des « 68 % » sur le panier | 78,2 % à moins d'un écart-type | l'écart-type ne se lit pas comme pour une cloche |
 | Le panier, en logarithme | asymétrie −0,71 | l'échelle logarithmique ramène la forme vers une cloche |
 | Classes d'un histogramme | 17 (Sturges) contre 177 (Freedman-Diaconis) | essayer deux ou trois valeurs |
 | Délais de livraison | médiane 6 jours ; 96,2 % en 8 jours ou moins | pour un niveau de service, utiliser des centiles |
-| Chiffre d'affaires annuel | 1 139, 1 189 puis 1 325 k€ (+4,4 % puis +11,4 %) | saison forte (février à décembre) et tendance |
+| Chiffre d'affaires annuel | 1 139, 1 189 puis 1 325 k\$ (+4,4 % puis +11,4 %) | saison forte (février à décembre) et tendance |
 | Corrélation publicité - commandes | 0,53 au total, 0,10 à mois égal | la saison explique l'essentiel du lien |
-| Panier selon le canal | 100,9 ; 99,8 ; 100,5 € (intervalles qui se recouvrent) | pas de différence détectable entre canaux |
+| Panier selon le canal | 100,9 ; 99,8 ; 100,5 \$ (intervalles qui se recouvrent) | pas de différence détectable entre canaux |
 | Délai selon le transporteur | 5,2 ; 5,8 ; 6,7 jours (intervalles disjoints) | le transporteur C est nettement plus lent |
 | Taux de retour par canal | 3,1 % ; 6,7 % ; 9,0 % (V de Cramér 0,118) | le canal compte pour les retours, pas pour les codes promo (0,010) |
-| Promotion et chiffre d'affaires | 3 300 € contre 3 339 € au total, mais plus dans chaque mois comparable | paradoxe de Simpson : comparer à saison égale |
+| Promotion et chiffre d'affaires | 3 300 \$ contre 3 339 \$ au total, mais plus dans chaque mois comparable | paradoxe de Simpson : comparer à saison égale |
 | Rythme hebdomadaire | samedi 1,39 fois la moyenne, dimanche 0,67 | une « journée typique » n'existe pas |
 | Hausse de prix de 2025 | invisible dans le panier mensuel ; indice 1,000 puis 1,030 à produits constants | comparer à composition constante |
 | Règle des 1,5 écart interquartile sur le chiffre d'affaires | 29 jours signalés, 90 % en novembre ou décembre | la saison fait de fausses alertes |

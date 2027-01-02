@@ -25,7 +25,7 @@ Pearson vaut 0,53, Spearman 0,38 et Kendall 0,27. Les trois sont positifs : les 
 
 ### 2.3.2 Toujours regarder le nuage, et se méfier d'un point
 
-Un seul point peut fabriquer une corrélation. Prenons les trente premiers jours, où la liaison entre dépense et commandes est faible, et ajoutons-y **un jour aberrant** (une dépense de 900 € et 150 commandes, par exemple une erreur de saisie).
+Un seul point peut fabriquer une corrélation. Prenons les trente premiers jours, où la liaison entre dépense et commandes est faible, et ajoutons-y **un jour aberrant** (une dépense de 900 \$ et 150 commandes, par exemple une erreur de saisie).
 
 ```python
 x30, y30 = jours["depense_pub"].values[:30], jours["nb_commandes"].values[:30]
@@ -45,12 +45,12 @@ j = jours.copy()
 mois_nom = j["date"].dt.month
 ax = axes[0]
 sc = ax.scatter(j["depense_pub"], j["nb_commandes"], c=mois_nom, cmap="viridis", s=7, alpha=0.7)
-ax.set_xlabel("Dépense publicitaire du jour (€)"); ax.set_ylabel("Commandes du jour"); ax.set_title("Jours bruts : r = %.2f" % np.corrcoef(j["depense_pub"], j["nb_commandes"])[0, 1], loc="left", fontsize=10)
+ax.set_xlabel("Dépense publicitaire du jour ($)"); ax.set_ylabel("Commandes du jour"); ax.set_title("Jours bruts : r = %.2f" % np.corrcoef(j["depense_pub"], j["nb_commandes"])[0, 1], loc="left", fontsize=10)
 cb = fig.colorbar(sc, ax=ax, ticks=[1, 6, 12]); cb.set_label("mois", fontsize=8)
 dmx = j["depense_pub"] - j.groupby("mois")["depense_pub"].transform("mean"); dmy = j["nb_commandes"] - j.groupby("mois")["nb_commandes"].transform("mean")
 ax = axes[1]
 ax.scatter(dmx, dmy, s=7, alpha=0.5, color=BLEU)
-ax.set_xlabel("Dépense, écart à la moyenne du mois (€)"); ax.set_ylabel("Commandes, écart à la moyenne du mois"); ax.set_title("À mois égal : r = %.2f" % np.corrcoef(dmx, dmy)[0, 1], loc="left", fontsize=10)
+ax.set_xlabel("Dépense, écart à la moyenne du mois ($)"); ax.set_ylabel("Commandes, écart à la moyenne du mois"); ax.set_title("À mois égal : r = %.2f" % np.corrcoef(dmx, dmy)[0, 1], loc="left", fontsize=10)
 fig.tight_layout(); fig.savefig("figures/ch02-pub-mois.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
 
@@ -99,25 +99,25 @@ corrélation brute : 0.53 | à mois égal : 0.11
 import statsmodels.formula.api as smf
 m = smf.ols("nb_commandes ~ depense_pub + promo_active + C(mois) + C(jour_semaine)", data=jours).fit()
 b, s, pv = m.params["depense_pub"], m.bse["depense_pub"], m.pvalues["depense_pub"]
-print("commandes par euro de dépense quotidienne :", round(b, 4), "| IC à 95 % :", (b - 1.96 * s).round(4), "à", (b + 1.96 * s).round(4), "| p =", round(pv, 3))
+print("commandes par dollar de dépense quotidienne :", round(b, 4), "| IC à 95 % :", (b - 1.96 * s).round(4), "à", (b + 1.96 * s).round(4), "| p =", round(pv, 3))
 ```
 <!--sortie-->
 ```text
-commandes par euro de dépense quotidienne : 0.006 | IC à 95 % : -0.0004 à 0.0124 | p = 0.067
+commandes par dollar de dépense quotidienne : 0.006 | IC à 95 % : -0.0004 à 0.0124 | p = 0.067
 ```
 
-Avec le mois, le jour de la semaine et la promotion contrôlés, chaque euro de dépense quotidienne supplémentaire est associé à **0,006 commande** de plus par jour, mais l'intervalle (de −0,0004 à +0,0124) contient zéro (p = 0,067) : on ne peut pas conclure.
+Avec le mois, le jour de la semaine et la promotion contrôlés, chaque dollar de dépense quotidienne supplémentaire est associé à **0,006 commande** de plus par jour, mais l'intervalle (de −0,0004 à +0,0124) contient zéro (p = 0,067) : on ne peut pas conclure.
 
-**La vérité programmée** : l'effet réel de la publicité est de **+1,5 % de commandes pour 1 000 € de dépense hebdomadaire supplémentaire**, soit environ 0,0035 commande par jour et par euro de dépense quotidienne : une valeur **dans l'intervalle**, que l'analyse ne peut ni confirmer ni exclure. L'effet est petit, et le bruit des journées est grand : la corrélation brute de **0,53** était donc hors de proportion avec l'effet réel : elle mesurait surtout la saison.
+**La vérité programmée** : l'effet réel de la publicité est de **+1,5 % de commandes pour 1 000 \$ de dépense hebdomadaire supplémentaire**, soit environ 0,0035 commande par jour et par dollar de dépense quotidienne : une valeur **dans l'intervalle**, que l'analyse ne peut ni confirmer ni exclure. L'effet est petit, et le bruit des journées est grand : la corrélation brute de **0,53** était donc hors de proportion avec l'effet réel : elle mesurait surtout la saison.
 
 ```python hide
 cmd_j = jours["nb_commandes"].mean()
-vrai_par_euro = 0.015 * cmd_j / (1000 / 7)
-print("commandes moyennes par jour :", round(cmd_j, 1), "| effet programmé (commandes par € de dépense quotidienne) :", round(vrai_par_euro, 4))
+vrai_par_dollar = 0.015 * cmd_j / (1000 / 7)
+print("commandes moyennes par jour :", round(cmd_j, 1), "| effet programmé (commandes par $ de dépense quotidienne) :", round(vrai_par_dollar, 4))
 ```
 <!--sortie-->
 ```text
-commandes moyennes par jour : 33.2 | effet programmé (commandes par € de dépense quotidienne) : 0.0035
+commandes moyennes par jour : 33.2 | effet programmé (commandes par $ de dépense quotidienne) : 0.0035
 ```
 
 Un deuxième exemple, plus net : **la température et les ventes de jardin**. Le jour où il fait chaud, la boutique vend beaucoup d'articles de jardin ; la corrélation est forte.

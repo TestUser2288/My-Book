@@ -22,7 +22,7 @@ def annees(m):
         s = m[str(an)]
         ax.plot(range(1, 13), s.values / 1000, marker="o", ms=4, color=c, label=str(an))
     ax.set_xticks(range(1, 13)); ax.set_xticklabels(MOIS)
-    ax.set_ylabel("Chiffre d'affaires TTC du mois (k€)")
+    ax.set_ylabel("Chiffre d'affaires TTC du mois (k$)")
     ax.set_title("Trois années superposées : la saison se répète, le niveau monte", loc="left")
     ax.set_xlim(0.7, 12.3); ax.legend(loc="upper left")
     save(fig, "ch05-annees.png")
@@ -35,7 +35,7 @@ def composantes(m):
     ax.plot(m.index, m.values / 1000, color=BLEU, marker="o", ms=3.5, label="série observée")
     ax.plot(tend.index, tend.values / 1000, color=ORANGE, lw=2.6, label="tendance (moyenne mobile centrée 2 × 12)")
     ax.fill_between(m.index, tend.values / 1000, m.values / 1000, where=tend.notna().values, color=BLEU, alpha=0.10)
-    ax.set_ylabel("k€ par mois"); ax.legend(loc="upper left")
+    ax.set_ylabel("k$ par mois"); ax.legend(loc="upper left")
     ax.set_title("La série observée = tendance × saison × résidu", loc="left")
     save(fig, "ch05-composantes.png")
 
@@ -52,7 +52,7 @@ def pas(j):
     axes[2].set_title("Au mois : lisible, mais 4 points", loc="left", fontsize=10)
     for a in axes[:2]:
         _mois_axe(a)
-    axes[0].set_ylabel("k€")
+    axes[0].set_ylabel("k$")
     save(fig, "ch05-pas.png")
 
 
@@ -74,8 +74,8 @@ def decomposition(m):
     setup()
     dm = seasonal_decompose(m, model="multiplicative", period=12)
     fig, axes = plt.subplots(4, 1, figsize=(7.6, 7.0), sharex=True)
-    for ax, s, t, c in zip(axes, (dm.observed, dm.trend, dm.seasonal, dm.resid), ("Observé (k€)", "Tendance (k€)", "Saison (indice)", "Résidu (indice)"), (BLEU, ORANGE, AQUA, VIOLET)):
-        v = s.values / 1000 if t.endswith("(k€)") else s.values
+    for ax, s, t, c in zip(axes, (dm.observed, dm.trend, dm.seasonal, dm.resid), ("Observé (k$)", "Tendance (k$)", "Saison (indice)", "Résidu (indice)"), (BLEU, ORANGE, AQUA, VIOLET)):
+        v = s.values / 1000 if t.endswith("(k$)") else s.values
         ax.plot(s.index, v, color=c, marker="o" if t.startswith("Rés") else None, ms=3)
         ax.set_ylabel(t, fontsize=8.5)
     axes[3].axhline(1, color=MUET, lw=0.8)
@@ -118,7 +118,7 @@ def moyennes(j):
     ax.plot(d.index, d.rolling(7).mean(), color=BLEU, lw=2, label="moyenne mobile 7 jours")
     ax.plot(d.index, d.ewm(alpha=0.15).mean(), color=ORANGE, lw=2, label="exponentielle (α = 0,15)")
     ax.plot(d.index, d.rolling(28).mean(), color=VIOLET, lw=2, label="moyenne mobile 28 jours")
-    ax.set_ylabel("k€ par jour"); ax.legend(ncol=2, fontsize=8, loc="upper left")
+    ax.set_ylabel("k$ par jour"); ax.legend(ncol=2, fontsize=8, loc="upper left")
     ax.set_title("Plus la fenêtre est longue, plus la courbe est lisse et plus elle retarde", loc="left")
     _mois_axe(ax)
     save(fig, "ch05-moyennes-mobiles.png")
@@ -131,7 +131,7 @@ def previsions(tr, te, F, noms):
     ax.plot(te.index, te.values / 1000, color=ENCRE2, lw=2.6, label="réalisé 2025")
     for nom, c in zip(noms, (ORANGE, BLEU, AQUA)):
         ax.plot(te.index, np.asarray(F[nom]) / 1000, color=c, ls="--", marker="o", ms=3, label=nom)
-    ax.set_ylabel("k€ par mois"); ax.legend(fontsize=8, loc="upper left")
+    ax.set_ylabel("k$ par mois"); ax.legend(fontsize=8, loc="upper left")
     ax.set_title("Toutes les méthodes sous-estiment 2025 : le niveau a plus monté que la tendance passée", loc="left", fontsize=10.5)
     save(fig, "ch05-previsions-2025.png")
 
@@ -185,9 +185,9 @@ def scenarios(m, hist, scen):
     ytxt = dict(zip(pos, ytxt))
     for (nom, v), c in zip(scen.items(), (MUET, ORANGE, ROUGE)):
         ax.scatter([12.35], [v / 1000], color=c, s=40, zorder=4)
-        ax.annotate(f"{nom} : {v / 1000:.0f} k€", (12.35, v / 1000), xytext=(12.7, ytxt[v]), textcoords="data", fontsize=8.5, color=c, va="center",
+        ax.annotate(f"{nom} : {v / 1000:.0f} k$", (12.35, v / 1000), xytext=(12.7, ytxt[v]), textcoords="data", fontsize=8.5, color=c, va="center",
                     arrowprops=dict(arrowstyle="-", color=c, lw=0.6, shrinkA=0, shrinkB=3))
     ax.set_xticks(range(1, 13)); ax.set_xticklabels(MOIS); ax.set_xlim(0.7, 15.5); ax.set_ylim(55, 235)
-    ax.set_ylabel("k€ par mois"); ax.legend(loc="upper left", fontsize=8)
+    ax.set_ylabel("k$ par mois"); ax.legend(loc="upper left", fontsize=8)
     ax.set_title("Décembre 2026 : trois scénarios de croissance", loc="left")
     save(fig, "ch05-scenarios.png")

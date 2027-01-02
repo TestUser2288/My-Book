@@ -4,7 +4,7 @@
 
 Le budget est une **hypothèse chiffrée** sur l'année à venir ; le réalisé est ce qui s'est passé. L'**écart** est leur différence, et on la lit de trois façons.
 
-- **Absolue** : réalisé moins budget, en euros. C'est ce qui pèse sur le résultat.
+- **Absolue** : réalisé moins budget, en dollars. C'est ce qui pèse sur le résultat.
 - **Relative** : l'écart rapporté au budget, en pourcentage. C'est ce qui permet de comparer une grosse ligne et une petite.
 - **Favorable ou défavorable** : le **sens** compte autant que le signe. Un chiffre d'affaires supérieur au budget est favorable ; des **coûts** supérieurs au budget sont défavorables. Un tableau d'écarts mélange les deux : il faut annoter chaque ligne.
 
@@ -26,7 +26,7 @@ chiffre d'affaires  1278700.0  1324764.0  46064.0      3.6
 marge brute          385955.0   419017.0  33062.0      8.6
 ```
 
-**Lecture.** Le chiffre d'affaires dépasse le budget de 46 064 € (+3,6 %) et la marge de 33 062 € (+8,6 %) : la marge progresse **plus vite** que le chiffre d'affaires, ce qui sera à expliquer (7.2 et 7.3).
+**Lecture.** Le chiffre d'affaires dépasse le budget de 46 064 \$ (+3,6 %) et la marge de 33 062 \$ (+8,6 %) : la marge progresse **plus vite** que le chiffre d'affaires, ce qui sera à expliquer (7.2 et 7.3).
 
 ### 7.1.2 Le tableau d'écarts : où sont-ils ?
 
@@ -69,28 +69,28 @@ Réseaux     7613.7         5.5           11.8
 Site       77262.9        14.3           19.8
 ```
 
-**Lecture.** La Boutique est à −38 813 € (−6,5 %) en chiffre d'affaires et à −2,2 % en marge ; le Site à +77 263 € (+14,3 %) et +19,8 % ; les Réseaux à +7 614 € (+5,5 %) et +11,8 %. L'écart total de +46 064 € est la somme d'un **recul** de 38,8 k€ et d'une **avance** de 84,9 k€ : exactement le piège des écarts qui se compensent (7.1.4).
+**Lecture.** La Boutique est à −38 813 \$ (−6,5 %) en chiffre d'affaires et à −2,2 % en marge ; le Site à +77 263 \$ (+14,3 %) et +19,8 % ; les Réseaux à +7 614 \$ (+5,5 %) et +11,8 %. L'écart total de +46 064 \$ est la somme d'un **recul** de 38,8 k\$ et d'une **avance** de 84,9 k\$ : exactement le piège des écarts qui se compensent (7.1.4).
 
 ### 7.1.3 La matérialité : tous les écarts ne méritent pas une explication
 
-Sur 216 lignes de budget (douze mois, six catégories, trois canaux), il y aura toujours de gros écarts relatifs dans les deux sens : les lignes sont **petites** (quelques milliers d'euros) et le hasard les bouscule. Expliquer chacun serait épuisant et trompeur : on inventerait une histoire pour du bruit. On fixe donc un **seuil de matérialité** : on n'explique que les écarts à la fois **grands en valeur relative** et **grands en euros**, au **bon niveau de détail**.
+Sur 216 lignes de budget (douze mois, six catégories, trois canaux), il y aura toujours de gros écarts relatifs dans les deux sens : les lignes sont **petites** (quelques milliers de dollars) et le hasard les bouscule. Expliquer chacun serait épuisant et trompeur : on inventerait une histoire pour du bruit. On fixe donc un **seuil de matérialité** : on n'explique que les écarts à la fois **grands en valeur relative** et **grands en dollars**, au **bon niveau de détail**.
 
 ```python
 bud["ecart_ca"] = bud["ca_reel"] - bud["ca_budget"]
 bud["ecart_pct"] = bud["ecart_ca"] / bud["ca_budget"] * 100
 fin = bud[(bud["ecart_pct"].abs() > 10) & (bud["ecart_ca"].abs() > 800)]
-print("grain mensuel :", len(bud), "lignes ;", len(fin), "dépassent 10 % et 800 €")
+print("grain mensuel :", len(bud), "lignes ;", len(fin), "dépassent 10 % et 800 $")
 cel = bud.groupby(["categorie", "canal"])[["ca_budget", "ca_reel"]].sum()
 cel["écart"] = cel["ca_reel"] - cel["ca_budget"]
 cel["écart %"] = (cel["écart"] / cel["ca_budget"] * 100).round(1)
 mat = cel[(cel["écart %"].abs() > 5) & (cel["écart"].abs() > 3000)].sort_values("écart")
-print("grain annuel :", len(cel), "lignes ;", len(mat), "dépassent 5 % et 3 000 € :")
+print("grain annuel :", len(cel), "lignes ;", len(mat), "dépassent 5 % et 3 000 $ :")
 print(mat[["écart", "écart %"]].round(1).to_string())
 ```
 <!--sortie-->
 ```text
-grain mensuel : 216 lignes ; 79 dépassent 10 % et 800 €
-grain annuel : 18 lignes ; 9 dépassent 5 % et 3 000 € :
+grain mensuel : 216 lignes ; 79 dépassent 10 % et 800 $
+grain annuel : 18 lignes ; 9 dépassent 5 % et 3 000 $ :
                        écart  écart %
 categorie  canal                     
 Décoration Boutique -12833.4    -10.3
@@ -104,7 +104,7 @@ Maison     Site      15912.4     12.7
 Jardin     Site      29138.6     21.3
 ```
 
-Le seuil est un **choix**, à écrire et à justifier. Un seuil trop bas noie l'analyste ; un seuil trop haut laisse passer un problème qui s'accumule. Et le **grain** compte : au niveau mensuel, plus du tiers des lignes dépasse 10 % et 800 € sans qu'aucune histoire ne soit à chercher, alors qu'au niveau annuel il reste neuf lignes sur dix-huit, dont le signe est **cohérent par canal** (toutes les lignes retenues de la Boutique sont en retard, toutes celles du Site en avance).
+Le seuil est un **choix**, à écrire et à justifier. Un seuil trop bas noie l'analyste ; un seuil trop haut laisse passer un problème qui s'accumule. Et le **grain** compte : au niveau mensuel, plus du tiers des lignes dépasse 10 % et 800 \$ sans qu'aucune histoire ne soit à chercher, alors qu'au niveau annuel il reste neuf lignes sur dix-huit, dont le signe est **cohérent par canal** (toutes les lignes retenues de la Boutique sont en retard, toutes celles du Site en avance).
 
 ### 7.1.4 Trois pièges de lecture
 

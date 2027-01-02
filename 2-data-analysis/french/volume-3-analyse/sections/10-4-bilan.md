@@ -5,7 +5,7 @@ Vous savez maintenant :
 - **parler le vocabulaire du web** (visiteur, session, source, conversion) et toujours préciser le **dénominateur** d'un taux de conversion ;
 - **mesurer la conversion par source** avec son **intervalle de confiance**, suivre un **entonnoir** étape par étape, comparer à **même mois** de l'année précédente ;
 - **expliquer** pourquoi plus de trafic peut faire baisser la conversion globale (effet de mélange) et reconnaître les pièges du trafic « direct », de la session et de la première commande ;
-- **calculer** trois coûts (par clic, par commande, par nouveau client), distinguer **ROAS** et **ROI en euros de marge**, et connaître le **seuil de rentabilité** du ROAS ;
+- **calculer** trois coûts (par clic, par commande, par nouveau client), distinguer **ROAS** et **ROI en dollars de marge**, et connaître le **seuil de rentabilité** du ROAS ;
 - **reconnaître** qu'une corrélation mensuelle entre dépense et commandes suit la **saison** et ne donne pas le coût marginal ;
 - **comparer** des modèles d'**attribution** (dernier clic, premier clic, linéaire, en U) et **mesurer l'incrémental** avec un groupe témoin ;
 - **lire un outil d'analyse web** : exiger les définitions, anticiper les données incomplètes (consentement, bloqueurs), l'échantillonnage, les seuils et les délais, **réconcilier** avec la base de commandes et **dédoublonner** les événements.
@@ -19,7 +19,7 @@ Le chapitre a mis des chiffres sur des idées qui restent souvent des conviction
 | Ajouter 10 000 sessions des réseaux | +216 commandes, mais la conversion globale baisse de 4,78 % à 4,59 % |
 | ROAS hors taxe | e-mail 7,51 ; réseaux 1,28 ; publicité payante 1,04 (seuil de rentabilité ≈ 2,6) |
 | ROI sur la marge | e-mail +180 % ; réseaux −51 % ; publicité payante −61 % |
-| Dépense et commandes | 20,9 commandes par 1 000 € sans contrôle ; 3,7 (de −21,8 à 29,2) avec le trafic du mois |
+| Dépense et commandes | 20,9 commandes par 1 000 \$ sans contrôle ; 3,7 (de −21,8 à 29,2) avec le trafic du mois |
 | Attribution (parcours fabriqués) | la publicité payante reçoit 9,6 % du mérite au dernier clic et 21,0 % au premier clic |
 | Incrémental (test fabriqué) | 174 achats incrémentaux contre 683 attribués au dernier clic |
 | Vue d'outil (fabriquée) | 79,3 % des commandes vues ; le ROAS de la publicité payante tombe de 1,04 à 0,65 |

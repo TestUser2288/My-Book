@@ -53,7 +53,7 @@ part du chiffre d'affaires des 10 % de paniers les plus élevés : 27.9 %
 
 **Lecture.** Quatre commandes sur dix seulement dépassent la moyenne, et le dixième supérieur des paniers pèse plus du quart du chiffre d'affaires : un portrait par la seule moyenne serait trompeur.
 
-**À vous.** Refaites l'étape 1 pour **chaque canal** et dites si la phrase « le panier typique est de 80 € » s'applique aux trois.
+**À vous.** Refaites l'étape 1 pour **chaque canal** et dites si la phrase « le panier typique est de 80 \$ » s'applique aux trois.
 
 ### Application 1.2 — Choisir ses classes et lire des délais (sections 1.1.2 et 1.1.3)
 
@@ -306,7 +306,7 @@ produits : 120 | noms distincts : 60 | identifiants distincts : 120
 
 ### Exercice 1.1 ⭐ — Moyenne et médiane à la main (section 1.1.1)
 
-Sept paniers (en €) : 20, 25, 30, 35, 40, 45, 1 500. Calculez la moyenne et la médiane à la main, puis vérifiez avec Python. Laquelle annonceriez-vous ? Que deviennent-elles si l'on remplace 1 500 par 150 ?
+Sept paniers (en \$) : 20, 25, 30, 35, 40, 45, 1 500. Calculez la moyenne et la médiane à la main, puis vérifiez avec Python. Laquelle annonceriez-vous ? Que deviennent-elles si l'on remplace 1 500 par 150 ?
 
 ### Exercice 1.2 ⭐ — Moyenne géométrique (section 1.1.1)
 
@@ -318,7 +318,7 @@ La règle de Sturges propose $1+\log_2 n$ classes. Calculez à la main le nombre
 
 ### Exercice 1.4 ⭐⭐ — Une hausse « à l'œil » (section 1.1.6)
 
-Pour les paniers moyens 2024 (98,9 €) et 2025 (102,3 €), calculez le rapport des **hauteurs de barre** pour un axe qui commence à zéro, puis à 97 €, puis à 90 €. À partir de quelle origine l'écart visuel dépasse-t-il le double ? Que concluez-vous ?
+Pour les paniers moyens 2024 (98,9 \$) et 2025 (102,3 \$), calculez le rapport des **hauteurs de barre** pour un axe qui commence à zéro, puis à 97 \$, puis à 90 \$. À partir de quelle origine l'écart visuel dépasse-t-il le double ? Que concluez-vous ?
 
 ### Exercice 1.5 ⭐ — Pearson et Spearman (section 1.2.1)
 
@@ -376,7 +376,7 @@ moyenne : 242.1 | médiane : 35.0
 avec 150 au lieu de 1 500 : moyenne 49.3 | médiane 35.0
 ```
 
-La somme vaut 1 695, soit une moyenne de 242,1 € ; la médiane (quatrième valeur) est 35 €. La valeur extrême **change tout** pour la moyenne et **rien** pour la médiane. On annonce la médiane (35 €), en signalant la commande de 1 500 € à part. En remplaçant par 150, la moyenne tombe à 49,3 €.
+La somme vaut 1 695, soit une moyenne de 242,1 \$ ; la médiane (quatrième valeur) est 35 \$. La valeur extrême **change tout** pour la moyenne et **rien** pour la médiane. On annonce la médiane (35 \$), en signalant la commande de 1 500 \$ à part. En remplaçant par 150, la moyenne tombe à 49,3 \$.
 
 ### Corrigé 1.2
 
@@ -389,7 +389,7 @@ print("moyenne :", round(x.mean(), 1), "| médiane :", round(x.median(), 1), "| 
 moyenne : 100.4 | médiane : 79.8 | moyenne géométrique : 71.9
 ```
 
-La moyenne géométrique (71,9 €) est le **centre multiplicatif** : elle est moins sensible aux gros paniers que la moyenne arithmétique (100,4 €), qui s'interprète comme « total divisé par le nombre de commandes ». Elle tombe même **sous la médiane** (79,8 €), parce que le logarithme du panier est lui-même asymétrique, vers la gauche (−0,71). Pour **prévoir un chiffre d'affaires total**, c'est la moyenne arithmétique qui compte, car elle conserve la somme ; pour décrire un panier typique, la médiane est la plus simple à expliquer.
+La moyenne géométrique (71,9 \$) est le **centre multiplicatif** : elle est moins sensible aux gros paniers que la moyenne arithmétique (100,4 \$), qui s'interprète comme « total divisé par le nombre de commandes ». Elle tombe même **sous la médiane** (79,8 \$), parce que le logarithme du panier est lui-même asymétrique, vers la gauche (−0,71). Pour **prévoir un chiffre d'affaires total**, c'est la moyenne arithmétique qui compte, car elle conserve la somme ; pour décrire un panier typique, la médiane est la plus simple à expliquer.
 
 ### Corrigé 1.3
 
@@ -411,16 +411,16 @@ $1+\log_2 100\approx7{,}6$, $1+\log_2 1\,000\approx11{,}0$ et $1+\log_2 36\,395\
 ```python
 for origine in (0, 97, 90):
     h24, h25 = 98.9 - origine, 102.3 - origine
-    print(f"origine {origine:3d} € : hauteur 2024 = {h24:5.1f}, hauteur 2025 = {h25:5.1f}, rapport = {h25 / h24:.2f}")
+    print(f"origine {origine:3d} $ : hauteur 2024 = {h24:5.1f}, hauteur 2025 = {h25:5.1f}, rapport = {h25 / h24:.2f}")
 ```
 <!--sortie-->
 ```text
-origine   0 € : hauteur 2024 =  98.9, hauteur 2025 = 102.3, rapport = 1.03
-origine  97 € : hauteur 2024 =   1.9, hauteur 2025 =   5.3, rapport = 2.79
-origine  90 € : hauteur 2024 =   8.9, hauteur 2025 =  12.3, rapport = 1.38
+origine   0 $ : hauteur 2024 =  98.9, hauteur 2025 = 102.3, rapport = 1.03
+origine  97 $ : hauteur 2024 =   1.9, hauteur 2025 =   5.3, rapport = 2.79
+origine  90 $ : hauteur 2024 =   8.9, hauteur 2025 =  12.3, rapport = 1.38
 ```
 
-À zéro, le rapport est de 1,03 : l'œil voit la hausse réelle. À 97 €, il vaut 2,8 ; à 90 €, 1,4. Le rapport dépasse 2 dès que l'origine dépasse environ 95 €. Une barre dont l'origine n'est pas zéro **ment sur les proportions** : on la réserve aux courbes, ou on le dit explicitement.
+À zéro, le rapport est de 1,03 : l'œil voit la hausse réelle. À 97 \$, il vaut 2,8 ; à 90 \$, 1,4. Le rapport dépasse 2 dès que l'origine dépasse environ 95 \$. Une barre dont l'origine n'est pas zéro **ment sur les proportions** : on la réserve aux courbes, ou on le dit explicitement.
 
 ### Corrigé 1.5
 

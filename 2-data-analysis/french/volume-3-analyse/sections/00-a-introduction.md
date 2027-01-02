@@ -93,7 +93,7 @@ part des jours de promotion : janvier 0.68 | juillet 0.45 | mars 0.0
 commandes moyennes par jour : janvier 28.3 | décembre 55.9
 ```
 
-Les chiffres confirment les deux premiers points : une commande avec le code de promotion vaut en moyenne **83,35 €** contre **101,91 €** (−18,2 %), et la saison est très inégale (28,3 commandes par jour en moyenne en janvier, 55,9 en décembre) alors que **68 % des jours de janvier** sont des jours de promotion, contre aucun en mars.
+Les chiffres confirment les deux premiers points : une commande avec le code de promotion vaut en moyenne **83,35 \$** contre **101,91 \$** (−18,2 %), et la saison est très inégale (28,3 commandes par jour en moyenne en janvier, 55,9 en décembre) alors que **68 % des jours de janvier** sont des jours de promotion, contre aucun en mars.
 
 Pour **isoler** l'effet de la promotion, on compare des jours **comparables** : même mois, même jour de la semaine, même tendance. C'est ce que fait une régression (chapitre 3) ; ici, un modèle sur le logarithme du nombre de commandes, avec le mois, le jour de la semaine, la tendance et la pluie comme variables de contrôle.
 

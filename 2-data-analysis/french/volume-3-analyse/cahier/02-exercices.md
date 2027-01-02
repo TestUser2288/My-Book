@@ -262,13 +262,13 @@ Un test prévu à 50/50 donne 10 300 sessions en A et 9 700 en B. Calculez le kh
 Quatre sous-groupes donnent les p-valeurs 0,010 ; 0,020 ; 0,030 et 0,200. Appliquez la correction de **Bonferroni** (multiplier par 4), puis celle de **Holm** (multiplier la plus petite par 4, la suivante par 3, etc., en gardant les p ajustées croissantes). Quels sous-groupes restent significatifs à 5 % dans chaque cas ?
 
 ### Exercice 2.7 ⭐⭐ — Comparer deux moyennes (section 2.1)
-Panier moyen du groupe A : 100 € (écart-type 80, 400 commandes) ; groupe B : 108 € (écart-type 85, 400 commandes). Calculez l'erreur type de la différence, la statistique $t$ de Welch et la p-valeur approximative ($P(|T|>1{,}37)\approx0{,}17$). Que dire de l'écart de 8 € ?
+Panier moyen du groupe A : 100 \$ (écart-type 80, 400 commandes) ; groupe B : 108 \$ (écart-type 85, 400 commandes). Calculez l'erreur type de la différence, la statistique $t$ de Welch et la p-valeur approximative ($P(|T|>1{,}37)\approx0{,}17$). Que dire de l'écart de 8 \$ ?
 
 ### Exercice 2.8 ⭐⭐ — Taille d'échantillon par la formule (section 2.5)
 La conversion actuelle est de 4,0 %. Combien de sessions par groupe pour détecter une amélioration à 4,6 % (+15 % relatif) avec 80 % de puissance et un seuil de 5 % ? À 20 000 sessions par jour au total, combien de jours ?
 
 ### Exercice 2.9 ⭐⭐ — Pearson à la main (section 2.3)
-Six jours : dépense (100, 150, 200, 250, 300, 350 €) et commandes (22, 30, 29, 41, 38, 52). Calculez le coefficient de corrélation de Pearson à partir des écarts à la moyenne.
+Six jours : dépense (100, 150, 200, 250, 300, 350 \$) et commandes (22, 30, 29, 41, 38, 52). Calculez le coefficient de corrélation de Pearson à partir des écarts à la moyenne.
 
 ### Exercice 2.10 ⭐⭐ — Spearman et valeur aberrante (section 2.3)
 Avec les données de l'exercice 2.9, calculez le coefficient de Spearman par les rangs. Remplacez ensuite 52 par 150 : que deviennent Pearson et Spearman ?
@@ -293,7 +293,7 @@ Reprenez la page de paiement sur **mobile uniquement** : répartition, conversio
 - **2.4.** Avec 21 regards, le seuil de Bonferroni vaut 0,05/21 ≈ 0,0024 ; le prix en puissance se mesure en effectif : à puissance égale, il faut environ 1,9 fois plus de sessions (le facteur $(z_{0{,}0012}+z_\beta)^2/(z_{0{,}025}+z_\beta)^2\approx15{,}0/7{,}85$).
 - **2.5.** La corrélation entre pluie et commandes totales est quasi nulle (−0,03 brute, −0,02 à mois égal) : les effets opposés par canal (−8 % Boutique, +5 % Site) se compensent presque dans le total ; il faut séparer les canaux pour les voir.
 - **2.6.** La part de paires de séries indépendantes avec $|r|>0{,}5$ reste voisine de 40 % **quelle que soit la longueur** (0,40, 0,41 et 0,38) : allonger la série ne rend pas les marches aléatoires plus indépendantes ; sur les variations, la part tombe à presque rien dès 36 points.
-- **2.7.** Retours × canal : écart très net (p de l'ordre de $10^{-75}$) : donner les taux par canal (3,3 %, 6,9 %, 8,8 %) ; panier Site/Boutique : écart de 1,45 € et son intervalle ; promotion : écart de moyennes (+2,6 commande par jour) et sa limite (saison) ; Site/Boutique par jour : écart moyen de 1,74 commande par jour ; panier selon les trois canaux : écarts deux à deux (Tukey).
+- **2.7.** Retours × canal : écart très net (p de l'ordre de $10^{-75}$) : donner les taux par canal (3,3 %, 6,9 %, 8,8 %) ; panier Site/Boutique : écart de 1,45 \$ et son intervalle ; promotion : écart de moyennes (+2,6 commande par jour) et sa limite (saison) ; Site/Boutique par jour : écart moyen de 1,74 commande par jour ; panier selon les trois canaux : écarts deux à deux (Tukey).
 - **2.8.** Le test a duré 21 jours à 1 839 sessions par jour (38 622 sessions, 19 300 par groupe) : il pouvait détecter environ +0,55 point (+16 % relatif) ; sur le seul mobile (11 700 par groupe), l'effet minimal détectable monte à +0,72 point.
 
 ## Corrigés
@@ -350,7 +350,7 @@ print(O.holm([0.010, 0.020, 0.030, 0.200]).round(3), (np.array([0.010, 0.020, 0.
 ```
 
 ### Corrigé 2.7
-Erreur type : $\sqrt{80^2/400+85^2/400}=\sqrt{16+18{,}06}\approx5{,}84$ ; $t=8/5{,}84\approx1{,}37$ ; $p\approx0{,}17$. L'écart de 8 € n'est pas démontré : l'intervalle à 95 % va d'environ −3,4 à +19,4 €. Il contient zéro et des écarts importants : il faudrait plus de données.
+Erreur type : $\sqrt{80^2/400+85^2/400}=\sqrt{16+18{,}06}\approx5{,}84$ ; $t=8/5{,}84\approx1{,}37$ ; $p\approx0{,}17$. L'écart de 8 \$ n'est pas démontré : l'intervalle à 95 % va d'environ −3,4 à +19,4 \$. Il contient zéro et des écarts importants : il faudrait plus de données.
 
 ```python
 t = stats.ttest_ind_from_stats(108, 85, 400, 100, 80, 400, equal_var=False)

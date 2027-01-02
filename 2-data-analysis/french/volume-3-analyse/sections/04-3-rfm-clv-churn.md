@@ -87,21 +87,21 @@ Nouveaux ou récents          325   47.7  104.0
 Perdus                      1184   35.5   51.7
 ```
 
-Les segments sont **ordonnés comme annoncé** : 90 % des champions recommandent dans les six mois (305 € de chiffre d'affaires par client), contre 36 % des perdus (52 €). Remarquez la ligne « Perdus » : **un client sur trois classé « perdu » recommande dans les six mois**. Nous y revenons à la section 4.3.3.
+Les segments sont **ordonnés comme annoncé** : 90 % des champions recommandent dans les six mois (305 \$ de chiffre d'affaires par client), contre 36 % des perdus (52 \$). Remarquez la ligne « Perdus » : **un client sur trois classé « perdu » recommande dans les six mois**. Nous y revenons à la section 4.3.3.
 
 > ⚠️ **Piège.** Le RFM est **simple, donc fragile** : les trois scores pèsent autant sans raison, les quintiles de rang sont relatifs à la clientèle du moment (un « 5 » de récence n'a pas le même sens après un mois creux), et les noms des segments dépendent de seuils arbitraires. Utilisez-le pour **prioriser des actions**, pas pour établir une vérité. Et ne le confondez pas avec une segmentation statistique : le RFM classe sur **trois** variables fixées d'avance.
 
 ### 4.3.2 La valeur vie client
 
-La **valeur vie client** (en anglais *customer lifetime value*, CLV) est ce qu'un client rapporte en tout, pendant qu'il est client. On l'utilise pour décider de ce qu'on peut dépenser pour l'acquérir (un client qui rapporte 70 € de marge justifie moins de publicité qu'un client qui en rapporte 400 €) et pour comparer des segments.
+La **valeur vie client** (en anglais *customer lifetime value*, CLV) est ce qu'un client rapporte en tout, pendant qu'il est client. On l'utilise pour décider de ce qu'on peut dépenser pour l'acquérir (un client qui rapporte 70 \$ de marge justifie moins de publicité qu'un client qui en rapporte 400 \$) et pour comparer des segments.
 
 **La formule simple.** Elle suppose que le client rapporte chaque année la même **marge** et qu'il reste client avec une probabilité constante $\rho$ d'une année à l'autre :
 
 $$\text{CLV}=m\sum_{t\ge0}\left(\frac{\rho}{1+i}\right)^t=\frac{m}{1-\rho/(1+i)},$$
 
-où $m$ est la marge annuelle d'un client actif, $\rho$ la **rétention annuelle** et $i$ un taux d'actualisation (un euro dans un an vaut moins qu'un euro aujourd'hui). Sans actualisation ($i=0$), c'est simplement $m$ multiplié par la **durée de vie moyenne** $1/(1-\rho)$.
+où $m$ est la marge annuelle d'un client actif, $\rho$ la **rétention annuelle** et $i$ un taux d'actualisation (un dollar dans un an vaut moins qu'un dollar aujourd'hui). Sans actualisation ($i=0$), c'est simplement $m$ multiplié par la **durée de vie moyenne** $1/(1-\rho)$.
 
-Avec les chiffres de 2025 : on compte 3 875 clients actifs ; la marge brute hors taxe de l'année est de 419 017 €, soit **108 € par client actif** ; sur 3 479 clients actifs en 2024, 2 828 le sont encore en 2025, soit une rétention de 81,3 % (une perte de 18,7 %), qui donne une durée de vie de 5,3 ans. Sans actualisation, $\text{CLV}=108\times5{,}35\approx578$ € ; avec un taux fictif de 8 %, 437 €.
+Avec les chiffres de 2025 : on compte 3 875 clients actifs ; la marge brute hors taxe de l'année est de 419 017 \$, soit **108 \$ par client actif** ; sur 3 479 clients actifs en 2024, 2 828 le sont encore en 2025, soit une rétention de 81,3 % (une perte de 18,7 %), qui donne une durée de vie de 5,3 ans. Sans actualisation, $\text{CLV}=108\times5{,}35\approx578$ \$ ; avec un taux fictif de 8 %, 437 \$.
 
 ```python hide-code
 c25 = cmd[cmd["date_commande"].dt.year == 2025]
@@ -112,29 +112,29 @@ marge25 = (x["montant"] / 1.2 - x["quantite"] * x["cout_achat"]).sum()
 a24 = set(cmd.loc[cmd["date_commande"].dt.year == 2024, "id_client"]); a25 = set(c25["id_client"])
 rho = len(a24 & a25) / len(a24)
 m = marge25 / act25
-print("clients actifs 2025 :", act25, "| marge brute HT 2025 :", round(marge25), "€ | marge par client actif :", round(m, 1), "€")
+print("clients actifs 2025 :", act25, "| marge brute HT 2025 :", round(marge25), "$ | marge par client actif :", round(m, 1), "$")
 print("rétention 2024 -> 2025 :", len(a24 & a25), "sur", len(a24), "=", round(rho * 100, 1), "% | durée de vie :", round(1 / (1 - rho), 2), "ans")
-print("CLV sans actualisation :", round(m / (1 - rho)), "€ | avec 8 % :", round(m / (1 - rho / 1.08)), "€")
+print("CLV sans actualisation :", round(m / (1 - rho)), "$ | avec 8 % :", round(m / (1 - rho / 1.08)), "$")
 assert (act25, len(a24), len(a24 & a25), round(marge25), round(m, 1)) == (3875, 3479, 2828, 419017, 108.1)
 assert (round(m / (1 - rho)), round(m / (1 - rho / 1.08))) == (578, 437)
 ```
 <!--sortie-->
 ```text
-clients actifs 2025 : 3875 | marge brute HT 2025 : 419017 € | marge par client actif : 108.1 €
+clients actifs 2025 : 3875 | marge brute HT 2025 : 419017 $ | marge par client actif : 108.1 $
 rétention 2024 -> 2025 : 2828 sur 3479 = 81.3 % | durée de vie : 5.34 ans
-CLV sans actualisation : 578 € | avec 8 % : 437 €
+CLV sans actualisation : 578 $ | avec 8 % : 437 $
 ```
 
-**La version empirique par cohortes.** Mais ces 578 € surestiment ce que rapporte un **nouveau** client : la formule suit les clients **actifs**, un groupe déjà trié (un client qui n'a jamais commandé n'y figure pas). Observons plutôt ce que rapportent les clients **inscrits**, grâce aux cohortes de la section 4.2 : sur les quatre premiers trimestres, un client inscrit rapporte en moyenne **219 €** de chiffre d'affaires, soit environ **69 €** de marge brute hors taxe (le taux de marge de 2025 est de 31,6 % du chiffre d'affaires toutes taxes comprises) ; sur les huit premiers trimestres, 446 € de chiffre d'affaires, soit environ 141 € de marge.
+**La version empirique par cohortes.** Mais ces 578 \$ surestiment ce que rapporte un **nouveau** client : la formule suit les clients **actifs**, un groupe déjà trié (un client qui n'a jamais commandé n'y figure pas). Observons plutôt ce que rapportent les clients **inscrits**, grâce aux cohortes de la section 4.2 : sur les quatre premiers trimestres, un client inscrit rapporte en moyenne **219 \$** de chiffre d'affaires, soit environ **69 \$** de marge brute hors taxe (le taux de marge de 2025 est de 31,6 % du chiffre d'affaires toutes taxes comprises) ; sur les huit premiers trimestres, 446 \$ de chiffre d'affaires, soit environ 141 \$ de marge.
 
-Les deux estimations ne se contredisent pas : 69 € est à peu près **108 € × 3 875 / 6 000**, c'est-à-dire la marge par client actif, répartie sur **tous** les clients inscrits (en 2025, 3 875 des 6 000 inscrits ont commandé, soit 65 %). La différence est une question de **dénominateur**, et c'est le piège numéro un de la valeur vie client : *par client de quoi ?*
+Les deux estimations ne se contredisent pas : 69 \$ est à peu près **108 \$ × 3 875 / 6 000**, c'est-à-dire la marge par client actif, répartie sur **tous** les clients inscrits (en 2025, 3 875 des 6 000 inscrits ont commandé, soit 65 %). La différence est une question de **dénominateur**, et c'est le piège numéro un de la valeur vie client : *par client de quoi ?*
 
 > ⚠️ **Les pièges de la valeur vie client.**
 > 1. **Revenu ou marge ?** Une valeur vie en chiffre d'affaires n'est pas une valeur vie en marge ; seule la seconde se compare à un coût d'acquisition.
-> 2. **L'horizon.** Dire « 578 € » suppose que les clients durent 5,3 ans en moyenne, alors que nos données n'ont que trois ans d'histoire : le reste est une **extrapolation**. Préférez une valeur à horizon donné (« 141 € de marge sur deux ans »).
+> 2. **L'horizon.** Dire « 578 \$ » suppose que les clients durent 5,3 ans en moyenne, alors que nos données n'ont que trois ans d'histoire : le reste est une **extrapolation**. Préférez une valeur à horizon donné (« 141 \$ de marge sur deux ans »).
 > 3. **L'hypothèse de rétention constante.** Elle est fausse si les clients diffèrent (c'est le cas : section 4.3.3).
-> 4. **La moyenne.** Le revenu moyen d'un client sur la période est de 760 €, sa médiane de 474 € : les 10 % de meilleurs clients font 36 % du chiffre d'affaires, les 20 % meilleurs 55 %. Une moyenne de valeur vie masque cette concentration ; donnez la médiane et la part des meilleurs.
-> 5. **L'actualisation** : un taux de 8 % est un exemple, pas une vérité ; la valeur change de 578 € à 437 € selon qu'on actualise ou non.
+> 4. **La moyenne.** Le revenu moyen d'un client sur la période est de 760 \$, sa médiane de 474 \$ : les 10 % de meilleurs clients font 36 % du chiffre d'affaires, les 20 % meilleurs 55 %. Une moyenne de valeur vie masque cette concentration ; donnez la médiane et la part des meilleurs.
+> 5. **L'actualisation** : un taux de 8 % est un exemple, pas une vérité ; la valeur change de 578 \$ à 437 \$ selon qu'on actualise ou non.
 
 ```python hide
 assert (round(g["ca"].mean()), round(g["ca"].median())) == (760, 474)

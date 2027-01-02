@@ -8,19 +8,19 @@ La première décomposition classique du commerce en ligne : le chiffre d'affair
 
 $$\text{CA du site}=\underbrace{\text{sessions}}_{\text{le trafic}}\times\underbrace{\frac{\text{commandes}}{\text{sessions}}}_{\text{la conversion}}\times\underbrace{\frac{\text{CA}}{\text{commandes}}}_{\text{le panier moyen}}.$$
 
-C'est une **identité** : en simplifiant les fractions, le produit redonne le chiffre d'affaires, à l'euro près. Vérifions-la sur les données de 2025.
+C'est une **identité** : en simplifiant les fractions, le produit redonne le chiffre d'affaires, au dollar près. Vérifions-la sur les données de 2025.
 
 ```python
 site = x25[x25["canal"] == "Site"]
 sessions, commandes, ca = len(d["sess"]), site["id_commande"].nunique(), site["montant"].sum()
 conversion, panier = commandes / sessions, ca / commandes
-print("sessions :", sessions, "| conversion :", round(conversion * 100, 3), "% | panier :", round(panier, 2), "€")
-print("produit :", round(sessions * conversion * panier, 2), "€ | CA du site :", round(ca, 2), "€")
+print("sessions :", sessions, "| conversion :", round(conversion * 100, 3), "% | panier :", round(panier, 2), "$")
+print("produit :", round(sessions * conversion * panier, 2), "$ | CA du site :", round(ca, 2), "$")
 ```
 <!--sortie-->
 ```text
-sessions : 127022 | conversion : 4.785 % | panier : 101.63 €
-produit : 617715.45 € | CA du site : 617715.45 €
+sessions : 127022 | conversion : 4.785 % | panier : 101.63 $
+produit : 617715.45 $ | CA du site : 617715.45 $
 ```
 
 L'égalité est exacte, comme elle doit l'être. Chaque facteur correspond à **une famille d'actions** et à **une équipe** : le trafic relève de l'acquisition (publicité, référencement, e-mail), la conversion de l'ergonomie du site et de l'offre, le panier moyen de l'assortiment, des prix et des ventes associées. Quand le chiffre d'affaires baisse, on ne demande plus « pourquoi ? » mais **« lequel des trois facteurs a baissé ? »**.
@@ -37,7 +37,7 @@ assert abs(sessions * conversion * panier - ca) < 1e-6
 figure : ch06-arbre-ca.png
 ```
 
-Le facteur « sessions » se décompose à son tour, mais **additivement** : le trafic total est la somme des sources (organique 34 %, direct 28 %, payant 14 %, réseaux 12 %, e-mail 7 %, référent 5 %). Les arbres mélangent ainsi **produits** (qui se lisent en pourcentages de variation) et **sommes** (qui se lisent en contributions en euros).
+Le facteur « sessions » se décompose à son tour, mais **additivement** : le trafic total est la somme des sources (organique 34 %, direct 28 %, payant 14 %, réseaux 12 %, e-mail 7 %, référent 5 %). Les arbres mélangent ainsi **produits** (qui se lisent en pourcentages de variation) et **sommes** (qui se lisent en contributions en dollars).
 
 ### 6.2.2 Des arbres additifs, et l'arbre de la marge
 
@@ -46,37 +46,37 @@ Un arbre **additif** découpe un total en parts qui s'ajoutent : le chiffre d'af
 ```python
 x24 = d["x"][d["x"]["annee"] == 2024]
 t = pd.concat([x24.groupby("canal")["montant"].sum().rename("2024"), x25.groupby("canal")["montant"].sum().rename("2025")], axis=1)
-t["écart (€)"] = t["2025"] - t["2024"]; t["part de l'écart"] = (t["écart (€)"] / t["écart (€)"].sum() * 100).round(0)
+t["écart ($)"] = t["2025"] - t["2024"]; t["part de l'écart"] = (t["écart ($)"] / t["écart ($)"].sum() * 100).round(0)
 print(t.round(0).astype(int).to_string())
-print("total :", int(t["écart (€)"].sum()), "€")
+print("total :", int(t["écart ($)"].sum()), "$")
 ```
 <!--sortie-->
 ```text
-            2024    2025  écart (€)  part de l'écart
+            2024    2025  écart ($)  part de l'écart
 canal                                               
 Boutique  558143  560974       2831                2
 Réseaux   128787  146074      17287               13
 Site      502531  617715     115184               85
-total : 135302 €
+total : 135302 $
 ```
 
 (Le tableau se lit sans calcul : le **site** explique 85 % de la hausse du chiffre d'affaires, la boutique presque rien.)
 
 ```python hide
-assert int(t["écart (€)"].sum()) == 135302
+assert int(t["écart ($)"].sum()) == 135302
 assert list(t["part de l'écart"].astype(int)) == [2, 13, 85]
 cat = pd.concat([x24.groupby("categorie")["montant"].sum().rename("a"), x25.groupby("categorie")["montant"].sum().rename("b")], axis=1)
 cat["e"] = cat["b"] - cat["a"]
 assert cat["e"].round(0).astype(int).to_dict() == {"Bien-être": 10193, "Cuisine": 16127, "Décoration": 23669, "Jardin": 44245, "Maison": 36014, "Papeterie": 5054}
 ```
 
-Par catégorie, la hausse vient surtout du **Jardin** (+44 245 €) et de la **Maison** (+36 014 €), puis de la Décoration (+23 669 €), de la Cuisine (+16 127 €), du Bien-être (+10 193 €) et de la Papeterie (+5 054 €).
+Par catégorie, la hausse vient surtout du **Jardin** (+44 245 \$) et de la **Maison** (+36 014 \$), puis de la Décoration (+23 669 \$), de la Cuisine (+16 127 \$), du Bien-être (+10 193 \$) et de la Papeterie (+5 054 \$).
 
 Le même exercice vaut pour la **marge** : une marge est un produit de trois facteurs, comme le chiffre d'affaires.
 
 $$\text{marge brute}=\text{commandes}\times\underbrace{\text{panier moyen hors taxe}}_{\text{prix}\times\text{mix}}\times\text{taux de marge}.$$
 
-En 2025, les 12 946 commandes, un panier moyen hors taxe de 85,27 € et un taux de marge de 37,96 % redonnent la marge brute de 419 017 € (identité à vérifier dans le cahier, application 6.2). Comme pour le site, on sait maintenant que la marge peut bouger parce qu'on vend **plus** (commandes), **plus cher** (panier), ou **mieux** (taux de marge, c'est-à-dire le mix de produits et les remises).
+En 2025, les 12 946 commandes, un panier moyen hors taxe de 85,27 \$ et un taux de marge de 37,96 % redonnent la marge brute de 419 017 \$ (identité à vérifier dans le cahier, application 6.2). Comme pour le site, on sait maintenant que la marge peut bouger parce qu'on vend **plus** (commandes), **plus cher** (panier), ou **mieux** (taux de marge, c'est-à-dire le mix de produits et les remises).
 
 Appliquons la même logique à l'**écart de marge** entre 2024 et 2025. Trois facteurs, trois effets : on valorise chaque effet en remplaçant les facteurs un par un de l'année 2024 à l'année 2025, dans l'ordre (commandes, puis panier hors taxe, puis taux de marge).
 
@@ -86,14 +86,14 @@ n24, n25 = x24["id_commande"].nunique(), x25["id_commande"].nunique()
 h24, h25 = x24["montant"].sum() / 1.2 / n24, x25["montant"].sum() / 1.2 / n25
 t24, t25 = m24 / (x24["montant"].sum() / 1.2), m25 / (x25["montant"].sum() / 1.2)
 e_volume, e_panier, e_taux = (n25 - n24) * h24 * t24, n25 * (h25 - h24) * t24, n25 * h25 * (t25 - t24)
-print("écart de marge :", round(m25 - m24), "€ = volume", round(e_volume), "+ panier", round(e_panier), "+ taux de marge", round(e_taux))
+print("écart de marge :", round(m25 - m24), "$ = volume", round(e_volume), "+ panier", round(e_panier), "+ taux de marge", round(e_taux))
 ```
 <!--sortie-->
 ```text
-écart de marge : 60450 € = volume 27270 + panier 13517 + taux de marge 19662
+écart de marge : 60450 $ = volume 27270 + panier 13517 + taux de marge 19662
 ```
 
-La marge brute gagne **60 450 €**, dont 27 270 € grâce au volume, 13 517 € grâce au panier et **19 662 € grâce au taux de marge** (de 36,2 % à 38,0 %). Le dernier effet est le plus intéressant : il ne vient ni du trafic ni du prix moyen mais du **mix** (ce que l'on vend) et des **remises**. C'est un indice que quelque chose a changé dans l'assortiment ou la politique de prix, à instruire au chapitre 7.
+La marge brute gagne **60 450 \$**, dont 27 270 \$ grâce au volume, 13 517 \$ grâce au panier et **19 662 \$ grâce au taux de marge** (de 36,2 % à 38,0 %). Le dernier effet est le plus intéressant : il ne vient ni du trafic ni du prix moyen mais du **mix** (ce que l'on vend) et des **remises**. C'est un indice que quelque chose a changé dans l'assortiment ou la politique de prix, à instruire au chapitre 7.
 
 ```python hide
 assert [round(v) for v in (m25 - m24, e_volume, e_panier, e_taux)] == [60450, 27270, 13517, 19662]
@@ -112,16 +112,16 @@ $$\Delta\text{CA}=\underbrace{(n_{25}-n_{24})\,p_{24}}_{\text{effet volume}}+\un
 n24, n25 = x24["id_commande"].nunique(), x25["id_commande"].nunique()
 p24, p25 = x24["montant"].sum() / n24, x25["montant"].sum() / n25
 volume, prix = (n25 - n24) * p24, n25 * (p25 - p24)
-print("écart de CA :", round(x25["montant"].sum() - x24["montant"].sum()), "€ = volume", round(volume), "€ + panier", round(prix), "€")
+print("écart de CA :", round(x25["montant"].sum() - x24["montant"].sum()), "$ = volume", round(volume), "$ + panier", round(prix), "$")
 ```
 <!--sortie-->
 ```text
-écart de CA : 135303 € = volume 90463 € + panier 44840 €
+écart de CA : 135303 $ = volume 90463 $ + panier 44840 $
 ```
 
-Sur les 135 303 € de croissance, **les deux tiers** (90 463 €) viennent de commandes plus nombreuses, **un tiers** (44 840 €) de paniers plus gros. C'est le point de départ d'une **analyse des écarts** (c'est le sujet du chapitre complémentaire 7) : l'arbre dit **où** l'écart est, il ne dit pas encore **pourquoi**. Pour le *pourquoi*, il faut des hypothèses et des tests (chapitres 2 et 3).
+Sur les 135 303 \$ de croissance, **les deux tiers** (90 463 \$) viennent de commandes plus nombreuses, **un tiers** (44 840 \$) de paniers plus gros. C'est le point de départ d'une **analyse des écarts** (c'est le sujet du chapitre complémentaire 7) : l'arbre dit **où** l'écart est, il ne dit pas encore **pourquoi**. Pour le *pourquoi*, il faut des hypothèses et des tests (chapitres 2 et 3).
 
-> 🧪 **Remarque.** Il existe plusieurs façons de découper un écart entre deux facteurs : valoriser l'effet volume au prix de la nouvelle année donnerait un partage légèrement différent. L'important est de **choisir une convention, de l'écrire** et de s'y tenir ; l'arbre sert à **localiser**, pas à attribuer à l'euro près.
+> 🧪 **Remarque.** Il existe plusieurs façons de découper un écart entre deux facteurs : valoriser l'effet volume au prix de la nouvelle année donnerait un partage légèrement différent. L'important est de **choisir une convention, de l'écrire** et de s'y tenir ; l'arbre sert à **localiser**, pas à attribuer au dollar près.
 
 ### 6.2.4 Les cadres de référence
 
@@ -226,6 +226,6 @@ Aucun cadre ne choisit à votre place. Trois réserves.
 - **Un cadre peut cacher le contexte.** AARRR a été pensé pour des produits numériques ; une boutique avec un canal physique (42 % du chiffre d'affaires en 2025) n'y trouve pas sa place sans adaptation.
 - **Trop d'indicateurs tue l'indicateur.** Chaque cadre pousse à ajouter des cases ; la règle pratique est de **ne garder que ce qui déclenche une décision** (section 6.1.1) et de rester sous une dizaine d'indicateurs par tableau de bord.
 
-> ✅ **À retenir.** Décomposez le chiffre global en un **arbre** : les produits (conversion, panier) donnent des variations en pourcentage, les sommes (canaux, catégories) des contributions en euros. L'arbre **localise** un écart sans l'expliquer. Les cadres de référence aident à couvrir tous les angles, jamais à décider ; gardez-en le **plus petit nombre d'indicateurs** qui déclenchent encore une action.
+> ✅ **À retenir.** Décomposez le chiffre global en un **arbre** : les produits (conversion, panier) donnent des variations en pourcentage, les sommes (canaux, catégories) des contributions en dollars. L'arbre **localise** un écart sans l'expliquer. Les cadres de référence aident à couvrir tous les angles, jamais à décider ; gardez-en le **plus petit nombre d'indicateurs** qui déclenchent encore une action.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 6 : applications 6.3 et 6.4, exercices 6.6 à 6.8.

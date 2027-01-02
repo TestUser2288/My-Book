@@ -16,11 +16,11 @@ Voici ce que le chapitre a mesuré, avec la **vérité programmée** quand elle 
 |---|---|---|
 | E-mail : l'objet B augmente-t-il l'achat ? | +0,47 point (IC −0,16 à +1,09), $p=0{,}14$ : non conclusif | +0,4 point réel : **puissance de 24 %**, 30 400 par groupe auraient fallu |
 | E-mail : ouverture, clic | +4,27 et +1,00 point, très significatifs | effet réel sur l'ouverture, répercuté sur le clic |
-| Montant par contact | +0,37 € (IC −0,39 à +1,10 €) : pas de conclusion ; 1 % des contacts font 60 % des euros | pas d'effet sur le panier des acheteurs |
+| Montant par contact | +0,37 \$ (IC −0,39 à +1,10 \$) : pas de conclusion ; 1 % des contacts font 60 % des dollars | pas d'effet sur le panier des acheteurs |
 | Page de paiement : répartition 50/50 ? | 48,1 % de B, $\chi^2=56$ : **défaut de répartition** | filtre de robots appliqué au seul groupe B (−20 % d'ordinateurs) |
 | Page de paiement : effet par appareil | mobile +0,57 pt, $p=0{,}025$, **0,075 après Holm** | +0,75 pt sur mobile, 0 ailleurs : effet réel, non démontrable |
 | Regarder chaque jour un test A/A | environ 1 test sur 4 « gagne » au moins un jour | aucun effet |
-| Publicité × commandes | corrélation 0,53, **0,11 à mois égal** ; coefficient contrôlé 0,006 (IC −0,0004 à +0,0124) | +1,5 % pour 1 000 € hebdomadaires, soit 0,0035 : dans l'intervalle |
+| Publicité × commandes | corrélation 0,53, **0,11 à mois égal** ; coefficient contrôlé 0,006 (IC −0,0004 à +0,0124) | +1,5 % pour 1 000 \$ hebdomadaires, soit 0,0035 : dans l'intervalle |
 | Promotion × commandes | corrélation brute avec le CA −0,01 ; effet contrôlé +19 % | +18 % |
 | Séries temporelles indépendantes | 41 % des paires avec $|r|>0{,}5$ ; presque aucune sur les variations | aucun lien |
 

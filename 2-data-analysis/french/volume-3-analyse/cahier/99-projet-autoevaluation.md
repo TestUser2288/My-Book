@@ -69,18 +69,18 @@ pct = lambda b: (np.exp(b) - 1) * 100
 b, ic = mod.params["promo_active"], mod.conf_int().loc["promo_active"]
 print("effet de la promotion sur les commandes : %+.1f %% (IC à 95 %% : %+.1f à %+.1f)" % (pct(b), pct(ic[0]), pct(ic[1])))
 icp = mod.conf_int().loc["pub7"]
-print("effet de 1 000 € de publicité hebdomadaire : %+.2f %% (IC à 95 %% : %+.2f à %+.2f) | R² : %.2f" % (pct(mod.params["pub7"]), pct(icp[0]), pct(icp[1]), mod.rsquared))
+print("effet de 1 000 $ de publicité hebdomadaire : %+.2f %% (IC à 95 %% : %+.2f à %+.2f) | R² : %.2f" % (pct(mod.params["pub7"]), pct(icp[0]), pct(icp[1]), mod.rsquared))
 naif = smf.ols("np.log(nb_commandes) ~ promo_active", data=j).fit()
 print("régression sans contrôle : %+.1f %%" % pct(naif.params["promo_active"]))
 ```
 <!--sortie-->
 ```text
 effet de la promotion sur les commandes : +19.2 % (IC à 95 % : +13.5 à +25.1)
-effet de 1 000 € de publicité hebdomadaire : +0.73 % (IC à 95 % : -4.55 à +6.31) | R² : 0.78
+effet de 1 000 $ de publicité hebdomadaire : +0.73 % (IC à 95 % : -4.55 à +6.31) | R² : 0.78
 régression sans contrôle : +8.7 %
 ```
 
-**Lecture.** Avec les contrôles, l'effet de la promotion sur les commandes est de **+19,2 %**, avec un intervalle de 13,5 à 25,1 % : plus du double de l'écart brut (7,9 %), parce que les promotions tombent en saison creuse. Sans contrôle, la régression ne trouve que 8,7 %. Pour la publicité, l'estimation (+0,73 % par 1 000 € hebdomadaires) a un intervalle de −4,6 à +6,3 % qui contient à la fois zéro et l'effet programmé (+1,5 %) : les données ne permettent pas de trancher.
+**Lecture.** Avec les contrôles, l'effet de la promotion sur les commandes est de **+19,2 %**, avec un intervalle de 13,5 à 25,1 % : plus du double de l'écart brut (7,9 %), parce que les promotions tombent en saison creuse. Sans contrôle, la régression ne trouve que 8,7 %. Pour la publicité, l'estimation (+0,73 % par 1 000 \$ hebdomadaires) a un intervalle de −4,6 à +6,3 % qui contient à la fois zéro et l'effet programmé (+1,5 %) : les données ne permettent pas de trancher.
 
 ### P.4 Étape 3 : le contrefactuel de marge
 
@@ -95,14 +95,14 @@ marge_j["date"] = pd.to_datetime(marge_j["date"])
 j = j.merge(marge_j, on="date")
 pr, npr = j[j["promo_active"] == 1], j[j["promo_active"] == 0]
 mo_np, mo_p = npr["marge"].sum() / npr["nb_commandes"].sum(), pr["marge"].sum() / pr["nb_commandes"].sum()
-print("marge par commande : hors promotion", round(mo_np, 2), "€ | en promotion", round(mo_p, 2), "€")
+print("marge par commande : hors promotion", round(mo_np, 2), "$ | en promotion", round(mo_p, 2), "$")
 ```
 <!--sortie-->
 ```text
-marge par commande : hors promotion 32.08 € | en promotion 23.62 €
+marge par commande : hors promotion 32.08 $ | en promotion 23.62 $
 ```
 
-**Lecture.** Une commande rapporte en moyenne 32,08 € de marge hors promotion et 23,62 € en promotion : les remises (55,5 % des commandes en promotion portent le code « SOLDES », à −20 %) font perdre un quart de la marge par commande.
+**Lecture.** Une commande rapporte en moyenne 32,08 \$ de marge hors promotion et 23,62 \$ en promotion : les remises (55,5 % des commandes en promotion portent le code « SOLDES », à −20 %) font perdre un quart de la marge par commande.
 
 Le **contrefactuel** : sans promotion, il y aurait eu $N/(1+e)$ commandes (où $N$ est le nombre réel et $e$ l'effet estimé), chacune rapportant la marge d'une commande ordinaire. L'**incrément de marge** est la marge réelle moins cette marge contrefactuelle.
 
@@ -112,30 +112,30 @@ def increment(e, marge_ordre=mo_np):
     return pr["marge"].sum() - commandes_sans * marge_ordre
 
 e_hat, e_bas, e_haut = np.exp(b) - 1, np.exp(ic[0]) - 1, np.exp(ic[1]) - 1
-print("marge réelle des jours de promotion :", round(pr["marge"].sum()), "€")
+print("marge réelle des jours de promotion :", round(pr["marge"].sum()), "$")
 for nom, e in [("effet estimé", e_hat), ("effet bas de l'IC", e_bas), ("effet haut de l'IC", e_haut)]:
-    print(f"{nom:20s} e = {e * 100:5.1f} % | marge sans promotion {pr['nb_commandes'].sum() / (1 + e) * mo_np:8.0f} € | incrément de marge {increment(e):8.0f} €")
+    print(f"{nom:20s} e = {e * 100:5.1f} % | marge sans promotion {pr['nb_commandes'].sum() / (1 + e) * mo_np:8.0f} $ | incrément de marge {increment(e):8.0f} $")
 ```
 <!--sortie-->
 ```text
-marge réelle des jours de promotion : 127977 €
-effet estimé         e =  19.2 % | marge sans promotion   145861 € | incrément de marge   -17884 €
-effet bas de l'IC    e =  13.5 % | marge sans promotion   153101 € | incrément de marge   -25125 €
-effet haut de l'IC   e =  25.1 % | marge sans promotion   138963 € | incrément de marge   -10986 €
+marge réelle des jours de promotion : 127977 $
+effet estimé         e =  19.2 % | marge sans promotion   145861 $ | incrément de marge   -17884 $
+effet bas de l'IC    e =  13.5 % | marge sans promotion   153101 $ | incrément de marge   -25125 $
+effet haut de l'IC   e =  25.1 % | marge sans promotion   138963 $ | incrément de marge   -10986 $
 ```
 
 La promotion **vend plus mais gagne moins** : même avec l'extrémité haute de l'intervalle de confiance de l'effet, l'incrément de marge est négatif. On n'a pas encore compté le surcoût publicitaire des jours de promotion.
 
 ```python
 pub_supp = pr["depense_pub"].sum() - len(pr) * npr["depense_pub"].mean()
-print("surcoût publicitaire des jours de promotion :", round(pub_supp), "€ | incrément de marge après publicité :", round(increment(e_hat) - pub_supp), "€")
+print("surcoût publicitaire des jours de promotion :", round(pub_supp), "$ | incrément de marge après publicité :", round(increment(e_hat) - pub_supp), "$")
 ```
 <!--sortie-->
 ```text
-surcoût publicitaire des jours de promotion : 7132 € | incrément de marge après publicité : -25016 €
+surcoût publicitaire des jours de promotion : 7132 $ | incrément de marge après publicité : -25016 $
 ```
 
-**Lecture.** Le gain de commandes ne compense pas la perte de marge par commande : l'incrément de marge est de **−17 884 €** à l'effet estimé, de −10 986 € à la borne haute de l'intervalle, et de **−25 016 €** une fois la publicité supplémentaire (7 132 €) comptée.
+**Lecture.** Le gain de commandes ne compense pas la perte de marge par commande : l'incrément de marge est de **−17 884 \$** à l'effet estimé, de −10 986 \$ à la borne haute de l'intervalle, et de **−25 016 \$** une fois la publicité supplémentaire (7 132 \$) comptée.
 
 ### P.5 Étape 4 : l'incertitude et la sensibilité
 
@@ -145,16 +145,16 @@ L'effet estimé est incertain, et le contrefactuel suppose que la marge par comm
 rng = np.random.default_rng(42)
 se = (ic[1] - ic[0]) / (2 * 1.96)
 sims = np.array([increment(np.exp(rng.normal(b, se)) - 1, mo_np * rng.uniform(0.9, 1.1)) for _ in range(5000)])
-print("incrément de marge simulé : médiane", round(np.median(sims)), "€ | intervalle à 90 % :", round(np.percentile(sims, 5)), "à", round(np.percentile(sims, 95)), "€")
+print("incrément de marge simulé : médiane", round(np.median(sims)), "$ | intervalle à 90 % :", round(np.percentile(sims, 5)), "à", round(np.percentile(sims, 95)), "$")
 print("part des simulations où la promotion gagne de l'argent :", round((sims > 0).mean() * 100, 1), "%")
 ```
 <!--sortie-->
 ```text
-incrément de marge simulé : médiane -17864 € | intervalle à 90 % : -32456 à -3416 €
+incrément de marge simulé : médiane -17864 $ | intervalle à 90 % : -32456 à -3416 $
 part des simulations où la promotion gagne de l'argent : 1.0 %
 ```
 
-**Lecture.** L'incrément de marge simulé a pour médiane −17 864 € (90 % des simulations entre −32 456 € et −3 416 €) ; la promotion ne gagne de l'argent que dans 1 % des simulations.
+**Lecture.** L'incrément de marge simulé a pour médiane −17 864 \$ (90 % des simulations entre −32 456 \$ et −3 416 \$) ; la promotion ne gagne de l'argent que dans 1 % des simulations.
 
 La conclusion est **robuste** aux deux sources d'incertitude que l'on a modélisées : dans presque toutes les simulations, la promotion fait perdre de la marge. Il reste des incertitudes **non modélisées** (voir P.8).
 
@@ -212,16 +212,16 @@ Le message tient en cinq lignes, chacune avec un chiffre ; on le **produit par l
 ```python
 fr = lambda v, nd=0: f"{v:,.{nd}f}".replace(",", " ").replace(".", ",")
 print(f"1) Les {len(pr)} jours de promotion ont vu {fr(pct(b), 1)} % de commandes en plus que des jours comparables (intervalle : {fr(pct(ic[0]), 1)} à {fr(pct(ic[1]), 1)} %).")
-print(f"2) La marge par commande tombe de {fr(mo_np, 1)} € à {fr(mo_p, 1)} € à cause des remises.")
-print(f"3) La marge brute des jours de promotion est inférieure de {fr(-increment(e_hat))} € à ce qu'elle aurait été sans promotion (de {fr(-increment(e_haut))} à {fr(-increment(e_bas))} €).")
+print(f"2) La marge par commande tombe de {fr(mo_np, 1)} $ à {fr(mo_p, 1)} $ à cause des remises.")
+print(f"3) La marge brute des jours de promotion est inférieure de {fr(-increment(e_hat))} $ à ce qu'elle aurait été sans promotion (de {fr(-increment(e_haut))} à {fr(-increment(e_bas))} $).")
 print(f"4) Il aurait fallu {fr(e_seuil * 100, 0)} % de commandes en plus pour ne pas perdre de marge.")
 print(f"5) Sur {fr(len(sims))} simulations, la promotion gagne de l'argent dans {fr((sims > 0).mean() * 100, 1)} % des cas.")
 ```
 <!--sortie-->
 ```text
 1) Les 153 jours de promotion ont vu 19,2 % de commandes en plus que des jours comparables (intervalle : 13,5 à 25,1 %).
-2) La marge par commande tombe de 32,1 € à 23,6 € à cause des remises.
-3) La marge brute des jours de promotion est inférieure de 17 884 € à ce qu'elle aurait été sans promotion (de 10 986 à 25 125 €).
+2) La marge par commande tombe de 32,1 $ à 23,6 $ à cause des remises.
+3) La marge brute des jours de promotion est inférieure de 17 884 $ à ce qu'elle aurait été sans promotion (de 10 986 à 25 125 $).
 4) Il aurait fallu 36 % de commandes en plus pour ne pas perdre de marge.
 5) Sur 5 000 simulations, la promotion gagne de l'argent dans 1,0 % des cas.
 ```
@@ -275,7 +275,7 @@ destinataires par groupe pour 80 % de puissance : 30362
 
 ### Exploration (chapitre 1)
 
-1. Le panier moyen vaut 100,4 € et la médiane 79,8 € ; 61 % des commandes sont inférieures à la moyenne. Que dit ce couple de chiffres, et lequel annoncez-vous ?
+1. Le panier moyen vaut 100,4 \$ et la médiane 79,8 \$ ; 61 % des commandes sont inférieures à la moyenne. Que dit ce couple de chiffres, et lequel annoncez-vous ?
 2. En moyenne, un jour de promotion rapporte **moins** de chiffre d'affaires qu'un jour ordinaire, et pourtant, mois par mois, il rapporte **plus**. Comment est-ce possible ?
 3. Pourquoi la règle des 1,5 écart interquartile appliquée au chiffre d'affaires quotidien signale-t-elle surtout des jours de novembre et de décembre ? Que faire à la place ?
 4. Distinguez une anomalie, une erreur et un événement, avec un exemple pour chacun.
@@ -302,8 +302,8 @@ destinataires par groupe pour 80 % de puissance : 30362
 16. Pourquoi standardise-t-on les variables avant une segmentation par k-moyennes ?
 17. Une segmentation en quatre groupes a une silhouette de 0,28. Que faut-il en penser ?
 18. Pourquoi les cohortes les plus récentes semblent-elles « moins fidèles » dans une matrice de rétention ?
-19. Un client a commandé il y a 20 jours, 12 fois dans l'année, pour 1 200 € : que dit son score RFM ?
-20. Marge annuelle par client actif de 69 €, rétention annuelle de 80 %, taux d'actualisation de 10 % : quelle est la valeur vie client par la formule simple $m\,r/(1+d-r)$ ?
+19. Un client a commandé il y a 20 jours, 12 fois dans l'année, pour 1 200 \$ : que dit son score RFM ?
+20. Marge annuelle par client actif de 69 \$, rétention annuelle de 80 %, taux d'actualisation de 10 % : quelle est la valeur vie client par la formule simple $m\,r/(1+d-r)$ ?
 
 ### Séries temporelles (chapitre 5)
 
@@ -316,23 +316,23 @@ destinataires par groupe pour 80 % de puissance : 30362
 
 25. Quels éléments doit contenir la fiche d'un KPI ?
 26. Donnez un exemple de la loi de Goodhart avec un indicateur de la boutique.
-27. Le chiffre d'affaires du site se décompose en sessions × conversion × panier : vérifiez-le avec 127 022 sessions, 4,785 % de conversion et 101,63 € de panier.
+27. Le chiffre d'affaires du site se décompose en sessions × conversion × panier : vérifiez-le avec 127 022 sessions, 4,785 % de conversion et 101,63 \$ de panier.
 28. Un taux de livraisons à l'heure oscille autour de 92 % avec un écart-type hebdomadaire de 2 points. Quelles limites de contrôle à ±3 écarts-types ? Une semaine à 87 % est-elle un signal ?
 
 ### Chapitres complémentaires (7 à 13)
 
-29. Budget : 100 unités à 10 € ; réalisé : 110 unités à 9,50 €. Décomposez l'écart de chiffre d'affaires en effet volume et effet prix.
+29. Budget : 100 unités à 10 \$ ; réalisé : 110 unités à 9,50 \$. Décomposez l'écart de chiffre d'affaires en effet volume et effet prix.
 30. Que sont les « 5 pourquoi », et pourquoi faut-il tester une cause supposée plutôt que de l'affirmer ?
 31. Les 20 % de produits les plus vendus font 51 % du chiffre d'affaires, et non 80 % : que dit-on de la « règle des 80/20 » ? Que mesure une analyse ABC ?
-32. Votre coût d'acquisition d'un client est de 98,6 € contre une médiane de secteur de 18 €. Peut-on conclure que vous dépensez cinq fois trop ?
-33. Coûts fixes annuels de 400 000 € et taux de marge sur coûts variables de 38 % : quel est le seuil de rentabilité ?
-34. Résultat d'exploitation de 39 879 € pour un chiffre d'affaires hors taxe de 1 103 969 € : quelle est la marge d'exploitation, et en quoi diffère-t-elle de la marge brute ?
+32. Votre coût d'acquisition d'un client est de 98,6 \$ contre une médiane de secteur de 18 \$. Peut-on conclure que vous dépensez cinq fois trop ?
+33. Coûts fixes annuels de 400 000 \$ et taux de marge sur coûts variables de 38 % : quel est le seuil de rentabilité ?
+34. Résultat d'exploitation de 39 879 \$ pour un chiffre d'affaires hors taxe de 1 103 969 \$ : quelle est la marge d'exploitation, et en quoi diffère-t-elle de la marge brute ?
 35. Quel est le seuil de rentabilité d'une dépense publicitaire, exprimé en ROAS (chiffre d'affaires sur dépense), si la marge est de 38 % du chiffre d'affaires hors taxe ?
 36. 127 022 sessions, 6 078 commandes : quel est le taux de conversion ? Pourquoi dépend-il de la source de trafic ?
 37. Demande moyenne de 12 unités par jour, écart-type journalier de 4, délai de 10 jours, niveau de service visé de 95 % ($z=1{,}65$) : stock de sécurité et point de commande ?
 38. Sept départs sur un effectif moyen de 64 : quel est le taux de turnover ? Pourquoi faut-il être prudent avec ce taux ?
 39. Qu'apporte un diagramme en tornade ? Quelle est sa limite ?
-40. Une simulation de Monte-Carlo donne un résultat médian de 17 834 € et une probabilité de perte de 22,6 %. Comment le présentez-vous, et que ne dit-elle pas ?
+40. Une simulation de Monte-Carlo donne un résultat médian de 17 834 \$ et une probabilité de perte de 22,6 %. Comment le présentez-vous, et que ne dit-elle pas ?
 
 ## Corrigés des questions
 
@@ -349,7 +349,7 @@ print("Q9  n par groupe :", int(np.ceil(NormalIndPower().solve_power(effect_size
 print("Q11 effet en % :", round((np.exp(0.176) - 1) * 100, 1))
 cote = 0.03 / 0.97 * 3.11
 print("Q14 probabilité pour le Site :", round(cote / (1 + cote) * 100, 1), "%")
-print("Q20 valeur vie client :", round(69 * 0.8 / (1 + 0.10 - 0.8), 1), "€")
+print("Q20 valeur vie client :", round(69 * 0.8 / (1 + 0.10 - 0.8), 1), "$")
 v = [100, 110, 90, 120]
 print("Q24 moyennes mobiles à 3 mois :", [round(float(np.mean(v[i - 2:i + 1])), 1) for i in (2, 3)])
 print("Q27 CA du site :", round(127022 * 0.04785 * 101.63))
@@ -369,7 +369,7 @@ Q7  chi2 de la répartition : 56.3 | p = 6.4e-14 | part de B : 48.1 %
 Q9  n par groupe : 17923
 Q11 effet en % : 19.2
 Q14 probabilité pour le Site : 8.8 %
-Q20 valeur vie client : 184.0 €
+Q20 valeur vie client : 184.0 $
 Q24 moyennes mobiles à 3 mois : [100.0, 106.7]
 Q27 CA du site : 617707
 Q28 limites : 86 à 98 | z de 87 % : -2.5
@@ -382,7 +382,7 @@ Q37 stock de sécurité : 20.9 | point de commande : 140.9
 Q38 turnover : 10.9 %
 ```
 
-**1.** La moyenne dépasse la médiane de 26 % et 61 % des commandes sont sous la moyenne : la distribution est **asymétrique à droite** (quelques gros paniers). On annonce la **médiane** (79,8 €) avec les quartiles, et l'on peut citer la moyenne pour le chiffre d'affaires total (1.1.1, 1.1.6).
+**1.** La moyenne dépasse la médiane de 26 % et 61 % des commandes sont sous la moyenne : la distribution est **asymétrique à droite** (quelques gros paniers). On annonce la **médiane** (79,8 \$) avec les quartiles, et l'on peut citer la moyenne pour le chiffre d'affaires total (1.1.1, 1.1.6).
 
 **2.** C'est le **paradoxe de Simpson** : les promotions tombent en saison creuse (janvier, été), donc la moyenne globale compare des mois différents ; **dans chaque mois comparable**, la promotion rapporte plus. Il faut comparer à **période égale**, jamais sur la moyenne globale (1.2.5).
 
@@ -412,15 +412,15 @@ Q38 turnover : 10.9 %
 
 **15.** Non. Un R² élevé dit que le modèle **reproduit** bien les variations observées, pas qu'il en détermine la **cause**. **Expliquer** demande un modèle interprétable et des hypothèses causales ; **prédire** demande de bonnes prévisions sur des données nouvelles (jeu de test), quelle que soit l'interprétation des coefficients (3.1.8).
 
-**16.** Parce que les k-moyennes reposent sur des **distances** : une variable en euros (milliers) écraserait une variable en nombre de commandes (dizaines). On ramène les variables à des échelles comparables, par exemple en les centrant et réduisant (4.1.4).
+**16.** Parce que les k-moyennes reposent sur des **distances** : une variable en dollars (milliers) écraserait une variable en nombre de commandes (dizaines). On ramène les variables à des échelles comparables, par exemple en les centrant et réduisant (4.1.4).
 
 **17.** Une silhouette de 0,28 indique une **structure faible** : les groupes se recouvrent. La segmentation peut quand même être **utile** si elle est stable et si les groupes se comportent différemment (réachat), mais on ne doit pas la présenter comme des « familles naturelles » de clients (4.1.5, 4.1.7).
 
 **18.** À cause de l'**observation tronquée à droite** : une cohorte récente n'a pas encore vécu autant de mois que les anciennes ; ses cellules lointaines sont vides, ou reposent sur peu de données. Comparer des cohortes à **âge égal**, jamais à date égale (4.2.6).
 
-**19.** Un score **élevé** sur les trois axes : récence (très récent), fréquence (12 commandes) et montant (1 200 €) la placent dans les meilleurs quintiles. Le score classe des clients **relativement** aux autres, il ne dit pas pourquoi (4.3.1).
+**19.** Un score **élevé** sur les trois axes : récence (très récent), fréquence (12 commandes) et montant (1 200 \$) la placent dans les meilleurs quintiles. Le score classe des clients **relativement** aux autres, il ne dit pas pourquoi (4.3.1).
 
-**20.** $69\times0{,}8/(1+0{,}10-0{,}8)=184$ € (code ci-dessus). La formule suppose une rétention constante et un horizon infini : elle donne un ordre de grandeur, pas une valeur à garantir (4.3.2).
+**20.** $69\times0{,}8/(1+0{,}10-0{,}8)=184$ \$ (code ci-dessus). La formule suppose une rétention constante et un horizon infini : elle donne un ordre de grandeur, pas une valeur à garantir (4.3.2).
 
 **21.** En janvier, les ventes valent en moyenne **82 % d'un mois moyen** (18 % de moins) : l'indice est le rapport entre le niveau de janvier et le niveau de référence de la tendance (5.1.4).
 
@@ -434,11 +434,11 @@ Q38 turnover : 10.9 %
 
 **26.** Si l'on fixe pour cible le **nombre de commandes** en promotion, on pousse les remises : les commandes montent, la marge baisse. Autre exemple : fixer un panier minimum pour la livraison gratuite augmente le panier moyen mais peut faire baisser le chiffre d'affaires. Dès qu'un indicateur devient une cible, il cesse d'être un bon indicateur (6.1.6).
 
-**27.** $127\,022\times0{,}04785\times101{,}63\approx617\,707$ € avec les valeurs arrondies de l'énoncé (code ci-dessus) et exactement 617 715,45 € avec les valeurs non arrondies : l'égalité est exacte à l'euro près. L'arbre sert à **localiser** l'origine d'une variation (6.2.1).
+**27.** $127\,022\times0{,}04785\times101{,}63\approx617\,707$ \$ avec les valeurs arrondies de l'énoncé (code ci-dessus) et exactement 617 715,45 \$ avec les valeurs non arrondies : l'égalité est exacte au dollar près. L'arbre sert à **localiser** l'origine d'une variation (6.2.1).
 
 **28.** Limites : $92\pm6$, soit de **86 % à 98 %**. Une semaine à 87 % reste **dans les limites** ($z=-2{,}5$) : ce n'est pas un signal à elle seule ; plusieurs semaines consécutives sous la moyenne, ou une semaine sous 86 %, en seraient un (6.3.4, 6.3.5).
 
-**29.** Effet volume $=(110-100)\times10=+100$ € ; effet prix $=(9{,}5-10)\times110=-55$ € ; total $+45$ € $=1\,045-1\,000$ (code ci-dessus). La convention utilisée (volume au prix budgété, prix aux quantités réelles) fait que les deux effets **somment** à l'écart (7.2).
+**29.** Effet volume $=(110-100)\times10=+100$ \$ ; effet prix $=(9{,}5-10)\times110=-55$ \$ ; total $+45$ \$ $=1\,045-1\,000$ (code ci-dessus). La convention utilisée (volume au prix budgété, prix aux quantités réelles) fait que les deux effets **somment** à l'écart (7.2).
 
 **30.** Les « 5 pourquoi » consistent à demander successivement « pourquoi ? » pour remonter d'un symptôme à une cause. Chaque cause supposée est une **hypothèse** : on la teste avec les données (corrélation, comparaison, expérience) ; sinon on ne peut écrire que « cause probable » (7.3).
 
@@ -446,11 +446,11 @@ Q38 turnover : 10.9 %
 
 **32.** Non, pas sans comprendre : les **définitions** peuvent différer (quels coûts compte-t-on, quels clients sont « nouveaux » ?), tout comme la période et la taille. Un écart avec une référence est une **question**, pas une conclusion (8.2).
 
-**33.** $400\,000/0{,}38\approx1\,052\,632$ € de chiffre d'affaires (code ci-dessus) : en dessous, l'entreprise perd de l'argent (9.3).
+**33.** $400\,000/0{,}38\approx1\,052\,632$ \$ de chiffre d'affaires (code ci-dessus) : en dessous, l'entreprise perd de l'argent (9.3).
 
 **34.** $39\,879/1\,103\,969\approx3{,}6\ \%$. La **marge brute** ne retire que les achats ; la **marge d'exploitation** retire aussi le personnel, les loyers, le marketing, la livraison et les autres charges (9.2).
 
-**35.** Il faut un ROAS d'au moins $1/0{,}38\approx2{,}6$ : en dessous, chaque euro de publicité rapporte moins d'un euro de marge (10.2).
+**35.** Il faut un ROAS d'au moins $1/0{,}38\approx2{,}6$ : en dessous, chaque dollar de publicité rapporte moins d'un dollar de marge (10.2).
 
 **36.** $6\,078/127\,022\approx4{,}78\ \%$. La conversion dépend de la **source** (un trafic issu d'un e-mail, déjà client, convertit bien mieux qu'un trafic de réseaux sociaux) : la conversion globale varie avec le **mix** du trafic, pas seulement avec la qualité du site (10.1).
 

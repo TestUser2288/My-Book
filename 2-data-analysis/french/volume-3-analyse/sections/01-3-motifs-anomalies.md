@@ -66,7 +66,7 @@ figure : ch01-rupture-prix.png
 
 ![Panier moyen mensuel (à gauche), où la saison masque tout, et prix payé rapporté au prix catalogue 2023-2024 (à droite), où une marche de 3 % apparaît.](figures/ch01-rupture-prix.png)
 
-Le panier moyen **mois par mois** oscille entre 85 et 117 € : la saison (le mix des produits change au fil de l'année) masque complètement un changement de prix de 3 %. Le rapport 2025 sur 2024, mois par mois, ne l'affiche pas non plus de façon claire (de 0,96 à 1,09 selon les mois : la hausse de 3 % se mêle à la variation naturelle). Mais, **à produits constants** (le prix payé divisé par le prix catalogue, ligne par ligne), la marche est parfaitement nette : l'indice vaut 1,000 en 2023 et 2024, puis 1,030 en 2025. Voilà la vérité programmée : une hausse de prix de 3 % au 1ᵉʳ janvier 2025.
+Le panier moyen **mois par mois** oscille entre 85 et 117 \$ : la saison (le mix des produits change au fil de l'année) masque complètement un changement de prix de 3 %. Le rapport 2025 sur 2024, mois par mois, ne l'affiche pas non plus de façon claire (de 0,96 à 1,09 selon les mois : la hausse de 3 % se mêle à la variation naturelle). Mais, **à produits constants** (le prix payé divisé par le prix catalogue, ligne par ligne), la marche est parfaitement nette : l'indice vaut 1,000 en 2023 et 2024, puis 1,030 en 2025. Voilà la vérité programmée : une hausse de prix de 3 % au 1ᵉʳ janvier 2025.
 
 > 💡 **Détecter un changement de niveau.** Un indicateur agrégé (le panier moyen) mélange des **effets de composition** (quels produits, quels mois) et des **effets de niveau** (le prix). Pour isoler un changement de niveau, comparez **à composition constante** : même produit, même mois, même canal. C'est la même logique que « à mois égal » en 1.2.
 
@@ -78,12 +78,12 @@ Une méthode classique pour repérer les valeurs extrêmes est la règle des **1
 ji1 = ji.drop_duplicates("date")
 q1, q3 = ji1["chiffre_affaires"].quantile([0.25, 0.75])
 haut = ji1[ji1["chiffre_affaires"] > q3 + 1.5 * (q3 - q1)]
-print("jours d'exploitation :", len(ji1), "| seuil haut :", round(q3 + 1.5 * (q3 - q1)), "€ | jours signalés :", len(haut))
+print("jours d'exploitation :", len(ji1), "| seuil haut :", round(q3 + 1.5 * (q3 - q1)), "$ | jours signalés :", len(haut))
 print("part de ces jours en décembre :", round((haut["date"].dt.month == 12).mean() * 100), "% | en novembre ou décembre :", round(haut["date"].dt.month.isin([11, 12]).mean() * 100), "%")
 ```
 <!--sortie-->
 ```text
-jours d'exploitation : 1096 | seuil haut : 6535 € | jours signalés : 29
+jours d'exploitation : 1096 | seuil haut : 6535 $ | jours signalés : 29
 part de ces jours en décembre : 69 % | en novembre ou décembre : 90 %
 ```
 
@@ -163,7 +163,7 @@ Deux mesures, déjà rencontrées au volume II (sections 1.2 et 2.5) : la **pré
 
 ![Précision et rappel de la méthode selon le seuil du score z.](figures/ch01-seuils.png)
 
-Lisons les résultats. **L'erreur de saisie** (le chiffre d'affaires ×10, le 9 septembre) est repérée par tous les seuils : son panier du jour est dix fois plus élevé que d'habitude, le score atteint 15. **La commande B2B** (+4 200 €, le 18 juin) est signalée à son tour, grâce au panier du jour, jusqu'à un seuil d'environ 4,5. **Les jours de panne** (12 à 14 mars) et **de fermeture** (28 et 29 avril), qui font perdre environ 45 % des ventes, sont plus **difficiles** : une journée ordinaire fluctue déjà de ±30 % autour de sa référence à cause du simple hasard (peu de commandes par jour). Au seuil 4, on en attrape trois sur cinq ; au seuil 5, une seule. **Le doublon** (20 octobre) est attrapé par la règle d'unicité, indépendamment de tout seuil.
+Lisons les résultats. **L'erreur de saisie** (le chiffre d'affaires ×10, le 9 septembre) est repérée par tous les seuils : son panier du jour est dix fois plus élevé que d'habitude, le score atteint 15. **La commande B2B** (+4 200 \$, le 18 juin) est signalée à son tour, grâce au panier du jour, jusqu'à un seuil d'environ 4,5. **Les jours de panne** (12 à 14 mars) et **de fermeture** (28 et 29 avril), qui font perdre environ 45 % des ventes, sont plus **difficiles** : une journée ordinaire fluctue déjà de ±30 % autour de sa référence à cause du simple hasard (peu de commandes par jour). Au seuil 4, on en attrape trois sur cinq ; au seuil 5, une seule. **Le doublon** (20 octobre) est attrapé par la règle d'unicité, indépendamment de tout seuil.
 
 Le seuil est un **arbitrage** : un seuil bas attrape presque tous les incidents mais signale de nombreux jours ordinaires ; un seuil haut ne signale que des certitudes mais rate les incidents modestes. Le bon réglage dépend du **coût** de chaque erreur : une fausse alerte coûte quelques minutes d'investigation ; un incident raté peut fausser un budget.
 

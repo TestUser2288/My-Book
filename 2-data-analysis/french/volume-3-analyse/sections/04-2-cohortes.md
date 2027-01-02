@@ -135,17 +135,17 @@ Le taux d'activité compte les clients ; le **revenu par client** compte ce qu'i
 ```python hide-code
 rev = ca_client.iloc[:8, :4]
 cumul4 = rev.sum(axis=1)
-print("CA moyen par client, selon l'âge (€) :", {int(a): round(v, 1) for a, v in ca_client.mean().items() if a <= 5})
-print("CA cumulé par client sur les 4 premiers trimestres, cohortes 2023T1 à 2024T4 (€) :", cumul4.round(0).astype(int).tolist(), "| moyenne :", round(cumul4.mean(), 1))
+print("CA moyen par client, selon l'âge ($) :", {int(a): round(v, 1) for a, v in ca_client.mean().items() if a <= 5})
+print("CA cumulé par client sur les 4 premiers trimestres, cohortes 2023T1 à 2024T4 ($) :", cumul4.round(0).astype(int).tolist(), "| moyenne :", round(cumul4.mean(), 1))
 assert round(cumul4.mean(), 1) == 218.9
 ```
 <!--sortie-->
 ```text
-CA moyen par client, selon l'âge (€) : {0: 37.9, 1: 62.2, 2: 60.6, 3: 64.7, 4: 57.2, 5: 60.0}
-CA cumulé par client sur les 4 premiers trimestres, cohortes 2023T1 à 2024T4 (€) : [263, 231, 209, 196, 206, 226, 185, 236] | moyenne : 218.9
+CA moyen par client, selon l'âge ($) : {0: 37.9, 1: 62.2, 2: 60.6, 3: 64.7, 4: 57.2, 5: 60.0}
+CA cumulé par client sur les 4 premiers trimestres, cohortes 2023T1 à 2024T4 ($) : [263, 231, 209, 196, 206, 226, 185, 236] | moyenne : 218.9
 ```
 
-Un client inscrit rapporte **38 €** le trimestre de son inscription (trimestre partiel), puis **environ 60 €** par trimestre : 62 € au trimestre suivant, 61 €, 65 €, 57 €, 60 €. Sur les quatre premiers trimestres, **un client inscrit rapporte en moyenne 219 € de chiffre d'affaires**, avec des cohortes qui vont de 185 à 263 €. Cette **courbe cumulée** (la somme des colonnes) est la matière première de la valeur vie client, section 4.3. Attention à la même précaution que plus haut : on ne cumule que sur des **cohortes observées** à tous les âges concernés, ici les huit cohortes de 2023 et 2024.
+Un client inscrit rapporte **38 \$** le trimestre de son inscription (trimestre partiel), puis **environ 60 \$** par trimestre : 62 \$ au trimestre suivant, 61 \$, 65 \$, 57 \$, 60 \$. Sur les quatre premiers trimestres, **un client inscrit rapporte en moyenne 219 \$ de chiffre d'affaires**, avec des cohortes qui vont de 185 à 263 \$. Cette **courbe cumulée** (la somme des colonnes) est la matière première de la valeur vie client, section 4.3. Attention à la même précaution que plus haut : on ne cumule que sur des **cohortes observées** à tous les âges concernés, ici les huit cohortes de 2023 et 2024.
 
 Deux mots sur la lecture. Le revenu cumulé par client **ne peut que monter** (on ajoute des revenus positifs), la courbe d'un client qui ne revient pas est plate : c'est son pente qui informe, pas son niveau. Et un revenu par client élevé dans une cohorte peut venir de **quelques gros clients** : la boutique a des clients à 88 commandes. Regardez toujours la médiane à côté de la moyenne.
 

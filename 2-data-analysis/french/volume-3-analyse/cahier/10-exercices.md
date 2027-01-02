@@ -121,14 +121,14 @@ cli = pd.read_csv(os.path.join(O.D, "clients.csv"), parse_dates=["date_inscripti
 nv = cli[(cli["date_inscription"] >= "2023-01-01") & (cli["date_inscription"] < "2023-10-01")]
 mm = m.merge(nv[["id_client", "date_inscription"]], on="id_client")
 mm = mm[mm["date_commande"] < mm["date_inscription"] + pd.Timedelta(days=730)]
-print(len(nv), "clients | marge sur 24 mois par client :", round(mm["marge"].sum() / len(nv), 1), "€ | commandes par client :", round(len(mm) / len(nv), 2))
+print(len(nv), "clients | marge sur 24 mois par client :", round(mm["marge"].sum() / len(nv), 1), "$ | commandes par client :", round(len(mm) / len(nv), 2))
 ```
 <!--sortie-->
 ```text
-515 clients | marge sur 24 mois par client : 149.1 € | commandes par client : 4.9
+515 clients | marge sur 24 mois par client : 149.1 $ | commandes par client : 4.9
 ```
 
-**Lecture.** Un client inscrit en 2023 a rapporté en moyenne **149,1 € de marge** en 730 jours, avec 4,9 commandes. Le CAC de l'e-mail (196 €) est du même ordre ; celui de la publicité payante (1 324 €) et des réseaux (980 €) est **six à neuf fois** la valeur du client. Mais seules 345 commandes sont des premières commandes : le CAC attribue toute la dépense aux nouveaux clients, ce qui le surestime. Le vrai coût se situe entre le coût par commande (79 €) et le CAC ; **seul un test** peut le dire.
+**Lecture.** Un client inscrit en 2023 a rapporté en moyenne **149,1 \$ de marge** en 730 jours, avec 4,9 commandes. Le CAC de l'e-mail (196 \$) est du même ordre ; celui de la publicité payante (1 324 \$) et des réseaux (980 \$) est **six à neuf fois** la valeur du client. Mais seules 345 commandes sont des premières commandes : le CAC attribue toute la dépense aux nouveaux clients, ce qui le surestime. Le vrai coût se situe entre le coût par commande (79 \$) et le CAC ; **seul un test** peut le dire.
 
 **À vous.** Recalculez le ROI de la publicité payante **mois par mois**. Dans quels mois est-il le moins mauvais ? Ce résultat vient-il de la dépense, de la saison ou du hasard ?
 
@@ -235,7 +235,7 @@ Le site a 100 000 sessions et 5 000 commandes. On ajoute 10 000 sessions d'une s
 
 ### Exercice 10.5 ⭐ — ROAS et ROI (section 10.2.2)
 
-On dépense 2 000 € et l'on attribue 5 000 € de chiffre d'affaires hors taxe, avec une marge brute de 38 % du chiffre d'affaires hors taxe. Calculez le ROAS, la marge dégagée, le ROI et dites si le canal est rentable.
+On dépense 2 000 \$ et l'on attribue 5 000 \$ de chiffre d'affaires hors taxe, avec une marge brute de 38 % du chiffre d'affaires hors taxe. Calculez le ROAS, la marge dégagée, le ROI et dites si le canal est rentable.
 
 ### Exercice 10.6 ⭐⭐ — Le seuil de rentabilité du ROAS (section 10.2.2)
 
@@ -243,7 +243,7 @@ Calculez le ROAS minimal (hors taxe) pour couvrir une dépense publicitaire quan
 
 ### Exercice 10.7 ⭐⭐ — CAC et durée de retour (section 10.2.3)
 
-On dépense 4 000 € pour acquérir 25 nouveaux clients. Un client génère 20 € de marge brute à sa première commande et 50 € de plus en moyenne sur les deux années suivantes. Calculez le CAC, le ratio valeur du client sur CAC, et dites si l'acquisition est rentable avec ou sans les commandes suivantes.
+On dépense 4 000 \$ pour acquérir 25 nouveaux clients. Un client génère 20 \$ de marge brute à sa première commande et 50 \$ de plus en moyenne sur les deux années suivantes. Calculez le CAC, le ratio valeur du client sur CAC, et dites si l'acquisition est rentable avec ou sans les commandes suivantes.
 
 ### Exercice 10.8 ⭐⭐⭐ — Attribution à la main (section 10.2.5)
 
@@ -251,11 +251,11 @@ Trois parcours d'achat : (réseaux, organique, direct), (payant, email), (direct
 
 ### Exercice 10.9 ⭐⭐ — La couverture d'un outil (section 10.3.4)
 
-Un outil voit 4 821 commandes quand la base en compte 6 078 pour le site. Calculez la couverture. Si l'outil annonce 90 000 € de chiffre d'affaires, quelle estimation donneriez-vous du chiffre d'affaires réel, et quelle hypothèse faites-vous ?
+Un outil voit 4 821 commandes quand la base en compte 6 078 pour le site. Calculez la couverture. Si l'outil annonce 90 000 \$ de chiffre d'affaires, quelle estimation donneriez-vous du chiffre d'affaires réel, et quelle hypothèse faites-vous ?
 
 ### Exercice 10.10 ⭐⭐⭐ — Des événements en double (section 10.3.5)
 
-Un outil reçoit 6 262 événements « achat » pour 6 078 commandes distinctes, d'un montant moyen de 100 € (non transmis dans l'événement). De combien le chiffre d'affaires de l'outil est-il gonflé ? Comment le corriger, et que se passe-t-il si les doublons ne portent pas sur les mêmes montants que les autres commandes ?
+Un outil reçoit 6 262 événements « achat » pour 6 078 commandes distinctes, d'un montant moyen de 100 \$ (non transmis dans l'événement). De combien le chiffre d'affaires de l'outil est-il gonflé ? Comment le corriger, et que se passe-t-il si les doublons ne portent pas sur les mêmes montants que les autres commandes ?
 
 ## Corrigés
 
@@ -309,7 +309,7 @@ print(round(5200 / 110000 * 100, 2), 10000 * 0.02)
 
 ### Corrigé 10.5
 
-ROAS $=5\,000/2\,000=2{,}5$. Marge $=0{,}38\times5\,000=1\,900$ €. ROI $=(1\,900-2\,000)/2\,000=-5\ \%$ : le canal **perd** 100 €. Un ROAS de 2,5 paraît bon mais ne couvre pas la dépense : le seuil de rentabilité est $1/0{,}38\approx2{,}63$.
+ROAS $=5\,000/2\,000=2{,}5$. Marge $=0{,}38\times5\,000=1\,900$ \$. ROI $=(1\,900-2\,000)/2\,000=-5\ \%$ : le canal **perd** 100 \$. Un ROAS de 2,5 paraît bon mais ne couvre pas la dépense : le seuil de rentabilité est $1/0{,}38\approx2{,}63$.
 
 ### Corrigé 10.6
 
@@ -325,7 +325,7 @@ print([round(1 / x, 2) for x in (0.30, 0.38, 0.45)])
 
 ### Corrigé 10.7
 
-CAC $=4\,000/25=160$ €. Valeur du client : 20 € à la première commande, 70 € au total sur deux ans. Ratio valeur/CAC : $70/160\approx0{,}44$, donc l'acquisition **ne se rentabilise pas**, même avec les commandes suivantes ; sur la seule première commande, le rapport est $20/160=0{,}125$. Il faudrait un client qui rapporte plus de 160 € de marge sur sa vie, ou un coût d'acquisition plus bas.
+CAC $=4\,000/25=160$ \$. Valeur du client : 20 \$ à la première commande, 70 \$ au total sur deux ans. Ratio valeur/CAC : $70/160\approx0{,}44$, donc l'acquisition **ne se rentabilise pas**, même avec les commandes suivantes ; sur la seule première commande, le rapport est $20/160=0{,}125$. Il faudrait un client qui rapporte plus de 160 \$ de marge sur sa vie, ou un coût d'acquisition plus bas.
 
 ### Corrigé 10.8
 
@@ -345,7 +345,7 @@ linéaire {'direct': 1.33, 'organique': 0.33, 'payant': 0.5, 'email': 0.5, 'rese
 
 ### Corrigé 10.9
 
-Couverture $=4\,821/6\,078\approx79{,}3\ \%$. Estimation du chiffre d'affaires réel : $90\,000/0{,}793\approx113\,500$ €, **en supposant** que les commandes non vues ont le même montant moyen que les commandes vues et que la couverture est la même pour toutes les sources (hypothèse fausse dans notre vue fabriquée, où elle varie de 55 % à 95 % selon la source). Le chiffre est donc une **estimation grossière**, pas un redressement exact.
+Couverture $=4\,821/6\,078\approx79{,}3\ \%$. Estimation du chiffre d'affaires réel : $90\,000/0{,}793\approx113\,500$ \$, **en supposant** que les commandes non vues ont le même montant moyen que les commandes vues et que la couverture est la même pour toutes les sources (hypothèse fausse dans notre vue fabriquée, où elle varie de 55 % à 95 % selon la source). Le chiffre est donc une **estimation grossière**, pas un redressement exact.
 
 ```python
 print(round(4821 / 6078 * 100, 1), round(90000 / (4821 / 6078)))
@@ -357,7 +357,7 @@ print(round(4821 / 6078 * 100, 1), round(90000 / (4821 / 6078)))
 
 ### Corrigé 10.10
 
-Le surplus d'événements est $6\,262-6\,078=184$ achats, soit 3,0 %. Si chaque événement vaut 100 €, le chiffre d'affaires de l'outil est gonflé de **18 400 €** (3,0 %). On corrige en **dédoublonnant** sur l'identifiant de commande, présent dans l'événement. Si les doublons portent sur des commandes d'un montant différent de la moyenne (par exemple des commandes plus grosses, parce que les gros paniers rechargent plus souvent la page de confirmation), le gonflement du chiffre d'affaires n'est **pas** de 3 % : il peut être plus ou moins élevé que le surplus en nombre. Raison de plus de dédoublonner par identifiant plutôt que de corriger par un coefficient.
+Le surplus d'événements est $6\,262-6\,078=184$ achats, soit 3,0 %. Si chaque événement vaut 100 \$, le chiffre d'affaires de l'outil est gonflé de **18 400 \$** (3,0 %). On corrige en **dédoublonnant** sur l'identifiant de commande, présent dans l'événement. Si les doublons portent sur des commandes d'un montant différent de la moyenne (par exemple des commandes plus grosses, parce que les gros paniers rechargent plus souvent la page de confirmation), le gonflement du chiffre d'affaires n'est **pas** de 3 % : il peut être plus ou moins élevé que le surplus en nombre. Raison de plus de dédoublonner par identifiant plutôt que de corriger par un coefficient.
 
 ```python
 ev = O.evenements_doublons(s)

@@ -25,7 +25,7 @@ Le tableau suivant résume **ce que nous avons mesuré** sur les données de la 
 | Cohortes mensuelles | 42 à 66 clients ; intervalle de 9 % à 28 % pour un taux de 16 % | regrouper plutôt que lire du bruit |
 | Nouveaux clients qui reviennent en 180 jours | 70 % (2023), 62 % (2024), 56 % (2025) | la comparaison à durée égale révèle une baisse |
 | RFM | champions : 25 % des clients, 55 % du chiffre d'affaires, 90 % recommandent | le score est ordonné comme annoncé |
-| Valeur vie client | 578 € (sans actualisation) ou 437 € (8 %) par client actif ; environ 69 € de marge la première année par client inscrit | le dénominateur change tout |
+| Valeur vie client | 578 \$ (sans actualisation) ou 437 \$ (8 %) par client actif ; environ 69 \$ de marge la première année par client inscrit | le dénominateur change tout |
 | Churn | 18,7 % de silence en un an ; 36 % de retour en six mois après plus d'un an de silence | un silence n'est pas un départ |
 | Entonnoir du site | conversion 4,8 % ; e-mail 8,7 %, réseaux 2,2 % ; aucun écart selon l'appareil | la source compte, l'appareil non |
 

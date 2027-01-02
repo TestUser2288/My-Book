@@ -8,11 +8,11 @@ Les méthodes de 5.2 prolongent le passé sans comprendre **pourquoi** les vente
 
 L'idée est celle du chapitre 3 (régression linéaire), appliquée au temps : on explique le niveau de ventes de chaque jour par un **calendrier** (le mois, le jour de la semaine), des **décisions** (promotion, dépense publicitaire) et une **tendance**. Les variables qualitatives (le mois, le jour de semaine) deviennent des **indicatrices** : pour chaque modalité, une colonne qui vaut 1 si le jour est de cette modalité, 0 sinon. On prend le **logarithme** de la variable expliquée, pour que les coefficients se lisent comme des **pourcentages** d'effet (un coefficient de 0,17 correspond à une hausse d'environ 19 % : $e^{0{,}17}-1$).
 
-On explique le **nombre de commandes** plutôt que le chiffre d'affaires : le nombre de commandes ne subit pas les remises et les hausses de prix, qui brouilleraient les effets que l'on veut isoler. Pour la publicité, on retient la dépense des **sept derniers jours** (en milliers d'euros), car l'effet d'un jour de publicité s'étale sur les jours suivants.
+On explique le **nombre de commandes** plutôt que le chiffre d'affaires : le nombre de commandes ne subit pas les remises et les hausses de prix, qui brouilleraient les effets que l'on veut isoler. Pour la publicité, on retient la dépense des **sept derniers jours** (en milliers de dollars), car l'effet d'un jour de publicité s'étale sur les jours suivants.
 
 ```python
 dj = j.reset_index().assign(mois=lambda x: x["date"].dt.month, jds=lambda x: x["date"].dt.dayofweek, t=lambda x: (x["date"] - x["date"].min()).dt.days / 365.25)
-dj["pub7"] = dj["depense_pub"].rolling(7, min_periods=1).sum() / 1000        # dépense des 7 derniers jours, en k€
+dj["pub7"] = dj["depense_pub"].rolling(7, min_periods=1).sum() / 1000        # dépense des 7 derniers jours, en k$
 tr5, te5 = dj[dj["date"] < "2025-01-01"], dj[dj["date"] >= "2025-01-01"]
 mod = smf.ols("np.log(nb_commandes) ~ C(mois) + C(jds) + promo_active + pub7 + t", tr5).fit(cov_type="HAC", cov_kwds={"maxlags": 7})
 pct = lambda c: (np.exp(mod.params[c]) - 1) * 100
@@ -26,7 +26,7 @@ print({c: round(float(pct(c)), 1) for c in ("promo_active", "pub7", "t")})
 ```python hide
 ic = (np.exp(mod.conf_int()) - 1) * 100
 eff = pd.DataFrame({"estimation": [pct("promo_active"), pct("pub7"), pct("t")], "bas": [ic.loc[c, 0] for c in ("promo_active", "pub7", "t")], "haut": [ic.loc[c, 1] for c in ("promo_active", "pub7", "t")], "vérité": [18.0, 1.5, 6.0]},
-                   index=["Jour de promotion", "+ 1 000 € de publicité sur 7 jours", "Tendance (par an)"])
+                   index=["Jour de promotion", "+ 1 000 $ de publicité sur 7 jours", "Tendance (par an)"])
 for c, k in (("promo_active", "promo"), ("pub7", "pub"), ("t", "tend")):
     NUM(f"eff_{k}", fr(pct(c))); NUM(f"eff_{k}_lo", fr(ic.loc[c, 0])); NUM(f"eff_{k}_hi", fr(ic.loc[c, 1]))
 NUM("n_train_j", len(tr5)); NUM("r2_ols", fr(mod.rsquared, 2))
@@ -50,7 +50,7 @@ figure : ch05-effets-regression.png
 
 ![Effets estimés par la régression (points bleus, avec leur intervalle à 95 %) et valeurs programmées (losanges rouges).](figures/ch05-effets-regression.png)
 
-Un **jour de promotion** augmente les commandes de **21,7 %** (intervalle de 14,8 % à 29,0 %). La **vérité programmée** est de +18 % : elle tombe dans l'intervalle, et l'analyse a retrouvé l'ordre de grandeur. La **tendance** est estimée à 4,7 % par an (intervalle de 2,2 % à 7,3 %) pour 6 % programmés : même constat. Pour la **publicité**, l'estimation est de -0,8 % par millier d'euros dépensé sur sept jours, avec un intervalle de -6,4 % à 5,2 % : **le zéro est au milieu de l'intervalle**. La vérité programmée est un effet de +1,5 %, qui existe bel et bien ; l'analyse ne peut pas le distinguer du hasard avec trois ans de données quotidiennes, parce qu'un effet de 1,5 % est noyé dans les variations de ±24 % d'un jour. Ce n'est pas une preuve d'inefficacité : c'est un défaut de **puissance** (section 2.5), et seule une expérience délibérée (tester la publicité sur certaines semaines seulement) permettrait de trancher.
+Un **jour de promotion** augmente les commandes de **21,7 %** (intervalle de 14,8 % à 29,0 %). La **vérité programmée** est de +18 % : elle tombe dans l'intervalle, et l'analyse a retrouvé l'ordre de grandeur. La **tendance** est estimée à 4,7 % par an (intervalle de 2,2 % à 7,3 %) pour 6 % programmés : même constat. Pour la **publicité**, l'estimation est de -0,8 % par millier de dollars dépensé sur sept jours, avec un intervalle de -6,4 % à 5,2 % : **le zéro est au milieu de l'intervalle**. La vérité programmée est un effet de +1,5 %, qui existe bel et bien ; l'analyse ne peut pas le distinguer du hasard avec trois ans de données quotidiennes, parce qu'un effet de 1,5 % est noyé dans les variations de ±24 % d'un jour. Ce n'est pas une preuve d'inefficacité : c'est un défaut de **puissance** (section 2.5), et seule une expérience délibérée (tester la publicité sur certaines semaines seulement) permettrait de trancher.
 
 La régression sert aussi à **prévoir**, à condition de connaître à l'avance les variables : le calendrier est connu, le programme de promotion se décide, la publicité se planifie. Prévoyons les commandes de 2025 avec le modèle ajusté sur 2023-2024, puis convertissons en chiffre d'affaires avec le **panier moyen** de la période d'entraînement.
 
@@ -84,7 +84,7 @@ NUM mae_cmd_j 4,3
 NUM moy_cmd_j 35,5
 ```
 
-Sur les **commandes**, l'erreur mensuelle est de 4,4 % (biais de -2,9 %), meilleure que celle de toutes les méthodes simples de 5.2 sur le chiffre d'affaires. Ce n'est pas tout à fait comparable : la régression bénéficie ici de la **connaissance du calendrier de promotion de 2025** et ne subit pas l'effet prix. Si l'on convertit en euros avec le panier moyen de 2023-2024 (99,3 €, alors qu'il vaut 102,3 € en 2025), l'erreur sur le chiffre d'affaires est de 6,6 % (biais de -5,8 %) : la hausse de prix de 2025, que le modèle n'a pas vue, ramène l'erreur au niveau des méthodes simples de 5.2 (7,0 % pour la meilleure).
+Sur les **commandes**, l'erreur mensuelle est de 4,4 % (biais de -2,9 %), meilleure que celle de toutes les méthodes simples de 5.2 sur le chiffre d'affaires. Ce n'est pas tout à fait comparable : la régression bénéficie ici de la **connaissance du calendrier de promotion de 2025** et ne subit pas l'effet prix. Si l'on convertit en dollars avec le panier moyen de 2023-2024 (99,3 \$, alors qu'il vaut 102,3 \$ en 2025), l'erreur sur le chiffre d'affaires est de 6,6 % (biais de -5,8 %) : la hausse de prix de 2025, que le modèle n'a pas vue, ramène l'erreur au niveau des méthodes simples de 5.2 (7,0 % pour la meilleure).
 
 > 💡 **Intuition.** La régression ne prédit pas mieux **parce qu'elle est plus savante**, mais parce qu'elle sait quelque chose de plus : le calendrier. Son avantage disparaît quand ce que l'on connaît à l'avance est faux ou incomplet, comme ici pour les prix.
 
@@ -98,11 +98,11 @@ En pratique, `statsmodels` s'en occupe : on donne la série (en logarithme, pour
 import statsmodels.api as sm
 ajust = sm.tsa.SARIMAX(np.log(y[:"2025-09-30"].iloc[-180:]), order=(1, 1, 1), seasonal_order=(0, 1, 1, 7)).fit(disp=False, maxiter=50)
 prevu = np.exp(ajust.forecast(28))                                       # 28 jours après le 30 septembre 2025
-print("octobre 2025 : prévu", round(prevu[:28].sum()), "€ pour 28 jours ; réalisé", round(y["2025-10-01":"2025-10-28"].sum()), "€")
+print("octobre 2025 : prévu", round(prevu[:28].sum()), "$ pour 28 jours ; réalisé", round(y["2025-10-01":"2025-10-28"].sum()), "$")
 ```
 <!--sortie-->
 ```text
-octobre 2025 : prévu 107991 € pour 28 jours ; réalisé 108802 €
+octobre 2025 : prévu 107991 $ pour 28 jours ; réalisé 108802 $
 ```
 
 ```python hide
@@ -122,7 +122,7 @@ NUM sar_tot 12,4
 NUM hw_tot 10,0
 ```
 
-Pour octobre 2025 (28 jours), ce modèle prévoit 107 991 € pour 108 802 € réalisés. Un ajustement isolé ne prouve rien. Comparons donc, comme en 5.2.4, ce modèle à Holt-Winters sur 24 origines (une toutes les deux semaines en 2025), avec un horizon de 28 jours : la MAE quotidienne est de 718 € pour le modèle ARIMA saisonnier et de 690 € pour Holt-Winters ; l'erreur sur le total des 28 jours est de 12,4 % contre 10,0 %. **Le modèle plus savant ne fait pas mieux** : à ce pas et sur cette série, il retrouve la structure hebdomadaire que Holt-Winters capte déjà.
+Pour octobre 2025 (28 jours), ce modèle prévoit 107 991 \$ pour 108 802 \$ réalisés. Un ajustement isolé ne prouve rien. Comparons donc, comme en 5.2.4, ce modèle à Holt-Winters sur 24 origines (une toutes les deux semaines en 2025), avec un horizon de 28 jours : la MAE quotidienne est de 718 \$ pour le modèle ARIMA saisonnier et de 690 \$ pour Holt-Winters ; l'erreur sur le total des 28 jours est de 12,4 % contre 10,0 %. **Le modèle plus savant ne fait pas mieux** : à ce pas et sur cette série, il retrouve la structure hebdomadaire que Holt-Winters capte déjà.
 
 > ⚠️ **Prudence avec ARIMA.** Ces modèles demandent de **choisir des ordres**, de vérifier que la série est stationnaire après différenciation, et leurs paramètres peuvent devenir instables sur peu de données : en leur ajoutant des variables explicatives sur une série de 24 mois, nous avons obtenu des coefficients autorégressifs collés à 1 et des prévisions très biaisées. ARIMA vaut son prix quand on a **beaucoup de séries à prévoir** et le temps de les surveiller. Pour une boutique, le lissage exponentiel et la régression avec calendrier suffisent presque toujours.
 
@@ -214,7 +214,7 @@ La méthode **saisonnière** s'améliore avec l'horizon : l'erreur passe de 12,5
 
 ### 5.3.5 Des scénarios plutôt qu'un chiffre
 
-La gérante demande « combien en décembre prochain ? ». Une réponse honnête est un **chiffre central** accompagné de **scénarios** qui disent ce qui le ferait varier. Décembre 2025 a rapporté 183 845 €. Pour décembre 2026, la question est la **croissance**, et nous savons depuis 5.2 qu'elle est l'inconnue principale. Trois scénarios :
+La gérante demande « combien en décembre prochain ? ». Une réponse honnête est un **chiffre central** accompagné de **scénarios** qui disent ce qui le ferait varier. Décembre 2025 a rapporté 183 845 \$. Pour décembre 2026, la question est la **croissance**, et nous savons depuis 5.2 qu'elle est l'inconnue principale. Trois scénarios :
 
 - **prudent** : la croissance de 2024 (+4,4 %), c'est-à-dire sans effet de prix ;
 - **central** : la **tendance de fond** estimée en 5.1.6 (+6,5 % par an), sans nouvelle hausse de prix ;
@@ -251,7 +251,7 @@ figure : ch05-scenarios.png
 
 ![Chiffre d'affaires mensuel des trois dernières années et trois scénarios pour décembre 2026.](figures/ch05-scenarios.png)
 
-Les trois scénarios donnent 191 934 €, 195 795 € et 201 669 € pour décembre 2026. En comparaison, la méthode « tendance × indices » ajustée sur les 36 mois prévoit 190 904 €, **juste sous le scénario prudent** : la droite ajustée sur trois ans est un peu plus prudente que le scénario central, mais elle raconte la même histoire. L'écart entre le scénario prudent et le scénario avec hausse de prix est d'environ **5 %** : voilà l'ordre de grandeur de l'incertitude à déclarer, et il vient d'**une hypothèse** (le prix), pas du modèle.
+Les trois scénarios donnent 191 934 \$, 195 795 \$ et 201 669 \$ pour décembre 2026. En comparaison, la méthode « tendance × indices » ajustée sur les 36 mois prévoit 190 904 \$, **juste sous le scénario prudent** : la droite ajustée sur trois ans est un peu plus prudente que le scénario central, mais elle raconte la même histoire. L'écart entre le scénario prudent et le scénario avec hausse de prix est d'environ **5 %** : voilà l'ordre de grandeur de l'incertitude à déclarer, et il vient d'**une hypothèse** (le prix), pas du modèle.
 
 Les scénarios servent aussi à **peser une décision**. Sur novembre, la régression de 5.3.1 donne l'effet d'une promotion : +21,7 % de commandes les jours de promotion. Le « Vendredi noir » couvre neuf jours de novembre ; sans lui, les commandes du mois baisseraient d'environ **6,1 %**, une fois l'effet des neuf jours retiré.
 
@@ -272,7 +272,7 @@ NUM sans_vn 6,1
 
 Une prévision ne vaut que par les décisions qu'elle éclaire. Deux exemples chiffrés pour décembre 2026.
 
-**Le personnel.** Le scénario central prévoit 195 795 € de chiffre d'affaires en décembre. Avec un panier moyen d'environ 100 €, cela fait environ 1 958 commandes, soit 63 par jour en moyenne. Les jours ne se valent pas : le samedi pèse 1,390 fois un jour moyen (5.1.7), soit environ 88 commandes un samedi de décembre. Si un collaborateur prépare environ **20 commandes par jour** (hypothèse illustrative : contrôle, emballage, expédition), il faut 5 personnes les samedis de pointe, contre 4 un jour moyen : dimensionner sur la moyenne laisserait chaque samedi en dessous de la charge. Pour couvrir l'incertitude, on vérifie le résultat sur le scénario **haut** (environ 3 % de commandes de plus), qui ne change pas ici le nombre de personnes.
+**Le personnel.** Le scénario central prévoit 195 795 \$ de chiffre d'affaires en décembre. Avec un panier moyen d'environ 100 \$, cela fait environ 1 958 commandes, soit 63 par jour en moyenne. Les jours ne se valent pas : le samedi pèse 1,390 fois un jour moyen (5.1.7), soit environ 88 commandes un samedi de décembre. Si un collaborateur prépare environ **20 commandes par jour** (hypothèse illustrative : contrôle, emballage, expédition), il faut 5 personnes les samedis de pointe, contre 4 un jour moyen : dimensionner sur la moyenne laisserait chaque samedi en dessous de la charge. Pour couvrir l'incertitude, on vérifie le résultat sur le scénario **haut** (environ 3 % de commandes de plus), qui ne change pas ici le nombre de personnes.
 
 **Le stock.** Pour un produit populaire, le stock de sécurité protège contre l'écart entre la demande prévue et la demande réelle pendant le délai de réapprovisionnement. Une formule classique : $\text{stock de sécurité}=z\times\sigma_j\times\sqrt{L}$, où $\sigma_j$ est l'écart-type de la demande **quotidienne**, $L$ le délai en jours et $z$ un coefficient lié au niveau de service visé ($z=1{,}65$ pour 95 %).
 

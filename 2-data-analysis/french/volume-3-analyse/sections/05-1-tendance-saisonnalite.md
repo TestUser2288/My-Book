@@ -10,7 +10,7 @@ Une série temporelle $y_t$ (le chiffre d'affaires du mois $t$) se lit comme la 
 - La **saison** $S_t$ : un motif qui **se répète à intervalle fixe**, ici chaque année (décembre fort, février faible) et chaque semaine (samedi fort, dimanche faible).
 - Le **résidu** $R_t$ : tout le reste, c'est-à-dire le hasard (le nombre de clients qui poussent la porte un mardi donné) et les événements ponctuels.
 
-Deux manières de les assembler. Dans le **modèle additif**, $y_t=T_t+S_t+R_t$ : la saison ajoute ou retire un nombre **d'euros** constant (« décembre ajoute 60 000 € »). Dans le **modèle multiplicatif**, $y_t=T_t\times S_t\times R_t$ : la saison multiplie le niveau par un **coefficient** (« décembre vaut 1,58 fois un mois moyen »). Le choix dépend de la forme de la série : si l'amplitude des oscillations **grandit avec le niveau**, le multiplicatif est le bon modèle (nous le vérifierons en 5.1.5).
+Deux manières de les assembler. Dans le **modèle additif**, $y_t=T_t+S_t+R_t$ : la saison ajoute ou retire un nombre **de dollars** constant (« décembre ajoute 60 000 \$ »). Dans le **modèle multiplicatif**, $y_t=T_t\times S_t\times R_t$ : la saison multiplie le niveau par un **coefficient** (« décembre vaut 1,58 fois un mois moyen »). Le choix dépend de la forme de la série : si l'amplitude des oscillations **grandit avec le niveau**, le multiplicatif est le bon modèle (nous le vérifierons en 5.1.5).
 
 > 💡 **Intuition.** Pensez à un thermomètre de cuisine placé dans un four dont on monte la température : la tendance est la température de consigne, la saison est la montée et la descente de chaque cycle de chauffe, le résidu est le tremblement de l'aiguille. On ne juge pas la consigne en regardant l'aiguille à un instant.
 
@@ -26,7 +26,7 @@ FG.composantes(m)
 figure : ch05-composantes.png
 ```
 
-La tendance est lisse et monte : de juillet 2023 à juin 2025, elle passe de 95 281 € à 109 291 € par mois. La moyenne mobile centrée ne peut pas être calculée aux deux extrémités (il faut six mois avant et après), ce qui est un premier piège que nous retrouverons (5.1.9).
+La tendance est lisse et monte : de juillet 2023 à juin 2025, elle passe de 95 281 \$ à 109 291 \$ par mois. La moyenne mobile centrée ne peut pas être calculée aux deux extrémités (il faut six mois avant et après), ce qui est un premier piège que nous retrouverons (5.1.9).
 
 ### 5.1.2 Choisir le pas : jour, semaine ou mois
 
@@ -57,7 +57,7 @@ NUM ecart_jour -9,8
 
 ![Le même chiffre d'affaires de septembre à décembre 2025 au jour, à la semaine et au mois.](figures/ch05-pas.png)
 
-Un exemple suffit pour se méfier des mois bruts. Février 2025 a vendu 72 642 € et janvier 89 179 € : février est **-18,5 %** plus bas. Mais janvier a 31 jours et février 28 : ramené **au jour**, février vend 2 594 € par jour contre 2 877 € en janvier, soit seulement **-9,8 %**. Plus de la moitié de l'écart apparent vient simplement de la longueur du mois.
+Un exemple suffit pour se méfier des mois bruts. Février 2025 a vendu 72 642 \$ et janvier 89 179 \$ : février est **-18,5 %** plus bas. Mais janvier a 31 jours et février 28 : ramené **au jour**, février vend 2 594 \$ par jour contre 2 877 \$ en janvier, soit seulement **-9,8 %**. Plus de la moitié de l'écart apparent vient simplement de la longueur du mois.
 
 > 🧭 **En pratique.** Choisissez le pas selon **la décision**. Un réapprovisionnement hebdomadaire se pilote à la semaine ; un budget annuel au mois. Gardez toujours la série au pas le plus fin : on peut toujours agréger, on ne peut jamais désagréger. Et n'agrégez pas des pourcentages (5.1.9) : on **somme** les montants, puis on calcule le pourcentage.
 
@@ -105,14 +105,14 @@ Un **indice saisonnier** dit de combien un mois s'écarte d'un mois moyen **à c
 ```python hide
 q = m.resample("QS").sum()
 ma = (0.5 * q.shift(2) + q.shift(1) + q + q.shift(-1) + 0.5 * q.shift(-2)) / 4
-tq = pd.DataFrame({"trimestre": [f"T{d.quarter} {d.year}" for d in q.index], "CA (k€)": (q / 1000).round(1).values, "tendance (k€)": (ma / 1000).round(1).values, "rapport": (q / ma).round(3).values}).dropna()
+tq = pd.DataFrame({"trimestre": [f"T{d.quarter} {d.year}" for d in q.index], "CA (k$)": (q / 1000).round(1).values, "tendance (k$)": (ma / 1000).round(1).values, "rapport": (q / ma).round(3).values}).dropna()
 rap = (q / ma).dropna(); par_t = rap.groupby(rap.index.quarter).mean(); iq = par_t / par_t.mean()
 for i in range(1, 5):
     NUM(f"iq{i}", fr(iq[i], 3)); NUM(f"rq{i}_moy", fr(par_t[i], 3))
 NUM("som_rq", fr(par_t.sum(), 3))
 assert abs(iq.mean() - 1) < 1e-9
 tq_aff = tq.copy()
-tq_aff["tendance (k€)"] = tq_aff["tendance (k€)"].map(lambda v: fr(v)); tq_aff["CA (k€)"] = tq_aff["CA (k€)"].map(lambda v: fr(v)); tq_aff["rapport"] = tq_aff["rapport"].map(lambda v: fr(v, 3))
+tq_aff["tendance (k$)"] = tq_aff["tendance (k$)"].map(lambda v: fr(v)); tq_aff["CA (k$)"] = tq_aff["CA (k$)"].map(lambda v: fr(v)); tq_aff["rapport"] = tq_aff["rapport"].map(lambda v: fr(v, 3))
 ```
 <!--sortie-->
 ```text
@@ -134,7 +134,7 @@ print(tq_aff.to_string(index=False))
 ```
 <!--sortie-->
 ```text
-trimestre CA (k€) tendance (k€) rapport
+trimestre CA (k$) tendance (k$) rapport
   T3 2023   267,0         286,9   0,930
   T4 2023   381,7         290,9   1,312
   T1 2024   226,0         293,9   0,769
@@ -235,7 +235,7 @@ Les deux outils racontent la même saison, avec une nuance instructive. `seasona
 
 ![Décomposition multiplicative du chiffre d'affaires mensuel : observé, tendance, saison et résidu.](figures/ch05-decomposition.png)
 
-**Additif ou multiplicatif ?** Regardons l'écart entre décembre et février, chaque année. Le **rapport** décembre/février est quasi constant : 2,50 en 2023, 2,46 en 2024, 2,53 en 2025. La **différence** en euros, elle, augmente : 94 306 € en 2023, 93 366 € en 2024, 111 202 € en 2025. La saison se comporte comme un **coefficient** qui s'applique à un niveau qui monte : c'est le signe d'un modèle **multiplicatif**. En pratique, si l'on hésite, on prend le logarithme de la série : un modèle multiplicatif devient additif, et tous les outils additifs redeviennent utilisables.
+**Additif ou multiplicatif ?** Regardons l'écart entre décembre et février, chaque année. Le **rapport** décembre/février est quasi constant : 2,50 en 2023, 2,46 en 2024, 2,53 en 2025. La **différence** en dollars, elle, augmente : 94 306 \$ en 2023, 93 366 \$ en 2024, 111 202 \$ en 2025. La saison se comporte comme un **coefficient** qui s'applique à un niveau qui monte : c'est le signe d'un modèle **multiplicatif**. En pratique, si l'on hésite, on prend le logarithme de la série : un modèle multiplicatif devient additif, et tous les outils additifs redeviennent utilisables.
 
 Le **résidu** de la décomposition est un indice autour de 1 : il va de 0,941 à 1,052, avec un écart-type de 3,0 % (la valeur la plus basse est celle de 01/2024, le mois où la série s'écarte le plus de « tendance × saison »). Un résidu qui garderait une structure (une série de mois consécutifs tous du même côté de 1, par exemple) dirait que la décomposition a oublié quelque chose, par exemple une **rupture**.
 
@@ -355,7 +355,7 @@ NUM prix_moy25 37,85
 NUM prix_evo 3,7
 ```
 
-Pour les 120 produits vendus les deux années, le rapport du prix de 2025 à celui de 2024 est de **1,030** pour la médiane (minimum 1,030, maximum 1,031) : une **hausse uniforme de 3 %**. Le prix moyen par ligne montre +3,7 % (de 36,51 € à 37,85 €) parce que le mélange des produits vendus change aussi ; comparer produit à produit isole l'effet prix. Conséquence pour l'analyse : une partie de la progression de 2025 n'est **pas** de la demande. On la sépare en **modélisant la rupture** (comme en 5.1.6) ou en exprimant la série en volumes (quantités) plutôt qu'en euros.
+Pour les 120 produits vendus les deux années, le rapport du prix de 2025 à celui de 2024 est de **1,030** pour la médiane (minimum 1,030, maximum 1,031) : une **hausse uniforme de 3 %**. Le prix moyen par ligne montre +3,7 % (de 36,51 \$ à 37,85 \$) parce que le mélange des produits vendus change aussi ; comparer produit à produit isole l'effet prix. Conséquence pour l'analyse : une partie de la progression de 2025 n'est **pas** de la demande. On la sépare en **modélisant la rupture** (comme en 5.1.6) ou en exprimant la série en volumes (quantités) plutôt qu'en dollars.
 
 #### Des incidents : trouver ce qui sort du bruit
 
@@ -414,14 +414,14 @@ NUM sep_ratio 1,25
 
 ![Score z robuste de chaque jour. Les points orange sont signalés au seuil de 3,5 ; les cercles rouges sont les incidents réellement injectés.](figures/ch05-incidents.png)
 
-Au seuil 3,5, 8 jours sont signalés, dont 4 sont de vrais incidents statistiques et 4 de fausses alertes ; en abaissant le seuil à 3, 18 jours sont signalés, dont 7 vrais incidents et 11 fausses alertes. **Ouvrons la vérité programmée** : elle contient 8 incidents (une panne du site de trois jours, une grosse commande professionnelle de 4 200 €, une erreur de saisie qui multiplie par dix le chiffre d'affaires d'un jour, deux jours de fermeture exceptionnelle de la boutique, et la journée en double). Le doublon est trouvé par le contrôle exact ; parmi les 7 incidents statistiques, la règle en retrouve **4** au seuil 3,5 et **7** au seuil 3, au prix de fausses alertes.
+Au seuil 3,5, 8 jours sont signalés, dont 4 sont de vrais incidents statistiques et 4 de fausses alertes ; en abaissant le seuil à 3, 18 jours sont signalés, dont 7 vrais incidents et 11 fausses alertes. **Ouvrons la vérité programmée** : elle contient 8 incidents (une panne du site de trois jours, une grosse commande professionnelle de 4 200 \$, une erreur de saisie qui multiplie par dix le chiffre d'affaires d'un jour, deux jours de fermeture exceptionnelle de la boutique, et la journée en double). Le doublon est trouvé par le contrôle exact ; parmi les 7 incidents statistiques, la règle en retrouve **4** au seuil 3,5 et **7** au seuil 3, au prix de fausses alertes.
 
 La leçon est celle de tout détecteur : **on ne peut détecter que ce qui sort du bruit**. Le chiffre d'affaires d'un jour fluctue d'environ ±24 % sans incident (c'est la dispersion de référence du modèle, la MAD) ; une panne qui retire 55 % des ventes d'un jour ne dépasse pas toujours ce niveau. Les incidents très marqués (l'erreur ×10) sont trouvés par tous les seuils ; les incidents modestes ne se distinguent du hasard qu'au prix de fausses alertes. Le seuil se choisit selon le **coût** d'une erreur : laisser passer un incident, ou vérifier à tort une journée normale.
 
 Que faire d'un incident, une fois trouvé ? Trois traitements, du plus au moins prudent.
 
 - **Le signaler** et garder la valeur (un incident réel fait partie de l'histoire : une vraie panne a bien coûté des ventes).
-- **La corriger** quand c'est une **erreur de saisie** : remplacer la valeur par sa valeur attendue ou par la bonne valeur retrouvée à la source. L'erreur de septembre fait passer le mois de 113 453 € à 141 337 €, soit **1,25 fois** la bonne valeur : laissée telle quelle, elle fausserait la tendance et la prévision de la fin d'année.
+- **La corriger** quand c'est une **erreur de saisie** : remplacer la valeur par sa valeur attendue ou par la bonne valeur retrouvée à la source. L'erreur de septembre fait passer le mois de 113 453 \$ à 141 337 \$, soit **1,25 fois** la bonne valeur : laissée telle quelle, elle fausserait la tendance et la prévision de la fin d'année.
 - **L'exclure** de l'ajustement d'un modèle tout en la gardant dans les données, quand elle n'est pas représentative de l'avenir (une commande exceptionnelle).
 
 > ⚠️ **Piège.** Supprimer silencieusement les jours qui « dérangent » est le meilleur moyen d'obtenir des prévisions trop belles. Chaque traitement se **documente** (chapitre 4 du volume II) : quelle date, quelle règle, quel effet sur le total.

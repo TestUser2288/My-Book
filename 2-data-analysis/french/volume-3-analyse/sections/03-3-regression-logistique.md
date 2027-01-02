@@ -234,7 +234,7 @@ La calibration est excellente, ce qui est normal : un modèle logistique avec le
 
 ### 3.3.5 Choisir un seuil selon les coûts
 
-Quel seuil retenir ? Il n'y a **pas** de bon seuil universel : le bon seuil est celui qui rend **rentable** l'action que l'on déclenche. Supposons (hypothèses d'illustration) qu'une ligne retournée coûte 18 € à la boutique (transport aller-retour, manutention, perte de revente), qu'une vérification avant expédition (contrôle du colis, message au client) coûte 0,50 € par ligne et qu'elle évite le retour dans 40% des cas où il aurait eu lieu.
+Quel seuil retenir ? Il n'y a **pas** de bon seuil universel : le bon seuil est celui qui rend **rentable** l'action que l'on déclenche. Supposons (hypothèses d'illustration) qu'une ligne retournée coûte 18 \$ à la boutique (transport aller-retour, manutention, perte de revente), qu'une vérification avant expédition (contrôle du colis, message au client) coûte 0,50 \$ par ligne et qu'elle évite le retour dans 40% des cas où il aurait eu lieu.
 
 ```python hide
 COUT_RETOUR, COUT_ACTION, SUCCES = 18.0, 0.50, 0.40
@@ -253,7 +253,7 @@ NUM succes_bas 0.25
 NUM seuil_bas_pct 11.1
 ```
 
-Signaler une ligne de probabilité $p$ coûte 0,50 € et rapporte en espérance $p\times q\times s$ avec $q$ le taux de succès et $s$ le coût d'un retour. L'action est rentable si $p\,q\,s\ge c$, c'est-à-dire pour un seuil
+Signaler une ligne de probabilité $p$ coûte 0,50 \$ et rapporte en espérance $p\times q\times s$ avec $q$ le taux de succès et $s$ le coût d'un retour. L'action est rentable si $p\,q\,s\ge c$, c'est-à-dire pour un seuil
 
 $$p^{*}=\frac{c}{q\,s}=\frac{0,50}{0,4\times18}\approx 0,069 .$$
 
@@ -261,15 +261,15 @@ Avec ces hypothèses, le seuil est d'environ 6,9 % : il faut signaler les lignes
 
 ```python hide-code
 bilan = lg.groupby("canal").agg(lignes=("retour", "size"), retours=("retour", "sum"), p=("p_prevu", "mean"))
-bilan["coût de l'action (€)"] = (bilan["lignes"] * COUT_ACTION).round(0)
-bilan["retours évités (€)"] = (bilan["retours"] * SUCCES * COUT_RETOUR).round(0)
-bilan["gain net (€)"] = bilan["retours évités (€)"] - bilan["coût de l'action (€)"]
+bilan["coût de l'action ($)"] = (bilan["lignes"] * COUT_ACTION).round(0)
+bilan["retours évités ($)"] = (bilan["retours"] * SUCCES * COUT_RETOUR).round(0)
+bilan["gain net ($)"] = bilan["retours évités ($)"] - bilan["coût de l'action ($)"]
 bilan["signalé"] = np.where(bilan["p"] >= COUT_ACTION / (SUCCES * COUT_RETOUR), "oui", "non")
-print(bilan[["lignes", "retours", "coût de l'action (€)", "retours évités (€)", "gain net (€)", "signalé"]].to_string())
+print(bilan[["lignes", "retours", "coût de l'action ($)", "retours évités ($)", "gain net ($)", "signalé"]].to_string())
 ```
 <!--sortie-->
 ```text
-          lignes  retours  coût de l'action (€)  retours évités (€)  gain net (€) signalé
+          lignes  retours  coût de l'action ($)  retours évités ($)  gain net ($) signalé
 canal                                                                                    
 Boutique   39362     1211               19681.0              8719.0      -10962.0     non
 Réseaux     9071      605                4536.0              4356.0        -180.0     non

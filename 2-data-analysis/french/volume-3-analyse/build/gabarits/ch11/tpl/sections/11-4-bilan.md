@@ -21,7 +21,7 @@ NUM("b_tot_med", liv["total"].median(), 0)
 | Effet de décembre | {{ret_dec}} % de retards contre {{ret_hors_dec}} % le reste de l'année, pour tous les transporteurs |
 | Colis abîmés (A, B, C) | {{ab_a}} %, {{ab_b}} %, {{ab_c}} % |
 | Le retard fait-il renvoyer ? | non : {{tx_ret_retard}} % de retours après une livraison tardive, {{tx_ret_ok}} % sinon |
-| Jours en rupture | {{taux_rupt}} % des jours produit ; perte de marge de {{perte_basse}} à {{perte_haute}} € |
+| Jours en rupture | {{taux_rupt}} % des jours produit ; perte de marge de {{perte_basse}} à {{perte_haute}} \$ |
 | Point de commande | actuel : {{rop_actuel}} unités ; recommandé : {{rop_formule}} unités |
 | Compromis rejoué | ruptures de {{rej_rupt_actuel}} % à {{rej_rupt_propose}} % pour {{hausse_stock}} % de stock en plus |
 | Fournisseur E | retards de 3 jours ou plus : {{fe_r3}} % ; taux de service : {{fe_svc}} % ; stock supplémentaire pour un service comparable : {{surcout_stock_e}} % |
@@ -33,7 +33,7 @@ Le fil conducteur du chapitre tient en une phrase : **en opérations, la plainte
 > 2. Les comparaisons ont-elles des **intervalles** ? Les écarts les dépassent-ils ?
 > 3. A-t-on **stratifié** (mois, mode, produit) avant d'accuser un acteur ?
 > 4. Les **définitions** (retard, rupture, complet) sont-elles écrites ?
-> 5. Le chiffre en euros vient-il d'une **mesure**, d'une **fourchette** ou d'une **hypothèse** ?
+> 5. Le chiffre en dollars vient-il d'une **mesure**, d'une **fourchette** ou d'une **hypothèse** ?
 
 Le chapitre 12 quitte les marchandises pour les **personnes** : effectifs, rémunération et départs, avec une question que les opérations ne posent pas, celle de ce que l'on a le **droit** de calculer.
 

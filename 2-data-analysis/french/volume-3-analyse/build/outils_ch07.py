@@ -34,7 +34,7 @@ def pvm_marge(df, cle, qb="quantite_budget", qr="quantite_reel", mb="marge_budge
 
 
 # ----------------------------------------------------------------------------------------------- figures
-def cascade(nom, etapes, titre, unite="€", ylabel=None):
+def cascade(nom, etapes, titre, unite="$", ylabel=None):
     """Cascade (waterfall) : `etapes` = liste (libellé, valeur) ; la première et la dernière sont des totaux, les autres des effets."""
     import matplotlib.pyplot as plt
     from style import setup, save, BLEU, ORANGE, AQUA, ROUGE, MUET

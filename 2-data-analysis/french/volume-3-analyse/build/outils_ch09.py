@@ -112,7 +112,7 @@ def _plt():
 
 
 def fig_cascade(x, chemin):
-    """cascade du compte de résultat d'une année : du chiffre d'affaires au résultat d'exploitation (k€)"""
+    """cascade du compte de résultat d'une année : du chiffre d'affaires au résultat d'exploitation (k$)"""
     plt, C = _plt()
     etapes = [("Chiffre\nd'affaires", x["ca_ht"], "total"), ("Achats", -(x["achats"] - x["variation_stock"]), "cout"), ("Marge\nbrute", x["marge_brute"], "total"),
               ("Personnel", -x["frais_personnel"], "cout"), ("Loyers", -x["loyers_charges"], "cout"), ("Marketing", -x["marketing"], "cout"), ("Livraison", -x["livraison"], "cout"),
@@ -131,30 +131,30 @@ def fig_cascade(x, chemin):
         ax.bar(i, h, bottom=bas, color=col, width=0.7)
         ax.text(i, bas + h + 12, f"{v:,.0f}".replace(",", " ").replace("-", "−"), ha="center", fontsize=8, color=C["ENCRE2"])
     ax.set_xticks(range(len(etapes))); ax.set_xticklabels([e[0] for e in etapes], fontsize=8)
-    ax.set_ylabel("k€"); ax.set_ylim(0, 1240)
-    ax.set_title("Du chiffre d'affaires au résultat, 2025 (k€ hors taxes)", loc="left")
+    ax.set_ylabel("k$"); ax.set_ylim(0, 1240)
+    ax.set_title("Du chiffre d'affaires au résultat, 2025 (k$ hors taxes)", loc="left")
     fig.savefig(chemin, dpi=200, bbox_inches="tight"); plt.close(fig)
 
 
 def fig_point_mort(ca, cv, cf, pm, chemin):
-    """droites de produits et de coûts totaux selon le chiffre d'affaires ; point mort et situation actuelle (k€)"""
+    """droites de produits et de coûts totaux selon le chiffre d'affaires ; point mort et situation actuelle (k$)"""
     plt, C = _plt()
     xs = np.linspace(0, ca * 1.15, 50) / 1000
     v = cv / ca
     fig, ax = plt.subplots(figsize=(7.0, 3.9))
     ax.plot(xs, xs, color=C["BLEU"], lw=2); ax.plot(xs, cf / 1000 + v * xs, color=C["ROUGE"], lw=2); ax.axhline(cf / 1000, color=C["MUET"], lw=1, ls="--")
     s = pm["seuil"] / 1000
-    ax.plot([s], [s], "o", color=C["VIOLET"], ms=7); ax.annotate(f"point mort\n{s:,.0f} k€".replace(",", " "), (s, s), xytext=(s - 330, s + 160), fontsize=8, arrowprops=dict(arrowstyle="-", color=C["MUET"]))
+    ax.plot([s], [s], "o", color=C["VIOLET"], ms=7); ax.annotate(f"point mort\n{s:,.0f} k$".replace(",", " "), (s, s), xytext=(s - 330, s + 160), fontsize=8, arrowprops=dict(arrowstyle="-", color=C["MUET"]))
     ax.plot([ca / 1000], [ca / 1000], "o", color=C["AQUA"], ms=7); ax.annotate("2025", (ca / 1000, ca / 1000), xytext=(ca / 1000 + 25, ca / 1000 - 150), fontsize=8)
     ax.text(660, 660 - 150, "produits", color=C["BLEU"], ha="center", fontsize=8, rotation=33)
     ax.text(420, cf / 1000 + v * 420 + 55, "coûts totaux", color=C["ROUGE"], ha="center", fontsize=8, rotation=24)
     ax.text(10, cf / 1000 + 20, "coûts fixes", color=C["MUET"], fontsize=8)
-    ax.set_xlabel("Chiffre d'affaires annuel (k€)"); ax.set_ylabel("k€"); ax.set_title("Seuil de rentabilité : où les produits rattrapent les coûts", loc="left")
+    ax.set_xlabel("Chiffre d'affaires annuel (k$)"); ax.set_ylabel("k$"); ax.set_title("Seuil de rentabilité : où les produits rattrapent les coûts", loc="left")
     fig.savefig(chemin, dpi=200, bbox_inches="tight"); plt.close(fig)
 
 
 def fig_canaux(g, chemin):
-    """contribution et résultat par canal selon la clé de répartition des charges communes (k€)"""
+    """contribution et résultat par canal selon la clé de répartition des charges communes (k$)"""
     plt, C = _plt()
     canaux = list(g.index)
     x = np.arange(len(canaux)); w = 0.27
@@ -167,7 +167,7 @@ def fig_canaux(g, chemin):
         for dx, col in ((-w, "contribution"), (0, "resultat_cle_ca"), (w, "resultat_cle_commandes")):
             v = g[col].iloc[i] / 1000
             ax.text(i + dx, v + (4 if v >= 0 else -14), f"{v:,.0f}".replace("-", "−"), ha="center", fontsize=8)
-    ax.set_xticks(x); ax.set_xticklabels(canaux); ax.set_ylabel("k€"); ax.set_ylim(-45, 205)
+    ax.set_xticks(x); ax.set_xticklabels(canaux); ax.set_ylabel("k$"); ax.set_ylim(-45, 205)
     ax.legend(frameon=False, fontsize=7.5, loc="upper right")
     ax.set_title("Quel canal gagne de l'argent ? Cela dépend de la clé de répartition", loc="left")
     fig.savefig(chemin, dpi=200, bbox_inches="tight"); plt.close(fig)

@@ -39,7 +39,7 @@ NUM n_postes 5
 NUM n_resp_25 3
 ```
 
-En 2025, 48 collaborateurs sont présents. Le salaire médian d'un vendeur est de 2 256 € brut par mois. Parmi les 5 postes présents, **1 compte moins de cinq personnes** (« Responsable » : 3 personnes) : ses salaires sont masqués (`NaN`). Ce n'est pas de la pudeur, c'est la protection des personnes concernées, et c'est l'application directe des principes de la section 5.4.2 du volume II.
+En 2025, 48 collaborateurs sont présents. Le salaire médian d'un vendeur est de 2 256 \$ brut par mois. Parmi les 5 postes présents, **1 compte moins de cinq personnes** (« Responsable » : 3 personnes) : ses salaires sont masqués (`NaN`). Ce n'est pas de la pudeur, c'est la protection des personnes concernées, et c'est l'application directe des principes de la section 5.4.2 du volume II.
 
 ### 12.2.2 Ce qui explique un salaire : le poste et l'ancienneté
 
@@ -104,7 +104,7 @@ NUM n_cases_petites 5
 NUM n_cases 12
 ```
 
-En 2025, les 25 femmes gagnent en moyenne 2 300 € brut par mois, les 23 hommes 2 368 € : un **écart brut de 2,9 %** en défaveur des femmes (sur l'ensemble des cinq ans : 3,9 %). Mais la comparaison est-elle équitable ? Une partie de l'écart pourrait venir d'une **autre répartition entre postes** : si les femmes occupaient davantage de postes moins payés, l'écart brut mesurerait cela, pas une différence « à poste égal ».
+En 2025, les 25 femmes gagnent en moyenne 2 300 \$ brut par mois, les 23 hommes 2 368 \$ : un **écart brut de 2,9 %** en défaveur des femmes (sur l'ensemble des cinq ans : 3,9 %). Mais la comparaison est-elle équitable ? Une partie de l'écart pourrait venir d'une **autre répartition entre postes** : si les femmes occupaient davantage de postes moins payés, l'écart brut mesurerait cela, pas une différence « à poste égal ».
 
 Le tableau des effectifs par poste et par genre montre d'ailleurs la difficulté : sur 12 cases (poste × genre), **5 comptent moins de cinq personnes**. Une comparaison poste par poste est donc impossible ; il faut un modèle qui **ajuste** globalement.
 
@@ -127,7 +127,7 @@ print(round((np.exp(b) - 1) * 100, 1), "% [", round((np.exp(bas) - 1) * 100, 1),
 ```python hide
 NUM("adj", abs(np.exp(b) - 1) * 100, 1); NUM("adj_bas", abs(np.exp(haut) - 1) * 100, 1); NUM("adj_haut", abs(np.exp(bas) - 1) * 100, 1)
 NUM("adj_p", m1.pvalues["C(genre, Treatment('H'))[T.F]"], 4)
-NUM("adj_euros", abs(brut.loc["H", "mean"] * (np.exp(b) - 1)), 0)
+NUM("adj_dollars", abs(brut.loc["H", "mean"] * (np.exp(b) - 1)), 0)
 ```
 <!--sortie-->
 ```text
@@ -135,10 +135,10 @@ NUM adj 3.8
 NUM adj_bas 3.0
 NUM adj_haut 4.5
 NUM adj_p 0.0000
-NUM adj_euros 89
+NUM adj_dollars 89
 ```
 
-À poste, ancienneté et année égaux, les femmes gagnent en moyenne **3,8 %** de moins que les hommes, avec un intervalle à 95 % de 3,0 à 4,5 %. L'écart ajusté est **du même ordre que l'écart brut** de l'ensemble de la période (3,9 %) : la répartition entre postes n'explique donc pas la différence. En euros, il représente environ 89 € brut par mois pour un salaire masculin moyen.
+À poste, ancienneté et année égaux, les femmes gagnent en moyenne **3,8 %** de moins que les hommes, avec un intervalle à 95 % de 3,0 à 4,5 %. L'écart ajusté est **du même ordre que l'écart brut** de l'ensemble de la période (3,9 %) : la répartition entre postes n'explique donc pas la différence. En dollars, il représente environ 89 \$ brut par mois pour un salaire masculin moyen.
 
 > ⚠️ **Ce que ce chiffre dit, et ne dit pas.** Il dit qu'**une différence de salaire demeure** entre femmes et hommes une fois pris en compte le poste, l'ancienneté et l'année. Il ne dit pas **pourquoi** : ni qu'elle résulte d'une discrimination (cela exige un autre type d'enquête), ni qu'elle n'en résulte pas. D'autres facteurs peuvent la produire sans figurer dans nos données : le temps partiel, l'évaluation, la négociation à l'embauche, les responsabilités réelles d'un même intitulé de poste, le parcours antérieur. Le terme « inexpliqué » désigne ce que **nos variables** n'expliquent pas, pas ce que **le monde** n'explique pas.
 

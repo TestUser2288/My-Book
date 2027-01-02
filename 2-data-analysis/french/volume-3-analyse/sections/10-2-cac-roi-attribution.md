@@ -1,6 +1,6 @@
 ## 10.2 Coût d'acquisition, retour sur investissement et attribution
 
-La gérante demande si ses dépenses sont **rentables**. Pour répondre, il faut passer des visites aux **euros** : combien coûte une commande, combien elle rapporte, et surtout si la publicité l'a **provoquée**. Cette section avance en trois temps : mesurer (coûts, retour, marge), regarder le lien entre dépense et commandes, puis aborder la question la plus difficile, la **causalité**.
+La gérante demande si ses dépenses sont **rentables**. Pour répondre, il faut passer des visites aux **dollars** : combien coûte une commande, combien elle rapporte, et surtout si la publicité l'a **provoquée**. Cette section avance en trois temps : mesurer (coûts, retour, marge), regarder le lien entre dépense et commandes, puis aborder la question la plus difficile, la **causalité**.
 
 ### 10.2.1 Du clic à la commande : trois coûts
 
@@ -42,7 +42,7 @@ payant   0.62          2.38          79.20
 reseaux  0.46          1.48          68.48
 ```
 
-Une commande coûte en moyenne **10,67 €** par e-mail, **68,48 €** par les réseaux et **79,20 €** par la publicité payante, alors que la marge brute d'une commande est d'environ 32 € (section 10.2.2). Le rapport est brutal : même à 10,67 €, l'e-mail est rentable ; à plus de 68 €, les deux autres canaux ne le sont pas **si l'on ne compte que la première commande**. Gardons cette idée en tête : nous la discuterons sans la balayer.
+Une commande coûte en moyenne **10,67 \$** par e-mail, **68,48 \$** par les réseaux et **79,20 \$** par la publicité payante, alors que la marge brute d'une commande est d'environ 32 \$ (section 10.2.2). Le rapport est brutal : même à 10,67 \$, l'e-mail est rentable ; à plus de 68 \$, les deux autres canaux ne le sont pas **si l'on ne compte que la première commande**. Gardons cette idée en tête : nous la discuterons sans la balayer.
 
 Un détail attire l'œil : les régies annoncent **68 231 clics** pour la publicité payante, mais le site ne mesure que **17 783 sessions** de cette source, soit environ **26 %**. Ces deux nombres ne mesurent pas la même chose : le clic est compté **chez la régie** au moment où la personne clique, la session est comptée **chez vous** quand la page se charge et que le suivi s'exécute. Entre les deux, des clics accidentels, des robots, des pages abandonnées avant chargement, des refus de suivi… (voir la section 10.3). L'écart est ici **volontairement grand** dans les données simulées : sur un site réel, un rapport de 60 à 90 % est courant, et un rapport très bas doit déclencher une vérification technique avant toute conclusion.
 
@@ -83,7 +83,7 @@ payant   42374.0  43859.0  16656.0     1.04  -60.7         -25718.0
 reseaux  22529.0  28913.0  11109.0     1.28  -50.7         -11419.0
 ```
 
-Lecture. L'e-mail dégage un ROAS de **7,5** et un ROI de **+180 %** : 8 240 € dépensés pour 23 090 € de marge, soit un gain net d'environ 14 850 €. La publicité payante a un ROAS de **1,04** et un ROI de **−61 %** : 42 374 € dépensés pour 16 656 € de marge, soit une **perte** d'environ 25 700 €. Les réseaux sont à **−51 %**. Un ROAS de 1,04 **paraît** acceptable (« je récupère ma dépense en chiffre d'affaires ») alors que le canal détruit de la valeur : voilà pourquoi le ROAS seul ne suffit pas.
+Lecture. L'e-mail dégage un ROAS de **7,5** et un ROI de **+180 %** : 8 240 \$ dépensés pour 23 090 \$ de marge, soit un gain net d'environ 14 850 \$. La publicité payante a un ROAS de **1,04** et un ROI de **−61 %** : 42 374 \$ dépensés pour 16 656 \$ de marge, soit une **perte** d'environ 25 700 \$. Les réseaux sont à **−51 %**. Un ROAS de 1,04 **paraît** acceptable (« je récupère ma dépense en chiffre d'affaires ») alors que le canal détruit de la valeur : voilà pourquoi le ROAS seul ne suffit pas.
 
 ![ROAS hors taxe par source (barres) et seuil de rentabilité (trait pointillé). Seul l'e-mail dépasse le seuil ; la publicité payante et les réseaux sont en dessous.](figures/ch10-roi-source.png)
 
@@ -126,22 +126,22 @@ Une commande n'est pas un **client nouveau**. Le **coût d'acquisition d'un clie
 neufs = w.groupby("source")["premiere_commande"].sum()
 cac = (dep["depense"] / neufs.reindex(dep.index)).round(0)
 valeur = 149.1   # marge sur 24 mois d'un client inscrit en 2023 (calcul du cahier, application 10.3)
-print(pd.DataFrame({"nouveaux_clients": neufs.reindex(dep.index), "cac_euros": cac}).to_string())
-print("valeur d'un client sur 24 mois (marge brute) :", valeur, "€ | nouveaux clients de l'année, toutes sources :", int(neufs.sum()), "sur", len(w), "commandes")
+print(pd.DataFrame({"nouveaux_clients": neufs.reindex(dep.index), "cac_dollars": cac}).to_string())
+print("valeur d'un client sur 24 mois (marge brute) :", valeur, "$ | nouveaux clients de l'année, toutes sources :", int(neufs.sum()), "sur", len(w), "commandes")
 ```
 <!--sortie-->
 ```text
-         nouveaux_clients  cac_euros
+         nouveaux_clients  cac_dollars
 source                              
 email                  42      196.0
 payant                 32     1324.0
 reseaux                23      980.0
-valeur d'un client sur 24 mois (marge brute) : 149.1 € | nouveaux clients de l'année, toutes sources : 345 sur 6078 commandes
+valeur d'un client sur 24 mois (marge brute) : 149.1 $ | nouveaux clients de l'année, toutes sources : 345 sur 6078 commandes
 ```
 
-Les chiffres sont **spectaculaires** : **1 324 €** par nouveau client pour la publicité payante (32 nouveaux clients), **980 €** pour les réseaux (23 nouveaux), **196 €** pour l'e-mail (42 nouveaux). À comparer à ce que rapporte un client : environ **149 €** de marge brute sur ses deux premières années (calcul détaillé dans le cahier). Au premier regard, on perd de l'argent partout.
+Les chiffres sont **spectaculaires** : **1 324 \$** par nouveau client pour la publicité payante (32 nouveaux clients), **980 \$** pour les réseaux (23 nouveaux), **196 \$** pour l'e-mail (42 nouveaux). À comparer à ce que rapporte un client : environ **149 \$** de marge brute sur ses deux premières années (calcul détaillé dans le cahier). Au premier regard, on perd de l'argent partout.
 
-Il faut tempérer, pour deux raisons. D'abord, **345 commandes seulement sur 6 078** sont des premières commandes : la grande majorité des ventes vient de clients existants, que la publicité touche aussi, et que l'on ne peut pas mettre sur le compte de l'acquisition. Ensuite, ces calculs imputent toute la dépense aux **nouveaux** clients, alors qu'une partie du budget sert à **fidéliser**. La vérité se situe entre le coût par commande (10.2.1, 79 € en payant) et le CAC (1 324 €), et **seul un test** (10.2.6) pourrait dire où. Ce que l'on peut affirmer sans test : à ces niveaux, la publicité payante ne se rentabilise pas sur la première commande d'un nouveau client.
+Il faut tempérer, pour deux raisons. D'abord, **345 commandes seulement sur 6 078** sont des premières commandes : la grande majorité des ventes vient de clients existants, que la publicité touche aussi, et que l'on ne peut pas mettre sur le compte de l'acquisition. Ensuite, ces calculs imputent toute la dépense aux **nouveaux** clients, alors qu'une partie du budget sert à **fidéliser**. La vérité se situe entre le coût par commande (10.2.1, 79 \$ en payant) et le CAC (1 324 \$), et **seul un test** (10.2.6) pourrait dire où. Ce que l'on peut affirmer sans test : à ces niveaux, la publicité payante ne se rentabilise pas sur la première commande d'un nouveau client.
 
 ```python hide
 assert int(neufs.sum()) == 345 and int(neufs["payant"]) == 32 and int(neufs["reseaux"]) == 23 and int(neufs["email"]) == 42
@@ -155,7 +155,7 @@ assert round(mm["marge"].sum() / len(nv), 1) == 149.1
 
 ### 10.2.4 Dépense et commandes : le coût moyen n'est pas le coût marginal
 
-Le coût par commande est un coût **moyen**. Pour décider d'augmenter ou de réduire le budget, c'est le coût de la **commande supplémentaire** qui compte : ce que coûterait la 1 001ᵉ commande si l'on dépense un peu plus. Les deux peuvent différer beaucoup (rendements décroissants : les premiers euros touchent les publics faciles, les suivants des publics de moins en moins réceptifs).
+Le coût par commande est un coût **moyen**. Pour décider d'augmenter ou de réduire le budget, c'est le coût de la **commande supplémentaire** qui compte : ce que coûterait la 1 001ᵉ commande si l'on dépense un peu plus. Les deux peuvent différer beaucoup (rendements décroissants : les premiers dollars touchent les publics faciles, les suivants des publics de moins en moins réceptifs).
 
 Pour le mesurer, on rapproche **mois par mois** la dépense payante et les commandes de cette source.
 
@@ -172,7 +172,7 @@ ax.scatter(q["depense"], q["cmd"], color=BLEU, s=34, zorder=3)
 for _, rw in q.iterrows():
     if rw["mois"] in ("2025-02", "2025-11", "2025-12", "2025-06"):
         ax.annotate(rw["mois"][5:], (rw["depense"], rw["cmd"]), textcoords="offset points", xytext=(5, 4), fontsize=8, color="#52514e")
-ax.set_xlabel("Dépense payante du mois (€)"); ax.set_ylabel("Commandes de la source payante")
+ax.set_xlabel("Dépense payante du mois ($)"); ax.set_ylabel("Commandes de la source payante")
 ax.set_title("Dépense et commandes, source payante, 2025", loc="left")
 save(fig, "ch10-depense-commandes.png")
 ```
@@ -181,7 +181,7 @@ save(fig, "ch10-depense-commandes.png")
 figure : ch10-depense-commandes.png
 ```
 
-La relation est nette (**corrélation de 0,84** entre la dépense et les commandes). Une régression simple donne une pente d'environ **0,021 commande par euro**, c'est-à-dire un coût marginal apparent d'environ **48 €** par commande supplémentaire, **moins** que le coût moyen de 79 €. On serait tenté de conclure : « augmentons le budget ».
+La relation est nette (**corrélation de 0,84** entre la dépense et les commandes). Une régression simple donne une pente d'environ **0,021 commande par dollar**, c'est-à-dire un coût marginal apparent d'environ **48 \$** par commande supplémentaire, **moins** que le coût moyen de 79 \$. On serait tenté de conclure : « augmentons le budget ».
 
 Mais regardez les points de novembre et de décembre : la dépense y est forte **et** la saison l'est aussi (le trafic total passe de 10 000 à 14 500 sessions). **La dépense est corrélée à la saison** (corrélation de 0,94 entre la dépense payante et le trafic total du mois), exactement comme dans l'exemple de la publicité du volume I. Pour séparer les deux, on ajoute le trafic total du mois comme variable de contrôle.
 
@@ -191,15 +191,15 @@ naif = smf.ols("cmd ~ depense", q).fit()
 ajuste = smf.ols("cmd ~ depense + trafic_total", q).fit()
 for nom, mod in [("sans contrôle", naif), ("avec le trafic du mois", ajuste)]:
     b, (lo, hi) = mod.params["depense"], mod.conf_int().loc["depense"]
-    print(f"{nom:24s} commandes par 1 000 € : {1000 * b:5.1f}  (IC 95 % : {1000 * lo:5.1f} à {1000 * hi:5.1f})  | p = {mod.pvalues['depense']:.2f}")
+    print(f"{nom:24s} commandes par 1 000 $ : {1000 * b:5.1f}  (IC 95 % : {1000 * lo:5.1f} à {1000 * hi:5.1f})  | p = {mod.pvalues['depense']:.2f}")
 ```
 <!--sortie-->
 ```text
-sans contrôle            commandes par 1 000 € :  20.9  (IC 95 % :  11.3 à  30.4)  | p = 0.00
-avec le trafic du mois   commandes par 1 000 € :   3.7  (IC 95 % : -21.8 à  29.2)  | p = 0.75
+sans contrôle            commandes par 1 000 $ :  20.9  (IC 95 % :  11.3 à  30.4)  | p = 0.00
+avec le trafic du mois   commandes par 1 000 $ :   3.7  (IC 95 % : -21.8 à  29.2)  | p = 0.75
 ```
 
-Sans contrôle, 1 000 € de dépense semblent apporter **20,9 commandes** (de 11,3 à 30,4 : l'intervalle est net). Avec le trafic du mois en contrôle, l'effet tombe à **3,7 commandes** par 1 000 €, avec un intervalle qui contient zéro (de −21,8 à 29,2) : **on ne sait plus rien**. Douze mois suffisent à montrer qu'un lien existe, mais pas à le dissocier de la saison. C'est le même enseignement qu'au volume I : une corrélation entre une dépense et un résultat ne mesure pas l'effet de la dépense quand les deux suivent la même saison. Pour mesurer un **coût marginal**, il faut faire **varier** la dépense indépendamment de la saison : c'est un **test**.
+Sans contrôle, 1 000 \$ de dépense semblent apporter **20,9 commandes** (de 11,3 à 30,4 : l'intervalle est net). Avec le trafic du mois en contrôle, l'effet tombe à **3,7 commandes** par 1 000 \$, avec un intervalle qui contient zéro (de −21,8 à 29,2) : **on ne sait plus rien**. Douze mois suffisent à montrer qu'un lien existe, mais pas à le dissocier de la saison. C'est le même enseignement qu'au volume I : une corrélation entre une dépense et un résultat ne mesure pas l'effet de la dépense quand les deux suivent la même saison. Pour mesurer un **coût marginal**, il faut faire **varier** la dépense indépendamment de la saison : c'est un **test**.
 
 ```python hide
 assert round(np.corrcoef(q["depense"], q["cmd"])[0, 1], 2) == 0.84 and round(np.corrcoef(q["depense"], q["trafic_total"])[0, 1], 2) == 0.94
@@ -313,7 +313,7 @@ assert round(incremental) == 174 and dernier_clic == 683
 
 > ✅ **À retenir.**
 > - Trois coûts : **par clic**, **par commande**, **par nouveau client**. Le dernier est le plus élevé et le plus honnête sur l'acquisition.
-> - Le **ROAS** compare un chiffre d'affaires à une dépense et ne dit rien de la marge ; le **ROI en euros de marge** est le bon indicateur. Le seuil de rentabilité du ROAS est l'inverse du taux de marge.
+> - Le **ROAS** compare un chiffre d'affaires à une dépense et ne dit rien de la marge ; le **ROI en dollars de marge** est le bon indicateur. Le seuil de rentabilité du ROAS est l'inverse du taux de marge.
 > - Dépense et commandes **suivent la saison** : une corrélation mensuelle ne donne pas le coût marginal. Pour le connaître, il faut **faire varier** la dépense.
 > - Les modèles d'**attribution** sont des **conventions** : comparez-en au moins deux avant d'agir.
 > - L'**incrémentalité** se mesure avec un **groupe témoin** tiré au hasard ; elle peut diviser par quatre le mérite attribué par le dernier clic.

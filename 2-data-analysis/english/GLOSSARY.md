@@ -171,3 +171,74 @@ Volume title: **Data Preparation** (Cleaning, transforming, and making your data
 | pseudonymisation, anonymisation, hachage à clé, sel, table de correspondance | pseudonymization, anonymization, keyed hash, salt, lookup table |
 | réidentification, k-anonymat, l-diversité, confidentialité différentielle, généraliser, supprimer | re-identification, k-anonymity, l-diversity, differential privacy, generalize, suppress |
 | petits effectifs, prestataire, personne chargée de la protection des données | small counts, service provider, data protection officer |
+
+
+# Volume III: Analysis
+
+Volume title: **Analysis** (Finding answers in the data). Introduction: (translate the French subtitle). The Volume's Map, Data, and Environment. 1 Exploratory Data Analysis. 2 Hypothesis Tests, A/B Tests, and Correlation. 3 Regression for Business Questions. 4 Segmentation and Cohort Analysis. 5 Time Series and Trend Analysis. 6 KPI Design and Metric Frameworks. 7 ➕ Variance and Root-Cause Analysis. 8 ➕ Pareto, ABC Analysis, and Benchmarking. 9 ➕ Financial Analysis. 10 ➕ Marketing and Web Analytics. 11 ➕ Operations and Supply Chain Analytics. 12 ➕ HR Analytics. 13 ➕ Sensitivity Analysis, Simulation, and Scenarios. Key Points. Workbook: How to use this workbook; chapter titles end in "— exercises and applications"; Volume project and self-assessment. The closing files keep the prefix `99`.
+
+File slugs (sections): 00-a-introduction, 00-b-data-and-environment; NN-0-intro, NN-x-summary; 01-1-univariate, 01-2-bivariate-multivariate, 01-3-patterns-anomalies, 01-4-eda-checklist; 02-1-essential-tests, 02-2-ab-tests, 02-3-correlation, 02-4-test-catalog, 02-5-power-sample-size; 03-1-linear-regression, 03-2-interpreting-coefficients, 03-3-logistic-regression; 04-1-segmentation, 04-2-cohorts, 04-3-rfm-clv-churn, 04-4-funnels-retention; 05-1-trend-seasonality, 05-2-moving-averages-forecasts, 05-3-seasonality-planning; 06-1-good-kpi, 06-2-trees-frameworks, 06-3-targets-baselines-thresholds; 07-1-budget-actual, 07-2-price-volume-mix, 07-3-root-causes; 08-1-pareto-abc, 08-2-benchmarking; 09-1-statements, 09-2-profitability-ratios, 09-3-costs-break-even; 10-1-sessions-sources-funnel, 10-2-cac-roi-attribution, 10-3-reading-web-analytics; 11-1-deliveries, 11-2-inventory, 11-3-suppliers; 12-1-headcount-turnover, 12-2-pay-equity, 12-3-departures-ethics; 13-1-sensitivity, 13-2-monte-carlo, 13-3-scenarios; 99-1-key-points. Workbook: 00-how-to-use, NN-exercises, 99-project-self-assessment.
+
+## Datasets (`build/analysis_data_a3.py`; files in `data/`; copies of Volume I keep their names)
+| French | English |
+|---|---|
+| `jours_incidents.csv` (columns of `jours_exploitation`) | `daily_incidents.csv` (columns of `daily_activity`) |
+| `verite_incidents.csv`; panne_site, commande_b2b, erreur_saisie, fermeture_boutique, doublon_journee | `truth_incidents.csv`: date, type, description; site_outage, b2b_order, entry_error, shop_closure, duplicate_day |
+| `ab_email.csv`: id_contact, groupe, heure_envoi, est_client, ouvert, clique, achat_7j, montant_7j | `ab_email.csv`: contact_id, group, send_hour, is_customer, opened, clicked, purchase_7d, amount_7d |
+| `ab_site.csv`: id_session, date, groupe, appareil, nouveau_visiteur, commande, montant | `ab_site.csv`: session_id, date, group, device, new_visitor, ordered, amount |
+| `sessions_web.csv`: id_session, date, source, appareil, nouveau_visiteur, pages_vues, duree_s, ajout_panier, debut_paiement, commande, id_commande | `web_sessions.csv`: session_id, date, source, device, new_visitor, page_views, duration_s, add_to_cart, checkout_started, ordered, order_id |
+| appareil: mobile, ordinateur, tablette | device: `mobile`, `desktop`, `tablet` (sorted tables start with desktop: the order differs from the French) |
+| source: direct, organique, payant, email, reseaux, referent | `direct`, `organic`, `paid`, `email`, `social`, `referral` |
+| `campagnes.csv`: mois, source, depense, impressions, clics | `campaigns.csv`: month, source, spend, impressions, clicks |
+| `budget_reel_2025.csv`: mois, categorie, canal, ca_budget, ca_reel, quantite_*, prix_moyen_*, marge_budget, marge_reelle | `budget_actual_2025.csv`: month, category, channel, revenue_budget, revenue_actual, quantity_budget/_actual, avg_price_budget/_actual, margin_budget, margin_actual |
+| `benchmark_secteur.csv`: indicateur, unite, mediane_secteur, quartile_1, quartile_3 | `industry_benchmark.csv`: indicator, unit, industry_median, quartile_1, quartile_3 |
+| les 12 indicateurs | Gross margin rate (before tax), Return rate (lines), Average order value, Website conversion rate, Website share of revenue, Inventory turnover (per year), Stockout rate, On-time deliveries, Customer acquisition cost, Customers active at 12 months, Staff costs as a share of revenue, Annual email unsubscribe rate |
+| `compte_resultat_mensuel.csv`: mois, ca_ht, achats, variation_stock, marge_brute, frais_personnel, loyers_charges, marketing, livraison, frais_bancaires, amortissements, autres_charges, resultat_exploitation | `monthly_income_statement.csv`: month, revenue_before_tax, purchases, stock_change, gross_margin, staff_costs, rent_utilities, marketing, delivery, bank_fees, depreciation, other_costs, operating_income |
+| `bilan_annuel.csv`: annee, immobilisations_nettes, stock, creances_clients, tresorerie, dettes_fournisseurs, autres_dettes, capitaux_propres, emprunt, ca_ht, resultat_exploitation | `annual_balance_sheet.csv`: year, net_fixed_assets, inventory, receivables, cash, payables, other_liabilities, equity, loan, revenue_before_tax, operating_income |
+| `livraisons.csv`: id_commande, date_commande, canal, mode_livraison, transporteur, date_expedition, date_livraison, delai_promis_j, colis_abime, retard | `deliveries.csv`: order_id, order_date, channel, delivery_mode, carrier (Carrier A/B/C), ship_date, delivery_date, promised_days, damaged, late |
+| `reappro_fournisseur.csv`: id_achat, fournisseur, id_produit, date_commande, delai_promis_j, delai_reel_j, quantite_commandee, quantite_recue | `purchase_orders.csv`: purchase_id, supplier, product_id, order_date, promised_days, actual_days, ordered_quantity, received_quantity |
+| `stock_quotidien.csv`: id_produit, date, stock_fin_jour, demande, rupture, point_de_commande | `daily_stock.csv`: product_id, date, closing_stock, demand, stockout, reorder_point |
+| `employes.csv`, `employes_annees.csv`: id_employe, annee, poste, site, genre, anciennete, salaire_brut_mensuel, heures_sup_mensuelles, jours_absence, evaluation, promotion, depart_dans_l_annee | `employees.csv`, `employee_years.csv`: employee_id, year, job, site, gender, tenure, monthly_gross_salary, monthly_overtime_hours, absence_days, rating, promotion, left_during_year |
+| `departs.csv`: id_employe, date_depart, motif (démission, fin de contrat, licenciement, retraite) | `departures.csv`: employee_id, departure_date, reason (resignation, end of contract, dismissal, retirement) |
+| postes: Administratif, Caissier, Logistique, Responsable, Service client, Vendeur | jobs: Administrative, Cashier, Logistics, Manager, Service agent, Shop assistant (same order) |
+| site: Boutique, Entrepôt, Siège; genre F, H | site: Shop, Warehouse, Head office (sorted tables start with Head office); gender F, M |
+| `outils_chNN.py`, `fig_ch05.py`; import ... as O, as FG, `donnees_a3 as G` | `tools_chNN.py`, `fig_ch05.py`; same aliases; `analysis_data_a3 as G` |
+
+## Terms of Volume III
+| French | English |
+|---|---|
+| analyse exploratoire, univariée, bivariée, multivariée | exploratory data analysis (EDA), univariate, bivariate, multivariate |
+| asymétrique (à droite), échelle logarithmique, écart médian absolu | (right-)skewed, log scale, median absolute deviation (MAD) |
+| motif, anomalie, incident, signaler, fausse alerte | pattern, anomaly, incident, flag, false alarm |
+| paradoxe de Simpson, effet de composition (mix) | Simpson's paradox, mix effect |
+| hypothèse nulle, p-valeur, seuil, bilatéral | null hypothesis, p-value, significance level, two-sided |
+| puissance, taille d'échantillon, effet minimal détectable | power, sample size, minimum detectable effect |
+| défaut de répartition (SRM), effet de nouveauté, regarder avant la fin | sample ratio mismatch (SRM), novelty effect, peeking |
+| khi-deux, test exact, test de rangs, permutation, comparaisons multiples | chi-square, exact test, rank test, permutation, multiple comparisons |
+| pente, ordonnée à l'origine, résidu, variable de contrôle, colinéarité | slope, intercept, residual, control variable, collinearity |
+| rapport de cotes, cote | odds ratio, odds |
+| tout le reste étant égal par ailleurs | all else being equal |
+| segmentation, k-moyennes, stabilité, portefeuille | segmentation, k-means, stability, portfolio (or customer base) |
+| cohorte, rétention, réachat, censure | cohort, retention, repurchase, censoring |
+| valeur vie client, actualisation, client actif, churn | customer lifetime value (CLV), discounting, active customer, churn |
+| entonnoir, étape, abandon de panier | funnel, step, cart abandonment |
+| tendance, saisonnalité, indice saisonnier, désaisonnaliser, calendrier | trend, seasonality, seasonal index, deseasonalize, calendar |
+| moyenne mobile, lissage exponentiel, prévision naïve (saisonnière), erreur absolue moyenne | moving average, exponential smoothing, (seasonal) naive forecast, mean absolute error (MAE) |
+| KPI, indicateur, arbre d'indicateurs, garde-fou, indicateur avancé / retardé | KPI, metric (indicator when it is a listed measure), metric tree, guardrail metric, leading / lagging indicator |
+| cible, référence, seuil d'alerte, carte de contrôle | target, baseline, alert threshold, control chart |
+| écart (budget contre réalisé), prix-volume-mix, cascade | variance (budget versus actual), price-volume-mix, waterfall (bridge) |
+| cause racine, cinq pourquoi, diagramme en arêtes de poisson; établie, probable, à examiner | root cause, five whys, fishbone diagram; established, likely, to be examined |
+| analyse ABC, courbe de concentration, étalonnage (benchmarking), quartile | ABC analysis, concentration curve, benchmarking, quartile |
+| compte de résultat, bilan, actif, passif, capitaux propres, emprunt | income statement, balance sheet, assets, liabilities and equity, equity, loan |
+| résultat d'exploitation, résultat net, marge brute, taux de marge brute, amortissements | operating income, net income, gross margin, gross margin rate, depreciation |
+| besoin en fonds de roulement (BFR), créances clients, dettes fournisseurs, trésorerie, liquidité générale / réduite | working capital requirement (WCR: operating working capital), receivables, payables, cash, current ratio / quick ratio |
+| coûts fixes, variables, seuil de rentabilité, point mort, marge sur coûts variables, marge de sécurité, levier opérationnel | fixed, variable costs, break-even point, break-even date, contribution margin, margin of safety, operating leverage |
+| coût d'acquisition (CAC), ROAS, ROI, attribution (dernier clic), incrémental | customer acquisition cost (CAC), ROAS, ROI, attribution (last click), incremental |
+| session, visite, rebond, référent, trafic organique / payant | session, visit, bounce, referral, organic / paid traffic |
+| niveau de service, à l'heure, colis abîmé, transporteur, délai | service level, on time, damaged parcel, carrier, lead time |
+| rupture de stock, stock de sécurité, point de commande, quantité économique (Wilson), couverture, rotation | stockout, safety stock, reorder point, economic order quantity (EOQ), days of cover, turnover |
+| effectif, turnover, absentéisme, départ, personnes-années, compa-ratio | headcount, turnover, absenteeism, departure, person-years, compa-ratio |
+| écart brut, écart ajusté (de salaire) | raw gap, adjusted gap |
+| analyse de sensibilité, tornade, seuil de bascule, loi triangulaire, graine, tirage | sensitivity analysis, tornado chart, tipping point, triangular distribution, seed, draw |
+| scénario prudent / central / favorable, coût du regret | cautious / central / favorable scenario, regret |
+| Lecture. / Rappel d'honnêteté. / La question de la gérante. / Chapitre complémentaire. / Remarque. | **Reading the result.** / **An honest reminder.** / **The owner's question.** / **Supplementary chapter.** / **Remark.** |

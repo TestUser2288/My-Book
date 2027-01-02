@@ -134,15 +134,15 @@ def fig_panier():
     setup(); c = charger()["cmd"]; x = c["panier"]
     fig, ax = plt.subplots(1, 3, figsize=(11, 3.2), gridspec_kw={"width_ratios": [1.2, 1.2, 0.9]})
     ax[0].hist(x, bins=40, color=BLEU, alpha=0.85)
-    ax[0].axvline(x.mean(), color=ORANGE, lw=1.6, label=f"moyenne {x.mean():.0f} €".replace(".", ","))
-    ax[0].axvline(x.median(), color=VIOLET, lw=1.6, ls="--", label=f"médiane {x.median():.0f} €".replace(".", ","))
+    ax[0].axvline(x.mean(), color=ORANGE, lw=1.6, label=f"moyenne {x.mean():.0f} $".replace(".", ","))
+    ax[0].axvline(x.median(), color=VIOLET, lw=1.6, ls="--", label=f"médiane {x.median():.0f} $".replace(".", ","))
     ax[0].legend(fontsize=8, loc="upper right")
-    ax[0].set_title("Panier (échelle ordinaire)"); ax[0].set_xlabel("€"); ax[0].set_ylabel("commandes"); _fmt_k(ax[0])
+    ax[0].set_title("Panier (échelle ordinaire)"); ax[0].set_xlabel("$"); ax[0].set_ylabel("commandes"); _fmt_k(ax[0])
     ax[1].hist(x, bins=np.logspace(np.log10(x.min()), np.log10(x.max()), 40), color=AQUA, alpha=0.85); ax[1].set_xscale("log")
-    ax[1].set_title("Même panier, échelle logarithmique"); ax[1].set_xlabel("€ (échelle log)"); ax[1].grid(True, which="major")
+    ax[1].set_title("Même panier, échelle logarithmique"); ax[1].set_xlabel("$ (échelle log)"); ax[1].grid(True, which="major")
     ax[1].set_xticks([5, 10, 25, 50, 100, 250, 500]); ax[1].set_xticklabels(["5", "10", "25", "50", "100", "250", "500"])
     ax[2].boxplot(x, vert=True, widths=0.5, showfliers=False, patch_artist=True, boxprops=dict(facecolor="#cde2fb", edgecolor=BLEU), medianprops=dict(color=ORANGE), whiskerprops=dict(color=BLEU), capprops=dict(color=BLEU))
-    ax[2].set_title("Boîte à moustaches"); ax[2].set_xticks([]); ax[2].set_ylabel("€")
+    ax[2].set_title("Boîte à moustaches"); ax[2].set_xticks([]); ax[2].set_ylabel("$")
     save(fig, "ch01-panier.png")
 
 
@@ -150,7 +150,7 @@ def fig_classes():
     setup(); x = charger()["cmd"]["panier"]
     fig, ax = plt.subplots(1, 3, figsize=(11, 2.9), sharey=False)
     for a, (b, t) in zip(ax, [(5, "5 classes : trop grossier"), (17, "17 classes (règle de Sturges)"), (177, "177 classes : trop fin")]):
-        a.hist(x, bins=b, color=BLEU, alpha=0.85); a.set_title(t); a.set_xlabel("€"); _fmt_k(a)
+        a.hist(x, bins=b, color=BLEU, alpha=0.85); a.set_title(t); a.set_xlabel("$"); _fmt_k(a)
     ax[0].set_ylabel("commandes")
     save(fig, "ch01-classes.png")
 
@@ -178,7 +178,7 @@ def fig_serie_mensuelle():
     ax.plot(range(36), s.values, color=BLEU, marker="o", ms=3)
     for a in range(3): ax.axvspan(a * 12 - 0.5, a * 12 + 11.5, color=GRILLE if a % 2 == 0 else "white", alpha=0.35, lw=0)
     ax.set_xticks(range(0, 36, 6)); ax.set_xticklabels([f"{MOIS[i % 12]}\n{2023 + i // 12}" for i in range(0, 36, 6)], fontsize=8)
-    ax.set_ylabel("chiffre d'affaires TTC (k€)"); ax.set_title("Chiffre d'affaires mensuel : le creux de février, le pic de décembre, la hausse d'une année à l'autre")
+    ax.set_ylabel("chiffre d'affaires TTC (k$)"); ax.set_title("Chiffre d'affaires mensuel : le creux de février, le pic de décembre, la hausse d'une année à l'autre")
     save(fig, "ch01-serie-mensuelle.png")
 
 
@@ -195,9 +195,9 @@ def fig_delais():
 def fig_axe_tronque():
     setup(); c = charger()["cmd"]; m = c.groupby(c["date_commande"].dt.year)["panier"].mean()
     fig, ax = plt.subplots(1, 2, figsize=(8, 2.9))
-    for a, (y0, t) in zip(ax, [(97, "Axe tronqué à 97 € : une envolée ?"), (0, "Axe à zéro : une hausse modeste")]):
+    for a, (y0, t) in zip(ax, [(97, "Axe tronqué à 97 $ : une envolée ?"), (0, "Axe à zéro : une hausse modeste")]):
         a.bar([str(i) for i in m.index], m.values, color=[MUET, MUET, BLEU]); a.set_ylim(y0, 106 if y0 else 115); a.set_title(t)
-        for i, v in enumerate(m.values): a.text(i, v + (0.3 if y0 else 1.5), f"{v:.1f}".replace(".", ",") + " €", ha="center", fontsize=8)
+        for i, v in enumerate(m.values): a.text(i, v + (0.3 if y0 else 1.5), f"{v:.1f}".replace(".", ",") + " $", ha="center", fontsize=8)
         a.grid(False); a.set_yticks([])
     save(fig, "ch01-axe-tronque.png")
 
@@ -206,7 +206,7 @@ def fig_nuages():
     setup(); j = charger()["j"]
     from statsmodels.nonparametric.smoothers_lowess import lowess
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.4))
-    for a, (col, xl) in zip(ax, [("depense_pub", "dépense publicitaire du jour (€)"), ("temperature_moy", "température moyenne (°C)")]):
+    for a, (col, xl) in zip(ax, [("depense_pub", "dépense publicitaire du jour ($)"), ("temperature_moy", "température moyenne (°C)")]):
         a.scatter(j[col], j["nb_commandes"], s=7, color=BLEU, alpha=0.35)
         l = lowess(j["nb_commandes"], j[col], frac=0.4); a.plot(l[:, 0], l[:, 1], color=ORANGE, lw=2)
         a.set_xlabel(xl); a.set_ylabel("commandes du jour"); a.set_title(f"r = {j[col].corr(j['nb_commandes']):.2f}".replace(".", ","))
@@ -219,7 +219,7 @@ def fig_groupes():
     g = [cmd.loc[cmd["canal"] == k, "panier"] for k in ["Boutique", "Site", "Réseaux"]]
     b = ax[0].boxplot(g, tick_labels=["Boutique", "Site", "Réseaux"], showfliers=False, patch_artist=True, medianprops=dict(color=ORANGE))
     for p in b["boxes"]: p.set(facecolor="#cde2fb", edgecolor=BLEU)
-    ax[0].set_title("Panier par canal : trois boîtes presque identiques"); ax[0].set_ylabel("€")
+    ax[0].set_title("Panier par canal : trois boîtes presque identiques"); ax[0].set_ylabel("$")
     t = [liv.loc[liv["transporteur"] == k, "delai"] for k in ["Transporteur A", "Transporteur B", "Transporteur C"]]
     b = ax[1].boxplot(t, tick_labels=["A", "B", "C"], showfliers=False, patch_artist=True, medianprops=dict(color=ORANGE))
     for p, col in zip(b["boxes"], ["#cde2fb", "#cde2fb", "#f7c9b8"]): p.set(facecolor=col, edgecolor=BLEU)
@@ -258,8 +258,8 @@ def fig_simpson():
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.2), gridspec_kw={"width_ratios": [0.6, 1.4]})
     g = j.groupby("promo_active")["chiffre_affaires"].mean()
     ax[0].bar(["sans", "avec"], g.values, color=[MUET, ORANGE]); ax[0].set_xlabel("promotion"); ax[0].set_ylim(0, 4200); ax[0].set_title("Tous les jours confondus")
-    for i, v in enumerate(g.values): ax[0].text(i, v + 60, f"{v:,.0f} €".replace(",", " "), ha="center", fontsize=8)
-    ax[0].set_ylabel("CA moyen par jour (€)"); ax[0].grid(False)
+    for i, v in enumerate(g.values): ax[0].text(i, v + 60, f"{v:,.0f} $".replace(",", " "), ha="center", fontsize=8)
+    ax[0].set_ylabel("CA moyen par jour ($)"); ax[0].grid(False)
     m = j[j["mois"].isin([1, 6, 7, 11])].groupby(["mois", "promo_active"])["chiffre_affaires"].mean().unstack()
     x = np.arange(4); ax[1].bar(x - 0.18, m[0], 0.36, color=MUET, label="sans promotion"); ax[1].bar(x + 0.18, m[1], 0.36, color=ORANGE, label="avec promotion")
     ax[1].set_xticks(x); ax[1].set_xticklabels(["janvier", "juin", "juillet", "novembre"]); ax[1].set_title("À mois égal : la promotion gagne dans les quatre mois"); ax[1].legend(fontsize=8); ax[1].grid(False)
@@ -281,7 +281,7 @@ def fig_rupture_prix():
     fig, ax = plt.subplots(1, 2, figsize=(10, 2.9))
     lab = [f"{MOIS[i % 12]}\n{2023 + i // 12}" for i in range(0, 36, 6)]
     ax[0].plot(range(36), m.values, color=BLEU, marker="o", ms=3); ax[0].axvline(23.5, color=ORANGE, ls="--")
-    ax[0].set_xticks(range(0, 36, 6)); ax[0].set_xticklabels(lab, fontsize=8); ax[0].set_ylabel("panier moyen (€)"); ax[0].set_title("Panier moyen : la saison masque la hausse")
+    ax[0].set_xticks(range(0, 36, 6)); ax[0].set_xticklabels(lab, fontsize=8); ax[0].set_ylabel("panier moyen ($)"); ax[0].set_title("Panier moyen : la saison masque la hausse")
     ax[1].plot(range(36), idx.values, color=AQUA, marker="o", ms=3); ax[1].axvline(23.5, color=ORANGE, ls="--")
     ax[1].set_xticks(range(0, 36, 6)); ax[1].set_xticklabels(lab, fontsize=8); ax[1].set_ylabel("prix payé / prix catalogue 2023-2024"); ax[1].set_title("Prix à produits constants : une marche de 3 %")
     save(fig, "ch01-rupture-prix.png")
@@ -293,7 +293,7 @@ def fig_incidents():
     fig, ax = plt.subplots(figsize=(10, 3.3)); ax.plot(j25["date"], j25["chiffre_affaires"], color=MUET, lw=0.9)
     v = j25[j25["date"].isin(vrai)]; ax.scatter(v["date"], v["chiffre_affaires"], s=60, facecolors="none", edgecolors=ORANGE, lw=1.6, label="incident réel (vérité)", zorder=3)
     s = j25[j25["date"].isin(sig)]; ax.scatter(s["date"], s["chiffre_affaires"], s=14, color=BLEU, label="jour signalé (seuil 4)", zorder=4)
-    ax.set_yscale("log"); ax.set_ylabel("CA du jour (€, échelle log)"); ax.legend(fontsize=8, loc="upper left"); ax.set_title("2025 : jours signalés par la méthode et incidents réellement injectés")
+    ax.set_yscale("log"); ax.set_ylabel("CA du jour ($, échelle log)"); ax.legend(fontsize=8, loc="upper left"); ax.set_title("2025 : jours signalés par la méthode et incidents réellement injectés")
     save(fig, "ch01-incidents.png")
 
 

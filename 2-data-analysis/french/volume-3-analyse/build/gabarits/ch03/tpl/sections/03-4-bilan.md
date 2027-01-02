@@ -16,7 +16,7 @@ Le tableau suivant résume **ce que nous avons mesuré**, avec la vérité progr
 |---|---|---|
 | Effet d'un jour de promotion sur les commandes | {{promo_pct:+.1f}} % ({{promo_lo:+.1f}} ; {{promo_hi:+.1f}}) | +18 % |
 | Effet sur le chiffre d'affaires | {{promo_ca:+.1f}} % | (remises de 5 à 20 %) |
-| Effet de 1 000 € de publicité hebdomadaire | {{pub_pct:+.1f}} % ({{pub_lo:+.1f}} ; {{pub_hi:+.1f}}) : non détecté | +1,5 % |
+| Effet de 1 000 \$ de publicité hebdomadaire | {{pub_pct:+.1f}} % ({{pub_lo:+.1f}} ; {{pub_hi:+.1f}}) : non détecté | +1,5 % |
 | Pluie | {{pluie_pct:+.1f}} % | environ −1,7 % |
 | Prévision 2025 (erreur moyenne par jour) | {{mae:.1f}} commandes ({{mape:.0f}} %) | référence naïve : {{mae_364:.1f}} |
 | Rapport de cotes de retour, Site contre Boutique | {{or_site:.1f}} ({{or_site_lo:.1f}} ; {{or_site_hi:.1f}}) | ≈ 3,1 (9 % contre 3 %) |

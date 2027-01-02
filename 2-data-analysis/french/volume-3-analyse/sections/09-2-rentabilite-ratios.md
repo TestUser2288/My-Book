@@ -1,8 +1,8 @@
 ## 9.2 Rentabilité et ratios
 
-Un chiffre isolé ne dit presque rien : 39 879 € de résultat, est-ce beaucoup ? Les **ratios** rapportent un chiffre à un autre (un résultat au chiffre d'affaires, un stock aux achats) pour obtenir des mesures **comparables** d'une année à l'autre, d'une entreprise à l'autre, d'un canal à l'autre. Cette section en présente quatre familles : les marges, la rentabilité, la gestion du cycle d'exploitation (stock, clients, fournisseurs) et la solidité financière.
+Un chiffre isolé ne dit presque rien : 39 879 \$ de résultat, est-ce beaucoup ? Les **ratios** rapportent un chiffre à un autre (un résultat au chiffre d'affaires, un stock aux achats) pour obtenir des mesures **comparables** d'une année à l'autre, d'une entreprise à l'autre, d'un canal à l'autre. Cette section en présente quatre familles : les marges, la rentabilité, la gestion du cycle d'exploitation (stock, clients, fournisseurs) et la solidité financière.
 
-### 9.2.1 Les marges : ce que l'on garde sur chaque euro vendu
+### 9.2.1 Les marges : ce que l'on garde sur chaque dollar vendu
 
 Le **taux de marge brute** est la marge brute divisée par le chiffre d'affaires hors taxes ; le **taux de marge d'exploitation** est le résultat d'exploitation divisé par ce même chiffre d'affaires. Le premier mesure ce que l'on gagne **sur les marchandises**, le second ce qui reste **après toutes les charges**.
 
@@ -19,7 +19,7 @@ Taux de marge d'exploitation (%)   1,8   1,8   3,6
 Part du personnel dans le CA (%)  13,6  13,1  12,8
 ```
 
-Le taux de marge brute est stable de 2023 à 2024 (36,4 %) puis gagne 1,4 point en 2025 (37,8 %). **C'est la bonne nouvelle du compte** : la même cascade, sur 1 104 k€, rapporte environ 15 800 € de plus qu'avec le taux de 2024. D'où vient-il ? Probablement d'une hausse des prix de 3 % au début de 2025 et d'un mélange de ventes légèrement différent ; l'analyse des écarts (chapitre 7) apprend à le démontrer. Le taux de marge d'exploitation double, de 1,8 % à 3,6 % : la marge brute gagne 1,4 point, les charges n'en reprennent qu'une partie.
+Le taux de marge brute est stable de 2023 à 2024 (36,4 %) puis gagne 1,4 point en 2025 (37,8 %). **C'est la bonne nouvelle du compte** : la même cascade, sur 1 104 k\$, rapporte environ 15 800 \$ de plus qu'avec le taux de 2024. D'où vient-il ? Probablement d'une hausse des prix de 3 % au début de 2025 et d'un mélange de ventes légèrement différent ; l'analyse des écarts (chapitre 7) apprend à le démontrer. Le taux de marge d'exploitation double, de 1,8 % à 3,6 % : la marge brute gagne 1,4 point, les charges n'en reprennent qu'une partie.
 
 > 📐 **Pour qui veut la formule.** Le résultat d'exploitation s'écrit $R = \tau\,\text{CA} - C$, où $\tau$ est le taux de marge brute et $C$ l'ensemble des charges. Si le chiffre d'affaires est multiplié par $(1+g)$ et les charges par $(1+h)$ avec $h<g$, le résultat augmente de $\tau g\,\text{CA}-hC$ : on gagne si la **marge brute supplémentaire** dépasse les **charges supplémentaires**. Entre 2024 et 2025 : $0{,}503\times112\,751 = 56\,760$ de marge brute (en prenant la marge sur le seul chiffre d'affaires **supplémentaire**) contre $34\,480$ de charges.
 
@@ -30,12 +30,12 @@ La marge dit ce que l'on garde sur les ventes ; la **rentabilité** dit ce que l
 Nos comptes ne donnent pas le résultat net ; nous l'**approchons** par 70 % du résultat d'exploitation (hypothèse simplificatrice). La rentabilité obtenue est de 7,3 % en 2023, 7,1 % en 2024 et 13,8 % en 2025.
 
 ```python
-print("résultat net approché (€) :", {int(a): fr(v) for a, v in rat["resultat_net_approche"].items()})
+print("résultat net approché ($) :", {int(a): fr(v) for a, v in rat["resultat_net_approche"].items()})
 print("rentabilité des capitaux propres (%) :", {int(a): fr(v * 100, 1) for a, v in rat["rentabilite_capitaux_propres"].items()})
 ```
 <!--sortie-->
 ```text
-résultat net approché (€) : {2023: '11 867', 2024: '12 319', 2025: '27 915'}
+résultat net approché ($) : {2023: '11 867', 2024: '12 319', 2025: '27 915'}
 rentabilité des capitaux propres (%) : {2023: '7,3', 2024: '7,1', 2025: '13,8'}
 ```
 
@@ -57,8 +57,8 @@ Le **besoin en fonds de roulement** (BFR) résume le cycle : ce que l'on doit **
 
 ```python
 t = rat[["rotation_stock", "jours_stock", "delai_clients_j", "delai_fournisseurs_j", "bfr", "bfr_jours_ca"]].T
-t.index = ["Rotation du stock (par an)", "Jours de stock", "Délai clients (jours)", "Délai fournisseurs (jours)", "BFR (€)", "BFR en jours de CA"]
-txt = t.astype(object).apply(lambda r: r.map(lambda v: fr(v, 0 if r.name == "BFR (€)" else 1)), axis=1)
+t.index = ["Rotation du stock (par an)", "Jours de stock", "Délai clients (jours)", "Délai fournisseurs (jours)", "BFR ($)", "BFR en jours de CA"]
+txt = t.astype(object).apply(lambda r: r.map(lambda v: fr(v, 0 if r.name == "BFR ($)" else 1)), axis=1)
 print(txt.to_string())
 ```
 <!--sortie-->
@@ -68,17 +68,17 @@ Rotation du stock (par an)     4,4      4,3      4,2
 Jours de stock                83,0     84,6     86,3
 Délai clients (jours)         10,6     10,6     10,6
 Délai fournisseurs (jours)    42,6     42,6     42,6
-BFR (€)                     94 583  101 762  114 186
+BFR ($)                     94 583  101 762  114 186
 BFR en jours de CA            36,4     37,5     37,8
 ```
 
-Le BFR passe de 94 583 € à 114 186 € : l'activité exige **19 603 € de financement de plus** en deux ans, soit plus du tiers du résultat d'exploitation cumulé de 2024 et 2025 (57 478 €). Autrement dit, **une partie du résultat n'est pas de la trésorerie** : elle dort dans le stock. Un résultat positif et une trésorerie qui baisse sont compatibles, et c'est un classique de la croissance.
+Le BFR passe de 94 583 \$ à 114 186 \$ : l'activité exige **19 603 \$ de financement de plus** en deux ans, soit plus du tiers du résultat d'exploitation cumulé de 2024 et 2025 (57 478 \$). Autrement dit, **une partie du résultat n'est pas de la trésorerie** : elle dort dans le stock. Un résultat positif et une trésorerie qui baisse sont compatibles, et c'est un classique de la croissance.
 
 > 💡 **Intuition.** Le résultat dit si l'on est **rentable** ; la trésorerie dit si l'on est **solvable** ; le BFR fait le lien entre les deux. Une entreprise qui grandit vite a besoin de plus de stock, donc de plus de financement : elle peut manquer d'argent alors qu'elle gagne de l'argent.
 
 ### 9.2.4 Liquidité et endettement : l'entreprise est-elle solide ?
 
-La **liquidité** mesure la capacité de payer ses dettes à court terme. On rapporte l'actif qui se transforme en argent dans l'année (stock, créances, trésorerie) aux dettes exigibles dans l'année (fournisseurs, autres dettes, et la part de l'emprunt à rembourser, que nous supposons égale à 15 000 € par an). La **liquidité générale** utilise tout cet actif ; la **liquidité immédiate** seulement la trésorerie.
+La **liquidité** mesure la capacité de payer ses dettes à court terme. On rapporte l'actif qui se transforme en argent dans l'année (stock, créances, trésorerie) aux dettes exigibles dans l'année (fournisseurs, autres dettes, et la part de l'emprunt à rembourser, que nous supposons égale à 15 000 \$ par an). La **liquidité générale** utilise tout cet actif ; la **liquidité immédiate** seulement la trésorerie.
 
 L'**endettement** compare l'emprunt aux capitaux propres, et l'**autonomie financière** la part des capitaux propres dans l'ensemble des financements.
 
@@ -96,7 +96,7 @@ Emprunt / capitaux propres  0,56  0,43  0,30
 Autonomie financière        0,43  0,46  0,50
 ```
 
-La liquidité générale est stable, autour de 2,0 : l'entreprise dispose de deux euros d'actif à court terme pour chaque euro de dette à court terme. La liquidité immédiate est de 0,84 : la trésorerie seule ne couvre pas **toutes** les dettes exigibles, mais le stock est vendable. Surtout, l'**endettement baisse** (de 0,56 à 0,30) et l'autonomie financière monte (de 0,43 à 0,50) : l'entreprise rembourse son emprunt et conserve ses bénéfices. Elle est de plus en plus solide, et c'est une autre réponse à la gérante : la rentabilité est faible, mais la **structure financière s'améliore**.
+La liquidité générale est stable, autour de 2,0 : l'entreprise dispose de deux dollars d'actif à court terme pour chaque dollar de dette à court terme. La liquidité immédiate est de 0,84 : la trésorerie seule ne couvre pas **toutes** les dettes exigibles, mais le stock est vendable. Surtout, l'**endettement baisse** (de 0,56 à 0,30) et l'autonomie financière monte (de 0,43 à 0,50) : l'entreprise rembourse son emprunt et conserve ses bénéfices. Elle est de plus en plus solide, et c'est une autre réponse à la gérante : la rentabilité est faible, mais la **structure financière s'améliore**.
 
 > 🧭 **En pratique.** Il n'existe pas de seuil universel : un ratio de liquidité « acceptable » dépend du secteur, de la saison et des habitudes de paiement. On compare une entreprise à **elle-même dans le temps** et à des entreprises **semblables**, jamais à une valeur magique.
 
@@ -104,7 +104,7 @@ La liquidité générale est stable, autour de 2,0 : l'entreprise dispose de deu
 
 Deux façons très simples de lire des comptes méritent des noms.
 
-- L'**analyse horizontale** compare une même ligne **dans le temps** : le chiffre d'affaires croît de 11,4 %, le résultat de 126,6 %, le stock de 10,4 % (de 146 660 € à 161 898 €), le marketing de 22,0 % (de 59 975 € à 73 145 €).
+- L'**analyse horizontale** compare une même ligne **dans le temps** : le chiffre d'affaires croît de 11,4 %, le résultat de 126,6 %, le stock de 10,4 % (de 146 660 \$ à 161 898 \$), le marketing de 22,0 % (de 59 975 \$ à 73 145 \$).
 - L'**analyse verticale** exprime chaque ligne **en pourcentage d'une base** (le chiffre d'affaires pour le compte de résultat, le total du bilan pour le bilan) : le personnel pèse 12,8 % du chiffre d'affaires, le stock 39,7 % du total du bilan.
 
 ```python

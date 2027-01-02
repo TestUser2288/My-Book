@@ -4,7 +4,7 @@ Cette section construit la régression pas à pas : d'abord une droite sur six p
 
 ### 3.1.1 Une droite qui passe « au mieux » parmi les points
 
-Reprenons les six jours du volume I (section 1.4.1) : la dépense publicitaire $x$ (en euros) et le nombre de commandes $y$ des six premiers jours de novembre 2025 à partir du lundi 3. Le nuage est dispersé ; on veut pourtant une **règle** qui, à une dépense, associe un nombre de commandes **attendu**. La plus simple est une droite :
+Reprenons les six jours du volume I (section 1.4.1) : la dépense publicitaire $x$ (en dollars) et le nombre de commandes $y$ des six premiers jours de novembre 2025 à partir du lundi 3. Le nuage est dispersé ; on veut pourtant une **règle** qui, à une dépense, associe un nombre de commandes **attendu**. La plus simple est une droite :
 
 $$\hat y = a + b\,x .$$
 
@@ -14,9 +14,9 @@ $$b=\frac{\sum (x_i-\bar x)(y_i-\bar y)}{\sum (x_i-\bar x)^2}=\frac{S_{xy}}{S_{x
 
 La droite passe toujours par le point moyen $(\bar x,\bar y)$, et sa **pente** $b$ est la covariance divisée par la variance de $x$. Avec les sommes du volume I ($S_{xy}=2\,948{,}7$, $S_{xx}=74\,298{,}8$, $\bar x=395{,}2$ et $\bar y=46{,}3$) :
 
-$$b=\frac{2\,948{,}7}{74\,298{,}8}\approx {{pente6:.4f}}\ \text{commande par euro},\qquad a=46{,}3-{{pente6:.4f}}\times395{,}2\approx {{ord6:.1f}}.$$
+$$b=\frac{2\,948{,}7}{74\,298{,}8}\approx {{pente6:.4f}}\ \text{commande par dollar},\qquad a=46{,}3-{{pente6:.4f}}\times395{,}2\approx {{ord6:.1f}}.$$
 
-Soit une prévision de {{ord6:.1f}} commandes pour une dépense nulle, plus {{pente6x100:.1f}} commandes pour chaque centaine d'euros dépensés. Le tableau suivant donne, pour chaque jour, la valeur prévue et le résidu.
+Soit une prévision de {{ord6:.1f}} commandes pour une dépense nulle, plus {{pente6x100:.1f}} commandes pour chaque centaine de dollars dépensés. Le tableau suivant donne, pour chaque jour, la valeur prévue et le résidu.
 
 ```python hide-code
 x6 = np.array([242, 358, 374, 583, 325, 489.]); y6 = np.array([32, 45, 32, 41, 58, 70.])
@@ -26,7 +26,7 @@ sxy, sxx = ((x6 - x6.mean()) * (y6 - y6.mean())).sum(), ((x6 - x6.mean()) ** 2).
 b6 = sxy / sxx; a6 = y6.mean() - b6 * x6.mean()
 fit6 = a6 + b6 * x6; res6 = y6 - fit6
 r2_6 = 1 - (res6 ** 2).sum() / ((y6 - y6.mean()) ** 2).sum()
-tab6 = pd.DataFrame({"x (pub, €)": x6.astype(int), "y (commandes)": y6.astype(int), "prévu": fit6.round(1), "résidu e": res6.round(1), "e au carré": (res6 ** 2).round(1)})
+tab6 = pd.DataFrame({"x (pub, $)": x6.astype(int), "y (commandes)": y6.astype(int), "prévu": fit6.round(1), "résidu e": res6.round(1), "e au carré": (res6 ** 2).round(1)})
 print(tab6.to_string(index=False))
 print("somme des carrés des résidus :", round((res6 ** 2).sum(), 1), "| somme des résidus :", round(res6.sum(), 1))
 NUM("pente6", round(b6, 6)); NUM("ord6", round(a6, 3)); NUM("pente6x100", round(b6 * 100, 3)); NUM("r2_6", round(r2_6, 4))
@@ -49,7 +49,7 @@ xx = np.linspace(200, 620, 50); ax.plot(xx, a6 + b6 * xx, color=ORANGE, lw=1.8)
 for xi, yi, fi in zip(x6, y6, fit6):
     ax.plot([xi, xi], [yi, fi], color=MUET, lw=1.0, ls="--")
 ax.axhline(y6.mean(), color=MUET, lw=0.8, alpha=0.6); ax.text(205, y6.mean() + 1.2, "moyenne des commandes", fontsize=8, color=MUET)
-ax.set_xlabel("Dépense publicitaire du jour (€)"); ax.set_ylabel("Commandes du jour")
+ax.set_xlabel("Dépense publicitaire du jour ($)"); ax.set_ylabel("Commandes du jour")
 ax.set_title("La droite qui minimise la somme des carrés des écarts", loc="left")
 fig.savefig("figures/ch03-moindres-carres.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 ```
@@ -72,7 +72,7 @@ NUM("naif_t", round(naif.tvalues["depense_pub"], 1)); NUM("naif_r2aj", round(nai
 
 Le tableau précédent contient, pour chaque coefficient, six nombres. Les connaître tous, et savoir à quoi ils servent, est la première compétence d'un analyste qui utilise une régression.
 
-- **`Coef.`** : l'estimation. La pente vaut {{naif_pente:.4f}} : en moyenne, **un euro de publicité de plus le même jour s'accompagne de {{naif_pente:.3f}} commande de plus**, soit environ {{naif_pente100:.1f}} commandes pour 100 €. L'ordonnée ({{naif_ord:.1f}}) est le nombre de commandes attendu pour une dépense nulle.
+- **`Coef.`** : l'estimation. La pente vaut {{naif_pente:.4f}} : en moyenne, **un dollar de publicité de plus le même jour s'accompagne de {{naif_pente:.3f}} commande de plus**, soit environ {{naif_pente100:.1f}} commandes pour 100 \$. L'ordonnée ({{naif_ord:.1f}}) est le nombre de commandes attendu pour une dépense nulle.
 - **`Std.Err.`** : l'**erreur type**, c'est-à-dire l'incertitude de l'estimation due à l'échantillon (volume I, section 1.3). Plus il y a de jours, plus elle est petite ; plus les points sont dispersés, plus elle est grande. Ici, {{naif_se:.4f}}.
 - **`t`** : le coefficient divisé par son erreur type ({{naif_t:.1f}}). Ordre de grandeur utile : un $|t|$ supérieur à 2 signale un coefficient que le hasard d'échantillonnage explique mal.
 - **`P>|t|`** : la **p-valeur** : la probabilité d'obtenir un coefficient au moins aussi éloigné de zéro **si** l'effet réel était nul. Elle est ici indiquée comme nulle (en réalité inférieure à 0,0005). Attention : elle ne dit ni si l'effet est grand, ni s'il est causal.
@@ -86,7 +86,7 @@ Avec 1 090 jours et une seule variable, la correction est minuscule ; elle devie
 
 > 💡 **Intuition.** Une régression est un **résumé** : elle remplace un nuage de points par une règle et un ordre de grandeur de ses erreurs. L'erreur type et l'intervalle de confiance répondent à « si j'avais observé d'autres jours, de combien le coefficient aurait-il changé ? ». Le $R^2$, lui, répond à une question différente : « de combien le modèle réduit-il l'incertitude sur les commandes d'un jour donné ? ». Un coefficient peut être très **précis** (petit intervalle) et un $R^2$ pourtant **faible**.
 
-La droite ci-dessus affirme que la publicité fait gagner {{naif_pente100:.1f}} commandes par centaine d'euros. Hélas, c'est le **même** piège que celui de la section 1.4.3 du volume I, et nous allons le défaire en ajoutant des variables.
+La droite ci-dessus affirme que la publicité fait gagner {{naif_pente100:.1f}} commandes par centaine de dollars. Hélas, c'est le **même** piège que celui de la section 1.4.3 du volume I, et nous allons le défaire en ajoutant des variables.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.1 et exercices 3.1 à 3.3.
 
@@ -98,7 +98,7 @@ $$y = \beta_0+\beta_1x_1+\beta_2x_2+\dots+\beta_px_p+\varepsilon .$$
 
 Chaque coefficient $\beta_k$ se lit alors **« toutes choses égales par ailleurs »** : c'est la variation moyenne de $y$ quand $x_k$ augmente d'une unité **et que toutes les autres variables du modèle restent fixes**. C'est l'idée qui répond à la gérante : comparer des jours de promotion et des jours sans promotion **qui se ressemblent par ailleurs** (même jour de la semaine, même mois, même tendance), au lieu de comparer des soldes de janvier à des journées de décembre.
 
-Nous utiliserons une variable plus parlante que la dépense du jour : la **dépense des sept derniers jours** `pub_hebdo`, en milliers d'euros (une publicité agit plus qu'un jour). Nous prenons aussi le **logarithme** des commandes comme grandeur à expliquer, ce qui permettra de lire les coefficients en pourcentage (section 3.1.5). Le modèle complet est le suivant ; la syntaxe « formule » de `statsmodels` s'écrit presque comme l'équation.
+Nous utiliserons une variable plus parlante que la dépense du jour : la **dépense des sept derniers jours** `pub_hebdo`, en milliers de dollars (une publicité agit plus qu'un jour). Nous prenons aussi le **logarithme** des commandes comme grandeur à expliquer, ce qui permettra de lire les coefficients en pourcentage (section 3.1.5). Le modèle complet est le suivant ; la syntaxe « formule » de `statsmodels` s'écrit presque comme l'équation.
 
 ```python
 f = "np.log(nb_commandes) ~ promo_active + pub_hebdo + pluie_jour + C(jour_semaine) + C(mois) + t"
@@ -122,7 +122,7 @@ NUM("pub_hebdo_sd", round(jr["pub_hebdo"].std(), 2)); NUM("pub_hebdo_min", round
 Les quatre lignes affichées sont les **effets d'intérêt**. Le tableau complet compte {{n_param}} coefficients, car il contient aussi les jours de la semaine et les mois (section 3.1.4). Lisons-les en pourcentage (nous verrons au 3.1.5 pourquoi $e^{\beta}-1$) :
 
 - **La promotion** : {{promo_pct:+.1f}} % de commandes les jours de promotion, avec un intervalle de confiance de {{promo_lo:+.1f}} % à {{promo_hi:+.1f}} %. L'effet est net : l'intervalle est loin de zéro.
-- **La publicité** : {{pub_pct:+.2f}} % de commandes pour 1 000 € dépensés de plus sur la semaine, avec un intervalle de {{pub_lo:+.1f}} % à {{pub_hi:+.1f}} %. L'intervalle **contient zéro** : le modèle **ne détecte pas** d'effet de la publicité. Ce n'est pas la même chose que de dire qu'il n'y en a pas, nous y reviendrons.
+- **La publicité** : {{pub_pct:+.2f}} % de commandes pour 1 000 \$ dépensés de plus sur la semaine, avec un intervalle de {{pub_lo:+.1f}} % à {{pub_hi:+.1f}} %. L'intervalle **contient zéro** : le modèle **ne détecte pas** d'effet de la publicité. Ce n'est pas la même chose que de dire qu'il n'y en a pas, nous y reviendrons.
 - **La pluie** : {{pluie_pct:+.1f}} % de commandes les jours de pluie, intervalle de {{pluie_lo:+.1f}} % à {{pluie_hi:+.1f}} % : plutôt négatif, mais proche de ce que le hasard peut produire.
 - **Le temps** (en années) : {{trend_pct:+.1f}} % de commandes par an, toutes choses égales par ailleurs : la tendance de fond de la boutique.
 
@@ -149,18 +149,18 @@ t["R2"] = t["r2"].map("{:.2f}".format)
 print(t[["modèle", "promo", "pub", "pub (IC 95 %)", "R2"]].to_string(index=False))
 ```
 
-C'est le résultat central de la section. Dans le modèle A, qui ne contrôle rien, **la publicité semble multiplier les commandes de {{mA_pub:+.0f}} % par millier d'euros** hebdomadaire et **la promotion semble inutile** ({{mA_promo:+.1f}} %). Chaque ajout de variable corrige un peu : le jour de la semaine (B) ne change presque rien, mais le **mois** (C) fait tout basculer. Pourquoi ? Parce que la dépense publicitaire est **plus forte en novembre-décembre et au printemps**, quand les ventes sont déjà hautes pour d'autres raisons, et que les promotions tombent dans les creux de janvier et de l'été : les comparer sans tenir compte du mois, c'est comparer des saisons, pas des effets.
+C'est le résultat central de la section. Dans le modèle A, qui ne contrôle rien, **la publicité semble multiplier les commandes de {{mA_pub:+.0f}} % par millier de dollars** hebdomadaire et **la promotion semble inutile** ({{mA_promo:+.1f}} %). Chaque ajout de variable corrige un peu : le jour de la semaine (B) ne change presque rien, mais le **mois** (C) fait tout basculer. Pourquoi ? Parce que la dépense publicitaire est **plus forte en novembre-décembre et au printemps**, quand les ventes sont déjà hautes pour d'autres raisons, et que les promotions tombent dans les creux de janvier et de l'été : les comparer sans tenir compte du mois, c'est comparer des saisons, pas des effets.
 
 > ⚠️ **Piège.** Un coefficient n'est jamais « l'effet de la variable » : c'est l'effet **conditionnel aux autres variables du modèle**. Changez la liste des variables, et le coefficient change, parfois de signe. Le choix des variables à contrôler est une décision d'analyste (il faut contrôler ce qui influence à la fois la cause supposée et le résultat, comme la saison), pas un détail technique.
 
-![Effet estimé de la publicité (par millier d'euros hebdomadaire) et de la promotion, selon les variables de contrôle ajoutées.](figures/ch03-marche-par-marche.png)
+![Effet estimé de la publicité (par millier de dollars hebdomadaire) et de la promotion, selon les variables de contrôle ajoutées.](figures/ch03-marche-par-marche.png)
 
 ```python hide
 fig, axs = plt.subplots(1, 2, figsize=(9, 3.4), sharey=False)
 noms = ["A", "B", "C", "D"]
 axs[0].bar(noms, marches["pub"], color=[ROUGE, MUET, MUET, BLEU]); axs[0].axhline(0, color=ENCRE2, lw=0.8)
 axs[0].errorbar(noms, marches["pub"], yerr=[marches["pub"] - marches["pub_lo"], marches["pub_hi"] - marches["pub"]], fmt="none", ecolor=ENCRE2, lw=1, capsize=3)
-axs[0].set_title("Effet de la publicité (% par k€ hebdo.)", loc="left", fontsize=10); axs[0].set_xlabel("modèle")
+axs[0].set_title("Effet de la publicité (% par k$ hebdo.)", loc="left", fontsize=10); axs[0].set_xlabel("modèle")
 axs[1].bar(noms, marches["promo"], color=[ROUGE, MUET, MUET, BLEU]); axs[1].axhline(0, color=ENCRE2, lw=0.8)
 axs[1].set_title("Effet de la promotion (%)", loc="left", fontsize=10); axs[1].set_xlabel("modèle")
 for i, v in enumerate(marches["pub"]):
@@ -325,7 +325,7 @@ La comparaison avec ce qui a été programmé est la meilleure façon de savoir 
 | Effet | Estimation (intervalle à 95 %) | Vérité programmée |
 |---|---|---|
 | Promotion | {{promo_pct:+.1f}} % ({{promo_lo:+.1f}} ; {{promo_hi:+.1f}}) | +18 % de commandes |
-| Publicité, par 1 000 € hebdomadaires | {{pub_pct:+.1f}} % ({{pub_lo:+.1f}} ; {{pub_hi:+.1f}}) | +1,5 % |
+| Publicité, par 1 000 \$ hebdomadaires | {{pub_pct:+.1f}} % ({{pub_lo:+.1f}} ; {{pub_hi:+.1f}}) | +1,5 % |
 | Pluie | {{pluie_pct:+.1f}} % ({{pluie_lo:+.1f}} ; {{pluie_hi:+.1f}}) | environ −1,7 % en moyenne (−8 % en boutique, +5 % sur le site, selon le poids de chaque canal) |
 | Samedi par rapport à lundi | {{p_sam:+.1f}} % | +47 % (1,40 contre 0,95) |
 | Tendance par an | {{trend_pct:+.1f}} % | +6 % |

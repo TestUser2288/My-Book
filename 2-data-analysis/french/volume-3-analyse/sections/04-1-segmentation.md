@@ -18,7 +18,7 @@ g = O.table_clients(cmd, lig)
 
 ### 4.1.1 Pourquoi segmenter : une action différente par groupe
 
-Une segmentation ne vaut pas par la beauté de ses groupes, mais par **les décisions qu'elle permet**. La gérante a une enveloppe pour les fêtes : avec un seul groupe, elle envoie le même message à tous et dépense autant pour une cliente qui commande douze fois par an que pour un client qui n'a pas acheté depuis deux ans. Avec des segments, elle peut remercier les premiers, relancer les seconds, et ne pas dépenser un euro pour ceux qui reviendraient de toute façon.
+Une segmentation ne vaut pas par la beauté de ses groupes, mais par **les décisions qu'elle permet**. La gérante a une enveloppe pour les fêtes : avec un seul groupe, elle envoie le même message à tous et dépense autant pour une cliente qui commande douze fois par an que pour un client qui n'a pas acheté depuis deux ans. Avec des segments, elle peut remercier les premiers, relancer les seconds, et ne pas dépenser un dollar pour ceux qui reviendraient de toute façon.
 
 On distingue deux familles de segmentations, qui se complètent.
 
@@ -70,14 +70,14 @@ Pour qu'une règle statistique soit autre chose qu'une boîte noire, calculons-l
 3. on recalcule chaque centre comme la **moyenne** de ses clients ;
 4. on recommence les étapes 2 et 3 jusqu'à ce que les affectations ne changent plus.
 
-Six clients, deux variables : le nombre de commandes et le panier moyen (en €).
+Six clients, deux variables : le nombre de commandes et le panier moyen (en \$).
 
 | Client | A | B | C | D | E | F |
 |---|---|---|---|---|---|---|
 | Commandes | 1 | 2 | 2 | 9 | 10 | 12 |
 | Panier moyen | 60 | 80 | 70 | 95 | 110 | 100 |
 
-Les deux variables n'ont pas la même échelle (des unités contre des dizaines d'euros) : on les **standardise** d'abord, c'est-à-dire que l'on retire la moyenne et que l'on divise par l'écart-type. Les moyennes sont 6 commandes et 85,83 €, les écarts-types 4,43 et 17,42. On obtient les valeurs standardisées suivantes, puis les distances euclidiennes aux deux centres de départ (on prend les clients A et F, au hasard).
+Les deux variables n'ont pas la même échelle (des unités contre des dizaines de dollars) : on les **standardise** d'abord, c'est-à-dire que l'on retire la moyenne et que l'on divise par l'écart-type. Les moyennes sont 6 commandes et 85,83 \$, les écarts-types 4,43 et 17,42. On obtient les valeurs standardisées suivantes, puis les distances euclidiennes aux deux centres de départ (on prend les clients A et F, au hasard).
 
 | Client | Commandes (z) | Panier (z) | Distance à A | Distance à F | Segment |
 |---|---|---|---|---|---|
@@ -133,7 +133,7 @@ Chasseurs de promotions     392
 Name: count, dtype: int64
 ```
 
-Que se passe-t-il si l'on oublie ces précautions ? Les mêmes cinq variables, en unités naturelles (commandes, euros, jours, parts), donnent des groupes **très différents** : le nombre de jours depuis la dernière commande, qui varie sur des centaines d'unités, écrase les parts qui varient entre 0 et 1. Le résultat concorde faiblement avec le précédent (indice de Rand ajusté de 0,35 : 1 pour des groupes identiques, 0 pour des groupes sans rapport).
+Que se passe-t-il si l'on oublie ces précautions ? Les mêmes cinq variables, en unités naturelles (commandes, dollars, jours, parts), donnent des groupes **très différents** : le nombre de jours depuis la dernière commande, qui varie sur des centaines d'unités, écrase les parts qui varient entre 0 et 1. Le résultat concorde faiblement avec le précédent (indice de Rand ajusté de 0,35 : 1 pour des groupes identiques, 0 pour des groupes sans rapport).
 
 ```python hide-code
 Xr = pd.DataFrame({"n": g["n"], "panier": g["panier"], "rec": g["rec"], "site": g["site"], "promo": g["promo"]})
@@ -214,7 +214,7 @@ figure : ch04-profils-segments.png
 On y lit quatre profils.
 
 - **Les réguliers actifs** (2 295 clients, 48 % de la clientèle active) : près de 13 commandes en trois ans, une dernière commande vieille de 29 jours en médiane. Ils réalisent **82 % du chiffre d'affaires**.
-- **Les chasseurs de promotions** (392 clients) : seulement 2,3 commandes en moyenne, un panier plus petit (85 €), et **76 % de leurs commandes passent par un code promotionnel**. C'est le profil le plus facile à reconnaître, la carte de chaleur le désigne par la valeur +2,6 sur la part de promotions.
+- **Les chasseurs de promotions** (392 clients) : seulement 2,3 commandes en moyenne, un panier plus petit (85 \$), et **76 % de leurs commandes passent par un code promotionnel**. C'est le profil le plus facile à reconnaître, la carte de chaleur le désigne par la valeur +2,6 sur la part de promotions.
 - **Les dormants du Site** (1 053 clients) et **les dormants de la Boutique** (1 066 clients) : trois commandes environ, dont la dernière date de 220 jours et 290 jours en médiane ; ce qui les sépare est le **canal** (76 % de commandes sur le Site contre 10 %).
 
 Un nom doit **suggérer l'action**. « Réguliers actifs » : on les remercie. « Chasseurs de promotions » : une étiquette à **tester** avant d'agir (voir la section suivante : elle tient mal dans le temps). « Dormants » : on les relance, par le canal qu'ils utilisent. Un nom comme « segment 3 » ne dit rien à la gérante, qui oubliera de s'en servir.
@@ -258,7 +258,7 @@ g0[["n2", "ca2"]] = g0[["n2", "ca2"]].fillna(0)
 val = g0.groupby("segment").agg(eff=("n", "size"), achat=("n2", lambda s: (s > 0).mean() * 100), ca2=("ca2", "mean")).loc[ordre]
 val.attrs["global"] = (g0["n2"] > 0).mean() * 100
 print(val.round(1).to_string())
-print("ensemble :", len(g0), "clients,", round(val.attrs["global"], 1), "% ont commandé,", round(g0["ca2"].mean(), 1), "€ par client")
+print("ensemble :", len(g0), "clients,", round(val.attrs["global"], 1), "% ont commandé,", round(g0["ca2"].mean(), 1), "$ par client")
 assert [int(x) for x in val["eff"]] == [2018, 431, 896, 1064] and round(val.loc["Réguliers actifs", "achat"], 1) == 83.3
 ```
 <!--sortie-->
@@ -269,7 +269,7 @@ Réguliers actifs         2018   83.3  253.0
 Chasseurs de promotions   431   49.2   91.4
 Dormants du Site          896   45.0   73.8
 Dormants de la Boutique  1064   43.5   76.6
-ensemble : 4409 clients, 62.6 % ont commandé, 158.2 € par client
+ensemble : 4409 clients, 62.6 % ont commandé, 158.2 $ par client
 ```
 
 ```python hide
@@ -282,7 +282,7 @@ figure : ch04-validation-segments.png
 
 ![Part de clients ayant commandé au second semestre 2025, selon le segment construit au 30 juin.](figures/ch04-validation-segments.png)
 
-Les segments **prédisent** : 83 % des réguliers actifs commandent au second semestre et dépensent 253 € en moyenne, contre 43 à 49 % et 74 à 91 € pour les trois autres groupes ; la moyenne générale (63 % et 158 €) cache cet écart. Notez ce que le test **ne dit pas** : les trois derniers segments ne se distinguent presque pas entre eux sur ce critère (43 % à 49 %). Si la gérante voulait un traitement différent pour eux, il faudrait que la différence entre eux soit visible sur *une autre* mesure, par exemple la sensibilité aux promotions. L'exercice 4.4 du cahier fait précisément ce test pour les « chasseurs de promotions » : au second semestre, **15,9 %** de leurs commandes utilisent un code promotionnel, contre 12,5 à 14,1 % pour les trois autres segments. Leur étiquette, fondée sur 76 % de commandes avec code sur deux ou trois commandes en tout, était en grande partie un **effet de petits nombres** : le nom promettait plus que les données ne tiennent.
+Les segments **prédisent** : 83 % des réguliers actifs commandent au second semestre et dépensent 253 \$ en moyenne, contre 43 à 49 % et 74 à 91 \$ pour les trois autres groupes ; la moyenne générale (63 % et 158 \$) cache cet écart. Notez ce que le test **ne dit pas** : les trois derniers segments ne se distinguent presque pas entre eux sur ce critère (43 % à 49 %). Si la gérante voulait un traitement différent pour eux, il faudrait que la différence entre eux soit visible sur *une autre* mesure, par exemple la sensibilité aux promotions. L'exercice 4.4 du cahier fait précisément ce test pour les « chasseurs de promotions » : au second semestre, **15,9 %** de leurs commandes utilisent un code promotionnel, contre 12,5 à 14,1 % pour les trois autres segments. Leur étiquette, fondée sur 76 % de commandes avec code sur deux ou trois commandes en tout, était en grande partie un **effet de petits nombres** : le nom promettait plus que les données ne tiennent.
 
 > ⚠️ **Piège : les segments bougent.** Une segmentation décrit les clients à **une date**. Entre le 30 juin et le 31 décembre, **22,5 %** des clients présents aux deux dates changent de segment (77,5 % restent dans le leur). Refaire la segmentation périodiquement, avec les mêmes variables et les mêmes règles de nommage, est une tâche courante ; la comparer à la précédente en fait un outil de suivi (qui entre chez les réguliers ? qui en sort ?).
 

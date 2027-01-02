@@ -14,11 +14,11 @@ Une cible raisonnable est **ancrée dans ce qui s'est déjà produit**. Voici l'
 
 ```python
 ca_ht = d["cr"].assign(annee=d["cr"]["mois"].str[:4]).groupby("annee")["ca_ht"].sum()
-print(pd.DataFrame({"CA HT (€)": ca_ht.round(0).astype(int), "croissance (%)": (ca_ht.pct_change() * 100).round(1)}).to_string())
+print(pd.DataFrame({"CA HT ($)": ca_ht.round(0).astype(int), "croissance (%)": (ca_ht.pct_change() * 100).round(1)}).to_string())
 ```
 <!--sortie-->
 ```text
-       CA HT (€)  croissance (%)
+       CA HT ($)  croissance (%)
 annee                           
 2023      949111             NaN
 2024      991218             4.4
@@ -93,13 +93,13 @@ print(pos[["indicateur", "boutique", "quartile_1", "mediane", "quartile_3", "pos
                         indicateur  boutique  quartile_1  mediane  quartile_3      position
        Taux de marge brute (HT, %)     37.96        33.0     38.0        42.0 dans la norme
         Taux de retour (lignes, %)      6.29         3.5      5.5         8.5 dans la norme
-                  Panier moyen (€)    102.33        70.0     92.0       118.0 dans la norme
+                  Panier moyen ($)    102.33        70.0     92.0       118.0 dans la norme
     Taux de conversion du site (%)      4.78         1.8      2.6         3.8      meilleur
        Part du site dans le CA (%)     46.63        20.0     35.0        50.0 dans la norme
         Rotation du stock (par an)      4.23         3.0      4.2         5.8 dans la norme
       Taux de rupture de stock (%)      7.36         2.0      4.0         7.0     moins bon
           Livraisons à l'heure (%)     73.47        86.0     92.0        96.0     moins bon
-Coût d'acquisition d'un client (€)     98.58        11.0     18.0        27.0     moins bon
+Coût d'acquisition d'un client ($)     98.58        11.0     18.0        27.0     moins bon
     Clients actifs sur 12 mois (%)     64.58        30.0     42.0        55.0      meilleur
     Frais de personnel / CA HT (%)     12.78        19.0     24.0        29.0 à interpréter
 ```
@@ -119,7 +119,7 @@ figure : ch06-benchmark.png
 Quatre enseignements.
 
 - **La conversion du site (4,78 %) et la part des clients actifs (64,6 %) dépassent le troisième quartile** du secteur : des points forts, mais à vérifier avant d'être fêtés. La conversion d'un site dépend de la définition de la session et du trafic ; un trafic très qualifié (e-mail, direct) la gonfle.
-- **Les livraisons à l'heure (73,5 %), la rupture de stock (7,4 %) et le coût d'acquisition d'un client (98,6 €)** sont du **mauvais côté** : les deux premiers confirment l'inquiétude de la gérante ; l'écart du dernier (98,6 € contre une médiane de 18 €) est si grand qu'il faut d'abord **vérifier la définition** (clients nouveaux ou clients inscrits, dépenses de marketing comprises ou non) avant d'y voir un problème commercial.
+- **Les livraisons à l'heure (73,5 %), la rupture de stock (7,4 %) et le coût d'acquisition d'un client (98,6 \$)** sont du **mauvais côté** : les deux premiers confirment l'inquiétude de la gérante ; l'écart du dernier (98,6 \$ contre une médiane de 18 \$) est si grand qu'il faut d'abord **vérifier la définition** (clients nouveaux ou clients inscrits, dépenses de marketing comprises ou non) avant d'y voir un problème commercial.
 - **Les frais de personnel rapportés au chiffre d'affaires (12,8 %)** sont très inférieurs à la médiane : on ne sait pas si c'est une bonne nouvelle (efficacité) ou un signe de sous-effectif. L'indicateur n'a **pas de sens unique** : il est « à interpréter », et la fiche doit le dire.
 - Les indicateurs « dans la norme » ne sont pas pour autant bons : **la norme du secteur peut être médiocre**.
 

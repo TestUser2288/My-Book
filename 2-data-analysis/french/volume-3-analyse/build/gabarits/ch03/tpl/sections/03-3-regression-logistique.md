@@ -142,7 +142,7 @@ La calibration est excellente, ce qui est normal : un modèle logistique avec le
 
 ### 3.3.5 Choisir un seuil selon les coûts
 
-Quel seuil retenir ? Il n'y a **pas** de bon seuil universel : le bon seuil est celui qui rend **rentable** l'action que l'on déclenche. Supposons (hypothèses d'illustration) qu'une ligne retournée coûte {{cout_retour:.0f}} € à la boutique (transport aller-retour, manutention, perte de revente), qu'une vérification avant expédition (contrôle du colis, message au client) coûte {{cout_action:.2f}} € par ligne et qu'elle évite le retour dans {{succes:.0%}} des cas où il aurait eu lieu.
+Quel seuil retenir ? Il n'y a **pas** de bon seuil universel : le bon seuil est celui qui rend **rentable** l'action que l'on déclenche. Supposons (hypothèses d'illustration) qu'une ligne retournée coûte {{cout_retour:.0f}} \$ à la boutique (transport aller-retour, manutention, perte de revente), qu'une vérification avant expédition (contrôle du colis, message au client) coûte {{cout_action:.2f}} \$ par ligne et qu'elle évite le retour dans {{succes:.0%}} des cas où il aurait eu lieu.
 
 ```python hide
 COUT_RETOUR, COUT_ACTION, SUCCES = 18.0, 0.50, 0.40
@@ -151,7 +151,7 @@ NUM("seuil_cout", round(COUT_ACTION / (SUCCES * COUT_RETOUR), 4)); NUM("seuil_pc
 NUM("succes_bas", 0.25); NUM("seuil_bas_pct", round(COUT_ACTION / (0.25 * COUT_RETOUR) * 100, 1))
 ```
 
-Signaler une ligne de probabilité $p$ coûte {{cout_action:.2f}} € et rapporte en espérance $p\times q\times s$ avec $q$ le taux de succès et $s$ le coût d'un retour. L'action est rentable si $p\,q\,s\ge c$, c'est-à-dire pour un seuil
+Signaler une ligne de probabilité $p$ coûte {{cout_action:.2f}} \$ et rapporte en espérance $p\times q\times s$ avec $q$ le taux de succès et $s$ le coût d'un retour. L'action est rentable si $p\,q\,s\ge c$, c'est-à-dire pour un seuil
 
 $$p^{*}=\frac{c}{q\,s}=\frac{{{cout_action:.2f}}}{{{succes:.1f}}\times{{cout_retour:.0f}}}\approx {{seuil_cout:.3f}} .$$
 
@@ -159,11 +159,11 @@ Avec ces hypothèses, le seuil est d'environ {{seuil_pct:.1f}} % : il faut signa
 
 ```python hide-code
 bilan = lg.groupby("canal").agg(lignes=("retour", "size"), retours=("retour", "sum"), p=("p_prevu", "mean"))
-bilan["coût de l'action (€)"] = (bilan["lignes"] * COUT_ACTION).round(0)
-bilan["retours évités (€)"] = (bilan["retours"] * SUCCES * COUT_RETOUR).round(0)
-bilan["gain net (€)"] = bilan["retours évités (€)"] - bilan["coût de l'action (€)"]
+bilan["coût de l'action ($)"] = (bilan["lignes"] * COUT_ACTION).round(0)
+bilan["retours évités ($)"] = (bilan["retours"] * SUCCES * COUT_RETOUR).round(0)
+bilan["gain net ($)"] = bilan["retours évités ($)"] - bilan["coût de l'action ($)"]
 bilan["signalé"] = np.where(bilan["p"] >= COUT_ACTION / (SUCCES * COUT_RETOUR), "oui", "non")
-print(bilan[["lignes", "retours", "coût de l'action (€)", "retours évités (€)", "gain net (€)", "signalé"]].to_string())
+print(bilan[["lignes", "retours", "coût de l'action ($)", "retours évités ($)", "gain net ($)", "signalé"]].to_string())
 ```
 
 Le canal Site dégage un gain net positif, les Réseaux sont à la limite, la Boutique perdrait de l'argent. Mais le **chiffre** dépend entièrement des hypothèses : si l'action n'évite le retour que dans {{succes_bas:.0%}} des cas, le seuil monte à {{seuil_bas_pct:.1f}} % et plus rien n'est rentable. Ce raisonnement est la vraie conclusion : le seuil se déduit **d'un calcul de coûts**, qu'on montre à la gérante avec ses hypothèses, pas d'une valeur « par défaut » de 0,5.

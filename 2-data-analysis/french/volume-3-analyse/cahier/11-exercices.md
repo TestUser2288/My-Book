@@ -202,9 +202,9 @@ NUM a13_t1 18.0
 
 Le taux de retour est de 18,2 % après une livraison à l'heure et de 18,0 % après une livraison tardive ; la p-valeur de 0,77 est grande : **aucune différence détectable**.
 
-**À vous.** Estimez le coût annuel de la casse du transporteur C si l'on suppose un coût de 100 € par colis abîmé. Que valent 100 € si le colis contenait un produit de marge moyenne 10 € ?
+**À vous.** Estimez le coût annuel de la casse du transporteur C si l'on suppose un coût de 100 \$ par colis abîmé. Que valent 100 \$ si le colis contenait un produit de marge moyenne 10 \$ ?
 
-**Piste.** Environ 49 colis abîmés par an pour C (147 en trois ans), soit 4 900 € de remplacement à 100 € le colis ; en marge, la perte est de 10 € par colis si le client est remboursé et le produit revendu, beaucoup plus s'il faut le remplacer : le coût dépend de la politique, ce qui doit être précisé avec la gérante.
+**Piste.** Environ 49 colis abîmés par an pour C (147 en trois ans), soit 4 900 \$ de remplacement à 100 \$ le colis ; en marge, la perte est de 10 \$ par colis si le client est remboursé et le produit revendu, beaucoup plus s'il faut le remplacer : le coût dépend de la politique, ce qui doit être précisé avec la gérante.
 
 ### Application 11.4 — Ruptures et point de commande (sections 11.2.2 et 11.2.3)
 
@@ -304,16 +304,16 @@ D = pp["d"] * 365
 for S in (10, 25, 50):
     qeco = np.sqrt(2 * D * S / (0.20 * cout_u))
     cout = (D / qeco * S + qeco / 2 * 0.20 * cout_u).sum()
-    print("S =", S, "€ | quantité économique moyenne :", round(qeco.mean()), "unités | coût annuel :", round(cout), "€")
+    print("S =", S, "$ | quantité économique moyenne :", round(qeco.mean()), "unités | coût annuel :", round(cout), "$")
 ```
 <!--sortie-->
 ```text
-S = 10 € | quantité économique moyenne : 75 unités | coût annuel : 3574 €
-S = 25 € | quantité économique moyenne : 119 unités | coût annuel : 5651 €
-S = 50 € | quantité économique moyenne : 168 unités | coût annuel : 7992 €
+S = 10 $ | quantité économique moyenne : 75 unités | coût annuel : 3574 $
+S = 25 $ | quantité économique moyenne : 119 unités | coût annuel : 5651 $
+S = 50 $ | quantité économique moyenne : 168 unités | coût annuel : 7992 $
 ```
 
-**À vous.** Quand le coût d'une commande est multiplié par 5 (de 10 à 50 €), de combien la quantité économique est-elle multipliée ? (Piste : racine carrée.)
+**À vous.** Quand le coût d'une commande est multiplié par 5 (de 10 à 50 \$), de combien la quantité économique est-elle multipliée ? (Piste : racine carrée.)
 
 **Piste.** Par $\sqrt{5}\approx 2{,}2$ : la quantité économique varie comme la **racine** du coût de commande, ce qui la rend peu sensible à une erreur sur $S$.
 
@@ -411,7 +411,7 @@ Un produit a une demande journalière de moyenne 2 et d'écart-type 1, un délai
 
 ### Exercice 11.8 ⭐⭐ — La quantité économique et l'erreur sur le coût (section 11.2.5)
 
-Un produit se vend 1 200 unités par an ; une commande coûte 30 €, la détention 3 € par unité et par an. Calculez la quantité économique. Si le coût de commande est en réalité de 60 €, de combien la quantité optimale change-t-elle, et de combien augmente le coût total quand on garde la quantité calculée avec 30 € ?
+Un produit se vend 1 200 unités par an ; une commande coûte 30 \$, la détention 3 \$ par unité et par an. Calculez la quantité économique. Si le coût de commande est en réalité de 60 \$, de combien la quantité optimale change-t-elle, et de combien augmente le coût total quand on garde la quantité calculée avec 30 \$ ?
 
 ### Exercice 11.9 ⭐⭐ — Deux fournisseurs, est-ce différent ? (section 11.3)
 
@@ -558,7 +558,7 @@ Diviser par deux l'incertitude sur le **délai** réduit le stock de sécurité 
 
 ### Corrigé 11.8
 
-À la main : $Q^{*}=\sqrt{2\times1200\times30/3}=\sqrt{24\,000}\approx155$. Avec $S=60$ : $Q^{*}=\sqrt{2\times1200\times60/3}=\sqrt{48\,000}\approx219$, soit $\sqrt2$ fois plus. Garder $Q=155$ alors que l'optimum est 219 : coût $=\frac{1200}{155}\times60+\frac{155}{2}\times3\approx 464{,}5+232{,}5=697$ € contre $\sqrt{2\times1200\times60\times3}\approx657$ € à l'optimum : **6 % de plus** pour une erreur de 100 % sur le coût de commande.
+À la main : $Q^{*}=\sqrt{2\times1200\times30/3}=\sqrt{24\,000}\approx155$. Avec $S=60$ : $Q^{*}=\sqrt{2\times1200\times60/3}=\sqrt{48\,000}\approx219$, soit $\sqrt2$ fois plus. Garder $Q=155$ alors que l'optimum est 219 : coût $=\frac{1200}{155}\times60+\frac{155}{2}\times3\approx 464{,}5+232{,}5=697$ \$ contre $\sqrt{2\times1200\times60\times3}\approx657$ \$ à l'optimum : **6 % de plus** pour une erreur de 100 % sur le coût de commande.
 
 ```python
 f = lambda q, S: 1200 / q * S + q / 2 * 3

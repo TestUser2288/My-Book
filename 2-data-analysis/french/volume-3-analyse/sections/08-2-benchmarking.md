@@ -31,7 +31,7 @@ Réseaux          102.4             38.1               6.9
 Site             101.6             37.9               8.8
 ```
 
-**Lecture.** Les trois canaux ont presque le même panier moyen (de 101,6 € à 103,1 €) et le même taux de marge (de 37,9 % à 38,1 %), mais des **taux de retour très différents** : 3,3 % en Boutique, 6,9 % sur les Réseaux, 8,8 % sur le Site. La comparaison interne désigne tout de suite l'endroit où chercher.
+**Lecture.** Les trois canaux ont presque le même panier moyen (de 101,6 \$ à 103,1 \$) et le même taux de marge (de 37,9 % à 38,1 %), mais des **taux de retour très différents** : 3,3 % en Boutique, 6,9 % sur les Réseaux, 8,8 % sur le Site. La comparaison interne désigne tout de suite l'endroit où chercher.
 
 On peut de même comparer les **catégories** (le taux de marge, le taux de retour) ou les **mois** (un indice de saisonnalité). La règle est de comparer ce qui est **comparable** : le panier moyen d'un canal à un autre, oui ; le chiffre d'affaires de décembre à celui de février, non sans corriger de la saisonnalité (chapitre 5).
 
@@ -126,7 +126,7 @@ Part des frais de personnel dans le CA    12.8             24.0                 
 
 **Lecture.** Le coût d'acquisition est **6,4 fois** la médiane du secteur, les livraisons à l'heure 80 % de la médiane, les frais de personnel 53 %. Ce sont les trois indicateurs les plus éloignés, et ce sont aussi trois indicateurs dont la **définition** diffère : avant de conclure à un problème (ou à un exploit), il faut aligner la définition.
 
-D'autres vérifications sont systématiques : la **période** (douze mois glissants ou année civile ?), la **taille** (une boutique de quelques centaines de milliers d'euros se compare mal à une chaîne), le **périmètre** (tous canaux ou seulement le web ?), et la **source** (qui a produit les chiffres du secteur, sur quel échantillon ?).
+D'autres vérifications sont systématiques : la **période** (douze mois glissants ou année civile ?), la **taille** (une boutique de quelques centaines de milliers de dollars se compare mal à une chaîne), le **périmètre** (tous canaux ou seulement le web ?), et la **source** (qui a produit les chiffres du secteur, sur quel échantillon ?).
 
 ### 8.2.6 Que faire d'un écart avec le secteur ?
 
@@ -179,7 +179,7 @@ print(evo[["indicateur", "valeur 2024", "valeur 2025", "évolution", "sens du ch
 Part des frais de personnel dans le CA         13.1         12.8       -2.4          favorable
 ```
 
-**Lecture.** La marge progresse de 36,2 % à 38,0 % (+4,9 %) et le panier de 98,9 € à 102,3 € (+3,5 %) ; la part du Site gagne plus de quatre points. Mais le taux de retour **se dégrade** (de 5,8 % à 6,3 %), le **coût d'acquisition** augmente de 28 % (de 90 € à 115 €) et les livraisons à l'heure **stagnent** (73,6 % puis 73,5 %). Contrairement à l'écart avec le secteur, cette hausse du coût d'acquisition est une comparaison de **même définition** : c'est un signal à prendre au sérieux, bien plus que l'écart de niveau avec une médiane de secteur.
+**Lecture.** La marge progresse de 36,2 % à 38,0 % (+4,9 %) et le panier de 98,9 \$ à 102,3 \$ (+3,5 %) ; la part du Site gagne plus de quatre points. Mais le taux de retour **se dégrade** (de 5,8 % à 6,3 %), le **coût d'acquisition** augmente de 28 % (de 90 \$ à 115 \$) et les livraisons à l'heure **stagnent** (73,6 % puis 73,5 %). Contrairement à l'écart avec le secteur, cette hausse du coût d'acquisition est une comparaison de **même définition** : c'est un signal à prendre au sérieux, bien plus que l'écart de niveau avec une médiane de secteur.
 
 Un indicateur qui se **dégrade** alors qu'il est « bon » par rapport au secteur appelle une vigilance ; un indicateur « mauvais » mais qui **s'améliore** appelle un suivi plutôt qu'un plan d'urgence. La position (le secteur) et la trajectoire (soi-même) se lisent **ensemble**.
 

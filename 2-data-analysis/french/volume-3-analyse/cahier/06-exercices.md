@@ -52,7 +52,7 @@ import duckdb
 D = os.environ["DONNEES"]
 pd_ = x25["montant"].sum() / x25["id_commande"].nunique()
 sql = duckdb.sql(f"select sum(l.montant) / count(distinct c.id_commande) from read_csv_auto('{D}/lignes_commande.csv') l join read_csv_auto('{D}/commandes.csv') c using (id_commande) where c.date_commande >= '2025-01-01'").fetchone()[0]
-print("pandas :", round(pd_, 2), "| SQL :", round(sql, 2), "| fonction du chapitre :", round(O.kpis(d, 2025)["Panier moyen (€)"], 2))
+print("pandas :", round(pd_, 2), "| SQL :", round(sql, 2), "| fonction du chapitre :", round(O.kpis(d, 2025)["Panier moyen ($)"], 2))
 ```
 <!--sortie-->
 ```text
@@ -70,16 +70,16 @@ pandas : 102.33 | SQL : 102.33 | fonction du chapitre : 102.33
 ```python
 def trois_taux(g):
     par_cmd = g.groupby("id_commande")["retourne"].max()
-    return pd.Series({"lignes (%)": g["retourne"].mean() * 100, "commandes (%)": par_cmd.mean() * 100, "euros (%)": g.loc[g["retourne"], "montant"].sum() / g["montant"].sum() * 100})
+    return pd.Series({"lignes (%)": g["retourne"].mean() * 100, "commandes (%)": par_cmd.mean() * 100, "dollars (%)": g.loc[g["retourne"], "montant"].sum() / g["montant"].sum() * 100})
 print(x25.groupby("canal").apply(trois_taux).round(2).to_string())
 ```
 <!--sortie-->
 ```text
-          lignes (%)  commandes (%)  euros (%)
-canal                                         
-Boutique        3.32           7.44       3.29
-Réseaux         6.93          15.01       6.46
-Site            8.82          18.87       9.16
+          lignes (%)  commandes (%)  dollars (%)
+canal                                           
+Boutique        3.32           7.44         3.29
+Réseaux         6.93          15.01         6.46
+Site            8.82          18.87         9.16
 ```
 
 **Étape 2 — la moyenne des moyennes.** Comparez la moyenne simple des trois taux « lignes » au taux global.
@@ -337,15 +337,15 @@ def lpc(g):
     n = g["id_commande"].nunique(); return len(g) / n, g["montant"].sum() / len(g), g["montant"].sum() / n
 (l0, m0, p0), (l1, m1, p1) = lpc(x24), lpc(x25)
 print("2024 :", round(l0, 3), "x", round(m0, 2), "=", round(l0 * m0, 2), "| 2025 :", round(l1, 3), "x", round(m1, 2), "=", round(l1 * m1, 2))
-print("hausse du panier :", round(p1 - p0, 2), "€ = lignes", round((l1 - l0) * m0, 2), "+ montant par ligne", round(l1 * (m1 - m0), 2))
+print("hausse du panier :", round(p1 - p0, 2), "$ = lignes", round((l1 - l0) * m0, 2), "+ montant par ligne", round(l1 * (m1 - m0), 2))
 ```
 <!--sortie-->
 ```text
 2024 : 2.3 x 42.98 = 98.87 | 2025 : 2.304 x 44.41 = 102.33
-hausse du panier : 3.46 € = lignes 0.16 + montant par ligne 3.3
+hausse du panier : 3.46 $ = lignes 0.16 + montant par ligne 3.3
 ```
 
-Les deux facteurs valent 2,300 lignes par commande et 42,98 € par ligne en 2024, 2,304 et 44,41 € en 2025 : leur produit redonne 98,87 € et 102,33 €. Sur les 3,46 € de hausse du panier, **0,16 € seulement** viennent d'un plus grand nombre de lignes par commande ; **3,30 € viennent du montant par ligne**. Les clients n'achètent pas plus d'articles, ils achètent des articles plus chers (prix catalogue en hausse de 3 % au 1er janvier 2025, et mix).
+Les deux facteurs valent 2,300 lignes par commande et 42,98 \$ par ligne en 2024, 2,304 et 44,41 \$ en 2025 : leur produit redonne 98,87 \$ et 102,33 \$. Sur les 3,46 \$ de hausse du panier, **0,16 \$ seulement** viennent d'un plus grand nombre de lignes par commande ; **3,30 \$ viennent du montant par ligne**. Les clients n'achètent pas plus d'articles, ils achètent des articles plus chers (prix catalogue en hausse de 3 % au 1er janvier 2025, et mix).
 
 ### Corrigé 6.7
 

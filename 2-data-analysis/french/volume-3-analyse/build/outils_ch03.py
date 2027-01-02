@@ -6,7 +6,7 @@ FORMULE = "np.log(nb_commandes) ~ promo_active + pub_hebdo + pluie_jour + C(jour
 
 
 def charger_jours(dossier="donnees"):
-    """un jour par ligne, avec la dépense publicitaire des sept derniers jours (en k€), la pluie en 0/1, le mois et le temps en années"""
+    """un jour par ligne, avec la dépense publicitaire des sept derniers jours (en k$), la pluie en 0/1, le mois et le temps en années"""
     j = pd.read_csv(f"{dossier}/jours_exploitation.csv", parse_dates=["date"])
     j["pub_hebdo"] = j["depense_pub"].rolling(7, min_periods=7).sum() / 1000
     j["mois"] = j["date"].dt.month

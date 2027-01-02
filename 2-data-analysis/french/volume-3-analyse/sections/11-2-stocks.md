@@ -122,7 +122,7 @@ NUM marge_totale_20 115 874
 NUM perte_haute_pct 15.0
 ```
 
-La marge unitaire moyenne de ces produits est de 10,4 € hors taxe. La perte de marge due aux ruptures est donc comprise entre **5 723 €** et **17 333 €** pour l'année 2025, soit au plus 15,0 % de la marge que ces vingt produits ont produite (115 874 €). La fourchette est large, et c'est normal : **elle dit honnêtement ce que le fichier ne sait pas**. On ne présente pas à la gérante un chiffre unique « précis » qui cacherait ce manque de mesure ; on lui propose plutôt de **mesurer** les ventes perdues (par exemple en notant la demande non servie à la caisse et sur le site).
+La marge unitaire moyenne de ces produits est de 10,4 \$ hors taxe. La perte de marge due aux ruptures est donc comprise entre **5 723 \$** et **17 333 \$** pour l'année 2025, soit au plus 15,0 % de la marge que ces vingt produits ont produite (115 874 \$). La fourchette est large, et c'est normal : **elle dit honnêtement ce que le fichier ne sait pas**. On ne présente pas à la gérante un chiffre unique « précis » qui cacherait ce manque de mesure ; on lui propose plutôt de **mesurer** les ventes perdues (par exemple en notant la demande non servie à la caisse et sur le site).
 
 ![Part des jours en rupture par produit : presque tous dépassent l'objectif de 5 % fixé pour l'illustration.](figures/ch11-ruptures.png)
 
@@ -274,7 +274,7 @@ NUM m_double_couv 23.4
 
 La courbe a la forme habituelle : **les premiers jours de stock ajoutés évitent beaucoup de ruptures, les derniers presque aucune**. Doubler le point de commande actuel amène le taux de rupture à 1,9 % pour une couverture de 23,4 jours. Choisir un niveau sur cette courbe n'est pas une question statistique, c'est une **décision de gestion** : combien de jours de stock la gérante accepte-t-elle de financer pour gagner un point de service ?
 
-Pour la lui présenter, il faut traduire en euros. Supposons que l'argent immobilisé coûte 20 % par an (financement, assurance, vieillissement) : c'est une **hypothèse**, que la gérante doit confirmer.
+Pour la lui présenter, il faut traduire en dollars. Supposons que l'argent immobilisé coûte 20 % par an (financement, assurance, vieillissement) : c'est une **hypothèse**, que la gérante doit confirmer.
 
 ```python
 cout_u = prod.set_index("id_produit")["cout_achat"]
@@ -302,7 +302,7 @@ NUM gain_marge_haut 14 055
 NUM ratio_gain_cout 4.7
 ```
 
-Le surplus de stock représente environ **304 unités**, soit 4 937 € au prix d'achat, et un coût de détention de **987 € par an**. En face, la marge sauvée en évitant les ruptures est comprise (selon les deux bornes de la section 11.2.2) entre **4 641 €** et **14 055 €** par an. Même avec la borne basse, la marge sauvée vaut **4,7 fois** le coût de détention : la décision tient **quelle que soit la vraie valeur des ventes perdues**, ce qui est précisément ce que l'on cherche d'une recommandation faite avec une mesure incomplète. Mesurer les ventes perdues, plutôt que de les encadrer, reste la première amélioration à apporter aux données : elle permettrait de choisir le **niveau** de la règle, pas son principe.
+Le surplus de stock représente environ **304 unités**, soit 4 937 \$ au prix d'achat, et un coût de détention de **987 \$ par an**. En face, la marge sauvée en évitant les ruptures est comprise (selon les deux bornes de la section 11.2.2) entre **4 641 \$** et **14 055 \$** par an. Même avec la borne basse, la marge sauvée vaut **4,7 fois** le coût de détention : la décision tient **quelle que soit la vraie valeur des ventes perdues**, ce qui est précisément ce que l'on cherche d'une recommandation faite avec une mesure incomplète. Mesurer les ventes perdues, plutôt que de les encadrer, reste la première amélioration à apporter aux données : elle permettrait de choisir le **niveau** de la règle, pas son principe.
 
 > ⚠️ **Piège.** Un rejeu est un **modèle** : la demande est supposée inchangée quand on change la politique, ce qui est raisonnable ici, mais on suppose aussi que les ruptures passées n'ont pas « caché » de demande. Il ne remplace pas un test en conditions réelles sur quelques produits.
 
@@ -318,7 +318,7 @@ où $D$ est la demande annuelle, $S$ le coût d'une commande et $H$ le coût de 
 
 > 📐 **D'où vient la formule ?** Le premier terme est le nombre de commandes par an multiplié par leur coût fixe, il décroît avec $Q$ ; le second est le stock moyen ($Q/2$, car le stock descend de $Q$ à 0) multiplié par le coût de détention, il croît avec $Q$. La somme est minimale quand les deux termes sont égaux, c'est-à-dire pour $Q^{*}=\sqrt{2DS/H}$, et le coût minimal vaut alors $\sqrt{2DSH}$.
 
-Un exemple à la main : un produit se vend $D=560$ unités par an, coûte 12 € à l'achat ; on suppose 25 € de frais par commande et 20 % de coût de détention, donc $H=0{,}20\times 12=2{,}40$ € par unité et par an. Alors $Q^{*}=\sqrt{2\times 560\times 25/2{,}40}\approx 108$ unités, soit 70 jours de demande. Passer à 51 unités (la pratique actuelle, environ 30 jours de demande) ne coûte pas beaucoup plus : le coût vaut $560/51\times 25+51/2\times 2{,}4\approx 335$ € contre $560/108\times 25+108/2\times 2{,}4\approx 259$ € à l'optimum.
+Un exemple à la main : un produit se vend $D=560$ unités par an, coûte 12 \$ à l'achat ; on suppose 25 \$ de frais par commande et 20 % de coût de détention, donc $H=0{,}20\times 12=2{,}40$ \$ par unité et par an. Alors $Q^{*}=\sqrt{2\times 560\times 25/2{,}40}\approx 108$ unités, soit 70 jours de demande. Passer à 51 unités (la pratique actuelle, environ 30 jours de demande) ne coûte pas beaucoup plus : le coût vaut $560/51\times 25+51/2\times 2{,}4\approx 335$ \$ contre $560/108\times 25+108/2\times 2{,}4\approx 259$ \$ à l'optimum.
 
 ```python hide
 S, taux_h = 25.0, 0.20
@@ -351,9 +351,9 @@ NUM sur_commande_pct 25
 NUM c_x3 67
 ```
 
-Sur nos vingt produits, la quantité économique moyenne est de 119 unités (79 jours de demande), contre 51 unités (33 jours) en pratique. Le coût annuel d'approvisionnement et de détention serait de 5 651 € à l'optimum contre 7 176 €, soit une économie de **1 525 €** (21 %). Deux enseignements : le gain est **modeste** à côté de celui qu'apporterait un meilleur point de commande, et le coût est **plat au voisinage** de l'optimum : une quantité 25 % trop grande ne coûte que 2,5 % de plus, 25 % trop petite 4,2 % ; il ne grimpe que loin de l'optimum (deux fois la quantité optimale : 25 % de plus, trois fois : 67 %). La précision du calcul compte donc peu, l'ordre de grandeur suffit.
+Sur nos vingt produits, la quantité économique moyenne est de 119 unités (79 jours de demande), contre 51 unités (33 jours) en pratique. Le coût annuel d'approvisionnement et de détention serait de 5 651 \$ à l'optimum contre 7 176 \$, soit une économie de **1 525 \$** (21 %). Deux enseignements : le gain est **modeste** à côté de celui qu'apporterait un meilleur point de commande, et le coût est **plat au voisinage** de l'optimum : une quantité 25 % trop grande ne coûte que 2,5 % de plus, 25 % trop petite 4,2 % ; il ne grimpe que loin de l'optimum (deux fois la quantité optimale : 25 % de plus, trois fois : 67 %). La précision du calcul compte donc peu, l'ordre de grandeur suffit.
 
-> ⚠️ **Limites de la formule.** Elle suppose une demande **régulière**, des coûts $S$ et $H$ **connus** (en pratique, très incertains : le « 25 € » ci-dessus est une hypothèse), pas de remise de quantité, pas de contrainte de place ni de péremption, et un **délai connu**. Elle donne la taille de commande, pas son déclenchement ; et elle est muette sur ce qui compte le plus ici, la **fiabilité des fournisseurs** : c'est l'objet de la section suivante.
+> ⚠️ **Limites de la formule.** Elle suppose une demande **régulière**, des coûts $S$ et $H$ **connus** (en pratique, très incertains : le « 25 \$ » ci-dessus est une hypothèse), pas de remise de quantité, pas de contrainte de place ni de péremption, et un **délai connu**. Elle donne la taille de commande, pas son déclenchement ; et elle est muette sur ce qui compte le plus ici, la **fiabilité des fournisseurs** : c'est l'objet de la section suivante.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 11 : application 11.5, exercice 11.8.
 

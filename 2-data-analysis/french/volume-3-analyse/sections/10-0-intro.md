@@ -24,7 +24,7 @@ sessions : 127022 | commandes rattachées : 6078 | lignes de campagne : 36
 
 La gérante vous écrit en début de semaine :
 
-« *Je dépense environ 3 500 € par mois en publicité payante, plus des campagnes sur les réseaux et par e-mail. Est-ce que c'est rentable ? Et quel canal dois-je développer ?* »
+« *Je dépense environ 3 500 \$ par mois en publicité payante, plus des campagnes sur les réseaux et par e-mail. Est-ce que c'est rentable ? Et quel canal dois-je développer ?* »
 
 La question a l'air simple. Elle contient en réalité **quatre** questions, qui demandent chacune une méthode différente :
 
@@ -36,7 +36,7 @@ La question a l'air simple. Elle contient en réalité **quatre** questions, qui
 ## Le chemin de ce chapitre
 
 - **10.1 Sessions, sources et entonnoir de conversion** : le vocabulaire (visiteur, session, source, appareil), la conversion par source avec son intervalle de confiance, l'entonnoir et ses abandons, la saison, et le piège « plus de trafic, conversion plus basse ».
-- **10.2 Coût d'acquisition, retour sur investissement et attribution** : coût par clic, par commande, par nouveau client ; ROAS et ROI en euros de marge ; le lien entre dépense et commandes ; les modèles d'attribution ; l'idée du groupe témoin.
+- **10.2 Coût d'acquisition, retour sur investissement et attribution** : coût par clic, par commande, par nouveau client ; ROAS et ROI en dollars de marge ; le lien entre dépense et commandes ; les modèles d'attribution ; l'idée du groupe témoin.
 - **10.3 Lire un outil d'analyse web sans se faire piéger** : correspondance entre le vocabulaire d'un outil comme Google Analytics et nos calculs, données incomplètes (consentement, bloqueurs), échantillonnage, et réconciliation avec la base de commandes.
 
 > ⚠️ **Honnêteté sur l'outil.** Google Analytics est un produit commercial dont l'interface, les noms de rapports et certains calculs **changent avec la version**. Ce chapitre **ne l'exécute pas** et n'en reproduit aucun écran : il en décrit les **notions** (marquées « non exécuté ») et refait **les mêmes calculs** avec pandas, sur un fichier de sessions que l'on maîtrise. Pour tout menu ou nom précis : *à vérifier dans la documentation de votre version*.

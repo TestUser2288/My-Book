@@ -34,7 +34,7 @@ figure : ch01-nuages.png
 
 ![Commandes du jour contre la dépense publicitaire du jour (à gauche) et contre la température (à droite), avec une courbe lissée.](figures/ch01-nuages.png)
 
-À gauche, le nuage est incliné vers le haut : la corrélation de Pearson est de 0,53. La **courbe lissée** (une régression locale, qui suit la tendance sans imposer de droite) montre que la relation n'est pas une droite parfaite : presque plate sous 200 € de dépense, puis montante. À droite, la température donne un nuage en forme de « montagne » : peu de commandes quand il fait très froid ou très chaud, un maximum vers 10 °C. La corrélation vaut −0,21 : un seul nombre résume mal une relation qui monte puis redescend.
+À gauche, le nuage est incliné vers le haut : la corrélation de Pearson est de 0,53. La **courbe lissée** (une régression locale, qui suit la tendance sans imposer de droite) montre que la relation n'est pas une droite parfaite : presque plate sous 200 \$ de dépense, puis montante. À droite, la température donne un nuage en forme de « montagne » : peu de commandes quand il fait très froid ou très chaud, un maximum vers 10 °C. La corrélation vaut −0,21 : un seul nombre résume mal une relation qui monte puis redescend.
 
 > 💡 **Pearson, Spearman, et un dessin.** Le coefficient de **Pearson** mesure à quel point les points s'alignent sur une **droite**. Celui de **Spearman** utilise seulement les **rangs** : il mesure si la relation est **monotone** (toujours croissante ou toujours décroissante), droite ou non, et il est moins sensible aux valeurs extrêmes. Quand les deux diffèrent beaucoup (ici 0,53 et 0,38 pour la publicité), c'est un signal : la relation n'est pas une droite, ou quelques jours extrêmes pèsent lourd. **Dessinez toujours le nuage avant de croire un coefficient** : le volume I l'a montré avec les jeux d'Anscombe.
 
@@ -93,7 +93,7 @@ figure : ch01-groupes.png
 
 Deux comparaisons, deux conclusions opposées.
 
-- **Le panier selon le canal.** Les trois boîtes sont presque identiques. Les moyennes (100,9 € en boutique, 99,8 € sur le site, 100,5 € pour les réseaux) diffèrent de moins de 1,2 €, et leurs intervalles (±1,2 €, ±1,3 € et ±2,5 €) se **recouvrent largement** : on ne peut pas dire que les trois canaux ont des paniers différents. Une absence de différence est un résultat : la gérante peut cesser de se demander si « les clients du site dépensent moins ».
+- **Le panier selon le canal.** Les trois boîtes sont presque identiques. Les moyennes (100,9 \$ en boutique, 99,8 \$ sur le site, 100,5 \$ pour les réseaux) diffèrent de moins de 1,2 \$, et leurs intervalles (±1,2 \$, ±1,3 \$ et ±2,5 \$) se **recouvrent largement** : on ne peut pas dire que les trois canaux ont des paniers différents. Une absence de différence est un résultat : la gérante peut cesser de se demander si « les clients du site dépensent moins ».
 - **Le délai selon le transporteur.** Les moyennes (5,2 ; 5,8 et 6,7 jours) sont séparées de plus de 0,5 jour, et les intervalles (±0,03 à ±0,04 jour) ne se recouvrent pas du tout : la différence est **nette**. Le transporteur C livre en moyenne un jour et demi après le transporteur A, et 9,1 % de ses livraisons dépassent 8 jours, contre 1,7 % pour A. Voilà une vraie piste, que le chapitre 11 poursuivra.
 
 > 🧭 **En pratique : lire un intervalle.** Quand deux intervalles de confiance **ne se recouvrent pas**, la différence est probablement réelle. Quand ils se recouvrent largement, on ne peut rien affirmer (c'est la logique des tests du chapitre 2). Le cas intermédiaire (léger recouvrement) demande un test : ne concluez pas à l'œil.
@@ -203,15 +203,15 @@ La matrice se lit en cherchant les cases **foncées**, et en se méfiant de chac
 Voici le piège le plus déroutant de l'analyse bivariée. Comparons le chiffre d'affaires journalier moyen les jours **avec** et **sans** promotion.
 
 ```python
-print("CA moyen par jour (€) :", j.groupby("promo_active")["chiffre_affaires"].mean().round(0).to_dict(), "| part des jours en promotion :", round(j["promo_active"].mean() * 100, 1), "%")
+print("CA moyen par jour ($) :", j.groupby("promo_active")["chiffre_affaires"].mean().round(0).to_dict(), "| part des jours en promotion :", round(j["promo_active"].mean() * 100, 1), "%")
 m = j2[j2["mois"].isin([1, 6, 7, 11])].groupby(["mois", "promo_active"])["chiffre_affaires"].mean().unstack().round(0)
-m["écart (€)"] = m[1] - m[0]
+m["écart ($)"] = m[1] - m[0]
 print(m.rename(columns={0: "sans promotion", 1: "avec promotion"}).to_string())
 ```
 <!--sortie-->
 ```text
-CA moyen par jour (€) : {0: 3339.0, 1: 3300.0} | part des jours en promotion : 14.0 %
-promo_active  sans promotion  avec promotion  écart (€)
+CA moyen par jour ($) : {0: 3339.0, 1: 3300.0} | part des jours en promotion : 14.0 %
+promo_active  sans promotion  avec promotion  écart ($)
 mois                                                   
 1                     2253.0          2601.0      348.0
 6                     3338.0          3411.0       73.0
@@ -229,7 +229,7 @@ figure : ch01-simpson.png
 
 ![Chiffre d'affaires journalier moyen avec et sans promotion : tous les jours confondus (à gauche), puis à mois égal (à droite).](figures/ch01-simpson.png)
 
-Tous jours confondus, les jours de promotion rapportent **moins** (3 300 €) que les autres (3 339 €). On serait tenté de conclure que la promotion **détruit** du chiffre d'affaires. Mais regardez mois par mois : dans **chacun** des quatre mois qui contiennent à la fois des jours de promotion et des jours sans promotion (janvier, juin, juillet, novembre), les jours de promotion rapportent **plus** : +348 €, +73 €, +205 € et +648 €.
+Tous jours confondus, les jours de promotion rapportent **moins** (3 300 \$) que les autres (3 339 \$). On serait tenté de conclure que la promotion **détruit** du chiffre d'affaires. Mais regardez mois par mois : dans **chacun** des quatre mois qui contiennent à la fois des jours de promotion et des jours sans promotion (janvier, juin, juillet, novembre), les jours de promotion rapportent **plus** : +348 \$, +73 \$, +205 \$ et +648 \$.
 
 Comment les deux lectures peuvent-elles être vraies à la fois ? Parce que **la promotion n'est pas répartie au hasard dans l'année**. Elle tombe surtout en janvier et en juillet (soldes), deux mois creux, et seulement une semaine en novembre. Les jours « sans promotion » comprennent décembre, le meilleur mois de l'année, qui n'a **aucun** jour de promotion. Comparer des jours de promotion (plutôt en saison basse) à des jours sans promotion (dont la haute saison) compare des **populations différentes**. C'est le **paradoxe de Simpson** : une relation observée sur l'ensemble s'inverse (ou disparaît) quand on la regarde **dans chaque sous-groupe**.
 

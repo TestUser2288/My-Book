@@ -155,7 +155,7 @@ Huit questions pour vérifier que les réflexes de base de l'analyse sont en pla
 3. La dépense publicitaire et le chiffre d'affaires quotidiens sont corrélés (coefficient de 0,42). Peut-on en conclure que la publicité fait vendre ? Que regarder ?
 4. Les ventes de sept jours consécutifs valent 20, 22, 19, 25, 40, 21 et 23. Calculez la **moyenne mobile sur trois jours** (là où elle est définie) et dites ce que le 40 devient.
 5. Le « taux de conversion » du site est-il un bon indicateur ? Comment le définir sans ambiguïté, et quelle est sa valeur sur nos sessions ?
-6. Le panier moyen est de 100,4 € mais la médiane est plus basse. Que cela indique-t-il, et lequel annoncer ?
+6. Le panier moyen est de 100,4 \$ mais la médiane est plus basse. Que cela indique-t-il, et lequel annoncer ?
 7. Dans une régression de `log(nombre de commandes)` sur la promotion, le coefficient de la promotion vaut 0,177. Que signifie-t-il en pourcentage ?
 8. Un effet réel de +0,4 point sur un taux d'achat de 3 % existe, mais le test ne le détecte pas avec 6 000 contacts par groupe. Pourquoi, et que faire ?
 
@@ -217,7 +217,7 @@ Q7 exp(0,177) - 1 = 0.194
 
 **5.** Oui, **à condition d'une définition sans ambiguïté** : nombre de commandes divisé par le nombre de sessions, sur la même période et le même périmètre (ici, le site). Sur nos sessions, 6 078 commandes pour 127 022 sessions donnent **4,78 %**. Un bon indicateur est défini, mesurable, comparable dans le temps et relié à une action (chapitre 6, section 6.1).
 
-**6.** Le panier moyen (100,4 €) est tiré vers le haut par quelques gros paniers (médiane de 79,8 €) : la distribution est **asymétrique**. La **médiane**, de 79,8 €, décrit mieux le panier « typique » (la moitié des commandes en dessous) ; on annonce l'une et l'autre, avec leur définition, ou la médiane seule pour parler d'une commande ordinaire (chapitre 1, section 1.1 ; volume I, section 1.1).
+**6.** Le panier moyen (100,4 \$) est tiré vers le haut par quelques gros paniers (médiane de 79,8 \$) : la distribution est **asymétrique**. La **médiane**, de 79,8 \$, décrit mieux le panier « typique » (la moitié des commandes en dessous) ; on annonce l'une et l'autre, avec leur définition, ou la médiane seule pour parler d'une commande ordinaire (chapitre 1, section 1.1 ; volume I, section 1.1).
 
 **7.** Un coefficient $b$ sur le logarithme du nombre de commandes se lit comme une variation **relative** : $e^{0{,}177}-1\approx+19{,}4\ \%$. Les jours de promotion, il y a environ 19 % de commandes de plus, **toutes choses égales par ailleurs** (chapitre 3, section 3.2).
 

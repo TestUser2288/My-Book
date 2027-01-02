@@ -1,0 +1,9 @@
+date,type,description
+2025-03-12,site_outage,Website orders at zero: orders and revenue cut to 45% of the expected level
+2025-03-13,site_outage,Website orders at zero: orders and revenue cut to 45% of the expected level
+2025-03-14,site_outage,Website orders at zero: orders and revenue cut to 45% of the expected level
+2025-06-18,b2b_order,"+$4,200 (large order from a business)"
+2025-09-09,entry_error,revenue x10
+2025-04-28,shop_closure,exceptional closure: about 45% fewer sales
+2025-04-29,shop_closure,exceptional closure: about 45% fewer sales
+2025-10-20,duplicate_day,the day appears twice

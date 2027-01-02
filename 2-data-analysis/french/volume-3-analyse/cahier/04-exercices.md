@@ -214,12 +214,12 @@ quintiles sur les rangs          : [962, 961, 961, 961, 961]
 ```python
 s = O.rfm(g)
 a_risque = g[(s["R"] <= 2) & (s["F"] >= 4)]
-print("clients à risque (R ≤ 2, F ≥ 4) :", len(a_risque), "| leur CA cumulé :", round(a_risque["ca"].sum()), "€ soit", round(a_risque["ca"].sum() / g["ca"].sum() * 100, 1), "% du total")
+print("clients à risque (R ≤ 2, F ≥ 4) :", len(a_risque), "| leur CA cumulé :", round(a_risque["ca"].sum()), "$ soit", round(a_risque["ca"].sum() / g["ca"].sum() * 100, 1), "% du total")
 print(a_risque.sort_values("ca", ascending=False)[["n", "ca", "rec"]].head(5).round(0).astype(int))
 ```
 <!--sortie-->
 ```text
-clients à risque (R ≤ 2, F ≥ 4) : 257 | leur CA cumulé : 268151 € soit 7.3 % du total
+clients à risque (R ≤ 2, F ≥ 4) : 257 | leur CA cumulé : 268151 $ soit 7.3 % du total
             n    ca  rec
 id_client               
 4154       35  4162  181
@@ -352,11 +352,11 @@ Parmi les 2 000 clients inscrits depuis 2023 observables 180 jours, comparez la 
 
 ### Exercice 4.9 ⭐⭐ — Les gros clients à risque (section 4.3.1)
 
-Au 31 décembre 2025, listez les 10 clients de segment RFM « À risque (gros clients) » au plus fort chiffre d'affaires, avec leur récence. Combien d'euros de chiffre d'affaires annuel moyen (sur les trois ans) représentent-ils ensemble ? Que feriez-vous d'eux ?
+Au 31 décembre 2025, listez les 10 clients de segment RFM « À risque (gros clients) » au plus fort chiffre d'affaires, avec leur récence. Combien de dollars de chiffre d'affaires annuel moyen (sur les trois ans) représentent-ils ensemble ? Que feriez-vous d'eux ?
 
 ### Exercice 4.10 ⭐⭐⭐ — Un seuil de relance (section 4.3.3)
 
-Une relance coûte 3 € et le client qui revient rapporte en moyenne 30 € de marge. (1) De combien de **points** la relance doit-elle augmenter la probabilité de revenir pour être rentable ? (2) À partir de la table « récence au 30 juin → probabilité de recommander » de la section 4.3.3, quelle est, pour chaque tranche de récence, la **marge de manœuvre maximale** (1 − p) ? (3) Peut-on, avec ces données seules, dire quelles tranches relancer ? Qu'ajoutez-vous pour décider ?
+Une relance coûte 3 \$ et le client qui revient rapporte en moyenne 30 \$ de marge. (1) De combien de **points** la relance doit-elle augmenter la probabilité de revenir pour être rentable ? (2) À partir de la table « récence au 30 juin → probabilité de recommander » de la section 4.3.3, quelle est, pour chaque tranche de récence, la **marge de manœuvre maximale** (1 − p) ? (3) Peut-on, avec ces données seules, dire quelles tranches relancer ? Qu'ajoutez-vous pour décider ?
 
 ### Exercice 4.11 ⭐⭐ — Où perd-on le plus d'argent ? (section 4.4.2)
 
@@ -552,7 +552,7 @@ s = O.rfm(g)
 s["seg"] = [O.nom_segment_rfm(r, f) for r, f in zip(s["R"], s["F"])]
 r = g.join(s)[lambda d: d["seg"] == "À risque (gros clients)"].sort_values("ca", ascending=False).head(10)
 print(r[["n", "ca", "rec"]].round(0).astype(int))
-print("CA annuel moyen de ces 10 clients (sur 3 ans) :", round(r["ca"].sum() / 3), "€")
+print("CA annuel moyen de ces 10 clients (sur 3 ans) :", round(r["ca"].sum() / 3), "$")
 ```
 <!--sortie-->
 ```text
@@ -568,10 +568,10 @@ id_client
 3113       15  2254  404
 1900       20  2151  161
 3393       17  2067  266
-CA annuel moyen de ces 10 clients (sur 3 ans) : 8762 €
+CA annuel moyen de ces 10 clients (sur 3 ans) : 8762 $
 ```
 
-**Lecture.** Ces dix clients ont passé de 14 à 35 commandes, pour un chiffre d'affaires de 2 067 à 4 162 € chacun, et leur dernière commande a 147 à 418 jours : ensemble, 8 762 € par an. À ce niveau, un appel personnel se justifie même avec une faible chance de retour. Avant d'appeler, regardez le **rythme habituel** de chaque client (le client 2377 est silencieux depuis 418 jours, alors que le client 4154 l'est depuis 181 jours pour 35 commandes) et vérifiez le **consentement** à être contacté.
+**Lecture.** Ces dix clients ont passé de 14 à 35 commandes, pour un chiffre d'affaires de 2 067 à 4 162 \$ chacun, et leur dernière commande a 147 à 418 jours : ensemble, 8 762 \$ par an. À ce niveau, un appel personnel se justifie même avec une faible chance de retour. Avant d'appeler, regardez le **rythme habituel** de chaque client (le client 2377 est silencieux depuis 418 jours, alors que le client 4154 l'est depuis 181 jours pour 35 commandes) et vérifiez le **consentement** à être contacté.
 
 ### Corrigé 4.10
 
@@ -618,7 +618,7 @@ email              1585   96.21     0.51   78221.42
 referent            801   98.38     0.70   55288.64
 ```
 
-**Lecture.** La valeur perdue la plus forte est celle de la source **organique** (4 066 paniers non convertis, 431 126 € de paniers), devant le direct et la publicité ; le taux d'abandon le plus élevé est celui des **réseaux** (82 %), le plus faible celui de l'e-mail (51 %). Les deux classements ne sont pas les mêmes : le volume pèse autant que le taux. Précaution : ces montants sont des **paniers**, pas des ventes manquées (beaucoup de paniers ne seraient jamais devenus des commandes).
+**Lecture.** La valeur perdue la plus forte est celle de la source **organique** (4 066 paniers non convertis, 431 126 \$ de paniers), devant le direct et la publicité ; le taux d'abandon le plus élevé est celui des **réseaux** (82 %), le plus faible celui de l'e-mail (51 %). Les deux classements ne sont pas les mêmes : le volume pèse autant que le taux. Précaution : ces montants sont des **paniers**, pas des ventes manquées (beaucoup de paniers ne seraient jamais devenus des commandes).
 
 ### Corrigé 4.12
 
@@ -652,7 +652,7 @@ Les « À vous » des applications n'ont pas de corrigé détaillé : voici une 
 - **Application 4.2.** Avec trois actions, k = 3 convient : silhouette 0,264 (contre 0,276 pour k = 4), plus petit segment de 1 189 clients, accord de 0,82 avec k = 4. On perd l'isolement d'un petit groupe (392 clients) dont l'étiquette, on l'a vu, est fragile. k = 5 est moins bon (0,213) et s'accorde peu avec k = 4 (0,50).
 - **Application 4.3.** Les règles séparent **mieux** que les k-moyennes : 85,4 % de recommandes chez les réguliers contre 36,2 % chez les endormis (49 points), contre 83,3 % et 43,5 % pour les k-moyennes (40 points). Les règles utilisent directement la fréquence et la récence, qui commandent le réachat ; les k-moyennes ajoutent le canal et les promotions, qui ne prédisent presque rien. Une méthode plus sophistiquée ne prédit pas mieux : elle sert à **découvrir** des profils.
 - **Application 4.4.** Les cohortes mensuelles vont de 5 à 33 % à l'âge 1 (écart-type 7,2 points), les trimestrielles de 30 à 41 % (3,6). Le hasard seul donnerait 4,9 points pour une proportion de 16 % sur 57 clients et 3,7 points pour 36 % sur 170 : les cohortes trimestrielles varient comme le hasard le prévoit, les mensuelles davantage, parce que leur âge 1 tombe dans des mois civils très différents (décembre contre l'été).
-- **Application 4.5.** La moyenne (252 € pour les inscrits de 2023, 240 € pour ceux de 2024) est deux fois la médiane (130 € et 126 €) : 31 % des clients inscrits ne rapportent **rien** en douze mois, et les 10 % meilleurs rapportent 40 % du total. Fixer un budget d'acquisition sur 250 € surestimerait ce que rapporte la moitié des clients.
-- **Application 4.6.** Les quintiles sur valeurs brutes donnent des groupes de 1 410, 881, 596, 1 035 et 884 clients ; sur les rangs, des groupes égaux (961 ou 962). Parmi les 257 clients à risque (7,3 % du chiffre d'affaires), on appelle d'abord les plus gros (35 commandes, 4 162 €) mais il manque leur **rythme habituel**, la raison du silence (une livraison ratée ?) et le **consentement** à être contactés.
-- **Application 4.7.** Les réguliers actifs ont la plus grande valeur vie (rétention de 93 %, marge de 157 € par client actif, valeur de 1 142 €) contre 198 à 235 € pour les trois autres segments. Elle est **très sensible** à la rétention : avec 0,92 la valeur tombe à 1 059 €, avec 0,95 elle monte à 1 303 €. Les rétentions des petits segments reposent sur 345 à 692 clients seulement.
+- **Application 4.5.** La moyenne (252 \$ pour les inscrits de 2023, 240 \$ pour ceux de 2024) est deux fois la médiane (130 \$ et 126 \$) : 31 % des clients inscrits ne rapportent **rien** en douze mois, et les 10 % meilleurs rapportent 40 % du total. Fixer un budget d'acquisition sur 250 \$ surestimerait ce que rapporte la moitié des clients.
+- **Application 4.6.** Les quintiles sur valeurs brutes donnent des groupes de 1 410, 881, 596, 1 035 et 884 clients ; sur les rangs, des groupes égaux (961 ou 962). Parmi les 257 clients à risque (7,3 % du chiffre d'affaires), on appelle d'abord les plus gros (35 commandes, 4 162 \$) mais il manque leur **rythme habituel**, la raison du silence (une livraison ratée ?) et le **consentement** à être contactés.
+- **Application 4.7.** Les réguliers actifs ont la plus grande valeur vie (rétention de 93 %, marge de 157 \$ par client actif, valeur de 1 142 \$) contre 198 à 235 \$ pour les trois autres segments. Elle est **très sensible** à la rétention : avec 0,92 la valeur tombe à 1 059 \$, avec 0,95 elle monte à 1 303 \$. Les rétentions des petits segments reposent sur 345 à 692 clients seulement.
 - **Application 4.8.** Selon l'appareil, les conversions par source varient peu, sauf pour de petites cases (par exemple la publicité sur tablette, 4,3 %, repose sur très peu de sessions). En nombre, la source organique perd le plus de paniers et de paiements (2 611 et 1 455) ; en proportion, ce sont les réseaux. Les deux classements diffèrent.

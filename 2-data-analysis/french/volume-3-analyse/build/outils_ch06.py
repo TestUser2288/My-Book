@@ -26,7 +26,7 @@ def kpis(d, annee=2025):
     """Les indicateurs de la boutique pour une année (tous calculés ici, une seule fois)."""
     x = d["x"][d["x"]["annee"] == annee]
     ca = x["montant"].sum(); n = x["id_commande"].nunique()
-    out = {"CA TTC (€)": ca, "Commandes": n, "Panier moyen (€)": ca / n,
+    out = {"CA TTC ($)": ca, "Commandes": n, "Panier moyen ($)": ca / n,
            "Taux de marge brute (HT, %)": x["marge_ht"].sum() / (ca / (1 + TVA)) * 100,
            "Taux de retour (lignes, %)": x["retourne"].mean() * 100,
            "Part du site dans le CA (%)": x.loc[x["canal"] == "Site", "montant"].sum() / ca * 100}
@@ -39,7 +39,7 @@ def kpis(d, annee=2025):
         out["Clients actifs sur 12 mois (%)"] = x["id_client"].nunique() / len(d["cli"]) * 100
         premiers = d["cmd"].groupby("id_client")["date_commande"].min()
         nouveaux = int((premiers.str[:4] == "2025").sum())
-        out["Coût d'acquisition d'un client (€)"] = d["cr"][d["cr"]["mois"].str[:4] == "2025"]["marketing"].sum() / nouveaux
+        out["Coût d'acquisition d'un client ($)"] = d["cr"][d["cr"]["mois"].str[:4] == "2025"]["marketing"].sum() / nouveaux
         cr = d["cr"][d["cr"]["mois"].str[:4] == "2025"]
         out["Frais de personnel / CA HT (%)"] = cr["frais_personnel"].sum() / cr["ca_ht"].sum() * 100
         b = d["bil"][d["bil"]["annee"] == 2025].iloc[0]
@@ -61,12 +61,12 @@ def semaines(df, col_date, valeur, agg="mean"):
 
 
 # ---------------------------------------------------------------------------------------------------- séries mensuelles et position sectorielle
-DIRECTION = {"Taux de marge brute (HT, %)": 1, "Taux de retour (lignes, %)": -1, "Panier moyen (€)": 1, "Taux de conversion du site (%)": 1, "Part du site dans le CA (%)": 1,
-             "Rotation du stock (par an)": 1, "Taux de rupture de stock (%)": -1, "Livraisons à l'heure (%)": 1, "Coût d'acquisition d'un client (€)": -1,
+DIRECTION = {"Taux de marge brute (HT, %)": 1, "Taux de retour (lignes, %)": -1, "Panier moyen ($)": 1, "Taux de conversion du site (%)": 1, "Part du site dans le CA (%)": 1,
+             "Rotation du stock (par an)": 1, "Taux de rupture de stock (%)": -1, "Livraisons à l'heure (%)": 1, "Coût d'acquisition d'un client ($)": -1,
              "Clients actifs sur 12 mois (%)": 1, "Frais de personnel / CA HT (%)": 0}
-ASSOC = {"Taux de marge brute (HT, %)": "Taux de marge brute (HT)", "Taux de retour (lignes, %)": "Taux de retour (lignes)", "Panier moyen (€)": "Panier moyen",
+ASSOC = {"Taux de marge brute (HT, %)": "Taux de marge brute (HT)", "Taux de retour (lignes, %)": "Taux de retour (lignes)", "Panier moyen ($)": "Panier moyen",
          "Taux de conversion du site (%)": "Taux de conversion du site", "Part du site dans le CA (%)": "Part du site dans le CA", "Rotation du stock (par an)": "Rotation du stock (par an)",
-         "Taux de rupture de stock (%)": "Taux de rupture de stock", "Livraisons à l'heure (%)": "Livraisons à l'heure", "Coût d'acquisition d'un client (€)": "Coût d'acquisition d'un client",
+         "Taux de rupture de stock (%)": "Taux de rupture de stock", "Livraisons à l'heure (%)": "Livraisons à l'heure", "Coût d'acquisition d'un client ($)": "Coût d'acquisition d'un client",
          "Clients actifs sur 12 mois (%)": "Clients actifs à 12 mois", "Frais de personnel / CA HT (%)": "Part des frais de personnel dans le CA"}
 
 
@@ -118,9 +118,9 @@ def fig_arbre(d, nom="ch06-arbre-ca.png"):
         ax.add_patch(FancyBboxPatch((cx - w / 2, cy - h / 2), w, h, boxstyle="round,pad=0.04,rounding_size=0.12", fc="white", ec=couleur, lw=2))
         ax.text(cx, cy + 0.17, val, ha="center", va="center", fontsize=11.5, color=ENCRE, weight="bold")
         ax.text(cx, cy - 0.27, titre, ha="center", va="center", fontsize=8.5, color=MUET)
-    boite(5, 5.2, 3.2, 1.0, "chiffre d'affaires du site, 2025", f"{ca:,.0f} €".replace(",", " "), BLEU)
+    boite(5, 5.2, 3.2, 1.0, "chiffre d'affaires du site, 2025", f"{ca:,.0f} $".replace(",", " "), BLEU)
     xs = [1.7, 5.0, 8.3]
-    for cx, (t, v, c) in zip(xs, [("sessions", f"{N:,}".replace(",", " "), ORANGE), ("taux de conversion", f"{n / N * 100:.2f} %".replace(".", ","), AQUA), ("panier moyen", f"{ca / n:.2f} €".replace(".", ","), VIOLET)]):
+    for cx, (t, v, c) in zip(xs, [("sessions", f"{N:,}".replace(",", " "), ORANGE), ("taux de conversion", f"{n / N * 100:.2f} %".replace(".", ","), AQUA), ("panier moyen", f"{ca / n:.2f} $".replace(".", ","), VIOLET)]):
         ax.plot([5, cx], [4.65, 3.55], color=MUET, lw=1); boite(cx, 3.0, 2.8, 1.0, t, v, c)
     ax.text(3.35, 3.0, "×", fontsize=18, ha="center", va="center", color=MUET); ax.text(6.65, 3.0, "×", fontsize=18, ha="center", va="center", color=MUET)
     par = s.groupby("source").size().sort_values(ascending=False)
@@ -149,7 +149,7 @@ def fig_goodhart(d, nom="ch06-goodhart.png"):
     _style()
     ind = indices_goodhart(d)
     cas = [("Promotion : jours de promotion\ncontre autres jours", "promo", ("commandes\npar jour", "marge HT\npar jour")),
-           ("Seuil de panier à 40 € :\npaniers retenus contre tous", "seuil", ("panier\nmoyen", "chiffre\nd'affaires")),
+           ("Seuil de panier à 40 $ :\npaniers retenus contre tous", "seuil", ("panier\nmoyen", "chiffre\nd'affaires")),
            ("+20 000 sessions « réseaux » :\navant contre après", "trafic", ("commandes", "taux de\nconversion"))]
     fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.5), sharey=True)
     for ax, (titre, cle, (l1, l2)) in zip(axes, cas):
@@ -212,7 +212,7 @@ def fig_benchmark(d, nom="ch06-benchmark.png"):
         c = {"meilleur": AQUA, "dans la norme": BLEU, "moins bon": ROUGE, "à interpréter": MUET}[r.position]
         ax.scatter([z], [yy], color=c, s=55, zorder=3)
         ax.text(1.75, yy, r.position, va="center", fontsize=8.3, color=c)
-    ax.set_yticks(y); ax.set_yticklabels([s.replace(" (HT, %)", "").replace(" (%)", "").replace(" (€)", "").replace(" (par an)", "") for s in t["indicateur"]], fontsize=8.3)
+    ax.set_yticks(y); ax.set_yticklabels([s.replace(" (HT, %)", "").replace(" (%)", "").replace(" ($)", "").replace(" (par an)", "") for s in t["indicateur"]], fontsize=8.3)
     ax.set_xticks([0, 0.5, 1]); ax.set_xticklabels(["1er quartile", "médiane", "3e quartile"], fontsize=8); ax.set_xlim(-0.7, 2.2); ax.grid(False)
     ax.set_title("La boutique (point) par rapport à la zone centrale du secteur (bande bleue ; valeurs fictives)", loc="left", fontsize=9.3)
     save(fig, nom)
@@ -225,8 +225,8 @@ def fig_tableau_bord(d, nom="ch06-tableau-bord.png"):
     _style()
     m = mensuel(d); k = kpis(d, 2025); k24 = kpis(d, 2024)
     pos = position_secteur(d).set_index("indicateur")["position"]
-    tuiles = [("Chiffre d'affaires", "ca", "CA TTC (€)", lambda v: f"{v / 1000:,.0f} k€".replace(",", " "), None, k24["CA TTC (€)"]),
-              ("Panier moyen", "panier", "Panier moyen (€)", lambda v: f"{v:.1f} €".replace(".", ","), "Panier moyen (€)", k24["Panier moyen (€)"]),
+    tuiles = [("Chiffre d'affaires", "ca", "CA TTC ($)", lambda v: f"{v / 1000:,.0f} k$".replace(",", " "), None, k24["CA TTC ($)"]),
+              ("Panier moyen", "panier", "Panier moyen ($)", lambda v: f"{v:.1f} $".replace(".", ","), "Panier moyen ($)", k24["Panier moyen ($)"]),
               ("Taux de marge brute", "taux_marge", "Taux de marge brute (HT, %)", lambda v: f"{v:.1f} %".replace(".", ","), "Taux de marge brute (HT, %)", k24["Taux de marge brute (HT, %)"]),
               ("Taux de retour", "retour", "Taux de retour (lignes, %)", lambda v: f"{v:.1f} %".replace(".", ","), "Taux de retour (lignes, %)", k24["Taux de retour (lignes, %)"]),
               ("Conversion du site", "conversion", "Taux de conversion du site (%)", lambda v: f"{v:.2f} %".replace(".", ","), "Taux de conversion du site (%)", None),

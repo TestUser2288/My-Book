@@ -70,7 +70,7 @@ La **puissance** de ce test est d'environ **24 %** : même si le nouvel objet ap
 
 ### 2.2.3 Le montant : une queue lourde
 
-La gérante demande aussi : « Et en euros ? Les clients du nouvel objet dépensent-ils plus ? » Le **montant d'achat par contact** est une mesure difficile : 97 % des contacts n'achètent pas, et ceux qui achètent dépensent des montants très inégaux.
+La gérante demande aussi : « Et en dollars ? Les clients du nouvel objet dépensent-ils plus ? » Le **montant d'achat par contact** est une mesure difficile : 97 % des contacts n'achètent pas, et ceux qui achètent dépensent des montants très inégaux.
 
 ```python
 ach = email[email["achat_7j"] == 1]
@@ -88,7 +88,7 @@ moyenne     93.3   91.4
 mediane     69.3   71.6
 ```
 
-Par contact, la **moyenne** est de 2,72 € pour A et 3,09 € pour B ; la **médiane** vaut zéro dans les deux groupes (la plupart des contacts ne dépensent rien). Chez les seuls acheteurs (175 et 203), la moyenne est de 93,3 € et 91,4 € : le panier **n'augmente pas**. Si le montant par contact semble plus élevé avec B, c'est uniquement parce qu'il y a plus d'acheteurs, et cette différence n'est pas démontrée.
+Par contact, la **moyenne** est de 2,72 \$ pour A et 3,09 \$ pour B ; la **médiane** vaut zéro dans les deux groupes (la plupart des contacts ne dépensent rien). Chez les seuls acheteurs (175 et 203), la moyenne est de 93,3 \$ et 91,4 \$ : le panier **n'augmente pas**. Si le montant par contact semble plus élevé avec B, c'est uniquement parce qu'il y a plus d'acheteurs, et cette différence n'est pas démontrée.
 
 Trois tests donnent la même conclusion, avec des hypothèses différentes.
 
@@ -96,13 +96,13 @@ Trois tests donnent la même conclusion, avec des hypothèses différentes.
 a, b = (email.loc[email["groupe"] == g, "montant_7j"].values for g in ("A", "B"))
 rng = np.random.default_rng(1)
 boot = np.array([rng.choice(b, 6000).mean() - rng.choice(a, 6000).mean() for _ in range(3000)])
-print("écart de moyennes :", round(b.mean() - a.mean(), 2), "€")
+print("écart de moyennes :", round(b.mean() - a.mean(), 2), "$")
 print("Welch p =", round(stats.ttest_ind(b, a, equal_var=False).pvalue, 3), "| Mann-Whitney p =", round(stats.mannwhitneyu(b, a).pvalue, 3))
 print("bootstrap, IC à 95 % :", np.percentile(boot, [2.5, 97.5]).round(2))
 ```
 <!--sortie-->
 ```text
-écart de moyennes : 0.37 €
+écart de moyennes : 0.37 $
 Welch p = 0.324 | Mann-Whitney p = 0.141
 bootstrap, IC à 95 % : [-0.39  1.09]
 ```
@@ -116,7 +116,7 @@ print("part des 120 plus gros montants (1 % des contacts) dans le total :", roun
 part des 120 plus gros montants (1 % des contacts) dans le total : 0.595
 ```
 
-L'écart de moyennes (+0,37 € par contact) a un intervalle de confiance de −0,39 à +1,10 € et des p-valeurs de 0,32 (Welch) et 0,14 (Mann-Whitney) : on ne peut rien conclure sur le montant. Le montant par contact est une variable à **queue lourde** : en cumulant les deux groupes, **les 120 contacts qui dépensent le plus (1 % de l'échantillon) font 60 % des euros**. Quelques très gros paniers peuvent faire basculer une moyenne ; c'est pourquoi on teste d'abord la **proportion d'acheteurs**, plus stable, et l'on traite le montant avec prudence (bootstrap, médiane des acheteurs, ou plafonnement des valeurs extrêmes).
+L'écart de moyennes (+0,37 \$ par contact) a un intervalle de confiance de −0,39 à +1,10 \$ et des p-valeurs de 0,32 (Welch) et 0,14 (Mann-Whitney) : on ne peut rien conclure sur le montant. Le montant par contact est une variable à **queue lourde** : en cumulant les deux groupes, **les 120 contacts qui dépensent le plus (1 % de l'échantillon) font 60 % des dollars**. Quelques très gros paniers peuvent faire basculer une moyenne ; c'est pourquoi on teste d'abord la **proportion d'acheteurs**, plus stable, et l'on traite le montant avec prudence (bootstrap, médiane des acheteurs, ou plafonnement des valeurs extrêmes).
 
 ### 2.2.4 Le test de la page de paiement : vérifier la répartition d'abord
 

@@ -67,7 +67,7 @@ def calibrer(T):
 
 def resultat(b, prix=0.0, elasticite=1.2, trafic=0.0, budget_pub=0.0, cout_pub=0.0, conv=0.0, panier=0.0, frequentation=0.0, volume=0.0, cout_achat=0.0,
              retours_pts=0.0, livraison=0.0, fixes=0.0, detail=False):
-    """Résultat d'exploitation annuel APRÈS coût des retours, en € (hors taxe)."""
+    """Résultat d'exploitation annuel APRÈS coût des retours, en $ (hors taxe)."""
     V = (1 + prix) ** (-elasticite) * (1 + volume)
     s_pay = b["sessions_pay"] * (1 + budget_pub) / (1 + cout_pub) * (1 + trafic)
     s_aut = b["sessions_aut"] * (1 + trafic)
@@ -180,7 +180,7 @@ PLAGES_DONNEES = {"trafic": 0.06, "conv": 0.044, "panier": 0.021, "prix": 0.05, 
 
 
 def tornade(b, plages, **autour):
-    """Pour chaque paramètre : effet sur le résultat (en € par rapport à la situation de référence) quand il passe à −plage puis à +plage."""
+    """Pour chaque paramètre : effet sur le résultat (en $ par rapport à la situation de référence) quand il passe à −plage puis à +plage."""
     ref = resultat(b, **autour)
     lignes = []
     for k, w in plages.items():

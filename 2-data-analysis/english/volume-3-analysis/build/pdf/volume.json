@@ -1,0 +1,62 @@
+{
+ "series": "Series 2 — Volume III",
+ "name": "Analysis",
+ "lineA": "Exploration\\,\\textperiodcentered\\ Tests and A/B\\,\\textperiodcentered\\ Regression",
+ "lineB": "Segmentation\\,\\textperiodcentered\\ Time series\\,\\textperiodcentered\\ KPIs",
+ "footer": "Finding answers in the data,\\\\ with a small shop as the running example.",
+ "title": "DATA ANALYST",
+ "author": "Series 2: Data Analyst",
+ "subtitle": "Volume III: Analysis — Finding answers in the data",
+ "book": {
+  "folder": "sections",
+  "source": "book/volume-3-analysis-complete.md",
+  "out": "book/volume-3-analysis.pdf",
+  "start_heading": "# Introduction",
+  "titles": {
+   "00": "00-introduction",
+   "01": "chapter-1-exploration",
+   "02": "chapter-2-tests-ab-correlation",
+   "03": "chapter-3-regression",
+   "04": "chapter-4-segmentation-cohorts",
+   "05": "chapter-5-time-series",
+   "06": "chapter-6-kpi",
+   "07": "chapter-7-variance-root-causes",
+   "08": "chapter-8-pareto-abc-benchmarking",
+   "09": "chapter-9-financial-analysis",
+   "10": "chapter-10-marketing-web",
+   "11": "chapter-11-operations-supply-chain",
+   "12": "chapter-12-hr",
+   "13": "chapter-13-sensitivity-scenarios",
+   "99": "closing-key-points"
+  }
+ },
+ "workbook": {
+  "folder": "workbook",
+  "source": "book/workbook-volume-3-complete.md",
+  "out": "book/workbook-volume-3.pdf",
+  "start_heading": "# How to use this workbook",
+  "series": "Series 2 — Volume III",
+  "name": "Exercises and Applications Workbook",
+  "lineA": "Solved exercises\\,\\textperiodcentered\\ Guided applications\\,\\textperiodcentered\\ Project",
+  "lineB": "Companion to Volume III: Analysis",
+  "footer": "To be used with the book: each chapter points here\\\\ for practice.",
+  "subtitle": "Exercises and applications workbook for Volume III: Analysis",
+  "titles": {
+   "00": "workbook-00-how-to-use",
+   "01": "workbook-chapter-1",
+   "02": "workbook-chapter-2",
+   "03": "workbook-chapter-3",
+   "04": "workbook-chapter-4",
+   "05": "workbook-chapter-5",
+   "06": "workbook-chapter-6",
+   "07": "workbook-chapter-7",
+   "08": "workbook-chapter-8",
+   "09": "workbook-chapter-9",
+   "10": "workbook-chapter-10",
+   "11": "workbook-chapter-11",
+   "12": "workbook-chapter-12",
+   "13": "workbook-chapter-13",
+   "99": "workbook-project-and-self-assessment"
+  }
+ }
+}

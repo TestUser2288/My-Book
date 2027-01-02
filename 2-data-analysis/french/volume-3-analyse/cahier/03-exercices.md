@@ -12,7 +12,7 @@ import numpy as np, pandas as pd
 import statsmodels.formula.api as smf
 import outils_ch03 as O
 
-jr = O.charger_jours()                  # un jour par ligne, dépense des 7 derniers jours en k€ (pub_hebdo), pluie 0/1, mois, temps t
+jr = O.charger_jours()                  # un jour par ligne, dépense des 7 derniers jours en k$ (pub_hebdo), pluie 0/1, mois, temps t
 lg = O.charger_lignes()                 # une ligne de commande par ligne, avec canal, catégorie et indicateur de retour
 f = O.FORMULE
 print(len(jr), "jours ;", len(lg), "lignes de commande")
@@ -228,13 +228,13 @@ def phrase(nom, libelle, unite):
     return f"{libelle} : {e:+.1f} % de commandes {unite}, intervalle de {lo:+.1f} % à {hi:+.1f} %."
 
 print(phrase("promo_active", "Jour de promotion", "par rapport à un jour comparable sans promotion"))
-print(phrase("pub_hebdo", "1 000 € de publicité hebdomadaire de plus", "toutes choses égales par ailleurs"))
+print(phrase("pub_hebdo", "1 000 $ de publicité hebdomadaire de plus", "toutes choses égales par ailleurs"))
 print(phrase("pluie_jour", "Jour de pluie", "toutes choses égales par ailleurs"))
 ```
 <!--sortie-->
 ```text
 Jour de promotion : +19.2 % de commandes par rapport à un jour comparable sans promotion, intervalle de +13.5 % à +25.1 %.
-1 000 € de publicité hebdomadaire de plus : pas d'effet détecté (+0.1 %, intervalle de -5.1 % à +5.7 %).
+1 000 $ de publicité hebdomadaire de plus : pas d'effet détecté (+0.1 %, intervalle de -5.1 % à +5.7 %).
 Jour de pluie : pas d'effet détecté (-1.7 %, intervalle de -3.8 % à +0.5 %).
 ```
 
@@ -267,13 +267,13 @@ lg["p"] = mlog.predict(lg)
 print("AUC :", round(roc_auc_score(lg["retour"], lg["p"]), 3), "| taux de retour :", round(lg["retour"].mean() * 100, 1), "%")
 cout_retour, cout_action, succes = 18.0, 0.5, 0.4
 b = lg.groupby("canal").agg(lignes=("retour", "size"), retours=("retour", "sum"))
-b["gain net (€)"] = (b["retours"] * succes * cout_retour - b["lignes"] * cout_action).round(0)
+b["gain net ($)"] = (b["retours"] * succes * cout_retour - b["lignes"] * cout_action).round(0)
 print(b)
 ```
 <!--sortie-->
 ```text
 AUC : 0.636 | taux de retour : 6.0 %
-          lignes  retours  gain net (€)
+          lignes  retours  gain net ($)
 canal                                  
 Boutique   39362     1211      -10962.0
 Réseaux     9071      605        -180.0
@@ -286,7 +286,7 @@ Site       35472     3186        5203.0
 
 ### Exercice 3.1 ⭐ — Une pente à la main (section 3.1.1)
 
-Quatre jours : dépense publicitaire $x$ (en centaines d'euros) 1, 2, 3, 4 et commandes $y$ : 20, 26, 29, 37. Calculez la pente et l'ordonnée de la droite des moindres carrés, puis la prévision pour une dépense de 5.
+Quatre jours : dépense publicitaire $x$ (en centaines de dollars) 1, 2, 3, 4 et commandes $y$ : 20, 26, 29, 37. Calculez la pente et l'ordonnée de la droite des moindres carrés, puis la prévision pour une dépense de 5.
 
 ### Exercice 3.2 ⭐ — Un $R^2$ à la main (section 3.1.1)
 
@@ -322,11 +322,11 @@ Quatre jours : commandes observées 30, 40, 50, 60 ; prévues 33, 36, 55, 57. Ca
 
 ### Exercice 3.10 ⭐⭐⭐ — Une expérience pour trancher sur la publicité (section 3.1.9)
 
-L'intervalle de confiance de l'effet de la publicité va de −5 % à +6 % par millier d'euros. On veut distinguer un effet de +1,5 % de zéro. (1) Si l'on pouvait répartir **au hasard** la dépense hebdomadaire entre deux niveaux, combien de semaines faudrait-il, en supposant que l'écart-type du logarithme des commandes hebdomadaires autour de leur moyenne est de 0,06 ? (2) Pourquoi une expérience aléatoire résout-elle le problème de la saison ?
+L'intervalle de confiance de l'effet de la publicité va de −5 % à +6 % par millier de dollars. On veut distinguer un effet de +1,5 % de zéro. (1) Si l'on pouvait répartir **au hasard** la dépense hebdomadaire entre deux niveaux, combien de semaines faudrait-il, en supposant que l'écart-type du logarithme des commandes hebdomadaires autour de leur moyenne est de 0,06 ? (2) Pourquoi une expérience aléatoire résout-elle le problème de la saison ?
 
 ### Exercice 3.11 ⭐ — Réécrire des phrases (section 3.2.5)
 
-Corrigez : (a) « La pluie ne compte pas, son coefficient est de −1,7 % ». (b) « Chaque euro de publicité rapporte 0,06 commande ». (c) « p < 0,05 donc la promotion est très importante ».
+Corrigez : (a) « La pluie ne compte pas, son coefficient est de −1,7 % ». (b) « Chaque dollar de publicité rapporte 0,06 commande ». (c) « p < 0,05 donc la promotion est très importante ».
 
 ### Exercice 3.12 ⭐⭐ — Relatif ou absolu (section 3.2.2)
 
@@ -338,13 +338,13 @@ Sur 1 000 lignes du Site, 90 sont retournées ; sur 1 000 lignes de la Boutique,
 
 ### Exercice 3.14 ⭐⭐ — Un seuil par les coûts (section 3.3.5)
 
-Un retour coûte 25 €, une vérification coûte 1 € par ligne et évite le retour dans 50 % des cas. (1) Quel est le seuil de probabilité rentable ? (2) Une ligne a une probabilité de retour de 6 % : faut-il la vérifier ? (3) Que devient le seuil si la vérification coûte 2 € ?
+Un retour coûte 25 \$, une vérification coûte 1 \$ par ligne et évite le retour dans 50 % des cas. (1) Quel est le seuil de probabilité rentable ? (2) Une ligne a une probabilité de retour de 6 % : faut-il la vérifier ? (3) Que devient le seuil si la vérification coûte 2 \$ ?
 
 ## Corrigés
 
 ### Corrigé 3.1
 
-$\bar x=2{,}5$, $\bar y=28$ ; $S_{xy}=(-1{,}5)(-8)+(-0{,}5)(-2)+(0{,}5)(1)+(1{,}5)(9)=12+1+0{,}5+13{,}5=27$ ; $S_{xx}=2{,}25+0{,}25+0{,}25+2{,}25=5$. Pente $b=27/5=5{,}4$ commandes par centaine d'euros ; ordonnée $a=28-5{,}4\times2{,}5=14{,}5$. Prévision pour $x=5$ : $14{,}5+5{,}4\times5=41{,}5$ commandes.
+$\bar x=2{,}5$, $\bar y=28$ ; $S_{xy}=(-1{,}5)(-8)+(-0{,}5)(-2)+(0{,}5)(1)+(1{,}5)(9)=12+1+0{,}5+13{,}5=27$ ; $S_{xx}=2{,}25+0{,}25+0{,}25+2{,}25=5$. Pente $b=27/5=5{,}4$ commandes par centaine de dollars ; ordonnée $a=28-5{,}4\times2{,}5=14{,}5$. Prévision pour $x=5$ : $14{,}5+5{,}4\times5=41{,}5$ commandes.
 
 ```python hide
 x_ = np.array([1, 2, 3, 4.]); y_ = np.array([20, 26, 29, 37.])
@@ -360,7 +360,7 @@ Valeurs prévues : 19,9 ; 25,3 ; 30,7 ; 36,1. Résidus : 0,1 ; 0,7 ; −1,7 ; 0,
 
 ### Corrigé 3.3
 
-(1) $t=0{,}061/0{,}003\approx20{,}3$ ; intervalle approximatif $0{,}061\pm1{,}96\times0{,}003$, soit de 0,055 à 0,067. (2) Une p-valeur nulle dit seulement que la pente est **distinguable de zéro** dans ce modèle ; elle ne dit ni que l'effet est grand (0,061 commande par euro), ni qu'il est **causal** : sans contrôle de la saison, la publicité capte l'effet des mois chargés (livre, 3.1.3).
+(1) $t=0{,}061/0{,}003\approx20{,}3$ ; intervalle approximatif $0{,}061\pm1{,}96\times0{,}003$, soit de 0,055 à 0,067. (2) Une p-valeur nulle dit seulement que la pente est **distinguable de zéro** dans ce modèle ; elle ne dit ni que l'effet est grand (0,061 commande par dollar), ni qu'il est **causal** : sans contrôle de la saison, la publicité capte l'effet des mois chargés (livre, 3.1.3).
 
 ### Corrigé 3.4
 
@@ -405,7 +405,7 @@ assert abs(np.abs(o_ - p_).mean() - 3.75) < 1e-12 and abs((np.abs(o_ - p_) / o_)
 
 ### Corrigé 3.10
 
-(1) On compare deux niveaux de dépense qui diffèrent de 1 000 € par semaine, avec $n$ semaines par niveau ; l'erreur type de la différence de moyennes de logarithmes est $0{,}06\sqrt{2/n}$ ; on veut que l'effet de 0,015 (environ 1,5 % en logarithme) soit à 2,8 erreurs types (puissance de 80 % au seuil de 5 %) : $0{,}015\ge2{,}8\times0{,}06\sqrt{2/n}$, soit $n\ge2\times(2{,}8\times0{,}06/0{,}015)^2=2\times125=250$ semaines par groupe. C'est irréaliste : il faudrait **des années** ; on augmente la puissance en expérimentant par **zone géographique** ou **par jour** plutôt que par semaine, ou en visant un effet plus grand. (2) Le tirage au hasard rend la dépense **indépendante** de la saison (en moyenne, chaque niveau tombe autant en décembre qu'en janvier) : la comparaison n'a plus besoin de « contrôler » la saison.
+(1) On compare deux niveaux de dépense qui diffèrent de 1 000 \$ par semaine, avec $n$ semaines par niveau ; l'erreur type de la différence de moyennes de logarithmes est $0{,}06\sqrt{2/n}$ ; on veut que l'effet de 0,015 (environ 1,5 % en logarithme) soit à 2,8 erreurs types (puissance de 80 % au seuil de 5 %) : $0{,}015\ge2{,}8\times0{,}06\sqrt{2/n}$, soit $n\ge2\times(2{,}8\times0{,}06/0{,}015)^2=2\times125=250$ semaines par groupe. C'est irréaliste : il faudrait **des années** ; on augmente la puissance en expérimentant par **zone géographique** ou **par jour** plutôt que par semaine, ou en visant un effet plus grand. (2) Le tirage au hasard rend la dépense **indépendante** de la saison (en moyenne, chaque niveau tombe autant en décembre qu'en janvier) : la comparaison n'a plus besoin de « contrôler » la saison.
 
 ```python hide
 n_ = 2 * (2.8 * 0.06 / 0.015) ** 2; assert abs(n_ - 250.88) < 0.5 or abs(n_ - 250) < 1.5
@@ -413,7 +413,7 @@ n_ = 2 * (2.8 * 0.06 / 0.015) ** 2; assert abs(n_ - 250.88) < 0.5 or abs(n_ - 25
 
 ### Corrigé 3.11
 
-(a) « Pas d'effet net de la pluie détecté (−1,7 %, intervalle de −3,8 % à +0,5 %) ; s'il existe, il est petit. » (b) « Sans contrôle de la saison, la publicité semblait faire gagner 0,06 commande par euro ; après contrôle, aucun effet n'est détecté. » (c) « La promotion augmente d'environ 19 % les commandes (intervalle de 13 % à 25 %) ; la p-valeur dit seulement que l'effet n'est pas dû au hasard d'échantillonnage. »
+(a) « Pas d'effet net de la pluie détecté (−1,7 %, intervalle de −3,8 % à +0,5 %) ; s'il existe, il est petit. » (b) « Sans contrôle de la saison, la publicité semblait faire gagner 0,06 commande par dollar ; après contrôle, aucun effet n'est détecté. » (c) « La promotion augmente d'environ 19 % les commandes (intervalle de 13 % à 25 %) ; la p-valeur dit seulement que l'effet n'est pas dû au hasard d'échantillonnage. »
 
 ### Corrigé 3.12
 
@@ -433,7 +433,7 @@ assert abs((90 / 910) / (30 / 970) - 3.198) < 1e-3
 
 ### Corrigé 3.14
 
-(1) $p^{*}=c/(q\,s)=1/(0{,}5\times25)=0{,}08$, soit 8 %. (2) Une ligne à 6 % est **sous le seuil** : la vérification coûterait 1 € pour un gain espéré de $0{,}06\times0{,}5\times25=0{,}75$ € : non rentable. (3) Avec un coût de 2 € : $p^{*}=2/12{,}5=0{,}16$, soit 16 % : presque aucune ligne ne dépasse ce seuil.
+(1) $p^{*}=c/(q\,s)=1/(0{,}5\times25)=0{,}08$, soit 8 %. (2) Une ligne à 6 % est **sous le seuil** : la vérification coûterait 1 \$ pour un gain espéré de $0{,}06\times0{,}5\times25=0{,}75$ \$ : non rentable. (3) Avec un coût de 2 \$ : $p^{*}=2/12{,}5=0{,}16$, soit 16 % : presque aucune ligne ne dépasse ce seuil.
 
 ```python hide
 assert abs(1 / (0.5 * 25) - 0.08) < 1e-12 and abs(0.06 * 0.5 * 25 - 0.75) < 1e-12 and abs(2 / 12.5 - 0.16) < 1e-12

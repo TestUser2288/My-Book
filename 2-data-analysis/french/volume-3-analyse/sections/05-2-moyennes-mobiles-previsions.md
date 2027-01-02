@@ -44,7 +44,7 @@ ewm = d.ewm(alpha=0.15).mean()                                  # moyenne expone
 
 Le choix de la fenêtre est un **compromis** entre lissage et retard. Une fenêtre de $w$ jours accuse un retard moyen de $(w-1)/2$ jours : 3 jours pour 7 jours, environ 14 jours pour 28 jours (la figure le montre : la courbe violette n'a pas encore monté quand le chiffre d'affaires de décembre est déjà fort). Une fenêtre de **sept jours** est le choix naturel pour un chiffre d'affaires quotidien : elle contient chaque jour de semaine exactement une fois, donc le créneau hebdomadaire disparaît. Pour la moyenne exponentielle, l'« âge moyen » des données utilisées vaut $(1-\alpha)/\alpha$ : environ 5,7 jours pour $\alpha=0{,}15$.
 
-> ⚠️ **Piège : une série lissée n'est plus une série d'observations.** Chaque valeur d'une moyenne mobile de 7 jours partage six jours avec sa voisine : l'écart-type tombe de 1 570 € (jour) à 978 € (moyenne sur 7 jours), et la corrélation entre deux valeurs consécutives passe de 0,32 à 0,98. Cette régularité est **fabriquée par le lissage** : calculer un écart-type, une corrélation ou un test sur une série lissée donne une précision illusoire. On lisse pour **regarder**, on estime sur les données brutes.
+> ⚠️ **Piège : une série lissée n'est plus une série d'observations.** Chaque valeur d'une moyenne mobile de 7 jours partage six jours avec sa voisine : l'écart-type tombe de 1 570 \$ (jour) à 978 \$ (moyenne sur 7 jours), et la corrélation entre deux valeurs consécutives passe de 0,32 à 0,98. Cette régularité est **fabriquée par le lissage** : calculer un écart-type, une corrélation ou un test sur une série lissée donne une précision illusoire. On lisse pour **regarder**, on estime sur les données brutes.
 
 ### 5.2.2 Des prévisions de référence
 
@@ -125,7 +125,7 @@ Les enseignements se lisent dans le tableau et sur la figure.
 - La **naïve saisonnière** (10,2 %) est déjà un bon point de départ : elle connaît la saison et ne coûte rien. **Elle se trompe** parce qu'elle suppose que 2025 sera égale à 2024.
 - Les trois méthodes qui ajoutent une **croissance** font mieux : 7,2 % pour la naïve saisonnière multipliée par la croissance passée (+4,4 %), 7,0 % pour la tendance linéaire avec indices, 7,1 % pour Holt-Winters. Ces trois chiffres sont **proches** : sur 24 mois d'historique, la sophistication n'achète presque rien.
 
-Observons aussi le **biais** : toutes les méthodes sérieuses sous-estiment 2025 de -6,2 % environ (la tendance linéaire prévoit 1 242 249 € pour l'année contre 1 324 764 € réalisés). Le biais est **systématique**, pas aléatoire : 2025 a progressé de 11,4 %, soit bien plus que les +4,4 % observés sur la dernière année d'entraînement, parce que le prix a augmenté de 3 % et que le canal Site a accéléré. **Aucun modèle ne pouvait le savoir** en n'ayant vu que 2023 et 2024 ; c'est ce qui sépare une erreur de méthode d'un changement de régime.
+Observons aussi le **biais** : toutes les méthodes sérieuses sous-estiment 2025 de -6,2 % environ (la tendance linéaire prévoit 1 242 249 \$ pour l'année contre 1 324 764 \$ réalisés). Le biais est **systématique**, pas aléatoire : 2025 a progressé de 11,4 %, soit bien plus que les +4,4 % observés sur la dernière année d'entraînement, parce que le prix a augmenté de 3 % et que le canal Site a accéléré. **Aucun modèle ne pouvait le savoir** en n'ayant vu que 2023 et 2024 ; c'est ce qui sépare une erreur de méthode d'un changement de régime.
 
 > 💡 **Intuition.** Une prévision simple est une **hypothèse de continuité** : « l'avenir ressemblera au passé, à la saison et à la tendance près ». Quand la continuité casse (un prix, un concurrent, une panne), toutes les méthodes simples se trompent **ensemble**, du même côté. Le rôle de l'analyste est alors de le dire, pas de changer de modèle jusqu'à ce que l'erreur diminue.
 
@@ -163,7 +163,7 @@ L'erreur tombe de 7,0 % à 6,0 % : la fuite améliore **artificiellement** le r�
 
 | Mesure | Formule | Exemple | Ce qu'elle dit |
 |---|---|---|---|
-| **MAE** (erreur absolue moyenne) | moyenne de $\lvert y-f\rvert$ | 13,3 | l'erreur typique, **dans l'unité** de la série (ici des euros) |
+| **MAE** (erreur absolue moyenne) | moyenne de $\lvert y-f\rvert$ | 13,3 | l'erreur typique, **dans l'unité** de la série (ici des dollars) |
 | **RMSE** (racine de l'erreur quadratique moyenne) | $\sqrt{\text{moyenne de }(y-f)^2}$ | 14,1 | comme la MAE, mais **punit les grosses erreurs** ; toujours ≥ MAE |
 | **MAPE** (erreur absolue moyenne en %) | moyenne de $\lvert y-f\rvert/\lvert y\rvert$ | 13,1 % | un **pourcentage**, comparable entre séries |
 | **MASE** (erreur absolue relative à la naïve) | MAE divisée par l'erreur d'une naïve saisonnière sur l'entraînement | — | inférieure à 1 : meilleure que la référence |
@@ -197,7 +197,7 @@ Cette fois, on prévoit la série **quotidienne** à un horizon de 28 jours avec
 ```python
 y = j["chiffre_affaires"]
 mae_o, tot_o = O.origines(y)                                    # 48 origines hebdomadaires en 2025, horizon 28 jours
-print(mae_o.mean().round(0).to_dict())                          # MAE quotidienne moyenne, en euros
+print(mae_o.mean().round(0).to_dict())                          # MAE quotidienne moyenne, en dollars
 ```
 <!--sortie-->
 ```text
@@ -210,7 +210,7 @@ cles = {"naïve saisonnière 7 j": "n7", "moyenne des 4 mêmes jours": "m4", "m�
 for nom, c in cles.items():
     NUM(f"maej_{c}", fr(mae_o[nom].mean(), 0)); NUM(f"abs28_{c}", fr(tot_o[nom].abs().mean())); NUM(f"biais28_{c}", fr(tot_o[nom].mean())); NUM(f"sd28_{c}", fr(tot_o[nom].std()))
 FG.origines(tot_o)
-res_o = pd.DataFrame({"MAE par jour (€)": mae_o.mean().round(0), "erreur absolue sur 28 jours (%)": tot_o.abs().mean().round(1), "biais sur 28 jours (%)": tot_o.mean().round(1), "écart-type du biais (points)": tot_o.std().round(1)})
+res_o = pd.DataFrame({"MAE par jour ($)": mae_o.mean().round(0), "erreur absolue sur 28 jours (%)": tot_o.abs().mean().round(1), "biais sur 28 jours (%)": tot_o.mean().round(1), "écart-type du biais (points)": tot_o.std().round(1)})
 ```
 <!--sortie-->
 ```text
@@ -244,7 +244,7 @@ print(res_o.to_string())
 ```
 <!--sortie-->
 ```text
-                            MAE par jour (€)  erreur absolue sur 28 jours (%)  biais sur 28 jours (%)  écart-type du biais (points)
+                            MAE par jour ($)  erreur absolue sur 28 jours (%)  biais sur 28 jours (%)  écart-type du biais (points)
 naïve saisonnière 7 j                  891.0                             10.4                    -3.4                          12.8
 moyenne des 4 mêmes jours              802.0                             11.7                    -2.7                          16.0
 même jour l'an dernier                 872.0                              9.8                    -9.6                           5.4
@@ -254,7 +254,7 @@ Holt-Winters (7 j)                     718.0                             10.9   
 
 ![Erreur sur le total des 28 jours suivants, pour chacune des 48 origines (la boîte contient la moitié des origines ; le trait rouge est la médiane).](figures/ch05-origines.png)
 
-Le verdict dépend de **ce que l'on prévoit**. À l'échelle de la journée, la meilleure méthode est Holt-Winters avec une MAE de 718 € par jour (contre 891 € pour la naïve de 7 jours), sur un chiffre d'affaires moyen de 3 629 € : l'erreur quotidienne reste d'environ 20 %, ce qui est **énorme** et qu'aucune méthode ne réduira (5.2.6 le montre). À l'échelle du **total des 28 jours**, la meilleure méthode est « l'an dernier × niveau récent », qui se trompe en moyenne de 7,2 % (contre 10,9 % pour Holt-Winters), parce que **la saison annuelle compte plus que la structure hebdomadaire** quand on additionne un mois.
+Le verdict dépend de **ce que l'on prévoit**. À l'échelle de la journée, la meilleure méthode est Holt-Winters avec une MAE de 718 \$ par jour (contre 891 \$ pour la naïve de 7 jours), sur un chiffre d'affaires moyen de 3 629 \$ : l'erreur quotidienne reste d'environ 20 %, ce qui est **énorme** et qu'aucune méthode ne réduira (5.2.6 le montre). À l'échelle du **total des 28 jours**, la meilleure méthode est « l'an dernier × niveau récent », qui se trompe en moyenne de 7,2 % (contre 10,9 % pour Holt-Winters), parce que **la saison annuelle compte plus que la structure hebdomadaire** quand on additionne un mois.
 
 On lit aussi sur la figure un deuxième enseignement : deux méthodes de **même erreur moyenne** n'ont pas la même **dispersion**. Une prévision dont l'erreur varie de −20 % à +15 % selon l'origine est plus risquée qu'une prévision qui se trompe toujours de 8 %, même si les deux ont le même écart moyen.
 
@@ -305,11 +305,11 @@ c25 = cmd.loc[cmd["date_commande"] >= "2025-01-01", "id_commande"]
 paniers = lig[lig["id_commande"].isin(c25)].groupby("id_commande")["montant"].sum().values     # un montant par commande de 2025
 rng = np.random.default_rng(0)
 sim = np.array([rng.choice(paniers, rng.poisson(35.5)).sum() for _ in range(5000)])
-print("dispersion du chiffre d'affaires d'un jour de niveau connu :", round(sim.std() / sim.mean() * 100), "% ; MAE plancher :", round(np.mean(np.abs(sim - sim.mean()))), "€")
+print("dispersion du chiffre d'affaires d'un jour de niveau connu :", round(sim.std() / sim.mean() * 100), "% ; MAE plancher :", round(np.mean(np.abs(sim - sim.mean()))), "$")
 ```
 <!--sortie-->
 ```text
-dispersion du chiffre d'affaires d'un jour de niveau connu : 22 % ; MAE plancher : 630 €
+dispersion du chiffre d'affaires d'un jour de niveau connu : 22 % ; MAE plancher : 630 $
 ```
 
 ```python hide
@@ -329,7 +329,7 @@ NUM cv_mois 4,1
 NUM mape_plancher_mois 3,2
 ```
 
-Un jour de niveau connu fluctue de **22 %** autour de son espérance, soit une erreur absolue moyenne **incompressible** d'environ **630 €** par jour pour un chiffre d'affaires moyen de 3 627 €. Notre meilleure méthode quotidienne (Holt-Winters, 718 € en moyenne sur les origines) est **tout près de ce plancher** (à moins de cent euros) : il n'y a presque rien à gagner à la raffiner. À l'échelle du mois (1000 commandes en juin 2025), la dispersion tombe à 4,1 %, et l'erreur absolue moyenne plancher à environ **3,2 %**. Nos prévisions mensuelles font entre 7,0 % et 7,2 % : l'écart au plancher (de l'ordre de 4 points) n'est pas du hasard mais le **changement de régime** de 2025 (prix et accélération du Site), que les 24 mois d'historique ne pouvaient pas anticiper.
+Un jour de niveau connu fluctue de **22 %** autour de son espérance, soit une erreur absolue moyenne **incompressible** d'environ **630 \$** par jour pour un chiffre d'affaires moyen de 3 627 \$. Notre meilleure méthode quotidienne (Holt-Winters, 718 \$ en moyenne sur les origines) est **tout près de ce plancher** (à moins de cent dollars) : il n'y a presque rien à gagner à la raffiner. À l'échelle du mois (1000 commandes en juin 2025), la dispersion tombe à 4,1 %, et l'erreur absolue moyenne plancher à environ **3,2 %**. Nos prévisions mensuelles font entre 7,0 % et 7,2 % : l'écart au plancher (de l'ordre de 4 points) n'est pas du hasard mais le **changement de régime** de 2025 (prix et accélération du Site), que les 24 mois d'historique ne pouvaient pas anticiper.
 
 > ✅ **À retenir.**
 > - Une **moyenne mobile** lisse pour regarder ; elle retarde de $(w-1)/2$ périodes et ne se prête pas à l'estimation statistique.

@@ -168,7 +168,7 @@ khi-deux : 2.14 | p = 0.143 | Fisher p = 0.158
 
 #### Comparer deux moyennes
 
-C'est le cas du panier moyen par canal. Le **test $t$ de Welch** compare deux moyennes **sans supposer** que les deux groupes ont la même variance : c'est le choix par défaut. Pour le panier moyen 2025 des commandes du Site (101,63 €) et de la Boutique (103,08 €), l'écart est de 1,45 € ; la statistique $t$ vaut −0,94 et la p-valeur 0,345 : aucune raison de penser que les paniers diffèrent d'un canal à l'autre. Le test $t$ de Student (qui suppose les variances égales) donne ici 0,344 : presque la même chose, mais Welch ne coûte rien et évite l'erreur quand les variances diffèrent.
+C'est le cas du panier moyen par canal. Le **test $t$ de Welch** compare deux moyennes **sans supposer** que les deux groupes ont la même variance : c'est le choix par défaut. Pour le panier moyen 2025 des commandes du Site (101,63 \$) et de la Boutique (103,08 \$), l'écart est de 1,45 \$ ; la statistique $t$ vaut −0,94 et la p-valeur 0,345 : aucune raison de penser que les paniers diffèrent d'un canal à l'autre. Le test $t$ de Student (qui suppose les variances égales) donne ici 0,344 : presque la même chose, mais Welch ne coûte rien et évite l'erreur quand les variances diffèrent.
 
 ```python hide-code
 c25 = cmd[cmd["date_commande"] >= "2025-01-01"]

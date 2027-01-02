@@ -70,9 +70,9 @@ ax.set_ylim(0, ax.get_ylim()[1] * 1.28)
 haut = ax.get_ylim()[1]
 for v, lab, col, ha in ((q[0], "10e centile", ORANGE, "right"), (q[1], "médiane", ENCRE2, "center"), (q[2], "90e centile", AQUA, "left")):
     ax.axvline(v / 1000, color=col, lw=1.4, ymax=0.84)
-    ax.text(v / 1000, haut * 0.97, f"{lab}\n{v / 1000:.0f} k€".replace("-", "−"), color=col, fontsize=8, va="top", ha=ha)
+    ax.text(v / 1000, haut * 0.97, f"{lab}\n{v / 1000:.0f} k$".replace("-", "−"), color=col, fontsize=8, va="top", ha=ha)
 ax.axvline(0, color=ROUGE, lw=1.0, ls="--")
-ax.set_xlabel("Résultat d'exploitation de l'année prochaine, après retours (k€)")
+ax.set_xlabel("Résultat d'exploitation de l'année prochaine, après retours (k$)")
 ax.set_ylabel("Nombre de tirages")
 ax.set_title("10 000 années simulées, indexation des prix de 3 %", loc="left")
 ax.grid(axis="x", visible=False)
@@ -86,24 +86,24 @@ figure : ch13-monte-carlo.png
 ![Distribution du résultat d'exploitation de l'année prochaine sur 10 000 tirages, avec le 10e centile, la médiane et le 90e centile. La ligne rouge en pointillés marque le seuil de perte.](figures/ch13-monte-carlo.png)
 
 ```python hide-code
-print(f"médiane                       : {q[1]:>9,.0f} €".replace(",", " "))
-print(f"intervalle à 80 % (10 % - 90 %): {q[0]:>9,.0f} € à {q[2]:,.0f} €".replace(",", " "))
-print(f"moyenne                       : {res.mean():>9,.0f} €".replace(",", " "))
+print(f"médiane                       : {q[1]:>9,.0f} $".replace(",", " "))
+print(f"intervalle à 80 % (10 % - 90 %): {q[0]:>9,.0f} $ à {q[2]:,.0f} $".replace(",", " "))
+print(f"moyenne                       : {res.mean():>9,.0f} $".replace(",", " "))
 print(f"probabilité de perte          : {(res < 0).mean() * 100:>8.1f} %".replace(".", ","))
-print(f"écart-type                    : {res.std():>9,.0f} €".replace(",", " "))
+print(f"écart-type                    : {res.std():>9,.0f} $".replace(",", " "))
 ```
 <!--sortie-->
 ```text
-médiane                       :    17 834 €
-intervalle à 80 % (10 % - 90 %):   -11 755 € à 49 067 €
-moyenne                       :    18 213 €
+médiane                       :    17 834 $
+intervalle à 80 % (10 % - 90 %):   -11 755 $ à 49 067 $
+moyenne                       :    18 213 $
 probabilité de perte          :     22,6 %
-écart-type                    :    23 926 €
+écart-type                    :    23 926 $
 ```
 
-Le résultat **médian** est de **17 834 €**, mais l'**intervalle à 80 %** va de **−11 755 € à 49 067 €** : une fourchette de 60 000 €, plus de trois fois la médiane. La probabilité de terminer l'année **en perte** est de **22,6 %**, un risque sur quatre environ. Ces trois chiffres (médiane, intervalle, probabilité de perte) disent beaucoup plus que le résultat « central » de 17 979 € qu'aurait donné un calcul unique avec les valeurs moyennes : ils montrent que la boutique est **à la merci de ses coûts**.
+Le résultat **médian** est de **17 834 \$**, mais l'**intervalle à 80 %** va de **−11 755 \$ à 49 067 \$** : une fourchette de 60 000 \$, plus de trois fois la médiane. La probabilité de terminer l'année **en perte** est de **22,6 %**, un risque sur quatre environ. Ces trois chiffres (médiane, intervalle, probabilité de perte) disent beaucoup plus que le résultat « central » de 17 979 \$ qu'aurait donné un calcul unique avec les valeurs moyennes : ils montrent que la boutique est **à la merci de ses coûts**.
 
-> 💡 **Intuition.** La médiane de la simulation (17 834 €) est très proche du calcul « central » (17 979 €) parce que le modèle est presque linéaire autour de ce point. Quand le modèle est fortement non linéaire (seuils, stocks, effets de saturation), les deux divergent : c'est l'un des cas où la simulation apprend vraiment quelque chose que le calcul central ne dit pas.
+> 💡 **Intuition.** La médiane de la simulation (17 834 \$) est très proche du calcul « central » (17 979 \$) parce que le modèle est presque linéaire autour de ce point. Quand le modèle est fortement non linéaire (seuils, stocks, effets de saturation), les deux divergent : c'est l'un des cas où la simulation apprend vraiment quelque chose que le calcul central ne dit pas.
 
 ### 13.2.4 Combien de simulations ?
 
@@ -120,7 +120,7 @@ for n in effectifs:
 ax.set_xscale("log")
 ax.axhline(np.median(res) / 1000, color=MUET, lw=1, ls="--")
 ax.set_xlabel("Nombre de tirages (échelle logarithmique)")
-ax.set_ylabel("Médiane du résultat (k€)")
+ax.set_ylabel("Médiane du résultat (k$)")
 ax.set_title("La médiane se stabilise ; chaque point est une graine différente", loc="left")
 save(fig, "ch13-convergence.png")
 ```
@@ -132,13 +132,13 @@ figure : ch13-convergence.png
 ![Médiane du résultat selon le nombre de tirages, pour 20 graines différentes. Plus il y a de tirages, plus les médianes se resserrent autour de la valeur stable (ligne pointillée).](figures/ch13-convergence.png)
 
 ```python hide-code
-t = pd.DataFrame({"Tirages": effectifs, "Étendue de la médiane (€)": [round(float(etendues[n][0][1])) for n in effectifs], "Étendue du 10e centile (€)": [round(float(etendues[n][0][0])) for n in effectifs],
-                  "Étendue du 90e centile (€)": [round(float(etendues[n][0][2])) for n in effectifs]})
+t = pd.DataFrame({"Tirages": effectifs, "Étendue de la médiane ($)": [round(float(etendues[n][0][1])) for n in effectifs], "Étendue du 10e centile ($)": [round(float(etendues[n][0][0])) for n in effectifs],
+                  "Étendue du 90e centile ($)": [round(float(etendues[n][0][2])) for n in effectifs]})
 print(t.to_string(index=False))
 ```
 <!--sortie-->
 ```text
- Tirages  Étendue de la médiane (€)  Étendue du 10e centile (€)  Étendue du 90e centile (€)
+ Tirages  Étendue de la médiane ($)  Étendue du 10e centile ($)  Étendue du 90e centile ($)
      100                       7912                       12702                       13641
      300                       6330                       11579                        7113
     1000                       3090                        4714                        5385
@@ -146,7 +146,7 @@ print(t.to_string(index=False))
    10000                       1205                        1850                        1362
 ```
 
-Avec **100 tirages**, la médiane d'une graine à l'autre varie de plus de 7 000 € : inutilisable pour une décision. Avec **10 000 tirages**, l'étendue de la médiane est inférieure à 1 300 € (et celle des centiles extrêmes à 1 900 €) : négligeable devant l'intervalle à 80 % (60 000 €). Pour des centiles extrêmes (le 1 % le plus mauvais), il en faut bien plus. Deux règles pratiques : **fixez la graine** (pour que le rapport soit reproductible) et **vérifiez la stabilité** en refaisant le calcul avec une autre graine ; si les chiffres de la décision changent, augmentez le nombre de tirages.
+Avec **100 tirages**, la médiane d'une graine à l'autre varie de plus de 7 000 \$ : inutilisable pour une décision. Avec **10 000 tirages**, l'étendue de la médiane est inférieure à 1 300 \$ (et celle des centiles extrêmes à 1 900 \$) : négligeable devant l'intervalle à 80 % (60 000 \$). Pour des centiles extrêmes (le 1 % le plus mauvais), il en faut bien plus. Deux règles pratiques : **fixez la graine** (pour que le rapport soit reproductible) et **vérifiez la stabilité** en refaisant le calcul avec une autre graine ; si les chiffres de la décision changent, augmentez le nombre de tirages.
 
 ### 13.2.5 Quand les paramètres bougent ensemble
 
@@ -157,19 +157,19 @@ rows = []
 for rho in (-0.5, 0.0, 0.5):
     r = O.resultat_rapide(b, O.tirages(10000, seed=1, rho=rho, params=P), prix=0.03)
     rows.append((rho, r.std(), np.quantile(r, 0.1), np.quantile(r, 0.9), (r < 0).mean() * 100))
-t = pd.DataFrame(rows, columns=["Corrélation trafic–conversion", "Écart-type (€)", "10e centile (€)", "90e centile (€)", "Probabilité de perte (%)"])
-t["Écart-type (€)"] = t["Écart-type (€)"].round(0).astype(int); t["10e centile (€)"] = t["10e centile (€)"].round(0).astype(int); t["90e centile (€)"] = t["90e centile (€)"].round(0).astype(int); t["Probabilité de perte (%)"] = t["Probabilité de perte (%)"].round(1)
+t = pd.DataFrame(rows, columns=["Corrélation trafic–conversion", "Écart-type ($)", "10e centile ($)", "90e centile ($)", "Probabilité de perte (%)"])
+t["Écart-type ($)"] = t["Écart-type ($)"].round(0).astype(int); t["10e centile ($)"] = t["10e centile ($)"].round(0).astype(int); t["90e centile ($)"] = t["90e centile ($)"].round(0).astype(int); t["Probabilité de perte (%)"] = t["Probabilité de perte (%)"].round(1)
 print(t.to_string(index=False))
 ```
 <!--sortie-->
 ```text
- Corrélation trafic–conversion  Écart-type (€)  10e centile (€)  90e centile (€)  Probabilité de perte (%)
+ Corrélation trafic–conversion  Écart-type ($)  10e centile ($)  90e centile ($)  Probabilité de perte (%)
                           -0.5           23018           -10987            47665                      22.1
                            0.0           23926           -11755            49067                      22.6
                            0.5           24816           -12644            50491                      23.1
 ```
 
-L'effet existe mais reste **modeste** : l'écart-type du résultat passe de **23 018 €** (corrélation −0,5) à **23 926 €** (indépendance) puis **24 816 €** (corrélation +0,5), soit environ 4 % de plus à chaque étape. La raison est simple : ici le résultat est dominé par le **coût d'achat**, qui n'est pas lié au trafic. Retenez néanmoins le sens de l'effet : une **corrélation négative** entre deux paramètres qui jouent dans le même sens **réduit** le risque (l'un compense l'autre), une corrélation positive l'**aggrave**. Ignorer la dépendance fait donc sous-estimer le risque quand elle est positive.
+L'effet existe mais reste **modeste** : l'écart-type du résultat passe de **23 018 \$** (corrélation −0,5) à **23 926 \$** (indépendance) puis **24 816 \$** (corrélation +0,5), soit environ 4 % de plus à chaque étape. La raison est simple : ici le résultat est dominé par le **coût d'achat**, qui n'est pas lié au trafic. Retenez néanmoins le sens de l'effet : une **corrélation négative** entre deux paramètres qui jouent dans le même sens **réduit** le risque (l'un compense l'autre), une corrélation positive l'**aggrave**. Ignorer la dépendance fait donc sous-estimer le risque quand elle est positive.
 
 ### 13.2.6 Lecture honnête, et retour à la tornade
 

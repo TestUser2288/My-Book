@@ -21,7 +21,7 @@ NUM("n_petits", int((g["count"] < 5).sum())); NUM("n_postes", len(g))
 NUM("n_resp_25", int(g.loc["Responsable", "count"]))
 ```
 
-En 2025, {{n_25}} collaborateurs sont présents. Le salaire médian d'un vendeur est de {{med_vend}} € brut par mois. Parmi les {{n_postes}} postes présents, **{{n_petits}} compte moins de cinq personnes** (« Responsable » : {{n_resp_25}} personnes) : ses salaires sont masqués (`NaN`). Ce n'est pas de la pudeur, c'est la protection des personnes concernées, et c'est l'application directe des principes de la section 5.4.2 du volume II.
+En 2025, {{n_25}} collaborateurs sont présents. Le salaire médian d'un vendeur est de {{med_vend}} \$ brut par mois. Parmi les {{n_postes}} postes présents, **{{n_petits}} compte moins de cinq personnes** (« Responsable » : {{n_resp_25}} personnes) : ses salaires sont masqués (`NaN`). Ce n'est pas de la pudeur, c'est la protection des personnes concernées, et c'est l'application directe des principes de la section 5.4.2 du volume II.
 
 ### 12.2.2 Ce qui explique un salaire : le poste et l'ancienneté
 
@@ -58,7 +58,7 @@ cp = pd.crosstab(emp["poste"], emp["genre"])
 NUM("n_cases_petites", int((cp < 5).sum().sum())); NUM("n_cases", int(cp.size))
 ```
 
-En 2025, les {{n_f_25}} femmes gagnent en moyenne {{sal_f}} € brut par mois, les {{n_h_25}} hommes {{sal_h}} € : un **écart brut de {{ecart_brut}} %** en défaveur des femmes (sur l'ensemble des cinq ans : {{ecart_brut_tout}} %). Mais la comparaison est-elle équitable ? Une partie de l'écart pourrait venir d'une **autre répartition entre postes** : si les femmes occupaient davantage de postes moins payés, l'écart brut mesurerait cela, pas une différence « à poste égal ».
+En 2025, les {{n_f_25}} femmes gagnent en moyenne {{sal_f}} \$ brut par mois, les {{n_h_25}} hommes {{sal_h}} \$ : un **écart brut de {{ecart_brut}} %** en défaveur des femmes (sur l'ensemble des cinq ans : {{ecart_brut_tout}} %). Mais la comparaison est-elle équitable ? Une partie de l'écart pourrait venir d'une **autre répartition entre postes** : si les femmes occupaient davantage de postes moins payés, l'écart brut mesurerait cela, pas une différence « à poste égal ».
 
 Le tableau des effectifs par poste et par genre montre d'ailleurs la difficulté : sur {{n_cases}} cases (poste × genre), **{{n_cases_petites}} comptent moins de cinq personnes**. Une comparaison poste par poste est donc impossible ; il faut un modèle qui **ajuste** globalement.
 
@@ -77,10 +77,10 @@ print(round((np.exp(b) - 1) * 100, 1), "% [", round((np.exp(bas) - 1) * 100, 1),
 ```python hide
 NUM("adj", abs(np.exp(b) - 1) * 100, 1); NUM("adj_bas", abs(np.exp(haut) - 1) * 100, 1); NUM("adj_haut", abs(np.exp(bas) - 1) * 100, 1)
 NUM("adj_p", m1.pvalues["C(genre, Treatment('H'))[T.F]"], 4)
-NUM("adj_euros", abs(brut.loc["H", "mean"] * (np.exp(b) - 1)), 0)
+NUM("adj_dollars", abs(brut.loc["H", "mean"] * (np.exp(b) - 1)), 0)
 ```
 
-À poste, ancienneté et année égaux, les femmes gagnent en moyenne **{{adj}} %** de moins que les hommes, avec un intervalle à 95 % de {{adj_bas}} à {{adj_haut}} %. L'écart ajusté est **du même ordre que l'écart brut** de l'ensemble de la période ({{ecart_brut_tout}} %) : la répartition entre postes n'explique donc pas la différence. En euros, il représente environ {{adj_euros}} € brut par mois pour un salaire masculin moyen.
+À poste, ancienneté et année égaux, les femmes gagnent en moyenne **{{adj}} %** de moins que les hommes, avec un intervalle à 95 % de {{adj_bas}} à {{adj_haut}} %. L'écart ajusté est **du même ordre que l'écart brut** de l'ensemble de la période ({{ecart_brut_tout}} %) : la répartition entre postes n'explique donc pas la différence. En dollars, il représente environ {{adj_dollars}} \$ brut par mois pour un salaire masculin moyen.
 
 > ⚠️ **Ce que ce chiffre dit, et ne dit pas.** Il dit qu'**une différence de salaire demeure** entre femmes et hommes une fois pris en compte le poste, l'ancienneté et l'année. Il ne dit pas **pourquoi** : ni qu'elle résulte d'une discrimination (cela exige un autre type d'enquête), ni qu'elle n'en résulte pas. D'autres facteurs peuvent la produire sans figurer dans nos données : le temps partiel, l'évaluation, la négociation à l'embauche, les responsabilités réelles d'un même intitulé de poste, le parcours antérieur. Le terme « inexpliqué » désigne ce que **nos variables** n'expliquent pas, pas ce que **le monde** n'explique pas.
 

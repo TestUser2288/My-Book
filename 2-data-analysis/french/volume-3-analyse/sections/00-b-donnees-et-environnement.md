@@ -88,7 +88,7 @@ C'est la base des volumes précédents. Rappelons ses colonnes.
 
 > ⚠️ **Un piège hérité du volume I.** Le catalogue compte 120 produits mais seulement **60 noms distincts** : chaque nom est porté par deux produits à des prix différents. Dans ce volume, **on identifie toujours un produit par `id_produit`**, jamais par son nom.
 
-La vérité programmée de cette base (docstring de `donnees_a1.py`) est utile dès le chapitre 1 : les **commandes** augmentent de 18 % les jours de promotion, de 1,5 % pour 1 000 € de dépense publicitaire hebdomadaire, baissent de 8 % les jours de pluie dans le canal Boutique et montent de 5 % dans le canal Site ; la tendance est de +6 % par an, la saison creuse janvier-février et l'été et culmine en novembre-décembre, le samedi pèse +40 % et le dimanche −35 %. Vous pourrez ainsi mesurer ce que vos analyses retrouvent.
+La vérité programmée de cette base (docstring de `donnees_a1.py`) est utile dès le chapitre 1 : les **commandes** augmentent de 18 % les jours de promotion, de 1,5 % pour 1 000 \$ de dépense publicitaire hebdomadaire, baissent de 8 % les jours de pluie dans le canal Boutique et montent de 5 % dans le canal Site ; la tendance est de +6 % par an, la saison creuse janvier-février et l'été et culmine en novembre-décembre, le samedi pèse +40 % et le dimanche −35 %. Vous pourrez ainsi mesurer ce que vos analyses retrouvent.
 
 ```python hide-code
 cmd, lig, cli, ret = tables["commandes"], tables["lignes_commande"], tables["clients"], tables["retours"]
@@ -107,7 +107,7 @@ produits : 120 | noms distincts : 60
 
 | Jeu | Colonnes principales | Ce qu'on y a programmé |
 |---|---|---|
-| `jours_incidents` | comme `jours_exploitation` | une panne du site (3 jours), une grosse commande d'un professionnel (+4 200 €), une erreur de saisie (×10), une fermeture (2 jours), une journée en double ; `verite_incidents.csv` les liste |
+| `jours_incidents` | comme `jours_exploitation` | une panne du site (3 jours), une grosse commande d'un professionnel (+4 200 \$), une erreur de saisie (×10), une fermeture (2 jours), une journée en double ; `verite_incidents.csv` les liste |
 | `ab_email` | `id_contact`, `groupe` (A/B), `heure_envoi`, `est_client`, `ouvert`, `clique`, `achat_7j`, `montant_7j` | B ouvre plus souvent ; l'effet réel sur l'achat est de +0,4 point, **trop petit pour être détecté** avec cette taille |
 | `ab_site` | `id_session`, `date`, `groupe`, `appareil`, `nouveau_visiteur`, `commande`, `montant` | l'effet existe **sur mobile seulement** ; les groupes ne sont pas équilibrés (**SRM**) |
 | `sessions_web` | `id_session`, `date`, `source`, `appareil`, `nouveau_visiteur`, `pages_vues`, `duree_s`, `ajout_panier`, `debut_paiement`, `commande`, `id_commande` | conversion par source : e-mail ≈ 9 %, direct ≈ 7 %, organique ≈ 4 %, référent ≈ 3,5 %, payant ≈ 3 %, réseaux ≈ 2 % |
@@ -207,7 +207,7 @@ print({p: version(p) for p in ["pandas", "numpy", "scipy", "statsmodels", "sciki
 
 ## Conventions
 
-- **Monnaie et noms** : les montants sont en euros, les villes s'appellent « Ville A » à « Ville T », les noms de personnes n'existent pas ; la TVA est fictive (20 %).
+- **Monnaie et noms** : les montants sont en dollars, les villes s'appellent « Ville A » à « Ville T », les noms de personnes n'existent pas ; la TVA est fictive (20 %).
 - **Dates** : on analyse l'année 2025 (et 2023–2024 pour les tendances), la photographie étant prise au 31 décembre 2025.
 - **Graines** : toute simulation fixe sa graine, pour que les résultats se reproduisent.
 - **Ordre de lecture d'un résultat** : estimation, incertitude, ce que cela permet de conclure, ce que cela ne permet pas de conclure (voir l'introduction).
