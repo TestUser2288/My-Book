@@ -188,7 +188,7 @@ Suppose we had **much** more data and a model that works. Should we use it on pe
 
 **What exactly will it be used for?** A departure risk score can guide positive actions (offering a conversation, reviewing a workload or a salary) or negative ones (passing someone over for promotion "because they are going to leave", watching them more closely). The same statistic serves two opposite policies: **building the score is never neutral, and its use must be decided, and limited, before it is computed**.
 
-**What does the person know?** Data protection frameworks generally require that people be **informed** of the processing that concerns them, its purpose, and their rights (Volume II, section 5.1), and several of them also limit decisions made by an algorithm alone. A score computed in secret is hard to justify.
+**What does the person know?** Data protection frameworks generally require that people be **informed** of the processing that concerns them, its purpose, and their rights (Volume II, section 5.1), and several of them also limit decisions made by an algorithm alone (in the European Union, Article 22 of the General Data Protection Regulation, with some exceptions). A score computed in secret is hard to justify.
 
 **Is the model fair?** Even without using gender or age, a model can **reconstruct** them through related variables (job, overtime, part-time work) and produce scores that are systematically higher for one group. The score must be **audited** by group, as we do below. This check is necessary, not sufficient.
 

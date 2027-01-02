@@ -15,7 +15,7 @@ Chaque volume est publié en **deux ouvrages** : le **livre** (explications, dé
 | 1 · Data Science | **III. Apprentissage automatique** (démarche et validation, modèles supervisés, non supervisé, variables et déséquilibre, évaluation et interprétabilité ; ➕ anomalies, recommandation, semi-supervisé, renforcement) | **écrit** · 285 p. | **écrit** · 186 p. |
 | 1 · Data Science | **IV. Sujets avancés et modernes** (deep learning, NLP et modèles de langage, big data, MLOps, ingénierie des données ; ➕ cloud, applications de démonstration) | **écrit** · 220 p. | **écrit** · 148 p. |
 | 1 · Data Science | **V. Risque et assurance** (scoring et PD/LGD/EAD, actuariat, VaR et stress tests, Bâle, Solvabilité, Takaful ; ➕ vie, réassurance, actif-passif) | **écrit** · 223 p. | **écrit** · 135 p. |
-| 2 · Data Analyst | **I. Fondations** (statistique, Excel, SQL, Python et R, collecte de données) | **écrit** · 215 p. | **écrit** · 108 p. |
+| 2 · Data Analyst | **I. Fondations** (statistique, Excel, SQL, Python et R, collecte de données) | **écrit** · 216 p. | **écrit** · 108 p. |
 | 2 · Data Analyst | **II. Préparation des données** (nettoyage, transformation et fusion, qualité et réconciliation, documentation ; ➕ confidentialité) | **écrit** · 194 p. | **écrit** · 114 p. |
 | 2 · Data Analyst | **III. Analyse** (exploration, tests et A/B, régression, segmentation et cohortes, séries temporelles, KPI ; ➕ écarts, Pareto, finance, marketing web, opérations, RH, scénarios) | **écrit** · 305 p. | **écrit** · 164 p. |
 | 2 · Data Analyst | **IV. Visualisation et communication** (principes, tableaux de bord, Python, storytelling, présenter à des non-techniciens) | **écrit** · 170 p. | **écrit** · 106 p. |

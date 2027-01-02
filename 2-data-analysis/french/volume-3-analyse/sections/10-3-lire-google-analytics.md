@@ -11,7 +11,7 @@ Un rapport d'outil n'est qu'un **calcul sur des événements**. Le tableau fait 
 | Notion d'un outil (non exécuté) | Ce que c'est | Équivalent dans ce chapitre | Piège |
 |-------------|-----------------|---------------|-----------------|
 | **Utilisateur** | un navigateur ou un appareil identifié par un identifiant | pas dans le fichier (une session par ligne) | un utilisateur n'est pas une personne (deux appareils = deux utilisateurs) |
-| **Session** | un groupe d'événements d'un utilisateur, fini après une inactivité | une ligne de `sessions_web.csv` | la définition exacte (durée d'inactivité, minuit) diffère d'un outil à l'autre |
+| **Session** | un groupe d'événements d'un utilisateur, fini après une inactivité | une ligne de `sessions_web.csv` | la définition exacte (durée d'inactivité, minuit) diffère d'un outil à l'autre ; dans Google Analytics 4, 30 minutes d'inactivité par défaut, réglables |
 | **Événement** | une action mesurée (page vue, clic, ajout au panier, achat) | les colonnes `ajout_panier`, `debut_paiement`, `commande` | un événement mal posé se déclenche deux fois ou jamais (10.3.5) |
 | **Conversion** (événement clé) | un événement que l'on déclare important | `commande` | on compte des événements, pas forcément des commandes réelles |
 | **Groupe de canaux** | regroupement par défaut des sources | la colonne `source` | les règles de regroupement sont celles de l'outil, pas les vôtres |
@@ -25,7 +25,7 @@ Le principe pour lire un rapport : **ne jamais accepter un chiffre dont on ne co
 
 ### 10.3.2 Des données incomplètes : consentement et bloqueurs
 
-Un outil d'analyse web ne voit que les visiteurs dont **le navigateur exécute son code de suivi**. Les personnes qui **refusent** le suivi (consentement demandé par un bandeau, selon les règles de votre pays) et celles qui utilisent un **bloqueur** de suivi sont **invisibles**, ou remplacées par une **estimation** : certains outils modélisent le comportement des refus à partir de celui des visiteurs qui acceptent. Ce n'est pas un détail : sur certains sites, c'est un quart du trafic ou davantage, et la proportion varie selon la source, l'appareil et le public.
+Un outil d'analyse web ne voit que les visiteurs dont **le navigateur exécute son code de suivi**. Les personnes qui **refusent** le suivi (consentement demandé par un bandeau, selon les règles de votre pays) et celles qui utilisent un **bloqueur** de suivi sont **invisibles**, ou remplacées par une **estimation** : certains outils modélisent le comportement des refus à partir de celui des visiteurs qui acceptent (avec Google Analytics, cela dépend de la façon dont le site a réglé son bandeau de consentement : dans le réglage « de base », rien n'est envoyé pour un visiteur qui refuse). Ce n'est pas un détail : sur certains sites, c'est un quart du trafic ou davantage, et la proportion varie selon la source, l'appareil et le public.
 
 Pour mesurer l'effet, nous **fabriquons** une « vue d'outil » : on suppose que la proportion de visiteurs mesurés dépend de la source (de 55 % pour les réseaux à 95 % pour l'e-mail, dont le public est déjà client). **Ces taux sont inventés** ; dans la réalité, on ne les connaît qu'en comparant avec la base de commandes.
 
@@ -108,7 +108,7 @@ Sur 10 % des sessions, la conversion de l'e-mail est estimée à 9,58 % avec un 
 
 **Les seuils de confidentialité.** Pour protéger les personnes, un outil peut **masquer** les lignes dont l'effectif est trop petit (par exemple les rapports démographiques sur un petit nombre d'utilisateurs). Un rapport où des lignes disparaissent ne se somme donc pas : la somme des lignes visibles peut être inférieure au total affiché. C'est l'idée des petits effectifs du volume II (chapitre 5, section 5.4.2).
 
-**Les délais de traitement.** Les données d'un outil ne sont pas toujours définitives au moment où on les lit : les derniers jours peuvent être **incomplets** et se compléter ensuite (parfois d'un jour ou deux). Un rapport lu le matin donne souvent la veille trop basse. On ne compare jamais « hier » à une moyenne complète sans attendre le délai de traitement.
+**Les délais de traitement.** Les données d'un outil ne sont pas toujours définitives au moment où on les lit : les derniers jours peuvent être **incomplets** et se compléter ensuite (Google Analytics 4 annonce 24 à 48 heures de traitement, et certaines données arrivent plus tard encore). Un rapport lu le matin donne souvent la veille trop basse. On ne compare jamais « hier » à une moyenne complète sans attendre le délai de traitement.
 
 ```python hide
 ech2 = ech.groupby("source").agg(n=("commande", "size"), k=("commande", "sum"))
@@ -193,7 +193,7 @@ print("après déduplication sur l'identifiant de commande :", len(dedoublonne))
 après déduplication sur l'identifiant de commande : 6078
 ```
 
-L'outil enregistrerait **6 262** achats pour **6 078** commandes réelles, un surplus de **3,0 %** : le chiffre d'affaires de l'outil serait gonflé d'à peu près autant. Le remède est de **donner à chaque achat un identifiant unique** (le numéro de commande) et de **dédoublonner** : c'est l'équivalent, pour un événement, de la clé unique du volume II (section 2.2.2). Google Analytics 4, par exemple, écarte de lui-même les achats répétés d'un même utilisateur **si** cet identifiant est transmis (*non exécuté, à vérifier*). Un chiffre d'affaires d'outil qui dépasse systématiquement celui de la base est un signe classique de doublons (ou d'une taxe, de frais de port, de commandes annulées comptés d'un seul côté) ; un chiffre qui lui est inférieur évoque des événements manquants.
+L'outil enregistrerait **6 262** achats pour **6 078** commandes réelles, un surplus de **3,0 %** : le chiffre d'affaires de l'outil serait gonflé d'à peu près autant. Le remède est de **donner à chaque achat un identifiant unique** (le numéro de commande) et de **dédoublonner** : c'est l'équivalent, pour un événement, de la clé unique du volume II (section 2.2.2). Google Analytics 4, par exemple, prévoit pour cela un paramètre, `transaction_id`, que sa documentation demande d'envoyer avec chaque achat justement pour éviter les doublons (*non exécuté*). Un chiffre d'affaires d'outil qui dépasse systématiquement celui de la base est un signe classique de doublons (ou d'une taxe, de frais de port, de commandes annulées comptés d'un seul côté) ; un chiffre qui lui est inférieur évoque des événements manquants.
 
 ```python hide
 assert len(ev) == 6262 and ev["id_commande"].nunique() == 6078 and round((len(ev) / 6078 - 1) * 100, 1) == 3.0 and len(dedoublonne) == 6078

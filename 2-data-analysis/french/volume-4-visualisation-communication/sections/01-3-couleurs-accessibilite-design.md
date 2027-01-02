@@ -52,7 +52,7 @@ Quelques conventions simples :
 
 ### 1.3.3 Le daltonisme : simuler au lieu de supposer
 
-On désigne par « daltonisme » une famille de particularités de la vision des couleurs. La forme la plus fréquente est la difficulté à distinguer le **rouge** et le **vert** (elle touche environ un homme sur douze, et beaucoup moins de femmes). Ses deux grands types, dans leur forme complète, sont la **protanopie** (absence de la sensibilité au rouge) et la **deutéranopie** (absence de la sensibilité au vert) ; bien plus rare, la **tritanopie** concerne le bleu et le jaune.
+On désigne par « daltonisme » une famille de particularités de la vision des couleurs. La forme la plus fréquente est la difficulté à distinguer le **rouge** et le **vert** (parmi les personnes d'ascendance nord-européenne, environ un homme sur douze et une femme sur deux cents ; elle est moins fréquente dans la plupart des autres populations). Ses deux grands types, dans leur forme complète, sont la **protanopie** (absence de la sensibilité au rouge) et la **deutéranopie** (absence de la sensibilité au vert) ; bien plus rare, la **tritanopie** concerne le bleu et le jaune.
 
 On n'a pas besoin de deviner ce que voient ces personnes : on peut le **calculer**. Chaque type de vision correspond à une **matrice 3 × 3** qui transforme les couleurs d'origine en couleurs perçues. Les matrices utilisées ici ont été publiées en 2009 par Machado et ses collègues ; on convertit d'abord la couleur sRGB en intensités lumineuses linéaires, on multiplie par la matrice, puis on revient à l'sRGB.
 

@@ -186,7 +186,7 @@ Admettons que l'on ait **beaucoup** plus de données et un modèle qui marche. F
 
 **À quoi servira-t-il, exactement ?** Un score de risque de départ peut orienter des actions positives (proposer un entretien, revoir une charge de travail, une rémunération) ou négatives (écarter une personne d'une promotion « parce qu'elle va partir », la surveiller davantage). La même statistique sert deux politiques opposées ; **construire le score n'est jamais neutre, et son usage doit être décidé, et limité, avant de le calculer**.
 
-**Que sait la personne ?** Les cadres de protection des données prévoient en général que les personnes soient **informées** des traitements qui les concernent, de leur finalité et de leurs droits (volume II, section 5.1), et plusieurs d'entre eux limitent aussi les décisions prises par un algorithme seul. Un score calculé en secret est difficile à justifier.
+**Que sait la personne ?** Les cadres de protection des données prévoient en général que les personnes soient **informées** des traitements qui les concernent, de leur finalité et de leurs droits (volume II, section 5.1), et plusieurs d'entre eux limitent aussi les décisions prises par un algorithme seul (dans l'Union européenne, l'article 22 du règlement général sur la protection des données, avec des exceptions). Un score calculé en secret est difficile à justifier.
 
 **Le modèle est-il équitable ?** Même sans utiliser le genre ou l'âge, un modèle peut les **reconstituer** par des variables proches (poste, heures supplémentaires, temps partiel) et produire des scores systématiquement plus élevés pour un groupe. Il faut **auditer** le score par groupe, comme nous le faisons ci-dessous. Ce contrôle est nécessaire, pas suffisant.
 

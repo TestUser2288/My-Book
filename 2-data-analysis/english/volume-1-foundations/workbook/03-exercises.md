@@ -802,7 +802,7 @@ Deck chair nordic          152.9
      Basket matte          104.9
 ```
 
-DuckDB returns the same five products as the SQLite query of section 3.1.4 (the deck chair at \$152.90 first). The SQL Server and Oracle versions are given **from memory**: check them in the documentation of your version.
+DuckDB returns the same five products as the SQLite query of section 3.1.4 (the deck chair at \$152.90 first). The SQL Server and Oracle versions are **not run**: they follow the vendors' documentation; test them on your version.
 
 ### Solution 3.14
 

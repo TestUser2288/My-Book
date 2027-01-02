@@ -157,7 +157,7 @@ The function `IF(test, value_if_true, value_if_false)` returns one value or anot
 =IF(A2>=100, "large", IF(A2>=40, "medium", "small"))
 ```
 
-The function `IFS` (Excel 2019 and later, **to be checked** for your version) avoids the nesting: `=IFS(A2>=100, "large", A2>=40, "medium", TRUE, "small")`. The last pair, `TRUE, "small"`, acts as the default value: without it, an amount that meets no condition produces `#N/A`.
+The function `IFS` (Excel 2019 and later, and Microsoft 365) avoids the nesting: `=IFS(A2>=100, "large", A2>=40, "medium", TRUE, "small")`. The last pair, `TRUE, "small"`, acts as the default value: without it, an amount that meets no condition produces `#N/A`.
 
 ```text
 order value of $12      → small
@@ -194,7 +194,7 @@ Let us read these results. Key 7 is found exactly (`Cake pan matte`). With an **
 
 **`INDEX` and `MATCH`** combine to do better: `MATCH(key, key_column, 0)` returns the **position** of the key, and `INDEX(result_column, position)` returns the value at that position. The result column can be **anywhere** (on the left too), and nothing breaks if you insert a column.
 
-**`XLOOKUP(key, key_column, result_column, if_not_found)`** (Excel 2021 and Microsoft 365, **to be checked** for earlier versions) combines the advantages: exact match by default, built-in replacement value, search in both directions.
+**`XLOOKUP(key, key_column, result_column, if_not_found)`** (Excel 2021 and later, and Microsoft 365; absent from Excel 2016 and 2019) combines the advantages: exact match by default, built-in replacement value, search in both directions.
 
 ```text
 =INDEX(Products!B2:B121,MATCH(7,Products!A2:A121,0))  →  Cake pan matte
@@ -978,7 +978,7 @@ Margin := SUMX ( Lines, Lines[amount] - Lines[quantity] * RELATED ( Products[pur
 Margin % := DIVIDE ( [Margin], [Revenue] )
 Distinct Customers := DISTINCTCOUNT ( Lines[customer_id] )
 Average Order Value := DIVIDE ( [Revenue], DISTINCTCOUNT ( Lines[order_id] ) )
-Revenue LY := CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( Calendar[date] ) )
+Revenue LY := CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Calendar'[date] ) )
 Growth := DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
 ```
 

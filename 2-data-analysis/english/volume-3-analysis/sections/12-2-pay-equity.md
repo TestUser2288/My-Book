@@ -152,7 +152,7 @@ For the same job, tenure, and year, women earn on average **3.8%** less than men
 
 ### 12.2.5 The compa-ratio
 
-A metric widely used in compensation is the **compa-ratio**: a person's salary divided by the **median salary of their job** (in the same year). Many companies divide instead by the midpoint of the job's pay range, when they have one: always say which reference you used. It is 1 for a median salary, 0.9 for a salary 10% lower. It lets you compare different jobs on the same scale and spot salaries well below the internal reference.
+A metric widely used in compensation is the **compa-ratio**: a person's salary divided by a **reference salary for their job**. The usual reference is the **midpoint of the job's pay range**. Our shop has no pay ranges, so we divide by the **median salary of the job** (in the same year), which some companies also do: always say which reference you used. It is 1 for a median salary, 0.9 for a salary 10% lower. It lets you compare different jobs on the same scale and spot salaries well below the internal reference.
 
 ```python hide
 cr = ey["compa_ratio"]

@@ -128,7 +128,7 @@ The most frequent trap is not jargon, it is the **number** itself: a percentage 
 
 A result that people cannot **see** is a result they will not remember. Three practical constraints.
 
-**Color blindness.** About one man in twelve (and far fewer women) confuses certain colors, above all red and green, but also, depending on the case, orange, red, and olive green. This is how the book's palette behaves for three forms of color blindness.
+**Color blindness.** Up to about one man in twelve, depending on the population (and far fewer women), confuses certain colors, above all red and green, but also, depending on the case, orange, red, and olive green. This is how the book's palette behaves for three forms of color blindness.
 
 ![The five colors of the book's palette as seen with normal vision, then with protanopia, deuteranopia, and tritanopia (simulation). Diagram computed with matplotlib.](figures/ch05-color-blindness.png)
 

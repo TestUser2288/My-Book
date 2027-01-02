@@ -86,7 +86,7 @@ Margin := SUMX ( Lines, Lines[amount] - Lines[quantity] * RELATED ( Products[pur
 Margin % := DIVIDE ( [Margin], [Revenue] )
 Distinct Customers := DISTINCTCOUNT ( Lines[customer_id] )
 Average Order Value := DIVIDE ( [Revenue], DISTINCTCOUNT ( Lines[order_id] ) )
-Revenue LY := CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( Calendar[date] ) )
+Revenue LY := CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Calendar'[date] ) )
 Growth := DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
 ```
 

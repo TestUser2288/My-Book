@@ -391,7 +391,7 @@ A few simple conventions:
 
 ### 1.3.3 Color blindness: simulate instead of assuming
 
-"Color blindness" refers to a family of differences in color vision. The most common form is a difficulty in telling **red** from **green** (it affects about one man in twelve, and far fewer women). Its two main types, in their complete form, are **protanopia** (no sensitivity to red) and **deuteranopia** (no sensitivity to green); much rarer, **tritanopia** concerns blue and yellow.
+"Color blindness" refers to a family of differences in color vision. The most common form is a difficulty in telling **red** from **green** (among people of Northern European ancestry, about one man in twelve and one woman in two hundred; it is less common in most other populations). Its two main types, in their complete form, are **protanopia** (no sensitivity to red) and **deuteranopia** (no sensitivity to green); much rarer, **tritanopia** concerns blue and yellow.
 
 There is no need to guess what these people see: you can **compute** it. Each type of vision corresponds to a **3 × 3 matrix** that transforms the original colors into perceived colors. The matrices used here were published in 2009 by Machado and his colleagues; we first convert the sRGB color into linear light intensities, multiply by the matrix, then go back to sRGB.
 

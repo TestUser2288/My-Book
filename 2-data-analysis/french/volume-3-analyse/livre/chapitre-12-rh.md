@@ -302,7 +302,7 @@ print(round((np.exp(b) - 1) * 100, 1), "% [", round((np.exp(bas) - 1) * 100, 1),
 
 ### 12.2.5 Le compa-ratio
 
-Un indicateur très employé en rémunération est le **compa-ratio** : le salaire d'une personne divisé par le salaire **médian de son poste** (la même année). Beaucoup d'entreprises divisent plutôt par le milieu de la fourchette de salaire du poste, quand elles en ont une : dites toujours quelle référence vous utilisez. Il vaut 1 pour un salaire médian, 0,9 pour un salaire inférieur de 10 %. Il permet de comparer des postes différents sur une même échelle et de repérer les salaires nettement en dessous de la référence interne.
+Un indicateur très employé en rémunération est le **compa-ratio** : le salaire d'une personne divisé par un **salaire de référence de son poste**. La référence habituelle est le **milieu de la fourchette de salaire du poste**. Notre boutique n'a pas de fourchettes : nous divisons donc par le **salaire médian du poste** (la même année), ce que font aussi certaines entreprises. Dites toujours quelle référence vous utilisez. Il vaut 1 pour un salaire médian, 0,9 pour un salaire inférieur de 10 %. Il permet de comparer des postes différents sur une même échelle et de repérer les salaires nettement en dessous de la référence interne.
 
 
 Huit collaborateur-années sur dix ont un compa-ratio compris entre 0,94 (10 % des salaires sont en dessous) et 1,07 (10 % au-dessus) ; 14 % ont un compa-ratio **inférieur à 0,95**. La moyenne est de 0,985 chez les femmes et de 1,024 chez les hommes ; la part des salaires sous 0,95 fois la médiane est de 22 % pour les femmes contre 5 % pour les hommes.
@@ -435,7 +435,7 @@ Admettons que l'on ait **beaucoup** plus de données et un modèle qui marche. F
 
 **À quoi servira-t-il, exactement ?** Un score de risque de départ peut orienter des actions positives (proposer un entretien, revoir une charge de travail, une rémunération) ou négatives (écarter une personne d'une promotion « parce qu'elle va partir », la surveiller davantage). La même statistique sert deux politiques opposées ; **construire le score n'est jamais neutre, et son usage doit être décidé, et limité, avant de le calculer**.
 
-**Que sait la personne ?** Les cadres de protection des données prévoient en général que les personnes soient **informées** des traitements qui les concernent, de leur finalité et de leurs droits (volume II, section 5.1), et plusieurs d'entre eux limitent aussi les décisions prises par un algorithme seul. Un score calculé en secret est difficile à justifier.
+**Que sait la personne ?** Les cadres de protection des données prévoient en général que les personnes soient **informées** des traitements qui les concernent, de leur finalité et de leurs droits (volume II, section 5.1), et plusieurs d'entre eux limitent aussi les décisions prises par un algorithme seul (dans l'Union européenne, l'article 22 du règlement général sur la protection des données, avec des exceptions). Un score calculé en secret est difficile à justifier.
 
 **Le modèle est-il équitable ?** Même sans utiliser le genre ou l'âge, un modèle peut les **reconstituer** par des variables proches (poste, heures supplémentaires, temps partiel) et produire des scores systématiquement plus élevés pour un groupe. Il faut **auditer** le score par groupe, comme nous le faisons ci-dessous. Ce contrôle est nécessaire, pas suffisant.
 

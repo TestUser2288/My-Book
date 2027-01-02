@@ -7084,7 +7084,7 @@ The same population of 4,000 orders gives **different rankings**. With **last cl
 ![Share of the credit given to each source by attribution model, over 4,000 made-up journeys. Last click favors direct and email; first click favors social media and paid advertising.](figures/ch10-attribution.png)
 
 
-No model is "the right one": each is a **convention**. (Your tool may not offer them all: Google Analytics 4 dropped first click, linear, and position-based at the end of 2023, in favor of last click and a "data-driven" model; *not run here, to be checked*.) Last click rewards the source that **closes** the sale (email, direct) and ignores those that **start** it (social media, advertising); first click does the opposite. A dashboard that shows only one model makes a decision for you. The good practice: **compare at least two models**, and act on a budget only if the conclusion **survives** the change of model. In our example, the only robust finding is that email and direct close more often than they start (65% of last touchpoints, 28% of first ones), and that paid and social do the opposite.
+No model is "the right one": each is a **convention**. (Your tool may not offer them all: Google Analytics 4 dropped first click, linear, time decay, and position-based in the fall of 2023, and kept only last click and a "data-driven" model; *not run here*.) Last click rewards the source that **closes** the sale (email, direct) and ignores those that **start** it (social media, advertising); first click does the opposite. A dashboard that shows only one model makes a decision for you. The good practice: **compare at least two models**, and act on a budget only if the conclusion **survives** the change of model. In our example, the only robust finding is that email and direct close more often than they start (65% of last touchpoints, 28% of first ones), and that paid and social do the opposite.
 
 
 ### 10.2.6 Incrementality: what the advertising really caused
@@ -7151,7 +7151,7 @@ A tool's report is only a **calculation on events**. The table matches the commo
 | Concept in a tool (not run here) | What it is | Equivalent in this chapter | Pitfall |
 |-------------|-----------------|---------------|-----------------|
 | **User** | a browser or device recognized by an identifier | not in the file (one session per row) | a user is not a person (two devices = two users) |
-| **Session** | a group of events by one user, ended by inactivity | one row of `web_sessions.csv` | the exact definition (length of inactivity, midnight) differs from one tool to another |
+| **Session** | a group of events by one user, ended by inactivity | one row of `web_sessions.csv` | the exact definition (length of inactivity, midnight) differs from one tool to another; in Google Analytics 4, 30 minutes of inactivity by default, adjustable |
 | **Event** | a measured action (page view, click, add to cart, purchase) | the columns `add_to_cart`, `checkout_started`, `ordered` | a badly placed event fires twice or never (10.3.5) |
 | **Conversion** (key event) | an event we declare important | `ordered` | we count events, not necessarily actual orders |
 | **Channel group** | default grouping of sources | the `source` column | the grouping rules are the tool's, not yours |
@@ -7165,7 +7165,7 @@ The principle for reading a report: **never accept a number whose definition you
 
 ### 10.3.2 Incomplete data: consent and blockers
 
-A web analytics tool sees only the visitors whose **browser runs its tracking code**. People who **refuse** tracking (consent requested by a banner, according to the rules of your country) and those who use a tracking **blocker** are **invisible**, or replaced by an **estimate**: some tools model the behavior of those who refuse from that of the visitors who accept. This is not a detail: on some websites, it is a quarter of the traffic or more, and the proportion varies with the source, the device, and the audience.
+A web analytics tool sees only the visitors whose **browser runs its tracking code**. People who **refuse** tracking (consent requested by a banner, according to the rules of your country) and those who use a tracking **blocker** are **invisible**, or replaced by an **estimate**: some tools model the behavior of those who refuse from that of the visitors who accept (with Google Analytics, this depends on how the website has set up its consent banner: in the "basic" setup, nothing at all is sent for a visitor who refuses). This is not a detail: on some websites, it is a quarter of the traffic or more, and the proportion varies with the source, the device, and the audience.
 
 To measure the effect, we **make up** a "tool view": we assume that the proportion of visitors measured depends on the source (from 55% for social media to 95% for email, whose audience is already made up of customers). **These rates are invented**; in real life, they are known only by comparing with the order database.
 
@@ -7249,7 +7249,7 @@ On 10% of the sessions, email conversion is estimated at 9.58% with an interval 
 
 **Privacy thresholds.** To protect people, a tool may **hide** rows whose count is too small (for example in demographic reports on a small number of users). A report with missing rows therefore does not add up: the sum of the visible rows may be lower than the total shown. This is the idea of small counts from Volume II (chapter 5, section 5.4.2).
 
-**Processing delays.** A tool's data are not always final when we read them: the last few days may be **incomplete** and fill in later (sometimes after a day or two). A report read in the morning often shows yesterday too low. Never compare "yesterday" with a complete average without waiting for the processing delay.
+**Processing delays.** A tool's data are not always final when we read them: the last few days may be **incomplete** and fill in later (Google Analytics 4 announces 24 to 48 hours of processing, and some data arrive later still). A report read in the morning often shows yesterday too low. Never compare "yesterday" with a complete average without waiting for the processing delay.
 
 
 ### 10.3.4 Reconciling the tool and the order database
@@ -7309,7 +7309,7 @@ purchase events received: 6,262 | distinct orders: 6,078 | surplus: 3.0%
 after removing duplicates on the order identifier: 6,078
 ```
 
-The tool would record **6,262** purchases for **6,078** actual orders, a surplus of **3.0%**: the tool's revenue would be inflated by about as much. The remedy is to **give each purchase a unique identifier** (the order number) and to **remove duplicates**: it is the equivalent, for an event, of the unique key of Volume II (section 2.2.2). Google Analytics 4, for example, discards repeated purchases by the same user on its own **if** this identifier is sent (*not run here, to be checked*). A tool's revenue that is systematically higher than the database's is a classic sign of duplicates (or of a tax, shipping fees, or canceled orders counted on one side only); revenue that is lower suggests missing events.
+The tool would record **6,262** purchases for **6,078** actual orders, a surplus of **3.0%**: the tool's revenue would be inflated by about as much. The remedy is to **give each purchase a unique identifier** (the order number) and to **remove duplicates**: it is the equivalent, for an event, of the unique key of Volume II (section 2.2.2). Google Analytics 4, for example, provides a parameter for this, `transaction_id`, which its documentation asks you to send with every purchase precisely to avoid duplicates (*not run here*). A tool's revenue that is systematically higher than the database's is a classic sign of duplicates (or of a tax, shipping fees, or canceled orders counted on one side only); revenue that is lower suggests missing events.
 
 
 ### 10.3.6 A checklist before believing a report
@@ -8273,7 +8273,7 @@ For the same job, tenure, and year, women earn on average **3.8%** less than men
 
 ### 12.2.5 The compa-ratio
 
-A metric widely used in compensation is the **compa-ratio**: a person's salary divided by the **median salary of their job** (in the same year). Many companies divide instead by the midpoint of the job's pay range, when they have one: always say which reference you used. It is 1 for a median salary, 0.9 for a salary 10% lower. It lets you compare different jobs on the same scale and spot salaries well below the internal reference.
+A metric widely used in compensation is the **compa-ratio**: a person's salary divided by a **reference salary for their job**. The usual reference is the **midpoint of the job's pay range**. Our shop has no pay ranges, so we divide by the **median salary of the job** (in the same year), which some companies also do: always say which reference you used. It is 1 for a median salary, 0.9 for a salary 10% lower. It lets you compare different jobs on the same scale and spot salaries well below the internal reference.
 
 
 Eight employee-years in ten have a compa-ratio between 0.94 (10% of salaries are below it) and 1.07 (10% are above it); 14% have a compa-ratio **below 0.95**. The average is 0.985 for women and 1.024 for men; the share of salaries below 0.95 times the median is 22% for women against 5% for men.
@@ -8415,7 +8415,7 @@ Suppose we had **much** more data and a model that works. Should we use it on pe
 
 **What exactly will it be used for?** A departure risk score can guide positive actions (offering a conversation, reviewing a workload or a salary) or negative ones (passing someone over for promotion "because they are going to leave", watching them more closely). The same statistic serves two opposite policies: **building the score is never neutral, and its use must be decided, and limited, before it is computed**.
 
-**What does the person know?** Data protection frameworks generally require that people be **informed** of the processing that concerns them, its purpose, and their rights (Volume II, section 5.1), and several of them also limit decisions made by an algorithm alone. A score computed in secret is hard to justify.
+**What does the person know?** Data protection frameworks generally require that people be **informed** of the processing that concerns them, its purpose, and their rights (Volume II, section 5.1), and several of them also limit decisions made by an algorithm alone (in the European Union, Article 22 of the General Data Protection Regulation, with some exceptions). A score computed in secret is hard to justify.
 
 **Is the model fair?** Even without using gender or age, a model can **reconstruct** them through related variables (job, overtime, part-time work) and produce scores that are systematically higher for one group. The score must be **audited** by group, as we do below. This check is necessary, not sufficient.
 

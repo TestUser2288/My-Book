@@ -1507,7 +1507,7 @@ La fonction `SI(test ; valeur_si_vrai ; valeur_si_faux)` renvoie une valeur ou u
 =SI(A2>=100 ; "gros" ; SI(A2>=40 ; "moyen" ; "petit"))
 ```
 
-La fonction `SI.CONDITIONS` (Excel 2019 et suivants, **à vérifier** selon votre version) évite l'imbrication : `=SI.CONDITIONS(A2>=100 ; "gros" ; A2>=40 ; "moyen" ; VRAI ; "petit")`. Le dernier couple `VRAI ; "petit"` joue le rôle de la valeur par défaut : sans lui, un montant qui ne remplit aucune condition produit `#N/A`.
+La fonction `SI.CONDITIONS` (Excel 2019 et suivants, et Microsoft 365) évite l'imbrication : `=SI.CONDITIONS(A2>=100 ; "gros" ; A2>=40 ; "moyen" ; VRAI ; "petit")`. Le dernier couple `VRAI ; "petit"` joue le rôle de la valeur par défaut : sans lui, un montant qui ne remplit aucune condition produit `#N/A`.
 
 ```text
 panier de 12 $     → petit
@@ -1544,7 +1544,7 @@ Trois autres limites de `RECHERCHEV` : elle **ne regarde qu'à droite** de la co
 
 **`INDEX` et `EQUIV`** se combinent pour faire mieux : `EQUIV(clé ; colonne_clés ; 0)` renvoie la **position** de la clé, et `INDEX(colonne_résultat ; position)` renvoie la valeur à cette position. La colonne résultat peut être **n'importe où** (à gauche aussi), et rien ne casse si l'on insère une colonne.
 
-**`RECHERCHEX(clé ; colonne_clés ; colonne_résultat ; si_non_trouvé)`** (Excel 2021 et Microsoft 365, **à vérifier** pour les versions antérieures) cumule les avantages : correspondance exacte par défaut, valeur de remplacement intégrée, recherche dans les deux sens.
+**`RECHERCHEX(clé ; colonne_clés ; colonne_résultat ; si_non_trouvé)`** (Excel 2021 et suivants, et Microsoft 365 ; absente d'Excel 2016 et 2019) cumule les avantages : correspondance exacte par défaut, valeur de remplacement intégrée, recherche dans les deux sens.
 
 ```text
 =INDEX(Produits!B2:B121;EQUIV(7;Produits!A2:A121;0))  →  Moule mat
@@ -2326,7 +2326,7 @@ Marge := SUMX ( Lignes, Lignes[montant] - Lignes[quantite] * RELATED ( Produits[
 Marge % := DIVIDE ( [Marge], [CA] )
 Clients distincts := DISTINCTCOUNT ( Lignes[id_client] )
 Panier moyen := DIVIDE ( [CA], DISTINCTCOUNT ( Lignes[id_commande] ) )
-CA N-1 := CALCULATE ( [CA], SAMEPERIODLASTYEAR ( Calendrier[date] ) )
+CA N-1 := CALCULATE ( [CA], SAMEPERIODLASTYEAR ( 'Calendrier'[date] ) )
 Croissance := DIVIDE ( [CA] - [CA N-1], [CA N-1] )
 ```
 
@@ -4324,7 +4324,7 @@ La saisie piégée transforme la condition en `canal = 'Site' OR '1'='1'`, **tou
 
 > 🧭 **Section complémentaire.** Le SQL que vous avez appris est un langage **normalisé**, mais chaque éditeur y a ajouté ses habitudes. Un analyste change souvent d'entreprise, de projet ou d'entrepôt de données : cette section vous donne la carte des principales différences, pour que vous sachiez quoi vérifier avant de recopier une requête d'un système à l'autre.
 >
-> **Honnêteté.** Seul SQLite (et DuckDB, un moteur voisin de PostgreSQL) est installé sur la machine qui a produit ce livre. **Les exemples PostgreSQL, MySQL, SQL Server et Oracle sont donc écrits de mémoire et non exécutés**, et signalés comme tels. Les détails varient avec la version : **vérifiez toujours dans la documentation de votre produit.**
+> **Honnêteté.** Seul SQLite (et DuckDB, un moteur voisin de PostgreSQL) est installé sur la machine qui a produit ce livre. **Les exemples PostgreSQL, MySQL, SQL Server et Oracle sont donc non exécutés**, et signalés comme tels. Nous les avons comparés à la documentation des éditeurs en janvier 2027 ; les détails varient avec la version : **vérifiez toujours dans la documentation de votre produit.**
 
 ### 3.6.1 Un standard, plusieurs dialectes
 
@@ -4335,12 +4335,12 @@ Le langage SQL est normalisé depuis 1986 (par l'ANSI, puis par l'ISO en 1987), 
 | **PostgreSQL** | base libre, très répandue pour l'analyse et les entrepôts | proche de la norme ; types riches (dates, tableaux, JSON) ; `ILIKE` ; `DISTINCT ON` ; `GENERATE_SERIES` |
 | **MySQL** (et MariaDB) | sites web, applications | fonctions fenêtres et CTE seulement depuis la version 8 (10.2 pour MariaDB) ; pas de `FULL JOIN` ; comportements historiquement permissifs |
 | **SQL Server** | entreprises utilisant l'écosystème Microsoft | dialecte **T-SQL** : `TOP n`, crochets pour les noms, `+` pour concaténer, `GETDATE()`, `DATEADD` |
-| **Oracle** | grandes entreprises, banques, assurances | `FETCH FIRST`, table fictive `DUAL` (facultative depuis 23ai), `NVL`, `SYSDATE` ; une chaîne vide y est traitée comme `NULL` |
+| **Oracle** | grandes entreprises, banques, assurances | `FETCH FIRST`, table fictive `DUAL` (facultative depuis 23ai, devenue 26ai), `NVL`, `SYSDATE` ; une chaîne vide y est traitée comme `NULL` |
 | **SQLite** | applications embarquées, fichiers de travail (ce chapitre) | typage souple ; pas de procédures stockées ; une seule écriture à la fois |
 
 ### 3.6.2 La table de correspondance
 
-Voici les différences que l'analyste rencontre le plus souvent, une ligne par besoin. Elles sont données **de mémoire, à vérifier** pour votre version.
+Voici les différences que l'analyste rencontre le plus souvent, une ligne par besoin. En dehors de la colonne SQLite, elles viennent de la **documentation**, pas d'une exécution : testez-les sur votre version.
 
 | Besoin | SQLite | PostgreSQL | MySQL | SQL Server | Oracle |
 |------------|----------------|----------------------|-----------------|------------------|----------------|
@@ -4360,7 +4360,7 @@ Voici les différences que l'analyste rencontre le plus souvent, une ligne par b
 | Série de nombres ou de dates | CTE récursive | `GENERATE_SERIES` | CTE récursive | CTE récursive (`GENERATE_SERIES` depuis 2022, nombres seulement) | `CONNECT BY LEVEL` |
 | Colonne ni regroupée ni agrégée | tolérée | refusée (sauf si elle dépend d'une clé primaire déclarée) | refusée par défaut | refusée | refusée |
 
-(La *collation* est le réglage qui décide de la façon dont une base compare et trie les textes.) Trois points méritent un commentaire. La **division entière** d'abord : le même `7 / 2` vaut 3 ou 3,5 selon le système, ce qui est exactement le piège de la section 3.1.9, avec une raison de plus de **forcer le type décimal** (`7 / 2.0`) pour être portable. Ensuite la **chaîne vide** d'Oracle, qui la traite comme `NULL` : `code_promo = ''` n'y est jamais vrai, et la différence entre « vide » et « absent » que nous avons vue en 3.1.8 y disparaît. Enfin, les **sous-requêtes dans le `FROM`** (sections 3.2.7 et 3.3.3) : SQLite et Oracle les acceptent sans nom, mais MySQL, SQL Server et PostgreSQL avant la version 16 exigent un alias après la parenthèse, `FROM (SELECT …) AS t`.
+(La *collation* est le réglage qui décide de la façon dont une base compare et trie les textes.) Quatre points méritent un commentaire. La **division entière** d'abord : le même `7 / 2` vaut 3 ou 3,5 selon le système, ce qui est exactement le piège de la section 3.1.9, avec une raison de plus de **forcer le type décimal** (`7 / 2.0`) pour être portable. Ensuite la **chaîne vide** d'Oracle, qui la traite comme `NULL` : `code_promo = ''` n'y est jamais vrai, et la différence entre « vide » et « absent » que nous avons vue en 3.1.8 y disparaît. Puis, dans PostgreSQL, `DATE_TRUNC` et `d + INTERVAL '7 days'` renvoient une **date avec une heure** (minuit), même si `d` est une simple date : ajoutez `::date` pour retrouver une date. Enfin, les **sous-requêtes dans le `FROM`** (sections 3.2.7 et 3.3.3) : SQLite et Oracle les acceptent sans nom, mais MySQL, SQL Server et PostgreSQL avant la version 16 exigent un alias après la parenthèse, `FROM (SELECT …) AS t`.
 
 ### 3.6.3 Les mêmes requêtes, ailleurs
 

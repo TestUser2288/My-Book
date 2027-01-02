@@ -416,7 +416,7 @@ Q35 variation : 2 points, 33.3 %
 
 **5.** Le rapport de contraste est de **4,54** (code ci-dessus) : il atteint de justesse le seuil usuel de 4,5 pour du texte courant. Le seuil pour des éléments graphiques est de 3 (1.3.4).
 
-**6.** Parce que certaines personnes distinguent mal les couleurs (environ un homme sur douze), et parce qu'un document peut être imprimé en noir et blanc. On double la couleur par une **autre marque** : étiquette, forme, motif, position, ou luminosité différente (1.3.3, 1.3.2).
+**6.** Parce que certaines personnes distinguent mal les couleurs (jusqu'à un homme sur douze environ, selon les populations), et parce qu'un document peut être imprimé en noir et blanc. On double la couleur par une **autre marque** : étiquette, forme, motif, position, ou luminosité différente (1.3.3, 1.3.2).
 
 **7.** (1) Les deux échelles sont **arbitraires** : en les étirant, on fait croiser ou coller n'importe quelles courbes ; (2) le lecteur ne sait pas à quel axe appartient quelle courbe, et suggère une **corrélation** là où il n'y en a pas forcément (1.4.4).
 

@@ -6862,7 +6862,7 @@ La même population de 4 000 commandes donne des **classements différents**. En
 ![Part du mérite attribuée à chaque source selon le modèle d'attribution, sur 4 000 parcours fabriqués. Le dernier clic favorise le direct et l'e-mail ; le premier clic favorise les réseaux et la publicité payante.](figures/ch10-attribution.png)
 
 
-Aucun modèle n'est « le bon » : chacun est une **convention**. (Votre outil ne les propose pas forcément tous : Google Analytics 4 a retiré fin 2023 le premier clic, le linéaire et le modèle par position, au profit du dernier clic et d'un modèle calculé « à partir des données » ; *non exécuté, à vérifier*.) Le dernier clic récompense la source qui **conclut** (e-mail, direct) et ignore celles qui **amorcent** (réseaux, publicité) ; le premier clic fait l'inverse. Un tableau de bord qui n'affiche qu'un modèle prend une décision pour vous. La bonne pratique : **comparer au moins deux modèles**, et n'agir sur un budget que si la conclusion **résiste** au changement de modèle. Dans notre exemple, le seul constat robuste est que l'e-mail et le direct concluent plus souvent qu'ils n'amorcent (65 % des derniers contacts, 28 % des premiers), et que le payant et les réseaux font l'inverse.
+Aucun modèle n'est « le bon » : chacun est une **convention**. (Votre outil ne les propose pas forcément tous : Google Analytics 4 a retiré à l'automne 2023 le premier clic, le linéaire, la décroissance temporelle et le modèle par position, et n'a gardé que le dernier clic et un modèle calculé « à partir des données » ; *non exécuté*.) Le dernier clic récompense la source qui **conclut** (e-mail, direct) et ignore celles qui **amorcent** (réseaux, publicité) ; le premier clic fait l'inverse. Un tableau de bord qui n'affiche qu'un modèle prend une décision pour vous. La bonne pratique : **comparer au moins deux modèles**, et n'agir sur un budget que si la conclusion **résiste** au changement de modèle. Dans notre exemple, le seul constat robuste est que l'e-mail et le direct concluent plus souvent qu'ils n'amorcent (65 % des derniers contacts, 28 % des premiers), et que le payant et les réseaux font l'inverse.
 
 
 ### 10.2.6 L'incrémentalité : ce que la publicité a vraiment causé
@@ -6927,7 +6927,7 @@ Un rapport d'outil n'est qu'un **calcul sur des événements**. Le tableau fait 
 | Notion d'un outil (non exécuté) | Ce que c'est | Équivalent dans ce chapitre | Piège |
 |-------------|-----------------|---------------|-----------------|
 | **Utilisateur** | un navigateur ou un appareil identifié par un identifiant | pas dans le fichier (une session par ligne) | un utilisateur n'est pas une personne (deux appareils = deux utilisateurs) |
-| **Session** | un groupe d'événements d'un utilisateur, fini après une inactivité | une ligne de `sessions_web.csv` | la définition exacte (durée d'inactivité, minuit) diffère d'un outil à l'autre |
+| **Session** | un groupe d'événements d'un utilisateur, fini après une inactivité | une ligne de `sessions_web.csv` | la définition exacte (durée d'inactivité, minuit) diffère d'un outil à l'autre ; dans Google Analytics 4, 30 minutes d'inactivité par défaut, réglables |
 | **Événement** | une action mesurée (page vue, clic, ajout au panier, achat) | les colonnes `ajout_panier`, `debut_paiement`, `commande` | un événement mal posé se déclenche deux fois ou jamais (10.3.5) |
 | **Conversion** (événement clé) | un événement que l'on déclare important | `commande` | on compte des événements, pas forcément des commandes réelles |
 | **Groupe de canaux** | regroupement par défaut des sources | la colonne `source` | les règles de regroupement sont celles de l'outil, pas les vôtres |
@@ -6941,7 +6941,7 @@ Le principe pour lire un rapport : **ne jamais accepter un chiffre dont on ne co
 
 ### 10.3.2 Des données incomplètes : consentement et bloqueurs
 
-Un outil d'analyse web ne voit que les visiteurs dont **le navigateur exécute son code de suivi**. Les personnes qui **refusent** le suivi (consentement demandé par un bandeau, selon les règles de votre pays) et celles qui utilisent un **bloqueur** de suivi sont **invisibles**, ou remplacées par une **estimation** : certains outils modélisent le comportement des refus à partir de celui des visiteurs qui acceptent. Ce n'est pas un détail : sur certains sites, c'est un quart du trafic ou davantage, et la proportion varie selon la source, l'appareil et le public.
+Un outil d'analyse web ne voit que les visiteurs dont **le navigateur exécute son code de suivi**. Les personnes qui **refusent** le suivi (consentement demandé par un bandeau, selon les règles de votre pays) et celles qui utilisent un **bloqueur** de suivi sont **invisibles**, ou remplacées par une **estimation** : certains outils modélisent le comportement des refus à partir de celui des visiteurs qui acceptent (avec Google Analytics, cela dépend de la façon dont le site a réglé son bandeau de consentement : dans le réglage « de base », rien n'est envoyé pour un visiteur qui refuse). Ce n'est pas un détail : sur certains sites, c'est un quart du trafic ou davantage, et la proportion varie selon la source, l'appareil et le public.
 
 Pour mesurer l'effet, nous **fabriquons** une « vue d'outil » : on suppose que la proportion de visiteurs mesurés dépend de la source (de 55 % pour les réseaux à 95 % pour l'e-mail, dont le public est déjà client). **Ces taux sont inventés** ; dans la réalité, on ne les connaît qu'en comparant avec la base de commandes.
 
@@ -7019,7 +7019,7 @@ Sur 10 % des sessions, la conversion de l'e-mail est estimée à 9,58 % avec un 
 
 **Les seuils de confidentialité.** Pour protéger les personnes, un outil peut **masquer** les lignes dont l'effectif est trop petit (par exemple les rapports démographiques sur un petit nombre d'utilisateurs). Un rapport où des lignes disparaissent ne se somme donc pas : la somme des lignes visibles peut être inférieure au total affiché. C'est l'idée des petits effectifs du volume II (chapitre 5, section 5.4.2).
 
-**Les délais de traitement.** Les données d'un outil ne sont pas toujours définitives au moment où on les lit : les derniers jours peuvent être **incomplets** et se compléter ensuite (parfois d'un jour ou deux). Un rapport lu le matin donne souvent la veille trop basse. On ne compare jamais « hier » à une moyenne complète sans attendre le délai de traitement.
+**Les délais de traitement.** Les données d'un outil ne sont pas toujours définitives au moment où on les lit : les derniers jours peuvent être **incomplets** et se compléter ensuite (Google Analytics 4 annonce 24 à 48 heures de traitement, et certaines données arrivent plus tard encore). Un rapport lu le matin donne souvent la veille trop basse. On ne compare jamais « hier » à une moyenne complète sans attendre le délai de traitement.
 
 
 ### 10.3.4 Réconcilier l'outil et la base de commandes
@@ -7076,7 +7076,7 @@ print("après déduplication sur l'identifiant de commande :", len(dedoublonne))
 après déduplication sur l'identifiant de commande : 6078
 ```
 
-L'outil enregistrerait **6 262** achats pour **6 078** commandes réelles, un surplus de **3,0 %** : le chiffre d'affaires de l'outil serait gonflé d'à peu près autant. Le remède est de **donner à chaque achat un identifiant unique** (le numéro de commande) et de **dédoublonner** : c'est l'équivalent, pour un événement, de la clé unique du volume II (section 2.2.2). Google Analytics 4, par exemple, écarte de lui-même les achats répétés d'un même utilisateur **si** cet identifiant est transmis (*non exécuté, à vérifier*). Un chiffre d'affaires d'outil qui dépasse systématiquement celui de la base est un signe classique de doublons (ou d'une taxe, de frais de port, de commandes annulées comptés d'un seul côté) ; un chiffre qui lui est inférieur évoque des événements manquants.
+L'outil enregistrerait **6 262** achats pour **6 078** commandes réelles, un surplus de **3,0 %** : le chiffre d'affaires de l'outil serait gonflé d'à peu près autant. Le remède est de **donner à chaque achat un identifiant unique** (le numéro de commande) et de **dédoublonner** : c'est l'équivalent, pour un événement, de la clé unique du volume II (section 2.2.2). Google Analytics 4, par exemple, prévoit pour cela un paramètre, `transaction_id`, que sa documentation demande d'envoyer avec chaque achat justement pour éviter les doublons (*non exécuté*). Un chiffre d'affaires d'outil qui dépasse systématiquement celui de la base est un signe classique de doublons (ou d'une taxe, de frais de port, de commandes annulées comptés d'un seul côté) ; un chiffre qui lui est inférieur évoque des événements manquants.
 
 
 ### 10.3.6 Une liste de contrôle avant de croire un rapport
@@ -8011,7 +8011,7 @@ print(round((np.exp(b) - 1) * 100, 1), "% [", round((np.exp(bas) - 1) * 100, 1),
 
 ### 12.2.5 Le compa-ratio
 
-Un indicateur très employé en rémunération est le **compa-ratio** : le salaire d'une personne divisé par le salaire **médian de son poste** (la même année). Beaucoup d'entreprises divisent plutôt par le milieu de la fourchette de salaire du poste, quand elles en ont une : dites toujours quelle référence vous utilisez. Il vaut 1 pour un salaire médian, 0,9 pour un salaire inférieur de 10 %. Il permet de comparer des postes différents sur une même échelle et de repérer les salaires nettement en dessous de la référence interne.
+Un indicateur très employé en rémunération est le **compa-ratio** : le salaire d'une personne divisé par un **salaire de référence de son poste**. La référence habituelle est le **milieu de la fourchette de salaire du poste**. Notre boutique n'a pas de fourchettes : nous divisons donc par le **salaire médian du poste** (la même année), ce que font aussi certaines entreprises. Dites toujours quelle référence vous utilisez. Il vaut 1 pour un salaire médian, 0,9 pour un salaire inférieur de 10 %. Il permet de comparer des postes différents sur une même échelle et de repérer les salaires nettement en dessous de la référence interne.
 
 
 Huit collaborateur-années sur dix ont un compa-ratio compris entre 0,94 (10 % des salaires sont en dessous) et 1,07 (10 % au-dessus) ; 14 % ont un compa-ratio **inférieur à 0,95**. La moyenne est de 0,985 chez les femmes et de 1,024 chez les hommes ; la part des salaires sous 0,95 fois la médiane est de 22 % pour les femmes contre 5 % pour les hommes.
@@ -8144,7 +8144,7 @@ Admettons que l'on ait **beaucoup** plus de données et un modèle qui marche. F
 
 **À quoi servira-t-il, exactement ?** Un score de risque de départ peut orienter des actions positives (proposer un entretien, revoir une charge de travail, une rémunération) ou négatives (écarter une personne d'une promotion « parce qu'elle va partir », la surveiller davantage). La même statistique sert deux politiques opposées ; **construire le score n'est jamais neutre, et son usage doit être décidé, et limité, avant de le calculer**.
 
-**Que sait la personne ?** Les cadres de protection des données prévoient en général que les personnes soient **informées** des traitements qui les concernent, de leur finalité et de leurs droits (volume II, section 5.1), et plusieurs d'entre eux limitent aussi les décisions prises par un algorithme seul. Un score calculé en secret est difficile à justifier.
+**Que sait la personne ?** Les cadres de protection des données prévoient en général que les personnes soient **informées** des traitements qui les concernent, de leur finalité et de leurs droits (volume II, section 5.1), et plusieurs d'entre eux limitent aussi les décisions prises par un algorithme seul (dans l'Union européenne, l'article 22 du règlement général sur la protection des données, avec des exceptions). Un score calculé en secret est difficile à justifier.
 
 **Le modèle est-il équitable ?** Même sans utiliser le genre ou l'âge, un modèle peut les **reconstituer** par des variables proches (poste, heures supplémentaires, temps partiel) et produire des scores systématiquement plus élevés pour un groupe. Il faut **auditer** le score par groupe, comme nous le faisons ci-dessous. Ce contrôle est nécessaire, pas suffisant.
 

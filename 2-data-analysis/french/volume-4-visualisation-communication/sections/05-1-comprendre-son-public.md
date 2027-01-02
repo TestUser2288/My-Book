@@ -122,7 +122,7 @@ points, pour mille et bases : vérifiés
 
 Un résultat que l'on ne **voit** pas ne se retient pas. Trois contraintes pratiques.
 
-**Le daltonisme.** Environ un homme sur douze (et beaucoup moins de femmes) confond certaines couleurs, surtout le rouge et le vert, mais aussi, selon le cas, l'orange, le rouge et le vert olive. La palette du livre se comporte ainsi pour trois formes de daltonisme.
+**Le daltonisme.** Jusqu'à un homme sur douze environ, selon les populations (et beaucoup moins de femmes), confond certaines couleurs, surtout le rouge et le vert, mais aussi, selon le cas, l'orange, le rouge et le vert olive. La palette du livre se comporte ainsi pour trois formes de daltonisme.
 
 ![Les cinq couleurs de la palette du livre telles que les voit une vision normale, puis une protanopie, une deutéranopie et une tritanopie (simulation). Schéma calculé avec matplotlib.](figures/ch05-daltonisme.png)
 

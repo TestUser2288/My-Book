@@ -157,7 +157,7 @@ La fonction `SI(test ; valeur_si_vrai ; valeur_si_faux)` renvoie une valeur ou u
 =SI(A2>=100 ; "gros" ; SI(A2>=40 ; "moyen" ; "petit"))
 ```
 
-La fonction `SI.CONDITIONS` (Excel 2019 et suivants, **à vérifier** selon votre version) évite l'imbrication : `=SI.CONDITIONS(A2>=100 ; "gros" ; A2>=40 ; "moyen" ; VRAI ; "petit")`. Le dernier couple `VRAI ; "petit"` joue le rôle de la valeur par défaut : sans lui, un montant qui ne remplit aucune condition produit `#N/A`.
+La fonction `SI.CONDITIONS` (Excel 2019 et suivants, et Microsoft 365) évite l'imbrication : `=SI.CONDITIONS(A2>=100 ; "gros" ; A2>=40 ; "moyen" ; VRAI ; "petit")`. Le dernier couple `VRAI ; "petit"` joue le rôle de la valeur par défaut : sans lui, un montant qui ne remplit aucune condition produit `#N/A`.
 
 ```text
 panier de 12 $     → petit
@@ -194,7 +194,7 @@ Trois autres limites de `RECHERCHEV` : elle **ne regarde qu'à droite** de la co
 
 **`INDEX` et `EQUIV`** se combinent pour faire mieux : `EQUIV(clé ; colonne_clés ; 0)` renvoie la **position** de la clé, et `INDEX(colonne_résultat ; position)` renvoie la valeur à cette position. La colonne résultat peut être **n'importe où** (à gauche aussi), et rien ne casse si l'on insère une colonne.
 
-**`RECHERCHEX(clé ; colonne_clés ; colonne_résultat ; si_non_trouvé)`** (Excel 2021 et Microsoft 365, **à vérifier** pour les versions antérieures) cumule les avantages : correspondance exacte par défaut, valeur de remplacement intégrée, recherche dans les deux sens.
+**`RECHERCHEX(clé ; colonne_clés ; colonne_résultat ; si_non_trouvé)`** (Excel 2021 et suivants, et Microsoft 365 ; absente d'Excel 2016 et 2019) cumule les avantages : correspondance exacte par défaut, valeur de remplacement intégrée, recherche dans les deux sens.
 
 ```text
 =INDEX(Produits!B2:B121;EQUIV(7;Produits!A2:A121;0))  →  Moule mat
@@ -976,7 +976,7 @@ Marge := SUMX ( Lignes, Lignes[montant] - Lignes[quantite] * RELATED ( Produits[
 Marge % := DIVIDE ( [Marge], [CA] )
 Clients distincts := DISTINCTCOUNT ( Lignes[id_client] )
 Panier moyen := DIVIDE ( [CA], DISTINCTCOUNT ( Lignes[id_commande] ) )
-CA N-1 := CALCULATE ( [CA], SAMEPERIODLASTYEAR ( Calendrier[date] ) )
+CA N-1 := CALCULATE ( [CA], SAMEPERIODLASTYEAR ( 'Calendrier'[date] ) )
 Croissance := DIVIDE ( [CA] - [CA N-1], [CA N-1] )
 ```
 

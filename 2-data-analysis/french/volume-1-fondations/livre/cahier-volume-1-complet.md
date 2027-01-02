@@ -2602,7 +2602,7 @@ Transat nordique       152.9
       Panier mat       104.9
 ```
 
-DuckDB renvoie les mêmes cinq produits que la requête SQLite de la section 3.1.4 (le transat à 152,90 \$ en tête). Les écritures SQL Server et Oracle sont données **de mémoire** : à vérifier dans la documentation de votre version.
+DuckDB renvoie les mêmes cinq produits que la requête SQLite de la section 3.1.4 (le transat à 152,90 \$ en tête). Les écritures SQL Server et Oracle ne sont **pas exécutées** : elles suivent la documentation des éditeurs ; testez-les sur votre version.
 
 ### Corrigé 3.14
 

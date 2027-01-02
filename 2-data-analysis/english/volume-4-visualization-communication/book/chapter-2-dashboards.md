@@ -202,11 +202,11 @@ Two features change the nature of a visual. **Cross-filtering**: clicking on a b
 
 A report on the analyst's computer is not a dashboard: it is a draft. **Publishing** sends the report (and its data model) to an online **workspace**, where other people can view it in a browser. Four decisions always come with publishing.
 
-**Who sees what?** You grant access to **groups** ("management", "regional managers"), not to individuals, and you choose between sharing the **report** (read only) and the **dataset** (which Power BI calls a "semantic model"; it lets others build their own reports on the same model). Depending on the plan, viewing by other people may require paid **licenses**: find out **before** you promise to share with the whole team.
+**Who sees what?** You grant access to **groups** ("management", "regional managers"), not to individuals, and you choose between sharing the **report** (read only) and the **dataset** (which Power BI calls a "semantic model"; it lets others build their own reports on the same model). Viewing by other people may require paid **licenses**: in Power BI, each reader generally needs one too, unless the company pays for a large enough dedicated capacity. Find out **before** you promise to share with the whole team.
 
 > ⚠️ **Security pitfall.** Some tools offer a **publish to web** option, which makes the report readable **by anyone on the internet, without signing in**. It is suitable only for data that are **already public**. Never use it for the shop's numbers, and check in the documentation what each sharing option does **before** you click.
 
-**When are the data up to date?** You schedule a **refresh** (every night, for example). If the data come from a file or a database **on a local computer or network**, you generally need a **gateway** (a small program that connects the online server to your data). A refresh can **fail** silently: turn on failure notifications, and **display the date of the data on the page** ("data refreshed on December 31, 2025"), as the owner's page does in 2.3.
+**When are the data up to date?** You schedule a **refresh** (every night, for example). If the data come from a file or a database **on a local computer or network**, you generally need a **gateway** (a small program that connects the online server to your data). A refresh can also **stop** without the readers noticing: Power BI, for example, turns off the schedule after four failures in a row, and pauses it after two months without any visit. So turn on failure notifications, and **display the date of the data on the page** ("data refreshed on December 31, 2025"), as the owner's page does in 2.3.
 
 **How big?** The response time of a dashboard depends on the volume of data loaded. A classic technique is **aggregation**: you keep the fine-grained table for detail and an **aggregated table** for the overviews. Let us simulate it:
 
@@ -678,7 +678,7 @@ In Power BI, data preparation takes place in a dedicated editor, **Power Query**
 let
     Source = Csv.Document ( File.Contents ( "C:\data\order_lines.csv" ),
                             [Delimiter = ",", Encoding = 65001] ),
-    Headers = Table.PromoteHeaders ( Source ),
+    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
     Types = Table.TransformColumnTypes ( Headers,
                 {{"product_id", Int64.Type}, {"amount", type number}}, "en-US" ),
     Merged = Table.NestedJoin ( Types, {"product_id"}, products, {"product_id"},
@@ -688,7 +688,7 @@ in
     Result
 ```
 
-Three details matter: `File.Contents` wants a **full path**; the two keys of the merge must have the **same type** (a text never matches a number); and `"en-US"` says that the file writes its numbers with a decimal point. The same path in pandas, with two more steps (the filter on 2025 and the grouping) and the **row count at each step** (the golden rule of Volume II):
+Three details matter: `File.Contents` wants a **full path**; the two keys of the merge must have the **same type** (otherwise, the documentation warns, the merge may give wrong results); and `"en-US"` says that the file writes its numbers with a decimal point. The same path in pandas, with two more steps (the filter on 2025 and the grouping) and the **row count at each step** (the golden rule of Volume II):
 
 ```python
 t = d["lines"].merge(d["orders"][["order_id", "order_date"]], on="order_id")
@@ -748,7 +748,7 @@ The manager of Region 1 sees \$511,532 (out of \$1,324,764 for the whole shop), 
 Most tools offer two ways of doing this. **Static** roles: one role per region, with a fixed filter (`region = "Region 1"`), and you place people in the roles. Simple, but heavy to manage when the rules change. **Dynamic** roles: a single role, whose filter looks up a **permissions table** with the **identity of the signed-in user**; access is then managed in a table (as in our `permissions`), not in the tool.
 
 > ⚠️ **What row-level security does not do.**
-> - It **does not protect** against people who are allowed to **modify** the model or read the source: administrators and authors see everything (in Power BI, it applies only to the workspace's Viewer role), so never confuse a reading role with an editing role (to be checked in the documentation of your tool).
+> - It **does not protect** against people who are allowed to **modify** the model or read the source: administrators and authors see everything (in Power BI, it applies only to the workspace's Viewer role, not to the Admin, Member, and Contributor roles), so never confuse a reading role with an editing role.
 > - It settles neither **exports** nor **extracts**: a user who can download the authorized data then shares them as they please.
 > - It does not make data **anonymous** (see Volume II, chapter 5): a small count in a region remains identifiable.
 > - It must be **tested**: view the report "as" each role and compare with the expected numbers, as above, **before** every release.
@@ -757,8 +757,8 @@ Most tools offer two ways of doing this. **Static** roles: one role per region, 
 
 A dashboard that matters to the company is not modified directly in production. Teams that manage several of them adopt the practices of software development, adapted to business intelligence (BI).
 
-- **Several environments**: development, test, production, with separate data and permissions. You modify in the first, test in the second, publish in the last. Some plans offer **deployment pipelines** that promote content from one environment to the next while keeping the settings specific to each (to be checked in your version).
-- **Version control**: a report file is often a **binary file**, ill suited to version control tools such as Git; some tools offer a **project format made of text files** that suits them better (Power BI's PBIP format, for example; to be checked). Failing that, **name** the versions and keep a change log.
+- **Several environments**: development, test, production, with separate data and permissions. You modify in the first, test in the second, publish in the last. Some plans offer **deployment pipelines** that promote content from one environment to the next while keeping the settings specific to each (in Power BI, this requires a paid capacity, not just individual licenses).
+- **Version control**: a report file is often a **binary file**, ill suited to version control tools such as Git; some tools offer a **project format made of text files** that suits them better (Power BI's PBIP format, for example, which left its preview phase in 2026). Failing that, **name** the versions and keep a change log.
 - **Certified datasets**: a single reference model, maintained by one team and reused by every report, rather than a different model in each report. This is the surest way to have **a single revenue figure** across the company.
 - **Incremental refresh**: instead of reloading three years of orders every night, reload only **the last few days** and keep the rest. You save time and load; in return, a correction made to old data **does not appear** until you force a full reload.
 - **Monitoring**: alerts on failed refreshes, tracking of loading times, a review of permissions at regular intervals (people change jobs).

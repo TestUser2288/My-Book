@@ -148,7 +148,7 @@ NUM adj_dollars 89
 
 ### 12.2.5 Le compa-ratio
 
-Un indicateur très employé en rémunération est le **compa-ratio** : le salaire d'une personne divisé par le salaire **médian de son poste** (la même année). Beaucoup d'entreprises divisent plutôt par le milieu de la fourchette de salaire du poste, quand elles en ont une : dites toujours quelle référence vous utilisez. Il vaut 1 pour un salaire médian, 0,9 pour un salaire inférieur de 10 %. Il permet de comparer des postes différents sur une même échelle et de repérer les salaires nettement en dessous de la référence interne.
+Un indicateur très employé en rémunération est le **compa-ratio** : le salaire d'une personne divisé par un **salaire de référence de son poste**. La référence habituelle est le **milieu de la fourchette de salaire du poste**. Notre boutique n'a pas de fourchettes : nous divisons donc par le **salaire médian du poste** (la même année), ce que font aussi certaines entreprises. Dites toujours quelle référence vous utilisez. Il vaut 1 pour un salaire médian, 0,9 pour un salaire inférieur de 10 %. Il permet de comparer des postes différents sur une même échelle et de repérer les salaires nettement en dessous de la référence interne.
 
 ```python hide
 cr = ea["compa_ratio"]

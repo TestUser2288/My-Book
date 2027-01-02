@@ -86,7 +86,7 @@ Marge := SUMX ( Lignes, Lignes[montant] - Lignes[quantite] * RELATED ( Produits[
 Marge % := DIVIDE ( [Marge], [CA] )
 Clients distincts := DISTINCTCOUNT ( Lignes[id_client] )
 Panier moyen := DIVIDE ( [CA], DISTINCTCOUNT ( Lignes[id_commande] ) )
-CA N-1 := CALCULATE ( [CA], SAMEPERIODLASTYEAR ( Calendrier[date] ) )
+CA N-1 := CALCULATE ( [CA], SAMEPERIODLASTYEAR ( 'Calendrier'[date] ) )
 Croissance := DIVIDE ( [CA] - [CA N-1], [CA N-1] )
 ```
 

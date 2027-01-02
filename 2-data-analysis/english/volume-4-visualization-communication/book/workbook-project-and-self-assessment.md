@@ -372,7 +372,7 @@ Q35 change: 2 points, 33.3%
 
 **5.** The contrast ratio is **4.54** (code above): it just reaches the usual threshold of 4.5 for body text. The threshold for graphical elements is 3 (1.3.4).
 
-**6.** Because some people have trouble telling colors apart (about one man in twelve), and because a document may be printed in black and white. Back up the color with **another mark**: a label, a shape, a pattern, a position, or a different lightness (1.3.3, 1.3.2).
+**6.** Because some people have trouble telling colors apart (up to about one man in twelve, depending on the population), and because a document may be printed in black and white. Back up the color with **another mark**: a label, a shape, a pattern, a position, or a different lightness (1.3.3, 1.3.2).
 
 **7.** (1) The two scales are **arbitrary**: by stretching them, you can make any two lines cross or stick together; (2) the reader does not know which line belongs to which axis, and the chart suggests a **correlation** where there may be none (1.4.4).
 

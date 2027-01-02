@@ -239,7 +239,7 @@ La fonction `SI(test ; valeur_si_vrai ; valeur_si_faux)` renvoie une valeur ou u
 =SI(A2>=100 ; "gros" ; SI(A2>=40 ; "moyen" ; "petit"))
 ```
 
-La fonction `SI.CONDITIONS` (Excel 2019 et suivants, **à vérifier** selon votre version) évite l'imbrication : `=SI.CONDITIONS(A2>=100 ; "gros" ; A2>=40 ; "moyen" ; VRAI ; "petit")`. Le dernier couple `VRAI ; "petit"` joue le rôle de la valeur par défaut : sans lui, un montant qui ne remplit aucune condition produit `#N/A`.
+La fonction `SI.CONDITIONS` (Excel 2019 et suivants, et Microsoft 365) évite l'imbrication : `=SI.CONDITIONS(A2>=100 ; "gros" ; A2>=40 ; "moyen" ; VRAI ; "petit")`. Le dernier couple `VRAI ; "petit"` joue le rôle de la valeur par défaut : sans lui, un montant qui ne remplit aucune condition produit `#N/A`.
 
 ```python hide-code
 for lab, cle in [("12 $", "si1"), ("45 $", "si2"), ("99,90 $", "si3"), ("150 $", "si4")]:
@@ -287,7 +287,7 @@ Trois autres limites de `RECHERCHEV` : elle **ne regarde qu'à droite** de la co
 
 **`INDEX` et `EQUIV`** se combinent pour faire mieux : `EQUIV(clé ; colonne_clés ; 0)` renvoie la **position** de la clé, et `INDEX(colonne_résultat ; position)` renvoie la valeur à cette position. La colonne résultat peut être **n'importe où** (à gauche aussi), et rien ne casse si l'on insère une colonne.
 
-**`RECHERCHEX(clé ; colonne_clés ; colonne_résultat ; si_non_trouvé)`** (Excel 2021 et Microsoft 365, **à vérifier** pour les versions antérieures) cumule les avantages : correspondance exacte par défaut, valeur de remplacement intégrée, recherche dans les deux sens.
+**`RECHERCHEX(clé ; colonne_clés ; colonne_résultat ; si_non_trouvé)`** (Excel 2021 et suivants, et Microsoft 365 ; absente d'Excel 2016 et 2019) cumule les avantages : correspondance exacte par défaut, valeur de remplacement intégrée, recherche dans les deux sens.
 
 ```python hide-code
 O.montrer(res, [("idx", F["idx"]), ("xl", F["xl"]), ("xl_abs", F["xl_abs"]), ("xl_inv", F["xl_inv"])])

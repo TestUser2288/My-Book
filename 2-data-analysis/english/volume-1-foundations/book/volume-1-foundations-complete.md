@@ -1507,7 +1507,7 @@ The function `IF(test, value_if_true, value_if_false)` returns one value or anot
 =IF(A2>=100, "large", IF(A2>=40, "medium", "small"))
 ```
 
-The function `IFS` (Excel 2019 and later, **to be checked** for your version) avoids the nesting: `=IFS(A2>=100, "large", A2>=40, "medium", TRUE, "small")`. The last pair, `TRUE, "small"`, acts as the default value: without it, an amount that meets no condition produces `#N/A`.
+The function `IFS` (Excel 2019 and later, and Microsoft 365) avoids the nesting: `=IFS(A2>=100, "large", A2>=40, "medium", TRUE, "small")`. The last pair, `TRUE, "small"`, acts as the default value: without it, an amount that meets no condition produces `#N/A`.
 
 ```text
 order value of $12      → small
@@ -1544,7 +1544,7 @@ Let us read these results. Key 7 is found exactly (`Cake pan matte`). With an **
 
 **`INDEX` and `MATCH`** combine to do better: `MATCH(key, key_column, 0)` returns the **position** of the key, and `INDEX(result_column, position)` returns the value at that position. The result column can be **anywhere** (on the left too), and nothing breaks if you insert a column.
 
-**`XLOOKUP(key, key_column, result_column, if_not_found)`** (Excel 2021 and Microsoft 365, **to be checked** for earlier versions) combines the advantages: exact match by default, built-in replacement value, search in both directions.
+**`XLOOKUP(key, key_column, result_column, if_not_found)`** (Excel 2021 and later, and Microsoft 365; absent from Excel 2016 and 2019) combines the advantages: exact match by default, built-in replacement value, search in both directions.
 
 ```text
 =INDEX(Products!B2:B121,MATCH(7,Products!A2:A121,0))  →  Cake pan matte
@@ -2328,7 +2328,7 @@ Margin := SUMX ( Lines, Lines[amount] - Lines[quantity] * RELATED ( Products[pur
 Margin % := DIVIDE ( [Margin], [Revenue] )
 Distinct Customers := DISTINCTCOUNT ( Lines[customer_id] )
 Average Order Value := DIVIDE ( [Revenue], DISTINCTCOUNT ( Lines[order_id] ) )
-Revenue LY := CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( Calendar[date] ) )
+Revenue LY := CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Calendar'[date] ) )
 Growth := DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
 ```
 
@@ -4326,7 +4326,7 @@ The booby-trapped input turns the condition into `channel = 'Website' OR '1'='1'
 
 > 🧭 **Supplementary section.** The SQL you have learned is a **standardized** language, but every vendor has added its own habits. An analyst often changes company, project or data warehouse: this section gives you a map of the main differences, so that you know what to check before copying a query from one system to another.
 >
-> **Honesty.** Only SQLite (and DuckDB, an engine close to PostgreSQL) is installed on the machine that produced this book. **The PostgreSQL, MySQL, SQL Server and Oracle examples are therefore written from memory and not run**, and flagged as such. The details vary with the version: **always check the documentation of your product.**
+> **Honesty.** Only SQLite (and DuckDB, an engine close to PostgreSQL) is installed on the machine that produced this book. **The PostgreSQL, MySQL, SQL Server and Oracle examples are therefore not run**, and flagged as such. We compared them with the vendors' documentation in January 2027; the details vary with the version, so **always check the documentation of your product.**
 
 ### 3.6.1 One standard, several dialects
 
@@ -4337,12 +4337,12 @@ The SQL language has been standardized since 1986 (by ANSI, then by ISO in 1987)
 | **PostgreSQL** | free database, very widely used for analysis and warehouses | close to the standard; rich types (dates, arrays, JSON); `ILIKE`; `DISTINCT ON`; `GENERATE_SERIES` |
 | **MySQL** (and MariaDB) | websites, applications | window functions and CTEs only since version 8 (10.2 for MariaDB); no `FULL JOIN`; historically permissive behavior |
 | **SQL Server** | companies using the Microsoft ecosystem | **T-SQL** dialect: `TOP n`, square brackets around names, `+` to concatenate, `GETDATE()`, `DATEADD` |
-| **Oracle** | large companies, banks, insurers | `FETCH FIRST`, dummy table `DUAL` (optional since 23ai), `NVL`, `SYSDATE`; an empty string is treated as `NULL` |
+| **Oracle** | large companies, banks, insurers | `FETCH FIRST`, dummy table `DUAL` (optional since 23ai, now called 26ai), `NVL`, `SYSDATE`; an empty string is treated as `NULL` |
 | **SQLite** | embedded applications, working files (this chapter) | flexible typing; no stored procedures; only one write at a time |
 
 ### 3.6.2 The correspondence table
 
-Here are the differences an analyst meets most often, one row per need. They are given **from memory, to be checked** for your version.
+Here are the differences an analyst meets most often, one row per need. Outside the SQLite column, they come from the **documentation**, not from a run: test them on your version.
 
 | Need | SQLite | PostgreSQL | MySQL | SQL Server | Oracle |
 |------------|----------------|----------------------|-----------------|------------------|----------------|
@@ -4362,7 +4362,7 @@ Here are the differences an analyst meets most often, one row per need. They are
 | Series of numbers or dates | recursive CTE | `GENERATE_SERIES` | recursive CTE | recursive CTE (`GENERATE_SERIES` since 2022, numbers only) | `CONNECT BY LEVEL` |
 | Column neither grouped nor aggregated | tolerated | refused (unless it depends on a declared primary key) | refused by default | refused | refused |
 
-(The *collation* is the setting that decides how a database compares and sorts text.) Three points deserve a comment. **Integer division** first: the same `7 / 2` is 3 or 3.5 depending on the system, which is exactly the trap of section 3.1.9, with one more reason to **force the decimal type** (`7 / 2.0`) to be portable. Next, Oracle's **empty string**, which it treats as `NULL`: `promo_code = ''` is never true there, and the difference between "empty" and "missing" that we saw in 3.1.8 disappears. Finally, **subqueries in the `FROM`** (sections 3.2.7 and 3.3.3): SQLite and Oracle accept them without a name, but MySQL, SQL Server and PostgreSQL before version 16 require an alias after the parenthesis, `FROM (SELECT …) AS t`.
+(The *collation* is the setting that decides how a database compares and sorts text.) Four points deserve a comment. **Integer division** first: the same `7 / 2` is 3 or 3.5 depending on the system, which is exactly the trap of section 3.1.9, with one more reason to **force the decimal type** (`7 / 2.0`) to be portable. Next, Oracle's **empty string**, which it treats as `NULL`: `promo_code = ''` is never true there, and the difference between "empty" and "missing" that we saw in 3.1.8 disappears. Then, in PostgreSQL, `DATE_TRUNC` and `d + INTERVAL '7 days'` return a **date with a time** (midnight), even when `d` is a plain date: add `::date` to get a date back. Finally, **subqueries in the `FROM`** (sections 3.2.7 and 3.3.3): SQLite and Oracle accept them without a name, but MySQL, SQL Server and PostgreSQL before version 16 require an alias after the parenthesis, `FROM (SELECT …) AS t`.
 
 ### 3.6.3 The same queries, elsewhere
 

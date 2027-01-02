@@ -200,11 +200,11 @@ Deux fonctionnalités changent la nature d'un visuel. Les **interactions croisé
 
 Un rapport sur l'ordinateur de l'analyste n'est pas un tableau de bord : c'est un brouillon. La **publication** envoie le rapport (et son modèle de données) dans un **espace de travail** en ligne, d'où d'autres personnes peuvent le consulter dans un navigateur. Quatre décisions accompagnent toujours la publication.
 
-**Qui voit quoi ?** On donne les droits à des **groupes** (« direction », « responsables de région »), pas à des personnes, et on choisit entre partager le **rapport** (lecture seule) et le **jeu de données** (que Power BI appelle « modèle sémantique » ; il permet à d'autres de construire leurs propres rapports sur le même modèle). Selon les offres, la consultation par d'autres personnes peut exiger des **licences** payantes : renseignez-vous **avant** de promettre un partage à toute l'équipe.
+**Qui voit quoi ?** On donne les droits à des **groupes** (« direction », « responsables de région »), pas à des personnes, et on choisit entre partager le **rapport** (lecture seule) et le **jeu de données** (que Power BI appelle « modèle sémantique » ; il permet à d'autres de construire leurs propres rapports sur le même modèle). La consultation par d'autres personnes peut exiger des **licences** payantes : dans Power BI, chaque lecteur doit en général en avoir une aussi, sauf si l'entreprise paie une capacité dédiée assez grande. Renseignez-vous **avant** de promettre un partage à toute l'équipe.
 
 > ⚠️ **Piège de sécurité.** Certains outils offrent une option de **publication sur le web**, qui rend le rapport lisible **par n'importe qui sur Internet, sans authentification**. Elle ne convient qu'à des données **déjà publiques**. Ne l'utilisez jamais pour les chiffres de la boutique, et vérifiez dans la documentation ce que fait chaque option de partage **avant** de cliquer.
 
-**Quand les données sont-elles à jour ?** On planifie une **actualisation** (par exemple chaque nuit). Si les données viennent d'un fichier ou d'une base **sur un poste ou un réseau local**, il faut en général une **passerelle** (un petit programme qui relie le serveur en ligne à vos données). Une actualisation peut **échouer** sans bruit : on active les notifications d'échec, et on **affiche sur la page la date des données** (« données actualisées le 31/12/2025 »), comme la page de la gérante le fait en 2.3.
+**Quand les données sont-elles à jour ?** On planifie une **actualisation** (par exemple chaque nuit). Si les données viennent d'un fichier ou d'une base **sur un poste ou un réseau local**, il faut en général une **passerelle** (un petit programme qui relie le serveur en ligne à vos données). Une actualisation peut aussi **s'arrêter** sans que les lecteurs le voient : Power BI, par exemple, désactive la planification après quatre échecs de suite, et la suspend après deux mois sans visite. On active donc les notifications d'échec, et on **affiche sur la page la date des données** (« données actualisées le 31/12/2025 »), comme la page de la gérante le fait en 2.3.
 
 **Quelle taille ?** Le temps de réponse d'un tableau de bord dépend du volume de données chargées. Une technique classique est l'**agrégation** : on garde la table fine pour le détail et une **table agrégée** pour les vues d'ensemble. Nous la simulons :
 
@@ -665,7 +665,7 @@ La préparation des données, dans Power BI, se fait dans un éditeur dédié, *
 let
     Source = Csv.Document ( File.Contents ( "C:\donnees\lignes_commande.csv" ),
                             [Delimiter = ",", Encoding = 65001] ),
-    Entetes = Table.PromoteHeaders ( Source ),
+    Entetes = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
     Types = Table.TransformColumnTypes ( Entetes,
                 {{"id_produit", Int64.Type}, {"montant", type number}}, "en-US" ),
     Fusion = Table.NestedJoin ( Types, {"id_produit"}, produits, {"id_produit"},
@@ -675,7 +675,7 @@ in
     Resultat
 ```
 
-Trois détails comptent : `File.Contents` veut un **chemin complet** ; les deux clés de la fusion doivent avoir le **même type** (un texte ne trouve jamais un nombre) ; et `"en-US"` dit que le fichier écrit ses nombres avec un point décimal. Le même chemin en pandas, avec deux étapes de plus (le filtre sur 2025 et le regroupement) et le **compte de lignes à chaque étape** (la règle d'or du volume II) :
+Trois détails comptent : `File.Contents` veut un **chemin complet** ; les deux clés de la fusion doivent avoir le **même type** (sinon, prévient la documentation, la fusion peut donner des résultats faux) ; et `"en-US"` dit que le fichier écrit ses nombres avec un point décimal. Le même chemin en pandas, avec deux étapes de plus (le filtre sur 2025 et le regroupement) et le **compte de lignes à chaque étape** (la règle d'or du volume II) :
 
 ```python
 t = d["lig"].merge(d["cmd"][["id_commande", "date_commande"]], on="id_commande")
@@ -731,7 +731,7 @@ Le responsable de la Région 1 voit 511 532 \$ (sur 1 324 764 \$ pour toute la b
 Deux modes de mise en œuvre existent dans la plupart des outils. Les rôles **statiques** : un rôle par région, avec un filtre fixe (`région = Région 1`), et l'on place les personnes dans les rôles. Simples, mais lourds à gérer quand les règles changent. Les rôles **dynamiques** : un seul rôle, dont le filtre consulte une **table de droits** avec l'**identité de l'utilisateur connecté** ; on gère alors les droits par une table (c'est le cas de notre `droits`), pas dans l'outil.
 
 > ⚠️ **Ce que la sécurité par lignes ne fait pas.**
-> - Elle **ne protège pas** contre ceux qui ont le droit de **modifier** le modèle ou de lire la source : les administrateurs et les auteurs voient tout (dans Power BI, elle ne s'applique qu'au rôle de simple lecteur de l'espace de travail), et l'on ne confond pas rôle de lecture et rôle de modification (à vérifier dans la documentation de votre outil).
+> - Elle **ne protège pas** contre ceux qui ont le droit de **modifier** le modèle ou de lire la source : les administrateurs et les auteurs voient tout (dans Power BI, elle ne s'applique qu'au rôle de simple lecteur de l'espace de travail, pas aux rôles d'administrateur, de membre et de contributeur), et l'on ne confond pas rôle de lecture et rôle de modification.
 > - Elle ne règle ni les **exports** ni les **extractions** : un utilisateur qui peut télécharger les données autorisées les partage ensuite comme il veut.
 > - Elle ne rend pas une donnée **anonyme** (voir le volume II, chapitre 5) : un petit effectif dans une région reste identifiable.
 > - Elle se **teste** : on se connecte « en tant que » chaque rôle et l'on compare aux chiffres attendus, comme ci-dessus, **avant** chaque publication.
@@ -740,8 +740,8 @@ Deux modes de mise en œuvre existent dans la plupart des outils. Les rôles **s
 
 Un tableau de bord qui compte dans l'entreprise ne se modifie pas directement en production. Les équipes qui en gèrent plusieurs adoptent les pratiques du logiciel, adaptées à la BI.
 
-- **Plusieurs environnements** : développement, test, production, avec des données et des droits distincts. On modifie dans l'un, on teste dans l'autre, on publie dans le dernier. Certaines offres proposent des **pipelines de déploiement** qui promeuvent un contenu d'un environnement à l'autre en conservant les paramètres propres à chacun (à vérifier dans votre version).
-- **Le suivi des versions** : un fichier de rapport est souvent un **fichier binaire**, mal adapté aux outils de versions comme Git ; certaines offres proposent un **format de projet en fichiers texte** qui s'y prête mieux (le format PBIP de Power BI, par exemple ; à vérifier). À défaut, on **nomme** les versions et on tient un journal des changements.
+- **Plusieurs environnements** : développement, test, production, avec des données et des droits distincts. On modifie dans l'un, on teste dans l'autre, on publie dans le dernier. Certaines offres proposent des **pipelines de déploiement** qui promeuvent un contenu d'un environnement à l'autre en conservant les paramètres propres à chacun (dans Power BI, il faut pour cela une capacité payante, pas seulement des licences individuelles).
+- **Le suivi des versions** : un fichier de rapport est souvent un **fichier binaire**, mal adapté aux outils de versions comme Git ; certaines offres proposent un **format de projet en fichiers texte** qui s'y prête mieux (le format PBIP de Power BI, par exemple, sorti de sa phase d'essai en 2026). À défaut, on **nomme** les versions et on tient un journal des changements.
 - **Les jeux de données certifiés** : un seul modèle de référence, porté par une équipe, que tous les rapports réutilisent, plutôt qu'un modèle différent dans chaque rapport. C'est la façon la plus sûre d'avoir **un seul chiffre d'affaires** dans toute l'entreprise.
 - **L'actualisation incrémentale** : au lieu de recharger trois ans de commandes chaque nuit, on ne recharge que **les derniers jours** et l'on garde le reste. On gagne en temps et en charge ; en contrepartie, une correction faite sur une donnée ancienne **n'apparaît pas** tant qu'on ne force pas un rechargement complet.
 - **La surveillance** : alertes sur les échecs d'actualisation, suivi des temps de chargement, revue des droits à intervalles réguliers (les personnes changent de poste).

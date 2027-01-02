@@ -308,7 +308,7 @@ For the same job, tenure, and year, women earn on average **3.8%** less than men
 
 ### 12.2.5 The compa-ratio
 
-A metric widely used in compensation is the **compa-ratio**: a person's salary divided by the **median salary of their job** (in the same year). Many companies divide instead by the midpoint of the job's pay range, when they have one: always say which reference you used. It is 1 for a median salary, 0.9 for a salary 10% lower. It lets you compare different jobs on the same scale and spot salaries well below the internal reference.
+A metric widely used in compensation is the **compa-ratio**: a person's salary divided by a **reference salary for their job**. The usual reference is the **midpoint of the job's pay range**. Our shop has no pay ranges, so we divide by the **median salary of the job** (in the same year), which some companies also do: always say which reference you used. It is 1 for a median salary, 0.9 for a salary 10% lower. It lets you compare different jobs on the same scale and spot salaries well below the internal reference.
 
 
 Eight employee-years in ten have a compa-ratio between 0.94 (10% of salaries are below it) and 1.07 (10% are above it); 14% have a compa-ratio **below 0.95**. The average is 0.985 for women and 1.024 for men; the share of salaries below 0.95 times the median is 22% for women against 5% for men.
@@ -450,7 +450,7 @@ Suppose we had **much** more data and a model that works. Should we use it on pe
 
 **What exactly will it be used for?** A departure risk score can guide positive actions (offering a conversation, reviewing a workload or a salary) or negative ones (passing someone over for promotion "because they are going to leave", watching them more closely). The same statistic serves two opposite policies: **building the score is never neutral, and its use must be decided, and limited, before it is computed**.
 
-**What does the person know?** Data protection frameworks generally require that people be **informed** of the processing that concerns them, its purpose, and their rights (Volume II, section 5.1), and several of them also limit decisions made by an algorithm alone. A score computed in secret is hard to justify.
+**What does the person know?** Data protection frameworks generally require that people be **informed** of the processing that concerns them, its purpose, and their rights (Volume II, section 5.1), and several of them also limit decisions made by an algorithm alone (in the European Union, Article 22 of the General Data Protection Regulation, with some exceptions). A score computed in secret is hard to justify.
 
 **Is the model fair?** Even without using gender or age, a model can **reconstruct** them through related variables (job, overtime, part-time work) and produce scores that are systematically higher for one group. The score must be **audited** by group, as we do below. This check is necessary, not sufficient.
 
